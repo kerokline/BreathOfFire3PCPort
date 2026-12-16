@@ -2809,6 +2809,27 @@ void TestRuby() {
     bof3x::Config d;
     Check(bof3x::ConfigSave(a, d) && ReadAll(a).find("\r\nruby=\r\n") != std::string::npos, "ruby= empty by default");
 
+    // Auto Text (DIV-0265): auto_text= as the DLL reads BOF3X_AUTO_TEXT; off
+    // by default and then not sent; any other value is the default; the
+    // environment's own wins.
+    for (const auto& [line, want] : {std::pair<const char*, const char*>{"auto_text=slow", "slow"}, {"auto_text=medium", "medium"},
+                                     {"auto_text=fast", "fast"}, {"auto_text=off", "off"}, {"auto_text=1", "off"}, {"", "off"}}) {
+        WriteAll(a, std::string("[bof3x]\r\n") + line + "\r\n");
+        bof3x::Config ac;
+        Check(bof3x::ConfigLoad(a, ac, err) && err.empty() && bof3x::ConfigSave(a, ac) &&
+                  ReadAll(a).find(std::string("\r\nauto_text=") + want + "\r\n") != std::string::npos,
+              "auto_text read and written", line);
+        ClearEnv();
+        bof3::os::SetEnv("BOF3X_AUTO_TEXT", nullptr);
+        bof3x::ConfigApplyEnvironment(game, ac, false);
+        Check(Env("BOF3X_AUTO_TEXT") == (std::string(want) == "off" ? "" : want), "  and handed to the game", Env("BOF3X_AUTO_TEXT"));
+        if (std::string(want) == "fast") {
+            bof3::os::SetEnv("BOF3X_AUTO_TEXT", "slow");
+            bof3x::ConfigApplyEnvironment(game, ac, false);
+            Check(Env("BOF3X_AUTO_TEXT") == "slow", "a BOF3X_AUTO_TEXT in the environment wins");
+        }
+    }
+    bof3::os::SetEnv("BOF3X_AUTO_TEXT", nullptr);
     // The study key (DIV-0155, docs/reading-row.md 3.5): ruby_key= as the DLL
     // reads BOF3X_RUBY_KEY - f1..f12 or none, any case in; f4 by default, and
     // a value the DLL would refuse dropped to it.

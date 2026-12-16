@@ -46,6 +46,21 @@ unsigned char g_effect_space_skips = 0;   // DIV-0070, set by MsgBox_Inject afte
 // Msg Speed's Med. prints at Fast's delays and Fast prints a page at once.
 // Slow is the original's. Off (0, the default) the printer is Capcom's.
 bool g_text_faster = false;
+
+// DIV-0265, Auto Text (msgbox.h). The waits are the owner's (2026-12-16), of
+// the size the scripts' own timed closes have (code 0x16: mostly 16 to 96).
+AutoText g_auto_text = AutoText::kOff;
+const unsigned kAutoTextFrames[] = {0, 48, 32, 16};
+const char* const kAutoTextWords[] = {"off", "slow", "medium", "fast"};
+static_assert(sizeof kAutoTextFrames / sizeof kAutoTextFrames[0] == static_cast<unsigned>(AutoText::kCount));
+static_assert(sizeof kAutoTextWords / sizeof kAutoTextWords[0] == static_cast<unsigned>(AutoText::kCount));
+namespace { AutoText g_auto_last = AutoText::kMed; }   // what the key turns on
+
+void AutoText_Set(AutoText value) {
+    g_auto_text = value;
+    if (value != AutoText::kOff) g_auto_last = value;
+    AutoText_Restart();
+}
 // ===========================================================================
 // THE READING ROW (docs/reading-row.md 1.2 is the contract, section 3 this
 // code). A message opened from a kind-18 side chunk (DatLoad_ReadingRow) is a
@@ -752,6 +767,11 @@ unsigned MsgBox_StepRecord(const unsigned char* msg, unsigned glyphs, MsgBoxDraw
     return g_record_n;
 }
 
+bool msgbox::AutoText_Ours() {
+    return bof3::IsEnabled(bof3::addr::MsgBox_StatePrint) && bof3::IsEnabled(bof3::addr::MsgBox_State2Press) &&
+           bof3::IsEnabled(bof3::addr::MsgBox_State3Arrow) && bof3::IsEnabled(bof3::addr::MsgBox_ChoiceWaitShut);
+}
+
 void MsgBox_Inject() {
     if (bof3::WantsShadow("msgbox")) msgbox::SelfTest();
     // DIVERGENCE DIV-0070: after the self-test, which compares Capcom's spaces.
@@ -783,6 +803,21 @@ void MsgBox_ArmAfterBinds() {
             bof3::Fatal("BOF3X_TEXT_SPEED=1 needs MsgBox_StatePrint ours, and it is disabled");
         if (msgbox::g_text_faster) bof3::Log("text speed: Med. at Fast, Fast a page at once (DIV-0158)");
     }
+    // Auto Text (DIV-0265): BOF3X_AUTO_TEXT = off (the default), slow, medium
+    // or fast. Its homes are the two prompts and the printer that starts their
+    // wait; with one of them Capcom's the key and the options page refuse too.
+    {
+        char v[8] = "off";
+        const std::uint32_t n = bof3::os::GetEnv("BOF3X_AUTO_TEXT", v, sizeof v);
+        int found = -1;
+        for (int i = 0; n < sizeof v && i < static_cast<int>(AutoText::kCount); ++i)
+            if (std::strcmp(v, kAutoTextWords[i]) == 0) found = i;
+        if (found < 0) bof3::Fatal("BOF3X_AUTO_TEXT is \"%s\": off, slow, medium or fast", n >= sizeof v ? "(too long)" : v);
+        if (found != 0 && !AutoText_Ours())
+            bof3::Fatal("BOF3X_AUTO_TEXT=%s needs the message box's prompts ours, and one is disabled", v);
+        AutoText_Set(static_cast<AutoText>(found));
+        if (found != 0) bof3::Log("DIV-0265    auto text: %s, a prompt waits %u frames", v, kAutoTextFrames[found]);
+    }
 }
 
 void MsgBox_ReadingRowKey(bool repeat) {
@@ -790,6 +825,16 @@ void MsgBox_ReadingRowKey(bool repeat) {
         ruby::g_hidden = !ruby::g_hidden;
         bof3::Log("reading row: %s (the study key)", ruby::g_hidden ? "hidden" : "shown");
     }
+}
+
+void MsgBox_AutoTextKey(bool repeat) {
+    if (repeat) return;
+    if (!AutoText_Ours()) {
+        bof3::Log("DIV-0265    auto text: not available, a prompt of the message box is Capcom's (BOF3X_ORIGINAL)");
+        return;
+    }
+    AutoText_Set(g_auto_text == AutoText::kOff ? g_auto_last : AutoText::kOff);
+    bof3::Log("DIV-0265    auto text: %s (the key)", kAutoTextWords[static_cast<int>(g_auto_text)]);
 }
 
 const unsigned char* MsgBox_ReadingRowSystem(unsigned id, const unsigned char* plain) {

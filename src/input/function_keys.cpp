@@ -14,6 +14,7 @@ namespace {
 // (CLAUDE.md): what the key does in the game.
 constexpr FnActionInfo kActions[kFnActionCount] = {
     {FnAction::kSpeed, "speed", 0x3B, "Double speed: on or off", ""},                    // F1, DIV-0048
+    {FnAction::kAutoText, "auto_text", 0x3C, "Auto text: on or off", ""},                // F2, DIV-0265
     {FnAction::kRows, "reading_rows", 0x3E, "Row above the text: show or hide", ""},     // F4, DIV-0155
     {FnAction::kQuickMenu, "quick_menu", 0x3F, "Quicksave list: open or close", ""},     // F5, the quick menu
     {FnAction::kQuicksave, "quicksave", 0x40, "Make a quicksave", ""},                   // F6
@@ -44,6 +45,7 @@ const FnActionInfo* FnActions() { return kActions; }
 const FnAction kFnOrder[kFnActionCount] = {
     FnAction::kQuickMenu, FnAction::kPause, FnAction::kWindow, FnAction::kRows, FnAction::kQuicksave,
     FnAction::kQuickload, FnAction::kSaveWrite, FnAction::kPicture, FnAction::kSpeed,
+    FnAction::kAutoText,
 };
 
 int FnActionFromName(const std::string& name) {

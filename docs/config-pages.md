@@ -5,7 +5,7 @@ and what was not. IDEAS I65; the owner's calls of 2026-12-12 (section 1).
 
 Two options pages of ours on the game's Config screen, so that a player turns
 a quality-of-life setting or a cheat on or off without leaving the game. The
-launcher keeps every setting it has; the pages change ten of them during play
+launcher keeps every setting it has; the pages change eleven of them during play
 and write the change to `bof3x.ini`.
 
 ## 1. The owner's calls (2026-12-12)
@@ -71,6 +71,7 @@ brings the cursor inside the page shown.
 | QoL | 60 FPS | Off / On | smooth motion, DIV-0230 | `interp=` | the next frame boundary |
 | QoL | Filter | PC / PSX / CRT | DIV-0012 and DIV-0043 | `filter=` and `screen=` | the next frame boundary |
 | QoL | Fast Text | Off / On | DIV-0158 | `text_speed=` | the next message |
+| QoL | Auto Text | Off / Slow / Med / Fast | DIV-0265 | `auto_text=` | the prompt on screen, its wait starting over |
 | QoL | Blue Skill | Off / On | DIV-0179 | `unlearned_blue=` | the next skill name drawn |
 | Cheat | EXP | 0 / 1 / 5 / 10 | DIV-0045 | `cheat.exp=` | the next enemy that falls |
 | Cheat | Zenny | 0 / 1 / 5 / 10 | DIV-0045 | `cheat.zenny=` | the next enemy that falls |
@@ -86,7 +87,7 @@ Smooth, Sharp and SatPixie.
 The labels are ten characters at most: the label column holds eleven of the
 8-unit cells. "Perf." stands for the owner's "Perfect".
 
-**Defaults (Init):** smooth motion off, PC, Fast Text off, Blue Skill off;
+**Defaults (Init):** smooth motion off, PC, Fast Text off, Auto Text off, Blue Skill off;
 every multiplier 1, every cheat off. With DIV-0245's mod on, the faerie
 speed's default is the mod's 5, written as `cheat.faerie=1` (the launcher's
 slider at 1 leaves the speed to the mod).

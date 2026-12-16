@@ -138,6 +138,11 @@ struct Config {
     // delays and Fast a page at once. text_speed=0|1 -> BOF3X_TEXT_SPEED; any
     // other value is dropped to the default (0, the original's), as snap= is.
     bool text_faster = false;
+    // DIV-0265, Auto Text (Mods, Extras): a text box goes on by itself.
+    // auto_text=off|slow|medium|fast -> BOF3X_AUTO_TEXT, here the place in
+    // kAutoTextWords; any other value is dropped to the default (off).
+    int auto_text = 0;
+    static constexpr const char* kAutoTextWords[4] = {"off", "slow", "medium", "fast"};
     // DIV-0179 (Mods, Extras): an enemy's skill the party can still learn has
     // its battle banner in blue. unlearned_blue=0|1 -> BOF3X_UNLEARNED_BLUE;
     // any other value is dropped to the default (0, the original's white).

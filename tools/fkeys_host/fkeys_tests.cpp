@@ -29,10 +29,10 @@ std::int32_t Msg(int scan, bool extended, bool repeat = false) {
 }
 
 void TestTable() {
-    Check(in::kFnActionCount == 9, "nine actions");
+    Check(in::kFnActionCount == 10, "ten actions");
     const in::FnBindings d = in::FnBindings::Defaults();
-    const int want[9] = {0x3B, 0x3E, 0x3F, 0x40, 0x41, 0x42, 0x43, 0x57, 0x58};   // F1 F4 F5 F6 F7 F8 F9 F11 F12
-    for (int a = 0; a < 9; ++a) {
+    const int want[10] = {0x3B, 0x3C, 0x3E, 0x3F, 0x40, 0x41, 0x42, 0x43, 0x57, 0x58};   // F1 F2 F4 F5 F6 F7 F8 F9 F11 F12
+    for (int a = 0; a < 10; ++a) {
         Check(d.key[a] == want[a], "a default key", in::FnActions()[a].name);
         Check(d.pad[a] == -1, "no default pad input", in::FnActions()[a].name);
         Check(in::FnActions()[a].action == static_cast<in::FnAction>(a), "the table in FnAction's order");
@@ -41,22 +41,23 @@ void TestTable() {
               in::FnActions()[a].label);
         Check(std::string(in::FnActions()[a].note).size() <= 13, "a note fits its 53-unit column", in::FnActions()[a].note);
     }
-    const char* names[9] = {"F1", "F4", "F5", "F6", "F7", "F8", "F9", "F11", "F12"};
-    for (int a = 0; a < 9; ++a) Check(in::KeyName(d.key[a]) == names[a], "a default key's name", in::KeyName(d.key[a]));
+    const char* names[10] = {"F1", "F2", "F4", "F5", "F6", "F7", "F8", "F9", "F11", "F12"};
+    for (int a = 0; a < 10; ++a) Check(in::KeyName(d.key[a]) == names[a], "a default key's name", in::KeyName(d.key[a]));
     for (int n = 1; n <= 12; ++n) Check(in::KeyName(in::FnKeyOfF(n)) == "F" + std::to_string(n), "FnKeyOfF names F n");
     Check(in::FnKeyOfF(0) == -1 && in::FnKeyOfF(13) == -1, "FnKeyOfF outside 1..12");
     Check(in::FnActionFromName("QUICKSAVE") == A(in::FnAction::kQuicksave), "an action's name in any case");
     Check(in::FnActionFromName("f6") == -1 && in::FnActionFromName("") == -1, "a name that is no action");
     // kFnOrder: each action once, Game_WndProc's old order.
-    bool seen[9] = {};
+    bool seen[10] = {};
     for (in::FnAction a : in::kFnOrder) seen[A(a)] = true;
     bool all = true;
     for (bool s : seen) all = all && s;
     Check(all, "kFnOrder holds every action");
     Check(in::kFnOrder[0] == in::FnAction::kQuickMenu && in::kFnOrder[1] == in::FnAction::kPause &&
               in::kFnOrder[2] == in::FnAction::kWindow && in::kFnOrder[3] == in::FnAction::kRows &&
-              in::kFnOrder[4] == in::FnAction::kQuicksave && in::kFnOrder[8] == in::FnAction::kSpeed,
-          "kFnOrder is F5, F9, F8, the study key, F6 ... F1");
+              in::kFnOrder[4] == in::FnAction::kQuicksave && in::kFnOrder[8] == in::FnAction::kSpeed &&
+              in::kFnOrder[9] == in::FnAction::kAutoText,
+          "kFnOrder is F5, F9, F8, the study key, F6 ... F1, then auto text");
 }
 
 void TestText() {
@@ -67,9 +68,9 @@ void TestText() {
         r.key[0] = -1;
         std::vector<std::string> problems;
         const int n = in::FnParse(in::FnFormat(d, sep), sep[0] == '\r' ? '\n' : sep[0], r, &problems);
-        Check(n == 18 && problems.empty() && r == d, "the defaults' text read back", sep[0] == ',' ? "," : "newline");
+        Check(n == 20 && problems.empty() && r == d, "the defaults' text read back", sep[0] == ',' ? "," : "newline");
     }
-    Check(in::FnFormat(d, ",").rfind("fkey.speed=F1,fpad.speed=none,fkey.reading_rows=F4,", 0) == 0,
+    Check(in::FnFormat(d, ",").rfind("fkey.speed=F1,fpad.speed=none,fkey.auto_text=F2,fpad.auto_text=none,fkey.reading_rows=F4,", 0) == 0,
           "the text form", in::FnFormat(d, ","));
     // Any key, any pad input - the ones added for this page too - and none.
     in::FnBindings c = d;
@@ -82,7 +83,7 @@ void TestText() {
     c.pad[A(in::FnAction::kRows)] = static_cast<int>(in::PadInput::kLt);
     in::FnBindings r = d;
     std::vector<std::string> problems;
-    Check(in::FnParse(in::FnFormat(c, ","), ',', r, &problems) == 18 && problems.empty() && r == c,
+    Check(in::FnParse(in::FnFormat(c, ","), ',', r, &problems) == 20 && problems.empty() && r == c,
           "a changed table read back", in::FnFormat(c, ","));
     Check(in::FnFormat(c, ",").find("fpad.pause=misc6,") != std::string::npos &&
               in::FnFormat(c, ",").find("fkey.speed=none,") != std::string::npos &&
@@ -166,7 +167,7 @@ void TestMessages() {
 
 void TestOrder() {
     in::FnBindings b = in::FnBindings::Defaults();
-    for (int a = 0; a < 9; ++a) Check(in::FnActionOfKey(b, b.key[a]) == a, "each default key starts its action");
+    for (int a = 0; a < 10; ++a) Check(in::FnActionOfKey(b, b.key[a]) == a, "each default key starts its action");
     Check(in::FnActionOfKey(b, -1) == -1 && in::FnActionOfKey(b, 0x2C) == -1 && in::FnActionOfKey(b, 0x44) == -1,
           "none, Z and F10 start nothing");
     // Escape: the pause, whatever the table holds, and no game button's key.
@@ -197,6 +198,9 @@ void TestOrder() {
     b.key[A(in::FnAction::kRows)] = in::FnKeyOfF(1);
     Check(in::FnActionOfKey(b, in::FnKeyOfF(1)) == A(in::FnAction::kRows), "f1: the row above the text, not the speed");
     Check(in::FnActionOfKey(b, in::FnKeyOfF(4)) == -1, "F4 then starts nothing");
+    // An older ini's own use of F2 wins over auto text's default.
+    b.key[A(in::FnAction::kRows)] = in::FnKeyOfF(2);
+    Check(in::FnActionOfKey(b, in::FnKeyOfF(2)) == A(in::FnAction::kRows), "f2: the row above the text, not auto text");
     b.key[A(in::FnAction::kRows)] = -1;
     Check(in::FnActionOfKey(b, in::FnKeyOfF(4)) == -1, "none: F4 starts nothing");
 }
@@ -214,7 +218,7 @@ void TestRed() {
     bool any = false;
     for (bool b : red.game_keys) any = any || b;
     for (bool b : red.game_pads) any = any || b;
-    for (int a = 0; a < 9; ++a) any = any || red.fn_key[a] || red.fn_pad[a];
+    for (int a = 0; a < 10; ++a) any = any || red.fn_key[a] || red.fn_pad[a];
     Check(!any, "the defaults: nothing red");
     // Two actions on F6: both red, the game's cells not.
     fk.key[A(in::FnAction::kSpeed)] = in::FnKeyOfF(6);

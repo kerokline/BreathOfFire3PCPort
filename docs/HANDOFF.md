@@ -35,7 +35,9 @@ proposal (PR #365, IDEAS I80), the macOS round staged (PR #366) and the RecompLa
 `v0.1.0-beta.1` (2026-11-09), `v0.1.0-beta.2` (2026-11-24), `v0.1.1-beta.2` (2026-11-28), `v0.3.0-beta.3` (tagged at
 `402ee11e`; release run 48455381930 proved R3, item 1), `v0.3.1-beta.3` (PR #354, a fix release), both 2026-12-10,
 and **`v0.4.0-beta.4`** (2026-12-13, tagged at `f9cb20c3`, the PR #364 merge; release run 49075898884 passed every
-job). `v0.1.2-beta.2` was never tagged; its fixes went out in beta.3. **What is scheduled** (the owner's call 14 of
+job). `v0.5.0-beta.5` was published on 2026-12-16 (`gh release list`); **`v0.5.1-beta.5`, a fix release
+(the owner, 2026-12-16), has its notes and version in Auto Text's PR (DIV-0265, issue 378); its tag goes on that merge.**
+`v0.1.2-beta.2` was never tagged; its fixes went out in beta.3. **What is scheduled** (the owner's call 14 of
 the RecompLauncher round, 2026-12-13): that round was for a 0.4.1 release; it goes out in **`v0.5.0-beta.5`** instead (the owner, 2026-12-15; notes and version in PR #384, the tag after its merge); **the native macOS build
 waits for 1.0** (item 5). Achievements' stage D is merged and released (item 7). **The order of 2026-12-04 is
 spent:** stage D, the x87 rewrite and the ARM64 Linux round are done (items 1, 3, 4), and beta.3 shipped Android

@@ -359,7 +359,8 @@ the owner, 2026-12-09), so that each beta raises the version RecompLauncher
 compares, not only the pre-release part. `project(VERSION)` in
 `CMakeLists.txt` is set to the coming release's number in the notes' PR.
 A fix release between betas raises the patch number and keeps the beta
-number, as before: `v0.3.1-beta.3` (the owner, 2026-12-10).
+number, as before: `v0.3.1-beta.3` (the owner, 2026-12-10) and
+`v0.5.1-beta.5` (the owner, 2026-12-16).
 The bundled Python's version and the wheels' versions are pinned in
 `tools/make_release.py` (`PYTHON_VERSION`, `WHEELS`) - change a pin and its
 sha256 together, each measured and compared with the publisher's own digest.

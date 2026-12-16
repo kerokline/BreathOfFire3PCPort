@@ -328,30 +328,30 @@ void ControlsPage2(Pages& p) {
 void FnKeysPage(Pages& p) {
     Boxes& b = g_boxes;
     RedRefresh();
-    GroupBegin("Function keys", 0, 0, Dx(346), Dy(150));
-    Place(Dx(150), Dy(12));
+    GroupBegin("Function keys", 0, 0, Dx(346), Dy(153));
+    Place(Dx(150), Dy(11));
     Label("Keyboard");
-    Place(Dx(207), Dy(12));
+    Place(Dx(207), Dy(11));
     Label("Pad");
     for (int a = 0; a < input::kFnActionCount; ++a) {
         const input::FnActionInfo& info = input::FnActions()[a];
-        const float y = 22 + 14 * static_cast<float>(a);
+        const float y = 21 + 13 * static_cast<float>(a);
         Place(Dx(7), Dy(y + 2));
         Label(info.label);
         const std::string key = std::string("fkey-") + info.name, pad = std::string("fpad-") + info.name;
-        if (Cell(KeyText(b.fk.key[a]), key, b.red_fk[a], Dx(150), Dy(y), Dx(54), Dy(13)))
+        if (Cell(KeyText(b.fk.key[a]), key, b.red_fk[a], Dx(150), Dy(y), Dx(54), Dy(12.5f)))
             Ask(p, Asker::kFn, a, 0, true, key);
-        if (Cell(PadText(b.fk.pad[a]), pad, b.red_fp[a], Dx(207), Dy(y), Dx(80), Dy(13)))
+        if (Cell(PadText(b.fk.pad[a]), pad, b.red_fp[a], Dx(207), Dy(y), Dx(80), Dy(12.5f)))
             Ask(p, Asker::kFn, a, 0, false, pad);
         Place(Dx(290), Dy(y + 2));
         Label(info.note);
     }
     GroupEnd();
-    Place(Dx(7), Dy(153));
+    Place(Dx(7), Dy(155));
     Label("Red text: one key or pad button does two or more things. The Esc key always pauses the game.");
-    Place(Dx(7), Dy(164));
+    Place(Dx(7), Dy(165));
     Label("Click a cell, then press a key or a pad button. Escape cancels.");
-    Place(Dx(289), Dy(161));
+    Place(Dx(289), Dy(164));
     Size(Dx(52), 23);
     if (Button("Defaults##fkeys")) {   // this page's table only, as each page's Defaults
         b.fk = input::FnBindings::Defaults();

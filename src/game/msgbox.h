@@ -35,8 +35,29 @@ const unsigned char* MsgBox_ReadingRowSystem(unsigned id, const unsigned char* p
 // the reveal and the pages are the same either way.
 void MsgBox_ReadingRowKey(bool repeat);
 
+// Auto Text's key (DIV-0265), for WinGame_Key as above: the function keys'
+// auto_text action, F2 by default. Turns it off, or on at the speed it last
+// had (Medium when it had none) - unless `repeat`. Not written to bof3x.ini.
+void MsgBox_AutoTextKey(bool repeat);
+
 namespace msgbox {
 extern bool g_text_faster;   // defined in msgbox.cpp (source-layout B0: promoted for a moved reader)
+
+// DIVERGENCE DIV-0265, Auto Text: at the box's three waits for a press - the
+// message's end, a page break and the arrow before a choice list - the box
+// goes on by itself after kAutoTextFrames[setting] frames. A choice is never
+// answered, and a press goes on at once as before. Off (the default): the
+// original's. BOF3X_AUTO_TEXT, auto_text= in bof3x.ini.
+enum class AutoText : unsigned char { kOff, kSlow, kMed, kFast, kCount };
+extern AutoText g_auto_text;                // read it; change it with AutoText_Set
+extern const unsigned kAutoTextFrames[];    // by AutoText; kOff's is not read
+extern const char* const kAutoTextWords[];  // by AutoText: "off" "slow" "medium" "fast", the ini's and the variable's
+// The setting from now on. A prompt on screen starts its wait over.
+void AutoText_Set(AutoText value);
+// Whether the functions it lives in are all ours (BOF3X_ORIGINAL).
+bool AutoText_Ours();
+// The wait of the prompt on screen, in msg_box.cpp: starts over.
+void AutoText_Restart();
 
 // The reading row's entry points (docs/reading-row.md 3), defined in msgbox.cpp and named by
 // the box's functions in text/msg_box.cpp (source-layout B3). base2's msgbox.cpp had Open and

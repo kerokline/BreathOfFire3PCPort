@@ -1,5 +1,5 @@
 // The function keys (the owner's call, 2026-11-18; docs/controls.md section
-// 4.3): the game's own actions that a key starts - double speed, the row above
+// 4.3): the game's own actions that a key starts - double speed, auto text, the row above
 // the text, the quick menu, quicksave and quick-load, the window, the pause,
 // the picture to a file and Capcom's quick save write - as one table shared by
 // the launcher, which shows and edits it on the Controls tab's third sub-page
@@ -30,7 +30,7 @@ namespace bof3x::input {
 // The actions, in the page's order (by their default key). Never renumber
 // without the page: the launcher's cell ids are base + action.
 enum class FnAction : unsigned char {
-    kSpeed, kRows, kQuickMenu, kQuicksave, kQuickload, kWindow, kPause, kPicture, kSaveWrite, kCount
+    kSpeed, kAutoText, kRows, kQuickMenu, kQuicksave, kQuickload, kWindow, kPause, kPicture, kSaveWrite, kCount
 };
 constexpr int kFnActionCount = static_cast<int>(FnAction::kCount);
 
@@ -46,7 +46,8 @@ const FnActionInfo* FnActions();   // kFnActionCount entries, in FnAction's orde
 // The order in which a key message is offered to the actions: the order of
 // Game_WndProc's tests before this table (quick menu, pause, window, the row
 // above the text, quicksave, quick-load, Capcom's save write, the picture,
-// double speed). A key that two actions hold starts the first of them alone,
+// double speed), then the ones added since (Auto Text), so that an older
+// ini's own use of their keys wins. A key that two actions hold starts the first of them alone,
 // as BOF3X_RUBY_KEY on a key another action held did before.
 extern const FnAction kFnOrder[kFnActionCount];
 
@@ -60,7 +61,7 @@ int FnKeyOfF(int n);
 struct FnBindings {
     int key[kFnActionCount];   // a key number, or -1 for none
     int pad[kFnActionCount];   // a PadInput, or -1 for none
-    // F1, F4, F5, F6, F7, F8, F9, F11, F12, in FnAction's order; no pad input.
+    // F1, F2, F4, F5, F6, F7, F8, F9, F11, F12, in FnAction's order; no pad input.
     static FnBindings Defaults();
     bool operator==(const FnBindings& o) const;
     bool operator!=(const FnBindings& o) const { return !(*this == o); }

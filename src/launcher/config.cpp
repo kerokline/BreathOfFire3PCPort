@@ -285,6 +285,9 @@ void ConfigLoad(const std::string& text, Config& cfg, std::string& error) {
         } else if (key == "text_speed") {
             if (value == "0") cfg.text_faster = false;
             else if (value == "1") cfg.text_faster = true;
+        } else if (key == "auto_text") {
+            for (int i = 0; i < 4; ++i)
+                if (value == Config::kAutoTextWords[i]) cfg.auto_text = i;
         } else if (key == "unlearned_blue") {
             if (value == "0") cfg.unlearned_blue = false;
             else if (value == "1") cfg.unlearned_blue = true;
@@ -472,6 +475,9 @@ std::string ConfigText(const Config& cfg) {
     out += "# 1: Msg Speed's Med. plays at Fast and Fast prints each page at once (DIV-0158, Mods, Extras)\r\n";
     out += "# | 0 the original's three speeds\r\n";
     out += std::string("text_speed=") + (cfg.text_faster ? "1" : "0") + "\r\n";
+    out += "# a text box goes on without a button (DIV-0265, Mods, Extras): off | slow | medium | fast, which wait\r\n";
+    out += "# 48, 32 and 16 frames (30 a second) at each prompt; a choice always waits for the player\r\n";
+    out += std::string("auto_text=") + Config::kAutoTextWords[cfg.auto_text] + "\r\n";
     out += "# 1: in battle, an enemy's skill the party can learn and does not know has its name in blue\r\n";
     out += "# (DIV-0179, Mods, Extras) | 0 white, the original's\r\n";
     out += std::string("unlearned_blue=") + (cfg.unlearned_blue ? "1" : "0") + "\r\n";
@@ -587,11 +593,12 @@ std::string ConfigText(const Config& cfg) {
     out += input::FormatPad(cfg.bindings.pad, cfg.bindings.layout, "pad.", "\r\n");
     out += "# the function keys (docs/controls.md 7; the Controls tab's Function keys page): fkey.ACTION=KEY\r\n";
     out += "# (a key name as for key. lines, or none) and fpad.ACTION=INPUT (a pad input as for pad. lines, or\r\n";
-    out += "# none); actions speed reading_rows quick_menu quicksave quickload window pause picture save_write\r\n";
+    out += "# none); actions speed auto_text reading_rows quick_menu quicksave quickload window pause picture\r\n";
+    out += "# save_write\r\n";
     if (cfg.fkeys_named)
         out += input::FnFormat(cfg.fkeys, "\r\n");
     else
-        out += "# none yet: the defaults F1 F4 F5 F6 F7 F8 F9 F11 F12, no pad input, and ruby_key= above\r\n";
+        out += "# none yet: the defaults F1 F2 F4 F5 F6 F7 F8 F9 F11 F12, no pad input, and ruby_key= above\r\n";
     out += "# 0 hides this launcher's dialog and starts the game straight away\r\n";
     out += std::string("show_launcher=") + (cfg.show_launcher ? "1" : "0") + "\r\n";
     return out;
@@ -892,6 +899,8 @@ void ConfigApplyEnvironment(const std::wstring& game_dir, const Config& cfg, boo
 
     if (bof3::os::GetEnvW(L"BOF3X_TEXT_SPEED", existing, 64) == 0 && cfg.text_faster)
         SetEnvW(L"BOF3X_TEXT_SPEED", L"1");
+    if (bof3::os::GetEnvW(L"BOF3X_AUTO_TEXT", existing, 64) == 0 && cfg.auto_text != 0)
+        SetEnv("BOF3X_AUTO_TEXT", Config::kAutoTextWords[cfg.auto_text]);
 
     // Ranked (above; the owner's call of 2026-12-09, DIV-0255): the two
     // extras that change play are not given, as the cheats are not; their ini
@@ -2159,6 +2168,7 @@ const char* IniVariable(std::string_view key) {
         {"ruby_key", "BOF3X_RUBY_KEY"},   {"psp", "BOF3X_PSP"},       {"off", "BOF3X_OFF"}, {"on", "BOF3X_ON"},
         {"cache", "BOF3X_CACHE"},         {"music", "BOF3X_MUSIC"},   {"filter", "BOF3X_FILTER"},
         {"background", "BOF3X_BACKGROUND"}, {"screen", "BOF3X_PRESENT"}, {"text_speed", "BOF3X_TEXT_SPEED"},
+        {"auto_text", "BOF3X_AUTO_TEXT"},
         {"unlearned_blue", "BOF3X_UNLEARNED_BLUE"}, {"snap", "BOF3X_SNAP"}, {"wide", "BOF3X_WIDE"},
         {"interp", "BOF3X_INTERP"},       {"api", "BOF3X_RENDER_API"},
         {"scale", "BOF3X_SCALE"},         {"cheat.exp", "BOF3X_EXP"}, {"cheat.zenny", "BOF3X_ZENNY"},

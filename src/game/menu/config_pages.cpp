@@ -50,9 +50,9 @@ void Changed(const char* key, const std::string& value) {
 
 // --- the rows ------------------------------------------------------------------------------
 
-enum class Kind : std::uint8_t { kInterp, kLook, kFastText, kBlueSkill, kExp, kZenny, kFaerie, kSteal, kLearn, kEnemyInfo };
+enum class Kind : std::uint8_t { kInterp, kLook, kFastText, kAutoText, kBlueSkill, kExp, kZenny, kFaerie, kSteal, kLearn, kEnemyInfo };
 
-constexpr Kind kQolRows[] = {Kind::kInterp, Kind::kLook, Kind::kFastText, Kind::kBlueSkill};
+constexpr Kind kQolRows[] = {Kind::kInterp, Kind::kLook, Kind::kFastText, Kind::kAutoText, Kind::kBlueSkill};
 constexpr Kind kCheatRows[] = {Kind::kExp, Kind::kZenny, Kind::kFaerie, Kind::kSteal, Kind::kLearn, Kind::kEnemyInfo};
 
 // The choices' centres, from the options' left edge: the US disc's own, as
@@ -60,6 +60,9 @@ constexpr Kind kCheatRows[] = {Kind::kExp, Kind::kZenny, Kind::kFaerie, Kind::kS
 constexpr int kX2[4] = {38, 102, 0, 0};
 constexpr int kX3[4] = {30, 66, 102, 0};
 constexpr int kX4[4] = {20, 51, 82, 113};
+// Auto Text's four words: even gaps between them, which the four above do not
+// leave ("Med" with no full stop, for the same room).
+constexpr int kXAuto[4] = {14, 48, 82, 114};
 
 // The owner's call of 2026-12-12: the multipliers' four choices in the game
 // (the launcher's sliders have every number 0..10).
@@ -67,6 +70,7 @@ constexpr std::uint32_t kMultipliers[4] = {0, 1, 5, 10};
 
 const char* const kOffOn[2] = {"Off", "On"};
 const char* const kLooks[3] = {"PC", "PSX", "CRT"};
+const char* const kAutoSpeeds[4] = {"Off", "Slow", "Med", "Fast"};   // by msgbox::AutoText
 const char* const kNumbers[4] = {"0", "1", "5", "10"};
 
 constexpr const char* kRankedShort = "Disabled: Ranked";
@@ -141,6 +145,13 @@ bool Disabled(Kind k, const char** words, const char** banner) {
             return true;
         }
         return false;
+    case Kind::kAutoText:
+        if (!msgbox::AutoText_Ours()) {
+            *words = "Disabled";
+            *banner = "Not available in this start.";
+            return true;
+        }
+        return false;
     case Kind::kBlueSkill:
         if (!bof3::IsEnabled(bof3::addr::BattleAction_AbilityCheck)) {
             *words = "Disabled";
@@ -189,6 +200,14 @@ Row Describe(Kind k) {
         r.chosen = static_cast<int>(render::live::LookNow());
         break;
     case Kind::kFastText: two("Fast Text", "Med. as Fast. Fast shows a page.", msgbox::g_text_faster); break;
+    case Kind::kAutoText:
+        r.label = "Auto Text";
+        r.banner = "Text goes on without a button";
+        r.count = 4;
+        for (int i = 0; i < 4; ++i) r.option[i] = kAutoSpeeds[i];
+        std::memcpy(r.x, kXAuto, sizeof r.x);
+        r.chosen = static_cast<int>(msgbox::g_auto_text);
+        break;
     case Kind::kBlueSkill: two("Blue Skill", "Show a skill to learn in blue", battle_actions::g_unlearned_blue); break;
     case Kind::kExp: four("EXP", "Multiply the EXP from battles", Cheats_Value(Cheat::Exp)); break;
     case Kind::kZenny: four("Zenny", "Multiply the zenny from battles", Cheats_Value(Cheat::Zenny)); break;
@@ -255,6 +274,13 @@ std::uint32_t StepMultiplier(std::uint32_t value, int dir, bool skip_one) {
     return kMultipliers[i];
 }
 
+void SetAutoText(msgbox::AutoText value) {
+    msgbox::AutoText_Set(value);
+    const char* const word = msgbox::kAutoTextWords[static_cast<int>(value)];
+    bof3::Log("DIV-0265    auto text: %s (the options pages, DIV-0258)", word);
+    Changed("auto_text", word);
+}
+
 bool StepKind(Kind k, int dir) {
     const char* words = nullptr;
     const char* banner = nullptr;
@@ -283,6 +309,9 @@ bool StepKind(Kind k, int dir) {
         bof3::Log("text speed: %s (the options pages, DIV-0258)",
                   msgbox::g_text_faster ? "Med. at Fast, Fast a page at once (DIV-0158)" : "the original's");
         Changed("text_speed", msgbox::g_text_faster ? "1" : "0");
+        return true;
+    case Kind::kAutoText:
+        SetAutoText(static_cast<msgbox::AutoText>((static_cast<int>(msgbox::g_auto_text) + (dir > 0 ? 1 : 3)) % 4));
         return true;
     case Kind::kBlueSkill:
         battle_actions::g_unlearned_blue = !battle_actions::g_unlearned_blue;
@@ -341,6 +370,10 @@ bool DefaultKind(Kind k) {
         ApplyLook(render::live::Look::kPc);
         return true;
     case Kind::kFastText: return msgbox::g_text_faster ? StepKind(k, 1) : false;
+    case Kind::kAutoText:
+        if (msgbox::g_auto_text == msgbox::AutoText::kOff) return false;
+        SetAutoText(msgbox::AutoText::kOff);
+        return true;
     case Kind::kBlueSkill: return battle_actions::g_unlearned_blue ? StepKind(k, 1) : false;
     case Kind::kExp:
         if (Cheats_Value(Cheat::Exp) == 1) return false;
