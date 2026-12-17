@@ -12190,6 +12190,69 @@ were called from the loop in the same way. `game_window::ApplyMode` and
 Windows too. No overrun was measured from either, and F8 has not been run
 since on a Mac or on Windows.
 
+**Amended again 2026-12-17 (Linux under Wayland):** the same class on Linux.
+The setting: the WSL's Ubuntu, the `linux-x86_64` ELF of branch
+`macos/m2-pump-stack` (`52e64904`), SDL 3.4.16 with its Wayland driver (the
+build in `~/bazzite-sbx/work/fresh`: the WSL's own SDL build has no Wayland,
+as `egl.pc` is missing), WSLg's compositor, `api=vulkan` (llvmpipe),
+windowed, en-US, PC data, `BOF3X_TASKGUARD=1`. The recipe: the title with no
+input, F8 at recipe frame 390, F8 again 90 frames later, the end at 482.
+
+- **Before the fix, under Wayland:** three runs, three Fatals:
+  `taskguard: frame N: the main loop reached the arena: a call of WinMain's
+  loop wrote 0x0 bytes above Task_StackTop 0x00157AE0 (0x7C00 of painted room
+  above it)`, at frames 147, 193 and 391. The third is F8's frame; the first
+  two came with no input, so the pump's own Wayland work (not only F8) goes
+  that deep. "0x0 bytes above" with the whole 0x7C00 bytes painted means the
+  call went past all the painted room in one frame. Which call it was is not
+  measured: the guard sees the paint after the loop's calls return.
+- **Before the fix, under X11:** two runs passed F8 both ways; the least room
+  was 0x5148 bytes, at frame 1.
+
+**Fixed** the same day: `pump_stack` switches on Linux too (not on Android).
+The switch is `swapcontext` (`os/posix/own_stack.cpp`), the one the MP3
+decoder's frame already used in the loop. With the fix, the same setting:
+
+- Wayland: the recipe above to its end in eight runs, F8 both ways each time;
+  the field (the `adult_ryu` save in slot 0, loaded from the title; F8 both
+  ways in the field, a direction held 60 frames after each) to its end in one
+  run; the title left to frame 2,803 (the attract sequence) with F8 both ways
+  at 2,400 in one run. No Fatal.
+- X11: the title recipe in one run, the field recipe in two, the attract
+  recipe in one: each to its end, no Fatal.
+- The least room in every finished run was 0x6E38 bytes (of 0x7C00 painted),
+  at the recipe's last frame (the harness's own end), against 0x5148 before.
+- The pad's poll: SDL's gamepad subsystem was up in every run (`pad: SDL
+  3.4.16, gamepad subsystem up`), and the loop calls the poll through
+  `pump_stack`. The WSL has no pad, so no device was
+  read.
+- The movie: CAPCOM.AVI showed 112 of 112 frames in each run. It plays
+  before the loop has its arena (`WinMain: FMVs done` comes before the loop),
+  so its calls are made where they stand, as before.
+- The other builds: the Windows objects of the change and of its base
+  compare the same (`tools/codegen_same.py`: i686 1,164 objects, x86_64 887,
+  0 differ). The Linux aarch64 cross build in the WSL compiles every object,
+  `pump_stack.cpp` with the switch; its last link fails on
+  `D3D11CreateDeviceAndSwapChain`, as that WSL's builds of the base did
+  (wave M1's gate logs): it has no aarch64 DXVK. `os_tests` (808 checks) and
+  `config_tests` (5,973 checks) pass in the WSL.
+
+**Not explained, not this defect:** a run under WSLg sometimes stops at
+recipe frame 1 and never goes on: five of fifteen Wayland runs with the fix,
+one of three X11 runs before it, none of four X11 runs with it. It is not
+new: the session that found the Wayland overrun saw it on `main` too. In such
+runs one thread of the game was running (state `R`) and the rest waited. In
+two of them a `SIGSEGV` sent to the process was taken by a thread whose stack
+held our own-stack entry (`os/posix/own_stack.cpp` `Entry`), stopped after a
+system call that returned `-EINTR`: on Linux the own stack is the pump's or
+the MP3 decoder's, and the decoder makes no system call. So the stop is
+probably inside the pump's calls (SDL, the compositor); which thread took the
+signal, and the running thread's native stack, are not taken (the WSL has no
+`gdb`).
+
+**Not done:** a Linux desktop with a real GPU, a real pad, KDE or GNOME's
+compositor. Android still calls where it stands.
+
 ## D445 — `EffectKind80_TrailStep`'s inlined `_ftol` subtracts toward zero where Capcom's code subtracts to nearest (ours; found 2026-12-05 by the x87 round's X0-w; fixed 2026-12-05 by wave X2's X2-c)
 
 **Who saw it, in which configuration:** nobody in play. The x87 round's
