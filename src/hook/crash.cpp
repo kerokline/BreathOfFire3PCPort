@@ -100,6 +100,7 @@ bool AfterCall(std::uintptr_t v) {
 #endif
 }
 
+#if !defined(__APPLE__)
 const char* SignalName(std::uint32_t s) {
     // The numbers are Linux's (x86, x86-64, aarch64 alike), the catcher's five.
     switch (s) {
@@ -111,6 +112,7 @@ const char* SignalName(std::uint32_t s) {
         default: return "a signal";
     }
 }
+#endif
 
 #if defined(BOF3X_BASED)
 // An access to a word of the window, named by what lies at the word
@@ -147,6 +149,14 @@ void NameWindowWord(long n, Access access, std::uint32_t word) {
 #endif
 
 }  // namespace
+
+#if defined(__APPLE__)
+// macOS numbers its signals otherwise (SIGBUS is 10, 7 is SIGEMT; measured,
+// docs/macos-round.md wave M0-c): the catcher names them by the system's own
+// constants (crash_posix.cpp, its Darwin arm), as this file includes no
+// system header.
+const char* SignalName(std::uint32_t s);
+#endif
 
 #if defined(BOF3X_BASED)
 // The own page (src/hook/bind.cpp, code words 10.1 and 10.6): the page after

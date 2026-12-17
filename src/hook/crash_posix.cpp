@@ -51,6 +51,38 @@
 // What the handler itself does is async-signal-safe: copies, atomics,
 // sem_post, nanosleep, sigaction, raise, _exit. The reporter is an ordinary
 // thread.
+//
+// macOS on Apple silicon (docs/macos-round.md seams 3 and 8, wave M1-c) takes
+// this catcher with these differences, each an `__APPLE__` arm:
+//  - The context is Darwin's: uc_mcontext points to a record whose thread
+//    state and exception state crash_aarch64.h reads (FillRegistersDarwin).
+//  - An access raises SIGSEGV for an unmapped word and SIGBUS for a mapped
+//    page without the access (measured, wave M0-c); both are in kSignals.
+//  - si_code does not tell a fault from a signal sent by kill or raise; the
+//    exception state does (crash_aarch64.h IsAccessFault).
+//  - The images are crash_darwin.h's own list, gathered from dyld before any
+//    fault, in place of dl_iterate_phdr and dladdr; Peek is
+//    mach_vm_read_overwrite; the handler wakes the reporter with a byte down
+//    a pipe (write is async-signal-safe): macOS has no unnamed semaphore and
+//    no pipe2.
+//  - Step 23's end runs on the faulting thread, not the reporter's: once the
+//    report is written the handler returns into EndAsFatal, on a stack of
+//    its own. Fatal shows SDL's message box, and SDL 3.4.16's
+//    Cocoa_ShowMessageBox runs on the main thread alone: from any other
+//    thread it waits on the main queue (dispatch_sync; read in SDL's
+//    source). The game's faults are mostly the main thread's, and that
+//    thread held in the handler would never serve the queue: the reporter's
+//    Fatal would wait for ever, with no exit code. From EndAsFatal the box
+//    shows on the main thread, or from another thread while the main one
+//    still runs. That the kernel resumes at a pc and sp the handler wrote is
+//    from memory; tools/probes/crash_context_probe.cpp measures it.
+//  - macOS's own crash reporter (ReportCrash) writes its report, and shows
+//    its "quit unexpectedly" window, when a process ends by a signal (from
+//    memory). A step-23 end is Fatal's exit code 3, so it writes none: the
+//    CRASH and FATAL lines in bof3x.log are the record, and the launcher
+//    reads code 3, as on Linux. A fault passed on (a handler before ours, or
+//    a fault before step 23) ends by its signal after our lines, and
+//    ReportCrash then writes its own report too.
 #include "hook/crash.h"
 
 #include <atomic>
@@ -63,14 +95,27 @@
 #include <string>
 #include <thread>
 
+// macOS takes none of Linux's five below: <link.h> and pipe2's way of Peek are
+// Linux's, dladdr and the unnamed semaphore are not used there (the header
+// comment), and its <ucontext.h> stops a file without _XOPEN_SOURCE (wave
+// M0-l); ucontext_t and the record uc_mcontext points to come with <signal.h>
+// (from memory).
+#if !defined(__APPLE__)
 #include <dlfcn.h>
+#endif
 #include <fcntl.h>
+#if !defined(__APPLE__)
 #include <link.h>
 #include <semaphore.h>
+#endif
 #include <signal.h>
+#if !defined(__APPLE__)
 #include <sys/uio.h>
+#endif
 #include <time.h>
+#if !defined(__APPLE__)
 #include <ucontext.h>
+#endif
 #include <unistd.h>
 
 #include "common/image_base.h"
@@ -82,6 +127,13 @@
 #include "os/os.h"
 #if defined(__ANDROID__)
 #include "os/android.h"   // ExitFileWrite: the harness's exit file
+#endif
+#if defined(__APPLE__)
+#include "hook/crash_darwin.h"   // the images and Peek
+#endif
+
+#if defined(__APPLE__) && !defined(__aarch64__)
+#error "crash_posix.cpp: macOS is Apple silicon alone (docs/macos-round.md calls 8 and 11): no x86-64 Darwin context here"
 #endif
 
 namespace bof3 {
@@ -96,8 +148,12 @@ crash::Fault g_fault;
 std::atomic<int> g_busy{0};
 std::atomic<int> g_reports{0};
 std::atomic<bool> g_done{false};
+#if defined(__APPLE__)
+int g_wake[2] = {-1, -1};       // the handler's byte to the reporter (the header comment)
+#else
 sem_t g_wake;
 int g_pipe[2] = {-1, -1};       // Peek's second way, where process_vm_readv is refused
+#endif
 char g_engine[256] = "the engine";
 std::uintptr_t g_engine_lo = 0, g_engine_hi = 0;   // the engine's loaded extent (Crash_Start)
 std::uintptr_t g_image_lo = 0, g_image_hi = 0;     // the game's image (Crash_Start)
@@ -170,6 +226,15 @@ void Fill(int sig, const siginfo_t* si, const ucontext_t* uc) {
     f.bp = g[REG_EBP], f.sp = g[REG_ESP], f.ip = g[REG_EIP];
     f.flags = static_cast<std::uint32_t>(g[REG_EFL]);
     const std::uintptr_t err = g[REG_ERR], trap = g[REG_TRAPNO];
+#elif defined(__aarch64__) && defined(__APPLE__)
+    // Darwin's record, through the pointer: its thread state's x0..x30,
+    // __cpsr, and its exception state's __far and __esr
+    // (hook/crash_aarch64.h); pc and sp through cpu_context.h.
+    const auto& m = *uc->uc_mcontext;
+    a64::FillRegistersDarwin(m, f.a64);
+    f.ip = CtxIp(m), f.sp = CtxSp(m);
+    f.bp = f.a64.x[29];
+    f.flags = static_cast<std::uint32_t>(f.a64.pstate);
 #elif defined(__aarch64__)
     // mcontext_t's x0..x30, pstate, fault_address and the esr record's
     // syndrome (hook/crash_aarch64.h); pc and sp through cpu_context.h.
@@ -185,7 +250,12 @@ void Fill(int sig, const siginfo_t* si, const ucontext_t* uc) {
     // An access fault names its address in si_addr; the page fault's error
     // code (trap 14) says which kind: bit 4 an instruction fetch, bit 1 a
     // write, else a read - Windows' 8, 1 and 0.
+#if defined(__APPLE__)
+    // si_code does not tell here (hook/crash_aarch64.h IsAccessFault): the exception state does
+    const bool sent = !a64::IsAccessFault(f.a64.esr, f.a64.fault_address, reinterpret_cast<std::uintptr_t>(si->si_addr));
+#else
     const bool sent = si->si_code <= 0 || si->si_code == SI_KERNEL;   // by kill or raise, or a fault with no address
+#endif
     if ((sig == SIGSEGV || sig == SIGBUS) && !sent) {
         f.access_at = reinterpret_cast<std::uintptr_t>(si->si_addr);
 #if defined(__aarch64__)
@@ -219,8 +289,44 @@ void PassOn(int sig, siginfo_t* si, void* uc) {
     sigaction(sig, &old, nullptr);
     // A fault the CPU raised happens again when the handler returns; a signal
     // sent (kill, raise, abort) does not, so it is sent again, pending until then.
+#if defined(__APPLE__)
+    // SIGSEGV and SIGBUS told by the exception state, as Fill tells them (an
+    // access raised again keeps ReportCrash's own account of it, from
+    // memory); any other of kSignals is sent again always: one the CPU raised
+    // (SIGILL) then ends the process by the pending signal before its
+    // instruction runs again, the same end.
+    const auto& m = *static_cast<const ucontext_t*>(uc)->uc_mcontext;
+    const bool fault = (sig == SIGSEGV || sig == SIGBUS) &&
+                       a64::IsAccessFault(m.__es.__esr, m.__es.__far, reinterpret_cast<std::uintptr_t>(si->si_addr));
+    if (!fault) raise(sig);
+#else
     if (si->si_code <= 0) raise(sig);
+#endif
 }
+
+#if defined(__APPLE__)
+// Step 23's end on a Mac (the header comment): the faulting thread, out of
+// the handler, on this stack. The faulting stack may be what broke (an
+// overflow on the guard page), and Fatal's message box may run Cocoa's modal
+// loop on it: half a megabyte, a tenth of what a thread of the system gets.
+alignas(16) unsigned char g_end_stack[512 * 1024];
+
+[[noreturn]] void EndAsFatal() {
+    Fatal("a signal nobody handled: %u (%s, code %d) at 0x%0*llX (see the CRASH lines above)", (unsigned)g_fault.code,
+          Name(static_cast<int>(g_fault.code)), g_fault.sub_code, static_cast<int>(2 * sizeof(std::uintptr_t)),
+          static_cast<unsigned long long>(g_fault.addr));
+}
+
+// The context the handler returns to, made EndAsFatal's: its pc, the top of
+// g_end_stack, and no frame or return address for an unwinder to follow.
+void ResumeInEndAsFatal(void* uc) {
+    auto& m = *static_cast<ucontext_t*>(uc)->uc_mcontext;
+    m.__ss.__sp = reinterpret_cast<std::uintptr_t>(g_end_stack + sizeof g_end_stack);
+    m.__ss.__fp = 0;
+    m.__ss.__lr = 0;
+    CtxSetIp(m, reinterpret_cast<std::uintptr_t>(&EndAsFatal));
+}
+#endif
 
 void OnSignal(int sig, siginfo_t* si, void* uc) {
     const int saved_errno = errno;
@@ -232,14 +338,29 @@ void OnSignal(int sig, siginfo_t* si, void* uc) {
         Fill(sig, si, static_cast<const ucontext_t*>(uc));
         g_fault_ends = ends;
         g_done.store(false);
+#if defined(__APPLE__)
+        const char one = 1;
+        const ssize_t woke = write(g_wake[1], &one, 1);   // not woken: the bound below ends the wait
+        (void)woke;
+#else
         sem_post(&g_wake);
+#endif
         // Bounded: if the reporter cannot finish, the crash must still proceed.
         for (int ms = 0; ms < kWaitMs && !g_done.load(); ++ms) {
             const timespec t{0, 1000000};
             nanosleep(&t, nullptr);
         }
         if (ends) {
+#if defined(__APPLE__)
+            if (g_done.load()) {
+                // the report is written: this thread ends the process (the header comment)
+                ResumeInEndAsFatal(uc);
+                errno = saved_errno;
+                return;
+            }
+#else
             if (g_done.load()) HoldForTheEnd();   // the reporter is in Fatal
+#endif
 #if defined(__ANDROID__)
             os::ExitFileWrite(3);                 // the harness's exit file (os/android.h): system calls alone
 #endif
@@ -287,23 +408,36 @@ void Report() {
 void Reporter() {
     g_reporter_tid.store(os::ThreadId());
     for (;;) {
+#if defined(__APPLE__)
+        for (char one = 0;;) {
+            const ssize_t got = read(g_wake[0], &one, 1);
+            if (got == 1) break;
+            if (got < 0 && errno == EINTR) continue;
+            Fatal("crash reporter: its wake pipe failed (read: %ld, error %d)", static_cast<long>(got), errno);
+        }
+#else
         while (sem_wait(&g_wake) != 0 && errno == EINTR) {
         }
+#endif
         Report();
         const bool ends = g_fault_ends;
         if (ends) g_ending.store(true);
         g_done.store(true);
+#if !defined(__APPLE__)   // on a Mac the faulting thread calls Fatal (EndAsFatal)
         if (ends)
             Fatal("a signal nobody handled: %u (%s, code %d) at 0x%0*llX (see the CRASH lines above)", (unsigned)g_fault.code,
                   Name(static_cast<int>(g_fault.code)), g_fault.sub_code, static_cast<int>(2 * sizeof(std::uintptr_t)),
                   static_cast<unsigned long long>(g_fault.addr));
+#endif
     }
 }
 
-// The extent of the loaded object holding `inside`: its PT_LOAD segments.
+// The extent of the loaded object holding `inside`: its PT_LOAD segments
+// (on macOS its segments by crash_darwin.h).
 struct Extent {
     std::uintptr_t inside, lo, hi;
 };
+#if !defined(__APPLE__)
 int FindExtent(dl_phdr_info* info, size_t, void* data) {
     Extent* e = static_cast<Extent*>(data);
     std::uintptr_t lo = UINTPTR_MAX, hi = 0;
@@ -320,6 +454,7 @@ int FindExtent(dl_phdr_info* info, size_t, void* data) {
     }
     return 0;
 }
+#endif
 
 // BOF3X_CRASH_TEST=seconds[:own]: fault on purpose that long after start-up,
 // to see the reporter work (crash_report.h ForcedFault: a read of address
@@ -347,6 +482,10 @@ void OnTrap(int sig, siginfo_t* si, void* uc) {
         const std::uintptr_t ip = g[REG_RIP], sp = g[REG_RSP];
 #elif defined(__i386__)
         const std::uintptr_t ip = g[REG_EIP], sp = g[REG_ESP];
+#elif defined(__aarch64__) && defined(__APPLE__)
+        // Darwin's record (as Fill): a brk's pc, and __cpsr as the flags word
+        const auto& m = *static_cast<const ucontext_t*>(uc)->uc_mcontext;
+        const std::uintptr_t ip = CtxIp(m), sp = CtxSp(m);
 #elif defined(__aarch64__)
         // a brk's pc is the brk itself (x86's int3 leaves it after); pstate
         // as the flags word, its low half (NZCV in bits 31..28)
@@ -357,7 +496,9 @@ void OnTrap(int sig, siginfo_t* si, void* uc) {
 #endif
         char what[48];
         std::snprintf(what, sizeof what, "signal %d (SIGTRAP, code %d)", sig, si->si_code);
-#if defined(__aarch64__)
+#if defined(__aarch64__) && defined(__APPLE__)
+        g_on_break(what, ip, sp, static_cast<std::uint32_t>(m.__ss.__cpsr));
+#elif defined(__aarch64__)
         g_on_break(what, ip, sp, static_cast<std::uint32_t>(m.pstate));
 #else
         g_on_break(what, ip, sp, static_cast<std::uint32_t>(g[REG_EFL]));
@@ -383,6 +524,8 @@ void OnTrap(int sig, siginfo_t* si, void* uc) {
         const std::uintptr_t ip = g[REG_RIP];
 #elif defined(__i386__)
         const std::uintptr_t ip = g[REG_EIP];
+#elif defined(__aarch64__) && defined(__APPLE__)
+        const std::uintptr_t ip = CtxIp(*static_cast<const ucontext_t*>(uc)->uc_mcontext);
 #elif defined(__aarch64__)
         const std::uintptr_t ip = CtxIp(static_cast<const ucontext_t*>(uc)->uc_mcontext);
 #else
@@ -419,12 +562,16 @@ namespace crash {
 // refused (a seccomp profile), writes it into a pipe: either fails on a page
 // that is not readable instead of faulting.
 bool Peek(std::uintptr_t addr, void* out, size_t n) {
+#if defined(__APPLE__)
+    return darwin::Peek(addr, out, n);   // the kernel copies it or refuses (crash_darwin.h)
+#else
     iovec local{out, n}, remote{reinterpret_cast<void*>(addr), n};
     const ssize_t got = process_vm_readv(getpid(), &local, 1, &remote, 1, 0);
     if (got >= 0 || (errno != ENOSYS && errno != EPERM)) return got == static_cast<ssize_t>(n);
     if (g_pipe[0] < 0) return false;
     if (write(g_pipe[1], reinterpret_cast<const void*>(addr), n) != static_cast<ssize_t>(n)) return false;
     return read(g_pipe[0], out, n) == static_cast<ssize_t>(n);
+#endif
 }
 
 // The game's image is no loaded object here (the start-up maps it as
@@ -448,6 +595,15 @@ void Where(std::uintptr_t addr, char* out, size_t cap) {
         std::snprintf(out, cap, "%s+0x%lX", g_engine, (unsigned long)(addr - base));
         return;
     }
+#if defined(__APPLE__)
+    // crash_darwin.h's list, gathered before the fault: no dyld call here
+    if (const darwin::Image* image = darwin::ImageOf(addr)) {
+        std::snprintf(out, cap, "%s+0x%lX", image->path ? darwin::BaseName(image->path) : "an image with no name",
+                      (unsigned long)(addr - image->base));
+    } else {
+        std::snprintf(out, cap, "no module");
+    }
+#else
     Dl_info info;
     if (dladdr(reinterpret_cast<void*>(addr), &info) && info.dli_fname && info.dli_fname[0]) {
         const char* name = std::strrchr(info.dli_fname, '/');
@@ -456,9 +612,17 @@ void Where(std::uintptr_t addr, char* out, size_t cap) {
     } else {
         std::snprintf(out, cap, "no module");
     }
+#endif
 }
 
 const char* EngineTag() { return g_engine; }
+
+#if defined(__APPLE__)
+// crash.cpp's first line names the signal by this system's own constants
+// (Name): SIGBUS is 10 here and 7 is SIGEMT (measured, wave M0-c), so
+// Linux's numbers, which crash.cpp keeps for Linux, would name it wrong.
+const char* SignalName(std::uint32_t s) { return Name(static_cast<int>(s)); }
+#endif
 
 }  // namespace crash
 
@@ -471,7 +635,15 @@ void Crash_Start(void* dll_module) {
         std::snprintf(g_engine, sizeof g_engine, "%s", path.c_str() + (slash == std::string::npos ? 0 : slash + 1));
     }
     Extent engine{reinterpret_cast<std::uintptr_t>(dll_module), 0, 0};
+#if defined(__APPLE__)
+    // dyld's images, from here on (crash_darwin.h): the engine's own extent now
+    darwin::ImagesStart();
+    const darwin::Image* own = darwin::ImageOf(engine.inside);
+    if (!own || !own->hi) Fatal("crash reporter: no loaded image holds %p (dyld's list)", dll_module);
+    engine.lo = own->lo, engine.hi = own->hi;
+#else
     if (!dl_iterate_phdr(FindExtent, &engine)) Fatal("crash reporter: no loaded object holds %p", dll_module);
+#endif
     // The game's image: the linked span the engine maps it in (exe_layout.h),
     // from its base to the end of the pool.
     g_engine_lo = engine.lo, g_engine_hi = engine.hi;
@@ -487,8 +659,17 @@ void Crash_Start(void* dll_module) {
     if (page <= 0) Fatal("crash reporter: the system gives no page size (sysconf(_SC_PAGESIZE): %ld, error %d)", page, errno);
     g_page = static_cast<std::uintptr_t>(page);
 
+#if defined(__APPLE__)
+    // the wake pipe (the header comment): the reporter reads and waits, the
+    // handler's write never blocks
+    if (pipe(g_wake) != 0) Fatal("crash reporter: pipe failed, error %d", errno);
+    if (fcntl(g_wake[0], F_SETFD, FD_CLOEXEC) != 0 || fcntl(g_wake[1], F_SETFD, FD_CLOEXEC) != 0 ||
+        fcntl(g_wake[1], F_SETFL, O_NONBLOCK) != 0)
+        Fatal("crash reporter: fcntl on the wake pipe failed, error %d", errno);
+#else
     if (pipe2(g_pipe, O_CLOEXEC | O_NONBLOCK) != 0) g_pipe[0] = g_pipe[1] = -1;
     if (sem_init(&g_wake, 0, 0) != 0) Fatal("crash reporter: sem_init failed, error %d", errno);
+#endif
     std::thread(Reporter).detach();
 
     stack_t alt{};
@@ -501,10 +682,19 @@ void Crash_Start(void* dll_module) {
     sigemptyset(&sa.sa_mask);
     for (int sig : kSignals)
         if (sigaction(sig, &sa, &g_old[sig]) != 0) Fatal("crash reporter: sigaction(%d) failed, error %d", sig, errno);
+#if defined(__APPLE__)
+    // the numbers are this system's (SIGBUS 10), and the image list's size
+    Log("crash reporter armed (signals %d, %d, %d, %d, %d; thread %lu on an alternate stack, its own stack "
+        "0x%llX..0x%llX; %d images from dyld; no minidump on this system)",
+        SIGILL, SIGABRT, SIGBUS, SIGFPE, SIGSEGV, (unsigned long)g_armed_tid,
+        static_cast<unsigned long long>(g_armed_stack_lo), static_cast<unsigned long long>(g_armed_stack_hi),
+        darwin::g_image_count.load());
+#else
     Log("crash reporter armed (signals 4, 6, 7, 8, 11; thread %lu on an alternate stack, its own stack 0x%llX..0x%llX; "
         "no minidump on this system)",
         (unsigned long)g_armed_tid, static_cast<unsigned long long>(g_armed_stack_lo),
         static_cast<unsigned long long>(g_armed_stack_hi));
+#endif
 
     char num[16];
     if (os::GetEnv("BOF3X_CRASH_TEST", num, sizeof num) && num[0]) {
