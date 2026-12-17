@@ -753,9 +753,8 @@ and x86_64, 887 objects, 0 differ from the base.
 aarch64 builds, the Android build, and `checks.yml`'s steps at the merge.
 *Result: not yet written.*
 
-**Open, for the coordinator:** `analysis/linux_tree_macos_arm64.tsv` still
-holds M0's 15 rows. The runner's `--write` at `5a415a54` (run 50057186757)
-has none; until it is committed, `macos-m0`'s `--check` of the list fails.
+`analysis/linux_tree_macos_arm64.tsv` is the runner's `--write` at `5a415a54`
+(run 50057186757): no row, every file compiles.
 
 **Still from memory after wave M1** (each unit's report; not measured on the
 runner): `sem_init` failing on macOS; ReportCrash writing nothing after

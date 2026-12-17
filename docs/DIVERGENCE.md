@@ -3642,6 +3642,11 @@ designed in rather than bolted on.
   position) stays in the desktop's units, which is what SDL takes for them;
   at 100 % the two units are one and nothing changes. On Windows the flag
   is left out: SDL's window there is in pixels already.
+- **Amended 2026-12-17 (the home):** on Android and macOS `bof3x.window` is
+  in the home (`common/home.h`), not beside the program: the program's folder
+  is not written there. On a Mac the first window's size is worked out in the
+  desktop's points, from the display's pixel density
+  ([`macos-round.md`](macos-round.md), wave M1; not yet seen on a Mac).
 - **Reversible?** `BOF3X_SNAP` unset and the window left at 2x is
   DIV-0036's picture; `BOF3X_ORIGINAL=Game_WndProc` is Capcom's window
   procedure (no `WM_SIZING`, no rescale).
@@ -19705,6 +19710,14 @@ designed in rather than bolted on.
   proved by a stand-in check in `config_tests`, not by such a machine); the
   owner's eye on a window under each entry; the 32-bit game with its
   address room nearly full; Linux through the key.
+- **Amended 2026-12-17 (macOS, [`macos-round.md`](macos-round.md) wave M1):**
+  on a Mac the box has one entry, Metal (`api=metal`, the default there). The
+  launcher sends `BOF3X_RENDER_API=sdlgpu` and `BOF3X_SDLGPU_DRIVER=metal`,
+  and the game draws with the MSL form of the same shaders. An `api=d3d11`,
+  `d3d12` or `vulkan` line from another system is refused by the check, the
+  game gets Metal, and the next save writes `api=metal`. **Not verified:**
+  what a player can see differ under Metal; no frame has been drawn on a Mac
+  (wave M2).
 - **Reversible?** Yes - `api=d3d11`, the default, or the box's first entry.
   `BOF3X_RENDER_API` in the environment wins over the ini.
 - **Switch:** ini:api=d3d11
@@ -20384,6 +20397,10 @@ designed in rather than bolted on.
 - **Also in the PSX version?** No (no launcher).
 - **Verification:** [`recomplauncher-round.md`](recomplauncher-round.md)
   "The silent refusal, as fixed".
+- **Amended 2026-12-17 (macOS, [`macos-round.md`](macos-round.md) wave M1):**
+  on a Mac `bof3x-launcher.log` is written in the home, which under
+  RecompLauncher is its data folder, and the file shows that folder as
+  `{data}`: the app's own folder is not written.
 - **Reversible?** Yes: the codes apply only under RecompLauncher; a start
   from anywhere else is as before.
 - **Switch:** none - the variable is RecompLauncher's, not a name of ours
