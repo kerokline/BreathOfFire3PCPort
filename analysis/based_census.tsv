@@ -3866,32 +3866,44 @@ site	src/hook/exe_host.cpp	670	narrow_call	windows	system	never	m.BaseAddress	As
 site	src/hook/exe_host.cpp	688	uintptr	uintptr	address	-	std::uintptr_t	-	static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(info->ExceptionRecord->ExceptionAddress)));
 site	src/hook/exe_host.cpp	692	narrow	windows	system	never	info->ExceptionRecord->ExceptionAddress	-	static_cast<unsigned long>(reinterpret_cast<std::uintptr_t>(info->ExceptionRecord->ExceptionAddress)));
 site	src/hook/exe_host.cpp	692	uintptr	uintptr	address	-	std::uintptr_t	-	static_cast<unsigned long>(reinterpret_cast<std::uintptr_t>(info->ExceptionRecord->ExceptionAddress)));
-site	src/hook/exe_host_posix.cpp	87	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_t g_ownBase = 0;
-site	src/hook/exe_host_posix.cpp	89	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_t g_window = 0;
-site	src/hook/exe_host_posix.cpp	90	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_t g_imageAt = 0;
-site	src/hook/exe_host_posix.cpp	103	widen_use	Wide	word	-	src/common/image_base.h	-	void* At(std::uint32_t place) { return Wide(void*, place); }
-site	src/hook/exe_host_posix.cpp	153	uintptr	uintptr	address	-	std::uintptr_t	-	std::uintptr_t Native(std::uint64_t word) {
-site	src/hook/exe_host_posix.cpp	157	uintptr	uintptr	integer	-	std::uintptr_t	-	return static_cast<std::uintptr_t>(word);
-site	src/hook/exe_host_posix.cpp	165	uintptr	uintptr	param	-	std::uintptr_t	-	std::uint32_t WordEnd(std::uintptr_t native) {
-site	src/hook/exe_host_posix.cpp	167	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t d = native - image::g_window;
-site	src/hook/exe_host_posix.cpp	169	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t d = native;
-site	src/hook/exe_host_posix.cpp	171	two_step	two_step	image	image	static_cast<std::uint32_t>(d)	-	return d > 0xFFFFFFFFu ? 0xFFFFFFFFu : static_cast<std::uint32_t>(d);
-site	src/hook/exe_host_posix.cpp	217	uintptr	uintptr	address	-	std::uintptr_t	-	image::g_ownBase = reinterpret_cast<std::uintptr_t>(__ehdr_start);
-site	src/hook/exe_host_posix.cpp	294	uintptr	uintptr	param	-	std::uintptr_t	-	[[noreturn]] void RefuseRange(const char* what, std::uintptr_t lo, std::uintptr_t hi, int error) {
-site	src/hook/exe_host_posix.cpp	294	uintptr	uintptr	param	-	std::uintptr_t	-	[[noreturn]] void RefuseRange(const char* what, std::uintptr_t lo, std::uintptr_t hi, int error) {
-site	src/hook/exe_host_posix.cpp	609	uintptr	uintptr	integer	-	std::uintptr_t	-	const std::uintptr_t kCurrentProcess = ~static_cast<std::uintptr_t>(0);
-site	src/hook/exe_host_posix.cpp	609	uintptr	uintptr	integer	-	std::uintptr_t	-	const std::uintptr_t kCurrentProcess = ~static_cast<std::uintptr_t>(0);
-site	src/hook/exe_host_posix.cpp	705	uintptr	uintptr	address	-	std::uintptr_t	-	if (reinterpret_cast<std::uintptr_t>(process) != kCurrentProcess)
-site	src/hook/exe_host_posix.cpp	739	uintptr	uintptr	address	-	std::uintptr_t	-	SDL_Window* parent = hwnd ? SDL_GetWindowFromID(static_cast<SDL_WindowID>(reinterpret_cast<std::uintptr_t>(hwnd))) : nullptr;
-site	src/hook/exe_host_posix.cpp	790	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t target = reinterpret_cast<std::uintptr_t>(CodeTarget(now));
-site	src/hook/exe_host_posix.cpp	790	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t target = reinterpret_cast<std::uintptr_t>(CodeTarget(now));
-site	src/hook/exe_host_posix.cpp	790	widen_use	CodeTarget	code	-	src/common/code_word.h	-	const std::uintptr_t target = reinterpret_cast<std::uintptr_t>(CodeTarget(now));
-site	src/hook/exe_host_posix.cpp	795	uintptr	uintptr	address	-	std::uintptr_t	-	if (now != thunk[i] || target != reinterpret_cast<std::uintptr_t>(s.ours))
-site	src/hook/exe_host_posix.cpp	802	widen_use	CodeFn	code	-	src/common/code_word.h	-	const std::uint32_t through = CodeFn(std::uint32_t(*)(), tick_word)();
-site	src/hook/exe_host_posix.cpp	911	uintptr	uintptr	word	-	std::uintptr_t	-	void* const hinstance = BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(ImageBase())));
-site	src/hook/exe_host_posix.cpp	911	widen	cast_uptr	value_in_pointer	-	ImageBase()	void*	void* const hinstance = BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(ImageBase())));
-site	src/hook/exe_host_posix.cpp	919	uintptr	uintptr	address	-	std::uintptr_t	-	show, os::ThreadId(), static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(stack.limit)),
-site	src/hook/exe_host_posix.cpp	920	uintptr	uintptr	address	-	std::uintptr_t	-	static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(stack.base)));
+site	src/hook/exe_host_posix.cpp	148	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_t g_ownBase = 0;
+site	src/hook/exe_host_posix.cpp	149	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_t g_window = 0;
+site	src/hook/exe_host_posix.cpp	150	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_t g_imageAt = 0;
+site	src/hook/exe_host_posix.cpp	160	widen_use	Wide	word	-	src/common/image_base.h	-	void* At(std::uint32_t place) { return Wide(void*, place); }
+site	src/hook/exe_host_posix.cpp	199	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_t first_init = 0;
+site	src/hook/exe_host_posix.cpp	206	uintptr	uintptr	address	-	std::uintptr_t	-	std::uintptr_t Native(std::uint64_t word) {
+site	src/hook/exe_host_posix.cpp	214	uintptr	uintptr	param	-	std::uintptr_t	-	std::uint32_t WordEnd(std::uintptr_t native) {
+site	src/hook/exe_host_posix.cpp	215	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t d = native - image::g_window;
+site	src/hook/exe_host_posix.cpp	216	two_step	two_step	image	image	static_cast<std::uint32_t>(d)	-	return d > 0xFFFFFFFFu ? 0xFFFFFFFFu : static_cast<std::uint32_t>(d);
+site	src/hook/exe_host_posix.cpp	274	uintptr	uintptr	address	-	std::uintptr_t	-	image::g_ownBase = reinterpret_cast<std::uintptr_t>(&_mh_execute_header);
+site	src/hook/exe_host_posix.cpp	276	uintptr	uintptr	address	-	std::uintptr_t	-	image::g_ownBase = reinterpret_cast<std::uintptr_t>(__ehdr_start);
+site	src/hook/exe_host_posix.cpp	369	uintptr	uintptr	address	-	std::uintptr_t	-	std::uintptr_t FirstInitialiser() {
+site	src/hook/exe_host_posix.cpp	371	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t header = reinterpret_cast<std::uintptr_t>(mh);
+site	src/hook/exe_host_posix.cpp	371	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t header = reinterpret_cast<std::uintptr_t>(mh);
+site	src/hook/exe_host_posix.cpp	381	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t at = static_cast<std::uintptr_t>(sec[s].addr + slide);
+site	src/hook/exe_host_posix.cpp	381	uintptr	uintptr	integer	-	std::uintptr_t	-	const std::uintptr_t at = static_cast<std::uintptr_t>(sec[s].addr + slide);
+site	src/hook/exe_host_posix.cpp	382	widen_alt	uptr_var	native	-	at	const std::uint32_t*	if (type == S_INIT_FUNC_OFFSETS) return header + *reinterpret_cast<const std::uint32_t*>(at);
+site	src/hook/exe_host_posix.cpp	383	uintptr	uintptr	address	-	std::uintptr_t	-	return *reinterpret_cast<const std::uintptr_t*>(at);
+site	src/hook/exe_host_posix.cpp	383	widen_alt	uptr_var	native	-	at	const std::uintptr_t*	return *reinterpret_cast<const std::uintptr_t*>(at);
+site	src/hook/exe_host_posix.cpp	397	uintptr	uintptr	address	-	std::uintptr_t	-	r.first_is_ours = r.first_init == reinterpret_cast<std::uintptr_t>(&PreInitFirst);
+site	src/hook/exe_host_posix.cpp	408	uintptr	uintptr	param	-	std::uintptr_t	-	[[noreturn]] void RefuseRange(const char* what, std::uintptr_t lo, std::uintptr_t hi, int error) {
+site	src/hook/exe_host_posix.cpp	408	uintptr	uintptr	param	-	std::uintptr_t	-	[[noreturn]] void RefuseRange(const char* what, std::uintptr_t lo, std::uintptr_t hi, int error) {
+site	src/hook/exe_host_posix.cpp	760	uintptr	uintptr	integer	-	std::uintptr_t	-	const std::uintptr_t kCurrentProcess = ~static_cast<std::uintptr_t>(0);
+site	src/hook/exe_host_posix.cpp	760	uintptr	uintptr	integer	-	std::uintptr_t	-	const std::uintptr_t kCurrentProcess = ~static_cast<std::uintptr_t>(0);
+site	src/hook/exe_host_posix.cpp	859	uintptr	uintptr	address	-	std::uintptr_t	-	if (reinterpret_cast<std::uintptr_t>(process) != kCurrentProcess)
+site	src/hook/exe_host_posix.cpp	896	uintptr	uintptr	address	-	std::uintptr_t	-	SDL_Window* parent = hwnd ? SDL_GetWindowFromID(static_cast<SDL_WindowID>(reinterpret_cast<std::uintptr_t>(hwnd))) : nullptr;
+site	src/hook/exe_host_posix.cpp	946	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t target = reinterpret_cast<std::uintptr_t>(CodeTarget(now));
+site	src/hook/exe_host_posix.cpp	946	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t target = reinterpret_cast<std::uintptr_t>(CodeTarget(now));
+site	src/hook/exe_host_posix.cpp	946	widen_use	CodeTarget	code	-	src/common/code_word.h	-	const std::uintptr_t target = reinterpret_cast<std::uintptr_t>(CodeTarget(now));
+site	src/hook/exe_host_posix.cpp	947	uintptr	uintptr	address	-	std::uintptr_t	-	if (now != thunk[i] || target != reinterpret_cast<std::uintptr_t>(s.ours))
+site	src/hook/exe_host_posix.cpp	954	widen_use	CodeFn	code	-	src/common/code_word.h	-	const std::uint32_t through = CodeFn(std::uint32_t(*)(), tick_word)();
+site	src/hook/exe_host_posix.cpp	1093	uintptr	uintptr	word	-	std::uintptr_t	-	void* const hinstance = BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(ImageBase())));
+site	src/hook/exe_host_posix.cpp	1093	widen	cast_uptr	value_in_pointer	-	ImageBase()	void*	void* const hinstance = BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(ImageBase())));
+site	src/hook/exe_host_posix.cpp	1098	uintptr	uintptr	address	-	std::uintptr_t	-	show, os::ThreadId(), static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(stack.limit)),
+site	src/hook/exe_host_posix.cpp	1099	uintptr	uintptr	address	-	std::uintptr_t	-	static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(stack.base)));
+site	src/hook/exe_host_posix.cpp	1191	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t header = image::g_ownBase;
+site	src/hook/exe_host_posix.cpp	1192	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t ours = reinterpret_cast<std::uintptr_t>(&PreInitFirst);
+site	src/hook/exe_host_posix.cpp	1192	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t ours = reinterpret_cast<std::uintptr_t>(&PreInitFirst);
 site	src/hook/exe_icon_picture.cpp	232	widen_use	Wide	word	-	src/common/image_base.h	-	const auto* p = Wide(const std::uint8_t*,
 site	src/hook/exe_icon_sdl.cpp	251	uintptr	uintptr	address	-	std::uintptr_t	-	const auto id = static_cast<SDL_WindowID>(reinterpret_cast<std::uintptr_t>(hwnd));
 site	src/hook/exe_image.cpp	596	widen_use	Wide	word	-	src/common/image_base.h	-	auto* live = Wide(unsigned char*, Img(va));
