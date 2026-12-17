@@ -8,10 +8,11 @@
 // off a page's edge, what mprotect answers for a range nothing maps, whether
 // dladdr's base is the image's Mach header, and the case of the volume.
 //
-//   c++ -std=c++20 -O1 -Wall -I src tools/platform_probe/os_darwin_probe.cpp \
-//       src/os/posix/memory.cpp src/os/posix/module.cpp src/os/posix/env.cpp \
-//       src/os/posix/running.cpp src/os/posix/named_event.cpp \
+//   c++ -std=c++20 -O1 -Wall -I src tools/platform_probe/os_darwin_probe.cpp
+//       src/os/posix/memory.cpp src/os/posix/module.cpp src/os/posix/env.cpp
+//       src/os/posix/running.cpp src/os/posix/named_event.cpp
 //       src/os/posix/file_move.cpp src/os/posix/addr_window.cpp -o os_darwin_probe -lpthread
+//   (one line)
 //   ./os_darwin_probe
 //
 // No game data, no game code. Each answer is a line: "ok", "FAIL" or "info";
@@ -102,22 +103,34 @@ void Memory(std::size_t page) {
     const std::uintptr_t place = FreePlace(big);
     char* const at = reinterpret_cast<char*>(place);
     void* r = os::MemReserve(at, big);
-    Check("MemReserve at a free place", r == at, "asked 0x%llx, got 0x%llx (errno %d)", U(place), U(r), errno);
+    {
+        const bool ok_ = r == at;
+        Check("MemReserve at a free place", ok_, "asked 0x%llx, got 0x%llx (errno %d)", U(place), U(r), errno);
+    }
     if (r != at) return;
     os::MemInfo m;
-    Check("MemQuery: reserved, private", os::MemQuery(at + page, &m) && m.state == os::MemState::Reserved && m.is_private &&
-                                             !m.readable && m.base <= place + page && m.base + m.size > place + page,
+    {
+        const bool ok_ = os::MemQuery(at + page, &m) && m.state == os::MemState::Reserved && m.is_private &&
+                                             !m.readable && m.base <= place + page && m.base + m.size > place + page;
+        Check("MemQuery: reserved, private", ok_,
           "state %s, base 0x%llx, size 0x%llx, private %d", StateName(m.state), U(m.base), U(m.size), m.is_private);
+    }
     errno = 0;
     void* again = os::MemReserve(at, big);
     const int again_errno = errno;
-    Check("MemReserve over a used range: refused", again == nullptr && again_errno == EEXIST, "got 0x%llx, errno %d (%s)",
+    {
+        const bool ok_ = again == nullptr && again_errno == EEXIST;
+        Check("MemReserve over a used range: refused", ok_, "got 0x%llx, errno %d (%s)",
           U(again), again_errno, std::strerror(again_errno));
+    }
     errno = 0;
     void* off = os::MemReserve(at + big + 0x1000, page);
     const int off_errno = errno;
-    Check("MemReserve off a page's edge: refused", page == 0x1000 ? off != nullptr : off == nullptr && off_errno == EINVAL,
+    {
+        const bool ok_ = page == 0x1000 ? off != nullptr : off == nullptr && off_errno == EINVAL;
+        Check("MemReserve off a page's edge: refused", ok_,
           "page 0x%zx, got 0x%llx, errno %d", page, U(off), off_errno);
+    }
     if (off) os::MemRelease(off, page);
     errno = 0;
     void* low = os::MemReserve(reinterpret_cast<void*>(0x10000000), page);
@@ -131,33 +144,51 @@ void Memory(std::size_t page) {
         std::memset(c, 0x5A, 2 * page);
         wrote = true;
     }
-    Check("MemCommit inside the reservation", c == at + 2 * page && wrote && os::MemQuery(at + 2 * page, &m) &&
-                                                  m.state == os::MemState::Committed && m.writable && m.is_private,
+    {
+        const bool ok_ = c == at + 2 * page && wrote && os::MemQuery(at + 2 * page, &m) &&
+                                                  m.state == os::MemState::Committed && m.writable && m.is_private;
+        Check("MemCommit inside the reservation", ok_,
           "got 0x%llx; state %s, base 0x%llx, size 0x%llx, w %d", U(c), StateName(m.state), U(m.base), U(m.size), m.writable);
+    }
     errno = 0;
     void* half = os::MemCommit(at + 4 * page + 0x1000, 0x1000, os::Prot::ReadWrite);
     const int half_errno = errno;
-    Check("MemCommit off a page's edge", page == 0x1000 ? half != nullptr : half == nullptr && half_errno == EINVAL,
+    {
+        const bool ok_ = page == 0x1000 ? half != nullptr : half == nullptr && half_errno == EINVAL;
+        Check("MemCommit off a page's edge", ok_,
           "got 0x%llx, errno %d", U(half), half_errno);
+    }
     os::ProtSave saved;
-    Check("MemProtect read-only and back", os::MemProtect(at + 2 * page + 8, 4, os::Prot::Read, &saved) &&
+    {
+        const bool ok_ = os::MemProtect(at + 2 * page + 8, 4, os::Prot::Read, &saved) &&
                                                os::MemQuery(at + 2 * page, &m) && m.readable && !m.writable &&
                                                os::MemRestore(at + 2 * page + 8, 4, saved) && os::MemQuery(at + 2 * page, &m) &&
-                                               m.writable,
+                                               m.writable;
+        Check("MemProtect read-only and back", ok_,
           "saved 0x%x", saved.native);
-    Check("MemDecommit", os::MemDecommit(at + 2 * page, 2 * page) && os::MemQuery(at + 2 * page, &m) &&
-                             m.state == os::MemState::Reserved,
+    }
+    {
+        const bool ok_ = os::MemDecommit(at + 2 * page, 2 * page) && os::MemQuery(at + 2 * page, &m) &&
+                             m.state == os::MemState::Reserved;
+        Check("MemDecommit", ok_,
           "state %s", StateName(m.state));
-    Check("MemRelease, then free", os::MemRelease(at, big) && os::MemQuery(at + page, &m) && m.state == os::MemState::Free &&
-                                       m.base == place + page,
+    }
+    {
+        const bool ok_ = os::MemRelease(at, big) && os::MemQuery(at + page, &m) && m.state == os::MemState::Free &&
+                                       m.base == place + page;
+        Check("MemRelease, then free", ok_,
           "state %s, base 0x%llx (asked 0x%llx), size 0x%llx", StateName(m.state), U(m.base), U(place + page), U(m.size));
+    }
 
     // A commit where nothing is mapped: made from nothing, as Windows does.
     errno = 0;
     const int mp = mprotect(at, page, PROT_READ | PROT_WRITE);
     Line("mprotect where nothing is mapped", -1, "%d, errno %d (%s)", mp, mp ? errno : 0, mp ? std::strerror(errno) : "");
     void* made = os::MemCommit(at, page, os::Prot::ReadWrite);
-    Check("MemCommit where nothing is mapped", made == at, "got 0x%llx", U(made));
+    {
+        const bool ok_ = made == at;
+        Check("MemCommit where nothing is mapped", ok_, "got 0x%llx", U(made));
+    }
     if (made) os::MemRelease(made, page);
 
     // The query of a file's mapping and of the heap.
@@ -167,14 +198,20 @@ void Memory(std::size_t page) {
     const int fd = open(self, O_RDONLY);
     void* file = fd >= 0 ? mmap(nullptr, page, PROT_READ, MAP_PRIVATE, fd, 0) : MAP_FAILED;
     if (file != MAP_FAILED) {
-        Check("MemQuery: a file's mapping is not private", os::MemQuery(file, &m) && !m.is_private && m.readable,
+        {
+            const bool ok_ = os::MemQuery(file, &m) && !m.is_private && m.readable;
+            Check("MemQuery: a file's mapping is not private", ok_,
               "private %d, r %d", m.is_private, m.readable);
+        }
         munmap(file, page);
     }
     if (fd >= 0) close(fd);
     void* heap = std::malloc(1 << 20);
-    Check("MemQuery: the heap is private", os::MemQuery(heap, &m) && m.is_private && m.writable, "private %d, state %s",
+    {
+        const bool ok_ = os::MemQuery(heap, &m) && m.is_private && m.writable;
+        Check("MemQuery: the heap is private", ok_, "private %d, state %s",
           m.is_private, StateName(m.state));
+    }
     std::free(heap);
 
 #if defined(__APPLE__)
@@ -185,7 +222,10 @@ void Memory(std::size_t page) {
     Line("mach_vm_allocate FIXED at a free place", -1, "%d (%s), at 0x%llx", kr, mach_error_string(kr), U(a));
     mach_vm_address_t b = p2;
     kr = mach_vm_allocate(mach_task_self(), &b, big, VM_FLAGS_FIXED);
-    Check("mach_vm_allocate FIXED over it: KERN_NO_SPACE", kr == KERN_NO_SPACE, "%d (%s)", kr, mach_error_string(kr));
+    {
+        const bool ok_ = kr == KERN_NO_SPACE;
+        Check("mach_vm_allocate FIXED over it: KERN_NO_SPACE", ok_, "%d (%s)", kr, mach_error_string(kr));
+    }
     munmap(reinterpret_cast<void*>(p2), big);
     mach_vm_address_t c2 = p2 + 0x1000;
     kr = mach_vm_allocate(mach_task_self(), &c2, page, VM_FLAGS_FIXED);
@@ -203,15 +243,21 @@ void Fence() {
     os::Fenced f;
     os::FenceRange(0x10000, 0x100000000ull, &f);
 #if defined(__APPLE__)
-    Check("FenceRange: __PAGEZERO holds [64 KB, 4 GB)", f.error == 0 && f.bytes == 0 && f.held == 0x100000000ull - 0x10000,
+    {
+        const bool ok_ = f.error == 0 && f.bytes == 0 && f.held == 0x100000000ull - 0x10000;
+        Check("FenceRange: __PAGEZERO holds [64 KB, 4 GB)", ok_,
           "error %d, bytes 0x%llx, held 0x%llx, __PAGEZERO 0x%llx..0x%llx", f.error, U(f.bytes), U(f.held), U(f.pagezero_lo),
           U(f.pagezero_hi));
+    }
 #else
     Line("FenceRange [64 KB, 4 GB)", -1, "error %d, bytes 0x%llx, held 0x%llx", f.error, U(f.bytes), U(f.held));
 #endif
     const os::AddrWindow w = os::ReserveAddrWindow();
-    Check("ReserveAddrWindow", w.base != 0 && w.base % 0x100000000ull == 0, "base 0x%llx, hint 0x%llx, error %d", U(w.base),
+    {
+        const bool ok_ = w.base != 0 && w.base % 0x100000000ull == 0;
+        Check("ReserveAddrWindow", ok_, "base 0x%llx, hint 0x%llx, error %d", U(w.base),
           U(w.hint), w.error);
+    }
 }
 
 int Anchor() { return 1; }
@@ -222,28 +268,49 @@ void Module() {
     const bool found = os::ModuleImage(reinterpret_cast<const void*>(&Anchor), &im);
     Dl_info info{};
     const bool dl = dladdr(reinterpret_cast<const void*>(&Anchor), &info) != 0;
-    Check("ModuleImage of our code", found && im.base != 0 && im.extent != 0 && !im.parts.empty(),
+    {
+        const bool ok_ = found && im.base != 0 && im.extent != 0 && !im.parts.empty();
+        Check("ModuleImage of our code", ok_,
           "base 0x%llx, extent 0x%llx, %zu parts", U(im.base), U(im.extent), im.parts.size());
-    Check("its base is dladdr's", dl && im.base == reinterpret_cast<std::uintptr_t>(info.dli_fbase), "dladdr's 0x%llx",
+    }
+    {
+        const bool ok_ = dl && im.base == reinterpret_cast<std::uintptr_t>(info.dli_fbase);
+        Check("its base is dladdr's", ok_, "dladdr's 0x%llx",
           U(info.dli_fbase));
+    }
 #if defined(__APPLE__)
-    Check("its base is dyld's image 0", im.base == reinterpret_cast<std::uintptr_t>(_dyld_get_image_header(0)),
+    {
+        const bool ok_ = im.base == reinterpret_cast<std::uintptr_t>(_dyld_get_image_header(0));
+        Check("its base is dyld's image 0", ok_,
           "image 0 at 0x%llx, %u images", U(_dyld_get_image_header(0)), _dyld_image_count());
+    }
 #endif
     for (const os::ModulePart& p : im.parts)
         Line("  part", -1, "0x%llx..0x%llx r%d x%d", U(p.lo), U(p.hi), p.readable, p.executable);
     static int data_word = 7;
     os::ModuleImageInfo again;
-    Check("ModuleImage of our data", os::ModuleImage(&data_word, &again) && again.base == im.base, "base 0x%llx", U(again.base));
+    {
+        const bool ok_ = os::ModuleImage(&data_word, &again) && again.base == im.base;
+        Check("ModuleImage of our data", ok_, "base 0x%llx", U(again.base));
+    }
     void* heap = std::malloc(64);
-    Check("ModuleImage of the heap: none", !os::ModuleImage(heap, &again), "");
+    {
+        const bool ok_ = !os::ModuleImage(heap, &again);
+        Check("ModuleImage of the heap: none", ok_, "");
+    }
     std::free(heap);
     os::ModuleImageInfo libc;
     const bool lc = os::ModuleImage(reinterpret_cast<const void*>(&std::strlen), &libc);
-    Check("ModuleImage of the C library", lc && libc.base != im.base, "base 0x%llx", U(libc.base));
+    {
+        const bool ok_ = lc && libc.base != im.base;
+        Check("ModuleImage of the C library", ok_, "base 0x%llx", U(libc.base));
+    }
     std::string id;
     const bool has = os::ModuleBuildId(reinterpret_cast<const void*>(&Anchor), &id);
-    Check("ModuleBuildId", has && !id.empty(), "%s", has ? id.c_str() : "(none)");
+    {
+        const bool ok_ = has && !id.empty();
+        Check("ModuleBuildId", ok_, "%s", has ? id.c_str() : "(none)");
+    }
 }
 
 void Env(const char* argv0) {
@@ -252,28 +319,43 @@ void Env(const char* argv0) {
     char real[PATH_MAX] = "";
     const bool ok = os::ExecutablePath(&exe);
     const bool r = realpath(argv0, real) != nullptr;
-    Check("ExecutablePath", ok && r && exe == real, "\"%s\" (realpath of argv[0] \"%s\")", exe.c_str(), real);
+    {
+        const bool ok_ = ok && r && exe == real;
+        Check("ExecutablePath", ok_, "\"%s\" (realpath of argv[0] \"%s\")", exe.c_str(), real);
+    }
     std::string mod;
     std::uintptr_t base = 0;
-    Check("ModulePath of our code", os::ModulePath(reinterpret_cast<const void*>(&Anchor), &mod, &base) && mod == exe,
+    {
+        const bool ok_ = os::ModulePath(reinterpret_cast<const void*>(&Anchor), &mod, &base) && mod == exe;
+        Check("ModulePath of our code", ok_,
           "\"%s\", base 0x%llx", mod.c_str(), U(base));
+    }
     const std::uint32_t mine = os::ThreadId();
     std::uint32_t other = 0;
     std::thread t([&] { other = os::ThreadId(); });
     t.join();
-    Check("ThreadId: two threads, two numbers", mine != 0 && other != 0 && mine != other, "%u and %u", mine, other);
+    {
+        const bool ok_ = mine != 0 && other != 0 && mine != other;
+        Check("ThreadId: two threads, two numbers", ok_, "%u and %u", mine, other);
+    }
 #if defined(__APPLE__)
     void* const top = pthread_get_stackaddr_np(pthread_self());
     const std::size_t size = pthread_get_stacksize_np(pthread_self());
     char here;
-    Check("the main thread's stack holds a local", &here < static_cast<char*>(top) && &here >= static_cast<char*>(top) - size,
+    {
+        const bool ok_ = &here < static_cast<char*>(top) && &here >= static_cast<char*>(top) - size;
+        Check("the main thread's stack holds a local", ok_,
           "top 0x%llx, size 0x%zx, a local at 0x%llx", U(top), size, U(&here));
+    }
     std::thread s([] {
         void* const t2 = pthread_get_stackaddr_np(pthread_self());
         const std::size_t z = pthread_get_stacksize_np(pthread_self());
         char h;
-        Check("a thread's stack holds a local", &h < static_cast<char*>(t2) && &h >= static_cast<char*>(t2) - z,
+        {
+            const bool ok_ = &h < static_cast<char*>(t2) && &h >= static_cast<char*>(t2) - z;
+            Check("a thread's stack holds a local", ok_,
               "top 0x%llx, size 0x%zx", U(t2), z);
+        }
     });
     s.join();
 #endif
@@ -282,11 +364,20 @@ void Env(const char* argv0) {
 void Running(const char* argv0) {
     std::printf("-- the processes (seam 4)\n");
     const std::string self = fs::path(argv0).filename().string();
-    Check("ProgramsRunning(this program) >= 1", os::ProgramsRunning(self.c_str()) >= 1, "%d for \"%s\"",
+    {
+        const bool ok_ = os::ProgramsRunning(self.c_str()) >= 1;
+        Check("ProgramsRunning(this program) >= 1", ok_, "%d for \"%s\"",
           os::ProgramsRunning(self.c_str()), self.c_str());
-    Check("ProgramsRunning(no such program) == 0", os::ProgramsRunning("bof3x_no_such_program_at_all") == 0, "");
+    }
+    {
+        const bool ok_ = os::ProgramsRunning("bof3x_no_such_program_at_all") == 0;
+        Check("ProgramsRunning(no such program) == 0", ok_, "");
+    }
     errno = 0;
-    Check("ProgramsRunning(a path) refused", os::ProgramsRunning("a/b") == -1 && errno == EINVAL, "");
+    {
+        const bool ok_ = os::ProgramsRunning("a/b") == -1 && errno == EINVAL;
+        Check("ProgramsRunning(a path) refused", ok_, "");
+    }
     // A copy under a name longer than the system's short name, started and counted.
     std::error_code ec;
     const fs::path dir = fs::temp_directory_path(ec) / ("bof3x_os_probe_" + std::to_string(getpid()));
@@ -301,8 +392,14 @@ void Running(const char* argv0) {
         int n = 0;
         for (int i = 0; i < 50 && (n = os::ProgramsRunning(leaf.c_str())) != 1; ++i)
             std::this_thread::sleep_for(std::chrono::milliseconds(20));
-        Check("ProgramsRunning(a long name) == 1", n == 1, "%d for \"%s\"", n, leaf.c_str());
-        Check("ProgramsRunning(its first 16 bytes) == 0", os::ProgramsRunning(leaf.substr(0, 16).c_str()) == 0, "");
+        {
+            const bool ok_ = n == 1;
+            Check("ProgramsRunning(a long name) == 1", ok_, "%d for \"%s\"", n, leaf.c_str());
+        }
+        {
+            const bool ok_ = os::ProgramsRunning(leaf.substr(0, 16).c_str()) == 0;
+            Check("ProgramsRunning(its first 16 bytes) == 0", ok_, "");
+        }
         kill(child, SIGKILL);
         int st = 0;
         waitpid(child, &st, 0);
@@ -316,14 +413,23 @@ void Named() {
     std::printf("-- the named event (seam 13)\n");
     const std::string name = "bof3x_os_probe_" + std::to_string(getpid());
     os::NamedEvent* e = os::CreateNamedEvent(name.c_str());
-    Check("CreateNamedEvent", e != nullptr, "\"/%s\", errno %d; %s", name.c_str(), e ? 0 : errno, os::NamedEventWaitWay());
+    {
+        const bool ok_ = e != nullptr;
+        Check("CreateNamedEvent", ok_, "\"/%s\", errno %d; %s", name.c_str(), e ? 0 : errno, os::NamedEventWaitWay());
+    }
     if (!e) return;
     auto t0 = std::chrono::steady_clock::now();
     const bool timed_out = !os::WaitNamedEvent(e, 50);
     const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
-    Check("WaitNamedEvent(50 ms), nothing set", timed_out && errno == ETIMEDOUT && ms >= 49 && ms < 500, "%.1f ms", ms);
+    {
+        const bool ok_ = timed_out && errno == ETIMEDOUT && ms >= 49 && ms < 500;
+        Check("WaitNamedEvent(50 ms), nothing set", ok_, "%.1f ms", ms);
+    }
     sem_t* other = sem_open(("/" + name).c_str(), 0);
-    Check("sem_open by name, as a driver", other != SEM_FAILED, "errno %d", other == SEM_FAILED ? errno : 0);
+    {
+        const bool ok_ = other != SEM_FAILED;
+        Check("sem_open by name, as a driver", ok_, "errno %d", other == SEM_FAILED ? errno : 0);
+    }
     if (other != SEM_FAILED) {
         std::thread setter([other] {
             std::this_thread::sleep_for(std::chrono::milliseconds(30));
@@ -333,11 +439,17 @@ void Named() {
         const bool got = os::WaitNamedEvent(e, 2000);
         const double gms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
         setter.join();
-        Check("WaitNamedEvent, set by name", got && gms < 1000, "%.1f ms", gms);
+        {
+            const bool ok_ = got && gms < 1000;
+            Check("WaitNamedEvent, set by name", ok_, "%.1f ms", gms);
+        }
         sem_close(other);
     }
     os::CloseNamedEvent(e);
-    Check("closed: the name is gone", sem_open(("/" + name).c_str(), 0) == SEM_FAILED, "");
+    {
+        const bool ok_ = sem_open(("/" + name).c_str(), 0) == SEM_FAILED;
+        Check("closed: the name is gone", ok_, "");
+    }
 }
 
 void Files() {
@@ -351,10 +463,16 @@ void Files() {
     if (f) std::fputs("a", f), std::fclose(f);
     f = std::fopen(b.c_str(), "wb");
     if (f) std::fputs("b", f), std::fclose(f);
-    Check("MoveFileKeep onto a file: refused", os::MoveFileKeep(a, b) == os::MoveResult::TargetExists, "way %d",
+    {
+        const bool ok_ = os::MoveFileKeep(a, b) == os::MoveResult::TargetExists;
+        Check("MoveFileKeep onto a file: refused", ok_, "way %d",
           os::MoveFileKeepWay());
-    Check("MoveFileKeep to a free name", os::MoveFileKeep(a, c) == os::MoveResult::Moved && !fs::exists(a, ec), "way %d",
+    }
+    {
+        const bool ok_ = os::MoveFileKeep(a, c) == os::MoveResult::Moved && !fs::exists(a, ec);
+        Check("MoveFileKeep to a free name", ok_, "way %d",
           os::MoveFileKeepWay());
+    }
     struct stat lower {};
     const bool folds = stat((dir / "bislps1c.dat").c_str(), &lower) == 0;
     Line("the volume of the temporary folder", -1, "%s (bislps1c.dat %s BISLPS1C.DAT)", folds ? "ignores case" : "looks at case",
