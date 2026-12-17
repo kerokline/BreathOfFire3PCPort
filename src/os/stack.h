@@ -5,7 +5,8 @@
 //
 // Windows: the TIB's StackLimit and StackBase (NtCurrentTeb), which follow a
 // fiber the thread switched to. POSIX: pthread_getattr_np's stack of the
-// thread, asked once per thread; while the thread runs on a stack of the
+// thread (macOS: pthread_get_stackaddr_np and pthread_get_stacksize_np),
+// asked once per thread; while the thread runs on a stack of the
 // program's own (os/own_stack.h), that stack's range instead: the renderer's,
 // the quicksave's and the MP3 decoder's (audio/mp3.cpp) are all os::OwnStack,
 // so both backends answer for each. A stack switched to by any other means

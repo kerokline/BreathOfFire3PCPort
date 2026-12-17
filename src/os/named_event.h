@@ -11,8 +11,10 @@
 // driver sets it with sem_post. A set event a wait has
 // not taken yet stays set on both (POSIX counts each set, and the reset before
 // each wait drains them). The name lives with the process on Windows; on
-// POSIX it stays in /dev/shm until someone unlinks it (sem_unlink), and a
-// stale one of the same name is unlinked before it is made again.
+// POSIX it stays in /dev/shm (on macOS in the kernel's name table, no file)
+// until someone unlinks it (sem_unlink), and a stale one of the same name is
+// unlinked before it is made again. macOS: the poll alone (no sem_timedwait,
+// no sem_clockwait), and a name of at most 31 bytes with its "/" (PSEMNAMLEN).
 // Part of the operating-system seam (docs/linux-round.md, LB1): what the C++20
 // standard library cannot do, behind one header per service, with a backend per
 // system in win32/ and posix/. No Windows or POSIX type appears in a header, and

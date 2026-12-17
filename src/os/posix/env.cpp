@@ -1,7 +1,8 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE 1
 #endif
-// bof3::os environment on Linux: getenv, /proc/self/exe, dladdr. See os/env.h.
+// bof3::os environment on Linux: getenv, /proc/self/exe, dladdr; on macOS
+// _NSGetExecutablePath and pthread_threadid_np. See os/env.h.
 
 #include "os/env.h"
 #include "os/os.h"
@@ -10,7 +11,15 @@
 #include <cstring>
 #include <dlfcn.h>
 #include <errno.h>
+#if defined(__APPLE__)
+#include <climits>
+#include <cstdint>
+#include <mach-o/dyld.h>
+#include <pthread.h>
+#include <string>
+#else
 #include <sys/syscall.h>
+#endif
 #include <unistd.h>
 
 #if defined(__ANDROID__)
@@ -79,6 +88,23 @@ std::uint32_t GetEnvW(const wchar_t* name, wchar_t* buf, std::uint32_t cap) {
     return static_cast<std::uint32_t>(w.size());
 }
 
+#if defined(__APPLE__)
+// macOS (docs/macos-round.md 1.3, seam 4): no /proc/self/exe. dyld's own word
+// for the program's path, _NSGetExecutablePath, which may hold a link or a
+// "." part as the program was started; realpath makes it the file's own, as
+// the link /proc/self/exe holds is on Linux.
+bool ExecutablePath(std::string* utf8) {
+    std::uint32_t size = 0;
+    _NSGetExecutablePath(nullptr, &size);   // the size it needs, its NUL counted
+    if (size == 0) return false;
+    std::string asked(size, '\0');
+    if (_NSGetExecutablePath(asked.data(), &size) != 0) return false;
+    char real[PATH_MAX];
+    if (!realpath(asked.c_str(), real)) return false;
+    utf8->assign(real);
+    return true;
+}
+#else
 bool ExecutablePath(std::string* utf8) {
     char path[4096];
     const ssize_t n = readlink("/proc/self/exe", path, sizeof path - 1);
@@ -86,6 +112,7 @@ bool ExecutablePath(std::string* utf8) {
     utf8->assign(path, static_cast<std::size_t>(n));
     return true;
 }
+#endif
 
 bool ModulePath(const void* inside, std::string* utf8, std::uintptr_t* base) {
     Dl_info info;
@@ -105,7 +132,19 @@ bool ModulePath(const void* inside, std::string* utf8, std::uintptr_t* base) {
 #endif
 }
 
+#if defined(__APPLE__)
+// macOS: the thread's system-wide number (pthread_threadid_np, what the
+// system's tools show), its low 32 bits. Not syscall(SYS_gettid): Darwin's
+// SYS_gettid is another call (a thread's user and group), and syscall() is
+// deprecated there.
+std::uint32_t ThreadId() {
+    std::uint64_t id = 0;
+    pthread_threadid_np(pthread_self(), &id);
+    return static_cast<std::uint32_t>(id);
+}
+#else
 std::uint32_t ThreadId() { return static_cast<std::uint32_t>(syscall(SYS_gettid)); }
+#endif
 std::uint32_t ProcessId() { return static_cast<std::uint32_t>(getpid()); }
 
 std::uint32_t LastError() { return static_cast<std::uint32_t>(errno); }

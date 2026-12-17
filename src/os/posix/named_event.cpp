@@ -10,6 +10,9 @@
 // it; sem_clockwait (glibc 2.30) takes the clock. Where the C library has no
 // sem_clockwait, the semaphore is polled each millisecond against a monotonic
 // deadline: late by up to a millisecond, never moved by the wall clock.
+// macOS has named semaphores (sem_open; not sem_init's unnamed ones), no
+// sem_timedwait or sem_clockwait, and no clock_nanosleep: the poll, each nap
+// by nanosleep (seam 13).
 #include "os/named_event.h"
 
 #include <errno.h>
@@ -139,7 +142,19 @@ bool WaitNamedEvent(NamedEvent* e, std::uint32_t ms) noexcept {
             nap.tv_nsec -= 1000000000L;
         }
         if (nap.tv_sec > until.tv_sec || (nap.tv_sec == until.tv_sec && nap.tv_nsec > until.tv_nsec)) nap = until;
+#if defined(__APPLE__)
+        // macOS (docs/macos-round.md 1.3, seam 13): no clock_nanosleep. The
+        // nap as a length from now: a signal or a late wake costs only the
+        // nap, and the deadline is the monotonic clock's all the same.
+        timespec len{nap.tv_sec - now.tv_sec, nap.tv_nsec - now.tv_nsec};
+        if (len.tv_nsec < 0) {
+            len.tv_sec -= 1;
+            len.tv_nsec += 1000000000L;
+        }
+        nanosleep(&len, nullptr);
+#else
         clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &nap, nullptr);
+#endif
     }
 #endif
 }

@@ -7,7 +7,8 @@
 // Android skips renameat2: bionic has it from API 30, the app's least is 26
 // (docs/android-round.md 9.3), and a direct syscall() could meet an app's
 // seccomp filter on an older system, which ends the process rather than
-// answering ENOSYS. So Android takes the second way at every level.
+// answering ENOSYS. So Android takes the second way at every level. macOS's
+// first way is renamex_np with RENAME_EXCL.
 #include "os/file_move.h"
 
 #include <cerrno>
@@ -56,6 +57,15 @@ MoveResult MoveFileKeep(const std::filesystem::path& from, const std::filesystem
         t_way = 0;
         if (renameat2(AT_FDCWD, from.c_str(), AT_FDCWD, to.c_str(), RENAME_NOREPLACE) == 0) return MoveResult::Moved;
         if (errno != ENOSYS && errno != EINVAL) return Of(errno);
+    }
+#elif defined(__APPLE__)
+    // macOS (seam 13): no renameat2; renamex_np with RENAME_EXCL is its
+    // RENAME_NOREPLACE (EEXIST when the target is there). A volume that does
+    // not take the flag answers ENOTSUP, and the next way is taken.
+    if (t_start <= 0) {
+        t_way = 0;
+        if (renamex_np(from.c_str(), to.c_str(), RENAME_EXCL) == 0) return MoveResult::Moved;
+        if (errno != ENOTSUP && errno != EINVAL) return Of(errno);
     }
 #endif
     if (t_start <= 1) {
