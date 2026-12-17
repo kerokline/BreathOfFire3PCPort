@@ -1,9 +1,10 @@
 // The loop's deep platform calls on a stack of their own (pump_stack.h).
 #include "game/platform/pump_stack.h"
 
-// Windows and macOS (D444; on macOS docs/macos-round.md "Wave M2 as run"): the
-// switch. Linux and Android call where they stand (pump_stack.h).
-#if defined(_WIN32) || defined(__APPLE__)
+// Windows, macOS and Linux (D444; on macOS docs/macos-round.md "Wave M2 as
+// run"; on Linux D444's amendment of 2026-12-17, F8 under Wayland): the
+// switch. Android calls where it stands (pump_stack.h).
+#if defined(_WIN32) || defined(__APPLE__) || (defined(__linux__) && !defined(__ANDROID__))
 
 #include <cstdint>
 
