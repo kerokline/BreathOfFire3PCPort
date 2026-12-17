@@ -812,6 +812,10 @@ it talks over a pipe or a socket (`rl_achievements.c:159`..`190`).
      `runtime/` from its own file (`bof3x_home.py` `ROOT`), not from the
      home.
    - The Mac's file names `{data}` in `saves` and `config`. That is M3-k's.
+   *(Done 2026-12-17 in the macOS round's wave M1, unit M1-h: the `HomeDir` step, the five writes, and two more
+   that the reading above did not name, `--prepare`'s `bof3x.ini` and `bof3x-launcher.log`; Python's bytecode
+   cache goes to the home too, by M1-l's `PYTHONPYCACHEPREFIX`. [`macos-round.md`](macos-round.md) "Wave M1 as
+   run". Not run with a bundle.)*
 6. **For L1-f (the file):** no change to `saves` or `config` on Windows
    and Linux. One note for call 7: `saves` is `BISLPS*.DAT`, which takes the
    quicksaves (`BISLPS10`..`1F`) with the saves today, and `BISLPS10.TMP`
