@@ -93,7 +93,7 @@ __attribute__((noinline)) void Thrower(int depth) {
 
 __attribute__((noinline)) unsigned BigFrame() {
     volatile unsigned char buf[96 * 1024];   // past a 16 KB page several times: the compiler's stack probe
-    for (std::size_t i = 0; i < sizeof buf; i += 4096) buf[i] = static_cast<unsigned char>(i);
+    for (std::size_t i = 0; i < sizeof buf; i += 4096) buf[i] = static_cast<unsigned char>(i / 4096);
     unsigned sum = 0;
     for (std::size_t i = 0; i < sizeof buf; i += 4096) sum += buf[i];
     return sum;
@@ -208,16 +208,17 @@ void OnPlaced(void*) {
 }
 
 // ---- the guard, in a child ----
-volatile sig_atomic_t g_guard_sig;
 void OnGuard(int sig) {
     char m[64];
     const int n = std::snprintf(m, sizeof m, "guard signal %d\n", sig);
     (void)!write(1, m, static_cast<std::size_t>(n));
     _exit(sig == SIGSEGV ? 11 : sig == SIGBUS ? 10 : 1);
 }
+volatile unsigned g_deep_stop = 0xFFFFFFFFu;   // never reached: the guard ends it
 __attribute__((noinline)) unsigned Deep(unsigned n) {
     volatile unsigned char pad[1024];
     pad[0] = static_cast<unsigned char>(n);
+    if (n == g_deep_stop) return 0;
     return Deep(n + 1) + pad[0];
 }
 void OnGuardRun(void*) { std::printf("%u\n", Deep(0)); }
@@ -251,8 +252,10 @@ int main() {
         g_pl_hi = map + page + bytes;
         const bool ran = bof3::os::RunOnPlacedStack(g_pl_lo, g_pl_hi, &OnPlaced, nullptr);
         Line(true, ran, "placed stack: a run and back", ran ? "" : std::strerror(errno));
+#if defined(__APPLE__) || defined(BOF3_OS_PLACED_SWITCH)   // glibc's makecontext body aligns it itself
         Line(true, !bof3::os::RunOnPlacedStack(g_pl_lo + 8, g_pl_hi - 8, &OnPlaced, nullptr) && errno == EINVAL,
              "placed stack: a top not 16-byte aligned refused", "EINVAL");
+#endif
 
         // The overrun: a child recurses on the placed stack into its guard.
         std::fflush(stdout);
