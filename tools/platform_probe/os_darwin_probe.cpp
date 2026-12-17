@@ -63,7 +63,7 @@ namespace {
 
 int g_fail = 0;
 
-void Line(const char* name, int kind, const char* fmt, ...) {   // kind: 1 ok, 0 FAIL, -1 info
+void Line(const char* name, int kind, const char* fmt, ...) {  // kind: 1 ok, 0 FAIL, -1 info
     char buf[512];
     va_list ap;
     va_start(ap, fmt);
@@ -110,26 +110,25 @@ void Memory(std::size_t page) {
     if (r != at) return;
     os::MemInfo m;
     {
-        const bool ok_ = os::MemQuery(at + page, &m) && m.state == os::MemState::Reserved && m.is_private &&
-                                             !m.readable && m.base <= place + page && m.base + m.size > place + page;
-        Check("MemQuery: reserved, private", ok_,
-          "state %s, base 0x%llx, size 0x%llx, private %d", StateName(m.state), U(m.base), U(m.size), m.is_private);
+        const bool ok_ = os::MemQuery(at + page, &m) && m.state == os::MemState::Reserved && m.is_private && !m.readable &&
+                         m.base <= place + page && m.base + m.size > place + page;
+        Check("MemQuery: reserved, private", ok_, "state %s, base 0x%llx, size 0x%llx, private %d", StateName(m.state), U(m.base),
+              U(m.size), m.is_private);
     }
     errno = 0;
     void* again = os::MemReserve(at, big);
     const int again_errno = errno;
     {
         const bool ok_ = again == nullptr && again_errno == EEXIST;
-        Check("MemReserve over a used range: refused", ok_, "got 0x%llx, errno %d (%s)",
-          U(again), again_errno, std::strerror(again_errno));
+        Check("MemReserve over a used range: refused", ok_, "got 0x%llx, errno %d (%s)", U(again), again_errno,
+              std::strerror(again_errno));
     }
     errno = 0;
     void* off = os::MemReserve(at + big + 0x1000, page);
     const int off_errno = errno;
     {
         const bool ok_ = page == 0x1000 ? off != nullptr : off == nullptr && off_errno == EINVAL;
-        Check("MemReserve off a page's edge: refused", ok_,
-          "page 0x%zx, got 0x%llx, errno %d", page, U(off), off_errno);
+        Check("MemReserve off a page's edge: refused", ok_, "page 0x%zx, got 0x%llx, errno %d", page, U(off), off_errno);
     }
     if (off) os::MemRelease(off, page);
     errno = 0;
@@ -145,39 +144,35 @@ void Memory(std::size_t page) {
         wrote = true;
     }
     {
-        const bool ok_ = c == at + 2 * page && wrote && os::MemQuery(at + 2 * page, &m) &&
-                                                  m.state == os::MemState::Committed && m.writable && m.is_private;
-        Check("MemCommit inside the reservation", ok_,
-          "got 0x%llx; state %s, base 0x%llx, size 0x%llx, w %d", U(c), StateName(m.state), U(m.base), U(m.size), m.writable);
+        const bool ok_ = c == at + 2 * page && wrote && os::MemQuery(at + 2 * page, &m) && m.state == os::MemState::Committed &&
+                         m.writable && m.is_private;
+        Check("MemCommit inside the reservation", ok_, "got 0x%llx; state %s, base 0x%llx, size 0x%llx, w %d", U(c),
+              StateName(m.state), U(m.base), U(m.size), m.writable);
     }
     errno = 0;
     void* half = os::MemCommit(at + 4 * page + 0x1000, 0x1000, os::Prot::ReadWrite);
     const int half_errno = errno;
     {
         const bool ok_ = page == 0x1000 ? half != nullptr : half == nullptr && half_errno == EINVAL;
-        Check("MemCommit off a page's edge", ok_,
-          "got 0x%llx, errno %d", U(half), half_errno);
+        Check("MemCommit off a page's edge", ok_, "got 0x%llx, errno %d", U(half), half_errno);
     }
     os::ProtSave saved;
     {
-        const bool ok_ = os::MemProtect(at + 2 * page + 8, 4, os::Prot::Read, &saved) &&
-                                               os::MemQuery(at + 2 * page, &m) && m.readable && !m.writable &&
-                                               os::MemRestore(at + 2 * page + 8, 4, saved) && os::MemQuery(at + 2 * page, &m) &&
-                                               m.writable;
-        Check("MemProtect read-only and back", ok_,
-          "saved 0x%x", saved.native);
+        const bool ok_ = os::MemProtect(at + 2 * page + 8, 4, os::Prot::Read, &saved) && os::MemQuery(at + 2 * page, &m) &&
+                         m.readable && !m.writable && os::MemRestore(at + 2 * page + 8, 4, saved) &&
+                         os::MemQuery(at + 2 * page, &m) && m.writable;
+        Check("MemProtect read-only and back", ok_, "saved 0x%x", saved.native);
     }
     {
-        const bool ok_ = os::MemDecommit(at + 2 * page, 2 * page) && os::MemQuery(at + 2 * page, &m) &&
-                             m.state == os::MemState::Reserved;
-        Check("MemDecommit", ok_,
-          "state %s", StateName(m.state));
+        const bool ok_ =
+            os::MemDecommit(at + 2 * page, 2 * page) && os::MemQuery(at + 2 * page, &m) && m.state == os::MemState::Reserved;
+        Check("MemDecommit", ok_, "state %s", StateName(m.state));
     }
     {
-        const bool ok_ = os::MemRelease(at, big) && os::MemQuery(at + page, &m) && m.state == os::MemState::Free &&
-                                       m.base == place + page;
-        Check("MemRelease, then free", ok_,
-          "state %s, base 0x%llx (asked 0x%llx), size 0x%llx", StateName(m.state), U(m.base), U(place + page), U(m.size));
+        const bool ok_ =
+            os::MemRelease(at, big) && os::MemQuery(at + page, &m) && m.state == os::MemState::Free && m.base == place + page;
+        Check("MemRelease, then free", ok_, "state %s, base 0x%llx (asked 0x%llx), size 0x%llx", StateName(m.state), U(m.base),
+              U(place + page), U(m.size));
     }
 
     // A commit where nothing is mapped: made from nothing, as Windows does.
@@ -200,8 +195,7 @@ void Memory(std::size_t page) {
     if (file != MAP_FAILED) {
         {
             const bool ok_ = os::MemQuery(file, &m) && !m.is_private && m.readable;
-            Check("MemQuery: a file's mapping is not private", ok_,
-              "private %d, r %d", m.is_private, m.readable);
+            Check("MemQuery: a file's mapping is not private", ok_, "private %d, r %d", m.is_private, m.readable);
         }
         munmap(file, page);
     }
@@ -209,8 +203,7 @@ void Memory(std::size_t page) {
     void* heap = std::malloc(1 << 20);
     {
         const bool ok_ = os::MemQuery(heap, &m) && m.is_private && m.writable;
-        Check("MemQuery: the heap is private", ok_, "private %d, state %s",
-          m.is_private, StateName(m.state));
+        Check("MemQuery: the heap is private", ok_, "private %d, state %s", m.is_private, StateName(m.state));
     }
     std::free(heap);
 
@@ -245,9 +238,8 @@ void Fence() {
 #if defined(__APPLE__)
     {
         const bool ok_ = f.error == 0 && f.bytes == 0 && f.held == 0x100000000ull - 0x10000;
-        Check("FenceRange: __PAGEZERO holds [64 KB, 4 GB)", ok_,
-          "error %d, bytes 0x%llx, held 0x%llx, __PAGEZERO 0x%llx..0x%llx", f.error, U(f.bytes), U(f.held), U(f.pagezero_lo),
-          U(f.pagezero_hi));
+        Check("FenceRange: __PAGEZERO holds [64 KB, 4 GB)", ok_, "error %d, bytes 0x%llx, held 0x%llx, __PAGEZERO 0x%llx..0x%llx",
+              f.error, U(f.bytes), U(f.held), U(f.pagezero_lo), U(f.pagezero_hi));
     }
 #else
     Line("FenceRange [64 KB, 4 GB)", -1, "error %d, bytes 0x%llx, held 0x%llx", f.error, U(f.bytes), U(f.held));
@@ -255,8 +247,7 @@ void Fence() {
     const os::AddrWindow w = os::ReserveAddrWindow();
     {
         const bool ok_ = w.base != 0 && w.base % 0x100000000ull == 0;
-        Check("ReserveAddrWindow", ok_, "base 0x%llx, hint 0x%llx, error %d", U(w.base),
-          U(w.hint), w.error);
+        Check("ReserveAddrWindow", ok_, "base 0x%llx, hint 0x%llx, error %d", U(w.base), U(w.hint), w.error);
     }
 }
 
@@ -270,19 +261,17 @@ void Module() {
     const bool dl = dladdr(reinterpret_cast<const void*>(&Anchor), &info) != 0;
     {
         const bool ok_ = found && im.base != 0 && im.extent != 0 && !im.parts.empty();
-        Check("ModuleImage of our code", ok_,
-          "base 0x%llx, extent 0x%llx, %zu parts", U(im.base), U(im.extent), im.parts.size());
+        Check("ModuleImage of our code", ok_, "base 0x%llx, extent 0x%llx, %zu parts", U(im.base), U(im.extent), im.parts.size());
     }
     {
         const bool ok_ = dl && im.base == reinterpret_cast<std::uintptr_t>(info.dli_fbase);
-        Check("its base is dladdr's", ok_, "dladdr's 0x%llx",
-          U(info.dli_fbase));
+        Check("its base is dladdr's", ok_, "dladdr's 0x%llx", U(info.dli_fbase));
     }
 #if defined(__APPLE__)
     {
         const bool ok_ = im.base == reinterpret_cast<std::uintptr_t>(_dyld_get_image_header(0));
-        Check("its base is dyld's image 0", ok_,
-          "image 0 at 0x%llx, %u images", U(_dyld_get_image_header(0)), _dyld_image_count());
+        Check("its base is dyld's image 0", ok_, "image 0 at 0x%llx, %u images", U(_dyld_get_image_header(0)),
+              _dyld_image_count());
     }
 #endif
     for (const os::ModulePart& p : im.parts)
@@ -326,9 +315,10 @@ void Env(const char* argv0) {
     std::string mod;
     std::uintptr_t base = 0;
     {
-        const bool ok_ = os::ModulePath(reinterpret_cast<const void*>(&Anchor), &mod, &base) && mod == exe;
-        Check("ModulePath of our code", ok_,
-          "\"%s\", base 0x%llx", mod.c_str(), U(base));
+        char mod_real[PATH_MAX] = "";
+        const bool ok_ = os::ModulePath(reinterpret_cast<const void*>(&Anchor), &mod, &base) &&
+                         realpath(mod.c_str(), mod_real) != nullptr && exe == mod_real;
+        Check("ModulePath of our code", ok_, "\"%s\", base 0x%llx", mod.c_str(), U(base));
     }
     const std::uint32_t mine = os::ThreadId();
     std::uint32_t other = 0;
@@ -344,8 +334,7 @@ void Env(const char* argv0) {
     char here;
     {
         const bool ok_ = &here < static_cast<char*>(top) && &here >= static_cast<char*>(top) - size;
-        Check("the main thread's stack holds a local", ok_,
-          "top 0x%llx, size 0x%zx, a local at 0x%llx", U(top), size, U(&here));
+        Check("the main thread's stack holds a local", ok_, "top 0x%llx, size 0x%zx, a local at 0x%llx", U(top), size, U(&here));
     }
     std::thread s([] {
         void* const t2 = pthread_get_stackaddr_np(pthread_self());
@@ -353,8 +342,7 @@ void Env(const char* argv0) {
         char h;
         {
             const bool ok_ = &h < static_cast<char*>(t2) && &h >= static_cast<char*>(t2) - z;
-            Check("a thread's stack holds a local", ok_,
-              "top 0x%llx, size 0x%zx", U(t2), z);
+            Check("a thread's stack holds a local", ok_, "top 0x%llx, size 0x%zx", U(t2), z);
         }
     });
     s.join();
@@ -366,8 +354,7 @@ void Running(const char* argv0) {
     const std::string self = fs::path(argv0).filename().string();
     {
         const bool ok_ = os::ProgramsRunning(self.c_str()) >= 1;
-        Check("ProgramsRunning(this program) >= 1", ok_, "%d for \"%s\"",
-          os::ProgramsRunning(self.c_str()), self.c_str());
+        Check("ProgramsRunning(this program) >= 1", ok_, "%d for \"%s\"", os::ProgramsRunning(self.c_str()), self.c_str());
     }
     {
         const bool ok_ = os::ProgramsRunning("bof3x_no_such_program_at_all") == 0;
@@ -465,15 +452,13 @@ void Files() {
     if (f) std::fputs("b", f), std::fclose(f);
     {
         const bool ok_ = os::MoveFileKeep(a, b) == os::MoveResult::TargetExists;
-        Check("MoveFileKeep onto a file: refused", ok_, "way %d",
-          os::MoveFileKeepWay());
+        Check("MoveFileKeep onto a file: refused", ok_, "way %d", os::MoveFileKeepWay());
     }
     {
         const bool ok_ = os::MoveFileKeep(a, c) == os::MoveResult::Moved && !fs::exists(a, ec);
-        Check("MoveFileKeep to a free name", ok_, "way %d",
-          os::MoveFileKeepWay());
+        Check("MoveFileKeep to a free name", ok_, "way %d", os::MoveFileKeepWay());
     }
-    struct stat lower {};
+    struct stat lower{};
     const bool folds = stat((dir / "bislps1c.dat").c_str(), &lower) == 0;
     Line("the volume of the temporary folder", -1, "%s (bislps1c.dat %s BISLPS1C.DAT)", folds ? "ignores case" : "looks at case",
          folds ? "opens" : "does not open");

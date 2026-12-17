@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
+// No <malloc.h>: nothing of it is used here, and macOS has none (docs/macos-round.md 1.3, seam 13).
 #include <vector>
 
 #include "audio/mp3.h"
