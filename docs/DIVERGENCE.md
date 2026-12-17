@@ -20504,10 +20504,14 @@ designed in rather than bolted on.
     end like any other, so Auto Text passes it.
   - Battle messages do not use this box and are as before.
   - While it is on the box shows the word AUTO in its lower right corner.
-  - The launcher's Mods, Extras has the list "Auto text"; the Config
-    screen's QoL page has the row Auto Text (DIV-0258), written to
-    `bof3x.ini`; the function key F2 (DIV-0240's table, `auto_text`) turns it
-    off, or on at the speed it last had (Medium if none), and writes nothing.
+  - The launcher's Mods, Extras has a box, whether it is on when the game
+    starts (`auto_text=`), and a list, its speed (the owner, 2026-12-16; one
+    list with Off before). The speed is kept while the box is off
+    (`auto_text_speed=`, `BOF3X_AUTO_TEXT_SPEED`, Medium by default). The
+    Config screen's QoL page has the row Auto Text (DIV-0258), written to
+    `bof3x.ini` as both lines; the function key F2 (DIV-0240's table,
+    `auto_text`) turns it off, or on at the speed it last had (the kept speed
+    if none), and writes nothing.
     An older ini that has F2 on another action keeps it there.
 - **Rationale:** a request for a text mode that needs no button. The waits
   are in the two functions that test for the press, not in the script's

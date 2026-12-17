@@ -194,9 +194,13 @@ From the owner's two mock-ups. One `DIALOGEX` (`IDD_CONFIG`) with two faces:
   DIV-0179, 2026-10-24), off by default (the page grew to 132 units); and
   "Add a faerie village entrance on the desert map, near Caer Xhan"
   (`IDC_EXTRA_FAERIE`, `desert_faerie=` -> `BOF3X_DESERT_FAERIE`,
-  DIV-0204, 2026-11-05), off by default (the page grew to 164 units); and
-  the list "Auto text" - Off, Slow, Medium, Fast (`auto_text=off|slow|medium|fast`
-  -> `BOF3X_AUTO_TEXT`, DIV-0265, 2026-12-16), off by default. The
+  DIV-0204, 2026-11-05), off by default (on Page 2 since 2026-12-16, in a
+  group of its own under New Game's, the owner's call); and
+  "Auto text is on when the game starts" with a list, its speed - Slow,
+  Medium, Fast (`auto_text=off|slow|medium|fast` -> `BOF3X_AUTO_TEXT`, and
+  `auto_text_speed=slow|medium|fast` -> `BOF3X_AUTO_TEXT_SPEED`, the speed F2
+  turns it on at while `auto_text=off`; DIV-0265, 2026-12-16), off by default,
+  Medium. The
   Row toggle shows or hides Settings' **Row above the text** box and its label
   at once; off by default, so a player without a reading-row mod never sees
   the box. It is display only: hidden, `ruby=` is kept as it is (an

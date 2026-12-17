@@ -54,6 +54,7 @@ extern const unsigned kAutoTextFrames[];    // by AutoText; kOff's is not read
 extern const char* const kAutoTextWords[];  // by AutoText: "off" "slow" "medium" "fast", the ini's and the variable's
 // The setting from now on. A prompt on screen starts its wait over.
 void AutoText_Set(AutoText value);
+AutoText AutoText_KeySpeed();              // the speed the key turns it on at (BOF3X_AUTO_TEXT_SPEED, then the last one set)
 // Whether the functions it lives in are all ours (BOF3X_ORIGINAL).
 bool AutoText_Ours();
 // The wait of the prompt on screen, in msg_box.cpp: starts over.
