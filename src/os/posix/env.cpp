@@ -139,7 +139,7 @@ bool ModulePath(const void* inside, std::string* utf8, std::uintptr_t* base) {
 // deprecated there.
 std::uint32_t ThreadId() {
     std::uint64_t id = 0;
-    pthread_threadid_np(nullptr, &id);
+    pthread_threadid_np(pthread_self(), &id);
     return static_cast<std::uint32_t>(id);
 }
 #else
