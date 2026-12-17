@@ -20521,6 +20521,9 @@ designed in rather than bolted on.
     end like any other, so Auto Text passes it.
   - Battle messages do not use this box and are as before.
   - While it is on the box shows the word AUTO in its lower right corner.
+    A box with no frame (window 0's flag bit 0, the title and scene cards
+    such as the opening's place and name cards) shows no mark (the owner,
+    2026-12-17).
   - The launcher's Mods, Extras has a box, whether it is on when the game
     starts (`auto_text=`), and a list, its speed (the owner, 2026-12-16; one
     list with Off before). The speed is kept while the box is off
