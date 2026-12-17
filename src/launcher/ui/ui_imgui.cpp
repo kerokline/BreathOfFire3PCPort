@@ -471,6 +471,15 @@ void FrameEnd() {
     g.busy_before = ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId) || ImGui::GetIO().WantTextInput;
     ImGui::End();
     ImGui::Render();
+#if defined(__APPLE__)
+    // The window's pixels per point (2 on a Retina display, Open's flag): the
+    // SDL_Renderer backend scales its clip rectangles by it and leaves the
+    // vertices to the renderer's own scale, which the program sets, as Dear
+    // ImGui's example_sdl3_sdlrenderer3 does. Unset, the page was drawn at 1x
+    // in the top-left quarter of the 2x backing (the owner's Mac, wave M2).
+    const ImVec2 fb = ImGui::GetIO().DisplayFramebufferScale;
+    SDL_SetRenderScale(g.renderer, fb.x, fb.y);
+#endif
     SDL_SetRenderDrawColor(g.renderer, 0, 0, 0, 255);
     SDL_RenderClear(g.renderer);
     ImGui_ImplSDLRenderer3_RenderDrawData(ImGui::GetDrawData(), g.renderer);
