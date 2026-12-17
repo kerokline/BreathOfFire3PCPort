@@ -21,23 +21,34 @@
 // runs here from the main thread.
 #include "os/placed.h"
 
+// The switch body (macOS's) where it is used: on a Mac, and on Linux when a
+// test build sets it with BOF3_OS_OWN_SWITCH (posix/own_stack.cpp says why).
+#if defined(__APPLE__) && !defined(BOF3_OS_PLACED_SWITCH)
+#define BOF3_OS_PLACED_SWITCH 1
+#endif
+#if defined(BOF3_OS_PLACED_SWITCH) && defined(__ANDROID__)
+#error "os/placed: Android's placed stack is a thread of its own (above), not the switch"
+#endif
+
 #include <cerrno>
 #include <cstdio>
 #include <cstring>
 
 #if defined(__ANDROID__)
 #include <pthread.h>
-#elif defined(__APPLE__)
+#elif defined(BOF3_OS_PLACED_SWITCH)
 #include <cstdint>
-#include <mach/mach.h>
-#include <mach/mach_error.h>
-#include <mach/mach_vm.h>
 #else
 #include <ucontext.h>
 #endif
+#if defined(__APPLE__)
+#include <mach/mach.h>
+#include <mach/mach_error.h>
+#include <mach/mach_vm.h>
+#endif
 
 #include "os/posix/own_stack_range.h"
-#if defined(__APPLE__)
+#if defined(BOF3_OS_PLACED_SWITCH)
 #include "os/posix/stack_switch.h"
 #endif
 
@@ -68,7 +79,7 @@ void* Entry(void* run) noexcept {
     return nullptr;
 }
 
-#elif defined(__APPLE__)
+#elif defined(BOF3_OS_PLACED_SWITCH)
 
 struct Run {
     void (*fn)(void*);
@@ -139,7 +150,7 @@ bool RunOnPlacedStack(void* limit, void* base, void (*fn)(void*), void* arg) noe
         return false;
     }
     return true;
-#elif defined(__APPLE__)
+#elif defined(BOF3_OS_PLACED_SWITCH)
     // StackFirstFrame stops the process on a top that is not 16-aligned and
     // writes its first frame (176 bytes on ARM64, 64 on x86-64) under it: a
     // misaligned top or a range too small for the frame is refused here

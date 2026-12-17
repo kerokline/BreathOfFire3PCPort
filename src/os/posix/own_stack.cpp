@@ -37,7 +37,10 @@
 #include <new>
 
 #include <sys/mman.h>
-#if defined(__ANDROID__) || defined(__APPLE__)
+// Given on the command line, it also builds the own switch on Linux, so that
+// tools/os_host's tests run the Mac's bodies there (with BOF3_OS_PLACED_SWITCH,
+// posix/placed.cpp); the game's Linux builds never set it.
+#if (defined(__ANDROID__) || defined(__APPLE__)) && !defined(BOF3_OS_OWN_SWITCH)
 #define BOF3_OS_OWN_SWITCH 1   // os/posix/stack_switch.h: no ucontext
 #endif
 #if !defined(BOF3_OS_OWN_SWITCH)
