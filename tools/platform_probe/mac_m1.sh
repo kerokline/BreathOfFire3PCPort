@@ -48,6 +48,7 @@ jobs="$(sysctl -n hw.ncpu 2>/dev/null || echo 3)"
 #   example: "spawn|tools/platform_probe/m1/spawn_probe.cpp|-framework CoreFoundation"
 M1_PROBES=(
 "bundle|tools/platform_probe/m1/bundle_probe.sh|"
+  "os_darwin|tools/platform_probe/m1/os_darwin_probe.cpp|src/os/posix/memory.cpp src/os/posix/module.cpp src/os/posix/env.cpp src/os/posix/running.cpp src/os/posix/named_event.cpp src/os/posix/file_move.cpp src/os/posix/addr_window.cpp -lpthread"
 )
 
 all_steps="machine configure libs launcher list census probes"
