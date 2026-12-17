@@ -463,8 +463,6 @@ POSIX_HEADERS = {
 }
 POSIX_HEADER_PREFIXES = ('sys/', 'linux/', 'asm/', 'bits/', 'X11/', 'wayland-', 'alsa/', 'pulse/', 'pipewire/')
 HEADERS_WAITING = {
-    'src/game/core/sound.cpp': ({'malloc.h'}, "the Windows C run time's header (os_census class crt); glibc has one"),
-    'src/game/platform/music.cpp': ({'malloc.h'}, "the Windows C run time's header (os_census class crt); glibc has one"),
     'src/game/platform/d_input.cpp': ({'dinput.h'}, 'DirectInput, under #ifdef _WIN32'),
     'src/game/platform/rdata_consts.cpp': ({'dinput.h'}, "DirectInput's constants, under #ifdef _WIN32"),
     'src/hook/exe_window_win32.cpp': ({'windows.h'}, "W: the based Windows build's first initialiser, compiled in that build alone (its #error)"),

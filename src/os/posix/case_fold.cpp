@@ -14,6 +14,16 @@
 
 #include "os/case_check.h"
 
+// The change times of struct stat: st_mtim and st_ctim (POSIX 2008), which
+// Darwin spells st_mtimespec and st_ctimespec (wave M0-l's compile).
+#if defined(__APPLE__)
+#define BOF3_ST_MTIM st_mtimespec
+#define BOF3_ST_CTIM st_ctimespec
+#else
+#define BOF3_ST_MTIM st_mtim
+#define BOF3_ST_CTIM st_ctim
+#endif
+
 namespace bof3::os {
 
 namespace {
@@ -23,6 +33,11 @@ std::string Upper(std::string s) {
         if (c >= 'a' && c <= 'z') c = static_cast<char>(c - 32);
     return s;
 }
+
+// On a filesystem that does not look at case (a Mac's default APFS volume,
+// FAT, an ntfs3 mount), rule 1's lstat finds the name in any case and the
+// walk below is never made: the name stays as asked and the system folds, as
+// on Windows. On a case-sensitive volume the walk is Linux's.
 
 // One folder's listing: each entry's upper-cased name to the entries that
 // fold to it, in byte order (the first is the fold's choice, rule 3), and
@@ -58,7 +73,7 @@ const Listing* ListingOf(State& s, const std::string& dir) {
     const auto known = s.folders.find(dir);
     if (known != s.folders.end()) {
         const Listing& k = known->second;
-        if (k.dev == st.st_dev && k.ino == st.st_ino && Same(k.mtime, st.st_mtim) && Same(k.ctime, st.st_ctim)) return &k;
+        if (k.dev == st.st_dev && k.ino == st.st_ino && Same(k.mtime, st.BOF3_ST_MTIM) && Same(k.ctime, st.BOF3_ST_CTIM)) return &k;
     }
     Listing& l = s.folders[dir];
     l = Listing{};
@@ -76,8 +91,8 @@ const Listing* ListingOf(State& s, const std::string& dir) {
     for (auto& [key, list] : l.names) std::sort(list.begin(), list.end());
     l.dev = st.st_dev;
     l.ino = st.st_ino;
-    l.mtime = st.st_mtim;
-    l.ctime = st.st_ctim;
+    l.mtime = st.BOF3_ST_MTIM;
+    l.ctime = st.BOF3_ST_CTIM;
     ++s.walks;
     return &l;
 }

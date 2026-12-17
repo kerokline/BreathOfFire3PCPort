@@ -6,7 +6,8 @@
 //
 // Windows: the PE headers in memory (the module's MZ and PE headers, its
 // section table) and GetModuleHandleA + GetProcAddress. POSIX: the ELF program
-// headers through dl_iterate_phdr; ELF has no export ordinals (below).
+// headers through dl_iterate_phdr; ELF has no export ordinals (below). macOS:
+// the Mach header of the dyld image that holds the address, and its segments.
 // Part of the operating-system seam (docs/linux-round.md, LB1): what the C++20
 // standard library cannot do, behind one header per service, with a backend per
 // system in win32/ and posix/. No Windows or POSIX type appears in a header, and
@@ -23,7 +24,8 @@ namespace bof3::os {
 // A part of a module the loader keeps mapped. Windows: a section that is not
 // discardable (IMAGE_SCN_MEM_DISCARDABLE: .reloc, the DWARF sections), its
 // size the VirtualSize or, where that is 0, the SizeOfRawData. POSIX: a
-// PT_LOAD segment, its size p_memsz.
+// PT_LOAD segment, its size p_memsz. macOS: an LC_SEGMENT_64 but __PAGEZERO,
+// its size vmsize, its flags its initprot.
 struct ModulePart {
     std::uintptr_t lo = 0, hi = 0;   // [lo, hi)
     bool readable = false;           // IMAGE_SCN_MEM_READ / PF_R
@@ -52,7 +54,8 @@ void* ModuleExportByOrdinal(const char* name, unsigned ordinal);
 // hex: the name of the one build a file came from, which a strip of its debug
 // information keeps (the log's "build:" line; docs/releases/README.md
 // "Symbols"). POSIX: the linker's GNU build-id note (NT_GNU_BUILD_ID), read
-// from the loaded object's PT_NOTE segments, its bytes in order. Windows: the
+// from the loaded object's PT_NOTE segments, its bytes in order; macOS: the
+// image's LC_UUID, its 16 bytes in order. Windows: the
 // CodeView (RSDS) record the PE's debug directory names, as 32 hex digits of
 // its GUID in the order llvm-readobj --coff-debug-directory prints it, then
 // its age - a symbol store's key. lld fills the GUID's first 8 bytes with a

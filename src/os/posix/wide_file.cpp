@@ -10,6 +10,14 @@
 #include <system_error>
 #include <unistd.h>
 
+// struct stat's change time: st_mtim (POSIX 2008), which Darwin spells
+// st_mtimespec (wave M0-l's compile).
+#if defined(__APPLE__)
+#define BOF3_ST_MTIM st_mtimespec
+#else
+#define BOF3_ST_MTIM st_mtim
+#endif
+
 namespace bof3::os {
 
 std::filesystem::path PathW(const std::wstring& wide) noexcept {
@@ -128,7 +136,7 @@ bool StampW(const std::wstring& path, std::uint64_t* size, std::uint64_t* time) 
     struct stat st;
     if (p.empty() || stat(p.c_str(), &st) != 0) return false;
     *size = static_cast<std::uint64_t>(st.st_size);
-    *time = static_cast<std::uint64_t>(st.st_mtim.tv_sec) * 1000000000ull + static_cast<std::uint64_t>(st.st_mtim.tv_nsec);
+    *time = static_cast<std::uint64_t>(st.BOF3_ST_MTIM.tv_sec) * 1000000000ull + static_cast<std::uint64_t>(st.BOF3_ST_MTIM.tv_nsec);
     return true;
 }
 
