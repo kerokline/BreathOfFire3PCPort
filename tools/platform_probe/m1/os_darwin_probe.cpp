@@ -8,7 +8,7 @@
 // off a page's edge, what mprotect answers for a range nothing maps, whether
 // dladdr's base is the image's Mach header, and the case of the volume.
 //
-//   c++ -std=c++20 -O1 -Wall -I src tools/platform_probe/os_darwin_probe.cpp
+//   c++ -std=c++20 -O1 -Wall -I src tools/platform_probe/m1/os_darwin_probe.cpp
 //       src/os/posix/memory.cpp src/os/posix/module.cpp src/os/posix/env.cpp
 //       src/os/posix/running.cpp src/os/posix/named_event.cpp
 //       src/os/posix/file_move.cpp src/os/posix/addr_window.cpp -o os_darwin_probe -lpthread
