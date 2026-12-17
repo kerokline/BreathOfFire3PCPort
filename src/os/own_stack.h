@@ -21,7 +21,8 @@
 // POSIX: `reserve` bytes mapped, a page under them left without access (a
 // guard: an overrun faults, it never wanders), and a switch by swapcontext,
 // which keeps each side's x87 and SSE control state (FPCR on ARM64) as the
-// fiber's float switch does. `commit` has no meaning there: the system gives a page when
+// fiber's float switch does; on Android and macOS by our own switch, which
+// keeps the same (os/posix/stack_switch.h). `commit` has no meaning there: the system gives a page when
 // it is first touched. While the function runs, os::CurrentStack() on this
 // thread answers the own stack's range; after it, the thread's again. A
 // fault on the own stack (its guard page) is a signal like any other: the

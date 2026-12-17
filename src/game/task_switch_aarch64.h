@@ -66,6 +66,14 @@
 // FpuGuard, the own stack's carried rounding mode, os/posix/own_stack.cpp)
 // restore it before they return and none holds a Task_Sleep.
 //
+// macOS (docs/macos-round.md 1.3, seams 10 and 11): the same instructions in
+// Mach-O's spelling (common/asm_name.h): the page pairs, the labels local to
+// a block, and `next`, which Task_BackToScheduler branches to inside
+// Task_RunAll, an alt entry, so the linker keeps the two blocks whole and
+// the branch has a relocation. Apple's rule keeps AAPCS64's callee-saved set
+// (from memory: Apple's "Writing ARM64 code for Apple platforms", not read
+// today), so the frame is the same. x18 is Apple's own (below).
+//
 // Branch protection (cmake asks for none; none has run): under bti each entry
 // starts with `bti c` (the macro below; clang 21 adds one to a naked function
 // itself, and two are harmless hints); a `ret` needs no landing pad. A pac-ret
@@ -105,6 +113,20 @@ static_assert(kEntrySlot + 8 == kFirstFrame, "the entry is x30's slot, the set's
 #define BOF3_TASK_BTI ""
 #endif
 
+// x18 in Task_SetStackBase's save of the temporaries: Linux's x18 is one of
+// them (AAPCS64's platform register, a temporary there), so it is saved and
+// loaded with x30. Apple's is the platform's own: no code of a program may
+// write it, and clang never gives it a value on the Apple target (measured
+// in wave M0, M0-c: 0 lines with x18 at -O2), so it is not touched there and
+// its slot at +144 is left as it was (docs/macos-round.md 1.3, seam 11).
+#if defined(__APPLE__)
+#define BOF3_TASK_SAVE_X18_X30 "str x30, [sp, #152]\n\t"
+#define BOF3_TASK_LOAD_X18_X30 "ldr x30, [sp, #152]\n\t"
+#else
+#define BOF3_TASK_SAVE_X18_X30 "stp x18, x30, [sp, #144]\n\t"
+#define BOF3_TASK_LOAD_X18_X30 "ldp x18, x30, [sp, #144]\n\t"
+#endif
+
 // The set: sp lowered by 160 first, then the pairs stored, so a signal between
 // two instructions finds sp below everything written.
 #define BOF3_TASK_PUSH_SET                                                                                     \
@@ -133,7 +155,7 @@ static_assert(kEntrySlot + 8 == kFirstFrame, "the entry is x30's slot, the set's
     "add sp, sp, #160\n\t"
 
 // A native variable of ours into `reg` (a 64-bit register's name).
-#define BOF3_TASK_LOAD(reg, sym) "adrp " reg ", " BOF3_SYM(sym) "\n\t" "ldr " reg ", [" reg ", :lo12:" BOF3_SYM(sym) "]\n\t"
+#define BOF3_TASK_LOAD(reg, sym) "adrp " reg ", " BOF3_PAGE(sym) "\n\t" "ldr " reg ", [" reg ", " BOF3_PAGEOFF(sym) "]\n\t"
 // x9 = the records' place: Bof3_ImageAt + Task_Records' VA (x12 scratch).
 #define BOF3_TASK_RECORDS                                                                                      \
     BOF3_TASK_LOAD("x9", Bof3_ImageAt)                                                                         \
@@ -178,28 +200,28 @@ extern "C" __attribute__((naked)) void __cdecl Task_RunAll(void) {
         "mov x11, sp\n\t"
         "str w11, [x9, #%c[sched]]\n\t"    // Task_SchedulerEsp, 32 bits
         "mov w10, #0\n"
-        ".Ltask_sched_walk:\n\t"
+        BOF3_LOCAL(task_sched_walk) ":\n\t"
         "str w10, [x9, #%c[cur]]\n\t"      // Task_CurrentOffset
         "add x13, x9, w10, uxtw\n\t"       // the record
         "ldrh w14, [x13, #%c[state]]\n\t"
-        "cbz w14, .Ltask_sched_next\n\t"   // state 0: a free record
+        "cbz w14, " BOF3_LOCAL(task_sched_next) "\n\t"   // state 0: a free record
         "cmp w14, #1\n\t"                  // state 1: sleeping
-        "b.ne .Ltask_sched_enter\n\t"
+        "b.ne " BOF3_LOCAL(task_sched_enter) "\n\t"
         "ldrh w14, [x13, #%c[sleep]]\n\t"
         "sub w14, w14, #1\n\t"
         "strh w14, [x13, #%c[sleep]]\n\t"  // the sleep word, 16 bits
         "tst w14, #0xFFFF\n\t"
-        "b.ne .Ltask_sched_next\n\t"
+        "b.ne " BOF3_LOCAL(task_sched_next) "\n\t"
         "mov w14, #2\n\t"
         "strh w14, [x13, #%c[state]]\n"
-        ".Ltask_sched_enter:\n\t"
+        BOF3_LOCAL(task_sched_enter) ":\n\t"
         BOF3_TASK_LOAD_SP("[x13, #%c[esp]]") // the task's saved sp: window + it
         BOF3_TASK_POP_SET
         "ret\n"                            // into the task, through its x30
-        ".Ltask_sched_next:\n\t"
+        BOF3_ALT_ENTRY_DEF(task_sched_next)
         "add w10, w10, #0x20\n\t"
         "cmp w10, #0x80\n\t"
-        "b.lo .Ltask_sched_walk\n\t"
+        "b.lo " BOF3_LOCAL(task_sched_walk) "\n\t"
         BOF3_TASK_POP_SET
         "ret"
         :
@@ -218,7 +240,7 @@ extern "C" __attribute__((naked)) void __cdecl Task_BackToScheduler(void) {
     asm(BOF3_TASK_BTI
         BOF3_TASK_RECORDS
         BOF3_TASK_LOAD_SP("[x9, #%c[sched]]") // Task_SchedulerEsp
-        "b .Ltask_sched_next"
+        "b " BOF3_ALT_ENTRY(task_sched_next)
         :
         : [sched] "i"(0x66C854 - 0x66C7D0),
           BOF3_TASK_RECORDS_OPERANDS);
@@ -228,8 +250,8 @@ extern "C" __attribute__((naked)) void __cdecl Task_BackToScheduler(void) {
 // kStackSize, rounded down to 16 so that a first frame's `ret` leaves a task
 // body 16-aligned; x0 is left that value (eax on i686). The window check
 // first (design 6). BOF3X_STACKWATCH=1 adds the call with the temporaries
-// x0..x18, x30 and the flags (NZCV) saved, the arrival sp in x0; the
-// callee-saved ones the callee keeps. On Linux the watch is never armed
+// x0..x18 (x0..x17 on Apple: BOF3_TASK_SAVE_X18_X30), x30 and the flags
+// (NZCV) saved, the arrival sp in x0; the callee-saved ones the callee keeps. On Linux the watch is never armed
 // (hook/stackwatch_posix.cpp), and its call there is a Fatal of its own.
 extern "C" __attribute__((naked)) void __cdecl Task_SetStackBase(void) {
     asm(BOF3_TASK_BTI
@@ -237,17 +259,17 @@ extern "C" __attribute__((naked)) void __cdecl Task_SetStackBase(void) {
         BOF3_TASK_LOAD("x11", Bof3_Window)
         "sub x12, x9, x11\n\t"
         "lsr x12, x12, #32\n\t"            // sp - window: its top 32 bits must be 0
-        "cbnz x12, .Ltask_sched_setbase_high\n\t"
+        "cbnz x12, " BOF3_LOCAL(task_sched_setbase_high) "\n\t"
         "mov x12, #%c[slice]\n\t"
         "sub x0, x9, x12\n\t"
         "and x0, x0, #0xFFFFFFFFFFFFFFF0\n\t"
         BOF3_TASK_RECORDS
         "str w0, [x9, #%c[top]]\n\t"       // Task_StackTop
-        "adrp x12, " BOF3_SYM(StackWatch_Armed) "\n\t"
-        "ldrb w12, [x12, :lo12:" BOF3_SYM(StackWatch_Armed) "]\n\t"
-        "cbnz w12, .Ltask_sched_setbase_watch\n\t"
+        "adrp x12, " BOF3_PAGE(StackWatch_Armed) "\n\t"
+        "ldrb w12, [x12, " BOF3_PAGEOFF(StackWatch_Armed) "]\n\t"
+        "cbnz w12, " BOF3_LOCAL(task_sched_setbase_watch) "\n\t"
         "ret\n"
-        ".Ltask_sched_setbase_watch:\n\t"
+        BOF3_LOCAL(task_sched_setbase_watch) ":\n\t"
         "sub sp, sp, #176\n\t"
         "stp x0, x1, [sp, #0]\n\t"
         "stp x2, x3, [sp, #16]\n\t"
@@ -258,7 +280,7 @@ extern "C" __attribute__((naked)) void __cdecl Task_SetStackBase(void) {
         "stp x12, x13, [sp, #96]\n\t"
         "stp x14, x15, [sp, #112]\n\t"
         "stp x16, x17, [sp, #128]\n\t"
-        "stp x18, x30, [sp, #144]\n\t"
+        BOF3_TASK_SAVE_X18_X30
         "mrs x9, nzcv\n\t"
         "str x9, [sp, #160]\n\t"
         "add x0, sp, #176\n\t"             // the arrival sp (in the window: checked above)
@@ -274,10 +296,10 @@ extern "C" __attribute__((naked)) void __cdecl Task_SetStackBase(void) {
         "ldp x12, x13, [sp, #96]\n\t"
         "ldp x14, x15, [sp, #112]\n\t"
         "ldp x16, x17, [sp, #128]\n\t"
-        "ldp x18, x30, [sp, #144]\n\t"
+        BOF3_TASK_LOAD_X18_X30
         "add sp, sp, #176\n\t"
         "ret\n"
-        ".Ltask_sched_setbase_high:\n\t"
+        BOF3_LOCAL(task_sched_setbase_high) ":\n\t"
         "mov x0, x9\n\t"
         "bl " BOF3_TASK_STACK_FATAL        // never returns
         :
@@ -322,8 +344,8 @@ extern "C" __attribute__((naked)) void __cdecl Task_Restart(void*) {
         "add x13, x9, w10, uxtw\n\t"
         "mov w14, #2\n\t"
         "strh w14, [x13, #%c[state]]\n\t"  // state: runnable
-        "adrp x14, " BOF3_SYM(Task_FrameDepth) "\n\t"
-        "add x14, x14, :lo12:" BOF3_SYM(Task_FrameDepth) "\n\t"
+        "adrp x14, " BOF3_PAGE(Task_FrameDepth) "\n\t"
+        "add x14, x14, " BOF3_PAGEOFF(Task_FrameDepth) "\n\t"
         "strb wzr, [x14, w10, uxtw]\n\t"   // ours: the task's frame marks dropped
         "lsr w11, w10, #5\n\t"             // the slot
         "mov w14, #%c[slice]\n\t"
@@ -373,6 +395,8 @@ extern "C" __attribute__((naked)) void __cdecl Task_Exit(void) {
 }
 
 #undef BOF3_TASK_BTI
+#undef BOF3_TASK_SAVE_X18_X30
+#undef BOF3_TASK_LOAD_X18_X30
 #undef BOF3_TASK_PUSH_SET
 #undef BOF3_TASK_POP_SET
 #undef BOF3_TASK_LOAD
