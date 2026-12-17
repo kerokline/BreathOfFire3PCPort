@@ -151,7 +151,7 @@ site	page	src/hook/detour.cpp	27	file	16384		not_page	kMaxOwned: a count of func
 site	page	src/hook/draw_order.cpp	242	TagList	4096		not_page	a walk's step cap	for (unsigned steps = 0; p != 0 && steps < 4096; ++steps) {
 site	page	src/hook/exe_host_posix.cpp	257	file	0x4000		page_16k	kMacPage: Apple silicon's 16 KB page (M0-c, measured); PreInit commits .game and .pool to its edge, and CheckLayout reads the run's end back (M1-h)	constexpr std::uint32_t kMacPage = 0x4000;
 site	page	src/hook/exe_host_posix.cpp	478	Fence	0x1000		not_page	the PE header's own size in a refusal's range (row 1a); its comment says so	RefuseRange(" ", Native(ImageBase()), Native(ImageBase() + 0x1000), r.header_errno);
-site	page	src/hook/exe_host_posix.cpp	548	CheckLayout	0x1000		not_page	the PE header's own size (design 2.5); its comment says so	CheckSection(" ", kImageBase, 0x1000, false);
+site	page	src/hook/exe_host_posix.cpp	570	CheckLayout	0x1000		not_page	the PE header's own size (design 2.5); its comment says so	CheckSection(" ", kImageBase, 0x1000, false);
 site	page	src/hook/exe_icon_sdl.cpp	130	EnvPath	4096		not_page	a path buffer	char buf[4096];
 site	page	src/hook/exe_image.cpp	192	ReadWhole	4096		not_page	a read buffer	char buf[4096];
 site	page	src/hook/exe_image.cpp	1065	ReadText	4096		not_page	a read buffer	char buf[4096];
@@ -185,8 +185,8 @@ site	page	src/os/posix/env.cpp	83	ExecutablePath	4096		not_page	a path buffer (P
 site	page	src/os/posix/memory.cpp	36	PageSize	_SC_PAGESIZE		page_sysconf	the system's page; PageSpan (MemProtect, MemRestore) and MemQuery round by it	static const std::size_t n = static_cast<std::size_t>(sysconf(_SC_PAGESIZE));
 site	page	src/os/posix/module.cpp	60	ModuleImage	_SC_PAGESIZE		page_sysconf	a module's load address, its first segment's page (dl_iterate_phdr: seam 3 on macOS)	const long page = sysconf(_SC_PAGESIZE);
 site	page	src/os/posix/own_stack.cpp	110	PageBytes	_SC_PAGESIZE		page_sysconf	the own stack's guard, a whole system page (its comment: 4 KB is wrong on 16 KB)	const long page = sysconf(_SC_PAGESIZE);
-site	page	src/os/posix/process.cpp	159	ChildStart	4096		not_page	a child's input cap, a pipe's capacity, not a page: Linux's comment says PIPE_BUF; the Darwin arm's says a pipe holds 16 KB there (from memory; PIPE_BUF is 512, measured in M0-c), which tools/platform_probe/spawn_probe.cpp measures (M1-h)	if (spec.input.size() > 4096) return fail(EINVAL);
-site	page	src/os/posix/process.cpp	259	ChildStart	4096		not_page	a child's input cap, a pipe's capacity, not a page: Linux's comment says PIPE_BUF; the Darwin arm's says a pipe holds 16 KB there (from memory; PIPE_BUF is 512, measured in M0-c), which tools/platform_probe/spawn_probe.cpp measures (M1-h)	if (spec.input.size() > 4096) return fail(EINVAL);
+site	page	src/os/posix/process.cpp	159	ChildStart	4096		not_page	a child's input cap, a pipe's capacity, not a page: Linux's comment says PIPE_BUF; the Darwin arm's says a pipe holds 16 KB there (from memory; PIPE_BUF is 512, measured in M0-c), which tools/platform_probe/m1/spawn_probe.cpp measures (M1-h)	if (spec.input.size() > 4096) return fail(EINVAL);
+site	page	src/os/posix/process.cpp	259	ChildStart	4096		not_page	a child's input cap, a pipe's capacity, not a page: Linux's comment says PIPE_BUF; the Darwin arm's says a pipe holds 16 KB there (from memory; PIPE_BUF is 512, measured in M0-c), which tools/platform_probe/m1/spawn_probe.cpp measures (M1-h)	if (spec.input.size() > 4096) return fail(EINVAL);
 site	page	src/os/posix/process.cpp	543	FixLoadAddress	4096		not_page	a path buffer for _NSGetExecutablePath (M1-h)	char path[4096];
 site	page	src/os/posix/running.cpp	52	ProgramsRunning	4096		not_page	a /proc link buffer (seam 4)	char link[4096];
 #count	sites	189

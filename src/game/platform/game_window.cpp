@@ -376,6 +376,21 @@ Rect WindowedRect(int frame_w, int frame_h, const Rect& work, bool (*on_a_monito
     Rect saved;
     if (LoadPlacement(&saved, on_a_monitor)) return saved;
     unsigned k = DisplaySetup_TargetScale();
+#if defined(__APPLE__)
+    // macOS: the target's k counts pixels (d3d.cpp ReadOptions takes the
+    // client from SDL_GetWindowSizeInPixels), and the size below is in points
+    // (SDL_WINDOW_HIGH_PIXEL_DENSITY): on a 2x display the window would open
+    // twice the size. So k in points, the window's density divided out; the
+    // window size setting is in points already. (Wayland at 200 % has the
+    // same arithmetic: a finding, not changed here.)
+    if (k != 0 && g_window) {
+        const float density = SDL_GetWindowPixelDensity(g_window);
+        if (density > 1.0f) {
+            k = static_cast<unsigned>(static_cast<float>(k) / density + 0.5f);
+            if (k == 0) k = 1;
+        }
+    }
+#endif
     if (k == 0) k = DisplaySetup_WindowedScale();
     int w = 0, h = 0;
     for (;; --k) {

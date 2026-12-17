@@ -579,7 +579,7 @@ PAGE_VERDICTS = {
     ('src/os/posix/process.cpp', 'ChildStart', '4096'): (NOT_PAGE, "a child's input cap, a pipe's capacity, not a "
                                                          "page: Linux's comment says PIPE_BUF; the Darwin arm's says a "
                                                          'pipe holds 16 KB there (from memory; PIPE_BUF is 512, measured '
-                                                         'in M0-c), which tools/platform_probe/spawn_probe.cpp measures '
+                                                         'in M0-c), which tools/platform_probe/m1/spawn_probe.cpp measures '
                                                          '(M1-h)'),
     ('src/os/posix/process.cpp', 'FixLoadAddress', '4096'): (NOT_PAGE, "a path buffer for _NSGetExecutablePath (M1-h)"),
     ('src/hook/exe_host_posix.cpp', 'file', '0x4000'): ('page_16k', "kMacPage: Apple silicon's 16 KB page (M0-c, "

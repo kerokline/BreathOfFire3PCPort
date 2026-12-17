@@ -504,6 +504,28 @@ void Fence() {
     Log("fence: no low fence [0x%llX, 4 GB) on Android: the start laid three word ranges and logged them "
         "(hook/android_start.cpp)",
         static_cast<unsigned long long>(window_layout::kFenceLo));
+#elif defined(__APPLE__)
+    // Seam 6: no fence to reserve; the program's __PAGEZERO holds the native
+    // [64 KB, 4 GB) with no access, and FenceRange tested that it does
+    // (os/addr_window.h). A word read as an address there faults (SIGSEGV,
+    // M0-c). Not held: a stop by name, as the window's own refusal.
+    if (r.low.error == ERANGE)
+        Fatal("fence: the program's __PAGEZERO, 0x%llX..0x%llX, does not hold the native [0x%llX, 4 GB), so a word read "
+              "as an address there may not fault (docs/macos-round.md seam 6; the linker's default __PAGEZERO is 4 GB)",
+              static_cast<unsigned long long>(r.low.pagezero_lo), static_cast<unsigned long long>(r.low.pagezero_hi),
+              static_cast<unsigned long long>(window_layout::kFenceLo));
+    if (r.low.error == EADDRINUSE)
+        Fatal("fence: a region at 0x%llX is mapped inside the native [0x%llX, 4 GB), which the program's __PAGEZERO "
+              "0x%llX..0x%llX should hold whole (docs/macos-round.md seam 6)",
+              static_cast<unsigned long long>(r.low.in_use), static_cast<unsigned long long>(window_layout::kFenceLo),
+              static_cast<unsigned long long>(r.low.pagezero_lo), static_cast<unsigned long long>(r.low.pagezero_hi));
+    if (r.low.error != 0)
+        Fatal("fence: the test of the native [0x%llX, 4 GB) failed (errno %d, %s; docs/macos-round.md seam 6)",
+              static_cast<unsigned long long>(window_layout::kFenceLo), r.low.error, std::strerror(r.low.error));
+    Log("fence: no low fence to reserve on macOS: the program's __PAGEZERO 0x%llX..0x%llX holds the native [0x%llX, "
+        "4 GB) with no access, and nothing else is mapped there (docs/macos-round.md seam 6)",
+        static_cast<unsigned long long>(r.low.pagezero_lo), static_cast<unsigned long long>(r.low.pagezero_hi),
+        static_cast<unsigned long long>(window_layout::kFenceLo));
 #else
     if (r.low.error != 0)
         Log("fence: the low fence [0x%llX, 4 GB) was NOT completed: %llu bytes reserved no access before the system "

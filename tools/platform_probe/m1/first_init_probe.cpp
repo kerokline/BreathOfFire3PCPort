@@ -7,7 +7,11 @@
 //
 // first_init_ab must print "first initialiser is ours: yes" and first_init_ba
 // "no": the walk finds what dyld runs first, and a link that puts another file
-// first is seen. Each line also names the initialiser section the walk read
+// first is seen. From the repository's root:
+//   d=tools/platform_probe/m1
+//   clang++ -std=c++20 -O1 $d/first_init_probe.cpp $d/first_init_other.cpp -o first_init_ab && ./first_init_ab
+//   clang++ -std=c++20 -O1 $d/first_init_other.cpp $d/first_init_probe.cpp -o first_init_ba && ./first_init_ba
+// Each line also names the initialiser section the walk read
 // (__init_offsets or __mod_init_func) and the offsets from the header.
 #include <mach-o/dyld.h>
 #include <mach-o/ldsyms.h>

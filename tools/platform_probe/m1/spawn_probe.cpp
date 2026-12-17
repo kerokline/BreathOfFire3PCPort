@@ -1,6 +1,8 @@
 // The process calls of the Mac's start (docs/macos-round.md seam 7, call 6;
 // wave M1, unit M1-h): what src/os/posix/process.cpp's Darwin arm takes from
 // memory, measured on the macos-15 runner. No game code and no game data.
+// Build and run on the runner, from the repository's root:
+//   clang++ -std=c++20 -O1 -Wall tools/platform_probe/m1/spawn_probe.cpp -o spawn_probe && ./spawn_probe
 //
 //   spawn_probe            all of the below, one line each
 //   spawn_probe setexec    FixLoadAddress's road: posix_spawn with

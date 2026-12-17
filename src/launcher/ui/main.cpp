@@ -777,17 +777,31 @@ namespace {
 // (docs/log-paths.md): this launcher's folder as {install}, the user's folder
 // as ~; BOF3X_LOG_PATHS=full leaves them whole. Not StartOwnDirectory, which
 // can itself refuse: a refusal that cannot find the folder writes no file.
+#if defined(__APPLE__)
+// macOS (docs/macos-round.md seam 15): this launcher is in bof3x.app, which
+// is not written to, so the log is the home's (common/home.h HomeDir), which
+// under RecompLauncher is its data folder, RECOMPLAUNCHER_DATA: written short
+// as {data}. The Mac's manifest names that folder in folders.logs (M3-k).
+#define BOF3X_REFUSAL_FOLDER "{data}"
+#else
+#define BOF3X_REFUSAL_FOLDER "{install}"
+#endif
 void WriteRefusalLog(const std::wstring& message, int code) {
+#if defined(__APPLE__)
+    const std::string own = bof3::os::ToUtf8(bof3x::HomeDir().c_str());
+    if (own.empty()) return;
+#else
     std::string self;
     if (!bof3::os::ExecutablePath(&self)) return;
     const std::size_t cut = self.find_last_of("\\/");
     if (cut == std::string::npos) return;
     const std::string own = self.substr(0, cut);
+#endif
     std::vector<std::pair<std::string, std::string>> rules;
     char mode[16];
     const std::uint32_t got = bof3::os::GetEnv("BOF3X_LOG_PATHS", mode, sizeof mode);
     if (!(got == 4 && std::memcmp(mode, "full", 4) == 0)) {
-        rules.emplace_back(own, "{install}");
+        rules.emplace_back(own, BOF3X_REFUSAL_FOLDER);
         char user[1024];
 #if defined(_WIN32)
         const std::uint32_t n = bof3::os::GetEnv("USERPROFILE", user, sizeof user);
@@ -809,7 +823,7 @@ void WriteRefusalLog(const std::wstring& message, int code) {
     if (const std::tm* t = std::localtime(&now)) std::strftime(when, sizeof when, "%Y-%m-%d %H:%M:%S", t);
     const std::string head = std::string("bof3x-launcher, ") + when + ": the game did not start (exit code " +
                              std::to_string(code) + "). The reason:\n\n";
-    const std::string tail = rules.empty() ? "\n" : "\n\n(Paths shown short: {install} is this log's folder, ~ is the user's folder.)\n";
+    const std::string tail = rules.empty() ? "\n" : "\n\n(Paths shown short: " BOF3X_REFUSAL_FOLDER " is this log's folder, ~ is the user's folder.)\n";
     const std::wstring path = bof3::os::ToWide(own.c_str()) + bof3x::StartSep(L"\\bof3x-launcher.log");
     if (!bof3::os::WriteWholeW(path, head + text + tail))
         bof3::os::PrintW(stderr, L"bof3x-launcher: cannot write " + path + L"\n");
@@ -928,7 +942,11 @@ int main(int argc, char* argv[]) {
     if (prepare) {
         if (others > 0) Refuse("--prepare takes --copy only.");
         g_no_box = true;   // the step asks nothing: no message box, ever
+#if defined(__APPLE__)   // bof3x.app is not written to: the home's, as ini_path below (common/home.h)
+        return ui::PrepareRun(copy, bof3x::HomeDir() + bof3x::StartSep(L"\\bof3x.ini"));
+#else
         return ui::PrepareRun(copy, bof3x::StartOwnDirectory() + bof3x::StartSep(L"\\bof3x.ini"));
+#endif
     }
     g_check = check;
     // The box rule (the header): no box under --no-config, a self-test, or a script's file or pipe.
