@@ -474,10 +474,9 @@ ASM_VERDICTS = {
     ('src/game/task_switch_aarch64.h', 'Task_BackToScheduler'):
         (H, 'reached by `b`; x9..x12 scratch; no x18'),
     ('src/game/task_switch_aarch64.h', 'Task_SetStackBase'):
-        (B, 'the watch path saves and reloads x18 around its `bl` (`stp x18, x30` / `ldp x18, x30`): Apple reserves '
-            'x18 and a program must not write it; the reload writes back a value the system may have changed. '
-            'Only on BOF3X_STACKWATCH=1, which is a Fatal on POSIX (stackwatch_posix.cpp), so never reached today; '
-            'clang does not warn (the register is in the template text, not a clobber)'),
+        (H, 'the watch path saves the temporaries around its `bl`; on Apple without x18 (BOF3_TASK_SAVE_X18_X30: '
+            '`str x30` / `ldr x30` at the pair\'s slot), which a program must not write; Linux keeps `stp x18, x30` '
+            '(M1-a; the census found it breaking in M0-c)'),
     ('src/game/task_switch_aarch64.h', 'Task_Sleep'):
         (H, 'one `int` argument in w0, stored with `strh` (the low 16 bits): Apple\'s caller extension does not '
             'matter; no x18'),
@@ -487,8 +486,8 @@ ASM_VERDICTS = {
         (H, 'no argument; no x18'),
     ('src/os/posix/own_stack.cpp', 'file'):
         (H, 'Bof3Os_StackSwitch(void**, void*): two pointer arguments in x0, x1; saves x19..x30, d8..d15, FPCR, FPSR; '
-            'never touches x18 (its comment: Android\'s platform register). The `.type`, `.size`, `.hidden` '
-            'spelling and the bare symbol name are seam 10, not the calling rule'),
+            'never touches x18 (Android\'s and Apple\'s platform register). Its symbols and the `.type`, `.size`, '
+            '`.hidden` lines are in both formats\' spelling by common/asm_name.h (seam 10, M1-a)'),
 }
 
 # signal: (file, context, token or '*'[, a piece of the code line]) -> (verdict, reason)
