@@ -606,10 +606,15 @@ PAGE_VERDICTS = {
     ('src/os/posix/addr_window.cpp', 'HeldRanges', '4096'): (NOT_PAGE, 'a /proc/self/maps line buffer (seam 4)'),
     ('src/os/posix/env.cpp', 'ExecutablePath', '4096'): (NOT_PAGE, "a path buffer (PATH_MAX's size)"),
     ('src/os/posix/running.cpp', 'ProgramsRunning', '4096'): (NOT_PAGE, 'a /proc link buffer (seam 4)'),
-    ('src/os/posix/process.cpp', 'ChildStart', '4096'): (NOT_PAGE, "a child's input cap: its comment says a pipe holds "
-                                                         'PIPE_BUF, at least 4096. Darwin\'s PIPE_BUF is 512 (from '
-                                                         'memory) while a pipe holds 16 KB or more, so the cap holds by '
-                                                         'the capacity, not by PIPE_BUF: to be read in M1-o'),
+    ('src/os/posix/process.cpp', 'ChildStart', '4096'): (NOT_PAGE, "a child's input cap, a pipe's capacity, not a "
+                                                         "page: Linux's comment says PIPE_BUF; the Darwin arm's says a "
+                                                         'pipe holds 16 KB there (from memory; PIPE_BUF is 512, measured '
+                                                         'in M0-c), which tools/platform_probe/m1/spawn_probe.cpp measures '
+                                                         '(M1-h)'),
+    ('src/os/posix/process.cpp', 'FixLoadAddress', '4096'): (NOT_PAGE, "a path buffer for _NSGetExecutablePath (M1-h)"),
+    ('src/hook/exe_host_posix.cpp', 'file', '0x4000'): ('page_16k', "kMacPage: Apple silicon's 16 KB page (M0-c, "
+                                                        'measured); PreInit commits .game and .pool to its edge, and '
+                                                        "CheckLayout reads the run's end back (M1-h)"),
     ('src/os/heap_arena.cpp', 'OpenAt', '0x1000'): ('page_4k_holds', 'a 4 KB-aligned base and size are accepted; Open '
                                                     'reserves and CommitTo commits by kGrain (64 KB), so every commit '
                                                     'is whole 16 KB pages'),

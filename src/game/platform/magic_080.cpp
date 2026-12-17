@@ -352,7 +352,7 @@ void SaveFrameBesideDll() {
     const unsigned frame = static_cast<unsigned>(Frame_Counter);
     std::string self;
     std::filesystem::path dir;
-#if defined(__ANDROID__)   // libmain.so's folder is the app's library folder, which the app cannot write (common/home.h)
+#if defined(__ANDROID__) || defined(__APPLE__)   // libmain.so's folder is the app's library folder, which the app cannot write; bof3x.app is not written to (common/home.h)
     dir = std::filesystem::path(bof3x::HomeDir());
 #else
     if (bof3::os::ModulePath(reinterpret_cast<const void*>(&SaveFrameBesideDll), &self))

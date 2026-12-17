@@ -164,7 +164,7 @@ site	signal	src/hook/crash_posix.cpp	689	Crash_Start	SIGBUS		holds	sigaltstack (
 site	signal	src/hook/crash_posix.cpp	689	Crash_Start	SIGFPE		holds	sigaltstack (64 KB; Darwin's MINSIGSTKSZ is 32 KB, measured in M0-c) and sigaction for kSignals: POSIX. Linux's log line names `signals 4, 6, 7, 8, 11` (a string); the Darwin arm's names them by these constants	SIGILL, SIGABRT, SIGBUS, SIGFPE, SIGSEGV, (unsigned long)g_armed_tid,
 site	signal	src/hook/crash_posix.cpp	689	Crash_Start	SIGILL		holds	sigaltstack (64 KB; Darwin's MINSIGSTKSZ is 32 KB, measured in M0-c) and sigaction for kSignals: POSIX. Linux's log line names `signals 4, 6, 7, 8, 11` (a string); the Darwin arm's names them by these constants	SIGILL, SIGABRT, SIGBUS, SIGFPE, SIGSEGV, (unsigned long)g_armed_tid,
 site	signal	src/hook/crash_posix.cpp	689	Crash_Start	SIGSEGV		holds	sigaltstack (64 KB; Darwin's MINSIGSTKSZ is 32 KB, measured in M0-c) and sigaction for kSignals: POSIX. Linux's log line names `signals 4, 6, 7, 8, 11` (a string); the Darwin arm's names them by these constants	SIGILL, SIGABRT, SIGBUS, SIGFPE, SIGSEGV, (unsigned long)g_armed_tid,
-site	signal	src/os/posix/process.cpp	209	ChildEnd	SIGKILL		holds	sends SIGKILL (9 by POSIX's XSI on both systems); no handler	return child.process != -1 && kill(static_cast<pid_t>(child.process), SIGKILL) == 0;
+site	signal	src/os/posix/process.cpp	353	ChildEnd	SIGKILL		holds	sends SIGKILL (9 by POSIX's XSI on both systems); no handler	return child.process != -1 && kill(static_cast<pid_t>(child.process), SIGKILL) == 0;
 site	page	src/hook/bind.cpp	245	file	0x1000		not_page	kOwnBytes: the retired narrow build's thunk page, a count of own-page tokens	constexpr std::uint32_t kOwnBytes = 0x1000;
 site	page	src/hook/bind.cpp	596	Bind_Report	0x1000		not_page	kPage: a log line's count of Capcom's .data pages (VA arithmetic), no protection	constexpr std::uint32_t kLo = 0x5DA000, kHi = 0x93E000, kPage = 0x1000;
 site	page	src/hook/code_bytes.cpp	33	Add	0x1000		not_page	an operand run's size cap	if (n == 0 || n > 0x1000) Fatal(" ", site, (unsigned)va, (unsigned)n);
@@ -173,8 +173,9 @@ site	page	src/hook/crash_darwin.h	59	file	4096		not_page	kMaxImages: a count of 
 site	page	src/hook/crash_posix.cpp	658	Crash_Start	_SC_PAGESIZE		page_sysconf	g_page: the stack-overflow test's page under the armed stack	const long page = sysconf(_SC_PAGESIZE);
 site	page	src/hook/detour.cpp	27	file	16384		not_page	kMaxOwned: a count of functions	constexpr int kMaxOwned = 16384;
 site	page	src/hook/draw_order.cpp	242	TagList	4096		not_page	a walk's step cap	for (unsigned steps = 0; p != 0 && steps < 4096; ++steps) {
-site	page	src/hook/exe_host_posix.cpp	334	Fence	0x1000		not_page	the PE header's own size in a refusal's range (row 1a); its comment says so	RefuseRange(" ", Native(ImageBase()), Native(ImageBase() + 0x1000), r.header_errno);
-site	page	src/hook/exe_host_posix.cpp	394	CheckLayout	0x1000		not_page	the PE header's own size (design 2.5); its comment says so	CheckSection(" ", kImageBase, 0x1000, false);
+site	page	src/hook/exe_host_posix.cpp	257	file	0x4000		page_16k	kMacPage: Apple silicon's 16 KB page (M0-c, measured); PreInit commits .game and .pool to its edge, and CheckLayout reads the run's end back (M1-h)	constexpr std::uint32_t kMacPage = 0x4000;
+site	page	src/hook/exe_host_posix.cpp	478	Fence	0x1000		not_page	the PE header's own size in a refusal's range (row 1a); its comment says so	RefuseRange(" ", Native(ImageBase()), Native(ImageBase() + 0x1000), r.header_errno);
+site	page	src/hook/exe_host_posix.cpp	570	CheckLayout	0x1000		not_page	the PE header's own size (design 2.5); its comment says so	CheckSection(" ", kImageBase, 0x1000, false);
 site	page	src/hook/exe_icon_sdl.cpp	130	EnvPath	4096		not_page	a path buffer	char buf[4096];
 site	page	src/hook/exe_image.cpp	192	ReadWhole	4096		not_page	a read buffer	char buf[4096];
 site	page	src/hook/exe_image.cpp	1065	ReadText	4096		not_page	a read buffer	char buf[4096];
@@ -186,7 +187,7 @@ site	page	src/hook/exe_own.cpp	233	GpuGteConstants	0x1000		not_page	the GTE's fi
 site	page	src/hook/exe_window.h	18	file	0x1000		not_page	kImageSpan: the PE header's 0x1000 in the image's span	inline constexpr std::uint32_t kImageSpan = 0x1000 + exe_layout::kStubSize + exe_layout::kGameSize + exe_layout::kPoolSize;
 site	page	src/hook/input_script.cpp	194	file	0x1000		not_page	the pad's button bits	{" ", 0x0100}, {" ", 0x0800}, {" ", 0x1000}, {" ", 0x2000},
 site	page	src/hook/input_script.cpp	195	file	0x4000		not_page	the pad's button bits	{" ", 0x4000}, {" ", 0x8000},
-site	page	src/hook/log.cpp	220	LogOpen	4096		not_page	a path buffer	char home[4096];
+site	page	src/hook/log.cpp	223	LogOpen	4096		not_page	a path buffer	char home[4096];
 site	page	src/hook/snapshot.cpp	90	file	0x4000		not_page	kSlice: a 32-bit build's task slice	constexpr U kSlice = sizeof(void*) == 8 ? 0x8000 : 0x4000;
 site	page	src/hook/snapshot.cpp	94	file	0x1000		page_4k_holds	kPage: CurrentSpan rounds .bss's end for the hosted build (not a Mac build); ArenaReady touches one byte every 4 KB, finer than 16 KB, so every page is still touched; the self-test aligns a stand-in arena	constexpr U kPage = 0x1000;
 site	page	src/hook/snapshot.cpp	279	file	0x1000		not_page	a game range's size in the quicksave's list of ranges (the row names Gfx_ClutRows)	{0x6C2A40, 0x1000, " "},
@@ -208,18 +209,20 @@ site	page	src/os/posix/env.cpp	109	ExecutablePath	4096		not_page	a path buffer (
 site	page	src/os/posix/memory.cpp	41	PageSize	_SC_PAGESIZE		page_sysconf	the system's page; PageSpan (MemProtect, MemRestore) and MemQuery round by it	static const std::size_t n = static_cast<std::size_t>(sysconf(_SC_PAGESIZE));
 site	page	src/os/posix/module.cpp	181	ModuleImage	_SC_PAGESIZE		page_sysconf	a module's load address, its first segment's page (dl_iterate_phdr: seam 3 on macOS)	const long page = sysconf(_SC_PAGESIZE);
 site	page	src/os/posix/own_stack.cpp	130	PageBytes	_SC_PAGESIZE		page_sysconf	the own stack's guard, a whole system page (its comment: 4 KB is wrong on 16 KB)	const long page = sysconf(_SC_PAGESIZE);
-site	page	src/os/posix/process.cpp	116	ChildStart	4096		not_page	a child's input cap: its comment says a pipe holds PIPE_BUF, at least 4096. Darwin's PIPE_BUF is 512 (from memory) while a pipe holds 16 KB or more, so the cap holds by the capacity, not by PIPE_BUF: to be read in M1-o	if (spec.input.size() > 4096) return fail(EINVAL);
+site	page	src/os/posix/process.cpp	159	ChildStart	4096		not_page	a child's input cap, a pipe's capacity, not a page: Linux's comment says PIPE_BUF; the Darwin arm's says a pipe holds 16 KB there (from memory; PIPE_BUF is 512, measured in M0-c), which tools/platform_probe/m1/spawn_probe.cpp measures (M1-h)	if (spec.input.size() > 4096) return fail(EINVAL);
+site	page	src/os/posix/process.cpp	259	ChildStart	4096		not_page	a child's input cap, a pipe's capacity, not a page: Linux's comment says PIPE_BUF; the Darwin arm's says a pipe holds 16 KB there (from memory; PIPE_BUF is 512, measured in M0-c), which tools/platform_probe/m1/spawn_probe.cpp measures (M1-h)	if (spec.input.size() > 4096) return fail(EINVAL);
+site	page	src/os/posix/process.cpp	543	FixLoadAddress	4096		not_page	a path buffer for _NSGetExecutablePath (M1-h)	char path[4096];
 site	page	src/os/posix/running.cpp	108	ProgramsRunning	4096		not_page	a /proc link buffer (seam 4)	char link[4096];
-#count	sites	210
+#count	sites	213
 #count	class:asm-apple	23
 #count	class:signal	142
-#count	class:page	45
+#count	class:page	48
 #count	asm-apple:holds	20
 #count	asm-apple:no_instruction	3
 #count	signal:holds	70
 #count	signal:other_arm	72
-#count	page:not_page	31
-#count	page:page_16k	4
+#count	page:not_page	33
+#count	page:page_16k	5
 #count	page:page_4k_holds	4
 #count	page:page_sysconf	6
 #count	asm-apple:names_x18	0

@@ -21,6 +21,13 @@ namespace bof3x {
 // trailing separator. Empty only when Windows cannot say where we run.
 // On Android the program is the system's app_process64, whose folder is not
 // ours: there the second answer is AndroidHome(), and HomeDir is never empty.
+// On macOS (docs/macos-round.md seam 15, call 3) the program is in an app
+// bundle, which is not written to: after BOF3X_HOME come RECOMPLAUNCHER_DATA
+// (RecompLauncher's data folder) and then ~/Library/Application Support/bof3x,
+// and the folder is made when it is not there; empty only with no HOME. The
+// files the program's folder holds on Windows and Linux - bof3x.ini,
+// bof3x.log, bof3x.window, the F11 frames - are the home's there, as on
+// Android (docs/recomplauncher-round.md W.3, item 5).
 std::wstring HomeDir();
 
 #if defined(__ANDROID__)

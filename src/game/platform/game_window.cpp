@@ -87,9 +87,10 @@ std::vector<Event> g_queue;
 // ---- the placement file (DIV-0042) ------------------------------------------
 
 std::filesystem::path PlacementPath() {
-#if defined(__ANDROID__)
+#if defined(__ANDROID__) || defined(__APPLE__)
     // The home (common/home.h): libmain.so's folder is the app's library
-    // folder, which the app cannot write (docs/android-round.md 8.3).
+    // folder, which the app cannot write (docs/android-round.md 8.3); on
+    // macOS the program is in bof3x.app, which is not written to.
     return std::filesystem::path(bof3x::HomeDir()) / "bof3x.window";
 #else
     std::string self;
@@ -375,6 +376,21 @@ Rect WindowedRect(int frame_w, int frame_h, const Rect& work, bool (*on_a_monito
     Rect saved;
     if (LoadPlacement(&saved, on_a_monitor)) return saved;
     unsigned k = DisplaySetup_TargetScale();
+#if defined(__APPLE__)
+    // macOS: the target's k counts pixels (d3d.cpp ReadOptions takes the
+    // client from SDL_GetWindowSizeInPixels), and the size below is in points
+    // (SDL_WINDOW_HIGH_PIXEL_DENSITY): on a 2x display the window would open
+    // twice the size. So k in points, the window's density divided out; the
+    // window size setting is in points already. (Wayland at 200 % has the
+    // same arithmetic: a finding, not changed here.)
+    if (k != 0 && g_window) {
+        const float density = SDL_GetWindowPixelDensity(g_window);
+        if (density > 1.0f) {
+            k = static_cast<unsigned>(static_cast<float>(k) / density + 0.5f);
+            if (k == 0) k = 1;
+        }
+    }
+#endif
     if (k == 0) k = DisplaySetup_WindowedScale();
     int w = 0, h = 0;
     for (;; --k) {
