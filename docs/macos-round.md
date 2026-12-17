@@ -873,6 +873,11 @@ a jump to address 0 from `Task_RunAll`: the window icon's AppKit call
 Windows' alone; it now switches on macOS too, and the icon goes through it.
 After the fix the same route reaches the title menu (the PC's own Chinese,
 the language with no ini), the guard's least room 0x6F60.
+**Its neighbors, found by reading on the Windows desktop the same day:** F8's
+mode change and the pointer's show and hide called SDL from the loop's own
+room too. Both now go through `pump_stack` (`game_window.cpp`). **To run on
+the Mac:** F8 to fullscreen and back, at the title and in a field, with
+`BOF3X_TASKGUARD=1`, and its least room.
 
 **The stop's wait (M1's open line), settled as designed:** after the fault
 the process waited on `Fatal`'s box, as M1's `sample` showed on the runner
@@ -908,8 +913,13 @@ page's SIGBUS, the volume that folds case (the arm M1 named), and no
 **Not done in M2 so far:** a route by hand (the owner's), the choice of MSL
 form (the look's route against the Linux shots), the present modes,
 `WindowedRect` on this 2x display, and a look at the windows on the screen
-itself. The Windows build was not rebuilt for the icon's move onto the
-pump's stack.
+itself; F8 (above).
+
+**The other builds (the Windows desktop, 2026-12-17):** with the icon, F8 and
+the pointer on the pump's stack, Windows i686 and x86_64 build, and against
+`main` `9e1976ac` `magic_080.cpp` and `game_window.cpp` alone differ (2 of
+1,164 objects, 2 of 887). Linux x86-64 builds. `os_tests` with the Mac's arms
+on Linux: 808 checks, 0 failed. The game was not run on either system.
 
 ### Wave M3, the proof, the package and the beta
 

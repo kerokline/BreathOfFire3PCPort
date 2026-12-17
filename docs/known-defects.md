@@ -12183,6 +12183,12 @@ room 0x6F60 bytes, no Fatal, the title menu at frame 553; the route's end was
 the recipe's (its F9 pair restarted the game where it meant to quit). Linux
 and Android still call where they stand: no overrun measured there. Write-up:
 [`macos-round.md`](macos-round.md) "Wave M2 as run".
+**The same day, by reading:** F8's mode change (`SDL_SetWindowFullscreen`,
+`SDL_SyncWindow`, the window's size and place) and the pointer's show and hide
+were called from the loop in the same way. `game_window::ApplyMode` and
+`ShowPointer` now go through `pump_stack` on the SDL window path, so on
+Windows too. No overrun was measured from either, and F8 has not been run
+since on a Mac or on Windows.
 
 ## D445 — `EffectKind80_TrailStep`'s inlined `_ftol` subtracts toward zero where Capcom's code subtracts to nearest (ours; found 2026-12-05 by the x87 round's X0-w; fixed 2026-12-05 by wave X2's X2-c)
 
