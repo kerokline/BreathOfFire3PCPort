@@ -856,10 +856,14 @@ sources (the PC CD's zip, the PlayStation USA disc, the PSP Europe disc):
 exit 0 (one `ld` warning, SDL's library named twice). The self-test start:
 done, exit 0.
 
-**The launcher:** opens on Metal (`renderer metal`). Its own capture
-(`--script "shot ..."`) is 1280 x 960 with the window drawn in the top-left
-640 x 480 only: the high-density case M1 left for here, **not yet looked at
-on the screen** (remote control gave this session no screen).
+**The launcher:** opens on Metal (`renderer metal`). **Fault 2, fixed:** its
+own capture (`--script "shot ..."`) was 1280 x 960 with the page drawn in the
+top-left 640 x 480 only. Dear ImGui's SDL_Renderer backend scales its clip
+rectangles by the framebuffer scale and leaves the vertices to the
+renderer's scale, which the program sets (`SDL_SetRenderScale`, as its
+`example_sdl3_sdlrenderer3` does); `FrameEnd` now sets it on macOS. The same
+capture after: the page fills the backing, the letters at full density.
+Seen in the capture only: remote control gave this session no screen.
 
 **The first game start, fault 1: D444's class on macOS** (`known-defects.md`
 D444, the amendment of this day). The title drawn on Metal, and at frame 502
@@ -868,13 +872,44 @@ a jump to address 0 from `Task_RunAll`: the window icon's AppKit call
 `Task_StackTop` and task 0's suspended frame was zeroed. `pump_stack` was
 Windows' alone; it now switches on macOS too, and the icon goes through it.
 After the fix the same route reaches the title menu (the PC's own Chinese,
-the language with no ini), the guard's least room 0x6F60. After the fault the
-process did not end: it waited on the fatal message box until stopped (the
-open line M1 left: what the game's stop waits on).
+the language with no ini), the guard's least room 0x6F60.
 
-**Not done in M2 so far:** a route by hand, the three MSL forms, the present
-modes, `WindowedRect` on this 2x display, `tools/os_host`'s two Mac arms,
-the launcher's high-density drawing, and the stop's wait on its box.
+**The stop's wait (M1's open line), settled as designed:** after the fault
+the process waited on `Fatal`'s box, as M1's `sample` showed on the runner
+(`NSAlert runModal` on the main thread). `Fatal` shows its box unless
+`BOF3X_SELFTEST_ONLY` is set (`hook/log.cpp`), on every system but Android's
+harness runs: a player reads it and the game ends with code 3 on OK. An
+unattended run on a Mac has nothing to press it; `tools/input_run.py` has no
+Mac host yet, so a hand-made run ends it with `kill -9`. SIGTERM did not end
+it while the box was up (SDL turns SIGTERM into a quit event, from memory;
+not read).
+
+**The GPU probe on an Apple GPU** (`gpu_probe`, the Apple M2, driver
+`metal`, MSL and metallib): 0 failures in the three forms. Its 54 pictures
+against the macos-15 runner's paravirtual device (run 49289708059): **33
+identical by digest** (the scene, both presents, the overlay, the look's
+four passes, the 4,480 x 1,920 target, mip levels 0 and 1, in every form);
+the 21 that differ are mip levels 2 to 8, the driver's own downsampling.
+So the differences M0-g counted against llvmpipe are the Apple GPU's, not
+the paravirtual device's. Between the forms, as on the runner: the scene
+and the presents identical; the look's blurs 666 to 1,389 pixels (1
+level), its picture 358,600 (pragma) and 982,235 (precise) pixels from the
+plain form, 5 levels at most. Which form the game takes still needs the
+look's route against the Linux shots, which are not on this Mac.
+
+**`tools/os_host` on the Mac:** died with SIGBUS in its first memory test;
+given its page, 28 of 806 checks failed, every one the test's assumption:
+the page size (16 KB), a read-write-execute page (W^X), below 4 GB
+(`__PAGEZERO`'s: the arena now opens in a window, as the based game's),
+a constant in `(__TEXT,__const)` inside the executable segment, the guard
+page's SIGBUS, the volume that folds case (the arm M1 named), and no
+`/dev/shm` (the arm M1 named). After the Mac's arms: 782 checks, 0 failed.
+
+**Not done in M2 so far:** a route by hand (the owner's), the choice of MSL
+form (the look's route against the Linux shots), the present modes,
+`WindowedRect` on this 2x display, and a look at the windows on the screen
+itself. The Windows build was not rebuilt for the icon's move onto the
+pump's stack.
 
 ### Wave M3, the proof, the package and the beta
 
