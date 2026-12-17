@@ -313,7 +313,11 @@ void ConfigLoad(const std::string& text, Config& cfg, std::string& error) {
             if (value == "0") cfg.interp = false;
             else if (value == "1") cfg.interp = true;
         } else if (key == "api") {
+#if defined(__APPLE__)
+            for (Api a : {Api::kD3d11, Api::kD3d12, Api::kVulkan, Api::kMetal})
+#else
             for (Api a : {Api::kD3d11, Api::kD3d12, Api::kVulkan})
+#endif
                 if (value == ConfigApiWord(a)) cfg.api = a;
         } else if (key == "wide") {
             if (value == "0") cfg.wide = 0;
@@ -547,8 +551,13 @@ std::string ConfigText(const Config& cfg) {
     out += "# 1: smooth motion, a frame between each two of the game's frames (DIV-0230, experimental)\r\n";
     out += "# | 0 the game's frames only, the original's\r\n";
     out += std::string("interp=") + (cfg.interp ? "1" : "0") + "\r\n";
+#if defined(__APPLE__)
+    out += "# the graphics API: metal, the one API on a Mac. A d3d11, d3d12 or vulkan from another system\r\n";
+    out += "# is not used: the game starts with metal\r\n";
+#else
     out += "# the graphics API: d3d11 (the default) | d3d12 (Windows) | vulkan. When the computer cannot start\r\n";
     out += "# the API, the game starts with the first of d3d11, d3d12 and vulkan that it can start\r\n";
+#endif
     out += std::string("api=") + ConfigApiWord(cfg.api) + "\r\n";
     out += "# 2..8: the first window's size, 320 x 240 times this, until the game saves its own (bof3x.window).\r\n";
     out += "# Empty: the size follows the display's scale (2 at 100 %, 3 at 150 %, 4 at 200 %)\r\n";
@@ -638,10 +647,16 @@ std::string SatpixieLine(const Config::Satpixie& sp, const char* prefix, const c
 }
 
 const char* ConfigApiWord(Api api) {
+#if defined(__APPLE__)
+    if (api == Api::kMetal) return "metal";
+#endif
     return api == Api::kD3d12 ? "d3d12" : api == Api::kVulkan ? "vulkan" : "d3d11";
 }
 
 const char* ConfigApiLabel(Api api) {
+#if defined(__APPLE__)
+    if (api == Api::kMetal) return "Metal";
+#endif
     return api == Api::kD3d12 ? "Direct3D 12" : api == Api::kVulkan ? "Vulkan" : "Direct3D 11";
 }
 
@@ -652,6 +667,9 @@ std::string (*g_api_why_not)(Api) = nullptr;
 void ConfigSetApiCheck(std::string (*why_not)(Api)) { g_api_why_not = why_not; }
 
 Api ConfigApiDefault() {
+#if defined(__APPLE__)
+    return Api::kMetal;   // a Mac's one API (config.h)
+#else
     if (!g_api_why_not) return Api::kD3d11;
     for (Api a : {Api::kD3d11, Api::kD3d12, Api::kVulkan})
         if (g_api_why_not(a).empty()) return a;
@@ -659,6 +677,7 @@ Api ConfigApiDefault() {
     return Api::kD3d11;   // none can start: the game's own message names the cause
 #else
     return Api::kVulkan;  // none can start, and this build has no Direct3D 11: the game's SDL GPU stop names the cause
+#endif
 #endif
 }
 
@@ -948,7 +967,11 @@ void ConfigApplyEnvironment(const std::wstring& game_dir, const Config& cfg, boo
         const Api played = ConfigApiPlayed(cfg, &why);
         if (played != Api::kD3d11) {
             SetEnvW(L"BOF3X_RENDER_API", L"sdlgpu");
+#if defined(__APPLE__)
+            SetEnvW(L"BOF3X_SDLGPU_DRIVER", played == Api::kMetal ? L"metal" : played == Api::kD3d12 ? L"direct3d12" : L"vulkan");
+#else
             SetEnvW(L"BOF3X_SDLGPU_DRIVER", played == Api::kD3d12 ? L"direct3d12" : L"vulkan");
+#endif
         }
         if (!why.empty() && played != cfg.api)
             std::fprintf(stderr, "bof3x-launcher: api=%s is not used. %s The game uses %s.\n", ConfigApiWord(cfg.api),

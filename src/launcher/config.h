@@ -68,8 +68,10 @@ enum class Filter { kLinear, kPoint };   // the original's, and DIV-0012's
 enum class Display { kFullscreen, kWindowed };
 // The graphics API the game draws with (docs/sdl-gpu-s4-s5-round.md 2.1):
 // Direct3D 11, the default (Microsoft's on Windows, DXVK-native's on Linux),
-// or the SDL GPU backend under one of SDL's drivers.
-enum class Api { kD3d11, kD3d12, kVulkan };
+// or the SDL GPU backend under one of SDL's drivers. kMetal is SDL's Metal
+// driver, a Mac's one API (docs/macos-round.md 1.3, seam 16); only a Mac's
+// build reads, writes or offers it.
+enum class Api { kD3d11, kD3d12, kVulkan, kMetal };
 // 0 in a build with no Direct3D 11 (CMake's BOF3X_D3D11 OFF, off Windows only;
 // docs/sdl-gpu-s4-s5-round.md 5A): the entry is greyed ("This build has no
 // Direct3D 11.", gpu_probe.cpp) and DXVK is not asked. As render_backend.h.
@@ -294,7 +296,16 @@ struct Config {
     // cannot start sends the first SDL driver that can. Any other word is
     // dropped to d3d11. The ini does not tell "none chosen" from d3d11: an
     // ini with no api= line reads as d3d11, and both mean the default.
+    // A Mac: api=metal, its one API, and the default; d3d11, d3d12 and
+    // vulkan (an install moved from another system) are read as they are
+    // and refused by the check, so the game gets Metal and stderr says why;
+    // any other word, or no line, reads as metal. The next save writes
+    // api=metal.
+#if defined(__APPLE__)
+    Api api = Api::kMetal;
+#else
     Api api = Api::kD3d11;
+#endif
     // DIV-0045 / DIV-0046 / DIV-0187: the cheats on the Cheats sub-page
     // (docs/cheats.md). The multipliers, 0..10, go out as BOF3X_EXP /
     // BOF3X_ZENNY when not 1; the steal switch as BOF3X_STEAL=1 when on; the
@@ -401,8 +412,8 @@ bool ConfigSetLine(Config& cfg, const std::string& key, const std::string& value
 // the environment is the DLL's to refuse, as before.
 void ConfigApplyEnvironment(const std::wstring& game_dir, const Config& cfg, bool hosted = false);
 
-// api= as the ini has it ("d3d11", "d3d12", "vulkan"), and the name a player
-// reads ("Direct3D 11", "Direct3D 12", "Vulkan").
+// api= as the ini has it ("d3d11", "d3d12", "vulkan"; "metal" on a Mac), and
+// the name a player reads ("Direct3D 11", "Direct3D 12", "Vulkan", "Metal").
 const char* ConfigApiWord(Api api);
 const char* ConfigApiLabel(Api api);
 // The question ConfigApplyEnvironment asks before it sends an API to the
@@ -417,7 +428,8 @@ void ConfigSetApiCheck(std::string (*why_not)(Api));
 // check lets start - Direct3D 11 wherever it can start, so every Windows
 // computer - or Direct3D 11 when none can (the game then stops with its own
 // message, which names the cause) or no check is set. Each API after
-// Direct3D 11 is asked only when those before it cannot start.
+// Direct3D 11 is asked only when those before it cannot start. A Mac: Metal,
+// asked nothing (the game's own stop names the cause when it cannot start).
 Api ConfigApiDefault();
 // The API the game gets for these settings by that rule: cfg.api, or the
 // default API when the check refuses cfg.api. `why` gets the check's reason
