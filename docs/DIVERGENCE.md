@@ -2327,7 +2327,12 @@ designed in rather than bolted on.
   recorder's words are unaffected. `BOF3X_BACKGROUND=0` (the launcher's
   "Keep running when the window is not in front" box unticked,
   `background=0` in `bof3x.ini`) restores the original's freeze - and its
-  replay, now bounded by DIV-0034.
+  replay, now bounded by DIV-0034. On macOS a window that opens without the
+  focus (windowed, started by the launcher or a harness: macOS does not make
+  it key) starts the loop at its first message pass, as a deactivation
+  leaves it, the pads zeroed until it is in front; elsewhere, and with the
+  box unticked, the loop waits for the first activation as the original's
+  did (2026-12-17, wave M2 of [`macos-round.md`](macos-round.md)).
 - **Rationale:** the owner, 2026-09-19: every attract-oracle and
   memory-dump run took the PC away for minutes because the game had to be
   in front. `tools/attract_run.py` and `input_run.py` still foreground the

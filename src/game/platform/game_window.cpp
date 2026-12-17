@@ -618,6 +618,14 @@ bool Pump() {
             break;
         }
     }
+#if defined(__APPLE__)
+    // DIV-0033: after the first pass's events, a window that has had no
+    // activation and does not have the focus runs unfocused (magic_080.cpp
+    // WinGame_StartUnfocused). Measured on the owner's Mac, 2026-12-17: a
+    // windowed window started by the harness never became key, and the loop
+    // spun on Pump and the pad with no frame after the first.
+    if (!(SDL_GetWindowFlags(g_window) & SDL_WINDOW_INPUT_FOCUS)) WinGame_StartUnfocused();
+#endif
     FlushSdl();
     return !quit;
 }

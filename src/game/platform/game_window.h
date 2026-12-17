@@ -124,6 +124,9 @@ std::vector<MovieEvent> TakeForMovie();
 void WinGame_Key(unsigned vk, std::int32_t lparam);
 // The application activated (true) or deactivated: DIV-0033's rule.
 void WinGame_Activate(bool active);
+// DIV-0033 on macOS: the loop starts with the window not in front, the pads
+// zeroed until it is (no-op unless DIV-0033 is on and no activation came yet).
+void WinGame_StartUnfocused();
 // The window closed (WM_DESTROY's half): the quit flag. The placement is the
 // path's to save.
 void WinGame_Close();
