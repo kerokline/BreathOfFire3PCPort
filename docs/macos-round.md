@@ -749,9 +749,21 @@ o, a and h, and in M1-a also with the Mac's stack bodies built on Linux
 (`-DBOF3_OS_OWN_SWITCH=1 -DBOF3_OS_PLACED_SWITCH=1`, 808 checks, 0 failed).
 **The gate at the full merge (`4bd1b9c6`):** Windows i686, 1,164 objects,
 and x86_64, 887 objects, 0 differ from the base.
-**Open (the gate, running when this was written):** the Linux x86-64 and
-aarch64 builds, the Android build, and `checks.yml`'s steps at the merge.
-*Result: not yet written.*
+**The other builds**, each built at the base and at the tip in one folder:
+Linux x86-64, 878 objects, and aarch64 (cross), 878; the Android arm64-v8a
+game, 829; `src/os`'s 28 by stripped objdump on each: 0 differ. The aarch64
+game does not link there, at the base either (no DXVK library for the cross
+build). `linux_tree.py --check`: x86-64 861 of 861, aarch64 861 of 861,
+Android 860 of 862 (the two that wait need `d3d11.h`). `fnptr_census --check`:
+0 failing. `os_tests` on Linux: 808 checks, 0 failed.
+**`checks.yml`'s 33 `python tools/...` steps** passed at the merge but one:
+`width_census --check-based` found two bare widenings in
+`exe_host_posix.cpp`'s `FirstInitialiser`, which reads a Mach-O section at
+its native address and no game word, so they stay and are listed in
+`analysis/based_census.tsv` (`15d4d8fb`; that file's rows alone: some 1,600
+others were behind at the base already). `os_census.py --headers` now sees
+`mach/`, `mach-o/` and `crt_externs.h` (`2c8b7142`). **Not built:** Android
+x86_64.
 
 `analysis/linux_tree_macos_arm64.tsv` is the runner's `--write` at `5a415a54`
 (run 50057186757): no row, every file compiles.
