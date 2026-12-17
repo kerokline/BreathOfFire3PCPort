@@ -47,6 +47,7 @@ jobs="$(sysctl -n hw.ncpu 2>/dev/null || echo 3)"
 #   example: "page_rounding|tools/platform_probe/m1/page_rounding.cpp|"
 #   example: "spawn|tools/platform_probe/m1/spawn_probe.cpp|-framework CoreFoundation"
 M1_PROBES=(
+"bundle|tools/platform_probe/m1/bundle_probe.sh|"
 )
 
 all_steps="machine configure libs launcher list census probes"

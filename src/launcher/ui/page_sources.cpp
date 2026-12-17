@@ -42,8 +42,12 @@ enum Job : int { kNone, kList, kAdd, kRemove, kSetup };
 constexpr int kAskFile = 11, kAskFolder = 12, kAskFfmpeg = 13;   // this page's questions to the pickers
 
 constexpr bool kWindowsNames = std::filesystem::path::preferred_separator == L'\\';
+#if defined(__APPLE__)
+const char* const kFfmpegUrl = "https://ffmpeg.org/download.html#build-mac";   // the anchor from memory
+#else
 const char* const kFfmpegUrl =
     kWindowsNames ? "https://ffmpeg.org/download.html#build-windows" : "https://ffmpeg.org/download.html#build-linux";
+#endif
 
 std::string Utf8Of(const std::wstring& w) { return ConfigToUtf8(w); }
 std::wstring WideOf(const std::string& s) { return ConfigFromUtf8(s); }
@@ -90,16 +94,37 @@ void FfmpegNote(State& s) {
     const std::wstring found = FindProgram(kWindowsNames ? L"ffmpeg.exe" : L"ffmpeg");
     if (!located.empty() && bof3::os::IsFileW(located)) s.ffnote = "ffmpeg: " + Utf8Of(located);
     else if (!env.empty() && bof3::os::IsFileW(env)) s.ffnote = "ffmpeg: " + Utf8Of(env) + " (BOF3X_FFMPEG)";
+#if defined(__APPLE__)
+    else if (!found.empty()) s.ffnote = "ffmpeg: " + Utf8Of(found);   // also where PATH does not go (FindProgram)
+#else
     else if (!found.empty()) s.ffnote = "ffmpeg: " + Utf8Of(found) + " (on PATH)";
+#endif
     else
         s.ffnote = "ffmpeg was not found. Only the logo movie of a PC install and the sound and movie of a PSP disc need "
                    "it. Without ffmpeg, the install lacks them.";
 }
 
+#if defined(__APPLE__)
+// The ffmpeg FfmpegNote shows, for the importer: a program started from the
+// Finder gives its children a PATH without Homebrew's folder, so the importer
+// does not find the player's ffmpeg by itself (prepare.cpp's FindFfmpeg does
+// the same for --prepare).
+std::string FfmpegForImporter(const Config& cfg) {
+    const std::wstring located = WideOf(cfg.ffmpeg), env = EnvString(L"BOF3X_FFMPEG");
+    if (!located.empty() && bof3::os::IsFileW(located)) return cfg.ffmpeg;
+    if (!env.empty() && bof3::os::IsFileW(env)) return Utf8Of(env);
+    return Utf8Of(FindProgram(L"ffmpeg"));
+}
+#endif
+
 bool Start(State& s, Job job, const std::vector<std::wstring>& args) {
     if (!s.rt.error.empty() || s.job != kNone) return false;
     std::wstring error;
+#if defined(__APPLE__)
+    if (!g_run.Start(s.rt, s.rt.script, args, s.home, ImporterEnv(FfmpegForImporter(*s.p->cfg)), &error)) {
+#else
     if (!g_run.Start(s.rt, s.rt.script, args, s.home, ImporterEnv(s.p->cfg->ffmpeg), &error)) {
+#endif
         Log(s, Utf8Of(error));
         return false;
     }
@@ -397,8 +422,13 @@ void SourcesPage(Pages& p) {
     Place(Dx(184), Dy(123));
     Size(Dx(76), Dy(14));
     if (!idle) Grey("The importer is running.");
+#if defined(__APPLE__)
+    if (Button("Locate ffmpeg..."))   // a Mac's program has no .exe
+        PickFile(kAskFfmpeg, "ffmpeg", nullptr, "Locate ffmpeg");
+#else
     if (Button("Locate ffmpeg.exe..."))
         PickFile(kAskFfmpeg, "ffmpeg.exe", kWindowsNames ? "exe" : nullptr, "Locate ffmpeg.exe");
+#endif
     if (std::string picked; Picked(kAskFfmpeg, &picked) && !picked.empty()) {
         p.cfg->ffmpeg = picked;
         FfmpegNote(s);

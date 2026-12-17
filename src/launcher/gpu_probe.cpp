@@ -20,16 +20,23 @@ struct Answer {
     std::string why;
     double ms = -1;
 };
+#if defined(__APPLE__)
+Answer g_answers[4];   // by Api, kMetal the fourth (config.h)
+#else
 Answer g_answers[3];
+#endif
 
 // SDL's name for the driver, and the shader form the game has for it
 // (src/render/render_sdlgpu.cpp, kShaders: DXBC rows for Direct3D 12, SPIR-V
-// rows for Vulkan).
+// rows for Vulkan, MSL rows for Metal on a Mac).
 struct Driver {
     const char* name;
     SDL_GPUShaderFormat format;
 };
 Driver DriverOf(Api api) {
+#if defined(__APPLE__)
+    if (api == Api::kMetal) return Driver{"metal", SDL_GPU_SHADERFORMAT_MSL};
+#endif
     return api == Api::kD3d12 ? Driver{"direct3d12", SDL_GPU_SHADERFORMAT_DXBC}
                               : Driver{"vulkan", SDL_GPU_SHADERFORMAT_SPIRV};
 }
@@ -69,9 +76,18 @@ Answer Ask(Api api) {
     const Uint64 t0 = SDL_GetPerformanceCounter();
     bool can = false;
     if (const SDL_PropertiesID props = SDL_CreateProperties()) {
+#if defined(__APPLE__)
+        // Metal's PrepareDriver takes a device asked for with MSL or metallib
+        // (SDL_gpu_metal.m, METAL_PrepareDriver).
+        SDL_SetBooleanProperty(props, driver.format == SDL_GPU_SHADERFORMAT_MSL    ? SDL_PROP_GPU_DEVICE_CREATE_SHADERS_MSL_BOOLEAN
+                                      : driver.format == SDL_GPU_SHADERFORMAT_DXBC ? SDL_PROP_GPU_DEVICE_CREATE_SHADERS_DXBC_BOOLEAN
+                                                                                   : SDL_PROP_GPU_DEVICE_CREATE_SHADERS_SPIRV_BOOLEAN,
+                               true);
+#else
         SDL_SetBooleanProperty(props, driver.format == SDL_GPU_SHADERFORMAT_DXBC ? SDL_PROP_GPU_DEVICE_CREATE_SHADERS_DXBC_BOOLEAN
                                                                                 : SDL_PROP_GPU_DEVICE_CREATE_SHADERS_SPIRV_BOOLEAN,
                                true);
+#endif
         SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_DEBUGMODE_BOOLEAN, false);
         SDL_SetStringProperty(props, SDL_PROP_GPU_DEVICE_CREATE_NAME_STRING, driver.name);
         SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_FEATURE_DEPTH_CLAMPING_BOOLEAN, false);
