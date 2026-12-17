@@ -2,7 +2,8 @@
 
 **Status:** DRAFT (2026-12-13; staged at the owner's word). **Wave M0 ran
 2026-12-14** on GitHub's runners and the desktop (section 3, "Wave M0 as
-run"); the waves after it are not launched. IDEAS I73. Every line that names the source was read at
+run"); the waves after it are not launched. **Every call of section 6 is
+answered (the owner, 2026-12-16)**; wave M1 waits for the owner's word. IDEAS I73. Every line that names the source was read at
 `1fa158ed` on the Windows desktop. No Mac ran anything for this document: what
 is known of macOS is the two probes of 2026-11-30 and 2026-12-01 on GitHub's
 runners ([`platform-probes.md`](platform-probes.md) 3 and 6). A line that says
@@ -29,6 +30,9 @@ game on the owner's Mac, draws through Metal by SDL's GPU API, and gives the
   0.4.1 release ([`recomplauncher-round.md`](recomplauncher-round.md) 6, call 14).
 - The least version is macOS 15, and the first builds are Apple silicon
   alone (the owner, 2026-12-13; section 6, calls 8 and 11).
+- The calls of 2026-12-16 (section 6, "Answered 2026-12-16"): a session on the
+  owner's Mac runs the game; `bof3x.app`; the home under Application Support;
+  SDL static; the Android stack switch; the spawn flag; a Python in the app.
 
 ## 1. Where the tree stands for macOS
 
@@ -449,8 +453,11 @@ the runs on this desktop and `git log`).
 | **M1-a** the assembler | 9, 10, 11 | The spelling macros; `x18`; the stack switch body. **The x86 and aarch64 Linux objects must not move** but by a line number |
 | **M1-h** the host | 2, 7, 12, 15 | `exe_host_posix.cpp`'s start on the road M0-s measured; the load address by call 6; the home by call 3 |
 | **M1-r** the renderer | 16 | The MSL row in the game, Metal chosen by name, the density. The launcher's 2D renderer and its "Graphics API" box (one entry on a Mac) |
+| **M1-l** the player's launcher (added 2026-12-16) | none of the table's | The 24 files of `src/launcher/ui/` compiled for the Mac. `linux_tree.py` leaves them out of every list (`SKIP`: they need Dear ImGui's headers), so the 859 of M0-l do not hold them and no compiler has read them for a Mac. Linux's target builds them as `bof3x_launcher` (`cmake/linux_target.cmake`); the Mac's file gets the same target, built on the runner |
 
 Proof for each: the Mac list's `--check` loses that unit's rows, and proof 5.
+M1-l's proof is the target's objects built on the runner; it cannot link before
+M1-o's `bof3x_os` builds.
 
 ### Wave M2, the first link and the first run (the owner's Mac)
 
@@ -466,8 +473,8 @@ its seam's file and written up here.
 | Unit | What |
 |---|---|
 | **M3-p** the proofs | 1, 3 and 4 on the owner's Mac |
-| **M3-k** the package | Seam 18: the bundle or folder, the icon made on the player's machine from the player's own data, as `tools/make_icon.py` makes the Windows one (no game art in the repository; whether that tool can write a Mac icon is not read), the ad hoc signature, `make_release.py --macos`, the `release.yml` job |
-| **M3-i** the install | Seam 17 by call 7 |
+| **M3-k** the package | Seam 18: `bof3x.app` (call 2), the icon made on the player's machine from the player's own data, as `tools/make_icon.py` makes the Windows one (no game art in the repository; whether that tool can write a Mac icon is not read), the ad hoc signature, `make_release.py --macos`, the `release.yml` job |
+| **M3-i** the install | Seam 17 by call 7: a Python with Pillow and capstone inside the app; the launcher finds the player's `ffmpeg` in the places it is installed to, and says so when it is missing |
 | **M3-ci** the CI job | Proof 6's `build.yml` job |
 | **M3-d** the player's page | In Simplified Technical English: what to download, how to open an app that is not notarised, what to install first |
 | **M3-o** the owner's play | Proof 7, and its rows in [`owner-review.md`](owner-review.md) |
@@ -506,10 +513,33 @@ its seam's file and written up here.
 
 **Answered 2026-12-13:** calls 8 and 11 ("Both those recommendations make
 sense - lets set macOS 15 as the target, and start with apple silicon
-builds only"). The others are open. A recommendation follows each.
+builds only").
 
-**What wave M0 measured for the open calls (2026-12-14; section 3, "Wave M0
-as run").** Evidence and a recommendation only; the calls stay the owner's.
+**Answered 2026-12-16 (the owner): the other nine.** Calls 4 to 6 were put as one
+question and accepted together. Each
+entry below keeps its recommendation as it was written.
+
+| Call | Answer |
+|---|---|
+| 1, the Mac | Apple silicon on macOS 15 or later (the owner's word; the model and the exact version are not written down). The runs are a Claude Code session's on that Mac, with a checkout and the owner's data, from wave M2 on |
+| 2, the package | An app bundle, `bof3x.app`, with the launcher as its program |
+| 3, the home | `~/Library/Application Support/bof3x`. `BOF3X_HOME` is read first, then `RECOMPLAUNCHER_DATA`, then this. The five writes beside the program that take the home on a Mac are named in [`recomplauncher-round.md`](recomplauncher-round.md) W.3, item 5 |
+| 4, SDL | Static |
+| 5, the stack switch | The Android body (`Bof3Os_StackSwitch`) for both files |
+| 6, the load address | The launcher starts the game with the spawn flag; the load by name stays behind it |
+| 7, Python and `ffmpeg` | **Not as recommended:** the app carries a Python with Pillow and capstone from its first build, as the Windows zip does (`runtime/python/`); the Android app carries a Python too, without those two. `ffmpeg` stays the player's |
+| 9, when; 10, launch | **Not launched.** The answers are written down and wave M1 waits for the owner's word. The build is still 1.0's |
+
+The same day the owner added the player's launcher to wave M1 (unit M1-l).
+
+**What call 7 leaves to M3-i, not read yet:** which build of CPython for macOS
+arm64 (Windows takes python.org's embeddable one and Android python.org's
+Android package; neither serves a Mac), its licence texts in
+[`THIRD_PARTY.md`](THIRD_PARTY.md), the wheels pinned as `make_release.py` pins
+the Windows ones, and the ad hoc signature on every binary it brings.
+
+**What wave M0 measured for the calls open on 2026-12-14 (section 3, "Wave M0
+as run").** Evidence and a recommendation only, as written before the answers.
 - **Call 4, SDL static or shared.** Static SDL 3.4.16 configures, builds and
   links on the runner with its Metal driver (M0-b). Its static library has no
   initialiser section (0 objects with `__mod_init_func` or `__init_offsets`),
@@ -664,4 +694,11 @@ as run").** Evidence and a recommendation only; the calls stay the owner's.
 - **`HANDOFF.md` and `STATUS.md` were read in part** (HANDOFF's head and
   items 1 to 6; STATUS by search). A macOS line elsewhere in either may add
   to this.
+- **The references at today's `main`.** M0-r read them as fresh at `726dc3fa`. The
+  music, sound-level and text changes merged since (PRs #374, #376, #377, #382,
+  #384, #387, #388) were not read against the state hash, and no ten-route run at
+  the tip is recorded. The check M0-r asks for before M3-p stands.
+- **The compile list at `26c9cbf8`** (`v0.5.1-beta.5`) is as M0-l left it: the
+  `Probes` run 49862485869 (2026-12-16) gives 859 files, 844 compile, `--check` ok.
+  Measured, and written here for the next reader.
 - The sizes of the waves.

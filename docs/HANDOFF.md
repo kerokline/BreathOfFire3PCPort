@@ -219,11 +219,11 @@ without macOS, as the owner decided on 2026-12-07. The open issues are #109 (a r
    macOS refuses a `__PAGEZERO` below 4 GB, so it needs the based image ([`platform-probes.md`](platform-probes.md)),
    which every 64-bit build now is (item 1); the window probe passes there (stage A). The outline is
    [`macos-round.md`](macos-round.md) (PR #366, staged 2026-12-13): ARM64 only, Metal by SDL's GPU API, macOS 15 the
-   least version, Apple silicon alone to start; eighteen seams, seven proofs, waves M0 to M3, nine of eleven calls
-   open. **Wave M0 ran on 2026-12-14** on the branch `macos/m0-work` (merged as PR #369 the same day), on
+   least version, Apple silicon alone to start; eighteen seams, seven proofs, waves M0 to M3, all eleven calls
+   answered (the last nine on 2026-12-16, its section 6). **Wave M0 ran on 2026-12-14** on the branch `macos/m0-work` (merged as PR #369 the same day), on
    GitHub's `macos-15` runner and the desktop; its findings are in [`macos-round.md`](macos-round.md),
-   "Wave M0 as run" (among them the compile list, 844 of 859 files). The waves
-   after M0 wait for 1.0's turn. **macOS betas ship ad-hoc signed, not notarised** (stage D doc 7, call
+   "Wave M0 as run" (among them the compile list, 844 of 859 files). Wave M1
+   waits for the owner's word (2026-12-16); it needs no Mac, M2 does. **macOS betas ship ad-hoc signed, not notarised** (stage D doc 7, call
    6); whether the window needs a hardened-runtime entitlement is not checked. The owner has a Mac to test on
    ([`sdl-gpu-s4-s5-round.md`](sdl-gpu-s4-s5-round.md) section 6, call 8). The release routine is
    [`releases/README.md`](releases/README.md). **What 1.0 holds** (stage D doc 7, call 6): the
