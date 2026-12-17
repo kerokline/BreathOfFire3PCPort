@@ -197,10 +197,14 @@ if want game; then
         # check pass, then the start stops by name for the missing install.
         gr="$out/game_run"; rm -rf "$gr"; mkdir -p "$gr/cwd" "$gr/home"
         echo "-- bof3x with no game data (cwd an empty folder, BOF3X_HOME=$gr/home, 40 s at most)"
+        # A copy of the game alone: with bof3x-launcher beside it, a game that
+        # no launcher started hands over to it and ends 0 (run 50062142153),
+        # as on every system.
+        mkdir -p "$gr/alone"; cp "$root/$g" "$gr/alone/bof3x"
         # The stop shows its message box, which waits for a click that no one
         # makes here: `sample` writes the stacks after 15 s, so the wait is
         # seen to be the box's, and SIGALRM ends the run.
-        (cd "$gr/cwd" && BOF3X_HOME="$gr/home" limited 40 "$root/$g") > "$gr/output.txt" 2>&1 &
+        (cd "$gr/cwd" && BOF3X_HOME="$gr/home" limited 40 "$gr/alone/bof3x") > "$gr/output.txt" 2>&1 &
         sleep 15
         gp="$(pgrep -x "$(basename "$g")" | head -1)"
         if [ -n "$gp" ]; then sample "$gp" 2 -file "$gr/sample.txt" > /dev/null 2>&1; fi
@@ -214,9 +218,10 @@ if want game; then
         fi
         # The same stop with no box (BOF3X_SELFTEST_ONLY, log.cpp Fatal): exit 3.
         mkdir -p "$gr/home2"
-        (cd "$gr/cwd" && BOF3X_SELFTEST_ONLY=1 BOF3X_HOME="$gr/home2" limited 60 "$root/$g") > "$gr/output2.txt" 2>&1
+        (cd "$gr/cwd" && BOF3X_SELFTEST_ONLY=1 BOF3X_HOME="$gr/home2" limited 60 "$gr/alone/bof3x") > "$gr/output2.txt" 2>&1
         echo "    with no message box: exit $? (3 wanted)"
         tail -1 "$gr/output2.txt" | cut -c1-200 | sed 's/^/    /'
+        rm -rf "$gr/alone"   # 17 MB, not for the artifact
         head -80 "$gr/output.txt" | sed 's/^/    /'
         echo "-- bof3x.log"
         if [ -f "$gr/home/bof3x.log" ]; then
