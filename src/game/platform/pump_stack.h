@@ -10,7 +10,7 @@
 // bound, and a call from there that goes past the room writes into a
 // suspended task's stack.
 //
-// So, on Windows and macOS, a call made through On() from the main thread's stack near
+// So, on Windows, macOS and Linux, a call made through On() from the main thread's stack near
 // the arena (from two slices above Task_StackTop down to the arena's low end:
 // the loop's room and the four slices) runs on a 1 MB stack of its own,
 // switched to and back around the call, as the renderer's present and the MP3
@@ -25,9 +25,13 @@
 // task 0's saved frame (BOF3X_TASKGUARD=1), the title's eighth second. The
 // switch there is our own (os/posix/stack_switch.h), the renderer's already.
 //
-// Linux and Android call where they stand: no overrun has been measured on
-// either, and their switches (swapcontext; Android's own) are not proven
-// under SDL's pump.
+// Linux since D444's amendment of 2026-12-17: under SDL's Wayland driver, F8
+// to fullscreen took the loop's calls past Task_StackTop (BOF3X_TASKGUARD=1).
+// The switch there is swapcontext (os/posix/own_stack.cpp), the MP3
+// decoder's already.
+//
+// Android calls where it stands: no overrun has been measured there, and its
+// switch (our own) is not proven under SDL's pump.
 //
 // No DIVERGENCE.md entry: what the calls compute and when is unchanged.
 #pragma once
