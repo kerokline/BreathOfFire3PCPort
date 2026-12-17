@@ -19,6 +19,7 @@
 // then, what the caller reads after the call: the scratch dwords, the record
 // or entry, the member record, the clock, Sprite_Current and the object
 // index. A value read or a store made on the wrong side of a call shows.
+#include <cstdarg>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
@@ -333,7 +334,13 @@ const unsigned char* __cdecl StubTextAt(int x, int y, int colour, int count, con
     Disturb(41);
     return At(Hash(42));
 }
-int __cdecl StubSprintf(char* buffer, const char* format, unsigned value) {
+// Variadic, as the callee type is (map_field_objects_callees.h); one value. The same frame
+// under i686 cdecl as the original's call of it.
+int StubSprintf(char* buffer, const char* format, ...) {
+    va_list ap;
+    va_start(ap, format);
+    const unsigned value = va_arg(ap, unsigned);
+    va_end(ap);
     Record(20, Addr(buffer), Addr(format), value);
     const U h = Hash(43);
     for (U i = 0; i < 7; ++i) buffer[i] = static_cast<char>(0x30 + ((h >> (i * 4)) & 0xF) + (value & 7));

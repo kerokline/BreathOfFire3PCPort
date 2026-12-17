@@ -1136,7 +1136,7 @@ const Callees kOriginals = {
     As<void (__cdecl*)(int, int, int, int, int, int)>(Menu_DrawBox),
     As<void (__cdecl*)(int, int, int, int)>(Menu_DrawItemIcon),
     As<const unsigned char* (__cdecl*)(int, int, int, int, const unsigned char*)>(Text_DrawAt),
-    As<int (*)(char*, const char*, unsigned)>(Crt_sprintf),
+    Crt_sprintf,
     As<void (__cdecl*)(int, int, int, const unsigned char*)>(Text_DrawFont8),
     CodeFn(const unsigned char* (__cdecl*)(int, int, unsigned, unsigned, const unsigned char*),
         ::bof3::Code(kTinyFont.v)),

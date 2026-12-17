@@ -962,8 +962,47 @@ itself; F8 (above).
 the pointer on the pump's stack, Windows i686 and x86_64 build, and against
 `main` `9e1976ac` `magic_080.cpp` and `game_window.cpp` alone differ (2 of
 1,164 objects, 2 of 887). Linux x86-64 builds. `os_tests` with the Mac's arms
-on Linux: 808 checks, 0 failed. The game was not run on either system. DIV-0266's setting came after this
-and was not built there.
+on Linux: 808 checks, 0 failed. The game was not run on either system. DIV-0266's setting came after this; it was
+checked on the desktop afterwards (below).
+
+**DIV-0266 on Windows and Linux (the desktop, 2026-12-17, at `d259b245`).**
+Windows i686 and x86_64 and Linux x86-64 build. Each choice gives its mode,
+and the log names it: on Windows (64-bit and 32-bit; Vulkan, Direct3D 12 and
+11), and on Linux under X11. Under WSLg's Wayland, Immediate falls back to
+Mailbox: the window does not offer it. Mailbox stays the default where it
+was. Vsync draws 61 frames a second at x8 while the logic runs 244, and the
+game holds 30 at x1, so Vsync slows nothing down. The entry failed
+`ledger_check.py` and `ledger_registry.py --check` as pushed; `6e1ae5ae`
+repaired the fields, regenerated the launcher's table and the preset
+fixtures, and grays the box under a preset (Shipped and Repaired set
+`present=vsync`).
+
+**The Mac's routes against the references: two variadic calls (the desktop,
+2026-12-17).** Against `win64-narrow`, the Mac's control runs differ in game
+state on five routes, each time from the tick a menu or window opens
+(field_menu and menu_screens 1109, worldMapAndAreaTransition 640,
+whelpBoss 613, shop 2714), plus four pages from tick 0: `0x65D000`
+(`Cfg_Fullscreen` 1 under a windowed `BOF3.CFG`), `0x66B000`, `0x7C9000`
+and `0x7DE000`. A fresh Linux x86-64 run at `52e64904` (headless, `orig6`'s
+install, `--only-slot0`) is identical to `win64-narrow` on all 1,409 ticks
+of field_menu, so the reference held and the difference was the Mac's.
+Dumps at ticks 100, 1108..1110 on both: the party's records are the same
+bytes; only the text buffer at `0x904BA0` differs, and the Mac's card
+reads LV 18, HP 18/18, AP 18/18, TIME 00:00 where Linux shows 38, 332/332,
+125/125, 42:39. The cause: three callee types called the game's variadic
+`Crt_sprintf` and `Crt_sscanf` through fixed-argument pointer types
+(`map_field_objects_callees.h` `sprintf`, `shell_callees.h` `scan_pair`
+and `format`). Apple's arm64 passes every variadic argument on the stack, so
+the callee read the stack, not the registers the caller filled; Windows and
+Linux pass the first ones the same way either way. `Cfg_Load`'s
+`scan_pair` is the `0x65D000` page. The fix makes the three types variadic,
+as the definitions are (and the two fuzz files' stand-ins). Windows
+objects: i686 1,164 compared, only the two fuzz objects differ; x86_64 887
+compared, one line number in `magic_080.cpp`'s `Gfx_BeginFrame` (a `Fatal`'s
+`__LINE__`, three lines moved). Linux x86-64 with the fix: field_menu and
+menu_screens identical to `win64-narrow`. **Not run on the Mac yet.** Every
+other route into the two functions is through the variadic type
+(`sprintf_` in six callee headers, the harnesses' direct calls).
 
 ### Wave M3, the proof, the package and the beta
 

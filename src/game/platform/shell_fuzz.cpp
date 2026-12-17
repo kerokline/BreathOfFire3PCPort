@@ -21,6 +21,7 @@
 //
 // Compared per round: the regions below, byte for byte, the log of calls, and
 // Disc_Probe's result.
+#include <cstdarg>
 #include <cstdint>
 #include <cstring>
 #include <initializer_list>
@@ -267,7 +268,14 @@ int __cdecl StubToInt(const char* s) {
     default: return static_cast<int>(h);
     }
 }
-int __cdecl StubScanPair(const char* s, const char* fmt, void* a, void* b) {
+// StubScanPair and StubFormat: variadic, as the callee types are (shell_callees.h); the same
+// frame under i686 cdecl as the original's calls of them.
+int StubScanPair(const char* s, const char* fmt, ...) {
+    va_list ap;
+    va_start(ap, fmt);
+    void* const a = va_arg(ap, void*);
+    void* const b = va_arg(ap, void*);
+    va_end(ap);
     Record(0x13, Rel(s), Addr(fmt), Rel(a), Rel(b), StrHash(s));
     const U h = Hash(0x5CA);
     const int count = static_cast<int>(h % 4) - 1;   // EOF, none, one, two
@@ -284,7 +292,12 @@ int __cdecl StubClose(void* stream) {
 void __cdecl StubSetKeyTable(const void* table) { Record(0x15, Rel(table), Bytes(table, 0x80)); }
 void __cdecl StubDefaultKeys() { Record(0x16); }
 
-int __cdecl StubFormat(char* dst, const char* fmt, const char* a, const char* b) {
+int StubFormat(char* dst, const char* fmt, ...) {
+    va_list ap;
+    va_start(ap, fmt);
+    const char* const a = va_arg(ap, const char*);
+    const char* const b = va_arg(ap, const char*);
+    va_end(ap);
     Record(0x20, Addr(fmt), Addr(a), Addr(b), StrHash(a), StrHash(b));
     unsigned n = 0;
     for (const char* s : {a, b})

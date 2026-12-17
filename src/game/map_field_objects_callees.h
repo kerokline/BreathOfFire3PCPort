@@ -136,7 +136,10 @@ struct Callees {
     // Crt_sprintf 0x5B9380 (Capcom's CRT). No __cdecl: the target is variadic, so System V on
     // Linux, where __cdecl is ms_abi - a __cdecl type passed (buffer, format, value) in rcx, rdx,
     // r8 to a function reading rdi, rsi, rdx (the field menu faulted). The same code on Windows.
-    int (*sprintf)(char*, const char*, unsigned);
+    // And variadic, as the definition is: a fixed-argument type would be a different call on arm64
+    // Apple, where a variadic call passes its variadic arguments on the stack, not in registers
+    // (the field menu's card printed 18 for every figure on the Mac, wave M2, 2026-12-17).
+    int (*sprintf)(char*, const char*, ...);
     void (__cdecl* font8)(int, int, int, const unsigned char*);                // Text_DrawFont8 0x517090
     const unsigned char* (__cdecl* tiny_font)(int, int, unsigned, unsigned, const unsigned char*);  // 0x516E70 (DB)
     U (__cdecl* pieces)(int, int, const unsigned char*, int);                  // Menu_DrawPieces 0x57D910

@@ -328,16 +328,13 @@ void PadReset_Frame() {
 namespace shell {
 namespace {
 
-template <class To, class From>
-To Cast(From f) { return reinterpret_cast<To>(reinterpret_cast<void*>(f)); }
-
 }  // namespace
 
 const Callees kOriginals = {
     Pad_Read,
-    Crt_fopen, Crt_fgets, Crt_atoi, Cast<int (*)(const char*, const char*, void*, void*)>(Crt_sscanf), Crt_fclose,
+    Crt_fopen, Crt_fgets, Crt_atoi, Crt_sscanf, Crt_fclose,
     Cfg_SetKeyTable, Cfg_SetDefaultKeys,
-    Cast<int (*)(char*, const char*, const char*, const char*)>(Crt_sprintf), ::bof3::Img(Shell_ImportGetDriveType_addr),
+    Crt_sprintf, ::bof3::Img(Shell_ImportGetDriveType_addr),
     Gte_InitGeom, Gte_SetGeomOffset, Gte_SetGeomScreen, DInput_Init,
     CodeFn(void (__cdecl*)(void*), ::bof3::Code(kSoundSetup.v)), Port_DroppedCall,
     Gpu_SetDefDrawEnv, Gpu_SetDefDispEnv, Gfx_InitBufferBlock, Gfx_BeginFrame, Task_SetStackBase,
