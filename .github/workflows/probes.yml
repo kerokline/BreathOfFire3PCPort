@@ -370,7 +370,7 @@ jobs:
         if: always()
         run: |
           {
-            for f in machine configure libs launcher census probes; do
+            for f in machine configure libs launcher game census probes; do
               [ -f "answers/$f.txt" ] || continue
               echo "### M1, $f"
               echo '```'
@@ -394,5 +394,6 @@ jobs:
             answers/*.tsv
             answers/*.log
             answers/errors/*.log
+            answers/game_run/*.txt
             answers/probe_*/**
           if-no-files-found: warn

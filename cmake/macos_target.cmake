@@ -97,6 +97,30 @@ if(NOT _macos_rc EQUAL 0)
 endif()
 include("${_macos_gen}")   # sets BOF3X_LINUX_SOURCES, the script's one name for the POSIX list
 set(BOF3X_MACOS_SOURCES ${BOF3X_LINUX_SOURCES})
+# The start's file first, whatever the list's order (M1-h's start, road B:
+# the game is a program). src/hook/exe_host_posix.cpp's constructor(101),
+# PreInitFirst, maps the window, and main stops by name when it was not the
+# program's first initialiser (FirstInitialiser reads the Mach header back).
+# dyld runs the program's initialisers in the linker's order: each file's by
+# priority, the files in link order (M0-s, measured on the runner); a
+# priority does not reach across files. CMake gives ld64 the target's objects
+# in source order, so the start's object is the first on the link line. No
+# member of a static library of ours (bof3x_media, bof3x_os, rl_achievements,
+# bof3x_overlay_text) can come before it: the libraries come after every
+# object on the link line, and ld64 loads an archive's member only to resolve
+# a name that the objects before it left undefined, so a member's
+# initialisers are placed after every object's (from memory of ld64's order;
+# the start's own check is what holds it, and it stops by name). SDL's static
+# library has no initialiser (M0-s), and window_room.cpp is added after the
+# list (target_sources below).
+set(_macos_start src/hook/exe_host_posix.cpp)
+list(FIND BOF3X_MACOS_SOURCES "${_macos_start}" _macos_start_at)
+if(_macos_start_at EQUAL -1)
+  message(FATAL_ERROR "${_macos_start} is not in linux_tree.py --cmake-list's list (${_macos_gen}): the Mac's "
+    "game has no start (docs/macos-round.md seam 2)")
+endif()
+list(REMOVE_ITEM BOF3X_MACOS_SOURCES "${_macos_start}")
+list(PREPEND BOF3X_MACOS_SOURCES "${_macos_start}")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/tools/linux_probe/linux_tree.py")
 
 # --- the os layer and the media decoders ---------------------------------------------
@@ -111,13 +135,10 @@ target_include_directories(bof3x_media PRIVATE src)
 target_compile_options(bof3x_media PRIVATE ${BOF3X_MACOS_COMPILE_OPTIONS})
 
 # --- bof3x, the game ------------------------------------------------------------------
-# A program (a Mach-O executable), as Linux's ELF is. Unit M1-h decides whether
-# the game stays a program or becomes a loader program and a dylib (the start's
-# road, docs/macos-round.md "M1-h's start"). For the second, this block is the
-# one to change: `add_library(bof3x_game SHARED ${BOF3X_MACOS_SOURCES})` with
-# the lines below given to it, an `add_executable(bof3x <the loader's source>)`
-# that links nothing of the game, and the dylib copied beside it (both in
-# Contents/MacOS of the app). Nothing else in this file names the target's kind.
+# A program (a Mach-O executable), as Linux's ELF is: M1-h's road B (the start
+# maps the window from the program's first initialiser, not from a loader).
+# Its first source is the start's file (the source list above). Nothing else in
+# this file names the target's kind.
 add_executable(bof3x ${BOF3X_MACOS_SOURCES})
 add_dependencies(bof3x bof3x_symbols bof3x_rebase)
 target_include_directories(bof3x PRIVATE src third_party "${_gen_dir}")

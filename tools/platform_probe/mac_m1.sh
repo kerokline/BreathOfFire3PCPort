@@ -13,12 +13,19 @@
 # Each step writes OUT_DIR/<step>.txt (and its logs) and goes on when it fails:
 # a failure is an answer. The script ends 0 when it ran to its end. STEPs, run
 # in this order whatever order they are given in (none given: all of them;
-# `configure` is added when libs, launcher or list is asked without it):
+# `configure` is added when libs, launcher, game or list is asked without it):
 #   machine    the runner: macOS, processor, clang, SDK, CMake, Python
 #   configure  cmake --preset macos-arm64
 #   libs       each library, built with every error (ninja -k 0): bof3x_os,
 #              bof3x_overlay_text, rl_achievements, bof3x_media
-#   launcher   bof3x_launcher (the player's launcher), with every error
+#   launcher   bof3x_launcher (the player's launcher), with every error; when it
+#              links, three runs that open no window (--list, an unknown
+#              switch, --prepare with no copy) with BOF3X_HOME a scratch folder
+#   game       bof3x (the game), with every error; when it links, its size,
+#              minos, otool -L, the init section, codesign -dv, the count of
+#              undefined names that are not the system's; then one run with
+#              no game data, in an empty folder, BOF3X_HOME a scratch folder,
+#              120 s at most: what it prints, its exit code, bof3x.log
 #   list       linux_tree.py --target arm64-apple-macos15 --codegen --write:
 #              the new list (OUT_DIR/linux_tree_macos_arm64.tsv), its diff
 #              against the list as committed, and each failing file's errors,
@@ -48,16 +55,19 @@ jobs="$(sysctl -n hw.ncpu 2>/dev/null || echo 3)"
 #   example: "spawn|tools/platform_probe/m1/spawn_probe.cpp|-framework CoreFoundation"
 M1_PROBES=(
 "bundle|tools/platform_probe/m1/bundle_probe.sh|"
+  "spawn|tools/platform_probe/m1/spawn_probe.cpp|"
+  "first_init_ab|tools/platform_probe/m1/first_init_probe.cpp|tools/platform_probe/m1/first_init_other.cpp"
+  "first_init_ba|tools/platform_probe/m1/first_init_other.cpp|tools/platform_probe/m1/first_init_probe.cpp"
   "os_darwin|tools/platform_probe/m1/os_darwin_probe.cpp|src/os/posix/memory.cpp src/os/posix/module.cpp src/os/posix/env.cpp src/os/posix/running.cpp src/os/posix/named_event.cpp src/os/posix/file_move.cpp src/os/posix/addr_window.cpp -lpthread"
   "stack_switch|tools/platform_probe/m1/stack_switch_probe.cpp|src/os/posix/own_stack.cpp src/os/posix/placed.cpp"
   "crash_context|tools/platform_probe/m1/crash_context_probe.cpp|-O2 -ffp-contract=off -fsigned-char"
 )
 
-all_steps="machine configure libs launcher list census probes"
+all_steps="machine configure libs launcher game list census probes"
 steps="${*:-$all_steps}"
 want() { case " $steps " in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
-# libs, launcher and list read the configured tree (list: SDL's and Dear ImGui's headers in it).
-if ! want configure && { want libs || want launcher || want list; }; then steps="configure $steps"; fi
+# libs, launcher, game and list read the configured tree (list: SDL's and Dear ImGui's headers in it).
+if ! want configure && { want libs || want launcher || want game || want list; }; then steps="configure $steps"; fi
 echo "mac_m1.sh: steps: $steps"
 
 # A build of one target with every error: ninja -k 0 goes on past a failed
@@ -73,6 +83,13 @@ $(grep -cE '^FAILED: ' "$2") failed steps"
         grep -E '^FAILED: ' "$2" | sed -E 's/^FAILED: /    failed: /' | head -40
         grep -E 'error:' "$2" | sed 's/^/    /'
     fi
+}
+
+# A program run under a limit: macOS has no `timeout`, so perl's alarm ends one
+# that hangs (exit 142: SIGALRM).
+limited() {   # seconds program args...
+    local s="$1"; shift
+    perl -e 'alarm shift; exec @ARGV' "$s" "$@"
 }
 
 # --- machine ----------------------------------------------------------------------------
@@ -129,11 +146,72 @@ if want launcher; then
         echo "-- its libraries (otool -L)"
         otool -L "$bld/bof3x-launcher" | sed 's/^/    /'
         ls -l "$bld"/*.tsv 2>&1
+        # Three runs that open no window (src/launcher/ui/main.cpp): --list
+        # shows bof3x.ini; an unknown switch is refused with the usage;
+        # --prepare with no copy finds the importer and its Python and stops.
+        lh="$out/launcher_home"; rm -rf "$lh"; mkdir -p "$lh"
+        for args in "--list" "--no-such-switch" "--prepare"; do
+            echo "-- bof3x-launcher $args (BOF3X_HOME=$lh, 120 s at most)"
+            # shellcheck disable=SC2086
+            (cd "$lh" && BOF3X_HOME="$lh" limited 120 "$root/$bld/bof3x-launcher" $args) 2>&1 | head -60 | sed 's/^/    /'
+            echo "    exit ${PIPESTATUS[0]}"
+        done
+        echo "-- what the runs left in the home"
+        (cd "$lh" && find . -maxdepth 2 | head -30)
     else
         echo "-- not linked"
     fi
 } > "$out/launcher.txt" 2>&1
 cat "$out/launcher.txt"
+fi
+
+# --- game -------------------------------------------------------------------------------
+if want game; then
+{
+    echo "== the game: bof3x, with every error (-k 0)"
+    build_all_errors bof3x "$out/build_bof3x.log"
+    echo "-- the game's objects that compiled"
+    find "$bld/CMakeFiles/bof3x.dir" -name '*.o' 2>/dev/null | wc -l | sed 's/^ */    /'
+    g="$bld/bof3x"
+    if [ -x "$g" ]; then
+        echo "-- linked: $g"
+        ls -l "$g"
+        otool -l "$g" | grep -A4 LC_BUILD_VERSION | grep -E 'minos|sdk'
+        echo "-- its libraries (otool -L)"
+        otool -L "$g" | sed 's/^/    /'
+        echo "-- the init section (otool -l) and its first entries (otool -s)"
+        otool -l "$g" | grep -B1 -A3 -E 'sectname __(init_offsets|mod_init_func)' | grep -E 'sectname|addr|size'
+        otool -s __TEXT __init_offsets "$g" 2>/dev/null | head -4
+        echo "-- the start's first initialiser (nm: PreInitFirst)"
+        nm "$g" | grep -E 'PreInitFirst' | sed 's/^/    /'
+        echo "-- codesign -dv"
+        codesign -dv "$g" 2>&1 | sed 's/^/    /'
+        # Every library the program names is the system's (otool -L above: SDL and ours are
+        # static), so a name nm shows "(from <library>)" is the system's; what is left is not.
+        echo "-- undefined names that are not the system's (nm -um, less each \"(from <library>)\")"
+        nm -um "$g" | grep -v ' (from ' > "$out/game_undefined.txt"
+        echo "    $(wc -l < "$out/game_undefined.txt" | tr -d ' ') (OUT/game_undefined.txt)"
+        head -20 "$out/game_undefined.txt" | sed 's/^/    /'
+        # One run with no game data: the window's map and the start-order
+        # check pass, then the start stops by name for the missing install.
+        gr="$out/game_run"; rm -rf "$gr"; mkdir -p "$gr/cwd" "$gr/home"
+        echo "-- bof3x with no game data (cwd an empty folder, BOF3X_HOME=$gr/home, 120 s at most)"
+        (cd "$gr/cwd" && BOF3X_HOME="$gr/home" limited 120 "$root/$g") > "$gr/output.txt" 2>&1
+        echo "    exit $?"
+        head -80 "$gr/output.txt" | sed 's/^/    /'
+        echo "-- bof3x.log"
+        if [ -f "$gr/home/bof3x.log" ]; then
+            cp "$gr/home/bof3x.log" "$out/game_bof3x.log"
+            head -80 "$gr/home/bof3x.log" | sed 's/^/    /'
+        else
+            echo "    none in the home; what the run left:"
+            (cd "$gr" && find . | head -30 | sed 's/^/    /')
+        fi
+    else
+        echo "-- not linked"
+    fi
+} > "$out/game.txt" 2>&1
+cat "$out/game.txt"
 fi
 
 # --- list -------------------------------------------------------------------------------

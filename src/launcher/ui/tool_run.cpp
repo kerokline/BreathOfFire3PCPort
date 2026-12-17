@@ -5,6 +5,9 @@
 #include "launcher/ui/ui.h"
 
 #include "os/env.h"
+#if defined(__APPLE__)
+#include "common/home.h"   // HomeDir: the folder for Python's compiled files (AddPycachePrefix)
+#endif
 #include "os/event.h"
 #include "os/process.h"
 #include "os/text.h"
@@ -110,6 +113,27 @@ std::wstring LauncherDataDir() {
 }
 
 bool LauncherInBundle() { return LauncherDataDir() != LauncherDir(); }
+
+// Python writes each module's compiled form beside it (__pycache__), and in
+// bof3x.app that is runtime/tools inside the bundle: a file added to a signed
+// bundle breaks its signature. So a child started from the bundle gets
+// PYTHONPYCACHEPREFIX, a folder in the home (common/home.h: on a Mac
+// ~/Library/Application Support/bof3x unless BOF3X_HOME or RECOMPLAUNCHER_DATA
+// names another), where Python keeps the compiled files in place of
+// __pycache__. Not PYTHONDONTWRITEBYTECODE: with it every start compiles the
+// importer's modules again, and a setup starts Python many times. Python reads
+// the variable since 3.8. A value the environment or the caller already gives
+// wins. A plain folder is a build or a copy of one, which may be written to:
+// nothing is added there, as on Linux.
+static void AddPycachePrefix(ToolEnv& env) {
+    if (!LauncherInBundle()) return;
+    if (bof3::os::GetEnvW(L"PYTHONPYCACHEPREFIX", nullptr, 0) > 0) return;
+    for (const auto& [name, value] : env)
+        if (name == L"PYTHONPYCACHEPREFIX") return;
+    const std::wstring home = bof3x::HomeDir();
+    if (home.empty()) return;   // no home: the child writes nothing of it, and Python's own default stands
+    env.push_back({L"PYTHONPYCACHEPREFIX", home + L"/python-cache"});
+}
 #endif
 
 std::wstring FindProgram(const std::wstring& name) {
@@ -336,6 +360,9 @@ bool StartChild(const Runtime& rt, const std::wstring& script, const std::vector
     spec.args.insert(spec.args.end(), args.begin(), args.end());
     spec.directory = directory;
     spec.env = env;
+#if defined(__APPLE__)
+    AddPycachePrefix(spec.env);
+#endif
     spec.capture = true;
     spec.no_window = true;
     std::uint32_t why = 0;
@@ -384,6 +411,9 @@ bool ToolRun::StartProgram(const std::wstring& program, const std::vector<std::w
     spec.args = args;
     spec.directory = directory;
     spec.env = env;
+#if defined(__APPLE__)
+    AddPycachePrefix(spec.env);
+#endif
     spec.capture = true;
     spec.no_window = true;
     spec.input = input;
