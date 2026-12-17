@@ -1080,6 +1080,35 @@ def _unlink_dir(dst):
             shutil.rmtree(dst, ignore_errors=True)
 
 
+def pc_game_folder(pc_rows, work, tag, say):
+    """The PC game's folder for a text build against it, made the way setup
+    makes it (player_sources.run_setup): the source list's first PC source,
+    a game folder or the PC CD, a .zip unpacked under `work`, and the CD (or
+    a folder copied from it) laid out under `work` with the pressing's bits
+    put back (lay_out_pc). Raises Bad with the player's sentence."""
+    import player_sources
+    pc = next((r for r in pc_rows if r.get("kind") in player_sources.PC_KINDS), None)
+    if pc is None:
+        raise Bad("the install's %s text was built against the PC game, and the source list has no PC game "
+                  "(its folder or its CD) to build it against again" % tag)
+    path = pc["path"]
+    if path.lower().endswith(".zip"):
+        say("Unpacking %s" % os.path.basename(path))
+        try:
+            path, _ = player_sources.unpack_zip(path, work)
+        except (ValueError, OSError) as e:
+            raise Bad("the PC game %s cannot be unpacked: %s" % (pc["path"], e))
+    if not os.path.exists(path):
+        raise Bad("the PC game %s is not there (Data, Sources lists it)" % path)
+    if player_sources.needs_layout(pc, path):
+        say("Reading the PC game from %s" % os.path.basename(pc["path"]))
+        try:
+            path = player_sources.lay_out_pc(path, os.path.join(work, "pc"))
+        except (ValueError, OSError, SystemExit) as e:
+            raise Bad("the PC game %s cannot be read: %s" % (pc["path"], e))
+    return path
+
+
 def run_loc(mode, tag, build_id, orig_path, patched_path, cache, pc_rows, work, enemy_names, say, warp_lba=None,
             port=None):
     """loc_build.py on the hybrid disc, the way the install's layer was built:
@@ -1112,17 +1141,14 @@ def run_loc(mode, tag, build_id, orig_path, patched_path, cache, pc_rows, work, 
             cmd += ["--cache", scratch]
             out = os.path.join(scratch, "loc", tag, "dat")
         else:
-            pc = next((r for r in pc_rows if r.get("kind") == "pc-folder"), None)
-            if pc is None:
-                raise Bad("the install's %s text was built against the PC game, and the source list has no PC game "
-                          "folder to build it against again" % tag)
-            exe = importer.in_any_case(pc["path"], "BOF3.exe")
+            pc_path = pc_game_folder(pc_rows, work, tag, say)
+            exe = importer.in_any_case(pc_path, "BOF3.exe")
             if not os.path.isfile(exe):
                 raise Bad("%s is not there" % exe)
             game = os.path.join(work, "game")
             os.makedirs(os.path.join(game, "DAT"))
             importer._place(exe, os.path.join(game, "BOF3.exe"))
-            pc_dat = importer.in_any_case(pc["path"], "DAT")
+            pc_dat = importer.in_any_case(pc_path, "DAT")
             for name in importer._manifest_rows("fixtures/pc-zh.DAT.files.tsv"):
                 importer._place(importer.in_any_case(pc_dat, name), os.path.join(game, "DAT", name))
             cmd += ["--game", game]
@@ -2608,6 +2634,35 @@ def selftest():
                                                                      "text_chunks": 9}})
         expect(read_report(root)[0] == "This build of the mod has these changes: 1 enemy table, its text for en-150 also "
                "(5 text sections, 1 not).", "report: the text carried over to another language, as words")
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+    # the PC game for a text build against it: a folder as it is, the CD's .zip unpacked and laid out
+    import zipfile
+    root = tempfile.mkdtemp()
+    try:
+        folder = os.path.join(root, "pcgame")
+        os.makedirs(os.path.join(folder, "DAT"))
+        for name, body in (("BOF3.exe", b"MZtest"), ("DAT/FIRST.DAT", b"D" * 16)):
+            with open(os.path.join(folder, *name.split("/")), "wb") as f:
+                f.write(body)
+        quiet = lambda *a, **k: None
+        w1 = os.path.join(root, "w1")
+        os.makedirs(w1)
+        expect(pc_game_folder([{"kind": "psx", "path": "x.cue"}, {"kind": "pc-folder", "path": folder}], w1,
+                              "en-US", quiet) == folder, "PC game: a game folder is used as it is")
+        z = os.path.join(root, "pc.zip")
+        with zipfile.ZipFile(z, "w") as zf:
+            zf.write(os.path.join(folder, "BOF3.exe"), "BOF3/BOF3.exe")
+            zf.write(os.path.join(folder, "DAT", "FIRST.DAT"), "BOF3/DAT/FIRST.DAT")
+        w2 = os.path.join(root, "w2")
+        os.makedirs(w2)
+        got = pc_game_folder([{"kind": "pc-disc", "path": z}], w2, "en-US", quiet)
+        with open(os.path.join(got, "DAT", "FIRST.DAT"), "rb") as f:
+            laid = f.read()
+        expect(got == os.path.join(w2, "pc") and os.path.isfile(os.path.join(got, "BOF3.exe")) and laid == b"D" * 16,
+               "PC game: the CD's .zip unpacked and laid out, as setup does (a pc-disc source)")
+        refused(lambda: pc_game_folder([{"kind": "psx", "path": "x.cue"}], w2, "en-US", quiet), "its folder or its CD",
+                "PC game: none in the source list")
     finally:
         shutil.rmtree(root, ignore_errors=True)
     import mods
