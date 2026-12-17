@@ -146,6 +146,10 @@ target_compile_options(bof3x PRIVATE ${BOF3X_MACOS_COMPILE_OPTIONS})
 target_compile_definitions(bof3x PRIVATE ${BOF3X_SDLGPU_DEFINE} ${BOF3X_D3D11_DEFINE} BOF3X_BASED=1)
 # The room of ours (docs/based-image-design.md 5.1), as on Linux.
 target_sources(bof3x PRIVATE src/common/window_room.cpp)
+# The home folder (seam 15): on a Mac the game writes its log, bof3x.ini, bof3x.window
+# and the magic-080 frame there, not beside the program, so the game links
+# home.cpp too. Linux's game does not call it.
+target_sources(bof3x PRIVATE src/common/home.cpp)
 # No link option of Linux's: -pie (the default), --error-limit=0 (ld64 names every
 # undefined symbol already, from memory), -z separate-code (ELF), RUNPATH and the
 # copy of libSDL3.so.0 (SDL is static here, and nothing else is shared).
