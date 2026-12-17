@@ -393,6 +393,7 @@ void SettingsPage(Pages& p) {
     Label("Frame present:");
     Place(Dx(77), Dy(104 - up));
     Size(Dx(186));
+    if (PagesPresetSets(p, "present")) Grey(kPresetGreyReason);
     Combo("present", &b.present, {"Mailbox - no tearing (else Vsync)", "Vsync - waits for the display",
                                    "Immediate - no wait, can tear"});
 
@@ -411,7 +412,8 @@ void SettingsPage(Pages& p) {
     GroupEnd();
 
     // Why a setting of this page is grey.
-    if (PagesPresetSets(p, "display") || PagesPresetSets(p, "background") || PagesPresetSets(p, "wide")) {
+    if (PagesPresetSets(p, "display") || PagesPresetSets(p, "background") || PagesPresetSets(p, "wide") ||
+        PagesPresetSets(p, "present")) {
         Place(0, Dy(182 - up));
         Label("A gray setting: the preset (Preset page) sets it when the game starts.");
     }

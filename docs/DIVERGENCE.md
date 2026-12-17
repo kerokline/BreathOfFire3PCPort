@@ -1,6 +1,6 @@
 # Divergence ledger
 
-**Status:** IN PROGRESS (opened 2026-09-18; 265 entries, DIV-0001..0265, DIV-0037, DIV-0067 and DIV-0246 withdrawn)
+**Status:** IN PROGRESS (opened 2026-09-18; 266 entries, DIV-0001..0266, DIV-0037, DIV-0067 and DIV-0246 withdrawn)
 
 Every intentional behavioural difference between this project and the original
 Chinese PC port gets an entry here.
@@ -20583,7 +20583,7 @@ designed in rather than bolted on.
   refresh under Vsync alone, as before under `BOF3X_VSYNC=1`; its one-buffer
   swap chain goes through the compositor in the other two, as before.
   `BOF3X_VSYNC=1` is still Vsync.
-- **Why:** IMMEDIATE tears in a window; MAILBOX does not and does not wait.
+- **Rationale:** IMMEDIATE tears in a window; MAILBOX does not and does not wait.
   Where there is no MAILBOX the choice was between a tear and a wait, and
   the owner chose the wait as the default (2026-12-17), with the other modes
   the player's to pick.
@@ -20601,9 +20601,10 @@ designed in rather than bolted on.
   timing measurements (slow presents, long ticks) on a Mac change with it,
   the frames and the frame hash do not (the game paces itself, DIV-0022).
   A timing run pins the mode (`BOF3X_PRESENT_MODE=immediate`).
-- **Reversible?** `present=immediate` brings back the Mac's mode before it.
-- **Switch:** ini:present=mailbox
-- **Default:** mailbox
+- **Reversible?** `present=vsync` is the original's flip at the refresh;
+  `present=immediate` brings back the Mac's mode before it.
+- **Switch:** ini:present=vsync
+- **Default:** on
 - **Player:** yes - a launcher key (`src/launcher/config.cpp`)
 - **Toward:** none - a platform's present, not a release's behaviour
 - **Languages:** any

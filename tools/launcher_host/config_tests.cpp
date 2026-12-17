@@ -1917,8 +1917,9 @@ void TestPresetPlan() {
         // 95 with DIV-0246 and DIV-0247 (2026-11-25, both off with DIV-0071's switch);
         // 96 with DIV-0248 (the state-by-name round's SaveCameFrom, merged 2026-11-26);
         // 96 again with DIV-0246 withdrawn (2026-11-30, Player never), from 97;
-        // 97 with DIV-0264 (PsxSoundLevels, 2026-12-15).
-        Check(off == 97, "as shipped, original: 97 entries off, as the tool's table", std::to_string(off));
+        // 97 with DIV-0264 (PsxSoundLevels, 2026-12-15);
+        // 98 with DIV-0266 (present=vsync, the original's flip at the refresh, 2026-12-17).
+        Check(off == 98, "as shipped, original: 98 entries off, as the tool's table", std::to_string(off));
         const std::vector<std::string> n = names(plan.off);
         Check(std::find(n.begin(), n.end(), "SunderLoop") != n.end() &&
                   std::find(n.begin(), n.end(), "Game_Clock") != n.end(),
