@@ -1004,6 +1004,30 @@ menu_screens identical to `win64-narrow`. **Not run on the Mac yet.** Every
 other route into the two functions is through the variadic type
 (`sprintf_` in six callee headers, the harnesses' direct calls).
 
+**After the fix (the desktop, 2026-12-17).** At `fa9aa865` the Mac's runs
+hung at tick 0: `BOF3.CFG` now read rightly opened a window, which a
+process started from another one is not made key on macOS, so no
+activation came and the loop waited for it. Every earlier Mac run was
+fullscreen through the misread flag, which took the focus. `c7abafe2`
+starts the loop unfocused on macOS (DIV-0033's entry), and the Mac's pass c
+ran all ten to `done`, with menu_top0 reading LV 38, 332/332, 125/125 and
+42:39. `statehash.py diff` against `win64-narrow`:
+
+| Route | Windows x86-64 at `fa9aa865` | Linux x86-64 at `fa9aa865` | Mac pass c at `c7abafe2` |
+|---|---|---|---|
+| field_menu, menu_screens, combat, dragonTransform, cutsceneAndNue, worldMapAndAreaTransition, caughFish, masterAndManillo | identical | identical | the four pages alone |
+| shop | identical | the jingle window, 2713..2771 | the four pages; the jingle window, 2714..2771 |
+| whelpBoss | identical | identical | the four pages; `0x802000` 613..615, `0x903000` 613 |
+
+"The four pages" are `0x65D000`, `0x66B000`, `0x7C9000` and `0x7DE000`,
+from tick 0: the display, the sound and the settings page; Android's proof
+saw three of them. So the references held at the tip (the M0-r check:
+Windows 10 of 10, Linux 9 of 10 and shop's known window), and the Mac
+matches the game's state on nine routes. Open: whelpBoss's three ticks and
+what still differs on `0x65D000`, by dumps at 100 and 612..615 on both
+sides. The Windows and Linux runs were headless or `--no-front`, on the
+desktop's own copy of `orig6`'s install (`D:\bof3x-runs\macos\m2\win`).
+
 ### Wave M3, the proof, the package and the beta
 
 | Unit | What |
