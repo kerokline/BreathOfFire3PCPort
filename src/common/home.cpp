@@ -33,6 +33,43 @@ bool IsDirectory(const std::wstring& path) { return bof3::os::IsDirectory(path.c
 
 bool IsFile(const std::wstring& path) { return bof3::os::IsFile(path.c_str()); }
 
+#if defined(__APPLE__)
+// A variable of the environment, whole however long; empty when unset.
+std::wstring EnvWhole(const wchar_t* name) {
+    const std::uint32_t need = bof3::os::GetEnvW(name, nullptr, 0);
+    if (need == 0) return std::wstring();
+    std::wstring v(need + 1, L'\0');
+    const std::uint32_t n = bof3::os::GetEnvW(name, v.data(), static_cast<std::uint32_t>(v.size()));
+    if (n == 0 || n >= v.size()) return std::wstring();
+    v.resize(n);
+    return v;
+}
+
+// The home on macOS after BOF3X_HOME (docs/macos-round.md seam 15, call 3):
+// the program is in bof3x.app, which is not a place to write, and a
+// downloaded app may run from a folder that cannot be written. So
+// RECOMPLAUNCHER_DATA, the data folder RecompLauncher gives the program it
+// starts, else ~/Library/Application Support/bof3x. The folder is made when
+// it is not there; when it cannot be made, the path all the same, and each
+// write into it says that it failed. Empty only with no HOME.
+std::wstring MacHome() {
+    std::wstring home;
+    if (const std::wstring data = EnvWhole(L"RECOMPLAUNCHER_DATA"); !data.empty()) {
+        std::error_code ec;
+        const std::filesystem::path full = std::filesystem::absolute(std::filesystem::path(data), ec).lexically_normal();
+        home = ec ? data : full.wstring();
+    } else {
+        const std::wstring user = EnvWhole(L"HOME");
+        if (user.empty()) return std::wstring();
+        home = (std::filesystem::path(user) / L"Library" / L"Application Support" / L"bof3x").lexically_normal().wstring();
+    }
+    while (home.size() > 1 && home.back() == L'/') home.pop_back();
+    std::error_code ec;
+    std::filesystem::create_directories(std::filesystem::path(home), ec);
+    return home;
+}
+#endif
+
 }  // namespace
 
 std::wstring HomeDir() {
@@ -47,6 +84,9 @@ std::wstring HomeDir() {
 #if defined(__ANDROID__)
         // Not the folder of /proc/self/exe: that is the system's app_process64.
         home = AndroidHome();
+#elif defined(__APPLE__)
+        home = MacHome();
+        if (home.empty()) return std::wstring();
 #else
         std::string self;
         if (!bof3::os::ExecutablePath(&self)) return std::wstring();

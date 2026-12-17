@@ -944,7 +944,11 @@ int main(int argc, char* argv[]) {
     const std::wstring own = bof3x::StartOwnDirectory();
     // Settings. The file lives next to the launcher, not in the game folder,
     // which stays the player's own (CLAUDE.md rule 1) apart from BOF3.CFG.
+#if defined(__APPLE__)   // bof3x.app is not written to: the home's (common/home.h; docs/macos-round.md call 3)
+    const std::wstring ini_path = bof3x::HomeDir() + bof3x::StartSep(L"\\bof3x.ini");
+#else
     const std::wstring ini_path = own + bof3x::StartSep(L"\\bof3x.ini");
+#endif
 
     // --set and --list: bof3x.ini changed or shown, and nothing more (the
     // launcher with no window's, stage P0, with its texts).
