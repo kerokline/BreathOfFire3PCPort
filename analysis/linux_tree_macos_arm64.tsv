@@ -1,18 +1,3 @@
 # tools/linux_probe/linux_tree.py --target arm64-apple-macos15 --codegen: the source files that do not compile for arm64-apple-macos15 (the assembler reads each asm block), and why. File names and reasons only (docs/macos-round.md section 1.3 and wave M0, M0-l).
 # Written by --write: every row is the word of one run, Apple clang version 17.0.0 (clang-1700.0.13.5), SDK 15.5, on an arm64 Darwin 15.8.3 machine. The view of a build with BOF3X_D3D11=OFF (seam 1): no DXVK header, the Direct3D 11 files left out.
 #file	reason	errors
-src/game/core/sound.cpp	malloc.h	1
-src/game/core/task.cpp	asm	42
-src/game/field/field_6.cpp	asm	12
-src/game/platform/music.cpp	malloc.h	1
-src/hook/crash_posix.cpp	link.h	1
-src/hook/exe_host_posix.cpp	type	1
-src/os/posix/case_fold.cpp	type	4
-src/os/posix/memory.cpp	name	1
-src/os/posix/module.cpp	link.h	1
-src/os/posix/named_event.cpp	name	1
-src/os/posix/own_stack.cpp	name	6
-src/os/posix/placed.cpp	name	5
-src/os/posix/process.cpp	sys/personality.h	1
-src/os/posix/thread.cpp	name	1
-src/os/posix/wide_file.cpp	type	2

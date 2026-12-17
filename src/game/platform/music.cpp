@@ -9,7 +9,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <initializer_list>
-#include <malloc.h>
+// No <malloc.h>: nothing of it is used here, and macOS has none (docs/macos-round.md 1.3, seam 13).
 #include <vector>
 
 #include "audio/mp3.h"

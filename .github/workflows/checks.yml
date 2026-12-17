@@ -208,6 +208,9 @@ jobs:
       - name: The SDL GPU backend's SPIR-V is made from today's GLSL sources (no game data)
         run: python tools/compile_shaders_spirv.py --check
 
+      - name: The SDL GPU backend's Metal text is made from today's SPIR-V (no game data)
+        run: python tools/compile_shaders_msl.py --check
+
       - name: The resampler's table is made from today's generator (no game data)
         run: python tools/gen_resample.py --check
 

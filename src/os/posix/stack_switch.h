@@ -1,8 +1,10 @@
-// The POSIX backend's own, Android only: the stack switch that stands in for
-// getcontext, makecontext and swapcontext, which bionic has at no API level
-// (docs/android-round.md 1.3 seam 6, 9.3). Defined in posix/own_stack.cpp,
-// used by it and by posix/placed.cpp. Not part of the seam. The Linux builds
-// keep glibc's ucontext and never include this header.
+// The POSIX backend's own, Android and macOS only: the stack switch that
+// stands in for getcontext, makecontext and swapcontext, which bionic has at
+// no API level (docs/android-round.md 1.3 seam 6, 9.3) and which macOS marks
+// deprecated (docs/macos-round.md 1.3 seam 9; the owner's call 5). Defined in
+// posix/own_stack.cpp, used by it and, on macOS, by posix/placed.cpp
+// (Android's placed stack is a thread of its own). Not part of the seam. The
+// Linux builds keep glibc's ucontext and never include this header.
 //
 // What a switch keeps, each side its own (the callee-saved state of the
 // processor's procedure call standard, and the floating-point control state
@@ -12,7 +14,9 @@
 //     functions change; FPSR, not preserved by a call, kept as glibc keeps it):
 //     x19..x30, sp, d8..d15, FPCR, FPSR - 176 bytes on the leaving stack. x18
 //     is Android's platform register (reserved by the compiler for the shadow
-//     call stack) and is never written here: one thread has one.
+//     call stack) and Apple's (the system's own), and is never written here:
+//     one thread has one. Apple's rule keeps the same callee-saved set (from
+//     memory, not read today).
 //   x86-64 (System V psABI 3.2.1, Registers: rbx, rbp, r12..r15 and rsp
 //     belong to the caller; the MXCSR's control bits and the x87 control word
 //     are callee-saved): rbx, rbp, r12..r15, rsp, the MXCSR whole and the x87

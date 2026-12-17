@@ -29,6 +29,19 @@ StackRange CurrentStack() noexcept {
     thread_local bool asked = false;
     if (!asked) {
         asked = true;
+#if defined(__APPLE__)
+        // macOS (wave M0-l: no pthread_getattr_np): the thread's stack by
+        // Darwin's own two calls, its top (the highest address, where it
+        // grows down from) and its size. For the main thread the size is the
+        // stack's limit (RLIMIT_STACK, 8 MB by default).
+        pthread_t self = pthread_self();
+        void* const top = pthread_get_stackaddr_np(self);
+        const std::size_t size = pthread_get_stacksize_np(self);
+        if (top && size) {
+            cached.base = top;
+            cached.limit = static_cast<char*>(top) - size;
+        }
+#else
         pthread_attr_t attr;
         if (pthread_getattr_np(pthread_self(), &attr) == 0) {
             void* addr = nullptr;
@@ -39,6 +52,7 @@ StackRange CurrentStack() noexcept {
             }
             pthread_attr_destroy(&attr);
         }
+#endif
     }
     return cached;
 }

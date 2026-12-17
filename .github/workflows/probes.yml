@@ -23,26 +23,43 @@
 # configure and SDL, the Mac's compile list, the arithmetic probe, the start
 # order, the signals, and the GPU probe on Metal) and linux-gpu (the GPU probe
 # on llvmpipe, the reference digests). By hand, `job` runs one of them alone.
+#
+# Wave M1 adds macos-m1 (tools/platform_probe/mac_m1.sh on macos-15: the
+# configure, the libraries and the player's launcher built with every error,
+# the Mac's compile list with every error of each file, the census, and the
+# wave's probes). It runs by hand alone (`job: macos-m1`, and `steps` to run a
+# part of the script), never on a push and not in `all`. A push that changes
+# only mac_m1.sh or tools/platform_probe/m1/ (where the wave's probes go)
+# starts no job, and neither does a push that changes this file alone: a change
+# here is tried by hand. (Before wave M1 a change to this file started every
+# job of `all` on each branch it was pushed to.)
 name: Probes
 
 on:
   push:
     paths:
       - "tools/platform_probe/**"
-      - ".github/workflows/probes.yml"
+      - "!tools/platform_probe/mac_m1.sh"
+      - "!tools/platform_probe/m1/**"
   workflow_dispatch:
     inputs:
       job:
-        description: "Which jobs: all, or one of the macOS round's alone"
+        description: "Which jobs: all (not macos-m1), or one of the macOS round's alone"
         type: choice
         default: all
-        options: [all, macos-m0, linux-gpu, m0]
+        options: [all, macos-m0, linux-gpu, m0, macos-m1]
+      steps:
+        description: "macos-m1 only: the steps of mac_m1.sh to run, with spaces between (empty: all of them)"
+        type: string
+        default: ""
 
 permissions:
   contents: read
 
+# One group for each ref and each choice: a run of macos-m1 does not stop a
+# run of another job on the same branch, and the reverse.
 concurrency:
-  group: probes-${{ github.ref }}
+  group: probes-${{ github.ref }}-${{ inputs.job || 'push' }}
   cancel-in-progress: true
 
 jobs:
@@ -328,4 +345,55 @@ jobs:
             answers/*.txt
             answers/*.log
             answers/gpu/*.raw
+          if-no-files-found: warn
+
+  macos-m1:
+    name: macOS round, wave M1 (macos-15)
+    if: github.event_name == 'workflow_dispatch' && inputs.job == 'macos-m1'
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Ninja
+        run: command -v ninja || brew install ninja
+
+      # The input goes through the environment, not into the script's text.
+      - name: Wave M1 (tools/platform_probe/mac_m1.sh)
+        env:
+          M1_STEPS: ${{ inputs.steps }}
+        run: |
+          # shellcheck disable=SC2086
+          bash tools/platform_probe/mac_m1.sh answers $M1_STEPS
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            for f in machine configure libs launcher game census probes; do
+              [ -f "answers/$f.txt" ] || continue
+              echo "### M1, $f"
+              echo '```'
+              head -150 "answers/$f.txt"
+              echo '```'
+            done
+            if [ -f answers/list.txt ]; then
+              echo '### M1, list (the head; every error is in the artifact)'
+              echo '```'
+              head -100 answers/list.txt
+              echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: m1-macos-15
+          path: |
+            answers/*.txt
+            answers/*.tsv
+            answers/*.log
+            answers/errors/*.log
+            answers/game_run/*.txt
+            answers/probe_*/**
           if-no-files-found: warn

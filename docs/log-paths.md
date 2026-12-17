@@ -29,6 +29,10 @@ recorder's.
 | The user's own folder (`USERPROFILE`; `HOME` on Linux and macOS) | `~` |
 | The folder a source is in (`setup.log` only) | `{sources}` |
 
+On a Mac (wave M1 of the macOS round, [`macos-round.md`](macos-round.md) "Wave M1 as run") the home is not the
+program's folder, and `bof3x-launcher.log`, written in the home there, shows that folder as `{data}`, RecompLauncher's
+word for its data folder; `bof3x.log` in the same folder shows it as `{install}`.
+
 The longest folder goes first, so a home inside the user's folder is
 `{install}`, not `~\Games\bof3x`. What follows the folder stays as written:
 `{install}\cache\base\dat\FIRST.DAT`. A name of a disc image stays

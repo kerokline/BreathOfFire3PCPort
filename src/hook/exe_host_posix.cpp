@@ -34,6 +34,26 @@
 //
 // The Windows builds do not compile this file's body; the Linux build adds
 // it (tools/linux_probe/linux_tree.py, LINUX_ONLY).
+//
+// macOS (docs/macos-round.md 1.3, seams 2, 3, 7 and 12; wave M1, unit M1-h):
+// the game is one Mach-O program, as on Linux one ELF. Mach-O has no
+// .preinit_array, and dyld runs every shared library's initialisers before
+// any of the program's, a file's own by priority and the files in link
+// order (wave M0, M0-s, measured on the runner). So the entry is this file's
+// constructor(101), PreInitFirst, and this file is the first linked into
+// bof3x: its first initialiser is then the program's first. With SDL static
+// (call 4) only the system's libraries run before it, and they place nothing
+// of ours. The order is a fact of the link, so it is read back at run time:
+// PreInitFirst finds the program's first initialiser in its Mach header, and
+// main stops by name when it is not PreInitFirst, or when a shared library
+// from the program's own folder was loaded (its initialisers ran first). The
+// module's base is the Mach header (_mh_execute_header, as __ehdr_start on
+// Linux), the build's identity its LC_UUID (os::ModuleBuildId). The load
+// address (call 6): the launcher starts the game with ASLR off, and a game
+// started any other way starts itself again so (os::FixLoadAddress); the
+// slide that results is what the log says. On 16 KB pages .pool's last page
+// reaches 0x1000 bytes past its end, which is opened and said (PreInit, row
+// 1d; CheckLayout).
 #ifndef _WIN32
 #if !defined(BOF3X_BASED)
 #error "the Linux ELF is the based image since docs/wide-image-stage-d.md WD1-l: this file has no narrow branch (WD2-o)"
@@ -86,6 +106,36 @@
 #if defined(__ANDROID__)
 #include "hook/android_start.h"
 #include "os/android.h"
+#endif
+#if defined(__APPLE__)
+// dyld's image list and the Mach header (docs/macos-round.md seam 3): the
+// program's own header, its slide, its initialiser sections, the images
+// loaded with it; and the environment before main (seam 2).
+#include <crt_externs.h>
+#include <mach-o/dyld.h>
+#include <mach-o/ldsyms.h>
+#include <mach-o/loader.h>
+#endif
+
+// The names a start-up message gives the program's image and the system's
+// list of images: the ELF and dl_iterate_phdr on Linux, the Mach-O program
+// and dyld on macOS.
+#if defined(__APPLE__)
+#define BOF3X_SELF "program"
+#define BOF3X_SELF_HEADER "the Mach header"
+#define BOF3X_IMAGE_LIST "dyld"
+#define BOF3X_MAP_LIST "the process's map"
+#define BOF3X_BEFORE_ANY "before any initialiser of ours"
+// The priority of the program's first initialiser, PreInitFirst: 101, the
+// first a program may take. It orders this file's initialisers alone (M0-s);
+// the file's place first in the link orders the program's.
+#define BOF3X_MAC_FIRST_PRIORITY 101
+#else
+#define BOF3X_SELF "ELF"
+#define BOF3X_SELF_HEADER "the ELF header"
+#define BOF3X_IMAGE_LIST "dl_iterate_phdr"
+#define BOF3X_MAP_LIST "/proc/self/maps"
+#define BOF3X_BEFORE_ANY "before any initialiser"
 #endif
 
 #if !defined(__x86_64__) && !defined(__aarch64__)
@@ -144,6 +194,11 @@ struct Reserved {
     int stack_errno = -1;          // row 3
     os::AddrWindow window;         // row 0: the window (os/addr_window.h)
     os::Fenced low;                // row 4: the low fence [64 KB, 4 GB)
+#if defined(__APPLE__)
+    std::uint32_t commit_end = 0;  // rows 1c, 1d: the word the commit opened to, .pool's end on a whole page
+    std::uintptr_t first_init = 0; // the program's first initialiser as its Mach header lists it (seam 2)
+    bool first_is_ours = false;    // it is PreInitFirst
+#endif
 };
 Reserved g_reserved;
 
@@ -187,8 +242,20 @@ std::uint32_t BaseAsked(char** envp, bool* asked) {
 // fixed ranges are made before anything else can map there. Only system
 // calls and the variable's store: no allocation, no C++ library object.
 // The ELF's own header, which the linker defines at the first loaded byte: in
-// the PIE, the module's base, where the kernel put it.
+// the PIE, the module's base, where the kernel put it. On macOS the Mach
+// header the linker defines for a program (<mach-o/ldsyms.h>), the first byte
+// of its __TEXT segment, where dyld put it.
+#if !defined(__APPLE__)
 extern "C" const char __ehdr_start[];
+#endif
+
+#if defined(__APPLE__)
+// Apple silicon's page, 16 KB (wave M0, M0-c: sysconf on the macos-15 runner
+// gave 16,384), the page window_layout.h lays the stack and its guard on.
+// PreInit opens .game and .pool on whole pages of it; CheckLayout reads back
+// that the system's page is not larger.
+constexpr std::uint32_t kMacPage = 0x4000;
+#endif
 
 // The based entry: the ELF's own base, then the window first, then the image
 // and the stack opened in it at their words (hook/window_layout.h), then the
@@ -203,7 +270,11 @@ void PreInit(int, char**, char** envp) {
     // in main alone, it read 0 there and the first start was a Fatal
     // (docs/wide-image-stage-c.md, WC2-s). main checks it against
     // dl_iterate_phdr's measure.
+#if defined(__APPLE__)
+    image::g_ownBase = reinterpret_cast<std::uintptr_t>(&_mh_execute_header);
+#else
     image::g_ownBase = reinterpret_cast<std::uintptr_t>(__ehdr_start);
+#endif
     r.base = BaseAsked(envp, &r.base_asked);
     SetImageBase(r.base);
     // Row 0: the window, and the two words the asm reads.
@@ -219,7 +290,24 @@ void PreInit(int, char**, char** envp) {
     // read-write, and the pool's stamp as make_exe.py writes it.
     r.image_errno = 0;
     r.header_errno = 0;
+#if defined(__APPLE__)
+    // On 16 KB pages (seam 12): .game begins on a page (0x5C4000) and .pool
+    // ends inside one (0x987000), and the system opens a whole page or none -
+    // mprotect rounds the length up to the page and refuses a start inside
+    // one (EINVAL; both measured, M0-c). So the commit asks for the whole
+    // pages it is given: to the next page edge, 0x988000 at the linked base,
+    // with the reach's first 0x1000 bytes above .pool opened with .pool's last
+    // page. A moved base is 64 KB-aligned (BaseAsked), so its edges are the
+    // same. A start not on a page is refused here, by name at step 8.
+    r.commit_end = (Img(kOwnVa) + kMacPage - 1) & ~(kMacPage - 1);
+    if (Img(kGameVa) % kMacPage != 0)
+        r.commit_errno = EINVAL;
+    else
+        r.commit_errno =
+            os::MemCommit(Place(kGameVa), r.commit_end - Img(kGameVa), os::Prot::ReadWrite) ? 0 : (errno ? errno : EINVAL);
+#else
     r.commit_errno = os::MemCommit(Place(kGameVa), kGameSize + kPoolSize, os::Prot::ReadWrite) ? 0 : (errno ? errno : EINVAL);
+#endif
     if (r.commit_errno == 0) std::memcpy(Place(kPoolVa), draw_pool_room::kStamp, sizeof draw_pool_room::kStamp);
     // Row 2 goes: at a moved base the linked span is closed with the window.
     // Row 3: the stack read-write, its 16 KB guard left closed. A moved image
@@ -257,13 +345,69 @@ void PreInit(int, char**, char** envp) {
 __attribute__((constructor(BOF3X_ANDROID_FIRST_PRIORITY), used)) void PreInitFirst() {
     PreInit(0, nullptr, nullptr);
 }
+#elif defined(__APPLE__)
+// macOS (docs/macos-round.md seam 2; wave M0, M0-s, measured on the runner):
+// dyld runs the program's initialisers after every shared library's, in the
+// order the linker listed them - each file's by priority, the files in link
+// order. A priority does not reach across files, and the compiler says
+// nothing of it. So this file is the first linked into bof3x (the target's
+// first source, cmake/macos_target.cmake), and its constructor(101) is then
+// the program's first initialiser: it runs before the file's own C++
+// initialisers too (M0-s: a file's constructors by priority, then its
+// statics). Before it run the system's libraries alone - SDL is static and
+// has no initialiser (call 4) - and none places anything of ours.
+//
+// The order is a fact of the link that a reordered source list breaks
+// without a word, so it is read back here and not assumed: the first entry of
+// the first initialiser section of the program's Mach header, in load-command
+// order as dyld walks them - __init_offsets (S_INIT_FUNC_OFFSETS: 32-bit
+// offsets from the header, which ld64 writes in place of __mod_init_func:
+// M0-s saw 28 bytes for seven initialisers) or __mod_init_func
+// (S_MOD_INIT_FUNC_POINTERS: pointers, fixed up before any initialiser
+// runs). main stops by name when it is not PreInitFirst. Load commands and
+// one dyld call: no allocation.
+std::uintptr_t FirstInitialiser() {
+    const mach_header_64* const mh = &_mh_execute_header;
+    const std::uintptr_t header = reinterpret_cast<std::uintptr_t>(mh);
+    const std::intptr_t slide = _dyld_get_image_vmaddr_slide(0);   // image 0 is the program
+    const auto* lc = reinterpret_cast<const load_command*>(mh + 1);
+    for (std::uint32_t i = 0; i < mh->ncmds; ++i) {
+        if (lc->cmd == LC_SEGMENT_64) {
+            const auto* seg = reinterpret_cast<const segment_command_64*>(lc);
+            const auto* sec = reinterpret_cast<const section_64*>(seg + 1);
+            for (std::uint32_t s = 0; s < seg->nsects; ++s) {
+                const std::uint32_t type = sec[s].flags & SECTION_TYPE;
+                if (sec[s].size == 0 || (type != S_INIT_FUNC_OFFSETS && type != S_MOD_INIT_FUNC_POINTERS)) continue;
+                const std::uintptr_t at = static_cast<std::uintptr_t>(sec[s].addr + slide);
+                if (type == S_INIT_FUNC_OFFSETS) return header + *reinterpret_cast<const std::uint32_t*>(at);
+                return *reinterpret_cast<const std::uintptr_t*>(at);
+            }
+        }
+        lc = reinterpret_cast<const load_command*>(reinterpret_cast<const char*>(lc) + lc->cmdsize);
+    }
+    return 0;
+}
+
+// The window first, as on Linux; the environment is the C library's, which
+// libSystem's initialiser set before any of the program's ran
+// (_NSGetEnviron, the program's environ).
+__attribute__((constructor(BOF3X_MAC_FIRST_PRIORITY), used)) void PreInitFirst() {
+    Reserved& r = g_reserved;
+    r.first_init = FirstInitialiser();
+    r.first_is_ours = r.first_init == reinterpret_cast<std::uintptr_t>(&PreInitFirst);
+    if (!r.first_is_ours)   // main says it in the log and stops; this line is for a start that dies first
+        std::fputs("bof3x: the program's first initialiser is not exe_host_posix.cpp's PreInitFirst: the window was "
+                   "mapped after another initialiser of ours ran (docs/macos-round.md seam 2)\n",
+                   stderr);
+    PreInit(0, nullptr, *_NSGetEnviron());
+}
 #else
 __attribute__((section(".preinit_array"), used)) void (*g_preinit)(int, char**, char**) = &PreInit;
 #endif
 
 [[noreturn]] void RefuseRange(const char* what, std::uintptr_t lo, std::uintptr_t hi, int error) {
     const std::string held = os::MemHolders(lo, hi);
-    Fatal("start-up: %s, 0x%llX..0x%llX, could not be mapped (errno %d, %s); what holds it now (/proc/self/maps):\n%s", what,
+    Fatal("start-up: %s, 0x%llX..0x%llX, could not be mapped (errno %d, %s); what holds it now (" BOF3X_MAP_LIST "):\n%s", what,
           static_cast<unsigned long long>(lo), static_cast<unsigned long long>(hi), error, std::strerror(error),
           held.empty() ? "(nothing: it was taken and given back, or the system refused it)" : held.c_str());
 }
@@ -332,14 +476,24 @@ void Fence() {
     if (r.image_errno != 0) RefuseRange("the image's span (row 1)", Native(ImageBase()), Native(ImageBase() + kSpan), r.image_errno);
     if (r.header_errno != 0)   // 0x1000: the PE header's own size (kStubVa - kImageBase), not the system's page
         RefuseRange("the image's header page (row 1a)", Native(ImageBase()), Native(ImageBase() + 0x1000), r.header_errno);
+#if defined(__APPLE__)
+    if (r.commit_errno != 0 && Img(kGameVa) % kMacPage != 0)
+        Fatal("start-up: the image's .game, word 0x%08X, does not begin on a 16 KB page, and the system opens whole "
+              "pages alone (docs/macos-round.md seam 12)",
+              (unsigned)Img(kGameVa));
+    if (r.commit_errno != 0)
+        RefuseRange("the image's .game and .pool on whole 16 KB pages (rows 1c, 1d)", Native(Img(kGameVa)),
+                    Native(r.commit_end), r.commit_errno);
+#else
     if (r.commit_errno != 0)
         RefuseRange("the image's .game and .pool (rows 1c, 1d)", Native(Img(kGameVa)), Native(Img(kPoolVa + kPoolSize)),
                     r.commit_errno);
+#endif
     if (r.stack_errno != 0)
         RefuseRange("the main thread's stack at its Windows place (row 3)", Native(kGuardLo), Native(kStackHi), r.stack_errno);
     LogLowFreeRun();
     Log("window: 4 GB at 0x%llX..0x%llX (the hint 0x%llX), on a 4 GB boundary, reserved no access by the start-up "
-        "before any initialiser; opened in it: .game and .pool at words 0x%08X..0x%08X, the main thread's stack "
+        BOF3X_BEFORE_ANY "; opened in it: .game and .pool at words 0x%08X..0x%08X, the main thread's stack "
         "0x%08X..0x%08X; closed: the header page and .stub 0x%08X..0x%08X, the stack's 16 KB guard, every other word "
         "(the room of ours, the code tokens and the arena open as they are taken: docs/based-image-design.md 2.2, "
         "hook/window_layout.h)",
@@ -349,6 +503,28 @@ void Fence() {
 #if defined(__ANDROID__)
     Log("fence: no low fence [0x%llX, 4 GB) on Android: the start laid three word ranges and logged them "
         "(hook/android_start.cpp)",
+        static_cast<unsigned long long>(window_layout::kFenceLo));
+#elif defined(__APPLE__)
+    // Seam 6: no fence to reserve; the program's __PAGEZERO holds the native
+    // [64 KB, 4 GB) with no access, and FenceRange tested that it does
+    // (os/addr_window.h). A word read as an address there faults (SIGSEGV,
+    // M0-c). Not held: a stop by name, as the window's own refusal.
+    if (r.low.error == ERANGE)
+        Fatal("fence: the program's __PAGEZERO, 0x%llX..0x%llX, does not hold the native [0x%llX, 4 GB), so a word read "
+              "as an address there may not fault (docs/macos-round.md seam 6; the linker's default __PAGEZERO is 4 GB)",
+              static_cast<unsigned long long>(r.low.pagezero_lo), static_cast<unsigned long long>(r.low.pagezero_hi),
+              static_cast<unsigned long long>(window_layout::kFenceLo));
+    if (r.low.error == EADDRINUSE)
+        Fatal("fence: a region at 0x%llX is mapped inside the native [0x%llX, 4 GB), which the program's __PAGEZERO "
+              "0x%llX..0x%llX should hold whole (docs/macos-round.md seam 6)",
+              static_cast<unsigned long long>(r.low.in_use), static_cast<unsigned long long>(window_layout::kFenceLo),
+              static_cast<unsigned long long>(r.low.pagezero_lo), static_cast<unsigned long long>(r.low.pagezero_hi));
+    if (r.low.error != 0)
+        Fatal("fence: the test of the native [0x%llX, 4 GB) failed (errno %d, %s; docs/macos-round.md seam 6)",
+              static_cast<unsigned long long>(window_layout::kFenceLo), r.low.error, std::strerror(r.low.error));
+    Log("fence: no low fence to reserve on macOS: the program's __PAGEZERO 0x%llX..0x%llX holds the native [0x%llX, "
+        "4 GB) with no access, and nothing else is mapped there (docs/macos-round.md seam 6)",
+        static_cast<unsigned long long>(r.low.pagezero_lo), static_cast<unsigned long long>(r.low.pagezero_hi),
         static_cast<unsigned long long>(window_layout::kFenceLo));
 #else
     if (r.low.error != 0)
@@ -395,6 +571,35 @@ void CheckLayout() {
     CheckSection(".stub", kStubVa, kStubSize, false);
     CheckSection(".game", kGameVa, kGameSize, true);
     CheckSection(".pool", kPoolVa, kPoolSize, true);
+#if defined(__APPLE__)
+    // Seam 12: the words PreInit opened past .pool to its page's end, read
+    // back - read-write to commit_end, the run's end there, and closed from
+    // it. A page larger than 16 KB ends the run elsewhere and stops here.
+    {
+        const std::uint32_t own = Img(kOwnVa);
+        os::MemInfo m;
+        if (g_reserved.commit_end > own) {
+            if (!os::MemQuery(At(own), &m)) Fatal("layout: MemQuery(0x%08X) failed, errno %u", (unsigned)own, os::LastError());
+            if (m.state != os::MemState::Committed || !m.readable || !m.writable || m.executable ||
+                WordEnd(m.base + m.size) != g_reserved.commit_end)
+                Fatal("layout: the words 0x%08X..0x%08X past .pool are not the start-up's read-write run to the 16 KB "
+                      "page's end (state %u, r%u w%u x%u, the run ends at word 0x%08X): the system's page is not 16 KB "
+                      "(docs/macos-round.md seam 12)",
+                      (unsigned)own, (unsigned)g_reserved.commit_end, (unsigned)m.state, m.readable, m.writable,
+                      m.executable, (unsigned)WordEnd(m.base + m.size));
+        }
+        if (!os::MemQuery(At(g_reserved.commit_end), &m))
+            Fatal("layout: MemQuery(0x%08X) failed, errno %u", (unsigned)g_reserved.commit_end, os::LastError());
+        if (m.state != os::MemState::Reserved)
+            Fatal("layout: the reach at word 0x%08X, past .pool's last 16 KB page, is not closed (state %u, r%u w%u x%u)",
+                  (unsigned)g_reserved.commit_end, (unsigned)m.state, m.readable, m.writable, m.executable);
+        Log("layout: on 16 KB pages .pool's last page runs to word 0x%08X: the 0x%X bytes of the reach at words "
+            "0x%08X..0x%08X are read-write with it, and a stray word there does not fault (the header page's case, "
+            "docs/based-image-design.md 2.5); closed from 0x%08X",
+            (unsigned)g_reserved.commit_end, (unsigned)(g_reserved.commit_end - own), (unsigned)own,
+            (unsigned)g_reserved.commit_end, (unsigned)g_reserved.commit_end);
+    }
+#endif
     Log("layout: .stub 0x%08X +0x%X no access, .game 0x%08X +0x%X RW, .pool 0x%08X +0x%X RW, as exe_layout.h (VAs; the "
         "image at 0x%08X, an anonymous mapping of the start-up's)",
         (unsigned)kStubVa, (unsigned)kStubSize, (unsigned)kGameVa, (unsigned)kGameSize, (unsigned)kPoolVa,
@@ -974,6 +1179,53 @@ void EngineMain(void* p) {
 // An address inside this ELF, for its module (os::ModuleImage).
 void Anchor() {}
 
+#if defined(__APPLE__)
+// Seam 2, read back once the log is open: PreInitFirst was the program's
+// first initialiser, and no shared library of ours was loaded with the
+// program - dyld runs a library's initialisers before any of the program's,
+// so one in the program's own folder or its bundle would have run before the
+// window was mapped. The system's libraries (/usr/lib, /System) and a
+// library the player's system injects are not ours and are not refused.
+void CheckStartOrder() {
+    const Reserved& r = g_reserved;
+    const std::uintptr_t header = image::g_ownBase;
+    const std::uintptr_t ours = reinterpret_cast<std::uintptr_t>(&PreInitFirst);
+    if (!r.first_is_ours)
+        Fatal("start-up: the program's first initialiser is at 0x%llX (header + 0x%llX), not exe_host_posix.cpp's "
+              "PreInitFirst at 0x%llX (header + 0x%llX): an initialiser of ours ran before the window was mapped. "
+              "exe_host_posix.cpp must be the first file linked into bof3x (cmake/macos_target.cmake; "
+              "docs/macos-round.md seam 2)",
+              static_cast<unsigned long long>(r.first_init), static_cast<unsigned long long>(r.first_init - header),
+              static_cast<unsigned long long>(ours), static_cast<unsigned long long>(ours - header));
+    const char* const self = _dyld_get_image_name(0);   // image 0 is the program
+    std::string own = self ? self : "";
+    own = own.substr(0, own.rfind('/') == std::string::npos ? 0 : own.rfind('/'));
+    // The bundle's Contents folder when the program is in Contents/MacOS: its
+    // Frameworks folder is where a library of ours would be.
+    std::string contents;
+    static const char kMacOs[] = "/Contents/MacOS";
+    if (own.size() > sizeof kMacOs - 1 && own.compare(own.size() - (sizeof kMacOs - 1), sizeof kMacOs - 1, kMacOs) == 0)
+        contents = own.substr(0, own.size() - (sizeof "/MacOS" - 1));
+    const std::uint32_t count = _dyld_image_count();
+    for (std::uint32_t i = 1; i < count; ++i) {
+        const char* const name = _dyld_get_image_name(i);
+        if (!name) continue;
+        const std::string path = name;
+        const auto under = [&path](const std::string& dir) {
+            return !dir.empty() && path.size() > dir.size() && path.compare(0, dir.size(), dir) == 0 && path[dir.size()] == '/';
+        };
+        if (under(own) || under(contents))
+            Fatal("start-up: %s was loaded with the program: a shared library of ours, whose initialisers ran before "
+                  "the program's first, so before the window was mapped. bof3x links its libraries static "
+                  "(docs/macos-round.md seam 2, call 4)",
+                  name);
+    }
+    Log("start-up: the program's first initialiser is PreInitFirst (header + 0x%llX), and of the %u images dyld "
+        "loaded with it none is from its own folder: the window was mapped before every initialiser of ours",
+        static_cast<unsigned long long>(ours - header), (unsigned)count);
+}
+#endif
+
 }  // namespace
 }  // namespace bof3
 
@@ -1018,19 +1270,33 @@ int main(int argc, char** argv) {
     // itself; its base is image::g_ownBase (crt_rest.cpp's messages).
     os::ModuleImageInfo self;
     if (!os::ModuleImage(reinterpret_cast<const void*>(&Anchor), &self)) {
-        std::fprintf(stderr, "bof3x: the program's own image is not found (dl_iterate_phdr)\n");
+        std::fprintf(stderr, "bof3x: the program's own image is not found (" BOF3X_IMAGE_LIST ")\n");
         return 3;
     }
     // The .preinit_array entry set it from __ehdr_start; the two measures of
     // one base must agree, or every key the harness tables made is wrong.
     if (image::g_ownBase != self.base) {
-        std::fprintf(stderr, "bof3x: the program's own base 0x%llX (the ELF header) is not 0x%llX (dl_iterate_phdr)\n",
+        std::fprintf(stderr, "bof3x: the program's own base 0x%llX (" BOF3X_SELF_HEADER ") is not 0x%llX (" BOF3X_IMAGE_LIST ")\n",
                      static_cast<unsigned long long>(image::g_ownBase), static_cast<unsigned long long>(self.base));
         return 3;
     }
     image::g_ownBase = self.base;
     void* const module = reinterpret_cast<void*>(self.base);
     LogOpen(module);
+#if defined(__APPLE__)
+    CheckStartOrder();   // seam 2: the window was mapped before every initialiser of ours
+    if (keep_random)
+        Log("start-up: the program at a random base, slide 0x%llX (BOF3X_ASLR=1): a quicksave of this build loads by "
+            "name in a later process",
+            static_cast<unsigned long long>(_dyld_get_image_vmaddr_slide(0)));
+    else if (base_answer == os::LoadAddress::Fixed)
+        Log("start-up: the program at one base from run to run (slide 0: started with ASLR off, by the launcher or by "
+            "its own second start; call 6): a quicksave of this build loads EXACT in a later process");
+    else
+        Log("start-up: the program at a random base, slide 0x%llX: the system refused a fixed one (errno %u): a "
+            "quicksave of this build loads by name in a later process",
+            static_cast<unsigned long long>(_dyld_get_image_vmaddr_slide(0)), (unsigned)base_error);
+#else
     if (keep_random)
         Log("start-up: the ELF at a random base (BOF3X_ASLR=1): a quicksave of this build loads by name in a later process");
     else if (base_answer == os::LoadAddress::Fixed)
@@ -1040,7 +1306,8 @@ int main(int argc, char** argv) {
         Log("start-up: the ELF at a random base: the system refused a fixed one (errno %u): a quicksave of this build "
             "loads by name in a later process", (unsigned)base_error);
 #endif
-    Log("bof3x started as process %u (the ELF at 0x%llX..0x%llX)", os::ProcessId(), static_cast<unsigned long long>(self.base),
+#endif
+    Log("bof3x started as process %u (the " BOF3X_SELF " at 0x%llX..0x%llX)", os::ProcessId(), static_cast<unsigned long long>(self.base),
         static_cast<unsigned long long>(self.base + self.extent));
     {
         // The build a log came from (docs/releases/README.md "Symbols"): the
@@ -1048,7 +1315,11 @@ int main(int argc, char** argv) {
         // of one tag differ by it.
         std::string build_id;
         const bool has = os::ModuleBuildId(reinterpret_cast<const void*>(&Anchor), &build_id);
+#if defined(__APPLE__)
+        Log("build: %s, LC_UUID %s", BOF3X_VERSION_TAG, has ? build_id.c_str() : "none");
+#else
         Log("build: %s, build id %s", BOF3X_VERSION_TAG, has ? build_id.c_str() : "none");
+#endif
     }
     // Step 1's proof: ImageBase() is a Fatal when it is read unset
     // (image_base.h), and every namespace-scope table that places an address
@@ -1058,6 +1329,11 @@ int main(int argc, char** argv) {
     Log("start-up: ImageBase() 0x%X was set by the library's first constructor (priority %d), before every initialiser "
         "of ours (BOF3X_IMAGEBASE %s)",
         (unsigned)ImageBase(), BOF3X_ANDROID_FIRST_PRIORITY, g_reserved.base_asked ? "set" : "unset");
+#elif defined(__APPLE__)
+    Log("start-up: ImageBase() 0x%X was set by the program's first initialiser, exe_host_posix.cpp's constructor(%d) "
+        "(checked: the first entry of the Mach header's initialiser sections), before every initialiser of ours "
+        "(BOF3X_IMAGEBASE %s)",
+        (unsigned)ImageBase(), BOF3X_MAC_FIRST_PRIORITY, g_reserved.base_asked ? "set" : "unset");
 #else
     Log("start-up: ImageBase() 0x%X was set by the .preinit_array entry, before every initialiser (BOF3X_IMAGEBASE %s)",
         (unsigned)ImageBase(), g_reserved.base_asked ? "set" : "unset");

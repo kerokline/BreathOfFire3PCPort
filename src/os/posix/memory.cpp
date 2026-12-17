@@ -1,7 +1,8 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE 1
 #endif
-// bof3::os memory on Linux: mmap, mprotect, munmap, /proc/self/maps.
+// bof3::os memory on Linux: mmap, mprotect, munmap, /proc/self/maps; on macOS a
+// fixed place by mach_vm_allocate and the query by mach_vm_region.
 // A MemQuery run is one mapping of /proc/self/maps, not the merged run
 // VirtualQuery reports; a PROT_NONE mapping reads as Reserved. See os/memory.h.
 
@@ -16,6 +17,10 @@
 #include <errno.h>
 #include <sys/mman.h>
 #include <unistd.h>
+#if defined(__APPLE__)
+#include <mach/mach.h>
+#include <mach/mach_vm.h>
+#endif
 
 namespace bof3::os {
 
@@ -37,6 +42,62 @@ std::size_t PageSize() {
     return n;
 }
 
+#if defined(__APPLE__)
+// macOS (docs/macos-round.md 1.3, seam 5): no MAP_FIXED_NOREPLACE, and a hint
+// that is not taken is moved without a word (docs/platform-probes.md 3.1). A
+// place is asked of Mach: mach_vm_allocate with VM_FLAGS_FIXED, and without
+// VM_FLAGS_OVERWRITE, refuses a range in use or outside the map - the low
+// 4 GB with "invalid address" - as tools/platform_probe/lowmem_probe.cpp's
+// MapAt and start_order_loader.cpp do it on the macos-15 runner. The pages
+// come read-write and zero on their first touch; another protection is set
+// after, and a refusal of that gives the range back.
+//
+// 16 KB pages (seam 12): mmap and mprotect refuse a start off a page's edge
+// (EINVAL, measured in wave M0-c), and Mach would move such a start down to
+// its page's edge, so it is refused here before Mach is asked: a fixed place
+// is the place asked or nothing. A length is rounded up to whole pages, as
+// mmap and mprotect round it (measured: 0x1000 bytes close a 16 KB page): the
+// caller that reserves, commits or protects a length that is not a whole page
+// gets the rest of its last page too (os/memory.h).
+int KernErrno(kern_return_t kr) {
+    switch (kr) {
+        case KERN_NO_SPACE: return EEXIST;          // the range, or part of it, is in use
+        case KERN_INVALID_ADDRESS: return ENOMEM;   // outside the map: below __PAGEZERO's end, or past the top
+        case KERN_INVALID_ARGUMENT: return EINVAL;
+        default: return ENOMEM;
+    }
+}
+
+void* MapAt(void* at, std::size_t size, int prot, int extra) {
+    if (!at) {
+        void* const p = mmap(nullptr, size, prot, MAP_PRIVATE | MAP_ANONYMOUS | extra, -1, 0);
+        return p == MAP_FAILED ? nullptr : p;
+    }
+    const auto a = reinterpret_cast<std::uintptr_t>(at);
+    if (size == 0 || (a & (PageSize() - 1)) != 0) {
+        errno = EINVAL;
+        return nullptr;
+    }
+    mach_vm_address_t place = a;
+    const kern_return_t kr = mach_vm_allocate(mach_task_self(), &place, size, VM_FLAGS_FIXED);
+    if (kr != KERN_SUCCESS) {
+        errno = KernErrno(kr);
+        return nullptr;
+    }
+    if (place != a) {   // never for a fixed place on a page's edge; held to it all the same
+        munmap(reinterpret_cast<void*>(place), size);
+        errno = EEXIST;
+        return nullptr;
+    }
+    if (prot != (PROT_READ | PROT_WRITE) && mprotect(at, size, prot) != 0) {
+        const int error = errno;
+        munmap(at, size);
+        errno = error;
+        return nullptr;
+    }
+    return at;
+}
+#else
 // A fixed mapping at exactly `at`, or null. MAP_FIXED_NOREPLACE refuses a range
 // in use; a kernel that predates it takes `at` as a hint, so the result is
 // checked and given back if it is elsewhere.
@@ -52,6 +113,7 @@ void* MapAt(void* at, std::size_t size, int prot, int extra) {
     }
     return p;
 }
+#endif
 
 }  // namespace
 
@@ -107,6 +169,64 @@ void FlushCode(void* at, std::size_t size) {
     __builtin___clear_cache(static_cast<char*>(at), static_cast<char*>(at) + size);
 }
 
+#if defined(__APPLE__)
+// macOS (seam 4): no /proc. Mach's region list, mach_vm_region, as the window
+// and low-memory probes walk it on the runner: the region at `at` or, when
+// `at` lies in no region, the first one above it. A run is one region as the
+// map keeps it (whole pages: 16 KB on Apple silicon), not the merged run
+// VirtualQuery reports. A free run starts at the page of `at`, as
+// VirtualQuery's does - the walk goes up only, so the end of the region below
+// is not looked for - and ends where the next region begins.
+bool MemQuery(const void* at, MemInfo* out) {
+    const auto addr = reinterpret_cast<std::uintptr_t>(at);
+    const std::uintptr_t page = PageSize();
+    mach_vm_address_t lo = addr;
+    mach_vm_size_t size = 0;
+    vm_region_basic_info_data_64_t info;
+    mach_msg_type_number_t count = VM_REGION_BASIC_INFO_COUNT_64;
+    mach_port_t object = MACH_PORT_NULL;
+    const kern_return_t kr = mach_vm_region(mach_task_self(), &lo, &size, VM_REGION_BASIC_INFO_64,
+                                            reinterpret_cast<vm_region_info_t>(&info), &count, &object);
+    if (kr != KERN_SUCCESS && kr != KERN_INVALID_ADDRESS) {
+        errno = KernErrno(kr);
+        return false;
+    }
+    if (kr == KERN_SUCCESS && lo <= addr) {
+        const bool r = (info.protection & VM_PROT_READ) != 0, w = (info.protection & VM_PROT_WRITE) != 0,
+                   x = (info.protection & VM_PROT_EXECUTE) != 0;
+        out->base = static_cast<std::uintptr_t>(lo);
+        out->alloc_base = static_cast<std::uintptr_t>(lo);
+        out->size = static_cast<std::size_t>(size);
+        out->state = (r || w || x) ? MemState::Committed : MemState::Reserved;
+        out->readable = r;
+        out->writable = w;
+        out->executable = x;
+        out->guard = false;
+        // Not a mapped image or file: no pager outside the kernel's own (a
+        // file's vnode pager) and not shared. The extended flavour says the
+        // first; where it is refused, the basic flavour's `shared` alone.
+        bool is_private = !info.shared;
+        vm_region_extended_info_data_t ext;
+        mach_msg_type_number_t ext_count = VM_REGION_EXTENDED_INFO_COUNT;
+        mach_vm_address_t ext_lo = lo;
+        mach_vm_size_t ext_size = 0;
+        if (mach_vm_region(mach_task_self(), &ext_lo, &ext_size, VM_REGION_EXTENDED_INFO,
+                           reinterpret_cast<vm_region_info_t>(&ext), &ext_count, &object) == KERN_SUCCESS &&
+            ext_lo == lo)
+            is_private = is_private && ext.external_pager == 0;
+        out->is_private = is_private;
+        return true;
+    }
+    // Free: from the page of `at` to the next region, or to the end of the
+    // address space when no region lies above (KERN_INVALID_ADDRESS).
+    out->base = addr & ~(page - 1);
+    out->alloc_base = 0;
+    out->size = kr == KERN_SUCCESS ? static_cast<std::size_t>(lo - out->base) : ~static_cast<std::size_t>(0) - out->base + 1;
+    out->state = MemState::Free;
+    out->readable = out->writable = out->executable = out->guard = out->is_private = false;
+    return true;
+}
+#else
 bool MemQuery(const void* at, MemInfo* out) {
     std::FILE* maps = std::fopen("/proc/self/maps", "r");
     if (!maps) return false;
@@ -157,6 +277,7 @@ bool MemQuery(const void* at, MemInfo* out) {
     std::fclose(maps);
     return true;
 }
+#endif
 
 
 

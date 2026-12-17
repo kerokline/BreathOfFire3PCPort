@@ -69,6 +69,9 @@
 #include "render/render_d3d11.h"
 #include "render/shaders_d3d12.h"
 #endif
+#if defined(__APPLE__)
+#include "render/shaders_msl.h"
+#endif
 
 namespace render::sdlgpu {
 namespace {
@@ -576,7 +579,8 @@ template <class T> T* Made(T* object, const char* what) {
 //
 // One row for each format this build has a shader's bytes in. A driver of
 // SDL's takes some formats (SDL_GetGPUShaderFormats): Vulkan SPIR-V, Direct3D
-// 12 DXBC of shader model 5.1 (what FXC writes) or DXIL. The device is asked
+// 12 DXBC of shader model 5.1 (what FXC writes) or DXIL, Metal MSL text or a
+// metallib. The device is asked
 // for with the formats that every shader has a row in, and each shader is
 // then made from its row in the first of them that the device takes. So a
 // driver's shaders are bytes added here - a generated header and a row - and
@@ -594,6 +598,8 @@ struct ShaderCode {
     const char* tool;          // what writes the bytes from the text
 };
 
+// Two rows in every build: SPIR-V, and DXBC on Windows or MSL on a Mac (the
+// other builds leave the second row empty).
 constexpr int kShaderRows = 2;
 
 struct ShaderEntry {
@@ -626,23 +632,103 @@ const char* SatPixieHlslText() { return SatpixieHlsl(); }
 #else
 #define BOF3X_DXBC(Set, Entry)
 #endif
+// MSL, for SDL's Metal driver (a Mac): shaders_msl.h, made from the SPIR-V
+// above (not from the GLSL) by tools/compile_shaders_msl.py with spirv-cross
+// (docs/macos-round.md, wave M0, M0-g). The row is the plain form; the
+// precise form and the pragma's are BOF3X_SDLGPU_MSL's (MslText). The entry
+// is spirv-cross's main0, and the resources are SDL's MSL order by
+// --msl-decoration-binding, as tools/platform_probe/gpu_probe.cpp made every
+// shader and pipeline from them on the macos-15 runner's Metal device with no
+// failure. The size leaves the raw string's closing zero out, as the probe
+// did: SDL's driver makes the text from code_size bytes (SDL_gpu_metal.m,
+// METAL_INTERNAL_CompileShader). The source's hash is the GLSL's, which
+// shaders_msl.h copies from shaders_spirv.h; tools/compile_shaders_msl.py
+// --check holds the text to the SPIR-V.
+#if defined(__APPLE__)
+#define BOF3X_MSL(Name) \
+    , { SDL_GPU_SHADERFORMAT_MSL, reinterpret_cast<const unsigned char*>(bof3::shaders_msl::k##Name), \
+        sizeof bof3::shaders_msl::k##Name - 1, "main0", [] { return static_cast<const char*>(k##Name); }, \
+        bof3::shaders_msl::k##Name##SourceSha256, "tools/compile_shaders_msl.py" }
+#else
+#define BOF3X_MSL(Name)
+#endif
 
 const ShaderEntry kShaders[kShaderCount] = {
-    {"scene vertex", SDL_GPU_SHADERSTAGE_VERTEX, 0, 1, {BOF3X_SPIRV(SceneVertex) BOF3X_DXBC(Scene, VS)}},
-    {"scene fragment", SDL_GPU_SHADERSTAGE_FRAGMENT, 4, 1, {BOF3X_SPIRV(SceneFragment) BOF3X_DXBC(Scene, PSGpu)}},
-    {"present vertex", SDL_GPU_SHADERSTAGE_VERTEX, 0, 0, {BOF3X_SPIRV(PresentVertex) BOF3X_DXBC(Present, VS)}},
-    {"present fragment", SDL_GPU_SHADERSTAGE_FRAGMENT, 1, 0, {BOF3X_SPIRV(PresentFragment) BOF3X_DXBC(Present, PS)}},
+    {"scene vertex", SDL_GPU_SHADERSTAGE_VERTEX, 0, 1, {BOF3X_SPIRV(SceneVertex) BOF3X_DXBC(Scene, VS) BOF3X_MSL(SceneVertex)}},
+    {"scene fragment", SDL_GPU_SHADERSTAGE_FRAGMENT, 4, 1,
+     {BOF3X_SPIRV(SceneFragment) BOF3X_DXBC(Scene, PSGpu) BOF3X_MSL(SceneFragment)}},
+    {"present vertex", SDL_GPU_SHADERSTAGE_VERTEX, 0, 0,
+     {BOF3X_SPIRV(PresentVertex) BOF3X_DXBC(Present, VS) BOF3X_MSL(PresentVertex)}},
+    {"present fragment", SDL_GPU_SHADERSTAGE_FRAGMENT, 1, 0,
+     {BOF3X_SPIRV(PresentFragment) BOF3X_DXBC(Present, PS) BOF3X_MSL(PresentFragment)}},
     {"SatPixie accumulate", SDL_GPU_SHADERSTAGE_FRAGMENT, 2, 1,
-     {BOF3X_SPIRV(SatpixieAccumulate) BOF3X_DXBC(SatPixie, Accumulate)}},
+     {BOF3X_SPIRV(SatpixieAccumulate) BOF3X_DXBC(SatPixie, Accumulate) BOF3X_MSL(SatpixieAccumulate)}},
     {"SatPixie horizontal blur", SDL_GPU_SHADERSTAGE_FRAGMENT, 1, 1,
-     {BOF3X_SPIRV(SatpixieBlurHoriz) BOF3X_DXBC(SatPixie, BlurHoriz)}},
+     {BOF3X_SPIRV(SatpixieBlurHoriz) BOF3X_DXBC(SatPixie, BlurHoriz) BOF3X_MSL(SatpixieBlurHoriz)}},
     {"SatPixie vertical blur", SDL_GPU_SHADERSTAGE_FRAGMENT, 1, 1,
-     {BOF3X_SPIRV(SatpixieBlurVert) BOF3X_DXBC(SatPixie, BlurVert)}},
-    {"SatPixie picture", SDL_GPU_SHADERSTAGE_FRAGMENT, 1, 1, {BOF3X_SPIRV(SatpixiePicture) BOF3X_DXBC(SatPixie, Picture)}},
+     {BOF3X_SPIRV(SatpixieBlurVert) BOF3X_DXBC(SatPixie, BlurVert) BOF3X_MSL(SatpixieBlurVert)}},
+    {"SatPixie picture", SDL_GPU_SHADERSTAGE_FRAGMENT, 1, 1,
+     {BOF3X_SPIRV(SatpixiePicture) BOF3X_DXBC(SatPixie, Picture) BOF3X_MSL(SatpixiePicture)}},
 };
+
+#if defined(__APPLE__)
+// BOF3X_SDLGPU_MSL, a developer's switch (docs/macos-round.md, M1-r): the
+// form of the Metal text each shader is made from, for wave M2 to set the
+// three side by side on an Apple GPU against the Linux shots. SDL makes the
+// Metal library with options:nil (SDL_gpu_metal.m, METAL_INTERNAL_CompileShader),
+// so Metal's default math mode applies to the plain form.
+//   plain    (unset or `plain`) the row above, k<Name>
+//   precise  k<Name>Precise: spirv-cross's --msl-invariant-float-math, every
+//            add, subtract and multiply an fma the compiler may not fuse
+//   pragma   the plain text after the line `#pragma METAL fp math_mode(safe)`
+// The runner's paravirtual device took all three (M0-g: 0 failures); only the
+// look's blurs and picture differed between them there.
+enum class MslForm { kPlain, kPrecise, kPragma };
+MslForm g_msl_form = MslForm::kPlain;
+bool g_msl_form_named = false;   // BOF3X_SDLGPU_MSL was set
+
+#define BOF3X_MSL_PRECISE(Name) bof3::shaders_msl::k##Name##Precise
+const char* const kMslPrecise[kShaderCount] = {
+    BOF3X_MSL_PRECISE(SceneVertex),        BOF3X_MSL_PRECISE(SceneFragment),     BOF3X_MSL_PRECISE(PresentVertex),
+    BOF3X_MSL_PRECISE(PresentFragment),    BOF3X_MSL_PRECISE(SatpixieAccumulate), BOF3X_MSL_PRECISE(SatpixieBlurHoriz),
+    BOF3X_MSL_PRECISE(SatpixieBlurVert),   BOF3X_MSL_PRECISE(SatpixiePicture),
+};
+#undef BOF3X_MSL_PRECISE
+constexpr char kMslPragma[] = "#pragma METAL fp math_mode(safe)\n";
+
+const char* MslFormName(MslForm form) {
+    return form == MslForm::kPrecise ? "precise" : form == MslForm::kPragma ? "pragma" : "plain";
+}
+
+// BOF3X_SDLGPU_MSL read: a word that is none of the three stops the start.
+void ReadMslForm() {
+    char text[16] = {};
+    const std::uint32_t n = bof3::os::GetEnv("BOF3X_SDLGPU_MSL", text, sizeof text);
+    g_msl_form_named = n > 0;
+    if (n == 0) return;
+    if (n < sizeof text && std::strcmp(text, "plain") == 0) g_msl_form = MslForm::kPlain;
+    else if (n < sizeof text && std::strcmp(text, "precise") == 0) g_msl_form = MslForm::kPrecise;
+    else if (n < sizeof text && std::strcmp(text, "pragma") == 0) g_msl_form = MslForm::kPragma;
+    else bof3::Fatal("render (SDL GPU): BOF3X_SDLGPU_MSL=%s is none of plain, precise and pragma", n < sizeof text ? text : "...");
+}
+
+// The Metal text of shader `id` in the form asked for, into `text`; the row's
+// own bytes for the plain form.
+void MslText(ShaderId id, const ShaderCode& row, std::string* text) {
+    switch (g_msl_form) {
+    case MslForm::kPlain: text->assign(reinterpret_cast<const char*>(row.code), row.size); break;
+    case MslForm::kPrecise: text->assign(kMslPrecise[id]); break;
+    case MslForm::kPragma:
+        text->assign(kMslPragma);
+        text->append(reinterpret_cast<const char*>(row.code), row.size);
+        break;
+    }
+}
+#endif
 
 #undef BOF3X_SPIRV
 #undef BOF3X_DXBC
+#undef BOF3X_MSL
 
 const char* ShaderFormatName(SDL_GPUShaderFormat format) {
     switch (format) {
@@ -702,7 +788,21 @@ SDL_GPUShader* MakeShader(ShaderId id) {
     info.stage = e.stage;
     info.num_samplers = e.samplers;
     info.num_uniform_buffers = e.uniforms;
+#if defined(__APPLE__)
+    std::string msl;   // the form's text, kept until SDL_CreateGPUShader returns (SDL's driver copies it)
+    if (c.format == SDL_GPU_SHADERFORMAT_MSL) {
+        MslText(id, c, &msl);
+        info.code = reinterpret_cast<const Uint8*>(msl.data());
+        info.code_size = msl.size();
+    }
+#endif
     SDL_GPUShader* shader = SDL_CreateGPUShader(g_device, &info);
+#if defined(__APPLE__)
+    if (!shader && c.format == SDL_GPU_SHADERFORMAT_MSL)
+        bof3::Fatal("render (SDL GPU): SDL_CreateGPUShader (%s, MSL, the %s form) failed: %s. BOF3X_SDLGPU_MSL names "
+                    "another form (plain, precise, pragma)",
+                    e.name, MslFormName(g_msl_form), SDL_GetError());
+#endif
     if (!shader) bof3::Fatal("render (SDL GPU): SDL_CreateGPUShader (%s, %s) failed: %s", e.name, ShaderFormatName(c.format), SDL_GetError());
     return shader;
 }
@@ -1695,15 +1795,21 @@ SDL_GPUDevice* TryDevice(SDL_GPUShaderFormat formats, bool debug, const char* dr
 
 // The device. The driver is, in this order:
 //   BOF3X_SDLGPU_DRIVER, a developer's switch: one of SDL's names for a
-//     driver in this build of it (vulkan, direct3d12). No other is tried.
+//     driver in this build of it (vulkan, direct3d12, metal). No other is
+//     tried.
 //   On Windows, direct3d12 and then vulkan (the owner, 2026-11-29: Direct3D
 //     12 first, what a player expects there and no Vulkan loader asked of the
 //     machine), each where SDL has it.
-//   Elsewhere SDL's own choice.
+//   Elsewhere SDL's own choice. On a Mac that is metal: SDL tries its
+//     drivers in the order of SDL_gpu.c's `backends` (Metal first), and the
+//     Mac's SDL is built with no other (docs/macos-round.md 1.3, seam 1).
 // SDL is handed the formats this build has every shader in, so a driver whose
 // format is not among them is not chosen. No device: a stop that names what
 // was asked, what SDL has, what the build has, and SDL's reason.
 void CreateDevice(bool debug) {
+#if defined(__APPLE__)
+    ReadMslForm();
+#endif
     const SDL_GPUShaderFormat formats = ShaderFormatsBuilt();
     char built[64];
     ShaderFormatNames(formats, built, sizeof built);
@@ -1745,6 +1851,14 @@ void CreateDevice(bool debug) {
                     "have a Vulkan driver. Some older devices do not have one. (render (SDL GPU): no device (%s); SDL "
                     "has the drivers: %s; the shaders are %s)",
                     tried.c_str(), DriversBuilt().c_str(), built);
+#elif defined(__APPLE__)
+    // A Mac: Metal alone, and no Direct3D 11 to name (BOF3X_D3D11 off). SDL's
+    // Metal driver refuses a device below MTLGPUFamilyMac2 (SDL_gpu_metal.m,
+    // METAL_CreateDevice); every Apple silicon Mac has one (from memory).
+    if (!g_device)
+        bof3::Fatal("render (SDL GPU): no Metal device (%s). This build's SDL has the drivers: %s. This build has its shaders "
+                    "as: %s. BOF3X_SDLGPU_DRIVER names one driver",
+                    tried.c_str(), DriversBuilt().c_str(), built);
 #else
     if (!g_device)
         bof3::Fatal("render (SDL GPU): no device (%s). This build's SDL has the drivers: %s. This build has its shaders as: %s. "
@@ -1768,6 +1882,14 @@ void CreateDevice(bool debug) {
               SDL_GetStringProperty(props, SDL_PROP_GPU_DEVICE_NAME_STRING, "?"),
               SDL_GetStringProperty(props, SDL_PROP_GPU_DEVICE_DRIVER_NAME_STRING, "?"),
               SDL_GetStringProperty(props, SDL_PROP_GPU_DEVICE_DRIVER_INFO_STRING, ""), ShaderFormatName(g_shader_format));
+#if defined(__APPLE__)
+    if (g_shader_format == SDL_GPU_SHADERFORMAT_MSL)
+        bof3::Log("render: the Metal text in its %s form (BOF3X_SDLGPU_MSL%s)", MslFormName(g_msl_form),
+                  g_msl_form_named ? "" : " unset");
+    else if (g_msl_form_named)
+        bof3::Log("render: BOF3X_SDLGPU_MSL=%s is not used: the shaders are %s", MslFormName(g_msl_form),
+                  ShaderFormatName(g_shader_format));
+#endif
 }
 
 // The device, the window claimed for it, and what the present and the movies

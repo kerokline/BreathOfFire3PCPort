@@ -15,6 +15,10 @@
 // it, the working folder given. POSIX: setenv / unsetenv, and fork and
 // execve, the exec's failure carried back on a pipe that the exec closes, so
 // that ChildStart is false when the program does not start, as on Windows.
+// macOS: posix_spawn, whose own answer is the exec's failure, with file
+// actions for the pipe and the working folder: a fork of a process with
+// Cocoa loaded is not safe to call into before the exec (docs/macos-round.md
+// seam 7).
 //
 // Part of the operating-system seam (docs/linux-round.md, LB1): what the C++20
 // standard library cannot do, behind one header per service, with a backend per
@@ -64,6 +68,13 @@ struct ChildSpec {
     // P6). POSIX: the child has them already (fork keeps them): no change.
     // `capture` wins over it.
     bool own_output = false;
+#if defined(__APPLE__)
+    // macOS: the child started with ASLR off (_POSIX_SPAWN_DISABLE_ASLR), so
+    // that its image is at the linker's address, slide 0. The launcher's
+    // start of the game (docs/macos-round.md call 6): a quicksave then loads
+    // EXACT in a later process, as on Linux (FixLoadAddress below).
+    bool fixed_address = false;
+#endif
 };
 
 // A started child. `process` and `thread` are the system's own (Windows: the
@@ -124,6 +135,14 @@ void AttachParentTerminal() noexcept;
 // executed so once and its personality still lacks the flag (`error` 0) - and
 // the process goes on at its random base, as before. Windows has no such
 // call: its build is linked at a fixed base.
+// macOS (docs/macos-round.md seam 7, call 6): no personality; Fixed when
+// dyld says the program's slide is 0 (the launcher started it with
+// ChildSpec::fixed_address). Otherwise the program starts itself again in
+// this process - posix_spawn with POSIX_SPAWN_SETEXEC and ASLR off, the same
+// arguments, environment and process id - and the call does not return; the
+// new image answers by its own slide. Refused: the second start failed
+// (`error` is its error number), or it happened and the slide is still not 0
+// (`error` 0).
 enum class LoadAddress { Fixed, Refused };
 LoadAddress FixLoadAddress(char** argv, std::uint32_t* error) noexcept;
 #endif

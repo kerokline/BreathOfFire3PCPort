@@ -14,7 +14,10 @@
 // [limit, base), as it does for an os::OwnStack (stack.h): the harnesses'
 // guarded reads and the stall watch then see the stack the code runs on.
 // POSIX: getcontext, makecontext over the range, swapcontext there and back
-// (each side's x87 and SSE control state kept, as own_stack.h says). False
+// (each side's x87 and SSE control state kept, as own_stack.h says); macOS:
+// our own switch over the range, the same state kept (os/posix/placed.cpp),
+// and a `base` not 16-byte aligned or a range under 256 bytes refused
+// (EINVAL). False
 // with nothing run when the switch fails (LastError). Windows x86-64 (the
 // based exe's start-up, docs/based-image-design.md 2.3; stage B, WB5c): the
 // thread block's StackBase, StackLimit and DeallocationStack set to `base`,

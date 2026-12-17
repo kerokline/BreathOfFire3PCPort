@@ -61,7 +61,8 @@ tools/width_census.py do.
 **Verdicts** come from the tables below (VERDICTS), written by reading the
 source (the M0-c report gives the reading); a site the tables do not name is
 `unread`, and --check fails on it. asm-apple: holds / breaks / no_instruction.
-signal: holds / breaks / other_arm (an x86 arm, not compiled for ARM64).
+signal: holds / breaks / other_arm (an arm the macOS ARM64 build does not compile: x86's, or Linux's
+behind an `__APPLE__` test).
 page: page_sysconf (the size asked of the system: holds on 16 KB pages),
 page_16k (whole 16 KB pages: holds), page_4k_holds (a 4 KB page assumed, but
 harmless on 16 KB pages: the reason says why), page_4k_breaks, not_page
@@ -474,10 +475,9 @@ ASM_VERDICTS = {
     ('src/game/task_switch_aarch64.h', 'Task_BackToScheduler'):
         (H, 'reached by `b`; x9..x12 scratch; no x18'),
     ('src/game/task_switch_aarch64.h', 'Task_SetStackBase'):
-        (B, 'the watch path saves and reloads x18 around its `bl` (`stp x18, x30` / `ldp x18, x30`): Apple reserves '
-            'x18 and a program must not write it; the reload writes back a value the system may have changed. '
-            'Only on BOF3X_STACKWATCH=1, which is a Fatal on POSIX (stackwatch_posix.cpp), so never reached today; '
-            'clang does not warn (the register is in the template text, not a clobber)'),
+        (H, 'the watch path saves the temporaries around its `bl`; on Apple without x18 (BOF3_TASK_SAVE_X18_X30: '
+            '`str x30` / `ldr x30` at the pair\'s slot), which a program must not write; Linux keeps `stp x18, x30` '
+            '(M1-a; the census found it breaking in M0-c)'),
     ('src/game/task_switch_aarch64.h', 'Task_Sleep'):
         (H, 'one `int` argument in w0, stored with `strh` (the low 16 bits): Apple\'s caller extension does not '
             'matter; no x18'),
@@ -487,75 +487,104 @@ ASM_VERDICTS = {
         (H, 'no argument; no x18'),
     ('src/os/posix/own_stack.cpp', 'file'):
         (H, 'Bof3Os_StackSwitch(void**, void*): two pointer arguments in x0, x1; saves x19..x30, d8..d15, FPCR, FPSR; '
-            'never touches x18 (its comment: Android\'s platform register). The `.type`, `.size`, `.hidden` '
-            'spelling and the bare symbol name are seam 10, not the calling rule'),
+            'never touches x18 (Android\'s and Apple\'s platform register). Its symbols and the `.type`, `.size`, '
+            '`.hidden` lines are in both formats\' spelling by common/asm_name.h (seam 10, M1-a)'),
 }
 
 # signal: (file, context, token or '*'[, a piece of the code line]) -> (verdict, reason)
-CTX_PTR = ("Darwin's uc_mcontext is a pointer to its own record, with the registers in a thread state (from memory: "
-           "__ss.__x, __fp, __lr, __sp, __pc, __cpsr) and the fault in an exception state (__es.__far, __es.__esr)")
+O = 'other_arm'
 SIG_VERDICTS = {
-    ('src/hook/cpu_context.h', 'CtxIp', '.pc'): (B, "Linux's mcontext_t member (c.pc), the aarch64 arm; " + CTX_PTR),
-    ('src/hook/cpu_context.h', 'CtxSp', '.sp'): (B, "Linux's mcontext_t member (c.sp); " + CTX_PTR),
-    ('src/hook/cpu_context.h', 'CtxSetIp', '.pc'): (B, "Linux's member, written (c.pc = ip); " + CTX_PTR),
-    ('src/hook/crash_aarch64.h', 'FillRegisters', '*'): (B, "Linux's mcontext_t members (regs[31], pstate, "
-                                                         "fault_address, the __reserved records' esr); " + CTX_PTR),
+    # Wave M1-c (docs/macos-round.md seam 8): the catcher's Darwin arms read the record through the pointer; the
+    # Linux arms keep their names, behind `#if !defined(__APPLE__)` or `#elif` after the Darwin arm.
+    ('src/hook/cpu_context.h', 'CtxIp', '.pc'): (O, "Linux's mcontext_t member (c.pc), its arm alone; the Darwin arm "
+                                                 "reads c.__ss.__pc (measured, M0-c) of the record *uc_mcontext"),
+    ('src/hook/cpu_context.h', 'CtxSp', '.sp'): (O, "Linux's mcontext_t member (c.sp), its arm alone; the Darwin arm "
+                                                 "reads c.__ss.__sp (from memory; crash_context_probe reads it)"),
+    ('src/hook/cpu_context.h', 'CtxSetIp', '.pc'): (O, "Linux's member, written, its arm alone; the Darwin arm writes "
+                                                    "c.__ss.__pc (crash_context_probe resumes there)"),
+    ('src/hook/crash_aarch64.h', 'FillRegisters', '*'): (O, "Linux's mcontext_t members (regs[31], pstate, "
+                                                         "fault_address, the __reserved records' esr): FillRegisters "
+                                                         "is Linux's; macOS takes FillRegistersDarwin"),
+    ('src/hook/crash_aarch64.h', 'FillRegistersDarwin', '*'): (H, "r.pstate, r.fault_address: the report's own "
+                                                               "fields, filled from Darwin's __ss.__cpsr and "
+                                                               "__es.__far (from memory; crash_context_probe reads "
+                                                               "them against real faults)"),
     ('src/hook/crash_posix.cpp', 'file', 'SIGSEGV'): (H, 'kSignals: the catcher arms SIGSEGV'),
     ('src/hook/crash_posix.cpp', 'file', 'SIGBUS'): (H, 'kSignals: the catcher arms SIGBUS too, which macOS ARM64 '
-                                                     'raises for an unmapped word (platform-probes.md 6)'),
+                                                     'raises for a mapped page without the access (M0-c)'),
     ('src/hook/crash_posix.cpp', 'file', 'SIGILL'): (H, 'kSignals: a POSIX name'),
     ('src/hook/crash_posix.cpp', 'file', 'SIGFPE'): (H, 'kSignals: a POSIX name'),
     ('src/hook/crash_posix.cpp', 'file', 'SIGABRT'): (H, 'kSignals: a POSIX name'),
     ('src/hook/crash_posix.cpp', 'file', 'sigaction'): (H, 'g_old[NSIG], g_old_trap, Handled\'s parameter: struct '
                                                         'sigaction, POSIX'),
-    ('src/hook/crash_posix.cpp', 'file', 'ucontext_t'): (H, "Fill's parameter type: POSIX's name"),
+    ('src/hook/crash_posix.cpp', 'file', 'ucontext_t'): (H, "Fill's parameter type: POSIX's name (<signal.h>'s on "
+                                                         "macOS)"),
     ('src/hook/crash_posix.cpp', 'Name', '*'): (H, 'the names by the POSIX constants, not numbers: right on Darwin'),
     ('src/hook/crash_posix.cpp', 'Handled', '*'): (H, 'SA_SIGINFO, sa_sigaction: POSIX'),
-    ('src/hook/crash_posix.cpp', 'Fill', 'greg_t'): ('other_arm', 'the x86 arms (gregs): not compiled for ARM64'),
-    ('src/hook/crash_posix.cpp', 'Fill', 'REG_*'): ('other_arm', 'the x86 arms (gregs): not compiled for ARM64'),
-    ('src/hook/crash_posix.cpp', 'Fill', 'uc_mcontext', 'gregs'): ('other_arm', 'the x86 arms (gregs)'),
-    ('src/hook/crash_posix.cpp', 'Fill', 'uc_mcontext'): (B, "the aarch64 arm hands uc->uc_mcontext by value to "
-                                                           "FillRegisters, CtxIp and CtxSp; " + CTX_PTR),
-    ('src/hook/crash_posix.cpp', 'Fill', 'ESR_MAGIC'): (B, "asm/sigcontext.h's, Linux alone: Darwin has no record list "
-                                                         "(the syndrome is __es.__esr, from memory)"),
-    ('src/hook/crash_posix.cpp', 'Fill', 'SI_KERNEL'): (B, "Linux alone: Darwin's signal.h has no SI_KERNEL (from "
-                                                         "memory); the `sent` test wants a Darwin form"),
-    ('src/hook/crash_posix.cpp', 'Fill', 'si_code', 'sent'): (B, "`si_code <= 0` as `sent by kill or raise` is Linux's "
-                                                               "numbering (SI_USER 0); Darwin's SI_USER is 0x10001 (from "
-                                                               "memory): to be measured in M1-c"),
+    ('src/hook/crash_posix.cpp', 'Fill', 'greg_t'): (O, 'the x86 arms (gregs): not compiled for ARM64'),
+    ('src/hook/crash_posix.cpp', 'Fill', 'REG_*'): (O, 'the x86 arms (gregs): not compiled for ARM64'),
+    ('src/hook/crash_posix.cpp', 'Fill', 'uc_mcontext', 'gregs'): (O, 'the x86 arms (gregs)'),
+    ('src/hook/crash_posix.cpp', 'Fill', 'uc_mcontext', '*uc->uc_mcontext'): (H, "the Darwin arm: the record through "
+                                                                              "the pointer (measured, M0-c), to "
+                                                                              "FillRegistersDarwin, CtxIp, CtxSp"),
+    ('src/hook/crash_posix.cpp', 'Fill', 'uc_mcontext'): (O, "Linux's aarch64 arm, which hands uc_mcontext by value; "
+                                                           "behind the Darwin arm's #elif"),
+    ('src/hook/crash_posix.cpp', 'Fill', 'ESR_MAGIC'): (O, "Linux's aarch64 arm (asm/sigcontext.h's record); the "
+                                                         "Darwin arm reads __es.__esr"),
+    ('src/hook/crash_posix.cpp', 'Fill', 'SI_KERNEL'): (O, "Linux's `sent` test, its arm alone; the Darwin arm tells "
+                                                         "a fault by the exception state (crash_aarch64.h "
+                                                         "IsAccessFault)"),
+    ('src/hook/crash_posix.cpp', 'Fill', 'si_code', 'sent'): (O, "`si_code <= 0` as sent, Linux's arm alone (M0-c "
+                                                               "measured it false on a Mac: raise gives 2, kill 0)"),
     ('src/hook/crash_posix.cpp', 'Fill', 'si_code'): (H, 'the sub-code copied into the report: POSIX'),
     ('src/hook/crash_posix.cpp', 'Fill', 'SIGSEGV'): (H, 'the access address is read for SIGSEGV or SIGBUS: both, so '
-                                                      "macOS's SIGBUS for an unmapped word is named"),
+                                                      "macOS's SIGBUS for a mapped page is named"),
     ('src/hook/crash_posix.cpp', 'Fill', 'SIGBUS'): (H, 'as SIGSEGV in Fill'),
     ('src/hook/crash_posix.cpp', 'Fill', 'si_addr'): (H, 'POSIX'),
     ('src/hook/crash_posix.cpp', 'Fill', '.sp'): (H, "f.sp: the report's own field, not the context"),
     ('src/hook/crash_posix.cpp', 'Fill', '.pstate'): (H, "f.a64.pstate: the report's own field, not the context"),
-    ('src/hook/crash_posix.cpp', 'PassOn', 'si_code'): (B, "`si_code <= 0` re-raises a sent signal: Linux's numbering; "
-                                                         "Darwin's SI_USER is 0x10001 (from memory): to be measured in "
-                                                         "M1-c"),
+    ('src/hook/crash_posix.cpp', 'Fill', '.fault_address'): (H, "f.a64.fault_address: the report's own field, not "
+                                                              "the context"),
+    ('src/hook/crash_posix.cpp', 'PassOn', 'si_code'): (O, "`si_code <= 0` re-raises a sent signal: Linux's arm "
+                                                         "alone; the Darwin arm tells SIGSEGV and SIGBUS by "
+                                                         "IsAccessFault and sends any other again"),
+    ('src/hook/crash_posix.cpp', 'PassOn', 'uc_mcontext'): (H, "the Darwin arm: the record through the pointer, for "
+                                                             "IsAccessFault"),
+    ('src/hook/crash_posix.cpp', 'PassOn', 'ucontext_t'): (H, 'a cast; POSIX'),
+    ('src/hook/crash_posix.cpp', 'PassOn', 'SIGSEGV'): (H, "the Darwin arm: the two access signals, told by the "
+                                                        "exception state"),
+    ('src/hook/crash_posix.cpp', 'PassOn', 'SIGBUS'): (H, 'as SIGSEGV in PassOn'),
+    ('src/hook/crash_posix.cpp', 'PassOn', 'si_addr'): (H, 'POSIX'),
     ('src/hook/crash_posix.cpp', 'PassOn', '*'): (H, 'sigaction, SA_SIGINFO, sa_sigaction: POSIX'),
+    ('src/hook/crash_posix.cpp', 'ResumeInEndAsFatal', '*'): (H, "the Darwin arm's step-23 end: the record through "
+                                                               "the pointer, its __ss.__sp, __fp, __lr and pc "
+                                                               "(CtxSetIp) written; that the kernel resumes there is "
+                                                               "from memory, crash_context_probe measures it"),
     ('src/hook/crash_posix.cpp', 'OnSignal', 'ucontext_t'): (H, 'a cast; POSIX'),
     ('src/hook/crash_posix.cpp', 'OnTrap', 'ucontext_t'): (H, 'a cast; POSIX'),
-    ('src/hook/crash_posix.cpp', 'OnTrap', 'greg_t'): ('other_arm', 'the x86 arms (gregs)'),
-    ('src/hook/crash_posix.cpp', 'OnTrap', 'REG_*'): ('other_arm', 'the x86 arms (gregs)'),
-    ('src/hook/crash_posix.cpp', 'OnTrap', 'uc_mcontext', 'gregs'): ('other_arm', 'the x86 arms (gregs)'),
-    ('src/hook/crash_posix.cpp', 'OnTrap', 'uc_mcontext'): (B, "the aarch64 arm binds `const mcontext_t& m` to "
-                                                             "uc_mcontext and hands it to CtxIp / CtxSp; " + CTX_PTR),
-    ('src/hook/crash_posix.cpp', 'OnTrap', 'mcontext_t'): (B, 'as uc_mcontext in OnTrap'),
-    ('src/hook/crash_posix.cpp', 'OnTrap', '.pstate'): (B, "m.pstate: Linux's member; Darwin's flags are __ss.__cpsr "
-                                                         "(from memory)"),
+    ('src/hook/crash_posix.cpp', 'OnTrap', 'greg_t'): (O, 'the x86 arms (gregs)'),
+    ('src/hook/crash_posix.cpp', 'OnTrap', 'REG_*'): (O, 'the x86 arms (gregs)'),
+    ('src/hook/crash_posix.cpp', 'OnTrap', 'uc_mcontext', 'gregs'): (O, 'the x86 arms (gregs)'),
+    ('src/hook/crash_posix.cpp', 'OnTrap', 'uc_mcontext', '*static_cast'): (H, "the Darwin arm: the record through "
+                                                                            "the pointer, to CtxIp / CtxSp"),
+    ('src/hook/crash_posix.cpp', 'OnTrap', 'uc_mcontext'): (O, "Linux's aarch64 arm (`const mcontext_t& m`, by value); "
+                                                             "behind the Darwin arm's #elif"),
+    ('src/hook/crash_posix.cpp', 'OnTrap', 'mcontext_t'): (O, "as uc_mcontext in OnTrap: Linux's arm"),
+    ('src/hook/crash_posix.cpp', 'OnTrap', '.pstate'): (O, "m.pstate: Linux's member, its arm alone; the Darwin arm "
+                                                         "reads __ss.__cpsr"),
     ('src/hook/crash_posix.cpp', 'OnTrap', 'si_code'): (H, 'printed and named in the Fatal: POSIX'),
     ('src/hook/crash_posix.cpp', 'OnTrap', '*'): (H, 'sigaction, SA_SIGINFO: POSIX'),
     ('src/hook/crash_posix.cpp', 'Crash_WatchBreaks', '*'): (H, 'SIGTRAP with SA_SIGINFO | SA_ONSTACK: POSIX; that macOS '
-                                                              'raises SIGTRAP for `brk` is from memory'),
-    ('src/hook/crash_posix.cpp', 'Crash_Start', '*'): (H, 'sigaltstack (64 KB; Darwin\'s MINSIGSTKSZ is 32 KB, from '
-                                                        'memory) and sigaction for kSignals: POSIX. Its log line\'s '
-                                                        '`signals 4, 6, 7, 8, 11` (a string, so not a row) is Linux\'s '
-                                                        'numbering'),
-    ('src/hook/crash.cpp', 'SignalName', '*'): (B, "the numbers are Linux's (4 SIGILL, 6 SIGABRT, 7 SIGBUS, 8 SIGFPE, "
-                                                 "11 SIGSEGV; the function's comment says so). On Darwin SIGBUS is 10 "
-                                                 "and 7 is SIGEMT (from memory), so a macOS SIGBUS is named `a "
-                                                 "signal`"),
+                                                              'raises SIGTRAP for `brk` is from memory '
+                                                              '(crash_context_probe checks it)'),
+    ('src/hook/crash_posix.cpp', 'Crash_Start', '*'): (H, "sigaltstack (64 KB; Darwin's MINSIGSTKSZ is 32 KB, measured "
+                                                        "in M0-c) and sigaction for kSignals: POSIX. Linux's log line "
+                                                        "names `signals 4, 6, 7, 8, 11` (a string); the Darwin arm's "
+                                                        "names them by these constants"),
+    ('src/hook/crash.cpp', 'SignalName', '*'): (O, "Linux's numbers (4 SIGILL, 6 SIGABRT, 7 SIGBUS, 8 SIGFPE, 11 "
+                                                 "SIGSEGV), behind #if !defined(__APPLE__); on macOS, where SIGBUS is "
+                                                 "10 and 7 SIGEMT (measured, M0-c), crash.cpp declares SignalName "
+                                                 "and crash_posix.cpp defines it by the constants"),
     ('src/os/posix/process.cpp', 'ChildEnd', 'SIGKILL'): (H, 'sends SIGKILL (9 by POSIX\'s XSI on both systems); no '
                                                            'handler'),
 }
@@ -563,6 +592,7 @@ SIG_VERDICTS = {
 # page: (file, context, token or '*'[, a piece of the code line]) -> (verdict, reason)
 NOT_PAGE = 'not_page'
 PAGE_VERDICTS = {
+    ('src/hook/crash_darwin.h', 'file', '4096'): (NOT_PAGE, 'kMaxImages: a count of loaded images'),
     ('src/os/posix/memory.cpp', 'PageSize', '_SC_PAGESIZE'): ('page_sysconf', "the system's page; PageSpan (MemProtect, "
                                                               'MemRestore) and MemQuery round by it'),
     ('src/os/posix/own_stack.cpp', 'PageBytes', '_SC_PAGESIZE'): ('page_sysconf', "the own stack's guard, a whole "
@@ -576,10 +606,15 @@ PAGE_VERDICTS = {
     ('src/os/posix/addr_window.cpp', 'HeldRanges', '4096'): (NOT_PAGE, 'a /proc/self/maps line buffer (seam 4)'),
     ('src/os/posix/env.cpp', 'ExecutablePath', '4096'): (NOT_PAGE, "a path buffer (PATH_MAX's size)"),
     ('src/os/posix/running.cpp', 'ProgramsRunning', '4096'): (NOT_PAGE, 'a /proc link buffer (seam 4)'),
-    ('src/os/posix/process.cpp', 'ChildStart', '4096'): (NOT_PAGE, "a child's input cap: its comment says a pipe holds "
-                                                         'PIPE_BUF, at least 4096. Darwin\'s PIPE_BUF is 512 (from '
-                                                         'memory) while a pipe holds 16 KB or more, so the cap holds by '
-                                                         'the capacity, not by PIPE_BUF: to be read in M1-o'),
+    ('src/os/posix/process.cpp', 'ChildStart', '4096'): (NOT_PAGE, "a child's input cap, a pipe's capacity, not a "
+                                                         "page: Linux's comment says PIPE_BUF; the Darwin arm's says a "
+                                                         'pipe holds 16 KB there (from memory; PIPE_BUF is 512, measured '
+                                                         'in M0-c), which tools/platform_probe/m1/spawn_probe.cpp measures '
+                                                         '(M1-h)'),
+    ('src/os/posix/process.cpp', 'FixLoadAddress', '4096'): (NOT_PAGE, "a path buffer for _NSGetExecutablePath (M1-h)"),
+    ('src/hook/exe_host_posix.cpp', 'file', '0x4000'): ('page_16k', "kMacPage: Apple silicon's 16 KB page (M0-c, "
+                                                        'measured); PreInit commits .game and .pool to its edge, and '
+                                                        "CheckLayout reads the run's end back (M1-h)"),
     ('src/os/heap_arena.cpp', 'OpenAt', '0x1000'): ('page_4k_holds', 'a 4 KB-aligned base and size are accepted; Open '
                                                     'reserves and CommitTo commits by kGrain (64 KB), so every commit '
                                                     'is whole 16 KB pages'),

@@ -995,7 +995,8 @@ need to keep both." So the Win32 dialogs go in this stage, with no switch.
   script gave one, and ends with its exit code. It does this through the
   seam: `ChildSpec::own_output` is new (`os/process.h`; Windows: the
   process's standard handles, inherited, when stdout and stderr both go to
-  a file or a pipe; POSIX: nothing to do, the fork keeps them), and so are
+  a file or a pipe; POSIX: nothing to do, the fork keeps them, and on macOS `posix_spawn` keeps them too, since
+  wave M1 of the macOS round), and so are
   `OutputRedirected` and `AttachParentTerminal`. `tools/os_host` tests
   `own_output` with a relay on a pipe whose child is `os_tests_gui.exe`, the
   same tests built as a windowed program, because a console child finds its

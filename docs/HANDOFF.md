@@ -7,7 +7,8 @@ that name the two branches were corrected after the merges; no pull request is o
 is `v0.4.0-beta.4`, 2026-12-13 (`gh release list`). Rewritten on 2026-12-06; on 2026-12-14 this header, the
 paragraph, item 0 (new), item 5, item 7's achievements entry, "How to run things"' build line, "In flight" and
 "Waiting on someone else" were brought to `64ad7221`; items 1 to 4, 6 and 8 onward are as on 2026-12-08 but for
-lines found false.)
+lines found false. On 2026-12-17 item 5, item 6's S5 lines and the branch list under "In flight" were brought to
+wave M1 of the macOS round, on the branch `macos/m1-docs`.)
 [`STATUS.md`](STATUS.md) says where the project stands. This file is what to
 pick up, how, and the traps already paid for. It **points at evidence rather
 than restating it**.
@@ -219,11 +220,19 @@ without macOS, as the owner decided on 2026-12-07. The open issues are #109 (a r
    macOS refuses a `__PAGEZERO` below 4 GB, so it needs the based image ([`platform-probes.md`](platform-probes.md)),
    which every 64-bit build now is (item 1); the window probe passes there (stage A). The outline is
    [`macos-round.md`](macos-round.md) (PR #366, staged 2026-12-13): ARM64 only, Metal by SDL's GPU API, macOS 15 the
-   least version, Apple silicon alone to start; eighteen seams, seven proofs, waves M0 to M3, nine of eleven calls
-   open. **Wave M0 ran on 2026-12-14** on the branch `macos/m0-work` (merged as PR #369 the same day), on
+   least version, Apple silicon alone to start; eighteen seams, seven proofs, waves M0 to M3, all eleven calls
+   answered (the last nine on 2026-12-16, its section 6). **Wave M0 ran on 2026-12-14** on the branch `macos/m0-work` (merged as PR #369 the same day), on
    GitHub's `macos-15` runner and the desktop; its findings are in [`macos-round.md`](macos-round.md),
-   "Wave M0 as run" (among them the compile list, 844 of 859 files). The waves
-   after M0 wait for 1.0's turn. **macOS betas ship ad-hoc signed, not notarised** (stage D doc 7, call
+   "Wave M0 as run" (among them the compile list, 844 of 859 files). **Wave M1 was launched at the owner's word on
+   2026-12-17 and ran the same day** on the branch `macos/m1` (six units from `743af836`, merged at `4bd1b9c6`; not
+   merged to `main`; [`macos-round.md`](macos-round.md) "Wave M1 as run"): on GitHub's `macos-15` runner all 859
+   files compile, the player's launcher links and runs with no window, and the game links and starts as far as its stop
+   for the missing game data (runs 50057186757 and 50059129980). Nothing has drawn a frame, played a sound or run with
+   game data on a Mac. The committed Mac compile list is empty.
+   **Next: wave M2, the first run on the owner's Mac** with the owner's game data: the
+   launcher, a setup, the title, one route by hand, the three MSL forms, the present modes, the window on a 2x
+   display, `tools/os_host`'s two Mac arms ("Wave M1 as run", "What wave M1 leaves for M2"). It needs a Claude Code
+   session on that Mac (call 1) and is not launched. **macOS betas ship ad-hoc signed, not notarised** (stage D doc 7, call
    6); whether the window needs a hardened-runtime entitlement is not checked. The owner has a Mac to test on
    ([`sdl-gpu-s4-s5-round.md`](sdl-gpu-s4-s5-round.md) section 6, call 8). The release routine is
    [`releases/README.md`](releases/README.md). **What 1.0 holds** (stage D doc 7, call 6): the
@@ -240,11 +249,12 @@ without macOS, as the owner decided on 2026-12-07. The open issues are #109 (a r
    forced absent), 4 and 6. The look's grain under Vulkan on the RTX 3060 Ti is left at the owner's word (2026-11-30;
    DIV-0043 not amended). **S5 was never launched as a round; later rounds built its parts** (read 2026-12-14 from the tree and those
    rounds' docs, nothing run again): the build with no Direct3D 11 is the option `BOF3X_D3D11=OFF` (`CMakeLists.txt`,
-   the Android round's N0-d); S5a's 5B, the device asked for what is used, is the ARM64 round's A3-d
-   ([`macos-round.md`](macos-round.md) section 1); 5D and 5E, the MSL row (`src/render/shaders_msl.h`) and the GPU
+   the Android round's N0-d); S5a's 5B, the device asked for what is used, is in part the ARM64 round's A3-d (depth clamping declined, depth
+   clip on; 5B's format and largest-texture questions were never built, [`macos-round.md`](macos-round.md) 1.1,
+   corrected 2026-12-17); 5D and 5E, the MSL row (`src/render/shaders_msl.h`) and the GPU
    probe (`tools/platform_probe/gpu_probe.cpp`), are the macOS round's M0-g (PR #369). Of S5b, the first picture on
    each system, the Pi's is in the ARM64 round (item 4) and Android's in the Android round (item 5); the Mac's is the
-   macOS round's wave M1, not launched. The S4 and S5 round doc's own status line still says "staged and not
+   macOS round's wave M2, not launched (wave M1 put the MSL row in the game; nothing drawn). The S4 and S5 round doc's own status line still says "staged and not
    launched"; which of S5's twelve calls the later rounds answered is not checked. Found 2026-12-01 and not re-measured since:
    `quicksave_census.py check` had 783 objects with no rule (not in CI; its rules are behind the tree).
 
@@ -608,6 +618,9 @@ _Verified 2026-09-24; the disc-only, A/B/C, state-hash, WAV and save lines 2026-
   merged the same day as PRs #368 and #369 (the list was not run again after the merges); on `origin`, `arm64/pi-taskstack` (one commit, the Pi's own task-switch
   probe; not merged: the round kept A1-t's rewrite of the same file); local only: `gameplay/angel-tower-skip` (one
   commit, 2026-10-27, the Angel Tower skip measured and unexplained, IDEAS I32 P1; held, not for merge),
+  `macos/m1` (on `origin`; wave M1 of the macOS round, 2026-12-17) with its unit branches `macos/m1-o`, `-c`, `-a`,
+  `-h`, `-r`, `-l` (local, all merged into `macos/m1`), `macos/m1-gates` (the gate's, local) and `macos/m1-docs` (the wave's docs,
+  local);
   `docs/linux-laptop-catalog` (one commit, 2026-11-26, what only the Linux laptop can run; unpushed on purpose,
   offered when Linux checks come up), `render/vulkan-toggle-v0` (one commit, 2026-11-18, the V0 probe of DXVK
   against Microsoft's Direct3D 11 on Windows). Every other branch has nothing outside `main`, the branches of PRs

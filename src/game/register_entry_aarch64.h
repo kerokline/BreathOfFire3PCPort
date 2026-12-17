@@ -27,10 +27,15 @@
 // So an entry that forwards "every argument where it lies" keeps x0..x8 and
 // q0..q7 and sp, and may write x9..x17 freely.
 //
-// Symbols: ELF and the small code model (adrp + :lo12:), with the
-// definitions in the executable, as the x86-64 arms' RIP-relative loads
-// assume; BOF3_SYM's prefix is empty on aarch64 Linux. A Mach-O (macOS,
-// IDEAS I73) spells the page relocations @PAGE / @PAGEOFF: not written here.
+// Symbols: the small code model (adrp and the page offset), with the
+// definitions in the same linked image, as the x86-64 arms' RIP-relative
+// loads assume. The spelling is common/asm_name.h's BOF3_PAGE and
+// BOF3_PAGEOFF: `:lo12:` on ELF, where BOF3_SYM's prefix is empty, and
+// @PAGE / @PAGEOFF on Mach-O, where it is `_` (docs/macos-round.md 1.3, seam
+// 10). Apple's calling rule (seam 11) packs stack arguments by their size
+// and passes every variadic one on the stack; these entries forward the
+// stack untouched and none reads an argument from it, so it holds for them
+// (wave M0, M0-c).
 #pragma once
 
 #if defined(__aarch64__)
@@ -43,8 +48,8 @@
 // the target's, to the caller. x16 (IP0) is the scratch. The x86-64 arm's
 // `jmp *off+table(%rip)`.
 #define BOF3_A64_TABLE_JUMP(table)                                                                             \
-    "adrp x16, " BOF3_SYM(table) "\n\t"                                                                         \
-    "add x16, x16, :lo12:" BOF3_SYM(table) "\n\t"                                                               \
+    "adrp x16, " BOF3_PAGE(table) "\n\t"                                                                        \
+    "add x16, x16, " BOF3_PAGEOFF(table) "\n\t"                                                                 \
     "ldr x16, [x16, #%c0]\n\t"                                                                                  \
     "br x16"
 
@@ -63,8 +68,8 @@
 // the stack arguments are where the caller put them when the jump is made.
 // x9..x12 and x16 are the scratch.
 #define BOF3_A64_SCENARIO_CALL                                                                                 \
-    "adrp x10, " BOF3_SYM(Bof3_ImageAt) "\n\t"                                                                  \
-    "ldr x10, [x10, :lo12:" BOF3_SYM(Bof3_ImageAt) "]\n\t"                                                      \
+    "adrp x10, " BOF3_PAGE(Bof3_ImageAt) "\n\t"                                                                 \
+    "ldr x10, [x10, " BOF3_PAGEOFF(Bof3_ImageAt) "]\n\t"                                                        \
     "movz x11, #%c0\n\t"                                                                                        \
     "movk x11, #%c1, lsl #16\n\t"                                                                               \
     "ldrsb x9, [x10, x11]\n\t"               /* Cond_ByteFA, the chapter, sign-extended */                   \
@@ -73,8 +78,8 @@
     "movk x11, #%c3, lsl #16\n\t"                                                                               \
     "add x11, x10, x11\n\t"                                                                                     \
     "ldr w10, [x11, x9, lsl #2]\n\t"         /* the chapter's table, a 32-bit place */                        \
-    "adrp x12, " BOF3_SYM(Bof3_Window) "\n\t"                                                                   \
-    "ldr x12, [x12, :lo12:" BOF3_SYM(Bof3_Window) "]\n\t"                                                       \
+    "adrp x12, " BOF3_PAGE(Bof3_Window) "\n\t"                                                                  \
+    "ldr x12, [x12, " BOF3_PAGEOFF(Bof3_Window) "]\n\t"                                                         \
     "add x10, x10, x12\n\t"                  /* window + word */                                             \
     "ldr w9, [x10, x0, lsl #2]\n\t"          /* the entry's code word */                                      \
     "stp x29, x30, [sp, #-0xE0]!\n\t"                                                                           \

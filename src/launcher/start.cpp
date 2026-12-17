@@ -399,6 +399,16 @@ std::uint32_t StartGame(const std::wstring& program, const std::vector<std::wstr
     spec.args = args;
     spec.directory = game_dir;
     spec.suspended = while_suspended != nullptr;
+#if defined(__APPLE__)
+    // macOS (docs/macos-round.md seam 7, call 6): the game at the linker's
+    // address, slide 0, so that a quicksave loads EXACT in a later process.
+    // BOF3X_ASLR=1 keeps the random base, as the game's own start reads it.
+    {
+        wchar_t aslr[8] = {};
+        const std::uint32_t n = bof3::os::GetEnvW(L"BOF3X_ASLR", aslr, 8);
+        spec.fixed_address = !(n > 0 && n < 8 && aslr[0] == L'1');
+    }
+#endif
     bof3::os::Child child;
     std::uint32_t error = 0;
     if (!bof3::os::ChildStart(spec, &child, &error))

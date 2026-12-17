@@ -10,8 +10,10 @@
 // Windows compares names (case not counted), and FindWindowW for the class.
 // POSIX: the folders of /proc, each process's name (/proc/<id>/comm, which
 // holds the first 15 bytes of the program's file name; where `file` is longer,
-// the name /proc/<id>/exe links to settles it when it can be read). There is
-// no list of windows by class: WindowClassOpen refuses.
+// the name /proc/<id>/exe links to settles it when it can be read). macOS:
+// libproc's list (proc_listpids), each one's program file (proc_pidpath), or
+// its short name (proc_name) when the file is not given. There is no list of
+// windows by class: WindowClassOpen refuses.
 // Part of the operating-system seam (docs/linux-round.md, LB1): no Windows or
 // POSIX type appears here, and nothing logs or stops: the caller owns the
 // message (bof3::Fatal).

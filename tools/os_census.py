@@ -103,7 +103,7 @@ WIN_HEADER_CLASS = {
     'wincodec.h': 'process', 'objbase.h': 'process', 'objidl.h': 'process',
     'io.h': 'crt', 'malloc.h': 'crt',
 }
-INCLUDE = re.compile(r'^[ \t]*#[ \t]*include[ \t]*<([A-Za-z0-9_./]+)>', re.M)
+INCLUDE = re.compile(r'^[ \t]*#[ \t]*include[ \t]*<([A-Za-z0-9_./-]+)>', re.M)
 
 # ---- the API table ---------------------------------------------------------
 def _g(cls, group, names):
@@ -460,11 +460,11 @@ POSIX_HEADERS = {
     'unistd.h', 'fcntl.h', 'dlfcn.h', 'pthread.h', 'signal.h', 'ucontext.h', 'semaphore.h', 'link.h', 'poll.h',
     'dirent.h', 'termios.h', 'sched.h', 'execinfo.h', 'elf.h', 'spawn.h', 'pwd.h', 'grp.h', 'glob.h', 'syslog.h',
     'netdb.h', 'mntent.h', 'libgen.h', 'fnmatch.h', 'wordexp.h', 'utime.h', 'ftw.h', 'aio.h', 'mqueue.h',
+    'crt_externs.h',
 }
-POSIX_HEADER_PREFIXES = ('sys/', 'linux/', 'asm/', 'bits/', 'X11/', 'wayland-', 'alsa/', 'pulse/', 'pipewire/')
+POSIX_HEADER_PREFIXES = ('sys/', 'linux/', 'asm/', 'bits/', 'X11/', 'wayland-', 'alsa/', 'pulse/', 'pipewire/',
+                         'mach/', 'mach-o/')
 HEADERS_WAITING = {
-    'src/game/core/sound.cpp': ({'malloc.h'}, "the Windows C run time's header (os_census class crt); glibc has one"),
-    'src/game/platform/music.cpp': ({'malloc.h'}, "the Windows C run time's header (os_census class crt); glibc has one"),
     'src/game/platform/d_input.cpp': ({'dinput.h'}, 'DirectInput, under #ifdef _WIN32'),
     'src/game/platform/rdata_consts.cpp': ({'dinput.h'}, "DirectInput's constants, under #ifdef _WIN32"),
     'src/hook/exe_window_win32.cpp': ({'windows.h'}, "W: the based Windows build's first initialiser, compiled in that build alone (its #error)"),
@@ -478,6 +478,11 @@ HEADERS_WAITING = {
     'src/hook/stackwatch_win32.cpp': ({'windows.h', 'tlhelp32.h'}, 'W: linux_tree.py WINDOWS_ONLY'),
     'src/hook/crash_posix.cpp': ({'dlfcn.h', 'fcntl.h', 'link.h', 'semaphore.h', 'signal.h', 'sys/uio.h',
                                   'ucontext.h', 'unistd.h'}, "the fault catcher's POSIX half (crash_win32.cpp's counterpart)"),
+    'src/hook/crash_darwin.h': ({'mach-o/dyld.h', 'mach-o/loader.h', 'mach/mach.h', 'mach/mach_vm.h'},
+                                "the fault catcher's macOS images and memory read, crash_posix.cpp's Darwin arm alone (its #error)"),
+    'src/hook/exe_host_posix.cpp': ({'crt_externs.h', 'mach-o/dyld.h', 'mach-o/ldsyms.h', 'mach-o/loader.h'},
+                                    "dyld's images, the Mach header and the environment before main, under "
+                                    "#if defined(__APPLE__) (docs/macos-round.md seams 2 and 3)"),
     'src/launcher/launcher.cpp': ({'windows.h'}, 'W: the developer launcher, linux_tree.py SKIP'),
     'src/launcher/key_codes_check.cpp': ({'windows.h', 'dinput.h'}, "W: key_codes.h against the SDK's names, under #ifdef _WIN32"),
     'src/render/render_d3d11.cpp': ({'d3d11.h', 'd3dcompiler.h', 'dxgi.h'}, 'Direct3D 11: DXVK-native on Linux'),

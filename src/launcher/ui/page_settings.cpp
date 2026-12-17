@@ -54,7 +54,13 @@ struct Boxes {
 };
 Boxes g_boxes;
 
+#if defined(__APPLE__)
+// A Mac: one entry, Metal (config.h). An api= of another system is not in the
+// box: the entry shown is Metal, and the game is given Metal (ConfigApiPlayed).
+constexpr Api kApis[] = {Api::kMetal};
+#else
 constexpr Api kApis[] = {Api::kD3d11, Api::kD3d12, Api::kVulkan};
+#endif
 // The system is Windows: its file names are (page_sources.cpp's test).
 constexpr bool kWindowsNames = std::filesystem::path::preferred_separator == L'\\';
 
@@ -271,7 +277,13 @@ void SettingsOpen(Pages& p) {
     b.wide = cfg.wide >= 1 && cfg.wide <= 3 ? cfg.wide : 0;   // DIV-0041: the box's entry is the ini's wide=
     b.snap = cfg.snap;
     b.interp = cfg.interp;   // DIV-0230
+#if defined(__APPLE__)
+    b.api = 0;   // the box's index of cfg.api; an API not in the box shows the first entry
+    for (std::size_t i = 0; i < std::size(kApis); ++i)
+        if (kApis[i] == cfg.api) b.api = static_cast<int>(i);
+#else
     b.api = static_cast<int>(cfg.api);
+#endif
     b.show = cfg.show_launcher;
     p.preset = 0;
     for (std::size_t i = 0; i < std::size(kPresets); ++i)
@@ -411,10 +423,14 @@ void GraphicsPage(Pages& p) {
     Place(Dx(9), Dy(34));
     Size(Dx(320));
     const std::string def = ConfigApiLabel(b.api_default);
+#if defined(__APPLE__)
+    Label("The game draws the picture with this API.\nOn a Mac, Metal is the only API.");
+#else
     Label(("The game draws the picture with this API. " + def + " is the default.\n" +
            "Select a different API only if the picture is incorrect or slow.\n" +
            "If the game does not start after you change this setting, select " + def + ".")
               .c_str());
+#endif
     float y = 66;
     if (!kWindowsNames && BOF3X_D3D11) {   // a build with no Direct3D 11 has no DXVK (config.h)
         Place(Dx(9), Dy(y));
@@ -429,7 +445,11 @@ void GraphicsPage(Pages& p) {
     if (b.api_none) {
         Place(Dx(9), Dy(y));
         Size(Dx(320));
+#if defined(__APPLE__)
+        Label("Metal cannot start on this computer. The game tries Metal and stops.");
+#else
         Label("No graphics API can start on this computer. The game tries Direct3D 11 and stops.");
+#endif
         y += 12;
     } else if (!b.api_why[sel].empty()) {
         Place(Dx(9), Dy(y));

@@ -167,7 +167,23 @@ void RedRefresh() {
     }
 }
 
+#if defined(__APPLE__)
+// A Mac's keyboard calls Alt Option and has Command where Windows has its
+// Windows keys (DirectInput's 0xDB and 0xDC: input/key_sdl.cpp, SDL's GUI
+// keys). The cells show the Mac's names; bof3x.ini keeps input::KeyName's.
+std::string KeyText(int key) {
+    if (key < 0) return kNone;
+    switch (key) {
+    case 0x38: return "LOption";
+    case 0xB8: return "ROption";
+    case 0xDB: return "LCommand";
+    case 0xDC: return "RCommand";
+    default: return input::KeyName(key);
+    }
+}
+#else
 std::string KeyText(int key) { return key < 0 ? kNone : input::KeyName(key); }
+#endif
 
 std::string PadText(int pad) {
     return pad < 0 || pad >= static_cast<int>(input::PadInput::kCount) ? kNone : input::PadInputs()[pad].label;
@@ -397,7 +413,11 @@ void CapturePage(Pages& p) {
         case CaptureTake::kCancel:
             return Done(p);
         case CaptureTake::kRefused:
+#if defined(__APPLE__)
+            b.prompt = "The game does not get F10 or Option. Press a different key or a pad button.";
+#else
             b.prompt = "The game does not get F10 or Alt. Press a different key or a pad button.";
+#endif
             continue;
         case CaptureTake::kKey:
             if (fn) b.fk.key[b.row] = number;

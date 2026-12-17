@@ -24,7 +24,7 @@
 #include "os/os.h"
 #include "render/live_look.h"
 
-#if defined(__ANDROID__)
+#if defined(__ANDROID__) || defined(__APPLE__)
 #include "common/home.h"
 #endif
 
@@ -404,7 +404,7 @@ bool DefaultKind(Kind k) {
 // The file beside the game program, where the launcher reads and writes it
 // (on Android the home, as the start reads it there).
 std::filesystem::path IniPath() {
-#if defined(__ANDROID__)
+#if defined(__ANDROID__) || defined(__APPLE__)   // macOS: bof3x.app is not written to (common/home.h)
     return std::filesystem::path(bof3x::HomeDir()) / "bof3x.ini";
 #else
     std::string self;

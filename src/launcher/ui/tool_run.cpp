@@ -5,6 +5,9 @@
 #include "launcher/ui/ui.h"
 
 #include "os/env.h"
+#if defined(__APPLE__)
+#include "common/home.h"   // HomeDir: the folder for Python's compiled files (AddPycachePrefix)
+#endif
 #include "os/event.h"
 #include "os/process.h"
 #include "os/text.h"
@@ -96,6 +99,43 @@ std::wstring LauncherDir() {
     return DirOf(bof3::os::ToWide(self.c_str()));
 }
 
+#if defined(__APPLE__)
+std::wstring LauncherDataDir() {
+    const std::wstring dir = LauncherDir();
+    // <name>.app/Contents/MacOS: the bundle's Contents/Resources. The names are
+    // the bundle's own and are compared as they are spelled in every bundle.
+    const std::wstring contents = DirOf(dir), app = DirOf(contents);
+    const auto ends = [](const std::wstring& s, const std::wstring& tail) {
+        return s.size() >= tail.size() && s.compare(s.size() - tail.size(), tail.size(), tail) == 0;
+    };
+    if (ends(dir, L"/Contents/MacOS") && ends(app, L".app")) return contents + L"/Resources";
+    return dir;
+}
+
+bool LauncherInBundle() { return LauncherDataDir() != LauncherDir(); }
+
+// Python writes each module's compiled form beside it (__pycache__), and in
+// bof3x.app that is runtime/tools inside the bundle: a file added to a signed
+// bundle breaks its signature. So a child started from the bundle gets
+// PYTHONPYCACHEPREFIX, a folder in the home (common/home.h: on a Mac
+// ~/Library/Application Support/bof3x unless BOF3X_HOME or RECOMPLAUNCHER_DATA
+// names another), where Python keeps the compiled files in place of
+// __pycache__. Not PYTHONDONTWRITEBYTECODE: with it every start compiles the
+// importer's modules again, and a setup starts Python many times. Python reads
+// the variable since 3.8. A value the environment or the caller already gives
+// wins. A plain folder is a build or a copy of one, which may be written to:
+// nothing is added there, as on Linux.
+static void AddPycachePrefix(ToolEnv& env) {
+    if (!LauncherInBundle()) return;
+    if (bof3::os::GetEnvW(L"PYTHONPYCACHEPREFIX", nullptr, 0) > 0) return;
+    for (const auto& [name, value] : env)
+        if (name == L"PYTHONPYCACHEPREFIX") return;
+    const std::wstring home = bof3x::HomeDir();
+    if (home.empty()) return;   // no home: the child writes nothing of it, and Python's own default stands
+    env.push_back({L"PYTHONPYCACHEPREFIX", home + L"/python-cache"});
+}
+#endif
+
 std::wstring FindProgram(const std::wstring& name) {
     std::vector<std::wstring> dirs;
     dirs.push_back(LauncherDir());
@@ -111,6 +151,13 @@ std::wstring FindProgram(const std::wstring& name) {
         if (!dir.empty()) dirs.push_back(dir);
         from = end + 1;
     }
+#if defined(__APPLE__)
+    // A program that the Finder starts gets a short PATH, without the folders
+    // that the package managers put their programs in (from memory: launchd's
+    // /usr/bin:/bin:/usr/sbin:/sbin). Homebrew on Apple silicon, Homebrew on
+    // an Intel Mac (and a program installed by hand), MacPorts.
+    for (const wchar_t* dir : {L"/opt/homebrew/bin", L"/usr/local/bin", L"/opt/local/bin"}) dirs.push_back(dir);
+#endif
     for (std::wstring dir : dirs) {
         if (dir.empty()) continue;
         while (dir.size() > 1 && (dir.back() == L'\\' || dir.back() == L'/')) dir.pop_back();
@@ -125,7 +172,14 @@ std::wstring FindProgram(const std::wstring& name) {
 
 Runtime FindRuntime() {
     Runtime rt;
+#if defined(__APPLE__)
+    // In bof3x.app the release's runtime/ is in Contents/Resources; in a plain
+    // folder it is beside the launcher, as on Linux.
+    const std::wstring dir = LauncherDataDir();
+    const bool bundle = LauncherInBundle();
+#else
     const std::wstring dir = LauncherDir();
+#endif
     const std::wstring env_python = EnvString(L"BOF3X_PYTHON");
     const std::wstring bundled_script = dir + ToolSep(L"\\runtime\\tools\\importer.py");
     if (IsFile(bundled_script)) {
@@ -138,7 +192,15 @@ Runtime FindRuntime() {
         // README, and without one the system's python3 on PATH, with the
         // packages of requirements.txt installed by the system. Windows'
         // zip always holds runtime\python\python.exe; nothing changes there.
+#if defined(__APPLE__)
+        // The app holds its own Python with the packages (docs/macos-round.md,
+        // call 7): no other Python is tried for it. The python3 of a new Mac
+        // is a stand-in that asks to install Apple's command-line tools (from
+        // memory). A plain folder is a build or a copy of one: as on Linux.
+        if (!bundle && env_python.empty() && !IsFile(rt.python)) rt.python = FindProgram(L"python3");
+#else
         if (!kWindowsNames && env_python.empty() && !IsFile(rt.python)) rt.python = FindProgram(L"python3");
+#endif
     } else {
         std::wstring up = dir;
         for (int i = 0; i < 4 && !up.empty(); ++i) {
@@ -152,6 +214,15 @@ Runtime FindRuntime() {
         }
         rt.python = !env_python.empty() ? env_python : FindProgram(kWindowsNames ? L"python.exe" : L"python3");
     }
+#if defined(__APPLE__)
+    if (bundle && rt.script.empty())
+        rt.error = L"The importer is missing (" + dir + L"/runtime/tools/importer.py). The app is not complete. "
+                   L"Download the app again.";
+    else if (bundle && (rt.python.empty() || !IsFile(rt.python)))
+        rt.error = L"The importer cannot find Python (" + rt.python + L"). The app is not complete. "
+                   L"Download the app again.";
+    else
+#endif
     if (rt.script.empty())
         rt.error = L"The importer is missing (" + ToolSep(L"runtime\\tools\\importer.py") +
                    L"). Extract all files of the release, not only the launcher.";
@@ -289,6 +360,9 @@ bool StartChild(const Runtime& rt, const std::wstring& script, const std::vector
     spec.args.insert(spec.args.end(), args.begin(), args.end());
     spec.directory = directory;
     spec.env = env;
+#if defined(__APPLE__)
+    AddPycachePrefix(spec.env);
+#endif
     spec.capture = true;
     spec.no_window = true;
     std::uint32_t why = 0;
@@ -337,6 +411,9 @@ bool ToolRun::StartProgram(const std::wstring& program, const std::vector<std::w
     spec.args = args;
     spec.directory = directory;
     spec.env = env;
+#if defined(__APPLE__)
+    AddPycachePrefix(spec.env);
+#endif
     spec.capture = true;
     spec.no_window = true;
     spec.input = input;
@@ -425,10 +502,17 @@ bool ToolSamePath(const std::wstring& a, const std::wstring& b) {
     };
     std::wstring x = full(a), y = full(b);
     if (x.empty()) return false;
+#if defined(__APPLE__)
+    // A Mac's file system does not count case by default (measured on the
+    // macos-15 runner, docs/macos-round.md section 7: `dat` finds `DAT`).
+    for (wchar_t& c : x) c = static_cast<wchar_t>(std::towupper(c));
+    for (wchar_t& c : y) c = static_cast<wchar_t>(std::towupper(c));
+#else
     if (kWindowsNames) {
         for (wchar_t& c : x) c = static_cast<wchar_t>(std::towupper(c));
         for (wchar_t& c : y) c = static_cast<wchar_t>(std::towupper(c));
     }
+#endif
     return x == y;
 }
 

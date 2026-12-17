@@ -16,6 +16,9 @@
 #if defined(__ANDROID__)
 #include "os/android.h"
 #endif
+#if defined(__APPLE__)
+#include "common/home.h"
+#endif
 
 #if defined(__ANDROID__)
 #include <android/log.h>
@@ -223,6 +226,15 @@ void LogOpen(void* dll_module) {
     std::filesystem::path path = os::PathOfUtf8(home);
     if (path.empty()) return;
     path /= "bof3x.log";
+#elif defined(__APPLE__)
+    // macOS (docs/macos-round.md seam 15; docs/recomplauncher-round.md W.3,
+    // item 5): the program is in bof3x.app, which is not written to. The log
+    // is bof3x.log in the home (common/home.h HomeDir: no Fatal and no Log on
+    // its way, so a Fatal can open the log through here).
+    (void)dll_module;
+    const std::wstring home = bof3x::HomeDir();
+    if (home.empty()) return;
+    const std::filesystem::path path = std::filesystem::path(home) / L"bof3x.log";
 #else
     std::string utf8;
     if (!os::ModulePath(dll_module, &utf8) || utf8.size() < 4) return;
