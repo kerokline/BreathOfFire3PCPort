@@ -228,8 +228,8 @@ without macOS, as the owner decided on 2026-12-07. The open issues are #109 (a r
    merged to `main`; [`macos-round.md`](macos-round.md) "Wave M1 as run"): on GitHub's `macos-15` runner all 859
    files compile, the player's launcher links and runs with no window, and the game links and starts as far as its stop
    for the missing game data (runs 50057186757 and 50059129980). Nothing has drawn a frame, played a sound or run with
-   game data on a Mac. Open at the merge: the committed Mac compile list still holds M0's 15 rows, and what the game's
-   stop waits on (that doc). **Next: wave M2, the first run on the owner's Mac** with the owner's game data: the
+   game data on a Mac. The committed Mac compile list is empty.
+   **Next: wave M2, the first run on the owner's Mac** with the owner's game data: the
    launcher, a setup, the title, one route by hand, the three MSL forms, the present modes, the window on a 2x
    display, `tools/os_host`'s two Mac arms ("Wave M1 as run", "What wave M1 leaves for M2"). It needs a Claude Code
    session on that Mac (call 1) and is not launched. **macOS betas ship ad-hoc signed, not notarised** (stage D doc 7, call

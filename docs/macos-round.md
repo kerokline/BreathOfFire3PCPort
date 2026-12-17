@@ -523,11 +523,14 @@ log's order:
 
 The process did not end after its `FATAL` line: the script's 120 s limit
 ended it (exit 142, `SIGALRM`).
-**Open (run 50062142153 was running when this was written):** what it
-waited on. The reading is that `Fatal`'s message box waited for a click that
-no one makes on a runner; not confirmed. The run samples the stacks after
-15 s, and runs the same stop again with `BOF3X_SELFTEST_ONLY=1` (no box),
-which should end with exit 3. *Result: not yet written.*
+It waited on `Fatal`'s message box, which no one clicks on a runner (run
+50066533647, the game alone in a folder): `sample` after 15 s has the main
+thread in `Fatal`, `SDL_ShowSimpleMessageBox`, `-[NSAlert runModal]` and
+AppKit's event loop, all of it on our placed stack. The same stop with
+`BOF3X_SELFTEST_ONLY=1` (no box) ends with exit 3. With `bof3x-launcher`
+beside it, a game that no launcher started hands over to it and ends 0, as on
+the other systems (run 50062142153, the full job on the merged tip: every
+step passed).
 
 **M1-o, the OS layer (seams 3, 4, 5, 6, 13, 14; `macos/m1-o` to `6c216692`).**
 - *Decision: Darwin arms in `src/os/posix`, no `src/os/darwin` folder.*
