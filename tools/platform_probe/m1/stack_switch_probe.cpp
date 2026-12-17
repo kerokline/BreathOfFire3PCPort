@@ -30,6 +30,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <initializer_list>
 #include <stdexcept>
 #include <string>
 
@@ -208,11 +209,20 @@ void OnPlaced(void*) {
 }
 
 // ---- the guard, in a child ----
-void OnGuard(int sig) {
-    char m[64];
-    const int n = std::snprintf(m, sizeof m, "guard signal %d\n", sig);
-    (void)!write(1, m, static_cast<std::size_t>(n));
-    _exit(sig == SIGSEGV ? 11 : sig == SIGBUS ? 10 : 1);
+// The child's handler writes one line into a pipe the parent reads: the
+// signal, si_code, si_addr, the handler's sp and whether it lies on the
+// alternate stack the child had. Then the child ends with 100 + the signal.
+int g_guard_pipe = -1;
+char* g_child_alt_lo;
+char* g_child_alt_hi;
+void OnGuard(int sig, siginfo_t* info, void*) {
+    char* const sp = Sp();
+    char m[200];
+    const int n = std::snprintf(m, sizeof m, "handler: signal %d si_code %d si_addr %p, its sp %p (%s)", sig, info->si_code,
+                                info->si_addr, static_cast<void*>(sp),
+                                sp >= g_child_alt_lo && sp < g_child_alt_hi ? "on the alternate stack" : "NOT on the alternate stack");
+    (void)!write(g_guard_pipe, m, static_cast<std::size_t>(n));
+    _exit(100 + sig);
 }
 volatile unsigned g_deep_stop = 0xFFFFFFFFu;   // never reached: the guard ends it
 __attribute__((noinline)) unsigned Deep(unsigned n) {
@@ -222,6 +232,67 @@ __attribute__((noinline)) unsigned Deep(unsigned n) {
     return Deep(n + 1) + pad[0];
 }
 void OnGuardRun(void*) { std::printf("%u\n", Deep(0)); }
+
+enum class Overrun { PlacedInherited, PlacedAltAgain, ReadGuard };
+
+// One child: `how` says what it does. Returns the signal the handler took
+// (0: none), with the wait status, the child's alternate stack as it found it
+// after fork and the handler's line in `detail`.
+int GuardChild(Overrun how, char* guard_lo, char* guard_hi, std::string* detail) {
+    int fds[2];
+    if (pipe(fds) != 0) {
+        *detail = Fmt("pipe: %s", std::strerror(errno));
+        return 0;
+    }
+    std::fflush(stdout);
+    const pid_t child = fork();
+    if (child == 0) {
+        close(fds[0]);
+        g_guard_pipe = fds[1];
+        stack_t now{};
+        sigaltstack(nullptr, &now);
+        char m[160];
+        int n = std::snprintf(m, sizeof m, "after fork the alternate stack is %p +0x%zx flags 0x%x; ", now.ss_sp,
+                              static_cast<std::size_t>(now.ss_size), static_cast<unsigned>(now.ss_flags));
+        (void)!write(g_guard_pipe, m, static_cast<std::size_t>(n));
+        g_child_alt_lo = static_cast<char*>(now.ss_sp);
+        g_child_alt_hi = g_child_alt_lo + now.ss_size;
+        if (how == Overrun::PlacedAltAgain) {
+            stack_t ss{};
+            ss.ss_sp = std::malloc(kAlt);
+            ss.ss_size = kAlt;
+            const int e = sigaltstack(&ss, nullptr);
+            g_child_alt_lo = static_cast<char*>(ss.ss_sp);
+            g_child_alt_hi = g_child_alt_lo + kAlt;
+            n = std::snprintf(m, sizeof m, "set again: %p +0x%zx (%s); ", ss.ss_sp, kAlt, e == 0 ? "ok" : std::strerror(errno));
+            (void)!write(g_guard_pipe, m, static_cast<std::size_t>(n));
+        }
+        struct sigaction sa{};
+        sa.sa_sigaction = &OnGuard;
+        sa.sa_flags = SA_ONSTACK | SA_SIGINFO;
+        sigemptyset(&sa.sa_mask);
+        for (int sig : {SIGSEGV, SIGBUS, SIGILL, SIGTRAP, SIGABRT}) sigaction(sig, &sa, nullptr);
+        if (how == Overrun::ReadGuard) {
+            const unsigned char v = *reinterpret_cast<volatile unsigned char*>(guard_hi - 1);
+            _exit(v == 0 ? 3 : 4);
+        }
+        bof3::os::RunOnPlacedStack(guard_hi, g_pl_hi, &OnGuardRun, nullptr);
+        _exit(2);
+    }
+    close(fds[1]);
+    int status = 0;
+    waitpid(child, &status, 0);
+    char text[512] = {};
+    std::size_t got = 0;
+    for (ssize_t r; got < sizeof text - 1 && (r = read(fds[0], text + got, sizeof text - 1 - got)) > 0;) got += static_cast<std::size_t>(r);
+    close(fds[0]);
+    *detail = Fmt("status 0x%x: %s; guard %p..%p; %s", static_cast<unsigned>(status),
+                  WIFEXITED(status) ? Fmt("exited %d", WEXITSTATUS(status)).c_str()
+                  : WIFSIGNALED(status) ? Fmt("killed by signal %d (%s)", WTERMSIG(status), strsignal(WTERMSIG(status))).c_str()
+                                        : "neither exited nor killed",
+                  static_cast<void*>(guard_lo), static_cast<void*>(guard_hi), got ? text : "(the child wrote nothing)");
+    return WIFEXITED(status) && WEXITSTATUS(status) > 100 ? WEXITSTATUS(status) - 100 : 0;
+}
 
 }  // namespace
 
@@ -258,23 +329,18 @@ int main() {
 #endif
 
         // The overrun: a child recurses on the placed stack into its guard.
-        std::fflush(stdout);
-        const pid_t child = fork();
-        if (child == 0) {
-            struct sigaction sa{};
-            sa.sa_handler = &OnGuard;
-            sa.sa_flags = SA_ONSTACK;
-            sigemptyset(&sa.sa_mask);
-            sigaction(SIGSEGV, &sa, nullptr);
-            sigaction(SIGBUS, &sa, nullptr);
-            bof3::os::RunOnPlacedStack(g_pl_lo, g_pl_hi, &OnGuardRun, nullptr);
-            _exit(2);
-        }
-        int status = 0;
-        waitpid(child, &status, 0);
-        const int code = WIFEXITED(status) ? WEXITSTATUS(status) : -1;
-        Line(true, code == 10 || code == 11, "placed stack: an overrun into its guard page, in a child",
-             Fmt("exit %d (%s)", code, code == 10 ? "SIGBUS" : code == 11 ? "SIGSEGV" : "neither"));
+        // Three children: a read of the guard from the thread's own stack
+        // (the handler and the signal with no switch), the overrun with the
+        // alternate stack fork left, and the overrun with it set again in the
+        // child. The last is the game's case (no fork after the crash
+        // catcher sets its stack), and the one counted.
+        std::string d;
+        int sig = GuardChild(Overrun::ReadGuard, map, map + page, &d);
+        Line(false, true, "guard: a read of it from the thread's stack, in a child", d);
+        sig = GuardChild(Overrun::PlacedInherited, map, map + page, &d);
+        Line(false, true, "placed stack: an overrun into its guard, alternate stack as fork left it", d);
+        sig = GuardChild(Overrun::PlacedAltAgain, map, map + page, &d);
+        Line(true, sig == SIGSEGV || sig == SIGBUS, "placed stack: an overrun into its guard page, in a child", d);
     }
 
     std::printf("result: %s (%d counted lines failed)\n", g_failed ? "FAILED" : "ok", g_failed);
