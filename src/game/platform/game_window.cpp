@@ -622,10 +622,12 @@ bool Pump() {
     return !quit;
 }
 
-// DIV-0032: F8's half - the window's style and placement follow
-// Cfg_Fullscreen; the display objects stay.
-void ApplyMode() {
-    if (!g_on) return win32::ApplyMode(Game_Hwnd.Value());
+namespace {
+
+// ApplyMode's SDL half, on the pump's stack: SDL_SetWindowFullscreen and
+// SDL_SyncWindow run the system's window calls and pump its events, and the
+// loop's room does not bound their depth (D444).
+void ApplyModeSdl() {
     Rect r;
     if (Cfg_Fullscreen) {
         if (!(SDL_GetWindowFlags(g_window) & SDL_WINDOW_FULLSCREEN)) NoteWindowedRect(OuterNow(), false);
@@ -643,9 +645,18 @@ void ApplyMode() {
               r.right - r.left, r.bottom - r.top);
 }
 
+}  // namespace
+
+// DIV-0032: F8's half - the window's style and placement follow
+// Cfg_Fullscreen; the display objects stay.
+void ApplyMode() {
+    if (!g_on) return win32::ApplyMode(Game_Hwnd.Value());
+    pump_stack::On([] { ApplyModeSdl(); });
+}
+
 void ShowPointer(bool show) {
     if (!g_on) return win32::ShowPointer(show);
-    native::ShowPointer(show);
+    pump_stack::On([show] { native::ShowPointer(show); });   // D444: with F8, from the loop
 }
 
 bool ClientSize(void* window, unsigned* width, unsigned* height) {
