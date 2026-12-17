@@ -932,6 +932,27 @@ sound goes to the dummy driver. `title_timeline`: 11 frozen shots, done at
 shots identical, the last on "You won the battle!". `abc_run.py` and
 `attract_run.py` were not tried.
 
+**Control runs: the ten routes twice on the Mac (2026-12-17, `a1b5691c`,
+`bof3x` sha256 `43cb4ff0f2dffb0b...`).** `input_run.py --host mac
+--only-slot0 --minutes 40`, `BOF3X_OPT=none BOF3X_LAYERING=0 BOF3X_SCALE=2`,
+`tools/statehash_skip.txt` (179 ranges, list hash `AFD29A9A` in every
+file), no language, the `home` install (`orig6`'s three discs), Metal, a
+window (unfocused), dummy sound. Every run ended `done`, with no `CRASH` or
+`FATAL` line. `statehash.py diff` of pass a against pass b:
+- **Identical, 9 of 10:** field_menu (1,409 ticks), menu_screens (1,729),
+  combat (2,561), dragonTransform (4,289), cutsceneAndNue (7,361),
+  whelpBoss (13,121; 7 min 30 s here, 12 min 52 s on the Pi),
+  worldMapAndAreaTransition (2,113), caughFish (3,841),
+  masterAndManillo (5,505).
+- **shop:** 9 pages differ on ticks 2728..2771, identical before and on
+  every tick after (3,137 compared): the DIV-0201 jingle window of
+  `state-hash.md` 6 (the laptop 2712, the desktop 2713, the Pi 2672).
+
+So the Mac's own runs repeat, and the 2x display does not move the hash.
+The files are on the Mac in `~/bof3x-runs/m2/hash/`, and with the
+desktop's result sets. Proof 1 itself (against `linux-narrow`) is open:
+the references are not on the Mac.
+
 **Not done in M2 so far:** the choice of MSL form (the look's route against
 the Linux shots), `launcher_host`'s Mac arms,
 `WindowedRect` on this 2x display, and a look at the windows on the screen
