@@ -6207,22 +6207,22 @@ site	src/game/sound_rest_callees.h	55	sizeof_ptr	-	live	sizeof(void*)	-	static_a
 site	src/game/sound_rest_callees.h	55	sizeof_ptr	-	live	sizeof(void*)	-	static_assert(offsetof(Callees, halt) == 2 * sizeof(void*) && offsetof(Callees, resume) == 3 * sizeof(void*) &&
 site	src/game/sound_rest_callees.h	56	sizeof_ptr	-	live	sizeof(void*)	-	offsetof(Callees, music_playing) == 4 * sizeof(void*),
 site	src/game/task_switch.h	52	width_if	asm_pair	live	-	#if defined(__i386__)	#if defined(__i386__)
-site	src/game/task_switch_aarch64.h	160	uintptr	-	live	std::uintptr_t	-	extern " " [[noreturn]] void __cdecl TaskSched_StackOutsideWindow(std::uintptr_t sp) {
-site	src/game/task_switch_aarch64.h	164	long	l	live	long	-	static_cast<unsigned long long>(sp), static_cast<unsigned long long>(bof3::image::g_window),
-site	src/game/task_switch_aarch64.h	164	long	l	live	long	-	static_cast<unsigned long long>(sp), static_cast<unsigned long long>(bof3::image::g_window),
-site	src/game/task_switch_aarch64.h	165	long	l	live	long	-	static_cast<unsigned long long>(bof3::image::g_window) + 0x100000000ull);
-site	src/game/task_switch_aarch64.h	174	naked	-	live	Task_RunAll	-	extern " " __attribute__((naked)) void __cdecl Task_RunAll(void) {
-site	src/game/task_switch_aarch64.h	175	asm	other	live	(empty)	-	asm(BOF3_TASK_BTI
-site	src/game/task_switch_aarch64.h	217	naked	-	live	Task_BackToScheduler	-	extern " " __attribute__((naked)) void __cdecl Task_BackToScheduler(void) {
-site	src/game/task_switch_aarch64.h	218	asm	other	live	(empty)	-	asm(BOF3_TASK_BTI
-site	src/game/task_switch_aarch64.h	234	naked	-	live	Task_SetStackBase	-	extern " " __attribute__((naked)) void __cdecl Task_SetStackBase(void) {
-site	src/game/task_switch_aarch64.h	235	asm	other	live	(empty)	-	asm(BOF3_TASK_BTI
-site	src/game/task_switch_aarch64.h	292	naked	-	live	Task_Sleep	-	extern " " __attribute__((naked)) void __cdecl Task_Sleep(int) {
-site	src/game/task_switch_aarch64.h	293	asm	other	live	(empty)	-	asm(BOF3_TASK_BTI
-site	src/game/task_switch_aarch64.h	318	naked	-	live	Task_Restart	-	extern " " __attribute__((naked)) void __cdecl Task_Restart(void*) {
-site	src/game/task_switch_aarch64.h	319	asm	other	live	(empty)	-	asm(BOF3_TASK_BTI
-site	src/game/task_switch_aarch64.h	352	naked	-	live	Task_Exit	-	extern " " __attribute__((naked)) void __cdecl Task_Exit(void) {
-site	src/game/task_switch_aarch64.h	353	asm	other	live	(empty)	-	asm(BOF3_TASK_BTI
+site	src/game/task_switch_aarch64.h	182	uintptr	-	live	std::uintptr_t	-	extern " " [[noreturn]] void __cdecl TaskSched_StackOutsideWindow(std::uintptr_t sp) {
+site	src/game/task_switch_aarch64.h	186	long	l	live	long	-	static_cast<unsigned long long>(sp), static_cast<unsigned long long>(bof3::image::g_window),
+site	src/game/task_switch_aarch64.h	186	long	l	live	long	-	static_cast<unsigned long long>(sp), static_cast<unsigned long long>(bof3::image::g_window),
+site	src/game/task_switch_aarch64.h	187	long	l	live	long	-	static_cast<unsigned long long>(bof3::image::g_window) + 0x100000000ull);
+site	src/game/task_switch_aarch64.h	196	naked	-	live	Task_RunAll	-	extern " " __attribute__((naked)) void __cdecl Task_RunAll(void) {
+site	src/game/task_switch_aarch64.h	197	asm	other	live	(empty)	-	asm(BOF3_TASK_BTI
+site	src/game/task_switch_aarch64.h	239	naked	-	live	Task_BackToScheduler	-	extern " " __attribute__((naked)) void __cdecl Task_BackToScheduler(void) {
+site	src/game/task_switch_aarch64.h	240	asm	other	live	(empty)	-	asm(BOF3_TASK_BTI
+site	src/game/task_switch_aarch64.h	256	naked	-	live	Task_SetStackBase	-	extern " " __attribute__((naked)) void __cdecl Task_SetStackBase(void) {
+site	src/game/task_switch_aarch64.h	257	asm	other	live	(empty)	-	asm(BOF3_TASK_BTI
+site	src/game/task_switch_aarch64.h	314	naked	-	live	Task_Sleep	-	extern " " __attribute__((naked)) void __cdecl Task_Sleep(int) {
+site	src/game/task_switch_aarch64.h	315	asm	other	live	(empty)	-	asm(BOF3_TASK_BTI
+site	src/game/task_switch_aarch64.h	340	naked	-	live	Task_Restart	-	extern " " __attribute__((naked)) void __cdecl Task_Restart(void*) {
+site	src/game/task_switch_aarch64.h	341	asm	other	live	(empty)	-	asm(BOF3_TASK_BTI
+site	src/game/task_switch_aarch64.h	374	naked	-	live	Task_Exit	-	extern " " __attribute__((naked)) void __cdecl Task_Exit(void) {
+site	src/game/task_switch_aarch64.h	375	asm	other	live	(empty)	-	asm(BOF3_TASK_BTI
 site	src/game/task_switch_i686.h	61	naked	-	live	Task_RunAll	-	extern " " __attribute__((naked)) void __cdecl Task_RunAll(void) {
 site	src/game/task_switch_i686.h	62	asm	stack	live	pushl %%ebx	movl pushl	asm("pushl %%ebx\n\t"
 site	src/game/task_switch_i686.h	112	naked	-	live	Task_BackToScheduler	-	extern " " __attribute__((naked)) void __cdecl Task_BackToScheduler(void) {
@@ -7601,16 +7601,20 @@ site	src/os/posix/module.cpp	70	uintptr	-	live	std::uintptr_t	-	std::uintptr_t a
 site	src/os/posix/module.cpp	76	ptr_overlay	unread	live	data	NoteSearch	auto* s = static_cast<NoteSearch*>(data);
 site	src/os/posix/module.cpp	115	uintptr	-	live	std::uintptr_t	-	NoteSearch s{reinterpret_cast<std::uintptr_t>(inside), hex, false};
 site	src/os/posix/named_event.cpp	99	long	l	live	long	-	until.tv_nsec += static_cast<long>(ms % 1000) * 1000000L;
-site	src/os/posix/own_stack.cpp	110	long	l	live	long	-	const long page = sysconf(_SC_PAGESIZE);
-site	src/os/posix/own_stack.cpp	240	asm	other	live	(empty)	-	asm(R"(
-site	src/os/posix/own_stack.cpp	313	asm	other	live	(empty)	-	asm(R"(
-site	src/os/posix/own_stack.cpp	387	uintptr	-	live	std::uintptr_t	-	if (reinterpret_cast<std::uintptr_t>(top) % 16 != 0) std::abort();
-site	src/os/posix/placed.cpp	30	width_if	asm_pair	live	-	#if !defined(__i386__) && !defined(__x86_64__) && !defined(__aarch64__)	#if !defined(__i386__) && !defined(__x86_64__) && !defined(__aarch64__)
-site	src/os/posix/placed.cpp	50	ptr_overlay	unread	live	run	Run	Run* const r = static_cast<Run*>(run);
-site	src/os/posix/placed.cpp	127	uintptr	-	live	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi) {
-site	src/os/posix/placed.cpp	127	uintptr	-	live	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi) {
-site	src/os/posix/placed.cpp	133	long	l	live	long	-	unsigned long long a = 0, b = 0;
-site	src/os/posix/stack_switch.h	26	width_if	asm_pair	live	-	#if !defined(__aarch64__) && !defined(__x86_64__)	#if !defined(__aarch64__) && !defined(__x86_64__)
+site	src/os/posix/own_stack.cpp	130	long	l	live	long	-	const long page = sysconf(_SC_PAGESIZE);
+site	src/os/posix/own_stack.cpp	270	asm	other	live	(empty)	-	asm(".text\n\t"
+site	src/os/posix/own_stack.cpp	340	asm	other	live	(empty)	-	asm(".text\n\t"
+site	src/os/posix/own_stack.cpp	411	uintptr	-	live	std::uintptr_t	-	if (reinterpret_cast<std::uintptr_t>(top) % 16 != 0) std::abort();
+site	src/os/posix/placed.cpp	53	width_if	asm_pair	live	-	#if !defined(__i386__) && !defined(__x86_64__) && !defined(__aarch64__)	#if !defined(__i386__) && !defined(__x86_64__) && !defined(__aarch64__)
+site	src/os/posix/placed.cpp	73	ptr_overlay	unread	live	run	Run	Run* const r = static_cast<Run*>(run);
+site	src/os/posix/placed.cpp	93	ptr_overlay	unread	live	run	Run	Run* const r = static_cast<Run*>(run);
+site	src/os/posix/placed.cpp	156	uintptr	-	live	std::uintptr_t	-	if (reinterpret_cast<std::uintptr_t>(base) % 16 != 0 || static_cast<std::size_t>(static_cast<char*>(base) - static_cast<char*>(limit)) < 256) {
+site	src/os/posix/placed.cpp	185	uintptr	-	live	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi) {
+site	src/os/posix/placed.cpp	185	uintptr	-	live	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi) {
+site	src/os/posix/placed.cpp	203	long	l	live	long	-	std::snprintf(line, sizeof line, " ", static_cast<unsigned long long>(at),
+site	src/os/posix/placed.cpp	204	long	l	live	long	-	static_cast<unsigned long long>(at + size), info.protection & VM_PROT_READ ? ' ' : ' ',
+site	src/os/posix/placed.cpp	218	long	l	live	long	-	unsigned long long a = 0, b = 0;
+site	src/os/posix/stack_switch.h	30	width_if	asm_pair	live	-	#if !defined(__aarch64__) && !defined(__x86_64__)	#if !defined(__aarch64__) && !defined(__x86_64__)
 site	src/os/posix/thread.cpp	54	uintptr	-	live	std::uintptr_t	-	bool SampleThread(SampledThread*, void (*)(void*, std::uintptr_t, std::uintptr_t), void*) noexcept {
 site	src/os/posix/thread.cpp	54	uintptr	-	live	std::uintptr_t	-	bool SampleThread(SampledThread*, void (*)(void*, std::uintptr_t, std::uintptr_t), void*) noexcept {
 site	src/os/posix/thread_start.cpp	24	ptr_overlay	unread	live	p	Start	Start* s = static_cast<Start*>(p);
@@ -12650,9 +12654,9 @@ file	src/os/posix/named_event.cpp	live	long	l	1
 file	src/os/posix/own_stack.cpp	live	asm	other	2
 file	src/os/posix/own_stack.cpp	live	long	l	1
 file	src/os/posix/own_stack.cpp	live	uintptr	-	1
-file	src/os/posix/placed.cpp	live	long	l	1
-file	src/os/posix/placed.cpp	live	ptr_overlay	unread	1
-file	src/os/posix/placed.cpp	live	uintptr	-	2
+file	src/os/posix/placed.cpp	live	long	l	3
+file	src/os/posix/placed.cpp	live	ptr_overlay	unread	2
+file	src/os/posix/placed.cpp	live	uintptr	-	3
 file	src/os/posix/placed.cpp	live	width_if	asm_pair	1
 file	src/os/posix/stack_switch.h	live	width_if	asm_pair	1
 file	src/os/posix/thread.cpp	live	uintptr	-	2
@@ -12711,8 +12715,8 @@ file	symbols.toml	live	ptr_member	ours_render	11
 file	symbols.toml	live	ptr_member	windows_function	14
 file	symbols.toml	live	ptr_member	windows_handle	3
 file	symbols.toml	live	ptr_member	windows_object	10
-#count sites	9709
-#count sites_live	6097
+#count sites	9714
+#count sites_live	6102
 #count sites_fuzz	3612
 #count fuzz_files	262
 #count narrow	371
@@ -12796,8 +12800,8 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count widen_word_read	9
 #count widen_word_read_live	0
 #count widen_word_read_live_files	0
-#count long	2405
-#count long_live	2404
+#count long	2407
+#count long_live	2406
 #count long_live_files	60
 #count long_fuzz	1
 #count long_fuzz_files	1
@@ -12810,8 +12814,8 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count long_ctype:unsigned long *	1
 #count long_ctype:unsigned long *_live	1
 #count long_ctype:unsigned long *_live_files	1
-#count long_l	391
-#count long_l_live	390
+#count long_l	393
+#count long_l_live	392
 #count long_l_live_files	48
 #count long_ul	225
 #count long_ul_live	225
@@ -12887,16 +12891,16 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count sizeof_ptr_-	20
 #count sizeof_ptr_-_live	20
 #count sizeof_ptr_-_live_files	11
-#count uintptr	1086
-#count uintptr_live	392
+#count uintptr	1087
+#count uintptr_live	393
 #count uintptr_live_files	85
 #count uintptr_fuzz	694
 #count uintptr_fuzz_files	258
-#count uintptr_-	1086
-#count uintptr_-_live	392
+#count uintptr_-	1087
+#count uintptr_-_live	393
 #count uintptr_-_live_files	85
-#count fmt_place	710
-#count fmt_place_live	623
+#count fmt_place	711
+#count fmt_place_live	624
 #count fmt_place_live_files	83
 #count fmt_place_fuzz	87
 #count fmt_place_fuzz_files	38
@@ -12906,8 +12910,8 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count fmt_place_pointer	154
 #count fmt_place_pointer_live	139
 #count fmt_place_pointer_live_files	39
-#count fmt_place_word	526
-#count fmt_place_word_live	461
+#count fmt_place_word	527
+#count fmt_place_word_live	462
 #count fmt_place_word_live_files	68
 #count import_slot	14
 #count import_slot_live	14
@@ -12995,8 +12999,8 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count handle_array_slot_i686	1
 #count handle_array_slot_i686_live	1
 #count handle_array_slot_i686_live_files	1
-#count ptr_overlay	47
-#count ptr_overlay_live	47
+#count ptr_overlay	48
+#count ptr_overlay_live	48
 #count ptr_overlay_live_files	16
 #count ptr_overlay_fuzz	0
 #count ptr_overlay_fuzz_files	0
@@ -13015,8 +13019,8 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count ptr_overlay_object_ours	1
 #count ptr_overlay_object_ours_live	1
 #count ptr_overlay_object_ours_live_files	1
-#count ptr_overlay_unread	33
-#count ptr_overlay_unread_live	33
+#count ptr_overlay_unread	34
+#count ptr_overlay_unread_live	34
 #count ptr_overlay_unread_live_files	13
 #count width_if	106
 #count width_if_live	106
@@ -13036,7 +13040,7 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count long_double_fuzz_files	0
 #count asm_live_x87_only_files	0
 #count widen_live_fnptr	0
-#count long_src	616
+#count long_src	618
 #count long_src_game	59
 #count long_src_game_ul	1
 #count long_ctype	1789
@@ -13054,8 +13058,8 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count img_place_Code	632
 #count img_place_Code_fuzz	6
 #count img_place_Code_live	626
-#count img_place_Img	16077
+#count img_place_Img	16078
 #count img_place_Img_fuzz	1070
-#count img_place_Img_live	15007
+#count img_place_Img_live	15008
 #count img_place_VaOf	110
 #count img_place_VaOf_live	110

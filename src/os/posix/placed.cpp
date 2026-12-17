@@ -23,11 +23,9 @@
 
 // The switch body (macOS's) where it is used: on a Mac, and on Linux when a
 // test build sets it with BOF3_OS_OWN_SWITCH (posix/own_stack.cpp says why).
+// Android takes its thread (below) whatever is set.
 #if defined(__APPLE__) && !defined(BOF3_OS_PLACED_SWITCH)
 #define BOF3_OS_PLACED_SWITCH 1
-#endif
-#if defined(BOF3_OS_PLACED_SWITCH) && defined(__ANDROID__)
-#error "os/placed: Android's placed stack is a thread of its own (above), not the switch"
 #endif
 
 #include <cerrno>

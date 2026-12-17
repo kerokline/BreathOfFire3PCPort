@@ -14,15 +14,15 @@ site	asm-apple	src/game/field/party_action.cpp	1457	Form2BeginRest1e	asm		no_ins
 site	asm-apple	src/game/magic/breath_mote.cpp	729	Port_DroppedCall	asm		holds	a lone `ret` in a naked function: nothing read or written	asm volatile(" ");
 site	asm-apple	src/game/magic/magic_fx_4.cpp	69	AnimationInPointer	asm		holds	`ldrb`, `add`, `bfi` on compiler-given registers (operands, not a call)	__asm__ volatile(" "
 site	asm-apple	src/game/platform/magic_080.cpp	1039	Cfg_Load	asm		holds	BOF3_A64_CFG_FRAME: no argument in, x0 = the frame out to a one-argument body; fp/lr pair kept, sp 16-aligned; no x18	asm(BOF3_A64_CFG_FRAME(Shell_CfgLoadFrame));
-site	asm-apple	src/game/task_switch_aarch64.h	175	Task_RunAll	asm		holds	no argument; saves AAPCS64 callee-saved x19..x30, d8..d15 (Apple keeps the same set); no x18; x9..x14 scratch	asm(BOF3_TASK_BTI
-site	asm-apple	src/game/task_switch_aarch64.h	218	Task_BackToScheduler	asm		holds	reached by `b`; x9..x12 scratch; no x18	asm(BOF3_TASK_BTI
-site	asm-apple	src/game/task_switch_aarch64.h	235	Task_SetStackBase	asm	x18	breaks	the watch path saves and reloads x18 around its `bl` (`stp x18, x30` / `ldp x18, x30`): Apple reserves x18 and a program must not write it; the reload writes back a value the system may have changed. Only on BOF3X_STACKWATCH=1, which is a Fatal on POSIX (stackwatch_posix.cpp), so never reached today; clang does not warn (the register is in the template text, not a clobber)	asm(BOF3_TASK_BTI
-site	asm-apple	src/game/task_switch_aarch64.h	293	Task_Sleep	asm		holds	one `int` argument in w0, stored with `strh` (the low 16 bits): Apple's caller extension does not matter; no x18	asm(BOF3_TASK_BTI
-site	asm-apple	src/game/task_switch_aarch64.h	319	Task_Restart	asm		holds	one pointer argument in x0; no x18	asm(BOF3_TASK_BTI
-site	asm-apple	src/game/task_switch_aarch64.h	353	Task_Exit	asm		holds	no argument; no x18	asm(BOF3_TASK_BTI
+site	asm-apple	src/game/task_switch_aarch64.h	197	Task_RunAll	asm		holds	no argument; saves AAPCS64 callee-saved x19..x30, d8..d15 (Apple keeps the same set); no x18; x9..x14 scratch	asm(BOF3_TASK_BTI
+site	asm-apple	src/game/task_switch_aarch64.h	240	Task_BackToScheduler	asm		holds	reached by `b`; x9..x12 scratch; no x18	asm(BOF3_TASK_BTI
+site	asm-apple	src/game/task_switch_aarch64.h	257	Task_SetStackBase	asm		holds	the watch path saves the temporaries around its `bl`; on Apple without x18 (BOF3_TASK_SAVE_X18_X30: `str x30` / `ldr x30` at the pair's slot), which a program must not write; Linux keeps `stp x18, x30` (M1-a; the census found it breaking in M0-c)	asm(BOF3_TASK_BTI
+site	asm-apple	src/game/task_switch_aarch64.h	315	Task_Sleep	asm		holds	one `int` argument in w0, stored with `strh` (the low 16 bits): Apple's caller extension does not matter; no x18	asm(BOF3_TASK_BTI
+site	asm-apple	src/game/task_switch_aarch64.h	341	Task_Restart	asm		holds	one pointer argument in x0; no x18	asm(BOF3_TASK_BTI
+site	asm-apple	src/game/task_switch_aarch64.h	375	Task_Exit	asm		holds	no argument; no x18	asm(BOF3_TASK_BTI
 site	asm-apple	src/os/fp_control.h	64	Fpcr	asm		holds	`mrs %0, fpcr`: no argument, no stack, no x18	__asm__ volatile(" " : " "(v));
 site	asm-apple	src/os/fp_control.h	67	SetFpcr	asm		holds	`msr fpcr, %0`: no argument, no stack, no x18	inline void SetFpcr(std::uint64_t v) { __asm__ volatile(" " : : " "(v)); }
-site	asm-apple	src/os/posix/own_stack.cpp	240	file	asm		holds	Bof3Os_StackSwitch(void**, void*): two pointer arguments in x0, x1; saves x19..x30, d8..d15, FPCR, FPSR; never touches x18 (its comment: Android's platform register). The `.type`, `.size`, `.hidden` spelling and the bare symbol name are seam 10, not the calling rule	asm(R
+site	asm-apple	src/os/posix/own_stack.cpp	270	file	asm		holds	Bof3Os_StackSwitch(void**, void*): two pointer arguments in x0, x1; saves x19..x30, d8..d15, FPCR, FPSR; never touches x18 (Android's and Apple's platform register). Its symbols and the `.type`, `.size`, `.hidden` lines are in both formats' spelling by common/asm_name.h (seam 10, M1-a)	asm(" "
 site	signal	src/hook/cpu_context.h	44	CtxIp	.pc		breaks	Linux's mcontext_t member (c.pc), the aarch64 arm; Darwin's uc_mcontext is a pointer to its own record, with the registers in a thread state (from memory: __ss.__x, __fp, __lr, __sp, __pc, __cpsr) and the fault in an exception state (__es.__far, __es.__esr)	return c.pc;
 site	signal	src/hook/cpu_context.h	57	CtxSp	.sp		breaks	Linux's mcontext_t member (c.sp); Darwin's uc_mcontext is a pointer to its own record, with the registers in a thread state (from memory: __ss.__x, __fp, __lr, __sp, __pc, __cpsr) and the fault in an exception state (__es.__far, __es.__esr)	return c.sp;
 site	signal	src/hook/cpu_context.h	72	CtxSetIp	.pc		breaks	Linux's member, written (c.pc = ip); Darwin's uc_mcontext is a pointer to its own record, with the registers in a thread state (from memory: __ss.__x, __fp, __lr, __sp, __pc, __cpsr) and the fault in an exception state (__es.__far, __es.__esr)	c.pc = ip;
@@ -183,15 +183,14 @@ site	page	src/os/posix/addr_window.cpp	268	FenceRange	getpagesize		page_sysconf	
 site	page	src/os/posix/env.cpp	83	ExecutablePath	4096		not_page	a path buffer (PATH_MAX's size)	char path[4096];
 site	page	src/os/posix/memory.cpp	36	PageSize	_SC_PAGESIZE		page_sysconf	the system's page; PageSpan (MemProtect, MemRestore) and MemQuery round by it	static const std::size_t n = static_cast<std::size_t>(sysconf(_SC_PAGESIZE));
 site	page	src/os/posix/module.cpp	60	ModuleImage	_SC_PAGESIZE		page_sysconf	a module's load address, its first segment's page (dl_iterate_phdr: seam 3 on macOS)	const long page = sysconf(_SC_PAGESIZE);
-site	page	src/os/posix/own_stack.cpp	110	PageBytes	_SC_PAGESIZE		page_sysconf	the own stack's guard, a whole system page (its comment: 4 KB is wrong on 16 KB)	const long page = sysconf(_SC_PAGESIZE);
+site	page	src/os/posix/own_stack.cpp	130	PageBytes	_SC_PAGESIZE		page_sysconf	the own stack's guard, a whole system page (its comment: 4 KB is wrong on 16 KB)	const long page = sysconf(_SC_PAGESIZE);
 site	page	src/os/posix/process.cpp	116	ChildStart	4096		not_page	a child's input cap: its comment says a pipe holds PIPE_BUF, at least 4096. Darwin's PIPE_BUF is 512 (from memory) while a pipe holds 16 KB or more, so the cap holds by the capacity, not by PIPE_BUF: to be read in M1-o	if (spec.input.size() > 4096) return fail(EINVAL);
 site	page	src/os/posix/running.cpp	52	ProgramsRunning	4096		not_page	a /proc link buffer (seam 4)	char link[4096];
 #count	sites	186
 #count	class:asm-apple	23
 #count	class:signal	119
 #count	class:page	44
-#count	asm-apple:breaks	1
-#count	asm-apple:holds	19
+#count	asm-apple:holds	20
 #count	asm-apple:no_instruction	3
 #count	signal:breaks	27
 #count	signal:holds	47
@@ -200,4 +199,4 @@ site	page	src/os/posix/running.cpp	52	ProgramsRunning	4096		not_page	a /proc lin
 #count	page:page_16k	4
 #count	page:page_4k_holds	4
 #count	page:page_sysconf	6
-#count	asm-apple:names_x18	1
+#count	asm-apple:names_x18	0
