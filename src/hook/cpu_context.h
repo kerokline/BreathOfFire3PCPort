@@ -12,9 +12,12 @@
 // The crash report reads its registers from the catcher's own copy instead
 // (crash_report.h).
 //
-// On aarch64 the only context a build of ours reads is Linux's mcontext_t
-// (sys/ucontext.h: pc, sp), the crash catcher's (crash_posix.cpp): there is
-// no Windows ARM64 target, whose CONTEXT names them Pc and Sp.
+// On aarch64 the only context a build of ours reads is the crash catcher's
+// (crash_posix.cpp): Linux's mcontext_t (sys/ucontext.h: pc, sp), or on macOS
+// the record uc_mcontext points to (docs/macos-round.md seam 8, wave M1-c),
+// whose thread state __ss names them __pc and __sp (__pc measured in wave
+// M0-c; __sp from memory, read by tools/probes/crash_context_probe.cpp). There
+// is no Windows ARM64 target, whose CONTEXT names them Pc and Sp.
 #pragma once
 
 #include <cstdint>
@@ -40,6 +43,8 @@ template <class Context>
     return c.Eip;
 #elif defined(__x86_64__)
     return c.Rip;
+#elif defined(__aarch64__) && defined(__APPLE__)
+    return c.__ss.__pc;   // Darwin's record (*uc_mcontext; crash_posix.cpp)
 #elif defined(__aarch64__)
     return c.pc;   // Linux's mcontext_t (sys/ucontext.h; crash_posix.cpp)
 #else
@@ -53,6 +58,8 @@ template <class Context>
     return c.Esp;
 #elif defined(__x86_64__)
     return c.Rsp;
+#elif defined(__aarch64__) && defined(__APPLE__)
+    return c.__ss.__sp;   // Darwin's record, as CtxIp
 #elif defined(__aarch64__)
     return c.sp;   // Linux's mcontext_t, as CtxIp
 #else
@@ -68,6 +75,8 @@ template <class Context>
     c.Eip = ip;
 #elif defined(__x86_64__)
     c.Rip = ip;
+#elif defined(__aarch64__) && defined(__APPLE__)
+    c.__ss.__pc = ip;   // Darwin's record, as CtxIp
 #elif defined(__aarch64__)
     c.pc = ip;   // Linux's mcontext_t, as CtxIp
 #else
