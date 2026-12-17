@@ -9,7 +9,6 @@
 #include <cstdlib>
 #include <cstring>
 #include <initializer_list>
-#include <malloc.h>
 #include <vector>
 
 #include "audio/mp3.h"

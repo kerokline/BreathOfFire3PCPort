@@ -11,7 +11,8 @@
 // seam. POSIX, three ways, each tried only when the system has not the one
 // before:
 //   0. renameat2 with RENAME_NOREPLACE (Linux 3.15 on, where the filesystem
-//      takes the flag): one call, as on Windows.
+//      takes the flag): one call, as on Windows. macOS: renamex_np with
+//      RENAME_EXCL, the next way where the volume answers ENOTSUP.
 //   1. Where the kernel or the filesystem refuses the flag itself (ENOSYS,
 //      EINVAL): link and then unlink, which refuse an existing target the same
 //      way (EEXIST) - for a moment both names are there, so a crash between

@@ -59,12 +59,23 @@ struct Fenced {
     unsigned runs = 0;
     std::uint64_t run_end = 0;   // the last run's end, kept past kRuns too
 #endif
+#if defined(__APPLE__)
+    // macOS (docs/macos-round.md 1.3, seam 6): the program's __PAGEZERO as its
+    // Mach header gives it, [pagezero_lo, pagezero_hi), both 0 when it has
+    // none; and on EADDRINUSE the start of the region found inside the range.
+    std::uint64_t pagezero_lo = 0, pagezero_hi = 0;
+    std::uint64_t in_use = 0;
+#endif
 };
 
 // [lo, hi) reserved with no access around whatever lies there already: the
 // whole run when it is free, else its two halves, down to a page. `lo` and
 // `hi` native addresses on page boundaries (64-bit numbers: never words of
 // the game). Adds to `*out`.
+// macOS reserves nothing: the program's __PAGEZERO holds the low 4 GB there,
+// and the call is the test that it holds [lo, hi) and that nothing else is
+// mapped inside (`held` the whole range), or an `error` - ERANGE or
+// EADDRINUSE - that the start-up turns into a stop by name.
 void FenceRange(std::uint64_t lo, std::uint64_t hi, Fenced* out) noexcept;
 
 #if defined(__ANDROID__)

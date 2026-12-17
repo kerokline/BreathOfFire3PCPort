@@ -5,6 +5,8 @@
 // (os/addr_window.h). mmap and munmap alone: the start-up calls these from
 // the .preinit_array entry, before any initialiser. Android's FenceRange also
 // reads /proc/self/maps with open and read; its FenceReport is a log call.
+// macOS's FenceRange reserves nothing: it reads the program's Mach header and
+// Mach's region list (seam 6).
 #include "os/addr_window.h"
 
 #include <cerrno>
@@ -24,7 +26,16 @@
 #include <sys/mman.h>
 #include <unistd.h>
 
-#if !defined(MAP_FIXED_NOREPLACE)
+#if defined(__APPLE__)
+#include <cstring>
+
+#include <mach-o/dyld.h>
+#include <mach-o/loader.h>
+#include <mach/mach.h>
+#include <mach/mach_vm.h>
+#endif
+
+#if !defined(MAP_FIXED_NOREPLACE) && !defined(__APPLE__)
 #define MAP_FIXED_NOREPLACE 0x100000   // Linux 4.17's value; an older kernel reads the flag as a hint (FenceRange)
 #endif
 
@@ -40,6 +51,7 @@ constexpr int kNoReserve = MAP_NORESERVE;
 constexpr int kNoReserve = 0;
 #endif
 
+#if !defined(__APPLE__)   // macOS lays no fence (FenceRange, below)
 #if defined(__ANDROID__)
 // [lo, hi) held by something else: counted, and kept as a run. The runs come
 // in address order, so one that starts where the last ended lengthens it.
@@ -98,6 +110,7 @@ void Fence(std::uint64_t lo, std::uint64_t hi, std::uint64_t page, Fenced* out) 
     Fence(lo, mid, page, out);
     Fence(mid, hi, page, out);
 }
+#endif  // !__APPLE__
 
 }  // namespace
 
@@ -262,6 +275,60 @@ std::string FenceReport(std::uint64_t lo, std::uint64_t hi, const Fenced& f) {
         out += line;
     }
     return out;
+}
+#elif defined(__APPLE__)
+// macOS (docs/macos-round.md 1.3, seam 6): nothing to reserve. ARM64 macOS
+// kills a program whose __PAGEZERO is under 4 GB, and refuses every address
+// below it ("invalid address", docs/platform-probes.md 3, item 1), so the
+// program's own __PAGEZERO does what the fence does on Linux: a word read as
+// a native address there faults (SIGSEGV, wave M0-c). This is the test that
+// says so, from the first code that runs: the main program's __PAGEZERO
+// (dyld's image 0, as lowmem_probe.cpp reads it) begins at or below `lo` and
+// reaches `hi`, and Mach's map holds no region in [lo, hi) that could ever be
+// given access (a maximum protection that is not none). Then `held` is the
+// whole range, held by __PAGEZERO, and `bytes` is 0. Otherwise `error` says
+// why - ERANGE: no __PAGEZERO, or one that does not hold the range;
+// EADDRINUSE: a region inside it - and the caller stops by name. System calls
+// alone: no allocation, nothing that logs.
+void FenceRange(std::uint64_t lo, std::uint64_t hi, Fenced* out) noexcept {
+    if (hi <= lo || out->error != 0) return;
+    const auto* const mh = reinterpret_cast<const mach_header_64*>(_dyld_get_image_header(0));
+    bool found = false;
+    if (mh && mh->magic == MH_MAGIC_64) {
+        const auto* lc = reinterpret_cast<const load_command*>(mh + 1);
+        for (std::uint32_t i = 0; i < mh->ncmds && !found; ++i) {
+            if (lc->cmd == LC_SEGMENT_64) {
+                const auto* const seg = reinterpret_cast<const segment_command_64*>(lc);
+                if (std::strncmp(seg->segname, "__PAGEZERO", sizeof seg->segname) == 0) {
+                    out->pagezero_lo = seg->vmaddr;
+                    out->pagezero_hi = seg->vmaddr + seg->vmsize;
+                    found = true;
+                }
+            }
+            lc = reinterpret_cast<const load_command*>(reinterpret_cast<const char*>(lc) + lc->cmdsize);
+        }
+    }
+    if (!found || out->pagezero_lo > lo || out->pagezero_hi < hi) {
+        out->error = ERANGE;
+        return;
+    }
+    for (mach_vm_address_t addr = lo; addr < hi;) {
+        mach_vm_size_t size = 0;
+        vm_region_basic_info_data_64_t info;
+        mach_msg_type_number_t count = VM_REGION_BASIC_INFO_COUNT_64;
+        mach_port_t object = MACH_PORT_NULL;
+        if (mach_vm_region(mach_task_self(), &addr, &size, VM_REGION_BASIC_INFO_64, reinterpret_cast<vm_region_info_t>(&info),
+                           &count, &object) != KERN_SUCCESS)
+            break;   // no region at or above `addr`
+        if (addr >= hi || size == 0) break;
+        if (info.max_protection != VM_PROT_NONE) {
+            out->error = EADDRINUSE;
+            out->in_use = addr;
+            return;
+        }
+        addr += size;
+    }
+    out->held += hi - lo;
 }
 #else
 void FenceRange(std::uint64_t lo, std::uint64_t hi, Fenced* out) noexcept {
