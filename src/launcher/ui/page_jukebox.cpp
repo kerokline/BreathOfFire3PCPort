@@ -46,6 +46,9 @@
 #include "launcher/ui/ui.h"
 
 #include "os/wide_file.h"
+#if defined(__APPLE__)
+#include "launcher/ui/tool_run.h"   // LauncherDataDir: the names files in bof3x.app's Contents/Resources
+#endif
 
 #include <cstdio>
 #include <cstdlib>
@@ -332,7 +335,11 @@ void ListStreams(State& s, const std::wstring& root, const std::wstring& game_di
 // number or a stream's name (kStreams) is skipped. A stream's `name` is its
 // file's, so it shows its box title where it has one, else the stream's name.
 void LoadNames(State& s) {
+#if defined(__APPLE__)
+    const std::wstring path = LauncherDataDir() + L"/music-names.tsv";
+#else
     const std::wstring path = StartOwnDirectory() + StartSep(L"\\music-names.tsv");
+#endif
     if (!bof3::os::IsFileW(path)) return;
     const std::vector<std::uint8_t> bytes = JukeReadWhole(path);
     std::string text(bytes.begin(), bytes.end());
@@ -387,7 +394,11 @@ void LoadNames(State& s) {
 // save-names.tsv's `area` rows (kind, id, name): the save editor's file,
 // beside the launcher too (docs/save-editor.md section 4).
 void LoadAreaNames(State& s) {
+#if defined(__APPLE__)
+    const std::wstring path = LauncherDataDir() + L"/save-names.tsv";
+#else
     const std::wstring path = StartOwnDirectory() + StartSep(L"\\save-names.tsv");
+#endif
     if (!bof3::os::IsFileW(path)) return;
     const std::vector<std::uint8_t> bytes = JukeReadWhole(path);
     const std::string text(bytes.begin(), bytes.end());

@@ -40,6 +40,9 @@
 #include "os/env.h"
 #include "os/running.h"
 #include "os/text.h"
+#if defined(__APPLE__)
+#include "launcher/ui/tool_run.h"   // LauncherDataDir: save-names.tsv in bof3x.app's Contents/Resources
+#endif
 
 #include <cstdint>
 #include <cstdio>
@@ -840,6 +843,9 @@ void ReadInstall(State& s, const std::wstring& cache, const std::string& languag
         s.names = save::LoadNames(cache + StartSep(L"\\loc\\") + tag + StartSep(L"\\dat\\FIRST.DAT"), tags, latin);
 
     // The reference names, beside the launcher (data/save-names.tsv; as the Jukebox's music-names.tsv).
+#if defined(__APPLE__)
+    save::LoadReferenceNames(LauncherDataDir() + L"/save-names.tsv", s.names);   // Contents/Resources in bof3x.app
+#else
     std::string self;
     std::wstring beside;
     if (bof3::os::ExecutablePath(&self)) {
@@ -848,6 +854,7 @@ void ReadInstall(State& s, const std::wstring& cache, const std::string& languag
         beside.erase(cut == std::wstring::npos ? 0 : cut);
     }
     save::LoadReferenceNames(beside + StartSep(L"\\save-names.tsv"), s.names);
+#endif
     // A kind of fish is an item of the install (item 0x38 + kind, which the
     // fishing panel's row reads: FieldPanel_DrawKindRow), so where the install
     // gives item names the fish take them, in the install's language.

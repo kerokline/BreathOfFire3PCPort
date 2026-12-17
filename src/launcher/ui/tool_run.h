@@ -37,16 +37,34 @@ struct Runtime {
 // runtime/python/bin/python3 and python3. The Linux tarball holds no Python:
 // there runtime/python is a venv the player makes, and when it is not there
 // the release's importer runs on python3 from PATH.
+// macOS: in bof3x.app the runtime is in Contents/Resources (LauncherDataDir),
+// with its own Python (docs/macos-round.md, call 7), and no other Python is
+// tried; in a plain folder, as on Linux.
 Runtime FindRuntime();
 
 // The folder of this program, no separator at its end; empty when the system
 // does not say.
 std::wstring LauncherDir();
 
+#if defined(__APPLE__)
+// The folder of the launcher's own files that are not programs: runtime/ and
+// the names files of the Jukebox and the save editor. In an app bundle - the
+// launcher at <name>.app/Contents/MacOS/ - the bundle's Contents/Resources;
+// else LauncherDir(). The programs (the launcher, bof3x) stay in
+// Contents/MacOS, so the game is found beside the launcher in both forms.
+// (SDL_GetBasePath gives the same two answers, NSBundle's resourcePath; this
+// reads the path alone and needs no SDL.)
+std::wstring LauncherDataDir();
+
+// Whether the launcher runs from an app bundle (LauncherDataDir is not its folder).
+bool LauncherInBundle();
+#endif
+
 // A program by its name, as SearchPathW found one for the Win32 launcher:
 // the launcher's folder, the working folder, then each folder of PATH. Empty:
 // none. (SearchPathW also looks in Windows' own folders before PATH; this
-// does not.)
+// does not.) macOS: then /opt/homebrew/bin, /usr/local/bin and /opt/local/bin,
+// which a program started from the Finder does not have on its PATH.
 std::wstring FindProgram(const std::wstring& name);
 
 // A part of a path written with backslashes, with this system's separator.

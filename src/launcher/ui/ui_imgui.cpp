@@ -340,7 +340,19 @@ bool Open(const OpenOptions& options, std::string* why) {
     g.scale = static_cast<float>(scale);
     const int w = static_cast<int>(std::lround(options.width * scale)),
               h = static_cast<int>(std::lround(options.height * scale));
+#if defined(__APPLE__)
+    // macOS: the window's size is in points and its content scale is 1 on a
+    // Retina display; the flag asks for the display's own pixels, so the
+    // launcher is not drawn at half the density and enlarged (SDL's
+    // docs/README-highdpi.md, read). The SDL backends of Dear ImGui give it
+    // the framebuffer's scale, and Dear ImGui 1.92 makes its letters at that
+    // scale (imgui.cpp: FramebufferScale sets the font's rasterizer density).
+    // A check's hidden window does not ask: its frames do not depend on the
+    // display it was made on.
+    g.window = SDL_CreateWindow(options.title, w, h, options.hidden ? SDL_WINDOW_HIDDEN : SDL_WINDOW_HIGH_PIXEL_DENSITY);
+#else
     g.window = SDL_CreateWindow(options.title, w, h, options.hidden ? SDL_WINDOW_HIDDEN : 0);
+#endif
     if (!g.window) return fail("SDL_CreateWindow");
     g.renderer = SDL_CreateRenderer(g.window, nullptr);
     if (!g.renderer) return fail("SDL_CreateRenderer");
