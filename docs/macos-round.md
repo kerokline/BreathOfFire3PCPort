@@ -923,6 +923,15 @@ was asked and which was taken. A timing run on a Mac pins
 failures, the same 63 before and after the change; the suite is a Windows
 host's (the API defaults, the language list) and has no Mac arms yet.
 
+**Route replays on the Mac (`input_run.py --host mac`):** the Linux path
+with three Darwin arms in `tools/linux_run.py`: a process asked of `ps`
+(no `/proc`), the log in the home, and a window, since SDL's offscreen
+driver gives Metal no device ("SDL_HINT_GPU_DRIVER metal unsupported"); the
+sound goes to the dummy driver. `title_timeline`: 11 frozen shots, done at
+601. `combat` with its save: done at 2,620. `combat_ab` twice: 43 of 43
+shots identical, the last on "You won the battle!". `abc_run.py` and
+`attract_run.py` were not tried.
+
 **Not done in M2 so far:** the choice of MSL form (the look's route against
 the Linux shots), `launcher_host`'s Mac arms,
 `WindowedRect` on this 2x display, and a look at the windows on the screen
