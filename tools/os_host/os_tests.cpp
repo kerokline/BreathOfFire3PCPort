@@ -7,6 +7,7 @@
 #include "common/notice_queue.h"
 #include "common/sha256.h"
 #include "common/strto32.h"
+#include "os/addr_window.h"
 #include "os/fp_control.h"
 #include "os/os.h"
 
@@ -52,7 +53,14 @@ void Check(bool ok, const char* what, int line) {
 }
 #define CHECK(x) Check((x), #x, __LINE__)
 
+// The system's page: 4 KB on Windows and x86 Linux, 16 KB on Apple silicon
+// (macOS round seam 12), where a commit at base + 2 * 4 KB is off a page's edge
+// and refused (os/posix/memory.cpp). The tests ask in whole pages of it.
+#ifdef _WIN32
 constexpr std::size_t kPage = 0x1000;
+#else
+const std::size_t kPage = static_cast<std::size_t>(sysconf(_SC_PAGESIZE));
+#endif
 
 // ---- memory -----------------------------------------------------------------
 
@@ -76,7 +84,15 @@ void TestMemory() {
 
     // Execute: a RWX page holding "mov eax, 42; ret" (x86), or "mov w0, 42; ret" (arm64).
     auto* code = static_cast<unsigned char*>(os::MemAlloc(nullptr, kPage, os::Prot::ReadWriteExec));
+#if defined(__APPLE__)
+    // macOS on Apple silicon refuses a page both writable and executable that
+    // is not mapped MAP_JIT (W^X): the seam passes the refusal on. The game's
+    // users of it are the hosted build's detours (Windows) and one shadow fuzz.
+    CHECK(code == nullptr);
+    std::printf("os_tests: a read-write-execute page on macOS: %s (W^X)\n", code ? "granted" : "refused");
+#else
     CHECK(code != nullptr);
+#endif
     if (code) {
         CHECK(os::MemQuery(code, &m) && m.executable);
         CHECK(os::MemRelease(code, kPage));
@@ -530,8 +546,21 @@ struct ArenaRng {
     }
 };
 
+#if defined(__APPLE__)
+// macOS (seam 5): the low 4 GB is __PAGEZERO's, so nothing is reserved below
+// 4 GB; the based game's arena opens in its window (crt_rest.cpp OpenArena,
+// LowArena::OpenInWindow), and these tests open theirs as it does. "Low" is
+// then inside that window, where a 32-bit word names a block.
+std::uintptr_t g_arena_window = 0;
+#endif
+
 bool Below4G(const void* p, std::size_t n) {
+#if defined(__APPLE__)
+    const auto a = static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(p));
+    return g_arena_window != 0 && a >= g_arena_window && a + n <= g_arena_window + 0x100000000ull;
+#else
     return static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(p)) + n <= 0x100000000ull;
+#endif
 }
 
 void TestHeapArena() {
@@ -547,7 +576,12 @@ void TestHeapArena() {
 
     // A reservation below 4 GB, at or above the floor asked.
     void* const r = os::MemReserveBelow4G(0x30000, 0x80000000u);
+#if defined(__APPLE__)
+    CHECK(r == nullptr);   // __PAGEZERO holds the low 4 GB
+    std::printf("arena: below 4 GB on macOS: %s (__PAGEZERO); the arena opens in a window\n", r ? "granted" : "refused");
+#else
     if (sizeof(void*) == 8) CHECK(r != nullptr);   // 32-bit: there may be nothing above 2 GB
+#endif
     if (r) {
         CHECK(Below4G(r, 0x30000) && reinterpret_cast<std::uintptr_t>(r) >= 0x80000000u &&
               reinterpret_cast<std::uintptr_t>(r) % 0x10000 == 0);
@@ -560,8 +594,18 @@ void TestHeapArena() {
     // Open: the whole arena below 4 GB; a second Open refused.
     constexpr std::size_t kBytes = 16u << 20;
     static os::LowArena a;   // static: never destroyed with blocks live, as the engine keeps its own
+#if defined(__APPLE__)
+    const os::AddrWindow w = os::ReserveAddrWindow();
+    CHECK(w.base != 0);
+    if (!w.base) return;
+    g_arena_window = w.base;
+    void* const at = reinterpret_cast<void*>(w.base + 0x80000000u);   // the game's word 0x80000000
+    CHECK(a.OpenInWindow(at, kBytes, w.base));
+    CHECK(!a.OpenInWindow(at, kBytes, w.base));
+#else
     CHECK(a.Open(kBytes));
     CHECK(!a.Open(kBytes));
+#endif
     CHECK(a.Base() != 0 && Below4G(reinterpret_cast<void*>(a.Base()), a.Reserved()) && a.Reserved() == kBytes);
     CHECK(a.Committed() == 0 && a.InUse() == 0);
     const char* why = nullptr;
@@ -818,7 +862,14 @@ void TestR1Harness() {
     bool code_part = false, text_part = false;
     for (const os::ModulePart& p : image.parts) {
         code_part = code_part || (code >= p.lo && code < p.hi && p.executable);
+#if defined(__APPLE__)
+        // Mach-O: a constant with no relocation is in (__TEXT,__const), inside
+        // the executable __TEXT segment (measured: nm -m on os_tests), so the
+        // part that holds it is readable and executable both.
+        text_part = text_part || (text >= p.lo && text < p.hi && p.readable);
+#else
         text_part = text_part || (text >= p.lo && text < p.hi && p.readable && !p.executable);
+#endif
         CHECK(p.lo >= image.base && p.hi <= image.base + image.extent && p.lo < p.hi);
     }
     CHECK(code_part && text_part);
@@ -1313,6 +1364,11 @@ int R7GuardChild() {
         sa.sa_flags = SA_SIGINFO | SA_ONSTACK;
         sigemptyset(&sa.sa_mask);
         if (sigaltstack(&alt, nullptr) != 0 || sigaction(SIGSEGV, &sa, nullptr) != 0) _exit(45);
+#if defined(__APPLE__)
+        // macOS reports a touch of a mapped page with no access as SIGBUS
+        // (the game's crash catcher takes both: crash_posix.cpp).
+        if (sigaction(SIGBUS, &sa, nullptr) != 0) _exit(45);
+#endif
         static os::OwnStack small{{0, 64 * 1024, false, true}};
         small.Run(&R7Overflow, nullptr);
         _exit(46);   // the recursion returned: it cannot
@@ -1726,6 +1782,29 @@ void TestCaseFold() {
     std::printf("case fold: Windows, the name as asked (the system folds)\n");
 #else
     const auto P = [](const char* n) { return os::Path(n).native(); };
+    // A volume that folds case itself (APFS and HFS+ as macOS formats them;
+    // the macos-15 runner's and the owner's Mac's): every spelling opens as
+    // asked, so the fold finds the exact name there and walks nothing; the
+    // names are kept as asked, the separators turned. "Two"'s two names are
+    // one file on it, holding the second text written.
+    if (fs::exists(game / "snd" / "oyasumi.dat", ec)) {
+        CHECK(P("SND\\OYASUMI.DAT") == "SND/OYASUMI.DAT");
+        CHECK(P("snd\\oyasumi.dat") == "snd/oyasumi.dat");
+        CHECK(P("CAPCOM.AVI") == "CAPCOM.AVI");
+        CHECK(ReadNarrow("SND\\OYASUMI.DAT") == "oyasumi");
+        CHECK(ReadNarrow("bgm\\000.DAT") == "bgm000");
+        CHECK(ReadNarrow("CAPCOM.AVI") == "movie");
+        CHECK(ReadNarrow("Two\\OYASUMI.DAT") == "mixed" && ReadNarrow("two\\oyasumi.dat") == "mixed");
+        CHECK(os::CaseFoldWalks() == walks0);   // every name found as asked: no walk
+        // A name in no case: the fold looks for it (a walk of its folder) and
+        // the open fails, as on a volume that tells case.
+        CHECK(ReadNarrow("SND\\NOPE.DAT") == "(no open)");
+        std::printf("case fold: a volume that folds case, the names as asked, %u walks\n",
+                    static_cast<unsigned>(os::CaseFoldWalks() - walks0));
+        fs::current_path(was, ec);
+        fs::remove_all(game, ec);
+        return;
+    }
     // The exact name: itself, and no walk.
     CHECK(P("SND\\Oyasumi.DAT") == "SND/Oyasumi.DAT");
     CHECK(os::CaseFoldWalks() == walks0);
@@ -1823,10 +1902,19 @@ void TestNamedEventClose() {
     os::CloseNamedEvent(e);
     CHECK(OpenEventW(SYNCHRONIZE, FALSE, full.c_str()) == nullptr);
 #else
+#if defined(__APPLE__)
+    // Darwin keeps its named semaphores in the kernel, with no /dev/shm: the
+    // name is looked for by opening it.
+    sem_t* const open = sem_open(("/" + name).c_str(), 0);
+    CHECK(open != SEM_FAILED);
+    if (open != SEM_FAILED) sem_close(open);
+    os::CloseNamedEvent(e);
+#else
     std::error_code ec;
     CHECK(fs::exists("/dev/shm/sem." + name, ec));
     os::CloseNamedEvent(e);
     CHECK(!fs::exists("/dev/shm/sem." + name, ec));
+#endif
     CHECK(sem_open(("/" + name).c_str(), 0) == SEM_FAILED);
 #endif
     e = os::CreateNamedEvent(name.c_str());
