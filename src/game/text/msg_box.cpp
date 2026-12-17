@@ -407,7 +407,10 @@ extern "C" unsigned char __cdecl MsgBox_FrameTask(void) {
     msgbox::g.effect_task();
     if ((B(kFlags) & 4) == 0) {
         msgbox::g.step();
-        if (g_auto_text != AutoText::kOff) DrawAutoMark();   // DIV-0265
+        // DIV-0265: the mark only in a box with a frame. Flag bit 0 of window 0
+        // is "do not draw the frame" (docs/window-task.md 3): the title and
+        // scene cards, which keep the screen as the script made it.
+        if (g_auto_text != AutoText::kOff && (win0->flags & 1) == 0) DrawAutoMark();
     }
     return static_cast<unsigned char>((static_cast<unsigned char>(~B(kFlags)) >> 1) & 1);
 }
