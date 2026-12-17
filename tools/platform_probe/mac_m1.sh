@@ -25,7 +25,8 @@
 #              minos, otool -L, the init section, codesign -dv, the count of
 #              undefined names that are not the system's; then one run with
 #              no game data, in an empty folder, BOF3X_HOME a scratch folder,
-#              120 s at most: what it prints, its exit code, bof3x.log
+#              40 s at most: what it prints, its exit code, bof3x.log, where it
+#              waited; then the same with no message box: exit 3
 #   list       linux_tree.py --target arm64-apple-macos15 --codegen --write:
 #              the new list (OUT_DIR/linux_tree_macos_arm64.tsv), its diff
 #              against the list as committed, and each failing file's errors,
@@ -195,9 +196,27 @@ if want game; then
         # One run with no game data: the window's map and the start-order
         # check pass, then the start stops by name for the missing install.
         gr="$out/game_run"; rm -rf "$gr"; mkdir -p "$gr/cwd" "$gr/home"
-        echo "-- bof3x with no game data (cwd an empty folder, BOF3X_HOME=$gr/home, 120 s at most)"
-        (cd "$gr/cwd" && BOF3X_HOME="$gr/home" limited 120 "$root/$g") > "$gr/output.txt" 2>&1
-        echo "    exit $?"
+        echo "-- bof3x with no game data (cwd an empty folder, BOF3X_HOME=$gr/home, 40 s at most)"
+        # The stop shows its message box, which waits for a click that no one
+        # makes here: `sample` writes the stacks after 15 s, so the wait is
+        # seen to be the box's, and SIGALRM ends the run.
+        (cd "$gr/cwd" && BOF3X_HOME="$gr/home" limited 40 "$root/$g") > "$gr/output.txt" 2>&1 &
+        sleep 15
+        gp="$(pgrep -x "$(basename "$g")" | head -1)"
+        if [ -n "$gp" ]; then sample "$gp" 2 -file "$gr/sample.txt" > /dev/null 2>&1; fi
+        wait $!
+        echo "    exit $? (142: it waited, and the limit ended it)"
+        if [ -f "$gr/sample.txt" ]; then
+            echo "    where it waited: the main thread's frames (game_run/sample.txt holds all)"
+            grep -E 'ShowMessage|MessageBox|NSAlert|runModal|Fatal|EngineMain|Engine_Main' "$gr/sample.txt" | head -12 | sed 's/^/    /'
+        else
+            echo "    it had ended before 15 s: no sample"
+        fi
+        # The same stop with no box (BOF3X_SELFTEST_ONLY, log.cpp Fatal): exit 3.
+        mkdir -p "$gr/home2"
+        (cd "$gr/cwd" && BOF3X_SELFTEST_ONLY=1 BOF3X_HOME="$gr/home2" limited 60 "$root/$g") > "$gr/output2.txt" 2>&1
+        echo "    with no message box: exit $? (3 wanted)"
+        tail -1 "$gr/output2.txt" | cut -c1-200 | sed 's/^/    /'
         head -80 "$gr/output.txt" | sed 's/^/    /'
         echo "-- bof3x.log"
         if [ -f "$gr/home/bof3x.log" ]; then
