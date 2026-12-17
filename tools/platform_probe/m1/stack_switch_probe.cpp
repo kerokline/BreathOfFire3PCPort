@@ -12,7 +12,7 @@
 // contrast (there with -DBOF3_OS_OWN_SWITCH=1 -DBOF3_OS_PLACED_SWITCH=1, so
 // the same bodies run).
 //
-//   c++ -std=c++20 -O1 -I src tools/platform_probe/stack_switch_probe.cpp \
+//   c++ -std=c++20 -O1 -I src tools/platform_probe/m1/stack_switch_probe.cpp \
 //       src/os/posix/own_stack.cpp src/os/posix/placed.cpp -o stack_switch_probe && ./stack_switch_probe
 //
 // No game data, no game code but those two files. Each answer is a line; it
