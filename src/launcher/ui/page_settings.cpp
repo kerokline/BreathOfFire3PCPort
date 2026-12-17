@@ -20,7 +20,7 @@ namespace bof3x::ui {
 namespace {
 
 struct Boxes {
-    int look = 0, display = 0, wide = 0;
+    int look = 0, display = 0, wide = 0, present = 0;
     bool snap = false, interp = false, background = false, show = true;
     // The row above the text (docs/mods.md 5): the box's entries as last
     // made, the entry shown, and the player's pick - written as ruby= only
@@ -275,6 +275,7 @@ void SettingsOpen(Pages& p) {
     b.display = cfg.display == Display::kWindowed ? 1 : 0;
     b.background = cfg.background;
     b.wide = cfg.wide >= 1 && cfg.wide <= 3 ? cfg.wide : 0;   // DIV-0041: the box's entry is the ini's wide=
+    b.present = cfg.present >= 0 && cfg.present <= 2 ? cfg.present : 0;   // DIV-0266
     b.snap = cfg.snap;
     b.interp = cfg.interp;   // DIV-0230
 #if defined(__APPLE__)
@@ -306,6 +307,7 @@ void SettingsApply(Pages& p) {
     cfg.api = kApis[b.api >= 0 && static_cast<std::size_t>(b.api) < std::size(kApis) ? b.api : 0];
     cfg.background = b.background;
     cfg.wide = b.wide >= 1 && b.wide <= 3 ? b.wide : 0;
+    cfg.present = b.present >= 0 && b.present <= 2 ? b.present : 0;
     cfg.show_launcher = b.show;
     if (b.ruby_touched) cfg.ruby = b.ruby_pick;   // untouched: ruby= as read
     if (p.preset >= 0 && static_cast<std::size_t>(p.preset) < std::size(kPresets)) cfg.preset = kPresets[p.preset].id;
@@ -318,7 +320,7 @@ void SettingsPage(Pages& p) {
     // (ruby_ui=, the owner's call 2026-10-22). Hidden, every control below it
     // moves up by its row, 16 dialog units, and the box shortens by as much.
     const float up = p.ruby_ui ? 0.0f : 16.0f;
-    GroupBegin("Settings", 0, 0, Dx(296), Dy(164 - up));
+    GroupBegin("Settings", 0, 0, Dx(296), Dy(180 - up));
 
     Place(Dx(9), Dy(17));
     Label("Language:");
@@ -386,23 +388,31 @@ void SettingsPage(Pages& p) {
     Combo("wide", &b.wide, {"Off - 4:3, 320 x 240 (original)", "16:9 - 426 x 240", "21:9 - 560 x 240",
                              "16:10 - 384 x 240 (Steam Deck)"});
 
-    Place(Dx(7), Dy(104 - up));
+    // DIV-0266: how a frame goes on the window (ini present=; the entry's index is the config's value).
+    Place(Dx(9), Dy(106 - up));
+    Label("Frame present:");
+    Place(Dx(77), Dy(104 - up));
+    Size(Dx(186));
+    Combo("present", &b.present, {"Mailbox - no tearing (else Vsync)", "Vsync - waits for the display",
+                                   "Immediate - no wait, can tear"});
+
+    Place(Dx(7), Dy(120 - up));
     Check("Integer scaling (2x, 3x, 4x ...)", &b.snap);
-    Place(Dx(7), Dy(115 - up));
+    Place(Dx(7), Dy(131 - up));
     Check("Smooth motion: 60 frames each second (experimental)", &b.interp);
-    Place(Dx(7), Dy(126 - up));
+    Place(Dx(7), Dy(142 - up));
     if (PagesPresetSets(p, "background")) Grey(kPresetGreyReason);
     Check("Keep the game running when its window is not active", &b.background);
-    Place(Dx(7), Dy(137 - up));
+    Place(Dx(7), Dy(153 - up));
     Check("Show this window at start", &b.show);
-    Place(Dx(19), Dy(147 - up));
+    Place(Dx(19), Dy(163 - up));
     Size(Dx(272));
     Label("Off: the game starts immediately.\nTo show this window again, start bof3x-launcher --config.");
     GroupEnd();
 
     // Why a setting of this page is grey.
     if (PagesPresetSets(p, "display") || PagesPresetSets(p, "background") || PagesPresetSets(p, "wide")) {
-        Place(0, Dy(166 - up));
+        Place(0, Dy(182 - up));
         Label("A gray setting: the preset (Preset page) sets it when the game starts.");
     }
 }

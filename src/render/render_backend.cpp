@@ -26,6 +26,36 @@ Api g_api = Api::kSdlGpu;
 
 const char* ApiName(Api api) { return api == Api::kSdlGpu ? "sdlgpu" : "d3d11"; }
 
+const char* PresentName(Present present) {
+    switch (present) {
+    case Present::kAuto: return "auto";
+    case Present::kMailbox: return "mailbox";
+    case Present::kVsync: return "vsync";
+    case Present::kImmediate: return "immediate";
+    }
+    return "?";
+}
+
+Present PresentAsked() {
+    static bool read = false;
+    static Present asked = Present::kAuto;
+    if (read) return asked;
+    char text[16];
+    const std::uint32_t n = bof3::os::GetEnv("BOF3X_PRESENT_MODE", text, sizeof text);
+    if (n != 0) {
+        bool known = false;
+        for (Present p : {Present::kAuto, Present::kMailbox, Present::kVsync, Present::kImmediate})
+            if (n < sizeof text && std::strcmp(text, PresentName(p)) == 0) asked = p, known = true;
+        if (!known)
+            bof3::Fatal("BOF3X_PRESENT_MODE=%s: auto, mailbox, vsync or immediate (the launcher's Frame present)",
+                        n < sizeof text ? text : "...");
+    } else if (bof3::os::GetEnv("BOF3X_VSYNC", nullptr, 0) > 0) {
+        asked = Present::kVsync;   // the developer's switch before DIV-0266
+    }
+    read = true;
+    return asked;
+}
+
 Api ApiWanted() {
     if (g_api_read) return g_api;
     char text[16];

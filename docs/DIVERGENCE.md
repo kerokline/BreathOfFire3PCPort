@@ -20557,3 +20557,55 @@ designed in rather than bolted on.
 - **Languages:** any
 - **State:** active
 - **Saved state:** unchanged - the setting and the wait are the DLL's own
+
+### Frame present: how a frame goes on the window
+
+- **ID:** DIV-0266
+- **Date:** 2026-12-17
+- **Subsystem:** the render backend's present (`render/render_backend.cpp`
+  `PresentAsked`; `render/render_sdlgpu.cpp` `SetPresentMode`; Direct3D 11's
+  sync interval through `Options::vsync`, `game/platform/d3d.cpp`
+  `ReadOptions`); the launcher's Settings page and `present=`
+  (`src/launcher/config.cpp`, `src/launcher/ui/page_settings.cpp`)
+- **Tier:** Extension - a player's option the original does not have
+- **Original behaviour:** Capcom's DirectDraw port flips at the refresh. Ours
+  before this entry: no wait for the refresh unless `BOF3X_VSYNC=1`; on the
+  SDL GPU backend that was MAILBOX where the window has it, else IMMEDIATE.
+  Metal has no MAILBOX (SDL 3.4.16's driver offers VSYNC and IMMEDIATE
+  alone), so a Mac took IMMEDIATE, and the owner saw the picture tear in the
+  intro on the first Mac run (2026-12-17, wave M2).
+- **New behaviour:** the Settings page's "Frame present" box, under
+  Widescreen: Mailbox (the default), Vsync or Immediate (ini `present=`,
+  `BOF3X_PRESENT_MODE`). Mailbox is SDL's MAILBOX where the window has it,
+  else VSYNC: never IMMEDIATE unless asked. Vsync waits for the refresh.
+  Immediate is IMMEDIATE where the window has it, else MAILBOX, else VSYNC.
+  The log names the mode taken and the one asked. Direct3D 11 waits for the
+  refresh under Vsync alone, as before under `BOF3X_VSYNC=1`; its one-buffer
+  swap chain goes through the compositor in the other two, as before.
+  `BOF3X_VSYNC=1` is still Vsync.
+- **Why:** IMMEDIATE tears in a window; MAILBOX does not and does not wait.
+  Where there is no MAILBOX the choice was between a tear and a wait, and
+  the owner chose the wait as the default (2026-12-17), with the other modes
+  the player's to pick.
+- **Also in the PSX version?** No such option; the PlayStation draws at the
+  display's refresh.
+- **Verification:** 2026-12-17, the owner's Mac (Apple M2, Metal), the
+  title's first seconds: unset and `mailbox` took VSYNC (`asked mailbox; the
+  window does not have it`), `vsync` VSYNC, `immediate` IMMEDIATE.
+  `present=immediate` set with `--set` reached the game as IMMEDIATE. The
+  box seen in a `--check` capture of the Settings page. **Not checked:**
+  Windows and Linux (unchanged by reading: MAILBOX is there, and Direct3D
+  11's interval is the same function of the same answer), the frame
+  timings under Vsync on the Mac, and the owner's eye on the tear's end.
+- **Known and accepted:** under Vsync a present can wait up to one refresh:
+  timing measurements (slow presents, long ticks) on a Mac change with it,
+  the frames and the frame hash do not (the game paces itself, DIV-0022).
+  A timing run pins the mode (`BOF3X_PRESENT_MODE=immediate`).
+- **Reversible?** `present=immediate` brings back the Mac's mode before it.
+- **Switch:** ini:present=mailbox
+- **Default:** mailbox
+- **Player:** yes - a launcher key (`src/launcher/config.cpp`)
+- **Toward:** none - a platform's present, not a release's behaviour
+- **Languages:** any
+- **State:** active
+- **Saved state:** unchanged - the present is the renderer's

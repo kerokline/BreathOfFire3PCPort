@@ -1378,7 +1378,7 @@ bool MovieOnFiber(const MoviePicture& m) {
     if (!g_device) {
         Options early = {};
         early.hwnd = m.window;
-        early.vsync = bof3::os::GetEnv("BOF3X_VSYNC", nullptr, 0) > 0;   // as ReadOptions reads it (d3d.cpp)
+        early.vsync = PresentAsked() == Present::kVsync;   // as ReadOptions reads it (d3d.cpp)
         g_opt = early;
         MakeDevice(early);
         const float black[4] = {0, 0, 0, 1};

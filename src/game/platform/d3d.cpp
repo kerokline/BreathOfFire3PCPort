@@ -864,7 +864,7 @@ render::Options ReadOptions(void* hwnd, bool borderless) {
     // A set-up after the first (F7) keeps the filter chosen during play
     // (render/live_look.h); the first takes BOF3X_FILTER's.
     o.point_filter = render::live::SetupPointFilter(o.point_filter);
-    o.vsync = bof3::os::GetEnv("BOF3X_VSYNC", nullptr, 0) > 0;
+    o.vsync = render::PresentAsked() == render::Present::kVsync;   // DIV-0266
     o.snap = DisplaySetup_Snap();
     return o;
 }

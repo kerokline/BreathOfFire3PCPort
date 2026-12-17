@@ -910,8 +910,21 @@ a constant in `(__TEXT,__const)` inside the executable segment, the guard
 page's SIGBUS, the volume that folds case (the arm M1 named), and no
 `/dev/shm` (the arm M1 named). After the Mac's arms: 782 checks, 0 failed.
 
-**Not done in M2 so far:** a route by hand (the owner's), the choice of MSL
-form (the look's route against the Linux shots), the present modes,
+**The route by hand:** the owner played the intro on the fixed build
+("it feels pretty good"); the one thing seen was a slight tear.
+
+**The present modes (M1's item), settled by DIV-0266:** that tear. Metal has VSYNC and IMMEDIATE only, and
+with no vsync asked the renderer took IMMEDIATE. The Settings page now has
+"Frame present" (Mailbox, the default, else Vsync; Vsync; Immediate), so a
+Mac takes VSYNC unless the player asks otherwise; the log line says which
+was asked and which was taken. A timing run on a Mac pins
+`BOF3X_PRESENT_MODE=immediate`; the frames and the hash do not depend on it.
+`tools/launcher_host`'s `config_tests` on the Mac: 5,954 checks, 63
+failures, the same 63 before and after the change; the suite is a Windows
+host's (the API defaults, the language list) and has no Mac arms yet.
+
+**Not done in M2 so far:** the choice of MSL form (the look's route against
+the Linux shots), `launcher_host`'s Mac arms,
 `WindowedRect` on this 2x display, and a look at the windows on the screen
 itself; F8 (above).
 
@@ -919,7 +932,8 @@ itself; F8 (above).
 the pointer on the pump's stack, Windows i686 and x86_64 build, and against
 `main` `9e1976ac` `magic_080.cpp` and `game_window.cpp` alone differ (2 of
 1,164 objects, 2 of 887). Linux x86-64 builds. `os_tests` with the Mac's arms
-on Linux: 808 checks, 0 failed. The game was not run on either system.
+on Linux: 808 checks, 0 failed. The game was not run on either system. DIV-0266's setting came after this
+and was not built there.
 
 ### Wave M3, the proof, the package and the beta
 
