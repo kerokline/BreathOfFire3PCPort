@@ -87,7 +87,7 @@ build's references byte for byte, and why stage D is mostly deletion.
 | `0x00401000..0x005C4000` | `.stub`, the trap for an unbound code VA | none | `exe_layout.h` `kStubVa`, `kStubSize` |
 | `0x005C4000..0x0093F000` | `.game`: `.rdata`, `.data`, `.bss` | RW | `exe_layout.h` `kGameVa`, `kGameSize`; `exe_host_posix.cpp:164` |
 | `0x0093F000..0x00987000` | `.pool`, the draw items, **below 16 MB for the packets' 24-bit links** | RW | `exe_layout.h` `kPoolVa`, `kPoolSize`; the probe walked 64 packets from `0x93F000` |
-| `0x00987000..0x01000000` | the rest of the 24-bit reach, kept free | none | |
+| `0x00987000..0x01000000` | the rest of the 24-bit reach, kept free | none; on macOS's 16 KB pages the first 0x1000 bytes, `0x00987000..0x00988000`, are read-write with `.pool`'s last page, and logged ([`macos-round.md`](macos-round.md) "Wave M1 as run", M1-h) | |
 | `0x01000000..0x02000000` | **the room of ours** (section 5.1): 16 MB, committed as blocks are taken | RW where taken | new |
 | `0x02000000..0x7C400000` | nothing | none | |
 | `0x7C400000..0x7C5D0000` | the code tokens: bound VAs' tokens and the own page (WA3) | none | [`based-image-code-words.md`](based-image-code-words.md) 2.1 |
