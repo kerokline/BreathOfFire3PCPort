@@ -39,6 +39,7 @@
 #include "hook/cpu_context.h"
 #include "hook/detour.h"
 #include "hook/exe_host.h"
+#include "game/platform/pump_stack.h"
 #include "hook/exe_icon.h"
 #include "hook/exe_image.h"
 #include "hook/host.h"
@@ -980,8 +981,10 @@ extern "C" int __stdcall Game_WinMain(void* hinstance_, void* /*hprev*/, char* /
                         pass_draw = q1 - q0;
                     }
                     // DIV-0095: the exe host's icon, once the VRAM shadow holds
-                    // its sheet; on this thread, which owns the window.
-                    bof3::ExeIcon_Frame(hwnd);
+                    // its sheet; on this thread, which owns the window, and on
+                    // the pump's stack (D444: AppKit's icon call went past the
+                    // loop's room on a Mac, docs/macos-round.md "Wave M2 as run").
+                    pump_stack::On([hwnd] { bof3::ExeIcon_Frame(hwnd); });
                 }
                 // The wait: Sound_Tick on every spin, at least once a frame.
                 const std::int64_t q_wait = g_frame_log ? static_cast<std::int64_t>(bof3::os::Counter()) : 0;

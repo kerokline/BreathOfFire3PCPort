@@ -12165,6 +12165,25 @@ Windows' alone. A drag of the window, a change of focus and an input method
 were not exercised by hand on the pump's own stack: the replays run with the
 window not in front.
 
+**Amended 2026-12-17 (the macOS round's wave M2, the first run on the owner's
+Mac):** the same class, from the loop's own calls, on macOS. The route (the
+title with no input, a shot every few seconds, Start at frame 540) faulted at
+frame 502, 8 s in: SIGSEGV executing address 0, `x0` = `Task_RunAll`, the
+popped frame all zeros, so the walk's `ret` into task 0 went to 0. Under
+`BOF3X_TASKGUARD=1`: at frame 501 the loop sets the window icon (DIV-0095,
+`ExeIcon_Frame` -> `SDL_SetWindowIcon`, AppKit underneath) and its calls came
+to 0xED0 bytes above `Task_StackTop` (0x4120 the least before); at frame 502
+`FATAL: taskguard: ... task 0's stack changed while the task was suspended
+... at 0x00157900 (0x160 under its slice's top 0x00157A60, saved sp
+0x00157900) the word 0x00200010 is now 0x00000000`. **Fixed** the same day:
+`pump_stack` switches on macOS too (our own switch, `os/posix/stack_switch.h`,
+the renderer's already), and the icon call goes through it on every system.
+The same route with the guard on the fix: the icon set at frame 501, the least
+room 0x6F60 bytes, no Fatal, the title menu at frame 553; the route's end was
+the recipe's (its F9 pair restarted the game where it meant to quit). Linux
+and Android still call where they stand: no overrun measured there. Write-up:
+[`macos-round.md`](macos-round.md) "Wave M2 as run".
+
 ## D445 — `EffectKind80_TrailStep`'s inlined `_ftol` subtracts toward zero where Capcom's code subtracts to nearest (ours; found 2026-12-05 by the x87 round's X0-w; fixed 2026-12-05 by wave X2's X2-c)
 
 **Who saw it, in which configuration:** nobody in play. The x87 round's

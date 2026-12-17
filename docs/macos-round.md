@@ -833,7 +833,7 @@ not run, and not fixed: the fix would move the Linux objects.
 
 ### Wave M2, the first link and the first run (the owner's Mac)
 
-**Not launched; it needs a session on the owner's Mac.** The first link on
+**Launched 2026-12-17 on the owner's Mac ("Wave M2 as run" below).** The first link on
 the runner was done in wave M1 (run 50059129980). What is left is the first
 start on a real Mac with the owner's game data: the launcher, a setup, the
 title screen, one route by hand, and the items "Wave M1 as run" leaves for
@@ -841,6 +841,40 @@ M2. Expect what the Pi's and the Switch's first runs showed: faults no
 reading found ([`arm64-linux-round.md`](arm64-linux-round.md) "Wave A2 as
 run"; [`android-round.md`](android-round.md) 11.2, 11.4). Each is fixed in
 its seam's file and written up here.
+
+### Wave M2 as run (2026-12-17)
+
+**The machine:** the owner's MacBook Air (Mac14,2, Apple M2, 8 GB), macOS
+27.3 (26C62), its built-in Retina display (2560 x 1664); Apple clang 21.0.0
+from the Command Line Tools, no Xcode. The worktree at `7bf779e9`
+(`macos/m1`), then the branch `macos/m2-pump-stack` from `main` `9e1976ac`.
+
+**The setup:** `importer.py setup --home ~/bof3x-runs/home` from three
+sources (the PC CD's zip, the PlayStation USA disc, the PSP Europe disc):
+167 s, exit 0; 742 DAT, 166 BGM and 893 SND files, en-US and en-150 laid in,
+`capcom.avi` re-encoded to Cinepak. The build of `bof3x` and the launcher:
+exit 0 (one `ld` warning, SDL's library named twice). The self-test start:
+done, exit 0.
+
+**The launcher:** opens on Metal (`renderer metal`). Its own capture
+(`--script "shot ..."`) is 1280 x 960 with the window drawn in the top-left
+640 x 480 only: the high-density case M1 left for here, **not yet looked at
+on the screen** (remote control gave this session no screen).
+
+**The first game start, fault 1: D444's class on macOS** (`known-defects.md`
+D444, the amendment of this day). The title drawn on Metal, and at frame 502
+a jump to address 0 from `Task_RunAll`: the window icon's AppKit call
+(DIV-0095) from WinMain's loop took the loop to 0xED0 bytes above
+`Task_StackTop` and task 0's suspended frame was zeroed. `pump_stack` was
+Windows' alone; it now switches on macOS too, and the icon goes through it.
+After the fix the same route reaches the title menu (the PC's own Chinese,
+the language with no ini), the guard's least room 0x6F60. After the fault the
+process did not end: it waited on the fatal message box until stopped (the
+open line M1 left: what the game's stop waits on).
+
+**Not done in M2 so far:** a route by hand, the three MSL forms, the present
+modes, `WindowedRect` on this 2x display, `tools/os_host`'s two Mac arms,
+the launcher's high-density drawing, and the stop's wait on its box.
 
 ### Wave M3, the proof, the package and the beta
 
