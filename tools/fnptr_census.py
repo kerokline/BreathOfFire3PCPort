@@ -640,8 +640,6 @@ def _wait(file, target, verdict, details, why):
 
 _LOW = ("the value is a place of the game's (the image, its pools or the low-memory reservations), "
         "below 4 GB by the 64-bit design; the callee keeps 32 bits of it as the original does")
-_VAR = ("System V both sides (B2d): the integer and pointer arguments are in the same registers; "
-        "al, the variadic callee's count of vector registers, is not set, which only bounds a save")
 _wait("src/game/area/area_174.cpp", "Field_SlotStart", "truncating", ["argument 2: ptr passed, 4 bytes read (register)"], _LOW)
 _wait("src/game/area/area_198.cpp", "Field_SlotStart", "truncating", ["argument 2: ptr passed, 4 bytes read (register)"], _LOW)
 _wait("src/game/area/area_85.cpp", "Field_SlotStart", "truncating", ["argument 2: ptr passed, 4 bytes read (register)"], _LOW)
@@ -651,9 +649,6 @@ _wait("src/game/battle/battle_3.cpp", "Str_CopyN", "truncating", ["return: 4 byt
 _wait("src/game/effect/effect_kind_0f.cpp", "UiSprite_Draw", "truncating", ["return: 4 bytes read, ptr made"], _LOW)
 for _f in ("buff_spike", "leech_shell", "shield_spark"):
     _wait("src/game/magic/%s.cpp" % _f, "MagicFx_LinkByDepth", "truncating", ["argument 4: ptr passed, 4 bytes read (register)"], _LOW)
-_wait("src/game/field/area_map.cpp", "Crt_sprintf", "variadic", ["caller fixed, callee variadic"], _VAR)
-_wait("src/game/platform/magic_080.cpp", "Crt_sscanf", "variadic", ["caller fixed, callee variadic"], _VAR)
-_wait("src/game/platform/magic_080.cpp", "Crt_sprintf", "variadic", ["caller fixed, callee variadic"], _VAR)
 for _n in ("Gte_RotMatrixX", "Gte_RotMatrixY", "Gte_RotMatrixZ"):
     _wait("src/game/platform/psx_gte_matrix.cpp", _n, "truncating", ["argument 1: ptr passed, 4 bytes read (register)"], _SHADOW)
 

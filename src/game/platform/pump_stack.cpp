@@ -1,7 +1,10 @@
 // The loop's deep platform calls on a stack of their own (pump_stack.h).
 #include "game/platform/pump_stack.h"
 
-#ifdef _WIN32
+// Windows, macOS and Linux (D444; on macOS docs/macos-round.md "Wave M2 as
+// run"; on Linux D444's amendment of 2026-12-17, F8 under Wayland): the
+// switch. Android calls where it stands (pump_stack.h).
+#if defined(_WIN32) || defined(__APPLE__) || (defined(__linux__) && !defined(__ANDROID__))
 
 #include <cstdint>
 
@@ -15,9 +18,10 @@ namespace pump_stack {
 
 namespace {
 
-// 64 KB committed of 1 MB; the caller's x87 control word at every run; the
-// thread stays a fiber (the renderer's choice: the game thread is made one at
-// its first present anyway).
+// 64 KB committed of 1 MB (Windows' commit; POSIX maps the 1 MB and a guard
+// page); the caller's floating-point mode at every run (the x87 control word,
+// on ARM64 the rounding mode); on Windows the thread stays a fiber (the
+// renderer's choice: the game thread is made one at its first present anyway).
 bof3::os::OwnStack g_stack{{64 * 1024, 1024 * 1024, true, false}};
 
 // Whether this call stands on the main thread's stack near the arena: the

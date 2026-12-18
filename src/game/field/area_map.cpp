@@ -1136,7 +1136,7 @@ const Callees kOriginals = {
     As<void (__cdecl*)(int, int, int, int, int, int)>(Menu_DrawBox),
     As<void (__cdecl*)(int, int, int, int)>(Menu_DrawItemIcon),
     As<const unsigned char* (__cdecl*)(int, int, int, int, const unsigned char*)>(Text_DrawAt),
-    As<int (*)(char*, const char*, unsigned)>(Crt_sprintf),
+    Crt_sprintf,
     As<void (__cdecl*)(int, int, int, const unsigned char*)>(Text_DrawFont8),
     CodeFn(const unsigned char* (__cdecl*)(int, int, unsigned, unsigned, const unsigned char*),
         ::bof3::Code(kTinyFont.v)),
@@ -1147,9 +1147,9 @@ const Callees kOriginals = {
     As<void (__cdecl*)(int, int, int, const unsigned char*)>(Text_DrawFont12),
     As<const unsigned char* (__cdecl*)(const unsigned char*)>(EventScript_SkipControl),
     As<void (__cdecl*)()>(EventObj_Reset),
-    As<U (__cdecl*)(U)>(Sprite_SetAnimationBank),
+    As<U (__cdecl*)(unsigned short)>(Sprite_SetAnimationBank),
     As<void (__cdecl*)(const unsigned char*)>(EventObj_SetFlags),
-    As<void (__cdecl*)(U)>(Sprite_SetAnimation),
+    Sprite_SetAnimation,
     As<U (__cdecl*)(U, U, U)>(AreaMap_SetByte),
 };
 Callees g = kOriginals;

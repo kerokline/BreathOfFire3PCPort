@@ -67,7 +67,7 @@ struct Callees {
     int (__cdecl* party_count)(unsigned);
     unsigned char (__cdecl* has_item)(unsigned, unsigned, unsigned);   // 0x535310
     // Field_LeaderAnimation
-    unsigned char (__cdecl* set_animation)(unsigned);   // 0x589330
+    unsigned char (__cdecl* set_animation)(unsigned char);   // 0x589330, Sprite_EnsureAnimation (a byte, as ours takes it)
     // Field_PartySetUp
     unsigned char (__cdecl* flags_test)(const unsigned char*, unsigned);
     unsigned char (__cdecl* set_bank)(unsigned short);

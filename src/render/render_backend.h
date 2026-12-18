@@ -57,7 +57,7 @@ struct Options {
     U scale;               // integer scale k: the target is (logical_w + 2 pad_x) k x logical_h k
     U pad_x;               // columns each side of the view, in the game's pixels: 32 at 16:10, 53 at 16:9 and 120 at 21:9 (DIV-0041), else 0
     bool point_filter;     // the present pass: nearest (true) or bilinear
-    bool vsync;
+    bool vsync;            // the display's refresh waited for: PresentAsked() is kVsync (DIV-0266)
     bool snap;             // DIV-0042: the present scales the target by a whole number (true) or fits it to the client
 };
 
@@ -65,6 +65,17 @@ struct Options {
 // above stops loudly.
 enum class Api { kD3d11, kSdlGpu };
 Api ApiWanted();
+
+// How a frame is put on the window (DIV-0266): BOF3X_PRESENT_MODE, the
+// launcher's present=, one of auto (the default), mailbox, vsync and
+// immediate; BOF3X_VSYNC=1 (the developer's switch before it) is vsync. Read
+// once; another word stops loudly. Auto is mailbox where the window has it,
+// else vsync: Metal has no mailbox, and immediate tears (the owner, macOS
+// round wave M2). Direct3D 11 waits for the refresh under vsync alone; its
+// one-buffer swap chain goes through the compositor in the three others.
+enum class Present { kAuto, kMailbox, kVsync, kImmediate };
+Present PresentAsked();
+const char* PresentName(Present present);
 const char* ApiName(Api api);
 
 // Creates the device and swap chain on the window. Fatal on failure with the

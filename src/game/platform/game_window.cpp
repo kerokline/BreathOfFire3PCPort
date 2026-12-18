@@ -458,6 +458,18 @@ bool Start(void* hinstance) {
     // The borderless window stays where it is when the focus goes, as the
     // port's WS_POPUP did (SDL's default already, for a mode it did not set).
     SDL_SetHint(SDL_HINT_VIDEO_MINIMIZE_ON_FOCUS_LOSS, "0");
+#if defined(__APPLE__)
+    // DIV-0032 on macOS: the borderless window is a window the display's size,
+    // as the port's WS_POPUP was, not a fullscreen Space. SDL's Spaces path
+    // asks Cocoa's toggleFullScreen:, which is animated, comes later, and is
+    // not carried out for an app that is not active: a borderless window
+    // opened without the focus (started by the launcher or a harness) stayed
+    // SDL's 640 x 480 points at the corner (the owner's Mac, 2026-12-17: the
+    // client 1280 x 960 of a 2940 x 1846 desktop, with "opened without the
+    // focus", against 2940 x 1846 with the focus). With Spaces off SDL sets
+    // the window's frame to the screen's itself, whatever the focus.
+    SDL_SetHint(SDL_HINT_VIDEO_MAC_FULLSCREEN_SPACES, "0");
+#endif
 #if defined(__ANDROID__)
     // The app's life rests on SDL's wait while paused; the window is landscape (app_life.h).
     if (const char* why = app_life::Prepare()) bof3::Fatal("game_window: %s", why);
@@ -618,14 +630,24 @@ bool Pump() {
             break;
         }
     }
+#if defined(__APPLE__)
+    // DIV-0033: after the first pass's events, a window that has had no
+    // activation and does not have the focus runs unfocused (magic_080.cpp
+    // WinGame_StartUnfocused). Measured on the owner's Mac, 2026-12-17: a
+    // windowed window started by the harness never became key, and the loop
+    // spun on Pump and the pad with no frame after the first.
+    if (!(SDL_GetWindowFlags(g_window) & SDL_WINDOW_INPUT_FOCUS)) WinGame_StartUnfocused();
+#endif
     FlushSdl();
     return !quit;
 }
 
-// DIV-0032: F8's half - the window's style and placement follow
-// Cfg_Fullscreen; the display objects stay.
-void ApplyMode() {
-    if (!g_on) return win32::ApplyMode(Game_Hwnd.Value());
+namespace {
+
+// ApplyMode's SDL half, on the pump's stack: SDL_SetWindowFullscreen and
+// SDL_SyncWindow run the system's window calls and pump its events, and the
+// loop's room does not bound their depth (D444).
+void ApplyModeSdl() {
     Rect r;
     if (Cfg_Fullscreen) {
         if (!(SDL_GetWindowFlags(g_window) & SDL_WINDOW_FULLSCREEN)) NoteWindowedRect(OuterNow(), false);
@@ -643,9 +665,18 @@ void ApplyMode() {
               r.right - r.left, r.bottom - r.top);
 }
 
+}  // namespace
+
+// DIV-0032: F8's half - the window's style and placement follow
+// Cfg_Fullscreen; the display objects stay.
+void ApplyMode() {
+    if (!g_on) return win32::ApplyMode(Game_Hwnd.Value());
+    pump_stack::On([] { ApplyModeSdl(); });
+}
+
 void ShowPointer(bool show) {
     if (!g_on) return win32::ShowPointer(show);
-    native::ShowPointer(show);
+    pump_stack::On([show] { native::ShowPointer(show); });   // D444: with F8, from the loop
 }
 
 bool ClientSize(void* window, unsigned* width, unsigned* height) {

@@ -1720,25 +1720,28 @@ void MakeTarget(U w, U h) {
     if (!SDL_SubmitGPUCommandBuffer(cmd)) Fail("SDL_SubmitGPUCommandBuffer (target)");
 }
 
-// The swap chain's present mode for `vsync`, set and logged. Without vsync:
-// SDL's MAILBOX where the window takes it, else IMMEDIATE, else what the
-// window has (VSYNC is always there). MAILBOX first, because neither waits
-// for the display and IMMEDIATE tears: a present in the middle of a refresh
-// (SDL's Direct3D 12 driver presents it with DXGI_PRESENT_ALLOW_TEARING,
+// The swap chain's present mode (DIV-0266), set and logged: `vsync` true is
+// VSYNC; else PresentAsked()'s. Auto and mailbox are SDL's MAILBOX where the
+// window takes it, else VSYNC (always there). MAILBOX first, because neither
+// waits for the display and IMMEDIATE tears: a present in the middle of a
+// refresh (SDL's Direct3D 12 driver presents it with DXGI_PRESENT_ALLOW_TEARING,
 // SDL_gpu_d3d12.c:8094; the owner saw the tear under both drivers,
-// 2026-11-30). Direct3D 11 with no vsync does not tear in a window - its
-// one-buffer swap chain goes through the desktop's compositor - and MAILBOX
-// is the mode that does the same: the newest frame, shown at a refresh.
+// 2026-11-30, and under Metal, which has no MAILBOX, 2026-12-17). Direct3D 11
+// with no vsync does not tear in a window - its one-buffer swap chain goes
+// through the desktop's compositor - and MAILBOX is the mode that does the
+// same: the newest frame, shown at a refresh. Immediate is the player's to
+// ask; where the window has none, MAILBOX, else VSYNC.
 void SetPresentMode(bool vsync) {
+    const Present asked = vsync ? Present::kVsync : PresentAsked();
+    const auto has = [](SDL_GPUPresentMode m) { return SDL_WindowSupportsGPUPresentMode(g_device, g_window, m); };
     SDL_GPUPresentMode mode = SDL_GPU_PRESENTMODE_VSYNC;
-    if (!vsync) {
-        if (SDL_WindowSupportsGPUPresentMode(g_device, g_window, SDL_GPU_PRESENTMODE_MAILBOX)) mode = SDL_GPU_PRESENTMODE_MAILBOX;
-        else if (SDL_WindowSupportsGPUPresentMode(g_device, g_window, SDL_GPU_PRESENTMODE_IMMEDIATE)) mode = SDL_GPU_PRESENTMODE_IMMEDIATE;
-    }
+    if (asked == Present::kImmediate && has(SDL_GPU_PRESENTMODE_IMMEDIATE)) mode = SDL_GPU_PRESENTMODE_IMMEDIATE;
+    else if (asked != Present::kVsync && has(SDL_GPU_PRESENTMODE_MAILBOX)) mode = SDL_GPU_PRESENTMODE_MAILBOX;
     if (!SDL_SetGPUSwapchainParameters(g_device, g_window, SDL_GPU_SWAPCHAINCOMPOSITION_SDR, mode)) Fail("SDL_SetGPUSwapchainParameters");
-    bof3::Log("render: present mode %s%s",
-              mode == SDL_GPU_PRESENTMODE_VSYNC ? "vsync" : mode == SDL_GPU_PRESENTMODE_IMMEDIATE ? "immediate" : "mailbox",
-              !vsync && mode == SDL_GPU_PRESENTMODE_VSYNC ? " (no vsync asked; the window has no other mode)" : "");
+    const char* got = mode == SDL_GPU_PRESENTMODE_VSYNC ? "vsync" : mode == SDL_GPU_PRESENTMODE_IMMEDIATE ? "immediate" : "mailbox";
+    const bool other = asked != Present::kAuto && std::strcmp(got, PresentName(asked)) != 0;
+    bof3::Log("render: present mode %s (asked %s%s)", got, PresentName(asked),
+              other ? "; the window does not have it" : "");
 }
 
 // SDL's drivers in this build of it, as "vulkan, direct3d12".
@@ -2157,7 +2160,7 @@ bool MovieOnStack(const MoviePicture& m) {
         Options early = {};
         early.hwnd = m.window;
         early.sdl_window = m.sdl_window;
-        early.vsync = bof3::os::GetEnv("BOF3X_VSYNC", nullptr, 0) > 0;   // as ReadOptions reads it (d3d.cpp)
+        early.vsync = PresentAsked() == Present::kVsync;   // as ReadOptions reads it (d3d.cpp)
         g_opt = early;
         MakeDevice(early);
         bof3::Log("render: the SDL GPU device brought up for the movies (the owner's call of 2026-11-19: the renderer "

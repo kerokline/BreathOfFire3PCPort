@@ -117,13 +117,13 @@ struct Callees {
     void (__cdecl* set_rot)(const std::uint32_t*);                                      // Gte_SetRotMatrix (ours)
     void (__cdecl* set_trans)(const std::uint32_t*);                                    // Gte_SetTransMatrix (ours)
     int (__cdecl* rand)();                                                              // Rand, the CRT's
-    void (__cdecl* set_animation)(unsigned);                                            // Sprite_SetAnimation (ours), a whole dword
+    void (__cdecl* set_animation)(unsigned char);                                       // Sprite_SetAnimation (ours): a byte (the original pushes a whole dword)
     void (__cdecl* enemy_animation)(unsigned, unsigned);                                // 0x435A20
     unsigned char (__cdecl* is_out)(unsigned);                                          // 0x4456C0
-    unsigned char (__cdecl* set_tint)(unsigned char*, unsigned, unsigned, unsigned, unsigned);   // 0x454CC0
+    unsigned char (__cdecl* set_tint)(unsigned char*, unsigned char, unsigned char, unsigned char, unsigned char);   // 0x454CC0 Sprite_SetTint (ours: four bytes)
     void (__cdecl* actor_sound)(unsigned);                                              // 0x446A50
     void (__cdecl* enemy_sound)(unsigned);                                              // 0x437450
-    void (__cdecl* play_by_id)(unsigned);                                               // 0x587900
+    void (__cdecl* play_by_id)(unsigned short);                                         // 0x587900 Sound_PlayById (ours: a word)
     void (__cdecl* stream_stop)();                                                      // SndStream_Stop (ours, here)
     void* (__cdecl* create_from_wave)(const unsigned char*);                            // SndBuf_CreateFromWave (ours)
     unsigned (__cdecl* find_data)(const unsigned char*, const unsigned char**);         // Wave_FindData (ours)

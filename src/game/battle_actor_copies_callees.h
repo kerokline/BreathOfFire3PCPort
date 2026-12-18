@@ -90,7 +90,7 @@ struct Callees {
     U (__cdecl* prev_target)(U);             // 0x4457F0 (unnamed): al
     U (__cdecl* wrap_index)(U, U, U);        // Battle_WrapIndex 0x4469F0 (ours): the whole dword
     U (__cdecl* auto_repeat)(U);             // Input_AutoRepeat 0x461EB0 (ours)
-    U (__cdecl* play_effect)(U);             // Sound_PlayEffect 0x587740 (ours), the u16 id
+    U (__cdecl* play_effect)(unsigned short);   // Sound_PlayEffect 0x587740 (ours), the u16 id
     U (__cdecl* setup_for_actor)();          // ItemMenu_SetupForActor 0x447E60 (ours)
     U (__cdecl* ability_list)(U, U, U);      // Char_AbilityList 0x591E50 (ours): a pointer
     U (__cdecl* msg_system)(U);              // Msg_SystemPtr 0x497740 (ours): a pointer

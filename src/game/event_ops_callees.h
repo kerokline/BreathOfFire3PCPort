@@ -177,7 +177,7 @@ struct Callees {
     void (__cdecl* leader_ground)();
     unsigned char (__cdecl* step_code)();
     std::int32_t (__cdecl* slope_at)(std::int32_t, std::int32_t, std::uint32_t);
-    unsigned char (__cdecl* test_fb)(unsigned, unsigned);
+    unsigned char (__cdecl* test_fb)(short, short);   // MoveCmd_TestFB (two words, as ours takes them)
     // the per-area handlers; step[kNoArgsCase] is called without arguments
     Hook area_step_handlers[kStepCases];
     Hook area_arrive_handlers[kArriveCases];

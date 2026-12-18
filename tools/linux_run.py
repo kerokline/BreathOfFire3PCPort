@@ -78,6 +78,13 @@ import json, os, re, signal, subprocess, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ON_WINDOWS = sys.platform == 'win32'
+# macOS (input_run.py --host mac; docs/macos-round.md "Wave M2 as run"): the
+# Mac build runs directly, as the ELF does on Linux. What differs: no /proc
+# (a process is asked of ps), and the log is bof3x.log in the home
+# (src/hook/log.cpp LogOpen: BOF3X_HOME, else ~/Library/Application
+# Support/bof3x), not beside the program. The named semaphore is the same
+# call through the Mac's libc.
+ON_DARWIN = sys.platform == 'darwin'
 
 # The variables that cross into the WSL: the game's own switches and what
 # SDL3, DXVK-native, the Vulkan loader and Mesa read.
@@ -162,9 +169,14 @@ def local_path(path):
     return os.path.abspath(path)
 
 
-def log_of(elf):
+def log_of(elf, env=None):
     """The Linux build's log as this side reads it: the ELF's path with the
-    extension .log (src/hook/log.cpp LogOpen)."""
+    extension .log (src/hook/log.cpp LogOpen). On a Mac: bof3x.log in the
+    home, BOF3X_HOME of `env` (else of this process), else the Mac's own."""
+    if ON_DARWIN:
+        home = (env if env is not None else os.environ).get('BOF3X_HOME') or \
+            os.path.expanduser('~/Library/Application Support/bof3x')
+        return os.path.join(os.path.abspath(home), 'bof3x.log')
     return os.path.splitext(local_path(elf))[0] + '.log'
 
 
@@ -208,8 +220,13 @@ class LinuxGame:
             launcher = os.path.abspath(launcher)
         self.args, self.keys, self.launcher, self.headless = list(args), tuple(keys), launcher, headless
         if headless:
+            # A Mac has no headless video: SDL's offscreen driver gives Metal no
+            # device ("SDL_HINT_GPU_DRIVER metal unsupported", 2026-12-17), so the
+            # run opens its window (the game runs unfocused, DIV-0033) and only the
+            # sound goes nowhere.
             for k, v in HEADLESS_SET.items():
-                self.env.setdefault(k, v)
+                if not (ON_DARWIN and k == 'SDL_VIDEO_DRIVER'):
+                    self.env.setdefault(k, v)
             for k in HEADLESS_UNSET:
                 self.env.pop(k, None)
         self.proc, self.pid, self.ended_by_us, self._srv = None, None, False, None
@@ -405,6 +422,9 @@ def alive(pid):
     """True while the process runs: it exists and is not a zombie (a game
     whose launcher has gone is reaped by init; one still a child of ours
     would wait as a zombie)."""
+    if ON_DARWIN:   # no /proc: ps's state letter, empty when there is no such process
+        r = subprocess.run(['ps', '-o', 'stat=', '-p', str(int(pid))], capture_output=True, text=True)
+        return r.stdout.strip()[:1] not in ('Z', '')
     try:
         with open(f'/proc/{int(pid)}/stat', 'rb') as f:
             stat = f.read().decode('ascii', 'replace')
@@ -528,9 +548,17 @@ def sem_unlink(name):
 
 
 def pids_of(elf):
-    """The pids whose /proc/<pid>/exe is `elf`."""
+    """The pids whose /proc/<pid>/exe is `elf` (on a Mac: whose ps command
+    name, the program's full path there, is `elf`)."""
     want = os.path.realpath(elf)
     out = []
+    if ON_DARWIN:
+        r = subprocess.run(['ps', '-axo', 'pid=,comm='], capture_output=True, text=True)
+        for line in r.stdout.splitlines():
+            pid, _, comm = line.strip().partition(' ')
+            if pid.isdigit() and comm.strip() and os.path.realpath(comm.strip()) == want:
+                out.append(int(pid))
+        return sorted(out)
     for d in os.listdir('/proc'):
         if d.isdigit():
             try:
@@ -582,7 +610,7 @@ def main():
     if len(sys.argv) == 2 and sys.argv[1] == 'selftest':
         sys.exit(selftest())
     if len(sys.argv) >= 2 and sys.argv[1] in ('serve',) + tuple(OPS):
-        if not sys.platform.startswith('linux'):
+        if not (sys.platform.startswith('linux') or ON_DARWIN):
             sys.exit(f'linux_run.py {sys.argv[1]} runs inside Linux; on Windows the harness runs it through wsl -e.')
         if sys.argv[1] == 'serve' and len(sys.argv) == 2:
             return serve()

@@ -196,7 +196,7 @@ const Callees kOriginals = {
      Fn<unsigned char (__cdecl*)()>(::bof3::Code(bof3::addr::Field_LeaderRequest9Test))},
     Fn<void (__cdecl*)()>(::bof3::Code(bof3::addr::Field_LeaderDirection)),
     Area_ZoneAt, Rand, Party_Count, Fn<unsigned char (__cdecl*)(unsigned, unsigned, unsigned)>(::bof3::Code(bof3::addr::Actor_EquipCount)),
-    Fn<unsigned char (__cdecl*)(unsigned)>(::bof3::Code(bof3::addr::Sprite_EnsureAnimation)),
+    Fn<unsigned char (__cdecl*)(unsigned char)>(::bof3::Code(bof3::addr::Sprite_EnsureAnimation)),
     Flags_Test, Sprite_SetAnimationBank, Field_MemberSprite, Field_PartyLoad, Sprite_ReleaseTint, Sprite_LoadPalette,
     Field_PartyPosition, Fn<void (__cdecl*)(std::int32_t, std::int32_t, unsigned)>(::bof3::Code(bof3::addr::Field_LeaderPlaceOffset)),
     Party_ClearActive, Field_LeaderFrame, Field_MemberFrame,

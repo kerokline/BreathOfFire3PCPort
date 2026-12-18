@@ -39,6 +39,7 @@
 #include "hook/cpu_context.h"
 #include "hook/detour.h"
 #include "hook/exe_host.h"
+#include "game/platform/pump_stack.h"
 #include "hook/exe_icon.h"
 #include "hook/exe_image.h"
 #include "hook/host.h"
@@ -327,16 +328,13 @@ void PadReset_Frame() {
 namespace shell {
 namespace {
 
-template <class To, class From>
-To Cast(From f) { return reinterpret_cast<To>(reinterpret_cast<void*>(f)); }
-
 }  // namespace
 
 const Callees kOriginals = {
     Pad_Read,
-    Crt_fopen, Crt_fgets, Crt_atoi, Cast<int (*)(const char*, const char*, void*, void*)>(Crt_sscanf), Crt_fclose,
+    Crt_fopen, Crt_fgets, Crt_atoi, Crt_sscanf, Crt_fclose,
     Cfg_SetKeyTable, Cfg_SetDefaultKeys,
-    Cast<int (*)(char*, const char*, const char*, const char*)>(Crt_sprintf), ::bof3::Img(Shell_ImportGetDriveType_addr),
+    Crt_sprintf, ::bof3::Img(Shell_ImportGetDriveType_addr),
     Gte_InitGeom, Gte_SetGeomOffset, Gte_SetGeomScreen, DInput_Init,
     CodeFn(void (__cdecl*)(void*), ::bof3::Code(kSoundSetup.v)), Port_DroppedCall,
     Gpu_SetDefDrawEnv, Gpu_SetDefDispEnv, Gfx_InitBufferBlock, Gfx_BeginFrame, Task_SetStackBase,
@@ -504,6 +502,19 @@ extern "C" void __cdecl Input_Latch(void) {
 // The window's side of the game (game_window.h): what Game_WndProc did for
 // each message, now for both window paths. Game_WndProc itself - the Win32
 // path's class procedure, original 0x4FC6F0 - is in game_window_win32.cpp.
+
+// DIV-0033 on macOS (game_window.cpp Pump): a window that opens without the
+// focus never gets the activation the loop waits for - a windowed window
+// started by another process (the launcher, a harness) is not made key. The
+// loop starts as a deactivation under DIV-0033 leaves it: App_Active set, the
+// pads zeroed until the window is in front (WinMain_InputAllowed). App_Active
+// 0 under DIV-0033 means no activation came yet: a deactivation leaves it set.
+void WinGame_StartUnfocused() {
+    if (!win_main::g_background || App_Active) return;
+    App_Active = 1;
+    win_main::g_foreground = false;
+    bof3::Log("game_window: the window opened without the focus: the loop runs unfocused (DIV-0033, macOS)");
+}
 
 // WM_DESTROY's half: the loop leaves on Game_QuitFlag.
 void WinGame_Close() { Game_QuitFlag = 1; }
@@ -980,8 +991,10 @@ extern "C" int __stdcall Game_WinMain(void* hinstance_, void* /*hprev*/, char* /
                         pass_draw = q1 - q0;
                     }
                     // DIV-0095: the exe host's icon, once the VRAM shadow holds
-                    // its sheet; on this thread, which owns the window.
-                    bof3::ExeIcon_Frame(hwnd);
+                    // its sheet; on this thread, which owns the window, and on
+                    // the pump's stack (D444: AppKit's icon call went past the
+                    // loop's room on a Mac, docs/macos-round.md "Wave M2 as run").
+                    pump_stack::On([hwnd] { bof3::ExeIcon_Frame(hwnd); });
                 }
                 // The wait: Sound_Tick on every spin, at least once a frame.
                 const std::int64_t q_wait = g_frame_log ? static_cast<std::int64_t>(bof3::os::Counter()) : 0;

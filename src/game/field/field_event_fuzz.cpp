@@ -227,7 +227,7 @@ unsigned char __cdecl StubHasItem(unsigned member, unsigned kind, unsigned item)
     const std::uint32_t h = Hash(210);
     return static_cast<unsigned char>(h % 4 == 0 ? 1 + (h >> 8) % 2 : 0);
 }
-unsigned char __cdecl StubSetAnimation(unsigned animation) {
+unsigned char __cdecl StubSetAnimation(unsigned char animation) {
     Record(22, animation & 0xFF, Address(Sprite_Current));
     Disturb(22);
     return static_cast<unsigned char>(Hash(220) % 2);

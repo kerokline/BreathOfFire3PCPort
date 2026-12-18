@@ -231,12 +231,12 @@ U __cdecl StubActorOut(U actor) {
     if (index >= 3 && index <= 10 && h % 5 == 0) At(Battle_Enemies_addr + (index - 3) * kEnemyStride + 0x114)[0] ^= 8;
     return ByteAnswer(2);
 }
-U __cdecl StubTint(unsigned char* sprite_p, U r, U gg, U b, U a) {
+U __cdecl StubTint(unsigned char* sprite_p, unsigned char r, unsigned char gg, unsigned char b, unsigned char a) {
     const U sprite = Addr(sprite_p);
     Record(3, sprite, r, gg, b, a);
     return Mix(3);
 }
-U __cdecl StubEffect(U id) {
+U __cdecl StubEffect(unsigned short id) {
     Record(4, id);
     return Mix(4);
 }

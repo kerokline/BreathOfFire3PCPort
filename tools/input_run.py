@@ -59,6 +59,14 @@ with .log, and the launcher's and the game's stdout is OUT/_game_output.txt.
     python3 tools/input_run.py tools/recipes/combat.txt --host linux --elf L/bof3x \\
         --out OUT --game ~/bof3x-runs/lcB/bof3 --env BOF3X_STATEHASH=OUT/combat.sh
 
+--host mac --elf PATH runs the Mac build the same way, on a Mac (wave M2 of
+the macOS round): the game opens its window (a Mac has no headless video; the
+sound goes to SDL's dummy driver), the log is bof3x.log in the home
+(BOF3X_HOME), and a process is asked of ps, not /proc.
+
+    BOF3X_HOME=~/bof3x-runs/home python3 tools/input_run.py tools/recipes/combat_ab.txt --host mac \\
+        --elf build-macos-arm64/bof3x --game ~/bof3x-runs/home/game --out OUT --lang en-US --env BOF3X_FILTER=point
+
 - **Through the launcher** (the default): bof3x-launcher beside the ELF (or
   --launcher) starts it with --game and --no-config, as the Windows runs'
   launcher does, so the run has the launcher's layer: its defaults with no
@@ -255,10 +263,11 @@ def main():
                     help='BOF3X_LANG, an overlay tag, e.g. en-US (the bare en/fr/de/ja are retired, DIV-0005; '
                          'a recipe recorded under the bare `en` plays under en-US)')
     ap.add_argument('--original', default=None, metavar='LIST', help='BOF3X_ORIGINAL')
-    ap.add_argument('--host', choices=('exe', 'bof3', 'linux'), default=None,
+    ap.add_argument('--host', choices=('exe', 'bof3', 'linux', 'mac'), default=None,
                     help='bof3x.exe (exe) or the hosted BOF3.exe (bof3); default bof3 with --original, else exe. '
                          'linux: the Linux build named by --elf, directly on Linux, through wsl -e on Windows '
-                         '(the only mode on Linux)')
+                         '(the only mode on Linux); mac: the Mac build named by --elf, directly (its log is '
+                         'bof3x.log in the home)')
     ap.add_argument('--elf', default=None, metavar='PATH',
                     help='--host linux: the Linux build to start (its log is PATH with .log); a Windows path or, '
                          'from Windows, a path inside the WSL (/home/...)')
@@ -315,11 +324,18 @@ def main():
                     help='seconds to wait for another run to hand slot 0 back (it does on its load)')
     a = ap.parse_args()
     global LOG
-    linux = a.host == 'linux'
+    # --host mac: the Mac build, run as --host linux runs the ELF on Linux
+    # (linux_run.py's Darwin arms: ps for /proc, the log in the home).
+    if a.host == 'mac' and sys.platform != 'darwin':
+        sys.exit('--host mac runs on a Mac: the Mac build starts directly there')
+    if a.host == 'linux' and sys.platform == 'darwin':
+        sys.exit('--host linux runs on Linux or through the WSL; on a Mac it is --host mac')
+    linux = a.host in ('linux', 'mac')
     if not linux and sys.platform != 'win32':
-        sys.exit('input_run.py runs only --host linux on this system: the Windows hosts need Windows.')
+        sys.exit('input_run.py runs only --host linux (Linux) or --host mac (a Mac) on this system: the Windows '
+                 'hosts need Windows.')
     if linux and not a.elf:
-        sys.exit('--host linux needs --elf, the Linux build to start')
+        sys.exit(f'--host {a.host} needs --elf, the build to start')
     if linux:
         a.elf_here = linux_run.local_path(a.elf)
         LOG = linux_run.log_of(a.elf)
@@ -535,7 +551,7 @@ def run_linux(a, env, slot0):
     game = linux_game(a, env)
     print(f'  host: linux ({"the WSL, through wsl -e" if game.wsl else "directly"}), {a.elf}'
           f'{f", through {a.launcher}" if a.launcher else ", the ELF itself (--direct)"}'
-          f'{"" if a.window else ", headless (" + ", ".join(f"{k}={game.env[k]}" for k in linux_run.HEADLESS_SET) + ", no DISPLAY or WAYLAND_DISPLAY)"}')
+          f'{"" if a.window else ", headless (" + ", ".join(f"{k}={game.env[k]}" for k in linux_run.HEADLESS_SET if k in game.env) + (", a window: a Mac has no headless video)" if linux_run.ON_DARWIN else ", no DISPLAY or WAYLAND_DISPLAY)")}')
     game.start()
     print(f'  started {a.elf} (pid {game.pid}{" in the WSL" if game.wsl else ""}); its output: '
           f'{shown(game.output)}')

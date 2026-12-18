@@ -280,6 +280,11 @@ struct Config {
     // (BOF3X_WIDE=2; docs/ultrawide-frame.md), 3 the 16:10 picture 384 x 240
     // (BOF3X_WIDE=3, the Steam Deck's panel).
     int wide = 0;
+    // DIV-0266: how a frame is put on the window, present= mailbox (the
+    // default: the newest frame at each refresh, or vsync where the window
+    // has no mailbox, as Metal has none), vsync or immediate
+    // (BOF3X_PRESENT_MODE; render_backend.h PresentAsked).
+    int present = 0;   // 0 mailbox, 1 vsync, 2 immediate: the box's entries
     // DIV-0042: the picture on the window at whole multiples of its size
     // (the default) or stretched to the client's height (BOF3X_SNAP=0).
     bool snap = true;

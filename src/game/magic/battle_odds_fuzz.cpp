@@ -205,7 +205,7 @@ U __cdecl StubReleaseTint(unsigned char* sprite_p) {
     DisturbSprite(6);
     return Mix(7);
 }
-U __cdecl StubSetTint(unsigned char* sprite_p, U r, U gg, U b, U a) {
+U __cdecl StubSetTint(unsigned char* sprite_p, unsigned char r, unsigned char gg, unsigned char b, unsigned char a) {
     const U sprite = Addr(sprite_p);
     Record(5, sprite, r & 0xFF, gg & 0xFF, b & 0xFF, a & 0xFF);
     DisturbSprite(8);

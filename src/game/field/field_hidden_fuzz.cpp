@@ -119,8 +119,8 @@ std::uint32_t __cdecl StubEffectFree() {
     const std::uint32_t h = Hash();
     return AlOf(h % (g_pickup ? 8 : 4) == 0 ? 0xFF : (h >> 8) % 20);
 }
-void __cdecl StubSetAnimation(unsigned a) { Record(4, a & 0xFF, Address(Sc())); Disturb(); }
-std::uint32_t __cdecl StubEnsureAnimation(unsigned a) { Record(5, a & 0xFF, Address(Sc())); Disturb(); return Hash(); }
+void __cdecl StubSetAnimation(unsigned char a) { Record(4, a & 0xFF, Address(Sc())); Disturb(); }
+std::uint32_t __cdecl StubEnsureAnimation(unsigned char a) { Record(5, a & 0xFF, Address(Sc())); Disturb(); return Hash(); }
 std::uint32_t __cdecl StubTargetAhead() {
     Record(6, Address(Sc()), Sc()[8]);
     Disturb();
@@ -146,7 +146,7 @@ std::int32_t __cdecl StubGround(std::int32_t x, std::int32_t z) {
     const unsigned low = h % 4 == 0 ? h : here + (h >> 8) % 3 - 1;
     return static_cast<std::int32_t>((h & 0xFFFF0000u) | (low & 0xFFFF));
 }
-void __cdecl StubPlay(unsigned id) { Record(9, id & 0xFFFF); Disturb(); }
+void __cdecl StubPlay(unsigned short id) { Record(9, id & 0xFFFF); Disturb(); }
 std::uint32_t __cdecl StubObjectAt(std::int32_t x, std::int32_t z, unsigned margin) {
     Record(10, static_cast<std::uint32_t>(x), static_cast<std::uint32_t>(z), margin);
     Disturb();
@@ -158,8 +158,8 @@ std::uint32_t __cdecl StubCellPickup(unsigned x, unsigned z) {
     Disturb();
     return AlOf(Hash() % 3 == 0 ? 1 + (Hash() >> 8) % 0xFF : 0);
 }
-std::uint32_t __cdecl StubByteAt(unsigned x, unsigned z) {
-    Record(12, x & 0xFFFF, z & 0xFFFF);
+std::uint32_t __cdecl StubByteAt(short x, short z) {
+    Record(12, static_cast<unsigned short>(x), static_cast<unsigned short>(z));
     Disturb();
     static const unsigned char kCells[] = {0xF2, 0xF2, 0xF8, 0xF8, 0xF3, 0xF9, 0, 0xFF};
     const std::uint32_t h = Hash();
@@ -203,7 +203,7 @@ unsigned char* __cdecl StubFrameUpload(unsigned frame) {
     Disturb();
     return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(Hash()));
 }
-void __cdecl StubScriptStart(unsigned position) { Record(21, position & 0xFFFF, Address(Sc()), Sc()[0x4B]); Disturb(); }
+void __cdecl StubScriptStart(unsigned short position) { Record(21, position & 0xFFFF, Address(Sc()), Sc()[0x4B]); Disturb(); }
 void __cdecl StubCopyFrames(unsigned frame, unsigned char* buffer, unsigned size) {
     Record(22, frame, Address(buffer), size);
     const std::uint32_t h = Hash();

@@ -111,11 +111,13 @@ unsigned char* Corner(const char* who) {
     return At(corner);
 }
 
-// Sprite_EnsureAnimation with the whole dword the original pushes (the
-// callee hands it on to Sprite_SetAnimation).
+// Sprite_EnsureAnimation of the whole dword the original pushes. The callee
+// (Capcom's, and ours) reads only its low byte, so only that byte is passed:
+// through a dword pointer Apple's arm64 handed our unsigned char definition
+// the whole word unmasked (docs/macos-round.md, "Narrow parameters through
+// wide pointers").
 void EnsureAnimation(uint32_t eax) {
-    const auto callee = reinterpret_cast<std::uintptr_t>(SH_CALL(Sprite_EnsureAnimation));
-    reinterpret_cast<unsigned char (__cdecl*)(uint32_t)>(callee)(eax);
+    SH_CALL(Sprite_EnsureAnimation)(static_cast<unsigned char>(eax));
 }
 
 }  // namespace

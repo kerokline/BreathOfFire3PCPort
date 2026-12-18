@@ -266,6 +266,7 @@ original	as-shipped	never	DIV-0262	none	The "now playing" line to RecompLauncher
 original	as-shipped	never	DIV-0263	none	Under RecompLauncher a refusal of the launcher ends with its own code and log	Player never: Forced or one-way
 original	as-shipped	off	DIV-0264	PsxSoundLevels	Effects, songs and voice lines play at the PlayStation's levels	Player yes
 original	as-shipped	already-off	DIV-0265	ini:auto_text=off	Auto Text: a text box goes on by itself	Default off: already off
+original	as-shipped	off	DIV-0266	ini:present=vsync	Frame present: how a frame goes on the window	Player yes
 original	repaired	skipped-language	DIV-0005	lang	Walk a language overlay after each `DAT` file	acts only under en-US, en-150, fr-FR, de-DE, ja-JP
 original	repaired	skipped-language	DIV-0006	lang	Advance the dialogue pen by the glyph's width	acts only under en-US, en-150, fr-FR, de-DE, ja-JP
 original	repaired	skipped-language	DIV-0007	lang	Move the system message pool out of the area script's way	acts only under en-US, en-150, fr-FR, de-DE, ja-JP
@@ -445,6 +446,7 @@ original	repaired	never	DIV-0262	none	The "now playing" line to RecompLauncher	P
 original	repaired	never	DIV-0263	none	Under RecompLauncher a refusal of the launcher ends with its own code and log	Player never: Forced or one-way
 original	repaired	off	DIV-0264	PsxSoundLevels	Effects, songs and voice lines play at the PlayStation's levels	Player yes
 original	repaired	already-off	DIV-0265	ini:auto_text=off	Auto Text: a text box goes on by itself	Default off: already off
+original	repaired	off	DIV-0266	ini:present=vsync	Frame present: how a frame goes on the window	Player yes
 original	playstation	also-available	DIV-0012	ini:filter=linear	Offer point sampling as a choice of look	Default off: the preset keeps it on, so switch it on yourself
 original	playstation	already-off	DIV-0041	ini:wide=0	A 384, 426 or 560 x 240 picture: the view widened by 32, 53 or 120 columns a side	Default off: already off
 original	playstation	already-off	DIV-0086	ini:opt=	Optional layers from the player's PSP disc, walked after the language overlay	Default off: already off

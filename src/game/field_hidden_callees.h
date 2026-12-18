@@ -7,6 +7,13 @@
 // Every pointer is typed at the width the originals pass - whole dwords -
 // and every byte result as the whole eax, of which only al is meaningful:
 // Capcom's callees leave the rest undefined, and so do the fuzz's recorders.
+// The exception is an argument one of our own functions takes as a byte or a
+// word (Sprite_SetAnimation, Sprite_EnsureAnimation, Sound_PlayEffect,
+// AreaMap_ByteAt, Sprite_ScriptStart): typed as the definition is, since
+// Apple's arm64 has the caller widen a char or short and the callee trusts
+// it, so a whole dword through a wider pointer reached the callee unmasked
+// (docs/macos-round.md, "Narrow parameters through wide pointers"). The
+// originals read only those low bytes, so nothing changes on x86.
 //
 // Callees in no group of the eighth round (nobody's) go through the raw
 // addresses below and are never bound here:
@@ -83,15 +90,15 @@ struct Callees {
     Byte0 script_tick;                                                   // Sprite_ScriptTick
     Byte0 script_tick_once;                                              // Sprite_ScriptTickOnce
     Byte0 effect_free;                                                   // Effect_FindFree
-    void (__cdecl* set_animation)(unsigned);                             // Sprite_SetAnimation (a byte)
-    std::uint32_t (__cdecl* ensure_animation)(unsigned);                 // Sprite_EnsureAnimation (a byte)
+    void (__cdecl* set_animation)(unsigned char);                        // Sprite_SetAnimation (a byte)
+    std::uint32_t (__cdecl* ensure_animation)(unsigned char);            // Sprite_EnsureAnimation (a byte)
     Byte0 target_ahead;                                                 // PartyAction_TargetAhead (R0A's)
     std::int32_t (__cdecl* slope_at)(std::int32_t, std::int32_t, std::uint32_t);                 // MapView_SlopeAt
     std::int32_t (__cdecl* ground_at)(std::int32_t, std::int32_t);                               // MapView_GroundAt
-    void (__cdecl* play_effect)(unsigned);                               // Sound_PlayEffect (a word)
+    void (__cdecl* play_effect)(unsigned short);                         // Sound_PlayEffect (a word)
     std::uint32_t (__cdecl* object_at)(std::int32_t, std::int32_t, unsigned);            // Sprite_ObjectAt
     std::uint32_t (__cdecl* cell_pickup)(unsigned, unsigned);            // Field_CellPickup (ours)
-    std::uint32_t (__cdecl* byte_at)(unsigned, unsigned);                // AreaMap_ByteAt (two words)
+    std::uint32_t (__cdecl* byte_at)(short, short);                      // AreaMap_ByteAt (two words)
     void (__cdecl* spawn_at_cell)(unsigned, unsigned, unsigned);         // 0x524870, nobody's
     int (__cdecl* rand)();                                               // Rand
     void (__cdecl* found_zenny)(unsigned);                               // 0x5307C0, nobody's
@@ -100,7 +107,7 @@ struct Callees {
     void (__cdecl* msg_open)(unsigned);                                  // Msg_OpenSystem
     void (__cdecl* clear_cell)(unsigned, unsigned);                      // 0x5728D0, nobody's
     unsigned char* (__cdecl* frame_upload)(unsigned);                    // Sprite_SetFrameQueueUpload
-    void (__cdecl* script_start)(unsigned);                              // Sprite_ScriptStart (a word)
+    void (__cdecl* script_start)(unsigned short);                        // Sprite_ScriptStart (a word)
     void (__cdecl* copy_frames)(unsigned, unsigned char*, unsigned);     // Sprite_CopyFrames (ours)
     std::int32_t (__cdecl* elevation)(std::int32_t, std::int32_t);                               // AreaMap_Elevation
     Byte0 pick_row;                                                      // Encounter_PickRow (ours)

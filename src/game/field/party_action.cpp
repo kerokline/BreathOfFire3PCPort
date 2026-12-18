@@ -2494,7 +2494,7 @@ FH_EXPORT void __cdecl PartyAction5_Form0Resolve(void) {
 // in the low byte of its own z argument's slot, which no caller reads again;
 // Inventory_Add is pushed a fourth dword, 0, which it does not read.
 FH_EXPORT unsigned char __cdecl Field_CellPickup(unsigned x, unsigned z) {
-    const unsigned char cell = Al(g.byte_at(x, z));
+    const unsigned char cell = Al(g.byte_at(static_cast<short>(x), static_cast<short>(z)));
     if (cell == 0xF2) {
         if (Al(g.effect_free()) != 0xFF) {
             g.spawn_at_cell(0, x, z);

@@ -479,8 +479,8 @@ std::int32_t __cdecl StubSlopeAt(std::int32_t x, std::int32_t z, std::uint32_t d
     }
     return static_cast<std::int32_t>(k % 3 == 1 ? kHeights[(k >> 8) % 7] : static_cast<int>(k));
 }
-unsigned char __cdecl StubTestFB(unsigned x, unsigned z) {
-    Record(0x9A, x & 0xFFFF, z & 0xFFFF);
+unsigned char __cdecl StubTestFB(short x, short z) {
+    Record(0x9A, static_cast<std::uint16_t>(x), static_cast<std::uint16_t>(z));
     return Answer(0x9A, 2);
 }
 // The per-area handlers, numbered by case.

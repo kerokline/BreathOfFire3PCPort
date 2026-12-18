@@ -198,7 +198,7 @@ const unsigned char* __cdecl StubYesNoLine(unsigned id) {
     return g_buf.texts[2] + Hash() % 0x40;
 }
 void __cdecl StubReset() { Record(6); Disturb(); }
-void __cdecl StubSound(unsigned id) { Record(7, id & 0xFFFF); Disturb(); }
+void __cdecl StubSound(unsigned short id) { Record(7, id); Disturb(); }
 void __cdecl StubDrawMode(unsigned char* prim, int dfe, int dtd, unsigned tpage, std::uint32_t tw) {
     Record(8, Id(prim), dfe != 0, dtd != 0, tpage, Id(reinterpret_cast<const void*>(tw)));
     PutDword(prim + 4, 0xE8000000u | (tpage & 0xFFFFu));
@@ -249,7 +249,7 @@ void __cdecl StubLineF4(unsigned char* prim) {
     for (unsigned at = 0x10; at <= 0x34; at += 0xC) PutDword(prim + at, kPointZeroOne);
 }
 void __cdecl StubTile(unsigned char* prim) { Record(19, Id(prim)); prim[7] = 0x60; PutDword(prim + 0x10, kPointZeroOne); }
-unsigned char __cdecl StubAreaByte(int x, int y) {
+unsigned char __cdecl StubAreaByte(short x, short y) {
     Record(20, Lo16(x), Lo16(y));
     Disturb();
     const std::uint32_t h = Hash();

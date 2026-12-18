@@ -186,7 +186,7 @@ std::int32_t __cdecl StubElevation(std::int32_t x, std::int32_t y) {
     const std::uint32_t low = static_cast<std::uint16_t>(Word(Sprite_Current + 0x3E) + delta);
     return static_cast<std::int32_t>((Hash(13) & 0xFFFF0000u) | low);
 }
-std::uint32_t __cdecl StubReach(std::int32_t x, std::int32_t y, std::int32_t h, unsigned margin, const unsigned char* o) {
+std::uint32_t __cdecl StubReach(std::int32_t x, std::int32_t y, short h, unsigned margin, const unsigned char* o) {
     Record(12, Id(o), x, y, h, margin);
     Disturb();
     const bool yes = o == g_hit || Hash(14) % 61 == 0;

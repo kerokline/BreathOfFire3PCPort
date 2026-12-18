@@ -161,7 +161,7 @@ U __cdecl StubAutoRepeat(U pressed) {
     return (h & 0xFFFF0000u) | kHeld[(h >> 8) % (sizeof kHeld / sizeof kHeld[0])];
 }
 // Sound_PlayEffect reads the u16.
-U __cdecl StubPlayEffect(U id) {
+U __cdecl StubPlayEffect(unsigned short id) {
     Record(6, id & 0xFFFF, Watched());
     if (Moves()) {
         const U h = Hash();

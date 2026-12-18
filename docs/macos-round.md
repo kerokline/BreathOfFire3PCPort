@@ -833,7 +833,7 @@ not run, and not fixed: the fix would move the Linux objects.
 
 ### Wave M2, the first link and the first run (the owner's Mac)
 
-**Not launched; it needs a session on the owner's Mac.** The first link on
+**Launched 2026-12-17 on the owner's Mac ("Wave M2 as run" below).** The first link on
 the runner was done in wave M1 (run 50059129980). What is left is the first
 start on a real Mac with the owner's game data: the launcher, a setup, the
 title screen, one route by hand, and the items "Wave M1 as run" leaves for
@@ -841,6 +841,239 @@ M2. Expect what the Pi's and the Switch's first runs showed: faults no
 reading found ([`arm64-linux-round.md`](arm64-linux-round.md) "Wave A2 as
 run"; [`android-round.md`](android-round.md) 11.2, 11.4). Each is fixed in
 its seam's file and written up here.
+
+### Wave M2 as run (2026-12-17)
+
+**The machine:** the owner's MacBook Air (Mac14,2, Apple M2, 8 GB), macOS
+27.3 (26C62), its built-in Retina display (2560 x 1664); Apple clang 21.0.0
+from the Command Line Tools, no Xcode. The worktree at `7bf779e9`
+(`macos/m1`), then the branch `macos/m2-pump-stack` from `main` `9e1976ac`.
+
+**The setup:** `importer.py setup --home ~/bof3x-runs/home` from three
+sources (the PC CD's zip, the PlayStation USA disc, the PSP Europe disc):
+167 s, exit 0; 742 DAT, 166 BGM and 893 SND files, en-US and en-150 laid in,
+`capcom.avi` re-encoded to Cinepak. The build of `bof3x` and the launcher:
+exit 0 (one `ld` warning, SDL's library named twice). The self-test start:
+done, exit 0.
+
+**The launcher:** opens on Metal (`renderer metal`). **Fault 2, fixed:** its
+own capture (`--script "shot ..."`) was 1280 x 960 with the page drawn in the
+top-left 640 x 480 only. Dear ImGui's SDL_Renderer backend scales its clip
+rectangles by the framebuffer scale and leaves the vertices to the
+renderer's scale, which the program sets (`SDL_SetRenderScale`, as its
+`example_sdl3_sdlrenderer3` does); `FrameEnd` now sets it on macOS. The same
+capture after: the page fills the backing, the letters at full density.
+Seen in the capture only: remote control gave this session no screen.
+
+**The first game start, fault 1: D444's class on macOS** (`known-defects.md`
+D444, the amendment of this day). The title drawn on Metal, and at frame 502
+a jump to address 0 from `Task_RunAll`: the window icon's AppKit call
+(DIV-0095) from WinMain's loop took the loop to 0xED0 bytes above
+`Task_StackTop` and task 0's suspended frame was zeroed. `pump_stack` was
+Windows' alone; it now switches on macOS too, and the icon goes through it.
+After the fix the same route reaches the title menu (the PC's own Chinese,
+the language with no ini), the guard's least room 0x6F60.
+**Its neighbors, found by reading on the Windows desktop the same day:** F8's
+mode change and the pointer's show and hide called SDL from the loop's own
+room too. Both now go through `pump_stack` (`game_window.cpp`). **To run on
+the Mac:** F8 to fullscreen and back, at the title and in a field, with
+`BOF3X_TASKGUARD=1`, and its least room.
+
+**The stop's wait (M1's open line), settled as designed:** after the fault
+the process waited on `Fatal`'s box, as M1's `sample` showed on the runner
+(`NSAlert runModal` on the main thread). `Fatal` shows its box unless
+`BOF3X_SELFTEST_ONLY` is set (`hook/log.cpp`), on every system but Android's
+harness runs: a player reads it and the game ends with code 3 on OK. An
+unattended run on a Mac has nothing to press it; `tools/input_run.py` has no
+Mac host yet, so a hand-made run ends it with `kill -9`. SIGTERM did not end
+it while the box was up (SDL turns SIGTERM into a quit event, from memory;
+not read).
+
+**The GPU probe on an Apple GPU** (`gpu_probe`, the Apple M2, driver
+`metal`, MSL and metallib): 0 failures in the three forms. Its 54 pictures
+against the macos-15 runner's paravirtual device (run 49289708059): **33
+identical by digest** (the scene, both presents, the overlay, the look's
+four passes, the 4,480 x 1,920 target, mip levels 0 and 1, in every form);
+the 21 that differ are mip levels 2 to 8, the driver's own downsampling.
+So the differences M0-g counted against llvmpipe are the Apple GPU's, not
+the paravirtual device's. Between the forms, as on the runner: the scene
+and the presents identical; the look's blurs 666 to 1,389 pixels (1
+level), its picture 358,600 (pragma) and 982,235 (precise) pixels from the
+plain form, 5 levels at most. Which form the game takes still needs the
+look's route against the Linux shots, which are not on this Mac.
+
+**`tools/os_host` on the Mac:** died with SIGBUS in its first memory test;
+given its page, 28 of 806 checks failed, every one the test's assumption:
+the page size (16 KB), a read-write-execute page (W^X), below 4 GB
+(`__PAGEZERO`'s: the arena now opens in a window, as the based game's),
+a constant in `(__TEXT,__const)` inside the executable segment, the guard
+page's SIGBUS, the volume that folds case (the arm M1 named), and no
+`/dev/shm` (the arm M1 named). After the Mac's arms: 782 checks, 0 failed.
+
+**The route by hand:** the owner played the intro on the fixed build
+("it feels pretty good"); the one thing seen was a slight tear.
+
+**The present modes (M1's item), settled by DIV-0266:** that tear. Metal has VSYNC and IMMEDIATE only, and
+with no vsync asked the renderer took IMMEDIATE. The Settings page now has
+"Frame present" (Mailbox, the default, else Vsync; Vsync; Immediate), so a
+Mac takes VSYNC unless the player asks otherwise; the log line says which
+was asked and which was taken. A timing run on a Mac pins
+`BOF3X_PRESENT_MODE=immediate`; the frames and the hash do not depend on it.
+`tools/launcher_host`'s `config_tests` on the Mac: 5,954 checks, 63
+failures, the same 63 before and after the change; the suite is a Windows
+host's (the API defaults, the language list) and has no Mac arms yet.
+
+**Route replays on the Mac (`input_run.py --host mac`):** the Linux path
+with three Darwin arms in `tools/linux_run.py`: a process asked of `ps`
+(no `/proc`), the log in the home, and a window, since SDL's offscreen
+driver gives Metal no device ("SDL_HINT_GPU_DRIVER metal unsupported"); the
+sound goes to the dummy driver. `title_timeline`: 11 frozen shots, done at
+601. `combat` with its save: done at 2,620. `combat_ab` twice: 43 of 43
+shots identical, the last on "You won the battle!". `abc_run.py` and
+`attract_run.py` were not tried.
+
+**Control runs: the ten routes twice on the Mac (2026-12-17, `a1b5691c`,
+`bof3x` sha256 `43cb4ff0f2dffb0b...`).** `input_run.py --host mac
+--only-slot0 --minutes 40`, `BOF3X_OPT=none BOF3X_LAYERING=0 BOF3X_SCALE=2`,
+`tools/statehash_skip.txt` (179 ranges, list hash `AFD29A9A` in every
+file), no language, the `home` install (`orig6`'s three discs), Metal, a
+window (unfocused), dummy sound. Every run ended `done`, with no `CRASH` or
+`FATAL` line. `statehash.py diff` of pass a against pass b:
+- **Identical, 9 of 10:** field_menu (1,409 ticks), menu_screens (1,729),
+  combat (2,561), dragonTransform (4,289), cutsceneAndNue (7,361),
+  whelpBoss (13,121; 7 min 30 s here, 12 min 52 s on the Pi),
+  worldMapAndAreaTransition (2,113), caughFish (3,841),
+  masterAndManillo (5,505).
+- **shop:** 9 pages differ on ticks 2728..2771, identical before and on
+  every tick after (3,137 compared): the DIV-0201 jingle window of
+  `state-hash.md` 6 (the laptop 2712, the desktop 2713, the Pi 2672).
+
+So the Mac's own runs repeat, and the 2x display does not move the hash.
+The files are on the Mac in `~/bof3x-runs/m2/hash/`, and with the
+desktop's result sets. Proof 1 itself (against `linux-narrow`) is open:
+the references are not on the Mac.
+
+**Not done in M2 so far:** the choice of MSL form (the look's route against
+the Linux shots), `launcher_host`'s Mac arms,
+`WindowedRect` on this 2x display, and a look at the windows on the screen
+itself; F8 (above).
+
+**The other builds (the Windows desktop, 2026-12-17):** with the icon, F8 and
+the pointer on the pump's stack, Windows i686 and x86_64 build, and against
+`main` `9e1976ac` `magic_080.cpp` and `game_window.cpp` alone differ (2 of
+1,164 objects, 2 of 887). Linux x86-64 builds. `os_tests` with the Mac's arms
+on Linux: 808 checks, 0 failed. The game was not run on either system. DIV-0266's setting came after this; it was
+checked on the desktop afterwards (below).
+
+**DIV-0266 on Windows and Linux (the desktop, 2026-12-17, at `d259b245`).**
+Windows i686 and x86_64 and Linux x86-64 build. Each choice gives its mode,
+and the log names it: on Windows (64-bit and 32-bit; Vulkan, Direct3D 12 and
+11), and on Linux under X11. Under WSLg's Wayland, Immediate falls back to
+Mailbox: the window does not offer it. Mailbox stays the default where it
+was. Vsync draws 61 frames a second at x8 while the logic runs 244, and the
+game holds 30 at x1, so Vsync slows nothing down. The entry failed
+`ledger_check.py` and `ledger_registry.py --check` as pushed; `6e1ae5ae`
+repaired the fields, regenerated the launcher's table and the preset
+fixtures, and grays the box under a preset (Shipped and Repaired set
+`present=vsync`).
+
+**The Mac's routes against the references: two variadic calls (the desktop,
+2026-12-17).** Against `win64-narrow`, the Mac's control runs differ in game
+state on five routes, each time from the tick a menu or window opens
+(field_menu and menu_screens 1109, worldMapAndAreaTransition 640,
+whelpBoss 613, shop 2714), plus four pages from tick 0: `0x65D000`
+(`Cfg_Fullscreen` 1 under a windowed `BOF3.CFG`), `0x66B000`, `0x7C9000`
+and `0x7DE000`. A fresh Linux x86-64 run at `52e64904` (headless, `orig6`'s
+install, `--only-slot0`) is identical to `win64-narrow` on all 1,409 ticks
+of field_menu, so the reference held and the difference was the Mac's.
+Dumps at ticks 100, 1108..1110 on both: the party's records are the same
+bytes; only the text buffer at `0x904BA0` differs, and the Mac's card
+reads LV 18, HP 18/18, AP 18/18, TIME 00:00 where Linux shows 38, 332/332,
+125/125, 42:39. The cause: three callee types called the game's variadic
+`Crt_sprintf` and `Crt_sscanf` through fixed-argument pointer types
+(`map_field_objects_callees.h` `sprintf`, `shell_callees.h` `scan_pair`
+and `format`). Apple's arm64 passes every variadic argument on the stack, so
+the callee read the stack, not the registers the caller filled; Windows and
+Linux pass the first ones the same way either way. `Cfg_Load`'s
+`scan_pair` is the `0x65D000` page. The fix makes the three types variadic,
+as the definitions are (and the two fuzz files' stand-ins). Windows
+objects: i686 1,164 compared, only the two fuzz objects differ; x86_64 887
+compared, one line number in `magic_080.cpp`'s `Gfx_BeginFrame` (a `Fatal`'s
+`__LINE__`, three lines moved). Linux x86-64 with the fix: field_menu and
+menu_screens identical to `win64-narrow`. **Not run on the Mac yet.** Every
+other route into the two functions is through the variadic type
+(`sprintf_` in six callee headers, the harnesses' direct calls).
+
+**After the fix (the desktop, 2026-12-17).** At `fa9aa865` the Mac's runs
+hung at tick 0: `BOF3.CFG` now read rightly opened a window, which a
+process started from another one is not made key on macOS, so no
+activation came and the loop waited for it. Every earlier Mac run was
+fullscreen through the misread flag, which took the focus. `c7abafe2`
+starts the loop unfocused on macOS (DIV-0033's entry), and the Mac's pass c
+ran all ten to `done`, with menu_top0 reading LV 38, 332/332, 125/125 and
+42:39. `statehash.py diff` against `win64-narrow`:
+
+| Route | Windows x86-64 at `fa9aa865` | Linux x86-64 at `fa9aa865` | Mac pass c at `c7abafe2` |
+|---|---|---|---|
+| field_menu, menu_screens, combat, dragonTransform, cutsceneAndNue, worldMapAndAreaTransition, caughFish, masterAndManillo | identical | identical | the four pages alone |
+| shop | identical | the jingle window, 2713..2771 | the four pages; the jingle window, 2714..2771 |
+| whelpBoss | identical | identical | the four pages; `0x802000` 613..615, `0x903000` 613 |
+
+"The four pages" are `0x65D000`, `0x66B000`, `0x7C9000` and `0x7DE000`,
+from tick 0: the display, the sound and the settings page; Android's proof
+saw three of them. So the references held at the tip (the M0-r check:
+Windows 10 of 10, Linux 9 of 10 and shop's known window), and the Mac
+matches the game's state on nine routes. Open: whelpBoss's three ticks and
+what still differs on `0x65D000`, by dumps at 100 and 612..615 on both
+sides. The Windows and Linux runs were headless or `--no-front`, on the
+desktop's own copy of `orig6`'s install (`D:\bof3x-runs\macos\m2\win`).
+
+**Narrow parameters through wide pointers (the desktop, 2026-12-17).**
+whelpBoss's `0x802000` at 613: the Mac's log at frame 612 has
+`Party_PlaceForBattle` -> `Sprite_EnsureAnimation` -> `Sprite_SetAnimation`
+(argument 8400131). `field_6.cpp`'s `EnsureAnimation` called
+`Sprite_EnsureAnimation` through `unsigned char (*)(std::uint32_t)` with
+`(Low32(s) & 0xFFFFFF00) | s[8]`, 0x802C03 - the whole dword the original
+pushes. The definition (`sprite.cpp`) takes an `unsigned char` and compares
+it with the sprite's `+0x4B`, 3. Apple's arm64 has the caller zero- or
+sign-extend a char or short argument to 32 bits, and the callee trusts that
+and does not mask; so on the Mac 0x802C03 was not 3 and the animation
+started again. The Windows and Linux x86-64 runs matched the reference
+there. The class: one of our functions with a byte or word parameter called
+through a pointer type whose parameter is a dword - a callee table's field,
+a `Fn<>` or `reinterpret_cast` of `Code(addr)` or of the function, an
+`SH_AT`. `tools/callee_width_check.py BUILD` lists them from
+`symbols.gen.h`'s signatures and `bind.gen.h`'s addresses: 39 sites before
+the fix and 13 after, those left on purpose (below). The callees:
+`Sprite_EnsureAnimation`, `Sprite_SetAnimation`, `Sprite_SetAnimationBank`,
+`Sprite_ScriptStart`, `Sprite_SetTint`, `Sprite_PointInReach`,
+`Sound_PlayEffect`, `Sound_PlayById`, `AreaMap_ByteAt`, `MoveCmd_TestFB` and
+`Area192_TalkMessage`. The fix types each pointer as the definition is and
+passes the low byte or word at the call (the originals read no more), and
+the fuzz stand-ins for those fields take the same types. Left:
+`Port_DroppedCall` (an empty function), the i386-only shadow self-tests that
+call ours through the game's dword signature on purpose (`prim.cpp`,
+`map_view.cpp`, `sprite_find.cpp`, `sprite_anim.cpp`), and the casts of
+Capcom's clones there. The script's `--results` also lists byte or word
+results read through a wider type (116 rows; the callers read there take
+`al` or mask, as the callee headers say, but the rows are not checked one by
+one); they are not changed. Windows objects against the tip: i686 1,164
+compared, code differs in 22 (ten fuzz objects, `field_blocked.cpp`'s
+stand-ins, and the callers that now narrow the argument); x86_64 887
+compared, code differs in 13. The hosted i686 self-test with
+`BOF3X_SHADOW='*'` exits 0 (about 25 minutes), every touched group's
+fuzz at 0 MISMATCHES (field_hidden, field_event, field_blocked,
+battle_items, battle_misc, battle_odds, battle_actor_copies, battle_windows,
+map_field_objects, menu_windows; the event_ops fuzz is called from nowhere);
+the exe host's self-test exits 0 on i686 and x86_64. The ten routes at
+c8377a60 against win64-narrow: Windows x86-64 10/10 identical; Linux x86-64
+(WSL) 9 identical and shop's DIV-0201 jingle window from tick 2713, as at
+fa9aa865. The Mac's pass f at 996de6c5 (the ini-less home) against
+win64-narrow: whelpBoss now differs only in the three platform pages
+(0x66B000, 0x7C9000, 0x7DE000) that every route shows on the Mac; the
+0x802000 and 0x903000 differences at 613..615 are gone. Shop adds its
+jingle window (0x66C000 and others from tick 2714); the other eight routes
+show only the three platform pages.
 
 ### Wave M3, the proof, the package and the beta
 

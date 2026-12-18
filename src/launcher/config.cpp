@@ -319,6 +319,10 @@ void ConfigLoad(const std::string& text, Config& cfg, std::string& error) {
             for (Api a : {Api::kD3d11, Api::kD3d12, Api::kVulkan})
 #endif
                 if (value == ConfigApiWord(a)) cfg.api = a;
+        } else if (key == "present") {   // DIV-0266
+            if (value == "mailbox") cfg.present = 0;
+            else if (value == "vsync") cfg.present = 1;
+            else if (value == "immediate") cfg.present = 2;
         } else if (key == "wide") {
             if (value == "0") cfg.wide = 0;
             else if (value == "1") cfg.wide = 1;
@@ -565,6 +569,9 @@ std::string ConfigText(const Config& cfg) {
     out += "# 1 the 16:9 picture, 426 x 240 | 2 the 21:9 picture, 560 x 240 | 3 the 16:10 picture, 384 x 240\r\n";
     out += "# (DIV-0041) | 0 the original's 320 x 240\r\n";
     out += "wide=" + std::to_string(cfg.wide) + "\r\n";
+    out += "# mailbox (the newest frame at each refresh; vsync where the window has no mailbox) | vsync |\r\n";
+    out += "# immediate (no wait for the refresh: the picture can tear) (DIV-0266)\r\n";
+    out += std::string("present=") + (cfg.present == 2 ? "immediate" : cfg.present == 1 ? "vsync" : "mailbox") + "\r\n";
     out += "# 1 keeps the game running while its window is not in front (DIV-0033) | 0 the original's freeze\r\n";
     out += std::string("background=") + (cfg.background ? "1" : "0") + "\r\n";
     out += "# 1 (shipped default) | 0 -> line 2 of the game's BOF3.CFG\r\n";
@@ -982,6 +989,11 @@ void ConfigApplyEnvironment(const std::wstring& game_dir, const Config& cfg, boo
                          "The game tries %s.\n",
                          ConfigApiWord(cfg.api), why.c_str(), ConfigApiLabel(played));
     }
+
+    // DIV-0266: mailbox is the game's own default; BOF3X_VSYNC set is a developer's run.
+    if (bof3::os::GetEnvW(L"BOF3X_PRESENT_MODE", existing, 64) == 0 && bof3::os::GetEnvW(L"BOF3X_VSYNC", existing, 64) == 0 &&
+        (cfg.present == 1 || cfg.present == 2))
+        SetEnvW(L"BOF3X_PRESENT_MODE", cfg.present == 2 ? L"immediate" : L"vsync");
 
     if (bof3::os::GetEnvW(L"BOF3X_WIDE", existing, 64) == 0 && cfg.wide >= 1 && cfg.wide <= 3)
         SetEnvW(L"BOF3X_WIDE", cfg.wide == 3 ? L"3" : cfg.wide == 2 ? L"2" : L"1");
@@ -2204,6 +2216,7 @@ const char* IniVariable(std::string_view key) {
         {"background", "BOF3X_BACKGROUND"}, {"screen", "BOF3X_PRESENT"}, {"text_speed", "BOF3X_TEXT_SPEED"},
         {"auto_text", "BOF3X_AUTO_TEXT"}, {"auto_text_speed", "BOF3X_AUTO_TEXT_SPEED"},
         {"unlearned_blue", "BOF3X_UNLEARNED_BLUE"}, {"snap", "BOF3X_SNAP"}, {"wide", "BOF3X_WIDE"},
+        {"present", "BOF3X_PRESENT_MODE"},
         {"interp", "BOF3X_INTERP"},       {"api", "BOF3X_RENDER_API"},
         {"scale", "BOF3X_SCALE"},         {"cheat.exp", "BOF3X_EXP"}, {"cheat.zenny", "BOF3X_ZENNY"},
         {"cheat.steal", "BOF3X_STEAL"},   {"cheat.enemy_info", "BOF3X_ENEMY_INFO"},

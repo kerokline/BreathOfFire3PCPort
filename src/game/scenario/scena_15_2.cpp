@@ -1554,7 +1554,9 @@ SC15_EXPORT void __cdecl Scena15_ObjectTalk(unsigned char* object, unsigned char
     const unsigned area = Area();
     const uint32_t who = (Low32(object) & 0xFFFFFF00u) |
                          B(::bof3::Img(kTalkWho) + object[0x86]);
-    const unsigned id = area == 0xC0 ? SH_AT(unsigned (__cdecl*)(uint32_t), kTalkIdC0.v)(who)
+    // Area192_TalkMessage (0x42C0A0) takes `who` as a byte: only the low byte
+    // is passed (docs/macos-round.md, "Narrow parameters through wide pointers").
+    const unsigned id = area == 0xC0 ? SH_AT(unsigned (__cdecl*)(unsigned char), kTalkIdC0.v)(static_cast<unsigned char>(who))
                                      : SH_AT(unsigned (__cdecl*)(uint32_t), kTalkId.v)(who);
     Say(id);
 }

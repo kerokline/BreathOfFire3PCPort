@@ -64,13 +64,15 @@ struct Callees {
     char* (__cdecl* gets)(char* buf, int n, void* stream);                    // Crt_fgets
     int (__cdecl* to_int)(const char* s);                                        // Crt_atoi
     // Crt_sscanf and Crt_sprintf below: no __cdecl, as their variadic definitions (System V on
-    // Linux, where __cdecl is ms_abi; the same code on Windows).
-    int (*scan_pair)(const char* s, const char* fmt, void* a, void* b);   // Crt_sscanf, as Cfg_Load calls it
+    // Linux, where __cdecl is ms_abi; the same code on Windows). Both are variadic, as the definition is: a fixed-argument type would be a different call on arm64
+    // Apple, where a variadic call passes its variadic arguments on the stack, not in registers
+    // (Cfg_Load read BOF3.CFG wrongly on the Mac, wave M2, 2026-12-17).
+    int (*scan_pair)(const char* s, const char* fmt, ...);   // Crt_sscanf; Cfg_Load passes two pointers
     int (__cdecl* close)(void* stream);                                       // Crt_fclose
     void (__cdecl* set_key_table)(const void* table);                          // Cfg_SetKeyTable (ours)
     void (__cdecl* default_keys)();                                            // Cfg_SetDefaultKeys (this module)
     // Disc_Probe's
-    int (*format)(char* dst, const char* fmt, const char* a, const char* b);   // Crt_sprintf, as called (no __cdecl: above)
+    int (*format)(char* dst, const char* fmt, ...);   // Crt_sprintf (no __cdecl, variadic: above); two strings
     U drive_type_slot;   // where GetDriveTypeA is read from, once a call: the import slot 0x5C4088
     // Game_Init's
     void (__cdecl* init_geom)();                                               // Gte_InitGeom

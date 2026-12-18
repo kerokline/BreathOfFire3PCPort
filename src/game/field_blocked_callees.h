@@ -26,7 +26,7 @@ struct CalleesFieldBlocked {
     std::int32_t (__cdecl* elevation)(std::int32_t, std::int32_t);                           // AreaMap_Elevation
     // Sprite_PointInReach, with the height as the dword the originals pass
     // (it reads the low 16 bits).
-    std::uint32_t (__cdecl* reach)(std::int32_t, std::int32_t, std::int32_t, unsigned, const unsigned char*);
+    std::uint32_t (__cdecl* reach)(std::int32_t, std::int32_t, short, unsigned, const unsigned char*);
 };
 
 extern CalleesFieldBlocked gFieldBlocked;   // defined in field_blocked.cpp (source-layout B0: promoted for a moved reader)

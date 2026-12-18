@@ -311,7 +311,7 @@ int __cdecl StubRand() {
     const std::uint32_t h = Hash();
     return h % 4 == 0 ? static_cast<int>(h) : static_cast<int>(h >> 1) & 0x7FFF;
 }
-void __cdecl StubSetAnimation(unsigned v) {
+void __cdecl StubSetAnimation(unsigned char v) {
     Record(26, v, Address(Sprite_Current));
     Disturb();
 }
@@ -326,7 +326,7 @@ unsigned char __cdecl StubIsOut(unsigned index) {
     const std::uint32_t h = Hash();
     return static_cast<unsigned char>(h % 3 == 0 ? 0 : h % 3 == 1 ? 1 : (h >> 8) & 0xF0);
 }
-unsigned char __cdecl StubSetTint(unsigned char* sprite, unsigned r, unsigned gg, unsigned b, unsigned a) {
+unsigned char __cdecl StubSetTint(unsigned char* sprite, unsigned char r, unsigned char gg, unsigned char b, unsigned char a) {
     Record(29, Address(sprite), r, gg, b, a);
     Disturb();
     return static_cast<unsigned char>(Hash());
@@ -340,7 +340,7 @@ void __cdecl StubEnemySound(unsigned v) {
     Record(31, v & 0xFFFF);
     Disturb();
 }
-void __cdecl StubPlayById(unsigned v) {
+void __cdecl StubPlayById(unsigned short v) {
     Record(32, v & 0xFFFF);
     Disturb();
 }

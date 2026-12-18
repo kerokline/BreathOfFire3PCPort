@@ -451,8 +451,13 @@ static void RestoreRecords() {
 // Scena14_Objects entries 0..4: the line area code picks for `who` - in area
 // 0xC0 0x42C0A0(who), elsewhere 0x42BA90(who) (each an index into its own
 // five-entry table, area 192's and area 191's) - opened, Field_Request 2.
+//
+// Area192_TalkMessage takes its `who` as a byte (Area191_TalkMessage a dword):
+// only the low byte is passed to it (docs/macos-round.md, "Narrow parameters
+// through wide pointers").
 static void AreaLine(unsigned who) {
-    const unsigned id = Area() == 0xC0 ? SH_AT(ScriptIdFn, scena_sc13::at::kArea192.v)(who) : SH_AT(ScriptIdFn, scena_sc13::at::kArea191.v)(who);
+    const unsigned id = Area() == 0xC0 ? SH_AT(unsigned (__cdecl*)(unsigned char), scena_sc13::at::kArea192.v)(static_cast<unsigned char>(who))
+                                       : SH_AT(ScriptIdFn, scena_sc13::at::kArea191.v)(who);
     Msg(static_cast<unsigned short>(id));
     SetRequest(2);
 }
