@@ -224,15 +224,21 @@ without macOS, as the owner decided on 2026-12-07. The open issues are #109 (a r
    answered (the last nine on 2026-12-16, its section 6). **Wave M0 ran on 2026-12-14** on the branch `macos/m0-work` (merged as PR #369 the same day), on
    GitHub's `macos-15` runner and the desktop; its findings are in [`macos-round.md`](macos-round.md),
    "Wave M0 as run" (among them the compile list, 844 of 859 files). **Wave M1 was launched at the owner's word on
-   2026-12-17 and ran the same day** on the branch `macos/m1` (six units from `743af836`, merged at `4bd1b9c6`; not
-   merged to `main`; [`macos-round.md`](macos-round.md) "Wave M1 as run"): on GitHub's `macos-15` runner all 859
-   files compile, the player's launcher links and runs with no window, and the game links and starts as far as its stop
-   for the missing game data (runs 50057186757 and 50059129980). Nothing has drawn a frame, played a sound or run with
-   game data on a Mac. The committed Mac compile list is empty.
-   **Next: wave M2, the first run on the owner's Mac** with the owner's game data: the
-   launcher, a setup, the title, one route by hand, the three MSL forms, the present modes, the window on a 2x
-   display, `tools/os_host`'s two Mac arms ("Wave M1 as run", "What wave M1 leaves for M2"). It needs a Claude Code
-   session on that Mac (call 1) and is not launched. **macOS betas ship ad-hoc signed, not notarised** (stage D doc 7, call
+   2026-12-17 and ran the same day** on the branch `macos/m1` (six units from `743af836`, merged at `4bd1b9c6`;
+   in `main` by PR #391, 2026-12-17; [`macos-round.md`](macos-round.md) "Wave M1 as run"): on GitHub's `macos-15`
+   runner all 859 files compile, the player's launcher links and runs with no window, and the game links and starts
+   as far as its stop for the missing game data (runs 50057186757 and 50059129980).
+   **Wave M2, the first run on the owner's Mac, ran on 2026-12-17 and merged as PR #395 on 2026-12-18** (the
+   owner's MacBook Air, Apple M2, macOS 27.3; [`macos-round.md`](macos-round.md) "Wave M2 as run"): the launcher and
+   the game run natively, on Metal; the owner played the intro; the ten routes' game state equals `win64-narrow` but
+   for three platform pages (and shop's DIV-0201 jingle window), after two Apple arm64 ABI fixes (variadic calls
+   through fixed-argument types; byte and word arguments through dword pointer types); D444's stack switch on macOS
+   and Linux; DIV-0266 (Frame present). **The tail of M2** is "Wave M2's tail" in that doc (2026-12-18, the branch
+   `macos/m2-tail`): the route shots of the Mac, the laptop and the Pi compared; the narrowing result rows; the WSLg
+   frame-1 stop (a focus that never came; DIV-0033 amended for Linux); `launcher_host`'s Mac arms. Left for a
+   session on the Mac: `config_tests` at the branch's tip; F8 both ways with `BOF3X_TASKGUARD=1`;
+   the choice of MSL form; `WindowedRect` on the 2x display. **Next: wave M3** (the proofs, `bof3x.app`, the CI job,
+   the player's page). **macOS betas ship ad-hoc signed, not notarised** (stage D doc 7, call
    6); whether the window needs a hardened-runtime entitlement is not checked. The owner has a Mac to test on
    ([`sdl-gpu-s4-s5-round.md`](sdl-gpu-s4-s5-round.md) section 6, call 8). The release routine is
    [`releases/README.md`](releases/README.md). **What 1.0 holds** (stage D doc 7, call 6): the
