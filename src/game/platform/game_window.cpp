@@ -319,6 +319,11 @@ bool g_closed = false;   // a close was handed to the game
 // focus.
 int g_movie_activation = -1;
 
+// True during Create's own Pump: DIV-0033's unfocused start (Pump) waits for
+// the loop's first message step, after the movie, whose first picture is what
+// brings a Wayland window its focus.
+bool g_creating = false;
+
 void Close() {
     if (g_closed) return;
     g_closed = true;
@@ -567,7 +572,9 @@ void* Create(bool borderless) {
     Display_WindowMoved(x & 0xFFFF, y & 0xFFFF);   // WM_MOVE's words, as the port's window sent them
     // The port's ShowWindow activated the window inside the call: the
     // activation the show brought is handed to the game here, as then.
+    g_creating = true;
     Pump();
+    g_creating = false;
     return g_handle;
 }
 
@@ -630,13 +637,19 @@ bool Pump() {
             break;
         }
     }
-#if defined(__APPLE__)
-    // DIV-0033: after the first pass's events, a window that has had no
-    // activation and does not have the focus runs unfocused (magic_080.cpp
-    // WinGame_StartUnfocused). Measured on the owner's Mac, 2026-12-17: a
+#if defined(__APPLE__) || (defined(__linux__) && !defined(__ANDROID__))
+    // DIV-0033: at the loop's first message step (not Create's, before the
+    // movie: under Wayland a window has no focus until it shows a picture, and
+    // the movie's activation reaches the game here, above), a window that has
+    // had no activation and does not have the focus runs unfocused
+    // (magic_080.cpp WinGame_StartUnfocused). Measured on the owner's Mac, 2026-12-17: a
     // windowed window started by the harness never became key, and the loop
-    // spun on Pump and the pad with no frame after the first.
-    if (!(SDL_GetWindowFlags(g_window) & SDL_WINDOW_INPUT_FOCUS)) WinGame_StartUnfocused();
+    // spun on Pump and the pad with no frame after the first. The same on
+    // Linux under WSLg, 2026-12-18 (D444's "not explained" stop): a window
+    // mapped while the user worked in another Windows program got no keyboard
+    // focus, App_Active stayed 0, and the loop spun at one full core; setting
+    // App_Active by hand ran three such runs to their end.
+    if (!g_creating && !(SDL_GetWindowFlags(g_window) & SDL_WINDOW_INPUT_FOCUS)) WinGame_StartUnfocused();
 #endif
     FlushSdl();
     return !quit;
