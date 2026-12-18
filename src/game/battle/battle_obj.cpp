@@ -227,7 +227,7 @@ const Callees kOriginals = {
     Sprite_UpdateScreen,
     reinterpret_cast<unsigned (__cdecl*)()>(reinterpret_cast<void*>(&Sprite_ScriptTick)),
     reinterpret_cast<unsigned (__cdecl*)()>(reinterpret_cast<void*>(&Sprite_ScriptTickOnce)),
-    reinterpret_cast<unsigned (__cdecl*)(unsigned)>(reinterpret_cast<void*>(&Sprite_EnsureAnimation)),
+    reinterpret_cast<unsigned (__cdecl*)(unsigned char)>(reinterpret_cast<void*>(&Sprite_EnsureAnimation)),
     Fn<unsigned (__cdecl*)(unsigned, unsigned char*, unsigned)>(::bof3::Code(kPoseFrom.v)),
     Fn<void (__cdecl*)(int, int, unsigned, unsigned)>(::bof3::Code(kDrawValue.v)),
     Fn<void (__cdecl*)(int, int, unsigned, unsigned)>(::bof3::Code(kDrawEdge.v)),

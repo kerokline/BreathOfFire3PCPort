@@ -1147,9 +1147,9 @@ const Callees kOriginals = {
     As<void (__cdecl*)(int, int, int, const unsigned char*)>(Text_DrawFont12),
     As<const unsigned char* (__cdecl*)(const unsigned char*)>(EventScript_SkipControl),
     As<void (__cdecl*)()>(EventObj_Reset),
-    As<U (__cdecl*)(U)>(Sprite_SetAnimationBank),
+    As<U (__cdecl*)(unsigned short)>(Sprite_SetAnimationBank),
     As<void (__cdecl*)(const unsigned char*)>(EventObj_SetFlags),
-    As<void (__cdecl*)(U)>(Sprite_SetAnimation),
+    Sprite_SetAnimation,
     As<U (__cdecl*)(U, U, U)>(AreaMap_SetByte),
 };
 Callees g = kOriginals;

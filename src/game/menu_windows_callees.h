@@ -109,7 +109,7 @@ struct Callees {
     // Msg_SystemPtr, or YesNo_Line under DIV-0027 (Menu_YesNo's line only)
     const unsigned char* (__cdecl* yes_no_line)(unsigned);
     void (__cdecl* msgbox_reset)();                                                           // MsgBox_Reset
-    void (__cdecl* sound)(unsigned);                                                          // Sound_PlayEffect
+    void (__cdecl* sound)(unsigned short);                                                    // Sound_PlayEffect (a word, as ours takes it)
     void (__cdecl* draw_mode)(unsigned char*, int, int, unsigned, std::uint32_t);             // Gpu_SetDrawMode
     void (__cdecl* commit)(unsigned, unsigned);                                               // Gfx_CommitPrim
     void (__cdecl* set_sprt)(unsigned char*);                                                 // Gpu_SetSprt
@@ -121,7 +121,7 @@ struct Callees {
     void (__cdecl* set_line_f3)(unsigned char*);                                              // 0x5A7670, M's
     void (__cdecl* set_line_f4)(unsigned char*);                                              // Gpu_SetLineF4
     void (__cdecl* set_tile)(unsigned char*);                                                 // Gpu_SetTile
-    unsigned char (__cdecl* area_byte)(int, int);                                             // AreaMap_ByteAt
+    unsigned char (__cdecl* area_byte)(short, short);                                         // AreaMap_ByteAt (two words, as ours takes them)
     int (*sprintf_)(char*, const char*, ...);                                         // Crt_sprintf
     // group W's and X's
     void (__cdecl* stat_icon)(unsigned, int, int, unsigned, unsigned, unsigned);

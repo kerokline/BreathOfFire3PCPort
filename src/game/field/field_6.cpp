@@ -261,7 +261,7 @@ unsigned char FirstInReach(unsigned char* first, unsigned size, unsigned count, 
         if (object == Sprite_Current) continue;
         if (object[0] == 0) continue;
         if (skip_flag7 && (object[7] & 0x80)) continue;
-        if (Al(field_blocked::gFieldBlocked.reach(x, y, h, margin, object))) return static_cast<unsigned char>(base + i);
+        if (Al(field_blocked::gFieldBlocked.reach(x, y, static_cast<short>(h), margin, object))) return static_cast<unsigned char>(base + i);
     }
     return 0xFF;
 }
@@ -450,11 +450,14 @@ unsigned char* MemberRecord(unsigned char id) { return RecordScenaSx(Character_I
 
 unsigned char* ObjScenaSx(unsigned n) { return rv::Bytes(&ObjTrio[n]); }
 
-// Sprite_EnsureAnimation with the whole dword the original pushes (the
-// callee hands it on to Sprite_SetAnimation), as scena_sc0.cpp's.
+// Sprite_EnsureAnimation of the whole dword the original pushes, as
+// scena_00.cpp's. The callee (Capcom's, and ours) reads only its low byte, so
+// only that byte is passed: through a dword pointer Apple's arm64 handed our
+// unsigned char definition the whole word unmasked, and it compared 0x802C03
+// with the sprite's 3 (docs/macos-round.md, "Narrow parameters through wide
+// pointers").
 void EnsureAnimation(std::uint32_t eax) {
-    const auto callee = reinterpret_cast<std::uintptr_t>(SH_CALL(Sprite_EnsureAnimation));
-    reinterpret_cast<unsigned char (__cdecl*)(std::uint32_t)>(callee)(eax);
+    SH_CALL(Sprite_EnsureAnimation)(static_cast<unsigned char>(eax));
 }
 
 constexpr auto& AtScenaSx2 = move_script::At;

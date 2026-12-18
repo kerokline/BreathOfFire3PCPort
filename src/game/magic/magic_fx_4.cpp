@@ -585,17 +585,19 @@ extern "C" void __cdecl BattleActor_UpdateScreenXY(void) {
 
 // original 0x4FBDB0 (PSX 0x800AC73C): unless actor `index` is out
 // (0x4456C0), a party member with +0x90 bit 7 or an enemy with +0x92 bit 7
-// is tinted (-6, -10, 0, 0).
+// is tinted (-6, -10, 0, 0): pushed as dwords, of which Sprite_SetTint reads
+// the low bytes 0xFA and 0xF6 - all that is passed here (docs/macos-round.md,
+// "Narrow parameters through wide pointers").
 extern "C" void __cdecl BattleActor_Flash(unsigned index) {
     if (battle_items::g.is_out(index) != 0) return;
     const unsigned i = index & 0xFF;
     if (i < 3) {
         unsigned char* const r = battle_items::At(::bof3::Img(ObjTrio_addr) + i * battle_items::at::kPartyStride);
-        if (r[0x90] & 0x80) battle_items::g.set_tint(r, 0xFFFFFFFAu, 0xFFFFFFF6u, 0, 0);
+        if (r[0x90] & 0x80) battle_items::g.set_tint(r, 0xFA, 0xF6, 0, 0);
         return;
     }
     unsigned char* const r = battle_items::At(::bof3::Img(Battle_Enemies_addr) + (i - 3) * battle_items::at::kEnemyStride);
-    if (r[0x92] & 0x80) battle_items::g.set_tint(r, 0xFFFFFFFAu, 0xFFFFFFF6u, 0, 0);
+    if (r[0x92] & 0x80) battle_items::g.set_tint(r, 0xFA, 0xF6, 0, 0);
 }
 
 // original 0x4FBE30: bit 15 (the semi-transparency bit) set on the record's

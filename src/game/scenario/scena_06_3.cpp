@@ -2223,7 +2223,10 @@ SC6_EXPORT unsigned char __cdecl Scena06_LeapAir(unsigned char* object, unsigned
     }
     if (Get32(s + 0x14) <= 0 && before >= 0 && (animation & 0xFF) != 0xFF) {
         s[0x2A] = (flag & 0xFF) != 0 ? 1 : 0;
-        reinterpret_cast<unsigned char (__cdecl*)(unsigned)>(reinterpret_cast<void*>(SH_CALL(Sprite_EnsureAnimation)))(animation);
+        // The original pushes the whole dword; the callee reads its low byte
+        // (only that byte passed: docs/macos-round.md, "Narrow parameters
+        // through wide pointers").
+        SH_CALL(Sprite_EnsureAnimation)(static_cast<unsigned char>(animation));
         s = Sprite();
     }
     if (s[0xA] != 0) return 1;

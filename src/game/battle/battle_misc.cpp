@@ -96,8 +96,12 @@ void SetSpriteCurrent(battle_misc::U v) { PutLong(AtBattleMisc(battle_misc::at::
 // but this file's fuzz does (battle_misc_fuzz.cpp FuzzTint seeds eax and
 // compares the result: a plain `return 0` failed 1494 of 3000 rounds), and
 // the x86_64 half is the same three instructions on the argument register.
+//
+// The original pushes -6 and -10 as dwords; Sprite_SetTint reads their low
+// bytes, which are all that is passed (docs/macos-round.md, "Narrow
+// parameters through wide pointers").
 extern "C" std::uint32_t __cdecl BattleMisc_StatusTintBody(void) {
-    return g.set_tint(AtBattleMisc(SpriteCurrent()), 0xFFFFFFFAu, 0xFFFFFFF6u, 0, 0);
+    return g.set_tint(AtBattleMisc(SpriteCurrent()), 0xFA, 0xF6, 0, 0);
 }
 
 // --- the actor contexts -------------------------------------------------------------

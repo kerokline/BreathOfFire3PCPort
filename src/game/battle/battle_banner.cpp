@@ -109,7 +109,7 @@ const Callees kOriginals = {
     As<U (__cdecl*)(U, U, U)>(Battle_CalcDamage),
     As<U (__cdecl*)()>(BattleTask_FreeCurrent),
     As<U (__cdecl*)(unsigned char*)>(Sprite_ReleaseTint),
-    As<U (__cdecl*)(unsigned char*, U, U, U, U)>(Sprite_SetTint),
+    As<U (__cdecl*)(unsigned char*, unsigned char, unsigned char, unsigned char, unsigned char)>(Sprite_SetTint),
     As<U (__cdecl*)()>(BattleActor_FxSize),
     As<U (__cdecl*)(U)>(Battle_SetTargetFlag40),
 };

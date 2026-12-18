@@ -96,8 +96,8 @@ inline U Sprite_ObjectsAt() { return Of(Sprite_Objects); }
 struct Callees {
     U (__cdecl* alloc_context)(U, U);           // 0x435180 (group BB): a context slot, al
     U (__cdecl* actor_out)(U);                  // 0x4456C0 (group BB): al 1 when the actor is absent or bit 0x40
-    U (__cdecl* set_tint)(unsigned char*, U, U, U, U);   // Sprite_SetTint 0x454CC0 (group BG): the sprite a pointer
-    U (__cdecl* play_effect)(U);                // Sound_PlayEffect 0x587740 (ours)
+    U (__cdecl* set_tint)(unsigned char*, unsigned char, unsigned char, unsigned char, unsigned char);   // Sprite_SetTint 0x454CC0 (group BG): the sprite a pointer, four bytes
+    U (__cdecl* play_effect)(unsigned short);   // Sound_PlayEffect 0x587740 (ours): a word
     U (__cdecl* load_stream)(U);                // Sound_LoadStream 0x587910 (ours)
     U (__cdecl* item_list)(U, U, U);            // 0x591E50 (group BD): an actor's inventory page
     U (__cdecl* item_usable)(U, U, U);          // 0x57DA70 (group BD): al 0 when usable

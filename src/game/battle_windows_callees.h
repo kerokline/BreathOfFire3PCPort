@@ -82,7 +82,7 @@ struct Callees {
     void (__cdecl* update_screen)();                                                    // Sprite_UpdateScreen
     unsigned (__cdecl* script_tick)();                                                  // Sprite_ScriptTick (al)
     unsigned (__cdecl* script_tick_once)();                                             // Sprite_ScriptTickOnce (al)
-    unsigned (__cdecl* ensure_pose)(unsigned);                                          // Sprite_EnsureAnimation
+    unsigned (__cdecl* ensure_pose)(unsigned char);                                     // Sprite_EnsureAnimation (a byte, as ours takes it)
     // other groups', by address
     unsigned (__cdecl* pose_from)(unsigned, unsigned char*, unsigned);                  // 0x589110 Sprite_PoseFromSet(animation, set, size)
     void (__cdecl* draw_value)(int, int, unsigned, unsigned);                           // 0x444340

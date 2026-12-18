@@ -1028,6 +1028,46 @@ what still differs on `0x65D000`, by dumps at 100 and 612..615 on both
 sides. The Windows and Linux runs were headless or `--no-front`, on the
 desktop's own copy of `orig6`'s install (`D:\bof3x-runs\macos\m2\win`).
 
+**Narrow parameters through wide pointers (the desktop, 2026-12-17).**
+whelpBoss's `0x802000` at 613: the Mac's log at frame 612 has
+`Party_PlaceForBattle` -> `Sprite_EnsureAnimation` -> `Sprite_SetAnimation`
+(argument 8400131). `field_6.cpp`'s `EnsureAnimation` called
+`Sprite_EnsureAnimation` through `unsigned char (*)(std::uint32_t)` with
+`(Low32(s) & 0xFFFFFF00) | s[8]`, 0x802C03 - the whole dword the original
+pushes. The definition (`sprite.cpp`) takes an `unsigned char` and compares
+it with the sprite's `+0x4B`, 3. Apple's arm64 has the caller zero- or
+sign-extend a char or short argument to 32 bits, and the callee trusts that
+and does not mask; so on the Mac 0x802C03 was not 3 and the animation
+started again. The Windows and Linux x86-64 runs matched the reference
+there. The class: one of our functions with a byte or word parameter called
+through a pointer type whose parameter is a dword - a callee table's field,
+a `Fn<>` or `reinterpret_cast` of `Code(addr)` or of the function, an
+`SH_AT`. `tools/callee_width_check.py BUILD` lists them from
+`symbols.gen.h`'s signatures and `bind.gen.h`'s addresses: 39 sites before
+the fix and 13 after, those left on purpose (below). The callees:
+`Sprite_EnsureAnimation`, `Sprite_SetAnimation`, `Sprite_SetAnimationBank`,
+`Sprite_ScriptStart`, `Sprite_SetTint`, `Sprite_PointInReach`,
+`Sound_PlayEffect`, `Sound_PlayById`, `AreaMap_ByteAt`, `MoveCmd_TestFB` and
+`Area192_TalkMessage`. The fix types each pointer as the definition is and
+passes the low byte or word at the call (the originals read no more), and
+the fuzz stand-ins for those fields take the same types. Left:
+`Port_DroppedCall` (an empty function), the i386-only shadow self-tests that
+call ours through the game's dword signature on purpose (`prim.cpp`,
+`map_view.cpp`, `sprite_find.cpp`, `sprite_anim.cpp`), and the casts of
+Capcom's clones there. The script's `--results` also lists byte or word
+results read through a wider type (116 rows; the callers read there take
+`al` or mask, as the callee headers say, but the rows are not checked one by
+one); they are not changed. Windows objects against the tip: i686 1,164
+compared, code differs in 22 (ten fuzz objects, `field_blocked.cpp`'s
+stand-ins, and the callers that now narrow the argument); x86_64 887
+compared, code differs in 13. The hosted i686 self-test with
+`BOF3X_SHADOW='*'` exits 0 (about 25 minutes), every touched group's
+fuzz at 0 MISMATCHES (field_hidden, field_event, field_blocked,
+battle_items, battle_misc, battle_odds, battle_actor_copies, battle_windows,
+map_field_objects, menu_windows; the event_ops fuzz is called from nowhere);
+the exe host's self-test exits 0 on i686 and x86_64. **Not run on the Mac
+yet.**
+
 ### Wave M3, the proof, the package and the beta
 
 | Unit | What |

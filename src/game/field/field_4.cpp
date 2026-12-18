@@ -296,7 +296,7 @@ const Callees kOriginals = {
     Fn<void (__cdecl*)()>(::bof3::Code(fn::kLeaderGround.v)),
     Fn<unsigned char (__cdecl*)()>(::bof3::Code(fn::kStepCode.v)),
     Fn<std::int32_t (__cdecl*)(std::int32_t, std::int32_t, std::uint32_t)>(::bof3::Code(fn::kSlopeAt.v)),
-    Fn<unsigned char (__cdecl*)(unsigned, unsigned)>(::bof3::Code(fn::kTestFB.v)),
+    Fn<unsigned char (__cdecl*)(short, short)>(::bof3::Code(fn::kTestFB.v)),
     {Fn<Hook>(::bof3::CodePlace(kStepHandlers[0])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[1])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[2])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[3])),
      Fn<Hook>(::bof3::CodePlace(kStepHandlers[4])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[5])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[6])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[7])),
      Fn<Hook>(::bof3::CodePlace(kStepHandlers[8])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[9])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[10])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[11])),
@@ -2004,9 +2004,11 @@ extern "C" unsigned char __cdecl Field_EffectAhead(void) {
 // As the original has it: the pair's second byte is read after the call. The
 // original pushes a dword whose upper bytes are the caller's (first path) or
 // whatever ecx held (second); 0x589330 compares al and hands eax to
-// Sprite_SetAnimation, typed as a byte - unchecked past that.
+// Sprite_SetAnimation, typed as a byte - unchecked past that. Only the low
+// byte is passed here (docs/macos-round.md, "Narrow parameters through wide
+// pointers").
 extern "C" unsigned char __cdecl Field_LeaderAnimation(unsigned animation) {
-    if (!(Field_InputFlags & 1)) return field_event::g.set_animation(animation);
+    if (!(Field_InputFlags & 1)) return field_event::g.set_animation(static_cast<unsigned char>(animation));
     const unsigned char* const pair = move_script::At(::bof3::Img(field_event::at::kAnimationRemap)) + (animation & 0xFF) * 2u;
     field_event::g.set_animation(pair[0]);
     unsigned char* const c = Sprite_Current;

@@ -150,9 +150,9 @@ struct Callees {
     // the event script
     const unsigned char* (__cdecl* skip_control)(const unsigned char*);        // EventScript_SkipControl 0x579AA0
     void (__cdecl* obj_reset)();                                               // EventObj_Reset 0x579E30
-    U (__cdecl* set_bank)(U);                                                  // Sprite_SetAnimationBank 0x589590 (a word)
+    U (__cdecl* set_bank)(unsigned short);                                     // Sprite_SetAnimationBank 0x589590 (a word)
     void (__cdecl* set_flags)(const unsigned char*);                           // EventObj_SetFlags 0x579DB0
-    void (__cdecl* set_animation)(U);                                          // Sprite_SetAnimation 0x5891F0 (a byte)
+    void (__cdecl* set_animation)(unsigned char);                              // Sprite_SetAnimation 0x5891F0 (a byte)
     U (__cdecl* set_byte)(U, U, U);                                            // AreaMap_SetByte 0x579F00 (this group's)
 };
 extern const Callees kOriginals;

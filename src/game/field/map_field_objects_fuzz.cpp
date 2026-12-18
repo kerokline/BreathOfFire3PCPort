@@ -396,7 +396,7 @@ void __cdecl StubObjReset() {
     const U h = Hash(56);
     if (h % 4 == 0) SetWord(At(kScratchBank_addr), h >> 8);
 }
-U __cdecl StubSetBank(U bank) {
+U __cdecl StubSetBank(unsigned short bank) {
     Record(30, bank & 0xFFFFu, Dword(At(Sprite_Current_addr)));
     Disturb(57);
     return Hash(58);
@@ -407,7 +407,7 @@ void __cdecl StubSetFlags(const unsigned char* flags) {
 }
 // Sprite_SetAnimation takes a byte; the original pushes ecx with
 // Sprite_Current's upper bits above it.
-void __cdecl StubSetAnimation(U animation) {
+void __cdecl StubSetAnimation(unsigned char animation) {
     Record(32, animation & 0xFFu, Dword(At(Sprite_Current_addr)));
     Disturb(60);
 }
