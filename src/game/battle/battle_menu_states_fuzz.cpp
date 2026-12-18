@@ -194,10 +194,10 @@ unsigned char __cdecl StubCanUse(unsigned mode, unsigned member, unsigned catego
     const std::uint32_t h = Hash();
     return static_cast<unsigned char>(h % 3 == 0 ? 0 : h >> 8);
 }
-unsigned char __cdecl StubFlags(unsigned category, unsigned item) {
+unsigned __cdecl StubFlags(unsigned category, unsigned item) {   // a dword, as Item_UseFlags': its readers take al
     Record(13, category & 0xFF, item & 0xFF);
     Disturb();
-    return static_cast<unsigned char>(Hash() >> 5);
+    return Hash() >> 5;
 }
 unsigned char __cdecl StubReturnTrue() {
     Record(14, Id(CurrentCmd()));

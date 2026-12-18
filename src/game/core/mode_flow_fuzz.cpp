@@ -297,10 +297,10 @@ unsigned char __cdecl StubTestFB(short x, short z) {
     Disturb();
     return static_cast<unsigned char>(Hash());
 }
-unsigned char __cdecl StubPlaceParty(unsigned flags) {
+unsigned __cdecl StubPlaceParty(unsigned flags) {   // a dword, as Party_DropIn's: its readers take al
     Record(43, flags & 0xFF);
     Disturb();
-    return static_cast<unsigned char>(Hash());
+    return Hash();
 }
 void __cdecl StubMembersFrame() { Record(44); Disturb(); }
 void __cdecl StubDropped(unsigned char b) { Record(45, *reinterpret_cast<const volatile unsigned char*>(&b)); }

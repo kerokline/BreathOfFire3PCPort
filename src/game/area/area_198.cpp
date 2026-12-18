@@ -81,7 +81,7 @@ void StartSlot(unsigned char* object, U script) { AH_AT(SlotFn, at::kSlotStart.v
 // 0x441090(value, sign): the high word of a 16.16 value, rounded up when sign
 // is not negative (ax).
 unsigned short RoundHigh(std::int32_t value, std::int32_t sign) {
-    return AH_AT(unsigned short (__cdecl*)(std::int32_t, std::int32_t), at::kRoundHigh.v)(value, sign);
+    return static_cast<unsigned short>(AH_AT(unsigned (__cdecl*)(std::int32_t, std::int32_t), at::kRoundHigh.v)(value, sign));
 }
 
 // The s8 step a shake table gives for the running object's +0xA (its low

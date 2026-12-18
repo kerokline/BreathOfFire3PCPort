@@ -3,9 +3,11 @@
 their definition.
 
     python tools/callee_width_check.py BUILD_DIR          # list the mismatches
-    python tools/callee_width_check.py BUILD_DIR --check  # also exit 1 on an argument row not in KNOWN
-    options: --results (list result-width rows too), --unresolved (list the casts
-             whose target the script could not name)
+    python tools/callee_width_check.py BUILD_DIR --check  # also exit 1 on an argument row not in
+                                                          # KNOWN or a narrowing result row not in
+                                                          # KNOWN_RESULTS
+    options: --results (list the widening result rows too), --unresolved (list the
+             casts whose target the script could not name)
 
 BUILD_DIR is a configured tree with its generated headers built
 (gen/bof3/symbols.gen.h, gen/bof3/bind.gen.h): symbols.gen.h declares every
@@ -36,6 +38,20 @@ with the bare function name is the compiler's to check, and needs no row.
 Rows are file:line, the callee, the parameter, the definition's type and the
 pointer's. A row in KNOWN is printed with its reason and does not fail
 --check. Our own source lines only - no game data.
+
+Results, the same rule from the other side (measured with clang for each
+target, 2026-12-18): Apple's arm64 callee zero- or sign-extends a char or
+short result to 32 bits and its caller trusts that, so `cmp w0, #3` with no
+mask; Linux aarch64 and x86 callers mask or compare the low byte. So:
+- a *narrowing* row - a definition returning a dword read through a pointer
+  whose result is a byte or a word - hands a Mac caller the definition's upper
+  bits, which the original's caller (reading al or ax) never saw. Item_UseFlags
+  returns `(id * 13) & ~0xFF | flags` and was read that way at five sites.
+  These rows are always listed and fail --check unless KNOWN_RESULTS has them.
+- a *widening* row - a byte or word definition read through a dword pointer -
+  is safe on the Mac (our callee extends) and leaves the upper bits to the
+  compiler elsewhere; the readers mask or test bits of the low byte. --results
+  lists them; they are not checked one by one.
 """
 import argparse
 import os
@@ -57,6 +73,20 @@ KNOWN = {
     ('src/game/field/sprite_anim.cpp', 'Sprite_ScriptStart'): 'i386 shadow self-test',
     ('src/game/field/sprite_find.cpp', 'Sprite_PointInReach'): 'i386 shadow self-test',
     ('src/game/field/sprite_find.cpp', 'Sprite_ObjectByHandle'): 'i386 shadow self-test',
+}
+
+# Narrowing result rows left on purpose, by (file, callee): the definition's
+# value always fits the reader's type, so no upper bits reach the reader.
+KNOWN_RESULTS = {
+    ('src/game/battle/battle_result.cpp', 'CharId_ToRosterIndex'): 'a roster byte, or 0',
+    ('src/game/area/area_189.cpp', 'AreaMap_CornerHeight'): 'a corner height times 32, within a short',
+    ('src/game/community/commu.cpp', 'CommuName_NthSlot'): 'an index below 256 or 0xFF, and masked',
+    ('src/game/field/field_7.cpp', 'Scenario_CellHook'): "the scenario's own hook (a byte), not Scenario_CellHook: the name in the string",
+    ('src/game/scenario/scena_01_2.cpp', 'Field_CellTriggerAt'): 'an index below the count, or 0xFF',
+    ('src/game/scenario/scena_05_2.cpp', 'Field_CellTriggerAt'): 'an index below the count, or 0xFF',
+    ('src/game/scenario/scena_06_3.cpp', 'Field_CellTriggerAt'): 'an index below the count, or 0xFF',
+    ('src/game/scenario/scena_09_2.cpp', 'Field_CellTriggerAt'): 'an index below the count, or 0xFF',
+    ('src/game/scenario/scena_12_2.cpp', 'Field_CellTriggerAt'): 'an index below the count, or 0xFF',
 }
 
 NARROW = {
@@ -314,7 +344,7 @@ def main():
             t = r.strip()
         return None
 
-    rows, results, unresolved = [], [], []
+    rows, results, narrowing, unresolved = [], [], [], []
     seen = set()
     for f, t in sorted(texts.items()):
         rel = os.path.relpath(f, ROOT).replace('\\', '/')
@@ -369,7 +399,9 @@ def main():
                     rows.append('%s:%d  %s  arg %d: definition %s, pointer %s  (%s)' %
                                 (rel, line, target, n, dp, pp, src[target]))
             rw, pw = width(dret), width(pret)
-            if rw and pw and rw != pw:
+            if rw and pw and pw < rw:
+                narrowing.append('%s:%d  %s  result: definition %s, pointer %s' % (rel, line, target, dret, pret))
+            elif rw and pw and rw != pw:
                 results.append('%s:%d  %s  result: definition %s, pointer %s' % (rel, line, target, dret, pret))
         # extern "C" redeclarations of ours
         for m in re.finditer(r'extern\s+"C"\s+([^;{()]*?)\s*(?:__cdecl|__stdcall)?\s+(\w+)\s*\(([^;{)]*)\)\s*;', t):
@@ -393,15 +425,25 @@ def main():
             print(r)
             new_rows += 1
     print('%d argument rows, %d not known' % (len(rows), new_rows), file=sys.stderr)
+    new_results = 0
+    for r in narrowing:
+        f, callee = r.split()[0].rsplit(':', 1)[0], r.split()[1]
+        why = KNOWN_RESULTS.get((f, callee))
+        if why:
+            print(r + '  [known: %s]' % why)
+        else:
+            print(r)
+            new_results += 1
+    print('%d narrowing result rows, %d not known' % (len(narrowing), new_results), file=sys.stderr)
     if a.results:
         for r in results:
             print(r)
-        print('%d result rows' % len(results), file=sys.stderr)
+        print('%d widening result rows' % len(results), file=sys.stderr)
     if a.unresolved:
         for r in unresolved:
             print('unresolved  ' + r)
         print('%d unresolved' % len(unresolved), file=sys.stderr)
-    return 1 if (a.check and new_rows) else 0
+    return 1 if (a.check and (new_rows or new_results)) else 0
 
 
 if __name__ == '__main__':

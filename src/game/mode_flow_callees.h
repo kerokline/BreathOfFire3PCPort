@@ -138,7 +138,7 @@ struct Callees {
     void (__cdecl* mode_dispatch)();
     void (__cdecl* first_frame)();
     unsigned char (__cdecl* test_fb)(short, short);
-    unsigned char (__cdecl* place_party)(unsigned);
+    unsigned (__cdecl* place_party)(unsigned);  // Party_DropIn: a dword, the answer in al
     void (__cdecl* members_frame)();
     void (__cdecl* dropped)(unsigned char);
     void (__cdecl* title_task)();
