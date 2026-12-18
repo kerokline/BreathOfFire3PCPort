@@ -28,7 +28,10 @@
 #include "os/wide_file.h"
 
 #ifdef _WIN32
-#include <windows.h>   // TestCacheCodePage alone: the ANSI code page is Windows'
+#include <windows.h>   // TestCacheCodePage: the ANSI code page is Windows'; ClearInherited's environment block
+#else
+#include <unistd.h>    // ClearInherited: environ
+extern char** environ;
 #endif
 
 #include <algorithm>
@@ -44,6 +47,13 @@
 namespace {
 
 int g_failures = 0, g_checks = 0;
+
+// The suite's own home: an empty folder, so the default cache (common/home.h
+// HomeCacheDefault) is never a real install's. On a Mac the default home is
+// ~/Library/Application Support/bof3x, the player's own, where Windows' and
+// Linux's is the folder of this program, which holds no cache.
+std::wstring SuiteHome();
+void UseSuiteHome();
 
 void Check(bool ok, const char* what, const std::string& got = std::string()) {
     ++g_checks;
@@ -67,6 +77,41 @@ std::wstring Temp(const wchar_t* name) {
     if (!dir.empty() && dir.back() != static_cast<wchar_t>(std::filesystem::path::preferred_separator))
         dir += static_cast<wchar_t>(std::filesystem::path::preferred_separator);
     return dir + name;
+}
+
+std::wstring SuiteHome() { return Temp(L"bof3x_config_tests_home"); }
+
+void UseSuiteHome() { bof3::os::SetEnvW(L"BOF3X_HOME", SuiteHome().c_str()); }
+
+// The suite starts from none of the variables the launcher reads: no BOF3X_
+// variable, none of RecompLauncher's (RL_, RECOMPLAUNCHER_): a shell that has
+// run the game may keep any of them, and the checks would then read that
+// install (its languages, its RetroAchievements hash) where they mean their
+// own folders.
+void ClearInherited() {
+    std::vector<std::string> names;
+#ifdef _WIN32
+    if (wchar_t* const block = GetEnvironmentStringsW()) {
+        for (const wchar_t* e = block; *e; e += std::wcslen(e) + 1) {
+            const std::wstring entry(e);
+            const std::size_t eq = entry.find(L'=', 1);   // a "=C:=C:\" entry starts with its '='
+            std::string name;
+            for (wchar_t c : entry.substr(0, eq)) name += c < 0x80 ? static_cast<char>(c) : '?';
+            names.push_back(name);
+        }
+        FreeEnvironmentStringsW(block);
+    }
+#else
+    for (char** e = environ; *e; ++e) {
+        const std::string entry(*e);
+        names.push_back(entry.substr(0, entry.find('=')));
+    }
+#endif
+    for (const std::string& name : names)
+        if (name.rfind("BOF3X_", 0) == 0 || name.rfind("RL_", 0) == 0 || name.rfind("RECOMPLAUNCHER_", 0) == 0) {
+            std::printf("  (the environment's %s cleared for the suite)\n", name.c_str());
+            bof3::os::SetEnv(name.c_str(), nullptr);
+        }
 }
 
 void MakeDir(const std::wstring& path) {
@@ -2319,7 +2364,15 @@ void TestWide() {
 // default API (the first of d3d11, d3d12, vulkan the check lets start) goes
 // in its place.
 std::vector<std::string> g_api_refused;
-int g_api_asked[3] = {};
+int g_api_asked[4] = {};   // by Api: kMetal is the fourth on a Mac (config.h)
+
+// The API a setting with no api= line, or a word that is none of the API's,
+// reads as: Direct3D 11, and on a Mac Metal, its one API (config.h Config::api).
+#if defined(__APPLE__)
+constexpr bof3x::Api kApiRead = bof3x::Api::kMetal;
+#else
+constexpr bof3x::Api kApiRead = bof3x::Api::kD3d11;
+#endif
 std::string ApiRefuse(bof3x::Api api) {
     ++g_api_asked[static_cast<int>(api)];
     return std::find(g_api_refused.begin(), g_api_refused.end(), bof3x::ConfigApiWord(api)) != g_api_refused.end()
@@ -2339,7 +2392,11 @@ void TestApi() {
     };
     const Row rows[] = {{"d3d11", bof3x::Api::kD3d11, "", ""},
                         {"d3d12", bof3x::Api::kD3d12, "sdlgpu", "direct3d12"},
-                        {"vulkan", bof3x::Api::kVulkan, "sdlgpu", "vulkan"}};
+                        {"vulkan", bof3x::Api::kVulkan, "sdlgpu", "vulkan"},
+#if defined(__APPLE__)
+                        {"metal", bof3x::Api::kMetal, "sdlgpu", "metal"},
+#endif
+    };
     auto clear = [] {
         bof3::os::SetEnv("BOF3X_RENDER_API", nullptr);
         bof3::os::SetEnv("BOF3X_SDLGPU_DRIVER", nullptr);
@@ -2367,17 +2424,26 @@ void TestApi() {
         Check(Env("BOF3X_RENDER_API").empty() && Env("BOF3X_SDLGPU_DRIVER") == "vulkan",
               "a BOF3X_SDLGPU_DRIVER already set is kept, and no API is sent", Env("BOF3X_RENDER_API"));
         // the check refuses this API: the default API goes in its place -
-        // Direct3D 11 (nothing sent) for d3d12 and vulkan, Direct3D 12 for d3d11
+        // Direct3D 11 (nothing sent) for d3d12 and vulkan, Direct3D 12 for
+        // d3d11; on a Mac Metal, the default whatever is refused
         clear();
         g_api_refused = {row.word};
         bof3x::ConfigSetApiCheck(ApiRefuse);
         bof3x::ConfigApplyEnvironment(game, c, false);
+#if defined(__APPLE__)
+        const char* const def_render = "sdlgpu";
+        const char* const def_driver = "metal";
+        const bof3x::Api def_api = bof3x::Api::kMetal;
+#else
         const bool was_d3d11 = row.api == bof3x::Api::kD3d11;
-        Check(Env("BOF3X_RENDER_API") == (was_d3d11 ? "sdlgpu" : "") &&
-                  Env("BOF3X_SDLGPU_DRIVER") == (was_d3d11 ? "direct3d12" : ""),
+        const char* const def_render = was_d3d11 ? "sdlgpu" : "";
+        const char* const def_driver = was_d3d11 ? "direct3d12" : "";
+        const bof3x::Api def_api = was_d3d11 ? bof3x::Api::kD3d12 : bof3x::Api::kD3d11;
+#endif
+        Check(Env("BOF3X_RENDER_API") == def_render && Env("BOF3X_SDLGPU_DRIVER") == def_driver,
               "a refused API is not sent; the default API is", row.word);
         std::string why;
-        Check(bof3x::ConfigApiPlayed(c, &why) == (was_d3d11 ? bof3x::Api::kD3d12 : bof3x::Api::kD3d11) && !why.empty(),
+        Check(bof3x::ConfigApiPlayed(c, &why) == def_api && !why.empty(),
               "a refused API plays as the default API, with the reason", why);
         // the check refuses another API: this one is sent as before
         clear();
@@ -2389,11 +2455,11 @@ void TestApi() {
     }
     WriteAll(a, "[bof3x]\r\n");
     bof3x::Config none;
-    Check(bof3x::ConfigLoad(a, none, err) && none.api == bof3x::Api::kD3d11, "no api= line is Direct3D 11");
+    Check(bof3x::ConfigLoad(a, none, err) && none.api == kApiRead, "no api= line is the default (Direct3D 11; Metal on a Mac)");
     for (const char* bad : {"sdlgpu", "direct3d12", "D3D12", "opengl", "1", ""}) {
         WriteAll(a, std::string("[bof3x]\r\napi=") + bad + "\r\n");
         bof3x::Config c;
-        Check(bof3x::ConfigLoad(a, c, err) && c.api == bof3x::Api::kD3d11, (std::string("api=") + bad + " is the default").c_str());
+        Check(bof3x::ConfigLoad(a, c, err) && c.api == kApiRead, (std::string("api=") + bad + " is the default").c_str());
     }
     clear();
 }
@@ -2404,6 +2470,44 @@ void TestApi() {
 // game's own message names the cause). An ini with no api= line, or api=d3d11,
 // sends that default; the APIs after Direct3D 11 are asked only when it cannot
 // start, so a computer where it can (every Windows one) asks nothing more.
+#if defined(__APPLE__)
+// A Mac (config.h ConfigApiDefault): Metal is its one API and the default,
+// asked of no check. An api= of another system (an install moved here) is read
+// as it is; the check refuses it (gpu_probe.cpp: no driver for it here), and
+// Metal goes in its place with the reason. Metal itself is sent with no
+// reason.
+void TestApiDefault() {
+    const std::wstring game = Temp(L"bof3x_api_default_game");
+    MakeDirs(game + P(L"\\DAT"));
+    auto clear = [] {
+        bof3::os::SetEnv("BOF3X_RENDER_API", nullptr);
+        bof3::os::SetEnv("BOF3X_SDLGPU_DRIVER", nullptr);
+    };
+    for (int& n : g_api_asked) n = 0;
+    Check(bof3x::ConfigApiDefault() == bof3x::Api::kMetal, "no check: the default is Metal");
+    Check(bof3x::Config().api == bof3x::Api::kMetal, "a new setting is Metal");
+    bof3x::ConfigSetApiCheck(ApiRefuse);
+    g_api_refused = {"d3d11", "d3d12", "vulkan"};   // what the Mac's gpu_probe answers
+    Check(bof3x::ConfigApiDefault() == bof3x::Api::kMetal &&
+              g_api_asked[0] + g_api_asked[1] + g_api_asked[2] + g_api_asked[3] == 0,
+          "the default is Metal, and no API is asked for it");
+    for (const bof3x::Api api : {bof3x::Api::kD3d11, bof3x::Api::kD3d12, bof3x::Api::kVulkan, bof3x::Api::kMetal}) {
+        const std::string word = bof3x::ConfigApiWord(api);
+        bof3x::Config c;
+        c.api = api;
+        clear();
+        bof3x::ConfigApplyEnvironment(game, c, false);
+        Check(Env("BOF3X_RENDER_API") == "sdlgpu" && Env("BOF3X_SDLGPU_DRIVER") == "metal", "every api= sends Metal",
+              word + ": " + Env("BOF3X_RENDER_API") + " " + Env("BOF3X_SDLGPU_DRIVER"));
+        std::string why;
+        Check(bof3x::ConfigApiPlayed(c, &why) == bof3x::Api::kMetal && why.empty() == (api == bof3x::Api::kMetal),
+              "Metal played, with the reason when another API was asked for", word + ": " + why);
+    }
+    bof3x::ConfigSetApiCheck(nullptr);
+    g_api_refused = {};
+    clear();
+}
+#else
 void TestApiDefault() {
     const std::wstring game = Temp(L"bof3x_api_default_game");
     MakeDirs(game + P(L"\\DAT"));
@@ -2481,6 +2585,7 @@ void TestApiDefault() {
     g_api_refused = {};
     clear();
 }
+#endif
 
 // DIV-0230, the in-between frame (docs/frame-interpolation.md): interp= 0 or 1
 // reads, writes back the same, and goes out as BOF3X_INTERP=1 (nothing for
@@ -2581,7 +2686,7 @@ void TestHomeDefaults() {
     // must not name "original": the disc-only install it builds would refuse it.
     Check(text.find("\r\nlanguage=") == std::string::npos && !back.language_named,
           "an unchosen language is not written");
-    bof3::os::SetEnvW(L"BOF3X_HOME", nullptr);
+    UseSuiteHome();
 }
 
 // docs/exe-retire-round.md X6 (X3's limit 4): after a set-up in place the home
@@ -2636,7 +2741,7 @@ void TestHomeInPlace() {
     // before this): it is the install the stale check may rebuild.
     MakeDirs(home + P(L"\\game\\DAT"));
     Check(!bof3x::HomeGameDefault().empty(), "a home with game\\DAT: HomeGameDefault answers, before the folder in place");
-    bof3::os::SetEnvW(L"BOF3X_HOME", nullptr);
+    UseSuiteHome();
     std::filesystem::remove_all(bof3::os::PathW(home), ec);
     std::filesystem::remove_all(bof3::os::PathW(pc), ec);
 }
@@ -3246,7 +3351,7 @@ void TestAchievements() {
         // The home as the checks after this want it: a US disc and no hash.
         WriteAll(home + P(L"\\cache\\manifest.toml"), "[[source]]\nbuild = \"psx-us\"\n##########");
         for (const char* v : {"BOF3X_ACHIEVEMENTS", "BOF3X_RA_HASH", "BOF3X_RA_DISC", "BOF3X_RA_DIR"}) bof3::os::SetEnv(v, nullptr);
-        bof3::os::SetEnvW(L"BOF3X_HOME", nullptr);
+        UseSuiteHome();
     }
 
     // The owner's call 1 of 2026-12-09: not chosen, Recomp Achievements under
@@ -3547,6 +3652,11 @@ void TestCueBank() {
 }  // namespace
 
 int main() {
+    ClearInherited();
+    std::error_code home_ec;
+    std::filesystem::remove_all(std::filesystem::path(SuiteHome()), home_ec);
+    std::filesystem::create_directories(std::filesystem::path(SuiteHome()), home_ec);
+    UseSuiteHome();
     std::printf("setup's progress lines (docs/install-sources.md 4)\n");
     TestImporterProgress();
     std::printf("home defaults (docs/install-sources.md)\n");

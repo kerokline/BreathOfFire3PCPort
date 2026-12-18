@@ -399,7 +399,7 @@ void PartyRestore() { SH_AT(cl::VoidFn, cl::kPartyRestore.v)(); }
 
 void PartyPlace(int x, int z, unsigned facing) { SH_AT(cl::PartyPlaceFn, cl::kPartyPlace.v)(x, z, facing); }
 
-bool AngleTest(int a, int b) { return SH_AT(cl::AngleTestFn, cl::kAngleTest.v)(a, b) != 0; }
+bool AngleTest(int a, int b) { return static_cast<unsigned char>(SH_AT(cl::AngleTestFn, cl::kAngleTest.v)(a, b)) != 0; }
 
 void SetCell(unsigned x, unsigned z, unsigned value) { SH_CALL(AreaMap_SetByte)(x, z, value); }
 

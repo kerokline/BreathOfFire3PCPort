@@ -607,7 +607,7 @@ const Callees kOriginals = {
     Field_PartyLoad, Field_ChangeArea, Fn<void (__cdecl*)(unsigned, unsigned)>(::bof3::Code(kEntryPoint.v)), Field_EncounterThresholdRoll,
     Field_Frame, Effect_ClearAll, Music_Play, LoadDatFile, Field_PartySetUp, Area_ZoneIdAt, Field_ViewReset,
     Gte_SetColorMatrix, Scenario_Start, Area_RunPlacement, Flags_Clear, Field_ModeDispatch, Field_PartyFirstFrame,
-    MoveCmd_TestFB, Fn<unsigned char (__cdecl*)(unsigned)>(::bof3::Code(kPlaceParty.v)), Field_MembersFrame, Port_DroppedCall,
+    MoveCmd_TestFB, Fn<unsigned (__cdecl*)(unsigned)>(::bof3::Code(kPlaceParty.v)), Field_MembersFrame, Port_DroppedCall,
     Title_Task, Gfx_ClearImage,
     {Transition_Kind00, Transition_Kind01, Transition_Kind02, Transition_Kind03, Transition_Kind04,
      Transition_Kind05, Transition_Kind06, Transition_Kind07, Transition_Kind08, Transition_Kind09,
@@ -674,11 +674,11 @@ const Callees kOriginals = {
     Rand,
     Raw<void (__cdecl*)(unsigned)>(::bof3::Code(bof3::addr::Battle_SetActorBit)),
     Raw<unsigned char (__cdecl*)(unsigned, unsigned, unsigned, unsigned)>(::bof3::Code(bof3::addr::AbilityList_Add)),
-    Raw<unsigned char (__cdecl*)(unsigned, unsigned)>(::bof3::Code(bof3::addr::Item_UseFlags)),   // group TWO's (2026-10-06): by address, the value unchanged
+    Raw<unsigned (__cdecl*)(unsigned, unsigned)>(::bof3::Code(bof3::addr::Item_UseFlags)),   // group TWO's (2026-10-06): by address, the value unchanged
     Raw<unsigned char (__cdecl*)(unsigned, unsigned)>(::bof3::Code(bof3::addr::BattleTask_Create)),
     Stat_AddClamped,
     Stat_AddCap100,
-    Raw<unsigned char (__cdecl*)(unsigned, unsigned)>(::bof3::Code(bof3::addr::Window_Alloc)),
+    Raw<unsigned (__cdecl*)(unsigned, unsigned)>(::bof3::Code(bof3::addr::Window_Alloc)),
     Sound_PlayEffect,
     AreaMap_Elevation,
     Sprite_SetAnimationBank,

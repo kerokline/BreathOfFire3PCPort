@@ -12250,6 +12250,26 @@ probably inside the pump's calls (SDL, the compositor); which thread took the
 signal, and the running thread's native stack, are not taken (the WSL has no
 `gdb`).
 
+**Explained 2026-12-18: not this defect, a focus that never came**
+([`macos-round.md`](macos-round.md) "Wave M2's tail"). At `main` `dd6221f4`,
+9 of 27 Wayland runs stopped at recipe frame 1. In each the running thread
+was the main one, at one full core, not blocked: `gdb` (the Bazzite rootfs's,
+run through its own loader; a preloaded `PR_SET_PTRACER_ANY` shim for Yama)
+caught it in a different pump call each time (`PadSdl_Poll`, Wayland's and
+udev's polls, the `swapcontext` itself), and the caller context the switch
+saved led to `Game_WinMain`'s loop. In all 8 runs read: `App_Active` 0,
+`g_background` true, the window's flags 0x2020 (no `SDL_WINDOW_INPUT_FOCUS`).
+So `if (!App_Active) continue;` spun on the input latch and the pump with no
+frame between. Setting `App_Active` to 1 by hand ran three stopped runs to
+their end, F8 both ways. The `SIGSEGV` readings above were a moment of that
+spin: the crash handler names only words in our own code, so it never shows
+SDL's frames. The trigger, by timing alone (the Windows foreground window
+logged every 250 ms over 7 runs): the window mapped while the player worked
+in another Windows program, and WSLg's compositor gave it no keyboard focus.
+Wave M2 had fixed the same class on macOS (DIV-0033's unfocused start), for
+macOS alone; it now runs on Linux too (`e1aa81a1` and `3df266f5`; DIV-0033
+amended): 0 stops in 42 Wayland runs and 3 X11 runs of the fix's forms.
+
 **Not done:** a Linux desktop with a real GPU, a real pad, KDE or GNOME's
 compositor. Android still calls where it stands.
 

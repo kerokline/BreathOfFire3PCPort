@@ -100,7 +100,7 @@ struct Callees {
     std::uint32_t (__cdecl* free_windows)();
     unsigned (__cdecl* item_price)(unsigned, unsigned);
     unsigned char (__cdecl* item_can_use)(unsigned, unsigned, unsigned, unsigned);
-    unsigned char (__cdecl* item_flags)(unsigned, unsigned);
+    unsigned (__cdecl* item_flags)(unsigned, unsigned);  // Item_UseFlags: a dword, the flag byte in al
     unsigned char (__cdecl* return_true)();
 };
 

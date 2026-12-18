@@ -1075,6 +1075,140 @@ win64-narrow: whelpBoss now differs only in the three platform pages
 jingle window (0x66C000 and others from tick 2714); the other eight routes
 show only the three platform pages.
 
+### Wave M2's tail (2026-12-18)
+
+On the branch `macos/m2-tail` from `main` `dd6221f4` (the PR #395 merge), on
+the Windows desktop, with the Mac's, the laptop's and the Pi's sessions
+sending their results.
+
+**The route shots of three machines.** The four routes that take shots
+(cutsceneAndNue 5, dragonTransform 1, field_menu 7, menu_screens 5): the
+Mac's pass f at `996de6c5` (windowed, the ini-less home), the Linux laptop's
+and the Pi's at `c7abafe2` (headless; the laptop D3D11 through DXVK on RADV,
+the Pi SDL GPU on llvmpipe); all `BOF3X_OPT=none BOF3X_LAYERING=0
+BOF3X_SCALE=2`. The files are under `D:\bof3x-runs\macos\m2\shots\` (game
+pictures: not in the repository). The laptop's and the Pi's are 640 x 480 and
+agree within rounding: 15 to 33 % of the pixels differ, by 1 to 7 levels at
+most (22 on one pixel of `sunset_tint`). The Mac's are 1280 x 960, a real
+twice-size picture (not a 2x copy of one at 640 x 480: the wood's grain and
+the letters have twice the detail). Taken down to 640 x 480 (a box filter),
+29 to 89 % of the pixels differ from the Pi's, by up to 110 levels, and a map
+of the pixels that differ by more than 16 levels outlines only the edges of
+the letters, the frames and the sprites. Read by eye on `menu_top0` and on the
+two with the most such pixels (`equip_window`, `ability`): the same frame,
+words, figures (LV 38, HP 332/332, AP 125/125, TIME 42:39, 52216 z) and
+places. So the Mac's shots match the other two in what they show; a byte or
+level comparison needs the two sides at one size, which these runs were not
+(why the headless laptop and Pi gave 640 x 480 under `BOF3X_SCALE=2` was not
+read).
+
+**The narrowing result rows.** `callee_width_check.py --results` listed 116
+rows of a result read through a pointer of another width, not checked one by
+one. Compiled for each target with clang (a two-line probe, 2026-12-18):
+Apple's arm64 callee zero-extends an `unsigned char` result (`and w0, w8,
+#0xff`) and its caller trusts that (`cmp w0, #3`, no mask), where the Linux
+aarch64 caller masks (`and w8, w0, #0xff`) and the x86 callers compare the
+low byte (`cmpb $3, %al`). So the rows are of two kinds:
+- **Widening** (a byte or word definition read through a dword pointer; 107
+  rows): on the Mac our callee extends, so the reader sees the definition's
+  value. Elsewhere the upper bits are the compiler's, as before; the routes
+  match there. Not changed.
+- **Narrowing** (a dword definition read through a byte or word pointer; 17
+  rows): the Mac's reader trusts upper bits that our callee never cleared.
+  Each definition was read: `Item_UseFlags` returns `(id * 13) & ~0xFF | flags`
+  for armor and `(id * 11) & ~0xFF | flags` for items (the original's eax,
+  kept), so for an item with an id of 24 or more a Mac reader's flag tests
+  went wrong; `Fixed_HighRoundUp` returns `sign`'s high half above the result;
+  `Party_DropIn` `(table & ~0xFF) | 1`; `Window_Alloc` `slot | 0xFF`;
+  `Camera_TurnToDegrees` the yaw's dword. Nine sites: the four callee fields
+  (`battle_menu_states.item_flags`, `mode_flow.place_party`,
+  `battle_sprites.item_class`, `battle_sprites.window_open`) and the five
+  direct calls are now typed as the definitions are, and a reader that keeps
+  the narrow value takes the low byte or word itself, as the original read al
+  or ax; the two fuzz stand-ins of those fields return a dword. The other
+  eight sites stay, as `KNOWN_RESULTS` in the script says why: their values
+  always fit (`CharId_ToRosterIndex`, `AreaMap_CornerHeight`,
+  `CommuName_NthSlot`, five calls of `Field_CellTriggerAt`) or the row is the
+  script's misreading (`field_7.cpp`'s call of the scenario's own hook).
+  `callee_width_check.py --check` now fails on a narrowing row not in
+  `KNOWN_RESULTS`, as on an argument row; the tree passes (15 argument rows
+  and 9 narrowing rows, all known).
+- **Windows unchanged:** both widths build with no warning; of the 2,116 i686
+  and 1,576 x86_64 objects only the changed files' differ, and
+  `codegen_same.py` on those (8 and 5) finds the same code in all but
+  `battle_item_cmd.cpp`, where the optimizer now drops a `movzbl %al, %eax`
+  that only `testb` on al followed (i686), and on x86_64 turns a `testb
+  $0x20; cmove` into `cmpb $0x20; cmovb` after tests that have cleared bits 6
+  and 7, and drops one repeated compare - the same reads of al. No route was
+  run for it; the Mac's routes at the tip are M3-p's.
+
+**`launcher_host`'s Mac arms.** `config_tests` on the Mac at `996de6c5`:
+5,973 checks, 63 failures (the Mac's session, 2026-12-18; the FAIL lines
+read here): 49 of the API, 1 of the language played, 13 of RetroAchievements.
+- **The API (49):** the suite held Windows' default. Its Mac arms now hold
+  config.h's: no `api=` line, or a word that is not an API, reads as Metal; a
+  refused API plays as Metal with the reason and sends `sdlgpu metal`; a
+  `metal` row; and `TestApiDefault` has a Mac form (Metal the default, no API
+  asked for it, every `api=` sending Metal, the reason for any but Metal).
+  `g_api_asked` had three slots and `kMetal` is the fourth: a write past it
+  on the Mac, now four.
+- **The language and RetroAchievements (14): the suite's, not the
+  launcher's.** `ConfigRetroHash` gave the Mac's real hash in every case; the
+  Mac's session found it in `~/Library/Application Support/bof3x/cache` (an
+  early setup into the default home, 2026-12-17). The same binary with
+  `HOME` moved to an empty folder: 49 failures, the 14 gone; with
+  `BOF3X_HOME` set to it instead: all 63 (the suite's `TestHomeDefaults`
+  unsets `BOF3X_HOME`). The way in: the suite let the home go back to the
+  default, and on a Mac that is the player's own; an earlier check's
+  `ConfigApplyEnvironment` then reads that home's cache and exports it as
+  `BOF3X_CACHE` for the game (DIV-0089), which outranks the `BOF3X_HOME` the
+  RetroAchievements block sets. On Windows and Linux the default home is the
+  program's folder, with no cache. Measured on Linux: a cache with that hash
+  planted beside the unchanged suite's binary gives 17 failures (the same 13
+  RetroAchievements lines word for word, and four of the PC install's
+  checks); beside the changed one, none. The suite now starts with a home of
+  its own, an empty folder, where it let the home go back to the default, and
+  from none of the launcher's variables (every `BOF3X_`, `RL_` and
+  `RECOMPLAUNCHER_` one, each named on stdout when cleared).
+- Windows: 5,975 checks, 0 failures. Linux (the WSL, clang 21) with
+  `BOF3X_CACHE`, `BOF3X_LANG` and `RL_SESSION` set: 5,973 checks, 0 failures,
+  the three cleared. **Not run on the Mac yet.**
+
+**The WSLg frame-1 stop (D444's "not explained").** A worker agent in the
+WSL, at `main` `dd6221f4` with the Wayland SDL of `~/bazzite-sbx/work/fresh`
+and D444's title recipe (F8 at 300 and 390): 9 of 27 Wayland runs stopped at
+recipe frame 1. Not a block in SDL but wave M2's own class on Linux: the
+window got no keyboard focus, `App_Active` stayed 0, and the loop spun on
+the latch and the pump at one full core; `App_Active` set by hand ran three
+stopped runs to their end (the evidence is D444's "Explained 2026-12-18").
+The trigger, by timing only: the window mapped while the owner worked in
+another Windows program. The fix: the macOS check, `WinGame_StartUnfocused`, runs on Linux too (not
+Android); DIV-0033 amended. Three forms, each run:
+- `e01c1a4d`, the check in `Create`'s pump as on the Mac: 0 stops in 22
+  Wayland runs, but the unfocused line in all 22 - a Wayland window has no
+  focus until it shows a picture, so it fired before the movie every time.
+- `e1aa81a1`, the check from the loop's message steps alone, on every
+  system: 0 stops and no line in 20 Wayland runs (each had the focus). On the
+  Mac, `field_menu` and `whelpBoss` then differed from pass f on page
+  `0x6BC000` at tick 0 alone: `App_Active` (`0x6BC63B`) was set one step
+  later than pass f's, where Windows sets it inside `Create`.
+- `3df266f5`, as committed: `Create`'s pump skips the check under SDL's
+  `wayland` driver alone. The Mac's `field_menu` is identical to pass f on
+  all 1,409 ticks, the line back before "entering the loop". In the WSL, 10
+  Wayland runs: 0 stops; the line in 5, each at the loop's first step, in
+  each after the owner clicked another program during the movie (the
+  foreground log) - **the unfocused branch run on Linux**, in runs that would
+  have waited before the fix. 3 X11 runs, the first of any form: 0 stops; the
+  line in one from `Create`'s pump, its window brought to the front about 1 s
+  later (X11's focus comes after the map: the window starts unfocused and the
+  focus that follows sets it in front, as on the Mac).
+`field_menu` headless (the offscreen driver, `orig6`'s game) at all three:
+identical to `win64-narrow` on all 1,409 ticks, no unfocused line. The agent's files are in the WSL under
+`~/bof3x-runs/wslg-hang/` (its `fg.log` holds the owner's window titles:
+not to be copied anywhere). Not measured: X11 runs of this build; whether a
+click on a stopped window frees it; which WSLg surface held the foreground in
+one run.
+
 ### Wave M3, the proof, the package and the beta
 
 | Unit | What |

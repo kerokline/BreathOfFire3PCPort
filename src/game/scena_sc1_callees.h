@@ -68,7 +68,7 @@ constexpr ::bof3::image::CodeVa kSeHelper{bof3::addr::Field_StartEventBattle};  
 
 using PartyPlaceFn = void (__cdecl*)(int, int, unsigned);
 using VoidFn = void (__cdecl*)();
-using AngleTestFn = unsigned char (__cdecl*)(int, int);
+using AngleTestFn = std::uint32_t (__cdecl*)(int, int);  // Camera_TurnToDegrees: a dword, the answer in al
 using CellFindFn = unsigned char (__cdecl*)(const unsigned char*, unsigned, int, int);
 using SeHelperFn = void (__cdecl*)(unsigned);
 }  // namespace callee

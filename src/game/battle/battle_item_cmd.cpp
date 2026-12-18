@@ -190,14 +190,14 @@ std::int32_t S32BattleE4(U v) { return static_cast<std::int32_t>(v); }
 // The last-pushed entry of the battle message queue: ((write - 1) & 15) * 8.
 unsigned LastQueueEntry() { return ((BattleActorCopies_QueueWrite - 1u) & 0xF) * 8; }
 
-using ItemFlagsFn = unsigned char (__cdecl*)(unsigned, unsigned);
+using ItemFlagsFn = unsigned (__cdecl*)(unsigned, unsigned);
 
 using VoidFn = void (__cdecl*)();
 
 using ActorFn = void (__cdecl*)(unsigned);
 
 // The item's flag byte (0x591810, Item_UseFlags - ours since group TWO, 2026-10-06).
-unsigned char ItemFlagsBattleE4(unsigned category, unsigned item) { return BH_AT(ItemFlagsFn, battle_e4::at::kItemFlags.v)(category, item); }
+unsigned char ItemFlagsBattleE4(unsigned category, unsigned item) { return static_cast<unsigned char>(BH_AT(ItemFlagsFn, battle_e4::at::kItemFlags.v)(category, item)); }
 
 // jmp [table + 4 * (dword 0x904AA4 & 0xFF)]: the table's `entries`
 // handlers, a Fatal past them (the original jumps through the dword after).
@@ -376,7 +376,7 @@ unsigned ListItem() {
 unsigned char ListItemFlags() {
     const unsigned category = List()[0xA];
     const unsigned item = ListItem();
-    return battle_menu_states::g.item_flags(category, item);
+    return static_cast<unsigned char>(battle_menu_states::g.item_flags(category, item));
 }
 
 // Left and right on the enemy side: Battle_DefaultTarget / 0x4457F0 from the
@@ -496,7 +496,7 @@ const Callees kOriginals = {
     ItemMenu_FreeWindows,
     Item_HelpMessage,
     Item_CanUse,
-    Fn<unsigned char (__cdecl*)(unsigned, unsigned)>(::bof3::Code(kItemFlags.v)),
+    Fn<unsigned (__cdecl*)(unsigned, unsigned)>(::bof3::Code(kItemFlags.v)),
     Battle_ReturnTrue,
 };
 Callees g = kOriginals;

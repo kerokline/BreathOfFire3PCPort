@@ -503,9 +503,10 @@ extern "C" void __cdecl Input_Latch(void) {
 // each message, now for both window paths. Game_WndProc itself - the Win32
 // path's class procedure, original 0x4FC6F0 - is in game_window_win32.cpp.
 
-// DIV-0033 on macOS (game_window.cpp Pump): a window that opens without the
-// focus never gets the activation the loop waits for - a windowed window
-// started by another process (the launcher, a harness) is not made key. The
+// DIV-0033 on macOS and Linux (game_window.cpp Pump): a window that opens
+// without the focus never gets the activation the loop waits for - on macOS a
+// windowed window started by another process (the launcher, a harness) is not
+// made key; on Linux a compositor need not focus a window it maps. The
 // loop starts as a deactivation under DIV-0033 leaves it: App_Active set, the
 // pads zeroed until the window is in front (WinMain_InputAllowed). App_Active
 // 0 under DIV-0033 means no activation came yet: a deactivation leaves it set.
@@ -513,7 +514,7 @@ void WinGame_StartUnfocused() {
     if (!win_main::g_background || App_Active) return;
     App_Active = 1;
     win_main::g_foreground = false;
-    bof3::Log("game_window: the window opened without the focus: the loop runs unfocused (DIV-0033, macOS)");
+    bof3::Log("game_window: the window opened without the focus: the loop runs unfocused (DIV-0033)");
 }
 
 // WM_DESTROY's half: the loop leaves on Game_QuitFlag.

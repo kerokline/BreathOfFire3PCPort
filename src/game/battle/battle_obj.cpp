@@ -689,8 +689,8 @@ extern "C" void __cdecl BattleObj_HitReceive(void) {
                 member_f = rv::As<records::PartyMember>(f);
             }
         } else if (kind == 5) {
-            const unsigned char cls = BH_AT(unsigned char (__cdecl*)(unsigned, unsigned), battle_e3::at::kItemClass.v)(B(::bof3::Img(battle_e3::at::kItemCategory.v)),
-                                                                                                        B(::bof3::Img(battle_e3::at::kAbility.v)));
+            const unsigned char cls = static_cast<unsigned char>(BH_AT(unsigned (__cdecl*)(unsigned, unsigned), battle_e3::at::kItemClass.v)(
+                B(::bof3::Img(battle_e3::at::kItemCategory.v)), B(::bof3::Img(battle_e3::at::kAbility.v))));
             if ((cls & 4) == 0) BH_CALL(BattleObj_HitPose)();
             f = F();
             member_f = rv::As<records::PartyMember>(f);

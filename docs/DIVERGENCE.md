@@ -2333,6 +2333,14 @@ designed in rather than bolted on.
   leaves it, the pads zeroed until it is in front; elsewhere, and with the
   box unticked, the loop waits for the first activation as the original's
   did (2026-12-17, wave M2 of [`macos-round.md`](macos-round.md)).
+  **Amended 2026-12-18 (Linux):** the same on Linux (not Android): a
+  compositor need not focus a window it maps, and under WSLg a window mapped
+  while the player worked in another Windows program got none, so the loop
+  waited at its first frame for good (known-defects D444, "Not explained";
+  [`macos-round.md`](macos-round.md) "Wave M2's tail"). Under Wayland the
+  check waits for the loop's first message step, after the movie, whose first
+  picture is what brings the window its focus. Windows and Android still wait
+  for the first activation.
 - **Rationale:** the owner, 2026-09-19: every attract-oracle and
   memory-dump run took the PC away for minutes because the game had to be
   in front. `tools/attract_run.py` and `input_run.py` still foreground the
