@@ -1065,8 +1065,10 @@ compared, code differs in 13. The hosted i686 self-test with
 fuzz at 0 MISMATCHES (field_hidden, field_event, field_blocked,
 battle_items, battle_misc, battle_odds, battle_actor_copies, battle_windows,
 map_field_objects, menu_windows; the event_ops fuzz is called from nowhere);
-the exe host's self-test exits 0 on i686 and x86_64. **Not run on the Mac
-yet.**
+the exe host's self-test exits 0 on i686 and x86_64. The ten routes at
+c8377a60 against win64-narrow: Windows x86-64 10/10 identical; Linux x86-64
+(WSL) 9 identical and shop's DIV-0201 jingle window from tick 2713, as at
+fa9aa865. **Not run on the Mac yet.**
 
 ### Wave M3, the proof, the package and the beta
 
