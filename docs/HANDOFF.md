@@ -333,7 +333,9 @@ without macOS, as the owner decided on 2026-12-07. The open issues are #109 (a r
      2026-12-12 (the 32-bit build, a real account), 194 badges fetched and six unlocks' cards with their badges and
      the sound (achievements-round.md "D-5 as built"). **In `main` since PR #368 (2026-12-14), not released:**
      the hub's "now playing" line (`rl_ach_presence`, DIV-0262, item 0), seen in Test Mode only. **Not run:** a
-     quickload's Casual mark, the cheats check (achievements-recomp.md 6); the notices on Linux and Android on screen;
+     quickload's Casual mark, the cheats check (achievements-recomp.md 6); RA's notices on Linux on screen (Android has
+     no RA part). **Android under RecompLauncher, 2026-12-17 (the owner's Switch):** `fight_won_3` sent and credited
+     in RecompLauncher, but no toast shows over the game (achievements-recomp.md 6; a card of our own is IDEAS I83);
      the `notices=` page looked at on screen, and the setting in play. **Traps:** RA's set is keyed to the US disc, the
      sibling's PSX names to the JP disc (feasibility doc 8a); the CD watchdog's constant must not be 0 (9g); the gift
      shop achievement compares the item name's text bytes (9f).

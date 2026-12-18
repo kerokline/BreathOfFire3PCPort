@@ -453,5 +453,33 @@ The game's own log also has an `achieve` line for each call.
   connection in 60 s, and the log's last line was `Engine_Main:
   Game_WinMain`; the process was stopped from outside both times. Not
   explained; RecompLauncher on the device itself is the test that counts.
-- **Not run:** a quickload (`Quickloaded`'s Casual mark), the cheats check,
-  and any run under RecompLauncher itself (a real `RL_SESSION`).
+- Android, 2026-12-17, the owner's Switch (LineageOS, Android 15, arm64),
+  the release app `io.github.kerokline.bof3x` 0.5.1, started from
+  RecompLauncher (`com.recomplauncher.app`) on the device, a ranked run.
+  **The unlock is credited; nothing shows on screen during play.**
+  - The game's half, from `bof3x.log` pulled with `adb`: the start line
+    `RecompLauncher's session: the intent's RL_SESSION`, then `achieve
+    Recomp Achievements: connected to RecompLauncher (BOF3X_ACHIEVEMENTS=recomp,
+    breathoffire3pcport 0.5.1)`, then `achieve     event fight_won_3` (the
+    Nue). The 2026-12-09 failure on the Switch (no connection) did not happen.
+  - RecompLauncher's half: the owner saw Nue Hunter unlocked in
+    RecompLauncher afterwards. No card, toast or notification showed while
+    the game was in front. `adb logcat -b all`: RecompLauncher was one
+    process (pid 1651) from 12:38 to the owner's return to it at 15:34, with
+    no crash and no kill (`am_proc_died`, `am_kill`: none for it); Android
+    stopped its activity when the game started. At 15:29:18 its WebView
+    opened an audio stream while in the background, probably its unlock
+    sound (not confirmed). On return its page drew again, which the owner
+    first took for a crash.
+  - An earlier run the same day: the game sent `event logs_20` (Chop Chop)
+    and the unlock was not credited. The owner saw that RecompLauncher had
+    closed during that run; the game's log ends with Android's
+    `SDL_EVENT_LOW_MEMORY`. The library keeps an `event` line and sends it
+    again on a reconnect (the SDK's `docs/SPEC.md`, "The channel"), but with
+    RecompLauncher closed there is nothing to reconnect to, and the line is
+    gone when the game ends. Not reproduced.
+  - So on Android the toast is RecompLauncher's to show and it does not
+    show one over another app. The game draws nothing for Recomp
+    Achievements on any system (section 2). Ideas for a card of our own:
+    IDEAS I83.
+- **Not run:** a quickload (`Quickloaded`'s Casual mark), the cheats check.

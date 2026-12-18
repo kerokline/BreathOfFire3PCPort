@@ -127,6 +127,7 @@ rule ([`README.md`](README.md)) here too.
 | I80 | A map from stored bytes (a disc file, section and offset) to the functions that touch them, both ways, and six code audits beside it | tooling / audit | HIGH for the static join, MEDIUM for the rest | open 2026-12-13 (the owner's ask); proposed in [`data-map-audit.md`](data-map-audit.md), nothing built |
 | I81 | The install made on the Android device from a PlayStation disc file, with the importer and a CPython in the APK | platform / player feature | MEDIUM | open 2026-12-14 (the owner); staged as [`android-install-round.md`](android-install-round.md), nothing built; first step its wave I0 |
 | I82 | The Jukebox's misc. effects and spells from the PSP disc too, where a PlayStation disc or the PC game is also a source | player feature | HIGH | open 2026-12-15 (the owner, "for later"); nothing built; 885 of the 901 banks are known to be the same bytes |
+| I83 | Recomp Achievements' unlocks as the game's own cards on Android, where RecompLauncher shows nothing over the game | player feature | MEDIUM (needs a RecompLauncher message) / HIGH (game-only, less exact) | open 2026-12-17 (the owner); nothing built |
 
 ---
 
@@ -3194,3 +3195,27 @@ Run the Jukebox's `--check` on a PSP-only install. Then light the PSP source in 
 
 ### Outcome
 _(2026-12-15) open; nothing built._
+
+## I83 — Recomp Achievements' unlocks as the game's own cards on Android
+
+**Ask (2026-12-17, the owner):** "Is there a chance we could reuse the retroarch display on android (but with placeholder \"stars\" or something else as a graphic?" ("retroarch" there means the RetroAchievements cards.)
+**Kind:** player feature. **Feasibility:** MEDIUM with a message from RecompLauncher, HIGH game-only but less exact. **Gated on:** RecompLauncher's author for option A.
+
+On Android an unlock through RecompLauncher is credited, but nothing shows while the game is in front ([`achievements-recomp.md`](achievements-recomp.md) section 6, the 2026-12-17 test). On a computer RecompLauncher draws its own toast over the game.
+
+### What already exists
+- The notice queue and its draw step (`src/game/notice/`, DIV-0256, DIV-0257): cards in a corner set by `notices=`, drawn after the scale step on both renderers, with the drum hit from `BGM013`. They are not tied to RetroAchievements: `Notice_Post` takes any Card.
+- The star: a card shows a star until its badge file is there (`src/game/achievements/badges.h`). A card with no badge at all can keep the star.
+- The library's `quiet` message (`rl_ach_quiet_toasts()`): RecompLauncher tells a runtime that it shows the toast and the runtime hides its own. Our game never reads it, as it draws no toast.
+
+### What is missing
+The game sends `event` lines and does not know what they unlock. It does not know if an unlock is new to the account, or its title: the titles are in `tools/achievements/list.json`, which RecompLauncher's hub reads, not the game.
+- **A. A message from RecompLauncher (recommended).** When RecompLauncher unlocks something and cannot show a toast (on Android), it sends the game a line with the id, title, description and points; the game posts a Card with a star. Only new unlocks get a card, and the words are the hub's. This needs a change to RecompLauncher and its SDK; the protocol already has the inverse (`quiet`).
+- **B. Game-only.** The titles built into the game from `list.json` (the project's own text, not game data), and a Card for each event sent live, not for those reported as earlier on a load. A card would show for an achievement the account already has (a fight won again in a new run, or one unlocked on the PC), and for one that a closed RecompLauncher never received.
+- Either way: only where RecompLauncher shows nothing (Android, or no `quiet` from it), under `notices=`, and a ledger entry beside DIV-0256.
+
+### First concrete step
+Ask RecompLauncher's author whether the Android app can send such a line (option A), and what it sends on a computer, so a card is never drawn twice.
+
+### Outcome
+_(2026-12-17) open; nothing built._
