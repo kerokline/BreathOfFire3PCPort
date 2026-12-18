@@ -1182,19 +1182,28 @@ window got no keyboard focus, `App_Active` stayed 0, and the loop spun on
 the latch and the pump at one full core; `App_Active` set by hand ran three
 stopped runs to their end (the evidence is D444's "Explained 2026-12-18").
 The trigger, by timing only: the window mapped while the owner worked in
-another Windows program. The fix (`e1aa81a1`): the macOS check,
-`WinGame_StartUnfocused`, runs on Linux too (not Android), and on both only
-from the loop's message steps; DIV-0033 amended. Its first form (`e01c1a4d`)
-also checked in `Create`'s own pump, before the movie: 0 stops in 22 Wayland
-runs, but the unfocused line in all 22, since a Wayland window has no focus
-until it shows a picture. As committed: 0 stops in 20 runs, the line in none,
-and in each the WSLg window came to the Windows foreground 0.3 to 0.8 s after
-the start - so every run had the focus and **the unfocused branch itself has
-not run on Linux** (the stops came only while the owner worked in another
-program, which a harness cannot make). On the Mac, where a harness's window is
-never made key, a route at the branch's tip runs it. `field_menu` headless
-(the offscreen driver, `orig6`'s game) at both forms: identical to
-`win64-narrow` on all 1,409 ticks, no unfocused line. The agent's files are in the WSL under
+another Windows program. The fix: the macOS check, `WinGame_StartUnfocused`, runs on Linux too (not
+Android); DIV-0033 amended. Three forms, each run:
+- `e01c1a4d`, the check in `Create`'s pump as on the Mac: 0 stops in 22
+  Wayland runs, but the unfocused line in all 22 - a Wayland window has no
+  focus until it shows a picture, so it fired before the movie every time.
+- `e1aa81a1`, the check from the loop's message steps alone, on every
+  system: 0 stops and no line in 20 Wayland runs (each had the focus). On the
+  Mac, `field_menu` and `whelpBoss` then differed from pass f on page
+  `0x6BC000` at tick 0 alone: `App_Active` (`0x6BC63B`) was set one step
+  later than pass f's, where Windows sets it inside `Create`.
+- `3df266f5`, as committed: `Create`'s pump skips the check under SDL's
+  `wayland` driver alone. The Mac's `field_menu` is identical to pass f on
+  all 1,409 ticks, the line back before "entering the loop". In the WSL, 10
+  Wayland runs: 0 stops; the line in 5, each at the loop's first step, in
+  each after the owner clicked another program during the movie (the
+  foreground log) - **the unfocused branch run on Linux**, in runs that would
+  have waited before the fix. 3 X11 runs, the first of any form: 0 stops; the
+  line in one from `Create`'s pump, its window brought to the front about 1 s
+  later (X11's focus comes after the map: the window starts unfocused and the
+  focus that follows sets it in front, as on the Mac).
+`field_menu` headless (the offscreen driver, `orig6`'s game) at all three:
+identical to `win64-narrow` on all 1,409 ticks, no unfocused line. The agent's files are in the WSL under
 `~/bof3x-runs/wslg-hang/` (its `fg.log` holds the owner's window titles:
 not to be copied anywhere). Not measured: X11 runs of this build; whether a
 click on a stopped window frees it; which WSLg surface held the foreground in

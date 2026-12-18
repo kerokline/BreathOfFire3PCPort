@@ -12267,7 +12267,8 @@ SDL's frames. The trigger, by timing alone (the Windows foreground window
 logged every 250 ms over 7 runs): the window mapped while the player worked
 in another Windows program, and WSLg's compositor gave it no keyboard focus.
 Wave M2 had fixed the same class on macOS (DIV-0033's unfocused start), for
-macOS alone; it now runs on Linux too (`e1aa81a1`, DIV-0033 amended).
+macOS alone; it now runs on Linux too (`e1aa81a1` and `3df266f5`; DIV-0033
+amended): 0 stops in 42 Wayland runs and 3 X11 runs of the fix's forms.
 
 **Not done:** a Linux desktop with a real GPU, a real pad, KDE or GNOME's
 compositor. Android still calls where it stands.
