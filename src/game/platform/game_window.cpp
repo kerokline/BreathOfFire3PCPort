@@ -458,6 +458,18 @@ bool Start(void* hinstance) {
     // The borderless window stays where it is when the focus goes, as the
     // port's WS_POPUP did (SDL's default already, for a mode it did not set).
     SDL_SetHint(SDL_HINT_VIDEO_MINIMIZE_ON_FOCUS_LOSS, "0");
+#if defined(__APPLE__)
+    // DIV-0032 on macOS: the borderless window is a window the display's size,
+    // as the port's WS_POPUP was, not a fullscreen Space. SDL's Spaces path
+    // asks Cocoa's toggleFullScreen:, which is animated, comes later, and is
+    // not carried out for an app that is not active: a borderless window
+    // opened without the focus (started by the launcher or a harness) stayed
+    // SDL's 640 x 480 points at the corner (the owner's Mac, 2026-12-17: the
+    // client 1280 x 960 of a 2940 x 1846 desktop, with "opened without the
+    // focus", against 2940 x 1846 with the focus). With Spaces off SDL sets
+    // the window's frame to the screen's itself, whatever the focus.
+    SDL_SetHint(SDL_HINT_VIDEO_MAC_FULLSCREEN_SPACES, "0");
+#endif
 #if defined(__ANDROID__)
     // The app's life rests on SDL's wait while paused; the window is landscape (app_life.h).
     if (const char* why = app_life::Prepare()) bof3::Fatal("game_window: %s", why);
