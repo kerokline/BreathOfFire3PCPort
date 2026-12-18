@@ -7,6 +7,10 @@ against a copy of Capcom's with every call re-aimed at a recorder;
 centrally after the merge (section 8). Nothing here is reached by the
 attract sequence.
 
+**Disc offsets (2026-12-18):** section 2's PSX addresses are the Japanese
+disc's; section 10 gives the US and European `START.EMI` offsets of every
+field item amount and of the field spells' tests.
+
 **Source layout (2026-11-09):** the 59 functions this group took live in the files of their translation units now: `src/game/menu/item_use.cpp`, `src/game/text/msg_box.cpp`, `src/game/menu/char.cpp` and 1 more ([`source-layout.md`](source-layout.md)). `src/game/item_use.cpp` itself is retired. A `src/game/item_use.cpp` path or line below is as it was written; `python tools/cite_lookup.py src/game/item_use.cpp:LINE` answers it.
 
 Group P of the fourth parallel round
@@ -421,3 +425,112 @@ the trace list with the sizes in section 2 (and `00496AD0 88`).
   its 24 bytes are `0..7` (measured). Not renamed here - one name, one owner.
 - The sibling's note on `Stat_AddClamped` says it "returns the applied
   delta"; on both platforms it answers 0 for any change that did not clamp.
+
+## 10. Where the field effects sit on the US and European discs
+
+Added 2026-12-18, for a player editing item effects on a US disc with a PS1
+disc editor ("BofF3editor" v23). That editor's own help text says its healing
+item amounts work only in battle: it patches the battle records, and the
+field menu never reads them. Every field effect is code in `START.EMI`
+section 8, below. Nothing here was patched or tried in game.
+
+**The PSX addresses in section 2 are the Japanese disc's.** Measured
+2026-12-18 with `tools/psx_disc.py` and capstone on the three discs in
+`D:\bof3x-runs\discs`: `ItemUse_HealHp20` starts at RAM `0x801E7E3C` on the
+Japanese disc and at `0x801E7EBC` on the US and European discs. Every item
+handler of section 2 starts 0x80 later on those two (each one checked for its
+prologue). The US and European `START.EMI` agree at every offset below; they
+differ in this range only in `jal` targets and address arithmetic, the boot
+EXE's layout.
+
+**Offsets.** `START.EMI` section 8 is at file offset `0x58000` and loads at
+`0x801D0C00` on all three discs (the sibling's `analysis/emi_sections*.json`),
+so a file offset is RAM - `0x801D0C00` + `0x58000`. The file starts at LBA
+61926 on the US `.bin` and 61944 on the European Track 1. In a raw 2352-byte
+image the byte at file offset `o` is at
+`(LBA + o / 2048) * 2352 + 24 + o % 2048` (integer division). A raw edit
+leaves that sector's EDC/ECC stale.
+
+All offsets below are into `START.EMI` on the US or European disc.
+
+### 10.1 The item handlers' amounts
+
+Each amount is the 16-bit immediate of an `addiu $a1, $zero, N`, stored low
+byte first at the offset given, in the delay slot of the call to
+`Char_HealHp` (US `0x80165280`) or `Char_HealAp`. An amount is shared by
+every item whose `ItemUse_HandlerIndex` entry names that handler.
+
+| Handler | Amount | Offset |
+|---|--:|---|
+| `ItemUse_HealHp20` | 20 | `0x6F2D0` |
+| `ItemUse_HealHp40` | 40 | `0x6F304` |
+| `ItemUse_HealHp100` | 100 | `0x6F338` |
+| `ItemUse_HealHpFull` | `move $a1, $zero` (0 = full) | `0x6F36C` |
+| `ItemUse_PartyHealHp100` | 100 | `0x6F3D4` |
+| `ItemUse_HealAp20` | 20 | `0x6F434` |
+| `ItemUse_HealAp100` | 100 | `0x6F468` |
+| `ItemUse_HealHp5Cure` | 5 | `0x6F4A8` |
+| `ItemUse_HealHp1` | 1 | `0x6FCC0` |
+| `ItemUse_HealAp5` [24] | 5 | `0x6FCF4` |
+| `ItemUse_HealHp80` | 80 | `0x6FD28` |
+| `ItemUse_PartyHealHp80` | 80 | `0x6FD90` |
+| `ItemUse_PartyHealHp240` | 240 | `0x6FE24` |
+| `ItemUse_HealAp40` | 40 | `0x6FF18` |
+| `ItemUse_HealAp5` [30] | 5 | `0x6FF4C` |
+| `ItemUse_HealHp5` | 5 | `0x6FF80` |
+
+Four were read back from the US `.bin` through the formula above (20, 40,
+100, 240). Where the PSX keeps `ItemUse_HandlerIndex`, the byte per item
+that picks a handler, is not found yet.
+
+### 10.2 The field spells
+
+The PSX twin of `FieldAbility_Use` ([`rest_2d.md`](rest_2d.md) 1.2) is US
+RAM `0x801E7D20` (offset `0x6F120`), and its ten handlers are the functions
+from `0x801E792C` to `0x801E7CB0`, just below the item handlers. The table
+it calls through is RAM `0x801ED224` (offset `0x74624`); its ten words were
+read and are those ten handlers in the PC's order. The id tests, read from
+the disassembly:
+
+| Test | Offset | Instruction |
+|---|---|---|
+| range 1 start | `0x6F1C0` | `addiu $v0, $s1, -0x46` |
+| range 1 length | `0x6F1C8` | `sltiu $v0, $v0, 6` |
+| range 1 handler | `0x6F1D0` | `addiu $v0, $s1, -0x45` (delay slot: handler 1..6) |
+| range 2 start | `0x6F1D4` | `addiu $v0, $s1, 0x52` (-`0xAE` as a byte) |
+| range 2 length | `0x6F1DC` | `sltiu $v0, $v0, 6` |
+| range 2 handler | `0x6F1E4` | `addiu $v0, $s1, 0x53` |
+| id `0x73` to handler 8 | `0x6F1E8` | `addiu $v0, $zero, 0x73` |
+| id `0xD7` to handler 8 | `0x6F1F0` | `addiu $v0, $zero, 0xD7` |
+| id `0x50` to handler 7 | `0x6F1F8` | `addiu $v0, $zero, 0x50` |
+| id `0xA8` to handler 9 | `0x6F208` | `xori $v0, $s0, 0xA8` |
+
+The ids are the game's list bytes, the sibling's `names/abilities.toml` read
+one id down ([`spell-sweep.md`](spell-sweep.md) 1.4): range 1 is Heal,
+Rejuvenate, Restore, Vitalize, Vigor, Purify, range 2 their second copies,
+`0x73` / `0xD7` Remedy, `0x50` Noting, `0xA8` Cure. Read with the sibling's
+ids as they stand, the handlers pair with the wrong spells.
+
+The status masks are immediates like the items' amounts:
+`FieldAbility_Clear80` `0x6F044`, `FieldAbility_ClearA0` `0x6F084`,
+`FieldAbility_HealFullClearA0` `0x6F0E4` (to `Char_ClearStatus`, US
+`0x801656EC`). `FieldAbility_HealOneFull` passes 0 to `Char_HealHp`
+(`0x6EE34`), as `ItemUse_HealHpFull` does.
+
+**The heal percentages are not immediates.** Each handler reads the
+caster's word at record `+0x26` (the PC's `+0x2A`; RAM `0x80144968` +
+`0xA4` x id), adds 100, and the compiler folded the percentage into shifts
+and a reciprocal multiply: 20 % is `* 0x66666667` and `mfhi >> 1` (/ 5);
+40 % is `x * 5 << 3` then `* 0x51EB851F` and `mfhi >> 5` (/ 100); 120 % is
+`x * 15 << 3` then the same / 100. The one-field knob is that last shift:
+one more halves the heal, one less doubles it.
+
+| Handler | Shift | Offset |
+|---|--:|---|
+| `FieldAbility_HealOne20` | 1 (`srl`) | `0x6ED7C` |
+| `FieldAbility_HealOne40` | 5 (`srl`) | `0x6EDFC` |
+| `FieldAbility_HealAll40` | 5 (`srl`) | `0x6EF00` |
+| `FieldAbility_HealAll120` | 5 (`sra`) | `0x6EFEC` |
+
+Any other percentage means rewriting the multiply sequence; mind the R3000
+rule of no `mult` / `div` within two instructions of an `mfhi` / `mflo`.
