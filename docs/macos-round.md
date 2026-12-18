@@ -1068,7 +1068,12 @@ map_field_objects, menu_windows; the event_ops fuzz is called from nowhere);
 the exe host's self-test exits 0 on i686 and x86_64. The ten routes at
 c8377a60 against win64-narrow: Windows x86-64 10/10 identical; Linux x86-64
 (WSL) 9 identical and shop's DIV-0201 jingle window from tick 2713, as at
-fa9aa865. **Not run on the Mac yet.**
+fa9aa865. The Mac's pass f at 996de6c5 (the ini-less home) against
+win64-narrow: whelpBoss now differs only in the three platform pages
+(0x66B000, 0x7C9000, 0x7DE000) that every route shows on the Mac; the
+0x802000 and 0x903000 differences at 613..615 are gone. Shop adds its
+jingle window (0x66C000 and others from tick 2714); the other eight routes
+show only the three platform pages.
 
 ### Wave M3, the proof, the package and the beta
 
