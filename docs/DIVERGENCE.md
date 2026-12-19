@@ -20522,9 +20522,11 @@ designed in rather than bolted on.
   button (the opening's Gary and Mogu; 277 of the 11,521 area messages of
   the US text, most with 16 to 96).
 - **New behaviour:** with the option on, each of the three waits ends by
-  itself after 48 (Slow), 32 (Medium) or 16 (Fast) frames, 30 a second, the
-  same for a short page and a long one (the owner's numbers, 2026-12-16). A
-  press still goes on at once.
+  itself after 32 (Slow), 16 (Medium) or 0 (Fast) frames, 30 a second, the
+  same for a short page and a long one (the owner's numbers, 2026-12-19; 48,
+  32 and 16 from 2026-12-16 until then). Fast takes a prompt on its first
+  frame: the page is on screen for the time the printer took and no longer.
+  A press still goes on at once.
   - A choice is never answered: only the arrow before its list is passed.
     After the player cancels a list to read the question again, that arrow
     waits for a press.
@@ -20561,7 +20563,11 @@ designed in rather than bolted on.
   press. F2 on, off and on in the scene, the QoL row and the AUTO mark seen
   in captures, on the 64-bit build too. `tools/fkeys_host` and `tools/launcher_host`'s `config_tests`
   pass. **Not checked:** the shops, the original Chinese text and the wide
-  pictures; no chapter was played through with it on.
+  pictures; no chapter was played through with it on. The counts above are
+  of the first numbers (48, 32, 16). With 2026-12-19's numbers the 32-bit
+  build and `config_tests` (5975 checks) pass; **no game was run**, so Fast's
+  0 frames, and what a page break and a choice's arrow do when they are
+  taken on their first frame, are not seen yet.
 - **Reversible?** Off by default; `auto_text=off`.
 - **Switch:** ini:auto_text=off
 - **Default:** off

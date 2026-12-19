@@ -491,7 +491,7 @@ std::string ConfigText(const Config& cfg) {
     out += "# | 0 the original's three speeds\r\n";
     out += std::string("text_speed=") + (cfg.text_faster ? "1" : "0") + "\r\n";
     out += "# a text box goes on without a button (DIV-0265, Mods, Extras): off | slow | medium | fast, which wait\r\n";
-    out += "# 48, 32 and 16 frames (30 a second) at each prompt; a choice always waits for the player\r\n";
+    out += "# slow waits 32 frames (30 a second) at each prompt, medium 16, fast does not wait; a choice always waits for the player\r\n";
     out += std::string("auto_text=") + Config::kAutoTextWords[cfg.auto_text ? cfg.auto_text_speed : 0] + "\r\n";
     out += "# the speed that the function key turns it on at when auto_text=off: slow | medium | fast\r\n";
     out += std::string("auto_text_speed=") + Config::kAutoTextWords[cfg.auto_text_speed] + "\r\n";

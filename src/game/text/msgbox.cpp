@@ -47,10 +47,10 @@ unsigned char g_effect_space_skips = 0;   // DIV-0070, set by MsgBox_Inject afte
 // Slow is the original's. Off (0, the default) the printer is Capcom's.
 bool g_text_faster = false;
 
-// DIV-0265, Auto Text (msgbox.h). The waits are the owner's (2026-12-16), of
-// the size the scripts' own timed closes have (code 0x16: mostly 16 to 96).
+// DIV-0265, Auto Text (msgbox.h). The waits are the owner's (2026-12-19;
+// 48, 32 and 16 before). Fast's 0 takes a prompt on its first frame.
 AutoText g_auto_text = AutoText::kOff;
-const unsigned kAutoTextFrames[] = {0, 48, 32, 16};
+const unsigned kAutoTextFrames[] = {0, 32, 16, 0};
 const char* const kAutoTextWords[] = {"off", "slow", "medium", "fast"};
 static_assert(sizeof kAutoTextFrames / sizeof kAutoTextFrames[0] == static_cast<unsigned>(AutoText::kCount));
 static_assert(sizeof kAutoTextWords / sizeof kAutoTextWords[0] == static_cast<unsigned>(AutoText::kCount));
