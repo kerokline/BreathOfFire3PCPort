@@ -68,6 +68,9 @@ downloaded. The same game-data scan runs on its stage; the modes are set in
 the archive (0755 for the programs and libraries, 0644 for the rest), and the
 ELF's RUNPATH and NEEDED names are read from the file and checked against
 what the folder holds. The tarball is not Authenticode-signed; release.yml attests it (docs/releases/README.md).
+
+The macOS app (docs/macos-round.md, wave M3): --macos, on a Mac;
+tools/release_macos.py says what it writes.
 """
 import argparse
 import ast
@@ -235,15 +238,15 @@ def fetch(url, name, sha, downloads):
     return p
 
 
-def fetch_wheels(downloads):
+def fetch_wheels(downloads, wheels=WHEELS, platform="win_amd64"):
     d = os.path.join(downloads, "wheels")
     os.makedirs(d, exist_ok=True)
-    missing = [w for w in WHEELS if not os.path.isfile(os.path.join(d, w[1])) or sha_file(os.path.join(d, w[1])) != w[2]]
+    missing = [w for w in wheels if not os.path.isfile(os.path.join(d, w[1])) or sha_file(os.path.join(d, w[1])) != w[2]]
     if missing:
         subprocess.run([sys.executable, "-m", "pip", "download", "--quiet", "--no-deps", "--only-binary=:all:",
-                        "--platform", "win_amd64", "--python-version", "3.13", "--implementation", "cp",
+                        "--platform", platform, "--python-version", "3.13", "--implementation", "cp",
                         "-d", d] + [w[0] for w in missing], check=True)
-    for req, name, sha in WHEELS:
+    for req, name, sha in wheels:
         p = os.path.join(d, name)
         if not os.path.isfile(p):
             raise SystemExit("%s: pip did not write %s" % (req, name))
@@ -866,11 +869,16 @@ def main():
     ap.add_argument("--linux", action="store_true",
                     help="the Linux tarball from the linux-x86_64 or linux-aarch64 preset's build, in place of "
                          "the Windows zip")
+    ap.add_argument("--macos", action="store_true",
+                    help="the macOS app's zip from the macos-arm64 preset's build, on a Mac (tools/release_macos.py)")
     ap.add_argument("--keep-debug", action="store_true",
                     help="take binaries that still hold debug sections (default: refuse; tools/strip_symbols.py)")
     a = ap.parse_args()
     if a.linux:
         return main_linux(a)
+    if a.macos:
+        import release_macos
+        return release_macos.main_macos(a)
     a.build = a.build or os.path.join(ROOT, "build")
     stage_word, stage_note = stage_of(a.version)
     missing = [f for f in BUILD_FILES if not os.path.isfile(os.path.join(a.build, f))]

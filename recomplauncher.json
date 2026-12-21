@@ -25,7 +25,8 @@
   },
   "system": {
     "windows": { "version": "10", "graphics": { "d3d11": "10_0" } },
-    "linux": { "glibc": "2.38", "graphics": { "vulkan": "1.3" } }
+    "linux": { "glibc": "2.38", "graphics": { "vulkan": "1.3" } },
+    "macos": { "version": "15" }
   },
   "retroachievements": true,
   "saves": ["{install}/game/BISLPS0*.DAT"],

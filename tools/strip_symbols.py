@@ -3,6 +3,7 @@
 
     python tools/strip_symbols.py --build build --out build/release/bof3x-<tag>-win-x86-symbols.zip
     python tools/strip_symbols.py --build build-linux-x86_64 --linux --out ...-linux-x86_64-symbols.zip
+    python tools/strip_symbols.py --build build-macos-arm64 --macos --out ...-macos-arm64-symbols.zip
     python tools/strip_symbols.py --check FILE...      # 0 when no file holds debug sections
 
 The presets build RelWithDebInfo, so every binary holds its DWARF: 71 of
@@ -30,10 +31,17 @@ It refuses a file that holds no debug sections: that file was stripped
 already, and keeping it as "the symbols" would keep nothing. Build again.
 
 bof3x.exe is not here: tools/make_exe.py writes it, with no debug sections.
+
+On a Mac (--macos) a program holds no DWARF: its symbol table names the object
+files that do (the N_OSO entries). So `dsymutil` gathers it from them into a
+.dSYM for each program, the zip keeps those, and `strip -S` takes the entries
+out. The LC_UUID, which the log's "build:" line prints, stays, and the .dSYM
+holds the same one: atos and lldb match them by it.
 """
 import argparse, os, shutil, struct, subprocess, sys, zipfile
 
 WINDOWS_FILES = ["bof3x.dll", "bof3x-launcher.exe"]
+MACOS_FILES = ["bof3x", "bof3x-launcher"]
 LINUX_FILES = ["bof3x", "bof3x-launcher", "libSDL3.so.0", "libdxvk_d3d11.so.0", "libdxvk_dxgi.so.0"]
 
 
@@ -76,6 +84,72 @@ def section_names(path):
     raise SystemExit("%s: neither a PE nor an ELF file" % path)
 
 
+def macho_commands(path):
+    """(command, its bytes) of each load command of an arm64 Mach-O file."""
+    with open(path, "rb") as f:
+        head = f.read(32)
+        if head[:4] != b"\xcf\xfa\xed\xfe" or head[4:8] != b"\x0c\0\0\x01":
+            raise SystemExit("%s: not an arm64 Mach-O file" % path)
+        count, size = struct.unpack_from("<II", head, 16)
+        body = f.read(size)
+    out, at = [], 0
+    for _ in range(count):
+        cmd, n = struct.unpack_from("<II", body, at)
+        out.append((cmd, body[at:at + n]))
+        at += n
+    return out
+
+
+def macho_has_debug(path):
+    """Whether the symbol table names object files for a debugger (N_OSO, 0x66)."""
+    for cmd, body in macho_commands(path):
+        if cmd == 0x2:                                # LC_SYMTAB
+            off, count = struct.unpack_from("<II", body, 8)
+            with open(path, "rb") as f:
+                f.seek(off)
+                table = f.read(count * 16)
+            return 0x66 in table[4::16]
+    return False
+
+
+def macho_uuid(path):
+    return next((body[8:24].hex() for cmd, body in macho_commands(path) if cmd == 0x1B), None)
+
+
+def main_macos(build, out):
+    paths = [os.path.join(build, f) for f in MACOS_FILES]
+    missing = [p for p in paths if not os.path.isfile(p)]
+    if missing:
+        raise SystemExit("%s: not there. Build first." % ", ".join(missing))
+    gone = [p for p in paths if not macho_has_debug(p)]
+    if gone:
+        raise SystemExit("%s: stripped already, so there are no symbols to keep. Build again, then run this once."
+                         % ", ".join(gone))
+    out = os.path.abspath(out)
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    folder = os.path.splitext(os.path.basename(out))[0]
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as z:
+        for p in paths:
+            dsym = p + ".dSYM"
+            shutil.rmtree(dsym, ignore_errors=True)
+            subprocess.run(["dsymutil", "-o", dsym, p], check=True)
+            dwarf = os.path.join(dsym, "Contents", "Resources", "DWARF", os.path.basename(p))
+            if macho_uuid(dwarf) != macho_uuid(p):
+                raise SystemExit("%s: its LC_UUID is not %s's" % (dwarf, p))
+            for d, _, fs in os.walk(dsym):
+                for n in sorted(fs):
+                    f = os.path.join(d, n)
+                    z.write(f, "%s/%s" % (folder, os.path.relpath(f, build).replace(os.sep, "/")))
+    print("%s: %d programs' symbols, %.1f MB" % (out, len(paths), os.path.getsize(out) / 1e6))
+    for p in paths:
+        size, uuid = os.path.getsize(p), macho_uuid(p)
+        subprocess.run(["strip", "-S", p], check=True)
+        if macho_has_debug(p) or macho_uuid(p) != uuid:
+            raise SystemExit("%s: strip -S left debug entries, or changed the LC_UUID" % p)
+        print("  %s: %.1f MB -> %.1f MB, LC_UUID %s" % (os.path.basename(p), size / 1e6, os.path.getsize(p) / 1e6, uuid))
+    return 0
+
+
 def debug_sections(path):
     return [n for n in section_names(path) if n.startswith(".debug_") or n.startswith(".zdebug_")]
 
@@ -99,6 +173,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--build", help="the build folder whose binaries are stripped in place")
     ap.add_argument("--linux", action="store_true", help="the Linux build's five files, not the Windows build's two")
+    ap.add_argument("--macos", action="store_true", help="the macOS build's two programs, on a Mac")
     ap.add_argument("--out", help="the zip that keeps the binaries as built (the symbols)")
     ap.add_argument("--check", nargs="+", metavar="FILE", help="only say which files hold debug sections; exit 1 if any")
     a = ap.parse_args()
@@ -113,6 +188,8 @@ def main():
     if not a.build or not a.out:
         ap.error("--build and --out are needed (or --check FILE...)")
 
+    if a.macos:
+        return main_macos(a.build, a.out)
     files = LINUX_FILES if a.linux else WINDOWS_FILES
     paths = [os.path.join(a.build, f) for f in files]
     missing = [p for p in paths if not os.path.isfile(p)]
