@@ -5,11 +5,13 @@
 run"; **every call of section 6 answered by the owner on 2026-12-16**;
 **wave M1 launched at the owner's word on 2026-12-17 and ran the same day**
 on the branch `macos/m1` (base `743af836`, six units, the merge at
-`4bd1b9c6`), section 3, "Wave M1 as run"; not merged to `main`. Waves M2 and
-M3 are not launched; M2 needs a session on the owner's Mac.) IDEAS I73.
+`4bd1b9c6`), section 3, "Wave M1 as run"; **wave M2 ran
+2026-12-17 and 2026-12-18** on the owner's Mac; both are in `main`. **Wave
+M3's package, install, CI jobs and player's page ran 2026-12-20**, "Wave M3 as
+run"; its proofs on the owner's Mac and the owner's play have not.) IDEAS I73.
 Sections 1 and 2 were written at `1fa158ed` on the Windows desktop; section
-1's rows carry what wave M1 changed. No real Mac has run anything for this
-document: what is known of macOS is the probes of 2026-11-30 and 2026-12-01
+1's rows carry what wave M1 changed. No real Mac had run anything when they
+were written: what they know of macOS is the probes of 2026-11-30 and 2026-12-01
 ([`platform-probes.md`](platform-probes.md) 3 and 6), wave M0's runs and wave
 M1's, all on GitHub's virtual `macos-15` runners. A line that says "from
 memory" is the writer's memory of macOS and is not a measurement; section 7
@@ -31,7 +33,8 @@ game on the owner's Mac, draws through Metal by SDL's GPU API, and gives the
 - The betas ship signed ad hoc and not notarised (stage D doc 7, call 6, as
   [`HANDOFF.md`](HANDOFF.md) item 5 records it).
 - The build goes in a later beta or in 1.0 (the owner, 2026-12-07). **Since
-  2026-12-13: it waits for 1.0**; the RecompLauncher round goes first, in a
+  2026-12-20: it goes in `v0.6.0-beta.6`** (from 2026-12-13 to then it waited
+  for 1.0); the RecompLauncher round goes first, in a
   0.4.1 release ([`recomplauncher-round.md`](recomplauncher-round.md) 6, call 14).
 - The least version is macOS 15, and the first builds are Apple silicon
   alone (the owner, 2026-12-13; section 6, calls 8 and 11).
@@ -1219,6 +1222,45 @@ one run.
 | **M3-ci** the CI job | Proof 6's `build.yml` job |
 | **M3-d** the player's page | In Simplified Technical English: what to download, how to open an app that is not notarised, what to install first |
 | **M3-o** the owner's play | Proof 7, and its rows in [`owner-review.md`](owner-review.md) |
+
+### Wave M3 as run (2026-12-20, in part)
+
+The owner asked for one more beta before 1.0 with the Mac in it, for players'
+reports on the install and on RecompLauncher there. M3-k, M3-i, M3-ci and
+M3-d ran on the Windows desktop and GitHub's `macos-15` runner, on the branch
+`release/v0.6.0-beta.6`. **M3-p and M3-o have not run.**
+
+- **M3-k, the package.** `make_release.py --macos` (`tools/release_macos.py`)
+  writes `bof3x-<tag>-macos-arm64.zip`: `bof3x.app`, `recomplauncher.json`
+  and the license texts. It is signed ad hoc from the inside out, and not
+  notarized. The app holds no icon: no unit of this wave makes one on a Mac.
+  `strip_symbols.py --macos` keeps each program's `.dSYM` in a second zip.
+- **M3-i, the install.** The app holds python-build-standalone's CPython
+  3.13.16 (release 20261020, pinned by SHA-256) with Pillow 12.0.0, capstone
+  5.0.9 and zstandard 0.24.0. Nothing writes to the app: Python's cache goes
+  to the home by `PYTHONPYCACHEPREFIX`. The Mac's `recomplauncher.json` is
+  made from the shared one, with the folders the port writes under `{data}`.
+- **M3-ci, the jobs.** `build.yml` and `release.yml` each have a `macos` job:
+  build, strip, lay out and sign, then `.github/scripts/macos-build.sh try`
+  on the finished zip.
+- **M3-d, the player's page.** The README's macOS section and the notes of
+  `v0.6.0-beta.6`.
+
+**Measured on the runner**, run 50717972808 at `622ed824`: the build took
+6 min 12 s with an empty ccache; stripping took the game from 16.8 to
+14.8 MB and the launcher from 5.9 to 5.2 MB; the zip is 845 files and 27.0 MB
+with 33 signed binaries, and its game-data scan is clean. Extracted with
+`ditto` to a folder with a space and an apostrophe in its name, the app is
+"valid on disk" and "satisfies its Designated Requirement"; its Python loads
+the three packages and `importer.py check` gives 0 errors; the launcher's
+`--prepare` ended 25 with no copy and 20 with a wrong one. The job then
+failed in the script, not in the app: perl's `exec @ARGV` with one argument
+gives it to a shell, and the apostrophe broke it. The script now names the
+program (`exec { $ARGV[0] } @ARGV`).
+
+**Not verified:** the app with game data; the app on a real Mac or through
+Gatekeeper; a setup from a disc; the app under RecompLauncher, whose own
+document says its `{data}` folder has not been tried on a Mac.
 
 ## 4. Not this round's
 

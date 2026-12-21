@@ -64,19 +64,23 @@ print(sys.version, sys.prefix)'
   # The launcher's setup step (src/launcher/ui/prepare.h): 25, no copy given;
   # 20, a copy that is not the game. The second runs the importer in the
   # app's Python. PATH is what the Finder gives a program.
+  # macOS has no `timeout`: perl's alarm ends a program that hangs (exit 142).
+  # The block names the program to exec: with one argument alone, `exec @ARGV`
+  # gives it to a shell, and the folder's apostrophe breaks it.
+  local limited=(perl -e 'alarm shift; exec { $ARGV[0] } @ARGV')
   run() { (cd "$work/user" && env -i HOME="$work/user" USER="$USER" TMPDIR="${TMPDIR:-/tmp}" PATH=/usr/bin:/bin:/usr/sbin:/sbin "$@"); }
   echo "== the setup step with no copy (25 wanted)"
-  rc=0; run perl -e 'alarm shift; exec @ARGV' 120 "$mac/bof3x-launcher" --prepare || rc=$?
+  rc=0; run "${limited[@]}" 120 "$mac/bof3x-launcher" --prepare || rc=$?
   [ "$rc" = 25 ] || bad "--prepare with no copy ended $rc, not 25"
   echo "== the setup step with a copy that is not the game (20 wanted)"
   mkdir -p "$work/not the game"; echo no > "$work/not the game/readme.txt"
-  rc=0; run perl -e 'alarm shift; exec @ARGV' 120 "$mac/bof3x-launcher" --prepare "--copy=$work/not the game" || rc=$?
+  rc=0; run "${limited[@]}" 120 "$mac/bof3x-launcher" --prepare "--copy=$work/not the game" || rc=$?
   [ "$rc" = 20 ] || bad "--prepare with a wrong copy ended $rc, not 20"
 
   # The game with no game data: to its first read of it, and exit 3 with no
   # message box (BOF3X_SELFTEST_ONLY; mac_m1.sh's step `game`).
   echo "== the game with no game data (3 wanted)"
-  rc=0; run BOF3X_LAUNCHER=1 BOF3X_SELFTEST_ONLY=1 perl -e 'alarm shift; exec @ARGV' 60 "$mac/bof3x" || rc=$?
+  rc=0; run BOF3X_LAUNCHER=1 BOF3X_SELFTEST_ONLY=1 "${limited[@]}" 60 "$mac/bof3x" || rc=$?
   [ "$rc" = 3 ] || bad "the game with no data ended $rc, not 3"
   local home="$work/user/Library/Application Support/bof3x"
   cat "$home/bof3x.log" || bad "no bof3x.log in the home"
