@@ -53,8 +53,8 @@ without macOS, as the owner decided on 2026-12-07. The open issues are #109 (a r
   ([`macos-round.md`](macos-round.md) "Wave M3 as run"); the tag goes on its merge
   ([`releases/README.md`](releases/README.md)). Before the draft is published, on the owner's Mac: download the zip
   with a browser, open the app by its README's steps, set up from a disc and play; then the same through
-  RecompLauncher. RecompLauncher's page of the game named Windows, Linux and Android alone on 2026-12-20: if its
-  store does not offer the Mac build, that is its maintainer's list to change.
+  RecompLauncher. Its page of the game named Windows, Linux and Android alone on 2026-12-20; it takes up a new
+  system's build by itself once a release has one, as it did for Linux and Android (the owner, the same day).
 
 - **The PlayStation's sound levels are built (DIV-0264, D450; 2026-12-15, branch `sound/psx-levels`, on top of
   PR 382's):** effects 8.5 dB down, songs at sequence volume 97, MP3s and voice lines to match, switch
