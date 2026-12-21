@@ -15,7 +15,8 @@
 # first read of game data (stage C's linux-x86_64-based job, WC2-ci, folded
 # into it). The fourth, linux-aarch64 (docs/arm64-linux-round.md, wave A3),
 # is that job on GitHub's ARM64 runner with the linux-aarch64 preset. The
-# fifth, android (docs/android-round.md, unit N0-b), builds the debug APKs,
+# fifth, macos (docs/macos-round.md, wave M3), builds the Mac's app. The sixth,
+# android (docs/android-round.md, unit N0-b), builds the debug APKs,
 # which hold no game code yet.
 #
 # The build reads no game data (CMakeLists.txt), so a hosted runner is enough.
@@ -522,6 +523,69 @@ jobs:
             build-linux-aarch64/libdxvk_dxgi.so.0
             build-linux-aarch64/music-names.tsv
             build-linux-aarch64/save-names.tsv
+          if-no-files-found: error
+          retention-days: 14
+
+  # The macOS app (docs/macos-round.md, wave M3, unit M3-ci): Apple silicon,
+  # the macos-arm64 preset, then the player's download as release.yml makes it
+  # (tools/make_release.py --macos), extracted and started with no game data.
+  # The game itself runs on the owner's Mac alone.
+  macos:
+    name: macos-arm64 (Apple clang)
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_MAXSIZE: 500M
+      BOF3X_VERSION_TAG: ci-${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Install ninja and ccache
+        run: |
+          command -v ninja || brew install --quiet ninja
+          command -v ccache || brew install --quiet ccache
+
+      - name: Cache ccache
+        uses: actions/cache@v6
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: ccache-macos-arm64-${{ github.sha }}
+          restore-keys: ccache-macos-arm64-
+
+      # Pinned by sha256 in the tool, so the key is the tool.
+      - name: Cache the app's Python
+        uses: actions/cache@v6
+        with:
+          path: build/release-downloads
+          key: macos-python-${{ hashFiles('tools/release_macos.py') }}
+
+      - name: Configure
+        run: .github/scripts/macos-build.sh configure
+
+      - name: Build
+        run: .github/scripts/macos-build.sh build
+
+      - name: Keep the symbols, strip the programs
+        run: python3 tools/strip_symbols.py --macos --build build-macos-arm64 --out build/release/bof3x-ci-macos-arm64-symbols.zip
+
+      - name: Lay out and sign the app
+        run: |
+          python3 tools/make_release.py --macos --version "$BOF3X_VERSION_TAG" --out build/release/bof3x-ci-macos-arm64.zip
+
+      - name: The download, extracted and started with no game data
+        run: .github/scripts/macos-build.sh try build/release/bof3x-ci-macos-arm64.zip
+
+      # No game data is in it (make_release.py's scan).
+      - name: Upload
+        uses: actions/upload-artifact@v7
+        with:
+          name: bof3x-macos-arm64-${{ github.sha }}
+          path: build/release/bof3x-ci-macos-arm64.zip
           if-no-files-found: error
           retention-days: 14
 

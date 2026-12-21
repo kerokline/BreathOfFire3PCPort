@@ -48,6 +48,10 @@
 # bof3x-<tag>-linux-aarch64.tar.gz and its symbols zip go on the release
 # beside the x86_64 ones, attested the same way. Either leg failing blocks
 # the release, as the x86_64 one alone did.
+#
+# The macOS app and the Android APK are made by jobs of their own after
+# `publish`, and are added to the release then: a failure of either leaves the
+# other files as they are.
 name: Release
 
 on:
@@ -552,6 +556,9 @@ jobs:
             echo "such as the Raspberry Pi 4."
             echo "Both need Python 3 and a Vulkan 1.3 driver from the system (README, the Linux section)."
             echo
+            echo "macOS (Apple silicon, macOS 15 or newer): \`bof3x-latest-macos-arm64.zip\`. It is added some minutes after"
+            echo "the other files. Its README.txt tells how to open it the first time."
+            echo
             echo "The files with \`-symbols.zip\` in the name are for developers. They hold the debug"
             echo "information of the programs. You do not need them to play."
           } > "$notes"
@@ -583,6 +590,93 @@ jobs:
               "build/release/bof3x-latest-linux-x86_64.tar.gz" "build/release/bof3x-latest-linux-aarch64.tar.gz" \
               ${MOD_ZIPS:-} $SYMBOLS --prerelease --latest=false --verify-tag --title "Latest build (main)" --notes-file "$notes"
           fi
+
+  # The macOS app (docs/macos-round.md, wave M3): Apple silicon, signed ad hoc
+  # and not notarized (the owner's call for the betas), so no secret signs it;
+  # the attestation says where it was built. As the Android job: it runs after
+  # `publish`, and nothing needs it, so a Mac failure leaves the other files of
+  # the release as they are. Before a draft is published, look that
+  # bof3x-<tag>-macos-arm64.zip is on it.
+  macos:
+    name: macOS app
+    needs: [publish]
+    runs-on: macos-15
+    timeout-minutes: 60
+    concurrency:
+      group: release-macos-${{ github.ref }}
+      cancel-in-progress: ${{ github.ref_type == 'branch' }}
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - name: The tag
+        run: |
+          set -euo pipefail
+          if [ "${{ github.ref_type }}" = branch ]; then
+            echo "TAG=latest" >> "$GITHUB_ENV"
+            echo "BOF3X_VERSION_TAG=latest-${GITHUB_SHA::8}" >> "$GITHUB_ENV"
+            echo "REF=$GITHUB_SHA" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          tag="${{ github.event.inputs.tag || github.ref_name }}"
+          case "$tag" in v*) ;; *) echo "::error::not a release tag: $tag"; exit 1;; esac
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+          echo "BOF3X_VERSION_TAG=$tag" >> "$GITHUB_ENV"
+          echo "REF=$tag" >> "$GITHUB_ENV"
+
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.REF }}
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Install ninja
+        run: command -v ninja || brew install --quiet ninja
+
+      # As the other jobs: without the secret (a fork) no ranked run is made.
+      - name: The ranked saves' key
+        env:
+          BOF3X_RANKED_KEY: ${{ secrets.BOF3X_RANKED_KEY }}
+        run: python3 tools/achievements/write_ranked_key.py
+
+      - name: Configure
+        run: .github/scripts/macos-build.sh configure
+
+      - name: Build
+        run: .github/scripts/macos-build.sh build
+
+      - name: Keep the symbols, strip the programs
+        run: |
+          python3 tools/strip_symbols.py --macos --build build-macos-arm64 --out "build/release/bof3x-$TAG-macos-arm64-symbols.zip"
+
+      - name: Lay out and sign the app
+        run: |
+          python3 tools/make_release.py --macos --version "$BOF3X_VERSION_TAG" --out "build/release/bof3x-$TAG-macos-arm64.zip"
+
+      - name: The download, extracted and started with no game data
+        run: .github/scripts/macos-build.sh try "build/release/bof3x-$TAG-macos-arm64.zip"
+
+      - name: Attest the zip
+        uses: actions/attest@v4
+        with:
+          subject-path: build/release/bof3x-${{ env.TAG }}-macos-arm64.zip
+
+      # main: only while "latest" is still this commit, as the Android job.
+      - name: Put the app on the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ "$TAG" = latest ] && [ "$(git ls-remote origin refs/tags/latest | cut -f1)" != "$GITHUB_SHA" ]; then
+            echo "::notice::the latest tag is no longer ${GITHUB_SHA::8}: this app is not uploaded"
+            exit 0
+          fi
+          gh release upload "$TAG" "build/release/bof3x-$TAG-macos-arm64.zip" \
+            "build/release/bof3x-$TAG-macos-arm64-symbols.zip" --clobber
 
   # The Android APK (docs/android-round.md, section 6, call 5): the game's
   # flavour, release-signed with the owner's key, put on the release that job

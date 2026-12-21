@@ -1,6 +1,6 @@
 # Releases: how one is cut
 
-**Status:** IN PROGRESS (2026-10-15; checked 2026-12-04: ten tags pushed, `v0.1.0-alpha.1` to `v0.1.1-beta.2`; the last published pre-releases are `v0.1.0-beta.2`, 2026-11-24, and `v0.1.1-beta.2`, 2026-11-28, each with the two Windows zips, the Linux tarball and three symbols zips; the notes `v0.1.2-beta.2.md` are merged (PR #304) and not tagged; 2026-12-09: `v0.1.2-beta.2` is folded into `v0.3.0-beta.3`, whose notes `v0.3.0-beta.3.md` carry its changes, and `v0.1.2-beta.2.md` stays as the record; 2026-12-10: `v0.3.1-beta.3`, a fix release for beta.3's 64-bit start with a wide picture, PR #354; 2026-12-13: `v0.4.0-beta.4`, the fourth beta, notes in PR #364; 2026-12-15: `v0.5.0-beta.5`, the fifth beta, notes in PR #384)
+**Status:** IN PROGRESS (2026-10-15; checked 2026-12-04: ten tags pushed, `v0.1.0-alpha.1` to `v0.1.1-beta.2`; the last published pre-releases are `v0.1.0-beta.2`, 2026-11-24, and `v0.1.1-beta.2`, 2026-11-28, each with the two Windows zips, the Linux tarball and three symbols zips; the notes `v0.1.2-beta.2.md` are merged (PR #304) and not tagged; 2026-12-09: `v0.1.2-beta.2` is folded into `v0.3.0-beta.3`, whose notes `v0.3.0-beta.3.md` carry its changes, and `v0.1.2-beta.2.md` stays as the record; 2026-12-10: `v0.3.1-beta.3`, a fix release for beta.3's 64-bit start with a wide picture, PR #354; 2026-12-13: `v0.4.0-beta.4`, the fourth beta, notes in PR #364; 2026-12-15: `v0.5.0-beta.5`, the fifth beta, notes in PR #384; 2026-12-16: `v0.5.1-beta.5`; 2026-12-20: `v0.6.0-beta.6`, the sixth beta and the first with the macOS app)
 
 A release is a zip a player unzips and runs: `bof3x-launcher.exe`,
 `bof3x.dll`, `bof3x.exe`, the Jukebox's `music-names.tsv`, the save
@@ -65,6 +65,11 @@ game-data kind or any file whose hash `fixtures.toml` catalogs.
    "L1 as run"). RecompLauncher's store takes the Windows zip by its
    pattern `bof3x-*-win-x64.zip`: keep that name. The Linux tarball is built first and goes on the same
    draft ("The Linux tarball" below).
+   **The macOS app and the Android APK come last.** Two jobs of their own
+   make them after the draft is there and add them to it, so that a failure
+   of one does not hold the other files. Look that
+   `bof3x-<tag>-macos-arm64.zip` and `bof3x-<tag>-android.apk` are on the
+   draft before you publish it.
 4. The owner reads the draft on GitHub, downloads the zip, tries it on a
    clean folder, and presses **Publish**. Nothing is public before that
    click. (`workflow_dispatch` with a tag re-runs step 3 for an existing tag,
@@ -340,6 +345,44 @@ played the first scenes on the laptop by then; kept as the record):
 > a pad with it yet. Reports are welcome. The Windows zips under Proton or
 > Wine stay the other way to play on Linux.
 
+## The macOS app (2026-12-20, wave M3 of the macOS round)
+
+On a Mac with Xcode's command-line tools, CMake, Ninja and Python 3.13:
+
+```
+BOF3X_VERSION_TAG=<tag> .github/scripts/macos-build.sh configure
+.github/scripts/macos-build.sh build
+python3 tools/strip_symbols.py --macos --build build-macos-arm64 --out build/release/bof3x-<tag>-macos-arm64-symbols.zip
+python3 tools/make_release.py --macos --version <tag>
+.github/scripts/macos-build.sh try build/release/bof3x-<tag>-macos-arm64.zip
+```
+
+writes `build/release/bof3x-<tag>-macos-arm64.zip`: `bof3x.app`, the Mac's
+`recomplauncher.json`, `README.txt`, `LICENSE`, `THIRD_PARTY.md`,
+`THIRD_PARTY_RUNTIME.txt` and `licenses/` at the top of the zip, with no
+folder around them, because RecompLauncher looks for the app there.
+`tools/release_macos.py` says what is in the app and where. Its Python is
+python-build-standalone's CPython at the version of the Windows zip, pinned by
+sha256 there with the three wheels: **change the version in both places
+together**, and the texts in `third_party/python-macos/` with it.
+
+**The signature** is ad hoc: a seal with no identity, which Apple silicon
+needs to run a program at all. The app is not notarized, so macOS stops the
+first start and the player selects Open Anyway (the owner's call for the
+betas). The zip has a build attestation, as the Linux tarballs do.
+
+**The Mac's `recomplauncher.json`** is made from the repository's file
+(`release_macos.py` `mac_manifest`): `{data}` in place of `{install}`, the app
+as the program, and no Graphics API row. `checks.yml` holds both to the
+schema. A change to the repository's file reaches the Mac's by itself.
+
+**The symbols** are a `.dSYM` for each program. The log's `build:` line gives
+the `LC_UUID`; `dwarfdump --uuid` on the `.dSYM` shows the same one.
+
+`try` extracts the zip and starts each part of the app with no game data. A
+runner has no game data and no person at its screen, so a play is the
+owner's.
+
 ## Versions
 
 `v<major>.<minor>.<patch>-alpha.<n>` while the game had been watched more
@@ -353,8 +396,8 @@ and the native macOS ARM64 build land; then 1.0. Changed 2026-12-07: the
 next beta carries the Android app and does not wait for the macOS build
 ([`../HANDOFF.md`](../HANDOFF.md) item 5). That beta is `v0.3.0-beta.3`
 (the owner, 2026-12-09), which holds the untagged `v0.1.2-beta.2`'s fixes;
-the macOS build goes in a later beta or in 1.0. **From beta.3 on, the minor
-number follows the beta number** (`v0.3.0-beta.3`, then `v0.4.0-beta.4`, then `v0.5.0-beta.5`;
+the macOS build goes in a later beta or in 1.0: `v0.6.0-beta.6` (the owner, 2026-12-20: "one more beta release, with mac included"). **From beta.3 on, the minor
+number follows the beta number** (`v0.3.0-beta.3`, then `v0.4.0-beta.4`, `v0.5.0-beta.5` and `v0.6.0-beta.6`;
 the owner, 2026-12-09), so that each beta raises the version RecompLauncher
 compares, not only the pre-release part. `project(VERSION)` in
 `CMakeLists.txt` is set to the coming release's number in the notes' PR.
