@@ -37,6 +37,10 @@ name: Probes
 
 on:
   push:
+    # Branches alone: GitHub does not apply `paths` to a pushed tag, so each
+    # release tag ran every probe, and one job without a runner put a red mark
+    # on main's commit (v0.5.1-beta.5, v0.6.0-beta.6).
+    branches: ["**"]
     paths:
       - "tools/platform_probe/**"
       - "!tools/platform_probe/mac_m1.sh"
