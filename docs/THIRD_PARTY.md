@@ -728,3 +728,37 @@ project's (`LICENSE`).
 Recomp Achievements and its two (section 9) and Droid Sans (section 6, in
 the game's notices) are in it without one. Not this unit's to change;
 written down for the Android round.*
+
+## 12. CPython for macOS in `bof3x.app` (the importer on a Mac; not in this repository)
+
+[`macos-round.md`](macos-round.md), wave M3 (its call 7: the app carries a
+Python). `tools/release_macos.py` fetches python-build-standalone's build of
+CPython 3.13.16 for Apple silicon (release `20261020`,
+`install_only_stripped`), pinned by its sha256, and three wheels from PyPI,
+pinned likewise: Pillow 12.0.0, capstone 5.0.9 and zstandard 0.24.0. None of
+it is in this repository. Tcl, Tk, pip, the test suite and the headers are
+left out of the app.
+
+What the `python3` program links in, read on 2026-12-20 from the
+`PYTHON.json` and the `licenses/` folder of the same release's full archive:
+
+| Code | Module | License | Copyleft |
+|---|---|---|---|
+| CPython 3.13.16, with what it holds (expat's copy, the Mersenne Twister and others) | - | PSF License Agreement v2, and the notices in the same text | no |
+| HACL* | `_md5`, `_sha1`, `_sha2`, `_sha3`, `_blake2` | MIT | no |
+| bzip2 | `_bz2` | bzip2's own BSD-style license | no |
+| expat | `pyexpat` | MIT | no |
+| libffi | `_ctypes` | MIT | no |
+| liblzma | `_lzma` | 0BSD | no |
+| libuuid | `_uuid` | BSD-3-Clause | no |
+| mpdecimal | `_decimal` | BSD-2-Clause | no |
+| OpenSSL 3 | `_ssl`, `_hashlib` | Apache License 2.0 | no |
+| SQLite | `_sqlite3` | public domain | no |
+
+zlib, ncurses, panel and libedit are macOS's own libraries (the program's load
+commands name them in `/usr/lib`), and are not carried.
+
+**Where the notices go:** the zip's `licenses/python/`, from
+`third_party/python-macos/`, which holds the texts alone. The wheels keep
+their own in their `*.dist-info` folders, and Pillow's lists the libraries in
+its wheel. The app's SDL3 is static; its notice is `licenses/sdl3/`.

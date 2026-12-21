@@ -82,7 +82,7 @@ copies.
 As multiple people have made it through the whole game, I'm officially calling
 the builds beta now, not alpha. See the [releases page](https://github.com/kerokline/BreathOfFire3PCPort/releases) for details.
 
-Each release has four downloads:
+Each release has these downloads:
 
 - `bof3x-<version>-win-x64.zip`: the 64-bit Windows build. Use this one on Windows.
 - `bof3x-<version>-win-x86.zip`: the 32-bit Windows build of the same files,
@@ -91,10 +91,32 @@ Each release has four downloads:
 - `bof3x-<version>-linux-x86_64.tar.gz`: the Linux build (see "Linux" below).
 - `bof3x-<version>-linux-aarch64.tar.gz`: the Linux build for 64-bit ARM
   computers, such as the Raspberry Pi 4 (see "Linux" below).
+- `bof3x-<version>-macos-arm64.zip`: the macOS app, for Macs with Apple
+  silicon, since `v0.6.0-beta.6` (see "macOS" below).
+- `bof3x-<version>-android.apk`: the Android app.
 
 The `-symbols` zips are for crash reports only. You do not need them to play.
 
 For the documentation on the scripted process, please refer to [`docs/install_process.md`](docs/install_process.md)
+
+## macOS
+
+There is a native app for Macs with Apple silicon (M1 or newer) and macOS 15
+or newer: `bof3x-<version>-macos-arm64.zip`, since `v0.6.0-beta.6`. It is new.
+Its first scenes were played on one MacBook Air M2, and on ten scripted routes
+it computes the same game as the Windows builds. If you try it, please tell us
+what you see. There is no build for Intel Macs.
+
+1. Extract the zip and move `bof3x.app` to a folder of your choice.
+2. Open the app. The first time, macOS says that it cannot check it, because
+   the app is not notarized by Apple. Select **Done**.
+3. Open **System Settings**, **Privacy & Security**, go down to **Security**,
+   and select **Open Anyway** next to the text about bof3x.
+4. Add your copy of the game on the Sources page.
+
+The app holds its own Python. ffmpeg is optional, as on Windows. The install,
+the saves, the settings and the logs are in
+`~/Library/Application Support/bof3x`, not beside the app.
 
 ## Linux
 
