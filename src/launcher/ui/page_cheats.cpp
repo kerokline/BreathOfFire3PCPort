@@ -11,6 +11,10 @@
 // and the settings change on Back or Play, as for every page. Defaults in a
 // group is that group's cheats; Defaults under the rows is every cheat.
 //
+// The Faerie village group also has the desert map's entrance (DIV-0204), which
+// was on Mods, Extras until 2026-12-22 (the owner). Its line is desert_faerie=,
+// as before; Ranked and the achievements already took it for a cheat.
+//
 // Triggered cheats (the owner, 2026-12-22): a row for each cheat that does one
 // thing when you press its button, with a key cell and a pad cell. They are
 // rows of the function keys' table, so page_controls.cpp draws them and writes
@@ -45,6 +49,7 @@ struct Boxes {
     int exp = 1, zenny = 1, faerie = 1;
     bool steal = false, enemy_info = false, learn = false, zig = false, tide = false, engine = false;
     bool no_battles = false, keep_items = false, masters = false, keep_hp = false, keep_ap = false;
+    bool desert_faerie = false;   // desert_faerie=, not a cheat. line
     bool no_fail[kMinigameCount] = {};   // each minigame, in Minigame's order
     bool touched = false;
 };
@@ -146,6 +151,9 @@ void FaerieBody(Pages&) {
     Size(Dx(336));
     Off();
     Label("When the slider is at 1, a mod can set the speed. The Definitive Edition sets 5.");
+    CheckRow("Add a faerie village entrance on the desert map, near Caer Xhan##desert", &g_boxes.desert_faerie, 74,
+             "A ring of flowers on the sand shows the entrance, as on the other maps. When you leave the village, you go "
+             "back to the desert map.");
 }
 
 // One line each, the description in parentheses (the owner, 2026-12-22): room
@@ -225,7 +233,8 @@ std::string RewardsOn() {
 }
 std::string FaerieOn() {
     std::string on;
-    AddTimes(&on, "Development speed", g_boxes.faerie);
+    AddTimes(&on, "Speed", g_boxes.faerie);
+    if (g_boxes.desert_faerie) Add(&on, "Desert entrance");
     return on;
 }
 std::string MinigamesOn() {
@@ -261,7 +270,10 @@ void RewardsDefaults(Boxes& b) {
     b.exp = b.zenny = 1;
     b.learn = b.masters = false;
 }
-void FaerieDefaults(Boxes& b) { b.faerie = 1; }
+void FaerieDefaults(Boxes& b) {
+    b.faerie = 1;
+    b.desert_faerie = false;
+}
 void MinigamesSet(Boxes& b, bool to) {
     for (bool& on : b.no_fail) on = to;
     b.zig = b.tide = b.engine = to;
@@ -281,7 +293,7 @@ struct Group {
 constexpr Group kGroups[] = {
     {"Battle", "Configure...##battle", 170, BattleBody, BattleOn, BattleDefaults, BattleAll},
     {"Rewards and skills", "Configure...##rewards", 110, RewardsBody, RewardsOn, RewardsDefaults, nullptr},
-    {"Faerie village", "Configure...##faerie", 74, FaerieBody, FaerieOn, FaerieDefaults, nullptr},
+    {"Faerie village", "Configure...##faerie", 112, FaerieBody, FaerieOn, FaerieDefaults, nullptr},
     {"Minigames", "Configure...##minigames", 142, MinigamesBody, MinigamesOn, MinigamesDefaults, MinigamesAll},
     {"Triggered cheats", "Configure...##triggered", 112, TriggeredBody, TriggeredOn, TriggeredDefaults, nullptr},
 };
@@ -294,6 +306,7 @@ bool g_focus = false;   // the group's page opens: its Close takes the focus
 void CheatsOpen(Pages& p) {
     g_boxes = Boxes{};
     FillBoxes(p.cfg->cheats);
+    g_boxes.desert_faerie = p.cfg->desert_faerie;
     p.cheats_open = -1;
 }
 
@@ -319,6 +332,7 @@ void CheatsApply(Pages& p) {
     ch.keep_hp = b.keep_hp;
     ch.keep_ap = b.keep_ap;
     ch.learn = b.learn;
+    p.cfg->desert_faerie = b.desert_faerie;
 }
 
 // The sub-tab: the groups' rows.
@@ -350,6 +364,7 @@ void CheatsPage(Pages& p) {
     Off();
     if (Button("Set all cheats to defaults##cheats")) {
         FillBoxes(Config::Cheats{});
+        g_boxes.desert_faerie = false;
         CheatKeysClear();
         g_boxes.touched = true;
     }

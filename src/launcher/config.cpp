@@ -522,7 +522,7 @@ std::string ConfigText(const Config& cfg) {
     out += "# 1: in battle, an enemy's skill the party can learn and does not know has its name in blue\r\n";
     out += "# (DIV-0179, Mods, Extras) | 0 white, the original's\r\n";
     out += std::string("unlearned_blue=") + (cfg.unlearned_blue ? "1" : "0") + "\r\n";
-    out += "# 1: a second faerie village entrance on the desert map, near Caer Xhan (DIV-0204, Mods, Extras)\r\n";
+    out += "# 1: a second faerie village entrance on the desert map, near Caer Xhan (DIV-0204, Game Options, Cheats)\r\n";
     out += "# | 0 the original's map: the one entrance on the Rhapala map\r\n";
     out += std::string("desert_faerie=") + (cfg.desert_faerie ? "1" : "0") + "\r\n";
 #if defined(__ANDROID__)

@@ -124,7 +124,6 @@ void GraphicsPage(Pages& p);
 void ExtrasOpen(Pages& p);
 void ExtrasApply(Pages& p);
 void ExtrasPage(Pages& p);
-void ExtrasFaerieGroup(Pages& p, float y);   // the desert entrance's box, on Page 2 under New Game's
 // Mods, Extras, Page 2: New Game's two screens (page_newgame.cpp).
 void NewGameOpen(Pages& p);
 void NewGameApply(Pages& p);

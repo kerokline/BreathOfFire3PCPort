@@ -25,7 +25,7 @@ the place of Page 1, Page 2 and Page 3, which the dated notes below name.
 |---|---|
 | Battle | Steal always succeeds; every enemy's HP bar and stats; the party loses no HP, abilities cost no AP, items do not run out, no random battles (§12) |
 | Rewards and skills | the EXP and zenny multipliers; Examine always learns; masters teach at once (§12) |
-| Faerie village | the development speed |
+| Faerie village | the development speed (§9); the entrance on the desert map, near Caer Xhan (DIV-0204, `desert_faerie=`; on Mods, Extras until 2026-12-22, moved at the owner's word) |
 | Minigames | a box for each of the five minigames that cannot be failed (§7a); one hit defeats Zig (§10); the race against the tides with no time limit and the ship's engine that never overheats (§11) |
 | Triggered cheats | a key and a pad button for each cheat that does one thing when pressed: restore the party's HP and AP, catch the fish on the line (§13) |
 

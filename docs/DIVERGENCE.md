@@ -16123,7 +16123,8 @@ designed in rather than bolted on.
   palette 14 entries 197..255` at each load, and on each leaving `cleared
   ... (0 of 118)` - the next area had loaded its own colours there. "Looks
   good."
-- **Reversible?** Off by default; the Extras box or `desert_faerie=0`. The
+- **Reversible?** Off by default; the box (Game Options, Cheats, Faerie village;
+  on Mods, Extras until 2026-12-22) or `desert_faerie=0`. The
   cell and the ring are not saved: with the option off the map loads as on
   disc, and no page cell or palette entry is written.
 - **Switch:** ini:desert_faerie=0

@@ -195,7 +195,8 @@ From the owner's two mock-ups. One `DIALOGEX` (`IDD_CONFIG`) with two faces:
   "Add a faerie village entrance on the desert map, near Caer Xhan"
   (`IDC_EXTRA_FAERIE`, `desert_faerie=` -> `BOF3X_DESERT_FAERIE`,
   DIV-0204, 2026-11-05), off by default (on Page 2 since 2026-12-16, in a
-  group of its own under New Game's, the owner's call); and
+  group of its own under New Game's, the owner's call; in Game Options, Cheats,
+  Faerie village since 2026-12-22, the owner's call, the ini line as it was); and
   "Auto text is on when the game starts" with a list, its speed - Slow,
   Medium, Fast (`auto_text=off|slow|medium|fast` -> `BOF3X_AUTO_TEXT`, and
   `auto_text_speed=slow|medium|fast` -> `BOF3X_AUTO_TEXT_SPEED`, the speed F2
