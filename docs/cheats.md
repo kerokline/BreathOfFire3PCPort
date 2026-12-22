@@ -752,9 +752,13 @@ Android.
 The rest of issue 404's boxes. Each is a branch in functions of ours, and
 each is a `Fatal` when it is on and one of its functions is Capcom's.
 
-- **There was no HP or AP flag to turn on.** The spell sweep of the harness
-  writes 999 into the battle records; it is not a switch of the game. So the
-  two cheats stop the loss where it is taken instead.
+- **The game has a "takes nothing" mark, for enemies only.** An enemy whose HP
+  is `0xFFFF` loses none (`Battle_ApplyDamage`, `Effect_ApplyResult`, which has
+  the same for AP). Fight 13 gives it to Balio and Sunder (`BalioSunderEnter`),
+  and the harness's `spell_sweep.py` to its enemies. For a party member the
+  same functions have no such test: `0xFFFF` there is 65,535 HP that goes down.
+  The harness keeps its party standing with HP, AP and DEF of 999. So the two
+  cheats give the party the test that the enemies have, at the same places.
 - **The fights that must be lost** are 0x0D (the first Balio and Sunder) and
   0x16 (chapter 5's Garr), by the owner's word; `Cheats_HpKept` has the list,
   and `kFightRules` in `src/game/solo/solo_battle.cpp` names the same two. The
