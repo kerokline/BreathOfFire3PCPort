@@ -3211,7 +3211,8 @@ void TestAchievements() {
     const std::wstring a = Temp(L"bof3x_config_tests_achievements.ini");
     std::string err;
     const std::pair<const char*, Achievements> words[] = {
-        {"none", Achievements::kNone}, {"retroachievements", Achievements::kRetro}, {"recomp", Achievements::kRecomp}};
+        {"none", Achievements::kNone}, {"retroachievements", Achievements::kRetro}, {"recomp", Achievements::kRecomp},
+        {"both", Achievements::kBoth}};
     for (const auto& [word, id] : words) {
         WriteAll(a, std::string("[bof3x]\r\nachievements=") + word + "\r\n");
         bof3x::Config c;
@@ -3275,7 +3276,8 @@ void TestAchievements() {
             bof3::os::SetEnv("BOF3X_ACHIEVEMENTS", nullptr);
             bof3::os::SetEnv("RL_SESSION", session ? "/tmp/rl-test-session" : nullptr);
             bof3x::ConfigApplyEnvironment(game, c, false);
-            const std::string want = id == Achievements::kRecomp && session ? "recomp" : "";
+            // both with no US disc here: Recomp Achievements goes alone.
+            const std::string want = bof3x::AchievementsHaveRecomp(id) && session ? "recomp" : "";
             Check(Env("BOF3X_ACHIEVEMENTS") == want,
                   (std::string("BOF3X_ACHIEVEMENTS for achievements=") + word + (session ? " with" : " without") +
                    " RL_SESSION").c_str(),
@@ -3348,6 +3350,25 @@ void TestAchievements() {
                       Env("BOF3X_RA_DIR") == "E:\\keep",
                   (std::string("an environment's own ") + own + " and BOF3X_RA_DIR are kept").c_str(), Env(own) + " " + other);
         }
+        // both: the two when each can be used, else the one that can.
+        const struct { bool disc, session; const char* want; } pairs[] = {
+            {true, true, "both"}, {true, false, "retroachievements"}, {false, true, "recomp"}, {false, false, ""}};
+        for (const auto& k : pairs) {
+            WriteAll(home + P(L"\\cache\\manifest.toml"),
+                     "[[source]]\nbuild = \"psx-us\"\n" + (k.disc ? cases[0].table : std::string()) + (pad += "#"));
+            for (const char* v : {"BOF3X_ACHIEVEMENTS", "BOF3X_RA_HASH", "BOF3X_RA_DISC", "BOF3X_RA_DIR"}) bof3::os::SetEnv(v, nullptr);
+            bof3::os::SetEnv("RL_SESSION", k.session ? "/tmp/rl-test-session" : nullptr);
+            bof3x::Config c;
+            c.achievements = Achievements::kBoth;
+            c.achievements_chosen = true;
+            bof3x::ConfigApplyEnvironment(game, c, false);
+            Check(Env("BOF3X_ACHIEVEMENTS") == k.want && Env("BOF3X_RA_HASH") == (k.disc ? hash : std::string()) &&
+                      Env("BOF3X_RA_DIR") == (k.disc ? bof3x::ConfigToUtf8(home) : std::string()),
+                  (std::string("achievements=both") + (k.disc ? ", the disc's hash" : ", no hash") +
+                   (k.session ? ", RL_SESSION" : ", no RL_SESSION")).c_str(),
+                  Env("BOF3X_ACHIEVEMENTS") + " " + Env("BOF3X_RA_HASH"));
+        }
+        bof3::os::SetEnv("RL_SESSION", nullptr);
         // The home as the checks after this want it: a US disc and no hash.
         WriteAll(home + P(L"\\cache\\manifest.toml"), "[[source]]\nbuild = \"psx-us\"\n##########");
         for (const char* v : {"BOF3X_ACHIEVEMENTS", "BOF3X_RA_HASH", "BOF3X_RA_DISC", "BOF3X_RA_DIR"}) bof3::os::SetEnv(v, nullptr);
@@ -3420,6 +3441,9 @@ void TestAchievements() {
     Check(!bof3x::ConfigRankedUsable(rk, true, recomp_only), "ranked with achievements=none: not usable");
     rk.achievements = Achievements::kRecomp;
     Check(bof3x::ConfigRankedUsable(rk, true, recomp_only), "ranked with achievements=recomp: usable");
+    rk.achievements = Achievements::kBoth;
+    Check(bof3x::ConfigRankedUsable(rk, true, recomp_only), "ranked with achievements=both: usable");
+    Check(!bof3x::ConfigRankedUsable(rk, false, recomp_only), "ranked with achievements=both, no RL_SESSION: not usable");
     rk.ranked = false;
     Check(!bof3x::ConfigRankedUsable(rk, true, recomp_only), "ranked off: not usable");
 
@@ -3469,6 +3493,9 @@ void TestAchievements() {
         {"recomp chosen, RL_SESSION, ranked on", true, true, Achievements::kRecomp, true, nullptr, "recomp", true},
         {"recomp chosen, no RL_SESSION, ranked on", false, true, Achievements::kRecomp, true, nullptr, "", false},
         {"retroachievements chosen, RL_SESSION, ranked on", true, true, Achievements::kRetro, true, nullptr, "", false},
+        {"both chosen, RL_SESSION, no hash, ranked on", true, true, Achievements::kBoth, true, nullptr, "recomp", true},
+        {"both chosen, no RL_SESSION, ranked on", false, true, Achievements::kBoth, true, nullptr, "", false},
+        {"both, RL_SESSION, ranked on, the environment's both", true, true, Achievements::kBoth, true, "both", "both", true},
         {"recomp, RL_SESSION, ranked on, the environment's none", true, true, Achievements::kRecomp, true, "none",
          "none", false},
         {"recomp, RL_SESSION, ranked on, the environment's recomp", true, true, Achievements::kRecomp, true, "recomp",

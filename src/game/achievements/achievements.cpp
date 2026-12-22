@@ -37,8 +37,8 @@ namespace {
 // The port's id in RecompLauncher's catalog (recomplauncher.com/game/breathoffire3pcport).
 constexpr const char* kCatalogId = "breathoffire3pcport";
 
-bool g_on = false;       // BOF3X_ACHIEVEMENTS=recomp, and Achievements_Start ran
-bool g_ra = false;       // BOF3X_ACHIEVEMENTS=retroachievements, and the library's RetroAchievements part is on
+bool g_on = false;       // BOF3X_ACHIEVEMENTS=recomp or both, and Achievements_Start ran
+bool g_ra = false;       // BOF3X_ACHIEVEMENTS=retroachievements or both, and the library's RetroAchievements part is on
 bool g_started = false;  // Achievements_Start ran (it runs once)
 bool g_ranked = false;   // the Ranked option can make and keep ranked runs this session (Achievements_Start)
 bool g_fight27_helped = false;   // Achievements_Fight27: a member acted in the fight under way
@@ -477,8 +477,11 @@ std::string RetroDir(const char* asked_by) {
     return os::Utf8OfWide(std::wstring(dir, n));
 }
 
-void StartRetro() {
-    if (!rl_ra_available()) Fatal("BOF3X_ACHIEVEMENTS=retroachievements: this build has no RetroAchievements client");
+// `asked_by`: the setting as it was given, for the messages. Starts the library
+// itself (rl_ach_init, which takes the console and the memory reader once for
+// both services) and returns its answer: whether RecompLauncher is connected.
+int StartRetro(const char* asked_by) {
+    if (!rl_ra_available()) Fatal("%s: this build has no RetroAchievements client", asked_by);
     // The player's own US PlayStation disc: RetroAchievements names the game
     // by a hash of its boot file. BOF3X_RA_HASH is that hash, which setup
     // worked out from the player's disc (tools/ra_hash.py, the cache
@@ -494,12 +497,12 @@ void StartRetro() {
         for (std::uint32_t i = 0; hex && i < hn; ++i) hex = (hash[i] >= '0' && hash[i] <= '9') || (hash[i] >= 'a' && hash[i] <= 'f');
         if (!hex) Fatal("BOF3X_RA_HASH is not 32 lower-case hex digits");
     } else if (dn == 0 || dn >= 1024) {
-        Fatal("BOF3X_ACHIEVEMENTS=retroachievements needs BOF3X_RA_HASH (the hash of the USA PlayStation disc, from "
-              "setup) or BOF3X_RA_DISC (the path of that disc's image)");
+        Fatal("%s needs BOF3X_RA_HASH (the hash of the USA PlayStation disc, from "
+              "setup) or BOF3X_RA_DISC (the path of that disc's image)", asked_by);
     }
-    const std::string dir = RetroDir("BOF3X_ACHIEVEMENTS=retroachievements");
+    const std::string dir = RetroDir(asked_by);
     RaView_Check();
-    rl_ach_init("psx", RaView_Read, nullptr);
+    const int connected = rl_ach_init("psx", RaView_Read, nullptr);
     rl_ra_set_data_dir(dir.c_str());
     rl_ra_on_notice(RetroNotice, nullptr);
     rl_ra_on_log(RetroLibraryLine, nullptr);
@@ -512,12 +515,13 @@ void StartRetro() {
     g_retro_badges = Badges_Folder(dir);
     Badges_Start(dir, rl_ra_user_agent());
     g_ra = true;
-    Log("achieve     RetroAchievements: on, casual mode (BOF3X_ACHIEVEMENTS=retroachievements, %s)", rl_ra_user_agent());
+    Log("achieve     RetroAchievements: on, casual mode (%s, %s)", asked_by, rl_ra_user_agent());
     // Cheats do not stop the checks (the owner, 2026-12-09): this client is
     // casual mode only, where RetroAchievements has no rule against them, so
     // rl_ra_hold is not called. A hardcore mode, if RetroAchievements allows
     // one here, brings its own rules for what must be off.
     if (const char* cheat = CheatOn()) Log("retro       %s is on: achievements are checked as usual (casual mode)", cheat);
+    return connected;
 }
 
 // ---- The account mode (docs/achievements-round.md C1a item 8) -------------
@@ -632,19 +636,22 @@ void Achievements_Start() {
     char text[32];
     const std::uint32_t n = os::GetEnv("BOF3X_ACHIEVEMENTS", text, sizeof text);
     if (n == 0 || (n < sizeof text && std::strcmp(text, "none") == 0)) return;
-    if (n < sizeof text && std::strcmp(text, "retroachievements") == 0) {
-        StartRetro();
-        return;
-    }
-    if (n >= sizeof text || std::strcmp(text, "recomp") != 0)
-        Fatal("BOF3X_ACHIEVEMENTS must be none, retroachievements or recomp");
-    rl_ach_set_info(kCatalogId, BOF3X_VERSION_STR);
-    const int connected = rl_ach_init("", nullptr, nullptr);
+    // both: two sets, each with its own rules and its own pop-up, in one
+    // library, which starts once and takes one frame call for the two (the
+    // owner, 2026-12-22; docs/achievements-round.md section 7).
+    const bool both = n < sizeof text && std::strcmp(text, "both") == 0;
+    const bool retro = both || (n < sizeof text && std::strcmp(text, "retroachievements") == 0);
+    const bool recomp = both || (n < sizeof text && std::strcmp(text, "recomp") == 0);
+    if (!retro && !recomp) Fatal("BOF3X_ACHIEVEMENTS must be none, retroachievements, recomp or both");
+    const std::string asked_by = std::string("BOF3X_ACHIEVEMENTS=") + text;
+    if (recomp) rl_ach_set_info(kCatalogId, BOF3X_VERSION_STR);   // before the library's start: its first line carries them
+    const int connected = retro ? StartRetro(asked_by.c_str()) : rl_ach_init("", nullptr, nullptr);
+    if (!recomp) return;
     BuildWatches();
     g_on = true;
-    Log("achieve     Recomp Achievements: %s (BOF3X_ACHIEVEMENTS=recomp, %s %s)",
+    Log("achieve     Recomp Achievements: %s (%s, %s %s)",
         connected ? "connected to RecompLauncher" : "not connected (no RecompLauncher session; RL_ACH_TEST is its test mode)",
-        kCatalogId, BOF3X_VERSION_STR);
+        asked_by.c_str(), kCatalogId, BOF3X_VERSION_STR);
     const char* cheat = CheatOn();
     if (cheat) {
         Log("achieve     %s is on", cheat);
@@ -730,12 +737,9 @@ void Achievements_Frame() {
             std::memcpy(block + kRankedFramesAt, &frames, 4);
         }
     }
-    if (g_ra) {
-        rl_ach_frame();   // the library's frame call runs the RetroAchievements rules too
-        Badges_Frame();   // an answer taken, the next badge asked for; never a wait
-    }
+    if (g_on || g_ra) rl_ach_frame();   // once a pass: the one call runs both services
+    if (g_ra) Badges_Frame();           // an answer taken, the next badge asked for; never a wait
     if (!g_on) return;
-    rl_ach_frame();
     if (++g_pass < kScanEvery) return;
     g_pass = 0;
     Scan(Cond_ByteFA == kDemoChapter ? Report::None : Report::Live);

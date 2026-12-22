@@ -89,8 +89,15 @@ enum class Preset { kRecommended, kShipped, kRepaired, kPlayStation, kPsp };
 // IDEAS I76: no achievements, RetroAchievements' PlayStation set (RA game
 // 11269, casual mode only - RA's policy of 2026-12-07), or Recomp
 // Achievements (RecompLauncher, this project's own list,
-// docs/achievements-draft.md). docs/retroachievements-feasibility.md 7.
-enum class Achievements { kNone, kRetro, kRecomp };
+// docs/achievements-draft.md). docs/retroachievements-feasibility.md 7. Or
+// both (the owner, 2026-12-22): two sets, each with its own unlocks.
+enum class Achievements { kNone, kRetro, kRecomp, kBoth };
+constexpr bool AchievementsHaveRetro(Achievements a) { return a == Achievements::kRetro || a == Achievements::kBoth; }
+constexpr bool AchievementsHaveRecomp(Achievements a) { return a == Achievements::kRecomp || a == Achievements::kBoth; }
+constexpr Achievements AchievementsOf(bool retro, bool recomp) {
+    return retro ? (recomp ? Achievements::kBoth : Achievements::kRetro)
+                 : (recomp ? Achievements::kRecomp : Achievements::kNone);
+}
 
 struct Config {
     std::string language = kLanguageOriginal;
@@ -328,13 +335,14 @@ struct Config {
     } cheats;
     // IDEAS I76 (docs/retroachievements-feasibility.md 7, the owner's call 1
     // of 2026-12-07): the one achievements setting, achievements=none |
-    // retroachievements | recomp (kAchievementsWords; Game Options,
+    // retroachievements | recomp | both (kAchievementsWords; Game Options,
     // Achievements). Any other value is dropped to none and said on stderr,
     // as preset= is. recomp goes to the game as BOF3X_ACHIEVEMENTS=recomp when
     // the choice can be used (ConfigApplyEnvironment); retroachievements goes
     // as BOF3X_ACHIEVEMENTS=retroachievements with BOF3X_RA_HASH and
     // BOF3X_RA_DIR when the choice can be used and the cache holds the
-    // disc's hash (ConfigRetroHash).
+    // disc's hash (ConfigRetroHash). both goes as BOF3X_ACHIEVEMENTS=both, or
+    // as the one of the two that can be used.
     Achievements achievements = Achievements::kNone;
     // The owner's call 1 of 2026-12-09: whether the player chose, that is,
     // the ini holds an achievements= key or the Achievements page was
@@ -691,7 +699,7 @@ SoloState ConfigSoloState(const Config& cfg, bool mode_ticked, const std::vector
 
 // IDEAS I76, the achievements setting (docs/retroachievements-feasibility.md 7):
 // achievements='s words in Achievements' order.
-inline constexpr const char* kAchievementsWords[] = {"none", "retroachievements", "recomp"};
+inline constexpr const char* kAchievementsWords[] = {"none", "retroachievements", "recomp", "both"};
 // Whether this release holds each service's client. Each is false until the
 // round that adds that client (rcheevos and the PS1-shaped memory view for
 // RetroAchievements; the rl_ach_* library for Recomp Achievements) sets it:
@@ -728,7 +736,8 @@ AchievementsState ConfigAchievementsState(const Config& cfg);
 Achievements ConfigAchievementsEffective(const Config& cfg, bool recomp_session,
                                          AchievementsClients clients = kAchievementsClients);
 // Whether ranked=1 can be used (the owner's calls 2 and 3 of 2026-12-09): the
-// box is on, and Recomp Achievements is the setting in use and can be used.
+// box is on, and Recomp Achievements is in the setting in use (alone or with
+// RetroAchievements) and can be used.
 // Then the launcher hands over BOF3X_RANKED=1 and no cheat.
 bool ConfigRankedUsable(const Config& cfg, bool recomp_session, AchievementsClients clients = kAchievementsClients);
 // Whether `sources` (a manifest's [[source]] builds) holds the US PlayStation

@@ -19917,7 +19917,9 @@ designed in rather than bolted on.
   kind, and no code that reads or writes bytes `+0x1042..+0x10AB` of the
   save block.
 - **New behaviour:** the Ranked option (the launcher's `ranked=1`, handed
-  over as `BOF3X_RANKED=1` with Recomp Achievements; off by default). With
+  over as `BOF3X_RANKED=1` with Recomp Achievements, alone or beside
+  RetroAchievements (`achievements=both`, the owner, 2026-12-22: Ranked takes
+  nothing from RetroAchievements' casual unlocks); off by default). With
   it on the launcher gives the game no cheat and shows the Cheats pages
   grey. **Amended 2026-12-09 (the owner's call):** it also gives the game
   neither of the two extras that change play (DIV-0179's blue skill name,
@@ -19979,7 +19981,7 @@ designed in rather than bolted on.
 - **Original behaviour:** the game shows its own picture and nothing over
   it; it has no achievements and no notice of anything outside the game.
 - **New behaviour:** with RetroAchievements on (the launcher's
-  `achievements=retroachievements`), each notice of its client is shown on
+  `achievements=retroachievements`, or `both` since 2026-12-22), each notice of its client is shown on
   the window for a few seconds: an unlock as a card (its badge, the title, the description, the points,
   "RetroAchievements"), the set's completion as a larger card, progress and
   challenges as small marks in a corner, and the rest (signed in, the set
@@ -20330,7 +20332,7 @@ designed in rather than bolted on.
   loads and Casual marks, and no "now playing" line: a RecompLauncher
   profile showed none (achievements-recomp.md 3e, before this entry).
 - **New behaviour:** with Recomp Achievements in use
-  (`BOF3X_ACHIEVEMENTS=recomp`), once a New Game or a load has put a game in
+  (`BOF3X_ACHIEVEMENTS=recomp` or `both`), once a New Game or a load has put a game in
   play, the game sends RecompLauncher a line of our own words through
   `rl_ach_presence`: `Chapter <n> - Ryu level <l>`, and ` - Ranked run` at
   its end in a ranked run (DIV-0255). `<n>` is the scenario chapter

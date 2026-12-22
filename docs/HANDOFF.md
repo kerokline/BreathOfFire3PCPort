@@ -331,7 +331,8 @@ without macOS, as the owner decided on 2026-12-07. The open issues are #109 (a r
      [`achievements-round.md`](achievements-round.md); what is built is in
      [`achievements-recomp.md`](achievements-recomp.md) (Recomp Achievements, Ranked, the boards) and
      [`retroachievements-feasibility.md`](retroachievements-feasibility.md) (RA). **In `main`:** the launcher's
-     `achievements=none|retroachievements|recomp` setting and Recomp Achievements' game side (PR #338); every address
+     `achievements=none|retroachievements|recomp` setting (and `both` since 2026-12-22, branch
+     `feat/achievements-both`: achievements-round.md 7) and Recomp Achievements' game side (PR #338); every address
      of RA's set 11269 paired to the PC, the RA choice open only for a US-disc build (PR #340); 160 event names, with
      `tools/achievements/list.json` held to them by `check_list.py` in CI, Ranked runs (DIV-0255) and four
      leaderboards (PRs #345, #346); Ranked turns off the extras that change play and the mods of more than text (PR

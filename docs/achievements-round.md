@@ -302,7 +302,7 @@ The places are found: every address of set 11269 has a PC answer
 | 10 | **The quicksave.** The library wants its state stored with a save state (`rl_ra_state_save` / `_load`) and `rl_ra_reset()` at a reset | The quicksave format gains a block; a quicksave from before has none. Read `quicksave.md` for where a new block goes |
 | 11 | **The wide image (I53)** moves memory | The reader is a table of ranges over symbols, not fixed PC numbers; check it against a moved image |
 | 12 | **Pause.** `rl_ra_idle()` about once a second while paused | Where our loop does not call `rl_ach_frame` (it calls it every pass today, paused or not: nothing to do unless that changes) |
-| 13 | **Both services in one build.** The setting runs one at a time; the library builds both in with `RL_ACH_RETROACHIEVEMENTS=ON` | The licence note (5a) was read for Recomp Achievements alone: read it again for this build. `THIRD_PARTY.md` section 9 gains rcheevos' `hash` part if it is new |
+| 13 | **Both services in one build.** The setting runs one at a time (until 2026-12-22: section 7); the library builds both in with `RL_ACH_RETROACHIEVEMENTS=ON` | The licence note (5a) was read for Recomp Achievements alone: read it again for this build. `THIRD_PARTY.md` section 9 gains rcheevos' `hash` part if it is new |
 | 14 | **RA's hardcore page** was not read; hardcore is closed to recomps | Read it once, so nothing built now has to be undone later. No hardcore work |
 | 15 | **The credit.** "Powered by RetroAchievements (retroachievements.org)" where it is used | The launcher's Achievements page and the README |
 
@@ -968,3 +968,44 @@ in the owner's play.
 
 Not in this round: the PSP-only tiers (the draft's second list), RA's
 hardcore, a PC-only RA set, segment boards.
+
+## 7. Both services at once (2026-12-22)
+
+**The owner's calls, 2026-12-22.** The launcher's three radio buttons become
+boxes: RetroAchievements and Recomp Achievements, one or both, and "No
+achievements" above them, which greys the two. Two pop-ups for one moment are
+wanted: they are two sets, not one shared one. Ranked stays as it is, for it
+breaks nothing of RetroAchievements'. If RetroAchievements opens a hardcore
+mode to ports, its restrictions and Ranked's should become one rule, if they
+can. Android waits (its build has no RetroAchievements part).
+
+**What started it.** PrimeRecomp (`gminustwo/primerecomp`, read at
+`6e4b0094`) sends its own local achievements to RetroAchievements: its game
+finds a milestone, and a table gives the id of the set's achievement. It has no
+Recomp Achievements. That road was not taken: here RetroAchievements' own
+rules decide, over the memory view (section 4), and the two lists differ (92
+rows and 100).
+
+**How it works.** The library is made for it: `rl_ach_init` starts once, with
+the console and the memory reader that RetroAchievements needs, and one
+`rl_ach_frame` a pass runs both services. `BOF3X_ACHIEVEMENTS=both` turns on
+the two parts, which share nothing else. The one difference for RecompLauncher
+is the library's first line, which then says `"console":"psx","memory":true`
+in place of no console and no memory. In the launcher, `achievements=both`
+goes as the one service that can be used when the other cannot (no US disc's
+hash, or no RecompLauncher), with a stderr line. An older launcher reads the
+word as `none`.
+
+**Seen (Windows, 2026-12-22).**
+
+| Check | Result |
+|---|---|
+| `config_tests` | The word read and written, the hand-over in the four cases (both, each alone, none), Ranked with `both`: 6,004 checks, 0 failures |
+| The library alone, a pretend RetroAchievements server and a pretend RecompLauncher | One frame call sent the unlock to the first and the event to the second; neither got anything of the other's |
+| The 64-bit game, started by the launcher with `achievements=both`, RetroAchievements signed out, a pretend RecompLauncher, `balioAndSunder_2` | Both parts on; the load's nine earlier events, `gene_0` and `fight_won_16` reached the pretend RecompLauncher. An earlier run failed at frame 17,959: the owner was at the computer and it stuck in a menu |
+| The launcher's page, `--check` | Pictures with both, none, and no RecompLauncher; eight cases saved as asked, and a box under "No achievements" cannot be set |
+| Both Windows builds | Build |
+
+**Not done:** a signed-in RetroAchievements session with both on; the real
+RecompLauncher with the first line that says `memory`; the two pop-ups on
+screen at once, and whether they cover each other; Linux and macOS.

@@ -359,8 +359,8 @@ void ConfigLoad(const std::string& text, Config& cfg, std::string& error) {
                 }
             if (!known) {
                 cfg.achievements = Achievements::kNone;
-                std::fprintf(stderr, "bof3x-launcher: bof3x.ini's achievements=%s is not none, retroachievements or "
-                             "recomp; achievements are off\n", value.c_str());
+                std::fprintf(stderr, "bof3x-launcher: bof3x.ini's achievements=%s is not none, retroachievements, "
+                             "recomp or both; achievements are off\n", value.c_str());
             }
         } else if (key == "ranked") {  // the owner's call 2 of 2026-12-09
             if (value == "0") cfg.ranked = false;
@@ -591,8 +591,9 @@ std::string ConfigText(const Config& cfg) {
     out += "cheat.faerie=" + std::to_string(cfg.cheats.faerie) + "\r\n";
     out += "# achievements (Game Options, Achievements; IDEAS I76): none | retroachievements (the PlayStation set,\r\n";
     out += "# casual mode, with your RetroAchievements account; needs the USA PlayStation disc among the sources) |\r\n";
-    out += "# recomp (Recomp Achievements; start the game from RecompLauncher). Sign in to RetroAchievements\r\n";
-    out += "# on the Achievements page: the password is not kept\r\n";
+    out += "# recomp (Recomp Achievements; start the game from RecompLauncher) | both (the two at the same time;\r\n";
+    out += "# if one cannot be used, the other alone). Sign in to RetroAchievements on the Achievements page:\r\n";
+    out += "# the password is not kept\r\n";
     // The owner's call 1 of 2026-12-09: only a choice is written, so that a
     // start outside RecompLauncher does not fix the default to none.
     if (cfg.achievements_chosen)
@@ -601,7 +602,7 @@ std::string ConfigText(const Config& cfg) {
         out += "# achievements= not chosen yet: the default (recomp when RecompLauncher starts the launcher, else none)\r\n";
     out += "# ranked (Game Options, Achievements, Ranked run): 1 turns off all cheats, unlearned_blue, desert_faerie\r\n";
     out += "# and each mod that changes more than text (their lines stay as they are) and makes a new game a ranked\r\n";
-    out += "# run, only while achievements is recomp and can be used | 0\r\n";
+    out += "# run, only while achievements is recomp or both and Recomp Achievements can be used | 0\r\n";
     out += std::string("ranked=") + (cfg.ranked ? "1" : "0") + "\r\n";
     out += "# notices (Game Options, Achievements, Configure..., Show notices): where the game shows a notice during play (an\r\n";
     out += "# unlock, a message from RetroAchievements): bottom-left | bottom-right | top-left | top-right | off\r\n";
@@ -725,34 +726,38 @@ void ConfigApplyEnvironment(const std::wstring& game_dir, const Config& cfg, boo
     // An environment's BOF3X_ACHIEVEMENTS wins, as for every key. The setting
     // is the one in use (ConfigAchievementsEffective, the owner's call 1 of
     // 2026-12-09): with no achievements= line, recomp under RecompLauncher.
+    // both (the owner, 2026-12-22): each service stands on its own, so the one
+    // that cannot be used is said and left out, and the other goes alone.
     const bool recomp_session = bof3::os::GetEnvW(L"RL_SESSION", nullptr, 0) > 0;
     const Achievements achievements = ConfigAchievementsEffective(cfg, recomp_session);
     const bool achievements_env = bof3::os::GetEnvW(L"BOF3X_ACHIEVEMENTS", nullptr, 0) > 0;
     if (!achievements_env && achievements != Achievements::kNone) {
         const AchievementsState s = ConfigAchievementsState(cfg);
-        const bool retro = achievements == Achievements::kRetro;
+        const char* const word = kAchievementsWords[static_cast<int>(achievements)];
+        const auto not_given = [&](const char* service, const std::wstring& why) {
+            std::fprintf(stderr, "bof3x-launcher: bof3x.ini's achievements=%s: %s is not given to the game: %s\n", word,
+                         service, ConfigToUtf8(why).c_str());
+        };
         std::string disc;   // RetroAchievements' hash of the player's own US disc
-        std::wstring disc_why;
-        if (retro && s.retro_enabled) disc = ConfigRetroHash(cfg, &disc_why);
-        if (!retro && s.recomp_enabled) {
-            SetEnv("BOF3X_ACHIEVEMENTS", "recomp");
-        } else if (retro && !disc.empty()) {
+        if (AchievementsHaveRetro(achievements)) {
+            std::wstring why = s.retro_why;
+            if (s.retro_enabled) disc = ConfigRetroHash(cfg, &why);
+            if (disc.empty()) not_given("RetroAchievements", why);
+        }
+        const bool recomp = AchievementsHaveRecomp(achievements) && s.recomp_enabled;
+        if (AchievementsHaveRecomp(achievements) && !recomp) not_given("Recomp Achievements", s.recomp_why);
+        const Achievements given = AchievementsOf(!disc.empty(), recomp);
+        if (given != Achievements::kNone) SetEnv("BOF3X_ACHIEVEMENTS", kAchievementsWords[static_cast<int>(given)]);
+        if (!disc.empty()) {
             // RetroAchievements: the game's library names the game by the
             // hash of the player's own disc, worked out at setup, and keeps
             // the sign-in in the home (never in the game folder, which
             // RecompLauncher's cloud copies). An environment's own
             // BOF3X_RA_HASH, BOF3X_RA_DISC or BOF3X_RA_DIR wins.
-            SetEnv("BOF3X_ACHIEVEMENTS", "retroachievements");
             if (bof3::os::GetEnvW(L"BOF3X_RA_HASH", nullptr, 0) == 0 && bof3::os::GetEnvW(L"BOF3X_RA_DISC", nullptr, 0) == 0)
                 SetEnv("BOF3X_RA_HASH", disc.c_str());
             if (bof3::os::GetEnvW(L"BOF3X_RA_DIR", nullptr, 0) == 0) SetEnvW(L"BOF3X_RA_DIR", HomeDir().c_str());
-        } else if (retro && s.retro_enabled) {
-            std::fprintf(stderr, "bof3x-launcher: bof3x.ini's achievements=retroachievements is not given to the game: %s\n",
-                         ConfigToUtf8(disc_why).c_str());
-        } else
-            std::fprintf(stderr, "bof3x-launcher: bof3x.ini's achievements=%s is not given to the game: %s\n",
-                         kAchievementsWords[static_cast<int>(achievements)],
-                         ConfigToUtf8(retro ? s.retro_why : s.recomp_why).c_str());
+        }
     }
     // The owner's calls 2 and 3 of 2026-12-09: ranked=1 goes to the game as
     // BOF3X_RANKED=1, and holds back every cheat below, only while the
@@ -763,7 +768,7 @@ void ConfigApplyEnvironment(const std::wstring& game_dir, const Config& cfg, boo
     if (cfg.ranked) {
         char env_ach[32];
         const std::uint32_t n = bof3::os::GetEnv("BOF3X_ACHIEVEMENTS", env_ach, sizeof env_ach);
-        const bool env_recomp = !achievements_env || (n > 0 && n < sizeof env_ach && std::string(env_ach) == "recomp");
+        const bool env_recomp = !achievements_env || (n > 0 && n < sizeof env_ach && (std::string(env_ach) == "recomp" || std::string(env_ach) == "both"));
         ranked = ConfigRankedUsable(cfg, recomp_session) && env_recomp;
         if (!ranked)
             std::fprintf(stderr, "bof3x-launcher: bof3x.ini's ranked=1 is not given to the game: Ranked needs Recomp "
@@ -1706,7 +1711,7 @@ bool ConfigRankedUsable(const Config& cfg, bool recomp_session, AchievementsClie
     // Recomp Achievements can be used exactly when ConfigAchievementsState says
     // so: its client is in the release and RecompLauncher started the launcher.
     return cfg.ranked && clients.recomp && recomp_session &&
-           ConfigAchievementsEffective(cfg, recomp_session, clients) == Achievements::kRecomp;
+           AchievementsHaveRecomp(ConfigAchievementsEffective(cfg, recomp_session, clients));
 }
 
 std::vector<std::string> ConfigCodeNamesKnown() {
