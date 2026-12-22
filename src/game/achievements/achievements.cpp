@@ -114,7 +114,16 @@ const char* CheatOn() {
     if (Cheats_ZennyMultiplier() != 1) return "BOF3X_ZENNY";
     if (Cheats_PilferRollMask() == 0 || Cheats_StealRollMask() == 0) return "BOF3X_STEAL";
     if (Cheats_EnemyInfoShown()) return "BOF3X_ENEMY_INFO";
-    if (Cheats_MinigameNoFail()) return "BOF3X_NO_FAIL";
+    if (Cheats_AnyMinigameNoFail()) return "BOF3X_NO_FAIL";
+    if (Cheats_ZigOneHit()) return "BOF3X_ZIG";
+    if (Cheats_TideNoLimit()) return "BOF3X_TIDE";
+    if (Cheats_EngineNoStall()) return "BOF3X_ENGINE";
+    if (Cheats_NoRandomBattles()) return "BOF3X_NO_BATTLES";
+    if (Cheats_ItemsKept()) return "BOF3X_KEEP_ITEMS";
+    if (Cheats_MastersTeachNow()) return "BOF3X_MASTERS";
+    if (Cheats_HpKeptAsked()) return "BOF3X_KEEP_HP";
+    if (Cheats_ApKept()) return "BOF3X_KEEP_AP";
+    if (Cheats_AnyTriggerUsed()) return "a triggered cheat";
     if (Cheats_LearnAlways()) return "BOF3X_LEARN";
     if (Cheats_FaerieSpeed() != 1) return "BOF3X_FAERIE";
     return nullptr;
@@ -689,7 +698,7 @@ void Achievements_CheatChanged() {
     if (g_ranked) Fatal("achievements: a cheat changed in a session that can make ranked runs");
     const char* cheat = CheatOn();
     if (!cheat) return;
-    Log("achieve     %s is on (the options pages)", cheat);
+    Log("achieve     %s is on (changed during play)", cheat);
     SayCasual("cheats");
 }
 

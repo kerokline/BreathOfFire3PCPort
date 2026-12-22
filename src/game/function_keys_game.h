@@ -12,8 +12,9 @@ namespace bof3 {
 // the text (f1..f12 or none; any other value stops the game, as before), then
 // BOF3X_FKEYS's items over it (input/function_keys.h FnParse; an item it does
 // not understand is a log line and left out). Under an input recipe
-// (BOF3X_INPUT) or the recorder (BOF3X_RECORD) BOF3X_FKEYS is not read - the
-// recipes name the default keys - and a line says so. InjectAll calls it after
+// (BOF3X_INPUT) or the recorder (BOF3X_RECORD) only the triggered cheats' keys
+// are read from BOF3X_FKEYS (DIV-0275) - for the rest the recipes name the
+// default keys - and a line says so. InjectAll calls it after
 // MsgBox_ArmAfterBinds; the lookups below call it too, so a host that skips
 // InjectAll's order still reads it before the first key.
 void FunctionKeys_Load();

@@ -1,5 +1,4 @@
-// Mods, Extras, Page 2: New Game's two screens, and under them the desert map's
-// faerie village entrance (page_extras.cpp, ExtrasFaerieGroup) (launcher.rc IDD_PAGE_EXTRA2;
+// Mods, Extras, Page 2: New Game's two screens (launcher.rc IDD_PAGE_EXTRA2;
 // docs/new-game-round.md 5 and 4c-LT). config_dialog.cpp's NewGameRefresh,
 // NewGamePopulate and ApplyPages' ConfigNewGameOffEdit, less the windows. The
 // texts are the Win32 page's, word for word.
@@ -94,8 +93,6 @@ void NewGamePage(Pages& p) {
     Size(Dx(324));
     Label(b.why.c_str());
     GroupEnd();
-
-    ExtrasFaerieGroup(p, Dy(118));
 }
 
 }  // namespace bof3x::ui

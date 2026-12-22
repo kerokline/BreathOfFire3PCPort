@@ -47,6 +47,7 @@ SUM_AT = 0x70
 CHAPTER_ROWS = 0x5B0
 STORY = 0x650
 SAVED = 0x30    # 0x903A10: a saved party, two lists of three ids (Scena13_SaveParty7)
+KEY_ITEMS = 0xB74  # 0x904554: the key items' ids, 32 bytes
 PARTY = 0x682   # 0x904062 / 0x904065: the two party lists the load joins from
 PARTY_SET = 0x74C  # 0x90412C AreaW0b_PartySet: which members' sprites the load brings in
 
@@ -120,6 +121,14 @@ CRAFTS = {
                        'there arms run 3 (Scena01_Scene03): the camera out to 0xA00 and back'),
     # The boss sweep's pre-fight states (docs/boss-sweep.md "Step 2", docs/boss-fights.md): each the run and
     # step before the scene's own Field_StartEventBattle, in the fight's area.
+    'tide': dict(donor='overheatAndDeepSea', chapter=11, state=2, run=0, step=0, area=0x68, flags=1,
+                 x=0x420000, z=0x420000, key=0xA,
+                 why='area 104, the race against the tides, at area 121\'s link into it, with key item 0xA '
+                     '(without it Area104_Init sends the boat back)'),
+    'bf27': dict(donor='preBeyd', chapter=6, state=2, run=9, step=5, area=0x5C, flags=0x89,
+                 x=0x180000, z=0x3D0000, cset=[0x1D], counters=[0xF, 0, 4, 0],
+                 why='fight 27 (Beyd against Zig, 0x1B): Scena06_Run09 at step 5 with counter 0 at 0xF, as '
+                     'Run09Enter and the area\'s field script leave it (scena_06_3.cpp)'),
     'bf54': dict(donor='radiationRoom', chapter=9, state=2, run=9, step=0, area=0x77, flags=1,
                  x=0xA0000, z=0x28000, cset=[0x16], cclr=[0x1E],
                  why='fight 54 (Shroom): Scena09_Run9 from step 0 in area 119, as Scena09_StepHook starts it '
@@ -273,6 +282,11 @@ def make(name, out_dir, donor_dir):
         flag(b, STORY, n, True)
     for n in c.get('sclr', []):
         flag(b, STORY, n, False)
+    if 'key' in c:
+        # A key item in the first free slot of the 32 (0x904554, KeyItem_Has).
+        keys = b[KEY_ITEMS:KEY_ITEMS + 32]
+        if c['key'] not in keys:
+            b[KEY_ITEMS + keys.index(0)] = c['key']
     if isinstance(c.get('party'), list):
         # Both party lists set to the given member ids (names/characters.toml in the sibling: Garr 2,
         # Rei 4; adult Ryu 7), padded with 0xFF.

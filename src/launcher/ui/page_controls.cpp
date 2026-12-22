@@ -16,7 +16,8 @@
 // cell takes its key.
 //
 // The Function keys page: one row an action, a key cell and a pad cell, the
-// same capture. Nothing is taken from another cell: a key or pad input that
+// same capture; the triggered cheats' rows (the table's last, DIV-0275) are on
+// the Cheats pages, and that page's Defaults leaves them. Nothing is taken from another cell: a key or pad input that
 // does two or more things is allowed, and every cell that holds it has red
 // text, on all three pages (input::FnRedCells).
 //
@@ -217,6 +218,23 @@ void Ask(Pages& p, Asker asker, int row, int slot, bool key_cell, const std::str
     CaptureBegin(b.pad_layout);
 }
 
+// A row of the function keys' table: the action's name, its key cell and its
+// pad cell; the cells grey with `why` when that is not null.
+void FnRow(Pages& p, int a, float y, const char* why) {
+    Boxes& b = g_boxes;
+    const input::FnActionInfo& info = input::FnActions()[a];
+    Place(Dx(7), Dy(y + 2));
+    if (why) Grey(why);
+    Label(info.label);
+    const std::string key = std::string("fkey-") + info.name, pad = std::string("fpad-") + info.name;
+    if (why) Grey(why);
+    if (Cell(KeyText(b.fk.key[a]), key, b.red_fk[a], Dx(150), Dy(y), Dx(54), Dy(12.5f)))
+        Ask(p, Asker::kFn, a, 0, true, key);
+    if (why) Grey(why);
+    if (Cell(PadText(b.fk.pad[a]), pad, b.red_fp[a], Dx(207), Dy(y), Dx(80), Dy(12.5f)))
+        Ask(p, Asker::kFn, a, 0, false, pad);
+}
+
 // One binding page's rows, `first` to `last`, and its column titles, in the
 // Bindings box (`rows` of them, 17 dialog units apart from y 27).
 void BindingRows(Pages& p, int first, int last, float box_h) {
@@ -349,18 +367,11 @@ void FnKeysPage(Pages& p) {
     Label("Keyboard");
     Place(Dx(207), Dy(11));
     Label("Pad");
-    for (int a = 0; a < input::kFnActionCount; ++a) {
-        const input::FnActionInfo& info = input::FnActions()[a];
+    for (int a = 0; a < input::kFnKeysPageCount; ++a) {
         const float y = 21 + 13 * static_cast<float>(a);
-        Place(Dx(7), Dy(y + 2));
-        Label(info.label);
-        const std::string key = std::string("fkey-") + info.name, pad = std::string("fpad-") + info.name;
-        if (Cell(KeyText(b.fk.key[a]), key, b.red_fk[a], Dx(150), Dy(y), Dx(54), Dy(12.5f)))
-            Ask(p, Asker::kFn, a, 0, true, key);
-        if (Cell(PadText(b.fk.pad[a]), pad, b.red_fp[a], Dx(207), Dy(y), Dx(80), Dy(12.5f)))
-            Ask(p, Asker::kFn, a, 0, false, pad);
+        FnRow(p, a, y, nullptr);
         Place(Dx(290), Dy(y + 2));
-        Label(info.note);
+        Label(input::FnActions()[a].note);
     }
     GroupEnd();
     Place(Dx(7), Dy(155));
@@ -370,9 +381,26 @@ void FnKeysPage(Pages& p) {
     Place(Dx(289), Dy(164));
     Size(Dx(52), 23);
     if (Button("Defaults##fkeys")) {   // this page's table only, as each page's Defaults
-        b.fk = input::FnBindings::Defaults();
+        const input::FnBindings to = input::FnBindings::Defaults();
+        for (int a = 0; a < input::kFnKeysPageCount; ++a) {
+            b.fk.key[a] = to.key[a];
+            b.fk.pad[a] = to.pad[a];
+        }
         b.fk_touched = true;
     }
+}
+
+void CheatKeyRow(Pages& p, int action, float y, const char* why) {
+    RedRefresh();
+    FnRow(p, action, y, why);
+}
+
+bool CheatKeySet(int action) { return g_boxes.fk.key[action] >= 0 || g_boxes.fk.pad[action] >= 0; }
+
+void CheatKeysClear() {
+    Boxes& b = g_boxes;
+    for (int a = input::kFnKeysPageCount; a < input::kFnActionCount; ++a) b.fk.key[a] = b.fk.pad[a] = -1;
+    b.fk_touched = true;
 }
 
 // The capture (CaptureProc), in a box the size of the Win32 window.

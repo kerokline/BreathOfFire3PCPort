@@ -161,7 +161,7 @@ struct Config {
     // its battle banner in blue. unlearned_blue=0|1 -> BOF3X_UNLEARNED_BLUE;
     // any other value is dropped to the default (0, the original's white).
     bool unlearned_blue = false;
-    // DIV-0204 (Mods, Extras): a second faerie village entrance on the desert
+    // DIV-0204 (Game Options, Cheats, Faerie village): a second faerie village entrance on the desert
     // map. desert_faerie=0|1 -> BOF3X_DESERT_FAERIE; any other value is
     // dropped to the default (0, the original's map).
     bool desert_faerie = false;
@@ -322,7 +322,8 @@ struct Config {
     // (docs/cheats.md). The multipliers, 0..10, go out as BOF3X_EXP /
     // BOF3X_ZENNY when not 1; the steal switch as BOF3X_STEAL=1 when on; the
     // enemy-information switch as BOF3X_ENEMY_INFO=1 when on; the no-fail
-    // switch (DIV-0188, the minigames) as BOF3X_NO_FAIL=1 when on; the learn
+    // switch (DIV-0188, a bit for each minigame: common/minigames.h) as
+    // BOF3X_NO_FAIL=<minigames> when any is on; the Zig switch (DIV-0267) as BOF3X_ZIG=1; the learn
     // switch (DIV-0226, an enemy's skill always learned) as BOF3X_LEARN=1; the
     // faerie village's speed (DIV-0243), 0..10, as BOF3X_FAERIE when not 1.
     struct Cheats {
@@ -330,7 +331,15 @@ struct Config {
         int faerie = 1;
         bool steal = false;
         bool enemy_info = false;
-        bool no_fail = false;
+        unsigned no_fail = 0;
+        bool zig = false;
+        bool tide = false;     // DIV-0268, BOF3X_TIDE=1
+        bool engine = false;   // DIV-0269, BOF3X_ENGINE=1
+        bool no_battles = false;   // DIV-0270, BOF3X_NO_BATTLES=1
+        bool keep_items = false;   // DIV-0271, BOF3X_KEEP_ITEMS=1
+        bool masters = false;      // DIV-0272, BOF3X_MASTERS=1
+        bool keep_hp = false;      // DIV-0273, BOF3X_KEEP_HP=1
+        bool keep_ap = false;      // DIV-0274, BOF3X_KEEP_AP=1
         bool learn = false;
     } cheats;
     // IDEAS I76 (docs/retroachievements-feasibility.md 7, the owner's call 1

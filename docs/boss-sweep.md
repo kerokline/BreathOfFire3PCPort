@@ -316,7 +316,9 @@ frame by frame; the others at 568 by the 10-frame probe). The donor is
   14, 15, 17..22, 25..27, 30, 31, 33, 34, 36, 37, 49, 51, 52, 53. Each has
   its state in [`boss-fights.md`](boss-fights.md); 25..27 and 36 (and 32)
   have no starter in chapter code (a field script's op F6), so their crafts
-  would start at the run's first step in the area.
+  would start at the run's first step in the area. **27 is reached since
+  2026-12-22** by the craft `bf27` ([`cheats.md`](cheats.md) section 10);
+  its starter is `Scena06_Run09` step 5.
 - **Reached by an owner's route already**: 1 (`battle_commands`), 2
   (`cutsceneAndNue`), 7 (`whelpBoss`), 8 (`bossAndFlash`), 12
   (`ropeAndAmalgam`), 13 / 16 (`balioAndSunder_1` / `_2`), 23 / 24

@@ -1,4 +1,5 @@
 // Moved here by tools/move_funcs.py from rest_2d.cpp (docs/source-layout-round.md).
+#include "game/cheats.h"
 #include "game/menu/master_quit.h"
 
 #include <cstdint>
@@ -335,6 +336,10 @@ extern "C" void __cdecl MasterGrant_Step0Open(void) {
 // 0x904088 is clear and that AbilityList_Add(ability, member, 0, 0) takes -
 // the name, the ability's record's first 16 bytes into Text_Records + 0x20,
 // the bit set, message 0xE. The step on in every case.
+//
+// DIVERGENCE DIV-0272: under BOF3X_MASTERS=1 no levels are asked for: the next
+// pair is taught whatever its level, one a talk. A pair of level 99 is the
+// table's filler (its ability 0xFF) and is never taught.
 extern "C" void __cdecl MasterGrant_Step1Member(void) {
     if (Field_Request == 2) return;
     const unsigned char member = CursorMember();
@@ -345,7 +350,7 @@ extern "C" void __cdecl MasterGrant_Step1Member(void) {
         const auto gained = static_cast<unsigned char>(move_script::At(record)[0xA] - move_script::At(record)[0x88]);
         const unsigned which = static_cast<unsigned>(master) - 0xB;
         if (which <= 3) {
-            if (gained >= 3) {
+            if (gained >= 3 || Cheats_MastersTeachNow()) {
                 if (which == 1) {
                     if (SH_CALL(Flags_Test)(move_script::At(::bof3::Img(Cond_Flags_addr) + 0xa0), 0x6C) == 0 && SH_CALL(Inventory_Add)(3, 0x16, 1) != 0) {
                         SH_CALL(Flags_Set)(move_script::At(::bof3::Img(Cond_Flags_addr) + 0xa0), 0x6C);
@@ -364,7 +369,7 @@ extern "C" void __cdecl MasterGrant_Step1Member(void) {
         } else {
             for (unsigned i = 0; i < 6; ++i) {
                 const U pair = ::bof3::Img(rest_2d::at::kMasterSkills.v) + 2 * (6u * AreaW0c_TailSub + i);
-                if (BRest2d(pair) > gained) continue;
+                if (BRest2d(pair) > gained && (!Cheats_MastersTeachNow() || BRest2d(pair) == 99)) continue;
                 const unsigned char ability = BRest2d(pair + 1);
                 const U bit = 1u << (ability & 0x1F);
                 if (static_cast<U>(Long(move_script::At(::bof3::Img(Cond_Flags_addr) + 0xf8 + 4u * (ability >> 5)))) & bit) continue;
@@ -443,6 +448,7 @@ void MasterQuit_Inject() {
     BOF3_INJECT(MasterGrant_ByStep);
     BOF3_INJECT(MasterGrant_Step0Open);
     BOF3_INJECT(MasterGrant_Step1Member);
+    Cheats_Need(Cheats_MastersTeachNow(), bof3::addr::MasterGrant_Step1Member, "BOF3X_MASTERS", "MasterGrant_Step1Member");
     BOF3_INJECT(MasterScreen_NameToText);
     BOF3_INJECT(MasterGrant_Step2Next);
     BOF3_INJECT(MasterScreen_State6Leave);

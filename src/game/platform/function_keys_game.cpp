@@ -62,8 +62,13 @@ void FunctionKeys_Load() {
     if (n > 0) {
         const bool harness = os::GetEnv("BOF3X_INPUT", nullptr, 0) > 0 || os::GetEnv("BOF3X_RECORD", nullptr, 0) > 0;
         if (harness) {
-            Log("fkeys       BOF3X_FKEYS not read: an input recipe (BOF3X_INPUT) or the recorder (BOF3X_RECORD) "
-                "names the default keys, so the default layout stays");
+            // The triggered cheats' keys alone (DIV-0275): no default names them,
+            // so a recipe that presses one is a recipe made for it.
+            in::FnBindings asked = in::FnBindings::Defaults();
+            if (n < sizeof text) in::FnParse(text, ',', asked, nullptr);
+            for (int i = in::kFnKeysPageCount; i < in::kFnActionCount; ++i) g_table.key[i] = asked.key[i];
+            Log("fkeys       BOF3X_FKEYS not read, less the triggered cheats' keys: an input recipe (BOF3X_INPUT) or "
+                "the recorder (BOF3X_RECORD) names the default keys, so the default layout stays");
         } else if (n >= sizeof text) {
             Log("fkeys       BOF3X_FKEYS is %u characters, over %u: not read, the default layout stays", n,
                 static_cast<unsigned>(sizeof text - 1));

@@ -1,4 +1,5 @@
 // Moved here by tools/move_funcs.py from battle_e3.cpp, battle_obj_states.cpp, battle_windows.cpp (docs/source-layout-round.md).
+#include "game/cheats.h"
 #include "game/battle/battle_obj.h"
 
 #include <cstdint>
@@ -1125,11 +1126,16 @@ extern "C" void __cdecl BattleObj_HpDispatch(void) { Run("BattleObj_HpDispatch",
 // Sound_PlayById(0x206) for negative, +0x98 -= +0x128, and at most +0xA0.
 // Then +0x12C bit 0: Battle_SetDamagePopup(+0x128, +5); bit 1: 0x453EB0(+0x12A,
 // +5) (BE6's); BattleObj_ScriptTick; +3 up by one.
+//
+// DIVERGENCE DIV-0273: under BOF3X_KEEP_HP=1 a loss takes nothing: the hit's
+// cue and the popup, the HP as it was.
 extern "C" void __cdecl BattleObj_HpApply(void) {
     unsigned char* f = F();
     records::PartyMember* member_f = rv::As<records::PartyMember>(f);
     const int change = member_f->hp_change;
-    if (static_cast<int>(member_f->hp) <= change) {
+    if (change > 0 && Cheats_HpKept()) {
+        BH_CALL(Battle_PlayActorCue)(0);
+    } else if (static_cast<int>(member_f->hp) <= change) {
         member_f->status = 0x4000;
         rv::As<records::PartyMember>(F())->hp = 0;
         BH_CALL(Battle_PlayActorCue)(1);
@@ -1477,6 +1483,7 @@ void BattleObj_Inject() {
     BOF3_INJECT(BattleObj_FallTaskWait);
     BOF3_INJECT(BattleObj_HpDispatch);
     BOF3_INJECT(BattleObj_HpApply);
+    Cheats_Need(Cheats_HpKeptAsked(), bof3::addr::BattleObj_HpApply, "BOF3X_KEEP_HP", "BattleObj_HpApply");
     BOF3_INJECT(BattleObj_HpEnd);
     BOF3_INJECT(BattleObj_StateCast);
     BOF3_INJECT(BattleObj_CastStart);

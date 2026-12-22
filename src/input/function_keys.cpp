@@ -23,6 +23,8 @@ constexpr FnActionInfo kActions[kFnActionCount] = {
     {FnAction::kPause, "pause", 0x43, "Pause (twice: go to the title)", "Title: exit"},  // F9, Capcom's; Escape always
     {FnAction::kPicture, "picture", 0x57, "Save the picture to a file", "For tests"},    // F11, tooling
     {FnAction::kSaveWrite, "save_write", 0x58, "Save in the first save slot", "Capcom's key"},   // F12, Capcom's
+    {FnAction::kCheatRefill, "cheat_refill", -1, "Restore the party's HP and AP", ""},    // no key, DIV-0275
+    {FnAction::kCheatFish, "cheat_fish", -1, "Catch the fish on the line", ""},           // no key, DIV-0275
 };
 
 std::string Lower(const std::string& s) {
@@ -45,7 +47,7 @@ const FnActionInfo* FnActions() { return kActions; }
 const FnAction kFnOrder[kFnActionCount] = {
     FnAction::kQuickMenu, FnAction::kPause, FnAction::kWindow, FnAction::kRows, FnAction::kQuicksave,
     FnAction::kQuickload, FnAction::kSaveWrite, FnAction::kPicture, FnAction::kSpeed,
-    FnAction::kAutoText,
+    FnAction::kAutoText, FnAction::kCheatRefill, FnAction::kCheatFish,
 };
 
 int FnActionFromName(const std::string& name) {

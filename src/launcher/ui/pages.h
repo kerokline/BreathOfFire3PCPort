@@ -60,7 +60,9 @@ struct Pages {
     bool satpixie_open = false;
     // Achievements' Configure...: the RetroAchievements account is shown in place of the tabs' page.
     bool retro_open = false;
-    // A Controls cell was used: the bind capture is shown in place of the tabs' page.
+    // Cheats' Configure...: that group of cheats (page_cheats.cpp's kGroups) is shown in place of the tabs' page; -1: none.
+    int cheats_open = -1;
+    // A Controls cell or a triggered cheat's was used: the bind capture is shown in place of the page it is on.
     bool capture_open = false;
     // The Sources page (stage P4) is shown in place of the title page or the
     // tabs' page, from Data's Sources... or before the window (main.cpp: a
@@ -122,7 +124,6 @@ void GraphicsPage(Pages& p);
 void ExtrasOpen(Pages& p);
 void ExtrasApply(Pages& p);
 void ExtrasPage(Pages& p);
-void ExtrasFaerieGroup(Pages& p, float y);   // the desert entrance's box, on Page 2 under New Game's
 // Mods, Extras, Page 2: New Game's two screens (page_newgame.cpp).
 void NewGameOpen(Pages& p);
 void NewGameApply(Pages& p);
@@ -135,12 +136,12 @@ void MusicPage(Pages& p);
 void VersionsOpen(Pages& p);
 void VersionsApply(Pages& p);
 void VersionsPage(Pages& p);
-// Game Options, Cheats, three pages (page_cheats.cpp); grey while Pages::ranked_on.
+// Game Options, Cheats: the groups' rows, and the group that Pages::cheats_open
+// names (page_cheats.cpp); the cheats are grey while Pages::ranked_on.
 void CheatsOpen(Pages& p);
 void CheatsApply(Pages& p);
-void CheatsPage1(Pages& p);
-void CheatsPage2(Pages& p);
-void CheatsPage3(Pages& p);
+void CheatsPage(Pages& p);
+void CheatsGroupPage(Pages& p);
 // Game Options, Game Modes: the solo character (page_solo.cpp).
 void SoloOpen(Pages& p);
 void SoloApply(Pages& p);
@@ -166,6 +167,14 @@ void ControlsApply(Pages& p);
 void ControlsPage1(Pages& p);
 void ControlsPage2(Pages& p);
 void FnKeysPage(Pages& p);
+// The triggered cheats' cells (DIV-0275), for page_cheats.cpp: the row of
+// action `action` (an input::FnAction's number), `y` dialog units down its
+// group, grey with `why` when that is not null; whether it has a key or a pad
+// input; and every one of them cleared. They are the function keys' table's,
+// so ControlsApply writes them.
+void CheatKeyRow(Pages& p, int action, float y, const char* why);
+bool CheatKeySet(int action);
+void CheatKeysClear();
 void CapturePage(Pages& p);
 // The key the Function keys page gives the window action, as the page shows
 // it now (a key number, -1 for none): the Settings page's Display box names it

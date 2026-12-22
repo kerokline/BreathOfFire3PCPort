@@ -74,7 +74,7 @@ bool g_parch_stocked = false;
 // `record` is the shop's record, ShopMode_Begin's ShopStates2_ShopList.
 void ParchShisuStock(shop_states::U shop, unsigned char* record) {
     if (shop != kParchItemShop) return;
-    const bool want = Cheats_MinigameNoFail() && Game_AreaNumber == kParchArea;
+    const bool want = Cheats_MinigameNoFail(bof3x::Minigame::kShisu) && Game_AreaNumber == kParchArea;
     if (want == g_parch_stocked) return;
     if (want) {
         if (record[0] < 4) return;
@@ -180,6 +180,6 @@ void ShopMode_Inject() {
     // DIV-0188: with the switch on, the shop's opening must be ours - left as
     // Capcom's, Parch's seller would stock as before and the cheat would be
     // silently half off.
-    if (Cheats_MinigameNoFail() && !bof3::IsEnabled(bof3::addr::ShopMode_Begin))
-        bof3::Fatal("BOF3X_NO_FAIL=1 needs ShopMode_Begin ours, and it is disabled");
+    if (Cheats_MinigameNoFail(bof3x::Minigame::kShisu) && !bof3::IsEnabled(bof3::addr::ShopMode_Begin))
+        bof3::Fatal("BOF3X_NO_FAIL (shisu) needs ShopMode_Begin ours, and it is disabled");
 }

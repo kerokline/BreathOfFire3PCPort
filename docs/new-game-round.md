@@ -978,7 +978,7 @@ launcher only as the generated `src/launcher/ledger_registry.h`, which the
 otherwise turned off by hand in `off=` (`docs/launcher-settings.md` 3.2). The
 boxes the player sees are **hand-written**, one per behaviour, with a label,
 a sentence under it and, where the install decides, a grey with a line that
-says why: Mods, Extras (`desert_faerie=`, DIV-0204, and its neighbours, ini
+says why: Mods, Extras (`unlearned_blue=`, DIV-0179, and its neighbours, ini
 keys), Game Options, Solo character (`SoloCharacter` in `on=`, edited by
 `ConfigBehaviourEdit`, grey by `ConfigSoloState`), the suites and the
 Jukebox's chord (`opt=` layers). The restorations towards the PlayStation

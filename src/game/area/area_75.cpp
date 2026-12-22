@@ -625,7 +625,7 @@ extern "C" void __cdecl Area75_PhasePlay(void) {
             SetWord(Mem(::bof3::Img(AreaW1f_MoveFrames_addr)), 0x2710);
     }
     if (flags & 8) return;
-    if (Cheats_MinigameNoFail()) return;
+    if (Cheats_MinigameNoFail(bof3x::Minigame::kRope)) return;
     if (B(::bof3::Img(AreaW1f_EarlyPresses_addr)) > 3 || B(::bof3::Img(AreaW1f_IdleFrames_addr)) > 0x1E || CounterGap() > 0xC8) B(::bof3::Img(AreaW1f_Phase_addr)) = 3;
 }
 
@@ -958,6 +958,6 @@ void Area75_Inject() {
     // DIV-0188 guards the rope pull's judgement here; Capcom's
     // Area75_PhasePlay would judge as before and the cheat would be silently
     // half off.
-    if (Cheats_MinigameNoFail() && !bof3::IsEnabled(bof3::addr::Area75_PhasePlay))
-        bof3::Fatal("BOF3X_NO_FAIL=1 needs Area75_PhasePlay ours, and it is disabled");
+    if (Cheats_MinigameNoFail(bof3x::Minigame::kRope) && !bof3::IsEnabled(bof3::addr::Area75_PhasePlay))
+        bof3::Fatal("BOF3X_NO_FAIL (rope) needs Area75_PhasePlay ours, and it is disabled");
 }

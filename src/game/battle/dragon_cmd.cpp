@@ -1900,10 +1900,14 @@ extern "C" unsigned char __cdecl DragonGenes_Held(unsigned gene) {
 // original 0x4525B0 (PSX 0x800A5260; called by BE5's Dragon run steps 0x44FFA0, 0x450610,
 // 0x450700, 0x450E70): 0x904B78 = the chosen genes' costs (0x64EC9C) summed,
 // a byte, stored after each.
+//
+// DIVERGENCE DIV-0274: under BOF3X_KEEP_AP=1 the sum is 0, and with it the
+// form's cost a turn (BattleStep_ApUpkeep).
 extern "C" void __cdecl DragonGenes_SumCost(void) {
     const unsigned count = BattleE5_GeneCount;
     unsigned char sum = 0;
     BattleActions_ApCost = 0;
+    if (Cheats_ApKept()) return;
     for (unsigned i = 0; i < count; ++i) {
         sum = static_cast<unsigned char>(sum + move_script::At(::bof3::Img(battle_e6::at::kGeneCosts.v))[B(::bof3::Img(battle_e6::at::kGenes.v) + i)]);
         BattleActions_ApCost = sum;
@@ -3124,6 +3128,7 @@ void DragonCmd_Inject() {
     BOF3_INJECT(DragonForm_PartyRecipe);
     BOF3_INJECT(DragonGenes_Held);
     BOF3_INJECT(DragonGenes_SumCost);
+    Cheats_Need(Cheats_ApKept(), bof3::addr::DragonGenes_SumCost, "BOF3X_KEEP_AP", "DragonGenes_SumCost");
     BOF3_INJECT(RestoreForm_Task);
     BOF3_INJECT(RestoreForm_Start);
     BOF3_INJECT(RestoreForm_Wait);

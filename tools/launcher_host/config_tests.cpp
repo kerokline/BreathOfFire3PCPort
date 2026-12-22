@@ -17,6 +17,7 @@
 //       src/os/posix/*.cpp src/os/file.cpp src/os/heap_arena.cpp -o /tmp/config_tests -lpthread -ldl
 #include "common/home.h"
 #include "audio/cue_bank.h"
+#include "common/minigames.h"
 #include "launcher/config.h"
 #include "launcher/start.h"   // StartSetUpFor alone: inline, nothing of start.cpp linked
 #include "launcher/suites.h"
@@ -2799,6 +2800,14 @@ void TestFnKeys() {
           "the fkey lines written");
     bof3x::Config back;
     Check(bof3x::ConfigLoad(a, back, err) && back.fkeys_named && back.fkeys == c.fkeys, "and read back the same");
+    // A triggered cheat's key (DIV-0275): none unless named, then written and sent as the others.
+    WriteAll(a, "[bof3x]\r\nfkey.cheat_refill=H\r\nfpad.cheat_fish=rpaddle2\r\n");
+    bof3x::Config trig;
+    Check(bof3x::ConfigLoad(a, trig, err) && trig.fkeys.key[static_cast<int>(in::FnAction::kCheatRefill)] == in::KeyFromName("H") &&
+              trig.fkeys.key[static_cast<int>(in::FnAction::kCheatFish)] == -1 &&
+              trig.fkeys.pad[static_cast<int>(in::FnAction::kCheatFish)] == static_cast<int>(in::PadInput::kRightPaddle2),
+          "the triggered cheats' lines read");
+    Check(Sent(trig).find("fkey.cheat_refill=H,") != std::string::npos, "and sent", Sent(trig));
     // Named but equal to the defaults: written, not sent.
     bof3x::Config same;
     bof3x::ConfigFnKeysSet(same, in::FnBindings::Defaults());
@@ -3137,6 +3146,18 @@ void TestSetLine() {
           "--set opt= a list", why);
     Check(bof3x::ConfigSetLine(cfg, "opt", "", why) && cfg.opt.empty(), "--set opt= empty", why);
     Check(bof3x::ConfigSetLine(cfg, "cheat.exp", "4", why) && cfg.cheats.exp == 4, "--set cheat.exp=4", why);
+    // DIV-0188's minigames: 1 is every one (an ini from before 2026-12-22), a list those it names.
+    Check(bof3x::ConfigSetLine(cfg, "cheat.no_fail", "1", why) && cfg.cheats.no_fail == bof3x::kMinigamesAll,
+          "--set cheat.no_fail=1 is every minigame", why);
+    Check(bof3x::ConfigSetLine(cfg, "cheat.no_fail", "chop,well", why) &&
+              bof3x::MinigamesText(cfg.cheats.no_fail) == "chop,well",
+          "--set cheat.no_fail=chop,well", why);
+    {
+        unsigned mask = 3;
+        Check(!bof3x::MinigamesParse("rope,crane", &mask) && !bof3x::MinigamesParse("", &mask) &&
+                  !bof3x::MinigamesParse("rope,", &mask) && mask == 3,
+              "a word that names no minigame is refused");
+    }
     Check(bof3x::ConfigSetLine(cfg, "cheat.faerie", "10", why) && cfg.cheats.faerie == 10, "--set cheat.faerie=10", why);
     Check(bof3x::ConfigSetLine(cfg, "language", "en-US", why) && cfg.language == "en-US" && cfg.language_named,
           "--set language=en-US", why);
@@ -3450,7 +3471,9 @@ void TestAchievements() {
     // The hand-over: BOF3X_ACHIEVEMENTS for the default, BOF3X_RANKED, and the
     // cheats held back under Ranked and handed over without it.
     const char* cheat_vars[] = {"BOF3X_EXP", "BOF3X_ZENNY", "BOF3X_STEAL", "BOF3X_ENEMY_INFO",
-                                "BOF3X_NO_FAIL", "BOF3X_LEARN", "BOF3X_FAERIE"};
+                                "BOF3X_NO_FAIL", "BOF3X_LEARN", "BOF3X_FAERIE", "BOF3X_ZIG",
+                                "BOF3X_TIDE", "BOF3X_ENGINE", "BOF3X_NO_BATTLES", "BOF3X_KEEP_ITEMS", "BOF3X_MASTERS",
+                                "BOF3X_KEEP_HP", "BOF3X_KEEP_AP"};
     auto clear = [&] {
         for (const char* v : cheat_vars) bof3::os::SetEnv(v, nullptr);
         for (const char* v : {"BOF3X_ACHIEVEMENTS", "BOF3X_RANKED", "RL_SESSION", "BOF3X_UNLEARNED_BLUE",
@@ -3462,14 +3485,20 @@ void TestAchievements() {
         c.cheats.exp = 4;
         c.cheats.zenny = 3;
         c.cheats.faerie = 10;
-        c.cheats.steal = c.cheats.enemy_info = c.cheats.no_fail = c.cheats.learn = true;
+        c.cheats.steal = c.cheats.enemy_info = c.cheats.learn = c.cheats.zig = true;
+        c.cheats.tide = c.cheats.engine = true;
+        c.cheats.no_battles = c.cheats.keep_items = c.cheats.masters = c.cheats.keep_hp = c.cheats.keep_ap = true;
+        c.cheats.no_fail = bof3x::MinigameBit(bof3x::Minigame::kRope) | bof3x::MinigameBit(bof3x::Minigame::kShisu);
         c.unlearned_blue = c.desert_faerie = true;   // the two extras Ranked holds back as well
         return c;
     };
     auto cheats_given = [&] {
         return Env("BOF3X_EXP") == "4" && Env("BOF3X_ZENNY") == "3" && Env("BOF3X_FAERIE") == "10" &&
-               Env("BOF3X_STEAL") == "1" && Env("BOF3X_ENEMY_INFO") == "1" && Env("BOF3X_NO_FAIL") == "1" &&
-               Env("BOF3X_LEARN") == "1";
+               Env("BOF3X_STEAL") == "1" && Env("BOF3X_ENEMY_INFO") == "1" && Env("BOF3X_NO_FAIL") == "rope,shisu" &&
+               Env("BOF3X_LEARN") == "1" && Env("BOF3X_ZIG") == "1" &&
+               Env("BOF3X_TIDE") == "1" && Env("BOF3X_ENGINE") == "1" && Env("BOF3X_NO_BATTLES") == "1" &&
+               Env("BOF3X_KEEP_ITEMS") == "1" && Env("BOF3X_MASTERS") == "1" && Env("BOF3X_KEEP_HP") == "1" &&
+               Env("BOF3X_KEEP_AP") == "1";
     };
     auto no_cheats_given = [&] {
         for (const char* v : cheat_vars)

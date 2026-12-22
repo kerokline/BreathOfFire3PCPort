@@ -129,7 +129,7 @@ extern "C" void __cdecl EffectKind45_Tune(void) {
         return;
     }
     const unsigned short pressed = Input_Pressed;
-    if ((Field_ConfirmButtons & pressed) != 0 && Cheats_MinigameNoFail()) SH_CALL(Flags_Set)(Row(), 0x26);
+    if ((Field_ConfirmButtons & pressed) != 0 && Cheats_MinigameNoFail(bof3x::Minigame::kValve)) SH_CALL(Flags_Set)(Row(), 0x26);
     if ((Field_CancelButtons & pressed) != 0 || (Field_ConfirmButtons & pressed) != 0) S()[1] = 3;
 }
 
@@ -161,7 +161,7 @@ extern "C" void __cdecl EffectKind45_Aim(void) {
     const unsigned short pressed = Input_Pressed;
     if ((Field_ConfirmButtons & pressed) != 0) {
         unsigned char* const s = S();
-        if (Cheats_MinigameNoFail() ||
+        if (Cheats_MinigameNoFail(bof3x::Minigame::kValve) ||
             (rv::As<records::EffectObject>(s)->x_whole == 8 && static_cast<std::int16_t>(rv::As<records::EffectWork>(s)->work_2e) >= 0x1C && static_cast<std::int16_t>(rv::As<records::EffectWork>(s)->work_2e) <= 0x24)) {
             SH_CALL(Flags_Set)(Row(), 0x26);
             S()[1] = 3;
@@ -452,6 +452,6 @@ void EffectKind45_Inject() {
     // DIV-0188 guards the lighthouse gauge's judgement in EffectKind45_Tune
     // and _Aim; Capcom's would judge as before and the cheat would be silently
     // half off.
-    if (Cheats_MinigameNoFail() && (!bof3::IsEnabled(bof3::addr::EffectKind45_Tune) || !bof3::IsEnabled(bof3::addr::EffectKind45_Aim)))
-        bof3::Fatal("BOF3X_NO_FAIL=1 needs EffectKind45_Tune and EffectKind45_Aim ours, and one is disabled");
+    if (Cheats_MinigameNoFail(bof3x::Minigame::kValve) && (!bof3::IsEnabled(bof3::addr::EffectKind45_Tune) || !bof3::IsEnabled(bof3::addr::EffectKind45_Aim)))
+        bof3::Fatal("BOF3X_NO_FAIL (valve) needs EffectKind45_Tune and EffectKind45_Aim ours, and one is disabled");
 }

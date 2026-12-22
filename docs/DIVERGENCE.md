@@ -1,6 +1,6 @@
 # Divergence ledger
 
-**Status:** IN PROGRESS (opened 2026-09-18; 266 entries, DIV-0001..0266, DIV-0037, DIV-0067 and DIV-0246 withdrawn)
+**Status:** IN PROGRESS (opened 2026-09-18; 275 entries, DIV-0001..0275, DIV-0037, DIV-0067 and DIV-0246 withdrawn)
 
 Every intentional behavioural difference between this project and the original
 Chinese PC port gets an entry here.
@@ -14778,7 +14778,7 @@ designed in rather than bolted on.
   `src/game/area_w1f.cpp`), the rope pull's judgement, and `EffectKind45_Tune`
   `0x477250` / `EffectKind45_Aim` `0x477370` (ours, `src/game/effect_2d.cpp`),
   the lighthouse valve gauge's; the switch in `src/game/cheats.cpp`; the
-  launcher's Cheats sub-tab, Page 2; [`cheats.md`](cheats.md) section 7.
+  launcher's Cheats sub-tab, Minigames; [`cheats.md`](cheats.md) section 7.
 - **Tier:** Extension
 - **Original behaviour:** the rope pull (area 75, `Field_ModeTailKinds[30]`,
   armed by `Area75_ArmTail30` `0x40D7D0` from the area's step hook) judges
@@ -14811,8 +14811,8 @@ designed in rather than bolted on.
   switch as a recorded route reaches it and the change is verified (the
   owner's list, 2026-10-30: the chop and the well next).
   Off by default; `cheat.no_fail=1` in `bof3x.ini`, the "You cannot fail a
-  minigame" box on the Cheats sub-tab's Page 2 (a third row of buttons under
-  the sub-tabs, the owner's word over a second sub-tab). A start with the switch on and
+  minigame" box of the Cheats sub-tab's Minigames group (on its Page 2 until
+  2026-12-22). A start with the switch on and
   any of the three guarded functions left as Capcom's (`BOF3X_ORIGINAL` /
   `BOF3X_OFF`) is a `Fatal`, so the cheat is never silently half on.
 - **Amended 2026-10-30, afternoon - the chop:** the wood-chopping minigame
@@ -14951,6 +14951,16 @@ designed in rather than bolted on.
   Live, the owner's play of the day with the box on: the four ingredients
   listed, "looks right, and all the items are purchaseable". The box off
   and another town's shop after Parch's were not reported.
+- **Amended 2026-12-22 - one switch for each minigame** (the owner's word,
+  with the launcher's Cheats groups): `BOF3X_NO_FAIL` and `cheat.no_fail`
+  are a list with commas of `rope`, `valve`, `chop`, `well` and `shisu`
+  (`src/common/minigames.h`); each guarded function asks for its own
+  minigame, and `shisu` also opens the Parch shop's ingredients. `1` is all
+  five, so an older `bof3x.ini` means what it did; `0` or unset is none; any
+  other word is a `Fatal` in the game. The Minigames group has a box for
+  each. A `Fatal` for a function left as Capcom's names the minigame and is
+  raised only when that minigame is asked for.
+  *Verification:* [`cheats.md`](cheats.md) section 7a.
 - **Rationale:** the owner's call, 2026-10-30: the groundwork for one
   switch that covers every minigame, for a player who wants the story
   without the reflex tests. One guarded branch per minigame, because the
@@ -16113,7 +16123,8 @@ designed in rather than bolted on.
   palette 14 entries 197..255` at each load, and on each leaving `cleared
   ... (0 of 118)` - the next area had loaded its own colours there. "Looks
   good."
-- **Reversible?** Off by default; the Extras box or `desert_faerie=0`. The
+- **Reversible?** Off by default; the box (Game Options, Cheats, Faerie village;
+  on Mods, Extras until 2026-12-22) or `desert_faerie=0`. The
   cell and the ring are not saved: with the option off the map loads as on
   disc, and no page cell or palette entry is written.
 - **Switch:** ini:desert_faerie=0
@@ -17589,7 +17600,7 @@ designed in rather than bolted on.
   `Battle_MemberRollByAction` `0x453910` (ours,
   `src/game/battle/dragon_cmd.cpp`), the test `Battle_PickFlag8Member`
   `0x4537A0` asks for a skill that can be learned; the switch in
-  `src/game/core/cheats.cpp`; the launcher's Cheats sub-tab, Page 2;
+  `src/game/core/cheats.cpp`; the launcher's Cheats sub-tab, Rewards and skills;
   [`cheats.md`](cheats.md) section 8.
 - **Tier:** Extension
 - **Original behaviour:** when an enemy acts, `Battle_PickFlag8Member` asks
@@ -19223,7 +19234,7 @@ designed in rather than bolted on.
   `CommuPose_Kind8` `0x4568A0` (`src/game/community/commu_sim.cpp`),
   `CommuTail_TimedGift` `0x456E80` (`commu_tail.cpp`), and
   `Field_AfterBattleTally` (`src/game/field/field_6.cpp`), all ours; the
-  switch in `src/game/core/cheats.cpp`; the launcher's Cheats sub-tab, Page 3;
+  switch in `src/game/core/cheats.cpp`; the launcher's Cheats sub-tab, Faerie village;
   [`cheats.md`](cheats.md) section 9.
 - **Tier:** Extension
 - **Original behaviour:** the village's clock is the battle count
@@ -20631,3 +20642,323 @@ designed in rather than bolted on.
 - **Languages:** any
 - **State:** active
 - **Saved state:** unchanged - the present is the renderer's
+
+### One hit defeats Zig in the duel with Beyd: a Cheats switch
+
+- **ID:** DIV-0267
+- **Date:** 2026-12-22
+- **Subsystem:** event battle 27 (0x1B, Beyd against Zig, area 92, chapter
+  6) - `BossZig_Enter` `0x43BCB0` (ours, `src/game/boss/boss_zig.cpp`); the
+  switch in `src/game/core/cheats.cpp`; the launcher's Cheats sub-tab,
+  Minigames group; [`cheats.md`](cheats.md) section 10.
+- **Tier:** Extension
+- **Original behaviour:** Zig comes into the duel with his own record's
+  stats: 250 HP, 70 attack, 40 defense and 12 agility, read in play. Beyd comes with character
+  record 7's max HP, attack and defense (`CarryStats`, `boss_beyd.cpp`),
+  which his training raises; from a save before the training he has 50, 30
+  and 24; his agility is 12 as well. The player's party cannot fight for him: a member's attack stops
+  the duel and it starts over.
+- **New behaviour:** with `BOF3X_ZIG=1`, in event battle 0x1B alone,
+  `BossZig_Enter` writes 1 into Zig's HP, and into his attack, defense and
+  agility and the base of each (`+0xA4`; `+0xB4`, `+0xB6`, `+0xB8`; `+0xD4`,
+  `+0xD6`, `+0xD8` of his enemy record). Any hit of Beyd's that lands defeats
+  him, and Beyd acts before him: the turn order (`Battle_BuildTurnOrder`)
+  adds -4..4 to an enemy's agility, so Beyd is at 8 or more and Zig at 5 or
+  less; a value below 0 is last, as the sort is signed. Zig's max HP, Beyd's
+  stats and the rule against help are as they were. Off by default; `cheat.zig=1` in `bof3x.ini`, "Beyd against
+  Zig: one hit defeats Zig". On with `BossZig_Enter` left as Capcom's is a
+  `Fatal`. It is a cheat to the achievements (Casual) and is not given under
+  Ranked, as the others.
+- **Rationale:** asked for in issue 404; the owner's way to do it,
+  2026-12-22: "set zig's hp/def to 1, so that any hit from beyd is enough to
+  knock him out". With those two alone Zig still knocked out an untrained
+  Beyd first, so the same day: "set str / agi to 1 while we're at - that way
+  he'll move slow and hit lighter".
+- **Also in the PSX version?** Not applicable: an extension.
+- **Verification:** 2026-12-22, Windows, the 32-bit build. Headless, the
+  `boss_se` self-test with the switch unset and set: 0 mismatches both ways
+  (the fuzz does not show the change; the live run does); the switch with
+  `BOF3X_ORIGINAL=BossZig_Enter`, and `BOF3X_ZIG=2`, are each a `Fatal`.
+  Live, from the crafted save `bf27` (`tools/chapter_jump.py`), en-US, the
+  party defending, Beyd untrained at 50 HP: with the switch on, three runs at
+  three timings, Beyd acts before Zig, his first hit takes Zig from 1 to 0
+  and the scene goes to step 0xA, the win, with Beyd's HP untouched; with the
+  switch off Zig is at 250 HP and wins. **Not checked:** a duel reached by
+  play, a miss of Beyd's, and the scenes after the win.
+- **Reversible?** Yes: the box off, `BOF3X_ZIG` unset.
+- **Switch:** ini:cheat.zig=0
+- **Default:** off - the box starts off
+- **Player:** yes
+- **Toward:** none
+- **Languages:** any
+- **State:** active
+- **Saved state:** unchanged - Zig's record lives for the fight only
+
+### The race against the tides has no time limit: a Cheats switch
+
+- **ID:** DIV-0268
+- **Date:** 2026-12-22
+- **Subsystem:** area 104, the race against the tides -
+  `Area104_TideCountdown` `0x415D50` (ours, `src/game/area/area_104.cpp`); the
+  switch in `src/game/core/cheats.cpp`; the launcher's Cheats sub-tab,
+  Minigames group; [`cheats.md`](cheats.md) section 11.
+- **Tier:** Extension
+- **Original behaviour:** the countdown effect (kind `0x6A`) starts at 25
+  seconds and runs while the player can move; at 0 the boat is sent to area
+  121, outside the race.
+- **New behaviour:** with `BOF3X_TIDE=1` the countdown does not run: the
+  clock stays at 25.00, its last digit too, and nothing sends the boat back.
+  `Rand` is drawn as before. The map, the marker and the area's exits are as
+  they were: links 104.0 and 104.1 go back to area 121 and 104.2 to 104.4 on
+  to area 101, so the player can still leave. Off by default; `cheat.tide=1`
+  in `bof3x.ini`, "Race against the tides: no time limit". On with the
+  function left as Capcom's is a `Fatal`. Casual for the achievements, and not
+  given under Ranked.
+- **Rationale:** asked for in issue 404 ("Infinite Tidal Time"). On
+  2026-11-03 the owner kept the tides out of the no-fail switch (DIV-0188), as
+  a skill game; on 2026-12-22, a cheat of its own.
+- **Also in the PSX version?** Not applicable: an extension.
+- **Verification:** 2026-12-22, Windows, the 32-bit build: [`cheats.md`](cheats.md)
+  section 11. **Not checked:** a race sailed to its end with the switch on.
+- **Reversible?** Yes: the box off, `BOF3X_TIDE` unset.
+- **Switch:** ini:cheat.tide=0
+- **Default:** off - the box starts off
+- **Player:** yes
+- **Toward:** none
+- **Languages:** any
+- **State:** active
+- **Saved state:** unchanged - the clock lives in the effect alone
+
+### The ship's engine never overheats: a Cheats switch
+
+- **ID:** DIV-0269
+- **Date:** 2026-12-22
+- **Subsystem:** the boat on the Middle Sea (area 121) and in the race
+  against the tides (area 104) - `Area104_EngineStamina` `0x4156C0` (ours,
+  `src/game/area/area_104.cpp`), which both areas' controllers end in; the
+  switch in `src/game/core/cheats.cpp`; the launcher's Cheats sub-tab,
+  Minigames group; [`cheats.md`](cheats.md) section 11.
+- **Tier:** Extension
+- **Original behaviour:** each frame with the engine button held uses one of
+  64 (the leader's `+0xB`); at 64 the boat stalls for 30 frames (`+0xA`), and
+  it stalls again while the button is held.
+- **New behaviour:** with `BOF3X_ENGINE=1` both bytes stay 0, so the ENGINE
+  gauge stays full and the boat keeps its speed for as long as the button is
+  held. The speed itself is the original's. Off by default; `cheat.engine=1`
+  in `bof3x.ini`, "Ship: the engine never overheats". On with the function
+  left as Capcom's is a `Fatal`. Casual for the achievements, and not given
+  under Ranked.
+- **Rationale:** asked for in issue 404 ("Ship Engine never overheats"); the
+  owner's yes, 2026-12-22.
+- **Also in the PSX version?** Not applicable: an extension.
+- **Verification:** 2026-12-22, Windows, the 32-bit build: [`cheats.md`](cheats.md)
+  section 11.
+- **Reversible?** Yes: the box off, `BOF3X_ENGINE` unset.
+- **Switch:** ini:cheat.engine=0
+- **Default:** off - the box starts off
+- **Player:** yes
+- **Toward:** none
+- **Languages:** any
+- **State:** active
+- **Saved state:** unchanged - the two bytes are the field actor's own
+
+### No random battles: a Cheats switch
+
+- **ID:** DIV-0270
+- **Date:** 2026-12-22
+- **Subsystem:** the step check, `Field_EncounterDue` `0x530030` (ours,
+  `src/game/field/field_4.cpp`); the switch in
+  `src/game/core/cheats.cpp`; the launcher's Cheats sub-tab, Battle group;
+  [`cheats.md`](cheats.md) section 12.
+- **Tier:** Extension
+- **Original behaviour:** each step on ground with encounters is counted, and a battle
+  starts when the count and a roll say so.
+- **New behaviour:** with `BOF3X_NO_BATTLES=1` the count stays 0 and the answer is
+  always no. Battles that the story starts do not ask this function and still
+  start. The faerie village counts battles, so it grows more slowly. Off by default; `cheat.no_battles=1` in
+  `bof3x.ini`, "No random battles". On with a function it needs left as
+  Capcom's is a `Fatal`. Casual for the achievements, and not given under
+  Ranked.
+- **Rationale:** asked for in issue 404; the owner's yes, 2026-12-22.
+- **Also in the PSX version?** Not applicable: an extension.
+- **Verification:** 2026-12-22, Windows, the 32-bit build: [`cheats.md`](cheats.md)
+  section 12.
+- **Reversible?** Yes: the box off, `BOF3X_NO_BATTLES` unset.
+- **Switch:** ini:cheat.no_battles=0
+- **Default:** off - the box starts off
+- **Player:** yes
+- **Toward:** none
+- **Languages:** any
+- **State:** active
+- **Saved state:** unchanged - no new field; the step count is not kept in a save
+
+### Items do not run out: a Cheats switch
+
+- **ID:** DIV-0271
+- **Date:** 2026-12-22
+- **Subsystem:** an item used in battle, `BattleItemCmd_Commit` and
+  `Battle_ReturnItem` (`src/game/battle/`), and from the menu,
+  `FieldItems_UseOnMember` (`src/game/field/field_ability_2.cpp`), all ours; the switch in
+  `src/game/core/cheats.cpp`; the launcher's Cheats sub-tab, Battle group;
+  [`cheats.md`](cheats.md) section 12.
+- **Tier:** Extension
+- **Original behaviour:** a used item is taken from the inventory; in battle it is taken
+  when the command is given, and given back when the command is undone.
+- **New behaviour:** with `BOF3X_KEEP_ITEMS=1` neither takes it, and the undo gives
+  nothing back. Items sold, dropped or taken by the story go as before, and so
+  does a lure lost when the line breaks. Off by default; `cheat.keep_items=1` in
+  `bof3x.ini`, "Items do not run out". On with a function it needs left as
+  Capcom's is a `Fatal`. Casual for the achievements, and not given under
+  Ranked.
+- **Rationale:** asked for in issue 404; the owner's yes, 2026-12-22.
+- **Also in the PSX version?** Not applicable: an extension.
+- **Verification:** 2026-12-22, Windows, the 32-bit build: [`cheats.md`](cheats.md)
+  section 12. **Not
+  checked:** an item used in battle, in play (the self-tests alone).
+- **Reversible?** Yes: the box off, `BOF3X_KEEP_ITEMS` unset.
+- **Switch:** ini:cheat.keep_items=0
+- **Default:** off - the box starts off
+- **Player:** yes
+- **Toward:** none
+- **Languages:** any
+- **State:** active
+- **Saved state:** unchanged - the counts are the game's own
+
+### Masters teach with no levels gained: a Cheats switch
+
+- **ID:** DIV-0272
+- **Date:** 2026-12-22
+- **Subsystem:** the masters' screen, `MasterGrant_Step1Member` (ours,
+  `src/game/menu/master_quit.cpp`); the switch in
+  `src/game/core/cheats.cpp`; the launcher's Cheats sub-tab, Rewards and skills group;
+  [`cheats.md`](cheats.md) section 12.
+- **Tier:** Extension
+- **Original behaviour:** a master teaches an apprentice each skill of its list once the
+  apprentice has gained that skill's number of levels under it.
+- **New behaviour:** with `BOF3X_MASTERS=1` no levels are asked for: each talk
+  teaches the next skill of the list, one a talk. The four masters that give
+  something else after three levels give it at once. An entry of level 99 is
+  the list's filler and is never taught. Off by default; `cheat.masters=1` in
+  `bof3x.ini`, "Masters teach at once". On with a function it needs left as
+  Capcom's is a `Fatal`. Casual for the achievements, and not given under
+  Ranked.
+- **Rationale:** asked for in issue 404; the owner's yes, 2026-12-22.
+- **Also in the PSX version?** Not applicable: an extension.
+- **Verification:** 2026-12-22, Windows, the 32-bit build: [`cheats.md`](cheats.md)
+  section 12. **Not
+  checked:** a talk with a master, in play (the self-tests alone).
+- **Reversible?** Yes for what comes after: the box off, `BOF3X_MASTERS` unset. A
+  skill learned stays learned.
+- **Switch:** ini:cheat.masters=0
+- **Default:** off - the box starts off
+- **Player:** yes
+- **Toward:** none
+- **Languages:** any
+- **State:** active
+- **Saved state:** unchanged - the skills learned are saved as the game saves them
+
+### The party loses no HP in battle: a Cheats switch
+
+- **ID:** DIV-0273
+- **Date:** 2026-12-22
+- **Subsystem:** every place in battle that takes HP from a member:
+  `Battle_ApplyDamage`, `BattleObj_HpApply`, `Effect_ApplyResult` and
+  `Effect_ActorHpToDamage` (all ours); the switch in
+  `src/game/core/cheats.cpp`; the launcher's Cheats sub-tab, Battle group;
+  [`cheats.md`](cheats.md) section 12.
+- **Tier:** Extension
+- **Original behaviour:** a hit takes its damage from the member's HP; at 0 the member
+  falls.
+- **New behaviour:** with `BOF3X_KEEP_HP=1` a member's HP does not go down in
+  battle. The damage number still shows. **Two fights are left as they were**,
+  because the story has the party lose them: the first Balio and Sunder fight
+  (13) and chapter 5's Garr fight (22), the same two that the solo mode stands
+  down in. A status that takes a member out still does, and damage outside
+  battle (a floor that hurts) still counts. Off by default; `cheat.keep_hp=1` in
+  `bof3x.ini`, "The party loses no HP". On with a function it needs left as
+  Capcom's is a `Fatal`. Casual for the achievements, and not given under
+  Ranked.
+- **Rationale:** asked for in issue 404; the owner chose an always-on switch with
+  the fights that must be lost left out, 2026-12-22, and named the two.
+- **Also in the PSX version?** Not applicable: an extension.
+- **Verification:** 2026-12-22, Windows, the 32-bit build: [`cheats.md`](cheats.md)
+  section 12. **Not
+  checked:** fight 22 in play - no route or save reaches it; and whether there
+  are other fights that must be lost (the owner is checking their notes).
+- **Reversible?** Yes: the box off, `BOF3X_KEEP_HP` unset.
+- **Switch:** ini:cheat.keep_hp=0
+- **Default:** off - the box starts off
+- **Player:** yes
+- **Toward:** none
+- **Languages:** any
+- **State:** active
+- **Saved state:** unchanged - HP is the game's own
+
+### Abilities cost no AP: a Cheats switch
+
+- **ID:** DIV-0274
+- **Date:** 2026-12-22
+- **Subsystem:** the cost of an ability, `Skill_ApCost` (`src/game/menu/char.cpp`),
+  of a dragon form's genes, `DragonGenes_SumCost`
+  (`src/game/battle/dragon_cmd.cpp`), and the AP a member loses to an effect,
+  `Effect_ApplyResult` (all ours); the switch in
+  `src/game/core/cheats.cpp`; the launcher's Cheats sub-tab, Battle group;
+  [`cheats.md`](cheats.md) section 12.
+- **Tier:** Extension
+- **Original behaviour:** an ability costs its AP, a dragon form the sum of its genes',
+  and each turn in the form its share.
+- **New behaviour:** with `BOF3X_KEEP_AP=1` each of these is 0 for the party, in
+  battle and in the menu, so an ability can also be used at 0 AP. Enemies pay
+  as before. Off by default; `cheat.keep_ap=1` in
+  `bof3x.ini`, "Abilities cost no AP". On with a function it needs left as
+  Capcom's is a `Fatal`. Casual for the achievements, and not given under
+  Ranked.
+- **Rationale:** asked for in issue 404; the owner's choice, 2026-12-22.
+- **Also in the PSX version?** Not applicable: an extension.
+- **Verification:** 2026-12-22, Windows, the 32-bit build: [`cheats.md`](cheats.md)
+  section 12.
+- **Reversible?** Yes: the box off, `BOF3X_KEEP_AP` unset.
+- **Switch:** ini:cheat.keep_ap=0
+- **Default:** off - the box starts off
+- **Player:** yes
+- **Toward:** none
+- **Languages:** any
+- **State:** active
+- **Saved state:** unchanged - AP is the game's own
+
+### Triggered cheats: a key or pad button that restores HP and AP, and one that catches the fish
+
+- **ID:** DIV-0275
+- **Date:** 2026-12-22
+- **Subsystem:** two actions more in the function keys' table
+  (`src/input/function_keys.h`); `WinGame_Action`
+  (`src/game/platform/magic_080.cpp`); `Cheats_RefillParty`
+  (`src/game/menu/char.cpp`); `FishingPanel_S4Run`
+  (`src/game/field/fishing_panel.cpp`); the launcher's Cheats sub-tab,
+  Triggered cheats group; [`cheats.md`](cheats.md) section 13.
+- **Tier:** Extension
+- **Original behaviour:** no such keys. HP and AP come back by rest, items and abilities; a
+  hooked fish is landed by reeling it to the shore.
+- **New behaviour:** each action does its cheat once a press. **Restore** sets HP and
+  AP to their most for each member of the party who has not fallen, in battle,
+  in the field and in the menu. **Catch** lands the fish on the line where it
+  is, by the game's own landing, with the size and points it had; a fish in
+  its jump comes down first. With no fish on the line the press does nothing.
+  Neither has a key until the player gives it one (`fkey.cheat_refill`,
+  `fpad.cheat_refill`, `fkey.cheat_fish`, `fpad.cheat_fish`). The first use
+  makes the session Casual for the achievements; under Ranked the press only
+  says that there are no cheats.
+- **Rationale:** asked for in issue 404 (a refill on L1 and R1, a fish caught at
+  once); the page and a binding for each row are the owner's design,
+  2026-12-22.
+- **Also in the PSX version?** Not applicable: an extension.
+- **Verification:** 2026-12-22, Windows, the 32-bit build: [`cheats.md`](cheats.md)
+  section 13. **Not checked:** a pad button, in play.
+- **Reversible?** Yes: both cells of the row at (none).
+- **Switch:** none
+- **Default:** off - no key and no pad button
+- **Player:** never - no key does it until the player binds one, on the Triggered cheats page
+- **Toward:** none
+- **Languages:** any
+- **State:** active
+- **Saved state:** unchanged - HP, AP and the fishing record are the game's own

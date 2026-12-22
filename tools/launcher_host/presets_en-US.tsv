@@ -267,6 +267,15 @@ en-US	as-shipped	never	DIV-0263	none	Under RecompLauncher a refusal of the launc
 en-US	as-shipped	off	DIV-0264	PsxSoundLevels	Effects, songs and voice lines play at the PlayStation's levels	Player yes
 en-US	as-shipped	already-off	DIV-0265	ini:auto_text=off	Auto Text: a text box goes on by itself	Default off: already off
 en-US	as-shipped	off	DIV-0266	ini:present=vsync	Frame present: how a frame goes on the window	Player yes
+en-US	as-shipped	already-off	DIV-0267	ini:cheat.zig=0	One hit defeats Zig in the duel with Beyd: a Cheats switch	Default off: already off
+en-US	as-shipped	already-off	DIV-0268	ini:cheat.tide=0	The race against the tides has no time limit: a Cheats switch	Default off: already off
+en-US	as-shipped	already-off	DIV-0269	ini:cheat.engine=0	The ship's engine never overheats: a Cheats switch	Default off: already off
+en-US	as-shipped	already-off	DIV-0270	ini:cheat.no_battles=0	No random battles: a Cheats switch	Default off: already off
+en-US	as-shipped	already-off	DIV-0271	ini:cheat.keep_items=0	Items do not run out: a Cheats switch	Default off: already off
+en-US	as-shipped	already-off	DIV-0272	ini:cheat.masters=0	Masters teach with no levels gained: a Cheats switch	Default off: already off
+en-US	as-shipped	already-off	DIV-0273	ini:cheat.keep_hp=0	The party loses no HP in battle: a Cheats switch	Default off: already off
+en-US	as-shipped	already-off	DIV-0274	ini:cheat.keep_ap=0	Abilities cost no AP: a Cheats switch	Default off: already off
+en-US	as-shipped	already-off	DIV-0275	none	Triggered cheats: a key or pad button that restores HP and AP, and one that catches the fish	Default off: already off
 en-US	repaired	lang-governed	DIV-0005	lang	Walk a language overlay after each `DAT` file	Switch: lang - part of the language pick, which no preset changes
 en-US	repaired	lang-governed	DIV-0006	lang	Advance the dialogue pen by the glyph's width	Switch: lang - part of the language pick, which no preset changes
 en-US	repaired	lang-governed	DIV-0007	lang	Move the system message pool out of the area script's way	Switch: lang - part of the language pick, which no preset changes
@@ -447,6 +456,15 @@ en-US	repaired	never	DIV-0263	none	Under RecompLauncher a refusal of the launche
 en-US	repaired	off	DIV-0264	PsxSoundLevels	Effects, songs and voice lines play at the PlayStation's levels	Player yes
 en-US	repaired	already-off	DIV-0265	ini:auto_text=off	Auto Text: a text box goes on by itself	Default off: already off
 en-US	repaired	off	DIV-0266	ini:present=vsync	Frame present: how a frame goes on the window	Player yes
+en-US	repaired	already-off	DIV-0267	ini:cheat.zig=0	One hit defeats Zig in the duel with Beyd: a Cheats switch	Default off: already off
+en-US	repaired	already-off	DIV-0268	ini:cheat.tide=0	The race against the tides has no time limit: a Cheats switch	Default off: already off
+en-US	repaired	already-off	DIV-0269	ini:cheat.engine=0	The ship's engine never overheats: a Cheats switch	Default off: already off
+en-US	repaired	already-off	DIV-0270	ini:cheat.no_battles=0	No random battles: a Cheats switch	Default off: already off
+en-US	repaired	already-off	DIV-0271	ini:cheat.keep_items=0	Items do not run out: a Cheats switch	Default off: already off
+en-US	repaired	already-off	DIV-0272	ini:cheat.masters=0	Masters teach with no levels gained: a Cheats switch	Default off: already off
+en-US	repaired	already-off	DIV-0273	ini:cheat.keep_hp=0	The party loses no HP in battle: a Cheats switch	Default off: already off
+en-US	repaired	already-off	DIV-0274	ini:cheat.keep_ap=0	Abilities cost no AP: a Cheats switch	Default off: already off
+en-US	repaired	already-off	DIV-0275	none	Triggered cheats: a key or pad button that restores HP and AP, and one that catches the fish	Default off: already off
 en-US	playstation	also-available	DIV-0012	ini:filter=linear	Offer point sampling as a choice of look	Default off: the preset keeps it on, so switch it on yourself
 en-US	playstation	already-off	DIV-0041	ini:wide=0	A 384, 426 or 560 x 240 picture: the view widened by 32, 53 or 120 columns a side	Default off: already off
 en-US	playstation	already-off	DIV-0086	ini:opt=	Optional layers from the player's PSP disc, walked after the language overlay	Default off: already off

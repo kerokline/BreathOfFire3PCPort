@@ -29,11 +29,11 @@ std::int32_t Msg(int scan, bool extended, bool repeat = false) {
 }
 
 void TestTable() {
-    Check(in::kFnActionCount == 10, "ten actions");
+    Check(in::kFnActionCount == 12 && in::kFnKeysPageCount == 10, "ten actions and two triggered cheats");
     const in::FnBindings d = in::FnBindings::Defaults();
     const int want[10] = {0x3B, 0x3C, 0x3E, 0x3F, 0x40, 0x41, 0x42, 0x43, 0x57, 0x58};   // F1 F2 F4 F5 F6 F7 F8 F9 F11 F12
-    for (int a = 0; a < 10; ++a) {
-        Check(d.key[a] == want[a], "a default key", in::FnActions()[a].name);
+    for (int a = 0; a < in::kFnActionCount; ++a) {
+        Check(d.key[a] == (a < 10 ? want[a] : -1), "a default key", in::FnActions()[a].name);
         Check(d.pad[a] == -1, "no default pad input", in::FnActions()[a].name);
         Check(in::FnActions()[a].action == static_cast<in::FnAction>(a), "the table in FnAction's order");
         Check(in::FnActionFromName(in::FnActions()[a].name) == a, "an action's name read back");
@@ -48,7 +48,7 @@ void TestTable() {
     Check(in::FnActionFromName("QUICKSAVE") == A(in::FnAction::kQuicksave), "an action's name in any case");
     Check(in::FnActionFromName("f6") == -1 && in::FnActionFromName("") == -1, "a name that is no action");
     // kFnOrder: each action once, Game_WndProc's old order.
-    bool seen[10] = {};
+    bool seen[in::kFnActionCount] = {};
     for (in::FnAction a : in::kFnOrder) seen[A(a)] = true;
     bool all = true;
     for (bool s : seen) all = all && s;
@@ -56,8 +56,8 @@ void TestTable() {
     Check(in::kFnOrder[0] == in::FnAction::kQuickMenu && in::kFnOrder[1] == in::FnAction::kPause &&
               in::kFnOrder[2] == in::FnAction::kWindow && in::kFnOrder[3] == in::FnAction::kRows &&
               in::kFnOrder[4] == in::FnAction::kQuicksave && in::kFnOrder[8] == in::FnAction::kSpeed &&
-              in::kFnOrder[9] == in::FnAction::kAutoText,
-          "kFnOrder is F5, F9, F8, the study key, F6 ... F1, then auto text");
+              in::kFnOrder[9] == in::FnAction::kAutoText && in::kFnOrder[10] == in::FnAction::kCheatRefill,
+          "kFnOrder is F5, F9, F8, the study key, F6 ... F1, auto text, then the triggered cheats");
 }
 
 void TestText() {
@@ -68,7 +68,7 @@ void TestText() {
         r.key[0] = -1;
         std::vector<std::string> problems;
         const int n = in::FnParse(in::FnFormat(d, sep), sep[0] == '\r' ? '\n' : sep[0], r, &problems);
-        Check(n == 20 && problems.empty() && r == d, "the defaults' text read back", sep[0] == ',' ? "," : "newline");
+        Check(n == 2 * in::kFnActionCount && problems.empty() && r == d, "the defaults' text read back", sep[0] == ',' ? "," : "newline");
     }
     Check(in::FnFormat(d, ",").rfind("fkey.speed=F1,fpad.speed=none,fkey.auto_text=F2,fpad.auto_text=none,fkey.reading_rows=F4,", 0) == 0,
           "the text form", in::FnFormat(d, ","));
@@ -83,7 +83,7 @@ void TestText() {
     c.pad[A(in::FnAction::kRows)] = static_cast<int>(in::PadInput::kLt);
     in::FnBindings r = d;
     std::vector<std::string> problems;
-    Check(in::FnParse(in::FnFormat(c, ","), ',', r, &problems) == 20 && problems.empty() && r == c,
+    Check(in::FnParse(in::FnFormat(c, ","), ',', r, &problems) == 2 * in::kFnActionCount && problems.empty() && r == c,
           "a changed table read back", in::FnFormat(c, ","));
     Check(in::FnFormat(c, ",").find("fpad.pause=misc6,") != std::string::npos &&
               in::FnFormat(c, ",").find("fkey.speed=none,") != std::string::npos &&

@@ -14,6 +14,7 @@
 #include "common/home.h"             // the F11 frames' folder on Android (SaveFrameBesideDll)
 #include "common/strto32.h"
 #include "game/achievements/achievements.h"
+#include "game/cheats.h"
 #include "game/notice/notice.h"
 #include "game/area_backdrop_callees.h"
 #include "game/display_setup.h"
@@ -249,12 +250,18 @@ bool g_frame_log = false; // BOF3X_FPS_LOG=2 (tooling): that, and a "frame" line
 // The 32-bit and narrow builds keep the literals, their code unchanged.
 BOF3_IN_WINDOW(const char[sizeof "Speed x2"], kStrSpeed2, {"Speed x2"});
 BOF3_IN_WINDOW(const char[sizeof "Speed x1"], kStrSpeed1, {"Speed x1"});
+BOF3_IN_WINDOW(const char[sizeof "HP and AP restored"], kStrRefill, {"HP and AP restored"});
+BOF3_IN_WINDOW(const char[sizeof "Ranked: no cheats"], kStrNoCheats, {"Ranked: no cheats"});
 BOF3_IN_WINDOW(const char[sizeof "Frame saved"], kStrFrameSaved, {"Frame saved"});
 BOF3_IN_WINDOW(const char[sizeof "Frame not saved"], kStrFrameNotSaved, {"Frame not saved"});
 #else
 constexpr const char* kStrSpeed2 = "Speed x2";
 
 constexpr const char* kStrSpeed1 = "Speed x1";
+
+constexpr const char* kStrRefill = "HP and AP restored";
+
+constexpr const char* kStrNoCheats = "Ranked: no cheats";
 
 constexpr const char* kStrFrameSaved = "Frame saved";
 
@@ -627,6 +634,23 @@ void WinGame_Action(int act, bool repeat) {
     // game's changes.
     if (Is(FnAction::kPicture)) {
         if (!repeat) SaveFrameBesideDll();
+        return;
+    }
+    // DIVERGENCE DIV-0275: the triggered cheats, with no key by default. The
+    // window loop runs between two logic frames, so a record is never changed
+    // under the game's hands; the fish is landed by its own panel's next frame.
+    if (Is(FnAction::kCheatRefill) || Is(FnAction::kCheatFish)) {
+        if (repeat) return;
+        if (bof3::Achievements_RankedSession()) {
+            Overlay_Frames = kOverlayFrames;
+            Overlay_Text = kStrNoCheats;
+        } else if (Is(FnAction::kCheatFish)) {
+            Cheats_FishAsk();
+        } else if (Cheats_RefillParty()) {
+            Cheats_TriggerUsed("the party's HP and AP are restored");
+            Overlay_Frames = kOverlayFrames;
+            Overlay_Text = kStrRefill;
+        }
         return;
     }
     // DIV-0048: F1 toggles double speed; a held key's repeats (bit 30 of
