@@ -1,6 +1,6 @@
 # Divergence ledger
 
-**Status:** IN PROGRESS (opened 2026-09-18; 269 entries, DIV-0001..0269, DIV-0037, DIV-0067 and DIV-0246 withdrawn)
+**Status:** IN PROGRESS (opened 2026-09-18; 275 entries, DIV-0001..0275, DIV-0037, DIV-0067 and DIV-0246 withdrawn)
 
 Every intentional behavioural difference between this project and the original
 Chinese PC port gets an entry here.
@@ -20760,3 +20760,204 @@ designed in rather than bolted on.
 - **Languages:** any
 - **State:** active
 - **Saved state:** unchanged - the two bytes are the field actor's own
+
+### No random battles: a Cheats switch
+
+- **ID:** DIV-0270
+- **Date:** 2026-12-22
+- **Subsystem:** the step check, `Field_EncounterDue` `0x530030` (ours,
+  `src/game/field/field_4.cpp`); the switch in
+  `src/game/core/cheats.cpp`; the launcher's Cheats sub-tab, Battle group;
+  [`cheats.md`](cheats.md) section 12.
+- **Tier:** Extension
+- **Original behaviour:** each step on ground with encounters is counted, and a battle
+  starts when the count and a roll say so.
+- **New behaviour:** with `BOF3X_NO_BATTLES=1` the count stays 0 and the answer is
+  always no. Battles that the story starts do not ask this function and still
+  start. The faerie village counts battles, so it grows more slowly. Off by default; `cheat.no_battles=1` in
+  `bof3x.ini`, "No random battles". On with a function it needs left as
+  Capcom's is a `Fatal`. Casual for the achievements, and not given under
+  Ranked.
+- **Rationale:** asked for in issue 404; the owner's yes, 2026-12-22.
+- **Also in the PSX version?** Not applicable: an extension.
+- **Verification:** 2026-12-22, Windows, the 32-bit build: [`cheats.md`](cheats.md)
+  section 12.
+- **Reversible?** Yes: the box off, `BOF3X_NO_BATTLES` unset.
+- **Switch:** ini:cheat.no_battles=0
+- **Default:** off - the box starts off
+- **Player:** yes
+- **Toward:** none
+- **Languages:** any
+- **State:** active
+- **Saved state:** unchanged - no new field; the step count is not kept in a save
+
+### Items do not run out: a Cheats switch
+
+- **ID:** DIV-0271
+- **Date:** 2026-12-22
+- **Subsystem:** an item used in battle, `BattleItemCmd_Commit` and
+  `Battle_ReturnItem` (`src/game/battle/`), and from the menu,
+  `FieldItems_UseOnMember` (`src/game/field/field_ability_2.cpp`), all ours; the switch in
+  `src/game/core/cheats.cpp`; the launcher's Cheats sub-tab, Battle group;
+  [`cheats.md`](cheats.md) section 12.
+- **Tier:** Extension
+- **Original behaviour:** a used item is taken from the inventory; in battle it is taken
+  when the command is given, and given back when the command is undone.
+- **New behaviour:** with `BOF3X_KEEP_ITEMS=1` neither takes it, and the undo gives
+  nothing back. Items sold, dropped or taken by the story go as before, and so
+  does a lure lost when the line breaks. Off by default; `cheat.keep_items=1` in
+  `bof3x.ini`, "Items do not run out". On with a function it needs left as
+  Capcom's is a `Fatal`. Casual for the achievements, and not given under
+  Ranked.
+- **Rationale:** asked for in issue 404; the owner's yes, 2026-12-22.
+- **Also in the PSX version?** Not applicable: an extension.
+- **Verification:** 2026-12-22, Windows, the 32-bit build: [`cheats.md`](cheats.md)
+  section 12. **Not
+  checked:** an item used in battle, in play (the self-tests alone).
+- **Reversible?** Yes: the box off, `BOF3X_KEEP_ITEMS` unset.
+- **Switch:** ini:cheat.keep_items=0
+- **Default:** off - the box starts off
+- **Player:** yes
+- **Toward:** none
+- **Languages:** any
+- **State:** active
+- **Saved state:** unchanged - the counts are the game's own
+
+### Masters teach with no levels gained: a Cheats switch
+
+- **ID:** DIV-0272
+- **Date:** 2026-12-22
+- **Subsystem:** the masters' screen, `MasterGrant_Step1Member` (ours,
+  `src/game/menu/master_quit.cpp`); the switch in
+  `src/game/core/cheats.cpp`; the launcher's Cheats sub-tab, Rewards and skills group;
+  [`cheats.md`](cheats.md) section 12.
+- **Tier:** Extension
+- **Original behaviour:** a master teaches an apprentice each skill of its list once the
+  apprentice has gained that skill's number of levels under it.
+- **New behaviour:** with `BOF3X_MASTERS=1` no levels are asked for: each talk
+  teaches the next skill of the list, one a talk. The four masters that give
+  something else after three levels give it at once. An entry of level 99 is
+  the list's filler and is never taught. Off by default; `cheat.masters=1` in
+  `bof3x.ini`, "Masters teach at once". On with a function it needs left as
+  Capcom's is a `Fatal`. Casual for the achievements, and not given under
+  Ranked.
+- **Rationale:** asked for in issue 404; the owner's yes, 2026-12-22.
+- **Also in the PSX version?** Not applicable: an extension.
+- **Verification:** 2026-12-22, Windows, the 32-bit build: [`cheats.md`](cheats.md)
+  section 12. **Not
+  checked:** a talk with a master, in play (the self-tests alone).
+- **Reversible?** Yes for what comes after: the box off, `BOF3X_MASTERS` unset. A
+  skill learned stays learned.
+- **Switch:** ini:cheat.masters=0
+- **Default:** off - the box starts off
+- **Player:** yes
+- **Toward:** none
+- **Languages:** any
+- **State:** active
+- **Saved state:** unchanged - the skills learned are saved as the game saves them
+
+### The party loses no HP in battle: a Cheats switch
+
+- **ID:** DIV-0273
+- **Date:** 2026-12-22
+- **Subsystem:** every place in battle that takes HP from a member:
+  `Battle_ApplyDamage`, `BattleObj_HpApply`, `Effect_ApplyResult` and
+  `Effect_ActorHpToDamage` (all ours); the switch in
+  `src/game/core/cheats.cpp`; the launcher's Cheats sub-tab, Battle group;
+  [`cheats.md`](cheats.md) section 12.
+- **Tier:** Extension
+- **Original behaviour:** a hit takes its damage from the member's HP; at 0 the member
+  falls.
+- **New behaviour:** with `BOF3X_KEEP_HP=1` a member's HP does not go down in
+  battle. The damage number still shows. **Two fights are left as they were**,
+  because the story has the party lose them: the first Balio and Sunder fight
+  (13) and chapter 5's Garr fight (22), the same two that the solo mode stands
+  down in. A status that takes a member out still does, and damage outside
+  battle (a floor that hurts) still counts. Off by default; `cheat.keep_hp=1` in
+  `bof3x.ini`, "The party loses no HP". On with a function it needs left as
+  Capcom's is a `Fatal`. Casual for the achievements, and not given under
+  Ranked.
+- **Rationale:** asked for in issue 404; the owner chose an always-on switch with
+  the fights that must be lost left out, 2026-12-22, and named the two.
+- **Also in the PSX version?** Not applicable: an extension.
+- **Verification:** 2026-12-22, Windows, the 32-bit build: [`cheats.md`](cheats.md)
+  section 12. **Not
+  checked:** fight 22 in play - no route or save reaches it; and whether there
+  are other fights that must be lost (the owner is checking their notes).
+- **Reversible?** Yes: the box off, `BOF3X_KEEP_HP` unset.
+- **Switch:** ini:cheat.keep_hp=0
+- **Default:** off - the box starts off
+- **Player:** yes
+- **Toward:** none
+- **Languages:** any
+- **State:** active
+- **Saved state:** unchanged - HP is the game's own
+
+### Abilities cost no AP: a Cheats switch
+
+- **ID:** DIV-0274
+- **Date:** 2026-12-22
+- **Subsystem:** the cost of an ability, `Skill_ApCost` (`src/game/menu/char.cpp`),
+  of a dragon form's genes, `DragonGenes_SumCost`
+  (`src/game/battle/dragon_cmd.cpp`), and the AP a member loses to an effect,
+  `Effect_ApplyResult` (all ours); the switch in
+  `src/game/core/cheats.cpp`; the launcher's Cheats sub-tab, Battle group;
+  [`cheats.md`](cheats.md) section 12.
+- **Tier:** Extension
+- **Original behaviour:** an ability costs its AP, a dragon form the sum of its genes',
+  and each turn in the form its share.
+- **New behaviour:** with `BOF3X_KEEP_AP=1` each of these is 0 for the party, in
+  battle and in the menu, so an ability can also be used at 0 AP. Enemies pay
+  as before. Off by default; `cheat.keep_ap=1` in
+  `bof3x.ini`, "Abilities cost no AP". On with a function it needs left as
+  Capcom's is a `Fatal`. Casual for the achievements, and not given under
+  Ranked.
+- **Rationale:** asked for in issue 404; the owner's choice, 2026-12-22.
+- **Also in the PSX version?** Not applicable: an extension.
+- **Verification:** 2026-12-22, Windows, the 32-bit build: [`cheats.md`](cheats.md)
+  section 12.
+- **Reversible?** Yes: the box off, `BOF3X_KEEP_AP` unset.
+- **Switch:** ini:cheat.keep_ap=0
+- **Default:** off - the box starts off
+- **Player:** yes
+- **Toward:** none
+- **Languages:** any
+- **State:** active
+- **Saved state:** unchanged - AP is the game's own
+
+### Triggered cheats: a key or pad button that restores HP and AP, and one that catches the fish
+
+- **ID:** DIV-0275
+- **Date:** 2026-12-22
+- **Subsystem:** two actions more in the function keys' table
+  (`src/input/function_keys.h`); `WinGame_Action`
+  (`src/game/platform/magic_080.cpp`); `Cheats_RefillParty`
+  (`src/game/menu/char.cpp`); `FishingPanel_S4Run`
+  (`src/game/field/fishing_panel.cpp`); the launcher's Cheats sub-tab,
+  Triggered cheats group; [`cheats.md`](cheats.md) section 13.
+- **Tier:** Extension
+- **Original behaviour:** no such keys. HP and AP come back by rest, items and abilities; a
+  hooked fish is landed by reeling it to the shore.
+- **New behaviour:** each action does its cheat once a press. **Restore** sets HP and
+  AP to their most for each member of the party who has not fallen, in battle,
+  in the field and in the menu. **Catch** lands the fish on the line where it
+  is, by the game's own landing, with the size and points it had; a fish in
+  its jump comes down first. With no fish on the line the press does nothing.
+  Neither has a key until the player gives it one (`fkey.cheat_refill`,
+  `fpad.cheat_refill`, `fkey.cheat_fish`, `fpad.cheat_fish`). The first use
+  makes the session Casual for the achievements; under Ranked the press only
+  says that there are no cheats.
+- **Rationale:** asked for in issue 404 (a refill on L1 and R1, a fish caught at
+  once); the page and a binding for each row are the owner's design,
+  2026-12-22.
+- **Also in the PSX version?** Not applicable: an extension.
+- **Verification:** 2026-12-22, Windows, the 32-bit build: [`cheats.md`](cheats.md)
+  section 13. **Not checked:** a pad button, in play.
+- **Reversible?** Yes: both cells of the row at (none).
+- **Switch:** none
+- **Default:** off - no key and no pad button
+- **Player:** never - no key does it until the player binds one, on the Triggered cheats page
+- **Toward:** none
+- **Languages:** any
+- **State:** active
+- **Saved state:** unchanged - HP, AP and the fishing record are the game's own

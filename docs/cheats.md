@@ -23,10 +23,11 @@ the place of Page 1, Page 2 and Page 3, which the dated notes below name.
 
 | Group | Cheats |
 |---|---|
-| Battle | Steal always succeeds; every enemy's HP bar and stats |
-| Rewards and skills | the EXP and zenny multipliers; Examine always learns |
+| Battle | Steal always succeeds; every enemy's HP bar and stats; the party loses no HP, abilities cost no AP, items do not run out, no random battles (§12) |
+| Rewards and skills | the EXP and zenny multipliers; Examine always learns; masters teach at once (§12) |
 | Faerie village | the development speed |
 | Minigames | a box for each of the five minigames that cannot be failed (§7a); one hit defeats Zig (§10); the race against the tides with no time limit and the ship's engine that never overheats (§11) |
+| Triggered cheats | a key and a pad button for each cheat that does one thing when pressed: restore the party's HP and AP, catch the fish on the line (§13) |
 
 Close and Escape keep the changes, and the settings change on Back or Play as
 before. A group's Defaults is that group's cheats; "Set all cheats to
@@ -51,6 +52,12 @@ macOS or Android.
 | One hit defeats Zig | `cheat.zig=` 0 / 1 | `BOF3X_ZIG=1` when on | off | our `BossZig_Enter` `0x43BCB0`, in fight 0x1B alone (§10) |
 | The race against the tides has no time limit | `cheat.tide=` 0 / 1 | `BOF3X_TIDE=1` when on | off | our `Area104_TideCountdown` `0x415D50` (§11) |
 | The ship's engine never overheats | `cheat.engine=` 0 / 1 | `BOF3X_ENGINE=1` when on | off | our `Area104_EngineStamina` `0x4156C0` (§11) |
+| No random battles | `cheat.no_battles=` 0 / 1 | `BOF3X_NO_BATTLES=1` when on | off | our `Field_EncounterDue` `0x530030` (§12) |
+| Items do not run out | `cheat.keep_items=` 0 / 1 | `BOF3X_KEEP_ITEMS=1` when on | off | our `BattleItemCmd_Commit`, `Battle_ReturnItem`, `FieldItems_UseOnMember` (§12) |
+| Masters teach at once | `cheat.masters=` 0 / 1 | `BOF3X_MASTERS=1` when on | off | our `MasterGrant_Step1Member` (§12) |
+| The party loses no HP | `cheat.keep_hp=` 0 / 1 | `BOF3X_KEEP_HP=1` when on | off | our `Battle_ApplyDamage`, `BattleObj_HpApply`, `Effect_ApplyResult`, `Effect_ActorHpToDamage`, but not in fights 0x0D and 0x16 (§12) |
+| Abilities cost no AP | `cheat.keep_ap=` 0 / 1 | `BOF3X_KEEP_AP=1` when on | off | our `Skill_ApCost`, `DragonGenes_SumCost`, `Effect_ApplyResult` (§12) |
+| The triggered cheats' keys | `fkey.cheat_refill=`, `fpad.cheat_refill=`, `fkey.cheat_fish=`, `fpad.cheat_fish=` | in `BOF3X_FKEYS` | none | `WinGame_Action` (§13) |
 | An examining member always learns the enemy's skill | `cheat.learn=` 0 / 1 | `BOF3X_LEARN=1` when on | off | our `Battle_MemberRollByAction` `0x453910` answers 1 after its refusals (§8) |
 | The faerie village's speed | `cheat.faerie=` 0..10 | `BOF3X_FAERIE=n` when not 1 | 1 | the village's reads of the battle count, times n (§9) |
 
@@ -739,3 +746,78 @@ Both asked for in issue 404; both are one branch in a function of ours in
 
 Not checked: a race sailed to its end with the switches on; Linux, macOS and
 Android.
+
+## 12. HP, AP, items, random battles and masters (DIV-0270 to DIV-0274, 2026-12-22)
+
+The rest of issue 404's boxes. Each is a branch in functions of ours, and
+each is a `Fatal` when it is on and one of its functions is Capcom's.
+
+- **There was no HP or AP flag to turn on.** The spell sweep of the harness
+  writes 999 into the battle records; it is not a switch of the game. So the
+  two cheats stop the loss where it is taken instead.
+- **The fights that must be lost** are 0x0D (the first Balio and Sunder) and
+  0x16 (chapter 5's Garr), by the owner's word; `Cheats_HpKept` has the list,
+  and `kFightRules` in `src/game/solo/solo_battle.cpp` names the same two. The
+  Garr fight at Angel Tower is 0x1F: it has to be won and is not in the list.
+- **HP is battle only.** `Char_LoseHp`, the field's loss, is as it was.
+
+**Verification.** 2026-12-22, en-US, under
+`C:\Users\kerok\bof3x-runs\cheats1223`. Live:
+
+| Cheat | Route | Off | On |
+|---|---|---|---|
+| HP and AP | `combat` | Ryu 20 to 6 HP, 11 to 7 AP; Teepo 13 to 11 AP | no change to any member |
+| AP, a dragon form | `dragonTransform` | 125 to 78 | 125 throughout |
+| HP, a fight to lose | `balioAndSunder_1`, fight 13 | - | the party still falls and the story goes on |
+| Random battles | `combat` | the battle starts | none |
+| Random battles, story fights | `balioAndSunder_1`, `preGarrFight` | - | fights 13 and 31 start |
+| Items | the `fairyVillage` save, a Vitamin used from the menu | 13 to 12 | 13, and it heals |
+
+Headless: the groups `battle_damage`, `battle_e3` to `battle_e6`,
+`battle_phases`, `battle_menu_states`, `battle_window_draw`, `field_o`,
+`rest_2d`, `rest_2e`, `rest_3b` to `rest_3d`, `effect_1e` and `event_ops`, 0
+mismatches unset; with a cheat on, only its own functions differ. A value
+other than 0 or 1 is a `Fatal`. (`event_ops` had not started since PR #214
+split its source file; its line is back in `inject_all.cpp`.)
+
+Not checked in play: a talk with a master, an item used in battle, fight 22;
+Linux, macOS and Android.
+
+## 13. Triggered cheats (DIV-0275, 2026-12-22)
+
+The owner's design: a group of the Cheats sub-tab with a row for each cheat
+that does one thing when pressed, and a key cell and a pad cell in each row.
+The two actions are the last of the function keys' table
+([`controls.md`](controls.md) 7), so they are stored, read and shown in red
+as the others are; the Function keys page does not list them and its Defaults
+leaves them. The cells start empty. A new triggered cheat is an action more
+in `src/input/function_keys.h`, a case in `WinGame_Action` and a name in
+`TriggeredOn`.
+
+- **Restore** (`Cheats_RefillParty`): in battle the working records, elsewhere
+  the character records; a member who has fallen is left.
+- **Catch**: the press is held for 60 logic frames, and `FishingPanel_S4Run`
+  takes it at the place where a reeled-in fish lands, so the game's own catch
+  follows. No fish on the line: the press lapses.
+
+Under an input recipe or the recorder the triggered cheats' keys, and only
+they, are read from `BOF3X_FKEYS`, so that a recipe can press them:
+`--env BOF3X_FKEYS=fkey.cheat_refill=F3` and a `hold f3 3` line. F3 is free.
+
+**Verification.** 2026-12-22, en-US, the same folder, live:
+
+- Restore in battle (`combat`): AP 7 and 11 back to 11 and 13, and the windows
+  show it. On the map and with the menu open (the `fairyVillage` save): 143,
+  46 and 76 HP back to 201, 80 and 113.
+- Catch (`caughFish`): a fish 12 from the shore is caught, measured and scored,
+  and the view goes back to the shore. A press with no fish does nothing.
+- The launcher, with `--check --script`: a key and a pad button bound and saved,
+  and red on this page and on Function keys when one key does two things.
+
+Not checked: a pad button, in play; Linux, macOS and Android.
+
+**A trap for captures.** At `--speed 48` the bowl under the angler is noise,
+with or without the cheats (the build of `991ec7a3` too); at `--speed 8` it is
+right. It most likely shows a copy of the picture from a frame that so fast a
+run does not draw; that was not traced. The player's double speed was not
+tried. Judge the fishing screen's picture at `--speed 8` or below.

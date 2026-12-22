@@ -62,7 +62,7 @@ struct Pages {
     bool retro_open = false;
     // Cheats' Configure...: that group of cheats (page_cheats.cpp's kGroups) is shown in place of the tabs' page; -1: none.
     int cheats_open = -1;
-    // A Controls cell was used: the bind capture is shown in place of the tabs' page.
+    // A Controls cell or a triggered cheat's was used: the bind capture is shown in place of the page it is on.
     bool capture_open = false;
     // The Sources page (stage P4) is shown in place of the title page or the
     // tabs' page, from Data's Sources... or before the window (main.cpp: a
@@ -168,6 +168,14 @@ void ControlsApply(Pages& p);
 void ControlsPage1(Pages& p);
 void ControlsPage2(Pages& p);
 void FnKeysPage(Pages& p);
+// The triggered cheats' cells (DIV-0275), for page_cheats.cpp: the row of
+// action `action` (an input::FnAction's number), `y` dialog units down its
+// group, grey with `why` when that is not null; whether it has a key or a pad
+// input; and every one of them cleared. They are the function keys' table's,
+// so ControlsApply writes them.
+void CheatKeyRow(Pages& p, int action, float y, const char* why);
+bool CheatKeySet(int action);
+void CheatKeysClear();
 void CapturePage(Pages& p);
 // The key the Function keys page gives the window action, as the page shows
 // it now (a key number, -1 for none): the Settings page's Display box names it

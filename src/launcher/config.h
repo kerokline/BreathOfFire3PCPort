@@ -335,6 +335,11 @@ struct Config {
         bool zig = false;
         bool tide = false;     // DIV-0268, BOF3X_TIDE=1
         bool engine = false;   // DIV-0269, BOF3X_ENGINE=1
+        bool no_battles = false;   // DIV-0270, BOF3X_NO_BATTLES=1
+        bool keep_items = false;   // DIV-0271, BOF3X_KEEP_ITEMS=1
+        bool masters = false;      // DIV-0272, BOF3X_MASTERS=1
+        bool keep_hp = false;      // DIV-0273, BOF3X_KEEP_HP=1
+        bool keep_ap = false;      // DIV-0274, BOF3X_KEEP_AP=1
         bool learn = false;
     } cheats;
     // IDEAS I76 (docs/retroachievements-feasibility.md 7, the owner's call 1

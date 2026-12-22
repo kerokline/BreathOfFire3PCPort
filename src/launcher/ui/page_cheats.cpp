@@ -1,5 +1,5 @@
 // Game Options, Cheats (DIV-0045, DIV-0046, DIV-0187, DIV-0188, DIV-0226,
-// DIV-0243, DIV-0267; docs/cheats.md): one row for each group of cheats, with what is on
+// DIV-0243, DIV-0267 to DIV-0275; docs/cheats.md): one row for each group of cheats, with what is on
 // in it and a Configure... button. The button shows that group's cheats in
 // place of the tabs, as SatPixie's options and the RetroAchievements account
 // are shown (frame.cpp), until Close (the owner, 2026-12-22: three pages of
@@ -10,6 +10,12 @@
 // A group's controls change the boxes only, so Close keeps what was changed
 // and the settings change on Back or Play, as for every page. Defaults in a
 // group is that group's cheats; Defaults under the rows is every cheat.
+//
+// Triggered cheats (the owner, 2026-12-22): a row for each cheat that does one
+// thing when you press its button, with a key cell and a pad cell. They are
+// rows of the function keys' table, so page_controls.cpp draws them and writes
+// them (CheatKeyRow), and the bind capture comes over this page and goes back
+// to it.
 //
 // The boxes are read back only once touched: an ini that holds a multiplier
 // over the cap is shown as the cap, and written back as it was read while no
@@ -24,6 +30,7 @@
 #include "launcher/ui/pages.h"
 
 #include "common/minigames.h"
+#include "input/function_keys.h"
 #include "launcher/ui/ui.h"
 
 #include <string>
@@ -37,6 +44,7 @@ constexpr int kCheatMultiplierMax = 10;   // the DLL clamps more to this (src/ga
 struct Boxes {
     int exp = 1, zenny = 1, faerie = 1;
     bool steal = false, enemy_info = false, learn = false, zig = false, tide = false, engine = false;
+    bool no_battles = false, keep_items = false, masters = false, keep_hp = false, keep_ap = false;
     bool no_fail[kMinigameCount] = {};   // each minigame, in Minigame's order
     bool touched = false;
 };
@@ -63,6 +71,11 @@ void FillBoxes(const Config::Cheats& ch) {
     b.zig = ch.zig;
     b.tide = ch.tide;
     b.engine = ch.engine;
+    b.no_battles = ch.no_battles;
+    b.keep_items = ch.keep_items;
+    b.masters = ch.masters;
+    b.keep_hp = ch.keep_hp;
+    b.keep_ap = ch.keep_ap;
     b.learn = ch.learn;
 }
 
@@ -91,15 +104,23 @@ void CheckRow(const char* label, bool* on, float y, const char* note) {
 
 // ---- The groups ----------------------------------------------------------------
 
-void BattleBody() {
+void BattleBody(Pages&) {
     Boxes& b = g_boxes;
     CheckRow("Steal always succeeds##steal", &b.steal, 12,
              "Pilfer and Steal always take the enemy's item on the first try, if the enemy has an item.");
     CheckRow("Show every enemy's HP bar and stats##info", &b.enemy_info, 38,
              "The HP bar and the Identify stats show for every enemy, bosses too, before you defeat that kind.");
+    CheckRow("The party loses no HP##keep_hp", &b.keep_hp, 64,
+             "In battle only. It has no effect in the two fights that you must lose for the story to continue.");
+    CheckRow("Abilities cost no AP##keep_ap", &b.keep_ap, 90,
+             "All abilities and all dragon genes cost 0 AP, in battle and in the menu.");
+    CheckRow("Items do not run out##keep_items", &b.keep_items, 116,
+             "An item that you use, in battle or from the menu, stays. You can sell and discard items as usual.");
+    CheckRow("No random battles##no_battles", &b.no_battles, 142,
+             "Battles that are part of the story still start. The faerie village counts battles, so it grows more slowly.");
 }
 
-void RewardsBody() {
+void RewardsBody(Pages&) {
     Boxes& b = g_boxes;
     MultiplierRow("EXP multiplier", "exp", &b.exp, 11);
     MultiplierRow("Zenny multiplier", "zenny", &b.zenny, 27);
@@ -110,9 +131,11 @@ void RewardsBody() {
     Place(Dx(7), Dy(66));
     Off();
     if (Check("Examine always learns the skill that the enemy uses##learn", &b.learn)) b.touched = true;
+    CheckRow("Masters teach at once##masters", &b.masters, 82,
+             "A master teaches the next skill each time you talk to them. You do not have to gain levels.");
 }
 
-void FaerieBody() {
+void FaerieBody(Pages&) {
     MultiplierRow("Faerie development speed", "faerie", &g_boxes.faerie, 11);
     Place(Dx(7), Dy(31));
     Size(Dx(336));
@@ -127,7 +150,7 @@ void FaerieBody() {
 
 // One line each, the description in parentheses (the owner, 2026-12-22): room
 // for more of issue 404's.
-void MinigamesBody() {
+void MinigamesBody(Pages&) {
     constexpr float kLine = 16;
     // Minigame's order (common/minigames.h), then the duel.
     constexpr const char* kRows[kMinigameCount] = {
@@ -150,6 +173,28 @@ void MinigamesBody() {
     line("Ship: the engine never overheats (you can hold the engine button)##engine", &g_boxes.engine);
 }
 
+void TriggeredBody(Pages& p) {
+    const char* const why = g_ranked ? kRankedWhy : nullptr;
+    Place(Dx(150), Dy(11));
+    Off();
+    Label("Keyboard");
+    Place(Dx(207), Dy(11));
+    Off();
+    Label("Pad");
+    float y = 21;
+    for (int a = input::kFnKeysPageCount; a < input::kFnActionCount; ++a, y += 16) CheatKeyRow(p, a, y, why);
+    Place(Dx(7), Dy(y + 6));
+    Size(Dx(336));
+    Off();
+    Label("Each cheat occurs one time when you press its button. Restore works in battle, in the field and in the menu, "
+          "but not for a member who has fallen. Catch works when a fish is on the line.");
+    Place(Dx(7), Dy(y + 38));
+    Size(Dx(336));
+    Off();
+    Label("Click a cell, then press a key or a pad button. Escape cancels. Red text: one key or pad button does two or "
+          "more things.");
+}
+
 // What is on in a group, for its row: "EXP x5, Examine"; empty: nothing.
 void Add(std::string* list, const std::string& what) {
     if (!list->empty()) *list += ", ";
@@ -159,9 +204,15 @@ void AddTimes(std::string* list, const char* what, int times) {
     if (times != 1) Add(list, std::string(what) + " x" + std::to_string(times));
 }
 std::string BattleOn() {
+    const Boxes& b = g_boxes;
+    if (b.steal && b.enemy_info && b.keep_hp && b.keep_ap && b.keep_items && b.no_battles) return "All on";
     std::string on;
     if (g_boxes.steal) Add(&on, "Steal");
-    if (g_boxes.enemy_info) Add(&on, "Enemy HP and stats");
+    if (g_boxes.enemy_info) Add(&on, "Enemy HP");
+    if (g_boxes.keep_hp) Add(&on, "HP");
+    if (g_boxes.keep_ap) Add(&on, "AP");
+    if (g_boxes.keep_items) Add(&on, "Items");
+    if (g_boxes.no_battles) Add(&on, "No battles");
     return on;
 }
 std::string RewardsOn() {
@@ -169,6 +220,7 @@ std::string RewardsOn() {
     AddTimes(&on, "EXP", g_boxes.exp);
     AddTimes(&on, "Zenny", g_boxes.zenny);
     if (g_boxes.learn) Add(&on, "Examine");
+    if (g_boxes.masters) Add(&on, "Masters");
     return on;
 }
 std::string FaerieOn() {
@@ -190,11 +242,24 @@ std::string MinigamesOn() {
     return on;
 }
 
-void BattleDefaults(Boxes& b) { b.steal = b.enemy_info = false; }
-void BattleAll(Boxes& b) { b.steal = b.enemy_info = true; }
+std::string TriggeredOn() {
+    constexpr const char* kNames[] = {"Restore", "Fish"};
+    static_assert(sizeof kNames / sizeof kNames[0] == input::kFnActionCount - input::kFnKeysPageCount);
+    std::string on;
+    for (int a = input::kFnKeysPageCount; a < input::kFnActionCount; ++a)
+        if (CheatKeySet(a)) Add(&on, kNames[a - input::kFnKeysPageCount]);
+    return on;
+}
+
+void BattleSet(Boxes& b, bool to) {
+    b.steal = b.enemy_info = b.keep_hp = b.keep_ap = b.keep_items = b.no_battles = to;
+}
+void BattleDefaults(Boxes& b) { BattleSet(b, false); }
+void BattleAll(Boxes& b) { BattleSet(b, true); }
+void TriggeredDefaults(Boxes&) { CheatKeysClear(); }
 void RewardsDefaults(Boxes& b) {
     b.exp = b.zenny = 1;
-    b.learn = false;
+    b.learn = b.masters = false;
 }
 void FaerieDefaults(Boxes& b) { b.faerie = 1; }
 void MinigamesSet(Boxes& b, bool to) {
@@ -208,16 +273,17 @@ struct Group {
     const char* name;
     const char* button;   // Configure..., with a name of its own
     float height;         // the group's box, in dialog units
-    void (*body)();
+    void (*body)(Pages&);
     std::string (*on)();
     void (*defaults)(Boxes&);
     void (*all)(Boxes&);   // Enable all, for a group of boxes alone; null where there is a multiplier
 };
 constexpr Group kGroups[] = {
-    {"Battle", "Configure...##battle", 66, BattleBody, BattleOn, BattleDefaults, BattleAll},
-    {"Rewards and skills", "Configure...##rewards", 82, RewardsBody, RewardsOn, RewardsDefaults, nullptr},
+    {"Battle", "Configure...##battle", 170, BattleBody, BattleOn, BattleDefaults, BattleAll},
+    {"Rewards and skills", "Configure...##rewards", 110, RewardsBody, RewardsOn, RewardsDefaults, nullptr},
     {"Faerie village", "Configure...##faerie", 74, FaerieBody, FaerieOn, FaerieDefaults, nullptr},
     {"Minigames", "Configure...##minigames", 142, MinigamesBody, MinigamesOn, MinigamesDefaults, MinigamesAll},
+    {"Triggered cheats", "Configure...##triggered", 112, TriggeredBody, TriggeredOn, TriggeredDefaults, nullptr},
 };
 constexpr int kGroupCount = static_cast<int>(sizeof kGroups / sizeof kGroups[0]);
 
@@ -247,6 +313,11 @@ void CheatsApply(Pages& p) {
     ch.zig = b.zig;
     ch.tide = b.tide;
     ch.engine = b.engine;
+    ch.no_battles = b.no_battles;
+    ch.keep_items = b.keep_items;
+    ch.masters = b.masters;
+    ch.keep_hp = b.keep_hp;
+    ch.keep_ap = b.keep_ap;
     ch.learn = b.learn;
 }
 
@@ -279,6 +350,7 @@ void CheatsPage(Pages& p) {
     Off();
     if (Button("Set all cheats to defaults##cheats")) {
         FillBoxes(Config::Cheats{});
+        CheatKeysClear();
         g_boxes.touched = true;
     }
 }
@@ -295,7 +367,7 @@ void CheatsGroupPage(Pages& p) {
     Place(0, 0);
     Label("Cheats");
     GroupBegin(g.name, 0, Dy(12), Dx(350), Dy(g.height));
-    g.body();
+    g.body(p);
     GroupEnd();
 
     Place(0, Dy(200));

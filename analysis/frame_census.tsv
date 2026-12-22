@@ -16,7 +16,7 @@
 5724	static	music_seq.cpp	_ZN9music_seq8SelfTestEv	self-test
 4792	static	name_grid_fuzz.cpp	_ZN9name_grid12_GLOBAL__N_110CheckRulesERKNS0_4SpecEPKc	self-test
 4300	static	exe_image.cpp	_ZN4bof312_GLOBAL__N_19ReadWholeERKNSt3__112basic_stringIcNS1_11char_traitsIcEENS1_9allocatorIcEEEE	start-up
-4208	static	function_keys_game.cpp	_ZN4bof317FunctionKeys_LoadEv	loop
+4252	static	function_keys_game.cpp	_ZN4bof317FunctionKeys_LoadEv	loop
 4176	static	statehash.cpp	_ZN4bof314StateHash_TickEv	loop
 4140	static	d_input.cpp	_ZN12_GLOBAL__N_112LoadKeyTableEv	start-up
 4124	static	exe_image.cpp	_ZN4bof312_GLOBAL__N_18ReadTextERKNSt3__112basic_stringIcNS1_11char_traitsIcEENS1_9allocatorIcEEEEPS7_	start-up

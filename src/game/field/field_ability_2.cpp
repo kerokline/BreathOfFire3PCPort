@@ -1,4 +1,5 @@
 // Moved here by tools/move_funcs.py from field_s.cpp, rest_2d.cpp, rest_2e.cpp, rest_2f.cpp (docs/source-layout-round.md).
+#include "game/cheats.h"
 #include "game/field/field_ability_2.h"
 
 #include <cstdint>
@@ -1119,6 +1120,9 @@ extern "C" void __cdecl FieldItems_DiscardConfirm(void) {
 }
 
 // original 0x58B8A0: the Items screen's state 7 - a consumable used on a member.
+//
+// DIVERGENCE DIV-0271: under BOF3X_KEEP_ITEMS=1 the count is not lowered, so the
+// screen stays on the member, as with one or more left.
 extern "C" void __cdecl FieldItems_UseOnMember(void) {
     Backdrop();
     const U category = BRest2e(::bof3::Img(0x80333E));
@@ -1151,6 +1155,7 @@ extern "C" void __cdecl FieldItems_UseOnMember(void) {
         }
         Sound(0x104);
         unsigned char* const count = CountAt(counts, index, category, "FieldItems_UseOnMember");
+        if (Cheats_ItemsKept()) return;
         const auto left = static_cast<UC>(*count - 1);
         *count = left;
         if (left != 0) return;
@@ -3543,6 +3548,7 @@ void FieldAbility2_Inject() {
     BOF3_INJECT(FieldItems_ArrangeMove);
     BOF3_INJECT(FieldItems_DiscardConfirm);
     BOF3_INJECT(FieldItems_UseOnMember);
+    Cheats_Need(Cheats_ItemsKept(), bof3::addr::FieldItems_UseOnMember, "BOF3X_KEEP_ITEMS", "FieldItems_UseOnMember");
     BOF3_INJECT(FieldItems_ViewList32);
     BOF3_INJECT(FieldItems_InitWindows);
     BOF3_INJECT(FieldItems_Sort);

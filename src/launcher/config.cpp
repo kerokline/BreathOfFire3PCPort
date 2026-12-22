@@ -355,6 +355,21 @@ void ConfigLoad(const std::string& text, Config& cfg, std::string& error) {
         } else if (key == "cheat.engine") {
             if (value == "0") cfg.cheats.engine = false;
             else if (value == "1") cfg.cheats.engine = true;
+        } else if (key == "cheat.no_battles") {
+            if (value == "0") cfg.cheats.no_battles = false;
+            else if (value == "1") cfg.cheats.no_battles = true;
+        } else if (key == "cheat.keep_items") {
+            if (value == "0") cfg.cheats.keep_items = false;
+            else if (value == "1") cfg.cheats.keep_items = true;
+        } else if (key == "cheat.masters") {
+            if (value == "0") cfg.cheats.masters = false;
+            else if (value == "1") cfg.cheats.masters = true;
+        } else if (key == "cheat.keep_hp") {
+            if (value == "0") cfg.cheats.keep_hp = false;
+            else if (value == "1") cfg.cheats.keep_hp = true;
+        } else if (key == "cheat.keep_ap") {
+            if (value == "0") cfg.cheats.keep_ap = false;
+            else if (value == "1") cfg.cheats.keep_ap = true;
         } else if (key == "cheat.learn") {
             if (value == "0") cfg.cheats.learn = false;
             else if (value == "1") cfg.cheats.learn = true;
@@ -593,6 +608,11 @@ std::string ConfigText(const Config& cfg) {
     out += "# zig 1: Zig has 1 HP, attack, defense and agility when Beyd fights him (DIV-0267);\r\n";
     out += "# tide 1: the race against the tides has no time limit (DIV-0268);\r\n";
     out += "# engine 1: the ship's engine never overheats (DIV-0269);\r\n";
+    out += "# no_battles 1: no random battle starts (DIV-0270);\r\n";
+    out += "# keep_items 1: an item that you use is not taken (DIV-0271);\r\n";
+    out += "# masters 1: a master asks for no levels: one skill at each talk (DIV-0272);\r\n";
+    out += "# keep_hp 1: the party loses no HP in battle, but in the two fights the story loses (DIV-0273);\r\n";
+    out += "# keep_ap 1: the party's abilities cost no AP (DIV-0274);\r\n";
     out += "# learn 1: a member that watches an enemy always learns the skill the enemy uses (DIV-0226);\r\n";
     out += "# faerie 0..10: the faerie village counts each battle that many times, 1 the original's, 0 stops it (DIV-0243)\r\n";
     out += "cheat.exp=" + std::to_string(cfg.cheats.exp) + "\r\n";
@@ -603,6 +623,11 @@ std::string ConfigText(const Config& cfg) {
     out += std::string("cheat.zig=") + (cfg.cheats.zig ? "1" : "0") + "\r\n";
     out += std::string("cheat.tide=") + (cfg.cheats.tide ? "1" : "0") + "\r\n";
     out += std::string("cheat.engine=") + (cfg.cheats.engine ? "1" : "0") + "\r\n";
+    out += std::string("cheat.no_battles=") + (cfg.cheats.no_battles ? "1" : "0") + "\r\n";
+    out += std::string("cheat.keep_items=") + (cfg.cheats.keep_items ? "1" : "0") + "\r\n";
+    out += std::string("cheat.masters=") + (cfg.cheats.masters ? "1" : "0") + "\r\n";
+    out += std::string("cheat.keep_hp=") + (cfg.cheats.keep_hp ? "1" : "0") + "\r\n";
+    out += std::string("cheat.keep_ap=") + (cfg.cheats.keep_ap ? "1" : "0") + "\r\n";
     out += std::string("cheat.learn=") + (cfg.cheats.learn ? "1" : "0") + "\r\n";
     out += "cheat.faerie=" + std::to_string(cfg.cheats.faerie) + "\r\n";
     out += "# achievements (Game Options, Achievements; IDEAS I76): none | retroachievements (the PlayStation set,\r\n";
@@ -636,7 +661,8 @@ std::string ConfigText(const Config& cfg) {
     out += "# the function keys (docs/controls.md 7; the Controls tab's Function keys page): fkey.ACTION=KEY\r\n";
     out += "# (a key name as for key. lines, or none) and fpad.ACTION=INPUT (a pad input as for pad. lines, or\r\n";
     out += "# none); actions speed auto_text reading_rows quick_menu quicksave quickload window pause picture\r\n";
-    out += "# save_write\r\n";
+    out += "# save_write, and the triggered cheats cheat_refill (the party's HP and AP) cheat_fish (the fish on the\r\n";
+    out += "# line is caught), none unless you set them (Game Options, Cheats, Triggered cheats; DIV-0275)\r\n";
     if (cfg.fkeys_named)
         out += input::FnFormat(cfg.fkeys, "\r\n");
     else
@@ -1031,7 +1057,8 @@ void ConfigApplyEnvironment(const std::wstring& game_dir, const Config& cfg, boo
     const Config::Cheats& cheats = ranked ? no_cheats : cfg.cheats;
     if (ranked && (cfg.cheats.exp != 1 || cfg.cheats.zenny != 1 || cfg.cheats.steal || cfg.cheats.enemy_info ||
                    cfg.cheats.no_fail != 0 || cfg.cheats.zig || cfg.cheats.tide || cfg.cheats.engine ||
-                   cfg.cheats.learn || cfg.cheats.faerie != 1))
+                   cfg.cheats.no_battles || cfg.cheats.keep_items || cfg.cheats.masters || cfg.cheats.keep_hp ||
+                   cfg.cheats.keep_ap || cfg.cheats.learn || cfg.cheats.faerie != 1))
         std::fprintf(stderr, "bof3x-launcher: bof3x.ini's cheats are not given to the game: ranked=1 turns off all "
                      "cheats\n");
     if (bof3::os::GetEnvW(L"BOF3X_EXP", existing, 64) == 0 && cheats.exp != 1)
@@ -1050,6 +1077,16 @@ void ConfigApplyEnvironment(const std::wstring& game_dir, const Config& cfg, boo
         SetEnvW(L"BOF3X_TIDE", L"1");
     if (bof3::os::GetEnvW(L"BOF3X_ENGINE", existing, 64) == 0 && cheats.engine)
         SetEnvW(L"BOF3X_ENGINE", L"1");
+    if (bof3::os::GetEnvW(L"BOF3X_NO_BATTLES", existing, 64) == 0 && cheats.no_battles)
+        SetEnvW(L"BOF3X_NO_BATTLES", L"1");
+    if (bof3::os::GetEnvW(L"BOF3X_KEEP_ITEMS", existing, 64) == 0 && cheats.keep_items)
+        SetEnvW(L"BOF3X_KEEP_ITEMS", L"1");
+    if (bof3::os::GetEnvW(L"BOF3X_MASTERS", existing, 64) == 0 && cheats.masters)
+        SetEnvW(L"BOF3X_MASTERS", L"1");
+    if (bof3::os::GetEnvW(L"BOF3X_KEEP_HP", existing, 64) == 0 && cheats.keep_hp)
+        SetEnvW(L"BOF3X_KEEP_HP", L"1");
+    if (bof3::os::GetEnvW(L"BOF3X_KEEP_AP", existing, 64) == 0 && cheats.keep_ap)
+        SetEnvW(L"BOF3X_KEEP_AP", L"1");
     if (bof3::os::GetEnvW(L"BOF3X_LEARN", existing, 64) == 0 && cheats.learn)
         SetEnvW(L"BOF3X_LEARN", L"1");
     if (bof3::os::GetEnvW(L"BOF3X_FAERIE", existing, 64) == 0 && cheats.faerie != 1)
@@ -2250,6 +2287,8 @@ const char* IniVariable(std::string_view key) {
         {"cheat.steal", "BOF3X_STEAL"},   {"cheat.enemy_info", "BOF3X_ENEMY_INFO"},
         {"cheat.no_fail", "BOF3X_NO_FAIL"}, {"cheat.zig", "BOF3X_ZIG"}, {"cheat.tide", "BOF3X_TIDE"},
         {"cheat.engine", "BOF3X_ENGINE"}, {"cheat.learn", "BOF3X_LEARN"},
+        {"cheat.no_battles", "BOF3X_NO_BATTLES"}, {"cheat.keep_items", "BOF3X_KEEP_ITEMS"},
+        {"cheat.masters", "BOF3X_MASTERS"}, {"cheat.keep_hp", "BOF3X_KEEP_HP"}, {"cheat.keep_ap", "BOF3X_KEEP_AP"},
         {"cheat.faerie", "BOF3X_FAERIE"},
         {"desert_faerie", "BOF3X_DESERT_FAERIE"}, {"solo.champion", "BOF3X_SOLO"},
         {"achievements", "BOF3X_ACHIEVEMENTS"}, {"ranked", "BOF3X_RANKED"},

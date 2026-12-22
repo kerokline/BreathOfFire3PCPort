@@ -71,7 +71,7 @@ struct Entry {
     std::uint8_t languages;        // kLang* bits, or kLangAny
 };
 
-inline constexpr std::size_t kSwitchCount = 252;
+inline constexpr std::size_t kSwitchCount = 257;
 inline constexpr Switch kSwitches[kSwitchCount] = {
     {SwitchForm::Name, "Save_WriteFile", 0, 14},   // DIV-0002
     {SwitchForm::Name, "File_OpenWrite", 0, 14},   // DIV-0003
@@ -325,9 +325,14 @@ inline constexpr Switch kSwitches[kSwitchCount] = {
     {SwitchForm::Ini, "ini:cheat.zig=0", 4, 9},   // DIV-0267
     {SwitchForm::Ini, "ini:cheat.tide=0", 4, 10},   // DIV-0268
     {SwitchForm::Ini, "ini:cheat.engine=0", 4, 12},   // DIV-0269
+    {SwitchForm::Ini, "ini:cheat.no_battles=0", 4, 16},   // DIV-0270
+    {SwitchForm::Ini, "ini:cheat.keep_items=0", 4, 16},   // DIV-0271
+    {SwitchForm::Ini, "ini:cheat.masters=0", 4, 13},   // DIV-0272
+    {SwitchForm::Ini, "ini:cheat.keep_hp=0", 4, 13},   // DIV-0273
+    {SwitchForm::Ini, "ini:cheat.keep_ap=0", 4, 13},   // DIV-0274
 };
 
-inline constexpr std::size_t kEntryCount = 269;
+inline constexpr std::size_t kEntryCount = 275;
 inline constexpr Entry kEntries[kEntryCount] = {
     {1, "Re-encode `capcom.avi` from Indeo 5 to Cinepak",
      Tier::Intent, State::Active, 0, 0, 0, true, Player::Never, 0, kLangAny},
@@ -867,6 +872,18 @@ inline constexpr Entry kEntries[kEntryCount] = {
      Tier::Extension, State::Active, 0, 250, 1, false, Player::Yes, 0, kLangAny},
     {269, "The ship's engine never overheats: a Cheats switch",
      Tier::Extension, State::Active, 0, 251, 1, false, Player::Yes, 0, kLangAny},
+    {270, "No random battles: a Cheats switch",
+     Tier::Extension, State::Active, 0, 252, 1, false, Player::Yes, 0, kLangAny},
+    {271, "Items do not run out: a Cheats switch",
+     Tier::Extension, State::Active, 0, 253, 1, false, Player::Yes, 0, kLangAny},
+    {272, "Masters teach with no levels gained: a Cheats switch",
+     Tier::Extension, State::Active, 0, 254, 1, false, Player::Yes, 0, kLangAny},
+    {273, "The party loses no HP in battle: a Cheats switch",
+     Tier::Extension, State::Active, 0, 255, 1, false, Player::Yes, 0, kLangAny},
+    {274, "Abilities cost no AP: a Cheats switch",
+     Tier::Extension, State::Active, 0, 256, 1, false, Player::Yes, 0, kLangAny},
+    {275, "Triggered cheats: a key or pad button that restores HP and AP, and one that catches the fish",
+     Tier::Extension, State::Active, 0, 257, 0, false, Player::Never, 0, kLangAny},
 };
 
 // The switches of one entry.

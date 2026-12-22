@@ -1,4 +1,5 @@
 // Moved here by tools/move_funcs.py from event_leader.cpp, event_ops.cpp, field_e1.cpp, field_event.cpp, inventory_ops.cpp (docs/source-layout-round.md).
+#include "game/cheats.h"
 #include "game/field/field_4.h"
 
 #include <bit>
@@ -1813,7 +1814,14 @@ extern "C" const unsigned char* __cdecl Area_ZoneAt(unsigned x_arg, unsigned z_a
 // to 0, sound 0x10C plays when the counter reaches 0, and the answer is 0 -
 // no encounter. One call a check: both callers (Field_LeaderWalk's world-map
 // step, Field_LeaderStepLands' step elsewhere) ask once a step.
+//
+// DIVERGENCE DIV-0270: under BOF3X_NO_BATTLES=1 the count of steps is set to 0
+// and the answer is 0, as in a Smoke step.
 extern "C" unsigned char __cdecl Field_EncounterDue(void) {
+    if (Cheats_NoRandomBattles()) {
+        Field_StepCount = 0;
+        return 0;
+    }
     if (bof3::BehaviourOn(bof3::behaviours::Id::SmokeSkill) && field_idle::g_smoke_steps != 0) {
         field_idle::g_smoke_steps = static_cast<std::uint16_t>(field_idle::g_smoke_steps - 1);
         Field_StepCount = 0;
@@ -2234,6 +2242,7 @@ void Field4_Inject() {
     BOF3_INJECT(Field_EncounterThresholdRoll);
     BOF3_INJECT(Area_ZoneAt);
     BOF3_INJECT(Field_EncounterDue);
+    Cheats_Need(Cheats_NoRandomBattles(), bof3::addr::Field_EncounterDue, "BOF3X_NO_BATTLES", "Field_EncounterDue");
     BOF3_INJECT(Field_LeaderIdleTest);
     BOF3_INJECT(Field_LeaderSwapTest);
     BOF3_INJECT(Party_CanSwap);

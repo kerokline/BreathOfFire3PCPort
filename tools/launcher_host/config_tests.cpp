@@ -2800,6 +2800,14 @@ void TestFnKeys() {
           "the fkey lines written");
     bof3x::Config back;
     Check(bof3x::ConfigLoad(a, back, err) && back.fkeys_named && back.fkeys == c.fkeys, "and read back the same");
+    // A triggered cheat's key (DIV-0275): none unless named, then written and sent as the others.
+    WriteAll(a, "[bof3x]\r\nfkey.cheat_refill=H\r\nfpad.cheat_fish=rpaddle2\r\n");
+    bof3x::Config trig;
+    Check(bof3x::ConfigLoad(a, trig, err) && trig.fkeys.key[static_cast<int>(in::FnAction::kCheatRefill)] == in::KeyFromName("H") &&
+              trig.fkeys.key[static_cast<int>(in::FnAction::kCheatFish)] == -1 &&
+              trig.fkeys.pad[static_cast<int>(in::FnAction::kCheatFish)] == static_cast<int>(in::PadInput::kRightPaddle2),
+          "the triggered cheats' lines read");
+    Check(Sent(trig).find("fkey.cheat_refill=H,") != std::string::npos, "and sent", Sent(trig));
     // Named but equal to the defaults: written, not sent.
     bof3x::Config same;
     bof3x::ConfigFnKeysSet(same, in::FnBindings::Defaults());
@@ -3464,7 +3472,8 @@ void TestAchievements() {
     // cheats held back under Ranked and handed over without it.
     const char* cheat_vars[] = {"BOF3X_EXP", "BOF3X_ZENNY", "BOF3X_STEAL", "BOF3X_ENEMY_INFO",
                                 "BOF3X_NO_FAIL", "BOF3X_LEARN", "BOF3X_FAERIE", "BOF3X_ZIG",
-                                "BOF3X_TIDE", "BOF3X_ENGINE"};
+                                "BOF3X_TIDE", "BOF3X_ENGINE", "BOF3X_NO_BATTLES", "BOF3X_KEEP_ITEMS", "BOF3X_MASTERS",
+                                "BOF3X_KEEP_HP", "BOF3X_KEEP_AP"};
     auto clear = [&] {
         for (const char* v : cheat_vars) bof3::os::SetEnv(v, nullptr);
         for (const char* v : {"BOF3X_ACHIEVEMENTS", "BOF3X_RANKED", "RL_SESSION", "BOF3X_UNLEARNED_BLUE",
@@ -3478,6 +3487,7 @@ void TestAchievements() {
         c.cheats.faerie = 10;
         c.cheats.steal = c.cheats.enemy_info = c.cheats.learn = c.cheats.zig = true;
         c.cheats.tide = c.cheats.engine = true;
+        c.cheats.no_battles = c.cheats.keep_items = c.cheats.masters = c.cheats.keep_hp = c.cheats.keep_ap = true;
         c.cheats.no_fail = bof3x::MinigameBit(bof3x::Minigame::kRope) | bof3x::MinigameBit(bof3x::Minigame::kShisu);
         c.unlearned_blue = c.desert_faerie = true;   // the two extras Ranked holds back as well
         return c;
@@ -3486,7 +3496,9 @@ void TestAchievements() {
         return Env("BOF3X_EXP") == "4" && Env("BOF3X_ZENNY") == "3" && Env("BOF3X_FAERIE") == "10" &&
                Env("BOF3X_STEAL") == "1" && Env("BOF3X_ENEMY_INFO") == "1" && Env("BOF3X_NO_FAIL") == "rope,shisu" &&
                Env("BOF3X_LEARN") == "1" && Env("BOF3X_ZIG") == "1" &&
-               Env("BOF3X_TIDE") == "1" && Env("BOF3X_ENGINE") == "1";
+               Env("BOF3X_TIDE") == "1" && Env("BOF3X_ENGINE") == "1" && Env("BOF3X_NO_BATTLES") == "1" &&
+               Env("BOF3X_KEEP_ITEMS") == "1" && Env("BOF3X_MASTERS") == "1" && Env("BOF3X_KEEP_HP") == "1" &&
+               Env("BOF3X_KEEP_AP") == "1";
     };
     auto no_cheats_given = [&] {
         for (const char* v : cheat_vars)

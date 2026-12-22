@@ -1,4 +1,5 @@
 // Moved here by tools/move_funcs.py from battle_damage.cpp, battle_e5.cpp, battle_misc.cpp, battle_odds.cpp, battle_setup.cpp, rest_3b.cpp, rest_3c.cpp, rest_3d.cpp (docs/source-layout-round.md).
+#include "game/cheats.h"
 #include "game/effect/effect.h"
 
 #include <cstdint>
@@ -878,6 +879,10 @@ extern "C" void __cdecl EnemyAI_DedupMessages(void) {
 //      An enemy's HP or AP of 0xFFFF takes nothing.
 // As the original has it (the PSX too): an enemy's AP heal is compared with
 // its max HP, then clamped to its max AP (docs/battle_damage.md, defects).
+//
+// DIVERGENCE DIV-0273, DIV-0274: under BOF3X_KEEP_HP=1 a party member's HP, and
+// under BOF3X_KEEP_AP=1 its AP, is not taken; the deltas stay in the result, so
+// the popup shows them.
 extern "C" void __cdecl Effect_ApplyResult() {
     const unsigned target0 = Byte(::bof3::Img(battle_damage::at::kTarget.v));
     if (target0 <= 2) Party(target0)[battle_damage::at::kPShown] = static_cast<unsigned char>(Party(target0)[battle_damage::at::kPShown] | 0x31);
@@ -937,7 +942,9 @@ extern "C" void __cdecl Effect_ApplyResult() {
             unsigned char* const p = Party(t);
             auto* const pr = rv::As<records::PartyMember>(p - 0x10);
             const std::int32_t hp = pr->hp;
-            if (hp_delta > 0) {
+            if (hp_delta > 0 && Cheats_HpKept()) {
+                // DIV-0273: the HP stays
+            } else if (hp_delta > 0) {
                 if (hp > hp_delta) {
                     pr->hp = U32(hp - hp_delta);
                 } else {
@@ -990,7 +997,7 @@ extern "C" void __cdecl Effect_ApplyResult() {
         auto* const pr = rv::As<records::PartyMember>(p - 0x10);
         const std::int32_t ap = pr->ap;
         if (ap_delta > 0) {
-            rv::Store<unsigned>(pr->ap, ap > ap_delta ? U32(ap - ap_delta) : 0);
+            if (!Cheats_ApKept()) rv::Store<unsigned>(pr->ap, ap > ap_delta ? U32(ap - ap_delta) : 0);   // DIV-0274
         } else {
             const std::int32_t max = pr->max_ap;
             if (ap - ap_delta < max) {
@@ -1853,13 +1860,15 @@ extern "C" void __cdecl Effect_RaiseStat4By10(void) {
 
 // original 0x44DCC0 (slot 99): 0x904AA9 |= 0x20; the HP delta the actor's HP
 // - 1, and the actor's HP = 1 (the actor read again for the store).
+//
+// DIVERGENCE DIV-0273: under BOF3X_KEEP_HP=1 a member's own HP stays.
 extern "C" void __cdecl Effect_ActorHpToDamage(void) {
     const char* const who = "Effect_ActorHpToDamage (0x44DCC0)";
     const unsigned a = B(::bof3::Img(rest_3c::at::kActor.v));
     B(::bof3::Img(rest_3c::at::kFlags2.v)) = static_cast<unsigned char>(B(::bof3::Img(rest_3c::at::kFlags2.v)) | 0x20);
     if (a < 3) {
         rv::Store<std::uint32_t>(rv::As<records::ActionRecord>(ResultRest3c())->hp_change, rv::As<records::PartyMember>(PartyRest3c(a))->hp - 1u);
-        rv::As<records::PartyMember>(PartyWrite(B(::bof3::Img(rest_3c::at::kActor.v)), who))->hp = 1;
+        if (!Cheats_HpKept()) rv::As<records::PartyMember>(PartyWrite(B(::bof3::Img(rest_3c::at::kActor.v)), who))->hp = 1;
     } else {
         rv::Store<std::uint32_t>(rv::As<records::ActionRecord>(ResultRest3c())->hp_change, rv::As<records::BattleEnemy>(EnemyRest3c(a - 3))->hp - 1u);
         rv::As<records::BattleEnemy>(EnemyWrite(static_cast<U>(B(::bof3::Img(rest_3c::at::kActor.v))) - 3, who))->hp = 1;
@@ -2477,6 +2486,8 @@ void Effect_Inject() {
     BOF3_INJECT(EnemyAI_SetAttrByte);
     BOF3_INJECT(EnemyAI_DedupMessages);
     BOF3_INJECT(Effect_ApplyResult);
+    Cheats_Need(Cheats_HpKeptAsked(), bof3::addr::Effect_ApplyResult, "BOF3X_KEEP_HP", "Effect_ApplyResult");
+    Cheats_Need(Cheats_ApKept(), bof3::addr::Effect_ApplyResult, "BOF3X_KEEP_AP", "Effect_ApplyResult");
     BOF3_INJECT(EffectSlot00_Miss);
     BOF3_INJECT(EffectSlot01_VariedHit);
     BOF3_INJECT(EffectSlot02_HitInflict4);
@@ -2576,6 +2587,7 @@ void Effect_Inject() {
     BOF3_INJECT(Effect_FlushTurnOrder);
     BOF3_INJECT(Effect_RaiseStat4By10);
     BOF3_INJECT(Effect_ActorHpToDamage);
+    Cheats_Need(Cheats_HpKeptAsked(), bof3::addr::Effect_ActorHpToDamage, "BOF3X_KEEP_HP", "Effect_ActorHpToDamage");
     BOF3_INJECT(Effect_DamageToOneHp);
     BOF3_INJECT(Effect_HealAndCureBFC);
     BOF3_INJECT(Effect_RestoreAp10);

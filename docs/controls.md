@@ -455,8 +455,10 @@ key the pause has (DIV-0038).
 ### 7.2 What it does now
 
 - **One table** (`src/input/function_keys.h`), shared by the launcher and
-  the DLL: ten actions - code names `speed`, `auto_text`, `reading_rows`, `quick_menu`,
-  `quicksave`, `quickload`, `window`, `pause`, `picture`, `save_write` - each
+  the DLL: twelve actions - code names `speed`, `auto_text`, `reading_rows`, `quick_menu`,
+  `quicksave`, `quickload`, `window`, `pause`, `picture`, `save_write`, and
+  since 2026-12-22 the triggered cheats `cheat_refill` and `cheat_fish`, with no
+  default and on the Cheats pages ([`cheats.md`](cheats.md) 13) - each
   with one key and one pad input, either of them none. Defaults: the keys
   above and F2 for `auto_text` (Auto Text on or off, DIV-0265, 2026-12-16;
   last in `kFnOrder`, so an action that an older ini has on F2 keeps it), no

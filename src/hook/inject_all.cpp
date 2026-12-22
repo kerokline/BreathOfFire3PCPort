@@ -882,6 +882,7 @@ namespace effect_gte { void SelfTest(); }
 namespace enemy_ai_ops { void SelfTest(); }
 namespace event_leader { void SelfTest(); }
 namespace event_objs { void SelfTest(); }
+namespace event_ops { void SelfTest(); }
 namespace field_c1 { void SelfTest(); }
 namespace field_c2 { void SelfTest(); }
 namespace field_c3 { void SelfTest(); }
@@ -1124,6 +1125,7 @@ void InjectAll() {
                                 // helper copies, DirectDraw and the device fakes: order does not matter
     Tex_Inject();
     Cell_Inject();
+    if (bof3::WantsShadow("event_ops")) event_ops::SelfTest();           // the same; its line was lost when event_ops.cpp was split (PR #214)
     if (bof3::WantsShadow("event_objs")) event_objs::SelfTest();         // every call of its clones re-aimed at a recorder: order does not matter
     if (bof3::WantsShadow("char_stats")) char_stats::SelfTest();         // every call of its clones re-aimed at a recorder, its seven jump tables
                                 // relocated in the copies, the trait lists swapped: order does not matter

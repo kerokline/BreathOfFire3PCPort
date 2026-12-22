@@ -1,4 +1,5 @@
 // Moved here by tools/move_funcs.py from effect_1e.cpp, effect_1f.cpp, field_e1.cpp, rest_1f.cpp, rest_1g.cpp (docs/source-layout-round.md).
+#include "game/cheats.h"
 #include "game/field/fishing_panel.h"
 
 #include <bit>
@@ -1086,9 +1087,26 @@ extern "C" void __cdecl FishingPanel_S4Music(void) {
 // or at 0 the rest pose) then 0x20 pressed pulls, 0x20 held blinks; 0x3000
 // held lets go (the A record's +6, count down); 0x20 alone pulls or blinks,
 // pose 1 by its +4; nothing: the rest pose. Each way ends in 0x52B1B0.
+//
+// DIVERGENCE DIV-0275: a fish asked for by the triggered cheat's key is landed
+// here, where the original lands one that was reeled in, with the camera sent
+// to the shore as the reeling ends with it. A fish in its jump (+4 = 3) lands
+// first: the ask waits for it.
 extern "C" void __cdecl FishingPanel_S4Run(void) {
     Effect1e_PoseWas = Effect1e_Pose;
-    if (Effect_Objects[0].z >= 0x3E8000) {
+    bool landed = false;
+    if (Cheats_FishAsked()) {
+        if (Picked("FishingPanel_S4Run")[4] == 3) {
+            Cheats_FishAsk();
+        } else {
+            Cheats_FishDone();
+            Cheats_TriggerUsed("the fish on the line is caught");
+            Field_Kind2Z = 0x3C0000;
+            MoveScript_F3Divisor = 0x10;
+            landed = true;
+        }
+    }
+    if (landed || Effect_Objects[0].z >= 0x3E8000) {
         Effect_Objects[4].param = 4;
         Effect_Objects[1].state = 4;
         Effect_Objects[0].state = 0;
@@ -2613,8 +2631,9 @@ extern "C" void __cdecl Fish_Approach(void) {
 
 // original 0x52BF90: Fish_States[4] - the pull. The window: record 5's +0x30
 // byte -/+ 4 * (the 10-byte record's +3 + 3), as bytes. z at 0x8000 or less:
-// the fish is landed - record 5's +0x10 = -7, record 0 idle, the leader to
-// stage 6, state 5. A jump (+4 = 3): Sprite_ScriptTick done brings it down
+// the fish is out of reach and lost - record 5's +0x10 = -7, record 0 idle, the
+// leader to stage 6 (the lure is gone with it), state 5. A landed fish is
+// FishingPanel_S4Run's, at z 0x3E8000. A jump (+4 = 3): Sprite_ScriptTick done brings it down
 // (bank +0x10, bit 5, the animation, height -0x20, +4 = 0, +0x48 = 2, +0x10 = 0,
 // record 0's bit 6 off); past frame 0x14 the line's tension +0xA moves by +0x10,
 // clamped to -0x30..0x30. Otherwise the tension above the window (or below)

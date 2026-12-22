@@ -4,7 +4,9 @@
 #include <cstdint>
 #include <cstdlib>
 
+#include "bof3/symbols.gen.h"
 #include "common/strto32.h"
+#include "game/achievements/achievements.h"
 #include "hook/behaviour.h"
 #include "hook/code_bytes.h"
 #include "hook/detour.h"
@@ -107,6 +109,12 @@
 // DIV-0269: BOF3X_ENGINE=1, the boat's engine never overheats. Both are in
 // src/game/area/area_104.cpp.
 //
+// DIV-0270 to DIV-0274, the rest of issue 404: BOF3X_NO_BATTLES=1, no random
+// battle; BOF3X_KEEP_ITEMS=1, a used item is not taken; BOF3X_MASTERS=1, a
+// master asks for no levels; BOF3X_KEEP_HP=1 and BOF3X_KEEP_AP=1, the party
+// loses no HP in battle and its abilities cost no AP. DIV-0275: the triggered
+// cheats, a key or a pad input each. docs/cheats.md sections 12 to 16.
+//
 // Every harness run leaves these unset: with the variables unset nothing
 // here changes a byte or a number, and the battle_flow fuzz compares ours
 // against the original with the multipliers at 1.
@@ -119,6 +127,11 @@ unsigned g_no_fail = 0;   // MinigameBit of each minigame that cannot be failed
 bool g_zig = false;
 bool g_tide = false;
 bool g_engine = false;
+bool g_no_battles = false, g_keep_items = false, g_masters = false, g_keep_hp = false, g_keep_ap = false;
+bool g_trigger_used = false;
+bool g_fish_asked = false;
+std::uint32_t g_fish_asked_at = 0;           // Frame_Counter at the ask
+constexpr std::uint32_t kFishAskFrames = 60;   // two seconds: a press just before the pull begins still counts
 bool g_learn = false;
 std::uint32_t g_faerie = 1;
 bool g_learn_mod = false;    // DIV-0244's behaviour holds the learn switch on (Cheats_Refused)
@@ -201,6 +214,17 @@ void Cheats_Inject() {
     g_engine = Flag("BOF3X_ENGINE");
     if (g_engine) bof3::Log("DIV-0269    the boat's engine never overheats (BOF3X_ENGINE)");
 
+    g_no_battles = Flag("BOF3X_NO_BATTLES");
+    if (g_no_battles) bof3::Log("DIV-0270    no random battles (BOF3X_NO_BATTLES)");
+    g_keep_items = Flag("BOF3X_KEEP_ITEMS");
+    if (g_keep_items) bof3::Log("DIV-0271    a used item is not taken (BOF3X_KEEP_ITEMS)");
+    g_masters = Flag("BOF3X_MASTERS");
+    if (g_masters) bof3::Log("DIV-0272    a master teaches with no levels gained (BOF3X_MASTERS)");
+    g_keep_hp = Flag("BOF3X_KEEP_HP");
+    if (g_keep_hp) bof3::Log("DIV-0273    the party loses no HP in battle, except in fights 13 and 22 (BOF3X_KEEP_HP)");
+    g_keep_ap = Flag("BOF3X_KEEP_AP");
+    if (g_keep_ap) bof3::Log("DIV-0274    the party's abilities cost no AP (BOF3X_KEEP_AP)");
+
     // DIV-0244: a mod's behaviour ExamineAlwaysLearns turns the same switch on.
     const bool learn_env = Flag("BOF3X_LEARN");
     g_learn = learn_env || bof3::BehaviourOn(bof3::behaviours::Id::ExamineAlwaysLearns);
@@ -245,6 +269,44 @@ bool Cheats_ZigOneHit() { return g_zig; }
 bool Cheats_TideNoLimit() { return g_tide; }
 bool Cheats_EngineNoStall() { return g_engine; }
 bool Cheats_LearnAlways() { return g_learn; }
+bool Cheats_NoRandomBattles() { return g_no_battles; }
+bool Cheats_ItemsKept() { return g_keep_items; }
+bool Cheats_MastersTeachNow() { return g_masters; }
+bool Cheats_HpKeptAsked() { return g_keep_hp; }
+bool Cheats_ApKept() { return g_keep_ap; }
+
+bool Cheats_HpKept() {
+    if (!g_keep_hp) return false;
+    // The owner, 2026-12-22 and before (solo_battle.cpp kFightRules): the first
+    // Balio and Sunder fight and chapter 5's Garr fight are lost by the story.
+    const unsigned char fight = EventBattle_Id;
+    return fight != 0x0D && fight != 0x16;
+}
+
+void Cheats_Need(bool asked, std::uint32_t address, const char* variable, const char* function) {
+    if (asked && !bof3::IsEnabled(address)) bof3::Fatal("%s=1 needs %s ours, and it is disabled", variable, function);
+}
+
+void Cheats_FishAsk() {
+    g_fish_asked = true;
+    g_fish_asked_at = Frame_Counter;
+}
+
+bool Cheats_FishAsked() {
+    if (g_fish_asked && Frame_Counter - g_fish_asked_at > kFishAskFrames) g_fish_asked = false;
+    return g_fish_asked;
+}
+
+void Cheats_FishDone() { g_fish_asked = false; }
+
+void Cheats_TriggerUsed(const char* what) {
+    bof3::Log("DIV-0275    %s", what);
+    if (g_trigger_used) return;
+    g_trigger_used = true;
+    bof3::Achievements_CheatChanged();
+}
+
+bool Cheats_AnyTriggerUsed() { return g_trigger_used; }
 
 std::uint32_t Cheats_FaerieSpeed() { return g_faerie; }
 

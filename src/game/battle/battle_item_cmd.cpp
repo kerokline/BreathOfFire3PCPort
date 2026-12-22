@@ -1,4 +1,5 @@
 // Moved here by tools/move_funcs.py from battle_actor_copies.cpp, battle_e4.cpp, battle_menu_states.cpp, battle_misc.cpp, rest_3b.cpp (docs/source-layout-round.md).
+#include "game/cheats.h"
 #include "game/battle/battle_item_cmd.h"
 
 #include <bit>
@@ -1479,6 +1480,8 @@ extern "C" void __cdecl BattleItemCmd_PickMember(void) {
 // state and sub-state 0.
 // As the original has it: the category is not checked (category 4's count
 // pointer 0x656B14[4] is 0; the list's left and right keep it to 0..3).
+//
+// DIVERGENCE DIV-0271: under BOF3X_KEEP_ITEMS=1 the item is not spent.
 extern "C" void __cdecl BattleItemCmd_Commit(void) {
     battle_menu_states::g.sound(0x104);
     unsigned char* command = CommandBattleMenuStates();
@@ -1494,7 +1497,9 @@ extern "C" void __cdecl BattleItemCmd_Commit(void) {
     const unsigned index = static_cast<std::uint32_t>(battle_menu_states::Long(List() + 0xC)) & 0xFF;
     const unsigned category = List()[0xA];
     unsigned char* const count = PtrAtBattleMenuStates(::bof3::Img(battle_menu_states::at::kInventoryCounts.v) + 4 * category) + index;
-    if (*count > 1) {
+    if (Cheats_ItemsKept()) {
+        // DIV-0271: the count and the slot stay
+    } else if (*count > 1) {
         *count = static_cast<unsigned char>(*count - 1);
     } else {
         PtrAtBattleMenuStates(::bof3::Img(battle_menu_states::at::kInventoryIds.v) + 4 * category)[index] = 0;
@@ -2511,6 +2516,7 @@ void BattleItemCmd_Inject() {
     BOF3_INJECT(BattleItemCmd_PickEnemy);
     BOF3_INJECT(BattleItemCmd_PickMember);
     BOF3_INJECT(BattleItemCmd_Commit);
+    Cheats_Need(Cheats_ItemsKept(), bof3::addr::BattleItemCmd_Commit, "BOF3X_KEEP_ITEMS", "BattleItemCmd_Commit");
     BOF3_INJECT(BattleItemCmd_TargetCancel);
     BOF3_INJECT(BattleItemCmd_SideDispatch);
     BOF3_INJECT(BattleItemCmd_SideBegin);

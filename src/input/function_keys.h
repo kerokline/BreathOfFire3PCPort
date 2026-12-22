@@ -30,14 +30,18 @@ namespace bof3x::input {
 // The actions, in the page's order (by their default key). Never renumber
 // without the page: the launcher's cell ids are base + action.
 enum class FnAction : unsigned char {
-    kSpeed, kAutoText, kRows, kQuickMenu, kQuicksave, kQuickload, kWindow, kPause, kPicture, kSaveWrite, kCount
+    kSpeed, kAutoText, kRows, kQuickMenu, kQuicksave, kQuickload, kWindow, kPause, kPicture, kSaveWrite,
+    kCheatRefill, kCheatFish,   // DIV-0275, the triggered cheats: their cells are on the Cheats pages
+    kCount
 };
 constexpr int kFnActionCount = static_cast<int>(FnAction::kCount);
+// The Function keys page's rows, the first so many; the triggered cheats follow.
+constexpr int kFnKeysPageCount = static_cast<int>(FnAction::kCheatRefill);
 
 struct FnActionInfo {
     FnAction action;
     const char* name;           // in the files: fkey.<name>= and fpad.<name>=
-    int default_key;            // a key number (the F key), never none
+    int default_key;            // a key number (the F key), or -1: none (the triggered cheats)
     const char* label;          // the page's row, for people
     const char* note;           // the page's note beside the row, or "" (the tooling's actions)
 };
@@ -61,7 +65,7 @@ int FnKeyOfF(int n);
 struct FnBindings {
     int key[kFnActionCount];   // a key number, or -1 for none
     int pad[kFnActionCount];   // a PadInput, or -1 for none
-    // F1, F2, F4, F5, F6, F7, F8, F9, F11, F12, in FnAction's order; no pad input.
+    // F1, F2, F4, F5, F6, F7, F8, F9, F11, F12, in FnAction's order, and none for the triggered cheats; no pad input.
     static FnBindings Defaults();
     bool operator==(const FnBindings& o) const;
     bool operator!=(const FnBindings& o) const { return !(*this == o); }

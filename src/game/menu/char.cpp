@@ -1,4 +1,5 @@
 // Moved here by tools/move_funcs.py from battle_window_draw.cpp, char_stats.cpp, game_last.cpp, item_use.cpp, rest_2f.cpp, scena_se.cpp, scena_sx.cpp, scena_sx2.cpp (docs/source-layout-round.md).
+#include "game/cheats.h"
 #include "game/menu/char.h"
 
 #include <cstdint>
@@ -468,6 +469,35 @@ extern "C" unsigned char __cdecl Char_HealAp(unsigned id, unsigned amount, unsig
     if (r->ap > r->stats.max_ap || static_cast<std::uint16_t>(amount) == 0)
         rv::Store<unsigned>(r->ap, r->stats.max_ap);
     return 1;
+}
+
+// DIV-0275 (game/cheats.h). In battle the members' working records, in the
+// field (Game_Mode 2) and the menu (3) the party list's character records, as
+// an item's use reaches them; a member at 0 HP has fallen and is left.
+bool Cheats_RefillParty() {
+    const unsigned mode = Game_Mode;
+    const bool battle = mode == 5;
+    if (!battle && mode != 2 && mode != 3) return false;
+    bool any = false;
+    for (unsigned i = 0; i < 3; ++i) {
+        unsigned id = i;
+        if (battle) {
+            if ((ObjTrio[i].flags & 1) == 0) continue;
+        } else {
+            const unsigned char character = Cond_Flags[0xd2 + i];
+            if (character == 0xFF) break;   // Party_Count's end
+            id = Character_IndexById[character];
+        }
+        const auto* const r = CharRec(id, battle ? 1 : 0);
+        if (r->hp == 0 || (r->status & 0x4000) != 0) continue;
+        Char_HealHp(id, 0, battle ? 1 : 0);
+        Char_HealAp(id, 0, battle ? 1 : 0);
+        any = true;
+    }
+    // The field's own copy of the low-HP bit, as Field_FloorHurt sets it.
+    if (any && !battle)
+        for (unsigned i = 0; i < 3; ++i) ObjTrio[i].status = ObjTrio[i].status & 0xDFFF;
+    return any;
 }
 
 // original 0x590DE0 (PSX 0x80165E5C): 0 at 999; else add (wrapping at 16
@@ -1037,8 +1067,12 @@ extern "C" unsigned char __cdecl Party_AddToLists(unsigned member_arg) {
 // the working record 0x802DC0 + member * 0x14C: halved, rounding up, when the
 // record's +0x16 or +0x17 is 0x1A; else three quarters, rounding up, when
 // either is 0x19.
+//
+// DIVERGENCE DIV-0274: under BOF3X_KEEP_AP=1 it is 0 for a character record and
+// for a party member's working record (0..2); an enemy's (3 on) is as before.
 extern "C" unsigned char __cdecl Skill_ApCost(unsigned member, unsigned id, unsigned battle) {
     const unsigned m = member & 0xFF;
+    if (Cheats_ApKept() && ((battle & 0xFF) == 0 || m <= 2)) return 0;
     const unsigned char* const r =
         (battle & 0xFF) == 0 ? move_script::At(::bof3::Img(CharacterRecords_addr) + m * battle_window_draw::at::kCharStride) : move_script::At(::bof3::Img(battle_window_draw::at::kWorking.v) + m * battle_window_draw::at::kWorkingStride);
     const unsigned cost = move_script::At(::bof3::Img(battle_window_draw::at::kAbilities.v) + (id & 0xFF) * battle_window_draw::at::kAbilityStride + 0x12)[0];
@@ -1130,6 +1164,7 @@ void MenuChar_Inject() {
     BOF3_INJECT(Item_HelpMessage);
     BOF3_INJECT(Party_AddToLists);
     BOF3_INJECT(Skill_ApCost);
+    Cheats_Need(Cheats_ApKept(), bof3::addr::Skill_ApCost, "BOF3X_KEEP_AP", "Skill_ApCost");
     BOF3_INJECT(Char_AbilityList);
     BOF3_INJECT(AbilityList_ForType);
 }

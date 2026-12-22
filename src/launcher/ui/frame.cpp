@@ -144,19 +144,20 @@ FrameAsk Configure(FrameState& state, Pages& pages) {
         if (Pressed(Press::kBack)) pages.retro_open = false;
         return FrameAsk::kNone;
     }
-    // A group of cheats, from Cheats' Configure...: the same way.
-    if (pages.cheats_open >= 0) {
-        AreaBegin("##cheats", kMargin, kTabsY, kPictureW - 2 * kMargin, kPictureH - kTabsY - kBottom);
-        CheatsGroupPage(pages);
-        AreaEnd();
-        return FrameAsk::kNone;
-    }
-    // The bind capture, from a Controls cell: in place of the tabs and their
+    // The bind capture, from a Controls cell or a triggered cheat's (the
+    // group of cheats then stays open under it): in place of the tabs and their
     // page until it has its answer (the Win32 launcher shows a window of its
     // own). Escape, the pad's circle and Start are its inputs, not Back or Play.
     if (pages.capture_open) {
         AreaBegin("##capture", kMargin, kTabsY, kPictureW - 2 * kMargin, kPictureH - kTabsY - kBottom);
         CapturePage(pages);
+        AreaEnd();
+        return FrameAsk::kNone;
+    }
+    // A group of cheats, from Cheats' Configure...: the same way.
+    if (pages.cheats_open >= 0) {
+        AreaBegin("##cheats", kMargin, kTabsY, kPictureW - 2 * kMargin, kPictureH - kTabsY - kBottom);
+        CheatsGroupPage(pages);
         AreaEnd();
         return FrameAsk::kNone;
     }

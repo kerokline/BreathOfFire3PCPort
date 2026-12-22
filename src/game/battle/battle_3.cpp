@@ -1615,6 +1615,9 @@ extern "C" unsigned char __cdecl Battle_ActorCanAct(unsigned actor) {
 // nothing. Last, a party attacker whose character index (+0x148) is 5, for a
 // non-zero amount: weapon 'J' / 'L' / 'O' inflicts 0x40 / 8 / 0x20 through
 // 0x44F1D0 unless 0x44FA70 says it was resisted. Returns the amount.
+//
+// DIVERGENCE DIV-0273: under BOF3X_KEEP_HP=1 a party member's HP is not taken;
+// the amount is still returned and shown.
 extern "C" short __cdecl Battle_ApplyDamage(unsigned attacker, unsigned target) {
     const unsigned t = target & 0xFF;
     if (t <= 2) Party(t)[battle_damage::at::kPShown] = 0x11;
@@ -1631,7 +1634,9 @@ extern "C" short __cdecl Battle_ApplyDamage(unsigned attacker, unsigned target) 
             pr->flags_130 = S32(f);
         }
         const std::int32_t hp = pr->hp;
-        if (v > 0) {
+        if (v > 0 && Cheats_HpKept()) {
+            // DIV-0273: the HP stays
+        } else if (v > 0) {
             if (hp > v) {
                 pr->hp = U32(hp - v);
             } else {
@@ -2270,7 +2275,11 @@ extern "C" unsigned char __cdecl Battle_WakeRoll(unsigned actor) {
 // given back to its inventory slot: the category's count at the slot, 1 at 99
 // (0x63) and nothing else; otherwise one more and the id put at the slot, 0.
 // The category indexes the list pointers unchecked (4's count pointer is 0).
+//
+// DIVERGENCE DIV-0271: under BOF3X_KEEP_ITEMS=1 nothing was taken, so nothing
+// is given back: 0, as when it was.
 extern "C" unsigned char __cdecl Battle_ReturnItem(unsigned slot, unsigned item) {
+    if (Cheats_ItemsKept()) return 0;
     const unsigned s = Low(slot);
     const unsigned category = (item & 0xFFFF) >> 8;
     unsigned char* const counts = Ptr(::bof3::Img(battle_e4::at::kInventoryCounts.v) + 4 * category);
@@ -2483,6 +2492,7 @@ void Battle3_Inject() {
     BOF3_INJECT(Battle_ActorCanCommand);
     BOF3_INJECT(Battle_ActorCanAct);
     BOF3_INJECT(Battle_ApplyDamage);
+    Cheats_Need(Cheats_HpKeptAsked(), bof3::addr::Battle_ApplyDamage, "BOF3X_KEEP_HP", "Battle_ApplyDamage");
     BOF3_INJECT(Battle_CalcDamage);
     BOF3_INJECT(Battle_HitOrMissParty);
     BOF3_INJECT(Battle_HitOrMissEnemy);
@@ -2510,6 +2520,7 @@ void Battle3_Inject() {
     BOF3_INJECT(Battle_InitActorContexts);
     BOF3_INJECT(Battle_WakeRoll);
     BOF3_INJECT(Battle_ReturnItem);
+    Cheats_Need(Cheats_ItemsKept(), bof3::addr::Battle_ReturnItem, "BOF3X_KEEP_ITEMS", "Battle_ReturnItem");
     BOF3_INJECT(BattleEnd_EnterStep1);
     BOF3_INJECT(BattleEnd_EnterStep2);
     BOF3_INJECT(BattleEnd_EnterStep3);
