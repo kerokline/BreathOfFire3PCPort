@@ -225,7 +225,8 @@ jobs:
             [ -n "${!v}" ] || { echo "::error::repository variable $v is not set"; exit 1; }
           done
           cd "$RUNNER_TEMP"
-          wget -q "https://github.com/ebourg/jsign/releases/download/$JSIGN_VERSION/jsign-$JSIGN_VERSION.jar"
+          wget -q --tries=5 --waitretry=30 --retry-connrefused --retry-on-http-error=429,500,502,503,504 \
+            "https://github.com/ebourg/jsign/releases/download/$JSIGN_VERSION/jsign-$JSIGN_VERSION.jar"
           sha256sum "jsign-$JSIGN_VERSION.jar"
           cd "$GITHUB_WORKSPACE"
           java -jar "$RUNNER_TEMP/jsign-$JSIGN_VERSION.jar" \
