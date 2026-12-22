@@ -71,7 +71,7 @@ struct Entry {
     std::uint8_t languages;        // kLang* bits, or kLangAny
 };
 
-inline constexpr std::size_t kSwitchCount = 249;
+inline constexpr std::size_t kSwitchCount = 252;
 inline constexpr Switch kSwitches[kSwitchCount] = {
     {SwitchForm::Name, "Save_WriteFile", 0, 14},   // DIV-0002
     {SwitchForm::Name, "File_OpenWrite", 0, 14},   // DIV-0003
@@ -322,9 +322,12 @@ inline constexpr Switch kSwitches[kSwitchCount] = {
     {SwitchForm::Name, "PsxSoundLevels", 0, 14},   // DIV-0264
     {SwitchForm::Ini, "ini:auto_text=off", 4, 9},   // DIV-0265
     {SwitchForm::Ini, "ini:present=vsync", 4, 7},   // DIV-0266
+    {SwitchForm::Ini, "ini:cheat.zig=0", 4, 9},   // DIV-0267
+    {SwitchForm::Ini, "ini:cheat.tide=0", 4, 10},   // DIV-0268
+    {SwitchForm::Ini, "ini:cheat.engine=0", 4, 12},   // DIV-0269
 };
 
-inline constexpr std::size_t kEntryCount = 266;
+inline constexpr std::size_t kEntryCount = 269;
 inline constexpr Entry kEntries[kEntryCount] = {
     {1, "Re-encode `capcom.avi` from Indeo 5 to Cinepak",
      Tier::Intent, State::Active, 0, 0, 0, true, Player::Never, 0, kLangAny},
@@ -858,6 +861,12 @@ inline constexpr Entry kEntries[kEntryCount] = {
      Tier::Extension, State::Active, 0, 247, 1, false, Player::Yes, 0, kLangAny},
     {266, "Frame present: how a frame goes on the window",
      Tier::Extension, State::Active, 0, 248, 1, true, Player::Yes, 0, kLangAny},
+    {267, "One hit defeats Zig in the duel with Beyd: a Cheats switch",
+     Tier::Extension, State::Active, 0, 249, 1, false, Player::Yes, 0, kLangAny},
+    {268, "The race against the tides has no time limit: a Cheats switch",
+     Tier::Extension, State::Active, 0, 250, 1, false, Player::Yes, 0, kLangAny},
+    {269, "The ship's engine never overheats: a Cheats switch",
+     Tier::Extension, State::Active, 0, 251, 1, false, Player::Yes, 0, kLangAny},
 };
 
 // The switches of one entry.

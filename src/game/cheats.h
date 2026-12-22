@@ -2,15 +2,17 @@
 // steal roll that always passes, DIV-0046, every enemy's information
 // shown, DIV-0187, the minigames that cannot be failed, DIV-0188, and the
 // skill that is always learned, DIV-0226, and the faerie village's speed,
-// DIV-0243. Each
+// DIV-0243, and Zig one hit from falling, DIV-0267. Each
 // is a launcher setting carried by an environment variable, off when the
 // variable is unset.
 #pragma once
 
 #include <cstdint>
 
+#include "common/minigames.h"
+
 // Reads BOF3X_EXP / BOF3X_ZENNY / BOF3X_STEAL / BOF3X_ENEMY_INFO /
-// BOF3X_NO_FAIL / BOF3X_LEARN / BOF3X_FAERIE and patches the two steal rolls when asked. Called once from
+// BOF3X_NO_FAIL / BOF3X_LEARN / BOF3X_FAERIE / BOF3X_ZIG / BOF3X_TIDE / BOF3X_ENGINE and patches the two steal rolls when asked. Called once from
 // InjectAll.
 void Cheats_Inject();
 
@@ -47,13 +49,30 @@ std::uint32_t Cheats_FaerieSteps(std::uint32_t q, std::uint32_t level);
 // learned (Battle_MemberCoinFlip) is not touched. False when unset.
 bool Cheats_LearnAlways();
 
-// DIV-0188: true under BOF3X_NO_FAIL=1. A minigame's own code then skips
+// DIV-0188: true when BOF3X_NO_FAIL names the minigame (common/minigames.h;
+// 1 names every one). A minigame's own code then skips
 // the step that judges the player's attempt a failure, one site at a time
 // as each is reached and verified (docs/cheats.md section 7): the rope pull
 // (Area75_PhasePlay, src/game/area_w1f.cpp). Nothing else of a minigame
 // changes - the player still plays it, they just cannot lose it. False when
 // unset.
-bool Cheats_MinigameNoFail();
+bool Cheats_MinigameNoFail(bof3x::Minigame minigame);
+bool Cheats_AnyMinigameNoFail();
+
+// DIV-0267: true under BOF3X_ZIG=1. BossZig_Enter (src/game/boss/boss_zig.cpp)
+// then gives Zig 1 HP, attack, defense and agility in the duel with Beyd,
+// event battle 0x1B.
+bool Cheats_ZigOneHit();
+
+// DIV-0268: true under BOF3X_TIDE=1. Area104_TideCountdown
+// (src/game/area/area_104.cpp) then does not count down: the race against the
+// tides has no time limit.
+bool Cheats_TideNoLimit();
+
+// DIV-0269: true under BOF3X_ENGINE=1. Area104_EngineStamina, the boat's in
+// the race and on the open sea (area 121), then uses no stamina, so the
+// engine never stalls.
+bool Cheats_EngineNoStall();
 
 // DIV-0187: true under BOF3X_ENEMY_INFO=1. Battle_SetupEnemy
 // (src/game/battle_sprites.cpp) and Battle_PlaceBossActor

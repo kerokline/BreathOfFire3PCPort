@@ -322,7 +322,7 @@ without macOS, as the owner decided on 2026-12-07. The open issues are #109 (a r
      with an AltGr layout and `BOF3X_OFF=KeyboardSdl`, AltGr's log line (DIV-0239's list); D431 (a crash in
      `MoveFileKeep`'s third way leaves a zero-byte slot file); a 64-bit Windows battle on a disc-built install;
      `ffmpeg` in the WSL for the PSP install's effects, voices and logo movie (the owner's).
-   - **Smaller:** the Cheats sub-tab's Page 2 (the third group has no sentence under its box); the save slot's EXP bar
+   - **Smaller:** the save slot's EXP bar
      (PR #235) has no full `BOF3X_SHADOW='*'` run, no state-hash run and no PlayStation twin read; a `table-edit` mod
      added by hand on the Mods tab ([`image-layer-round.md`](image-layer-round.md) 6a); IDEAS I58's next step, EMI patch
      mods; issue #109 (a randomizer): nothing staged, the `table-edit` kind (DIV-0213) the likely base; issue #313

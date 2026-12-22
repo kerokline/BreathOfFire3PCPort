@@ -299,7 +299,7 @@ extern "C" void __cdecl Shisu_Result(void) {
         for (unsigned i = 0; i < 4; ++i) SH_CALL(Inventory_Remove)(0, kItems[i], BRest2b(::bof3::Img(kGiven.v) + i));
         MoveScript_PartyRecords[0x65] = 0x14;
         SH_CALL(Shisu_Score)();
-        if (Cheats_MinigameNoFail() && static_cast<std::int32_t>(Rest2b_Score) < 0xB4) Rest2b_Score = 0xB4;
+        if (Cheats_MinigameNoFail(bof3x::Minigame::kShisu) && static_cast<std::int32_t>(Rest2b_Score) < 0xB4) Rest2b_Score = 0xB4;
         const auto score = static_cast<std::int32_t>(Rest2b_Score);
         if (score <= 0x32) {
             BRest2b(::bof3::Img(kCounterB.v)) = 1;
@@ -1023,6 +1023,6 @@ void Shisu_Inject() {
     // DIV-0188: with the switch on, the shisu's ranking must be ours - left as
     // Capcom's (BOF3X_ORIGINAL / BOF3X_OFF), the score would rank as before
     // and the cheat would be silently half off.
-    if (Cheats_MinigameNoFail() && !bof3::IsEnabled(bof3::addr::Shisu_Result))
-        bof3::Fatal("BOF3X_NO_FAIL=1 needs Shisu_Result ours, and it is disabled");
+    if (Cheats_MinigameNoFail(bof3x::Minigame::kShisu) && !bof3::IsEnabled(bof3::addr::Shisu_Result))
+        bof3::Fatal("BOF3X_NO_FAIL (shisu) needs Shisu_Result ours, and it is disabled");
 }

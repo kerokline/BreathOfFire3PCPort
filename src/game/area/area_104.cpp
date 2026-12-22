@@ -8,6 +8,7 @@
 #include "bof3/symbols.gen.h"
 #include "game/area_harness.h"
 #include "game/area_w2e_callees.h"
+#include "game/cheats.h"
 #include "game/event_script.h"   // DIV-0191: g_mountain_passes
 #include "game/move_script_bytes.h"
 #include "game/record_views.h"
@@ -814,8 +815,16 @@ extern "C" void __cdecl Area104_PoseByEngine(void) {
 // a drain d of 3 above 0x30, 2 above 0x20, else 1 - while stepping (+2 not 0)
 // d >> 1, and on odd frames d & 1 more; standing, d. Then +0xB held to
 // 0..0x40 as a signed byte.
+//
+// DIVERGENCE DIV-0269: under BOF3X_ENGINE=1 both bytes stay 0 - no stamina
+// used, no stall, the gauge full - in area 104 and area 121 alike.
 extern "C" void __cdecl Area104_EngineStamina(void) {
     unsigned char* c = Cur();
+    if (Cheats_EngineNoStall()) {
+        c[0xA] = 0;
+        c[0xB] = 0;
+        return;
+    }
     if (c[0xA] != 0) {
         c[0xA] = static_cast<unsigned char>(c[0xA] - 1);
         c = Cur();
@@ -1131,7 +1140,7 @@ extern "C" void __cdecl Area104_TideCountdown(void) {
     if (request == 5) {
         Field_ScriptFlags = static_cast<unsigned short>(Field_ScriptFlags & 0xFFBF);
         AH_CALL(Effect_Release)();
-    } else if (request == 0 && ObjTrio[0].state == 0xC) {
+    } else if (request == 0 && ObjTrio[0].state == 0xC && !Cheats_TideNoLimit()) {   // DIV-0268: the clock stands
         unsigned char* const c = Cur();
         if (c[0xA] != 0) {
             c[0xA] = static_cast<unsigned char>(c[0xA] - 1);
@@ -1152,6 +1161,7 @@ extern "C" void __cdecl Area104_TideCountdown(void) {
         const auto r = static_cast<signed char>(AH_CALL(Rand)() & 3);
         digit = r <= 2 ? r : 2;
     }
+    if (Cheats_TideNoLimit()) digit = 0;   // DIV-0268: the last digit stands too (Rand is still drawn)
     const unsigned char* const c = Cur();
     const std::int32_t frames = c[0xA];
     digit = static_cast<signed char>(digit + static_cast<signed char>((frames % 3) * 3));
@@ -1402,4 +1412,10 @@ void Area104_Inject() {
     BOF3_INJECT(Area104_Trigger36);
     BOF3_INJECT(Area105_Tail61);
     BOF3_INJECT(Area105_StepHook);
+    // DIV-0268, DIV-0269: Capcom's functions would count and stall as before,
+    // and the cheat would do nothing.
+    if (Cheats_TideNoLimit() && !bof3::IsEnabled(bof3::addr::Area104_TideCountdown))
+        bof3::Fatal("BOF3X_TIDE=1 needs Area104_TideCountdown ours, and it is disabled");
+    if (Cheats_EngineNoStall() && !bof3::IsEnabled(bof3::addr::Area104_EngineStamina))
+        bof3::Fatal("BOF3X_ENGINE=1 needs Area104_EngineStamina ours, and it is disabled");
 }

@@ -1,6 +1,6 @@
 # Divergence ledger
 
-**Status:** IN PROGRESS (opened 2026-09-18; 266 entries, DIV-0001..0266, DIV-0037, DIV-0067 and DIV-0246 withdrawn)
+**Status:** IN PROGRESS (opened 2026-09-18; 269 entries, DIV-0001..0269, DIV-0037, DIV-0067 and DIV-0246 withdrawn)
 
 Every intentional behavioural difference between this project and the original
 Chinese PC port gets an entry here.
@@ -14778,7 +14778,7 @@ designed in rather than bolted on.
   `src/game/area_w1f.cpp`), the rope pull's judgement, and `EffectKind45_Tune`
   `0x477250` / `EffectKind45_Aim` `0x477370` (ours, `src/game/effect_2d.cpp`),
   the lighthouse valve gauge's; the switch in `src/game/cheats.cpp`; the
-  launcher's Cheats sub-tab, Page 2; [`cheats.md`](cheats.md) section 7.
+  launcher's Cheats sub-tab, Minigames; [`cheats.md`](cheats.md) section 7.
 - **Tier:** Extension
 - **Original behaviour:** the rope pull (area 75, `Field_ModeTailKinds[30]`,
   armed by `Area75_ArmTail30` `0x40D7D0` from the area's step hook) judges
@@ -14811,8 +14811,8 @@ designed in rather than bolted on.
   switch as a recorded route reaches it and the change is verified (the
   owner's list, 2026-10-30: the chop and the well next).
   Off by default; `cheat.no_fail=1` in `bof3x.ini`, the "You cannot fail a
-  minigame" box on the Cheats sub-tab's Page 2 (a third row of buttons under
-  the sub-tabs, the owner's word over a second sub-tab). A start with the switch on and
+  minigame" box of the Cheats sub-tab's Minigames group (on its Page 2 until
+  2026-12-22). A start with the switch on and
   any of the three guarded functions left as Capcom's (`BOF3X_ORIGINAL` /
   `BOF3X_OFF`) is a `Fatal`, so the cheat is never silently half on.
 - **Amended 2026-10-30, afternoon - the chop:** the wood-chopping minigame
@@ -14951,6 +14951,16 @@ designed in rather than bolted on.
   Live, the owner's play of the day with the box on: the four ingredients
   listed, "looks right, and all the items are purchaseable". The box off
   and another town's shop after Parch's were not reported.
+- **Amended 2026-12-22 - one switch for each minigame** (the owner's word,
+  with the launcher's Cheats groups): `BOF3X_NO_FAIL` and `cheat.no_fail`
+  are a list with commas of `rope`, `valve`, `chop`, `well` and `shisu`
+  (`src/common/minigames.h`); each guarded function asks for its own
+  minigame, and `shisu` also opens the Parch shop's ingredients. `1` is all
+  five, so an older `bof3x.ini` means what it did; `0` or unset is none; any
+  other word is a `Fatal` in the game. The Minigames group has a box for
+  each. A `Fatal` for a function left as Capcom's names the minigame and is
+  raised only when that minigame is asked for.
+  *Verification:* [`cheats.md`](cheats.md) section 7a.
 - **Rationale:** the owner's call, 2026-10-30: the groundwork for one
   switch that covers every minigame, for a player who wants the story
   without the reflex tests. One guarded branch per minigame, because the
@@ -17589,7 +17599,7 @@ designed in rather than bolted on.
   `Battle_MemberRollByAction` `0x453910` (ours,
   `src/game/battle/dragon_cmd.cpp`), the test `Battle_PickFlag8Member`
   `0x4537A0` asks for a skill that can be learned; the switch in
-  `src/game/core/cheats.cpp`; the launcher's Cheats sub-tab, Page 2;
+  `src/game/core/cheats.cpp`; the launcher's Cheats sub-tab, Rewards and skills;
   [`cheats.md`](cheats.md) section 8.
 - **Tier:** Extension
 - **Original behaviour:** when an enemy acts, `Battle_PickFlag8Member` asks
@@ -19223,7 +19233,7 @@ designed in rather than bolted on.
   `CommuPose_Kind8` `0x4568A0` (`src/game/community/commu_sim.cpp`),
   `CommuTail_TimedGift` `0x456E80` (`commu_tail.cpp`), and
   `Field_AfterBattleTally` (`src/game/field/field_6.cpp`), all ours; the
-  switch in `src/game/core/cheats.cpp`; the launcher's Cheats sub-tab, Page 3;
+  switch in `src/game/core/cheats.cpp`; the launcher's Cheats sub-tab, Faerie village;
   [`cheats.md`](cheats.md) section 9.
 - **Tier:** Extension
 - **Original behaviour:** the village's clock is the battle count
@@ -20631,3 +20641,122 @@ designed in rather than bolted on.
 - **Languages:** any
 - **State:** active
 - **Saved state:** unchanged - the present is the renderer's
+
+### One hit defeats Zig in the duel with Beyd: a Cheats switch
+
+- **ID:** DIV-0267
+- **Date:** 2026-12-22
+- **Subsystem:** event battle 27 (0x1B, Beyd against Zig, area 92, chapter
+  6) - `BossZig_Enter` `0x43BCB0` (ours, `src/game/boss/boss_zig.cpp`); the
+  switch in `src/game/core/cheats.cpp`; the launcher's Cheats sub-tab,
+  Minigames group; [`cheats.md`](cheats.md) section 10.
+- **Tier:** Extension
+- **Original behaviour:** Zig comes into the duel with his own record's
+  stats: 250 HP, 70 attack, 40 defense and 12 agility, read in play. Beyd comes with character
+  record 7's max HP, attack and defense (`CarryStats`, `boss_beyd.cpp`),
+  which his training raises; from a save before the training he has 50, 30
+  and 24; his agility is 12 as well. The player's party cannot fight for him: a member's attack stops
+  the duel and it starts over.
+- **New behaviour:** with `BOF3X_ZIG=1`, in event battle 0x1B alone,
+  `BossZig_Enter` writes 1 into Zig's HP, and into his attack, defense and
+  agility and the base of each (`+0xA4`; `+0xB4`, `+0xB6`, `+0xB8`; `+0xD4`,
+  `+0xD6`, `+0xD8` of his enemy record). Any hit of Beyd's that lands defeats
+  him, and Beyd acts before him: the turn order (`Battle_BuildTurnOrder`)
+  adds -4..4 to an enemy's agility, so Beyd is at 8 or more and Zig at 5 or
+  less; a value below 0 is last, as the sort is signed. Zig's max HP, Beyd's
+  stats and the rule against help are as they were. Off by default; `cheat.zig=1` in `bof3x.ini`, "Beyd against
+  Zig: one hit defeats Zig". On with `BossZig_Enter` left as Capcom's is a
+  `Fatal`. It is a cheat to the achievements (Casual) and is not given under
+  Ranked, as the others.
+- **Rationale:** asked for in issue 404; the owner's way to do it,
+  2026-12-22: "set zig's hp/def to 1, so that any hit from beyd is enough to
+  knock him out". With those two alone Zig still knocked out an untrained
+  Beyd first, so the same day: "set str / agi to 1 while we're at - that way
+  he'll move slow and hit lighter".
+- **Also in the PSX version?** Not applicable: an extension.
+- **Verification:** 2026-12-22, Windows, the 32-bit build. Headless, the
+  `boss_se` self-test with the switch unset and set: 0 mismatches both ways
+  (the fuzz does not show the change; the live run does); the switch with
+  `BOF3X_ORIGINAL=BossZig_Enter`, and `BOF3X_ZIG=2`, are each a `Fatal`.
+  Live, from the crafted save `bf27` (`tools/chapter_jump.py`), en-US, the
+  party defending, Beyd untrained at 50 HP: with the switch on, three runs at
+  three timings, Beyd acts before Zig, his first hit takes Zig from 1 to 0
+  and the scene goes to step 0xA, the win, with Beyd's HP untouched; with the
+  switch off Zig is at 250 HP and wins. **Not checked:** a duel reached by
+  play, a miss of Beyd's, and the scenes after the win.
+- **Reversible?** Yes: the box off, `BOF3X_ZIG` unset.
+- **Switch:** ini:cheat.zig=0
+- **Default:** off - the box starts off
+- **Player:** yes
+- **Toward:** none
+- **Languages:** any
+- **State:** active
+- **Saved state:** unchanged - Zig's record lives for the fight only
+
+### The race against the tides has no time limit: a Cheats switch
+
+- **ID:** DIV-0268
+- **Date:** 2026-12-22
+- **Subsystem:** area 104, the race against the tides -
+  `Area104_TideCountdown` `0x415D50` (ours, `src/game/area/area_104.cpp`); the
+  switch in `src/game/core/cheats.cpp`; the launcher's Cheats sub-tab,
+  Minigames group; [`cheats.md`](cheats.md) section 11.
+- **Tier:** Extension
+- **Original behaviour:** the countdown effect (kind `0x6A`) starts at 25
+  seconds and runs while the player can move; at 0 the boat is sent to area
+  121, outside the race.
+- **New behaviour:** with `BOF3X_TIDE=1` the countdown does not run: the
+  clock stays at 25.00, its last digit too, and nothing sends the boat back.
+  `Rand` is drawn as before. The map, the marker and the area's exits are as
+  they were: links 104.0 and 104.1 go back to area 121 and 104.2 to 104.4 on
+  to area 101, so the player can still leave. Off by default; `cheat.tide=1`
+  in `bof3x.ini`, "Race against the tides: no time limit". On with the
+  function left as Capcom's is a `Fatal`. Casual for the achievements, and not
+  given under Ranked.
+- **Rationale:** asked for in issue 404 ("Infinite Tidal Time"). On
+  2026-11-03 the owner kept the tides out of the no-fail switch (DIV-0188), as
+  a skill game; on 2026-12-22, a cheat of its own.
+- **Also in the PSX version?** Not applicable: an extension.
+- **Verification:** 2026-12-22, Windows, the 32-bit build: [`cheats.md`](cheats.md)
+  section 11. **Not checked:** a race sailed to its end with the switch on.
+- **Reversible?** Yes: the box off, `BOF3X_TIDE` unset.
+- **Switch:** ini:cheat.tide=0
+- **Default:** off - the box starts off
+- **Player:** yes
+- **Toward:** none
+- **Languages:** any
+- **State:** active
+- **Saved state:** unchanged - the clock lives in the effect alone
+
+### The ship's engine never overheats: a Cheats switch
+
+- **ID:** DIV-0269
+- **Date:** 2026-12-22
+- **Subsystem:** the boat on the Middle Sea (area 121) and in the race
+  against the tides (area 104) - `Area104_EngineStamina` `0x4156C0` (ours,
+  `src/game/area/area_104.cpp`), which both areas' controllers end in; the
+  switch in `src/game/core/cheats.cpp`; the launcher's Cheats sub-tab,
+  Minigames group; [`cheats.md`](cheats.md) section 11.
+- **Tier:** Extension
+- **Original behaviour:** each frame with the engine button held uses one of
+  64 (the leader's `+0xB`); at 64 the boat stalls for 30 frames (`+0xA`), and
+  it stalls again while the button is held.
+- **New behaviour:** with `BOF3X_ENGINE=1` both bytes stay 0, so the ENGINE
+  gauge stays full and the boat keeps its speed for as long as the button is
+  held. The speed itself is the original's. Off by default; `cheat.engine=1`
+  in `bof3x.ini`, "Ship: the engine never overheats". On with the function
+  left as Capcom's is a `Fatal`. Casual for the achievements, and not given
+  under Ranked.
+- **Rationale:** asked for in issue 404 ("Ship Engine never overheats"); the
+  owner's yes, 2026-12-22.
+- **Also in the PSX version?** Not applicable: an extension.
+- **Verification:** 2026-12-22, Windows, the 32-bit build: [`cheats.md`](cheats.md)
+  section 11.
+- **Reversible?** Yes: the box off, `BOF3X_ENGINE` unset.
+- **Switch:** ini:cheat.engine=0
+- **Default:** off - the box starts off
+- **Player:** yes
+- **Toward:** none
+- **Languages:** any
+- **State:** active
+- **Saved state:** unchanged - the two bytes are the field actor's own

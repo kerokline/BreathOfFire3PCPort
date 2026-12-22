@@ -63,10 +63,11 @@
 // from the first meeting, bosses included. The bit set, and so the save, is
 // left as it was: the cheat off, the game is where it would have been.
 //
-// DIV-0188: BOF3X_NO_FAIL=1. Each minigame is a state of its own
+// DIV-0188: BOF3X_NO_FAIL=<minigames> (common/minigames.h; 1 is every
+// one). Each minigame is a state of its own
 // subsystem (an area's field tail kind, an effect kind, a scenario step:
 // docs/button-tests.md 2.2), and each judges the player's attempt in a
-// step of its own, so the switch is one flag here and one guarded branch
+// step of its own, so the switch is one bit each here and one guarded branch
 // per minigame, added as each is reached by a recorded route and verified.
 // The rope pull (area 75): Area75_PhasePlay sends the pull to its missed
 // phase on more than three presses out of turn, more than 0x1E idle frames
@@ -99,6 +100,13 @@
 // real battle a battle keeps the difference still at any speed. 1 is the
 // original's; 0 stops the village. docs/cheats.md section 9 has each site.
 //
+// DIV-0267: BOF3X_ZIG=1. BossZig_Enter gives Zig 1 HP, attack, defense and agility in event
+// battle 0x1B, the duel, so that the first hit of Beyd's that lands ends it.
+//
+// DIV-0268: BOF3X_TIDE=1, the race against the tides has no time limit; and
+// DIV-0269: BOF3X_ENGINE=1, the boat's engine never overheats. Both are in
+// src/game/area/area_104.cpp.
+//
 // Every harness run leaves these unset: with the variables unset nothing
 // here changes a byte or a number, and the battle_flow fuzz compares ours
 // against the original with the multipliers at 1.
@@ -107,7 +115,10 @@ namespace {
 
 std::uint32_t g_exp = 1, g_zenny = 1;
 bool g_enemy_info = false;
-bool g_no_fail = false;
+unsigned g_no_fail = 0;   // MinigameBit of each minigame that cannot be failed
+bool g_zig = false;
+bool g_tide = false;
+bool g_engine = false;
 bool g_learn = false;
 std::uint32_t g_faerie = 1;
 bool g_learn_mod = false;    // DIV-0244's behaviour holds the learn switch on (Cheats_Refused)
@@ -150,6 +161,17 @@ bool Flag(const char* var) {
     return text[0] == '1';
 }
 
+// The minigames BOF3X_NO_FAIL names, none when unset; anything else is a Fatal.
+unsigned Minigames(const char* var) {
+    char text[64];
+    const std::uint32_t n = bof3::os::GetEnv(var, text, sizeof text);
+    if (n == 0) return 0;
+    unsigned mask = 0;
+    if (n >= sizeof text || !bof3x::MinigamesParse(text, &mask))
+        bof3::Fatal("%s must be 0, 1 (every minigame), or a list of rope, valve, chop, well, shisu with commas", var);
+    return mask;
+}
+
 // The mask's immediate with the compare after it, so that a wrong address
 // cannot pass for the right one: `25 FF 00 00 00 / 3B C7` (Pilfer, cmp eax,
 // edi) and `25 FF 00 00 00 / 3B C6` (Steal, cmp eax, esi).
@@ -166,8 +188,18 @@ void Cheats_Inject() {
     g_enemy_info = Flag("BOF3X_ENEMY_INFO");
     if (g_enemy_info) bof3::Log("DIV-0187    every enemy shows its HP gauge and its Identify stats, bosses too (BOF3X_ENEMY_INFO)");
 
-    g_no_fail = Flag("BOF3X_NO_FAIL");
-    if (g_no_fail) bof3::Log("DIV-0188    the minigames cannot be failed (BOF3X_NO_FAIL)");
+    g_no_fail = Minigames("BOF3X_NO_FAIL");
+    for (unsigned i = 0; i < bof3x::kMinigameCount; ++i)
+        if (g_no_fail & (1u << i)) bof3::Log("DIV-0188    the minigame cannot be failed: %s (BOF3X_NO_FAIL)", bof3x::kMinigameWords[i]);
+
+    g_zig = Flag("BOF3X_ZIG");
+    if (g_zig) bof3::Log("DIV-0267    Zig has 1 HP, attack, defense and agility in the duel with Beyd (BOF3X_ZIG)");
+
+    g_tide = Flag("BOF3X_TIDE");
+    if (g_tide) bof3::Log("DIV-0268    the race against the tides has no time limit (BOF3X_TIDE)");
+
+    g_engine = Flag("BOF3X_ENGINE");
+    if (g_engine) bof3::Log("DIV-0269    the boat's engine never overheats (BOF3X_ENGINE)");
 
     // DIV-0244: a mod's behaviour ExamineAlwaysLearns turns the same switch on.
     const bool learn_env = Flag("BOF3X_LEARN");
@@ -207,7 +239,11 @@ std::uint32_t Cheats_ZennyMultiplier() { return g_zenny; }
 std::uint32_t Cheats_PilferRollMask() { return g_pilfer_mask; }
 std::uint32_t Cheats_StealRollMask() { return g_steal_mask; }
 bool Cheats_EnemyInfoShown() { return g_enemy_info; }
-bool Cheats_MinigameNoFail() { return g_no_fail; }
+bool Cheats_MinigameNoFail(bof3x::Minigame minigame) { return (g_no_fail & bof3x::MinigameBit(minigame)) != 0; }
+bool Cheats_AnyMinigameNoFail() { return g_no_fail != 0; }
+bool Cheats_ZigOneHit() { return g_zig; }
+bool Cheats_TideNoLimit() { return g_tide; }
+bool Cheats_EngineNoStall() { return g_engine; }
 bool Cheats_LearnAlways() { return g_learn; }
 
 std::uint32_t Cheats_FaerieSpeed() { return g_faerie; }

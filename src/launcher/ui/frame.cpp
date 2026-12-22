@@ -47,9 +47,7 @@ constexpr SubPage kSubPages[] = {
     {1, "Function keys", nullptr, FnKeysPage},
     {2, nullptr, nullptr, MusicPage},
     {3, "Release Differences", nullptr, VersionsPage},
-    {3, "Cheats", "Page 1", CheatsPage1},
-    {3, "Cheats", "Page 2", CheatsPage2},
-    {3, "Cheats", "Page 3", CheatsPage3},
+    {3, "Cheats", nullptr, CheatsPage},
     {3, "Game Modes", nullptr, SoloPage},
     {3, "Achievements", nullptr, AchievementsPage},
     {4, "Data", nullptr, ModsPage},
@@ -144,6 +142,13 @@ FrameAsk Configure(FrameState& state, Pages& pages) {
         RetroAccountPage(pages);
         AreaEnd();
         if (Pressed(Press::kBack)) pages.retro_open = false;
+        return FrameAsk::kNone;
+    }
+    // A group of cheats, from Cheats' Configure...: the same way.
+    if (pages.cheats_open >= 0) {
+        AreaBegin("##cheats", kMargin, kTabsY, kPictureW - 2 * kMargin, kPictureH - kTabsY - kBottom);
+        CheatsGroupPage(pages);
+        AreaEnd();
         return FrameAsk::kNone;
     }
     // The bind capture, from a Controls cell: in place of the tabs and their

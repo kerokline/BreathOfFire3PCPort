@@ -361,7 +361,7 @@ extern "C" void __cdecl EffectKind8C_Pass(void) {
 // store) and then state 0x15's writes, the counter 0x903848 0 and the step
 // byte 0xF.
 extern "C" void __cdecl EffectKind8C_Fail(void) {
-    if (Cheats_MinigameNoFail()) {
+    if (Cheats_MinigameNoFail(bof3x::Minigame::kWell)) {
         Effect4b_Presses = 0;
         EffectKind8C_Pass();
         return;
@@ -395,6 +395,6 @@ void EffectKind8c_Inject() {
     // DIV-0188: with the switch on, the well's losing state must be ours -
     // left as Capcom's (BOF3X_ORIGINAL / BOF3X_OFF), a loss would stand and
     // the cheat would be silently half off.
-    if (Cheats_MinigameNoFail() && !bof3::IsEnabled(bof3::addr::EffectKind8C_Fail))
-        bof3::Fatal("BOF3X_NO_FAIL=1 needs EffectKind8C_Fail ours, and it is disabled");
+    if (Cheats_MinigameNoFail(bof3x::Minigame::kWell) && !bof3::IsEnabled(bof3::addr::EffectKind8C_Fail))
+        bof3::Fatal("BOF3X_NO_FAIL (well) needs EffectKind8C_Fail ours, and it is disabled");
 }

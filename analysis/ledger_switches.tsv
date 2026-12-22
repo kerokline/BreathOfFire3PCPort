@@ -54,7 +54,7 @@ switch	AccessionSpark_Fade	detour	costly		src/game/magic/accession_spark.cpp:250
 switch	AccessionSpark_Grow	detour	costly		src/game/magic/accession_spark.cpp:249	BOF3_INJECT
 switch	AccessionSpark_Run	detour	costly		src/game/magic/accession_spark.cpp:247	BOF3_INJECT
 switch	AccessionSpark_Start	detour	costly		src/game/magic/accession_spark.cpp:248	BOF3_INJECT
-switch	Actor_EquipCount	detour	costly		src/game/field/field_6.cpp:3423	BOF3_INJECT
+switch	Actor_EquipCount	detour	costly		src/game/field/field_6.cpp:3426	BOF3_INJECT
 switch	ActorFx_End	detour	costly		src/game/magic/sparkle.cpp:1393	BOF3_INJECT
 switch	ActorFx_Tint	detour	costly		src/game/magic/sparkle.cpp:1391	BOF3_INJECT
 switch	ActorFx_TintUp	detour	costly		src/game/magic/magic_213_mote.cpp:344	BOF3_INJECT
@@ -126,52 +126,52 @@ switch	Area103_SkipIfLeader89	detour	costly		src/game/area/area_103.cpp:140	BOF3
 switch	Area103_SpawnEffect4D	detour	costly		src/game/area/area_103.cpp:144	BOF3_INJECT
 switch	Area103_TalkByMember	detour	costly		src/game/area/area_103.cpp:138	BOF3_INJECT
 switch	Area103_Trigger35	detour	costly		src/game/area/area_103.cpp:145	BOF3_INJECT
-switch	Area104_BoatFollow	detour	costly		src/game/area/area_104.cpp:1391	BOF3_INJECT
-switch	Area104_BoatRun	detour	costly		src/game/area/area_104.cpp:1389	BOF3_INJECT
-switch	Area104_BoatSpin	detour	costly		src/game/area/area_104.cpp:1395	BOF3_INJECT
-switch	Area104_BoatStart	detour	costly		src/game/area/area_104.cpp:1390	BOF3_INJECT
-switch	Area104_BoatTurn	detour	costly		src/game/area/area_104.cpp:1393	BOF3_INJECT
-switch	Area104_BoatTurnStep	detour	costly		src/game/area/area_104.cpp:1394	BOF3_INJECT
-switch	Area104_BoxHold	detour	costly		src/game/area/area_104.cpp:1375	BOF3_INJECT
-switch	Area104_BoxSlideIn	detour	costly		src/game/area/area_104.cpp:1374	BOF3_INJECT
-switch	Area104_BoxSlideOut	detour	costly		src/game/area/area_104.cpp:1376	BOF3_INJECT
-switch	Area104_BoxStep	detour	costly		src/game/area/area_104.cpp:1372	BOF3_INJECT
-switch	Area104_BuildMinimap	detour	costly		src/game/area/area_104.cpp:1399	BOF3_INJECT
-switch	Area104_DrawEngineGauge	detour	costly		src/game/area/area_104.cpp:1392	BOF3_INJECT
-switch	Area104_DrawFrame	detour	costly		src/game/area/area_104.cpp:1377	BOF3_INJECT
-switch	Area104_DrawHud	detour	costly		src/game/area/area_104.cpp:1379	BOF3_INJECT
-switch	Area104_DrawPanel	detour	costly		src/game/area/area_104.cpp:1401	BOF3_INJECT
-switch	Area104_DrawSprite	detour	costly		src/game/area/area_104.cpp:1378	BOF3_INJECT
-switch	Area104_EngineStamina	detour	costly		src/game/area/area_104.cpp:1388	BOF3_INJECT
-switch	Area104_FrameHold	detour	costly		src/game/area/area_104.cpp:1370	BOF3_INJECT
-switch	Area104_FrameSlideIn	detour	costly		src/game/area/area_104.cpp:1369	BOF3_INJECT
-switch	Area104_FrameSlideOut	detour	costly		src/game/area/area_104.cpp:1371	BOF3_INJECT
-switch	Area104_FrameStep	detour	costly		src/game/area/area_104.cpp:1368	BOF3_INJECT
-switch	Area104_HudFrame	detour	costly		src/game/area/area_104.cpp:1367	BOF3_INJECT
-switch	Area104_HudRun	detour	costly		src/game/area/area_104.cpp:1366	BOF3_INJECT
-switch	Area104_Init	detour	costly		src/game/area/area_104.cpp:1359	BOF3_INJECT
-switch	Area104_LeaderIdle	detour	costly		src/game/area/area_104.cpp:1381	BOF3_INJECT
-switch	Area104_LeaderRun	detour	costly		src/game/area/area_104.cpp:1380	BOF3_INJECT
-switch	Area104_LeaderStep	detour	costly		src/game/area/area_104.cpp:1385	BOF3_INJECT
-switch	Area104_MinimapShade	detour	costly		src/game/area/area_104.cpp:1400	BOF3_INJECT
-switch	Area104_ObjectAhead121	detour	costly		src/game/area/area_104.cpp:1382	BOF3_INJECT
-switch	Area104_PlaceMessage	detour	costly		src/game/area/area_104.cpp:1360	BOF3_INJECT
-switch	Area104_PlateGrow	detour	costly		src/game/area/area_104.cpp:1363	BOF3_INJECT
-switch	Area104_PlateHold	detour	costly		src/game/area/area_104.cpp:1364	BOF3_INJECT
-switch	Area104_PlateRun	detour	costly		src/game/area/area_104.cpp:1361	BOF3_INJECT
-switch	Area104_PlateShow	detour	costly		src/game/area/area_104.cpp:1362	BOF3_INJECT
-switch	Area104_PlateShrink	detour	costly		src/game/area/area_104.cpp:1365	BOF3_INJECT
-switch	Area104_PoseByEngine	detour	costly		src/game/area/area_104.cpp:1387	BOF3_INJECT
-switch	Area104_StartOnObject121	detour	costly		src/game/area/area_104.cpp:1384	BOF3_INJECT
-switch	Area104_SteamWait	detour	costly		src/game/area/area_104.cpp:1396	BOF3_INJECT
-switch	Area104_StopMotion	detour	costly		src/game/area/area_104.cpp:1386	BOF3_INJECT
-switch	Area104_TideCountdown	detour	costly		src/game/area/area_104.cpp:1398	BOF3_INJECT
-switch	Area104_TideRaceTail	detour	costly		src/game/area/area_104.cpp:1397	BOF3_INJECT
-switch	Area104_Trigger36	detour	costly		src/game/area/area_104.cpp:1402	BOF3_INJECT
-switch	Area104_TurnToFree	detour	costly		src/game/area/area_104.cpp:1383	BOF3_INJECT
+switch	Area104_BoatFollow	detour	costly		src/game/area/area_104.cpp:1401	BOF3_INJECT
+switch	Area104_BoatRun	detour	costly		src/game/area/area_104.cpp:1399	BOF3_INJECT
+switch	Area104_BoatSpin	detour	costly		src/game/area/area_104.cpp:1405	BOF3_INJECT
+switch	Area104_BoatStart	detour	costly		src/game/area/area_104.cpp:1400	BOF3_INJECT
+switch	Area104_BoatTurn	detour	costly		src/game/area/area_104.cpp:1403	BOF3_INJECT
+switch	Area104_BoatTurnStep	detour	costly		src/game/area/area_104.cpp:1404	BOF3_INJECT
+switch	Area104_BoxHold	detour	costly		src/game/area/area_104.cpp:1385	BOF3_INJECT
+switch	Area104_BoxSlideIn	detour	costly		src/game/area/area_104.cpp:1384	BOF3_INJECT
+switch	Area104_BoxSlideOut	detour	costly		src/game/area/area_104.cpp:1386	BOF3_INJECT
+switch	Area104_BoxStep	detour	costly		src/game/area/area_104.cpp:1382	BOF3_INJECT
+switch	Area104_BuildMinimap	detour	costly		src/game/area/area_104.cpp:1409	BOF3_INJECT
+switch	Area104_DrawEngineGauge	detour	costly		src/game/area/area_104.cpp:1402	BOF3_INJECT
+switch	Area104_DrawFrame	detour	costly		src/game/area/area_104.cpp:1387	BOF3_INJECT
+switch	Area104_DrawHud	detour	costly		src/game/area/area_104.cpp:1389	BOF3_INJECT
+switch	Area104_DrawPanel	detour	costly		src/game/area/area_104.cpp:1411	BOF3_INJECT
+switch	Area104_DrawSprite	detour	costly		src/game/area/area_104.cpp:1388	BOF3_INJECT
+switch	Area104_EngineStamina	detour	costly		src/game/area/area_104.cpp:1398	BOF3_INJECT
+switch	Area104_FrameHold	detour	costly		src/game/area/area_104.cpp:1380	BOF3_INJECT
+switch	Area104_FrameSlideIn	detour	costly		src/game/area/area_104.cpp:1379	BOF3_INJECT
+switch	Area104_FrameSlideOut	detour	costly		src/game/area/area_104.cpp:1381	BOF3_INJECT
+switch	Area104_FrameStep	detour	costly		src/game/area/area_104.cpp:1378	BOF3_INJECT
+switch	Area104_HudFrame	detour	costly		src/game/area/area_104.cpp:1377	BOF3_INJECT
+switch	Area104_HudRun	detour	costly		src/game/area/area_104.cpp:1376	BOF3_INJECT
+switch	Area104_Init	detour	costly		src/game/area/area_104.cpp:1369	BOF3_INJECT
+switch	Area104_LeaderIdle	detour	costly		src/game/area/area_104.cpp:1391	BOF3_INJECT
+switch	Area104_LeaderRun	detour	costly		src/game/area/area_104.cpp:1390	BOF3_INJECT
+switch	Area104_LeaderStep	detour	costly		src/game/area/area_104.cpp:1395	BOF3_INJECT
+switch	Area104_MinimapShade	detour	costly		src/game/area/area_104.cpp:1410	BOF3_INJECT
+switch	Area104_ObjectAhead121	detour	costly		src/game/area/area_104.cpp:1392	BOF3_INJECT
+switch	Area104_PlaceMessage	detour	costly		src/game/area/area_104.cpp:1370	BOF3_INJECT
+switch	Area104_PlateGrow	detour	costly		src/game/area/area_104.cpp:1373	BOF3_INJECT
+switch	Area104_PlateHold	detour	costly		src/game/area/area_104.cpp:1374	BOF3_INJECT
+switch	Area104_PlateRun	detour	costly		src/game/area/area_104.cpp:1371	BOF3_INJECT
+switch	Area104_PlateShow	detour	costly		src/game/area/area_104.cpp:1372	BOF3_INJECT
+switch	Area104_PlateShrink	detour	costly		src/game/area/area_104.cpp:1375	BOF3_INJECT
+switch	Area104_PoseByEngine	detour	costly		src/game/area/area_104.cpp:1397	BOF3_INJECT
+switch	Area104_StartOnObject121	detour	costly		src/game/area/area_104.cpp:1394	BOF3_INJECT
+switch	Area104_SteamWait	detour	costly		src/game/area/area_104.cpp:1406	BOF3_INJECT
+switch	Area104_StopMotion	detour	costly		src/game/area/area_104.cpp:1396	BOF3_INJECT
+switch	Area104_TideCountdown	detour	costly		src/game/area/area_104.cpp:1408	BOF3_INJECT
+switch	Area104_TideRaceTail	detour	costly		src/game/area/area_104.cpp:1407	BOF3_INJECT
+switch	Area104_Trigger36	detour	costly		src/game/area/area_104.cpp:1412	BOF3_INJECT
+switch	Area104_TurnToFree	detour	costly		src/game/area/area_104.cpp:1393	BOF3_INJECT
 switch	Area105_Init	detour	costly		src/game/area/area_105.cpp:43	BOF3_INJECT
-switch	Area105_StepHook	detour	costly		src/game/area/area_104.cpp:1404	BOF3_INJECT
-switch	Area105_Tail61	detour	costly		src/game/area/area_104.cpp:1403	BOF3_INJECT
+switch	Area105_StepHook	detour	costly		src/game/area/area_104.cpp:1414	BOF3_INJECT
+switch	Area105_Tail61	detour	costly		src/game/area/area_104.cpp:1413	BOF3_INJECT
 switch	Area106_ArmTail36	detour	costly		src/game/area/area_106.cpp:196	BOF3_INJECT
 switch	Area106_Handler0	detour	costly		src/game/area/area_106.cpp:191	BOF3_INJECT
 switch	Area106_PlaceByFlags	detour	costly		src/game/area/area_106.cpp:192	BOF3_INJECT
@@ -1548,13 +1548,13 @@ switch	Area_Enter	detour	costly		src/game/menu/item_trade.cpp:1245	BOF3_INJECT
 switch	Area_EntryWalk	detour	costly		src/game/menu/item_trade.cpp:1246	BOF3_INJECT
 switch	Area_LinkAt	detour	costly		src/game/menu/item_trade.cpp:1247	BOF3_INJECT
 switch	Area_ObjectHandler	detour	costly		src/game/scenario/linked_object.cpp:413	BOF3_INJECT
-switch	Area_PassageAhead	detour	costly		src/game/field/field_4.cpp:2244	BOF3_INJECT
+switch	Area_PassageAhead	detour	costly		src/game/field/field_4.cpp:2246	BOF3_INJECT
 switch	Area_PickMusic	detour	costly		src/game/menu/item_trade.cpp:1250	BOF3_INJECT
 switch	Area_ReturnGate	detour	costly		src/game/field/field_7.cpp:1545	BOF3_INJECT
 switch	Area_RunPlacement	detour	costly		src/game/field/event_script.cpp:1018	BOF3_INJECT
 switch	Area_StepHook	detour	costly		src/game/field/field_7.cpp:1544	BOF3_INJECT
 switch	Area_TestCondition	detour	costly		src/game/field/area_map.cpp:3636	BOF3_INJECT
-switch	Area_ZoneAt	detour	costly		src/game/field/field_4.cpp:2233	BOF3_INJECT
+switch	Area_ZoneAt	detour	costly		src/game/field/field_4.cpp:2235	BOF3_INJECT
 switch	Area_ZoneAtIn	detour	costly		src/game/menu/item_trade.cpp:1251	BOF3_INJECT
 switch	Area_ZoneIdAt	detour	costly		src/game/menu/item_trade.cpp:1249	BOF3_INJECT
 switch	AreaDataReload	code	yes		src/game/core/area_data_reload.cpp:118	PatchBytes
@@ -1566,12 +1566,12 @@ switch	AreaMap_BlockedWide	detour	costly		src/game/field/field_3.cpp:1723	BOF3_I
 switch	AreaMap_ByteAt	detour	costly		src/game/field/mode_11.cpp:744	BOF3_INJECT
 switch	AreaMap_CellBlocked	detour	costly		src/game/field/field_3.cpp:1725	BOF3_INJECT
 switch	AreaMap_CellNibble	detour	costly		src/game/field/encounter.cpp:668	BOF3_INJECT
-switch	AreaMap_CellsAll	detour	costly		src/game/field/field_6.cpp:3424	BOF3_INJECT
-switch	AreaMap_CellsAll4	detour	costly		src/game/field/field_6.cpp:3425	BOF3_INJECT
-switch	AreaMap_CellsAllWide	detour	costly		src/game/field/field_6.cpp:3426	BOF3_INJECT
-switch	AreaMap_CellsNone	detour	costly		src/game/field/field_6.cpp:3431	BOF3_INJECT
-switch	AreaMap_CellsNone4	detour	costly		src/game/field/field_6.cpp:3432	BOF3_INJECT
-switch	AreaMap_CellsNoneWide	detour	costly		src/game/field/field_6.cpp:3433	BOF3_INJECT
+switch	AreaMap_CellsAll	detour	costly		src/game/field/field_6.cpp:3427	BOF3_INJECT
+switch	AreaMap_CellsAll4	detour	costly		src/game/field/field_6.cpp:3428	BOF3_INJECT
+switch	AreaMap_CellsAllWide	detour	costly		src/game/field/field_6.cpp:3429	BOF3_INJECT
+switch	AreaMap_CellsNone	detour	costly		src/game/field/field_6.cpp:3434	BOF3_INJECT
+switch	AreaMap_CellsNone4	detour	costly		src/game/field/field_6.cpp:3435	BOF3_INJECT
+switch	AreaMap_CellsNoneWide	detour	costly		src/game/field/field_6.cpp:3436	BOF3_INJECT
 switch	AreaMap_ClearCell	detour	costly		src/game/field/area_map.cpp:3672	BOF3_INJECT
 switch	AreaMap_ClutCycle	detour	costly		src/game/field/area_map.cpp:3658	BOF3_INJECT
 switch	AreaMap_ClutCycleStart	detour	costly		src/game/field/area_map.cpp:3652	BOF3_INJECT
@@ -1777,12 +1777,12 @@ switch	BattleAction_KindOne	detour	costly		src/game/battle/battle_action.cpp:233
 switch	BattleAction_KindPlain	detour	costly		src/game/battle/battle_action.cpp:2329	BOF3_INJECT
 switch	BattleAction_KindStep	detour	costly		src/game/battle/battle_action.cpp:2328	BOF3_INJECT
 switch	BattleAction_PickRandomAbility	detour	costly		src/game/battle/battle_action.cpp:2339	BOF3_INJECT
-switch	BattleActor_Flash	detour	costly		src/game/magic/magic_fx_4.cpp:752	BOF3_INJECT
-switch	BattleActor_FxSize	detour	costly		src/game/magic/magic_fx_4.cpp:759	BOF3_INJECT
-switch	BattleActor_FxSizeB	detour	costly		src/game/magic/magic_fx_4.cpp:760	BOF3_INJECT
-switch	BattleActor_PlaySound	detour	costly		src/game/magic/magic_fx_4.cpp:757	BOF3_INJECT
-switch	BattleActor_SetAnimation	detour	costly		src/game/magic/magic_fx_4.cpp:742	BOF3_INJECT
-switch	BattleActor_UpdateScreenXY	detour	costly		src/game/magic/magic_fx_4.cpp:751	BOF3_INJECT
+switch	BattleActor_Flash	detour	costly		src/game/magic/magic_fx_4.cpp:754	BOF3_INJECT
+switch	BattleActor_FxSize	detour	costly		src/game/magic/magic_fx_4.cpp:761	BOF3_INJECT
+switch	BattleActor_FxSizeB	detour	costly		src/game/magic/magic_fx_4.cpp:762	BOF3_INJECT
+switch	BattleActor_PlaySound	detour	costly		src/game/magic/magic_fx_4.cpp:759	BOF3_INJECT
+switch	BattleActor_SetAnimation	detour	costly		src/game/magic/magic_fx_4.cpp:744	BOF3_INJECT
+switch	BattleActor_UpdateScreenXY	detour	costly		src/game/magic/magic_fx_4.cpp:753	BOF3_INJECT
 switch	BattleAttackCmd_Begin	detour	costly		src/game/battle/battle_item_cmd.cpp:2498	BOF3_INJECT
 switch	BattleAttackCmd_Cancel	detour	costly		src/game/battle/battle_item_cmd.cpp:2501	BOF3_INJECT
 switch	BattleAttackCmd_Confirm	detour	costly		src/game/battle/battle_item_cmd.cpp:2500	BOF3_INJECT
@@ -2845,17 +2845,17 @@ switch	BossWeretigrFx_TrailFade	detour	costly		src/game/boss/boss_weretigr_fx.cp
 switch	BossWorker_Dispatch	detour	costly		src/game/boss/boss_worker.cpp:100	BOF3_INJECT
 switch	BossWorker_Enter	detour	costly		src/game/boss/boss_worker.cpp:101	BOF3_INJECT
 switch	BossWorker_Hook	detour	costly		src/game/boss/boss_worker.cpp:102	BOF3_INJECT
-switch	BossZig_ActDispatch	detour	costly		src/game/boss/boss_zig.cpp:194	BOF3_INJECT
-switch	BossZig_Death	detour	costly		src/game/boss/boss_zig.cpp:195	BOF3_INJECT
-switch	BossZig_Dispatch	detour	costly		src/game/boss/boss_zig.cpp:188	BOF3_INJECT
-switch	BossZig_Enter	detour	costly		src/game/boss/boss_zig.cpp:189	BOF3_INJECT
-switch	BossZig_Hook	detour	costly		src/game/boss/boss_zig.cpp:196	BOF3_INJECT
-switch	BossZig_HookHit	detour	costly		src/game/boss/boss_zig.cpp:198	BOF3_INJECT
-switch	BossZig_HookPick	detour	costly		src/game/boss/boss_zig.cpp:197	BOF3_INJECT
-switch	BossZig_Idle	detour	costly		src/game/boss/boss_zig.cpp:190	BOF3_INJECT
-switch	BossZig_Step5Count	detour	costly		src/game/boss/boss_zig.cpp:192	BOF3_INJECT
-switch	BossZig_Step5Dispatch	detour	costly		src/game/boss/boss_zig.cpp:191	BOF3_INJECT
-switch	BossZig_Step5Fire	detour	costly		src/game/boss/boss_zig.cpp:193	BOF3_INJECT
+switch	BossZig_ActDispatch	detour	costly		src/game/boss/boss_zig.cpp:207	BOF3_INJECT
+switch	BossZig_Death	detour	costly		src/game/boss/boss_zig.cpp:208	BOF3_INJECT
+switch	BossZig_Dispatch	detour	costly		src/game/boss/boss_zig.cpp:201	BOF3_INJECT
+switch	BossZig_Enter	detour	costly		src/game/boss/boss_zig.cpp:202	BOF3_INJECT
+switch	BossZig_Hook	detour	costly		src/game/boss/boss_zig.cpp:209	BOF3_INJECT
+switch	BossZig_HookHit	detour	costly		src/game/boss/boss_zig.cpp:211	BOF3_INJECT
+switch	BossZig_HookPick	detour	costly		src/game/boss/boss_zig.cpp:210	BOF3_INJECT
+switch	BossZig_Idle	detour	costly		src/game/boss/boss_zig.cpp:203	BOF3_INJECT
+switch	BossZig_Step5Count	detour	costly		src/game/boss/boss_zig.cpp:205	BOF3_INJECT
+switch	BossZig_Step5Dispatch	detour	costly		src/game/boss/boss_zig.cpp:204	BOF3_INJECT
+switch	BossZig_Step5Fire	detour	costly		src/game/boss/boss_zig.cpp:206	BOF3_INJECT
 switch	BreathBeam_Aim	detour	costly		src/game/magic/breath_beam.cpp:410	BOF3_INJECT
 switch	BreathBeam_DrawGlow	detour	costly		src/game/magic/breath_beam.cpp:416	BOF3_INJECT
 switch	BreathBeam_DrawTextured	detour	costly		src/game/magic/breath_beam.cpp:415	BOF3_INJECT
@@ -2879,14 +2879,14 @@ switch	Buff_Start	detour	costly		src/game/magic/buff_spike.cpp:637	BOF3_INJECT
 switch	Buff_Task	detour	costly		src/game/magic/buff_spike.cpp:636	BOF3_INJECT
 switch	Buff_WaitChildren	detour	costly		src/game/magic/buff_spike.cpp:638	BOF3_INJECT
 switch	BuffFx_Dispatch	detour	costly		src/game/magic/buff_spike.cpp:641	BOF3_INJECT
-switch	BuffPopup_Draw	detour	costly		src/game/magic/magic_fx_4.cpp:739	BOF3_INJECT
-switch	BuffPopup_End	detour	costly		src/game/magic/magic_fx_4.cpp:736	BOF3_INJECT
-switch	BuffPopup_Fall	detour	costly		src/game/magic/magic_fx_4.cpp:735	BOF3_INJECT
-switch	BuffPopup_Rise	detour	costly		src/game/magic/magic_fx_4.cpp:734	BOF3_INJECT
-switch	BuffPopup_Start	detour	costly		src/game/magic/magic_fx_4.cpp:733	BOF3_INJECT
-switch	BuffPopup_Task	detour	costly		src/game/magic/magic_fx_4.cpp:732	BOF3_INJECT
-switch	BuffPopupAt_Start	detour	costly		src/game/magic/magic_fx_4.cpp:738	BOF3_INJECT
-switch	BuffPopupAt_Task	detour	costly		src/game/magic/magic_fx_4.cpp:737	BOF3_INJECT
+switch	BuffPopup_Draw	detour	costly		src/game/magic/magic_fx_4.cpp:741	BOF3_INJECT
+switch	BuffPopup_End	detour	costly		src/game/magic/magic_fx_4.cpp:738	BOF3_INJECT
+switch	BuffPopup_Fall	detour	costly		src/game/magic/magic_fx_4.cpp:737	BOF3_INJECT
+switch	BuffPopup_Rise	detour	costly		src/game/magic/magic_fx_4.cpp:736	BOF3_INJECT
+switch	BuffPopup_Start	detour	costly		src/game/magic/magic_fx_4.cpp:735	BOF3_INJECT
+switch	BuffPopup_Task	detour	costly		src/game/magic/magic_fx_4.cpp:734	BOF3_INJECT
+switch	BuffPopupAt_Start	detour	costly		src/game/magic/magic_fx_4.cpp:740	BOF3_INJECT
+switch	BuffPopupAt_Task	detour	costly		src/game/magic/magic_fx_4.cpp:739	BOF3_INJECT
 switch	BuffRing_DrawBand	detour	costly		src/game/magic/buff_spike.cpp:645	BOF3_INJECT
 switch	BuffRing_DrawDisc	detour	costly		src/game/magic/buff_spike.cpp:644	BOF3_INJECT
 switch	BuffRing_Task	detour	costly		src/game/magic/buff_spike.cpp:642	BOF3_INJECT
@@ -2944,7 +2944,7 @@ switch	Cell_Unpack4Flip	detour	costly		src/game/platform/cell.cpp:127	BOF3_INJEC
 switch	Cell_Unpack8	detour	costly		src/game/platform/cell.cpp:126	BOF3_INJECT
 switch	Cell_Unpack8Flip	detour	costly		src/game/platform/cell.cpp:128	BOF3_INJECT
 switch	CellTextureVram	code	yes		src/game/platform/d3d_draw.cpp:145	PatchBytes
-switch	Cfg_Load	detour	costly		src/game/platform/magic_080.cpp:1308	BOF3_INJECT
+switch	Cfg_Load	detour	costly		src/game/platform/magic_080.cpp:1331	BOF3_INJECT
 switch	Cfg_SetDefaultKeys	detour	costly		src/game/platform/cfg.cpp:70	BOF3_INJECT
 switch	Cfg_SetKeyTable	detour	costly		src/game/platform/cfg.cpp:69	BOF3_INJECT
 switch	CfgOwnKeyTable	code	yes		src/game/platform/shell.cpp:173	PatchBytes
@@ -2985,7 +2985,7 @@ switch	CharmMote_PushMatrix	detour	costly		src/game/magic/charm_mote.cpp:436	BOF
 switch	CharmMote_Run	detour	costly		src/game/magic/charm_mote.cpp:432	BOF3_INJECT
 switch	CharmMote_Task	detour	costly		src/game/magic/charm_mote.cpp:431	BOF3_INJECT
 switch	CharmMote_ToOwner	detour	costly		src/game/magic/charm_mote.cpp:434	BOF3_INJECT
-switch	Cheat_StealAlways	code	yes		src/game/core/cheats.cpp:200 src/game/core/cheats.cpp:201	PatchBytes
+switch	Cheat_StealAlways	code	yes		src/game/core/cheats.cpp:232 src/game/core/cheats.cpp:233	PatchBytes
 switch	Chill_SpawnMarks	detour	costly		src/game/magic/chill_ray.cpp:617	BOF3_INJECT
 switch	Chill_Start	detour	costly		src/game/magic/chill_ray.cpp:615	BOF3_INJECT
 switch	Chill_Task	detour	costly		src/game/magic/chill_ray.cpp:614	BOF3_INJECT
@@ -3323,7 +3323,7 @@ switch	ConfigMenu_Body	detour	costly		src/game/menu/config_menu.cpp:134	BOF3_INJ
 switch	ConfigMenu_Close	detour	costly		src/game/menu/config_menu.cpp:135	BOF3_INJECT
 switch	ConfigMenu_Open	detour	costly		src/game/menu/config_menu.cpp:133	BOF3_INJECT
 switch	ConfigMenu_Run	detour	costly		src/game/menu/config_menu.cpp:132	BOF3_INJECT
-switch	ConfigPages	code	yes		src/game/menu/config_pages.cpp:435	PatchBytes
+switch	ConfigPages	code	yes		src/game/menu/config_pages.cpp:469	PatchBytes
 switch	ConfigScreen_Controller	detour	costly		src/game/core/title.cpp:2663	BOF3_INJECT
 switch	ConfigScreen_DrawButtons	detour	costly		src/game/core/title.cpp:2665	BOF3_INJECT
 switch	ConfigScreen_OpenFade	detour	costly		src/game/core/title.cpp:2658	BOF3_INJECT
@@ -3393,7 +3393,7 @@ switch	CureMote_Rise	detour	costly		src/game/magic/cure_mote.cpp:488	BOF3_INJECT
 switch	CureMote_Run	detour	costly		src/game/magic/cure_mote.cpp:486	BOF3_INJECT
 switch	CureMote_Task	detour	costly		src/game/magic/cure_mote.cpp:485	BOF3_INJECT
 switch	CureMote_Wait	detour	costly		src/game/magic/cure_mote.cpp:487	BOF3_INJECT
-switch	Cursor_Sync	detour	costly		src/game/platform/magic_080.cpp:1306	BOF3_INJECT
+switch	Cursor_Sync	detour	costly		src/game/platform/magic_080.cpp:1329	BOF3_INJECT
 switch	Cyclone_Start	detour	costly		src/game/magic/fx_funnel.cpp:500	BOF3_INJECT
 switch	Cyclone_Task	detour	costly		src/game/magic/fx_funnel.cpp:499	BOF3_INJECT
 switch	Cyclone_Wait	detour	costly		src/game/magic/fx_funnel.cpp:501	BOF3_INJECT
@@ -3444,9 +3444,9 @@ switch	DemoSkipButtons	behaviour	yes		src/game/core/title.cpp:2239	BehaviourOn
 switch	DesertDirections	code	yes		src/game/battle/dat_load.cpp:939	PatchBytes
 switch	DiagonalIdentity	code	yes		src/game/effect/effect_gte.cpp:217	PatchBytes
 switch	DialTranslucent	code	yes		src/game/area/world_map_ours.cpp:434	PatchBytes
-switch	DInput_EnumJoystick	detour	costly		src/game/platform/d_input.cpp:472	BOF3_INJECT
-switch	DInput_Init	detour	costly		src/game/platform/d_input.cpp:471	BOF3_INJECT
-switch	DInput_Shutdown	detour	costly		src/game/platform/d_input.cpp:473	BOF3_INJECT
+switch	DInput_EnumJoystick	detour	costly		src/game/platform/d_input.cpp:476	BOF3_INJECT
+switch	DInput_Init	detour	costly		src/game/platform/d_input.cpp:475	BOF3_INJECT
+switch	DInput_Shutdown	detour	costly		src/game/platform/d_input.cpp:477	BOF3_INJECT
 switch	DirectOpaque	code	yes		src/game/text/tex.cpp:278	PatchBytes
 switch	Disc_Probe	detour	costly		src/game/platform/file.cpp:169	BOF3_INJECT
 switch	Display_DeviceName	detour	costly		src/game/platform/d3d.cpp:3902	BOF3_INJECT
@@ -3613,7 +3613,7 @@ switch	Ebonfire_Task	detour	costly		src/game/magic/ebonfire.cpp:109	BOF3_INJECT
 switch	EbonfireRing_Draw	detour	costly		src/game/magic/ebonfire_ring.cpp:501	BOF3_INJECT
 switch	EbonfireRing_End	detour	costly		src/game/magic/ebonfire_ring.cpp:500	BOF3_INJECT
 switch	EbonfireRing_Task	detour	costly		src/game/magic/ebonfire_ring.cpp:496	BOF3_INJECT
-switch	EdgeNoArea	code	yes		src/game/field/field_4.cpp:2256 src/game/field/fishing_panel.cpp:3580	PatchBytes
+switch	EdgeNoArea	code	yes		src/game/field/field_4.cpp:2258 src/game/field/fishing_panel.cpp:3580	PatchBytes
 switch	Effect112_HpToOne	detour	costly		src/game/effect/effect.cpp:2591	BOF3_INJECT
 switch	Effect113_ActorNullDamage	detour	costly		src/game/effect/effect.cpp:2592	BOF3_INJECT
 switch	Effect114_SkillApDamage	detour	costly		src/game/effect/effect.cpp:2593	BOF3_INJECT
@@ -3925,7 +3925,7 @@ switch	EffectKind17_Settle	detour	costly		src/game/effect/effect_kind_17.cpp:775
 switch	EffectKind17_Slide	detour	costly		src/game/effect/effect_kind_17.cpp:774	BOF3_INJECT
 switch	EffectKind17_Start	detour	costly		src/game/effect/effect_kind_17.cpp:772	BOF3_INJECT
 switch	EffectKind17_TakeCell	detour	costly		src/game/effect/effect_kind_17.cpp:778	BOF3_INJECT
-switch	EffectKind18_01_Sunset	detour	costly		src/game/platform/magic_080.cpp:1313	BOF3_INJECT
+switch	EffectKind18_01_Sunset	detour	costly		src/game/platform/magic_080.cpp:1336	BOF3_INJECT
 switch	EffectKind18_04_DrawPanel	detour	costly		src/game/effect/effect_kind_18.cpp:861	BOF3_INJECT
 switch	EffectKind18_04_Open	detour	costly		src/game/effect/effect_kind_18.cpp:860	BOF3_INJECT
 switch	EffectKind18_04_Run	detour	costly		src/game/effect/effect_kind_18.cpp:856	BOF3_INJECT
@@ -5711,11 +5711,11 @@ switch	Encounter_FillSlots	detour	costly		src/game/field/encounter.cpp:664	BOF3_
 switch	Encounter_MemberClear	detour	costly		src/game/field/encounter.cpp:661	BOF3_INJECT
 switch	Encounter_MemberStands	detour	costly		src/game/field/encounter.cpp:662	BOF3_INJECT
 switch	Encounter_OnScreen	detour	costly		src/game/field/encounter.cpp:669	BOF3_INJECT
-switch	Encounter_PartyAtPlaces	detour	costly		src/game/field/field_6.cpp:3372	BOF3_INJECT
-switch	Encounter_PartyScriptOnce	detour	costly		src/game/field/field_6.cpp:3373	BOF3_INJECT
-switch	Encounter_PartyToPlaces	detour	costly		src/game/field/field_6.cpp:3371	BOF3_INJECT
-switch	Encounter_PartyTurn	detour	costly		src/game/field/field_6.cpp:3370	BOF3_INJECT
-switch	Encounter_PartyTurnSense	detour	costly		src/game/field/field_6.cpp:3369	BOF3_INJECT
+switch	Encounter_PartyAtPlaces	detour	costly		src/game/field/field_6.cpp:3375	BOF3_INJECT
+switch	Encounter_PartyScriptOnce	detour	costly		src/game/field/field_6.cpp:3376	BOF3_INJECT
+switch	Encounter_PartyToPlaces	detour	costly		src/game/field/field_6.cpp:3374	BOF3_INJECT
+switch	Encounter_PartyTurn	detour	costly		src/game/field/field_6.cpp:3373	BOF3_INJECT
+switch	Encounter_PartyTurnSense	detour	costly		src/game/field/field_6.cpp:3372	BOF3_INJECT
 switch	Encounter_PathClear	detour	costly		src/game/field/encounter.cpp:674	BOF3_INJECT
 switch	Encounter_PickRow	detour	costly		src/game/field/encounter.cpp:663	BOF3_INJECT
 switch	Encounter_Place	detour	costly		src/game/field/encounter.cpp:658	BOF3_INJECT
@@ -5723,7 +5723,7 @@ switch	Encounter_PlaceEnemies	detour	costly		src/game/field/encounter.cpp:665	BO
 switch	Encounter_PlaceMember	detour	costly		src/game/field/encounter.cpp:660	BOF3_INJECT
 switch	Encounter_PlaceParty	detour	costly		src/game/field/encounter.cpp:659	BOF3_INJECT
 switch	Encounter_Project	detour	costly		src/game/field/encounter.cpp:670	BOF3_INJECT
-switch	Encounter_RollInitiative	detour	costly		src/game/field/field_6.cpp:3368	BOF3_INJECT
+switch	Encounter_RollInitiative	detour	costly		src/game/field/field_6.cpp:3371	BOF3_INJECT
 switch	Encounter_StepOpen	detour	costly		src/game/field/encounter.cpp:677	BOF3_INJECT
 switch	EncounterOnScreenLowerBounds	code	yes		src/game/field/encounter.cpp:684	PatchBytes
 switch	EnemyAI_ApplyAction	detour	costly		src/game/effect/effect.cpp:2475	BOF3_INJECT
@@ -5882,7 +5882,7 @@ switch	EvilEyeSpark_Fade	detour	costly		src/game/magic/evil_eye_beam.cpp:625	BOF
 switch	EvilEyeSpark_Grow	detour	costly		src/game/magic/evil_eye_beam.cpp:624	BOF3_INJECT
 switch	EvilEyeSpark_Run	detour	costly		src/game/magic/evil_eye_beam.cpp:622	BOF3_INJECT
 switch	EvilEyeSpark_Start	detour	costly		src/game/magic/evil_eye_beam.cpp:623	BOF3_INJECT
-switch	ExamineAlwaysLearns	behaviour	yes		src/game/core/cheats.cpp:174 src/game/core/cheats.cpp:175	BehaviourOn
+switch	ExamineAlwaysLearns	behaviour	yes		src/game/core/cheats.cpp:206 src/game/core/cheats.cpp:207	BehaviourOn
 switch	ExtraRoundClear	code	yes		src/game/battle/battle_action.cpp:2303	PatchBytes
 switch	ExtraSlots_Enter	detour	costly		src/game/field/fishing_panel.cpp:3497	BOF3_INJECT
 switch	ExtraSlots_PickItem	detour	costly		src/game/field/fishing_panel.cpp:3499	BOF3_INJECT
@@ -5905,108 +5905,108 @@ switch	EyeBeamSparks_Clear	detour	costly		src/game/magic/eye_beam.cpp:536	BOF3_I
 switch	EyeBeamSparks_Draw	detour	costly		src/game/magic/eye_beam.cpp:538	BOF3_INJECT
 switch	EyeBeamSparks_Spawn	detour	costly		src/game/magic/eye_beam.cpp:537	BOF3_INJECT
 switch	FaerieNameEnd	code	yes		src/game/community/commu.cpp:700 src/game/community/commu_board.cpp:2978	PatchBytes
-switch	FasterFaerieVillage	behaviour	yes		src/game/core/cheats.cpp:188 src/game/core/cheats.cpp:190	BehaviourOn
-switch	Field_ActionState	detour	costly		src/game/field/field_4.cpp:2227	BOF3_INJECT
-switch	Field_AfterBattleTally	detour	costly		src/game/field/field_6.cpp:3399	BOF3_INJECT
-switch	Field_AreaRunState	detour	costly		src/game/field/field_4.cpp:2231	BOF3_INJECT
-switch	Field_Bit20Tick	detour	costly		src/game/field/field_6.cpp:3418	BOF3_INJECT
-switch	Field_Bit80Tick	detour	costly		src/game/field/field_6.cpp:3417	BOF3_INJECT
+switch	FasterFaerieVillage	behaviour	yes		src/game/core/cheats.cpp:220 src/game/core/cheats.cpp:222	BehaviourOn
+switch	Field_ActionState	detour	costly		src/game/field/field_4.cpp:2229	BOF3_INJECT
+switch	Field_AfterBattleTally	detour	costly		src/game/field/field_6.cpp:3402	BOF3_INJECT
+switch	Field_AreaRunState	detour	costly		src/game/field/field_4.cpp:2233	BOF3_INJECT
+switch	Field_Bit20Tick	detour	costly		src/game/field/field_6.cpp:3421	BOF3_INJECT
+switch	Field_Bit80Tick	detour	costly		src/game/field/field_6.cpp:3420	BOF3_INJECT
 switch	Field_CellAhead	detour	costly		src/game/field/field_core.cpp:1808	BOF3_INJECT
 switch	Field_CellAheadFlat	detour	costly		src/game/field/field_core.cpp:1809	BOF3_INJECT
 switch	Field_CellAheadRaised	detour	costly		src/game/field/field_core.cpp:1811	BOF3_INJECT
 switch	Field_CellAround	detour	costly		src/game/field/field_5.cpp:277	BOF3_INJECT
-switch	Field_CellAroundLarge	detour	costly		src/game/field/field_6.cpp:3347	BOF3_INJECT
+switch	Field_CellAroundLarge	detour	costly		src/game/field/field_6.cpp:3350	BOF3_INJECT
 switch	Field_CellAroundNear	detour	costly		src/game/field/field_5.cpp:278	BOF3_INJECT
-switch	Field_CellAroundSide	detour	costly		src/game/field/field_6.cpp:3348	BOF3_INJECT
+switch	Field_CellAroundSide	detour	costly		src/game/field/field_6.cpp:3351	BOF3_INJECT
 switch	Field_CellClass	detour	costly		src/game/field/field_core.cpp:1810	BOF3_INJECT
 switch	Field_CellClass5	detour	costly		src/game/field/field_core.cpp:1812	BOF3_INJECT
 switch	Field_CellFacing	detour	costly		src/game/field/field_core.cpp:1821	BOF3_INJECT
-switch	Field_CellHasEvent	detour	costly		src/game/field/field_6.cpp:3352	BOF3_INJECT
+switch	Field_CellHasEvent	detour	costly		src/game/field/field_6.cpp:3355	BOF3_INJECT
 switch	Field_CellKind	detour	costly		src/game/field/field_core.cpp:1820	BOF3_INJECT
 switch	Field_CellPairTurn	detour	costly		src/game/field/field_core.cpp:1817	BOF3_INJECT
 switch	Field_CellPickup	detour	costly		src/game/field/party_action.cpp:3809	BOF3_INJECT
-switch	Field_CellsBlock	detour	costly		src/game/field/field_6.cpp:3429	BOF3_INJECT
+switch	Field_CellsBlock	detour	costly		src/game/field/field_6.cpp:3432	BOF3_INJECT
 switch	Field_CellSlope	detour	costly		src/game/field/field_core.cpp:1814	BOF3_INJECT
 switch	Field_CellTriggerAt	detour	costly		src/game/field/field_7.cpp:1531	BOF3_INJECT
 switch	Field_ChangeArea	detour	costly		src/game/menu/item_trade.cpp:1244	BOF3_INJECT
-switch	Field_ContentEnd	detour	costly		src/game/field/field_4.cpp:2230	BOF3_INJECT
-switch	Field_ContentState	detour	costly		src/game/field/field_4.cpp:2228	BOF3_INJECT
-switch	Field_ContentTake	detour	costly		src/game/field/field_4.cpp:2229	BOF3_INJECT
-switch	Field_CopyInput	detour	costly		src/game/field/field_6.cpp:3357	BOF3_INJECT
+switch	Field_ContentEnd	detour	costly		src/game/field/field_4.cpp:2232	BOF3_INJECT
+switch	Field_ContentState	detour	costly		src/game/field/field_4.cpp:2230	BOF3_INJECT
+switch	Field_ContentTake	detour	costly		src/game/field/field_4.cpp:2231	BOF3_INJECT
+switch	Field_CopyInput	detour	costly		src/game/field/field_6.cpp:3360	BOF3_INJECT
 switch	Field_CornerTurn	detour	costly		src/game/field/field_core.cpp:1813	BOF3_INJECT
 switch	Field_DirectionTo	detour	costly		src/game/field/member.cpp:861	BOF3_INJECT
 switch	Field_DrawFrame	detour	costly		src/game/field/sprite_2.cpp:672	BOF3_INJECT
-switch	Field_EffectAhead	detour	costly		src/game/field/field_4.cpp:2242	BOF3_INJECT
-switch	Field_EncounterArea	detour	costly		src/game/field/field_6.cpp:3350	BOF3_INJECT
-switch	Field_EncounterDue	detour	costly		src/game/field/field_4.cpp:2234	BOF3_INJECT
-switch	Field_EncounterStart	detour	costly		src/game/field/field_4.cpp:2203	BOF3_INJECT
-switch	Field_EncounterState	detour	costly		src/game/field/field_4.cpp:2202	BOF3_INJECT
-switch	Field_EncounterThresholdRoll	detour	costly		src/game/field/field_4.cpp:2232	BOF3_INJECT
-switch	Field_EncounterWait	detour	costly		src/game/field/field_4.cpp:2204	BOF3_INJECT
-switch	Field_EquipTick	detour	costly		src/game/field/field_6.cpp:3422	BOF3_INJECT
-switch	Field_ExitFromCell	detour	costly		src/game/field/field_6.cpp:3354	BOF3_INJECT
-switch	Field_FaceMode11Object	detour	costly		src/game/field/field_6.cpp:3402	BOF3_INJECT
+switch	Field_EffectAhead	detour	costly		src/game/field/field_4.cpp:2244	BOF3_INJECT
+switch	Field_EncounterArea	detour	costly		src/game/field/field_6.cpp:3353	BOF3_INJECT
+switch	Field_EncounterDue	detour	costly		src/game/field/field_4.cpp:2236	BOF3_INJECT
+switch	Field_EncounterStart	detour	costly		src/game/field/field_4.cpp:2205	BOF3_INJECT
+switch	Field_EncounterState	detour	costly		src/game/field/field_4.cpp:2204	BOF3_INJECT
+switch	Field_EncounterThresholdRoll	detour	costly		src/game/field/field_4.cpp:2234	BOF3_INJECT
+switch	Field_EncounterWait	detour	costly		src/game/field/field_4.cpp:2206	BOF3_INJECT
+switch	Field_EquipTick	detour	costly		src/game/field/field_6.cpp:3425	BOF3_INJECT
+switch	Field_ExitFromCell	detour	costly		src/game/field/field_6.cpp:3357	BOF3_INJECT
+switch	Field_FaceMode11Object	detour	costly		src/game/field/field_6.cpp:3405	BOF3_INJECT
 switch	Field_FacingObject	detour	costly		src/game/field/field_5.cpp:275	BOF3_INJECT
-switch	Field_FloorDamage	detour	costly		src/game/field/field_6.cpp:3412	BOF3_INJECT
-switch	Field_FloorHurt	detour	costly		src/game/field/field_6.cpp:3413	BOF3_INJECT
-switch	Field_FormActionState	detour	costly		src/game/field/field_4.cpp:2205	BOF3_INJECT
+switch	Field_FloorDamage	detour	costly		src/game/field/field_6.cpp:3415	BOF3_INJECT
+switch	Field_FloorHurt	detour	costly		src/game/field/field_6.cpp:3416	BOF3_INJECT
+switch	Field_FormActionState	detour	costly		src/game/field/field_4.cpp:2207	BOF3_INJECT
 switch	Field_Frame	detour	costly		src/game/field/field_3.cpp:1700	BOF3_INJECT
 switch	Field_FrameScripted	detour	costly		src/game/field/field_3.cpp:1701	BOF3_INJECT
-switch	Field_GatewayExit	detour	costly		src/game/field/field_6.cpp:3351	BOF3_INJECT
-switch	Field_GiveZenny	detour	costly		src/game/field/field_4.cpp:2245	BOF3_INJECT
-switch	Field_JumpAir	detour	costly		src/game/field/field_4.cpp:2221	BOF3_INJECT
-switch	Field_JumpBegin	detour	costly		src/game/field/field_4.cpp:2214	BOF3_INJECT
-switch	Field_JumpCamera	detour	costly		src/game/field/field_6.cpp:3406	BOF3_INJECT
-switch	Field_JumpCheckHeight	detour	costly		src/game/field/field_6.cpp:3434	BOF3_INJECT
-switch	Field_JumpIn	detour	costly		src/game/field/field_4.cpp:2222	BOF3_INJECT
-switch	Field_JumpIn0	detour	costly		src/game/field/field_4.cpp:2223	BOF3_INJECT
-switch	Field_JumpIn1	detour	costly		src/game/field/field_4.cpp:2224	BOF3_INJECT
-switch	Field_JumpIn2	detour	costly		src/game/field/field_4.cpp:2225	BOF3_INJECT
-switch	Field_JumpIn3	detour	costly		src/game/field/field_4.cpp:2226	BOF3_INJECT
-switch	Field_JumpOut	detour	costly		src/game/field/field_4.cpp:2215	BOF3_INJECT
-switch	Field_JumpOut0	detour	costly		src/game/field/field_4.cpp:2216	BOF3_INJECT
-switch	Field_JumpOut1	detour	costly		src/game/field/field_4.cpp:2217	BOF3_INJECT
-switch	Field_JumpOut2	detour	costly		src/game/field/field_4.cpp:2218	BOF3_INJECT
-switch	Field_JumpOut3	detour	costly		src/game/field/field_4.cpp:2219	BOF3_INJECT
-switch	Field_JumpOut4	detour	costly		src/game/field/field_4.cpp:2220	BOF3_INJECT
-switch	Field_JumpSetUp	detour	costly		src/game/field/field_6.cpp:3405	BOF3_INJECT
-switch	Field_JumpStart	detour	costly		src/game/field/field_6.cpp:3404	BOF3_INJECT
-switch	Field_JumpState	detour	costly		src/game/field/field_4.cpp:2213	BOF3_INJECT
-switch	Field_LeaderAnimation	detour	costly		src/game/field/field_4.cpp:2243	BOF3_INJECT
-switch	Field_LeaderCellEvent	detour	costly		src/game/field/field_6.cpp:3353	BOF3_INJECT
-switch	Field_LeaderCheckTest	detour	costly		src/game/field/field_4.cpp:2246	BOF3_INJECT
-switch	Field_LeaderControl	detour	costly		src/game/field/field_4.cpp:2182	BOF3_INJECT
-switch	Field_LeaderDirection	detour	costly		src/game/field/field_4.cpp:2241	BOF3_INJECT
-switch	Field_LeaderEffectTest	detour	costly		src/game/field/field_4.cpp:2247	BOF3_INJECT
-switch	Field_LeaderFrame	detour	costly		src/game/field/field_4.cpp:2180	BOF3_INJECT
-switch	Field_LeaderIdleTest	detour	costly		src/game/field/field_4.cpp:2235	BOF3_INJECT
-switch	Field_LeaderMenuTest	detour	costly		src/game/field/field_4.cpp:2238	BOF3_INJECT
-switch	Field_LeaderPlaceOffset	detour	costly		src/game/field/field_6.cpp:3382	BOF3_INJECT
-switch	Field_LeaderPushCount	detour	costly		src/game/field/field_4.cpp:2248	BOF3_INJECT
-switch	Field_LeaderPushObjects	detour	costly		src/game/field/field_6.cpp:3361	BOF3_INJECT
-switch	Field_LeaderRequest4Test	detour	costly		src/game/field/field_4.cpp:2239	BOF3_INJECT
-switch	Field_LeaderRequest9Test	detour	costly		src/game/field/field_4.cpp:2240	BOF3_INJECT
-switch	Field_LeaderSetPace	detour	costly		src/game/field/field_4.cpp:2185	BOF3_INJECT
-switch	Field_LeaderStand	detour	costly		src/game/field/field_4.cpp:2183	BOF3_INJECT
-switch	Field_LeaderStart	detour	costly		src/game/field/field_4.cpp:2181	BOF3_INJECT
-switch	Field_LeaderStepCell	detour	costly		src/game/field/field_4.cpp:2189	BOF3_INJECT
-switch	Field_LeaderStepLands	detour	costly		src/game/field/field_4.cpp:2190	BOF3_INJECT
-switch	Field_LeaderStepping	detour	costly		src/game/field/field_4.cpp:2186	BOF3_INJECT
-switch	Field_LeaderStepTarget	detour	costly		src/game/field/field_4.cpp:2188	BOF3_INJECT
-switch	Field_LeaderStepTick	detour	costly		src/game/field/field_4.cpp:2187	BOF3_INJECT
-switch	Field_LeaderSwapTest	detour	costly		src/game/field/field_4.cpp:2236	BOF3_INJECT
-switch	Field_LeaderTalkTest	detour	costly		src/game/field/field_4.cpp:2249	BOF3_INJECT
-switch	Field_LeaderTalkTo	detour	costly		src/game/field/field_6.cpp:3349	BOF3_INJECT
-switch	Field_LeaderWalk	detour	costly		src/game/field/field_4.cpp:2184	BOF3_INJECT
+switch	Field_GatewayExit	detour	costly		src/game/field/field_6.cpp:3354	BOF3_INJECT
+switch	Field_GiveZenny	detour	costly		src/game/field/field_4.cpp:2247	BOF3_INJECT
+switch	Field_JumpAir	detour	costly		src/game/field/field_4.cpp:2223	BOF3_INJECT
+switch	Field_JumpBegin	detour	costly		src/game/field/field_4.cpp:2216	BOF3_INJECT
+switch	Field_JumpCamera	detour	costly		src/game/field/field_6.cpp:3409	BOF3_INJECT
+switch	Field_JumpCheckHeight	detour	costly		src/game/field/field_6.cpp:3437	BOF3_INJECT
+switch	Field_JumpIn	detour	costly		src/game/field/field_4.cpp:2224	BOF3_INJECT
+switch	Field_JumpIn0	detour	costly		src/game/field/field_4.cpp:2225	BOF3_INJECT
+switch	Field_JumpIn1	detour	costly		src/game/field/field_4.cpp:2226	BOF3_INJECT
+switch	Field_JumpIn2	detour	costly		src/game/field/field_4.cpp:2227	BOF3_INJECT
+switch	Field_JumpIn3	detour	costly		src/game/field/field_4.cpp:2228	BOF3_INJECT
+switch	Field_JumpOut	detour	costly		src/game/field/field_4.cpp:2217	BOF3_INJECT
+switch	Field_JumpOut0	detour	costly		src/game/field/field_4.cpp:2218	BOF3_INJECT
+switch	Field_JumpOut1	detour	costly		src/game/field/field_4.cpp:2219	BOF3_INJECT
+switch	Field_JumpOut2	detour	costly		src/game/field/field_4.cpp:2220	BOF3_INJECT
+switch	Field_JumpOut3	detour	costly		src/game/field/field_4.cpp:2221	BOF3_INJECT
+switch	Field_JumpOut4	detour	costly		src/game/field/field_4.cpp:2222	BOF3_INJECT
+switch	Field_JumpSetUp	detour	costly		src/game/field/field_6.cpp:3408	BOF3_INJECT
+switch	Field_JumpStart	detour	costly		src/game/field/field_6.cpp:3407	BOF3_INJECT
+switch	Field_JumpState	detour	costly		src/game/field/field_4.cpp:2215	BOF3_INJECT
+switch	Field_LeaderAnimation	detour	costly		src/game/field/field_4.cpp:2245	BOF3_INJECT
+switch	Field_LeaderCellEvent	detour	costly		src/game/field/field_6.cpp:3356	BOF3_INJECT
+switch	Field_LeaderCheckTest	detour	costly		src/game/field/field_4.cpp:2248	BOF3_INJECT
+switch	Field_LeaderControl	detour	costly		src/game/field/field_4.cpp:2184	BOF3_INJECT
+switch	Field_LeaderDirection	detour	costly		src/game/field/field_4.cpp:2243	BOF3_INJECT
+switch	Field_LeaderEffectTest	detour	costly		src/game/field/field_4.cpp:2249	BOF3_INJECT
+switch	Field_LeaderFrame	detour	costly		src/game/field/field_4.cpp:2182	BOF3_INJECT
+switch	Field_LeaderIdleTest	detour	costly		src/game/field/field_4.cpp:2237	BOF3_INJECT
+switch	Field_LeaderMenuTest	detour	costly		src/game/field/field_4.cpp:2240	BOF3_INJECT
+switch	Field_LeaderPlaceOffset	detour	costly		src/game/field/field_6.cpp:3385	BOF3_INJECT
+switch	Field_LeaderPushCount	detour	costly		src/game/field/field_4.cpp:2250	BOF3_INJECT
+switch	Field_LeaderPushObjects	detour	costly		src/game/field/field_6.cpp:3364	BOF3_INJECT
+switch	Field_LeaderRequest4Test	detour	costly		src/game/field/field_4.cpp:2241	BOF3_INJECT
+switch	Field_LeaderRequest9Test	detour	costly		src/game/field/field_4.cpp:2242	BOF3_INJECT
+switch	Field_LeaderSetPace	detour	costly		src/game/field/field_4.cpp:2187	BOF3_INJECT
+switch	Field_LeaderStand	detour	costly		src/game/field/field_4.cpp:2185	BOF3_INJECT
+switch	Field_LeaderStart	detour	costly		src/game/field/field_4.cpp:2183	BOF3_INJECT
+switch	Field_LeaderStepCell	detour	costly		src/game/field/field_4.cpp:2191	BOF3_INJECT
+switch	Field_LeaderStepLands	detour	costly		src/game/field/field_4.cpp:2192	BOF3_INJECT
+switch	Field_LeaderStepping	detour	costly		src/game/field/field_4.cpp:2188	BOF3_INJECT
+switch	Field_LeaderStepTarget	detour	costly		src/game/field/field_4.cpp:2190	BOF3_INJECT
+switch	Field_LeaderStepTick	detour	costly		src/game/field/field_4.cpp:2189	BOF3_INJECT
+switch	Field_LeaderSwapTest	detour	costly		src/game/field/field_4.cpp:2238	BOF3_INJECT
+switch	Field_LeaderTalkTest	detour	costly		src/game/field/field_4.cpp:2251	BOF3_INJECT
+switch	Field_LeaderTalkTo	detour	costly		src/game/field/field_6.cpp:3352	BOF3_INJECT
+switch	Field_LeaderWalk	detour	costly		src/game/field/field_4.cpp:2186	BOF3_INJECT
 switch	Field_LoadingFrame	detour	costly		src/game/field/field_3.cpp:1702	BOF3_INJECT
 switch	Field_MapBlockedAhead	detour	costly		src/game/field/field_3.cpp:1722	BOF3_INJECT
 switch	Field_MemberFrame	detour	costly		src/game/field/member.cpp:852	BOF3_INJECT
 switch	Field_MembersFrame	detour	costly		src/game/field/field_3.cpp:1708	BOF3_INJECT
-switch	Field_MemberSprite	detour	costly		src/game/field/field_6.cpp:3390	BOF3_INJECT
-switch	Field_MemberTimers	detour	costly		src/game/field/field_6.cpp:3416	BOF3_INJECT
-switch	Field_MenuOpen	detour	costly		src/game/field/field_4.cpp:2200	BOF3_INJECT
-switch	Field_MenuState	detour	costly		src/game/field/field_4.cpp:2199	BOF3_INJECT
-switch	Field_MenuWait	detour	costly		src/game/field/field_4.cpp:2201	BOF3_INJECT
+switch	Field_MemberSprite	detour	costly		src/game/field/field_6.cpp:3393	BOF3_INJECT
+switch	Field_MemberTimers	detour	costly		src/game/field/field_6.cpp:3419	BOF3_INJECT
+switch	Field_MenuOpen	detour	costly		src/game/field/field_4.cpp:2202	BOF3_INJECT
+switch	Field_MenuState	detour	costly		src/game/field/field_4.cpp:2201	BOF3_INJECT
+switch	Field_MenuWait	detour	costly		src/game/field/field_4.cpp:2203	BOF3_INJECT
 switch	Field_ModeDispatch	detour	costly		src/game/field/field_7.cpp:1525	BOF3_INJECT
 switch	Field_ModeTail	detour	costly		src/game/field/field_7.cpp:1532	BOF3_INJECT
 switch	Field_ModeTailRun	detour	costly		src/game/field/field_7.cpp:1534	BOF3_INJECT
@@ -6049,24 +6049,24 @@ switch	Field_Pace0	detour	costly		src/game/field/field_3.cpp:1728	BOF3_INJECT
 switch	Field_Pace4	detour	costly		src/game/field/field_3.cpp:1729	BOF3_INJECT
 switch	Field_Pace5	detour	costly		src/game/field/field_3.cpp:1730	BOF3_INJECT
 switch	Field_Pace6	detour	costly		src/game/field/field_3.cpp:1731	BOF3_INJECT
-switch	Field_PartyFirstFrame	detour	costly		src/game/field/field_6.cpp:3380	BOF3_INJECT
-switch	Field_PartyLoad	detour	costly		src/game/field/field_6.cpp:3391	BOF3_INJECT
-switch	Field_PartyPosition	detour	costly		src/game/field/field_6.cpp:3381	BOF3_INJECT
-switch	Field_PartySetUp	detour	costly		src/game/field/field_6.cpp:3379	BOF3_INJECT
-switch	Field_PassageEnd	detour	costly		src/game/field/field_4.cpp:2211	BOF3_INJECT
-switch	Field_PassageOpen	detour	costly		src/game/field/field_4.cpp:2209	BOF3_INJECT
-switch	Field_PassageState	detour	costly		src/game/field/field_4.cpp:2208	BOF3_INJECT
-switch	Field_PassageTake	detour	costly		src/game/field/field_4.cpp:2210	BOF3_INJECT
-switch	Field_PassageTrigger	detour	costly		src/game/field/field_4.cpp:2212	BOF3_INJECT
-switch	Field_PathClear	detour	costly		src/game/field/field_4.cpp:2194	BOF3_INJECT
-switch	Field_PendingDrop	detour	costly		src/game/field/field_6.cpp:3387	BOF3_INJECT
-switch	Field_PendingJump	detour	costly		src/game/field/field_6.cpp:3383	BOF3_INJECT
-switch	Field_PendingJumpKind4	detour	costly		src/game/field/field_6.cpp:3386	BOF3_INJECT
-switch	Field_PendingJumpTurn	detour	costly		src/game/field/field_6.cpp:3385	BOF3_INJECT
-switch	Field_PendingNext	detour	costly		src/game/field/field_6.cpp:3388	BOF3_INJECT
-switch	Field_PendingRelease	detour	costly		src/game/field/field_6.cpp:3389	BOF3_INJECT
-switch	Field_PendingWalkIn	detour	costly		src/game/field/field_6.cpp:3384	BOF3_INJECT
-switch	Field_ProbeHeight	detour	costly		src/game/field/field_6.cpp:3360	BOF3_INJECT
+switch	Field_PartyFirstFrame	detour	costly		src/game/field/field_6.cpp:3383	BOF3_INJECT
+switch	Field_PartyLoad	detour	costly		src/game/field/field_6.cpp:3394	BOF3_INJECT
+switch	Field_PartyPosition	detour	costly		src/game/field/field_6.cpp:3384	BOF3_INJECT
+switch	Field_PartySetUp	detour	costly		src/game/field/field_6.cpp:3382	BOF3_INJECT
+switch	Field_PassageEnd	detour	costly		src/game/field/field_4.cpp:2213	BOF3_INJECT
+switch	Field_PassageOpen	detour	costly		src/game/field/field_4.cpp:2211	BOF3_INJECT
+switch	Field_PassageState	detour	costly		src/game/field/field_4.cpp:2210	BOF3_INJECT
+switch	Field_PassageTake	detour	costly		src/game/field/field_4.cpp:2212	BOF3_INJECT
+switch	Field_PassageTrigger	detour	costly		src/game/field/field_4.cpp:2214	BOF3_INJECT
+switch	Field_PathClear	detour	costly		src/game/field/field_4.cpp:2196	BOF3_INJECT
+switch	Field_PendingDrop	detour	costly		src/game/field/field_6.cpp:3390	BOF3_INJECT
+switch	Field_PendingJump	detour	costly		src/game/field/field_6.cpp:3386	BOF3_INJECT
+switch	Field_PendingJumpKind4	detour	costly		src/game/field/field_6.cpp:3389	BOF3_INJECT
+switch	Field_PendingJumpTurn	detour	costly		src/game/field/field_6.cpp:3388	BOF3_INJECT
+switch	Field_PendingNext	detour	costly		src/game/field/field_6.cpp:3391	BOF3_INJECT
+switch	Field_PendingRelease	detour	costly		src/game/field/field_6.cpp:3392	BOF3_INJECT
+switch	Field_PendingWalkIn	detour	costly		src/game/field/field_6.cpp:3387	BOF3_INJECT
+switch	Field_ProbeHeight	detour	costly		src/game/field/field_6.cpp:3363	BOF3_INJECT
 switch	Field_RaisedEdgeTurns	detour	costly		src/game/field/field_core.cpp:1818	BOF3_INJECT
 switch	Field_ReadCells	detour	costly		src/game/field/field_core.cpp:1819	BOF3_INJECT
 switch	Field_ReadCellsRaised	detour	costly		src/game/field/field_core.cpp:1823	BOF3_INJECT
@@ -6080,27 +6080,27 @@ switch	Field_SlotRelease	detour	costly		src/game/field/field_2.cpp:603	BOF3_INJE
 switch	Field_SlotsReleaseAll	detour	costly		src/game/field/field_2.cpp:605	BOF3_INJECT
 switch	Field_SlotsReleaseOwner	detour	costly		src/game/field/field_2.cpp:604	BOF3_INJECT
 switch	Field_SlotStart	detour	costly		src/game/field/field_2.cpp:615	BOF3_INJECT
-switch	Field_SpotFree	detour	costly		src/game/field/field_4.cpp:2193	BOF3_INJECT
+switch	Field_SpotFree	detour	costly		src/game/field/field_4.cpp:2195	BOF3_INJECT
 switch	Field_StartEventBattle	detour	costly		src/game/field/field.cpp:50	BOF3_INJECT
-switch	Field_SwapEnd	detour	costly		src/game/field/field_4.cpp:2198	BOF3_INJECT
-switch	Field_SwapExchange	detour	costly		src/game/field/field_4.cpp:2196	BOF3_INJECT
-switch	Field_SwapGather	detour	costly		src/game/field/field_4.cpp:2192	BOF3_INJECT
-switch	Field_SwapSpinIn	detour	costly		src/game/field/field_4.cpp:2197	BOF3_INJECT
-switch	Field_SwapSpinOut	detour	costly		src/game/field/field_4.cpp:2195	BOF3_INJECT
-switch	Field_SwapState	detour	costly		src/game/field/field_4.cpp:2191	BOF3_INJECT
+switch	Field_SwapEnd	detour	costly		src/game/field/field_4.cpp:2200	BOF3_INJECT
+switch	Field_SwapExchange	detour	costly		src/game/field/field_4.cpp:2198	BOF3_INJECT
+switch	Field_SwapGather	detour	costly		src/game/field/field_4.cpp:2194	BOF3_INJECT
+switch	Field_SwapSpinIn	detour	costly		src/game/field/field_4.cpp:2199	BOF3_INJECT
+switch	Field_SwapSpinOut	detour	costly		src/game/field/field_4.cpp:2197	BOF3_INJECT
+switch	Field_SwapState	detour	costly		src/game/field/field_4.cpp:2193	BOF3_INJECT
 switch	Field_Task	detour	costly		src/game/core/transition.cpp:2223	BOF3_INJECT
-switch	Field_Tile89	detour	costly		src/game/field/field_6.cpp:3419	BOF3_INJECT
-switch	Field_Tile8A	detour	costly		src/game/field/field_6.cpp:3421	BOF3_INJECT
-switch	Field_TileA4	detour	costly		src/game/field/field_6.cpp:3411	BOF3_INJECT
-switch	Field_TileD0	detour	costly		src/game/field/field_6.cpp:3410	BOF3_INJECT
-switch	Field_TileTurn	detour	costly		src/game/field/field_6.cpp:3420	BOF3_INJECT
+switch	Field_Tile89	detour	costly		src/game/field/field_6.cpp:3422	BOF3_INJECT
+switch	Field_Tile8A	detour	costly		src/game/field/field_6.cpp:3424	BOF3_INJECT
+switch	Field_TileA4	detour	costly		src/game/field/field_6.cpp:3414	BOF3_INJECT
+switch	Field_TileD0	detour	costly		src/game/field/field_6.cpp:3413	BOF3_INJECT
+switch	Field_TileTurn	detour	costly		src/game/field/field_6.cpp:3423	BOF3_INJECT
 switch	Field_TriggerCounterF0	detour	costly		src/game/field/field_7.cpp:1543	BOF3_INJECT
 switch	Field_TurnUnless	detour	costly		src/game/field/field_core.cpp:1816	BOF3_INJECT
 switch	Field_ViewReset	detour	costly		src/game/field/area_map.cpp:3626	BOF3_INJECT
 switch	Field_WaitTransition	detour	costly		src/game/core/transition.cpp:2226	BOF3_INJECT
-switch	Field_WayBlocked	detour	costly		src/game/field/field_6.cpp:3427	BOF3_INJECT
-switch	Field_WayBlocked4	detour	costly		src/game/field/field_6.cpp:3428	BOF3_INJECT
-switch	Field_WayBlockedWide	detour	costly		src/game/field/field_6.cpp:3430	BOF3_INJECT
+switch	Field_WayBlocked	detour	costly		src/game/field/field_6.cpp:3430	BOF3_INJECT
+switch	Field_WayBlocked4	detour	costly		src/game/field/field_6.cpp:3431	BOF3_INJECT
+switch	Field_WayBlockedWide	detour	costly		src/game/field/field_6.cpp:3433	BOF3_INJECT
 switch	FieldAbility_ArrangeHow	detour	costly		src/game/field/field_ability_2.cpp:3583	BOF3_INJECT
 switch	FieldAbility_ArrangeMember	detour	costly		src/game/field/field_ability_2.cpp:3582	BOF3_INJECT
 switch	FieldAbility_ArrangeMove	detour	costly		src/game/field/field_ability_2.cpp:3584	BOF3_INJECT
@@ -6527,10 +6527,10 @@ switch	Fx106_SparkRun	detour	costly		src/game/magic/fx_106.cpp:427	BOF3_INJECT
 switch	Fx106_SparkSpin	detour	costly		src/game/magic/fx_106.cpp:430	BOF3_INJECT
 switch	Fx106_Start	detour	costly		src/game/magic/fx_106.cpp:425	BOF3_INJECT
 switch	Fx106_Task	detour	costly		src/game/magic/fx_106.cpp:424	BOF3_INJECT
-switch	FxDim_Dispatch	detour	costly		src/game/magic/magic_fx_4.cpp:728	BOF3_INJECT
-switch	FxDim_Down	detour	costly		src/game/magic/magic_fx_4.cpp:729	BOF3_INJECT
-switch	FxDim_Hold	detour	costly		src/game/magic/magic_fx_4.cpp:730	BOF3_INJECT
-switch	FxDim_Up	detour	costly		src/game/magic/magic_fx_4.cpp:731	BOF3_INJECT
+switch	FxDim_Dispatch	detour	costly		src/game/magic/magic_fx_4.cpp:730	BOF3_INJECT
+switch	FxDim_Down	detour	costly		src/game/magic/magic_fx_4.cpp:731	BOF3_INJECT
+switch	FxDim_Hold	detour	costly		src/game/magic/magic_fx_4.cpp:732	BOF3_INJECT
+switch	FxDim_Up	detour	costly		src/game/magic/magic_fx_4.cpp:733	BOF3_INJECT
 switch	FxDiscFan_Fade	detour	costly		src/game/magic/ebonfire_ring.cpp:495	BOF3_INJECT
 switch	FxDiscFan_Grow	detour	costly		src/game/magic/ebonfire_ring.cpp:494	BOF3_INJECT
 switch	FxDiscFan_Start	detour	costly		src/game/magic/fx_disc_fan.cpp:307	BOF3_INJECT
@@ -6565,9 +6565,9 @@ switch	FxSpiral_Task	detour	costly		src/game/magic/fx_spiral.cpp:467	BOF3_INJECT
 switch	FxSpiral_Wait	detour	costly		src/game/magic/fx_spiral.cpp:468	BOF3_INJECT
 switch	Game_Clock	code	yes		src/game/platform/game_clock.cpp:104	PatchBytes
 switch	Game_ClockTick	detour	costly		src/game/core/transition.cpp:2227	BOF3_INJECT
-switch	Game_Init	detour	costly		src/game/platform/magic_080.cpp:1309	BOF3_INJECT
-switch	Game_WinMain	detour	costly		src/game/platform/magic_080.cpp:1307	BOF3_INJECT
-switch	Game_WndProc	detour	costly		src/game/platform/magic_080.cpp:1305	BOF3_INJECT
+switch	Game_Init	detour	costly		src/game/platform/magic_080.cpp:1332	BOF3_INJECT
+switch	Game_WinMain	detour	costly		src/game/platform/magic_080.cpp:1330	BOF3_INJECT
+switch	Game_WndProc	detour	costly		src/game/platform/magic_080.cpp:1328	BOF3_INJECT
 switch	GameMode10_Enter	detour	costly		src/game/core/transition.cpp:2286	BOF3_INJECT
 switch	GameMode10_Run	detour	costly		src/game/core/transition.cpp:2285	BOF3_INJECT
 switch	GameMode11_Frame	detour	costly		src/game/core/transition.cpp:2288	BOF3_INJECT
@@ -6652,7 +6652,7 @@ switch	GeoBreathRecord_Fly	detour	costly		src/game/magic/geo_breath_child.cpp:70
 switch	GeoBreathRecord_Run	detour	costly		src/game/magic/geo_breath_child.cpp:705	BOF3_INJECT
 switch	GeoBreathRecord_Start	detour	costly		src/game/magic/geo_breath_child.cpp:706	BOF3_INJECT
 switch	GeoBreathRecord_Task	detour	costly		src/game/magic/geo_breath_child.cpp:704	BOF3_INJECT
-switch	Gfx_BeginFrame	detour	costly		src/game/platform/magic_080.cpp:1311	BOF3_INJECT
+switch	Gfx_BeginFrame	detour	costly		src/game/platform/magic_080.cpp:1334	BOF3_INJECT
 switch	Gfx_ClearImage	detour	costly		src/game/platform/d3d.cpp:3839	BOF3_INJECT
 switch	Gfx_ClearPresent	detour	costly		src/game/platform/d3d.cpp:3846	BOF3_INJECT
 switch	Gfx_ClearRect	detour	costly		src/game/core/title.cpp:2614	BOF3_INJECT
@@ -6664,15 +6664,15 @@ switch	Gfx_ClutStripRestore	detour	costly		src/game/field/field_2.cpp:600	BOF3_I
 switch	Gfx_CommitPrim	detour	costly		src/game/core/title.cpp:2593	BOF3_INJECT
 switch	Gfx_ConvertRow	detour	costly		src/game/platform/d3d.cpp:3845	BOF3_INJECT
 switch	Gfx_DrawOTag	detour	costly		src/game/platform/d3d_draw.cpp:157	BOF3_INJECT
-switch	Gfx_DrawSkyGradient	detour	costly		src/game/platform/magic_080.cpp:1314	BOF3_INJECT
-switch	Gfx_DrawSunsetGlow	detour	costly		src/game/platform/magic_080.cpp:1315	BOF3_INJECT
+switch	Gfx_DrawSkyGradient	detour	costly		src/game/platform/magic_080.cpp:1337	BOF3_INJECT
+switch	Gfx_DrawSunsetGlow	detour	costly		src/game/platform/magic_080.cpp:1338	BOF3_INJECT
 switch	Gfx_FilterPoint	code	yes		src/game/platform/d3d.cpp:3972 src/game/platform/d3d.cpp:3973	PatchBytes
 switch	Gfx_FlushDirtyStrip	detour	costly		src/game/field/field_2.cpp:599	BOF3_INJECT
 switch	Gfx_FlushUploadQueue	detour	costly		src/game/core/title.cpp:2601	BOF3_INJECT
 switch	Gfx_FreeClutRows	detour	costly		src/game/platform/d3d.cpp:3896	BOF3_INJECT
-switch	Gfx_InitBufferBlock	detour	costly		src/game/platform/magic_080.cpp:1310	BOF3_INJECT
+switch	Gfx_InitBufferBlock	detour	costly		src/game/platform/magic_080.cpp:1333	BOF3_INJECT
 switch	Gfx_InvalidateTextures	detour	costly		src/game/platform/d3d.cpp:3840	BOF3_INJECT
-switch	Gfx_LinkOTags	detour	costly		src/game/platform/magic_080.cpp:1312	BOF3_INJECT
+switch	Gfx_LinkOTags	detour	costly		src/game/platform/magic_080.cpp:1335	BOF3_INJECT
 switch	Gfx_LoadImage	detour	costly		src/game/platform/d3d.cpp:3843	BOF3_INJECT
 switch	Gfx_LoadImageIfChanged	detour	costly		src/game/platform/d3d.cpp:3844	BOF3_INJECT
 switch	Gfx_MoveCells	detour	costly		src/game/platform/gfx.cpp:42	BOF3_INJECT
@@ -6916,9 +6916,9 @@ switch	InnPrompt_Greeting	detour	costly		src/game/shop/field_save.cpp:1063	BOF3_
 switch	InnPrompt_NotEnough	detour	costly		src/game/shop/field_save.cpp:1066	BOF3_INJECT
 switch	InnPrompt_TitleIn	detour	costly		src/game/shop/field_save.cpp:1062	BOF3_INJECT
 switch	Input_AutoRepeat	detour	costly		src/game/core/title.cpp:2610	BOF3_INJECT
-switch	Input_Latch	detour	costly		src/game/platform/magic_080.cpp:1304	BOF3_INJECT
+switch	Input_Latch	detour	costly		src/game/platform/magic_080.cpp:1327	BOF3_INJECT
 switch	InputRecord	instrument			src/hook/input_script.cpp:1237	RetargetCall
-switch	InputScript	instrument			src/hook/input_script.cpp:1413	RetargetCall
+switch	InputScript	instrument			src/hook/input_script.cpp:1414	RetargetCall
 switch	Intimidate_Start	detour	costly		src/game/magic/intimidate_trail.cpp:643	BOF3_INJECT
 switch	Intimidate_Task	detour	costly		src/game/magic/intimidate_trail.cpp:642	BOF3_INJECT
 switch	IntimidateBurst_DrawDisc	detour	costly		src/game/magic/intimidate_trail.cpp:659	BOF3_INJECT
@@ -7079,7 +7079,7 @@ switch	KaiserSprite_Run	detour	costly		src/game/magic/magic_fx.cpp:370	BOF3_INJE
 switch	KaiserSprite_Start	detour	costly		src/game/magic/magic_fx.cpp:371	BOF3_INJECT
 switch	KaiserSprite_Tick	detour	costly		src/game/magic/magic_fx.cpp:374	BOF3_INJECT
 switch	KaiserSprite_WaitScript	detour	costly		src/game/magic/magic_fx.cpp:376	BOF3_INJECT
-switch	KeyboardSdl	code	yes		src/game/platform/d_input.cpp:464	PatchBytes
+switch	KeyboardSdl	code	yes		src/game/platform/d_input.cpp:468	PatchBytes
 switch	KeyItem_Add	detour	costly		src/game/menu/char.cpp:1121	BOF3_INJECT
 switch	KeyItem_Has	detour	costly		src/game/menu/char.cpp:1120	BOF3_INJECT
 switch	KeyItem_Remove	detour	costly		src/game/menu/char.cpp:1122	BOF3_INJECT
@@ -7128,19 +7128,19 @@ switch	LavaburstRecord_Grow	detour	costly		src/game/magic/lavaburst_child.cpp:56
 switch	LavaburstRecord_Run	detour	costly		src/game/magic/lavaburst_child.cpp:563	BOF3_INJECT
 switch	LavaburstRecord_Shrink	detour	costly		src/game/magic/lavaburst_child.cpp:565	BOF3_INJECT
 switch	LavaburstRecord_Task	detour	costly		src/game/magic/lavaburst_child.cpp:562	BOF3_INJECT
-switch	Leader_HopFall	detour	costly		src/game/field/field_6.cpp:3444	BOF3_INJECT
-switch	Leader_HopFlight	detour	costly		src/game/field/field_6.cpp:3437	BOF3_INJECT
-switch	Leader_HopPose	detour	costly		src/game/field/field_6.cpp:3438	BOF3_INJECT
-switch	Leader_HopStart	detour	costly		src/game/field/field_6.cpp:3436	BOF3_INJECT
-switch	Leader_HopStartAfterTick	detour	costly		src/game/field/field_6.cpp:3443	BOF3_INJECT
-switch	Leader_Pose34	detour	costly		src/game/field/field_6.cpp:3441	BOF3_INJECT
-switch	Leader_Pose3C	detour	costly		src/game/field/field_6.cpp:3435	BOF3_INJECT
-switch	Leader_Pose3E	detour	costly		src/game/field/field_6.cpp:3439	BOF3_INJECT
-switch	Leader_Rise	detour	costly		src/game/field/field_6.cpp:3445	BOF3_INJECT
-switch	Leader_Sink	detour	costly		src/game/field/field_6.cpp:3446	BOF3_INJECT
-switch	Leader_StepDown	detour	costly		src/game/field/field_6.cpp:3442	BOF3_INJECT
-switch	Leader_StepUp	detour	costly		src/game/field/field_6.cpp:3440	BOF3_INJECT
-switch	Leader_TurnBack	detour	costly		src/game/field/field_6.cpp:3447	BOF3_INJECT
+switch	Leader_HopFall	detour	costly		src/game/field/field_6.cpp:3447	BOF3_INJECT
+switch	Leader_HopFlight	detour	costly		src/game/field/field_6.cpp:3440	BOF3_INJECT
+switch	Leader_HopPose	detour	costly		src/game/field/field_6.cpp:3441	BOF3_INJECT
+switch	Leader_HopStart	detour	costly		src/game/field/field_6.cpp:3439	BOF3_INJECT
+switch	Leader_HopStartAfterTick	detour	costly		src/game/field/field_6.cpp:3446	BOF3_INJECT
+switch	Leader_Pose34	detour	costly		src/game/field/field_6.cpp:3444	BOF3_INJECT
+switch	Leader_Pose3C	detour	costly		src/game/field/field_6.cpp:3438	BOF3_INJECT
+switch	Leader_Pose3E	detour	costly		src/game/field/field_6.cpp:3442	BOF3_INJECT
+switch	Leader_Rise	detour	costly		src/game/field/field_6.cpp:3448	BOF3_INJECT
+switch	Leader_Sink	detour	costly		src/game/field/field_6.cpp:3449	BOF3_INJECT
+switch	Leader_StepDown	detour	costly		src/game/field/field_6.cpp:3445	BOF3_INJECT
+switch	Leader_StepUp	detour	costly		src/game/field/field_6.cpp:3443	BOF3_INJECT
+switch	Leader_TurnBack	detour	costly		src/game/field/field_6.cpp:3450	BOF3_INJECT
 switch	Leech_Start	detour	costly		src/game/magic/leech_shell.cpp:598	BOF3_INJECT
 switch	Leech_Task	detour	costly		src/game/magic/leech_shell.cpp:597	BOF3_INJECT
 switch	Leech_WaitOrbs	detour	costly		src/game/magic/leech_shell.cpp:599	BOF3_INJECT
@@ -7354,11 +7354,11 @@ switch	Magic074_SparkleRise	detour	costly		src/game/magic/sparkle.cpp:1397	BOF3_
 switch	Magic074_SparkleUpdate	detour	costly		src/game/magic/sparkle.cpp:1395	BOF3_INJECT
 switch	Magic074_Spawn	detour	costly		src/game/magic/sparkle.cpp:1387	BOF3_INJECT
 switch	Magic074_Task	detour	costly		src/game/magic/sparkle.cpp:1386	BOF3_INJECT
-switch	Magic080_DrawGlyphs	detour	costly		src/game/platform/magic_080.cpp:1303	BOF3_INJECT
-switch	Magic080_DrawText	detour	costly		src/game/platform/magic_080.cpp:1302	BOF3_INJECT
-switch	Magic080_Run	detour	costly		src/game/platform/magic_080.cpp:1301	BOF3_INJECT
-switch	Magic080_Start	detour	costly		src/game/platform/magic_080.cpp:1300	BOF3_INJECT
-switch	Magic080_Task	detour	costly		src/game/platform/magic_080.cpp:1299	BOF3_INJECT
+switch	Magic080_DrawGlyphs	detour	costly		src/game/platform/magic_080.cpp:1326	BOF3_INJECT
+switch	Magic080_DrawText	detour	costly		src/game/platform/magic_080.cpp:1325	BOF3_INJECT
+switch	Magic080_Run	detour	costly		src/game/platform/magic_080.cpp:1324	BOF3_INJECT
+switch	Magic080_Start	detour	costly		src/game/platform/magic_080.cpp:1323	BOF3_INJECT
+switch	Magic080_Task	detour	costly		src/game/platform/magic_080.cpp:1322	BOF3_INJECT
 switch	Magic087_Child	detour	costly		src/game/magic/magic_087.cpp:631	BOF3_INJECT
 switch	Magic087_ChildEnd	detour	costly		src/game/magic/magic_087.cpp:637	BOF3_INJECT
 switch	Magic087_ChildGrow	detour	costly		src/game/magic/magic_087.cpp:636	BOF3_INJECT
@@ -7529,9 +7529,9 @@ switch	MagicBallOrb_DrawDisc	detour	costly		src/game/magic/magic_ball.cpp:614	BO
 switch	MagicBallOrb_Fly	detour	costly		src/game/magic/magic_ball.cpp:607	BOF3_INJECT
 switch	MagicBallOrb_Run	detour	costly		src/game/magic/magic_ball.cpp:605	BOF3_INJECT
 switch	MagicBallOrb_Start	detour	costly		src/game/magic/magic_ball.cpp:606	BOF3_INJECT
-switch	MagicFx_ApplyBuff	detour	costly		src/game/magic/magic_fx_4.cpp:740	BOF3_INJECT
-switch	MagicFx_BuffPopup	detour	costly		src/game/magic/magic_fx_4.cpp:741	BOF3_INJECT
-switch	MagicFx_CenterOnSide	detour	costly		src/game/magic/magic_fx_4.cpp:758	BOF3_INJECT
+switch	MagicFx_ApplyBuff	detour	costly		src/game/magic/magic_fx_4.cpp:742	BOF3_INJECT
+switch	MagicFx_BuffPopup	detour	costly		src/game/magic/magic_fx_4.cpp:743	BOF3_INJECT
+switch	MagicFx_CenterOnSide	detour	costly		src/game/magic/magic_fx_4.cpp:760	BOF3_INJECT
 switch	MagicFx_ClearCount9	detour	costly		src/game/magic/magic_fx_2.cpp:49	BOF3_INJECT
 switch	MagicFx_CountDown2Release	detour	costly		src/game/magic/identify.cpp:716	BOF3_INJECT
 switch	MagicFx_CountDown9	detour	costly		src/game/magic/venom_ring.cpp:392	BOF3_INJECT
@@ -7547,18 +7547,18 @@ switch	MagicFx_EndWhenChildrenDone	detour	costly		src/game/magic/magic_fx.cpp:36
 switch	MagicFx_EndWhenIdle	detour	costly		src/game/magic/magic_fx_3.cpp:36	BOF3_INJECT
 switch	MagicFx_EndWithChildren	detour	costly		src/game/magic/fx_105.cpp:567	BOF3_INJECT
 switch	MagicFx_FlagTargetEnd	detour	costly		src/game/magic/paralyzer.cpp:134	BOF3_INJECT
-switch	MagicFx_FormationOffset	detour	costly		src/game/magic/magic_fx_4.cpp:761	BOF3_INJECT
+switch	MagicFx_FormationOffset	detour	costly		src/game/magic/magic_fx_4.cpp:763	BOF3_INJECT
 switch	MagicFx_FreeCurrentRecord	detour	costly		src/game/magic/magma_breath_record.cpp:524	BOF3_INJECT
-switch	MagicFx_LinkByDepth	detour	costly		src/game/magic/magic_fx_4.cpp:743	BOF3_INJECT
-switch	MagicFx_NearPoint	detour	costly		src/game/magic/magic_fx_4.cpp:750	BOF3_INJECT
-switch	MagicFx_NearPoint3D	detour	costly		src/game/magic/magic_fx_4.cpp:749	BOF3_INJECT
-switch	MagicFx_NearSprite	detour	costly		src/game/magic/magic_fx_4.cpp:748	BOF3_INJECT
-switch	MagicFx_NearSprite3D	detour	costly		src/game/magic/magic_fx_4.cpp:747	BOF3_INJECT
+switch	MagicFx_LinkByDepth	detour	costly		src/game/magic/magic_fx_4.cpp:745	BOF3_INJECT
+switch	MagicFx_NearPoint	detour	costly		src/game/magic/magic_fx_4.cpp:752	BOF3_INJECT
+switch	MagicFx_NearPoint3D	detour	costly		src/game/magic/magic_fx_4.cpp:751	BOF3_INJECT
+switch	MagicFx_NearSprite	detour	costly		src/game/magic/magic_fx_4.cpp:750	BOF3_INJECT
+switch	MagicFx_NearSprite3D	detour	costly		src/game/magic/magic_fx_4.cpp:749	BOF3_INJECT
 switch	MagicFx_PushActorMatrix	detour	costly		src/game/magic/foretell.cpp:479	BOF3_INJECT
 switch	MagicFx_PushRecordMatrix	detour	costly		src/game/magic/magma_breath_record.cpp:521	BOF3_INJECT
-switch	MagicFx_StepAround	detour	costly		src/game/magic/magic_fx_4.cpp:746	BOF3_INJECT
-switch	MagicFx_StepToward	detour	costly		src/game/magic/magic_fx_4.cpp:744	BOF3_INJECT
-switch	MagicFx_StepTowardPoint	detour	costly		src/game/magic/magic_fx_4.cpp:745	BOF3_INJECT
+switch	MagicFx_StepAround	detour	costly		src/game/magic/magic_fx_4.cpp:748	BOF3_INJECT
+switch	MagicFx_StepToward	detour	costly		src/game/magic/magic_fx_4.cpp:746	BOF3_INJECT
+switch	MagicFx_StepTowardPoint	detour	costly		src/game/magic/magic_fx_4.cpp:747	BOF3_INJECT
 switch	MagicFx_UncountAndFree	detour	costly		src/game/magic/sanctuary_mote.cpp:511	BOF3_INJECT
 switch	MagicFx_WaitA	detour	costly		src/game/magic/leech_shell.cpp:603	BOF3_INJECT
 switch	MagicFx_WaitOwnerAnim	detour	costly		src/game/magic/paralyzer.cpp:133	BOF3_INJECT
@@ -7588,7 +7588,7 @@ switch	MainCannonChild_Task	detour	costly		src/game/core/main_cannon.cpp:325	BOF
 switch	MainCannonShell_Aim	detour	costly		src/game/core/main_cannon.cpp:327	BOF3_INJECT
 switch	MainCannonShell_Fly	detour	costly		src/game/core/main_cannon.cpp:328	BOF3_INJECT
 switch	MainCannonShell_Run	detour	costly		src/game/core/main_cannon.cpp:326	BOF3_INJECT
-switch	MantleCap	code	yes		src/game/field/field_4.cpp:2266	PatchBytes
+switch	MantleCap	code	yes		src/game/field/field_4.cpp:2268	PatchBytes
 switch	MapCell_DrawAnimated	detour	costly		src/game/field/area_map.cpp:3649	BOF3_INJECT
 switch	MapCell_DrawDiagonalWall	detour	costly		src/game/field/area_map.cpp:3639	BOF3_INJECT
 switch	MapCell_DrawFlatFaces	detour	costly		src/game/field/area_map.cpp:3642	BOF3_INJECT
@@ -7931,71 +7931,71 @@ switch	MoveScript_Step	detour	costly		src/game/field/move_script.cpp:1267	BOF3_I
 switch	MoveScript_TintFrame	detour	costly		src/game/field/field_2.cpp:606	BOF3_INJECT
 switch	MoveScript_TintReset	detour	costly		src/game/field/field_2.cpp:602	BOF3_INJECT
 switch	MoveScript_Variable	detour	costly		src/game/field/event_cond.cpp:1253	BOF3_INJECT
-switch	Msg_OpenScript	detour	costly		src/game/text/msg_box.cpp:1542	BOF3_INJECT
-switch	Msg_OpenSystem	detour	costly		src/game/text/msg_box.cpp:1529	BOF3_INJECT
-switch	Msg_SystemPtr	detour	costly		src/game/text/msg_box.cpp:1538	BOF3_INJECT
-switch	MsgBox_ChoiceCommit	detour	costly		src/game/text/msg_box.cpp:1508	BOF3_INJECT
-switch	MsgBox_ChoiceDone	detour	costly		src/game/text/msg_box.cpp:1561	BOF3_INJECT
-switch	MsgBox_ChoiceInput	detour	costly		src/game/text/msg_box.cpp:1558	BOF3_INJECT
-switch	MsgBox_ChoiceOpen	detour	costly		src/game/text/msg_box.cpp:1556	BOF3_INJECT
-switch	MsgBox_ChoiceReopen	detour	costly		src/game/text/msg_box.cpp:1560	BOF3_INJECT
-switch	MsgBox_ChoiceWaitOpen	detour	costly		src/game/text/msg_box.cpp:1557	BOF3_INJECT
-switch	MsgBox_ChoiceWaitShut	detour	costly		src/game/text/msg_box.cpp:1559	BOF3_INJECT
-switch	MsgBox_DrawArrow	detour	costly		src/game/text/msg_box.cpp:1530	BOF3_INJECT
+switch	Msg_OpenScript	detour	costly		src/game/text/msg_box.cpp:1577	BOF3_INJECT
+switch	Msg_OpenSystem	detour	costly		src/game/text/msg_box.cpp:1564	BOF3_INJECT
+switch	Msg_SystemPtr	detour	costly		src/game/text/msg_box.cpp:1573	BOF3_INJECT
+switch	MsgBox_ChoiceCommit	detour	costly		src/game/text/msg_box.cpp:1543	BOF3_INJECT
+switch	MsgBox_ChoiceDone	detour	costly		src/game/text/msg_box.cpp:1596	BOF3_INJECT
+switch	MsgBox_ChoiceInput	detour	costly		src/game/text/msg_box.cpp:1593	BOF3_INJECT
+switch	MsgBox_ChoiceOpen	detour	costly		src/game/text/msg_box.cpp:1591	BOF3_INJECT
+switch	MsgBox_ChoiceReopen	detour	costly		src/game/text/msg_box.cpp:1595	BOF3_INJECT
+switch	MsgBox_ChoiceWaitOpen	detour	costly		src/game/text/msg_box.cpp:1592	BOF3_INJECT
+switch	MsgBox_ChoiceWaitShut	detour	costly		src/game/text/msg_box.cpp:1594	BOF3_INJECT
+switch	MsgBox_DrawArrow	detour	costly		src/game/text/msg_box.cpp:1565	BOF3_INJECT
 switch	MsgBox_DrawChar	code	yes		src/game/text/text_advance.cpp:100	RetargetCall
-switch	MsgBox_EffectDraw	detour	costly		src/game/text/msg_box.cpp:1582	BOF3_INJECT
-switch	MsgBox_EffectGrow	detour	costly		src/game/text/msg_box.cpp:1575	BOF3_INJECT
-switch	MsgBox_EffectRise	detour	costly		src/game/text/msg_box.cpp:1579	BOF3_INJECT
-switch	MsgBox_EffectShake	detour	costly		src/game/text/msg_box.cpp:1572	BOF3_INJECT
-switch	MsgBox_EffectTask	detour	costly		src/game/text/msg_box.cpp:1571	BOF3_INJECT
-switch	MsgBox_EffectWander	detour	costly		src/game/text/msg_box.cpp:1578	BOF3_INJECT
-switch	MsgBox_FrameTask	detour	costly		src/game/text/msg_box.cpp:1544	BOF3_INJECT
-switch	MsgBox_GrowStart	detour	costly		src/game/text/msg_box.cpp:1576	BOF3_INJECT
-switch	MsgBox_GrowStep	detour	costly		src/game/text/msg_box.cpp:1577	BOF3_INJECT
-switch	MsgBox_MenuCommit	detour	costly		src/game/text/msg_box.cpp:1509	BOF3_INJECT
-switch	MsgBox_MenuDone	detour	costly		src/game/text/msg_box.cpp:1567	BOF3_INJECT
-switch	MsgBox_MenuInput	detour	costly		src/game/text/msg_box.cpp:1566	BOF3_INJECT
-switch	MsgBox_MenuOpen	detour	costly		src/game/text/msg_box.cpp:1564	BOF3_INJECT
-switch	MsgBox_MenuWaitOpen	detour	costly		src/game/text/msg_box.cpp:1565	BOF3_INJECT
-switch	MsgBox_Reopen	detour	costly		src/game/text/msg_box.cpp:1562	BOF3_INJECT
-switch	MsgBox_Reset	detour	costly		src/game/text/msg_box.cpp:1543	BOF3_INJECT
-switch	MsgBox_RiseStart	detour	costly		src/game/text/msg_box.cpp:1580	BOF3_INJECT
-switch	MsgBox_RiseStep	detour	costly		src/game/text/msg_box.cpp:1581	BOF3_INJECT
-switch	MsgBox_ShakeBack	detour	costly		src/game/text/msg_box.cpp:1574	BOF3_INJECT
-switch	MsgBox_ShakeOut	detour	costly		src/game/text/msg_box.cpp:1573	BOF3_INJECT
-switch	MsgBox_State2	detour	costly		src/game/text/msg_box.cpp:1549	BOF3_INJECT
-switch	MsgBox_State2Closed	detour	costly		src/game/text/msg_box.cpp:1551	BOF3_INJECT
-switch	MsgBox_State2Press	detour	costly		src/game/text/msg_box.cpp:1550	BOF3_INJECT
-switch	MsgBox_State3	detour	costly		src/game/text/msg_box.cpp:1552	BOF3_INJECT
-switch	MsgBox_State3Arrow	detour	costly		src/game/text/msg_box.cpp:1553	BOF3_INJECT
-switch	MsgBox_State3Step	detour	costly		src/game/text/msg_box.cpp:1554	BOF3_INJECT
-switch	MsgBox_State4	detour	costly		src/game/text/msg_box.cpp:1555	BOF3_INJECT
-switch	MsgBox_State5	detour	costly		src/game/text/msg_box.cpp:1563	BOF3_INJECT
-switch	MsgBox_State6	detour	costly		src/game/text/msg_box.cpp:1568	BOF3_INJECT
-switch	MsgBox_State7	detour	costly		src/game/text/msg_box.cpp:1569	BOF3_INJECT
-switch	MsgBox_State7Delay	detour	costly		src/game/text/msg_box.cpp:1570	BOF3_INJECT
-switch	MsgBox_StateDelay	detour	costly		src/game/text/msg_box.cpp:1548	BOF3_INJECT
-switch	MsgBox_StateDispatch	detour	costly		src/game/text/msg_box.cpp:1546	BOF3_INJECT
-switch	MsgBox_StatePrint	detour	costly		src/game/text/msg_box.cpp:1547	BOF3_INJECT
-switch	MsgBox_Step	detour	costly		src/game/text/msg_box.cpp:1545	BOF3_INJECT
-switch	MsgBox_SysChoice80	detour	costly		src/game/text/msg_box.cpp:1510	BOF3_INJECT
-switch	MsgBox_SysChoice81	detour	costly		src/game/text/msg_box.cpp:1511	BOF3_INJECT
-switch	MsgBox_SysChoice82	detour	costly		src/game/text/msg_box.cpp:1512	BOF3_INJECT
-switch	MsgBox_SysChoice83	detour	costly		src/game/text/msg_box.cpp:1513	BOF3_INJECT
-switch	MsgBox_SysChoice84	detour	costly		src/game/text/msg_box.cpp:1514	BOF3_INJECT
-switch	MsgBox_SysChoice85	detour	costly		src/game/text/msg_box.cpp:1515	BOF3_INJECT
-switch	MsgBox_SysChoice86	detour	costly		src/game/text/msg_box.cpp:1516	BOF3_INJECT
-switch	MsgBox_SysChoice87	detour	costly		src/game/text/msg_box.cpp:1517	BOF3_INJECT
-switch	MsgBox_SysChoice88	detour	costly		src/game/text/msg_box.cpp:1518	BOF3_INJECT
-switch	MsgBox_SysChoice89	detour	costly		src/game/text/msg_box.cpp:1519	BOF3_INJECT
-switch	MsgBox_SysChoice8A	detour	costly		src/game/text/msg_box.cpp:1520	BOF3_INJECT
-switch	MsgBox_SysChoice8B	detour	costly		src/game/text/msg_box.cpp:1521	BOF3_INJECT
-switch	MsgBox_SysChoice8C	detour	costly		src/game/text/msg_box.cpp:1522	BOF3_INJECT
-switch	MsgBox_SysChoice8D	detour	costly		src/game/text/msg_box.cpp:1523	BOF3_INJECT
-switch	MsgBox_SysChoice8E	detour	costly		src/game/text/msg_box.cpp:1524	BOF3_INJECT
-switch	MsgBox_SysChoice8F	detour	costly		src/game/text/msg_box.cpp:1525	BOF3_INJECT
-switch	MsgBox_SystemChoice	detour	costly		src/game/text/msg_box.cpp:1534	BOF3_INJECT
-switch	MsgBoxEffectSpaceSkips	code	yes		src/game/text/msgbox.cpp:760	PatchBytes
+switch	MsgBox_EffectDraw	detour	costly		src/game/text/msg_box.cpp:1617	BOF3_INJECT
+switch	MsgBox_EffectGrow	detour	costly		src/game/text/msg_box.cpp:1610	BOF3_INJECT
+switch	MsgBox_EffectRise	detour	costly		src/game/text/msg_box.cpp:1614	BOF3_INJECT
+switch	MsgBox_EffectShake	detour	costly		src/game/text/msg_box.cpp:1607	BOF3_INJECT
+switch	MsgBox_EffectTask	detour	costly		src/game/text/msg_box.cpp:1606	BOF3_INJECT
+switch	MsgBox_EffectWander	detour	costly		src/game/text/msg_box.cpp:1613	BOF3_INJECT
+switch	MsgBox_FrameTask	detour	costly		src/game/text/msg_box.cpp:1579	BOF3_INJECT
+switch	MsgBox_GrowStart	detour	costly		src/game/text/msg_box.cpp:1611	BOF3_INJECT
+switch	MsgBox_GrowStep	detour	costly		src/game/text/msg_box.cpp:1612	BOF3_INJECT
+switch	MsgBox_MenuCommit	detour	costly		src/game/text/msg_box.cpp:1544	BOF3_INJECT
+switch	MsgBox_MenuDone	detour	costly		src/game/text/msg_box.cpp:1602	BOF3_INJECT
+switch	MsgBox_MenuInput	detour	costly		src/game/text/msg_box.cpp:1601	BOF3_INJECT
+switch	MsgBox_MenuOpen	detour	costly		src/game/text/msg_box.cpp:1599	BOF3_INJECT
+switch	MsgBox_MenuWaitOpen	detour	costly		src/game/text/msg_box.cpp:1600	BOF3_INJECT
+switch	MsgBox_Reopen	detour	costly		src/game/text/msg_box.cpp:1597	BOF3_INJECT
+switch	MsgBox_Reset	detour	costly		src/game/text/msg_box.cpp:1578	BOF3_INJECT
+switch	MsgBox_RiseStart	detour	costly		src/game/text/msg_box.cpp:1615	BOF3_INJECT
+switch	MsgBox_RiseStep	detour	costly		src/game/text/msg_box.cpp:1616	BOF3_INJECT
+switch	MsgBox_ShakeBack	detour	costly		src/game/text/msg_box.cpp:1609	BOF3_INJECT
+switch	MsgBox_ShakeOut	detour	costly		src/game/text/msg_box.cpp:1608	BOF3_INJECT
+switch	MsgBox_State2	detour	costly		src/game/text/msg_box.cpp:1584	BOF3_INJECT
+switch	MsgBox_State2Closed	detour	costly		src/game/text/msg_box.cpp:1586	BOF3_INJECT
+switch	MsgBox_State2Press	detour	costly		src/game/text/msg_box.cpp:1585	BOF3_INJECT
+switch	MsgBox_State3	detour	costly		src/game/text/msg_box.cpp:1587	BOF3_INJECT
+switch	MsgBox_State3Arrow	detour	costly		src/game/text/msg_box.cpp:1588	BOF3_INJECT
+switch	MsgBox_State3Step	detour	costly		src/game/text/msg_box.cpp:1589	BOF3_INJECT
+switch	MsgBox_State4	detour	costly		src/game/text/msg_box.cpp:1590	BOF3_INJECT
+switch	MsgBox_State5	detour	costly		src/game/text/msg_box.cpp:1598	BOF3_INJECT
+switch	MsgBox_State6	detour	costly		src/game/text/msg_box.cpp:1603	BOF3_INJECT
+switch	MsgBox_State7	detour	costly		src/game/text/msg_box.cpp:1604	BOF3_INJECT
+switch	MsgBox_State7Delay	detour	costly		src/game/text/msg_box.cpp:1605	BOF3_INJECT
+switch	MsgBox_StateDelay	detour	costly		src/game/text/msg_box.cpp:1583	BOF3_INJECT
+switch	MsgBox_StateDispatch	detour	costly		src/game/text/msg_box.cpp:1581	BOF3_INJECT
+switch	MsgBox_StatePrint	detour	costly		src/game/text/msg_box.cpp:1582	BOF3_INJECT
+switch	MsgBox_Step	detour	costly		src/game/text/msg_box.cpp:1580	BOF3_INJECT
+switch	MsgBox_SysChoice80	detour	costly		src/game/text/msg_box.cpp:1545	BOF3_INJECT
+switch	MsgBox_SysChoice81	detour	costly		src/game/text/msg_box.cpp:1546	BOF3_INJECT
+switch	MsgBox_SysChoice82	detour	costly		src/game/text/msg_box.cpp:1547	BOF3_INJECT
+switch	MsgBox_SysChoice83	detour	costly		src/game/text/msg_box.cpp:1548	BOF3_INJECT
+switch	MsgBox_SysChoice84	detour	costly		src/game/text/msg_box.cpp:1549	BOF3_INJECT
+switch	MsgBox_SysChoice85	detour	costly		src/game/text/msg_box.cpp:1550	BOF3_INJECT
+switch	MsgBox_SysChoice86	detour	costly		src/game/text/msg_box.cpp:1551	BOF3_INJECT
+switch	MsgBox_SysChoice87	detour	costly		src/game/text/msg_box.cpp:1552	BOF3_INJECT
+switch	MsgBox_SysChoice88	detour	costly		src/game/text/msg_box.cpp:1553	BOF3_INJECT
+switch	MsgBox_SysChoice89	detour	costly		src/game/text/msg_box.cpp:1554	BOF3_INJECT
+switch	MsgBox_SysChoice8A	detour	costly		src/game/text/msg_box.cpp:1555	BOF3_INJECT
+switch	MsgBox_SysChoice8B	detour	costly		src/game/text/msg_box.cpp:1556	BOF3_INJECT
+switch	MsgBox_SysChoice8C	detour	costly		src/game/text/msg_box.cpp:1557	BOF3_INJECT
+switch	MsgBox_SysChoice8D	detour	costly		src/game/text/msg_box.cpp:1558	BOF3_INJECT
+switch	MsgBox_SysChoice8E	detour	costly		src/game/text/msg_box.cpp:1559	BOF3_INJECT
+switch	MsgBox_SysChoice8F	detour	costly		src/game/text/msg_box.cpp:1560	BOF3_INJECT
+switch	MsgBox_SystemChoice	detour	costly		src/game/text/msg_box.cpp:1569	BOF3_INJECT
+switch	MsgBoxEffectSpaceSkips	code	yes		src/game/text/msgbox.cpp:782	PatchBytes
 switch	Music_CreateBuffer	detour	costly		src/game/platform/music.cpp:1037	BOF3_INJECT
 switch	Music_Decode	detour	costly		src/game/platform/music.cpp:1038	BOF3_INJECT
 switch	Music_FadeIn	detour	costly		src/game/core/sound.cpp:1570	BOF3_INJECT
@@ -8059,7 +8059,7 @@ switch	NueStompChild_Stomp	detour	costly		src/game/magic/nue_stomp_child.cpp:353
 switch	NueStompChild_Task	detour	costly		src/game/magic/nue_stomp_child.cpp:344	BOF3_INJECT
 switch	ObjTrio_ClearBit40	detour	costly		src/game/field/event_cond.cpp:1269	BOF3_INJECT
 switch	ObjTrio_SetBit40	detour	costly		src/game/field/event_cond.cpp:1270	BOF3_INJECT
-switch	ObjTrio_SwapFields	detour	costly		src/game/field/field_6.cpp:3367	BOF3_INJECT
+switch	ObjTrio_SwapFields	detour	costly		src/game/field/field_6.cpp:3370	BOF3_INJECT
 switch	OneShotKeyOff	code	yes		src/game/platform/sound_st.cpp:103	PatchBytes
 switch	Ovum_End	detour	costly		src/game/magic/ovum.cpp:175	BOF3_INJECT
 switch	Ovum_Spawn	detour	costly		src/game/magic/ovum.cpp:174	BOF3_INJECT
@@ -8068,7 +8068,7 @@ switch	Ovum_Task	detour	costly		src/game/magic/ovum.cpp:172	BOF3_INJECT
 switch	OvumChild_Run	detour	costly		src/game/magic/ovum.cpp:177	BOF3_INJECT
 switch	OvumChild_Start	detour	costly		src/game/magic/ovum.cpp:178	BOF3_INJECT
 switch	OvumChild_Task	detour	costly		src/game/magic/ovum.cpp:176	BOF3_INJECT
-switch	Pad_Read	detour	costly		src/game/platform/d_input.cpp:474	BOF3_INJECT
+switch	Pad_Read	detour	costly		src/game/platform/d_input.cpp:478	BOF3_INJECT
 switch	PadReset	code	yes		src/game/platform/win_main.cpp:219	PatchBytes
 switch	Panel_DrawEdgeQuad	detour	costly		src/game/effect/effect_kind_0f.cpp:3259	BOF3_INJECT
 switch	Panel_DrawWindow	detour	costly		src/game/effect/effect_kind_0f.cpp:3269	BOF3_INJECT
@@ -8078,29 +8078,29 @@ switch	Paralyzer_Start	detour	costly		src/game/magic/paralyzer.cpp:132	BOF3_INJE
 switch	Paralyzer_Task	detour	costly		src/game/magic/paralyzer.cpp:131	BOF3_INJECT
 switch	Party_AddToLists	detour	costly		src/game/menu/char.cpp:1131	BOF3_INJECT
 switch	Party_ApplyRecord	detour	costly		src/game/field/field_3.cpp:1754	BOF3_INJECT
-switch	Party_CanSwap	detour	costly		src/game/field/field_4.cpp:2237	BOF3_INJECT
+switch	Party_CanSwap	detour	costly		src/game/field/field_4.cpp:2239	BOF3_INJECT
 switch	Party_ClearActive	detour	costly		src/game/field/mode_11.cpp:747	BOF3_INJECT
 switch	Party_ClearAll	detour	costly		src/game/field/mode_11.cpp:746	BOF3_INJECT
-switch	Party_Count	detour	costly		src/game/field/field_6.cpp:3356	BOF3_INJECT
-switch	Party_DropIn	detour	costly		src/game/field/field_6.cpp:3363	BOF3_INJECT
+switch	Party_Count	detour	costly		src/game/field/field_6.cpp:3359	BOF3_INJECT
+switch	Party_DropIn	detour	costly		src/game/field/field_6.cpp:3366	BOF3_INJECT
 switch	Party_ExtraFrame	detour	costly		src/game/field/event_cond.cpp:1228	BOF3_INJECT
 switch	Party_ExtraScreens	detour	costly		src/game/field/event_cond.cpp:1227	BOF3_INJECT
-switch	Party_HealJoined	detour	costly		src/game/field/field_6.cpp:3393	BOF3_INJECT
-switch	Party_Join	detour	costly		src/game/field/field_6.cpp:3394	BOF3_INJECT
-switch	Party_JoinReset	detour	costly		src/game/field/field_6.cpp:3395	BOF3_INJECT
-switch	Party_MemberAt	detour	costly		src/game/field/field_6.cpp:3362	BOF3_INJECT
+switch	Party_HealJoined	detour	costly		src/game/field/field_6.cpp:3396	BOF3_INJECT
+switch	Party_Join	detour	costly		src/game/field/field_6.cpp:3397	BOF3_INJECT
+switch	Party_JoinReset	detour	costly		src/game/field/field_6.cpp:3398	BOF3_INJECT
+switch	Party_MemberAt	detour	costly		src/game/field/field_6.cpp:3365	BOF3_INJECT
 switch	Party_MoveMember	detour	costly		src/game/field/field_3.cpp:1743	BOF3_INJECT
-switch	Party_PlaceAtSlots	detour	costly		src/game/field/field_6.cpp:3374	BOF3_INJECT
-switch	Party_PlaceForBattle	detour	costly		src/game/field/field_6.cpp:3377	BOF3_INJECT
-switch	Party_PlaceInFormation	detour	costly		src/game/field/field_6.cpp:3378	BOF3_INJECT
-switch	Party_PlacesByList	detour	costly		src/game/field/field_6.cpp:3376	BOF3_INJECT
-switch	Party_ReloadPalettes	detour	costly		src/game/field/field_6.cpp:3392	BOF3_INJECT
-switch	Party_Remove	detour	costly		src/game/field/field_6.cpp:3396	BOF3_INJECT
+switch	Party_PlaceAtSlots	detour	costly		src/game/field/field_6.cpp:3377	BOF3_INJECT
+switch	Party_PlaceForBattle	detour	costly		src/game/field/field_6.cpp:3380	BOF3_INJECT
+switch	Party_PlaceInFormation	detour	costly		src/game/field/field_6.cpp:3381	BOF3_INJECT
+switch	Party_PlacesByList	detour	costly		src/game/field/field_6.cpp:3379	BOF3_INJECT
+switch	Party_ReloadPalettes	detour	costly		src/game/field/field_6.cpp:3395	BOF3_INJECT
+switch	Party_Remove	detour	costly		src/game/field/field_6.cpp:3399	BOF3_INJECT
 switch	Party_RestoreAll	detour	costly		src/game/shop/field_save.cpp:1095	BOF3_INJECT
-switch	Party_ScriptTicks	detour	costly		src/game/field/field_6.cpp:3375	BOF3_INJECT
-switch	Party_SetUpMembers	detour	costly		src/game/field/field_6.cpp:3364	BOF3_INJECT
-switch	Party_SwapMembers	detour	costly		src/game/field/field_6.cpp:3366	BOF3_INJECT
-switch	Party_UpdateScreens	detour	costly		src/game/field/field_6.cpp:3355	BOF3_INJECT
+switch	Party_ScriptTicks	detour	costly		src/game/field/field_6.cpp:3378	BOF3_INJECT
+switch	Party_SetUpMembers	detour	costly		src/game/field/field_6.cpp:3367	BOF3_INJECT
+switch	Party_SwapMembers	detour	costly		src/game/field/field_6.cpp:3369	BOF3_INJECT
+switch	Party_UpdateScreens	detour	costly		src/game/field/field_6.cpp:3358	BOF3_INJECT
 switch	PartyAction0_ByForm	detour	costly		src/game/field/party_action.cpp:3738	BOF3_INJECT
 switch	PartyAction0_CellPickup	detour	costly		src/game/field/party_action.cpp:3728	BOF3_INJECT
 switch	PartyAction0_Form0	detour	costly		src/game/field/party_action.cpp:3725	BOF3_INJECT
@@ -8294,7 +8294,7 @@ switch	PartyAction_MemberOnEffect	detour	costly		src/game/field/party_action.cpp
 switch	PartyAction_NoAction	detour	costly		src/game/field/party_action.cpp:3923	BOF3_INJECT
 switch	PartyAction_ProbeBegin	detour	costly		src/game/field/party_action.cpp:3963	BOF3_INJECT
 switch	PartyAction_ProbeStart	detour	costly		src/game/field/party_action.cpp:3971	BOF3_INJECT
-switch	PartyAction_ScriptEnd	detour	costly		src/game/field/field_4.cpp:2207	BOF3_INJECT
+switch	PartyAction_ScriptEnd	detour	costly		src/game/field/field_4.cpp:2209	BOF3_INJECT
 switch	PartyAction_SideProbes	detour	costly		src/game/field/party_action.cpp:4000	BOF3_INJECT
 switch	PartyAction_SpawnKind1B	detour	costly		src/game/field/party_action.cpp:4008	BOF3_INJECT
 switch	PartyAction_SpawnKind3A	detour	costly		src/game/field/party_action.cpp:3784	BOF3_INJECT
@@ -8468,8 +8468,8 @@ switch	Quake_Start	detour	costly		src/game/field/quake.cpp:663	BOF3_INJECT
 switch	Quake_Task	detour	costly		src/game/field/quake.cpp:662	BOF3_INJECT
 switch	Quake_VertexLift	detour	costly		src/game/field/quake.cpp:671	BOF3_INJECT
 switch	Rand	detour	costly		src/game/crt_rest.cpp:170 src/game/crt_rest.cpp:640	BOF3_INJECT, Inject
-switch	Records_CountUnpaired	detour	costly		src/game/field/field_6.cpp:3400	BOF3_INJECT
-switch	Records_CountUnpairedOfKind	detour	costly		src/game/field/field_6.cpp:3401	BOF3_INJECT
+switch	Records_CountUnpaired	detour	costly		src/game/field/field_6.cpp:3403	BOF3_INJECT
+switch	Records_CountUnpairedOfKind	detour	costly		src/game/field/field_6.cpp:3404	BOF3_INJECT
 switch	Rest_Begin	detour	costly		src/game/shop/field_save.cpp:1088	BOF3_INJECT
 switch	Rest_Dispatch	detour	costly		src/game/shop/field_save.cpp:1087	BOF3_INJECT
 switch	Rest_End	detour	costly		src/game/shop/field_save.cpp:1093	BOF3_INJECT
@@ -8567,25 +8567,25 @@ switch	SaveNameInset	code	yes		src/game/menu/yes_no_layout.cpp:394	PatchBytes
 switch	SaveSlotBlank	code	yes		src/game/menu/menu.cpp:1573	PatchBytes
 switch	SaveSlotExpBar	code	yes		src/game/menu/menu.cpp:1581	PatchBytes
 switch	SaveSummaryRecord0	code	yes		src/game/shop/field_save.cpp:1052	PatchBytes
-switch	Scena00_Area02	detour	costly		src/game/scenario/scena_00.cpp:1193	BOF3_INJECT
-switch	Scena00_Area18	detour	costly		src/game/scenario/scena_00.cpp:1194	BOF3_INJECT
-switch	Scena00_EnterArea	detour	costly		src/game/scenario/scena_00.cpp:1192	BOF3_INJECT
-switch	Scena00_Frame	detour	costly		src/game/scenario/scena_00.cpp:1190	BOF3_INJECT
-switch	Scena00_ObjectHook	detour	costly		src/game/scenario/scena_00.cpp:1207	BOF3_INJECT
-switch	Scena00_Run	detour	costly		src/game/scenario/scena_00.cpp:1195	BOF3_INJECT
-switch	Scena00_Run10	detour	costly		src/game/scenario/scena_00.cpp:1204	BOF3_INJECT
-switch	Scena00_Run11	detour	costly		src/game/scenario/scena_00.cpp:1205	BOF3_INJECT
-switch	Scena00_Run2	detour	costly		src/game/scenario/scena_00.cpp:1196	BOF3_INJECT
-switch	Scena00_Run3	detour	costly		src/game/scenario/scena_00.cpp:1197	BOF3_INJECT
-switch	Scena00_Run4	detour	costly		src/game/scenario/scena_00.cpp:1198	BOF3_INJECT
-switch	Scena00_Run5	detour	costly		src/game/scenario/scena_00.cpp:1199	BOF3_INJECT
-switch	Scena00_Run6	detour	costly		src/game/scenario/scena_00.cpp:1200	BOF3_INJECT
-switch	Scena00_Run7	detour	costly		src/game/scenario/scena_00.cpp:1201	BOF3_INJECT
-switch	Scena00_Run8	detour	costly		src/game/scenario/scena_00.cpp:1202	BOF3_INJECT
-switch	Scena00_Run9	detour	costly		src/game/scenario/scena_00.cpp:1203	BOF3_INJECT
-switch	Scena00_Start	detour	costly		src/game/scenario/scena_00.cpp:1191	BOF3_INJECT
-switch	Scena00_Steer	detour	costly		src/game/scenario/scena_00.cpp:1206	BOF3_INJECT
-switch	Scena00_StepHook	detour	costly		src/game/scenario/scena_00.cpp:1208	BOF3_INJECT
+switch	Scena00_Area02	detour	costly		src/game/scenario/scena_00.cpp:1195	BOF3_INJECT
+switch	Scena00_Area18	detour	costly		src/game/scenario/scena_00.cpp:1196	BOF3_INJECT
+switch	Scena00_EnterArea	detour	costly		src/game/scenario/scena_00.cpp:1194	BOF3_INJECT
+switch	Scena00_Frame	detour	costly		src/game/scenario/scena_00.cpp:1192	BOF3_INJECT
+switch	Scena00_ObjectHook	detour	costly		src/game/scenario/scena_00.cpp:1209	BOF3_INJECT
+switch	Scena00_Run	detour	costly		src/game/scenario/scena_00.cpp:1197	BOF3_INJECT
+switch	Scena00_Run10	detour	costly		src/game/scenario/scena_00.cpp:1206	BOF3_INJECT
+switch	Scena00_Run11	detour	costly		src/game/scenario/scena_00.cpp:1207	BOF3_INJECT
+switch	Scena00_Run2	detour	costly		src/game/scenario/scena_00.cpp:1198	BOF3_INJECT
+switch	Scena00_Run3	detour	costly		src/game/scenario/scena_00.cpp:1199	BOF3_INJECT
+switch	Scena00_Run4	detour	costly		src/game/scenario/scena_00.cpp:1200	BOF3_INJECT
+switch	Scena00_Run5	detour	costly		src/game/scenario/scena_00.cpp:1201	BOF3_INJECT
+switch	Scena00_Run6	detour	costly		src/game/scenario/scena_00.cpp:1202	BOF3_INJECT
+switch	Scena00_Run7	detour	costly		src/game/scenario/scena_00.cpp:1203	BOF3_INJECT
+switch	Scena00_Run8	detour	costly		src/game/scenario/scena_00.cpp:1204	BOF3_INJECT
+switch	Scena00_Run9	detour	costly		src/game/scenario/scena_00.cpp:1205	BOF3_INJECT
+switch	Scena00_Start	detour	costly		src/game/scenario/scena_00.cpp:1193	BOF3_INJECT
+switch	Scena00_Steer	detour	costly		src/game/scenario/scena_00.cpp:1208	BOF3_INJECT
+switch	Scena00_StepHook	detour	costly		src/game/scenario/scena_00.cpp:1210	BOF3_INJECT
 switch	Scena01_Cell	detour	costly		src/game/scenario/scena_01_2.cpp:2573	BOF3_INJECT
 switch	Scena01_CellHook	detour	costly		src/game/scenario/scena_01_2.cpp:2572	BOF3_INJECT
 switch	Scena01_EnterArea	detour	costly		src/game/scenario/scena_01_2.cpp:2531	BOF3_INJECT
@@ -8800,65 +8800,65 @@ switch	Scena05_Set015ReloadJoin5	detour	costly		src/game/scenario/scena_05.cpp:1
 switch	Scena05_Set016ReloadJoin6	detour	costly		src/game/scenario/scena_05.cpp:118	BOF3_INJECT
 switch	Scena05_SpawnMember	detour	costly		src/game/scenario/scena_05_2.cpp:1881	BOF3_INJECT
 switch	Scena05_StepHook	detour	costly		src/game/scenario/scena_05_2.cpp:1890	BOF3_INJECT
-switch	Scena06_Cell0	detour	costly		src/game/scenario/scena_06_3.cpp:2397	BOF3_INJECT
-switch	Scena06_Cell2	detour	costly		src/game/scenario/scena_06_3.cpp:2398	BOF3_INJECT
-switch	Scena06_Cell3	detour	costly		src/game/scenario/scena_06_3.cpp:2399	BOF3_INJECT
-switch	Scena06_CellHook	detour	costly		src/game/scenario/scena_06_3.cpp:2396	BOF3_INJECT
-switch	Scena06_EnterArea	detour	costly		src/game/scenario/scena_06_3.cpp:2354	BOF3_INJECT
-switch	Scena06_Frame	detour	costly		src/game/scenario/scena_06_3.cpp:2352	BOF3_INJECT
-switch	Scena06_GuestRecord	detour	costly		src/game/scenario/scena_06_3.cpp:2390	BOF3_INJECT
-switch	Scena06_LeaderEffect	detour	costly		src/game/scenario/scena_06_3.cpp:2374	BOF3_INJECT
-switch	Scena06_Leap	detour	costly		src/game/scenario/scena_06_3.cpp:2391	BOF3_INJECT
-switch	Scena06_LeapAir	detour	costly		src/game/scenario/scena_06_3.cpp:2393	BOF3_INJECT
-switch	Scena06_LeapLand	detour	costly		src/game/scenario/scena_06_3.cpp:2394	BOF3_INJECT
-switch	Scena06_LeapStart	detour	costly		src/game/scenario/scena_06_3.cpp:2392	BOF3_INJECT
+switch	Scena06_Cell0	detour	costly		src/game/scenario/scena_06_3.cpp:2400	BOF3_INJECT
+switch	Scena06_Cell2	detour	costly		src/game/scenario/scena_06_3.cpp:2401	BOF3_INJECT
+switch	Scena06_Cell3	detour	costly		src/game/scenario/scena_06_3.cpp:2402	BOF3_INJECT
+switch	Scena06_CellHook	detour	costly		src/game/scenario/scena_06_3.cpp:2399	BOF3_INJECT
+switch	Scena06_EnterArea	detour	costly		src/game/scenario/scena_06_3.cpp:2357	BOF3_INJECT
+switch	Scena06_Frame	detour	costly		src/game/scenario/scena_06_3.cpp:2355	BOF3_INJECT
+switch	Scena06_GuestRecord	detour	costly		src/game/scenario/scena_06_3.cpp:2393	BOF3_INJECT
+switch	Scena06_LeaderEffect	detour	costly		src/game/scenario/scena_06_3.cpp:2377	BOF3_INJECT
+switch	Scena06_Leap	detour	costly		src/game/scenario/scena_06_3.cpp:2394	BOF3_INJECT
+switch	Scena06_LeapAir	detour	costly		src/game/scenario/scena_06_3.cpp:2396	BOF3_INJECT
+switch	Scena06_LeapLand	detour	costly		src/game/scenario/scena_06_3.cpp:2397	BOF3_INJECT
+switch	Scena06_LeapStart	detour	costly		src/game/scenario/scena_06_3.cpp:2395	BOF3_INJECT
 switch	Scena06_Leave02	detour	costly		src/game/scenario/scena_06_2.cpp:96	BOF3_INJECT
 switch	Scena06_Leave05	detour	costly		src/game/scenario/scena_06_2.cpp:97	BOF3_INJECT
 switch	Scena06_Leave06	detour	costly		src/game/scenario/scena_06_2.cpp:98	BOF3_INJECT
 switch	Scena06_Leave56	detour	costly		src/game/scenario/scena_06_2.cpp:101	BOF3_INJECT
 switch	Scena06_Leave62	detour	costly		src/game/scenario/scena_06_2.cpp:100	BOF3_INJECT
-switch	Scena06_MemberLines	detour	costly		src/game/scenario/scena_06_3.cpp:2370	BOF3_INJECT
-switch	Scena06_Object01	detour	costly		src/game/scenario/scena_06_3.cpp:2377	BOF3_INJECT
-switch	Scena06_Object02	detour	costly		src/game/scenario/scena_06_3.cpp:2378	BOF3_INJECT
-switch	Scena06_Object03	detour	costly		src/game/scenario/scena_06_3.cpp:2379	BOF3_INJECT
-switch	Scena06_Object04	detour	costly		src/game/scenario/scena_06_3.cpp:2380	BOF3_INJECT
-switch	Scena06_Object05	detour	costly		src/game/scenario/scena_06_3.cpp:2381	BOF3_INJECT
-switch	Scena06_Object06	detour	costly		src/game/scenario/scena_06_3.cpp:2382	BOF3_INJECT
-switch	Scena06_Object07	detour	costly		src/game/scenario/scena_06_3.cpp:2383	BOF3_INJECT
-switch	Scena06_Object08	detour	costly		src/game/scenario/scena_06_3.cpp:2384	BOF3_INJECT
-switch	Scena06_Object09	detour	costly		src/game/scenario/scena_06_3.cpp:2385	BOF3_INJECT
-switch	Scena06_Object10	detour	costly		src/game/scenario/scena_06_3.cpp:2386	BOF3_INJECT
-switch	Scena06_Object11	detour	costly		src/game/scenario/scena_06_3.cpp:2387	BOF3_INJECT
-switch	Scena06_Object12	detour	costly		src/game/scenario/scena_06_3.cpp:2388	BOF3_INJECT
-switch	Scena06_Object13	detour	costly		src/game/scenario/scena_06_3.cpp:2389	BOF3_INJECT
-switch	Scena06_ObjectTrigger	detour	costly		src/game/scenario/scena_06_3.cpp:2376	BOF3_INJECT
-switch	Scena06_PartyCalls	detour	costly		src/game/scenario/scena_06_3.cpp:2375	BOF3_INJECT
-switch	Scena06_Run	detour	costly		src/game/scenario/scena_06_3.cpp:2355	BOF3_INJECT
-switch	Scena06_Run01	detour	costly		src/game/scenario/scena_06_3.cpp:2356	BOF3_INJECT
-switch	Scena06_Run02	detour	costly		src/game/scenario/scena_06_3.cpp:2357	BOF3_INJECT
-switch	Scena06_Run03	detour	costly		src/game/scenario/scena_06_3.cpp:2358	BOF3_INJECT
-switch	Scena06_Run04	detour	costly		src/game/scenario/scena_06_3.cpp:2359	BOF3_INJECT
-switch	Scena06_Run05	detour	costly		src/game/scenario/scena_06_3.cpp:2360	BOF3_INJECT
-switch	Scena06_Run06	detour	costly		src/game/scenario/scena_06_3.cpp:2361	BOF3_INJECT
-switch	Scena06_Run07	detour	costly		src/game/scenario/scena_06_3.cpp:2362	BOF3_INJECT
-switch	Scena06_Run08	detour	costly		src/game/scenario/scena_06_3.cpp:2363	BOF3_INJECT
-switch	Scena06_Run09	detour	costly		src/game/scenario/scena_06_3.cpp:2364	BOF3_INJECT
-switch	Scena06_Run10	detour	costly		src/game/scenario/scena_06_3.cpp:2365	BOF3_INJECT
-switch	Scena06_Run11	detour	costly		src/game/scenario/scena_06_3.cpp:2366	BOF3_INJECT
-switch	Scena06_Run12	detour	costly		src/game/scenario/scena_06_3.cpp:2367	BOF3_INJECT
-switch	Scena06_Run13	detour	costly		src/game/scenario/scena_06_3.cpp:2368	BOF3_INJECT
-switch	Scena06_Run14	detour	costly		src/game/scenario/scena_06_3.cpp:2369	BOF3_INJECT
-switch	Scena06_Run15	detour	costly		src/game/scenario/scena_06_3.cpp:2371	BOF3_INJECT
-switch	Scena06_Run16	detour	costly		src/game/scenario/scena_06_3.cpp:2372	BOF3_INJECT
-switch	Scena06_Run17	detour	costly		src/game/scenario/scena_06_3.cpp:2373	BOF3_INJECT
+switch	Scena06_MemberLines	detour	costly		src/game/scenario/scena_06_3.cpp:2373	BOF3_INJECT
+switch	Scena06_Object01	detour	costly		src/game/scenario/scena_06_3.cpp:2380	BOF3_INJECT
+switch	Scena06_Object02	detour	costly		src/game/scenario/scena_06_3.cpp:2381	BOF3_INJECT
+switch	Scena06_Object03	detour	costly		src/game/scenario/scena_06_3.cpp:2382	BOF3_INJECT
+switch	Scena06_Object04	detour	costly		src/game/scenario/scena_06_3.cpp:2383	BOF3_INJECT
+switch	Scena06_Object05	detour	costly		src/game/scenario/scena_06_3.cpp:2384	BOF3_INJECT
+switch	Scena06_Object06	detour	costly		src/game/scenario/scena_06_3.cpp:2385	BOF3_INJECT
+switch	Scena06_Object07	detour	costly		src/game/scenario/scena_06_3.cpp:2386	BOF3_INJECT
+switch	Scena06_Object08	detour	costly		src/game/scenario/scena_06_3.cpp:2387	BOF3_INJECT
+switch	Scena06_Object09	detour	costly		src/game/scenario/scena_06_3.cpp:2388	BOF3_INJECT
+switch	Scena06_Object10	detour	costly		src/game/scenario/scena_06_3.cpp:2389	BOF3_INJECT
+switch	Scena06_Object11	detour	costly		src/game/scenario/scena_06_3.cpp:2390	BOF3_INJECT
+switch	Scena06_Object12	detour	costly		src/game/scenario/scena_06_3.cpp:2391	BOF3_INJECT
+switch	Scena06_Object13	detour	costly		src/game/scenario/scena_06_3.cpp:2392	BOF3_INJECT
+switch	Scena06_ObjectTrigger	detour	costly		src/game/scenario/scena_06_3.cpp:2379	BOF3_INJECT
+switch	Scena06_PartyCalls	detour	costly		src/game/scenario/scena_06_3.cpp:2378	BOF3_INJECT
+switch	Scena06_Run	detour	costly		src/game/scenario/scena_06_3.cpp:2358	BOF3_INJECT
+switch	Scena06_Run01	detour	costly		src/game/scenario/scena_06_3.cpp:2359	BOF3_INJECT
+switch	Scena06_Run02	detour	costly		src/game/scenario/scena_06_3.cpp:2360	BOF3_INJECT
+switch	Scena06_Run03	detour	costly		src/game/scenario/scena_06_3.cpp:2361	BOF3_INJECT
+switch	Scena06_Run04	detour	costly		src/game/scenario/scena_06_3.cpp:2362	BOF3_INJECT
+switch	Scena06_Run05	detour	costly		src/game/scenario/scena_06_3.cpp:2363	BOF3_INJECT
+switch	Scena06_Run06	detour	costly		src/game/scenario/scena_06_3.cpp:2364	BOF3_INJECT
+switch	Scena06_Run07	detour	costly		src/game/scenario/scena_06_3.cpp:2365	BOF3_INJECT
+switch	Scena06_Run08	detour	costly		src/game/scenario/scena_06_3.cpp:2366	BOF3_INJECT
+switch	Scena06_Run09	detour	costly		src/game/scenario/scena_06_3.cpp:2367	BOF3_INJECT
+switch	Scena06_Run10	detour	costly		src/game/scenario/scena_06_3.cpp:2368	BOF3_INJECT
+switch	Scena06_Run11	detour	costly		src/game/scenario/scena_06_3.cpp:2369	BOF3_INJECT
+switch	Scena06_Run12	detour	costly		src/game/scenario/scena_06_3.cpp:2370	BOF3_INJECT
+switch	Scena06_Run13	detour	costly		src/game/scenario/scena_06_3.cpp:2371	BOF3_INJECT
+switch	Scena06_Run14	detour	costly		src/game/scenario/scena_06_3.cpp:2372	BOF3_INJECT
+switch	Scena06_Run15	detour	costly		src/game/scenario/scena_06_3.cpp:2374	BOF3_INJECT
+switch	Scena06_Run16	detour	costly		src/game/scenario/scena_06_3.cpp:2375	BOF3_INJECT
+switch	Scena06_Run17	detour	costly		src/game/scenario/scena_06_3.cpp:2376	BOF3_INJECT
 switch	Scena06_Set012ReloadJoin12	detour	costly		src/game/scenario/scena_06_2.cpp:95	BOF3_INJECT
 switch	Scena06_Set012ReloadJoin2	detour	costly		src/game/scenario/scena_06_2.cpp:94	BOF3_INJECT
 switch	Scena06_Set015ReloadJoin05	detour	costly		src/game/scenario/scena_06.cpp:70	BOF3_INJECT
 switch	Scena06_Set015ReloadJoin1	detour	costly		src/game/scenario/scena_06.cpp:72	BOF3_INJECT
 switch	Scena06_Set015ReloadJoin15	detour	costly		src/game/scenario/scena_06.cpp:73	BOF3_INJECT
 switch	Scena06_Set015ReloadJoin5	detour	costly		src/game/scenario/scena_06.cpp:71	BOF3_INJECT
-switch	Scena06_Start	detour	costly		src/game/scenario/scena_06_3.cpp:2353	BOF3_INJECT
-switch	Scena06_StepHook	detour	costly		src/game/scenario/scena_06_3.cpp:2395	BOF3_INJECT
+switch	Scena06_Start	detour	costly		src/game/scenario/scena_06_3.cpp:2356	BOF3_INJECT
+switch	Scena06_StepHook	detour	costly		src/game/scenario/scena_06_3.cpp:2398	BOF3_INJECT
 switch	Scena07_ArriveHook	detour	costly		src/game/scenario/scena_07_2.cpp:1364	BOF3_INJECT
 switch	Scena07_Cell0	detour	costly		src/game/scenario/scena_07_2.cpp:1367	BOF3_INJECT
 switch	Scena07_CellHook	detour	costly		src/game/scenario/scena_07_2.cpp:1366	BOF3_INJECT
@@ -9109,20 +9109,20 @@ switch	Scena13_SpawnPairB	detour	costly		src/game/scenario/scena_13_2.cpp:1465	B
 switch	Scena13_Start	detour	costly		src/game/scenario/scena_13_2.cpp:1459	BOF3_INJECT
 switch	Scena13_StepHook	detour	costly		src/game/scenario/scena_13_2.cpp:1479	BOF3_INJECT
 switch	Scena13_ToneLevels	detour	costly		src/game/scenario/scena_13_2.cpp:1469	BOF3_INJECT
-switch	Scena14_ArriveHook	detour	costly		src/game/scenario/scena_14_2.cpp:1748	BOF3_INJECT
-switch	Scena14_EnterArea	detour	costly		src/game/scenario/scena_14_2.cpp:1723	BOF3_INJECT
-switch	Scena14_Frame	detour	costly		src/game/scenario/scena_14_2.cpp:1721	BOF3_INJECT
-switch	Scena14_GreyClut	detour	costly		src/game/scenario/scena_14_2.cpp:1724	BOF3_INJECT
-switch	Scena14_LeaveToC4	detour	costly		src/game/scenario/scena_14_2.cpp:1730	BOF3_INJECT
-switch	Scena14_Object00	detour	costly		src/game/scenario/scena_14_2.cpp:1739	BOF3_INJECT
-switch	Scena14_Object01	detour	costly		src/game/scenario/scena_14_2.cpp:1740	BOF3_INJECT
-switch	Scena14_Object02	detour	costly		src/game/scenario/scena_14_2.cpp:1741	BOF3_INJECT
-switch	Scena14_Object03	detour	costly		src/game/scenario/scena_14_2.cpp:1742	BOF3_INJECT
-switch	Scena14_Object04	detour	costly		src/game/scenario/scena_14_2.cpp:1743	BOF3_INJECT
-switch	Scena14_Object05	detour	costly		src/game/scenario/scena_14_2.cpp:1744	BOF3_INJECT
-switch	Scena14_Object06	detour	costly		src/game/scenario/scena_14_2.cpp:1745	BOF3_INJECT
-switch	Scena14_Object07	detour	costly		src/game/scenario/scena_14_2.cpp:1746	BOF3_INJECT
-switch	Scena14_ObjectTrigger	detour	costly		src/game/scenario/scena_14_2.cpp:1738	BOF3_INJECT
+switch	Scena14_ArriveHook	detour	costly		src/game/scenario/scena_14_2.cpp:1753	BOF3_INJECT
+switch	Scena14_EnterArea	detour	costly		src/game/scenario/scena_14_2.cpp:1728	BOF3_INJECT
+switch	Scena14_Frame	detour	costly		src/game/scenario/scena_14_2.cpp:1726	BOF3_INJECT
+switch	Scena14_GreyClut	detour	costly		src/game/scenario/scena_14_2.cpp:1729	BOF3_INJECT
+switch	Scena14_LeaveToC4	detour	costly		src/game/scenario/scena_14_2.cpp:1735	BOF3_INJECT
+switch	Scena14_Object00	detour	costly		src/game/scenario/scena_14_2.cpp:1744	BOF3_INJECT
+switch	Scena14_Object01	detour	costly		src/game/scenario/scena_14_2.cpp:1745	BOF3_INJECT
+switch	Scena14_Object02	detour	costly		src/game/scenario/scena_14_2.cpp:1746	BOF3_INJECT
+switch	Scena14_Object03	detour	costly		src/game/scenario/scena_14_2.cpp:1747	BOF3_INJECT
+switch	Scena14_Object04	detour	costly		src/game/scenario/scena_14_2.cpp:1748	BOF3_INJECT
+switch	Scena14_Object05	detour	costly		src/game/scenario/scena_14_2.cpp:1749	BOF3_INJECT
+switch	Scena14_Object06	detour	costly		src/game/scenario/scena_14_2.cpp:1750	BOF3_INJECT
+switch	Scena14_Object07	detour	costly		src/game/scenario/scena_14_2.cpp:1751	BOF3_INJECT
+switch	Scena14_ObjectTrigger	detour	costly		src/game/scenario/scena_14_2.cpp:1743	BOF3_INJECT
 switch	Scena14_Out10Party748	detour	costly		src/game/scenario/scena_14.cpp:216	BOF3_INJECT
 switch	Scena14_Party015Lists785	detour	costly		src/game/scenario/scena_14.cpp:217	BOF3_INJECT
 switch	Scena14_Party726	detour	costly		src/game/scenario/scena_14.cpp:218	BOF3_INJECT
@@ -9132,53 +9132,53 @@ switch	Scena14_Party74First	detour	costly		src/game/scenario/scena_14.cpp:219	BO
 switch	Scena14_Party74Other	detour	costly		src/game/scenario/scena_14.cpp:223	BOF3_INJECT
 switch	Scena14_Party756	detour	costly		src/game/scenario/scena_14.cpp:214	BOF3_INJECT
 switch	Scena14_RecountLeaveAll	detour	costly		src/game/scenario/scena_14.cpp:224	BOF3_INJECT
-switch	Scena14_Run	detour	costly		src/game/scenario/scena_14_2.cpp:1726	BOF3_INJECT
-switch	Scena14_Run1	detour	costly		src/game/scenario/scena_14_2.cpp:1727	BOF3_INJECT
-switch	Scena14_Run2	detour	costly		src/game/scenario/scena_14_2.cpp:1728	BOF3_INJECT
-switch	Scena14_Run3	detour	costly		src/game/scenario/scena_14_2.cpp:1731	BOF3_INJECT
-switch	Scena14_Run4	detour	costly		src/game/scenario/scena_14_2.cpp:1732	BOF3_INJECT
-switch	Scena14_Run5	detour	costly		src/game/scenario/scena_14_2.cpp:1734	BOF3_INJECT
-switch	Scena14_Run6	detour	costly		src/game/scenario/scena_14_2.cpp:1735	BOF3_INJECT
-switch	Scena14_Run7	detour	costly		src/game/scenario/scena_14_2.cpp:1737	BOF3_INJECT
+switch	Scena14_Run	detour	costly		src/game/scenario/scena_14_2.cpp:1731	BOF3_INJECT
+switch	Scena14_Run1	detour	costly		src/game/scenario/scena_14_2.cpp:1732	BOF3_INJECT
+switch	Scena14_Run2	detour	costly		src/game/scenario/scena_14_2.cpp:1733	BOF3_INJECT
+switch	Scena14_Run3	detour	costly		src/game/scenario/scena_14_2.cpp:1736	BOF3_INJECT
+switch	Scena14_Run4	detour	costly		src/game/scenario/scena_14_2.cpp:1737	BOF3_INJECT
+switch	Scena14_Run5	detour	costly		src/game/scenario/scena_14_2.cpp:1739	BOF3_INJECT
+switch	Scena14_Run6	detour	costly		src/game/scenario/scena_14_2.cpp:1740	BOF3_INJECT
+switch	Scena14_Run7	detour	costly		src/game/scenario/scena_14_2.cpp:1742	BOF3_INJECT
 switch	Scena14_SaveLeaveAllParty7	detour	costly		src/game/scenario/scena_14.cpp:220	BOF3_INJECT
 switch	Scena14_SaveLeaveAllPartyA	detour	costly		src/game/scenario/scena_14.cpp:215	BOF3_INJECT
-switch	Scena14_ScrollView	detour	costly		src/game/scenario/scena_14_2.cpp:1733	BOF3_INJECT
+switch	Scena14_ScrollView	detour	costly		src/game/scenario/scena_14_2.cpp:1738	BOF3_INJECT
 switch	Scena14_Set726Party7	detour	costly		src/game/scenario/scena_14.cpp:221	BOF3_INJECT
-switch	Scena14_Shake	detour	costly		src/game/scenario/scena_14_2.cpp:1729	BOF3_INJECT
-switch	Scena14_SpawnEffect	detour	costly		src/game/scenario/scena_14_2.cpp:1725	BOF3_INJECT
-switch	Scena14_StepHook	detour	costly		src/game/scenario/scena_14_2.cpp:1747	BOF3_INJECT
-switch	Scena14_TalkByMember	detour	costly		src/game/scenario/scena_14_2.cpp:1736	BOF3_INJECT
-switch	Scena15_ArriveHook	detour	costly		src/game/scenario/scena_15_2.cpp:1700	BOF3_INJECT
-switch	Scena15_BattleSetup	detour	costly		src/game/scenario/scena_15_2.cpp:1676	BOF3_INJECT
-switch	Scena15_ClutToGrey	detour	costly		src/game/scenario/scena_15_2.cpp:1685	BOF3_INJECT
-switch	Scena15_EnterArea	detour	costly		src/game/scenario/scena_15_2.cpp:1675	BOF3_INJECT
-switch	Scena15_EventObjects	detour	costly		src/game/scenario/scena_15_2.cpp:1683	BOF3_INJECT
-switch	Scena15_Frame	detour	costly		src/game/scenario/scena_15_2.cpp:1674	BOF3_INJECT
+switch	Scena14_Shake	detour	costly		src/game/scenario/scena_14_2.cpp:1734	BOF3_INJECT
+switch	Scena14_SpawnEffect	detour	costly		src/game/scenario/scena_14_2.cpp:1730	BOF3_INJECT
+switch	Scena14_StepHook	detour	costly		src/game/scenario/scena_14_2.cpp:1752	BOF3_INJECT
+switch	Scena14_TalkByMember	detour	costly		src/game/scenario/scena_14_2.cpp:1741	BOF3_INJECT
+switch	Scena15_ArriveHook	detour	costly		src/game/scenario/scena_15_2.cpp:1702	BOF3_INJECT
+switch	Scena15_BattleSetup	detour	costly		src/game/scenario/scena_15_2.cpp:1678	BOF3_INJECT
+switch	Scena15_ClutToGrey	detour	costly		src/game/scenario/scena_15_2.cpp:1687	BOF3_INJECT
+switch	Scena15_EnterArea	detour	costly		src/game/scenario/scena_15_2.cpp:1677	BOF3_INJECT
+switch	Scena15_EventObjects	detour	costly		src/game/scenario/scena_15_2.cpp:1685	BOF3_INJECT
+switch	Scena15_Frame	detour	costly		src/game/scenario/scena_15_2.cpp:1676	BOF3_INJECT
 switch	Scena15_Join42	detour	costly		src/game/scenario/scena_15.cpp:74	BOF3_INJECT
 switch	Scena15_LeaveAllParty7	detour	costly		src/game/scenario/scena_15.cpp:73	BOF3_INJECT
-switch	Scena15_Object05	detour	costly		src/game/scenario/scena_15_2.cpp:1692	BOF3_INJECT
-switch	Scena15_Object06	detour	costly		src/game/scenario/scena_15_2.cpp:1693	BOF3_INJECT
-switch	Scena15_Object07	detour	costly		src/game/scenario/scena_15_2.cpp:1694	BOF3_INJECT
-switch	Scena15_Object08	detour	costly		src/game/scenario/scena_15_2.cpp:1695	BOF3_INJECT
-switch	Scena15_Object09	detour	costly		src/game/scenario/scena_15_2.cpp:1696	BOF3_INJECT
-switch	Scena15_Object10	detour	costly		src/game/scenario/scena_15_2.cpp:1697	BOF3_INJECT
-switch	Scena15_Object11	detour	costly		src/game/scenario/scena_15_2.cpp:1698	BOF3_INJECT
-switch	Scena15_ObjectTalk	detour	costly		src/game/scenario/scena_15_2.cpp:1691	BOF3_INJECT
-switch	Scena15_ObjectTrigger	detour	costly		src/game/scenario/scena_15_2.cpp:1690	BOF3_INJECT
+switch	Scena15_Object05	detour	costly		src/game/scenario/scena_15_2.cpp:1694	BOF3_INJECT
+switch	Scena15_Object06	detour	costly		src/game/scenario/scena_15_2.cpp:1695	BOF3_INJECT
+switch	Scena15_Object07	detour	costly		src/game/scenario/scena_15_2.cpp:1696	BOF3_INJECT
+switch	Scena15_Object08	detour	costly		src/game/scenario/scena_15_2.cpp:1697	BOF3_INJECT
+switch	Scena15_Object09	detour	costly		src/game/scenario/scena_15_2.cpp:1698	BOF3_INJECT
+switch	Scena15_Object10	detour	costly		src/game/scenario/scena_15_2.cpp:1699	BOF3_INJECT
+switch	Scena15_Object11	detour	costly		src/game/scenario/scena_15_2.cpp:1700	BOF3_INJECT
+switch	Scena15_ObjectTalk	detour	costly		src/game/scenario/scena_15_2.cpp:1693	BOF3_INJECT
+switch	Scena15_ObjectTrigger	detour	costly		src/game/scenario/scena_15_2.cpp:1692	BOF3_INJECT
 switch	Scena15_Party782	detour	costly		src/game/scenario/scena_15.cpp:75	BOF3_INJECT
-switch	Scena15_PlaceEffect	detour	costly		src/game/scenario/scena_15_2.cpp:1677	BOF3_INJECT
-switch	Scena15_RandomPause	detour	costly		src/game/scenario/scena_15_2.cpp:1687	BOF3_INJECT
+switch	Scena15_PlaceEffect	detour	costly		src/game/scenario/scena_15_2.cpp:1679	BOF3_INJECT
+switch	Scena15_RandomPause	detour	costly		src/game/scenario/scena_15_2.cpp:1689	BOF3_INJECT
 switch	Scena15_RecordWord	detour	costly		src/game/scenario/linked_object.cpp:414	BOF3_INJECT
-switch	Scena15_Run	detour	costly		src/game/scenario/scena_15_2.cpp:1678	BOF3_INJECT
-switch	Scena15_Run1	detour	costly		src/game/scenario/scena_15_2.cpp:1679	BOF3_INJECT
-switch	Scena15_Run2	detour	costly		src/game/scenario/scena_15_2.cpp:1680	BOF3_INJECT
-switch	Scena15_Run3	detour	costly		src/game/scenario/scena_15_2.cpp:1681	BOF3_INJECT
-switch	Scena15_Run4	detour	costly		src/game/scenario/scena_15_2.cpp:1682	BOF3_INJECT
-switch	Scena15_Run5	detour	costly		src/game/scenario/scena_15_2.cpp:1684	BOF3_INJECT
-switch	Scena15_Run6	detour	costly		src/game/scenario/scena_15_2.cpp:1686	BOF3_INJECT
-switch	Scena15_Shake	detour	costly		src/game/scenario/scena_15_2.cpp:1688	BOF3_INJECT
-switch	Scena15_SpawnMarker	detour	costly		src/game/scenario/scena_15_2.cpp:1689	BOF3_INJECT
-switch	Scena15_StepHook	detour	costly		src/game/scenario/scena_15_2.cpp:1699	BOF3_INJECT
+switch	Scena15_Run	detour	costly		src/game/scenario/scena_15_2.cpp:1680	BOF3_INJECT
+switch	Scena15_Run1	detour	costly		src/game/scenario/scena_15_2.cpp:1681	BOF3_INJECT
+switch	Scena15_Run2	detour	costly		src/game/scenario/scena_15_2.cpp:1682	BOF3_INJECT
+switch	Scena15_Run3	detour	costly		src/game/scenario/scena_15_2.cpp:1683	BOF3_INJECT
+switch	Scena15_Run4	detour	costly		src/game/scenario/scena_15_2.cpp:1684	BOF3_INJECT
+switch	Scena15_Run5	detour	costly		src/game/scenario/scena_15_2.cpp:1686	BOF3_INJECT
+switch	Scena15_Run6	detour	costly		src/game/scenario/scena_15_2.cpp:1688	BOF3_INJECT
+switch	Scena15_Shake	detour	costly		src/game/scenario/scena_15_2.cpp:1690	BOF3_INJECT
+switch	Scena15_SpawnMarker	detour	costly		src/game/scenario/scena_15_2.cpp:1691	BOF3_INJECT
+switch	Scena15_StepHook	detour	costly		src/game/scenario/scena_15_2.cpp:1701	BOF3_INJECT
 switch	Scena16_Area02	detour	costly		src/game/scenario/scena_16_2.cpp:644	BOF3_INJECT
 switch	Scena16_Area04	detour	costly		src/game/scenario/scena_16_2.cpp:643	BOF3_INJECT
 switch	Scena16_Area1F	detour	costly		src/game/scenario/scena_16_2.cpp:642	BOF3_INJECT
@@ -9278,17 +9278,17 @@ switch	ScenaCall_Set785ReloadJoin5	detour	costly		src/game/scenario/scena_09.cpp
 switch	ScenaCall_Set785ReloadJoin8	detour	costly		src/game/scenario/scena_09.cpp:233	BOF3_INJECT
 switch	ScenaCall_Set785ReloadJoin85	detour	costly		src/game/scenario/scena_09.cpp:231	BOF3_INJECT
 switch	Scenario_ArriveHook	detour	costly		src/game/field/field_7.cpp:1529	BOF3_INJECT
-switch	Scenario_CallA	detour	costly		src/game/field/field_6.cpp:3397	BOF3_INJECT
-switch	Scenario_CallB	detour	costly		src/game/field/field_6.cpp:3398	BOF3_INJECT
+switch	Scenario_CallA	detour	costly		src/game/field/field_6.cpp:3400	BOF3_INJECT
+switch	Scenario_CallB	detour	costly		src/game/field/field_6.cpp:3401	BOF3_INJECT
 switch	Scenario_CellHook	detour	costly		src/game/field/field_7.cpp:1530	BOF3_INJECT
 switch	Scenario_Load	detour	costly		src/game/field/field_7.cpp:1524	BOF3_INJECT
-switch	Scenario_NoHook	detour	costly		src/game/scenario/scena_00.cpp:1209	BOF3_INJECT
+switch	Scenario_NoHook	detour	costly		src/game/scenario/scena_00.cpp:1211	BOF3_INJECT
 switch	Scenario_Start	detour	costly		src/game/field/field_7.cpp:1523	BOF3_INJECT
 switch	Scenario_StepHook	detour	costly		src/game/field/field_7.cpp:1528	BOF3_INJECT
 switch	Scenario_SubInit	detour	costly		src/game/field/field_7.cpp:1533	BOF3_INJECT
-switch	ScenaShared_State0	detour	costly		src/game/scenario/scena_14_2.cpp:1722	BOF3_INJECT
+switch	ScenaShared_State0	detour	costly		src/game/scenario/scena_14_2.cpp:1727	BOF3_INJECT
 switch	Screen_TriangleWinding	detour	costly		src/game/effect/effect_gte.cpp:234	BOF3_INJECT
-switch	ScriptContext_Reset	detour	costly		src/game/field/field_6.cpp:3365	BOF3_INJECT
+switch	ScriptContext_Reset	detour	costly		src/game/field/field_6.cpp:3368	BOF3_INJECT
 switch	ScriptFlags_Clear40	detour	costly		src/game/field/event_cond.cpp:1267	BOF3_INJECT
 switch	ScriptFlags_Set40	detour	costly		src/game/field/event_cond.cpp:1268	BOF3_INJECT
 switch	ShadowBreath_Start	detour	costly		src/game/magic/shadow_mote.cpp:916	BOF3_INJECT
@@ -9642,8 +9642,8 @@ switch	SpellSleep_Start	detour	costly		src/game/magic/spell_sleep.cpp:660	BOF3_I
 switch	SpellSleep_Task	detour	costly		src/game/magic/spell_sleep.cpp:659	BOF3_INJECT
 switch	Sprite_AddDrawRecords	detour	costly		src/game/field/event_cond.cpp:1232	BOF3_INJECT
 switch	Sprite_AnimFromSet	detour	costly		src/game/field/sprite.cpp:686	BOF3_INJECT
-switch	Sprite_ApplyVelocity	detour	costly		src/game/field/field_6.cpp:3449	BOF3_INJECT
-switch	Sprite_ClearSteps	detour	costly		src/game/field/field_6.cpp:3448	BOF3_INJECT
+switch	Sprite_ApplyVelocity	detour	costly		src/game/field/field_6.cpp:3452	BOF3_INJECT
+switch	Sprite_ClearSteps	detour	costly		src/game/field/field_6.cpp:3451	BOF3_INJECT
 switch	Sprite_ClutWord	detour	costly		src/game/field/sprite_2.cpp:679	BOF3_INJECT
 switch	Sprite_CopyFrames	detour	costly		src/game/field/sprite.cpp:685	BOF3_INJECT
 switch	Sprite_Draw	detour	costly		src/game/field/sprite_2.cpp:678	BOF3_INJECT
@@ -9655,19 +9655,19 @@ switch	Sprite_EnsureAnimation	detour	costly		src/game/field/sprite.cpp:689	BOF3_
 switch	Sprite_FaceDirection	detour	costly		src/game/field/event_cond.cpp:1261	BOF3_INJECT
 switch	Sprite_FindFree	detour	costly		src/game/field/event_cond.cpp:1279	BOF3_INJECT
 switch	Sprite_FindNearby	detour	costly		src/game/field/sprite.cpp:696	BOF3_INJECT
-switch	Sprite_FlashClut	detour	costly		src/game/field/field_6.cpp:3414	BOF3_INJECT
+switch	Sprite_FlashClut	detour	costly		src/game/field/field_6.cpp:3417	BOF3_INJECT
 switch	Sprite_InheritDrawKey	detour	costly		src/game/field/sprite.cpp:697	BOF3_INJECT
 switch	Sprite_InitFromEntry	detour	costly		src/game/field/event_cond.cpp:1231	BOF3_INJECT
 switch	Sprite_LoadPalette	detour	costly		src/game/field/mode_11.cpp:743	BOF3_INJECT
-switch	Sprite_ObjectAt	detour	costly		src/game/field/field_6.cpp:3359	BOF3_INJECT
+switch	Sprite_ObjectAt	detour	costly		src/game/field/field_6.cpp:3362	BOF3_INJECT
 switch	Sprite_ObjectByHandle	detour	costly		src/game/field/event_cond.cpp:1236	BOF3_INJECT
 switch	Sprite_ObjectMatrix	detour	costly		src/game/field/event_cond.cpp:1234	BOF3_INJECT
-switch	Sprite_PointInReach	detour	costly		src/game/field/field_6.cpp:3358	BOF3_INJECT
+switch	Sprite_PointInReach	detour	costly		src/game/field/field_6.cpp:3361	BOF3_INJECT
 switch	Sprite_PoseFromSet	detour	costly		src/game/field/sprite.cpp:684	BOF3_INJECT
 switch	Sprite_ProjectA	detour	costly		src/game/field/event_cond.cpp:1230	BOF3_INJECT
 switch	Sprite_QueueOverlay	detour	costly		src/game/field/sprite.cpp:683	BOF3_INJECT
 switch	Sprite_ReleaseTint	detour	costly		src/game/field/field_2.cpp:609	BOF3_INJECT
-switch	Sprite_RestoreClut	detour	costly		src/game/field/field_6.cpp:3415	BOF3_INJECT
+switch	Sprite_RestoreClut	detour	costly		src/game/field/field_6.cpp:3418	BOF3_INJECT
 switch	Sprite_ScriptPeek	detour	costly		src/game/field/event_cond.cpp:1280	BOF3_INJECT
 switch	Sprite_ScriptStart	detour	costly		src/game/field/sprite.cpp:690	BOF3_INJECT
 switch	Sprite_ScriptStep	detour	costly		src/game/field/sprite.cpp:693	BOF3_INJECT
@@ -9680,13 +9680,13 @@ switch	Sprite_SetClutStp	detour	costly		src/game/field/field_2.cpp:613	BOF3_INJE
 switch	Sprite_SetFrameQueueUpload	detour	costly		src/game/field/sprite.cpp:694	BOF3_INJECT
 switch	Sprite_SetPoseWait	detour	costly		src/game/field/field_3.cpp:1734	BOF3_INJECT
 switch	Sprite_SetTint	detour	costly		src/game/field/field_2.cpp:607	BOF3_INJECT
-switch	Sprite_ShadeFadeBegin	detour	costly		src/game/field/field_6.cpp:3403	BOF3_INJECT
-switch	Sprite_ShadeFadeStep	detour	costly		src/game/field/field_6.cpp:3407	BOF3_INJECT
-switch	Sprite_ShadeLower	detour	costly		src/game/field/field_6.cpp:3409	BOF3_INJECT
-switch	Sprite_ShadeRaise	detour	costly		src/game/field/field_6.cpp:3408	BOF3_INJECT
+switch	Sprite_ShadeFadeBegin	detour	costly		src/game/field/field_6.cpp:3406	BOF3_INJECT
+switch	Sprite_ShadeFadeStep	detour	costly		src/game/field/field_6.cpp:3410	BOF3_INJECT
+switch	Sprite_ShadeLower	detour	costly		src/game/field/field_6.cpp:3412	BOF3_INJECT
+switch	Sprite_ShadeRaise	detour	costly		src/game/field/field_6.cpp:3411	BOF3_INJECT
 switch	Sprite_StateRestart	detour	costly		src/game/battle/battle_fx.cpp:1536	BOF3_INJECT
 switch	Sprite_SwapOverlays	detour	costly		src/game/field/sprite_2.cpp:674	BOF3_INJECT
-switch	Sprite_TurnSense	detour	costly		src/game/field/field_4.cpp:2206	BOF3_INJECT
+switch	Sprite_TurnSense	detour	costly		src/game/field/field_4.cpp:2208	BOF3_INJECT
 switch	Sprite_UpdateAllScaled	detour	costly		src/game/field/fishing_panel.cpp:3540	BOF3_INJECT
 switch	Sprite_UpdateObjectScreens	detour	costly		src/game/field/field_3.cpp:1710	BOF3_INJECT
 switch	Sprite_UpdateScreen	detour	costly		src/game/field/sprite.cpp:682	BOF3_INJECT
@@ -9696,10 +9696,10 @@ switch	Sprite_UpdateScreenSlot	detour	costly		src/game/field/sprite.cpp:681	BOF3
 switch	SpriteCapture	code	yes		src/game/effect/effect_kind_9d.cpp:499 src/game/field/sprite_draw.cpp:783	PatchBytes
 switch	SpriteCell_Add	detour	costly		src/game/platform/d3d.cpp:3907	BOF3_INJECT
 switch	SpriteCell_Reset	detour	costly		src/game/platform/d3d.cpp:3906	BOF3_INJECT
-switch	SpriteClut_ClearEntry31	detour	costly		src/game/magic/magic_fx_4.cpp:754	BOF3_INJECT
-switch	SpriteClut_CopyToFxRow	detour	costly		src/game/magic/magic_fx_4.cpp:755	BOF3_INJECT
-switch	SpriteClut_RestoreFxRow	detour	costly		src/game/magic/magic_fx_4.cpp:756	BOF3_INJECT
-switch	SpriteClut_SetStp	detour	costly		src/game/magic/magic_fx_4.cpp:753	BOF3_INJECT
+switch	SpriteClut_ClearEntry31	detour	costly		src/game/magic/magic_fx_4.cpp:756	BOF3_INJECT
+switch	SpriteClut_CopyToFxRow	detour	costly		src/game/magic/magic_fx_4.cpp:757	BOF3_INJECT
+switch	SpriteClut_RestoreFxRow	detour	costly		src/game/magic/magic_fx_4.cpp:758	BOF3_INJECT
+switch	SpriteClut_SetStp	detour	costly		src/game/magic/magic_fx_4.cpp:755	BOF3_INJECT
 switch	SpriteFarEdge	code	yes		src/game/platform/sprt_draw.cpp:143	PatchBytes
 switch	SpriteReachWord	code	yes		src/game/field/event_script_ours.cpp:167 src/game/field/sprite.cpp:704	PatchBytes
 switch	SpriteVoicePosition	code	yes		src/game/platform/sound_sp.cpp:706	PatchBytes
@@ -9713,7 +9713,7 @@ switch	Stat_AddResist	detour	costly		src/game/menu/char.cpp:1109	BOF3_INJECT
 switch	Stat_PercentCap100	detour	costly		src/game/battle/battle_3.cpp:2520	BOF3_INJECT
 switch	Stat_PercentCap999	detour	costly		src/game/battle/battle_3.cpp:2518	BOF3_INJECT
 switch	Stat_PercentCap9999	detour	costly		src/game/battle/battle_3.cpp:2519	BOF3_INJECT
-switch	StateHash	instrument			src/hook/input_script.cpp:1378	RetargetCall
+switch	StateHash	instrument			src/hook/input_script.cpp:1379	RetargetCall
 switch	Steal_Report	detour	costly		src/game/magic/steal.cpp:291	BOF3_INJECT
 switch	Steal_Start	detour	costly		src/game/magic/steal.cpp:289	BOF3_INJECT
 switch	Steal_Task	detour	costly		src/game/magic/steal.cpp:288	BOF3_INJECT
@@ -10070,7 +10070,7 @@ switch	WarShoutMote_Circle	detour	costly		src/game/magic/war_shout_mote.cpp:334	
 switch	WarShoutMote_Fade	detour	costly		src/game/magic/war_shout_mote.cpp:335	BOF3_INJECT
 switch	WarShoutMote_Rise	detour	costly		src/game/magic/war_shout_mote.cpp:333	BOF3_INJECT
 switch	WarShoutMote_Run	detour	costly		src/game/magic/war_shout_mote.cpp:331	BOF3_INJECT
-switch	WavDump	instrument			src/hook/input_script.cpp:1379	RetargetCall
+switch	WavDump	instrument			src/hook/input_script.cpp:1380	RetargetCall
 switch	Wave_FindData	detour	costly		src/game/platform/music.cpp:1028	BOF3_INJECT
 switch	Weretiger_Burst	detour	costly		src/game/magic/weretiger.cpp:859	BOF3_INJECT
 switch	Weretiger_Copy	detour	costly		src/game/magic/weretiger.cpp:860	BOF3_INJECT
@@ -10208,7 +10208,7 @@ switch	WorldMapHud_BoxHold	detour	costly		src/game/area/world_map_33.cpp:796	BOF
 switch	WorldMapHud_BoxSlideIn	detour	costly		src/game/area/world_map_33.cpp:795	BOF3_INJECT
 switch	WorldMapHud_BoxSlideOut	detour	costly		src/game/area/world_map_33.cpp:797	BOF3_INJECT
 switch	WorldMapHud_BoxStep	detour	costly		src/game/area/world_map_33.cpp:794	BOF3_INJECT
-switch	WorldMapHud_BoxWait	detour	costly		src/game/area/area_104.cpp:1373	BOF3_INJECT
+switch	WorldMapHud_BoxWait	detour	costly		src/game/area/area_104.cpp:1383	BOF3_INJECT
 switch	WorldMapHud_Frame	detour	costly		src/game/area/world_map_33.cpp:789	BOF3_INJECT
 switch	WorldMapHud_Run	detour	costly		src/game/area/world_map_33.cpp:788	BOF3_INJECT
 switch	WorldMapHud_Start	detour	costly		src/game/area/world_map_hud.cpp:44	BOF3_INJECT
@@ -10216,8 +10216,8 @@ switch	WorldMapLegend	code	yes		src/game/area/world_map_ours.cpp:427	PatchBytes
 switch	YesNoLayout	code	yes		src/game/menu/yes_no_layout.cpp:356 src/game/menu/yes_no_layout.cpp:359 src/game/menu/yes_no_layout.cpp:362 src/game/menu/yes_no_layout.cpp:365	PatchBytes, RetargetCall
 switch	Zenny_Add	detour	costly		src/game/menu/char.cpp:1129	BOF3_INJECT
 switch	Zenny_Sub	detour	costly		src/game/menu/char.cpp:1128	BOF3_INJECT
-switch	env:BOF3X_ACHIEVEMENTS	launcher	yes		src/launcher/config.cpp:694 src/game/achievements/achievements.cpp:633 src/launcher/config.cpp:686 src/launcher/config.cpp:701 src/launcher/config.cpp:721 src/launcher/config.cpp:2167 src/launcher/ui/page_achievements.cpp:103	read in src/, set by the launcher
-switch	env:BOF3X_ANDROID_BARS	launcher	yes		src/launcher/config.cpp:909 src/hook/android_start.cpp:233 src/launcher/config.cpp:908	read in src/, set by the launcher
+switch	env:BOF3X_ACHIEVEMENTS	launcher	yes		src/launcher/config.cpp:766 src/game/achievements/achievements.cpp:640 src/launcher/config.cpp:749 src/launcher/config.cpp:786 src/launcher/config.cpp:2255 src/launcher/ui/page_achievements.cpp:110	read in src/, set by the launcher
+switch	env:BOF3X_ANDROID_BARS	launcher	yes		src/launcher/config.cpp:978 src/hook/android_start.cpp:233 src/launcher/config.cpp:977	read in src/, set by the launcher
 switch	env:BOF3X_AR1B_AREA	env	yes		src/game/area/area_w1b_fuzz.cpp:827	read in src/
 switch	env:BOF3X_AR1E_AREA	env	yes		src/game/area/area_w1e_fuzz.cpp:556	read in src/
 switch	env:BOF3X_AR2B_AREA	env	yes		src/game/area/area_w2b_fuzz.cpp:787	read in src/
@@ -10228,8 +10228,10 @@ switch	env:BOF3X_AR3G_GROUP	env	yes		src/game/area/area_w3g_fuzz.cpp:82	read in 
 switch	env:BOF3X_AR4A_AREA	env	yes		src/game/area/area_w4a_fuzz.cpp:688	read in src/
 switch	env:BOF3X_AREA4_WALLS	env	yes		src/game/battle/dat_load.cpp:696	read in src/
 switch	env:BOF3X_ARENA	env	yes		src/game/crt_rest.cpp:406	read in src/
-switch	env:BOF3X_ASLR	env	yes		src/hook/android_start.cpp:159 src/hook/exe_host_posix.cpp:1015	read in src/
-switch	env:BOF3X_BACKGROUND	launcher	yes		src/launcher/config.cpp:880 src/game/platform/magic_080.cpp:664 src/launcher/config.cpp:879 src/launcher/config.cpp:2159	read in src/, set by the launcher
+switch	env:BOF3X_ASLR	env	yes		src/hook/android_start.cpp:159 src/hook/exe_host_posix.cpp:1267 src/launcher/start.cpp:408	read in src/
+switch	env:BOF3X_AUTO_TEXT	launcher	yes		src/launcher/config.cpp:959 src/game/text/msgbox.cpp:824 src/launcher/config.cpp:958 src/launcher/config.cpp:2245	read in src/, set by the launcher
+switch	env:BOF3X_AUTO_TEXT_SPEED	launcher	yes		src/launcher/config.cpp:961 src/game/text/msgbox.cpp:815 src/launcher/config.cpp:960 src/launcher/config.cpp:2245	read in src/, set by the launcher
+switch	env:BOF3X_BACKGROUND	launcher	yes		src/launcher/config.cpp:945 src/game/platform/magic_080.cpp:685 src/launcher/config.cpp:944 src/launcher/config.cpp:2244	read in src/, set by the launcher
 switch	env:BOF3X_BANDLOG	env	yes		src/game/field/band_census.cpp:662	read in src/
 switch	env:BOF3X_BANDLOG_PARK	env	yes		src/game/field/band_census.cpp:665	read in src/
 switch	env:BOF3X_BANDLOG_SPAN	env	yes		src/game/field/band_census.cpp:666	read in src/
@@ -10255,20 +10257,20 @@ switch	env:BOF3X_BSI_RUN	env	yes		src/game/boss/boss_si_fuzz.cpp:152	read in src
 switch	env:BOF3X_BSJ_RUN	env	yes		src/game/boss/boss_sj_fuzz.cpp:323	read in src/
 switch	env:BOF3X_BW_TRACE	env	yes		src/game/battle/battle_windows_fuzz.cpp:746	read in src/
 switch	env:BOF3X_BWS_TRACE	env	yes		src/game/menu/battle_win_states_fuzz.cpp:534	read in src/
-switch	env:BOF3X_CACHE	launcher	yes		src/launcher/config.cpp:858 src/common/cache_manifest.cpp:245 src/game/core/psp_code.cpp:38 src/game/notice/notice_sound.cpp:49 src/game/platform/dat_cache.cpp:385 src/game/platform/music_seq.cpp:1467 src/game/text/shoulder_glyphs.cpp:417 src/hook/exe_image.cpp:1089 src/input/sigma.cpp:140 src/launcher/config.cpp:856 src/launcher/config.cpp:860 src/launcher/config.cpp:1088 src/launcher/config.cpp:1371 src/launcher/config.cpp:2158 src/launcher/start.cpp:255 src/launcher/ui/main.cpp:516 src/launcher/ui/pages.cpp:44	read in src/, set by the launcher
-switch	env:BOF3X_CACHE_DATA	env	yes		src/game/platform/dat_cache.cpp:381 src/hook/exe_image.cpp:1086 src/launcher/config.cpp:1080 src/launcher/config.cpp:2142 src/launcher/start.cpp:254 src/launcher/ui/pages.cpp:58	read in src/
-switch	env:BOF3X_CALLTRACE	hosted-only	costly		src/hook/exe_host.cpp:116 src/launcher/launcher.cpp:74 src/game/crt_rest.cpp:633 src/hook/calltrace.cpp:318 src/hook/exe_host_posix.cpp:287 src/hook/input_script.cpp:1261 src/hook/windows_only.cpp:49 src/launcher/ui/main.cpp:270	read in src/, refused by bof3x.exe
+switch	env:BOF3X_CACHE	launcher	yes		src/launcher/config.cpp:923 src/common/cache_manifest.cpp:245 src/game/core/psp_code.cpp:38 src/game/notice/notice_sound.cpp:49 src/game/platform/dat_cache.cpp:385 src/game/platform/music_seq.cpp:1467 src/game/text/shoulder_glyphs.cpp:417 src/hook/exe_image.cpp:1089 src/input/sigma.cpp:140 src/launcher/config.cpp:921 src/launcher/config.cpp:925 src/launcher/config.cpp:1173 src/launcher/config.cpp:1456 src/launcher/config.cpp:2243 src/launcher/start.cpp:255 src/launcher/ui/main.cpp:516 src/launcher/ui/pages.cpp:44	read in src/, set by the launcher
+switch	env:BOF3X_CACHE_DATA	env	yes		src/game/platform/dat_cache.cpp:381 src/hook/exe_image.cpp:1086 src/launcher/config.cpp:1165 src/launcher/config.cpp:2227 src/launcher/start.cpp:254 src/launcher/ui/pages.cpp:58	read in src/
+switch	env:BOF3X_CALLTRACE	hosted-only	costly		src/hook/exe_host.cpp:116 src/launcher/launcher.cpp:74 src/game/crt_rest.cpp:633 src/hook/calltrace.cpp:318 src/hook/exe_host_posix.cpp:431 src/hook/input_script.cpp:1261 src/hook/windows_only.cpp:49 src/launcher/ui/main.cpp:270	read in src/, refused by bof3x.exe
 switch	env:BOF3X_CALLTRACE_DETAIL	env	yes		src/hook/calltrace.cpp:390	read in src/
 switch	env:BOF3X_CALLTRACE_MODE	env	yes		src/hook/calltrace.cpp:382	read in src/
 switch	env:BOF3X_CALLTRACE_REACH	env	yes		src/hook/calltrace.cpp:330	read in src/
 switch	env:BOF3X_CALLTRACE_SPIN	env	yes		src/hook/calltrace.cpp:402	read in src/
 switch	env:BOF3X_CALLTRACE_STOP	env	yes		src/hook/calltrace.cpp:387	read in src/
 switch	env:BOF3X_CASECHECK	env	yes		src/os/file.cpp:189	read in src/
-switch	env:BOF3X_CRASH_TEST	env	yes		src/hook/crash_posix.cpp:510 src/hook/crash_win32.cpp:299	read in src/
-switch	env:BOF3X_D3D_DEBUG	env	yes		src/render/render_d3d11.cpp:1013 src/render/render_sdlgpu.cpp:1776	read in src/
+switch	env:BOF3X_CRASH_TEST	env	yes		src/hook/crash_posix.cpp:700 src/hook/crash_win32.cpp:299	read in src/
+switch	env:BOF3X_D3D_DEBUG	env	yes		src/render/render_d3d11.cpp:1013 src/render/render_sdlgpu.cpp:1911	read in src/
 switch	env:BOF3X_DATLOG	env	yes		src/game/battle/dat_load.cpp:934	read in src/
-switch	env:BOF3X_DESERT_FAERIE	launcher	yes		src/launcher/config.cpp:905 src/game/achievements/achievements.cpp:133 src/game/field/event_script_ours.cpp:153 src/hook/snapshot.cpp:530 src/launcher/config.cpp:904 src/launcher/config.cpp:2166	read in src/, set by the launcher
-switch	env:BOF3X_DRAWLOG_RGB	env	yes		src/render/render_shim.cpp:903	read in src/
+switch	env:BOF3X_DESERT_FAERIE	launcher	yes		src/launcher/config.cpp:974 src/game/achievements/achievements.cpp:136 src/game/field/event_script_ours.cpp:153 src/hook/snapshot.cpp:530 src/launcher/config.cpp:973 src/launcher/config.cpp:2254	read in src/, set by the launcher
+switch	env:BOF3X_DRAWLOG_RGB	env	yes		src/render/render_shim.cpp:904	read in src/
 switch	env:BOF3X_DRAWORDER	env	yes		src/hook/draw_order.cpp:205	read in src/
 switch	env:BOF3X_E1A_ONLY	env	yes		src/game/effect/effect_1a_fuzz.cpp:504	read in src/
 switch	env:BOF3X_E1B_ONLY	env	yes		src/game/effect/effect_1b_fuzz.cpp:395	read in src/
@@ -10317,52 +10319,53 @@ switch	env:BOF3X_EFFECTLOG	env	yes		src/game/effect/effect_gte.cpp:90 src/game/f
 switch	env:BOF3X_EGT_ONLY	env	yes		src/game/effect/effect_gte_fuzz.cpp:346	read in src/
 switch	env:BOF3X_EH_CONTROL	env	yes		src/game/boss_harness_eh.cpp:178	read in src/
 switch	env:BOF3X_EKH_CONTROL	env	yes		src/game/scenario_harness_ekh.cpp:171	read in src/
-switch	env:BOF3X_ENEMY_INFO	launcher	yes		src/launcher/config.cpp:965 src/game/achievements/achievements.cpp:116 src/game/core/cheats.cpp:166 src/launcher/config.cpp:964 src/launcher/config.cpp:2163	read in src/, set by the launcher
+switch	env:BOF3X_ENEMY_INFO	launcher	yes		src/launcher/config.cpp:1044 src/game/achievements/achievements.cpp:116 src/game/core/cheats.cpp:188 src/launcher/config.cpp:1043 src/launcher/config.cpp:2250	read in src/, set by the launcher
+switch	env:BOF3X_ENGINE	launcher	yes		src/launcher/config.cpp:1052 src/game/achievements/achievements.cpp:120 src/game/core/cheats.cpp:201 src/launcher/config.cpp:1051 src/launcher/config.cpp:2252	read in src/, set by the launcher
 switch	env:BOF3X_EVENT_OPS_ONLY	env	yes		src/game/field/event_ops_fuzz.cpp:1237	read in src/
-switch	env:BOF3X_EXEFILE	env	yes		src/common/cache_manifest.cpp:218 src/launcher/config.cpp:2147 src/launcher/start.cpp:43	read in src/
-switch	env:BOF3X_EXEIMAGE	env	yes		src/common/cache_manifest.cpp:245 src/hook/exe_host.cpp:377 src/hook/exe_host.cpp:390 src/hook/exe_host_posix.cpp:426 src/hook/exe_host_posix.cpp:440 src/hook/exe_image.cpp:120 src/launcher/config.cpp:1371 src/launcher/start.cpp:258 src/launcher/start.cpp:328 src/launcher/start.cpp:334 src/launcher/ui/main.cpp:517	read in src/
-switch	env:BOF3X_EXEIMAGE_STRICT	env	yes		src/hook/exe_image.cpp:214 src/launcher/config.cpp:2144	read in src/
+switch	env:BOF3X_EXEFILE	env	yes		src/common/cache_manifest.cpp:218 src/launcher/config.cpp:2232 src/launcher/start.cpp:43	read in src/
+switch	env:BOF3X_EXEIMAGE	env	yes		src/common/cache_manifest.cpp:245 src/hook/exe_host.cpp:377 src/hook/exe_host.cpp:390 src/hook/exe_host_posix.cpp:631 src/hook/exe_host_posix.cpp:645 src/hook/exe_image.cpp:120 src/launcher/config.cpp:1456 src/launcher/start.cpp:258 src/launcher/start.cpp:328 src/launcher/start.cpp:334 src/launcher/ui/main.cpp:517	read in src/
+switch	env:BOF3X_EXEIMAGE_STRICT	env	yes		src/hook/exe_image.cpp:214 src/launcher/config.cpp:2229	read in src/
 switch	env:BOF3X_EXITTRACE	env	yes		src/game/platform/win_main.cpp:207	read in src/
-switch	env:BOF3X_EXP	launcher	yes		src/launcher/config.cpp:959 src/game/achievements/achievements.cpp:113 src/game/core/cheats.cpp:162 src/launcher/config.cpp:958 src/launcher/config.cpp:2162	read in src/, set by the launcher
-switch	env:BOF3X_FAERIE	launcher	yes		src/launcher/config.cpp:971 src/game/achievements/achievements.cpp:119 src/game/core/cheats.cpp:186 src/game/core/cheats.cpp:187 src/game/core/cheats.cpp:193 src/launcher/config.cpp:970 src/launcher/config.cpp:2165	read in src/, set by the launcher
+switch	env:BOF3X_EXP	launcher	yes		src/launcher/config.cpp:1038 src/game/achievements/achievements.cpp:113 src/game/core/cheats.cpp:184 src/launcher/config.cpp:1037 src/launcher/config.cpp:2249	read in src/, set by the launcher
+switch	env:BOF3X_FAERIE	launcher	yes		src/launcher/config.cpp:1056 src/game/achievements/achievements.cpp:122 src/game/core/cheats.cpp:218 src/game/core/cheats.cpp:219 src/game/core/cheats.cpp:225 src/launcher/config.cpp:1055 src/launcher/config.cpp:2253	read in src/, set by the launcher
 switch	env:BOF3X_FBGRAB	env	yes		src/render/fb_grab.cpp:17	read in src/
 switch	env:BOF3X_FC2_ONLY	env	yes		src/game/effect/field_c2_fuzz.cpp:424	read in src/
 switch	env:BOF3X_FE2_ONLY	env	yes		src/game/field/field_e2_fuzz.cpp:877	read in src/
 switch	env:BOF3X_FE2_ROUNDS	env	yes		src/game/field/field_e2_fuzz.cpp:884	read in src/
-switch	env:BOF3X_FFMPEG	env	yes		src/launcher/ui/page_sources.cpp:89 src/launcher/ui/prepare.cpp:304 src/launcher/ui/tool_run.cpp:439	read in src/
-switch	env:BOF3X_FILTER	launcher	yes		src/launcher/config.cpp:873 src/game/platform/d3d.cpp:860 src/game/platform/d3d.cpp:3963 src/hook/input_script.cpp:1226 src/launcher/config.cpp:871 src/launcher/config.cpp:2158 src/render/live_look.cpp:56	read in src/, set by the launcher
-switch	env:BOF3X_FIXED_BASE_EXEC	env	yes		src/os/posix/process.cpp:371	read in src/
-switch	env:BOF3X_FKEYS	launcher	yes		src/launcher/config.cpp:981 src/game/platform/function_keys_game.cpp:61 src/launcher/config.cpp:976	read in src/, set by the launcher
+switch	env:BOF3X_FFMPEG	env	yes		src/launcher/ui/page_sources.cpp:93 src/launcher/ui/page_sources.cpp:113 src/launcher/ui/prepare.cpp:304 src/launcher/ui/tool_run.cpp:523	read in src/
+switch	env:BOF3X_FILTER	launcher	yes		src/launcher/config.cpp:938 src/game/platform/d3d.cpp:860 src/game/platform/d3d.cpp:3963 src/hook/input_script.cpp:1226 src/launcher/config.cpp:936 src/launcher/config.cpp:2243 src/render/live_look.cpp:56	read in src/, set by the launcher
+switch	env:BOF3X_FIXED_BASE_EXEC	env	yes		src/os/posix/process.cpp:517 src/os/posix/process.cpp:570	read in src/
+switch	env:BOF3X_FKEYS	launcher	yes		src/launcher/config.cpp:1066 src/game/platform/function_keys_game.cpp:61 src/launcher/config.cpp:1061	read in src/, set by the launcher
 switch	env:BOF3X_FMV_SHOT_DIR	env	yes		src/game/battle/battle_menu_win.cpp:1098	read in src/
 switch	env:BOF3X_FO_ONLY	env	yes		src/game/field/field_o_fuzz.cpp:531	read in src/
 switch	env:BOF3X_FO_ROUNDS	env	yes		src/game/field/field_o_fuzz.cpp:548	read in src/
-switch	env:BOF3X_FPS_LOG	env	yes		src/game/platform/magic_080.cpp:672	read in src/
-switch	env:BOF3X_FRAME_MS	env	yes		src/game/platform/magic_080.cpp:665 src/hook/wav_dump.cpp:714	read in src/
-switch	env:BOF3X_FRAMEHASH	env	yes		src/render/render_shim.cpp:353	read in src/
+switch	env:BOF3X_FPS_LOG	env	yes		src/game/platform/magic_080.cpp:693 src/render/render_common.cpp:127	read in src/
+switch	env:BOF3X_FRAME_MS	env	yes		src/game/platform/magic_080.cpp:686 src/hook/wav_dump.cpp:714	read in src/
+switch	env:BOF3X_FRAMEHASH	env	yes		src/render/render_shim.cpp:354	read in src/
 switch	env:BOF3X_FS_RUN	env	yes		src/game/shop/field_s_fuzz.cpp:563	read in src/
 switch	env:BOF3X_GAPWATCH	env	yes		src/hook/gapwatch.cpp:674 src/hook/gapwatch.cpp:841 src/hook/snapshot.cpp:3008 src/hook/windows_only.cpp:53 src/hook/write_watch.cpp:193	read in src/
 switch	env:BOF3X_GAPWATCH_BUDGET	env	yes		src/hook/gapwatch.cpp:866	read in src/
 switch	env:BOF3X_GAPWATCH_CLASSES	env	yes		src/hook/gapwatch.cpp:853	read in src/
 switch	env:BOF3X_GAPWATCH_DR	env	yes		src/hook/gapwatch.cpp:900	read in src/
 switch	env:BOF3X_GAPWATCH_PIN	env	yes		src/hook/gapwatch.cpp:905	read in src/
-switch	env:BOF3X_HANDOFF	env	yes		src/hook/android_start.cpp:162 src/hook/exe_host.cpp:731 src/hook/exe_host.cpp:739 src/hook/exe_host_posix.cpp:802 src/hook/exe_host_posix.cpp:810	read in src/
-switch	env:BOF3X_HOME	env	yes		src/common/home.cpp:41 src/hook/android_start.cpp:156 src/hook/android_start.cpp:326 src/hook/log.cpp:221	read in src/
+switch	env:BOF3X_HANDOFF	env	yes		src/hook/android_start.cpp:162 src/hook/exe_host.cpp:731 src/hook/exe_host.cpp:739 src/hook/exe_host_posix.cpp:1007 src/hook/exe_host_posix.cpp:1015	read in src/
+switch	env:BOF3X_HOME	env	yes		src/common/home.cpp:78 src/hook/android_start.cpp:156 src/hook/android_start.cpp:326 src/hook/log.cpp:224	read in src/
 switch	env:BOF3X_ICON_REF	env	yes		src/hook/exe_icon.cpp:286 src/hook/exe_icon_sdl.cpp:284	read in src/
-switch	env:BOF3X_ICON_VRAM	env	yes		src/hook/exe_host.cpp:862 src/hook/exe_host_posix.cpp:944 src/hook/exe_icon.cpp:284 src/hook/exe_icon_sdl.cpp:282	read in src/
-switch	env:BOF3X_IMAGEBASE	env	yes		src/hook/android_start.cpp:157 src/hook/exe_window_win32.cpp:80 src/hook/host.cpp:91 src/launcher/launcher.cpp:289 src/launcher/ui/main.cpp:998	read in src/
-switch	env:BOF3X_INPUT	env	yes		src/game/crt_rest.cpp:631 src/game/menu/config_pages.cpp:526 src/game/platform/function_keys_game.cpp:63 src/hook/dllmain.cpp:65 src/hook/draw_order.cpp:216 src/hook/exe_host.cpp:843 src/hook/exe_host_posix.cpp:916 src/hook/exe_host_posix.cpp:920 src/hook/gapwatch.cpp:873 src/hook/input_script.cpp:1361 src/hook/wav_dump.cpp:696	read in src/
-switch	env:BOF3X_INTERP	launcher	yes		src/launcher/config.cpp:916 src/launcher/config.cpp:915 src/launcher/config.cpp:2161 src/render/interp.cpp:195	read in src/, set by the launcher
-switch	env:BOF3X_INTERP_DEBUG	env	yes		src/render/render_shim.cpp:1306	read in src/
-switch	env:BOF3X_INTERP_DUMP	env	yes		src/game/platform/magic_080.cpp:200	read in src/
-switch	env:BOF3X_INTERP_DUMP_EVERY	env	yes		src/game/platform/magic_080.cpp:203	read in src/
+switch	env:BOF3X_ICON_VRAM	env	yes		src/hook/exe_host.cpp:862 src/hook/exe_host_posix.cpp:1149 src/hook/exe_icon.cpp:284 src/hook/exe_icon_sdl.cpp:282	read in src/
+switch	env:BOF3X_IMAGEBASE	env	yes		src/hook/android_start.cpp:157 src/hook/exe_window_win32.cpp:80 src/hook/host.cpp:91 src/launcher/launcher.cpp:289 src/launcher/ui/main.cpp:1020	read in src/
+switch	env:BOF3X_INPUT	env	yes		src/game/crt_rest.cpp:631 src/game/menu/config_pages.cpp:560 src/game/platform/function_keys_game.cpp:63 src/hook/dllmain.cpp:65 src/hook/draw_order.cpp:216 src/hook/exe_host.cpp:843 src/hook/exe_host_posix.cpp:1121 src/hook/exe_host_posix.cpp:1125 src/hook/gapwatch.cpp:873 src/hook/input_script.cpp:1362 src/hook/wav_dump.cpp:696	read in src/
+switch	env:BOF3X_INTERP	launcher	yes		src/launcher/config.cpp:985 src/launcher/config.cpp:984 src/launcher/config.cpp:2248 src/render/interp.cpp:195	read in src/, set by the launcher
+switch	env:BOF3X_INTERP_DEBUG	env	yes		src/render/render_shim.cpp:1307	read in src/
+switch	env:BOF3X_INTERP_DUMP	env	yes		src/game/platform/magic_080.cpp:201	read in src/
+switch	env:BOF3X_INTERP_DUMP_EVERY	env	yes		src/game/platform/magic_080.cpp:204	read in src/
 switch	env:BOF3X_INTERP_IDENT	env	yes		src/render/interp.cpp:223	read in src/
 switch	env:BOF3X_INTERP_ITEMS	env	yes		src/render/interp.cpp:234	read in src/
-switch	env:BOF3X_INTERP_MAX	env	yes		src/render/render_shim.cpp:1292	read in src/
-switch	env:BOF3X_INTERP_STATS	env	yes		src/render/render_shim.cpp:478	read in src/
-switch	env:BOF3X_KEYS	launcher	yes		src/launcher/config.cpp:993 src/game/platform/d_input.cpp:246 src/launcher/config.cpp:990	read in src/, set by the launcher
-switch	env:BOF3X_LANG	launcher	yes		src/launcher/config.cpp:670 src/game/battle/dat_load.cpp:893 src/game/text/lang_layout.cpp:10 src/game/text/lang_layout.cpp:21 src/game/text/lang_layout.cpp:28 src/hook/input_script.cpp:1225 src/launcher/config.cpp:666 src/launcher/config.cpp:743 src/launcher/config.cpp:1404 src/launcher/config.cpp:2031 src/launcher/config.cpp:2156 src/launcher/config.cpp:2447	read in src/, set by the launcher
-switch	env:BOF3X_LATE_EVERY	env	yes		src/game/platform/magic_080.cpp:676	read in src/
-switch	env:BOF3X_LAUNCHER	env	yes		src/hook/android_start.cpp:161 src/hook/android_start.cpp:406 src/hook/exe_host.cpp:731 src/hook/exe_host_posix.cpp:798 src/hook/exe_host_posix.cpp:802 src/launcher/start.cpp:396 src/launcher/ui/page_achievements.cpp:99	read in src/
+switch	env:BOF3X_INTERP_MAX	env	yes		src/render/render_shim.cpp:1293	read in src/
+switch	env:BOF3X_INTERP_STATS	env	yes		src/render/render_shim.cpp:479	read in src/
+switch	env:BOF3X_KEYS	launcher	yes		src/launcher/config.cpp:1078 src/game/platform/d_input.cpp:250 src/launcher/config.cpp:1075	read in src/, set by the launcher
+switch	env:BOF3X_LANG	launcher	yes		src/launcher/config.cpp:731 src/game/battle/dat_load.cpp:893 src/game/text/lang_layout.cpp:10 src/game/text/lang_layout.cpp:21 src/game/text/lang_layout.cpp:28 src/hook/input_script.cpp:1225 src/launcher/config.cpp:727 src/launcher/config.cpp:808 src/launcher/config.cpp:1489 src/launcher/config.cpp:2116 src/launcher/config.cpp:2241 src/launcher/config.cpp:2535	read in src/, set by the launcher
+switch	env:BOF3X_LATE_EVERY	env	yes		src/game/platform/magic_080.cpp:697	read in src/
+switch	env:BOF3X_LAUNCHER	env	yes		src/hook/android_start.cpp:161 src/hook/android_start.cpp:406 src/hook/exe_host.cpp:731 src/hook/exe_host_posix.cpp:1003 src/hook/exe_host_posix.cpp:1007 src/launcher/start.cpp:396 src/launcher/ui/page_achievements.cpp:106	read in src/
 switch	env:BOF3X_LAYERING	env	yes		src/game/field/layering.cpp:856 src/hook/snapshot.cpp:531	read in src/
 switch	env:BOF3X_LAYERING_AHEAD	env	yes		src/game/field/layering.cpp:858	read in src/
 switch	env:BOF3X_LAYERING_FEET	env	yes		src/game/field/layering.cpp:864	read in src/
@@ -10371,40 +10374,41 @@ switch	env:BOF3X_LAYERING_OPAQUE	env	yes		src/game/field/layering.cpp:863	read i
 switch	env:BOF3X_LAYERING_RECORDS	env	yes		src/game/field/layering.cpp:861	read in src/
 switch	env:BOF3X_LAYERING_RISE	env	yes		src/game/field/layering.cpp:859	read in src/
 switch	env:BOF3X_LAYERING_SPRITEBOX	env	yes		src/game/field/layering.cpp:862	read in src/
-switch	env:BOF3X_LEARN	launcher	yes		src/launcher/config.cpp:969 src/game/achievements/achievements.cpp:118 src/game/core/cheats.cpp:173 src/game/core/cheats.cpp:179 src/launcher/config.cpp:968 src/launcher/config.cpp:2164	read in src/, set by the launcher
+switch	env:BOF3X_LEARN	launcher	yes		src/launcher/config.cpp:1054 src/game/achievements/achievements.cpp:121 src/game/core/cheats.cpp:205 src/game/core/cheats.cpp:211 src/launcher/config.cpp:1053 src/launcher/config.cpp:2252	read in src/, set by the launcher
 switch	env:BOF3X_LINES	env	yes		src/game/platform/d3d_lines.cpp:117	read in src/
-switch	env:BOF3X_LOG_PATHS	env	yes		src/hook/log.cpp:76 src/launcher/ui/main.cpp:788 src/launcher/ui/prepare.cpp:161	read in src/
+switch	env:BOF3X_LOG_PATHS	env	yes		src/hook/log.cpp:79 src/launcher/ui/main.cpp:802 src/launcher/ui/prepare.cpp:161	read in src/
 switch	env:BOF3X_MIX_PCM	env	yes		src/audio/sound_sdl.cpp:452	read in src/
-switch	env:BOF3X_MP3	env	yes		src/audio/mp3.cpp:645 src/hook/exe_host.cpp:106 src/hook/exe_host_posix.cpp:281 src/launcher/launcher.cpp:77 src/launcher/ui/main.cpp:273	read in src/
+switch	env:BOF3X_MP3	env	yes		src/audio/mp3.cpp:645 src/hook/exe_host.cpp:106 src/hook/exe_host_posix.cpp:425 src/launcher/launcher.cpp:77 src/launcher/ui/main.cpp:273	read in src/
 switch	env:BOF3X_MP3=original	hosted-only	costly		src/hook/exe_host.cpp:106 src/launcher/launcher.cpp:77	refused by bof3x.exe
-switch	env:BOF3X_MP3_COMPARE	hosted-only	costly		src/hook/exe_host.cpp:113 src/launcher/launcher.cpp:74 src/audio/mp3.cpp:670 src/hook/exe_host_posix.cpp:284 src/launcher/ui/main.cpp:270	read in src/, refused by bof3x.exe
+switch	env:BOF3X_MP3_COMPARE	hosted-only	costly		src/hook/exe_host.cpp:113 src/launcher/launcher.cpp:74 src/audio/mp3.cpp:670 src/hook/exe_host_posix.cpp:428 src/launcher/ui/main.cpp:270	read in src/, refused by bof3x.exe
 switch	env:BOF3X_MP3_DUMP	env	yes		src/audio/mp3.cpp:548	read in src/
 switch	env:BOF3X_MP3_DUMP_FILES	env	yes		src/audio/mp3.cpp:549	read in src/
-switch	env:BOF3X_MUSIC	launcher	yes		src/launcher/config.cpp:867 src/game/platform/music_seq.cpp:1457 src/launcher/config.cpp:864 src/launcher/config.cpp:2158 src/launcher/config.cpp:2285	read in src/, set by the launcher
+switch	env:BOF3X_MUSIC	launcher	yes		src/launcher/config.cpp:932 src/game/platform/music_seq.cpp:1457 src/launcher/config.cpp:929 src/launcher/config.cpp:2243 src/launcher/config.cpp:2373	read in src/, set by the launcher
 switch	env:BOF3X_MUSIC_LOG	env	yes		src/audio/sound_sdl.cpp:255 src/game/platform/sound_ours.cpp:80	read in src/
 switch	env:BOF3X_MUSIC_LOOPS	env	yes		src/game/platform/music_loops.cpp:36	read in src/
 switch	env:BOF3X_MUSIC_META	env	yes		src/audio/sound_sdl.cpp:267	read in src/
 switch	env:BOF3X_MUSIC_THREAD	env	yes		src/game/platform/music_seq.cpp:1437	read in src/
 switch	env:BOF3X_MW_TRACE	env	yes		src/game/menu/menu_windows_fuzz.cpp:985	read in src/
-switch	env:BOF3X_NO_FAIL	launcher	yes		src/launcher/config.cpp:967 src/game/achievements/achievements.cpp:117 src/game/core/cheats.cpp:169 src/launcher/config.cpp:966 src/launcher/config.cpp:2164	read in src/, set by the launcher
+switch	env:BOF3X_NO_FAIL	launcher	yes		src/launcher/config.cpp:1046 src/game/achievements/achievements.cpp:117 src/game/core/cheats.cpp:191 src/launcher/config.cpp:1045 src/launcher/config.cpp:2251	read in src/, set by the launcher
 switch	env:BOF3X_NOTICE_SHOTS	env	yes		src/game/notice/notice.cpp:219	read in src/
 switch	env:BOF3X_NOTICE_TEST	env	yes		src/game/notice/notice.cpp:227	read in src/
 switch	env:BOF3X_NOTICE_TEST_PICTURES	env	yes		src/game/notice/notice.cpp:234	read in src/
-switch	env:BOF3X_NOTICES	launcher	yes		src/launcher/config.cpp:877 src/game/notice/notice.cpp:208 src/launcher/config.cpp:876 src/launcher/config.cpp:2168	read in src/, set by the launcher
-switch	env:BOF3X_OFF	launcher	yes		src/launcher/config.cpp:817 src/hook/behaviour.cpp:102 src/hook/detour.cpp:65 src/hook/detour.cpp:121 src/hook/detour.cpp:433 src/hook/snapshot.cpp:524 src/launcher/config.cpp:816 src/launcher/config.cpp:826 src/launcher/config.cpp:828 src/launcher/config.cpp:845 src/launcher/config.cpp:2157	read in src/, set by the launcher
-switch	env:BOF3X_ON	launcher	yes		src/launcher/config.cpp:833 src/hook/behaviour.cpp:99 src/hook/snapshot.cpp:526 src/launcher/config.cpp:824 src/launcher/config.cpp:845 src/launcher/config.cpp:2157	read in src/, set by the launcher
-switch	env:BOF3X_OPT	launcher	yes		src/launcher/config.cpp:793 src/game/achievements/achievements.cpp:138 src/game/battle/dat_load.cpp:638 src/hook/exe_image.cpp:1083 src/hook/snapshot.cpp:528 src/launcher/config.cpp:741 src/launcher/config.cpp:866 src/launcher/config.cpp:2156 src/launcher/config.cpp:2247 src/launcher/config.cpp:2261	read in src/, set by the launcher
-switch	env:BOF3X_ORIGINAL	hosted-only	costly		src/hook/exe_host.cpp:99 src/launcher/launcher.cpp:74 src/hook/detour.cpp:50 src/hook/detour.cpp:121 src/hook/detour.cpp:433 src/hook/detour.cpp:463 src/hook/exe_host_posix.cpp:274 src/hook/snapshot.cpp:525 src/launcher/ui/main.cpp:270	read in src/, refused by bof3x.exe
-switch	env:BOF3X_PAD	launcher	yes		src/launcher/config.cpp:1002 src/game/platform/d_input.cpp:220 src/game/platform/pad_read.cpp:101 src/launcher/config.cpp:999	read in src/, set by the launcher
-switch	env:BOF3X_PAD_LAYOUT	env	yes		src/game/platform/d_input.cpp:203 src/game/platform/pad_read.cpp:84	read in src/
+switch	env:BOF3X_NOTICES	launcher	yes		src/launcher/config.cpp:942 src/game/notice/notice.cpp:208 src/launcher/config.cpp:941 src/launcher/config.cpp:2256	read in src/, set by the launcher
+switch	env:BOF3X_OFF	launcher	yes		src/launcher/config.cpp:882 src/hook/behaviour.cpp:102 src/hook/detour.cpp:65 src/hook/detour.cpp:121 src/hook/detour.cpp:433 src/hook/snapshot.cpp:524 src/launcher/config.cpp:881 src/launcher/config.cpp:891 src/launcher/config.cpp:893 src/launcher/config.cpp:910 src/launcher/config.cpp:2242	read in src/, set by the launcher
+switch	env:BOF3X_ON	launcher	yes		src/launcher/config.cpp:898 src/hook/behaviour.cpp:99 src/hook/snapshot.cpp:526 src/launcher/config.cpp:889 src/launcher/config.cpp:910 src/launcher/config.cpp:2242	read in src/, set by the launcher
+switch	env:BOF3X_OPT	launcher	yes		src/launcher/config.cpp:858 src/game/achievements/achievements.cpp:141 src/game/battle/dat_load.cpp:638 src/hook/exe_image.cpp:1083 src/hook/snapshot.cpp:528 src/launcher/config.cpp:806 src/launcher/config.cpp:931 src/launcher/config.cpp:2241 src/launcher/config.cpp:2335 src/launcher/config.cpp:2349	read in src/, set by the launcher
+switch	env:BOF3X_ORIGINAL	hosted-only	costly		src/hook/exe_host.cpp:99 src/launcher/launcher.cpp:74 src/hook/detour.cpp:50 src/hook/detour.cpp:121 src/hook/detour.cpp:433 src/hook/detour.cpp:463 src/hook/exe_host_posix.cpp:418 src/hook/snapshot.cpp:525 src/launcher/ui/main.cpp:270	read in src/, refused by bof3x.exe
+switch	env:BOF3X_PAD	launcher	yes		src/launcher/config.cpp:1087 src/game/platform/d_input.cpp:224 src/game/platform/pad_read.cpp:101 src/launcher/config.cpp:1084	read in src/, set by the launcher
+switch	env:BOF3X_PAD_LAYOUT	env	yes		src/game/platform/d_input.cpp:207 src/game/platform/pad_read.cpp:84	read in src/
 switch	env:BOF3X_PILLARBOX	env	yes		src/game/platform/pillarbox.cpp:275	read in src/
-switch	env:BOF3X_PIXEL_OFFSET	env	yes		src/render/render_d3d11.cpp:376 src/render/render_sdlgpu.cpp:1810	read in src/
+switch	env:BOF3X_PIXEL_OFFSET	env	yes		src/render/render_d3d11.cpp:376 src/render/render_sdlgpu.cpp:1945	read in src/
 switch	env:BOF3X_PM_ONLY	env	yes		src/game/core/mode_rest_fuzz.cpp:272	read in src/
 switch	env:BOF3X_POSELOG	env	yes		src/game/core/title.cpp:1977 src/game/field/sprite.cpp:250 src/game/platform/d3d_draw.cpp:115	read in src/
-switch	env:BOF3X_PRESENT	launcher	yes		src/launcher/config.cpp:883 src/launcher/config.cpp:882 src/launcher/config.cpp:2159 src/render/live_look.cpp:56 src/render/render_common.cpp:112	read in src/, set by the launcher
-switch	env:BOF3X_PRESET	env	yes		src/game/battle/dat_load.cpp:904 src/launcher/config.cpp:2397 src/launcher/config.cpp:2458	read in src/
-switch	env:BOF3X_PSP	launcher	yes		src/launcher/config.cpp:811 src/game/core/psp_code.cpp:52 src/game/core/psp_code.cpp:148 src/launcher/config.cpp:810 src/launcher/config.cpp:2157 src/launcher/config.cpp:2247 src/launcher/config.cpp:2262	read in src/, set by the launcher
-switch	env:BOF3X_PYTHON	env	yes		src/launcher/ui/tool_run.cpp:129	read in src/
+switch	env:BOF3X_PRESENT	launcher	yes		src/launcher/config.cpp:948 src/launcher/config.cpp:947 src/launcher/config.cpp:2244 src/render/live_look.cpp:56 src/render/render_common.cpp:112	read in src/, set by the launcher
+switch	env:BOF3X_PRESENT_MODE	launcher	yes		src/launcher/config.cpp:1017 src/launcher/config.cpp:1015 src/launcher/config.cpp:2247 src/render/render_backend.cpp:44	read in src/, set by the launcher
+switch	env:BOF3X_PRESET	env	yes		src/game/battle/dat_load.cpp:904 src/launcher/config.cpp:2485 src/launcher/config.cpp:2546	read in src/
+switch	env:BOF3X_PSP	launcher	yes		src/launcher/config.cpp:876 src/game/core/psp_code.cpp:52 src/game/core/psp_code.cpp:148 src/launcher/config.cpp:875 src/launcher/config.cpp:2242 src/launcher/config.cpp:2335 src/launcher/config.cpp:2350	read in src/, set by the launcher
+switch	env:BOF3X_PYTHON	env	yes		src/launcher/ui/tool_run.cpp:183	read in src/
 switch	env:BOF3X_QSPORTABLE	env	yes		src/hook/snapshot.cpp:1829	read in src/
 switch	env:BOF3X_QSWORDS	env	yes		src/hook/snapshot.cpp:960	read in src/
 switch	env:BOF3X_R0A_ONLY	env	yes		src/game/field/rest_0a_fuzz.cpp:325	read in src/
@@ -10439,33 +10443,34 @@ switch	env:BOF3X_R4D_ONLY	env	yes		src/game/community/rest_4d_fuzz.cpp:969 src/g
 switch	env:BOF3X_R4E_ONLY	env	yes		src/game/community/rest_4e_fuzz.cpp:480	read in src/
 switch	env:BOF3X_R4F_ONLY	env	yes		src/game/effect/rest_4f_fuzz.cpp:632	read in src/
 switch	env:BOF3X_R4F_ROUNDS	env	yes		src/game/effect/rest_4f_fuzz.cpp:644	read in src/
-switch	env:BOF3X_RA_ACCOUNT	env	yes		src/game/achievements/achievements.cpp:576 src/game/achievements/achievements.cpp:582 src/hook/log.cpp:211 src/launcher/ui/page_achievements.cpp:100	read in src/
-switch	env:BOF3X_RA_DIR	launcher	yes		src/launcher/config.cpp:704 src/game/achievements/achievements.cpp:475 src/launcher/ui/page_achievements.cpp:101	read in src/, set by the launcher
-switch	env:BOF3X_RA_DISC	env	yes		src/game/achievements/achievements.cpp:491 src/launcher/config.cpp:702	read in src/
-switch	env:BOF3X_RA_HASH	launcher	yes		src/launcher/config.cpp:703 src/game/achievements/achievements.cpp:489 src/launcher/config.cpp:702	read in src/, set by the launcher
-switch	env:BOF3X_RANKED	launcher	yes		src/launcher/config.cpp:728 src/game/achievements/achievements.cpp:656 src/launcher/config.cpp:727 src/launcher/config.cpp:2167	read in src/, set by the launcher
-switch	env:BOF3X_RECORD	env	yes		src/game/crt_rest.cpp:632 src/game/menu/config_pages.cpp:526 src/game/platform/function_keys_game.cpp:63 src/hook/input_script.cpp:1360	read in src/
-switch	env:BOF3X_RENDER_API	launcher	yes		src/launcher/config.cpp:928 src/launcher/config.cpp:923 src/launcher/config.cpp:2161 src/render/render_backend.cpp:32	read in src/, set by the launcher
+switch	env:BOF3X_RA_ACCOUNT	env	yes		src/game/achievements/achievements.cpp:583 src/game/achievements/achievements.cpp:589 src/hook/log.cpp:214 src/launcher/ui/page_achievements.cpp:107	read in src/
+switch	env:BOF3X_RA_DIR	launcher	yes		src/launcher/config.cpp:775 src/game/achievements/achievements.cpp:478 src/launcher/ui/page_achievements.cpp:108	read in src/, set by the launcher
+switch	env:BOF3X_RA_DISC	env	yes		src/game/achievements/achievements.cpp:497 src/launcher/config.cpp:773	read in src/
+switch	env:BOF3X_RA_HASH	launcher	yes		src/launcher/config.cpp:774 src/game/achievements/achievements.cpp:495 src/launcher/config.cpp:773	read in src/, set by the launcher
+switch	env:BOF3X_RANKED	launcher	yes		src/launcher/config.cpp:793 src/game/achievements/achievements.cpp:666 src/launcher/config.cpp:792 src/launcher/config.cpp:2255	read in src/, set by the launcher
+switch	env:BOF3X_RECORD	env	yes		src/game/crt_rest.cpp:632 src/game/menu/config_pages.cpp:560 src/game/platform/function_keys_game.cpp:63 src/hook/input_script.cpp:1361	read in src/
+switch	env:BOF3X_RENDER_API	launcher	yes		src/launcher/config.cpp:997 src/launcher/config.cpp:992 src/launcher/config.cpp:2248 src/render/render_backend.cpp:62	read in src/, set by the launcher
 switch	env:BOF3X_RESUME	env	yes		src/game/platform/music_seq.cpp:1049	read in src/
 switch	env:BOF3X_RINGOUT	env	yes		src/game/platform/sound_ours.cpp:419	read in src/
-switch	env:BOF3X_RUBY_KEY	launcher	yes		src/launcher/config.cpp:806 src/game/platform/function_keys_game.cpp:52 src/launcher/config.cpp:805 src/launcher/config.cpp:2157	read in src/, set by the launcher
-switch	env:BOF3X_SATPIXIE	launcher	yes		src/launcher/config.cpp:888 src/launcher/config.cpp:885 src/render/satpixie.cpp:281	read in src/, set by the launcher
-switch	env:BOF3X_SCALE	launcher	yes		src/launcher/config.cpp:947 src/game/platform/display_setup.cpp:88 src/launcher/config.cpp:945 src/launcher/config.cpp:2162	read in src/, set by the launcher
-switch	env:BOF3X_SDLGPU_DRIVER	launcher	yes		src/launcher/config.cpp:929 src/launcher/config.cpp:924 src/render/render_sdlgpu.cpp:1701 src/render/render_sdlgpu.cpp:1757	read in src/, set by the launcher
-switch	env:BOF3X_SDLGPU_STATS	env	yes		src/render/render_sdlgpu.cpp:1767	read in src/
-switch	env:BOF3X_SDLGPU_TEXEL	env	yes		src/render/render_sdlgpu.cpp:1769	read in src/
-switch	env:BOF3X_SELFTEST_ONLY	env	yes		src/audio/sound_sdl.cpp:1440 src/game/field/field_7.cpp:1548 src/game/menu/quick_menu.cpp:856 src/game/platform/sound_ours.cpp:1387 src/game/platform/x87_convert.cpp:228 src/game/solo/solo_rows.h:61 src/hook/behaviour.cpp:127 src/hook/bind.cpp:616 src/hook/dllmain.cpp:66 src/hook/dllmain.cpp:79 src/hook/exe_host.cpp:843 src/hook/exe_host.cpp:854 src/hook/exe_host_posix.cpp:916 src/hook/exe_host_posix.cpp:920 src/hook/exe_host_posix.cpp:932 src/hook/exe_image.cpp:644 src/hook/log.cpp:363 src/hook/log.cpp:366 src/hook/snapshot.cpp:3053 src/hook/statehash.cpp:622 src/launcher/start.cpp:103 src/render/gfx_snapshot.cpp:724	read in src/
-switch	env:BOF3X_SHADOW	hosted-only	costly		src/hook/exe_host.cpp:102 src/launcher/launcher.cpp:74 src/hook/detour.cpp:399 src/hook/exe_host_posix.cpp:277 src/launcher/ui/main.cpp:270	read in src/, refused by bof3x.exe
-switch	env:BOF3X_SHOT_DIR	env	yes		src/hook/input_script.cpp:1386	read in src/
-switch	env:BOF3X_SHOT_EVERY	env	yes		src/hook/input_script.cpp:1392	read in src/
-switch	env:BOF3X_SHOT_PICTURE	env	yes		src/render/render_d3d11.cpp:1015 src/render/render_sdlgpu.cpp:1774	read in src/
-switch	env:BOF3X_SHOT_WAIT	env	yes		src/hook/android_start.cpp:160 src/hook/input_script.cpp:1402	read in src/
+switch	env:BOF3X_RUBY_KEY	launcher	yes		src/launcher/config.cpp:871 src/game/platform/function_keys_game.cpp:52 src/launcher/config.cpp:870 src/launcher/config.cpp:2242	read in src/, set by the launcher
+switch	env:BOF3X_SATPIXIE	launcher	yes		src/launcher/config.cpp:953 src/launcher/config.cpp:950 src/render/satpixie.cpp:281	read in src/, set by the launcher
+switch	env:BOF3X_SCALE	launcher	yes		src/launcher/config.cpp:1025 src/game/platform/display_setup.cpp:88 src/launcher/config.cpp:1023 src/launcher/config.cpp:2249	read in src/, set by the launcher
+switch	env:BOF3X_SDLGPU_DRIVER	launcher	yes		src/launcher/config.cpp:999 src/launcher/config.cpp:993 src/launcher/config.cpp:1001 src/render/render_sdlgpu.cpp:1820 src/render/render_sdlgpu.cpp:1884	read in src/, set by the launcher
+switch	env:BOF3X_SDLGPU_MSL	env	yes		src/render/render_sdlgpu.cpp:706	read in src/
+switch	env:BOF3X_SDLGPU_STATS	env	yes		src/render/render_sdlgpu.cpp:1902	read in src/
+switch	env:BOF3X_SDLGPU_TEXEL	env	yes		src/render/render_sdlgpu.cpp:1904	read in src/
+switch	env:BOF3X_SELFTEST_ONLY	env	yes		src/audio/sound_sdl.cpp:1440 src/game/field/field_7.cpp:1548 src/game/menu/quick_menu.cpp:856 src/game/platform/sound_ours.cpp:1387 src/game/platform/x87_convert.cpp:228 src/game/solo/solo_rows.h:61 src/hook/behaviour.cpp:127 src/hook/bind.cpp:616 src/hook/dllmain.cpp:66 src/hook/dllmain.cpp:79 src/hook/exe_host.cpp:843 src/hook/exe_host.cpp:854 src/hook/exe_host_posix.cpp:1121 src/hook/exe_host_posix.cpp:1125 src/hook/exe_host_posix.cpp:1137 src/hook/exe_image.cpp:644 src/hook/log.cpp:375 src/hook/log.cpp:378 src/hook/snapshot.cpp:3053 src/hook/statehash.cpp:622 src/launcher/start.cpp:103 src/render/gfx_snapshot.cpp:724	read in src/
+switch	env:BOF3X_SHADOW	hosted-only	costly		src/hook/exe_host.cpp:102 src/launcher/launcher.cpp:74 src/hook/detour.cpp:399 src/hook/exe_host_posix.cpp:421 src/launcher/ui/main.cpp:270	read in src/, refused by bof3x.exe
+switch	env:BOF3X_SHOT_DIR	env	yes		src/hook/input_script.cpp:1387	read in src/
+switch	env:BOF3X_SHOT_EVERY	env	yes		src/hook/input_script.cpp:1393	read in src/
+switch	env:BOF3X_SHOT_PICTURE	env	yes		src/render/render_d3d11.cpp:1015 src/render/render_sdlgpu.cpp:1909	read in src/
+switch	env:BOF3X_SHOT_WAIT	env	yes		src/hook/android_start.cpp:160 src/hook/input_script.cpp:1403	read in src/
 switch	env:BOF3X_SIDE_DUP	env	yes		src/game/field/map_layers.cpp:128	read in src/
 switch	env:BOF3X_SIDE_ZERO	env	yes		src/game/field/map_layers.cpp:74	read in src/
 switch	env:BOF3X_SL_CONTROL	env	yes		src/game/platform/widescreen.cpp:272	read in src/
-switch	env:BOF3X_SNAP	launcher	yes		src/launcher/config.cpp:913 src/game/platform/display_setup.cpp:103 src/launcher/config.cpp:912 src/launcher/config.cpp:2160	read in src/, set by the launcher
-switch	env:BOF3X_SOLO	launcher	yes		src/launcher/config.cpp:846 src/game/solo/solo.cpp:199 src/hook/snapshot.cpp:527 src/launcher/config.cpp:844 src/launcher/config.cpp:2166	read in src/, set by the launcher
-switch	env:BOF3X_SPEED	env	yes		src/game/platform/magic_080.cpp:681 src/hook/wav_dump.cpp:722	read in src/
+switch	env:BOF3X_SNAP	launcher	yes		src/launcher/config.cpp:982 src/game/platform/display_setup.cpp:103 src/launcher/config.cpp:981 src/launcher/config.cpp:2246	read in src/, set by the launcher
+switch	env:BOF3X_SOLO	launcher	yes		src/launcher/config.cpp:911 src/game/solo/solo.cpp:199 src/hook/snapshot.cpp:527 src/launcher/config.cpp:909 src/launcher/config.cpp:2254	read in src/, set by the launcher
+switch	env:BOF3X_SPEED	env	yes		src/game/platform/magic_080.cpp:702 src/hook/wav_dump.cpp:722	read in src/
 switch	env:BOF3X_STACKWATCH	env	yes		src/hook/stackwatch_posix.cpp:59 src/hook/stackwatch_win32.cpp:331 src/hook/stackwatch_win32.cpp:333	read in src/
 switch	env:BOF3X_STALLWATCH	env	yes		src/hook/stallwatch.cpp:211	read in src/
 switch	env:BOF3X_STATEHASH	env	yes		src/hook/gapwatch.cpp:931 src/hook/statehash.cpp:624 src/hook/statehash.cpp:722	read in src/
@@ -10473,23 +10478,24 @@ switch	env:BOF3X_STATEHASH_DUMP	env	yes		src/hook/statehash.cpp:733	read in src/
 switch	env:BOF3X_STATEHASH_FOLD	env	yes		src/hook/statehash.cpp:635 src/hook/statehash.cpp:641	read in src/
 switch	env:BOF3X_STATEHASH_RAW	env	yes		src/hook/statehash.cpp:626	read in src/
 switch	env:BOF3X_STATEHASH_SKIP	env	yes		src/hook/statehash.cpp:728	read in src/
-switch	env:BOF3X_STEAL	launcher	yes		src/launcher/config.cpp:963 src/game/achievements/achievements.cpp:115 src/game/core/cheats.cpp:197 src/launcher/config.cpp:962 src/launcher/config.cpp:2163	read in src/, set by the launcher
+switch	env:BOF3X_STEAL	launcher	yes		src/launcher/config.cpp:1042 src/game/achievements/achievements.cpp:115 src/game/core/cheats.cpp:229 src/launcher/config.cpp:1041 src/launcher/config.cpp:2250	read in src/, set by the launcher
 switch	env:BOF3X_STPCENSUS	env	yes		src/hook/stp_census.cpp:128	read in src/
-switch	env:BOF3X_STPVIEW	env	yes		src/render/render_d3d11.cpp:1014 src/render/render_sdlgpu.cpp:1766	read in src/
+switch	env:BOF3X_STPVIEW	env	yes		src/render/render_d3d11.cpp:1014 src/render/render_sdlgpu.cpp:1901	read in src/
 switch	env:BOF3X_SWAP	env	yes		src/render/render_d3d11.cpp:1000	read in src/
 switch	env:BOF3X_TASKCENSUS	env	yes		src/hook/task_census.cpp:153	read in src/
 switch	env:BOF3X_TASKGUARD	env	yes		src/hook/task_guard.cpp:105	read in src/
 switch	env:BOF3X_TEXPAGELOG	env	yes		src/game/platform/d3d.cpp:2467	read in src/
-switch	env:BOF3X_TEXT_SPEED	launcher	yes		src/launcher/config.cpp:892 src/game/text/msgbox.cpp:778 src/launcher/config.cpp:891 src/launcher/config.cpp:2159	read in src/, set by the launcher
+switch	env:BOF3X_TEXT_SPEED	launcher	yes		src/launcher/config.cpp:957 src/game/text/msgbox.cpp:800 src/launcher/config.cpp:956 src/launcher/config.cpp:2244	read in src/, set by the launcher
 switch	env:BOF3X_TEXTLOG	env	yes		src/game/text/text_draw.cpp:261	read in src/
 switch	env:BOF3X_TICK_BASE	env	yes		src/game/platform/game_clock.cpp:79	read in src/
+switch	env:BOF3X_TIDE	launcher	yes		src/launcher/config.cpp:1050 src/game/achievements/achievements.cpp:119 src/game/core/cheats.cpp:198 src/launcher/config.cpp:1049 src/launcher/config.cpp:2251	read in src/, set by the launcher
 switch	env:BOF3X_TILE1	env	yes		src/game/platform/d3d.cpp:3916	read in src/
-switch	env:BOF3X_UNLEARNED_BLUE	launcher	yes		src/launcher/config.cpp:902 src/game/achievements/achievements.cpp:133 src/game/battle/battle_action.cpp:2289 src/launcher/config.cpp:901 src/launcher/config.cpp:2160	read in src/, set by the launcher
-switch	env:BOF3X_VSYNC	env	yes		src/game/platform/d3d.cpp:867 src/render/render_d3d11.cpp:1381 src/render/render_sdlgpu.cpp:2018	read in src/
+switch	env:BOF3X_UNLEARNED_BLUE	launcher	yes		src/launcher/config.cpp:971 src/game/achievements/achievements.cpp:136 src/game/battle/battle_action.cpp:2289 src/launcher/config.cpp:970 src/launcher/config.cpp:2246	read in src/, set by the launcher
+switch	env:BOF3X_VSYNC	env	yes		src/launcher/config.cpp:1015 src/render/render_backend.cpp:52	read in src/
 switch	env:BOF3X_WAIT	env	yes		src/launcher/start.cpp:106	read in src/
 switch	env:BOF3X_WAV_DIR	env	yes		src/hook/wav_dump.cpp:684	read in src/
 switch	env:BOF3X_WAV_LABEL	env	yes		src/hook/wav_dump.cpp:691	read in src/
-switch	env:BOF3X_WIDE	launcher	yes		src/launcher/config.cpp:942 src/game/platform/widescreen.cpp:391 src/launcher/config.cpp:941 src/launcher/config.cpp:2160 src/launcher/config.cpp:2234	read in src/, set by the launcher
+switch	env:BOF3X_WIDE	launcher	yes		src/launcher/config.cpp:1020 src/game/platform/widescreen.cpp:391 src/launcher/config.cpp:1019 src/launcher/config.cpp:2246 src/launcher/config.cpp:2322	read in src/, set by the launcher
 switch	env:BOF3X_WIDE_HIDE	env	yes		src/game/field/wide_staging.cpp:1243	read in src/
 switch	env:BOF3X_WIDE_INSET	env	yes		src/game/platform/widescreen.cpp:502	read in src/
 switch	env:BOF3X_WIDE_RING	env	yes		src/game/field/map_rim.cpp:684	read in src/
@@ -10507,53 +10513,60 @@ switch	env:BOF3X_X3F_ROUNDS	env	yes		src/game/effect/effect_x3f_fuzz.cpp:255	rea
 switch	env:BOF3X_X87C_ONLY	env	yes		src/game/effect/effect_x87c_fuzz.cpp:445	read in src/
 switch	env:BOF3X_X87C_ROUNDS	env	yes		src/game/effect/effect_x87c_fuzz.cpp:453	read in src/
 switch	env:BOF3X_X87CW	env	yes		src/game/platform/gte.cpp:311 src/game/platform/gte.cpp:345 src/game/platform/gte.cpp:932	read in src/
-switch	env:BOF3X_ZENNY	launcher	yes		src/launcher/config.cpp:961 src/game/achievements/achievements.cpp:114 src/game/core/cheats.cpp:163 src/launcher/config.cpp:960 src/launcher/config.cpp:2162	read in src/, set by the launcher
-switch	ini:achievements	launcher	yes		src/launcher/config.cpp:334	ini key
-switch	ini:android_bars	launcher	yes		src/launcher/config.cpp:295	ini key -> BOF3X_ANDROID_BARS
-switch	ini:api	launcher	yes		src/launcher/config.cpp:305	ini key
-switch	ini:background	launcher	yes		src/launcher/config.cpp:252	ini key -> BOF3X_BACKGROUND
-switch	ini:cache	launcher	yes		src/launcher/config.cpp:233	ini key -> BOF3X_CACHE
-switch	ini:cheat.enemy_info	launcher	yes		src/launcher/config.cpp:325	ini key
-switch	ini:cheat.exp	launcher	yes		src/launcher/config.cpp:313	ini key
-switch	ini:cheat.faerie	launcher	yes		src/launcher/config.cpp:313	ini key
-switch	ini:cheat.learn	launcher	yes		src/launcher/config.cpp:331	ini key
-switch	ini:cheat.no_fail	launcher	yes		src/launcher/config.cpp:328	ini key
-switch	ini:cheat.steal	launcher	yes		src/launcher/config.cpp:322	ini key
-switch	ini:cheat.zenny	launcher	yes		src/launcher/config.cpp:313	ini key
-switch	ini:desert_faerie	launcher	yes		src/launcher/config.cpp:291	ini key -> BOF3X_DESERT_FAERIE
-switch	ini:display	launcher	yes		src/launcher/config.cpp:243	ini key
-switch	ini:ffmpeg	launcher	yes		src/launcher/config.cpp:235	ini key
-switch	ini:filter	launcher	yes		src/launcher/config.cpp:240	ini key -> BOF3X_FILTER
-switch	ini:fkey.	launcher	yes		src/launcher/config.cpp:358	ini key
-switch	ini:fpad.	launcher	yes		src/launcher/config.cpp:358	ini key
-switch	ini:interp	launcher	yes		src/launcher/config.cpp:302	ini key -> BOF3X_INTERP
-switch	ini:key.	launcher	yes		src/launcher/config.cpp:354	ini key -> BOF3X_KEYS
-switch	ini:language	launcher	yes		src/launcher/config.cpp:183	ini key -> BOF3X_ACHIEVEMENTS,BOF3X_LANG
-switch	ini:mods_off	launcher	yes		src/launcher/config.cpp:223	ini key -> BOF3X_OPT
-switch	ini:music	launcher	yes		src/launcher/config.cpp:237	ini key -> BOF3X_MUSIC
-switch	ini:notices	launcher	yes		src/launcher/config.cpp:350	ini key -> BOF3X_NOTICES
-switch	ini:off	launcher	yes		src/launcher/config.cpp:217	ini key -> BOF3X_OFF,BOF3X_ON
-switch	ini:on	launcher	yes		src/launcher/config.cpp:219	ini key -> BOF3X_ON
-switch	ini:opt	launcher	yes		src/launcher/config.cpp:210	ini key -> BOF3X_MUSIC,BOF3X_OPT
-switch	ini:pad.	launcher	yes		src/launcher/config.cpp:366	ini key -> BOF3X_PAD
-switch	ini:preset	launcher	yes		src/launcher/config.cpp:225	ini key
-switch	ini:psp	launcher	yes		src/launcher/config.cpp:215	ini key -> BOF3X_PSP
-switch	ini:ranked	launcher	yes		src/launcher/config.cpp:347	ini key
-switch	ini:renderer	launcher	yes		src/launcher/config.cpp:246	ini key
-switch	ini:ruby	launcher	yes		src/launcher/config.cpp:191	ini key -> BOF3X_OPT
-switch	ini:ruby_key	launcher	yes		src/launcher/config.cpp:194	ini key -> BOF3X_RUBY_KEY
-switch	ini:ruby_ui	launcher	yes		src/launcher/config.cpp:198	ini key
-switch	ini:satpixie.	launcher	yes		src/launcher/config.cpp:260	ini key -> BOF3X_SATPIXIE
-switch	ini:scale	launcher	yes		src/launcher/config.cpp:370	ini key -> BOF3X_SCALE
-switch	ini:screen	launcher	yes		src/launcher/config.cpp:255	ini key -> BOF3X_PRESENT,BOF3X_SATPIXIE
-switch	ini:second_rows	launcher	yes		src/launcher/config.cpp:204	ini key
-switch	ini:show_launcher	launcher	yes		src/launcher/config.cpp:249	ini key
-switch	ini:snap	launcher	yes		src/launcher/config.cpp:299	ini key -> BOF3X_SNAP
-switch	ini:solo.champion	launcher	yes		src/launcher/config.cpp:221	ini key -> BOF3X_SOLO
-switch	ini:text_speed	launcher	yes		src/launcher/config.cpp:285	ini key -> BOF3X_TEXT_SPEED
-switch	ini:unlearned_blue	launcher	yes		src/launcher/config.cpp:288	ini key -> BOF3X_UNLEARNED_BLUE
-switch	ini:wide	launcher	yes		src/launcher/config.cpp:308	ini key -> BOF3X_WIDE
-switch	lang	launcher	yes		src/launcher/config.cpp:183	the language box (ini:language -> BOF3X_LANG)
+switch	env:BOF3X_ZENNY	launcher	yes		src/launcher/config.cpp:1040 src/game/achievements/achievements.cpp:114 src/game/core/cheats.cpp:185 src/launcher/config.cpp:1039 src/launcher/config.cpp:2249	read in src/, set by the launcher
+switch	env:BOF3X_ZIG	launcher	yes		src/launcher/config.cpp:1048 src/game/achievements/achievements.cpp:118 src/game/core/cheats.cpp:195 src/launcher/config.cpp:1047 src/launcher/config.cpp:2251	read in src/, set by the launcher
+switch	ini:achievements	launcher	yes		src/launcher/config.cpp:361	ini key
+switch	ini:android_bars	launcher	yes		src/launcher/config.cpp:306	ini key -> BOF3X_ANDROID_BARS
+switch	ini:api	launcher	yes		src/launcher/config.cpp:316	ini key
+switch	ini:auto_text	launcher	yes		src/launcher/config.cpp:289	ini key -> BOF3X_AUTO_TEXT,BOF3X_AUTO_TEXT_SPEED
+switch	ini:auto_text_speed	launcher	yes		src/launcher/config.cpp:295	ini key -> BOF3X_AUTO_TEXT,BOF3X_AUTO_TEXT_SPEED
+switch	ini:background	launcher	yes		src/launcher/config.cpp:253	ini key -> BOF3X_BACKGROUND
+switch	ini:cache	launcher	yes		src/launcher/config.cpp:234	ini key -> BOF3X_CACHE
+switch	ini:cheat.enemy_info	launcher	yes		src/launcher/config.cpp:344	ini key
+switch	ini:cheat.engine	launcher	yes		src/launcher/config.cpp:355	ini key
+switch	ini:cheat.exp	launcher	yes		src/launcher/config.cpp:332	ini key
+switch	ini:cheat.faerie	launcher	yes		src/launcher/config.cpp:332	ini key
+switch	ini:cheat.learn	launcher	yes		src/launcher/config.cpp:358	ini key
+switch	ini:cheat.no_fail	launcher	yes		src/launcher/config.cpp:347	ini key
+switch	ini:cheat.steal	launcher	yes		src/launcher/config.cpp:341	ini key
+switch	ini:cheat.tide	launcher	yes		src/launcher/config.cpp:352	ini key
+switch	ini:cheat.zenny	launcher	yes		src/launcher/config.cpp:332	ini key
+switch	ini:cheat.zig	launcher	yes		src/launcher/config.cpp:349	ini key
+switch	ini:desert_faerie	launcher	yes		src/launcher/config.cpp:302	ini key -> BOF3X_DESERT_FAERIE
+switch	ini:display	launcher	yes		src/launcher/config.cpp:244	ini key
+switch	ini:ffmpeg	launcher	yes		src/launcher/config.cpp:236	ini key
+switch	ini:filter	launcher	yes		src/launcher/config.cpp:241	ini key -> BOF3X_FILTER
+switch	ini:fkey.	launcher	yes		src/launcher/config.cpp:386	ini key
+switch	ini:fpad.	launcher	yes		src/launcher/config.cpp:386	ini key
+switch	ini:interp	launcher	yes		src/launcher/config.cpp:313	ini key -> BOF3X_INTERP
+switch	ini:key.	launcher	yes		src/launcher/config.cpp:381	ini key -> BOF3X_KEYS
+switch	ini:language	launcher	yes		src/launcher/config.cpp:184	ini key -> BOF3X_ACHIEVEMENTS,BOF3X_LANG
+switch	ini:mods_off	launcher	yes		src/launcher/config.cpp:224	ini key -> BOF3X_OPT
+switch	ini:music	launcher	yes		src/launcher/config.cpp:238	ini key -> BOF3X_MUSIC
+switch	ini:notices	launcher	yes		src/launcher/config.cpp:377	ini key -> BOF3X_NOTICES
+switch	ini:off	launcher	yes		src/launcher/config.cpp:218	ini key -> BOF3X_OFF,BOF3X_ON
+switch	ini:on	launcher	yes		src/launcher/config.cpp:220	ini key -> BOF3X_ON
+switch	ini:opt	launcher	yes		src/launcher/config.cpp:211	ini key -> BOF3X_MUSIC,BOF3X_OPT
+switch	ini:pad.	launcher	yes		src/launcher/config.cpp:394	ini key -> BOF3X_PAD
+switch	ini:present	launcher	yes		src/launcher/config.cpp:323	ini key -> BOF3X_PRESENT_MODE
+switch	ini:preset	launcher	yes		src/launcher/config.cpp:226	ini key
+switch	ini:psp	launcher	yes		src/launcher/config.cpp:216	ini key -> BOF3X_PSP
+switch	ini:ranked	launcher	yes		src/launcher/config.cpp:374	ini key
+switch	ini:renderer	launcher	yes		src/launcher/config.cpp:247	ini key
+switch	ini:ruby	launcher	yes		src/launcher/config.cpp:192	ini key -> BOF3X_OPT
+switch	ini:ruby_key	launcher	yes		src/launcher/config.cpp:195	ini key -> BOF3X_RUBY_KEY
+switch	ini:ruby_ui	launcher	yes		src/launcher/config.cpp:199	ini key
+switch	ini:satpixie.	launcher	yes		src/launcher/config.cpp:261	ini key -> BOF3X_SATPIXIE
+switch	ini:scale	launcher	yes		src/launcher/config.cpp:398	ini key -> BOF3X_SCALE
+switch	ini:screen	launcher	yes		src/launcher/config.cpp:256	ini key -> BOF3X_PRESENT,BOF3X_SATPIXIE
+switch	ini:second_rows	launcher	yes		src/launcher/config.cpp:205	ini key
+switch	ini:show_launcher	launcher	yes		src/launcher/config.cpp:250	ini key
+switch	ini:snap	launcher	yes		src/launcher/config.cpp:310	ini key -> BOF3X_SNAP
+switch	ini:solo.champion	launcher	yes		src/launcher/config.cpp:222	ini key -> BOF3X_SOLO
+switch	ini:text_speed	launcher	yes		src/launcher/config.cpp:286	ini key -> BOF3X_TEXT_SPEED
+switch	ini:unlearned_blue	launcher	yes		src/launcher/config.cpp:299	ini key -> BOF3X_UNLEARNED_BLUE
+switch	ini:wide	launcher	yes		src/launcher/config.cpp:327	ini key -> BOF3X_WIDE
+switch	lang	launcher	yes		src/launcher/config.cpp:184	the language box (ini:language -> BOF3X_LANG)
 entry	DIV-0001					tier Intent; kind unparsed; Reversible? is 827 characters: read it by hand
 entry	DIV-0002	detour	costly	Save_WriteFile		tier Intent; kind detour
 entry	DIV-0003	detour	costly	File_OpenWrite		tier Intent; kind detour
@@ -10818,3 +10831,8 @@ entry	DIV-0261					tier Extension; kind unparsed
 entry	DIV-0262	launcher	yes	env:BOF3X_ACHIEVEMENTS, ini:achievements		tier Extension; kind launcher
 entry	DIV-0263					tier Sensible; kind unparsed
 entry	DIV-0264	code,launcher	yes	PsxSoundLevels, env:BOF3X_OFF, ini:off		tier Sensible; kind code
+entry	DIV-0265	launcher	yes	ini:auto_text		tier Extension; kind launcher
+entry	DIV-0266	launcher	yes	ini:present		tier Extension; kind launcher
+entry	DIV-0267	launcher	yes	env:BOF3X_ZIG		tier Extension; kind launcher
+entry	DIV-0268	launcher	yes	env:BOF3X_TIDE		tier Extension; kind launcher
+entry	DIV-0269	launcher	yes	env:BOF3X_ENGINE		tier Extension; kind launcher

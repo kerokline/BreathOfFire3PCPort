@@ -6,6 +6,7 @@
 
 #include "bof3/symbols.gen.h"
 #include "game/boss_harness.h"
+#include "game/cheats.h"
 #include "game/boss_se_callees.h"
 #include "game/move_script_bytes.h"
 #include "game/record_views.h"
@@ -104,10 +105,22 @@ extern "C" void __cdecl BossZig_Dispatch(void) { DispatchBossSe("BossZig_Dispatc
 // original 0x43BCB0: state 0. 0x939AD8's +0xFC = BossZig_Anims, +0xF4 =
 // BossZig_Hook, +0xF8 = BossZig_Sounds; Sprite_Current +8 = 3 and +1 = 2; a
 // tail jump to Sprite_ScriptTick.
+//
+// DIVERGENCE DIV-0267: under BOF3X_ZIG=1, in event battle 0x1B (the duel with
+// Beyd) Zig's HP is 1, and his attack, defense and agility, the working words and
+// their bases, 1. The turn order's jitter (-4..4) may put him below 0: the sort
+// is signed, so he is last then, not first.
 extern "C" unsigned char __cdecl BossZig_Enter(void) {
     StoreKind(AddressOf(BossZig_Anims), ::bof3::Code(bof3::addr::BossZig_Hook), AddressOf(BossZig_Sounds));
     rv::Current<records::BattleEnemy>()->layout = 3;
     rv::Current<records::BattleEnemy>()->state = 2;
+    if (Cheats_ZigOneHit() && EventBattle_Id == 0x1B) {
+        auto* const zig = rv::As<records::BattleEnemy>(Enemy());
+        zig->hp = 1;
+        zig->atk = zig->base_atk = 1;
+        zig->def = zig->base_def = 1;
+        zig->agi = zig->base_agi = 1;
+    }
     return BH_CALL(Sprite_ScriptTick)();
 }
 
@@ -196,4 +209,7 @@ void BossZig_Inject() {
     BOF3_INJECT(BossZig_Hook);
     BOF3_INJECT(BossZig_HookPick);
     BOF3_INJECT(BossZig_HookHit);
+    // DIV-0267: Capcom's state 0 would leave Zig as he is, and the cheat would do nothing.
+    if (Cheats_ZigOneHit() && !bof3::IsEnabled(bof3::addr::BossZig_Enter))
+        bof3::Fatal("BOF3X_ZIG=1 needs BossZig_Enter ours, and it is disabled");
 }

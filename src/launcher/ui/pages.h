@@ -60,6 +60,8 @@ struct Pages {
     bool satpixie_open = false;
     // Achievements' Configure...: the RetroAchievements account is shown in place of the tabs' page.
     bool retro_open = false;
+    // Cheats' Configure...: that group of cheats (page_cheats.cpp's kGroups) is shown in place of the tabs' page; -1: none.
+    int cheats_open = -1;
     // A Controls cell was used: the bind capture is shown in place of the tabs' page.
     bool capture_open = false;
     // The Sources page (stage P4) is shown in place of the title page or the
@@ -135,12 +137,12 @@ void MusicPage(Pages& p);
 void VersionsOpen(Pages& p);
 void VersionsApply(Pages& p);
 void VersionsPage(Pages& p);
-// Game Options, Cheats, three pages (page_cheats.cpp); grey while Pages::ranked_on.
+// Game Options, Cheats: the groups' rows, and the group that Pages::cheats_open
+// names (page_cheats.cpp); the cheats are grey while Pages::ranked_on.
 void CheatsOpen(Pages& p);
 void CheatsApply(Pages& p);
-void CheatsPage1(Pages& p);
-void CheatsPage2(Pages& p);
-void CheatsPage3(Pages& p);
+void CheatsPage(Pages& p);
+void CheatsGroupPage(Pages& p);
 // Game Options, Game Modes: the solo character (page_solo.cpp).
 void SoloOpen(Pages& p);
 void SoloApply(Pages& p);

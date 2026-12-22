@@ -2,6 +2,7 @@
 
 #include "launcher/suites.h"
 #include "common/home.h"
+#include "common/minigames.h"
 #include "hook/code_names.h"   // the behaviours block: the release's behaviours (docs/mods.md 11)
 #include "os/env.h"
 #include "os/file.h"
@@ -344,8 +345,16 @@ void ConfigLoad(const std::string& text, Config& cfg, std::string& error) {
             if (value == "0") cfg.cheats.enemy_info = false;
             else if (value == "1") cfg.cheats.enemy_info = true;
         } else if (key == "cheat.no_fail") {
-            if (value == "0") cfg.cheats.no_fail = false;
-            else if (value == "1") cfg.cheats.no_fail = true;
+            MinigamesParse(value, &cfg.cheats.no_fail);
+        } else if (key == "cheat.zig") {
+            if (value == "0") cfg.cheats.zig = false;
+            else if (value == "1") cfg.cheats.zig = true;
+        } else if (key == "cheat.tide") {
+            if (value == "0") cfg.cheats.tide = false;
+            else if (value == "1") cfg.cheats.tide = true;
+        } else if (key == "cheat.engine") {
+            if (value == "0") cfg.cheats.engine = false;
+            else if (value == "1") cfg.cheats.engine = true;
         } else if (key == "cheat.learn") {
             if (value == "0") cfg.cheats.learn = false;
             else if (value == "1") cfg.cheats.learn = true;
@@ -579,14 +588,21 @@ std::string ConfigText(const Config& cfg) {
     out += "# cheats (docs/cheats.md): EXP and zenny won in battle times 0..10, 1 the original's (DIV-0045);\r\n";
     out += "# steal 1 makes Pilfer and Steal take an item whenever the enemy carries one (DIV-0046);\r\n";
     out += "# enemy_info 1 shows every enemy's HP gauge and Identify stats, bosses too (DIV-0187);\r\n";
-    out += "# no_fail 1: every minigame ends in a win, and a minigame with a score gives its best prize (DIV-0188);\r\n";
+    out += "# no_fail: the minigames that always end in a win, with the best prize, from rope,valve,chop,well,shisu;\r\n";
+    out += "# 1 is all of them, 0 is none (DIV-0188);\r\n";
+    out += "# zig 1: Zig has 1 HP, attack, defense and agility when Beyd fights him (DIV-0267);\r\n";
+    out += "# tide 1: the race against the tides has no time limit (DIV-0268);\r\n";
+    out += "# engine 1: the ship's engine never overheats (DIV-0269);\r\n";
     out += "# learn 1: a member that watches an enemy always learns the skill the enemy uses (DIV-0226);\r\n";
     out += "# faerie 0..10: the faerie village counts each battle that many times, 1 the original's, 0 stops it (DIV-0243)\r\n";
     out += "cheat.exp=" + std::to_string(cfg.cheats.exp) + "\r\n";
     out += "cheat.zenny=" + std::to_string(cfg.cheats.zenny) + "\r\n";
     out += std::string("cheat.steal=") + (cfg.cheats.steal ? "1" : "0") + "\r\n";
     out += std::string("cheat.enemy_info=") + (cfg.cheats.enemy_info ? "1" : "0") + "\r\n";
-    out += std::string("cheat.no_fail=") + (cfg.cheats.no_fail ? "1" : "0") + "\r\n";
+    out += "cheat.no_fail=" + MinigamesText(cfg.cheats.no_fail) + "\r\n";
+    out += std::string("cheat.zig=") + (cfg.cheats.zig ? "1" : "0") + "\r\n";
+    out += std::string("cheat.tide=") + (cfg.cheats.tide ? "1" : "0") + "\r\n";
+    out += std::string("cheat.engine=") + (cfg.cheats.engine ? "1" : "0") + "\r\n";
     out += std::string("cheat.learn=") + (cfg.cheats.learn ? "1" : "0") + "\r\n";
     out += "cheat.faerie=" + std::to_string(cfg.cheats.faerie) + "\r\n";
     out += "# achievements (Game Options, Achievements; IDEAS I76): none | retroachievements (the PlayStation set,\r\n";
@@ -1014,7 +1030,8 @@ void ConfigApplyEnvironment(const std::wstring& game_dir, const Config& cfg, boo
     const Config::Cheats no_cheats{};
     const Config::Cheats& cheats = ranked ? no_cheats : cfg.cheats;
     if (ranked && (cfg.cheats.exp != 1 || cfg.cheats.zenny != 1 || cfg.cheats.steal || cfg.cheats.enemy_info ||
-                   cfg.cheats.no_fail || cfg.cheats.learn || cfg.cheats.faerie != 1))
+                   cfg.cheats.no_fail != 0 || cfg.cheats.zig || cfg.cheats.tide || cfg.cheats.engine ||
+                   cfg.cheats.learn || cfg.cheats.faerie != 1))
         std::fprintf(stderr, "bof3x-launcher: bof3x.ini's cheats are not given to the game: ranked=1 turns off all "
                      "cheats\n");
     if (bof3::os::GetEnvW(L"BOF3X_EXP", existing, 64) == 0 && cheats.exp != 1)
@@ -1025,8 +1042,14 @@ void ConfigApplyEnvironment(const std::wstring& game_dir, const Config& cfg, boo
         SetEnvW(L"BOF3X_STEAL", L"1");
     if (bof3::os::GetEnvW(L"BOF3X_ENEMY_INFO", existing, 64) == 0 && cheats.enemy_info)
         SetEnvW(L"BOF3X_ENEMY_INFO", L"1");
-    if (bof3::os::GetEnvW(L"BOF3X_NO_FAIL", existing, 64) == 0 && cheats.no_fail)
-        SetEnvW(L"BOF3X_NO_FAIL", L"1");
+    if (bof3::os::GetEnvW(L"BOF3X_NO_FAIL", existing, 64) == 0 && cheats.no_fail != 0)
+        SetEnv("BOF3X_NO_FAIL", MinigamesText(cheats.no_fail).c_str());
+    if (bof3::os::GetEnvW(L"BOF3X_ZIG", existing, 64) == 0 && cheats.zig)
+        SetEnvW(L"BOF3X_ZIG", L"1");
+    if (bof3::os::GetEnvW(L"BOF3X_TIDE", existing, 64) == 0 && cheats.tide)
+        SetEnvW(L"BOF3X_TIDE", L"1");
+    if (bof3::os::GetEnvW(L"BOF3X_ENGINE", existing, 64) == 0 && cheats.engine)
+        SetEnvW(L"BOF3X_ENGINE", L"1");
     if (bof3::os::GetEnvW(L"BOF3X_LEARN", existing, 64) == 0 && cheats.learn)
         SetEnvW(L"BOF3X_LEARN", L"1");
     if (bof3::os::GetEnvW(L"BOF3X_FAERIE", existing, 64) == 0 && cheats.faerie != 1)
@@ -2225,7 +2248,8 @@ const char* IniVariable(std::string_view key) {
         {"interp", "BOF3X_INTERP"},       {"api", "BOF3X_RENDER_API"},
         {"scale", "BOF3X_SCALE"},         {"cheat.exp", "BOF3X_EXP"}, {"cheat.zenny", "BOF3X_ZENNY"},
         {"cheat.steal", "BOF3X_STEAL"},   {"cheat.enemy_info", "BOF3X_ENEMY_INFO"},
-        {"cheat.no_fail", "BOF3X_NO_FAIL"}, {"cheat.learn", "BOF3X_LEARN"},
+        {"cheat.no_fail", "BOF3X_NO_FAIL"}, {"cheat.zig", "BOF3X_ZIG"}, {"cheat.tide", "BOF3X_TIDE"},
+        {"cheat.engine", "BOF3X_ENGINE"}, {"cheat.learn", "BOF3X_LEARN"},
         {"cheat.faerie", "BOF3X_FAERIE"},
         {"desert_faerie", "BOF3X_DESERT_FAERIE"}, {"solo.champion", "BOF3X_SOLO"},
         {"achievements", "BOF3X_ACHIEVEMENTS"}, {"ranked", "BOF3X_RANKED"},

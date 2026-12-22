@@ -14,6 +14,31 @@ Cheats sub-page under Game Options, with two sliders and one switch - and
 since 2026-10-29 a fourth of our own, every enemy's HP gauge and stats shown
 (§6). Ledger entries DIV-0045, DIV-0046 and DIV-0187.
 
+**The launcher's page (2026-12-22, the owner; issue 404).** The Cheats
+sub-tab has one row for each group of cheats, with what is on in it and a
+Configure... button that shows the group in place of the tabs, as SatPixie's
+options and the RetroAchievements account are shown
+(`src/launcher/ui/page_cheats.cpp`, `kGroups`; `Pages::cheats_open`). It took
+the place of Page 1, Page 2 and Page 3, which the dated notes below name.
+
+| Group | Cheats |
+|---|---|
+| Battle | Steal always succeeds; every enemy's HP bar and stats |
+| Rewards and skills | the EXP and zenny multipliers; Examine always learns |
+| Faerie village | the development speed |
+| Minigames | a box for each of the five minigames that cannot be failed (§7a); one hit defeats Zig (§10); the race against the tides with no time limit and the ship's engine that never overheats (§11) |
+
+Close and Escape keep the changes, and the settings change on Back or Play as
+before. A group's Defaults is that group's cheats; "Set all cheats to
+defaults" under the rows is every cheat. Enable all is in the groups made of
+boxes alone, Battle and Minigames. Under Ranked the cheats are grey and
+each row says so; Configure... still opens. The game's own Cheat page
+([`config-pages.md`](config-pages.md)) is as it was (the owner's call).
+Checked with `bof3x-launcher --check` on Windows: each group opened, changed,
+closed and saved; a multiplier over the cap kept by an untouched page; a box
+grey under Ranked. Not seen by the owner yet, nor with a pad or on Linux,
+macOS or Android.
+
 ## 1. Where each one lives
 
 | Setting | `bof3x.ini` | Environment | Default | Done by |
@@ -22,7 +47,10 @@ since 2026-10-29 a fourth of our own, every enemy's HP gauge and stats shown
 | Zenny won, times | `cheat.zenny=` 0..10 | `BOF3X_ZENNY=n` when not 1 | 1 | our `Battle_EnemyDefeated` only (§2a: no other writer) |
 | Steal always succeeds | `cheat.steal=` 0 / 1 | `BOF3X_STEAL=1` when on | off | two `PatchBytes` of one immediate each, `src/game/cheats.cpp` |
 | Every enemy's HP bar and stats shown | `cheat.enemy_info=` 0 / 1 | `BOF3X_ENEMY_INFO=1` when on | off | our `Battle_SetupEnemy` `0x494320` and `Battle_PlaceBossActor` `0x494570` write the enemy's byte `+0x8F` (§6) |
-| The minigames cannot be failed | `cheat.no_fail=` 0 / 1 | `BOF3X_NO_FAIL=1` when on | off | one guarded branch in each minigame's own judging step (§7) |
+| The minigames that cannot be failed | `cheat.no_fail=` 0, 1 (all) or a list of `rope,valve,chop,well,shisu` | `BOF3X_NO_FAIL=` the same when any is on | off | one guarded branch in each minigame's own judging step (§7, §7a) |
+| One hit defeats Zig | `cheat.zig=` 0 / 1 | `BOF3X_ZIG=1` when on | off | our `BossZig_Enter` `0x43BCB0`, in fight 0x1B alone (§10) |
+| The race against the tides has no time limit | `cheat.tide=` 0 / 1 | `BOF3X_TIDE=1` when on | off | our `Area104_TideCountdown` `0x415D50` (§11) |
+| The ship's engine never overheats | `cheat.engine=` 0 / 1 | `BOF3X_ENGINE=1` when on | off | our `Area104_EngineStamina` `0x4156C0` (§11) |
 | An examining member always learns the enemy's skill | `cheat.learn=` 0 / 1 | `BOF3X_LEARN=1` when on | off | our `Battle_MemberRollByAction` `0x453910` answers 1 after its refusals (§8) |
 | The faerie village's speed | `cheat.faerie=` 0..10 | `BOF3X_FAERIE=n` when not 1 | 1 | the village's reads of the battle count, times n (§9) |
 
@@ -300,7 +328,7 @@ the Cheats sub-page's new group, 176 dialog units high now.
 
 The owner's call, with the groundwork laid for every minigame: one switch,
 `BOF3X_NO_FAIL=1` (`cheat.no_fail=1`, the "You cannot fail a minigame" box
-on the Cheats sub-tab's Page 2), read by `Cheats_Inject` into
+in the Cheats sub-tab's Minigames group), read by `Cheats_Inject` into
 `Cheats_MinigameNoFail()` (0 or 1, unset is off, anything else a `Fatal`).
 
 **Why per minigame.** The engine has no "minigame" state. Each minigame is a
@@ -316,7 +344,7 @@ judges the player's attempt in a step of its own
 | the well (area 68, the Wellkeeper's) | effect kind `0x8C`, placed by `Scena11_Scene5` step 6: two timed windows of presses, the leader steered a step between them, the second count judged against the first | every loss goes to state 0x16, `EffectKind8C_Fail` `0x48B1F0` (`effect_4b.cpp`): no press in the first window, 0x1C frames without one in either, or the counts more than one apart; it writes the step byte 8 (the retry offer), the pass `EffectKind8C_Pass` writes 0xF | **yes**: state 0x16 ends as the pass |
 | the shisu (game mode 10's step 1, `GameMode10_Steps` in [`rest_3g.md`](rest_3g.md); the SHISU overlay's twins) | `Shisu_*` (`rest_2b.cpp`): four counts given, the kneads, the scale index | `Shisu_Result` `0x57E160` ranks `Shisu_Score`'s score: 0x32 or less a failure, then six prizes at 0x5A, 0x78, 0x96, 0xAA and 0xB4; rank 5 is the best | **yes**, the owner's call: the score raised to 0xB4 before it is ranked - the best prize always |
 | the antenna dial, the ram (area 121), the dock's parts menu (area 128) | the button round's sites | not read yet | no route yet |
-| the crane (area 135); the legendary sailor's tides | - | not read | **no**, the owner's call (2026-11-03): skill games, not failable in the way the others are |
+| the crane (area 135); the legendary sailor's tides | - | not read | **no**, the owner's call (2026-11-03): skill games, not failable in the way the others are; the tides have a switch of their own since 2026-12-22 (§11) |
 
 The lighthouse is not among the button round's seven sites: its gauge reads
 the confirm and cancel button sets (`Field_ConfirmButtons`, `Field_CancelButtons`),
@@ -501,12 +529,42 @@ parts menu (area 128), as recordings reach them. **Left out on purpose**
 tides - "they're both skill games, but not really 'failable' in the same
 way as some of the others". Neither is read or guarded.
 
+### 7a. One switch for each minigame (2026-12-22)
+
+The owner's word, once the groups had made room: each minigame has its own
+box. `BOF3X_NO_FAIL` and `cheat.no_fail` hold a list with commas
+(`src/common/minigames.h`, read by the launcher and the game):
+
+| Word | Minigame | Guarded function |
+|---|---|---|
+| `rope` | the rope pull | `Area75_PhasePlay` |
+| `valve` | the lighthouse valve | `EffectKind45_Tune`, `EffectKind45_Aim` |
+| `chop` | the wood chopping | `EffectKind55_Finish` |
+| `well` | the well | `EffectKind8C_Fail` |
+| `shisu` | the shisu, and its ingredients in Parch's shop | `Shisu_Result`, `ShopMode_Begin` |
+
+`1` is all five, so an older `bof3x.ini` keeps its meaning, and the launcher
+writes `1` when all five are on; `0` or unset is none. In the game any other
+word is a `Fatal`. A function left as Capcom's stops the game only when its own
+minigame is asked for. A new minigame is a word more in that file, a box and
+its guard.
+
+**Verification.** 2026-12-22, headless, Windows, the 32-bit build, under
+`C:\Users\kerok\bof3x-runs\cheats1222`; `BOF3X_SHADOW=area_w1f,effect_2d,effect_2g,effect_4b,rest_2b,shop_states,boss_se`.
+Unset, 0 mismatches. Each word alone differs in its own functions and no
+other: `rope` 3,490 rounds, `valve` 7,934, `chop` 746, `well` 4,000, `shisu`
+2,289 - the counts of the single switch above. (A run stops after the first
+file that differs, so each was run by itself.) `BOF3X_NO_FAIL=crane` and `=2`
+are a `Fatal`; `chop` with `BOF3X_ORIGINAL=EffectKind55_Finish` is a `Fatal`
+that names `chop`, and `rope` with the same starts. The launcher's
+`config_tests` read and write each form. Not played since the split.
+
 ## 8. An examining member always learns the enemy's skill (DIV-0226, 2026-11-12)
 
 The owner's request: the "100% learn chance" of the *Definitive Edition*
 romhack as a switch of ours. `BOF3X_LEARN=1` (`cheat.learn=1`, the "Examine
-always learns the skill that the enemy uses" box on the Cheats sub-tab's
-Page 2), read by `Cheats_Inject` into `Cheats_LearnAlways()` (0 or 1, unset
+always learns the skill that the enemy uses" box in the Cheats sub-tab's
+Rewards and skills group), read by `Cheats_Inject` into `Cheats_LearnAlways()` (0 or 1, unset
 is off, anything else a `Fatal`).
 
 **The roll.** When an enemy acts, `Battle_PickFlag8Member` `0x4537A0` asks
@@ -538,7 +596,7 @@ its box: the page has no room for one).
 
 The owner's request (IDEAS I71): a slider, 0 to 10, that multiplies the
 battles the village counts. `BOF3X_FAERIE=n` (`cheat.faerie=n`, "Faerie
-development speed" on the Cheats sub-tab's Page 3), read by `Cheats_Inject`
+development speed" in the Cheats sub-tab's Faerie village group), read by `Cheats_Inject`
 with the same rules as the EXP multiplier (unset is 1, above 10 is 10 with a
 log line, anything else a `Fatal`).
 
@@ -630,3 +688,54 @@ added before this change holds the old list in its `mod.toml`: add the patch
 again to get the two.
 
 **Verification.** 2026-11-21, headless (`BOF3X_SELFTEST_ONLY=1`, a clean copy of the four launcher files under `C:\Users\kerok\bof3x-runs\fs1121`, the 32-bit build of the branch `cheats/faerie-speed` off `main` `03c1b330`). Unset, `BOF3X_SHADOW='*'` exits 0 with every fuzz group at 0 mismatches (`rest_4a` 188,000 rounds, `rest_4b` 360,000, `field_e2` 306,000 among them): at 1 every read is the original's. `BOF3X_FAERIE=10 BOF3X_SHADOW=rest_4a` logs `DIV-0243 the faerie village counts each battle 10 times` and differs in 14,507 rounds; `BOF3X_FAERIE=0` in 16,305; the log names the first twelve of a run, all village steps of the catalog (`CommuSim_Population`, `_Mood`, `_LevelLit`, `_TickKind9`, `_TickKindD`, `CommuPose_Kind8`), and no count by function was taken. `rest_4b` at 10 differs in 4,081 rounds, the twelve named all `CommuTail_TimedGift`; `field_e2` at 10 in 329 and at 0 in 478, the twelve named all `Field_AfterBattleTally`. `BOF3X_FAERIE=11` logs the cap and runs as 10; `BOF3X_FAERIE=x` is `FATAL: BOF3X_FAERIE must be 0..10`; `BOF3X_FAERIE=3 BOF3X_ORIGINAL=CommuSim_Mood` is `FATAL: BOF3X_FAERIE needs CommuSim_Mood ours, and it is disabled`. The launcher's host suite: 4,419 checks, 0 failures (`cheat.faerie` set, saved and read back). Page 3 captured with no screen (`--capture`, `--page game --sub 2 --sheet 2`): the group, the slider at 1 and its sentence draw. `ledger_check.py`, `ledger_registry.py --check`, `ledger_switches.py --check`, `reloc_census.py --check` and `data_census.py --strict` pass. **Not played:** nobody has visited the village with the slider off 1; the fuzz shows that the reads differ, not that the village grows as meant.
+
+## 10. One hit defeats Zig (DIV-0267, 2026-12-22)
+
+Asked for in issue 404 ("1 hit death for Zig"); the way is the owner's: Zig's
+HP, attack, defense and agility are 1, so any hit of Beyd's is enough, Beyd
+acts first, and a hit of Zig's is light. `BOF3X_ZIG=1` (`cheat.zig=1`, "Beyd
+against Zig: one hit defeats Zig" in the Minigames group). `BossZig_Enter`,
+Zig's entry state, writes the words in event battle 0x1B only. The gauge
+shows "?" for Zig as before.
+
+The attack and the agility joined on the day's second pass: with HP and
+defense alone, a Beyd from before the training (50 HP) fell to Zig's first
+blow in two runs of two. With all four he won three of three, untrained, on
+his first hit. A member's attack still stops the duel.
+
+The duel in the harness: `python tools/chapter_jump.py make bf27 --out DIR
+--donors tools/recipe_saves` writes a save that opens at the duel's first
+line; in the command cross, Defend is right. The runs are in the ledger entry.
+
+## 11. The tides and the ship's engine (DIV-0268, DIV-0269, 2026-12-22)
+
+Both asked for in issue 404; both are one branch in a function of ours in
+`src/game/area/area_104.cpp`.
+
+- `BOF3X_TIDE=1` (`cheat.tide=1`): `Area104_TideCountdown` does not count, so
+  the clock of the race stands at 25.00. The only thing the clock did was send
+  the boat back to area 121. The area's own links still lead out: 104.0 and
+  104.1 back to area 121, 104.2 to 104.4 on to area 101.
+- `BOF3X_ENGINE=1` (`cheat.engine=1`): `Area104_EngineStamina` keeps the stamina
+  used and the stall at 0. Area 121's controller ends in the same function, so
+  the switch is for the open sea and the race both.
+
+**Verification.** 2026-12-22, live, en-US, under
+`C:\Users\kerok\bof3x-runs\cheats1222`, each off and on.
+
+- The sea: the owner's `overheatAndDeepSea` route up to its first press of the
+  engine button, then 128 frames of it. Off: the stamina reaches 64 and the
+  boat stalls, over and over, at cell 29,46. On: both bytes 0, and the boat
+  sails on to the shore at 26,43.
+- The race: a save made by `tools/chapter_jump.py make tide` (the race's
+  entrance, with key item 0xA). The engine button held for 160
+  frames, then a wait of 800. Off: the boat stalls, the clock runs, and at 0
+  the boat is in area 121. On: no stall, the clock at 25.00 throughout, still
+  area 104 at the end.
+- Headless, `BOF3X_SHADOW=area_w2e,area_w3b`: 0 mismatches unset. With
+  `BOF3X_TIDE=1` only `Area104_TideCountdown` differs (1,439 rounds), with
+  `BOF3X_ENGINE=1` only `Area104_EngineStamina` (5,260). Either switch with its
+  function left as Capcom's is a `Fatal`.
+
+Not checked: a race sailed to its end with the switches on; Linux, macOS and
+Android.

@@ -322,7 +322,8 @@ struct Config {
     // (docs/cheats.md). The multipliers, 0..10, go out as BOF3X_EXP /
     // BOF3X_ZENNY when not 1; the steal switch as BOF3X_STEAL=1 when on; the
     // enemy-information switch as BOF3X_ENEMY_INFO=1 when on; the no-fail
-    // switch (DIV-0188, the minigames) as BOF3X_NO_FAIL=1 when on; the learn
+    // switch (DIV-0188, a bit for each minigame: common/minigames.h) as
+    // BOF3X_NO_FAIL=<minigames> when any is on; the Zig switch (DIV-0267) as BOF3X_ZIG=1; the learn
     // switch (DIV-0226, an enemy's skill always learned) as BOF3X_LEARN=1; the
     // faerie village's speed (DIV-0243), 0..10, as BOF3X_FAERIE when not 1.
     struct Cheats {
@@ -330,7 +331,10 @@ struct Config {
         int faerie = 1;
         bool steal = false;
         bool enemy_info = false;
-        bool no_fail = false;
+        unsigned no_fail = 0;
+        bool zig = false;
+        bool tide = false;     // DIV-0268, BOF3X_TIDE=1
+        bool engine = false;   // DIV-0269, BOF3X_ENGINE=1
         bool learn = false;
     } cheats;
     // IDEAS I76 (docs/retroachievements-feasibility.md 7, the owner's call 1
