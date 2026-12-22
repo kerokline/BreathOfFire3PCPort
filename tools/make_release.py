@@ -75,6 +75,7 @@ tools/release_macos.py says what it writes.
 import argparse
 import ast
 import hashlib
+import http.client
 import os
 import re
 import shutil
@@ -83,7 +84,9 @@ import struct
 import sys
 import tarfile
 import tempfile
+import time
 import tomllib
+import urllib.error
 import urllib.request
 import zipfile
 
@@ -223,14 +226,46 @@ def sha_file(p):
     return h.hexdigest()
 
 
+# The seconds before each new try of a download, and the longest wait a site's
+# Retry-After gets. A site that is busy for longer than this ends the build.
+RETRY_WAITS = (5, 15, 45, 90)
+RETRY_AFTER_MAX = 180
+
+
+def download(url, dest, waits=RETRY_WAITS, sleep=time.sleep):
+    """url into dest. A failure that can pass by itself is tried again: 408, 429
+    ("Too Many Requests", which ended the APK's job of 2026-12-22), a 5xx, or a
+    connection that breaks. Any other answer, such as 404, is an error at once."""
+    for wait in tuple(waits) + (None,):
+        try:
+            with urllib.request.urlopen(url, timeout=60) as r, open(dest, "wb") as f:
+                shutil.copyfileobj(r, f)
+                want = r.headers.get("Content-Length")
+                if want is not None and f.tell() != int(want):
+                    raise ConnectionError("%d of %s bytes came" % (f.tell(), want))
+            return
+        except urllib.error.HTTPError as e:
+            if wait is None or not (e.code in (408, 429) or e.code >= 500):
+                raise SystemExit("%s: HTTP %d %s" % (url, e.code, e.reason)) from e
+            after = e.headers.get("Retry-After") or ""
+            if after.isdigit():
+                wait = max(wait, min(int(after), RETRY_AFTER_MAX))
+            why = "HTTP %d %s" % (e.code, e.reason)
+        except (OSError, http.client.HTTPException) as e:      # URLError and a timeout are OSErrors
+            if wait is None:
+                raise SystemExit("%s: %s" % (url, e)) from e
+            why = str(e)
+        print("  %s; next try in %d s" % (why, wait), flush=True)
+        sleep(wait)
+
+
 def fetch(url, name, sha, downloads):
     """downloads/name, fetched once and checked against its pinned sha256."""
     os.makedirs(downloads, exist_ok=True)
     p = os.path.join(downloads, name)
     if not os.path.isfile(p) or sha_file(p) != sha:
         print("download %s" % url)
-        with urllib.request.urlopen(url) as r, open(p + ".part", "wb") as f:
-            shutil.copyfileobj(r, f)
+        download(url, p + ".part")
         os.replace(p + ".part", p)
     got = sha_file(p)
     if got != sha:

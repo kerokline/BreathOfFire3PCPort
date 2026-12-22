@@ -1260,7 +1260,9 @@ program (`exec { $ARGV[0] } @ARGV`).
 
 **Not verified:** the app with game data; the app on a real Mac or through
 Gatekeeper; a setup from a disc; the app under RecompLauncher, whose own
-document says its `{data}` folder has not been tried on a Mac.
+document says its `{data}` folder has not been tried on a Mac. **Since
+2026-12-22** (the owner, on a Mac): the install from RecompLauncher works, and
+a cloud save was downloaded and loaded there.
 
 ## 4. Not this round's
 

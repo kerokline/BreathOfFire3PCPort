@@ -52,7 +52,13 @@ if [ -z "$sdl" ]; then
     if [ ! -f "$sdl/include/SDL3/SDL_version.h" ]; then
         rm -rf "$sdl"
         mkdir -p "$root/build-android"
-        git clone --quiet --depth 1 --branch "$tag" https://github.com/libsdl-org/SDL.git "$sdl"
+        # Tried again when the site is busy; git leaves no folder behind a clone that failed.
+        for wait in 5 15 45 0; do
+            git clone --quiet --depth 1 --branch "$tag" https://github.com/libsdl-org/SDL.git "$sdl" && break
+            [ "$wait" != 0 ] || { echo "Fatal: could not clone SDL $tag" >&2; exit 1; }
+            echo "SDL's clone failed; next try in $wait s" >&2
+            sleep "$wait"
+        done
     fi
 fi
 sdl="$(cd "$sdl" && pwd)"

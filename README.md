@@ -104,7 +104,8 @@ For the documentation on the scripted process, please refer to [`docs/install_pr
 There is a native app for Macs with Apple silicon (M1 or newer) and macOS 15
 or newer: `bof3x-<version>-macos-arm64.zip`, since `v0.6.0-beta.6`. It is new.
 Its first scenes were played on one MacBook Air M2, and on ten scripted routes
-it computes the same game as the Windows builds. If you try it, please tell us
+it computes the same game as the Windows builds. An install from
+RecompLauncher works, and a cloud save loads there. If you try it, please tell us
 what you see. There is no build for Intel Macs.
 
 1. Extract the zip and move `bof3x.app` to a folder of your choice.
