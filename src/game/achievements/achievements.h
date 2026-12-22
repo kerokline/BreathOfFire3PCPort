@@ -4,7 +4,7 @@
 // happen; the list RecompLauncher hosts maps each name to an achievement, so
 // a list can change without a release.
 //
-// On only when BOF3X_ACHIEVEMENTS=recomp (the launcher's achievements=recomp,
+// On only when BOF3X_ACHIEVEMENTS=recomp or both (the launcher's achievements=,
 // sent only when RecompLauncher started it) and only in our own WinMain:
 // under BOF3X_ORIGINAL=Game_WinMain nothing here runs. Started outside
 // RecompLauncher the library itself does nothing, unless RL_ACH_TEST names a
@@ -17,7 +17,8 @@ namespace bof3 {
 // "none": off; "recomp": Recomp Achievements; "retroachievements": the
 // PlayStation set in casual mode, which needs BOF3X_RA_DISC, the path of the
 // player's USA PlayStation disc image, and BOF3X_RA_DIR, the folder that
-// keeps the sign-in, and reads memory through ra_view.h;
+// keeps the sign-in, and reads memory through ra_view.h; "both": the two side
+// by side, each with its own set, account and pop-up;
 // anything else is a Fatal) and, when on, starts the library and tells it
 // whether a cheat is on. Cheats_Inject has run by then.
 void Achievements_Start();

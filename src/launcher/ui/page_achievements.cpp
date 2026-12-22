@@ -1,24 +1,27 @@
 // Game Options, Achievements (IDEAS I76; docs/retroachievements-feasibility.md
-// 7, the owner's call 1 of 2026-12-07): one setting, achievements=, with three
-// choices - no achievements, RetroAchievements' PlayStation set (casual mode,
-// the player's RetroAchievements account), or Recomp Achievements
-// (RecompLauncher, this project's own list). No Win32 page came before it.
+// 7, the owner's call 1 of 2026-12-07): one setting, achievements=, on three
+// boxes since 2026-12-22 (the owner; radio buttons before): RetroAchievements'
+// PlayStation set (casual mode, the player's RetroAchievements account) and
+// Recomp Achievements (RecompLauncher, this project's own list), either or
+// both, and "No achievements" above them, which greys the two and shows them
+// clear. Their ticks come back when it is cleared before Back. With no box
+// ticked the setting is none too. No Win32 page came before it.
 //
-// A choice is grey, with the reason under it, when ConfigAchievementsState
+// A box is grey, with the reason under it, when ConfigAchievementsState
 // says it cannot be used: the release has no client for it yet
 // (kAchievementsClients), the install has no US PlayStation disc among its
 // sources (RetroAchievements), or RecompLauncher did not start the launcher
 // (Recomp Achievements). The state is made again when Pages::stamp moves,
 // from the cache the Data page's box names now (PagesCacheRoot). A grey
-// choice that achievements= names stays chosen and is written back as read;
-// the player can still move to another choice that is not grey.
+// box that achievements= names stays ticked and is written back as read; the
+// player can still tick "No achievements".
 //
 // The owner's calls of 2026-12-09: the page opens on the setting in use
 // (ConfigAchievementsEffective: with no achievements= line, Recomp
 // Achievements under RecompLauncher), and Apply makes a choice of it only when
 // the player moved the choice - an untouched page leaves "not chosen" as it
 // is. Under Recomp Achievements, the Ranked run box (ranked=): grey unless
-// Recomp Achievements is the choice on the page and can be used. Ticked and
+// Recomp Achievements is ticked on the page and can be used. Ticked and
 // usable, it sets Pages::ranked_on, and the Cheats pages, two of the Extras
 // and the mods that change more than text are grey.
 //
@@ -50,12 +53,16 @@ namespace {
 
 const char kRankedWhy[] = "Ranked needs Recomp Achievements.";
 const char kNoticesWhy[] = "Only RetroAchievements shows notices.";
+const char kNoneWhy[] = "No achievements is on. Clear that box first.";
 // kNoticePlaceWords' order.
 const std::vector<std::string> kNoticeItems = {"Bottom left", "Bottom right", "Top left", "Top right", "Off"};
 
 struct Boxes {
-    int choice = 0;   // Achievements' order: kNone, kRetro, kRecomp
-    int opened = 0;   // the choice the page opened with (the setting in use)
+    bool none = true, retro = false, recomp = false;
+    Achievements opened = Achievements::kNone;   // the setting in use when the page opened
+    // What the boxes say: "No achievements" turns off the two under it.
+    bool RetroOn() const { return !none && retro; }
+    bool RecompOn() const { return !none && recomp; }
     bool ranked = false;
     int notices = 0;   // NoticePlace's order
     AchievementsState state;
@@ -154,10 +161,19 @@ void AchievementsRefresh(Pages& p) {
     b.recomp_why = PagesText(b.state.recomp_why);
 }
 
-// Whether the Ranked box can be used: Recomp Achievements is the choice on the
+// Whether the Ranked box can be used: Recomp Achievements is ticked on the
 // page and can be used.
 bool RankedEnabled(const Boxes& b, bool recomp_enabled) {
-    return recomp_enabled && b.choice == static_cast<int>(Achievements::kRecomp);
+    return recomp_enabled && b.RecompOn();
+}
+
+// A service's box: grey with the service's own reason, or because "No
+// achievements" is ticked, which shows the box clear and keeps its tick.
+void ServiceBox(const char* label, bool* on, bool none, bool enabled, const std::string& why) {
+    bool clear = false;
+    if (!enabled) Grey(why.c_str());
+    else if (none) Grey(kNoneWhy);
+    Check(label, none ? &clear : on);
 }
 
 }  // namespace
@@ -168,7 +184,10 @@ void AchievementsOpen(Pages& p) {
     g_account = Account{};
     p.retro_open = false;
     const bool session = RecompSession();
-    g_boxes.choice = g_boxes.opened = static_cast<int>(ConfigAchievementsEffective(*p.cfg, session));
+    g_boxes.opened = ConfigAchievementsEffective(*p.cfg, session);
+    g_boxes.none = g_boxes.opened == Achievements::kNone;
+    g_boxes.retro = AchievementsHaveRetro(g_boxes.opened);
+    g_boxes.recomp = AchievementsHaveRecomp(g_boxes.opened);
     g_boxes.ranked = p.cfg->ranked;
     g_boxes.notices = static_cast<int>(p.cfg->notices);
     // Recomp Achievements' state does not follow the sources: no manifest is read here.
@@ -176,8 +195,9 @@ void AchievementsOpen(Pages& p) {
 }
 
 void AchievementsApply(Pages& p) {
-    if (g_boxes.choice != g_boxes.opened) {
-        p.cfg->achievements = static_cast<Achievements>(g_boxes.choice);
+    const Achievements now = AchievementsOf(g_boxes.RetroOn(), g_boxes.RecompOn());
+    if (now != g_boxes.opened) {
+        p.cfg->achievements = now;
         p.cfg->achievements_chosen = true;
     }
     p.cfg->ranked = g_boxes.ranked;
@@ -191,14 +211,13 @@ void AchievementsPage(Pages& p) {
 
     GroupBegin("Achievements", 0, 0, Dx(286), Dy(176));
     Place(Dx(7), Dy(12));
-    Radio("No achievements##none", &b.choice, static_cast<int>(Achievements::kNone));
+    Check("No achievements##none", &b.none);
 
     Place(Dx(7), Dy(26));
-    if (!s.retro_enabled) Grey(b.retro_why.c_str());
-    Radio("RetroAchievements##retro", &b.choice, static_cast<int>(Achievements::kRetro));
+    ServiceBox("RetroAchievements##retro", &b.retro, b.none, s.retro_enabled, b.retro_why);
     Place(Dx(19), Dy(38));
     Size(Dx(262));
-    if (!s.retro_enabled) Grey(b.retro_why.c_str());
+    if (!s.retro_enabled || b.none) Grey(s.retro_enabled ? kNoneWhy : b.retro_why.c_str());
     Label("Uses the achievements of the PlayStation version. Unlocks are in casual mode only.");
 
     // The account (the file's head). The status is asked for once, when the
@@ -229,11 +248,10 @@ void AchievementsPage(Pages& p) {
     Label(a.disc_why.c_str());
 
     Place(Dx(7), Dy(84));
-    if (!s.recomp_enabled) Grey(b.recomp_why.c_str());
-    Radio("Recomp Achievements##recomp", &b.choice, static_cast<int>(Achievements::kRecomp));
+    ServiceBox("Recomp Achievements##recomp", &b.recomp, b.none, s.recomp_enabled, b.recomp_why);
     Place(Dx(19), Dy(96));
     Size(Dx(262));
-    if (!s.recomp_enabled) Grey(b.recomp_why.c_str());
+    if (!s.recomp_enabled || b.none) Grey(s.recomp_enabled ? kNoneWhy : b.recomp_why.c_str());
     Label("Uses the achievements of this version of the game. RecompLauncher records the unlocks.");
 
     // Ranked, under Recomp Achievements (the owner's call 2 of 2026-12-09).
@@ -317,9 +335,9 @@ void RetroAccountPage(Pages& p) {
     GroupEnd();
 
     // The notices' corner, or off (notices=; achievements-round.md D-4).
-    // Only RetroAchievements has notices: grey unless it is the choice on the
+    // Only RetroAchievements has notices: grey unless it is ticked on the
     // Achievements page.
-    const bool notices_enabled = g_boxes.choice == static_cast<int>(Achievements::kRetro);
+    const bool notices_enabled = g_boxes.RetroOn();
     GroupBegin("Notices", 0, Dy(130), Dx(350), Dy(30));
     Place(Dx(7), Dy(14));
     Size(Dx(56));

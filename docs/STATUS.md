@@ -8,6 +8,8 @@ true today. When they disagree, this one is right and `PLAN.md` needs updating.
 
 ## Where we are
 
+**Both achievement services at once, 2026-12-22 (branch `feat/achievements-both`, not merged; [`achievements-round.md`](achievements-round.md) section 7).** The launcher's Achievements page has boxes in place of radio buttons, and `achievements=both` runs RetroAchievements and Recomp Achievements side by side. Checked with stand-ins for both services; not yet with a signed-in account and the real RecompLauncher.
+
 **The macOS app and `v0.6.0-beta.6`, 2026-12-20 (branch `release/v0.6.0-beta.6`; not tagged, not published).** The owner asked for one more beta with the Mac in it, to get players' reports on the Mac install and on RecompLauncher there; it replaces "the native macOS build waits for 1.0". Wave M3's package, install and CI units are built ([`macos-round.md`](macos-round.md) "Wave M3 as run"): `make_release.py --macos` writes `bof3x-<tag>-macos-arm64.zip`, `bof3x.app` with a Python of its own, signed ad hoc. **Not done:** the app with game data, on a real Mac, through Gatekeeper, or under RecompLauncher; proofs 1, 3, 4 and 7.
 
 **Auto Text, 2026-12-16 (branch `feat/auto-text`, off `feat/esc-and-american-text`, not merged; DIV-0265).** A text box can go on without a button: 32, 16 or 0 frames at each prompt (the owner, 2026-12-19; 48, 32 and 16 before), never at a choice. Off by default; the launcher's Mods, Extras, the Config screen's QoL page, and F2 in play. The entry says what was checked; the owner has not played it.

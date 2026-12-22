@@ -338,7 +338,9 @@ Against this note:
 
 1. **Three choices, one setting:** no achievements, RetroAchievements (with the
    player's RA login), or Recomp Achievements (RecompLauncher). RA is added
-   beside Recomp Achievements; it does not replace it.
+   beside Recomp Achievements; it does not replace it. **Changed 2026-12-22
+   (the owner):** the two are boxes, and both can be on at once
+   ([`achievements-round.md`](achievements-round.md) section 7).
 2. **The PlayStation set (RA game 11269) is the port's set.** The owner's
    reason: the project rebuilds the PlayStation game; the PSP's uplifts are
    toggles and its PSP-only functions (the Gallery Mode among them, section 6)
