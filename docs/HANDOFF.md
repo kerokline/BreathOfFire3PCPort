@@ -37,7 +37,7 @@ proposal (PR #365, IDEAS I80), the macOS round staged (PR #366) and the RecompLa
 `402ee11e`; release run 48455381930 proved R3, item 1), `v0.3.1-beta.3` (PR #354, a fix release), both 2026-12-10,
 and **`v0.4.0-beta.4`** (2026-12-13, tagged at `f9cb20c3`, the PR #364 merge; release run 49075898884 passed every
 job). `v0.5.0-beta.5` was published on 2026-12-16 (`gh release list`); `v0.5.1-beta.5`, a fix release
-with Auto Text (DIV-0265, issue 378), the same day; `v0.6.0-beta.6`, with the first macOS app, on 2026-12-21; **`v0.6.1-beta.6` is next (below).**
+with Auto Text (DIV-0265, issue 378), the same day; `v0.6.0-beta.6`, with the first macOS app, on 2026-12-21; `v0.6.1-beta.6` on 2026-12-22; **`v0.6.2-beta.6` is next (below).**
 `v0.1.2-beta.2` was never tagged; its fixes went out in beta.3. **What is scheduled** (the owner's call 14 of
 the RecompLauncher round, 2026-12-13): that round was for a 0.4.1 release; it goes out in **`v0.5.0-beta.5`** instead (the owner, 2026-12-15; notes and version in PR #384, the tag after its merge); **the native macOS build
 was to wait for 1.0 and goes in `v0.6.0-beta.6`** (the owner, 2026-12-20; item 5). Achievements' stage D is merged and released (item 7). **The order of 2026-12-04 is
@@ -48,7 +48,12 @@ without macOS, as the owner decided on 2026-12-07. The open issues are #109 (a r
 
 ## Pick up here
 
-- **`v0.6.1-beta.6`, a small release with issue 404's cheats** (the owner, 2026-12-22): notes and version are on the
+- **`v0.6.2-beta.6`, a fix release for Android** (the owner, 2026-12-23, so that players on RecompLauncher get it as a
+  regular update): issue 407, a Mali-G57 refused for a feature the game does not use ([`android-round.md`](android-round.md)
+  16). Notes and version are in PR #408; the tag goes on its merge ([`releases/README.md`](releases/README.md)). Before
+  the draft is published, look that the APK and the macOS zip are on it. Owed: the reporter's answer on issue 407.
+
+- **`v0.6.1-beta.6`, a small release with issue 404's cheats** (published 2026-12-22; the owner, 2026-12-22): notes and version are on the
   branch `release/v0.6.1-beta.6`; the tag goes on its merge ([`releases/README.md`](releases/README.md)). Before the
   draft is published, look that the macOS zip and the APK are on it.
 
