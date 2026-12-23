@@ -1222,6 +1222,9 @@ on the Android 8.0 image; OK ends the process. The desktop sentence is as it
 was: `codegen_same` i686 1,149 objects and x86-64 21,714 functions, 0
 differ.
 
+*The sentence was changed on 2026-12-23 (section 16): it named a missing
+driver to a player whose driver was there.*
+
 **For the player's page:** "The app needs Android 10 or later on a device
 with a 64-bit processor. The device must have a Vulkan graphics driver:
 devices with Android 10 or later have one, and some older devices do not."
@@ -1499,3 +1502,45 @@ the desktop, the WSL and the laptop:
   software renderer would widen the devices (call 9).
 - **The 16 KB-page emulator image** with the game (1.2).
 - **Touch, phones, a store listing, OpenGL ES, Winlator** (4).
+
+## 16. A Mali-G57 refused for a feature the game does not use (issue 407, 2026-12-23)
+
+**The report:** a Blackview MEGA 8 (Unisoc T620, Mali-G57, Android 15) stops
+at the start with the no-Vulkan sentence of 14.7; SDL's reason is `vulkan:
+SDL_HINT_GPU_DRIVER vulkan unsupported!`.
+
+**The cause, as far as it can be read without the device.** SDL 3.4.16 asks
+four optional features of every Vulkan device unless the caller declines
+each, and passes over a device without one
+([`sdl-gpu-s4-s5-round.md`](sdl-gpu-s4-s5-round.md), "What SDL's Vulkan
+driver asks of a device"). The game declined `depthClamp` alone.
+`vulkan.gpuinfo.org`'s Android lists, read on 2026-12-23, for
+`shaderClipDistance`: 1,507 of 3,767 reports lack it, and all 458 of the
+Mali-G57 are among them, none among those that have it. No Mali-G57 report
+lacks `samplerAnisotropy`, `drawIndirectFirstInstance`, `imageCubeArray` or
+`sampleRateShading`. The T620 tablet itself was not found in the lists.
+
+**The change:** all four are declined, in one list for the game and the
+launcher's question (`src/render/sdlgpu_ask.h`); the three probes likewise.
+The backend uses none: its SPIR-V declares the capabilities `Shader` and
+`ImageQuery` only, no draw is indirect, and no sampler enables anisotropy.
+The sentence on Android now reads: "The game cannot start on this device.
+The game needs Vulkan to show its picture. This device has no Vulkan driver,
+or its driver does not have a function that the game needs.", with SDL's
+reason after it.
+
+**Checked, 2026-12-23, Windows, the 32-bit build, a GeForce RTX 3060 Ti:**
+
+- With a Vulkan layer that answers `shaderClipDistance` false, the build
+  before the change stops with the report's own `vulkan unsupported!`, and
+  the build with it plays the `config_screen` recipe to its end.
+- `config_screen` (8 frames) and `combat` (4) under Vulkan: every frame equal
+  to the build before the change. `config_screen` under Direct3D 12 equals
+  Vulkan's.
+- The Android debug APKs build and pass `android/check_apk.sh`. In the API 35
+  emulator (the same card, no feature hidden) the GPU probe makes the device
+  with all four declined. The game itself was not run on Android.
+
+**Not checked:** a Mali-G57 device; the tester's answer on the issue is what
+confirms the cause and shows whether anything after the device's creation
+stops there.

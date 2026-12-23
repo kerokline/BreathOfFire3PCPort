@@ -601,13 +601,16 @@ int main(int argc, char** argv) {
     }
     Say("video driver: %s\n", SDL_GetCurrentVideoDriver());
 
-    // The device as render_sdlgpu.cpp's CreateDeviceWith asks it: the formats this build has rows in, depth clamp declined.
+    // The device as render_sdlgpu.cpp's CreateDeviceWith asks it: the formats this build has rows in, the optional features declined (sdlgpu_ask.h).
     const char* driver = std::getenv("BOF3X_PROBE_DRIVER");
     SDL_PropertiesID props = SDL_CreateProperties();
     SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_SHADERS_SPIRV_BOOLEAN, true);
     SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_SHADERS_MSL_BOOLEAN, true);
     SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_DEBUGMODE_BOOLEAN, false);
     SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_FEATURE_DEPTH_CLAMPING_BOOLEAN, false);
+    SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_FEATURE_CLIP_DISTANCE_BOOLEAN, false);
+    SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_FEATURE_INDIRECT_DRAW_FIRST_INSTANCE_BOOLEAN, false);
+    SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_FEATURE_ANISOTROPY_BOOLEAN, false);
     if (driver) SDL_SetStringProperty(props, SDL_PROP_GPU_DEVICE_CREATE_NAME_STRING, driver);
     g_dev = SDL_CreateGPUDeviceWithProperties(props);
     SDL_DestroyProperties(props);
