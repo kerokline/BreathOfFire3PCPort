@@ -185,7 +185,7 @@ void ReadVulkan() {
         Say("vulkan[%u]: SDL always asks: independentBlend %s, imageCubeArray %s, sampleRateShading %s", d,
             YesNo(f.independentBlend), YesNo(f.imageCubeArray), YesNo(f.sampleRateShading));
         Say("vulkan[%u]: SDL asks unless declined: shaderClipDistance %s, drawIndirectFirstInstance %s, samplerAnisotropy %s, "
-            "depthClamp %s (the game declines depthClamp)",
+            "depthClamp %s (the game declines all four)",
             d, YesNo(f.shaderClipDistance), YesNo(f.drawIndirectFirstInstance), YesNo(f.samplerAnisotropy), YesNo(f.depthClamp));
         Say("vulkan[%u]: SDL takes when there: fillModeNonSolid %s, multiDrawIndirect %s", d, YesNo(f.fillModeNonSolid),
             YesNo(f.multiDrawIndirect));
@@ -231,7 +231,7 @@ SDL_PropertiesID GameProps() {
     const SDL_PropertiesID props = SDL_CreateProperties();
     SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_SHADERS_SPIRV_BOOLEAN, true);
     SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_DEBUGMODE_BOOLEAN, false);
-    SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_FEATURE_DEPTH_CLAMPING_BOOLEAN, false);
+    for (const char* o : kOptional) SDL_SetBooleanProperty(props, o, false);
     return props;
 }
 
@@ -244,7 +244,7 @@ void AskSupport() {
     {
         const SDL_PropertiesID props = GameProps();
         const bool can = SDL_GPUSupportsProperties(props);
-        Say("sdlgpu: the game's properties (SPIR-V, depth clamping declined): %s%s%s", YesNo(can), can ? "" : ": ",
+        Say("sdlgpu: the game's properties (SPIR-V, the four optional features declined): %s%s%s", YesNo(can), can ? "" : ": ",
             can ? "" : SDL_GetError());
         SDL_DestroyProperties(props);
     }

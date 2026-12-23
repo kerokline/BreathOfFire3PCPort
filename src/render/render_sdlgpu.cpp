@@ -58,6 +58,7 @@
 #include "common/sha256.h"
 #include "hook/log.h"
 #include "os/os.h"
+#include "render/sdlgpu_ask.h"
 #include "os/own_stack.h"
 #include "render/fb_grab.h"
 #include "render/live_look.h"
@@ -1759,9 +1760,8 @@ bool DriverBuilt(const char* name) {
 
 // SDL_CreateGPUDevice's properties (SDL_gpu.c, SDL_GPU_FillProperties: a
 // shader format's property for each format given, the checks, the driver's
-// name), and depth clamping declined: MakePipeline draws with depth clip on,
-// so the device is not asked for Vulkan's depthClamp, which SDL otherwise
-// asks of every device and refuses one without.
+// name), and the four optional features declined, which SDL otherwise asks of
+// every device, refusing one without (sdlgpu_ask.h).
 SDL_GPUDevice* CreateDeviceWith(SDL_GPUShaderFormat formats, bool debug, const char* driver) {
     static const struct {
         SDL_GPUShaderFormat format;
@@ -1780,7 +1780,7 @@ SDL_GPUDevice* CreateDeviceWith(SDL_GPUShaderFormat formats, bool debug, const c
         if (formats & f.format) SDL_SetBooleanProperty(props, f.property, true);
     SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_DEBUGMODE_BOOLEAN, debug);
     if (driver) SDL_SetStringProperty(props, SDL_PROP_GPU_DEVICE_CREATE_NAME_STRING, driver);
-    SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_FEATURE_DEPTH_CLAMPING_BOOLEAN, false);
+    DeclineUnusedGpuFeatures(props);
     SDL_GPUDevice* device = SDL_CreateGPUDeviceWithProperties(props);
     SDL_DestroyProperties(props);
     return device;
@@ -1849,9 +1849,8 @@ void CreateDevice(bool debug) {
     // is the supported floor (docs/android-round.md section 6, call 9); the
     // emulator's Android 8.0 image, with no Vulkan driver, was the case.
     if (!g_device)
-        bof3::Fatal("The game cannot start on this device. The device has no Vulkan driver that the game can use, and "
-                    "the game needs Vulkan to show its picture. Devices with Android 10 or later and a 64-bit processor "
-                    "have a Vulkan driver. Some older devices do not have one. (render (SDL GPU): no device (%s); SDL "
+        bof3::Fatal("The game cannot start on this device. The game needs Vulkan to show its picture. This device has no "
+                    "Vulkan driver, or its driver does not have a function that the game needs. (render (SDL GPU): no device (%s); SDL "
                     "has the drivers: %s; the shaders are %s)",
                     tried.c_str(), DriversBuilt().c_str(), built);
 #elif defined(__APPLE__)

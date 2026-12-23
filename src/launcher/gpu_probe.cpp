@@ -5,6 +5,7 @@
 #include "os/env.h"
 #include "os/process.h"
 #endif
+#include "render/sdlgpu_ask.h"
 
 #include <cstdint>
 #include <cstdio>
@@ -70,9 +71,9 @@ Answer Ask(Api api) {
         return a;
     }
     // The game's question (render_sdlgpu.cpp, CreateDeviceWith): the shader
-    // form, the driver, and depth clamping declined - the game draws with
-    // depth clip on - so that a device without Vulkan's depthClamp (the
-    // Raspberry Pi 4's V3D) is not refused here and taken by the game.
+    // form, the driver, and the features it declines (sdlgpu_ask.h), so that
+    // a device without one of them (the Raspberry Pi 4's V3D, Arm's Mali-G57)
+    // is not refused here and taken by the game.
     const Uint64 t0 = SDL_GetPerformanceCounter();
     bool can = false;
     if (const SDL_PropertiesID props = SDL_CreateProperties()) {
@@ -90,7 +91,7 @@ Answer Ask(Api api) {
 #endif
         SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_DEBUGMODE_BOOLEAN, false);
         SDL_SetStringProperty(props, SDL_PROP_GPU_DEVICE_CREATE_NAME_STRING, driver.name);
-        SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_FEATURE_DEPTH_CLAMPING_BOOLEAN, false);
+        render::sdlgpu::DeclineUnusedGpuFeatures(props);
         can = SDL_GPUSupportsProperties(props);
         SDL_DestroyProperties(props);
     }

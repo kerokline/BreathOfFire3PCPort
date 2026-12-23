@@ -115,6 +115,8 @@ Linux.
 (:12700-12703; `SDL_gpu.h:237-240`, :2380-2383). A device that lacks one that
 is asked is refused (:12263-12269). This backend uses none of the seven but
 `depthClamp`, and that one only for the table's depth clip row.
+*All four optional ones are declined since 2026-12-23
+([`android-round.md`](android-round.md) 16).*
 
 **The GLSL** is `#version 450` with no extension. What a translator to
 Metal's language must keep: `invariant gl_Position` and the two `fma`s
