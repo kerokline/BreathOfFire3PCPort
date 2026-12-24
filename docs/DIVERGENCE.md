@@ -4146,7 +4146,7 @@ designed in rather than bolted on.
   pointers null against ours over random key states and tables). The joystick
   enumeration is not run; SDL3's gamepad subsystem is started in its place
   and `Pad_Read` ORs in one pad's word - the first connected, re-opened on
-  hot-plug: d-pad and left stick (half travel, the original's threshold) the
+  hot-plug (**every connected pad's since 2026-12-24, below**): d-pad and left stick (half travel, the original's threshold) the
   directions, LB / RB L1 / R1, LT / RT past half travel L2 / R2, Start /
   Back start / select, the face buttons by position (south cross, east
   circle, west square, north triangle) or, with `BOF3X_PAD_LAYOUT=nintendo`,
@@ -4158,8 +4158,16 @@ designed in rather than bolted on.
   physical bindings (`src/input/bindings.h`); `BOF3X_KEYS` rewrites the
   game's own key table and `BOF3X_PAD` the pad map when they differ from
   the default, so a player who never opens the dialog gets exactly the
-  above ([`controls.md`](controls.md) §6 step 2).
-- **Rationale:** the owner, 2026-09-24: modern pads, one pad, a Nintendo
+  above ([`controls.md`](controls.md) §6 step 2). **Amended 2026-12-24:**
+  every connected pad is open and all are read as one: an input is down when
+  it is down on any pad, so A on one pad and A on another are the same input,
+  and a binding names the input, never the pad. `auto` is decided for each
+  pad. The launcher's binding capture and the pad's function keys read the
+  same way.
+- **Rationale:** the owner, 2026-12-24, for every pad: a player's Steam
+  Controller on a docked Steam Deck worked in the launcher, whose menus read
+  every pad, and not in the game, which read the first; the Deck's built-in
+  controls stay connected on a dock. The owner, 2026-09-24: modern pads, one pad, a Nintendo
   toggle, SDL3 rather than XInput for DualSense and the community mapping
   database. Nothing of the PlayStation-level button swap (the Config panel's
   Controller row, save data) is touched: the physical map feeds the pad word,
@@ -4190,6 +4198,10 @@ designed in rather than bolted on.
   message. After the fix: closed at the title 2 of 2, every teardown step
   logged, the process gone. **Confirmed in game by the owner, 2026-09-24,
   with the Xbox Series X pad: "game feels good with the controller"."
+  **2026-12-24, every pad:** `tools/pad_host/pad_tests.cpp`, two and three of
+  SDL's virtual pads over `src/input/pad_sdl.cpp`, 29 checks: 0 failed on
+  Windows and on Linux (the WSL); the reader as it was fails 9 of them on
+  Windows. **Not checked:** two real pads, a Steam Deck, Steam Input.
 - **Reversible?** `BOF3X_ORIGINAL=DInput_Init,Pad_Read,DInput_Shutdown`
   restores the DirectInput joystick; the SDL build stays linked.
 - **Switch:** DInput_Init, Pad_Read, DInput_Shutdown

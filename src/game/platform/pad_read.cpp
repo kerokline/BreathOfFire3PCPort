@@ -21,8 +21,8 @@
 // modern pad - the POV hat was never read, no button reached L2, and an
 // Xbox-class pad came out as A = cross, B = square, X = triangle, Y = circle
 // (docs/controls.md section 1). The joystick enumeration is dropped, and the
-// pad word comes from SDL3's gamepad layer instead: one pad, the first
-// connected, re-opened on hot-plug; the d-pad and the left stick both the
+// pad word comes from SDL3's gamepad layer instead: every connected
+// pad read as one, opened and closed on hot-plug; the d-pad and the left stick both the
 // directions, the triggers L2 / R2, the face buttons by position or by the
 // Nintendo layout (BOF3X_PAD_LAYOUT=nintendo swaps them; auto follows the
 // pad's own labels). The stick threshold is the original's: half travel.

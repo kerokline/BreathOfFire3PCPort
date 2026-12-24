@@ -1269,7 +1269,7 @@ What is established:
   writes its own captures (`BOF3X_SHOT_DIR`, F11), so a run needs no window
   in front (DIV-0049).
 - **Controls are ours** (2026-09-24, [`controls.md`](controls.md), PR 16):
-  the pad through SDL3 - one pad, hot-plug, a Nintendo-layout toggle - and
+  the pad through SDL3 - one pad (every connected pad, read as one, since 2026-12-24), hot-plug, a Nintendo-layout toggle - and
   the keyboard path as the original (DIV-0050); key and pad bindings in
   `bof3x.ini`, set in the launcher's Controls dialog by pressing the input;
   the Config panel's Controller row back to the PlayStation's one icon
