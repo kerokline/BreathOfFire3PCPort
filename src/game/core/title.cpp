@@ -1049,6 +1049,26 @@ void PagesBanner(const char* text) {
     SH_CALL(Text_DrawAt)(0x1C, 0x13, 0, 0xFF, reinterpret_cast<const unsigned char*>(text));
 }
 
+// A scroll row's arrow, `dir` -1 left or 1 right, its base's middle at (x, y):
+// four bars one unit wide and 7, 5, 3 and 1 high, so that its steps are the
+// letters' own. No set of the game's or of a language layer's has a left or
+// right arrow.
+void PagesArrow(int x, int y, int dir, bool lit) {
+    const unsigned char shade = lit ? 0xD8 : 0x80;
+    for (int i = 0; i < 4; ++i) {
+        unsigned char* const p = Gfx_PacketNext;
+        SH_CALL(Gpu_SetPolyF4)(p);
+        const float left = static_cast<float>(dir > 0 ? x + i : x - i);
+        const float right = left + 1.0f;
+        const float top = static_cast<float>(y - 3 + i);
+        const float bottom = static_cast<float>(y + 4 - i);
+        const float corners[4][2] = {{left, top}, {right, top}, {left, bottom}, {right, bottom}};
+        for (int c = 0; c < 4; ++c) std::memcpy(p + 8 + 0xC * c, corners[c], sizeof corners[c]);
+        p[4] = p[5] = p[6] = shade;
+        SH_CALL(Gfx_CommitPrim)(1, 0x38);
+    }
+}
+
 // A row of a page at (x, y), as Config_DrawRowLabel and Config_DrawRowOptions draw one of
 // the game's: the box, the label right-aligned on the labels' edge (large,
 // with the hand, under the cursor), the line, and the choices centred on
@@ -1089,6 +1109,13 @@ void PagesDrawRow(int x, int y, const config_pages::Row* row, unsigned state) {
         const PagesSmallText words = PagesSmall(row->disabled);
         SH_CALL(Text_DrawSmall)(x + 0x74 + 4, y + 1, 7, 0xFF, words.bytes);
         return;
+    }
+    if (row->scroll) {
+        // At one place for every value, clear of the longest under the cursor.
+        constexpr int kArrowAway = 40;
+        const int middle = row->x[0] + x + 0x74;
+        PagesArrow(middle - kArrowAway, y + 5, -1, s == 3);
+        PagesArrow(middle + kArrowAway, y + 5, 1, s == 3);
     }
     for (unsigned i = 0; i < row->count; ++i) {
         const PagesSmallText text = PagesSmall(row->option[i]);

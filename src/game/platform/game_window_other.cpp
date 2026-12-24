@@ -42,6 +42,8 @@ unsigned SystemDpi() { Refuse("the system's DPI"); }
 void* Create(void*, bool) { Refuse("the window"); }
 bool Pump() { Refuse("the message pump"); }
 void ApplyMode(void*) { Refuse("F8's mode change"); }
+void ShapeChanged(void*) { Refuse("the change of the picture's shape"); }
+bool Maximised(void*) { Refuse("whether the window is maximised"); }
 void ShowPointer(bool) { Refuse("the pointer"); }
 bool ClientSize(void*, unsigned*, unsigned*) { Refuse("the client's size"); }
 }  // namespace win32

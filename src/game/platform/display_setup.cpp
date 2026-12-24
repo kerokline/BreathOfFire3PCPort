@@ -106,7 +106,10 @@ bool DisplaySetup_Snap() {
 }
 
 unsigned DisplaySetup_ScaleForClient(unsigned cw, unsigned ch) {
-    const U view_w = DisplaySetup_ViewWidth();
+    return DisplaySetup_ScaleForView(DisplaySetup_ViewWidth(), cw, ch);
+}
+
+unsigned DisplaySetup_ScaleForView(unsigned view_w, unsigned cw, unsigned ch) {
     if (DisplaySetup_Snap()) return FitScale(view_w, cw, ch);
     U k = (ch + 239) / 240;   // the smallest k whose 240k covers the height: shrunk to fit, never enlarged
     if (k < 1) k = 1;

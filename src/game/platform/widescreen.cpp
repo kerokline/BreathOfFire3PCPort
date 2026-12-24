@@ -31,6 +31,11 @@
 
 #include "bof3/symbols.gen.h"
 #include "common/strto32.h"
+#include "game/display_setup.h"
+#include "game/map_rim.h"
+#include "game/wide_staging.h"
+#include "game/platform/game_window.h"
+#include "render/render_backend.h"
 #include "game/pillarbox.h"   // PB (docs/narrow-pillarbox.md): Widescreen_Anchor's one call
 #include "hook/code_bytes.h"
 #include "hook/detour.h"
@@ -219,6 +224,9 @@ unsigned char* g_test_rec = nullptr;
 Split* g_test_split = nullptr;
 int g_test_columns = -1;
 
+// The split is kept: at every width once armed, for a change of shape during
+// play (ReboundSlides). At 0 columns the drawn x is Capcom's.
+bool SlideOn() { return g_test_columns >= 0 || (g_slide_switch != 0 && g_slide_armed); }
 unsigned SlideColumns() {
     if (g_test_columns >= 0) return static_cast<unsigned>(g_test_columns);
     return g_slide_switch != 0 && g_slide_armed ? g_live : 0;
@@ -281,8 +289,8 @@ short Widescreen_SlideLogic(short bound) {
 }
 
 void Widescreen_SlideHeld(unsigned char* rec, short x_read, short bound) {
+    if (!SlideOn()) return;
     const unsigned c = SlideColumns();
-    if (c == 0) return;
     Split* const e = SplitOf(rec);
     if (e == nullptr) return;
     // The same leg goes on while this state keeps running from where it left
@@ -304,8 +312,8 @@ void Widescreen_SlideHeld(unsigned char* rec, short x_read, short bound) {
 }
 
 void Widescreen_SlideDraw(unsigned char* rec, short bound, int step) {
+    if (!SlideOn()) return;
     const unsigned c = SlideColumns();
-    if (c == 0) return;
     Split* const e = SplitOf(rec);
     if (e == nullptr) return;
     const int x = Sx(rec);
@@ -324,14 +332,14 @@ void Widescreen_SlideDraw(unsigned char* rec, short bound, int step) {
 }
 
 void Widescreen_SlideUndraw(unsigned char* rec) {
-    if (SlideColumns() == 0) return;
+    if (!SlideOn()) return;
     Split* const e = SplitOf(rec);
     if (e == nullptr || !e->on || e->parks) return;
     if (Sx(rec) == static_cast<short>(e->D)) SetX(rec, e->L);
 }
 
 void Widescreen_SlideBefore(unsigned char* rec) {
-    if (SlideColumns() == 0) return;
+    if (!SlideOn()) return;
     Split* const e = SplitOf(rec);
     if (e == nullptr || !e->on || !e->parks) return;
     // Parked, and nothing else has moved or reused the record: drawn where it
@@ -345,7 +353,7 @@ void Widescreen_SlideBefore(unsigned char* rec) {
 }
 
 void Widescreen_SlideAfter(unsigned char* rec) {
-    if (SlideColumns() == 0) return;
+    if (!SlideOn()) return;
     Split* const e = SplitOf(rec);
     if (e == nullptr || !e->on) return;
     if (e->parks) {
@@ -358,7 +366,7 @@ void Widescreen_SlideAfter(unsigned char* rec) {
 }
 
 void Widescreen_SlideIdle(unsigned char* rec) {
-    if (SlideColumns() == 0) return;
+    if (!SlideOn()) return;
     if (Split* const e = SplitOf(rec)) e->on = false;
 }
 
@@ -384,22 +392,35 @@ float Widescreen_RangeValue(unsigned at) {
     bof3::Fatal("widescreen: 0x%X is not one of DIV-0041's area-map range operands", at);
 }
 
-unsigned Widescreen_Columns() {
-    static int columns = -1;
-    if (columns >= 0) return static_cast<unsigned>(columns);
+namespace {
+// The one place the picture's shape is held: BOF3X_WIDE's at the first ask,
+// Widescreen_FrameBoundary's after. g_wanted is the one chosen, ahead of
+// g_mode until the frame boundary.
+constexpr unsigned kModes = 4;
+constexpr U kModeColumns[kModes] = {0, kColumns16x9, kColumns21x9, kColumns16x10};
+const char* const kModeNames[kModes] = {"4:3", "16:9", "21:9", "16:10"};
+int g_mode = -1;
+unsigned g_wanted;
+
+unsigned ModeInEffect() {
+    if (g_mode >= 0) return static_cast<unsigned>(g_mode);
     char text[16];
     const std::uint32_t n = bof3::os::GetEnv("BOF3X_WIDE", text, sizeof text);
-    if (n == 0 || std::strcmp(text, "0") == 0) columns = 0;
-    else if (n < sizeof text && std::strcmp(text, "1") == 0) columns = kColumns16x9;
-    else if (n < sizeof text && std::strcmp(text, "2") == 0) columns = kColumns21x9;
-    else if (n < sizeof text && std::strcmp(text, "3") == 0) columns = kColumns16x10;
+    if (n == 0) g_mode = 0;
+    else if (n == 1 && text[0] >= '0' && text[0] <= '3') g_mode = text[0] - '0';
     else bof3::Fatal("BOF3X_WIDE=%s: 0, 1 (16:9), 2 (21:9) or 3 (16:10)", n < sizeof text ? text : "...");
-    return static_cast<unsigned>(columns);
+    g_wanted = static_cast<unsigned>(g_mode);
+    return g_wanted;
 }
 
-unsigned Widescreen_LogicColumns() {
-    const unsigned c = Widescreen_Columns();
-    return c == kColumns16x10 ? kColumns16x9 : c;
+U LogicOf(U columns) { return columns == kColumns16x10 ? kColumns16x9 : columns; }
+}  // namespace
+
+unsigned Widescreen_Columns() { return kModeColumns[ModeInEffect()]; }
+unsigned Widescreen_LogicColumns() { return LogicOf(Widescreen_Columns()); }
+unsigned Widescreen_Mode() {
+    ModeInEffect();
+    return g_wanted;
 }
 
 // The property check (widescreen.h). The 16:9 values are the constants the
@@ -447,20 +468,89 @@ void Widescreen_CheckRules() {
               kColumns16x10, rule::BackdropPairs(kColumns16x10), kColumns16x9);
 }
 
+namespace {
+// The two tuning knobs, read once whatever the width; -1 unset.
+int g_tune_terrain = -1, g_tune_inset = -1;
+int Tuning(const char* name, int most) {
+    char text[16];
+    const std::uint32_t n = bof3::os::GetEnv(name, text, sizeof text);
+    if (n == 0) return -1;
+    char* end = nullptr;
+    const std::int32_t v = n < sizeof text ? bof3::StrToL32(text, &end, 10) : -1;
+    if (end == nullptr || end == text || *end != 0 || v < 0 || v > most)
+        bof3::Fatal("%s=%s: 0..%d", name, n < sizeof text ? text : "...", most);
+    return v;
+}
+void ReadTuning() {
+    // BOF3X_WIDE_TERRAIN=N: the terrain cull's margin past [-50, 370], for
+    // experiments (2026-10-07, the owner's waterfall); the rule's unless set
+    // (DIV-0041: 100 at 53 columns, 167 at 120; 16:10 takes 16:9's).
+    g_tune_terrain = Tuning("BOF3X_WIDE_TERRAIN", 400);
+    g_tune_inset = Tuning("BOF3X_WIDE_INSET", 14);
+}
+
+// Everything of this file that follows from the shape in effect: at
+// Widescreen_Inject and at each change during play. At 0 columns every value
+// is Capcom's.
+void Apply() {
+    const U columns = Widescreen_Columns();
+    // What the culls, the inset and the staging go by: the picture's columns, but 16:9's under the 16:10 picture.
+    const U logic = LogicOf(columns);
+    const bool wide = columns != 0;
+    Ranges()[kWideLo] = wide ? rule::RangeLo(-200.0f, logic) : -200.0f;
+    Ranges()[kWideHi] = wide ? rule::RangeHi(520.0f, logic) : 520.0f;
+    Ranges()[kNarrowLo] = wide ? rule::RangeLo(-50.0f, logic) : -50.0f;
+    Ranges()[kNarrowHi] = wide ? rule::RangeHi(370.0f, logic) : 370.0f;
+    g_live = columns;
+    g_logic = logic;
+    g_backdrop_pairs = wide ? rule::BackdropPairs(columns) : 0;
+    const U terrain_margin = !wide ? 0 : g_tune_terrain >= 0 ? static_cast<U>(g_tune_terrain) : rule::TerrainMargin(logic);
+    Widescreen_TerrainLo = -50.0f - static_cast<float>(terrain_margin);
+    Widescreen_TerrainHi = 370.0f + static_cast<float>(terrain_margin);
+    const U inset_asked = wide ? rule::InsetColumns(logic) : 0;
+    g_inset_columns = wide && g_tune_inset >= 0 ? static_cast<U>(g_tune_inset) : inset_asked;
+    if (!wide) return;
+    // The inset cannot go below 0 (map_layers.cpp Inset()), and the original's
+    // largest is 6, so a lowering of 6 or more walks the whole 28-column ring
+    // whatever the camera: past that, what the ring covers is UC's measurement
+    // and RG's to grow (IDEAS I37).
+    constexpr U kLargestInset = (0x160 - 0) / 50 - 1;   // Inset() head-on (Cond_AngleFB 0x200) at distance 0
+    bof3::Log("DIV-0041    widescreen: %u columns a side (%u x 240), culls and staging at %u; terrain cull [%.0f, %.0f]; area-map frame ranges "
+              "[%.0f, %.0f] and [%.0f, %.0f]; menu backdrop %u pair(s) more a side; cell inset asked %u lower a side "
+              "(ceil(columns / 20)), applied %u%s (BOF3X_WIDE, BOF3X_WIDE_TERRAIN, BOF3X_WIDE_INSET)",
+              columns, 320 + 2 * columns, logic, Widescreen_TerrainLo, Widescreen_TerrainHi, Ranges()[kWideLo], Ranges()[kWideHi], Ranges()[kNarrowLo],
+              Ranges()[kNarrowHi], g_backdrop_pairs, inset_asked, g_inset_columns,
+              g_inset_columns >= kLargestInset ? " - the original's largest inset is 6, so the whole 28-column ring is walked"
+                                               : "");
+}
+
+// The slide splits after the columns changed (a change of shape, or a quicksave
+// taken at another): a leg ends at the new wide bound, and a parked box is
+// drawn there. Splits are kept while narrow too, where the drawn x is
+// Capcom's, so a box parked past the 4:3 edge moves on past the wide one.
+void ReboundSlides() {
+    const unsigned c = SlideColumns();
+    for (Split& e : g_split) {
+        if (!e.on) continue;
+        const int end = rule::SlideBound(e.endL, c);
+        if (end == e.endD) continue;
+        e.endD = end;
+        e.aD = e.aL;
+        if (e.parks) e.D = Drawn(e, e.L);
+    }
+}
+}  // namespace
+
 void Widescreen_Inject() {
     // The values of ours, against the operands they stand for (the hosted
     // check, code_bytes.h): narrow or wide, patched or not.
     for (const Site& s : g_sites) bof3::Operand("DIV-0041 area-map range", s.at, &s.now, 4);
     for (const Slide& s : g_slides) bof3::Operand("DIV-0041 slide bound", s.at, &s.now, s.size);
     Widescreen_CheckRules();
-    const U columns = Widescreen_Columns();
-    if (columns == 0) return;
-    // What the culls, the inset and the staging go by: the picture's columns, but 16:9's under the 16:10 picture.
-    const U logic = Widescreen_LogicColumns();
-    Ranges()[kWideLo] = rule::RangeLo(-200.0f, logic);
-    Ranges()[kWideHi] = rule::RangeHi(520.0f, logic);
-    Ranges()[kNarrowLo] = rule::RangeLo(-50.0f, logic);
-    Ranges()[kNarrowHi] = rule::RangeHi(370.0f, logic);
+    ReadTuning();
+    // The operands name this file's floats at every width, which hold Capcom's
+    // values while the view is narrow (Apply), so a change of shape during play
+    // writes floats of ours and never code.
     for (Site& s : g_sites) {
         std::uint8_t expected[4], replacement[4];
         const U ours = Low32(&Ranges()[s.which]);   // a float of ours in the room, not a function
@@ -475,51 +565,41 @@ void Widescreen_Inject() {
         static const std::uint8_t was = 0, is = 1;
         bof3::PatchBytes("Widescreen", &g_slide_switch, &was, &is, 1);
     }
-    g_live = columns;
-    g_logic = logic;
-    g_backdrop_pairs = rule::BackdropPairs(columns);
-    U terrain_margin = rule::TerrainMargin(logic);
-    {
-        // BOF3X_WIDE_TERRAIN=N: the terrain cull's margin past [-50, 370], for
-        // experiments (2026-10-07, the owner's waterfall); the rule's unless set
-        // (DIV-0041: 100 at 53 columns, 167 at 120; 16:10 takes 16:9's).
-        char text[16];
-        const std::uint32_t n = bof3::os::GetEnv("BOF3X_WIDE_TERRAIN", text, sizeof text);
-        if (n != 0) {
-            char* end = nullptr;
-            const std::int32_t v = n < sizeof text ? bof3::StrToL32(text, &end, 10) : -1;
-            if (end == nullptr || end == text || *end != 0 || v < 0 || v > 400)
-                bof3::Fatal("BOF3X_WIDE_TERRAIN=%s: 0..400", n < sizeof text ? text : "...");
-            terrain_margin = static_cast<U>(v);
-        }
-    }
-    Widescreen_TerrainLo = -50.0f - static_cast<float>(terrain_margin);
-    Widescreen_TerrainHi = 370.0f + static_cast<float>(terrain_margin);
-    const U inset_asked = rule::InsetColumns(logic);
-    g_inset_columns = inset_asked;
-    {
-        char text[16];
-        const std::uint32_t n = bof3::os::GetEnv("BOF3X_WIDE_INSET", text, sizeof text);
-        if (n != 0) {
-            char* end = nullptr;
-            const std::int32_t v = n < sizeof text ? bof3::StrToL32(text, &end, 10) : -1;
-            if (end == nullptr || end == text || *end != 0 || v < 0 || v > 14)
-                bof3::Fatal("BOF3X_WIDE_INSET=%s: 0..14", n < sizeof text ? text : "...");
-            g_inset_columns = static_cast<U>(v);
-        }
-    }
-    // The inset cannot go below 0 (map_layers.cpp Inset()), and the original's
-    // largest is 6, so a lowering of 6 or more walks the whole 28-column ring
-    // whatever the camera: past that, what the ring covers is UC's measurement
-    // and RG's to grow (IDEAS I37).
-    constexpr U kLargestInset = (0x160 - 0) / 50 - 1;   // Inset() head-on (Cond_AngleFB 0x200) at distance 0
-    bof3::Log("DIV-0041    widescreen: %u columns a side (%u x 240), culls and staging at %u; terrain cull [%.0f, %.0f]; area-map frame ranges "
-              "[%.0f, %.0f] and [%.0f, %.0f]; menu backdrop %u pair(s) more a side; cell inset asked %u lower a side "
-              "(ceil(columns / 20)), applied %u%s (BOF3X_WIDE, BOF3X_WIDE_TERRAIN, BOF3X_WIDE_INSET)",
-              columns, 320 + 2 * columns, logic, Widescreen_TerrainLo, Widescreen_TerrainHi, Ranges()[kWideLo], Ranges()[kWideHi], Ranges()[kNarrowLo],
-              Ranges()[kNarrowHi], g_backdrop_pairs, inset_asked, g_inset_columns,
-              g_inset_columns >= kLargestInset ? " - the original's largest inset is 6, so the whole 28-column ring is walked"
-                                               : "");
+    Apply();
+}
+
+const char* Widescreen_SetRefused() {
+    return DisplaySetup_TargetScale() != 0 ? nullptr : "set in the launcher";
+}
+
+void Widescreen_SetMode(unsigned mode) {
+    if (mode >= kModes) bof3::Fatal("widescreen: shape %u is not one of the %u", mode, kModes);
+    if (const char* why = Widescreen_SetRefused()) bof3::Fatal("widescreen: shape %s refused: %s", kModeNames[mode], why);
+    if (mode == Widescreen_Mode()) return;
+    g_wanted = mode;
+    // Both are taken by the backend at the end of the next present, just before
+    // Widescreen_FrameBoundary; the last ask before it wins.
+    render::RequestPad(kModeColumns[mode]);
+    // A window about to take the new shape keeps its height, and so its scale:
+    // fitted to the old width, the picture would be small for a frame.
+    if (game_window::TakesShape()) return;
+    unsigned cw = 0, ch = 0;
+    if (game_window::ClientSize(Game_Hwnd.Value(), &cw, &ch) && cw && ch)
+        render::RequestScale(DisplaySetup_ScaleForView(320 + 2 * kModeColumns[mode], cw, ch));
+}
+
+bool Widescreen_FrameBoundary() {
+    const unsigned was = ModeInEffect();
+    if (g_wanted == was) return false;
+    g_mode = static_cast<int>(g_wanted);
+    bof3::Log("DIV-0041    the picture's shape changed during play at frame %u: %s to %s", static_cast<unsigned>(Frame_Counter),
+              kModeNames[was], kModeNames[g_wanted]);
+    Apply();
+    ReboundSlides();
+    map_rim::WidthChanged();
+    wide_staging::WidthChanged();
+    game_window::ShapeChanged();   // and the scale for the client it leaves
+    return true;
 }
 
 // The faster slide's property check (widescreen.h). For each of the fourteen
@@ -891,4 +971,5 @@ void Widescreen_QuickRestore(bof3::SnapshotReader& r) {
     if (n != sizeof g_split)
         bof3::Fatal("widescreen: a quicksave's slide split is %u bytes, this build's %u", n, static_cast<unsigned>(sizeof g_split));
     r.Get(g_split, sizeof g_split);
+    ReboundSlides();   // taken at another width: the boxes parked at that one's bounds
 }

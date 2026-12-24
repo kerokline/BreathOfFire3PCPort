@@ -8,7 +8,9 @@ true today. When they disagree, this one is right and `PLAN.md` needs updating.
 
 ## Where we are
 
-**`v0.6.3-beta.6`, 2026-12-24 (PR #410; not tagged, not published).** A fix release for controllers (the owner): the game reads every connected controller as one, where it read only the first (DIV-0050 as amended; [`releases/v0.6.3-beta.6.md`](releases/v0.6.3-beta.6.md)). A player's report of a Steam Controller on a docked Steam Deck. The owner played with two controllers on Windows, one of them through Steam Link. Not tried on a Steam Deck.
+**The picture's shape changes during play, 2026-12-24 (branch `feat/live-picture-shape`, for `v0.6.3-beta.6` by way of PR #410, not merged; DIV-0041 and DIV-0258 amended; [`live-picture-shape.md`](live-picture-shape.md)).** The Config screen's QoL page has a Screen row, 4:3, 16:10, 16:9 or 21:9, on every platform (issue 409, an Android player's). It and the Cheat page's EXP, Zenny and Faerie rows scroll between two arrows, and those three now take each number from 0 to 10, less what the mods refuse. Its section 5 says what was checked; not on a real phone, and the owner has not played it.
+
+**`v0.6.3-beta.6`, 2026-12-24 (PR #410; not tagged, not published).** A small release (the owner), with the picture's shape above and a fix for controllers: the game reads every connected controller as one, where it read only the first (DIV-0050 as amended; [`releases/v0.6.3-beta.6.md`](releases/v0.6.3-beta.6.md)). A player's report of a Steam Controller on a docked Steam Deck. The owner played with two controllers on Windows, one of them through Steam Link. Not tried on a Steam Deck.
 
 **`v0.6.2-beta.6`, 2026-12-23 (merged as PR #408; published 2026-12-23).** A fix release for Android (the owner): the game no longer asks the GPU for four optional features it does not use, one of which no Mali-G57 has (issue 407; [`android-round.md`](android-round.md) section 16, [`releases/v0.6.2-beta.6.md`](releases/v0.6.2-beta.6.md)). Not tried on a Mali device.
 

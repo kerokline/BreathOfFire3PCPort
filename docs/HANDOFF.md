@@ -48,7 +48,7 @@ without macOS, as the owner decided on 2026-12-07. The open issues are #109 (a r
 
 ## Pick up here
 
-- **`v0.6.3-beta.6`, a fix release for controllers** (the owner, 2026-12-24): every connected controller is read as one
+- **`v0.6.3-beta.6`, a small release** (the owner, 2026-12-24): the picture's shape changes during play ([`live-picture-shape.md`](live-picture-shape.md)), and every connected controller is read as one
   (DIV-0050 as amended), for a player whose Steam Controller did nothing in the game on a docked Steam Deck. Notes and
   version are in PR #410; the tag goes on its merge ([`releases/README.md`](releases/README.md)). Before the draft is
   published, look that the APK and the macOS zip are on it. Owed: that player's answer (woodyc87, Reddit).

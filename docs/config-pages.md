@@ -5,7 +5,7 @@ and what was not. IDEAS I65; the owner's calls of 2026-12-12 (section 1).
 
 Two options pages of ours on the game's Config screen, so that a player turns
 a quality-of-life setting or a cheat on or off without leaving the game. The
-launcher keeps every setting it has; the pages change eleven of them during play
+launcher keeps every setting it has; the pages change twelve of them during play
 and write the change to `bof3x.ini`.
 
 ## 1. The owner's calls (2026-12-12)
@@ -22,6 +22,11 @@ and write the change to `bof3x.ini`.
   minigames' cheat (DIV-0188) has no row.
 - A value that is none of the four choices (the launcher's 3) lights no
   choice, and stays until the row is moved.
+- **Scroll rows** (the owner, 2026-12-24): Screen, EXP, Zenny and Faerie Spd
+  show the value in effect alone, an arrow at each side, and left and right
+  scroll through the values. The three multipliers so have every number 0 to
+  10, as the launcher's sliders do; the four choices above are what they had
+  before, and a value that lights no choice does not come up any more.
 - A row that cannot change shows **"Disabled: xxx"** in place of its choices,
   xxx a short reason.
 - The pages' words are English for now. Under the original Chinese there are
@@ -30,7 +35,9 @@ and write the change to `bof3x.ini`.
   each page that is not shown. The title menu's third row opens on QoL and
   has three: Quit, Init and the other page.
 - These stay launcher-only: language, the suites, mods, the preset, `off=`,
-  the wide picture, the graphics API, the cache folder, the solo character.
+  the graphics API, the cache folder, the solo character. *The wide picture
+  was on this list until 2026-12-24 (the owner, on issue 409): it is the QoL
+  page's Screen row now, [`live-picture-shape.md`](live-picture-shape.md).*
 
 ## 2. What the screen does
 
@@ -70,12 +77,13 @@ brings the cursor inside the page shown.
 |---|---|---|---|---|---|
 | QoL | 60 FPS | Off / On | smooth motion, DIV-0230 | `interp=` | the next frame boundary |
 | QoL | Filter | PC / PSX / CRT | DIV-0012 and DIV-0043 | `filter=` and `screen=` | the next frame boundary |
+| QoL | Screen | 4:3 / 16:10 / 16:9 / 21:9, a scroll row | DIV-0041, [`live-picture-shape.md`](live-picture-shape.md) | `wide=` | the next frame boundary |
 | QoL | Fast Text | Off / On | DIV-0158 | `text_speed=` | the next message |
 | QoL | Auto Text | Off / Slow / Med / Fast | DIV-0265 | `auto_text=`, `auto_text_speed=` | the prompt on screen, its wait starting over |
 | QoL | Blue Skill | Off / On | DIV-0179 | `unlearned_blue=` | the next skill name drawn |
-| Cheat | EXP | 0 / 1 / 5 / 10 | DIV-0045 | `cheat.exp=` | the next enemy that falls |
-| Cheat | Zenny | 0 / 1 / 5 / 10 | DIV-0045 | `cheat.zenny=` | the next enemy that falls |
-| Cheat | Faerie Spd | 0 / 1 / 5 / 10 | DIV-0243 | `cheat.faerie=` | the village's next read; a wait in progress is rescaled ([`cheats.md`](cheats.md) 9) |
+| Cheat | EXP | 0 to 10, a scroll row | DIV-0045 | `cheat.exp=` | the next enemy that falls |
+| Cheat | Zenny | 0 to 10, a scroll row | DIV-0045 | `cheat.zenny=` | the next enemy that falls |
+| Cheat | Faerie Spd | 0 to 10, a scroll row | DIV-0243 | `cheat.faerie=` | the village's next read; a wait in progress is rescaled ([`cheats.md`](cheats.md) 9) |
 | Cheat | Perf.Steal | Off / On | DIV-0046 | `cheat.steal=` | the next steal roll |
 | Cheat | Perf.Learn | Off / On | DIV-0226 | `cheat.learn=` | the next learn roll |
 | Cheat | Enemy Info | Off / On | DIV-0187 | `cheat.enemy_info=` | the next battle (the byte is written when an enemy is placed) |
@@ -84,10 +92,13 @@ Filter: PC is `filter=linear` with `screen=clean`, PSX `filter=point` with
 `screen=clean`, CRT `filter=point` with `screen=satpixie` - the launcher's
 Smooth, Sharp and SatPixie.
 
+A scroll row's arrows are drawn by `PagesArrow` (`title.cpp`): four bars each,
+one unit wide, so that their steps are the letters' own.
+
 The labels are ten characters at most: the label column holds eleven of the
 8-unit cells. "Perf." stands for the owner's "Perfect".
 
-**Defaults (Init):** smooth motion off, PC, Fast Text off, Auto Text off, Blue Skill off;
+**Defaults (Init):** smooth motion off, PC, 4:3, Fast Text off, Auto Text off, Blue Skill off;
 every multiplier 1, every cheat off. With DIV-0245's mod on, the faerie
 speed's default is the mod's 5, written as `cheat.faerie=1` (the launcher's
 slider at 1 leaves the speed to the mod).
@@ -99,7 +110,7 @@ slider at 1 leaves the speed to the mod).
 | `Disabled: Ranked` | a session that can make ranked runs (DIV-0255): every Cheat row and Blue Skill | "Ranked is on. Cheats are off." |
 | `Disabled: Mod` | Perf.Learn while a mod's behaviour `ExamineAlwaysLearns` holds it on (DIV-0244) | "A mod sets this option." |
 | `Disabled` | a row whose function is not ours in this start (a developer's `BOF3X_ORIGINAL`); the steal rolls in the hosted build, where the cheat is a patch of Capcom's code made at the start; `off=Cheat_StealAlways` | "Not available in this start." |
-| `Disabled` | 60 FPS or Filter when the renderer refuses (`render::live`) | "Disabled: " and the renderer's reason |
+| `Disabled` | 60 FPS, Filter or Screen when the renderer refuses (`render::live`, `Widescreen_SetRefused`) | "Disabled: " and the renderer's reason |
 
 The options column holds 16 of the 8-unit cells, so "Disabled: " leaves room
 for six letters; a longer reason is in the banner alone.
@@ -143,7 +154,7 @@ means the mod's speed, so 1 cannot be kept.
   line `key=...` is replaced, or a line is added at the end; every other
   byte is kept. Written to `bof3x.ini.new` and moved over the file. Not
   under `BOF3X_INPUT` or `BOF3X_RECORD`; not when the file is absent (a
-  start without the launcher). The file is the one beside the game program.
+  start without the launcher), but on Android the file is made. The file is the one beside the game program.
 - **The switch.** The code name `ConfigPages` (`BOF3X_OFF`, the ini's
   `off=`), armed after every module's self-test (`config_pages::Arm`), so
   `rest_4f`'s fuzz compares Capcom's Config screen with the pages off. The

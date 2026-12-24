@@ -2725,6 +2725,13 @@ designed in rather than bolted on.
   2026-09-23: six references, all in these two functions). Off (the
   default, and every oracle and hash run) nothing changes: the target is
   320k wide, the shift 0, the culls the original's.
+  **Amended 2026-12-24: the shape can change during play**
+  ([`live-picture-shape.md`](live-picture-shape.md)). `BOF3X_WIDE` is what a
+  run starts as; the Config screen's QoL page has a row, Screen (DIV-0258),
+  that steps through 4:3, 16:10, 16:9 and 21:9, and the target, the window,
+  the culls, the parked menu boxes, the view ring's rim and the scene
+  staging follow at the next frame boundary. The four operands name floats
+  of ours at every width now, which hold Capcom's values while 4:3.
 - **Rationale:** the owner, 2026-09-23: 16:9 with **no crop** - the PSP's
   384 x 216 (12 rows cut) was offered and turned down; 426 = 240 x 16/9
   rounded down to even. The approach is Capcom's own from the PSP release
@@ -20130,15 +20137,19 @@ designed in rather than bolted on.
   on a page of ours sets that page's rows to the launcher's defaults. The
   rows (the owner's lists of 2026-12-12): QoL - 60 FPS (Off / On), Filter (PC
   / PSX / CRT: the linear filter, the point filter, the point filter with
-  SatPixie; SatPixie's own options stay the launcher's), Fast Text (Off /
+  SatPixie; SatPixie's own options stay the launcher's), Screen (4:3 /
+  16:10 / 16:9 / 21:9, the one in effect shown alone; DIV-0041; added
+  2026-12-24), Fast Text (Off /
   On, DIV-0158's switch), Blue Skill (Off / On); Cheat - EXP, Zenny and
-  Faerie Spd (0 / 1 / 5 / 10 each; a value the launcher set that is none of
-  the four lights no choice and stays until the row is moved), Perf.Steal,
+  Faerie Spd (0 / 1 / 5 / 10 each until 2026-12-24; since then every number
+  0 to 10, as the launcher's sliders, on a row that shows the one in effect
+  alone between two arrows, as Screen does: the owner), Perf.Steal,
   Perf.Learn, Enemy Info (Off / On). A change takes effect at once - the
   filter, the look and smooth motion at the next frame boundary - and is
   written to `bof3x.ini` beside the game when the screen closes (the
   launcher's keys; one line replaced or added for each key, every other byte
-  kept), not under an input script and not when the file is absent. A row
+  kept), not under an input script and not when the file is absent (on
+  Android, where no launcher makes the file, it is made; 2026-12-24). A row
   that cannot change shows "Disabled" and a reason in place of its choices,
   and the banner says why: in a session that can make ranked runs (DIV-0255)
   every cheat and Blue Skill ("Disabled: Ranked"); Perf.Learn while a mod's
@@ -20151,8 +20162,10 @@ designed in rather than bolted on.
 - **Rationale:** the owner's ask of 2026-11-12 (IDEAS I65) and calls of
   2026-12-12: a player should not leave the game to turn a quality-of-life
   setting or a cheat on or off. The settings that need a restart stay in
-  the launcher (language, the suites, mods, the preset, `off=`, the wide
-  picture, the graphics API, the cache folder).
+  the launcher (language, the suites, mods, the preset, `off=`, the
+  graphics API, the cache folder). The wide picture was among them until
+  2026-12-24, when an Android player asked for it in the game (issue 409)
+  and the owner chose a switch that acts during play.
 - **Also in the PSX version?** No. The PlayStation's Config screen is the
   original's one panel.
 - **Verification:** see [`config-pages.md`](config-pages.md) section 5.

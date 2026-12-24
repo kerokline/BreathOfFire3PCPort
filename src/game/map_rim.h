@@ -112,4 +112,11 @@ void TestClearRuns();
 // model test, then BOF3X_WIDE_RING and the width decide Active().
 void Arm();
 
+// The picture's shape changed during play (Widescreen_FrameBoundary). Narrow
+// now: the rim's items go back to the pool. Wide now: the rim is filled at the
+// next MapView_Build (Settle) - not here, where the title screen may have no
+// map. Any change asks for a redraw of both display buffers.
+void WidthChanged();
+void Settle();   // MapView_Build's first step
+
 }  // namespace map_rim

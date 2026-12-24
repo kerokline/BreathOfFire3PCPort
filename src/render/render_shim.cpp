@@ -17,6 +17,7 @@
 
 #include "bof3/symbols.gen.h"
 #include "game/pillarbox.h"
+#include "game/widescreen.h"
 #include "hook/log.h"
 #include "render/fb_grab.h"
 #include "render/interp.h"
@@ -494,6 +495,11 @@ void Present() {
     // effect here: the frame just shown was drawn wholly in the old, the one
     // recorded next is wholly in the new.
     live::FrameBoundary();
+    // DIV-0041: a picture shape chosen during play, likewise. The backend remade
+    // its target at the end of the present above; the game's columns follow
+    // before the next frame is recorded. The frame smooth motion kept is of the
+    // other shape, so it is dropped.
+    if (Widescreen_FrameBoundary() && interp::On()) interp::SetOn(true);
     ResetFrame();
     ReleaseDeferred();
 }
