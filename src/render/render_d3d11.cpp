@@ -59,6 +59,7 @@ U g_pad_x;   // target pixels each side of the game's view (DIV-0041): every ver
 U g_scale;   // the target's k
 U g_pending_scale;   // DIV-0042: a k asked for by RequestScale, applied after the next present; 0 none
 void (*g_rescale_hook)(U);
+U g_pending_pad = ~0u;   // DIV-0041: a pad_x asked for by RequestPad, applied with the scale; ~0 none
 
 ID3D11VertexShader* g_vs;
 ID3D11PixelShader* g_ps;
@@ -1260,10 +1261,13 @@ namespace {
 // writes (every reader of D3d_ScaleX/Y is in 0x59F680..0x5A5500, the OT walk
 // inside the present - image scan 2026-09-23).
 void ApplyPendingScale() {
-    const U k = g_pending_scale;
+    const U k = g_pending_scale != 0 ? g_pending_scale : g_scale;
+    const U pad = g_pending_pad != ~0u ? g_pending_pad : g_opt.pad_x;
     g_pending_scale = 0;
-    if (k == 0 || k == g_scale) return;
+    g_pending_pad = ~0u;
+    if (k == g_scale && pad == g_opt.pad_x) return;
     g_scale = k;
+    g_opt.pad_x = pad;   // DIV-0041: the picture's shape changed during play
     g_pad_x = g_opt.pad_x * k;
     MakeTarget((g_opt.logical_w + 2 * g_opt.pad_x) * k, g_opt.logical_h * k);
     if (g_look == Look::kSatpixie) SatpixieResize(g_device, g_target_w, g_target_h, k);
@@ -1482,6 +1486,8 @@ void RequestScale(U k) {
     if (k < 1 || k > 8) bof3::Fatal("render: RequestScale(%u)", k);
     g_pending_scale = k;
 }
+
+void RequestPad(U pad_x) { g_pending_pad = pad_x; }
 
 void SetRescaleHook(void (*hook)(U)) { g_rescale_hook = hook; }
 U TargetHeight() { return g_target_h; }

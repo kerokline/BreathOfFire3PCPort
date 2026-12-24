@@ -56,6 +56,12 @@ Rect WindowedRect(int frame_w, int frame_h, const Rect& work, bool (*on_a_monito
 // bottom-right).
 void SizingRule(unsigned edge, int frame_w, int frame_h, Rect* rect);
 
+// DIV-0041: a windowed rectangle given the picture's shape as it is now, at the
+// same height; where `work` is too narrow for that, at its width (a whole
+// multiple of the picture under DIV-0042's snap). Moved left only as far as it
+// must to stay in `work`.
+Rect Reshaped(Rect r, int frame_w, int frame_h, const Rect& work);
+
 // ---- the Win32 path (game_window_win32.cpp; a Fatal elsewhere) -------------
 
 namespace win32 {
@@ -66,6 +72,8 @@ unsigned SystemDpi();
 void* Create(void* hinstance, bool borderless);
 bool Pump();
 void ApplyMode(void* hwnd);
+void ShapeChanged(void* hwnd);
+bool Maximised(void* hwnd);
 void ShowPointer(bool show);
 bool ClientSize(void* hwnd, unsigned* width, unsigned* height);
 }  // namespace win32

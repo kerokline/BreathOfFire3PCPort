@@ -329,7 +329,9 @@ the physical bindings live in the launcher's Controls dialog instead.
    start for DualSense and the community glyph database. **Settled: SDL3**
    (the owner, DIV-0050's rationale).
 2. Several pads: OR them all, or first connected. **Settled: one pad, the
-   first connected, re-opened on hot-plug** (DIV-0050).
+   first connected, re-opened on hot-plug** (DIV-0050). **Changed
+   2026-12-24 (the owner): every connected pad, read as one** (DIV-0050 as
+   amended).
 3. Default XInput layout: Xbox positional (A cross) or a Nintendo-style
    toggle from the start. **Settled: positional by default, with a toggle
    from the start** - `BOF3X_PAD_LAYOUT=positional|nintendo|auto`,

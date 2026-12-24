@@ -180,6 +180,13 @@ selftest() {
   cmake --build "$out/key-host"
   "$out/key-host/key_tests"
   "$out/key-host/capture_tests"
+
+  # Several pads read as one (tools/pad_host): SDL's virtual pads, over the
+  # SDL library the build made.
+  cmake -S tools/pad_host -B "$out/pad-host" -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+    -DCMAKE_CXX_COMPILER=clang++ -DSDL_SRC="$(pwd)/$BUILD/_deps/sdl3-src" -DSDL_LIB="$(pwd)/$BUILD/libSDL3.so.0"
+  cmake --build "$out/pad-host"
+  "$out/pad-host/pad_tests"
 }
 
 # The round's gate line "linux_tree.py --check": every .cpp under src/ but the

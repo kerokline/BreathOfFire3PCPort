@@ -66,6 +66,14 @@ bool Pump();
 // F8 (DIV-0032): the window's style and placement follow Cfg_Fullscreen.
 void ApplyMode();
 
+// DIV-0041: the picture's shape changed during play. A windowed window takes
+// the new shape at its height, less where the work area is too narrow; the
+// windowed placement kept behind a borderless one likewise. A borderless or
+// maximised window keeps its size (the present letterboxes).
+void ShapeChanged();
+// Whether ShapeChanged will size the window: it is windowed and not maximised.
+bool TakesShape();
+
 // Cursor_Sync's half: the pointer shown over the window, or hidden.
 void ShowPointer(bool show);
 

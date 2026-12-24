@@ -19,9 +19,28 @@
 #include <cstdint>
 
 // Extra columns each side of the 320-wide view: 53 under BOF3X_WIDE=1, 120
-// under BOF3X_WIDE=2, 32 under BOF3X_WIDE=3, 0 otherwise. Read once from the environment; any other
-// value is Fatal.
+// under BOF3X_WIDE=2, 32 under BOF3X_WIDE=3, 0 otherwise. The environment is the start's, any other
+// value there Fatal; Widescreen_SetMode changes it.
 unsigned Widescreen_Columns();
+// The shape chosen, as BOF3X_WIDE counts it (0 4:3, 1 16:9, 2 21:9, 3 16:10):
+// the last Widescreen_SetMode's, or the start's.
+//
+// The shape changes during play (DIV-0041 amended 2026-12-24,
+// docs/live-picture-shape.md). BOF3X_WIDE is only what it starts as; every
+// reader asks the functions of this file at each use, and what is built from
+// the width once - the render target, the window, the terrain cull, the frame
+// ranges, the parked menu boxes, the view ring's rim, the scene staging - is
+// made again by Widescreen_FrameBoundary.
+unsigned Widescreen_Mode();
+// Null when the shape can be changed now; else the short reason for the menu
+// (render/live_look.h's): our renderer is not up.
+const char* Widescreen_SetRefused();
+// Chooses a shape. It takes effect whole at the next frame boundary: the frame
+// being recorded is presented in the old one. Fatal when refused, or above 3.
+void Widescreen_SetMode(unsigned mode);
+// render_shim.cpp's Present, on the game thread after the backend presented
+// the frame: the shape chosen since takes effect. True when it changed.
+bool Widescreen_FrameBoundary();
 // The columns the culls, the cell inset and the staging go by: Widescreen_Columns(),
 // but 53 under BOF3X_WIDE=3. Never fewer than the picture's.
 unsigned Widescreen_LogicColumns();
@@ -63,7 +82,7 @@ void Widescreen_CheckRules();
 
 // The columns each side once Widescreen_Inject has run - 0 before it, so a
 // start-up fuzz that runs earlier compares the original's layout - and 0
-// for good when the view is not wide. What our own drawing code reads.
+// while the view is not wide. What our own drawing code reads.
 unsigned Widescreen_Live();
 // Widescreen_LogicColumns() once Widescreen_Inject has run, 0 before it and when the view is not wide.
 unsigned Widescreen_LiveLogic();

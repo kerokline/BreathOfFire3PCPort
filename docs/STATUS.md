@@ -8,7 +8,11 @@ true today. When they disagree, this one is right and `PLAN.md` needs updating.
 
 ## Where we are
 
-**`v0.6.2-beta.6`, 2026-12-23 (PR #408; not tagged, not published).** A fix release for Android (the owner): the game no longer asks the GPU for four optional features it does not use, one of which no Mali-G57 has (issue 407; [`android-round.md`](android-round.md) section 16, [`releases/v0.6.2-beta.6.md`](releases/v0.6.2-beta.6.md)). Not tried on a Mali device.
+**The picture's shape changes during play, 2026-12-24 (branch `feat/live-picture-shape`, for `v0.6.3-beta.6` by way of PR #410, not merged; DIV-0041 and DIV-0258 amended; [`live-picture-shape.md`](live-picture-shape.md)).** The Config screen's QoL page has a Screen row, 4:3, 16:10, 16:9 or 21:9, on every platform (issue 409, an Android player's). It and the Cheat page's EXP, Zenny and Faerie rows scroll between two arrows, and those three now take each number from 0 to 10, less what the mods refuse. Its section 5 says what was checked; not on a real phone, and the owner has not played it.
+
+**`v0.6.3-beta.6`, 2026-12-24 (PR #410; not tagged, not published).** A small release (the owner), with the picture's shape above and a fix for controllers: the game reads every connected controller as one, where it read only the first (DIV-0050 as amended; [`releases/v0.6.3-beta.6.md`](releases/v0.6.3-beta.6.md)). A player's report of a Steam Controller on a docked Steam Deck. The owner played with two controllers on Windows, one of them through Steam Link. Not tried on a Steam Deck.
+
+**`v0.6.2-beta.6`, 2026-12-23 (merged as PR #408; published 2026-12-23).** A fix release for Android (the owner): the game no longer asks the GPU for four optional features it does not use, one of which no Mali-G57 has (issue 407; [`android-round.md`](android-round.md) section 16, [`releases/v0.6.2-beta.6.md`](releases/v0.6.2-beta.6.md)). Not tried on a Mali device.
 
 **`v0.6.1-beta.6`, 2026-12-22 (merged as PR #406; published 2026-12-22).** A small release after beta.6 (the owner): the Cheats groups and issue 404's cheats, and both achievement services at once ([`releases/v0.6.1-beta.6.md`](releases/v0.6.1-beta.6.md)). The release's downloads are tried again when a site is busy. **On a Mac, the owner installed the game from RecompLauncher, downloaded a cloud save and loaded it (the owner, 2026-12-22).**
 
@@ -1269,7 +1273,7 @@ What is established:
   writes its own captures (`BOF3X_SHOT_DIR`, F11), so a run needs no window
   in front (DIV-0049).
 - **Controls are ours** (2026-09-24, [`controls.md`](controls.md), PR 16):
-  the pad through SDL3 - one pad, hot-plug, a Nintendo-layout toggle - and
+  the pad through SDL3 - one pad (every connected pad, read as one, since 2026-12-24), hot-plug, a Nintendo-layout toggle - and
   the keyboard path as the original (DIV-0050); key and pad bindings in
   `bof3x.ini`, set in the launcher's Controls dialog by pressing the input;
   the Config panel's Controller row back to the PlayStation's one icon

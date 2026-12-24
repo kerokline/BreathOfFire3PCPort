@@ -2725,6 +2725,13 @@ designed in rather than bolted on.
   2026-09-23: six references, all in these two functions). Off (the
   default, and every oracle and hash run) nothing changes: the target is
   320k wide, the shift 0, the culls the original's.
+  **Amended 2026-12-24: the shape can change during play**
+  ([`live-picture-shape.md`](live-picture-shape.md)). `BOF3X_WIDE` is what a
+  run starts as; the Config screen's QoL page has a row, Screen (DIV-0258),
+  that steps through 4:3, 16:10, 16:9 and 21:9, and the target, the window,
+  the culls, the parked menu boxes, the view ring's rim and the scene
+  staging follow at the next frame boundary. The four operands name floats
+  of ours at every width now, which hold Capcom's values while 4:3.
 - **Rationale:** the owner, 2026-09-23: 16:9 with **no crop** - the PSP's
   384 x 216 (12 rows cut) was offered and turned down; 426 = 240 x 16/9
   rounded down to even. The approach is Capcom's own from the PSP release
@@ -4146,7 +4153,7 @@ designed in rather than bolted on.
   pointers null against ours over random key states and tables). The joystick
   enumeration is not run; SDL3's gamepad subsystem is started in its place
   and `Pad_Read` ORs in one pad's word - the first connected, re-opened on
-  hot-plug: d-pad and left stick (half travel, the original's threshold) the
+  hot-plug (**every connected pad's since 2026-12-24, below**): d-pad and left stick (half travel, the original's threshold) the
   directions, LB / RB L1 / R1, LT / RT past half travel L2 / R2, Start /
   Back start / select, the face buttons by position (south cross, east
   circle, west square, north triangle) or, with `BOF3X_PAD_LAYOUT=nintendo`,
@@ -4158,8 +4165,16 @@ designed in rather than bolted on.
   physical bindings (`src/input/bindings.h`); `BOF3X_KEYS` rewrites the
   game's own key table and `BOF3X_PAD` the pad map when they differ from
   the default, so a player who never opens the dialog gets exactly the
-  above ([`controls.md`](controls.md) §6 step 2).
-- **Rationale:** the owner, 2026-09-24: modern pads, one pad, a Nintendo
+  above ([`controls.md`](controls.md) §6 step 2). **Amended 2026-12-24:**
+  every connected pad is open and all are read as one: an input is down when
+  it is down on any pad, so A on one pad and A on another are the same input,
+  and a binding names the input, never the pad. `auto` is decided for each
+  pad. The launcher's binding capture and the pad's function keys read the
+  same way.
+- **Rationale:** the owner, 2026-12-24, for every pad: a player's Steam
+  Controller on a docked Steam Deck worked in the launcher, whose menus read
+  every pad, and not in the game, which read the first; the Deck's built-in
+  controls stay connected on a dock. The owner, 2026-09-24: modern pads, one pad, a Nintendo
   toggle, SDL3 rather than XInput for DualSense and the community mapping
   database. Nothing of the PlayStation-level button swap (the Config panel's
   Controller row, save data) is touched: the physical map feeds the pad word,
@@ -4190,6 +4205,14 @@ designed in rather than bolted on.
   message. After the fix: closed at the title 2 of 2, every teardown step
   logged, the process gone. **Confirmed in game by the owner, 2026-09-24,
   with the Xbox Series X pad: "game feels good with the controller"."
+  **2026-12-24, every pad:** `tools/pad_host/pad_tests.cpp`, two and three of
+  SDL's virtual pads over `src/input/pad_sdl.cpp`, 29 checks: 0 failed on
+  Windows and on Linux (the WSL); the reader as it was fails 9 of them on
+  Windows. **Confirmed by the owner, 2026-12-24**, on Windows, played
+  through Steam Link: one controller over Steam Link (an Apple TV) and one
+  local, both working in the launcher and in the game. That run's
+  `bof3x.log` has three pads open at once, and one closed and opened again
+  with the others still open. **Not checked:** a Steam Deck.
 - **Reversible?** `BOF3X_ORIGINAL=DInput_Init,Pad_Read,DInput_Shutdown`
   restores the DirectInput joystick; the SDL build stays linked.
 - **Switch:** DInput_Init, Pad_Read, DInput_Shutdown
@@ -20114,15 +20137,19 @@ designed in rather than bolted on.
   on a page of ours sets that page's rows to the launcher's defaults. The
   rows (the owner's lists of 2026-12-12): QoL - 60 FPS (Off / On), Filter (PC
   / PSX / CRT: the linear filter, the point filter, the point filter with
-  SatPixie; SatPixie's own options stay the launcher's), Fast Text (Off /
+  SatPixie; SatPixie's own options stay the launcher's), Screen (4:3 /
+  16:10 / 16:9 / 21:9, the one in effect shown alone; DIV-0041; added
+  2026-12-24), Fast Text (Off /
   On, DIV-0158's switch), Blue Skill (Off / On); Cheat - EXP, Zenny and
-  Faerie Spd (0 / 1 / 5 / 10 each; a value the launcher set that is none of
-  the four lights no choice and stays until the row is moved), Perf.Steal,
+  Faerie Spd (0 / 1 / 5 / 10 each until 2026-12-24; since then every number
+  0 to 10, as the launcher's sliders, on a row that shows the one in effect
+  alone between two arrows, as Screen does: the owner), Perf.Steal,
   Perf.Learn, Enemy Info (Off / On). A change takes effect at once - the
   filter, the look and smooth motion at the next frame boundary - and is
   written to `bof3x.ini` beside the game when the screen closes (the
   launcher's keys; one line replaced or added for each key, every other byte
-  kept), not under an input script and not when the file is absent. A row
+  kept), not under an input script and not when the file is absent (on
+  Android, where no launcher makes the file, it is made; 2026-12-24). A row
   that cannot change shows "Disabled" and a reason in place of its choices,
   and the banner says why: in a session that can make ranked runs (DIV-0255)
   every cheat and Blue Skill ("Disabled: Ranked"); Perf.Learn while a mod's
@@ -20135,8 +20162,10 @@ designed in rather than bolted on.
 - **Rationale:** the owner's ask of 2026-11-12 (IDEAS I65) and calls of
   2026-12-12: a player should not leave the game to turn a quality-of-life
   setting or a cheat on or off. The settings that need a restart stay in
-  the launcher (language, the suites, mods, the preset, `off=`, the wide
-  picture, the graphics API, the cache folder).
+  the launcher (language, the suites, mods, the preset, `off=`, the
+  graphics API, the cache folder). The wide picture was among them until
+  2026-12-24, when an Android player asked for it in the game (issue 409)
+  and the owner chose a switch that acts during play.
 - **Also in the PSX version?** No. The PlayStation's Config screen is the
   original's one panel.
 - **Verification:** see [`config-pages.md`](config-pages.md) section 5.

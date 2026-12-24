@@ -437,6 +437,24 @@ void SizingRule(unsigned edge, int frame_w, int frame_h, Rect* r) {
     else r->bottom = r->top + h;
 }
 
+Rect Reshaped(Rect r, int frame_w, int frame_h, const Rect& work) {
+    const int view_w = static_cast<int>(DisplaySetup_ViewWidth());
+    const int most = work.right - work.left - frame_w;
+    int ch = r.bottom - r.top - frame_h;
+    int cw = ch * view_w / 240;
+    if (cw > most && most > 0) {
+        cw = most;
+        if (DisplaySetup_Snap() && most >= view_w) cw = most / view_w * view_w;
+        ch = cw * 240 / view_w;
+    }
+    r.right = r.left + cw + frame_w;
+    r.bottom = r.top + ch + frame_h;
+    int over = r.right - work.right;
+    if (over > r.left - work.left) over = r.left - work.left;
+    if (over > 0) r.left -= over, r.right -= over;
+    return r;
+}
+
 // ---- the calls Game_WinMain makes ---------------------------------------------
 
 bool Start(void* hinstance) {
@@ -617,7 +635,45 @@ void Sized(const Event& e) {
 
 }  // namespace
 
+namespace {
+bool g_reshape = false;   // ShapeChanged: Pump's to do
+
+void ShapeChangedSdl() {
+    SDL_Rect b;
+    if (!SDL_GetDisplayUsableBounds(SDL_GetDisplayForWindow(g_window), &b)) return;
+    const Rect work = {b.x, b.y, b.x + b.w, b.y + b.h};
+    HoldAspect();
+    if (Cfg_Fullscreen) {
+        Rect kept;
+        if (HaveWindowedRect(&kept)) NoteWindowedRect(Reshaped(kept, FrameW(), FrameH(), work), false);
+        return;
+    }
+    if (SDL_GetWindowFlags(g_window) & (SDL_WINDOW_MAXIMIZED | SDL_WINDOW_FULLSCREEN)) return;
+    PlaceOuter(Reshaped(OuterNow(), FrameW(), FrameH(), work));
+}
+}  // namespace
+
+// Asked for from inside the present, on a game task's small stack: done at the
+// loop's next message step (Pump).
+void ShapeChanged() { g_reshape = true; }
+
+bool TakesShape() {
+    if (Cfg_Fullscreen) return false;
+    if (!g_on) return !win32::Maximised(Game_Hwnd.Value());
+    return (SDL_GetWindowFlags(g_window) & (SDL_WINDOW_MAXIMIZED | SDL_WINDOW_FULLSCREEN)) == 0;
+}
+
 bool Pump() {
+    if (g_reshape) {
+        g_reshape = false;
+        if (g_on) pump_stack::On([] { ShapeChangedSdl(); });
+        else win32::ShapeChanged(Game_Hwnd.Value());
+        // The scale for the client as it is now: a window that kept its size, or
+        // a resize that came in since the choice and asked for the old shape's.
+        unsigned cw = 0, ch = 0;
+        if (ClientSize(Game_Hwnd.Value(), &cw, &ch) && cw && ch)
+            render::RequestScale(DisplaySetup_ScaleForClient(cw, ch));
+    }
     if (!g_on) return win32::Pump();
     std::vector<Event> got = TakeQueue();
     if (g_movie_activation >= 0) {

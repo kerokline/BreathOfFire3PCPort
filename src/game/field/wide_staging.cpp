@@ -301,6 +301,7 @@ struct Live {
     Plan plan{};
     unsigned next = 0;         // the next element
     std::int32_t x = 0, z = 0; // the sprite where the last element began
+    unsigned added = 0;        // kIn: the steps the start was moved out by, which the walk takes back
     bool restore = false;
     unsigned char speed = 0;   // the context's speed index before a fast element
     bool pending = false;      // the plan ended on a fast element: its speed goes back at the next step
@@ -390,7 +391,8 @@ bool PlanFor(const Live* l, const unsigned char* context, const unsigned char* s
         if (s.shape == kIn && !(l && l->marked && l->site == static_cast<int>(i))) continue;
         unsigned dir, steps, length;
         if (!MoveAt(script + s.move, dir, steps, length)) return false;
-        const unsigned add = Steps(s);
+        // A marked start is walked back by what it was moved, whatever the shape is by now.
+        const unsigned add = s.shape == kIn ? l->added : Steps(s);
         if (add == 0) return false;
         plan = Plan{};
         plan.site = static_cast<int>(i);
@@ -428,6 +430,7 @@ bool PlanFor(const Live* l, const unsigned char* context, const unsigned char* s
             const unsigned slot = c.index == kCaseZeroScripts[0].index ? 0u : 1u;
             unsigned a = 0, b = 0;
             if (c.after) {
+                if (g_columns == 0) return false;   // narrow: the original's walk (and no walk back)
                 float left, right, top, bottom;
                 const bool seen = band_census::ScreenRect(Sprite_Current, left, right, top, bottom);
                 const unsigned need = !seen ? kCaseZeroFallback
@@ -548,6 +551,7 @@ bool StepSite(unsigned char* context, const unsigned char* script, unsigned char
 }
 
 void Placed0DSite(unsigned char* context, const unsigned char* script, unsigned at) {
+    if (g_columns == 0) return;   // narrow since a change of shape
     const unsigned area = Game_AreaNumber;
     for (unsigned i = 0; i < kSiteCount; ++i) {
         if (!g_site_on[i]) continue;
@@ -566,6 +570,7 @@ void Placed0DSite(unsigned char* context, const unsigned char* script, unsigned 
         *l = Live{};
         l->context = context;
         l->marked = k != 0;
+        l->added = static_cast<unsigned>(k);
         l->site = static_cast<int>(i);
         l->frame = Frame_Counter;
         return;
@@ -573,6 +578,7 @@ void Placed0DSite(unsigned char* context, const unsigned char* script, unsigned 
 }
 
 void PlacedSite(const unsigned char* op) {
+    if (g_columns == 0) return;   // narrow since a change of shape
     const std::uint32_t a = Address(op);
     const unsigned area = Game_AreaNumber;
     for (unsigned i = 0; i < kSiteCount; ++i) {
@@ -603,6 +609,7 @@ void PlacedSite(const unsigned char* op) {
         *l = Live{};
         l->context = context;
         l->marked = k != 0;
+        l->added = static_cast<unsigned>(k);
         l->site = static_cast<int>(i);
         l->frame = Frame_Counter;
         return;
@@ -1226,9 +1233,20 @@ void SelfTest() {
     bof3::Log("shadow      wide_staging self-test: %u checks, %u mismatches", g_checks, g_bad);
 }
 
-void Arm() {
+bool g_can_hide = false;    // BOF3X_WIDE_HIDE, and Arm has run
+bool g_can_stage = false;   // some row armed
+
+// What the width decides, at Arm and at each change of shape during play. The
+// rows are checked against the scripts once, at Arm, at every width. The
+// staging's hooks stay on while narrow if the shape was ever wide: a walk
+// begun wide is finished as it was planned, and no new one starts at 0 columns.
+void Follow() {
     g_columns = Widescreen_LiveLogic();
-    if (g_columns == 0) return;
+    g_staging = g_can_stage && (g_staging || g_columns != 0);
+    g_hide = g_can_hide && g_columns > widescreen_rule::ColumnsForAspect(16, 9);
+}
+
+void Arm() {
     g_log_all = EnvUnsigned("BOF3X_WIDE_STAGING_LOG", 0, 0, 1) != 0;
     // The fastest speed whose frames stay whole: a step is still half a cell.
     unsigned best = 0;
@@ -1282,9 +1300,11 @@ void Arm() {
                           c.at);
             }
         }
-        g_staging = on != 0;
+        g_can_stage = on != 0;
     }
-    g_hide = hide && g_columns > widescreen_rule::ColumnsForAspect(16, 9);
+    g_can_hide = hide;
+    Follow();
+    if (g_columns == 0) return;
     bof3::Log("DIV-0122/23 %s: %u of %u rows armed at %u columns (%u left original)%s",
               staging ? "the wide staging on" : "the wide staging off (BOF3X_WIDE_STAGING=0)", on,
               kSiteCount + static_cast<unsigned>(sizeof kCaseZero / sizeof kCaseZero[0]), g_columns, off,
@@ -1294,6 +1314,12 @@ void Arm() {
 }
 
 }  // namespace
+
+void WidthChanged() {
+    Follow();
+    bof3::Log("DIV-0122/24 the wide staging and the 21:9 hide after a change of shape: %u columns, staging %s, hide %s", g_columns,
+              g_staging && g_columns != 0 ? "on" : "off", g_hide ? "on" : "off");
+}
 
 void Inject() {
     if (bof3::WantsShadow("wide_staging")) SelfTest();

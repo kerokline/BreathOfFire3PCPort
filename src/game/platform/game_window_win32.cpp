@@ -195,6 +195,29 @@ void ApplyMode(void* hwnd_) {
               r.right - r.left, r.bottom - r.top);
 }
 
+// DIV-0041 (game_window.h).
+void ShapeChanged(void* hwnd_) {
+    HWND hwnd = static_cast<HWND>(hwnd_);
+    MONITORINFO mi = {};
+    mi.cbSize = sizeof mi;
+    if (!GetMonitorInfoA(MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST), &mi)) return;
+    int fw = 0, fh = 0;
+    Frame(kWindowedStyle, 0, &fw, &fh);
+    const Rect work = FromRect(mi.rcWork);
+    if (Cfg_Fullscreen) {
+        Rect kept;
+        if (HaveWindowedRect(&kept)) NoteWindowedRect(Reshaped(kept, fw, fh, work), false);
+        return;
+    }
+    if (IsZoomed(hwnd)) return;
+    RECT now;
+    if (!GetWindowRect(hwnd, &now)) return;
+    const RECT r = ToRect(Reshaped(FromRect(now), fw, fh, work));
+    SetWindowPos(hwnd, nullptr, r.left, r.top, r.right - r.left, r.bottom - r.top, SWP_NOZORDER | SWP_NOACTIVATE);
+}
+
+bool Maximised(void* hwnd) { return IsZoomed(static_cast<HWND>(hwnd)) != 0; }
+
 void ShowPointer(bool show) { ShowCursor(show ? TRUE : FALSE); }
 
 bool ClientSize(void* hwnd, unsigned* width, unsigned* height) {

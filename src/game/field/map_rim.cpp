@@ -19,7 +19,9 @@ namespace map_rim {
 
 namespace {
 
-bool g_armed;    // Arm(): BOF3X_WIDE_RING on and the cell inset lowered
+bool g_can;      // Arm(): BOF3X_WIDE_RING on and every site ours
+bool g_armed;    // g_can and the cell inset lowered (Arm, WidthChanged)
+bool g_stale;    // wide since the last build: the rim is empty until Settle
 bool g_forced;   // a self-test's
 bool g_control;  // the model test's control: Capcom's CellToMap at the grown row
 bool g_own_view; // NoteOwnView(): the view drawn is AreaMapBD_BuildView's (issue 185)
@@ -124,6 +126,7 @@ void GrownCellToMap(int gr, int gc, unsigned char* out) {
 // words move with their cells; MapView_PlaceRuns follows every shift in
 // AreaMap_Frame and rewrites them.
 void RimShift(Shift shift) {
+    if (g_stale) return;   // empty: Settle fills it at the new place
     int sr = 0, sc = 0;
     switch (shift) {
     case Shift::kColumnNext: sc = 1; break;
@@ -157,6 +160,7 @@ void RimShift(Shift shift) {
 }
 
 void RimFill(bool keep_items) {
+    g_stale = false;
     for (int gr = 0; gr < kRows; ++gr)
         for (int gc = 0; gc < kColumns; ++gc) {
             if (InWindow(gr, gc)) continue;
@@ -276,8 +280,10 @@ constexpr std::uint32_t kRecordVersion = 2;   // 2: g_own_view (issue 185)
 
 void QuickSave(bof3::SnapshotWriter& w) {
     w.Put(kRecordVersion);
-    w.Put(static_cast<std::uint32_t>(Active() ? Widescreen_InsetColumns() : 0));
-    if (!Active()) return;
+    // Wide but not built since the shape changed: nothing kept yet, so a narrow take.
+    const bool kept = Active() && !g_stale;
+    w.Put(static_cast<std::uint32_t>(kept ? Widescreen_InsetColumns() : 0));
+    if (!kept) return;
     w.Put(g_cells, sizeof g_cells);
     w.Put(g_runs, sizeof g_runs);
     w.Put(g_extra, sizeof g_extra);
@@ -296,7 +302,30 @@ void QuickSave(bof3::SnapshotWriter& w) {
 // narrow take loaded wide fills the rim afresh with no items. Either way a
 // redraw of both display buffers (MapView_Redraw at least 2) rebuilds the
 // layer lists, which named the other width's cells.
+namespace {
+unsigned ReleaseItems(unsigned char (&cells)[kRows][kColumns][4]) {
+    unsigned released = 0;
+    for (int gr = 0; gr < kRows; ++gr)
+        for (int gc = 0; gc < kColumns; ++gc) {
+            if (InWindow(gr, gc) || (Word(cells[gr][gc] + 2) & 0xFFFu) == 0) continue;
+            DrawItemPool_ReleaseCell(cells[gr][gc]);
+            ++released;
+        }
+    return released;
+}
+
+// Wide with nothing kept: the rim empty, its layer and table too.
+void Empty() {
+    std::memset(g_cells, 0, sizeof g_cells);
+    std::memset(g_runs, 0, sizeof g_runs);
+    ExtraReset(0);
+    ExtraReset(1);
+    g_walk_noted = false;
+}
+}  // namespace
+
 void QuickRestore(bof3::SnapshotReader& r) {
+    g_stale = false;   // whatever the rim held, the record's or a fresh fill takes its place
     if (r.Get<std::uint32_t>() != kRecordVersion) bof3::Fatal("map_rim: the quicksave's rim record is another version");
     const std::uint32_t taken = r.Get<std::uint32_t>();
     if (taken != 0) {
@@ -330,13 +359,7 @@ void QuickRestore(bof3::SnapshotReader& r) {
                       Widescreen_InsetColumns());
             return;
         }
-        unsigned released = 0;
-        for (int gr = 0; gr < kRows; ++gr)
-            for (int gc = 0; gc < kColumns; ++gc) {
-                if (InWindow(gr, gc) || (Word(cells[gr][gc] + 2) & 0xFFFu) == 0) continue;
-                DrawItemPool_ReleaseCell(cells[gr][gc]);
-                ++released;
-            }
+        const unsigned released = ReleaseItems(cells);
         if (MapView_Redraw < 2) MapView_Redraw = 2;
         bof3::Log("quicksave   wide-ring: taken wide, loaded narrow - the rim's %u draw items given back, a redraw "
                   "asked", released);
@@ -686,10 +709,6 @@ void Arm() {
     const bool off = n == 1 && text[0] == '0';
     ExtraReset(0);
     ExtraReset(1);
-    if (Widescreen_InsetColumns() == 0) {
-        bof3::Log("DIV-0041    the grown view ring: idle (the view is not wide), Capcom's 28 x 56");
-        return;
-    }
     if (off) {
         bof3::Log("DIV-0041    the grown view ring: off (BOF3X_WIDE_RING=0), Capcom's 28 x 56 at the wide picture");
         return;
@@ -723,9 +742,36 @@ void Arm() {
                       site.name);
             return;
         }
-    g_armed = true;
+    g_can = true;
+    g_armed = Widescreen_InsetColumns() != 0;
+    if (!g_armed) {
+        bof3::Log("DIV-0041    the grown view ring: idle (the view is not wide), Capcom's 28 x 56");
+        return;
+    }
     bof3::Log("DIV-0041    the grown view ring: the draw walks the PSP's 33 x 58 (a rim of %d cells beside Capcom's "
               "28 x 56, which the game's logic keeps reading); BOF3X_WIDE_RING=0 for Capcom's ring alone", kRimCells);
+}
+
+void WidthChanged() {
+    const bool on = g_can && Widescreen_InsetColumns() != 0;
+    if (on && !g_armed) {
+        Empty();
+        g_stale = true;
+    } else if (!on && g_armed) {
+        const unsigned released = g_stale ? 0 : ReleaseItems(g_cells);
+        Empty();
+        g_stale = false;
+        bof3::Log("DIV-0041    the grown view ring: idle, the rim's %u draw items given back", released);
+    }
+    g_armed = on;
+    if (MapView_Redraw < 2) MapView_Redraw = 2;
+}
+
+void Settle() {
+    if (!g_stale) return;
+    RimFill(false);
+    bof3::Log("DIV-0041    the grown view ring: the rim filled after a change of shape, frame %u",
+              static_cast<unsigned>(Frame_Counter));
 }
 
 }  // namespace map_rim

@@ -74,10 +74,11 @@ unsigned Rows();
 
 struct Row {
     const char* label;       // at most 10 characters
-    unsigned count;          // the choices, 2..4
+    unsigned count;          // the choices, 2..4; 1 on a scroll row
     const char* option[4];
     int x[4];                // each choice's centre, from the options' left edge (the disc's own numbers)
-    int chosen;              // the choice in effect, or -1: a value that is none of them (the launcher's 3)
+    int chosen;              // the choice in effect
+    bool scroll;             // the value in effect alone, an arrow at each side of it
     const char* disabled;    // null, or the words drawn in place of the choices ("Disabled: Ranked")
     const char* banner;      // the banner's line with the hand on this row
 };
