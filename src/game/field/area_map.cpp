@@ -1415,6 +1415,7 @@ void WideSky_NoteEffectSky() { g_effect_sky_frame = Frame_Counter; }
 
 extern "C" void __cdecl MapView_Build(void) {
     map_rim::NoteOwnView(false);   // the ring's view again (issue 185)
+    map_rim::Settle();             // DIV-0041: wide since the last build
     g_rim_alone = false;
     map_layers::g.layers_reset();
     const int origin_y = MapView_Origin[1], origin_x = MapView_Origin[0];

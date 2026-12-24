@@ -74,5 +74,7 @@ bool WouldHide(const unsigned char* sprite);
 // After every module's self-test (InjectAll): the self-test (BOF3X_SHADOW=
 // wide_staging, and '*'), then D, E and F armed when the view is wide.
 void Inject();
+// The picture's shape changed during play (Widescreen_FrameBoundary).
+void WidthChanged();
 
 }  // namespace wide_staging

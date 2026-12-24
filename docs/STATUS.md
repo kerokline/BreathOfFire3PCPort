@@ -8,6 +8,8 @@ true today. When they disagree, this one is right and `PLAN.md` needs updating.
 
 ## Where we are
 
+**The picture's shape changes during play, 2026-12-24 (branch `feat/live-picture-shape` off `main` `8478bfd4`, not merged; DIV-0041 and DIV-0258 amended; [`live-picture-shape.md`](live-picture-shape.md)).** The Config screen's QoL page has a Screen row, 4:3, 16:10, 16:9 or 21:9, on every platform (issue 409, an Android player's). It and the Cheat page's EXP, Zenny and Faerie rows scroll between two arrows, and those three now take each number from 0 to 10, less what the mods refuse. Its section 5 says what was checked; not on a real phone, and the owner has not played it.
+
 **`v0.6.2-beta.6`, 2026-12-23 (PR #408; not tagged, not published).** A fix release for Android (the owner): the game no longer asks the GPU for four optional features it does not use, one of which no Mali-G57 has (issue 407; [`android-round.md`](android-round.md) section 16, [`releases/v0.6.2-beta.6.md`](releases/v0.6.2-beta.6.md)). Not tried on a Mali device.
 
 **`v0.6.1-beta.6`, 2026-12-22 (merged as PR #406; published 2026-12-22).** A small release after beta.6 (the owner): the Cheats groups and issue 404's cheats, and both achievement services at once ([`releases/v0.6.1-beta.6.md`](releases/v0.6.1-beta.6.md)). The release's downloads are tried again when a site is busy. **On a Mac, the owner installed the game from RecompLauncher, downloaded a cloud save and loaded it (the owner, 2026-12-22).**

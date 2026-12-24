@@ -19,6 +19,7 @@
 #include "game/cheats.h"
 #include "game/lang_layout.h"
 #include "game/msgbox.h"
+#include "game/widescreen.h"
 #include "hook/detour.h"
 #include "hook/log.h"
 #include "os/os.h"
@@ -50,28 +51,35 @@ void Changed(const char* key, const std::string& value) {
 
 // --- the rows ------------------------------------------------------------------------------
 
-enum class Kind : std::uint8_t { kInterp, kLook, kFastText, kAutoText, kBlueSkill, kExp, kZenny, kFaerie, kSteal, kLearn, kEnemyInfo };
+enum class Kind : std::uint8_t { kInterp, kLook, kShape, kFastText, kAutoText, kBlueSkill, kExp, kZenny, kFaerie, kSteal, kLearn, kEnemyInfo };
 
-constexpr Kind kQolRows[] = {Kind::kInterp, Kind::kLook, Kind::kFastText, Kind::kAutoText, Kind::kBlueSkill};
+constexpr Kind kQolRows[] = {Kind::kInterp, Kind::kLook, Kind::kShape, Kind::kFastText, Kind::kAutoText, Kind::kBlueSkill};
 constexpr Kind kCheatRows[] = {Kind::kExp, Kind::kZenny, Kind::kFaerie, Kind::kSteal, Kind::kLearn, Kind::kEnemyInfo};
 
 // The choices' centres, from the options' left edge: the US disc's own, as
 // docs/config-screen.md section 3 has them (two, three and four choices).
 constexpr int kX2[4] = {38, 102, 0, 0};
 constexpr int kX3[4] = {30, 66, 102, 0};
-constexpr int kX4[4] = {20, 51, 82, 113};
+constexpr int kXScroll = 66;   // the middle of the choices' column
 // Auto Text's four words: even gaps between them, which the four above do not
 // leave ("Med" with no full stop, for the same room).
 constexpr int kXAuto[4] = {14, 48, 82, 114};
 
-// The owner's call of 2026-12-12: the multipliers' four choices in the game
-// (the launcher's sliders have every number 0..10).
-constexpr std::uint32_t kMultipliers[4] = {0, 1, 5, 10};
+constexpr std::uint32_t kMultiplierMost = 10;   // the launcher's sliders: every number 0..10
 
 const char* const kOffOn[2] = {"Off", "On"};
 const char* const kLooks[3] = {"PC", "PSX", "CRT"};
 const char* const kAutoSpeeds[4] = {"Off", "Slow", "Med", "Fast"};   // by msgbox::AutoText
-const char* const kNumbers[4] = {"0", "1", "5", "10"};
+const char* const kNumbers[kMultiplierMost + 1] = {"0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"};
+// The picture's shapes from the narrowest, each with its BOF3X_WIDE number.
+constexpr unsigned kShapes = 4;
+const char* const kShapeNames[kShapes] = {"4:3", "16:10", "16:9", "21:9"};
+constexpr unsigned kShapeModes[kShapes] = {0, 3, 1, 2};
+int ShapeIndex(unsigned mode) {
+    for (unsigned i = 0; i < kShapes; ++i)
+        if (kShapeModes[i] == mode) return static_cast<int>(i);
+    bof3::Fatal("config_pages: picture shape %u", mode);
+}
 
 constexpr const char* kRankedShort = "Disabled: Ranked";
 constexpr const char* kRankedBanner = "Ranked is on. Cheats are off.";
@@ -137,6 +145,14 @@ bool Disabled(Kind k, const char** words, const char** banner) {
         *banner = line;
         return true;
     }
+    case Kind::kShape:
+        if (const char* why = Widescreen_SetRefused()) {
+            std::snprintf(line, sizeof line, "Disabled: %s", why);
+            *words = "Disabled";
+            *banner = line;
+            return true;
+        }
+        return false;
     case Kind::kFastText:
         // DIV-0158's home is the printer: Capcom's would print as before.
         if (!bof3::IsEnabled(bof3::addr::MsgBox_StatePrint)) {
@@ -164,12 +180,6 @@ bool Disabled(Kind k, const char** words, const char** banner) {
 }
 
 // The index of `value` among the four multipliers, or -1.
-int MultiplierIndex(std::uint32_t value) {
-    for (int i = 0; i < 4; ++i)
-        if (kMultipliers[i] == value) return i;
-    return -1;
-}
-
 Row Describe(Kind k) {
     Row r{};
     const auto two = [&](const char* label, const char* banner, bool on) {
@@ -181,13 +191,19 @@ Row Describe(Kind k) {
         std::memcpy(r.x, kX2, sizeof r.x);
         r.chosen = on ? 1 : 0;
     };
-    const auto four = [&](const char* label, const char* banner, std::uint32_t value) {
+    // The value in effect alone, between two arrows (the owner, 2026-12-24).
+    const auto scroll = [&](const char* label, const char* banner, const char* value) {
         r.label = label;
         r.banner = banner;
-        r.count = 4;
-        for (int i = 0; i < 4; ++i) r.option[i] = kNumbers[i];
-        std::memcpy(r.x, kX4, sizeof r.x);
-        r.chosen = MultiplierIndex(value);
+        r.scroll = true;
+        r.count = 1;
+        r.option[0] = value;
+        r.x[0] = kXScroll;
+        r.chosen = 0;
+    };
+    const auto multiplier = [&](const char* label, const char* banner, std::uint32_t value) {
+        if (value > kMultiplierMost) bof3::Fatal("config_pages: a multiplier of %u", value);
+        scroll(label, banner, kNumbers[value]);
     };
     switch (k) {
     case Kind::kInterp: two("60 FPS", "Smooth motion: 60 frames a second", render::live::InterpNow()); break;
@@ -199,6 +215,9 @@ Row Describe(Kind k) {
         std::memcpy(r.x, kX3, sizeof r.x);
         r.chosen = static_cast<int>(render::live::LookNow());
         break;
+    case Kind::kShape:
+        scroll("Screen", "Set the shape of the picture", kShapeNames[ShapeIndex(Widescreen_Mode())]);
+        break;
     case Kind::kFastText: two("Fast Text", "Med. as Fast. Fast shows a page.", msgbox::g_text_faster); break;
     case Kind::kAutoText:
         r.label = "Auto Text";
@@ -209,9 +228,9 @@ Row Describe(Kind k) {
         r.chosen = static_cast<int>(msgbox::g_auto_text);
         break;
     case Kind::kBlueSkill: two("Blue Skill", "Show a skill to learn in blue", battle_actions::g_unlearned_blue); break;
-    case Kind::kExp: four("EXP", "Multiply the EXP from battles", Cheats_Value(Cheat::Exp)); break;
-    case Kind::kZenny: four("Zenny", "Multiply the zenny from battles", Cheats_Value(Cheat::Zenny)); break;
-    case Kind::kFaerie: four("Faerie Spd", "Multiply the faerie village speed", Cheats_Value(Cheat::Faerie)); break;
+    case Kind::kExp: multiplier("EXP", "Multiply the EXP from battles", Cheats_Value(Cheat::Exp)); break;
+    case Kind::kZenny: multiplier("Zenny", "Multiply the zenny from battles", Cheats_Value(Cheat::Zenny)); break;
+    case Kind::kFaerie: multiplier("Faerie Spd", "Multiply the faerie village speed", Cheats_Value(Cheat::Faerie)); break;
     case Kind::kSteal: two("Perf.Steal", "A steal always succeeds", Cheats_Value(Cheat::Steal) != 0); break;
     case Kind::kLearn: two("Perf.Learn", "Examine always learns the skill", Cheats_Value(Cheat::Learn) != 0); break;
     case Kind::kEnemyInfo: two("Enemy Info", "Show each enemy's HP and stats", Cheats_Value(Cheat::EnemyInfo) != 0); break;
@@ -255,23 +274,20 @@ void ApplyLook(render::live::Look look) {
     Changed("screen", look == render::live::Look::kCrt ? "satpixie" : "clean");
 }
 
-// A multiplier's step: the next of the four choices in `dir` from `value`,
-// wrapping; from a value that is none of them, the nearest choice on that
-// side. `skip_one`: DIV-0245's mod is on, where the launcher's 1 means the
-// mod's speed, so 1 is not a choice.
+// A multiplier's step: the next number in `dir`, 10 and 0 joined. `skip_one`:
+// DIV-0245's mod is on, where the launcher's 1 means the mod's speed, so 1 is
+// not a choice.
 std::uint32_t StepMultiplier(std::uint32_t value, int dir, bool skip_one) {
-    int i = MultiplierIndex(value);
-    if (i < 0) {
-        // Between two choices: right takes the one above, left the one below.
-        int above = 0;
-        while (above < 4 && kMultipliers[above] < value) ++above;
-        i = dir > 0 ? above : above - 1;
-    } else {
-        i += dir > 0 ? 1 : -1;
-    }
-    i = ((i % 4) + 4) % 4;
-    if (skip_one && kMultipliers[i] == 1) i = (((i + (dir > 0 ? 1 : -1)) % 4) + 4) % 4;
-    return kMultipliers[i];
+    const auto next = [dir](std::uint32_t v) {
+        return dir > 0 ? (v >= kMultiplierMost ? 0 : v + 1) : (v == 0 ? kMultiplierMost : v - 1);
+    };
+    const std::uint32_t v = next(value);
+    return skip_one && v == 1 ? next(v) : v;
+}
+
+void SetShape(unsigned mode) {
+    Widescreen_SetMode(mode);
+    Changed("wide", std::to_string(mode));
 }
 
 void SetAutoText(msgbox::AutoText value) {
@@ -305,6 +321,9 @@ bool StepKind(Kind k, int dir) {
         }
         return false;
     }
+    case Kind::kShape:
+        SetShape(kShapeModes[(static_cast<unsigned>(ShapeIndex(Widescreen_Mode())) + (dir > 0 ? 1 : kShapes - 1)) % kShapes]);
+        return true;
     case Kind::kFastText:
         msgbox::g_text_faster = !msgbox::g_text_faster;
         bof3::Log("text speed: %s (the options pages, DIV-0258)",
@@ -369,6 +388,10 @@ bool DefaultKind(Kind k) {
         if (render::live::LookNow() == render::live::Look::kPc) return false;
         if (render::live::LookRefused(render::live::Look::kPc) != nullptr) return false;
         ApplyLook(render::live::Look::kPc);
+        return true;
+    case Kind::kShape:
+        if (Widescreen_Mode() == 0) return false;
+        SetShape(0);
         return true;
     case Kind::kFastText: return msgbox::g_text_faster ? StepKind(k, 1) : false;
     case Kind::kAutoText:
@@ -455,9 +478,9 @@ void SelfTest() {
     check(IniEdit("a=1\nab=2\n", "b", "3") == "a=1\nab=2\nb=3\n", "a key that ends another key is not that key");
     check(IniEdit("", "k", "v") == "k=v\r\n", "an empty file");
     check(IniEdit("# b=1\r\nb=2\r\n", "b", "3") == "# b=1\r\nb=3\r\n", "a comment is not the line");
-    check(StepMultiplier(1, 1, false) == 5 && StepMultiplier(10, 1, false) == 0 && StepMultiplier(0, -1, false) == 10, "the four choices wrap");
-    check(StepMultiplier(3, 1, false) == 5 && StepMultiplier(3, -1, false) == 1, "a value between two choices");
-    check(StepMultiplier(0, 1, true) == 5 && StepMultiplier(5, -1, true) == 0, "the mod's 1 is not a choice");
+    check(StepMultiplier(1, 1, false) == 2 && StepMultiplier(10, 1, false) == 0 && StepMultiplier(0, -1, false) == 10, "the multipliers wrap");
+    check(StepMultiplier(0, 1, true) == 2 && StepMultiplier(2, -1, true) == 0, "the mod's 1 is not a choice");
+    for (unsigned i = 0; i < kShapes; ++i) check(ShapeIndex(kShapeModes[i]) == static_cast<int>(i), "each picture shape once");
     bof3::Log("config_pages self-test: the ini's line edit and the multipliers' steps");
 }
 
@@ -564,13 +587,21 @@ void Closing() {
     }
     const std::filesystem::path path = IniPath();
     std::error_code ec;
-    if (path.empty() || !std::filesystem::is_regular_file(path, ec)) {
+    const bool there = !path.empty() && std::filesystem::is_regular_file(path, ec);
+#ifdef __ANDROID__
+    // A home made on the device has no bof3x.ini until something writes one,
+    // and there is no launcher to: made here, as Bof3xSettings.java makes it.
+    const bool make = !path.empty() && !std::filesystem::exists(path, ec);
+#else
+    const bool make = false;
+#endif
+    if (!there && !make) {
         bof3::Log("DIV-0258    %u setting(s) changed on the options pages; no bof3x.ini beside the game, so nothing is written",
                   static_cast<unsigned>(changed.size()));
         return;
     }
     std::string text;
-    {
+    if (there) {
         std::ifstream in(path, std::ios::in | std::ios::binary);
         if (!in) {
             bof3::Log("DIV-0258    bof3x.ini cannot be read; the options pages' changes last to the end of this run");

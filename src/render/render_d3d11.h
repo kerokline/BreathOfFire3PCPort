@@ -13,6 +13,7 @@ U TargetWidth();
 U TargetHeight();
 U TargetScale();
 void RequestScale(U k);
+void RequestPad(U pad_x);
 void SetRescaleHook(void (*hook)(U k));
 bool SaveFrame(const wchar_t* path);
 #ifndef _WIN32

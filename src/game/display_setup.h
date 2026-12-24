@@ -22,6 +22,8 @@ unsigned DisplaySetup_ViewWidth();
 // picture fits (1 at least); without, the smallest k whose picture is not
 // smaller than the client's height (the present shrinks it to fit), 8 at most.
 unsigned DisplaySetup_ScaleForClient(unsigned cw, unsigned ch);
+// The same for a picture `view_w` wide: the shape about to be taken (Widescreen_SetMode).
+unsigned DisplaySetup_ScaleForView(unsigned view_w, unsigned cw, unsigned ch);
 
 // DIV-0042: BOF3X_SNAP - 0 fits the picture to the client, anything else (the
 // default) snaps it to whole multiples. Read once.

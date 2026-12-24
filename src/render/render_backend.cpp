@@ -119,6 +119,7 @@ U TargetWidth() { BOF3X_BACKEND(TargetWidth()); }
 U TargetHeight() { BOF3X_BACKEND(TargetHeight()); }
 U TargetScale() { BOF3X_BACKEND(TargetScale()); }
 void RequestScale(U k) { BOF3X_BACKEND(RequestScale(k)); }
+void RequestPad(U pad_x) { BOF3X_BACKEND(RequestPad(pad_x)); }
 void SetRescaleHook(void (*hook)(U k)) { BOF3X_BACKEND(SetRescaleHook(hook)); }
 bool SaveFrame(const wchar_t* path) { BOF3X_BACKEND(SaveFrame(path)); }
 // The movies through the renderer: off Windows every one, on Windows under

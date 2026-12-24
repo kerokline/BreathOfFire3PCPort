@@ -98,6 +98,11 @@ U TargetScale();
 void RequestScale(U k);
 void SetRescaleHook(void (*hook)(U k));
 
+// DIV-0041: asks for the target to be remade with `pad_x` columns each side of
+// the view (Options::pad_x), at the same point and with the same hook as
+// RequestScale: the picture's shape changed during play (Widescreen_SetMode).
+void RequestPad(U pad_x);
+
 // Writes the target - the last frame presented, at its own size, before the
 // present's scaling and any look - to `path` as a 24-bit BMP. For a
 // recipe's shot (BOF3X_SHOT_DIR) and F11: the frame as the game drew it,
