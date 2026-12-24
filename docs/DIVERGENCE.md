@@ -4201,8 +4201,11 @@ designed in rather than bolted on.
   **2026-12-24, every pad:** `tools/pad_host/pad_tests.cpp`, two and three of
   SDL's virtual pads over `src/input/pad_sdl.cpp`, 29 checks: 0 failed on
   Windows and on Linux (the WSL); the reader as it was fails 9 of them on
-  Windows. **Two real pads confirmed in game by the owner, 2026-12-24**
-  (Windows). **Not checked:** a Steam Deck, Steam Input.
+  Windows. **Confirmed by the owner, 2026-12-24**, on Windows, played
+  through Steam Link: one controller over Steam Link (an Apple TV) and one
+  local, both working in the launcher and in the game. That run's
+  `bof3x.log` has three pads open at once, and one closed and opened again
+  with the others still open. **Not checked:** a Steam Deck.
 - **Reversible?** `BOF3X_ORIGINAL=DInput_Init,Pad_Read,DInput_Shutdown`
   restores the DirectInput joystick; the SDL build stays linked.
 - **Switch:** DInput_Init, Pad_Read, DInput_Shutdown
