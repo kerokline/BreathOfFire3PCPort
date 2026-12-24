@@ -8,7 +8,9 @@ true today. When they disagree, this one is right and `PLAN.md` needs updating.
 
 ## Where we are
 
-**`v0.6.2-beta.6`, 2026-12-23 (PR #408; not tagged, not published).** A fix release for Android (the owner): the game no longer asks the GPU for four optional features it does not use, one of which no Mali-G57 has (issue 407; [`android-round.md`](android-round.md) section 16, [`releases/v0.6.2-beta.6.md`](releases/v0.6.2-beta.6.md)). Not tried on a Mali device.
+**`v0.6.3-beta.6`, 2026-12-24 (PR #410; not tagged, not published).** A fix release for controllers (the owner): the game reads every connected controller as one, where it read only the first (DIV-0050 as amended; [`releases/v0.6.3-beta.6.md`](releases/v0.6.3-beta.6.md)). A player's report of a Steam Controller on a docked Steam Deck. The owner played with two controllers on Windows, one of them through Steam Link. Not tried on a Steam Deck.
+
+**`v0.6.2-beta.6`, 2026-12-23 (merged as PR #408; published 2026-12-23).** A fix release for Android (the owner): the game no longer asks the GPU for four optional features it does not use, one of which no Mali-G57 has (issue 407; [`android-round.md`](android-round.md) section 16, [`releases/v0.6.2-beta.6.md`](releases/v0.6.2-beta.6.md)). Not tried on a Mali device.
 
 **`v0.6.1-beta.6`, 2026-12-22 (merged as PR #406; published 2026-12-22).** A small release after beta.6 (the owner): the Cheats groups and issue 404's cheats, and both achievement services at once ([`releases/v0.6.1-beta.6.md`](releases/v0.6.1-beta.6.md)). The release's downloads are tried again when a site is busy. **On a Mac, the owner installed the game from RecompLauncher, downloaded a cloud save and loaded it (the owner, 2026-12-22).**
 
