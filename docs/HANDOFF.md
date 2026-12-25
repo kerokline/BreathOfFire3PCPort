@@ -37,7 +37,7 @@ proposal (PR #365, IDEAS I80), the macOS round staged (PR #366) and the RecompLa
 `402ee11e`; release run 48455381930 proved R3, item 1), `v0.3.1-beta.3` (PR #354, a fix release), both 2026-12-10,
 and **`v0.4.0-beta.4`** (2026-12-13, tagged at `f9cb20c3`, the PR #364 merge; release run 49075898884 passed every
 job). `v0.5.0-beta.5` was published on 2026-12-16 (`gh release list`); `v0.5.1-beta.5`, a fix release
-with Auto Text (DIV-0265, issue 378), the same day; `v0.6.0-beta.6`, with the first macOS app, on 2026-12-21; `v0.6.1-beta.6` on 2026-12-22; `v0.6.2-beta.6` on 2026-12-23; **`v0.6.3-beta.6` is next (below).**
+with Auto Text (DIV-0265, issue 378), the same day; `v0.6.0-beta.6`, with the first macOS app, on 2026-12-21; `v0.6.1-beta.6` on 2026-12-22; `v0.6.2-beta.6` on 2026-12-23; `v0.6.3-beta.6` on 2026-12-24; **`v0.6.4-beta.6` is next (below).**
 `v0.1.2-beta.2` was never tagged; its fixes went out in beta.3. **What is scheduled** (the owner's call 14 of
 the RecompLauncher round, 2026-12-13): that round was for a 0.4.1 release; it goes out in **`v0.5.0-beta.5`** instead (the owner, 2026-12-15; notes and version in PR #384, the tag after its merge); **the native macOS build
 was to wait for 1.0 and goes in `v0.6.0-beta.6`** (the owner, 2026-12-20; item 5). Achievements' stage D is merged and released (item 7). **The order of 2026-12-04 is
@@ -48,7 +48,14 @@ without macOS, as the owner decided on 2026-12-07. The open issues are #109 (a r
 
 ## Pick up here
 
-- **`v0.6.3-beta.6`, a small release** (the owner, 2026-12-24): the picture's shape changes during play ([`live-picture-shape.md`](live-picture-shape.md)), and every connected controller is read as one
+- **`v0.6.4-beta.6`, a fix release for Android** (the owner, 2026-12-25): integer scaling is off by default in the app, so the picture
+  fills the screen (issue 412; DIV-0042 as amended). Notes and version are in PR #413; the tag goes on its merge
+  ([`releases/README.md`](releases/README.md)). Before the draft is published, look that the APK and the macOS zip are on it.
+  Owed: the answer of the player in issue 412. **Open:** 1 start of 14 in the emulator drew the picture squashed, for an
+  upright surface stretched over the sideways screen; its cause is not known (DIV-0042's amendment of 2026-12-25). SDL
+  3.4.16 ignores `VK_SUBOPTIMAL_KHR` on Android (`SDL_gpu_vulkan.c`), the first thing to look at.
+
+- **`v0.6.3-beta.6`, a small release** (published 2026-12-24; the owner, 2026-12-24): the picture's shape changes during play ([`live-picture-shape.md`](live-picture-shape.md)), and every connected controller is read as one
   (DIV-0050 as amended), for a player whose Steam Controller did nothing in the game on a docked Steam Deck. Notes and
   version are in PR #410; the tag goes on its merge ([`releases/README.md`](releases/README.md)). Before the draft is
   published, look that the APK and the macOS zip are on it. Owed: that player's answer (woodyc87, Reddit).
