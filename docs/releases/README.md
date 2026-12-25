@@ -407,8 +407,9 @@ compares, not only the pre-release part. `project(VERSION)` in
 A fix release between betas raises the patch number and keeps the beta
 number, as before: `v0.3.1-beta.3` (the owner, 2026-12-10),
 `v0.5.1-beta.5` (the owner, 2026-12-16), `v0.6.1-beta.6` (the owner,
-2026-12-22), `v0.6.2-beta.6` (the owner, 2026-12-23) and
-`v0.6.3-beta.6` (the owner, 2026-12-24).
+2026-12-22), `v0.6.2-beta.6` (the owner, 2026-12-23),
+`v0.6.3-beta.6` (the owner, 2026-12-24) and `v0.6.4-beta.6` (the owner,
+2026-12-25).
 The bundled Python's version and the wheels' versions are pinned in
 `tools/make_release.py` (`PYTHON_VERSION`, `WHEELS`) - change a pin and its
 sha256 together, each measured and compared with the publisher's own digest.

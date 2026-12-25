@@ -3667,6 +3667,21 @@ designed in rather than bolted on.
   is not written there. On a Mac the first window's size is worked out in the
   desktop's points, from the display's pixel density
   ([`macos-round.md`](macos-round.md), wave M1; not yet seen on a Mac).
+- **Amended 2026-12-25 (Android: snap off by default):** in the Android app
+  the picture is fitted to the screen unless `bof3x.ini` has `snap=1` (or a
+  run file has `BOF3X_SNAP=1`); every other platform keeps snap on
+  (`src/launcher/config.h`). The app has no launcher and so no control for
+  it, and at 16:9 on a 1920 x 1080 screen snap stops at 4x, 1704 x 960, with
+  black on all four sides
+  ([issue 412](https://github.com/kerokline/BreathOfFire3PCPort/issues/412),
+  an Odin 2 Portal; the owner's call). An install whose `bof3x.ini` has no
+  `snap=` line, as one made on the device, takes the new default; an ini
+  copied from a computer has the line and keeps what it says. Checked on the
+  Android 15 emulator at 1920 x 1080: with no ini the 4:3 picture is 1080
+  high; with `wide=1` alone it is 1917 x 1080 (7 starts of 7); with `snap=1`
+  it is 1704 x 960 (5 starts of 6). The sixth drew into an upright surface
+  that the system stretched over the sideways screen; it was seen once, with
+  snap on, and its cause is not known. Not tried on a phone or an Odin.
 - **Reversible?** `BOF3X_SNAP` unset and the window left at 2x is
   DIV-0036's picture; `BOF3X_ORIGINAL=Game_WndProc` is Capcom's window
   procedure (no `WM_SIZING`, no rescale).
