@@ -49,7 +49,7 @@ without macOS, as the owner decided on 2026-12-07. The open issues are #109 (a r
 ## Pick up here
 
 - **`v0.6.4-beta.6`, a fix release for Android** (the owner, 2026-12-25): integer scaling is off by default in the app, so the picture
-  fills the screen (issue 412; DIV-0042 as amended). Notes and version are in PR #413; the tag goes on its merge
+  fills the screen (issue 412; DIV-0042 as amended). Notes and version are in PR #414; the tag goes on its merge
   ([`releases/README.md`](releases/README.md)). Before the draft is published, look that the APK and the macOS zip are on it.
   Owed: the answer of the player in issue 412. **Open:** 1 start of 14 in the emulator drew the picture squashed, for an
   upright surface stretched over the sideways screen; its cause is not known (DIV-0042's amendment of 2026-12-25). SDL
