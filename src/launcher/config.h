@@ -293,8 +293,14 @@ struct Config {
     // (BOF3X_PRESENT_MODE; render_backend.h PresentAsked).
     int present = 0;   // 0 mailbox, 1 vsync, 2 immediate: the box's entries
     // DIV-0042: the picture on the window at whole multiples of its size
-    // (the default) or stretched to the client's height (BOF3X_SNAP=0).
+    // (the default) or stretched to the client's height (BOF3X_SNAP=0). On
+    // Android the default is stretched (issue 412): the app has no control
+    // for it, and most screens are no whole multiple of 240 rows.
+#if defined(__ANDROID__)
+    bool snap = false;
+#else
     bool snap = true;
+#endif
     // DIV-0230: a frame between each two of the game's frames, from the draws
     // of both (docs/frame-interpolation.md). interp=0|1 -> BOF3X_INTERP=1
     // when on; any other value is dropped to the default (0, the original's

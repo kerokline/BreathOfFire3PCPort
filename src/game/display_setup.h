@@ -26,7 +26,8 @@ unsigned DisplaySetup_ScaleForClient(unsigned cw, unsigned ch);
 unsigned DisplaySetup_ScaleForView(unsigned view_w, unsigned cw, unsigned ch);
 
 // DIV-0042: BOF3X_SNAP - 0 fits the picture to the client, anything else (the
-// default) snaps it to whole multiples. Read once.
+// default) snaps it to whole multiples. Read once. On Android the start sends
+// 0 unless bof3x.ini has snap=1 (launcher/config.h).
 bool DisplaySetup_Snap();
 
 namespace display_setup {
