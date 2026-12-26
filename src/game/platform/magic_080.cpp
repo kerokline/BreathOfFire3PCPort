@@ -641,7 +641,7 @@ void WinGame_Action(int act, bool repeat) {
     // under the game's hands; the fish is landed by its own panel's next frame.
     if (Is(FnAction::kCheatRefill) || Is(FnAction::kCheatFish)) {
         if (repeat) return;
-        if (bof3::Achievements_RankedSession()) {
+        if (bof3::Achievements_RankedLocked()) {
             Overlay_Frames = kOverlayFrames;
             Overlay_Text = kStrNoCheats;
         } else if (Is(FnAction::kCheatFish)) {

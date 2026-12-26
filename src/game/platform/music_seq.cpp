@@ -5,6 +5,7 @@
 
 #include <filesystem>
 #include <fstream>
+#include <new>
 #include <system_error>
 
 #include <atomic>
@@ -26,6 +27,7 @@
 #include "game/sound_sp.h"
 #include "hook/detour.h"
 #include "hook/log.h"
+#include "hook/memory_refused.h"
 #include "os/event.h"
 #include "os/os.h"
 #include "os/thread.h"
@@ -128,7 +130,12 @@ void ReadBank(const char* path, std::vector<std::uint8_t>* out) {
     if (handle == -1) bof3::Fatal("DIV-0087: %s is there but does not open", path);
     const int size = g.file_size(handle);
     if (size <= 0) bof3::Fatal("DIV-0087: %s has %d bytes", path, size);
-    out->resize(static_cast<std::size_t>(size));
+    try {
+        out->resize(static_cast<std::size_t>(size));
+    } catch (const std::bad_alloc&) {
+        g.file_close(handle);
+        throw;
+    }
     const unsigned got = g.file_read(handle, out->data(), static_cast<unsigned>(size));
     g.file_close(handle);
     if (got != static_cast<unsigned>(size)) bof3::Fatal("DIV-0087: %s: read %u of %d bytes", path, got, size);
@@ -264,6 +271,32 @@ Cost TakeCost() {
     return cost;
 }
 
+namespace {
+void SpareFree();
+
+// `work` the song cannot play without: refused its memory (D451), it runs
+// again once the copies this file keeps only to save time are given back;
+// refused again, the game stops and says so. `work` may be run twice.
+template <class Work> void Needed(const char* what, unsigned track, const Work& work) {
+    try {
+        bof3::memory_refused::Test("bank");
+        bof3::memory_refused::Test("bank-twice");
+        work();
+        return;
+    } catch (const std::bad_alloc&) {
+    }
+    bof3::memory_refused::Say("a song's data; tried again without the music's spare copies");
+    SpareFree();
+    try {
+        bof3::memory_refused::Test("bank-twice");
+        work();
+    } catch (const std::bad_alloc&) {
+        bof3::Fatal("The computer has no free memory for the music (%s of song %u). Close other programs and start the game again.",
+                    what, track);
+    }
+}
+}  // namespace
+
 bool LoadFile(unsigned track) {
     if (!g_s.armed) return false;
     char path[kPathMax + 1];
@@ -291,7 +324,7 @@ bool LoadFile(unsigned track) {
     // Arm checked every song and bank of the cache; these are the same checks
     // again, for a cache changed while the game runs.
     g_parsing = path;
-    psx::LoadSong(static_cast<const std::uint8_t*>(file), static_cast<std::size_t>(size), g_s.song);
+    Needed("the notes", track, [&] { psx::LoadSong(static_cast<const std::uint8_t*>(file), static_cast<std::size_t>(size), g_s.song); });
     g_parsing = nullptr;
     CheckSong(path, track, *g_s.song);
     g_cost.song_ms += MsSince(t1);
@@ -302,10 +335,12 @@ bool LoadFile(unsigned track) {
     std::snprintf(path, sizeof path, "%s\\bank\\%s.DAT", dir.c_str(), g_s.song->bank.c_str());
     if (g_s.bank_path != path) {
         if (!g_s.exists(path)) bof3::Fatal("DIV-0087: song %u wants %s, which is not there", track, path);
-        std::vector<std::uint8_t> bytes;
-        ReadBank(path, &bytes);
         g_s.bank_path.clear();
-        ParseBank(path, bytes, g_s.song->bank, g_s.bank);
+        Needed("the instruments", track, [&] {
+            std::vector<std::uint8_t> bytes;
+            ReadBank(path, &bytes);
+            ParseBank(path, bytes, g_s.song->bank, g_s.bank);
+        });
         g_s.bank_path = path;
         g_cost.bank_file_ms += MsSince(t2);
     }
@@ -695,6 +730,7 @@ void AheadGo() {
 // The job's copies of the seam's synths, and the check's.
 void AheadCopy() {
     Ahead& a = g_ahead;
+    bof3::memory_refused::Test("ahead");
     if (!a.mix.synth) a.mix.synth = new psx::MusicSynth;
     *a.mix.synth = *g_s.synth;
     if (g_s.tail_on) {
@@ -721,18 +757,33 @@ void AheadCopy() {
 // `pre`, the job is the `pre` bytes that come first and then the half:
 // DecodeFirst's, made and not begun (FirstGo); `unheard`, RenderTail's, the
 // part of a ring-out the seam's synth is behind by, begun and written nowhere.
-void AheadKick(int size, bool mono, int pre = 0, bool unheard = false) {
+// False when no job was made: `pre` bytes are then the caller's to render.
+bool AheadKick(int size, bool mono, int pre = 0, bool unheard = false) {
     Ahead& a = g_ahead;
-    if (!a.on || size != static_cast<int>(sound::kHalf) || !g_s.active) return;
-    if (!AheadThreadUp()) return;
+    if (!a.on || size != static_cast<int>(sound::kHalf) || !g_s.active) return false;
+    if (!AheadThreadUp()) return false;
     const std::uint64_t t0 = bof3::os::Counter();
-    AheadCopy();
+    try {
+        AheadCopy();
+        if (pre != 0) {
+            // The job copies `mix` into `mid` on the thread, where a refusal could not be answered: copied here
+            // first, so that `mid` has the room and the thread's copy asks for none (D451).
+            if (!a.mid.synth) a.mid.synth = new psx::MusicSynth;
+            *a.mid.synth = *a.mix.synth;
+            if (g_s.tail_on) {
+                if (!a.mid.tail) a.mid.tail = new psx::MusicSynth;
+                *a.mid.tail = *a.mix.tail;
+            }
+        }
+    } catch (const std::bad_alloc&) {
+        bof3::memory_refused::Say("a copy of the music's synth; this half is rendered on the game's thread");
+        a.by = "no memory for the copies";
+        return false;
+    }
     a.tail_job = false;
     a.pre = pre;
     if (pre != 0) {
-        if (!a.mid.synth) a.mid.synth = new psx::MusicSynth;
         a.mid_tail = g_s.tail_on;
-        if (a.mid_tail && !a.mid.tail) a.mid.tail = new psx::MusicSynth;
         a.pre_at = static_cast<unsigned>(size - pre);
         a.pre_owed = true;
         a.pre_waits = !unheard;
@@ -748,6 +799,7 @@ void AheadKick(int size, bool mono, int pre = 0, bool unheard = false) {
     if (copy > a.copy_max) a.copy_max = copy;
     g_cost.copy_ms += copy;
     if (pre == 0 || unheard) AheadGo();
+    return true;
 }
 
 // After Stop, when the ring-out will ask for the song's notes at the next
@@ -759,7 +811,12 @@ void TailKick() {
     AheadDrop("a stop");
     if (!AheadThreadUp()) return;
     const std::uint64_t t0 = bof3::os::Counter();
-    AheadCopy();
+    try {
+        AheadCopy();
+    } catch (const std::bad_alloc&) {
+        bof3::memory_refused::Say("a copy of the music's synth; a ring-out is rendered on the game's thread");
+        return;
+    }
     a.tail_job = true;
     a.pre = 0;
     a.mono = Mono();
@@ -818,6 +875,20 @@ void AheadLog() {
 }
 }  // namespace
 
+namespace {
+// DIV-0250's second synth is there, or could be made.
+bool TailRoom() {
+    try {
+        bof3::memory_refused::Test("tail");
+        if (!g_s.tail) g_s.tail = new psx::MusicSynth;
+        return true;
+    } catch (const std::bad_alloc&) {
+        bof3::memory_refused::Say("a second synth; the last song's notes end unheard");
+        return false;
+    }
+}
+}  // namespace
+
 void Begin() {
     Objects();
     AheadDrop("a start");
@@ -830,9 +901,8 @@ void Begin() {
         const std::uint32_t now = static_cast<std::uint32_t>(Frame_Counter);
         const bool same_frame = g_s.stop_seen && g_s.stop_frame == now;
         g_s.synth->Stop();
-        if (same_frame && g_s.synth->Sounding()) {
+        if (same_frame && g_s.synth->Sounding() && TailRoom()) {
             // the tail kept: this synth goes on as the tail's, the song on the other
-            if (!g_s.tail) g_s.tail = new psx::MusicSynth;
             std::swap(g_s.synth, g_s.tail);
             std::swap(g_s.synth_bank, g_s.tail_bank);
             g_s.synth->StopAndRunOut(kRunOutMax);  // what an older tail left in it
@@ -855,7 +925,7 @@ void Begin() {
     g_cost.run_out_ms += MsSince(t0);
     if (g_s.synth_bank != g_s.bank_path) {
         const std::uint64_t t1 = bof3::os::Counter();
-        g_s.synth->LoadBank(*g_s.bank);
+        Needed("the instruments", g_s.track, [] { g_s.synth->LoadBank(*g_s.bank); });
         g_s.synth_bank = g_s.bank_path;
         g_cost.bank_ms += MsSince(t1);
     }
@@ -864,7 +934,7 @@ void Begin() {
     // (Play's crescendo, which then does nothing), then SsSepSetVol(127, 127).
     // The game's fades act on the DirectSound buffer (Level), not here: the
     // ring renders 0.4 to 0.8 s ahead of what is heard.
-    g_s.synth->Play(*g_s.song, 1, 1);
+    Needed("the notes", g_s.track, [] { g_s.synth->Play(*g_s.song, 1, 1); });
     g_s.synth->SetVolume(sound_sp::SongVolume(), sound_sp::SongVolume());  // DIV-0264: 97
     g_s.active = true;
     g_cost.begin_ms += MsSince(t0);
@@ -901,7 +971,18 @@ void DecodeFirst(unsigned char* dst, int size) {
         Music_Finished = 1;
         return;
     }
-    AheadKick(size, mono, size - kFirstBytes);
+    if (AheadKick(size, mono, size - kFirstBytes)) return;
+    // No job (D451): the rest here, as Decode renders a half.
+    const std::uint64_t t1 = bof3::os::Counter();
+    m = {g_s.synth, g_s.tail, g_s.tail_on, g_s.tail_run, g_s.tail_quiet};
+    const bool ended = RenderMix(m, mono, g_piece, g_tail_piece, dst + kFirstBytes, size - kFirstBytes, nullptr);
+    g_s.tail_on = m.tail_on;
+    g_s.tail_run = m.tail_run;
+    g_s.tail_quiet = m.tail_quiet;
+    g_cost.here_ms += MsSince(t1);
+    g_cost.here_bytes += static_cast<std::uint32_t>(size - kFirstBytes);
+    g_cost.here_why = a.by;
+    if (ended) Music_Finished = 1;
 }
 
 void TailAhead() { TailKick(); }
@@ -1034,6 +1115,7 @@ struct Prepared {
     std::uint32_t sample = 0;
     bool mono = false;
     bool reached = false;              // FastForward's answer
+    bool refused = false;              // the job had no memory (D451): the synth is worth nothing
     double ms = 0.0;                   // what it took
     const char* how = "";              // for the log: where the work was done
 };
@@ -1080,9 +1162,15 @@ std::uint32_t g_prepared_kept = 0;     // those of them made from a kept state: 
 void PreparedRun() {
     Prepared& p = g_prepared;
     const std::uint64_t t0 = bof3::os::Counter();
-    p.synth->LoadBank(p.bank);
-    p.synth->SetMono(p.mono);
-    p.synth->Play(p.song, 1, 1);
+    p.refused = false;
+    try {
+        p.synth->LoadBank(p.bank);
+        p.synth->SetMono(p.mono);
+        p.synth->Play(p.song, 1, 1);
+    } catch (const std::bad_alloc&) {
+        p.refused = true;
+        return;
+    }
     p.synth->SetVolume(sound_sp::SongVolume(), sound_sp::SongVolume());  // DIV-0264
     std::uint32_t left = p.sample;
     bool reached = true;
@@ -1116,14 +1204,34 @@ void PreparedDrop() {
 }
 }  // namespace
 
+namespace {
+void SpareFree() {
+    PreparedDrop();
+    g_prepared.song = psx::Song{};
+    g_prepared.bank = psx::Bank{};
+    std::vector<std::uint8_t>().swap(g_prepared.file);
+    for (Kept& k : g_kept) {
+        delete k.synth;
+        k = Kept{};
+    }
+}
+}  // namespace
+
 void Snapshot(std::uint32_t ring_samples) {
     if (Mode() != ResumeMode::kState || !g_s.active || !g_s.synth) return;
     Settle();
     const std::uint64_t t0 = bof3::os::Counter();
     struct Add { std::uint64_t t0; ~Add() { g_cost.snapshot_ms += MsSince(t0); } } add{t0};
     Kept& k = g_kept[g_kept_next++ % 4];
-    if (!k.synth) k.synth = new psx::MusicSynth;
-    *k.synth = *g_s.synth;
+    k.valid = false;
+    try {
+        bof3::memory_refused::Test("kept");
+        if (!k.synth) k.synth = new psx::MusicSynth;
+        *k.synth = *g_s.synth;
+    } catch (const std::bad_alloc&) {
+        bof3::memory_refused::Say("a kept state of the song; a resume starts from an older one or replays the song");
+        return;
+    }
     k.ring_samples = ring_samples;
     k.track = g_s.track;
     k.stream = g_stream;
@@ -1185,8 +1293,14 @@ std::uint32_t RenderTail(unsigned char* dst, unsigned size) {
                 // they go on past it: the seam's synths are `size` bytes behind until Settle, the job renders them again, unheard
                 ++a.tails_part;
                 ++a.all_tails_part;
-                AheadKick(static_cast<int>(sound::kHalf), mono, static_cast<int>(used + size), true);
-                if (!a.pre_owed) bof3::Fatal("DIV-0087: a ring-out taken in part and no job to bring the synth to it");
+                if (!AheadKick(static_cast<int>(sound::kHalf), mono, static_cast<int>(used + size), true)) {
+                    // No job (D451): rendered again here, unheard. The thread holds none, so its buffer is free.
+                    Mix m = {g_s.synth, g_s.tail, g_s.tail_on, g_s.tail_run, g_s.tail_quiet};
+                    RenderMix(m, mono, g_piece, g_tail_piece, g_ahead_pre, static_cast<int>(used + size), nullptr);
+                    g_s.tail_on = m.tail_on;
+                    g_s.tail_run = m.tail_run;
+                    g_s.tail_quiet = m.tail_quiet;
+                }
             }
             return n / 4;
         }
@@ -1212,12 +1326,32 @@ std::uint32_t RenderTail(unsigned char* dst, unsigned size) {
     return done / 4;
 }
 
+namespace {
+void PrepareMade(unsigned track, std::uint32_t sample, std::uint32_t heard, bool now);
+}  // namespace
+
+// A refusal (D451) leaves nothing made ahead: the resume is then FastForward's
+// replay on the game's thread, as it was before D447.
 void Prepare(unsigned track, std::uint32_t sample, std::uint32_t heard, bool now) {
     if (!g_s.active || !g_s.synth || !g_s.song_file || g_s.track != track) return;
+    bof3::memory_refused::Test("uncaught");
+    try {
+        PrepareMade(track, sample, heard, now);
+    } catch (const std::bad_alloc&) {
+        // thrown before `live` is set and before the thread is given the job
+        delete g_prepared.synth;
+        g_prepared.synth = nullptr;
+        bof3::memory_refused::Say("the synth of a song's resume; the resume replays the song instead");
+    }
+}
+
+namespace {
+void PrepareMade(unsigned track, std::uint32_t sample, std::uint32_t heard, bool now) {
     Settle();
     Prepared& p = g_prepared;
     PreparedDrop();
     if (!now && Mode() == ResumeMode::kForward) return;
+    bof3::memory_refused::Test("resume");
     if (!now && Mode() == ResumeMode::kState) {
         const Kept* from = nullptr;
         for (const Kept& k : g_kept)
@@ -1249,6 +1383,7 @@ void Prepare(unsigned track, std::uint32_t sample, std::uint32_t heard, bool now
             p.sample = sample;
             p.mono = Mono();
             p.reached = true;
+            p.refused = false;
             p.ms = static_cast<double>(bof3::os::Counter() - t0) * 1000.0 / static_cast<double>(bof3::os::CounterFrequency());
             p.how = "from a kept state, in the frame of the halt";
             p.live = true;
@@ -1286,6 +1421,7 @@ void Prepare(unsigned track, std::uint32_t sample, std::uint32_t heard, bool now
     bof3::os::EventReset(p.done);
     bof3::os::EventSet(p.go);
 }
+}  // namespace
 
 bool FastForward(std::uint32_t frames) {
     AheadDrop("the resume");
@@ -1296,6 +1432,11 @@ bool FastForward(std::uint32_t frames) {
         const std::uint64_t t0 = bof3::os::Counter();
         if (p.thread) bof3::os::EventWait(p.done, bof3::os::kWaitForever);
         const double waited = static_cast<double>(bof3::os::Counter() - t0) * 1000.0 / static_cast<double>(bof3::os::CounterFrequency());
+        if (p.refused) {
+            PreparedDrop();
+            bof3::memory_refused::Say("the bank of a song's resume; the resume replays the song instead");
+            return FastForward(frames);   // nothing is live now: the replay below
+        }
         // The seam's synth holds only Begin's Play of this song, nothing heard
         // (the last song's notes ran out in it, or are the tail's).
         delete g_s.synth;

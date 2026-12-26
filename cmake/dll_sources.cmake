@@ -38,6 +38,7 @@ set(_dll_sources
   src/hook/task_census.cpp
   src/hook/task_guard.cpp
   src/hook/crash.cpp
+  src/hook/memory_refused.cpp
   # The fault catcher and the stack watch per system (docs/linux-round.md
   # LB7): these two on Windows; crash_posix.cpp and stackwatch_posix.cpp take
   # their places in the Linux build's list (cmake/linux_target.cmake).

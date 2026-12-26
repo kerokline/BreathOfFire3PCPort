@@ -624,6 +624,8 @@ const char* EngineTag() { return g_engine; }
 const char* SignalName(std::uint32_t s) { return Name(static_cast<int>(s)); }
 #endif
 
+void MemoryText(char*, std::size_t) {}   // the system overcommits: a figure would not say why
+
 }  // namespace crash
 
 // `dll_module`: an address inside the engine's own module (the program, or
@@ -682,6 +684,7 @@ void Crash_Start(void* dll_module) {
     sigemptyset(&sa.sa_mask);
     for (int sig : kSignals)
         if (sigaction(sig, &sa, &g_old[sig]) != 0) Fatal("crash reporter: sigaction(%d) failed, error %d", sig, errno);
+    crash::WatchCppErrors();
 #if defined(__APPLE__)
     // the numbers are this system's (SIGBUS 10), and the image list's size
     Log("crash reporter armed (signals %d, %d, %d, %d, %d; thread %lu on an alternate stack, its own stack "

@@ -20,10 +20,11 @@
 // (ConfigAchievementsEffective: with no achievements= line, Recomp
 // Achievements under RecompLauncher), and Apply makes a choice of it only when
 // the player moved the choice - an untouched page leaves "not chosen" as it
-// is. Under Recomp Achievements, the Ranked run box (ranked=): grey unless
-// Recomp Achievements is ticked on the page and can be used. Ticked and
-// usable, it sets Pages::ranked_on, and the Cheats pages, two of the Extras
-// and the mods that change more than text are grey.
+// is. Under Recomp Achievements, the Protect ranked play box (ranked=; the
+// Ranked run box until 2026-12-25): grey unless Recomp Achievements is ticked
+// on the page and can be used. Ticked and usable, it sets Pages::ranked_on,
+// and the Cheats pages, two of the Extras and the mods that change more than
+// text are grey. A new game is ranked with it off too, until one is used.
 //
 // The RetroAchievements sign-in (docs/achievements-round.md C1a item 8): a
 // user name box, a password box and Sign in, or "Signed in as" and Sign out.
@@ -51,8 +52,8 @@ namespace bof3x::ui {
 
 namespace {
 
-const char kRankedWhy[] = "Ranked needs Recomp Achievements.";
-const char kNoticesWhy[] = "Only RetroAchievements shows notices.";
+const char kRankedWhy[] = "Ranked play needs Recomp Achievements.";
+const char kNoticesWhy[] = "Only the achievements show notices.";
 const char kNoneWhy[] = "No achievements is on. Clear that box first.";
 // kNoticePlaceWords' order.
 const std::vector<std::string> kNoticeItems = {"Bottom left", "Bottom right", "Top left", "Top right", "Off"};
@@ -254,16 +255,17 @@ void AchievementsPage(Pages& p) {
     if (!s.recomp_enabled || b.none) Grey(s.recomp_enabled ? kNoneWhy : b.recomp_why.c_str());
     Label("Uses the achievements of this version of the game. RecompLauncher records the unlocks.");
 
-    // Ranked, under Recomp Achievements (the owner's call 2 of 2026-12-09).
+    // The lock on what ends ranked play, under Recomp Achievements (the owner's
+    // calls of 2026-12-09 and 2026-12-25; DIV-0276).
     const bool ranked_enabled = RankedEnabled(b, s.recomp_enabled);
     Place(Dx(19), Dy(114));
     if (!ranked_enabled) Grey(kRankedWhy);
-    Check("Ranked run##ranked", &b.ranked);
+    Check("Protect ranked play##ranked", &b.ranked);
     Place(Dx(31), Dy(126));
     Size(Dx(250));
     if (!ranked_enabled) Grey(kRankedWhy);
-    Label("Turns off all cheats, the extras that change play, and each mod that changes more than text. A new game "
-          "that you start with this on is a ranked run. Only a ranked run can go on the leaderboards.");
+    Label("Turns off all that ends ranked play: cheats, extras that change play, mods that change more than text, and "
+          "quickloads. When this is off, a new game is ranked until you use one of them.");
     p.ranked_on = b.ranked && ranked_enabled;
 
     Place(Dx(7), Dy(152));
@@ -335,9 +337,9 @@ void RetroAccountPage(Pages& p) {
     GroupEnd();
 
     // The notices' corner, or off (notices=; achievements-round.md D-4).
-    // Only RetroAchievements has notices: grey unless it is ticked on the
-    // Achievements page.
-    const bool notices_enabled = g_boxes.RetroOn();
+    // RetroAchievements has its unlocks and messages, Recomp Achievements the
+    // word that ranked play ended: grey with neither ticked on the page.
+    const bool notices_enabled = g_boxes.RetroOn() || g_boxes.RecompOn();
     GroupBegin("Notices", 0, Dy(130), Dx(350), Dy(30));
     Place(Dx(7), Dy(14));
     Size(Dx(56));

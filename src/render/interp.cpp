@@ -6,9 +6,11 @@
 #include <cmath>
 #include <cstdint>
 #include <cstring>
+#include <new>
 #include <vector>
 
 #include "hook/log.h"
+#include "hook/memory_refused.h"
 #include "os/os.h"
 
 namespace render::interp {
@@ -197,8 +199,9 @@ bool On() {
     return g_on != 0;
 }
 
-void SetOn(bool on) {
-    g_on = on ? 1 : 0;
+namespace {
+// The kept frame and what was noted for the next, dropped.
+void Drop() {
     g_kept = false;
     g_vertices.clear();
     g_entries.clear();
@@ -208,6 +211,27 @@ void SetOn(bool on) {
     g_built_valid = false;
     g_prim_tags.clear();
     g_notes.clear();
+}
+
+// Memory refused (known-defects D451): the in-between is left out and the
+// next frame starts the matching again.
+void Refused() {
+    Drop();
+    bof3::memory_refused::Say("smooth motion; a picture between two frames is left out");
+}
+
+template <class T> void Note(std::vector<T>& list, const T& entry) {
+    try {
+        list.push_back(entry);
+    } catch (const std::bad_alloc&) {
+        Refused();
+    }
+}
+}  // namespace
+
+void SetOn(bool on) {
+    g_on = on ? 1 : 0;
+    Drop();
 }
 
 bool IdentOn() { return On(); }
@@ -242,7 +266,7 @@ void TagPrim(std::uint32_t prim, std::uint32_t object) {
     // A frame's figures are tens; a pool never forgotten (a mode whose loop
     // does not begin frames) would grow this, so it is bounded.
     if (g_prim_tags.size() >= 1024) g_prim_tags.clear();
-    g_prim_tags.push_back({prim, object});
+    Note(g_prim_tags, {prim, object});
 }
 
 void ForgetPrims(std::uint32_t lo, std::uint32_t hi) {
@@ -260,18 +284,19 @@ std::uint32_t ObjectOf(std::uint32_t prim) {
 void NoteDraw(std::uint32_t index, std::uint32_t object, float x, float y) {
     if (!IdentOn() || object == 0) return;
     if (!g_notes.empty() && g_notes.back().index >= index) return;   // not in order: not this frame's
-    g_notes.push_back({index, object, x, y, 0});
+    Note(g_notes, {index, object, x, y, 0});
 }
 
 void NoteItem(std::uint32_t index, std::uint32_t item) {
     if (!IdentOn() || item == 0) return;
     if (!g_notes.empty() && g_notes.back().index >= index) return;   // not in order: not this frame's
-    g_notes.push_back({index, 0, 0, 0, item});
+    Note(g_notes, {index, 0, 0, 0, item});
 }
 
 void ForgetDraws() { g_notes.clear(); }
 
-void Keep(const Frame& frame) {
+namespace {
+void KeepFrame(const Frame& frame) {
     g_vertices.assign(frame.vertices, frame.vertices + frame.n_vertices);
     g_entries.clear();
     std::vector<const void*> surfaces;
@@ -297,7 +322,29 @@ void Keep(const Frame& frame) {
     g_kept = true;
 }
 
+bool BuildFrame(const Frame& frame, Vertex* out, float max_move, Stats* stats);
+}  // namespace
+
+void Keep(const Frame& frame) {
+    try {
+        KeepFrame(frame);
+    } catch (const std::bad_alloc&) {
+        Refused();
+    }
+}
+
 bool Build(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
+    try {
+        bof3::memory_refused::Test("interp");
+        return BuildFrame(frame, out, max_move, stats);
+    } catch (const std::bad_alloc&) {
+        Refused();
+        return false;
+    }
+}
+
+namespace {
+bool BuildFrame(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
     Stats s = {};
     if (!g_kept) return false;
     std::memcpy(out, frame.vertices, frame.n_vertices * sizeof(Vertex));
@@ -1203,5 +1250,6 @@ bool Build(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
     if (stats) *stats = s;
     return true;
 }
+}  // namespace
 
 }  // namespace render::interp

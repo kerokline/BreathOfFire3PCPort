@@ -43,7 +43,7 @@ struct Pages {
     std::vector<int> choice;
     // The Jukebox's battle-chord box: -1 untouched, 0 off, 1 on (stage P5).
     int chord = -1;
-    // Achievements: the Ranked run box is ticked and can be used, as the page
+    // Achievements: the Protect ranked play box is ticked and can be used, as the page
     // shows it now (Recomp Achievements chosen there and usable; the owner's
     // call 3 of 2026-12-09). The Cheats pages are then grey, and so are the
     // Extras that change play and the mods that change more than text.

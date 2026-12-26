@@ -1026,7 +1026,7 @@ extern "C" void __cdecl TitleMenu_Leave(void) {
 void TitleFlow_NewGameRecords() {
     save_menu::g.init_characters();
     solo::Solo_StampNewGame();
-    bof3::Achievements_NewGame();   // DIV-0255: the ranked mark, with the Ranked option on
+    bof3::Achievements_NewGame();   // DIV-0255: the ranked mark, unless something that ends a ranked run is on
 }
 
 void TitleFlow_NewGameRest(bool fade, unsigned step) {

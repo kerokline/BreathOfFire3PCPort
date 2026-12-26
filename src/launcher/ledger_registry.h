@@ -315,7 +315,6 @@ inline constexpr Switch kSwitches[kSwitchCount] = {
     {SwitchForm::Ini, "ini:opt=", 4, 3},   // DIV-0249
     {SwitchForm::Name, "SongStartsQuiet", 0, 15},   // DIV-0250
     {SwitchForm::Ini, "ini:api=d3d11", 4, 3},   // DIV-0251
-    {SwitchForm::Ini, "ini:ranked=1", 4, 6},   // DIV-0255
     {SwitchForm::Ini, "ini:notices=off", 4, 7},   // DIV-0256
     {SwitchForm::Ini, "ini:notices=off", 4, 7},   // DIV-0257
     {SwitchForm::Name, "ConfigPages", 0, 11},   // DIV-0258
@@ -330,9 +329,10 @@ inline constexpr Switch kSwitches[kSwitchCount] = {
     {SwitchForm::Ini, "ini:cheat.masters=0", 4, 13},   // DIV-0272
     {SwitchForm::Ini, "ini:cheat.keep_hp=0", 4, 13},   // DIV-0273
     {SwitchForm::Ini, "ini:cheat.keep_ap=0", 4, 13},   // DIV-0274
+    {SwitchForm::Ini, "ini:ranked=1", 4, 6},   // DIV-0276
 };
 
-inline constexpr std::size_t kEntryCount = 275;
+inline constexpr std::size_t kEntryCount = 276;
 inline constexpr Entry kEntries[kEntryCount] = {
     {1, "Re-encode `capcom.avi` from Indeo 5 to Cinepak",
      Tier::Intent, State::Active, 0, 0, 0, true, Player::Never, 0, kLangAny},
@@ -843,47 +843,49 @@ inline constexpr Entry kEntries[kEntryCount] = {
     {254, "The game holds still while the Android app is paused",
      Tier::Sensible, State::Active, 0, 242, 0, true, Player::Never, 0, kLangAny},
     {255, "Ranked runs: a mark, a frame count and a keyed tag in the save",
-     Tier::Sensible, State::Active, 0, 242, 1, false, Player::Yes, 0, kLangAny},
+     Tier::Sensible, State::Active, 0, 242, 0, true, Player::Never, 0, kLangAny},
     {256, "Notices on the window: an achievement's card, a line, a mark",
-     Tier::Extension, State::Active, 0, 243, 1, false, Player::Yes, 0, kLangAny},
+     Tier::Extension, State::Active, 0, 242, 1, false, Player::Yes, 0, kLangAny},
     {257, "A sound when an achievement's card comes on",
-     Tier::Extension, State::Active, 0, 244, 1, false, Player::Yes, 0, kLangAny},
+     Tier::Extension, State::Active, 0, 243, 1, false, Player::Yes, 0, kLangAny},
     {258, "Two options pages on the Config screen, QoL and Cheat, changed during play",
-     Tier::Extension, State::Active, 0, 245, 1, true, Player::Yes, 0, kLangEnUs | kLangEn150 | kLangFrFr | kLangDeDe},
+     Tier::Extension, State::Active, 0, 244, 1, true, Player::Yes, 0, kLangEnUs | kLangEn150 | kLangFrFr | kLangDeDe},
     {259, "RecompLauncher on Android backs up and restores the saves through a door of ours",
-     Tier::Extension, State::Active, 0, 246, 0, true, Player::Never, 0, kLangAny},
+     Tier::Extension, State::Active, 0, 245, 0, true, Player::Never, 0, kLangAny},
     {260, "RecompLauncher sets the game up from the player's copy, with no window of ours",
-     Tier::Sensible, State::Active, 0, 246, 0, true, Player::Never, 0, kLangAny},
+     Tier::Sensible, State::Active, 0, 245, 0, true, Player::Never, 0, kLangAny},
     {261, "Under RecompLauncher's Big Picture: no settings window and full screen",
-     Tier::Extension, State::Active, 0, 246, 0, true, Player::Never, 0, kLangAny},
+     Tier::Extension, State::Active, 0, 245, 0, true, Player::Never, 0, kLangAny},
     {262, "The \"now playing\" line to RecompLauncher",
-     Tier::Extension, State::Active, 0, 246, 0, true, Player::Never, 0, kLangAny},
+     Tier::Extension, State::Active, 0, 245, 0, true, Player::Never, 0, kLangAny},
     {263, "Under RecompLauncher a refusal of the launcher ends with its own code and log",
-     Tier::Sensible, State::Active, 0, 246, 0, true, Player::Never, 0, kLangAny},
+     Tier::Sensible, State::Active, 0, 245, 0, true, Player::Never, 0, kLangAny},
     {264, "Effects, songs and voice lines play at the PlayStation's levels",
-     Tier::Sensible, State::Active, 0, 246, 1, true, Player::Yes, kTowardPsx, kLangAny},
+     Tier::Sensible, State::Active, 0, 245, 1, true, Player::Yes, kTowardPsx, kLangAny},
     {265, "Auto Text: a text box goes on by itself",
-     Tier::Extension, State::Active, 0, 247, 1, false, Player::Yes, 0, kLangAny},
+     Tier::Extension, State::Active, 0, 246, 1, false, Player::Yes, 0, kLangAny},
     {266, "Frame present: how a frame goes on the window",
-     Tier::Extension, State::Active, 0, 248, 1, true, Player::Yes, 0, kLangAny},
+     Tier::Extension, State::Active, 0, 247, 1, true, Player::Yes, 0, kLangAny},
     {267, "One hit defeats Zig in the duel with Beyd: a Cheats switch",
-     Tier::Extension, State::Active, 0, 249, 1, false, Player::Yes, 0, kLangAny},
+     Tier::Extension, State::Active, 0, 248, 1, false, Player::Yes, 0, kLangAny},
     {268, "The race against the tides has no time limit: a Cheats switch",
-     Tier::Extension, State::Active, 0, 250, 1, false, Player::Yes, 0, kLangAny},
+     Tier::Extension, State::Active, 0, 249, 1, false, Player::Yes, 0, kLangAny},
     {269, "The ship's engine never overheats: a Cheats switch",
-     Tier::Extension, State::Active, 0, 251, 1, false, Player::Yes, 0, kLangAny},
+     Tier::Extension, State::Active, 0, 250, 1, false, Player::Yes, 0, kLangAny},
     {270, "No random battles: a Cheats switch",
-     Tier::Extension, State::Active, 0, 252, 1, false, Player::Yes, 0, kLangAny},
+     Tier::Extension, State::Active, 0, 251, 1, false, Player::Yes, 0, kLangAny},
     {271, "Items do not run out: a Cheats switch",
-     Tier::Extension, State::Active, 0, 253, 1, false, Player::Yes, 0, kLangAny},
+     Tier::Extension, State::Active, 0, 252, 1, false, Player::Yes, 0, kLangAny},
     {272, "Masters teach with no levels gained: a Cheats switch",
-     Tier::Extension, State::Active, 0, 254, 1, false, Player::Yes, 0, kLangAny},
+     Tier::Extension, State::Active, 0, 253, 1, false, Player::Yes, 0, kLangAny},
     {273, "The party loses no HP in battle: a Cheats switch",
-     Tier::Extension, State::Active, 0, 255, 1, false, Player::Yes, 0, kLangAny},
+     Tier::Extension, State::Active, 0, 254, 1, false, Player::Yes, 0, kLangAny},
     {274, "Abilities cost no AP: a Cheats switch",
-     Tier::Extension, State::Active, 0, 256, 1, false, Player::Yes, 0, kLangAny},
+     Tier::Extension, State::Active, 0, 255, 1, false, Player::Yes, 0, kLangAny},
     {275, "Triggered cheats: a key or pad button that restores HP and AP, and one that catches the fish",
-     Tier::Extension, State::Active, 0, 257, 0, false, Player::Never, 0, kLangAny},
+     Tier::Extension, State::Active, 0, 256, 0, false, Player::Never, 0, kLangAny},
+    {276, "Protect ranked play: a lock on what ends a ranked run",
+     Tier::Extension, State::Active, 0, 256, 1, false, Player::Yes, 0, kLangAny},
 };
 
 // The switches of one entry.

@@ -53,6 +53,22 @@ void SetRanges(std::uintptr_t engine_lo, std::uintptr_t engine_hi, std::uintptr_
 
 // The lines from the first to the stack scan, through Log.
 void WriteReport(const Fault& f);
+// A C++ error thrown (known-defects D451), on Windows x86-64, where the
+// catcher sees the throw: `THROW n:` lines, one that says what it is and the
+// stack's return addresses. A throw is not a crash - most are caught - but one
+// that leaves a game task ends the process with no handler of ours run
+// (game/task_switch.h: a slice has no frame above the task's), so the throw is
+// the one moment to say where.
+void WriteThrow(const Fault& f);
+// An address in the engine's own module (SetRanges).
+bool InEngine(std::uintptr_t v);
+// Both catchers, at start-up: std::terminate's handler, which logs the type
+// and text of a C++ error nobody caught and then faults on purpose so that the
+// catcher reports it; and operator new's, which logs a refusal of memory, with
+// MemoryText, before the std::bad_alloc.
+void WatchCppErrors();
+// Each catcher's own: how much memory the system has left, for that line.
+void MemoryText(char* out, std::size_t cap);
 // The state hash's buffered frames and the log, flushed: the report's last step.
 void EndReport();
 

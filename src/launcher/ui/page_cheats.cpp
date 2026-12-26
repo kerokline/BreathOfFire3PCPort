@@ -25,7 +25,7 @@
 // over the cap is shown as the cap, and written back as it was read while no
 // control of a group was used.
 //
-// While the Achievements page's Ranked run box is ticked and can be used
+// While the Achievements page's Protect ranked play box is ticked and can be used
 // (Pages::ranked_on, as that page shows it now, before Back or Play; the
 // owner's call 3 of 2026-12-09), every cheat is grey and the rows say why: the
 // launcher gives the game no cheat then (ConfigApplyEnvironment), and the
@@ -56,7 +56,7 @@ struct Boxes {
 Boxes g_boxes;
 
 // Ranked (the header): set at the top of each page; Off() greys the next widget.
-constexpr char kRankedWhy[] = "Ranked is on. Cheats are off.";
+constexpr char kRankedWhy[] = "Ranked play is protected.";
 bool g_ranked = false;
 void Off() {
     if (g_ranked) Grey(kRankedWhy);

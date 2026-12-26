@@ -255,7 +255,7 @@ en-US	as-shipped	already-off	DIV-0251	ini:api=d3d11	A player chooses the graphic
 en-US	as-shipped	never	DIV-0252	none	On ARM64, stop with a message where the original's instruction faults	Player never: Forced or one-way
 en-US	as-shipped	never	DIV-0253	none	The launcher starts the game on the first graphics API this computer can start	Player never: Forced or one-way
 en-US	as-shipped	never	DIV-0254	none	The game holds still while the Android app is paused	Player never: Forced or one-way
-en-US	as-shipped	already-off	DIV-0255	ini:ranked=1	Ranked runs: a mark, a frame count and a keyed tag in the save	Default off: already off
+en-US	as-shipped	never	DIV-0255	none	Ranked runs: a mark, a frame count and a keyed tag in the save	Player never: Forced or one-way
 en-US	as-shipped	already-off	DIV-0256	ini:notices=off	Notices on the window: an achievement's card, a line, a mark	Default off: already off
 en-US	as-shipped	already-off	DIV-0257	ini:notices=off	A sound when an achievement's card comes on	Default off: already off
 en-US	as-shipped	off	DIV-0258	ConfigPages	Two options pages on the Config screen, QoL and Cheat, changed during play	Player yes
@@ -276,6 +276,7 @@ en-US	as-shipped	already-off	DIV-0272	ini:cheat.masters=0	Masters teach with no 
 en-US	as-shipped	already-off	DIV-0273	ini:cheat.keep_hp=0	The party loses no HP in battle: a Cheats switch	Default off: already off
 en-US	as-shipped	already-off	DIV-0274	ini:cheat.keep_ap=0	Abilities cost no AP: a Cheats switch	Default off: already off
 en-US	as-shipped	already-off	DIV-0275	none	Triggered cheats: a key or pad button that restores HP and AP, and one that catches the fish	Default off: already off
+en-US	as-shipped	already-off	DIV-0276	ini:ranked=1	Protect ranked play: a lock on what ends a ranked run	Default off: already off
 en-US	repaired	lang-governed	DIV-0005	lang	Walk a language overlay after each `DAT` file	Switch: lang - part of the language pick, which no preset changes
 en-US	repaired	lang-governed	DIV-0006	lang	Advance the dialogue pen by the glyph's width	Switch: lang - part of the language pick, which no preset changes
 en-US	repaired	lang-governed	DIV-0007	lang	Move the system message pool out of the area script's way	Switch: lang - part of the language pick, which no preset changes
@@ -444,7 +445,7 @@ en-US	repaired	off	DIV-0250	SongStartsQuiet	A sequenced song starts after the la
 en-US	repaired	already-off	DIV-0251	ini:api=d3d11	A player chooses the graphics API: Direct3D 11, Direct3D 12 or Vulkan	Default off: already off
 en-US	repaired	never	DIV-0253	none	The launcher starts the game on the first graphics API this computer can start	Player never: Forced or one-way
 en-US	repaired	never	DIV-0254	none	The game holds still while the Android app is paused	Player never: Forced or one-way
-en-US	repaired	already-off	DIV-0255	ini:ranked=1	Ranked runs: a mark, a frame count and a keyed tag in the save	Default off: already off
+en-US	repaired	never	DIV-0255	none	Ranked runs: a mark, a frame count and a keyed tag in the save	Player never: Forced or one-way
 en-US	repaired	already-off	DIV-0256	ini:notices=off	Notices on the window: an achievement's card, a line, a mark	Default off: already off
 en-US	repaired	already-off	DIV-0257	ini:notices=off	A sound when an achievement's card comes on	Default off: already off
 en-US	repaired	off	DIV-0258	ConfigPages	Two options pages on the Config screen, QoL and Cheat, changed during play	Player yes
@@ -465,6 +466,7 @@ en-US	repaired	already-off	DIV-0272	ini:cheat.masters=0	Masters teach with no le
 en-US	repaired	already-off	DIV-0273	ini:cheat.keep_hp=0	The party loses no HP in battle: a Cheats switch	Default off: already off
 en-US	repaired	already-off	DIV-0274	ini:cheat.keep_ap=0	Abilities cost no AP: a Cheats switch	Default off: already off
 en-US	repaired	already-off	DIV-0275	none	Triggered cheats: a key or pad button that restores HP and AP, and one that catches the fish	Default off: already off
+en-US	repaired	already-off	DIV-0276	ini:ranked=1	Protect ranked play: a lock on what ends a ranked run	Default off: already off
 en-US	playstation	also-available	DIV-0012	ini:filter=linear	Offer point sampling as a choice of look	Default off: the preset keeps it on, so switch it on yourself
 en-US	playstation	already-off	DIV-0041	ini:wide=0	A 384, 426 or 560 x 240 picture: the view widened by 32, 53 or 120 columns a side	Default off: already off
 en-US	playstation	already-off	DIV-0086	ini:opt=	Optional layers from the player's PSP disc, walked after the language overlay	Default off: already off
