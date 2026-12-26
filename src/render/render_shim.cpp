@@ -19,6 +19,7 @@
 #include "game/pillarbox.h"
 #include "game/widescreen.h"
 #include "hook/log.h"
+#include "hook/memory_refused.h"
 #include "render/fb_grab.h"
 #include "render/interp.h"
 #include "render/interp_ident.h"
@@ -1300,7 +1301,10 @@ void PresentInBetween() {
     }
     if (!g_mid_vertices) {
         g_mid_vertices = static_cast<Vertex*>(Alloc(g_frame.max_vertices * sizeof(Vertex)));
-        if (!g_mid_vertices) bof3::Fatal("render: out of memory for the in-between frame");
+        if (!g_mid_vertices) {   // asked again at the next in-between
+            bof3::memory_refused::Say("smooth motion's vertices; a picture between two frames is left out");
+            return;
+        }
     }
     const U n_commands = g_frame.n_commands, n_vertices = g_frame.n_vertices, n_walks = g_n_walks;
     pillarbox::Cover();

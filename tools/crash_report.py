@@ -190,7 +190,7 @@ def exe_bytes(a, n, _cache={}):
     return None
 
 
-CRASH_LINE = re.compile(r'^CRASH (\d+): (.*)$')
+CRASH_LINE = re.compile(r'^(CRASH|THROW) (\d+): (.*)$')
 ENGINE_AT = re.compile(r'\(([^()\s]+)\+0x[0-9A-Fa-f]+\)')   # the fault line's "(bof3x+0x...)"
 ENGINE_TAG = re.compile(r'\s\s\(([^()\s]+?)(?:\+0x[0-9A-Fa-f]+)?\)')   # a stack line's "  (bof3x)", based "  (bof3x+0x...)"
 
@@ -252,7 +252,7 @@ class ElfNames:
         return {a: self.cache.get(a) for a in addrs}
 
 
-DLL_AT = re.compile(r'0x([0-9A-Fa-f]+) \(bof3x\.dll\+0x([0-9A-Fa-f]+)\)', re.I)
+DLL_AT = re.compile(r'0x([0-9A-Fa-f]+) +\(bof3x\.dll\+0x([0-9A-Fa-f]+)\)', re.I)
 
 
 class DllNames:
@@ -303,13 +303,13 @@ def read_log(path, name, elf=None, dll=None):
             m = CRASH_LINE.match(line.rstrip('\r\n'))
             if not m:
                 continue
-            n = int(m.group(1))
+            n = f'{m.group(1)} {int(m.group(2))}'
             if n not in reports:
                 reports[n] = []
                 order.append(n)
-            reports[n].append(m.group(2))
+            reports[n].append(m.group(3))
     if not order:
-        sys.exit(f'{path}: no CRASH lines')
+        sys.exit(f'{path}: no CRASH or THROW lines')
     # A Linux report: the engine's name from its lines, its ELF beside the log.
     # A stack line's tag is the engine's own name (crash.cpp EngineTag); the
     # fault line names whatever module holds the address (the C library, SDL),

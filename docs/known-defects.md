@@ -12558,3 +12558,52 @@ the wireless headset at the end of its range: reproduced by walking away
 from the PC ([`music-thread-round.md`](music-thread-round.md) 14.7).
 
 **The fix:** DIV-0264, the PlayStation's levels.
+
+## D451 — A refused request for memory ended the game with nothing in the log (ours; found and fixed 2026-12-26)
+
+**What:** the owner entered a battle at x2 speed and the game stopped, then
+closed with code 541541187 (`0x20474343`, a C++ error nobody caught).
+`bof3x.log` ended at a battle file's opening.
+
+**Measured:** Windows' own dump holds a `std::bad_alloc` thrown by the
+`operator new` of `music_seq::Prepare`, under `music_resume::Remember` and
+`GameMode5_Load`: the copy of the field song's synth (just over 512 KB) that
+D447's resume makes at each battle. Windows had logged "low on virtual memory"
+about 20 s before. What held the memory is not measured; the WSL held 14.9 GB
+some minutes later. The game's working set was about 213 MB. The speed has no
+part in it: the copy is made at every speed.
+
+**Why it is a defect and not a ledger entry:** the copy only saves time, and
+the game can go on without it. Nobody chose to stop there.
+
+**The fix:** what is refused, and what the game does:
+
+| Refused | The game |
+|---|---|
+| the synth of a song's resume | replays the song at the resume, on its own thread |
+| a kept state of the song | resumes from an older state, or replays |
+| the second thread's copies | renders the half or the ring-out on its own thread |
+| the ring-out's second synth | starts the new song; the old one's last notes are not heard |
+| a song's notes or bank | gives the music's spare copies back and tries again; refused again, stops and says why |
+| a quicksave | "Quicksave refused: no free memory"; no slot is written |
+| a quickload, before the restore begins | "Quickload refused: no free memory"; the game goes on |
+| a quickload, after that | stops and says why: the state is half the file's |
+| smooth motion's lists | leaves the in-between picture out |
+
+`bof3x.log` now says where a C++ error was thrown
+([`crash-reporter.md`](crash-reporter.md) 1).
+
+**Verified (Windows, `BOF3X_REFUSE`, the route `quick_combat`):** both widths
+play to the route's end with every music copy and the quicksave refused at
+each pass; the 64-bit build with eight of the second thread's copies refused
+among others that were made, where `BOF3X_MUSIC_THREAD=check` finds no other
+byte in the halves it compares; the 64-bit build with the quickload refused, with each song's
+first try refused, and with three in-between pictures refused. A second refusal
+of a bank stops with its message. `BOF3X_REFUSE=uncaught` leaves its `THROW`
+lines (64-bit) and its `CRASH` report (32-bit) in the log.
+
+**Not done:** a run on a computer that is really out of memory; a refusal
+inside a restore; the refusals on Linux, macOS and Android (the catcher's own
+test passes on Linux). The movies, the notices' cards and sound, and the small
+texts and lists are not guarded: such an error ends the game, but the log now
+says where.

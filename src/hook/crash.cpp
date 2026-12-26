@@ -9,11 +9,18 @@
 // tools/crash_report.py reads the dump (Windows) or these lines (--log).
 #include "hook/crash.h"
 
+#include <cxxabi.h>
+
+#include <atomic>
 #include <chrono>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
+#include <exception>
+#include <new>
 #include <thread>
+#include <typeinfo>
 
 #include "bof3/symbols.gen.h"
 #include "common/image_base.h"
@@ -241,6 +248,96 @@ void SetRanges(std::uintptr_t engine_lo, std::uintptr_t engine_hi, std::uintptr_
     std::snprintf(g_tag, sizeof g_tag, "  (%s)", EngineTag());
 }
 
+namespace {
+// The stack's lines of a report: `kind` is the line's first word.
+void StackLines(const char* kind, long n, std::uintptr_t sp) {
+    char va[24];
+    // Not a stack walk - the game's code has no frame pointers to follow and
+    // the task stacks are hand-switched. Every word that looks like a return
+    // address, nearest first; tools/crash_report.py names them. The words
+    // are the width's: 4 bytes at 4-byte steps, or 8 at 8.
+    int shown = 0;
+    for (std::uint32_t off = 0; off < 0x2000 && shown < 40; off += sizeof(std::uintptr_t)) {
+        std::uintptr_t v = 0;
+        if (!Peek(sp + off, &v, sizeof v)) break;
+        if (!AfterCall(v)) continue;
+#if defined(BOF3X_BASED)
+        // The engine is position-independent (the ELF) or loaded where the
+        // system put it: a word in it with its module offset, "(bof3x+0x...)"
+        // as the first line's, which tools/crash_report.py names by offset.
+        if (v >= g_engine_lo && v < g_engine_hi) {
+            char at[260 + 16];
+            Where(v, at, sizeof at);
+            Log("%s %ld: stack +0x%04lX  0x%016llX  (%s)", kind, n, (unsigned long)off, static_cast<unsigned long long>(v),
+                at);
+        } else {
+            Log("%s %ld: stack +0x%04lX  0x%016llX%s", kind, n, (unsigned long)off, static_cast<unsigned long long>(v),
+                VaOf(v, va, sizeof va));
+        }
+#else
+        Log("%s %ld: stack +0x%04lX  0x%08lX%s%s", kind, n, (unsigned long)off, (unsigned long)v,
+            v >= g_engine_lo && v < g_engine_hi ? g_tag : "", VaOf(v, va, sizeof va));
+#endif
+        ++shown;
+    }
+}
+
+// operator new's, before it throws std::bad_alloc (or returns null, nothrow).
+// A new-handler that returns is asked again for ever: it throws. Bounded: a
+// place that goes on without the memory may ask at every frame.
+void OnNoMemory() {
+    static std::atomic<int> said{0};
+    if (said.fetch_add(1) < 8) {
+        char left[96] = "";
+        MemoryText(left, sizeof left);
+        Log("memory      the system refused an allocation%s%s", *left ? ": " : "", left);
+    }
+    throw std::bad_alloc();
+}
+
+// A C++ error nobody caught. The fault made on purpose brings the catcher's
+// report, with the thrower's frames still on the stack below this one's.
+[[noreturn]] void OnTerminate() {
+    static std::atomic<bool> again{false};
+    if (!again.exchange(true)) {
+        const std::type_info* const type = abi::__cxa_current_exception_type();
+        if (!type) {
+            Log("CRASH: std::terminate, with no C++ error in flight");
+        } else {
+            int status = 0;
+            char* const name = abi::__cxa_demangle(type->name(), nullptr, nullptr, &status);
+            const char* const shown = name && status == 0 ? name : type->name();
+            try {
+                throw;
+            } catch (const std::exception& e) {
+                Log("CRASH: a C++ error nobody caught: %s: %s", shown, e.what());
+            } catch (...) {
+                Log("CRASH: a C++ error nobody caught: %s", shown);
+            }
+        }
+        LogFlush();
+#if defined(_WIN32)
+        __builtin_trap();   // no SIGABRT reaches the Windows catcher
+#endif
+    }
+    std::abort();
+}
+}  // namespace
+
+bool InEngine(std::uintptr_t v) { return v >= g_engine_lo && v < g_engine_hi; }
+
+void WatchCppErrors() {
+    std::set_new_handler(OnNoMemory);
+    std::set_terminate(OnTerminate);
+}
+
+void WriteThrow(const Fault& f) {
+    Log("THROW %ld: a C++ error was thrown (exception 0x%08lX), thread %lu. If the log ends here, nothing caught it and it "
+        "ended the game",
+        f.number, (unsigned long)f.code, (unsigned long)f.thread);
+    StackLines("THROW", f.number, f.sp);
+}
+
 void WriteReport(const Fault& f) {
     const long n = f.number;
     char where[260 + 16];   // MAX_PATH and a "+0x" offset
@@ -393,34 +490,7 @@ void WriteReport(const Fault& f) {
     Log("CRASH %ld: area 0x%04X, task 0 state %u sleep %u, mode %u step %u, message 0x%04X", n, area,
         task0[0], task0[1], mode_step[0], mode_step[1], message);
 
-    // Not a stack walk - the game's code has no frame pointers to follow and
-    // the task stacks are hand-switched. Every word that looks like a return
-    // address, nearest first; tools/crash_report.py names them. The words
-    // are the width's: 4 bytes at 4-byte steps, or 8 at 8.
-    int shown = 0;
-    for (std::uint32_t off = 0; off < 0x2000 && shown < 40; off += sizeof(std::uintptr_t)) {
-        std::uintptr_t v = 0;
-        if (!Peek(f.sp + off, &v, sizeof v)) break;
-        if (!AfterCall(v)) continue;
-#if defined(BOF3X_BASED)
-        // The engine is position-independent (the ELF) or loaded where the
-        // system put it: a word in it with its module offset, "(bof3x+0x...)"
-        // as the first line's, which tools/crash_report.py names by offset.
-        if (v >= g_engine_lo && v < g_engine_hi) {
-            char at[260 + 16];
-            Where(v, at, sizeof at);
-            Log("CRASH %ld: stack +0x%04lX  0x%016llX  (%s)", n, (unsigned long)off, static_cast<unsigned long long>(v),
-                at);
-        } else {
-            Log("CRASH %ld: stack +0x%04lX  0x%016llX%s", n, (unsigned long)off, static_cast<unsigned long long>(v),
-                VaOf(v, va, sizeof va));
-        }
-#else
-        Log("CRASH %ld: stack +0x%04lX  0x%08lX%s%s", n, (unsigned long)off, (unsigned long)v,
-            v >= g_engine_lo && v < g_engine_hi ? g_tag : "", VaOf(v, va, sizeof va));
-#endif
-        ++shown;
-    }
+    StackLines("CRASH", n, f.sp);
 }
 
 void EndReport() {

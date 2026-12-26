@@ -32,6 +32,18 @@ It **observes and never handles**: the handler always returns
 Windows Error Reporting all proceed as they would without it. At most four
 reports per process.
 
+**A C++ error (2026-12-26, [`known-defects.md`](known-defects.md) D451).** In
+the 64-bit Windows build a throw is an exception of its own (`0x20474343`), and
+one that leaves a game task ends the process with no handler of ours run. So
+the catcher writes it when it is thrown, caught or not: `THROW n:` lines, the
+stack's return addresses and no dump, once for each way to a throw. **A
+`THROW` is not a crash unless the log ends there.** On i686, and on the other
+systems, an error nobody caught reaches `std::terminate`: the log names its
+type and text, and the `CRASH` report follows. A refused `operator new` writes
+`memory      the system refused an allocation` first, on Windows with what
+memory was left. `tools/crash_report.py --log LOG --dll bof3x.dll` names the
+addresses of both kinds.
+
 ## 2. Why it is built the way it is
 
 - **A vectored handler, not `SetUnhandledExceptionFilter`.** Game logic runs on
@@ -77,6 +89,10 @@ gitignored; do not attach one to an issue (CLAUDE.md rule 1).
 long after start-up. Run 2026-09-19 with 8: eight `CRASH 0:` lines and an
 8.7 MB dump, which `crash_report.py` reads back as an access violation reading
 `0x00000010` at `bof3x.dll+0x2FDC`.
+
+`BOF3X_REFUSE=uncaught` throws a C++ error that nothing catches, on a task's
+stack, as the first battle loads; the other sites it takes
+(`src/hook/memory_refused.h`) refuse memory where the game must go on.
 
 ## 5. Open
 

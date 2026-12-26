@@ -46,10 +46,13 @@ struct Job {
     CONTEXT context;
     EXCEPTION_POINTERS* pointers;  // on the faulting thread's stack; it waits
     DWORD thread;
+    bool thrown;   // a C++ throw, not a fault
 };
 Job g_job;
 volatile LONG g_busy = 0;
 volatile LONG g_reports = 0;
+volatile LONG g_throws = 0;
+volatile LONG g_late = 0;   // a throw stopped waiting for its report
 HANDLE g_wake = nullptr;
 HANDLE g_done = nullptr;
 
@@ -76,6 +79,36 @@ bool IsFault(DWORD code) {
             return false;
     }
 }
+
+// A C++ throw by the GCC / LLVM runtime on x86-64 (STATUS_GCC_THROW): said in
+// the log, THROW lines, no dump (crash_report.h WriteThrow). On i686 the
+// runtime unwinds without the system, and an error nobody caught reaches
+// std::terminate instead (crash::WatchCppErrors). Few a process are expected:
+// each is a refusal of memory or a like failure, never the game's ordinary
+// course. The wait is short: the thrower may hold what the reporter needs, and
+// a throw that is caught must not hold the game for long.
+constexpr DWORD kCppThrow = 0x20474343;
+constexpr LONG kMaxThrows = 64;
+constexpr DWORD kThrowWait = 2000;
+
+#if defined(__x86_64__)
+// Once for each way to a throw, by the engine's addresses on the stack above
+// it: a place that goes on without the memory may throw at every frame, and
+// must not use up the reports before the throw that ends the game.
+std::uint64_t g_ways[kMaxThrows];
+bool NewWay(std::uintptr_t sp) {   // with g_busy held
+    std::uint64_t h = 0xCBF29CE484222325ull;
+    for (std::uintptr_t off = 0; off < 0x600; off += sizeof(std::uintptr_t)) {
+        std::uintptr_t v = 0;
+        if (!crash::Peek(sp + off, &v, sizeof v)) break;
+        if (crash::InEngine(v)) h = (h ^ v) * 0x100000001B3ull;
+    }
+    for (LONG i = 0; i < g_throws; ++i)
+        if (g_ways[i] == h) return false;
+    g_ways[g_throws] = h;
+    return true;
+}
+#endif
 
 // The record and the context as the portable report's facts.
 crash::Fault FaultOf(const EXCEPTION_RECORD& r, const CONTEXT& c, LONG n, DWORD thread) {
@@ -107,6 +140,11 @@ crash::Fault FaultOf(const EXCEPTION_RECORD& r, const CONTEXT& c, LONG n, DWORD 
 }
 
 void Report() {
+    if (g_job.thrown) {
+        crash::WriteThrow(FaultOf(g_job.record, g_job.context, g_throws, g_job.thread));
+        crash::EndReport();
+        return;
+    }
     const LONG n = g_reports;
     crash::WriteReport(FaultOf(g_job.record, g_job.context, n, g_job.thread));
 
@@ -148,24 +186,45 @@ DWORD WINAPI Reporter(LPVOID) {
         WaitForSingleObject(g_wake, INFINITE);
         Report();
         SetEvent(g_done);
+        if (InterlockedCompareExchange(&g_late, 0, 1) == 1) {
+            ResetEvent(g_done);
+            InterlockedExchange(&g_busy, 0);
+        }
     }
 }
 
 // One report at a time: a second fault while g_busy is passed on unreported.
 LONG CALLBACK OnException(EXCEPTION_POINTERS* info) {
-    if (!IsFault(info->ExceptionRecord->ExceptionCode)) return EXCEPTION_CONTINUE_SEARCH;
-    if (g_reports >= kMaxReports) return EXCEPTION_CONTINUE_SEARCH;
+    const bool thrown = info->ExceptionRecord->ExceptionCode == kCppThrow;
+    if (!thrown && !IsFault(info->ExceptionRecord->ExceptionCode)) return EXCEPTION_CONTINUE_SEARCH;
+    if (thrown ? g_throws >= kMaxThrows : g_reports >= kMaxReports) return EXCEPTION_CONTINUE_SEARCH;
     if (InterlockedCompareExchange(&g_busy, 1, 0) != 0) return EXCEPTION_CONTINUE_SEARCH;
+#if defined(__x86_64__)
+    if (thrown && !NewWay(info->ContextRecord->Rsp)) {
+        InterlockedExchange(&g_busy, 0);
+        return EXCEPTION_CONTINUE_SEARCH;
+    }
+#endif
 
     g_job.record = *info->ExceptionRecord;
     g_job.context = *info->ContextRecord;
     g_job.pointers = info;
     g_job.thread = GetCurrentThreadId();
+    g_job.thrown = thrown;
     SetEvent(g_wake);
     // Bounded: if the reporter cannot finish, the crash must still proceed.
-    WaitForSingleObject(g_done, 20000);
-    InterlockedIncrement(&g_reports);
-    InterlockedExchange(&g_busy, 0);
+    // A throw whose reporter is late leaves g_busy set: the job is still the
+    // reporter's, and it gives it back (Reporter).
+    const bool done = WaitForSingleObject(g_done, thrown ? kThrowWait : 20000) == WAIT_OBJECT_0;
+    InterlockedIncrement(thrown ? &g_throws : &g_reports);
+    if (done || !thrown) {
+        InterlockedExchange(&g_busy, 0);
+    } else {
+        InterlockedExchange(&g_late, 1);
+        // finished between the wait's end and that line: one of the two gives the job back, not neither
+        if (WaitForSingleObject(g_done, 0) == WAIT_OBJECT_0 && InterlockedCompareExchange(&g_late, 0, 1) == 1)
+            InterlockedExchange(&g_busy, 0);
+    }
     return EXCEPTION_CONTINUE_SEARCH;
 }
 
@@ -264,6 +323,13 @@ void Where(std::uintptr_t addr, char* out, size_t cap) {
 
 const char* EngineTag() { return "bof3x.dll"; }
 
+void MemoryText(char* out, size_t cap) {
+    MEMORYSTATUSEX m{};
+    m.dwLength = sizeof m;
+    if (!GlobalMemoryStatusEx(&m)) return;
+    std::snprintf(out, cap, "%llu MB left of the %llu MB Windows can give", m.ullAvailPageFile >> 20, m.ullTotalPageFile >> 20);
+}
+
 }  // namespace crash
 
 void Crash_Start(void* dll_module) {
@@ -293,6 +359,7 @@ void Crash_Start(void* dll_module) {
     // Last in the vectored chain (0). The call tracer's int3s and single steps
     // are not in IsFault's list, so they are never reported either way.
     if (!AddVectoredExceptionHandler(0, OnException)) Fatal("crash reporter: no vectored handler");
+    crash::WatchCppErrors();
     Log("crash reporter armed");
 
     char num[16];

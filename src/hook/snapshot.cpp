@@ -16,6 +16,7 @@
 #include <filesystem>
 #include <fstream>
 #include <functional>
+#include <new>
 #include <string>
 #include <system_error>
 #include <utility>
@@ -40,6 +41,7 @@
 #include "hook/exe_layout.h"
 #include "hook/host.h"
 #include "hook/log.h"
+#include "hook/memory_refused.h"
 #include "hook/span_words.h"
 #include "hook/task_guard.h"
 #include "hook/task_yield.h"
@@ -1500,6 +1502,8 @@ void PlaceTasks(const Parsed& p) {
     }
 }
 
+bool g_restoring = false;   // DoLoad's: the running game is changed from here on, so a load can no longer be refused
+
 // A parsed file into the process: the span (the keep list's live bytes put
 // back over it), every participant in the file's order, and the tasks LAST -
 // on a stack of its own (OnOwnStack), so nothing after it writes into the
@@ -1512,9 +1516,11 @@ void Restore(const Parsed& p, const Registry& registry) {
     const Header& h = p.header;
     const bool portable = p.answer == Answer::Portable;
     if (p.answer == Answer::Refused) Fatal("snapshot: a refused file handed to the restore");
+    std::vector<std::vector<unsigned char>> live(kKeptCount);   // the room first: a refusal here has changed nothing (D451)
+    for (std::size_t i = 0; i < kKeptCount; ++i) live[i].reserve(kKept[i].bytes);
+    g_restoring = true;
     for (const Parsed::Rec& r : p.records)   // the live process's resources let go while its words still name them
         if (registry[r.participant].discard) registry[r.participant].discard();
-    std::vector<std::vector<unsigned char>> live(kKeptCount);
     for (std::size_t i = 0; i < kKeptCount; ++i)
         live[i].assign(At(Img(kKept[i].at)), At(Img(kKept[i].at) + kKept[i].bytes));
     const U stack_top = Task_StackTop;
@@ -1764,8 +1770,15 @@ bool FilesClosed() {
     return true;
 }
 
+// The overlay's line for a refusal of memory: no allocation of its own.
+void ShowRefused(const char* text) {
+    std::snprintf(g_overlay, sizeof g_overlay, "%s", text);
+    Overlay_Text = g_overlay;
+    Overlay_Frames = kOverlayFrames;
+}
+
 // On the own stack (Snapshot_Pending).
-void DoTake() {
+void TakeMade() {
     if (!FilesClosed()) {
         Log("quicksave   F6 at Frame_Counter %u refused: a file is open in File_Slots (0x%08X) between frames",
             static_cast<U>(Frame_Counter), File_Slots_addr);
@@ -1789,6 +1802,7 @@ void DoTake() {
         Show("Quicksave refused: the task stacks");
         return;
     }
+    memory_refused::Test("take");
     std::vector<unsigned char> file = Take(g_registry, span, top, &GameSaveHalf);
     const auto* h = reinterpret_cast<const Header*>(file.data() + kSaveHalf);
     std::string why;
@@ -1809,8 +1823,19 @@ void DoTake() {
     Show("Quicksave OK");
 }
 
+// A take that is refused memory (known-defects D451) writes no file, or a
+// temporary one that WriteNewest had not yet given a slot's name.
+void DoTake() {
+    try {
+        TakeMade();
+    } catch (const std::bad_alloc&) {
+        Log("quicksave   F6 at Frame_Counter %u refused: the system has no free memory", static_cast<U>(Frame_Counter));
+        ShowRefused("Quicksave refused: no free memory");
+    }
+}
+
 // On the own stack; the arena already probed on the main thread's.
-void DoLoad(unsigned slot) {
+void LoadMade(unsigned slot) {
     std::vector<unsigned char> file;
     std::string why;
     const BuildId& build = EnsureBuild();
@@ -1839,6 +1864,7 @@ void DoLoad(unsigned slot) {
         g_last_load.detail = p.detail;
         return;
     }
+    memory_refused::Test("load");
     const bool portable = p.answer == Answer::Portable;
     if (!portable && !Committed(top - p.header.arena_bytes, p.header.arena_bytes)) {
         Log("quicksave   F7 %s refused: the task arena 0x%08X-0x%X is not committed", SlotName(slot).c_str(), top,
@@ -1879,6 +1905,26 @@ void DoLoad(unsigned slot) {
     g_last_load.answer = portable ? SnapshotAnswer::Portable : SnapshotAnswer::Exact;
     Achievements_Quickloaded();   // IDEAS I76: a save state - the session's unlocks are Casual from here
     Show("Quickload");   // after the span: Overlay_Text is in it
+}
+
+// A load that is refused memory (D451) before the restore begins changes
+// nothing; after that the game is half the file's, and it stops.
+void DoLoad(unsigned slot) {
+    g_restoring = false;
+    try {
+        LoadMade(slot);
+    } catch (const std::bad_alloc&) {
+        if (g_restoring)
+            Fatal("The computer has no free memory, and the quickload could not be completed. Close other programs, start the "
+                  "game again and load your quicksave.");
+        g_force_portable = false;
+        g_last_load = SnapshotLoadResult{};
+        g_last_load.slot = slot;
+        g_last_load.answer = SnapshotAnswer::Refused;
+        g_last_load.why = "no memory";   // short enough to need none
+        Log("quicksave   F7 refused: the system has no free memory");
+        ShowRefused("Quickload refused: no free memory");
+    }
 }
 
 // --- ST: our statics that are game state -------------------------------------

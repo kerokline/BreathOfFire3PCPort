@@ -429,116 +429,133 @@ site	src/hook/crash_win32.cpp	45	const	fault	const	EXCEPTION_RECORD
 site	src/hook/crash_win32.cpp	46	type	type_only	type	CONTEXT
 site	src/hook/crash_win32.cpp	47	const	fault	const	EXCEPTION_POINTERS
 site	src/hook/crash_win32.cpp	48	type	type_only	type	DWORD
-site	src/hook/crash_win32.cpp	51	type	type_only	type	LONG
 site	src/hook/crash_win32.cpp	52	type	type_only	type	LONG
-site	src/hook/crash_win32.cpp	53	type	type_only	type	HANDLE
-site	src/hook/crash_win32.cpp	54	type	type_only	type	HANDLE
-site	src/hook/crash_win32.cpp	56	const	file	const	MAX_PATH
-site	src/hook/crash_win32.cpp	59	type	type_only	type	BOOL
-site	src/hook/crash_win32.cpp	59	type	type_only	type	DWORD
-site	src/hook/crash_win32.cpp	59	type	type_only	type	HANDLE
-site	src/hook/crash_win32.cpp	59	type	type_only	type	HANDLE
-site	src/hook/crash_win32.cpp	59	type	type_only	type	MINIDUMP_TYPE
-site	src/hook/crash_win32.cpp	63	type	type_only	type	DWORD
-site	src/hook/crash_win32.cpp	65	const	fault	const	EXCEPTION_ACCESS_VIOLATION
-site	src/hook/crash_win32.cpp	66	const	fault	const	EXCEPTION_IN_PAGE_ERROR
-site	src/hook/crash_win32.cpp	67	const	fault	const	EXCEPTION_ILLEGAL_INSTRUCTION
-site	src/hook/crash_win32.cpp	68	const	fault	const	EXCEPTION_PRIV_INSTRUCTION
-site	src/hook/crash_win32.cpp	69	const	fault	const	EXCEPTION_STACK_OVERFLOW
-site	src/hook/crash_win32.cpp	70	const	fault	const	EXCEPTION_INT_DIVIDE_BY_ZERO
-site	src/hook/crash_win32.cpp	71	const	fault	const	EXCEPTION_ARRAY_BOUNDS_EXCEEDED
-site	src/hook/crash_win32.cpp	72	const	fault	const	EXCEPTION_DATATYPE_MISALIGNMENT
-site	src/hook/crash_win32.cpp	73	const	fault	const	EXCEPTION_NONCONTINUABLE_EXCEPTION
-site	src/hook/crash_win32.cpp	81	const	fault	const	EXCEPTION_RECORD
-site	src/hook/crash_win32.cpp	81	type	type_only	type	CONTEXT
-site	src/hook/crash_win32.cpp	81	type	type_only	type	DWORD
-site	src/hook/crash_win32.cpp	81	type	type_only	type	LONG
-site	src/hook/crash_win32.cpp	88	const	fault	const	EXCEPTION_ACCESS_VIOLATION
-site	src/hook/crash_win32.cpp	88	const	fault	const	EXCEPTION_IN_PAGE_ERROR
-site	src/hook/crash_win32.cpp	91	type	type_only	type	ULONG_PTR
-site	src/hook/crash_win32.cpp	110	type	type_only	type	LONG
-site	src/hook/crash_win32.cpp	114	call	crt	string	_snwprintf
-site	src/hook/crash_win32.cpp	114	const	file	const	MAX_PATH
-site	src/hook/crash_win32.cpp	115	call	process	process	GetCurrentProcessId
-site	src/hook/crash_win32.cpp	116	call	file	open	CreateFileW
-site	src/hook/crash_win32.cpp	116	const	file	const	CREATE_ALWAYS
-site	src/hook/crash_win32.cpp	116	const	file	const	FILE_ATTRIBUTE_NORMAL
-site	src/hook/crash_win32.cpp	116	const	file	const	GENERIC_WRITE
-site	src/hook/crash_win32.cpp	116	type	type_only	type	HANDLE
-site	src/hook/crash_win32.cpp	118	const	file	const	INVALID_HANDLE_VALUE
-site	src/hook/crash_win32.cpp	119	type	type_only	type	MINIDUMP_EXCEPTION_INFORMATION
-site	src/hook/crash_win32.cpp	125	const	fault	const	MiniDumpWithDataSegs
-site	src/hook/crash_win32.cpp	125	const	fault	const	MiniDumpWithIndirectlyReferencedMemory
-site	src/hook/crash_win32.cpp	125	type	type_only	type	MINIDUMP_TYPE
-site	src/hook/crash_win32.cpp	126	call	process	process	GetCurrentProcess
-site	src/hook/crash_win32.cpp	126	call	process	process	GetCurrentProcessId
-site	src/hook/crash_win32.cpp	126	type	type_only	type	BOOL
-site	src/hook/crash_win32.cpp	127	call	file	handle	CloseHandle
-site	src/hook/crash_win32.cpp	131	call	process	error	GetLastError
-site	src/hook/crash_win32.cpp	133	call	process	error	GetLastError
-site	src/hook/crash_win32.cpp	142	type	type_only	type	DWORD
-site	src/hook/crash_win32.cpp	142	type	type_only	type	LPVOID
-site	src/hook/crash_win32.cpp	144	call	process	module	LoadLibraryA
-site	src/hook/crash_win32.cpp	144	type	type_only	type	HMODULE
-site	src/hook/crash_win32.cpp	146	call	process	module	GetProcAddress
-site	src/hook/crash_win32.cpp	148	call	thread	event	WaitForSingleObject
-site	src/hook/crash_win32.cpp	148	const	thread	const	INFINITE
-site	src/hook/crash_win32.cpp	150	call	thread	event	SetEvent
-site	src/hook/crash_win32.cpp	155	const	fault	const	EXCEPTION_POINTERS
-site	src/hook/crash_win32.cpp	155	type	type_only	type	LONG
-site	src/hook/crash_win32.cpp	156	const	fault	const	EXCEPTION_CONTINUE_SEARCH
-site	src/hook/crash_win32.cpp	157	const	fault	const	EXCEPTION_CONTINUE_SEARCH
-site	src/hook/crash_win32.cpp	158	call	thread	interlocked	InterlockedCompareExchange
-site	src/hook/crash_win32.cpp	158	const	fault	const	EXCEPTION_CONTINUE_SEARCH
-site	src/hook/crash_win32.cpp	163	call	thread	id	GetCurrentThreadId
-site	src/hook/crash_win32.cpp	164	call	thread	event	SetEvent
-site	src/hook/crash_win32.cpp	166	call	thread	event	WaitForSingleObject
-site	src/hook/crash_win32.cpp	167	call	thread	interlocked	InterlockedIncrement
-site	src/hook/crash_win32.cpp	168	call	thread	interlocked	InterlockedExchange
-site	src/hook/crash_win32.cpp	169	const	fault	const	EXCEPTION_CONTINUE_SEARCH
-site	src/hook/crash_win32.cpp	176	type	type_only	type	DWORD
-site	src/hook/crash_win32.cpp	176	type	type_only	type	LPVOID
-site	src/hook/crash_win32.cpp	178	call	clock	sleep	Sleep
-site	src/hook/crash_win32.cpp	178	type	type_only	type	DWORD
-site	src/hook/crash_win32.cpp	212	const	fault	const	EXCEPTION_POINTERS
-site	src/hook/crash_win32.cpp	212	type	type_only	type	LONG
-site	src/hook/crash_win32.cpp	213	type	type_only	type	LONG
-site	src/hook/crash_win32.cpp	214	type	type_only	type	DWORD
-site	src/hook/crash_win32.cpp	215	const	fault	const	EXCEPTION_BREAKPOINT
-site	src/hook/crash_win32.cpp	215	const	fault	const	EXCEPTION_CONTINUE_SEARCH
-site	src/hook/crash_win32.cpp	215	const	fault	const	EXCEPTION_SINGLE_STEP
-site	src/hook/crash_win32.cpp	216	call	thread	interlocked	InterlockedIncrement
-site	src/hook/crash_win32.cpp	216	const	fault	const	EXCEPTION_CONTINUE_SEARCH
-site	src/hook/crash_win32.cpp	221	const	fault	const	EXCEPTION_CONTINUE_SEARCH
-site	src/hook/crash_win32.cpp	228	call	fault	filter	AddVectoredExceptionHandler
-site	src/hook/crash_win32.cpp	235	const	window	const	SIZE_T
-site	src/hook/crash_win32.cpp	236	call	process	process	GetCurrentProcess
-site	src/hook/crash_win32.cpp	236	call	memory	foreign	ReadProcessMemory
-site	src/hook/crash_win32.cpp	236	type	type_only	type	LPCVOID
-site	src/hook/crash_win32.cpp	253	type	type_only	type	MEMORY_BASIC_INFORMATION
-site	src/hook/crash_win32.cpp	254	const	file	const	MAX_PATH
-site	src/hook/crash_win32.cpp	255	call	memory	virtual	VirtualQuery
-site	src/hook/crash_win32.cpp	255	type	type_only	type	LPCVOID
-site	src/hook/crash_win32.cpp	256	call	process	module	GetModuleFileNameA
-site	src/hook/crash_win32.cpp	256	type	type_only	type	HMODULE
-site	src/hook/crash_win32.cpp	279	call	process	module	GetModuleHandleW
-site	src/hook/crash_win32.cpp	283	call	process	module	GetModuleFileNameW
-site	src/hook/crash_win32.cpp	283	const	file	const	MAX_PATH
-site	src/hook/crash_win32.cpp	283	type	type_only	type	DWORD
-site	src/hook/crash_win32.cpp	283	type	type_only	type	HMODULE
-site	src/hook/crash_win32.cpp	284	const	file	const	MAX_PATH
-site	src/hook/crash_win32.cpp	287	call	thread	event	CreateEventW
-site	src/hook/crash_win32.cpp	288	call	thread	event	CreateEventW
-site	src/hook/crash_win32.cpp	289	call	thread	create	CreateThread
-site	src/hook/crash_win32.cpp	289	type	type_only	type	HANDLE
-site	src/hook/crash_win32.cpp	290	call	process	error	GetLastError
-site	src/hook/crash_win32.cpp	291	call	file	handle	CloseHandle
-site	src/hook/crash_win32.cpp	295	call	fault	filter	AddVectoredExceptionHandler
-site	src/hook/crash_win32.cpp	299	call	process	environment	GetEnvironmentVariableA
-site	src/hook/crash_win32.cpp	303	call	thread	create	CreateThread
-site	src/hook/crash_win32.cpp	303	type	type_only	type	HANDLE
-site	src/hook/crash_win32.cpp	303	type	type_only	type	LPVOID
-site	src/hook/crash_win32.cpp	304	call	file	handle	CloseHandle
+site	src/hook/crash_win32.cpp	53	type	type_only	type	LONG
+site	src/hook/crash_win32.cpp	54	type	type_only	type	LONG
+site	src/hook/crash_win32.cpp	55	type	type_only	type	LONG
+site	src/hook/crash_win32.cpp	56	type	type_only	type	HANDLE
+site	src/hook/crash_win32.cpp	57	type	type_only	type	HANDLE
+site	src/hook/crash_win32.cpp	59	const	file	const	MAX_PATH
+site	src/hook/crash_win32.cpp	62	type	type_only	type	BOOL
+site	src/hook/crash_win32.cpp	62	type	type_only	type	DWORD
+site	src/hook/crash_win32.cpp	62	type	type_only	type	HANDLE
+site	src/hook/crash_win32.cpp	62	type	type_only	type	HANDLE
+site	src/hook/crash_win32.cpp	62	type	type_only	type	MINIDUMP_TYPE
+site	src/hook/crash_win32.cpp	66	type	type_only	type	DWORD
+site	src/hook/crash_win32.cpp	68	const	fault	const	EXCEPTION_ACCESS_VIOLATION
+site	src/hook/crash_win32.cpp	69	const	fault	const	EXCEPTION_IN_PAGE_ERROR
+site	src/hook/crash_win32.cpp	70	const	fault	const	EXCEPTION_ILLEGAL_INSTRUCTION
+site	src/hook/crash_win32.cpp	71	const	fault	const	EXCEPTION_PRIV_INSTRUCTION
+site	src/hook/crash_win32.cpp	72	const	fault	const	EXCEPTION_STACK_OVERFLOW
+site	src/hook/crash_win32.cpp	73	const	fault	const	EXCEPTION_INT_DIVIDE_BY_ZERO
+site	src/hook/crash_win32.cpp	74	const	fault	const	EXCEPTION_ARRAY_BOUNDS_EXCEEDED
+site	src/hook/crash_win32.cpp	75	const	fault	const	EXCEPTION_DATATYPE_MISALIGNMENT
+site	src/hook/crash_win32.cpp	76	const	fault	const	EXCEPTION_NONCONTINUABLE_EXCEPTION
+site	src/hook/crash_win32.cpp	90	type	type_only	type	DWORD
+site	src/hook/crash_win32.cpp	91	type	type_only	type	LONG
+site	src/hook/crash_win32.cpp	92	type	type_only	type	DWORD
+site	src/hook/crash_win32.cpp	106	type	type_only	type	LONG
+site	src/hook/crash_win32.cpp	114	const	fault	const	EXCEPTION_RECORD
+site	src/hook/crash_win32.cpp	114	type	type_only	type	CONTEXT
+site	src/hook/crash_win32.cpp	114	type	type_only	type	DWORD
+site	src/hook/crash_win32.cpp	114	type	type_only	type	LONG
+site	src/hook/crash_win32.cpp	121	const	fault	const	EXCEPTION_ACCESS_VIOLATION
+site	src/hook/crash_win32.cpp	121	const	fault	const	EXCEPTION_IN_PAGE_ERROR
+site	src/hook/crash_win32.cpp	124	type	type_only	type	ULONG_PTR
+site	src/hook/crash_win32.cpp	148	type	type_only	type	LONG
+site	src/hook/crash_win32.cpp	152	call	crt	string	_snwprintf
+site	src/hook/crash_win32.cpp	152	const	file	const	MAX_PATH
+site	src/hook/crash_win32.cpp	153	call	process	process	GetCurrentProcessId
+site	src/hook/crash_win32.cpp	154	call	file	open	CreateFileW
+site	src/hook/crash_win32.cpp	154	const	file	const	CREATE_ALWAYS
+site	src/hook/crash_win32.cpp	154	const	file	const	FILE_ATTRIBUTE_NORMAL
+site	src/hook/crash_win32.cpp	154	const	file	const	GENERIC_WRITE
+site	src/hook/crash_win32.cpp	154	type	type_only	type	HANDLE
+site	src/hook/crash_win32.cpp	156	const	file	const	INVALID_HANDLE_VALUE
+site	src/hook/crash_win32.cpp	157	type	type_only	type	MINIDUMP_EXCEPTION_INFORMATION
+site	src/hook/crash_win32.cpp	163	const	fault	const	MiniDumpWithDataSegs
+site	src/hook/crash_win32.cpp	163	const	fault	const	MiniDumpWithIndirectlyReferencedMemory
+site	src/hook/crash_win32.cpp	163	type	type_only	type	MINIDUMP_TYPE
+site	src/hook/crash_win32.cpp	164	call	process	process	GetCurrentProcess
+site	src/hook/crash_win32.cpp	164	call	process	process	GetCurrentProcessId
+site	src/hook/crash_win32.cpp	164	type	type_only	type	BOOL
+site	src/hook/crash_win32.cpp	165	call	file	handle	CloseHandle
+site	src/hook/crash_win32.cpp	169	call	process	error	GetLastError
+site	src/hook/crash_win32.cpp	171	call	process	error	GetLastError
+site	src/hook/crash_win32.cpp	180	type	type_only	type	DWORD
+site	src/hook/crash_win32.cpp	180	type	type_only	type	LPVOID
+site	src/hook/crash_win32.cpp	182	call	process	module	LoadLibraryA
+site	src/hook/crash_win32.cpp	182	type	type_only	type	HMODULE
+site	src/hook/crash_win32.cpp	184	call	process	module	GetProcAddress
+site	src/hook/crash_win32.cpp	186	call	thread	event	WaitForSingleObject
+site	src/hook/crash_win32.cpp	186	const	thread	const	INFINITE
+site	src/hook/crash_win32.cpp	188	call	thread	event	SetEvent
+site	src/hook/crash_win32.cpp	189	call	thread	interlocked	InterlockedCompareExchange
+site	src/hook/crash_win32.cpp	190	call	thread	event	ResetEvent
+site	src/hook/crash_win32.cpp	191	call	thread	interlocked	InterlockedExchange
+site	src/hook/crash_win32.cpp	197	const	fault	const	EXCEPTION_POINTERS
+site	src/hook/crash_win32.cpp	197	type	type_only	type	LONG
+site	src/hook/crash_win32.cpp	199	const	fault	const	EXCEPTION_CONTINUE_SEARCH
+site	src/hook/crash_win32.cpp	200	const	fault	const	EXCEPTION_CONTINUE_SEARCH
+site	src/hook/crash_win32.cpp	201	call	thread	interlocked	InterlockedCompareExchange
+site	src/hook/crash_win32.cpp	201	const	fault	const	EXCEPTION_CONTINUE_SEARCH
+site	src/hook/crash_win32.cpp	204	call	thread	interlocked	InterlockedExchange
+site	src/hook/crash_win32.cpp	205	const	fault	const	EXCEPTION_CONTINUE_SEARCH
+site	src/hook/crash_win32.cpp	212	call	thread	id	GetCurrentThreadId
+site	src/hook/crash_win32.cpp	214	call	thread	event	SetEvent
+site	src/hook/crash_win32.cpp	218	call	thread	event	WaitForSingleObject
+site	src/hook/crash_win32.cpp	218	const	thread	const	WAIT_OBJECT_0
+site	src/hook/crash_win32.cpp	219	call	thread	interlocked	InterlockedIncrement
+site	src/hook/crash_win32.cpp	221	call	thread	interlocked	InterlockedExchange
+site	src/hook/crash_win32.cpp	223	call	thread	interlocked	InterlockedExchange
+site	src/hook/crash_win32.cpp	225	call	thread	interlocked	InterlockedCompareExchange
+site	src/hook/crash_win32.cpp	225	call	thread	event	WaitForSingleObject
+site	src/hook/crash_win32.cpp	225	const	thread	const	WAIT_OBJECT_0
+site	src/hook/crash_win32.cpp	226	call	thread	interlocked	InterlockedExchange
+site	src/hook/crash_win32.cpp	228	const	fault	const	EXCEPTION_CONTINUE_SEARCH
+site	src/hook/crash_win32.cpp	235	type	type_only	type	DWORD
+site	src/hook/crash_win32.cpp	235	type	type_only	type	LPVOID
+site	src/hook/crash_win32.cpp	237	call	clock	sleep	Sleep
+site	src/hook/crash_win32.cpp	237	type	type_only	type	DWORD
+site	src/hook/crash_win32.cpp	271	const	fault	const	EXCEPTION_POINTERS
+site	src/hook/crash_win32.cpp	271	type	type_only	type	LONG
+site	src/hook/crash_win32.cpp	272	type	type_only	type	LONG
+site	src/hook/crash_win32.cpp	273	type	type_only	type	DWORD
+site	src/hook/crash_win32.cpp	274	const	fault	const	EXCEPTION_BREAKPOINT
+site	src/hook/crash_win32.cpp	274	const	fault	const	EXCEPTION_CONTINUE_SEARCH
+site	src/hook/crash_win32.cpp	274	const	fault	const	EXCEPTION_SINGLE_STEP
+site	src/hook/crash_win32.cpp	275	call	thread	interlocked	InterlockedIncrement
+site	src/hook/crash_win32.cpp	275	const	fault	const	EXCEPTION_CONTINUE_SEARCH
+site	src/hook/crash_win32.cpp	280	const	fault	const	EXCEPTION_CONTINUE_SEARCH
+site	src/hook/crash_win32.cpp	287	call	fault	filter	AddVectoredExceptionHandler
+site	src/hook/crash_win32.cpp	294	const	window	const	SIZE_T
+site	src/hook/crash_win32.cpp	295	call	process	process	GetCurrentProcess
+site	src/hook/crash_win32.cpp	295	call	memory	foreign	ReadProcessMemory
+site	src/hook/crash_win32.cpp	295	type	type_only	type	LPCVOID
+site	src/hook/crash_win32.cpp	312	type	type_only	type	MEMORY_BASIC_INFORMATION
+site	src/hook/crash_win32.cpp	313	const	file	const	MAX_PATH
+site	src/hook/crash_win32.cpp	314	call	memory	virtual	VirtualQuery
+site	src/hook/crash_win32.cpp	314	type	type_only	type	LPCVOID
+site	src/hook/crash_win32.cpp	315	call	process	module	GetModuleFileNameA
+site	src/hook/crash_win32.cpp	315	type	type_only	type	HMODULE
+site	src/hook/crash_win32.cpp	345	call	process	module	GetModuleHandleW
+site	src/hook/crash_win32.cpp	349	call	process	module	GetModuleFileNameW
+site	src/hook/crash_win32.cpp	349	const	file	const	MAX_PATH
+site	src/hook/crash_win32.cpp	349	type	type_only	type	DWORD
+site	src/hook/crash_win32.cpp	349	type	type_only	type	HMODULE
+site	src/hook/crash_win32.cpp	350	const	file	const	MAX_PATH
+site	src/hook/crash_win32.cpp	353	call	thread	event	CreateEventW
+site	src/hook/crash_win32.cpp	354	call	thread	event	CreateEventW
+site	src/hook/crash_win32.cpp	355	call	thread	create	CreateThread
+site	src/hook/crash_win32.cpp	355	type	type_only	type	HANDLE
+site	src/hook/crash_win32.cpp	356	call	process	error	GetLastError
+site	src/hook/crash_win32.cpp	357	call	file	handle	CloseHandle
+site	src/hook/crash_win32.cpp	361	call	fault	filter	AddVectoredExceptionHandler
+site	src/hook/crash_win32.cpp	366	call	process	environment	GetEnvironmentVariableA
+site	src/hook/crash_win32.cpp	370	call	thread	create	CreateThread
+site	src/hook/crash_win32.cpp	370	type	type_only	type	HANDLE
+site	src/hook/crash_win32.cpp	370	type	type_only	type	LPVOID
+site	src/hook/crash_win32.cpp	371	call	file	handle	CloseHandle
 site	src/hook/dllmain.cpp	19	include	umbrella	api	windows.h
 site	src/hook/dllmain.cpp	44	type	type_only	type	BOOL
 site	src/hook/dllmain.cpp	44	type	type_only	type	DWORD
@@ -2083,7 +2100,7 @@ file	src/game/platform/game_window_win32.cpp	game/platform	live	api	dialog,proce
 file	src/game/platform/rdata_consts.cpp	game/platform	live		input,type_only	10
 file	src/game/shop/rest_2h_fuzz.cpp	game/shop	harness-only	type_only	type_only	6
 file	src/hook/calltrace.cpp	hook	harness-only	api	fault,file,memory,process,thread,type_only	101
-file	src/hook/crash_win32.cpp	hook	live	api	clock,crt,fault,file,memory,process,thread,type_only,window	117
+file	src/hook/crash_win32.cpp	hook	live	api	clock,crt,fault,file,memory,process,thread,type_only,window	134
 file	src/hook/dllmain.cpp	hook	live	api	process,thread,type_only	16
 file	src/hook/exe_host.cpp	hook	live	api	clock,fault,file,memory,process,thread,type_only	122
 file	src/hook/exe_icon.cpp	hook	live	api	file,input,memory,process,type_only,window	155
@@ -2121,12 +2138,12 @@ file	src/os/win32/window_key.cpp	os	live	api	type_only,window	8
 file	src/render/render_d3d11.cpp	render	live		graphics,process,type_only,window	250
 file	src/render/satpixie.cpp	render	live		graphics,process,type_only	52
 file	src/render/satpixie.h	render	live		graphics	9
-#count	sites	2074
+#count	sites	2091
 #count	files_with_a_site	46
 #count	class:clock	11
 #count	class:crt	28
 #count	class:dialog	10
-#count	class:fault	50
+#count	class:fault	51
 #count	class:fiber	7
 #count	class:file	140
 #count	class:graphics	279
@@ -2136,15 +2153,15 @@ file	src/render/satpixie.h	render	live		graphics	9
 #count	class:memory	111
 #count	class:process	267
 #count	class:sound	1
-#count	class:thread	76
-#count	class:type_only	405
+#count	class:thread	86
+#count	class:type_only	411
 #count	class:umbrella	38
 #count	class:window	181
-#count	kind:call	580
-#count	kind:const	754
+#count	kind:call	588
+#count	kind:const	757
 #count	kind:include	55
-#count	kind:type	685
-#count	live_sites	1626
+#count	kind:type	691
+#count	live_sites	1643
 #count	call_or_keyword_class:clock	14
 #count	call_or_keyword_class:crt	11
 #count	call_or_keyword_class:dialog	1
@@ -2154,7 +2171,7 @@ file	src/render/satpixie.h	render	live		graphics	9
 #count	call_or_keyword_class:graphics	3
 #count	call_or_keyword_class:memory	48
 #count	call_or_keyword_class:process	210
-#count	call_or_keyword_class:thread	100
+#count	call_or_keyword_class:thread	108
 #count	call_or_keyword_class:window	95
 #count	files_in:game(root)	1
 #count	files_in:game/field	1
