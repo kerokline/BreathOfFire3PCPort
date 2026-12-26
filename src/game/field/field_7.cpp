@@ -87,6 +87,11 @@ short Whole(std::uint32_t v) { return static_cast<short>(v >> 16); }
 // (Area_LinkAt of its link cell), so the plate, confirm and the stored
 // exit act on the right place whichever cell the party came from. The
 // original arms only on arrival at the link cell itself.
+// Levett's cells only once the crossing is recorded (MountainPasses_Bits bit
+// 0): until then the hidden object at (0x38, 0x39) cuts the band, so the link
+// the party came over is the right one, and (0x37, 0x39), a north-east cell
+// here, is reached from the south-west - arming it put a first visit in at
+// the far door.
 static void MountainPasses_StepArm(unsigned short area, int cx, int cz) {
     struct Arm { unsigned char x, z, lx, lz; };
     static constexpr Arm kZublo[] = {{0x37, 0x1D, 0x37, 0x1E}, {0x36, 0x1B, 0x35, 0x1B}, {0x33, 0x1A, 0x33, 0x1B}};
@@ -95,7 +100,7 @@ static void MountainPasses_StepArm(unsigned short area, int cx, int cz) {
     const Arm* arms = nullptr;
     unsigned n = 0;
     if (area == 87) { arms = kZublo; n = sizeof kZublo / sizeof kZublo[0]; }
-    else if (area == 16) { arms = kLevett; n = sizeof kLevett / sizeof kLevett[0]; }
+    else if (area == 16 && (MountainPasses_Bits & 1)) { arms = kLevett; n = sizeof kLevett / sizeof kLevett[0]; }
     for (unsigned i = 0; i < n; ++i)
         if (arms[i].x == cx && arms[i].z == cz) { event_ops::g.link_at(arms[i].lx, arms[i].lz); return; }
 }

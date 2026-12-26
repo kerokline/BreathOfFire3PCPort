@@ -89,7 +89,8 @@ std::uint32_t Coordinate(unsigned char half, unsigned char whole) {
 // plate looks it up; confirm and the stored exit change area to it), which
 // is what faulted the first build and would warp the second; so the step
 // hook (event_ops.cpp, MountainPasses_StepArm) arms the right link whenever
-// a step targets one of those cells, on both maps.
+// a step targets one of those cells, on both maps (on area 16 only once Mt.
+// Levett is crossed: before that each side is reached from its own link).
 //
 // Mt. Levett on the Yraall map (area 16): the mountain is a band of place
 // cells (0x38, 0x38), (0x37, 0x39), (0x38, 0x39), (0x36, 0x3A), (0x37, 0x3A)
