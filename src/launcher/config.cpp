@@ -641,9 +641,10 @@ std::string ConfigText(const Config& cfg) {
         out += std::string("achievements=") + kAchievementsWords[static_cast<int>(cfg.achievements)] + "\r\n";
     else
         out += "# achievements= not chosen yet: the default (recomp when RecompLauncher starts the launcher, else none)\r\n";
-    out += "# ranked (Game Options, Achievements, Ranked run): 1 turns off all cheats, unlearned_blue, desert_faerie\r\n";
-    out += "# and each mod that changes more than text (their lines stay as they are) and makes a new game a ranked\r\n";
-    out += "# run, only while achievements is recomp or both and Recomp Achievements can be used | 0\r\n";
+    out += "# ranked (Game Options, Achievements, Protect ranked play): 1 turns off all cheats, unlearned_blue,\r\n";
+    out += "# desert_faerie, each mod that changes more than text (their lines stay as they are) and quickloads, only\r\n";
+    out += "# while achievements is recomp or both and Recomp Achievements can be used | 0: a new game is ranked until\r\n";
+    out += "# one of them is used\r\n";
     out += std::string("ranked=") + (cfg.ranked ? "1" : "0") + "\r\n";
     out += "# notices (Game Options, Achievements, Configure..., Show notices): where the game shows a notice during play (an\r\n";
     out += "# unlock, a message from RetroAchievements): bottom-left | bottom-right | top-left | top-right | off\r\n";
@@ -813,7 +814,7 @@ void ConfigApplyEnvironment(const std::wstring& game_dir, const Config& cfg, boo
         const bool env_recomp = !achievements_env || (n > 0 && n < sizeof env_ach && (std::string(env_ach) == "recomp" || std::string(env_ach) == "both"));
         ranked = ConfigRankedUsable(cfg, recomp_session) && env_recomp;
         if (!ranked)
-            std::fprintf(stderr, "bof3x-launcher: bof3x.ini's ranked=1 is not given to the game: Ranked needs Recomp "
+            std::fprintf(stderr, "bof3x-launcher: bof3x.ini's ranked=1 is not given to the game: Protect ranked play needs Recomp "
                          "Achievements; the cheats, the mods and the extras are given as bof3x.ini has them\n");
         else if (bof3::os::GetEnvW(L"BOF3X_RANKED", nullptr, 0) == 0)
             SetEnv("BOF3X_RANKED", "1");

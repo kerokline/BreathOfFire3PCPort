@@ -1,6 +1,6 @@
 # Divergence ledger
 
-**Status:** IN PROGRESS (opened 2026-09-18; 275 entries, DIV-0001..0275, DIV-0037, DIV-0067 and DIV-0246 withdrawn)
+**Status:** IN PROGRESS (opened 2026-09-18; 276 entries, DIV-0001..0276, DIV-0037, DIV-0067 and DIV-0246 withdrawn)
 
 Every intentional behavioural difference between this project and the original
 Chinese PC port gets an entry here.
@@ -19965,7 +19965,20 @@ designed in rather than bolted on.
 - **Original behaviour:** the game has no achievements, no run of a marked
   kind, and no code that reads or writes bytes `+0x1042..+0x10AB` of the
   save block.
-- **New behaviour:** the Ranked option (the launcher's `ranked=1`, handed
+- **New behaviour:** **Amended 2026-12-25 (the owner's call, discussion
+  399): a new game is ranked by default.** `Achievements_NewGame` writes the
+  mark whenever the build has the key and nothing that ends a ranked run is
+  on: a cheat, one of the two extras that change play, a mod that changes
+  more than text. It asks for neither the box nor Recomp Achievements, so
+  play outside RecompLauncher keeps a run's mark. One of them used later, a
+  quickload, or a save whose tag does not match clears the mark; with Recomp
+  Achievements on the player gets a notice (DIV-0256) that says so and that
+  a save made now loses the run. An unlock is Ranked unless the session had a
+  cheat, such an extra, such a mod or a quickload (`rl_ach_casual`: `cheats`,
+  `extras`, `mods`, `save_state`): the reason `unranked`, which made every
+  unlock outside a marked run Casual, is gone. The leaderboards still ask for
+  the mark. The option itself is now only a lock, DIV-0276. *As built on
+  2026-12-09, and until this amendment:* the Ranked option (the launcher's `ranked=1`, handed
   over as `BOF3X_RANKED=1` with Recomp Achievements, alone or beside
   RetroAchievements (`achievements=both`, the owner, 2026-12-22: Ranked takes
   nothing from RetroAchievements' casual unlocks); off by default). With
@@ -19997,7 +20010,11 @@ designed in rather than bolted on.
   (Ranked in `beta.3`): leaderboards and Ranked unlocks need runs with no
   cheats, no save states and no edited saves. The key is not in the
   repository, so a development build or a fork makes no ranked save. The
-  scheme raises the bar; it is not proof (draft 9d).
+  scheme raises the bar; it is not proof (draft 9d). The amendment:
+  RecompLauncher counts only Ranked unlocks toward a player's points and
+  level, and its own rule makes an unlock Casual for cheats, save states and
+  copied saves alone. Our stricter rule gave a player with no cheats and the
+  box off no points: on 2026-12-25 4 of the game's 86 players had any.
 - **Also in the PSX version?** No.
 - **Verification:** 2026-12-09, Windows, the 64-bit build with a local
   key, Test Mode, `balioAndSunder_2` from crafted saves
@@ -20007,12 +20024,20 @@ designed in rather than bolted on.
   outside HMAC agrees with. Not run: a ranked New Game itself; a quickload
   in a ranked run; the launcher's pages on screen. The amendment:
   `config_tests` (the hand-over with and without Ranked, the mods' layers,
-  `ConfigModTextOnly`); the game's `RankedHold` was built and not run.
-- **Reversible?** Yes: the box off, `BOF3X_RANKED` unset. A save that
-  carries the mark loads as a Casual one then, and the mark leaves it.
-- **Switch:** ini:ranked=1
-- **Default:** off - the box starts off
-- **Player:** yes
+  `ConfigModTextOnly`); the game's `RankedHold` was built and not run. The
+  amendment of 2026-12-25: Windows, the 64-bit build with a local
+  key, Test Mode, seven runs ([`achievements-recomp.md`](achievements-recomp.md)
+  3b): a New Game with no box starts a ranked run; a quickload, Enemy Info
+  and Blue Skill turned on in the options pages each end it with the two
+  notices; a marked save with a right tag stays ranked, and the save written
+  from it has a tag an outside HMAC agrees with; a tag off by one bit, and a
+  start with a cheat on, lose the mark. `config_tests` 6,189 checks, 0
+  failures. Not run: under RecompLauncher itself; a mod's layer.
+- **Reversible?** In the code. The bytes are ours, no code of Capcom's reads
+  them, and a build without the key writes none.
+- **Switch:** none
+- **Default:** on
+- **Player:** never - a mark no code of the game's reads; a cheat ends it
 - **Toward:** none
 - **Languages:** any
 - **State:** active
@@ -20166,8 +20191,8 @@ designed in rather than bolted on.
   kept), not under an input script and not when the file is absent (on
   Android, where no launcher makes the file, it is made; 2026-12-24). A row
   that cannot change shows "Disabled" and a reason in place of its choices,
-  and the banner says why: in a session that can make ranked runs (DIV-0255)
-  every cheat and Blue Skill ("Disabled: Ranked"); Perf.Learn while a mod's
+  and the banner says why: with the launcher's Protect ranked play box on
+  (DIV-0276) every cheat and Blue Skill ("Disabled: Ranked"); Perf.Learn while a mod's
   behaviour holds it on (DIV-0244); a row whose function is not ours in this
   start, and the steal rolls in the hosted build. With DIV-0245's mod on the
   faerie speed has no choice 1. A cheat turned on makes the session's
@@ -21006,3 +21031,42 @@ designed in rather than bolted on.
 - **Languages:** any
 - **State:** active
 - **Saved state:** unchanged - HP, AP and the fishing record are the game's own
+
+### Protect ranked play: a lock on what ends a ranked run
+
+- **ID:** DIV-0276
+- **Date:** 2026-12-25
+- **Subsystem:** achievements (`src/game/achievements/achievements.cpp`
+  `Achievements_RankedLocked`; `src/game/menu/config_pages.cpp`,
+  `src/game/platform/magic_080.cpp`, `src/hook/snapshot.cpp`; the launcher's
+  Achievements page, `src/launcher/config.cpp`)
+- **Tier:** Extension
+- **Original behaviour:** no ranked play and nothing to lock.
+- **New behaviour:** the box Protect ranked play (`ranked=1`, handed over as
+  `BOF3X_RANKED=1` with Recomp Achievements; the Ranked run box of DIV-0255
+  until this date, same line in the ini) holds back what would end a ranked
+  run (DIV-0255). The launcher gives the game no cheat, neither of the two
+  extras that change play (DIV-0179, DIV-0204) and no mod that changes more
+  than text, and shows them grey. In the game the Cheat rows and Blue Skill
+  say "Disabled: Ranked" (DIV-0258), a triggered cheat does nothing
+  (DIV-0275), and a quickload is refused ("Quickload refused: ranked play").
+  Quicksaves are still made. With the box off all of them work, and the first
+  one used ends ranked play.
+- **Rationale:** the owner's call of 2026-12-25: with new games ranked by
+  default, the box is for a player who does not want to end that by accident.
+  The quickload was open under the old box (draft 9c, answer 2), where it
+  made the run Casual.
+- **Also in the PSX version?** No.
+- **Verification:** 2026-12-25, Windows, the 64-bit build with a local key,
+  Test Mode: with the box on a New Game starts a ranked run, F7 is refused
+  with the line and the run stays ranked, and Enemy Info cannot be turned on
+  in the options pages. `config_tests` holds the hand-over. Not run: the
+  quick menu's load and a triggered cheat with the box on.
+- **Reversible?** Yes: the box off, which is the default.
+- **Switch:** ini:ranked=1
+- **Default:** off - the box starts off
+- **Player:** yes
+- **Toward:** none
+- **Languages:** any
+- **State:** active
+- **Saved state:** unchanged - the lock is a setting of the session; no save holds it

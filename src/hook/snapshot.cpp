@@ -1841,6 +1841,13 @@ void LoadMade(unsigned slot) {
     const BuildId& build = EnsureBuild();
     g_last_load = SnapshotLoadResult{};
     g_last_load.slot = slot;
+    if (Achievements_RankedLocked()) {   // DIV-0255: a quickload ends ranked play, and the player asked for the lock
+        Log("quicksave   F7 refused: ranked play is protected (BOF3X_RANKED=1)");
+        Show("Quickload refused: ranked play");
+        g_last_load.answer = SnapshotAnswer::Refused;
+        g_last_load.why = "ranked play";
+        return;
+    }
     if (!ReadSlot(fs::path(), slot, file, why)) {
         Log("quicksave   F7 refused: %s", why.c_str());
         Show("Quickload refused: " + why);

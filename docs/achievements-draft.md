@@ -285,6 +285,8 @@ its own.
 
 ### 9c. Ranked and unranked runs
 
+_Changed 2026-12-25 (the owner): a new game is ranked by default, an unlock needs no ranked run, and the option is a lock ([`achievements-recomp.md`](achievements-recomp.md) 3b). Below is the design as it was._
+
 Recomp Achievements has no hardcore mode. It marks an unlock **Casual**
 instead of **Ranked** when cheats, save states or a copied save were used,
 and the list's `voids` names setting keys that force Casual. **The owner's

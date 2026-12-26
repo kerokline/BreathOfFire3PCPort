@@ -125,16 +125,32 @@ reaching a value, a scenario step) get names of the same shape when built.
 The owner's design ([`achievements-draft.md`](achievements-draft.md) 9c,
 9d), built for `beta.3`.
 
+**Since 2026-12-25 a new game is ranked by default** (the owner's call,
+discussion 399; DIV-0255 as amended, DIV-0276). Two things are kept apart:
+
+| | An unlock (points, level) | The four leaderboards |
+|---|---|---|
+| Belongs to | the session | the run, by its mark in the save |
+| Ended by | a cheat, an extra that changes play, a mod of more than text, a quickload | the same, or a tag that does not match |
+| Comes back | at the next start of the game | with a save from before, or a New Game |
+
+RecompLauncher counts only Ranked unlocks toward points and levels (its
+profile page says so, read 2026-12-25), and calls an unlock Casual for
+cheats, save states and copied saves. The launcher's box, now **Protect
+ranked play**, only locks what would end ranked play. The table below is as
+it is now; what was run on 2026-12-09 is under it.
+
 | Piece | Where |
 |---|---|
-| The option | the launcher's `ranked=1`, a box under Recomp Achievements; handed over as `BOF3X_RANKED=1`, and no cheat is handed over with it ([`launcher-settings.md`](launcher-settings.md)) |
-| Usable | `Achievements_Start`: `BOF3X_RANKED=1`, the release's key in the build, no cheat on |
-| The mark, `+0x1042` | `Achievements_NewGame` (`TitleFlow_NewGameRecords`, beside the solo stamp): 1 when usable, else 0 |
+| The lock | the launcher's `ranked=1`, the Protect ranked play box under Recomp Achievements; handed over as `BOF3X_RANKED=1`, and no cheat is handed over with it; the game then refuses a cheat row, a triggered cheat and a quickload (`Achievements_RankedLocked`) ([`launcher-settings.md`](launcher-settings.md)) |
+| A session that keeps ranked runs | `RankedStart`: the release's key in the build, no cheat on, nothing of `RankedHold`; with the achievements off too. `Achievements_CheatChanged` ends it |
+| The mark, `+0x1042` | `Achievements_NewGame` (`TitleFlow_NewGameRecords`, beside the solo stamp): 1 in such a session, else 0 |
 | The frame count, `+0x1043` (u32) | `Achievements_Frame`: one a logic frame while the block in play carries the mark |
 | The tag, `+0x1047` (8 bytes) | `Achievements_SaveBuilt`, after `Save_BuildBlock` in `FieldSave_Write` and `Save_QuickWrite`: HMAC-SHA256 of the block (checksum and tag bytes as 0) cut to 8; the checksum made again |
-| The check at a load | `Achievements_SaveLoaded`: the mark is cleared when Ranked is not usable or the tag does not match |
+| The check at a load | `Achievements_SaveLoaded`: the mark is cleared when the session keeps none or the tag does not match |
 | A quickload | `Achievements_Quickloaded`: the mark is cleared. A quicksave's save half never carries it (`Achievements_SaveHalfBuilt`) |
-| Casual | every live report says `rl_ach_casual("unranked")` first unless the option is usable and the mark is set |
+| Casual | `rl_ach_casual` once a session: `cheats`, `extras`, `mods` or `save_state`. The reason `unranked`, for every report outside a marked run, is gone |
+| Told to the player | `RankedEndedNotice`: a line on the window when ranked play ends (DIV-0256), with Recomp Achievements on |
 
 **The key** is not in the repository. A build reads
 `src/game/achievements/ranked_key.inc` (ignored by git) when it is there:
@@ -144,11 +160,13 @@ writes it before each of its three builds (Windows, Linux, Android) with
 `BOF3X_RANKED_KEY`: 32 to 128 hex digits, the same for every artefact, so a
 ranked save moves between them. The secret is the owner's to make, once: a
 new key makes every ranked save Casual. The workflow has not run with it.
-A build without the file logs "no ranked key" and every run is Casual.
+A build without the file logs "no ranked key" and makes no ranked run: its
+unlocks can be Ranked, its runs are on no leaderboard.
 
-**Limits.** `rl_ach_casual` holds for the rest of the session: after one
-report made outside a ranked run, later reports are Casual until the game
-is started again, a ranked save loaded in between as well. The launcher's save editor clears the 13 bytes on every write
+**Limits.** `rl_ach_casual` holds for the rest of the session, a ranked save
+loaded later in it as well. A save made with a cheat earns Ranked unlocks in
+a later session with none, as RecompLauncher's rule looks at the session; it
+has lost its mark, so it is on no leaderboard. The launcher's save editor clears the 13 bytes on every write
 (`save::ClearRanked` in `WritePcFile`, and on a write to a PlayStation
 card; `save_tests` 123 checks, 0 failures); the web editor fork in
 `../bof3-save-editor` does not yet.
@@ -184,6 +202,23 @@ same key: mark 1, count 1000):
 
 Not run: a ranked New Game itself, a quickload in a ranked run, a build
 with no key, the self-tests with these calls in.
+
+**Runs 2026-12-25** (ranked by default; Windows, the 64-bit build with a
+local key, Test Mode; crafted saves with mark 1, count 1000):
+
+| Start | `BOF3X_RANKED` | What was done | Result |
+|---|---|---|---|
+| New Game | unset | F6, F7 in the first battle | a ranked run starts; the quickload clears the mark, Casual (`save_state`), notices |
+| New Game | 1 | the same | F7 refused, "Quickload refused: ranked play"; still ranked |
+| right tag | unset | Enemy Info on in the options pages | mark cleared, Casual (`cheats`), notices |
+| right tag | 1 | the same | the row does not change; still ranked |
+| right tag | unset | Blue Skill on | mark cleared, Casual (`extras`), notices |
+| right tag | unset | fight 16 won, saved | not Casual; mark 1, count 22,366, the outside HMAC agrees |
+| tag off by one bit | unset | the same | mark cleared, a notice; the unlock not Casual; saved with mark 0 |
+| right tag | unset, `BOF3X_EXP=2` | the same | mark cleared, Casual (`cheats`); saved with mark 0 |
+
+Not run: under RecompLauncher itself, a mod's layer, the quick menu's load
+with the lock on.
 
 ## 3c. The other events and the list (2026-12-09)
 

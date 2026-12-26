@@ -367,7 +367,7 @@ struct Config {
     // RecompLauncher does not fix the default to none.
     bool achievements_chosen = false;
     // The owner's call 2 of 2026-12-09: ranked=0|1, the Achievements page's
-    // Ranked run box. It goes to the game as BOF3X_RANKED=1, and holds back
+    // Protect ranked play box (Ranked run until 2026-12-25; DIV-0276). It goes to the game as BOF3X_RANKED=1, and holds back
     // every cheat (the cheat.* lines are kept as written), only while Recomp
     // Achievements is the setting in use and can be used (ConfigRankedUsable).
     bool ranked = false;

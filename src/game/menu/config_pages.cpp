@@ -82,7 +82,7 @@ int ShapeIndex(unsigned mode) {
 }
 
 constexpr const char* kRankedShort = "Disabled: Ranked";
-constexpr const char* kRankedBanner = "Ranked is on. Cheats are off.";
+constexpr const char* kRankedBanner = "Ranked play is protected.";
 
 bool IsCheat(Kind k) { return k >= Kind::kExp; }
 
@@ -103,9 +103,9 @@ Cheat CheatOf(Kind k) {
 bool Disabled(Kind k, const char** words, const char** banner) {
     static char line[48];
     if (IsCheat(k) || k == Kind::kBlueSkill) {
-        // DIV-0255: a session that can make ranked runs has no cheat and no
-        // extra that changes play; the launcher sends none, and neither do we.
-        if (bof3::Achievements_RankedSession()) {
+        // DIV-0255: with the launcher's Protect ranked play box on, no cheat
+        // and no extra that changes play; it sends none, and neither do we.
+        if (bof3::Achievements_RankedLocked()) {
             *words = kRankedShort;
             *banner = kRankedBanner;
             return true;
@@ -338,6 +338,7 @@ bool StepKind(Kind k, int dir) {
         bof3::Log("DIV-0179    an enemy's skill the party can still learn: its name %s (the options pages, DIV-0258)",
                   battle_actions::g_unlearned_blue ? "in blue" : "as the original");
         Changed("unlearned_blue", battle_actions::g_unlearned_blue ? "1" : "0");
+        bof3::Achievements_CheatChanged();   // it ends a ranked run, as a cheat does (DIV-0255)
         return true;
     case Kind::kExp: {
         const std::uint32_t v = StepMultiplier(Cheats_Value(Cheat::Exp), dir, false);

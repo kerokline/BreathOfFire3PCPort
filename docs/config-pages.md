@@ -107,7 +107,7 @@ slider at 1 leaves the speed to the mod).
 
 | Row shows | When | The banner |
 |---|---|---|
-| `Disabled: Ranked` | a session that can make ranked runs (DIV-0255): every Cheat row and Blue Skill | "Ranked is on. Cheats are off." |
+| `Disabled: Ranked` | the launcher's Protect ranked play box is on (DIV-0276): every Cheat row and Blue Skill | "Ranked play is protected." |
 | `Disabled: Mod` | Perf.Learn while a mod's behaviour `ExamineAlwaysLearns` holds it on (DIV-0244) | "A mod sets this option." |
 | `Disabled` | a row whose function is not ours in this start (a developer's `BOF3X_ORIGINAL`); the steal rolls in the hosted build, where the cheat is a patch of Capcom's code made at the start; `off=Cheat_StealAlways` | "Not available in this start." |
 | `Disabled` | 60 FPS, Filter or Screen when the renderer refuses (`render::live`, `Widescreen_SetRefused`) | "Disabled: " and the renderer's reason |
@@ -147,7 +147,7 @@ means the mod's speed, so 1 cannot be kept.
   `battle_actions::g_unlearned_blue` directly. Each start-up guard that
   stopped the game when a cheat's function was not ours now also forbids the
   row (`Cheats_Forbid`).
-- **Achievements.** `Achievements_RankedSession()` disables the rows;
+- **Achievements.** `Achievements_RankedLocked()` disables the rows;
   `Achievements_CheatChanged()` marks the session Casual when a cheat goes
   on, once, as a start with a cheat on does.
 - **`bof3x.ini`.** At the screen's closing, for each key changed: the first

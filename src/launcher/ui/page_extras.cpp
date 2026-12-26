@@ -2,7 +2,7 @@
 // docs/launcher-settings.md 2a). Four toggles, Auto text's with its speed list (DIV-0265), each with its
 // sentence. (The desert map's faerie village entrance was here, then on Page 2;
 // it is in the Cheats' Faerie village group since 2026-12-22, page_cheats.cpp.)
-// While the Achievements page's Ranked run box is ticked and can be used
+// While the Achievements page's Protect ranked play box is ticked and can be used
 // (Pages::ranked_on), the toggle that changes play is grey: the blue skill name
 // (the owner's call of 2026-12-09, DIV-0255). Its value stays, as the cheats'
 // do; the launcher does not give it to the game (ConfigApplyEnvironment).
@@ -21,7 +21,7 @@ struct Boxes {
 };
 Boxes g_boxes;
 
-const char kRankedWhy[] = "Ranked is on. This option is off.";
+const char kRankedWhy[] = "Ranked play is protected. This option is off.";
 
 }  // namespace
 

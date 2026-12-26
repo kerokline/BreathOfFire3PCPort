@@ -15,7 +15,7 @@
 // with its reason (the owner's rule, 2026-10-10). A mod that is on or off as a
 // whole (table-edit, disc-patch) has a check box at the left of its row (the
 // owner's call, 2026-11-11): ticked unless mods_off= names it. While the
-// Achievements page's Ranked run box is ticked and can be used
+// Achievements page's Protect ranked play box is ticked and can be used
 // (Pages::ranked_on), such a mod that changes more than text is grey and its
 // box does nothing (the owner's call of 2026-12-09, DIV-0255); mods_off= stays.
 #include "launcher/ui/pages.h"
@@ -106,7 +106,7 @@ std::string ModRowText(const ModsState& s, const std::string& language, const Mo
                 if (t != r.language) tags += " or " + t;
             state = "built; only with " + tags + " text";
         } else if (ModOnOff(r) && s.p && s.p->ranked_on && !r.text_only) {
-            state = "built: off (Ranked is on)";
+            state = "built: off (ranked play)";
         } else if (ModOnOff(r)) {
             state = ConfigListHas(s.off, r.id) ? "built: off" : "built: on";
             greyed = false;

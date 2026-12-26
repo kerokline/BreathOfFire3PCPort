@@ -108,7 +108,7 @@ void Cheats_Need(bool asked, std::uint32_t address, const char* variable, const 
 
 // DIV-0275, the triggered cheats: each does one thing when its key or pad
 // input is pressed (input::FnAction::kCheatRefill, kCheatFish; none by
-// default). Under a session that can make ranked runs they do nothing.
+// default). While ranked play is protected (DIV-0255) they do nothing.
 //
 // Restores the party's HP and AP: in battle each member that has not fallen,
 // in the field and the menu each member of the party with HP. False when there

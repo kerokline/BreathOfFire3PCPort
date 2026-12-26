@@ -37,14 +37,15 @@ int Achievements_Account();
 // Once per game logic frame (the WinMain loop, after the tasks ran).
 void Achievements_Frame();
 
-// DIV-0258, the options pages in the game: whether this session can make
-// ranked runs (the pages then change no cheat), and the word that a cheat
-// changed during play (a cheat on makes the session's unlocks Casual).
-bool Achievements_RankedSession();
+// DIV-0255: whether the launcher's Protect ranked play box locks what would
+// end ranked play (the options pages then change no cheat, and a quickload is
+// refused); and the word that a cheat, or an extra that changes play, changed
+// during play (one on ends the ranked run and makes the unlocks Casual).
+bool Achievements_RankedLocked();
 void Achievements_CheatChanged();
 
 // TitleFlow_NewGameRecords, with the solo mode's stamp: the ranked mark (1
-// with the Ranked option on and usable, else 0), the run's frame count and
+// when nothing that ends a ranked run is on, else 0), the run's frame count and
 // the tag, all three ours in the save block's free tail (+0x1042..+0x104E).
 void Achievements_NewGame();
 

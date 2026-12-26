@@ -20,6 +20,7 @@
 #include "common/badge_names.h"
 #include "game/achievements/badges.h"
 #include "game/achievements/ra_view.h"
+#include "game/battle_actions.h"
 #include "game/battle_phases_callees.h"
 #include "game/cheats.h"
 #include "game/language_tags.h"
@@ -40,7 +41,8 @@ constexpr const char* kCatalogId = "breathoffire3pcport";
 bool g_on = false;       // BOF3X_ACHIEVEMENTS=recomp or both, and Achievements_Start ran
 bool g_ra = false;       // BOF3X_ACHIEVEMENTS=retroachievements or both, and the library's RetroAchievements part is on
 bool g_started = false;  // Achievements_Start ran (it runs once)
-bool g_ranked = false;   // the Ranked option can make and keep ranked runs this session (Achievements_Start)
+bool g_ranked = false;   // this session can make and keep ranked runs: the release's key, and nothing on that ends one
+bool g_locked = false;   // BOF3X_RANKED=1 (the launcher's Protect ranked play box) holds: what would end a ranked run is refused
 bool g_fight27_helped = false;   // Achievements_Fight27: a member acted in the fight under way
 bool g_casual_said = false;   // rl_ach_casual went out: the library keeps the session Casual from there
 
@@ -87,22 +89,48 @@ void RankedTag(const unsigned char* block, unsigned char tag[kRankedTagBytes]) {
     std::memcpy(tag, digest, kRankedTagBytes);
 }
 
-void RankedClear(const char* why) {
+// Whether there was a mark to clear.
+bool RankedClear(const char* why) {
     unsigned char* block = Block();
-    if (block[kRankedMarkAt] == 0) return;
+    if (block[kRankedMarkAt] == 0) return false;
     block[kRankedMarkAt] = 0;
-    Log("ranked      the run is Casual from here: %s", why);
+    Log("ranked      the run is not ranked from here: %s", why);
+    return true;
 }
 
-// Whether a report made now is from a ranked run: the option on and usable,
-// and the save in play carries the mark.
+// Whether the run in play is a ranked one: the session can keep one, and the
+// save in play carries the mark. The leaderboards ask it. An unlock does not:
+// it is Ranked unless the session was made Casual (SayCasual).
 bool RankedNow() { return g_ranked && Block()[kRankedMarkAt] != 0; }
 
-void SayCasual(const char* reason) {
-    if (g_casual_said) return;
+// Whether this call made the session Casual (false: it was, or Recomp
+// Achievements is off).
+bool SayCasual(const char* reason) {
+    if (!g_on || g_casual_said) return false;
     g_casual_said = true;
     rl_ach_casual(reason);
     Log("achieve     this session's unlocks are Casual (%s)", reason);
+    return true;
+}
+
+// The player is told when play stops being ranked (the owner, 2026-12-25), in
+// one or two notices: a line is cut at one row (notice_draw.cpp MakeLine).
+constexpr const char* kRunAtRisk = "If you save now, this run cannot go on the leaderboards.";
+constexpr const char* kSessionCasual = "New unlocks are Casual until you start the game again.";
+void RankedNotice(const char* words) {
+    if (!g_on || Notice_Off() || !words) return;
+    Notice n;
+    n.kind = NoticeKind::Line;
+    n.what = "ranked";
+    n.source = "Recomp Achievements";
+    n.title = words;
+    Notice_Post(std::move(n));
+}
+// `run`: the run in play lost its mark. The file keeps its own until it is
+// written again, so that is what the second notice says.
+void RankedEndedNotice(const char* why, bool run) {
+    RankedNotice(why);
+    RankedNotice(run ? kRunAtRisk : kSessionCasual);
 }
 
 // The cheats (game/cheats.h) that change what play gives: any of them on
@@ -132,17 +160,17 @@ const char* CheatOn() {
 // What else keeps a run from being ranked (the owner's call of 2026-12-09,
 // DIV-0255): the two extras that change play, and a mod that changes more
 // than text. The launcher gives the game none of them under Ranked
-// (ConfigApplyEnvironment); this is for an environment set by hand. A mod's
+// (ConfigApplyEnvironment). The blue skill name is asked where it is kept, as
+// the options pages change it during play (DIV-0258). A mod's
 // layer is mod-<id>, what no language owns and its table cells, or
 // mod-<id>-<tag>, its text (docs/mods.md 10): a mod- layer that is no text
 // layer (LayerLanguage) is more than text. Null, or what is on; `layer` holds
 // the layer's name for the line.
 const char* RankedHold(char layer[32]) {
+    if (battle_actions::g_unlearned_blue) return "BOF3X_UNLEARNED_BLUE";
     char v[8];
-    for (const char* name : {"BOF3X_UNLEARNED_BLUE", "BOF3X_DESERT_FAERIE"}) {
-        const std::uint32_t n = os::GetEnv(name, v, sizeof v);
-        if (n == 1 && v[0] == '1') return name;   // each one's own reader refuses what is not 0 or 1
-    }
+    const std::uint32_t d = os::GetEnv("BOF3X_DESERT_FAERIE", v, sizeof v);
+    if (d == 1 && v[0] == '1') return "BOF3X_DESERT_FAERIE";   // its own reader refuses what is not 0 or 1
     char list[16 * 24];   // dat_load.cpp kOptMax * kOptName, which refuses a longer list
     const std::uint32_t n = os::GetEnv("BOF3X_OPT", list, sizeof list);
     if (n == 0 || n >= sizeof list) return nullptr;
@@ -160,7 +188,6 @@ const char* RankedHold(char layer[32]) {
 }
 
 void Event(const char* name) {
-    if (!RankedNow()) SayCasual("unranked");   // before the report, so RecompLauncher's Ranked and ours agree
     rl_ach_event(name);
     Log("achieve     event %s", name);
 }
@@ -639,9 +666,28 @@ int Achievements_Account() {
     return code;
 }
 
+namespace {
+
+// Whether this session can make and keep ranked runs. It does not ask for
+// Recomp Achievements or for the launcher's box (the owner, 2026-12-25): a
+// run is ranked until something ends it, and play with the achievements off
+// or outside RecompLauncher does not.
+void RankedStart() {
+    char layer[32];
+    const char* const cheat = CheatOn();
+    const char* const on = cheat ? cheat : RankedHold(layer);
+    g_ranked = kRankedKeyPresent && !on;
+    if (g_ranked) Log("ranked      a New Game starts a ranked run");
+    else if (!kRankedKeyPresent) Log("ranked      no ranked run: this build has no ranked key");
+    else Log("ranked      no ranked run: %s is on%s", on, on == layer ? " (a mod that changes more than text)" : "");
+}
+
+}  // namespace
+
 void Achievements_Start() {
     if (g_started) Fatal("Achievements_Start ran twice");
     g_started = true;
+    RankedStart();
     char text[32];
     const std::uint32_t n = os::GetEnv("BOF3X_ACHIEVEMENTS", text, sizeof text);
     if (n == 0 || (n < sizeof text && std::strcmp(text, "none") == 0)) return;
@@ -662,44 +708,49 @@ void Achievements_Start() {
         connected ? "connected to RecompLauncher" : "not connected (no RecompLauncher session; RL_ACH_TEST is its test mode)",
         asked_by.c_str(), kCatalogId, BOF3X_VERSION_STR);
     const char* cheat = CheatOn();
-    if (cheat) {
-        Log("achieve     %s is on", cheat);
-        SayCasual("cheats");
+    char layer[32];
+    const char* hold = RankedHold(layer);
+    if (cheat || hold) {
+        Log("achieve     %s is on", cheat ? cheat : hold);
+        SayCasual(cheat ? "cheats" : hold == layer ? "mods" : "extras");
     }
-    // The Ranked option (the launcher's ranked=1, BOF3X_RANKED=1): usable with
-    // the release's key in the build, no cheat on, and nothing of RankedHold.
+    // The launcher's box (ranked=1, BOF3X_RANKED=1): a lock on what would end
+    // ranked play. The launcher sends no cheat with it; with one on all the
+    // same (an environment set by hand) there is nothing left to protect.
     char ranked[8];
     const std::uint32_t rn = os::GetEnv("BOF3X_RANKED", ranked, sizeof ranked);
     if (rn != 0 && !(rn == 1 && (ranked[0] == '0' || ranked[0] == '1'))) Fatal("BOF3X_RANKED must be 0 or 1");
     if (rn == 1 && ranked[0] == '1') {
-        char layer[32];
-        const char* hold = RankedHold(layer);
-        g_ranked = kRankedKeyPresent && !cheat && !hold;
-        if (g_ranked || !kRankedKeyPresent || cheat)
-            Log("ranked      BOF3X_RANKED=1: %s", g_ranked ? "on - a New Game starts a ranked run"
-                : !kRankedKeyPresent ? "not usable - this build has no ranked key, so every run is Casual"
-                : "not usable - a cheat is on, so every run is Casual");
-        else
-            Log("ranked      BOF3X_RANKED=1: not usable - %s is on%s, so every run is Casual", hold,
-                hold == layer ? " (a mod that changes more than text)" : "");
+        g_locked = !cheat && !hold;
+        Log("ranked      BOF3X_RANKED=1: %s", g_locked ? "cheats, extras that change play and quickloads are locked"
+                                                       : "nothing is locked - something that ends ranked play is on");
     }
 }
 
-// DIV-0258 (src/game/config_pages.h): true while this session can make and
-// keep ranked runs. The options pages then change no cheat and no extra that
-// RankedHold names, as the launcher sends none of them under Ranked.
-bool Achievements_RankedSession() { return g_ranked; }
+// DIV-0258 (src/game/config_pages.h): true while the launcher's box locks
+// what would end ranked play. The options pages then change no cheat and no
+// extra that RankedHold names, a triggered cheat does nothing, and a
+// quickload is refused.
+bool Achievements_RankedLocked() { return g_locked; }
 
-// DIV-0258: a cheat changed during play. With one on, this session's unlocks
-// are Casual from now to its end (SayCasual says it once), as when the
-// session starts with a cheat on. Nothing when Recomp Achievements is off.
+// DIV-0258: a cheat, or the blue skill name, changed during play. With one
+// on, the run in play is not ranked from now, no ranked run starts in this
+// session, and its unlocks are Casual to its end (SayCasual says it once), as
+// when the session starts with one on.
 void Achievements_CheatChanged() {
-    if (!g_on) return;
-    if (g_ranked) Fatal("achievements: a cheat changed in a session that can make ranked runs");
-    const char* cheat = CheatOn();
-    if (!cheat) return;
-    Log("achieve     %s is on (changed during play)", cheat);
-    SayCasual("cheats");
+    if (!g_started) return;   // not our WinMain: no session to end
+    if (g_locked) Fatal("achievements: a cheat changed while ranked play is protected");
+    char layer[32];
+    const char* const cheat = CheatOn();
+    const char* const on = cheat ? cheat : RankedHold(layer);
+    if (!on) return;
+    g_ranked = false;
+    const bool run = RankedClear(on);
+    const bool session = SayCasual(cheat ? "cheats" : "extras");
+    if (run || session) {
+        Log("ranked      %s is on (changed during play)", on);
+        RankedEndedNotice(cheat ? "Ranked play ended: a cheat is on." : "Ranked play ended: Blue Skill is on.", run);
+    }
 }
 
 void Achievements_NewGame() {
@@ -714,7 +765,7 @@ void Achievements_NewGame() {
 
 void Achievements_SaveBuilt(unsigned char* staging) {
     if (!g_started || staging[kRankedMarkAt] == 0) return;
-    if (!g_ranked) Fatal("ranked: a save holds the ranked mark with Ranked off (a load should have cleared it)");
+    if (!g_ranked) Fatal("ranked: a save holds the ranked mark in a session that keeps none (a load or a cheat should have cleared it)");
     RankedTag(staging, staging + kRankedTagAt);
     unsigned sum = 0;
     staging[kChecksumAt] = staging[kChecksumAt + 1] = 0;
@@ -759,14 +810,16 @@ void Achievements_Frame() {
 
 void Achievements_SaveLoaded() {
     if (g_started && Block()[kRankedMarkAt] != 0) {
-        // A save with the mark stays ranked only with Ranked on now and its tag
-        // right (draft 9c answer 1, 9d). Otherwise this session plays it as
-        // Casual, and so does every save written from it.
+        // A save with the mark stays ranked only when this session can keep a
+        // ranked run and its tag is right (draft 9c answer 1, 9d). Otherwise
+        // it is played with no mark, and so is every save written from it.
         unsigned char tag[kRankedTagBytes];
         if (!g_ranked) {
-            RankedClear("a ranked save was loaded with Ranked off or not usable");
+            RankedClear("a ranked save was loaded in a session that keeps none");
+            RankedEndedNotice("The ranked run of this saved game is off.", true);
         } else if (RankedTag(Block(), tag), std::memcmp(tag, Block() + kRankedTagAt, kRankedTagBytes) != 0) {
             RankedClear("the loaded save's ranked tag does not match its contents");
+            RankedNotice("This saved game was changed. Its run is not ranked.");
         } else {
             Log("ranked      a ranked save loaded: the tag matches");
         }
@@ -779,7 +832,7 @@ void Achievements_SaveLoaded() {
 }
 
 void Achievements_Quickloaded() {
-    if (g_started) RankedClear("a quickload");   // draft 9c answer 2
+    const bool run = g_started && RankedClear("a quickload");   // draft 9c answer 2
     g_fight27_helped = true;   // the mark is not in a snapshot: a fight 27 loaded into is not vouched for
     // A quicksave holds none of the rules' progress yet (achievements-round.md
     // C1 item 10): the library's call for a state saved without it starts
@@ -787,7 +840,8 @@ void Achievements_Quickloaded() {
     if (g_ra) rl_ra_state_load(nullptr, 0);
     if (!g_on) return;
     g_in_play = true;   // the "now playing" line from here
-    SayCasual("save_state");
+    const bool session = SayCasual("save_state");
+    if (run || session) RankedEndedNotice("Ranked play ended: a quickload.", run);
     rl_ach_save_loaded();
     Scan(Report::Earlier);
 }
