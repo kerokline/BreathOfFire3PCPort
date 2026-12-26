@@ -15233,7 +15233,10 @@ designed in rather than bolted on.
   such a cell (`Area_LinkAt` of the lower door's link `(0x37, 0x1E)`, the
   upper door's `(0x35, 0x1B)`, the stored exit's `(0x33, 0x1B)`; on area 16
   the band's north-east cells -> `(0x39, 0x38)`, its south-west cells ->
-  `(0x36, 0x3B)`), where the original arms only on arrival at a link cell;
+  `(0x36, 0x3B)`, and these only once bit 0 of `MountainPasses_Bits` is set -
+  corrected 2026-12-26: armed before the crossing, the cell `(0x37, 0x39)`
+  put a first visit from the south-west in at the north-east door),
+  where the original arms only on arrival at a link cell;
   and the plate's place search in `WorldMap33_PlateShow`, `Area16_PlateShow`
   and areas 87 / 88's shared `PlateShow` stops at the table's end and shows
   no plate for a place not in it (the original reads on into the next
@@ -15270,7 +15273,12 @@ designed in rather than bolted on.
   the same night over six builds, by their eye: Zublo's walkway walks with
   camp refused, Levett walks after one crossing, and a child-era save keeps
   Zublo's wall ("as it should"). The full shadow suite was run on every
-  build, each 0 mismatches.
+  build, each 0 mismatches. The correction of 2026-12-26, one scripted run
+  on the build before it and one after: on a first visit, confirm at the
+  wall, on `(0x37, 0x39)`, entered area 70 at `(0x38, 0x2F)` before and at
+  `(0x16, 0x3A)` after; the same after as before for confirm at the
+  south-west foot, from the north-east side, and over the band from each
+  side once crossed (`mountain-passes.md` section 3).
 - **Reversible?** `BOF3X_ORIGINAL=MountainPasses` leaves every cell, object,
   byte, link and plate search as the original has them, in both hosts (the
   byte is armed from `inject_all.cpp` after every module's self-test). A player turns it off

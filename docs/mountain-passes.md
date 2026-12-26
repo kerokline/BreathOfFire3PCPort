@@ -136,6 +136,8 @@ cells -> `(0x39, 0x38)` and its two south-west cells -> `(0x36, 0x3B)`. So the
 plate names the mountain, confirm on a door enters it and the stored exit
 goes to the Urkan map, whichever way the party walked up. The original arms
 only on arrival at a link cell. The volcano's own links are untouched.
+Area 16's cells are armed only once the crossing is recorded (section 3,
+"The first visit").
 
 **The plate search bounded.** Under the switch, `WorldMap33_PlateShow`,
 `Area16_PlateShow` and the shared `PlateShow` of areas 87 / 88
@@ -185,6 +187,18 @@ north-east, `(0x16, 0x3A)` the south-west), the exit from the arrival cell
 in area 16 (the link cell). With the bit set, the object on `(0x38, 0x39)`
 is dropped (`+0` = 0) after area 16's placement, and the band walks place to
 place. Backing out of the door you came in by sets nothing.
+
+**The first visit (corrected 2026-12-26).** The first build armed area 16's
+band cells whether or not the crossing was recorded. The hidden object
+stands on `(0x38, 0x39)`, but `(0x37, 0x39)`, on the south-west side of it,
+was listed with the north-east cells, and the step hook runs for a refused
+step too: a party that walked up from the south-west link to the block had
+the north-east link armed, and confirm put it in at the far door,
+`(0x38, 0x2F)`, on its first visit (the owner's report). The road is cut
+there until the crossing, so the link the party walked over is always the
+right one and the original's arming is enough: `MountainPasses_StepArm` now
+leaves area 16 alone until bit 0 is set. After the crossing the party can
+come to a cell from either side, and the nearer door is armed as before.
 
 ## 4. The byte of ours in the save block
 
