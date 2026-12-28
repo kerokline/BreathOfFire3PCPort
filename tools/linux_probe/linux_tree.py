@@ -108,14 +108,6 @@ WINDOWS_ONLY = (
     ('src/game/platform/game_window_win32.cpp', 'R6: the Win32 window path and the SDL window\'s HWND steps (game_window_other.cpp is its counterpart)'),
     ('src/game/platform/fmv_play_win32.cpp', 'R6m: the movie\'s GDI picture, and Fmv_WndProc and its pump on the Win32 window path (fmv_play.cpp refuses or stops elsewhere)'),
 )
-# Files of the based build alone (docs/based-image-design.md): each refuses any other build by an #error, and CMake
-# adds it under BOF3X_BASED only (cmake/linux_target.cmake's target_sources, not cmake_list below). Every file is
-# compiled with -DBOF3X_BASED (main: the based ELF's view), so these need nothing of their own; the list says why the
-# Windows list's cmake_list never holds them.
-BASED_ONLY = (
-    ('src/common/window_room.cpp', 'WB3a: the room of ours, a bump allocator over the window (design 5.1)'),
-    ('src/hook/exe_host_posix.cpp', "WD2-o: the ELF's start-up, the based image's alone since stage D's WD1-l"),
-)
 # Files the Windows list never holds that the Linux build adds (cmake_list below), each the Linux half of a
 # WINDOWS_ONLY file or of a definition Windows makes in one (wave B, B1). Every one is compiled by this probe as any
 # other file is (sources()); on Windows each compiles to nothing (#ifndef _WIN32; render_sdlgpu.cpp: BOF3X_SDLGPU)

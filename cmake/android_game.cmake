@@ -95,9 +95,7 @@ set_target_properties(bof3x_os PROPERTIES POSITION_INDEPENDENT_CODE ON)
 # The seam's message box is SDL3's (os/dialog.h), as on Linux.
 target_compile_definitions(bof3x_os PRIVATE BOF3X_OS_SDL)
 target_link_libraries(bof3x_os PRIVATE SDL3::SDL3-shared log)
-file(GLOB _android_media CONFIGURE_DEPENDS "${_bof3x_root}/src/media/*.cpp")
-add_library(bof3x_media STATIC ${_android_media})
-target_include_directories(bof3x_media PRIVATE "${_bof3x_root}/src")
+include("${_bof3x_root}/cmake/media_target.cmake")
 target_compile_options(bof3x_media PRIVATE ${_bof3x_options})
 set_target_properties(bof3x_media PROPERTIES POSITION_INDEPENDENT_CODE ON)
 

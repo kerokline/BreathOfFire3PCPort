@@ -159,6 +159,9 @@ def lib(path: str | None = None):
         found = sorted(p for p in glob.glob("/usr/lib/llvm-*/lib/libclang-*.so.*") + glob.glob("/usr/lib/llvm-*/lib/libclang.so*")
                        if "libclang-cpp" not in p)
         if not found:
+            found = sorted(p for p in glob.glob("/usr/lib/libclang.so*") + glob.glob("/usr/lib64/libclang.so*")
+                           if "libclang-cpp" not in p)
+        if not found:
             sys.exit("fnptr_census: no libclang found; pass --libclang")
         path = found[-1]
     L = ctypes.CDLL(path)
@@ -340,14 +343,11 @@ def compare(caller: dict, callee: dict) -> list[tuple[str, str]]:
 # --- one translation unit -----------------------------------------------------
 
 
-def norm(path: str) -> str:
+def norm(path: str, repo_root: str = REPO) -> str:
     p = os.path.normpath(path)
-    if p.startswith(REPO_ROOT + os.sep):
-        return os.path.relpath(p, REPO_ROOT).replace(os.sep, "/")
+    if p.startswith(repo_root + os.sep):
+        return os.path.relpath(p, repo_root).replace(os.sep, "/")
     return p
-
-
-REPO_ROOT = REPO
 
 
 def where(cursor: CXCursor):
@@ -466,12 +466,17 @@ def trace(cursor: CXCursor, depth: int = 0):
 
 
 def scan_tu(job):
-    entry, src_root, libclang = job
+    entry, repo_root, libclang, res_dir = job
+    src_root = os.path.join(repo_root, "src")
     L = lib(libclang)
     args = shlex.split(entry["command"]) if "command" in entry else list(entry["arguments"])
+    start = 1
+    if args and os.path.basename(args[0]) in ("ccache", "sccache"):
+        start = 2
     keep: list[str] = []
     skip = False
-    for a in args[1:]:
+    has_resource_dir = False
+    for a in args[start:]:
         if skip:
             skip = False
             continue
@@ -480,7 +485,11 @@ def scan_tu(job):
             continue
         if a == "-c" or a == entry["file"] or a.startswith("-MD") or a == "-MMD" or a.startswith("-fcolor"):
             continue
+        if a == "-resource-dir" or a.startswith("-resource-dir="):
+            has_resource_dir = True
         keep.append(a)
+    if res_dir and not has_resource_dir:
+        keep.append("-resource-dir=" + res_dir)
     os.chdir(entry["directory"])
     index = L.clang_createIndex(0, 0)
     cargs = (ctypes.c_char_p * len(keep))(*[a.encode() for a in keep])
@@ -514,7 +523,7 @@ def scan_tu(job):
         if fn is None:
             return
         target = trace(operand)
-        row = {"file": norm(os.path.normpath(os.path.join(entry["directory"], path))), "line": line, "col": col,
+        row = {"file": norm(os.path.normpath(os.path.join(entry["directory"], path)), repo_root), "line": line, "col": col,
                "kind": kind, "caller": shape(fn)}
         if target[0] == "fn":
             ref = target[1]
@@ -544,7 +553,7 @@ def scan_tu(job):
             return
         p = os.path.normpath(os.path.join(entry["directory"], path))
         decls.append({"name": s(L.clang_getCursorSpelling(c)), "def": bool(L.clang_isCursorDefinition(c)),
-                      "file": norm(p), "line": line, "ours": ours(path) or p.endswith("symbols.gen.h"),
+                      "file": norm(p, repo_root), "line": line, "ours": ours(path) or p.endswith("symbols.gen.h"),
                       "gen": p.endswith("symbols.gen.h"), "shape": shape(fn)})
 
     def visit(c, parent, _d):
@@ -653,6 +662,26 @@ for _n in ("Gte_RotMatrixX", "Gte_RotMatrixY", "Gte_RotMatrixZ"):
     _wait("src/game/platform/psx_gte_matrix.cpp", _n, "truncating", ["argument 1: ptr passed, 4 bytes read (register)"], _SHADOW)
 
 
+def clang_resource_dir() -> str | None:
+    try:
+        out = subprocess.run(["clang", "-print-resource-dir"], capture_output=True, text=True, check=True).stdout.strip()
+        return out or None
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
+def build_repo_root(build: str) -> str:
+    cache = os.path.join(build, "CMakeCache.txt")
+    if os.path.isfile(cache):
+        with open(cache, encoding="utf-8", errors="replace") as f:
+            for line in f:
+                if line.startswith("CMAKE_HOME_DIRECTORY:"):
+                    val = line.split("=", 1)[1].strip()
+                    if val and os.path.isdir(os.path.join(val, "src")):
+                        return os.path.normpath(val)
+    return REPO
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--build", required=True, help="a configured and built build directory (the Linux preset's)")
@@ -664,17 +693,19 @@ def main() -> int:
     ap.add_argument("--json", default=None, help="write every site and declaration as JSON")
     a = ap.parse_args()
     build = os.path.abspath(a.build)
-    src_root = os.path.join(REPO, "src")
+    repo_root = build_repo_root(build)
+    src_root = os.path.join(repo_root, "src")
     db = [e for e in load_db(build) if os.path.normpath(os.path.join(e["directory"], e["file"])).startswith(src_root + os.sep)]
     if a.only:
-        db = [e for e in db if any(fnmatch.fnmatch(norm(os.path.normpath(os.path.join(e["directory"], e["file"]))), g) for g in a.only)]
+        db = [e for e in db if any(fnmatch.fnmatch(norm(os.path.normpath(os.path.join(e["directory"], e["file"])), repo_root), g) for g in a.only)]
     if not db:
         print("fnptr_census: no translation unit under src/ in the compile database")
         return 2
     names = addr_names(build)
+    res_dir = clang_resource_dir()
     results = []
     with ProcessPoolExecutor(max_workers=a.jobs) as ex:
-        for r in ex.map(scan_tu, [(e, src_root, a.libclang) for e in db], chunksize=1):
+        for r in ex.map(scan_tu, [(e, repo_root, a.libclang, res_dir) for e in db], chunksize=1):
             results.append(r)
     parse_errors = [r for r in results if r.get("nerrors") or r.get("error")]
     # the real type of each C-linkage function: its definition, else symbols.gen.h's prototype
