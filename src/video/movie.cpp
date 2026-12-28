@@ -10,11 +10,27 @@ namespace video {
 
 Movie::Movie() = default;
 
-Movie::~Movie() {
+Movie::~Movie() { Reset(); }
+
+void Movie::Reset() {
     delete cvid_;
+    cvid_ = nullptr;
     delete msvc_;
+    msvc_ = nullptr;
     delete str_;
+    str_ = nullptr;
     Close(&avi_);
+    std::memset(&avi_, 0, sizeof avi_);
+    str_audio_at_ = 0;
+    next_chunk_ = 0;
+    next_audio_chunk_ = 0;
+    decoded_ = 0;
+    audio_bytes_ = 0;
+    pcm_ = false;
+    audio_rate_ = 0;
+    audio_channels_ = 0;
+    audio_bits_ = 0;
+    codec_ = "";
 }
 
 std::uint32_t Movie::Width() const { return str_ ? str_->Width() : avi_.video.width; }
@@ -30,13 +46,13 @@ double Movie::AudioSeconds() const {
 }
 
 bool Movie::Open(const std::uint8_t* data, std::size_t size, char* why, std::size_t why_n) {
+    Reset();
     if (media::IsStr(data, size)) {
         // DIVERGENCE DIV-0214: the PlayStation disc's own CAPCOM30.STR, decoded
         // by our MDEC and XA decoders, where an AVI would otherwise be played.
         str_ = new media::StrMovie;
         if (!str_->Open(data, size, why, why_n)) {
-            delete str_;
-            str_ = nullptr;
+            Reset();
             return false;
         }
         codec_ = "PlayStation STR (MDEC)";
@@ -49,7 +65,10 @@ bool Movie::Open(const std::uint8_t* data, std::size_t size, char* why, std::siz
         }
         return true;
     }
-    if (!Parse(&avi_, data, size, why, why_n)) return false;
+    if (!Parse(&avi_, data, size, why, why_n)) {
+        Reset();
+        return false;
+    }
     const VideoStream& v = avi_.video;
     const bool cinepak = std::strcmp(v.handler, "CVID") == 0 || std::memcmp(v.compression, "cvid", 4) == 0;
     const bool video1 = std::strcmp(v.handler, "MSVC") == 0 || std::strcmp(v.handler, "CRAM") == 0 ||
@@ -58,29 +77,33 @@ bool Movie::Open(const std::uint8_t* data, std::size_t size, char* why, std::siz
     if (cinepak) {
         cvid_ = new Cinepak;
         if (!cvid_->Init(v.width, v.height)) {
-            std::snprintf(why, why_n, "no memory for a %u x %u Cinepak frame", v.width, v.height);
-            Close(&avi_);
+            if (why != nullptr && why_n > 0)
+                std::snprintf(why, why_n, "no memory for a %u x %u Cinepak frame", v.width, v.height);
+            Reset();
             return false;
         }
         codec_ = "Cinepak";
     } else if (video1) {
         if (v.bits == 8 && v.palette_n == 0) {
-            std::snprintf(why, why_n, "an 8-bit Video 1 stream without a palette");
-            Close(&avi_);
+            if (why != nullptr && why_n > 0)
+                std::snprintf(why, why_n, "an 8-bit Video 1 stream without a palette");
+            Reset();
             return false;
         }
         msvc_ = new MsVideo1;
         if (!msvc_->Init(v.width, v.height, v.bits, v.palette, v.palette_n)) {
-            std::snprintf(why, why_n, "a %u-bit Video 1 stream (8 or 16 are read), or no memory for a %u x %u frame",
-                          v.bits, v.width, v.height);
-            Close(&avi_);
+            if (why != nullptr && why_n > 0)
+                std::snprintf(why, why_n, "a %u-bit Video 1 stream (8 or 16 are read), or no memory for a %u x %u frame",
+                              v.bits, v.width, v.height);
+            Reset();
             return false;
         }
         codec_ = "Microsoft Video 1";
     } else {
-        std::snprintf(why, why_n, "the video stream is '%s' (%.4s), not Cinepak or Microsoft Video 1", v.handler,
-                      v.compression);
-        Close(&avi_);
+        if (why != nullptr && why_n > 0)
+            std::snprintf(why, why_n, "the video stream is '%s' (%.4s), not Cinepak or Microsoft Video 1", v.handler,
+                          v.compression);
+        Reset();
         return false;
     }
     const AudioStream& a = avi_.audio;
@@ -106,7 +129,7 @@ bool Movie::NextFrame(char* why, std::size_t why_n) {
         if (cvid_) return cvid_->Decode(p, c.size, why, why_n);
         return msvc_->Decode(p, c.size, why, why_n);
     }
-    why[0] = 0;
+    if (why != nullptr && why_n > 0) why[0] = 0;
     return false;
 }
 
