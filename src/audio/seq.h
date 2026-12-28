@@ -209,6 +209,8 @@ private:
     };
 
     void TickOnce();                       // SsSeqCalledTbyT
+    std::uint64_t NextTickSample();
+    bool FastForwardStep(std::uint64_t frames);
     void Flush();                          // _SsVmFlush
     void SeqPlay();                        // _SsSeqPlay
     void GetSeqData();                     // _SsGetSeqData

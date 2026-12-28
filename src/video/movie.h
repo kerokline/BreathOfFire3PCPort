@@ -76,6 +76,8 @@ public:
     const AviFile* Avi() const { return str_ ? nullptr : &avi_; }
 
 private:
+    void Reset();
+
     AviFile avi_{};
     media::StrMovie* str_ = nullptr;
     std::uint32_t str_audio_at_ = 0;     // the STR audio walk: bytes handed out
