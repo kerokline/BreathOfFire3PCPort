@@ -107,18 +107,9 @@ bool AfterCall(std::uintptr_t v) {
 #endif
 }
 
-#if !defined(__APPLE__)
-const char* SignalName(std::uint32_t s) {
-    // The numbers are Linux's (x86, x86-64, aarch64 alike), the catcher's five.
-    switch (s) {
-        case 4: return "SIGILL";
-        case 6: return "SIGABRT";
-        case 7: return "SIGBUS";
-        case 8: return "SIGFPE";
-        case 11: return "SIGSEGV";
-        default: return "a signal";
-    }
-}
+#if defined(_WIN32)
+// Windows faults are exceptions (f.is_signal is always false).
+const char* SignalName(std::uint32_t) { return "a signal"; }
 #endif
 
 #if defined(BOF3X_BASED)
@@ -157,11 +148,9 @@ void NameWindowWord(long n, Access access, std::uint32_t word) {
 
 }  // namespace
 
-#if defined(__APPLE__)
-// macOS numbers its signals otherwise (SIGBUS is 10, 7 is SIGEMT; measured,
-// docs/macos-round.md wave M0-c): the catcher names them by the system's own
-// constants (crash_posix.cpp, its Darwin arm), as this file includes no
-// system header.
+#if !defined(_WIN32)
+// Named by the POSIX catcher's real <signal.h> constants (crash_posix.cpp),
+// so macOS (SIGBUS 10, not Linux's 7) and Linux agree without hardcoded numbers.
 const char* SignalName(std::uint32_t s);
 #endif
 

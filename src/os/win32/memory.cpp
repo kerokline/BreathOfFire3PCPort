@@ -58,8 +58,8 @@ bool MemQuery(const void* at, MemInfo* out) {
     out->guard = (m.Protect & PAGE_GUARD) != 0;
     const bool open = m.State == MEM_COMMIT && !(m.Protect & (PAGE_NOACCESS | PAGE_GUARD));
     out->readable = open && (m.Protect & kReadable) != 0;
-    out->writable = (m.Protect & kWritable) != 0;
-    out->executable = (m.Protect & kExecutable) != 0;
+    out->writable = open && (m.Protect & kWritable) != 0;
+    out->executable = open && (m.Protect & kExecutable) != 0;
     out->is_private = m.Type == MEM_PRIVATE;
     return true;
 }

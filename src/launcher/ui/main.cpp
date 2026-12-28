@@ -942,11 +942,7 @@ int main(int argc, char* argv[]) {
     if (prepare) {
         if (others > 0) Refuse("--prepare takes --copy only.");
         g_no_box = true;   // the step asks nothing: no message box, ever
-#if defined(__APPLE__)   // bof3x.app is not written to: the home's, as ini_path below (common/home.h)
-        return ui::PrepareRun(copy, bof3x::HomeDir() + bof3x::StartSep(L"\\bof3x.ini"));
-#else
-        return ui::PrepareRun(copy, bof3x::StartOwnDirectory() + bof3x::StartSep(L"\\bof3x.ini"));
-#endif
+        return ui::PrepareRun(copy, bof3x::WritableDir() + bof3x::StartSep(L"\\bof3x.ini"));
     }
     g_check = check;
     // The box rule (the header): no box under --no-config, a self-test, or a script's file or pipe.
@@ -960,13 +956,10 @@ int main(int argc, char* argv[]) {
     if (!ini.empty() || !save.empty() || start) Refuse("--ini, --save and --start are for --check. The window uses bof3x.ini.");
 
     const std::wstring own = bof3x::StartOwnDirectory();
-    // Settings. The file lives next to the launcher, not in the game folder,
+    // Settings. The file lives next to the launcher (or in the home on
+    // Android/macOS, common/home.h WritableDir), not in the game folder,
     // which stays the player's own (CLAUDE.md rule 1) apart from BOF3.CFG.
-#if defined(__APPLE__)   // bof3x.app is not written to: the home's (common/home.h; docs/macos-round.md call 3)
-    const std::wstring ini_path = bof3x::HomeDir() + bof3x::StartSep(L"\\bof3x.ini");
-#else
-    const std::wstring ini_path = own + bof3x::StartSep(L"\\bof3x.ini");
-#endif
+    const std::wstring ini_path = bof3x::WritableDir() + bof3x::StartSep(L"\\bof3x.ini");
 
     // --set and --list: bof3x.ini changed or shown, and nothing more (the
     // launcher with no window's, stage P0, with its texts).

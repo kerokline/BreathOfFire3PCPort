@@ -7,12 +7,12 @@
 #include "os/env.h"
 #include "os/os.h"
 
+#include <climits>
 #include <cstdlib>
 #include <cstring>
 #include <dlfcn.h>
 #include <errno.h>
 #if defined(__APPLE__)
-#include <climits>
 #include <cstdint>
 #include <mach-o/dyld.h>
 #include <pthread.h>
@@ -115,13 +115,23 @@ bool ExecutablePath(std::string* utf8) {
 #endif
 
 bool ModulePath(const void* inside, std::string* utf8, std::uintptr_t* base) {
-    Dl_info info;
-    if (dladdr(inside, &info) && info.dli_fname && info.dli_fname[0] == '/') {
+    Dl_info info{};
+    if (!dladdr(inside, &info)) {
+        if (base) *base = 0;
+        return false;
+    }
+    if (base) *base = reinterpret_cast<std::uintptr_t>(info.dli_fbase);
+    if (info.dli_fname && info.dli_fname[0] == '/') {
         *utf8 = info.dli_fname;
-        if (base) *base = reinterpret_cast<std::uintptr_t>(info.dli_fbase);
         return true;
     }
-    if (base) *base = 0;
+    if (info.dli_fname && info.dli_fname[0] != '\0') {
+        char real[PATH_MAX];
+        if (realpath(info.dli_fname, real)) {
+            *utf8 = real;
+            return true;
+        }
+    }
 #if defined(__ANDROID__)
     // The code is always in a library there (libmain.so, which dladdr names
     // as base.apk!/lib/<abi>/libmain.so); the program is the system's
@@ -129,6 +139,16 @@ bool ModulePath(const void* inside, std::string* utf8, std::uintptr_t* base) {
     return false;
 #else
     return ExecutablePath(utf8);   // the code is in the program itself
+#endif
+}
+
+std::uint32_t UserHomeDir(char* buf, std::uint32_t cap) {
+#if defined(__ANDROID__)
+    (void)buf;
+    (void)cap;
+    return 0;
+#else
+    return GetEnv("HOME", buf, cap);
 #endif
 }
 

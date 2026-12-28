@@ -63,6 +63,10 @@ struct NamedEvent {
 };
 
 NamedEvent* CreateNamedEvent(const char* name) noexcept {
+    if (!name) {
+        errno = EINVAL;
+        return nullptr;
+    }
     try {
         const std::string full = std::string("/") + name;
         sem_unlink(full.c_str());   // a stale one of a process that had this number
@@ -89,6 +93,7 @@ void CloseNamedEvent(NamedEvent* e) noexcept {
 }
 
 void ResetNamedEvent(NamedEvent* e) noexcept {
+    if (!e) return;
     while (sem_trywait(e->sem) == 0) {
     }
 }
@@ -118,6 +123,10 @@ timespec MonotonicIn(std::uint32_t ms) noexcept {
 }  // namespace
 
 bool WaitNamedEvent(NamedEvent* e, std::uint32_t ms) noexcept {
+    if (!e) {
+        errno = EINVAL;
+        return false;
+    }
     const timespec until = MonotonicIn(ms);
 #ifdef BOF3X_SEM_CLOCKWAIT
     for (;;) {

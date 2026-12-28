@@ -1327,9 +1327,9 @@ site	src/os/win32/env.cpp	17	const	file	const	MAX_PATH
 site	src/os/win32/env.cpp	25	type	type_only	type	HMODULE
 site	src/os/win32/env.cpp	26	call	process	module	GetModuleHandleExW
 site	src/os/win32/env.cpp	27	type	type_only	type	LPCWSTR
-site	src/os/win32/env.cpp	33	call	thread	id	GetCurrentThreadId
-site	src/os/win32/env.cpp	34	call	process	process	GetCurrentProcessId
-site	src/os/win32/env.cpp	36	call	process	error	GetLastError
+site	src/os/win32/env.cpp	35	call	thread	id	GetCurrentThreadId
+site	src/os/win32/env.cpp	36	call	process	process	GetCurrentProcessId
+site	src/os/win32/env.cpp	38	call	process	error	GetLastError
 site	src/os/win32/event.cpp	6	include	umbrella	api	windows.h
 site	src/os/win32/event.cpp	11	call	thread	event	CreateEventA
 site	src/os/win32/event.cpp	14	call	thread	event	SetEvent
@@ -1461,17 +1461,21 @@ site	src/os/win32/module.cpp	61	call	process	module	GetProcAddress
 site	src/os/win32/module.cpp	61	const	process	const	MAKEINTRESOURCEA
 site	src/os/win32/named_event.cpp	7	include	umbrella	api	windows.h
 site	src/os/win32/named_event.cpp	12	type	type_only	type	HANDLE
-site	src/os/win32/named_event.cpp	21	call	process	error	SetLastError
-site	src/os/win32/named_event.cpp	21	const	process	const	ERROR_INVALID_NAME
-site	src/os/win32/named_event.cpp	27	call	thread	event	CreateEventW
-site	src/os/win32/named_event.cpp	27	type	type_only	type	HANDLE
-site	src/os/win32/named_event.cpp	31	call	file	handle	CloseHandle
-site	src/os/win32/named_event.cpp	32	call	process	error	SetLastError
-site	src/os/win32/named_event.cpp	32	const	process	const	ERROR_NOT_ENOUGH_MEMORY
-site	src/os/win32/named_event.cpp	39	call	file	handle	CloseHandle
-site	src/os/win32/named_event.cpp	43	call	thread	event	ResetEvent
-site	src/os/win32/named_event.cpp	45	call	thread	event	WaitForSingleObject
-site	src/os/win32/named_event.cpp	45	const	thread	const	WAIT_OBJECT_0
+site	src/os/win32/named_event.cpp	17	call	process	error	SetLastError
+site	src/os/win32/named_event.cpp	17	const	process	const	ERROR_INVALID_NAME
+site	src/os/win32/named_event.cpp	25	call	process	error	SetLastError
+site	src/os/win32/named_event.cpp	25	const	process	const	ERROR_INVALID_NAME
+site	src/os/win32/named_event.cpp	31	call	thread	event	CreateEventW
+site	src/os/win32/named_event.cpp	31	type	type_only	type	HANDLE
+site	src/os/win32/named_event.cpp	35	call	file	handle	CloseHandle
+site	src/os/win32/named_event.cpp	36	call	process	error	SetLastError
+site	src/os/win32/named_event.cpp	36	const	process	const	ERROR_NOT_ENOUGH_MEMORY
+site	src/os/win32/named_event.cpp	43	call	file	handle	CloseHandle
+site	src/os/win32/named_event.cpp	49	call	thread	event	ResetEvent
+site	src/os/win32/named_event.cpp	54	call	process	error	SetLastError
+site	src/os/win32/named_event.cpp	54	const	process	const	ERROR_INVALID_HANDLE
+site	src/os/win32/named_event.cpp	57	call	thread	event	WaitForSingleObject
+site	src/os/win32/named_event.cpp	57	const	thread	const	WAIT_OBJECT_0
 site	src/os/win32/out_file.cpp	6	include	umbrella	api	windows.h
 site	src/os/win32/out_file.cpp	11	type	type_only	type	HANDLE
 site	src/os/win32/out_file.cpp	11	type	type_only	type	HANDLE
@@ -1493,15 +1497,22 @@ site	src/os/win32/out_file.cpp	39	call	file	io	FlushFileBuffers
 site	src/os/win32/out_file.cpp	42	call	file	handle	CloseHandle
 site	src/os/win32/own_stack.cpp	12	include	umbrella	api	windows.h
 site	src/os/win32/own_stack.cpp	36	call	fiber	fiber	SwitchToFiber
-site	src/os/win32/own_stack.cpp	57	call	process	error	SetLastError
-site	src/os/win32/own_stack.cpp	57	const	process	const	ERROR_NOT_ENOUGH_MEMORY
-site	src/os/win32/own_stack.cpp	67	call	fiber	fiber	IsThreadAFiber
-site	src/os/win32/own_stack.cpp	68	call	fiber	fiber	GetCurrentFiber
-site	src/os/win32/own_stack.cpp	70	call	fiber	fiber	ConvertThreadToFiberEx
-site	src/os/win32/own_stack.cpp	75	call	fiber	fiber	CreateFiberEx
-site	src/os/win32/own_stack.cpp	83	call	fiber	fiber	SwitchToFiber
-site	src/os/win32/own_stack.cpp	87	call	fiber	fiber	ConvertFiberToThread
-site	src/os/win32/path_file.cpp	23	call	crt	file	_wfopen
+site	src/os/win32/own_stack.cpp	58	call	process	error	SetLastError
+site	src/os/win32/own_stack.cpp	58	const	process	const	ERROR_NOT_ENOUGH_MEMORY
+site	src/os/win32/own_stack.cpp	69	call	fiber	fiber	IsThreadAFiber
+site	src/os/win32/own_stack.cpp	70	call	fiber	fiber	GetCurrentFiber
+site	src/os/win32/own_stack.cpp	72	call	fiber	fiber	ConvertThreadToFiberEx
+site	src/os/win32/own_stack.cpp	75	call	process	error	GetLastError
+site	src/os/win32/own_stack.cpp	75	type	type_only	type	DWORD
+site	src/os/win32/own_stack.cpp	78	call	process	error	SetLastError
+site	src/os/win32/own_stack.cpp	85	call	fiber	fiber	CreateFiberEx
+site	src/os/win32/own_stack.cpp	87	call	process	error	GetLastError
+site	src/os/win32/own_stack.cpp	87	type	type_only	type	DWORD
+site	src/os/win32/own_stack.cpp	88	call	fiber	fiber	ConvertFiberToThread
+site	src/os/win32/own_stack.cpp	93	call	process	error	SetLastError
+site	src/os/win32/own_stack.cpp	102	call	fiber	fiber	SwitchToFiber
+site	src/os/win32/own_stack.cpp	106	call	fiber	fiber	ConvertFiberToThread
+site	src/os/win32/path_file.cpp	27	call	crt	file	_wfopen
 site	src/os/win32/placed.cpp	5	include	umbrella	api	windows.h
 site	src/os/win32/placed.cpp	31	const	fault	const	EXCEPTION_DISPOSITION
 site	src/os/win32/placed.cpp	31	const	fault	const	EXCEPTION_RECORD
@@ -1637,27 +1648,27 @@ site	src/os/win32/process.cpp	222	call	process	environment	AttachConsole
 site	src/os/win32/process.cpp	222	const	process	const	ATTACH_PARENT_PROCESS
 site	src/os/win32/running.cpp	5	include	umbrella	api	windows.h
 site	src/os/win32/running.cpp	6	include	thread	header	tlhelp32.h
-site	src/os/win32/running.cpp	16	call	process	codepage	MultiByteToWideChar
-site	src/os/win32/running.cpp	16	const	process	const	CP_UTF8
-site	src/os/win32/running.cpp	16	const	dialog	const	MB_ERR_INVALID_CHARS
-site	src/os/win32/running.cpp	23	const	file	const	MAX_PATH
+site	src/os/win32/running.cpp	17	call	process	codepage	MultiByteToWideChar
+site	src/os/win32/running.cpp	17	const	process	const	CP_UTF8
+site	src/os/win32/running.cpp	17	const	dialog	const	MB_ERR_INVALID_CHARS
 site	src/os/win32/running.cpp	24	const	file	const	MAX_PATH
-site	src/os/win32/running.cpp	25	call	process	error	SetLastError
-site	src/os/win32/running.cpp	25	const	process	const	ERROR_INVALID_NAME
-site	src/os/win32/running.cpp	28	call	thread	toolhelp	CreateToolhelp32Snapshot
-site	src/os/win32/running.cpp	28	const	thread	const	TH32CS_SNAPPROCESS
-site	src/os/win32/running.cpp	28	type	type_only	type	HANDLE
-site	src/os/win32/running.cpp	29	const	file	const	INVALID_HANDLE_VALUE
-site	src/os/win32/running.cpp	33	type	type_only	type	BOOL
-site	src/os/win32/running.cpp	34	const	process	const	CSTR_EQUAL
-site	src/os/win32/running.cpp	35	call	process	error	GetLastError
-site	src/os/win32/running.cpp	35	type	type_only	type	DWORD
-site	src/os/win32/running.cpp	36	call	file	handle	CloseHandle
-site	src/os/win32/running.cpp	37	const	process	const	ERROR_NO_MORE_FILES
-site	src/os/win32/running.cpp	38	call	process	error	SetLastError
-site	src/os/win32/running.cpp	47	call	process	error	SetLastError
-site	src/os/win32/running.cpp	47	const	process	const	ERROR_INVALID_NAME
-site	src/os/win32/running.cpp	50	call	window	state	FindWindowW
+site	src/os/win32/running.cpp	25	const	file	const	MAX_PATH
+site	src/os/win32/running.cpp	26	call	process	error	SetLastError
+site	src/os/win32/running.cpp	26	const	process	const	ERROR_INVALID_NAME
+site	src/os/win32/running.cpp	29	call	thread	toolhelp	CreateToolhelp32Snapshot
+site	src/os/win32/running.cpp	29	const	thread	const	TH32CS_SNAPPROCESS
+site	src/os/win32/running.cpp	29	type	type_only	type	HANDLE
+site	src/os/win32/running.cpp	30	const	file	const	INVALID_HANDLE_VALUE
+site	src/os/win32/running.cpp	34	type	type_only	type	BOOL
+site	src/os/win32/running.cpp	35	const	process	const	CSTR_EQUAL
+site	src/os/win32/running.cpp	36	call	process	error	GetLastError
+site	src/os/win32/running.cpp	36	type	type_only	type	DWORD
+site	src/os/win32/running.cpp	37	call	file	handle	CloseHandle
+site	src/os/win32/running.cpp	38	const	process	const	ERROR_NO_MORE_FILES
+site	src/os/win32/running.cpp	39	call	process	error	SetLastError
+site	src/os/win32/running.cpp	48	call	process	error	SetLastError
+site	src/os/win32/running.cpp	48	const	process	const	ERROR_INVALID_NAME
+site	src/os/win32/running.cpp	51	call	window	state	FindWindowW
 site	src/os/win32/stream.cpp	6	include	crt	header	io.h
 site	src/os/win32/stream.cpp	10	call	crt	file	_fileno
 site	src/os/win32/stream.cpp	12	call	crt	file	_filelength
@@ -2122,9 +2133,9 @@ file	src/os/win32/find.cpp	os	live	api	crt,process,type_only	25
 file	src/os/win32/heap.cpp	os	live		crt	2
 file	src/os/win32/memory.cpp	os	live	api	memory,process,type_only	52
 file	src/os/win32/module.cpp	os	live	api	process,type_only	8
-file	src/os/win32/named_event.cpp	os	live	api	file,process,thread,type_only	13
+file	src/os/win32/named_event.cpp	os	live	api	file,process,thread,type_only	17
 file	src/os/win32/out_file.cpp	os	live	api	file,process,type_only	19
-file	src/os/win32/own_stack.cpp	os	live	api	fiber,process	10
+file	src/os/win32/own_stack.cpp	os	live	api	fiber,process,type_only	17
 file	src/os/win32/path_file.cpp	os	live		crt	1
 file	src/os/win32/placed.cpp	os	live	api	fault,file,memory,process,thread,type_only	42
 file	src/os/win32/process.cpp	os	live	api	file,process,thread,type_only	91
@@ -2138,39 +2149,39 @@ file	src/os/win32/window_key.cpp	os	live	api	type_only,window	8
 file	src/render/render_d3d11.cpp	render	live		graphics,process,type_only,window	250
 file	src/render/satpixie.cpp	render	live		graphics,process,type_only	52
 file	src/render/satpixie.h	render	live		graphics	9
-#count	sites	2091
+#count	sites	2102
 #count	files_with_a_site	46
 #count	class:clock	11
 #count	class:crt	28
 #count	class:dialog	10
 #count	class:fault	51
-#count	class:fiber	7
+#count	class:fiber	8
 #count	class:file	140
 #count	class:graphics	279
 #count	class:harness-only	327
 #count	class:input	22
 #count	class:launcher	121
 #count	class:memory	111
-#count	class:process	267
+#count	class:process	275
 #count	class:sound	1
 #count	class:thread	86
-#count	class:type_only	411
+#count	class:type_only	413
 #count	class:umbrella	38
 #count	class:window	181
-#count	kind:call	588
-#count	kind:const	757
+#count	kind:call	595
+#count	kind:const	759
 #count	kind:include	55
-#count	kind:type	691
-#count	live_sites	1643
+#count	kind:type	693
+#count	live_sites	1654
 #count	call_or_keyword_class:clock	14
 #count	call_or_keyword_class:crt	11
 #count	call_or_keyword_class:dialog	1
 #count	call_or_keyword_class:fault	10
-#count	call_or_keyword_class:fiber	7
+#count	call_or_keyword_class:fiber	8
 #count	call_or_keyword_class:file	81
 #count	call_or_keyword_class:graphics	3
 #count	call_or_keyword_class:memory	48
-#count	call_or_keyword_class:process	210
+#count	call_or_keyword_class:process	216
 #count	call_or_keyword_class:thread	108
 #count	call_or_keyword_class:window	95
 #count	files_in:game(root)	1
