@@ -112,19 +112,9 @@ bool WriteWhole(const std::string& path, const Bytes& data, std::string& why) {
     return true;
 }
 
-// Beside the log: the ELF's own folder (log.cpp names the log after the module).
-// On Android the log is in the home (log.cpp LogOpen), and the program is the
-// system's app_process64, whose folder the app cannot write.
-std::string OwnDir() {
-#if defined(__ANDROID__)
-    return os::ToUtf8(bof3x::HomeDir().c_str());
-#else
-    std::string self;
-    if (!os::ExecutablePath(&self)) return std::string();
-    const std::size_t slash = self.rfind('/');
-    return slash == std::string::npos ? std::string(".") : self.substr(0, slash);
-#endif
-}
+// Beside the log (common/home.h WritableDir): the home on Android and macOS
+// (libmain.so and bof3x.app are read-only), or the executable's folder.
+std::string OwnDir() { return os::ToUtf8(bof3x::WritableDir().c_str()); }
 
 std::string EnvPath(const char* name) {
     char buf[4096];

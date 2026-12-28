@@ -119,7 +119,7 @@ inline bool SameNameN(const char* a, const char* b, std::size_t n) {
     }
     return true;
 }
-inline bool SameName(const char* a, const char* b) { return SameNameN(a, b, std::strlen(a) + 1) && std::strlen(a) == std::strlen(b); }
+inline bool SameName(const char* a, const char* b) { return SameNameN(a, b, std::strlen(a) + 1); }
 
 struct DirEntry {
     std::string name;  // the leaf alone, in the narrow encoding, as the pattern came

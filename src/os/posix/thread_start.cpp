@@ -7,6 +7,8 @@
 #endif
 
 #include <atomic>
+#include <errno.h>
+#include <new>
 #include <pthread.h>
 #include <unistd.h>
 
@@ -30,12 +32,17 @@ void* Run(void* p) {
 }  // namespace
 
 Thread StartThread(void (*fn)(void*), void* arg) {
-    Start* s = new Start;
+    Start* s = new (std::nothrow) Start;
+    if (!s) {
+        errno = ENOMEM;
+        return nullptr;
+    }
     s->fn = fn;
     s->arg = arg;
     pthread_attr_t attr;
-    if (pthread_attr_init(&attr) != 0) {
+    if (const int r = pthread_attr_init(&attr); r != 0) {
         delete s;
+        errno = r;
         return nullptr;
     }
     pthread_attr_setdetachstate(&attr, PTHREAD_CREATE_DETACHED);
@@ -44,6 +51,7 @@ Thread StartThread(void (*fn)(void*), void* arg) {
     pthread_attr_destroy(&attr);
     if (r != 0) {
         delete s;
+        errno = r;
         return nullptr;
     }
     return s;   // kept for the process's life: ThreadEnded reads it after the thread is gone

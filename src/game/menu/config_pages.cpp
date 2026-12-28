@@ -25,9 +25,7 @@
 #include "os/os.h"
 #include "render/live_look.h"
 
-#if defined(__ANDROID__) || defined(__APPLE__)
 #include "common/home.h"
-#endif
 
 namespace config_pages {
 
@@ -425,18 +423,12 @@ bool DefaultKind(Kind k) {
 
 // --- bof3x.ini -----------------------------------------------------------------------------
 
-// The file beside the game program, where the launcher reads and writes it
-// (on Android the home, as the start reads it there).
+// The file in the writable folder (common/home.h WritableDir: beside the
+// game module on Windows/Linux, or the home on Android/macOS).
 std::filesystem::path IniPath() {
-#if defined(__ANDROID__) || defined(__APPLE__)   // macOS: bof3x.app is not written to (common/home.h)
-    return std::filesystem::path(bof3x::HomeDir()) / "bof3x.ini";
-#else
-    std::string self;
-    if (!bof3::os::ModulePath(reinterpret_cast<const void*>(&IniPath), &self)) return {};
-    const std::filesystem::path p = bof3::os::PathOfUtf8(self.c_str());
-    if (p.empty()) return {};
-    return p.parent_path() / "bof3x.ini";
-#endif
+    const std::wstring dir = bof3x::WritableDir(reinterpret_cast<const void*>(&IniPath));
+    if (dir.empty()) return {};
+    return std::filesystem::path(dir) / "bof3x.ini";
 }
 
 // `text` with the line `key=...` given `value`: the first line that starts

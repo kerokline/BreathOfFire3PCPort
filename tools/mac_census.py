@@ -581,10 +581,6 @@ SIG_VERDICTS = {
                                                         "in M0-c) and sigaction for kSignals: POSIX. Linux's log line "
                                                         "names `signals 4, 6, 7, 8, 11` (a string); the Darwin arm's "
                                                         "names them by these constants"),
-    ('src/hook/crash.cpp', 'SignalName', '*'): (O, "Linux's numbers (4 SIGILL, 6 SIGABRT, 7 SIGBUS, 8 SIGFPE, 11 "
-                                                 "SIGSEGV), behind #if !defined(__APPLE__); on macOS, where SIGBUS is "
-                                                 "10 and 7 SIGEMT (measured, M0-c), crash.cpp declares SignalName "
-                                                 "and crash_posix.cpp defines it by the constants"),
     ('src/os/posix/process.cpp', 'ChildEnd', 'SIGKILL'): (H, 'sends SIGKILL (9 by POSIX\'s XSI on both systems); no '
                                                            'handler'),
 }

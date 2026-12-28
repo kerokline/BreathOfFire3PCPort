@@ -51,6 +51,7 @@ const char* OwnStackFailure(OwnStackResult result) noexcept {
 }
 
 OwnStackResult OwnStack::Run(void (*fn)(void*), void* arg) noexcept {
+    bool created = false;
     if (!state_) {
         state_ = new (std::nothrow) State;
         if (!state_) {
@@ -58,6 +59,7 @@ OwnStackResult OwnStack::Run(void (*fn)(void*), void* arg) noexcept {
             return OwnStackResult::NoStack;
         }
         state_->spec = &spec_;
+        created = true;
     }
     State* const s = state_;
     if (s->busy) return OwnStackResult::Nested;
@@ -68,12 +70,29 @@ OwnStackResult OwnStack::Run(void (*fn)(void*), void* arg) noexcept {
         caller = GetCurrentFiber();
     } else {
         caller = ConvertThreadToFiberEx(nullptr, FIBER_FLAG_FLOAT_SWITCH);
-        if (!caller) return OwnStackResult::NoFiber;
+        if (!caller) {
+            if (created) {
+                const DWORD err = GetLastError();
+                delete state_;
+                state_ = nullptr;
+                SetLastError(err);
+            }
+            return OwnStackResult::NoFiber;
+        }
         converted = true;
     }
     if (!s->fiber) {
         s->fiber = CreateFiberEx(spec_.commit, spec_.reserve, FIBER_FLAG_FLOAT_SWITCH, &Entry, s);
-        if (!s->fiber) return OwnStackResult::NoStack;
+        if (!s->fiber) {
+            const DWORD err = GetLastError();
+            if (converted && spec_.give_thread_back) ConvertFiberToThread();
+            if (created) {
+                delete state_;
+                state_ = nullptr;
+            }
+            SetLastError(err);
+            return OwnStackResult::NoStack;
+        }
     }
     if (spec_.callers_fp_mode) fp::SaveCarried(&s->mode);
     s->caller = caller;

@@ -54,7 +54,6 @@ struct State {
     std::mutex lock;
     std::unordered_map<std::string, Listing> folders;   // by the folder's relative name as the disk holds it
     std::size_t walks = 0;
-    std::vector<std::string> said;   // names whose line was given
 };
 // Made at its first use and never destroyed: a name may be converted during
 // another unit's start-up or the process's end.
@@ -106,43 +105,43 @@ std::filesystem::path Fold(const std::filesystem::path& asked) {
     struct stat st {};
     if (::lstat(asked.c_str(), &st) == 0) return asked;   // rule 1
 
-    State& s = Get();
-    const std::lock_guard<std::mutex> hold(s.lock);
     std::filesystem::path found;   // the parts as the disk holds them
-    bool differs = false, ended = false;
-    for (const std::filesystem::path& part : asked) {
-        const std::string& p = part.native();
-        if (ended || p.empty() || p == "." || Wild(p)) {
-            ended = ended || Wild(p);
-            found /= part;
-            continue;
+    bool differs = false;
+    {
+        State& s = Get();
+        const std::lock_guard<std::mutex> hold(s.lock);
+        bool ended = false;
+        for (const std::filesystem::path& part : asked) {
+            const std::string& p = part.native();
+            if (ended || p.empty() || p == "." || Wild(p)) {
+                ended = ended || Wild(p);
+                found /= part;
+                continue;
+            }
+            const std::string dir = found.empty() ? std::string(".") : found.native();
+            const Listing* l = ListingOf(s, dir);
+            const std::vector<std::string>* hit = nullptr;
+            if (l) {
+                const auto at = l->names.find(Upper(p));
+                if (at != l->names.end()) hit = &at->second;
+            }
+            if (!hit) {
+                ended = true;   // not there in any case: it and the rest as asked
+                found /= part;
+                continue;
+            }
+            const std::vector<std::string>& same = *hit;
+            const bool exact = std::find(same.begin(), same.end(), p) != same.end();
+            const std::string& take = exact ? p : same.front();
+            differs = differs || !exact;
+            found /= take;
         }
-        const std::string dir = found.empty() ? std::string(".") : found.native();
-        const Listing* l = ListingOf(s, dir);
-        const std::vector<std::string>* hit = nullptr;
-        if (l) {
-            const auto at = l->names.find(Upper(p));
-            if (at != l->names.end()) hit = &at->second;
-        }
-        if (!hit) {
-            ended = true;   // not there in any case: it and the rest as asked
-            found /= part;
-            continue;
-        }
-        const std::vector<std::string>& same = *hit;
-        const bool exact = std::find(same.begin(), same.end(), p) != same.end();
-        const std::string& take = exact ? p : same.front();
-        differs = differs || !exact;
-        found /= take;
     }
     if (!differs) return asked;
     if (CaseCheckOn()) {
-        const std::string& a = asked.native();
-        if (std::find(s.said.begin(), s.said.end(), a) == s.said.end()) {
-            s.said.push_back(a);
-            const std::string line = "CASEFOLD asked " + a + " opened " + found.native();
-            CaseCheckSay(line.c_str());
-        }
+        // CaseCheckSay deduplicates and calls the sink outside its lock.
+        const std::string line = "CASEFOLD asked " + asked.native() + " opened " + found.native();
+        CaseCheckSay(line.c_str());
     }
     return found;
 }
@@ -175,7 +174,6 @@ void CaseFoldForgetForTest() noexcept {
         State& s = Get();
         const std::lock_guard<std::mutex> hold(s.lock);
         s.folders.clear();
-        s.said.clear();
     } catch (...) {
     }
 }

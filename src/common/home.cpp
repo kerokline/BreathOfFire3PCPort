@@ -22,8 +22,6 @@
 namespace bof3x {
 namespace {
 
-constexpr std::uint32_t kMaxPath = 260;   // the limit this folder's paths were always read under
-
 // The system's own separator: a backslash on Windows, as these names were
 // always built, so every name below is the same there; a slash on POSIX, where
 // a backslash is a character of a name (docs/linux-round.md, C4).
@@ -33,7 +31,6 @@ bool IsDirectory(const std::wstring& path) { return bof3::os::IsDirectory(path.c
 
 bool IsFile(const std::wstring& path) { return bof3::os::IsFile(path.c_str()); }
 
-#if defined(__APPLE__)
 // A variable of the environment, whole however long; empty when unset.
 std::wstring EnvWhole(const wchar_t* name) {
     const std::uint32_t need = bof3::os::GetEnvW(name, nullptr, 0);
@@ -45,6 +42,7 @@ std::wstring EnvWhole(const wchar_t* name) {
     return v;
 }
 
+#if defined(__APPLE__)
 // The home on macOS after BOF3X_HOME (docs/macos-round.md seam 15, call 3):
 // the program is in bof3x.app, which is not a place to write, and a
 // downloaded app may run from a folder that cannot be written. So
@@ -74,12 +72,10 @@ std::wstring MacHome() {
 
 std::wstring HomeDir() {
     std::wstring home;
-    wchar_t env[kMaxPath];
-    const std::uint32_t n = bof3::os::GetEnvW(L"BOF3X_HOME", env, kMaxPath);
-    if (n > 0 && n < kMaxPath) {
+    if (const std::wstring env = EnvWhole(L"BOF3X_HOME"); !env.empty()) {
         std::error_code ec;
         const std::filesystem::path full = std::filesystem::absolute(std::filesystem::path(env), ec).lexically_normal();
-        home = ec ? std::wstring(env, n) : full.wstring();
+        home = ec ? env : full.wstring();
     } else {
 #if defined(__ANDROID__)
         // Not the folder of /proc/self/exe: that is the system's app_process64.
@@ -94,8 +90,25 @@ std::wstring HomeDir() {
         home = home.substr(0, home.find_last_of(L"\\/"));
 #endif
     }
+#if defined(_WIN32)
     while (home.size() > 3 && (home.back() == L'\\' || home.back() == L'/')) home.pop_back();
+#else
+    while (home.size() > 1 && home.back() == L'/') home.pop_back();
+#endif
     return home;
+}
+
+std::wstring WritableDir(const void* module_inside) {
+#if defined(__ANDROID__) || defined(__APPLE__)
+    (void)module_inside;
+    return HomeDir();
+#else
+    std::string self;
+    const bool ok = module_inside ? bof3::os::ModulePath(module_inside, &self) : bof3::os::ExecutablePath(&self);
+    if (!ok) return std::wstring();
+    const std::filesystem::path p = bof3::os::PathOfUtf8(self.c_str());
+    return p.empty() ? std::wstring() : p.parent_path().wstring();
+#endif
 }
 
 #if defined(__ANDROID__)

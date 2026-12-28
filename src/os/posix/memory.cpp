@@ -11,15 +11,17 @@
 
 #include <algorithm>
 #include <cstdio>
-#include <cstdlib>
 #include <cstring>
-#include <vector>
 #include <errno.h>
 #include <sys/mman.h>
 #include <unistd.h>
 #if defined(__APPLE__)
 #include <mach/mach.h>
 #include <mach/mach_vm.h>
+#endif
+
+#if !defined(MAP_FIXED_NOREPLACE) && !defined(__APPLE__)
+#define MAP_FIXED_NOREPLACE 0x100000   // Linux 4.17's value; an older kernel reads the flag as a hint (MapAt)
 #endif
 
 namespace bof3::os {
@@ -115,6 +117,19 @@ void* MapAt(void* at, std::size_t size, int prot, int extra) {
 }
 #endif
 
+// The whole pages [at, at + size) touches, as VirtualProtect takes a range:
+// mprotect wants a page-aligned start (EINVAL otherwise), and a caller that
+// changes one word's page - bind.cpp's import thunks, 16 bytes apart; a
+// slot's 4 bytes - names the word, not the page (wave B, B1: measured, the
+// first thunk past the page's start failed with EINVAL).
+void PageSpan(void* at, std::size_t size, void** lo, std::size_t* bytes) {
+    const std::uintptr_t page = PageSize();
+    const auto a = reinterpret_cast<std::uintptr_t>(at);
+    const std::uintptr_t first = a & ~(page - 1), end = (a + size + page - 1) & ~(page - 1);
+    *lo = reinterpret_cast<void*>(first);
+    *bytes = end - first;
+}
+
 }  // namespace
 
 void* MemReserve(void* at, std::size_t size) { return MapAt(at, size, PROT_NONE, MAP_NORESERVE); }
@@ -132,19 +147,6 @@ bool MemDecommit(void* at, std::size_t size) {
 }
 
 bool MemRelease(void* base, std::size_t size) { return munmap(base, size) == 0; }
-
-// The whole pages [at, at + size) touches, as VirtualProtect takes a range:
-// mprotect wants a page-aligned start (EINVAL otherwise), and a caller that
-// changes one word's page - bind.cpp's import thunks, 16 bytes apart; a
-// slot's 4 bytes - names the word, not the page (wave B, B1: measured, the
-// first thunk past the page's start failed with EINVAL).
-void PageSpan(void* at, std::size_t size, void** lo, std::size_t* bytes) {
-    const std::uintptr_t page = PageSize();
-    const auto a = reinterpret_cast<std::uintptr_t>(at);
-    const std::uintptr_t first = a & ~(page - 1), end = (a + size + page - 1) & ~(page - 1);
-    *lo = reinterpret_cast<void*>(first);
-    *bytes = end - first;
-}
 
 bool MemProtect(void* at, std::size_t size, Prot prot, ProtSave* saved) {
     if (saved) {
@@ -221,7 +223,9 @@ bool MemQuery(const void* at, MemInfo* out) {
     // address space when no region lies above (KERN_INVALID_ADDRESS).
     out->base = addr & ~(page - 1);
     out->alloc_base = 0;
-    out->size = kr == KERN_SUCCESS ? static_cast<std::size_t>(lo - out->base) : ~static_cast<std::size_t>(0) - out->base + 1;
+    out->size = kr == KERN_SUCCESS ? static_cast<std::size_t>(lo - out->base)
+                : out->base == 0   ? ~static_cast<std::size_t>(0)
+                                   : ~static_cast<std::size_t>(0) - out->base + 1;
     out->state = MemState::Free;
     out->readable = out->writable = out->executable = out->guard = out->is_private = false;
     return true;
@@ -255,7 +259,7 @@ bool MemQuery(const void* at, MemInfo* out) {
             out->executable = x;
             out->guard = false;
             const char* name = line + used;
-            out->is_private = inode == 0 && (*name == '\n' || *name == 0 || *name == '[');
+            out->is_private = perms[3] == 'p' && inode == 0 && (*name == '\n' || *name == 0 || *name == '[');
             found = true;
         } else {
             out->base = std::max<std::uintptr_t>(prev_end, addr & ~(page - 1));
@@ -270,7 +274,8 @@ bool MemQuery(const void* at, MemInfo* out) {
     if (!found && !free_run) {   // past the last mapping
         out->base = std::max<std::uintptr_t>(prev_end, addr & ~(page - 1));
         out->alloc_base = 0;
-        out->size = ~static_cast<std::size_t>(0) - out->base + 1;   // to the end of the address space
+        out->size = out->base == 0 ? ~static_cast<std::size_t>(0)
+                                   : ~static_cast<std::size_t>(0) - out->base + 1;   // to the end of the address space
         out->state = MemState::Free;
         out->readable = out->writable = out->executable = out->guard = out->is_private = false;
     }

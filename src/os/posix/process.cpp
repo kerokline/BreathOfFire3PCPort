@@ -74,6 +74,46 @@ void WriteAll(int fd, const void* p, std::size_t n) {
     }
 }
 
+struct ChildArgs {
+    std::string program;
+    std::string directory;
+    std::vector<std::string> argv_s;
+    std::vector<std::string> envp_s;
+    std::vector<char*> argv;
+    std::vector<char*> envp;
+    char* const* env = nullptr;
+};
+
+int BuildChildArgs(const ChildSpec& spec, char** environment, ChildArgs* out) noexcept {
+    try {
+        out->program = Native(spec.program);
+        out->directory = spec.directory.empty() ? std::string() : Native(spec.directory);
+        if (out->program.empty()) return ENOENT;
+        out->argv_s.push_back(out->program);
+        for (const std::wstring& a : spec.args) out->argv_s.push_back(ToUtf8(a.c_str()));
+        if (!spec.env.empty()) {
+            for (char** e = environment; e && *e; ++e) out->envp_s.emplace_back(*e);
+            for (const auto& [wname, wvalue] : spec.env) {
+                const std::string name = ToUtf8(wname.c_str()), value = ToUtf8(wvalue.c_str());
+                for (std::size_t i = 0; i < out->envp_s.size();)
+                    if (out->envp_s[i].compare(0, name.size() + 1, name + "=") == 0)
+                        out->envp_s.erase(out->envp_s.begin() + static_cast<std::ptrdiff_t>(i));
+                    else
+                        ++i;
+                if (!value.empty()) out->envp_s.push_back(name + "=" + value);
+            }
+        }
+        for (std::string& s : out->argv_s) out->argv.push_back(s.data());
+        out->argv.push_back(nullptr);
+        for (std::string& s : out->envp_s) out->envp.push_back(s.data());
+        out->envp.push_back(nullptr);
+        out->env = spec.env.empty() ? environment : out->envp.data();
+        return 0;
+    } catch (...) {
+        return ENOMEM;
+    }
+}
+
 }  // namespace
 
 #if defined(__APPLE__)
@@ -118,39 +158,8 @@ bool ChildStart(const ChildSpec& spec, Child* child, std::uint32_t* error) noexc
     };
     *child = Child{};
     if (spec.suspended) return fail(EINVAL);   // no suspended start on POSIX (os/process.h)
-    std::string program, directory;
-    std::vector<std::string> argv_s, envp_s;
-    char** const environment = *_NSGetEnviron();
-    try {
-        program = Native(spec.program);
-        directory = spec.directory.empty() ? std::string() : Native(spec.directory);
-        if (program.empty()) return fail(ENOENT);
-        argv_s.push_back(program);
-        for (const std::wstring& a : spec.args) argv_s.push_back(ToUtf8(a.c_str()));
-        if (!spec.env.empty()) {
-            for (char** e = environment; e && *e; ++e) envp_s.emplace_back(*e);
-            for (const auto& [wname, wvalue] : spec.env) {
-                const std::string name = ToUtf8(wname.c_str()), value = ToUtf8(wvalue.c_str());
-                for (std::size_t i = 0; i < envp_s.size();)
-                    if (envp_s[i].compare(0, name.size() + 1, name + "=") == 0)
-                        envp_s.erase(envp_s.begin() + static_cast<std::ptrdiff_t>(i));
-                    else ++i;
-                if (!value.empty()) envp_s.push_back(name + "=" + value);
-            }
-        }
-    } catch (...) {
-        return fail(ENOMEM);
-    }
-    std::vector<char*> argv, envp;
-    try {
-        for (std::string& s : argv_s) argv.push_back(s.data());
-        argv.push_back(nullptr);
-        for (std::string& s : envp_s) envp.push_back(s.data());
-        envp.push_back(nullptr);
-    } catch (...) {
-        return fail(ENOMEM);
-    }
-    char* const* const env = spec.env.empty() ? environment : envp.data();
+    ChildArgs args;
+    if (const int err = BuildChildArgs(spec, *_NSGetEnviron(), &args); err != 0) return fail(err);
 
     int out[2] = {-1, -1}, in[2] = {-1, -1};
     const bool input = spec.capture && !spec.input.empty();
@@ -190,10 +199,10 @@ bool ChildStart(const ChildSpec& spec, Child* child, std::uint32_t* error) noexc
         if (e == 0) e = posix_spawn_file_actions_adddup2(&actions, out[1], 2);
     }
     // macOS 10.15 and later (from memory); the least version is 15.
-    if (e == 0 && !directory.empty()) e = posix_spawn_file_actions_addchdir_np(&actions, directory.c_str());
+    if (e == 0 && !args.directory.empty()) e = posix_spawn_file_actions_addchdir_np(&actions, args.directory.c_str());
     if (e == 0 && spec.fixed_address) e = posix_spawnattr_setflags(&attr, kSpawnDisableAslr);
     pid_t pid = -1;
-    if (e == 0) e = posix_spawn(&pid, program.c_str(), &actions, &attr, argv.data(), env);
+    if (e == 0) e = posix_spawn(&pid, args.program.c_str(), &actions, &attr, args.argv.data(), args.env);
     posix_spawnattr_destroy(&attr);
     posix_spawn_file_actions_destroy(&actions);
     if (e != 0) {
@@ -221,38 +230,8 @@ bool ChildStart(const ChildSpec& spec, Child* child, std::uint32_t* error) noexc
     if (spec.suspended) return fail(EINVAL);   // no suspended start on POSIX (os/process.h)
     // Everything the child needs is made before the fork: after it, only
     // calls that are safe in a child of a threaded process.
-    std::string program, directory;
-    std::vector<std::string> argv_s, envp_s;
-    try {
-        program = Native(spec.program);
-        directory = spec.directory.empty() ? std::string() : Native(spec.directory);
-        if (program.empty()) return fail(ENOENT);
-        argv_s.push_back(program);
-        for (const std::wstring& a : spec.args) argv_s.push_back(ToUtf8(a.c_str()));
-        if (!spec.env.empty()) {
-            for (char** e = environ; e && *e; ++e) envp_s.emplace_back(*e);
-            for (const auto& [wname, wvalue] : spec.env) {
-                const std::string name = ToUtf8(wname.c_str()), value = ToUtf8(wvalue.c_str());
-                for (std::size_t i = 0; i < envp_s.size();)
-                    if (envp_s[i].compare(0, name.size() + 1, name + "=") == 0)
-                        envp_s.erase(envp_s.begin() + static_cast<std::ptrdiff_t>(i));
-                    else ++i;
-                if (!value.empty()) envp_s.push_back(name + "=" + value);
-            }
-        }
-    } catch (...) {
-        return fail(ENOMEM);
-    }
-    std::vector<char*> argv, envp;
-    try {
-        for (std::string& s : argv_s) argv.push_back(s.data());
-        argv.push_back(nullptr);
-        for (std::string& s : envp_s) envp.push_back(s.data());
-        envp.push_back(nullptr);
-    } catch (...) {
-        return fail(ENOMEM);
-    }
-    char* const* const env = spec.env.empty() ? environ : envp.data();
+    ChildArgs args;
+    if (const int err = BuildChildArgs(spec, environ, &args); err != 0) return fail(err);
 
     int out[2] = {-1, -1}, report[2] = {-1, -1}, in[2] = {-1, -1};
     const bool input = spec.capture && !spec.input.empty();
@@ -285,9 +264,9 @@ bool ChildStart(const ChildSpec& spec, Child* child, std::uint32_t* error) noexc
             if ((nul != -1 && dup2(nul, 0) < 0) || (input && dup2(in[0], 0) < 0) || dup2(out[1], 1) < 0 || dup2(out[1], 2) < 0)
                 e = errno;
         }
-        if (!e && !directory.empty() && chdir(directory.c_str()) != 0) e = errno;
+        if (!e && !args.directory.empty() && chdir(args.directory.c_str()) != 0) e = errno;
         if (!e) {
-            execve(program.c_str(), argv.data(), env);
+            execve(args.program.c_str(), args.argv.data(), args.env);
             e = errno;
         }
         WriteAll(report[1], &e, sizeof e);
@@ -534,7 +513,7 @@ constexpr short kSpawnSetExec = POSIX_SPAWN_SETEXEC;
 // new image measures, never the flag's promise: still slid after that one
 // second start, Refused with `error` 0, and quicksaves load by name.
 LoadAddress FixLoadAddress(char** argv, std::uint32_t* error) noexcept {
-    *error = 0;
+    if (error) *error = 0;
     const bool again = std::getenv(kFixedBaseExec) != nullptr;
     if (again) unsetenv(kFixedBaseExec);
     if (_dyld_get_image_vmaddr_slide(0) == 0) return LoadAddress::Fixed;
@@ -543,13 +522,13 @@ LoadAddress FixLoadAddress(char** argv, std::uint32_t* error) noexcept {
     char path[4096];
     std::uint32_t size = sizeof path;
     if (_NSGetExecutablePath(path, &size) != 0) {
-        *error = ENAMETOOLONG;
+        if (error) *error = ENAMETOOLONG;
         return LoadAddress::Refused;
     }
     posix_spawnattr_t attr;
     int e = posix_spawnattr_init(&attr);
     if (e != 0) {
-        *error = static_cast<std::uint32_t>(e);
+        if (error) *error = static_cast<std::uint32_t>(e);
         return LoadAddress::Refused;
     }
     e = posix_spawnattr_setflags(&attr, static_cast<short>(kSpawnSetExec | kSpawnDisableAslr));
@@ -559,7 +538,7 @@ LoadAddress FixLoadAddress(char** argv, std::uint32_t* error) noexcept {
         e = posix_spawn(&pid, path, nullptr, &attr, argv, *_NSGetEnviron());   // returns only when it did not happen
     }
     posix_spawnattr_destroy(&attr);
-    *error = static_cast<std::uint32_t>(e);   // the second start did not happen: as we were
+    if (error) *error = static_cast<std::uint32_t>(e);   // the second start did not happen: as we were
     unsetenv(kFixedBaseExec);
     return LoadAddress::Refused;
 }
@@ -571,24 +550,26 @@ constexpr const char* kFixedBaseExec = "BOF3X_FIXED_BASE_EXEC";
 }  // namespace
 
 LoadAddress FixLoadAddress(char** argv, std::uint32_t* error) noexcept {
-    *error = 0;
+    if (error) *error = 0;
+    errno = 0;
     const int now = personality(0xFFFFFFFF);   // a query: the persona is not changed
     const bool again = std::getenv(kFixedBaseExec) != nullptr;
     if (again) unsetenv(kFixedBaseExec);
     if (now == -1) {
-        *error = static_cast<std::uint32_t>(errno);
+        if (error) *error = static_cast<std::uint32_t>(errno);
         return LoadAddress::Refused;
     }
     if (now & ADDR_NO_RANDOMIZE) return LoadAddress::Fixed;
     if (again) return LoadAddress::Refused;   // executed once already and still random: no second try
+    errno = 0;
     if (personality(now | ADDR_NO_RANDOMIZE) == -1 ||
         !(personality(0xFFFFFFFF) & ADDR_NO_RANDOMIZE)) {
-        *error = static_cast<std::uint32_t>(errno);
+        if (error) *error = static_cast<std::uint32_t>(errno);
         personality(now);
         return LoadAddress::Refused;
     }
     if (setenv(kFixedBaseExec, "1", 1) == 0) execv("/proc/self/exe", argv);
-    *error = static_cast<std::uint32_t>(errno);   // the exec did not happen: as we were
+    if (error) *error = static_cast<std::uint32_t>(errno);   // the exec did not happen: as we were
     unsetenv(kFixedBaseExec);
     personality(now);
     return LoadAddress::Refused;

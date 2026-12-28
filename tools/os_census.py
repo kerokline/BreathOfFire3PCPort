@@ -460,10 +460,10 @@ POSIX_HEADERS = {
     'unistd.h', 'fcntl.h', 'dlfcn.h', 'pthread.h', 'signal.h', 'ucontext.h', 'semaphore.h', 'link.h', 'poll.h',
     'dirent.h', 'termios.h', 'sched.h', 'execinfo.h', 'elf.h', 'spawn.h', 'pwd.h', 'grp.h', 'glob.h', 'syslog.h',
     'netdb.h', 'mntent.h', 'libgen.h', 'fnmatch.h', 'wordexp.h', 'utime.h', 'ftw.h', 'aio.h', 'mqueue.h',
-    'crt_externs.h',
+    'crt_externs.h', 'jni.h',
 }
 POSIX_HEADER_PREFIXES = ('sys/', 'linux/', 'asm/', 'bits/', 'X11/', 'wayland-', 'alsa/', 'pulse/', 'pipewire/',
-                         'mach/', 'mach-o/')
+                         'mach/', 'mach-o/', 'android/')
 HEADERS_WAITING = {
     'src/game/platform/d_input.cpp': ({'dinput.h'}, 'DirectInput, under #ifdef _WIN32'),
     'src/game/platform/rdata_consts.cpp': ({'dinput.h'}, "DirectInput's constants, under #ifdef _WIN32"),
@@ -476,6 +476,7 @@ HEADERS_WAITING = {
     'src/hook/host_win32.cpp': ({'windows.h'}, 'W: linux_tree.py WINDOWS_ONLY'),
     'src/hook/crash_win32.cpp': ({'windows.h', 'dbghelp.h'}, 'W: linux_tree.py WINDOWS_ONLY'),
     'src/hook/stackwatch_win32.cpp': ({'windows.h', 'tlhelp32.h'}, 'W: linux_tree.py WINDOWS_ONLY'),
+    'src/hook/android_start.cpp': ({'jni.h'}, "Android's one-process start (SDL's activity, JNI)"),
     'src/hook/crash_posix.cpp': ({'dlfcn.h', 'fcntl.h', 'link.h', 'semaphore.h', 'signal.h', 'sys/uio.h',
                                   'ucontext.h', 'unistd.h'}, "the fault catcher's POSIX half (crash_win32.cpp's counterpart)"),
     'src/hook/crash_darwin.h': ({'mach-o/dyld.h', 'mach-o/loader.h', 'mach/mach.h', 'mach/mach_vm.h'},

@@ -8,11 +8,11 @@
 // they make system calls only: no allocation, no C++ library object, nothing
 // that logs. The caller keeps the answer and reports it once the log is open.
 //
-// Part of the operating-system seam (docs/linux-round.md, LB1). The backend is
-// posix/addr_window.cpp; Windows' (VirtualAlloc2 with a 4 GB alignment, the
-// window probe's form: docs/platform-probes.md 6.1) is the Windows start-up's
-// to write. This library is compiled without BOF3X_BASED (the launcher links
-// it), so nothing here depends on the build being based.
+// Part of the operating-system seam (docs/linux-round.md, LB1). The backends
+// are posix/addr_window.cpp and win32/addr_window.cpp (VirtualAlloc2 with a
+// 4 GB alignment, the window probe's form: docs/platform-probes.md 6.1). This
+// library is compiled without BOF3X_BASED (the launcher links it), so nothing
+// here depends on the build being based.
 #pragma once
 
 #include <cstdint>
