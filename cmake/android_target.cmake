@@ -29,14 +29,8 @@ if(NOT ANDROID_PLATFORM_LEVEL OR ANDROID_PLATFORM_LEVEL LESS 26)
   message(FATAL_ERROR "The Android build's least version is API 26; ANDROID_PLATFORM is '${ANDROID_PLATFORM}'")
 endif()
 
-# SDL's version has one source: the GIT_TAG line of CMakeLists.txt's
-# FetchContent_Declare(SDL3 ...), which build.yml's caches read the same way.
-file(STRINGS "${CMAKE_CURRENT_LIST_DIR}/../CMakeLists.txt" _bof3x_sdl_tag_line REGEX "^  GIT_TAG release-[0-9.]+$")
-list(LENGTH _bof3x_sdl_tag_line _bof3x_sdl_tag_count)
-if(NOT _bof3x_sdl_tag_count EQUAL 1)
-  message(FATAL_ERROR "cmake/android_target.cmake: CMakeLists.txt has ${_bof3x_sdl_tag_count} lines '  GIT_TAG release-N.N.N', not one")
-endif()
-string(REGEX REPLACE "^  GIT_TAG " "" BOF3X_SDL_TAG "${_bof3x_sdl_tag_line}")
+# SDL's version has one source: cmake/deps_versions.cmake.
+include("${CMAKE_CURRENT_LIST_DIR}/deps_versions.cmake")
 
 # 16 KB pages: a device with 16 KB pages does not load a library whose LOAD
 # segments are aligned to less (tools/platform_probe/android_build.sh links
@@ -89,7 +83,7 @@ file(STRINGS "${SDL3_SOURCE_DIR}/include/SDL3/SDL_version.h" _bof3x_sdl_version_
 string(REGEX REPLACE "[^0-9]*([0-9]+)[^0-9]+([0-9]+)[^0-9]+([0-9]+).*" "release-\\1.\\2.\\3" _bof3x_sdl_have
        "${_bof3x_sdl_version_lines}")
 if(NOT _bof3x_sdl_have STREQUAL BOF3X_SDL_TAG)
-  message(FATAL_ERROR "The SDL tree at ${SDL3_SOURCE_DIR} is ${_bof3x_sdl_have}; CMakeLists.txt pins ${BOF3X_SDL_TAG}")
+  message(FATAL_ERROR "The SDL tree at ${SDL3_SOURCE_DIR} is ${_bof3x_sdl_have}; cmake/deps_versions.cmake pins ${BOF3X_SDL_TAG}")
 endif()
 message(STATUS "bof3x Android: ${ANDROID_ABI}, API ${ANDROID_PLATFORM_LEVEL}, SDL ${BOF3X_SDL_TAG} from ${SDL3_SOURCE_DIR}")
 

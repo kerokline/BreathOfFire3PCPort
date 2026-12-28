@@ -129,10 +129,9 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_SOURCE_D
 target_compile_options(bof3x_os PRIVATE ${BOF3X_MACOS_COMPILE_OPTIONS})
 target_compile_definitions(bof3x_os PRIVATE BOF3X_OS_SDL)
 target_link_libraries(bof3x_os PRIVATE ${BOF3X_SDL})
-file(GLOB _macos_media CONFIGURE_DEPENDS RELATIVE "${CMAKE_SOURCE_DIR}" "${CMAKE_SOURCE_DIR}/src/media/*.cpp")
-add_library(bof3x_media STATIC ${_macos_media})
-target_include_directories(bof3x_media PRIVATE src)
+include(cmake/media_target.cmake)
 target_compile_options(bof3x_media PRIVATE ${BOF3X_MACOS_COMPILE_OPTIONS})
+target_compile_options(bof3x_overlay_text PRIVATE ${BOF3X_MACOS_COMPILE_OPTIONS})
 
 # --- bof3x, the game ------------------------------------------------------------------
 # A program (a Mach-O executable), as Linux's ELF is: M1-h's road B (the start
@@ -153,7 +152,7 @@ target_sources(bof3x PRIVATE src/common/home.cpp)
 # No link option of Linux's: -pie (the default), --error-limit=0 (ld64 names every
 # undefined symbol already, from memory), -z separate-code (ELF), RUNPATH and the
 # copy of libSDL3.so.0 (SDL is static here, and nothing else is shared).
-target_link_libraries(bof3x PRIVATE bof3x_media ${BOF3X_SDL} bof3x_os
+target_link_libraries(bof3x PRIVATE bof3x_project_flags bof3x_media ${BOF3X_SDL} bof3x_os
   rl_achievements    # IDEAS I76: Recomp Achievements (cmake/rl_achievements.cmake); built on the runner (M0-b)
   bof3x_overlay_text)   # the notices' text (cmake/overlay_text.cmake)
 
@@ -172,7 +171,7 @@ target_compile_options(bof3x_launcher PRIVATE ${BOF3X_MACOS_COMPILE_OPTIONS})
 # BOF3X_D3D11=0: the launcher asks DXVK nothing and greys the entry (gpu_probe.cpp).
 target_compile_definitions(bof3x_launcher PRIVATE ${BOF3X_D3D11_DEFINE})
 set_target_properties(bof3x_launcher PROPERTIES OUTPUT_NAME "bof3x-launcher")
-target_link_libraries(bof3x_launcher PRIVATE bof3x_imgui ${BOF3X_SDL} bof3x_os)
+target_link_libraries(bof3x_launcher PRIVATE bof3x_project_flags bof3x_imgui ${BOF3X_SDL} bof3x_os)
 # The Jukebox's names and the save editor's beside it (stage P5), as on Linux.
 # In bof3x.app they go to Contents/Resources (M3-k), where the launcher looks
 # for them in a bundle (tool_run.cpp, LauncherDataDir).
@@ -207,7 +206,7 @@ endforeach()
 # the same file with SDL alone, for the machines with no Mac build.
 add_executable(bof3x_gpu_probe tools/platform_probe/gpu_probe.cpp)
 target_include_directories(bof3x_gpu_probe PRIVATE src)
-target_link_libraries(bof3x_gpu_probe PRIVATE SDL3::SDL3-static)
+target_link_libraries(bof3x_gpu_probe PRIVATE bof3x_project_flags SDL3::SDL3-static)
 set_target_properties(bof3x_gpu_probe PROPERTIES OUTPUT_NAME "gpu_probe")
 
 # What wave M0 builds: SDL, Dear ImGui over it, the generated headers, the probe.

@@ -860,7 +860,9 @@ extern "C" __declspec(dllexport) int __cdecl Engine_Main(void* hinstance, const 
         TerminateProcess(GetCurrentProcess(), 0);
     }
     if (EnvSet("BOF3X_ICON_VRAM")) Log("DIV-0095    icon: BOF3X_ICON_VRAM is a self-test switch (BOF3X_SELFTEST_ONLY); ignored");
+#if defined(__i386__)
     CallTrace_Start(module);   // refused above when asked for; a no-op here otherwise
+#endif
     WavDump_Start();   // BOF3X_WAV_DIR: after BindSlots filled 0x5C4014, before the latch (wav_dump.h)
     InputScript_Start();
     GapWatch_Start(module);   // BOF3X_GAPWATCH: after the recipe has read its addresses (gapwatch.h)

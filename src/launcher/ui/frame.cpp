@@ -31,7 +31,7 @@ const char* const kTabNames[kFrameTabs] = {"settings", "controls", "music", "gam
 // A tab's pages, as config_dialog.cpp's kSubPages: a tab with more than one
 // shows a sub-tab button for each `label`; a sub-tab with more than one page
 // shows a third row of buttons, one for each `sheet`. `body` draws the page
-// (launcher/ui/pages.h); null: the page is not in this launcher yet.
+// (launcher/ui/pages.h).
 struct SubPage {
     int tab;
     const char* label;
@@ -132,7 +132,6 @@ FrameAsk Configure(FrameState& state, Pages& pages) {
         AreaBegin("##satpixie", kMargin, kTabsY, kPictureW - 2 * kMargin, kPictureH - kTabsY - kBottom);
         SatpixiePage(pages);
         AreaEnd();
-        if (Pressed(Press::kBack)) pages.satpixie_open = false;
         return FrameAsk::kNone;
     }
     // The RetroAchievements account, from Achievements' Configure...: the same
@@ -141,7 +140,6 @@ FrameAsk Configure(FrameState& state, Pages& pages) {
         AreaBegin("##retro", kMargin, kTabsY, kPictureW - 2 * kMargin, kPictureH - kTabsY - kBottom);
         RetroAccountPage(pages);
         AreaEnd();
-        if (Pressed(Press::kBack)) pages.retro_open = false;
         return FrameAsk::kNone;
     }
     // The bind capture, from a Controls cell or a triggered cheat's (the
@@ -264,8 +262,7 @@ FrameAsk Configure(FrameState& state, Pages& pages) {
     if (shown) {
         const float top = shown->sheet ? kSheetPageY : shown->label ? kSubPageY : kPageY;
         AreaBegin("##page", kMargin, top, kPictureW - 2 * kMargin, kPictureH - top - kBottom);
-        if (shown->body) shown->body(pages);
-        else PageNotYet();
+        shown->body(pages);
         AreaEnd();
     }
     return Pressed(Press::kStart) ? FrameAsk::kPlay : FrameAsk::kNone;

@@ -3071,10 +3071,10 @@ site	src/game/field/field_6.cpp	2395	width_if	asm_pair	live	Scenario_CallB	#if d
 site	src/game/field/field_6.cpp	2399	asm	other	live	movl	movl	asm("movl " BOF3_SYM(Bof3_ImageMove) ", %%edx\n\t"
 site	src/game/field/field_6.cpp	2416	asm	other	live	(empty)	-	asm(BOF3_SCENARIO_IMAGE
 site	src/game/field/field_6.cpp	2428	asm	other	live	(empty)	-	asm(BOF3_A64_SCENARIO_CALL
-site	src/game/field/field_7.cpp	180	low32	image	live	Cond_Flags	Low32	const std::uint32_t kCondFlags = Low32(Cond_Flags);
-site	src/game/field/field_7.cpp	581	low32	image_local	live	out	Low32	Msgbox_Base = Low32(out);
-site	src/game/field/field_7.cpp	582	low32	image_local	live	out	Low32	MenuWindows_ListText = Low32(out);
-site	src/game/field/field_7.cpp	598	fmt_place	word	live	static_cast<unsigned>(TownWarp_Visited)	%08X	bof3::Log("DIV-0225 TownWarp: the menu opens in area %u (visited 0x%08X)", static_cast<unsigned>(Game_AreaNumber),
+site	src/game/field/field_7.cpp	185	low32	image	live	Cond_Flags	Low32	const std::uint32_t kCondFlags = Low32(Cond_Flags);
+site	src/game/field/field_7.cpp	586	low32	image_local	live	out	Low32	Msgbox_Base = Low32(out);
+site	src/game/field/field_7.cpp	587	low32	image_local	live	out	Low32	MenuWindows_ListText = Low32(out);
+site	src/game/field/field_7.cpp	603	fmt_place	word	live	static_cast<unsigned>(TownWarp_Visited)	%08X	bof3::Log("DIV-0225 TownWarp: the menu opens in area %u (visited 0x%08X)", static_cast<unsigned>(Game_AreaNumber),
 site	src/game/field/field_ability_2.cpp	137	low32	helper_def	live	p	Low32	U AddrOf(const void* p) { return Low32(p); }
 site	src/game/field/field_ability_2.cpp	524	low32	helper_def	live	p	Low32	U Key(const void* p) { return Low32(p); }
 site	src/game/field/field_ability_2.cpp	536	narrow_call	image_local	live	table	Key	who, byte, index, entries, (unsigned)Key(table));
@@ -6742,7 +6742,8 @@ site	src/hook/detour.cpp	396	width_if	logic	live	CloneOriginal	#if defined(__i38
 site	src/hook/detour.h	92	low32	unread	live	ours	Low32	return PatchBytes(name, Low32(ours), expected, replacement, count);
 site	src/hook/detour.h	150	width_if	logic	live	CloneOriginal	#if !defined(__i386__)	#if !defined(__i386__)
 site	src/hook/dllmain.cpp	81	width_if	logic	live	DllMain	#if defined(__i386__)	#if defined(__i386__)
-site	src/hook/dllmain.cpp	102	width_if	logic	live	if	#if defined(__i386__)	#if defined(__i386__)
+site	src/hook/dllmain.cpp	88	width_if	logic	live	DllMain	#if defined(__i386__)	#if defined(__i386__)
+site	src/hook/dllmain.cpp	104	width_if	logic	live	if	#if defined(__i386__)	#if defined(__i386__)
 site	src/hook/draw_order.cpp	119	low32	image	live	SpriteCell_Table	Low32	const std::uint32_t rec = Low32(SpriteCell_Table) + (first + i) * 8u;
 site	src/hook/draw_order.cpp	144	low32	pool	live	draw_pool::Items()	Low32	const std::uint32_t items = Low32(draw_pool::Items());
 site	src/hook/draw_order.cpp	151	low32	image	live	MapView_CellItems	Low32	const std::uint32_t cell = Low32(MapView_CellItems) + c * 4u;
@@ -6750,10 +6751,10 @@ site	src/hook/draw_order.cpp	172	fmt_place	word	live	t->texture	%08X	std::snprin
 site	src/hook/draw_order.cpp	176	fmt_place	word	live	t->b	%08X	std::snprintf(out, n, "sprite layer %u key %04X object %08X", t->layer, t->a, t->b);
 site	src/hook/draw_order.cpp	190	fmt_place	word	live	t->a	%08X	std::snprintf(out, n, "record layer %u object %08X", t->layer, t->a);
 site	src/hook/draw_order.cpp	193	fmt_place	word	live	t->caller	%08X	std::snprintf(out, n, "commit from %08X", t->caller);
-site	src/hook/draw_order.cpp	270	low32	pool	live	Gfx_PacketNext.Native()	Low32	const std::uint32_t next = Low32(Gfx_PacketNext.Native());
-site	src/hook/draw_order.cpp	278	low32	pool	live	ot	Low32	const std::uint32_t env = Low32(ot) - 7u * 4u;
-site	src/hook/draw_order.cpp	283	low32	pool	live	ot	Low32	std::uint32_t node = Low32(ot);
-site	src/hook/draw_order.cpp	313	fmt_place	word	live	b.x0	%08X	bof3::Log("draworder #%u slot %d code %02X box (%.1f, %.1f)-(%.1f, %.1f) at %08X: %s", index, slot,
+site	src/hook/draw_order.cpp	262	low32	pool	live	Gfx_PacketNext.Native()	Low32	const std::uint32_t next = Low32(Gfx_PacketNext.Native());
+site	src/hook/draw_order.cpp	270	low32	pool	live	ot	Low32	const std::uint32_t env = Low32(ot) - 7u * 4u;
+site	src/hook/draw_order.cpp	275	low32	pool	live	ot	Low32	std::uint32_t node = Low32(ot);
+site	src/hook/draw_order.cpp	305	fmt_place	word	live	b.x0	%08X	bof3::Log("draworder #%u slot %d code %02X box (%.1f, %.1f)-(%.1f, %.1f) at %08X: %s", index, slot,
 site	src/hook/exe_file.cpp	91	long	l	live	long	-	if (!g_exe || offset > 0x7FFFFFFFu || std::fseek(g_exe, static_cast<long>(offset), SEEK_SET) != 0 ||
 site	src/hook/exe_file.cpp	104	fmt_place	word	live	(unsigned)va	%08X	if (!IsExeHost()) Fatal("ExeFile_Read(0x%08X) in the hosted build: Capcom's image is mapped, read it there", (unsigned)va);
 site	src/hook/exe_file.cpp	105	fmt_place	word	live	(unsigned)va	%08X	if (!exe_file::IsOpen()) Fatal("ExeFile_Read(0x%08X): there is no BOF3.exe (ask ExeFile_Present first)", (unsigned)va);
@@ -6870,7 +6871,8 @@ site	src/hook/exe_host.cpp	790	ptr_overlay	unread	live	p	EngineRun	auto* run = s
 site	src/hook/exe_host.cpp	800	fmt_place	word	live	(unsigned)window_layout::kStack.hi	%08X	Fatal("start-up: the switch onto the main thread's placed stack, words 0x%08X..0x%08X in the window, failed "
 site	src/hook/exe_host.cpp	800	fmt_place	word	live	(unsigned)window_layout::kStack.lo	%08X	Fatal("start-up: the switch onto the main thread's placed stack, words 0x%08X..0x%08X in the window, failed "
 site	src/hook/exe_host.cpp	827	fmt_place	pointer	live	hinstance	%p	Log("Engine_Main: hinstance %p, show %d, on thread %lu", hinstance, show, GetCurrentThreadId());
-site	src/hook/exe_host.cpp	872	fmt_place	pointer	live	hinstance	%p	Log("Engine_Main: Game_WinMain(0x%p, null, \"%s\", %d) on the main thread", hinstance, line, show);
+site	src/hook/exe_host.cpp	863	width_if	logic	live	EngineMainOnWindow	#if defined(__i386__)	#if defined(__i386__)
+site	src/hook/exe_host.cpp	874	fmt_place	pointer	live	hinstance	%p	Log("Engine_Main: Game_WinMain(0x%p, null, \"%s\", %d) on the main thread", hinstance, line, show);
 site	src/hook/exe_host_posix.cpp	141	width_if	asm_pair	live	-	#if !defined(__x86_64__) && !defined(__aarch64__)	#if !defined(__x86_64__) && !defined(__aarch64__)
 site	src/hook/exe_host_posix.cpp	148	uintptr	-	live	std::uintptr_t	-	std::uintptr_t g_ownBase = 0;
 site	src/hook/exe_host_posix.cpp	149	uintptr	-	live	std::uintptr_t	-	std::uintptr_t g_window = 0;
@@ -12605,7 +12607,7 @@ file	src/hook/detour.cpp	live	uintptr	-	1
 file	src/hook/detour.cpp	live	width_if	logic	3
 file	src/hook/detour.h	live	low32	unread	1
 file	src/hook/detour.h	live	width_if	logic	1
-file	src/hook/dllmain.cpp	live	width_if	logic	2
+file	src/hook/dllmain.cpp	live	width_if	logic	3
 file	src/hook/draw_order.cpp	live	fmt_place	word	5
 file	src/hook/draw_order.cpp	live	low32	image	2
 file	src/hook/draw_order.cpp	live	low32	pool	4
@@ -12623,7 +12625,7 @@ file	src/hook/exe_host.cpp	live	ptr_overlay	unread	1
 file	src/hook/exe_host.cpp	live	uintptr	-	7
 file	src/hook/exe_host.cpp	live	valloc_addr	-	1
 file	src/hook/exe_host.cpp	live	widen	param	1
-file	src/hook/exe_host.cpp	live	width_if	logic	2
+file	src/hook/exe_host.cpp	live	width_if	logic	3
 file	src/hook/exe_host_posix.cpp	live	fmt_place	pointer	5
 file	src/hook/exe_host_posix.cpp	live	fmt_place	word	55
 file	src/hook/exe_host_posix.cpp	live	long	l	39
@@ -12809,8 +12811,8 @@ file	symbols.toml	live	ptr_member	ours_render	11
 file	symbols.toml	live	ptr_member	windows_function	14
 file	symbols.toml	live	ptr_member	windows_handle	3
 file	symbols.toml	live	ptr_member	windows_object	10
-#count sites	9808
-#count sites_live	6196
+#count sites	9810
+#count sites_live	6198
 #count sites_fuzz	3612
 #count fuzz_files	262
 #count narrow	371
@@ -13116,16 +13118,16 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count ptr_overlay_unread	34
 #count ptr_overlay_unread_live	34
 #count ptr_overlay_unread_live_files	13
-#count width_if	108
-#count width_if_live	108
+#count width_if	110
+#count width_if_live	110
 #count width_if_live_files	56
 #count width_if_fuzz	0
 #count width_if_fuzz_files	0
 #count width_if_asm_pair	25
 #count width_if_asm_pair_live	25
 #count width_if_asm_pair_live_files	18
-#count width_if_logic	83
-#count width_if_logic_live	83
+#count width_if_logic	85
+#count width_if_logic_live	85
 #count width_if_logic_live_files	44
 #count long_double	0
 #count long_double_live	0

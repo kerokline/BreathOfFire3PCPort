@@ -85,7 +85,9 @@ BOOL WINAPI DllMain(HINSTANCE module, DWORD reason, LPVOID) {
             bof3::LogClose();
             TerminateProcess(GetCurrentProcess(), 0);
         }
+#if defined(__i386__)
         bof3::CallTrace_Start(module);
+#endif
         bof3::WavDump_Start();   // BOF3X_WAV_DIR: before the latch is placed (wav_dump.h)
         bof3::InputScript_Start();
         bof3::GapWatch_Start(module);   // BOF3X_GAPWATCH: refused here, the exe host's alone (gapwatch.h)

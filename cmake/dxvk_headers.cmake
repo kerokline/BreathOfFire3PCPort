@@ -18,10 +18,11 @@
 # macros and inline functions) - the same headers, from the same MinGW-w64
 # source, that the Windows builds already compile against through
 # llvm-mingw. Nothing of either is vendored (docs/LICENSING.md section 4).
+include("${CMAKE_CURRENT_LIST_DIR}/deps_versions.cmake")
 include(FetchContent)
 FetchContent_Declare(dxvk
   GIT_REPOSITORY https://github.com/doitsujin/dxvk.git
-  GIT_TAG b1a1c99ab52b687cf950d62c88bc2fa316b41663   # v3.1.1
+  GIT_TAG ${BOF3X_DXVK_TAG}   # v3.1.1
   GIT_SUBMODULES include/native/directx
   # DXVK builds with meson; no CMake project of its is entered.
   SOURCE_SUBDIR no-cmake-project-here)
