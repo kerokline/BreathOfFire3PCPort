@@ -7,6 +7,7 @@
 // player's; nothing of it is in this file.
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
@@ -86,6 +87,7 @@ inline bool RenderBankHit(const Bank& bank, const BankHit& hit, Spu* spu, std::v
     std::int16_t piece[2 * kPiece];
     int frames = 0, quiet = 0;
     bool keyed_off = false;
+    stereo->reserve(static_cast<std::size_t>(hit.max_frames) * 2);
     while (frames < hit.max_frames) {
         if (!keyed_off && frames >= hit.held_frames) {
             spu->KeyOff(1);

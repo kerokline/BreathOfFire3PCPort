@@ -2,6 +2,7 @@
 
 #include <cstdlib>
 #include <cstring>
+#include <utility>
 
 #include "media/why.h"
 #include "media/xa_adpcm.h"
@@ -272,7 +273,11 @@ bool IsStr(const std::uint8_t* data, std::size_t size) {
 bool StrMovie::Open(const std::uint8_t* data, std::size_t size, char* why, std::size_t why_n) {
     frames_.clear();
     width_ = height_ = 0;
+    frame_seconds_ = 0;
     decoded_ = 0;
+    bits_.clear();
+    raw_.clear();
+    doubled_.clear();
     audio_rate_ = 0;
     audio_channels_ = 0;
     audio_.clear();
@@ -281,6 +286,11 @@ bool StrMovie::Open(const std::uint8_t* data, std::size_t size, char* why, std::
         return Fail(why, why_n, "STR: %zu bytes is not a whole number of 2352-byte sectors", size);
     }
     const std::size_t sectors = size / kSector;
+    std::vector<FrameRef> frames;
+    std::uint32_t width = 0, height = 0;
+    std::uint32_t audio_rate = 0;
+    unsigned audio_channels = 0;
+    std::vector<std::int16_t> audio;
     std::uint32_t last_frame = 0;
     bool have_frame = false;
     bool have_audio = false;
@@ -300,20 +310,26 @@ bool StrMovie::Open(const std::uint8_t* data, std::size_t size, char* why, std::
                 if (audio_coding & 0x30) {
                     return Fail(why, why_n, "STR: the audio (sector %zu) is coded 0x%02X: only four-bit is read", s, audio_coding);
                 }
-                audio_rate_ = (audio_coding & 0x04) ? 18900 : 37800;
-                audio_channels_ = (audio_coding & 1) ? 2 : 1;
+                audio_rate = (audio_coding & 0x04) ? 18900 : 37800;
+                audio_channels = (audio_coding & 1) ? 2 : 1;
+                std::size_t audio_sectors = 0;
+                for (std::size_t k = s; k < sectors; ++k) {
+                    const std::uint8_t* r = data + k * kSector;
+                    if ((r[18] & 0x04) && r[16] == audio_file && r[17] == audio_channel) ++audio_sectors;
+                }
+                audio.reserve(audio_sectors * 18 * kXaMonoSamples);
             } else if (raw[16] != audio_file || raw[17] != audio_channel) {
                 continue;   // another channel (the trailing mono one): not played
             }
             if (raw[19] != audio_coding) {
                 return Fail(why, why_n, "STR: the audio changes its coding (0x%02X, then 0x%02X at sector %zu)", audio_coding, raw[19], s);
             }
-            const bool stereo = audio_channels_ == 2;
+            const bool stereo = audio_channels == 2;
             for (int g = 0; g < 18; ++g) {
                 const std::size_t n = XaDecodeGroup(raw + kData + static_cast<std::size_t>(g) * kXaGroupBytes, stereo, hist, left, right);
                 for (std::size_t i = 0; i < n; ++i) {
-                    audio_.push_back(left[i]);
-                    if (stereo) audio_.push_back(right[i]);
+                    audio.push_back(left[i]);
+                    if (stereo) audio.push_back(right[i]);
                 }
             }
             continue;
@@ -326,13 +342,13 @@ bool StrMovie::Open(const std::uint8_t* data, std::size_t size, char* why, std::
         const std::uint32_t id = U16(h + 22), qscale = U16(h + 24), version = U16(h + 26);
         if (id != 0x3800) return Fail(why, why_n, "STR: sector %zu has id 0x%04X, only 0x3800 is read", s, id);
         if (version != 2) return Fail(why, why_n, "STR: sector %zu is version %u, only version 2 is read", s, version);
-        if (width_ == 0) {
+        if (width == 0) {
             if (w == 0 || ht == 0 || w > kMaxSide || ht > kMaxSide || w % 16 != 0 || ht % 16 != 0) {
                 return Fail(why, why_n, "STR: the picture is %u x %u: a multiple of 16, up to %u, is read", w, ht, kMaxSide);
             }
-            width_ = w;
-            height_ = ht;
-        } else if (w != width_ || ht != height_) {
+            width = w;
+            height = ht;
+        } else if (w != width || ht != height) {
             return Fail(why, why_n, "STR: sector %zu changes the picture size to %u x %u", s, w, ht);
         }
         if (count == 0 || count > kMaxChunks || chunk >= count) {
@@ -344,27 +360,33 @@ bool StrMovie::Open(const std::uint8_t* data, std::size_t size, char* why, std::
             f.used = used;
             f.qscale = qscale;
             for (std::uint32_t& x : f.sector) x = 0xFFFFFFFFu;
-            frames_.push_back(f);
+            frames.push_back(f);
             last_frame = frame;
             have_frame = true;
         }
-        FrameRef& f = frames_.back();
+        FrameRef& f = frames.back();
         if (count != f.chunks || f.sector[chunk] != 0xFFFFFFFFu) {
             return Fail(why, why_n, "STR: frame %u: sector %zu is chunk %u of %u, a repeat or another count", frame, s, chunk, count);
         }
         f.sector[chunk] = static_cast<std::uint32_t>(s);
     }
-    if (frames_.empty()) return Fail(why, why_n, "STR: no video sector (0x80010160) found");
-    for (std::size_t i = 0; i < frames_.size(); ++i) {
-        for (std::uint32_t c = 0; c < frames_[i].chunks; ++c) {
-            if (frames_[i].sector[c] == 0xFFFFFFFFu) return Fail(why, why_n, "STR: frame %zu lacks chunk %u of %u", i, c, frames_[i].chunks);
+    if (frames.empty()) return Fail(why, why_n, "STR: no video sector (0x80010160) found");
+    for (std::size_t i = 0; i < frames.size(); ++i) {
+        for (std::uint32_t c = 0; c < frames[i].chunks; ++c) {
+            if (frames[i].sector[c] == 0xFFFFFFFFu) return Fail(why, why_n, "STR: frame %zu lacks chunk %u of %u", i, c, frames[i].chunks);
         }
     }
-    if (audio_channels_ == 2 && audio_.size() % 2 != 0) std::abort();
+    if (audio_channels == 2 && audio.size() % 2 != 0) std::abort();
     if (!have_audio) {
-        audio_rate_ = 0;
-        audio_channels_ = 0;
+        audio_rate = 0;
+        audio_channels = 0;
     }
+    frames_ = std::move(frames);
+    width_ = width;
+    height_ = height;
+    audio_rate_ = audio_rate;
+    audio_channels_ = audio_channels;
+    audio_ = std::move(audio);
     frame_seconds_ = static_cast<double>(sectors) / (150.0 * static_cast<double>(frames_.size()));
     raw_.assign(static_cast<std::size_t>(width_) * height_, 0);
     doubled_.assign(static_cast<std::size_t>(width_) * height_ * 4, 0);

@@ -118,13 +118,11 @@ int __stdcall Create(void** decoder) {
     void* const block = Crt_malloc(sizeof(Decoder));
     if (!block) bof3::Fatal("DIV-0091: the game's heap has no %u bytes for a decoder", static_cast<unsigned>(sizeof(Decoder)));
     Decoder* d = new (block) Decoder();
-    std::memset(d, 0, sizeof *d);
     // The frame's place as the 32-bit word the game reads at +0x14: a word of
     // the window (design 9.2).
     d->frame = Low32(&d->frame_store);
 #else
     Decoder* d = new Decoder();
-    std::memset(d, 0, sizeof *d);
     // The frame's place as the 32-bit word the game reads at +0x14: the heap
     // lies below 4 GB on the 64-bit host by the executable's placement
     // (docs/x64-build-design.md 2, 5), and a block that does not is a Fatal,
@@ -233,6 +231,9 @@ void DecodeOnOwnStack(void* p) {
 }  // namespace
 
 int __stdcall Decode(void* decoder, void* out) {
+    // media::XaClip::Read uses < 128 B of stack; only minimp3 needs the 256 KB
+    // stack switch.
+    if (D(decoder)->clip != nullptr) return DecodeFrame(decoder, out);
     DecodeCall call = {decoder, out, 0};
     const bof3::os::OwnStackResult r = g_stack.Run(&DecodeOnOwnStack, &call);
     if (r != bof3::os::OwnStackResult::Done)
@@ -389,20 +390,23 @@ void DecodeAll(const Entries& e, const std::uint8_t* data, std::uint32_t size, s
     e.set_io(decoder, io);
     char name[0x20];
     std::snprintf(name, sizeof name, "%X@%X", size, Low32(data));
-    if (e.open(decoder, name, -1) != 0) return;
-    if (e.start(decoder) != 0) return;
+    if (e.open(decoder, name, -1) != 0 || e.start(decoder) != 0) {
+        e.destroy(decoder);
+        return;
+    }
     run->opened = true;
     run->uniform = true;
-    static unsigned char out[0x4000];
-    static unsigned char last[0x4000];
+    constexpr std::size_t kBufBytes = 0x4000;
+    std::vector<unsigned char> out(kBufBytes);
+    std::vector<unsigned char> last(kBufBytes, 0);
     for (;;) {
-        std::memset(out, 0xA5, sizeof out);  // a sentinel, so what the end-of-stream call writes is visible
-        const int result = e.decode(decoder, out);
+        std::memset(out.data(), 0xA5, kBufBytes);  // a sentinel, so what the end-of-stream call writes is visible
+        const int result = e.decode(decoder, out.data());
         const std::uint32_t bytes = FrameBytes(decoder);
         if (result == sound::kEndOfStream) {
             run->eos_bytes = bytes;
             std::uint32_t written = 0, zeros = 0, same = 0;
-            for (std::uint32_t i = 0; i < sizeof out; ++i) {
+            for (std::uint32_t i = 0; i < kBufBytes; ++i) {
                 if (out[i] != 0xA5) ++written;
                 if (out[i] == 0) ++zeros;
                 if (out[i] == last[i]) ++same;
@@ -412,28 +416,28 @@ void DecodeAll(const Entries& e, const std::uint8_t* data, std::uint32_t size, s
                                        : same >= run->frame_bytes ? "lastframe" : "other");
             break;
         }
-        std::memcpy(last, out, sizeof out);
+        std::memcpy(last.data(), out.data(), kBufBytes);
         if (result != 0) bof3::Fatal("DIV-0091 compare: Mp3_Decode returned %d at frame %u", result, run->frames);
-        if (bytes > sizeof out || (bytes & 3)) bof3::Fatal("DIV-0091 compare: a frame of %u bytes", bytes);
+        if (bytes > kBufBytes || (bytes & 3)) bof3::Fatal("DIV-0091 compare: a frame of %u bytes", bytes);
         if (run->frames == 0) run->frame_bytes = bytes;
         else if (bytes != run->frame_bytes) run->uniform = false;
         const std::size_t at = run->pcm.size();
         run->pcm.resize(at + bytes / 2);
-        std::memcpy(run->pcm.data() + at, out, bytes);
+        std::memcpy(run->pcm.data() + at, out.data(), bytes);
         ++run->frames;
     }
     run->replay_identical = true;
     if (e.seek(decoder, 0) != 0) bof3::Fatal("DIV-0091 compare: Mp3_Seek(0) failed");
     std::size_t at = 0;
     for (std::uint32_t i = 0; i < replay && i < run->frames; ++i) {
-        std::memset(out, 0, sizeof out);
-        const int result = e.decode(decoder, out);
+        std::memset(out.data(), 0, kBufBytes);
+        const int result = e.decode(decoder, out.data());
         const std::uint32_t bytes = FrameBytes(decoder);
         if (result != 0 || bytes != run->frame_bytes) {
             run->replay_identical = false;
             break;
         }
-        if (std::memcmp(run->pcm.data() + at, out, bytes) != 0) run->replay_identical = false;
+        if (std::memcmp(run->pcm.data() + at, out.data(), bytes) != 0) run->replay_identical = false;
         at += bytes / 2;
         ++run->replay_frames;
     }

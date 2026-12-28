@@ -329,7 +329,6 @@ void SetGains(Buffer* b) {
         // 5 ms, like the Play itself (BufPlay), not over a frame.
         b->slew_left = b->since_play >= b->slew ? b->slew : kSlewAttack;
     } else {
-        if (b->playing && b->slew != 0) MetaJump(b, b->mix_l, b->gain_l);
         b->mix_l = b->gain_l;
         b->mix_r = b->gain_r;
         b->slew_left = 0;

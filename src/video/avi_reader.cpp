@@ -12,7 +12,9 @@ U Le16(const std::uint8_t* p) { return p[0] | (U{p[1]} << 8); }
 U Le32(const std::uint8_t* p) { return p[0] | (U{p[1]} << 8) | (U{p[2]} << 16) | (U{p[3]} << 24); }
 bool Fcc(const std::uint8_t* p, const char* fcc) { return std::memcmp(p, fcc, 4) == 0; }
 
-void Fail(char* why, std::size_t why_n, const char* what) { std::snprintf(why, why_n, "%s", what); }
+void Fail(char* why, std::size_t why_n, const char* what) {
+    if (why != nullptr && why_n > 0) std::snprintf(why, why_n, "%s", what);
+}
 
 // A chunk header at `at`: its id, its size, and where its body begins. The
 // RIFF/LIST forms carry a list type as the body's first four bytes.
@@ -159,9 +161,9 @@ bool Parse(AviFile* avi, const std::uint8_t* data, std::size_t size, char* why, 
         Fail(why, why_n, "not a RIFF AVI file");
         return false;
     }
-    U riff_size = Le32(data + 4);
+    const std::size_t riff_size = static_cast<std::size_t>(Le32(data + 4));
     const std::uint8_t* end = data + size;
-    if (riff_size + 8 < size) end = data + riff_size + 8;   // a trailer past the RIFF is not the file's
+    if (riff_size < size - 8) end = data + riff_size + 8;   // a trailer past the RIFF is not the file's
     const std::uint8_t* movi = nullptr;
     const std::uint8_t* movi_end = nullptr;
     U streams_seen = 0;
