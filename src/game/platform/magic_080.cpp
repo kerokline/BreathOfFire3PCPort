@@ -11,7 +11,7 @@
 #include "bof3/symbols.gen.h"
 #include "common/asm_name.h"
 #include "common/cache_manifest.h"   // the install's kind (docs/exe-retire-round.md X1)
-#include "common/home.h"             // the F11 frames' folder on Android (SaveFrameBesideDll)
+#include "common/home.h"             // WritableDir: the F11 frames' folder (SaveFrameBesideDll)
 #include "common/strto32.h"
 #include "game/achievements/achievements.h"
 #include "game/cheats.h"
@@ -355,14 +355,7 @@ Callees g = kOriginals;
 // path's parent by std::filesystem: either separator), on Android in the home; a frame not written says why in the log.
 void SaveFrameBesideDll() {
     const unsigned frame = static_cast<unsigned>(Frame_Counter);
-    std::string self;
-    std::filesystem::path dir;
-#if defined(__ANDROID__) || defined(__APPLE__)   // libmain.so's folder is the app's library folder, which the app cannot write; bof3x.app is not written to (common/home.h)
-    dir = std::filesystem::path(bof3x::HomeDir());
-#else
-    if (bof3::os::ModulePath(reinterpret_cast<const void*>(&SaveFrameBesideDll), &self))
-        dir = bof3::os::PathOfUtf8(self.c_str()).parent_path();
-#endif
+    const std::filesystem::path dir(bof3x::WritableDir(reinterpret_cast<const void*>(&SaveFrameBesideDll)));
     wchar_t name[40]; std::swprintf(name, sizeof name / sizeof name[0], L"bof3x-frame-%u.bmp", frame);
     const std::wstring path = dir.empty() ? std::wstring() : (dir / name).wstring();
     bool ok = false;

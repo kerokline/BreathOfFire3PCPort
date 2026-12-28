@@ -5,15 +5,15 @@ site	asm-apple	src/game/core/mode_tasks.cpp	331	RunTask	asm		no_instruction	an e
 site	asm-apple	src/game/core/sound.cpp	634	Sound_StopMusic	asm		holds	BOF3_A64_TABLE_JUMP: x16 only, x0..x8, q0..q7 and sp untouched, so any argument count and any packing reach the target as the Apple-compiled caller put them; no x18 (the :lo12: spelling is seam 10)	__asm__ volatile(BOF3_A64_TABLE_JUMP(SoundRest_g) : : " "(offsetof(sound_rest::Callees, halt)));
 site	asm-apple	src/game/core/sound.cpp	647	Sound_ResumeAll	asm		holds	BOF3_A64_TABLE_JUMP: as Sound_StopMusic	__asm__ volatile(BOF3_A64_TABLE_JUMP(SoundRest_g) : : " "(offsetof(sound_rest::Callees, resume)));
 site	asm-apple	src/game/core/sound.cpp	689	Sound_MusicPlaying	asm		holds	BOF3_A64_TABLE_JUMP: as Sound_StopMusic	__asm__ volatile(BOF3_A64_TABLE_JUMP(SoundRest_g) : : " "(offsetof(sound_rest::Callees, music_playing)));
-site	asm-apple	src/game/field/area_map.cpp	3110	MoveCmd_TestFB	asm		holds	`b FieldMisc_TestFB`: a tail jump, w0, w1, lr and the stack left as the caller put them; caller and callee are both compiled for Apple, so the packed stack and the caller-extended narrow arguments are theirs	asm(" " BOF3_SYM(FieldMisc_TestFB));
-site	asm-apple	src/game/field/area_map.cpp	3120	MoveCmd_TestFC	asm		holds	`b FieldMisc_TestFC`: as MoveCmd_TestFB	asm(" " BOF3_SYM(FieldMisc_TestFC));
-site	asm-apple	src/game/field/field_4.cpp	165	DirectionInPointer	asm		holds	`ldrb` and `bfi` on compiler-given registers (operands, not a call); clang allocates no x18 on Apple	__asm__ volatile(" " : " "(v), " "(byte) : " "(sc) : " ");
-site	asm-apple	src/game/field/field_6.cpp	2375	Scenario_CallA	asm		holds	BOF3_A64_SCENARIO_CALL: x9..x12, x16 scratch; x0..x8 and q0..q7 saved in a 0xE0 frame and sp back to its arrival value before `br`, so stack arguments lie where the caller packed them; w0 & 0xFF is a zero-extended 32-bit `unsigned` (Scenario_CallA(unsigned)); Scenario_CodeLookup(uint32_t) gets w0 = a 32-bit word; no x18	asm(BOF3_A64_SCENARIO_CALL
-site	asm-apple	src/game/field/field_6.cpp	2425	Scenario_CallB	asm		holds	BOF3_A64_SCENARIO_CALL: as Scenario_CallA	asm(BOF3_A64_SCENARIO_CALL
+site	asm-apple	src/game/field/area_map.cpp	3111	MoveCmd_TestFB	asm		holds	`b FieldMisc_TestFB`: a tail jump, w0, w1, lr and the stack left as the caller put them; caller and callee are both compiled for Apple, so the packed stack and the caller-extended narrow arguments are theirs	asm(" " BOF3_SYM(FieldMisc_TestFB));
+site	asm-apple	src/game/field/area_map.cpp	3121	MoveCmd_TestFC	asm		holds	`b FieldMisc_TestFC`: as MoveCmd_TestFB	asm(" " BOF3_SYM(FieldMisc_TestFC));
+site	asm-apple	src/game/field/field_4.cpp	166	DirectionInPointer	asm		holds	`ldrb` and `bfi` on compiler-given registers (operands, not a call); clang allocates no x18 on Apple	__asm__ volatile(" " : " "(v), " "(byte) : " "(sc) : " ");
+site	asm-apple	src/game/field/field_6.cpp	2378	Scenario_CallA	asm		holds	BOF3_A64_SCENARIO_CALL: x9..x12, x16 scratch; x0..x8 and q0..q7 saved in a 0xE0 frame and sp back to its arrival value before `br`, so stack arguments lie where the caller packed them; w0 & 0xFF is a zero-extended 32-bit `unsigned` (Scenario_CallA(unsigned)); Scenario_CodeLookup(uint32_t) gets w0 = a 32-bit word; no x18	asm(BOF3_A64_SCENARIO_CALL
+site	asm-apple	src/game/field/field_6.cpp	2428	Scenario_CallB	asm		holds	BOF3_A64_SCENARIO_CALL: as Scenario_CallA	asm(BOF3_A64_SCENARIO_CALL
 site	asm-apple	src/game/field/party_action.cpp	1457	Form2BeginRest1e	asm		no_instruction	an empty template, `asm volatile("" : "+r"(upper))`: a value kept in a register	asm volatile("" : " "(upper));
 site	asm-apple	src/game/magic/breath_mote.cpp	729	Port_DroppedCall	asm		holds	a lone `ret` in a naked function: nothing read or written	asm volatile(" ");
 site	asm-apple	src/game/magic/magic_fx_4.cpp	69	AnimationInPointer	asm		holds	`ldrb`, `add`, `bfi` on compiler-given registers (operands, not a call)	__asm__ volatile(" "
-site	asm-apple	src/game/platform/magic_080.cpp	1119	Cfg_Load	asm		holds	BOF3_A64_CFG_FRAME: no argument in, x0 = the frame out to a one-argument body; fp/lr pair kept, sp 16-aligned; no x18	asm(BOF3_A64_CFG_FRAME(Shell_CfgLoadFrame));
+site	asm-apple	src/game/platform/magic_080.cpp	1150	Cfg_Load	asm		holds	BOF3_A64_CFG_FRAME: no argument in, x0 = the frame out to a one-argument body; fp/lr pair kept, sp 16-aligned; no x18	asm(BOF3_A64_CFG_FRAME(Shell_CfgLoadFrame));
 site	asm-apple	src/game/task_switch_aarch64.h	197	Task_RunAll	asm		holds	no argument; saves AAPCS64 callee-saved x19..x30, d8..d15 (Apple keeps the same set); no x18; x9..x14 scratch	asm(BOF3_TASK_BTI
 site	asm-apple	src/game/task_switch_aarch64.h	240	Task_BackToScheduler	asm		holds	reached by `b`; x9..x12 scratch; no x18	asm(BOF3_TASK_BTI
 site	asm-apple	src/game/task_switch_aarch64.h	257	Task_SetStackBase	asm		holds	the watch path saves the temporaries around its `bl`; on Apple without x18 (BOF3_TASK_SAVE_X18_X30: `str x30` / `ldr x30` at the pair's slot), which a program must not write; Linux keeps `stp x18, x30` (M1-a; the census found it breaking in M0-c)	asm(BOF3_TASK_BTI
@@ -26,11 +26,6 @@ site	asm-apple	src/os/posix/own_stack.cpp	270	file	asm		holds	Bof3Os_StackSwitch
 site	signal	src/hook/cpu_context.h	49	CtxIp	.pc		other_arm	Linux's mcontext_t member (c.pc), its arm alone; the Darwin arm reads c.__ss.__pc (measured, M0-c) of the record *uc_mcontext	return c.pc;
 site	signal	src/hook/cpu_context.h	64	CtxSp	.sp		other_arm	Linux's mcontext_t member (c.sp), its arm alone; the Darwin arm reads c.__ss.__sp (from memory; crash_context_probe reads it)	return c.sp;
 site	signal	src/hook/cpu_context.h	81	CtxSetIp	.pc		other_arm	Linux's member, written, its arm alone; the Darwin arm writes c.__ss.__pc (crash_context_probe resumes there)	c.pc = ip;
-site	signal	src/hook/crash.cpp	107	SignalName	case 4		other_arm	Linux's numbers (4 SIGILL, 6 SIGABRT, 7 SIGBUS, 8 SIGFPE, 11 SIGSEGV), behind #if !defined(__APPLE__); on macOS, where SIGBUS is 10 and 7 SIGEMT (measured, M0-c), crash.cpp declares SignalName and crash_posix.cpp defines it by the constants	case 4: return " ";
-site	signal	src/hook/crash.cpp	108	SignalName	case 6		other_arm	Linux's numbers (4 SIGILL, 6 SIGABRT, 7 SIGBUS, 8 SIGFPE, 11 SIGSEGV), behind #if !defined(__APPLE__); on macOS, where SIGBUS is 10 and 7 SIGEMT (measured, M0-c), crash.cpp declares SignalName and crash_posix.cpp defines it by the constants	case 6: return " ";
-site	signal	src/hook/crash.cpp	109	SignalName	case 7		other_arm	Linux's numbers (4 SIGILL, 6 SIGABRT, 7 SIGBUS, 8 SIGFPE, 11 SIGSEGV), behind #if !defined(__APPLE__); on macOS, where SIGBUS is 10 and 7 SIGEMT (measured, M0-c), crash.cpp declares SignalName and crash_posix.cpp defines it by the constants	case 7: return " ";
-site	signal	src/hook/crash.cpp	110	SignalName	case 8		other_arm	Linux's numbers (4 SIGILL, 6 SIGABRT, 7 SIGBUS, 8 SIGFPE, 11 SIGSEGV), behind #if !defined(__APPLE__); on macOS, where SIGBUS is 10 and 7 SIGEMT (measured, M0-c), crash.cpp declares SignalName and crash_posix.cpp defines it by the constants	case 8: return " ";
-site	signal	src/hook/crash.cpp	111	SignalName	case 11		other_arm	Linux's numbers (4 SIGILL, 6 SIGABRT, 7 SIGBUS, 8 SIGFPE, 11 SIGSEGV), behind #if !defined(__APPLE__); on macOS, where SIGBUS is 10 and 7 SIGEMT (measured, M0-c), crash.cpp declares SignalName and crash_posix.cpp defines it by the constants	case 11: return " ";
 site	signal	src/hook/crash_aarch64.h	94	FillRegisters	.regs		other_arm	Linux's mcontext_t members (regs[31], pstate, fault_address, the __reserved records' esr): FillRegisters is Linux's; macOS takes FillRegistersDarwin	for (int i = 0; i < 31; ++i) r.x[i] = m.regs[i];
 site	signal	src/hook/crash_aarch64.h	95	FillRegisters	.pstate		other_arm	Linux's mcontext_t members (regs[31], pstate, fault_address, the __reserved records' esr): FillRegisters is Linux's; macOS takes FillRegistersDarwin	r.pstate = m.pstate;
 site	signal	src/hook/crash_aarch64.h	95	FillRegisters	.pstate		other_arm	Linux's mcontext_t members (regs[31], pstate, fault_address, the __reserved records' esr): FillRegisters is Linux's; macOS takes FillRegistersDarwin	r.pstate = m.pstate;
@@ -154,29 +149,29 @@ site	signal	src/hook/crash_posix.cpp	553	Crash_WatchBreaks	SA_ONSTACK		holds	SIG
 site	signal	src/hook/crash_posix.cpp	553	Crash_WatchBreaks	SA_SIGINFO		holds	SIGTRAP with SA_SIGINFO | SA_ONSTACK: POSIX; that macOS raises SIGTRAP for `brk` is from memory (crash_context_probe checks it)	sa.sa_flags = SA_SIGINFO | SA_ONSTACK;
 site	signal	src/hook/crash_posix.cpp	555	Crash_WatchBreaks	SIGTRAP		holds	SIGTRAP with SA_SIGINFO | SA_ONSTACK: POSIX; that macOS raises SIGTRAP for `brk` is from memory (crash_context_probe checks it)	return sigaction(SIGTRAP, &sa, &g_old_trap) == 0;
 site	signal	src/hook/crash_posix.cpp	555	Crash_WatchBreaks	sigaction		holds	SIGTRAP with SA_SIGINFO | SA_ONSTACK: POSIX; that macOS raises SIGTRAP for `brk` is from memory (crash_context_probe checks it)	return sigaction(SIGTRAP, &sa, &g_old_trap) == 0;
-site	signal	src/hook/crash_posix.cpp	678	Crash_Start	sigaltstack		holds	sigaltstack (64 KB; Darwin's MINSIGSTKSZ is 32 KB, measured in M0-c) and sigaction for kSignals: POSIX. Linux's log line names `signals 4, 6, 7, 8, 11` (a string); the Darwin arm's names them by these constants	if (sigaltstack(&alt, nullptr) != 0) Fatal(" ", errno);
-site	signal	src/hook/crash_posix.cpp	679	Crash_Start	sigaction		holds	sigaltstack (64 KB; Darwin's MINSIGSTKSZ is 32 KB, measured in M0-c) and sigaction for kSignals: POSIX. Linux's log line names `signals 4, 6, 7, 8, 11` (a string); the Darwin arm's names them by these constants	struct sigaction sa{};
-site	signal	src/hook/crash_posix.cpp	681	Crash_Start	SA_ONSTACK		holds	sigaltstack (64 KB; Darwin's MINSIGSTKSZ is 32 KB, measured in M0-c) and sigaction for kSignals: POSIX. Linux's log line names `signals 4, 6, 7, 8, 11` (a string); the Darwin arm's names them by these constants	sa.sa_flags = SA_SIGINFO | SA_ONSTACK;
-site	signal	src/hook/crash_posix.cpp	681	Crash_Start	SA_SIGINFO		holds	sigaltstack (64 KB; Darwin's MINSIGSTKSZ is 32 KB, measured in M0-c) and sigaction for kSignals: POSIX. Linux's log line names `signals 4, 6, 7, 8, 11` (a string); the Darwin arm's names them by these constants	sa.sa_flags = SA_SIGINFO | SA_ONSTACK;
-site	signal	src/hook/crash_posix.cpp	684	Crash_Start	sigaction		holds	sigaltstack (64 KB; Darwin's MINSIGSTKSZ is 32 KB, measured in M0-c) and sigaction for kSignals: POSIX. Linux's log line names `signals 4, 6, 7, 8, 11` (a string); the Darwin arm's names them by these constants	if (sigaction(sig, &sa, &g_old[sig]) != 0) Fatal(" ", sig, errno);
+site	signal	src/hook/crash_posix.cpp	677	Crash_Start	sigaltstack		holds	sigaltstack (64 KB; Darwin's MINSIGSTKSZ is 32 KB, measured in M0-c) and sigaction for kSignals: POSIX. Linux's log line names `signals 4, 6, 7, 8, 11` (a string); the Darwin arm's names them by these constants	if (sigaltstack(&alt, nullptr) != 0) Fatal(" ", errno);
+site	signal	src/hook/crash_posix.cpp	678	Crash_Start	sigaction		holds	sigaltstack (64 KB; Darwin's MINSIGSTKSZ is 32 KB, measured in M0-c) and sigaction for kSignals: POSIX. Linux's log line names `signals 4, 6, 7, 8, 11` (a string); the Darwin arm's names them by these constants	struct sigaction sa{};
+site	signal	src/hook/crash_posix.cpp	680	Crash_Start	SA_ONSTACK		holds	sigaltstack (64 KB; Darwin's MINSIGSTKSZ is 32 KB, measured in M0-c) and sigaction for kSignals: POSIX. Linux's log line names `signals 4, 6, 7, 8, 11` (a string); the Darwin arm's names them by these constants	sa.sa_flags = SA_SIGINFO | SA_ONSTACK;
+site	signal	src/hook/crash_posix.cpp	680	Crash_Start	SA_SIGINFO		holds	sigaltstack (64 KB; Darwin's MINSIGSTKSZ is 32 KB, measured in M0-c) and sigaction for kSignals: POSIX. Linux's log line names `signals 4, 6, 7, 8, 11` (a string); the Darwin arm's names them by these constants	sa.sa_flags = SA_SIGINFO | SA_ONSTACK;
+site	signal	src/hook/crash_posix.cpp	683	Crash_Start	sigaction		holds	sigaltstack (64 KB; Darwin's MINSIGSTKSZ is 32 KB, measured in M0-c) and sigaction for kSignals: POSIX. Linux's log line names `signals 4, 6, 7, 8, 11` (a string); the Darwin arm's names them by these constants	if (sigaction(sig, &sa, &g_old[sig]) != 0) Fatal(" ", sig, errno);
 site	signal	src/hook/crash_posix.cpp	689	Crash_Start	SIGABRT		holds	sigaltstack (64 KB; Darwin's MINSIGSTKSZ is 32 KB, measured in M0-c) and sigaction for kSignals: POSIX. Linux's log line names `signals 4, 6, 7, 8, 11` (a string); the Darwin arm's names them by these constants	SIGILL, SIGABRT, SIGBUS, SIGFPE, SIGSEGV, (unsigned long)g_armed_tid,
 site	signal	src/hook/crash_posix.cpp	689	Crash_Start	SIGBUS		holds	sigaltstack (64 KB; Darwin's MINSIGSTKSZ is 32 KB, measured in M0-c) and sigaction for kSignals: POSIX. Linux's log line names `signals 4, 6, 7, 8, 11` (a string); the Darwin arm's names them by these constants	SIGILL, SIGABRT, SIGBUS, SIGFPE, SIGSEGV, (unsigned long)g_armed_tid,
 site	signal	src/hook/crash_posix.cpp	689	Crash_Start	SIGFPE		holds	sigaltstack (64 KB; Darwin's MINSIGSTKSZ is 32 KB, measured in M0-c) and sigaction for kSignals: POSIX. Linux's log line names `signals 4, 6, 7, 8, 11` (a string); the Darwin arm's names them by these constants	SIGILL, SIGABRT, SIGBUS, SIGFPE, SIGSEGV, (unsigned long)g_armed_tid,
 site	signal	src/hook/crash_posix.cpp	689	Crash_Start	SIGILL		holds	sigaltstack (64 KB; Darwin's MINSIGSTKSZ is 32 KB, measured in M0-c) and sigaction for kSignals: POSIX. Linux's log line names `signals 4, 6, 7, 8, 11` (a string); the Darwin arm's names them by these constants	SIGILL, SIGABRT, SIGBUS, SIGFPE, SIGSEGV, (unsigned long)g_armed_tid,
 site	signal	src/hook/crash_posix.cpp	689	Crash_Start	SIGSEGV		holds	sigaltstack (64 KB; Darwin's MINSIGSTKSZ is 32 KB, measured in M0-c) and sigaction for kSignals: POSIX. Linux's log line names `signals 4, 6, 7, 8, 11` (a string); the Darwin arm's names them by these constants	SIGILL, SIGABRT, SIGBUS, SIGFPE, SIGSEGV, (unsigned long)g_armed_tid,
-site	signal	src/os/posix/process.cpp	353	ChildEnd	SIGKILL		holds	sends SIGKILL (9 by POSIX's XSI on both systems); no handler	return child.process != -1 && kill(static_cast<pid_t>(child.process), SIGKILL) == 0;
+site	signal	src/os/posix/process.cpp	332	ChildEnd	SIGKILL		holds	sends SIGKILL (9 by POSIX's XSI on both systems); no handler	return child.process != -1 && kill(static_cast<pid_t>(child.process), SIGKILL) == 0;
 site	page	src/hook/bind.cpp	245	file	0x1000		not_page	kOwnBytes: the retired narrow build's thunk page, a count of own-page tokens	constexpr std::uint32_t kOwnBytes = 0x1000;
 site	page	src/hook/bind.cpp	596	Bind_Report	0x1000		not_page	kPage: a log line's count of Capcom's .data pages (VA arithmetic), no protection	constexpr std::uint32_t kLo = 0x5DA000, kHi = 0x93E000, kPage = 0x1000;
 site	page	src/hook/code_bytes.cpp	33	Add	0x1000		not_page	an operand run's size cap	if (n == 0 || n > 0x1000) Fatal(" ", site, (unsigned)va, (unsigned)n);
-site	page	src/hook/crash.cpp	165	file	0x1000		not_page	kOwnPageBytes: the own page's tokens, no memory behind them	constexpr std::uint32_t kOwnPageBytes = 0x1000, kOwnStride = 16, kOwnFirst = 16;
+site	page	src/hook/crash.cpp	161	file	0x1000		not_page	kOwnPageBytes: the own page's tokens, no memory behind them	constexpr std::uint32_t kOwnPageBytes = 0x1000, kOwnStride = 16, kOwnFirst = 16;
 site	page	src/hook/crash_darwin.h	59	file	4096		not_page	kMaxImages: a count of loaded images	constexpr int kMaxImages = 4096;
-site	page	src/hook/crash_posix.cpp	658	Crash_Start	_SC_PAGESIZE		page_sysconf	g_page: the stack-overflow test's page under the armed stack	const long page = sysconf(_SC_PAGESIZE);
+site	page	src/hook/crash_posix.cpp	657	Crash_Start	_SC_PAGESIZE		page_sysconf	g_page: the stack-overflow test's page under the armed stack	const long page = sysconf(_SC_PAGESIZE);
 site	page	src/hook/detour.cpp	27	file	16384		not_page	kMaxOwned: a count of functions	constexpr int kMaxOwned = 16384;
 site	page	src/hook/draw_order.cpp	242	TagList	4096		not_page	a walk's step cap	for (unsigned steps = 0; p != 0 && steps < 4096; ++steps) {
 site	page	src/hook/exe_host_posix.cpp	257	file	0x4000		page_16k	kMacPage: Apple silicon's 16 KB page (M0-c, measured); PreInit commits .game and .pool to its edge, and CheckLayout reads the run's end back (M1-h)	constexpr std::uint32_t kMacPage = 0x4000;
 site	page	src/hook/exe_host_posix.cpp	478	Fence	0x1000		not_page	the PE header's own size in a refusal's range (row 1a); its comment says so	RefuseRange(" ", Native(ImageBase()), Native(ImageBase() + 0x1000), r.header_errno);
 site	page	src/hook/exe_host_posix.cpp	570	CheckLayout	0x1000		not_page	the PE header's own size (design 2.5); its comment says so	CheckSection(" ", kImageBase, 0x1000, false);
-site	page	src/hook/exe_icon_sdl.cpp	130	EnvPath	4096		not_page	a path buffer	char buf[4096];
+site	page	src/hook/exe_icon_sdl.cpp	120	EnvPath	4096		not_page	a path buffer	char buf[4096];
 site	page	src/hook/exe_image.cpp	192	ReadWhole	4096		not_page	a read buffer	char buf[4096];
 site	page	src/hook/exe_image.cpp	1065	ReadText	4096		not_page	a read buffer	char buf[4096];
 site	page	src/hook/exe_image.cpp	1170	ExeImage_OptSelfTest	0x1000		not_page	a self-test image's VA	constexpr std::uint32_t kVa = 0x1000, kSize = 64;
@@ -187,11 +182,11 @@ site	page	src/hook/exe_own.cpp	233	GpuGteConstants	0x1000		not_page	the GTE's fi
 site	page	src/hook/exe_window.h	18	file	0x1000		not_page	kImageSpan: the PE header's 0x1000 in the image's span	inline constexpr std::uint32_t kImageSpan = 0x1000 + exe_layout::kStubSize + exe_layout::kGameSize + exe_layout::kPoolSize;
 site	page	src/hook/input_script.cpp	194	file	0x1000		not_page	the pad's button bits	{" ", 0x0100}, {" ", 0x0800}, {" ", 0x1000}, {" ", 0x2000},
 site	page	src/hook/input_script.cpp	195	file	0x4000		not_page	the pad's button bits	{" ", 0x4000}, {" ", 0x8000},
-site	page	src/hook/log.cpp	223	LogOpen	4096		not_page	a path buffer	char home[4096];
-site	page	src/hook/snapshot.cpp	90	file	0x4000		not_page	kSlice: a 32-bit build's task slice	constexpr U kSlice = sizeof(void*) == 8 ? 0x8000 : 0x4000;
-site	page	src/hook/snapshot.cpp	94	file	0x1000		page_4k_holds	kPage: CurrentSpan rounds .bss's end for the hosted build (not a Mac build); ArenaReady touches one byte every 4 KB, finer than 16 KB, so every page is still touched; the self-test aligns a stand-in arena	constexpr U kPage = 0x1000;
-site	page	src/hook/snapshot.cpp	279	file	0x1000		not_page	a game range's size in the quicksave's list of ranges (the row names Gfx_ClutRows)	{0x6C2A40, 0x1000, " "},
-site	page	src/hook/snapshot.cpp	476	EnvValue	16384		not_page	a text buffer	static char text[16384];
+site	page	src/hook/log.cpp	212	LogOpen	4096		not_page	a path buffer	char home[4096];
+site	page	src/hook/snapshot.cpp	92	file	0x4000		not_page	kSlice: a 32-bit build's task slice	constexpr U kSlice = sizeof(void*) == 8 ? 0x8000 : 0x4000;
+site	page	src/hook/snapshot.cpp	96	file	0x1000		page_4k_holds	kPage: CurrentSpan rounds .bss's end for the hosted build (not a Mac build); ArenaReady touches one byte every 4 KB, finer than 16 KB, so every page is still touched; the self-test aligns a stand-in arena	constexpr U kPage = 0x1000;
+site	page	src/hook/snapshot.cpp	281	file	0x1000		not_page	a game range's size in the quicksave's list of ranges (the row names Gfx_ClutRows)	{0x6C2A40, 0x1000, " "},
+site	page	src/hook/snapshot.cpp	478	EnvValue	16384		not_page	a text buffer	static char text[16384];
 site	page	src/hook/statehash.cpp	146	file	0x1000		not_page	kPage: the state hash's block of the image (its file format), never mapped or protected by it	constexpr std::uint32_t kPage = 0x1000;
 site	page	src/hook/stp_census.cpp	92	SampleCells	4096		not_page	a walk's cell cap	for (unsigned n = 0; n < count && n < 4096; ++n) {
 site	page	src/hook/window_layout.h	76	file	0x1000		not_page	the PE header's own size (kStubVa - kImageBase), a layout fact; on 16 KB pages it shares a page with .stub's first 0x3000 bytes, and both are closed (the assert after it)	static_assert(kHeader.hi - kHeader.lo == 0x1000, " ");
@@ -199,30 +194,29 @@ site	page	src/hook/window_layout.h	85	file	0x4000		page_16k	the stack's guard an
 site	page	src/hook/window_layout.h	85	file	0x4000		page_16k	the stack's guard and the stack on whole 16 KB pages (design 2.5): holds on 16 KB pages	static_assert(kStackGuard.lo % 0x4000 == 0 && kStackGuard.hi - kStackGuard.lo == 0x4000, " ");
 site	page	src/hook/window_layout.h	86	file	0x4000		page_16k	the stack's guard and the stack on whole 16 KB pages (design 2.5): holds on 16 KB pages	static_assert(kStack.lo % 0x4000 == 0 && kStack.hi % 0x4000 == 0, " ");
 site	page	src/hook/window_layout.h	86	file	0x4000		page_16k	the stack's guard and the stack on whole 16 KB pages (design 2.5): holds on 16 KB pages	static_assert(kStack.lo % 0x4000 == 0 && kStack.hi % 0x4000 == 0, " ");
-site	page	src/os/heap_arena.cpp	106	OpenAt	0x1000		page_4k_holds	a 4 KB-aligned base and size are accepted; Open reserves and CommitTo commits by kGrain (64 KB), so every commit is whole 16 KB pages	if (base_ != 0 || b == 0 || b % 0x1000 != 0 || bytes < kMinBlock || bytes % 0x1000 != 0 ||
-site	page	src/os/heap_arena.cpp	106	OpenAt	0x1000		page_4k_holds	a 4 KB-aligned base and size are accepted; Open reserves and CommitTo commits by kGrain (64 KB), so every commit is whole 16 KB pages	if (base_ != 0 || b == 0 || b % 0x1000 != 0 || bytes < kMinBlock || bytes % 0x1000 != 0 ||
+site	page	src/os/heap_arena.cpp	106	OpenAt	0x1000		page_4k_holds	a 4 KB-aligned base and size are accepted; Open reserves and CommitTo commits by kGrain (64 KB), so every commit is whole 16 KB pages	if (base_ != 0 || b == 0 || b % kGrain != 0 || bytes < kMinBlock || bytes % 0x1000 != 0 ||
 site	page	src/os/heap_arena.cpp	124	OpenInWindow	0x1000		page_4k_holds	the size is checked against 4 KB, the base against kGrain (64 KB); CommitTo commits by kGrain	if (base_ != 0 || b == 0 || b % kGrain != 0 || bytes < kMinBlock || bytes % 0x1000 != 0 || window % k4G != 0 ||
 site	page	src/os/posix/addr_window.cpp	152	HeldRanges	4096		not_page	a /proc/self/maps line buffer (seam 4)	char buf[4096];
 site	page	src/os/posix/addr_window.cpp	193	FenceRange	getpagesize		page_sysconf	the low fence's halving stops at a page (seam 6: no fence on macOS)	const std::uint64_t page = static_cast<std::uint64_t>(getpagesize());
 site	page	src/os/posix/addr_window.cpp	335	FenceRange	getpagesize		page_sysconf	the low fence's halving stops at a page (seam 6: no fence on macOS)	Fence(lo, hi, static_cast<std::uint64_t>(getpagesize()), out);
 site	page	src/os/posix/env.cpp	109	ExecutablePath	4096		not_page	a path buffer (PATH_MAX's size)	char path[4096];
-site	page	src/os/posix/memory.cpp	41	PageSize	_SC_PAGESIZE		page_sysconf	the system's page; PageSpan (MemProtect, MemRestore) and MemQuery round by it	static const std::size_t n = static_cast<std::size_t>(sysconf(_SC_PAGESIZE));
+site	page	src/os/posix/memory.cpp	43	PageSize	_SC_PAGESIZE		page_sysconf	the system's page; PageSpan (MemProtect, MemRestore) and MemQuery round by it	static const std::size_t n = static_cast<std::size_t>(sysconf(_SC_PAGESIZE));
 site	page	src/os/posix/module.cpp	181	ModuleImage	_SC_PAGESIZE		page_sysconf	a module's load address, its first segment's page (dl_iterate_phdr: seam 3 on macOS)	const long page = sysconf(_SC_PAGESIZE);
 site	page	src/os/posix/own_stack.cpp	130	PageBytes	_SC_PAGESIZE		page_sysconf	the own stack's guard, a whole system page (its comment: 4 KB is wrong on 16 KB)	const long page = sysconf(_SC_PAGESIZE);
-site	page	src/os/posix/process.cpp	159	ChildStart	4096		not_page	a child's input cap, a pipe's capacity, not a page: Linux's comment says PIPE_BUF; the Darwin arm's says a pipe holds 16 KB there (from memory; PIPE_BUF is 512, measured in M0-c), which tools/platform_probe/m1/spawn_probe.cpp measures (M1-h)	if (spec.input.size() > 4096) return fail(EINVAL);
-site	page	src/os/posix/process.cpp	259	ChildStart	4096		not_page	a child's input cap, a pipe's capacity, not a page: Linux's comment says PIPE_BUF; the Darwin arm's says a pipe holds 16 KB there (from memory; PIPE_BUF is 512, measured in M0-c), which tools/platform_probe/m1/spawn_probe.cpp measures (M1-h)	if (spec.input.size() > 4096) return fail(EINVAL);
-site	page	src/os/posix/process.cpp	543	FixLoadAddress	4096		not_page	a path buffer for _NSGetExecutablePath (M1-h)	char path[4096];
-site	page	src/os/posix/running.cpp	108	ProgramsRunning	4096		not_page	a /proc link buffer (seam 4)	char link[4096];
-#count	sites	213
+site	page	src/os/posix/process.cpp	168	ChildStart	4096		not_page	a child's input cap, a pipe's capacity, not a page: Linux's comment says PIPE_BUF; the Darwin arm's says a pipe holds 16 KB there (from memory; PIPE_BUF is 512, measured in M0-c), which tools/platform_probe/m1/spawn_probe.cpp measures (M1-h)	if (spec.input.size() > 4096) return fail(EINVAL);
+site	page	src/os/posix/process.cpp	238	ChildStart	4096		not_page	a child's input cap, a pipe's capacity, not a page: Linux's comment says PIPE_BUF; the Darwin arm's says a pipe holds 16 KB there (from memory; PIPE_BUF is 512, measured in M0-c), which tools/platform_probe/m1/spawn_probe.cpp measures (M1-h)	if (spec.input.size() > 4096) return fail(EINVAL);
+site	page	src/os/posix/process.cpp	522	FixLoadAddress	4096		not_page	a path buffer for _NSGetExecutablePath (M1-h)	char path[4096];
+site	page	src/os/posix/running.cpp	114	ProgramsRunning	4096		not_page	a /proc link buffer (seam 4)	char link[4096];
+#count	sites	207
 #count	class:asm-apple	23
-#count	class:signal	142
-#count	class:page	48
+#count	class:signal	137
+#count	class:page	47
 #count	asm-apple:holds	20
 #count	asm-apple:no_instruction	3
 #count	signal:holds	70
-#count	signal:other_arm	72
+#count	signal:other_arm	67
 #count	page:not_page	33
 #count	page:page_16k	5
-#count	page:page_4k_holds	4
+#count	page:page_4k_holds	3
 #count	page:page_sysconf	6
 #count	asm-apple:names_x18	0

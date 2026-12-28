@@ -68,13 +68,12 @@ struct ChildSpec {
     // P6). POSIX: the child has them already (fork keeps them): no change.
     // `capture` wins over it.
     bool own_output = false;
-#if defined(__APPLE__)
     // macOS: the child started with ASLR off (_POSIX_SPAWN_DISABLE_ASLR), so
     // that its image is at the linker's address, slide 0. The launcher's
     // start of the game (docs/macos-round.md call 6): a quicksave then loads
-    // EXACT in a later process, as on Linux (FixLoadAddress below).
+    // EXACT in a later process, as on Linux (FixLoadAddress below). Other
+    // backends ignore this field.
     bool fixed_address = false;
-#endif
 };
 
 // A started child. `process` and `thread` are the system's own (Windows: the

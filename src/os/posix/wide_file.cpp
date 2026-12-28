@@ -78,7 +78,13 @@ InFile InOpenW(const std::wstring& path, bool) noexcept {
     const int fd = open(p.c_str(), O_RDONLY | O_CLOEXEC);
     if (fd < 0) return kNoInFile;
     struct stat st;
-    if (fstat(fd, &st) != 0 || S_ISDIR(st.st_mode)) {   // CreateFileW does not open a folder for reading
+    if (fstat(fd, &st) != 0) {
+        const int err = errno;
+        close(fd);
+        errno = err;
+        return kNoInFile;
+    }
+    if (S_ISDIR(st.st_mode)) {   // CreateFileW does not open a folder for reading
         close(fd);
         errno = EISDIR;
         return kNoInFile;

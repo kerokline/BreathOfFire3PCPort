@@ -2,6 +2,7 @@
 // built on: every service the engine uses, with synthetic data only. Built
 // with the system compiler on Linux (src/os/posix) and with llvm-mingw on
 // Windows (src/os/win32), both in CI. See tools/os_host/CMakeLists.txt.
+#include "common/home.h"
 #include "common/log_paths.h"
 #include "common/badge_names.h"
 #include "common/notice_queue.h"
@@ -34,6 +35,7 @@
 #include <pthread.h>
 #include <semaphore.h>
 #include <signal.h>
+#include <sys/mman.h>
 #include <unistd.h>
 #endif
 
@@ -138,6 +140,24 @@ void TestMemory() {
     void* low = os::MemReserve(reinterpret_cast<void*>(0x400000), 0x590000);
     std::printf("os_tests: reserve at 0x400000 for 0x590000 bytes: %s\n", low ? "granted" : "refused");
     if (low) CHECK(os::MemRelease(low, 0x590000));
+
+#ifdef _WIN32
+    // PAGE_GUARD must not report readable, writable, or executable.
+    if (void* gp = VirtualAlloc(nullptr, kPage, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE | PAGE_GUARD)) {
+        os::MemInfo gm;
+        CHECK(os::MemQuery(gp, &gm) && gm.guard && !gm.readable && !gm.writable && !gm.executable);
+        VirtualFree(gp, 0, MEM_RELEASE);
+    }
+#elif !defined(__APPLE__)
+    // MAP_SHARED | MAP_ANONYMOUS must not report is_private on Linux.
+    void* sh = mmap(nullptr, kPage, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANONYMOUS, -1, 0);
+    CHECK(sh != MAP_FAILED);
+    if (sh != MAP_FAILED) {
+        os::MemInfo sm;
+        CHECK(os::MemQuery(sh, &sm) && sm.readable && sm.writable && !sm.is_private);
+        munmap(sh, kPage);
+    }
+#endif
 }
 
 // ---- files ------------------------------------------------------------------
@@ -209,6 +229,21 @@ void TestFiles() {
     CHECK(order.size() == 2 && order[0] == "ZaA" && order[1] == "Z_A");
     CHECK(os::WalkDirectory((dir + "/NOPE*").c_str(), [](const os::DirEntry&) { return true; }) == 0);
     CHECK(os::WalkDirectory((dir + "/nodir/*").c_str(), [](const os::DirEntry&) { return true; }) == 0);
+#ifdef _WIN32
+    // Drive-root patterns like "C:\\*" must keep the trailing separator.
+    const std::string root = os::Narrow(fs::path(dir).root_path());
+    if (root.size() == 3 && root[1] == ':') {
+        std::size_t expected = 0;
+        for (const auto& entry : fs::directory_iterator(fs::path(root), ec)) {
+            (void)entry;
+            ++expected;
+        }
+        if (!ec && expected > 0) {
+            std::size_t got = 0;
+            CHECK(os::WalkDirectory((root + "*").c_str(), [&](const os::DirEntry&) { ++got; return false; }) == 1);
+        }
+    }
+#endif
     fs::remove_all(os::Path(dir.c_str()), ec);
     CHECK(!os::IsDirectory(dir.c_str()));
 }
@@ -401,11 +436,56 @@ void TestEnvironment() {
     CHECK(os::ToUtf8(L"").empty() && os::ToWide("").empty());
 
     std::string exe, mod;
+    std::uintptr_t mod_base = 0;
     CHECK(os::ExecutablePath(&exe) && !exe.empty());
-    CHECK(os::ModulePath(reinterpret_cast<const void*>(&TestEnvironment), &mod) && !mod.empty());
+    CHECK(os::ModulePath(reinterpret_cast<const void*>(&TestEnvironment), &mod, &mod_base) && !mod.empty() &&
+          mod_base != 0);
+    // An address outside any loaded module must fail (matching Win32).
+    void* heap = std::malloc(16);
+    std::string bad_mod;
+    std::uintptr_t bad_base = 1;
+    CHECK(heap != nullptr && !os::ModulePath(heap, &bad_mod, &bad_base) && bad_base == 0);
+    std::free(heap);
     // UTF-8, not a narrow name (os/env.h): back to a wide path to ask the system.
     CHECK(os::IsFile(os::ToWide(exe.c_str()).c_str()) && os::IsFile(os::ToWide(mod.c_str()).c_str()));
     CHECK(os::ThreadId() != 0 && os::ProcessId() != 0);
+
+    // UserHomeDir matches USERPROFILE on Windows and HOME on desktop POSIX.
+    char uhome[1024], expected_uhome[1024];
+#ifdef _WIN32
+    const std::uint32_t exp_n = os::GetEnv("USERPROFILE", expected_uhome, sizeof expected_uhome);
+#elif defined(__ANDROID__)
+    const std::uint32_t exp_n = 0;
+    expected_uhome[0] = '\0';
+#else
+    const std::uint32_t exp_n = os::GetEnv("HOME", expected_uhome, sizeof expected_uhome);
+#endif
+    const std::uint32_t got_n = os::UserHomeDir(uhome, sizeof uhome);
+    CHECK(got_n == exp_n);
+    if (got_n > 0 && got_n < sizeof uhome) CHECK(std::strcmp(uhome, expected_uhome) == 0);
+
+    // HomeDir must not truncate BOF3X_HOME at 260 characters, and must strip
+    // trailing slashes on POSIX paths like "/a/".
+    const std::wstring old_home = [&] {
+        const std::uint32_t n = os::GetEnvW(L"BOF3X_HOME", nullptr, 0);
+        if (n == 0) return std::wstring();
+        std::wstring s(n + 1, L'\0');
+        const std::uint32_t got = os::GetEnvW(L"BOF3X_HOME", s.data(), static_cast<std::uint32_t>(s.size()));
+        s.resize(got < s.size() ? got : 0);
+        return s;
+    }();
+#ifdef _WIN32
+    const std::wstring long_home = L"C:\\" + std::wstring(280, L'a');
+#else
+    const std::wstring long_home = L"/" + std::wstring(280, L'a');
+#endif
+    CHECK(os::SetEnvW(L"BOF3X_HOME", long_home.c_str()));
+    CHECK(bof3x::HomeDir() == long_home);
+#ifndef _WIN32
+    CHECK(os::SetEnvW(L"BOF3X_HOME", L"/a/"));
+    CHECK(bof3x::HomeDir() == L"/a");
+#endif
+    os::SetEnvW(L"BOF3X_HOME", old_home.empty() ? nullptr : old_home.c_str());
 }
 
 // ---- hashing (src/common/sha256.cpp, the portable routine, in place of BCrypt) ------
@@ -589,6 +669,9 @@ void TestHeapArena() {
         CHECK(os::MemQuery(r, &mi) && mi.state == os::MemState::Reserved);
         CHECK(os::MemRelease(r, 0x30000));
     }
+    // OpenAt requires 64 KB alignment (os/heap.h).
+    os::LowArena unaligned;
+    CHECK(!unaligned.OpenAt(reinterpret_cast<void*>(0x10001000u), 0x10000));
     CHECK(os::MemReserveBelow4G(0, 0x10000) == nullptr);
 
     // Open: the whole arena below 4 GB; a second Open refused.
@@ -1880,6 +1963,24 @@ void TestCaseFold() {
     os::CaseFoldForgetForTest();
     (void)os::Path("CAPCOM.AVI");
     CHECK(CaseLinesWith("CASEFOLD") == 1);
+    // Re-entrant CaseCheckSink calling os::Path must not deadlock on CaseFold's lock.
+    static bool s_reentered = false;
+    s_reentered = false;
+    g_case_lines.clear();
+    os::CaseCheckSink([](const char* line) {
+        CaseSinkForTest(line);
+        if (!s_reentered) {
+            s_reentered = true;
+            (void)os::Path("BGM\\000.DAT");
+        }
+    });
+    os::CaseCheckForTest(true);
+    os::CaseFoldForgetForTest();
+    (void)os::Path("BGM\\000.DAT");
+    CHECK(s_reentered);
+    os::CaseCheckForTest(false);
+    os::CaseCheckSink(nullptr);
+    os::CaseFoldForgetForTest();
     std::printf("case fold: %u walks, each name in each case, the first of two in byte order, no absolute name\n",
                 static_cast<unsigned>(os::CaseFoldWalks() - walks0));
 #endif
@@ -1891,6 +1992,19 @@ void TestCaseFold() {
 // Linux run stayed in /dev/shm): it cannot be opened by name after, and the
 // same name is made again.
 void TestNamedEventClose() {
+    CHECK(os::CreateNamedEvent(nullptr) == nullptr);
+    os::ResetNamedEvent(nullptr);
+    CHECK(!os::WaitNamedEvent(nullptr, 0));
+#ifndef _WIN32
+    errno = 0;
+#endif
+    CHECK(!os::OutWrite(os::kNoFile, "x", 1));
+#ifndef _WIN32
+    CHECK(os::LastError() == EBADF);
+    errno = 0;
+    CHECK(!os::OutFlush(os::kNoFile));
+    CHECK(os::LastError() == EBADF);
+#endif
     const std::string name = "bof3x_os_close_" + std::to_string(os::ProcessId());
     os::NamedEvent* e = os::CreateNamedEvent(name.c_str());
     CHECK(e != nullptr);

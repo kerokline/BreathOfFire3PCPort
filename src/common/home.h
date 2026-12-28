@@ -30,6 +30,14 @@ namespace bof3x {
 // Android (docs/recomplauncher-round.md W.3, item 5).
 std::wstring HomeDir();
 
+// The folder where writable engine files live (bof3x.ini, bof3x.log,
+// bof3x.window, F11 frames, and the SDL icon cache). On Android and macOS the
+// program's own folder is read-only (libmain.so, bof3x.app), so this returns
+// HomeDir(). On Windows and Linux this returns the folder of the module
+// holding `module_inside`, or of the running executable when `module_inside`
+// is null. Empty when the path cannot be determined.
+std::wstring WritableDir(const void* module_inside = nullptr);
+
 #if defined(__ANDROID__)
 // The home on Android (docs/android-round.md, call 3; seam 8): the app's own
 // external files folder, Context.getExternalFilesDir(null), as

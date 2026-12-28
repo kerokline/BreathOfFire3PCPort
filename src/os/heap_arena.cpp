@@ -103,7 +103,7 @@ bool LowArena::Open(std::size_t bytes) {
 bool LowArena::OpenAt(void* base, std::size_t bytes) {
     std::lock_guard<std::mutex> hold(lock_);
     const auto b = reinterpret_cast<std::uintptr_t>(base);
-    if (base_ != 0 || b == 0 || b % 0x1000 != 0 || bytes < kMinBlock || bytes % 0x1000 != 0 ||
+    if (base_ != 0 || b == 0 || b % kGrain != 0 || bytes < kMinBlock || bytes % 0x1000 != 0 ||
         static_cast<std::uint64_t>(b) + bytes > k4G)
         return false;
     base_ = b;

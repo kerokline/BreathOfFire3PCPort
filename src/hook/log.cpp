@@ -10,18 +10,12 @@
 #include <string>
 #include <thread>
 
+#include "common/home.h"
 #include "common/log_paths.h"
 #include "hook/statehash.h"
 #include "os/os.h"
 #if defined(__ANDROID__)
 #include "os/android.h"
-#endif
-#if defined(__APPLE__)
-#include "common/home.h"
-#endif
-
-#if defined(__ANDROID__)
-#include <android/log.h>
 #endif
 
 namespace bof3 {
@@ -84,13 +78,7 @@ const char* SetPathRules(const std::string& install) {
     const std::uint32_t ilen = CopyDir(g_install_dir, sizeof g_install_dir, install.data(), install.size());
     static char user[1024];   // static: LogOpen runs once, and its frame stays small (tools/frame_census.py)
     user[0] = '\0';
-#if defined(_WIN32)
-    std::uint32_t ulen = os::GetEnv("USERPROFILE", user, sizeof user);
-#elif defined(__ANDROID__)
-    std::uint32_t ulen = 0;   // an app has no user folder; its home is the app's own
-#else
-    std::uint32_t ulen = os::GetEnv("HOME", user, sizeof user);
-#endif
+    std::uint32_t ulen = os::UserHomeDir(user, sizeof user);
     if (ulen >= sizeof user) ulen = 0;
     ulen = CopyDir(g_user_dir, sizeof g_user_dir, user, ulen);
     const PathRule home{g_install_dir, ilen, "{install}", 9};
@@ -217,30 +205,23 @@ void LogOpen(void* dll_module) {
     // the app's library folder, which the app cannot write. The log is
     // bof3x.log in the home, which the start puts in BOF3X_HOME
     // (common/home.h AndroidHome) before it opens the log; until then lines go
-    // to logcat alone (Log, Fatal). os::GetEnv and not HomeDir: HomeDir can
-    // stop, and Fatal opens the log through here.
+    // to logcat alone (Log, Fatal). os::GetEnv and not WritableDir/HomeDir:
+    // HomeDir can stop, and Fatal opens the log through here.
     (void)dll_module;
+    if (!os::EnvironmentIsSet()) return;
     char home[4096];
     const std::uint32_t got = os::GetEnv("BOF3X_HOME", home, sizeof home);
     if (got == 0 || got >= sizeof home) return;
     std::filesystem::path path = os::PathOfUtf8(home);
     if (path.empty()) return;
     path /= "bof3x.log";
-#elif defined(__APPLE__)
-    // macOS (docs/macos-round.md seam 15; docs/recomplauncher-round.md W.3,
-    // item 5): the program is in bof3x.app, which is not written to. The log
-    // is bof3x.log in the home (common/home.h HomeDir: no Fatal and no Log on
-    // its way, so a Fatal can open the log through here).
-    (void)dll_module;
-    const std::wstring home = bof3x::HomeDir();
-    if (home.empty()) return;
-    const std::filesystem::path path = std::filesystem::path(home) / L"bof3x.log";
 #else
-    std::string utf8;
-    if (!os::ModulePath(dll_module, &utf8) || utf8.size() < 4) return;
-    std::filesystem::path path(os::ToWide(utf8.c_str()));
-    if (path.empty()) return;
-    path.replace_extension(L".log");
+    // bof3x.log in the writable folder (common/home.h WritableDir: HomeDir
+    // on macOS where bof3x.app is read-only and has no Fatal on its path, or
+    // the engine module's folder on Windows and Linux).
+    const std::wstring dir = bof3x::WritableDir(dll_module);
+    if (dir.empty()) return;
+    const std::filesystem::path path = std::filesystem::path(dir) / L"bof3x.log";
 #endif
     g_log = os::OutCreate(path);
     if (g_log == os::kNoFile) return;
@@ -330,7 +311,7 @@ void Log(const char* fmt, ...) {
 #if defined(__ANDROID__)
     if (g_log == os::kNoFile) {   // before the home is known (LogOpen): logcat, the one place a line can go
         buf[n] = '\0';
-        __android_log_write(ANDROID_LOG_INFO, "bof3x", buf);
+        os::SystemLog(false, buf);
         return;
     }
 #endif

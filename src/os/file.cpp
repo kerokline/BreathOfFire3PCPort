@@ -65,8 +65,13 @@ Listing List(const char* pattern) {
     const Native full = Path(pattern).native();
     const std::size_t cut = full.find_last_of(Native{Char('/'), Char('\\')});
     Listing out;
+    const bool root = cut == 0
+#if defined(_WIN32)
+                      || (cut == 2 && full[1] == Char(':'))
+#endif
+        ;
     out.dir = cut == Native::npos ? std::filesystem::path(Native{Char('.')})
-              : cut == 0          ? std::filesystem::path(full.substr(0, 1))
+              : root              ? std::filesystem::path(full.substr(0, cut + 1))
                                   : std::filesystem::path(full.substr(0, cut));
     const Native leaf = cut == Native::npos ? full : full.substr(cut + 1);
     std::error_code ec;
