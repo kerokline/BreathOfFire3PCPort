@@ -19,7 +19,6 @@
 #include "game/effect_1f.h"
 #include "game/effect_1f_callees.h"
 #include "game/scenario_harness.h"
-#include "hook/detour.h"
 #include "hook/log.h"
 
 namespace effect_1f {

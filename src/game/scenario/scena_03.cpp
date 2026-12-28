@@ -10,7 +10,6 @@
 #include "game/scena_sc3_callees.h"
 #include "game/scenario_harness.h"
 #include "hook/detour.h"
-#include "hook/log.h"
 #include "hook/task_yield.h"   // unit Y2c: Scena03_GiveFlier's leaf
 
 namespace {

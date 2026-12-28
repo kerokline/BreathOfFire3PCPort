@@ -31,7 +31,6 @@
 #include "game/scena_calls.h"
 #include "game/scena_calls_callees.h"
 #include "game/scenario_harness.h"
-#include "hook/detour.h"
 #include "hook/log.h"
 
 extern "C" {

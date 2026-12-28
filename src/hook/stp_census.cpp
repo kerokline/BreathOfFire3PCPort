@@ -15,7 +15,8 @@
 #include "game/records_gpu.h"
 #include "hook/input_script.h"
 #include "hook/log.h"
-#include "os/os.h"
+#include "os/env.h"
+#include "os/file.h"
 
 namespace stp_census {
 

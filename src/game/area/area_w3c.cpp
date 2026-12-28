@@ -12,6 +12,7 @@
 // (AH_CALL / AH_AT), so the start-up fuzz can stand recorders in for ours as
 // for the originals' copies; the group's own callee (Area131_DisarmTail) is
 // called the same way, so each function is fuzzed alone.
+#include "hook/log.h"
 #include "game/area_w3c.h"
 
 #include <cstdint>
@@ -25,7 +26,6 @@
 #include "game/records.h"
 #include "game/widescreen.h"
 #include "hook/detour.h"
-#include "hook/log.h"
 
 namespace {
 

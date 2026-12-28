@@ -13,7 +13,7 @@
 #include "game/field/field_idle.h"   // DIV-0225: TownWarpTake
 #include "game/fishing_text.h"
 #include "game/labels.h"
-#include "game/language_tags.h"
+#include "common/language_tags.h"
 #include "game/map_layers.h"
 #include "game/scena_sc15.h"
 #include "game/menu_verbs.h"
@@ -43,7 +43,8 @@
 #include "hook/exe_image.h"
 #include "hook/host.h"
 #include "hook/log.h"
-#include "os/os.h"
+#include "os/env.h"
+#include "os/file.h"
 
 namespace {
 
@@ -630,7 +631,7 @@ namespace {
 // one named twice, more than kOptMax, a layer with no file installed, and a
 // text layer under another language than BOF3X_LANG's (its names are glyph
 // codes of that language's font, DIV-0008). Which layer is text, and of which
-// language, is game/language_tags.h's rule, the launcher's too: it drops such
+// language, is common/language_tags.h's rule, the launcher's too: it drops such
 // a layer with a warning before the game starts, so this only fires for a
 // BOF3X_OPT set by hand.
 void ReadOptLayers() {

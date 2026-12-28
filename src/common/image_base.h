@@ -576,7 +576,3 @@ constexpr bool operator==(CodeVa a, CodeVa b) { return a.v == b.v; }
 [[gnu::always_inline]] inline std::uint32_t Img(image::Va va) { return Img(va.v); }
 
 }  // namespace bof3
-
-// The code words' helpers (CodeFn, CodeTarget, OwnCode, CodeSlot32), so that
-// every file that places an address has both doors.
-#include "common/code_word.h"

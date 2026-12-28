@@ -4,7 +4,6 @@
 // bof3::os message box on Linux: stderr, and SDL3's message box where the build
 // links SDL's video (BOF3X_OS_SDL). See os/dialog.h.
 #include "os/dialog.h"
-#include "os/os.h"
 
 #include <cstdio>
 

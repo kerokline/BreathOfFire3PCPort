@@ -30,6 +30,7 @@
 // original makes them (docs/area_w4a.md section 8). Every call goes through
 // the harness (AH_CALL / AH_AT), so the start-up fuzz can stand recorders in
 // for the callees.
+#include "hook/log.h"
 #include "game/area_w4a.h"
 
 #include <cstdint>
@@ -44,7 +45,6 @@
 #include "game/records.h"
 #include "game/world_map.h"
 #include "hook/detour.h"
-#include "hook/log.h"
 #include "hook/code_bytes.h"
 
 namespace {

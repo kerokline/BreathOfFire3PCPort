@@ -13,7 +13,6 @@
 
 #include "bof3/symbols.gen.h"
 #include "game/win_main.h"
-#include "hook/detour.h"
 #include "render/render_backend.h"
 #include "video/movie.h"
 

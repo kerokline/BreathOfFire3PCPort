@@ -37,7 +37,9 @@
 #include "render/render_window.h"
 #include "render/satpixie.h"
 #include "render/shaders_compiled.h"
-#include "os/os.h"
+#include "os/env.h"
+#include "os/own_stack.h"
+#include "os/process.h"
 
 namespace render::d3d11 {
 namespace {

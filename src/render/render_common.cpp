@@ -8,7 +8,8 @@
 #include <fstream>
 
 #include "hook/log.h"
-#include "os/os.h"
+#include "os/clock.h"
+#include "os/env.h"
 
 namespace render {
 namespace {

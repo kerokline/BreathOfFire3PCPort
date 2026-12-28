@@ -22,7 +22,7 @@
 #include "game/widescreen.h"
 #include "hook/detour.h"
 #include "hook/log.h"
-#include "os/os.h"
+#include "os/env.h"
 #include "render/live_look.h"
 
 #include "common/home.h"

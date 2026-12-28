@@ -15,7 +15,9 @@
 #include "hook/input_script.h"
 #include "hook/log.h"
 #include "hook/span_words.h"
-#include "os/os.h"
+#include "os/env.h"
+#include "os/file.h"
+#include "os/memory.h"
 
 // The file (little-endian, read by tools/statehash.py):
 //

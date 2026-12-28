@@ -1,10 +1,10 @@
 # The generated headers every build of the game compiles against (moved here
 # from CMakeLists.txt in wave N2 of docs/android-round.md, so that the
 # Android build, which leaves CMakeLists.txt before this point, makes them
-# by the same commands): symbols.gen.h, bind.gen.h, region_table.gen.h,
-# rebase.gen.h, suites.gen.h and version.gen.h, under ${CMAKE_BINARY_DIR}/gen
-# (_gen_dir), with the targets bof3x_symbols, bof3x_rebase and bof3x_suites.
-# Wants BOF3X_VERSION_TAG set (version.gen.h).
+# by the same commands): symbols.gen.h, symbol_addrs.gen.h, bind.gen.h,
+# region_table.gen.h, rebase.gen.h, suites.gen.h and version.gen.h, under
+# ${CMAKE_BINARY_DIR}/gen (_gen_dir), with the targets bof3x_symbols,
+# bof3x_rebase and bof3x_suites. Wants BOF3X_VERSION_TAG set (version.gen.h).
 
 # --- symbols.toml -> bof3/symbols.gen.h -------------------------------------
 # Anaconda's `python` on this machine; any 3.11+ works (tomllib).
@@ -12,6 +12,9 @@ find_program(BOF3X_PYTHON NAMES python python3 REQUIRED)
 set(_gen_dir "${CMAKE_BINARY_DIR}/gen")
 configure_file(src/version.h.in "${_gen_dir}/version.gen.h" @ONLY)
 set(_gen_hdr "${_gen_dir}/bof3/symbols.gen.h")
+# symbol_addrs.gen.h beside it: pure-constant addresses, counts and element
+# sizes for consumers like src/launcher/exe_image.cpp (no macros, no __stdcall).
+set(_addrs_hdr "${_gen_dir}/bof3/symbol_addrs.gen.h")
 # bind.gen.h beside it: the bind table src/hook/bind.cpp alone includes
 # (docs/relocatable-image-design.md 4.1).
 set(_bind_hdr "${_gen_dir}/bof3/bind.gen.h")
@@ -20,7 +23,7 @@ set(_bind_hdr "${_gen_dir}/bof3/bind.gen.h")
 # gen_symbols.py writes it on every run, from the files below as well.
 set(_region_hdr "${_gen_dir}/bof3/region_table.gen.h")
 add_custom_command(
-  OUTPUT "${_gen_hdr}" "${_bind_hdr}" "${_region_hdr}"
+  OUTPUT "${_gen_hdr}" "${_addrs_hdr}" "${_bind_hdr}" "${_region_hdr}"
   COMMAND "${BOF3X_PYTHON}" "${CMAKE_SOURCE_DIR}/tools/gen_symbols.py"
           --toml "${CMAKE_SOURCE_DIR}/symbols.toml" --out "${_gen_hdr}" --bind-out "${_bind_hdr}"
   DEPENDS "${CMAKE_SOURCE_DIR}/symbols.toml"
@@ -36,7 +39,7 @@ add_custom_command(
           "${CMAKE_SOURCE_DIR}/src/hook/exe_layout.h"
   COMMENT "Generating bof3/symbols.gen.h from symbols.toml"
   VERBATIM)
-add_custom_target(bof3x_symbols DEPENDS "${_gen_hdr}" "${_bind_hdr}" "${_region_hdr}")
+add_custom_target(bof3x_symbols DEPENDS "${_gen_hdr}" "${_addrs_hdr}" "${_bind_hdr}" "${_region_hdr}")
 
 # --- recipes/exe-pointers.tsv -> bof3/rebase.gen.h ----------------------------
 # The pointer words of .data the exe host moves with the image when bof3x.exe

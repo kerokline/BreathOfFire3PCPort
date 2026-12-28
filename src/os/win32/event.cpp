@@ -1,7 +1,6 @@
 // bof3::os events on Windows: the kernel's event object. See os/event.h.
 
 #include "os/event.h"
-#include "os/os.h"
 
 #include <windows.h>
 

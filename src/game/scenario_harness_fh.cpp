@@ -11,6 +11,7 @@
 // copy reaches a recorder), or reach out only through a .data table, which the
 // harness swaps for recorders on both sides alike. Extents read to the last
 // instruction (capstone, 2026-09-28); which group owns each is the cut's.
+#include "hook/log.h"
 #include "game/scenario_harness_fh.h"
 
 #include <cstdint>

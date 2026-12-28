@@ -1,5 +1,5 @@
 """The language tags as the tools take them: the engine's own list and its
-retired bare codes, mirrored from src/game/language_tags.h (kLanguageTags,
+retired bare codes, mirrored from src/common/language_tags.h (kLanguageTags,
 RetiredLanguageReplacement) - DIV-0005, docs/launcher-settings.md section 4.
 
 The bare codes BOF3X_LANG, bof3x.ini's language= and the tools' --lang took

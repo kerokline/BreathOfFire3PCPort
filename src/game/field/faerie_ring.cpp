@@ -39,7 +39,7 @@
 #include "bof3/symbols.gen.h"
 #include "game/dat_cache.h"
 #include "hook/log.h"
-#include "os/os.h"
+#include "os/file.h"
 
 namespace {
 

@@ -12,7 +12,7 @@
 #include "hook/exe_layout.h"
 #include "hook/host.h"
 #include "hook/log.h"
-#include "os/os.h"
+#include "os/memory.h"
 
 namespace draw_pool {
 unsigned char* g_items = nullptr;   // the original's until DrawPool_Grow (draw_pool.h)

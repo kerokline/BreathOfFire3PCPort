@@ -20,7 +20,8 @@
 #include "hook/detour.h"
 #include "hook/input_script.h"
 #include "hook/log.h"
-#include "os/os.h"
+#include "os/env.h"
+#include "os/file.h"
 
 namespace band_census {
 

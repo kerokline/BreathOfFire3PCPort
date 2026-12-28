@@ -12,7 +12,7 @@
 #include "game/wide_staging.h"
 #include "hook/detour.h"
 #include "hook/log.h"
-#include "os/os.h"
+#include "os/env.h"
 
 // The event script interpreter and the flag helpers - see docs/event-script.md
 // for each function, its PSX twin and the fuzz.

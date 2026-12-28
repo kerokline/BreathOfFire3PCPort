@@ -7,6 +7,8 @@
 
 #include <cstdint>
 
+#include "common/slot32.h"
+
 namespace event_script {
 
 using Step = const unsigned char* (__cdecl*)(const unsigned char*);

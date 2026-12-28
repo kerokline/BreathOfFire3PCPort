@@ -7,7 +7,6 @@
 #include "bof3/symbols.gen.h"
 #include "game/gfx_vram_ops.h"
 #include "hook/detour.h"
-#include "hook/log.h"
 
 // original 0x5AA5D6, hand-written assembly. Copies rect, within the buffer at
 // `base` (1,024 cells a row), to (to_x, to_y). As the original has it:

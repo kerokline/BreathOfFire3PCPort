@@ -19,7 +19,6 @@
 #include "game/rest_2f.h"
 #include "game/rest_2f_callees.h"
 #include "game/scenario_harness.h"
-#include "hook/detour.h"
 #include "hook/log.h"
 
 namespace rest_2f {

@@ -38,8 +38,6 @@
 #include "game/magic_harness.h"
 #include "game/magic_s02.h"
 #include "game/move_script_bytes.h"
-#include "hook/detour.h"
-#include "hook/log.h"
 
 namespace magic_s02 {
 namespace {

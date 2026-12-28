@@ -1,7 +1,7 @@
 // bof3::os environment on Windows. See os/env.h.
 
 #include "os/env.h"
-#include "os/os.h"
+#include "os/text.h"
 
 #include <windows.h>
 

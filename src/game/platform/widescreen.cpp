@@ -41,7 +41,7 @@
 #include "hook/detour.h"
 #include "hook/log.h"
 #include "hook/snapshot.h"
-#include "os/os.h"
+#include "os/env.h"
 
 using U = std::uint32_t;
 

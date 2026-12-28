@@ -44,7 +44,7 @@
 #include "hook/log.h"
 #include "input/bindings.h"
 #include "input/pad_sdl.h"
-#include "os/os.h"
+#include "os/env.h"
 
 namespace {
 

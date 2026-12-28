@@ -23,7 +23,6 @@
 #include "game/rest_1d.h"
 #include "game/rest_1d_callees.h"
 #include "game/scenario_harness.h"
-#include "hook/detour.h"
 #include "hook/log.h"
 
 namespace rest_1d {

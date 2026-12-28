@@ -25,6 +25,7 @@
 // DrawLayer_Open and AreaMap_SetupEntries (both ours, both calls typed void),
 // and so return nothing. The menu draws hand their last callee's eax on, as
 // the originals do (0x59BEE9 and 0x599C17 return it to their own callers).
+#include "hook/log.h"
 #include "game/map_field_objects.h"
 
 #include <cstdint>
@@ -38,7 +39,6 @@
 #include "game/records.h"
 #include "game/widescreen.h"
 #include "hook/detour.h"
-#include "hook/log.h"
 
 namespace map_field_objects {
 

@@ -21,6 +21,7 @@
 // them. The originals also park values in their own argument slots (the
 // status bars' x in the first, a colour byte in the second); unobservable to
 // a caller, ours uses locals.
+#include "hook/log.h"
 #include "game/battle_windows.h"
 
 #include <cstdint>
@@ -33,7 +34,6 @@
 #include "game/records.h"
 #include "game/text_pairs.h"
 #include "hook/detour.h"
-#include "hook/log.h"
 
 namespace battle_windows {
 

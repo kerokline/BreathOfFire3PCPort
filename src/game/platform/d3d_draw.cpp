@@ -39,7 +39,7 @@
 #include "hook/log.h"
 #include "render/fb_grab.h"
 #include "render/render_shim.h"
-#include "os/os.h"
+#include "os/env.h"
 
 namespace d3d_draw {
 

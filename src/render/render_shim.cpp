@@ -25,7 +25,8 @@
 #include "render/interp_ident.h"
 #include "render/live_look.h"
 #include "render/render_common.h"
-#include "os/os.h"
+#include "os/clock.h"
+#include "os/env.h"
 
 namespace render {
 namespace {

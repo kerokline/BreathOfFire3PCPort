@@ -17,7 +17,6 @@
 #include "game/move_script_bytes.h"
 #include "game/scena_sc3_callees.h"
 #include "game/scenario_harness.h"
-#include "hook/detour.h"
 #include "hook/log.h"
 
 namespace scena_sc3 {

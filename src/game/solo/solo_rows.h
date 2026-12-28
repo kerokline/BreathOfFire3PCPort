@@ -17,7 +17,7 @@
 #include "common/image_base.h"
 #include "hook/detour.h"
 #include "hook/host.h"
-#include "os/os.h"
+#include "os/env.h"
 
 namespace solo {
 

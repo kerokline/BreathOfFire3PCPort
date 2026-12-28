@@ -1,7 +1,7 @@
 // bof3::os unbuffered output files on Windows: CreateFileW, WriteFile. See os/out_file.h.
 
+#include "os/case_check.h"
 #include "os/out_file.h"
-#include "os/os.h"
 
 #include <windows.h>
 

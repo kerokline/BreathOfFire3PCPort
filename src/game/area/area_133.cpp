@@ -13,7 +13,6 @@
 #include "game/records.h"
 #include "game/widescreen.h"
 #include "hook/detour.h"
-#include "hook/log.h"
 
 namespace {
 

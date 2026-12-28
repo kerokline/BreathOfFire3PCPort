@@ -35,7 +35,6 @@
 #include "game/field_e2_callees.h"
 #include "game/move_script_bytes.h"
 #include "game/scenario_harness.h"
-#include "hook/detour.h"
 #include "hook/log.h"
 
 // --- PartySet_ErrorLoop's way out, outside any namespace for the asm names ------------------

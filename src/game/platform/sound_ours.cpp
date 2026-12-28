@@ -43,7 +43,7 @@
 #include "hook/detour.h"
 #include "hook/host.h"
 #include "hook/log.h"
-#include "os/os.h"
+#include "os/env.h"
 #include "hook/snapshot.h"
 
 namespace sound {

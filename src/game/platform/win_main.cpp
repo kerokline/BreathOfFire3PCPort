@@ -52,8 +52,6 @@
 // loop, which is why the loop's locals stay small).
 #include "game/win_main.h"
 
-#include "audio/mp3.h"
-
 #include "game/game_clock.h"
 
 #include <cstdint>
@@ -80,7 +78,8 @@
 #include "hook/log.h"
 #include "render/render_backend.h"
 #include "render/render_shim.h"
-#include "os/os.h"
+#include "os/env.h"
+#include "os/memory.h"
 
 namespace {
 

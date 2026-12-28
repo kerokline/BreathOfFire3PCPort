@@ -20,7 +20,6 @@
 #include "game/widescreen.h"
 #include "hook/code_bytes.h"
 #include "hook/detour.h"
-#include "hook/log.h"
 
 namespace {
 

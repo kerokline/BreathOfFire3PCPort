@@ -9,7 +9,6 @@
 #include <string>
 #include <type_traits>
 
-#include "audio/mp3.h"
 #include "bof3/symbols.gen.h"
 #include "common/asm_name.h"
 #include "game/battle_draw.h"
@@ -79,7 +78,7 @@
 #include "render/live_look.h"
 #include "render/render_backend.h"
 #include "render/render_shim.h"
-#include "os/os.h"
+#include "os/env.h"
 
 namespace {
 

@@ -1,7 +1,6 @@
 // bof3::os threads on Linux: pthread_create, a flag set on return, _exit. See os/thread.h.
 
 #include "os/thread.h"
-#include "os/os.h"
 #if defined(__ANDROID__)
 #include "os/android.h"
 #endif

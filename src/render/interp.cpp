@@ -11,7 +11,8 @@
 
 #include "hook/log.h"
 #include "hook/memory_refused.h"
-#include "os/os.h"
+#include "os/clock.h"
+#include "os/env.h"
 
 namespace render::interp {
 extern bool g_debug;

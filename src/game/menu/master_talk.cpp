@@ -13,7 +13,6 @@
 #include "game/scenario_harness.h"
 #include "game/solo/solo_screens.h"
 #include "hook/detour.h"
-#include "hook/log.h"
 #include "input/sigma.h"
 
 namespace {

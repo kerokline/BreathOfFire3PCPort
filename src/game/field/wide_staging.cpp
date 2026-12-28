@@ -17,7 +17,7 @@
 #include "game/widescreen.h"
 #include "hook/detour.h"
 #include "hook/log.h"
-#include "os/os.h"
+#include "os/env.h"
 
 namespace wide_staging {
 

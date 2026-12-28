@@ -18,7 +18,7 @@
 #include "game/battle_e6_callees.h"
 #include "game/battle_sprites_callees.h"
 #include "game/battle_text.h"
-#include "os/os.h"
+#include "os/file.h"
 #include "game/boss_harness.h"
 #include "game/char_names.h"
 #include "game/cheats.h"
@@ -28,7 +28,7 @@
 #include "game/field/field_idle.h"   // DIV-0225: TownWarpFirstLoaded
 #include "game/fishing_text.h"
 #include "game/labels.h"
-#include "game/language_tags.h"
+#include "common/language_tags.h"
 #include "game/magic_harness.h"
 #include "game/map_layers.h"
 #include "game/menu_verbs.h"

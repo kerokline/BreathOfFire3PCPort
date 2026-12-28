@@ -10,7 +10,6 @@
 #include "game/scena_sc7_callees.h"
 #include "game/scenario_harness.h"
 #include "hook/detour.h"
-#include "hook/log.h"
 
 namespace {
 

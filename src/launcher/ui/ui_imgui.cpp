@@ -30,7 +30,11 @@
 #include <string>
 #include <vector>
 
-#include "common/image_base.h"   // BOF3_VALUE_IN_POINTER (docs/based-image-design.md 9.3)
+// Census marker matching common/image_base.h (docs/based-image-design.md 9.3),
+// kept local so the launcher UI does not pull in image_base.h.
+#ifndef BOF3_VALUE_IN_POINTER
+#define BOF3_VALUE_IN_POINTER(expr) (expr)
+#endif
 
 namespace bof3x::ui {
 

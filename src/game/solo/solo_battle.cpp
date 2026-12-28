@@ -15,11 +15,9 @@
 #include "game/solo/solo_party_set.h"
 #include "game/solo/solo_rows.h"
 #include "hook/behaviour.h"
-#include "hook/detour.h"
 #include "hook/host.h"
 #include "hook/log.h"
 #include "hook/snapshot.h"
-#include "os/os.h"
 
 // The solo-character mode's combat half (solo_battle.h; docs/solo-character-
 // combat.md has the reads behind every rule here). What each address is:

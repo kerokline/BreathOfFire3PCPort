@@ -36,7 +36,7 @@
 // process (BOF3X_SHADOW='*').
 #include "game/boss_harness.h"
 
-#include "os/os.h"
+#include "os/stack.h"
 
 #include <cstddef>
 #include <cstdint>

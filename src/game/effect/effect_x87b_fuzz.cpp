@@ -29,7 +29,6 @@
 #include "game/effect_3c_callees.h"
 #include "game/effect_gte.h"
 #include "game/scenario_harness.h"
-#include "hook/detour.h"
 #include "hook/log.h"
 
 namespace effect_x87b {

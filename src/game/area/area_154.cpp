@@ -14,7 +14,6 @@
 #include "game/world_map.h"
 #include "hook/code_bytes.h"
 #include "hook/detour.h"
-#include "hook/log.h"
 
 namespace {
 

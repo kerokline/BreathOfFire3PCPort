@@ -1,6 +1,8 @@
 // Log file for the injected DLL: bof3x.log, next to bof3x.dll.
 #pragma once
 
+#include "common/fatal.h"
+
 namespace bof3 {
 
 void LogOpen(void* dll_module);
@@ -9,11 +11,6 @@ void LogClose();
 // be no process left to do it.
 void LogFlush();
 void Log(const char* fmt, ...) __attribute__((format(printf, 1, 2)));
-
-// Log, tell the player, and end the process. For states we refuse to run in:
-// continuing after a failed patch means running a game that is half ours and
-// half not, without knowing which half (CLAUDE.md rule 4).
-[[noreturn]] void Fatal(const char* fmt, ...) __attribute__((format(printf, 1, 2)));
 
 // A wide path for a log line, as UTF-8: Log("... %s", Utf8Path(path).text).
 // Not %ls - the toolchain's printf converts %ls through the "C" locale, which

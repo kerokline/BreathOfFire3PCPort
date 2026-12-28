@@ -11,7 +11,6 @@
 #include "game/records.h"
 #include "game/worldmap_area_callees.h"
 #include "hook/detour.h"
-#include "hook/log.h"
 
 using namespace worldmap_area;
 

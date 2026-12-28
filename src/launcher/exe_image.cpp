@@ -7,9 +7,9 @@
 #include <cstdio>
 #include <cstring>
 
-// The one launcher file that sees symbols.toml: its names are macros, kept
-// out of the rest of the launcher.
-#include "bof3/symbols.gen.h"
+// The one launcher file that sees symbols.toml: pure-constant addresses,
+// counts, and element sizes (no macros, no __stdcall, no image_base.h).
+#include "bof3/symbol_addrs.gen.h"
 
 namespace bof3x {
 
@@ -325,7 +325,7 @@ bool ExeImageRead(const ExeImage& img, std::uint32_t va, std::uint32_t size, std
 
 bool ExeDefaultKeys(const std::wstring& exe, std::vector<input::KeyBinding>& keys, std::string& why) {
     const std::uint32_t va = Key_TableDefault_addr;   // a VA, read from the file: the launcher places nothing
-    const std::uint32_t size = Key_TableDefault_count * sizeof Key_TableDefault[0];
+    const std::uint32_t size = Key_TableDefault_count * Key_TableDefault_elem_size;
     ExeImage img;
     std::vector<unsigned char> table;
     if (!ExeImageFromFile(exe, img, why) || !ExeImageRead(img, va, size, table, why)) return false;

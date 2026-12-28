@@ -19,7 +19,6 @@
 #include "game/move_script_bytes.h"
 #include "game/record_views.h"
 #include "game/records.h"
-#include "hook/log.h"
 
 namespace area_w3e {
 namespace {

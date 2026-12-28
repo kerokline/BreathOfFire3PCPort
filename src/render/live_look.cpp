@@ -5,7 +5,7 @@
 #include <cstring>
 
 #include "hook/log.h"
-#include "os/os.h"
+#include "os/env.h"
 #include "render/interp.h"
 #include "render/render_shim.h"
 

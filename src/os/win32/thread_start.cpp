@@ -1,7 +1,6 @@
 // bof3::os threads on Windows: CreateThread, the handle's signal, TerminateProcess. See os/thread.h.
 
 #include "os/thread.h"
-#include "os/os.h"
 
 #include <windows.h>
 

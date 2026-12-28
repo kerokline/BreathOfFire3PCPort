@@ -11,7 +11,6 @@
 #include "game/records.h"
 #include "game/scenario_harness.h"
 #include "hook/detour.h"
-#include "hook/log.h"
 
 namespace {
 

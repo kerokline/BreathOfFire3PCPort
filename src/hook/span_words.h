@@ -24,7 +24,7 @@
 #include "common/image_base.h"
 #include "hook/exe_layout.h"
 #include "hook/log.h"
-#include "os/os.h"
+#include "os/module.h"
 
 namespace bof3::span_words {
 

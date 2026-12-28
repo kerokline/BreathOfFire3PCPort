@@ -18,7 +18,6 @@
 #include "game/rest_2e.h"
 #include "game/rest_2e_callees.h"
 #include "game/scenario_harness.h"
-#include "hook/detour.h"
 #include "hook/log.h"
 
 namespace rest_2e {

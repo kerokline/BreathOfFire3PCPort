@@ -9,7 +9,6 @@
 #include "game/move_script_bytes.h"
 #include "game/record_views.h"
 #include "hook/detour.h"
-#include "hook/log.h"
 
 using namespace item_use;
 

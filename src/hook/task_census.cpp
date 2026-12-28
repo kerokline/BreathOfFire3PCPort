@@ -16,7 +16,8 @@
 #include "hook/crash_aarch64.h"        // aarch64's call test
 #include "hook/log.h"
 #include "hook/task_yield.h"
-#include "os/os.h"
+#include "os/env.h"
+#include "os/module.h"
 
 namespace task_census {
 

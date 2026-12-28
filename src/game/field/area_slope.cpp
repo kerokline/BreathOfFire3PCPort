@@ -1,5 +1,6 @@
 // The ground's slope under a point: original 0x5722D0. docs/kind2-object.md
 // section 7.
+#include "hook/log.h"
 #include "game/area_slope.h"
 
 #include <cstdint>
@@ -8,7 +9,6 @@
 #include "bof3/symbols.gen.h"
 #include "game/move_script_bytes.h"
 #include "hook/detour.h"
-#include "hook/log.h"
 
 namespace {
 

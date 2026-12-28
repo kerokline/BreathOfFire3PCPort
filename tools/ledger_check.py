@@ -87,7 +87,7 @@ PLAYER_RETIRED = {'cheap': (f'was retired by stage D (2026-10-28): src/ reads '
 TOWARD_VALUES = ('psx', 'psp', 'pc')
 # `Languages:` (the owner's call, 2026-10-28: explicit tags, no class names):
 # `any` alone, or the tags the engine knows - imported, so the ledger cannot
-# name one src/game/language_tags.h does not - and `original`, the port's own
+# name one src/common/language_tags.h does not - and `original`, the port's own
 # text (BOF3X_LANG unset or `original`).
 LANGUAGE_VALUES = tuple(language_tags.TAGS) + ('original',)
 # The Default clause of an entry whose Languages is not `any` and Default `on`.

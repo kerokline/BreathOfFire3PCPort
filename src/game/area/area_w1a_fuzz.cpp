@@ -14,7 +14,6 @@
 #include "game/area_harness.h"
 #include "game/area_w1a_callees.h"
 #include "game/move_script_bytes.h"
-#include "hook/log.h"
 
 namespace area_w1a {
 namespace {

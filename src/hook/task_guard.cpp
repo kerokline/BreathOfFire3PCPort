@@ -8,7 +8,7 @@
 #include "bof3/symbols.gen.h"
 #include "game/task_sched_callees.h"   // the records' layout; game/task_switch.h's slice and first frame
 #include "hook/log.h"
-#include "os/os.h"
+#include "os/env.h"
 
 namespace task_guard {
 

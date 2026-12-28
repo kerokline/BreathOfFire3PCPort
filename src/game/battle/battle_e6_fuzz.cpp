@@ -18,6 +18,7 @@
 #include <cstdlib>
 #include <cstring>
 
+#include "hook/log.h"
 #include "bof3/symbols.gen.h"
 #include "game/battle_e6_callees.h"
 #include "game/boss_harness.h"

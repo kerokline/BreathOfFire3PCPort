@@ -1,3 +1,4 @@
+#include "hook/log.h"
 #include "hook/inject_all.h"
 
 #include "hook/behaviour.h"

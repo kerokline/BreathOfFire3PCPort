@@ -1302,7 +1302,7 @@ void TestNewGame() {
     const bool has = std::find(release.begin(), release.end(), "NewGameNameEntry") != release.end() &&
                      std::find(release.begin(), release.end(), "CommuNameGrid") != release.end();
     s = bof3x::ConfigNewGameState(bof3x::Config(), "en-US", true, "");
-    Check(s.name_entry_enabled == has, "the release's own code names decide the name box (src/hook/code_names.h)");
+    Check(s.name_entry_enabled == has, "the release's own code names decide the name box (src/common/code_names.h)");
 
     struct Edit {
         const char* off;

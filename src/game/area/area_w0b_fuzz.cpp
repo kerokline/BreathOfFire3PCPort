@@ -17,7 +17,6 @@
 #include "game/area_w0b_callees.h"
 #include "game/move_script_bytes.h"
 #include "game/record_views.h"
-#include "hook/log.h"
 
 namespace area_w0b {
 namespace {

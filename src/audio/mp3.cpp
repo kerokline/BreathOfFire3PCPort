@@ -13,6 +13,12 @@
 #include "game/sound_callees.h"
 #include "hook/log.h"
 #include "media/xa_clip.h"
+#include "os/android.h"   // ExitFileWrite (Android's alone): CompareAtStart's end
+#include "os/clock.h"
+#include "os/env.h"
+#include "os/file.h"
+#include "os/narrow_open.h"
+#include "os/own_stack.h"
 
 // third_party/minimp3/minimp3.h, verbatim (docs/THIRD_PARTY.md section 3).
 // 16-bit output, the x86 SSE2 path when the CPU has it (its own test).
@@ -22,8 +28,6 @@
 #pragma clang diagnostic ignored "-Wunused-function"
 #pragma clang diagnostic ignored "-Wimplicit-fallthrough"
 #include "minimp3/minimp3.h"
-#include "os/os.h"
-#include "os/android.h"   // ExitFileWrite (Android's alone): CompareAtStart's end
 #pragma clang diagnostic pop
 
 namespace mp3dec {

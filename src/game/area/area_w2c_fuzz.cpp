@@ -15,7 +15,6 @@
 #include "game/area_harness.h"
 #include "game/area_w2c_callees.h"
 #include "game/move_script_bytes.h"
-#include "hook/log.h"
 
 namespace area_w2c {
 namespace {

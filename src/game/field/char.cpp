@@ -12,7 +12,6 @@
 #include "game/scena_sx_callees.h"
 #include "game/scenario_harness.h"
 #include "hook/detour.h"
-#include "hook/log.h"
 
 namespace {
 

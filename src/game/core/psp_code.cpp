@@ -8,7 +8,7 @@
 #include "common/cache_manifest.h"
 #include "hook/detour.h"
 #include "hook/log.h"
-#include "os/os.h"
+#include "os/env.h"
 
 // DIV-0108: the PSP's two battle rules and their switch. What each rule
 // is, and the PSP instructions it reproduces, is in psp_code.h and

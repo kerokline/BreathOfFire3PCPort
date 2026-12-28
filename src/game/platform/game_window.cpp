@@ -62,7 +62,6 @@
 #include "input/function_keys.h"
 #include "input/key_sdl.h"
 #include "input/pad_sdl.h"
-#include "os/os.h"
 #include "render/render_backend.h"
 
 namespace game_window {

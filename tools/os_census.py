@@ -11,6 +11,8 @@
     python tools/os_census.py --boundary      # fail on a file past the seam (windows.h, a replaced call)
     python tools/os_census.py --headers       # fail on an operating-system header, Windows' or POSIX's, outside
                                               # src/os that HEADERS_WAITING does not list (section 3's ratchet)
+    python tools/os_census.py --layers        # fail on header include cycles, src/os/ -> os/os.h, or new upward
+                                              # cross-layer includes not listed in LAYERS_WAITING
 
 Stage LA1 of the Linux round (docs/linux-round.md section 4). Reads src/ only -
 no game data - and writes our own file names, lines and the names of Windows
@@ -525,6 +527,201 @@ def headers(files):
     return 0
 
 
+# ---- the layer DAG ratchet -----------------------------------------------------
+# Strict downward layer order for src/: a file in a lower layer must not include
+# a header from a higher layer, headers must form an acyclic graph, and src/os/
+# implementation files must include narrow os/<svc>.h headers instead of the
+# os/os.h umbrella. src/hook/inject_all.cpp is the composition root wiring
+# src/game/ into src/hook/. LAYERS_WAITING holds the remaining upward edges and
+# may only shrink.
+LAYERS = {
+    'common': 0,
+    'os': 1,
+    'media': 2,
+    'video': 3,
+    'audio': 4,
+    'input': 5,
+    'render': 6,
+    'hook': 7,
+    'launcher': 8,
+    'game': 9,
+}
+QUOTED_INCLUDE = re.compile(r'^[ \t]*#[ \t]*include[ \t]*"([^"]+)"', re.M)
+COMMENT_RE = re.compile(r'//[^\n]*|/\*.*?\*/', re.S)
+COMPOSITION_ROOTS = {
+    'src/hook/inject_all.cpp': 'src/game/',
+}
+LAYERS_WAITING = {
+    'src/common/cache_manifest.cpp': ({'src/os/env.h', 'src/os/wide_file.h', 'src/os/wide_text.h'}, 'common -> os'),
+    'src/common/home.cpp': ({'src/os/env.h', 'src/os/file.h', 'src/os/text.h'}, 'common -> os'),
+    'src/common/window_room.cpp': ({'src/os/env.h', 'src/os/memory.h', 'src/hook/log.h'}, 'common -> os/hook (Log)'),
+    'src/audio/mp3.cpp': ({'src/hook/log.h', 'src/game/sound_callees.h'}, 'audio -> hook/game'),
+    'src/audio/sound_sdl.cpp': ({'src/hook/detour.h', 'src/hook/host.h', 'src/hook/log.h'}, 'audio -> hook'),
+    'src/input/button_tests.cpp': ({'src/hook/detour.h', 'src/hook/log.h'}, 'input -> hook'),
+    'src/input/sigma.cpp': ({'src/hook/detour.h', 'src/hook/log.h'}, 'input -> hook'),
+    'src/render/fb_grab.cpp': ({'src/hook/log.h'}, 'render -> hook'),
+    'src/render/gfx_snapshot.cpp': ({'src/hook/detour.h', 'src/hook/host.h', 'src/hook/log.h', 'src/hook/snapshot.h',
+                                     'src/game/layering.h', 'src/game/map_layers.h', 'src/game/map_rim.h',
+                                     'src/game/wide_rand.h', 'src/game/widescreen.h'}, 'render -> hook/game'),
+    'src/render/interp.cpp': ({'src/hook/log.h', 'src/hook/memory_refused.h'}, 'render -> hook'),
+    'src/render/live_look.cpp': ({'src/hook/log.h'}, 'render -> hook'),
+    'src/render/render_backend.cpp': ({'src/hook/log.h'}, 'render -> hook'),
+    'src/render/render_common.cpp': ({'src/hook/log.h'}, 'render -> hook'),
+    'src/render/render_d3d11.cpp': ({'src/hook/log.h'}, 'render -> hook'),
+    'src/render/render_sdlgpu.cpp': ({'src/hook/log.h'}, 'render -> hook'),
+    'src/render/render_shim.cpp': ({'src/hook/log.h', 'src/hook/memory_refused.h',
+                                    'src/game/pillarbox.h', 'src/game/widescreen.h'}, 'render -> hook/game'),
+    'src/render/render_window_sdl.cpp': ({'src/hook/log.h'}, 'render -> hook'),
+    'src/render/satpixie.cpp': ({'src/hook/log.h'}, 'render -> hook'),
+    'src/hook/android_start.cpp': ({'src/launcher/config.h', 'src/launcher/start.h'}, 'Android one-process start'),
+    'src/hook/dllmain.cpp': ({'src/game/platform/x87_word.h'}, 'hook -> game'),
+    'src/hook/draw_order.cpp': ({'src/game/draw_pool.h'}, 'hook -> game'),
+    'src/hook/exe_host.cpp': ({'src/game/achievements/achievements.h', 'src/game/crt_rest.h',
+                               'src/game/rdata_consts.h', 'src/game/shell.h'}, 'hook -> game'),
+    'src/hook/exe_host_posix.cpp': ({'src/game/achievements/achievements.h', 'src/game/draw_pool_room.h',
+                                     'src/game/platform/game_window_native.h', 'src/game/rdata_consts.h',
+                                     'src/game/shell.h'}, 'hook -> game'),
+    'src/hook/exe_icon_picture.cpp': ({'src/game/menu_windows_callees.h'}, 'hook -> game'),
+    'src/hook/exe_window_win32.cpp': ({'src/game/draw_pool_room.h'}, 'hook -> game'),
+    'src/hook/input_script.cpp': ({'src/game/crt_rest.h', 'src/game/game_clock.h',
+                                   'src/game/platform/game_window.h', 'src/game/win_main.h'}, 'hook -> game'),
+    'src/hook/snapshot.cpp': ({'src/game/achievements/achievements.h', 'src/game/arena_alloc.h', 'src/game/crt_rest.h',
+                               'src/game/draw_pool.h', 'src/game/draw_pool_room.h', 'src/game/msg_pool.h',
+                               'src/game/psp_code.h', 'src/game/save_tail.h', 'src/game/task_sched_callees.h'},
+                              'hook -> game'),
+    'src/hook/stackwatch_win32.cpp': ({'src/game/task_switch.h'}, 'hook -> game'),
+    'src/hook/stp_census.cpp': ({'src/game/record_views.h', 'src/game/records_gpu.h'}, 'hook -> game'),
+    'src/hook/task_census.cpp': ({'src/game/task_sched_callees.h'}, 'hook -> game'),
+    'src/hook/task_guard.cpp': ({'src/game/task_sched_callees.h'}, 'hook -> game'),
+    'src/launcher/launcher.cpp': ({'src/game/draw_pool_room.h'}, 'launcher -> game'),
+    'src/launcher/ui/jukebox_play.cpp': ({'src/game/music_loops.h', 'src/game/music_loops_table.inc'}, 'launcher -> game'),
+}
+
+
+def _layer_of(rel):
+    parts = rel.split('/')
+    if len(parts) >= 2 and parts[0] == 'src' and parts[1] in LAYERS:
+        return parts[1]
+    return None
+
+
+def _resolve_include(src_root, from_rel, inc):
+    cand = os.path.normpath(os.path.join(src_root, inc))
+    if os.path.isfile(cand):
+        return 'src/' + os.path.relpath(cand, src_root).replace(os.sep, '/')
+    local_dir = os.path.dirname(os.path.join(ROOT, from_rel))
+    cand = os.path.normpath(os.path.join(local_dir, inc))
+    if os.path.isfile(cand) and cand.startswith(src_root + os.sep):
+        return 'src/' + os.path.relpath(cand, src_root).replace(os.sep, '/')
+    return None
+
+
+def _header_cycles(hdr_graph):
+    """Return sorted strongly connected components representing header cycles."""
+    next_idx = 0
+    stack = []
+    on_stack = set()
+    indices = {}
+    low = {}
+    cycles = []
+
+    # Iterative Tarjan avoids Python recursion limits on deep header chains.
+    for start in sorted(hdr_graph):
+        if start in indices:
+            continue
+        call = [(start, iter(sorted(hdr_graph[start])))]
+        indices[start] = low[start] = next_idx
+        next_idx += 1
+        stack.append(start)
+        on_stack.add(start)
+        while call:
+            v, it = call[-1]
+            try:
+                w = next(it)
+            except StopIteration:
+                call.pop()
+                if low[v] == indices[v]:
+                    comp = []
+                    while True:
+                        x = stack.pop()
+                        on_stack.remove(x)
+                        comp.append(x)
+                        if x == v:
+                            break
+                    if len(comp) > 1 or v in hdr_graph.get(v, ()):
+                        cycles.append(sorted(comp))
+                if call:
+                    parent = call[-1][0]
+                    low[parent] = min(low[parent], low[v])
+                continue
+            if w not in indices:
+                indices[w] = low[w] = next_idx
+                next_idx += 1
+                stack.append(w)
+                on_stack.add(w)
+                call.append((w, iter(sorted(hdr_graph.get(w, ())))))
+            elif w in on_stack:
+                low[v] = min(low[v], indices[w])
+    return sorted(cycles)
+
+
+def layers(files):
+    src_root = os.path.join(ROOT, 'src')
+    hdr_graph = collections.defaultdict(set)
+    upward = collections.defaultdict(set)
+    where = {}
+    os_umbrella = []
+    for f in files:
+        if not f.rel.startswith('src/'):
+            continue
+        nc = COMMENT_RE.sub(lambda m: '\n' * m.group(0).count('\n'), f.raw)
+        is_hdr = f.rel.endswith('.h')
+        if is_hdr:
+            hdr_graph.setdefault(f.rel, set())
+        lf = _layer_of(f.rel)
+        for m in QUOTED_INCLUDE.finditer(nc):
+            tgt = _resolve_include(src_root, f.rel, m.group(1))
+            if not tgt:
+                continue
+            line = bisect.bisect_right(f.starts, m.start())
+            if is_hdr and tgt.endswith('.h'):
+                hdr_graph[f.rel].add(tgt)
+            if f.rel.startswith('src/os/') and tgt == 'src/os/os.h':
+                os_umbrella.append((f.rel, line))
+            lt = _layer_of(tgt)
+            if lf and lt and LAYERS[lt] > LAYERS[lf]:
+                prefix = COMPOSITION_ROOTS.get(f.rel)
+                if prefix and tgt.startswith(prefix):
+                    continue
+                upward[f.rel].add(tgt)
+                where.setdefault((f.rel, tgt), line)
+
+    fail = 0
+    cycles = _header_cycles(hdr_graph)
+    for comp in cycles:
+        fail += 1
+        print('header cycle: ' + ' <-> '.join(comp))
+    for rel, line in os_umbrella:
+        fail += 1
+        print(f'{rel}:{line}: include "os/os.h": src/os/ files must include narrow os/<svc>.h headers')
+    for rel in sorted(upward):
+        allowed = LAYERS_WAITING.get(rel, (set(), ''))[0]
+        for tgt in sorted(upward[rel] - allowed):
+            fail += 1
+            print(f'{rel}:{where[(rel, tgt)]}: include "{tgt[4:]}": upward layer edge ({_layer_of(rel)} -> '
+                  f'{_layer_of(tgt)}); remove the dependency or list it in LAYERS_WAITING')
+    for rel in sorted(LAYERS_WAITING):
+        for tgt in sorted(LAYERS_WAITING[rel][0] - upward.get(rel, set())):
+            fail += 1
+            print(f'{rel}: "{tgt[4:]}" listed in LAYERS_WAITING but no longer included: remove it from the entry')
+    if fail:
+        return 1
+    edges = sum(len(v) for v in upward.values())
+    print(f'os_census --layers: ok (0 header cycles, 0 src/os umbrella includes, '
+          f'{edges} upward edges in {len(upward)} files waiting)')
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--out', default=DEFAULT_OUT)
@@ -535,11 +732,14 @@ def main():
     ap.add_argument('--boundary', action='store_true', help='fail when a file outside src/os, src/launcher and the harness-only files reaches the system past the seam')
     ap.add_argument('--outside', metavar='PREFIX', help='game files outside PREFIX that include windows.h, and what they take')
     ap.add_argument('--headers', action='store_true', help='fail when a file outside src/os and the harness-only files includes an operating-system header (Windows or POSIX) that HEADERS_WAITING does not list')
+    ap.add_argument('--layers', action='store_true', help='fail on header cycles, src/os/ -> os/os.h, or upward cross-layer includes that LAYERS_WAITING does not list')
     a = ap.parse_args()
 
     files = dc.load_sources()
     if a.headers:
         return headers(files)
+    if a.layers:
+        return layers(files)
     sites = scan(files)
     frows = file_rows(files, sites)
 

@@ -26,6 +26,7 @@
 // whose upper bits are the original's arithmetic and not garbage - the banner
 // text's colour, pushed as eax with the record offset's upper bits - ours
 // computes the same way.
+#include "hook/log.h"
 #include "game/battle_win_states.h"
 
 
@@ -40,7 +41,6 @@
 #include "game/record_views.h"
 #include "game/records.h"
 #include "hook/detour.h"
-#include "hook/log.h"
 
 namespace battle_win_states {
 

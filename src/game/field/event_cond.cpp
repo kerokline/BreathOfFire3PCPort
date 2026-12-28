@@ -45,7 +45,7 @@
 #include "hook/detour.h"
 #include "hook/log.h"
 #include "hook/task_yield.h"   // unit Y2c: Party_ExtraFrame's frame
-#include "os/os.h"
+#include "os/env.h"
 
 namespace {
 

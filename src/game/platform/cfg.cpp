@@ -5,31 +5,9 @@
 #include <cstring>
 
 #include "bof3/symbols.gen.h"
-#include "common/asm_name.h"
-#include "game/lang_layout.h"
-#include "game/list_title.h"
-#include "game/menu_frame.h"
-#include "game/move_script_bytes.h"
-#include "game/record_views.h"
-#include "game/records.h"
-#include "game/rest_2h.h"
-#include "game/rest_2h_callees.h"
-#include "game/scenario_harness.h"
-#include "game/shell.h"
 #include "game/shell_callees.h"
-#include "game/text_advance.h"
-#include "game/widescreen.h"
 #include "hook/detour.h"
-#include "hook/exe_host.h"
-#include "hook/host.h"
-#include "hook/log.h"
 #include "input/bindings.h"
-
-namespace {
-
-namespace at = rest_2h::at;
-
-}  // namespace
 
 using namespace shell;
 

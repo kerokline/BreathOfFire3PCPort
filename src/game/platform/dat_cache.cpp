@@ -19,9 +19,9 @@
 #include "bof3/symbols.gen.h"
 #include "common/cache_manifest.h"
 #include "common/strto32.h"
-#include "hook/detour.h"
 #include "hook/log.h"
-#include "os/os.h"
+#include "os/env.h"
+#include "os/file.h"
 
 namespace dat_cache {
 namespace {

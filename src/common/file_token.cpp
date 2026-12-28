@@ -13,7 +13,7 @@
 
 #include <atomic>
 
-#include "hook/log.h"
+#include "common/fatal.h"
 
 #include "common/image_base.h"   // Wide: the token is the word's widening
 

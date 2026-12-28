@@ -16,7 +16,6 @@
 #include "game/records.h"
 #include "game/wide_staging.h"
 #include "hook/detour.h"
-#include "hook/log.h"
 
 using namespace event_ops;
 

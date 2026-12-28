@@ -23,6 +23,7 @@
 // table (a negative state or run, or one reading the next table) aborts where
 // the original would jump through its neighbour - the project's rule for an
 // index past a table (round nine, section 6).
+#include "hook/log.h"
 #include "game/scena_sc9a.h"
 
 #include <cstdint>
@@ -32,7 +33,6 @@
 #include "game/scena_sc9a_callees.h"
 #include "game/scenario_harness.h"
 #include "hook/detour.h"
-#include "hook/log.h"
 
 namespace {
 

@@ -11,7 +11,6 @@
 // manual-reset set would do the same to every wait).
 
 #include "os/event.h"
-#include "os/os.h"
 
 #include <chrono>
 #include <condition_variable>

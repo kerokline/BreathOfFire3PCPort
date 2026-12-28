@@ -6,7 +6,9 @@
 #include <system_error>
 #include <cstdint>
 
-#include "os/os.h"
+#include "os/env.h"
+#include "os/file.h"
+#include "os/text.h"
 
 #if defined(__ANDROID__)
 #include <SDL3/SDL_error.h>
@@ -16,7 +18,7 @@
 #include <cstdio>
 #include <cstring>
 
-#include "hook/log.h"
+#include "common/fatal.h"
 #endif
 
 namespace bof3x {

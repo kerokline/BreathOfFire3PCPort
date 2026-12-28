@@ -21,7 +21,6 @@
 #include "game/rest_1e.h"
 #include "game/rest_1e_callees.h"
 #include "game/scenario_harness.h"
-#include "hook/detour.h"
 #include "hook/log.h"
 
 namespace rest_1e {

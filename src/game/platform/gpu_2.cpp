@@ -16,7 +16,6 @@
 #include "game/sound_sp.h"
 #include "game/sound_st.h"
 #include "hook/detour.h"
-#include "hook/log.h"
 
 using namespace display_env;
 

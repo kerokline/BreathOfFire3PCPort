@@ -16,7 +16,6 @@
 #include "game/area_w1c_callees.h"
 #include "game/move_script_bytes.h"
 #include "game/record_views.h"
-#include "hook/log.h"
 
 namespace area_w1c {
 namespace {

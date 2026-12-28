@@ -6,7 +6,7 @@
 #include <cstring>
 
 #include "hook/log.h"
-#include "os/os.h"
+#include "os/env.h"
 #if BOF3X_D3D11
 #include "render/render_d3d11.h"
 #endif

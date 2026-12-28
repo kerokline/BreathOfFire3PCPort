@@ -7,7 +7,6 @@
 // VirtualQuery reports; a PROT_NONE mapping reads as Reserved. See os/memory.h.
 
 #include "os/memory.h"
-#include "os/os.h"
 
 #include <algorithm>
 #include <cstdio>

@@ -7,7 +7,7 @@
 #include <cstring>
 
 #include "bof3/symbols.gen.h"
-#include "hook/log.h"
+#include "common/fatal.h"
 
 namespace move_script {
 

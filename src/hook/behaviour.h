@@ -7,7 +7,7 @@
 //
 // The names are generated: tools/ledger_switches.py reads every
 // `BehaviourOn(behaviours::Id::<Name>)` in src/ and writes the enum and the
-// names into src/hook/code_names.h (namespace bof3::behaviours), so a name the
+// names into src/common/code_names.h (namespace bof3::behaviours), so a name the
 // code asks for and the ledger lacks, or the reverse, fails
 // `python tools/ledger_check.py` and `python tools/ledger_switches.py --check`.
 //
@@ -20,7 +20,7 @@
 
 #include <cstddef>
 
-#include "hook/code_names.h"
+#include "common/code_names.h"
 
 namespace bof3 {
 

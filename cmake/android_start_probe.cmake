@@ -18,11 +18,12 @@ find_program(BOF3X_PYTHON NAMES python python3 REQUIRED)
 # and suites.gen.h (config.cpp, suites.cpp).
 set(_bof3x_gen "${CMAKE_BINARY_DIR}/gen")
 set(_bof3x_gen_symbols "${_bof3x_gen}/bof3/symbols.gen.h")
+set(_bof3x_gen_addrs "${_bof3x_gen}/bof3/symbol_addrs.gen.h")
 set(_bof3x_gen_bind "${_bof3x_gen}/bof3/bind.gen.h")
 set(_bof3x_gen_region "${_bof3x_gen}/bof3/region_table.gen.h")
 set(_bof3x_gen_suites "${_bof3x_gen}/launcher/suites.gen.h")
 add_custom_command(
-  OUTPUT "${_bof3x_gen_symbols}" "${_bof3x_gen_bind}" "${_bof3x_gen_region}"
+  OUTPUT "${_bof3x_gen_symbols}" "${_bof3x_gen_addrs}" "${_bof3x_gen_bind}" "${_bof3x_gen_region}"
   COMMAND "${BOF3X_PYTHON}" "${_bof3x_root}/tools/gen_symbols.py"
           --toml "${_bof3x_root}/symbols.toml" --out "${_bof3x_gen_symbols}" --bind-out "${_bof3x_gen_bind}"
   DEPENDS "${_bof3x_root}/symbols.toml" "${_bof3x_root}/tools/gen_symbols.py"
@@ -38,6 +39,7 @@ add_custom_command(
   VERBATIM)
 
 target_sources(main PRIVATE
+  "${_bof3x_gen_addrs}"
   "${_bof3x_gen_symbols}"
   "${_bof3x_gen_suites}"
   "${_bof3x_root}/src/hook/android_start.cpp"

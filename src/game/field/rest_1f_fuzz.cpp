@@ -20,7 +20,6 @@
 #include "game/rest_0a.h"
 #include "game/rest_1f.h"
 #include "game/scenario_harness.h"
-#include "hook/detour.h"
 #include "hook/log.h"
 
 namespace rest_1f {

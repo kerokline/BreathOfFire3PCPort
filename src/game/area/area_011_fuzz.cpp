@@ -12,7 +12,6 @@
 #include "game/area_011_callees.h"
 #include "game/area_harness.h"
 #include "game/move_script_bytes.h"
-#include "hook/log.h"
 
 namespace area_011 {
 namespace {

@@ -4,7 +4,7 @@
 #include <string>
 #include <vector>
 
-#include "game/language_tags.h"
+#include "common/language_tags.h"
 #include "launcher/config.h"
 
 namespace bof3x {

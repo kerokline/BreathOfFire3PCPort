@@ -21,7 +21,7 @@
 #include "hook/detour.h"
 #include "hook/log.h"
 #include "input/sigma.h"
-#include "os/os.h"
+#include "os/env.h"
 
 namespace shoulder_glyphs {
 namespace {

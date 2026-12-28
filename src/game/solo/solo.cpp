@@ -11,10 +11,9 @@
 #include "game/solo/solo_rows.h"
 #include "game/solo/solo_screens.h"
 #include "hook/behaviour.h"
-#include "hook/detour.h"
 #include "hook/host.h"
 #include "hook/log.h"
-#include "os/os.h"
+#include "os/env.h"
 
 // The solo-character mode's core (docs/solo-character-round.md, group SC;
 // DIVERGENCE DIV-0228 SoloCharacter, DIV-0229 SoloChampionIfPresent). What

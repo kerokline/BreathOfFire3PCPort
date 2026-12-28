@@ -45,7 +45,6 @@
 #include "os/clock.h"
 #include "hook/run_speed.h"
 #include "hook/snapshot.h"
-#include "input/sigma.h"
 
 using namespace battle_items;
 

@@ -6,7 +6,7 @@
 #include "hook/host.h"
 #include "hook/log.h"
 #include "hook/detour.h"
-#include "os/os.h"
+#include "os/env.h"
 
 namespace bof3 {
 namespace {
@@ -108,7 +108,7 @@ void Behaviour_Read() {
     if (!BehaviourParse(on_list, behaviours::kNames, behaviours::kCount, g_on, true, &bad, &bad_len))
         Fatal("BOF3X_ON names \"%.*s\", which is not a behavior of this release. BOF3X_ON turns on the "
               "behaviors a mod needs (docs/mods.md section 11); this release has %d: python "
-              "tools/ledger_switches.py lists them in src/hook/code_names.h. A mod that needs it needs a newer release",
+              "tools/ledger_switches.py lists them in src/common/code_names.h. A mod that needs it needs a newer release",
               (int)bad_len, bad, behaviours::kCount);
     BehaviourParse(off_list, behaviours::kNames, behaviours::kCount, off, false, nullptr, nullptr);
     int count = 0;

@@ -8,7 +8,9 @@
 #include <string>
 #include <vector>
 
-#include "os/os.h"
+#include "os/env.h"
+#include "os/wide_file.h"
+#include "os/wide_text.h"
 
 namespace bof3x {
 namespace {

@@ -14,7 +14,8 @@
 #include "hook/exe_layout.h"
 #include "hook/host.h"
 #include "hook/log.h"
-#include "os/os.h"
+#include "os/env.h"
+#include "os/memory.h"
 
 namespace bof3 {
 namespace {

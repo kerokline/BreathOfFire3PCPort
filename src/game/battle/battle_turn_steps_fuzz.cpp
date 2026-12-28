@@ -33,7 +33,7 @@
 #include "game/records.h"
 #include "hook/detour.h"
 #include "hook/log.h"
-#include "os/os.h"
+#include "os/memory.h"
 
 namespace battle_turn_steps {
 namespace {

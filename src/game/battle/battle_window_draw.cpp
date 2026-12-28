@@ -27,6 +27,7 @@
 // Floats. Every coordinate is an int that the original loads with `fild` and
 // stores with `fstp dword`: a 16-bit value plus at most two bytes, exact in a
 // float, so a plain conversion is the same bits.
+#include "hook/log.h"
 #include "game/battle_window_draw.h"
 
 #include <cstdint>
@@ -39,7 +40,6 @@
 #include "game/records.h"
 #include "game/widescreen.h"
 #include "hook/detour.h"
-#include "hook/log.h"
 
 namespace battle_window_draw {
 

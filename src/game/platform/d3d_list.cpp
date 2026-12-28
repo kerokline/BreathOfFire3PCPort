@@ -11,7 +11,6 @@
 #include "game/d3d_list_callees.h"
 #include "hook/code_bytes.h"
 #include "hook/draw_order.h"
-#include "hook/log.h"
 #include "hook/stp_census.h"
 #include "render/render_shim.h"
 

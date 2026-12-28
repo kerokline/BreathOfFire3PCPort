@@ -27,6 +27,7 @@
 // cull bounds as DIV-0062 (draw_pool.h) and DIV-0041 (widescreen.h) hold the
 // operands they patch, as the original reads the operands
 // (docs/operand-store.md).
+#include "hook/log.h"
 #include "game/rest_3g.h"
 
 #include <cstdint>
@@ -45,7 +46,6 @@
 #include "game/widescreen.h"
 #include "hook/code_bytes.h"
 #include "hook/detour.h"
-#include "hook/log.h"
 
 namespace {
 

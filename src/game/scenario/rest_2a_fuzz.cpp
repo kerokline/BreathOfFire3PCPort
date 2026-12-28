@@ -26,7 +26,6 @@
 #include "game/rest_2a.h"
 #include "game/rest_2a_callees.h"
 #include "game/scenario_harness.h"
-#include "hook/detour.h"
 #include "hook/log.h"
 
 namespace rest_2a {

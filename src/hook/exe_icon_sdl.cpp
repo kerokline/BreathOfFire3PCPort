@@ -35,7 +35,9 @@
 #include "common/home.h"
 #include "hook/exe_icon_picture.h"
 #include "hook/log.h"
-#include "os/os.h"
+#include "os/env.h"
+#include "os/file.h"
+#include "os/text.h"
 
 namespace bof3 {
 namespace {

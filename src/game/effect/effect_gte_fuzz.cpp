@@ -19,7 +19,6 @@
 #include "bof3/symbols.gen.h"
 #include "game/effect_gte.h"
 #include "game/scenario_harness.h"
-#include "hook/detour.h"
 #include "hook/log.h"
 
 namespace effect_gte {

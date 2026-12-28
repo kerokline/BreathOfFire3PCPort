@@ -8,7 +8,7 @@
 #include <new>
 
 #include "hook/log.h"
-#include "os/os.h"
+#include "os/env.h"
 
 namespace bof3::memory_refused {
 namespace {

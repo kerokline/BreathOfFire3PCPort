@@ -11,7 +11,6 @@
 #include "game/record_views.h"
 #include "game/records.h"
 #include "hook/detour.h"
-#include "hook/log.h"
 
 namespace {
 

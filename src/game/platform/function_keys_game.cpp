@@ -16,7 +16,7 @@
 #include "input/bindings.h"
 #include "input/function_keys.h"
 #include "input/pad_sdl.h"
-#include "os/os.h"
+#include "os/env.h"
 
 namespace {
 

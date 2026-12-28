@@ -22,7 +22,7 @@
 #include <vector>
 
 #include "common/notice_place.h"
-#include "game/language_tags.h"
+#include "common/language_tags.h"
 #include "input/bindings.h"
 #include "input/function_keys.h"
 #include "launcher/ledger_registry.h"
@@ -48,7 +48,7 @@ inline constexpr LanguageInfo kLanguages[] = {
     {"de-DE", L"German (PlayStation script)"},
     {"ja-JP", L"Japanese (PlayStation script)"},
 };
-// The DLL knows the same tags (game/language_tags.h, which also says which
+// The DLL knows the same tags (common/language_tags.h, which also says which
 // optional layer is text of which language); the two lists must agree.
 constexpr bool LanguagesAgree() {
     if (std::size(kLanguages) != std::size(kLanguageTags)) return false;
@@ -56,12 +56,12 @@ constexpr bool LanguagesAgree() {
         if (std::string_view(kLanguages[i].code) != kLanguageTags[i]) return false;
     return true;
 }
-static_assert(LanguagesAgree(), "kLanguages and game/language_tags.h kLanguageTags differ");
+static_assert(LanguagesAgree(), "kLanguages and common/language_tags.h kLanguageTags differ");
 // "original" (no overlay, the port's Chinese) or one of kLanguages' tags. A
 // bof3x.ini that still says a bare code from before 2026-10-08 (`language=en`,
 // fr, de, ja) is refused, not mapped: ConfigLoad reports it and the launcher
 // stops, naming the tag to write (RetiredLanguageReplacement,
-// game/language_tags.h; DIV-0005).
+// common/language_tags.h; DIV-0005).
 constexpr const char* kLanguageOriginal = "original";
 
 enum class Filter { kLinear, kPoint };   // the original's, and DIV-0012's
@@ -203,7 +203,7 @@ struct Config {
     std::string off;
     // DIV-0157 as amended 2026-11-12 (docs/mods.md 11): BOF3X_ON's list, the
     // behaviours to turn on - changes of ours that are off unless asked (the
-    // `behaviours` block of src/hook/code_names.h) - in off='s list syntax.
+    // `behaviours` block of src/common/code_names.h) - in off='s list syntax.
     // The launcher adds the needs of every mod it hands over after these
     // (ConfigModOn). Empty (the default): only the mods' needs. Kept as
     // written; the game refuses a name that is not a behaviour of this release.
@@ -526,7 +526,7 @@ std::vector<std::string> ConfigLanguagesAvailable(const std::wstring& game_dir,
 // The layers of `opt` (comma-separated) that can be played: those whose
 // DAT\<layer>.* files exist in `game_dir` or (DIV-0089) whose
 // <cache>\opt\<layer>\dat\ holds a .DAT, and of the text layers
-// (LayerLanguage, game/language_tags.h) only those of `language`'s primary
+// (LayerLanguage, common/language_tags.h) only those of `language`'s primary
 // language - `language` being what the game is actually given as BOF3X_LANG,
 // empty or "original" for none, under which no text layer plays. Each layer
 // dropped is said on stderr; the DLL refuses either case at start-up.
@@ -645,7 +645,7 @@ struct ModInfo {
     std::vector<std::string> needs;      // mod.toml's needs: the behaviours it turns on (docs/mods.md 11)
 };
 
-// The behaviours this release has: src/hook/code_names.h's `behaviours` block,
+// The behaviours this release has: src/common/code_names.h's `behaviours` block,
 // the list the game is built with (docs/mods.md 11).
 std::vector<std::string> ConfigBehavioursKnown();
 // The names of `needs` that `known` does not hold, in `needs`' order.
@@ -780,7 +780,7 @@ std::string ConfigRetroHash(const Config& cfg, std::wstring* why);
 // screen, which every language can play.
 inline constexpr const char* kNameEntryCodes[] = {"NewGameNameEntry", "CommuNameGrid"};
 inline constexpr const char* kNewGameOptionsCode = "NewGameOptions";
-// The release's code names (src/hook/code_names.h, the names BOF3X_OFF takes;
+// The release's code names (src/common/code_names.h, the names BOF3X_OFF takes;
 // a name the game lacks stops it at start-up).
 std::vector<std::string> ConfigCodeNamesKnown();
 // Whether the language layer the game reads for `language` holds the name

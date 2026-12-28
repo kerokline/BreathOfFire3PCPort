@@ -13,7 +13,7 @@
 #include "hook/detour.h"
 #include "hook/log.h"
 #include "input/bindings.h"
-#include "os/os.h"
+#include "os/env.h"
 
 // docs/button-sigma.md. The pure half (ReleaseMap, DefaultWords,
 // ReleaseOfSources, Build, Apply) holds no game data: the buttons are named by

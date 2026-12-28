@@ -36,7 +36,7 @@
 #include "hook/log.h"
 #include "input/key_codes.h"
 #include "input/sigma.h"
-#include "os/os.h"
+#include "os/env.h"
 
 namespace msgbox {
 

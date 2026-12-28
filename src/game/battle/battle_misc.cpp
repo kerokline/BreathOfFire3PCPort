@@ -32,6 +32,7 @@
 //                                                           PSX 0x80098BB0 EnemyAI_TurnCheck
 //   Str_CopyN                   0x5171A0..0x5171D3 (0x34)   PSX 0x8015030C
 //   Sprite_UpdateObjectScreens  0x517440..0x517483 (0x44)   PSX 0x801A1624 (callers tier)
+#include "hook/log.h"
 #include "game/battle_misc.h"
 
 #include <cstdint>
@@ -44,7 +45,6 @@
 #include "game/battle_misc_callees.h"
 #include "game/battle_text.h"
 #include "hook/detour.h"
-#include "hook/log.h"
 
 namespace battle_misc {
 

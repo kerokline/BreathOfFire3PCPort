@@ -42,10 +42,9 @@
 #include "game/sound_in.h"
 #include "game/title_menu.h"
 #include "game/widescreen.h"
-#include "input/sigma.h"
 #include "hook/detour.h"
 #include "hook/log.h"
-#include "os/os.h"
+#include "os/find.h"
 
 namespace save_menu {
 

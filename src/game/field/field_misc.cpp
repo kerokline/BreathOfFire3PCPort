@@ -19,6 +19,7 @@
 //   Gpu_SetPolyG4          0x5A7610..0x5A7629 (0x1A)                         PSX 0x8017B344
 //   Gpu_SetLineF3          0x5A7670..0x5A7686 (0x17)                         PSX 0x8017B420
 //   Gpu_SetDrawMove        0x5A7810..0x5A7838 (0x29)                         PSX 0x8017B554
+#include "hook/log.h"
 #include "game/field_misc.h"
 
 #include "game/d3d_lines.h"
@@ -31,7 +32,6 @@
 #include "game/field_misc_callees.h"
 #include "game/map_rim.h"
 #include "hook/detour.h"
-#include "hook/log.h"
 
 namespace field_misc {
 

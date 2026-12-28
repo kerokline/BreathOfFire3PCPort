@@ -11,7 +11,7 @@
 #include "bof3/symbols.gen.h"
 #include "game/task_sched_callees.h"   // game/task_switch.h's slice
 #include "hook/log.h"
-#include "os/os.h"
+#include "os/env.h"
 #include "os/own_stack.h"
 
 namespace pump_stack {

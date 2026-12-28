@@ -39,7 +39,7 @@
 #include <cstdint>
 #include <type_traits>
 
-#include "common/image_base.h"  // Low32 and Wide, the two doors; with it common/code_word.h (CodeSlot32)
+#include "common/code_word.h"   // CodeSlot32, and with it common/image_base.h (Low32 and Wide)
 
 // Every member is inlined before the optimiser sees the function (the
 // always-inliner runs first), so a use compiles from the same expression the

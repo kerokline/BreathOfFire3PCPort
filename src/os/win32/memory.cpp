@@ -2,7 +2,6 @@
 // VirtualQuery. See os/memory.h.
 
 #include "os/memory.h"
-#include "os/os.h"
 
 #include <windows.h>
 

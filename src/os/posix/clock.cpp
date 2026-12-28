@@ -4,7 +4,6 @@
 // bof3::os clocks on Linux: clock_gettime(CLOCK_MONOTONIC). See os/clock.h.
 
 #include "os/clock.h"
-#include "os/os.h"
 
 #include <time.h>
 

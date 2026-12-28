@@ -23,7 +23,7 @@
 #include "game/battle_actions.h"
 #include "game/battle_phases_callees.h"
 #include "game/cheats.h"
-#include "game/language_tags.h"
+#include "common/language_tags.h"
 #include "game/notice/notice.h"
 #include "game/save_menu_callees.h"
 #include "hook/log.h"

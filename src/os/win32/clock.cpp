@@ -1,7 +1,6 @@
 // bof3::os clocks on Windows: GetTickCount64, QueryPerformanceCounter. See os/clock.h.
 
 #include "os/clock.h"
-#include "os/os.h"
 
 #include <windows.h>
 

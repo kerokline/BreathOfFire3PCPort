@@ -5,15 +5,10 @@
 #include <cstring>
 
 #include "bof3/symbols.gen.h"
-#include "common/asm_name.h"
-#include "game/shell.h"
 #include "game/shell_callees.h"
 #include "hook/detour.h"
-#include "hook/exe_host.h"
-#include "hook/host.h"
 #include "hook/log.h"
-#include "input/bindings.h"
-#include "os/os.h"
+#include "os/clock.h"
 
 using namespace shell;
 

@@ -23,7 +23,6 @@
 #include "game/record_views.h"
 #include "game/record_views.h"
 #include "game/records.h"
-#include "hook/log.h"
 
 namespace area_w2f {
 namespace {

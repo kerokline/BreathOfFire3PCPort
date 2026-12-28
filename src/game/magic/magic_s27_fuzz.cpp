@@ -26,8 +26,6 @@
 #include "game/magic_harness.h"
 #include "game/magic_s27_callees.h"
 #include "game/move_script_bytes.h"
-#include "hook/detour.h"
-#include "hook/log.h"
 
 namespace magic_s27 {
 namespace {

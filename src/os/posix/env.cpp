@@ -5,7 +5,7 @@
 // _NSGetExecutablePath and pthread_threadid_np. See os/env.h.
 
 #include "os/env.h"
-#include "os/os.h"
+#include "os/text.h"
 
 #include <climits>
 #include <cstdlib>

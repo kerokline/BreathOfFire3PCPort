@@ -310,6 +310,9 @@ jobs:
       - name: No operating-system header outside src/os beyond the listed ones
         run: python tools/os_census.py --headers
 
+      - name: Layer DAG, header cycles, and os umbrella ratchet
+        run: python tools/os_census.py --layers
+
   os-host-windows:
     # The same suite against the Win32 backend (src/os/win32), built with the
     # toolchain the game is built with (llvm-mingw, build.yml's release) at

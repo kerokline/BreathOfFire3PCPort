@@ -25,7 +25,7 @@
 
 #include "hook/log.h"
 #include "os/fp_control.h"
-#include "os/os.h"
+#include "os/env.h"
 
 extern "C" volatile unsigned char StackWatch_Armed = 0;
 

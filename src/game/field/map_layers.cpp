@@ -16,7 +16,7 @@
 #include "hook/draw_order.h"
 #include "hook/log.h"
 #include "hook/snapshot.h"
-#include "os/os.h"
+#include "os/env.h"
 
 // The view's frame, its rebuild and the area header's pass - see
 // docs/map-layers.md for each function, its PSX twin and the fuzz.

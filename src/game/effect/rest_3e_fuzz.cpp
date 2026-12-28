@@ -26,7 +26,6 @@
 #include "game/rest_3e.h"
 #include "game/rest_3e_callees.h"
 #include "game/scenario_harness.h"
-#include "hook/detour.h"
 #include "hook/log.h"
 
 namespace rest_3e {

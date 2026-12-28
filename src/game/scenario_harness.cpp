@@ -29,7 +29,7 @@
 // round, shows.
 #include "game/scenario_harness.h"
 
-#include "os/os.h"
+#include "os/stack.h"
 
 #include <cstddef>
 #include <cstdint>

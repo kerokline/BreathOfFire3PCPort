@@ -3,7 +3,7 @@
 #include "launcher/suites.h"
 #include "common/home.h"
 #include "common/minigames.h"
-#include "hook/code_names.h"   // the behaviours block: the release's behaviours (docs/mods.md 11)
+#include "common/code_names.h"   // the behaviours block: the release's behaviours (docs/mods.md 11)
 #include "os/env.h"
 #include "os/file.h"
 #include "os/process.h"

@@ -9,7 +9,8 @@
 #include "common/strto32.h"
 #include "hook/detour.h"
 #include "hook/log.h"
-#include "os/os.h"
+#include "os/clock.h"
+#include "os/env.h"
 
 // DIV-0022 (docs/known-defects.md D5). GetTickCount is the exe's only clock,
 // and WinMain is its only reader: it loads the import slot into a register

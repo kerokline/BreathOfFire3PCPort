@@ -27,7 +27,6 @@
 #include "game/rest_2d.h"
 #include "game/rest_2d_callees.h"
 #include "game/scenario_harness.h"
-#include "hook/detour.h"
 #include "hook/log.h"
 
 namespace rest_2d {

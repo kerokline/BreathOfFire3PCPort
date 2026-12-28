@@ -14,7 +14,8 @@
 #include "hook/exe_host.h"
 #include "hook/host.h"
 #include "hook/log.h"
-#include "os/os.h"
+#include "os/env.h"
+#include "os/path_file.h"
 
 namespace bof3::exe_file {
 namespace {

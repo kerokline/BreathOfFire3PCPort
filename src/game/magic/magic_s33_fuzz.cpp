@@ -33,8 +33,6 @@
 #include "bof3/symbols.gen.h"
 #include "game/magic_harness.h"
 #include "game/move_script_bytes.h"
-#include "hook/detour.h"
-#include "hook/log.h"
 
 namespace magic_s33 {
 namespace {

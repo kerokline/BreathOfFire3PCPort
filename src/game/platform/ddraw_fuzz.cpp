@@ -8,7 +8,8 @@
 #include <utility>
 
 #include "hook/log.h"
-#include "os/os.h"
+#include "os/env.h"
+#include "os/memory.h"
 
 namespace ddraw_fuzz {
 

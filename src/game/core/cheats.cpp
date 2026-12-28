@@ -12,7 +12,7 @@
 #include "hook/detour.h"
 #include "hook/host.h"
 #include "hook/log.h"
-#include "os/os.h"
+#include "os/env.h"
 
 // Cheats: the same three the archival sibling offers as mods (its
 // docs/EXP_BOOST.md and docs/STEAL.md) as launcher settings here, and two

@@ -35,7 +35,8 @@
 #include "game/tex_cells_callees.h"
 #include "hook/detour.h"
 #include "hook/log.h"
-#include "os/os.h"
+#include "os/env.h"
+#include "os/memory.h"
 
 namespace tex_cells {
 namespace {

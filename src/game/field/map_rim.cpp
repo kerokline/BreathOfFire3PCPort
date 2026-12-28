@@ -10,7 +10,7 @@
 #include "hook/detour.h"
 #include "hook/log.h"
 #include "hook/snapshot.h"
-#include "os/os.h"
+#include "os/env.h"
 
 // The field's view ring grown for the wide picture: see the header, and
 // docs/wide-ring-read.md section 6 for the plan this builds to.

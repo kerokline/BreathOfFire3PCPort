@@ -11,7 +11,6 @@
 #include "game/records.h"
 #include "game/sprite_pose.h"
 #include "hook/detour.h"
-#include "hook/log.h"
 
 using namespace field_hidden;
 

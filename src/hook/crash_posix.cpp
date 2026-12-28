@@ -124,7 +124,8 @@
 #include "hook/crash_report.h"
 #include "hook/exe_layout.h"
 #include "hook/log.h"
-#include "os/os.h"
+#include "os/env.h"
+#include "os/stack.h"
 #if defined(__ANDROID__)
 #include "os/android.h"   // ExitFileWrite: the harness's exit file
 #endif

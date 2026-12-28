@@ -25,6 +25,7 @@
 // where the original would call through its own stack (the precedent,
 // docs/magic_fx_reached.md section 3). The .data dispatch tables are read in
 // place and unchecked, as the originals read them.
+#include "hook/log.h"
 #include "game/magic_s20.h"
 
 #include <cstddef>
@@ -40,7 +41,6 @@
 #include "game/records_gpu.h"
 #include "hook/code_bytes.h"
 #include "hook/detour.h"
-#include "hook/log.h"
 
 namespace {
 

@@ -7,11 +7,12 @@
 #include "hook/behaviour.h"
 #include "hook/bind.h"
 #include "hook/code_bytes.h"
-#include "hook/code_names.h"
+#include "common/code_names.h"
 #include "hook/exe_layout.h"
 #include "hook/host.h"
 #include "hook/log.h"
-#include "os/os.h"
+#include "os/env.h"
+#include "os/memory.h"
 
 namespace bof3 {
 namespace {
@@ -123,9 +124,9 @@ const char* CodeOff(const char* name) {
         if (std::strcmp(g_code[i].name, name) == 0) return off;
     if (g_code_count == kMaxCodeNames) Fatal("%s: more than %d code names", name, kMaxCodeNames);
     // The list BOF3X_OFF is checked against must hold every name the code
-    // asks for; a name it lacks is a stale src/hook/code_names.h.
+    // asks for; a name it lacks is a stale src/common/code_names.h.
     if (!KnownCodeName(name, std::strlen(name)))
-        Fatal("%s: a PatchBytes or RetargetCall name that src/hook/code_names.h does not list; "
+        Fatal("%s: a PatchBytes or RetargetCall name that src/common/code_names.h does not list; "
               "run python tools/ledger_switches.py and rebuild",
               name);
     g_code[g_code_count++] = {name, off};

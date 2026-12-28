@@ -1,7 +1,6 @@
 // bof3::os unbuffered output files on Linux: open, write, fsync, close. See os/out_file.h.
 
 #include "os/out_file.h"
-#include "os/os.h"
 
 #include <errno.h>
 #include <fcntl.h>
