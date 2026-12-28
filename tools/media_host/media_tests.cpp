@@ -1,6 +1,7 @@
 // Tests of src/media on synthetic data the tests make themselves - no game data.
 //   media_tests            exit 0 when every check holds
 #include <algorithm>
+#include <chrono>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
@@ -8,6 +9,7 @@
 #include <string>
 #include <vector>
 
+#include "common/simd.h"
 #include "media/resample.h"
 #include "media/str_movie.h"
 #include "media/xa_adpcm.h"
@@ -475,9 +477,255 @@ void TestStr() {
     CHECK(!m.NextFrame(why, sizeof(why)) && why[0] != 0);
 }
 
+// ---- benchmarks (--bench) ---------------------------------------------------
+
+std::uint32_t Fnv1a16(const std::int16_t* data, std::size_t count) {
+    std::uint32_t sum = 2166136261u;
+    for (std::size_t i = 0; i < count; ++i) {
+        sum = (sum ^ static_cast<std::uint16_t>(data[i])) * 16777619u;
+    }
+    return sum;
+}
+
+std::uint32_t Fnv1a32Step(std::uint32_t sum, const std::uint32_t* data, std::size_t count) {
+    for (std::size_t i = 0; i < count; ++i) {
+        sum = (sum ^ data[i]) * 16777619u;
+    }
+    return sum;
+}
+
+Bytes MakeMultiFrameStr(int frames, std::uint32_t width, std::uint32_t height) {
+    constexpr std::size_t kChunkBytes = 2048 - 32;
+    const std::uint32_t mb_cols = width / 16;
+    const std::uint32_t mb_rows = height / 16;
+
+    // A small mix of valid MPEG-1 table B.14 AC codes (without sign bit).
+    struct Code {
+        std::uint32_t bits;
+        int len;
+    };
+    const Code ac_codes[] = {
+        {0b11u, 2},        // run 0, level 1
+        {0b011u, 3},       // run 1, level 1
+        {0b0100u, 4},      // run 0, level 2
+        {0b0101u, 4},      // run 2, level 1
+        {0b00101u, 5},     // run 0, level 3
+        {0b00111u, 5},     // run 3, level 1
+        {0b00110u, 5},     // run 4, level 1
+        {0b000110u, 6},    // run 1, level 2
+    };
+
+    Bytes str;
+    std::uint32_t seed = 0xCAFEBABEu;
+    auto next_u32 = [&seed]() {
+        seed = seed * 1664525u + 1013904223u;
+        return seed;
+    };
+
+    for (int f = 0; f < frames; ++f) {
+        BitWriter bw;
+        for (std::uint32_t mb = 0; mb < mb_cols * mb_rows; ++mb) {
+            for (int b = 0; b < 6; ++b) {
+                const int dc = (b < 2)
+                                   ? (static_cast<int>((next_u32() >> 24) % 96) - 48)
+                                   : (static_cast<int>((next_u32() >> 24) % 160) - 80);
+                bw.Put(static_cast<std::uint32_t>(dc) & 0x3FFu, 10);
+                // 6..10 AC coefficients per block, plus occasional escape code.
+                const int ac_count = 6 + static_cast<int>((mb + b + f) % 5);
+                for (int a = 0; a < ac_count; ++a) {
+                    const std::uint32_t r = next_u32();
+                    if ((r & 15u) == 0u) {
+                        bw.Put(1u, 6);                              // 000001 escape
+                        bw.Put((r >> 4) & 3u, 6);                   // run 0..3
+                        const int lvl = static_cast<int>((r >> 6) % 15) - 7;
+                        bw.Put(static_cast<std::uint32_t>(lvl == 0 ? 1 : lvl) & 0x3FFu, 10);
+                    } else {
+                        const Code& c = ac_codes[(r >> 4) & 7u];
+                        bw.Put(c.bits, c.len);
+                        bw.Put((r >> 7) & 1u, 1);                   // sign bit
+                    }
+                }
+                bw.Put(2u, 2);   // 10: end of block
+            }
+        }
+        bw.Pad();
+
+        const std::uint16_t words = static_cast<std::uint16_t>(bw.out.size() / 2);
+        const std::uint16_t qscale = static_cast<std::uint16_t>(4 + (f % 5));
+        Bytes frame_bytes = {
+            static_cast<std::uint8_t>(words & 0xFFu),
+            static_cast<std::uint8_t>(words >> 8),
+            0x00, 0x38,   // id 0x3800
+            static_cast<std::uint8_t>(qscale & 0xFFu),
+            static_cast<std::uint8_t>(qscale >> 8),
+            0x02, 0x00,   // version 2
+        };
+        frame_bytes.insert(frame_bytes.end(), bw.out.begin(), bw.out.end());
+
+        const std::uint32_t total_chunks =
+            static_cast<std::uint32_t>((frame_bytes.size() + kChunkBytes - 1) / kChunkBytes);
+        for (std::uint32_t c = 0; c < total_chunks; ++c) {
+            Bytes s = Sector(1, 0, 0x42, 0);
+            std::uint8_t* d = s.data() + 24;
+            const std::uint32_t head[4] = {
+                0x80010160u,
+                c | (total_chunks << 16),
+                static_cast<std::uint32_t>(f + 1),
+                static_cast<std::uint32_t>(frame_bytes.size()),
+            };
+            for (int i = 0; i < 4; ++i) {
+                for (int k = 0; k < 4; ++k) d[4 * i + k] = static_cast<std::uint8_t>(head[i] >> (8 * k));
+            }
+            d[16] = static_cast<std::uint8_t>(width & 0xFFu);
+            d[17] = static_cast<std::uint8_t>(width >> 8);
+            d[18] = static_cast<std::uint8_t>(height & 0xFFu);
+            d[19] = static_cast<std::uint8_t>(height >> 8);
+            std::memcpy(d + 20, frame_bytes.data(), 8);
+            const std::size_t off = static_cast<std::size_t>(c) * kChunkBytes;
+            const std::size_t n = std::min(kChunkBytes, frame_bytes.size() - off);
+            std::memcpy(d + 32, frame_bytes.data() + off, n);
+            str.insert(str.end(), s.begin(), s.end());
+        }
+    }
+    return str;
+}
+
+int RunBench() {
+    const bof3::simd::Isa host_isa = bof3::simd::HostIsa();
+    if (!bof3::simd::Supports(bof3::simd::Isa::Scalar) || !bof3::simd::Supports(host_isa)) {
+        std::printf("media_bench: FAIL simd capability self-check (%s)\n", bof3::simd::IsaName(host_isa));
+        return 1;
+    }
+    const std::uint64_t gen0 = bof3::simd::OverrideGeneration();
+    bof3::simd::SetOverrideIsa(bof3::simd::Isa::Scalar);
+    const bool ov_ok = bof3::simd::HasOverrideIsa() && bof3::simd::ActiveIsa() == bof3::simd::Isa::Scalar &&
+                       bof3::simd::OverrideGeneration() == gen0 + 1;
+    bof3::simd::ClearOverrideIsa();
+    if (!ov_ok || bof3::simd::HasOverrideIsa() || bof3::simd::ActiveIsa() != host_isa) {
+        std::printf("media_bench: FAIL simd override self-check\n");
+        return 1;
+    }
+    std::printf("simd: host=%s\n", bof3::simd::IsaName(host_isa));
+
+    // (a) XaDecodeGroup: 10,000 stereo + 10,000 mono groups.
+    {
+        constexpr int kGroups = 10000;
+        constexpr int kPool = 64;
+        std::uint8_t pool[kPool][128];
+        std::uint32_t seed = 0x2468ACE0u;
+        for (int g = 0; g < kPool; ++g) {
+            for (int i = 0; i < 128; ++i) {
+                seed = seed * 1664525u + 1013904223u;
+                pool[g][i] = static_cast<std::uint8_t>(seed >> 24);
+            }
+            for (int u = 0; u < 8; ++u) {
+                const std::uint8_t shift = static_cast<std::uint8_t>(pool[g][4 + u] % 13);
+                const std::uint8_t filt = static_cast<std::uint8_t>((pool[g][4 + u] >> 4) & 3u);
+                const std::uint8_t p = static_cast<std::uint8_t>(shift | (filt << 4));
+                pool[g][4 + u] = p;
+                pool[g][u < 4 ? u : 12 + (u - 4)] = p;
+            }
+        }
+
+        std::vector<std::int16_t> out_l(static_cast<std::size_t>(kGroups) * 112);
+        std::vector<std::int16_t> out_r(static_cast<std::size_t>(kGroups) * 112);
+        media::XaHistory hs;
+        const auto t0 = std::chrono::steady_clock::now();
+        for (int i = 0; i < kGroups; ++i) {
+            media::XaDecodeGroup(pool[i & (kPool - 1)], true, hs,
+                                 out_l.data() + static_cast<std::size_t>(i) * 112,
+                                 out_r.data() + static_cast<std::size_t>(i) * 112);
+        }
+        const auto t1 = std::chrono::steady_clock::now();
+        const double ms_s = std::chrono::duration<double, std::milli>(t1 - t0).count();
+        const std::uint32_t fnv_s = Fnv1a16(out_r.data(), out_r.size()) ^ Fnv1a16(out_l.data(), out_l.size());
+        std::printf("xa_stereo_bench: %d groups, %.2f ms, %.2f Mgroups/s, %.1f MSamples/s, fnv1a=0x%08X\n",
+                    kGroups, ms_s, (kGroups / 1e6) / (ms_s / 1e3),
+                    ((kGroups * 224.0) / 1e6) / (ms_s / 1e3), fnv_s);
+
+        std::vector<std::int16_t> out_m(static_cast<std::size_t>(kGroups) * 224);
+        media::XaHistory hm;
+        const auto t2 = std::chrono::steady_clock::now();
+        for (int i = 0; i < kGroups; ++i) {
+            media::XaDecodeGroup(pool[i & (kPool - 1)], false, hm,
+                                 out_m.data() + static_cast<std::size_t>(i) * 224, nullptr);
+        }
+        const auto t3 = std::chrono::steady_clock::now();
+        const double ms_m = std::chrono::duration<double, std::milli>(t3 - t2).count();
+        const std::uint32_t fnv_m = Fnv1a16(out_m.data(), out_m.size());
+        std::printf("xa_mono_bench: %d groups, %.2f ms, %.2f Mgroups/s, %.1f MSamples/s, fnv1a=0x%08X\n",
+                    kGroups, ms_m, (kGroups / 1e6) / (ms_m / 1e3),
+                    ((kGroups * 224.0) / 1e6) / (ms_m / 1e3), fnv_m);
+    }
+
+    // (b) Resampler: 200,000 samples at 7/6 and 7/3.
+    {
+        constexpr std::size_t kSamples = 200000;
+        std::vector<std::int16_t> in(kSamples);
+        std::uint32_t seed = 0x13579BDFu;
+        for (std::int16_t& v : in) {
+            seed = seed * 1664525u + 1013904223u;
+            v = static_cast<std::int16_t>(seed >> 16);
+        }
+        std::vector<std::int16_t> out(kSamples * 3);
+        for (unsigned down : {6u, 3u}) {
+            media::Resampler rs;
+            if (!rs.Reset(down)) return 1;
+            std::size_t out_n = 0;
+            const auto t0 = std::chrono::steady_clock::now();
+            for (std::size_t i = 0; i < kSamples; ++i) {
+                out_n += rs.Push(in[i], out.data() + out_n);
+            }
+            const auto t1 = std::chrono::steady_clock::now();
+            const double ms = std::chrono::duration<double, std::milli>(t1 - t0).count();
+            const std::uint32_t fnv = Fnv1a16(out.data(), out_n);
+            std::printf("resample_7_%u_bench: %zu in -> %zu out, %.2f ms, %.1f MSamples/s, fnv1a=0x%08X\n",
+                        down, kSamples, out_n, ms, (kSamples / 1e6) / (ms / 1e3), fnv);
+        }
+    }
+
+    // (c) StrMovie: 60 synthetic 320x240 multi-AC-coefficient frames.
+    {
+        constexpr int kFrames = 60;
+        constexpr std::uint32_t kWidth = 320;
+        constexpr std::uint32_t kHeight = 240;
+        const Bytes str = MakeMultiFrameStr(kFrames, kWidth, kHeight);
+        char why[200] = {};
+        media::StrMovie m;
+        if (!m.Open(str.data(), str.size(), why, sizeof(why))) {
+            std::printf("str_bench: Open failed: %s\n", why);
+            return 1;
+        }
+        double decode_ms = 0.0;
+        std::uint32_t fnv = 2166136261u;
+        int decoded = 0;
+        for (int f = 0; f < kFrames; ++f) {
+            const auto t0 = std::chrono::steady_clock::now();
+            const bool ok = m.NextFrame(why, sizeof(why));
+            const auto t1 = std::chrono::steady_clock::now();
+            if (!ok) {
+                std::printf("str_bench: NextFrame failed at %d: %s\n", f, why);
+                return 1;
+            }
+            decode_ms += std::chrono::duration<double, std::milli>(t1 - t0).count();
+            fnv = Fnv1a32Step(fnv, m.Frame(), static_cast<std::size_t>(m.Width()) * m.Height());
+            ++decoded;
+        }
+        const double fps = decoded / (decode_ms / 1e3);
+        const double ms_per_frame = decode_ms / decoded;
+        std::printf("str_bench: %d frames (%ux%u), %.2f ms, %.2f ms/frame, %.1f fps, fnv1a=0x%08X\n",
+                    decoded, kWidth, kHeight, decode_ms, ms_per_frame, fps, fnv);
+    }
+
+    return 0;
+}
+
 }  // namespace
 
-int main() {
+int main(int argc, char** argv) {
+    for (int i = 1; i < argc; ++i) {
+        if (std::strcmp(argv[i], "--bench") == 0) return RunBench();
+    }
     TestAdpcm();
     TestResampler();
     TestClip();

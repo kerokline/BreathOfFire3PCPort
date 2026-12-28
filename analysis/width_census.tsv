@@ -147,6 +147,7 @@ site	src/common/image_base.h	324	uintptr	-	live	std::uintptr_t	-	WordArg(std::ui
 site	src/common/image_base.h	325	uintptr	-	live	std::uintptr_t	-	template <class T> WordArg(T* p) : v(reinterpret_cast<std::uintptr_t>(p)) {}
 site	src/common/image_base.h	327	sizeof_ptr	-	live	sizeof(void*)	-	static_assert(sizeof(WordArg) == sizeof(void*) && std::is_trivially_copyable_v<WordArg>,
 site	src/common/image_base.h	457	low32	helper_def	live	p	Low32	#define DInputWord(p) Low32(p)
+site	src/common/simd.h	17	width_if	logic	live	-	#if (defined(__x86_64__) || defined(__i386__)) && (defined(__clang__) || defined	#if (defined(__x86_64__) || defined(__i386__)) && (defined(__clang__) || defined(__GNUC__))
 site	src/common/slot32.h	115	low32	unread	live	p	Low32	v = Low32(p);
 site	src/common/slot32.h	135	uintptr	-	live	std::uintptr_t	-	return BOF3_VALUE_IN_POINTER(reinterpret_cast<T*>(static_cast<std::uintptr_t>(v)));
 site	src/common/slot32.h	135	widen	param	live	v	T*	return BOF3_VALUE_IN_POINTER(reinterpret_cast<T*>(static_cast<std::uintptr_t>(v)));
@@ -9835,6 +9836,7 @@ file	src/common/image_base.h	live	sizeof_ptr	-	1
 file	src/common/image_base.h	live	uintptr	-	10
 file	src/common/image_base.h	live	widen	param	1
 file	src/common/image_base.h	live	width_if	logic	1
+file	src/common/simd.h	live	width_if	logic	1
 file	src/common/slot32.h	live	low32	unread	1
 file	src/common/slot32.h	live	uintptr	-	2
 file	src/common/slot32.h	live	widen	param	1
@@ -12791,8 +12793,8 @@ file	symbols.toml	live	ptr_member	ours_render	11
 file	symbols.toml	live	ptr_member	windows_function	14
 file	symbols.toml	live	ptr_member	windows_handle	3
 file	symbols.toml	live	ptr_member	windows_object	10
-#count sites	9800
-#count sites_live	6190
+#count sites	9801
+#count sites_live	6191
 #count sites_fuzz	3610
 #count fuzz_files	262
 #count narrow	371
@@ -13095,17 +13097,17 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count ptr_overlay_unread	34
 #count ptr_overlay_unread_live	34
 #count ptr_overlay_unread_live_files	13
-#count width_if	110
-#count width_if_live	110
-#count width_if_live_files	55
+#count width_if	111
+#count width_if_live	111
+#count width_if_live_files	56
 #count width_if_fuzz	0
 #count width_if_fuzz_files	0
 #count width_if_asm_pair	25
 #count width_if_asm_pair_live	25
 #count width_if_asm_pair_live_files	18
-#count width_if_logic	85
-#count width_if_logic_live	85
-#count width_if_logic_live_files	43
+#count width_if_logic	86
+#count width_if_logic_live	86
+#count width_if_logic_live_files	44
 #count long_double	0
 #count long_double_live	0
 #count long_double_live_files	0
