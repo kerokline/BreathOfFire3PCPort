@@ -50,7 +50,7 @@ add_custom_command(
   VERBATIM)
 add_executable(save_tests save_tests.cpp ${REPO_SRC}/launcher/save/block.cpp ${REPO_SRC}/launcher/save/card.cpp
                ${REPO_SRC}/launcher/save/finds.cpp ${REPO_SRC}/launcher/save/namemap.cpp
-               ${REPO_SRC}/launcher/exe_image.cpp ${REPO_SRC}/common/sha256.cpp
+               ${REPO_SRC}/launcher/exe_image.cpp ${REPO_SRC}/common/exe_data_image.cpp ${REPO_SRC}/common/sha256.cpp
                ${REPO_SRC}/input/bindings.cpp ${REPO_SRC}/input/function_keys.cpp "${_addrs_hdr}")
 target_include_directories(save_tests PRIVATE ${REPO_SRC} "${CMAKE_BINARY_DIR}/gen")
 target_link_libraries(save_tests PRIVATE bof3x_os)

@@ -51,6 +51,7 @@ target_sources(main PRIVATE
   "${_bof3x_root}/src/launcher/save/finds.cpp"
   "${_bof3x_root}/src/common/home.cpp"
   "${_bof3x_root}/src/common/sha256.cpp"
+  "${_bof3x_root}/src/common/exe_data_image.cpp"
   "${_bof3x_root}/src/common/cache_manifest.cpp"
   "${_bof3x_root}/src/input/bindings.cpp"
   "${_bof3x_root}/src/input/function_keys.cpp"

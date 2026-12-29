@@ -34,10 +34,10 @@ The names, each with every file and line that reads it, and one class:
                from one (ConfigApplyEnvironment): a player's switch today
   env          an environment name both hosts read and the launcher does not
                set: a player can set it, and bof3x.exe reads it
-  hosted-only  an environment name, or name=value, that bof3x.exe refuses at
-               start-up (src/hook/exe_host.cpp RefuseHostedSwitches) and the
-               launcher hands to the hosted build (src/launcher/launcher.cpp
-               HostedOnlyAsked); the two lists must agree
+  hosted-only  an environment name, or name=value, listed in
+               src/common/hosted_switches.h and shared by bof3x.exe's start-up
+               (src/hook/exe_host_common.cpp ExeHost_RefuseHostedSwitches) and
+               the launchers (HostedOnlyAsked)
   behaviour    the enumerator of a bof3::BehaviourOn(behaviours::Id::<Name>)
                (src/hook/behaviour.h; docs/mods.md 11): a change of ours that is
                off unless BOF3X_ON (ini on=, and a mod's needs) turns it on; its
@@ -302,39 +302,35 @@ def scan_behaviours(inv, texts):
 
 
 def scan_hosted_only(inv, texts):
-    """RefuseHostedSwitches and HostedOnlyAsked, which must agree."""
-    exe = texts.get('src/hook/exe_host.cpp', '')
-    body, off = function_body(exe, 'RefuseHostedSwitches')
-    refused = {}
-    if body is None:
-        inv.problems.append('src/hook/exe_host.cpp: no RefuseHostedSwitches')
+    """Hosted-only switches from src/common/hosted_switches.h, shared by the
+    exe host and both launchers."""
+    hdr = texts.get('src/common/hosted_switches.h', '')
+    found = {}
+    if not hdr:
+        inv.problems.append('src/common/hosted_switches.h: missing')
     else:
-        for m in re.finditer(r'EnvSet\("(BOF3X_\w+)"\)', body):
-            refused[m.group(1)] = f'src/hook/exe_host.cpp:{line_of(exe, off + m.start())}'
-        for m in re.finditer(r'GetEnvironmentVariableA\("(BOF3X_\w+)"[^;]*?strcmp\(\w+,\s*"(\w+)"\)', body, re.S):
-            refused[f'{m.group(1)}={m.group(2)}'] = f'src/hook/exe_host.cpp:{line_of(exe, off + m.start())}'
-    la = texts.get('src/launcher/launcher.cpp', '')
-    body, off = function_body(la, 'HostedOnlyAsked')
-    asked = {}
-    if body is None:
-        inv.problems.append('src/launcher/launcher.cpp: no HostedOnlyAsked')
-    else:
-        for m in re.finditer(r'\{([^{}]*)\}', body):
-            for n in re.finditer(r'L"(BOF3X_\w+)"', m.group(1)):
-                asked[n.group(1)] = f'src/launcher/launcher.cpp:{line_of(la, off + m.start())}'
-        for m in re.finditer(r'GetEnvironmentVariableW\(L"(BOF3X_\w+)"[^;]*;.*?wcscmp\(\w+,\s*L"(\w+)"\)', body, re.S):
-            asked[f'{m.group(1)}={m.group(2)}'] = f'src/launcher/launcher.cpp:{line_of(la, off + m.start())}'
-    if not refused:
-        inv.problems.append('RefuseHostedSwitches: no switch found - the tool no longer reads it')
-    for k in sorted(refused.keys() ^ asked.keys()):
-        side = 'RefuseHostedSwitches (exe_host.cpp)' if k in refused else 'HostedOnlyAsked (launcher.cpp)'
-        inv.problems.append(f'{k}: hosted-only in {side} only - the exe host and the launcher must refuse the '
-                            'same switches')
-    for k in sorted(refused.keys() | asked.keys()):
-        for w in (refused.get(k), asked.get(k)):
-            if w:
-                inv.add(f'env:{k}', 'hosted-only', 'refused by bof3x.exe', w)
-    return refused
+        for m in re.finditer(r'\{\s*"(BOF3X_\w+)"\s*,\s*L"(BOF3X_\w+)"\s*,\s*(nullptr|"\w+")\s*,', hdr):
+            name, wname, val = m.group(1), m.group(2), m.group(3)
+            where = f'src/common/hosted_switches.h:{line_of(hdr, m.start())}'
+            if name != wname:
+                inv.problems.append(f'{where}: narrow name {name} and wide name {wname} disagree')
+                continue
+            key = name if val == 'nullptr' else f'{name}={val[1:-1]}'
+            found[key] = where
+    if not found:
+        inv.problems.append('src/common/hosted_switches.h: no switch found - the tool no longer reads it')
+    consumers = (
+        ('src/hook/exe_host_common.cpp', 'ExeHost_RefuseHostedSwitches', 'FindActive'),
+        ('src/launcher/launcher.cpp', 'HostedOnlyAsked', 'FindActiveW'),
+        ('src/launcher/ui/main.cpp', 'HostedOnlyAsked', 'FindActiveW'),
+    )
+    for rel, fn, call in consumers:
+        body, _ = function_body(texts.get(rel, ''), fn)
+        if body is None or call not in body:
+            inv.problems.append(f'{rel}: {fn} must delegate to hosted_switches::{call}')
+    for k, w in sorted(found.items()):
+        inv.add(f'env:{k}', 'hosted-only', 'refused by bof3x.exe', w)
+    return found
 
 
 def cfg_fields(text):

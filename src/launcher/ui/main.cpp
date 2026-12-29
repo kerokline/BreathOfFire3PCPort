@@ -136,6 +136,7 @@
 // Its arguments are UTF-8 on both systems (SDL's main). The texts are the
 // player's (CLAUDE.md, ASD-STE100).
 #include "common/home.h"
+#include "common/hosted_switches.h"
 #include "common/log_paths.h"
 #include "input/bindings.h"
 #include "input/key_sdl.h"
@@ -267,11 +268,7 @@ void List(const bof3x::Config& cfg) {
 // (src/hook/exe_host.cpp RefuseHostedSwitches; launcher.cpp's HostedOnlyAsked
 // before stage P6).
 bool HostedOnlyAsked() {
-    for (const wchar_t* name : {L"BOF3X_ORIGINAL", L"BOF3X_SHADOW", L"BOF3X_CALLTRACE", L"BOF3X_MP3_COMPARE"})
-        if (bof3::os::GetEnvW(name, nullptr, 0) > 0) return true;
-    wchar_t mp3[16] = {};
-    const std::uint32_t n = bof3::os::GetEnvW(L"BOF3X_MP3", mp3, 16);
-    return n > 0 && n < 16 && std::wcscmp(mp3, L"original") == 0;
+  return bof3::hosted_switches::FindActiveW(bof3::os::GetEnvW) != nullptr;
 }
 
 // The hosted build and a moved image are the developer launcher's

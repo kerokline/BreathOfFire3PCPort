@@ -3,7 +3,7 @@
 16652	static	name_grid_fuzz.cpp	_ZN9name_grid8SelfTestEv	self-test
 13980	static	world_map_ours.cpp	_ZN16world_map_legend3ArmEv	start-up
 12556	static	sprite_draw.cpp	_Z17SpriteDraw_Injectv	start-up
-10364	static	snapshot.cpp	_ZN4bof312_GLOBAL__N_15ParseERKNSt3__16vectorIhNS1_9allocatorIhEEEERKNS0_7BuildIdERKNS0_4SpanEjRKNS2_INS0_11ParticipantENS3_ISE_EEEE	own-stack
+10364	static	snapshot.cpp	_ZN4bof315snapshot_detail5ParseERKNSt3__16vectorIhNS1_9allocatorIhEEEERKNS0_7BuildIdERKNS0_4SpanEjRKNS2_INS0_11ParticipantENS3_ISE_EEEE	own-stack
 8400	static	gapwatch.cpp	_ZN4bof317GapWatch_SelfTestEv	self-test
 8224	static	detour.cpp	_ZN4bof312_GLOBAL__N_17CodeOffEPKc	start-up
 8212	static	detour.cpp	_ZN4bof36InjectEPKcjPvb	start-up

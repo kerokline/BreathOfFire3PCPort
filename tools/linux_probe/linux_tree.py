@@ -99,7 +99,6 @@ WINDOWS_ONLY = (
     ('src/hook/write_watch.cpp', 'R2: the write watch - debug registers through a thread CONTEXT and a vectored handler'),
     ('src/hook/calltrace.cpp', 'R2: the call trace - int3 at entries, single steps and a vectored handler'),
     ('src/hook/exe_host.cpp', 'R3: the PE exe host - maps, rebases and binds bof3x.exe in the process (Engine_Main)'),
-    ('src/hook/exe_icon.cpp', 'R3: the window icon through HICON, WIC and COM'),
     ('src/hook/dllmain.cpp', 'R3: the DLL entry point'),
     ('src/hook/exe_window_win32.cpp', "WB5c: the based Windows build's first initialiser - the window, the image's pages and the stack, before any other initialiser (exe_host_posix.cpp's PreInit is its counterpart)"),
     ('src/hook/host_win32.cpp', "R3: tells the hosts apart by the main module's PE headers (DetectHost, VerifyImage; host.cpp is the portable part)"),
@@ -115,7 +114,6 @@ WINDOWS_ONLY = (
 LINUX_ONLY = (
     ('src/hook/exe_host_posix.cpp', "R3: the exe host's start-up as a Linux main (exe_host.cpp is Windows')"),
     ('src/hook/windows_only.cpp', "R2: the Windows-only watchers' entries, each a Fatal when its switch is set"),
-    ('src/hook/exe_icon_sdl.cpp', "R3: the window icon through SDL3 (exe_icon.cpp is Windows': HICON and WIC)"),
     ('src/render/render_window_sdl.cpp', 'R9: SwapChainWindow, WindowClientSize, and SdlWindowClientSize over the SDL window (CMake\'s BOF3X_SDLGPU adds it on Windows)'),
     ('src/render/render_sdlgpu.cpp', "the SDL GPU render backend (docs/sdl-gpu-round.md): in no Windows list; CMake's BOF3X_SDLGPU adds it there"),
 )

@@ -645,7 +645,6 @@ PAGE_VERDICTS = {
     ('src/hook/detour.cpp', 'file', '16384'): (NOT_PAGE, 'kMaxOwned: a count of functions'),
     ('src/hook/draw_order.cpp', 'TagList', '4096'): (NOT_PAGE, "a walk's step cap"),
     ('src/hook/stp_census.cpp', 'SampleCells', '4096'): (NOT_PAGE, "a walk's cell cap"),
-    ('src/hook/exe_icon_sdl.cpp', 'EnvPath', '4096'): (NOT_PAGE, 'a path buffer'),
     ('src/hook/exe_image.cpp', 'ReadWhole', '4096'): (NOT_PAGE, 'a read buffer'),
     ('src/hook/exe_image.cpp', 'ReadText', '4096'): (NOT_PAGE, 'a read buffer'),
     ('src/hook/exe_image.cpp', 'ExeImage_OptSelfTest', '0x1000'): (NOT_PAGE, "a self-test image's VA"),

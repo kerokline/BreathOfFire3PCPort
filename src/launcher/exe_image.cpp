@@ -1,5 +1,6 @@
 #include "launcher/exe_image.h"
 
+#include "common/exe_data_image.h"
 #include "common/sha256.h"
 #include "os/wide_file.h"
 
@@ -70,53 +71,6 @@ std::string Narrow(const std::wstring& w) {
     return out;
 }
 
-// The classes of tools/exe_tables.py write_exe whose bytes in the image are
-// the game's own values (src/hook/exe_image.cpp kClasses): the PC's (`exe`),
-// a disc's (`map`, `place`, `table`, `widen`, and `file`, laid in), the PC's
-// pointers (`rebuilt`, `layout`) and the PC's zeros (`none`). The others are
-// zero in the image: `own` and `keys` the engine fills from its own tables,
-// `language` a language layer writes, `unread`, `gap` and `pointer` no disc
-// carries. A class this list does not name is refused by the reader.
-bool HowHeld(const std::string& how, bool* known) {
-    static const char* const kHeld[] = {"exe", "map", "place", "table", "widen", "file", "rebuilt", "layout", "none"};
-    static const char* const kNot[] = {"own", "keys", "language", "unread", "gap", "pointer"};
-    *known = true;
-    for (const char* h : kHeld)
-        if (how == h) return true;
-    for (const char* h : kNot)
-        if (how == h) return false;
-    *known = false;
-    return false;
-}
-
-// One `[0x.., 0x.., "how", "from"],` line of data.toml's ranges (four fields),
-// or one `["key", 0x.., 0x.., count, stride, "sha256", ...]` row of
-// tables.toml; the lines around them are `key = value` and comments.
-struct TomlRange {
-    std::uint32_t lo, hi;
-    std::string how, from;
-};
-struct TomlRow {
-    std::string key, sha;
-    std::uint32_t lo, hi;
-};
-
-std::vector<std::string> Lines(const std::vector<unsigned char>& text) {
-    std::vector<std::string> out;
-    std::string line;
-    for (const unsigned char c : text) {
-        if (c == '\n') {
-            if (!line.empty() && line.back() == '\r') line.pop_back();
-            out.push_back(line);
-            line.clear();
-        } else {
-            line += static_cast<char>(c);
-        }
-    }
-    if (!line.empty()) out.push_back(line);
-    return out;
-}
-
 }  // namespace
 
 const ExeImage::Range* ExeImage::FirstNotHeld(std::uint32_t va, std::uint32_t size) const {
@@ -154,121 +108,48 @@ bool ExeImageFromCache(const std::wstring& cache, ExeImage& img, std::string& wh
         why = "the cache has no image (base\\exe\\data.toml)";
         return false;
     }
-    std::uint32_t va = 0, size = 0;
-    std::string file, sha, image_sha;
-    std::vector<TomlRange> ranges;
-    bool in_image = false;
-    for (const std::string& line : Lines(toml_bytes)) {
-        if (!line.empty() && line[0] == '[' && line.compare(0, 2, "[0") != 0) {
-            in_image = line == "[image]";
-            continue;
-        }
-        unsigned a = 0, z = 0;
-        char s[64] = {}, f[256] = {}, h[80] = {};
-        const char* p = line.c_str();
-        while (*p == ' ') ++p;
-        if (std::sscanf(p, "[0x%x, 0x%x, \"%63[^\"]\", \"%255[^\"]\"]", &a, &z, s, f) == 4 ||
-            std::sscanf(p, "[0x%x, 0x%x, \"%63[^\"]\", \"\"]", &a, &z, s) == 3) {
-            ranges.push_back({a, z, s, f});
-        } else if (!in_image) {
-            continue;
-        } else if (std::sscanf(p, "va = 0x%x", &a) == 1) {
-            va = a;
-        } else if (std::sscanf(p, "size = %u", &a) == 1) {
-            size = a;
-        } else if (std::sscanf(p, "file = \"%63[^\"]\"", s) == 1) {
-            file = s;
-        } else if (std::sscanf(p, "sha256 = \"%79[^\"]\"", h) == 1) {
-            sha = h;
-        } else if (std::sscanf(p, "image_sha256 = \"%79[^\"]\"", h) == 1) {
-            image_sha = h;
-        } else if (std::sscanf(p, "build = \"%63[^\"]\"", s) == 1) {
-            img.build = s;
-        }
+    exe_data::DataToml im;
+    const std::string toml_text(toml_bytes.begin(), toml_bytes.end());
+    if (!exe_data::ParseDataToml(toml_text, im, why, /*require_sha=*/true, /*require_bss_end=*/false)) {
+      why = "base\\exe\\data.toml " + why;
+      return false;
     }
-    if (!va || !size || file.empty() || sha.size() != 64 || img.build.empty() || ranges.empty() ||
-        file.find_first_of("\\/:") != std::string::npos) {
-        why = "base\\exe\\data.toml is not one tools/exe_tables.py wrote";
-        return false;
+    if (!exe_data::ValidateRanges(im, why)) {
+      why = "base\\exe\\" + why;
+      return false;
     }
-    // The ranges cover the image in order, each of a class the reader knows.
-    std::uint32_t covered = va;
-    for (const TomlRange& r : ranges) {
-        bool known = false;
-        const bool held = HowHeld(r.how, &known);
-        if (!known || r.lo != covered || r.hi <= r.lo || r.hi - va > size) {
-            char m[160];
-            std::snprintf(m, sizeof m, "base\\exe\\data.toml's range at 0x%X (\"%s\") is not one this launcher reads",
-                          (unsigned)r.lo, r.how.c_str());
-            why = m;
-            return false;
-        }
-        covered = r.hi;
-        img.ranges.push_back({r.lo, r.hi, held, r.how});
-    }
-    if (covered != va + size) {
-        why = "base\\exe\\data.toml's ranges do not cover the image";
-        return false;
-    }
-    std::wstring wfile(file.begin(), file.end());
+    img.build = im.build;
+    img.ranges.reserve(im.ranges.size());
+    for (const exe_data::Range& r : im.ranges)
+      img.ranges.push_back({r.lo, r.hi, exe_data::FindClass(r.how)->held_in_image, r.how});
+
+    const std::wstring wfile(im.file.begin(), im.file.end());
     std::string got;
-    if (!ReadWhole(dir + wfile, img.b) || img.b.size() != size) {
-        why = "base\\exe\\" + file + " is absent or not the size data.toml gives";
-        return false;
+    if (!ReadWhole(dir + wfile, img.b) || img.b.size() != im.size) {
+      why = "base\\exe\\" + im.file + " is absent or not the size data.toml gives";
+      return false;
     }
-    if (!Sha256HexBytes(img.b.data(), img.b.size(), got) || got != sha) {
-        why = "base\\exe\\" + file + " is not the file data.toml's sha256 names";
-        return false;
+    if (!Sha256HexBytes(img.b.data(), img.b.size(), got) || got != im.sha256) {
+      why = "base\\exe\\" + im.file + " is not the file data.toml's sha256 names";
+      return false;
     }
     // The table files, laid where data.bin leaves them out (an image written
     // before them has no `file` range: data.bin is the image whole).
-    bool files = false;
-    for (const TomlRange& r : ranges) files = files || r.how == "file";
-    if (files) {
-        std::vector<unsigned char> rows_bytes;
-        if (!ReadWhole(dir + L"tables\\tables.toml", rows_bytes)) {
-            why = "base\\exe\\tables\\tables.toml is absent";
-            return false;
-        }
-        std::vector<TomlRow> rows;
-        for (const std::string& line : Lines(rows_bytes)) {
-            const char* p = line.c_str();
-            while (*p == ' ') ++p;
-            unsigned a = 0, z = 0, c = 0, s = 0;
-            char key[128] = {}, h[128] = {};
-            if (std::sscanf(p, "[\"%127[^\"]\", 0x%x, 0x%x, %u, %u, \"%127[^\"]\"", key, &a, &z, &c, &s, h) == 6)
-                rows.push_back({key, h, a, z});
-        }
-        for (const TomlRange& r : ranges) {
-            if (r.how != "file") continue;
-            const TomlRow* row = nullptr;
-            for (const TomlRow& t : rows)
-                if (t.key == r.from) row = &t;
-            if (!row || r.from.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789_") != std::string::npos ||
-                r.lo < row->lo || r.hi > row->hi) {
-                why = "base\\exe\\tables\\tables.toml has no row for the table " + r.from;
-                return false;
-            }
-            std::vector<unsigned char> body;
-            const std::wstring wkey(r.from.begin(), r.from.end());
-            if (!ReadWhole(dir + L"tables\\" + wkey + L".bin", body) || body.size() != row->hi - row->lo ||
-                !Sha256HexBytes(body.data(), body.size(), got) || got != row->sha) {
-                why = "base\\exe\\tables\\" + r.from + ".bin is absent or not the file tables.toml names";
-                return false;
-            }
-            for (std::uint32_t a = r.lo; a < r.hi; ++a)
-                if (img.b[a - va]) {
-                    why = "base\\exe\\" + file + " is not zero where the table " + r.from + " is laid";
-                    return false;
-                }
-            std::memcpy(img.b.data() + (r.lo - va), body.data() + (r.lo - row->lo), r.hi - r.lo);
-        }
-        if (!Sha256HexBytes(img.b.data(), img.b.size(), got) || got != image_sha) {
-            why = "the image with its table files is not the image data.toml's image_sha256 names";
-            return false;
-        }
+    const auto read_table = [&](const std::string& rel, std::vector<unsigned char>& out, std::string& err) {
+      const std::wstring wrel(rel.begin(), rel.end());
+      if (!ReadWhole(dir + L"tables\\" + wrel, out)) {
+        err = "base\\exe\\tables\\" + rel + " is absent";
+        return false;
+      }
+      return true;
+    };
+    exe_data::ComposeStats composed;
+    if (!exe_data::ComposeBaseTables(im, img.b, read_table, composed, why)) return false;
+    if (composed.files > 0 && (!Sha256HexBytes(img.b.data(), img.b.size(), got) || got != im.image_sha256)) {
+      why = "the image with its table files is not the image data.toml's image_sha256 names";
+      return false;
     }
-    img.runs.push_back({va, 0, size});
+    img.runs.push_back({im.va, 0, im.size});
     return true;
 }
 

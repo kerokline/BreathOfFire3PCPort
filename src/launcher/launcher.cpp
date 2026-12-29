@@ -43,6 +43,7 @@
 // load the same (32-bit) kernel32 - true within one boot session.
 #include <windows.h>
 
+#include "common/hosted_switches.h"
 #include "launcher/config.h"
 #include "launcher/start.h"
 #include "game/draw_pool_room.h"
@@ -71,11 +72,9 @@ bool SelfTestOnly() { return bof3x::StartSelfTestOnly(); }
 // (src/hook/exe_host.cpp RefuseHostedSwitches). The player's launcher asks the
 // same (src/launcher/ui/main.cpp HostedOnlyAsked) to hand the run here.
 bool HostedOnlyAsked() {
-    for (const wchar_t* name : {L"BOF3X_ORIGINAL", L"BOF3X_SHADOW", L"BOF3X_CALLTRACE", L"BOF3X_MP3_COMPARE"})
-        if (GetEnvironmentVariableW(name, nullptr, 0) > 0) return true;
-    wchar_t mp3[16] = {};
-    const DWORD n = GetEnvironmentVariableW(L"BOF3X_MP3", mp3, 16);
-    return n > 0 && n < 16 && std::wcscmp(mp3, L"original") == 0;
+  return bof3::hosted_switches::FindActiveW([](const wchar_t* name, wchar_t* buf, unsigned cap) {
+           return GetEnvironmentVariableW(name, buf, cap);
+         }) != nullptr;
 }
 
 // Every failure path: ends a suspended game process if there is one, reports

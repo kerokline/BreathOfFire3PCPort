@@ -11,11 +11,13 @@ set(_dll_sources
   src/hook/host.cpp
   src/hook/host_win32.cpp
   src/hook/exe_host.cpp
+  src/hook/exe_host_common.cpp
   src/hook/exe_file.cpp
-  src/hook/exe_icon.cpp
+  src/hook/exe_icon_sdl.cpp
   src/hook/exe_icon_picture.cpp
   src/hook/code_bytes.cpp
   src/common/sha256.cpp
+  src/common/exe_data_image.cpp
   src/common/file_token.cpp
   src/common/cache_manifest.cpp
   src/common/home.cpp
@@ -32,6 +34,7 @@ set(_dll_sources
   src/hook/wav_dump.cpp
   src/hook/stallwatch.cpp
   src/hook/snapshot.cpp
+  src/hook/snapshot_selftest.cpp
   src/hook/region_table.cpp
   src/hook/draw_order.cpp
   src/hook/write_watch.cpp

@@ -15,10 +15,20 @@
 // message (bof3::Fatal).
 #pragma once
 
+#include <cstddef>
+
 namespace bof3::os {
 
 // `window`: the window's handle (an HWND), as the game holds it. True when the
 // message is queued; false when it is not (LastError says why).
 bool PostWindowKey(void* window, unsigned vk, bool down) noexcept;
+
+// Native window icon size (SM_CXICON / SM_CXSMICON on Windows; 0 on POSIX).
+int NativeIconSize(bool small_icon) noexcept;
+
+// Sets big and small icons on a native window (Win32 HWND via WM_SETICON and
+// GCLP_HICON/GCLP_HICONSM from 32-bit DIB bytes; no WIC/COM). POSIX returns false.
+bool SetNativeWindowIcons(void* window, const unsigned char* dib_big, std::size_t big_n, int big_px,
+                          const unsigned char* dib_small, std::size_t small_n, int small_px) noexcept;
 
 }  // namespace bof3::os

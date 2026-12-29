@@ -1,25 +1,17 @@
-// DIV-0095 off Windows (exe_icon.h; docs/linux-round.md, "B1 as run"): the
-// window icon through SDL3, from the portable picture (exe_icon_picture.h).
-// What exe_icon.cpp does with HICONs and WIC, this does with SDL surfaces:
+// DIV-0095 (exe_icon.h): the game window's icon through SDL3, from the
+// portable picture (exe_icon_picture.h), on every platform (Windows, Linux,
+// macOS, Android).
 //
-//   * ExeIcon_Frame: once the sheet is in the VRAM shadow, the picture at the
-//     five sizes of the .ico (16, 24, 32, 48, 256) as one surface and its
-//     alternates, set on the game's window by SDL_SetWindowIcon - the window
-//     system takes the size it shows (X11's _NET_WM_ICON and Wayland's
-//     xdg-toplevel-icon take every size). Windows sets two HICONs at the
-//     system's two icon sizes; there is no such pair to ask for here.
-//   * ExeIcon_SelfTest: the same test as Windows' - the .ico written beside
-//     the log, both it and the reference decoded, every pixel of the five
-//     images compared - with SDL3's PNG encoder and decoder in WIC's place and
-//     the .ico's directory and DIB entries read here, the way Windows' icon
-//     decoder reads a 32-bit entry (its alpha when any pixel has one, else
-//     the AND mask). Then the window icon's surfaces built, without a window.
+//   * ExeIcon_Frame: once the sheet is in the VRAM shadow, builds the picture
+//     at the five sizes of the .ico (16, 24, 32, 48, 256) as one surface and
+//     its alternates, and sets it on the game's SDL_Window via
+//     SDL_SetWindowIcon (Win32 HICONs, X11 _NET_WM_ICON, Wayland
+//     xdg-toplevel-icon, Cocoa).
+//   * ExeIcon_SelfTest: writes bof3x.icon-test.ico beside the log, decodes it
+//     and the reference with SDL3's PNG codec and our DIB reader, compares
+//     every pixel of the five images, and builds the window icon surfaces.
 //
-// The window handle the game hands ExeIcon_Frame is Game_Hwnd's value, which
-// on this system is the SDL window's id (game_window_other.cpp AfterCreate).
-// Any failure is one log line in the game and a Fatal in the self-test, as
-// on Windows. This file compiles to nothing on Windows.
-#ifndef _WIN32
+// Any failure is one log line in the game and a Fatal in the self-test.
 
 #include "hook/exe_icon.h"
 
@@ -38,6 +30,7 @@
 #include "os/env.h"
 #include "os/file.h"
 #include "os/text.h"
+#include "os/window_key.h"
 
 namespace bof3 {
 namespace {
@@ -115,13 +108,23 @@ bool WriteWhole(const std::string& path, const Bytes& data, std::string& why) {
 }
 
 // Beside the log (common/home.h WritableDir): the home on Android and macOS
-// (libmain.so and bof3x.app are read-only), or the executable's folder.
-std::string OwnDir() { return os::ToUtf8(bof3x::WritableDir().c_str()); }
+// (libmain.so and bof3x.app are read-only), or this module's folder on Windows
+// and Linux.
+std::string OwnDir() {
+  static const int kModuleAnchor = 0;
+  return os::ToUtf8(bof3x::WritableDir(&kModuleAnchor).c_str());
+}
 
-std::string EnvPath(const char* name) {
-    char buf[4096];
-    const std::uint32_t n = os::GetEnv(name, buf, sizeof buf);
-    return n == 0 || n >= sizeof buf ? std::string() : std::string(buf, n);
+std::string EnvPath(const wchar_t* name) {
+  std::wstring w(512, L'\0');
+  std::uint32_t n = os::GetEnvW(name, w.data(), static_cast<std::uint32_t>(w.size()));
+  if (n >= w.size()) {
+    w.assign(n, L'\0');
+    n = os::GetEnvW(name, w.data(), n);
+  }
+  if (n == 0 || n >= w.size()) return std::string();
+  w.resize(n);
+  return os::ToUtf8(w.c_str());
 }
 
 // The 256 px entry as a PNG, through SDL3's encoder.
@@ -244,53 +247,63 @@ bool DecodeIco(const std::string& path, std::vector<Frame>& frames, std::string&
 
 }  // namespace
 
-void ExeIcon_Frame(void* hwnd) {
-    Rgba base;
-    if (!WatchFrame(base)) return;
-    const auto id = static_cast<SDL_WindowID>(reinterpret_cast<std::uintptr_t>(hwnd));
-    SDL_Window* window = SDL_GetWindowFromID(id);
-    if (!window) {
-        Log("DIV-0095    icon: the window icon was not set: no SDL window has the id %u (%s)", static_cast<unsigned>(id),
-            SDL_GetError());
-        return;
+void ExeIcon_Frame(SDL_Window* sdl_window, void* native_window) {
+  Rgba base;
+  if (!WatchFrame(base)) return;
+  if (!sdl_window) {
+    const int big = os::NativeIconSize(false);
+    const int small = os::NativeIconSize(true);
+    if (native_window && big > 0 && small > 0) {
+      const Bytes dib_big = DibImage(Scale(base, big), big);
+      const Bytes dib_small = DibImage(Scale(base, small), small);
+      if (os::SetNativeWindowIcons(native_window, dib_big.data(), dib_big.size(), big,
+                                   dib_small.data(), dib_small.size(), small)) {
+        Log("DIV-0095    icon: the window's and its class's icons set (%d and %d px)", big, small);
+      } else {
+        Log("DIV-0095    icon: the window icon was not set (error %u)", static_cast<unsigned>(os::LastError()));
+      }
+      return;
     }
-    std::string why;
-    SDL_Surface* icon = WindowIcon(base, why);
-    if (!icon) {
-        Log("DIV-0095    icon: the window icon was not set: %s", why.c_str());
-        return;
-    }
-    const bool set = SDL_SetWindowIcon(window, icon);
-    if (!set) why = SDL_GetError();
-    SDL_DestroySurface(icon);   // the window keeps what it needs
-    if (!set) {
-        Log("DIV-0095    icon: the window icon was not set: SDL_SetWindowIcon failed: %s", why.c_str());
-        return;
-    }
-    Log("DIV-0095    icon: the window's icon set (%d px, and 16, 24, 48 and 256 px as its alternates)", kWindowMain);
+    Log("DIV-0095    icon: the window icon was not set: no SDL window");
+    return;
+  }
+  std::string why;
+  SDL_Surface* icon = WindowIcon(base, why);
+  if (!icon) {
+    Log("DIV-0095    icon: the window icon was not set: %s", why.c_str());
+    return;
+  }
+  const bool set = SDL_SetWindowIcon(sdl_window, icon);
+  if (!set) why = SDL_GetError();
+  SDL_DestroySurface(icon);  // the window keeps what it needs
+  if (!set) {
+    Log("DIV-0095    icon: the window icon was not set: SDL_SetWindowIcon failed: %s", why.c_str());
+    return;
+  }
+  Log("DIV-0095    icon: the window's icon set (%d px, and 16, 24, 48 and 256 px as its alternates)", kWindowMain);
 }
 
 void ExeIcon_SelfTest() {
-    const std::string vram_path = EnvPath("BOF3X_ICON_VRAM");
-    if (vram_path.empty()) return;
-    const std::string ref_path = EnvPath("BOF3X_ICON_REF");
-    if (ref_path.empty()) Fatal("icon self-test: BOF3X_ICON_VRAM is set without BOF3X_ICON_REF (the expected .ico)");
-    std::string why;
-    Bytes dump;
-    if (!ReadWhole(vram_path, dump, why)) Fatal("icon self-test: %s", why.c_str());
-    const Rgba base = SelfTestPicture(dump, vram_path.c_str());
+  const std::string vram_path = EnvPath(L"BOF3X_ICON_VRAM");
+  if (vram_path.empty()) return;
+  const std::string ref_path = EnvPath(L"BOF3X_ICON_REF");
+  if (ref_path.empty()) Fatal("icon self-test: BOF3X_ICON_VRAM is set without BOF3X_ICON_REF (the expected .ico)");
+  std::string why;
+  Bytes dump;
+  if (!ReadWhole(vram_path, dump, why)) Fatal("icon self-test: %s", why.c_str());
+  const Rgba base = SelfTestPicture(dump, vram_path.c_str());
 
-    IconImages images;
-    for (int i = 0; i < kFileCount; ++i) {
-        const int s = kFileSizes[i];
-        images.size[i] = s;
-        const Rgba px = Scale(base, s);
-        if (s == 256) {
-            if (!PngImage(px, s, images.data[i], why)) Fatal("icon self-test: %s", why.c_str());
-        } else {
-            images.data[i] = DibImage(px, s);
-        }
+  IconImages images;
+  for (int i = 0; i < kFileCount; ++i) {
+    const int s = kFileSizes[i];
+    images.size[i] = s;
+    const Rgba px = Scale(base, s);
+    if (s == 256) {
+      if (!PngImage(px, s, images.data[i], why)) Fatal("icon self-test: %s", why.c_str());
+    } else {
+      images.data[i] = DibImage(px, s);
     }
+  }
     const std::string ico = OwnDir() + "/bof3x.icon-test.ico";
     if (!WriteWhole(ico, IcoFile(images), why)) Fatal("icon self-test: %s", why.c_str());
 
@@ -316,5 +329,3 @@ void ExeIcon_SelfTest() {
 }
 
 }  // namespace bof3
-
-#endif  // !_WIN32

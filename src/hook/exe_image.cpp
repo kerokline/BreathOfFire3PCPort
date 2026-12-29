@@ -7,9 +7,11 @@
 #include <cstring>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <string>
 #include <vector>
 
+#include "common/exe_data_image.h"
 #include "common/image_base.h"
 #include "common/sha256.h"
 #include "hook/exe_host.h"
@@ -21,57 +23,16 @@
 namespace bof3 {
 namespace {
 
-struct Range {
-    std::uint32_t lo, hi;
-    std::string how, from;
-};
-
-// One row of data.toml's `accepted` list (tools/exe_tables.py write_exe since
-// the exe-gap round's group ST): the answer recipes/exe-gaps-accepted.tsv
-// gives the `gap` range [lo, hi) - layer, port-own, unread or pending.
-struct Accepted {
-    std::uint32_t lo, hi;
-    std::string answer;
-};
-
-struct Image {
-    std::uint32_t va = 0, size = 0, bss_end = 0;
-    std::string build, file, gaps;
-    std::vector<Range> ranges;
-    bool has_accepted = false;   // the `accepted = [` line: absent in an image written before the list
-    std::vector<Accepted> accepted;
-};
-
-// data.toml's classes (tools/exe_tables.py write_exe), what the engine does
-// with each in a disc-built image, and whether the bytes must then equal the
-// PC's .data (the comparison when BOF3.exe is there too):
-//   map, place, table, widen       copied (a disc's numbers may differ: logged)
-//   file                           a tables.toml table: zero in data.bin, laid from tables\<key>.bin
-//                                  by ComposeBase before the copy; then as `table`
-//   exe                            copied; must equal the file's when it is there (only a pc-zh image has it)
-//   rebuilt, layout                copied; the PC's pointer by construction (must equal)
-//   own                            filled by ExeOwn_Fill after the copy (must equal)
-//   keys                           Key_TableDefault, written by Shell_MapDefaultKeys (must equal)
-//   none                           zero; recipes/exe-gaps.tsv says the PC's are zero too (must equal)
-//   language                       zero; a language layer's handlers write it, or ours read around it
-//   unread                         zero; nothing the exe host runs reads it
-//   gap                            zero where the PC has a value no disc carries: logged, each range
-//                                  once with its answer from data.toml's `accepted` list; a gap with
-//                                  no answer is a Fatal (BOF3X_EXEIMAGE_STRICT, StrictMode below)
-//   pointer                        a pointer word left unfilled: a Fatal (no disc build has one)
-struct Class {
-    const char* how;
-    bool must_equal;
-};
-constexpr Class kClasses[] = {{"exe", true},     {"map", false},     {"place", false},   {"table", false},
-                              {"widen", false},  {"rebuilt", true},  {"layout", true},   {"own", true},
-                              {"keys", true},    {"none", true},     {"language", false}, {"unread", false},
-                              {"gap", false},    {"pointer", true},  {"file", false}};
+using Range = bof3x::exe_data::Range;
+using Accepted = bof3x::exe_data::Accepted;
+using Image = bof3x::exe_data::DataToml;
+using Class = bof3x::exe_data::ClassInfo;
+using TableRow = bof3x::exe_data::TableRow;
+using bof3x::exe_data::kClasses;
 
 const Class* ClassOf(const Range& r) {
-    for (const Class& c : kClasses)
-        if (r.how == c.how) return &c;
-    Fatal("BOF3X_EXEIMAGE: data.toml range 0x%X has an unknown how \"%s\"", (unsigned)r.lo, r.how.c_str());
+  if (const Class* c = bof3x::exe_data::FindClass(r.how)) return c;
+  Fatal("BOF3X_EXEIMAGE: data.toml range 0x%X has an unknown how \"%s\"", (unsigned)r.lo, r.how.c_str());
 }
 
 // Bytes every disc build carries since an importer fix, which an image written
@@ -139,49 +100,10 @@ std::size_t ReadUpTo(std::ifstream& f, void* out, std::size_t cap) {
     return static_cast<std::size_t>(f.gcount());
 }
 
-// data.toml as tools/exe_tables.py writes it: `key = value` lines in [image],
-// then one `[0x.., 0x.., "how", "from"],` line a range, then on a disc build
-// the `accepted = [` list, one `["answer", 0x.., 0x..],` line a gap range it
-// answers. Only that shape; `path` names it in a Fatal.
 Image ParseToml(const std::string& text, const std::string& path) {
     Image im;
-    std::size_t at = 0;
-    while (at < text.size()) {
-        std::size_t end = text.find('\n', at);
-        if (end == std::string::npos) end = text.size();
-        const std::string line = text.substr(at, end - at);
-        at = end + 1;
-        if (line.size() >= 1024)
-            Fatal("BOF3X_EXEIMAGE: %s has a line of %u characters", path.c_str(), (unsigned)line.size());
-        unsigned a = 0, b = 0;
-        char s[64] = {0}, from[256] = {0};
-        const char* p = line.c_str();
-        while (*p == ' ') ++p;
-        const int got = std::sscanf(p, "[0x%x, 0x%x, \"%63[^\"]\", \"%255[^\"]\"", &a, &b, s, from);
-        if (std::strncmp(p, "accepted = [", 12) == 0) {
-            im.has_accepted = true;
-        } else if (std::sscanf(p, "[\"%63[^\"]\", 0x%x, 0x%x]", s, &a, &b) == 3) {
-            if (!im.has_accepted) Fatal("BOF3X_EXEIMAGE: %s has an answer line outside its accepted list", path.c_str());
-            im.accepted.push_back({a, b, s});
-        } else if (got >= 3) {
-            if (im.has_accepted) Fatal("BOF3X_EXEIMAGE: %s has a range after its accepted list", path.c_str());
-            im.ranges.push_back({a, b, s, got == 4 ? from : ""});
-        } else if (std::sscanf(p, "va = 0x%x", &a) == 1) {
-            im.va = a;
-        } else if (std::sscanf(p, "size = %u", &a) == 1) {
-            im.size = a;
-        } else if (std::sscanf(p, "bss_end = 0x%x", &a) == 1) {
-            im.bss_end = a;
-        } else if (std::sscanf(p, "build = \"%63[^\"]\"", s) == 1) {
-            im.build = s;
-        } else if (std::sscanf(p, "file = \"%63[^\"]\"", s) == 1) {
-            im.file = s;
-        } else if (std::sscanf(p, "gaps = \"%63[^\"]\"", s) == 1) {
-            im.gaps = s;
-        }
-    }
-    if (!im.va || !im.size || !im.bss_end || im.build.empty() || im.file.empty() || im.ranges.empty())
-        Fatal("BOF3X_EXEIMAGE: %s is not a data.toml exe_tables.py wrote", path.c_str());
+    std::string why;
+    if (!bof3x::exe_data::ParseDataToml(text, im, why)) Fatal("BOF3X_EXEIMAGE: %s %s", path.c_str(), why.c_str());
     return im;
 }
 
@@ -395,84 +317,6 @@ std::vector<unsigned char> ReadBin(const std::string& path, std::uint32_t size) 
     return out;
 }
 
-// --- The base's table files (docs/image-layer-round.md 3.1) ----------
-//
-// tools/exe_tables.py cuts every tables.toml table that can be a file out of
-// data.bin: the range is class `file`, zero in data.bin, `from` the table's
-// key, and the bytes are base\exe\tables\<key>.bin, one row each in
-// tables\tables.toml: ["key", 0xPC, 0xEND, count, stride, "sha256", "what it was"].
-// ComposeBase lays them back before anything else reads the image, so the
-// bytes the engine maps are the ones the image held whole.
-struct TableRow {
-    std::string key, sha256;
-    std::uint32_t lo, hi, count, stride;
-};
-
-bool ParseTableRows(const std::string& text, std::vector<TableRow>* out, std::string* why) {
-    out->clear();
-    std::size_t at = 0;
-    while (at < text.size()) {
-        std::size_t end = text.find('\n', at);
-        if (end == std::string::npos) end = text.size();
-        std::string line = text.substr(at, end - at);
-        at = end + 1;
-        if (!line.empty() && line.back() == '\r') line.pop_back();
-        const char* p = line.c_str();
-        while (*p == ' ') ++p;
-        unsigned a = 0, b = 0, c = 0, s = 0;
-        char key[128] = {}, h[128] = {};
-        if (std::sscanf(p, "[\"%127[^\"]\", 0x%x, 0x%x, %u, %u, \"%127[^\"]\"", key, &a, &b, &c, &s, h) != 6) continue;
-        if (b <= a || !c || !s || static_cast<std::uint64_t>(c) * s != b - a || std::strlen(h) != 64) {
-            *why = std::string("the row of table ") + key + " is not one tools/exe_tables.py wrote";
-            return false;
-        }
-        out->push_back({key, h, a, b, c, s});
-    }
-    if (out->empty()) {
-        *why = "no table rows";
-        return false;
-    }
-    return true;
-}
-
-// `body`, the file of `row`, laid at the image's `file` range `r` (`img` holds
-// va's byte at img[0]). False with `why`, laying nothing, unless the range is
-// inside the row's table, the file the row's, and data.bin zero there.
-// DIV-0212 as amended 2026-11-11: a table with holes (tables.toml `holes`)
-// has one `file` range for each run of it the file owns; the bytes between
-// are another range's (a name the language layer writes) and are not laid,
-// so only the range's own part of the file goes down.
-bool LayBaseTable(const TableRow& row, const std::vector<unsigned char>& body, const Range& r, unsigned char* img,
-                  std::uint32_t va, std::string* why) {
-    char msg[256];
-    if (r.lo < row.lo || r.hi > row.hi || r.hi <= r.lo) {
-        std::snprintf(msg, sizeof msg, "tables.toml has %s at 0x%X..0x%X, data.toml's file range is 0x%X..0x%X",
-                      row.key.c_str(), (unsigned)row.lo, (unsigned)row.hi, (unsigned)r.lo, (unsigned)r.hi);
-        *why = msg;
-        return false;
-    }
-    if (body.size() != row.hi - row.lo) {
-        std::snprintf(msg, sizeof msg, "%s.bin holds %u bytes, the table %u", row.key.c_str(), (unsigned)body.size(),
-                      (unsigned)(row.hi - row.lo));
-        *why = msg;
-        return false;
-    }
-    std::string hex;
-    if (!bof3x::Sha256HexBytes(body.data(), body.size(), hex) || hex != row.sha256) {
-        *why = row.key + ".bin is not the file tables.toml's sha256 names";
-        return false;
-    }
-    for (std::uint32_t a = r.lo; a < r.hi; ++a)
-        if (img[a - va]) {
-            std::snprintf(msg, sizeof msg, "data.bin is not zero at 0x%X, inside the file range of %s", (unsigned)a,
-                          row.key.c_str());
-            *why = msg;
-            return false;
-        }
-    std::memcpy(img + (r.lo - va), body.data() + (r.lo - row.lo), r.hi - r.lo);
-    return true;
-}
-
 // The rows of the base ComposeBase last laid in ExeImage_Source: a layer's
 // table must be the same table at the same place.
 std::vector<TableRow> g_base_tables;
@@ -481,36 +325,24 @@ std::vector<TableRow> g_base_tables;
 // written before the table files has no such range: nothing to do. Anything
 // missing or wrong is a Fatal that names the file.
 std::vector<TableRow> ComposeBase(const std::string& exe_dir, const Image& im, std::vector<unsigned char>& bin) {
-    std::vector<TableRow> rows;
-    std::uint32_t files = 0, bytes = 0;
-    for (const Range& r : im.ranges) files += r.how == "file";
-    if (!files) return rows;
     const std::string dir = exe_dir + "tables\\";
+    const auto read_table = [&](const std::string& rel, std::vector<unsigned char>& out, std::string& why) {
+      std::ifstream f = OpenUtf8(dir + rel);
+      if (!f) {
+        why = "cannot open " + rel + ", a table of this install's game data";
+        return false;
+      }
+      out.assign(std::istreambuf_iterator<char>(f), std::istreambuf_iterator<char>());
+      return true;
+    };
+    bof3x::exe_data::ComposeStats stats;
     std::string why;
-    if (!ParseTableRows(ReadWhole(dir + "tables.toml"), &rows, &why))
-        Fatal("BOF3X_EXEIMAGE: %stables.toml: %s. Rebuild the cache (tools/importer.py build).", dir.c_str(), why.c_str());
-    for (const Range& r : im.ranges) {
-        if (r.how != "file") continue;
-        const TableRow* row = nullptr;
-        for (const TableRow& t : rows)
-            if (t.key == r.from) row = &t;
-        if (!row || r.from.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789_") != std::string::npos)
-            Fatal("BOF3X_EXEIMAGE: %stables.toml has no row for the table \"%s\" that data.toml's range 0x%X..0x%X "
-                  "names. Rebuild the cache (tools/importer.py build).",
-                  dir.c_str(), r.from.c_str(), (unsigned)r.lo, (unsigned)r.hi);
-        const std::string path = dir + r.from + ".bin";
-        std::ifstream f = OpenUtf8(path);
-        if (!f) Fatal("BOF3X_EXEIMAGE: cannot open %s, a table of this install's game data. Rebuild the cache "
-                      "(tools/importer.py build).", path.c_str());
-        std::vector<unsigned char> body(row->hi - row->lo + 1);   // the whole table, one byte more to see a long file
-        body.resize(ReadUpTo(f, body.data(), body.size()));
-        if (!LayBaseTable(*row, body, r, bin.data(), im.va, &why))
-            Fatal("BOF3X_EXEIMAGE: %s: %s. Rebuild the cache (tools/importer.py build).", path.c_str(), why.c_str());
-        bytes += r.hi - r.lo;
-    }
-    Log("BOF3X_EXEIMAGE: %u table files, %u bytes, laid into the image from %s (docs/image-layer-round.md)", (unsigned)files,
-        (unsigned)bytes, dir.c_str());
-    return rows;
+    if (!bof3x::exe_data::ComposeBaseTables(im, bin, read_table, stats, why))
+      Fatal("BOF3X_EXEIMAGE: %s: %s. Rebuild the cache (tools/importer.py build).", dir.c_str(), why.c_str());
+    if (stats.files)
+      Log("BOF3X_EXEIMAGE: %u table files, %u bytes, laid into the image from %s (docs/image-layer-round.md)",
+          (unsigned)stats.files, (unsigned)stats.bytes, dir.c_str());
+    return stats.rows;
 }
 
 // <dir>\manifest.toml's [exe] sha256 (tools/importer.py write_manifest: the
@@ -600,31 +432,26 @@ void ExeImage_Check() {
         if (live[a - va] != 0) Fatal("BOF3X_EXEIMAGE: .bss is not zero at 0x%X before the game starts", (unsigned)a);
 
     // Every byte, counted by the range that produced it.
+    std::string why;
+    if (!bof3x::exe_data::ValidateRanges(im, why)) Fatal("BOF3X_EXEIMAGE: %s", why.c_str());
     std::uint32_t equal = 0, first_diff = 0;
-    struct Count { const char* how; std::uint32_t equal, total; };
-    Count by[] = {{"exe", 0, 0},     {"map", 0, 0},    {"place", 0, 0},    {"table", 0, 0},  {"widen", 0, 0},
-                  {"rebuilt", 0, 0}, {"layout", 0, 0}, {"own", 0, 0},      {"keys", 0, 0},   {"none", 0, 0},
-                  {"language", 0, 0}, {"unread", 0, 0}, {"gap", 0, 0},     {"pointer", 0, 0}, {"file", 0, 0}};
-    std::uint32_t covered = va;
+    struct Count {
+      std::uint32_t equal, total;
+    } by[bof3x::exe_data::kClassCount] = {};
     for (const Range& r : im.ranges) {
-        if (r.lo != covered || r.hi <= r.lo || r.hi > va + raw)
-            Fatal("BOF3X_EXEIMAGE: data.toml's ranges do not cover the image in order at 0x%X", (unsigned)r.lo);
-        covered = r.hi;
-        Count* c = nullptr;
-        for (Count& k : by)
-            if (r.how == k.how) c = &k;
-        if (!c) Fatal("BOF3X_EXEIMAGE: data.toml range 0x%X has an unknown how \"%s\"", (unsigned)r.lo, r.how.c_str());
-        for (std::uint32_t a = r.lo; a < r.hi; ++a) {
-            const bool same = bin[a - va] == live[a - va];
-            c->total += 1;
-            c->equal += same;
-            equal += same;
-            if (!same && !first_diff) first_diff = a;
-        }
+      Count& c = by[ClassOf(r) - kClasses];
+      for (std::uint32_t a = r.lo; a < r.hi; ++a) {
+        const bool same = bin[a - va] == live[a - va];
+        c.total += 1;
+        c.equal += same;
+        equal += same;
+        if (!same && !first_diff) first_diff = a;
+      }
     }
-    if (covered != va + raw) Fatal("BOF3X_EXEIMAGE: data.toml's ranges end at 0x%X, not 0x%X", (unsigned)covered, (unsigned)(va + raw));
-    for (const Count& c : by)
-        if (c.total) Log("BOF3X_EXEIMAGE  %-8s %7u of %7u bytes equal to the running .data", c.how, (unsigned)c.equal, (unsigned)c.total);
+    for (std::size_t i = 0; i < bof3x::exe_data::kClassCount; ++i)
+      if (by[i].total)
+        Log("BOF3X_EXEIMAGE  %-8s %7u of %7u bytes equal to the running .data", kClasses[i].how, (unsigned)by[i].equal,
+            (unsigned)by[i].total);
 
     if (im.build == "pc-zh") {
         if (equal != im.size)
@@ -654,15 +481,8 @@ bool ExeImage_Source(void* to, std::uint32_t va, std::uint32_t size, std::uint32
     if (im.va != va || im.size != size || im.bss_end != bss_end)
         Fatal("BOF3X_EXEIMAGE: data.toml's image is 0x%X + 0x%X (zero to 0x%X), the engine's .data 0x%X + 0x%X (to 0x%X)",
               (unsigned)im.va, (unsigned)im.size, (unsigned)im.bss_end, (unsigned)va, (unsigned)size, (unsigned)bss_end);
-    std::uint32_t covered = va;
-    for (const Range& r : im.ranges) {
-        if (r.lo != covered || r.hi <= r.lo || r.hi > va + size)
-            Fatal("BOF3X_EXEIMAGE: data.toml's ranges do not cover the image in order at 0x%X", (unsigned)r.lo);
-        covered = r.hi;
-        ClassOf(r);
-    }
-    if (covered != va + size)
-        Fatal("BOF3X_EXEIMAGE: data.toml's ranges end at 0x%X, not 0x%X", (unsigned)covered, (unsigned)(va + size));
+    std::string range_why;
+    if (!bof3x::exe_data::ValidateRanges(im, range_why)) Fatal("BOF3X_EXEIMAGE: %s", range_why.c_str());
     std::vector<unsigned char> bin = ReadBin(exe_dir + im.file, im.size);
     g_base_tables = ComposeBase(exe_dir, im, bin);   // the table files, laid where data.bin leaves them out
     // The file not opened (a player's start, docs/exe-retire-round.md): the
@@ -1123,8 +943,9 @@ void ExeImage_LayOptTables(void* to, std::uint32_t va, std::uint32_t size) {
             std::vector<std::vector<unsigned char>> files(t.tables.size());
             for (std::size_t i = 0; i < t.tables.size(); ++i) {
                 const std::string& key = t.tables[i].key;
-                if (key.empty() || key.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789_") != std::string::npos)
-                    Fatal("DIV-0111: %stables.toml names a table \"%s\": not a tables.toml key", dir.c_str(), key.c_str());
+                if (!bof3x::exe_data::ValidTableKey(key))
+                  Fatal("DIV-0111: %stables.toml names a table \"%s\": not a tables.toml key", dir.c_str(),
+                        key.c_str());
                 if (!ReadBytes(dir + key + ".bin", &files[i])) Fatal("DIV-0111: %s%s.bin does not open", dir.c_str(), key.c_str());
             }
             const int changed = LayLayerTables(t, files, data, va, size, mapped, g_base_tables.empty() ? nullptr : &g_base_tables,
@@ -1245,13 +1066,14 @@ void ExeImage_OptSelfTest() {
     const std::string rows_text = "build = \"psx-xx\"\n\ntables = [\n  [\"tab\", 0x001010, 0x001020, 4, 4, \"" + sha(body) +
                                   "\", \"table A@0x80000000\"],\n]\n";
     std::vector<TableRow> rows;
-    check(ParseTableRows(rows_text, &rows, &why) && rows.size() == 1 && rows[0].key == "tab" && rows[0].lo == 0x1010 &&
-              rows[0].hi == 0x1020 && rows[0].count == 4 && rows[0].stride == 4,
+    check(bof3x::exe_data::ParseTableRows(rows_text, rows, why) && rows.size() == 1 && rows[0].key == "tab" &&
+              rows[0].lo == 0x1010 && rows[0].hi == 0x1020 && rows[0].count == 4 && rows[0].stride == 4,
           "the base's tables.toml parsed: one table");
     const Range file_range{0x1010, 0x1020, "file", "tab"};
     std::vector<unsigned char> img(kSize, 0);
     img[0] = 0x11;
-    const bool base_laid = !rows.empty() && LayBaseTable(rows[0], body, file_range, img.data(), kVa, &why);
+    const bool base_laid =
+        !rows.empty() && bof3x::exe_data::LayBaseTable(rows[0], body, file_range, img.data(), kVa, why);
     bool base_right = base_laid && img[0] == 0x11;
     for (std::uint32_t i = 0; i < 16 && base_right; ++i) base_right = img[0x10 + i] == body[i];
     check(base_right, "the base's table file laid at its range, nothing else touched");
@@ -1260,7 +1082,7 @@ void ExeImage_OptSelfTest() {
         d[0x10] = at0x10;
         const std::vector<unsigned char> was = d;
         std::string w;
-        return !LayBaseTable(row, b, r, d.data(), kVa, &w) && d == was;
+        return !bof3x::exe_data::LayBaseTable(row, b, r, d.data(), kVa, w) && d == was;
     };
     if (!rows.empty()) {
         std::vector<unsigned char> flipped = body, shorter(body.begin(), body.end() - 1);
@@ -1274,8 +1096,9 @@ void ExeImage_OptSelfTest() {
         d[0x14] = 0x77;   // the hole 0x1014..0x1016, as the image has it
         d[0x15] = 0x78;
         std::string w;
-        bool holes = LayBaseTable(rows[0], body, Range{0x1010, 0x1014, "file", "tab"}, d.data(), kVa, &w) &&
-                     LayBaseTable(rows[0], body, Range{0x1016, 0x1020, "file", "tab"}, d.data(), kVa, &w);
+        bool holes =
+            bof3x::exe_data::LayBaseTable(rows[0], body, Range{0x1010, 0x1014, "file", "tab"}, d.data(), kVa, w) &&
+            bof3x::exe_data::LayBaseTable(rows[0], body, Range{0x1016, 0x1020, "file", "tab"}, d.data(), kVa, w);
         for (std::uint32_t i = 0; i < 16 && holes; ++i)
             holes = d[0x10 + i] == (i == 4 ? 0x77 : i == 5 ? 0x78 : body[i]);
         check(holes, "a table with a hole: each file range lays its own part of the file, the hole left as the image has it");

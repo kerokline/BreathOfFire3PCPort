@@ -11,4 +11,12 @@ bool PostWindowKey(void*, unsigned, bool) noexcept {
     return false;
 }
 
+int NativeIconSize(bool) noexcept { return 0; }
+
+bool SetNativeWindowIcons(void*, const unsigned char*, std::size_t, int,
+                          const unsigned char*, std::size_t, int) noexcept {
+    errno = ENOSYS;
+    return false;
+}
+
 }  // namespace bof3::os

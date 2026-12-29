@@ -12,15 +12,16 @@
 // title's load screen, the field menu).
 #pragma once
 
+struct SDL_Window;
+
 namespace bof3 {
 
 // Once a drawn frame, on the thread that owns the window (Game_WinMain's
 // loop). Until the VRAM shadow holds the sheet and CLUT the record names -
 // the same on two drawn frames running - it returns after reading ~500
-// halfwords; then it sets the window's big and small icons and the window
-// class's (Alt-Tab). Nothing in the hosted build. Any failure is one log
-// line; none stops the game.
-void ExeIcon_Frame(void* hwnd);
+// halfwords; then it sets the SDL window's icon with all five .ico sizes.
+// Nothing in the hosted build. Any failure is one log line; none stops the game.
+void ExeIcon_Frame(SDL_Window* sdl_window, void* native_window = nullptr);
 
 // The self-test (BOF3X_SELFTEST_ONLY with BOF3X_ICON_VRAM=<a dump of the
 // VRAM shadow, 1 MB> and BOF3X_ICON_REF=<the expected .ico>): renders the

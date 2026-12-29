@@ -365,6 +365,7 @@ set(BOF3X_LAUNCHER_SOURCES
   src/launcher/start.cpp
   src/launcher/suites.cpp
   src/common/sha256.cpp
+  src/common/exe_data_image.cpp
   src/common/cache_manifest.cpp
   src/common/home.cpp
   src/input/bindings.cpp
@@ -484,12 +485,10 @@ target_include_directories(bof3x PRIVATE src third_party "${_gen_dir}")
 set_target_properties(bof3x PROPERTIES PREFIX "" OUTPUT_NAME "bof3x")
 # The Direct3D 11 render backend (docs/render-backend.md): the OS's own
 # libraries, nothing vendored; the shader compiler is d3dcompiler_47.dll.
-# ole32 and windowscodecs: DIV-0095's icon - WIC encodes its 256 px PNG and
-# the self-test decodes the .ico files (src/hook/exe_icon.cpp).
 # dinput and dxguid: the SDK's c_dfDIKeyboard and its GUID_Key, static data
 # (src/game/rdata_consts.cpp); no import of dinput.dll, which pad_read.cpp
 # loads itself.
-target_link_libraries(bof3x PRIVATE bof3x_project_flags bof3x_media d3d11 dxgi d3dcompiler_47 uuid winmm ole32 windowscodecs dinput dxguid SDL3::SDL3-static bof3x_os
+target_link_libraries(bof3x PRIVATE bof3x_project_flags bof3x_media d3d11 dxgi d3dcompiler_47 uuid winmm dinput dxguid SDL3::SDL3-static bof3x_os
   rl_achievements    # IDEAS I76: Recomp Achievements (cmake/rl_achievements.cmake)
   bof3x_overlay_text)   # the notices' text (cmake/overlay_text.cmake)
 # The 32-bit DLL (the hosted build and the 32-bit exe host) takes a fixed
@@ -646,6 +645,7 @@ if(BOF3X_HOSTED_BUILD)
     src/launcher/start.cpp
     src/launcher/suites.cpp
     src/common/sha256.cpp
+    src/common/exe_data_image.cpp
     src/common/cache_manifest.cpp
     src/common/home.cpp
     src/input/bindings.cpp
