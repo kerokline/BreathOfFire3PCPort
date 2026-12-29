@@ -17,12 +17,6 @@
 namespace d3d_list {
 
 namespace {
-using Handler = std::int32_t(__cdecl*)(const unsigned char*);
-Handler H(U address) { return CodeFn(Handler, ::bof3::CodePlace(address)); }
-}  // namespace
-
-
-namespace {
 
 // A primitive's entry by its index, (code & 0xFC) - 0x20: the switch the
 // compiler made the two byte tables of (kSoftBytes, 0xD1 bytes; kD3dBytes,

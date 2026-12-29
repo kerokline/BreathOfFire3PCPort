@@ -694,7 +694,8 @@ bool Tab(const char* label, bool on) {
         ImGui::PushStyleColor(ImGuiCol_Text, Rgb(kPaper));
     }
     std::string test;
-    const bool pressed = ImGui::Button(label, p.Box()) | TestTake(label, p.grey, &test);
+    const bool taken = TestTake(label, p.grey, &test);
+    const bool pressed = ImGui::Button(label, p.Box()) || taken;
     if (on) ImGui::PopStyleColor(4);
     return pressed && !on;
 }

@@ -47,10 +47,6 @@ void SetW(uint32_t a, unsigned v) { move_script::SetWord(AtScenaSc15(a), v); }
 
 uint32_t L(uint32_t a) { return static_cast<uint32_t>(move_script::Long(AtScenaSc15(a))); }
 
-uint32_t L(const unsigned char* p) { return static_cast<uint32_t>(move_script::Long(p)); }
-
-void SetL(uint32_t a, uint32_t v) { move_script::SetLong(AtScenaSc15(a), static_cast<int32_t>(v)); }
-
 void SetL(unsigned char* p, uint32_t v) { move_script::SetLong(p, static_cast<int32_t>(v)); }
 
 std::uint16_t W(const unsigned char* p) { return move_script::Word(p); }

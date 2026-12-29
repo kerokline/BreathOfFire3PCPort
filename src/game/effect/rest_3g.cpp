@@ -51,22 +51,6 @@ namespace {
 
 namespace at = rest_3g::at;
 using U = std::uint32_t;
-using move_script::At;
-using move_script::Long;
-using move_script::SetLong;
-using move_script::SetWord;
-using move_script::Word;
-
-unsigned char* S() { return Sprite_Current; }
-U ULRest3g(const unsigned char* p) { return static_cast<U>(move_script::Long(p)); }
-U ULRest3g(U a) { return ULRest3g(move_script::At(a)); }
-void SetULRest3g(unsigned char* p, U v) { SetLong(p, static_cast<std::int32_t>(v)); }
-void SetULRest3g(U a, U v) { SetULRest3g(At(a), v); }
-std::int32_t I(U v) { return static_cast<std::int32_t>(v); }
-std::int32_t S8Rest3g(unsigned char b) { return static_cast<signed char>(b); }
-U AddressOf(const void* p) { return Low32(p); }
-// sar on the 32 bits.
-U SarRest3g(U v, unsigned n) { return static_cast<U>(I(v) >> n); }
 
 }  // namespace
 

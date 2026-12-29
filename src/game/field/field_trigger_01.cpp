@@ -27,8 +27,6 @@ using move_script::Long;
 
 U UL(const unsigned char* p) { return static_cast<U>(move_script::Long(p)); }
 
-U UL(U a) { return UL(move_script::At(a)); }
-
 // The community's records and buildings, and the traits table by record.
 unsigned char* Rec(U i) { return At(::bof3::Img(Community_Records_addr) + 8u * i); }
 

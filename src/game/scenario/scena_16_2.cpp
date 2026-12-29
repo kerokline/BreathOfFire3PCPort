@@ -135,8 +135,6 @@ unsigned char* AtScenaSc15(uint32_t a) { return move_script::At(a); }
 
 uint32_t L(uint32_t a) { return static_cast<uint32_t>(move_script::Long(AtScenaSc15(a))); }
 
-uint32_t L(const unsigned char* p) { return static_cast<uint32_t>(move_script::Long(p)); }
-
 // A handler out of one of the chapters' .data tables, read in place and
 // unchecked as the original reads it; where the original would jump to what
 // is not code (an index past its table), ours aborts. During the fuzz the

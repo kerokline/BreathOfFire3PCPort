@@ -517,12 +517,12 @@ site	src/game/area/world_map_fuzz.cpp	586	narrow_call	object_ours	fuzz	g_packets
 site	src/game/area/world_map_fuzz.cpp	674	fmt_place	word	fuzz	(unsigned)next	%08X	bof3::Log("shadow world_map LinkPrimAt round %u: x %08X z %08X dy %02X size %02X buffer %u origin %04X %04X want row %d next %08X",
 site	src/game/area/world_map_fuzz.cpp	674	fmt_place	word	fuzz	(unsigned)x	%08X	bof3::Log("shadow world_map LinkPrimAt round %u: x %08X z %08X dy %02X size %02X buffer %u origin %04X %04X want row %d next %08X",
 site	src/game/area/world_map_fuzz.cpp	674	fmt_place	word	fuzz	(unsigned)z	%08X	bof3::Log("shadow world_map LinkPrimAt round %u: x %08X z %08X dy %02X size %02X buffer %u origin %04X %04X want row %d next %08X",
-site	src/game/area/world_map_ours.cpp	367	fmt_place	word	live	fnv	%08X	bof3::Log("WorldMapLegend: the dial page in VRAM has no glyph sheet and is not the port's legend (FNV %08X): "
-site	src/game/area/world_map_ours.cpp	383	fmt_place	word	live	after	%08X	bof3::Fatal("WorldMapLegend: the port's legend repainted in VRAM is FNV %08X, not the importer's %08X "
-site	src/game/area/world_map_ours.cpp	383	fmt_place	word	live	kRepaintedFnv	%08X	bof3::Fatal("WorldMapLegend: the port's legend repainted in VRAM is FNV %08X, not the importer's %08X "
-site	src/game/area/world_map_ours.cpp	401	fmt_place	word	live	Low32(entry)	%08X	bof3::Fatal("WorldMapLegend: the legend's button word %08X picks the table entry %08X past the six buttons "
-site	src/game/area/world_map_ours.cpp	401	fmt_place	word	live	word	%08X	bof3::Fatal("WorldMapLegend: the legend's button word %08X picks the table entry %08X past the six buttons "
-site	src/game/area/world_map_ours.cpp	403	low32	func_ours	live	entry	Low32	word, Low32(entry), WordWorldMap(entry));
+site	src/game/area/world_map_ours.cpp	365	fmt_place	word	live	fnv	%08X	bof3::Log("WorldMapLegend: the dial page in VRAM has no glyph sheet and is not the port's legend (FNV %08X): "
+site	src/game/area/world_map_ours.cpp	381	fmt_place	word	live	after	%08X	bof3::Fatal("WorldMapLegend: the port's legend repainted in VRAM is FNV %08X, not the importer's %08X "
+site	src/game/area/world_map_ours.cpp	381	fmt_place	word	live	kRepaintedFnv	%08X	bof3::Fatal("WorldMapLegend: the port's legend repainted in VRAM is FNV %08X, not the importer's %08X "
+site	src/game/area/world_map_ours.cpp	399	fmt_place	word	live	Low32(entry)	%08X	bof3::Fatal("WorldMapLegend: the legend's button word %08X picks the table entry %08X past the six buttons "
+site	src/game/area/world_map_ours.cpp	399	fmt_place	word	live	word	%08X	bof3::Fatal("WorldMapLegend: the legend's button word %08X picks the table entry %08X past the six buttons "
+site	src/game/area/world_map_ours.cpp	401	low32	func_ours	live	entry	Low32	word, Low32(entry), WordWorldMap(entry));
 site	src/game/area/worldmap_area_fuzz.cpp	46	narrow	helper_def	fuzz	p	-	U Address(const void* p) { return static_cast<U>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/area/worldmap_area_fuzz.cpp	46	uintptr	-	fuzz	std::uintptr_t	-	U Address(const void* p) { return static_cast<U>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/area/worldmap_area_fuzz.cpp	85	narrow_call	image	fuzz	Sprite_Current	Address	U Cur32() { return Address(Sprite_Current); }
@@ -569,7 +569,7 @@ site	src/game/battle/battle_3.cpp	2200	naked	-	live	Battle_StatusTint	-	extern "
 site	src/game/battle/battle_3.cpp	2201	width_if	asm_pair	live	Battle_StatusTint	#if defined(__i386__)	#if defined(__i386__)
 site	src/game/battle/battle_3.cpp	2202	asm	stack	live	testb $0x80, 4(%esp)	jne testb	asm("testb $0x80, 4(%esp)\n\t"
 site	src/game/battle/battle_3.cpp	2206	asm	stack	live	testb $0x80, %cl	jne testb	asm("testb $0x80, %cl\n\t"
-site	src/game/battle/battle_4.cpp	121	fmt_place	word	live	static_cast<unsigned>(handler)	%08X	bof3::Log("boss encounter: id %u (0x%02X) -> set-up 0x%08X", id, id, static_cast<unsigned>(handler));
+site	src/game/battle/battle_4.cpp	117	fmt_place	word	live	static_cast<unsigned>(handler)	%08X	bof3::Log("boss encounter: id %u (0x%02X) -> set-up 0x%08X", id, id, static_cast<unsigned>(handler));
 site	src/game/battle/battle_action.cpp	82	low32	image_local	live	p	Low32	battle_actions::SetLong(battle_actions::At(address), static_cast<std::int32_t>(Low32(p)));
 site	src/game/battle/battle_action.cpp	260	low32	image_local	live	p	Low32	battle_phases::SetLong(battle_phases::At(address), static_cast<std::int32_t>(Low32(p)));
 site	src/game/battle/battle_action.cpp	855	low32	unread	live	battle_phases::g.msg_system_ptr(message)	Low32	battle_phases::g.queue_push(1, 0, Low32(battle_phases::g.msg_system_ptr(message)));
@@ -590,7 +590,6 @@ site	src/game/battle/battle_actions_fuzz.cpp	596	widen	img_place	fuzz	::bof3::Im
 site	src/game/battle/battle_actor_copies_fuzz.cpp	33	narrow	helper_def	fuzz	p	-	U Address(const void* p) { return static_cast<U>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/battle/battle_actor_copies_fuzz.cpp	33	uintptr	-	fuzz	std::uintptr_t	-	U Address(const void* p) { return static_cast<U>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/battle/battle_actor_copies_fuzz.cpp	42	narrow_call	image_local	fuzz	p	Address	void SetPtr(U address, const void* p) { SetLong(At(address), static_cast<std::int32_t>(Address(p))); }
-site	src/game/battle/battle_actor_copies_fuzz.cpp	187	narrow_call	object_ours	fuzz	g_list + (Hash() >> 8) % 0x100	Address	return Address(g_list + (Hash() >> 8) % 0x100);
 site	src/game/battle/battle_actor_copies_fuzz.cpp	233	narrow_call	image	fuzz	BattleTarget_Steps	Address	{Address(BattleTarget_Steps), BattleTarget_Steps_count, kTargetSteps},
 site	src/game/battle/battle_actor_copies_fuzz.cpp	234	narrow_call	image	fuzz	BattleTarget_Picks	Address	{Address(BattleTarget_Picks), BattleTarget_Picks_count, kTargetPicks},
 site	src/game/battle/battle_actor_copies_fuzz.cpp	235	narrow_call	image	fuzz	BattleItem_Steps	Address	{Address(BattleItem_Steps), BattleItem_Steps_count, kItemSteps},
@@ -599,6 +598,7 @@ site	src/game/battle/battle_actor_copies_fuzz.cpp	237	narrow_call	image	fuzz	Bat
 site	src/game/battle/battle_banner.cpp	69	low32	image_local	live	p	Low32	battle_misc::U Addr(const void* p) { return Low32(p); }
 site	src/game/battle/battle_banner.cpp	199	low32	image_local	live	e	Low32	return Low32(e);
 site	src/game/battle/battle_banner.cpp	225	low32	image_local	live	e	Low32	return Low32(e);
+site	src/game/battle/battle_banner.cpp	273	low32	image	live	battle_misc::g.copy_n(reinterpret_cast<char*>(AtBattleMisc(::bof3::Img(kBannerText.v))), reinterpret_cast<const char*>(A	Low32	const battle_misc::U eax = Low32(battle_misc::g.copy_n(reinterpret_cast<char*>(AtBattleMisc(::bof3::Img(kBannerText.v))),
 site	src/game/battle/battle_damage_fuzz.cpp	43	narrow	helper_def	fuzz	p	-	std::uint32_t Address(const void* p) { return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/battle/battle_damage_fuzz.cpp	43	uintptr	-	fuzz	std::uintptr_t	-	std::uint32_t Address(const void* p) { return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/battle/battle_damage_fuzz.cpp	191	narrow_call	image_local	fuzz	enemy	Address	Record(8, Address(enemy), row & 0xFF);
@@ -691,9 +691,11 @@ site	src/game/battle/battle_fx_tasks_fuzz.cpp	523	narrow_call	image_local	fuzz	r
 site	src/game/battle/battle_fx_tasks_fuzz.cpp	538	narrow_call	image_local	fuzz	reinterpret_cast<const void*>(kOriginals.fx[i])	Address	if (Address(reinterpret_cast<const void*>(kOriginals.fx[i])) != kFxImm[i].value)
 site	src/game/battle/battle_fx_tasks_fuzz.cpp	541	narrow_call	image_local	fuzz	reinterpret_cast<const void*>(kOriginals.magic_fx[i])	Address	if (Address(reinterpret_cast<const void*>(kOriginals.magic_fx[i])) != kMagicImm[i].value)
 site	src/game/battle/battle_fx_tasks_fuzz.cpp	547	narrow_call	func_ours	fuzz	reinterpret_cast<const void*>(s.ours[i])	Address	if (Address(reinterpret_cast<const void*>(s.ours[i])) != s.imms[i].value)
-site	src/game/battle/battle_intro.cpp	326	low32	unread	live	battle_phases::g.msg_system_ptr(0x16)	Low32	if (BattlePhases_Initiative == 1) battle_phases::g.queue_push(2, 0x30, Low32(battle_phases::g.msg_system_ptr(0x16)));
-site	src/game/battle/battle_intro.cpp	327	low32	unread	live	battle_phases::g.msg_system_ptr(0x17)	Low32	if (BattlePhases_Initiative == 2) battle_phases::g.queue_push(2, 0x30, Low32(battle_phases::g.msg_system_ptr(0x17)));
+site	src/game/battle/battle_intro.cpp	317	low32	unread	live	battle_phases::g.msg_system_ptr(0x16)	Low32	if (BattlePhases_Initiative == 1) battle_phases::g.queue_push(2, 0x30, Low32(battle_phases::g.msg_system_ptr(0x16)));
+site	src/game/battle/battle_intro.cpp	318	low32	unread	live	battle_phases::g.msg_system_ptr(0x17)	Low32	if (BattlePhases_Initiative == 2) battle_phases::g.queue_push(2, 0x30, Low32(battle_phases::g.msg_system_ptr(0x17)));
 site	src/game/battle/battle_item_cmd.cpp	160	low32	helper_def	live	p	Low32	template <typename T> U AddressOf(T* p) { return Low32(p); }
+site	src/game/battle/battle_item_cmd.cpp	734	low32	image_local	live	text	Low32	battle_actor_copies::SetLong(battle_actor_copies::At(::bof3::Img(battle_actor_copies::at::kQueueText.v) + entry), static_cast<std::int32_t>(Low32(text)));
+site	src/game/battle/battle_item_cmd.cpp	788	low32	image_local	live	list	Low32	const battle_misc::U high = Low32(list) & 0xFFFF0000u;
 site	src/game/battle/battle_item_cmd.cpp	999	low32	image	live	BattleE4_MenuActor.Native()	Low32	const battle_misc::U acting = Low32(BattleE4_MenuActor.Native());
 site	src/game/battle/battle_item_cmd.cpp	1140	low32	image_local	live	text	Low32	battle_menu_states::g.queue_push(2, 0xFF, Low32(text));
 site	src/game/battle/battle_item_cmd.cpp	1264	low32	image_local	live	help	Low32	battle_menu_states::SetLong(battle_menu_states::At(::bof3::Img(battle_menu_states::at::kQueue.v) + 4 + entry), static_cast<std::int32_t>(Low32(help)));
@@ -719,7 +721,6 @@ site	src/game/battle/battle_menu_win.cpp	930	long	l	live	long	-	const long long 
 site	src/game/battle/battle_menu_win.cpp	930	long	l	live	long	-	const long long n = static_cast<long long>(f.tellg());
 site	src/game/battle/battle_menu_win.cpp	938	long	l	live	long	-	std::snprintf(why, why_n, " ", static_cast<long long>(n));
 site	src/game/battle/battle_menu_win.cpp	1304	uintptr	-	live	std::uintptr_t	-	extern " " std::intptr_t __stdcall Fmv_WndProc(void* hwnd, unsigned msg, std::uintptr_t wparam, std::intptr_t lparam) {
-site	src/game/battle/battle_misc.cpp	80	low32	image_local	live	p	Low32	battle_misc::U Addr(const void* p) { return Low32(p); }
 site	src/game/battle/battle_misc_fuzz.cpp	37	naked	-	fuzz	BattleMisc_CallRegs	-	extern " " __attribute__((naked)) std::uint32_t __cdecl BattleMisc_CallRegs(const void*, std::uint32_t,
 site	src/game/battle/battle_misc_fuzz.cpp	42	asm	stack	fuzz	pushl %ebp	call movl popl pushl ret	asm("pushl %ebp\n\t"
 site	src/game/battle/battle_misc_fuzz.cpp	64	uintptr	-	fuzz	std::uintptr_t	-	unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
@@ -728,7 +729,6 @@ site	src/game/battle/battle_misc_fuzz.cpp	65	narrow	helper_def	fuzz	p	-	U Addr(c
 site	src/game/battle/battle_misc_fuzz.cpp	65	uintptr	-	fuzz	std::uintptr_t	-	U Addr(const void* p) { return static_cast<U>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/battle/battle_misc_fuzz.cpp	203	narrow_call	object_ours	fuzz	g_enemy	Addr	default: return Addr(g_enemy) + ((h >> 4) % 4) * 4;
 site	src/game/battle/battle_misc_fuzz.cpp	235	narrow_call	image_local	fuzz	sprite_p	Addr	const U sprite = Addr(sprite_p);
-site	src/game/battle/battle_misc_fuzz.cpp	256	narrow_call	object_ours	fuzz	g_items	Addr	case 0: return Addr(g_items) + (h >> 4) % 0x40;
 site	src/game/battle/battle_misc_fuzz.cpp	278	narrow_call	object_ours	fuzz	g_enemy	Addr	case 0: PutLong(At(BattleE3_CurrentEnemy_addr), (h >> 8) % 2 ? SomeEnemy(h >> 12) : Addr(g_enemy)); break;
 site	src/game/battle/battle_misc_fuzz.cpp	296	narrow_call	image_local	fuzz	actor_p	Addr	const U actor = Addr(actor_p);
 site	src/game/battle/battle_misc_fuzz.cpp	302	narrow_call	image_local	fuzz	actor_p	Addr	const U actor = Addr(actor_p), row = Addr(row_p);
@@ -1221,7 +1221,6 @@ site	src/game/boss/boss_se_fuzz.cpp	328	narrow_call	image	fuzz	BossZig_Hooks	Key
 site	src/game/boss/boss_sf_fuzz.cpp	41	narrow	helper_def	fuzz	p	-	U Key(const void* p) { return static_cast<U>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/boss/boss_sf_fuzz.cpp	41	uintptr	-	fuzz	std::uintptr_t	-	U Key(const void* p) { return static_cast<U>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/boss/boss_sf_fuzz.cpp	42	narrow_call	func_ours	fuzz	reinterpret_cast<const void*>(f)	Key	template <typename F> U KeyOf(F f) { return Key(reinterpret_cast<const void*>(f)); }
-site	src/game/boss/boss_sg.cpp	55	low32	helper_def	live	p	Low32	template <typename T> U AddressOf(T* p) { return Low32(p); }
 site	src/game/boss/boss_sg_fuzz.cpp	36	narrow	helper_def	fuzz	p	-	U Key(const void* p) { return static_cast<U>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/boss/boss_sg_fuzz.cpp	36	uintptr	-	fuzz	std::uintptr_t	-	U Key(const void* p) { return static_cast<U>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/boss/boss_sg_fuzz.cpp	37	narrow_call	func_ours	fuzz	reinterpret_cast<const void*>(f)	Key	template <typename F> U KeyOf(F f) { return Key(reinterpret_cast<const void*>(f)); }
@@ -1378,8 +1377,8 @@ site	src/game/boss_harness.cpp	1421	narrow_call	func_ours	live	fn	Key	g_via_fn =
 site	src/game/boss_harness.h	206	low32	func_ours	live	callee	Low32	return reinterpret_cast<F>(const_cast<void*>(StandIn(Low32(callee))));
 site	src/game/boss_harness_eh.cpp	133	low32	image	live	RouteTo(aim)	Low32	const U to = Low32(RouteTo(aim));
 site	src/game/community/commu.cpp	112	low32	image_local	live	window	Low32	Low32(window));
-site	src/game/community/commu_board.cpp	189	low32	helper_def	live	p	Low32	U Key(const void* p) { return Low32(p); }
-site	src/game/community/commu_board.cpp	209	narrow_call	image_local	live	table	Key	who, (unsigned)::bof3::VaOf(byte_address), index, entries, (unsigned)::bof3::VaOf(Key(table)));
+site	src/game/community/commu_board.cpp	187	low32	helper_def	live	p	Low32	U Key(const void* p) { return Low32(p); }
+site	src/game/community/commu_board.cpp	207	narrow_call	image_local	live	table	Key	who, (unsigned)::bof3::VaOf(byte_address), index, entries, (unsigned)::bof3::VaOf(Key(table)));
 site	src/game/community/commu_music.cpp	72	low32	helper_def	live	p	Low32	U Key(const void* p) { return Low32(p); }
 site	src/game/community/commu_music.cpp	115	narrow_call	image	live	CommuMusic_Modes	Key	Run(" ", Key(CommuMusic_Modes), CommuMusic_Modes_count, Rest4b_BoardState,
 site	src/game/community/commu_music.cpp	122	narrow_call	image	live	CommuMusic_OpenSteps	Key	Run(" ", Key(CommuMusic_OpenSteps), CommuMusic_OpenSteps_count,
@@ -1716,12 +1715,12 @@ site	src/game/crt_rest_fuzz.cpp	497	widen	param	fuzz	kListPattern	const char*	co
 site	src/game/effect/effect.cpp	124	low32	image_local	live	p	Low32	U Key(const unsigned char* p) { return Low32(p); }
 site	src/game/effect/effect.cpp	192	low32	image	live	BattleE3_CurrentEnemy.Native()	Low32	battle_misc::U CurrentEnemy() { return Low32(BattleE3_CurrentEnemy.Native()); }
 site	src/game/effect/effect.cpp	790	low32	image_local	live	row + 16	Low32	const U tail = Low32(row + 16);
-site	src/game/effect/effect_1a.cpp	61	low32	helper_def	live	p	Low32	U Key(const void* p) { return Low32(p); }
-site	src/game/effect/effect_1a.cpp	166	narrow_call	image_local	live	kEmpty	Key	SetL(record, Key(kEmpty));
-site	src/game/effect/effect_1a.cpp	169	narrow_call	image_local	live	kEmpty	Key	for (unsigned e = 0; e < 6; ++e) SetL(At(::bof3::Img(at::kLabelTexts.v) + 4 * e), Key(kEmpty));
-site	src/game/effect/effect_1a.cpp	186	narrow_call	image_local	live	kEmpty	Key	SetL(object + 0x50, Key(kEmpty));
-site	src/game/effect/effect_1a.cpp	220	narrow_call	image_local	live	kEmpty	Key	MessageLine(0, Key(kEmpty), 0xC, 0x100);
-site	src/game/effect/effect_1a.cpp	221	narrow_call	image_local	live	kSpace	Key	MessageLine(0, Key(kSpace), 0xC, 0x100);
+site	src/game/effect/effect_1a.cpp	60	low32	helper_def	live	p	Low32	U Key(const void* p) { return Low32(p); }
+site	src/game/effect/effect_1a.cpp	147	narrow_call	image_local	live	kEmpty	Key	SetL(record, Key(kEmpty));
+site	src/game/effect/effect_1a.cpp	150	narrow_call	image_local	live	kEmpty	Key	for (unsigned e = 0; e < 6; ++e) SetL(At(::bof3::Img(at::kLabelTexts.v) + 4 * e), Key(kEmpty));
+site	src/game/effect/effect_1a.cpp	167	narrow_call	image_local	live	kEmpty	Key	SetL(object + 0x50, Key(kEmpty));
+site	src/game/effect/effect_1a.cpp	201	narrow_call	image_local	live	kEmpty	Key	MessageLine(0, Key(kEmpty), 0xC, 0x100);
+site	src/game/effect/effect_1a.cpp	202	narrow_call	image_local	live	kSpace	Key	MessageLine(0, Key(kSpace), 0xC, 0x100);
 site	src/game/effect/effect_1a_fuzz.cpp	182	narrow	helper_def	fuzz	p	-	U Key(const void* p) { return static_cast<U>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/effect/effect_1a_fuzz.cpp	182	uintptr	-	fuzz	std::uintptr_t	-	U Key(const void* p) { return static_cast<U>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/effect/effect_1a_fuzz.cpp	183	narrow_call	func_ours	fuzz	reinterpret_cast<const void*>(f)	Key	template <typename F> U KeyOf(F f) { return Key(reinterpret_cast<const void*>(f)); }
@@ -2119,14 +2118,14 @@ site	src/game/effect/effect_gte_fuzz.cpp	333	long	l	fuzz	long	-	const long long 
 site	src/game/effect/effect_kind_06.cpp	70	low32	helper_def	live	p	Low32	U AddressOfFieldC1(const void* p) { return Low32(p); }
 site	src/game/effect/effect_kind_06.cpp	111	width_if	logic	live	Idiv	#if defined(__i386__) || defined(__x86_64__)	#if defined(__i386__) || defined(__x86_64__)
 site	src/game/effect/effect_kind_06.cpp	112	asm	other	live	cltd	cltd idivl	__asm__ volatile("cltd\n\tidivl %%ecx" : "=a"(quot), "=&d"(rem) : "a"(dividend), "c"(divisor) : "cc");
-site	src/game/effect/effect_kind_06.cpp	128	low32	helper_def	live	p	Low32	U AddressOfRest3e(const void* p) { return Low32(p); }
-site	src/game/effect/effect_kind_06.cpp	139	narrow_call	image_local	live	table	AddressOfRest3e	who, state, entries, (unsigned)::bof3::VaOf(AddressOfRest3e(table)));
-site	src/game/effect/effect_kind_06.cpp	281	narrow_call	image	live	EffectKind19_States	AddressOfFieldC1	extern " " void __cdecl EffectKind19_Run(void) { Entry(AddressOfFieldC1(EffectKind19_States), rv::As<records::EffectObject>(Cur())->state, " ")(); }
-site	src/game/effect/effect_kind_06.cpp	288	narrow_call	image	live	EffectKind19_Ticks	AddressOfFieldC1	Entry(AddressOfFieldC1(EffectKind19_Ticks), rv::As<records::EffectObject>(Cur())->param, " ")();
-site	src/game/effect/effect_kind_06.cpp	397	narrow_call	image	live	CameraZoom_States	AddressOfFieldC1	Entry(AddressOfFieldC1(CameraZoom_States), rv::As<records::EffectObject>(Cur())->state, " ")();
-site	src/game/effect/effect_kind_06.cpp	441	narrow_call	image	live	EffectKind32_States	AddressOfFieldC1	extern " " void __cdecl EffectKind32_Run(void) { Entry(AddressOfFieldC1(EffectKind32_States), rv::As<records::EffectObject>(Cur())->state, " ")(); }
-site	src/game/effect/effect_kind_06.cpp	480	narrow_call	image	live	EffectKind32_Hops	AddressOfFieldC1	o->step_y = L(move_script::At(AddressOfFieldC1(EffectKind32_Hops) + 8u * o->step));
-site	src/game/effect/effect_kind_06.cpp	482	narrow_call	image	live	EffectKind32_Hops	AddressOfFieldC1	o->work_20 = L(move_script::At(AddressOfFieldC1(EffectKind32_Hops) + 4 + 8u * o->step));
+site	src/game/effect/effect_kind_06.cpp	126	low32	helper_def	live	p	Low32	U AddressOfRest3e(const void* p) { return Low32(p); }
+site	src/game/effect/effect_kind_06.cpp	137	narrow_call	image_local	live	table	AddressOfRest3e	who, state, entries, (unsigned)::bof3::VaOf(AddressOfRest3e(table)));
+site	src/game/effect/effect_kind_06.cpp	279	narrow_call	image	live	EffectKind19_States	AddressOfFieldC1	extern " " void __cdecl EffectKind19_Run(void) { Entry(AddressOfFieldC1(EffectKind19_States), rv::As<records::EffectObject>(Cur())->state, " ")(); }
+site	src/game/effect/effect_kind_06.cpp	286	narrow_call	image	live	EffectKind19_Ticks	AddressOfFieldC1	Entry(AddressOfFieldC1(EffectKind19_Ticks), rv::As<records::EffectObject>(Cur())->param, " ")();
+site	src/game/effect/effect_kind_06.cpp	395	narrow_call	image	live	CameraZoom_States	AddressOfFieldC1	Entry(AddressOfFieldC1(CameraZoom_States), rv::As<records::EffectObject>(Cur())->state, " ")();
+site	src/game/effect/effect_kind_06.cpp	439	narrow_call	image	live	EffectKind32_States	AddressOfFieldC1	extern " " void __cdecl EffectKind32_Run(void) { Entry(AddressOfFieldC1(EffectKind32_States), rv::As<records::EffectObject>(Cur())->state, " ")(); }
+site	src/game/effect/effect_kind_06.cpp	478	narrow_call	image	live	EffectKind32_Hops	AddressOfFieldC1	o->step_y = L(move_script::At(AddressOfFieldC1(EffectKind32_Hops) + 8u * o->step));
+site	src/game/effect/effect_kind_06.cpp	480	narrow_call	image	live	EffectKind32_Hops	AddressOfFieldC1	o->work_20 = L(move_script::At(AddressOfFieldC1(EffectKind32_Hops) + 4 + 8u * o->step));
 site	src/game/effect/effect_kind_0f.cpp	45	low32	helper_def	live	p	Low32	U Key(const void* p) { return Low32(p); }
 site	src/game/effect/effect_kind_0f.cpp	134	narrow_call	image_local	live	FishingText_Label(l.entry)	Key	if (FishingText_On()) return {l.pen, Key(FishingText_Label(l.entry))};
 site	src/game/effect/effect_kind_0f.cpp	137	narrow_call	image_local	live	disc	Key	if (const unsigned char* disc = FishingText_DiscLabel(l.entry)) return {l.pen, Key(disc)};
@@ -2146,10 +2145,10 @@ site	src/game/effect/effect_kind_17.cpp	89	low32	helper_def	live	p	Low32	U Addre
 site	src/game/effect/effect_kind_17.cpp	132	narrow_call	image	live	AreaMap_Header	AddressOfFieldC1	return Word(At(AddressOfFieldC1(AreaMap_Header) + static_cast<U>(index) * 2u));
 site	src/game/effect/effect_kind_17.cpp	163	narrow_call	image	live	EffectKind14_Op	AddressOfFieldC1	const auto* const op = At(kKind14 ? AddressOfFieldC1(EffectKind14_Op) : AddressOfFieldC1(EffectKind3C_Op));
 site	src/game/effect/effect_kind_17.cpp	163	narrow_call	image	live	EffectKind3C_Op	AddressOfFieldC1	const auto* const op = At(kKind14 ? AddressOfFieldC1(EffectKind14_Op) : AddressOfFieldC1(EffectKind3C_Op));
-site	src/game/effect/effect_kind_17.cpp	204	low32	helper_def	live	p	Low32	U AddressOfRest3e(const void* p) { return Low32(p); }
-site	src/game/effect/effect_kind_17.cpp	215	narrow_call	image_local	live	table	AddressOfRest3e	who, state, entries, (unsigned)::bof3::VaOf(AddressOfRest3e(table)));
-site	src/game/effect/effect_kind_17.cpp	700	narrow_call	image	live	Field_DirectionSteps	AddressOfFieldC1	const U dx = L(At(AddressOfFieldC1(Field_DirectionSteps) + 8u * d));
-site	src/game/effect/effect_kind_17.cpp	701	narrow_call	image	live	Field_DirectionSteps	AddressOfFieldC1	const U dz = L(At(AddressOfFieldC1(Field_DirectionSteps) + 4 + 8u * d));
+site	src/game/effect/effect_kind_17.cpp	202	low32	helper_def	live	p	Low32	U AddressOfRest3e(const void* p) { return Low32(p); }
+site	src/game/effect/effect_kind_17.cpp	213	narrow_call	image_local	live	table	AddressOfRest3e	who, state, entries, (unsigned)::bof3::VaOf(AddressOfRest3e(table)));
+site	src/game/effect/effect_kind_17.cpp	698	narrow_call	image	live	Field_DirectionSteps	AddressOfFieldC1	const U dx = L(At(AddressOfFieldC1(Field_DirectionSteps) + 8u * d));
+site	src/game/effect/effect_kind_17.cpp	699	narrow_call	image	live	Field_DirectionSteps	AddressOfFieldC1	const U dz = L(At(AddressOfFieldC1(Field_DirectionSteps) + 4 + 8u * d));
 site	src/game/effect/effect_kind_18.cpp	51	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
 site	src/game/effect/effect_kind_18.cpp	170	narrow_call	image	live	EffectKind18_04_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18_04_States), EffectKind18_04_States_count);
 site	src/game/effect/effect_kind_18.cpp	267	narrow_call	image	live	EffectKind18_05_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18_05_States), EffectKind18_05_States_count);
@@ -2207,14 +2206,14 @@ site	src/game/effect/effect_kind_18_sub_12.cpp	525	narrow_call	image_local	live	
 site	src/game/effect/effect_kind_18_sub_12.cpp	530	narrow_call	image_local	live	next	AddressOf	AddressOf(next));
 site	src/game/effect/effect_kind_18_sub_12.cpp	532	narrow_call	image_local	live	now	AddressOf	SetUL(At(::bof3::Img(DrawLayers_addr) + 0x2f4 + 8u * Gfx_BufferIndex), AddressOf(now));
 site	src/game/effect/effect_kind_18_sub_17.cpp	51	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
-site	src/game/effect/effect_kind_18_sub_17.cpp	187	narrow_call	image_local	live	name	AddressOf	#define E5D_TABLE(name) AddressOf(name), name##_count
-site	src/game/effect/effect_kind_18_sub_17.cpp	307	narrow_call	image	live	EffectKind18Sub17_States	AddressOf	DispatchEffect5c(" ", AddressOf(EffectKind18Sub17_States), EffectKind18Sub17_States_count);
+site	src/game/effect/effect_kind_18_sub_17.cpp	185	narrow_call	image_local	live	name	AddressOf	#define E5D_TABLE(name) AddressOf(name), name##_count
+site	src/game/effect/effect_kind_18_sub_17.cpp	305	narrow_call	image	live	EffectKind18Sub17_States	AddressOf	DispatchEffect5c(" ", AddressOf(EffectKind18Sub17_States), EffectKind18Sub17_States_count);
 site	src/game/effect/effect_kind_18_sub_1c.cpp	60	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
 site	src/game/effect/effect_kind_18_sub_1c.cpp	89	narrow_call	image_local	live	name	AddressOf	#define E5D_TABLE(name) AddressOf(name), name##_count
 site	src/game/effect/effect_kind_18_sub_1c.cpp	295	narrow_call	image	live	MapView_ScreenXY	AddressOf	const float sx = Fl(AddressOf(MapView_ScreenXY)), sy = Fl(::bof3::Img(at::kScreenY.v));
 site	src/game/effect/effect_kind_18_sub_1c.cpp	370	narrow_call	image_local	live	rv::Bytes(ObjTrio)	AddressOf	const U member = Index(kWho, S8(who), at::kMemberCount, AddressOf(rv::Bytes(ObjTrio)));
-site	src/game/effect/effect_kind_18_sub_21.cpp	59	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
-site	src/game/effect/effect_kind_18_sub_21.cpp	79	narrow_call	image_local	live	name	AddressOf	#define E5D_TABLE(name) AddressOf(name), name##_count
+site	src/game/effect/effect_kind_18_sub_21.cpp	57	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
+site	src/game/effect/effect_kind_18_sub_21.cpp	77	narrow_call	image_local	live	name	AddressOf	#define E5D_TABLE(name) AddressOf(name), name##_count
 site	src/game/effect/effect_kind_18_sub_22.cpp	56	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
 site	src/game/effect/effect_kind_18_sub_22.cpp	69	narrow_call	image_local	live	name	AddressOf	#define E5D_TABLE(name) AddressOf(name), name##_count
 site	src/game/effect/effect_kind_18_sub_22.cpp	227	narrow_call	image	live	&AreaMap_Corners	AddressOf	SetUL(At(AddressOf(&AreaMap_Corners) + 4 * (width * z + x)), c * 0x01010101u);
@@ -2271,62 +2270,62 @@ site	src/game/effect/effect_kind_18_sub_42.cpp	49	low32	helper_def	live	p	Low32	
 site	src/game/effect/effect_kind_18_sub_42.cpp	195	narrow_call	image	live	EffectKind18Sub28_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18Sub28_States), EffectKind18Sub28_States_count);
 site	src/game/effect/effect_kind_18_sub_42.cpp	282	narrow_call	image	live	EffectKind18Sub42_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18Sub42_States), EffectKind18Sub42_States_count);
 site	src/game/effect/effect_kind_18_sub_44.cpp	50	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
-site	src/game/effect/effect_kind_18_sub_44.cpp	164	narrow_call	image_local	live	Vertices()	AddressOf	U VertexAddress(unsigned offset) { return AddressOf(Vertices()) + offset; }
-site	src/game/effect/effect_kind_18_sub_44.cpp	251	narrow_call	image_local	live	rect	AddressOf	SH_CALL(Gpu_SetDrawMode)(Gfx_PacketNext, 0, 0, 0x1B, AddressOf(rect));
-site	src/game/effect/effect_kind_18_sub_44.cpp	304	narrow_call	image_local	live	rect	AddressOf	SH_CALL(Gpu_SetDrawMode)(Gfx_PacketNext, 0, 0, 0x1B, AddressOf(rect));
-site	src/game/effect/effect_kind_18_sub_44.cpp	310	narrow_call	image	live	EffectKind18Sub41_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18Sub41_States), EffectKind18Sub41_States_count);
-site	src/game/effect/effect_kind_18_sub_44.cpp	518	narrow_call	image	live	MapView_ScreenXY	AddressOf	SetWord(v, Ftol(bof3::x87::Fadd(bof3::x87::Fild(I(dx)), Fl(AddressOf(MapView_ScreenXY)))));
-site	src/game/effect/effect_kind_18_sub_44.cpp	522	narrow_call	image	live	MapView_ScreenXY	AddressOf	Ftol(bof3::x87::Fadd(bof3::x87::Fild(I(dy)), Fl(AddressOf(MapView_ScreenXY) + 4))));
-site	src/game/effect/effect_kind_18_sub_44.cpp	528	narrow_call	image	live	MapView_ScreenXY	AddressOf	SetULRest3g(AddressOf(MapView_ScreenXY), 0xC6590000u);
-site	src/game/effect/effect_kind_18_sub_44.cpp	529	narrow_call	image	live	MapView_ScreenXY	AddressOf	SetULRest3g(AddressOf(MapView_ScreenXY) + 4, 0xC6330000u);
-site	src/game/effect/effect_kind_18_sub_44.cpp	547	narrow_call	image	live	MapView_ScreenXY	AddressOf	SetULRest3g(AddressOf(MapView_ScreenXY), 0xC6590000u);
-site	src/game/effect/effect_kind_18_sub_44.cpp	548	narrow_call	image	live	MapView_ScreenXY	AddressOf	SetULRest3g(AddressOf(MapView_ScreenXY) + 4, 0xC6370000u);
-site	src/game/effect/effect_kind_18_sub_44.cpp	617	narrow_call	image	live	DrawLayers	AddressOf	unsigned char* layer = At(AddressOf(DrawLayers) + Gfx_BufferIndex * 8u);
-site	src/game/effect/effect_kind_18_sub_44.cpp	622	narrow_call	image_local	live	list	AddressOf	SetULRest3g(list + 4, AddressOf(list));
-site	src/game/effect/effect_kind_18_sub_44.cpp	665	narrow_call	image	live	MapView_ScreenXY	AddressOf	const float sx = Fl(AddressOf(MapView_ScreenXY)), sy = Fl(AddressOf(MapView_ScreenXY) + 4);
-site	src/game/effect/effect_kind_18_sub_44.cpp	665	narrow_call	image	live	MapView_ScreenXY	AddressOf	const float sx = Fl(AddressOf(MapView_ScreenXY)), sy = Fl(AddressOf(MapView_ScreenXY) + 4);
-site	src/game/effect/effect_kind_18_sub_44.cpp	708	narrow_call	image_local	live	quad	AddressOf	SH_CALL(Gpu_LinkPrim)(Wide(std::uint32_t*, ULRest3g(last)), AddressOf(quad));
-site	src/game/effect/effect_kind_18_sub_44.cpp	710	narrow_call	image_local	live	item + Gfx_BufferIndex * 0x48u	AddressOf	SetULRest3g(::bof3::Img(at::kLayerLast.v) + (Gfx_BufferIndex - row * 6u) * 8u, AddressOf(item + Gfx_BufferIndex * 0x48u));
-site	src/game/effect/effect_kind_18_sub_44.cpp	748	narrow_call	image	live	EffectKind18Sub44_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18Sub44_States), EffectKind18Sub44_States_count);
-site	src/game/effect/effect_kind_18_sub_44.cpp	815	narrow_call	image_local	live	S()	AddressOf	SetUL(::bof3::Img(at::kDrawList.v) + 4 * count, AddressOf(S()));
-site	src/game/effect/effect_kind_18_sub_44.cpp	869	narrow_call	image_local	live	window	AddressOf	SH_CALL(Gpu_SetDrawMode)(Gfx_PacketNext, 0, 0, 0x95, AddressOf(window));
-site	src/game/effect/effect_kind_18_sub_44.cpp	905	narrow_call	image_local	live	window	AddressOf	SH_CALL(Gpu_SetDrawMode)(Gfx_PacketNext, 0, 0, 0x95, AddressOf(window));
-site	src/game/effect/effect_kind_18_sub_44.cpp	1221	narrow_call	image_local	live	next	AddressOf	if (limit <= AddressOf(next) + bytes) return;
-site	src/game/effect/effect_kind_18_sub_44.cpp	1223	narrow_call	image_local	live	next	AddressOf	AddressOf(next));
-site	src/game/effect/effect_kind_18_sub_44.cpp	1225	narrow_call	image_local	live	now	AddressOf	SetUL(::bof3::Img(at::kLayerTails.v) + 8u * Gfx_BufferIndex, AddressOf(now));
-site	src/game/effect/effect_kind_18_sub_45.cpp	53	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
-site	src/game/effect/effect_kind_18_sub_45.cpp	101	narrow_call	image_local	live	name	AddressOf	#define E6C_TABLE(name) AddressOf(name), name##_count
-site	src/game/effect/effect_kind_18_sub_45.cpp	173	narrow_call	image	live	MapView_ScreenXY	AddressOf	SetUL(AddressOf(MapView_ScreenXY), 0xC6690000u);
-site	src/game/effect/effect_kind_18_sub_51.cpp	59	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
-site	src/game/effect/effect_kind_18_sub_51.cpp	100	narrow_call	image_local	live	name	AddressOf	#define E6C_TABLE(name) AddressOf(name), name##_count
-site	src/game/effect/effect_kind_18_sub_55.cpp	45	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
-site	src/game/effect/effect_kind_18_sub_55.cpp	95	narrow_call	image_local	live	name	AddressOf	#define E6C_TABLE(name) AddressOf(name), name##_count
-site	src/game/effect/effect_kind_18_sub_55.cpp	147	narrow_call	image	live	MapView_ScreenXY	AddressOf	const double sx = D(AddressOf(MapView_ScreenXY)), sy = D(::bof3::Img(at::kScreenY.v));
-site	src/game/effect/effect_kind_18_sub_59.cpp	53	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
-site	src/game/effect/effect_kind_18_sub_59.cpp	114	narrow_call	image_local	live	name	AddressOf	#define E6C_TABLE(name) AddressOf(name), name##_count
-site	src/game/effect/effect_kind_18_sub_59.cpp	230	narrow_call	image	live	MapView_ScreenXY	AddressOf	SetD(AddressOf(MapView_ScreenXY), Fi(Sar(ULEffect6c(s + 0x34), 9) - 0x4000u));
-site	src/game/effect/effect_kind_18_sub_59.cpp	392	narrow_call	image_local	live	window	AddressOf	SH_CALL(Gpu_SetDrawMode)(Gfx_PacketNext, 0, 1, 0x97, AddressOf(window));
-site	src/game/effect/effect_kind_18_sub_59.cpp	424	narrow_call	image_local	live	whole	AddressOf	SH_CALL(Gpu_SetDrawMode)(Gfx_PacketNext, 0, 0, 0x97, AddressOf(whole));
+site	src/game/effect/effect_kind_18_sub_44.cpp	162	narrow_call	image_local	live	Vertices()	AddressOf	U VertexAddress(unsigned offset) { return AddressOf(Vertices()) + offset; }
+site	src/game/effect/effect_kind_18_sub_44.cpp	249	narrow_call	image_local	live	rect	AddressOf	SH_CALL(Gpu_SetDrawMode)(Gfx_PacketNext, 0, 0, 0x1B, AddressOf(rect));
+site	src/game/effect/effect_kind_18_sub_44.cpp	302	narrow_call	image_local	live	rect	AddressOf	SH_CALL(Gpu_SetDrawMode)(Gfx_PacketNext, 0, 0, 0x1B, AddressOf(rect));
+site	src/game/effect/effect_kind_18_sub_44.cpp	308	narrow_call	image	live	EffectKind18Sub41_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18Sub41_States), EffectKind18Sub41_States_count);
+site	src/game/effect/effect_kind_18_sub_44.cpp	516	narrow_call	image	live	MapView_ScreenXY	AddressOf	SetWord(v, Ftol(bof3::x87::Fadd(bof3::x87::Fild(I(dx)), Fl(AddressOf(MapView_ScreenXY)))));
+site	src/game/effect/effect_kind_18_sub_44.cpp	520	narrow_call	image	live	MapView_ScreenXY	AddressOf	Ftol(bof3::x87::Fadd(bof3::x87::Fild(I(dy)), Fl(AddressOf(MapView_ScreenXY) + 4))));
+site	src/game/effect/effect_kind_18_sub_44.cpp	526	narrow_call	image	live	MapView_ScreenXY	AddressOf	SetULRest3g(AddressOf(MapView_ScreenXY), 0xC6590000u);
+site	src/game/effect/effect_kind_18_sub_44.cpp	527	narrow_call	image	live	MapView_ScreenXY	AddressOf	SetULRest3g(AddressOf(MapView_ScreenXY) + 4, 0xC6330000u);
+site	src/game/effect/effect_kind_18_sub_44.cpp	545	narrow_call	image	live	MapView_ScreenXY	AddressOf	SetULRest3g(AddressOf(MapView_ScreenXY), 0xC6590000u);
+site	src/game/effect/effect_kind_18_sub_44.cpp	546	narrow_call	image	live	MapView_ScreenXY	AddressOf	SetULRest3g(AddressOf(MapView_ScreenXY) + 4, 0xC6370000u);
+site	src/game/effect/effect_kind_18_sub_44.cpp	615	narrow_call	image	live	DrawLayers	AddressOf	unsigned char* layer = At(AddressOf(DrawLayers) + Gfx_BufferIndex * 8u);
+site	src/game/effect/effect_kind_18_sub_44.cpp	620	narrow_call	image_local	live	list	AddressOf	SetULRest3g(list + 4, AddressOf(list));
+site	src/game/effect/effect_kind_18_sub_44.cpp	663	narrow_call	image	live	MapView_ScreenXY	AddressOf	const float sx = Fl(AddressOf(MapView_ScreenXY)), sy = Fl(AddressOf(MapView_ScreenXY) + 4);
+site	src/game/effect/effect_kind_18_sub_44.cpp	663	narrow_call	image	live	MapView_ScreenXY	AddressOf	const float sx = Fl(AddressOf(MapView_ScreenXY)), sy = Fl(AddressOf(MapView_ScreenXY) + 4);
+site	src/game/effect/effect_kind_18_sub_44.cpp	706	narrow_call	image_local	live	quad	AddressOf	SH_CALL(Gpu_LinkPrim)(Wide(std::uint32_t*, ULRest3g(last)), AddressOf(quad));
+site	src/game/effect/effect_kind_18_sub_44.cpp	708	narrow_call	image_local	live	item + Gfx_BufferIndex * 0x48u	AddressOf	SetULRest3g(::bof3::Img(at::kLayerLast.v) + (Gfx_BufferIndex - row * 6u) * 8u, AddressOf(item + Gfx_BufferIndex * 0x48u));
+site	src/game/effect/effect_kind_18_sub_44.cpp	746	narrow_call	image	live	EffectKind18Sub44_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18Sub44_States), EffectKind18Sub44_States_count);
+site	src/game/effect/effect_kind_18_sub_44.cpp	813	narrow_call	image_local	live	S()	AddressOf	SetUL(::bof3::Img(at::kDrawList.v) + 4 * count, AddressOf(S()));
+site	src/game/effect/effect_kind_18_sub_44.cpp	867	narrow_call	image_local	live	window	AddressOf	SH_CALL(Gpu_SetDrawMode)(Gfx_PacketNext, 0, 0, 0x95, AddressOf(window));
+site	src/game/effect/effect_kind_18_sub_44.cpp	903	narrow_call	image_local	live	window	AddressOf	SH_CALL(Gpu_SetDrawMode)(Gfx_PacketNext, 0, 0, 0x95, AddressOf(window));
+site	src/game/effect/effect_kind_18_sub_44.cpp	1219	narrow_call	image_local	live	next	AddressOf	if (limit <= AddressOf(next) + bytes) return;
+site	src/game/effect/effect_kind_18_sub_44.cpp	1221	narrow_call	image_local	live	next	AddressOf	AddressOf(next));
+site	src/game/effect/effect_kind_18_sub_44.cpp	1223	narrow_call	image_local	live	now	AddressOf	SetUL(::bof3::Img(at::kLayerTails.v) + 8u * Gfx_BufferIndex, AddressOf(now));
+site	src/game/effect/effect_kind_18_sub_45.cpp	51	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
+site	src/game/effect/effect_kind_18_sub_45.cpp	99	narrow_call	image_local	live	name	AddressOf	#define E6C_TABLE(name) AddressOf(name), name##_count
+site	src/game/effect/effect_kind_18_sub_45.cpp	171	narrow_call	image	live	MapView_ScreenXY	AddressOf	SetUL(AddressOf(MapView_ScreenXY), 0xC6690000u);
+site	src/game/effect/effect_kind_18_sub_51.cpp	57	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
+site	src/game/effect/effect_kind_18_sub_51.cpp	90	narrow_call	image_local	live	name	AddressOf	#define E6C_TABLE(name) AddressOf(name), name##_count
+site	src/game/effect/effect_kind_18_sub_55.cpp	43	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
+site	src/game/effect/effect_kind_18_sub_55.cpp	91	narrow_call	image_local	live	name	AddressOf	#define E6C_TABLE(name) AddressOf(name), name##_count
+site	src/game/effect/effect_kind_18_sub_55.cpp	143	narrow_call	image	live	MapView_ScreenXY	AddressOf	const double sx = D(AddressOf(MapView_ScreenXY)), sy = D(::bof3::Img(at::kScreenY.v));
+site	src/game/effect/effect_kind_18_sub_59.cpp	49	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
+site	src/game/effect/effect_kind_18_sub_59.cpp	110	narrow_call	image_local	live	name	AddressOf	#define E6C_TABLE(name) AddressOf(name), name##_count
+site	src/game/effect/effect_kind_18_sub_59.cpp	226	narrow_call	image	live	MapView_ScreenXY	AddressOf	SetD(AddressOf(MapView_ScreenXY), Fi(Sar(ULEffect6c(s + 0x34), 9) - 0x4000u));
+site	src/game/effect/effect_kind_18_sub_59.cpp	388	narrow_call	image_local	live	window	AddressOf	SH_CALL(Gpu_SetDrawMode)(Gfx_PacketNext, 0, 1, 0x97, AddressOf(window));
+site	src/game/effect/effect_kind_18_sub_59.cpp	420	narrow_call	image_local	live	whole	AddressOf	SH_CALL(Gpu_SetDrawMode)(Gfx_PacketNext, 0, 0, 0x97, AddressOf(whole));
 site	src/game/effect/effect_kind_18_sub_5b.cpp	57	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
 site	src/game/effect/effect_kind_18_sub_5b.cpp	106	narrow_call	image_local	live	name	AddressOf	#define E6C_TABLE(name) AddressOf(name), name##_count
-site	src/game/effect/effect_kind_18_sub_5b.cpp	530	narrow_call	image	live	MapView_ScreenXY	AddressOf	SetD(AddressOf(MapView_ScreenXY), Fi((static_cast<U>(r[0]) << 7) - 0x4040u));
-site	src/game/effect/effect_kind_18_sub_5b.cpp	537	narrow_call	image	live	MapView_ScreenXY	AddressOf	static_cast<float>(D(AddressOf(MapView_ScreenXY))))));
-site	src/game/effect/effect_kind_18_sub_5b.cpp	555	narrow_call	image	live	EffectKind18Sub5C_States	AddressOf	DispatchEffect6d(" ", AddressOf(EffectKind18Sub5C_States), EffectKind18Sub5C_States_count);
-site	src/game/effect/effect_kind_18_sub_5b.cpp	643	narrow_call	image	live	MapView_ScreenXY	AddressOf	SetUL(At(AddressOf(MapView_ScreenXY)), FloatBits(I(x)));
-site	src/game/effect/effect_kind_18_sub_5b.cpp	645	narrow_call	image	live	MapView_ScreenXY	AddressOf	SetUL(At(AddressOf(MapView_ScreenXY) + 4), FloatBits(I(y)));
-site	src/game/effect/effect_kind_18_sub_5b.cpp	657	narrow_call	image	live	MapView_ScreenXY	AddressOf	SetWord(out, Ftol(x87::Fadd(x87::Fild(S16(t)), Fl(AddressOf(MapView_ScreenXY)))));
-site	src/game/effect/effect_kind_18_sub_5b.cpp	658	narrow_call	image	live	MapView_ScreenXY	AddressOf	rv::Store<std::uint32_t>(rv::As<records::SVector>(out)->y, Ftol(x87::Fadd(x87::Fild(S16(t + 2)), Fl(AddressOf(MapView_ScreenXY) + 4))));
-site	src/game/effect/effect_kind_18_sub_5b.cpp	675	narrow_call	image	live	EffectKind18Sub5E_States	AddressOf	DispatchEffect6d(" ", AddressOf(EffectKind18Sub5E_States), EffectKind18Sub5E_States_count);
-site	src/game/effect/effect_kind_18_sub_5d.cpp	51	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
-site	src/game/effect/effect_kind_18_sub_5d.cpp	156	narrow_call	image	live	EffectKind18Sub5D_States	AddressOf	DispatchEffect6d(" ", AddressOf(EffectKind18Sub5D_States), EffectKind18Sub5D_States_count);
+site	src/game/effect/effect_kind_18_sub_5b.cpp	528	narrow_call	image	live	MapView_ScreenXY	AddressOf	SetD(AddressOf(MapView_ScreenXY), Fi((static_cast<U>(r[0]) << 7) - 0x4040u));
+site	src/game/effect/effect_kind_18_sub_5b.cpp	535	narrow_call	image	live	MapView_ScreenXY	AddressOf	static_cast<float>(D(AddressOf(MapView_ScreenXY))))));
+site	src/game/effect/effect_kind_18_sub_5b.cpp	553	narrow_call	image	live	EffectKind18Sub5C_States	AddressOf	DispatchEffect6d(" ", AddressOf(EffectKind18Sub5C_States), EffectKind18Sub5C_States_count);
+site	src/game/effect/effect_kind_18_sub_5b.cpp	641	narrow_call	image	live	MapView_ScreenXY	AddressOf	SetUL(At(AddressOf(MapView_ScreenXY)), FloatBits(I(x)));
+site	src/game/effect/effect_kind_18_sub_5b.cpp	643	narrow_call	image	live	MapView_ScreenXY	AddressOf	SetUL(At(AddressOf(MapView_ScreenXY) + 4), FloatBits(I(y)));
+site	src/game/effect/effect_kind_18_sub_5b.cpp	655	narrow_call	image	live	MapView_ScreenXY	AddressOf	SetWord(out, Ftol(x87::Fadd(x87::Fild(S16(t)), Fl(AddressOf(MapView_ScreenXY)))));
+site	src/game/effect/effect_kind_18_sub_5b.cpp	656	narrow_call	image	live	MapView_ScreenXY	AddressOf	rv::Store<std::uint32_t>(rv::As<records::SVector>(out)->y, Ftol(x87::Fadd(x87::Fild(S16(t + 2)), Fl(AddressOf(MapView_ScreenXY) + 4))));
+site	src/game/effect/effect_kind_18_sub_5b.cpp	673	narrow_call	image	live	EffectKind18Sub5E_States	AddressOf	DispatchEffect6d(" ", AddressOf(EffectKind18Sub5E_States), EffectKind18Sub5E_States_count);
+site	src/game/effect/effect_kind_18_sub_5d.cpp	49	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
+site	src/game/effect/effect_kind_18_sub_5d.cpp	154	narrow_call	image	live	EffectKind18Sub5D_States	AddressOf	DispatchEffect6d(" ", AddressOf(EffectKind18Sub5D_States), EffectKind18Sub5D_States_count);
 site	src/game/effect/effect_kind_18_sub_61.cpp	55	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
 site	src/game/effect/effect_kind_18_sub_61.cpp	89	narrow_call	image_local	live	r	AddressOf	return AddressOf(r);
 site	src/game/effect/effect_kind_18_sub_61.cpp	101	narrow_call	image	live	EffectKind18Sub61_Steps	AddressOf	step, (unsigned)EffectKind18Sub61_Steps_count, (unsigned)AddressOf(EffectKind18Sub61_Steps));
 site	src/game/effect/effect_kind_18_sub_61.cpp	102	narrow_call	image	live	EffectKind18Sub61_Steps	AddressOf	CodeFn(Handler, UL(AddressOf(EffectKind18Sub61_Steps) + 4 * step))();
 site	src/game/effect/effect_kind_18_sub_61.cpp	678	narrow_call	image	live	&Cond_AngleFB	AddressOf	const U sn = static_cast<U>(SH_CALL(Math_Sin)(S16(AddressOf(&Cond_AngleFB)) + 0x200));
 site	src/game/effect/effect_kind_18_sub_61.cpp	682	narrow_call	image	live	&Cond_AngleFB	AddressOf	const U cs = static_cast<U>(SH_CALL(Math_Cos)(S16(AddressOf(&Cond_AngleFB)) + 0x200));
-site	src/game/effect/effect_kind_18_sub_64.cpp	49	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
-site	src/game/effect/effect_kind_18_sub_64.cpp	127	narrow_call	image	live	EffectKind18Sub64_States	AddressOf	DispatchEffect6d(" ", AddressOf(EffectKind18Sub64_States), EffectKind18Sub64_States_count);
+site	src/game/effect/effect_kind_18_sub_64.cpp	47	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
+site	src/game/effect/effect_kind_18_sub_64.cpp	125	narrow_call	image	live	EffectKind18Sub64_States	AddressOf	DispatchEffect6d(" ", AddressOf(EffectKind18Sub64_States), EffectKind18Sub64_States_count);
 site	src/game/effect/effect_kind_18_sub_65.cpp	45	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
 site	src/game/effect/effect_kind_18_sub_65.cpp	67	narrow_call	image	live	EffectKind18Sub65_States	AddressOf	DispatchEffect6d(" ", AddressOf(EffectKind18Sub65_States), EffectKind18Sub65_States_count);
 site	src/game/effect/effect_kind_1c.cpp	44	low32	helper_def	live	p	Low32	U Key(const void* p) { return Low32(p); }
@@ -2336,13 +2335,13 @@ site	src/game/effect/effect_kind_1d.cpp	46	narrow_call	image_local	live	p	Key	U 
 site	src/game/effect/effect_kind_20.cpp	38	low32	helper_def	live	p	Low32	U Key(const void* p) { return Low32(p); }
 site	src/game/effect/effect_kind_20.cpp	40	narrow_call	image_local	live	p	Key	U AddressOf(const void* p) { return Key(p); }
 site	src/game/effect/effect_kind_21.cpp	61	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
-site	src/game/effect/effect_kind_21.cpp	154	narrow_call	image	live	EffectKind21_States	AddressOf	extern " " void __cdecl EffectKind21_Run(void) { Dispatch(" ", AddressOf(EffectKind21_States), EffectKind21_States_count); }
-site	src/game/effect/effect_kind_21.cpp	208	narrow_call	image	live	EffectKind22_States	AddressOf	extern " " void __cdecl EffectKind22_Run(void) { Dispatch(" ", AddressOf(EffectKind22_States), EffectKind22_States_count); }
-site	src/game/effect/effect_kind_21.cpp	230	narrow_call	image_local	live	e	AddressOf	SetUL(cells + 4 * i, AddressOf(e));
-site	src/game/effect/effect_kind_21.cpp	324	narrow_call	image	live	EffectKind23_States	AddressOf	extern " " void __cdecl EffectKind23_Run(void) { Dispatch(" ", AddressOf(EffectKind23_States), EffectKind23_States_count); }
-site	src/game/effect/effect_kind_21.cpp	349	narrow_call	image	live	EffectKind24_States	AddressOf	extern " " void __cdecl EffectKind24_Run(void) { Dispatch(" ", AddressOf(EffectKind24_States), EffectKind24_States_count); }
-site	src/game/effect/effect_kind_21.cpp	387	narrow_call	image	live	EffectKind25_States	AddressOf	extern " " void __cdecl EffectKind25_Run(void) { Dispatch(" ", AddressOf(EffectKind25_States), EffectKind25_States_count); }
-site	src/game/effect/effect_kind_21.cpp	542	narrow_call	image	live	EffectKind26_States	AddressOf	extern " " void __cdecl EffectKind26_Run(void) { Dispatch(" ", AddressOf(EffectKind26_States), EffectKind26_States_count); }
+site	src/game/effect/effect_kind_21.cpp	152	narrow_call	image	live	EffectKind21_States	AddressOf	extern " " void __cdecl EffectKind21_Run(void) { Dispatch(" ", AddressOf(EffectKind21_States), EffectKind21_States_count); }
+site	src/game/effect/effect_kind_21.cpp	206	narrow_call	image	live	EffectKind22_States	AddressOf	extern " " void __cdecl EffectKind22_Run(void) { Dispatch(" ", AddressOf(EffectKind22_States), EffectKind22_States_count); }
+site	src/game/effect/effect_kind_21.cpp	228	narrow_call	image_local	live	e	AddressOf	SetUL(cells + 4 * i, AddressOf(e));
+site	src/game/effect/effect_kind_21.cpp	322	narrow_call	image	live	EffectKind23_States	AddressOf	extern " " void __cdecl EffectKind23_Run(void) { Dispatch(" ", AddressOf(EffectKind23_States), EffectKind23_States_count); }
+site	src/game/effect/effect_kind_21.cpp	347	narrow_call	image	live	EffectKind24_States	AddressOf	extern " " void __cdecl EffectKind24_Run(void) { Dispatch(" ", AddressOf(EffectKind24_States), EffectKind24_States_count); }
+site	src/game/effect/effect_kind_21.cpp	385	narrow_call	image	live	EffectKind25_States	AddressOf	extern " " void __cdecl EffectKind25_Run(void) { Dispatch(" ", AddressOf(EffectKind25_States), EffectKind25_States_count); }
+site	src/game/effect/effect_kind_21.cpp	540	narrow_call	image	live	EffectKind26_States	AddressOf	extern " " void __cdecl EffectKind26_Run(void) { Dispatch(" ", AddressOf(EffectKind26_States), EffectKind26_States_count); }
 site	src/game/effect/effect_kind_27.cpp	36	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
 site	src/game/effect/effect_kind_27.cpp	77	narrow_call	image	live	EffectKind27_States	AddressOf	extern " " void __cdecl EffectKind27_Run(void) { Dispatch(" ", AddressOf(EffectKind27_States), EffectKind27_States_count); }
 site	src/game/effect/effect_kind_28.cpp	40	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
@@ -2365,20 +2364,20 @@ site	src/game/effect/effect_kind_33.cpp	40	narrow_call	image_local	live	p	Key	U 
 site	src/game/effect/effect_kind_34.cpp	56	low32	helper_def	live	p	Low32	U AddressOfFieldC1(const void* p) { return Low32(p); }
 site	src/game/effect/effect_kind_34.cpp	105	narrow_call	image	live	AreaMap_Header	AddressOfFieldC1	return Word(At(AddressOfFieldC1(AreaMap_Header) + static_cast<U>(index) * 2u));
 site	src/game/effect/effect_kind_34.cpp	129	low32	helper_def	live	p	Low32	template <typename T> U AddressOfFieldC2(T* p) { return Low32(p); }
-site	src/game/effect/effect_kind_34.cpp	229	low32	helper_def	live	p	Low32	U AddressOfRest3e(const void* p) { return Low32(p); }
-site	src/game/effect/effect_kind_34.cpp	243	narrow_call	image_local	live	table	AddressOfRest3e	who, state, entries, (unsigned)::bof3::VaOf(AddressOfRest3e(table)));
-site	src/game/effect/effect_kind_34.cpp	389	narrow_call	image	live	EffectKind30_States	AddressOfFieldC1	extern " " void __cdecl EffectKind30_Run(void) { Entry(AddressOfFieldC1(EffectKind30_States), rv::As<records::EffectObject>(Cur())->state, " ")(); }
-site	src/game/effect/effect_kind_34.cpp	809	narrow_call	image	live	EffectKind34_Variants	AddressOfFieldC2	extern " " void __cdecl EffectKind34_Run(void) { Run(" ", AddressOfFieldC2(EffectKind34_Variants), 6, 1); }
-site	src/game/effect/effect_kind_34.cpp	813	narrow_call	image	live	EffectKind34_V0States	AddressOfFieldC2	extern " " void __cdecl EffectKind34_V0Run(void) { Run(" ", AddressOfFieldC2(EffectKind34_V0States), 4, 2); }
-site	src/game/effect/effect_kind_34.cpp	949	narrow_call	image	live	EffectKind34_V1States	AddressOfFieldC2	extern " " void __cdecl EffectKind34_V1Run(void) { Run(" ", AddressOfFieldC2(EffectKind34_V1States), 2, 2); }
-site	src/game/effect/effect_kind_34.cpp	991	narrow_call	image	live	EffectKind34_V2States	AddressOfFieldC2	extern " " void __cdecl EffectKind34_V2Run(void) { Run(" ", AddressOfFieldC2(EffectKind34_V2States), 4, 2); }
-site	src/game/effect/effect_kind_34.cpp	1070	narrow_call	image	live	EffectKind34_V3States	AddressOfFieldC2	extern " " void __cdecl EffectKind34_V3Run(void) { Run(" ", AddressOfFieldC2(EffectKind34_V3States), 2, 2); }
-site	src/game/effect/effect_kind_34.cpp	1103	narrow_call	image	live	EffectKind34_V4States	AddressOfFieldC2	extern " " void __cdecl EffectKind34_V4Run(void) { Run(" ", AddressOfFieldC2(EffectKind34_V4States), 2, 2); }
-site	src/game/effect/effect_kind_34.cpp	1144	narrow_call	image	live	EffectKind3A_States	AddressOfFieldC2	extern " " void __cdecl EffectKind3A_Run(void) { Run(" ", AddressOfFieldC2(EffectKind3A_States), 3, 1); }
-site	src/game/effect/effect_kind_34.cpp	1156	narrow_call	image	live	Field_DirectionSteps	AddressOfFieldC2	s->x = UL(At(AddressOfFieldC2(Field_DirectionSteps) + 8u * rv::Bytes(s)[8])) + static_cast<std::uint32_t>(ObjTrio[0].x);
-site	src/game/effect/effect_kind_34.cpp	1158	narrow_call	image	live	Field_DirectionSteps	AddressOfFieldC2	s->z = UL(At(AddressOfFieldC2(Field_DirectionSteps) + 4 + 8u * rv::Bytes(s)[8])) + static_cast<std::uint32_t>(ObjTrio[0].z);
-site	src/game/effect/effect_kind_34.cpp	1186	narrow_call	image	live	AreaMap_Header	AddressOfFieldC2	if (Word(At(AddressOfFieldC2(AreaMap_Header) + cell * 2u)) == 0) {
-site	src/game/effect/effect_kind_34.cpp	1336	narrow_call	image	live	EffectKind41_States	AddressOfFieldC2	extern " " void __cdecl EffectKind41_Run(void) { Run(" ", AddressOfFieldC2(EffectKind41_States), 4, 1); }
+site	src/game/effect/effect_kind_34.cpp	227	low32	helper_def	live	p	Low32	U AddressOfRest3e(const void* p) { return Low32(p); }
+site	src/game/effect/effect_kind_34.cpp	241	narrow_call	image_local	live	table	AddressOfRest3e	who, state, entries, (unsigned)::bof3::VaOf(AddressOfRest3e(table)));
+site	src/game/effect/effect_kind_34.cpp	387	narrow_call	image	live	EffectKind30_States	AddressOfFieldC1	extern " " void __cdecl EffectKind30_Run(void) { Entry(AddressOfFieldC1(EffectKind30_States), rv::As<records::EffectObject>(Cur())->state, " ")(); }
+site	src/game/effect/effect_kind_34.cpp	807	narrow_call	image	live	EffectKind34_Variants	AddressOfFieldC2	extern " " void __cdecl EffectKind34_Run(void) { Run(" ", AddressOfFieldC2(EffectKind34_Variants), 6, 1); }
+site	src/game/effect/effect_kind_34.cpp	811	narrow_call	image	live	EffectKind34_V0States	AddressOfFieldC2	extern " " void __cdecl EffectKind34_V0Run(void) { Run(" ", AddressOfFieldC2(EffectKind34_V0States), 4, 2); }
+site	src/game/effect/effect_kind_34.cpp	947	narrow_call	image	live	EffectKind34_V1States	AddressOfFieldC2	extern " " void __cdecl EffectKind34_V1Run(void) { Run(" ", AddressOfFieldC2(EffectKind34_V1States), 2, 2); }
+site	src/game/effect/effect_kind_34.cpp	989	narrow_call	image	live	EffectKind34_V2States	AddressOfFieldC2	extern " " void __cdecl EffectKind34_V2Run(void) { Run(" ", AddressOfFieldC2(EffectKind34_V2States), 4, 2); }
+site	src/game/effect/effect_kind_34.cpp	1068	narrow_call	image	live	EffectKind34_V3States	AddressOfFieldC2	extern " " void __cdecl EffectKind34_V3Run(void) { Run(" ", AddressOfFieldC2(EffectKind34_V3States), 2, 2); }
+site	src/game/effect/effect_kind_34.cpp	1101	narrow_call	image	live	EffectKind34_V4States	AddressOfFieldC2	extern " " void __cdecl EffectKind34_V4Run(void) { Run(" ", AddressOfFieldC2(EffectKind34_V4States), 2, 2); }
+site	src/game/effect/effect_kind_34.cpp	1142	narrow_call	image	live	EffectKind3A_States	AddressOfFieldC2	extern " " void __cdecl EffectKind3A_Run(void) { Run(" ", AddressOfFieldC2(EffectKind3A_States), 3, 1); }
+site	src/game/effect/effect_kind_34.cpp	1154	narrow_call	image	live	Field_DirectionSteps	AddressOfFieldC2	s->x = UL(At(AddressOfFieldC2(Field_DirectionSteps) + 8u * rv::Bytes(s)[8])) + static_cast<std::uint32_t>(ObjTrio[0].x);
+site	src/game/effect/effect_kind_34.cpp	1156	narrow_call	image	live	Field_DirectionSteps	AddressOfFieldC2	s->z = UL(At(AddressOfFieldC2(Field_DirectionSteps) + 4 + 8u * rv::Bytes(s)[8])) + static_cast<std::uint32_t>(ObjTrio[0].z);
+site	src/game/effect/effect_kind_34.cpp	1184	narrow_call	image	live	AreaMap_Header	AddressOfFieldC2	if (Word(At(AddressOfFieldC2(AreaMap_Header) + cell * 2u)) == 0) {
+site	src/game/effect/effect_kind_34.cpp	1334	narrow_call	image	live	EffectKind41_States	AddressOfFieldC2	extern " " void __cdecl EffectKind41_Run(void) { Run(" ", AddressOfFieldC2(EffectKind41_States), 4, 1); }
 site	src/game/effect/effect_kind_35.cpp	48	low32	helper_def	live	p	Low32	U Key(const void* p) { return Low32(p); }
 site	src/game/effect/effect_kind_35.cpp	50	narrow_call	image_local	live	p	Key	U AddressOf(const void* p) { return Key(p); }
 site	src/game/effect/effect_kind_35.cpp	120	narrow_call	image_local	live	Cursor()	Key	SetCursor(Key(Cursor()) + 0x28);
@@ -2389,34 +2388,34 @@ site	src/game/effect/effect_kind_3b.cpp	46	low32	helper_def	live	p	Low32	U Key(c
 site	src/game/effect/effect_kind_3b.cpp	48	narrow_call	image_local	live	p	Key	U AddressOf(const void* p) { return Key(p); }
 site	src/game/effect/effect_kind_3d.cpp	53	low32	helper_def	live	p	Low32	U Key(const void* p) { return Low32(p); }
 site	src/game/effect/effect_kind_3d.cpp	55	narrow_call	image_local	live	p	Key	U AddressOf(const void* p) { return Key(p); }
-site	src/game/effect/effect_kind_3d.cpp	145	low32	helper_def	live	p	Low32	U AddressOfEffect2c(const void* p) { return Low32(p); }
-site	src/game/effect/effect_kind_3d.cpp	182	narrow_call	image_local	live	table	AddressOfEffect2c	who, state, entries, (unsigned)AddressOfEffect2c(table));
-site	src/game/effect/effect_kind_3d.cpp	723	narrow_call	image_local	live	found	AddressOfEffect2c	SetULEffect2c(::bof3::Img(at::kShardCursor.v), AddressOfEffect2c(found));
+site	src/game/effect/effect_kind_3d.cpp	142	low32	helper_def	live	p	Low32	U AddressOfEffect2c(const void* p) { return Low32(p); }
+site	src/game/effect/effect_kind_3d.cpp	178	narrow_call	image_local	live	table	AddressOfEffect2c	who, state, entries, (unsigned)AddressOfEffect2c(table));
+site	src/game/effect/effect_kind_3d.cpp	717	narrow_call	image_local	live	found	AddressOfEffect2c	SetULEffect2c(::bof3::Img(at::kShardCursor.v), AddressOfEffect2c(found));
 site	src/game/effect/effect_kind_43.cpp	75	low32	helper_def	live	p	Low32	U AddressOfEffect2c(const void* p) { return Low32(p); }
 site	src/game/effect/effect_kind_43.cpp	111	narrow_call	image_local	live	table	AddressOfEffect2c	who, state, entries, (unsigned)AddressOfEffect2c(table));
 site	src/game/effect/effect_kind_43.cpp	140	narrow_call	object_ours	live	g_particles	AddressOfEffect2c	U Particles() { return effect_2c::g_ash_room ? AddressOfEffect2c(g_particles) : ::bof3::Img(at::kPixels.v); }
-site	src/game/effect/effect_kind_44.cpp	58	low32	helper_def	live	p	Low32	U AddressOfEffect2c(const void* p) { return Low32(p); }
-site	src/game/effect/effect_kind_44.cpp	91	narrow_call	image_local	live	table	AddressOfEffect2c	who, state, entries, (unsigned)AddressOfEffect2c(table));
-site	src/game/effect/effect_kind_44.cpp	466	narrow_call	image_local	live	found	AddressOfEffect2c	SetULEffect2c(::bof3::Img(at::kSparkCursor.v), AddressOfEffect2c(found));
+site	src/game/effect/effect_kind_44.cpp	55	low32	helper_def	live	p	Low32	U AddressOfEffect2c(const void* p) { return Low32(p); }
+site	src/game/effect/effect_kind_44.cpp	87	narrow_call	image_local	live	table	AddressOfEffect2c	who, state, entries, (unsigned)AddressOfEffect2c(table));
+site	src/game/effect/effect_kind_44.cpp	460	narrow_call	image_local	live	found	AddressOfEffect2c	SetULEffect2c(::bof3::Img(at::kSparkCursor.v), AddressOfEffect2c(found));
 site	src/game/effect/effect_kind_45.cpp	49	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
 site	src/game/effect/effect_kind_45.cpp	75	narrow_call	image	live	EffectKind45_States	AddressOf	extern " " void __cdecl EffectKind45_Run(void) { Dispatch(" ", AddressOf(EffectKind45_States), EffectKind45_States_count, 1); }
 site	src/game/effect/effect_kind_46.cpp	43	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
 site	src/game/effect/effect_kind_46.cpp	89	narrow_call	image	live	EffectKind46_States	AddressOf	extern " " void __cdecl EffectKind46_Run(void) { Dispatch(" ", AddressOf(EffectKind46_States), EffectKind46_States_count, 1); }
 site	src/game/effect/effect_kind_46.cpp	178	narrow_call	image	live	EffectKind47_States	AddressOf	extern " " void __cdecl EffectKind47_Run(void) { Dispatch(" ", AddressOf(EffectKind47_States), EffectKind47_States_count, 1); }
 site	src/game/effect/effect_kind_48.cpp	62	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
-site	src/game/effect/effect_kind_48.cpp	318	narrow_call	image	live	EffectKind48_States	AddressOf	extern " " void __cdecl EffectKind48_Run(void) { Dispatch(" ", AddressOf(EffectKind48_States), EffectKind48_States_count, 1); }
-site	src/game/effect/effect_kind_48.cpp	476	narrow_call	image	live	EffectKind49_Variants	AddressOf	Dispatch(" ", AddressOf(EffectKind49_Variants), EffectKind49_Variants_count, 1);
-site	src/game/effect/effect_kind_48.cpp	481	narrow_call	image	live	EffectKind49_V0States	AddressOf	Dispatch(" ", AddressOf(EffectKind49_V0States), EffectKind49_V0States_count, 2);
-site	src/game/effect/effect_kind_48.cpp	515	narrow_call	image	live	EffectKind49_V1States	AddressOf	Dispatch(" ", AddressOf(EffectKind49_V1States), EffectKind49_V1States_count, 2);
-site	src/game/effect/effect_kind_48.cpp	538	narrow_call	image	live	EffectKind49_V2States	AddressOf	Dispatch(" ", AddressOf(EffectKind49_V2States), EffectKind49_V2States_count, 2);
-site	src/game/effect/effect_kind_48.cpp	611	narrow_call	image	live	EffectKind49_V3States	AddressOf	Dispatch(" ", AddressOf(EffectKind49_V3States), EffectKind49_V3States_count, 2);
-site	src/game/effect/effect_kind_48.cpp	671	narrow_call	image	live	EffectKind49_V4States	AddressOf	Dispatch(" ", AddressOf(EffectKind49_V4States), EffectKind49_V4States_count, 2);
-site	src/game/effect/effect_kind_48.cpp	729	narrow_call	image	live	EffectKind48_State8_Steps	AddressOf	DispatchEffect2e(" ", AddressOf(EffectKind48_State8_Steps), EffectKind48_State8_Steps_count, 2);
-site	src/game/effect/effect_kind_48.cpp	745	narrow_call	image	live	EffectKind48_State9_Steps	AddressOf	DispatchEffect2e(" ", AddressOf(EffectKind48_State9_Steps), EffectKind48_State9_Steps_count, 2);
-site	src/game/effect/effect_kind_48.cpp	784	narrow_call	image	live	EffectKind48_State10_Steps	AddressOf	DispatchEffect2e(" ", AddressOf(EffectKind48_State10_Steps), EffectKind48_State10_Steps_count, 2);
-site	src/game/effect/effect_kind_48.cpp	800	narrow_call	image	live	EffectKind48_State11_Steps	AddressOf	DispatchEffect2e(" ", AddressOf(EffectKind48_State11_Steps), EffectKind48_State11_Steps_count, 2);
-site	src/game/effect/effect_kind_48.cpp	824	narrow_call	image	live	EffectKind48_State12_Steps	AddressOf	DispatchEffect2e(" ", AddressOf(EffectKind48_State12_Steps), EffectKind48_State12_Steps_count, 2);
-site	src/game/effect/effect_kind_48.cpp	1478	narrow_call	image	live	EffectKind4A_States	AddressOf	DispatchEffect2e(" ", AddressOf(EffectKind4A_States), EffectKind4A_States_count, 1);
+site	src/game/effect/effect_kind_48.cpp	316	narrow_call	image	live	EffectKind48_States	AddressOf	extern " " void __cdecl EffectKind48_Run(void) { Dispatch(" ", AddressOf(EffectKind48_States), EffectKind48_States_count, 1); }
+site	src/game/effect/effect_kind_48.cpp	474	narrow_call	image	live	EffectKind49_Variants	AddressOf	Dispatch(" ", AddressOf(EffectKind49_Variants), EffectKind49_Variants_count, 1);
+site	src/game/effect/effect_kind_48.cpp	479	narrow_call	image	live	EffectKind49_V0States	AddressOf	Dispatch(" ", AddressOf(EffectKind49_V0States), EffectKind49_V0States_count, 2);
+site	src/game/effect/effect_kind_48.cpp	513	narrow_call	image	live	EffectKind49_V1States	AddressOf	Dispatch(" ", AddressOf(EffectKind49_V1States), EffectKind49_V1States_count, 2);
+site	src/game/effect/effect_kind_48.cpp	536	narrow_call	image	live	EffectKind49_V2States	AddressOf	Dispatch(" ", AddressOf(EffectKind49_V2States), EffectKind49_V2States_count, 2);
+site	src/game/effect/effect_kind_48.cpp	609	narrow_call	image	live	EffectKind49_V3States	AddressOf	Dispatch(" ", AddressOf(EffectKind49_V3States), EffectKind49_V3States_count, 2);
+site	src/game/effect/effect_kind_48.cpp	669	narrow_call	image	live	EffectKind49_V4States	AddressOf	Dispatch(" ", AddressOf(EffectKind49_V4States), EffectKind49_V4States_count, 2);
+site	src/game/effect/effect_kind_48.cpp	727	narrow_call	image	live	EffectKind48_State8_Steps	AddressOf	DispatchEffect2e(" ", AddressOf(EffectKind48_State8_Steps), EffectKind48_State8_Steps_count, 2);
+site	src/game/effect/effect_kind_48.cpp	743	narrow_call	image	live	EffectKind48_State9_Steps	AddressOf	DispatchEffect2e(" ", AddressOf(EffectKind48_State9_Steps), EffectKind48_State9_Steps_count, 2);
+site	src/game/effect/effect_kind_48.cpp	782	narrow_call	image	live	EffectKind48_State10_Steps	AddressOf	DispatchEffect2e(" ", AddressOf(EffectKind48_State10_Steps), EffectKind48_State10_Steps_count, 2);
+site	src/game/effect/effect_kind_48.cpp	798	narrow_call	image	live	EffectKind48_State11_Steps	AddressOf	DispatchEffect2e(" ", AddressOf(EffectKind48_State11_Steps), EffectKind48_State11_Steps_count, 2);
+site	src/game/effect/effect_kind_48.cpp	822	narrow_call	image	live	EffectKind48_State12_Steps	AddressOf	DispatchEffect2e(" ", AddressOf(EffectKind48_State12_Steps), EffectKind48_State12_Steps_count, 2);
+site	src/game/effect/effect_kind_48.cpp	1476	narrow_call	image	live	EffectKind4A_States	AddressOf	DispatchEffect2e(" ", AddressOf(EffectKind4A_States), EffectKind4A_States_count, 1);
 site	src/game/effect/effect_kind_4d.cpp	53	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
 site	src/game/effect/effect_kind_4d.cpp	123	narrow_call	image	live	EffectKind4B_States	AddressOf	DispatchEffect2e(" ", AddressOf(EffectKind4B_States), EffectKind4B_States_count, 1);
 site	src/game/effect/effect_kind_4d.cpp	167	narrow_call	image	live	EffectKind4C_States	AddressOf	DispatchEffect2e(" ", AddressOf(EffectKind4C_States), EffectKind4C_States_count, 1);
@@ -2450,7 +2449,7 @@ site	src/game/effect/effect_kind_5d.cpp	459	narrow_call	image	live	&Input_Presse
 site	src/game/effect/effect_kind_5d.cpp	468	narrow_call	image	live	&Input_Pressed	AddressOfRest3e	pressed = ULRest3e(At(AddressOfRest3e(&Input_Pressed)));
 site	src/game/effect/effect_kind_5f.cpp	56	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
 site	src/game/effect/effect_kind_5f.cpp	97	narrow_call	image_local	live	table	AddressOf	who, state, entries, (unsigned)AddressOf(table));
-site	src/game/effect/effect_kind_5f.cpp	172	narrow_call	image	live	EffectKind5F_States	AddressOf	Dispatch(" ", AddressOf(EffectKind5F_States), EffectKind5F_States_count, 1);
+site	src/game/effect/effect_kind_5f.cpp	170	narrow_call	image	live	EffectKind5F_States	AddressOf	Dispatch(" ", AddressOf(EffectKind5F_States), EffectKind5F_States_count, 1);
 site	src/game/effect/effect_kind_63.cpp	44	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
 site	src/game/effect/effect_kind_63.cpp	103	narrow_call	image	live	EffectKind63_States	AddressOf	Dispatch(" ", AddressOf(EffectKind63_States), EffectKind63_States_count, 1);
 site	src/game/effect/effect_kind_64.cpp	68	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
@@ -2470,13 +2469,13 @@ site	src/game/effect/effect_kind_69.cpp	267	narrow_call	image	live	EffectKind69_
 site	src/game/effect/effect_kind_69.cpp	336	narrow_call	image	live	EffectKind69_Part1Steps	AddressOf	PartFrame(" ", AddressOf(EffectKind69_Part1Steps), EffectKind69_Part1Steps_count, &DrawColumn1);
 site	src/game/effect/effect_kind_69.cpp	550	narrow_call	image	live	EffectKind69_Part2Steps	AddressOf	PartFrame(" ", AddressOf(EffectKind69_Part2Steps), EffectKind69_Part2Steps_count, &DrawLines2);
 site	src/game/effect/effect_kind_69.cpp	706	narrow_call	image	live	EffectKind6C_States	AddressOf	Dispatch(" ", AddressOf(EffectKind6C_States), EffectKind6C_States_count, 1);
-site	src/game/effect/effect_kind_6e.cpp	50	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
-site	src/game/effect/effect_kind_6e.cpp	94	narrow_call	image	live	EffectKind30_Shards	AddressOf	U Shards() { return AddressOf(EffectKind30_Shards); }
-site	src/game/effect/effect_kind_6e.cpp	194	narrow_call	image	live	EffectKind6C_SparkStates	AddressOf	Through(" ", AddressOf(EffectKind6C_SparkStates), EffectKind6C_SparkStates_count,
-site	src/game/effect/effect_kind_6e.cpp	284	narrow_call	image	live	EffectKind6E_States	AddressOf	Dispatch(" ", AddressOf(EffectKind6E_States), EffectKind6E_States_count, 1);
-site	src/game/effect/effect_kind_6e.cpp	305	narrow_call	image_local	live	r	AddressOf	Effect3c_ShardCursor = AddressOf(r);
-site	src/game/effect/effect_kind_6e.cpp	324	narrow_call	image_local	live	r	AddressOf	Effect3c_ShardCursor = AddressOf(r);
-site	src/game/effect/effect_kind_6e.cpp	412	narrow_call	image	live	EffectKind6D_States	AddressOf	Dispatch(" ", AddressOf(EffectKind6D_States), EffectKind6D_States_count, 1);
+site	src/game/effect/effect_kind_6e.cpp	48	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
+site	src/game/effect/effect_kind_6e.cpp	92	narrow_call	image	live	EffectKind30_Shards	AddressOf	U Shards() { return AddressOf(EffectKind30_Shards); }
+site	src/game/effect/effect_kind_6e.cpp	192	narrow_call	image	live	EffectKind6C_SparkStates	AddressOf	Through(" ", AddressOf(EffectKind6C_SparkStates), EffectKind6C_SparkStates_count,
+site	src/game/effect/effect_kind_6e.cpp	282	narrow_call	image	live	EffectKind6E_States	AddressOf	Dispatch(" ", AddressOf(EffectKind6E_States), EffectKind6E_States_count, 1);
+site	src/game/effect/effect_kind_6e.cpp	303	narrow_call	image_local	live	r	AddressOf	Effect3c_ShardCursor = AddressOf(r);
+site	src/game/effect/effect_kind_6e.cpp	322	narrow_call	image_local	live	r	AddressOf	Effect3c_ShardCursor = AddressOf(r);
+site	src/game/effect/effect_kind_6e.cpp	410	narrow_call	image	live	EffectKind6D_States	AddressOf	Dispatch(" ", AddressOf(EffectKind6D_States), EffectKind6D_States_count, 1);
 site	src/game/effect/effect_kind_6f.cpp	40	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
 site	src/game/effect/effect_kind_6f.cpp	42	narrow_call	image	live	EffectKind30_Shards	AddressOf	U Shards() { return AddressOf(EffectKind30_Shards); }
 site	src/game/effect/effect_kind_6f.cpp	142	narrow_call	image	live	EffectKind6F_States	AddressOf	Dispatch(" ", AddressOf(EffectKind6F_States), EffectKind6F_States_count, 1);
@@ -2488,17 +2487,17 @@ site	src/game/effect/effect_kind_73.cpp	121	narrow_call	image	live	EffectKind73A
 site	src/game/effect/effect_kind_73.cpp	154	narrow_call	image	live	EffectKind73B_States	AddressOf	Dispatch(" ", AddressOf(EffectKind73B_States), EffectKind73B_States_count, 2);
 site	src/game/effect/effect_kind_73.cpp	181	narrow_call	image	live	EffectKind74_States	AddressOf	Dispatch(" ", AddressOf(EffectKind74_States), EffectKind74_States_count, 1);
 site	src/game/effect/effect_kind_73.cpp	444	narrow_call	image	live	EffectKind75_States	AddressOf	Dispatch(" ", AddressOf(EffectKind75_States), EffectKind75_States_count, 1);
-site	src/game/effect/effect_kind_77.cpp	50	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
-site	src/game/effect/effect_kind_77.cpp	160	narrow_call	image	live	EffectKind7B_States	AddressOf	Dispatch(" ", AddressOf(EffectKind7B_States), EffectKind7B_States_count, 1);
-site	src/game/effect/effect_kind_77.cpp	171	narrow_call	image	live	EffectKind7C_States	AddressOf	Dispatch(" ", AddressOf(EffectKind7C_States), EffectKind7C_States_count, 1);
-site	src/game/effect/effect_kind_77.cpp	186	narrow_call	image	live	EffectKind77_States	AddressOf	Dispatch(" ", AddressOf(EffectKind77_States), EffectKind77_States_count, 1);
-site	src/game/effect/effect_kind_77.cpp	191	narrow_call	image	live	EffectKind77_CountSteps	AddressOf	Dispatch(" ", AddressOf(EffectKind77_CountSteps), EffectKind77_CountSteps_count, 2);
-site	src/game/effect/effect_kind_77.cpp	233	narrow_call	image	live	EffectKind77_ResumeSteps	AddressOf	Dispatch(" ", AddressOf(EffectKind77_ResumeSteps), EffectKind77_ResumeSteps_count, 2);
+site	src/game/effect/effect_kind_77.cpp	48	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
+site	src/game/effect/effect_kind_77.cpp	158	narrow_call	image	live	EffectKind7B_States	AddressOf	Dispatch(" ", AddressOf(EffectKind7B_States), EffectKind7B_States_count, 1);
+site	src/game/effect/effect_kind_77.cpp	169	narrow_call	image	live	EffectKind7C_States	AddressOf	Dispatch(" ", AddressOf(EffectKind7C_States), EffectKind7C_States_count, 1);
+site	src/game/effect/effect_kind_77.cpp	184	narrow_call	image	live	EffectKind77_States	AddressOf	Dispatch(" ", AddressOf(EffectKind77_States), EffectKind77_States_count, 1);
+site	src/game/effect/effect_kind_77.cpp	189	narrow_call	image	live	EffectKind77_CountSteps	AddressOf	Dispatch(" ", AddressOf(EffectKind77_CountSteps), EffectKind77_CountSteps_count, 2);
+site	src/game/effect/effect_kind_77.cpp	231	narrow_call	image	live	EffectKind77_ResumeSteps	AddressOf	Dispatch(" ", AddressOf(EffectKind77_ResumeSteps), EffectKind77_ResumeSteps_count, 2);
 site	src/game/effect/effect_kind_78.cpp	51	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
 site	src/game/effect/effect_kind_78.cpp	99	narrow_call	image	live	EffectKind78_States	AddressOf	Dispatch(" ", AddressOf(EffectKind78_States), EffectKind78_States_count, 1);
-site	src/game/effect/effect_kind_7d.cpp	57	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
-site	src/game/effect/effect_kind_7d.cpp	109	narrow_call	image	live	EffectKind7D_States	AddressOf	Dispatch(" ", AddressOf(EffectKind7D_States), EffectKind7D_States_count, 1);
-site	src/game/effect/effect_kind_7d.cpp	352	narrow_call	image	live	EffectKind7F_States	AddressOf	Dispatch(" ", AddressOf(EffectKind7F_States), EffectKind7F_States_count, 1);
+site	src/game/effect/effect_kind_7d.cpp	55	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
+site	src/game/effect/effect_kind_7d.cpp	107	narrow_call	image	live	EffectKind7D_States	AddressOf	Dispatch(" ", AddressOf(EffectKind7D_States), EffectKind7D_States_count, 1);
+site	src/game/effect/effect_kind_7d.cpp	350	narrow_call	image	live	EffectKind7F_States	AddressOf	Dispatch(" ", AddressOf(EffectKind7F_States), EffectKind7F_States_count, 1);
 site	src/game/effect/effect_kind_80.cpp	55	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
 site	src/game/effect/effect_kind_80.cpp	133	narrow_call	image	live	EffectKind80_States	AddressOf	Dispatch(" ", AddressOf(EffectKind80_States), EffectKind80_States_count, 1);
 site	src/game/effect/effect_kind_81.cpp	49	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
@@ -2543,8 +2542,8 @@ site	src/game/effect/effect_kind_97.cpp	51	low32	helper_def	live	p	Low32	U Addre
 site	src/game/effect/effect_kind_97.cpp	178	narrow_call	image	live	EffectKind97_States	AddressOf	Dispatch(" ", AddressOf(EffectKind97_States), EffectKind97_States_count);
 site	src/game/effect/effect_kind_97.cpp	262	narrow_call	image	live	EffectKind98_States	AddressOf	Dispatch(" ", AddressOf(EffectKind98_States), EffectKind98_States_count);
 site	src/game/effect/effect_kind_9a.cpp	46	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
-site	src/game/effect/effect_kind_9a.cpp	118	narrow_call	image_local	live	table	AddressOf	who, state, entries, (unsigned)AddressOf(table));
-site	src/game/effect/effect_kind_9a.cpp	140	narrow_call	image	live	EffectKind9A_States	AddressOf	Dispatch(" ", AddressOf(EffectKind9A_States), EffectKind9A_States_count);
+site	src/game/effect/effect_kind_9a.cpp	116	narrow_call	image_local	live	table	AddressOf	who, state, entries, (unsigned)AddressOf(table));
+site	src/game/effect/effect_kind_9a.cpp	138	narrow_call	image	live	EffectKind9A_States	AddressOf	Dispatch(" ", AddressOf(EffectKind9A_States), EffectKind9A_States_count);
 site	src/game/effect/effect_kind_9c.cpp	45	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
 site	src/game/effect/effect_kind_9c.cpp	78	narrow_call	image_local	live	table	AddressOf	who, state, entries, (unsigned)AddressOf(table));
 site	src/game/effect/effect_kind_9d.cpp	48	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
@@ -2552,7 +2551,7 @@ site	src/game/effect/effect_kind_9d.cpp	182	narrow_call	image	live	EffectKind9D_
 site	src/game/effect/effect_kind_9d.cpp	340	narrow_call	image	live	EffectKind9F_States	AddressOf	Dispatch(" ", AddressOf(EffectKind9F_States), EffectKind9F_States_count);
 site	src/game/effect/effect_kind_9d.cpp	421	narrow_call	image	live	EffectKindA4_States	AddressOf	Dispatch(" ", AddressOf(EffectKindA4_States), EffectKindA4_States_count);
 site	src/game/effect/effect_kind_9e.cpp	46	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
-site	src/game/effect/effect_kind_9e.cpp	65	narrow_call	image_local	live	table	AddressOf	who, state, entries, (unsigned)AddressOf(table));
+site	src/game/effect/effect_kind_9e.cpp	63	narrow_call	image_local	live	table	AddressOf	who, state, entries, (unsigned)AddressOf(table));
 site	src/game/effect/effect_kind_a0.cpp	71	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
 site	src/game/effect/effect_kind_a0.cpp	115	narrow_call	image_local	live	table	AddressOf	who, state, entries, (unsigned)AddressOf(table));
 site	src/game/effect/effect_kind_a0.cpp	208	low32	object_ours	live	g_pixels	Low32	U Particles() { return rest_3f::g_pixel_room ? Low32(g_pixels) : ::bof3::Img(at::kParticles.v); }
@@ -2567,20 +2566,20 @@ site	src/game/effect/effect_kind_ac.cpp	74	narrow_call	image	live	EffectKindAC_S
 site	src/game/effect/effect_kind_ac.cpp	92	narrow_call	image_local	live	s	AddressOf	SH_AT(void(__cdecl*)(U), at::kFadeDraw.v)((AddressOf(s) & 0xFFFF0000u) | product);
 site	src/game/effect/effect_kind_ac.cpp	107	narrow_call	image_local	live	s	AddressOf	const U shade = n == 8 ? 0xFFu : (AddressOf(s) & 0xFFFFFF00u) | static_cast<unsigned char>(n << 5);
 site	src/game/effect/effect_kind_ae.cpp	58	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
-site	src/game/effect/effect_kind_ae.cpp	161	narrow_call	image	live	EffectKindAD_States	AddressOf	DispatchEffect4f(" ", AddressOf(EffectKindAD_States), EffectKindAD_States_count);
-site	src/game/effect/effect_kind_ae.cpp	201	narrow_call	image	live	EffectKindAE_States	AddressOf	DispatchEffect4f(" ", AddressOf(EffectKindAE_States), EffectKindAE_States_count);
-site	src/game/effect/effect_kind_ae.cpp	288	narrow_call	image	live	EffectKindAF_States	AddressOf	DispatchEffect4f(" ", AddressOf(EffectKindAF_States), EffectKindAF_States_count);
-site	src/game/effect/effect_kind_ae.cpp	332	narrow_call	image	live	EffectKindB0_States	AddressOf	DispatchEffect4f(" ", AddressOf(EffectKindB0_States), EffectKindB0_States_count);
+site	src/game/effect/effect_kind_ae.cpp	159	narrow_call	image	live	EffectKindAD_States	AddressOf	DispatchEffect4f(" ", AddressOf(EffectKindAD_States), EffectKindAD_States_count);
+site	src/game/effect/effect_kind_ae.cpp	199	narrow_call	image	live	EffectKindAE_States	AddressOf	DispatchEffect4f(" ", AddressOf(EffectKindAE_States), EffectKindAE_States_count);
+site	src/game/effect/effect_kind_ae.cpp	286	narrow_call	image	live	EffectKindAF_States	AddressOf	DispatchEffect4f(" ", AddressOf(EffectKindAF_States), EffectKindAF_States_count);
+site	src/game/effect/effect_kind_ae.cpp	330	narrow_call	image	live	EffectKindB0_States	AddressOf	DispatchEffect4f(" ", AddressOf(EffectKindB0_States), EffectKindB0_States_count);
 site	src/game/effect/effect_kind_b1.cpp	43	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
 site	src/game/effect/effect_kind_b1.cpp	64	narrow_call	image	live	EffectKindB1_States	AddressOf	Entry(" ", AddressOf(EffectKindB1_States), EffectKindB1_States_count)();
 site	src/game/effect/effect_kind_b9.cpp	50	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
 site	src/game/effect/effect_kind_b9.cpp	167	narrow_call	image	live	EffectKindB9_States	AddressOf	DispatchEffect4f(" ", AddressOf(EffectKindB9_States), EffectKindB9_States_count);
 site	src/game/effect/effect_kind_ba.cpp	51	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
-site	src/game/effect/effect_kind_ba.cpp	111	narrow_call	image	live	EffectKindBA_States	AddressOf	DispatchEffect4f(" ", AddressOf(EffectKindBA_States), EffectKindBA_States_count);
+site	src/game/effect/effect_kind_ba.cpp	109	narrow_call	image	live	EffectKindBA_States	AddressOf	DispatchEffect4f(" ", AddressOf(EffectKindBA_States), EffectKindBA_States_count);
 site	src/game/effect/effect_shards.cpp	58	low32	helper_def	live	p	Low32	U Key(const void* p) { return Low32(p); }
 site	src/game/effect/effect_shards.cpp	60	narrow_call	image_local	live	p	Key	U AddressOf(const void* p) { return Key(p); }
-site	src/game/effect/effect_shards.cpp	237	narrow_call	image_local	live	Cursor()	Key	SetCursor(Key(Cursor()) + 0x28);
-site	src/game/effect/effect_shards.cpp	275	narrow_call	image_local	live	Cursor()	Key	c = Key(Cursor());
+site	src/game/effect/effect_shards.cpp	235	narrow_call	image_local	live	Cursor()	Key	SetCursor(Key(Cursor()) + 0x28);
+site	src/game/effect/effect_shards.cpp	273	narrow_call	image_local	live	Cursor()	Key	c = Key(Cursor());
 site	src/game/effect/effect_x2a_fuzz.cpp	69	narrow	helper_def	fuzz	p	-	U Key(const void* p) { return static_cast<U>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/effect/effect_x2a_fuzz.cpp	69	uintptr	-	fuzz	std::uintptr_t	-	U Key(const void* p) { return static_cast<U>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/effect/effect_x2a_fuzz.cpp	70	narrow_call	func_ours	fuzz	reinterpret_cast<const void*>(f)	Key	template <typename F> U KeyOf(F f) { return Key(reinterpret_cast<const void*>(f)); }
@@ -2680,25 +2679,23 @@ site	src/game/effect/field_c2_fuzz.cpp	433	narrow_call	image	fuzz	&Game_Mode	Key
 site	src/game/effect/field_c2_fuzz.cpp	434	narrow_call	object_ours	fuzz	g_model	Key	g_regions[3].at = Key(g_model);
 site	src/game/effect/field_c2_fuzz.cpp	435	narrow_call	object_ours	fuzz	g_count	Key	g_regions[4].at = Key(g_count);
 site	src/game/effect/frame_callees.cpp	26	low32	helper_def	live	p	Low32	std::uint32_t Address(const volatile void* p) { return Low32(p); }
-site	src/game/effect/frame_callees.cpp	41	width_if	logic	live	Idiv	#if defined(__i386__) || defined(__x86_64__)	#if defined(__i386__) || defined(__x86_64__)
-site	src/game/effect/frame_callees.cpp	42	asm	other	live	cltd	cltd idivl	__asm__ volatile("cltd\n\tidivl %%ecx" : "=a"(quot), "=&d"(rem) : "a"(dividend), "c"(divisor) : "cc");
-site	src/game/effect/frame_callees.cpp	91	narrow_call	image	live	Sprite_Current	Address	if (g_log_n < kLog) g_log[g_log_n] = {what, Address(Sprite_Current), a};
-site	src/game/effect/frame_callees.cpp	132	narrow_call	func_ours	live	reinterpret_cast<Raw>(&StubKind<K>)	Address	((table[K] = Address(reinterpret_cast<Raw>(&StubKind<K>))), ...);
-site	src/game/effect/frame_callees.cpp	135	narrow_call	func_ours	live	reinterpret_cast<Raw>(&StubState<S>)	Address	((table[S] = Address(reinterpret_cast<Raw>(&StubState<S>))), ...);
-site	src/game/effect/frame_callees.cpp	138	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<void (__cdecl*)(unsigned char)>(reinterpret_cast<std::uintptr_t>(&StubRunSlot)),
-site	src/game/effect/frame_callees.cpp	171	narrow_call	image_local	live	rv::Bytes(Effect_Objects)	Address	{Address(rv::Bytes(Effect_Objects)), kEffects * kEffectBytes},
-site	src/game/effect/frame_callees.cpp	172	narrow_call	image	live	Field_Slots	Address	{Address(Field_Slots), kSlots * kSlotBytes},
-site	src/game/effect/frame_callees.cpp	173	narrow_call	image_local	live	rv::Bytes(ObjTrio)	Address	{Address(rv::Bytes(ObjTrio)), kMembersSpan},
-site	src/game/effect/frame_callees.cpp	175	narrow_call	object_ours	live	g_sprites	Address	{Address(g_sprites), sizeof g_sprites},
-site	src/game/effect/frame_callees.cpp	176	narrow_call	image	live	Camera_Angles	Address	{Address(Camera_Angles), 6},
-site	src/game/effect/frame_callees.cpp	177	narrow_call	image	live	CameraTurn_Angles	Address	{Address(CameraTurn_Angles), 12},
-site	src/game/effect/frame_callees.cpp	178	narrow_call	image	live	CameraTurn_Steps	Address	{Address(CameraTurn_Steps), 12},
-site	src/game/effect/frame_callees.cpp	179	narrow_call	image	live	&MapView_Redraw	Address	{Address(&MapView_Redraw), 1},
-site	src/game/effect/frame_callees.cpp	180	narrow_call	image	live	&Field_StatusBits	Address	{Address(&Field_StatusBits), 1},
-site	src/game/effect/frame_callees.cpp	181	narrow_call	image	live	&Field_Request	Address	{Address(&Field_Request), 1},
-site	src/game/effect/frame_callees.cpp	182	narrow_call	image	live	&Field_MemberCount	Address	{Address(&Field_MemberCount), 1},
-site	src/game/effect/frame_callees.cpp	183	narrow_call	image	live	&Gfx_ClutStripDirty	Address	{Address(&Gfx_ClutStripDirty), 1},
-site	src/game/effect/frame_callees.cpp	280	narrow_call	object_ours	live	g_sprites + (Next() % kSprites) * kSpriteBytes	Address	const std::uint32_t sprite = Often() ? SpriteInRecords(index) : Address(g_sprites + (Next() % kSprites) * kSpriteBytes);
+site	src/game/effect/frame_callees.cpp	74	narrow_call	image	live	Sprite_Current	Address	if (g_log_n < kLog) g_log[g_log_n] = {what, Address(Sprite_Current), a};
+site	src/game/effect/frame_callees.cpp	115	narrow_call	func_ours	live	reinterpret_cast<Raw>(&StubKind<K>)	Address	((table[K] = Address(reinterpret_cast<Raw>(&StubKind<K>))), ...);
+site	src/game/effect/frame_callees.cpp	118	narrow_call	func_ours	live	reinterpret_cast<Raw>(&StubState<S>)	Address	((table[S] = Address(reinterpret_cast<Raw>(&StubState<S>))), ...);
+site	src/game/effect/frame_callees.cpp	121	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<void (__cdecl*)(unsigned char)>(reinterpret_cast<std::uintptr_t>(&StubRunSlot)),
+site	src/game/effect/frame_callees.cpp	154	narrow_call	image_local	live	rv::Bytes(Effect_Objects)	Address	{Address(rv::Bytes(Effect_Objects)), kEffects * kEffectBytes},
+site	src/game/effect/frame_callees.cpp	155	narrow_call	image	live	Field_Slots	Address	{Address(Field_Slots), kSlots * kSlotBytes},
+site	src/game/effect/frame_callees.cpp	156	narrow_call	image_local	live	rv::Bytes(ObjTrio)	Address	{Address(rv::Bytes(ObjTrio)), kMembersSpan},
+site	src/game/effect/frame_callees.cpp	158	narrow_call	object_ours	live	g_sprites	Address	{Address(g_sprites), sizeof g_sprites},
+site	src/game/effect/frame_callees.cpp	159	narrow_call	image	live	Camera_Angles	Address	{Address(Camera_Angles), 6},
+site	src/game/effect/frame_callees.cpp	160	narrow_call	image	live	CameraTurn_Angles	Address	{Address(CameraTurn_Angles), 12},
+site	src/game/effect/frame_callees.cpp	161	narrow_call	image	live	CameraTurn_Steps	Address	{Address(CameraTurn_Steps), 12},
+site	src/game/effect/frame_callees.cpp	162	narrow_call	image	live	&MapView_Redraw	Address	{Address(&MapView_Redraw), 1},
+site	src/game/effect/frame_callees.cpp	163	narrow_call	image	live	&Field_StatusBits	Address	{Address(&Field_StatusBits), 1},
+site	src/game/effect/frame_callees.cpp	164	narrow_call	image	live	&Field_Request	Address	{Address(&Field_Request), 1},
+site	src/game/effect/frame_callees.cpp	165	narrow_call	image	live	&Field_MemberCount	Address	{Address(&Field_MemberCount), 1},
+site	src/game/effect/frame_callees.cpp	166	narrow_call	image	live	&Gfx_ClutStripDirty	Address	{Address(&Gfx_ClutStripDirty), 1},
+site	src/game/effect/frame_callees.cpp	263	narrow_call	object_ours	live	g_sprites + (Next() % kSprites) * kSpriteBytes	Address	const std::uint32_t sprite = Often() ? SpriteInRecords(index) : Address(g_sprites + (Next() % kSprites) * kSpriteBytes);
 site	src/game/effect/rest_3b_fuzz.cpp	41	narrow	helper_def	fuzz	p	-	U Key(const void* p) { return static_cast<U>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/effect/rest_3b_fuzz.cpp	41	uintptr	-	fuzz	std::uintptr_t	-	U Key(const void* p) { return static_cast<U>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/effect/rest_3b_fuzz.cpp	42	narrow_call	func_ours	fuzz	reinterpret_cast<const void*>(f)	Key	template <typename F> U KeyOf(F f) { return Key(reinterpret_cast<const void*>(f)); }
@@ -2709,8 +2706,6 @@ site	src/game/effect/rest_3c_fuzz.cpp	39	narrow_call	func_ours	fuzz	reinterpret_
 site	src/game/effect/rest_3d_fuzz.cpp	40	narrow	helper_def	fuzz	p	-	U Key(const void* p) { return static_cast<U>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/effect/rest_3d_fuzz.cpp	40	uintptr	-	fuzz	std::uintptr_t	-	U Key(const void* p) { return static_cast<U>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/effect/rest_3d_fuzz.cpp	41	narrow_call	func_ours	fuzz	reinterpret_cast<const void*>(f)	Key	template <typename F> U KeyOf(F f) { return Key(reinterpret_cast<const void*>(f)); }
-site	src/game/effect/rest_3e.cpp	59	low32	helper_def	live	p	Low32	U AddressOfRest3e(const void* p) { return Low32(p); }
-site	src/game/effect/rest_3e.cpp	70	narrow_call	image_local	live	table	AddressOfRest3e	who, state, entries, (unsigned)::bof3::VaOf(AddressOfRest3e(table)));
 site	src/game/effect/rest_3e_fuzz.cpp	42	narrow	helper_def	fuzz	p	-	U Key(const void* p) { return static_cast<U>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/effect/rest_3e_fuzz.cpp	42	uintptr	-	fuzz	std::uintptr_t	-	U Key(const void* p) { return static_cast<U>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/effect/rest_3e_fuzz.cpp	43	narrow_call	func_ours	fuzz	reinterpret_cast<const void*>(f)	Key	template <typename F> U KeyOf(F f) { return Key(reinterpret_cast<const void*>(f)); }
@@ -2744,7 +2739,6 @@ site	src/game/effect/rest_3f_fuzz.cpp	186	uintptr	-	fuzz	std::uintptr_t	-	const 
 site	src/game/effect/rest_3f_fuzz.cpp	314	narrow_call	image_local	fuzz	sh::SpriteRecord(r)	Key	rv::As<records::EffectObject>(e)->anim_data = static_cast<std::int32_t>(Key(sh::SpriteRecord(r)));
 site	src/game/effect/rest_3f_fuzz.cpp	389	narrow_call	image	fuzz	Sprite_Current	Key	const U s = Key(Sprite_Current);
 site	src/game/effect/rest_3f_fuzz.cpp	416	narrow_call	image_local	fuzz	Bar(sh::Next() % at::kBarCount)	Key	case kA8DrawBar: a[0] = Key(Bar(sh::Next() % at::kBarCount)); break;
-site	src/game/effect/rest_3g.cpp	67	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
 site	src/game/effect/rest_3g_fuzz.cpp	44	narrow	helper_def	fuzz	p	-	U Key(const void* p) { return static_cast<U>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/effect/rest_3g_fuzz.cpp	44	uintptr	-	fuzz	std::uintptr_t	-	U Key(const void* p) { return static_cast<U>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/effect/rest_3g_fuzz.cpp	45	narrow_call	func_ours	fuzz	reinterpret_cast<const void*>(f)	Key	template <typename F> U KeyOf(F f) { return Key(reinterpret_cast<const void*>(f)); }
@@ -3023,13 +3017,12 @@ site	src/game/field/faerie_ring.cpp	118	long	l	live	long	-	const long long file_
 site	src/game/field/faerie_ring.cpp	321	fmt_place	word	live	g_ring.word	%08X	bof3::Log("DIV-0204 the ring laid: page-0 cell 0x%02x, palette %u entries %u..255, texture word %08X",
 site	src/game/field/field_2.cpp	77	low32	helper_def	live	p	Low32	U Addr(const void* p) { return Low32(p); }
 site	src/game/field/field_2.cpp	93	low32	helper_def	live	p	Low32	std::int32_t Address(const void* p) { return static_cast<std::int32_t>(Low32(p)); }
-site	src/game/field/field_2.cpp	101	low32	helper_def	live	p	Low32	std::uint32_t Address(const volatile void* p) { return Low32(p); }
-site	src/game/field/field_2.cpp	114	width_if	logic	live	Idiv	#if defined(__i386__) || defined(__x86_64__)	#if defined(__i386__) || defined(__x86_64__)
-site	src/game/field/field_2.cpp	115	asm	other	live	cltd	cltd idivl	__asm__ volatile("cltd\n\tidivl %%ecx" : "=a"(quot), "=&d"(rem) : "a"(dividend), "c"(divisor) : "cc");
-site	src/game/field/field_2.cpp	283	narrow_call	image_local	live	object	Addr	if (LBattleE6(move_script::At(::bof3::Img(Field_Slots_addr) + 0xC + 0x10 * i)) == Addr(object)) BH_CALL(Field_SlotRelease)(i);
-site	src/game/field/field_2.cpp	366	narrow_call	image_local	live	sprite	Address	battle_sprites::SetLong(rec + 8, Address(sprite));
-site	src/game/field/field_2.cpp	390	narrow_call	image_local	live	sprite	Address	if (static_cast<std::uint32_t>(move_script::Long(move_script::At(::bof3::Img(MoveScript_TintRecords_addr) + 0x8 + i * 12))) == Address(sprite))
-site	src/game/field/field_2.cpp	528	narrow_call	image_local	live	object	Addr	SetL(slot + 0xC, Addr(object));
+site	src/game/field/field_2.cpp	112	width_if	logic	live	Idiv	#if defined(__i386__) || defined(__x86_64__)	#if defined(__i386__) || defined(__x86_64__)
+site	src/game/field/field_2.cpp	113	asm	other	live	cltd	cltd idivl	__asm__ volatile("cltd\n\tidivl %%ecx" : "=a"(quot), "=&d"(rem) : "a"(dividend), "c"(divisor) : "cc");
+site	src/game/field/field_2.cpp	277	narrow_call	image_local	live	object	Addr	if (LBattleE6(move_script::At(::bof3::Img(Field_Slots_addr) + 0xC + 0x10 * i)) == Addr(object)) BH_CALL(Field_SlotRelease)(i);
+site	src/game/field/field_2.cpp	360	narrow_call	image_local	live	sprite	Address	battle_sprites::SetLong(rec + 8, Address(sprite));
+site	src/game/field/field_2.cpp	384	low32	image_local	live	sprite	Low32	if (static_cast<std::uint32_t>(move_script::Long(move_script::At(::bof3::Img(MoveScript_TintRecords_addr) + 0x8 + i * 12))) == Low32(sprite))
+site	src/game/field/field_2.cpp	522	narrow_call	image_local	live	object	Addr	SetL(slot + 0xC, Addr(object));
 site	src/game/field/field_3.cpp	125	low32	helper_def	live	p	Low32	template <typename T> U AddressOf(T* p) { return Low32(p); }
 site	src/game/field/field_3.cpp	133	narrow_call	image	live	Field_DirectionSteps	AddressOf	U DirStepX(unsigned d) { return ULong(move_script::At(AddressOf(Field_DirectionSteps) + d * 8)); }
 site	src/game/field/field_3.cpp	135	narrow_call	image	live	Field_DirectionSteps	AddressOf	U DirStepZ(unsigned d) { return ULong(move_script::At(AddressOf(Field_DirectionSteps) + 4 + d * 8)); }
@@ -3211,30 +3204,30 @@ site	src/game/field/field_event_fuzz.cpp	826	narrow_call	image_local	fuzz	Sprite
 site	src/game/field/field_event_fuzz.cpp	833	narrow_call	object_ours	fuzz	g_zones	Address	SetLong(At(list_at), static_cast<std::int32_t>(Address(g_zones)));
 site	src/game/field/field_frame.cpp	30	low32	helper_def	live	p	Low32	std::uint32_t Address(const volatile void* p) { return Low32(p); }
 site	src/game/field/field_frame.cpp	33	uintptr	-	live	std::uintptr_t	-	template <class To, class From> To Cast(From f) { return reinterpret_cast<To>(reinterpret_cast<std::uintptr_t>(f)); }
-site	src/game/field/field_frame.cpp	129	narrow_call	image	live	Sprite_Current	Address	if (g_log_n < kLog) g_log[g_log_n] = {what, Address(Sprite_Current), a, b};
-site	src/game/field/field_frame.cpp	179	narrow_call	image_local	live	object	Address	template <unsigned Id> void __cdecl StubObject(unsigned char* object) { Record(Id, Address(object)); Disturb(); }
-site	src/game/field/field_frame.cpp	180	narrow_call	image_local	live	object	Address	template <unsigned K> void __cdecl StubHandler(unsigned char* object) { Record(100 + K, Address(object)); Disturb(); }
-site	src/game/field/field_frame.cpp	182	narrow_call	image_local	live	context	Address	Record(20, Address(context));
-site	src/game/field/field_frame.cpp	234	narrow_call	image_local	live	out	Address	Record(32, Address(out));
-site	src/game/field/field_frame.cpp	363	narrow_call	image_local	live	rv::Bytes(Sprite_Objects)	Address	{Address(rv::Bytes(Sprite_Objects)), (Sprite_Objects_count * sizeof(records::SpriteObject))},
-site	src/game/field/field_frame.cpp	364	narrow_call	image_local	live	rv::Bytes(Sprite_ObjectsExtra)	Address	{Address(rv::Bytes(Sprite_ObjectsExtra)), (Sprite_ObjectsExtra_count * sizeof(records::SpriteObject))},
-site	src/game/field/field_frame.cpp	365	narrow_call	image_local	live	rv::Bytes(ObjTrio)	Address	{Address(rv::Bytes(ObjTrio)), (ObjTrio_count * sizeof(records::PartyMember))},
-site	src/game/field/field_frame.cpp	366	narrow_call	image	live	Sprite_OverlayList	Address	{Address(Sprite_OverlayList), 30 * 4},
-site	src/game/field/field_frame.cpp	367	narrow_call	image	live	&Sprite_OverlayListCount	Address	{Address(&Sprite_OverlayListCount), 1},
-site	src/game/field/field_frame.cpp	368	narrow_call	image	live	Sprite_DrawList	Address	{Address(Sprite_DrawList), 40 * 4},
-site	src/game/field/field_frame.cpp	369	narrow_call	image	live	&Sprite_DrawListCount	Address	{Address(&Sprite_DrawListCount), 1},
-site	src/game/field/field_frame.cpp	371	narrow_call	image	live	&Field_ScriptFlags	Address	{Address(&Field_ScriptFlags), 2},
-site	src/game/field/field_frame.cpp	372	narrow_call	image	live	&Field_ScriptFlags2	Address	{Address(&Field_ScriptFlags2), 2},
-site	src/game/field/field_frame.cpp	373	narrow_call	image	live	&Field_MemberCount	Address	{Address(&Field_MemberCount), 1},
-site	src/game/field/field_frame.cpp	374	narrow_call	image	live	&Field_StepCount	Address	{Address(&Field_StepCount), 2},
-site	src/game/field/field_frame.cpp	375	narrow_call	image	live	&Field_StepCountPrev	Address	{Address(&Field_StepCountPrev), 2},
-site	src/game/field/field_frame.cpp	376	narrow_call	image	live	MapView_Origin	Address	{Address(MapView_Origin), 4},
-site	src/game/field/field_frame.cpp	377	narrow_call	image	live	&Draw_OtSlot	Address	{Address(&Draw_OtSlot), 1},
-site	src/game/field/field_frame.cpp	378	narrow_call	image	live	&Draw_SortOnX	Address	{Address(&Draw_SortOnX), 1},
-site	src/game/field/field_frame.cpp	379	narrow_call	image	live	&Draw_PassFlags	Address	{Address(&Draw_PassFlags), 1},
-site	src/game/field/field_frame.cpp	380	narrow_call	object_ours	live	g_records	Address	{Address(g_records), sizeof g_records},
-site	src/game/field/field_frame.cpp	427	narrow_call	object_ours	live	g_records + (Next() % kRecords) * 4	Address	const std::uint32_t record = Address(g_records + (Next() % kRecords) * 4);
-site	src/game/field/field_frame.cpp	528	narrow_call	image_local	live	kHandlerStubs[k]	Address	for (unsigned k = 0; k < 11; ++k) Field_ObjectHandlers[k] = Address(kHandlerStubs[k]);
+site	src/game/field/field_frame.cpp	124	narrow_call	image	live	Sprite_Current	Address	if (g_log_n < kLog) g_log[g_log_n] = {what, Address(Sprite_Current), a, b};
+site	src/game/field/field_frame.cpp	174	narrow_call	image_local	live	object	Address	template <unsigned Id> void __cdecl StubObject(unsigned char* object) { Record(Id, Address(object)); Disturb(); }
+site	src/game/field/field_frame.cpp	175	narrow_call	image_local	live	object	Address	template <unsigned K> void __cdecl StubHandler(unsigned char* object) { Record(100 + K, Address(object)); Disturb(); }
+site	src/game/field/field_frame.cpp	177	narrow_call	image_local	live	context	Address	Record(20, Address(context));
+site	src/game/field/field_frame.cpp	229	narrow_call	image_local	live	out	Address	Record(32, Address(out));
+site	src/game/field/field_frame.cpp	358	narrow_call	image_local	live	rv::Bytes(Sprite_Objects)	Address	{Address(rv::Bytes(Sprite_Objects)), (Sprite_Objects_count * sizeof(records::SpriteObject))},
+site	src/game/field/field_frame.cpp	359	narrow_call	image_local	live	rv::Bytes(Sprite_ObjectsExtra)	Address	{Address(rv::Bytes(Sprite_ObjectsExtra)), (Sprite_ObjectsExtra_count * sizeof(records::SpriteObject))},
+site	src/game/field/field_frame.cpp	360	narrow_call	image_local	live	rv::Bytes(ObjTrio)	Address	{Address(rv::Bytes(ObjTrio)), (ObjTrio_count * sizeof(records::PartyMember))},
+site	src/game/field/field_frame.cpp	361	narrow_call	image	live	Sprite_OverlayList	Address	{Address(Sprite_OverlayList), 30 * 4},
+site	src/game/field/field_frame.cpp	362	narrow_call	image	live	&Sprite_OverlayListCount	Address	{Address(&Sprite_OverlayListCount), 1},
+site	src/game/field/field_frame.cpp	363	narrow_call	image	live	Sprite_DrawList	Address	{Address(Sprite_DrawList), 40 * 4},
+site	src/game/field/field_frame.cpp	364	narrow_call	image	live	&Sprite_DrawListCount	Address	{Address(&Sprite_DrawListCount), 1},
+site	src/game/field/field_frame.cpp	366	narrow_call	image	live	&Field_ScriptFlags	Address	{Address(&Field_ScriptFlags), 2},
+site	src/game/field/field_frame.cpp	367	narrow_call	image	live	&Field_ScriptFlags2	Address	{Address(&Field_ScriptFlags2), 2},
+site	src/game/field/field_frame.cpp	368	narrow_call	image	live	&Field_MemberCount	Address	{Address(&Field_MemberCount), 1},
+site	src/game/field/field_frame.cpp	369	narrow_call	image	live	&Field_StepCount	Address	{Address(&Field_StepCount), 2},
+site	src/game/field/field_frame.cpp	370	narrow_call	image	live	&Field_StepCountPrev	Address	{Address(&Field_StepCountPrev), 2},
+site	src/game/field/field_frame.cpp	371	narrow_call	image	live	MapView_Origin	Address	{Address(MapView_Origin), 4},
+site	src/game/field/field_frame.cpp	372	narrow_call	image	live	&Draw_OtSlot	Address	{Address(&Draw_OtSlot), 1},
+site	src/game/field/field_frame.cpp	373	narrow_call	image	live	&Draw_SortOnX	Address	{Address(&Draw_SortOnX), 1},
+site	src/game/field/field_frame.cpp	374	narrow_call	image	live	&Draw_PassFlags	Address	{Address(&Draw_PassFlags), 1},
+site	src/game/field/field_frame.cpp	375	narrow_call	object_ours	live	g_records	Address	{Address(g_records), sizeof g_records},
+site	src/game/field/field_frame.cpp	422	narrow_call	object_ours	live	g_records + (Next() % kRecords) * 4	Address	const std::uint32_t record = Address(g_records + (Next() % kRecords) * 4);
+site	src/game/field/field_frame.cpp	523	narrow_call	image_local	live	kHandlerStubs[k]	Address	for (unsigned k = 0; k < 11; ++k) Field_ObjectHandlers[k] = Address(kHandlerStubs[k]);
 site	src/game/field/field_hidden_fuzz.cpp	32	narrow	helper_def	fuzz	p	-	std::uint32_t Address(const void* p) { return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/field/field_hidden_fuzz.cpp	32	uintptr	-	fuzz	std::uintptr_t	-	std::uint32_t Address(const void* p) { return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/field/field_hidden_fuzz.cpp	35	narrow_call	image_local	fuzz	p	Address	void SetPtr(unsigned char* at, const void* p) { SetLong(at, static_cast<std::int32_t>(Address(p))); }
@@ -3304,8 +3297,8 @@ site	src/game/field/field_objects.cpp	209	narrow_call	image_local	live	rv::Bytes
 site	src/game/field/field_objects.cpp	265	uintptr	-	live	std::uintptr_t	-	for (unsigned i = 0; i < 256; ++i) g_scripts[i] = BOF3_VALUE_IN_POINTER(reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(0x10000u + i * 0x40u)
 site	src/game/field/field_objects.cpp	265	widen	other	live	0x10000u + i * 0x40u	const unsigned char*	for (unsigned i = 0; i < 256; ++i) g_scripts[i] = BOF3_VALUE_IN_POINTER(reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(0x10000u + i * 0x40u)
 site	src/game/field/field_objects.cpp	278	narrow_call	image_local	live	rv::Bytes(Sprite_ObjectsExtra)	Address	input.active = At(Address(rv::Bytes(Sprite_ObjectsExtra)) + slot * 0xA4 + (slot < 7 ? Next() % 3 : 0));
-site	src/game/field/field_trigger_01.cpp	39	low32	image_local	live	object	Low32	Rest4d_Pointer = Low32(object);
-site	src/game/field/field_trigger_01.cpp	46	low32	image_local	live	object	Low32	Rest4d_Pointer = Low32(object);
+site	src/game/field/field_trigger_01.cpp	37	low32	image_local	live	object	Low32	Rest4d_Pointer = Low32(object);
+site	src/game/field/field_trigger_01.cpp	44	low32	image_local	live	object	Low32	Rest4d_Pointer = Low32(object);
 site	src/game/field/fishing_panel.cpp	62	low32	helper_def	live	p	Low32	U Key(const void* p) { return Low32(p); }
 site	src/game/field/fishing_panel.cpp	66	narrow_call	image_local	live	p	Key	U PtrHi(const unsigned char* p) { return Key(p) & 0xFFFF0000u; }
 site	src/game/field/fishing_panel.cpp	77	narrow_call	image_local	live	table	Key	who, step, entries, (unsigned)Key(table));
@@ -3634,17 +3627,17 @@ site	src/game/field/move_script_ours.cpp	161	narrow_call	image_local	live	object
 site	src/game/field/move_script_ours.cpp	179	narrow_call	image_local	live	p	Rel	Record(50 + I, Rel(p));
 site	src/game/field/move_script_ours.cpp	180	narrow_call	image_local	live	p	Rel	return g_skip[Rel(p) & 0xFFFF];
 site	src/game/field/object_kinds.cpp	33	low32	helper_def	live	p	Low32	std::uint32_t Address(const volatile void* p) { return Low32(p); }
-site	src/game/field/object_kinds.cpp	120	narrow_call	image_local	live	p	Address	return Address(p);
-site	src/game/field/object_kinds.cpp	174	narrow_call	image_local	live	p	Address	void __cdecl StubEventScript(const unsigned char* p) { Record(18, Address(p)); Disturb(); }
-site	src/game/field/object_kinds.cpp	297	narrow_call	image	live	&Field_Request	Address	{Address(&Field_Request), 1},
-site	src/game/field/object_kinds.cpp	298	narrow_call	image	live	&Game_Mode	Address	{Address(&Game_Mode), 2},
-site	src/game/field/object_kinds.cpp	301	narrow_call	image	live	&Field_ScriptFlags	Address	{Address(&Field_ScriptFlags), 2},
-site	src/game/field/object_kinds.cpp	304	narrow_call	image_local	live	rv::Bytes(ObjTrio)	Address	{Address(rv::Bytes(ObjTrio)), 0x100},
-site	src/game/field/object_kinds.cpp	515	low32	func_ours	live	eight[i % 8]	OwnCode	for (unsigned i = 0; i < 256; ++i) g_pace_stubs[i].v = OwnCode(eight[i % 8]);
-site	src/game/field/object_kinds.cpp	536	narrow_call	object_ours	live	g_pace_stubs	Address	for (int i = 0; i < c.n_pace; ++i) Patch32(clones[k], c.pace[i], kPaceTable, Address(g_pace_stubs), c.name);
-site	src/game/field/object_kinds.cpp	539	narrow_call	image_local	live	clones[kFadeOut]	Address	const std::uint32_t moved = Address(clones[kFadeOut]) - kFadeBase.v;
-site	src/game/field/object_kinds.cpp	546	narrow_call	object_ours	live	&g_fade_table[0]	Address	Patch32(clones[kFadeOut], 0xE, 0x65F654, Address(&g_fade_table[0]), " ");
-site	src/game/field/object_kinds.cpp	547	narrow_call	object_ours	live	&g_fade_table[2]	Address	Patch32(clones[kFadeOut], 0x13E, 0x65F65C, Address(&g_fade_table[2]), " ");
+site	src/game/field/object_kinds.cpp	116	narrow_call	image_local	live	p	Address	return Address(p);
+site	src/game/field/object_kinds.cpp	170	narrow_call	image_local	live	p	Address	void __cdecl StubEventScript(const unsigned char* p) { Record(18, Address(p)); Disturb(); }
+site	src/game/field/object_kinds.cpp	293	narrow_call	image	live	&Field_Request	Address	{Address(&Field_Request), 1},
+site	src/game/field/object_kinds.cpp	294	narrow_call	image	live	&Game_Mode	Address	{Address(&Game_Mode), 2},
+site	src/game/field/object_kinds.cpp	297	narrow_call	image	live	&Field_ScriptFlags	Address	{Address(&Field_ScriptFlags), 2},
+site	src/game/field/object_kinds.cpp	300	narrow_call	image_local	live	rv::Bytes(ObjTrio)	Address	{Address(rv::Bytes(ObjTrio)), 0x100},
+site	src/game/field/object_kinds.cpp	511	low32	func_ours	live	eight[i % 8]	OwnCode	for (unsigned i = 0; i < 256; ++i) g_pace_stubs[i].v = OwnCode(eight[i % 8]);
+site	src/game/field/object_kinds.cpp	532	narrow_call	object_ours	live	g_pace_stubs	Address	for (int i = 0; i < c.n_pace; ++i) Patch32(clones[k], c.pace[i], kPaceTable, Address(g_pace_stubs), c.name);
+site	src/game/field/object_kinds.cpp	535	narrow_call	image_local	live	clones[kFadeOut]	Address	const std::uint32_t moved = Address(clones[kFadeOut]) - kFadeBase.v;
+site	src/game/field/object_kinds.cpp	542	narrow_call	object_ours	live	&g_fade_table[0]	Address	Patch32(clones[kFadeOut], 0xE, 0x65F654, Address(&g_fade_table[0]), " ");
+site	src/game/field/object_kinds.cpp	543	narrow_call	object_ours	live	&g_fade_table[2]	Address	Patch32(clones[kFadeOut], 0x13E, 0x65F65C, Address(&g_fade_table[2]), " ");
 site	src/game/field/party_action.cpp	382	low32	helper_def	live	table	Low32	U TableAt(const std::uint32_t* table) { return Low32(table); }
 site	src/game/field/party_action.cpp	674	narrow_call	image_local	live	t	TableAt	#define R1B_TABLE(t) TableAt(t), t##_count
 site	src/game/field/party_action.cpp	706	low32	image_local	live	t.table	Low32	if (Low32(t.table) == table) return t.count;
@@ -3803,8 +3796,8 @@ site	src/game/field/sprite_2.cpp	88	low32	pool	live	draw_pool::Items() + (Gfx_Bu
 site	src/game/field/sprite_2.cpp	170	low32	image_local	live	v	Low32	const std::uint32_t w = Low32(v);
 site	src/game/field/sprite_2.cpp	236	low32	image_local	live	object	Low32	render::interp::TagPrim(Low32(prim), Low32(object));
 site	src/game/field/sprite_2.cpp	236	low32	pool	live	prim	Low32	render::interp::TagPrim(Low32(prim), Low32(object));
-site	src/game/field/sprite_2.cpp	524	low32	pool	live	draw_pool::Items() + (Gfx_BufferIndex + (DrawTable[item] & 0xFFFu) * 2u) * 0x48u	Low32	return Low32(draw_pool::Items() + (Gfx_BufferIndex + (DrawTable[item] & 0xFFFu) * 2u) * 0x48u);
-site	src/game/field/sprite_2.cpp	559	low32	image_local	live	object	Low32	record[0] = Low32(object);
+site	src/game/field/sprite_2.cpp	507	low32	pool	live	draw_pool::Items() + (Gfx_BufferIndex + (DrawTable[item] & 0xFFFu) * 2u) * 0x48u	Low32	return Low32(draw_pool::Items() + (Gfx_BufferIndex + (DrawTable[item] & 0xFFFu) * 2u) * 0x48u);
+site	src/game/field/sprite_2.cpp	542	low32	image_local	live	object	Low32	record[0] = Low32(object);
 site	src/game/field/sprite_anim.cpp	44	low32	image_local	live	v	Low32	const std::uint32_t w = Low32(v);
 site	src/game/field/sprite_draw.cpp	36	low32	image_local	live	v	Low32	const std::uint32_t w = Low32(v);
 site	src/game/field/sprite_draw.cpp	382	width_if	logic	live	SpriteCapture_ClearSlot	#if defined(__i386__)	#if defined(__i386__)
@@ -3838,8 +3831,8 @@ site	src/game/field/sprite_screen.cpp	104	narrow_call	image	live	&Sprite_Overlay
 site	src/game/field/sprite_screen.cpp	105	narrow_call	image	live	MapView_Origin	Address	{Address(MapView_Origin), 4},
 site	src/game/field/sprite_screen.cpp	106	narrow_call	image	live	&Draw_OtSlot	Address	{Address(&Draw_OtSlot), 1},
 site	src/game/field/sprite_screen.cpp	107	narrow_call	image	live	&Draw_SortOnX	Address	{Address(&Draw_SortOnX), 1},
-site	src/game/field/wide_rand.cpp	392	low32	func_ours	live	&OtherStandIn	OwnCode	MapCell_Handlers[i] = OwnCode(&OtherStandIn);
-site	src/game/field/wide_rand.cpp	393	low32	func_ours	live	&RisingStandIn	OwnCode	MapCell_Handlers[kRising] = OwnCode(&RisingStandIn);
+site	src/game/field/wide_rand.cpp	390	low32	func_ours	live	&OtherStandIn	OwnCode	MapCell_Handlers[i] = OwnCode(&OtherStandIn);
+site	src/game/field/wide_rand.cpp	391	low32	func_ours	live	&RisingStandIn	OwnCode	MapCell_Handlers[kRising] = OwnCode(&RisingStandIn);
 site	src/game/field/wide_staging.cpp	42	low32	helper_def	live	p	Low32	std::uint32_t Address(const void* p) { return Low32(p); }
 site	src/game/field/wide_staging.cpp	329	fmt_place	narrowed	live	Address(oldest->context)	%08X	bof3::Log("DIV-0122 the live table is full: an entry from frame %u (context %08X) dropped", oldest->frame,
 site	src/game/field/wide_staging.cpp	330	narrow_call	image_local	live	oldest->context	Address	Address(oldest->context));
@@ -4256,7 +4249,6 @@ site	src/game/magic/magic_s01_fuzz.cpp	205	uintptr	-	fuzz	std::uintptr_t	-	auto*
 site	src/game/magic/magic_s01_fuzz.cpp	205	widen	param	fuzz	a[3 + i]	float*	auto* out = reinterpret_cast<float*>(static_cast<std::uintptr_t>(a[3 + i]));
 site	src/game/magic/magic_s01_fuzz.cpp	351	narrow	pool	fuzz	g_prims	-	g_regions[1].at = static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(g_prims));
 site	src/game/magic/magic_s01_fuzz.cpp	351	uintptr	-	fuzz	std::uintptr_t	-	g_regions[1].at = static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(g_prims));
-site	src/game/magic/magic_s02.cpp	90	low32	helper_def	live	p	Low32	std::uint32_t Key(const void* p) { return Low32(p); }
 site	src/game/magic/magic_s02_fuzz.cpp	217	narrow	helper_def	fuzz	p	-	std::uint32_t Key(const void* p) { return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/magic/magic_s02_fuzz.cpp	217	uintptr	-	fuzz	std::uintptr_t	-	std::uint32_t Key(const void* p) { return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/magic/magic_s02_fuzz.cpp	218	narrow_call	func_ours	fuzz	reinterpret_cast<const void*>(f)	Key	template <typename F> std::uint32_t KeyOf(F f) { return Key(reinterpret_cast<const void*>(f)); }
@@ -4531,7 +4523,6 @@ site	src/game/magic/magic_s19_fuzz.cpp	345	narrow_call	pool	fuzz	prim	Key	mh::Re
 site	src/game/magic/magic_s19_fuzz.cpp	358	narrow_call	image_local	fuzz	sprite	Key	mh::Record(bof3::addr::Sprite_SetTint, Key(sprite), r | (g << 8) | (b << 16), a);
 site	src/game/magic/magic_s19_fuzz.cpp	383	narrow_call	image_local	fuzz	cur	Key	mh::Record(A, Key(cur), static_cast<std::uint32_t>(move_script::Long(mh::Mem(BattleE2_Owner_addr))), cur[1] | (cur[2] << 8));
 site	src/game/magic/magic_s19_fuzz.cpp	627	narrow_call	pool	fuzz	g_prims	Key	g_regions[sizeof kRegions / sizeof kRegions[0] - 1].at = Key(g_prims);
-site	src/game/magic/magic_s20.cpp	98	low32	image_local	live	p	Low32	return static_cast<std::int32_t>(Low32(p));
 site	src/game/magic/magic_s20_fuzz.cpp	170	narrow	func_ours	fuzz	reinterpret_cast<const void*>(f)	-	return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(reinterpret_cast<const void*>(f)));
 site	src/game/magic/magic_s20_fuzz.cpp	170	uintptr	-	fuzz	std::uintptr_t	-	return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(reinterpret_cast<const void*>(f)));
 site	src/game/magic/magic_s20_fuzz.cpp	286	narrow	object_ours	fuzz	g_packet	-	{static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(g_packet)), sizeof g_packet},
@@ -5077,7 +5068,6 @@ site	src/game/menu/menu_lists_fuzz.cpp	525	narrow_call	image_local	fuzz	r	Addres
 site	src/game/menu/menu_verbs.cpp	109	fmt_place	word	live	(unsigned)(t.slots + i * t.room)	%08X	bof3::Fatal("%s: pointer %u holds 0x%08X, expected 0x%08X", t.what, (unsigned)i, (unsigned)*entry,
 site	src/game/menu/menu_verbs.cpp	109	fmt_place	word	live	(unsigned)*entry	%08X	bof3::Fatal("%s: pointer %u holds 0x%08X, expected 0x%08X", t.what, (unsigned)i, (unsigned)*entry,
 site	src/game/menu/menu_verbs.cpp	141	low32	func_ours	live	&MenuVerbs_DrawLabel	OwnCode	g_label_call = OwnCode(&MenuVerbs_DrawLabel);
-site	src/game/menu/menu_windows.cpp	67	low32	helper_def	live	p	Low32	std::uint32_t Addr(const void* p) { return Low32(p); }
 site	src/game/menu/menu_windows_fuzz.cpp	46	asm	cw	fuzz	fnstcw %0	fnstcw	__asm__("fnstcw %0" : "=m"(cw));
 site	src/game/menu/menu_windows_fuzz.cpp	49	asm	cw	fuzz	fldcw %0	fldcw	void SetControlWord(unsigned short cw) { __asm__("fldcw %0" : : "m"(cw)); }
 site	src/game/menu/menu_windows_fuzz.cpp	51	narrow	helper_def	fuzz	p	-	std::uint32_t Address(const void* p) { return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)); }
@@ -5172,7 +5162,7 @@ site	src/game/minigame/shisu.cpp	133	low32	image_local	live	v	Low32	const std::u
 site	src/game/minigame/shisu.cpp	147	narrow_call	image_local	live	table	Key	who, byte, index, entries, (unsigned)Key(table));
 site	src/game/move_script_bytes.h	51	low32	func_ours	live	code	Low32	const std::uint32_t moved = Low32(code) - base;
 site	src/game/msgbox_callees.h	147	low32	image_local	live	p	Low32	SetL(address, Low32(p));
-site	src/game/platform/battle_draw.cpp	162	low32	func_ours	live	&ListTitle_DrawAt	OwnCode	if (a) g_title_site_draw = OwnCode(&ListTitle_DrawAt);
+site	src/game/platform/battle_draw.cpp	151	low32	func_ours	live	&ListTitle_DrawAt	OwnCode	if (a) g_title_site_draw = OwnCode(&ListTitle_DrawAt);
 site	src/game/platform/battle_draw_fuzz.cpp	42	uintptr	-	fuzz	std::uintptr_t	-	unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
 site	src/game/platform/battle_draw_fuzz.cpp	42	widen	param	fuzz	address	unsigned char*	unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
 site	src/game/platform/battle_draw_fuzz.cpp	43	narrow	helper_def	fuzz	p	-	U Addr(const void* p) { return static_cast<U>(reinterpret_cast<std::uintptr_t>(p)); }
@@ -5189,7 +5179,7 @@ site	src/game/platform/battle_draw_fuzz.cpp	584	narrow_call	object_ours	fuzz	g_p
 site	src/game/platform/battle_draw_fuzz.cpp	625	narrow_call	object_ours	fuzz	g_list	Addr	{Addr(g_window), sizeof g_window}, {Addr(g_list), sizeof g_list}, {Config_WindowColour_addr, 1}, {BattleActorCopies_ItemActor_addr, 1},
 site	src/game/platform/battle_draw_fuzz.cpp	625	narrow_call	object_ours	fuzz	g_window	Addr	{Addr(g_window), sizeof g_window}, {Addr(g_list), sizeof g_list}, {Config_WindowColour_addr, 1}, {BattleActorCopies_ItemActor_addr, 1},
 site	src/game/platform/cell.cpp	19	low32	helper_def	live	p	Low32	U Addr(const void* p) { return Low32(p); }
-site	src/game/platform/cell.cpp	73	narrow_call	image_local	live	src	Addr	U s = Addr(src);
+site	src/game/platform/cell.cpp	64	narrow_call	image_local	live	src	Addr	U s = Addr(src);
 site	src/game/platform/d3d.cpp	538	low32	helper_def	live	p	Low32	U Addr(const void* p) { return Low32(p); }
 site	src/game/platform/d3d.cpp	607	narrow_call	image_local	live	desc	Addr	return reinterpret_cast<Com5>(Method(surface, 0x64))(surface, 0, Addr(desc), 1, 0);
 site	src/game/platform/d3d.cpp	691	low32	image_local	live	p	Low32	void PutPtr(U address, const void* p) { PutLongDisplaySetup(address, Low32(p)); }
@@ -5268,11 +5258,11 @@ site	src/game/platform/dat_cache.cpp	72	long	l	live	long	-	const long long size 
 site	src/game/platform/dat_cache.cpp	74	long	l	live	long	-	long long off = 0;
 site	src/game/platform/dat_cache.cpp	80	long	l	live	long	-	if (n == cap || off + static_cast<long long>(sizeof c) > size ||
 site	src/game/platform/dat_cache.cpp	84	long	l	live	long	-	off += static_cast<long long>(sizeof c) + c.size;
-site	src/game/platform/dat_cache.cpp	428	long	l	live	long	-	const long long size = static_cast<long long>(h.tellg());
-site	src/game/platform/dat_cache.cpp	428	long	l	live	long	-	const long long size = static_cast<long long>(h.tellg());
-site	src/game/platform/dat_cache.cpp	429	long	l	live	long	-	constexpr long long kManifestMax = 64ll << 20;
-site	src/game/platform/dat_cache.cpp	434	long	l	live	long	-	const long long got = static_cast<long long>(h.gcount());
-site	src/game/platform/dat_cache.cpp	434	long	l	live	long	-	const long long got = static_cast<long long>(h.gcount());
+site	src/game/platform/dat_cache.cpp	427	long	l	live	long	-	const long long size = static_cast<long long>(h.tellg());
+site	src/game/platform/dat_cache.cpp	427	long	l	live	long	-	const long long size = static_cast<long long>(h.tellg());
+site	src/game/platform/dat_cache.cpp	428	long	l	live	long	-	constexpr long long kManifestMax = 64ll << 20;
+site	src/game/platform/dat_cache.cpp	433	long	l	live	long	-	const long long got = static_cast<long long>(h.gcount());
+site	src/game/platform/dat_cache.cpp	433	long	l	live	long	-	const long long got = static_cast<long long>(h.gcount());
 site	src/game/platform/ddraw_fuzz.cpp	238	narrow	image_local	fuzz	out	-	static_cast<U>(reinterpret_cast<std::uintptr_t>(out)));
 site	src/game/platform/ddraw_fuzz.cpp	238	uintptr	-	fuzz	std::uintptr_t	-	static_cast<U>(reinterpret_cast<std::uintptr_t>(out)));
 site	src/game/platform/ddraw_fuzz.cpp	355	narrow	image_local	fuzz	p	-	FillDesc(*s, d, static_cast<U>(reinterpret_cast<std::uintptr_t>(p)));
@@ -5374,18 +5364,18 @@ site	src/game/platform/gte_fuzz.cpp	80	asm	cw	fuzz	fldcw %0	fldcw	void SetContro
 site	src/game/platform/gte_fuzz.cpp	114	fmt_place	word	fuzz	Bits(x)	%08X	bof3::Log("shadow gte_ratan2 MISMATCH: Math_Ratan2(%08X, %08X) cw %04X (%s): %d / %d, cw after %04X / %04X",
 site	src/game/platform/gte_fuzz.cpp	114	fmt_place	word	fuzz	Bits(y)	%08X	bof3::Log("shadow gte_ratan2 MISMATCH: Math_Ratan2(%08X, %08X) cw %04X (%s): %d / %d, cw after %04X / %04X",
 site	src/game/platform/magic_080.cpp	133	low32	helper_def	live	p	Low32	U Addr(const volatile void* p) { return Low32(p); }
-site	src/game/platform/magic_080.cpp	766	uintptr	-	live	std::uintptr_t	-	Game_HInstance.SetValue(BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::ImageBase()))));
-site	src/game/platform/magic_080.cpp	766	widen	other	live	::bof3::ImageBase()	void*	Game_HInstance.SetValue(BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::ImageBase()))));
-site	src/game/platform/magic_080.cpp	821	long	l	live	long	-	long long draw_ticks = 0, logic_ticks = 0;
-site	src/game/platform/magic_080.cpp	1130	naked	-	live	Cfg_Load	-	extern " " __attribute__((naked)) void __cdecl Cfg_Load(void) {
-site	src/game/platform/magic_080.cpp	1131	width_if	asm_pair	live	Cfg_Load	#if defined(__i386__)	#if defined(__i386__)
-site	src/game/platform/magic_080.cpp	1132	asm	stack	live	subl $0x3C, %esp	call leal pushl subl	asm("subl $0x3C, %esp\n\t"
-site	src/game/platform/magic_080.cpp	1144	asm	stack	live	subq $0x68, %rsp	call leaq subq	asm("subq $0x68, %rsp\n\t"
-site	src/game/platform/magic_080.cpp	1150	asm	other	live	(empty)	-	asm(BOF3_A64_CFG_FRAME(Shell_CfgLoadFrame)); // game/register_entry_aarch64.h: the frame at sp, lr at frame + 0x48
-site	src/game/platform/magic_080.cpp	1209	low32	image_local	live	pool	Low32	render::interp::ForgetPrims(Low32(pool), Low32(pool) + 0x10000u);
-site	src/game/platform/magic_080.cpp	1209	low32	image_local	live	pool	Low32	render::interp::ForgetPrims(Low32(pool), Low32(pool) + 0x10000u);
-site	src/game/platform/magic_080.cpp	1221	low32	image_local	live	node	Low32	node[1] = Low32(node);
-site	src/game/platform/magic_080.cpp	1238	narrow_call	image	live	Gfx_CurrentEnv	Addr	const U block = Addr(Gfx_CurrentEnv);
+site	src/game/platform/magic_080.cpp	764	uintptr	-	live	std::uintptr_t	-	Game_HInstance.SetValue(BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::ImageBase()))));
+site	src/game/platform/magic_080.cpp	764	widen	other	live	::bof3::ImageBase()	void*	Game_HInstance.SetValue(BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::ImageBase()))));
+site	src/game/platform/magic_080.cpp	819	long	l	live	long	-	long long draw_ticks = 0, logic_ticks = 0;
+site	src/game/platform/magic_080.cpp	1128	naked	-	live	Cfg_Load	-	extern " " __attribute__((naked)) void __cdecl Cfg_Load(void) {
+site	src/game/platform/magic_080.cpp	1129	width_if	asm_pair	live	Cfg_Load	#if defined(__i386__)	#if defined(__i386__)
+site	src/game/platform/magic_080.cpp	1130	asm	stack	live	subl $0x3C, %esp	call leal pushl subl	asm("subl $0x3C, %esp\n\t"
+site	src/game/platform/magic_080.cpp	1142	asm	stack	live	subq $0x68, %rsp	call leaq subq	asm("subq $0x68, %rsp\n\t"
+site	src/game/platform/magic_080.cpp	1148	asm	other	live	(empty)	-	asm(BOF3_A64_CFG_FRAME(Shell_CfgLoadFrame)); // game/register_entry_aarch64.h: the frame at sp, lr at frame + 0x48
+site	src/game/platform/magic_080.cpp	1207	low32	image_local	live	pool	Low32	render::interp::ForgetPrims(Low32(pool), Low32(pool) + 0x10000u);
+site	src/game/platform/magic_080.cpp	1207	low32	image_local	live	pool	Low32	render::interp::ForgetPrims(Low32(pool), Low32(pool) + 0x10000u);
+site	src/game/platform/magic_080.cpp	1219	low32	image_local	live	node	Low32	node[1] = Low32(node);
+site	src/game/platform/magic_080.cpp	1236	narrow_call	image	live	Gfx_CurrentEnv	Addr	const U block = Addr(Gfx_CurrentEnv);
 site	src/game/platform/music.cpp	123	low32	helper_def	live	p	Low32	std::uint32_t Address(const volatile void* p) { return Low32(p); }
 site	src/game/platform/music.cpp	172	narrow_call	image	live	Music_Decoder	Address	decoder = sound::Address(Music_Decoder);
 site	src/game/platform/music.cpp	183	narrow_call	image	live	Music_Decoder	Address	std::uint32_t decoder = sound::Address(Music_Decoder);
@@ -5658,7 +5648,6 @@ site	src/game/platform/sound_ours.cpp	1861	ptr_overlay	image_local	live	FakeCrea
 site	src/game/platform/sound_ours.cpp	1881	narrow_call	crt	live	stream	Address	SaveMenu_StreamData = Address(stream);
 site	src/game/platform/sound_ours.cpp	1883	ptr_overlay	crt	live	FakeCreate(static_cast<const unsigned char*>(stream))	FakeBuf	FakeBuf* const voice_buffer = static_cast<FakeBuf*>(FakeCreate(static_cast<const unsigned char*>(stream)));
 site	src/game/platform/sound_ours.cpp	1954	ptr_overlay	image	live	SndStream_Buffer	FakeBuf	FakeBuf* const v = static_cast<FakeBuf*>(SndStream_Buffer);
-site	src/game/platform/sound_rest.cpp	36	low32	helper_def	live	p	Low32	std::uint32_t Address(const volatile void* p) { return Low32(p); }
 site	src/game/platform/sound_rest_fuzz.cpp	21	asm_alias	underscore	fuzz	_Sound_PauseAll	-	extern "C" int __cdecl Sound_PauseAllEax(void) __asm__("_Sound_PauseAll");
 site	src/game/platform/sound_rest_fuzz.cpp	26	asm	stack	fuzz	_SoundRestFuzz_Call:	addl call movl pushl ret	__asm__(
 site	src/game/platform/sound_rest_fuzz.cpp	26	asm_symbol	underscore	fuzz	_SoundRestFuzz_Call	_SoundRestFuzz_Call:	__asm__(
@@ -5689,31 +5678,31 @@ site	src/game/platform/sound_rest_fuzz.cpp	337	narrow_call	image_local	fuzz	AnyB
 site	src/game/platform/sound_rest_fuzz.cpp	353	narrow_call	unread	fuzz	Maybe(AnyBuffer(Next()), 5)	Address	x.a[0] = Address(Maybe(AnyBuffer(Next()), 5));
 site	src/game/platform/sound_rest_fuzz.cpp	369	fmt_place	word	fuzz	ours.result	%08X	bof3::Log("shadow sound_rest self-test MISMATCH: round %u, %s, result %08X / %08X, log %u / %u", round, kClones[k].name,
 site	src/game/platform/sound_rest_fuzz.cpp	369	fmt_place	word	fuzz	theirs.result	%08X	bof3::Log("shadow sound_rest self-test MISMATCH: round %u, %s, result %08X / %08X, log %u / %u", round, kClones[k].name,
-site	src/game/platform/sound_sp.cpp	504	low32	helper_def	live	q	Low32	std::uint32_t Addr(const void* q) { return Low32(q); }
-site	src/game/platform/sound_sp.cpp	543	narrow_call	object_ours	live	&g_fb[0]	Addr	SetDw(bank + sound::kVoices + 2 * 8 + 4, Addr(&g_fb[0]));
-site	src/game/platform/sound_sp.cpp	544	narrow_call	object_ours	live	&g_fb[1]	Addr	SetDw(bank + sound::kVoices + 3 * 8 + 4, Addr(&g_fb[1]));
-site	src/game/platform/sound_sp.cpp	545	narrow_call	object_ours	live	&g_fb[3]	Addr	SetDw(bank + sound::kVoices + 4 * 8 + 4, Addr(&g_fb[3]));
-site	src/game/platform/sound_sp.cpp	546	narrow_call	image_local	live	bank	Addr	p = {Addr(bank), Addr(&world.current), Addr(&world.flags2), Addr(&world.mono), Addr(&world.gate),
-site	src/game/platform/sound_sp.cpp	546	narrow_call	object_ours	live	&world.current	Addr	p = {Addr(bank), Addr(&world.current), Addr(&world.flags2), Addr(&world.mono), Addr(&world.gate),
-site	src/game/platform/sound_sp.cpp	546	narrow_call	object_ours	live	&world.flags2	Addr	p = {Addr(bank), Addr(&world.current), Addr(&world.flags2), Addr(&world.mono), Addr(&world.gate),
-site	src/game/platform/sound_sp.cpp	546	narrow_call	object_ours	live	&world.gate	Addr	p = {Addr(bank), Addr(&world.current), Addr(&world.flags2), Addr(&world.mono), Addr(&world.gate),
-site	src/game/platform/sound_sp.cpp	546	narrow_call	object_ours	live	&world.mono	Addr	p = {Addr(bank), Addr(&world.current), Addr(&world.flags2), Addr(&world.mono), Addr(&world.gate),
-site	src/game/platform/sound_sp.cpp	547	narrow_call	image_local	live	world.leader	Addr	Addr(&world.kind2_x), Addr(&world.kind2_z), Addr(world.objects), Addr(world.leader), Addr(&world.track),
-site	src/game/platform/sound_sp.cpp	547	narrow_call	image_local	live	world.objects	Addr	Addr(&world.kind2_x), Addr(&world.kind2_z), Addr(world.objects), Addr(world.leader), Addr(&world.track),
-site	src/game/platform/sound_sp.cpp	547	narrow_call	object_ours	live	&world.kind2_x	Addr	Addr(&world.kind2_x), Addr(&world.kind2_z), Addr(world.objects), Addr(world.leader), Addr(&world.track),
-site	src/game/platform/sound_sp.cpp	547	narrow_call	object_ours	live	&world.kind2_z	Addr	Addr(&world.kind2_x), Addr(&world.kind2_z), Addr(world.objects), Addr(world.leader), Addr(&world.track),
-site	src/game/platform/sound_sp.cpp	547	narrow_call	object_ours	live	&world.track	Addr	Addr(&world.kind2_x), Addr(&world.kind2_z), Addr(world.objects), Addr(world.leader), Addr(&world.track),
-site	src/game/platform/sound_sp.cpp	548	narrow_call	object_ours	live	&world.file	Addr	Addr(&world.loaded), Addr(&world.file), Addr(&world.file_size), Addr(&world.file_loops), Addr(&world.volume),
-site	src/game/platform/sound_sp.cpp	548	narrow_call	object_ours	live	&world.file_loops	Addr	Addr(&world.loaded), Addr(&world.file), Addr(&world.file_size), Addr(&world.file_loops), Addr(&world.volume),
-site	src/game/platform/sound_sp.cpp	548	narrow_call	object_ours	live	&world.file_size	Addr	Addr(&world.loaded), Addr(&world.file), Addr(&world.file_size), Addr(&world.file_loops), Addr(&world.volume),
-site	src/game/platform/sound_sp.cpp	548	narrow_call	object_ours	live	&world.loaded	Addr	Addr(&world.loaded), Addr(&world.file), Addr(&world.file_size), Addr(&world.file_loops), Addr(&world.volume),
-site	src/game/platform/sound_sp.cpp	548	narrow_call	object_ours	live	&world.volume	Addr	Addr(&world.loaded), Addr(&world.file), Addr(&world.file_size), Addr(&world.file_loops), Addr(&world.volume),
-site	src/game/platform/sound_sp.cpp	549	narrow_call	object_ours	live	&world.fade_count	Addr	Addr(&world.fade_count), Addr(&world.fade_stops)};
-site	src/game/platform/sound_sp.cpp	549	narrow_call	object_ours	live	&world.fade_stops	Addr	Addr(&world.fade_count), Addr(&world.fade_stops)};
-site	src/game/platform/sound_sp.cpp	589	narrow_call	image_local	live	world.sprite	Addr	world.current = Addr(world.sprite);
-site	src/game/platform/sound_sp.cpp	598	narrow_call	image_local	live	world.other	Addr	world.current = Addr(world.other);
-site	src/game/platform/sound_sp.cpp	602	narrow_call	image_local	live	world.sprite	Addr	world.current = Addr(world.sprite);
-site	src/game/platform/sound_sp.cpp	612	narrow_call	image_local	live	world.sprite	Addr	world.current = Addr(world.sprite);
+site	src/game/platform/sound_sp.cpp	503	low32	helper_def	live	q	Low32	std::uint32_t Addr(const void* q) { return Low32(q); }
+site	src/game/platform/sound_sp.cpp	541	narrow_call	object_ours	live	&g_fb[0]	Addr	SetDw(bank + sound::kVoices + 2 * 8 + 4, Addr(&g_fb[0]));
+site	src/game/platform/sound_sp.cpp	542	narrow_call	object_ours	live	&g_fb[1]	Addr	SetDw(bank + sound::kVoices + 3 * 8 + 4, Addr(&g_fb[1]));
+site	src/game/platform/sound_sp.cpp	543	narrow_call	object_ours	live	&g_fb[3]	Addr	SetDw(bank + sound::kVoices + 4 * 8 + 4, Addr(&g_fb[3]));
+site	src/game/platform/sound_sp.cpp	544	narrow_call	image_local	live	bank	Addr	p = {Addr(bank), Addr(&world.current), Addr(&world.flags2), Addr(&world.mono), Addr(&world.gate),
+site	src/game/platform/sound_sp.cpp	544	narrow_call	object_ours	live	&world.current	Addr	p = {Addr(bank), Addr(&world.current), Addr(&world.flags2), Addr(&world.mono), Addr(&world.gate),
+site	src/game/platform/sound_sp.cpp	544	narrow_call	object_ours	live	&world.flags2	Addr	p = {Addr(bank), Addr(&world.current), Addr(&world.flags2), Addr(&world.mono), Addr(&world.gate),
+site	src/game/platform/sound_sp.cpp	544	narrow_call	object_ours	live	&world.gate	Addr	p = {Addr(bank), Addr(&world.current), Addr(&world.flags2), Addr(&world.mono), Addr(&world.gate),
+site	src/game/platform/sound_sp.cpp	544	narrow_call	object_ours	live	&world.mono	Addr	p = {Addr(bank), Addr(&world.current), Addr(&world.flags2), Addr(&world.mono), Addr(&world.gate),
+site	src/game/platform/sound_sp.cpp	545	narrow_call	image_local	live	world.leader	Addr	Addr(&world.kind2_x), Addr(&world.kind2_z), Addr(world.objects), Addr(world.leader), Addr(&world.track),
+site	src/game/platform/sound_sp.cpp	545	narrow_call	image_local	live	world.objects	Addr	Addr(&world.kind2_x), Addr(&world.kind2_z), Addr(world.objects), Addr(world.leader), Addr(&world.track),
+site	src/game/platform/sound_sp.cpp	545	narrow_call	object_ours	live	&world.kind2_x	Addr	Addr(&world.kind2_x), Addr(&world.kind2_z), Addr(world.objects), Addr(world.leader), Addr(&world.track),
+site	src/game/platform/sound_sp.cpp	545	narrow_call	object_ours	live	&world.kind2_z	Addr	Addr(&world.kind2_x), Addr(&world.kind2_z), Addr(world.objects), Addr(world.leader), Addr(&world.track),
+site	src/game/platform/sound_sp.cpp	545	narrow_call	object_ours	live	&world.track	Addr	Addr(&world.kind2_x), Addr(&world.kind2_z), Addr(world.objects), Addr(world.leader), Addr(&world.track),
+site	src/game/platform/sound_sp.cpp	546	narrow_call	object_ours	live	&world.file	Addr	Addr(&world.loaded), Addr(&world.file), Addr(&world.file_size), Addr(&world.file_loops), Addr(&world.volume),
+site	src/game/platform/sound_sp.cpp	546	narrow_call	object_ours	live	&world.file_loops	Addr	Addr(&world.loaded), Addr(&world.file), Addr(&world.file_size), Addr(&world.file_loops), Addr(&world.volume),
+site	src/game/platform/sound_sp.cpp	546	narrow_call	object_ours	live	&world.file_size	Addr	Addr(&world.loaded), Addr(&world.file), Addr(&world.file_size), Addr(&world.file_loops), Addr(&world.volume),
+site	src/game/platform/sound_sp.cpp	546	narrow_call	object_ours	live	&world.loaded	Addr	Addr(&world.loaded), Addr(&world.file), Addr(&world.file_size), Addr(&world.file_loops), Addr(&world.volume),
+site	src/game/platform/sound_sp.cpp	546	narrow_call	object_ours	live	&world.volume	Addr	Addr(&world.loaded), Addr(&world.file), Addr(&world.file_size), Addr(&world.file_loops), Addr(&world.volume),
+site	src/game/platform/sound_sp.cpp	547	narrow_call	object_ours	live	&world.fade_count	Addr	Addr(&world.fade_count), Addr(&world.fade_stops)};
+site	src/game/platform/sound_sp.cpp	547	narrow_call	object_ours	live	&world.fade_stops	Addr	Addr(&world.fade_count), Addr(&world.fade_stops)};
+site	src/game/platform/sound_sp.cpp	587	narrow_call	image_local	live	world.sprite	Addr	world.current = Addr(world.sprite);
+site	src/game/platform/sound_sp.cpp	596	narrow_call	image_local	live	world.other	Addr	world.current = Addr(world.other);
+site	src/game/platform/sound_sp.cpp	600	narrow_call	image_local	live	world.sprite	Addr	world.current = Addr(world.sprite);
+site	src/game/platform/sound_sp.cpp	610	narrow_call	image_local	live	world.sprite	Addr	world.current = Addr(world.sprite);
 site	src/game/platform/sound_x87_fuzz.cpp	37	asm_alias	underscore	fuzz	_Music_FadeOutStop	-	extern "C" int __cdecl Music_FadeOutStopEax(int frames) __asm__("_Music_FadeOutStop");
 site	src/game/platform/sound_x87_fuzz.cpp	38	asm_alias	underscore	fuzz	_Music_FadeIn	-	extern "C" int __cdecl Music_FadeInEax(int frames) __asm__("_Music_FadeIn");
 site	src/game/platform/sound_x87_fuzz.cpp	39	asm_alias	underscore	fuzz	_Music_FadeOut	-	extern "C" int __cdecl Music_FadeOutEax(int frames) __asm__("_Music_FadeOut");
@@ -5791,12 +5780,12 @@ site	src/game/platform/widescreen.cpp	271	long	l	live	long	-	else d = e.aD + sta
 site	src/game/platform/widescreen.cpp	556	low32	unread	live	&Ranges()[s.which]	Low32	const U ours = Low32(&Ranges()[s.which]);
 site	src/game/platform/widescreen.cpp	657	long	l	live	long	-	unsigned long long frames_run = 0;
 site	src/game/platform/widescreen.cpp	677	low32	image_local	live	rec	Low32	*current = Low32(rec);
-site	src/game/platform/win_main.cpp	150	fmt_place	word	live	code	%08X	bof3::Log("exittrace ExitProcess(0x%08X)", code);
-site	src/game/platform/win_main.cpp	162	uintptr	-	live	std::uintptr_t	-	void TracedBreak(const char* what, std::uintptr_t ip, std::uintptr_t sp, std::uint32_t flags) {
-site	src/game/platform/win_main.cpp	162	uintptr	-	live	std::uintptr_t	-	void TracedBreak(const char* what, std::uintptr_t ip, std::uintptr_t sp, std::uint32_t flags) {
-site	src/game/platform/win_main.cpp	166	fmt_place	word	live	flags	%08X	bof3::Log("exittrace %s at 0x%s, esp 0x%s, eflags 0x%08X, thread %u, passed on by every handler",
-site	src/game/platform/win_main.cpp	197	fmt_place	pointer	live	::bof3::VaOf(slot)	%08X	if (!bof3::os::MemProtect(at, 4, bof3::os::Prot::ReadWrite, &old)) bof3::Fatal("exittrace: MemProtect of the import slot 0x%08X failed", ::bof3::VaOf(slot));
-site	src/game/platform/win_main.cpp	198	low32	func_ours	live	ours	OwnCode	word = OwnCode(ours);
+site	src/game/platform/win_main.cpp	147	fmt_place	word	live	code	%08X	bof3::Log("exittrace ExitProcess(0x%08X)", code);
+site	src/game/platform/win_main.cpp	159	uintptr	-	live	std::uintptr_t	-	void TracedBreak(const char* what, std::uintptr_t ip, std::uintptr_t sp, std::uint32_t flags) {
+site	src/game/platform/win_main.cpp	159	uintptr	-	live	std::uintptr_t	-	void TracedBreak(const char* what, std::uintptr_t ip, std::uintptr_t sp, std::uint32_t flags) {
+site	src/game/platform/win_main.cpp	163	fmt_place	word	live	flags	%08X	bof3::Log("exittrace %s at 0x%s, esp 0x%s, eflags 0x%08X, thread %u, passed on by every handler",
+site	src/game/platform/win_main.cpp	193	fmt_place	pointer	live	::bof3::VaOf(slot)	%08X	if (!bof3::os::MemProtect(at, 4, bof3::os::Prot::ReadWrite, &old)) bof3::Fatal("exittrace: MemProtect of the import slot 0x%08X failed", ::bof3::VaOf(slot));
+site	src/game/platform/win_main.cpp	194	low32	func_ours	live	ours	OwnCode	word = OwnCode(ours);
 site	src/game/platform/x87_convert.cpp	25	width_if	logic	live	-	#if defined(__i386__)	#if defined(__i386__)
 site	src/game/platform/x87_convert.cpp	210	width_if	logic	live	RunSelfTest	#if defined(__i386__)	#if defined(__i386__)
 site	src/game/platform/x87_convert_fuzz.cpp	28	asm	x87	fuzz	fnstcw %[saved]	fistps fldcw fldl fnstcw	__asm__ volatile("fnstcw %[saved]\n\tfldcw %[cw]\n\tfldl %[v]\n\tfistps %[out]\n\tfldcw %[saved]"
@@ -5852,8 +5841,8 @@ site	src/game/scenario/linked_object.cpp	63	narrow_call	image_local	live	rv::Byt
 site	src/game/scenario/linked_object.cpp	71	narrow_call	image_local	live	rv::Bytes(Effect_Objects)	Addr	static_cast<unsigned>(Addr(rv::Bytes(Effect_Objects)) + index * kEffectStride));
 site	src/game/scenario/linked_object.cpp	114	low32	image	live	Field_ActiveMember.Native()	Low32	const auto offset = static_cast<std::int32_t>(Low32(Field_ActiveMember.Native()) -
 site	src/game/scenario/linked_object.cpp	115	narrow_call	image_local	live	rv::Bytes(Sprite_Objects)	Addr	Addr(rv::Bytes(Sprite_Objects)));
-site	src/game/scenario/linked_object.cpp	229	narrow_call	image	live	Area_ObjectFallbacks	Addr	index, Area_ObjectFallbacks_count, static_cast<unsigned>(Addr(Area_ObjectFallbacks) + 4 * index));
-site	src/game/scenario/linked_object.cpp	335	narrow_call	image	live	LinkedObjectD_Amounts	Addr	LinkedObjectD_Amounts_count, static_cast<unsigned>(Addr(LinkedObjectD_Amounts) + state));
+site	src/game/scenario/linked_object.cpp	225	narrow_call	image	live	Area_ObjectFallbacks	Addr	index, Area_ObjectFallbacks_count, static_cast<unsigned>(Addr(Area_ObjectFallbacks) + 4 * index));
+site	src/game/scenario/linked_object.cpp	331	narrow_call	image	live	LinkedObjectD_Amounts	Addr	LinkedObjectD_Amounts_count, static_cast<unsigned>(Addr(LinkedObjectD_Amounts) + state));
 site	src/game/scenario/rest_2a_fuzz.cpp	42	narrow	helper_def	fuzz	p	-	U Key(const void* p) { return static_cast<U>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/scenario/rest_2a_fuzz.cpp	42	uintptr	-	fuzz	std::uintptr_t	-	U Key(const void* p) { return static_cast<U>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/scenario/rest_2a_fuzz.cpp	43	narrow_call	func_ours	fuzz	reinterpret_cast<const void*>(f)	Key	template <typename F> U KeyOf(F f) { return Key(reinterpret_cast<const void*>(f)); }
@@ -5877,7 +5866,7 @@ site	src/game/scenario/scena_15.cpp	39	naked	-	live	Scena15_LeaveAllParty7	-	ext
 site	src/game/scenario/scena_15.cpp	40	width_if	asm_pair	live	Scena15_LeaveAllParty7	#if defined(__i386__)	#if defined(__i386__)
 site	src/game/scenario/scena_15.cpp	41	asm	stack	live	pushl %ecx	call pushl	__asm__ volatile(
 site	src/game/scenario/scena_15.cpp	47	asm	stack	live	jmp	jmp	__asm__ volatile("jmp " BOF3_SYM(scena_calls_LeaveAllParty7)); // the caller's ecx is the body's first argument already
-site	src/game/scenario/scena_15_2.cpp	1555	low32	image_local	live	object	Low32	const uint32_t who = (Low32(object) & 0xFFFFFF00u) |
+site	src/game/scenario/scena_15_2.cpp	1551	low32	image_local	live	object	Low32	const uint32_t who = (Low32(object) & 0xFFFFFF00u) |
 site	src/game/scenario/scena_calls_fuzz.cpp	38	asm	stack	fuzz	movl _g_calls_ecx, %ecx	jmp movl	__attribute__((naked)) void CallsSaveAndLeaveOurs() { asm("movl _g_calls_ecx, %ecx\n\tjmp _ScenaCall_SaveAndLeave"); }
 site	src/game/scenario/scena_calls_fuzz.cpp	38	asm_symbol	underscore	fuzz	_ScenaCall_SaveAndLeave	jmp _ScenaCall_SaveAndLeave	__attribute__((naked)) void CallsSaveAndLeaveOurs() { asm("movl _g_calls_ecx, %ecx\n\tjmp _ScenaCall_SaveAndLeave"); }
 site	src/game/scenario/scena_calls_fuzz.cpp	38	asm_symbol	underscore	fuzz	_g_calls_ecx	movl _g_calls_ecx, %ecx	__attribute__((naked)) void CallsSaveAndLeaveOurs() { asm("movl _g_calls_ecx, %ecx\n\tjmp _ScenaCall_SaveAndLeave"); }
@@ -5942,7 +5931,7 @@ site	src/game/scenario/scena_sc13_fuzz.cpp	283	uintptr	-	fuzz	std::uintptr_t	-	s
 site	src/game/scenario/scena_sc13_fuzz.cpp	284	narrow_call	func_ours	fuzz	reinterpret_cast<const void*>(f)	Key	template <typename F> std::uint32_t KeyOf(F f) { return Key(reinterpret_cast<const void*>(f)); }
 site	src/game/scenario/scena_sc13_fuzz.cpp	292	narrow_call	image_local	fuzz	object	Key	sh::Record(0x564120, I, Key(object), row);
 site	src/game/scenario/scena_sc13_fuzz.cpp	296	narrow_call	image_local	fuzz	object	Key	sh::Record(0x5677B0, I, Key(object), row);
-site	src/game/scenario/scena_sc15.cpp	223	low32	object_ours	live	g_roll_text.data() + (w - 1)	Low32	Low32(g_roll_text.data() + (w - 1));
+site	src/game/scenario/scena_sc15.cpp	109	low32	object_ours	live	g_roll_text.data() + (w - 1)	Low32	Low32(g_roll_text.data() + (w - 1));
 site	src/game/scenario/scena_sc15_fuzz.cpp	43	narrow	image_local	fuzz	p	-	template <typename T> std::uint32_t KeyOf(T p) { return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/scenario/scena_sc15_fuzz.cpp	43	uintptr	-	fuzz	std::uintptr_t	-	template <typename T> std::uint32_t KeyOf(T p) { return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/scenario/scena_sc15_fuzz.cpp	93	narrow	func_ours	fuzz	f	-	return reinterpret_cast<F>(const_cast<void*>(sh::StandIn(static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(f)))));
@@ -6267,10 +6256,9 @@ site	src/game/text/labels.cpp	502	fmt_place	word	live	(unsigned)::bof3::Img(t->s
 site	src/game/text/labels.cpp	502	fmt_place	word	live	(unsigned)t->slots[i].va	%08X	bof3::Fatal("%s: table 0x%08X entry %u holds 0x%08X, expected 0x%08X (VA 0x%08X)", t->what,
 site	src/game/text/labels.cpp	516	low32	image_local	live	text	Low32	const auto at = Low32(text);
 site	src/game/text/msg_box.cpp	112	low32	helper_def	live	p	Low32	std::uint32_t Addr(const void* p) { return Low32(p); }
-site	src/game/text/msg_box.cpp	123	low32	helper_def	live	p	Low32	std::uint32_t Address(const void* p) { return Low32(p); }
-site	src/game/text/msg_box.cpp	326	narrow_call	image_local	live	text	Addr	Msgbox_Base = Addr(text);
-site	src/game/text/msg_box.cpp	327	narrow_call	image_local	live	text	Addr	MenuWindows_ListText = Addr(text);
-site	src/game/text/msg_box.cpp	1468	low32	func_ours	live	__builtin_return_address(0)	CallerTag	const std::uint32_t resume = CallerTag(__builtin_return_address(0));
+site	src/game/text/msg_box.cpp	324	narrow_call	image_local	live	text	Addr	Msgbox_Base = Addr(text);
+site	src/game/text/msg_box.cpp	325	narrow_call	image_local	live	text	Addr	MenuWindows_ListText = Addr(text);
+site	src/game/text/msg_box.cpp	1466	low32	func_ours	live	__builtin_return_address(0)	CallerTag	const std::uint32_t resume = CallerTag(__builtin_return_address(0));
 site	src/game/text/msg_pool.cpp	67	fmt_place	word	live	id	%08X	bof3::Log("shadow Msg_SystemPtr self-test MISMATCH id %08X: %d / %d / %d", id,
 site	src/game/text/msg_pool.cpp	88	fmt_place	pointer	live	(void*)pool	%p	bof3::Log("DIV-0007: system pool relocated out of the arena, to %p", (void*)pool);
 site	src/game/text/msgbox_fuzz.cpp	52	uintptr	-	fuzz	std::uintptr_t	-	const auto at = reinterpret_cast<std::uintptr_t>(p);
@@ -7622,7 +7610,7 @@ site	src/launcher/launcher.cpp	154	uintptr	-	live	std::uintptr_t	-	void* block =
 site	src/launcher/launcher.cpp	154	valloc_addr	-	live	reinterpret_cast<void*>(static_cast<std::uintptr_t>(at))	-	void* block = VirtualAllocEx(process, reinterpret_cast<void*>(static_cast<std::uintptr_t>(at)), kBytes,
 site	src/launcher/launcher.cpp	154	widen	param	live	at	void*	void* block = VirtualAllocEx(process, reinterpret_cast<void*>(static_cast<std::uintptr_t>(at)), kBytes,
 site	src/os/addr_window.h	28	uintptr	-	live	std::uintptr_t	-	std::uintptr_t base = 0;
-site	src/os/env.h	33	uintptr	-	live	std::uintptr_t	-	bool ModulePath(const void* inside, std::string* utf8, std::uintptr_t* base = nullptr);
+site	src/os/env.h	49	uintptr	-	live	std::uintptr_t	-	bool ModulePath(const void* inside, std::string* utf8, std::uintptr_t* base = nullptr);
 site	src/os/fp_control.h	21	width_if	logic	live	-	#if defined(__i386__) || defined(__x86_64__)	#if defined(__i386__) || defined(__x86_64__)
 site	src/os/fp_control.h	26	asm	cw	live	fnstcw %0	fnstcw	inline void StoreX87(std::uint16_t* to) { __asm__ volatile("fnstcw %0" : "=m"(*to)); }
 site	src/os/fp_control.h	27	asm	cw	live	fldcw %0	fldcw	inline void LoadX87(const std::uint16_t* from) { __asm__ volatile("fldcw %0" : : "m"(*from)); }
@@ -10085,8 +10073,8 @@ file	src/game/battle/battle_actions_fuzz.cpp	fuzz	widen	param	1
 file	src/game/battle/battle_actor_copies_fuzz.cpp	fuzz	narrow	helper_def	1
 file	src/game/battle/battle_actor_copies_fuzz.cpp	fuzz	narrow_call	image	5
 file	src/game/battle/battle_actor_copies_fuzz.cpp	fuzz	narrow_call	image_local	1
-file	src/game/battle/battle_actor_copies_fuzz.cpp	fuzz	narrow_call	object_ours	1
 file	src/game/battle/battle_actor_copies_fuzz.cpp	fuzz	uintptr	-	1
+file	src/game/battle/battle_banner.cpp	live	low32	image	1
 file	src/game/battle/battle_banner.cpp	live	low32	image_local	3
 file	src/game/battle/battle_damage_fuzz.cpp	fuzz	narrow	helper_def	1
 file	src/game/battle/battle_damage_fuzz.cpp	fuzz	narrow_call	image_local	7
@@ -10135,7 +10123,7 @@ file	src/game/battle/battle_fx_tasks_fuzz.cpp	fuzz	uintptr	-	1
 file	src/game/battle/battle_intro.cpp	live	low32	unread	2
 file	src/game/battle/battle_item_cmd.cpp	live	low32	helper_def	1
 file	src/game/battle/battle_item_cmd.cpp	live	low32	image	1
-file	src/game/battle/battle_item_cmd.cpp	live	low32	image_local	7
+file	src/game/battle/battle_item_cmd.cpp	live	low32	image_local	9
 file	src/game/battle/battle_item_cmd.cpp	live	narrow_call	image	2
 file	src/game/battle/battle_menu_states_fuzz.cpp	fuzz	narrow	helper_def	1
 file	src/game/battle/battle_menu_states_fuzz.cpp	fuzz	narrow_call	image_local	2
@@ -10147,14 +10135,13 @@ file	src/game/battle/battle_menu_win.cpp	live	low32	helper_def	1
 file	src/game/battle/battle_menu_win.cpp	live	low32	image_local	2
 file	src/game/battle/battle_menu_win.cpp	live	narrow_call	image_local	1
 file	src/game/battle/battle_menu_win.cpp	live	uintptr	-	1
-file	src/game/battle/battle_misc.cpp	live	low32	image_local	1
 file	src/game/battle/battle_misc_fuzz.cpp	fuzz	asm	stack	1
 file	src/game/battle/battle_misc_fuzz.cpp	fuzz	fmt_place	word	2
 file	src/game/battle/battle_misc_fuzz.cpp	fuzz	naked	-	1
 file	src/game/battle/battle_misc_fuzz.cpp	fuzz	narrow	helper_def	1
 file	src/game/battle/battle_misc_fuzz.cpp	fuzz	narrow_call	func_ours	1
 file	src/game/battle/battle_misc_fuzz.cpp	fuzz	narrow_call	image_local	8
-file	src/game/battle/battle_misc_fuzz.cpp	fuzz	narrow_call	object_ours	23
+file	src/game/battle/battle_misc_fuzz.cpp	fuzz	narrow_call	object_ours	22
 file	src/game/battle/battle_misc_fuzz.cpp	fuzz	uintptr	-	2
 file	src/game/battle/battle_misc_fuzz.cpp	fuzz	widen	param	1
 file	src/game/battle/battle_obj.cpp	live	low32	helper_def	3
@@ -10322,7 +10309,6 @@ file	src/game/boss/boss_se_fuzz.cpp	fuzz	uintptr	-	1
 file	src/game/boss/boss_sf_fuzz.cpp	fuzz	narrow	helper_def	1
 file	src/game/boss/boss_sf_fuzz.cpp	fuzz	narrow_call	func_ours	1
 file	src/game/boss/boss_sf_fuzz.cpp	fuzz	uintptr	-	1
-file	src/game/boss/boss_sg.cpp	live	low32	helper_def	1
 file	src/game/boss/boss_sg_fuzz.cpp	fuzz	narrow	helper_def	1
 file	src/game/boss/boss_sg_fuzz.cpp	fuzz	narrow_call	func_ours	1
 file	src/game/boss/boss_sg_fuzz.cpp	fuzz	narrow_call	image	19
@@ -11067,14 +11053,12 @@ file	src/game/effect/field_c2_fuzz.cpp	fuzz	narrow_call	image	1
 file	src/game/effect/field_c2_fuzz.cpp	fuzz	narrow_call	object_ours	5
 file	src/game/effect/field_c2_fuzz.cpp	fuzz	uintptr	-	4
 file	src/game/effect/field_c2_fuzz.cpp	fuzz	widen	param	1
-file	src/game/effect/frame_callees.cpp	live	asm	other	1
 file	src/game/effect/frame_callees.cpp	live	low32	helper_def	1
 file	src/game/effect/frame_callees.cpp	live	narrow_call	func_ours	2
 file	src/game/effect/frame_callees.cpp	live	narrow_call	image	10
 file	src/game/effect/frame_callees.cpp	live	narrow_call	image_local	2
 file	src/game/effect/frame_callees.cpp	live	narrow_call	object_ours	2
 file	src/game/effect/frame_callees.cpp	live	uintptr	-	1
-file	src/game/effect/frame_callees.cpp	live	width_if	logic	1
 file	src/game/effect/rest_3b_fuzz.cpp	fuzz	narrow	helper_def	1
 file	src/game/effect/rest_3b_fuzz.cpp	fuzz	narrow_call	func_ours	1
 file	src/game/effect/rest_3b_fuzz.cpp	fuzz	narrow_call	image_local	1
@@ -11085,8 +11069,6 @@ file	src/game/effect/rest_3c_fuzz.cpp	fuzz	uintptr	-	1
 file	src/game/effect/rest_3d_fuzz.cpp	fuzz	narrow	helper_def	1
 file	src/game/effect/rest_3d_fuzz.cpp	fuzz	narrow_call	func_ours	1
 file	src/game/effect/rest_3d_fuzz.cpp	fuzz	uintptr	-	1
-file	src/game/effect/rest_3e.cpp	live	low32	helper_def	1
-file	src/game/effect/rest_3e.cpp	live	narrow_call	image_local	1
 file	src/game/effect/rest_3e_fuzz.cpp	fuzz	narrow	helper_def	1
 file	src/game/effect/rest_3e_fuzz.cpp	fuzz	narrow_call	func_ours	1
 file	src/game/effect/rest_3e_fuzz.cpp	fuzz	narrow_call	image	1
@@ -11103,7 +11085,6 @@ file	src/game/effect/rest_3f_fuzz.cpp	fuzz	narrow_call	image	1
 file	src/game/effect/rest_3f_fuzz.cpp	fuzz	narrow_call	image_local	2
 file	src/game/effect/rest_3f_fuzz.cpp	fuzz	uintptr	-	4
 file	src/game/effect/rest_3f_fuzz.cpp	fuzz	widen	param	1
-file	src/game/effect/rest_3g.cpp	live	low32	helper_def	1
 file	src/game/effect/rest_3g_fuzz.cpp	fuzz	narrow	helper_def	1
 file	src/game/effect/rest_3g_fuzz.cpp	fuzz	narrow_call	func_ours	1
 file	src/game/effect/rest_3g_fuzz.cpp	fuzz	narrow_call	image_local	1
@@ -11222,8 +11203,9 @@ file	src/game/field/event_script_fuzz.cpp	fuzz	widen	param	1
 file	src/game/field/faerie_ring.cpp	live	fmt_place	word	1
 file	src/game/field/faerie_ring.cpp	live	long	l	2
 file	src/game/field/field_2.cpp	live	asm	other	1
-file	src/game/field/field_2.cpp	live	low32	helper_def	3
-file	src/game/field/field_2.cpp	live	narrow_call	image_local	4
+file	src/game/field/field_2.cpp	live	low32	helper_def	2
+file	src/game/field/field_2.cpp	live	low32	image_local	1
+file	src/game/field/field_2.cpp	live	narrow_call	image_local	3
 file	src/game/field/field_2.cpp	live	width_if	logic	1
 file	src/game/field/field_3.cpp	live	low32	helper_def	3
 file	src/game/field/field_3.cpp	live	low32	image	1
@@ -11709,7 +11691,6 @@ file	src/game/magic/magic_s01_fuzz.cpp	fuzz	narrow_call	func_ours	1
 file	src/game/magic/magic_s01_fuzz.cpp	fuzz	narrow_call	image	2
 file	src/game/magic/magic_s01_fuzz.cpp	fuzz	uintptr	-	11
 file	src/game/magic/magic_s01_fuzz.cpp	fuzz	widen	param	9
-file	src/game/magic/magic_s02.cpp	live	low32	helper_def	1
 file	src/game/magic/magic_s02_fuzz.cpp	fuzz	narrow	helper_def	1
 file	src/game/magic/magic_s02_fuzz.cpp	fuzz	narrow	object_ours	1
 file	src/game/magic/magic_s02_fuzz.cpp	fuzz	narrow	pool	1
@@ -11809,7 +11790,6 @@ file	src/game/magic/magic_s19_fuzz.cpp	fuzz	narrow_call	func_ours	1
 file	src/game/magic/magic_s19_fuzz.cpp	fuzz	narrow_call	image_local	22
 file	src/game/magic/magic_s19_fuzz.cpp	fuzz	narrow_call	pool	7
 file	src/game/magic/magic_s19_fuzz.cpp	fuzz	uintptr	-	1
-file	src/game/magic/magic_s20.cpp	live	low32	image_local	1
 file	src/game/magic/magic_s20_fuzz.cpp	fuzz	narrow	func_ours	1
 file	src/game/magic/magic_s20_fuzz.cpp	fuzz	narrow	object_ours	1
 file	src/game/magic/magic_s20_fuzz.cpp	fuzz	uintptr	-	2
@@ -12056,7 +12036,6 @@ file	src/game/menu/menu_lists_fuzz.cpp	fuzz	narrow_call	object_ours	2
 file	src/game/menu/menu_lists_fuzz.cpp	fuzz	uintptr	-	1
 file	src/game/menu/menu_verbs.cpp	live	fmt_place	word	2
 file	src/game/menu/menu_verbs.cpp	live	low32	func_ours	1
-file	src/game/menu/menu_windows.cpp	live	low32	helper_def	1
 file	src/game/menu/menu_windows_fuzz.cpp	fuzz	asm	cw	2
 file	src/game/menu/menu_windows_fuzz.cpp	fuzz	narrow	helper_def	1
 file	src/game/menu/menu_windows_fuzz.cpp	fuzz	narrow_call	image_local	11
@@ -12256,7 +12235,6 @@ file	src/game/platform/sound_ours.cpp	live	narrow_call	object_ours	1
 file	src/game/platform/sound_ours.cpp	live	ptr_overlay	crt	2
 file	src/game/platform/sound_ours.cpp	live	ptr_overlay	image	2
 file	src/game/platform/sound_ours.cpp	live	ptr_overlay	image_local	4
-file	src/game/platform/sound_rest.cpp	live	low32	helper_def	1
 file	src/game/platform/sound_rest_fuzz.cpp	fuzz	asm	cw	2
 file	src/game/platform/sound_rest_fuzz.cpp	fuzz	asm	stack	2
 file	src/game/platform/sound_rest_fuzz.cpp	fuzz	asm_alias	underscore	1
@@ -12526,7 +12504,7 @@ file	src/game/text/labels.cpp	live	fmt_place	pointer	2
 file	src/game/text/labels.cpp	live	fmt_place	word	6
 file	src/game/text/labels.cpp	live	low32	image_local	3
 file	src/game/text/msg_box.cpp	live	low32	func_ours	1
-file	src/game/text/msg_box.cpp	live	low32	helper_def	2
+file	src/game/text/msg_box.cpp	live	low32	helper_def	1
 file	src/game/text/msg_box.cpp	live	narrow_call	image_local	2
 file	src/game/text/msg_pool.cpp	live	fmt_place	pointer	1
 file	src/game/text/msg_pool.cpp	live	fmt_place	word	1
@@ -12811,9 +12789,9 @@ file	symbols.toml	live	ptr_member	ours_render	11
 file	symbols.toml	live	ptr_member	windows_function	14
 file	symbols.toml	live	ptr_member	windows_handle	3
 file	symbols.toml	live	ptr_member	windows_object	10
-#count sites	9810
-#count sites_live	6198
-#count sites_fuzz	3612
+#count sites	9798
+#count sites_live	6188
+#count sites_fuzz	3610
 #count fuzz_files	262
 #count narrow	371
 #count narrow_live	5
@@ -12847,10 +12825,10 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count narrow_windows	4
 #count narrow_windows_live	2
 #count narrow_windows_live_files	2
-#count narrow_call	3417
-#count narrow_call_live	1546
-#count narrow_call_live_files	332
-#count narrow_call_fuzz	1871
+#count narrow_call	3413
+#count narrow_call_live	1544
+#count narrow_call_live_files	331
+#count narrow_call_fuzz	1869
 #count narrow_call_fuzz_files	242
 #count narrow_call_crt	2
 #count narrow_call_crt_live	2
@@ -12864,10 +12842,10 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count narrow_call_image	1247
 #count narrow_call_image_live	839
 #count narrow_call_image_live_files	195
-#count narrow_call_image_local	1222
-#count narrow_call_image_local_live	549
-#count narrow_call_image_local_live_files	198
-#count narrow_call_object_ours	524
+#count narrow_call_image_local	1220
+#count narrow_call_image_local_live	547
+#count narrow_call_image_local_live_files	197
+#count narrow_call_object_ours	522
 #count narrow_call_object_ours_live	58
 #count narrow_call_object_ours_live_files	13
 #count narrow_call_pool	84
@@ -12916,9 +12894,9 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count long_ul	229
 #count long_ul_live	229
 #count long_ul_live_files	29
-#count asm	228
-#count asm_live	91
-#count asm_live_files	31
+#count asm	227
+#count asm_live	90
+#count asm_live_files	30
 #count asm_fuzz	137
 #count asm_fuzz_files	74
 #count asm_cw	57
@@ -12927,9 +12905,9 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count asm_fs	33
 #count asm_fs_live	1
 #count asm_fs_live_files	1
-#count asm_other	49
-#count asm_other_live	49
-#count asm_other_live_files	21
+#count asm_other	48
+#count asm_other_live	48
+#count asm_other_live_files	20
 #count asm_stack	82
 #count asm_stack_live	35
 #count asm_stack_live_files	12
@@ -13049,9 +13027,9 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count ptr_member_windows_object	10
 #count ptr_member_windows_object_live	10
 #count ptr_member_windows_object_live_files	1
-#count low32	672
-#count low32_live	664
-#count low32_live_files	449
+#count low32	666
+#count low32_live	658
+#count low32_live_files	441
 #count low32_fuzz	8
 #count low32_fuzz_files	1
 #count low32_func_ours	50
@@ -13060,15 +13038,15 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count low32_heap	2
 #count low32_heap_live	2
 #count low32_heap_live_files	1
-#count low32_helper_def	382
-#count low32_helper_def_live	382
-#count low32_helper_def_live_files	338
-#count low32_image	28
-#count low32_image_live	28
-#count low32_image_live_files	26
-#count low32_image_local	143
-#count low32_image_local_live	143
-#count low32_image_local_live_files	91
+#count low32_helper_def	374
+#count low32_helper_def_live	374
+#count low32_helper_def_live_files	332
+#count low32_image	29
+#count low32_image_live	29
+#count low32_image_live_files	27
+#count low32_image_local	144
+#count low32_image_local_live	144
+#count low32_image_local_live_files	90
 #count low32_object_ours	14
 #count low32_object_ours_live	14
 #count low32_object_ours_live_files	11
@@ -13118,17 +13096,17 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count ptr_overlay_unread	34
 #count ptr_overlay_unread_live	34
 #count ptr_overlay_unread_live_files	13
-#count width_if	110
-#count width_if_live	110
-#count width_if_live_files	56
+#count width_if	109
+#count width_if_live	109
+#count width_if_live_files	55
 #count width_if_fuzz	0
 #count width_if_fuzz_files	0
 #count width_if_asm_pair	25
 #count width_if_asm_pair_live	25
 #count width_if_asm_pair_live_files	18
-#count width_if_logic	85
-#count width_if_logic_live	85
-#count width_if_logic_live_files	44
+#count width_if_logic	84
+#count width_if_logic_live	84
+#count width_if_logic_live_files	43
 #count long_double	0
 #count long_double_live	0
 #count long_double_live_files	0
@@ -13145,17 +13123,17 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count callconv_CALLBACK_live	7
 #count callconv_WINAPI	12
 #count callconv_WINAPI_live	12
-#count callconv___cdecl	16496
+#count callconv___cdecl	16470
 #count callconv___cdecl_fuzz	2044
-#count callconv___cdecl_live	14452
+#count callconv___cdecl_live	14426
 #count callconv___stdcall	370
 #count callconv___stdcall_fuzz	98
 #count callconv___stdcall_live	272
 #count img_place_Code	632
 #count img_place_Code_fuzz	6
 #count img_place_Code_live	626
-#count img_place_Img	16085
+#count img_place_Img	16042
 #count img_place_Img_fuzz	1070
-#count img_place_Img_live	15015
-#count img_place_VaOf	110
-#count img_place_VaOf_live	110
+#count img_place_Img_live	14972
+#count img_place_VaOf	103
+#count img_place_VaOf_live	103

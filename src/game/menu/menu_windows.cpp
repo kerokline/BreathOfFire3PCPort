@@ -58,56 +58,6 @@ template <typename T> T Fn(std::uint32_t address) { return CodeFn(T, address); }
 
 using namespace menu_windows;
 
-namespace {
-
-using move_script::Long;
-using move_script::SetWord;
-using move_script::Word;
-
-std::uint32_t Addr(const void* p) { return Low32(p); }
-unsigned char* Ptr(std::uint32_t at) { return menu_windows::At(static_cast<std::uint32_t>(move_script::Long(menu_windows::At(at)))); }
-
-// rv::As<records::WindowRecord>(p) views a window record
-// (docs/typed-records.md; WindowRecords
-// 0x803160, the record each window handler is given). Only +0..+7 are
-// typed: +8..+0x1F mean something else in each handler (typed-records 3).
-
-unsigned char* Next() { return Gfx_PacketNext; }
-char* PrintBufMenuWindows() { return reinterpret_cast<char*>(menu_windows::At(::bof3::Img(menu_windows::at::kPrintBuf.v))); }
-const char* FormatMenuWindows(std::uint32_t at) { return reinterpret_cast<const char*>(menu_windows::At(at)); }
-
-std::int16_t S16MenuWindows(std::uint32_t v) { return static_cast<std::int16_t>(v); }
-std::int32_t U16(std::uint32_t v) { return static_cast<std::int32_t>(v & 0xFFFF); }
-// `fild dword` then `fstp dword`: an int rounded once to a float.
-float F(std::int32_t v) { return static_cast<float>(v); }
-// `fld dword`, `fadd` / `fsub` of a float constant, `fstp dword`: exact in
-// the 53-bit precision the game runs x87 at, then rounded once.
-float Add(float a, double b) { return static_cast<float>(static_cast<double>(a) + b); }
-void Put(unsigned char* at, float f) { std::memcpy(at, &f, sizeof f); }
-void Put32(unsigned char* at, std::uint32_t v) { std::memcpy(at, &v, sizeof v); }
-
-// The 8-byte RECT some draws put in the packet pool for a draw mode's texture
-// window: Gfx_PacketNext moves past it, no commit.
-unsigned char* PoolRect(unsigned x, unsigned y, unsigned w, unsigned h) {
-    unsigned char* const r = Next();
-    Gfx_PacketNext = r + 8;
-    SetWord(r, x);
-    SetWord(r + 2, y);
-    SetWord(r + 4, w);
-    SetWord(r + 6, h);
-    return r;
-}
-
-// The draw mode with the page GetTPage(0, 0, page_x, 0x100) that the piece
-// draws open with.
-void PiecePage(int page_x) {
-    const unsigned tpage = menu_windows::g.get_tpage(0, 0, page_x, 0x100);
-    menu_windows::g.draw_mode(Next(), 0, 0, tpage & 0xFFFF, 0);
-    menu_windows::g.commit(1, 0xC);
-}
-
-}  // namespace
-
 // ===========================================================================
 // The message box's two small helpers
 

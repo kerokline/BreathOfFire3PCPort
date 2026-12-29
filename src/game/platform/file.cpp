@@ -57,7 +57,7 @@ extern "C" int __cdecl Disc_Probe(const char* local_file, const char* disc_file)
 }
 
 // original 0x5A7370, two instructions. The drive-root prefix, "C:" and a
-// separator as shipped. Its only writer is 0x5A72C0, which is not ours.
+// separator as shipped. Its only writer is Disc_Probe (0x5A72C0) above.
 extern "C" char* __cdecl File_CdRoot(void) {
     return File_CdRootBuf;
 }

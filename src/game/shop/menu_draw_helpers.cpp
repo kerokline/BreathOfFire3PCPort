@@ -58,57 +58,6 @@
 namespace {
 
 using namespace menu_draw_helpers;
-constexpr auto& AtMenuDrawHelpers = move_script::At;
-constexpr auto& LongMenuDrawHelpers = move_script::Long;
-using move_script::SetWord;
-constexpr auto& WordMenuDrawHelpers = move_script::Word;
-
-using Handler = void (__cdecl*)();
-
-unsigned char* RecMenuDrawHelpers() {
-    return AtMenuDrawHelpers(*Wide(volatile std::uint32_t*, ::bof3::Img(BattleWinStates_Current_addr)));
-}
-
-// rv::As<records::WindowRecord>(p) views a window record
-// (docs/typed-records.md; WindowRecords
-// 0x803160, the records BattleWinStates_Current points at). Only +0..+7 are
-// typed: +8..+0x1F mean something else in each handler (typed-records 3).
-short S(const unsigned char* p) { return static_cast<short>(WordMenuDrawHelpers(p)); }
-unsigned X(const unsigned char* w) { return rv::As<records::WindowRecord>(w)->x; }
-unsigned Y(const unsigned char* w) { return rv::As<records::WindowRecord>(w)->y; }
-
-// `call / jmp [table + index * 4]`: the .data dword read at the call, the
-// index unbounded as in the original (a byte, zero-extended).
-void Dispatch(menu_draw_helpers::U table, unsigned index) {
-    CodeFn(Handler, static_cast<menu_draw_helpers::U>(LongMenuDrawHelpers(AtMenuDrawHelpers(table + index * 4))))();
-}
-// The step: the current record's byte +3 through a step table.
-void Step(menu_draw_helpers::U table) { Dispatch(table, RecMenuDrawHelpers()[3]); }
-
-// A party slot's character record: 0x66972C[0x904062[slot]], both bytes, the
-// slot unbounded.
-unsigned Member(unsigned slot) { return AtMenuDrawHelpers(::bof3::Img(Character_IndexById_addr) + AtMenuDrawHelpers(::bof3::Img(Cond_Flags_addr) + 0xd2 + slot)[0])[0]; }
-
-// The slides: x (+4) or y (+6) stepped by `by`; past `bound` (signed 16-bit;
-// `below` says which side) it is set to `to` and the step +3 goes to 0.
-void SlideX(int by, short bound, bool below, short to) {
-    unsigned char* const w = RecMenuDrawHelpers();
-    rv::As<records::WindowRecord>(w)->x = static_cast<unsigned>(rv::As<records::WindowRecord>(w)->x + by);
-    const short x = S(w + 4);
-    if (below ? x < bound : x > bound) {
-        rv::As<records::WindowRecord>(w)->x = static_cast<std::uint16_t>(to);
-        w[3] = 0;
-    }
-}
-void SlideY(int by, short bound, bool below, short to) {
-    unsigned char* const w = RecMenuDrawHelpers();
-    rv::As<records::WindowRecord>(w)->y = static_cast<unsigned>(rv::As<records::WindowRecord>(w)->y + by);
-    const short y = S(w + 6);
-    if (below ? y < bound : y > bound) {
-        rv::As<records::WindowRecord>(w)->y = static_cast<std::uint16_t>(to);
-        w[3] = 0;
-    }
-}
 
 }  // namespace
 

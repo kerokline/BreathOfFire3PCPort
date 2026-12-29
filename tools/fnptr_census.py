@@ -652,9 +652,6 @@ _LOW = ("the value is a place of the game's (the image, its pools or the low-mem
 _wait("src/game/area/area_174.cpp", "Field_SlotStart", "truncating", ["argument 2: ptr passed, 4 bytes read (register)"], _LOW)
 _wait("src/game/area/area_198.cpp", "Field_SlotStart", "truncating", ["argument 2: ptr passed, 4 bytes read (register)"], _LOW)
 _wait("src/game/area/area_85.cpp", "Field_SlotStart", "truncating", ["argument 2: ptr passed, 4 bytes read (register)"], _LOW)
-_wait("src/game/battle/battle_3.cpp", "Char_AbilityList", "truncating", ["return: 4 bytes read, ptr made"], _LOW)
-_wait("src/game/battle/battle_3.cpp", "Msg_SystemPtr", "truncating", ["return: 4 bytes read, ptr made"], _LOW)
-_wait("src/game/battle/battle_3.cpp", "Str_CopyN", "truncating", ["return: 4 bytes read, ptr made"], _LOW)
 _wait("src/game/effect/effect_kind_0f.cpp", "UiSprite_Draw", "truncating", ["return: 4 bytes read, ptr made"], _LOW)
 for _f in ("buff_spike", "leech_shell", "shield_spark"):
     _wait("src/game/magic/%s.cpp" % _f, "MagicFx_LinkByDepth", "truncating", ["argument 4: ptr passed, 4 bytes read (register)"], _LOW)

@@ -36,20 +36,7 @@ namespace {
 
 using U = std::uint32_t;
 
-// kScreenRight: now Gfx_ScreenRect[2] (symbols.toml).
-// kScreenBottom: now Gfx_ScreenRect[3] (symbols.toml).
-// kModeBpp: now Display_ModeBpp (symbols.toml).
-// kScaleX: now D3d_ScaleX (symbols.toml).
-// kScaleY: now D3d_ScaleY (symbols.toml).
 constexpr U kMaxScale = 8;   // BOF3X_SCALE's range since the backend (render-backend.md)
-// kPrimary: now DDraw_Primary (symbols.toml).
-// kBackBuffer: now DDraw_BackBuffer (symbols.toml).
-// kStage: now Dd_StageSurface (symbols.toml).
-// kDevice: now D3d_Device (symbols.toml).
-// kViewport: now D3d_Viewport (symbols.toml).
-// kMaterial: now D3d_BackMaterial (symbols.toml).
-// kMaterialHandle: now D3d_BackMaterialHandle (symbols.toml).
-// kBackPitch: now Display_BackPitch (symbols.toml).
 
 }  // namespace
 namespace display_setup { bool g_backend_up; }

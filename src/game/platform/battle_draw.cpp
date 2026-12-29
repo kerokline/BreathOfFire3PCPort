@@ -50,18 +50,7 @@ template <typename T> T Fn(U address) { return CodeFn(T, address); }
 
 }  // namespace battle_draw
 
-namespace {
-
 using namespace battle_draw;
-
-unsigned char* AtBattleDraw(U address) { return Wide(unsigned char*, address); }
-battle_draw::U LongBattleDraw(const unsigned char* p) {
-    battle_draw::U v;
-    std::memcpy(&v, p, sizeof v);
-    return v;
-}
-
-}  // namespace
 
 // --- the Direct3D handlers -------------------------------------------------------
 // Each is reached from one site of Gfx_DrawOTag's Direct3D table (d3d-draw.md

@@ -180,13 +180,13 @@ U __cdecl StubSetupForActor() { Record(7, Watched()); MoveCommand(); Disturb(); 
 // Char_AbilityList reads the low byte of each argument (the original's carry
 // stale upper bits): a list somewhere in our buffer, so a cursor of 0..255
 // stays inside it.
-U __cdecl StubAbilityList(U member, U type, U battle) {
+unsigned char* __cdecl StubAbilityList(U member, U type, U battle) {
     Record(8, member & 0xFF, type & 0xFF, battle & 0xFF, Watched());
     if (Moves()) B(WindowRecords_addr + 0x24c) = static_cast<unsigned char>(Hash() >> 16);
     Disturb();
-    return Address(g_list + (Hash() >> 8) % 0x100);
+    return g_list + (Hash() >> 8) % 0x100;
 }
-U __cdecl StubMsgSystem(U id) { Record(9, id, Watched()); Disturb(); return Hash(); }
+const unsigned char* __cdecl StubMsgSystem(U id) { Record(9, id, Watched()); Disturb(); return At(Hash()); }
 // al zero or not, the upper bits any.
 U AlEither() {
     const U h = Hash();

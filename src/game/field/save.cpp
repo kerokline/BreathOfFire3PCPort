@@ -29,15 +29,11 @@ unsigned char* AtSaveMenu(save_menu::U address) { return Wide(unsigned char*, ad
 
 }  // namespace
 
-#pragma clang attribute push(__attribute__((disable_tail_calls)), apply_to = function)
-
 namespace {
 
 constexpr const char* kSavePattern = "BISLPS0?.DAT";
 
 }  // namespace
-
-#pragma clang attribute pop
 
 #pragma clang attribute push(__attribute__((disable_tail_calls)), apply_to = function)
 

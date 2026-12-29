@@ -168,9 +168,8 @@ const char* CheatOn() {
 // the layer's name for the line.
 const char* RankedHold(char layer[32]) {
     if (battle_actions::g_unlearned_blue) return "BOF3X_UNLEARNED_BLUE";
-    char v[8];
-    const std::uint32_t d = os::GetEnv("BOF3X_DESERT_FAERIE", v, sizeof v);
-    if (d == 1 && v[0] == '1') return "BOF3X_DESERT_FAERIE";   // its own reader refuses what is not 0 or 1
+    bool desert = false;
+    if (os::EnvFlag("BOF3X_DESERT_FAERIE", &desert) && desert) return "BOF3X_DESERT_FAERIE";   // its own reader refuses what is not 0 or 1
     char list[16 * 24];   // dat_load.cpp kOptMax * kOptName, which refuses a longer list
     const std::uint32_t n = os::GetEnv("BOF3X_OPT", list, sizeof list);
     if (n == 0 || n >= sizeof list) return nullptr;
@@ -717,10 +716,9 @@ void Achievements_Start() {
     // The launcher's box (ranked=1, BOF3X_RANKED=1): a lock on what would end
     // ranked play. The launcher sends no cheat with it; with one on all the
     // same (an environment set by hand) there is nothing left to protect.
-    char ranked[8];
-    const std::uint32_t rn = os::GetEnv("BOF3X_RANKED", ranked, sizeof ranked);
-    if (rn != 0 && !(rn == 1 && (ranked[0] == '0' || ranked[0] == '1'))) Fatal("BOF3X_RANKED must be 0 or 1");
-    if (rn == 1 && ranked[0] == '1') {
+    bool ranked = false;
+    if (!os::EnvFlag("BOF3X_RANKED", &ranked)) Fatal("BOF3X_RANKED must be 0 or 1");
+    if (ranked) {
         g_locked = !cheat && !hold;
         Log("ranked      BOF3X_RANKED=1: %s", g_locked ? "cheats, extras that change play and quickloads are locked"
                                                        : "nothing is locked - something that ends ranked play is on");

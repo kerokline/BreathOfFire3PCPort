@@ -60,20 +60,10 @@ map_field_objects::U WordMapFieldObjects(const unsigned char* p) {
     std::memcpy(&v, p, sizeof v);
     return v;
 }
-map_field_objects::U DwordMapFieldObjects(const unsigned char* p) {
-    map_field_objects::U v;
-    std::memcpy(&v, p, sizeof v);
-    return v;
-}
 void SetWordMapFieldObjects(unsigned char* p, map_field_objects::U v) {
     const auto w = static_cast<std::uint16_t>(v);
     std::memcpy(p, &w, sizeof w);
 }
-void SetDwordMapFieldObjects(unsigned char* p, map_field_objects::U v) { std::memcpy(p, &v, sizeof v); }
-void SetFloatMapFieldObjects(unsigned char* p, float f) { std::memcpy(p, &f, sizeof f); }
-map_field_objects::U S16(map_field_objects::U v) { return static_cast<map_field_objects::U>(static_cast<std::int32_t>(static_cast<std::int16_t>(v))); }
-
-unsigned char* PacketNext() { return Wide(unsigned char*, DwordMapFieldObjects(AtMapFieldObjects(map_field_objects::at::PacketNextAt()))); }
 
 // EventOp_8x's object, Sprite(), is a Sprite_Objects record.
 

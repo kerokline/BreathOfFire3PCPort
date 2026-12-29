@@ -63,11 +63,6 @@ unsigned char* AtSaveMenu(save_menu::U address) { return Wide(unsigned char*, ad
 save_menu::U AddrSaveMenu(const volatile void* p) { return Low32(p); }
 save_menu::U Byte(save_menu::U address) { return AtSaveMenu(address)[0]; }
 void PutByte(save_menu::U address, save_menu::U v) { AtSaveMenu(address)[0] = static_cast<unsigned char>(v); }
-save_menu::U WordSaveMenu(save_menu::U address) {
-    std::uint16_t v;
-    std::memcpy(&v, AtSaveMenu(address), sizeof v);
-    return v;
-}
 void PutWord(save_menu::U address, save_menu::U v) {
     const std::uint16_t w = static_cast<std::uint16_t>(v);
     std::memcpy(AtSaveMenu(address), &w, sizeof w);
@@ -83,8 +78,6 @@ void PutLongSaveMenu(save_menu::U address, save_menu::U v) { std::memcpy(AtSaveM
 // summary (0x905BC0, 16 of 0x1C), a Save_Directory entry (0x929F40, 16 of
 // 0x18), Sprite_Current read afresh (below +0x80, the sprite head every
 // family shares) and Field_State, the leader's party record.
-
-unsigned char* Packet() { return Gfx_PacketNext; }
 
 void SetState(save_menu::U v) { SaveMenu_FlowState = v; }
 

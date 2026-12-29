@@ -51,24 +51,11 @@ namespace at = scena_calls::at;
 using move_script::At;
 
 void Set(unsigned a, unsigned b, unsigned c) { SH_CALL(PartySet_Load)(a, b, c, 0); }
-void Reload() { SH_CALL(Field_PartyLoad)(0); }
 void Join(unsigned id) { SH_CALL(Party_Join)(id); }
 void Leave(unsigned id) { SH_AT(void (__cdecl*)(unsigned), at::kLeave.v)(id); }
 void Palettes() { SH_AT(void (__cdecl*)(), at::kPalettes.v)(); }
 
 unsigned char MemberId(unsigned i) { return At(::bof3::Img(ObjTrio_addr) + 0x89 + i * at::kMemberStride)[0]; }
-
-// The character record of Character_IndexById[k] (CharacterRecords, 0xA4
-// each; the byte found unchecked), the index read at the call.
-unsigned char* RecordOf(unsigned k) {
-    return At(::bof3::Img(CharacterRecords_addr) + Character_IndexById[k] * at::kRecordStride);
-}
-
-// Both 3-byte party lists 0x904062..0x904067 to 0xFF.
-void EmptyLists() {
-    unsigned char* const lists = At(::bof3::Img(Cond_Flags_addr) + 0xd2);
-    for (unsigned i = 0; i < 6; ++i) lists[i] = 0xFF;
-}
 
 }  // namespace
 

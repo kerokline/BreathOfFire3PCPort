@@ -62,25 +62,13 @@ namespace {
 using namespace battle_misc;
 
 unsigned char* AtBattleMisc(battle_misc::U address) { return Wide(unsigned char*, address); }
-battle_misc::U WordBattleMisc(const unsigned char* p) {
-    std::uint16_t v;
-    std::memcpy(&v, p, sizeof v);
-    return v;
-}
 battle_misc::U LongBattleMisc(const unsigned char* p) {
     battle_misc::U v;
     std::memcpy(&v, p, sizeof v);
     return v;
 }
-void PutWord(unsigned char* p, U v) {
-    const auto w = static_cast<std::uint16_t>(v);
-    std::memcpy(p, &w, sizeof w);
-}
-void PutLong(unsigned char* p, battle_misc::U v) { std::memcpy(p, &v, sizeof v); }
-battle_misc::U Addr(const void* p) { return Low32(p); }
 
 battle_misc::U SpriteCurrent() { return LongBattleMisc(AtBattleMisc(at::Sprite_CurrentAt())); }
-void SetSpriteCurrent(battle_misc::U v) { PutLong(AtBattleMisc(battle_misc::at::Sprite_CurrentAt()), v); }
 
 }  // namespace
 

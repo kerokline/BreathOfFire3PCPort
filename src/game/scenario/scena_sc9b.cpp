@@ -42,47 +42,6 @@
 #include "hook/detour.h"
 #include "hook/log.h"
 
-namespace {
-
-namespace at = scena_sc9b::at;
-
-unsigned char& B(std::uint32_t a) { return *Wide(unsigned char*, a); }
-std::uint32_t& D(std::uint32_t a) { return *Wide(std::uint32_t*, a); }
-
-unsigned Area() { return Game_AreaNumber; }
-void SetCounterScenaSc9b(unsigned k, unsigned char v) { B(::bof3::Img(scena_sc9b::at::kCounters) + k) = v; }
-void SetStep(unsigned char v) { MoveScript_PartyRecords[0x65] = v; }
-void SetRun(unsigned char v) { MoveScript_Var7 = v; }
-unsigned char FD() { return Cond_ByteFD; }
-void SetFE(unsigned char v) { Cond_ByteFE = v; }
-// Field_ScriptFlags as the originals touch it: its low byte or'd, the word and'd.
-void ScriptOrByteScenaSc9b(unsigned char v) { B(::bof3::Img(scena_sc9b::at::kScriptFlags)) = static_cast<unsigned char>(B(::bof3::Img(scena_sc9b::at::kScriptFlags)) | v); }
-
-// The flag bits are read from 0x929ED0 afresh for every call, as the
-// originals load the dword before each push.
-unsigned char* Bits() { return Wide(unsigned char*, Chapter_FlagRow); }
-bool Flag(unsigned i) { return SH_CALL(Flags_Test)(Bits(), i) != 0; }   // test al, al
-void Set(unsigned i) { SH_CALL(Flags_Set)(Bits(), i); }
-
-void Set40() { SH_CALL(ScriptFlags_Set40)(); }
-void Sound(unsigned short id) { SH_CALL(Sound_PlayEffect)(id); }
-
-// A table entry read in place, the index checked against the table and the
-// entry against 0 (the original would call address 0).
-std::uint32_t EntryScenaSc9b(std::uint32_t table, int index, unsigned count, const char* who) {
-    if (index < 0 || static_cast<unsigned>(index) >= count)
-        bof3::Fatal("%s: index %d outside its table of %u at 0x%X", who, index, count, table);
-    const std::uint32_t e = D(table + 4 * static_cast<std::uint32_t>(index));
-    if (e == 0) bof3::Fatal("%s: entry %d of the table at 0x%X is 0 (the original calls address 0)", who, index, table);
-    return e;
-}
-
-// A cell word minus a base below a bound, as the originals compare 16-bit
-// registers unsigned.
-bool Near(std::uint16_t cell, unsigned base, unsigned n) { return static_cast<std::uint16_t>(cell - base) < n; }
-
-}  // namespace
-
 // Exported with C linkage (the symbols.gen.h prototypes); no tail calls, so a
 // Fatal's stack shows the dispatcher.
 #define SC9B_EXPORT extern "C" __attribute__((disable_tail_calls))

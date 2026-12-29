@@ -42,8 +42,6 @@ U UL(U a) { return UL(At(a)); }
 
 std::int32_t S16(const unsigned char* p) { return static_cast<std::int16_t>(Word(p)); }
 
-std::int32_t S16(U a) { return S16(At(a)); }
-
 std::int32_t I(U v) { return static_cast<std::int32_t>(v); }
 
 U AddressOf(const void* p) { return Low32(p); }

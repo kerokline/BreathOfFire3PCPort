@@ -26,38 +26,6 @@
 // (a stand-in may move it); "FAM" is Field_ActiveMember, whose +0x80.. is the
 // object's script context.
 
-namespace {
-
-// using event_script::g;   (B6: every use written event_script::g, so the moves copy no using-declaration)
-
-unsigned char* AtEventScript(std::uint32_t a) { return Wide(unsigned char*, a); }
-std::uint32_t Dword(const unsigned char* p) {
-    std::uint32_t v;
-    std::memcpy(&v, p, sizeof v);
-    return v;
-}
-
-// Data these read that symbols.toml does not name.
-// kBlockFlags: now Field_StatusBits (symbols.toml). bit 6: ScriptFlags_Set40 / Clear40 (object_kinds.cpp)
-
-unsigned char* Extra(unsigned n) { return rv::Bytes(&Sprite_ObjectsExtra[n]); }
-
-// The record views (game/record_views.h): rv::Current<T>() reads
-// Sprite_Current afresh at each use, as the original does.
-// rv::As<records::SpriteObject>(p) views a
-// sprite-family pointer; it is used below +0x80 only (the sprite head every
-// family shares) unless the pointer is a Sprite_Objects / Sprite_ObjectsExtra /
-// Sprite_Kind2 record: Object(n) is a Sprite_Objects record, Extra(n) a
-// Sprite_ObjectsExtra one.
-
-// A placement's x or z: the whole part from `whole`, and the half (0x8000) if
-// `half` is non-zero - `neg / sbb / and 0x8000`.
-std::uint32_t Coordinate(unsigned char half, unsigned char whole) {
-    return (half ? 0x8000u : 0u) | static_cast<std::uint32_t>(whole) << 16;
-}
-
-}  // namespace
-
 // --- the interpreter -------------------------------------------------------------
 
 // --- the placements ---------------------------------------------------------------------

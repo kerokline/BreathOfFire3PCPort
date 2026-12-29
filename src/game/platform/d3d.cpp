@@ -3911,11 +3911,9 @@ void D3d_Inject() {
 void D3dFromD3dRest_Inject() {
     // DIVERGENCE DIV-0077: after the self-test, which compares Capcom's point.
     {
-        char text[16];
-        const std::uint32_t n = bof3::os::GetEnv("BOF3X_TILE1", text, sizeof text);
-        const bool off = n == 1 && text[0] == '0';
-        if (n > 1 || (n == 1 && text[0] != '0' && text[0] != '1')) bof3::Fatal("BOF3X_TILE1 must be 0 or 1");
-        if (!off) {
+        bool on = true;
+        if (!bof3::os::EnvFlag("BOF3X_TILE1", &on, true)) bof3::Fatal("BOF3X_TILE1 must be 0 or 1");
+        if (on) {
             static const std::uint8_t was = 0, is = 1;
             bof3::PatchBytes("Tile1Quad", &g_tile1_quad,
                              &was, &is, 1);

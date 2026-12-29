@@ -38,8 +38,6 @@ unsigned char* S() { return Sprite_Current; }
 
 U ULEffect6c(const unsigned char* p) { return static_cast<U>(Long(p)); }
 
-U ULEffect6c(U a) { return ULEffect6c(At(a)); }
-
 std::int32_t I(U v) { return static_cast<std::int32_t>(v); }
 
 U AddressOf(const void* p) { return Low32(p); }
@@ -67,8 +65,6 @@ double D(U a) { return static_cast<double>(F(a)); }
 void SetF(unsigned char* p, float f) { std::memcpy(p, &f, sizeof f); }
 
 void SetD(unsigned char* p, double d) { SetF(p, static_cast<float>(d)); }
-
-void SetD(U a, double d) { SetD(At(a), d); }
 
 // fild dword: a whole number, exact in double.
 double Fi(U v) { return static_cast<double>(I(v)); }

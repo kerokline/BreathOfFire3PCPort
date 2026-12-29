@@ -130,8 +130,6 @@ void NextState() {
 
 U ULRest3e(const unsigned char* p) { return static_cast<U>(move_script::Long(p)); }
 
-U ULRest3e(U a) { return ULRest3e(move_script::At(a)); }
-
 // imul r32, r32: the product's low 32 bits.
 U Mul(U a, U b) { return a * b; }
 

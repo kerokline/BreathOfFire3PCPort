@@ -229,7 +229,7 @@ unsigned char& Byte(std::uint32_t a) { return *event_ops::At(a); }
 
 // Field_ScriptFlags' two bytes and Field_ScriptFlags2's, as the original
 // tests them (`test ah, n` on a dword read, `test byte ptr`).
-constexpr std::uint32_t kFlagsLo = 0x9039A2, kFlagsHi = 0x9039A3, kFlags2Lo = 0x905BA4, kFlags2Hi = 0x905BA5;
+constexpr std::uint32_t kFlagsHi = 0x9039A3, kFlags2Hi = 0x905BA5;
 
 unsigned char* Object(int n) { return rv::Bytes(&Sprite_Objects[n]); }
 

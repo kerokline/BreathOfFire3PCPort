@@ -145,8 +145,6 @@ U ULEffect5d(U a) { return ULEffect5d(At(a)); }
 
 void SetUL(unsigned char* p, U v) { SetLong(p, static_cast<std::int32_t>(v)); }
 
-U W(const unsigned char* p) { return Word(p); }
-
 U W(U a) { return Word(At(a)); }
 
 unsigned char& B(U a) { return *At(a); }

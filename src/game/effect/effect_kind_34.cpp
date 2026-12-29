@@ -224,8 +224,6 @@ namespace {
 
 U ULRest3e(const unsigned char* p) { return static_cast<U>(move_script::Long(p)); }
 
-U ULRest3e(U a) { return ULRest3e(move_script::At(a)); }
-
 U AddressOfRest3e(const void* p) { return Low32(p); }
 
 // fild of a dword then fst / fstp: an integer stored as a single.

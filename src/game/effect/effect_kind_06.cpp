@@ -123,8 +123,6 @@ unsigned char* S() { return Sprite_Current; }
 
 U ULRest3e(const unsigned char* p) { return static_cast<U>(move_script::Long(p)); }
 
-U ULRest3e(U a) { return ULRest3e(move_script::At(a)); }
-
 U AddressOfRest3e(const void* p) { return Low32(p); }
 
 // mov ecx, [Sprite_Current]; xor eax, eax; mov al, [ecx + 1]; jmp [table + eax

@@ -372,23 +372,6 @@ struct State {
 
 }  // namespace sprite_draw
 
-namespace {
-
-void Capture(sprite_draw::State& s, const unsigned char* window_at) {
-    std::memcpy(s.object, sprite_draw::g_live.object, sizeof s.object);
-    std::memcpy(s.frame, sprite_draw::g_live.frame, sizeof s.frame);
-    std::memcpy(s.cells, SpriteCell_Table, kCellWindow);
-    s.cell_count = SpriteCell_Count;
-    s.packet_next = Gfx_PacketNext;
-    std::memcpy(s.ot, Gfx_OtPointers, sizeof s.ot);
-    std::memcpy(s.tails, sprite_draw::g_tails, sizeof s.tails);
-    s.buffer_index = Gfx_BufferIndex;
-    s.current = Sprite_Current;
-    if (window_at) std::memcpy(s.window, window_at, kWindow);
-}
-
-}  // namespace
-
 // original 0x592F00: the draw at the end of the field's frame (PSX
 // FUN_8014B948), and both sprite lists emptied for the next.
 extern "C" void __cdecl Field_DrawFrame(void) {

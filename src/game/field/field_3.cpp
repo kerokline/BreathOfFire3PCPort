@@ -176,7 +176,7 @@ void FadeEnd(unsigned char index, unsigned char keep) {
     S()[4] = 0;
 }
 
-constexpr unsigned kObjectBytes = 0xA4, kObjects = 30, kExtra = 4, kMemberBytes = 0x14C;
+constexpr unsigned kObjectBytes = 0xA4, kObjects = 30, kExtra = 4;
 
 using Handler = void (__cdecl*)(unsigned char*);
 

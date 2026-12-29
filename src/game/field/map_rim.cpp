@@ -703,13 +703,11 @@ void SelfTest() {
 
 void Arm() {
     if (bof3::WantsShadow("map_rim")) SelfTest();
-    char text[8];
-    const std::uint32_t n = bof3::os::GetEnv("BOF3X_WIDE_RING", text, sizeof text);
-    if (n > 1 || (n == 1 && text[0] != '0' && text[0] != '1')) bof3::Fatal("BOF3X_WIDE_RING must be 0 or 1");
-    const bool off = n == 1 && text[0] == '0';
+    bool on = true;
+    if (!bof3::os::EnvFlag("BOF3X_WIDE_RING", &on, true)) bof3::Fatal("BOF3X_WIDE_RING must be 0 or 1");
     ExtraReset(0);
     ExtraReset(1);
-    if (off) {
+    if (!on) {
         bof3::Log("DIV-0041    the grown view ring: off (BOF3X_WIDE_RING=0), Capcom's 28 x 56 at the wide picture");
         return;
     }

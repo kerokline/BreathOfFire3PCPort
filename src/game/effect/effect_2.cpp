@@ -37,7 +37,7 @@ namespace sprite_pose {
 
 namespace {
 
-constexpr unsigned kEffects = 20, kEffectBytes = 0x80;
+constexpr unsigned kEffects = 20;
 
 }  // namespace
 

@@ -54,9 +54,6 @@ using move_script::Long;
 using move_script::SetLong;
 using move_script::Word;
 
-// kFrameSet: now BattleE2_AnimSet (symbols.toml). the sprite frame-offset table pointer (sprite_pose.h)
-constexpr ::bof3::image::Va kFrameSetBattle{0x8B3580};
-
 constexpr ::bof3::image::CodeVa kKindIndex{0x49C0CC};     // .text: ElemStrike_Kind's byte table, 0x99 entries
 
 // ElemStrike_Kind's case by the ability word less 4: the switch the compiler
@@ -79,63 +76,6 @@ unsigned KindCase(std::uint32_t index) {
     default: return 11;
     }
 }
-
-unsigned char* Sc() { return Sprite_Current; }
-unsigned char* Owner() { return Pointer(::bof3::Img(BattleE2_Owner_addr)); }
-unsigned char TargetByte() { return Mem(::bof3::Img(at::kTarget))[0]; }
-unsigned ActorByte() { return static_cast<unsigned>(Long(Mem(::bof3::Img(at::kActor)))) & 0xFF; }
-
-void Inc(unsigned char& b) { b = static_cast<unsigned char>(b + 1); }
-void Dec(unsigned char& b) { b = static_cast<unsigned char>(b - 1); }
-std::uint32_t Key(const void* p) { return Low32(p); }
-
-unsigned char* TaskSlot(unsigned slot) { return Mem(::bof3::Img(BattleTask_Slots_addr) + slot * at::kTaskStride); }
-// The originals index the records by the battle index, unchecked: a party
-// member below 3 (the target) or at most 2 (the actor), else the enemy by
-// index - 3.
-unsigned char* PartyRecord(unsigned i) { return Mem(::bof3::Img(ObjTrio_addr) + i * at::kPartyStride); }
-unsigned char* EnemyRecord(unsigned battle_index) {
-    return Mem(::bof3::Img(Battle_Enemies_addr) + static_cast<std::uint32_t>(static_cast<int>(battle_index) - 3) * at::kEnemyStride);
-}
-unsigned char* ActorRecord(unsigned a) { return a <= 2 ? PartyRecord(a) : EnemyRecord(a); }
-
-// `mov ecx, 0x20; rep movsd`: 0x80 bytes, dword by dword, forward.
-void CopyRecord(unsigned char* to, const unsigned char* from) {
-    for (unsigned k = 0; k < 0x80; k += 4) {
-        std::uint32_t v;
-        std::memcpy(&v, from + k, 4);
-        std::memcpy(to + k, &v, 4);
-    }
-}
-
-// This group's functions called by address, as the originals call them: in
-// the game the jmp Inject put there (or Capcom's code under
-// BOF3X_ORIGINAL), in the fuzz that address's recorder.
-using Fn0 = void (__cdecl*)();
-void Call0(std::uint32_t address) { MH_WORD(Fn0, address)(); }
-
-// Other units' functions (docs/magic_s02.md section 3) are ours now and called
-// by name: S06's Magic008_DrawFlash, S37's MagicFx_FreeCurrentRecord (the
-// tail jmp of SuperComboHit), S34's BattleFx_ScriptToEnd, S35's
-// MagicFx_WaitOwnerChildren.
-
-[[noreturn]] void PastTable(const char* who, unsigned phase, unsigned entries) {
-    bof3::Fatal("%s: phase %u, past the %u-entry table", who, phase, entries);
-}
-
-// A draw-mode packet (tpage `tpage`, dithered) committed to `layer`.
-void DrawModeCommit(unsigned tpage, unsigned layer) {
-    MH_CALL(Gpu_SetDrawMode)(Gfx_PacketNext, 0, 1, tpage, 0);
-    MH_CALL(Gfx_CommitPrim)(layer, 0xC);
-}
-
-// A counter byte down by one; true when it reached 0.
-bool CountDown(unsigned k) {
-    Dec(Sc()[k]);
-    return Sc()[k] == 0;
-}
-
-unsigned char Tick() { return MH_CALL(Sprite_ScriptTickOnce)(); }
 
 }  // namespace
 

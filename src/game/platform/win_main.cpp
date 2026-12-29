@@ -121,9 +121,6 @@ bool WinMain_Background() { return win_main::g_background; }
 // the slots are the loader's.
 namespace {
 
-// kImpExitProcess: now Imp_ExitProcess (symbols.toml).
-// kImpTerminateProcess: now Imp_TerminateProcess (symbols.toml).
-// kImpPostQuitMessage: now Imp_PostQuitMessage (symbols.toml).
 // The imports' shapes, spelled without the SDK's names: UINT a 32-bit word,
 // BOOL an int, HANDLE and HWND pointers, WINAPI __stdcall.
 void (__stdcall* g_real_exit)(std::uint32_t);
@@ -175,7 +172,6 @@ void __stdcall TracedPostQuitMessage(int code) {
     LogStack("PostQuitMessage", __builtin_frame_address(0));
     g_real_post_quit(code);
 }
-// kImpMessageBoxA: now PsxRest_ImportMessageBoxA (symbols.toml).
 int (__stdcall* g_real_message_box)(void*, const char*, const char*, std::uint32_t);
 int __stdcall TracedMessageBoxA(void* h, const char* text, const char* caption, std::uint32_t type) {
     LogStack("MessageBoxA", __builtin_frame_address(0));

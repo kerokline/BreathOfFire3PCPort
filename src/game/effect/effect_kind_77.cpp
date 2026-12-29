@@ -41,8 +41,6 @@ U UL(const unsigned char* p) { return static_cast<U>(Long(p)); }
 
 U UL(U a) { return UL(At(a)); }
 
-U W(const unsigned char* p) { return Word(p); }
-
 U W(U a) { return Word(At(a)); }
 
 unsigned char& B(U a) { return *At(a); }

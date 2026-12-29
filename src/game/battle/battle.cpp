@@ -77,9 +77,6 @@ using move_script::Long;
 
 namespace {
 
-// A pointer the original keeps in a dword, read afresh.
-unsigned char* PtrAtBattleFxTasks(std::uint32_t address) { return battle_fx_tasks::At(static_cast<std::uint32_t>(battle_fx_tasks::Long(battle_fx_tasks::At(address)))); }
-
 // Sprite_Current, read afresh at every use.
 unsigned char* Sc() { return Sprite_Current; }
 

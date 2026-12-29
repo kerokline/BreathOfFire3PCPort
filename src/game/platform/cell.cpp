@@ -36,16 +36,7 @@ U Word(const unsigned char* p) {
     return v;
 }
 
-U Word(U address) { return Word(At(address)); }
-
-void PutLong(U address, U v) { std::memcpy(At(address), &v, sizeof v); }
-
 void PutLong(unsigned char* p, U v) { std::memcpy(p, &v, sizeof v); }
-
-void PutWord(U address, U v) {
-    const std::uint16_t w = static_cast<std::uint16_t>(v);
-    std::memcpy(At(address), &w, sizeof w);
-}
 
 void PutWord(unsigned char* p, U v) {
     const std::uint16_t w = static_cast<std::uint16_t>(v);

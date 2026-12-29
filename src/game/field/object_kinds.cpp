@@ -35,13 +35,9 @@ std::uint32_t Address(const volatile void* p) { return Low32(p); }
 // Data these read that symbols.toml does not name.
 constexpr std::uint32_t kPaceTable = 0x65F5DC;      // 7 handlers, by Sprite_Current[2], no bound
 // kSteps: now Field_DirectionSteps (symbols.toml). per direction: x, z step (16.16)
-// kCounter: now Field_StepCount (symbols.toml). byte: a counter the loop copies...
-constexpr std::uint32_t kCounterSeen = 0x8034E8;    // ...here after each pass
-constexpr std::uint32_t kBlockFlags = 0x8034E1;     // bit 6: blocks the idle turn
+// kCounter: now Field_StepCount (symbols.toml). byte: a counter the loop copies
 // kEncounter: now BattleE1_Mode (symbols.toml). bytes +0, +1 and +0xC: a type-5 touch
 // kTalker: now AreaW1a_FocusObject (symbols.toml). dword: Field_ActiveMember of the last talk
-constexpr std::uint32_t kLeaderDirection = 0x802D48;  // ObjTrio +8
-constexpr std::uint32_t kLinkArgument = 0x802DC9;   // ObjTrio +0x89
 
 object_kinds::CalleesObjectKinds OriginalsObjectKinds() {
     return {Wide(const ::bof3::CodeSlot<object_kinds::PaceFn>*, ::bof3::Img(kPaceTable)),
