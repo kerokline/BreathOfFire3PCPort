@@ -76,12 +76,19 @@
 
 #include "bof3/symbols.gen.h"
 #include "common/image_base.h"
+#include "common/simd.h"
 #include "hook/detour.h"
 #include "hook/host.h"
 #include "hook/log.h"
 #include "os/env.h"
 #include "os/event.h"
 #include "os/memory.h"
+
+#if BOF3_SIMD_X86
+#include <immintrin.h>
+#elif BOF3_SIMD_ARM64
+#include <arm_neon.h>
+#endif
 
 namespace bof3 {
 namespace {
@@ -190,6 +197,18 @@ struct Notification {
     os::Event event;   // the game's, made through its CreateEventA import
 };
 
+// BOF3X_MUSIC_META (MusicMeta) telemetry kept outside Buffer and outside the
+// 4 GB based-image window, allocated on demand ONLY when MusicMeta() is true.
+struct BufferMeta {
+  unsigned head_n = 0;  // output frames of the Play's first kMetaHead counted
+  std::int32_t head_peak = 0;
+  double head_sq = 0.0;
+  float jump = 0.0f;                // the largest change of gain from one output frame to the next, of full scale
+  std::uint32_t frames_played = 0;  // output frames mixed since Play
+  std::int16_t last[441] = {};      // the last 10 ms given, as magnitudes
+  unsigned last_at = 0;
+};
+
 struct Buffer {
     void* vtable;          // +0: IDirectSoundBuffer's
     void* notify_vtable;   // the IDirectSoundNotify facet: its address is what QueryInterface hands out
@@ -205,21 +224,15 @@ struct Buffer {
     std::int32_t volume, pan;   // LONGs: 32 bits in both widths, and on Linux, where `long` is 8 bytes
     float gain_l, gain_r;   // what the level and pan ask for
     float mix_l, mix_r;     // what the mix applies: the same, but for `slew`
+    float slew_step_l, slew_step_r;  // precomputed per-frame linear slew delta (avoids per-sample float div)
     unsigned slew;          // SoundSdl_SlewVolume: output frames a change made while playing takes (0: none)
     unsigned slew_left;
-    // BOF3X_MUSIC_META (MusicMeta): what a slewed buffer gave the mix.
-    unsigned head_n;        // output frames of the Play's first kMetaHead counted
-    std::int32_t head_peak;
-    double head_sq;
-    float jump;             // the largest change of gain from one output frame to the next, of full scale
-    std::uint32_t frames_played;   // output frames mixed since Play
-    std::int16_t last[441]; // the last 10 ms given, as magnitudes
-    unsigned last_at;
     unsigned since_play;    // output frames mixed since Play, up to `slew`: a level set sooner is the sound's first, taken at once
     unsigned notify_count;
     Notification notifies[kMaxNotify];
     bool fresh;            // played and not yet mixed: the music log's "first mixed" line (MusicLog)
 };
+static_assert(sizeof(Buffer) <= 320, "MusicMeta telemetry must stay out of the 4 GB window Buffer pool");
 
 struct Device {
     void* vtable;
@@ -236,6 +249,9 @@ void* g_notify_vtable[0x10 / 4];
 // (docs/based-image-design.md 5.2).
 BOF3_IN_WINDOW(Device, g_device, {g_device_vtable, 0, false, 0});
 BOF3_IN_WINDOW(Buffer[kPool], g_pool);
+static_assert(kPool % 64 == 0, "kPool must be a multiple of 64 for g_playing_mask");
+std::uint64_t g_playing_mask[kPool / 64] = {};  // 128-byte active secondary buffer bitmask
+BufferMeta* g_meta[kPool] = {};                 // side table allocated only when MusicMeta() is true
 unsigned g_live = 0, g_live_max = 0, g_made = 0;
 SDL_AudioStream* g_stream = nullptr;
 bool g_audio_up = false;   // SDL_InitSubSystem(AUDIO) succeeded
@@ -278,6 +294,270 @@ Buffer* Self(void* p) { return static_cast<Buffer*>(p); }
 Buffer* OfNotify(void* p) {
     return reinterpret_cast<Buffer*>(static_cast<unsigned char*>(p) - offsetof(Buffer, notify_vtable));
 }
+inline unsigned PoolIndex(const Buffer* b) noexcept {
+  return static_cast<unsigned>(b - g_pool);
+}
+inline void MarkPlaying(const Buffer* b) noexcept {
+  const unsigned idx = PoolIndex(b);
+  g_playing_mask[idx >> 6] |= (std::uint64_t{1} << (idx & 63));
+}
+inline void ClearPlaying(const Buffer* b) noexcept {
+  const unsigned idx = PoolIndex(b);
+  g_playing_mask[idx >> 6] &= ~(std::uint64_t{1} << (idx & 63));
+}
+BufferMeta* EnsureMeta(const Buffer* b) {
+  const unsigned idx = PoolIndex(b);
+  if (!g_meta[idx]) g_meta[idx] = new BufferMeta{};
+  return g_meta[idx];
+}
+
+// --- SIMD mixer kernels (Scalar / SSE2 / AVX2 / NEON) -------------------------
+
+enum MixIsa : int {
+  kMixScalar = 0,
+  kMixSse2 = 1,
+  kMixAvx2 = 2,
+  kMixNeon = 3,
+};
+
+inline int ResolveMixIsa() noexcept {
+  const simd::Isa isa = simd::ActiveIsa();
+#if BOF3_SIMD_ARM64
+  return isa == simd::Isa::Neon ? kMixNeon : kMixScalar;
+#elif BOF3_SIMD_X86
+  if (isa == simd::Isa::Avx2) return kMixAvx2;
+  if (isa >= simd::Isa::Sse2 && isa != simd::Isa::Neon) return kMixSse2;
+  return kMixScalar;
+#else
+  (void)isa;
+  return kMixScalar;
+#endif
+}
+
+inline void AccumS16Scalar(std::int32_t* acc, const std::int16_t* src, unsigned count) noexcept {
+  const std::int16_t* const end = src + count;
+  while (src < end) *acc++ += *src++;
+}
+
+inline void AccumStereoGainScalar(std::int32_t* acc, const std::int16_t* src, unsigned frames, float mix_l,
+                                  float mix_r) noexcept {
+  for (unsigned i = 0; i < frames; ++i) {
+    acc[2 * i] += static_cast<std::int32_t>(std::lrint(src[2 * i] * mix_l));
+    acc[2 * i + 1] += static_cast<std::int32_t>(std::lrint(src[2 * i + 1] * mix_r));
+  }
+}
+
+inline void PackS32ToS16Scalar(std::int16_t* out, const std::int32_t* acc, unsigned count) noexcept {
+  for (unsigned i = 0; i < count; ++i) {
+    const std::int32_t v = acc[i];
+    out[i] = static_cast<std::int16_t>(v > 32767 ? 32767 : v < -32768 ? -32768 : v);
+  }
+}
+
+#if BOF3_SIMD_X86
+BOF3_SIMD_TARGET("sse2")
+void AccumS16Sse2(std::int32_t* acc, const std::int16_t* src, unsigned count) noexcept {
+  const __m128i zero = _mm_setzero_si128();
+  unsigned i = 0;
+  for (; i + 8 <= count; i += 8) {
+    const __m128i s = _mm_loadu_si128(reinterpret_cast<const __m128i*>(src + i));
+    const __m128i sign = _mm_cmpgt_epi16(zero, s);
+    const __m128i lo = _mm_unpacklo_epi16(s, sign);
+    const __m128i hi = _mm_unpackhi_epi16(s, sign);
+    const __m128i a0 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(acc + i));
+    const __m128i a1 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(acc + i + 4));
+    _mm_storeu_si128(reinterpret_cast<__m128i*>(acc + i), _mm_add_epi32(a0, lo));
+    _mm_storeu_si128(reinterpret_cast<__m128i*>(acc + i + 4), _mm_add_epi32(a1, hi));
+  }
+  if (i < count) AccumS16Scalar(acc + i, src + i, count - i);
+}
+
+BOF3_SIMD_TARGET("avx2")
+void AccumS16Avx2(std::int32_t* acc, const std::int16_t* src, unsigned count) noexcept {
+  unsigned i = 0;
+  for (; i + 16 <= count; i += 16) {
+    const __m256i v0 = _mm256_cvtepi16_epi32(_mm_loadu_si128(reinterpret_cast<const __m128i*>(src + i)));
+    const __m256i v1 = _mm256_cvtepi16_epi32(_mm_loadu_si128(reinterpret_cast<const __m128i*>(src + i + 8)));
+    const __m256i a0 = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(acc + i));
+    const __m256i a1 = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(acc + i + 8));
+    _mm256_storeu_si256(reinterpret_cast<__m256i*>(acc + i), _mm256_add_epi32(a0, v0));
+    _mm256_storeu_si256(reinterpret_cast<__m256i*>(acc + i + 8), _mm256_add_epi32(a1, v1));
+  }
+  for (; i + 8 <= count; i += 8) {
+    const __m256i v0 = _mm256_cvtepi16_epi32(_mm_loadu_si128(reinterpret_cast<const __m128i*>(src + i)));
+    const __m256i a0 = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(acc + i));
+    _mm256_storeu_si256(reinterpret_cast<__m256i*>(acc + i), _mm256_add_epi32(a0, v0));
+  }
+  if (i < count) AccumS16Scalar(acc + i, src + i, count - i);
+}
+
+BOF3_SIMD_TARGET("sse2")
+void AccumStereoGainSse2(std::int32_t* acc, const std::int16_t* src, unsigned frames, float mix_l,
+                         float mix_r) noexcept {
+  const __m128i zero = _mm_setzero_si128();
+  const __m128 g = _mm_set_ps(mix_r, mix_l, mix_r, mix_l);
+  unsigned f = 0;
+  for (; f + 4 <= frames; f += 4) {
+    const unsigned k = 2 * f;
+    const __m128i s = _mm_loadu_si128(reinterpret_cast<const __m128i*>(src + k));
+    const __m128i sign = _mm_cmpgt_epi16(zero, s);
+    const __m128 f0 = _mm_cvtepi32_ps(_mm_unpacklo_epi16(s, sign));
+    const __m128 f1 = _mm_cvtepi32_ps(_mm_unpackhi_epi16(s, sign));
+    const __m128i p0 = _mm_cvtps_epi32(_mm_mul_ps(f0, g));
+    const __m128i p1 = _mm_cvtps_epi32(_mm_mul_ps(f1, g));
+    const __m128i a0 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(acc + k));
+    const __m128i a1 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(acc + k + 4));
+    _mm_storeu_si128(reinterpret_cast<__m128i*>(acc + k), _mm_add_epi32(a0, p0));
+    _mm_storeu_si128(reinterpret_cast<__m128i*>(acc + k + 4), _mm_add_epi32(a1, p1));
+  }
+  if (f < frames) AccumStereoGainScalar(acc + 2 * f, src + 2 * f, frames - f, mix_l, mix_r);
+}
+
+BOF3_SIMD_TARGET("avx2")
+void AccumStereoGainAvx2(std::int32_t* acc, const std::int16_t* src, unsigned frames, float mix_l,
+                         float mix_r) noexcept {
+  const __m256 g = _mm256_set_ps(mix_r, mix_l, mix_r, mix_l, mix_r, mix_l, mix_r, mix_l);
+  unsigned f = 0;
+  for (; f + 4 <= frames; f += 4) {
+    const unsigned k = 2 * f;
+    const __m128i s = _mm_loadu_si128(reinterpret_cast<const __m128i*>(src + k));
+    const __m256 fv = _mm256_cvtepi32_ps(_mm256_cvtepi16_epi32(s));
+    const __m256i pv = _mm256_cvtps_epi32(_mm256_mul_ps(fv, g));
+    const __m256i av = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(acc + k));
+    _mm256_storeu_si256(reinterpret_cast<__m256i*>(acc + k), _mm256_add_epi32(av, pv));
+  }
+  if (f < frames) AccumStereoGainScalar(acc + 2 * f, src + 2 * f, frames - f, mix_l, mix_r);
+}
+
+BOF3_SIMD_TARGET("sse2")
+void PackS32ToS16Sse2(std::int16_t* out, const std::int32_t* acc, unsigned count) noexcept {
+  unsigned i = 0;
+  for (; i + 8 <= count; i += 8) {
+    const __m128i a0 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(acc + i));
+    const __m128i a1 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(acc + i + 4));
+    _mm_storeu_si128(reinterpret_cast<__m128i*>(out + i), _mm_packs_epi32(a0, a1));
+  }
+  if (i < count) PackS32ToS16Scalar(out + i, acc + i, count - i);
+}
+
+BOF3_SIMD_TARGET("avx2")
+void PackS32ToS16Avx2(std::int16_t* out, const std::int32_t* acc, unsigned count) noexcept {
+  unsigned i = 0;
+  for (; i + 16 <= count; i += 16) {
+    const __m256i a0 = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(acc + i));
+    const __m256i a1 = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(acc + i + 8));
+    const __m256i packed = _mm256_packs_epi32(a0, a1);
+    const __m256i ordered = _mm256_permute4x64_epi64(packed, _MM_SHUFFLE(3, 1, 2, 0));
+    _mm256_storeu_si256(reinterpret_cast<__m256i*>(out + i), ordered);
+  }
+  for (; i + 8 <= count; i += 8) {
+    const __m128i a0 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(acc + i));
+    const __m128i a1 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(acc + i + 4));
+    _mm_storeu_si128(reinterpret_cast<__m128i*>(out + i), _mm_packs_epi32(a0, a1));
+  }
+  if (i < count) PackS32ToS16Scalar(out + i, acc + i, count - i);
+}
+#endif
+
+#if BOF3_SIMD_ARM64
+void AccumS16Neon(std::int32_t* acc, const std::int16_t* src, unsigned count) noexcept {
+  unsigned i = 0;
+  for (; i + 8 <= count; i += 8) {
+    const int16x8_t s = vld1q_s16(src + i);
+    vst1q_s32(acc + i, vaddw_s16(vld1q_s32(acc + i), vget_low_s16(s)));
+    vst1q_s32(acc + i + 4, vaddw_high_s16(vld1q_s32(acc + i + 4), s));
+  }
+  if (i < count) AccumS16Scalar(acc + i, src + i, count - i);
+}
+
+void AccumStereoGainNeon(std::int32_t* acc, const std::int16_t* src, unsigned frames, float mix_l,
+                         float mix_r) noexcept {
+  const float32x4_t g = {mix_l, mix_r, mix_l, mix_r};
+  unsigned f = 0;
+  for (; f + 4 <= frames; f += 4) {
+    const unsigned k = 2 * f;
+    const int16x8_t s = vld1q_s16(src + k);
+    const float32x4_t f0 = vcvtq_f32_s32(vmovl_s16(vget_low_s16(s)));
+    const float32x4_t f1 = vcvtq_f32_s32(vmovl_high_s16(s));
+    const int32x4_t p0 = vcvtnq_s32_f32(vmulq_f32(f0, g));
+    const int32x4_t p1 = vcvtnq_s32_f32(vmulq_f32(f1, g));
+    vst1q_s32(acc + k, vaddq_s32(vld1q_s32(acc + k), p0));
+    vst1q_s32(acc + k + 4, vaddq_s32(vld1q_s32(acc + k + 4), p1));
+  }
+  if (f < frames) AccumStereoGainScalar(acc + 2 * f, src + 2 * f, frames - f, mix_l, mix_r);
+}
+
+void PackS32ToS16Neon(std::int16_t* out, const std::int32_t* acc, unsigned count) noexcept {
+  unsigned i = 0;
+  for (; i + 8 <= count; i += 8) {
+    const int16x4_t lo = vqmovn_s32(vld1q_s32(acc + i));
+    const int16x4_t hi = vqmovn_s32(vld1q_s32(acc + i + 4));
+    vst1q_s16(out + i, vcombine_s16(lo, hi));
+  }
+  if (i < count) PackS32ToS16Scalar(out + i, acc + i, count - i);
+}
+#endif
+
+void AccumulateS16ToS32(std::int32_t* acc, const std::int16_t* src, unsigned count, int isa_kind) noexcept {
+  switch (isa_kind) {
+#if BOF3_SIMD_X86
+    case kMixAvx2:
+      AccumS16Avx2(acc, src, count);
+      return;
+    case kMixSse2:
+      AccumS16Sse2(acc, src, count);
+      return;
+#elif BOF3_SIMD_ARM64
+    case kMixNeon:
+      AccumS16Neon(acc, src, count);
+      return;
+#endif
+    default:
+      AccumS16Scalar(acc, src, count);
+      return;
+  }
+}
+
+void AccumulateStereoGainS16ToS32(std::int32_t* acc, const std::int16_t* src, unsigned frames, float mix_l, float mix_r,
+                                  int isa_kind) noexcept {
+  switch (isa_kind) {
+#if BOF3_SIMD_X86
+    case kMixAvx2:
+      AccumStereoGainAvx2(acc, src, frames, mix_l, mix_r);
+      return;
+    case kMixSse2:
+      AccumStereoGainSse2(acc, src, frames, mix_l, mix_r);
+      return;
+#elif BOF3_SIMD_ARM64
+    case kMixNeon:
+      AccumStereoGainNeon(acc, src, frames, mix_l, mix_r);
+      return;
+#endif
+    default:
+      AccumStereoGainScalar(acc, src, frames, mix_l, mix_r);
+      return;
+  }
+}
+
+void PackS32ToS16(std::int16_t* out, const std::int32_t* acc, unsigned count, int isa_kind) noexcept {
+  switch (isa_kind) {
+#if BOF3_SIMD_X86
+    case kMixAvx2:
+      PackS32ToS16Avx2(out, acc, count);
+      return;
+    case kMixSse2:
+      PackS32ToS16Sse2(out, acc, count);
+      return;
+#elif BOF3_SIMD_ARM64
+    case kMixNeon:
+      PackS32ToS16Neon(out, acc, count);
+      return;
+#endif
+    default:
+      PackS32ToS16Scalar(out, acc, count);
+      return;
+  }
+}
 
 // A method on an object that is not one of ours, or one already released:
 // the loud answer, never a read of free memory.
@@ -311,9 +591,9 @@ float Gain(std::int32_t hundredths) {
 // MusicMeta: a gain change in one output frame, the largest kept - as a
 // part of full scale, since what a step is heard as goes by its size, not
 // by its ratio (a step near silence is a large ratio and no sound).
-void MetaJump(Buffer* b, float from, float to) {
-    const float d = from > to ? from - to : to - from;
-    if (d > b->jump) b->jump = d;
+void MetaJump(BufferMeta* m, float from, float to) {
+  const float d = from > to ? from - to : to - from;
+  if (d > m->jump) m->jump = d;
 }
 
 constexpr unsigned kSlewAttack = 220;   // output frames (5 ms): a slewed buffer's rise from nothing at Play
@@ -328,10 +608,15 @@ void SetGains(Buffer* b) {
         // In the Play's first frame the level is the sound's first: reached in
         // 5 ms, like the Play itself (BufPlay), not over a frame.
         b->slew_left = b->since_play >= b->slew ? b->slew : kSlewAttack;
+        const float inv = 1.0f / static_cast<float>(b->slew_left);
+        b->slew_step_l = (b->gain_l - b->mix_l) * inv;
+        b->slew_step_r = (b->gain_r - b->mix_r) * inv;
     } else {
         b->mix_l = b->gain_l;
         b->mix_r = b->gain_r;
         b->slew_left = 0;
+        b->slew_step_l = 0.0f;
+        b->slew_step_r = 0.0f;
     }
 }
 
@@ -349,94 +634,260 @@ void Signal(Buffer* b, std::uint32_t old_frame, std::uint32_t new_frame, bool wr
     }
 }
 
-// A sample of the ring at `frame`, channel `ch`, as a 16-bit value (8-bit
-// unsigned PCM centred at 0x80, mono on both channels).
-inline int Sample(const Buffer* b, std::uint32_t frame, unsigned ch) {
-    const unsigned char* p = b->data + static_cast<std::size_t>(frame) * b->format.block;
-    const unsigned c = ch < b->format.channels ? ch : 0;
-    if (b->format.bits == 8) return (static_cast<int>(p[c]) - 128) << 8;
-    std::int16_t v;
-    std::memcpy(&v, p + 2 * c, 2);
-    return v;
+void MetaHead(const BufferMeta* m) {
+  if (!MusicMeta() || !m || m->head_n == 0) return;
+  Log("music_meta  head: %u frames, peak %.1f dB, rms %.1f dB", m->head_n, MetaDb(m->head_peak),
+      MetaDb(std::sqrt(m->head_sq / (2.0 * m->head_n))));
 }
 
-void MetaHead(Buffer* b) {
-    if (!MusicMeta() || b->head_n == 0) return;
-    Log("music_meta  head: %u frames, peak %.1f dB, rms %.1f dB", b->head_n, MetaDb(b->head_peak),
-        MetaDb(std::sqrt(b->head_sq / (2.0 * b->head_n))));
+inline void AdvanceSincePlay(Buffer* b, unsigned count) noexcept {
+  if (b->since_play < b->slew) {
+    const unsigned rem = b->slew - b->since_play;
+    b->since_play += count < rem ? count : rem;
+  }
+}
+
+inline void StepSlew(Buffer* b, BufferMeta* meta) noexcept {
+  if (b->since_play < b->slew) ++b->since_play;
+  if (b->slew_left != 0) {
+    const float before = b->mix_l;
+    b->mix_l += b->slew_step_l;
+    b->mix_r += b->slew_step_r;
+    if (--b->slew_left == 0) {
+      b->mix_l = b->gain_l;
+      b->mix_r = b->gain_r;
+      b->slew_step_l = 0.0f;
+      b->slew_step_r = 0.0f;
+    }
+    if (meta) MetaJump(meta, before, b->mix_l);
+  }
+}
+
+inline void RecordSampleMeta(BufferMeta* m, std::int32_t out_l, std::int32_t out_r) {
+  std::int32_t mag = out_l < 0 ? -out_l : out_l;
+  const std::int32_t mag_r = out_r < 0 ? -out_r : out_r;
+  if (mag_r > mag) mag = mag_r;
+  if (mag > 32767) mag = 32767;
+  m->last[m->last_at++ % 441] = static_cast<std::int16_t>(mag);
+  ++m->frames_played;
+  if (m->head_n < kMetaHead) {
+    if (mag > m->head_peak) m->head_peak = mag;
+    m->head_sq += static_cast<double>(out_l) * out_l + static_cast<double>(out_r) * out_r;
+    if (++m->head_n == kMetaHead) MetaHead(m);
+  }
+}
+
+void RecordSilentMeta(BufferMeta* m, unsigned count) {
+  m->frames_played += count;
+  if (count >= 441) {
+    std::memset(m->last, 0, sizeof m->last);
+    m->last_at += count;
+  } else {
+    for (unsigned i = 0; i < count; ++i) m->last[m->last_at++ % 441] = 0;
+  }
+  if (m->head_n < kMetaHead) {
+    const unsigned rem = kMetaHead - m->head_n;
+    m->head_n += count < rem ? count : rem;
+    if (m->head_n == kMetaHead) MetaHead(m);
+  }
+}
+
+void FinishMixBuffer(Buffer* b, std::uint64_t start, std::uint64_t pos, std::uint64_t advanced, std::uint32_t total,
+                     std::uint64_t end, bool wrapped, bool stopped) {
+  if (stopped) {
+    // A once-only buffer at its end: stopped, the cursor at 0 (DirectSound's).
+    b->playing = false;
+    ClearPlaying(b);
+    b->pos = 0;
+    Signal(b, static_cast<std::uint32_t>(start >> 32), total - 1, false, false);
+    return;
+  }
+  b->pos = pos;
+  Signal(b, static_cast<std::uint32_t>(start >> 32), static_cast<std::uint32_t>(pos >> 32), wrapped, advanced >= end);
+}
+
+// Fast path 1: silent buffer (gain_l == 0 && gain_r == 0 && slew_left == 0).
+// Advances cursor, notifications, and optional MusicMeta in O(1).
+void MixSilent(Buffer* b, BufferMeta* meta, unsigned n, std::uint32_t total) {
+  const std::uint64_t end = static_cast<std::uint64_t>(total) << 32;
+  const std::uint64_t start = b->pos;
+  const std::uint64_t adv = static_cast<std::uint64_t>(n) * b->step;
+  const std::uint64_t rem = end - start;
+  if (!b->looping && adv >= rem) {
+    const unsigned mixed = static_cast<unsigned>((rem + b->step - 1) / b->step);
+    AdvanceSincePlay(b, mixed);
+    if (meta) RecordSilentMeta(meta, mixed);
+    FinishMixBuffer(b, start, 0, adv, total, end, false, true);
+    return;
+  }
+  AdvanceSincePlay(b, n);
+  if (meta) RecordSilentMeta(meta, n);
+  std::uint64_t pos = start + adv;
+  bool wrapped = false;
+  if (pos >= end) {
+    wrapped = true;
+    pos %= end;
+  }
+  FinishMixBuffer(b, start, pos, adv, total, end, wrapped, false);
+}
+
+// Fast path 2: 1:1 44.1 kHz 16-bit stereo (the music ring's own format),
+// steady gain (no active slew), no MusicMeta telemetry active.
+void MixStereo1To1(Buffer* b, std::int32_t* acc, unsigned n, std::uint32_t total, int isa_kind) {
+  const std::int16_t* const pcm = reinterpret_cast<const std::int16_t*>(b->data);
+  const bool unity = (b->mix_l == 1.0f && b->mix_r == 1.0f);
+  const std::uint64_t start = b->pos;
+  const std::uint64_t end = static_cast<std::uint64_t>(total) << 32;
+  std::uint32_t idx = static_cast<std::uint32_t>(start >> 32);
+  unsigned remaining = n;
+  unsigned done = 0;
+  bool wrapped = false;
+  bool stopped = false;
+  while (remaining > 0) {
+    const std::uint32_t avail = total - idx;
+    const unsigned run = remaining < avail ? remaining : avail;
+    if (unity) {
+      AccumulateS16ToS32(acc + 2 * done, pcm + 2 * idx, 2 * run, isa_kind);
+    } else {
+      AccumulateStereoGainS16ToS32(acc + 2 * done, pcm + 2 * idx, run, b->mix_l, b->mix_r, isa_kind);
+    }
+    done += run;
+    remaining -= run;
+    idx += run;
+    if (idx == total) {
+      if (!b->looping) {
+        stopped = true;
+        break;
+      }
+      wrapped = true;
+      idx = 0;
+    }
+  }
+  AdvanceSincePlay(b, done);
+  FinishMixBuffer(b, start, static_cast<std::uint64_t>(idx) << 32, static_cast<std::uint64_t>(done) << 32, total, end,
+                  wrapped, stopped);
+}
+
+// Fast path 3: mono single-interpolation path (interpolates source sample once
+// per output frame, then scales by mix_l & mix_r).
+void MixMonoResampled(Buffer* b, BufferMeta* meta, std::int32_t* acc, unsigned n, std::uint32_t total) {
+  const std::uint64_t end = static_cast<std::uint64_t>(total) << 32;
+  const std::uint64_t start = b->pos;
+  std::uint64_t pos = start;
+  std::uint64_t advanced = 0;
+  bool wrapped = false, stopped = false;
+  const bool is_16 = (b->format.bits == 16);
+  const std::int16_t* const s16 = is_16 ? reinterpret_cast<const std::int16_t*>(b->data) : nullptr;
+  const unsigned char* const s8 = is_16 ? nullptr : b->data;
+  for (unsigned i = 0; i < n; ++i) {
+    const std::uint32_t idx = static_cast<std::uint32_t>(pos >> 32);
+    const std::int64_t frac = static_cast<std::int64_t>(pos & 0xFFFFFFFFu);
+    std::uint32_t next = idx + 1;
+    if (next >= total) next = b->looping ? next - total : idx;
+    const int s0 = is_16 ? s16[idx] : ((static_cast<int>(s8[idx]) - 128) << 8);
+    const int s1 = is_16 ? s16[next] : ((static_cast<int>(s8[next]) - 128) << 8);
+    const int s = s0 + static_cast<int>((static_cast<std::int64_t>(s1 - s0) * frac) >> 32);
+    StepSlew(b, meta);
+    std::int32_t out_l;
+    std::int32_t out_r;
+    if (b->mix_l == b->mix_r) {
+      out_l = out_r = static_cast<std::int32_t>(std::lrint(s * b->mix_l));
+    } else {
+      out_l = static_cast<std::int32_t>(std::lrint(s * b->mix_l));
+      out_r = static_cast<std::int32_t>(std::lrint(s * b->mix_r));
+    }
+    acc[2 * i] += out_l;
+    acc[2 * i + 1] += out_r;
+    if (meta) RecordSampleMeta(meta, out_l, out_r);
+    pos += b->step;
+    advanced += b->step;
+    if (pos >= end) {
+      if (!b->looping) {
+        stopped = true;
+        break;
+      }
+      wrapped = true;
+      while (pos >= end) pos -= end;
+    }
+  }
+  FinishMixBuffer(b, start, pos, advanced, total, end, wrapped, stopped);
+}
+
+// General stereo path (resampled, 8-bit stereo, active slew, or MusicMeta).
+void MixStereoGeneral(Buffer* b, BufferMeta* meta, std::int32_t* acc, unsigned n, std::uint32_t total) {
+  const std::uint64_t end = static_cast<std::uint64_t>(total) << 32;
+  const std::uint64_t start = b->pos;
+  std::uint64_t pos = start;
+  std::uint64_t advanced = 0;
+  bool wrapped = false, stopped = false;
+  const bool is_16 = (b->format.bits == 16);
+  const std::int16_t* const s16 = is_16 ? reinterpret_cast<const std::int16_t*>(b->data) : nullptr;
+  const unsigned char* const s8 = is_16 ? nullptr : b->data;
+  for (unsigned i = 0; i < n; ++i) {
+    const std::uint32_t idx = static_cast<std::uint32_t>(pos >> 32);
+    const std::int64_t frac = static_cast<std::int64_t>(pos & 0xFFFFFFFFu);
+    std::uint32_t next = idx + 1;
+    if (next >= total) next = b->looping ? next - total : idx;
+    int l0, l1, r0, r1;
+    if (is_16) {
+      l0 = s16[2 * idx];
+      r0 = s16[2 * idx + 1];
+      l1 = s16[2 * next];
+      r1 = s16[2 * next + 1];
+    } else {
+      l0 = (static_cast<int>(s8[2 * idx]) - 128) << 8;
+      r0 = (static_cast<int>(s8[2 * idx + 1]) - 128) << 8;
+      l1 = (static_cast<int>(s8[2 * next]) - 128) << 8;
+      r1 = (static_cast<int>(s8[2 * next + 1]) - 128) << 8;
+    }
+    const int l = l0 + static_cast<int>((static_cast<std::int64_t>(l1 - l0) * frac) >> 32);
+    const int r = r0 + static_cast<int>((static_cast<std::int64_t>(r1 - r0) * frac) >> 32);
+    StepSlew(b, meta);
+    const std::int32_t out_l = static_cast<std::int32_t>(std::lrint(l * b->mix_l));
+    const std::int32_t out_r = static_cast<std::int32_t>(std::lrint(r * b->mix_r));
+    acc[2 * i] += out_l;
+    acc[2 * i + 1] += out_r;
+    if (meta) RecordSampleMeta(meta, out_l, out_r);
+    pos += b->step;
+    advanced += b->step;
+    if (pos >= end) {
+      if (!b->looping) {
+        stopped = true;
+        break;
+      }
+      wrapped = true;
+      while (pos >= end) pos -= end;
+    }
+  }
+  FinishMixBuffer(b, start, pos, advanced, total, end, wrapped, stopped);
 }
 
 // One buffer into `acc` (interleaved stereo, `n` frames), the cursor advanced.
-void MixInto(Buffer* b, std::int32_t* acc, unsigned n) {
-    const std::uint32_t total = FramesOf(b);
-    if (total == 0 || !b->data) return;
-    if (b->fresh) {
-        b->fresh = false;
-        if (MusicLog())
-            Log("sound_sdl   buffer %p first mixed at device frame %llu, from its frame %u of %u (%u Hz)", static_cast<void*>(b),
-                static_cast<unsigned long long>(g_frames_out), static_cast<unsigned>(b->pos >> 32), total, EffectiveRate(b));
-    }
-    const std::uint64_t end = static_cast<std::uint64_t>(total) << 32;
-    const std::uint64_t start = b->pos;
-    std::uint64_t pos = b->pos;
-    std::uint64_t advanced = 0;
-    bool wrapped = false, stopped = false;
-    for (unsigned i = 0; i < n; ++i) {
-        const std::uint32_t idx = static_cast<std::uint32_t>(pos >> 32);
-        const std::int64_t frac = static_cast<std::int64_t>(pos & 0xFFFFFFFFu);   // 32-bit fraction
-        std::uint32_t next = idx + 1;
-        if (next >= total) next = b->looping ? next - total : idx;
-        const int l0 = Sample(b, idx, 0), l1 = Sample(b, next, 0);
-        const int r0 = Sample(b, idx, 1), r1 = Sample(b, next, 1);
-        const int l = l0 + static_cast<int>((static_cast<std::int64_t>(l1 - l0) * frac) >> 32);
-        const int r = r0 + static_cast<int>((static_cast<std::int64_t>(r1 - r0) * frac) >> 32);
-        if (b->since_play < b->slew) ++b->since_play;
-        if (b->slew_left != 0) {
-            const float before = b->mix_l;
-            b->mix_l += (b->gain_l - b->mix_l) / static_cast<float>(b->slew_left);
-            MetaJump(b, before, b->mix_l);
-            b->mix_r += (b->gain_r - b->mix_r) / static_cast<float>(b->slew_left);
-            if (--b->slew_left == 0) {
-                b->mix_l = b->gain_l;
-                b->mix_r = b->gain_r;
-            }
-        }
-        const std::int32_t out_l = static_cast<std::int32_t>(std::lrint(l * b->mix_l));
-        const std::int32_t out_r = static_cast<std::int32_t>(std::lrint(r * b->mix_r));
-        acc[2 * i] += out_l;
-        acc[2 * i + 1] += out_r;
-        if (b->slew != 0) {
-            std::int32_t mag = out_l < 0 ? -out_l : out_l;
-            if ((out_r < 0 ? -out_r : out_r) > mag) mag = out_r < 0 ? -out_r : out_r;
-            if (mag > 32767) mag = 32767;
-            b->last[b->last_at++ % 441] = static_cast<std::int16_t>(mag);
-            ++b->frames_played;
-            if (b->head_n < kMetaHead) {
-                if (mag > b->head_peak) b->head_peak = mag;
-                b->head_sq += static_cast<double>(out_l) * out_l + static_cast<double>(out_r) * out_r;
-                if (++b->head_n == kMetaHead) MetaHead(b);
-            }
-        }
-        pos += b->step;
-        advanced += b->step;
-        if (pos >= end) {
-            if (!b->looping) {
-                stopped = true;
-                break;
-            }
-            wrapped = true;
-            while (pos >= end) pos -= end;
-        }
-    }
-    if (stopped) {
-        // A once-only buffer at its end: stopped, the cursor at 0 (DirectSound's).
-        b->playing = false;
-        b->pos = 0;
-        Signal(b, static_cast<std::uint32_t>(start >> 32), total - 1, false, false);
-        return;
-    }
-    b->pos = pos;
-    Signal(b, static_cast<std::uint32_t>(start >> 32), static_cast<std::uint32_t>(pos >> 32), wrapped, advanced >= end);
+void MixInto(Buffer* b, std::int32_t* acc, unsigned n, int isa_kind) {
+  const std::uint32_t total = FramesOf(b);
+  if (total == 0 || !b->data) return;
+  if (b->fresh) {
+    b->fresh = false;
+    if (MusicLog())
+      Log("sound_sdl   buffer %p first mixed at device frame %llu, from its frame %u of %u (%u Hz)",
+          static_cast<void*>(b), static_cast<unsigned long long>(g_frames_out), static_cast<unsigned>(b->pos >> 32),
+          total, EffectiveRate(b));
+  }
+  BufferMeta* const meta = (b->slew != 0 && MusicMeta()) ? EnsureMeta(b) : nullptr;
+  if (b->gain_l == 0.0f && b->gain_r == 0.0f && b->mix_l == 0.0f && b->mix_r == 0.0f && b->slew_left == 0) {
+    MixSilent(b, meta, n, total);
+    return;
+  }
+  if (b->format.bits == 16 && b->format.channels == 2 && b->step == (std::uint64_t{1} << 32) &&
+      (b->pos & 0xFFFFFFFFu) == 0 && b->slew_left == 0 && !meta) {
+    MixStereo1To1(b, acc, n, total, isa_kind);
+    return;
+  }
+  if (b->format.channels == 1) {
+    MixMonoResampled(b, meta, acc, n, total);
+    return;
+  }
+  MixStereoGeneral(b, meta, acc, n, total);
 }
 
 // BOF3X_MIX_PCM=<file> (tooling): what the device is given, as it is given -
@@ -468,31 +919,33 @@ void MixDump(const std::int16_t* out, unsigned frames) {
 
 // `n` output frames of the mix into `out`, under the lock.
 void RenderLocked(std::int16_t* out, unsigned n) {
-    static std::int32_t acc[kChunk * kOutChannels];
-    while (n) {
-        const unsigned m = n < kChunk ? n : kChunk;
-        std::memset(acc, 0, sizeof(std::int32_t) * m * kOutChannels);
-        for (unsigned i = 0; i < kPool; ++i) {
-            Buffer& b = g_pool[i];
-            if (b.live && b.playing && !b.primary) MixInto(&b, acc, m);
-        }
-        if (g_once) {
-            const unsigned left = g_once_frames - g_once_at;
-            const unsigned k = left < m ? left : m;
-            const std::int16_t* src = g_once + static_cast<std::size_t>(g_once_at) * kOutChannels;
-            for (unsigned i = 0; i < k * kOutChannels; ++i) acc[i] += src[i];
-            g_once_at += k;
-            if (g_once_at == g_once_frames) g_once = nullptr;
-        }
-        for (unsigned i = 0; i < m * kOutChannels; ++i) {
-            const std::int32_t v = acc[i];
-            out[i] = static_cast<std::int16_t>(v > 32767 ? 32767 : v < -32768 ? -32768 : v);
-        }
-        MixDump(out, m);
-        out += m * kOutChannels;
-        n -= m;
-        g_frames_out += m;
+  alignas(32) static std::int32_t acc[kChunk * kOutChannels];
+  const int isa_kind = ResolveMixIsa();
+  while (n) {
+    const unsigned m = n < kChunk ? n : kChunk;
+    std::memset(acc, 0, sizeof(std::int32_t) * m * kOutChannels);
+    for (unsigned w = 0; w < kPool / 64; ++w) {
+      std::uint64_t mask = g_playing_mask[w];
+      while (mask) {
+        const unsigned bit = static_cast<unsigned>(__builtin_ctzll(mask));
+        mask &= mask - 1;
+        MixInto(&g_pool[(w << 6) + bit], acc, m, isa_kind);
+      }
     }
+    if (g_once) {
+      const unsigned left = g_once_frames - g_once_at;
+      const unsigned k = left < m ? left : m;
+      const std::int16_t* src = g_once + static_cast<std::size_t>(g_once_at) * kOutChannels;
+      AccumulateS16ToS32(acc, src, k * kOutChannels, isa_kind);
+      g_once_at += k;
+      if (g_once_at == g_once_frames) g_once = nullptr;
+    }
+    PackS32ToS16(out, acc, m * kOutChannels, isa_kind);
+    MixDump(out, m);
+    out += m * kOutChannels;
+    n -= m;
+    g_frames_out += m;
+  }
 }
 
 // SDL's callback, on its device thread: what the device wants more of.
@@ -596,11 +1049,15 @@ Buffer* Take() {
 }
 
 void Drop(Buffer* b) {
-    if (b->data) std::free(b->data);
-    b->data = nullptr;
-    b->live = false;
-    b->playing = false;
-    --g_live;
+  const unsigned idx = PoolIndex(b);
+  delete g_meta[idx];
+  g_meta[idx] = nullptr;
+  if (b->data) std::free(b->data);
+  b->data = nullptr;
+  b->live = false;
+  b->playing = false;
+  ClearPlaying(b);
+  --g_live;
 }
 
 long __stdcall DevCreateSoundBuffer(void* self, const void* desc, void** out, void* outer) {
@@ -854,19 +1311,20 @@ long __stdcall BufPlay(void* self, std::uint32_t, std::uint32_t, std::uint32_t f
     }
     if (FramesOf(b) == 0) return kInvalidCall;
     b->playing = true;
+    MarkPlaying(b);
     b->fresh = true;
-    b->head_n = 0;
-    b->head_peak = 0;
-    b->head_sq = 0.0;
-    b->jump = 0.0f;
-    b->frames_played = 0;
-    b->last_at = 0;
-    std::memset(b->last, 0, sizeof b->last);
-    if (b->slew != 0 && MusicMeta()) Log("music_meta  play: level %d hundredths of a dB", static_cast<int>(b->volume));
+    if (b->slew != 0 && MusicMeta()) {
+      BufferMeta* const m = EnsureMeta(b);
+      *m = BufferMeta{};
+      Log("music_meta  play: level %d hundredths of a dB", static_cast<int>(b->volume));
+    }
     b->since_play = 0;
     if (b->slew != 0) {   // from nothing: the ring may start in the middle of a wave, and the game may set its level a moment after
         b->mix_l = b->mix_r = 0.0f;
         b->slew_left = kSlewAttack;
+        const float inv = 1.0f / static_cast<float>(kSlewAttack);
+        b->slew_step_l = b->gain_l * inv;
+        b->slew_step_r = b->gain_r * inv;
     }
     if (MusicLog())
         Log("sound_sdl   buffer %p Play at device frame %llu, from its frame %u of %u (%u Hz%s)", static_cast<void*>(b),
@@ -937,14 +1395,19 @@ long __stdcall BufStop(void* self) {
     CheckBuffer(b, "IDirectSoundBuffer::Stop");
     Guard g;
     if (b->playing && b->slew != 0 && MusicMeta()) {
-        if (b->head_n < kMetaHead) MetaHead(b);
-        int peak = 0;
-        for (const std::int16_t v : b->last)
-            if (v > peak) peak = v;
-        Log("music_meta  stop: after %u frames, level %d hundredths of a dB, last 10 ms peak %.1f dB, largest gain step %.2f dB",
-            static_cast<unsigned>(b->frames_played), static_cast<int>(b->volume), MetaDb(peak), MetaDb(static_cast<double>(b->jump) * 32768.0));
+      const BufferMeta zero{};
+      const BufferMeta* const m = g_meta[PoolIndex(b)] ? g_meta[PoolIndex(b)] : &zero;
+      if (m->head_n < kMetaHead) MetaHead(m);
+      int peak = 0;
+      for (const std::int16_t v : m->last)
+        if (v > peak) peak = v;
+      Log("music_meta  stop: after %u frames, level %d hundredths of a dB, last 10 ms peak %.1f dB, largest gain step "
+          "%.2f dB",
+          static_cast<unsigned>(m->frames_played), static_cast<int>(b->volume), MetaDb(peak),
+          MetaDb(static_cast<double>(m->jump) * 32768.0));
     }
     b->playing = false;   // the cursor stays: Play resumes from it (Music_Resume's Play with no rewind)
+    ClearPlaying(b);
     return kOk;
 }
 long __stdcall BufUnlock(void* self, void* first, std::uint32_t first_bytes, void* second, std::uint32_t second_bytes) {
@@ -1119,6 +1582,127 @@ void Write(void* buf, std::uint32_t offset, const void* src, std::uint32_t n) {
     std::memcpy(first, src, n1);
     if (n2) std::memcpy(second, static_cast<const unsigned char*>(src) + n1, n2);
     SDL_CHECK(Method<MUnlock>(buf, 0x4C)(buf, first, n1, second, n2) == kOk, "Unlock refused");
+}
+
+// Tight 1:1 stereo / mono / silent / SIMD clip & cross-ISA parity checks.
+void SelfTestFastPaths(void* device, void* ramp, const TestDesc& ring_desc, std::int16_t* out) {
+  struct IsaGuard {
+    ~IsaGuard() { simd::ClearOverrideIsa(); }
+  } isa_guard;
+
+  constexpr unsigned kFrames = 37;  // non-multiple of 8 & 16: exercises SIMD main loops + scalar tail
+  std::int16_t stereo_src[kFrames * 2];
+  for (unsigned i = 0; i < kFrames; ++i) {
+    stereo_src[2 * i] =
+        static_cast<std::int16_t>(i == 0 ? -32768 : (i == 1 ? 32767 : static_cast<int>(i) * 700 - 12000));
+    stereo_src[2 * i + 1] =
+        static_cast<std::int16_t>(i == 0 ? 32767 : (i == 1 ? -32768 : 11000 - static_cast<int>(i) * 650));
+  }
+  TestDesc st_desc = ring_desc;
+  const std::uint32_t st_bytes = kFrames * 4;
+  std::memcpy(st_desc.bytes + 8, &st_bytes, sizeof st_bytes);
+  std::uint32_t ws1 = 0, ws2 = 0;
+  SDL_CHECK(Method<MCreate>(device, 0x0C)(device, st_desc.bytes, reinterpret_cast<void**>(&ws1), nullptr) == kOk &&
+                Method<MCreate>(device, 0x0C)(device, st_desc.bytes, reinterpret_cast<void**>(&ws2), nullptr) == kOk,
+            "1:1 stereo test buffers");
+  void* const st1 = FromSlot(ws1);
+  void* const st2 = FromSlot(ws2);
+  Write(st1, 0, stereo_src, kFrames * 4);
+  Write(st2, 0, stereo_src, kFrames * 4);
+
+  const simd::Isa isas[] = {simd::Isa::Scalar, simd::Isa::Sse2, simd::Isa::Avx2, simd::Isa::Neon};
+  std::int16_t gain_ref[kFrames * 2] = {};
+  bool have_ref = false;
+  for (simd::Isa isa : isas) {
+    if (!simd::Supports(isa)) continue;
+    simd::SetOverrideIsa(isa);
+
+    // 1:1 unity gain + wrap across 53 frames.
+    SDL_CHECK(Method<MLong>(st1, 0x3C)(st1, 0) == kOk && Method<MLong>(st1, 0x40)(st1, 0) == kOk &&
+                  Method<MValue>(st1, 0x34)(st1, 0) == kOk && Method<MPlay>(st1, 0x30)(st1, 0, 0, kPlayLooping) == kOk,
+              "1:1 unity play (%s)", simd::IsaName(isa));
+    Pull(out, 53);
+    for (unsigned i = 0; i < 53; ++i) {
+      const unsigned j = i % kFrames;
+      SDL_CHECK(out[2 * i] == stereo_src[2 * j] && out[2 * i + 1] == stereo_src[2 * j + 1],
+                "1:1 unity mismatch (%s) at %u: %d/%d != %d/%d", simd::IsaName(isa), i, out[2 * i], out[2 * i + 1],
+                stereo_src[2 * j], stereo_src[2 * j + 1]);
+    }
+    SDL_CHECK(Method<MCall>(st1, 0x48)(st1) == kOk, "1:1 unity stop");
+
+    // 1:1 attenuated + panned SIMD float-gain accumulate (matches Scalar bit-for-bit).
+    SDL_CHECK(Method<MLong>(st1, 0x3C)(st1, -600) == kOk && Method<MLong>(st1, 0x40)(st1, 2000) == kOk &&
+                  Method<MValue>(st1, 0x34)(st1, 0) == kOk && Method<MPlay>(st1, 0x30)(st1, 0, 0, 0) == kOk,
+              "1:1 gain play (%s)", simd::IsaName(isa));
+    Pull(out, kFrames);
+    if (!have_ref) {
+      std::memcpy(gain_ref, out, sizeof gain_ref);
+      have_ref = true;
+      const float gl = Gain(-600) * Gain(-2000), gr = Gain(-600);
+      for (unsigned i = 0; i < kFrames; ++i) {
+        const int el = static_cast<int>(std::lrint(stereo_src[2 * i] * gl));
+        const int er = static_cast<int>(std::lrint(stereo_src[2 * i + 1] * gr));
+        SDL_CHECK(out[2 * i] == el && out[2 * i + 1] == er, "1:1 gain scalar %u: %d/%d != %d/%d", i, out[2 * i],
+                  out[2 * i + 1], el, er);
+      }
+    } else {
+      SDL_CHECK(std::memcmp(out, gain_ref, sizeof gain_ref) == 0, "1:1 gain parity mismatch (%s)", simd::IsaName(isa));
+    }
+
+    // SIMD saturating clip across 37 stereo frames (74 lanes: exercises AVX2 permute + SSE2 + tail).
+    SDL_CHECK(Method<MLong>(st1, 0x3C)(st1, 0) == kOk && Method<MLong>(st1, 0x40)(st1, 0) == kOk &&
+                  Method<MValue>(st1, 0x34)(st1, 0) == kOk && Method<MValue>(st2, 0x34)(st2, 0) == kOk &&
+                  Method<MPlay>(st1, 0x30)(st1, 0, 0, 0) == kOk && Method<MPlay>(st2, 0x30)(st2, 0, 0, 0) == kOk,
+              "1:1 clip play (%s)", simd::IsaName(isa));
+    Pull(out, kFrames);
+    for (unsigned i = 0; i < kFrames * 2; ++i) {
+      const int sum = static_cast<int>(stereo_src[i]) * 2;
+      const int want = sum > 32767 ? 32767 : (sum < -32768 ? -32768 : sum);
+      SDL_CHECK(out[i] == want, "SIMD clip (%s) at %u: %d != %d", simd::IsaName(isa), i, out[i], want);
+    }
+
+    // g_once SIMD accumulate + tail (19 stereo frames = 38 samples).
+    g_once = stereo_src;
+    g_once_frames = 19;
+    g_once_at = 0;
+    Pull(out, 19);
+    SDL_CHECK(g_once == nullptr && std::memcmp(out, stereo_src, 19 * 2 * sizeof(std::int16_t)) == 0, "g_once SIMD (%s)",
+              simd::IsaName(isa));
+  }
+
+  // Silent fast path (-10,000 dB): zero output, exact cursor advance, and once-only stop.
+  std::uint32_t status = 99, play = 99;
+  SDL_CHECK(Method<MLong>(st1, 0x3C)(st1, kVolumeMin) == kOk && Method<MValue>(st1, 0x34)(st1, 0) == kOk &&
+                Method<MPlay>(st1, 0x30)(st1, 0, 0, kPlayLooping) == kOk,
+            "silent looping play");
+  Pull(out, 53);
+  for (unsigned i = 0; i < 53 * 2; ++i) SDL_CHECK(out[i] == 0, "silent looping output[%u] = %d", i, out[i]);
+  SDL_CHECK(Method<MPosition>(st1, 0x10)(st1, &play, nullptr) == kOk && play == (53 % kFrames) * 4,
+            "silent looping cursor %u", play);
+  SDL_CHECK(Method<MCall>(st1, 0x48)(st1) == kOk, "silent looping stop");
+  SDL_CHECK(Method<MValue>(st1, 0x34)(st1, 0) == kOk && Method<MPlay>(st1, 0x30)(st1, 0, 0, 0) == kOk,
+            "silent once play");
+  Pull(out, kFrames + 10);
+  SDL_CHECK(Method<MStatus>(st1, 0x24)(st1, &status) == kOk && status == 0 &&
+                Method<MPosition>(st1, 0x10)(st1, &play, nullptr) == kOk && play == 0,
+            "silent once end: status 0x%X, play %u", status, play);
+
+  // Mono single-interpolation path with asymmetric pan at 22,050 Hz.
+  SDL_CHECK(Method<MLong>(ramp, 0x3C)(ramp, 0) == kOk && Method<MLong>(ramp, 0x40)(ramp, -2000) == kOk &&
+                Method<MValue>(ramp, 0x44)(ramp, 22050) == kOk && Method<MValue>(ramp, 0x34)(ramp, 0) == kOk &&
+                Method<MPlay>(ramp, 0x30)(ramp, 0, 0, 0) == kOk,
+            "mono panned play");
+  Pull(out, 24);
+  const float pan_r = Gain(-2000);
+  for (unsigned k = 0; k < 24; ++k) {
+    const int s = static_cast<int>(5 * k);
+    const int want_r = static_cast<int>(std::lrint(s * pan_r));
+    SDL_CHECK(out[2 * k] == s && out[2 * k + 1] == want_r, "mono pan %u: %d/%d != %d/%d", k, out[2 * k], out[2 * k + 1],
+              s, want_r);
+  }
+  SDL_CHECK(Method<MCall>(ramp, 0x48)(ramp) == kOk, "mono panned stop");
+  SDL_CHECK(Method<MCall>(st1, 0x08)(st1) == 0 && Method<MCall>(st2, 0x08)(st2) == 0,
+            "1:1 stereo test buffers released");
 }
 
 void SelfTest() {
@@ -1334,11 +1918,16 @@ void SelfTest() {
         SDL_CHECK(out[0] == 32767 && out[2] == 32767 && out[4] == -32768 && out[6] == -32768, "the sum clips (%d %d %d %d)", out[0], out[2], out[4], out[6]);
         SDL_CHECK(Method<MCall>(a, 0x08)(a) == 0 && Method<MCall>(b, 0x08)(b) == 0, "the loud buffers released");
     }
+    SelfTestFastPaths(device, ramp, rdesc, out);
+
     SDL_CHECK(Method<MCall>(eight, 0x08)(eight) == 0, "the 8-bit buffer released");
     SDL_CHECK(Method<MCall>(ramp, 0x08)(ramp) == 0, "the ramp released");
     SDL_CHECK(Method<MCall>(primary, 0x08)(primary) == 0, "the primary released");
     SDL_CHECK(Method<MCall>(device, 0x08)(device) == 0, "the device released");
     SDL_CHECK(g_live == live_before && g_device.refs == 0 && g_stream == nullptr, "not everything was put back (%u live)", g_live);
+    for (unsigned w = 0; w < kPool / 64; ++w)
+      SDL_CHECK(g_playing_mask[w] == 0, "g_playing_mask[%u] = 0x%llX after release", w,
+                static_cast<unsigned long long>(g_playing_mask[w]));
 
     // A sound of ours (SoundSdl_PlayOnce): refused with no stream; mixed once
     // from its start, across two passes, then gone.

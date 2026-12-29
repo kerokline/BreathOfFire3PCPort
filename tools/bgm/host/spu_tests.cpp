@@ -792,6 +792,176 @@ void TestAborts() {
     CHECK(!Aborts([] { Spu s; s.SetControl(0xC000); std::int16_t o[2]; s.Render(o, 1); }));
 }
 
+struct ParitySnapshot {
+  std::vector<std::int16_t> pcm;
+  std::uint32_t fnv = 0;
+  std::uint32_t endx = 0;
+  std::int16_t noise = 0;
+  std::uint16_t env[Spu::kVoices] = {};
+  std::uint16_t lsa[Spu::kVoices] = {};
+  std::uint16_t voll[Spu::kVoices] = {};
+  std::uint16_t volr[Spu::kVoices] = {};
+  int phase[Spu::kVoices] = {};
+  std::uint8_t capture[0x1000] = {};
+};
+
+void SetupParityVoices(Spu& s) {
+  std::uint32_t seed = 0x9E3779B9u;
+  auto next_u32 = [&seed]() {
+    seed = seed * 1664525u + 1013904223u;
+    return seed;
+  };
+  for (int v = 0; v < 18; ++v) {
+    const std::uint32_t base = 0x1000u + static_cast<std::uint32_t>(v) * 0x80u;
+    const bool one_shot = (v == 1 || v == 5);  // exercises forced-release mid-block (including capture voice 1)
+    for (int b = 0; b < 8; ++b) {
+      int nibs[28];
+      for (int j = 0; j < 28; ++j) nibs[j] = static_cast<int>((next_u32() >> 24) & 0x0Fu);
+      const int filter = (v + b) % 5;
+      const int range = v < 4 ? (v & 3) : (5 + ((v + b) % 5));
+      const int flags = (b == 0 ? 0x04 : 0) | (b == 7 ? (one_shot ? 0x01 : 0x03) : 0);
+      Put(s, base + static_cast<std::uint32_t>(b * 16), MakeBlock(filter, range, flags, nibs));
+    }
+    s.SetVoiceStartAddress(v, static_cast<std::uint16_t>(base / 8));
+    s.SetVoiceLoopAddress(v, static_cast<std::uint16_t>(base / 8));
+    s.SetVoicePitch(v, static_cast<std::uint16_t>(0x0713 + v * 0x01E7));
+    const std::uint16_t a1 = static_cast<std::uint16_t>(
+        (((v % 6) << 10) | ((v % 4) << 8) | ((v % 5) << 4) | (v & 0x0F)) | ((v & 1) ? 0x8000u : 0u));
+    const std::uint16_t a2 = static_cast<std::uint16_t>((v < 12) ? 0x1F00u : (0x4000u | ((v & 7) << 8) | 0x08u));
+    s.SetVoiceAdsr1(v, a1);
+    s.SetVoiceAdsr2(v, a2);
+    if (v == 14) {
+      s.SetVoiceVolumeLeft(v, 0x0000);
+      s.SetVoiceVolumeLeft(v, 0x8020);  // sweeping volume
+      s.SetVoiceVolumeRight(v, 0x3FFF);
+    } else {
+      s.SetVoiceVolumeLeft(v, static_cast<std::uint16_t>(0x1800 + v * 0x0180));
+      s.SetVoiceVolumeRight(v, static_cast<std::uint16_t>(0x3C00 - v * 0x0180));
+    }
+  }
+}
+
+ParitySnapshot RunParityWorkload(bof3::simd::Isa isa) {
+  bof3::simd::SetOverrideIsa(isa);
+  auto s = NewSpu();
+  s->SetControl(0xC080 | (7u << 10) | (2u << 8));  // enabled, unmuted, reverb write, active noise clock
+  s->SetMainVolumeLeft(0x3FFF);
+  s->SetMainVolumeRight(0x3FFF);
+  s->ApplyReverbPreset(psx::kSpuReverbPresets[0]);  // Room (small buffer: exercises wrap-around)
+  s->SetReverbOutputVolume(0x7FFF, 0x8000);         // positive and -32768 EVOL saturation edge
+  s->SetReverbMode(0x000FFFu);                      // voices 0..11 wet, 12..17 dry-only
+  s->SetNoiseMode(1u << 17);                        // voice 17 noise
+  SetupParityVoices(*s);
+
+  ParitySnapshot snap;
+  const int chunks[] = {1, 3, 7, 13, 63, 64, 65, 131, 735, 1280, 735, 517, 111, 64, 19, 300, 128, 735};
+  int total_frames = 0;
+  for (int c : chunks) total_frames += c;
+  snap.pcm.resize(static_cast<std::size_t>(2 * total_frames));
+
+  s->KeyOn(0x03FFFFu);
+  int pos = 0;
+  for (std::size_t ci = 0; ci < sizeof(chunks) / sizeof(chunks[0]); ++ci) {
+    const int n = chunks[ci];
+    if (ci == 8) {
+      s->SetMainVolumeLeft(0x4000);  // -32768 (Mul15(-32768, -32768) clamp edge)
+      s->SetMainVolumeRight(0x3FFF);
+    } else if (ci == 10) {
+      s->KeyOff(0x000300u);
+      s->SetPitchModulation(1u << 2);  // exercise per-sample PMON path
+    } else if (ci == 11) {
+      s->SetPitchModulation(0);
+      s->SetMainVolumeLeft(0xA010);                     // sweeping main volume
+      s->ApplyReverbPreset(psx::kSpuReverbPresets[4]);  // Hall
+    } else if (ci == 13) {
+      s->SetControl(0x8080 | (7u << 10) | (2u << 8));  // muted (bit 14 clear)
+    } else if (ci == 14) {
+      s->SetControl(0xC080 | (7u << 10) | (2u << 8));  // unmuted again
+      s->SetMainVolumeLeft(0x2800);
+      s->SetMainVolumeRight(0x2800);
+      s->KeyOn(1u << 1);  // re-key one-shot capture voice
+    }
+    s->Render(snap.pcm.data() + 2 * pos, n);
+    pos += n;
+  }
+
+  std::uint32_t fnv = 2166136261u;
+  for (std::int16_t sample : snap.pcm) fnv = (fnv ^ static_cast<std::uint16_t>(sample)) * 16777619u;
+  snap.fnv = fnv;
+  snap.endx = s->Endx();
+  snap.noise = s->NoiseLevel();
+  for (int v = 0; v < Spu::kVoices; ++v) {
+    snap.env[v] = s->VoiceEnvelope(v);
+    snap.lsa[v] = s->VoiceLoopAddress(v);
+    snap.voll[v] = s->VoiceCurrentVolumeLeft(v);
+    snap.volr[v] = s->VoiceCurrentVolumeRight(v);
+    snap.phase[v] = s->VoiceAdsrPhase(v);
+  }
+  s->ReadRam(0, snap.capture, sizeof snap.capture);
+  return snap;
+}
+
+void CompareParitySnapshot(bof3::simd::Isa isa, const ParitySnapshot& ref, const ParitySnapshot& got) {
+  CHECK_EQ(got.fnv, ref.fnv);
+  CHECK_EQ(got.endx, ref.endx);
+  CHECK_EQ(got.noise, ref.noise);
+  const bool pcm_equal = (got.pcm == ref.pcm);
+  if (!pcm_equal) {
+    int shown = 0;
+    for (std::size_t i = 0; i < ref.pcm.size() && shown < 5; ++i) {
+      if (got.pcm[i] != ref.pcm[i]) {
+        std::printf("  FAIL isa=%s sample[%zu] == %d, expected %d\n", bof3::simd::IsaName(isa), i,
+                    static_cast<int>(got.pcm[i]), static_cast<int>(ref.pcm[i]));
+        ++shown;
+      }
+    }
+  }
+  CHECK(pcm_equal);
+  for (int v = 0; v < Spu::kVoices; ++v) {
+    CHECK_EQ(got.env[v], ref.env[v]);
+    CHECK_EQ(got.lsa[v], ref.lsa[v]);
+    CHECK_EQ(got.voll[v], ref.voll[v]);
+    CHECK_EQ(got.volr[v], ref.volr[v]);
+    CHECK_EQ(got.phase[v], ref.phase[v]);
+  }
+  CHECK_EQ(std::memcmp(got.capture, ref.capture, sizeof ref.capture), 0);
+  std::printf("  parity %-6s vs scalar: 0-bit diff (%zu samples, fnv1a=0x%08X)\n", bof3::simd::IsaName(isa),
+              got.pcm.size(), got.fnv);
+}
+
+// Shift-left cross-ISA parity test (runs on every default spu_tests run):
+// executes a rich multi-voice + reverb + saturation + odd-chunk workload under
+// every supported ISA (Scalar, Sse2, Avx2, Neon) and asserts 0-bit difference
+// (sample-for-sample PCM equality, FNV-1a, and final SPU state) vs Scalar.
+void TestCrossIsaParity() {
+  struct IsaGuard {
+    ~IsaGuard() { bof3::simd::ClearOverrideIsa(); }
+  } guard;
+
+  const ParitySnapshot ref = RunParityWorkload(bof3::simd::Isa::Scalar);
+  bool any_nonzero = false;
+  for (std::int16_t x : ref.pcm) {
+    if (x != 0) {
+      any_nonzero = true;
+      break;
+    }
+  }
+  CHECK(any_nonzero);
+
+  const bof3::simd::Isa candidates[] = {
+      bof3::simd::Isa::Sse2,
+      bof3::simd::Isa::Avx2,
+      bof3::simd::Isa::Neon,
+  };
+  int tested = 1;  // Scalar already ran
+  for (bof3::simd::Isa isa : candidates) {
+    if (!bof3::simd::Supports(isa)) continue;
+    ++tested;
+    CompareParitySnapshot(isa, ref, RunParityWorkload(isa));
+  }
+  CHECK(tested >= 1);
+}
+
 int RunBench() {
     const bof3::simd::Isa host_isa = bof3::simd::HostIsa();
     if (!bof3::simd::Supports(bof3::simd::Isa::Scalar) || !bof3::simd::Supports(host_isa)) {
@@ -897,6 +1067,7 @@ int main(int argc, char** argv) {
         {"reverb structure", TestReverbStructure},
         {"reverb presets", TestReverbPresetsStable},
         {"reverb write disable", TestReverbWriteDisable},
+        {"cross-isa parity", TestCrossIsaParity},
         {"aborts", TestAborts},
     };
     for (const auto& t : tests) {

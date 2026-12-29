@@ -149,24 +149,35 @@ private:
         std::int32_t out = 0;        // OUTX of the current sample (after the envelope)
     };
 
+    struct ReverbCtx;
+
     void CheckVoice(int v) const;
     void LatchKeys();
     void KeyOnVoice(Voice& voice);
     void LoadBlock(Voice& voice);
+    void AdvanceBlockAddress(Voice& voice, int v);
     void FinishBlock(Voice& voice, int v);
+    void FinishBlockSilent(Voice& voice, int v);
     void StepAdsr(Voice& voice);
     static void StepVolume(Volume& vol);
     void WriteVolume(Volume& vol, std::uint16_t value);
     void StepNoise();
-    void StepReverb(int channel, std::int32_t input);
-    std::int16_t RamHalf(std::uint32_t byte_address) const { return static_cast<std::int16_t>(ram_[(byte_address & 0x7FFFE) >> 1]); }
-    std::uint32_t ReverbAddress(std::int32_t offset_bytes) const;
-    std::int16_t ReverbRead(std::int32_t offset_bytes) const;
-    void ReverbWrite(std::int32_t offset_bytes, std::int32_t value);
+    void InitReverbCtx(ReverbCtx& ctx);
+    bool CanUseBlockPath(int block_frames) const;
+    void RenderSilentVoiceBlock(Voice& voice, int v, int block_frames, std::uint32_t cap_start);
+    int RenderConstVoiceBlock(Voice& voice, int v, int block_frames, std::uint32_t cap_start, std::int32_t* acc_l,
+                              std::int32_t* acc_r, int isa_kind, std::int32_t& last_out);
+    void RenderActiveVoiceBlock(Voice& voice, int v, int block_frames, std::uint32_t cap_start,
+                                const std::int16_t* noise_buf, std::int32_t* acc_l, std::int32_t* acc_r, int isa_kind);
+    void RenderVoicesBlock(int block_frames, std::int32_t* dry_l, std::int32_t* dry_r, std::int32_t* wet_l,
+                           std::int32_t* wet_r, int isa_kind);
+    void RenderSample(std::int16_t* stereo_pair, ReverbCtx& rev_ctx, int isa_kind);
+    void RenderBlock(std::int16_t* stereo, int block_frames, ReverbCtx& rev_ctx, int isa_kind);
 
     std::uint16_t ram_[kRamBytes / 2];
     Voice voices_[kVoices];
     std::uint32_t pending_key_on_ = 0;
+    std::uint32_t key_on_wait_mask_ = 0;          // bit v set while key_on_wait_[v] > 0
     std::uint8_t key_on_wait_[kVoices] = {};      // samples left (+1) before a written key on acts
     std::uint32_t pending_key_off_ = 0;
     std::uint32_t pmon_ = 0;
@@ -184,9 +195,13 @@ private:
     std::int32_t noise_timer_ = 0;
     std::uint32_t tick_ = 0;           // samples since reset
     std::uint32_t capture_index_ = 0;  // 0..0x1FF
-    // Reverb resampler histories at 44.1 kHz, indexed by tick & 63.
-    std::int16_t rev_in_[2][64] = {};
-    std::int16_t rev_out_[2][64] = {};
+    // Parity-mirrored reverb resampler histories at 22.05 kHz (32 + 32 mirror
+    // for wrap-free 20-tap FIR reads).
+    // rev_in_half_[ch][parity][idx] mirrors idx in 0..31 at idx + 32.
+    // rev_out_half_[ch][idx] holds the 22.05 kHz reverb output for channel ch
+    // (even ticks for L, odd ticks for R), mirrored at idx + 32.
+    alignas(32) std::int16_t rev_in_half_[2][2][64] = {};
+    alignas(32) std::int16_t rev_out_half_[2][64] = {};
 };
 
 } // namespace psx
