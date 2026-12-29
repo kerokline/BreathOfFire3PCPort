@@ -48,7 +48,7 @@ bool NoticeQueue::Post(Notice notice, std::uint64_t now_ms) {
             joined.source = notice.source;
             joined.count = 1;
             joined.points = notice.points;
-            bool placed = false;
+            std::size_t first_idx = std::string::npos;
             for (auto it = waiting_.begin(); it != waiting_.end();) {
                 if (it->kind != NoticeKind::Card || it->source != notice.source) {
                     ++it;
@@ -56,19 +56,16 @@ bool NoticeQueue::Post(Notice notice, std::uint64_t now_ms) {
                 }
                 joined.count += 1;
                 joined.points += it->points;
-                if (placed) {
+                if (first_idx != std::string::npos) {
                     it = waiting_.erase(it);
                 } else {
-                    placed = true;   // the first of them: the Joined message takes this place, below
+                    first_idx = static_cast<std::size_t>(it - waiting_.begin());
                     ++it;
                 }
             }
-            for (Notice& w : waiting_) {
-                if (w.kind == NoticeKind::Card && w.source == notice.source) {
-                    w = std::move(joined);
-                    Tell(NoticeEvent::Join, w, now_ms);
-                    break;
-                }
+            if (first_idx != std::string::npos) {
+                waiting_[first_idx] = std::move(joined);
+                Tell(NoticeEvent::Join, waiting_[first_idx], now_ms);
             }
             return true;
         }
@@ -95,7 +92,10 @@ bool NoticeQueue::MarkShow(Notice notice, std::uint64_t now_ms) {
     if (notice.kind == NoticeKind::Progress) {
         ProgressSeen* seen = nullptr;
         for (ProgressSeen& row : progress_seen_) {
-            if (row.id == notice.id && row.source == notice.source) seen = &row;
+            if (row.id == notice.id && row.source == notice.source) {
+                seen = &row;
+                break;
+            }
         }
         if (seen && seen->text == notice.text) {
             Tell(NoticeEvent::MarkSame, notice, now_ms);
@@ -139,7 +139,7 @@ void NoticeQueue::MarkHide(NoticeKind kind, std::uint32_t id, std::uint64_t now_
 }
 
 void NoticeQueue::Advance(std::uint64_t now_ms) {
-    if (shown_ && now_ms - shown_at_ >= ShownMs(shown_->kind)) {
+    if (shown_ && now_ms >= shown_at_ && now_ms - shown_at_ >= ShownMs(shown_->kind)) {
         const Notice gone = std::move(*shown_);
         shown_.reset();
         free_at_ = now_ms + kGapMs;

@@ -991,9 +991,14 @@ void ConfigApplyEnvironment(const std::wstring& game_dir, const Config& cfg, boo
     // extras that change play are not given, as the cheats are not; their ini
     // lines are kept, so that ranked=0 brings them back. An environment's own
     // are its own, and the game then makes the run Casual.
-    if (ranked && (cfg.unlearned_blue || cfg.desert_faerie))
-        std::fprintf(stderr, "bof3x-launcher: bof3x.ini's unlearned_blue=1 and desert_faerie=1 are not given to the "
-                     "game: ranked=1 turns them off\n");
+    if (ranked && (cfg.unlearned_blue || cfg.desert_faerie)) {
+        const bool both = cfg.unlearned_blue && cfg.desert_faerie;
+        const char* which = both ? "unlearned_blue=1 and desert_faerie=1 are"
+                            : cfg.unlearned_blue ? "unlearned_blue=1 is"
+                                                 : "desert_faerie=1 is";
+        std::fprintf(stderr, "bof3x-launcher: bof3x.ini's %s not given to the game: ranked=1 turns %s off\n", which,
+                     both ? "them" : "it");
+    }
     if (bof3::os::GetEnvW(L"BOF3X_UNLEARNED_BLUE", existing, 64) == 0 && cfg.unlearned_blue && !ranked)
         SetEnvW(L"BOF3X_UNLEARNED_BLUE", L"1");
 
@@ -1205,22 +1210,33 @@ std::wstring ConfigCacheDataRoot(const Config& cfg) {
     return ConfigCacheRoot(cfg);
 }
 
+static bool ReadEnvW(const wchar_t* name, std::wstring& out) {
+    const std::uint32_t need = bof3::os::GetEnvW(name, nullptr, 0);
+    if (need == 0) return false;
+    out.assign(need, L'\0');
+    const std::uint32_t got = bof3::os::GetEnvW(name, out.data(), need);
+    if (got == 0 || got >= need) {
+        out.clear();
+        return false;
+    }
+    out.resize(got);
+    return true;
+}
+
 std::wstring ConfigCacheRoot(const Config& cfg) {
-    // MAX_PATH's units on both systems: UTF-16 units on Windows, code points on POSIX
-    wchar_t root[bof3::os::kMaxPath];
-    const std::uint32_t n = bof3::os::GetEnvW(L"BOF3X_CACHE", root, bof3::os::kMaxPath);
     std::wstring out;
-    if (n > 0 && n < bof3::os::kMaxPath) out.assign(root, n);
-    else if (n == 0 && !cfg.cache.empty()) {
-        // Config::cache is UTF-8 (ConfigCacheFromIni), as the launcher hands
-        // it to the game wide - not the ANSI code page, which could not hold
-        // every folder name (docs/code-page-audit.md section 4).
-        out = ConfigFromUtf8(cfg.cache);
-    } else if (n == 0) {
-        // Neither names one: the home's own cache, when the Sources page has
-        // built it (common/home.h, docs/install-sources.md). Never written to
-        // the ini, so a moved install folder still finds its own.
-        out = HomeCacheDefault();
+    if (!ReadEnvW(L"BOF3X_CACHE", out)) {
+        if (!cfg.cache.empty()) {
+            // Config::cache is UTF-8 (ConfigCacheFromIni), as the launcher hands
+            // it to the game wide - not the ANSI code page, which could not hold
+            // every folder name (docs/code-page-audit.md section 4).
+            out = ConfigFromUtf8(cfg.cache);
+        } else {
+            // Neither names one: the home's own cache, when the Sources page has
+            // built it (common/home.h, docs/install-sources.md). Never written to
+            // the ini, so a moved install folder still finds its own.
+            out = HomeCacheDefault();
+        }
     }
     while (out.size() > 1 && (out.back() == L'\\' || out.back() == L'/')) out.pop_back();
     return out;
@@ -1493,9 +1509,7 @@ static const CacheManifest& KindManifest(const std::wstring& cache) {
     std::wstring root = cache;
     for (const wchar_t* name : {L"BOF3X_CACHE", L"BOF3X_EXEIMAGE"}) {
         if (!root.empty()) break;
-        wchar_t v[bof3::os::kMaxPath];
-        const std::uint32_t n = bof3::os::GetEnvW(name, v, bof3::os::kMaxPath);
-        if (n > 0 && n < bof3::os::kMaxPath) root.assign(v, n);
+        ReadEnvW(name, root);
     }
     const CacheManifest& m = CachedManifest(root);
     if (const std::string note = ManifestKindNoteOnce(m); !note.empty())
@@ -1558,10 +1572,41 @@ bool ConfigResolveLanguage(const std::wstring& game_dir, Config& cfg, std::strin
 namespace {
 
 // A value of mods.toml's, as tools/mods.py writes it (json.dumps): a quoted
-// string with JSON's escapes. Empty when it is not one.
+// string with JSON's escapes (including UTF-16 surrogate pairs). Empty when it is not one.
 std::string TomlString(const std::string& v, size_t& at) {
     std::string out;
     if (at >= v.size() || v[at] != '"') return out;
+    auto append_cp = [&out](std::uint32_t cp) {
+        if (cp <= 0x7Fu) {
+            out += static_cast<char>(cp);
+        } else if (cp <= 0x7FFu) {
+            out += static_cast<char>(0xC0u | (cp >> 6));
+            out += static_cast<char>(0x80u | (cp & 0x3Fu));
+        } else if (cp <= 0xFFFFu) {
+            out += static_cast<char>(0xE0u | (cp >> 12));
+            out += static_cast<char>(0x80u | ((cp >> 6) & 0x3Fu));
+            out += static_cast<char>(0x80u | (cp & 0x3Fu));
+        } else if (cp <= 0x10FFFFu) {
+            out += static_cast<char>(0xF0u | (cp >> 18));
+            out += static_cast<char>(0x80u | ((cp >> 12) & 0x3Fu));
+            out += static_cast<char>(0x80u | ((cp >> 6) & 0x3Fu));
+            out += static_cast<char>(0x80u | (cp & 0x3Fu));
+        }
+    };
+    auto hex4 = [&v](size_t pos, std::uint32_t* val) {
+        if (pos + 4 > v.size()) return false;
+        std::uint32_t x = 0;
+        for (size_t i = 0; i < 4; ++i) {
+            const char c = v[pos + i];
+            x <<= 4;
+            if (c >= '0' && c <= '9') x |= static_cast<std::uint32_t>(c - '0');
+            else if (c >= 'a' && c <= 'f') x |= static_cast<std::uint32_t>(c - 'a' + 10);
+            else if (c >= 'A' && c <= 'F') x |= static_cast<std::uint32_t>(c - 'A' + 10);
+            else return false;
+        }
+        *val = x;
+        return true;
+    };
     for (++at; at < v.size() && v[at] != '"'; ++at) {
         if (v[at] != '\\' || at + 1 >= v.size()) {
             out += v[at];
@@ -1570,11 +1615,23 @@ std::string TomlString(const std::string& v, size_t& at) {
         const char e = v[++at];
         if (e == 'n') out += '\n';
         else if (e == 't') out += '\t';
-        else if (e == 'u' && at + 4 < v.size()) {
-            const unsigned cp = static_cast<unsigned>(std::strtoul(v.substr(at + 1, 4).c_str(), nullptr, 16));
-            at += 4;
-            const std::wstring w(1, static_cast<wchar_t>(cp));
-            out += ConfigToUtf8(w);
+        else if (e == 'r') out += '\r';
+        else if (e == 'u') {
+            std::uint32_t u1 = 0;
+            if (hex4(at + 1, &u1)) {
+                at += 4;
+                if (u1 >= 0xD800u && u1 <= 0xDBFFu && at + 6 < v.size() && v[at + 1] == '\\' && v[at + 2] == 'u') {
+                    std::uint32_t u2 = 0;
+                    if (hex4(at + 3, &u2) && u2 >= 0xDC00u && u2 <= 0xDFFFu) {
+                        at += 6;
+                        append_cp(0x10000u + (((u1 - 0xD800u) << 10) | (u2 - 0xDC00u)));
+                        continue;
+                    }
+                }
+                append_cp((u1 >= 0xD800u && u1 <= 0xDFFFu) ? 0xFFFDu : u1);
+            } else {
+                out += e;
+            }
         } else {
             out += e;   // \" \\ \/
         }
@@ -2343,7 +2400,7 @@ std::vector<SuiteState> PresetSuites(const std::wstring& game_dir, const Config&
                                      const std::string& opt) {
     const std::wstring cache = ConfigCacheRoot(cfg), data = ConfigCacheDataRoot(cfg);
     SuiteInputs in;
-    in.manifest = ManifestRead(cache);
+    in.manifest = CachedManifest(cache);
     in.installed = [game_dir, data, cache](const char* layer) { return ConfigOptInstalled(game_dir, layer, data, cache); };
     in.language = language;
     in.opt = opt;

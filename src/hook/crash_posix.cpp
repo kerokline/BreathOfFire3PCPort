@@ -617,12 +617,9 @@ void Where(std::uintptr_t addr, char* out, size_t cap) {
 
 const char* EngineTag() { return g_engine; }
 
-#if defined(__APPLE__)
-// crash.cpp's first line names the signal by this system's own constants
-// (Name): SIGBUS is 10 here and 7 is SIGEMT (measured, wave M0-c), so
-// Linux's numbers, which crash.cpp keeps for Linux, would name it wrong.
+// crash.cpp's first line names the signal by this system's own <signal.h>
+// constants (Name): SIGBUS is 10 on macOS (7 is SIGEMT) and 7 on Linux.
 const char* SignalName(std::uint32_t s) { return Name(static_cast<int>(s)); }
-#endif
 
 void MemoryText(char*, std::size_t) {}   // the system overcommits: a figure would not say why
 

@@ -575,7 +575,8 @@ struct Session {
     void Step(const std::string& step) {
         const std::size_t space = step.find(' ');
         const std::string verb = step.substr(0, space);
-        const std::string rest = space == std::string::npos ? "" : step.substr(step.find_first_not_of(' ', space));
+        const std::size_t next = space == std::string::npos ? std::string::npos : step.find_first_not_of(' ', space);
+        const std::string rest = next == std::string::npos ? "" : step.substr(next);
         if (verb == "open") {
             const std::vector<std::string> words = Split(rest, ' ');
             if (words.empty() || !ui::FrameOpen(state, words[0].c_str())) Refuse("The page in the step \"" + step + "\" is not known.");
@@ -942,11 +943,7 @@ int main(int argc, char* argv[]) {
     if (prepare) {
         if (others > 0) Refuse("--prepare takes --copy only.");
         g_no_box = true;   // the step asks nothing: no message box, ever
-#if defined(__APPLE__)   // bof3x.app is not written to: the home's, as ini_path below (common/home.h)
-        return ui::PrepareRun(copy, bof3x::HomeDir() + bof3x::StartSep(L"\\bof3x.ini"));
-#else
-        return ui::PrepareRun(copy, bof3x::StartOwnDirectory() + bof3x::StartSep(L"\\bof3x.ini"));
-#endif
+        return ui::PrepareRun(copy, bof3x::WritableDir() + bof3x::StartSep(L"\\bof3x.ini"));
     }
     g_check = check;
     // The box rule (the header): no box under --no-config, a self-test, or a script's file or pipe.
@@ -960,13 +957,10 @@ int main(int argc, char* argv[]) {
     if (!ini.empty() || !save.empty() || start) Refuse("--ini, --save and --start are for --check. The window uses bof3x.ini.");
 
     const std::wstring own = bof3x::StartOwnDirectory();
-    // Settings. The file lives next to the launcher, not in the game folder,
+    // Settings. The file lives next to the launcher (or in the home on
+    // Android/macOS, common/home.h WritableDir), not in the game folder,
     // which stays the player's own (CLAUDE.md rule 1) apart from BOF3.CFG.
-#if defined(__APPLE__)   // bof3x.app is not written to: the home's (common/home.h; docs/macos-round.md call 3)
-    const std::wstring ini_path = bof3x::HomeDir() + bof3x::StartSep(L"\\bof3x.ini");
-#else
-    const std::wstring ini_path = own + bof3x::StartSep(L"\\bof3x.ini");
-#endif
+    const std::wstring ini_path = bof3x::WritableDir() + bof3x::StartSep(L"\\bof3x.ini");
 
     // --set and --list: bof3x.ini changed or shown, and nothing more (the
     // launcher with no window's, stage P0, with its texts).
@@ -998,11 +992,13 @@ int main(int argc, char* argv[]) {
         if (n > 0 && n < 1024) named = env;
     }
 
-    // The game: the program beside this one, with this one's ending - bof3x.exe
-    // and its bof3x.dll on Windows, bof3x on Linux.
-    std::string self;
-    if (!bof3::os::ExecutablePath(&self)) bof3x::StartDie(L"Cannot find the folder of this launcher.");
-    const bool windows = self.size() > 4 && self.compare(self.size() - 4, 4, ".exe") == 0;
+    // The game: the program beside this one - bof3x.exe and its bof3x.dll on
+    // Windows, bof3x on POSIX.
+#ifdef _WIN32
+    constexpr bool windows = true;
+#else
+    constexpr bool windows = false;
+#endif
     if (windows) {
         const std::wstring dll = own + bof3x::StartSep(L"\\bof3x.dll");
         if (!bof3x::StartFileExists(dll)) bof3x::StartDie(dll + L" is missing; it belongs next to this launcher.");

@@ -170,7 +170,7 @@ Findings about running a round:
 - `tools/cpp_items.py` matches braces without the preprocessor: a brace opened once in each branch of an `#if`
   breaks it (give both branches one brace behind a macro).
 - **The Linux CI job's last steps are gates too** (PR 315): `tools/linux_probe/linux_tree.py --check --jobs N`
-  (every `.cpp` compiled for narrow Linux: a file of one build alone goes in its `WINDOWS_ONLY` or `BASED_ONLY`
+  (every `.cpp` compiled for narrow Linux: a file of the Windows build alone goes in its `WINDOWS_ONLY`
   list) and `tools/fnptr_census.py --build build-linux-x86_64 --check`. Both run in the WSL in about two minutes
   each on the desktop (clone under the WSL home's `~/src`, fetch from `file:///mnt/c/.../BreathOfFire3PCPort`, not
   from a worktree path). Tell a unit that adds a source file to run the tree check.

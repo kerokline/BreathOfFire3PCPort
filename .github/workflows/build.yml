@@ -334,8 +334,8 @@ jobs:
         id: dxvk-key
         run: |
           set -euo pipefail
-          pin=$(cat cmake/dxvk_native.cmake cmake/dxvk_headers.cmake | sha256sum | cut -c1-16)
-          sdl=$(grep -oE 'GIT_TAG release-[0-9.]+' CMakeLists.txt | head -1 | cut -d' ' -f2)
+          pin=$(cat cmake/deps_versions.cmake cmake/dxvk_native.cmake cmake/dxvk_headers.cmake | sha256sum | cut -c1-16)
+          sdl="release-$(sed -nE 's/^set\(BOF3X_SDL_VERSION[[:space:]]+([0-9.]+)\)/\1/p' cmake/deps_versions.cmake | head -1)"
           cc=$(clang++ --version | head -1 | sha256sum | cut -c1-8)
           echo "key=dxvk-native-$pin-$sdl-$cc-ubuntu-24.04" >> "$GITHUB_OUTPUT"
           echo "dir=$RUNNER_TEMP/dxvk-native" >> "$GITHUB_OUTPUT"
@@ -448,8 +448,8 @@ jobs:
         id: dxvk-key
         run: |
           set -euo pipefail
-          pin=$(cat cmake/dxvk_native.cmake cmake/dxvk_headers.cmake | sha256sum | cut -c1-16)
-          sdl=$(grep -oE 'GIT_TAG release-[0-9.]+' CMakeLists.txt | head -1 | cut -d' ' -f2)
+          pin=$(cat cmake/deps_versions.cmake cmake/dxvk_native.cmake cmake/dxvk_headers.cmake | sha256sum | cut -c1-16)
+          sdl="release-$(sed -nE 's/^set\(BOF3X_SDL_VERSION[[:space:]]+([0-9.]+)\)/\1/p' cmake/deps_versions.cmake | head -1)"
           cc=$(clang++ --version | head -1 | sha256sum | cut -c1-8)
           echo "key=dxvk-native-$pin-$sdl-$cc-ubuntu-24.04-arm" >> "$GITHUB_OUTPUT"
           echo "dir=$RUNNER_TEMP/dxvk-native" >> "$GITHUB_OUTPUT"

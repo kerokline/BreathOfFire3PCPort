@@ -61,6 +61,36 @@ bool InSeek(InFile f, std::uint64_t offset) noexcept;
 bool InSize(InFile f, std::uint64_t* size) noexcept;
 void InClose(InFile f) noexcept;
 
+// Zero-cost move-only RAII guard for InFile.
+struct ScopedInFile {
+    ScopedInFile() noexcept = default;
+    explicit ScopedInFile(InFile f) noexcept : f_(f) {}
+    ScopedInFile(const ScopedInFile&) = delete;
+    ScopedInFile& operator=(const ScopedInFile&) = delete;
+    ScopedInFile(ScopedInFile&& o) noexcept : f_(o.release()) {}
+    ScopedInFile& operator=(ScopedInFile&& o) noexcept {
+        if (this != &o) reset(o.release());
+        return *this;
+    }
+    ~ScopedInFile() noexcept { reset(); }
+
+    InFile get() const noexcept { return f_; }
+    explicit operator bool() const noexcept { return f_ != kNoInFile; }
+    InFile release() noexcept {
+        const InFile f = f_;
+        f_ = kNoInFile;
+        return f;
+    }
+    void reset(InFile f = kNoInFile) noexcept {
+        if (f_ != kNoInFile) InClose(f_);
+        f_ = f;
+    }
+
+private:
+    InFile f_ = kNoInFile;
+};
+static_assert(sizeof(ScopedInFile) == sizeof(InFile), "ScopedInFile adds no overhead");
+
 // `data` as the whole of the file, made or made empty first; no other process
 // may open the file while it is written (Windows: share mode 0). False when
 // the file cannot be made or not all was written.

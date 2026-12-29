@@ -106,11 +106,10 @@ else()
 endif()
 
 # --- the media decoders: src/media, as the Windows list's bof3x_media ----------
-file(GLOB _linux_media CONFIGURE_DEPENDS RELATIVE "${CMAKE_SOURCE_DIR}" "${CMAKE_SOURCE_DIR}/src/media/*.cpp")
-add_library(bof3x_media STATIC ${_linux_media})
-target_include_directories(bof3x_media PRIVATE src)
+include(cmake/media_target.cmake)
 target_compile_options(bof3x_media PRIVATE ${BOF3X_LINUX_ELF_COMPILE_OPTIONS})
 target_compile_options(bof3x_os PRIVATE ${BOF3X_LINUX_ELF_COMPILE_OPTIONS})
+target_compile_options(bof3x_overlay_text PRIVATE ${BOF3X_LINUX_ELF_COMPILE_OPTIONS})
 # The seam's message box (os/dialog.h) is SDL3's where the build links SDL's
 # video: both programs that take bof3x_os here do. Without this a Fatal on
 # Linux wrote to stderr and the log alone (B2b's finding, wave B).
@@ -156,7 +155,7 @@ if(CMAKE_SYSTEM_PROCESSOR STREQUAL "aarch64")
   endif()
   target_link_options(bof3x PRIVATE -Wl,-z,separate-code)
 endif()
-target_link_libraries(bof3x PRIVATE bof3x_media ${_bof3x_dxvk_headers} ${BOF3X_SDL} bof3x_os ${BOF3X_DXVK_LIBRARIES}
+target_link_libraries(bof3x PRIVATE bof3x_project_flags bof3x_media ${_bof3x_dxvk_headers} ${BOF3X_SDL} bof3x_os ${BOF3X_DXVK_LIBRARIES}
   rl_achievements    # IDEAS I76: Recomp Achievements (cmake/rl_achievements.cmake)
   bof3x_overlay_text)   # the notices' text (cmake/overlay_text.cmake)
 
@@ -207,7 +206,7 @@ target_link_options(bof3x_launcher PRIVATE -no-pie)
 if(BOF3X_LINK_SEPARATE_CODE)  # aarch64 alone: the constants out of the code's segment, as bof3x's link above
   target_link_options(bof3x_launcher PRIVATE -Wl,-z,separate-code)
 endif()
-target_link_libraries(bof3x_launcher PRIVATE bof3x_imgui ${BOF3X_SDL} bof3x_os)
+target_link_libraries(bof3x_launcher PRIVATE bof3x_project_flags bof3x_imgui ${BOF3X_SDL} bof3x_os)
 # RUNPATH $ORIGIN, as bof3x's: the launcher finds the libSDL3.so.0 beside it.
 set_target_properties(bof3x_launcher PROPERTIES BUILD_RPATH "\$ORIGIN" INSTALL_RPATH "\$ORIGIN"
                       BUILD_WITH_INSTALL_RPATH ON)

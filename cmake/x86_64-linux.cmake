@@ -38,9 +38,15 @@ if(CMAKE_HOST_WIN32)
       "and glibc's link files as plain files. Make one from the WSL with "
       "wsl -e bash cmake/linux_sysroot.sh /mnt/c/<folder>, then set BOF3X_LINUX_SYSROOT=C:/<folder>.")
   endif()
-  if(NOT EXISTS "${CMAKE_SYSROOT}/usr/lib/x86_64-linux-gnu/crt1.o")
-    message(FATAL_ERROR "BOF3X_LINUX_SYSROOT=${CMAKE_SYSROOT} holds no usr/lib/x86_64-linux-gnu/crt1.o: "
-      "not a sysroot cmake/linux_sysroot.sh made")
+  if(EXISTS "${CMAKE_SYSROOT}/usr/lib/x86_64-linux-gnu/crt1.o")
+    set(_sysroot_libdir "${CMAKE_SYSROOT}/usr/lib/x86_64-linux-gnu")
+  elseif(EXISTS "${CMAKE_SYSROOT}/usr/lib/crt1.o")
+    set(_sysroot_libdir "${CMAKE_SYSROOT}/usr/lib")
+  elseif(EXISTS "${CMAKE_SYSROOT}/usr/lib64/crt1.o")
+    set(_sysroot_libdir "${CMAKE_SYSROOT}/usr/lib64")
+  else()
+    message(FATAL_ERROR "BOF3X_LINUX_SYSROOT=${CMAKE_SYSROOT} holds no usr/lib/x86_64-linux-gnu/crt1.o, "
+      "usr/lib/crt1.o or usr/lib64/crt1.o: not a sysroot cmake/linux_sysroot.sh made")
   endif()
   # Windows' own linker cannot write an ELF: the toolchain's ld.lld does.
   set(CMAKE_EXE_LINKER_FLAGS_INIT    "-fuse-ld=lld")
@@ -48,7 +54,7 @@ if(CMAKE_HOST_WIN32)
   set(CMAKE_MODULE_LINKER_FLAGS_INIT "-fuse-ld=lld")
   # The build's pkg-config, if any, is Windows': it may find nothing of the
   # host's (SDL3 probes for dbus, X11 and others through it).
-  set(ENV{PKG_CONFIG_LIBDIR} "${CMAKE_SYSROOT}/usr/lib/x86_64-linux-gnu/pkgconfig")
+  set(ENV{PKG_CONFIG_LIBDIR} "${_sysroot_libdir}/pkgconfig")
   set(ENV{PKG_CONFIG_SYSROOT_DIR} "${CMAKE_SYSROOT}")
 endif()
 

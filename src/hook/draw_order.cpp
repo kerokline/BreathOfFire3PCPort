@@ -251,14 +251,6 @@ void TagOne(std::uint32_t prim, Kind kind, unsigned layer, unsigned slot, unsign
     Put(prim, kind, slot, layer, a, b, 0, 0, 0, 0);
 }
 
-// Gfx_PacketPools' address: symbols.gen.h also defines the name as a typed
-// macro, which would expand inside bof3::addr::, so it is read with the macro
-// set aside (battle_flow.cpp's way).
-#pragma push_macro("Gfx_PacketPools")
-#undef Gfx_PacketPools
-// kPacketPools: now Gfx_PacketPools (symbols.toml).
-#pragma pop_macro("Gfx_PacketPools")
-
 void LogWalk(const std::uint32_t* ot) {
     if (!g_on) return;
     const unsigned f = Now();

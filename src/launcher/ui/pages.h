@@ -251,7 +251,4 @@ std::string SavesText();
 // the seam about before it writes a PC save. Null keeps one; "" asks for none.
 void SavesGameMarks(const std::string* program, const std::string* window_class);
 
-// A page that is not in this launcher yet: its sentence.
-void PageNotYet();
-
 }  // namespace bof3x::ui

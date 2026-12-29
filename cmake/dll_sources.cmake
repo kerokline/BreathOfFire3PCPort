@@ -18,6 +18,7 @@ set(_dll_sources
   src/common/sha256.cpp
   src/common/file_token.cpp
   src/common/cache_manifest.cpp
+  src/common/home.cpp
   src/common/notice_queue.cpp
   src/hook/bind.cpp
   src/hook/detour.cpp
@@ -48,3 +49,8 @@ set(_dll_sources
   src/hook/inject_all.cpp
   ${BOF3X_GAME_SOURCES}
   src/hook/bof3x.rc)
+# calltrace.cpp arms Capcom's 32-bit .text in hosted mode (BOF3.exe) and is
+# never used on 64-bit builds, where RefuseHostedSwitches stops BOF3X_CALLTRACE.
+if(NOT CMAKE_SIZEOF_VOID_P EQUAL 4)
+  list(REMOVE_ITEM _dll_sources src/hook/calltrace.cpp)
+endif()

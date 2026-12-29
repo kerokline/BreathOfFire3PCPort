@@ -177,6 +177,14 @@ void ServiceBox(const char* label, bool* on, bool none, bool enabled, const std:
     Check(label, none ? &clear : on);
 }
 
+// Zero a string's characters through volatile so the compiler does not
+// eliminate the scrub as a dead store before clear() or return.
+void ScrubString(std::string& s) {
+    volatile char* p = s.data();
+    for (std::size_t i = 0; i < s.size(); ++i) p[i] = 0;
+    s.clear();
+}
+
 }  // namespace
 
 void AchievementsOpen(Pages& p) {
@@ -325,10 +333,9 @@ void RetroAccountPage(Pages& p) {
             // The two lines of the program's standard input, and nothing else
             // holds the password: the box is cleared here.
             std::string input = a.user + "\n" + a.password + "\n";
-            for (char& c : a.password) c = 0;
-            a.password.clear();
+            ScrubString(a.password);
             AccountStart("signin", input);
-            for (char& c : input) c = 0;
+            ScrubString(input);
         }
     }
     Place(Dx(7), Dy(98));
@@ -359,8 +366,7 @@ void RetroAccountPage(Pages& p) {
     Size(Dx(52), 23);
     if (Button("Close") || Pressed(Press::kBack)) {
         // The password box does not stay filled behind a closed window.
-        for (char& c : a.password) c = 0;
-        a.password.clear();
+        ScrubString(a.password);
         p.retro_open = false;
     }
 }

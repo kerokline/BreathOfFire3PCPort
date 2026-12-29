@@ -101,15 +101,16 @@ void* RoomTake(std::size_t bytes, std::size_t align, const char* name, const cha
         end = start + static_cast<std::uint32_t>(bytes);
     } while (!g_used.compare_exchange_weak(used, end, std::memory_order_relaxed));
 
-    const std::uint32_t lo = start & ~(kGrain - 1), hi = (end + kGrain - 1) & ~(kGrain - 1);
-    if (hi > lo) {
-        void* const page = reinterpret_cast<void*>(image::g_window + kRoomLo + lo);
-        if (os::MemCommit(page, hi - lo, os::Prot::ReadWrite) != page)
+    const std::uint32_t hi = (end + kGrain - 1) & ~(kGrain - 1);
+    const std::uint32_t committed_now = g_committed.load(std::memory_order_acquire);
+    if (hi > committed_now) {
+        void* const page = reinterpret_cast<void*>(image::g_window + kRoomLo + committed_now);
+        if (os::MemCommit(page, hi - committed_now, os::Prot::ReadWrite) != page)
             Fatal("the room of ours: committing words 0x%08X..0x%08X for a block of %zu bytes failed (system error "
                   "%u)",
-                  static_cast<unsigned>(kRoomLo + lo), static_cast<unsigned>(kRoomLo + hi), bytes,
+                  static_cast<unsigned>(kRoomLo + committed_now), static_cast<unsigned>(kRoomLo + hi), bytes,
                   static_cast<unsigned>(os::LastError()));
-        std::uint32_t committed = g_committed.load(std::memory_order_relaxed);
+        std::uint32_t committed = committed_now;
         while (committed < hi && !g_committed.compare_exchange_weak(committed, hi, std::memory_order_release,
                                                                     std::memory_order_relaxed)) {
         }

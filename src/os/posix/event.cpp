@@ -38,27 +38,40 @@ struct Object {
     Wait* last = nullptr;
 };
 
-Object g_pool[kEventPool];
-std::mutex g_pool_lock;
+// Made at its first use and never destroyed, matching os/file.cpp and
+// posix/case_fold.cpp: an event may be used during another unit's start-up or
+// the process's end.
+struct Pool {
+    std::mutex lock;
+    Object objects[kEventPool];
+};
+
+Pool& GetPool() {
+    static Pool* const p = new Pool;
+    return *p;
+}
 
 Object* Of(Event e) {
-    const auto at = reinterpret_cast<std::uintptr_t>(e), lo = reinterpret_cast<std::uintptr_t>(g_pool);
-    if (!e || at < lo || at >= lo + sizeof g_pool || (at - lo) % sizeof(Object) != 0) return nullptr;
+    Pool& p = GetPool();
+    const auto at = reinterpret_cast<std::uintptr_t>(e), lo = reinterpret_cast<std::uintptr_t>(p.objects);
+    if (!e || at < lo || at >= lo + sizeof p.objects || (at - lo) % sizeof(Object) != 0) return nullptr;
     Object* o = static_cast<Object*>(e);
-    std::lock_guard<std::mutex> g(g_pool_lock);
+    std::lock_guard<std::mutex> g(p.lock);
     return o->live ? o : nullptr;
 }
 
 }  // namespace
 
 Event EventCreate(bool manual_reset, bool initially_set) {
-    std::lock_guard<std::mutex> g(g_pool_lock);
-    for (Object& o : g_pool) {
+    Pool& p = GetPool();
+    std::lock_guard<std::mutex> g(p.lock);
+    for (Object& o : p.objects) {
         if (o.live) continue;
         std::lock_guard<std::mutex> l(o.m);
         o.live = true;
         o.manual = manual_reset;
         o.set = initially_set;
+        o.first = o.last = nullptr;
         return &o;
     }
     return nullptr;
@@ -131,7 +144,8 @@ WaitResult EventWait(Event e, std::uint32_t ms) {
 void EventClose(Event e) {
     Object* o = Of(e);
     if (!o) return;
-    std::lock_guard<std::mutex> g(g_pool_lock);
+    Pool& p = GetPool();
+    std::lock_guard<std::mutex> g(p.lock);
     std::lock_guard<std::mutex> l(o->m);
     o->live = false;
     o->set = false;
