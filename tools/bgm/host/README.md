@@ -15,6 +15,8 @@ POSIX host; on Windows, which has none, the test binary runs itself again with
 (2026-10-10: 431,706 and 28 checks, 0 failures, in 4.4 s and 1.4 s.) The run prints one line per
 test group, a few measured numbers (the noise period, the reverb echo
 positions, each reverb preset's tail), and exits non-zero on any failure.
+`spu_tests --bench` runs no test: it times the model and prints an FNV-1a of
+what it rendered, which a change for speed must leave as it was.
 What the tests establish, and the readings of the hardware description they
 pin down, is in [`docs/spu-model.md`](../../../docs/spu-model.md).
 
