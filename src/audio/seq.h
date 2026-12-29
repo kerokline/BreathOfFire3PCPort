@@ -10,6 +10,7 @@
 #pragma once
 
 #include <cstdint>
+#include <memory>
 
 #include "audio/song.h"
 #include "audio/spu.h"
@@ -244,9 +245,11 @@ private:
     void PanVolumes(std::uint32_t base, int tpan, int mpan, int cpan, std::uint32_t* l, std::uint32_t* r) const;
 
     Spu spu_;
-    Bank bank_;
+    // Never null and never written after LoadBank / Play made them, so that
+    // copies of a synth share them: the music engine takes one for every half.
+    std::shared_ptr<const Bank> bank_ = std::make_shared<const Bank>();
     bool bank_loaded_ = false;
-    Song song_;
+    std::shared_ptr<const Song> song_ = std::make_shared<const Song>();
     bool song_loaded_ = false;
     Score score_;
     Voice voices_[24];
