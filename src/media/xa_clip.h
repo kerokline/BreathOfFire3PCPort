@@ -58,7 +58,7 @@ private:
     std::size_t group_pos_ = 0;
     std::uint32_t next_group_ = 0;
     std::uint64_t made_ = 0;             // output frames handed out
-    std::int16_t queue_[2][8] = {};      // outputs waiting (left, right)
+    std::int16_t queue_[2][68] = {};     // outputs waiting (left, right); 28 inputs -> at most 66 outputs
     std::size_t queued_ = 0;
     std::size_t queue_pos_ = 0;
 };

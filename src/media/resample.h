@@ -37,11 +37,15 @@ public:
     // Takes one input sample and writes the outputs it completes into `out`
     // (room for 3). Returns how many (0..3).
     std::size_t Push(std::int16_t x, std::int16_t* out);
+    // Takes `n` input samples and writes all outputs they complete into `out`
+    // (room for 3 * n). Returns how many outputs were written.
+    std::size_t PushBlock(const std::int16_t* in, std::size_t n, std::int16_t* out);
 
-private:
-    std::int16_t hist_[64] = {};   // the last 64 inputs, a ring
-    std::uint64_t in_ = 0;         // inputs taken
-    std::uint64_t next_ = 0;       // the next output's index k
+   private:
+    alignas(16) std::int16_t hist_[128] = {};  // mirrored 64-sample ring for contiguous 48-tap slices
+    std::uint64_t in_ = 0;                     // inputs taken
+    std::uint64_t i0_ = 0;                     // floor(next_ * down_ / 7)
+    unsigned phase_ = 0;                       // (next_ * down_) % 7
     unsigned down_ = 6;
 };
 

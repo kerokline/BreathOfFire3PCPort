@@ -7619,6 +7619,8 @@ site	src/launcher/launcher.cpp	137	fmt_place	word	live	kLo	%08X	std::fwprintf(st
 site	src/launcher/launcher.cpp	154	uintptr	-	live	std::uintptr_t	-	void* block = VirtualAllocEx(process, reinterpret_cast<void*>(static_cast<std::uintptr_t>(at)), kBytes,
 site	src/launcher/launcher.cpp	154	valloc_addr	-	live	reinterpret_cast<void*>(static_cast<std::uintptr_t>(at))	-	void* block = VirtualAllocEx(process, reinterpret_cast<void*>(static_cast<std::uintptr_t>(at)), kBytes,
 site	src/launcher/launcher.cpp	154	widen	param	live	at	void*	void* block = VirtualAllocEx(process, reinterpret_cast<void*>(static_cast<std::uintptr_t>(at)), kBytes,
+site	src/media/resample.cpp	128	width_if	logic	live	Dot48Sse2	#if defined(__x86_64__)	#if defined(__x86_64__)
+site	src/media/resample.cpp	175	width_if	logic	live	Dot48Avx2	#if defined(__x86_64__)	#if defined(__x86_64__)
 site	src/os/addr_window.h	28	uintptr	-	live	std::uintptr_t	-	std::uintptr_t base = 0;
 site	src/os/env.h	49	uintptr	-	live	std::uintptr_t	-	bool ModulePath(const void* inside, std::string* utf8, std::uintptr_t* base = nullptr);
 site	src/os/fp_control.h	21	width_if	logic	live	-	#if defined(__i386__) || defined(__x86_64__)	#if defined(__i386__) || defined(__x86_64__)
@@ -12709,6 +12711,7 @@ file	src/launcher/launcher.cpp	live	uintptr	-	6
 file	src/launcher/launcher.cpp	live	valloc_addr	-	2
 file	src/launcher/launcher.cpp	live	widen	other	1
 file	src/launcher/launcher.cpp	live	widen	param	4
+file	src/media/resample.cpp	live	width_if	logic	2
 file	src/os/addr_window.h	live	uintptr	-	1
 file	src/os/env.h	live	uintptr	-	1
 file	src/os/fp_control.h	live	asm	cw	4
@@ -12794,8 +12797,8 @@ file	symbols.toml	live	ptr_member	ours_render	11
 file	symbols.toml	live	ptr_member	windows_function	14
 file	symbols.toml	live	ptr_member	windows_handle	3
 file	symbols.toml	live	ptr_member	windows_object	10
-#count sites	9802
-#count sites_live	6192
+#count sites	9804
+#count sites_live	6194
 #count sites_fuzz	3610
 #count fuzz_files	262
 #count narrow	371
@@ -13098,17 +13101,17 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count ptr_overlay_unread	34
 #count ptr_overlay_unread_live	34
 #count ptr_overlay_unread_live_files	13
-#count width_if	111
-#count width_if_live	111
-#count width_if_live_files	56
+#count width_if	113
+#count width_if_live	113
+#count width_if_live_files	57
 #count width_if_fuzz	0
 #count width_if_fuzz_files	0
 #count width_if_asm_pair	25
 #count width_if_asm_pair_live	25
 #count width_if_asm_pair_live_files	18
-#count width_if_logic	86
-#count width_if_logic_live	86
-#count width_if_logic_live_files	44
+#count width_if_logic	88
+#count width_if_logic_live	88
+#count width_if_logic_live_files	45
 #count long_double	0
 #count long_double_live	0
 #count long_double_live_files	0

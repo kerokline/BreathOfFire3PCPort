@@ -17,7 +17,11 @@ add_library(media_lib STATIC
   ${REPO_SRC}/media/xa_adpcm.cpp
   ${REPO_SRC}/media/resample.cpp
   ${REPO_SRC}/media/xa_clip.cpp
-  ${REPO_SRC}/media/str_movie.cpp)
+  ${REPO_SRC}/media/str_movie.cpp
+  ${REPO_SRC}/video/avi_reader.cpp
+  ${REPO_SRC}/video/cinepak.cpp
+  ${REPO_SRC}/video/msvideo1.cpp
+  ${REPO_SRC}/video/movie.cpp)
 target_include_directories(media_lib PUBLIC ${REPO_SRC})
 target_compile_options(media_lib PRIVATE -Wall -Wextra)
 

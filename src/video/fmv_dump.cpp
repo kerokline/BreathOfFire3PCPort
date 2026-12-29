@@ -67,6 +67,7 @@ int main(int argc, char** argv) {
     }
     FILE* out = std::fopen(argv[2], "wb");
     FILE* raw = raw_path ? std::fopen(raw_path, "wb") : nullptr;
+    if (raw) movie.EnableRawFrame();
     if (!out) {
         std::fprintf(stderr, "cannot write %s\n", argv[2]);
         return 1;

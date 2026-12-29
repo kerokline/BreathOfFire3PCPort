@@ -14,6 +14,10 @@
 #include "media/str_movie.h"
 #include "media/xa_adpcm.h"
 #include "media/xa_clip.h"
+#include "video/avi_reader.h"
+#include "video/cinepak.h"
+#include "video/movie.h"
+#include "video/msvideo1.h"
 
 namespace {
 
@@ -722,6 +726,527 @@ int RunBench() {
 
 }  // namespace
 
+void TestSimdParity() {
+  struct IsaGuard {
+    ~IsaGuard() { bof3::simd::ClearOverrideIsa(); }
+  } guard;
+
+  const bof3::simd::Isa candidates[] = {
+      bof3::simd::Isa::Sse2,
+      bof3::simd::Isa::Sse41,
+      bof3::simd::Isa::Avx2,
+      bof3::simd::Isa::Neon,
+  };
+
+  // (a) Resampler: full-range noise + alternating extremes, Push and PushBlock, 7/6 and 7/3.
+  {
+    std::vector<std::int16_t> noise(2048);
+    std::uint32_t seed = 0x9E3779B9u;
+    for (std::int16_t& v : noise) {
+      seed = seed * 1664525u + 1013904223u;
+      v = static_cast<std::int16_t>(seed >> 16);
+    }
+    std::vector<std::int16_t> extremes(512);
+    for (std::size_t i = 0; i < extremes.size(); ++i) {
+      extremes[i] = (i & 1u) ? static_cast<std::int16_t>(-32768) : static_cast<std::int16_t>(32767);
+    }
+    auto run_block = [](const std::vector<std::int16_t>& in, unsigned down, std::size_t chunk) {
+      media::Resampler rs;
+      CHECK(rs.Reset(down));
+      std::vector<std::int16_t> out;
+      std::vector<std::int16_t> scratch(chunk * 3);
+      std::size_t pos = 0;
+      while (pos < in.size()) {
+        const std::size_t n = std::min(chunk, in.size() - pos);
+        const std::size_t made = rs.PushBlock(in.data() + pos, n, scratch.data());
+        out.insert(out.end(), scratch.begin(), scratch.begin() + static_cast<std::ptrdiff_t>(made));
+        pos += n;
+      }
+      const std::int16_t zeros[24] = {};
+      const std::size_t tail = rs.PushBlock(zeros, 24, scratch.data());
+      out.insert(out.end(), scratch.begin(), scratch.begin() + static_cast<std::ptrdiff_t>(tail));
+      return out;
+    };
+    for (unsigned down : {6u, 3u}) {
+      bof3::simd::SetOverrideIsa(bof3::simd::Isa::Scalar);
+      const std::vector<std::int16_t> ref_push = Run(noise, down, 24);
+      const std::vector<std::int16_t> ref_blk = run_block(noise, down, 28);
+      const std::vector<std::int16_t> ref_ext = run_block(extremes, down, 63);
+      CHECK(ref_push == ref_blk);
+      for (bof3::simd::Isa isa : candidates) {
+        if (!bof3::simd::Supports(isa)) continue;
+        bof3::simd::SetOverrideIsa(isa);
+        CHECK(Run(noise, down, 24) == ref_push);
+        CHECK(run_block(noise, down, 28) == ref_blk);
+        CHECK(run_block(extremes, down, 63) == ref_ext);
+      }
+    }
+  }
+
+  // (b) XaDecodeGroup: stereo + mono across all filters (0..3) and all shifts (0..15).
+  {
+    constexpr int kGroups = 64;
+    std::uint8_t pool[kGroups][128];
+    std::uint32_t seed = 0x51A7C3D5u;
+    for (int g = 0; g < kGroups; ++g) {
+      for (int i = 0; i < 128; ++i) {
+        seed = seed * 1664525u + 1013904223u;
+        pool[g][i] = static_cast<std::uint8_t>(seed >> 24);
+      }
+      for (int u = 0; u < 8; ++u) {
+        const std::uint8_t shift = static_cast<std::uint8_t>((g + u) & 15);
+        const std::uint8_t filt = static_cast<std::uint8_t>((g * 3 + u) & 3);
+        const std::uint8_t p = static_cast<std::uint8_t>(shift | (filt << 4));
+        pool[g][4 + u] = p;
+        pool[g][u < 4 ? u : 12 + (u - 4)] = p;
+      }
+    }
+    auto run_xa = [&](bool stereo, media::XaHistory& h, std::vector<std::int16_t>& l, std::vector<std::int16_t>& r) {
+      const std::size_t per = stereo ? media::kXaStereoSamples : media::kXaMonoSamples;
+      l.assign(static_cast<std::size_t>(kGroups) * per, 0);
+      r.assign(static_cast<std::size_t>(kGroups) * per, 0);
+      h.Reset();
+      for (int g = 0; g < kGroups; ++g) {
+        media::XaDecodeGroup(pool[g], stereo, h, l.data() + static_cast<std::size_t>(g) * per,
+                             stereo ? (r.data() + static_cast<std::size_t>(g) * per) : nullptr);
+      }
+    };
+    for (bool stereo : {false, true}) {
+      bof3::simd::SetOverrideIsa(bof3::simd::Isa::Scalar);
+      media::XaHistory ref_h;
+      std::vector<std::int16_t> ref_l, ref_r;
+      run_xa(stereo, ref_h, ref_l, ref_r);
+      for (bof3::simd::Isa isa : candidates) {
+        if (!bof3::simd::Supports(isa)) continue;
+        bof3::simd::SetOverrideIsa(isa);
+        media::XaHistory h;
+        std::vector<std::int16_t> l, r;
+        run_xa(stereo, h, l, r);
+        CHECK(l == ref_l);
+        CHECK(r == ref_r);
+        CHECK(h.s1[0] == ref_h.s1[0] && h.s2[0] == ref_h.s2[0] && h.s1[1] == ref_h.s1[1] && h.s2[1] == ref_h.s2[1]);
+      }
+    }
+  }
+
+  // (c) StrMovie: multi-AC frames + L2 VLC codes (len 10/12/16), DC-only blocks, escape, qscale=0.
+  {
+    auto make_edge_str = [] {
+      BitWriter bw;
+      // Macroblock 0 (qscale=0): Cr DC-only, Cb L2 codes (len 10, 12, 16), Y0..Y3 mix.
+      // Cr: DC=32, EOB
+      bw.Put(32u, 10);
+      bw.Put(2u, 2);
+      // Cb: DC=-24, 0000001010+1 (len 10, run 0, lvl 7), 000000011101+0 (len 12, run 0, lvl 8),
+      //     000000000011000+1 (len 15, run 0, lvl 32), 0000000000010011+0 (len 16, run 1, lvl 15),
+      //     escape run 0 level 0, EOB
+      bw.Put(static_cast<std::uint32_t>(-24) & 0x3FFu, 10);
+      bw.Put(0b0000001010u, 10);
+      bw.Put(1u, 1);
+      bw.Put(0b000000011101u, 12);
+      bw.Put(0u, 1);
+      bw.Put(0b000000000011000u, 15);
+      bw.Put(1u, 1);
+      bw.Put(0b0000000000010011u, 16);
+      bw.Put(0u, 1);
+      bw.Put(1u, 6);
+      bw.Put(0u, 6);
+      bw.Put(0u, 10);
+      bw.Put(2u, 2);
+      for (int y = 0; y < 4; ++y) {
+        bw.Put(static_cast<std::uint32_t>(40 + y * 10) & 0x3FFu, 10);
+        if (y == 1) {
+          bw.Put(0b0000001111u, 10);
+          bw.Put(0u, 1);  // len 10, run 4, lvl 2
+          bw.Put(0b0000000011010u, 13);
+          bw.Put(1u, 1);  // len 13, run 0, lvl 12
+        }
+        bw.Put(2u, 2);
+      }
+      bw.Pad();
+      const std::uint16_t words = static_cast<std::uint16_t>(bw.out.size() / 2);
+      Bytes frame_bytes = {
+          static_cast<std::uint8_t>(words & 0xFFu),
+          static_cast<std::uint8_t>(words >> 8),
+          0x00,
+          0x38,
+          0x00,
+          0x00,
+          0x02,
+          0x00,  // id=0x3800, qscale=0, version=2
+      };
+      frame_bytes.insert(frame_bytes.end(), bw.out.begin(), bw.out.end());
+      frame_bytes.push_back(0xAA);  // odd trailing byte must be ignored
+      Bytes s = Sector(1, 0, 0x42, 0);
+      std::uint8_t* d = s.data() + 24;
+      const std::uint32_t head[4] = {0x80010160u, 0u | (1u << 16), 1u, static_cast<std::uint32_t>(frame_bytes.size())};
+      for (int i = 0; i < 4; ++i) {
+        for (int k = 0; k < 4; ++k) d[4 * i + k] = static_cast<std::uint8_t>(head[i] >> (8 * k));
+      }
+      d[16] = 16;
+      d[18] = 16;
+      std::memcpy(d + 20, frame_bytes.data(), 8);
+      std::memcpy(d + 32, frame_bytes.data(), frame_bytes.size());
+      return s;
+    };
+
+    const Bytes streams[] = {MakeMultiFrameStr(4, 160, 128), make_edge_str()};
+    for (const Bytes& str : streams) {
+      auto run_str = [&](std::vector<std::uint32_t>& raw_out, std::vector<std::uint32_t>& dbl_out) {
+        char why[200] = {};
+        media::StrMovie m;
+        CHECK(m.Open(str.data(), str.size(), why, sizeof(why)));
+        raw_out.clear();
+        dbl_out.clear();
+        while (m.NextFrame(why, sizeof(why))) {
+          const std::size_t rw = m.Width() / 2;
+          const std::size_t rh = m.Height() / 2;
+          raw_out.insert(raw_out.end(), m.RawFrame320(), m.RawFrame320() + rw * rh);
+          dbl_out.insert(dbl_out.end(), m.Frame(), m.Frame() + static_cast<std::size_t>(m.Width()) * m.Height());
+        }
+        CHECK(why[0] == 0);
+      };
+      bof3::simd::SetOverrideIsa(bof3::simd::Isa::Scalar);
+      std::vector<std::uint32_t> ref_raw, ref_dbl;
+      run_str(ref_raw, ref_dbl);
+      CHECK(!ref_raw.empty());
+      for (bof3::simd::Isa isa : candidates) {
+        if (!bof3::simd::Supports(isa)) continue;
+        bof3::simd::SetOverrideIsa(isa);
+        std::vector<std::uint32_t> raw_out, dbl_out;
+        run_str(raw_out, dbl_out);
+        CHECK(raw_out == ref_raw);
+        CHECK(dbl_out == ref_dbl);
+      }
+    }
+  }
+}
+
+void TestVideoCodecs() {
+  struct IsaGuard {
+    ~IsaGuard() { bof3::simd::ClearOverrideIsa(); }
+  } guard;
+
+  auto put_be16 = [](Bytes& b, std::uint16_t v) {
+    b.push_back(static_cast<std::uint8_t>(v >> 8));
+    b.push_back(static_cast<std::uint8_t>(v & 0xFF));
+  };
+  auto put_be24 = [](Bytes& b, std::uint32_t v) {
+    b.push_back(static_cast<std::uint8_t>((v >> 16) & 0xFF));
+    b.push_back(static_cast<std::uint8_t>((v >> 8) & 0xFF));
+    b.push_back(static_cast<std::uint8_t>(v & 0xFF));
+  };
+  auto put_be32 = [](Bytes& b, std::uint32_t v) {
+    b.push_back(static_cast<std::uint8_t>((v >> 24) & 0xFF));
+    b.push_back(static_cast<std::uint8_t>((v >> 16) & 0xFF));
+    b.push_back(static_cast<std::uint8_t>((v >> 8) & 0xFF));
+    b.push_back(static_cast<std::uint8_t>(v & 0xFF));
+  };
+  auto put_le16 = [](Bytes& b, std::uint16_t v) {
+    b.push_back(static_cast<std::uint8_t>(v & 0xFF));
+    b.push_back(static_cast<std::uint8_t>(v >> 8));
+  };
+  auto put_le32 = [](Bytes& b, std::uint32_t v) {
+    b.push_back(static_cast<std::uint8_t>(v & 0xFF));
+    b.push_back(static_cast<std::uint8_t>((v >> 8) & 0xFF));
+    b.push_back(static_cast<std::uint8_t>((v >> 16) & 0xFF));
+    b.push_back(static_cast<std::uint8_t>((v >> 24) & 0xFF));
+  };
+  auto put_fourcc = [](Bytes& b, const char s[4]) {
+    b.insert(b.end(), reinterpret_cast<const std::uint8_t*>(s), reinterpret_cast<const std::uint8_t*>(s) + 4);
+  };
+
+  // 1. Cinepak: 16x8 colour intra (V4 + V1 codebooks + 0x30 mixed vectors) + inter (0x21 partial + 0x31) + grey (0x26 + 0x32)
+  auto make_cinepak_frame = [&](std::uint8_t flags, std::uint8_t strip_id, const Bytes& chunks) -> Bytes {
+    Bytes strip;
+    strip.push_back(strip_id);
+    put_be24(strip, static_cast<std::uint32_t>(12 + chunks.size()));
+    put_be16(strip, 0);
+    put_be16(strip, 0);
+    put_be16(strip, 8);
+    put_be16(strip, 16);
+    strip.insert(strip.end(), chunks.begin(), chunks.end());
+
+    Bytes frame;
+    frame.push_back(flags);
+    put_be24(frame, static_cast<std::uint32_t>(10 + strip.size()));
+    put_be16(frame, 16);
+    put_be16(frame, 8);
+    put_be16(frame, 1);
+    frame.insert(frame.end(), strip.begin(), strip.end());
+    return frame;
+  };
+  auto append_chunk = [&](Bytes& out, std::uint8_t id, const Bytes& payload) {
+    out.push_back(id);
+    put_be24(out, static_cast<std::uint32_t>(4 + payload.size()));
+    out.insert(out.end(), payload.begin(), payload.end());
+  };
+
+  Bytes cvid_chunks1;
+  {
+    Bytes cb_v4, cb_v1;
+    for (int i = 0; i < 8; ++i) {
+      cb_v4.push_back(static_cast<std::uint8_t>(20 + i * 28));
+      cb_v4.push_back(static_cast<std::uint8_t>(240 - i * 25));
+      cb_v4.push_back(static_cast<std::uint8_t>(50 + i * 20));
+      cb_v4.push_back(static_cast<std::uint8_t>(180 - i * 15));
+      cb_v4.push_back(static_cast<std::uint8_t>(static_cast<std::int8_t>(-40 + i * 12)));
+      cb_v4.push_back(static_cast<std::uint8_t>(static_cast<std::int8_t>(50 - i * 14)));
+      cb_v1.push_back(static_cast<std::uint8_t>(10 + i * 30));
+      cb_v1.push_back(static_cast<std::uint8_t>(250 - i * 30));
+      cb_v1.push_back(static_cast<std::uint8_t>(90 + i * 15));
+      cb_v1.push_back(static_cast<std::uint8_t>(150 - i * 10));
+      cb_v1.push_back(static_cast<std::uint8_t>(static_cast<std::int8_t>(30 - i * 10)));
+      cb_v1.push_back(static_cast<std::uint8_t>(static_cast<std::int8_t>(-30 + i * 10)));
+    }
+    append_chunk(cvid_chunks1, 0x20, cb_v4);
+    append_chunk(cvid_chunks1, 0x22, cb_v1);
+    // 8 blocks (4x2): mask 0b10101010 -> alternating V4 (4 indices) and V1 (1 index)
+    Bytes vec;
+    put_be32(vec, 0xAA000000u);
+    for (int b = 0; b < 8; ++b) {
+      if (b % 2 == 0) {
+        vec.push_back(static_cast<std::uint8_t>(b % 8));
+        vec.push_back(static_cast<std::uint8_t>((b + 1) % 8));
+        vec.push_back(static_cast<std::uint8_t>((b + 2) % 8));
+        vec.push_back(static_cast<std::uint8_t>((b + 3) % 8));
+      } else {
+        vec.push_back(static_cast<std::uint8_t>(b % 8));
+      }
+    }
+    append_chunk(cvid_chunks1, 0x30, vec);
+  }
+  const Bytes cvid_f1 = make_cinepak_frame(0x00, 0x10, cvid_chunks1);
+
+  Bytes cvid_chunks2;
+  {
+    // Partial colour V4 update (0x21): update entry 1
+    Bytes cb_part;
+    put_be32(cb_part, 0x40000000u);
+    cb_part.insert(cb_part.end(), {200, 100, 50, 250, static_cast<std::uint8_t>(static_cast<std::int8_t>(-20)),
+                                   static_cast<std::uint8_t>(static_cast<std::int8_t>(45))});
+    append_chunk(cvid_chunks2, 0x21, cb_part);
+    // Inter vectors (0x31): block0 skip(0), block1 V1(10), block2 V4(11), rest skip(0) -> bits: 0 10 11 00000
+    Bytes vec;
+    put_be32(vec, 0x58000000u);
+    vec.push_back(3);           // block 1 V1
+    vec.insert(vec.end(), {1, 2, 1, 0});  // block 2 V4
+    append_chunk(cvid_chunks2, 0x31, vec);
+  }
+  const Bytes cvid_f2 = make_cinepak_frame(0x01, 0x11, cvid_chunks2);
+
+  Bytes cvid_chunks3;
+  {
+    // Greyscale V1 codebook (0x26) + all-V1 vectors (0x32)
+    Bytes cb_g;
+    for (int i = 0; i < 8; ++i)
+      cb_g.insert(cb_g.end(), {static_cast<std::uint8_t>(i * 30), static_cast<std::uint8_t>(i * 30 + 10),
+                               static_cast<std::uint8_t>(i * 30 + 20), static_cast<std::uint8_t>(i * 30 + 30)});
+    append_chunk(cvid_chunks3, 0x26, cb_g);
+    Bytes vec = {0, 1, 2, 3, 4, 5, 6, 7};
+    append_chunk(cvid_chunks3, 0x32, vec);
+  }
+  const Bytes cvid_f3 = make_cinepak_frame(0x00, 0x10, cvid_chunks3);
+
+  const bof3::simd::Isa video_isas[] = {bof3::simd::Isa::Sse2, bof3::simd::Isa::Ssse3, bof3::simd::Isa::Sse41,
+                                        bof3::simd::Isa::Avx2, bof3::simd::Isa::Neon};
+  auto run_cinepak = [&]() {
+    video::Cinepak dec;
+    char why[128] = {};
+    CHECK(dec.Init(16, 8));
+    std::vector<std::uint32_t> out;
+    for (const Bytes* f : {&cvid_f1, &cvid_f2, &cvid_f3}) {
+      CHECK(dec.Decode(f->data(), f->size(), why, sizeof(why)));
+      out.insert(out.end(), dec.Frame(), dec.Frame() + 16 * 8);
+    }
+    return out;
+  };
+  bof3::simd::SetOverrideIsa(bof3::simd::Isa::Scalar);
+  const std::vector<std::uint32_t> cvid_ref = run_cinepak();
+  CHECK(std::any_of(cvid_ref.begin(), cvid_ref.end(), [](std::uint32_t p) { return p != 0; }));
+  for (bof3::simd::Isa isa : video_isas) {
+    if (!bof3::simd::Supports(isa)) continue;
+    bof3::simd::SetOverrideIsa(isa);
+    CHECK(run_cinepak() == cvid_ref);
+  }
+
+  // 2. MSVideo1: 16x8 16-bit (solid, 2-color, 8-color, skip) + 8-bit palettised (solid, 2-color, 8-color, skip)
+  Bytes msvc16;
+  // Block 0: 16-bit solid (bit 15 set, b not in 0x84..0x87 -> 0x9234)
+  put_le16(msvc16, 0x9234u);
+  // Block 1: 2-color (b < 0x80 -> mask 0x5A3Cu, c0 bit15=0, c1)
+  put_le16(msvc16, 0x5A3Cu);
+  put_le16(msvc16, 0x7C00u);
+  put_le16(msvc16, 0x03E0u);
+  // Block 2: 8-color (b < 0x80 -> mask 0x2D96u, c0 bit15=1, plus 7 more colours)
+  put_le16(msvc16, 0x2D96u);
+  for (int q = 0; q < 8; ++q) put_le16(msvc16, static_cast<std::uint16_t>((q == 0 ? 0x8000u : 0u) | (q * 0x0C41u)));
+  // Block 3..4: skip 2 blocks (b = 0x84, a = 2)
+  put_le16(msvc16, 0x8402u);
+  // Block 5: 8-color again
+  put_le16(msvc16, 0x69A5u);
+  for (int q = 0; q < 8; ++q) put_le16(msvc16, static_cast<std::uint16_t>((q == 0 ? 0x8000u : 0u) | (0x7FFFu - q * 0x0821u)));
+  // Blocks 6..7: skip 2 blocks (b = 0x84, a = 2)
+  put_le16(msvc16, 0x8402u);
+  // End marker
+  put_le16(msvc16, 0x0000u);
+
+  std::uint32_t pal[256] = {};
+  for (unsigned i = 0; i < 256; ++i) pal[i] = (i << 16) | ((255u - i) << 8) | ((i * 7u) & 0xFFu);
+  Bytes msvc8;
+  // Block 0: solid (b = 0x80, a = 42)
+  put_le16(msvc8, 0x802Au);
+  // Block 1: 2-color (b < 0x80)
+  put_le16(msvc8, 0x3C5Au);
+  msvc8.push_back(10);
+  msvc8.push_back(200);
+  // Block 2: 8-color (b >= 0x90)
+  put_le16(msvc8, 0xA596u);
+  for (std::uint8_t idx : {1u, 20u, 40u, 60u, 80u, 100u, 120u, 140u}) msvc8.push_back(idx);
+  // Blocks 3..7: skip 5 blocks (b = 0x84, a = 5)
+  put_le16(msvc8, 0x8405u);
+  // End
+  put_le16(msvc8, 0x0000u);
+
+  for (bool enable_raw : {false, true}) {
+    auto run_msvc = [&]() {
+      video::MsVideo1 d16, d8;
+      char why[128] = {};
+      CHECK(d16.Init(16, 8, 16, nullptr, 0));
+      CHECK(d8.Init(16, 8, 8, pal, 256));
+      if (enable_raw) {
+        CHECK(d16.EnableRaw());
+        CHECK(d8.EnableRaw());
+      } else {
+        CHECK(d16.Raw() == nullptr);
+        CHECK(d8.Raw() == nullptr);
+      }
+      CHECK(d16.Decode(msvc16.data(), msvc16.size(), why, sizeof(why)));
+      CHECK(d8.Decode(msvc8.data(), msvc8.size(), why, sizeof(why)));
+      std::vector<std::uint32_t> out;
+      out.insert(out.end(), d16.Frame(), d16.Frame() + 16 * 8);
+      out.insert(out.end(), d8.Frame(), d8.Frame() + 16 * 8);
+      if (enable_raw) {
+        for (int i = 0; i < 16 * 8; ++i) out.push_back(d16.Raw()[i]);
+        for (int i = 0; i < 16 * 8; ++i) out.push_back(d8.Raw()[i]);
+      }
+      return out;
+    };
+    bof3::simd::SetOverrideIsa(bof3::simd::Isa::Scalar);
+    const std::vector<std::uint32_t> msvc_ref = run_msvc();
+    CHECK(std::any_of(msvc_ref.begin(), msvc_ref.end(), [](std::uint32_t p) { return p != 0; }));
+    for (bof3::simd::Isa isa : video_isas) {
+      if (!bof3::simd::Supports(isa)) continue;
+      bof3::simd::SetOverrideIsa(isa);
+      CHECK(run_msvc() == msvc_ref);
+    }
+  }
+
+  // 3. AviReader + Movie: truncated rejection + minimal valid CRAM AVI with PCM audio
+  {
+    video::AviFile bad{};
+    char why[128] = {};
+    const std::uint8_t tiny[8] = {'R', 'I', 'F', 'F', 0, 0, 0, 0};
+    CHECK(!video::Parse(&bad, tiny, sizeof(tiny), why, sizeof(why)));
+
+    auto make_chunk = [&](const char id[4], const Bytes& body) -> Bytes {
+      Bytes c;
+      put_fourcc(c, id);
+      put_le32(c, static_cast<std::uint32_t>(body.size()));
+      c.insert(c.end(), body.begin(), body.end());
+      if (body.size() & 1u) c.push_back(0);
+      return c;
+    };
+    auto make_list = [&](const char tag[4], const char type[4], const Bytes& body) -> Bytes {
+      Bytes l;
+      put_fourcc(l, tag);
+      put_le32(l, static_cast<std::uint32_t>(4 + body.size()));
+      put_fourcc(l, type);
+      l.insert(l.end(), body.begin(), body.end());
+      if (body.size() & 1u) l.push_back(0);
+      return l;
+    };
+
+    Bytes avih(56, 0);
+    Bytes strh_v(56, 0);
+    std::memcpy(strh_v.data() + 0, "vids", 4);
+    std::memcpy(strh_v.data() + 4, "MSVC", 4);
+    strh_v[20] = 1;  // dwScale = 1
+    strh_v[24] = 15; // dwRate = 15
+    strh_v[32] = 1;  // dwLength = 1
+
+    Bytes strf_v(40, 0);
+    strf_v[0] = 40;
+    strf_v[4] = 16;  // width = 16
+    strf_v[8] = 8;   // height = 8
+    strf_v[12] = 1;  // planes
+    strf_v[14] = 16; // biBitCount = 16
+    std::memcpy(strf_v.data() + 16, "CRAM", 4);
+
+    Bytes strl_v_body;
+    {
+      Bytes c1 = make_chunk("strh", strh_v);
+      Bytes c2 = make_chunk("strf", strf_v);
+      strl_v_body.insert(strl_v_body.end(), c1.begin(), c1.end());
+      strl_v_body.insert(strl_v_body.end(), c2.begin(), c2.end());
+    }
+
+    Bytes strh_a(56, 0);
+    std::memcpy(strh_a.data() + 0, "auds", 4);
+    Bytes strf_a(16, 0);
+    strf_a[0] = 1;                 // PCM
+    strf_a[2] = 1;                 // mono
+    strf_a[4] = 0x22; strf_a[5] = 0x56;  // 22050 Hz
+    strf_a[12] = 1;                // block align
+    strf_a[14] = 8;                // 8-bit
+    Bytes strl_a_body;
+    {
+      Bytes c1 = make_chunk("strh", strh_a);
+      Bytes c2 = make_chunk("strf", strf_a);
+      strl_a_body.insert(strl_a_body.end(), c1.begin(), c1.end());
+      strl_a_body.insert(strl_a_body.end(), c2.begin(), c2.end());
+    }
+
+    Bytes hdrl_body;
+    {
+      Bytes c0 = make_chunk("avih", avih);
+      Bytes l1 = make_list("LIST", "strl", strl_v_body);
+      Bytes l2 = make_list("LIST", "strl", strl_a_body);
+      hdrl_body.insert(hdrl_body.end(), c0.begin(), c0.end());
+      hdrl_body.insert(hdrl_body.end(), l1.begin(), l1.end());
+      hdrl_body.insert(hdrl_body.end(), l2.begin(), l2.end());
+    }
+    Bytes movi_body;
+    {
+      Bytes v0 = make_chunk("00dc", msvc16);
+      Bytes a0 = make_chunk("01wb", Bytes{0x80, 0x90, 0x70, 0x80});
+      movi_body.insert(movi_body.end(), v0.begin(), v0.end());
+      movi_body.insert(movi_body.end(), a0.begin(), a0.end());
+    }
+    Bytes avi_body;
+    {
+      Bytes lh = make_list("LIST", "hdrl", hdrl_body);
+      Bytes lm = make_list("LIST", "movi", movi_body);
+      avi_body.insert(avi_body.end(), lh.begin(), lh.end());
+      avi_body.insert(avi_body.end(), lm.begin(), lm.end());
+    }
+    const Bytes avi = make_list("RIFF", "AVI ", avi_body);
+
+    video::Movie mov;
+    CHECK(mov.Open(avi.data(), avi.size(), why, sizeof(why)));
+    CHECK(mov.Width() == 16 && mov.Height() == 8);
+    CHECK(mov.FrameCount() == 1);
+    CHECK(mov.HasPcm() && mov.AudioRate() == 22050 && mov.AudioChannels() == 1 && mov.AudioBits() == 8);
+    CHECK(mov.NextFrame(why, sizeof(why)));
+    CHECK(mov.FramesDecoded() == 1 && mov.Frame() != nullptr);
+    CHECK(!mov.NextFrame(why, sizeof(why)));
+    std::uint32_t asz = 0;
+    const std::uint8_t* pcm = mov.NextAudio(&asz);
+    CHECK(pcm != nullptr && asz == 4 && pcm[1] == 0x90);
+    CHECK(mov.NextAudio(&asz) == nullptr);
+  }
+}
+
 int main(int argc, char** argv) {
     for (int i = 1; i < argc; ++i) {
         if (std::strcmp(argv[i], "--bench") == 0) return RunBench();
@@ -730,6 +1255,8 @@ int main(int argc, char** argv) {
     TestResampler();
     TestClip();
     TestStr();
+    TestSimdParity();
+    TestVideoCodecs();
     std::printf("%d checks, %d failed\n", g_checks, g_failed);
     return g_failed == 0 ? 0 : 1;
 }

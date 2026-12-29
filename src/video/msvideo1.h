@@ -50,7 +50,9 @@ public:
     const std::uint32_t* Frame() const { return frame_; }
     // The frame's pixels as decoded, before the widening: palette indices
     // (8-bit form) or RGB 5-5-5 words (16-bit form), rows top-down. For a
-    // comparison with a reference decode in the stream's own depth.
+    // comparison with a reference decode in the stream's own depth. Allocated
+    // lazily only after EnableRaw() is called.
+    bool EnableRaw();
     const std::uint16_t* Raw() const { return raw_; }
     std::uint32_t Width() const { return width_; }
     std::uint32_t Height() const { return height_; }
@@ -59,6 +61,7 @@ private:
     void Put(std::uint32_t x, std::uint32_t dib_y, std::uint32_t value);
 
     std::uint32_t width_ = 0, height_ = 0, bits_ = 0;
+    bool keep_raw_ = false;
     std::uint32_t* frame_ = nullptr;
     std::uint16_t* raw_ = nullptr;
     std::uint32_t palette_[256] = {};

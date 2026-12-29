@@ -63,23 +63,32 @@ void XaClip::Rewind() {
 }
 
 void XaClip::PushNext() {
-    std::int16_t l = 0, r = 0;   // zeros once the groups are used up: the tail of the filter
-    if (group_pos_ == group_samples_ && next_group_ < group_count_) {
-        group_samples_ = XaDecodeGroup(groups_ + static_cast<std::size_t>(next_group_) * kXaGroupBytes, stereo_, hist_,
-                                       left_, right_);
-        group_pos_ = 0;
-        ++next_group_;
-    }
+  static constexpr std::size_t kBatch = 28;
+  static constexpr std::int16_t kZeros[24] = {};
+  if (group_pos_ == group_samples_ && next_group_ < group_count_) {
+    group_samples_ =
+        XaDecodeGroup(groups_ + static_cast<std::size_t>(next_group_) * kXaGroupBytes, stereo_, hist_, left_, right_);
+    group_pos_ = 0;
+    ++next_group_;
+  }
     if (group_pos_ < group_samples_) {
-        l = left_[group_pos_];
-        r = stereo_ ? right_[group_pos_] : l;
-        ++group_pos_;
-    }
-    queued_ = rs_[0].Push(l, queue_[0]);
-    if (stereo_) {
-        rs_[1].Push(r, queue_[1]);
+      const std::size_t avail = group_samples_ - group_pos_;
+      const std::size_t chunk = avail < kBatch ? avail : kBatch;
+      queued_ = rs_[0].PushBlock(left_ + group_pos_, chunk, queue_[0]);
+      if (stereo_) {
+        rs_[1].PushBlock(right_ + group_pos_, chunk, queue_[1]);
+      } else {
+        std::memcpy(queue_[1], queue_[0], queued_ * sizeof(std::int16_t));
+      }
+      group_pos_ += chunk;
     } else {
-        for (std::size_t i = 0; i < queued_; ++i) queue_[1][i] = queue_[0][i];
+      // Past the last group: flush the filter tail with zeros (at most 24 are needed).
+      queued_ = rs_[0].PushBlock(kZeros, sizeof(kZeros) / sizeof(kZeros[0]), queue_[0]);
+      if (stereo_) {
+        rs_[1].PushBlock(kZeros, sizeof(kZeros) / sizeof(kZeros[0]), queue_[1]);
+      } else {
+        std::memcpy(queue_[1], queue_[0], queued_ * sizeof(std::int16_t));
+      }
     }
     queue_pos_ = 0;
 }

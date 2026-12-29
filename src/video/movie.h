@@ -48,8 +48,10 @@ public:
     // decoded before it; FramesDecoded still counts it).
     bool NextFrame(char* why, std::size_t why_n);
     const std::uint32_t* Frame() const;
+    // Enables lazy capture of RawFrame() for Video 1 streams (call before decoding).
+    bool EnableRawFrame() { return msvc_ ? msvc_->EnableRaw() : false; }
     // The Video 1 frame in the stream's own depth (msvideo1.h Raw), null for
-    // Cinepak and for an STR.
+    // Cinepak, for an STR, or when EnableRawFrame() was not called.
     const std::uint16_t* RawFrame() const { return msvc_ ? msvc_->Raw() : nullptr; }
 
     // The audio's data in chunks, in order: the next one's bytes and size,
