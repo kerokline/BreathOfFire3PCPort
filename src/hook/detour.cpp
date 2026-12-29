@@ -335,7 +335,7 @@ bool PatchBytes(const char* name, const volatile void* ours, const std::uint8_t*
 
 void* CloneOriginal(const char* name, std::uint32_t original, std::uint32_t size,
                     const CloneCall* calls, int n_calls) {
-    // RefuseHostedSwitches (exe_host.cpp) stops BOF3X_SHADOW before this can
+    // ExeHost_RefuseHostedSwitches (exe_host_common.cpp) stops BOF3X_SHADOW before this can
     // be reached in the exe host; a clone asked for without it is a module
     // that clones outside the fuzz, and there is nothing to copy.
     if (IsExeHost()) Fatal("%s: CloneOriginal(0x%08X) in bof3x.exe, which maps no code of Capcom's to copy", name, (unsigned)original);

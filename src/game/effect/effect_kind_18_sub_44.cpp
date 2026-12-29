@@ -139,8 +139,6 @@ void SetF(unsigned char* p, float f) { std::memcpy(p, &f, sizeof f); }
 
 void SetD(unsigned char* p, double d) { SetF(p, static_cast<float>(d)); }
 
-void SetD(U a, double d) { SetD(At(a), d); }
-
 // fild dword: a whole number, exact in double.
 double Fi(U v) { return static_cast<double>(I(v)); }
 

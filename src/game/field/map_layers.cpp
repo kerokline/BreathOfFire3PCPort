@@ -70,13 +70,10 @@ map_layers::InsetPair map_layers::ComputeInset(std::uint32_t angle, short distan
 void MapLayers_Inject() {
     if (bof3::WantsShadow("map_layers")) map_layers::SelfTest();
     {
-        char text[8];
-        const std::uint32_t n = bof3::os::GetEnv("BOF3X_SIDE_ZERO", text, sizeof text);
         // An experiment's switch (2026-10-07, the owner's "waterfall"), off
         // unless BOF3X_SIDE_ZERO=1; DIV-0085 "Reversible?" names it.
-        if (n >= sizeof text || (n != 0 && !((text[0] == '0' || text[0] == '1') && text[1] == 0)))
+        if (!bof3::os::EnvFlag("BOF3X_SIDE_ZERO", &map_layers::g_side_zero_release))
             bof3::Fatal("BOF3X_SIDE_ZERO must be 0 or 1");
-        map_layers::g_side_zero_release = n == 1 && text[0] == '1';
         if (map_layers::g_side_zero_release)
             bof3::Log("map_layers: a side face with texture word 0 is not drawn (BOF3X_SIDE_ZERO=1, an experiment)");
     }
@@ -124,10 +121,9 @@ void SnapshotSides() {
 }
 
 void ArmSideDup() {
-    char text[8];
-    const std::uint32_t n = bof3::os::GetEnv("BOF3X_SIDE_DUP", text, sizeof text);
-    if (n > 1 || (n == 1 && text[0] != '0' && text[0] != '1')) bof3::Fatal("BOF3X_SIDE_DUP must be 0 or 1");
-    if (n == 1 && text[0] == '0') {
+    bool on = true;
+    if (!bof3::os::EnvFlag("BOF3X_SIDE_DUP", &on, true)) bof3::Fatal("BOF3X_SIDE_DUP must be 0 or 1");
+    if (!on) {
         bof3::Log("DIV-0085 off (BOF3X_SIDE_DUP=0): a cell given a second side face at run time reads the next "
                   "tile's word for it, as the original does");
         return;

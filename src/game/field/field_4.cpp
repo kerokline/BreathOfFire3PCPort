@@ -240,7 +240,7 @@ unsigned char* ContentObject() { return ObjectFieldE1(Fs()[0x139]); }
 
 using HandlerFieldEvent = field_event::Handler;
 
-constexpr unsigned kMemberBytes = 0x14C, kActorBytes = 0xA4;
+constexpr unsigned kActorBytes = 0xA4;
 
 std::uint32_t Address(const volatile void* p) { return Low32(p); }
 

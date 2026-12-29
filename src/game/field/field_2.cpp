@@ -98,8 +98,6 @@ std::int32_t Address(const void* p) { return static_cast<std::int32_t>(Low32(p))
 
 namespace {
 
-std::uint32_t Address(const volatile void* p) { return Low32(p); }
-
 constexpr unsigned kSlots = 8, kSlotBytes = 0x10;
 
 constexpr unsigned kTints = 32, kTintBytes = 12;
@@ -147,11 +145,7 @@ namespace {
 
 U UL(const unsigned char* p) { return static_cast<U>(move_script::Long(p)); }
 
-U UL(U a) { return UL(move_script::At(a)); }
-
 void SetUL(unsigned char* p, U v) { move_script::SetLong(p, static_cast<std::int32_t>(v)); }
-
-void SetUL(U a, U v) { SetUL(move_script::At(a), v); }
 
 unsigned char* Ptr(U a) { return Wide(unsigned char*, a); }
 
@@ -387,7 +381,7 @@ extern "C" void __cdecl Tint_Release(unsigned char index) {
 // the 32 records of MoveScript_TintRecords in order, compared as whole dwords.
 extern "C" void __cdecl Sprite_ReleaseTint(unsigned char* sprite) {
     for (unsigned i = 0; i < 32; ++i)
-        if (static_cast<std::uint32_t>(move_script::Long(move_script::At(::bof3::Img(MoveScript_TintRecords_addr) + 0x8 + i * 12))) == Address(sprite))
+        if (static_cast<std::uint32_t>(move_script::Long(move_script::At(::bof3::Img(MoveScript_TintRecords_addr) + 0x8 + i * 12))) == Low32(sprite))
             field_event::g.tint_release(static_cast<unsigned char>(i));
 }
 

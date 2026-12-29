@@ -52,37 +52,18 @@ namespace at = effect_1a::at;
 using U = std::uint32_t;
 using move_script::At;
 
-unsigned char* S() { return Sprite_Current; }
 }  // namespace
 // DIV-0144 (D279): 1 through PatchBytes("FishingEmptyLine") / ("FishingLowGlyph")
 // in FishingEmpty_Arm, after every module's self-test.
 namespace effect_1a { std::uint8_t g_empty_line_none = 0; }  namespace {
 std::uint8_t g_low_glyph_none = 0;
 U Key(const void* p) { return Low32(p); }
-U L(const unsigned char* p) { return static_cast<U>(move_script::Long(p)); }
-U L(U a) { return L(At(a)); }
 void SetL(unsigned char* p, U v) { move_script::SetLong(p, static_cast<std::int32_t>(v)); }
 void SetW(unsigned char* p, U v) { move_script::SetWord(p, v); }
-std::int32_t SW(const unsigned char* p) { return static_cast<std::int16_t>(move_script::Word(p)); }
-
-using Handler = void (__cdecl*)();
-
-// jmp [table + byte * 4]: the table's `entries` handlers, read in place (the
-// fuzz swaps the cells for recorders); a Fatal past them, where the original
-// jumps through the dword after - the next table's entry or data.
-void Run(const char* who, U table, unsigned entries, unsigned state) {
-    if (state >= entries)
-        bof3::Fatal("%s: state byte +1 is %u, past the %u entries of 0x%X - the original jumps through the dword after "
-                    "(docs/effect_1a.md section 6)",
-                    who, state, entries, (unsigned)::bof3::VaOf(table));
-    CodeFn(Handler, L(table + 4 * state))();
-}
 
 U MessageLine(U pen, U text, U width, U x) {
     return SH_AT(U (__cdecl*)(U, const unsigned char*, U, int), at::kMessageLine.v)(pen, At(text), width, static_cast<int>(x));
 }
-
-void CopyDword(unsigned char* to, const unsigned char* from) { std::memcpy(to, from, 4); }
 
 }  // namespace
 

@@ -117,8 +117,6 @@ namespace {
 
 U ULRest3e(const unsigned char* p) { return static_cast<U>(move_script::Long(p)); }
 
-U ULRest3e(U a) { return ULRest3e(move_script::At(a)); }
-
 const std::int32_t* Point(const unsigned char* p) { return reinterpret_cast<const std::int32_t*>(p); }
 
 // The moving states' draw: R3F's 0x480300(the point, 0x20 unread, the wobble 8,

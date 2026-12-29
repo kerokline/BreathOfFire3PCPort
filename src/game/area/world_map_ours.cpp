@@ -87,8 +87,6 @@ world_map::U LongWorldMap(const unsigned char* p) {
     std::memcpy(&v, p, sizeof v);
     return v;
 }
-void PutLong(unsigned char* p, U v) { std::memcpy(p, &v, sizeof v); }
-void PutFloat(unsigned char* p, float v) { std::memcpy(p, &v, sizeof v); }
 
 // The map task's object, Object(), is an effect record: its frame runs from
 // WorldMapHud_Frame, effect kind 0x58's handler, on the effect record.

@@ -30,12 +30,6 @@ using sound::ComStatus;
 // sound::Method is named in full below (source-layout B0, analysis/tu_renames.tsv).
 
 namespace sound_rest {
-namespace {
-
-unsigned char* At(std::uint32_t address) { return Wide(unsigned char*, address); }
-std::uint32_t Address(const volatile void* p) { return Low32(p); }
-
-}  // namespace
 
 const Callees kOriginals = {
     SndBuf_Stop, SndStream_Stop, Music_Halt, Music_Resume, Music_IsPlaying,

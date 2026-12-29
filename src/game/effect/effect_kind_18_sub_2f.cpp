@@ -98,7 +98,7 @@ bool LeaderAt(const unsigned char* s, std::int32_t delta, std::int32_t first, st
 
 // The front's delta: the centre at cell + 1 (every sub-kind but 0x3E), cell -
 // 2 (0x3E).
-constexpr std::int32_t kFront = 1, kFront3E = -2;
+constexpr std::int32_t kFront = 1;
 
 // Sub-state 0 of 0x3E and 0x2E..0x32: +8 = whether the spawn's z cell is 0,
 // the variant's cell into +0x36 / +0x3A, the slide 0, +2 up; the leader

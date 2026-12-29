@@ -80,34 +80,6 @@
 #include "hook/detour.h"
 #include "hook/log.h"
 
-namespace {
-
-namespace at = effect_1b::at;
-using move_script::At;
-using move_script::Long;
-using U = std::uint32_t;
-
-unsigned char* Sc() { return Sprite_Current; }
-// A float stored as the originals' fild / fstp store it: every value here is a
-// whole number well inside a float's 24 bits, so exact.
-void F(unsigned char* p, int v) {
-    const float f = static_cast<float>(v);
-    std::memcpy(p, &f, sizeof f);
-}
-
-// A .data state table read in place: the index a byte of the record, unchecked
-// in the original, which jumps through whatever follows the table past its
-// length; ours aborts there. While the fuzz runs its entries are recorders.
-using Handler = void (__cdecl*)();
-Handler StepAt(U table, unsigned index, unsigned count, const char* who) {
-    if (index >= count)
-        bof3::Fatal("%s: index %u past the %u entries of 0x%X (the original jumps through what follows)", who, index,
-                    count, (unsigned)::bof3::VaOf(table));
-    return CodeFn(Handler, static_cast<U>(Long(At(table + 4 * index))));
-}
-
-}  // namespace
-
 // --- kind 0xF: the list states -------------------------------------------------------
 
 // --- sub-kind 0 (EffectKind0F_Child0Steps) --------------------------------------------

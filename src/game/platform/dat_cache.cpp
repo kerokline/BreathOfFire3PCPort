@@ -377,9 +377,8 @@ Io GameIo() { return DefaultIo(); }
 void Configure() {
     g_c = State{};
     g_c.io = DefaultIo();
-    char mode[4];
-    const std::uint32_t m = bof3::os::GetEnv("BOF3X_CACHE_DATA", mode, sizeof mode);
-    if (m >= sizeof mode || (m != 0 && std::strcmp(mode, "0") != 0 && std::strcmp(mode, "1") != 0))
+    bool cache_data = true;
+    if (!bof3::os::EnvFlag("BOF3X_CACHE_DATA", &cache_data, true))
         bof3::Fatal("DIV-0089: BOF3X_CACHE_DATA must be 0 or 1");
     char root[bof3::os::kMaxPath];
     const std::uint32_t n = bof3::os::GetEnv("BOF3X_CACHE", root, sizeof root);
@@ -387,7 +386,7 @@ void Configure() {
     if (n == 0) return;  // no cache: the install's files, as the original's
     std::size_t len = n;
     while (len > 1 && (root[len - 1] == '\\' || root[len - 1] == '/')) root[--len] = 0;
-    if (m != 0 && mode[0] == '0') {
+    if (!cache_data) {
         // The cache for the music only: still where a named layer's songs are
         // (HasLayerPart's bgm, the music seam's), and its manifest's listing
         // still says which layers it offers. Not a directory, or too long: the
@@ -433,7 +432,7 @@ void Configure() {
     h.read(text.data(), static_cast<std::streamsize>(size));
     const long long got = static_cast<long long>(h.gcount());
     if (got != size) bof3::Fatal("DIV-0089: %s: read %lld of %lld bytes", path, got, size);
-    if (std::strlen(text.data()) != got) bof3::Fatal("DIV-0089: %s holds a NUL byte", path);
+    if (std::strlen(text.data()) != static_cast<std::size_t>(got)) bof3::Fatal("DIV-0089: %s holds a NUL byte", path);
     SetListing(text.data());
     char error[512];
     if (!Parse(text.data(), &g_c.index, error, sizeof error)) bof3::Fatal("DIV-0089: %s\\%s", g_c.root, error);

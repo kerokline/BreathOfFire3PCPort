@@ -47,8 +47,6 @@ void PutW(U address, unsigned v) { SetWord(At(address), v); }
 
 void PutL(U address, U v) { SetLong(At(address), static_cast<std::int32_t>(v)); }
 
-void PutW(unsigned char* p, unsigned v) { SetWord(p, v); }
-
 // A state table's handler, jumped to as the original's `jmp [table + 4 *
 // index]` does: the index must lie inside the table's own count (the run of
 // code words from the reader's cell, docs/rest_4b.md section 3). Past it the

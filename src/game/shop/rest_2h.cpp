@@ -52,67 +52,6 @@
 namespace {
 
 namespace at = rest_2h::at;
-using U = std::uint32_t;
-constexpr auto& AtRest2h = move_script::At;
-constexpr auto& LongRest2h = move_script::Long;
-using move_script::SetWord;
-constexpr auto& WordRest2h = move_script::Word;
-using Handler = void (__cdecl*)();
-
-unsigned char& BRest2h(U address) { return *AtRest2h(address); }
-U LRest2h(U address) { return static_cast<U>(LongRest2h(AtRest2h(address))); }
-int S8Rest2h(unsigned v) { return static_cast<signed char>(static_cast<unsigned char>(v)); }
-
-// The current window record, re-read at every use (the originals reload
-// 0x905B84 after each call).
-unsigned char* RecRest2h() { return AtRest2h(*Wide(volatile U*, ::bof3::Img(BattleWinStates_Current_addr))); }
-int XRest2h(const unsigned char* w) { return rv::As<records::WindowRecord>(w)->x; }
-int YRest2h(const unsigned char* w) { return rv::As<records::WindowRecord>(w)->y; }
-unsigned char Style() { return static_cast<unsigned char>(Config_WindowColour); }
-
-// The step: the current record's +3 through a step table, called through the
-// word the table holds (the fuzz swaps the words for recorders); past the
-// table's own run of handlers the original jumps through whatever follows,
-// ours aborts.
-void StepRest2h(const char* who, U table, unsigned entries) {
-    const unsigned index = RecRest2h()[3];
-    if (index >= entries)
-        bof3::Fatal("%s: the window's step +3 is %u, past the %u entries of 0x%X - the original jumps through the "
-                    "dword after (docs/rest_2h.md section 7)",
-                    who, index, entries, (unsigned)::bof3::VaOf(table));
-    CodeFn(Handler, LRest2h(table + 4 * index))();
-}
-
-// A slide: x (+4) or y (+6) moved by `by`; past `bound` (signed 16-bit; `below`
-// says which side) it is set to `to` and the step +3 goes to 0. The originals
-// re-read 0x905B84 between the stores with nothing called in between.
-void Slide(unsigned at_word, int by, short bound, bool below, short to) {
-    unsigned char* const w = RecRest2h();
-    move_script::SetWord(w + at_word, static_cast<unsigned>(WordRest2h(w + at_word) + by));
-    const auto v = static_cast<short>(WordRest2h(w + at_word));
-    if (below ? v < bound : v > bound) {
-        move_script::SetWord(w + at_word, static_cast<std::uint16_t>(to));
-        w[3] = 0;
-    }
-}
-
-// CharacterRecords' record n (0xA4 each), unchecked; a member id's record
-// index, 0x66972C[id] read in place (the byte is unbounded, the table is 24).
-unsigned char* Record(U n) { return AtRest2h(::bof3::Img(CharacterRecords_addr) + n * rest_2h::at::kRecordStride); }
-U RecordOf(U id) { return BRest2h(::bof3::Img(rest_2h::at::kMemberMap.v) + (id & 0xFF)); }
-
-char* PrintBuf() { return reinterpret_cast<char*>(AtRest2h(::bof3::Img(rest_2h::at::kPrintBuf.v))); }
-const char* FormatRest2h(U address) { return reinterpret_cast<const char*>(AtRest2h(address)); }
-const unsigned char* TextRest2h(U address) { return AtRest2h(address); }
-const unsigned char* Message(unsigned id) { return SH_CALL(Msg_SystemPtr)(id & 0xFFFF); }
-
-void PutFloat(unsigned char* at, std::int32_t v) {
-    const float f = static_cast<float>(v);
-    std::memcpy(at, &f, sizeof f);
-}
-
-void Piece(int x, int y, unsigned id) { SH_CALL(Menu_DrawPiece)(x, y, id, 1); }
-void Pieces(int x, int y, U list) { SH_CALL(Menu_DrawPieces)(x, y, TextRest2h(list), 1); }
 
 }  // namespace
 

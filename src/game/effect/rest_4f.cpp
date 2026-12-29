@@ -48,43 +48,10 @@
 namespace {
 
 namespace at = rest_4f::at;
-using U = std::uint32_t;
-using move_script::At;
-using move_script::Long;
-using move_script::SetWord;
-using move_script::Word;
-using HandlerRest4f = void (__cdecl*)();
-
-unsigned char* S() { return Sprite_Current; }
-unsigned char& BRest4f(U a) { return move_script::At(a)[0]; }
-U LRest4f(U a) { return static_cast<U>(Long(move_script::At(a))); }
-std::int32_t SLRest4f(const unsigned char* p) { return Long(p); }
-U WRest4f(U a) { return move_script::Word(move_script::At(a)); }
-void SetWRest4f(U a, U v) { move_script::SetWord(move_script::At(a), v); }
 // Config_DrawControllerPanel's frame rows: the imm8 of its `push 0xF`
 // (at::kPadFrameH), which nothing patches - the function's own constant, ours
 // since the function is (registered against the code in Rest4F_Inject).
 constexpr int kPadFrameRows = 0xF;
-// The call sites and operands DIV-0011 / 0017 / 0026 / 0051 patch inside these
-// bodies are read as menu_frame.cpp and config_text.cpp hold them
-// (MenuFrame_Draw, ConfigText_Operands; docs/operand-store.md).
-
-// jmp / call [table + byte * 4]: the table's `entries` handlers read in place (the
-// fuzz swaps the cells for recorders); a Fatal past them, where the original
-// goes through the dword after - the next table's cell or data.
-void Dispatch(const char* who, U table, unsigned entries, unsigned index, const char* byte) {
-    if (index >= entries)
-        bof3::Fatal("%s: %s is %u, past the %u handlers of 0x%X - the original jumps through the dword after "
-                    "(docs/rest_4f.md section 7)",
-                    who, byte, index, entries, (unsigned)::bof3::VaOf(table));
-    CodeFn(HandlerRest4f, LRest4f(table + 4 * index))();
-}
-
-// ===========================================================================
-// The Config screen
-// ===========================================================================
-
-void Sound(unsigned id) { SH_CALL(Sound_PlayEffect)(static_cast<unsigned short>(id)); }
 
 }  // namespace
 

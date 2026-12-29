@@ -65,59 +65,6 @@
 // a constant is Japan's, asked through σ (docs/button-tests.md).
 using bof3x::input::sigma::Sigma;
 
-namespace {
-
-namespace at = field_s::at;
-using U = std::uint32_t;
-
-unsigned char* At(U address) { return move_script::At(address); }
-unsigned char& B(U address) { return *At(address); }
-U W(U address) { return move_script::Word(At(address)); }
-void SetW(U address, U v) { move_script::SetWord(At(address), v); }
-U L(U address) { return static_cast<U>(move_script::Long(At(address))); }
-int S8(U v) { return static_cast<signed char>(static_cast<unsigned char>(v)); }
-
-// CharacterRecords' record n (stride 0xA4), unchecked.
-unsigned char* Rec(U n) { return At(::bof3::Img(CharacterRecords_addr) + n * field_s::at::kRecordStride); }
-U RecAddr(U n) { return ::bof3::Img(CharacterRecords_addr) + n * field_s::at::kRecordStride; }
-
-// A member id's record index: Character_IndexById[id], unchecked.
-U RecordOf(U id) { return Character_IndexById[id & 0xFF]; }
-
-U Pressed() { return Input_Pressed; }
-bool Confirmed(U pressed) { return (static_cast<std::uint32_t>(Field_ConfirmButtons) & pressed & 0xFFFF) != 0; }
-bool Cancelled(U pressed) { return (static_cast<std::uint32_t>(Field_CancelButtons) & pressed & 0xFFFF) != 0; }
-
-void Sound(U id) { SH_CALL(Sound_PlayEffect)(static_cast<unsigned short>(id)); }
-U PartyCount() { return static_cast<U>(SH_CALL(Party_Count)(0)) & 0xFF; }
-const unsigned char* Message(U id) { return SH_CALL(Msg_SystemPtr)(id); }
-char* PrintBuf() { return reinterpret_cast<char*>(At(::bof3::Img(field_s::at::kPrintBuf))); }
-const char* Format(U address) { return reinterpret_cast<const char*>(At(address)); }
-const unsigned char* Text(U address) { return At(address); }
-void DrawFont8(int x, int y, int colour) {
-    SH_CALL(Text_DrawFont8)(x, y, colour, reinterpret_cast<const unsigned char*>(PrintBuf()));
-}
-
-// A .data table's word read in place (the fuzz swaps its entries for
-// recorders). Outside the fuzz a word that is not code is past the table:
-// the original jumps there; ours aborts (docs/field_s.md section 6).
-U CodeAt(U table, U index, const char* who) {
-    const U cell = table + 4 * index;
-    const U entry = L(cell);
-    // A code word: hosted a VA in BOF3.exe's .text, in bof3x.exe a function of ours
-    // the bind table names (common/image_base.h IsCodeWord); not the trap, not data.
-    if (!scenario_harness::g_active && !::bof3::IsCodeWord(entry))
-        bof3::Fatal("%s: index %u reads 0x%X at 0x%X (VA 0x%X), not code - past its table (the original jumps there)", who,
-                    (unsigned)index, (unsigned)entry, (unsigned)cell, (unsigned)::bof3::VaOf(cell));
-    return entry;
-}
-using Handler = void (__cdecl*)();
-
-// The swap helper 0x58BD50 (nobody's): the two bytes exchanged.
-void SwapBytes(U a, U b) { SH_AT(void (__cdecl*)(unsigned char*, unsigned char*), field_s::at::kSwapBytes.v)(At(a), At(b)); }
-
-}  // namespace
-
 std::uint32_t field_s::FrameCallTarget() { return MenuFrame_Draw(); }
 
 // ===========================================================================

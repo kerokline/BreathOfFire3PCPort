@@ -32,10 +32,9 @@ const Row* Find(int track, std::uint32_t bytes) {
 }
 
 void Arm() {
-    char text[16];
-    const std::uint32_t n = bof3::os::GetEnv("BOF3X_MUSIC_LOOPS", text, sizeof text);
-    if (n > 1 || (n == 1 && text[0] != '0' && text[0] != '1')) bof3::Fatal("BOF3X_MUSIC_LOOPS must be 0 or 1");
-    if (n == 1 && text[0] == '0') {
+    bool on = true;
+    if (!bof3::os::EnvFlag("BOF3X_MUSIC_LOOPS", &on, true)) bof3::Fatal("BOF3X_MUSIC_LOOPS must be 0 or 1");
+    if (!on) {
         bof3::Log("music_loops off (BOF3X_MUSIC_LOOPS=0): every looping track rewinds to its file's start");
         return;
     }

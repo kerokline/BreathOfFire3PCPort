@@ -7797,7 +7797,7 @@ designed in rather than bolted on.
   decoder's code is untouched in the image until then.
 - **Switch:** env:BOF3X_MP3=original
 - **Default:** on
-- **Player:** costly - `bof3x.exe` refuses `BOF3X_MP3=original` (`src/hook/exe_host.cpp` `RefuseHostedSwitches`): Capcom's decoder is not in its image
+- **Player:** costly - `bof3x.exe` refuses `BOF3X_MP3=original` (`src/hook/exe_host_common.cpp` `ExeHost_RefuseHostedSwitches`): Capcom's decoder is not in its image
 - **Toward:** none - the PlayStation has no MP3
 - **Languages:** any
 - **State:** active
@@ -8031,7 +8031,7 @@ designed in rather than bolted on.
   until the cutover; after it the constant.
 - **Switch:** env:BOF3X_MP3=original
 - **Default:** on
-- **Player:** costly - the hosted build's switch (Capcom's decoder), which bof3x.exe refuses (`RefuseHostedSwitches`)
+- **Player:** costly - the hosted build's switch (Capcom's decoder), which bof3x.exe refuses (`ExeHost_RefuseHostedSwitches`)
 - **Toward:** none - the PlayStation has no MP3 decoder ("Not applicable" above)
 - **Languages:** any
 - **State:** active
@@ -9648,7 +9648,7 @@ designed in rather than bolted on.
 - **ID:** DIV-0111
 - **Date:** 2026-10-12
 - **Subsystem:** the exe host's data mapping (`src/hook/exe_image.cpp`
-  `ExeImage_LayOptTables`, `exe_host.cpp` `CopyData`;
+  `ExeImage_LayOptTables`, `exe_host_common.cpp` `ExeHost_CopyData`;
   [`launcher-suites.md`](launcher-suites.md) 9; the PSP-only round, group TG)
 - **Tier:** Extension - a balance change (roster index 6's level table,
   [`opt-layers.md`](opt-layers.md) 3), chosen by the player; DIV-0104 makes
@@ -19170,7 +19170,7 @@ designed in rather than bolted on.
 - **ID:** DIV-0242
 - **Date:** 2026-11-19
 - **Subsystem:** platform / install (`src/launcher/start.cpp`,
-  `src/hook/exe_host.cpp` `OpenExe`, `src/hook/exe_image.cpp`
+  `src/hook/exe_host_common.cpp` `OpenExe`, `src/hook/exe_image.cpp`
   `CheckRecordedHash`, `src/common/cache_manifest.h` "The install's kind",
   `src/launcher/save_dialog.cpp`, `src/launcher/exe_image.cpp`,
   `tools/player_sources.py` `copy_pc`, `tools/importer.py` `write_manifest`,

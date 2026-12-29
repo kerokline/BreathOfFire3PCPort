@@ -57,17 +57,6 @@ using move_script::SetLong;
 using move_script::SetWord;
 using move_script::Word;
 
-unsigned char& B(U address) { return move_script::At(address)[0]; }
-unsigned char* Bank() { return At(::bof3::Img(Cond_Flags_addr) + 0xa0); }
-void Clear(unsigned index) { AH_CALL(Flags_Clear)(Bank(), index); }
-void SetMessage(unsigned v) { SetWord(At(::bof3::Img(at::kMessage.v)), v); }
-std::int32_t Answer() { return AreaW0c_ChoiceAnswer; }
-unsigned char* Focus() { return Wide(unsigned char*, AreaW1a_FocusObject); }
-void ArmTail(unsigned kind, unsigned state) {
-    AreaW0a_TailKind = static_cast<unsigned char>(kind);
-    AreaW0c_TailState = static_cast<unsigned char>(state);
-}
-
 }  // namespace
 
 // ===========================================================================
@@ -79,20 +68,6 @@ void ArmTail(unsigned kind, unsigned state) {
 // ===========================================================================
 // Areas 153 and 154: one choice each (their inits are 0x437CC0, a bare ret)
 // ===========================================================================
-
-namespace {
-// The focus object's dwords +0x18 / +0x1C = the byte pair pairs[s8 answer]
-// (zero-extended; the pointer and the answer read again for the second;
-// unchecked), the message 0xFFFF between the two reads of the first.
-void FocusPair(U pairs) {
-    unsigned char* focus = Focus();
-    const unsigned first = B(pairs + static_cast<U>(Answer()) * 2u);
-    SetMessage(0xFFFF);
-    SetLong(focus + 0x18, static_cast<std::int32_t>(first));
-    focus = Focus();
-    SetLong(focus + 0x1C, B(pairs + static_cast<U>(Answer()) * 2u + 1));
-}
-}  // namespace
 
 // ===========================================================================
 // Area 155 (descriptor 0x638C80: a choice table only)

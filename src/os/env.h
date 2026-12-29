@@ -24,6 +24,22 @@ namespace bof3::os {
 std::uint32_t GetEnv(const char* name, char* buf, std::uint32_t cap);
 std::uint32_t GetEnvW(const wchar_t* name, wchar_t* buf, std::uint32_t cap);
 
+// Reads a 0/1 flag variable into `*out` (`default_val` when unset).
+// Returns false (leaving `*out` unchanged) if set to anything other than "0" or "1".
+inline bool EnvFlag(const char* name, bool* out, bool default_val = false) {
+    char buf[4];
+    const std::uint32_t n = GetEnv(name, buf, sizeof buf);
+    if (n == 0) {
+        *out = default_val;
+        return true;
+    }
+    if (n == 1 && (buf[0] == '0' || buf[0] == '1')) {
+        *out = buf[0] == '1';
+        return true;
+    }
+    return false;
+}
+
 // The running program's path, and the path of the module (the DLL, the shared
 // object) that holds the address `inside`, with its load address if `base` is
 // given. False if the path is not known. These two are UTF-8 on both systems

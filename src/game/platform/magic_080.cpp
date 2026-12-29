@@ -196,12 +196,10 @@ void InterpDump(const wchar_t* what) {
     static int on = -1;
     static unsigned every = 100;
     if (on < 0) {
-        // Through the seam (os/os.h): the directory's name widened a byte a
-        // character, which holds for the plain paths tooling passes.
-        char name[200] = "", n[16] = "";
-        on = bof3::os::GetEnv("BOF3X_INTERP_DUMP", name, sizeof name) > 0 ? 1 : 0;
-        for (int i = 0; i < 199 && name[i]; ++i) dir[i] = static_cast<wchar_t>(static_cast<unsigned char>(name[i]));
+        const std::uint32_t dn = bof3::os::GetEnvW(L"BOF3X_INTERP_DUMP", dir, 200);
+        on = dn > 0 && dn < 200 ? 1 : 0;
         // BOF3X_INTERP_DUMP_EVERY=<n> for a denser sample than every 100.
+        char n[16] = "";
         if (bof3::os::GetEnv("BOF3X_INTERP_DUMP_EVERY", n, sizeof n) > 0 && std::atoi(n) > 1) every = static_cast<unsigned>(std::atoi(n));
         if (on) bof3::Log("interp      dump on, every %u frames", every);   // nothing when unset: the default log is unchanged
     }

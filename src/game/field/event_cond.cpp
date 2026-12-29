@@ -73,7 +73,7 @@ std::uint32_t Dword(const unsigned char* p) {
     return v;
 }
 
-constexpr unsigned kObjectBytes = 0xA4, kObjects = 30, kExtra = 4, kMemberBytes = 0x14C;
+constexpr unsigned kObjectBytes = 0xA4, kExtra = 4;
 
 // The record a type-0x0A sprite points at from +0x54 (bytes 1 and 3 read here).
 const unsigned char* Record54(const unsigned char* sprite) {
@@ -237,14 +237,14 @@ unsigned char TurnStep(std::uint32_t angle_cell, std::uint32_t light, std::uint3
     return 0;
 }
 
-constexpr unsigned kObjectsSpriteFind = 30, kExtraSpriteFind = 4;
+constexpr unsigned kObjectsSpriteFind = 30;
 
 unsigned char ObjectByHandle(unsigned char handle) {
     const unsigned char n = handle & 0x3F;
     return handle & 0x80 ? n : static_cast<unsigned char>(n + kObjectsSpriteFind);
 }
 
-struct LiveCounts { unsigned calls, bit7, mismatches; } g_live_handle, g_live_inherit;
+struct LiveCounts { unsigned calls, bit7, mismatches; } g_live_handle;
 
 void LiveReport(const char* name, const LiveCounts& c) {
     if (c.calls == 1 || c.calls % 4096 == 0)

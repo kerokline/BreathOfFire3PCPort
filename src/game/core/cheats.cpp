@@ -167,11 +167,9 @@ std::uint32_t Multiplier(const char* var) {
 // 0 or 1, false when unset; anything else is a Fatal, as a wrong
 // BOF3X_FILTER is.
 bool Flag(const char* var) {
-    char text[8];
-    const std::uint32_t n = bof3::os::GetEnv(var, text, sizeof text);
-    if (n == 0) return false;
-    if (n >= sizeof text || (text[0] != '0' && text[0] != '1') || text[1] != '\0') bof3::Fatal("%s must be 0 or 1", var);
-    return text[0] == '1';
+    bool on = false;
+    if (!bof3::os::EnvFlag(var, &on)) bof3::Fatal("%s must be 0 or 1", var);
+    return on;
 }
 
 // The minigames BOF3X_NO_FAIL names, none when unset; anything else is a Fatal.

@@ -304,7 +304,7 @@ LONG CALLBACK OnException(EXCEPTION_POINTERS* info) {
 // BOF3.exe's .text (host.h). The tracer is the hosted build's: in the exe
 // host every entry it would arm is int3 or a jmp of ours, and an int3 of the
 // fill would be taken for its own and resumed into forever, so
-// RefuseHostedSwitches (exe_host.cpp) stops BOF3X_CALLTRACE there first.
+// ExeHost_RefuseHostedSwitches (exe_host_common.cpp) stops BOF3X_CALLTRACE there first.
 void TextRange(std::uint32_t* lo, std::uint32_t* hi) {
     if (IsExeHost()) Fatal("calltrace: the call trace needs Capcom's code, which bof3x.exe does not map");
     *lo = CodeLo();

@@ -1730,7 +1730,7 @@ bool ReadSlot(const fs::path& dir, unsigned slot, std::vector<unsigned char>& by
 // the DLL's hash and every participant's Save and Restore (DirectSound,
 // Direct3D) are kept off that stack - a take must copy slice 0 as the tasks
 // left it, and a restore must not overwrite it after. The x87 control word is
-// carried over: the game's (SetX87), not the new stack's default. A thread
+// carried over: the game's (ExeHost_SetX87), not the new stack's default. A thread
 // made a fiber for the run is given back as it came (the renderer converts
 // the main thread itself later). Measured for R7 (2026-11-18): no
 // participant calls the renderer's present, set-up or frame save, so no run

@@ -80,7 +80,15 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 # instead of being patched at load, where on x86-64 a 32-bit reach may not hold.
 add_library(bof3x_project_flags INTERFACE)
 target_compile_options(bof3x_project_flags INTERFACE
-  $<$<COMPILE_LANGUAGE:C,CXX>:-Wall -Wextra -Werror=return-type -falign-functions=16 -fno-strict-aliasing -ffp-contract=off -fsigned-char>)
+  $<$<COMPILE_LANGUAGE:C,CXX>:-Wall -Wextra -Werror=return-type -Werror=sign-compare -falign-functions=16 -fno-strict-aliasing -ffp-contract=off -fsigned-char>
+  $<$<COMPILE_LANGUAGE:CXX>:-Werror=extra-qualification>
+  $<$<AND:$<COMPILE_LANGUAGE:C>,$<C_COMPILER_ID:Clang,AppleClang>>:-Werror=bitwise-instead-of-logical>
+  $<$<AND:$<COMPILE_LANGUAGE:CXX>,$<CXX_COMPILER_ID:Clang,AppleClang>>:-Werror=bitwise-instead-of-logical>)
+include(CheckCXXCompilerFlag)
+check_cxx_compiler_flag(-Werror=unused-but-set-global BOF3X_HAS_WUNUSED_BUT_SET_GLOBAL)
+if(BOF3X_HAS_WUNUSED_BUT_SET_GLOBAL)
+  target_compile_options(bof3x_project_flags INTERFACE $<$<COMPILE_LANGUAGE:C,CXX>:-Werror=unused-but-set-global>)
+endif()
 # Auto-import is a PE linker's: clang refuses -fno-auto-import for an ELF
 # target, and an ELF has no `.refptr` stubs to avoid.
 if(WIN32)
@@ -357,6 +365,7 @@ set(BOF3X_LAUNCHER_SOURCES
   src/launcher/start.cpp
   src/launcher/suites.cpp
   src/common/sha256.cpp
+  src/common/exe_data_image.cpp
   src/common/cache_manifest.cpp
   src/common/home.cpp
   src/input/bindings.cpp
@@ -638,6 +647,7 @@ if(BOF3X_HOSTED_BUILD)
     src/launcher/start.cpp
     src/launcher/suites.cpp
     src/common/sha256.cpp
+    src/common/exe_data_image.cpp
     src/common/cache_manifest.cpp
     src/common/home.cpp
     src/input/bindings.cpp

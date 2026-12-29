@@ -56,10 +56,6 @@ using move_script::Word;
 // rather than the one its prototype declares.
 #define MH_AS(type, name) ::magic_harness::Call(reinterpret_cast<type>(reinterpret_cast<void*>(&name)))
 
-constexpr std::uint32_t kPoolStride = 0x84;
-
-// The library's stat index by MAGIC088's variant (+4): read in place.
-// kStatByVariant: now MagicFx_BuffStats (symbols.toml).
 // Magic088_Variant's byte table (in .text, after its jump table): the jump
 // table's index by the ability id - 0x1E, 0xA3 entries.
 constexpr ::bof3::image::CodeVa kVariantIndex{0x4C488C};
@@ -75,60 +71,6 @@ unsigned VariantCase(unsigned k) {
     case 0x3C: case 0xA2: return 2;
     default: return 3;
     }
-}
-
-// The effect's scratch (words 0x903850..0x90385E, Scratch_Swap among them)
-// and the vertex scratch (Prim_VertexScratch: SVECTORs 8 bytes apart).
-constexpr ::bof3::image::Va kScratch{SharedScratch_addr};
-// kVertex: now Prim_VertexScratch (symbols.toml).
-
-// The CLUT strip rows the starts write (docs/magic_fx_reached.md: kClutRow).
-constexpr std::uint32_t kClutRow = 0x812980;
-// kClutRowNext: now Gfx_ClutStrip[0x1a10] (symbols.toml).
-
-unsigned char* Scr(unsigned k) { return Mem(::bof3::Img(kScratch.v) + k); }
-unsigned char* Vtx(unsigned k) { return Mem(::bof3::Img(Prim_VertexScratch_addr) + k); }
-const short* VtxP(unsigned k) { return reinterpret_cast<const short*>(Vtx(k)); }
-short S16(const unsigned char* p) { return static_cast<short>(Word(p)); }
-unsigned char* Task(unsigned index) { return Mem(::bof3::Img(BattleTask_Slots_addr) + index * at::kTaskStride); }
-unsigned char* Enemy(unsigned i) { return Mem(::bof3::Img(Battle_Enemies_addr) + i * at::kEnemyStride); }
-unsigned char* Member(unsigned i) { return Mem(::bof3::Img(ObjTrio_addr) + i * at::kPartyStride); }
-unsigned char* Owner() { return Pointer(::bof3::Img(BattleE2_Owner_addr)); }
-std::int32_t PtrValue(const unsigned char* p) {
-    return static_cast<std::int32_t>(Low32(p));
-}
-void Bump(unsigned char& b, int by) { b = static_cast<unsigned char>(b + by); }
-
-// A .data dispatch table's entry, read as the original reads it.
-magic_harness::Handler Entry(std::uint32_t table, unsigned index) {
-    return CodeFn(magic_harness::Handler, static_cast<std::uint32_t>(Long(Mem(table + 4 * index))));
-}
-
-// `imul` then `sar`: a 32-bit product that wraps, shifted arithmetically.
-int MulSar(int a, int b, int by) {
-    return static_cast<int>(static_cast<std::uint32_t>(a) * static_cast<std::uint32_t>(b)) >> by;
-}
-// A 32-bit add that wraps.
-int Add32(int a, int b) { return static_cast<int>(static_cast<std::uint32_t>(a) + static_cast<std::uint32_t>(b)); }
-
-// `fild dword` then `fstp dword`: the integer as a float.
-void PutFloat(unsigned char* at, int v) {
-    const float f = static_cast<float>(v);
-    std::memcpy(at, &f, sizeof f);
-}
-
-// Sprite_Current's position from `from` (+0x34 / +0x38 / +0x3C).
-void CopyPosition(unsigned char* to, const unsigned char* from) {
-    rv::Store(rv::As<records::SpriteHead>(to)->x, rv::As<records::SpriteHead>(from)->x);
-    rv::Store(rv::As<records::SpriteHead>(to)->z, rv::As<records::SpriteHead>(from)->z);
-    rv::Store(rv::As<records::SpriteHead>(to)->height, rv::As<records::SpriteHead>(from)->height);
-}
-
-// MapView_LinkPrimAt at Sprite_Current's position (read now).
-void LinkAtCurrent(unsigned size) {
-    const unsigned char* const sc = Sprite_Current;
-    const records::BattleTask* const tsc = rv::AsConst<records::BattleTask>(sc);
-    MH_CALL(MapView_LinkPrimAt)(static_cast<std::uint32_t>(tsc->x), static_cast<std::uint32_t>(tsc->z), 2, size);
 }
 
 }  // namespace

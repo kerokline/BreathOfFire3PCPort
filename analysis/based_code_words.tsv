@@ -1,7 +1,7 @@
 # tools/width_census.py --based: every live narrowing of a function of ours into a word (a code word), for group WA3 (docs/wide-image-round.md 4). Our own source lines and names only.
 #file	line	class	token	note	expr
 src/audio/sound_sdl.cpp	1451	low32	&Create	-	const std::uint32_t create = OwnCode(&Create);
-src/game/area/world_map_ours.cpp	403	low32	entry	misread: an image table entry, printed in a Fatal - image	word, Low32(entry), WordWorldMap(entry));
+src/game/area/world_map_ours.cpp	401	low32	entry	misread: an image table entry, printed in a Fatal - image	word, Low32(entry), WordWorldMap(entry));
 src/game/area_harness.cpp	51	narrow_call	reinterpret_cast<const void*>(f)	a stand-in of the shadow harness - shadow only	template <typename F> std::uint32_t KeyOf(F f) { return Key(reinterpret_cast<const void*>(f)); }
 src/game/area_harness.cpp	494	narrow_call	StubFor(had, c.name)	a stand-in of the shadow harness - shadow only	const std::uint32_t to = Key(StubFor(had, c.name));
 src/game/area_harness.cpp	657	narrow_call	StubFor(kept[t][i], group.shadow)	a stand-in of the shadow harness - shadow only	move_script::SetLong(Mem(cell), static_cast<std::int32_t>(Key(StubFor(kept[t][i], group.shadow))));
@@ -27,8 +27,8 @@ src/game/crt_rest.cpp	93	low32	ret	a return address printed by CallerText - diag
 src/game/crt_rest.cpp	95	low32	ret	a return address printed by CallerText - diagnostic	std::snprintf(out, cap, " ", static_cast<unsigned>(CallerTag(ret)));
 src/game/crt_rest.cpp	105	low32	ret	a return address printed by CallerText - diagnostic	const auto at = Low32(ret);
 src/game/crt_rest.cpp	635	low32	Crt_GetPtd	-	const auto get_ptd = OwnCode(Crt_GetPtd);
-src/game/effect/frame_callees.cpp	132	narrow_call	reinterpret_cast<Raw>(&StubKind<K>)	a stand-in of the shadow harness - shadow only	((table[K] = Address(reinterpret_cast<Raw>(&StubKind<K>))), ...);
-src/game/effect/frame_callees.cpp	135	narrow_call	reinterpret_cast<Raw>(&StubState<S>)	a stand-in of the shadow harness - shadow only	((table[S] = Address(reinterpret_cast<Raw>(&StubState<S>))), ...);
+src/game/effect/frame_callees.cpp	115	narrow_call	reinterpret_cast<Raw>(&StubKind<K>)	a stand-in of the shadow harness - shadow only	((table[K] = Address(reinterpret_cast<Raw>(&StubKind<K>))), ...);
+src/game/effect/frame_callees.cpp	118	narrow_call	reinterpret_cast<Raw>(&StubState<S>)	a stand-in of the shadow harness - shadow only	((table[S] = Address(reinterpret_cast<Raw>(&StubState<S>))), ...);
 src/game/field/area_map.cpp	3324	low32	__builtin_return_address(0)	CallerTag: a return address as a diagnostic's 32 bits (code_word.h), no word of the game	CallerTag(__builtin_return_address(0)));
 src/game/field/area_map.cpp	3329	low32	__builtin_return_address(0)	CallerTag: a return address as a diagnostic's 32 bits (code_word.h), no word of the game	CallerTag(__builtin_return_address(0)));
 src/game/field/draw_emit.cpp	220	low32	&OpenStandIn0	-	OwnCode(&OpenStandIn0),
@@ -37,9 +37,9 @@ src/game/field/draw_emit.cpp	222	low32	&OpenStandIn2	-	OwnCode(&OpenStandIn2),
 src/game/field/draw_emit.cpp	223	low32	&OpenStandIn3	-	OwnCode(&OpenStandIn3)};
 src/game/field/event_cond.cpp	472	low32	entry	misread: an image record (the sprite entry), not a function - image	rv::Store<std::uint32_t>(rv::Current<records::SpriteHead>()->frames, Low32(entry));
 src/game/field/kind2_object.cpp	294	low32	kEntries[i]	-	for (unsigned i = 0; i < 7; ++i) kTable[i].v = OwnCode(kEntries[i]);
-src/game/field/object_kinds.cpp	515	low32	eight[i % 8]	-	for (unsigned i = 0; i < 256; ++i) g_pace_stubs[i].v = OwnCode(eight[i % 8]);
-src/game/field/wide_rand.cpp	392	low32	&OtherStandIn	-	MapCell_Handlers[i] = OwnCode(&OtherStandIn);
-src/game/field/wide_rand.cpp	393	low32	&RisingStandIn	-	MapCell_Handlers[kRising] = OwnCode(&RisingStandIn);
+src/game/field/object_kinds.cpp	512	low32	eight[i % 8]	-	for (unsigned i = 0; i < 256; ++i) g_pace_stubs[i].v = OwnCode(eight[i % 8]);
+src/game/field/wide_rand.cpp	390	low32	&OtherStandIn	-	MapCell_Handlers[i] = OwnCode(&OtherStandIn);
+src/game/field/wide_rand.cpp	391	low32	&RisingStandIn	-	MapCell_Handlers[kRising] = OwnCode(&RisingStandIn);
 src/game/magic_harness.cpp	55	narrow_call	reinterpret_cast<const void*>(f)	a stand-in of the shadow harness - shadow only	template <typename F> std::uint32_t KeyOf(F f) { return Key(reinterpret_cast<const void*>(f)); }
 src/game/magic_harness.cpp	467	narrow_call	StubFor(had, c.name)	a stand-in of the shadow harness - shadow only	const std::uint32_t to = Key(StubFor(had, c.name));
 src/game/magic_harness.cpp	633	narrow_call	StubFor(kept[t][i], group.shadow)	a stand-in of the shadow harness - shadow only	move_script::SetLong(Mem(cell), static_cast<std::int32_t>(Key(StubFor(kept[t][i], group.shadow))));
@@ -51,9 +51,9 @@ src/game/menu/yes_no_layout.cpp	368	low32	&YesNo_Line	-	g_line_call = OwnCode(&Y
 src/game/menu/yes_no_layout.cpp	375	low32	&MasterAsk_Line	-	g_master_line_call = OwnCode(&MasterAsk_Line);
 src/game/menu/yes_no_layout.cpp	377	low32	&MasterAsk_Hand	-	g_master_hand_call = OwnCode(&MasterAsk_Hand);
 src/game/move_script_bytes.h	51	low32	code	a clone's copy of Capcom's code (Relocate) - shadow only	const std::uint32_t moved = Low32(code) - base;
-src/game/platform/battle_draw.cpp	162	low32	&ListTitle_DrawAt	-	if (a) g_title_site_draw = OwnCode(&ListTitle_DrawAt);
+src/game/platform/battle_draw.cpp	151	low32	&ListTitle_DrawAt	-	if (a) g_title_site_draw = OwnCode(&ListTitle_DrawAt);
 src/game/platform/game_clock.cpp	98	low32	&SessionTickCount	-	const auto ours = OwnCode(&SessionTickCount);
-src/game/platform/win_main.cpp	199	low32	ours	-	word = OwnCode(ours);
+src/game/platform/win_main.cpp	195	low32	ours	-	word = OwnCode(ours);
 src/game/scenario_harness.cpp	66	narrow_call	reinterpret_cast<const void*>(f)	a stand-in of the shadow harness - shadow only	template <typename F> std::uint32_t KeyOf(F f) { return Key(reinterpret_cast<const void*>(f)); }
 src/game/scenario_harness.cpp	153	low32	&base	misread: a local on the stack (OnStack) - shadow only	const auto here = Low32(&base);
 src/game/scenario_harness.cpp	1397	narrow_call	StubFor(had, c.name)	a stand-in of the shadow harness - shadow only	const std::uint32_t to = Key(StubFor(had, c.name));
@@ -61,7 +61,7 @@ src/game/scenario_harness.cpp	1647	narrow_call	StubFor(kept[t][i], group.shadow)
 src/game/scenario_harness.h	178	low32	callee	a stand-in of the shadow harness - shadow only	return reinterpret_cast<F>(const_cast<void*>(StandIn(Low32(callee))));
 src/game/scenario_harness_ekh.cpp	56	narrow_call	reinterpret_cast<const void*>(&::Effect_FindFree)	a stand-in of the shadow harness - shadow only	return reinterpret_cast<std::uint32_t (__cdecl*)()>(const_cast<void*>(sh::StandIn(Key(reinterpret_cast<const void*>(&::Effect_FindFree)))))();
 src/game/scenario_harness_ekh.cpp	59	narrow_call	reinterpret_cast<const void*>(&::Effect_Release)	a stand-in of the shadow harness - shadow only	return reinterpret_cast<std::uint32_t (__cdecl*)()>(const_cast<void*>(sh::StandIn(Key(reinterpret_cast<const void*>(&::Effect_Release)))))();
-src/game/text/msg_box.cpp	1468	low32	__builtin_return_address(0)	CallerTag: a return address as a diagnostic's 32 bits (code_word.h), no word of the game	const std::uint32_t resume = CallerTag(__builtin_return_address(0));
+src/game/text/msg_box.cpp	1466	low32	__builtin_return_address(0)	CallerTag: a return address as a diagnostic's 32 bits (code_word.h), no word of the game	const std::uint32_t resume = CallerTag(__builtin_return_address(0));
 src/game/text/text.cpp	193	low32	__builtin_return_address(0)	CallerTag: a return address as a diagnostic's 32 bits (code_word.h), no word of the game	TextLog(CallerTag(__builtin_return_address(0)), text);
 src/game/text/text_draw.cpp	129	low32	code	a clone's copy of Capcom's code (SelfTest) - shadow only	const std::uint32_t moved = Low32(code) - kBody.v;
 src/hook/bind.cpp	152	narrow_call	kBind[i].ours	-	const std::uint32_t to = i < kRows ? Key(kBind[i].ours) : Key(reinterpret_cast<const void*>(&DirectSoundThunk));

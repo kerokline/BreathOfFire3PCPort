@@ -120,8 +120,6 @@ float F(std::int32_t v) { return static_cast<float>(v); }
 
 void Put(unsigned char* at, float f) { std::memcpy(at, &f, sizeof f); }
 
-std::uint32_t Address(const void* p) { return Low32(p); }
-
 }  // namespace
 
 namespace msgbox {

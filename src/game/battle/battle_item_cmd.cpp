@@ -140,7 +140,7 @@ void PickAmongEnemies(battle_actor_copies::U held) {
 unsigned ItemUnderCursor() {
     const unsigned page = Window16_Page;
     const unsigned actor = static_cast<unsigned char>(BattleActorCopies_ItemActor);
-    const unsigned char* const list = battle_actor_copies::At(battle_actor_copies::g.ability_list(actor, page, 1));
+    const unsigned char* const list = battle_actor_copies::g.ability_list(actor, page, 1);
     return list[BBattleActorCopies(::bof3::Img(battle_actor_copies::at::kItemCursor.v))];
 }
 
@@ -729,9 +729,9 @@ extern "C" void __cdecl BattleItem_Browse(void) {
 
     const battle_actor_copies::U entry = ((static_cast<std::uint32_t>(BattleActorCopies_QueueWrite) - 1) & 0xF) * 8;
     const unsigned id = ItemUnderCursor();
-    const battle_actor_copies::U text = battle_actor_copies::g.msg_system(battle_actor_copies::Word(battle_actor_copies::At(::bof3::Img(battle_actor_copies::at::kItemRecords.v) + id * battle_actor_copies::at::kItemRecordSize + 6)));
+    const unsigned char* const text = battle_actor_copies::g.msg_system(battle_actor_copies::Word(battle_actor_copies::At(::bof3::Img(battle_actor_copies::at::kItemRecords.v) + id * battle_actor_copies::at::kItemRecordSize + 6)));
     const bool scrolling = Window16_Scroll != 0;
-    battle_actor_copies::SetLong(battle_actor_copies::At(::bof3::Img(battle_actor_copies::at::kQueueText.v) + entry), static_cast<std::int32_t>(text));
+    battle_actor_copies::SetLong(battle_actor_copies::At(::bof3::Img(battle_actor_copies::at::kQueueText.v) + entry), static_cast<std::int32_t>(Low32(text)));
     if (scrolling) return;
 
     const unsigned buttons = Input_Pressed;
@@ -758,7 +758,7 @@ extern "C" void __cdecl BattleItem_Browse(void) {
     const unsigned owner = Window16_Owner;
     KeepPage(page, scroll, owner);
     const unsigned actor = static_cast<unsigned char>(BattleActorCopies_ItemActor);
-    const unsigned char* const list = battle_actor_copies::At(battle_actor_copies::g.ability_list(actor, page, 1));
+    const unsigned char* const list = battle_actor_copies::g.ability_list(actor, page, 1);
     rv::Store<unsigned>(rv::As<records::ActionRecord>(Command())->action_id, list[BBattleActorCopies(::bof3::Img(battle_actor_copies::at::kItemCursor.v))]);
     unsigned char* const c = Command();
     WindowRecords[16].state = 1;
@@ -783,9 +783,9 @@ extern "C" void __cdecl BattleItem_Browse(void) {
 // mov al); the first call's carry the entry's stale eax and ecx, which
 // 0x591E50 masks off. The one caller (0x447776) tests al.
 extern "C" unsigned char __cdecl ItemMenu_CanUseSelected(void) {
-    const battle_misc::U list = battle_misc::g.item_list(static_cast<unsigned char>(BattleActorCopies_ItemActor), Window16_Page, 1);
-    const battle_misc::U item = AtBattleMisc(list + AtBattleMisc(::bof3::Img(WindowRecords_addr) + 0x24c)[0])[0];
-    const battle_misc::U high = list & 0xFFFF0000u;
+    unsigned char* const list = battle_misc::g.item_list(static_cast<unsigned char>(BattleActorCopies_ItemActor), Window16_Page, 1);
+    const battle_misc::U item = list[AtBattleMisc(::bof3::Img(WindowRecords_addr) + 0x24c)[0]];
+    const battle_misc::U high = Low32(list) & 0xFFFF0000u;
     const battle_misc::U usable = battle_misc::g.item_usable(2, high | static_cast<unsigned char>(BattleActorCopies_ItemActor), high | item);
     return (usable & 0xFF) == 0;
 }

@@ -92,8 +92,8 @@ struct Callees {
     U (__cdecl* auto_repeat)(U);             // Input_AutoRepeat 0x461EB0 (ours)
     U (__cdecl* play_effect)(unsigned short);   // Sound_PlayEffect 0x587740 (ours), the u16 id
     U (__cdecl* setup_for_actor)();          // ItemMenu_SetupForActor 0x447E60 (ours)
-    U (__cdecl* ability_list)(U, U, U);      // Char_AbilityList 0x591E50 (ours): a pointer
-    U (__cdecl* msg_system)(U);              // Msg_SystemPtr 0x497740 (ours): a pointer
+    unsigned char* (__cdecl* ability_list)(U, U, U);   // Char_AbilityList 0x591E50 (ours)
+    const unsigned char* (__cdecl* msg_system)(U);     // Msg_SystemPtr 0x497740 (ours)
     U (__cdecl* can_use)();                  // ItemMenu_CanUseSelected 0x447840 (ours): al
     U (__cdecl* return_true)();              // Battle_ReturnTrue 0x449E00 (ours): al
     U (__cdecl* free_windows)();             // ItemMenu_FreeWindows 0x449FE0 (ours)

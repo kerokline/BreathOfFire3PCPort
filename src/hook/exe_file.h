@@ -4,7 +4,7 @@
 // VA of .text, .rdata or .data read back on demand. The PE file format and a
 // file read, not a Windows call: portable, through the seam's files
 // (os/path_file.h). ExeFile_Present and ExeFile_Read (exe_host.h) are built on
-// it; the start-up (exe_host.cpp OpenExe and CopyData) opens it and reads
+// it; the start-up (exe_host_common.cpp OpenExe and ExeHost_CopyData) opens it and reads
 // .data through it.
 #pragma once
 

@@ -150,8 +150,6 @@ U ArcOffset(int v) { return Sar((static_cast<U>(v) * 5u) << 6, 4); }
 
 void SetULRest3g(unsigned char* p, U v) { SetLong(p, static_cast<std::int32_t>(v)); }
 
-void SetULRest3g(U a, U v) { SetULRest3g(At(a), v); }
-
 }  // namespace
 
 // original 0x492660 (hidden in 0x492400): jmp [EffectKindAD_States + +1 * 4],

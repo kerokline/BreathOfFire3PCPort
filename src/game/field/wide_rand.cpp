@@ -133,7 +133,7 @@ Saved g_saved;
 // cell, and the band decisions the stand-in saw.
 unsigned g_cell;
 unsigned g_capcom_log[kMaxLog];
-unsigned g_capcom_n, g_draw_only_n, g_rising_cells, g_band_cells;
+unsigned g_capcom_n, g_draw_only_n;
 bool g_seen_band[kAll], g_seen[kAll];
 
 int __cdecl RecordingRand() {
@@ -145,8 +145,6 @@ int __cdecl RecordingRand() {
 void __cdecl RisingStandIn(const unsigned char* record, unsigned, unsigned) {
     g_cell = static_cast<unsigned>(record - AreaMap_Header) / 4u - kCellBase - 1u;
     g_cell /= 2u;
-    ++g_rising_cells;
-    if (Band()) ++g_band_cells;
     if (g_cell < kAll) {
         g_seen[g_cell] = true;
         g_seen_band[g_cell] = Band();

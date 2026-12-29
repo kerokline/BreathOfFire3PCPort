@@ -5,6 +5,8 @@
 // Line numbers are src/hook/exe_host.cpp's (dllmain.cpp's for step 2) at the
 // commit that wrote this list; a later edit of either file moves them, so read
 // each step by its name first.
+// The steps both hosts run alike are in src/hook/exe_host_common.cpp now, their
+// names with ExeHost_ before them (ExeHost_CopyData, ExeHost_SetX87 and so on).
 //
 // "Windows" below names what the step takes from the system today; "portable"
 // means the step's code already compiles for x86_64-linux-gnu

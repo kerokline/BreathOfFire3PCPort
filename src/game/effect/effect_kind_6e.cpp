@@ -43,8 +43,6 @@ U UL(U a) { return UL(At(a)); }
 
 void SetUL(unsigned char* p, U v) { SetLong(p, static_cast<std::int32_t>(v)); }
 
-void SetUL(U a, U v) { SetUL(At(a), v); }
-
 U S16(U v) { return static_cast<U>(static_cast<std::int32_t>(static_cast<std::int16_t>(v & 0xFFFFu))); }
 
 U AddressOf(const void* p) { return Low32(p); }

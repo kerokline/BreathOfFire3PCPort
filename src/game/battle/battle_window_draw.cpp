@@ -48,17 +48,6 @@ namespace battle_window_draw {
 
 using namespace battle_window_draw;
 
-namespace {
-
-using move_script::At;
-using move_script::SetWord;
-using move_script::Word;
-
-char* PrintBuf() { return reinterpret_cast<char*>(move_script::At(::bof3::Img(battle_window_draw::at::kPrintBuf.v))); }
-const char* Format(std::uint32_t at) { return reinterpret_cast<const char*>(move_script::At(at)); }
-
-}  // namespace
-
 // ===========================================================================
 // The four window openers: battle window records 1..4, handler 3 (the battle
 // windows), sub-kind 0..3 in +2 and the caller's state in +3. Window_Alloc's
