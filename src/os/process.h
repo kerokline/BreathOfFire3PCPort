@@ -106,6 +106,37 @@ bool ChildEnd(Child& child, std::uint32_t code) noexcept;
 // What the child holds of ours closed (the handles, the pipe). The child goes on.
 void ChildClose(Child& child) noexcept;
 
+// Zero-cost move-only RAII guard for Child.
+struct ScopedChild {
+    ScopedChild() noexcept = default;
+    explicit ScopedChild(Child c) noexcept : c_(c) {}
+    ScopedChild(const ScopedChild&) = delete;
+    ScopedChild& operator=(const ScopedChild&) = delete;
+    ScopedChild(ScopedChild&& o) noexcept : c_(o.release()) {}
+    ScopedChild& operator=(ScopedChild&& o) noexcept {
+        if (this != &o) reset(o.release());
+        return *this;
+    }
+    ~ScopedChild() noexcept { reset(); }
+
+    Child& get() noexcept { return c_; }
+    const Child& get() const noexcept { return c_; }
+    explicit operator bool() const noexcept { return c_.process != -1 || c_.thread != -1 || c_.out != -1; }
+    Child release() noexcept {
+        const Child c = c_;
+        c_ = Child{};
+        return c;
+    }
+    void reset(Child c = Child{}) noexcept {
+        if (static_cast<bool>(*this)) ChildClose(c_);
+        c_ = c;
+    }
+
+private:
+    Child c_{};
+};
+static_assert(sizeof(ScopedChild) == sizeof(Child), "ScopedChild adds no overhead");
+
 // This process's own output (stage P6: the launchers are windowed programs).
 // True when stdout and stderr both go to a file or a pipe - a script's or a
 // harness's - and not to a terminal or nowhere. Windows: GetFileType of the two

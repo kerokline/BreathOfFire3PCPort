@@ -278,8 +278,9 @@ std::uint32_t Address(int line, const std::string& tok, unsigned width) {
     const std::uint32_t a = Number(line, tok);
     os::MemInfo mi;
     const void* p = Wide(const void*, ::bof3::Img(a));
+    const auto addr = reinterpret_cast<std::uintptr_t>(p);
     if (!os::MemQuery(p, &mi) || mi.state != os::MemState::Committed || !(mi.readable || mi.writable || mi.executable) ||
-        mi.guard || ::bof3::Img(a) + width > mi.base + mi.size)
+        mi.guard || addr < mi.base || width > mi.size || addr - mi.base > mi.size - width)
         ParseError(line, "address not readable", tok);
     return a;
 }
@@ -613,7 +614,6 @@ bool Readable(std::uint32_t a, std::uint32_t n);
 // reader of the game's. A page still not Readable then - one the watch keeps
 // parked - is read as `peek` reads it, a byte at a time through the watch's
 // handler; below 0x10000 the range reads as 0xEE bytes.
-std::uint32_t Read(std::uint32_t addr, unsigned width);
 void WatchRead(std::uint32_t addr, unsigned len, unsigned char* out) {
     if (Readable(addr, len)) {
         std::memcpy(out, Wide(const void*, addr), len);
@@ -685,9 +685,11 @@ constexpr std::uint32_t kPendingXAddr = 0x903860;   // Field_ChangeArea's x (win
 bool Readable(std::uint32_t a, std::uint32_t n) {
     if (a < 0x10000 || n == 0) return false;
     os::MemInfo mi;
-    if (!os::MemQuery(Wide(const void*, a), &mi)) return false;
+    const void* const p = Wide(const void*, a);
+    if (!os::MemQuery(p, &mi)) return false;
     if (mi.state != os::MemState::Committed || !(mi.readable || mi.writable || mi.executable) || mi.guard) return false;
-    return a + n <= mi.base + mi.size;
+    const auto addr = reinterpret_cast<std::uintptr_t>(p);
+    return addr >= mi.base && n <= mi.size && addr - mi.base <= mi.size - n;
 }
 
 void LogLinks() {
@@ -882,11 +884,12 @@ unsigned short NextWord() {
             if (g_release) Freeze(s);
             Advance();
             continue;
-        case Kind::Peek:
-            Log("input       peek %s = 0x%X (%u) recipe frame %u", s.text.c_str(), (unsigned)ReadVa(s.addr, s.width),
-                (unsigned)ReadVa(s.addr, s.width), g_frame);
+        case Kind::Peek: {
+            const unsigned v = static_cast<unsigned>(ReadVa(s.addr, s.width));
+            Log("input       peek %s = 0x%X (%u) recipe frame %u", s.text.c_str(), v, v, g_frame);
             Advance();
             continue;
+        }
         case Kind::Poke: {
             void* const p = Wide(void*, ::bof3::Img(s.addr));
             if (s.width == 1) *static_cast<volatile std::uint8_t*>(p) = static_cast<std::uint8_t>(s.value);

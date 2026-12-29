@@ -24,6 +24,7 @@
 
 #include "bof3/symbols.gen.h"
 #include "common/image_base.h"
+#include "hook/after_call.h"
 #include "hook/bind.h"
 #include "hook/crash_aarch64.h"
 #include "hook/crash_report.h"
@@ -86,26 +87,8 @@ const char* VaOf(std::uintptr_t a, char* out, size_t cap) {
 #endif
 
 // A stack word is a plausible return address if it points into code and the
-// bytes before it are a call: E8 rel32, or FF /2 in its 2-, 3- and 6-byte forms.
-// Only the FF opcode byte is tested, not the /2 in ModRM, so this is a filter
-// that lets some non-calls through - a scan, not a walk. The same bytes on
-// x86-64 (a REX prefix before FF leaves the FF where the 3-byte test looks).
-bool AfterCall(std::uintptr_t v) {
-#if defined(__i386__) || defined(__x86_64__)
-    std::uint8_t b[6];
-    if (!InCode(v) || !Peek(v - 6, b, sizeof b)) return false;
-    return b[1] == 0xE8 || b[4] == 0xFF || b[3] == 0xFF || b[0] == 0xFF;
-#elif defined(__aarch64__)
-    // A64: instructions are 4-byte words, so a return address is aligned and
-    // the word before it a BL or BLR (crash_aarch64.h IsCall). Exact, not a
-    // filter: a word passes only if the one before it is a call.
-    std::uint32_t insn;
-    if (v % 4 != 0 || !InCode(v) || !Peek(v - 4, &insn, sizeof insn)) return false;
-    return a64::IsCall(insn);
-#else
-#error "crash.cpp: no call encoding for this architecture"
-#endif
-}
+// bytes before it are a call (hook/after_call.h).
+bool AfterCall(std::uintptr_t v) { return after_call::AfterCallPeek(v, InCode, Peek); }
 
 #if defined(_WIN32)
 // Windows faults are exceptions (f.is_signal is always false).

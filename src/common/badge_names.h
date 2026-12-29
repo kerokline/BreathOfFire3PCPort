@@ -34,14 +34,17 @@ inline std::string BadgeFileOf(std::string_view url) {
 // back. Empty when BadgeFileOf refuses the address.
 inline std::string BadgeOtherForm(std::string_view url) {
     constexpr std::string_view kLock = "_lock.png", kPng = ".png";
-    if (BadgeFileOf(url).empty()) return {};
+    const std::string file = BadgeFileOf(url);
+    if (file.empty()) return {};
     std::string other(url);
-    if (url.size() > kLock.size() && url.substr(url.size() - kLock.size()) == kLock) {
+    if (file.size() >= kLock.size() && file.compare(file.size() - kLock.size(), kLock.size(), kLock) == 0) {
+        if (file.size() == kLock.size()) return {};
         other.replace(other.size() - kLock.size(), kLock.size(), kPng);
     } else {
+        if (file.size() + (kLock.size() - kPng.size()) > 64) return {};
         other.replace(other.size() - kPng.size(), kPng.size(), kLock);
     }
-    return BadgeFileOf(other).empty() ? std::string() : other;
+    return other;
 }
 
 }  // namespace bof3

@@ -460,7 +460,7 @@ void GraphicsPage(Pages& p) {
 #if defined(__APPLE__)
         Label("Metal cannot start on this computer. The game tries Metal and stops.");
 #else
-        Label("No graphics API can start on this computer. The game tries Direct3D 11 and stops.");
+        Label(("No graphics API can start on this computer. The game tries " + def + " and stops.").c_str());
 #endif
         y += 12;
     } else if (!b.api_why[sel].empty()) {

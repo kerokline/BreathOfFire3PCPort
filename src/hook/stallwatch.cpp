@@ -25,6 +25,7 @@
 #if defined(BOF3X_BASED)
 #include "common/image_base.h"
 #endif
+#include "hook/after_call.h"
 #include "hook/log.h"
 #include "os/os.h"
 
@@ -70,15 +71,7 @@ double NowMs() { return static_cast<double>(os::Counter()) * g_counter_ms; }
 // modules a sample names lie wherever the width's process puts them, and a
 // system DLL's return address is above 4 GB on x86-64 (docs/x64-build-design.md
 // 11). The words read off the stack are the width's.
-bool Executable(std::uintptr_t a, os::MemInfo* last) {
-    if (!(last->size && a >= last->base && a - last->base < last->size)) {
-        if (!os::MemQuery(reinterpret_cast<const void*>(a), last)) {
-            last->size = 0;
-            return false;
-        }
-    }
-    return last->state == os::MemState::Committed && last->executable;
-}
+bool Executable(std::uintptr_t a, os::MemInfo* last) { return after_call::IsExecutable(a, last); }
 
 struct Sample {
     bool ok;

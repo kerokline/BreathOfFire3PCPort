@@ -322,4 +322,9 @@ FrameAsk FrameDraw(FrameState& state, Pages& pages) {
     return state.page < 0 ? Title(state, pages) : Configure(state, pages);
 }
 
+void FrameReset() {
+    g_background = nullptr;
+    g_background_tried = false;
+}
+
 }  // namespace bof3x::ui

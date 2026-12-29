@@ -548,7 +548,7 @@ FARPROC Resolve(const Slot& s) {
     if (!dll) Fatal("slots: cannot load %s for the slot 0x%08X, error %lu", s.dll, (unsigned)s.at, GetLastError());
     FARPROC fn = s.name ? GetProcAddress(dll, s.name)
                         : GetProcAddress(dll, BOF3_VALUE_IN_POINTER(reinterpret_cast<LPCSTR>(static_cast<std::uintptr_t>(s.ordinal))));
-    if (!fn) Fatal("slots: %s has no %s%s (#%u) for the slot 0x%08X", s.dll, s.name ? s.name : "ordinal", s.name ? "" : "",
+    if (!fn) Fatal("slots: %s has no %s (#%u) for the slot 0x%08X", s.dll, s.name ? s.name : "ordinal",
                    s.ordinal, (unsigned)s.at);
     return fn;
 }
@@ -871,7 +871,7 @@ extern "C" __declspec(dllexport) int __cdecl Engine_Main(void* hinstance, const 
     stp_census::Start();
     SetUnhandledExceptionFilter(Unhandled);
     char* const line = PastProgramName(command_line);
-    Log("Engine_Main: Game_WinMain(0x%p, null, \"%s\", %d) on the main thread", hinstance, line, show);
+    Log("Engine_Main: Game_WinMain(%p, null, \"%s\", %d) on the main thread", hinstance, line, show);
     const int code = Game_WinMain(hinstance, nullptr, line, show);
     GapWatch_Flush();
     Log("Engine_Main: Game_WinMain returned %d, the exit code", code);

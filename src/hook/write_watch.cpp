@@ -11,6 +11,7 @@
 
 #include "bof3/symbols.gen.h"
 #include "common/image_base.h"
+#include "hook/after_call.h"
 #include "hook/cpu_context.h"
 #include "hook/input_script.h"
 #include "hook/log.h"
@@ -49,13 +50,8 @@ std::uint32_t Read32(std::uint32_t place) {
 
 bool InDll(std::uintptr_t v) { return v >= g_dll_lo + 6 && v < g_dll_hi; }
 
-// A stack word that points into our DLL just after a call (crash.cpp's and
-// gapwatch.cpp's filter: E8 rel32, or FF in the 2-, 3- and 6-byte forms).
-bool AfterCall(std::uintptr_t v) {
-    if (!InDll(v)) return false;
-    const auto* b = reinterpret_cast<const std::uint8_t*>(v - 6);
-    return b[1] == 0xE8 || b[4] == 0xFF || b[3] == 0xFF || b[0] == 0xFF;
-}
+// A stack word that points into our DLL just after a call (hook/after_call.h).
+bool AfterCall(std::uintptr_t v) { return bof3::after_call::AfterCallDirect(v, InDll); }
 
 int Callers(const CONTEXT* ctx, std::uintptr_t* out) {
     const auto* tib = reinterpret_cast<const NT_TIB*>(NtCurrentTeb());
@@ -131,7 +127,9 @@ void Load(CONTEXT* ctx) {
     decltype(ctx->Dr0)* const dr[kWords] = {&ctx->Dr0, &ctx->Dr1, &ctx->Dr2, &ctx->Dr3};
     DWORD dr7 = 0;
     for (int k = 0; k < kWords; ++k) {
-        *dr[k] = k < g_words ? g_word[k].place : 0;
+        *dr[k] = k < g_words
+                     ? static_cast<decltype(ctx->Dr0)>(reinterpret_cast<std::uintptr_t>(Wide(void*, g_word[k].place)))
+                     : 0;
         if (k < g_words) dr7 |= (1u << (2 * k)) | (1u << (16 + 4 * k)) | (3u << (18 + 4 * k));
     }
     ctx->Dr6 = 0;
