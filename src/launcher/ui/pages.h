@@ -21,6 +21,10 @@
 #include "launcher/config.h"
 #include "launcher/suites.h"
 
+namespace bof3x {
+struct PresetPlan;
+}
+
 namespace bof3x::ui {
 
 struct Pages {

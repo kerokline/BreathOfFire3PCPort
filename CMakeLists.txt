@@ -359,6 +359,9 @@ set(BOF3X_LAUNCHER_SOURCES
   src/launcher/ui/ui_imgui.cpp
   "${_ui_assets}"
   src/launcher/config.cpp
+  src/launcher/mods_config.cpp
+  src/launcher/page_state.cpp
+  src/launcher/presets.cpp
   src/launcher/gpu_probe.cpp
   src/launcher/exe_image.cpp
   src/launcher/save/finds.cpp
@@ -640,6 +643,9 @@ if(BOF3X_HOSTED_BUILD)
     src/launcher/launcher.rc
     src/launcher/key_codes_check.cpp
     src/launcher/config.cpp
+    src/launcher/mods_config.cpp
+    src/launcher/page_state.cpp
+    src/launcher/presets.cpp
     src/launcher/exe_image.cpp
     src/launcher/save/finds.cpp
     src/launcher/start.cpp

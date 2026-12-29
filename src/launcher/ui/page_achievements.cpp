@@ -43,6 +43,7 @@
 #include "common/cache_manifest.h"
 #include "common/home.h"
 #include "common/notice_place.h"
+#include "launcher/page_state.h"
 #include "launcher/start.h"
 #include "launcher/ui/tool_run.h"
 #include "launcher/ui/ui.h"

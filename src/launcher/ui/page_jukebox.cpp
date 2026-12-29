@@ -41,6 +41,7 @@
 #include "launcher/ui/pages.h"
 
 #include "audio/song.h"
+#include "launcher/launcher_io.h"
 #include "launcher/start.h"
 #include "launcher/ui/jukebox_play.h"
 #include "launcher/ui/ui.h"
@@ -332,54 +333,44 @@ void LoadNames(State& s) {
     const std::wstring path = StartOwnDirectory() + StartSep(L"\\music-names.tsv");
 #endif
     if (!bof3::os::IsFileW(path)) return;
-    const std::vector<std::uint8_t> bytes = JukeReadWhole(path);
-    std::string text(bytes.begin(), bytes.end());
-    if (text.size() >= 3 && static_cast<unsigned char>(text[0]) == 0xEF) text.erase(0, 3);   // a BOM
-    std::size_t at = 0;
-    while (at < text.size()) {
-        std::size_t end = text.find('\n', at);
-        if (end == std::string::npos) end = text.size();
-        std::string line = text.substr(at, end - at);
-        at = end + 1;
-        if (!line.empty() && line.back() == '\r') line.pop_back();
-        std::vector<std::string> field;
-        for (std::size_t from = 0;;) {
-            const std::size_t tab = line.find('\t', from);
-            field.push_back(line.substr(from, tab == std::string::npos ? std::string::npos : tab - from));
-            if (tab == std::string::npos) break;
-            from = tab + 1;
-        }
-        const std::string& song = field[0];
-        if (song.compare(0, 6, "spell ") == 0 || song.compare(0, 10, "character ") == 0 ||
-            song.compare(0, 7, "effect ") == 0) {
-            const std::string& title = field.size() > 4 && !field[4].empty() ? field[4] : field.size() > 1 ? field[1] : field[0];
-            if (!title.empty() && field.size() > 1) s.other_names[song] = title;
-            continue;
-        }
-        int stream = -1;
-        for (unsigned id = 0; id < kStreamCount; ++id)
-            if (song == kStreams[id]) stream = static_cast<int>(id);
-        if (stream < 0 && (song.size() != 3 || song.find_first_not_of("0123456789") != std::string::npos)) continue;
-        const unsigned number = stream >= 0 ? 0u : static_cast<unsigned>(std::strtoul(song.c_str(), nullptr, 10));
-        // the owner's mark for a song too like another to list (2026-10-12)
-        if (stream < 0 && field.size() > 5 && field[5] == "same-notes") {
-            if (number >= s.hidden.size()) s.hidden.resize(number + 1);
-            s.hidden[number] = true;
-        }
-        std::string name;
-        if (field.size() > 4 && !field[4].empty()) name = field[4];   // the box's title
-        else if (field.size() > 1 && stream < 0) name = field[1];     // a stream's name is its file's
-        const std::size_t b = name.find_first_not_of(' '), e = name.find_last_not_of(' ');
-        if (b == std::string::npos) continue;
-        name = name.substr(b, e - b + 1);
-        if (stream >= 0) {
-            s.stream_names.resize(kStreamCount);
-            s.stream_names[static_cast<unsigned>(stream)] = name;
-            continue;
-        }
-        if (number >= s.names.size()) s.names.resize(number + 1);
-        s.names[number] = name;
-    }
+    ForEachTsvRow(
+        path,
+        [&](const std::vector<std::string_view>& field) {
+            if (field.empty()) return;
+            const std::string song(field[0]);
+            if (song.compare(0, 6, "spell ") == 0 || song.compare(0, 10, "character ") == 0 ||
+                song.compare(0, 7, "effect ") == 0) {
+                const std::string_view title = field.size() > 4 && !field[4].empty() ? field[4]
+                                               : field.size() > 1 ? field[1]
+                                                                  : field[0];
+                if (!title.empty() && field.size() > 1) s.other_names[song] = std::string(title);
+                return;
+            }
+            int stream = -1;
+            for (unsigned id = 0; id < kStreamCount; ++id)
+                if (song == kStreams[id]) stream = static_cast<int>(id);
+            if (stream < 0 && (song.size() != 3 || song.find_first_not_of("0123456789") != std::string::npos)) return;
+            const unsigned number = stream >= 0 ? 0u : static_cast<unsigned>(std::strtoul(song.c_str(), nullptr, 10));
+            // the owner's mark for a song too like another to list (2026-10-12)
+            if (stream < 0 && field.size() > 5 && field[5] == "same-notes") {
+                if (number >= s.hidden.size()) s.hidden.resize(number + 1);
+                s.hidden[number] = true;
+            }
+            std::string_view name;
+            if (field.size() > 4 && !field[4].empty()) name = field[4];   // the box's title
+            else if (field.size() > 1 && stream < 0) name = field[1];     // a stream's name is its file's
+            const std::size_t b = name.find_first_not_of(' '), e = name.find_last_not_of(' ');
+            if (b == std::string_view::npos) return;
+            name = name.substr(b, e - b + 1);
+            if (stream >= 0) {
+                s.stream_names.resize(kStreamCount);
+                s.stream_names[static_cast<unsigned>(stream)] = std::string(name);
+                return;
+            }
+            if (number >= s.names.size()) s.names.resize(number + 1);
+            s.names[number] = std::string(name);
+        },
+        /*skip_comments=*/false, /*strip_bom=*/true);
 }
 
 // save-names.tsv's `area` rows (kind, id, name): the save editor's file,
@@ -391,20 +382,11 @@ void LoadAreaNames(State& s) {
     const std::wstring path = StartOwnDirectory() + StartSep(L"\\save-names.tsv");
 #endif
     if (!bof3::os::IsFileW(path)) return;
-    const std::vector<std::uint8_t> bytes = JukeReadWhole(path);
-    const std::string text(bytes.begin(), bytes.end());
-    std::size_t at = 0;
-    while (at < text.size()) {
-        std::size_t end = text.find('\n', at);
-        if (end == std::string::npos) end = text.size();
-        const std::string line = text.substr(at, end - at);
-        at = end + 1;
-        if (line.compare(0, 5, "area\t") != 0) continue;
-        const std::size_t id_end = line.find('\t', 5);
-        if (id_end == std::string::npos) continue;
-        const std::string name = line.substr(id_end + 1, line.find_first_of("\t\r", id_end + 1) - id_end - 1);
-        if (!name.empty()) s.area_names[static_cast<unsigned>(std::strtoul(line.c_str() + 5, nullptr, 0))] = name;
-    }
+    ForEachTsvRow(path, [&](const std::vector<std::string_view>& cols) {
+        if (cols.size() < 3 || cols[0] != "area" || cols[2].empty()) return;
+        const std::string id(cols[1]);
+        s.area_names[static_cast<unsigned>(std::strtoul(id.c_str(), nullptr, 0))] = std::string(cols[2]);
+    });
 }
 
 // ---- the effects and the voice lines ---------------------------------------------

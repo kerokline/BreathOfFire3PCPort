@@ -1,8 +1,8 @@
+#include "common/dat_reader.h"
 #include "launcher/save/finds.h"
+#include "launcher/save/names.h"
 
-#include <cctype>
 #include <cstdio>
-#include <cstring>
 #include <fstream>
 #include <initializer_list>
 
@@ -88,26 +88,6 @@ private:
     unsigned steps_ = 0;
 };
 
-// A name as the editor shows names (names.cpp NameText): an ASCII byte as its
-// letter, 0x2A a quotation mark, a two-byte glyph code a question mark; empty
-// when no letter or digit is in it.
-std::string ShownName(const unsigned char* p, std::size_t n) {
-    std::string out;
-    bool letter = false;
-    for (std::size_t i = 0; i < n && p[i]; ++i) {
-        if (p[i] & 0x80) {
-            out += '?';
-            ++i;
-            continue;
-        }
-        out += p[i] == 0x2A ? '"' : static_cast<char>(p[i]);
-        letter = letter || std::isalnum(p[i]);
-    }
-    while (!out.empty() && out.back() == ' ') out.pop_back();
-    while (!out.empty() && out.front() == ' ') out.erase(out.begin());
-    return letter ? out : std::string();
-}
-
 bool Listed(const std::string& joined, const std::string& one) {
     for (std::size_t at = 0;;) {
         const std::size_t semi = joined.find("; ", at);
@@ -188,26 +168,21 @@ bool ReadEnemyChunks(const std::filesystem::path& dat, std::vector<EnemyChunk>& 
     std::ifstream in(dat, std::ios::binary);
     if (!in) return false;
     in.seekg(0, std::ios::end);
-    const std::uint64_t size = static_cast<std::uint64_t>(in.tellg());
-    // A .DAT is a flat run of chunks: a 16-byte header (kind, tag, size, a
-    // fourth word), then the payload (docs/DAT_CONTAINER.md section 1). Only
-    // the headers are read, and the payloads of the chunks wanted.
-    for (std::uint64_t p = 0; p + 16 <= size;) {
-        unsigned char h[16];
-        in.seekg(static_cast<std::streamoff>(p));
-        if (!in.read(reinterpret_cast<char*>(h), 16)) break;
-        std::uint32_t kind, tag, n;
-        std::memcpy(&kind, h, 4);
-        std::memcpy(&tag, h + 4, 4);
-        std::memcpy(&n, h + 8, 4);
-        if (n > size - p - 16) break;
-        if (kind == 0 && tag >= kEnemyTag && tag < kEnemyTag + kEnemySize && n <= kEnemySize) {
-            EnemyChunk c{tag, std::vector<unsigned char>(n)};
-            if (n && !in.read(reinterpret_cast<char*>(c.payload.data()), n)) break;
-            out.push_back(std::move(c));
-        }
-        p += 16 + n;
-    }
+    const std::streamoff end_pos = in.tellg();
+    if (end_pos < 0) return false;
+    const std::uint64_t size = static_cast<std::uint64_t>(end_pos);
+    // Only the headers are read, and the payloads of the chunks wanted.
+    auto read_at = [&in](std::uint64_t off, void* dst, std::size_t n) {
+        in.seekg(static_cast<std::streamoff>(off));
+        return static_cast<bool>(in.read(static_cast<char*>(dst), static_cast<std::streamsize>(n)));
+    };
+    bof3::dat::WalkChunksAt(size, read_at, [&](const bof3::dat::ChunkHeader& h, std::uint64_t payload_off) {
+        if (h.kind != 0 || h.tag < kEnemyTag || h.tag >= kEnemyTag + kEnemySize || h.size > kEnemySize) return true;
+        EnemyChunk c{h.tag, std::vector<unsigned char>(h.size)};
+        if (h.size && !read_at(payload_off, c.payload.data(), h.size)) return false;
+        out.push_back(std::move(c));
+        return true;
+    });
     return true;
 }
 
@@ -226,7 +201,7 @@ void AddEnemyNames(const std::vector<EnemyChunk>& chunks, std::map<unsigned, std
         bool used = false;
         for (unsigned i = 0; i < kEnemyStride; ++i) used = used || rec[i];
         if (!used) continue;
-        const std::string name = ShownName(rec, kEnemyName);
+        const std::string name = DecodeGlyphName(rec, kEnemyName, /*require_alnum=*/true);
         if (name.empty()) continue;
         std::string& have = kinds[rec[kEnemyKind]];
         if (have.empty()) have = name;

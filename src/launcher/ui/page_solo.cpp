@@ -13,6 +13,7 @@
 // (ConfigSoloState says why); every control is shown, greyed or not.
 #include "launcher/ui/pages.h"
 
+#include "launcher/page_state.h"
 #include "launcher/ui/ui.h"
 
 #include <iterator>

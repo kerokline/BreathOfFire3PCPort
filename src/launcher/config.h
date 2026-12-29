@@ -25,9 +25,11 @@
 #include "common/language_tags.h"
 #include "input/bindings.h"
 #include "input/function_keys.h"
-#include "launcher/ledger_registry.h"
 
 namespace bof3x {
+
+struct CacheManifest;
+struct InstallAsk;
 
 // A language overlay the game can load (DIV-0005; French and German
 // DIV-0054, Japanese DIV-0056): BOF3X_LANG's tag, and the dialog's label.
@@ -635,15 +637,13 @@ bool ConfigLanguageDefaulted(const Config& cfg);
 // stops on it before the game starts, as the DLL would at injection.
 bool ConfigCheckEnvironmentLanguage(std::string& error);
 
-// ---- Mods and the row above the text (docs/mods.md) ---------------------------
-
-// A mod as <home>\mods.toml lists it (tools/mods.py writes the file; this only
-// reads it). `base` is a reading-row mod's; empty for another kind.
-struct ModInfo {
-    std::string id, name, version, kind, base;
-    std::vector<std::string> required;   // mod.toml's requires
-    std::vector<std::string> needs;      // mod.toml's needs: the behaviours it turns on (docs/mods.md 11)
-};
+// ---- Mods, reading rows, page state, and presets ---------------------------
+//
+// Extracted into dedicated headers so callers only pay for what they use (and
+// ledger_registry.h's 921 lines stay out of config.h):
+//   - launcher/mods_config.h  (mods.toml, layer resolution, ruby rows)
+//   - launcher/page_state.h   (Solo, Achievements/Ranked, New Game state)
+//   - launcher/presets.h      (PresetPlan, PresetClassify, ConfigPreset*)
 
 // The behaviours this release has: src/common/code_names.h's `behaviours` block,
 // the list the game is built with (docs/mods.md 11).
@@ -652,22 +652,6 @@ std::vector<std::string> ConfigBehavioursKnown();
 std::vector<std::string> ConfigBehavioursMissing(const std::vector<std::string>& needs,
                                                  const std::vector<std::string>& known);
 
-// A mod whose layers ConfigModLayers added, and the behaviours it needs.
-struct ModAsk {
-    std::string id, name;
-    std::vector<std::string> layers, needs;
-};
-
-// DIV-0157 as amended 2026-11-12 (docs/mods.md 11): BOF3X_ON for the game.
-// `on` (the ini's on=, kept as written) first, then the needs of every mod of
-// `asks` whose layers are all in `playable` (the BOF3X_OPT the game is handed:
-// a mod's behaviours go with its layers, both or neither), in `asks`' order,
-// each name once. A need `off` turns off (BOF3X_OFF's syntax: a name, `*`,
-// `-name`) is left out - off= wins - and `said` gets the sentence that the mod
-// is not complete. Every behaviour a mod turns on gets a line in `said` that
-// names the mod (the Mods tab's status line says the same).
-std::string ConfigModOn(const std::vector<ModAsk>& asks, const std::string& playable, const std::string& on,
-                        const std::string& off, std::vector<std::string>& said);
 // Whether `list` (BOF3X_OFF's syntax) turns `name` off: named, or `*` with no
 // `-name` (an exclusion wins wherever it stands; detour.cpp NameListed).
 bool ConfigListTurnsOff(const std::string& list, const std::string& name);
@@ -684,209 +668,18 @@ bool ConfigBehaviourOn(const std::string& on, const std::string& off, const std:
 // their order, joined by commas.
 std::string ConfigBehaviourEdit(const std::string& on, const std::string& name, bool want);
 
-// The solo-character round (docs/solo-character-round.md 4 and 6a): the mode,
-// its option and the six champions - the launcher's own labels for the
-// characters, not text read from the game. The ids are BOF3X_SOLO's values.
-constexpr const char* kSoloBehaviour = "SoloCharacter";
-constexpr const char* kSoloIfPresentBehaviour = "SoloChampionIfPresent";
-struct SoloChampion {
-    const char* id;
-    const wchar_t* label;
-};
-inline constexpr SoloChampion kSoloChampions[] = {
-    {"ryu", L"Ryu"}, {"nina", L"Nina"}, {"garr", L"Garr"}, {"rei", L"Rei"}, {"momo", L"Momo"}, {"peco", L"Peco"},
-};
-// The place of `id` in kSoloChampions, or -1 (an empty id, or one that is no champion).
-int ConfigSoloChampionIndex(const std::string& id);
-// What the Game Modes page shows for `cfg` (on=, off=, solo.champion=):
-// each box as on= asks for it; whether the mode's box can be changed (greyed
-// when `known`, the release's behaviours - null: ConfigBehavioursKnown - lacks
-// either name, or off= turns SoloCharacter off); whether the champion can be
-// changed (also `mode_ticked`, the mode's box as the page shows it now); the
-// option likewise, unless off= turns SoloChampionIfPresent off; and the reason
-// for the grey, empty when nothing is grey. Every control is shown, greyed or not.
-struct SoloState {
-    bool mode = false, if_present = false;
-    bool mode_enabled = false, choices_enabled = false, if_present_enabled = false;
-    std::wstring why;
-};
-SoloState ConfigSoloState(const Config& cfg, bool mode_ticked, const std::vector<std::string>* known = nullptr);
-
 // IDEAS I76, the achievements setting (docs/retroachievements-feasibility.md 7):
 // achievements='s words in Achievements' order.
 inline constexpr const char* kAchievementsWords[] = {"none", "retroachievements", "recomp", "both"};
-// Whether this release holds each service's client. Each is false until the
-// round that adds that client (rcheevos and the PS1-shaped memory view for
-// RetroAchievements; the rl_ach_* library for Recomp Achievements) sets it:
-// until then its choice is grey, and the launcher hands the game nothing.
-struct AchievementsClients {
-    bool retro = false, recomp = false;
-};
-// Both clients are in (src/game/achievements/): Recomp Achievements'
-// (docs/achievements-recomp.md) and RetroAchievements' (the library's
-// RetroAchievements part and ra_view.cpp, docs/achievements-round.md stage C).
-inline constexpr AchievementsClients kAchievementsClients{true, true};
-// What the Achievements page shows: whether each service can be chosen, and
-// why not (empty when it can). "No achievements" can always be chosen.
-//  - RetroAchievements: the client is in the release, and the install was
-//    built from the US PlayStation disc (psx-us among the cache manifest's
-//    sources): RA names a game by a hash of the disc, its set reads the US
-//    disc's memory, and the port uses the PlayStation set only (the owner's
-//    calls 2 and 3). An install without that disc gets no made-up hash.
-//  - Recomp Achievements: the client is in the release, and the launcher was
-//    started by RecompLauncher (RL_SESSION in the environment): started
-//    without it, the library does nothing (feasibility doc 5).
-struct AchievementsState {
-    bool retro_enabled = false, recomp_enabled = false;
-    std::wstring retro_why, recomp_why;
-};
-AchievementsState ConfigAchievementsState(const std::vector<std::string>& sources, bool recomp_session,
-                                          AchievementsClients clients = kAchievementsClients);
-// The same for `cfg`'s cache (ConfigCacheRoot's manifest) and this process's environment.
-AchievementsState ConfigAchievementsState(const Config& cfg);
-// The achievements setting in use (the owner's call 1 of 2026-12-09): the
-// player's choice when there is one (Config::achievements_chosen); else Recomp
-// Achievements when RecompLauncher started the launcher (`recomp_session`)
-// and the release has its client, else none.
-Achievements ConfigAchievementsEffective(const Config& cfg, bool recomp_session,
-                                         AchievementsClients clients = kAchievementsClients);
-// Whether ranked=1 can be used (the owner's calls 2 and 3 of 2026-12-09): the
-// box is on, and Recomp Achievements is in the setting in use (alone or with
-// RetroAchievements) and can be used.
-// Then the launcher hands over BOF3X_RANKED=1 and no cheat.
-bool ConfigRankedUsable(const Config& cfg, bool recomp_session, AchievementsClients clients = kAchievementsClients);
-// Whether `sources` (a manifest's [[source]] builds) holds the US PlayStation
-// disc's build (psx-us): the disc RetroAchievements' set for game 11269 is
-// written against and names by its hash. The owner's call of 2026-12-08
-// (docs/retroachievements-feasibility.md 7, call 3): no other disc opens the
-// choice, and no hash is made up for an install without that disc.
-bool ConfigSourcesHaveUsPlayStation(const std::vector<std::string>& sources);
-// RetroAchievements' hash of the player's own US PlayStation disc, which the
-// game gives the library to name the game by (BOF3X_RA_HASH): the cache
-// manifest's [retroachievements] hash, worked out at setup from that disc
-// alone (tools/ra_hash.py; docs/achievements-round.md C1 item 6). Empty for a
-// cache built before the hash was kept, with `why` a sentence for the page
-// and for stderr.
-std::string ConfigRetroHash(const Config& cfg, std::wstring* why);
 
-// The New Game round (docs/new-game-round.md 5 and 4c-LT): two boxes on the
-// Mods tab's Extras, Page 2, that stand for code names in off= (BOF3X_OFF,
-// docs/launcher-settings.md 3.2). Both changes are on by default, so a box
-// writes its names into off= only when it is cleared. One box for the name
-// entry's two callers - New Game (NewGameNameEntry) and the faerie village's
-// renamer (CommuNameGrid): one routine, one grid chunk, one rule for when the
-// install can play it, and to the player one screen (the owner's A1). A
-// second box for New Game's options step (NewGameOptions, call 1): another
-// screen, which every language can play.
-inline constexpr const char* kNameEntryCodes[] = {"NewGameNameEntry", "CommuNameGrid"};
-inline constexpr const char* kNewGameOptionsCode = "NewGameOptions";
 // The release's code names (src/common/code_names.h, the names BOF3X_OFF takes;
 // a name the game lacks stops it at start-up).
 std::vector<std::string> ConfigCodeNamesKnown();
-// Whether the language layer the game reads for `language` holds the name
-// entry's grid: a kind-22 chunk of tag 0 in its FIRST.DAT
-// (docs/new-game-round.md 5a), read by the chunk headers alone. The file is
-// the one the game walks (dat_load WalkOverlay, DIV-0089):
-// <cache>\loc\<tag>\dat\FIRST.DAT when `cache` (ConfigCacheDataRoot) has the layer, else the
-// install's DAT\<tag>.FIRST.DAT. False for the original Chinese ("original"
-// or empty: no layer, and no disc has a grid for it), for a layer built
-// without the chunk (tools/loc_build.py writes none for a build it cannot
-// read whole: psp-eu today), and for a file whose headers do not walk.
-// It does not see the game's other test, the PC's legend frames in the
-// running image (name_grid.cpp NameGrid_Why), which the game logs.
-bool ConfigLayerHasNameGrid(const std::wstring& game_dir, const std::string& language,
-                            const std::wstring& cache = std::wstring());
-// What the page shows for `cfg` (off=): each box ticked unless off= turns off
-// one of its names (ConfigListTurnsOff), and whether it can be changed -
-// greyed, with the reason, when `known` (null: ConfigCodeNamesKnown) lacks a
-// name, when `preset_off` (the chosen preset's code names, PresetPlan::off)
-// turns one off, or, for the name entry, when `has_grid`
-// (ConfigLayerHasNameGrid for `language`, the language played) is false.
-// Every box is shown, greyed or not.
-struct NewGameState {
-    bool name_entry = false, options = false;
-    bool name_entry_enabled = false, options_enabled = false;
-    std::wstring name_entry_why, options_why;
-};
-NewGameState ConfigNewGameState(const Config& cfg, const std::string& language, bool has_grid,
-                                const std::string& preset_off, const std::vector<std::string>* known = nullptr);
-// off= after the page: each box's names turned off (cleared) or back on
-// (ticked) by ConfigBehaviourEdit's rule - a `*` gets `-name` - and the line
-// as read when the box already says what off= says. `name_entry` / `options`:
-// -1 untouched, 0 cleared, 1 ticked.
-std::string ConfigNewGameOffEdit(const std::string& off, int name_entry, int options);
-// The mods <home>\mods.toml lists, in its order; none when there is no file.
-std::vector<ModInfo> ConfigModsInstalled(const std::wstring& home);
 
-// DIVERGENCE DIV-0213 (docs/image-layer-round.md 4) and DIV-0157 as amended
-// 2026-11-11 (docs/disc-patch-round.md 4): `wanted`, the layers the game is
-// about to be given, with the layers of every table-edit and disc-patch mod
-// <home>\mods.toml lists added at its end, in that file's order - the Mods
-// tab's - so that the later mod wins a cell or a chunk two mods set.
-//  - table-edit: the layer mod-<id>.
-//  - disc-patch: mod-<id> (for any text) then mod-<id>-<tag> (its text), <tag>
-//    the mod's one required language. Both or neither: the first alone would
-//    leave enemy names blank (disc-patch-round.md 3a). Left off, with a line,
-//    when `language` (what the game is given as BOF3X_LANG; empty for the
-//    port's Chinese) is not <tag> - unless the cache holds the mod's text
-//    for that language, mod-<id>-<language>, which is then the text layer
-//    handed over (a US patch's lines in the European English text,
-//    disc-patch-round.md 11).
-// A mod `mods_off` names (ids, comma-separated) is left off without a line. A
-// mod whose layers the cache does not hold (not built) is left off with a
-// line; so is one whose layers would pass the game's 16. A layer `wanted`
-// names already is not added twice.
-// A mod that needs a behaviour `known` (null: ConfigBehavioursKnown) lacks is
-// left off with a line that names it (docs/mods.md 11): never handed over.
-// `asks`, when given, gets each mod whose layers were added, with its needs.
-// `ranked` (the hand-over under Ranked, DIV-0255): a mod that is not text only
-// (ConfigModTextOnly) is left off with a line; mods_off is not changed.
-std::string ConfigModLayers(const std::wstring& home, const std::wstring& cache, const std::string& wanted,
-                            const std::string& language = std::string(), const std::string& mods_off = std::string(),
-                            std::vector<ModAsk>* asks = nullptr, const std::vector<std::string>* known = nullptr,
-                            bool ranked = false);
-// Whether a mod changes text and nothing else (the owner's call of 2026-12-09:
-// such a mod stays on in a ranked run, every other is off). A reading-row mod
-// is. A table-edit mod is not. A disc-patch mod is when it needs no behaviour
-// (`needs_any` false) and its build made no layer mod-<id> in `cache` - the
-// layer of what no language owns, its table cells too (docs/mods.md 10) - so
-// that only its text layers mod-<id>-<tag> exist. The game's own test is the
-// same by the layers' names (achievements.cpp RankedHold).
-bool ConfigModTextOnly(const std::string& kind, const std::string& id, bool needs_any, const std::wstring& cache);
 // `list` (names, comma-separated, spaces around a name allowed) names `name`.
 bool ConfigListHas(const std::string& list, const std::string& name);
 // `list` with `name` added at its end (on = false: taken out wherever it is).
 std::string ConfigListSet(const std::string& list, const std::string& name, bool on);
-// For the hosted build: `list` less the text layer mod-<id>-<tag> of every
-// disc-patch mod whose first layer mod-<id> is in `dropped` (ConfigOptHosted
-// took it out for its exe part) - both or neither, as ConfigModLayers. The
-// text layers taken out are added to `dropped`.
-std::string ConfigModHosted(const std::string& list, std::vector<std::string>& dropped);
-
-// The start's rule for an ini without a ruby_ui= line (written before the
-// toggle existed): the toggle comes up on when <home>\mods.toml lists a
-// reading-row mod, so a player who installed the furigana mod before the box
-// was hidden still sees it. A named ruby_ui= is left as it is.
-void ConfigRubyUiDefault(Config& cfg, const std::wstring& home);
-
-// Whether `cache` holds a second-language layer: a folder opt\ruby-<a>-<b>
-// for two different tags of kLanguages (what setup --second-rows builds,
-// tools/player_sources.py build_second_layers). False for an empty `cache`.
-bool ConfigCacheHasSecondRows(const std::wstring& cache);
-// The start's rule for an ini without a second_rows= line: on when `cache`
-// (the home's, HomeCacheDefault - the one the Sources page builds) holds a
-// second-language layer, so that a build keeps the rows an older build made.
-// A named second_rows= is left as it is; second_rows_named stays as it was.
-void ConfigSecondRowsDefault(Config& cfg, const std::wstring& cache);
-// The text languages (kLanguages' tags) of `builds`, fixtures.toml build ids
-// as the source list names them: each PlayStation and PSP disc's tag, once,
-// in the builds' order (tools/player_sources.py languages_for). The PC
-// game's Chinese is not one: the second-language rows pair these alone.
-std::vector<std::string> ConfigSourcesTextLanguages(const std::vector<std::string>& builds);
-
-// ruby_key='s value as the DLL reads BOF3X_RUBY_KEY: "none" or "f1".."f12"
-// (any case in, lower case out), or empty when `value` is neither.
-std::string ConfigRubyKey(const std::string& value);
 
 // The function keys the game builds without BOF3X_FKEYS: the defaults, the
 // row above the text on ruby_key='s key (BOF3X_RUBY_KEY; f4 when it names
@@ -902,181 +695,18 @@ input::FnBindings ConfigFnKeys(const Config& cfg);
 // agree; another key leaves ruby_key= as it was (BOF3X_FKEYS carries it).
 void ConfigFnKeysSet(Config& cfg, const input::FnBindings& fkeys);
 
-// The optional text layer a ruby= value names under `language` (a tag; empty or
-// "original" for the port's Chinese): ruby-<ruby>-<language>, or empty when
-// either is empty or the Chinese text is played.
-std::string ConfigRubyLayer(const std::string& ruby, const std::string& language);
-
-// One entry of the Settings page's "Row above the text" box: the ruby= value
-// it writes ("" for none), its label, and why it cannot be played here (empty:
-// it can). Every source-dependent entry is listed, greyed with its reason
-// (the owner's rule, 2026-10-10).
-struct RubyChoice {
-    std::string id;
-    std::wstring label, why;
-};
-// None; every installed reading-row mod (greyed unless its base is `language`
-// and its layer is built); every other held language (greyed unless its
-// second-language layer ruby-<tag>-<language> is built); then any other
-// ruby-*-<language> layer the cache or DAT\ holds. Driven by what exists:
-// <home>\mods.toml, ConfigLanguagesAvailable and the layers themselves.
-std::vector<RubyChoice> ConfigRubyChoices(const std::wstring& game_dir, const std::string& language,
-                                          const std::wstring& cache, const std::wstring& music,
-                                          const std::wstring& home);
-
-// The layer to add to BOF3X_OPT for cfg.ruby under `language` (what the game
-// is given as BOF3X_LANG), or empty: ruby= empty, or (said on stderr, no row
-// drawn) a value that is not a layer name's part, the Chinese text played, or
-// the layer not built here.
-std::string ConfigRubyPlayable(const std::wstring& game_dir, const std::string& ruby, const std::string& language,
-                               const std::wstring& cache = std::wstring(), const std::wstring& music = std::wstring());
-
-// ---- The presets (docs/launcher-settings.md "preset=") -------------------------
-//
-// A preset reads the ledger's switch fields (launcher/ledger_registry.h,
-// generated from docs/DIVERGENCE.md) and only ever turns entries off, by their
-// Switch: names: a code name goes into BOF3X_OFF, an ini: value overrides what
-// the launcher sends for that key, an env: value is set when the environment
-// has none. The rules (docs/ledger-fields-round.md section 5, "D1 as run"):
-//   Recommended  nothing.
-//   As shipped   every entry a player can turn off (Player yes, Default on, active).
-//   Repaired     those of them whose tier is Sensible or Extension; Intent and Forced stay.
-//   PlayStation  those of them whose Toward: names a release and not psx (the
-//                owner's call of 2026-10-28: Toward none stays, as psx does).
-//   PSP          those of them whose Toward: names a release and not psp (the
-//                owner's calls of 2026-11-23: the PlayStation's rule for the PSP).
-// An entry whose Languages: omits the language played is skipped; a Switch:
-// lang entry is the language pick's, never a preset's; Player costly is listed
-// as "this build cannot"; a Default: off entry the preset would keep on
-// (Repaired: Intent and Forced, PlayStation: psx, PSP: psp) is listed as "also
-// available".
-//
-// PSP alone also sets settings (PresetPlan::sets, the owner's calls of
-// 2026-11-23): wide=1, the 16:9 picture; each of the three suites at the PSP's
-// side, as the Release Differences page writes that choice
-// (SuitesOptEdit, SuitesPspEdit: opt= and psp=); and music=psp. A suite or
-// the music this install cannot play is left as it is and listed "not on this
-// install"; a setting whose variable the environment has is kept.
-
-// The preset's ini value, the box's label and the sentence under the box.
-struct PresetInfo {
-    Preset id;
-    const char* name;      // preset=, BOF3X_PRESET
-    const wchar_t* label;  // the Preset box's entry
-    const wchar_t* note;   // what the preset does, under the box
-};
-inline constexpr PresetInfo kPresets[] = {
-    {Preset::kRecommended, "recommended", L"Recommended - the changes of this project (the default)",
-     L"The game uses the settings of the other pages. This preset turns off no change."},
-    {Preset::kShipped, "shipped", L"As shipped - the PC version as it was released",
-     L"This preset turns off all the changes that this build can turn off. Some changes stay on: the list "
-     L"below shows them."},
-    {Preset::kRepaired, "repaired", L"Repaired - only the repairs of defects",
-     L"This preset keeps the repairs of defects. It turns off the other changes that this build can turn off: "
-     L"the looks, the conveniences and the extensions."},
-    {Preset::kPlayStation, "playstation", L"PlayStation - as the PlayStation version",
-     L"This preset turns off the changes that make the game different from the PlayStation version. The repairs "
-     L"and the other changes stay on."},
-    {Preset::kPsp, "psp", L"PSP - as the PSP version",
-     L"This preset turns off the changes that the PSP version does not have. It sets the 16:9 picture and the "
-     L"PSP's graphics, sound and data that this install has. It shows the PSP version as this project measured it."},
-};
-// The preset an ini or BOF3X_PRESET value names, or nullptr.
-const PresetInfo* PresetNamed(std::string_view name);
-const PresetInfo& PresetOf(Preset preset);
-
-// What a preset does with one entry, under one language. The names are
-// tools/ledger_registry.py's actions (PresetActionName), so the launcher host
-// tests compare the two (tools/launcher_host/presets.tsv).
-enum class PresetAction {
-    kNone,             // the preset has nothing to do with the entry
-    kOff,              // turned off by its Switch: names
-    kSkippedLanguage,  // its Languages: omits the language played: inert there
-    kLangGoverned,     // Switch: lang - the language pick's, which no preset changes
-    kCannot,           // Player costly: the original is only Capcom's function
-    kAlsoAvailable,    // Default off, and the preset would keep it on: the player turns it on
-    kNever,            // Player never: Forced or one-way (left alone)
-    kAlreadyOff,       // Default off: already off (left alone)
-    kInactive,         // State withdrawn or superseded (left alone)
-};
-const char* PresetActionName(PresetAction action);
-// The Languages: bit of a language played: "original" (or empty) or a tag of
-// kLanguages; 0 for any other value, under which no listed entry acts.
-std::uint8_t PresetLanguageBit(std::string_view language);
-PresetAction PresetClassify(Preset preset, const ledger::Entry& entry, std::uint8_t language);
-
-// What a preset does at launch on this install, for the language played.
-struct PresetPlan {
-    Preset preset = Preset::kRecommended;
-    std::string language;   // "original" or a tag
-    struct Item {
-        const ledger::Entry* entry;
-        PresetAction action;
-        // kOff only: each Switch: name the launch does not apply, with why -
-        // the install cannot take it ("not on this install"), or a setting of
-        // the player's or the environment's decides it ("kept").
-        std::vector<std::pair<std::string, std::string>> not_here, kept;
-    };
-    std::vector<Item> items;   // every entry the preset concerns, the ledger's order
-    std::string off;           // the code names, comma-separated, distinct, the ledger's order
-    std::vector<std::pair<std::string, std::string>> ini;   // key, value: what the launcher sends instead
-    std::vector<std::pair<std::string, std::string>> env;   // variable, value: set where the environment has none
-    // A setting the preset sets of its own, not by an entry's Switch: (PSP
-    // alone): the wide picture, a suite, the music. A set one has its ini
-    // values in `ini` above (wide=, opt=, psp=, music=), so PresetOverrides
-    // greys its control and ConfigPresetApply hands it over.
-    struct Setting {
-        enum class State {
-            kSet,       // the preset sets it: its values are in `ini`
-            kBase,      // a suite on a PSP base: the PSP's side is the base already, nothing to write
-            kNotHere,   // this install cannot play it: left as it is
-            kKept,      // the environment sets its variable: kept
-        };
-        std::string what;    // "wide", a suite's id (graphics, audio, data), "music"
-        std::string label;   // as the list names it: "Widescreen: 16:9", "Graphics: PSP"
-        State state = State::kSet;
-        std::string why;     // kBase, kNotHere, kKept: the reason
-        // kSet suites: each member the PSP's side cannot play here, with why.
-        std::vector<std::pair<std::string, std::string>> members_not_here;
-    };
-    std::vector<Setting> sets;
-};
-// The plan of `preset` for `language` (ConfigLanguagePlayed) on the install
-// in `game_dir` with the settings `cfg`. Reads the environment (a variable it
-// has is kept) and the install (the install rules: music=pc needs BGM\*.DAT;
-// music=psx and psp a cache with those songs; BOF3X_CACHE_DATA=0 and
-// BOF3X_EXEIMAGE_STRICT=1 - every gap refused, the accepted ones too; the
-// engine's default refuses only an unanswered one - a PC install, BOF3.exe in `game_dir`); an
-// opt= value only overrides an empty opt= (the launcher's default list, the
-// case the ledger's ini:opt=none is written for); an env: value is kept where
-// an ini value of the same plan decides that variable (music=pc and
-// BOF3X_MUSIC).
-PresetPlan ConfigPresetPlan(const std::wstring& game_dir, const Config& cfg, Preset preset,
-                            const std::string& language);
-// Whether the plan overrides the ini key `key` (the dialog greys its control).
-bool PresetOverrides(const PresetPlan& plan, std::string_view key);
-// Whether the plan sets `what` (PresetPlan::Setting::what: "wide", a suite's id,
-// "music") at launch: its control is grey.
-bool PresetSets(const PresetPlan& plan, std::string_view what);
-// Why `preset` has nothing to take on this install, or empty when it has: PSP
-// on an install with no PSP source at all - no suite's PSP side and no PSP
-// music (the Preset box greys the entry). The other presets: always empty.
-std::wstring ConfigPresetWhyNot(const std::wstring& game_dir, const Config& cfg, Preset preset);
-// The settings the game is given: `cfg` with the plan's ini values, its other
-// keys as read, and off= the plan's code names then the player's own list
-// (BOF3X_OFF's syntax: a player's -name keeps that change on).
-Config ConfigPresetApply(const Config& cfg, const PresetPlan& plan);
-// BOF3X_PRESET (the engine logs it) and the plan's env values, each where the
-// environment has none: before ConfigApplyEnvironment, which then keeps them.
-void ConfigPresetEnvironment(const PresetPlan& plan);
-// One block on stderr: the preset, the language, the counts, every switch
-// applied and every one not.
-void ConfigPresetReport(const PresetPlan& plan);
 // The language the game is given (ConfigApplyEnvironment's rule): BOF3X_LANG
 // when set, else the ini's when its overlay is built, else "original".
 std::string ConfigLanguagePlayed(const std::wstring& game_dir, const Config& cfg);
-// BOF3X_PRESET in the environment wins over preset=, as every variable does;
-// false with `error` set when it names no preset.
-bool ConfigPresetFromEnvironment(Config& cfg, std::string& error);
+
+// Internal helpers shared by config.cpp, mods_config.cpp, page_state.cpp and presets.cpp.
+const CacheManifest& ConfigCachedManifest(const std::wstring& cache);
+bool ConfigCacheHasLayerPart(const std::wstring& cache, const char* name, const wchar_t* part);
+bool ConfigCacheHasLayer(const std::wstring& cache, const wchar_t* kind, const char* name,
+                         const std::wstring& music = std::wstring());
+const CacheManifest& ConfigKindManifest(const std::wstring& cache);
+InstallAsk ConfigLauncherAsk(const std::wstring& game_dir, bool hosted = false);
+bool ConfigIsLanguageTag(std::string_view s);
+void ConfigLoadText(const std::string& text, Config& cfg, std::string& error);
 
 }  // namespace bof3x

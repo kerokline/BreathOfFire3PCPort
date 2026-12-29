@@ -142,6 +142,7 @@
 #include "input/key_sdl.h"
 #include "launcher/config.h"
 #include "launcher/gpu_probe.h"
+#include "launcher/launcher_io.h"
 #include "launcher/start.h"
 #include "launcher/ui/frame.h"
 #include "launcher/ui/pages.h"
@@ -795,33 +796,12 @@ void WriteRefusalLog(const std::wstring& message, int code) {
     if (cut == std::string::npos) return;
     const std::string own = self.substr(0, cut);
 #endif
-    std::vector<std::pair<std::string, std::string>> rules;
-    char mode[16];
-    const std::uint32_t got = bof3::os::GetEnv("BOF3X_LOG_PATHS", mode, sizeof mode);
-    if (!(got == 4 && std::memcmp(mode, "full", 4) == 0)) {
-        rules.emplace_back(own, BOF3X_REFUSAL_FOLDER);
-        char user[1024];
-#if defined(_WIN32)
-        const std::uint32_t n = bof3::os::GetEnv("USERPROFILE", user, sizeof user);
-#else
-        const std::uint32_t n = bof3::os::GetEnv("HOME", user, sizeof user);
-#endif
-        if (n > 0 && n < sizeof user) rules.emplace_back(std::string(user, n), "~");
-        for (auto& r : rules)
-            while (r.first.size() > 3 && (r.first.back() == '\\' || r.first.back() == '/')) r.first.pop_back();
-        std::stable_sort(rules.begin(), rules.end(),
-                         [](const auto& a, const auto& b) { return a.first.size() > b.first.size(); });
-    }
-    std::vector<bof3::PathRule> r;
-    for (const auto& [from, to] : rules) r.push_back({from.c_str(), from.size(), to.c_str(), to.size()});
-    std::string text = bof3::os::ToUtf8(message.c_str());
-    text.resize(bof3::ShortenPaths(text.data(), text.size(), r.data(), r.size()));
-    char when[32] = "";
-    const std::time_t now = std::time(nullptr);
-    if (const std::tm* t = std::localtime(&now)) std::strftime(when, sizeof when, "%Y-%m-%d %H:%M:%S", t);
-    const std::string head = std::string("bof3x-launcher, ") + when + ": the game did not start (exit code " +
-                             std::to_string(code) + "). The reason:\n\n";
-    const std::string tail = rules.empty() ? "\n" : "\n\n(Paths shown short: " BOF3X_REFUSAL_FOLDER " is this log's folder, ~ is the user's folder.)\n";
+    bof3x::ShortLogWriter log;
+    log.Build(own, BOF3X_REFUSAL_FOLDER);
+    const std::string text = log.Shorten(bof3::os::ToUtf8(message.c_str()));
+    const std::string head = std::string("bof3x-launcher, ") + bof3x::ShortLogWriter::Timestamp() +
+                             ": the game did not start (exit code " + std::to_string(code) + "). The reason:\n\n";
+    const std::string tail = !log.Shortened() ? "\n" : "\n\n(Paths shown short: " BOF3X_REFUSAL_FOLDER " is this log's folder, ~ is the user's folder.)\n";
     const std::wstring path = bof3::os::ToWide(own.c_str()) + bof3x::StartSep(L"\\bof3x-launcher.log");
     if (!bof3::os::WriteWholeW(path, head + text + tail))
         bof3::os::PrintW(stderr, L"bof3x-launcher: cannot write " + path + L"\n");

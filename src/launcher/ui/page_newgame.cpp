@@ -11,6 +11,8 @@
 // and the cache in the box: made again when Pages::stamp moves.
 #include "launcher/ui/pages.h"
 
+#include "launcher/page_state.h"
+#include "launcher/presets.h"
 #include "launcher/ui/ui.h"
 
 namespace bof3x::ui {

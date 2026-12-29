@@ -7,6 +7,8 @@
 #include "common/home.h"
 #include "common/log_paths.h"
 #include "launcher/config.h"
+#include "launcher/launcher_io.h"
+#include "launcher/mods_config.h"
 #include "launcher/ui/pages.h"
 #include "launcher/ui/tool_run.h"
 
@@ -35,8 +37,7 @@ namespace {
 namespace fs = std::filesystem;
 using Clock = std::chrono::steady_clock;
 
-constexpr wchar_t kSep = static_cast<wchar_t>(fs::path::preferred_separator);
-constexpr bool kWindowsNames = kSep == L'\\';
+constexpr wchar_t kSep = kPathSep;
 
 // A long part of the build prints nothing for minutes (the data cache). After
 // this long with no line, the last progress line is said again with the time
@@ -59,15 +60,7 @@ const wchar_t kPythonCheck[] =
 std::string U8(const std::wstring& w) { return ConfigToUtf8(w); }
 std::wstring W(const std::string& s) { return ConfigFromUtf8(s); }
 
-std::wstring EnvString(const wchar_t* name) {
-    const std::uint32_t need = bof3::os::GetEnvW(name, nullptr, 0);
-    if (need == 0) return std::wstring();
-    std::wstring value(need, L'\0');
-    const std::uint32_t n = bof3::os::GetEnvW(name, value.data(), need);
-    if (n == 0 || n >= need) return std::wstring();
-    value.resize(n);
-    return value;
-}
+std::wstring EnvString(const wchar_t* name) { return EnvW(name); }
 
 std::string OneLine(std::string text) {
     for (char& c : text)
@@ -143,54 +136,21 @@ void KeepAlive(Step& s) {
 
 // ---- setup.log ----------------------------------------------------------------
 
-std::string ReadAll(const std::wstring& path) {
-    const bof3::os::InFile f = bof3::os::InOpenW(path, true);
-    if (f == bof3::os::kNoInFile) return std::string();
-    std::string out;
-    char buf[65536];
-    for (std::uint32_t got = 0; bof3::os::InRead(f, buf, sizeof buf, &got) && got > 0;) out.append(buf, got);
-    bof3::os::InClose(f);
-    return out;
-}
-
-// The folders a line shows short (docs/log-paths.md): the home as {install},
-// a copy's folder as {sources}, the user's own folder as ~; the longest first.
-// BOF3X_LOG_PATHS=full shows them whole, as in the game's log and the importer's.
-std::vector<std::pair<std::string, std::string>> LogRules(const Step& s) {
-    std::vector<std::pair<std::string, std::string>> rules;
-    if (EnvString(L"BOF3X_LOG_PATHS") == L"full") return rules;
-    rules.emplace_back(U8(s.home), "{install}");
-    for (const std::wstring& dir : s.source_dirs) rules.emplace_back(U8(dir), "{sources}");
-    const std::wstring user = EnvString(kWindowsNames ? L"USERPROFILE" : L"HOME");
-    if (!user.empty()) rules.emplace_back(U8(user), "~");
-    for (auto& r : rules)
-        while (r.first.size() > 3 && (r.first.back() == '\\' || r.first.back() == '/')) r.first.pop_back();
-    std::stable_sort(rules.begin(), rules.end(),
-                     [](const auto& a, const auto& b) { return a.first.size() > b.first.size(); });
-    return rules;
-}
-
-std::string ShortLine(std::string line, const std::vector<std::pair<std::string, std::string>>& rules) {
-    std::vector<bof3::PathRule> r;
-    for (const auto& [from, to] : rules) r.push_back({from.c_str(), from.size(), to.c_str(), to.size()});
-    line.resize(bof3::ShortenPaths(line.data(), line.size(), r.data(), r.size()));
-    return line;
-}
-
 // This run's lines after what setup.log holds: the importer's setup makes the
 // file anew when it runs, and a run that builds nothing (already built, a wrong
 // copy) keeps the last build's lines above its own.
 void WriteLog(const Step& s) {
     if (s.home.empty()) return;
     const std::wstring path = s.home + kSep + L"setup.log";
-    std::string text = ReadAll(path);
+    std::string text = ReadWhole(path);
     if (!text.empty() && text.back() != '\n') text += '\n';
-    char when[32] = "";
-    const std::time_t now = std::time(nullptr);
-    if (const std::tm* t = std::localtime(&now)) std::strftime(when, sizeof when, "%Y-%m-%d %H:%M:%S", t);
-    text += std::string("bof3x-launcher --prepare, ") + when + ":\n";
-    const auto rules = LogRules(s);
-    for (const std::string& line : s.said) text += "  " + ShortLine(line, rules) + "\n";
+    text += "bof3x-launcher --prepare, " + ShortLogWriter::Timestamp() + ":\n";
+    std::vector<std::string> sources;
+    sources.reserve(s.source_dirs.size());
+    for (const std::wstring& dir : s.source_dirs) sources.push_back(U8(dir));
+    ShortLogWriter log;
+    log.Build(U8(s.home), "{install}", sources);
+    for (const std::string& line : s.said) text += "  " + log.Shorten(line) + "\n";
     if (!bof3::os::WriteWholeW(path, text))
         std::fprintf(stderr, "bof3x-launcher: cannot write %s\n", U8(path).c_str());
 }

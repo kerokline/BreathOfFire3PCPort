@@ -18,6 +18,31 @@ struct NameTags {
     std::uint32_t items, key_items, weapons, armour, accessories, abilities;
 };
 
+// One BOF3 name field as display text (never written back). A two-byte glyph
+// code (high bit set) becomes '?', and 0x2A becomes '"'. When `require_alnum`
+// is true, leading/trailing ASCII spaces are trimmed and a field with no ASCII
+// letter or digit returns empty.
+inline std::string DecodeGlyphName(const unsigned char* p, std::size_t max_bytes, bool require_alnum = false) {
+    std::string out;
+    out.reserve(max_bytes);
+    bool letter = false;
+    for (std::size_t i = 0; i < max_bytes && p[i]; ++i) {
+        const unsigned char c = p[i];
+        if (c & 0x80u) {
+            out += '?';
+            ++i;
+            continue;
+        }
+        out += c == 0x2Au ? '"' : static_cast<char>(c);
+        letter = letter || ((c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z'));
+    }
+    if (!require_alnum) return out;
+    if (!letter) return std::string();
+    const std::size_t b = out.find_first_not_of(' ');
+    const std::size_t e = out.find_last_not_of(' ');
+    return b == std::string::npos ? std::string() : out.substr(b, e - b + 1);
+}
+
 // True for a language whose text the editor can show and write as letters: the
 // Latin layers, where a letter is its ASCII byte.
 bool LanguageIsLatin(const std::string& language);

@@ -21,6 +21,7 @@
 #include "launcher/ui/pages.h"
 
 #include "common/home.h"
+#include "launcher/mods_config.h"
 #include "launcher/ui/tool_run.h"
 #include "launcher/ui/ui.h"
 

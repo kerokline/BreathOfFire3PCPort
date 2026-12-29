@@ -15,6 +15,7 @@
 // PagesApply (SuitesOptEdit), and an untouched page writes opt= back as read.
 #include "launcher/ui/pages.h"
 
+#include "launcher/presets.h"
 #include "launcher/ui/ui.h"
 
 #include <algorithm>

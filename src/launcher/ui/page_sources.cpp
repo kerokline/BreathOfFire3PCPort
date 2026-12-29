@@ -19,6 +19,8 @@
 #include "launcher/ui/pages.h"
 
 #include "common/home.h"
+#include "launcher/launcher_io.h"
+#include "launcher/mods_config.h"
 #include "launcher/ui/tool_run.h"
 #include "launcher/ui/ui.h"
 
@@ -41,7 +43,6 @@ enum Job : int { kNone, kList, kAdd, kRemove, kSetup };
 
 constexpr int kAskFile = 11, kAskFolder = 12, kAskFfmpeg = 13;   // this page's questions to the pickers
 
-constexpr bool kWindowsNames = std::filesystem::path::preferred_separator == L'\\';
 #if defined(__APPLE__)
 const char* const kFfmpegUrl = "https://ffmpeg.org/download.html#build-mac";   // the anchor from memory
 #else
@@ -52,11 +53,7 @@ const char* const kFfmpegUrl =
 std::string Utf8Of(const std::wstring& w) { return ConfigToUtf8(w); }
 std::wstring WideOf(const std::string& s) { return ConfigFromUtf8(s); }
 
-std::wstring EnvString(const wchar_t* name) {
-    wchar_t buf[1024];
-    const std::uint32_t n = bof3::os::GetEnvW(name, buf, 1024);
-    return n > 0 && n < 1024 ? std::wstring(buf, n) : std::wstring();
-}
+std::wstring EnvString(const wchar_t* name) { return EnvW(name); }
 
 struct State {
     Pages* p = nullptr;

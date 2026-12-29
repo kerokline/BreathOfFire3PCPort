@@ -7,6 +7,9 @@
 #include "common/home.h"
 #include "common/sha256.h"
 #include "launcher/exe_image.h"
+#include "launcher/launcher_io.h"
+#include "launcher/mods_config.h"
+#include "launcher/presets.h"
 #include "os/env.h"
 #include "os/path_file.h"
 #include "os/process.h"
@@ -150,12 +153,7 @@ void StartRecompSay() {
     StartSay(line + L" The pad does not change the game's button prompts.\n");
 }
 
-std::wstring StartSep(const wchar_t* part) {
-    std::wstring s(part);
-    for (wchar_t& c : s)
-        if (c == L'\\') c = static_cast<wchar_t>(std::filesystem::path::preferred_separator);
-    return s;
-}
+std::wstring StartSep(const wchar_t* part) { return JoinSep(part); }
 
 bool StartFileExists(const std::wstring& path) { return bof3::os::IsFileW(path); }
 

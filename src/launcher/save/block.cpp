@@ -1,7 +1,9 @@
 // The save editor's format core: see block.h. Every offset here is from
 // docs/save-editor-spec.md sections 7 and 8 and the range files under
 // docs/save-block/, which hold the evidence for each byte.
+#include "launcher/launcher_io.h"
 #include "launcher/save/block.h"
+#include "os/wide_file.h"
 
 #include <algorithm>
 #include <cctype>
@@ -1211,12 +1213,11 @@ bool ReadPcFile(const std::wstring& path, Block& block, std::string& why) {
 }
 
 bool ReadPcFile(const std::wstring& path, Block& block, Tail& tail, std::string& why) {
-    std::ifstream in(std::filesystem::path(path), std::ios::binary);
-    if (!in) {
+    std::string bytes;
+    if (!ReadWhole(path, bytes)) {
         why = "The file cannot be opened.";
         return false;
     }
-    std::vector<char> bytes((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
     if (bytes.size() != kPcFileSize) {
         why = "This is not a save file of the PC game: its size is " + std::to_string(bytes.size()) +
               " bytes, not 4784.";
@@ -1264,7 +1265,7 @@ bool WriteKept(const std::wstring& path, const std::vector<char>& bytes, const s
                std::wstring& backup, std::string& why) {
     namespace fs = std::filesystem;
     backup.clear();
-    const fs::path target(path), temp(path + L".tmp");
+    const fs::path target = bof3::os::PathW(path), temp = bof3::os::PathW(path + L".tmp");
     std::error_code ec;
     {
         std::ofstream out(temp, std::ios::binary | std::ios::trunc);
@@ -1277,24 +1278,25 @@ bool WriteKept(const std::wstring& path, const std::vector<char>& bytes, const s
         }
     }
     {
-        std::ifstream in(temp, std::ios::binary);
-        const std::vector<char> back((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
-        if (back != bytes) {
+        std::string back;
+        if (!ReadWhole(path + L".tmp", back) || back.size() != bytes.size() ||
+            std::memcmp(back.data(), bytes.data(), bytes.size()) != 0) {
             why = "The file that the editor wrote does not read back correctly. The save file did not change.";
             fs::remove(temp, ec);
             return false;
         }
     }
     if (fs::exists(target, ec)) {
-        fs::create_directories(fs::path(backup_dir), ec);
+        const fs::path backup_root = bof3::os::PathW(backup_dir);
+        fs::create_directories(backup_root, ec);
         const std::time_t t = std::time(nullptr);
         std::tm tm{};
         if (const std::tm* local = std::localtime(&t)) tm = *local;
         wchar_t stamp[32];
         std::wcsftime(stamp, 32, L"-%Y%m%d-%H%M%S", &tm);
-        fs::path copy = fs::path(backup_dir) / (target.stem().wstring() + stamp + target.extension().wstring());
+        fs::path copy = backup_root / (target.stem().wstring() + stamp + target.extension().wstring());
         for (int n = 2; fs::exists(copy, ec) && n < 100; ++n)
-            copy = fs::path(backup_dir) / (target.stem().wstring() + stamp + L"-" + std::to_wstring(n) + target.extension().wstring());
+            copy = backup_root / (target.stem().wstring() + stamp + L"-" + std::to_wstring(n) + target.extension().wstring());
         fs::copy_file(target, copy, fs::copy_options::none, ec);
         if (ec) {
             why = "The editor cannot keep a copy of the save file in the save-backups folder. The save file did not "

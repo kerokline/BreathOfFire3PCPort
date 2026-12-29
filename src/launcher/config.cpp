@@ -1,6 +1,11 @@
 #include "launcher/config.h"
 
+#include "launcher/launcher_io.h"
+#include "launcher/mods_config.h"
+#include "launcher/page_state.h"
+#include "launcher/presets.h"
 #include "launcher/suites.h"
+#include "common/cache_manifest.h"
 #include "common/home.h"
 #include "common/minigames.h"
 #include "common/code_names.h"   // the behaviours block: the release's behaviours (docs/mods.md 11)
@@ -16,36 +21,23 @@
 #include <cstdlib>
 #include <cstring>
 #include <cwchar>
-#include <filesystem>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace bof3x {
-namespace {
-
-// A part of a path as written with backslashes ("\\opt\\"), with the system's
-// own separator: on Windows the text unchanged, on POSIX a slash.
-std::wstring Sep(const wchar_t* part) {
-    std::wstring s(part);
-    for (wchar_t& c : s)
-        if (c == L'\\') c = static_cast<wchar_t>(std::filesystem::path::preferred_separator);
-    return s;
-}
-
-// Whether `pattern` (FindFirstFileW's: os/wide_file.h) matches a file.
-bool AnyMatch(const std::wstring& pattern) { return bof3::os::AnyMatchW(pattern); }
 
 // The cache's manifest through the one reader the DLL shares
 // (common/cache_manifest.h), read again only when the file changes: the
 // dialog asks for a layer many times over a manifest of some megabytes.
-const CacheManifest& CachedManifest(const std::wstring& cache) {
+const CacheManifest& ConfigCachedManifest(const std::wstring& cache) {
     static std::wstring s_root;
     static std::uint64_t s_time = 0;
     static std::uint64_t s_size = ~0ull;
     static bool s_read = false;
     static CacheManifest s_man;
     std::uint64_t size = ~0ull, time = 0;
-    const bool there = !cache.empty() && bof3::os::StampW(cache + Sep(L"\\manifest.toml"), &size, &time);
+    const bool there = !cache.empty() && bof3::os::StampW(cache + JoinSep(L"\\manifest.toml"), &size, &time);
     if (!there) size = ~0ull, time = 0;
     if (!s_read || cache != s_root || size != s_size || time != s_time) {
         s_read = true;
@@ -59,14 +51,15 @@ const CacheManifest& CachedManifest(const std::wstring& cache) {
 
 // <cache>\opt\<name>\<part> holds a .DAT (exe: exe\tables.toml or exe\place.toml) - the DLL's
 // own test (dat_cache::HasLayerPart), the manifest's listing included.
-bool CacheHasLayerPart(const std::wstring& cache, const char* name, const wchar_t* part) {
-    if (cache.empty() || !ManifestOffersLayer(CachedManifest(cache), name)) return false;
-    std::wstring pattern = cache + Sep(L"\\opt\\");
+bool ConfigCacheHasLayerPart(const std::wstring& cache, const char* name, const wchar_t* part) {
+    if (cache.empty() || !ManifestOffersLayer(ConfigCachedManifest(cache), name)) return false;
+    std::wstring pattern = cache + JoinSep(L"\\opt\\");
     for (const char* c = name; *c; ++c) pattern += static_cast<wchar_t>(*c);
-    pattern += Sep(L"\\");
+    pattern += JoinSep(L"\\");
     pattern += part;
-    if (std::wcscmp(part, L"exe") != 0) return AnyMatch(pattern + Sep(L"\\*.DAT"));
-    return AnyMatch(pattern + Sep(L"\\tables.toml")) || AnyMatch(pattern + Sep(L"\\place.toml"));
+    if (std::wcscmp(part, L"exe") != 0) return bof3::os::AnyMatchW(pattern + JoinSep(L"\\*.DAT"));
+    return bof3::os::AnyMatchW(pattern + JoinSep(L"\\tables.toml")) ||
+           bof3::os::AnyMatchW(pattern + JoinSep(L"\\place.toml"));
 }
 
 // DIV-0089: <cache>\<kind>\<name>\dat\ holds a .DAT - the DLL's own test
@@ -77,80 +70,27 @@ bool CacheHasLayerPart(const std::wstring& cache, const char* name, const wchar_
 // whatever BOF3X_CACHE_DATA says (docs/cache-read.md 6) - where a layer's bgm
 // part is asked; the other parts are asked in `cache`, empty under
 // BOF3X_CACHE_DATA=0. An empty `music` is `cache`.
-bool CacheHasLayer(const std::wstring& cache, const wchar_t* kind, const char* name,
-                   const std::wstring& music = std::wstring()) {
+bool ConfigCacheHasLayer(const std::wstring& cache, const wchar_t* kind, const char* name,
+                         const std::wstring& music) {
     const bool opt = std::wcscmp(kind, L"opt") == 0;
     // TG (docs/launcher-suites.md 9): an optional layer of songs, sound files or
     // .data ranges - the DLL's own test (dat_cache::HasLayerPart)
-    if (opt && CacheHasLayerPart(music.empty() ? cache : music, name, L"bgm")) return true;
+    if (opt && ConfigCacheHasLayerPart(music.empty() ? cache : music, name, L"bgm")) return true;
     if (cache.empty()) return false;
-    if (opt && !ManifestOffersLayer(CachedManifest(cache), name)) return false;
-    std::wstring pattern = cache + Sep(L"\\") + kind + Sep(L"\\");
+    if (opt && !ManifestOffersLayer(ConfigCachedManifest(cache), name)) return false;
+    std::wstring pattern = cache + JoinSep(L"\\") + kind + JoinSep(L"\\");
     for (const char* c = name; *c; ++c) pattern += static_cast<wchar_t>(*c);
-    if (AnyMatch(pattern + Sep(L"\\dat\\*.DAT"))) return true;
-    return opt && (CacheHasLayerPart(cache, name, L"snd") || CacheHasLayerPart(cache, name, L"exe"));
+    if (bof3::os::AnyMatchW(pattern + JoinSep(L"\\dat\\*.DAT"))) return true;
+    return opt && (ConfigCacheHasLayerPart(cache, name, L"snd") || ConfigCacheHasLayerPart(cache, name, L"exe"));
 }
 
-// Whole file as bytes, or false if it cannot be opened. Absent is not an error
-// to this function's callers; they all have a defined behaviour for it.
-bool ReadWhole(const std::wstring& path, std::string& out) {
-    const bof3::os::InFile f = bof3::os::InOpenW(path, true);
-    if (f == bof3::os::kNoInFile) return false;
-    out.clear();
-    char buf[4096];
-    for (;;) {
-        std::uint32_t got = 0;
-        if (!bof3::os::InRead(f, buf, sizeof buf, &got)) {
-            bof3::os::InClose(f);
-            return false;
-        }
-        if (got == 0) break;
-        out.append(buf, got);
-    }
-    bof3::os::InClose(f);
-    return true;
+bool ConfigIsLanguageTag(std::string_view s) {
+    for (const LanguageInfo& lang : kLanguages)
+        if (s == lang.code) return true;
+    return false;
 }
 
-bool WriteWhole(const std::wstring& path, const std::string& data) { return bof3::os::WriteWholeW(path, data); }
-
-// Splits on \n and drops one trailing \r, so a CRLF file and an LF file parse
-// the same. A trailing newline does not produce a final empty line - which
-// matters for BOF3.CFG, where the line COUNT decides which of 0x5A9860 /
-// 0x5A9880 the game runs.
-std::vector<std::string> SplitLines(const std::string& text) {
-    std::vector<std::string> lines;
-    std::string cur;
-    for (char c : text) {
-        if (c == '\n') {
-            if (!cur.empty() && cur.back() == '\r') cur.pop_back();
-            lines.push_back(cur);
-            cur.clear();
-        } else {
-            cur += c;
-        }
-    }
-    if (!cur.empty()) {
-        if (cur.back() == '\r') cur.pop_back();
-        lines.push_back(cur);
-    }
-    return lines;
-}
-
-std::string Trim(const std::string& s) {
-    size_t b = s.find_first_not_of(" \t");
-    if (b == std::string::npos) return "";
-    size_t e = s.find_last_not_of(" \t");
-    return s.substr(b, e - b + 1);
-}
-
-// An environment variable's value, empty when it is not set.
-std::string EnvValue(const char* name) {
-    const std::uint32_t n = bof3::os::GetEnv(name, nullptr, 0);
-    if (n == 0) return std::string();
-    std::string v(n, '\0');
-    v.resize(bof3::os::GetEnv(name, v.data(), n));
-    return v;
-}
+namespace {
 
 // The environment's narrow and wide setters (os/process.h): the game inherits
 // what is set here.
@@ -434,7 +374,9 @@ bool ConfigLoad(const std::wstring& path, Config& cfg, std::string& error) {
     return true;
 }
 
-bool ConfigSave(const std::wstring& path, const Config& cfg) { return WriteWhole(path, ConfigText(cfg)); }
+void ConfigLoadText(const std::string& text, Config& cfg, std::string& error) { ConfigLoad(text, cfg, error); }
+
+bool ConfigSave(const std::wstring& path, const Config& cfg) { return bof3::os::WriteWholeW(path, ConfigText(cfg)); }
 
 bool ConfigSetLine(Config& cfg, const std::string& key_in, const std::string& value_in, std::string& why) {
     const std::string key = Trim(key_in), value = Trim(value_in);
@@ -837,14 +779,13 @@ void ConfigApplyEnvironment(const std::wstring& game_dir, const Config& cfg, boo
         std::string wanted = ConfigOptWanted(game_dir, cfg.opt, cache);
         const std::string ruby = ConfigRubyPlayable(game_dir, cfg.ruby, language, cache, music);
         if (!ruby.empty()) {
-            size_t count = wanted.empty() ? 0 : 1, at = 0;
+            size_t count = 0;
             bool listed = false;
-            while (at <= wanted.size() && !wanted.empty()) {
-                const size_t end = std::min(wanted.find(',', at), wanted.size());
-                listed = listed || wanted.compare(at, end - at, ruby) == 0;
-                if (end == wanted.size()) break;
-                ++count;
-                at = end + 1;
+            if (!wanted.empty()) {
+                ForEachComma(wanted, [&](std::string_view tok) {
+                    listed = listed || tok == ruby;
+                    ++count;
+                });
             }
             if (listed) {
                 // opt= names it already: once is enough
@@ -934,7 +875,7 @@ void ConfigApplyEnvironment(const std::wstring& game_dir, const Config& cfg, boo
     // BOF3X_SOLO is unset when the mode is off or no champion is chosen. The
     // value as the ini has it: the game checks it. An environment's wins.
     if (bof3::os::GetEnvW(L"BOF3X_SOLO", nullptr, 0) == 0 && !cfg.solo_champion.empty()) {
-        if (ConfigBehaviourOn(EnvValue("BOF3X_ON"), EnvValue("BOF3X_OFF"), kSoloBehaviour))
+        if (ConfigBehaviourOn(EnvString("BOF3X_ON"), EnvString("BOF3X_OFF"), kSoloBehaviour))
             SetEnv("BOF3X_SOLO", cfg.solo_champion.c_str());
         else
             std::fprintf(stderr, "bof3x-launcher: bof3x.ini's solo.champion=%s is not given to the game: the behavior "
@@ -1158,7 +1099,7 @@ void ConfigFnKeysSet(Config& cfg, const input::FnBindings& fkeys) {
 
 void ConfigSeedFromGameCfg(const std::wstring& game_dir, Config& cfg) {
     std::string text;
-    if (!ReadWhole(game_dir + Sep(L"\\BOF3.CFG"), text)) return;
+    if (!ReadWhole(game_dir + JoinSep(L"\\BOF3.CFG"), text)) return;
     const std::vector<std::string> lines = SplitLines(text);
 
     // Cfg_Load 0x4FD030 runs each line through atoi, so anything that is not a
@@ -1177,7 +1118,7 @@ void ConfigSeedFromGameCfg(const std::wstring& game_dir, Config& cfg) {
 }
 
 bool ConfigApplyGameCfg(const std::wstring& game_dir, const Config& cfg, std::wstring& error) {
-    const std::wstring path = game_dir + Sep(L"\\BOF3.CFG");
+    const std::wstring path = game_dir + JoinSep(L"\\BOF3.CFG");
     const std::string want_line1 = cfg.display == Display::kWindowed ? "0" : "1";
     const std::string want_line2 = cfg.renderer ? "1" : "0";
 
@@ -1196,7 +1137,7 @@ bool ConfigApplyGameCfg(const std::wstring& game_dir, const Config& cfg, std::ws
     for (const std::string& l : lines) out += l + "\r\n";
     if (exists && out == text) return true;   // nothing to say, so nothing written
 
-    if (!WriteWhole(path, out)) {
+    if (!bof3::os::WriteWholeW(path, out)) {
         error = L"cannot write " + path;
         return false;
     }
@@ -1208,19 +1149,6 @@ std::wstring ConfigCacheDataRoot(const Config& cfg) {
     const std::uint32_t m = bof3::os::GetEnvW(L"BOF3X_CACHE_DATA", text, 4);
     if (m == 1 && text[0] == L'0') return std::wstring();  // the cache for the music only
     return ConfigCacheRoot(cfg);
-}
-
-static bool ReadEnvW(const wchar_t* name, std::wstring& out) {
-    const std::uint32_t need = bof3::os::GetEnvW(name, nullptr, 0);
-    if (need == 0) return false;
-    out.assign(need, L'\0');
-    const std::uint32_t got = bof3::os::GetEnvW(name, out.data(), need);
-    if (got == 0 || got >= need) {
-        out.clear();
-        return false;
-    }
-    out.resize(got);
-    return true;
 }
 
 std::wstring ConfigCacheRoot(const Config& cfg) {
@@ -1258,10 +1186,10 @@ std::string ConfigCacheFromIni(const std::string& raw) {
 std::vector<std::string> ConfigLanguagesAvailable(const std::wstring& game_dir, const std::wstring& cache) {
     std::vector<std::string> out;
     for (const LanguageInfo& lang : kLanguages) {
-        std::wstring pattern = game_dir + Sep(L"\\DAT\\");
+        std::wstring pattern = game_dir + JoinSep(L"\\DAT\\");
         for (const char* c = lang.code; *c; ++c) pattern += static_cast<wchar_t>(*c);
         pattern += L".*";
-        if (!AnyMatch(pattern) && !CacheHasLayer(cache, L"loc", lang.code)) continue;  // DIV-0089
+        if (!bof3::os::AnyMatchW(pattern) && !ConfigCacheHasLayer(cache, L"loc", lang.code)) continue;  // DIV-0089
         out.push_back(lang.code);
     }
     return out;
@@ -1270,23 +1198,19 @@ std::vector<std::string> ConfigLanguagesAvailable(const std::wstring& game_dir, 
 std::string ConfigOptPlayable(const std::wstring& game_dir, const std::string& opt, const std::string& language,
                               const std::wstring& cache, const std::wstring& music) {
     std::string out;
-    size_t at = 0;
-    while (at <= opt.size()) {
-        size_t end = opt.find(',', at);
-        if (end == std::string::npos) end = opt.size();
-        const std::string layer = opt.substr(at, end - at);
-        at = end + 1;
-        if (layer.empty()) continue;
-        std::wstring pattern = game_dir + Sep(L"\\DAT\\");
+    ForEachComma(opt, [&](std::string_view layer_view) {
+        if (layer_view.empty()) return;
+        const std::string layer(layer_view);
+        std::wstring pattern = game_dir + JoinSep(L"\\DAT\\");
         for (char c : layer) pattern += static_cast<wchar_t>(c);
         pattern += L".*";
-        if (!AnyMatch(pattern) && !CacheHasLayer(cache, L"opt", layer.c_str(), music)) {  // DIV-0089: or the cache's
+        if (!bof3::os::AnyMatchW(pattern) && !ConfigCacheHasLayer(cache, L"opt", layer.c_str(), music)) {  // DIV-0089: or the cache's
             std::fprintf(stderr, "bof3x-launcher: bof3x.ini asks for layer %s, but DAT\\%s.* is not there%s\n",
                          layer.c_str(), layer.c_str(),
                          !cache.empty()   ? ", nor in the cache's opt\\ as its manifest lists it"
                          : !music.empty() ? " (BOF3X_CACHE_DATA=0: of the cache's layers only a music part is read)"
                                           : "");
-            continue;
+            return;
         }
         // The DLL's own test (dat_load.cpp ReadOptLayers), so what passes
         // here never stops the game at start-up.
@@ -1294,20 +1218,20 @@ std::string ConfigOptPlayable(const std::wstring& game_dir, const std::string& o
         if (tag && !SamePrimaryLanguage(language.c_str(), tag)) {
             std::fprintf(stderr, "bof3x-launcher: layer %s is %s text, not the language played (%s); left off\n",
                          layer.c_str(), tag, language.empty() ? kLanguageOriginal : language.c_str());
-            continue;
+            return;
         }
         if (!out.empty()) out += ',';
         out += layer;
-    }
+    });
     return out;
 }
 
 bool ConfigOptInstalled(const std::wstring& game_dir, const char* layer, const std::wstring& cache,
                         const std::wstring& music) {
-    std::wstring pattern = game_dir + Sep(L"\\DAT\\");
+    std::wstring pattern = game_dir + JoinSep(L"\\DAT\\");
     for (const char* c = layer; *c; ++c) pattern += static_cast<wchar_t>(*c);
     pattern += L".*.DAT";   // the DLL's own pattern (dat_load.cpp ReadOptLayers)
-    return AnyMatch(pattern) || CacheHasLayer(cache, L"opt", layer, music);  // DIV-0089: or the cache's
+    return bof3::os::AnyMatchW(pattern) || ConfigCacheHasLayer(cache, L"opt", layer, music);  // DIV-0089: or the cache's
 }
 
 std::vector<std::string> ConfigOptDefaultInstalled(const std::wstring& game_dir, const std::wstring& cache) {
@@ -1337,13 +1261,7 @@ std::string ConfigOptEdit(const std::string& opt, const std::vector<std::string>
     if (opt.empty()) {
         played = defaults;
     } else if (opt != "none") {
-        size_t at = 0;
-        while (at <= opt.size()) {
-            size_t end = opt.find(',', at);
-            if (end == std::string::npos) end = opt.size();
-            played.push_back(opt.substr(at, end - at));
-            at = end + 1;
-        }
+        played = SplitComma(opt, /*skip_empty=*/false);
     }
     auto has = [&](const std::string& n) { return std::find(played.begin(), played.end(), n) != played.end(); };
     bool changed = false;
@@ -1373,48 +1291,49 @@ std::string ConfigOptEdit(const std::string& opt, const std::vector<std::string>
 std::string ConfigMusicSource(const std::string& music, const std::string& opt) {
     if (music == "psx" || music == "psp" || music == "pc") return music;
     if (music == "mp3") return "pc";
-    std::size_t at = 0;
-    while (at <= opt.size()) {
-        const std::size_t comma = opt.find(',', at);
-        const std::size_t end = comma == std::string::npos ? opt.size() : comma;
-        if (opt.compare(at, end - at, "psp-music") == 0) return "psp";
-        at = end + 1;
-    }
-    return "psx";
+    bool has_psp_music = false;
+    ForEachComma(opt, [&has_psp_music](std::string_view tok) {
+        if (tok == "psp-music") has_psp_music = true;
+    });
+    return has_psp_music ? "psp" : "psx";
 }
 
 bool ConfigOptValid(const std::string& opt, std::string& why) {
     if (opt.empty() || opt == "none") return true;
     std::vector<std::string> names;
-    size_t at = 0;
-    for (;;) {
-        const size_t end = std::min(opt.find(',', at), opt.size());
-        const std::string name = opt.substr(at, end - at);
+    bool ok = true;
+    ForEachComma(opt, [&](std::string_view tok) {
+        if (!ok) return;
+        const std::string name(tok);
         if (name.empty()) {
             why = "an empty layer name (two commas, or one at an end)";
-            return false;
+            ok = false;
+            return;
         }
         if (name.size() > 23) {   // dat_load.cpp kOptName - 1
             why = "layer \"" + name + "\" is longer than 23 characters";
-            return false;
+            ok = false;
+            return;
         }
         if (name.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-") !=
             std::string::npos) {
             why = "layer \"" + name + "\" has a character other than a letter, digit or -";
-            return false;
+            ok = false;
+            return;
         }
         if (name == "none" || name == "original") {
             why = "\"" + name + "\" in a list; opt=none alone turns every layer off";
-            return false;
+            ok = false;
+            return;
         }
         if (std::find(names.begin(), names.end(), name) != names.end()) {
             why = "layer " + name + " named twice";
-            return false;
+            ok = false;
+            return;
         }
         names.push_back(name);
-        if (end == opt.size()) break;
-        at = end + 1;
-    }
+    });
+    if (!ok) return false;
     if (names.size() > 16) {   // dat_load.cpp kOptMax (8 until the suites' engine half, 2026-10-12)
         why = "more than 16 layers";
         return false;
@@ -1424,13 +1343,9 @@ bool ConfigOptValid(const std::string& opt, std::string& why) {
 
 std::string ConfigOptHosted(const std::string& list, const std::wstring& cache, std::vector<std::string>& dropped) {
     std::string out;
-    size_t at = 0;
-    while (at <= list.size()) {
-        size_t end = list.find(',', at);
-        if (end == std::string::npos) end = list.size();
-        const std::string layer = list.substr(at, end - at);
-        at = end + 1;
-        if (layer.empty()) continue;
+    ForEachComma(list, [&](std::string_view tok) {
+        if (tok.empty()) return;
+        const std::string layer(tok);
         bool refused = false;
         for (const char* part : kHostedRefusesParts) {
             // the recipe's part kind (recipes/psp-layers.toml), then the cache's
@@ -1439,15 +1354,15 @@ std::string ConfigOptHosted(const std::string& list, const std::wstring& cache, 
                 refused = refused || (layer == lp.layer && std::strcmp(lp.part, part) == 0);
             std::wstring wpart;
             for (const char* c = part; *c; ++c) wpart += static_cast<wchar_t>(*c);
-            refused = refused || CacheHasLayerPart(cache, layer.c_str(), wpart.c_str());
+            refused = refused || ConfigCacheHasLayerPart(cache, layer.c_str(), wpart.c_str());
         }
         if (refused) {
             dropped.push_back(layer);
-            continue;
+            return;
         }
         if (!out.empty()) out += ',';
         out += layer;
-    }
+    });
     return out;
 }
 
@@ -1462,24 +1377,24 @@ bool ConfigPspValid(const std::string& psp, std::string& why) {
         if (m.code) known.push_back(m.code);
     std::string items;
     for (const std::string& k : known) items += (items.empty() ? "" : ", ") + k;
-    size_t at = 0;
-    for (;;) {
-        const size_t end = std::min(psp.find(',', at), psp.size());
-        const std::string name = psp.substr(at, end - at);
+    bool ok = true;
+    ForEachComma(psp, [&](std::string_view tok) {
+        if (!ok) return;
+        const std::string name(tok);
         if (std::find(known.begin(), known.end(), name) == known.end()) {
             why = name.empty() ? std::string("an empty item (two commas, or one at an end)")
                                : "\"" + name + "\" is not one of the PSP's changes (" + items + ")";
-            return false;
+            ok = false;
+            return;
         }
         if (std::find(seen.begin(), seen.end(), name) != seen.end()) {
             why = name + " named twice";
-            return false;
+            ok = false;
+            return;
         }
         seen.push_back(name);
-        if (end == psp.size()) break;
-        at = end + 1;
-    }
-    return true;
+    });
+    return ok;
 }
 
 bool ConfigLanguageKnown(const std::string& code) {
@@ -1494,10 +1409,10 @@ bool ConfigLanguageKnown(const std::string& code) {
 // switch, BOF3X_EXEFILE=1, or the hosted build, which runs inside the file -
 // asks the file: then today's test, its presence. With no cache, only a PC
 // folder can start (common/cache_manifest.h InstallAsk).
-static InstallAsk LauncherAsk(const std::wstring& game_dir, bool hosted = false) {
+InstallAsk ConfigLauncherAsk(const std::wstring& game_dir, bool hosted) {
     InstallAsk ask;
     ask.developer = hosted || InstallExeFileSwitch();
-    ask.exe_present = ask.developer && AnyMatch(game_dir + Sep(L"\\BOF3.exe"));
+    ask.exe_present = ask.developer && bof3::os::AnyMatchW(game_dir + JoinSep(L"\\BOF3.exe"));
     ask.no_cache = true;
     return ask;
 }
@@ -1505,22 +1420,22 @@ static InstallAsk LauncherAsk(const std::wstring& game_dir, bool hosted = false)
 // The manifest the kind is read from: `cache`, or with none the cache the
 // environment names (BOF3X_CACHE, else BOF3X_EXEIMAGE), as the engine reads it.
 // A manifest from before install_kind is said once.
-static const CacheManifest& KindManifest(const std::wstring& cache) {
+const CacheManifest& ConfigKindManifest(const std::wstring& cache) {
     std::wstring root = cache;
     for (const wchar_t* name : {L"BOF3X_CACHE", L"BOF3X_EXEIMAGE"}) {
         if (!root.empty()) break;
         ReadEnvW(name, root);
     }
-    const CacheManifest& m = CachedManifest(root);
+    const CacheManifest& m = ConfigCachedManifest(root);
     if (const std::string note = ManifestKindNoteOnce(m); !note.empty())
         std::fprintf(stderr, "bof3x-launcher: %s\n", note.c_str());
     return m;
 }
 
 bool ConfigOriginalAvailable(const std::wstring& game_dir, const std::wstring& cache, bool hosted) {
-    const bool zh_layer = CacheHasLayer(cache, L"loc", "zh-CN");
-    const CacheManifest m = KindManifest(cache);   // a copy: CachedManifest's slot may be read again for another root
-    return InstallChineseText(m, zh_layer, LauncherAsk(game_dir, hosted));
+    const bool zh_layer = ConfigCacheHasLayer(cache, L"loc", "zh-CN");
+    const CacheManifest m = ConfigKindManifest(cache);   // a copy: ConfigCachedManifest's slot may be read again for another root
+    return InstallChineseText(m, zh_layer, ConfigLauncherAsk(game_dir, hosted));
 }
 
 bool ConfigResolveLanguage(const std::wstring& game_dir, Config& cfg, std::string& error, bool hosted, bool* not_held) {
@@ -1567,142 +1482,25 @@ bool ConfigResolveLanguage(const std::wstring& game_dir, Config& cfg, std::strin
     return true;
 }
 
-// ---- Mods and the row above the text (docs/mods.md) ---------------------------
-
-namespace {
-
-// A value of mods.toml's, as tools/mods.py writes it (json.dumps): a quoted
-// string with JSON's escapes (including UTF-16 surrogate pairs). Empty when it is not one.
-std::string TomlString(const std::string& v, size_t& at) {
-    std::string out;
-    if (at >= v.size() || v[at] != '"') return out;
-    auto append_cp = [&out](std::uint32_t cp) {
-        if (cp <= 0x7Fu) {
-            out += static_cast<char>(cp);
-        } else if (cp <= 0x7FFu) {
-            out += static_cast<char>(0xC0u | (cp >> 6));
-            out += static_cast<char>(0x80u | (cp & 0x3Fu));
-        } else if (cp <= 0xFFFFu) {
-            out += static_cast<char>(0xE0u | (cp >> 12));
-            out += static_cast<char>(0x80u | ((cp >> 6) & 0x3Fu));
-            out += static_cast<char>(0x80u | (cp & 0x3Fu));
-        } else if (cp <= 0x10FFFFu) {
-            out += static_cast<char>(0xF0u | (cp >> 18));
-            out += static_cast<char>(0x80u | ((cp >> 12) & 0x3Fu));
-            out += static_cast<char>(0x80u | ((cp >> 6) & 0x3Fu));
-            out += static_cast<char>(0x80u | (cp & 0x3Fu));
-        }
-    };
-    auto hex4 = [&v](size_t pos, std::uint32_t* val) {
-        if (pos + 4 > v.size()) return false;
-        std::uint32_t x = 0;
-        for (size_t i = 0; i < 4; ++i) {
-            const char c = v[pos + i];
-            x <<= 4;
-            if (c >= '0' && c <= '9') x |= static_cast<std::uint32_t>(c - '0');
-            else if (c >= 'a' && c <= 'f') x |= static_cast<std::uint32_t>(c - 'a' + 10);
-            else if (c >= 'A' && c <= 'F') x |= static_cast<std::uint32_t>(c - 'A' + 10);
-            else return false;
-        }
-        *val = x;
-        return true;
-    };
-    for (++at; at < v.size() && v[at] != '"'; ++at) {
-        if (v[at] != '\\' || at + 1 >= v.size()) {
-            out += v[at];
-            continue;
-        }
-        const char e = v[++at];
-        if (e == 'n') out += '\n';
-        else if (e == 't') out += '\t';
-        else if (e == 'r') out += '\r';
-        else if (e == 'u') {
-            std::uint32_t u1 = 0;
-            if (hex4(at + 1, &u1)) {
-                at += 4;
-                if (u1 >= 0xD800u && u1 <= 0xDBFFu && at + 6 < v.size() && v[at + 1] == '\\' && v[at + 2] == 'u') {
-                    std::uint32_t u2 = 0;
-                    if (hex4(at + 3, &u2) && u2 >= 0xDC00u && u2 <= 0xDFFFu) {
-                        at += 6;
-                        append_cp(0x10000u + (((u1 - 0xD800u) << 10) | (u2 - 0xDC00u)));
-                        continue;
-                    }
-                }
-                append_cp((u1 >= 0xD800u && u1 <= 0xDFFFu) ? 0xFFFDu : u1);
-            } else {
-                out += e;
-            }
-        } else {
-            out += e;   // \" \\ \/
-        }
-    }
-    if (at < v.size()) ++at;   // the closing quote
-    return out;
-}
-
-bool IsTag(const std::string& s) {
-    for (const LanguageInfo& lang : kLanguages)
-        if (s == lang.code) return true;
-    return false;
-}
-
-std::wstring Wide(const std::string& s) { return ConfigFromUtf8(s); }
-
-}  // namespace
-
-std::vector<ModInfo> ConfigModsInstalled(const std::wstring& home) {
-    std::vector<ModInfo> out;
-    std::string text;
-    if (home.empty() || !ReadWhole(home + Sep(L"\\mods.toml"), text)) return out;
-    for (const std::string& raw : SplitLines(text)) {
-        const std::string line = Trim(raw);
-        if (line == "[[mod]]") {
-            out.emplace_back();
-            continue;
-        }
-        const size_t eq = line.find('=');
-        if (out.empty() || line.empty() || line[0] == '#' || eq == std::string::npos) continue;
-        const std::string key = Trim(line.substr(0, eq)), value = Trim(line.substr(eq + 1));
-        ModInfo& m = out.back();
-        size_t at = 0;
-        if ((key == "requires" || key == "needs") && !value.empty() && value[0] == '[') {
-            std::vector<std::string>& list = key == "requires" ? m.required : m.needs;
-            at = 1;
-            while (at < value.size()) {
-                while (at < value.size() && (value[at] == ' ' || value[at] == ',')) ++at;
-                if (at >= value.size() || value[at] != '"') break;
-                list.push_back(TomlString(value, at));
-            }
-            continue;
-        }
-        const std::string v = TomlString(value, at);
-        if (key == "id") m.id = v;
-        else if (key == "name") m.name = v;
-        else if (key == "version") m.version = v;
-        else if (key == "kind") m.kind = v;
-        else if (key == "base") m.base = v;
-    }
-    out.erase(std::remove_if(out.begin(), out.end(), [](const ModInfo& m) { return m.id.empty(); }), out.end());
-    return out;
-}
+// ---- Shared list, behaviour, and code-name helpers ----------------------------
 
 bool ConfigListHas(const std::string& list, const std::string& name) {
-    for (size_t at = 0; at <= list.size();) {
-        const size_t end = std::min(list.find(',', at), list.size());
-        if (Trim(list.substr(at, end - at)) == name) return true;
-        at = end + 1;
-    }
-    return false;
+    bool found = false;
+    ForEachComma(list, [&](std::string_view tok) {
+        if (TrimView(tok) == name) found = true;
+    });
+    return found;
 }
 
 std::string ConfigListSet(const std::string& list, const std::string& name, bool on) {
     std::string out;
-    for (size_t at = 0; at <= list.size();) {
-        const size_t end = std::min(list.find(',', at), list.size());
-        const std::string item = Trim(list.substr(at, end - at));
-        if (!item.empty() && item != name) out += (out.empty() ? "" : ",") + item;
-        at = end + 1;
-    }
+    ForEachComma(list, [&](std::string_view tok) {
+        const std::string_view item = TrimView(tok);
+        if (!item.empty() && item != name) {
+            if (!out.empty()) out += ',';
+            out.append(item);
+        }
+    });
     if (on && !name.empty()) out += (out.empty() ? "" : ",") + name;
     return out;
 }
@@ -1723,14 +1521,16 @@ std::vector<std::string> ConfigBehavioursMissing(const std::vector<std::string>&
 
 bool ConfigListTurnsOff(const std::string& list, const std::string& name) {
     bool listed = false;
-    for (size_t at = 0; at <= list.size();) {
-        const size_t end = std::min(list.find_first_of(", ", at), list.size());
-        const std::string item = list.substr(at, end - at);
-        at = end + 1;
-        if (item == "-" + name) return false;   // an exclusion wins wherever it stands
+    bool excluded = false;
+    ForEachToken(list, ", ", [&](std::string_view item) {
+        if (excluded) return;
+        if (item.size() == name.size() + 1 && item[0] == '-' && item.substr(1) == name) {
+            excluded = true;  // an exclusion wins wherever it stands
+            return;
+        }
         if (item == "*" || item == name) listed = true;
-    }
-    return listed;
+    });
+    return !excluded && listed;
 }
 
 bool ConfigBehaviourOn(const std::string& on, const std::string& off, const std::string& name) {
@@ -1740,466 +1540,21 @@ bool ConfigBehaviourOn(const std::string& on, const std::string& off, const std:
 std::string ConfigBehaviourEdit(const std::string& on, const std::string& name, bool want) {
     if (name.empty() || ConfigListTurnsOff(on, name) == want) return on;
     std::string out;
-    for (size_t at = 0; at <= on.size();) {   // the game's separators: ',' and ' ' (behaviour.cpp NextToken)
-        const size_t end = std::min(on.find_first_of(", ", at), on.size());
-        const std::string item = on.substr(at, end - at);
-        at = end + 1;
-        if (item.empty() || item == name || item == "-" + name) continue;
-        out += (out.empty() ? "" : ",") + item;
-    }
-    const bool now = ConfigListTurnsOff(out, name);   // a `*` turns it on
+    ForEachToken(on, ", ", [&](std::string_view item) {  // the game's separators: ',' and ' ' (behaviour.cpp NextToken)
+        if (item.empty() || item == name ||
+            (item.size() == name.size() + 1 && item[0] == '-' && item.substr(1) == name))
+            return;
+        if (!out.empty()) out += ',';
+        out.append(item);
+    });
+    const bool now = ConfigListTurnsOff(out, name);  // a `*` turns it on
     if (want && !now) out += (out.empty() ? "" : ",") + name;
     else if (!want && now) out += ",-" + name;
     return out;
 }
 
-int ConfigSoloChampionIndex(const std::string& id) {
-    for (size_t i = 0; i < std::size(kSoloChampions); ++i)
-        if (id == kSoloChampions[i].id) return static_cast<int>(i);
-    return -1;
-}
-
-SoloState ConfigSoloState(const Config& cfg, bool mode_ticked, const std::vector<std::string>* known) {
-    SoloState s;
-    s.mode = ConfigListTurnsOff(cfg.on, kSoloBehaviour);
-    s.if_present = ConfigListTurnsOff(cfg.on, kSoloIfPresentBehaviour);
-    const std::vector<std::string> release = known ? std::vector<std::string>() : ConfigBehavioursKnown();
-    const std::vector<std::string>& have = known ? *known : release;
-    if (!ConfigBehavioursMissing({kSoloBehaviour, kSoloIfPresentBehaviour}, have).empty()) {
-        s.why = L"This version of the game does not have the solo character rule.";
-    } else if (ConfigListTurnsOff(cfg.off, kSoloBehaviour)) {
-        s.why = L"off= in bof3x.ini turns off SoloCharacter. The rule stays off.";
-    } else {
-        s.mode_enabled = true;
-        s.choices_enabled = mode_ticked;
-        s.if_present_enabled = mode_ticked && !ConfigListTurnsOff(cfg.off, kSoloIfPresentBehaviour);
-        if (!mode_ticked)
-            s.why = L"Gray: turn on the solo character rule to change these settings.";
-        else if (!s.if_present_enabled)
-            s.why = L"off= in bof3x.ini turns off SoloChampionIfPresent. That setting stays off.";
-    }
-    return s;
-}
-
-bool ConfigSourcesHaveUsPlayStation(const std::vector<std::string>& sources) {
-    for (const std::string& b : sources)
-        if (b == "psx-us") return true;
-    return false;
-}
-
-AchievementsState ConfigAchievementsState(const std::vector<std::string>& sources, bool recomp_session,
-                                          AchievementsClients clients) {
-    AchievementsState s;
-    if (!clients.retro)
-        s.retro_why = L"This version of the launcher cannot connect to RetroAchievements yet.";
-    else if (!ConfigSourcesHaveUsPlayStation(sources))
-        s.retro_why = L"RetroAchievements needs the USA PlayStation disc. Add the USA PlayStation disc on the "
-                      L"Sources page (Data, Sources), then build the install again.";
-    else
-        s.retro_enabled = true;
-    if (!clients.recomp)
-        s.recomp_why = L"This version of the launcher cannot connect to Recomp Achievements yet.";
-    else if (!recomp_session)
-        s.recomp_why = L"Recomp Achievements needs RecompLauncher. Start the game from RecompLauncher.";
-    else
-        s.recomp_enabled = true;
-    return s;
-}
-
-std::string ConfigRetroHash(const Config& cfg, std::wstring* why) {
-    const CacheManifest m = KindManifest(ConfigCacheRoot(cfg));   // a copy, as ConfigOriginalAvailable's
-    if (!m.ra_hash.empty()) return m.ra_hash;
-    if (why)
-        *why = L"RetroAchievements needs the fingerprint of the USA PlayStation disc. This install was built before "
-               L"the launcher kept it. Build the install again (Data, Sources).";
-    return std::string();
-}
-
-AchievementsState ConfigAchievementsState(const Config& cfg) {
-    const CacheManifest m = KindManifest(ConfigCacheRoot(cfg));   // a copy, as ConfigOriginalAvailable's
-    return ConfigAchievementsState(m.sources, bof3::os::GetEnvW(L"RL_SESSION", nullptr, 0) > 0);
-}
-
-Achievements ConfigAchievementsEffective(const Config& cfg, bool recomp_session, AchievementsClients clients) {
-    if (cfg.achievements_chosen) return cfg.achievements;
-    return recomp_session && clients.recomp ? Achievements::kRecomp : Achievements::kNone;
-}
-
-bool ConfigRankedUsable(const Config& cfg, bool recomp_session, AchievementsClients clients) {
-    // Recomp Achievements can be used exactly when ConfigAchievementsState says
-    // so: its client is in the release and RecompLauncher started the launcher.
-    return cfg.ranked && clients.recomp && recomp_session &&
-           AchievementsHaveRecomp(ConfigAchievementsEffective(cfg, recomp_session, clients));
-}
-
 std::vector<std::string> ConfigCodeNamesKnown() {
     return std::vector<std::string>(bof3::code_names::kNames, bof3::code_names::kNames + bof3::code_names::kCount);
-}
-
-namespace {
-// Whether the container at `path` has a chunk of `kind` and `tag`, walking the
-// 16-byte headers as the engine's start-up check does (dat_cache.cpp
-// CountByWin32; docs/DAT_CONTAINER.md): kind at +0, tag at +4, the payload's
-// size at +8, the next header after the payload. False when the file cannot
-// be opened or its headers do not end exactly at its end.
-bool DatHasChunk(const std::wstring& path, int kind, std::uint32_t tag) {
-    const bof3::os::InFile f = bof3::os::InOpenW(path, true);
-    if (f == bof3::os::kNoInFile) return false;
-    std::uint64_t size_bytes = 0;
-    bool found = false;
-    if (bof3::os::InSize(f, &size_bytes)) {
-        const std::int64_t size = static_cast<std::int64_t>(size_bytes);
-        long long off = 0;
-        for (int n = 0; n < 4096 && off < size; ++n) {
-            unsigned char h[16];
-            std::uint32_t got = 0;
-            if (off + 16 > size || !bof3::os::InSeek(f, static_cast<std::uint64_t>(off)) ||
-                !bof3::os::InRead(f, h, 16, &got) || got != 16)
-                break;
-            const std::int8_t k = static_cast<std::int8_t>(h[0]);
-            const std::uint32_t t = h[4] | h[5] << 8 | h[6] << 16 | static_cast<std::uint32_t>(h[7]) << 24;
-            const std::int32_t len =
-                static_cast<std::int32_t>(h[8] | h[9] << 8 | h[10] << 16 | static_cast<std::uint32_t>(h[11]) << 24);
-            if (len < 0) break;
-            if (k == kind && t == tag && len > 0) found = true;
-            off += 16 + static_cast<long long>(len);
-            if (off == size) {
-                bof3::os::InClose(f);
-                return found;
-            }
-        }
-    }
-    bof3::os::InClose(f);
-    return false;
-}
-}  // namespace
-
-bool ConfigLayerHasNameGrid(const std::wstring& game_dir, const std::string& language, const std::wstring& cache) {
-    if (language.empty() || language == kLanguageOriginal) return false;
-    std::wstring tag;
-    for (char c : language) tag += static_cast<wchar_t>(c);
-    // DIV-0089's precedence (dat_cache::PickOverlay): a cache that has the
-    // layer is the one read, whole - its FIRST.DAT or none.
-    if (CacheHasLayer(cache, L"loc", language.c_str()))
-        return DatHasChunk(cache + Sep(L"\\loc\\") + tag + Sep(L"\\dat\\FIRST.DAT"), 22, 0);
-    return DatHasChunk(game_dir + Sep(L"\\DAT\\") + tag + L".FIRST.DAT", 22, 0);
-}
-
-NewGameState ConfigNewGameState(const Config& cfg, const std::string& language, bool has_grid,
-                                const std::string& preset_off, const std::vector<std::string>* known) {
-    NewGameState s;
-    const std::vector<std::string> release = known ? std::vector<std::string>() : ConfigCodeNamesKnown();
-    const std::vector<std::string>& have = known ? *known : release;
-    const auto knows = [&have](const char* name) { return std::find(have.begin(), have.end(), name) != have.end(); };
-
-    s.name_entry = true;
-    bool name_known = true, name_preset = false;
-    for (const char* name : kNameEntryCodes) {
-        s.name_entry = s.name_entry && !ConfigListTurnsOff(cfg.off, name);
-        name_known = name_known && knows(name);
-        name_preset = name_preset || ConfigListTurnsOff(preset_off, name);
-    }
-    if (!name_known) {
-        s.name_entry_why = L"This version of the game does not have the name entry screen.";
-    } else if (name_preset) {
-        s.name_entry_why = L"The preset (Settings, Preset) turns off the name entry screen when the game starts.";
-    } else if (!has_grid) {
-        if (language.empty() || language == kLanguageOriginal) {
-            s.name_entry_why = L"The Chinese (PC script) text has no name entry screen. No copy of the game has its "
-                               L"letters.";
-        } else {
-            const wchar_t* label = nullptr;
-            for (const LanguageInfo& l : kLanguages)
-                if (language == l.code) label = l.label;
-            const std::wstring name = label ? std::wstring(label) : ConfigFromUtf8(language);
-            s.name_entry_why = L"The files of this install for " + name +
-                               L" do not have the name entry screen. The importer adds it only from a copy of the "
-                               L"game that has it (Data, Sources).";
-        }
-    } else {
-        s.name_entry_enabled = true;
-    }
-
-    s.options = !ConfigListTurnsOff(cfg.off, kNewGameOptionsCode);
-    if (!knows(kNewGameOptionsCode))
-        s.options_why = L"This version of the game does not have the options screen at New Game.";
-    else if (ConfigListTurnsOff(preset_off, kNewGameOptionsCode))
-        s.options_why = L"The preset (Settings, Preset) turns off the options screen at New Game when the game starts.";
-    else
-        s.options_enabled = true;
-    return s;
-}
-
-std::string ConfigNewGameOffEdit(const std::string& off, int name_entry, int options) {
-    std::string out = off;
-    // ConfigBehaviourEdit's `want` is "the list turns it on": here, off= turns
-    // the change off, so a cleared box (0) wants the name listed.
-    if (name_entry >= 0)
-        for (const char* name : kNameEntryCodes) out = ConfigBehaviourEdit(out, name, name_entry == 0);
-    if (options >= 0) out = ConfigBehaviourEdit(out, kNewGameOptionsCode, options == 0);
-    return out;
-}
-
-std::string ConfigModOn(const std::vector<ModAsk>& asks, const std::string& playable, const std::string& on,
-                        const std::string& off, std::vector<std::string>& said) {
-    std::string out = on;
-    for (const ModAsk& a : asks) {
-        bool handed = !a.layers.empty();
-        for (const std::string& layer : a.layers) handed = handed && ConfigListHas(playable, layer);
-        if (!handed) continue;   // its layers did not reach the game: nor do its behaviours
-        std::string cut;
-        for (const std::string& n : a.needs) {
-            if (ConfigListTurnsOff(off, n)) {
-                cut += (cut.empty() ? "" : ", ") + n;
-                continue;
-            }
-            said.push_back("the mod " + a.id + " (" + a.name + ") turns on the behavior " + n);
-            if (!ConfigListHas(out, n)) out += (out.empty() ? "" : ",") + n;
-        }
-        if (!cut.empty())
-            said.push_back("the mod " + a.id + " (" + a.name + ") is not complete: off= turns off " + cut +
-                           ", which it needs. Its data is on");
-    }
-    return out;
-}
-
-bool ConfigModTextOnly(const std::string& kind, const std::string& id, bool needs_any, const std::wstring& cache) {
-    if (kind == "reading-row") return true;
-    if (kind != "disc-patch" || needs_any) return false;
-    const std::string first = "mod-" + id;
-    return !CacheHasLayerPart(cache, first.c_str(), L"dat") && !CacheHasLayerPart(cache, first.c_str(), L"exe");
-}
-
-std::string ConfigModLayers(const std::wstring& home, const std::wstring& cache, const std::string& wanted,
-                            const std::string& language, const std::string& mods_off, std::vector<ModAsk>* asks,
-                            const std::vector<std::string>* known, bool ranked) {
-    const std::vector<std::string> release = known ? std::vector<std::string>() : ConfigBehavioursKnown();
-    const std::vector<std::string>& have = known ? *known : release;
-    std::string out = wanted;
-    size_t count = 0;
-    for (size_t at = 0; !out.empty() && at <= out.size(); ++count) {
-        const size_t end = std::min(out.find(',', at), out.size());
-        at = end + 1;
-    }
-    for (const ModInfo& m : ConfigModsInstalled(home)) {
-        const bool patch = m.kind == "disc-patch";
-        if (m.kind != "table-edit" && !patch) continue;
-        if (ConfigListHas(mods_off, m.id)) continue;   // the player's box is not ticked
-        if (ranked && !ConfigModTextOnly(m.kind, m.id, !m.needs.empty(), cache)) {
-            std::fprintf(stderr, "bof3x-launcher: the mod %s changes more than text; ranked=1 leaves it off\n",
-                         m.id.c_str());
-            continue;
-        }
-        // a behaviour this release does not have: the mod is never handed over, not even its data
-        if (const std::vector<std::string> lack = ConfigBehavioursMissing(m.needs, have); !lack.empty()) {
-            std::string names;
-            for (const std::string& n : lack) names += (names.empty() ? "" : ", ") + n;
-            std::fprintf(stderr, "bof3x-launcher: the mod %s needs behaviors that this release does not have (%s); "
-                         "left off\n", m.id.c_str(), names.c_str());
-            continue;
-        }
-        const std::string first = "mod-" + m.id;
-        std::vector<std::string> layers;
-        if (patch) {
-            // its text is one language's, the disc's the patch was made for
-            const std::string tag = m.required.size() == 1 && IsTag(m.required[0]) ? m.required[0] : std::string();
-            if (tag.empty()) {
-                std::fprintf(stderr, "bof3x-launcher: the mod %s does not name the one language of its text; left "
-                             "off\n", m.id.c_str());
-                continue;
-            }
-            // its text layer for the language played: its own, or one its lines were carried over to
-            // (docs/disc-patch-round.md 11: mod-<id>-en-150, built where the install holds that text)
-            const std::string second = first + "-" + (language.empty() ? tag : language);
-            if (language != tag && (!IsTag(language) || !CacheHasLayerPart(cache, second.c_str(), L"dat"))) {
-                std::fprintf(stderr, "bof3x-launcher: the mod %s is for %s text, not the language played (%s); left "
-                             "off\n", m.id.c_str(), tag.c_str(), language.empty() ? kLanguageOriginal : language.c_str());
-                continue;
-            }
-            if (CacheHasLayerPart(cache, first.c_str(), L"dat") || CacheHasLayerPart(cache, first.c_str(), L"exe"))
-                layers.push_back(first);
-            if (CacheHasLayerPart(cache, second.c_str(), L"dat")) layers.push_back(second);
-        } else if (CacheHasLayerPart(cache, first.c_str(), L"exe")) {
-            layers.push_back(first);
-        }
-        if (layers.empty()) {
-            std::fprintf(stderr, "bof3x-launcher: the mod %s is in the list but it is not built (layer %s); "
-                         "left off. Build it on the Mods tab.\n", m.id.c_str(), first.c_str());
-            continue;
-        }
-        std::vector<std::string> add;
-        for (const std::string& layer : layers)
-            if (!ConfigListHas(out, layer)) add.push_back(layer);   // opt= names it already: once is enough
-        if (count + add.size() > 16) {   // dat_load.cpp kOptMax; a mod's layers go together
-            std::fprintf(stderr, "bof3x-launcher: the game takes 16 layers at most and %d are named already; the "
-                         "mod %s is left off\n", static_cast<int>(count), m.id.c_str());
-            continue;
-        }
-        for (const std::string& layer : add) {
-            out += (out.empty() ? "" : ",") + layer;
-            ++count;
-        }
-        if (asks) asks->push_back({m.id, m.name, layers, m.needs});
-    }
-    return out;
-}
-
-std::string ConfigModHosted(const std::string& list, std::vector<std::string>& dropped) {
-    std::string out;
-    const std::vector<std::string> first = dropped;
-    for (size_t at = 0; at <= list.size();) {
-        const size_t end = std::min(list.find(',', at), list.size());
-        const std::string layer = list.substr(at, end - at);
-        at = end + 1;
-        if (layer.empty()) continue;
-        bool orphan = false;
-        for (const std::string& d : first)
-            orphan = orphan || (d.compare(0, 4, "mod-") == 0 && layer.size() > d.size() + 1 &&
-                                layer.compare(0, d.size() + 1, d + "-") == 0 && IsTag(layer.substr(d.size() + 1)));
-        if (orphan) {
-            dropped.push_back(layer);
-            continue;
-        }
-        out += (out.empty() ? "" : ",") + layer;
-    }
-    return out;
-}
-
-std::string ConfigRubyKey(const std::string& value) {
-    std::string k;
-    for (char c : value) k += (c >= 'A' && c <= 'Z') ? static_cast<char>(c - 'A' + 'a') : c;
-    if (k == "none") return k;
-    // f1..f12 exactly as input_script.cpp's key names spell them: no leading zero, no sign
-    static const char* const kNames[] = {"f1", "f2", "f3", "f4", "f5", "f6", "f7", "f8", "f9", "f10", "f11", "f12"};
-    for (const char* n : kNames)
-        if (k == n) return k;
-    return std::string();
-}
-
-void ConfigRubyUiDefault(Config& cfg, const std::wstring& home) {
-    if (cfg.ruby_ui_named) return;
-    for (const ModInfo& m : ConfigModsInstalled(home))
-        if (m.kind == "reading-row") {
-            cfg.ruby_ui = true;
-            return;
-        }
-}
-
-bool ConfigCacheHasSecondRows(const std::wstring& cache) {
-    if (cache.empty()) return false;
-    for (const LanguageInfo& over : kLanguages)
-        for (const LanguageInfo& main : kLanguages) {
-            if (&over == &main) continue;
-            const std::string layer = std::string("ruby-") + over.code + "-" + main.code;
-            if (bof3::os::IsDirectoryW(cache + Sep(L"\\opt\\") + ConfigFromUtf8(layer))) return true;
-        }
-    return false;
-}
-
-void ConfigSecondRowsDefault(Config& cfg, const std::wstring& cache) {
-    if (cfg.second_rows_named) return;
-    cfg.second_rows = ConfigCacheHasSecondRows(cache);
-}
-
-std::vector<std::string> ConfigSourcesTextLanguages(const std::vector<std::string>& builds) {
-    std::vector<std::string> out;
-    for (const std::string& b : builds)
-        for (const suites_gen::BuildInfo& info : suites_gen::kBuilds) {
-            if (b != info.id || info.role == suites_gen::Role::kPc || !ConfigLanguageKnown(info.tag) ||
-                std::string_view(info.tag) == kLanguageOriginal)
-                continue;
-            if (std::find(out.begin(), out.end(), info.tag) == out.end()) out.push_back(info.tag);
-        }
-    return out;
-}
-
-std::string ConfigRubyLayer(const std::string& ruby, const std::string& language) {
-    if (ruby.empty() || language.empty() || language == kLanguageOriginal) return std::string();
-    return "ruby-" + ruby + "-" + language;
-}
-
-std::vector<RubyChoice> ConfigRubyChoices(const std::wstring& game_dir, const std::string& language,
-                                          const std::wstring& cache, const std::wstring& music,
-                                          const std::wstring& home) {
-    std::vector<RubyChoice> out;
-    out.push_back({std::string(), L"None", std::wstring()});
-    const bool chinese = language.empty() || language == kLanguageOriginal;
-    const std::vector<std::string> held = ConfigLanguagesAvailable(game_dir, cache);
-    auto built = [&](const std::string& id) {
-        const std::string layer = ConfigRubyLayer(id, language);
-        return !layer.empty() && ConfigOptInstalled(game_dir, layer.c_str(), cache, music);
-    };
-    for (const ModInfo& m : ConfigModsInstalled(home)) {
-        if (m.kind != "reading-row") continue;
-        RubyChoice c{m.id, Wide(m.name) + L" (mod " + Wide(m.version) + L")", std::wstring()};
-        std::string lack;
-        for (const std::string& t : m.required)
-            if (std::find(held.begin(), held.end(), t) == held.end()) lack += (lack.empty() ? "" : ", ") + t;
-        if (!lack.empty()) c.why = L"needs " + Wide(lack) + L" text: add that disc on Data, Sources";
-        else if (chinese || m.base != language) c.why = L"only with " + Wide(m.base) + L" text: select that language";
-        else if (!built(m.id)) c.why = L"not built: build the install on Data, Sources";
-        out.push_back(c);
-    }
-    for (const std::string& tag : held) {
-        if (tag == language) continue;
-        RubyChoice c{tag, std::wstring(), std::wstring()};
-        for (const LanguageInfo& lang : kLanguages)
-            if (tag == lang.code) c.label = lang.label;
-        if (chinese) c.why = L"not with Chinese text: select a different language";
-        // DIV-0156 as amended 2026-12-14: built only when the player asks, by the
-        // Sources page's box "Build second-language rows" (second_rows=)
-        else if (!built(tag)) c.why = L"not built: select the second-language rows on Data, Sources, then build";
-        out.push_back(c);
-    }
-    // Any other ruby-<x>-<language> layer there is (a layer of a release newer
-    // than this launcher, or one built by hand): offered under its own name.
-    if (!chinese) {
-        const std::string suffix = "-" + language;
-        std::vector<std::string> found;
-        const std::wstring patterns[] = {cache.empty() ? std::wstring() : cache + Sep(L"\\opt\\ruby-*"),
-                                         game_dir + Sep(L"\\DAT\\ruby-*.DAT")};
-        for (const std::wstring& pattern : patterns) {
-            if (pattern.empty()) continue;
-            for (const bof3::os::MatchW& m : bof3::os::MatchesW(pattern)) {
-                std::string name = ConfigToUtf8(m.name);
-                if (!m.directory) name = name.substr(0, name.find('.'));
-                if (name.size() > 5 + suffix.size() && name.compare(name.size() - suffix.size(), suffix.size(), suffix) == 0)
-                    found.push_back(name.substr(5, name.size() - 5 - suffix.size()));
-            }
-        }
-        std::sort(found.begin(), found.end());
-        found.erase(std::unique(found.begin(), found.end()), found.end());
-        for (const std::string& id : found) {
-            if (std::any_of(out.begin(), out.end(), [&](const RubyChoice& c) { return c.id == id; }) || !built(id))
-                continue;
-            out.push_back({id, Wide(id) + L" (layer " + Wide(ConfigRubyLayer(id, language)) + L")", std::wstring()});
-        }
-    }
-    return out;
-}
-
-std::string ConfigRubyPlayable(const std::wstring& game_dir, const std::string& ruby, const std::string& language,
-                               const std::wstring& cache, const std::wstring& music) {
-    if (ruby.empty()) return std::string();
-    if (ruby.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-") != std::string::npos ||
-        ruby.front() == '-' || ruby.back() == '-') {
-        std::fprintf(stderr, "bof3x-launcher: bof3x.ini's ruby=%s is not a mod's id or a language tag; no row above "
-                     "the text\n", ruby.c_str());
-        return std::string();
-    }
-    const std::string layer = ConfigRubyLayer(ruby, language);
-    if (layer.empty()) {
-        std::fprintf(stderr, "bof3x-launcher: bof3x.ini asks for a row above the text (ruby=%s), but the Chinese "
-                     "text is played; no row above it\n", ruby.c_str());
-        return std::string();
-    }
-    if (layer.size() > 23 || !ConfigOptInstalled(game_dir, layer.c_str(), cache, music)) {   // dat_load.cpp kOptName - 1
-        std::fprintf(stderr, "bof3x-launcher: bof3x.ini asks for the row above the text ruby=%s, but layer %s is not "
-                     "there%s; playing without one\n", ruby.c_str(), layer.c_str(),
-                     IsTag(ruby) ? " (the second-language layer is not built)" : " (no such mod built for this language)");
-        return std::string();
-    }
-    return layer;
 }
 
 bool ConfigLanguageDefaulted(const Config& cfg) {
@@ -2217,416 +1572,6 @@ bool ConfigCheckEnvironmentLanguage(std::string& error) {
     return true;
 }
 
-// ---- The presets (config.h; docs/launcher-settings.md "preset=") ---------------
-
-const PresetInfo* PresetNamed(std::string_view name) {
-    for (const PresetInfo& p : kPresets)
-        if (name == p.name) return &p;
-    return nullptr;
-}
-
-const PresetInfo& PresetOf(Preset preset) {
-    for (const PresetInfo& p : kPresets)
-        if (p.id == preset) return p;
-    return kPresets[0];   // unreachable: kPresets holds every Preset
-}
-
-const char* PresetActionName(PresetAction action) {
-    switch (action) {
-    case PresetAction::kNone: return "none";
-    case PresetAction::kOff: return "off";
-    case PresetAction::kSkippedLanguage: return "skipped-language";
-    case PresetAction::kLangGoverned: return "lang-governed";
-    case PresetAction::kCannot: return "cannot";
-    case PresetAction::kAlsoAvailable: return "also-available";
-    case PresetAction::kNever: return "never";
-    case PresetAction::kAlreadyOff: return "already-off";
-    case PresetAction::kInactive: return "inactive";
-    }
-    return "none";
-}
-
-std::uint8_t PresetLanguageBit(std::string_view language) {
-    if (language.empty() || language == kLanguageOriginal) return ledger::kLangOriginal;
-    constexpr std::pair<std::string_view, std::uint8_t> kBits[] = {
-        {"en-US", ledger::kLangEnUs}, {"en-150", ledger::kLangEn150}, {"fr-FR", ledger::kLangFrFr},
-        {"de-DE", ledger::kLangDeDe}, {"ja-JP", ledger::kLangJaJp}};
-    static_assert(std::size(kBits) == std::size(kLanguages), "a language without its Languages: bit");
-    for (const auto& [tag, bit] : kBits)
-        if (language == tag) return bit;
-    return 0;
-}
-
-namespace {
-
-// The preset's own wish, before the entry's fields say whether it can have it
-// (tools/ledger_registry.py wants_off, wants_on).
-bool PresetWantsOff(Preset preset, const ledger::Entry& e) {
-    switch (preset) {
-    case Preset::kRecommended: return false;
-    case Preset::kShipped: return true;
-    case Preset::kRepaired: return e.tier == ledger::Tier::Sensible || e.tier == ledger::Tier::Extension;
-    case Preset::kPlayStation:
-        // the owner's call of 2026-10-28: Toward none is a generic repair, tied
-        // to no release, and stays; an entry naming a release and not psx goes
-        return e.toward != 0 && (e.toward & ledger::kTowardPsx) == 0;
-    case Preset::kPsp:
-        // the owner's call of 2026-11-23: PlayStation's rule with the PSP's
-        // name - Toward none stays; an entry naming a release and not psp goes
-        return e.toward != 0 && (e.toward & ledger::kTowardPsp) == 0;
-    }
-    return false;
-}
-
-bool PresetWantsOn(Preset preset, const ledger::Entry& e) {
-    if (preset == Preset::kRepaired) return e.tier == ledger::Tier::Intent || e.tier == ledger::Tier::Forced;
-    if (preset == Preset::kPlayStation) return (e.toward & ledger::kTowardPsx) != 0;
-    if (preset == Preset::kPsp) return (e.toward & ledger::kTowardPsp) != 0;
-    return false;
-}
-
-bool IsDir(const std::wstring& d) { return bof3::os::IsDirectoryW(d); }
-
-// Why this install cannot take an ini: value, or empty when it can. The Music
-// box's own test (src/launcher/ui/page_music.cpp; config_dialog.cpp MusicRefresh's until stage P6) for music=; any other key
-// can be set on any install.
-std::string IniNotHere(const std::wstring& game_dir, const Config& cfg, const std::string& key,
-                       const std::string& value) {
-    if (key != "music") return std::string();
-    const std::wstring cache = ConfigCacheRoot(cfg), data = ConfigCacheDataRoot(cfg);
-    const bool psp_base = ManifestPspBase(CachedManifest(cache));
-    const bool songs = !cache.empty() && IsDir(cache + Sep(L"\\base\\bgm"));
-    if ((value == "pc" || value == "mp3") && !AnyMatch(game_dir + Sep(L"\\BGM\\*.DAT")))
-        return "no BGM\\ folder with the PC's MP3 music in the game folder";
-    if (value == "psx" && !(songs && !psp_base)) return "the cache has no PlayStation music";
-    if (value == "psp" && !(psp_base ? songs : ConfigOptInstalled(game_dir, "psp-music", data, cache)))
-        return "the cache has no PSP music";
-    return std::string();
-}
-
-// Why this install cannot take an env: value, or empty when it can: the two
-// that stop a disc-built install, whose DAT\ is not the PC's and whose .data
-// has gaps (DIV-0089, DIV-0101), and the developer's switch to read BOF3.exe.
-// BOF3X_EXEIMAGE_STRICT=1 refuses every gap, the accepted ones too; the
-// engine's default (unset) refuses only a gap that
-// recipes/exe-gaps-accepted.tsv does not answer, and =0 refuses none, so only
-// =1 is kept from a disc-built image. Each asks its own question of the
-// install's kind (common/cache_manifest.h, docs/exe-retire-round.md X1):
-// the cache's record, not BOF3.exe. BOF3X_EXEFILE=1 is the developer's
-// switch (docs/exe-retire-round.md, X2): a player's start reads no BOF3.exe,
-// so a preset never sets it; the environment's is kept (ConfigPresetPlan).
-std::string EnvNotHere(const std::wstring& game_dir, const Config& cfg, const std::string& name,
-                       const std::string& value) {
-    const CacheManifest m = KindManifest(ConfigCacheRoot(cfg));   // a copy, as ConfigOriginalAvailable's
-    const InstallAsk ask = LauncherAsk(game_dir);
-    if (name == "BOF3X_CACHE_DATA" && value == "0" && !InstallPcDat(m, ask))
-        return "a disc-built install has no PC DAT folder to read in place of the cache";
-    if (name == "BOF3X_EXEIMAGE_STRICT" && value != "0" && !InstallImageWhole(m, ask))
-        return "a disc-built install has gaps in its .data, and this value stops the game at all "
-               "gaps, also at the gaps that this release accepts";
-    if (name == "BOF3X_EXEFILE" && value == "1")
-        return "a player's start reads the game's tables from the install's own image, not from BOF3.exe; "
-               "BOF3X_EXEFILE=1 is a developer's switch (DIV-0212)";
-    return std::string();
-}
-
-// The variable the launcher sends for an ini key (ConfigApplyEnvironment).
-const char* IniVariable(std::string_view key) {
-    constexpr std::pair<std::string_view, const char*> kFeeds[] = {
-        {"language", "BOF3X_LANG"},       {"opt", "BOF3X_OPT"},       {"ruby", "BOF3X_OPT"},
-        {"ruby_key", "BOF3X_RUBY_KEY"},   {"psp", "BOF3X_PSP"},       {"off", "BOF3X_OFF"}, {"on", "BOF3X_ON"},
-        {"cache", "BOF3X_CACHE"},         {"music", "BOF3X_MUSIC"},   {"filter", "BOF3X_FILTER"},
-        {"background", "BOF3X_BACKGROUND"}, {"screen", "BOF3X_PRESENT"}, {"text_speed", "BOF3X_TEXT_SPEED"},
-        {"auto_text", "BOF3X_AUTO_TEXT"}, {"auto_text_speed", "BOF3X_AUTO_TEXT_SPEED"},
-        {"unlearned_blue", "BOF3X_UNLEARNED_BLUE"}, {"snap", "BOF3X_SNAP"}, {"wide", "BOF3X_WIDE"},
-        {"present", "BOF3X_PRESENT_MODE"},
-        {"interp", "BOF3X_INTERP"},       {"api", "BOF3X_RENDER_API"},
-        {"scale", "BOF3X_SCALE"},         {"cheat.exp", "BOF3X_EXP"}, {"cheat.zenny", "BOF3X_ZENNY"},
-        {"cheat.steal", "BOF3X_STEAL"},   {"cheat.enemy_info", "BOF3X_ENEMY_INFO"},
-        {"cheat.no_fail", "BOF3X_NO_FAIL"}, {"cheat.zig", "BOF3X_ZIG"}, {"cheat.tide", "BOF3X_TIDE"},
-        {"cheat.engine", "BOF3X_ENGINE"}, {"cheat.learn", "BOF3X_LEARN"},
-        {"cheat.no_battles", "BOF3X_NO_BATTLES"}, {"cheat.keep_items", "BOF3X_KEEP_ITEMS"},
-        {"cheat.masters", "BOF3X_MASTERS"}, {"cheat.keep_hp", "BOF3X_KEEP_HP"}, {"cheat.keep_ap", "BOF3X_KEEP_AP"},
-        {"cheat.faerie", "BOF3X_FAERIE"},
-        {"desert_faerie", "BOF3X_DESERT_FAERIE"}, {"solo.champion", "BOF3X_SOLO"},
-        {"achievements", "BOF3X_ACHIEVEMENTS"}, {"ranked", "BOF3X_RANKED"},
-        {"notices", "BOF3X_NOTICES"}};
-    for (const auto& [k, v] : kFeeds)
-        if (key == k) return v;
-    return nullptr;
-}
-
-bool EnvironmentHas(const std::string& name) { return bof3::os::GetEnv(name.c_str(), nullptr, 0) > 0; }
-
-void AddOnce(std::vector<std::pair<std::string, std::string>>& list, const std::string& k, const std::string& v) {
-    for (const auto& kv : list)
-        if (kv.first == k) return;
-    list.emplace_back(k, v);
-}
-
-// `list`'s value for `k`, or nullptr.
-const std::string* ValueOf(const std::vector<std::pair<std::string, std::string>>& list, const std::string& k) {
-    for (const auto& kv : list)
-        if (kv.first == k) return &kv.second;
-    return nullptr;
-}
-
-// The PSP preset's own setting `key`=`value` into the plan's ini values, in
-// place of a value an entry's Switch: put there; that entry's switch is then
-// kept, and says so - unless `built_on_entry`: the value was made from the
-// entry's (opt=, which the suites edit from an entry's opt=none), which it
-// still carries out.
-void PresetSetIni(PresetPlan& plan, const std::string& key, const std::string& value, bool built_on_entry = false) {
-    for (auto& kv : plan.ini) {
-        if (kv.first != key) continue;
-        if (kv.second != value && !built_on_entry)
-            for (PresetPlan::Item& item : plan.items) {
-                if (item.action != PresetAction::kOff) continue;
-                for (const ledger::Switch* s = ledger::SwitchesBegin(*item.entry); s != ledger::SwitchesEnd(*item.entry); ++s)
-                    if (s->form == ledger::SwitchForm::Ini && ledger::Key(*s) == key && ledger::Value(*s) == kv.second)
-                        item.kept.emplace_back(std::string(s->text), "the preset sets " + key + "=" + value +
-                                                                         ", the PSP's side");
-            }
-        kv.second = value;
-        return;
-    }
-    plan.ini.emplace_back(key, value);
-}
-
-// The three suites for this install, as the Release Differences
-// pages evaluate them (page_versions.cpp SuitesRefresh), over the cache the
-// settings name; `opt` the opt= they start from.
-std::vector<SuiteState> PresetSuites(const std::wstring& game_dir, const Config& cfg, const std::string& language,
-                                     const std::string& opt) {
-    const std::wstring cache = ConfigCacheRoot(cfg), data = ConfigCacheDataRoot(cfg);
-    SuiteInputs in;
-    in.manifest = CachedManifest(cache);
-    in.installed = [game_dir, data, cache](const char* layer) { return ConfigOptInstalled(game_dir, layer, data, cache); };
-    in.language = language;
-    in.opt = opt;
-    in.psp = cfg.psp;
-    in.defaults = ConfigOptDefaultInstalled(game_dir, data);
-    return SuitesEvaluate(in);
-}
-
-// The PSP preset's settings (config.h, "PSP alone also sets settings"), after
-// the entries' ini: values and before their env: values, so that music=psp
-// decides BOF3X_MUSIC as an entry's music=pc does.
-void PresetPspSets(PresetPlan& plan, const std::wstring& game_dir, const Config& cfg) {
-    using State = PresetPlan::Setting::State;
-    // The wide picture: wide=1, the 16:9 picture 426 x 240 (DIV-0041).
-    PresetPlan::Setting wide{"wide", "Widescreen: 16:9 - 426 x 240", State::kSet, {}, {}};
-    if (EnvironmentHas("BOF3X_WIDE")) {
-        wide.state = State::kKept;
-        wide.why = "the environment sets BOF3X_WIDE";
-    } else {
-        PresetSetIni(plan, "wide", "1");
-    }
-    plan.sets.push_back(wide);
-
-    // The suites, each at the PSP's side, as the pages write that choice: from
-    // the opt= the entries left (an entry's opt=none, DIV-0080) or bof3x.ini's.
-    const std::string* by_entry = ValueOf(plan.ini, "opt");
-    const std::string opt = by_entry ? *by_entry : cfg.opt;
-    const std::vector<SuiteState> suites = PresetSuites(game_dir, cfg, plan.language, opt);
-    const bool env_opt = EnvironmentHas("BOF3X_OPT"), env_psp = EnvironmentHas("BOF3X_PSP");
-    std::vector<int> choice(suites.size(), -1);
-    bool set_opt = false, set_psp = false;
-    for (std::size_t i = 0; i < suites.size(); ++i) {
-        const SuiteState& su = suites[i];
-        PresetPlan::Setting st{su.info->id, ConfigToUtf8(su.info->label) + ": PSP", State::kSet, {}, {}};
-        if (su.psp_base) {
-            st.state = State::kBase;
-            st.why = "this install's base is the PSP's";
-        } else if (!su.psp_enabled) {
-            st.state = State::kNotHere;
-            st.why = ConfigToUtf8(su.psp_why);
-        } else {
-            std::string env;
-            if (!su.layers_on.empty() && env_opt) env = "BOF3X_OPT";
-            if (!su.codes_on.empty() && env_psp) env += (env.empty() ? "" : " and ") + std::string("BOF3X_PSP");
-            if (!env.empty()) {
-                st.state = State::kKept;
-                st.why = "the environment sets " + env;
-            } else {
-                choice[i] = 1;
-                set_opt = set_opt || !su.layers_on.empty();
-                set_psp = set_psp || !su.codes_on.empty();
-                for (const SuiteMemberState& m : su.members)
-                    if (!m.available && !m.note.empty())
-                        st.members_not_here.emplace_back(ConfigToUtf8(m.info->label), ConfigToUtf8(m.note));
-            }
-        }
-        plan.sets.push_back(st);
-    }
-    if (set_opt)
-        PresetSetIni(plan, "opt",
-                     SuitesOptEdit(opt, ConfigOptDefaultInstalled(game_dir, ConfigCacheDataRoot(cfg)), suites, choice),
-                     true);
-    if (set_psp) PresetSetIni(plan, "psp", SuitesPspEdit(cfg.psp, suites, choice));
-
-    // The music: music=psp, the Music page's PSP source (DIV-0150).
-    PresetPlan::Setting music{"music", "Music: PSP", State::kSet, {}, {}};
-    if (EnvironmentHas("BOF3X_MUSIC")) {
-        music.state = State::kKept;
-        music.why = "the environment sets BOF3X_MUSIC";
-    } else if (const std::string why = IniNotHere(game_dir, cfg, "music", "psp"); !why.empty()) {
-        music.state = State::kNotHere;
-        music.why = why;
-    } else {
-        PresetSetIni(plan, "music", "psp");
-    }
-    plan.sets.push_back(music);
-}
-
-}  // namespace
-
-PresetAction PresetClassify(Preset preset, const ledger::Entry& e, std::uint8_t language) {
-    const bool off = PresetWantsOff(preset, e), on = PresetWantsOn(preset, e);
-    if (!off && !(on && !e.default_on)) return PresetAction::kNone;
-    if (e.state != ledger::State::Active) return PresetAction::kInactive;
-    if (!ledger::ActsUnder(e, language)) return PresetAction::kSkippedLanguage;
-    if (!off) return PresetAction::kAlsoAvailable;
-    if (!e.default_on) return PresetAction::kAlreadyOff;
-    for (const ledger::Switch* s = ledger::SwitchesBegin(e); s != ledger::SwitchesEnd(e); ++s)
-        if (s->form == ledger::SwitchForm::Lang) return PresetAction::kLangGoverned;
-    if (e.player == ledger::Player::Never) return PresetAction::kNever;
-    if (e.player == ledger::Player::Costly) return PresetAction::kCannot;
-    return PresetAction::kOff;   // Player yes (and the retired cheap, read as yes, as the tool does)
-}
-
-PresetPlan ConfigPresetPlan(const std::wstring& game_dir, const Config& cfg, Preset preset,
-                            const std::string& language) {
-    PresetPlan plan;
-    plan.preset = preset;
-    plan.language = language.empty() ? std::string(kLanguageOriginal) : language;
-    const std::uint8_t bit = PresetLanguageBit(plan.language);
-    std::vector<std::string> names;
-    for (const ledger::Entry& e : ledger::kEntries) {
-        const PresetAction action = PresetClassify(preset, e, bit);
-        if (action == PresetAction::kNone) continue;
-        PresetPlan::Item item{&e, action, {}, {}};
-        if (action == PresetAction::kOff) {
-            for (const ledger::Switch* s = ledger::SwitchesBegin(e); s != ledger::SwitchesEnd(e); ++s) {
-                const std::string key(ledger::Key(*s)), value(ledger::Value(*s)), text(s->text);
-                if (s->form == ledger::SwitchForm::Name) {
-                    if (std::find(names.begin(), names.end(), key) == names.end()) names.push_back(key);
-                } else if (s->form == ledger::SwitchForm::Ini) {
-                    if (const std::string why = IniNotHere(game_dir, cfg, key, value); !why.empty())
-                        item.not_here.emplace_back(text, why);
-                    else if (key == "opt" && !cfg.opt.empty() && cfg.opt != value)
-                        item.kept.emplace_back(text, "bof3x.ini's opt= names its own list of layers");
-                    else
-                        AddOnce(plan.ini, key, value);
-                }
-            }
-        }
-        plan.items.push_back(std::move(item));
-    }
-    if (preset == Preset::kPsp) PresetPspSets(plan, game_dir, cfg);
-    // The env: values after every ini: value, so that an ini value of this plan
-    // decides its own variable (music=pc and BOF3X_MUSIC=seq: the PC's MP3s).
-    for (PresetPlan::Item& item : plan.items) {
-        if (item.action != PresetAction::kOff) continue;
-        for (const ledger::Switch* s = ledger::SwitchesBegin(*item.entry); s != ledger::SwitchesEnd(*item.entry); ++s) {
-            if (s->form != ledger::SwitchForm::Env) continue;
-            const std::string name(ledger::Key(*s)), value(ledger::Value(*s)), text(s->text);
-            std::string by_ini;
-            for (const auto& [k, v] : plan.ini)
-                if (const char* var = IniVariable(k); var && name == var) by_ini = k + "=" + v;
-            if (EnvironmentHas(name))
-                item.kept.emplace_back(text, "the environment sets " + name);
-            else if (const std::string why = EnvNotHere(game_dir, cfg, name, value); !why.empty())
-                item.not_here.emplace_back(text, why);
-            else if (!by_ini.empty())
-                item.kept.emplace_back(text, "the preset's " + by_ini + " decides " + name);
-            else if (!value.empty())   // an empty value is unset, which the environment already is
-                AddOnce(plan.env, name, value);
-        }
-    }
-    for (const std::string& n : names) plan.off += (plan.off.empty() ? "" : ",") + n;
-    return plan;
-}
-
-bool PresetOverrides(const PresetPlan& plan, std::string_view key) {
-    for (const auto& kv : plan.ini)
-        if (kv.first == key) return true;
-    return false;
-}
-
-bool PresetSets(const PresetPlan& plan, std::string_view what) {
-    for (const PresetPlan::Setting& s : plan.sets)
-        if (s.what == what && s.state == PresetPlan::Setting::State::kSet) return true;
-    return false;
-}
-
-std::wstring ConfigPresetWhyNot(const std::wstring& game_dir, const Config& cfg, Preset preset) {
-    if (preset != Preset::kPsp) return std::wstring();
-    for (const SuiteState& s : PresetSuites(game_dir, cfg, kLanguageOriginal, cfg.opt))
-        if (s.psp_base || s.psp_enabled) return std::wstring();
-    if (IniNotHere(game_dir, cfg, "music", "psp").empty()) return std::wstring();
-    return L"This install has no PSP data. Add a PSP disc on the Sources page.";
-}
-
-Config ConfigPresetApply(const Config& cfg, const PresetPlan& plan) {
-    Config out = cfg;
-    for (const auto& [key, value] : plan.ini) {
-        std::string error;
-        ConfigLoad(key + "=" + value + "\n", out, error);   // read as the ini's own line would be
-    }
-    if (!plan.off.empty()) out.off = plan.off + (cfg.off.empty() ? "" : "," + cfg.off);
-    return out;
-}
-
-void ConfigPresetEnvironment(const PresetPlan& plan) {
-    if (!EnvironmentHas("BOF3X_PRESET")) SetEnv("BOF3X_PRESET", PresetOf(plan.preset).name);
-    for (const auto& [name, value] : plan.env)
-        if (!EnvironmentHas(name)) SetEnv(name.c_str(), value.c_str());
-}
-
-void ConfigPresetReport(const PresetPlan& plan) {
-    int count[9] = {};
-    for (const PresetPlan::Item& item : plan.items) ++count[static_cast<int>(item.action)];
-    int not_here = 0, kept = 0;
-    for (const PresetPlan::Item& item : plan.items) {
-        not_here += item.not_here.empty() ? 0 : 1;
-        kept += item.kept.empty() ? 0 : 1;
-    }
-    std::fprintf(stderr, "bof3x-launcher: preset %s, language %s: %d off, %d this build cannot turn off, %d not "
-                 "under this language, %d follow the language, %d also available; %d with a switch not on this "
-                 "install, %d with a switch kept\n",
-                 PresetOf(plan.preset).name, plan.language.c_str(), count[static_cast<int>(PresetAction::kOff)],
-                 count[static_cast<int>(PresetAction::kCannot)],
-                 count[static_cast<int>(PresetAction::kSkippedLanguage)],
-                 count[static_cast<int>(PresetAction::kLangGoverned)],
-                 count[static_cast<int>(PresetAction::kAlsoAvailable)], not_here, kept);
-    if (!plan.off.empty()) std::fprintf(stderr, "bof3x-launcher: preset: code names to BOF3X_OFF: %s\n", plan.off.c_str());
-    std::string line;
-    for (const auto& [k, v] : plan.ini) line += (line.empty() ? "" : ", ") + k + "=" + v;
-    if (!line.empty()) std::fprintf(stderr, "bof3x-launcher: preset: the game gets %s in place of bof3x.ini's\n", line.c_str());
-    line.clear();
-    for (const auto& [k, v] : plan.env) line += (line.empty() ? "" : ", ") + k + "=" + v;
-    if (!line.empty()) std::fprintf(stderr, "bof3x-launcher: preset: set where the environment has none: %s\n", line.c_str());
-    for (const PresetPlan::Setting& s : plan.sets) {
-        using State = PresetPlan::Setting::State;
-        const char* how = s.state == State::kSet ? "set" : s.state == State::kBase ? "already" :
-                          s.state == State::kNotHere ? "not on this install" : "kept";
-        std::fprintf(stderr, "bof3x-launcher: preset: %s %s%s%s\n", s.label.c_str(), how, s.why.empty() ? "" : ": ",
-                     s.why.c_str());
-        for (const auto& [member, why] : s.members_not_here)
-            std::fprintf(stderr, "bof3x-launcher: preset: %s, %s not on this install: %s\n", s.label.c_str(),
-                         member.c_str(), why.c_str());
-    }
-    for (const PresetPlan::Item& item : plan.items) {
-        for (const auto& [sw, why] : item.not_here)
-            std::fprintf(stderr, "bof3x-launcher: preset: DIV-%04u %s not on this install: %s\n",
-                         static_cast<unsigned>(item.entry->id), sw.c_str(), why.c_str());
-        for (const auto& [sw, why] : item.kept)
-            std::fprintf(stderr, "bof3x-launcher: preset: DIV-%04u %s kept: %s\n", static_cast<unsigned>(item.entry->id),
-                         sw.c_str(), why.c_str());
-    }
-}
-
 std::string ConfigLanguagePlayed(const std::wstring& game_dir, const Config& cfg) {
     char lang[8];   // as the DLL reads it (dat_load.cpp g_lang): longer is none
     const std::uint32_t n = bof3::os::GetEnv("BOF3X_LANG", lang, sizeof lang);
@@ -2636,23 +1581,6 @@ std::string ConfigLanguagePlayed(const std::wstring& game_dir, const Config& cfg
         if (std::find(built.begin(), built.end(), cfg.language) != built.end()) return cfg.language;
     }
     return kLanguageOriginal;
-}
-
-bool ConfigPresetFromEnvironment(Config& cfg, std::string& error) {
-    char name[32];
-    const std::uint32_t n = bof3::os::GetEnv("BOF3X_PRESET", name, sizeof name);
-    if (n == 0) return true;
-    const PresetInfo* p = n < sizeof name ? PresetNamed(name) : nullptr;
-    if (!p) {
-        error = std::string("BOF3X_PRESET=") + (n < sizeof name ? name : "(too long)") +
-                " is not a preset. Use recommended, shipped, repaired, playstation or psp (docs/launcher-settings.md).";
-        return false;
-    }
-    if (p->id != cfg.preset)
-        std::fprintf(stderr, "bof3x-launcher: BOF3X_PRESET=%s in the environment, in place of bof3x.ini's preset=%s\n",
-                     p->name, PresetOf(cfg.preset).name);
-    cfg.preset = p->id;
-    return true;
 }
 
 }  // namespace bof3x

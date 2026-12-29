@@ -19,6 +19,9 @@
 #include "audio/cue_bank.h"
 #include "common/minigames.h"
 #include "launcher/config.h"
+#include "launcher/mods_config.h"
+#include "launcher/page_state.h"
+#include "launcher/presets.h"
 #include "launcher/start.h"   // StartSetUpFor alone: inline, nothing of start.cpp linked
 #include "launcher/suites.h"
 #include "launcher/ui/tool_run.h"   // the importer's setup lines alone: importer_progress.cpp

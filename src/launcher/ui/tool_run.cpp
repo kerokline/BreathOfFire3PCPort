@@ -1,5 +1,6 @@
 // launcher/ui/tool_run.h: the importer and tools/mods.py as children, through
 // the seam (os/process.h, os/thread.h, os/event.h). No system call here.
+#include "launcher/launcher_io.h"
 #include "launcher/ui/tool_run.h"
 
 #include "launcher/ui/ui.h"
@@ -27,21 +28,12 @@ namespace bof3x::ui {
 
 namespace {
 
-constexpr wchar_t kSep = static_cast<wchar_t>(std::filesystem::path::preferred_separator);
+constexpr wchar_t kSep = kPathSep;
 // Windows names its programs with .exe and keeps PATH's folders apart with ';'.
-constexpr bool kWindowsNames = kSep == L'\\';
 
 bool IsFile(const std::wstring& path) { return !path.empty() && bof3::os::IsFileW(path); }
 
-std::wstring EnvString(const wchar_t* name) {
-    const std::uint32_t need = bof3::os::GetEnvW(name, nullptr, 0);
-    if (need == 0) return std::wstring();
-    std::wstring value(need, L'\0');
-    const std::uint32_t n = bof3::os::GetEnvW(name, value.data(), need);
-    if (n == 0 || n >= need) return std::wstring();
-    value.resize(n);
-    return value;
-}
+std::wstring EnvString(const wchar_t* name) { return EnvW(name); }
 
 std::wstring DirOf(const std::wstring& path) {
     const std::size_t cut = path.find_last_of(L"\\/");

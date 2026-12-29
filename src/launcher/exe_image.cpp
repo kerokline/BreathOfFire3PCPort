@@ -1,7 +1,9 @@
 #include "launcher/exe_image.h"
 
+#include "common/dat_reader.h"
 #include "common/exe_data_image.h"
 #include "common/sha256.h"
+#include "launcher/launcher_io.h"
 #include "os/wide_file.h"
 
 #include <algorithm>
@@ -24,10 +26,7 @@ constexpr std::uint32_t kDosSize = 64, kNtSize = 248, kSecSize = 40;
 constexpr std::uint32_t kNtOptional = 24;   // offsetof(IMAGE_NT_HEADERS32, OptionalHeader)
 
 std::uint16_t U16(const unsigned char* p) { return static_cast<std::uint16_t>(p[0] | (p[1] << 8)); }
-std::uint32_t U32(const unsigned char* p) {
-    return static_cast<std::uint32_t>(p[0]) | (static_cast<std::uint32_t>(p[1]) << 8) |
-           (static_cast<std::uint32_t>(p[2]) << 16) | (static_cast<std::uint32_t>(p[3]) << 24);
-}
+std::uint32_t U32(const unsigned char* p) { return bof3::dat::ReadU32Le(p); }
 
 struct Dos {
     std::uint16_t magic;   // e_magic: "MZ"
@@ -54,15 +53,7 @@ Section SectionOf(const unsigned char* s) { return {U32(s + 12), U32(s + 16), U3
 
 // A file whole, or false.
 bool ReadWhole(const std::wstring& path, std::vector<unsigned char>& b) {
-    const bof3::os::InFile file = bof3::os::InOpenW(path, false);
-    if (file == bof3::os::kNoInFile) return false;
-    std::uint64_t size = 0;
-    bool ok = bof3::os::InSize(file, &size) && size < 0x80000000u;
-    b.assign(ok ? static_cast<std::size_t>(size) : 0u, 0);
-    std::uint32_t got = 0;
-    ok = ok && (b.empty() || (bof3::os::InRead(file, b.data(), static_cast<std::uint32_t>(b.size()), &got) && got == b.size()));
-    bof3::os::InClose(file);
-    return ok;
+    return ReadWholeStatus(path, b, 0x7FFFFFFFu, /*others_may_write=*/false) == ReadStatus::kOk;
 }
 
 std::string Narrow(const std::wstring& w) {

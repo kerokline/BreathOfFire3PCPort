@@ -3,6 +3,7 @@
 #include "launcher/ui/pages.h"
 
 #include "common/home.h"
+#include "launcher/presets.h"
 #include "launcher/ui/ui.h"
 #include "os/env.h"
 #include "os/text.h"

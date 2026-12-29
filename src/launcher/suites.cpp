@@ -6,6 +6,7 @@
 
 #include "common/language_tags.h"
 #include "launcher/config.h"
+#include "launcher/launcher_io.h"
 
 namespace bof3x {
 namespace {
@@ -13,18 +14,6 @@ namespace {
 using suites_gen::Kind;
 using suites_gen::OverPsx;
 using suites_gen::Role;
-
-std::vector<std::string> SplitComma(const std::string& s) {
-    std::vector<std::string> out;
-    size_t at = 0;
-    while (at <= s.size()) {
-        size_t end = s.find(',', at);
-        if (end == std::string::npos) end = s.size();
-        if (end > at) out.push_back(s.substr(at, end - at));
-        at = end + 1;
-    }
-    return out;
-}
 
 std::wstring Wide(const std::string& s) {
     std::wstring w;

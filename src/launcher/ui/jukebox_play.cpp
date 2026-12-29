@@ -30,6 +30,7 @@
 #include "audio/song.h"
 #include "game/music_loops.h"
 #include "launcher/config.h"
+#include "launcher/launcher_io.h"
 #include "launcher/ui/ui.h"
 #include "media/xa_clip.h"
 
@@ -89,24 +90,13 @@ void MusicAbort(const char* message) {
 }  // namespace
 
 std::vector<std::uint8_t> JukeReadWhole(const std::wstring& path) {
-    bof3::os::ScopedInFile f(bof3::os::InOpenW(path, false));
-    if (!f) JukeFatal(path + L" does not open");
-    std::uint64_t size = 0;
     constexpr std::uint64_t kFileMax = 64ull << 20;   // far above any song, bank or MP3
-    if (!bof3::os::InSize(f.get(), &size) || size == 0 || size > kFileMax) {
-        f.reset();
+    std::vector<std::uint8_t> out;
+    const ReadStatus st = ReadWholeStatus(path, out, kFileMax, /*others_may_write=*/false);
+    if (st == ReadStatus::kOpenFailed) JukeFatal(path + L" does not open");
+    if (st == ReadStatus::kBadSize || (st == ReadStatus::kOk && out.empty()))
         JukeFatal(path + L" is empty or too large to be a song");
-    }
-    std::vector<std::uint8_t> out(static_cast<std::size_t>(size));
-    std::size_t have = 0;
-    bool ok = true;
-    while (ok && have < out.size()) {
-        std::uint32_t got = 0;
-        ok = bof3::os::InRead(f.get(), out.data() + have, static_cast<std::uint32_t>(out.size() - have), &got) && got > 0;
-        have += got;
-    }
-    f.reset();
-    if (!ok || have != out.size()) JukeFatal(path + L" could not be read whole");
+    if (st == ReadStatus::kReadFailed) JukeFatal(path + L" could not be read whole");
     return out;
 }
 

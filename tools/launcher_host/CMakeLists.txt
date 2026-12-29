@@ -23,7 +23,8 @@ add_custom_command(
   COMMAND "${BOF3X_PYTHON}" "${REPO}/tools/suites.py" gen --out "${_suites_hdr}"
   DEPENDS "${REPO}/recipes/suites.toml" "${REPO}/recipes/opt.toml" "${REPO}/recipes/psp-layers.toml" "${REPO}/fixtures.toml" "${REPO}/tools/suites.py"
   VERBATIM)
-add_executable(config_tests config_tests.cpp ${REPO_SRC}/launcher/config.cpp ${REPO_SRC}/launcher/suites.cpp
+add_executable(config_tests config_tests.cpp ${REPO_SRC}/launcher/config.cpp ${REPO_SRC}/launcher/mods_config.cpp
+               ${REPO_SRC}/launcher/page_state.cpp ${REPO_SRC}/launcher/presets.cpp ${REPO_SRC}/launcher/suites.cpp
                ${REPO_SRC}/launcher/ui/importer_progress.cpp
                ${REPO_SRC}/common/cache_manifest.cpp ${REPO_SRC}/common/home.cpp
                ${REPO_SRC}/input/bindings.cpp ${REPO_SRC}/input/function_keys.cpp "${_suites_hdr}")

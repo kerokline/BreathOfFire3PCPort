@@ -7,7 +7,8 @@
 #include "common/home.h"
 #include "input/bindings.h"
 #include "launcher/gpu_probe.h"
-#include "launcher/ledger_registry.h"
+#include "launcher/mods_config.h"
+#include "launcher/presets.h"
 #include "launcher/ui/ui.h"
 
 #include <algorithm>

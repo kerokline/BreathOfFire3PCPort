@@ -1,10 +1,10 @@
 // The default names of each release: see namemap.h.
+#include "common/dat_reader.h"
+#include "launcher/launcher_io.h"
 #include "launcher/save/namemap.h"
 
 #include <cstring>
-#include <filesystem>
-#include <fstream>
-#include <iterator>
+#include <span>
 
 namespace bof3x::save {
 
@@ -56,37 +56,16 @@ bool NameSet::Known() const {
     return true;
 }
 
-namespace {
-
-std::vector<char> ReadAll(const std::wstring& path) {
-    std::ifstream in(std::filesystem::path(path), std::ios::binary);
-    if (!in) return {};
-    return std::vector<char>((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
-}
-
-// Calls `take(kind, tag, payload, size)` for each chunk of a .DAT: a flat run
-// of chunks, each kind, tag, size and a fourth word, then the payload.
-template <typename Take>
-void EachChunk(const std::vector<char>& b, Take take) {
-    for (std::size_t p = 0; p + 16 <= b.size();) {
-        std::uint32_t kind, tag, size;
-        std::memcpy(&kind, b.data() + p, 4);
-        std::memcpy(&tag, b.data() + p + 4, 4);
-        std::memcpy(&size, b.data() + p + 8, 4);
-        if (size > b.size() - p - 16) break;
-        take(kind, tag, reinterpret_cast<const std::uint8_t*>(b.data()) + p + 16, static_cast<std::size_t>(size));
-        p += 16 + size;
-    }
-}
-
-}  // namespace
-
 bool NameSetFromDisc(const std::wstring& first_dat, const std::string& id, NameSet& out) {
     // Version 1: the version byte, 20 bytes of file name, eight names of five bytes, sixty of five.
     constexpr std::size_t kFile = 20, kSize = 1 + kFile + (kNameChars + kNameFaeries) * kFaerieName;
+    const std::string b = ReadWhole(first_dat);
+    if (b.empty()) return false;
     bool found = false;
-    EachChunk(ReadAll(first_dat), [&](std::uint32_t kind, std::uint32_t tag, const std::uint8_t* q, std::size_t size) {
-        if (kind != 20 || tag != 0 || size != kSize || q[0] != 1 || found) return;
+    const std::span<const std::uint8_t> bytes(reinterpret_cast<const std::uint8_t*>(b.data()), b.size());
+    bof3::dat::WalkChunks(bytes, [&](const bof3::dat::ChunkHeader& hdr, std::span<const std::uint8_t> payload) {
+        if (hdr.kind != 20 || hdr.tag != 0 || payload.size() != kSize || payload[0] != 1 || found) return;
+        const std::uint8_t* q = payload.data();
         out = Empty(id, 0xFF);
         for (std::size_t i = 0; i < kFile && q[1 + i]; ++i) out.prefix += static_cast<char>(q[1 + i]);
         const std::uint8_t* names = q + 1 + kFile;
@@ -108,16 +87,18 @@ NameSet NameSetFromTables(const std::string& id, const std::uint8_t* chars, cons
 }
 
 bool NameSetFromLayer(const std::wstring& first_dat, const std::string& id, const NameSet& shipped, NameSet& out) {
-    const std::vector<char> b = ReadAll(first_dat);
+    const std::string b = ReadWhole(first_dat);
     if (b.empty()) return false;
     out = Empty(id, 0);
     if (shipped.faeries.size() == kNameFaeries) out.faeries = shipped.faeries;
     bool found = false;
-    EachChunk(b, [&](std::uint32_t kind, std::uint32_t tag, const std::uint8_t* q, std::size_t size) {
-        const bool chars = kind == 10, faeries = kind == 15 && tag == 16;
-        if (!(chars || faeries) || size < 1) return;
+    const std::span<const std::uint8_t> bytes(reinterpret_cast<const std::uint8_t*>(b.data()), b.size());
+    bof3::dat::WalkChunks(bytes, [&](const bof3::dat::ChunkHeader& hdr, std::span<const std::uint8_t> payload) {
+        const bool chars = hdr.kind == 10, faeries = hdr.kind == 15 && hdr.tag == 16;
+        if (!(chars || faeries) || payload.empty()) return;
         // A count, then that many strings, each with its zero.
-        const std::uint8_t* end = q + size;
+        const std::uint8_t* q = payload.data();
+        const std::uint8_t* end = q + payload.size();
         const int count = *q++;
         std::vector<NameBytes>& list = chars ? out.chars : out.faeries;
         for (int i = 0; i < count && q < end; ++i) {

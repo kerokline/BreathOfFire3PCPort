@@ -77,6 +77,9 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${_bof3x_root}/t
 # already (sha256, cache_manifest, bindings), and a file is compiled once.
 set(_android_start_sources
   src/launcher/config.cpp
+  src/launcher/mods_config.cpp
+  src/launcher/page_state.cpp
+  src/launcher/presets.cpp
   src/launcher/start.cpp
   src/launcher/suites.cpp
   src/launcher/exe_image.cpp

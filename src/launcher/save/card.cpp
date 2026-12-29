@@ -2,11 +2,10 @@
 // is docs/save-editor-spec.md section 5.2; what was measured for the parts
 // written here (the empty card, the directory frame, the two titles) is in
 // docs/save-editor.md section 7.
+#include "launcher/launcher_io.h"
 #include "launcher/save/card.h"
 
 #include <cstring>
-#include <filesystem>
-#include <fstream>
 
 namespace bof3x::save {
 
@@ -155,12 +154,11 @@ Card EmptyCard() {
 }
 
 bool ReadCardFile(const std::wstring& path, Card& card, std::string& why) {
-    std::ifstream in(std::filesystem::path(path), std::ios::binary);
-    if (!in) {
+    std::string bytes;
+    if (!ReadWhole(path, bytes)) {
         why = "The file cannot be opened.";
         return false;
     }
-    std::vector<char> bytes((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
     if (bytes.size() >= 2 && static_cast<std::uint8_t>(bytes[0]) == 0x1F && static_cast<std::uint8_t>(bytes[1]) == 0x8B) {
         why = "This is a save state of an emulator, not a memory card file. The editor cannot open it.";
         return false;
