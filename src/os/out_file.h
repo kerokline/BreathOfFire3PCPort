@@ -34,4 +34,34 @@ bool OutWrite(OutFile f, const void* bytes, std::size_t n) noexcept;
 bool OutFlush(OutFile f) noexcept;
 void OutClose(OutFile f) noexcept;
 
+// Zero-cost move-only RAII guard for OutFile.
+struct ScopedOutFile {
+    ScopedOutFile() noexcept = default;
+    explicit ScopedOutFile(OutFile f) noexcept : f_(f) {}
+    ScopedOutFile(const ScopedOutFile&) = delete;
+    ScopedOutFile& operator=(const ScopedOutFile&) = delete;
+    ScopedOutFile(ScopedOutFile&& o) noexcept : f_(o.release()) {}
+    ScopedOutFile& operator=(ScopedOutFile&& o) noexcept {
+        if (this != &o) reset(o.release());
+        return *this;
+    }
+    ~ScopedOutFile() noexcept { reset(); }
+
+    OutFile get() const noexcept { return f_; }
+    explicit operator bool() const noexcept { return f_ != kNoFile; }
+    OutFile release() noexcept {
+        const OutFile f = f_;
+        f_ = kNoFile;
+        return f;
+    }
+    void reset(OutFile f = kNoFile) noexcept {
+        if (f_ != kNoFile) OutClose(f_);
+        f_ = f;
+    }
+
+private:
+    OutFile f_ = kNoFile;
+};
+static_assert(sizeof(ScopedOutFile) == sizeof(OutFile), "ScopedOutFile adds no overhead");
+
 }  // namespace bof3::os

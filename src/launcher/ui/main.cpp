@@ -575,7 +575,8 @@ struct Session {
     void Step(const std::string& step) {
         const std::size_t space = step.find(' ');
         const std::string verb = step.substr(0, space);
-        const std::string rest = space == std::string::npos ? "" : step.substr(step.find_first_not_of(' ', space));
+        const std::size_t next = space == std::string::npos ? std::string::npos : step.find_first_not_of(' ', space);
+        const std::string rest = next == std::string::npos ? "" : step.substr(next);
         if (verb == "open") {
             const std::vector<std::string> words = Split(rest, ' ');
             if (words.empty() || !ui::FrameOpen(state, words[0].c_str())) Refuse("The page in the step \"" + step + "\" is not known.");
@@ -991,11 +992,13 @@ int main(int argc, char* argv[]) {
         if (n > 0 && n < 1024) named = env;
     }
 
-    // The game: the program beside this one, with this one's ending - bof3x.exe
-    // and its bof3x.dll on Windows, bof3x on Linux.
-    std::string self;
-    if (!bof3::os::ExecutablePath(&self)) bof3x::StartDie(L"Cannot find the folder of this launcher.");
-    const bool windows = self.size() > 4 && self.compare(self.size() - 4, 4, ".exe") == 0;
+    // The game: the program beside this one - bof3x.exe and its bof3x.dll on
+    // Windows, bof3x on POSIX.
+#ifdef _WIN32
+    constexpr bool windows = true;
+#else
+    constexpr bool windows = false;
+#endif
     if (windows) {
         const std::wstring dll = own + bof3x::StartSep(L"\\bof3x.dll");
         if (!bof3x::StartFileExists(dll)) bof3x::StartDie(dll + L" is missing; it belongs next to this launcher.");

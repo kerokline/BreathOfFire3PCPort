@@ -422,13 +422,9 @@ void SourcesPage(Pages& p) {
     Place(Dx(184), Dy(123));
     Size(Dx(76), Dy(14));
     if (!idle) Grey("The importer is running.");
-#if defined(__APPLE__)
-    if (Button("Locate ffmpeg..."))   // a Mac's program has no .exe
-        PickFile(kAskFfmpeg, "ffmpeg", nullptr, "Locate ffmpeg");
-#else
-    if (Button("Locate ffmpeg.exe..."))
-        PickFile(kAskFfmpeg, "ffmpeg.exe", kWindowsNames ? "exe" : nullptr, "Locate ffmpeg.exe");
-#endif
+    if (Button(kWindowsNames ? "Locate ffmpeg.exe..." : "Locate ffmpeg..."))
+        PickFile(kAskFfmpeg, kWindowsNames ? "ffmpeg.exe" : "ffmpeg", kWindowsNames ? "exe" : nullptr,
+                 kWindowsNames ? "Locate ffmpeg.exe" : "Locate ffmpeg");
     if (std::string picked; Picked(kAskFfmpeg, &picked) && !picked.empty()) {
         p.cfg->ffmpeg = picked;
         FfmpegNote(s);

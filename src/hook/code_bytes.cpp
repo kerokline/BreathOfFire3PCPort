@@ -46,7 +46,7 @@ Entry* Add(const char* site, std::uint32_t va, std::uint32_t n, Kind kind) {
 bool UnderJmp(std::uint32_t va, std::uint32_t n) {
     for (int i = 0; i < OwnedCount(); ++i) {
         const std::uint32_t a = OwnedAddress(i);
-        if (a < va + n && a + 5 > va && IsEnabled(a)) return true;
+        if (a < va + n && a + 5 > va && OwnedEnabled(i)) return true;
     }
     return false;
 }

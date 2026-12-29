@@ -104,8 +104,10 @@ CacheManifest ManifestParse(const std::string& text) {
                 }
             } else if (table == "cache" && array_key == "bgm") {
                 // ["base/bgm/000.DAT", "psx-us:seq:BGM000.EMI#1", "<sha256>"]
-                const std::vector<std::string> s = Strings(line);
-                if (m.bgm_build.empty() && s.size() >= 2) m.bgm_build = s[1].substr(0, s[1].find(':'));
+                if (m.bgm_build.empty()) {
+                    const std::vector<std::string> s = Strings(line);
+                    if (s.size() >= 2) m.bgm_build = s[1].substr(0, s[1].find(':'));
+                }
             } else if (table == "cache" && array_key == "opt") {
                 // ["AREA004.DAT", "opt/area4-walls", 0, "psx-us:copy:...", "<sha256>"]
                 const std::vector<std::string> s = Strings(line);
@@ -145,10 +147,14 @@ CacheManifest ManifestParse(const std::string& text) {
             }
         } else if (table == "build" && key == "exe_tables_from") {
             std::vector<std::string> list;
-            if (OneString(value, s)) list.push_back(s);
-            else if (!StringList(value, list) && m.error.empty())
+            if (OneString(value, s)) {
+                list.push_back(std::move(s));
+                m.exe_tables_from = std::move(list);
+            } else if (StringList(value, list)) {
+                m.exe_tables_from = std::move(list);
+            } else if (m.error.empty()) {
                 m.error = "manifest.toml's [build] exe_tables_from is " + value + ", neither a build id nor a list of them";
-            m.exe_tables_from = list;
+            }
             tables_given = true;
         } else if (table == "build" && key == "install_kind") {
             if (!OneString(value, s) || (s != "pc" && s != "disc")) {
@@ -236,7 +242,7 @@ bool InstallChineseText(const CacheManifest& m, bool zh_layer, const InstallAsk&
 
 bool InstallImageWhole(const CacheManifest& m, const InstallAsk& ask) {
     if (ask.developer || !m.present || m.exe_tables_from.empty()) return InstallPcDat(m, ask);
-    return m.exe_tables_from == std::vector<std::string>{"pc-zh"};
+    return m.exe_tables_from.size() == 1 && m.exe_tables_from[0] == "pc-zh";
 }
 
 bool InstallGameFolder(const std::wstring& dir) {
@@ -245,10 +251,12 @@ bool InstallGameFolder(const std::wstring& dir) {
 
 CacheManifest ManifestReadEnvironment(std::string* where) {
     for (const wchar_t* name : {L"BOF3X_CACHE", L"BOF3X_EXEIMAGE"}) {
-        wchar_t root[1024];
-        const std::uint32_t n = bof3::os::GetEnvW(name, root, 1024);
-        if (n == 0 || n >= 1024) continue;
-        std::wstring path(root, n);
+        const std::uint32_t need = bof3::os::GetEnvW(name, nullptr, 0);
+        if (need == 0) continue;
+        std::wstring path(need, L'\0');
+        const std::uint32_t n = bof3::os::GetEnvW(name, path.data(), need);
+        if (n == 0 || n >= need) continue;
+        path.resize(n);
         while (!path.empty() && (path.back() == L'\\' || path.back() == L'/')) path.pop_back();
         if (where) *where = bof3::os::Utf8OfWide(path + L"\\manifest.toml");
         return ManifestRead(path);

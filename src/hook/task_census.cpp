@@ -13,7 +13,7 @@
 
 #include "bof3/symbols.gen.h"
 #include "game/task_sched_callees.h"   // the records' layout; game/task_switch.h's slice and entry slot
-#include "hook/crash_aarch64.h"        // aarch64's call test
+#include "hook/after_call.h"
 #include "hook/log.h"
 #include "hook/task_yield.h"
 #include "os/env.h"
@@ -64,9 +64,6 @@ struct Run {
 };
 std::vector<Run> g_runs;
 
-// A native address (a return address on a task's stack, in our code): not a
-// word of the game.
-const unsigned char* Native(std::uintptr_t a) { return reinterpret_cast<const unsigned char*>(a); }
 // A word of the game (a task slice's sp, the image's task records) as a place:
 // window + word in the based build (docs/based-image-design.md 3).
 const unsigned char* WordPlace(U w) { return Wide(const unsigned char*, w); }
@@ -77,29 +74,8 @@ bool Executable(std::uintptr_t a) {
     return false;
 }
 
-// Whether the bytes before `a` are a call instruction that ends at `a`: E8
-// rel32, or FF /2 in one of its encodings of 2, 3, 6 or 7 bytes (with an
-// optional REX prefix the lengths 3, 4, 7, 8 cover the same). A word that is
-// not a return address passes this by chance about once in the E8 case's 256.
-bool AfterCall(std::uintptr_t a) {
-#if defined(__i386__) || defined(__x86_64__)
-    if (!Executable(a - 8)) return false;
-    const unsigned char* p = Native(a);
-    if (p[-5] == 0xE8) return true;
-    for (int n : {2, 3, 4, 6, 7, 8})
-        if (p[-n] == 0xFF && ((p[-n + 1] >> 3) & 7) == 2) return true;
-    return false;
-#elif defined(__aarch64__)
-    // A64: the word before an aligned return address is a BL or BLR
-    // (hook/crash_aarch64.h IsCall), tested whole: no non-call passes it.
-    if (a % 4 != 0 || !Executable(a - 4)) return false;
-    std::uint32_t insn;
-    std::memcpy(&insn, Native(a) - 4, sizeof insn);
-    return bof3::a64::IsCall(insn);
-#else
-#error "task_census: no call encoding for this architecture"
-#endif
-}
+// Whether the bytes before `a` are a call instruction ending at `a` (hook/after_call.h).
+bool AfterCall(std::uintptr_t a) { return bof3::after_call::AfterCallStrict(a, Executable); }
 
 void Write() {
     std::FILE* f = std::fopen(g_path.c_str(), "wb");

@@ -46,12 +46,21 @@ bool NameListed(const char* list, const char* name) {
     return listed;
 }
 
+const char* OriginalList() {
+    static char list[8192];  // a whole round of takeovers fits: 119 names is 2,061 characters
+    static bool read = false;
+    if (!read) {
+        std::uint32_t n = bof3::os::GetEnv("BOF3X_ORIGINAL", list, sizeof list);
+        if (n >= sizeof list) Fatal("BOF3X_ORIGINAL is longer than %u bytes", (unsigned)sizeof list);
+        if (n == 0) list[0] = '\0';
+        read = true;
+    }
+    return list;
+}
+
 bool WantsOriginal(const char* name) {
-    char list[8192];  // a whole round of takeovers fits: 119 names is 2,061 characters
-    std::uint32_t n = bof3::os::GetEnv("BOF3X_ORIGINAL", list, sizeof list);
-    if (n == 0) return false;
-    if (n >= sizeof list) Fatal("BOF3X_ORIGINAL is longer than %u bytes", (unsigned)sizeof list);
-    return NameListed(list, name);
+    const char* list = OriginalList();
+    return *list && NameListed(list, name);
 }
 
 // BOF3X_OFF, the player's switch (docs/launcher-settings.md, "off="): the same
@@ -396,11 +405,15 @@ void* CloneOriginal(const char* name, std::uint32_t original, std::uint32_t size
 
 #if defined(__i386__)   // every other target: a constant false in detour.h (no shadow fuzz but i386's)
 bool WantsShadow(const char* name) {
-    char list[8192];  // a whole round of takeovers fits: 119 names is 2,061 characters
-    std::uint32_t n = bof3::os::GetEnv("BOF3X_SHADOW", list, sizeof list);
-    if (n == 0) return false;
-    if (n >= sizeof list) Fatal("BOF3X_SHADOW is longer than %u bytes", (unsigned)sizeof list);
-    return NameListed(list, name);
+    static char list[8192];  // a whole round of takeovers fits: 119 names is 2,061 characters
+    static bool read = false;
+    if (!read) {
+        std::uint32_t n = bof3::os::GetEnv("BOF3X_SHADOW", list, sizeof list);
+        if (n >= sizeof list) Fatal("BOF3X_SHADOW is longer than %u bytes", (unsigned)sizeof list);
+        if (n == 0) list[0] = '\0';
+        read = true;
+    }
+    return *list && NameListed(list, name);
 }
 #endif
 
@@ -413,6 +426,8 @@ bool IsOwned(std::uint32_t original) {
 int OwnedCount() { return g_enabled + g_disabled; }
 
 std::uint32_t OwnedAddress(int i) { return g_owned[i]; }
+
+bool OwnedEnabled(int i) { return g_owned_on[i]; }
 
 // An address IsEnabled was asked about before any Inject named it. The answer
 // then is "not ours", whatever the bind decides later: a check that runs before

@@ -34,4 +34,7 @@ bool FrameOpen(FrameState& state, const char* name);
 // (docs/launcher-settings.md 2a, "What is saved").
 FrameAsk FrameDraw(FrameState& state, Pages& pages);
 
+// Drops cached window textures (called when ui::Close destroys its renderer).
+void FrameReset();
+
 }  // namespace bof3x::ui

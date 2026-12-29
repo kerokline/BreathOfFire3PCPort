@@ -377,9 +377,9 @@ std::uint32_t CodeToCall(std::uint32_t va) {
     if (const std::uint32_t place = PlaceOf(va)) return place;
     std::uint32_t start = 0;
     const char* name = Bind_FuncName(va, &start);
-    Fatal("bind: a call to 0x%08X (%s%s+0x%X), which no function of ours stands for in bof3x.exe: Capcom's code is "
+    Fatal("bind: a call to 0x%08X (%s+0x%X), which no function of ours stands for in bof3x.exe: Capcom's code is "
           "not mapped here (the bind table, symbols.toml impl)",
-          (unsigned)va, name ? name : "no [[func]]", "", (unsigned)(va - start));
+          (unsigned)va, name ? name : "no [[func]]", (unsigned)(va - start));
 }
 
 bool IsCodeWord(std::uint32_t word) {

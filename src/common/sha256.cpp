@@ -36,11 +36,11 @@ public:
         }
     }
 
-    void Finish(std::uint8_t (&digest)[32]) {
+    void Finish(std::uint8_t* digest) {
         const std::uint64_t bits = total_ * 8;
-        const std::uint8_t one = 0x80, zero = 0;
-        Update(&one, 1);
-        while (fill_ != 56) Update(&zero, 1);
+        static constexpr std::uint8_t kPad[64] = {0x80};
+        const std::size_t pad_len = fill_ < 56 ? 56 - fill_ : 120 - fill_;
+        Update(kPad, pad_len);
         std::uint8_t length[8];
         for (int i = 0; i < 8; ++i) length[i] = static_cast<std::uint8_t>(bits >> (56 - 8 * i));
         Update(length, 8);
@@ -88,6 +88,7 @@ private:
 std::string Hex(const std::uint8_t (&digest)[32]) {
     static const char kHex[] = "0123456789abcdef";
     std::string hex;
+    hex.reserve(64);
     for (std::uint8_t b : digest) {
         hex += kHex[b >> 4];
         hex += kHex[b & 15];
@@ -133,9 +134,7 @@ bool Sha256HexBytes(const void* data, std::size_t size, std::string& hex) {
 void Sha256Bytes(const void* data, std::size_t size, unsigned char digest[32]) {
     Sha256 sha;
     sha.Update(data, size);
-    std::uint8_t out[32];
-    sha.Finish(out);
-    std::memcpy(digest, out, 32);
+    sha.Finish(digest);
 }
 
 void HmacSha256(const void* key, std::size_t key_size, const void* data, std::size_t size, unsigned char digest[32]) {
@@ -158,9 +157,7 @@ void HmacSha256(const void* key, std::size_t key_size, const void* data, std::si
     Sha256 sha;
     sha.Update(pad, 64);
     sha.Update(inner, 32);
-    std::uint8_t out[32];
-    sha.Finish(out);
-    std::memcpy(digest, out, 32);
+    sha.Finish(digest);
 }
 
 }  // namespace bof3x

@@ -89,12 +89,12 @@ void MusicAbort(const char* message) {
 }  // namespace
 
 std::vector<std::uint8_t> JukeReadWhole(const std::wstring& path) {
-    const bof3::os::InFile f = bof3::os::InOpenW(path, false);
-    if (f == bof3::os::kNoInFile) JukeFatal(path + L" does not open");
+    bof3::os::ScopedInFile f(bof3::os::InOpenW(path, false));
+    if (!f) JukeFatal(path + L" does not open");
     std::uint64_t size = 0;
     constexpr std::uint64_t kFileMax = 64ull << 20;   // far above any song, bank or MP3
-    if (!bof3::os::InSize(f, &size) || size == 0 || size > kFileMax) {
-        bof3::os::InClose(f);
+    if (!bof3::os::InSize(f.get(), &size) || size == 0 || size > kFileMax) {
+        f.reset();
         JukeFatal(path + L" is empty or too large to be a song");
     }
     std::vector<std::uint8_t> out(static_cast<std::size_t>(size));
@@ -102,10 +102,10 @@ std::vector<std::uint8_t> JukeReadWhole(const std::wstring& path) {
     bool ok = true;
     while (ok && have < out.size()) {
         std::uint32_t got = 0;
-        ok = bof3::os::InRead(f, out.data() + have, static_cast<std::uint32_t>(out.size() - have), &got) && got > 0;
+        ok = bof3::os::InRead(f.get(), out.data() + have, static_cast<std::uint32_t>(out.size() - have), &got) && got > 0;
         have += got;
     }
-    bof3::os::InClose(f);
+    f.reset();
     if (!ok || have != out.size()) JukeFatal(path + L" could not be read whole");
     return out;
 }
@@ -270,6 +270,13 @@ struct Out {
     std::int16_t block[2 * kFrames] = {};
     std::FILE* samples = nullptr;          // a check's file (JukeOutCheck)
     std::atomic<std::uint64_t> written{0};
+
+    ~Out() {
+        if (samples) {
+            std::fclose(samples);
+            samples = nullptr;
+        }
+    }
 };
 Out g_out;
 
@@ -363,7 +370,10 @@ void JukeOutClose() {
     o.ended = false;
     if (o.up) SDL_QuitSubSystem(SDL_INIT_AUDIO);
     o.up = false;
-    if (o.samples) std::fflush(o.samples);
+    if (o.samples) {
+        std::fclose(o.samples);
+        o.samples = nullptr;
+    }
 }
 
 void JukeOutSet(std::unique_ptr<JukeStream> stream) {

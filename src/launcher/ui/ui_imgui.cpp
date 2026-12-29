@@ -6,6 +6,7 @@
 #include "launcher/ui/ui.h"
 
 #include "launcher/ui/assets.h"
+#include "launcher/ui/frame.h"
 
 #include "input/bindings.h"
 #include "input/pad_sdl.h"
@@ -91,6 +92,11 @@ struct State {
     std::mutex pick_lock;
     std::map<int, PickAsk> pick_asks;
     std::map<int, std::string> pick_done;
+    struct PickMany {
+        std::vector<std::string> kinds, patterns;
+        std::vector<SDL_DialogFileFilter> filters;
+    };
+    std::map<int, PickMany> pick_many;
     // The bind capture (CaptureBegin): the key taken from the events, the pad
     // inputs held when it began, and a check's key and pad input (TestCaptureKey).
     bool capturing = false;
@@ -114,11 +120,14 @@ std::uint32_t Be32(const unsigned char* p) {
     return static_cast<std::uint32_t>(p[0]) << 24 | static_cast<std::uint32_t>(p[1]) << 16 |
            static_cast<std::uint32_t>(p[2]) << 8 | p[3];
 }
-int Be16(const unsigned char* p) { return static_cast<std::int16_t>(p[0] << 8 | p[1]); }
+std::uint16_t BeU16(const unsigned char* p) {
+    return static_cast<std::uint16_t>(static_cast<unsigned>(p[0]) << 8 | p[1]);
+}
+int Be16(const unsigned char* p) { return static_cast<std::int16_t>(BeU16(p)); }
 
 bool ReadMetrics(const unsigned char* d, std::size_t size, FaceMetrics* out) {
     if (size < 12) return false;
-    const int tables = Be16(d + 4);
+    const int tables = BeU16(d + 4);
     const unsigned char *hhea = nullptr, *head = nullptr;
     for (int i = 0; i < tables; ++i) {
         const std::size_t at = 12 + 16 * static_cast<std::size_t>(i);
@@ -130,7 +139,7 @@ bool ReadMetrics(const unsigned char* d, std::size_t size, FaceMetrics* out) {
     }
     if (!hhea || !head) return false;
     const float ascent = static_cast<float>(Be16(hhea + 4)), descent = static_cast<float>(Be16(hhea + 6));
-    const float em = static_cast<float>(static_cast<std::uint16_t>(Be16(head + 18)));
+    const float em = static_cast<float>(BeU16(head + 18));
     if (em <= 0 || ascent - descent <= 0) return false;
     out->line_per_em = (ascent - descent) / em;
     out->ascent_per_em = ascent / em;
@@ -402,6 +411,13 @@ bool Open(const OpenOptions& options, std::string* why) {
 }
 
 void Close() {
+    {
+        std::lock_guard<std::mutex> lock(g.pick_lock);
+        g.pick_asks.clear();
+        g.pick_done.clear();
+        g.pick_many.clear();
+    }
+    FrameReset();
     for (Picture* p : g.pictures) {
         if (p->texture) SDL_DestroyTexture(p->texture);
         delete p;
@@ -1301,13 +1317,6 @@ bool Picked(int ask, std::string* path) {
 
 namespace {
 
-// PickFileIn's filters, kept until SDL answers (it reads them until then), by the page's question.
-struct PickMany {
-    std::vector<std::string> kinds, patterns;
-    std::vector<SDL_DialogFileFilter> filters;
-};
-std::map<int, PickMany> g_pick_many;
-
 // The popup of a box opened under it, as wide as `width` at least and about 14 lines high at most.
 void ListUnder(ImVec2 at, float width) {
     ImGui::SetNextWindowPos(at);
@@ -1488,6 +1497,7 @@ int AskNo(const char* title, const char* text) {
 }
 
 void PickFileIn(int ask, const std::vector<PickFilter>& filters, const char* folder, bool may_be_new, const char* title) {
+    State::PickMany* held = nullptr;
     {
         std::lock_guard<std::mutex> lock(g.pick_lock);
         g.pick_done.erase(ask);
@@ -1495,19 +1505,20 @@ void PickFileIn(int ask, const std::vector<PickFilter>& filters, const char* fol
             g.test_pick_ask = ask;   // a check: TestPick answers it
             return;
         }
+        State::PickMany& m = g.pick_many[ask];   // a map's elements stay where they are: SDL reads them until it answers
+        m = State::PickMany{};
+        for (const PickFilter& f : filters) {
+            m.kinds.push_back(f.kind);
+            m.patterns.push_back(f.pattern);
+        }
+        for (std::size_t i = 0; i < filters.size(); ++i)
+            m.filters.push_back(SDL_DialogFileFilter{m.kinds[i].c_str(), m.patterns[i].c_str()});
+        held = &m;
     }
-    PickMany& held = g_pick_many[ask];   // a map's elements stay where they are: SDL reads them until it answers
-    held = PickMany{};
-    for (const PickFilter& f : filters) {
-        held.kinds.push_back(f.kind);
-        held.patterns.push_back(f.pattern);
-    }
-    for (std::size_t i = 0; i < filters.size(); ++i)
-        held.filters.push_back(SDL_DialogFileFilter{held.kinds[i].c_str(), held.patterns[i].c_str()});
     const SDL_PropertiesID props = SDL_CreateProperties();
-    if (!held.filters.empty()) {
-        SDL_SetPointerProperty(props, SDL_PROP_FILE_DIALOG_FILTERS_POINTER, held.filters.data());
-        SDL_SetNumberProperty(props, SDL_PROP_FILE_DIALOG_NFILTERS_NUMBER, static_cast<Sint64>(held.filters.size()));
+    if (!held->filters.empty()) {
+        SDL_SetPointerProperty(props, SDL_PROP_FILE_DIALOG_FILTERS_POINTER, held->filters.data());
+        SDL_SetNumberProperty(props, SDL_PROP_FILE_DIALOG_NFILTERS_NUMBER, static_cast<Sint64>(held->filters.size()));
     }
     SDL_SetPointerProperty(props, SDL_PROP_FILE_DIALOG_WINDOW_POINTER, g.window);
     if (folder && *folder) SDL_SetStringProperty(props, SDL_PROP_FILE_DIALOG_LOCATION_STRING, folder);

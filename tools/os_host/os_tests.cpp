@@ -26,6 +26,7 @@
 #include <set>
 #include <string>
 #include <thread>
+#include <type_traits>
 #include <vector>
 
 #ifdef _WIN32
@@ -2818,6 +2819,87 @@ void TestBadgeNames() {
     CHECK(BadgeOtherForm(base + std::string(58, 'a') + ".png").empty());     // the other form's name is too long
 }
 
+void TestScopedGuards() {
+    static_assert(sizeof(os::ScopedOutFile) == sizeof(os::OutFile));
+    static_assert(sizeof(os::ScopedInFile) == sizeof(os::InFile));
+    static_assert(sizeof(os::ScopedChild) == sizeof(os::Child));
+    static_assert(std::is_nothrow_move_constructible_v<os::ScopedOutFile>);
+    static_assert(std::is_nothrow_move_assignable_v<os::ScopedOutFile>);
+    static_assert(std::is_nothrow_move_constructible_v<os::ScopedInFile>);
+    static_assert(std::is_nothrow_move_assignable_v<os::ScopedInFile>);
+    static_assert(std::is_nothrow_move_constructible_v<os::ScopedChild>);
+    static_assert(std::is_nothrow_move_assignable_v<os::ScopedChild>);
+
+    const std::string dir = Scratch() + "_scoped";
+    std::error_code ec;
+    fs::create_directories(os::Path(dir.c_str()), ec);
+    const fs::path p = os::Path((dir + "/guard.bin").c_str());
+
+    // ScopedOutFile: open, move, write, release, reset.
+    {
+        os::ScopedOutFile empty;
+        CHECK(!empty && empty.get() == os::kNoFile);
+        os::ScopedOutFile f(os::OutCreate(p));
+        CHECK(static_cast<bool>(f));
+        os::ScopedOutFile moved(std::move(f));
+        CHECK(!f && static_cast<bool>(moved));
+        os::ScopedOutFile assigned;
+        assigned = std::move(moved);
+        CHECK(!moved && static_cast<bool>(assigned));
+        CHECK(os::OutWrite(assigned.get(), "ok", 2));
+        const os::OutFile raw = assigned.release();
+        CHECK(!assigned && raw != os::kNoFile);
+        assigned.reset(raw);
+        CHECK(static_cast<bool>(assigned));
+        assigned.reset();
+        CHECK(!assigned);
+    }
+
+    // ScopedInFile: open, move, read, auto-close on scope exit.
+    {
+        os::ScopedInFile empty;
+        CHECK(!empty && empty.get() == os::kNoInFile);
+        os::ScopedInFile f(os::InOpenW(p.wstring(), false));
+        CHECK(static_cast<bool>(f));
+        os::ScopedInFile moved(std::move(f));
+        CHECK(!f && static_cast<bool>(moved));
+        char buf[4] = {};
+        std::uint32_t got = 0;
+        CHECK(os::InRead(moved.get(), buf, 2, &got) && got == 2 && std::memcmp(buf, "ok", 2) == 0);
+        const os::InFile raw = moved.release();
+        CHECK(!moved && raw != os::kNoInFile);
+        os::ScopedInFile reowned;
+        reowned.reset(raw);
+        CHECK(static_cast<bool>(reowned));
+    }
+
+    // ScopedChild: empty state, move, release, reset on a real child.
+    {
+        os::ScopedChild empty;
+        CHECK(!empty);
+        std::string self;
+        CHECK(os::ExecutablePath(&self));
+        os::ChildSpec spec;
+        spec.program = os::ToWide(self.c_str());
+        spec.env = {{L"BOF3X_C7_CHILD", L"1"}};
+        spec.capture = true;
+        spec.no_window = true;
+        os::Child raw{};
+        std::uint32_t err = 0;
+        CHECK(os::ChildStart(spec, &raw, &err));
+        os::ScopedChild c(raw);
+        CHECK(static_cast<bool>(c));
+        os::ScopedChild moved(std::move(c));
+        CHECK(!c && static_cast<bool>(moved));
+        std::uint32_t code = 99;
+        CHECK(os::ChildWait(moved.get(), &code) && code == 7);
+        moved.reset();
+        CHECK(!moved);
+    }
+
+    fs::remove_all(os::Path(dir.c_str()), ec);
+}
+
 int main(int argc, char** argv) {
     if (C7IsRelay()) return C7RelayMain();               // TestProcess's relay (stage P6)
     if (C7IsChild()) return C7ChildMain(argc, argv);   // TestProcess's child
@@ -2841,6 +2923,7 @@ int main(int argc, char** argv) {
     TestLogPaths();
     TestNoticeQueue();
     TestBadgeNames();
+    TestScopedGuards();
     TestCaseFold();
     TestNamedEventClose();
     TestProcess();

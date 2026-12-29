@@ -1280,7 +1280,6 @@ int main(int argc, char** argv) {
                      static_cast<unsigned long long>(image::g_ownBase), static_cast<unsigned long long>(self.base));
         return 3;
     }
-    image::g_ownBase = self.base;
     void* const module = reinterpret_cast<void*>(self.base);
     LogOpen(module);
 #if defined(__APPLE__)
