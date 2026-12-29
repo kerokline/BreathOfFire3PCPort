@@ -78,6 +78,49 @@ struct DrawNote {
 };
 std::vector<DrawNote> g_notes;
 
+// What the matcher works with within one call. Kept from frame to frame for
+// the memory alone, so that a steady scene asks for none; every list is made
+// anew before it is read, except `cur`, which Keep may take from Build.
+struct Vote {
+    const void* surface;
+    std::int64_t cell;
+    float dx, dy;
+    bool lone;   // the look is drawn once in each frame
+};
+struct Last {
+    const void* surface;
+    float dx, dy;
+};
+struct Follow {
+    U i;
+    float dx, dy;
+};
+struct Run {
+    U n, breaks, soft;
+    bool parted, letters;
+};
+struct Scratch {
+    std::vector<const void*> surfaces, alone_sorted, surface_ids;
+    // The entries of the frame Build last saw, one a command. `cur_valid`:
+    // of a frame not yet kept, with this many commands and vertices.
+    std::vector<Entry> cur;
+    bool cur_valid;
+    U cur_commands, cur_vertices;
+    std::vector<float> half_dx, half_dy;
+    std::vector<unsigned char> done;
+    std::vector<bool> by_gap, by_item;
+    std::vector<Vote> votes, winners;
+    std::vector<Key> now_looks, align_key;
+    std::vector<int> align;
+    std::vector<U> align_cmd;
+    std::vector<Last> last;
+    std::vector<Follow> follow;
+    std::vector<float> gx, gy;
+    std::vector<Run> runs;
+    std::vector<U> run_of;
+};
+Scratch g_scratch;
+
 // The note of command `index`, null for none. The notes are in command order.
 const DrawNote* NoteOf(U index) {
     const auto at = std::lower_bound(g_notes.begin(), g_notes.end(), index, [](const DrawNote& n, U i) { return n.index < i; });
@@ -163,7 +206,8 @@ bool Upright(const Vertex* p, U count) {
 
 // Sets `alone` on the entries of one frame; `surfaces` is theirs, in order.
 void MarkAlone(Entry* entries, const std::vector<const void*>& surfaces) {
-    std::vector<const void*> sorted = surfaces;
+    std::vector<const void*>& sorted = g_scratch.alone_sorted;
+    sorted = surfaces;
     std::sort(sorted.begin(), sorted.end());
     for (std::size_t i = 0; i < surfaces.size(); ++i) {
         const auto range = std::equal_range(sorted.begin(), sorted.end(), surfaces[i]);
@@ -211,6 +255,7 @@ void Drop() {
     g_built_valid = false;
     g_prim_tags.clear();
     g_notes.clear();
+    g_scratch.cur_valid = false;
 }
 
 // Memory refused (known-defects D451): the in-between is left out and the
@@ -297,18 +342,25 @@ void ForgetDraws() { g_notes.clear(); }
 
 namespace {
 void KeepFrame(const Frame& frame) {
+    // Build made this frame's entries half a period ago, and the frame has
+    // only grown since: with the same counts its textured draws are the same.
+    // Not so the pillarbox's bars, which came off after Build and went on
+    // again for the present: they have no texture, and are looked at again.
+    const bool reuse = g_scratch.cur_valid && g_scratch.cur_commands == frame.n_commands && g_scratch.cur_vertices == frame.n_vertices;
+    g_scratch.cur_valid = false;
     g_vertices.assign(frame.vertices, frame.vertices + frame.n_vertices);
     g_entries.clear();
-    std::vector<const void*> surfaces;
+    std::vector<const void*>& surfaces = g_scratch.surfaces;
+    surfaces.clear();
     for (U i = 0; i < frame.n_commands; ++i) {
         const Command& c = frame.commands[i];
         if (!IsDraw(c)) continue;
-        g_entries.push_back(EntryOf(c, frame.vertices + c.first));
+        g_entries.push_back(reuse && SurfaceOf(c) ? g_scratch.cur[i] : EntryOf(c, frame.vertices + c.first));
         if (const DrawNote* note = NoteOf(i))
             g_entries.back().object = note->object, g_entries.back().ax = note->x, g_entries.back().ay = note->y, g_entries.back().item = note->item;
-        surfaces.push_back(SurfaceOf(c));
+        if (!reuse) surfaces.push_back(SurfaceOf(c));
     }
-    MarkAlone(g_entries.data(), surfaces);
+    if (!reuse) MarkAlone(g_entries.data(), surfaces);   // Build's entries have it, and a draw with no texture is never alone
     if (g_built_valid && g_built.size() == g_entries.size())
         for (std::size_t i = 0; i < g_entries.size(); ++i)
             g_entries[i].has_motion = g_built[i].has, g_entries[i].mx = g_built[i].dx, g_entries[i].my = g_built[i].dy;
@@ -346,24 +398,31 @@ bool Build(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
 namespace {
 bool BuildFrame(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
     Stats s = {};
+    g_scratch.cur_valid = false;
     if (!g_kept) return false;
     std::memcpy(out, frame.vertices, frame.n_vertices * sizeof(Vertex));
     for (Entry& e : g_entries) e.used = false;
     const float cap = max_move * max_move;
     // The frame's own entries, once: the vote, the order and the pairing read them.
-    std::vector<Entry> cur(frame.n_commands);
+    std::vector<Entry>& cur = g_scratch.cur;
+    cur.assign(frame.n_commands, Entry{});
     for (U i = 0; i < frame.n_commands; ++i)
         if (IsDraw(frame.commands[i])) cur[i] = EntryOf(frame.commands[i], frame.vertices + frame.commands[i].first);
     {
         // A command each, draw or not: a null surface is never alone.
-        std::vector<const void*> surfaces(frame.n_commands, nullptr);
+        std::vector<const void*>& surfaces = g_scratch.surfaces;
+        surfaces.assign(frame.n_commands, nullptr);
         for (U i = 0; i < frame.n_commands; ++i)
             if (IsDraw(frame.commands[i])) surfaces[i] = SurfaceOf(frame.commands[i]);
         MarkAlone(cur.data(), surfaces);
     }
+    g_scratch.cur_commands = frame.n_commands;
+    g_scratch.cur_vertices = frame.n_vertices;
+    g_scratch.cur_valid = true;
     // For the debug lines: a surface by its ordinal among the frame's, in
     // the order met (an address is not the same from run to run).
-    std::vector<const void*> surface_ids;
+    std::vector<const void*>& surface_ids = g_scratch.surface_ids;
+    surface_ids.clear();
     const auto SurfaceId = [&](const void* surface) {
         for (std::size_t k = 0; k < surface_ids.size(); ++k)
             if (surface_ids[k] == surface) return static_cast<U>(k);
@@ -373,7 +432,10 @@ bool BuildFrame(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
     // Halfway, when every vertex is within the cap; says whether it was.
     // What a matched draw's first vertex moves back by in the in-between
     // picture, for its unmatched neighbours to follow.
-    std::vector<float> half_dx(frame.n_commands, 0.0f), half_dy(frame.n_commands, 0.0f);
+    std::vector<float>& half_dx = g_scratch.half_dx;
+    std::vector<float>& half_dy = g_scratch.half_dy;
+    half_dx.assign(frame.n_commands, 0.0f);
+    half_dy.assign(frame.n_commands, 0.0f);
     const auto Pair = [&](U index, Entry& e, bool named = false) {
         const Command& c = frame.commands[index];
         const Vertex* now = frame.vertices + c.first;
@@ -447,13 +509,16 @@ bool BuildFrame(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
         return true;
     };
     // 0 unmatched, 1 a candidate too far, 2 matched
-    std::vector<unsigned char> done(frame.n_commands, 0);
+    std::vector<unsigned char>& done = g_scratch.done;
+    done.assign(frame.n_commands, 0);
     // Paired by its place in the list alone (GapByOrder): the draws after it
     // do not take its motion for something to agree with.
-    std::vector<bool> by_gap(frame.n_commands, false);
+    std::vector<bool>& by_gap = g_scratch.by_gap;
+    by_gap.assign(frame.n_commands, false);
     // Paired by the map draw item it is (rule 0): the pair is the game's own
     // word, and no later rule shows the draw unmoved.
-    std::vector<bool> by_item(frame.n_commands, false);
+    std::vector<bool>& by_item = g_scratch.by_item;
+    by_item.assign(frame.n_commands, false);
     // Pairing is led by motion, not by the nearest draw of the same look: a
     // field is a grid of tiles that look alike, and its animated ones trade
     // looks with their neighbours from frame to frame (the sea), so the
@@ -470,16 +535,12 @@ bool BuildFrame(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
     // walking against the scroll) takes the nearest of that look.
     constexpr float kAgree = 5.0f;       // target pixels
     constexpr float kShapeOnly = 1.0f;   // what a pair by shape alone gives away to one by look
-    struct Vote {
-        const void* surface;
-        std::int64_t cell;
-        float dx, dy;
-        bool lone;   // the look is drawn once in each frame
-    };
-    std::vector<Vote> votes;   // sorted by surface; after the count, one a surface
+    std::vector<Vote>& votes = g_scratch.votes;   // sorted by surface; after the count, one a surface
+    votes.clear();
     {
         // The frame's looks, sorted, to tell a look drawn once.
-        std::vector<Key> now_looks;
+        std::vector<Key>& now_looks = g_scratch.now_looks;
+        now_looks.clear();
         for (U i = 0; i < frame.n_commands; ++i)
             if (IsDraw(frame.commands[i])) now_looks.push_back(cur[i].exact);
         std::sort(now_looks.begin(), now_looks.end());
@@ -516,7 +577,8 @@ bool BuildFrame(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
             if (a.lone != b.lone) return a.lone;
             return a.cell < b.cell;
         });
-        std::vector<Vote> winners;
+        std::vector<Vote>& winners = g_scratch.winners;
+        winners.clear();
         std::size_t run = 0, best = 0;
         bool lone_only = false;
         for (std::size_t i = 0; i < votes.size(); ++i) {
@@ -540,10 +602,13 @@ bool BuildFrame(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
     // frame, where the nearest letter of the same look is often another
     // word's (the sweep of 2026-11-13: a sliding window's digits traded
     // places). align[command] is the kept entry, -1 for none.
-    std::vector<int> align(frame.n_commands, -1);
+    std::vector<int>& align = g_scratch.align;
+    align.assign(frame.n_commands, -1);
     {
-        std::vector<U> cmd;
-        std::vector<Key> a;
+        std::vector<U>& cmd = g_scratch.align_cmd;
+        std::vector<Key>& a = g_scratch.align_key;
+        cmd.clear();
+        a.clear();
         for (U i = 0; i < frame.n_commands; ++i) {
             const Command& c = frame.commands[i];
             if (!IsDraw(c)) continue;
@@ -843,11 +908,8 @@ bool BuildFrame(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
         for (Entry& e : g_entries)
             if (e.object != 0 && !is_relabelled(e.object)) e.used = true;
     }
-    struct Last {
-        const void* surface;
-        float dx, dy;
-    };
-    std::vector<Last> last;   // a frame binds tens of surfaces: a linear search
+    std::vector<Last>& last = g_scratch.last;   // a frame binds tens of surfaces: a linear search
+    last.clear();
     for (U i = 0; i < frame.n_commands; ++i) {
         const Command& c = frame.commands[i];
         if (!IsDraw(c)) continue;
@@ -1010,11 +1072,8 @@ bool BuildFrame(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
     // beside draws that moved half a step, it opened a gap one picture in two
     // (the owner, 2026-11-13: a chequered look at the edges).
     constexpr int kReach = 48;
-    struct Follow {
-        U i;
-        float dx, dy;
-    };
-    std::vector<Follow> follow;
+    std::vector<Follow>& follow = g_scratch.follow;
+    follow.clear();
     const int n = static_cast<int>(frame.n_commands);
     for (int i = 0; i < n; ++i) {
         const Command& c = frame.commands[i];
@@ -1073,7 +1132,10 @@ bool BuildFrame(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
     // picture's (the median over the paired draws with no name): a figure's
     // motion against what the game says it was, with rule 0 on or off.
     if (g_figures && !g_notes.empty()) {
-        std::vector<float> gx, gy;
+        std::vector<float>& gx = g_scratch.gx;
+        std::vector<float>& gy = g_scratch.gy;
+        gx.clear();
+        gy.clear();
         for (U i = 0; i < frame.n_commands; ++i)
             if (done[i] == 2 && (!NoteOf(i) || NoteOf(i)->object == 0)) gx.push_back(half_dx[i]), gy.push_back(half_dy[i]);
         float mx = 0, my = 0;
@@ -1098,12 +1160,10 @@ bool BuildFrame(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
     // wrong somewhere, and halfway shows holes or scrambled letters (the
     // sweep of 2026-11-13: a spell's sphere, the desert floor, a dragon's
     // breath). Such a run of the list is shown where the frame has it, whole.
-    struct Run {
-        U n, breaks, soft;
-        bool parted, letters;
-    };
-    std::vector<Run> runs;
-    std::vector<U> run_of(frame.n_commands, 0);
+    std::vector<Run>& runs = g_scratch.runs;
+    runs.clear();
+    std::vector<U>& run_of = g_scratch.run_of;
+    run_of.assign(frame.n_commands, 0);
     {
         const void* surface = nullptr;
         bool blend = false, open = false;

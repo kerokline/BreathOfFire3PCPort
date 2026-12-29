@@ -171,59 +171,22 @@ bool IsTexture(const void* p) {
 
 // --- pixels ----------------------------------------------------------------------
 
-// The shift and width of a channel mask.
-void MaskBits(U mask, U* shift, U* bits) {
-    *shift = 0;
-    *bits = 0;
-    if (mask == 0) return;
-    while (!((mask >> *shift) & 1)) ++*shift;
-    while (*shift + *bits < 32 && ((mask >> (*shift + *bits)) & 1)) ++*bits;
+// Where a surface's colour channels lie: the shift and width of each mask.
+struct ChannelLayout {
+    U rs, rb, gs, gb, bs, bb;
+};
+ChannelLayout LayoutOf(const Surface* s) {
+    ChannelLayout l;
+    MaskBits(s->pf_rmask, &l.rs, &l.rb);
+    MaskBits(s->pf_gmask, &l.gs, &l.gb);
+    MaskBits(s->pf_bmask, &l.bs, &l.bb);
+    return l;
 }
-// A channel of `raw` under `mask`, widened to 8 bits (the high bits repeated
-// below, as DirectDraw expanded them).
-U Channel(U raw, U mask) {
-    U shift, bits;
-    MaskBits(mask, &shift, &bits);
-    if (bits == 0) return 0;
-    const U v = (raw & mask) >> shift;
-    if (bits >= 8) return v >> (bits - 8);
-    return (v << (8 - bits)) | (v >> (2 * bits > 8 ? 2 * bits - 8 : 0));
-}
-// A pixel as 32-bit A8R8G8B8, whatever the surface's format: alpha 255 unless
-// the surface has an alpha mask and the pixel's is clear - and, under
-// DIV-0160, its colour 0 too (alpha clear on a colour is bit 15 set, drawn).
-U ReadPixel(const Surface* s, U x, U y) {
-    const unsigned char* row = s->pixels + y * s->pitch;
-    U raw;
-    if (s->bpp == 32) {
-        raw = Long(row + x * 4);
-    } else {
-        std::uint16_t v;
-        std::memcpy(&v, row + x * 2, 2);
-        raw = v;
-    }
-    const bool blended = StpTexels() && (raw & (s->pf_rmask | s->pf_gmask | s->pf_bmask)) != 0;   // DIV-0160
-    const U a = (s->pf_amask && !(raw & s->pf_amask) && !blended) ? 0 : 0xFF;
-    return (a << 24) | (Channel(raw, s->pf_rmask) << 16) | (Channel(raw, s->pf_gmask) << 8) | Channel(raw, s->pf_bmask);
-}
-// The top bits of an 8-bit channel placed under `mask`.
-U Pack(U c8, U mask) {
-    U shift, bits;
-    MaskBits(mask, &shift, &bits);
+// The top bits of an 8-bit channel placed under `mask`, `bits` wide at `shift`.
+U Pack(U c8, U mask, U shift, U bits) {
     if (bits == 0) return 0;
     const U v = bits >= 8 ? (c8 << (bits - 8)) : (c8 >> (8 - bits));
     return (v << shift) & mask;
-}
-void WritePixel(Surface* s, U x, U y, U argb) {
-    U raw = Pack((argb >> 16) & 0xFF, s->pf_rmask) | Pack((argb >> 8) & 0xFF, s->pf_gmask) | Pack(argb & 0xFF, s->pf_bmask);
-    if (s->pf_amask && (argb >> 24) >= 0x80) raw |= s->pf_amask;
-    unsigned char* row = s->pixels + y * s->pitch;
-    if (s->bpp == 32) {
-        PutLong(row + x * 4, raw);
-        return;
-    }
-    const std::uint16_t v = static_cast<std::uint16_t>(raw);
-    std::memcpy(row + x * 2, &v, 2);
 }
 // A raw pixel value in the surface's own format (a colour key, a fill colour).
 U RawPixel(const Surface* s, U x, U y) {
@@ -262,34 +225,81 @@ bool RectInside(const Coord* r, const Surface* s) {
 }
 
 void FillRect(Surface* s, const Coord* r, U raw) {
-    for (Coord y = r[1]; y < r[3]; ++y)
-        for (Coord x = r[0]; x < r[2]; ++x) WriteRaw(s, static_cast<U>(x), static_cast<U>(y), raw);
+    if (r[0] >= r[2] || r[1] >= r[3]) return;
+    // The first row by the pixel, the rest copied from it.
+    const std::size_t texel = s->bpp == 32 ? 4 : 2;
+    const std::size_t bytes = static_cast<std::size_t>(r[2] - r[0]) * texel;
+    for (Coord x = r[0]; x < r[2]; ++x) WriteRaw(s, static_cast<U>(x), static_cast<U>(r[1]), raw);
+    unsigned char* first = s->pixels + static_cast<std::size_t>(r[1]) * s->pitch + static_cast<std::size_t>(r[0]) * texel;
+    unsigned char* row = first;
+    for (Coord y = r[1] + 1; y < r[3]; ++y) {
+        row += s->pitch;
+        std::memcpy(row, first, bytes);
+    }
+}
+
+// CopyRect for two surfaces of one depth: the texels as they are.
+void CopySameDepth(Surface* dst, const Coord* dr, const Surface* src, const Coord* sr, bool keyed) {
+    const Coord dw = dr[2] - dr[0], dh = dr[3] - dr[1];
+    const Coord sw = sr[2] - sr[0], sh = sr[3] - sr[1];
+    // By the row, where every texel is copied to its own place. Not within one
+    // surface: the rectangles may overlap, and the loop below then reads what
+    // it has written.
+    if (dst != src && dw == sw && dh == sh && !keyed) {
+        const std::size_t texel = dst->bpp == 32 ? 4 : 2;
+        const std::size_t bytes = static_cast<std::size_t>(dw) * texel;
+        for (Coord y = 0; y < dh; ++y)
+            std::memcpy(dst->pixels + static_cast<std::size_t>(dr[1] + y) * dst->pitch + static_cast<std::size_t>(dr[0]) * texel,
+                        src->pixels + static_cast<std::size_t>(sr[1] + y) * src->pitch + static_cast<std::size_t>(sr[0]) * texel,
+                        bytes);
+        return;
+    }
+    for (Coord y = 0; y < dh; ++y) {
+        const Coord sy = sr[1] + (dh == sh ? y : y * sh / dh);
+        for (Coord x = 0; x < dw; ++x) {
+            const Coord sx = sr[0] + (dw == sw ? x : x * sw / dw);
+            const U raw = RawPixel(src, static_cast<U>(sx), static_cast<U>(sy));
+            if (keyed && raw == src->color_key) continue;
+            WriteRaw(dst, static_cast<U>(dr[0] + x), static_cast<U>(dr[1] + y), raw);
+        }
+    }
+}
+
+// CopyRect for two surfaces of different depths: each channel widened to 8
+// bits and packed again. A texel is opaque unless src has an alpha mask and
+// the texel's is clear - and, under DIV-0160, its colour 0 too (alpha clear on
+// a colour is bit 15 set, drawn).
+void CopyConverted(Surface* dst, const Coord* dr, const Surface* src, const Coord* sr, bool keyed) {
+    const Coord dw = dr[2] - dr[0], dh = dr[3] - dr[1];
+    const Coord sw = sr[2] - sr[0], sh = sr[3] - sr[1];
+    const ChannelLayout from = LayoutOf(src), to = LayoutOf(dst);
+    const U colour_mask = src->pf_rmask | src->pf_gmask | src->pf_bmask;
+    const bool stp = StpTexels();   // DIV-0160
+    for (Coord y = 0; y < dh; ++y) {
+        const Coord sy = sr[1] + (dh == sh ? y : y * sh / dh);
+        for (Coord x = 0; x < dw; ++x) {
+            const Coord sx = sr[0] + (dw == sw ? x : x * sw / dw);
+            const U raw = RawPixel(src, static_cast<U>(sx), static_cast<U>(sy));
+            if (keyed && raw == src->color_key) continue;
+            const bool blended = stp && (raw & colour_mask) != 0;   // DIV-0160
+            const bool opaque = !src->pf_amask || (raw & src->pf_amask) || blended;
+            U out = Pack(Channel(raw, src->pf_rmask, from.rs, from.rb), dst->pf_rmask, to.rs, to.rb) |
+                    Pack(Channel(raw, src->pf_gmask, from.gs, from.gb), dst->pf_gmask, to.gs, to.gb) |
+                    Pack(Channel(raw, src->pf_bmask, from.bs, from.bb), dst->pf_bmask, to.bs, to.bb);
+            if (opaque) out |= dst->pf_amask;
+            WriteRaw(dst, static_cast<U>(dr[0] + x), static_cast<U>(dr[1] + y), out);
+        }
+    }
 }
 
 // Copies src's rectangle onto dst's, stretching by nearest neighbour when the
 // sizes differ, converting the depth when the surfaces differ, and skipping
 // src's keyed texels when `key_src`.
 void CopyRect(Surface* dst, const Coord* dr, const Surface* src, const Coord* sr, bool key_src) {
-    const Coord dw = dr[2] - dr[0], dh = dr[3] - dr[1];
-    const Coord sw = sr[2] - sr[0], sh = sr[3] - sr[1];
-    if (dw <= 0 || dh <= 0 || sw <= 0 || sh <= 0) return;
-    const bool same = dst->bpp == src->bpp;
-    for (Coord y = 0; y < dh; ++y) {
-        const Coord sy = sr[1] + (dh == sh ? y : y * sh / dh);
-        for (Coord x = 0; x < dw; ++x) {
-            const Coord sx = sr[0] + (dw == sw ? x : x * sw / dw);
-            if (same) {
-                const U raw = RawPixel(src, static_cast<U>(sx), static_cast<U>(sy));
-                if (key_src && src->has_color_key && raw == src->color_key) continue;
-                WriteRaw(dst, static_cast<U>(dr[0] + x), static_cast<U>(dr[1] + y), raw);
-            } else {
-                if (key_src && src->has_color_key && RawPixel(src, static_cast<U>(sx), static_cast<U>(sy)) == src->color_key)
-                    continue;
-                WritePixel(dst, static_cast<U>(dr[0] + x), static_cast<U>(dr[1] + y),
-                           ReadPixel(src, static_cast<U>(sx), static_cast<U>(sy)));
-            }
-        }
-    }
+    if (dr[0] >= dr[2] || dr[1] >= dr[3] || sr[0] >= sr[2] || sr[1] >= sr[3]) return;
+    const bool keyed = key_src && src->has_color_key;
+    if (dst->bpp == src->bpp) CopySameDepth(dst, dr, src, sr, keyed);
+    else CopyConverted(dst, dr, src, sr, keyed);
 }
 
 // --- the frame -------------------------------------------------------------------

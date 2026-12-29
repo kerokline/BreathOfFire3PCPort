@@ -26,6 +26,16 @@ on 2026-10-08 with g++ 13.3. The model compiles without warnings under
 the Hall reverb renders in 1.3 s on the session's machine (46 times real
 time), so a `0x12000`-byte half (18,432 frames) costs about 9 ms.
 
+Since 2026-12-28 `Render` has two ways to one result. The sample path takes
+the samples one by one, as described here. The block path takes up to 64 at a
+time, a voice after the other and then the reverb, with SSE2, AVX2 or Neon
+where the processor has it (`src/common/simd.h`); it is used where nothing in
+those samples can tell the order (`Spu::CanUseBlockPath`: no key write
+waiting, no pitch modulation, no voice near the capture buffers or the
+reverb's work area). `spu_tests` renders the same scripts through both and
+compares the samples, the registers and the whole of SPU RAM; `spu_tests
+--bench` times 20 s of 16 voices with reverb.
+
 ## 1. What is implemented, and where each piece comes from
 
 | Piece | Spec section | Notes |

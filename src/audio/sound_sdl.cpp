@@ -66,6 +66,7 @@
 
 #include <SDL3/SDL.h>
 
+#include <bit>
 #include <cmath>
 #include <cstdint>
 #include <cstddef>
@@ -234,6 +235,17 @@ void* g_notify_vtable[0x10 / 4];
 // (docs/based-image-design.md 5.2).
 BOF3_IN_WINDOW(Device, g_device, {g_device_vtable, 0, false, 0});
 BOF3_IN_WINDOW(Buffer[kPool], g_pool);
+// Bit i: g_pool[i] is playing, so that the mix need not look at all of the
+// pool. `playing` is set by SetPlaying alone, under g_lock, as every read is.
+std::uint64_t g_playing[kPool / 64] = {};
+static_assert(kPool % 64 == 0);
+void SetPlaying(Buffer* b, bool on) {
+    const std::size_t i = static_cast<std::size_t>(b - g_pool);
+    const std::uint64_t bit = std::uint64_t{1} << (i % 64);
+    if (on) g_playing[i / 64] |= bit;
+    else g_playing[i / 64] &= ~bit;
+    b->playing = on;
+}
 unsigned g_live = 0, g_live_max = 0, g_made = 0;
 SDL_AudioStream* g_stream = nullptr;
 bool g_audio_up = false;   // SDL_InitSubSystem(AUDIO) succeeded
@@ -428,7 +440,7 @@ void MixInto(Buffer* b, std::int32_t* acc, unsigned n) {
     }
     if (stopped) {
         // A once-only buffer at its end: stopped, the cursor at 0 (DirectSound's).
-        b->playing = false;
+        SetPlaying(b, false);
         b->pos = 0;
         Signal(b, static_cast<std::uint32_t>(start >> 32), total - 1, false, false);
         return;
@@ -470,10 +482,11 @@ void RenderLocked(std::int16_t* out, unsigned n) {
     while (n) {
         const unsigned m = n < kChunk ? n : kChunk;
         std::memset(acc, 0, sizeof(std::int32_t) * m * kOutChannels);
-        for (unsigned i = 0; i < kPool; ++i) {
-            Buffer& b = g_pool[i];
-            if (b.live && b.playing && !b.primary) MixInto(&b, acc, m);
-        }
+        for (unsigned w = 0; w < kPool / 64; ++w)
+            for (std::uint64_t bits = g_playing[w]; bits; bits &= bits - 1) {   // a copy: MixInto stops a buffer at its end
+                Buffer& b = g_pool[w * 64 + static_cast<unsigned>(std::countr_zero(bits))];
+                if (b.live && !b.primary) MixInto(&b, acc, m);
+            }
         if (g_once) {
             const unsigned left = g_once_frames - g_once_at;
             const unsigned k = left < m ? left : m;
@@ -597,7 +610,7 @@ void Drop(Buffer* b) {
     if (b->data) std::free(b->data);
     b->data = nullptr;
     b->live = false;
-    b->playing = false;
+    SetPlaying(b, false);
     --g_live;
 }
 
@@ -847,11 +860,11 @@ long __stdcall BufPlay(void* self, std::uint32_t, std::uint32_t, std::uint32_t f
     Guard g;
     b->looping = (flags & kPlayLooping) != 0;
     if (b->primary) {   // the primary "plays" the mix; nothing of its own
-        b->playing = true;
+        SetPlaying(b, true);
         return kOk;
     }
     if (FramesOf(b) == 0) return kInvalidCall;
-    b->playing = true;
+    SetPlaying(b, true);
     b->fresh = true;
     b->head_n = 0;
     b->head_peak = 0;
@@ -942,7 +955,7 @@ long __stdcall BufStop(void* self) {
         Log("music_meta  stop: after %u frames, level %d hundredths of a dB, last 10 ms peak %.1f dB, largest gain step %.2f dB",
             static_cast<unsigned>(b->frames_played), static_cast<int>(b->volume), MetaDb(peak), MetaDb(static_cast<double>(b->jump) * 32768.0));
     }
-    b->playing = false;   // the cursor stays: Play resumes from it (Music_Resume's Play with no rewind)
+    SetPlaying(b, false);   // the cursor stays: Play resumes from it (Music_Resume's Play with no rewind)
     return kOk;
 }
 long __stdcall BufUnlock(void* self, void* first, std::uint32_t first_bytes, void* second, std::uint32_t second_bytes) {
@@ -1337,6 +1350,8 @@ void SelfTest() {
     SDL_CHECK(Method<MCall>(primary, 0x08)(primary) == 0, "the primary released");
     SDL_CHECK(Method<MCall>(device, 0x08)(device) == 0, "the device released");
     SDL_CHECK(g_live == live_before && g_device.refs == 0 && g_stream == nullptr, "not everything was put back (%u live)", g_live);
+    for (unsigned i = 0; i < kPool; ++i)
+        SDL_CHECK(((g_playing[i / 64] >> (i % 64)) & 1) == (g_pool[i].playing ? 1u : 0u), "g_playing's bit for buffer %u is not its state", i);
 
     // A sound of ours (SoundSdl_PlayOnce): refused with no stream; mixed once
     // from its start, across two passes, then gone.

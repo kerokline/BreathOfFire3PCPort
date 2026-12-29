@@ -18,23 +18,6 @@ U g_scratch_bytes;
 unsigned char* g_scratch_stp;   // DIV-0160: the same texture's bit-15 plane, one byte a texel
 U g_scratch_stp_bytes;
 
-// The shift and width of a channel mask.
-void MaskBits(U mask, U* shift, U* bits) {
-    *shift = 0;
-    *bits = 0;
-    if (mask == 0) return;
-    while (!((mask >> *shift) & 1)) ++*shift;
-    while (*shift + *bits < 32 && ((mask >> (*shift + *bits)) & 1)) ++*bits;
-}
-// A channel of `raw` under a mask of `bits` at `shift`, widened to 8 bits with
-// the high bits repeated below, as DirectDraw expanded them.
-U Channel(U raw, U mask, U shift, U bits) {
-    if (bits == 0) return 0;
-    const U v = (raw & mask) >> shift;
-    if (bits >= 8) return v >> (bits - 8);
-    return (v << (8 - bits)) | (v >> (2 * bits > 8 ? 2 * bits - 8 : 0));
-}
-
 // FpuGuard: whether each register's change has been logged (kX87, kMxcsr,
 // kFpcr).
 std::atomic<bool> g_fpu_logged[3];
@@ -132,6 +115,14 @@ bool CostOn() {
 CostTimer::CostTimer(double& sum) : sum_(sum), t0_(CostOn() ? bof3::os::Counter() : 0) {}
 CostTimer::~CostTimer() {
     if (t0_) sum_ += static_cast<double>(bof3::os::Counter() - t0_) * 1000.0 / static_cast<double>(bof3::os::CounterFrequency());
+}
+
+void MaskBits(U mask, U* shift, U* bits) {
+    *shift = 0;
+    *bits = 0;
+    if (mask == 0) return;
+    while (!((mask >> *shift) & 1)) ++*shift;
+    while (*shift + *bits < 32 && ((mask >> (*shift + *bits)) & 1)) ++*bits;
 }
 
 Converted Convert(const Surface* s, const unsigned char* pixels, bool keyed, U key) {
