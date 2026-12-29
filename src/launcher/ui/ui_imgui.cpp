@@ -26,9 +26,11 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <functional>
 #include <map>
 #include <mutex>
 #include <string>
+#include <string_view>
 #include <vector>
 
 // Census marker matching common/image_base.h (docs/based-image-design.md 9.3),
@@ -103,6 +105,7 @@ struct State {
     int cap_key = 0;   // an SDL scancode; 0 none
     bool cap_held[static_cast<int>(input::PadInput::kCount)] = {};
     int test_cap_key = 0, test_cap_pad = -1;
+    std::uint64_t cap_pad_find_at = 0;
     // The widgets drawn in a check's frame, with their text red or not (TestDrawn).
     bool cur_red = false;
     std::map<std::string, bool> drawn_now, drawn_last;
@@ -111,7 +114,7 @@ struct State {
     std::string test_asked;    // the question waiting for it
     int test_pick_ask = -1;    // the picker asked last and not answered
     // A log's length in the frame before, by its name, and the frames still to scroll it to its end (LogText).
-    std::map<std::string, std::pair<std::size_t, int>> logs;
+    std::map<std::string, std::pair<std::size_t, int>, std::less<>> logs;
 };
 State g;
 std::atomic<bool> g_events{false};   // SDL's events are up: WakeFrame may push one
@@ -744,44 +747,71 @@ bool Radio(const char* label, int* value, int mine) {
     return ImGui::RadioButton(label, value, mine);
 }
 
+static bool ComboImpl(const char* label, int* index, const std::vector<std::string>& items,
+                      const std::vector<bool>* usable, const std::vector<bool>* grey_text, float list_width,
+                      bool wide) {
+  Placed p;
+  p.Width();
+  const int count = static_cast<int>(items.size());
+  const auto can = [&](int i) {
+    return !usable || static_cast<std::size_t>(i) >= usable->size() || (*usable)[static_cast<std::size_t>(i)];
+  };
+  const auto dim = [&](int i) {
+    return grey_text && static_cast<std::size_t>(i) < grey_text->size() && (*grey_text)[static_cast<std::size_t>(i)];
+  };
+  bool changed = false;
+  std::string test;
+  if (TestTake(label, p.grey, &test)) {
+    int want = TestNumber(test);
+    if (wide && test.compare(0, 4, "has ") == 0) {  // the first entry that holds the text
+      want = -1;
+      const std::string_view needle(test.data() + 4, test.size() - 4);
+      for (int i = 0; i < count && want < 0; ++i)
+        if (items[static_cast<std::size_t>(i)].find(needle) != std::string::npos) want = i;
+    }
+    if (want >= 0 && want < count && can(want) && want != *index) {
+      *index = want;
+      changed = true;
+    }
+  }
+  const bool valid = *index >= 0 && *index < count;
+  const char* shown = valid ? items[static_cast<std::size_t>(*index)].c_str() : "";
+  ImGui::PushID(label);
+  if (wide) ImGui::SetNextWindowSizeConstraints(ImVec2(S(list_width), 0), ImVec2(FLT_MAX, FLT_MAX));
+  // The closed box in grey when its entry is (the Win32 box draws its edit part with the list's rule).
+  const bool shown_dim = valid && dim(*index);
+  if (shown_dim) ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
+  const bool open = ImGui::BeginCombo("##combo", shown, wide ? ImGuiComboFlags_HeightLarge : 0);
+  if (shown_dim) ImGui::PopStyleColor();
+  if (open) {
+    for (int i = 0; i < count; ++i) {
+      ImGui::PushID(i);
+      const bool chosen = i == *index;
+      const bool item_dim = dim(i);
+      if (item_dim) ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
+      if (ImGui::Selectable(items[static_cast<std::size_t>(i)].c_str(), chosen,
+                            can(i) ? 0 : ImGuiSelectableFlags_Disabled) &&
+          !chosen) {
+        *index = i;
+        changed = true;
+      }
+      if (item_dim) ImGui::PopStyleColor();
+      if (chosen) ImGui::SetItemDefaultFocus();
+      ImGui::PopID();
+    }
+    ImGui::EndCombo();
+  }
+  ImGui::PopID();
+  return changed;
+}
+
 bool ComboGreyed(const char* label, int* index, const std::vector<std::string>& items,
                  const std::vector<bool>& usable) {
-    Placed p;
-    p.Width();
-    const int count = static_cast<int>(items.size());
-    const auto can = [&](int i) { return static_cast<std::size_t>(i) >= usable.size() || usable[static_cast<std::size_t>(i)]; };
-    bool changed = false;
-    std::string test;
-    if (TestTake(label, p.grey, &test)) {
-        const int want = TestNumber(test);
-        if (want >= 0 && want < count && can(want) && want != *index) {
-            *index = want;
-            changed = true;
-        }
-    }
-    const char* shown = *index >= 0 && *index < count ? items[static_cast<std::size_t>(*index)].c_str() : "";
-    ImGui::PushID(label);
-    if (ImGui::BeginCombo("##combo", shown)) {
-        for (int i = 0; i < count; ++i) {
-            ImGui::PushID(i);
-            const bool chosen = i == *index;
-            if (ImGui::Selectable(items[static_cast<std::size_t>(i)].c_str(), chosen,
-                                  can(i) ? 0 : ImGuiSelectableFlags_Disabled) &&
-                !chosen) {
-                *index = i;
-                changed = true;
-            }
-            if (chosen) ImGui::SetItemDefaultFocus();
-            ImGui::PopID();
-        }
-        ImGui::EndCombo();
-    }
-    ImGui::PopID();
-    return changed;
+  return ComboImpl(label, index, items, &usable, nullptr, 0.0f, false);
 }
 
 bool Combo(const char* label, int* index, const std::vector<std::string>& items) {
-    return ComboGreyed(label, index, items, std::vector<bool>());
+  return ComboImpl(label, index, items, nullptr, nullptr, 0.0f, false);
 }
 
 bool Slider(const char* label, int* value, int low, int high) {
@@ -800,24 +830,44 @@ bool Slider(const char* label, int* value, int low, int high) {
     return changed;
 }
 
-bool SliderShowing(const char* label, int* value, int low, int high, const char* shown) {
-    Placed p;
-    p.Width();
-    bool changed = false;
-    std::string test;
-    if (TestTake(label, p.grey, &test)) {
-        const int want = std::min(std::max(TestNumber(test), low), high);
-        changed = want != *value;
-        *value = want;
+static const char* EscapePercent(const char* shown, char* buf, std::size_t cap, std::string* overflow) {
+  std::size_t n = 0;
+  for (const char* c = shown; c && *c; ++c) {
+    const std::size_t need = (*c == '%') ? 2 : 1;
+    if (n + need >= cap) {
+      overflow->clear();
+      for (const char* p = shown; *p; ++p) {
+        if (*p == '%') overflow->append("%%");
+        else overflow->push_back(*p);
+      }
+      return overflow->c_str();
     }
-    // The text as Dear ImGui's format: a % in it is doubled, so it is shown as written.
-    std::string format;
-    for (const char* c = shown; c && *c; ++c) format += *c == '%' ? "%%" : std::string(1, *c);
-    ImGui::PushID(label);
-    changed |= ImGui::SliderInt("##slider", value, low, high, format.c_str(),
-                                ImGuiSliderFlags_AlwaysClamp | ImGuiSliderFlags_NoInput);
-    ImGui::PopID();
-    return changed;
+    buf[n++] = *c;
+    if (*c == '%') buf[n++] = '%';
+  }
+  buf[n] = '\0';
+  return buf;
+}
+
+bool SliderShowing(const char* label, int* value, int low, int high, const char* shown) {
+  Placed p;
+  p.Width();
+  bool changed = false;
+  std::string test;
+  if (TestTake(label, p.grey, &test)) {
+    const int want = std::min(std::max(TestNumber(test), low), high);
+    changed = want != *value;
+    *value = want;
+  }
+  // The text as Dear ImGui's format: a % in it is doubled, so it is shown as written.
+  char format_buf[256];
+  std::string format_overflow;
+  const char* format = EscapePercent(shown, format_buf, sizeof format_buf, &format_overflow);
+  ImGui::PushID(label);
+  changed |=
+      ImGui::SliderInt("##slider", value, low, high, format, ImGuiSliderFlags_AlwaysClamp | ImGuiSliderFlags_NoInput);
+  ImGui::PopID();
+  return changed;
 }
 
 bool Edit(const char* label, std::string* text) {
@@ -901,51 +951,61 @@ void ReadText(const char* label, const std::string& text) {
 
 void LabelCut(const char* text, bool middle) {
     Placed p;
-    const std::string whole = text ? text : "";
+    const std::string_view whole = text ? text : "";
     const float room = p.w > 0 ? S(p.w) : FLT_MAX;
-    std::string shown = whole;
-    if (ImGui::CalcTextSize(whole.c_str()).x > room) {
-        // The longest cut that fits, with "..." where the text was taken out. A
-        // UTF-8 letter is never split: a cut moves past its continuation bytes.
-        auto letter_start = [&](std::size_t i) { return i >= whole.size() || (static_cast<unsigned char>(whole[i]) & 0xC0) != 0x80; };
-        if (!middle) {
-            std::size_t keep = whole.size();
-            while (keep > 0) {
-                do --keep;
-                while (keep > 0 && !letter_start(keep));
-                shown = whole.substr(0, keep) + "...";
-                if (ImGui::CalcTextSize(shown.c_str()).x <= room) break;
-            }
-        } else {
-            // A path: its last part kept whole where it can be (SS_PATHELLIPSIS), the start shortened.
-            const std::size_t sep = whole.find_last_of("\\/");
-            const std::size_t tail_at = sep == std::string::npos ? whole.size() / 2 : sep;
-            std::size_t head = tail_at;
-            std::string tail = whole.substr(tail_at);
-            for (;;) {
-                shown = whole.substr(0, head) + "..." + tail;
-                if (ImGui::CalcTextSize(shown.c_str()).x <= room) break;
-                if (head == 0) {
-                    // the last part alone is too long: cut it at its end
-                    if (tail.empty()) break;
-                    std::size_t keep = tail.size();
-                    do --keep;
-                    while (keep > 0 && (static_cast<unsigned char>(tail[keep]) & 0xC0) == 0x80);
-                    tail = tail.substr(0, keep);
-                    continue;
-                }
-                do --head;
-                while (head > 0 && !letter_start(head));
-            }
-        }
+    if (ImGui::CalcTextSize(whole.data(), whole.data() + whole.size()).x <= room) {
+      ImGui::TextUnformatted(whole.data(), whole.data() + whole.size());
+      return;
     }
-    ImGui::TextUnformatted(shown.c_str());
-    if (shown != whole && ImGui::IsItemHovered()) ImGui::SetTooltip("%s", whole.c_str());
+    static std::string shown;
+    // The longest cut that fits, with "..." where the text was taken out. A
+    // UTF-8 letter is never split: a cut moves past its continuation bytes.
+    auto letter_start = [&](std::size_t i) {
+      return i >= whole.size() || (static_cast<unsigned char>(whole[i]) & 0xC0) != 0x80;
+    };
+    if (!middle) {
+      std::size_t keep = whole.size();
+      while (keep > 0) {
+        do --keep;
+        while (keep > 0 && !letter_start(keep));
+        shown.assign(whole.substr(0, keep));
+        shown.append("...");
+        if (ImGui::CalcTextSize(shown.data(), shown.data() + shown.size()).x <= room) break;
+      }
+    } else {
+      // A path: its last part kept whole where it can be (SS_PATHELLIPSIS), the start shortened.
+      const std::size_t sep = whole.find_last_of("\\/");
+      const std::size_t tail_at = sep == std::string_view::npos ? whole.size() / 2 : sep;
+      std::size_t head = tail_at;
+      std::string_view tail = whole.substr(tail_at);
+      for (;;) {
+        shown.assign(whole.substr(0, head));
+        shown.append("...");
+        shown.append(tail);
+        if (ImGui::CalcTextSize(shown.data(), shown.data() + shown.size()).x <= room) break;
+        if (head == 0) {
+          // the last part alone is too long: cut it at its end
+          if (tail.empty()) break;
+          std::size_t keep = tail.size();
+          do --keep;
+          while (keep > 0 && (static_cast<unsigned char>(tail[keep]) & 0xC0) == 0x80);
+          tail = tail.substr(0, keep);
+          continue;
+        }
+        do --head;
+        while (head > 0 && !letter_start(head));
+      }
+    }
+    ImGui::TextUnformatted(shown.data(), shown.data() + shown.size());
+    if (shown != whole && ImGui::IsItemHovered())
+      ImGui::SetTooltip("%.*s", static_cast<int>(whole.size()), whole.data());
 }
 
 void LogText(const char* label, const std::string& text) {
     Placed p;
-    auto& seen = g.logs[label];
+    auto it = g.logs.find(std::string_view(label));
+    if (it == g.logs.end()) it = g.logs.emplace(label, std::pair<std::size_t, int>{0, 0}).first;
+    auto& seen = it->second;
     if (seen.first != text.size()) {
         seen.first = text.size();
         seen.second = 3;   // its new height is known a frame later: scrolled for a few
@@ -1057,44 +1117,7 @@ bool CheckList(const char* label, int* index, const std::vector<ListRow>& rows, 
 
 bool ComboGreyText(const char* label, int* index, const std::vector<std::string>& items,
                    const std::vector<bool>& grey) {
-    Placed p;
-    p.Width();
-    const int count = static_cast<int>(items.size());
-    const auto dim = [&](int i) { return static_cast<std::size_t>(i) < grey.size() && grey[static_cast<std::size_t>(i)]; };
-    bool changed = false;
-    std::string test;
-    if (TestTake(label, p.grey, &test)) {
-        const int want = TestNumber(test);
-        if (want >= 0 && want < count && want != *index) {
-            *index = want;
-            changed = true;
-        }
-    }
-    const bool valid = *index >= 0 && *index < count;
-    const char* shown = valid ? items[static_cast<std::size_t>(*index)].c_str() : "";
-    ImGui::PushID(label);
-    // The closed box in grey when its entry is (the Win32 box draws its edit part with the list's rule).
-    const bool shown_dim = valid && dim(*index);
-    if (shown_dim) ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
-    const bool open = ImGui::BeginCombo("##combo", shown);
-    if (shown_dim) ImGui::PopStyleColor();
-    if (open) {
-        for (int i = 0; i < count; ++i) {
-            ImGui::PushID(i);
-            const bool chosen = i == *index;
-            if (dim(i)) ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
-            if (ImGui::Selectable(items[static_cast<std::size_t>(i)].c_str(), chosen) && !chosen) {
-                *index = i;
-                changed = true;
-            }
-            if (dim(i)) ImGui::PopStyleColor();
-            if (chosen) ImGui::SetItemDefaultFocus();
-            ImGui::PopID();
-        }
-        ImGui::EndCombo();
-    }
-    ImGui::PopID();
-    return changed;
+  return ComboImpl(label, index, items, nullptr, &grey, 0.0f, false);
 }
 
 void GroupBegin(const char* title, float x, float y, float w, float h) {
@@ -1145,6 +1168,7 @@ void CaptureBegin(int layout) {
     // never called here: it ends SDL with the window (SDL_Quit).
     input::PadSdl_Start(static_cast<input::Layout>(layout), nullptr);
     input::PadSdl_Find();
+    g.cap_pad_find_at = SDL_GetTicks();
     for (int i = 0; i < static_cast<int>(input::PadInput::kCount); ++i)
         g.cap_held[i] = input::PadSdl_InputDown(static_cast<input::PadInput>(i));
     g.wake = 4;
@@ -1184,8 +1208,13 @@ bool CapturePad(int* input) {
     if (!input::PadSdl_Started()) return false;
     // The window's loop pumped SDL's events, which brings the pad's state up
     // to date; PadSdl_Poll would take the pad's events out of the queue before
-    // Dear ImGui sees them, so the pad is looked for by PadSdl_Find instead.
-    input::PadSdl_Find();
+    // Dear ImGui sees them, so the pad is looked for by PadSdl_Find instead,
+    // throttled to ~8 Hz to avoid calling SDL_GetGamepads every frame.
+    const std::uint64_t now = SDL_GetTicks();
+    if (now - g.cap_pad_find_at >= 125) {
+      g.cap_pad_find_at = now;
+      input::PadSdl_Find();
+    }
     for (int i = 0; i < static_cast<int>(input::PadInput::kCount); ++i) {
         const bool down = input::PadSdl_InputDown(static_cast<input::PadInput>(i));
         if (!down) {
@@ -1215,36 +1244,43 @@ void Message(const char* title, const char* text, bool error) {
         std::fprintf(stderr, "%s: %s\n", title, text);
 }
 
+static int AskImpl(const char* title, const char* text, bool default_no) {
+  if (g.hidden) {
+    // A check: not shown. The question waits for TestAnswer.
+    if (g.test_answer >= 0) {
+      const int answer = g.test_answer;
+      g.test_answer = -1;
+      g.test_asked.clear();
+      return answer;
+    }
+    g.test_asked = std::string(title) + ": " + text;
+    return -1;
+  }
+  const SDL_MessageBoxButtonData buttons[] = {
+      {default_no ? 0u : static_cast<SDL_MessageBoxButtonFlags>(SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT), 1, "Yes"},
+      {default_no ? static_cast<SDL_MessageBoxButtonFlags>(SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT |
+                                                           SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT)
+                  : static_cast<SDL_MessageBoxButtonFlags>(SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT),
+       0, "No"},
+  };
+  SDL_MessageBoxData box{};
+  box.flags = default_no ? SDL_MESSAGEBOX_WARNING : SDL_MESSAGEBOX_INFORMATION;
+  box.window = g.window;
+  box.title = title;
+  box.message = text;
+  box.numbuttons = 2;
+  box.buttons = buttons;
+  int answer = 0;
+  if (!SDL_ShowMessageBox(&box, &answer)) {
+    std::fprintf(stderr, "%s: %s\n(no answer: %s)\n", title, text, SDL_GetError());
+    return 0;  // a question that cannot be shown is answered No
+  }
+  g.wake = 4;
+  return answer == 1 ? 1 : 0;
+}
+
 int Ask(const char* title, const char* text) {
-    if (g.hidden) {
-        // A check: not shown. The question waits for TestAnswer.
-        if (g.test_answer >= 0) {
-            const int answer = g.test_answer;
-            g.test_answer = -1;
-            g.test_asked.clear();
-            return answer;
-        }
-        g.test_asked = std::string(title) + ": " + text;
-        return -1;
-    }
-    const SDL_MessageBoxButtonData buttons[] = {
-        {SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT, 1, "Yes"},
-        {SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT, 0, "No"},
-    };
-    SDL_MessageBoxData box{};
-    box.flags = SDL_MESSAGEBOX_INFORMATION;
-    box.window = g.window;
-    box.title = title;
-    box.message = text;
-    box.numbuttons = 2;
-    box.buttons = buttons;
-    int answer = 0;
-    if (!SDL_ShowMessageBox(&box, &answer)) {
-        std::fprintf(stderr, "%s: %s\n(no answer: %s)\n", title, text, SDL_GetError());
-        return 0;   // a question that cannot be shown is answered No: nothing is started
-    }
-    g.wake = 4;
-    return answer == 1 ? 1 : 0;
+  return AskImpl(title, text, false);
 }
 
 void OpenLink(const char* url) {
@@ -1327,41 +1363,7 @@ void ListUnder(ImVec2 at, float width) {
 }  // namespace
 
 bool ComboWide(const char* label, int* index, const std::vector<std::string>& items, float list_width) {
-    Placed p;
-    p.Width();
-    const int count = static_cast<int>(items.size());
-    bool changed = false;
-    std::string test;
-    if (TestTake(label, p.grey, &test)) {
-        int want = TestNumber(test);
-        if (test.compare(0, 4, "has ") == 0) {   // the first entry that holds the text
-            want = -1;
-            for (int i = 0; i < count && want < 0; ++i)
-                if (items[static_cast<std::size_t>(i)].find(test.substr(4)) != std::string::npos) want = i;
-        }
-        if (want >= 0 && want < count && want != *index) {
-            *index = want;
-            changed = true;
-        }
-    }
-    const char* shown = *index >= 0 && *index < count ? items[static_cast<std::size_t>(*index)].c_str() : "";
-    ImGui::PushID(label);
-    ImGui::SetNextWindowSizeConstraints(ImVec2(S(list_width), 0), ImVec2(FLT_MAX, FLT_MAX));
-    if (ImGui::BeginCombo("##combo", shown, ImGuiComboFlags_HeightLarge)) {
-        for (int i = 0; i < count; ++i) {
-            ImGui::PushID(i);
-            const bool chosen = i == *index;
-            if (ImGui::Selectable(items[static_cast<std::size_t>(i)].c_str(), chosen) && !chosen) {
-                *index = i;
-                changed = true;
-            }
-            if (chosen) ImGui::SetItemDefaultFocus();
-            ImGui::PopID();
-        }
-        ImGui::EndCombo();
-    }
-    ImGui::PopID();
-    return changed;
+  return ComboImpl(label, index, items, nullptr, nullptr, list_width, true);
 }
 
 bool EditCombo(const char* label, std::string* text, const std::vector<std::string>& items, int* picked, bool focus) {
@@ -1475,25 +1477,7 @@ bool ColumnList(const char* label, int* index, const std::vector<std::string>& t
 }
 
 int AskNo(const char* title, const char* text) {
-    if (g.hidden) return Ask(title, text);   // a check: the same wait for TestAnswer
-    const SDL_MessageBoxButtonData buttons[] = {
-        {0, 1, "Yes"},
-        {SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT | SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT, 0, "No"},
-    };
-    SDL_MessageBoxData box{};
-    box.flags = SDL_MESSAGEBOX_WARNING;
-    box.window = g.window;
-    box.title = title;
-    box.message = text;
-    box.numbuttons = 2;
-    box.buttons = buttons;
-    int answer = 0;
-    if (!SDL_ShowMessageBox(&box, &answer)) {
-        std::fprintf(stderr, "%s: %s\n(no answer: %s)\n", title, text, SDL_GetError());
-        return 0;   // a question that cannot be shown is answered No: nothing is discarded or replaced
-    }
-    g.wake = 4;
-    return answer == 1 ? 1 : 0;
+  return AskImpl(title, text, true);
 }
 
 void PickFileIn(int ask, const std::vector<PickFilter>& filters, const char* folder, bool may_be_new, const char* title) {

@@ -71,6 +71,10 @@ struct ModsState {
     std::string off;        // the ini's mods_off=, as the boxes have changed it
     std::string told;       // the mod whose report the log showed last (ModsCredit)
     std::vector<ModRow> rows;
+    std::vector<ListRow> list_rows;  // cached display rows, rebuilt only when state changes
+    bool list_dirty = true;
+    std::string list_lang, list_off;
+    bool list_ranked = false;
     int sel = -1;
     std::string path, status, log;
 };
@@ -203,6 +207,7 @@ bool ModsStart(ModsState& s, Job job, const std::vector<std::wstring>& args) {
 void ModsList(ModsState& s) {
     s.listed = true;
     s.rows.clear();
+    s.list_dirty = true;
     ModsStart(s, kModList, {L"list", L"--home", s.home, L"--json"});
 }
 
@@ -246,6 +251,7 @@ void ModsOnLine(ModsState& s, Job job, const std::string& line) {
                           JsonStrings(line, "languages")});
         ModRow& r = s.rows.back();
         r.text_only = ConfigModTextOnly(r.kind, r.id, !r.behaviours.empty(), ConfigCacheRoot(*s.p->cfg));
+        s.list_dirty = true;
         return;
     }
     if (job == kModAdd && IsJsonObject(line)) {
@@ -385,23 +391,30 @@ void ModsPage(Pages& p) {
           "can be in a .zip or .7z archive. A mod cannot contain programs. The launcher checks each mod, then builds it "
           "with your copies of the game.");
 
-    std::vector<ListRow> rows;
-    for (const ModRow& r : s.rows) {
+    if (s.list_dirty || s.list_lang != language || s.list_off != s.off || s.list_ranked != s.p->ranked_on) {
+      s.list_dirty = false;
+      s.list_lang = language;
+      s.list_off = s.off;
+      s.list_ranked = s.p->ranked_on;
+      s.list_rows.clear();
+      s.list_rows.reserve(s.rows.size());
+      for (const ModRow& r : s.rows) {
         ListRow row;
         bool greyed = false;
         row.text = ModRowText(s, language, r, greyed);
         row.grey = greyed;
         row.box = ModOnOff(r);
         row.ticked = row.box && !ConfigListHas(s.off, r.id);
-        rows.push_back(row);
+        s.list_rows.push_back(std::move(row));
+      }
     }
     Place(Dx(9), Dy(42));
     Size(Dx(320), Dy(44));
     int toggled = -1;
     // the columns: name, author, version, state - at fixed shares of the list's width (ModsDraw)
-    if (CheckList("##mods", &s.sel, rows, {0.30f, 0.50f, 0.58f}, &toggled)) {
-        ModsCredit(s);   // LBN_SELCHANGE
-        ModsReport(s);
+    if (CheckList("##mods", &s.sel, s.list_rows, {0.30f, 0.50f, 0.58f}, &toggled)) {
+      ModsCredit(s);  // LBN_SELCHANGE
+      ModsReport(s);
     }
     if (toggled >= 0) ModsToggle(s, language, static_cast<std::size_t>(toggled));   // kMsgModsToggle
 

@@ -19,7 +19,7 @@
 #pragma once
 
 #include <cstdint>
-#include <vector>
+#include <span>
 
 struct SDL_Window;
 
@@ -122,7 +122,7 @@ struct MovieEvent {
     MovieGot what;
     std::int32_t a;
 };
-std::vector<MovieEvent> TakeForMovie();
+std::span<const MovieEvent> TakeForMovie();
 
 }  // namespace game_window
 

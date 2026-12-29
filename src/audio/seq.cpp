@@ -108,8 +108,8 @@ void MusicSynth::Reset() {
     first_loop_jump_sample_ = last_loop_jump_sample_ = 0;
     samples_ = 0;
     play_sample_ = 0;
-    song_loaded_ = false;
-    bank_loaded_ = false;
+    bank_.reset();
+    song_.reset();
 }
 
 void MusicSynth::CheckBank(const Bank& bank) {
@@ -134,21 +134,20 @@ void MusicSynth::LoadBank(const Bank& bank) {
     // reaches a voice through the old bank's indices; ENVX, age and priority
     // (what the allocator reads of the SPU) stay. The release tails go on, as
     // on the PSX, over the new bank's samples (libsnd-reading.md 3.11).
-    if (bank_loaded_ && bank.name != bank_.name) {
-        for (int v = 0; v < kSeqVoices; ++v) {
-            Voice& vo = voices_[v];
-            if (vo.keyed) KeyOffNow(v);
-            vo.seqid = -1;
-            vo.block = 0;
-            vo.prog = 0;
-            vo.tone = 0xFF;
-            vo.note = 0;
-            vo.vel = 0;
-        }
+    if (bank_ && bank.name != bank_->name) {
+      for (int v = 0; v < kSeqVoices; ++v) {
+        Voice& vo = voices_[v];
+        if (vo.keyed) KeyOffNow(v);
+        vo.seqid = -1;
+        vo.block = 0;
+        vo.prog = 0;
+        vo.tone = 0xFF;
+        vo.note = 0;
+        vo.vel = 0;
+      }
     }
-    bank_ = bank;
-    spu_.WriteRam(kBankAddress, bank_.body.data(), static_cast<std::uint32_t>(bank_.body.size()));
-    bank_loaded_ = true;
+    bank_ = std::make_shared<Bank>(bank);
+    spu_.WriteRam(kBankAddress, bank_->body.data(), static_cast<std::uint32_t>(bank_->body.size()));
 }
 
 // ---------------------------------------------------------------------------
@@ -164,8 +163,9 @@ std::int16_t MusicSynth::StepFor(std::int32_t bpm) const {
     std::uint64_t q = x / den;
     if (x % den > 30u * kSeqTick) ++q;
     // the step is a halfword (+70): above it the PSX's would wrap
-    if (q > 0x7FFF) MusicFatal("song %u: resolution %d at %d bpm, %llu tenths of a tick a VSync (above 0x7FFF)",
-                               song_.number, score_.resolution, bpm, static_cast<unsigned long long>(q));
+    if (q > 0x7FFF)
+      MusicFatal("song %u: resolution %d at %d bpm, %llu tenths of a tick a VSync (above 0x7FFF)", song_->number,
+                 score_.resolution, bpm, static_cast<unsigned long long>(q));
     return static_cast<std::int16_t>(q);
 }
 
@@ -173,7 +173,8 @@ std::uint64_t MusicSynth::SpeedOf(std::int32_t bpm) const {
     // resolution * bpm * 10, in 64 bits: LoadSong bounds the resolution to
     // 0x7FFF and the tempo is at least 1 (bpm at most 60,000,000), so this
     // cannot wrap where libsnd's 32-bit multiply would for such a song.
-    if (score_.resolution <= 0 || bpm <= 0) MusicFatal("song %u: resolution %d, %d bpm", song_.number, score_.resolution, bpm);
+    if (score_.resolution <= 0 || bpm <= 0)
+      MusicFatal("song %u: resolution %d, %d bpm", song_->number, score_.resolution, bpm);
     return static_cast<std::uint64_t>(score_.resolution) * static_cast<std::uint64_t>(bpm) * 10u;
 }
 
@@ -215,9 +216,9 @@ std::int32_t MusicSynth::ReadDelta() const {
     // _SsReadDeltaValue (0x8016B44C): the variable-length delta after the
     // event just read, times 10. In the event table that is the next event's
     // tick minus this one's.
-    const auto& ev = song_.events;
+    const auto& ev = song_->events;
     if (score_.pos == 0 || score_.pos >= ev.size())
-        MusicFatal("song %u: a delta read past the end of the events", song_.number);
+      MusicFatal("song %u: a delta read past the end of the events", song_->number);
     return static_cast<std::int32_t>(ev[score_.pos].tick - ev[score_.pos - 1].tick) * 10;
 }
 
@@ -284,8 +285,8 @@ void MusicSynth::GetSeqData() {
     // 0xB0, 0xC0, 0xE0 and 0xFF are the only ones (any other status is read
     // as nothing and would desynchronise the stream).
     Score& s = score_;
-    if (s.pos >= song_.events.size()) MusicFatal("song %u: read past the end of track", song_.number);
-    const SongEvent e = song_.events[s.pos++];
+    if (s.pos >= song_->events.size()) MusicFatal("song %u: read past the end of track", song_->number);
+    const SongEvent e = song_->events[s.pos++];
     s.ch = static_cast<std::uint8_t>(e.status & 0x0F);
     switch (e.status & 0xF0) {
     case 0x90:  // _SsNoteOn (0x8016B2EC), the delta read first
@@ -315,20 +316,21 @@ void MusicSynth::GetSeqData() {
         } else if (e.d1 == 0x51) {
             // _SsGetMetaEvent (0x8016B114): bpm = 60e6 / tempo, truncated
             // here (unlike the header's), and the step again.
-            if (e.meta == 0) MusicFatal("song %u: tempo 0", song_.number);
+            if (e.meta == 0) MusicFatal("song %u: tempo 0", song_->number);
             s.bpm = static_cast<std::int32_t>(60000000u / e.meta);
             const std::uint64_t x = SpeedOf(s.bpm);
             if (x < 60u * kSeqTick)
-                MusicFatal("song %u: a tempo change into libsnd's slow mode is not implemented", song_.number);
+              MusicFatal("song %u: a tempo change into libsnd's slow mode is not implemented", song_->number);
             s.countdown = -1;
             s.step = StepFor(s.bpm);
             s.delta = ReadDelta();
         } else {
-            MusicFatal("song %u: meta event 0x%02X (libsnd reads only 0x2F and, as a tempo, any other)", song_.number, e.d1);
+          MusicFatal("song %u: meta event 0x%02X (libsnd reads only 0x2F and, as a tempo, any other)", song_->number,
+                     e.d1);
         }
         break;
     default:
-        MusicFatal("song %u: status 0x%02X, which libsnd's _SsGetSeqData does not read", song_.number, e.status);
+      MusicFatal("song %u: status 0x%02X, which libsnd's _SsGetSeqData does not read", song_->number, e.status);
     }
 }
 
@@ -338,7 +340,8 @@ void MusicSynth::ControlChange(std::uint8_t cc, std::uint8_t value) {
     Score& s = score_;
     switch (cc) {
     case 0:
-        MusicFatal("song %u: controller 0 (bank select: libsnd switches the score's VAB) is not implemented", song_.number);
+      MusicFatal("song %u: controller 0 (bank select: libsnd switches the score's VAB) is not implemented",
+                 song_->number);
     case 6:
         DataEntry(value);
         return;
@@ -359,11 +362,13 @@ void MusicSynth::ControlChange(std::uint8_t cc, std::uint8_t value) {
         return;
     case 91:
     case 121:
-        MusicFatal("song %u: controller %u - the game installs no handler (a call to address 0 on the PSX)", song_.number, cc);
+      MusicFatal("song %u: controller %u - the game installs no handler (a call to address 0 on the PSX)",
+                 song_->number, cc);
     case 98:
     case 100:
     case 101:
-        MusicFatal("song %u: controller %u (NRPN / RPN data entry) is not implemented (no song uses it)", song_.number, cc);
+      MusicFatal("song %u: controller %u (NRPN / RPN data entry) is not implemented (no song uses it)", song_->number,
+                 cc);
     case 99:
         Nrpn2(value);
         return;
@@ -424,8 +429,9 @@ void MusicSynth::DataEntry(std::uint8_t value) {
         s.delta = ReadDelta();
         return;
     }
-    if (s.f29 == 2) MusicFatal("song %u: RPN data entry (tone attributes) is not implemented", song_.number);
-    if (s.f2a == 2) MusicFatal("song %u: NRPN data entry - the game installs no handlers (a call to address 0)", song_.number);
+    if (s.f29 == 2) MusicFatal("song %u: RPN data entry (tone attributes) is not implemented", song_->number);
+    if (s.f2a == 2)
+      MusicFatal("song %u: NRPN data entry - the game installs no handlers (a call to address 0)", song_->number);
     s.delta = ReadDelta();
 }
 
@@ -560,35 +566,35 @@ void MusicSynth::SndDecrescendo() {
 // The game-level calls.
 
 void MusicSynth::Play(const Song& song, int volume, int frames, int loop_count) {
-    if (!bank_loaded_) MusicFatal("Play(song %u): no bank loaded", song.number);
-    if (song.bank != bank_.name)
-        MusicFatal("Play(song %u): the song wants bank %s, %s is loaded", song.number, song.bank.c_str(), bank_.name.c_str());
-    if (volume < 1 || volume > 127) MusicFatal("Play: volume %d outside 1..127", volume);
-    if (frames < 1) MusicFatal("Play: a crescendo over %d frames (the PSX divides by it)", frames);
-    if (loop_count < 0) MusicFatal("Play: loop count %d", loop_count);
-    // SsSepOpenJ when the file loaded (_SsInitSoundSep), then Music_Play
-    // (0x80162610): 0x8015DCF0 and 0x8015DE8C.
-    song_ = song;
-    song_loaded_ = true;
-    seqid_ = static_cast<std::int16_t>(song.sub << 8);
-    InitScore(song_);
-    SndStop();                       // SsSepStop
-    VmSetSeqVol(0, 0, true);         // SsSepSetVol(0, 0) -> 1, 1
-    // SsSepPlay(SSPLAY_PLAY, loop_count) -> Snd_SetPlayMode (0x8016C510)
-    Score& s = score_;
-    s.flags &= ~(kEnded | kStop);
-    s.loops_req = static_cast<std::int16_t>(loop_count);
-    s.flags |= kPlay;
-    s.plays = 0;
-    s.f2b = 1;
-    VmSetSeqVol(s.seq_l, s.seq_r, true);
-    Crescendo(volume, frames);       // 0x8015DE8C -> SsSepSetCrescendo
-    ticks_since_play_ = 0;
-    loop_jumps_ = 0;
-    last_loop_jump_tick_ = 0;
-    first_loop_jump_sample_ = last_loop_jump_sample_ = 0;
-    play_sample_ = samples_;
-    reached_end_ = false;
+  if (!bank_) MusicFatal("Play(song %u): no bank loaded", song.number);
+  if (song.bank != bank_->name)
+    MusicFatal("Play(song %u): the song wants bank %s, %s is loaded", song.number, song.bank.c_str(),
+               bank_->name.c_str());
+  if (volume < 1 || volume > 127) MusicFatal("Play: volume %d outside 1..127", volume);
+  if (frames < 1) MusicFatal("Play: a crescendo over %d frames (the PSX divides by it)", frames);
+  if (loop_count < 0) MusicFatal("Play: loop count %d", loop_count);
+  // SsSepOpenJ when the file loaded (_SsInitSoundSep), then Music_Play
+  // (0x80162610): 0x8015DCF0 and 0x8015DE8C.
+  song_ = std::make_shared<Song>(song);
+  seqid_ = static_cast<std::int16_t>(song.sub << 8);
+  InitScore(*song_);
+  SndStop();                // SsSepStop
+  VmSetSeqVol(0, 0, true);  // SsSepSetVol(0, 0) -> 1, 1
+  // SsSepPlay(SSPLAY_PLAY, loop_count) -> Snd_SetPlayMode (0x8016C510)
+  Score& s = score_;
+  s.flags &= ~(kEnded | kStop);
+  s.loops_req = static_cast<std::int16_t>(loop_count);
+  s.flags |= kPlay;
+  s.plays = 0;
+  s.f2b = 1;
+  VmSetSeqVol(s.seq_l, s.seq_r, true);
+  Crescendo(volume, frames);  // 0x8015DE8C -> SsSepSetCrescendo
+  ticks_since_play_ = 0;
+  loop_jumps_ = 0;
+  last_loop_jump_tick_ = 0;
+  first_loop_jump_sample_ = last_loop_jump_sample_ = 0;
+  play_sample_ = samples_;
+  reached_end_ = false;
 }
 
 void MusicSynth::NoteLoopJump() {
@@ -633,7 +639,7 @@ void MusicSynth::SetMasterVolume(int left, int right) {
 void MusicSynth::Pause() {
     // SsSepPause -> _SsSndSetPauseMode (0x8016C1E0); the voices are keyed off
     // at the next VSync.
-    if (!song_loaded_) return;
+    if (!song_) return;
     score_.flags &= ~(kPlay | kReplay);
     score_.flags |= kPause;
 }
@@ -641,14 +647,14 @@ void MusicSynth::Pause() {
 void MusicSynth::Replay() {
     // SsSepReplay -> _SsSndSetReplayMode (0x8016C418): from where it paused;
     // the notes that were sounding are not keyed again.
-    if (!song_loaded_) return;
+    if (!song_) return;
     if (score_.flags & (kStop | kEnded | 0x100)) return;
     score_.flags &= ~kPause;
     score_.flags |= kReplay | kPlay;
 }
 
 void MusicSynth::Stop() {
-    if (song_loaded_) SndStop();
+  if (song_) SndStop();
 }
 
 // ---------------------------------------------------------------------------
@@ -657,9 +663,9 @@ void MusicSynth::Stop() {
 bool MusicSynth::VSetUp(int vab, int prog) {
     // _SsVmVSetUp (0x80174068): one VAB (id 0) is open; 128 programs (VAB
     // version 7). Sets the current VAB, program and its tone block.
-    if (vab != 0) MusicFatal("song %u: VAB %d (only the music bank, VAB 0, is loaded)", song_.number, vab);
+    if (vab != 0) MusicFatal("song %u: VAB %d (only the music bank, VAB 0, is loaded)", song_->number, vab);
     if (prog < 0 || prog >= 128) return false;
-    const std::uint8_t block = bank_.programs[prog].block;
+    const std::uint8_t block = bank_->programs[prog].block;
     // libsnd stores, for a program with no tones, the next program's block
     // (SsVabOpenHeadWithMode 0x80174804); such a program selects no tone, so
     // 0xFF (>= ps) gives the same: no voice.
@@ -668,11 +674,11 @@ bool MusicSynth::VSetUp(int vab, int prog) {
 }
 
 const BankTone& MusicSynth::ToneAt(int block, int tone) const {
-    if (block < 0 || tone < 0 || tone >= 16 ||
-        static_cast<std::size_t>(block) * 16 + static_cast<std::size_t>(tone) >= bank_.tones.size())
-        MusicFatal("bank %s: block %d tone %d, the bank has %zu tones", bank_.name.c_str(), block, tone,
-                   bank_.tones.size());
-    return bank_.tones[static_cast<std::size_t>(block) * 16 + static_cast<std::size_t>(tone)];
+  if (block < 0 || tone < 0 || tone >= 16 ||
+      static_cast<std::size_t>(block) * 16 + static_cast<std::size_t>(tone) >= bank_->tones.size())
+    MusicFatal("bank %s: block %d tone %d, the bank has %zu tones", bank_->name.c_str(), block, tone,
+               bank_->tones.size());
+  return bank_->tones[static_cast<std::size_t>(block) * 16 + static_cast<std::size_t>(tone)];
 }
 
 const BankTone& MusicSynth::ToneOf(const Voice& v) const { return ToneAt(v.block, v.tone); }
@@ -706,25 +712,25 @@ void MusicSynth::VmKeyOn(int prog, int note, int vel, int pan) {
     // effects', never a song's)
     cur_.vel = static_cast<std::uint8_t>(vel * score_.vol[score_.ch] / 127);
     cur_.pan = static_cast<std::uint8_t>(pan);
-    const BankProgram& pg = bank_.programs[prog];
+    const BankProgram& pg = bank_->programs[prog];
     cur_.pmvol = pg.mvol;
     cur_.pmpan = pg.mpan;
     cur_.tones = pg.tones;
-    if (cur_.block >= bank_.ps) return;
+    if (cur_.block >= bank_->ps) return;
     // _SsVmSelectToneAndVag (0x80173A30): every tone whose range holds the note
     std::uint8_t sel_tone[16], sel_vag[16];
     int n = 0;
     for (int t = 0; t < cur_.tones; ++t) {
-        const BankTone& tn = bank_.tones[static_cast<std::size_t>(cur_.block) * 16 + static_cast<std::size_t>(t)];
-        if (cur_.note < tn.min || cur_.note > tn.max) continue;
-        sel_vag[n] = static_cast<std::uint8_t>(tn.vag);
-        sel_tone[n] = static_cast<std::uint8_t>(t);
-        ++n;
+      const BankTone& tn = bank_->tones[static_cast<std::size_t>(cur_.block) * 16 + static_cast<std::size_t>(t)];
+      if (cur_.note < tn.min || cur_.note > tn.max) continue;
+      sel_vag[n] = static_cast<std::uint8_t>(tn.vag);
+      sel_tone[n] = static_cast<std::uint8_t>(t);
+      ++n;
     }
     for (int i = 0; i < n; ++i) {
         cur_.vag = sel_vag[i];
         cur_.tone = sel_tone[i];
-        const BankTone& tn = bank_.tones[static_cast<std::size_t>(cur_.block) * 16 + cur_.tone];
+        const BankTone& tn = bank_->tones[static_cast<std::size_t>(cur_.block) * 16 + cur_.tone];
         cur_.tprior = tn.prior;
         cur_.tvol = tn.vol;
         cur_.tpan = tn.pan;
@@ -749,7 +755,8 @@ void MusicSynth::VmKeyOn(int prog, int note, int vel, int pan) {
         vo.vag = cur_.vag;
         DoAllocate();
         if (cur_.vag == 0xFF)
-            MusicFatal("song %u: a noise tone (sample 255, vmNoiseOn) is not implemented (no music bank has one)", song_.number);
+          MusicFatal("song %u: a noise tone (sample 255, vmNoiseOn) is not implemented (no music bank has one)",
+                     song_->number);
         KeyOnNow(NoteToPitch());
     }
 }
@@ -805,11 +812,12 @@ void MusicSynth::DoAllocate() {
     voices_[v].envx = 0x7FFF;
     for (auto& h : envx_zero_) h &= ~(1u << v);
     const int vag = cur_.vag;
-    if (vag < 1 || vag > static_cast<int>(bank_.samples.size()))
-        MusicFatal("song %u: tone sample %d of %zu", song_.number, vag, bank_.samples.size());
-    sreg_[v].ssa = static_cast<std::uint16_t>((kBankAddress + bank_.samples[static_cast<std::size_t>(vag - 1)].offset) >> 3);
+    if (vag < 1 || vag > static_cast<int>(bank_->samples.size()))
+      MusicFatal("song %u: tone sample %d of %zu", song_->number, vag, bank_->samples.size());
+    sreg_[v].ssa =
+        static_cast<std::uint16_t>((kBankAddress + bank_->samples[static_cast<std::size_t>(vag - 1)].offset) >> 3);
     dirty_[v] |= 8;
-    const BankTone& tn = bank_.tones[static_cast<std::size_t>(cur_.block) * 16 + cur_.tone];
+    const BankTone& tn = bank_->tones[static_cast<std::size_t>(cur_.block) * 16 + cur_.tone];
     sreg_[v].adsr1 = tn.adsr1;
     sreg_[v].adsr2 = static_cast<std::uint16_t>(tn.adsr2 + damper_);
     dirty_[v] |= 0x30;
@@ -821,8 +829,9 @@ std::uint16_t MusicSynth::NoteToPitch() const {
     if (fine > 15) fine = 15;
     const int x = cur_.note + 60 - cur_.center;
     const int oct = x / 12, semi = x - oct * 12;
-    if (semi < 0) MusicFatal("song %u: note %d below its tone's centre %d by more than 60 (note2pitch reads before its table)",
-                             song_.number, cur_.note, cur_.center);
+    if (semi < 0)
+      MusicFatal("song %u: note %d below its tone's centre %d by more than 60 (note2pitch reads before its table)",
+                 song_->number, cur_.note, cur_.center);
     std::uint32_t p = Pitches().v[semi * 16 + fine];
     const int sh = oct - 5;
     if (sh > 0) p <<= sh;
@@ -840,7 +849,8 @@ std::uint16_t MusicSynth::NoteToPitch2(int note, int fine, const BankTone& tone)
     }
     const int x = static_cast<std::int16_t>(note + 60 - tone.center + carry);
     const int oct = x / 12, semi = x - oct * 12;
-    if (semi < 0) MusicFatal("song %u: bent note %d below its tone's centre %d by more than 60", song_.number, note, tone.center);
+    if (semi < 0)
+      MusicFatal("song %u: bent note %d below its tone's centre %d by more than 60", song_->number, note, tone.center);
     std::uint32_t p = Pitches().v[semi * 16 + f];
     const int sh = oct - 5;
     if (sh > 0) p <<= sh;
@@ -851,7 +861,7 @@ std::uint16_t MusicSynth::NoteToPitch2(int note, int fine, const BankTone& tone)
 void MusicSynth::KeyOnNow(std::uint16_t pitch) {
     // _SsVmKeyOnNow (0x80172B74).
     const int v = cur_.voice;
-    std::uint32_t a = static_cast<std::uint32_t>(cur_.vel) * (static_cast<std::uint32_t>(bank_.mvol) * 0x3FFF) / 16129;
+    std::uint32_t a = static_cast<std::uint32_t>(cur_.vel) * (static_cast<std::uint32_t>(bank_->mvol) * 0x3FFF) / 16129;
     a = a * cur_.pmvol * cur_.tvol / 16129;
     std::uint32_t l, r;
     PanVolumes(a, cur_.tpan, cur_.pmpan, cur_.pan, &l, &r);
@@ -884,7 +894,7 @@ void MusicSynth::VmKeyOff(int prog, int note) {
     for (int v = 0; v < kSeqVoices; ++v) {
         const Voice& vo = voices_[v];
         if (vo.note != note || vo.prog != prog || vo.seqid != seqid_ || vo.vab != score_.vab) continue;
-        if (vo.vag == 0xFF) MusicFatal("song %u: noise key off (vmNoiseOff) is not implemented", song_.number);
+        if (vo.vag == 0xFF) MusicFatal("song %u: noise key off (vmNoiseOff) is not implemented", song_->number);
         KeyOffNow(v);
     }
 }
@@ -937,11 +947,11 @@ void MusicSynth::VmSetVol(int prog, int vol, int pan) {
         std::int16_t& chvol = score_.vol[score_.ch];
         if (chvol != vol && chvol == 0) chvol = 1;
         std::uint32_t a = static_cast<std::uint32_t>(vo.vel * vol / 127);
-        a = a * (static_cast<std::uint32_t>(bank_.mvol) * 0x3FFF) / 16129;
+        a = a * (static_cast<std::uint32_t>(bank_->mvol) * 0x3FFF) / 16129;
         const BankTone& tn = ToneOf(vo);
-        a = a * bank_.programs[prog].mvol * tn.vol / 16129;
+        a = a * bank_->programs[prog].mvol * tn.vol / 16129;
         std::uint32_t l, r;
-        PanVolumes(a, tn.pan, bank_.programs[vo.prog].mpan, pan, &l, &r);
+        PanVolumes(a, tn.pan, bank_->programs[vo.prog].mpan, pan, &l, &r);
         sreg_[v].vol_l = static_cast<std::uint16_t>(l);
         sreg_[v].vol_r = static_cast<std::uint16_t>(r);
         dirty_[v] |= 3;
@@ -959,17 +969,17 @@ void MusicSynth::VmSetSeqVol(int l, int r, bool apply) {
     if (l < 0 || r < 0) MusicFatal("sequence volume %d, %d", l, r);
     score_.seq_l = static_cast<std::uint16_t>(l);
     score_.seq_r = static_cast<std::uint16_t>(r);
-    if (!apply || !bank_loaded_) return;
+    if (!apply || !bank_) return;
     for (int v = 0; v < kSeqVoices; ++v) {
         Voice& vo = voices_[v];
         if (vo.seqid != seqid_) continue;
         std::uint32_t a = static_cast<std::uint32_t>(vo.vel * score_.vol[score_.ch] / 127);
-        a = a * (static_cast<std::uint32_t>(bank_.mvol) * 0x3FFF) / 16129;
+        a = a * (static_cast<std::uint32_t>(bank_->mvol) * 0x3FFF) / 16129;
         if (vo.tone == 0xFF) continue;  // never keyed: _SsVmInit's tone 0xFF, vel 0 (volume 0 either way)
         const BankTone& tn = ToneOf(vo);
-        a = a * bank_.programs[vo.prog].mvol * tn.vol / 16129;
+        a = a * bank_->programs[vo.prog].mvol * tn.vol / 16129;
         std::uint32_t lv, rv;
-        PanVolumes(a, tn.pan, bank_.programs[vo.prog].mpan, vo.pan, &lv, &rv);
+        PanVolumes(a, tn.pan, bank_->programs[vo.prog].mpan, vo.pan, &lv, &rv);
         sreg_[v].vol_l = static_cast<std::uint16_t>(lv);
         sreg_[v].vol_r = static_cast<std::uint16_t>(rv);
         dirty_[v] |= 3;

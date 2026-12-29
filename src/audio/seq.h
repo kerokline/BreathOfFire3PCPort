@@ -10,6 +10,7 @@
 #pragma once
 
 #include <cstdint>
+#include <memory>
 
 #include "audio/song.h"
 #include "audio/spu.h"
@@ -246,10 +247,10 @@ private:
     void PanVolumes(std::uint32_t base, int tpan, int mpan, int cpan, std::uint32_t* l, std::uint32_t* r) const;
 
     Spu spu_;
-    Bank bank_;
-    bool bank_loaded_ = false;
-    Song song_;
-    bool song_loaded_ = false;
+    // Immutable after LoadBank/Play so copying MusicSynth only bumps refcounts
+    // instead of deep-copying ADPCM bodies and event vectors every audio half.
+    std::shared_ptr<const Bank> bank_;
+    std::shared_ptr<const Song> song_;
     Score score_;
     Voice voices_[24];
     ShadowRegs sreg_[24];

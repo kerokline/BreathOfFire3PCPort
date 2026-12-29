@@ -53,6 +53,7 @@
 #include <cstring>
 #include <filesystem>
 #include <string>
+#include <vector>
 
 #include "bof3/symbols.gen.h"
 #include "common/sha256.h"
@@ -525,6 +526,25 @@ struct GpuTexture {
     SDL_GPUTexture* stp;   // DIV-0160: the bit-15 plane, R8; made on the first upload that carries one
 };
 
+GpuTexture g_gpu_pool[kMaxSurfaces];
+U g_gpu_free[kMaxSurfaces];
+U g_gpu_free_top;
+U g_gpu_next;
+
+GpuTexture* AllocGpu() {
+  GpuTexture* g = nullptr;
+  if (g_gpu_free_top > 0) g = &g_gpu_pool[g_gpu_free[--g_gpu_free_top]];
+  else if (g_gpu_next < kMaxSurfaces) g = &g_gpu_pool[g_gpu_next++];
+  else bof3::Fatal("render (SDL GPU): more than %u GPU textures", kMaxSurfaces);
+  *g = {};
+  return g;
+}
+
+void ReturnGpu(GpuTexture* g) {
+  *g = {};
+  g_gpu_free[g_gpu_free_top++] = static_cast<U>(g - g_gpu_pool);
+}
+
 // DIV-0125 (fb_grab.h): a frame-buffer grab's texture, at the scale it was
 // grabbed. Kept across frames, as render_d3d11.cpp's.
 struct GrabSlot {
@@ -543,11 +563,14 @@ SDL_GPUGraphicsPipeline* g_bound;   // the pipeline bound in g_pass
 bool g_clear_pending;               // the next scene pass clears the target to g_clear
 SDL_FColor g_clear;
 
-// Upload memory for the frame: one transfer buffer filled from its start, and
-// a larger one made for the frame when it runs out.
+// Upload memory for the frame: one transfer buffer starting at kUploadBytes
+// that grows monotonically up to kUploadCapBytes on overflow; transient buffers
+// are only used past the cap.
 constexpr U kUploadBytes = 8 * 1024 * 1024;
-SDL_GPUTransferBuffer* g_upload;        // kUploadBytes, kept
-SDL_GPUTransferBuffer* g_upload_now;    // the one being filled: g_upload or a frame's own
+constexpr U kUploadCapBytes = 64 * 1024 * 1024;
+SDL_GPUTransferBuffer* g_upload;      // kept, grows monotonically up to kUploadCapBytes
+U g_upload_cap;                       // allocated byte size of g_upload
+SDL_GPUTransferBuffer* g_upload_now;  // the one being filled: g_upload or a transient overflow buffer
 U g_upload_size, g_upload_used;
 bool g_upload_fresh;                    // g_upload has not been mapped in this frame yet
 
@@ -966,7 +989,7 @@ void BeginFrame() {
     if (g_cmd) bof3::Fatal("render: a frame begun inside a frame");
     g_cmd = Made(SDL_AcquireGPUCommandBuffer(g_device), "SDL_AcquireGPUCommandBuffer");
     g_upload_now = g_upload;
-    g_upload_size = kUploadBytes;
+    g_upload_size = g_upload_cap;
     g_upload_used = 0;
     g_upload_fresh = true;
 }
@@ -995,32 +1018,49 @@ SDL_GPURenderPass* Pass() {
     return g_pass;
 }
 
+// Ensures upload space for `aligned` bytes, growing g_upload monotonically up
+// to kUploadCapBytes before falling back to transient overflow buffers.
+void RefillUpload(U aligned) {
+  if (g_upload_now != g_upload) SDL_ReleaseGPUTransferBuffer(g_device, g_upload_now);
+  U grown = 0;
+  if (g_upload_cap < kUploadCapBytes && aligned <= kUploadCapBytes) {
+    const std::uint64_t want = static_cast<std::uint64_t>(g_upload_used) + aligned;
+    U next = std::max(g_upload_cap, kUploadBytes);
+    while (static_cast<std::uint64_t>(next) < want && next < kUploadCapBytes)
+      next = (next > kUploadCapBytes / 2) ? kUploadCapBytes : next * 2;
+    if (next > g_upload_cap) grown = next;
+  }
+  SDL_GPUTransferBufferCreateInfo info = {};
+  info.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
+  info.size = grown > 0 ? grown : std::max(aligned, kUploadBytes);
+  ++Cost().buffers;
+  if (grown > 0 && g_upload) SDL_ReleaseGPUTransferBuffer(g_device, g_upload);
+  SDL_GPUTransferBuffer* fresh = Made(SDL_CreateGPUTransferBuffer(g_device, &info), "SDL_CreateGPUTransferBuffer");
+  if (grown > 0) {
+    g_upload = fresh;
+    g_upload_cap = grown;
+    g_upload_fresh = false;
+  }
+  g_upload_now = fresh;
+  g_upload_size = info.size;
+  g_upload_used = 0;
+}
+
 // `bytes` of upload memory for this frame, mapped: the block's start in *out,
 // its transfer buffer and offset in *buffer and *offset. Unmap with Unmap().
 void Upload(U bytes, SDL_GPUTransferBuffer** buffer, U* offset, unsigned char** out) {
-    const U aligned = (bytes + 15) & ~15u;
-    if (g_upload_used + aligned > g_upload_size) {
-        // The frame's memory is full: a buffer of its own for what is left,
-        // released at once - SDL keeps it until the frame's commands have run.
-        if (g_upload_now != g_upload) SDL_ReleaseGPUTransferBuffer(g_device, g_upload_now);
-        SDL_GPUTransferBufferCreateInfo info = {};
-        info.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
-        info.size = std::max(aligned, kUploadBytes);
-        ++Cost().buffers;
-        g_upload_now = Made(SDL_CreateGPUTransferBuffer(g_device, &info), "SDL_CreateGPUTransferBuffer");
-        g_upload_size = info.size;
-        g_upload_used = 0;
-    }
-    // The kept buffer's first map of a frame takes fresh memory (cycle): the
-    // last frame's commands may still read the old.
-    const bool cycle = g_upload_now == g_upload && g_upload_fresh;
-    if (g_upload_now == g_upload) g_upload_fresh = false;
-    auto* base = static_cast<unsigned char*>(SDL_MapGPUTransferBuffer(g_device, g_upload_now, cycle));
-    if (!base) Fail("SDL_MapGPUTransferBuffer");
-    *buffer = g_upload_now;
-    *offset = g_upload_used;
-    *out = base + g_upload_used;
-    g_upload_used += aligned;
+  const U aligned = (bytes + 15) & ~15u;
+  if (aligned > g_upload_size - g_upload_used) RefillUpload(aligned);
+  // The kept buffer's first map of a frame takes fresh memory (cycle): the
+  // last frame's commands may still read the old.
+  const bool cycle = g_upload_now == g_upload && g_upload_fresh;
+  if (g_upload_now == g_upload) g_upload_fresh = false;
+  auto* base = static_cast<unsigned char*>(SDL_MapGPUTransferBuffer(g_device, g_upload_now, cycle));
+  if (!base) Fail("SDL_MapGPUTransferBuffer");
+  *buffer = g_upload_now;
+  *offset = g_upload_used;
+  *out = base + g_upload_used;
+  g_upload_used += aligned;
 }
 
 void EndFrameUploads() {
@@ -1066,7 +1106,7 @@ void FreeGpu(Surface* s) {
     auto* g = static_cast<GpuTexture*>(s->gpu);
     Release(g->stp);
     Release(g->texture);
-    std::free(g);
+    ReturnGpu(g);
     s->gpu = nullptr;
 }
 
@@ -1077,14 +1117,13 @@ GpuTexture* GpuOf(Surface* s) {
         g = nullptr;
     }
     if (!g) {
-        g = static_cast<GpuTexture*>(std::calloc(1, sizeof(GpuTexture)));
-        if (!g) bof3::Fatal("render: out of memory for a texture");
-        g->texture = MakeTexture(s->width, s->height, kFormat, SDL_GPU_TEXTUREUSAGE_SAMPLER, 1, "SDL_CreateGPUTexture");
-        g->width = s->width;
-        g->height = s->height;
-        s->gpu = g;
-        s->gpu_serial = 0;
-        s->dirty = true;
+      g = AllocGpu();
+      g->texture = MakeTexture(s->width, s->height, kFormat, SDL_GPU_TEXTUREUSAGE_SAMPLER, 1, "SDL_CreateGPUTexture");
+      g->width = s->width;
+      g->height = s->height;
+      s->gpu = g;
+      s->gpu_serial = 0;
+      s->dirty = true;
     }
     return g;
 }
@@ -1932,6 +1971,7 @@ void MakeDevice(const Options& options) {
     upload.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
     upload.size = kUploadBytes;
     g_upload = Made(SDL_CreateGPUTransferBuffer(g_device, &upload), "SDL_CreateGPUTransferBuffer");
+    g_upload_cap = kUploadBytes;
 }
 
 // The movies' picture (PresentMovie): a texture of the movie's size, made at
@@ -1939,6 +1979,14 @@ void MakeDevice(const Options& options) {
 SDL_GPUTexture* g_movie;
 U g_movie_w, g_movie_h;
 bool g_movie_whole;
+// Cached movie-shot target and readback transfer buffer (recreated only when
+// dimensions/format grow or change).
+SDL_GPUTexture* g_movie_shot;
+U g_movie_shot_w, g_movie_shot_h;
+SDL_GPUTextureFormat g_movie_shot_format;
+SDL_GPUTransferBuffer* g_readback;
+U g_readback_bytes;
+std::vector<unsigned char> g_readback_swizzle;
 
 void InitOnStack(const Options& options) {
     FpuGuard fpu;
@@ -1953,6 +2001,9 @@ void InitOnStack(const Options& options) {
                         static_cast<void*>(options.sdl_window), static_cast<void*>(g_window));
         Release(g_movie);
         g_movie_w = g_movie_h = 0;
+        Release(g_movie_shot);
+        g_movie_shot_w = g_movie_shot_h = 0;
+        g_movie_shot_format = SDL_GPU_TEXTUREFORMAT_INVALID;
         // The movies' device took its present mode from BOF3X_VSYNC
         // (MovieOnStack); the set-up's word is the one that stands.
         const bool vsync_was = g_opt.vsync;
@@ -2062,58 +2113,65 @@ void PresentOnStack(Frame& frame, bool in_between) {
     ApplyPendingScale();
 }
 
-// `texture` (w x h, `format`) read back: the bytes as B, G, R, A, rows w * 4
-// apart, in memory the caller frees with std::free. Null, with the reason
-// logged, when it cannot be read.
-unsigned char* ReadBack(SDL_GPUCommandBuffer* cmd, SDL_GPUTexture* texture, U w, U h, SDL_GPUTextureFormat format) {
+// `texture` (w x h, `format`) read back through the cached transfer buffer
+// and written straight to `path`.
+bool ReadBackAndSave(SDL_GPUCommandBuffer* cmd, SDL_GPUTexture* texture, U w, U h, SDL_GPUTextureFormat format,
+                     const std::filesystem::path& path) {
+  const U bytes = w * h * 4;
+  if (!g_readback || bytes > g_readback_bytes) {
+    if (g_readback) SDL_ReleaseGPUTransferBuffer(g_device, g_readback);
+    g_readback = nullptr;
+    g_readback_bytes = 0;
     SDL_GPUTransferBufferCreateInfo info = {};
     info.usage = SDL_GPU_TRANSFERBUFFERUSAGE_DOWNLOAD;
-    info.size = w * h * 4;
-    SDL_GPUTransferBuffer* buffer = SDL_CreateGPUTransferBuffer(g_device, &info);
-    if (!buffer) {
-        bof3::Log("render: SaveFrame: no transfer buffer (%s)", SDL_GetError());
-        SDL_SubmitGPUCommandBuffer(cmd);
-        return nullptr;
+    info.size = bytes;
+    g_readback = SDL_CreateGPUTransferBuffer(g_device, &info);
+    if (!g_readback) {
+      bof3::Log("render: SaveFrame: no transfer buffer (%s)", SDL_GetError());
+      SDL_SubmitGPUCommandBuffer(cmd);
+      return false;
     }
-    SDL_GPUCopyPass* copy = Made(SDL_BeginGPUCopyPass(cmd), "SDL_BeginGPUCopyPass (read back)");
-    SDL_GPUTextureRegion src = {};
-    src.texture = texture;
-    src.w = w;
-    src.h = h;
-    src.d = 1;
-    SDL_GPUTextureTransferInfo dst = {};
-    dst.transfer_buffer = buffer;
-    dst.pixels_per_row = w;
-    dst.rows_per_layer = h;
-    SDL_DownloadFromGPUTexture(copy, &src, &dst);
-    SDL_EndGPUCopyPass(copy);
-    SDL_GPUFence* fence = SDL_SubmitGPUCommandBufferAndAcquireFence(cmd);
-    if (!fence) Fail("SDL_SubmitGPUCommandBufferAndAcquireFence");
-    if (!SDL_WaitForGPUFences(g_device, true, &fence, 1)) Fail("SDL_WaitForGPUFences");
-    SDL_ReleaseGPUFence(g_device, fence);
-    auto* out = static_cast<unsigned char*>(std::malloc(w * h * 4));
-    const auto* mapped = static_cast<const unsigned char*>(SDL_MapGPUTransferBuffer(g_device, buffer, false));
-    if (!out || !mapped) {
-        bof3::Log("render: SaveFrame: the read back could not be mapped (%s)", mapped ? "out of memory" : SDL_GetError());
-        std::free(out);
-        out = nullptr;
-    } else if (format == SDL_GPU_TEXTUREFORMAT_B8G8R8A8_UNORM) {
-        std::memcpy(out, mapped, w * h * 4);
-    } else if (format == SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM) {
-        for (U i = 0; i < w * h; ++i) {
-            out[i * 4] = mapped[i * 4 + 2];
-            out[i * 4 + 1] = mapped[i * 4 + 1];
-            out[i * 4 + 2] = mapped[i * 4];
-            out[i * 4 + 3] = mapped[i * 4 + 3];
-        }
-    } else {
-        bof3::Log("render: SaveFrame: texture format %d is neither B8G8R8A8 nor R8G8B8A8", static_cast<int>(format));
-        std::free(out);
-        out = nullptr;
+    g_readback_bytes = bytes;
+  }
+  SDL_GPUCopyPass* copy = Made(SDL_BeginGPUCopyPass(cmd), "SDL_BeginGPUCopyPass (read back)");
+  SDL_GPUTextureRegion src = {};
+  src.texture = texture;
+  src.w = w;
+  src.h = h;
+  src.d = 1;
+  SDL_GPUTextureTransferInfo dst = {};
+  dst.transfer_buffer = g_readback;
+  dst.pixels_per_row = w;
+  dst.rows_per_layer = h;
+  SDL_DownloadFromGPUTexture(copy, &src, &dst);
+  SDL_EndGPUCopyPass(copy);
+  SDL_GPUFence* fence = SDL_SubmitGPUCommandBufferAndAcquireFence(cmd);
+  if (!fence) Fail("SDL_SubmitGPUCommandBufferAndAcquireFence");
+  if (!SDL_WaitForGPUFences(g_device, true, &fence, 1)) Fail("SDL_WaitForGPUFences");
+  SDL_ReleaseGPUFence(g_device, fence);
+  const auto* mapped = static_cast<const unsigned char*>(SDL_MapGPUTransferBuffer(g_device, g_readback, false));
+  if (!mapped) {
+    bof3::Log("render: SaveFrame: the read back could not be mapped (%s)", SDL_GetError());
+    return false;
+  }
+  bool ok = false;
+  if (format == SDL_GPU_TEXTUREFORMAT_B8G8R8A8_UNORM) {
+    ok = WriteBmp(path, mapped, w, h, w * 4);
+  } else if (format == SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM) {
+    if (g_readback_swizzle.size() < bytes) g_readback_swizzle.resize(bytes);
+    unsigned char* out = g_readback_swizzle.data();
+    for (U i = 0; i < w * h; ++i) {
+      out[i * 4] = mapped[i * 4 + 2];
+      out[i * 4 + 1] = mapped[i * 4 + 1];
+      out[i * 4 + 2] = mapped[i * 4];
+      out[i * 4 + 3] = mapped[i * 4 + 3];
     }
-    if (mapped) SDL_UnmapGPUTransferBuffer(g_device, buffer);
-    SDL_ReleaseGPUTransferBuffer(g_device, buffer);
-    return out;
+    ok = WriteBmp(path, out, w, h, w * 4);
+  } else {
+    bof3::Log("render: SaveFrame: texture format %d is neither B8G8R8A8 nor R8G8B8A8", static_cast<int>(format));
+  }
+  SDL_UnmapGPUTransferBuffer(g_device, g_readback);
+  return ok;
 }
 
 bool SaveOnStack(const wchar_t* path) {
@@ -2127,11 +2185,8 @@ bool SaveOnStack(const wchar_t* path) {
                   "frame and any other until a picture is shown is the last one shown, not the frame's (said once)");
     }
     const U w = shown ? g_shown_w : g_target_w, h = shown ? g_shown_h : g_target_h;
-    unsigned char* pixels = ReadBack(cmd, shown ? g_shown : g_target, w, h, shown ? g_swap_format : kFormat);
-    if (!pixels) return false;
-    const bool ok = WriteBmp(std::filesystem::path(path), pixels, w, h, w * 4);
-    std::free(pixels);
-    return ok;
+    return ReadBackAndSave(cmd, shown ? g_shown : g_target, w, h, shown ? g_swap_format : kFormat,
+                           std::filesystem::path(path));
 }
 
 // The movie's frame into its texture, as render_d3d11.cpp's MovieTexture:
@@ -2184,20 +2239,23 @@ bool MovieOnStack(const MoviePicture& m) {
                 static_cast<float>(m.dest_h));
     bool ok = true;
     if (m.shot) {
-        // The swap chain's texture cannot be read back: the same picture is
-        // drawn once more into a texture of the client's size and format.
-        SDL_GPUTexture* copy = MakeTexture(cw, ch, g_swap_format, SDL_GPU_TEXTUREUSAGE_SAMPLER | SDL_GPU_TEXTUREUSAGE_COLOR_TARGET, 1,
-                                           "SDL_CreateGPUTexture (movie shot)");
-        DrawPicture(copy, g_movie, sampler, static_cast<float>(m.left), static_cast<float>(m.top), static_cast<float>(m.dest_w),
-                    static_cast<float>(m.dest_h));
-        EndFrameUploads();
-        SDL_GPUCommandBuffer* cmd = g_cmd;
-        g_cmd = nullptr;
-        unsigned char* pixels = ReadBack(cmd, copy, cw, ch, g_swap_format);   // submits: the frame is shown too
-        ok = pixels && WriteBmp(std::filesystem::path(m.shot), pixels, cw, ch, cw * 4);
-        std::free(pixels);
-        Release(copy);
-        return ok;
+      // The swap chain's texture cannot be read back: the same picture is
+      // drawn once more into a cached texture of the client's size and format.
+      if (!g_movie_shot || g_movie_shot_w != cw || g_movie_shot_h != ch || g_movie_shot_format != g_swap_format) {
+        Release(g_movie_shot);
+        g_movie_shot =
+            MakeTexture(cw, ch, g_swap_format, SDL_GPU_TEXTUREUSAGE_SAMPLER | SDL_GPU_TEXTUREUSAGE_COLOR_TARGET, 1,
+                        "SDL_CreateGPUTexture (movie shot)");
+        g_movie_shot_w = cw;
+        g_movie_shot_h = ch;
+        g_movie_shot_format = g_swap_format;
+      }
+      DrawPicture(g_movie_shot, g_movie, sampler, static_cast<float>(m.left), static_cast<float>(m.top),
+                  static_cast<float>(m.dest_w), static_cast<float>(m.dest_h));
+      EndFrameUploads();
+      SDL_GPUCommandBuffer* cmd = g_cmd;
+      g_cmd = nullptr;
+      return ReadBackAndSave(cmd, g_movie_shot, cw, ch, g_swap_format, std::filesystem::path(m.shot));
     }
     Submit();
     return ok;

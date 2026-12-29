@@ -42,8 +42,8 @@ constexpr unsigned kFailuresInARow = 3;         // then no more requests this se
 
 std::filesystem::path PathOf(const std::string& utf8) { return std::filesystem::path(std::u8string(utf8.begin(), utf8.end())); }
 
-// One request in flight. Made by the loop's thread, written by the request's
-// thread (the answer), read and freed by the loop's thread after `state` is set.
+// One request in flight. Reused across requests; written by the request's
+// thread (the answer), read by the loop's thread after `state` is released.
 struct Flight {
     std::string name;
     std::filesystem::path part, whole;
@@ -56,7 +56,8 @@ std::filesystem::path g_folder;
 std::string g_agent;
 std::deque<std::string> g_wait;     // addresses to fetch
 std::set<std::string> g_known;      // file names asked for this session: waiting, in flight, got or failed
-Flight* g_flight = nullptr;
+Flight g_flight;
+bool g_in_flight = false;
 unsigned g_got = 0, g_failed = 0, g_row = 0;
 bool g_stopped = false, g_said_start = false;
 
@@ -78,12 +79,14 @@ void Answer(void* token, int status, const char* body, std::size_t length) {
         }
         if (!ok) std::filesystem::remove(f->part, ec);
     }
-    f->state.store(ok ? 1 : 2);
+    f->state.store(ok ? 1 : 2, std::memory_order_release);
 }
 
 #if defined(__ANDROID__)
 bool RequestsUsable() { return false; }
-void Request(const std::string&, Flight* f) { f->state.store(2); }
+void Request(const std::string&, Flight* f) {
+  f->state.store(2, std::memory_order_release);
+}
 #else
 bool RequestsUsable() { return rl__ra_http_builtin_usable() != 0; }
 void Request(const std::string& url, Flight* f) { rl__ra_http_builtin(url.c_str(), nullptr, nullptr, g_agent.c_str(), Answer, f, nullptr); }
@@ -142,27 +145,27 @@ void Badges_Want(const char* url, bool soon) {
 
 void Badges_Frame() {
     if (!g_on) return;
-    if (g_flight) {
-        const int state = g_flight->state.load();
-        if (state == 0) return;
-        if (state == 1) {
-            ++g_got;
-            g_row = 0;
-            Notice_PicturesChanged();   // a notice on show takes the picture at the next present
-        } else {
-            ++g_failed;
-            ++g_row;
-            Log("retro       badges: %s not fetched (status %d)", g_flight->name.c_str(), g_flight->status);
-            if (g_row >= kFailuresInARow && !g_stopped) {
-                g_stopped = true;
-                Log("retro       badges: %u requests in a row failed; no more this session (%u wait, fetched at a later start)",
-                    kFailuresInARow, static_cast<unsigned>(g_wait.size()));
-                g_wait.clear();
-            }
+    if (g_in_flight) {
+      const int state = g_flight.state.load(std::memory_order_acquire);
+      if (state == 0) return;
+      if (state == 1) {
+        ++g_got;
+        g_row = 0;
+        Notice_PicturesChanged();  // a notice on show takes the picture at the next present
+      } else {
+        ++g_failed;
+        ++g_row;
+        Log("retro       badges: %s not fetched (status %d)", g_flight.name.c_str(), g_flight.status);
+        if (g_row >= kFailuresInARow && !g_stopped) {
+          g_stopped = true;
+          Log("retro       badges: %u requests in a row failed; no more this session (%u wait, fetched at a later "
+              "start)",
+              kFailuresInARow, static_cast<unsigned>(g_wait.size()));
+          g_wait.clear();
         }
-        delete g_flight;
-        g_flight = nullptr;
-        if (g_wait.empty()) Log("retro       badges: none waits: %u fetched, %u failed this session", g_got, g_failed);
+      }
+      g_in_flight = false;
+      if (g_wait.empty()) Log("retro       badges: none waits: %u fetched, %u failed this session", g_got, g_failed);
     }
     if (g_wait.empty()) return;
     if (!g_said_start) {
@@ -171,12 +174,13 @@ void Badges_Frame() {
     }
     const std::string url = std::move(g_wait.front());
     g_wait.pop_front();
-    auto* f = new Flight;
-    f->name = BadgeFileOf(url);
-    f->whole = g_folder / f->name;
-    f->part = g_folder / (f->name + ".part");
-    g_flight = f;
-    Request(url, f);
+    g_flight.name = BadgeFileOf(url);
+    g_flight.whole = g_folder / g_flight.name;
+    g_flight.part = g_folder / (g_flight.name + ".part");
+    g_flight.status = 0;
+    g_flight.state.store(0, std::memory_order_relaxed);
+    g_in_flight = true;
+    Request(url, &g_flight);
 }
 
 }  // namespace bof3

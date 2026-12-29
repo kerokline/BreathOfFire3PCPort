@@ -6,9 +6,9 @@
 #include "launcher/ui/ui.h"
 
 #include <algorithm>
+#include <cstdio>
 #include <cstring>
 #include <iterator>
-#include <string>
 
 namespace bof3x::ui {
 
@@ -177,9 +177,11 @@ FrameAsk Configure(FrameState& state, Pages& pages) {
         Place(x, kTabsY);
         Size(w, kTabH);
         // A tab and a sub-tab can have one label (Settings, Data): each row's names end with the row.
-        if (Tab((std::string(kTabs[i]) + "##tab").c_str(), i == tab)) {
-            state.page = i;
-            state.opened = true;
+        char id[128];
+        std::snprintf(id, sizeof id, "%s##tab", kTabs[i]);
+        if (Tab(id, i == tab)) {
+          state.page = i;
+          state.opened = true;
         }
         if (i == tab && state.opened) DefaultFocus();
         x += w + 8;
@@ -233,9 +235,11 @@ FrameAsk Configure(FrameState& state, Pages& pages) {
         if (p.label && first_of_sub) {
             Place(x, kPageY);
             Size(sub_w, kSubTabH);
-            if (Tab((std::string(p.label) + "##sub").c_str(), sub_on)) {
-                state.sub[tab] = place;
-                state.sheet[tab] = 0;
+            char id[128];
+            std::snprintf(id, sizeof id, "%s##sub", p.label);
+            if (Tab(id, sub_on)) {
+              state.sub[tab] = place;
+              state.sheet[tab] = 0;
             }
             x += sub_w + 6;
         }
@@ -245,7 +249,9 @@ FrameAsk Configure(FrameState& state, Pages& pages) {
         if (p.sheet) {
             Place(kMargin + sheet * (sheet_w + 6), kSubPageY);
             Size(sheet_w, kSubTabH);
-            if (Tab((std::string(p.sheet) + "##sheet").c_str(), sheet == state.sheet[tab])) state.sheet[tab] = sheet;
+            char id[128];
+            std::snprintf(id, sizeof id, "%s##sheet", p.sheet);
+            if (Tab(id, sheet == state.sheet[tab])) state.sheet[tab] = sheet;
         }
         if (sheet == state.sheet[tab]) shown = &p;
     }

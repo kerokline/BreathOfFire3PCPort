@@ -224,7 +224,7 @@ float TextDraw(Canvas& canvas, float x, float baseline, std::string_view utf8, f
     Face& f = TheFace();
     if (!f.ok || canvas.w == 0 || canvas.h == 0) return x;
     const float s = stbtt_ScaleForMappingEmToPixels(&f.info, px);
-    std::vector<unsigned char> cover;
+    static thread_local std::vector<unsigned char> cover;
     int last = 0;
     for (std::size_t at = 0; at < utf8.size();) {
         const int glyph = stbtt_FindGlyphIndex(&f.info, static_cast<int>(NextChar(utf8, &at)));

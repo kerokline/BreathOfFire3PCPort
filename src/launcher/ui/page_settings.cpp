@@ -51,6 +51,13 @@ struct Boxes {
     std::vector<std::string> api_why;
     Api api_default = Api::kD3d11;   // ConfigApiDefault: what the game starts with when api= cannot start
     bool api_none = false;           // no API can start on this computer
+    // Cached Settings combo vectors (rebuilt only when inputs change).
+    std::vector<std::string> lang_items;
+    bool lang_made = false;
+    bool lang_original = false;
+    std::size_t lang_count = 0;
+    std::vector<std::string> display_items;
+    int display_key = -2;
 };
 Boxes g_boxes;
 
@@ -313,6 +320,29 @@ void SettingsApply(Pages& p) {
     if (p.preset >= 0 && static_cast<std::size_t>(p.preset) < std::size(kPresets)) cfg.preset = kPresets[p.preset].id;
 }
 
+void RefreshLanguageItems(Boxes& b, const Pages& p) {
+  if (b.lang_made && b.lang_original == p.original && b.lang_count == p.languages.size()) return;
+  b.lang_made = true;
+  b.lang_original = p.original;
+  b.lang_count = p.languages.size();
+  b.lang_items.clear();
+  if (p.original) b.lang_items.push_back("Chinese (PC script)");
+  for (const std::string& code : p.languages) b.lang_items.push_back(PagesText(LanguageLabel(code)));
+}
+
+void RefreshDisplayItems(Boxes& b, const Pages& p) {
+  const int key = PagesWindowKey(p);
+  if (key == b.display_key) return;
+  b.display_key = key;
+  if (key >= 0) {
+    const std::string name = input::KeyName(key);
+    b.display_items = {"Full screen (" + name + " changes to a window)",
+                       "Window (" + name + " changes to full screen)"};
+  } else {
+    b.display_items = {"Full screen", "Window"};
+  }
+}
+
 void SettingsPage(Pages& p) {
     Boxes& b = g_boxes;
     RubyRefresh(p);
@@ -324,12 +354,10 @@ void SettingsPage(Pages& p) {
 
     Place(Dx(9), Dy(17));
     Label("Language:");
-    std::vector<std::string> languages;
-    if (p.original) languages.push_back("Chinese (PC script)");
-    for (const std::string& code : p.languages) languages.push_back(PagesText(LanguageLabel(code)));
+    RefreshLanguageItems(b, p);
     Place(Dx(77), Dy(15));
     Size(Dx(186));
-    if (Combo("language", &p.language, languages)) ++p.stamp;   // the row, the preset's list and the suites follow it
+    if (Combo("language", &p.language, b.lang_items)) ++p.stamp;  // the row, the preset's list and the suites follow it
     // DIV-0102: a disc-only install has no Chinese text to offer. Offering an
     // option that cannot work is worse than explaining why it is missing.
     const char* note = !p.original ? (p.languages.empty() ? "Chinese is only in the PC version. No other language is built "
@@ -367,16 +395,11 @@ void SettingsPage(Pages& p) {
     // it has none (config_dialog.cpp DisplayItems).
     Place(Dx(9), Dy(74 - up));
     Label("Display:");
-    const int key = PagesWindowKey(p);
-    std::vector<std::string> displays = {"Full screen", "Window"};
-    if (key >= 0) {
-        const std::string name = input::KeyName(key);
-        displays = {"Full screen (" + name + " changes to a window)", "Window (" + name + " changes to full screen)"};
-    }
+    RefreshDisplayItems(b, p);
     Place(Dx(77), Dy(72 - up));
     Size(Dx(186));
     if (PagesPresetSets(p, "display")) Grey(kPresetGreyReason);
-    Combo("display", &b.display, displays);
+    Combo("display", &b.display, b.display_items);
 
     // DIV-0041: off, 16:9, 21:9 or 16:10 (wide= 0, 1, 2, 3; docs/ultrawide-frame.md). The entry's index is the
     // ini's value, so 16:10, added last, is listed last.

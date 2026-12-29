@@ -52,6 +52,8 @@ struct TexVersion {
     bool has_color_key;
 };
 
+constexpr U kMaxSurfaces = 1024;
+
 struct Surface {
     void* const* vtable;           // IDirectDrawSurface4-shaped
     void* const* texture_vtable;   // the IDirect3DTexture2 that QueryInterface answers: this + one word (4 on i686, 8 on x86-64)
@@ -63,6 +65,8 @@ struct Surface {
     bool is_primary, is_back, locked;
     bool dirty;                    // pixels or key changed since the GPU copy was made
     unsigned char* pixels;         // HeapAlloc'd, height * pitch bytes; null for the primary and once released
+    unsigned char* pixels_buf;     // retained allocation for pooled reuse while pixels is null on release
+    U pixels_cap;                  // capacity in bytes of pixels_buf
     TexVersion* version;           // the version pending draws see; replaced on a rewrite
     U pending_draws;               // draws recorded against `version` since it was made
     bool snapshot_held;            // released with a snapshot the current frame still draws; not reusable until ResetFrame

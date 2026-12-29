@@ -99,9 +99,26 @@ const unsigned char* Bytes(const void* p) { return static_cast<const unsigned ch
 
 // Every surface made, for the frame reset and for validating pointers the
 // game hands back.
-constexpr U kMaxSurfaces = 1024;
 Surface* g_surfaces[kMaxSurfaces];
 U g_n_surfaces;
+
+void FreeSurfaceBuffers() {
+  for (U i = 0; i < g_n_surfaces; ++i) {
+    if (!g_surfaces[i]) continue;
+    LowFree(g_surfaces[i]->pixels_buf);
+    g_surfaces[i]->pixels_buf = nullptr;
+    g_surfaces[i]->pixels_cap = 0;
+    g_surfaces[i]->pixels = nullptr;
+  }
+}
+
+void RegisterSurfaceCleanup() {
+  static bool registered = false;
+  if (!registered) {
+    registered = true;
+    std::atexit(FreeSurfaceBuffers);
+  }
+}
 
 Frame g_frame;
 PipeState g_state;
@@ -625,7 +642,7 @@ unsigned long __stdcall Surface_Release(void* self) {
         // slot out again before then.
         s->snapshot_held = true;
     }
-    LowFree(s->pixels);
+    // Retain pixels_buf/pixels_cap across release so pooled slots skip LowAlloc/LowFree.
     s->pixels = nullptr;
     s->refs = 0;
     // Left in the registry with `gpu` for render_d3d11 to release; the slot is
@@ -1177,6 +1194,22 @@ void* MaterialObject() {
     return &g_material;
 }
 
+bool EnsurePixels(Surface* s, U need) {
+  if (s->pixels_buf && need <= s->pixels_cap) {
+    std::memset(s->pixels_buf, 0, need);
+    s->pixels = s->pixels_buf;
+    return true;
+  }
+  RegisterSurfaceCleanup();
+  unsigned char* pixels = static_cast<unsigned char*>(LowAlloc(need));
+  if (!pixels) return false;
+  LowFree(s->pixels_buf);
+  s->pixels_buf = pixels;
+  s->pixels_cap = need;
+  s->pixels = pixels;
+  return true;
+}
+
 Surface* MakeSurface(U width, U height, U bpp, U caps, U caps2, bool primary, bool back) {
     BuildTables();
     if (bpp != 16 && bpp != 32) bof3::Fatal("render: MakeSurface with %u bits a pixel", bpp);
@@ -1198,7 +1231,11 @@ Surface* MakeSurface(U width, U height, U bpp, U caps, U caps2, bool primary, bo
         if (!s) return nullptr;
         g_surfaces[g_n_surfaces++] = s;
     }
+    unsigned char* const kept_buf = s->pixels_buf;
+    const U kept_cap = s->pixels_cap;
     std::memset(s, 0, sizeof *s);
+    s->pixels_buf = kept_buf;
+    s->pixels_cap = kept_cap;
     s->vtable = g_surface_vtable;
     s->texture_vtable = g_texture_vtable;
     s->refs = 1;
@@ -1222,30 +1259,22 @@ Surface* MakeSurface(U width, U height, U bpp, U caps, U caps2, bool primary, bo
         s->pf_gmask = 0x00FF00;
         s->pf_bmask = 0x0000FF;
     }
-    if (!primary) {
-        s->pixels = static_cast<unsigned char*>(LowAlloc(s->pitch * height));
-        if (!s->pixels) {
-            s->refs = 0;
-            return nullptr;
-        }
+    if (!primary && !EnsurePixels(s, s->pitch * height)) {
+      s->refs = 0;
+      return nullptr;
     }
     return s;
 }
 
 bool ResizeSurface(Surface* s, U width, U height) {
-    if (!s->is_primary && !s->is_back) bof3::Fatal("render: ResizeSurface of a texture surface");
-    const U pitch = ((width * (s->bpp / 8)) + 15) & ~15u;
-    if (s->pixels) {
-        unsigned char* pixels = static_cast<unsigned char*>(LowAlloc(pitch * height));
-        if (!pixels) return false;
-        LowFree(s->pixels);
-        s->pixels = pixels;
-    }
-    s->width = width;
-    s->height = height;
-    s->pitch = pitch;
-    s->dirty = true;
-    return true;
+  if (!s->is_primary && !s->is_back) bof3::Fatal("render: ResizeSurface of a texture surface");
+  const U pitch = ((width * (s->bpp / 8)) + 15) & ~15u;
+  if (s->pixels && !EnsurePixels(s, pitch * height)) return false;
+  s->width = width;
+  s->height = height;
+  s->pitch = pitch;
+  s->dirty = true;
+  return true;
 }
 
 PipeState& CurrentState() { return g_state; }

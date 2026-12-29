@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <cstring>
 #include <new>
+#include <utility>
 #include <vector>
 
 #include "hook/log.h"
@@ -78,6 +79,87 @@ struct DrawNote {
     U item;
 };
 std::vector<DrawNote> g_notes;
+
+struct Vote {
+  const void* surface;
+  std::int64_t cell;
+  float dx, dy;
+  bool lone;  // the look is drawn once in each frame
+};
+struct Last {
+  const void* surface;
+  float dx, dy;
+};
+struct Follow {
+  U i;
+  float dx, dy;
+};
+struct Run {
+  U n, breaks, soft;
+  bool parted, letters;
+};
+
+// Reusable per-frame matcher scratch buffers: retains heap capacity across
+// frames so KeepFrame/BuildFrame/MarkAlone do zero steady-state allocations.
+struct Scratch {
+  std::vector<const void*> surfaces;
+  std::vector<std::pair<const void*, std::size_t>> alone_sorted;
+  std::vector<Entry> cur;
+  bool cur_valid = false;
+  U cur_n_commands = 0, cur_n_vertices = 0, cur_draws = 0;
+  const Command* cur_commands = nullptr;
+  const Vertex* cur_vertices = nullptr;
+  std::vector<const void*> surface_ids;
+  std::vector<float> half_dx, half_dy;
+  std::vector<unsigned char> done;
+  std::vector<unsigned char> by_gap;
+  std::vector<unsigned char> by_item;
+  std::vector<Vote> votes, winners;
+  std::vector<Key> now_looks;
+  std::vector<int> align;
+  std::vector<U> align_cmd;
+  std::vector<Key> align_a;
+  std::vector<unsigned short> align_t;
+  std::vector<int> kept_of;
+  std::vector<U> relabelled;
+  std::vector<Last> last;
+  std::vector<Follow> follow;
+  std::vector<float> gx, gy;
+  std::vector<Run> runs;
+  std::vector<U> run_of;
+
+  void Clear() {
+    surfaces.clear();
+    alone_sorted.clear();
+    cur.clear();
+    cur_valid = false;
+    cur_n_commands = cur_n_vertices = cur_draws = 0;
+    cur_commands = nullptr;
+    cur_vertices = nullptr;
+    surface_ids.clear();
+    half_dx.clear();
+    half_dy.clear();
+    done.clear();
+    by_gap.clear();
+    by_item.clear();
+    votes.clear();
+    winners.clear();
+    now_looks.clear();
+    align.clear();
+    align_cmd.clear();
+    align_a.clear();
+    align_t.clear();
+    kept_of.clear();
+    relabelled.clear();
+    last.clear();
+    follow.clear();
+    gx.clear();
+    gy.clear();
+    runs.clear();
+    run_of.clear();
+  }
+};
+Scratch g_scratch;
 
 // The note of command `index`, null for none. The notes are in command order.
 const DrawNote* NoteOf(U index) {
@@ -164,12 +246,20 @@ bool Upright(const Vertex* p, U count) {
 
 // Sets `alone` on the entries of one frame; `surfaces` is theirs, in order.
 void MarkAlone(Entry* entries, const std::vector<const void*>& surfaces) {
-    std::vector<const void*> sorted = surfaces;
-    std::sort(sorted.begin(), sorted.end());
-    for (std::size_t i = 0; i < surfaces.size(); ++i) {
-        const auto range = std::equal_range(sorted.begin(), sorted.end(), surfaces[i]);
-        entries[i].alone = surfaces[i] != nullptr && range.second - range.first == 1;
-    }
+  auto& sorted = g_scratch.alone_sorted;
+  sorted.clear();
+  sorted.reserve(surfaces.size());
+  for (std::size_t i = 0; i < surfaces.size(); ++i) {
+    entries[i].alone = false;
+    if (surfaces[i] != nullptr) sorted.push_back({surfaces[i], i});
+  }
+  std::sort(sorted.begin(), sorted.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
+  for (std::size_t i = 0; i < sorted.size();) {
+    std::size_t j = i + 1;
+    while (j < sorted.size() && sorted[j].first == sorted[i].first) ++j;
+    if (j - i == 1) entries[sorted[i].second].alone = true;
+    i = j;
+  }
 }
 
 // Each unused kept entry with `key` in `order` (sorted by `member`) to
@@ -212,6 +302,7 @@ void Drop() {
     g_built_valid = false;
     g_prim_tags.clear();
     g_notes.clear();
+    g_scratch.Clear();
 }
 
 // Memory refused (known-defects D451): the in-between is left out and the
@@ -297,30 +388,46 @@ void NoteItem(std::uint32_t index, std::uint32_t item) {
 void ForgetDraws() { g_notes.clear(); }
 
 namespace {
+bool CanReuseCur(const Frame& frame) {
+  return g_scratch.cur_valid && g_built_valid && g_scratch.cur_n_commands == frame.n_commands &&
+         g_scratch.cur_n_vertices == frame.n_vertices && g_scratch.cur_commands == frame.commands &&
+         g_scratch.cur_vertices == frame.vertices && g_scratch.cur.size() == frame.n_commands &&
+         g_scratch.cur_draws == g_built.size();
+}
+
+void CollectEntries(const Frame& frame, bool reuse_cur) {
+  auto& surfaces = g_scratch.surfaces;
+  if (reuse_cur) g_entries.reserve(g_scratch.cur_draws);
+  else surfaces.clear();
+  for (U i = 0; i < frame.n_commands; ++i) {
+    const Command& c = frame.commands[i];
+    if (!IsDraw(c)) continue;
+    Entry e = reuse_cur ? g_scratch.cur[i] : EntryOf(c, frame.vertices + c.first);
+    if (const DrawNote* note = NoteOf(i))
+      e.object = note->object, e.ax = note->x, e.ay = note->y, e.item = note->item;
+    g_entries.push_back(e);
+    if (!reuse_cur) surfaces.push_back(SurfaceOf(c));
+  }
+  if (!reuse_cur) MarkAlone(g_entries.data(), surfaces);
+}
+
 void KeepFrame(const Frame& frame) {
-    g_vertices.assign(frame.vertices, frame.vertices + frame.n_vertices);
-    g_entries.clear();
-    std::vector<const void*> surfaces;
-    for (U i = 0; i < frame.n_commands; ++i) {
-        const Command& c = frame.commands[i];
-        if (!IsDraw(c)) continue;
-        g_entries.push_back(EntryOf(c, frame.vertices + c.first));
-        if (const DrawNote* note = NoteOf(i))
-            g_entries.back().object = note->object, g_entries.back().ax = note->x, g_entries.back().ay = note->y, g_entries.back().item = note->item;
-        surfaces.push_back(SurfaceOf(c));
-    }
-    MarkAlone(g_entries.data(), surfaces);
-    if (g_built_valid && g_built.size() == g_entries.size())
-        for (std::size_t i = 0; i < g_entries.size(); ++i)
-            g_entries[i].has_motion = g_built[i].has, g_entries[i].mx = g_built[i].dx, g_entries[i].my = g_built[i].dy;
-    g_built_valid = false;
-    const U n = static_cast<U>(g_entries.size());
-    g_by_exact.resize(n);
-    g_by_loose.resize(n);
-    for (U i = 0; i < n; ++i) g_by_exact[i] = g_by_loose[i] = i;
-    std::sort(g_by_exact.begin(), g_by_exact.end(), [](U a, U b) { return g_entries[a].exact < g_entries[b].exact; });
-    std::sort(g_by_loose.begin(), g_by_loose.end(), [](U a, U b) { return g_entries[a].loose < g_entries[b].loose; });
-    g_kept = true;
+  const bool reuse_cur = CanReuseCur(frame);
+  g_vertices.assign(frame.vertices, frame.vertices + frame.n_vertices);
+  g_entries.clear();
+  CollectEntries(frame, reuse_cur);
+  g_scratch.cur_valid = false;
+  if (g_built_valid && g_built.size() == g_entries.size())
+    for (std::size_t i = 0; i < g_entries.size(); ++i)
+      g_entries[i].has_motion = g_built[i].has, g_entries[i].mx = g_built[i].dx, g_entries[i].my = g_built[i].dy;
+  g_built_valid = false;
+  const U n = static_cast<U>(g_entries.size());
+  g_by_exact.resize(n);
+  g_by_loose.resize(n);
+  for (U i = 0; i < n; ++i) g_by_exact[i] = g_by_loose[i] = i;
+  std::sort(g_by_exact.begin(), g_by_exact.end(), [](U a, U b) { return g_entries[a].exact < g_entries[b].exact; });
+  std::sort(g_by_loose.begin(), g_by_loose.end(), [](U a, U b) { return g_entries[a].loose < g_entries[b].loose; });
+  g_kept = true;
 }
 
 bool BuildFrame(const Frame& frame, Vertex* out, float max_move, Stats* stats);
@@ -347,24 +454,34 @@ bool Build(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
 namespace {
 bool BuildFrame(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
     Stats s = {};
+    g_scratch.cur_valid = false;
     if (!g_kept) return false;
     std::memcpy(out, frame.vertices, frame.n_vertices * sizeof(Vertex));
     for (Entry& e : g_entries) e.used = false;
     const float cap = max_move * max_move;
     // The frame's own entries, once: the vote, the order and the pairing read them.
-    std::vector<Entry> cur(frame.n_commands);
-    for (U i = 0; i < frame.n_commands; ++i)
-        if (IsDraw(frame.commands[i])) cur[i] = EntryOf(frame.commands[i], frame.vertices + frame.commands[i].first);
-    {
-        // A command each, draw or not: a null surface is never alone.
-        std::vector<const void*> surfaces(frame.n_commands, nullptr);
-        for (U i = 0; i < frame.n_commands; ++i)
-            if (IsDraw(frame.commands[i])) surfaces[i] = SurfaceOf(frame.commands[i]);
-        MarkAlone(cur.data(), surfaces);
+    auto& cur = g_scratch.cur;
+    cur.assign(frame.n_commands, Entry{});
+    auto& surfaces = g_scratch.surfaces;
+    surfaces.assign(frame.n_commands, nullptr);
+    U cur_draws = 0;
+    for (U i = 0; i < frame.n_commands; ++i) {
+      if (!IsDraw(frame.commands[i])) continue;
+      cur[i] = EntryOf(frame.commands[i], frame.vertices + frame.commands[i].first);
+      surfaces[i] = SurfaceOf(frame.commands[i]);
+      ++cur_draws;
     }
+    MarkAlone(cur.data(), surfaces);
+    g_scratch.cur_n_commands = frame.n_commands;
+    g_scratch.cur_n_vertices = frame.n_vertices;
+    g_scratch.cur_commands = frame.commands;
+    g_scratch.cur_vertices = frame.vertices;
+    g_scratch.cur_draws = cur_draws;
+    g_scratch.cur_valid = true;
     // For the debug lines: a surface by its ordinal among the frame's, in
     // the order met (an address is not the same from run to run).
-    std::vector<const void*> surface_ids;
+    auto& surface_ids = g_scratch.surface_ids;
+    surface_ids.clear();
     const auto SurfaceId = [&](const void* surface) {
         for (std::size_t k = 0; k < surface_ids.size(); ++k)
             if (surface_ids[k] == surface) return static_cast<U>(k);
@@ -374,7 +491,10 @@ bool BuildFrame(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
     // Halfway, when every vertex is within the cap; says whether it was.
     // What a matched draw's first vertex moves back by in the in-between
     // picture, for its unmatched neighbours to follow.
-    std::vector<float> half_dx(frame.n_commands, 0.0f), half_dy(frame.n_commands, 0.0f);
+    auto& half_dx = g_scratch.half_dx;
+    auto& half_dy = g_scratch.half_dy;
+    half_dx.assign(frame.n_commands, 0.0f);
+    half_dy.assign(frame.n_commands, 0.0f);
     const auto Pair = [&](U index, Entry& e, bool named = false) {
         const Command& c = frame.commands[index];
         const Vertex* now = frame.vertices + c.first;
@@ -448,13 +568,16 @@ bool BuildFrame(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
         return true;
     };
     // 0 unmatched, 1 a candidate too far, 2 matched
-    std::vector<unsigned char> done(frame.n_commands, 0);
+    auto& done = g_scratch.done;
+    done.assign(frame.n_commands, 0);
     // Paired by its place in the list alone (GapByOrder): the draws after it
     // do not take its motion for something to agree with.
-    std::vector<bool> by_gap(frame.n_commands, false);
+    auto& by_gap = g_scratch.by_gap;
+    by_gap.assign(frame.n_commands, 0);
     // Paired by the map draw item it is (rule 0): the pair is the game's own
     // word, and no later rule shows the draw unmoved.
-    std::vector<bool> by_item(frame.n_commands, false);
+    auto& by_item = g_scratch.by_item;
+    by_item.assign(frame.n_commands, 0);
     // Pairing is led by motion, not by the nearest draw of the same look: a
     // field is a grid of tiles that look alike, and its animated ones trade
     // looks with their neighbours from frame to frame (the sea), so the
@@ -471,16 +594,12 @@ bool BuildFrame(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
     // walking against the scroll) takes the nearest of that look.
     constexpr float kAgree = 5.0f;       // target pixels
     constexpr float kShapeOnly = 1.0f;   // what a pair by shape alone gives away to one by look
-    struct Vote {
-        const void* surface;
-        std::int64_t cell;
-        float dx, dy;
-        bool lone;   // the look is drawn once in each frame
-    };
-    std::vector<Vote> votes;   // sorted by surface; after the count, one a surface
+    auto& votes = g_scratch.votes;       // sorted by surface; after the count, one a surface
+    votes.clear();
     {
         // The frame's looks, sorted, to tell a look drawn once.
-        std::vector<Key> now_looks;
+        auto& now_looks = g_scratch.now_looks;
+        now_looks.clear();
         for (U i = 0; i < frame.n_commands; ++i)
             if (IsDraw(frame.commands[i])) now_looks.push_back(cur[i].exact);
         std::sort(now_looks.begin(), now_looks.end());
@@ -517,7 +636,8 @@ bool BuildFrame(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
             if (a.lone != b.lone) return a.lone;
             return a.cell < b.cell;
         });
-        std::vector<Vote> winners;
+        auto& winners = g_scratch.winners;
+        winners.clear();
         std::size_t run = 0, best = 0;
         bool lone_only = false;
         for (std::size_t i = 0; i < votes.size(); ++i) {
@@ -541,16 +661,19 @@ bool BuildFrame(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
     // frame, where the nearest letter of the same look is often another
     // word's (the sweep of 2026-11-13: a sliding window's digits traded
     // places). align[command] is the kept entry, -1 for none.
-    std::vector<int> align(frame.n_commands, -1);
+    auto& align = g_scratch.align;
+    align.assign(frame.n_commands, -1);
     {
-        std::vector<U> cmd;
-        std::vector<Key> a;
-        for (U i = 0; i < frame.n_commands; ++i) {
-            const Command& c = frame.commands[i];
-            if (!IsDraw(c)) continue;
-            cmd.push_back(i);
-            a.push_back(cur[i].exact);
-        }
+      auto& cmd = g_scratch.align_cmd;
+      auto& a = g_scratch.align_a;
+      cmd.clear();
+      a.clear();
+      for (U i = 0; i < frame.n_commands; ++i) {
+        const Command& c = frame.commands[i];
+        if (!IsDraw(c)) continue;
+        cmd.push_back(i);
+        a.push_back(cur[i].exact);
+      }
         const std::size_t n = a.size(), m = g_entries.size();
         std::size_t pre = 0, suf = 0;
         while (pre < n && pre < m && a[pre] == g_entries[pre].exact) align[cmd[pre]] = static_cast<int>(pre), ++pre;
@@ -558,23 +681,23 @@ bool BuildFrame(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
             align[cmd[n - 1 - suf]] = static_cast<int>(m - 1 - suf), ++suf;
         const std::size_t N = n - pre - suf, M = m - pre - suf;
         if (N > 0 && M > 0 && N * M <= 8000000) {
-            static std::vector<unsigned short> t;
-            t.assign((N + 1) * (M + 1), 0);
-            const auto T = [&](std::size_t i, std::size_t j) -> unsigned short& { return t[i * (M + 1) + j]; };
-            // The table runs on the game's thread inside the frame's wait: past
-            // kOrderBudgetMs it is dropped, and the middle of the list pairs
-            // without an order, so the next frame is not made late.
-            constexpr double kOrderBudgetMs = 8.0;
-            const std::uint64_t start = bof3::os::Counter();
-            const std::uint64_t budget =
-                static_cast<std::uint64_t>(kOrderBudgetMs * static_cast<double>(bof3::os::CounterFrequency()) / 1000.0);
-            bool timed_out = false;
-            for (std::size_t i = N; i-- > 0 && !timed_out;) {
-                for (std::size_t j = M; j-- > 0;)
-                    T(i, j) = a[pre + i] == g_entries[pre + j].exact ? static_cast<unsigned short>(T(i + 1, j + 1) + 1)
-                                                                     : std::max(T(i + 1, j), T(i, j + 1));
-                if ((i & 15) == 0 && bof3::os::Counter() - start > budget) timed_out = true;
-            }
+          auto& t = g_scratch.align_t;
+          t.assign((N + 1) * (M + 1), 0);
+          const auto T = [&](std::size_t i, std::size_t j) -> unsigned short& { return t[i * (M + 1) + j]; };
+          // The table runs on the game's thread inside the frame's wait: past
+          // kOrderBudgetMs it is dropped, and the middle of the list pairs
+          // without an order, so the next frame is not made late.
+          constexpr double kOrderBudgetMs = 8.0;
+          const std::uint64_t start = bof3::os::Counter();
+          const std::uint64_t budget =
+              static_cast<std::uint64_t>(kOrderBudgetMs * static_cast<double>(bof3::os::CounterFrequency()) / 1000.0);
+          bool timed_out = false;
+          for (std::size_t i = N; i-- > 0 && !timed_out;) {
+            for (std::size_t j = M; j-- > 0;)
+              T(i, j) = a[pre + i] == g_entries[pre + j].exact ? static_cast<unsigned short>(T(i + 1, j + 1) + 1)
+                                                               : std::max(T(i + 1, j), T(i, j + 1));
+            if ((i & 15) == 0 && bof3::os::Counter() - start > budget) timed_out = true;
+          }
             if (timed_out) {
                 ++s.order_dropped;
                 static bool said;
@@ -751,14 +874,14 @@ bool BuildFrame(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
     // A kept item is no other draw's candidate: a quad that came into the
     // view has no pair, and goes by the corners it shares (rule 6).
     if (ItemRuleOn()) {
-        static std::vector<int> kept_of;   // item -> kept entry, -1 none
-        kept_of.assign(kept_of.size(), -1);
-        for (std::size_t k = 0; k < g_entries.size(); ++k) {
-            const U item = g_entries[k].item;
-            if (item == 0) continue;
-            if (item >= kept_of.size()) kept_of.resize(item + 1, -1);
-            kept_of[item] = static_cast<int>(k);
-        }
+      auto& kept_of = g_scratch.kept_of;  // item -> kept entry, -1 none
+      kept_of.assign(kept_of.size(), -1);
+      for (std::size_t k = 0; k < g_entries.size(); ++k) {
+        const U item = g_entries[k].item;
+        if (item == 0) continue;
+        if (item >= kept_of.size()) kept_of.resize(item + 1, -1);
+        kept_of[item] = static_cast<int>(k);
+      }
         for (U i = 0; i < frame.n_commands; ++i) {
             const Command& c = frame.commands[i];
             const DrawNote* note = IsDraw(c) ? NoteOf(i) : nullptr;
@@ -768,7 +891,7 @@ bool BuildFrame(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
             if (g_debug) bof3::Log("interp-dbg  ITEM cmd %u item %u", i, note->item);
             if (!Pair(i, e, true)) continue;
             done[i] = 2;
-            by_item[i] = true;
+            by_item[i] = 1;
             ++s.exact;
             ++s.by_item;
         }
@@ -790,7 +913,7 @@ bool BuildFrame(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
         // followers trail the leader by many frames, never by one, so a walk
         // does not meet both. A relabelled object's draws go to the look
         // rules, and its kept draw is a candidate for them.
-        static std::vector<U> relabelled;
+        auto& relabelled = g_scratch.relabelled;
         relabelled.clear();
         {
             constexpr float kSame = 0.5f;   // target px: a place the game gives again is the same float
@@ -813,7 +936,10 @@ bool BuildFrame(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
                               n.object, n.x, n.y, own->ax, own->ay);
             }
         }
-        auto is_relabelled = [](U object) { return std::find(relabelled.begin(), relabelled.end(), object) != relabelled.end(); };
+        auto is_relabelled = [](U object) {
+          return std::find(g_scratch.relabelled.begin(), g_scratch.relabelled.end(), object) !=
+                 g_scratch.relabelled.end();
+        };
         s.relabelled = static_cast<U>(relabelled.size());
         for (U i = 0; i < frame.n_commands; ++i) {
             const Command& c = frame.commands[i];
@@ -835,7 +961,7 @@ bool BuildFrame(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
                     for (U k = 0; k < c.count; ++k) o[k].x += dx * 0.5f, o[k].y += dy * 0.5f;
                 }
                 done[i] = 2;
-                by_gap[i] = true;
+                by_gap[i] = 1;
                 ++s.exact;
                 ++s.by_ident;
                 break;
@@ -844,11 +970,8 @@ bool BuildFrame(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
         for (Entry& e : g_entries)
             if (e.object != 0 && !is_relabelled(e.object)) e.used = true;
     }
-    struct Last {
-        const void* surface;
-        float dx, dy;
-    };
-    std::vector<Last> last;   // a frame binds tens of surfaces: a linear search
+    auto& last = g_scratch.last;  // a frame binds tens of surfaces: a linear search
+    last.clear();
     for (U i = 0; i < frame.n_commands; ++i) {
         const Command& c = frame.commands[i];
         if (!IsDraw(c)) continue;
@@ -987,7 +1110,7 @@ bool BuildFrame(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
             // ground or the sea, which must not take a carried motion for one
             // to agree with.
             done[i] = 2;
-            by_gap[i] = true;
+            by_gap[i] = 1;
             ++s.loose;
             ++s.by_gap;
         } else if (any) {
@@ -1011,11 +1134,8 @@ bool BuildFrame(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
     // beside draws that moved half a step, it opened a gap one picture in two
     // (the owner, 2026-11-13: a chequered look at the edges).
     constexpr int kReach = 48;
-    struct Follow {
-        U i;
-        float dx, dy;
-    };
-    std::vector<Follow> follow;
+    auto& follow = g_scratch.follow;
+    follow.clear();
     const int n = static_cast<int>(frame.n_commands);
     for (int i = 0; i < n; ++i) {
         const Command& c = frame.commands[i];
@@ -1074,15 +1194,18 @@ bool BuildFrame(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
     // picture's (the median over the paired draws with no name): a figure's
     // motion against what the game says it was, with rule 0 on or off.
     if (g_figures && !g_notes.empty()) {
-        std::vector<float> gx, gy;
-        for (U i = 0; i < frame.n_commands; ++i)
-            if (done[i] == 2 && (!NoteOf(i) || NoteOf(i)->object == 0)) gx.push_back(half_dx[i]), gy.push_back(half_dy[i]);
-        float mx = 0, my = 0;
-        if (!gx.empty()) {
-            std::nth_element(gx.begin(), gx.begin() + gx.size() / 2, gx.end());
-            std::nth_element(gy.begin(), gy.begin() + gy.size() / 2, gy.end());
-            mx = gx[gx.size() / 2], my = gy[gy.size() / 2];
-        }
+      auto& gx = g_scratch.gx;
+      auto& gy = g_scratch.gy;
+      gx.clear();
+      gy.clear();
+      for (U i = 0; i < frame.n_commands; ++i)
+        if (done[i] == 2 && (!NoteOf(i) || NoteOf(i)->object == 0)) gx.push_back(half_dx[i]), gy.push_back(half_dy[i]);
+      float mx = 0, my = 0;
+      if (!gx.empty()) {
+        std::nth_element(gx.begin(), gx.begin() + gx.size() / 2, gx.end());
+        std::nth_element(gy.begin(), gy.begin() + gy.size() / 2, gy.end());
+        mx = gx[gx.size() / 2], my = gy[gy.size() / 2];
+      }
         for (const DrawNote& n : g_notes) {
             if (n.index >= frame.n_commands || n.object == 0) continue;
             int kept = 0;
@@ -1099,12 +1222,10 @@ bool BuildFrame(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
     // wrong somewhere, and halfway shows holes or scrambled letters (the
     // sweep of 2026-11-13: a spell's sphere, the desert floor, a dragon's
     // breath). Such a run of the list is shown where the frame has it, whole.
-    struct Run {
-        U n, breaks, soft;
-        bool parted, letters;
-    };
-    std::vector<Run> runs;
-    std::vector<U> run_of(frame.n_commands, 0);
+    auto& runs = g_scratch.runs;
+    auto& run_of = g_scratch.run_of;
+    runs.clear();
+    run_of.assign(frame.n_commands, 0);
     {
         const void* surface = nullptr;
         bool blend = false, open = false;

@@ -106,6 +106,28 @@ struct GpuTexture {
     ID3D11ShaderResourceView* stp_srv;
 };
 
+GpuTexture g_gpu_pool[kMaxSurfaces];
+U g_gpu_free[kMaxSurfaces];
+U g_gpu_free_top;
+U g_gpu_next;
+
+GpuTexture* AllocGpu() {
+  GpuTexture* g = nullptr;
+  if (g_gpu_free_top > 0) g = &g_gpu_pool[g_gpu_free[--g_gpu_free_top]];
+  else if (g_gpu_next < kMaxSurfaces) g = &g_gpu_pool[g_gpu_next++];
+  else bof3::Fatal("render: more than %u GPU textures", kMaxSurfaces);
+  *g = {};
+  return g;
+}
+
+void ReturnGpu(GpuTexture* g) {
+  *g = {};
+  g_gpu_free[g_gpu_free_top++] = static_cast<U>(g - g_gpu_pool);
+}
+
+ID3D11Texture2D* g_staging;
+U g_staging_w, g_staging_h, g_staging_format;
+
 // DIV-0125 (fb_grab.h): a frame-buffer grab's texture, at the scale it
 // was grabbed. Kept across frames: VRAM keeps a moved picture until it is
 // written over, and the shim's registry says when that is.
@@ -524,35 +546,39 @@ void PutConstants(ID3D11Buffer* buffer, const void* data, U bytes) {
 
 // --- textures ------------------------------------------------------------------------------
 
+void FreeGpu(Surface* s) {
+  auto* g = static_cast<GpuTexture*>(s->gpu);
+  Release(g->stp_srv);
+  Release(g->stp);
+  Release(g->srv);
+  Release(g->texture);
+  ReturnGpu(g);
+  s->gpu = nullptr;
+}
+
 GpuTexture* GpuOf(Surface* s) {
     auto* g = static_cast<GpuTexture*>(s->gpu);
     if (g && (g->width != s->width || g->height != s->height)) {
-        Release(g->stp_srv);
-        Release(g->stp);
-        Release(g->srv);
-        Release(g->texture);
-        std::free(g);
-        g = nullptr;
-        s->gpu = nullptr;
+      FreeGpu(s);
+      g = nullptr;
     }
     if (!g) {
-        g = static_cast<GpuTexture*>(std::calloc(1, sizeof(GpuTexture)));
-        if (!g) bof3::Fatal("render: out of memory for a texture");
-        D3D11_TEXTURE2D_DESC d = {};
-        d.Width = s->width;
-        d.Height = s->height;
-        d.MipLevels = 1;
-        d.ArraySize = 1;
-        d.Format = DXGI_FORMAT_B8G8R8A8_UNORM;
-        d.SampleDesc.Count = 1;
-        d.Usage = D3D11_USAGE_DEFAULT;
-        d.BindFlags = D3D11_BIND_SHADER_RESOURCE;
-        Check(g_device->CreateTexture2D(&d, nullptr, &g->texture), "CreateTexture2D");
-        Check(g_device->CreateShaderResourceView(g->texture, nullptr, &g->srv), "CreateShaderResourceView");
-        g->width = s->width;
-        g->height = s->height;
-        s->gpu = g;
-        s->dirty = true;
+      g = AllocGpu();
+      D3D11_TEXTURE2D_DESC d = {};
+      d.Width = s->width;
+      d.Height = s->height;
+      d.MipLevels = 1;
+      d.ArraySize = 1;
+      d.Format = DXGI_FORMAT_B8G8R8A8_UNORM;
+      d.SampleDesc.Count = 1;
+      d.Usage = D3D11_USAGE_DEFAULT;
+      d.BindFlags = D3D11_BIND_SHADER_RESOURCE;
+      Check(g_device->CreateTexture2D(&d, nullptr, &g->texture), "CreateTexture2D");
+      Check(g_device->CreateShaderResourceView(g->texture, nullptr, &g->srv), "CreateShaderResourceView");
+      g->width = s->width;
+      g->height = s->height;
+      s->gpu = g;
+      s->dirty = true;
     }
     return g;
 }
@@ -1309,25 +1335,30 @@ namespace {
 bool SaveTexture(ID3D11Texture2D* texture, const std::filesystem::path& path) {
     D3D11_TEXTURE2D_DESC d = {};
     texture->GetDesc(&d);
-    d.Usage = D3D11_USAGE_STAGING;
-    d.BindFlags = 0;
-    d.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
-    d.MiscFlags = 0;
-    ID3D11Texture2D* staging = nullptr;
-    if (FAILED(g_device->CreateTexture2D(&d, nullptr, &staging))) {
+    if (!g_staging || g_staging_w != d.Width || g_staging_h != d.Height ||
+        g_staging_format != static_cast<U>(d.Format)) {
+      Release(g_staging);
+      g_staging_w = g_staging_h = g_staging_format = 0;
+      d.Usage = D3D11_USAGE_STAGING;
+      d.BindFlags = 0;
+      d.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
+      d.MiscFlags = 0;
+      if (FAILED(g_device->CreateTexture2D(&d, nullptr, &g_staging))) {
         bof3::Log("render: SaveFrame: no staging texture");
         return false;
+      }
+      g_staging_w = d.Width;
+      g_staging_h = d.Height;
+      g_staging_format = static_cast<U>(d.Format);
     }
-    g_ctx->CopyResource(staging, texture);
+    g_ctx->CopyResource(g_staging, texture);
     D3D11_MAPPED_SUBRESOURCE m = {};
-    if (FAILED(g_ctx->Map(staging, 0, D3D11_MAP_READ, 0, &m))) {
-        staging->Release();
-        bof3::Log("render: SaveFrame: Map failed");
-        return false;
+    if (FAILED(g_ctx->Map(g_staging, 0, D3D11_MAP_READ, 0, &m))) {
+      bof3::Log("render: SaveFrame: Map failed");
+      return false;
     }
     const bool ok = WriteBmp(path, static_cast<const unsigned char*>(m.pData), d.Width, d.Height, m.RowPitch);
-    g_ctx->Unmap(staging, 0);
-    staging->Release();
+    g_ctx->Unmap(g_staging, 0);
     return ok;
 }
 
@@ -1467,18 +1498,8 @@ bool SaveFrame(const wchar_t* path) {
 void SweepReleased() {
     U n;
     Surface* const* all = AllSurfaces(&n);
-    for (U i = 0; i < n; ++i) {
-        Surface* s = all[i];
-        if (s->refs == 0 && s->gpu) {
-            auto* g = static_cast<GpuTexture*>(s->gpu);
-            Release(g->stp_srv);
-            Release(g->stp);
-            Release(g->srv);
-            Release(g->texture);
-            std::free(g);
-            s->gpu = nullptr;
-        }
-    }
+    for (U i = 0; i < n; ++i)
+      if (all[i]->refs == 0 && all[i]->gpu) FreeGpu(all[i]);
 }
 
 U TargetWidth() { return g_target_w; }

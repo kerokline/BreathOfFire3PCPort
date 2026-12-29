@@ -6,6 +6,8 @@
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
+#include <new>
+#include <vector>
 
 #include "hook/log.h"
 #include "os/clock.h"
@@ -238,30 +240,52 @@ bool WriteBmp(const std::filesystem::path& path, const unsigned char* bgra, U w,
     // 54 = the 14-byte file header and the 40-byte BITMAPINFOHEADER; rows pad
     // to 4 bytes; 2835 pixels a metre is 72 DPI.
     const U row = (w * 3 + 3) & ~3u;
-    const U size = 54 + row * h;
-    auto* out = static_cast<unsigned char*>(std::calloc(1, size));
-    if (!out) return false;
-    unsigned char* p = out;
+    const U data_size = row * h;
+    const U size = 54 + data_size;
+    unsigned char header[54] = {};
+    unsigned char* p = header;
     auto put16 = [&](U v) { *p++ = static_cast<unsigned char>(v); *p++ = static_cast<unsigned char>(v >> 8); };
     auto put32 = [&](U v) { put16(v & 0xFFFF); put16(v >> 16); };
     *p++ = 'B'; *p++ = 'M';
     put32(size); put32(0); put32(54);
-    put32(40); put32(w); put32(h); put16(1); put16(24); put32(0); put32(row * h); put32(2835); put32(2835); put32(0); put32(0);
+    put32(40);
+    put32(w);
+    put32(h);
+    put16(1);
+    put16(24);
+    put32(0);
+    put32(data_size);
+    put32(2835);
+    put32(2835);
+    put32(0);
+    put32(0);
+    static thread_local std::vector<unsigned char> row_buf;
+    try {
+      if (row_buf.size() < row) row_buf.resize(row);
+    } catch (const std::bad_alloc&) {
+      return false;
+    }
+    // Zero only the 0..3 trailing pad bytes; BGR writes overwrite 0 .. w*3-1.
+    for (U i = w * 3; i < row; ++i) row_buf[i] = 0;
+    std::ofstream f(path, std::ios::binary | std::ios::trunc);
+    if (!f) {
+      bof3::Log("render: SaveFrame: cannot write the file");
+      return false;
+    }
+    f.write(reinterpret_cast<const char*>(header), 54);
+    unsigned char* dst = row_buf.data();
     for (U y = 0; y < h; ++y) {
         const unsigned char* src = bgra + (h - 1 - y) * pitch;
-        unsigned char* dst = out + 54 + y * row;
         for (U x = 0; x < w; ++x) {   // B8G8R8A8 -> B G R
             dst[x * 3] = src[x * 4];
             dst[x * 3 + 1] = src[x * 4 + 1];
             dst[x * 3 + 2] = src[x * 4 + 2];
         }
+        f.write(reinterpret_cast<const char*>(dst), static_cast<std::streamsize>(row));
     }
-    std::ofstream f(path, std::ios::binary | std::ios::trunc);
-    f.write(reinterpret_cast<const char*>(out), static_cast<std::streamsize>(size));
     f.close();   // the flush is part of the write: a close that fails is a frame not saved
     const bool ok = !f.fail();
     if (!ok) bof3::Log("render: SaveFrame: cannot write the file");
-    std::free(out);
     return ok;
 }
 

@@ -46,6 +46,7 @@
 #include <filesystem>
 #include <fstream>
 #include <mutex>
+#include <span>
 #include <string>
 #include <vector>
 
@@ -82,6 +83,8 @@ bool g_have_windowed = false;
 
 std::mutex g_queue_lock;        // SDL may queue from another thread; the window's events come from ours
 std::vector<Event> g_queue;
+std::vector<Event> g_queue_drain;  // swapped with g_queue in TakeQueue() so both keep capacity
+std::vector<MovieEvent> g_movie_events;
 
 // ---- the placement file (DIV-0042) ------------------------------------------
 
@@ -593,12 +596,14 @@ void* Create(bool borderless) {
 namespace {
 
 // SDL pumped and what the watch queued taken, in order.
-std::vector<Event> TakeQueue() {
-    pump_stack::On([] { SDL_PumpEvents(); });   // D444: the window messages' depth is not the loop's room's
-    std::vector<Event> got;
+std::span<const Event> TakeQueue() {
+  pump_stack::On([] { SDL_PumpEvents(); });  // D444: the window messages' depth is not the loop's room's
+  g_queue_drain.clear();
+  {
     std::lock_guard<std::mutex> lock(g_queue_lock);
-    got.swap(g_queue);
-    return got;
+    g_queue_drain.swap(g_queue);
+  }
+  return g_queue_drain;
 }
 
 // What the watch took stays in SDL's queue for no one: dropped, so that it
@@ -665,10 +670,10 @@ bool Pump() {
             render::RequestScale(DisplaySetup_ScaleForClient(cw, ch));
     }
     if (!g_on) return win32::Pump();
-    std::vector<Event> got = TakeQueue();
+    const std::span<const Event> got = TakeQueue();
     if (g_movie_activation >= 0) {
-        got.insert(got.begin(), Event{Got::Activate, g_movie_activation, 0});
-        g_movie_activation = -1;
+      WinGame_Activate(g_movie_activation != 0);
+      g_movie_activation = -1;
     }
     bool quit = false;
     for (const Event& e : got) {
@@ -775,36 +780,47 @@ void Destroy() {
 
 // ---- the movie's events (fmv_play.cpp, R6m) ----------------------------------
 
-std::vector<MovieEvent> TakeForMovie() {
-    if (!g_on) bof3::Fatal("game_window: TakeForMovie on the Win32 path, where the movie's own procedure takes its messages");
-    const std::vector<Event> got = TakeQueue();
-    std::vector<MovieEvent> out;
-    if (g_closed) out.push_back({MovieGot::Close, 0});
-    bool quit = false;
-    for (const Event& e : got) {
-        switch (e.what) {
-        case Got::Key: out.push_back({MovieGot::Key, e.a}); break;
-        case Got::Click: out.push_back({MovieGot::Click, 0}); break;
-        case Got::Activate:
-            out.push_back({MovieGot::Activate, e.a});
-            g_movie_activation = e.a != 0 ? 1 : 0;   // the game's too, at Pump
-            break;
-        case Got::Exposed: out.push_back({MovieGot::Repaint, 0}); break;
-        case Got::Moved: Moved(e); break;
-        case Got::Sized: Sized(e); break;
-        case Got::Close:
-            Close();
-            out.push_back({MovieGot::Close, 0});
-            break;
-        case Got::Quit:
-            out.push_back({MovieGot::Quit, 0});
-            quit = true;
-            break;
-        }
+std::span<const MovieEvent> TakeForMovie() {
+  if (!g_on)
+    bof3::Fatal("game_window: TakeForMovie on the Win32 path, where the movie's own procedure takes its messages");
+  const std::span<const Event> got = TakeQueue();
+  g_movie_events.clear();
+  if (g_closed) g_movie_events.push_back({MovieGot::Close, 0});
+  bool quit = false;
+  for (const Event& e : got) {
+    switch (e.what) {
+      case Got::Key:
+        g_movie_events.push_back({MovieGot::Key, e.a});
+        break;
+      case Got::Click:
+        g_movie_events.push_back({MovieGot::Click, 0});
+        break;
+      case Got::Activate:
+        g_movie_events.push_back({MovieGot::Activate, e.a});
+        g_movie_activation = e.a != 0 ? 1 : 0;  // the game's too, at Pump
+        break;
+      case Got::Exposed:
+        g_movie_events.push_back({MovieGot::Repaint, 0});
+        break;
+      case Got::Moved:
+        Moved(e);
+        break;
+      case Got::Sized:
+        Sized(e);
+        break;
+      case Got::Close:
+        Close();
+        g_movie_events.push_back({MovieGot::Close, 0});
+        break;
+      case Got::Quit:
+        g_movie_events.push_back({MovieGot::Quit, 0});
+        quit = true;
+        break;
     }
-    if (quit) Post({Got::Quit, 0, 0});   // for WinMain's loop, as the movie's pump put WM_QUIT back
-    FlushSdl();
-    return out;
+  }
+  if (quit) Post({Got::Quit, 0, 0});  // for WinMain's loop, as the movie's pump put WM_QUIT back
+  FlushSdl();
+  return g_movie_events;
 }
 
 }  // namespace game_window

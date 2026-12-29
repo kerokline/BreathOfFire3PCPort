@@ -6,6 +6,7 @@
 
 #include "common/home.h"
 #include "launcher/ui/ui.h"
+#include "os/clock.h"
 #include "os/file.h"
 #include "os/text.h"
 
@@ -21,19 +22,29 @@ constexpr int kAskCache = 1;   // this page's question to the folder picker
 // (\base\bgm\bank\ + a 15-character bank name + .DAT), counted as the DLL
 // counts it - in the UTF-8 bytes it receives.
 const char* CacheNote(const Pages& p) {
-    std::wstring w = bof3::os::ToWide(p.cache.c_str());
-    const std::size_t b = w.find_first_not_of(L" \t"), e = w.find_last_not_of(L" \t");
-    w = b == std::wstring::npos ? std::wstring() : w.substr(b, e - b + 1);   // ConfigLoad trims
-    if (w.empty())
-        return HomeCacheDefault().empty() ? "No cache folder: the game plays the PC MP3 music."
-                                          : "Empty: the game uses the cache\\ folder of this install.";
-    while (w.size() > 1 && (w.back() == L'\\' || w.back() == L'/')) w.pop_back();
-    const std::string a = ConfigToUtf8(w);
-    if (!bof3::os::IsDirectory(w.c_str())) return "This is not a folder. The game cannot start.";
-    if (a.size() > 259 - (sizeof "\\base\\bgm\\bank\\" - 1 + 15 + sizeof ".DAT" - 1))
-        return "The path is too long (more than 226 bytes as UTF-8). The game cannot start.";
-    return bof3::os::IsDirectory((w + L"/base/bgm").c_str()) ? "Has base\\bgm: the game plays the disc music."
-                                                              : "No base\\bgm: the game plays the PC MP3 music.";
+  static std::string cached_cache;
+  static unsigned cached_stamp = 0;
+  static std::uint64_t cached_at = 0;
+  static const char* cached_note = nullptr;
+  const std::uint64_t now = bof3::os::TickMs64();
+  if (cached_note && p.cache == cached_cache && p.stamp == cached_stamp && now - cached_at < 1000) return cached_note;
+  cached_cache = p.cache;
+  cached_stamp = p.stamp;
+  cached_at = now;
+  std::wstring w = bof3::os::ToWide(p.cache.c_str());
+  const std::size_t b = w.find_first_not_of(L" \t"), e = w.find_last_not_of(L" \t");
+  w = b == std::wstring::npos ? std::wstring() : w.substr(b, e - b + 1);  // ConfigLoad trims
+  if (w.empty())
+    return cached_note = HomeCacheDefault().empty() ? "No cache folder: the game plays the PC MP3 music."
+                                                    : "Empty: the game uses the cache\\ folder of this install.";
+  while (w.size() > 1 && (w.back() == L'\\' || w.back() == L'/')) w.pop_back();
+  const std::string a = ConfigToUtf8(w);
+  if (!bof3::os::IsDirectory(w.c_str())) return cached_note = "This is not a folder. The game cannot start.";
+  if (a.size() > 259 - (sizeof "\\base\\bgm\\bank\\" - 1 + 15 + sizeof ".DAT" - 1))
+    return cached_note = "The path is too long (more than 226 bytes as UTF-8). The game cannot start.";
+  return cached_note = bof3::os::IsDirectory((w + L"/base/bgm").c_str())
+                           ? "Has base\\bgm: the game plays the disc music."
+                           : "No base\\bgm: the game plays the PC MP3 music.";
 }
 
 }  // namespace

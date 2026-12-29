@@ -72,7 +72,8 @@ struct Boxes {
     int row = 0, slot = 0;   // a binding page's row and slot, or the Function keys page's action (row)
     bool key_cell = true;
     std::string what, prompt, focus;
-    // The red cells (FnRedRefresh), made each frame.
+    // The red cells (FnRedRefresh), recomputed only when bindings change.
+    bool red_dirty = true;
     bool red_key[input::kActionCount][2] = {}, red_pad[input::kActionCount][2] = {};
     bool red_fk[input::kFnActionCount] = {}, red_fp[input::kFnActionCount] = {};
 };
@@ -166,6 +167,11 @@ void RedRefresh() {
         b.red_fk[a] = red.fn_key[a];
         b.red_fp[a] = red.fn_pad[a];
     }
+    b.red_dirty = false;
+}
+
+void EnsureRed() {
+  if (g_boxes.red_dirty) RedRefresh();
 }
 
 #if defined(__APPLE__)
@@ -239,7 +245,7 @@ void FnRow(Pages& p, int a, float y, const char* why) {
 // Bindings box (`rows` of them, 17 dialog units apart from y 27).
 void BindingRows(Pages& p, int first, int last, float box_h) {
     Boxes& b = g_boxes;
-    RedRefresh();
+    EnsureRed();
     GroupBegin("Bindings", 0, 0, Dx(346), Dy(box_h));
     Place(Dx(49), Dy(13));
     Label("Keyboard");
@@ -301,6 +307,7 @@ void GameInto(bool key, int value) {
 void Done(Pages& p) {
     Boxes& b = g_boxes;
     (b.asker == Asker::kFn ? b.fk_touched : b.cells_touched) = true;
+    b.red_dirty = true;
     b.asker = Asker::kNone;
     p.capture_open = false;
     CaptureEnd();
@@ -351,6 +358,7 @@ void ControlsPage2(Pages& p) {
         b.cells = CellsFrom(input::Bindings::Defaults());
         b.layout_box = static_cast<int>(b.cells.layout);
         b.cells_touched = true;
+        b.red_dirty = true;
     }
     Place(Dx(7), Dy(155));
     Size(Dx(340));
@@ -361,7 +369,7 @@ void ControlsPage2(Pages& p) {
 // Function keys: one row an action (FnPopulate, FnRefresh).
 void FnKeysPage(Pages& p) {
     Boxes& b = g_boxes;
-    RedRefresh();
+    EnsureRed();
     GroupBegin("Function keys", 0, 0, Dx(346), Dy(153));
     Place(Dx(150), Dy(11));
     Label("Keyboard");
@@ -387,12 +395,13 @@ void FnKeysPage(Pages& p) {
             b.fk.pad[a] = to.pad[a];
         }
         b.fk_touched = true;
+        b.red_dirty = true;
     }
 }
 
 void CheatKeyRow(Pages& p, int action, float y, const char* why) {
-    RedRefresh();
-    FnRow(p, action, y, why);
+  EnsureRed();
+  FnRow(p, action, y, why);
 }
 
 bool CheatKeySet(int action) { return g_boxes.fk.key[action] >= 0 || g_boxes.fk.pad[action] >= 0; }
@@ -401,6 +410,7 @@ void CheatKeysClear() {
     Boxes& b = g_boxes;
     for (int a = input::kFnKeysPageCount; a < input::kFnActionCount; ++a) b.fk.key[a] = b.fk.pad[a] = -1;
     b.fk_touched = true;
+    b.red_dirty = true;
 }
 
 // The capture (CaptureProc), in a box the size of the Win32 window.

@@ -1191,15 +1191,13 @@ void PreparedThread(void*) {
     }
 }
 
-// The thread holds no job from here on, and its synth is given back.
+// The thread holds no job from here on; its synth is kept for reuse (freed by SpareFree).
 void PreparedDrop() {
     Prepared& p = g_prepared;
     if (!p.live) return;
     p.cancel.store(true);
     if (p.thread) bof3::os::EventWait(p.done, bof3::os::kWaitForever);
     p.cancel.store(false);
-    delete p.synth;
-    p.synth = nullptr;
     p.live = false;
 }
 }  // namespace
@@ -1207,6 +1205,8 @@ void PreparedDrop() {
 namespace {
 void SpareFree() {
     PreparedDrop();
+    delete g_prepared.synth;
+    g_prepared.synth = nullptr;
     g_prepared.song = psx::Song{};
     g_prepared.bank = psx::Bank{};
     std::vector<std::uint8_t>().swap(g_prepared.file);
@@ -1339,8 +1339,7 @@ void Prepare(unsigned track, std::uint32_t sample, std::uint32_t heard, bool now
         PrepareMade(track, sample, heard, now);
     } catch (const std::bad_alloc&) {
         // thrown before `live` is set and before the thread is given the job
-        delete g_prepared.synth;
-        g_prepared.synth = nullptr;
+        g_prepared.live = false;
         bof3::memory_refused::Say("the synth of a song's resume; the resume replays the song instead");
     }
 }
@@ -1360,7 +1359,8 @@ void PrepareMade(unsigned track, std::uint32_t sample, std::uint32_t heard, bool
                 from = &k;
         if (from) {
             const std::uint64_t t0 = bof3::os::Counter();
-            p.synth = new psx::MusicSynth(*from->synth);
+            if (!p.synth) p.synth = new psx::MusicSynth;
+            *p.synth = *from->synth;
             // Rendered, not skipped: the reverb's memory goes on from the copy's.
             static std::int16_t unheard[2 * kPiece];   // static: a task's slice is 16 KB (known-defects D444)
             std::uint32_t left = heard - from->ring_samples;
@@ -1372,8 +1372,6 @@ void PrepareMade(unsigned track, std::uint32_t sample, std::uint32_t heard, bool
             if (p.synth->Ended()) {
                 // A once-only song asked past its end: nothing made ahead, FastForward runs it out and
                 // Music_Start starts it from the top, as before D447 (the copy rendered is not that synth).
-                delete p.synth;
-                p.synth = nullptr;
                 return;
             }
             const std::uint8_t* const bytes = static_cast<const std::uint8_t*>(g_s.song_file);
@@ -1403,7 +1401,8 @@ void PrepareMade(unsigned track, std::uint32_t sample, std::uint32_t heard, bool
         if (p.go && p.done) p.thread = bof3::os::StartThread(PreparedThread, nullptr);
         if (!p.thread) return;   // no thread: the resume is FastForward's on the game's, as it was
     }
-    p.synth = new psx::MusicSynth;
+    if (!p.synth) p.synth = new psx::MusicSynth;
+    else p.synth->Reset();
     p.song = *g_s.song;
     p.bank = *g_s.bank;
     const std::uint8_t* const bytes = static_cast<const std::uint8_t*>(g_s.song_file);
@@ -1438,11 +1437,9 @@ bool FastForward(std::uint32_t frames) {
             return FastForward(frames);   // nothing is live now: the replay below
         }
         // The seam's synth holds only Begin's Play of this song, nothing heard
-        // (the last song's notes ran out in it, or are the tail's).
-        delete g_s.synth;
-        g_s.synth = p.synth;
+        // (the last song's notes ran out in it, or are the tail's); swap to keep both allocated.
+        std::swap(g_s.synth, p.synth);
         g_s.synth_bank = p.bank_path;
-        p.synth = nullptr;
         p.live = false;
         ++g_prepared_taken;
         bof3::Log("D447        track %03u's resume at sample %u was made ahead: %.1f ms %s, %.1f ms waited for here",

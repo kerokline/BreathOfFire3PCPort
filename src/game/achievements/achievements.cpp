@@ -846,11 +846,12 @@ void Achievements_Quickloaded() {
 
 void Achievements_ChapterStarts(unsigned chapter) {
     if (!g_on || chapter == static_cast<unsigned>(kDemoChapter)) return;
-    const std::string name = Numbered("chapter", chapter);
+    char name[32];
+    std::snprintf(name, sizeof name, "chapter_%u", chapter);
     for (const Watch& w : g_watch)
         if (w.test == Test::Chapter && w.name == name) {
-            Event(name.c_str());
-            return;
+          Event(name);
+          return;
         }
     Fatal("achievements: chapter %u starts, and events.inc has no name for it", chapter);
 }
