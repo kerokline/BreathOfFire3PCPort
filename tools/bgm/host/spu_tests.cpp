@@ -4,6 +4,7 @@
 // the model against it. docs/spu-model.md says what each test establishes.
 #include "audio/spu.h"
 
+#include <chrono>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -12,6 +13,7 @@
 #include <vector>
 
 #include "abort_check.h"
+#include "common/simd.h"
 
 namespace {
 
@@ -790,10 +792,79 @@ void TestAborts() {
     CHECK(!Aborts([] { Spu s; s.SetControl(0xC000); std::int16_t o[2]; s.Render(o, 1); }));
 }
 
+// spu_tests --bench: the time 20 seconds of 16 voices with reverb take, and the
+// FNV-1a of what was rendered, which a change for speed must leave as it was.
+int RunBench() {
+    constexpr int kTotalFrames = 882000;   // 20 s at 44,100 Hz
+    constexpr int kChunkFrames = 735;      // 1/60 s per chunk (1,200 chunks)
+    constexpr int kActiveVoices = 16;
+
+    auto s = NewSpu();
+    s->SetControl(0xC080);   // enabled, unmuted, reverb write enabled
+    s->SetMainVolumeLeft(0x2800);
+    s->SetMainVolumeRight(0x2800);
+    s->ApplyReverbPreset(psx::kSpuReverbPresets[0]);   // Room
+    s->SetReverbOutputVolume(0x2000, 0x2000);
+    s->SetReverbMode((1u << kActiveVoices) - 1u);
+
+    std::uint32_t seed = 0x12345678u;
+    auto next_u32 = [&seed]() {
+        seed = seed * 1664525u + 1013904223u;
+        return seed;
+    };
+
+    for (int v = 0; v < kActiveVoices; ++v) {
+        const std::uint32_t base = 0x1000u + static_cast<std::uint32_t>(v) * 0x80u;
+        for (int blk_idx = 0; blk_idx < 8; ++blk_idx) {
+            int nibs[28];
+            for (int j = 0; j < 28; ++j) {
+                nibs[j] = static_cast<int>((next_u32() >> 24) & 0x0Fu);
+            }
+            const int filter = (v + blk_idx) % 5;
+            const int range = 7 + ((v + blk_idx) % 3);   // modest amplitude to avoid clipping
+            const int flags = (blk_idx == 0 ? 0x04 : 0) | (blk_idx == 7 ? 0x03 : 0);
+            Put(*s, base + static_cast<std::uint32_t>(blk_idx * 16), MakeBlock(filter, range, flags, nibs));
+        }
+        s->SetVoiceStartAddress(v, static_cast<std::uint16_t>(base / 8));
+        s->SetVoicePitch(v, static_cast<std::uint16_t>(0x0800 + v * 0x0120));
+        const std::uint16_t attack_shift = static_cast<std::uint16_t>((v % 5) * 2);
+        const std::uint16_t decay_shift = static_cast<std::uint16_t>(2 + (v % 8));
+        const std::uint16_t sustain_level = static_cast<std::uint16_t>(0x08 + (v % 8));
+        s->SetVoiceAdsr1(v, static_cast<std::uint16_t>((attack_shift << 10) | (decay_shift << 4) | sustain_level));
+        s->SetVoiceAdsr2(v, 0x1F00);   // slow linear sustain hold
+        const std::uint16_t pan_l = static_cast<std::uint16_t>(0x0C00 + v * 0x00C0);
+        const std::uint16_t pan_r = static_cast<std::uint16_t>(0x1800 - v * 0x00C0);
+        s->SetVoiceVolumeLeft(v, pan_l);
+        s->SetVoiceVolumeRight(v, pan_r);
+    }
+
+    s->KeyOn((1u << kActiveVoices) - 1u);
+
+    std::vector<std::int16_t> pcm(static_cast<std::size_t>(2 * kTotalFrames));
+    const auto t0 = std::chrono::steady_clock::now();
+    for (int done = 0; done < kTotalFrames; done += kChunkFrames) {
+        const int n = (kTotalFrames - done) < kChunkFrames ? (kTotalFrames - done) : kChunkFrames;
+        s->Render(pcm.data() + 2 * done, n);
+    }
+    const auto t1 = std::chrono::steady_clock::now();
+    std::uint32_t fnv = 2166136261u;
+    for (std::int16_t sample : pcm) {
+        fnv = (fnv ^ static_cast<std::uint16_t>(sample)) * 16777619u;
+    }
+    const double ms = std::chrono::duration<double, std::milli>(t1 - t0).count();
+    const double ns_per_frame = (ms * 1.0e6) / static_cast<double>(kTotalFrames);
+    const double realtime = 20000.0 / (ms > 0.0 ? ms : 1.0e-9);
+    std::printf("simd: host=%s\n", bof3::simd::IsaName(bof3::simd::HostIsa()));
+    std::printf("spu_bench: %.2f ms, %.1f ns/frame, %.1fx realtime, fnv1a=0x%08X\n",
+                ms, ns_per_frame, realtime, fnv);
+    return 0;
+}
+
 } // namespace
 
 int main(int argc, char** argv) {
     abort_check::ChildMode(argc, argv);
+    if (argc > 1 && std::strcmp(argv[1], "--bench") == 0) return RunBench();
     struct {
         const char* name;
         void (*fn)();
