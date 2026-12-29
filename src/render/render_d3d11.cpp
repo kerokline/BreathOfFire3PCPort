@@ -522,16 +522,22 @@ void PutConstants(ID3D11Buffer* buffer, const void* data, U bytes) {
 
 // --- textures ------------------------------------------------------------------------------
 
+void FreeGpu(Surface* s) {
+    auto* g = static_cast<GpuTexture*>(s->gpu);
+    Release(g->stp_srv);
+    Release(g->stp);
+    Release(g->srv);
+    Release(g->texture);
+    std::free(g);
+    s->gpu = nullptr;
+    s->gpu_serial = 0;
+}
+
 GpuTexture* GpuOf(Surface* s) {
     auto* g = static_cast<GpuTexture*>(s->gpu);
     if (g && (g->width != s->width || g->height != s->height)) {
-        Release(g->stp_srv);
-        Release(g->stp);
-        Release(g->srv);
-        Release(g->texture);
-        std::free(g);
+        FreeGpu(s);
         g = nullptr;
-        s->gpu = nullptr;
     }
     if (!g) {
         g = static_cast<GpuTexture*>(std::calloc(1, sizeof(GpuTexture)));
@@ -550,6 +556,7 @@ GpuTexture* GpuOf(Surface* s) {
         g->width = s->width;
         g->height = s->height;
         s->gpu = g;
+        s->gpu_serial = 0;
         s->dirty = true;
     }
     return g;
@@ -582,15 +589,21 @@ GpuTexture* Bind(TexVersion* version) {
     if (!s->pixels && !version->pixels) bof3::Fatal("render: a draw uses a released surface with no snapshot");
     GpuTexture* g = GpuOf(s);
     if (version->pixels) {
-        // A snapshot: what the surface held when the draw was recorded.
-        const Converted c = Convert(s, version->pixels, version->has_color_key, version->color_key);
-        g_ctx->UpdateSubresource(g->texture, 0, nullptr, c.bgra, s->width * 4, 0);
-        PutStp(g, s, c.stp);
+        // A snapshot: what the surface held when the draw was recorded. Not
+        // converted and sent again while the texture still holds it
+        // (gpu_serial).
+        if (s->gpu_serial != version->serial) {
+            const Converted c = Convert(s, version->pixels, version->has_color_key, version->color_key);
+            g_ctx->UpdateSubresource(g->texture, 0, nullptr, c.bgra, s->width * 4, 0);
+            PutStp(g, s, c.stp);
+            s->gpu_serial = version->serial;
+        }
         s->dirty = s->pixels != nullptr;   // the live pixels come next, if there are any
     } else if (s->dirty) {
         const Converted c = Convert(s, s->pixels, s->has_color_key, s->color_key);
         g_ctx->UpdateSubresource(g->texture, 0, nullptr, c.bgra, s->width * 4, 0);
         PutStp(g, s, c.stp);
+        s->gpu_serial = 0;
         s->dirty = false;
     }
     return g;
@@ -1467,15 +1480,7 @@ void SweepReleased() {
     Surface* const* all = AllSurfaces(&n);
     for (U i = 0; i < n; ++i) {
         Surface* s = all[i];
-        if (s->refs == 0 && s->gpu) {
-            auto* g = static_cast<GpuTexture*>(s->gpu);
-            Release(g->stp_srv);
-            Release(g->stp);
-            Release(g->srv);
-            Release(g->texture);
-            std::free(g);
-            s->gpu = nullptr;
-        }
+        if (s->refs == 0 && s->gpu) FreeGpu(s);
     }
 }
 
