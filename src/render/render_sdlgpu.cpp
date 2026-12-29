@@ -1175,7 +1175,8 @@ void Grab(const Command& c) {
 //   - they share an edge - two corners at the same position - and lie on
 //     opposite sides of it: the rasteriser gives each pixel of a shared edge
 //     to one of the two (the two halves of a quad, two quads of a grid);
-//   - a line through the plane keeps them kMargin of a pixel apart.
+//   - a line through the plane keeps them kMargin of a pixel apart, along x
+//     or y or beyond an edge of one of them.
 // Two that only touch, or whose edges lie along each other with corners at
 // different places, count as overlapping: the rasteriser snaps corners to a
 // grid of its own, and such a pair can share a row of pixels (measured
@@ -1183,6 +1184,18 @@ void Grab(const Command& c) {
 // alone).
 bool Overlap(const Vertex* a, const Vertex* b) {
     constexpr float kMargin = 0.125f;
+    // The bounding boxes first: most pairs are far apart, and this spares them
+    // the edges' square roots. It says "apart" for some pairs the edges below
+    // do not (they try the triangles' own edges as the line between, not the
+    // two axes). That is safe: triangles kMargin apart along x or y have no
+    // pixel centre in common, so the order of their draws does not show.
+    const auto lo = [](float p, float q, float r) { return std::min(p, std::min(q, r)); };
+    const auto hi = [](float p, float q, float r) { return std::max(p, std::max(q, r)); };
+    if (lo(b[0].x, b[1].x, b[2].x) - hi(a[0].x, a[1].x, a[2].x) >= kMargin ||
+        lo(a[0].x, a[1].x, a[2].x) - hi(b[0].x, b[1].x, b[2].x) >= kMargin ||
+        lo(b[0].y, b[1].y, b[2].y) - hi(a[0].y, a[1].y, a[2].y) >= kMargin ||
+        lo(a[0].y, a[1].y, a[2].y) - hi(b[0].y, b[1].y, b[2].y) >= kMargin)
+        return false;
     const float area_a = (a[1].x - a[0].x) * (a[2].y - a[0].y) - (a[1].y - a[0].y) * (a[2].x - a[0].x);
     const float area_b = (b[1].x - b[0].x) * (b[2].y - b[0].y) - (b[1].y - b[0].y) * (b[2].x - b[0].x);
     if (area_a == 0.0f || area_b == 0.0f) return false;
