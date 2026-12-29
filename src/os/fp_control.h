@@ -4,7 +4,7 @@
 // MXCSR on x86 (i686 and x86-64), FPCR on ARM64. Each reader and writer is
 // one instruction; this header is the one place they are written, behind the
 // architecture test, for render_common.h's FpuGuard, the own stacks
-// (os/own_stack.h), the exe hosts' SetX87 and the stack watches.
+// (os/own_stack.h), the exe hosts' ExeHost_SetX87 and the stack watches.
 //
 // Part of the operating-system seam's rule (os/os.h): nothing here logs or
 // stops. The callers own the message.

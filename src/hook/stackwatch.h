@@ -39,7 +39,7 @@ void StackWatch_Start();
 // control bits are the default (os/fp_control.h kFpcrControl); it sets
 // nothing. StackWatch_Start calls it (stackwatch_posix.cpp). An ARM64 exe
 // host, when one exists (I73), calls it as well at the step where the x86
-// hosts call SetX87 (exe_host_posix.cpp step 15: after BindSlots, before
+// hosts call ExeHost_SetX87 (exe_host_posix.cpp step 15: after BindSlots, before
 // InjectAll and before any of the game's code runs).
 void RequireDefaultFpcr(const char* who);
 #endif

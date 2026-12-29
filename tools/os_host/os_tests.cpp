@@ -1515,7 +1515,7 @@ void TestOwnStack() {
     static os::OwnStack kept{{64 * 1024, 256 * 1024, false, true}};
 #if defined(__i386__) || defined(__x86_64__)
     // MXCSR's control bits are the default on a thread nothing has touched
-    // (the exe hosts' SetX87 stops otherwise), and stmxcsr / ldmxcsr round-trip.
+    // (the exe hosts' ExeHost_SetX87 stops otherwise), and stmxcsr / ldmxcsr round-trip.
     std::uint32_t mxcsr0 = 0, mxcsr = 0;
     os::fp::StoreMxcsr(&mxcsr0);
     CHECK((mxcsr0 & os::fp::kMxcsrControl) == os::fp::kMxcsrDefault);

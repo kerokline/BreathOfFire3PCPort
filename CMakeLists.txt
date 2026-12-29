@@ -365,6 +365,7 @@ set(BOF3X_LAUNCHER_SOURCES
   src/launcher/start.cpp
   src/launcher/suites.cpp
   src/common/sha256.cpp
+  src/common/exe_data_image.cpp
   src/common/cache_manifest.cpp
   src/common/home.cpp
   src/input/bindings.cpp
@@ -646,6 +647,7 @@ if(BOF3X_HOSTED_BUILD)
     src/launcher/start.cpp
     src/launcher/suites.cpp
     src/common/sha256.cpp
+    src/common/exe_data_image.cpp
     src/common/cache_manifest.cpp
     src/common/home.cpp
     src/input/bindings.cpp

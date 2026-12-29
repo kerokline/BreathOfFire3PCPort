@@ -80,6 +80,7 @@ set(_android_start_sources
   src/launcher/start.cpp
   src/launcher/suites.cpp
   src/launcher/exe_image.cpp
+  src/common/exe_data_image.cpp
   src/launcher/save/finds.cpp
   src/common/home.cpp
   src/common/window_room.cpp)
