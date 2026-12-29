@@ -239,6 +239,10 @@ int __stdcall Decode(void* decoder, void* out) {
 
 namespace {
 
+// minimp3's part, never inlined: Decode calls DecodeFrame for a clip on the
+// caller's stack, which must not make room for the scratch.
+[[gnu::noinline]] int DecodeMp3(Decoder* d, void* out);
+
 int DecodeFrame(void* decoder, void* out) {
     Decoder* d = D(decoder);
     if (!d->started) bof3::Fatal("DIV-0091: Mp3_Decode before Mp3_Start");
@@ -256,6 +260,10 @@ int DecodeFrame(void* decoder, void* out) {
         FrameOf(d)->bytes = kFrameBytes;
         return 0;
     }
+    return DecodeMp3(d, out);
+}
+
+int DecodeMp3(Decoder* d, void* out) {
     for (;;) {
         if (d->pos >= d->size) {
             FrameOf(d)->bytes = kEosBytes;

@@ -125,13 +125,8 @@ bool ModulePath(const void* inside, std::string* utf8, std::uintptr_t* base) {
         *utf8 = info.dli_fname;
         return true;
     }
-    if (info.dli_fname && info.dli_fname[0] != '\0') {
-        char real[PATH_MAX];
-        if (realpath(info.dli_fname, real)) {
-            *utf8 = real;
-            return true;
-        }
-    }
+    // A name with no leading slash is the program's as it was started (argv[0]):
+    // not looked up in the working folder, where another file can have it.
 #if defined(__ANDROID__)
     // The code is always in a library there (libmain.so, which dladdr names
     // as base.apk!/lib/<abi>/libmain.so); the program is the system's

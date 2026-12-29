@@ -10,12 +10,14 @@
 #include <string>
 #include <thread>
 
-#include "common/home.h"
 #include "common/log_paths.h"
 #include "hook/statehash.h"
 #include "os/os.h"
 #if defined(__ANDROID__)
 #include "os/android.h"
+#endif
+#if defined(__APPLE__)
+#include "common/home.h"
 #endif
 
 namespace bof3 {
@@ -215,13 +217,23 @@ void LogOpen(void* dll_module) {
     std::filesystem::path path = os::PathOfUtf8(home);
     if (path.empty()) return;
     path /= "bof3x.log";
+#elif defined(__APPLE__)
+    // macOS (docs/macos-round.md seam 15; docs/recomplauncher-round.md W.3,
+    // item 5): the program is in bof3x.app, which is not written to. The log
+    // is bof3x.log in the home (common/home.h HomeDir: no Fatal and no Log on
+    // its way, so a Fatal can open the log through here).
+    (void)dll_module;
+    const std::wstring home = bof3x::HomeDir();
+    if (home.empty()) return;
+    const std::filesystem::path path = std::filesystem::path(home) / L"bof3x.log";
 #else
-    // bof3x.log in the writable folder (common/home.h WritableDir: HomeDir
-    // on macOS where bof3x.app is read-only and has no Fatal on its path, or
-    // the engine module's folder on Windows and Linux).
-    const std::wstring dir = bof3x::WritableDir(dll_module);
-    if (dir.empty()) return;
-    const std::filesystem::path path = std::filesystem::path(dir) / L"bof3x.log";
+    // The module's own name and not a fixed one: a test program that links
+    // this file has a log of its own (tools/linux_probe/crash_catch_test.sh).
+    std::string utf8;
+    if (!os::ModulePath(dll_module, &utf8) || utf8.size() < 4) return;
+    std::filesystem::path path = os::PathOfUtf8(utf8.c_str());
+    if (path.empty()) return;
+    path.replace_extension(L".log");
 #endif
     g_log = os::OutCreate(path);
     if (g_log == os::kNoFile) return;
