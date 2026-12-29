@@ -6,6 +6,7 @@
 #include <cstring>
 
 #include "bof3/symbols.gen.h"
+#include "common/fnv1a.h"
 #include "hook/detour.h"
 #include "hook/log.h"
 
@@ -17,11 +18,7 @@ constexpr unsigned char kMagic[8] = {'B', 'O', 'F', '3', 'X', 'T', 'L', 0};
 constexpr std::size_t kRecordsRoom = kTailBytes - kHeadBytes;   // 0x1F0
 constexpr std::uint16_t kCameFromBytes = 12;
 
-std::uint32_t Fnv(const unsigned char* p, std::size_t n) {
-    std::uint32_t h = 0x811C9DC5u;
-    for (std::size_t i = 0; i < n; ++i) h = (h ^ p[i]) * 0x01000193u;
-    return h;
-}
+std::uint32_t Fnv(const unsigned char* p, std::size_t n) { return bof3::Fnv1a::Hash(p, n); }
 
 void Put16(unsigned char* p, std::uint16_t v) { std::memcpy(p, &v, 2); }
 void Put32(unsigned char* p, std::uint32_t v) { std::memcpy(p, &v, 4); }

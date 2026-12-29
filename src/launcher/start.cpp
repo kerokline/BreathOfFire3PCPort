@@ -17,6 +17,7 @@
 #include <cstdio>
 #include <cstring>
 #include <filesystem>
+#include <span>
 #include <string>
 #include <vector>
 
@@ -65,7 +66,7 @@ void CheckExe(const std::wstring& exe) {
     std::string why;
     if (!ExeDefaultKeys(exe, keys, why))
         StartDie(L"cannot read the default key table from " + exe + L": " + StartWide(why));
-    const std::vector<input::KeyBinding>& rule = input::DefaultKeys();
+    const std::span<const input::KeyBinding> rule = input::DefaultKeys();
     bool same = keys.size() == rule.size();
     for (size_t i = 0; same && i < keys.size(); ++i) same = keys[i].dik == rule[i].dik && keys[i].bits == rule[i].bits;
     if (!same)

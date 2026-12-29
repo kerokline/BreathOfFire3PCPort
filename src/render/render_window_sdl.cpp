@@ -8,9 +8,12 @@
 // SDL's size in pixels, which is what DXVK's swap chain makes its back buffer
 // from (the same file's getWindowSize: SDL_GetWindowSizeInPixels).
 //
-// On Windows render_d3d11.cpp defines both from the HWND; this file compiles
-// to nothing there.
-#ifndef _WIN32
+// On Windows render_d3d11.cpp defines SwapChainWindow and WindowClientSize
+// from the HWND, while SdlWindowClientSize is still built here whenever
+// BOF3X_SDLGPU is enabled.
+#include "render/render_backend.h"
+
+#if !defined(_WIN32) || BOF3X_SDLGPU
 
 #include <SDL3/SDL.h>
 
@@ -19,17 +22,15 @@
 
 namespace render {
 
-void* SwapChainWindow(void* window) { return window; }
-
 // A window already destroyed: SDL3 checks every SDL_Window* it is handed
 // against its live objects (SDL_ObjectValid), so a gone window fails here
 // with "Invalid window" instead of reading freed memory - the counterpart of
 // GetClientRect failing on a destroyed HWND.
-bool WindowClientSize(void* window, U* w, U* h) {
+bool SdlWindowClientSize(SDL_Window* window, U* w, U* h) {
     *w = 0;
     *h = 0;
     int pw = 0, ph = 0;
-    if (!SDL_GetWindowSizeInPixels(static_cast<SDL_Window*>(window), &pw, &ph)) {
+    if (!SDL_GetWindowSizeInPixels(window, &pw, &ph)) {
         bof3::Log("render: SDL_GetWindowSizeInPixels failed (%s) - window gone, nothing shown", SDL_GetError());
         return false;
     }
@@ -38,6 +39,12 @@ bool WindowClientSize(void* window, U* w, U* h) {
     return true;
 }
 
-}  // namespace render
+#ifndef _WIN32
+void* SwapChainWindow(void* window) { return window; }
 
+bool WindowClientSize(void* window, U* w, U* h) { return SdlWindowClientSize(static_cast<SDL_Window*>(window), w, h); }
 #endif  // !_WIN32
+
+} // namespace render
+
+#endif // !_WIN32 || BOF3X_SDLGPU

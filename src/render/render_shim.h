@@ -182,6 +182,16 @@ void AppendFill(float x0, float y0, float x1, float y1, U argb);
 using PresentFn = void (*)(Frame& frame);
 void SetPresentHook(PresentFn fn);
 
+// Game-layer callbacks registered at set-up (game/platform/d3d.cpp) so the
+// render layer does not depend on game/pillarbox.h, game/widescreen.h, or
+// symbols.gen.h's Frame_Counter.
+using CoverFn = void (*)();
+using FrameBoundaryFn = bool (*)();
+using FrameCounterFn = U (*)();
+void SetFrameHooks(CoverFn cover, FrameBoundaryFn boundary);
+void SetFrameCounter(FrameCounterFn fn);
+U FrameCounter();
+
 // PROTOTYPE (interp.h, BOF3X_INTERP): the frame recorded so far shown with
 // its draws halfway back to the last frame presented, through the hook
 // (which must run the frame and show it and nothing else: the frame itself

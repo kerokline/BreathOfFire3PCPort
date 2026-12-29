@@ -116,7 +116,7 @@ LINUX_ONLY = (
     ('src/hook/exe_host_posix.cpp', "R3: the exe host's start-up as a Linux main (exe_host.cpp is Windows')"),
     ('src/hook/windows_only.cpp', "R2: the Windows-only watchers' entries, each a Fatal when its switch is set"),
     ('src/hook/exe_icon_sdl.cpp', "R3: the window icon through SDL3 (exe_icon.cpp is Windows': HICON and WIC)"),
-    ('src/render/render_window_sdl.cpp', 'R9: SwapChainWindow and WindowClientSize over the SDL window'),
+    ('src/render/render_window_sdl.cpp', 'R9: SwapChainWindow, WindowClientSize, and SdlWindowClientSize over the SDL window (CMake\'s BOF3X_SDLGPU adds it on Windows)'),
     ('src/render/render_sdlgpu.cpp', "the SDL GPU render backend (docs/sdl-gpu-round.md): in no Windows list; CMake's BOF3X_SDLGPU adds it there"),
 )
 # Files of the Android build alone (docs/android-round.md 8.4, seam 2): each refuses any other target by an #error,
@@ -130,7 +130,6 @@ ANDROID_ONLY = (
 # out of the probe. Every other file compiles in that build with BOF3X_D3D11=0 and no DXVK header.
 D3D11_ONLY = (
     ('src/render/render_d3d11.cpp', 'the Direct3D 11 render backend: DXVK-native off Windows'),
-    ('src/render/render_window_sdl.cpp', "R9: SwapChainWindow and WindowClientSize, render_d3d11.cpp's alone"),
 )
 # The headers DXVK-native stands in for: a file that fails on one of these first is compiled again with --dxvk.
 DXVK_HEADERS = ('d3d11.h', 'dxgi.h', 'd3dcompiler.h', 'd3dcommon.h')

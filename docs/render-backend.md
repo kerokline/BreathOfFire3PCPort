@@ -99,9 +99,11 @@ point and linear samplers with wrap addressing, a rasterizer with no
 culling and no depth. Consecutive draws in the same state merge into one
 `Draw`.
 
-The shaders are compiled at start-up from source in the file (HLSL
-`vs_4_0` / `ps_4_0`, `d3dcompiler_47.dll`, in every Windows the port
-runs on). What they reproduce of the fixed pipeline of 1998:
+The shaders' bytecodes are precompiled by `tools/compile_shaders.py` into
+`src/render/shaders_compiled.h` (HLSL `vs_4_0` / `ps_4_0`), verified by
+SHA-256 at start-up; runtime compilation through `d3dcompiler_47.dll` runs
+only when `BOF3X_PIXEL_OFFSET` is set. What they reproduce of the fixed
+pipeline of 1998:
 
 - **Pixel centres.** A `D3DTLVERTEX`'s `sx`, `sy` name the pixel whose
   centre is at the integer; Direct3D 10 and later put the centre at

@@ -30,6 +30,7 @@
 #include <string>
 
 #include "bof3/symbols.gen.h"
+#include "common/fnv1a.h"
 #include "game/labels.h"
 #include "game/record_views.h"
 #include "game/records.h"
@@ -181,8 +182,6 @@ constexpr int kStartWidth = 5, kStartAdvance = 4, kStartDx = 4;
 const unsigned char* Vram() { return reinterpret_cast<const unsigned char*>(Gfx_VramShadow); }
 unsigned char Texel(int u, int v) { return Vram()[(kPageY + v) * 0x800 + kPageX * 2 + u]; }
 
-U Fnv(U h, unsigned char b) { return (h ^ b) * 0x01000193u; }
-
 // The repaint, on texels at buf[(v - v0) * stride + (u - u0)]: row by row
 // from each box's second, an ink texel takes the one up and to the right when
 // that is panel, else the one above. The box's top row holds no ink (checked
@@ -199,11 +198,11 @@ void Repaint(unsigned char* buf, int stride, int u0, int v0) {
 }
 
 U BoxesFnv(const unsigned char* buf, int stride, int u0, int v0) {
-    U h = 0x811C9DC5u;
+    bof3::Fnv1a h;
     for (const Box& b : kPortBoxes)
         for (int v = b.v0; v < b.v1; ++v)
-            for (int u = b.u0; u < b.u1; ++u) h = Fnv(h, buf[(v - v0) * stride + (u - u0)]);
-    return h;
+            for (int u = b.u0; u < b.u1; ++u) h.FeedByte(buf[(v - v0) * stride + (u - u0)]);
+    return h.value;
 }
 
 // The sheet as the port left it: every texel 0, but for the rows of the dim
@@ -523,7 +522,7 @@ void LegendSelfTest() {
             fail("a dim CLUT word", st.colour, clut);
     }
     // 3. The repaint on a synthetic page.
-    if (Fnv(0x811C9DC5u, 'a') != 0xE40C292Cu) fail("FNV-1a of \"a\"", 0, 0);
+    if (bof3::Fnv1a::Hash("a", 1) != 0xE40C292Cu) fail("FNV-1a of \"a\"", 0, 0);
     unsigned char page[kRectH][kRectW * 2], before[kRectH][kRectW * 2];
     U seed = 0x2468ACE1u;
     auto next = [&] { seed = seed * 1103515245u + 12345u; return (seed >> 16) & 0x7FFF; };

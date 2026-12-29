@@ -1,8 +1,8 @@
 // The function keys' table and its text forms (function_keys.h).
 #include "input/function_keys.h"
 
-#include <cctype>
 #include <cstddef>
+#include <string_view>
 
 #include "input/bindings.h"
 #include "input/key_codes.h"
@@ -27,19 +27,6 @@ constexpr FnActionInfo kActions[kFnActionCount] = {
     {FnAction::kCheatFish, "cheat_fish", -1, "Catch the fish on the line", ""},           // no key, DIV-0275
 };
 
-std::string Lower(const std::string& s) {
-    std::string out = s;
-    for (char& c : out) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-    return out;
-}
-
-std::string Trim(const std::string& s) {
-    const size_t b = s.find_first_not_of(" \t\r\n");
-    if (b == std::string::npos) return std::string();
-    const size_t e = s.find_last_not_of(" \t\r\n");
-    return s.substr(b, e - b + 1);
-}
-
 }  // namespace
 
 const FnActionInfo* FnActions() { return kActions; }
@@ -51,9 +38,8 @@ const FnAction kFnOrder[kFnActionCount] = {
 };
 
 int FnActionFromName(const std::string& name) {
-    const std::string n = Lower(name);
     for (int i = 0; i < kFnActionCount; ++i)
-        if (n == kActions[i].name) return i;
+        if (detail::EqualsNoCase(name, kActions[i].name)) return i;
     return -1;
 }
 
@@ -81,36 +67,38 @@ bool FnBindings::operator==(const FnBindings& o) const {
 
 int FnParse(const std::string& text, char sep, FnBindings& io, std::vector<std::string>* problems) {
     int understood = 0;
+    const std::string_view view(text);
     size_t at = 0;
-    const auto Problem = [&](const std::string& item, const char* why) {
-        if (problems) problems->push_back("\"" + item + "\": " + why);
+    const auto Problem = [&](std::string_view item, const char* why) {
+        if (problems) problems->push_back("\"" + std::string(item) + "\": " + why);
     };
-    while (at <= text.size()) {
-        size_t end = text.find(sep, at);
-        if (end == std::string::npos) end = text.size();
-        const std::string item = Trim(text.substr(at, end - at));
+    while (at <= view.size()) {
+        size_t end = view.find(sep, at);
+        if (end == std::string_view::npos) end = view.size();
+        const std::string_view item = detail::Trim(view.substr(at, end - at));
         at = end + 1;
         if (item.empty() || item[0] == '#') continue;
         const size_t eq = item.find('=');
-        if (eq == std::string::npos) {
+        if (eq == std::string_view::npos) {
             Problem(item, "no '='");
             continue;
         }
-        const std::string name = Lower(Trim(item.substr(0, eq)));
-        const std::string value = Trim(item.substr(eq + 1));
-        const bool is_key = name.compare(0, 5, "fkey.") == 0, is_pad = name.compare(0, 5, "fpad.") == 0;
+        const std::string_view name = detail::Trim(item.substr(0, eq));
+        const std::string_view value = detail::Trim(item.substr(eq + 1));
+        const bool is_key = name.size() >= 5 && detail::EqualsNoCase(name.substr(0, 5), "fkey.");
+        const bool is_pad = name.size() >= 5 && detail::EqualsNoCase(name.substr(0, 5), "fpad.");
         if (!is_key && !is_pad) {
             Problem(item, "not fkey.<action> or fpad.<action>");
             continue;
         }
-        const int action = FnActionFromName(name.substr(5));
+        const int action = FnActionFromName(std::string(name.substr(5)));
         if (action < 0) {
             Problem(item, "no such action");
             continue;
         }
         int v = -1;
-        if (Lower(value) != "none") {
-            v = is_key ? KeyFromName(value) : PadInputFromName(value);
+        if (!detail::EqualsNoCase(value, "none")) {
+            v = is_key ? KeyFromName(std::string(value)) : PadInputFromName(std::string(value));
             if (v < 0) {
                 Problem(item, is_key ? "not a key name" : "not a pad input's name");
                 continue;
@@ -149,7 +137,8 @@ int FnKeyOfScan(int scan_and_extended) {
 }
 
 int FnKeyOfMessage(unsigned vk, std::int32_t lparam) {
-    if (vk >= 0x70 && vk <= 0x7B) return FnKeyOfF(static_cast<int>(vk - 0x70) + 1);
+    if (vk >= static_cast<unsigned>(kVkF1) && vk <= static_cast<unsigned>(kVkF12))
+        return FnKeyOfF(static_cast<int>(vk - static_cast<unsigned>(kVkF1)) + 1);
     if (vk == static_cast<unsigned>(kVkEscape)) return kDikEscape;   // a recipe's has no scan code
     const int scan = static_cast<int>((static_cast<std::uint32_t>(lparam) >> 16) & 0xFF);
     if (scan == 0) return -1;

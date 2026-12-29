@@ -24,11 +24,10 @@
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
-#include <string>
 
-#include "common/sha256.h"
 #include "hook/log.h"
 #if BOF3X_D3D11
+#include "render/render_common.h"
 #include "render/shaders_compiled.h"
 #endif
 #include "os/env.h"
@@ -253,19 +252,6 @@ void Check(HRESULT hr, const char* what) {
     if (FAILED(hr)) bof3::Fatal("render: SatPixie %s failed, HRESULT 0x%08lX", what, static_cast<unsigned long>(static_cast<std::uint32_t>(hr)));   // 32 bits: a long is 64 on Linux
 }
 
-// The shaders are the build's bytecode (shaders_compiled.h, made from kShader
-// by tools/compile_shaders.py with Windows' compiler): nothing is compiled at
-// start-up, since under Wine and Proton D3DCompile is Wine's own compiler
-// (known-defects D411). The source this build holds is checked against the one
-// the bytecode was made from.
-void CheckSource() {
-    std::string hex;
-    if (!bof3x::Sha256HexBytes(kShader, sizeof kShader - 1, hex)) bof3::Fatal("render: sha256 of the SatPixie shader failed");
-    if (hex != bof3::shaders::kSatPixieSourceSha256)
-        bof3::Fatal("render: the SatPixie shader's source (sha256 %s) is not the one shaders_compiled.h was made from (%s): "
-                    "run tools/compile_shaders.py and build again", hex.c_str(), bof3::shaders::kSatPixieSourceSha256);
-}
-
 template <std::size_t N>
 ID3D11PixelShader* Pixel(ID3D11Device* device, const char* entry, const unsigned char (&code)[N]) {
     ID3D11PixelShader* out = nullptr;
@@ -370,7 +356,7 @@ void SatpixieResize(ID3D11Device* device, U target_w, U target_h, U) { MakeSized
 
 void SatpixieInit(ID3D11Device* device, U target_w, U target_h, U) {
     SatpixieKnobs();
-    CheckSource();
+    VerifyShaderSource("SatPixie", kShader, bof3::shaders::kSatPixieSourceSha256);
     Check(device->CreateVertexShader(bof3::shaders::kSatPixieVS, sizeof bof3::shaders::kSatPixieVS, nullptr, &g_vs), "VS");
     g_accumulate = Pixel(device, "Accumulate", bof3::shaders::kSatPixieAccumulate);
     g_blur_h = Pixel(device, "BlurHoriz", bof3::shaders::kSatPixieBlurHoriz);

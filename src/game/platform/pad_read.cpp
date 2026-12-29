@@ -36,6 +36,7 @@
 
 #include <cstdint>
 #include <cstring>
+#include <string>
 #include <vector>
 
 #include "bof3/symbols.gen.h"
@@ -50,11 +51,15 @@ namespace {
 
 namespace input = bof3x::input;
 
-constexpr unsigned kKeyTableEntries = 32;   // (u16 key, u16 bits) pairs; a key of 0 ends it
+constexpr unsigned kKeyTableEntries =
+    static_cast<unsigned>(input::kKeyTableMax); // (u16 key, u16 bits) pairs; a key of 0 ends it
 
 // --- The keyboard, as the original reads it ----------------------------------
 
-// The table over the key bytes: the loop at 0x5A981F..0x5A984E.
+// The table over the key bytes: the loop at 0x5A981F..0x5A984E, kept
+// un-diverged (including kDikEscape) for SelfTest against a clone of Capcom's
+// original Pad_Read. Live Pad_Read in d_input.cpp has its own KeyboardWord()
+// that skips input::kDikEscape per DIV-0240 (Escape always pauses).
 unsigned KeyboardWord() {
     unsigned word = 0;
     for (unsigned i = 0; i < kKeyTableEntries; ++i) {
@@ -73,10 +78,9 @@ unsigned KeyboardWord() {
 // default of DIV-0050, or BOF3X_PAD from the launcher (bof3x.ini `pad.*`).
 
 using input::Layout;
-}  // namespace
-namespace pad_read { Layout g_layout = Layout::kPositional; }  namespace {
-}  namespace pad_read { std::vector<input::PadBinding> g_pad_map; }
-namespace {
+
+Layout g_layout = Layout::kPositional;
+
 void PadLogLine(const char* line) { bof3::Log("%s", line); }
 
 Layout LayoutFromEnv(Layout fallback) {
@@ -97,24 +101,18 @@ void LoadPadMap() {
     input::Bindings defaults = input::Bindings::Defaults();
     pad_read::g_pad_map = defaults.pad;
     Layout layout = defaults.layout;
-    char text[2048] = {};
-    const std::uint32_t n = bof3::os::GetEnv("BOF3X_PAD", text, sizeof text);
-    if (n > 0 && n < sizeof text) {
+    std::string text(2048, '\0');
+    const std::uint32_t n = bof3::os::GetEnv("BOF3X_PAD", text.data(), static_cast<std::uint32_t>(text.size()));
+    if (n > 0 && n < text.size()) {
         std::vector<input::PadBinding> pad;
-        const int understood = input::ParsePad(text, ',', pad, layout);
+        const int understood = input::ParsePad(text.c_str(), ',', pad, layout);
         pad_read::g_pad_map = pad;
         bof3::Log("pad: BOF3X_PAD - %d items understood, %u inputs bound, layout %s", understood,
                   static_cast<unsigned>(pad.size()), input::LayoutName(layout));
-    } else if (n >= sizeof text) {
+    } else if (n >= text.size()) {
         bof3::Log("pad: BOF3X_PAD too long (%u); the default map", static_cast<std::uint32_t>(n));
     }
-    pad_read::g_layout = LayoutFromEnv(layout);
-}
-
-void StartSdl() {
-    if (input::PadSdl_Started()) return;
-    LoadPadMap();
-    input::PadSdl_Start(pad_read::g_layout, &PadLogLine);
+    g_layout = LayoutFromEnv(layout);
 }
 
 // --- BOF3X_SHADOW=pad_read: the keyboard path against a clone --------------------
@@ -177,12 +175,24 @@ void SelfTest(WordFn theirs) {
 
 // --- The three originals ------------------------------------------------------
 
+namespace pad_read {
+
+std::vector<input::PadBinding> g_pad_map;
+
+void StartSdl() {
+    if (input::PadSdl_Started()) return;
+    LoadPadMap();
+    input::PadSdl_Start(g_layout, &PadLogLine);
+}
+
+} // namespace pad_read
+
 bool PadRead_AnyInputDown() {
     // The intro videos play before DInput_Init (win_main.cpp: the two
     // Fmv_Play calls come first), so the pad is started here when it has not
     // been; DInput_Init's StartSdl then does nothing. The owner's first try,
     // 2026-09-30: no skip, the pad not yet open.
-    StartSdl();
+    pad_read::StartSdl();
     if (!input::PadSdl_Started()) return false;
     pump_stack::On([] { input::PadSdl_Poll(); });   // D444
     return input::PadSdl_FirstInputDown() >= 0;

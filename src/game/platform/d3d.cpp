@@ -35,6 +35,7 @@
 #include "game/map_rim.h"
 #include "game/msgbox.h"
 #include "game/pause_text.h"
+#include "game/pillarbox.h"
 #include "game/platform/x87_convert.h"
 #include "game/platform/x87_ops.h"
 #include "game/platform/x87_word.h"
@@ -3511,6 +3512,8 @@ extern "C" int __cdecl Display_Setup(void* hwnd_, int* fullscreen, int* device, 
     const render::Options options = ReadOptions(hwnd, *fullscreen != 0);
     if (!display_setup::g_backend_up) {
         render::InitShim(256 * 1024, 32 * 1024, 8 * 1024 * 1024);
+        render::SetFrameHooks(&pillarbox::Cover, &Widescreen_FrameBoundary);
+        render::SetFrameCounter([]() -> render::U { return static_cast<render::U>(Frame_Counter); });
         render::InitBackend(options);
         render::SetRescaleHook(&Rescale);
         display_setup::g_backend_up = true;

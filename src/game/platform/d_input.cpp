@@ -81,7 +81,8 @@ namespace {
 
 namespace input = bof3x::input;
 
-constexpr unsigned kKeyTableEntries = 32;   // (u16 key, u16 bits) pairs; a key of 0 ends it
+constexpr unsigned kKeyTableEntries =
+    static_cast<unsigned>(input::kKeyTableMax); // (u16 key, u16 bits) pairs; a key of 0 ends it
 
 // The switch: 1 through PatchBytes("KeyboardSdl") in DInput_Inject; 0 when the
 // code name is off (BOF3X_OFF=KeyboardSdl, or a hosted BOF3X_ORIGINAL).
@@ -97,6 +98,8 @@ Reader g_reader = Reader::kUnset;
 // The table over the key bytes: the loop at 0x5A981F..0x5A984E.
 // DIVERGENCE DIV-0240: Escape is passed over. It always pauses
 // (input/function_keys.h), and the original's table gives it to cross as well.
+// (pad_read.cpp keeps a separate KeyboardWord() without this skip for its
+// shadow test against Capcom's un-diverged Pad_Read clone.)
 unsigned KeyboardWord() {
     unsigned word = 0;
     for (unsigned i = 0; i < kKeyTableEntries; ++i) {
@@ -192,42 +195,6 @@ void ShadowReport() {
 
 #endif  // _WIN32
 
-using input::Layout;
-
-void PadLogLine(const char* line) { bof3::Log("%s", line); }
-
-Layout LayoutFromEnv(Layout fallback) {
-    char v[32] = {};
-    const std::uint32_t n = bof3::os::GetEnv("BOF3X_PAD_LAYOUT", v, sizeof v);
-    if (n == 0 || n >= sizeof v) return fallback;
-    const int l = input::LayoutFromName(v);
-    if (l < 0) {
-        bof3::Log("pad: BOF3X_PAD_LAYOUT=%s not understood; %s", v, input::LayoutName(fallback));
-        return fallback;
-    }
-    return static_cast<Layout>(l);
-}
-
-// BOF3X_PAD: `input=action,...,layout=NAME` (input/bindings.h). Unset, the
-// defaults; set, only what it names.
-void LoadPadMap() {
-    input::Bindings defaults = input::Bindings::Defaults();
-    pad_read::g_pad_map = defaults.pad;
-    Layout layout = defaults.layout;
-    char text[2048] = {};
-    const std::uint32_t n = bof3::os::GetEnv("BOF3X_PAD", text, sizeof text);
-    if (n > 0 && n < sizeof text) {
-        std::vector<input::PadBinding> pad;
-        const int understood = input::ParsePad(text, ',', pad, layout);
-        pad_read::g_pad_map = pad;
-        bof3::Log("pad: BOF3X_PAD - %d items understood, %u inputs bound, layout %s", understood,
-                  static_cast<unsigned>(pad.size()), input::LayoutName(layout));
-    } else if (n >= sizeof text) {
-        bof3::Log("pad: BOF3X_PAD too long (%u); the default map", static_cast<std::uint32_t>(n));
-    }
-    pad_read::g_layout = LayoutFromEnv(layout);
-}
-
 unsigned PadWord() {
     if (!input::PadSdl_Started()) return 0;
     pump_stack::On([] { input::PadSdl_Poll(); });   // D444
@@ -261,12 +228,6 @@ void LoadKeyTable() {
     }
     bof3::Log("pad: BOF3X_KEYS - %d items understood, %u keys in the table", understood,
               static_cast<unsigned>(keys.size()));
-}
-
-void StartSdl() {
-    if (input::PadSdl_Started()) return;
-    LoadPadMap();
-    input::PadSdl_Start(pad_read::g_layout, &PadLogLine);
 }
 
 void StopSdl() { input::PadSdl_Stop(); }
@@ -334,7 +295,7 @@ extern "C" void __cdecl DInput_Init(void* hinstance, void* hwnd) {
         g_reader = Reader::kSdl;
         bof3::Log("keyboard    SDL3's keyboard state (KeyboardSdl on): Key_State by DIK number from SDL's scancodes");
         LoadKeyTable();
-        StartSdl();
+        pad_read::StartSdl();
         return;
     }
 #ifdef _WIN32
@@ -342,7 +303,7 @@ extern "C" void __cdecl DInput_Init(void* hinstance, void* hwnd) {
     bof3::Log("keyboard    DirectInput's system keyboard (%s)",
               !g_keyboard_sdl ? "KeyboardSdl off" : !window_sdl ? "the Win32 window: SDL has no keyboard focus" : "Pad_Read is Capcom's");
     if (!OpenDirectInput(hinstance, hwnd)) {
-        StartSdl();
+        pad_read::StartSdl();
         return;
     }
     g_shadow.on = window_sdl && pad_read_ours;
@@ -350,7 +311,7 @@ extern "C" void __cdecl DInput_Init(void* hinstance, void* hwnd) {
         bof3::Log("keyboard    shadow: SDL's keyboard state is filled beside DirectInput's every latch and compared "
                   "(KeyboardSdl off with SDL's window)");
     LoadKeyTable();
-    StartSdl();
+    pad_read::StartSdl();
 #else
     (void)hinstance;
     (void)hwnd;

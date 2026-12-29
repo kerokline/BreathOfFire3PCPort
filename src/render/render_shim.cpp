@@ -8,16 +8,14 @@
 #include "common/strto32.h"
 #include "render/render_shim.h"
 
-
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
 
-#include "bof3/symbols.gen.h"
-#include "game/pillarbox.h"
-#include "game/widescreen.h"
+#include "common/fnv1a.h"
+#include "common/image_base.h"
 #include "hook/log.h"
 #include "hook/memory_refused.h"
 #include "render/fb_grab.h"
@@ -27,6 +25,13 @@
 #include "render/render_common.h"
 #include "os/clock.h"
 #include "os/env.h"
+
+#if !defined(_WIN32) || defined(BOF3X_BASED)
+extern "C" {
+void* __cdecl Crt_calloc(unsigned count, unsigned size);
+void __cdecl Crt_free(void* ptr);
+}
+#endif
 
 namespace render {
 namespace {
@@ -189,60 +194,25 @@ bool IsTexture(const void* p) {
 
 // --- pixels ----------------------------------------------------------------------
 
-// The shift and width of a channel mask.
-void MaskBits(U mask, U* shift, U* bits) {
-    *shift = 0;
-    *bits = 0;
-    if (mask == 0) return;
-    while (!((mask >> *shift) & 1)) ++*shift;
-    while (*shift + *bits < 32 && ((mask >> (*shift + *bits)) & 1)) ++*bits;
+struct ChannelLayout {
+    U rs, rb, gs, gb, bs, bb;
+};
+
+ChannelLayout LayoutOf(const Surface* s) {
+    ChannelLayout l;
+    MaskBits(s->pf_rmask, &l.rs, &l.rb);
+    MaskBits(s->pf_gmask, &l.gs, &l.gb);
+    MaskBits(s->pf_bmask, &l.bs, &l.bb);
+    return l;
 }
-// A channel of `raw` under `mask`, widened to 8 bits (the high bits repeated
-// below, as DirectDraw expanded them).
-U Channel(U raw, U mask) {
-    U shift, bits;
-    MaskBits(mask, &shift, &bits);
-    if (bits == 0) return 0;
-    const U v = (raw & mask) >> shift;
-    if (bits >= 8) return v >> (bits - 8);
-    return (v << (8 - bits)) | (v >> (2 * bits > 8 ? 2 * bits - 8 : 0));
-}
-// A pixel as 32-bit A8R8G8B8, whatever the surface's format: alpha 255 unless
-// the surface has an alpha mask and the pixel's is clear - and, under
-// DIV-0160, its colour 0 too (alpha clear on a colour is bit 15 set, drawn).
-U ReadPixel(const Surface* s, U x, U y) {
-    const unsigned char* row = s->pixels + y * s->pitch;
-    U raw;
-    if (s->bpp == 32) {
-        raw = Long(row + x * 4);
-    } else {
-        std::uint16_t v;
-        std::memcpy(&v, row + x * 2, 2);
-        raw = v;
-    }
-    const bool blended = StpTexels() && (raw & (s->pf_rmask | s->pf_gmask | s->pf_bmask)) != 0;   // DIV-0160
-    const U a = (s->pf_amask && !(raw & s->pf_amask) && !blended) ? 0 : 0xFF;
-    return (a << 24) | (Channel(raw, s->pf_rmask) << 16) | (Channel(raw, s->pf_gmask) << 8) | Channel(raw, s->pf_bmask);
-}
-// The top bits of an 8-bit channel placed under `mask`.
-U Pack(U c8, U mask) {
-    U shift, bits;
-    MaskBits(mask, &shift, &bits);
+
+// The top bits of an 8-bit channel placed under `mask` of `bits` at `shift`.
+U PackChannel(U c8, U mask, U shift, U bits) {
     if (bits == 0) return 0;
     const U v = bits >= 8 ? (c8 << (bits - 8)) : (c8 >> (8 - bits));
     return (v << shift) & mask;
 }
-void WritePixel(Surface* s, U x, U y, U argb) {
-    U raw = Pack((argb >> 16) & 0xFF, s->pf_rmask) | Pack((argb >> 8) & 0xFF, s->pf_gmask) | Pack(argb & 0xFF, s->pf_bmask);
-    if (s->pf_amask && (argb >> 24) >= 0x80) raw |= s->pf_amask;
-    unsigned char* row = s->pixels + y * s->pitch;
-    if (s->bpp == 32) {
-        PutLong(row + x * 4, raw);
-        return;
-    }
-    const std::uint16_t v = static_cast<std::uint16_t>(raw);
-    std::memcpy(row + x * 2, &v, 2);
-}
+
 // A raw pixel value in the surface's own format (a colour key, a fill colour).
 U RawPixel(const Surface* s, U x, U y) {
     const unsigned char* row = s->pixels + y * s->pitch;
@@ -280,8 +250,76 @@ bool RectInside(const Coord* r, const Surface* s) {
 }
 
 void FillRect(Surface* s, const Coord* r, U raw) {
-    for (Coord y = r[1]; y < r[3]; ++y)
-        for (Coord x = r[0]; x < r[2]; ++x) WriteRaw(s, static_cast<U>(x), static_cast<U>(y), raw);
+    const Coord w = r[2] - r[0];
+    if (w <= 0 || r[1] >= r[3]) return;
+    const std::size_t count = static_cast<std::size_t>(w);
+    if (s->bpp == 32) {
+        const bool same_byte = (raw & 0xFFu) * 0x01010101u == raw;
+        for (Coord y = r[1]; y < r[3]; ++y) {
+            unsigned char* row =
+                s->pixels + static_cast<std::size_t>(y) * s->pitch + static_cast<std::size_t>(r[0]) * 4;
+            if (same_byte) std::memset(row, static_cast<int>(raw & 0xFFu), count * 4);
+            else
+                std::fill_n(reinterpret_cast<U*>(row), count, raw);
+        }
+        return;
+    }
+    const std::uint16_t v = static_cast<std::uint16_t>(raw);
+    const bool same_byte = (v & 0xFFu) == ((v >> 8) & 0xFFu);
+    for (Coord y = r[1]; y < r[3]; ++y) {
+        unsigned char* row = s->pixels + static_cast<std::size_t>(y) * s->pitch + static_cast<std::size_t>(r[0]) * 2;
+        if (same_byte) std::memset(row, static_cast<int>(v & 0xFFu), count * 2);
+        else
+            std::fill_n(reinterpret_cast<std::uint16_t*>(row), count, v);
+    }
+}
+
+void CopyRectSameBpp(Surface* dst, const Coord* dr, const Surface* src, const Coord* sr, bool do_key) {
+    const Coord dw = dr[2] - dr[0], dh = dr[3] - dr[1];
+    const Coord sw = sr[2] - sr[0], sh = sr[3] - sr[1];
+    if (dst != src && dw == sw && dh == sh && !do_key) {
+        const std::size_t bpp_bytes = dst->bpp / 8;
+        const std::size_t row_bytes = static_cast<std::size_t>(dw) * bpp_bytes;
+        const std::size_t dst_x = static_cast<std::size_t>(dr[0]) * bpp_bytes;
+        const std::size_t src_x = static_cast<std::size_t>(sr[0]) * bpp_bytes;
+        for (Coord y = 0; y < dh; ++y)
+            std::memcpy(dst->pixels + static_cast<std::size_t>(dr[1] + y) * dst->pitch + dst_x,
+                        src->pixels + static_cast<std::size_t>(sr[1] + y) * src->pitch + src_x, row_bytes);
+        return;
+    }
+    for (Coord y = 0; y < dh; ++y) {
+        const Coord sy = sr[1] + (dh == sh ? y : y * sh / dh);
+        for (Coord x = 0; x < dw; ++x) {
+            const Coord sx = sr[0] + (dw == sw ? x : x * sw / dw);
+            const U raw = RawPixel(src, static_cast<U>(sx), static_cast<U>(sy));
+            if (do_key && raw == src->color_key) continue;
+            WriteRaw(dst, static_cast<U>(dr[0] + x), static_cast<U>(dr[1] + y), raw);
+        }
+    }
+}
+
+void CopyRectCrossBpp(Surface* dst, const Coord* dr, const Surface* src, const Coord* sr, bool do_key) {
+    const Coord dw = dr[2] - dr[0], dh = dr[3] - dr[1];
+    const Coord sw = sr[2] - sr[0], sh = sr[3] - sr[1];
+    const ChannelLayout sl = LayoutOf(src);
+    const ChannelLayout dl = LayoutOf(dst);
+    const bool stp = StpTexels();
+    const U src_colour_mask = src->pf_rmask | src->pf_gmask | src->pf_bmask;
+    for (Coord y = 0; y < dh; ++y) {
+        const Coord sy = sr[1] + (dh == sh ? y : y * sh / dh);
+        for (Coord x = 0; x < dw; ++x) {
+            const Coord sx = sr[0] + (dw == sw ? x : x * sw / dw);
+            const U raw = RawPixel(src, static_cast<U>(sx), static_cast<U>(sy));
+            if (do_key && raw == src->color_key) continue;
+            const bool blended = stp && (raw & src_colour_mask) != 0; // DIV-0160
+            const bool opaque = !(src->pf_amask && !(raw & src->pf_amask) && !blended);
+            U out = PackChannel(Channel(raw, src->pf_rmask, sl.rs, sl.rb), dst->pf_rmask, dl.rs, dl.rb) |
+                    PackChannel(Channel(raw, src->pf_gmask, sl.gs, sl.gb), dst->pf_gmask, dl.gs, dl.gb) |
+                    PackChannel(Channel(raw, src->pf_bmask, sl.bs, sl.bb), dst->pf_bmask, dl.bs, dl.bb);
+            if (dst->pf_amask && opaque) out |= dst->pf_amask;
+            WriteRaw(dst, static_cast<U>(dr[0] + x), static_cast<U>(dr[1] + y), out);
+        }
+    }
 }
 
 // Copies src's rectangle onto dst's, stretching by nearest neighbour when the
@@ -291,23 +329,10 @@ void CopyRect(Surface* dst, const Coord* dr, const Surface* src, const Coord* sr
     const Coord dw = dr[2] - dr[0], dh = dr[3] - dr[1];
     const Coord sw = sr[2] - sr[0], sh = sr[3] - sr[1];
     if (dw <= 0 || dh <= 0 || sw <= 0 || sh <= 0) return;
-    const bool same = dst->bpp == src->bpp;
-    for (Coord y = 0; y < dh; ++y) {
-        const Coord sy = sr[1] + (dh == sh ? y : y * sh / dh);
-        for (Coord x = 0; x < dw; ++x) {
-            const Coord sx = sr[0] + (dw == sw ? x : x * sw / dw);
-            if (same) {
-                const U raw = RawPixel(src, static_cast<U>(sx), static_cast<U>(sy));
-                if (key_src && src->has_color_key && raw == src->color_key) continue;
-                WriteRaw(dst, static_cast<U>(dr[0] + x), static_cast<U>(dr[1] + y), raw);
-            } else {
-                if (key_src && src->has_color_key && RawPixel(src, static_cast<U>(sx), static_cast<U>(sy)) == src->color_key)
-                    continue;
-                WritePixel(dst, static_cast<U>(dr[0] + x), static_cast<U>(dr[1] + y),
-                           ReadPixel(src, static_cast<U>(sx), static_cast<U>(sy)));
-            }
-        }
-    }
+    const bool do_key = key_src && src->has_color_key;
+    if (dst->bpp == src->bpp) CopyRectSameBpp(dst, dr, src, sr, do_key);
+    else
+        CopyRectCrossBpp(dst, dr, src, sr, do_key);
 }
 
 // --- the frame -------------------------------------------------------------------
@@ -375,20 +400,8 @@ bool FrameHashOn() {
     return on != 0;
 }
 
-struct Fnv {
-    unsigned long long h = 0xCBF29CE484222325ull;
-    void Bytes(const void* p, std::size_t n) {
-        const auto* b = static_cast<const unsigned char*>(p);
-        for (std::size_t i = 0; i < n; ++i) h = (h ^ b[i]) * 0x100000001B3ull;
-    }
-    template <class T>
-    void Put(const T& v) {
-        Bytes(&v, sizeof v);
-    }
-};
-
-unsigned long long TextureHash(const TexVersion* v) {
-    Fnv f;
+std::uint64_t TextureHash(const TexVersion* v) {
+    bof3::Fnv1a64 f;
     const Surface* s = v->surface;
     f.Put(s->width);
     f.Put(s->height);
@@ -399,9 +412,9 @@ unsigned long long TextureHash(const TexVersion* v) {
     const unsigned char* pixels = v->pixels ? v->pixels : s->pixels;
     if (pixels) {
         const U row = s->width * (s->bpp / 8);
-        for (U y = 0; y < s->height; ++y) f.Bytes(pixels + y * s->pitch, row);
+        for (U y = 0; y < s->height; ++y) f.FeedBytes(pixels + y * s->pitch, row);
     }
-    return f.h;
+    return f.value;
 }
 
 void LogWalkHash(U first, U end, U tag) {
@@ -409,9 +422,9 @@ void LogWalkHash(U first, U end, U tag) {
     // linear search (a walk binds tens of versions).
     constexpr U kSeen = 512;
     static const TexVersion* seen[kSeen];
-    static unsigned long long seen_hash[kSeen];
+    static std::uint64_t seen_hash[kSeen];
     U n_seen = 0, n_textures = 0, n_vertices = 0, n_clears = 0;
-    Fnv f;
+    bof3::Fnv1a64 f;
     for (U i = first; i < end; ++i) {
         const Command& c = g_frame.commands[i];
         if (c.kind == Cmd::kClear) {
@@ -458,7 +471,7 @@ void LogWalkHash(U first, U end, U tag) {
         if (st.texture) {
             U k = 0;
             while (k < n_seen && seen[k] != st.texture) ++k;
-            unsigned long long th;
+            std::uint64_t th;
             if (k < n_seen) {
                 th = seen_hash[k];
             } else {
@@ -473,10 +486,11 @@ void LogWalkHash(U first, U end, U tag) {
         }
         f.Put(c.count);
         n_vertices += c.count;
-        if (c.first + c.count <= g_frame.n_vertices) f.Bytes(g_frame.vertices + c.first, c.count * sizeof(Vertex));
+        if (c.first + c.count <= g_frame.n_vertices) f.FeedBytes(g_frame.vertices + c.first, c.count * sizeof(Vertex));
     }
     bof3::Log("framehash   drawn at Frame_Counter %u: %u commands, %u vertices, %u textures, %08X%08X (%u clears)", tag,
-              end - first - n_clears, n_vertices, n_textures, static_cast<U>(f.h >> 32), static_cast<U>(f.h), n_clears);
+              end - first - n_clears, n_vertices, n_textures, static_cast<U>(f.value >> 32), static_cast<U>(f.value),
+              n_clears);
 }
 
 void LogFrameHash() {
@@ -501,10 +515,15 @@ bool InterpStatsOn() {
     return on != 0;
 }
 
+CoverFn g_cover;
+FrameBoundaryFn g_frame_boundary;
+FrameCounterFn g_frame_counter;
+
 void Present() {
     if (FrameHashOn()) LogFrameHash();
-    pillarbox::Cover();   // DIV-0041 (PB, docs/narrow-pillarbox.md): a narrow area's bars, over the frame, after its hash
-    if (interp::On()) {   // PROTOTYPE (interp.h)
+    if (g_cover)
+        g_cover();      // DIV-0041 (PB, docs/narrow-pillarbox.md): a narrow area's bars, over the frame, after its hash
+    if (interp::On()) { // PROTOTYPE (interp.h)
         interp::Keep(g_frame);
         g_interp_present_at = bof3::os::Counter();
     }
@@ -518,7 +537,7 @@ void Present() {
     // its target at the end of the present above; the game's columns follow
     // before the next frame is recorded. The frame smooth motion kept is of the
     // other shape, so it is dropped.
-    if (Widescreen_FrameBoundary() && interp::On()) interp::SetOn(true);
+    if (g_frame_boundary && g_frame_boundary() && interp::On()) interp::SetOn(true);
     ResetFrame();
     ReleaseDeferred();
 }
@@ -527,7 +546,7 @@ void AppendCommand(const Command& c) {
     if (g_frame.n_commands >= g_frame.max_commands)
         bof3::Fatal("render: a frame holds more than %u commands", g_frame.max_commands);
     if (FrameHashOn()) {
-        const U fc = static_cast<U>(Frame_Counter);
+        const U fc = FrameCounter();
         if (g_n_walks == 0 || g_walk_tag[g_n_walks - 1] != fc) {
             if (g_n_walks == kMaxWalks) bof3::Fatal("render: BOF3X_FRAMEHASH - more than %u walks in one present", kMaxWalks);
             g_walk_start[g_n_walks] = g_frame.n_commands;
@@ -1302,7 +1321,15 @@ void ResetFrame() {
 
 void SetPresentHook(PresentFn fn) { g_present = fn; }
 
-namespace interp { extern bool g_debug; extern bool g_figures; extern U g_figures_fc; }
+void SetFrameHooks(CoverFn cover, FrameBoundaryFn boundary) {
+    g_cover = cover;
+    g_frame_boundary = boundary;
+}
+
+void SetFrameCounter(FrameCounterFn fn) { g_frame_counter = fn; }
+
+U FrameCounter() { return g_frame_counter ? g_frame_counter() : 0; }
+
 // PROTOTYPE (interp.h). The pillarbox bars go on for the in-between picture
 // and come off again: the present adds them itself, after the frame hash.
 namespace {
@@ -1316,7 +1343,7 @@ U PresentCount() { return g_presents; }
 U InBetweenCount() { return g_mid_presents; }
 
 void NoInBetween(const char* why) {
-    if (interp::On() && InterpStatsOn()) bof3::Log("interp-stat fc %u none %s", static_cast<U>(Frame_Counter), why);
+    if (interp::On() && InterpStatsOn()) bof3::Log("interp-stat fc %u none %s", FrameCounter(), why);
 }
 
 void PresentInBetween() {
@@ -1337,7 +1364,7 @@ void PresentInBetween() {
         }
     }
     const U n_commands = g_frame.n_commands, n_vertices = g_frame.n_vertices, n_walks = g_n_walks;
-    pillarbox::Cover();
+    if (g_cover) g_cover();
     interp::Stats s = {};
     // BOF3X_INTERP_DEBUG=<Frame_Counter> or <first>-<last>: those in-betweens'
     // every pair and failure (interp-dbg), each headed by a FRAME line.
@@ -1348,12 +1375,14 @@ void PresentInBetween() {
         const char* dash = std::strchr(v, '-');
         debug_to = dash ? std::atoi(dash + 1) : debug_at;
     }
-    interp::g_debug = debug_at >= 0 && static_cast<int>(Frame_Counter) >= debug_at && static_cast<int>(Frame_Counter) <= debug_to;
-    if (interp::g_debug) bof3::Log("interp-dbg  FRAME %u", static_cast<U>(Frame_Counter));
-    interp::g_figures = InterpStatsOn();
-    interp::g_figures_fc = static_cast<U>(Frame_Counter);
+    const U fc = FrameCounter();
+    interp::Options opts;
+    opts.debug = debug_at >= 0 && static_cast<int>(fc) >= debug_at && static_cast<int>(fc) <= debug_to;
+    if (opts.debug) bof3::Log("interp-dbg  FRAME %u", fc);
+    opts.figures = InterpStatsOn();
+    opts.figures_fc = fc;
     const std::uint64_t t0 = bof3::os::Counter();
-    const bool built = interp::Build(g_frame, g_mid_vertices, max_move, &s);
+    const bool built = interp::Build(g_frame, g_mid_vertices, max_move, &s, opts);
     const double build_ms = static_cast<double>(bof3::os::Counter() - t0) * 1000.0 / static_cast<double>(bof3::os::CounterFrequency());
     if (built) {
         Frame mid = g_frame;
@@ -1362,11 +1391,14 @@ void PresentInBetween() {
         g_in_between(mid);
         ++g_mid_presents;
         if (InterpStatsOn())
-            bof3::Log("interp-stat fc %u draws %u order %u exact %u loose %u carried %u gap %u lone %u far %u unmatched %u followed %u "
+            bof3::Log("interp-stat fc %u draws %u order %u exact %u loose %u carried %u gap %u lone %u far %u "
+                      "unmatched %u followed %u "
                       "moved %u snapped %u runs %u cut %u dropped %u ident %u item %u relabel %u ms %.2f after %.1f",
-                      static_cast<U>(Frame_Counter), s.draws, s.by_order, s.exact, s.loose, s.carried, s.by_gap, s.lone, s.far_,
-                      s.unmatched, s.followed, s.moved, s.snapped, s.broken_runs, s.cut, s.order_dropped, s.by_ident, s.by_item, s.relabelled, build_ms,
-                      static_cast<double>(t0 - g_interp_present_at) * 1000.0 / static_cast<double>(bof3::os::CounterFrequency()));
+                      fc, s.draws, s.by_order, s.exact, s.loose, s.carried, s.by_gap, s.lone, s.far_, s.unmatched,
+                      s.followed, s.moved, s.snapped, s.broken_runs, s.cut, s.order_dropped, s.by_ident, s.by_item,
+                      s.relabelled, build_ms,
+                      static_cast<double>(t0 - g_interp_present_at) * 1000.0 /
+                          static_cast<double>(bof3::os::CounterFrequency()));
         static interp::Stats sum;
         static U frames;
         static double sum_ms, max_ms;
@@ -1382,10 +1414,12 @@ void PresentInBetween() {
         sum.followed += s.followed;
         sum.snapped += s.snapped;
         if (++frames == 150) {
-            bof3::Log("interp      150 in-between frames to Frame_Counter %u: %u draws a frame; exact %u, loose %u, too far %u, "
-                      "unmatched %u (followed %u); moved %u; snapped %u; match %.2f ms each, %.2f ms at most, order dropped %u",
-                      static_cast<U>(Frame_Counter), sum.draws / frames, sum.exact / frames, sum.loose / frames,
-                      sum.far_ / frames, sum.unmatched / frames, sum.followed / frames, sum.moved / frames, sum.snapped / frames,
+            bof3::Log("interp      150 in-between frames to Frame_Counter %u: %u draws a frame; exact %u, loose %u, "
+                      "too far %u, "
+                      "unmatched %u (followed %u); moved %u; snapped %u; match %.2f ms each, %.2f ms at most, order "
+                      "dropped %u",
+                      fc, sum.draws / frames, sum.exact / frames, sum.loose / frames, sum.far_ / frames,
+                      sum.unmatched / frames, sum.followed / frames, sum.moved / frames, sum.snapped / frames,
                       sum_ms / frames, max_ms, sum.order_dropped);
             sum = {};
             frames = 0;

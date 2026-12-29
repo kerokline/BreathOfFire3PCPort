@@ -10,27 +10,17 @@
 #include <utility>
 #include <vector>
 
+#include "common/fnv1a.h"
 #include "hook/log.h"
 #include "hook/memory_refused.h"
 #include "os/clock.h"
 #include "os/env.h"
 
 namespace render::interp {
-extern bool g_debug;
-extern bool g_figures;
-extern U g_figures_fc;
 namespace {
 
 using Key = std::uint64_t;
-
-struct Fnv {
-    Key h = 0xCBF29CE484222325ull;
-    void Bytes(const void* p, std::size_t n) {
-        const auto* b = static_cast<const unsigned char*>(p);
-        for (std::size_t i = 0; i < n; ++i) h = (h ^ b[i]) * 0x100000001B3ull;
-    }
-    template <class T> void Put(const T& v) { Bytes(&v, sizeof v); }
-};
+using Fnv = bof3::Fnv1a64;
 
 struct Entry {
     Key exact, loose;
@@ -215,7 +205,7 @@ Entry EntryOf(const Command& c, const Vertex* v) {
         y0 = std::min(y0, v[i].y);
         y1 = std::max(y1, v[i].y);
     }
-    e.exact = x.h;
+    e.exact = x.value;
     // Shape: the state and the box's size in steps of 4 units, so a cel a
     // pixel or two larger still pairs.
     Fnv l;
@@ -223,7 +213,7 @@ Entry EntryOf(const Command& c, const Vertex* v) {
     l.Put(surface != nullptr);
     l.Put(static_cast<int>((x1 - x0) / 4.0f));
     l.Put(static_cast<int>((y1 - y0) / 4.0f));
-    e.loose = l.h;
+    e.loose = l.value;
     return e;
 }
 
@@ -273,10 +263,6 @@ template <class Fn> U EachUnused(const std::vector<U>& order, Key Entry::*member
 }
 
 }  // namespace
-
-bool g_debug;
-bool g_figures;
-U g_figures_fc;
 
 namespace {
 int g_on = -1;   // -1 until BOF3X_INTERP is read; then 0 or 1, which SetOn changes during play (live_look.h)
@@ -430,7 +416,7 @@ void KeepFrame(const Frame& frame) {
   g_kept = true;
 }
 
-bool BuildFrame(const Frame& frame, Vertex* out, float max_move, Stats* stats);
+bool BuildFrame(const Frame& frame, Vertex* out, float max_move, Stats* stats, const Options& opt);
 }  // namespace
 
 void Keep(const Frame& frame) {
@@ -441,10 +427,10 @@ void Keep(const Frame& frame) {
     }
 }
 
-bool Build(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
+bool Build(const Frame& frame, Vertex* out, float max_move, Stats* stats, const Options& options) {
     try {
         bof3::memory_refused::Test("interp");
-        return BuildFrame(frame, out, max_move, stats);
+        return BuildFrame(frame, out, max_move, stats, options);
     } catch (const std::bad_alloc&) {
         Refused();
         return false;
@@ -452,7 +438,7 @@ bool Build(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
 }
 
 namespace {
-bool BuildFrame(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
+bool BuildFrame(const Frame& frame, Vertex* out, float max_move, Stats* stats, const Options& opt) {
     Stats s = {};
     g_scratch.cur_valid = false;
     if (!g_kept) return false;
@@ -517,12 +503,12 @@ bool BuildFrame(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
             if (!named && (dx - dx0) * (dx - dx0) + (dy - dy0) * (dy - dy0) > alike) return false;
             if (dx != 0 || dy != 0) differs = true;
         }
-        if (g_debug)
+        if (opt.debug)
             bof3::Log("interp-dbg  cmd %u n %u tex %u blend %d at (%.1f, %.1f) size (%.1f, %.1f) uv (%.4f, %.4f) from (%.1f, %.1f) kept uv (%.4f, %.4f) d (%.1f, %.1f)",
                       index, c.count, SurfaceId(SurfaceOf(c)), c.state.blend_enable,
                       now[0].x, now[0].y, now[c.count - 1].x - now[0].x, now[c.count - 1].y - now[0].y, now[0].u, now[0].v,
                       was[0].x, was[0].y, was[0].u, was[0].v, dx0, dy0);
-        if (g_debug)
+        if (opt.debug)
             for (U i = 0; i < c.count && i < 6; ++i)
                 bof3::Log("interp-dbg  VERT cmd %u v%u now (%.1f, %.1f) uv (%.4f, %.4f) was (%.1f, %.1f) uv (%.4f, %.4f)", index, i,
                           now[i].x, now[i].y, now[i].u, now[i].v, was[i].x, was[i].y, was[i].u, was[i].v);
@@ -554,7 +540,7 @@ bool BuildFrame(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
         if (!e.has_motion) e.mx = e.my = 0;
         if (e.mx * e.mx + e.my * e.my > cap) return false;
         const Command& c = frame.commands[index];
-        if (g_debug)
+        if (opt.debug)
             bof3::Log("interp-dbg  CARRY cmd %u tex %u at (%.1f, %.1f) d (%.1f, %.1f)", index, SurfaceId(SurfaceOf(c)),
                       frame.vertices[c.first].x, frame.vertices[c.first].y, e.mx, e.my);
         e.used = true;
@@ -839,7 +825,7 @@ bool BuildFrame(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
             }
             if (!still) return false;
         }
-        if (g_debug) bof3::Log("interp-dbg  LEAP cmd %u at (%.1f, %.1f) from (%.1f, %.1f)", i, at.x, at.y, p.x, p.y);
+        if (opt.debug) bof3::Log("interp-dbg  LEAP cmd %u at (%.1f, %.1f) from (%.1f, %.1f)", i, at.x, at.y, p.x, p.y);
         return true;
     };
     // Rule 0, before every other: a draw the game named (interp_ident.h)
@@ -854,7 +840,7 @@ bool BuildFrame(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
     // a figure in the list must not take the figure's motion to agree with.
     // A kept draw with a name is no other draw's candidate, paired or not: a
     // figure that left the picture is not what a new piece of it came from.
-    if (g_debug)
+    if (opt.debug)
         for (const DrawNote& n : g_notes)
             if (n.object != 0) bof3::Log("interp-dbg  NOTE cmd %u object %08X stands (%.1f, %.1f)", n.index, n.object, n.x, n.y);
     // Rule 0 for the ground: a draw that is a map draw item goes with the
@@ -888,7 +874,7 @@ bool BuildFrame(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
             if (!note || note->item == 0 || note->item >= kept_of.size() || kept_of[note->item] < 0) continue;
             Entry& e = g_entries[kept_of[note->item]];
             if (e.used || e.count != c.count) continue;
-            if (g_debug) bof3::Log("interp-dbg  ITEM cmd %u item %u", i, note->item);
+            if (opt.debug) bof3::Log("interp-dbg  ITEM cmd %u item %u", i, note->item);
             if (!Pair(i, e, true)) continue;
             done[i] = 2;
             by_item[i] = 1;
@@ -931,7 +917,7 @@ bool BuildFrame(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
                     if (m.object != 0 && m.object != n.object && same(own->ax, own->ay, m.x, m.y)) other_stands_there = true;
                 if (!other_stood_here || !other_stands_there) continue;
                 relabelled.push_back(n.object);
-                if (g_debug)
+                if (opt.debug)
                     bof3::Log("interp-dbg  RELABEL cmd %u object %08X stands (%.1f, %.1f) stood (%.1f, %.1f): another object's place each way", n.index,
                               n.object, n.x, n.y, own->ax, own->ay);
             }
@@ -949,7 +935,7 @@ bool BuildFrame(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
                 if (e.object != note->object || e.used) continue;
                 const float dx = e.ax - note->x, dy = e.ay - note->y;
                 if (dx * dx + dy * dy > cap) break;
-                if (g_debug)
+                if (opt.debug)
                     bof3::Log("interp-dbg  IDENT cmd %u object %08X tex %u at (%.1f, %.1f) stands (%.1f, %.1f) d (%.1f, %.1f)", i, note->object,
                               SurfaceId(SurfaceOf(c)), frame.vertices[c.first].x, frame.vertices[c.first].y, note->x, note->y, dx, dy);
                 e.used = true;
@@ -1033,7 +1019,7 @@ bool BuildFrame(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
         // has one candidate near and the rest a piece away.
         const bool clear = best_cost <= kAgree * 4 && best_cost * 2.5f < second_cost;
         const bool agrees = best >= 0 && best_cost <= kAgree;
-        if (g_debug) {
+        if (opt.debug) {
             float ax = 0, ay = 0;
             const bool am = AlignMotion(i, &ax, &ay);
             bof3::Log("interp-dbg  DECIDE cmd %u tex %u at (%.1f, %.1f) looks %u best %d cost %.1f second %.1f look %d wants %d (%.1f, %.1f) (%.1f, %.1f) align %d d (%.1f, %.1f) used %d agrees %d",
@@ -1116,7 +1102,7 @@ bool BuildFrame(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
         } else if (any) {
             done[i] = 1;
             ++s.far_;
-            if (g_debug) {
+            if (opt.debug) {
                 const Vertex& p = g_vertices[g_entries[best].first];
                 bof3::Log("interp-dbg  FAIL cmd %u n %u tex %u at (%.1f, %.1f) ext (%.1f, %.1f) looks %u best cost %.1f look %d d (%.1f, %.1f) wants %d (%.1f, %.1f) (%.1f, %.1f)",
                           i, c.count, SurfaceId(surface), at.x, at.y, frame.vertices[c.first + c.count - 1].x - at.x,
@@ -1193,27 +1179,30 @@ bool BuildFrame(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
     // shown with, the half step of the place its object stands at, and the
     // picture's (the median over the paired draws with no name): a figure's
     // motion against what the game says it was, with rule 0 on or off.
-    if (g_figures && !g_notes.empty()) {
-      auto& gx = g_scratch.gx;
-      auto& gy = g_scratch.gy;
-      gx.clear();
-      gy.clear();
-      for (U i = 0; i < frame.n_commands; ++i)
-        if (done[i] == 2 && (!NoteOf(i) || NoteOf(i)->object == 0)) gx.push_back(half_dx[i]), gy.push_back(half_dy[i]);
-      float mx = 0, my = 0;
-      if (!gx.empty()) {
-        std::nth_element(gx.begin(), gx.begin() + gx.size() / 2, gx.end());
-        std::nth_element(gy.begin(), gy.begin() + gy.size() / 2, gy.end());
-        mx = gx[gx.size() / 2], my = gy[gy.size() / 2];
-      }
+    if (opt.figures && !g_notes.empty()) {
+        auto& gx = g_scratch.gx;
+        auto& gy = g_scratch.gy;
+        gx.clear();
+        gy.clear();
+        for (U i = 0; i < frame.n_commands; ++i)
+            if (done[i] == 2 && (!NoteOf(i) || NoteOf(i)->object == 0))
+                gx.push_back(half_dx[i]), gy.push_back(half_dy[i]);
+        float mx = 0, my = 0;
+        if (!gx.empty()) {
+            std::nth_element(gx.begin(), gx.begin() + gx.size() / 2, gx.end());
+            std::nth_element(gy.begin(), gy.begin() + gy.size() / 2, gy.end());
+            mx = gx[gx.size() / 2], my = gy[gy.size() / 2];
+        }
         for (const DrawNote& n : g_notes) {
             if (n.index >= frame.n_commands || n.object == 0) continue;
             int kept = 0;
             float tx = 0, ty = 0;
             for (const Entry& e : g_entries)
                 if (e.object == n.object) kept = 1, tx = (e.ax - n.x) * 0.5f, ty = (e.ay - n.y) * 0.5f;
-            bof3::Log("interp-fig  fc %u object %08X paired %d shown (%.2f, %.2f) kept %d stands (%.2f, %.2f) picture (%.2f, %.2f)",
-                      g_figures_fc, n.object, done[n.index] == 2, half_dx[n.index], half_dy[n.index], kept, tx, ty, mx, my);
+            bof3::Log("interp-fig  fc %u object %08X paired %d shown (%.2f, %.2f) kept %d stands (%.2f, %.2f) picture "
+                      "(%.2f, %.2f)",
+                      opt.figures_fc, n.object, done[n.index] == 2, half_dx[n.index], half_dy[n.index], kept, tx, ty,
+                      mx, my);
         }
     }
     // The last word: a surface whose draws touch in the picture and follow
@@ -1332,7 +1321,7 @@ bool BuildFrame(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
             if (r.parted) r.breaks += r.soft;
             breaks += r.breaks;
         }
-        if (g_debug) bof3::Log("interp-dbg  CUT? draws %u lost %u breaks %u", s.draws, lost, breaks);
+        if (opt.debug) bof3::Log("interp-dbg  CUT? draws %u lost %u breaks %u", s.draws, lost, breaks);
         if (s.draws >= 16 && (lost * 4 > s.draws || breaks * 10 > s.draws)) {
             std::memcpy(out, frame.vertices, frame.n_vertices * sizeof(Vertex));
             g_built.assign(s.draws, Motion{});
@@ -1359,7 +1348,9 @@ bool BuildFrame(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
         if (!IsDraw(c)) continue;
         g_built.push_back({false, 0, 0});
         const Run& r = runs[run_of[i]];
-        if (g_debug) bof3::Log("interp-dbg  RUN cmd %u run %u n %u breaks %u letters %d half (%.1f, %.1f)", i, run_of[i], r.n, r.breaks, r.letters, half_dx[i], half_dy[i]);
+        if (opt.debug)
+            bof3::Log("interp-dbg  RUN cmd %u run %u n %u breaks %u letters %d half (%.1f, %.1f)", i, run_of[i], r.n,
+                      r.breaks, r.letters, half_dx[i], half_dy[i]);
         if (!Broken(r) || by_item[i]) {
             // A paired draw's motion, for the frame after (Carry).
             if (done[i] == 2) g_built.back() = {true, half_dx[i] * 2, half_dy[i] * 2};

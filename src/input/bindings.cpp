@@ -87,40 +87,22 @@ const PadInputInfo kPadInputs[] = {
     {PadInput::kMisc5, "misc5", "Extra button 5"},
     {PadInput::kMisc6, "misc6", "Extra button 6"},
 };
-static_assert(sizeof kPadInputs / sizeof kPadInputs[0] == static_cast<size_t>(PadInput::kCount));
+static_assert(std::size(kPadInputs) == static_cast<size_t>(PadInput::kCount));
 
 // Indexed by Layout, in enum order; the Controls dialog's layout combo lists
 // the same three in the same order.
 const char* const kLayoutNames[] = {"positional", "nintendo", "auto"};
 
-bool EqualsNoCase(const std::string& a, const char* b) {
-    size_t i = 0;
-    for (; i < a.size() && b[i]; ++i) {
-        const char x = a[i] >= 'A' && a[i] <= 'Z' ? static_cast<char>(a[i] + 32) : a[i];
-        const char y = b[i] >= 'A' && b[i] <= 'Z' ? static_cast<char>(b[i] + 32) : b[i];
-        if (x != y) return false;
-    }
-    return i == a.size() && b[i] == 0;
-}
-
-std::string Trim(const std::string& s) {
-    const size_t b = s.find_first_not_of(" \t\r\n");
-    if (b == std::string::npos) return "";
-    const size_t e = s.find_last_not_of(" \t\r\n");
-    return s.substr(b, e - b + 1);
-}
-
 // `text` split on `sep`, each piece split on the first '='; the callback gets
 // (name, value) trimmed. Pieces without '=' are skipped.
-template <typename F>
-void ForEachItem(const std::string& text, char sep, F&& f) {
+template <typename F> void ForEachItem(std::string_view text, char sep, F&& f) {
     size_t start = 0;
     while (start <= text.size()) {
         size_t end = text.find(sep, start);
-        if (end == std::string::npos) end = text.size();
-        const std::string item = text.substr(start, end - start);
+        if (end == std::string_view::npos) end = text.size();
+        const std::string_view item = text.substr(start, end - start);
         const size_t eq = item.find('=');
-        if (eq != std::string::npos) f(Trim(item.substr(0, eq)), Trim(item.substr(eq + 1)));
+        if (eq != std::string_view::npos) f(detail::Trim(item.substr(0, eq)), detail::Trim(item.substr(eq + 1)));
         start = end + 1;
     }
 }
@@ -131,15 +113,16 @@ const ActionInfo* Actions() { return kActions; }
 
 unsigned short ParseActions(const std::string& text) {
     unsigned short bits = 0;
+    const std::string_view view(text);
     size_t start = 0;
-    while (start <= text.size()) {
-        size_t end = text.find('+', start);
-        if (end == std::string::npos) end = text.size();
-        const std::string name = Trim(text.substr(start, end - start));
+    while (start <= view.size()) {
+        size_t end = view.find('+', start);
+        if (end == std::string_view::npos) end = view.size();
+        const std::string_view name = detail::Trim(view.substr(start, end - start));
         if (name.empty()) return 0;
         bool found = false;
         for (const ActionInfo& a : kActions)
-            if (EqualsNoCase(name, a.name)) {
+            if (detail::EqualsNoCase(name, a.name)) {
                 bits |= a.bit;
                 found = true;
                 break;
@@ -161,11 +144,11 @@ std::string FormatActions(unsigned short bits) {
 }
 
 const KeyInfo* Keys() { return kKeys; }
-int KeyCount() { return static_cast<int>(sizeof kKeys / sizeof kKeys[0]); }
+int KeyCount() { return static_cast<int>(std::size(kKeys)); }
 
 int KeyFromName(const std::string& name) {
     for (const KeyInfo& k : kKeys)
-        if (EqualsNoCase(name, k.name)) return k.dik;
+        if (detail::EqualsNoCase(name, k.name)) return k.dik;
     if (name.size() > 2 && name[0] == '0' && (name[1] == 'x' || name[1] == 'X')) {
         char* end = nullptr;
         const long v = std::strtol(name.c_str() + 2, &end, 16);
@@ -186,7 +169,7 @@ const PadInputInfo* PadInputs() { return kPadInputs; }
 
 int PadInputFromName(const std::string& name) {
     for (const PadInputInfo& p : kPadInputs)
-        if (EqualsNoCase(name, p.name)) return static_cast<int>(p.input);
+        if (detail::EqualsNoCase(name, p.name)) return static_cast<int>(p.input);
     return -1;
 }
 
@@ -195,9 +178,10 @@ const char* PadInputName(PadInput input) { return kPadInputs[static_cast<int>(in
 const char* LayoutName(Layout layout) { return kLayoutNames[static_cast<int>(layout)]; }
 
 int LayoutFromName(const std::string& name) {
-    for (int i = 0; i < 3; ++i)
-        if (EqualsNoCase(name, kLayoutNames[i])) return i;
-    return -1;
+    const auto it = std::find_if(std::begin(kLayoutNames), std::end(kLayoutNames),
+                                 [&](const char* s) { return detail::EqualsNoCase(name, s); });
+    const auto idx = static_cast<std::size_t>(it - std::begin(kLayoutNames));
+    return idx < std::size(kLayoutNames) ? static_cast<int>(idx) : -1;
 }
 
 bool KeysFromTable(const unsigned char* table, size_t bytes, std::vector<KeyBinding>& out) {
@@ -221,13 +205,10 @@ constexpr KeyBinding kDefaultRule[] = {
     {kDikNumpad9, kUp | kRight}, {kDikNumpad1, kDown | kLeft}, {kDikNumpad7, kUp | kLeft},
     {kDikNumpad3, kDown | kRight},
 };
-static_assert(sizeof kDefaultRule / sizeof kDefaultRule[0] == kDefaultKeyCount, "the rule's 24 entries");
+static_assert(std::size(kDefaultRule) == kDefaultKeyCount, "the rule's 24 entries");
 }  // namespace
 
-const std::vector<KeyBinding>& DefaultKeys() {
-    static const std::vector<KeyBinding> keys(std::begin(kDefaultRule), std::end(kDefaultRule));
-    return keys;
-}
+std::span<const KeyBinding> DefaultKeys() { return kDefaultRule; }
 
 void DefaultKeyTable(unsigned char* out, size_t bytes) {
     std::memset(out, 0, bytes);
@@ -247,7 +228,9 @@ void DropFixedKeys(std::vector<KeyBinding>& keys) {
 
 Bindings Bindings::Defaults() {
     Bindings b;
-    b.keys = DefaultKeys();   // Key_TableDefault 0x66C648's 24 entries, as a rule (docs/controls.md section 1)
+    const auto defaults =
+        DefaultKeys(); // Key_TableDefault 0x66C648's 24 entries, as a rule (docs/controls.md section 1)
+    b.keys.assign(defaults.begin(), defaults.end());
     DropFixedKeys(b.keys);
     b.pad = {
         {PadInput::kSouth, kCross},    {PadInput::kEast, kCircle},     {PadInput::kWest, kSquare},
@@ -272,10 +255,10 @@ bool Bindings::operator==(const Bindings& o) const {
 
 int ParseKeys(const std::string& text, char sep, std::vector<KeyBinding>& out) {
     int n = 0;
-    ForEachItem(text, sep, [&](const std::string& name, const std::string& value) {
-        const int dik = KeyFromName(name);
-        const unsigned short bits = ParseActions(value);
-        if (dik < 0 || (bits == 0 && !EqualsNoCase(value, "none"))) return;
+    ForEachItem(text, sep, [&](std::string_view name, std::string_view value) {
+        const int dik = KeyFromName(std::string(name));
+        const unsigned short bits = ParseActions(std::string(value));
+        if (dik < 0 || (bits == 0 && !detail::EqualsNoCase(value, "none"))) return;
         if (bits != 0) out.push_back({static_cast<unsigned char>(dik), bits});
         ++n;
     });
@@ -284,30 +267,30 @@ int ParseKeys(const std::string& text, char sep, std::vector<KeyBinding>& out) {
 
 int ParsePad(const std::string& text, char sep, std::vector<PadBinding>& out, Layout& layout) {
     int n = 0;
-    ForEachItem(text, sep, [&](const std::string& name, const std::string& value) {
-        if (EqualsNoCase(name, "layout")) {
-            const int l = LayoutFromName(value);
+    ForEachItem(text, sep, [&](std::string_view name, std::string_view value) {
+        if (detail::EqualsNoCase(name, "layout")) {
+            const int l = LayoutFromName(std::string(value));
             if (l < 0) return;
             layout = static_cast<Layout>(l);
             ++n;
             return;
         }
-        const int input = PadInputFromName(name);
-        const unsigned short bits = ParseActions(value);
-        if (input < 0 || (bits == 0 && !EqualsNoCase(value, "none"))) return;
+        const int input = PadInputFromName(std::string(name));
+        const unsigned short bits = ParseActions(std::string(value));
+        if (input < 0 || (bits == 0 && !detail::EqualsNoCase(value, "none"))) return;
         if (bits != 0) out.push_back({static_cast<PadInput>(input), bits});
         ++n;
     });
     return n;
 }
 
-std::string FormatKeys(const std::vector<KeyBinding>& keys, const char* prefix, const char* sep) {
+std::string FormatKeys(std::span<const KeyBinding> keys, const char* prefix, const char* sep) {
     std::string out;
     for (const KeyBinding& k : keys) out += prefix + KeyName(k.dik) + "=" + FormatActions(k.bits) + sep;
     return out;
 }
 
-std::string FormatPad(const std::vector<PadBinding>& pad, Layout layout, const char* prefix, const char* sep) {
+std::string FormatPad(std::span<const PadBinding> pad, Layout layout, const char* prefix, const char* sep) {
     std::string out = std::string(prefix) + "layout=" + LayoutName(layout) + sep;
     for (const PadBinding& p : pad) out += prefix + std::string(PadInputName(p.input)) + "=" + FormatActions(p.bits) + sep;
     return out;

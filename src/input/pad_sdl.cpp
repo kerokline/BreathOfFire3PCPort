@@ -2,7 +2,9 @@
 
 #include <SDL3/SDL.h>
 
+#include <bit>
 #include <cstddef>
+#include <cstdint>
 #include <cstdio>
 #include <vector>
 
@@ -83,29 +85,81 @@ SDL_GamepadButton FaceButton(PadInput input, bool nintendo) {
     }
 }
 
+static_assert(static_cast<unsigned>(PadInput::kCount) <= 64, "PadInput fits in a 64-bit mask");
+
+constexpr std::uint64_t BitOf(PadInput input) { return std::uint64_t{1} << static_cast<unsigned>(input); }
+
+struct ButtonMap {
+    PadInput input;
+    SDL_GamepadButton button;
+};
+
+constexpr ButtonMap kButtonMap[] = {
+    {PadInput::kLb, SDL_GAMEPAD_BUTTON_LEFT_SHOULDER},
+    {PadInput::kRb, SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER},
+    {PadInput::kStart, SDL_GAMEPAD_BUTTON_START},
+    {PadInput::kBack, SDL_GAMEPAD_BUTTON_BACK},
+    {PadInput::kGuide, SDL_GAMEPAD_BUTTON_GUIDE},
+    {PadInput::kLs, SDL_GAMEPAD_BUTTON_LEFT_STICK},
+    {PadInput::kRs, SDL_GAMEPAD_BUTTON_RIGHT_STICK},
+    {PadInput::kDpadUp, SDL_GAMEPAD_BUTTON_DPAD_UP},
+    {PadInput::kDpadDown, SDL_GAMEPAD_BUTTON_DPAD_DOWN},
+    {PadInput::kDpadLeft, SDL_GAMEPAD_BUTTON_DPAD_LEFT},
+    {PadInput::kDpadRight, SDL_GAMEPAD_BUTTON_DPAD_RIGHT},
+    {PadInput::kMisc1, SDL_GAMEPAD_BUTTON_MISC1},
+    {PadInput::kRightPaddle1, SDL_GAMEPAD_BUTTON_RIGHT_PADDLE1},
+    {PadInput::kLeftPaddle1, SDL_GAMEPAD_BUTTON_LEFT_PADDLE1},
+    {PadInput::kRightPaddle2, SDL_GAMEPAD_BUTTON_RIGHT_PADDLE2},
+    {PadInput::kLeftPaddle2, SDL_GAMEPAD_BUTTON_LEFT_PADDLE2},
+    {PadInput::kTouchpad, SDL_GAMEPAD_BUTTON_TOUCHPAD},
+    {PadInput::kMisc2, SDL_GAMEPAD_BUTTON_MISC2},
+    {PadInput::kMisc3, SDL_GAMEPAD_BUTTON_MISC3},
+    {PadInput::kMisc4, SDL_GAMEPAD_BUTTON_MISC4},
+    {PadInput::kMisc5, SDL_GAMEPAD_BUTTON_MISC5},
+    {PadInput::kMisc6, SDL_GAMEPAD_BUTTON_MISC6},
+};
+
+// Snapshots all pressed map-space inputs on one pad into a 64-bit bitmask
+// (one SDL poll per button/axis per pad instead of per binding entry).
+std::uint64_t PadPressedMask(const Pad& pad) {
+    std::uint64_t mask = 0;
+    for (const PadInput face : {PadInput::kSouth, PadInput::kEast, PadInput::kWest, PadInput::kNorth})
+        if (SDL_GetGamepadButton(pad.handle, FaceButton(face, pad.nintendo))) mask |= BitOf(face);
+    for (const ButtonMap& m : kButtonMap)
+        if (SDL_GetGamepadButton(pad.handle, m.button)) mask |= BitOf(m.input);
+    if (SDL_GetGamepadAxis(pad.handle, SDL_GAMEPAD_AXIS_LEFT_TRIGGER) > kTriggerThreshold) mask |= BitOf(PadInput::kLt);
+    if (SDL_GetGamepadAxis(pad.handle, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) > kTriggerThreshold)
+        mask |= BitOf(PadInput::kRt);
+    const Sint16 lx = SDL_GetGamepadAxis(pad.handle, SDL_GAMEPAD_AXIS_LEFTX);
+    if (lx < -kStickThreshold) mask |= BitOf(PadInput::kLsLeft);
+    else if (lx > kStickThreshold)
+        mask |= BitOf(PadInput::kLsRight);
+    const Sint16 ly = SDL_GetGamepadAxis(pad.handle, SDL_GAMEPAD_AXIS_LEFTY);
+    if (ly < -kStickThreshold) mask |= BitOf(PadInput::kLsUp);
+    else if (ly > kStickThreshold)
+        mask |= BitOf(PadInput::kLsDown);
+    const Sint16 rx = SDL_GetGamepadAxis(pad.handle, SDL_GAMEPAD_AXIS_RIGHTX);
+    if (rx < -kStickThreshold) mask |= BitOf(PadInput::kRsLeft);
+    else if (rx > kStickThreshold)
+        mask |= BitOf(PadInput::kRsRight);
+    const Sint16 ry = SDL_GetGamepadAxis(pad.handle, SDL_GAMEPAD_AXIS_RIGHTY);
+    if (ry < -kStickThreshold) mask |= BitOf(PadInput::kRsUp);
+    else if (ry > kStickThreshold)
+        mask |= BitOf(PadInput::kRsDown);
+    return mask;
+}
+
 // Whether a map-space input is down on one pad.
 bool InputDownOn(const Pad& pad, PadInput input) {
-    auto button = [&pad](SDL_GamepadButton b) { return SDL_GetGamepadButton(pad.handle, b); };
     auto axis = [&pad](SDL_GamepadAxis a, bool positive) {
         const Sint16 v = SDL_GetGamepadAxis(pad.handle, a);
         return positive ? v > kStickThreshold : v < -kStickThreshold;
     };
     switch (input) {
     case PadInput::kSouth: case PadInput::kEast: case PadInput::kWest: case PadInput::kNorth:
-        return button(FaceButton(input, pad.nintendo));
-    case PadInput::kLb: return button(SDL_GAMEPAD_BUTTON_LEFT_SHOULDER);
-    case PadInput::kRb: return button(SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER);
+        return SDL_GetGamepadButton(pad.handle, FaceButton(input, pad.nintendo));
     case PadInput::kLt: return SDL_GetGamepadAxis(pad.handle, SDL_GAMEPAD_AXIS_LEFT_TRIGGER) > kTriggerThreshold;
     case PadInput::kRt: return SDL_GetGamepadAxis(pad.handle, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) > kTriggerThreshold;
-    case PadInput::kStart: return button(SDL_GAMEPAD_BUTTON_START);
-    case PadInput::kBack: return button(SDL_GAMEPAD_BUTTON_BACK);
-    case PadInput::kGuide: return button(SDL_GAMEPAD_BUTTON_GUIDE);
-    case PadInput::kLs: return button(SDL_GAMEPAD_BUTTON_LEFT_STICK);
-    case PadInput::kRs: return button(SDL_GAMEPAD_BUTTON_RIGHT_STICK);
-    case PadInput::kDpadUp: return button(SDL_GAMEPAD_BUTTON_DPAD_UP);
-    case PadInput::kDpadDown: return button(SDL_GAMEPAD_BUTTON_DPAD_DOWN);
-    case PadInput::kDpadLeft: return button(SDL_GAMEPAD_BUTTON_DPAD_LEFT);
-    case PadInput::kDpadRight: return button(SDL_GAMEPAD_BUTTON_DPAD_RIGHT);
     case PadInput::kLsUp: return axis(SDL_GAMEPAD_AXIS_LEFTY, false);
     case PadInput::kLsDown: return axis(SDL_GAMEPAD_AXIS_LEFTY, true);
     case PadInput::kLsLeft: return axis(SDL_GAMEPAD_AXIS_LEFTX, false);
@@ -114,18 +168,10 @@ bool InputDownOn(const Pad& pad, PadInput input) {
     case PadInput::kRsDown: return axis(SDL_GAMEPAD_AXIS_RIGHTY, true);
     case PadInput::kRsLeft: return axis(SDL_GAMEPAD_AXIS_RIGHTX, false);
     case PadInput::kRsRight: return axis(SDL_GAMEPAD_AXIS_RIGHTX, true);
-    case PadInput::kMisc1: return button(SDL_GAMEPAD_BUTTON_MISC1);
-    case PadInput::kRightPaddle1: return button(SDL_GAMEPAD_BUTTON_RIGHT_PADDLE1);
-    case PadInput::kLeftPaddle1: return button(SDL_GAMEPAD_BUTTON_LEFT_PADDLE1);
-    case PadInput::kRightPaddle2: return button(SDL_GAMEPAD_BUTTON_RIGHT_PADDLE2);
-    case PadInput::kLeftPaddle2: return button(SDL_GAMEPAD_BUTTON_LEFT_PADDLE2);
-    case PadInput::kTouchpad: return button(SDL_GAMEPAD_BUTTON_TOUCHPAD);
-    case PadInput::kMisc2: return button(SDL_GAMEPAD_BUTTON_MISC2);
-    case PadInput::kMisc3: return button(SDL_GAMEPAD_BUTTON_MISC3);
-    case PadInput::kMisc4: return button(SDL_GAMEPAD_BUTTON_MISC4);
-    case PadInput::kMisc5: return button(SDL_GAMEPAD_BUTTON_MISC5);
-    case PadInput::kMisc6: return button(SDL_GAMEPAD_BUTTON_MISC6);
-    default: return false;
+    default:
+        for (const ButtonMap& m : kButtonMap)
+            if (m.input == input) return SDL_GetGamepadButton(pad.handle, m.button);
+        return false;
     }
 }
 
@@ -227,16 +273,24 @@ bool PadSdl_InputDown(PadInput input) {
 }
 
 unsigned PadSdl_Word(const std::vector<PadBinding>& map) {
+    if (g_pads.empty()) return 0;
+    std::uint64_t pressed = 0;
+    for (const Pad& pad : g_pads) pressed |= PadPressedMask(pad);
+    if (pressed == 0) return 0;
     unsigned word = 0;
-    for (const PadBinding& b : map)
-        if (PadSdl_InputDown(b.input)) word |= b.bits;
+    for (const PadBinding& b : map) {
+        const unsigned bit = static_cast<unsigned>(b.input);
+        if (bit < static_cast<unsigned>(PadInput::kCount) && ((pressed >> bit) & 1u)) word |= b.bits;
+    }
     return word;
 }
 
 int PadSdl_FirstInputDown() {
-    for (int i = 0; i < static_cast<int>(PadInput::kCount); ++i)
-        if (PadSdl_InputDown(static_cast<PadInput>(i))) return i;
-    return -1;
+    if (g_pads.empty()) return -1;
+    std::uint64_t pressed = 0;
+    for (const Pad& pad : g_pads) pressed |= PadPressedMask(pad);
+    if (pressed == 0) return -1;
+    return static_cast<int>(std::countr_zero(pressed));
 }
 
 }  // namespace bof3x::input

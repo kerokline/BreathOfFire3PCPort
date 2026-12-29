@@ -102,6 +102,23 @@ struct Converted {
     const unsigned char* stp;    // DIV-0160: one byte a texel, 255 where the colour has bit 15; null when the surface carries none
 };
 
+// The shift and width of a channel mask.
+void MaskBits(U mask, U* shift, U* bits);
+
+// A channel of `raw` under a mask of `bits` at `shift`, widened to 8 bits with
+// the high bits repeated below, as DirectDraw expanded them.
+inline U Channel(U raw, U mask, U shift, U bits) {
+    if (bits == 0) return 0;
+    const U v = (raw & mask) >> shift;
+    if (bits >= 8) return v >> (bits - 8);
+    return (v << (8 - bits)) | (v >> (2 * bits > 8 ? 2 * bits - 8 : 0));
+}
+
+// Verifies that a built-in shader source's SHA-256 matches the digest recorded
+// when its compiled bytecode was generated; Fatal on mismatch.
+void VerifyShaderSource(const char* name, const char* src, const char* expected_sha256,
+                        const char* tool = "tools/compile_shaders.py");
+
 // Converts `pixels` (the surface's format) to B8G8R8A8: alpha 0 for a texel
 // whose alpha bit is clear (a format with alpha) or that equals the colour
 // key `keyed` / `key`; 255 otherwise. DIV-0160: while the textures carry bit

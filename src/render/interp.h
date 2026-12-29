@@ -52,12 +52,18 @@ bool On();
 // after it, and nothing of the time before is used.
 void SetOn(bool on);
 
+struct Options {
+    bool debug = false;
+    bool figures = false;
+    U figures_fc = 0;
+};
+
 // Keeps `frame` as the frame the next Build moves back towards.
 void Keep(const Frame& frame);
 
 // Writes frame.n_vertices vertices to `out`: frame's own, the matched ones
 // with x, y, z and rhw halfway to the kept frame's. max_move is the cap in
 // the vertices' own units (target pixels). False when no frame is kept.
-bool Build(const Frame& frame, Vertex* out, float max_move, Stats* stats);
+bool Build(const Frame& frame, Vertex* out, float max_move, Stats* stats, const Options& options = {});
 
 }  // namespace render::interp

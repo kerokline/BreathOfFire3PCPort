@@ -55,8 +55,6 @@
 #include <string>
 #include <vector>
 
-#include "bof3/symbols.gen.h"
-#include "common/sha256.h"
 #include "hook/log.h"
 #include "os/env.h"
 #include "render/sdlgpu_ask.h"
@@ -64,6 +62,7 @@
 #include "render/fb_grab.h"
 #include "render/live_look.h"
 #include "render/render_common.h"
+#include "render/render_window.h"
 #include "render/satpixie_params.h"
 #include "render/sdlgpu_surface.h"
 #include "render/shaders_spirv.h"
@@ -796,15 +795,7 @@ const ShaderCode& ShaderRow(ShaderId id) {
 SDL_GPUShader* MakeShader(ShaderId id) {
     const ShaderEntry& e = kShaders[id];
     const ShaderCode& c = ShaderRow(id);
-    if (c.source) {
-        const char* text = c.source();
-        std::string hex;
-        if (!bof3x::Sha256HexBytes(text, std::strlen(text), hex)) bof3::Fatal("render: sha256 of the %s shader failed", e.name);
-        if (hex != c.sha256)
-            bof3::Fatal("render: the %s shader's source (sha256 %s) is not the one its %s bytes were made from (%s): "
-                        "run %s and build again",
-                        e.name, hex.c_str(), ShaderFormatName(c.format), c.sha256, c.tool);
-    }
+    if (c.source) VerifyShaderSource(e.name, c.source(), c.sha256, c.tool);
     SDL_GPUShaderCreateInfo info = {};
     info.code_size = c.size;
     info.code = c.code;
@@ -830,24 +821,6 @@ SDL_GPUShader* MakeShader(ShaderId id) {
 #endif
     if (!shader) bof3::Fatal("render (SDL GPU): SDL_CreateGPUShader (%s, %s) failed: %s", e.name, ShaderFormatName(c.format), SDL_GetError());
     return shader;
-}
-
-// The window's client area in pixels. False when there is no window to ask -
-// it is already destroyed, and the frame in flight still presents after it -
-// with the reason logged; *w and *h are then 0. A minimised window answers
-// true with a size that may be 0. (render_window.h's WindowClientSize, on
-// SDL's window on every system.)
-bool ClientSize(U* w, U* h) {
-    *w = 0;
-    *h = 0;
-    int pw = 0, ph = 0;
-    if (!SDL_GetWindowSizeInPixels(g_window, &pw, &ph)) {
-        bof3::Log("render: SDL_GetWindowSizeInPixels failed (%s) - window gone, nothing shown", SDL_GetError());
-        return false;
-    }
-    *w = static_cast<U>(pw < 0 ? 0 : pw);
-    *h = static_cast<U>(ph < 0 ? 0 : ph);
-    return true;
 }
 
 // The SDL window a caller handed in. A null is the Win32 window path's
@@ -1129,12 +1102,49 @@ GpuTexture* GpuOf(Surface* s) {
 }
 
 void Put(GpuTexture* g, const Surface* s, const Converted& c) {
-    PutTexture(g->texture, c.bgra, s->width, s->height, 4);
-    if (!c.stp) return;   // DIV-0160: the bit-15 plane, made on the first upload that carries one
+    if (!c.stp) {
+        PutTexture(g->texture, c.bgra, s->width, s->height, 4);
+        return;
+    }
+    // DIV-0160: the bit-15 plane, made on the first upload that carries one,
+    // and batched into one transfer mapping and copy pass with c.bgra.
     if (!g->stp)
         g->stp = MakeTexture(s->width, s->height, SDL_GPU_TEXTUREFORMAT_R8_UNORM, SDL_GPU_TEXTUREUSAGE_SAMPLER, 1,
                              "SDL_CreateGPUTexture (bit 15)");
-    PutTexture(g->stp, c.stp, s->width, s->height, 1);
+    CostTimer timer(Cost().put);
+    const U w = s->width, h = s->height;
+    const U bgra_bytes = w * h * 4;
+    const U stp_bytes = w * h;
+    const U stp_rel = (bgra_bytes + 15) & ~15u;
+    Cost().uploads += 2;
+    Cost().bytes += bgra_bytes + stp_bytes;
+    EndPass();
+    SDL_GPUTransferBuffer* buffer;
+    U offset;
+    unsigned char* out;
+    Upload(stp_rel + stp_bytes, &buffer, &offset, &out);
+    std::memcpy(out, c.bgra, bgra_bytes);
+    std::memcpy(out + stp_rel, c.stp, stp_bytes);
+    SDL_UnmapGPUTransferBuffer(g_device, buffer);
+    SDL_GPUCopyPass* copy = Made(SDL_BeginGPUCopyPass(g_cmd), "SDL_BeginGPUCopyPass");
+    SDL_GPUTextureTransferInfo src = {};
+    src.transfer_buffer = buffer;
+    src.offset = offset;
+    src.pixels_per_row = w;
+    src.rows_per_layer = h;
+    SDL_GPUTextureRegion dst = {};
+    dst.texture = g->texture;
+    dst.w = w;
+    dst.h = h;
+    dst.d = 1;
+    // No cycle: the texture keeps its place, and the draws recorded before
+    // this copy run before it.
+    SDL_UploadToGPUTexture(copy, &src, &dst, false);
+    src.offset = offset + stp_rel;
+    dst.texture = g->stp;
+    SDL_UploadToGPUTexture(copy, &src, &dst, false);
+    SDL_EndGPUCopyPass(copy);
+    g_stat_uploads += 2;
 }
 
 // Makes the GPU texture hold what `version` sees, as render_d3d11.cpp's Bind.
@@ -1222,6 +1232,19 @@ void Grab(const Command& c) {
 // alone).
 bool Overlap(const Vertex* a, const Vertex* b) {
     constexpr float kMargin = 0.125f;
+    // Fast AABB separation pre-check: triangles separated by at least kMargin
+    // along X or Y already have a separating axis, avoiding shared-edge scans
+    // and the six SDL_sqrtf edge tests below.
+    const float ax0 = std::min(a[0].x, std::min(a[1].x, a[2].x));
+    const float ax1 = std::max(a[0].x, std::max(a[1].x, a[2].x));
+    const float bx0 = std::min(b[0].x, std::min(b[1].x, b[2].x));
+    const float bx1 = std::max(b[0].x, std::max(b[1].x, b[2].x));
+    if (bx0 - ax1 >= kMargin || ax0 - bx1 >= kMargin) return false;
+    const float ay0 = std::min(a[0].y, std::min(a[1].y, a[2].y));
+    const float ay1 = std::max(a[0].y, std::max(a[1].y, a[2].y));
+    const float by0 = std::min(b[0].y, std::min(b[1].y, b[2].y));
+    const float by1 = std::max(b[0].y, std::max(b[1].y, b[2].y));
+    if (by0 - ay1 >= kMargin || ay0 - by1 >= kMargin) return false;
     const float area_a = (a[1].x - a[0].x) * (a[2].y - a[0].y) - (a[1].y - a[0].y) * (a[2].x - a[0].x);
     const float area_b = (b[1].x - b[0].x) * (b[2].y - b[0].y) - (b[1].y - b[0].y) * (b[2].x - b[0].x);
     if (area_a == 0.0f || area_b == 0.0f) return false;
@@ -1530,7 +1553,7 @@ bool AndroidAcquireLostSurface() {
 
 SDL_GPUTexture* WindowTexture(U* w, U* h) {
     U cw = 0, ch = 0;
-    if (!ClientSize(&cw, &ch)) return nullptr;
+    if (!SdlWindowClientSize(g_window, &cw, &ch)) return nullptr;
     if (cw == 0 || ch == 0) return nullptr;
     SDL_GPUTexture* texture = nullptr;
     CostTimer timer(Cost().acquire);
@@ -2050,7 +2073,7 @@ void InitOnStack(const Options& options) {
     if (g_look == Look::kSatpixie) SatpixieInit(g_target_w, g_target_h);
 
     U cw = 0, ch = 0;
-    ClientSize(&cw, &ch);
+    SdlWindowClientSize(g_window, &cw, &ch);
     bof3::Log("render: SDL GPU (%s), window %u x %u, target %u x %u (view %u x %u at %u, %u columns a side), present %s",
               SDL_GetGPUDeviceDriver(g_device), cw, ch, g_target_w, g_target_h, options.logical_w, options.logical_h,
               options.scale, options.pad_x, options.point_filter ? "point" : "linear");
@@ -2100,9 +2123,10 @@ void PresentOnStack(Frame& frame, bool in_between) {
         const PresentCost& c = Cost();
         const double total = c.build + c.run + c.acquire + c.submit;
         if (total >= kPresentCostMs)
-            bof3::Log("present     fc %u %s total %.2f build %.2f run %.2f create %.2f convert %.2f put %.2f acquire %.2f submit %.2f "
+            bof3::Log("present     fc %u %s total %.2f build %.2f run %.2f create %.2f convert %.2f put %.2f acquire "
+                      "%.2f submit %.2f "
                       "made %u uploads %u bytes %u buffers %u",
-                      static_cast<U>(Frame_Counter), in_between ? "mid" : "frame", total, c.build, c.run, c.create, c.convert, c.put,
+                      FrameCounter(), in_between ? "mid" : "frame", total, c.build, c.run, c.create, c.convert, c.put,
                       c.acquire, c.submit, c.made, c.uploads, c.bytes, c.buffers);
         Cost() = {};
     }

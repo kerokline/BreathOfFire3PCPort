@@ -6,6 +6,7 @@
 #include "game/dat_load.h"
 
 #include "common/cache_manifest.h"   // the install's kind (docs/exe-retire-round.md X1)
+#include "common/fnv1a.h"
 #include "game/battle_text.h"
 #include "game/char_names.h"
 #include "game/dat_cache.h"
@@ -336,9 +337,7 @@ std::uint32_t ReadingRowSlots(const unsigned char* block) {
 }
 
 std::uint32_t ReadingRowHash(const unsigned char* block, std::uint32_t n) {
-    std::uint32_t h = 0x811C9DC5u;
-    for (std::uint32_t i = 0; i < 2 * n; ++i) h = (h ^ block[i]) * 0x01000193u;
-    return h;
+    return bof3::Fnv1a::Hash(block, std::size_t{2} * n);
 }
 
 void ReadingRowRetire(ReadingRowSide& s) {

@@ -11,10 +11,31 @@
 // `pad.`; the environment uses a comma-separated list.
 #pragma once
 
+#include <algorithm>
+#include <span>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace bof3x::input {
+
+namespace detail {
+
+inline char AsciiLower(char c) noexcept { return c >= 'A' && c <= 'Z' ? static_cast<char>(c + ('a' - 'A')) : c; }
+
+inline std::string_view Trim(std::string_view s) noexcept {
+    const std::size_t b = s.find_first_not_of(" \t\r\n");
+    if (b == std::string_view::npos) return {};
+    const std::size_t e = s.find_last_not_of(" \t\r\n");
+    return s.substr(b, e - b + 1);
+}
+
+inline bool EqualsNoCase(std::string_view a, std::string_view b) noexcept {
+    return std::equal(a.begin(), a.end(), b.begin(), b.end(),
+                      [](char x, char y) { return AsciiLower(x) == AsciiLower(y); });
+}
+
+} // namespace detail
 
 // The PlayStation pad's bits, the layout Pad_Read builds (docs/input-script.md
 // section 2). Never renumber: they are the game's.
@@ -119,7 +140,7 @@ bool KeysFromTable(const unsigned char* table, size_t bytes, std::vector<KeyBind
 // Enter start, right Shift select, Esc cross, Space circle. 24 entries, in the
 // order Key_TableDefault 0x66C648 holds them.
 constexpr int kDefaultKeyCount = 24;
-const std::vector<KeyBinding>& DefaultKeys();
+std::span<const KeyBinding> DefaultKeys();
 
 // Takes out the keys no game button may hold: Escape, which the original's
 // table gives to cross and which always pauses here (DIV-0240;
@@ -139,7 +160,7 @@ void DefaultKeyTable(unsigned char* out, size_t bytes);
 // to `out`. Format* write every entry.
 int ParseKeys(const std::string& text, char sep, std::vector<KeyBinding>& out);
 int ParsePad(const std::string& text, char sep, std::vector<PadBinding>& out, Layout& layout);
-std::string FormatKeys(const std::vector<KeyBinding>& keys, const char* prefix, const char* sep);
-std::string FormatPad(const std::vector<PadBinding>& pad, Layout layout, const char* prefix, const char* sep);
+std::string FormatKeys(std::span<const KeyBinding> keys, const char* prefix, const char* sep);
+std::string FormatPad(std::span<const PadBinding> pad, Layout layout, const char* prefix, const char* sep);
 
 }  // namespace bof3x::input

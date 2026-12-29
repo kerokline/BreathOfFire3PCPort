@@ -29,7 +29,6 @@
 #include <cstring>
 #include <string>
 
-#include "common/sha256.h"
 #include "hook/log.h"
 #include "render/fb_grab.h"
 #include "render/live_look.h"
@@ -450,16 +449,6 @@ Code Shader(const char* source, const char* entry, const char* profile, const un
     return {blob->GetBufferPointer(), blob->GetBufferSize(), blob};
 }
 
-// The build's bytecode was made from the source this build holds: an edited
-// shader with a stale shaders_compiled.h stops here by name.
-void CheckShaderSource(const char* name, const char* source, const char* sha256) {
-    std::string hex;
-    if (!bof3x::Sha256HexBytes(source, std::strlen(source), hex)) bof3::Fatal("render: sha256 of the %s shader failed", name);
-    if (hex != sha256)
-        bof3::Fatal("render: the %s shader's source (sha256 %s) is not the one shaders_compiled.h was made from (%s): "
-                    "run tools/compile_shaders.py and build again", name, hex.c_str(), sha256);
-}
-
 // --- set-up ----------------------------------------------------------------------------
 
 void MakeWindowTarget() {
@@ -554,6 +543,7 @@ void FreeGpu(Surface* s) {
   Release(g->texture);
   ReturnGpu(g);
   s->gpu = nullptr;
+  s->gpu_serial = 0;
 }
 
 GpuTexture* GpuOf(Surface* s) {
@@ -578,6 +568,7 @@ GpuTexture* GpuOf(Surface* s) {
       g->width = s->width;
       g->height = s->height;
       s->gpu = g;
+      s->gpu_serial = 0;
       s->dirty = true;
     }
     return g;
@@ -610,15 +601,20 @@ GpuTexture* Bind(TexVersion* version) {
     if (!s->pixels && !version->pixels) bof3::Fatal("render: a draw uses a released surface with no snapshot");
     GpuTexture* g = GpuOf(s);
     if (version->pixels) {
-        // A snapshot: what the surface held when the draw was recorded.
-        const Converted c = Convert(s, version->pixels, version->has_color_key, version->color_key);
-        g_ctx->UpdateSubresource(g->texture, 0, nullptr, c.bgra, s->width * 4, 0);
-        PutStp(g, s, c.stp);
+        // A snapshot: what the surface held when the draw was recorded. Skip
+        // re-conversion and re-upload while the GPU texture already holds it.
+        if (s->gpu_serial != version->serial) {
+            const Converted c = Convert(s, version->pixels, version->has_color_key, version->color_key);
+            g_ctx->UpdateSubresource(g->texture, 0, nullptr, c.bgra, s->width * 4, 0);
+            PutStp(g, s, c.stp);
+            s->gpu_serial = version->serial;
+        }
         s->dirty = s->pixels != nullptr;   // the live pixels come next, if there are any
     } else if (s->dirty) {
         const Converted c = Convert(s, s->pixels, s->has_color_key, s->color_key);
         g_ctx->UpdateSubresource(g->texture, 0, nullptr, c.bgra, s->width * 4, 0);
         PutStp(g, s, c.stp);
+        s->gpu_serial = 0;
         s->dirty = false;
     }
     return g;
@@ -1119,8 +1115,8 @@ void InitOnFiber(const Options& options) {
     ReadPixelOffset();
 
     if (!g_compile_at_start) {
-        CheckShaderSource("scene", kSceneShader, bof3::shaders::kSceneSourceSha256);
-        CheckShaderSource("present", kPresentShader, bof3::shaders::kPresentSourceSha256);
+        VerifyShaderSource("scene", kSceneShader, bof3::shaders::kSceneSourceSha256);
+        VerifyShaderSource("present", kPresentShader, bof3::shaders::kPresentSourceSha256);
         bof3::Log("render: shaders from the build's bytecode (tools/compile_shaders.py); nothing compiled at start-up");
     }
     Code vs = Shader(kSceneShader, "VS", "vs_4_0", bof3::shaders::kSceneVS);
@@ -1422,7 +1418,7 @@ bool MovieOnFiber(const MoviePicture& m) {
         g_ctx->ClearRenderTargetView(g_window_rtv, black);
         Code pvs = Shader(kPresentShader, "VS", "vs_4_0", bof3::shaders::kPresentVS);
         Code pps = Shader(kPresentShader, "PS", "ps_4_0", bof3::shaders::kPresentPS);
-        CheckShaderSource("present", kPresentShader, bof3::shaders::kPresentSourceSha256);
+        VerifyShaderSource("present", kPresentShader, bof3::shaders::kPresentSourceSha256);
         Check(g_device->CreateVertexShader(pvs.data, pvs.size, nullptr, &g_present_vs), "CreateVertexShader (present)");
         Check(g_device->CreatePixelShader(pps.data, pps.size, nullptr, &g_present_ps), "CreatePixelShader (present)");
         pvs.Done();

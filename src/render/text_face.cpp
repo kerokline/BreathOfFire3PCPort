@@ -93,7 +93,22 @@ void Canvas::Fill(int x, int y, int rw, int rh, std::uint32_t rgb, unsigned cove
     const int x0 = x < 0 ? 0 : x, y0 = y < 0 ? 0 : y;
     const int x1 = x + rw > static_cast<int>(w) ? static_cast<int>(w) : x + rw;
     const int y1 = y + rh > static_cast<int>(h) ? static_cast<int>(h) : y + rh;
-    if (cover > 255) cover = 255;
+    if (x0 >= x1 || y0 >= y1) return;
+    if (cover >= 255) {
+        const unsigned char b = static_cast<unsigned char>(rgb & 0xFF);
+        const unsigned char g = static_cast<unsigned char>((rgb >> 8) & 0xFF);
+        const unsigned char r = static_cast<unsigned char>((rgb >> 16) & 0xFF);
+        for (int yy = y0; yy < y1; ++yy) {
+            unsigned char* p = bgrx.data() + (static_cast<std::size_t>(yy) * w + x0) * 4;
+            for (int xx = x0; xx < x1; ++xx, p += 4) {
+                p[0] = b;
+                p[1] = g;
+                p[2] = r;
+                p[3] = 255;
+            }
+        }
+        return;
+    }
     for (int yy = y0; yy < y1; ++yy) {
         unsigned char* p = bgrx.data() + (static_cast<std::size_t>(yy) * w + x0) * 4;
         for (int xx = x0; xx < x1; ++xx, p += 4) Blend(p, rgb, cover);
@@ -119,6 +134,11 @@ void Canvas::Star(int x, int y, int side, std::uint32_t rgb) {
         px[i] = c + r * std::cos(a);
         py[i] = c + r * std::sin(a) + side * 0.03f;
     }
+    float slope[10];
+    for (int i = 0, j = 9; i < 10; j = i++) {
+        const float dy = py[j] - py[i];
+        slope[i] = dy != 0.0f ? (px[j] - px[i]) / dy : 0.0f;
+    }
     // Four by four samples a pixel, each inside or outside by the crossing count.
     for (int yy = 0; yy < side; ++yy) {
         if (y + yy < 0 || y + yy >= static_cast<int>(h)) continue;
@@ -129,7 +149,7 @@ void Canvas::Star(int x, int y, int side, std::uint32_t rgb) {
                 const float sx = xx + ((s & 3) + 0.5f) * 0.25f, sy = yy + ((s >> 2) + 0.5f) * 0.25f;
                 bool inside = false;
                 for (int i = 0, j = 9; i < 10; j = i++) {
-                    if ((py[i] > sy) != (py[j] > sy) && sx < (px[j] - px[i]) * (sy - py[i]) / (py[j] - py[i]) + px[i]) inside = !inside;
+                    if ((py[i] > sy) != (py[j] > sy) && sx < (sy - py[i]) * slope[i] + px[i]) inside = !inside;
                 }
                 in += inside;
             }

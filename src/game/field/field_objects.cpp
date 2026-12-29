@@ -10,6 +10,7 @@
 #include <initializer_list>
 
 #include "bof3/symbols.gen.h"
+#include "common/fnv1a.h"
 #include "game/move_script_bytes.h"
 #include "game/record_views.h"
 #include "game/records.h"
@@ -127,11 +128,7 @@ void __cdecl StubAttachOffset(std::int32_t* out, unsigned char i) {
     Disturb();
 }
 void __cdecl StubUpdate(unsigned char* o) { Record(12, Id(o)); Disturb(); }
-std::uint32_t Sum(const void* p, unsigned n) {
-    std::uint32_t h = 0x811C9DC5u;
-    for (unsigned i = 0; i < n; ++i) h = (h ^ static_cast<const unsigned char*>(p)[i]) * 0x01000193u;
-    return h;
-}
+std::uint32_t Sum(const void* p, unsigned n) { return bof3::Fnv1a::Hash(p, n); }
 void __cdecl StubPush() { Record(13); }
 void __cdecl StubPop() { Record(14); }
 short* __cdecl StubRotMatrix(const short* a, short* m) {

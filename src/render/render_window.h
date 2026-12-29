@@ -17,6 +17,8 @@
 
 #include "render/render_shim.h"
 
+struct SDL_Window;
+
 namespace render {
 
 // What the swap chain's OutputWindow and DXGI's MakeWindowAssociation take
@@ -31,5 +33,10 @@ void* SwapChainWindow(void* window);
 // that may be 0. Linux: SDL_GetWindowSizeInPixels on the SDL_Window* - the
 // swap chain's back buffer is in pixels, not in SDL's window coordinates.
 bool WindowClientSize(void* window, U* w, U* h);
+
+// The SDL window's client area in pixels, into *w and *h, with the same
+// contract as WindowClientSize. Shared by render_window_sdl.cpp (off Windows)
+// and render_sdlgpu.cpp (on every system where BOF3X_SDLGPU is enabled).
+bool SdlWindowClientSize(SDL_Window* window, U* w, U* h);
 
 }  // namespace render

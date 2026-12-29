@@ -468,10 +468,10 @@ if(NOT WIN32)
   include(cmake/linux_target.cmake)
   return()
 endif()
-# The SDL GPU backend's file is in no Windows list (linux_tree.py's
-# LINUX_ONLY, from which the Linux list takes it): the switch adds it here.
+# The SDL GPU backend's files are in no Windows list (linux_tree.py's
+# LINUX_ONLY, from which the Linux list takes them): the switch adds them here.
 if(BOF3X_SDLGPU)
-  list(APPEND _dll_sources src/render/render_sdlgpu.cpp)
+  list(APPEND _dll_sources src/render/render_sdlgpu.cpp src/render/render_window_sdl.cpp)
 endif()
 add_library(bof3x SHARED ${_dll_sources})
 # Each object's functions and their stack frames, in a .su file beside it: tools/frame_census.py
