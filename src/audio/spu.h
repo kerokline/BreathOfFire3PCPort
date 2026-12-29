@@ -149,25 +149,36 @@ private:
         std::int32_t out = 0;        // OUTX of the current sample (after the envelope)
     };
 
+    struct ReverbCtx;
+
     void CheckVoice(int v) const;
     void LatchKeys();
     void KeyOnVoice(Voice& voice);
     void LoadBlock(Voice& voice);
+    void AdvanceBlockAddress(Voice& voice, int v);
     void FinishBlock(Voice& voice, int v);
+    void FinishBlockSilent(Voice& voice, int v);
     void StepAdsr(Voice& voice);
     static void StepVolume(Volume& vol);
     void WriteVolume(Volume& vol, std::uint16_t value);
     void StepNoise();
-    void StepReverb(int channel, std::int32_t input);
-    std::int16_t RamHalf(std::uint32_t byte_address) const { return static_cast<std::int16_t>(ram_[(byte_address & 0x7FFFE) >> 1]); }
-    std::uint32_t ReverbAddress(std::int32_t offset_bytes) const;
-    std::int16_t ReverbRead(std::int32_t offset_bytes) const;
-    void ReverbWrite(std::int32_t offset_bytes, std::int32_t value);
+    void InitReverbCtx(ReverbCtx& ctx);
+    void RenderReverb(ReverbCtx& reverb, int isa_kind, int frames, const std::int32_t* wet_l, const std::int32_t* wet_r,
+                      std::int16_t* rev_l, std::int16_t* rev_r);
+    // Render's two ways: a sample at a time, or up to kBlock a voice at a time.
+    static constexpr int kBlock = 64;
+    bool CanUseBlockPath(int frames) const;
+    void RenderSilentVoice(Voice& voice, int v, int frames);
+    int RenderSteadyVoice(Voice& voice, int v, int frames, std::int32_t* acc_l, std::int32_t* acc_r, int isa_kind);
+    void RenderActiveVoice(Voice& voice, int v, int frames, std::int32_t* acc_l, std::int32_t* acc_r, int isa_kind);
+    void RenderBlock(std::int16_t* stereo, int frames, ReverbCtx& reverb, int isa_kind);
+    void RenderSample(std::int16_t* stereo, ReverbCtx& reverb, int isa_kind);
 
     std::uint16_t ram_[kRamBytes / 2];
     Voice voices_[kVoices];
     std::uint32_t pending_key_on_ = 0;
     std::uint8_t key_on_wait_[kVoices] = {};      // samples left (+1) before a written key on acts
+    std::uint32_t key_on_wait_mask_ = 0;          // the voices whose key_on_wait_ is not 0
     std::uint32_t pending_key_off_ = 0;
     std::uint32_t pmon_ = 0;
     std::uint32_t non_ = 0;
@@ -184,9 +195,20 @@ private:
     std::int32_t noise_timer_ = 0;
     std::uint32_t tick_ = 0;           // samples since reset
     std::uint32_t capture_index_ = 0;  // 0..0x1FF
-    // Reverb resampler histories at 44.1 kHz, indexed by tick & 63.
-    std::int16_t rev_in_[2][64] = {};
-    std::int16_t rev_out_[2][64] = {};
+    // The reverb resampler's histories, the last 64 ticks: a channel's inputs
+    // by the tick's parity, and its outputs, which it has on every second tick
+    // (left on even ones, right on odd). Entry (tick / 2) & 31, held twice, 32
+    // apart, so that the FIR reads its 20 in a row.
+    std::int16_t rev_in_half_[2][2][64] = {};
+    std::int16_t rev_out_half_[2][64] = {};
+    // RenderBlock's working arrays, worth nothing between two blocks. Here and
+    // not on the stack: a song's start renders on a game task's 16 KB slice
+    // (docs/known-defects.md D444).
+    struct BlockScratch {
+        std::int32_t dry_l[kBlock], dry_r[kBlock], wet_l[kBlock], wet_r[kBlock];
+        std::int16_t rev_l[kBlock], rev_r[kBlock], noise[kBlock], out[kBlock];
+    };
+    BlockScratch block_ = {};
 };
 
 } // namespace psx

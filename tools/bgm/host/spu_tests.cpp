@@ -4,6 +4,7 @@
 // the model against it. docs/spu-model.md says what each test establishes.
 #include "audio/spu.h"
 
+#include <chrono>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -12,6 +13,7 @@
 #include <vector>
 
 #include "abort_check.h"
+#include "common/simd.h"
 
 namespace {
 
@@ -462,7 +464,7 @@ void TestAdsr() {
         s->SetVoiceAdsr1(0, 0x0003);              // attack shift 0, decay shift 0, sustain level 3
         s->SetVoiceAdsr2(0, (0x1F << 8) | (3 << 6) | 11); // sustain rate 7Fh (never steps), linear release shift 11
         KeyOnAndWait(*s, 1);
-        std::int16_t out[2];
+        std::int16_t out[6];
         s->Render(out, 3);
         CHECK_EQ(s->VoiceEnvelope(0), 32767);
         s->Render(out, 1);
@@ -504,7 +506,7 @@ void TestAdsr() {
         s->SetVoiceAdsr1(0, 0x00FF);
         s->SetVoiceAdsr2(0, 0x001F);
         KeyOnAndWait(*s, 1);
-        std::int16_t out[2];
+        std::int16_t out[6];
         s->Render(out, 3);
         s->KeyOff(1);
         std::vector<std::int16_t> buf(2 * 70000);
@@ -790,10 +792,257 @@ void TestAborts() {
     CHECK(!Aborts([] { Spu s; s.SetControl(0xC000); std::int16_t o[2]; s.Render(o, 1); }));
 }
 
+// --- the block path against the sample path ---------------------------------
+
+// Everything a register or RAM read can tell of an SPU after a script, with
+// the samples it rendered.
+struct Snapshot {
+    std::vector<std::int16_t> pcm;
+    std::uint32_t endx = 0;
+    int noise = 0;
+    int env[Spu::kVoices] = {}, lsa[Spu::kVoices] = {}, left[Spu::kVoices] = {}, right[Spu::kVoices] = {}, phase[Spu::kVoices] = {};
+    std::vector<std::uint8_t> ram;
+};
+
+// Renders n more frames: in one call, or - Render's block path wants two
+// frames at least - a frame a call, which is the sample path.
+void RenderMore(Spu& s, Snapshot& snap, int n, bool by_sample) {
+    const std::size_t at = snap.pcm.size();
+    snap.pcm.resize(at + 2 * static_cast<std::size_t>(n));
+    if (!by_sample) s.Render(snap.pcm.data() + at, n);
+    for (int f = 0; by_sample && f < n; ++f) s.Render(snap.pcm.data() + at + 2 * f, 1);
+}
+
+void Finish(const Spu& s, Snapshot& snap) {
+    snap.endx = s.Endx();
+    snap.noise = s.NoiseLevel();
+    for (int v = 0; v < Spu::kVoices; ++v) {
+        snap.env[v] = s.VoiceEnvelope(v);
+        snap.lsa[v] = s.VoiceLoopAddress(v);
+        snap.left[v] = s.VoiceCurrentVolumeLeft(v);
+        snap.right[v] = s.VoiceCurrentVolumeRight(v);
+        snap.phase[v] = s.VoiceAdsrPhase(v);
+    }
+    snap.ram.resize(Spu::kRamBytes);   // the capture buffers and the reverb's area among it
+    s.ReadRam(0, snap.ram.data(), Spu::kRamBytes);
+}
+
+void CheckSame(const Snapshot& got, const Snapshot& want) {
+    CHECK_EQ(got.pcm.size(), want.pcm.size());
+    for (std::size_t i = 0; i < got.pcm.size() && i < want.pcm.size(); ++i)
+        if (got.pcm[i] != want.pcm[i]) {
+            std::printf("  the first difference is at frame %d\n", static_cast<int>(i / 2));
+            break;
+        }
+    CHECK(got.pcm == want.pcm);
+    CHECK_EQ(got.endx, want.endx);
+    CHECK_EQ(got.noise, want.noise);
+    for (int v = 0; v < Spu::kVoices; ++v) {
+        CHECK_EQ(got.env[v], want.env[v]);
+        CHECK_EQ(got.lsa[v], want.lsa[v]);
+        CHECK_EQ(got.left[v], want.left[v]);
+        CHECK_EQ(got.right[v], want.right[v]);
+        CHECK_EQ(got.phase[v], want.phase[v]);
+    }
+    CHECK(got.ram == want.ram);
+}
+
+// 18 voices with looped and one-shot samples, envelopes and volumes of all
+// kinds, noise, reverb and its wrap, rendered in pieces of odd sizes with
+// writes between them.
+Snapshot BusyScript(bool by_sample) {
+    auto s = NewSpu();
+    const std::uint16_t noise_clock = (7u << 10) | (2u << 8);
+    s->SetControl(0xC080 | noise_clock);   // reverb writes on
+    s->ApplyReverbPreset(psx::kSpuReverbPresets[0]);
+    s->SetReverbOutputVolume(0x7FFF, 0x8000);
+    s->SetReverbMode(0x000FFF);
+    s->SetNoiseMode(1u << 17);
+    std::uint32_t seed = 0x9E3779B9u;
+    for (int v = 0; v < 18; ++v) {
+        const std::uint32_t base = 0x1000u + static_cast<std::uint32_t>(v) * 0x80u;
+        const bool one_shot = v == 1 || v == 5;   // voice 1 is captured
+        for (int b = 0; b < 8; ++b) {
+            int nibbles[28];
+            for (int& n : nibbles) {
+                seed = seed * 1664525u + 1013904223u;
+                n = static_cast<int>(seed >> 28);
+            }
+            const int flags = (b == 0 ? 0x04 : 0) | (b == 7 ? (one_shot ? 0x01 : 0x03) : 0);
+            Put(*s, base + static_cast<std::uint32_t>(b) * 16, MakeBlock((v + b) % 5, v < 4 ? v : 5 + (v + b) % 5, flags, nibbles));
+        }
+        s->SetVoiceStartAddress(v, static_cast<std::uint16_t>(base / 8));
+        s->SetVoiceLoopAddress(v, static_cast<std::uint16_t>(base / 8));
+        s->SetVoicePitch(v, static_cast<std::uint16_t>(0x0713 + v * 0x01E7));
+        s->SetVoiceAdsr1(v, static_cast<std::uint16_t>(((v & 1) << 15) | ((v % 6) << 10) | ((v % 4) << 8) | ((v % 5) << 4) | (v & 0x0F)));
+        s->SetVoiceAdsr2(v, static_cast<std::uint16_t>(v < 12 ? 0x1F00 : 0x4008 | ((v & 7) << 8)));
+        s->SetVoiceVolumeLeft(v, static_cast<std::uint16_t>(0x1800 + v * 0x0180));
+        s->SetVoiceVolumeRight(v, static_cast<std::uint16_t>(0x3C00 - v * 0x0180));
+    }
+    s->SetVoiceVolumeLeft(14, 0x8020);   // a volume sweep
+    s->KeyOn(0x03FFFF);
+
+    Snapshot snap;
+    for (int n : {1, 3, 7, 13, 63, 64, 65, 131, 735}) RenderMore(*s, snap, n, by_sample);
+    s->SetMainVolumeLeft(0x4000);   // -0x8000
+    for (int n : {1280, 735}) RenderMore(*s, snap, n, by_sample);
+    s->KeyOff(0x000300);
+    s->SetPitchModulation(1u << 2);
+    RenderMore(*s, snap, 517, by_sample);
+    s->SetPitchModulation(0);
+    s->SetMainVolumeLeft(0xA010);   // a main volume sweep
+    s->ApplyReverbPreset(psx::kSpuReverbPresets[4]);
+    for (int n : {111, 64}) RenderMore(*s, snap, n, by_sample);
+    s->SetControl(0x8080 | noise_clock);   // muted
+    RenderMore(*s, snap, 19, by_sample);
+    s->SetControl(0xC080 | noise_clock);
+    s->SetMainVolumeLeft(0x2800);
+    s->KeyOn(1u << 1);
+    for (int n : {300, 128, 735}) RenderMore(*s, snap, n, by_sample);
+    Finish(*s, snap);
+    return snap;
+}
+
+void TestBlockPath() {
+    using bof3::simd::Isa;
+    const Snapshot want = BusyScript(true);
+    CHECK(want.pcm != std::vector<std::int16_t>(want.pcm.size()));
+    for (Isa isa : {Isa::Scalar, Isa::Sse2, Isa::Avx2, Isa::Neon}) {
+        if (!bof3::simd::Supports(isa)) continue;
+        bof3::simd::SetOverrideIsa(isa);
+        const Snapshot by_block = BusyScript(false), by_sample = BusyScript(true);
+        bof3::simd::ClearOverrideIsa();
+        std::printf("  %s\n", bof3::simd::IsaName(isa));
+        CheckSame(by_block, want);
+        CheckSame(by_sample, want);
+    }
+}
+
+// A one-block sample that ends without the repeat flag and loops to itself:
+// its first end forces the release at level 0, and each end after that, 28
+// samples on, restarts the release's rate counter - which at shift 20 needs
+// 512 samples for a step. So the voice never leaves the release phase.
+void TestBlockPathSilentRelease() {
+    Snapshot snaps[2];
+    for (bool by_sample : {false, true}) {
+        auto s = NewSpu();
+        s->ApplyReverbPreset(psx::kSpuReverbPresets[9]);   // Off: ESA at the end of the RAM
+        Put(*s, 0x1000, MakeBlockFill(0, 4, 0x01, 5));
+        s->SetVoiceStartAddress(0, 0x1000 / 8);
+        s->SetVoiceLoopAddress(0, 0x1000 / 8);
+        s->SetVoicePitch(0, 0x1000);
+        s->SetVoiceAdsr1(0, 0x000F);
+        s->SetVoiceAdsr2(0, 20);
+        s->SetVoiceVolumeLeft(0, 0x3FFF);
+        s->KeyOn(1);
+        RenderMore(*s, snaps[by_sample], 64, by_sample);
+        int left_release = 0;   // looked for often: a next end forces the phase back
+        for (int i = 0; i < 400; ++i) {
+            RenderMore(*s, snaps[by_sample], 7, by_sample);
+            if (s->VoiceAdsrPhase(0) != 3) ++left_release;
+        }
+        CHECK_EQ(left_release, 0);
+        Finish(*s, snaps[by_sample]);
+    }
+    CheckSame(snaps[0], snaps[1]);
+}
+
+// The reverb's work area over the capture buffers, its writes off and its
+// registers 0: it plays the RAM at its address, which is what voice 1 was a
+// lap of the capture buffer ago and not what this block has just captured.
+void TestBlockPathReverbOverCapture() {
+    Snapshot snaps[2];
+    for (bool by_sample : {false, true}) {
+        auto s = NewSpu();
+        s->SetReverbBase(0x800 / 8);
+        s->SetReverbOutputVolume(0x7FFF, 0x7FFF);
+        for (int b = 0; b < 8; ++b)
+            Put(*s, 0x1000 + 16u * static_cast<std::uint32_t>(b), MakeBlockFill(0, b % 3, b == 0 ? 0x04 : b == 7 ? 0x03 : 0, b + 1));
+        s->SetVoiceStartAddress(1, 0x1000 / 8);
+        s->SetVoicePitch(1, 0x0F00);
+        s->SetVoiceAdsr1(1, 0x000F);
+        s->SetVoiceAdsr2(1, 0x1FC0);
+        s->KeyOn(2);
+        RenderMore(*s, snaps[by_sample], 64 * 40, by_sample);
+        Finish(*s, snaps[by_sample]);
+    }
+    CHECK(snaps[1].pcm != std::vector<std::int16_t>(snaps[1].pcm.size()));
+    CheckSame(snaps[0], snaps[1]);
+}
+
+// spu_tests --bench: the time 20 seconds of 16 voices with reverb take, and the
+// FNV-1a of what was rendered, which a change for speed must leave as it was.
+int RunBench() {
+    constexpr int kTotalFrames = 882000;   // 20 s at 44,100 Hz
+    constexpr int kChunkFrames = 735;      // 1/60 s per chunk (1,200 chunks)
+    constexpr int kActiveVoices = 16;
+
+    auto s = NewSpu();
+    s->SetControl(0xC080);   // enabled, unmuted, reverb write enabled
+    s->SetMainVolumeLeft(0x2800);
+    s->SetMainVolumeRight(0x2800);
+    s->ApplyReverbPreset(psx::kSpuReverbPresets[0]);   // Room
+    s->SetReverbOutputVolume(0x2000, 0x2000);
+    s->SetReverbMode((1u << kActiveVoices) - 1u);
+
+    std::uint32_t seed = 0x12345678u;
+    auto next_u32 = [&seed]() {
+        seed = seed * 1664525u + 1013904223u;
+        return seed;
+    };
+
+    for (int v = 0; v < kActiveVoices; ++v) {
+        const std::uint32_t base = 0x1000u + static_cast<std::uint32_t>(v) * 0x80u;
+        for (int blk_idx = 0; blk_idx < 8; ++blk_idx) {
+            int nibs[28];
+            for (int j = 0; j < 28; ++j) {
+                nibs[j] = static_cast<int>((next_u32() >> 24) & 0x0Fu);
+            }
+            const int filter = (v + blk_idx) % 5;
+            const int range = 7 + ((v + blk_idx) % 3);   // modest amplitude to avoid clipping
+            const int flags = (blk_idx == 0 ? 0x04 : 0) | (blk_idx == 7 ? 0x03 : 0);
+            Put(*s, base + static_cast<std::uint32_t>(blk_idx * 16), MakeBlock(filter, range, flags, nibs));
+        }
+        s->SetVoiceStartAddress(v, static_cast<std::uint16_t>(base / 8));
+        s->SetVoicePitch(v, static_cast<std::uint16_t>(0x0800 + v * 0x0120));
+        const std::uint16_t attack_shift = static_cast<std::uint16_t>((v % 5) * 2);
+        const std::uint16_t decay_shift = static_cast<std::uint16_t>(2 + (v % 8));
+        const std::uint16_t sustain_level = static_cast<std::uint16_t>(0x08 + (v % 8));
+        s->SetVoiceAdsr1(v, static_cast<std::uint16_t>((attack_shift << 10) | (decay_shift << 4) | sustain_level));
+        s->SetVoiceAdsr2(v, 0x1F00);   // slow linear sustain hold
+        const std::uint16_t pan_l = static_cast<std::uint16_t>(0x0C00 + v * 0x00C0);
+        const std::uint16_t pan_r = static_cast<std::uint16_t>(0x1800 - v * 0x00C0);
+        s->SetVoiceVolumeLeft(v, pan_l);
+        s->SetVoiceVolumeRight(v, pan_r);
+    }
+
+    s->KeyOn((1u << kActiveVoices) - 1u);
+
+    std::vector<std::int16_t> pcm(static_cast<std::size_t>(2 * kTotalFrames));
+    const auto t0 = std::chrono::steady_clock::now();
+    for (int done = 0; done < kTotalFrames; done += kChunkFrames) {
+        const int n = (kTotalFrames - done) < kChunkFrames ? (kTotalFrames - done) : kChunkFrames;
+        s->Render(pcm.data() + 2 * done, n);
+    }
+    const auto t1 = std::chrono::steady_clock::now();
+    std::uint32_t fnv = 2166136261u;
+    for (std::int16_t sample : pcm) {
+        fnv = (fnv ^ static_cast<std::uint16_t>(sample)) * 16777619u;
+    }
+    const double ms = std::chrono::duration<double, std::milli>(t1 - t0).count();
+    const double ns_per_frame = (ms * 1.0e6) / static_cast<double>(kTotalFrames);
+    const double realtime = 20000.0 / (ms > 0.0 ? ms : 1.0e-9);
+    std::printf("simd: host=%s\n", bof3::simd::IsaName(bof3::simd::HostIsa()));
+    std::printf("spu_bench: %.2f ms, %.1f ns/frame, %.1fx realtime, fnv1a=0x%08X\n",
+                ms, ns_per_frame, realtime, fnv);
+    return 0;
+}
+
 } // namespace
 
 int main(int argc, char** argv) {
     abort_check::ChildMode(argc, argv);
+    if (argc > 1 && std::strcmp(argv[1], "--bench") == 0) return RunBench();
     struct {
         const char* name;
         void (*fn)();
@@ -811,6 +1060,9 @@ int main(int argc, char** argv) {
         {"reverb structure", TestReverbStructure},
         {"reverb presets", TestReverbPresetsStable},
         {"reverb write disable", TestReverbWriteDisable},
+        {"block path", TestBlockPath},
+        {"block path: a silent release", TestBlockPathSilentRelease},
+        {"block path: reverb over the capture buffers", TestBlockPathReverbOverCapture},
         {"aborts", TestAborts},
     };
     for (const auto& t : tests) {
