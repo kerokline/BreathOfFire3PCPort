@@ -7,6 +7,7 @@
 #include <cstddef>
 #include <cstdio>
 #include <cstring>
+#include <memory>
 #include <vector>
 
 #include "bof3/symbols.gen.h"
@@ -739,10 +740,10 @@ void SelfTest() {
     Run c;
     DecodeAll(Ours(), clip.data(), static_cast<std::uint32_t>(clip.size()), expect, &c);
     const std::uint32_t samples = static_cast<std::uint32_t>(c.pcm.size() / 2);
-    media::XaClip probe;
+    auto probe = std::make_unique<media::XaClip>();
     char why[160];
-    if (!probe.Open(clip.data(), clip.size(), why, sizeof why)) bof3::Fatal("DIV-0215 self-test: the clip does not open: %s", why);
-    const std::uint32_t total = static_cast<std::uint32_t>(probe.TotalFrames());
+    if (!probe->Open(clip.data(), clip.size(), why, sizeof why)) bof3::Fatal("DIV-0215 self-test: the clip does not open: %s", why);
+    const std::uint32_t total = static_cast<std::uint32_t>(probe->TotalFrames());
     bool tail_silent = samples >= total;
     for (std::size_t i = 2 * static_cast<std::size_t>(total); tail_silent && i < c.pcm.size(); ++i) tail_silent = c.pcm[i] == 0;
     if (!c.opened || c.frames != expect || c.frames != (total + 1151) / 1152 || samples != c.frames * 1152 || !tail_silent ||
