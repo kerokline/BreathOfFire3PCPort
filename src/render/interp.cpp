@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <cstring>
 #include <new>
@@ -11,16 +12,76 @@
 #include <vector>
 
 #include "common/fnv1a.h"
+#include "common/simd.h"
 #include "hook/log.h"
 #include "hook/memory_refused.h"
 #include "os/clock.h"
 #include "os/env.h"
+
+#if BOF3_SIMD_X86
+#include <immintrin.h>
+#elif BOF3_SIMD_ARM64
+#include <arm_neon.h>
+#endif
 
 namespace render::interp {
 namespace {
 
 using Key = std::uint64_t;
 using Fnv = bof3::Fnv1a64;
+
+static_assert(offsetof(Vertex, x) == 0 && offsetof(Vertex, y) == 4 &&
+                  offsetof(Vertex, z) == 8 && offsetof(Vertex, rhw) == 12,
+              "Vertex x, y, z, rhw must be four contiguous floats");
+
+void LerpMidpointScalar(Vertex* o, const Vertex* was, const Vertex* now, U count) noexcept {
+    for (U i = 0; i < count; ++i) {
+        o[i].x = (was[i].x + now[i].x) * 0.5f;
+        o[i].y = (was[i].y + now[i].y) * 0.5f;
+        o[i].z = (was[i].z + now[i].z) * 0.5f;
+        o[i].rhw = (was[i].rhw + now[i].rhw) * 0.5f;
+    }
+}
+
+#if BOF3_SIMD_X86
+BOF3_SIMD_TARGET("sse2")
+void LerpMidpointSse(Vertex* o, const Vertex* was, const Vertex* now, U count) noexcept {
+    const __m128 half = _mm_set1_ps(0.5f);
+    for (U i = 0; i < count; ++i) {
+        const __m128 w = _mm_loadu_ps(&was[i].x);
+        const __m128 n = _mm_loadu_ps(&now[i].x);
+        _mm_storeu_ps(&o[i].x, _mm_mul_ps(_mm_add_ps(w, n), half));
+    }
+}
+#endif
+
+#if BOF3_SIMD_ARM64
+void LerpMidpointNeon(Vertex* o, const Vertex* was, const Vertex* now, U count) noexcept {
+    for (U i = 0; i < count; ++i) {
+        const float32x4_t w = vld1q_f32(&was[i].x);
+        const float32x4_t n = vld1q_f32(&now[i].x);
+        vst1q_f32(&o[i].x, vmulq_n_f32(vaddq_f32(w, n), 0.5f));
+    }
+}
+#endif
+
+void LerpMidpoint(Vertex* o, const Vertex* was, const Vertex* now, U count, bof3::simd::Isa isa) noexcept {
+#if BOF3_SIMD_X86
+    if (isa == bof3::simd::Isa::Sse2 || isa == bof3::simd::Isa::Ssse3 ||
+        isa == bof3::simd::Isa::Sse41 || isa == bof3::simd::Isa::Avx2) {
+        LerpMidpointSse(o, was, now, count);
+        return;
+    }
+#elif BOF3_SIMD_ARM64
+    if (isa == bof3::simd::Isa::Neon) {
+        LerpMidpointNeon(o, was, now, count);
+        return;
+    }
+#else
+    (void)isa;
+#endif
+    LerpMidpointScalar(o, was, now, count);
+}
 
 struct Entry {
     Key exact, loose;
@@ -442,6 +503,7 @@ bool BuildFrame(const Frame& frame, Vertex* out, float max_move, Stats* stats, c
     Stats s = {};
     g_scratch.cur_valid = false;
     if (!g_kept) return false;
+    const bof3::simd::Isa simd_isa = bof3::simd::ActiveIsa();
     std::memcpy(out, frame.vertices, frame.n_vertices * sizeof(Vertex));
     for (Entry& e : g_entries) e.used = false;
     const float cap = max_move * max_move;
@@ -517,13 +579,7 @@ bool BuildFrame(const Frame& frame, Vertex* out, float max_move, Stats* stats, c
         half_dy[index] = dy0 * 0.5f;
         if (differs) {
             ++s.moved;
-            Vertex* o = out + c.first;
-            for (U i = 0; i < c.count; ++i) {
-                o[i].x = (was[i].x + now[i].x) * 0.5f;
-                o[i].y = (was[i].y + now[i].y) * 0.5f;
-                o[i].z = (was[i].z + now[i].z) * 0.5f;
-                o[i].rhw = (was[i].rhw + now[i].rhw) * 0.5f;
-            }
+            LerpMidpoint(out + c.first, was, now, c.count, simd_isa);
         }
         return true;
     };

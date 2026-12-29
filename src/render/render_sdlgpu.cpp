@@ -2184,12 +2184,7 @@ bool ReadBackAndSave(SDL_GPUCommandBuffer* cmd, SDL_GPUTexture* texture, U w, U 
   } else if (format == SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM) {
     if (g_readback_swizzle.size() < bytes) g_readback_swizzle.resize(bytes);
     unsigned char* out = g_readback_swizzle.data();
-    for (U i = 0; i < w * h; ++i) {
-      out[i * 4] = mapped[i * 4 + 2];
-      out[i * 4 + 1] = mapped[i * 4 + 1];
-      out[i * 4 + 2] = mapped[i * 4];
-      out[i * 4 + 3] = mapped[i * 4 + 3];
-    }
+    SwapRB32(out, mapped, w * h);
     ok = WriteBmp(path, out, w, h, w * 4);
   } else {
     bof3::Log("render: SaveFrame: texture format %d is neither B8G8R8A8 nor R8G8B8A8", static_cast<int>(format));

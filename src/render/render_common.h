@@ -201,6 +201,19 @@ void SetOverlay(OverlayFn fn);
 // For the backends: 0 with no function set.
 U OverlayItems(U client_w, U client_h, const PictureRect& picture, OverlayItem* items);
 
+// Swaps the R and B channels of `count` 32-bit pixels (R8G8B8A8 <-> B8G8R8A8).
+// `dst` and `src` may be identical (in-place) or non-overlapping.
+void SwapRB32(unsigned char* dst, const unsigned char* src, U count);
+
+// Packs `count` B8G8R8A8 pixels (4 * count bytes) into tightly packed B8G8R8
+// (3 * count bytes). `dst` and `src` may alias when `dst <= src`.
+void PackBgraToBgr(unsigned char* dst, const unsigned char* src, U count);
+
+// Exhaustive 65,536-value 16-bit and 32-bit cross-ISA bit-exact self-test for
+// Convert(), SwapRB32(), and PackBgraToBgr(). Returns true iff every supported
+// SIMD ISA on this host matches Scalar with zero bit differences.
+bool SelfTestPixelSimd();
+
 // Writes `bgra` (rows top-down, `pitch` bytes apart, B, G, R, X bytes a
 // pixel) bottom-up as a 24-bit BMP: no compressor to carry, and PIL reads it.
 // False, with the reason logged, when the file cannot be written.
