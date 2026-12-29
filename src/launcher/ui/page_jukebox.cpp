@@ -50,10 +50,10 @@
 #include "launcher/ui/tool_run.h"   // LauncherDataDir: the names files in bof3x.app's Contents/Resources
 #endif
 
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
-#include <cwchar>
 #include <map>
 #include <utility>
 
@@ -110,6 +110,7 @@ struct State {
     std::vector<Entry> view;           // the first list: `group`'s entries from `source`, under `filter`
     std::vector<Filter> filters;       // the second list: empty for the songs and the spells
     std::vector<std::string> filter_items;
+    std::map<std::wstring, std::vector<cue_bank::Cue>> cue_cache;   // decoded container cues, cleared on Close
     int filter = 0;
     bool audition = false;             // an effect list: Play was pressed, so a new choice sounds at once, until Stop
     bool have[kSources] = {};          // a source `group` has something to play from: its radio button usable
@@ -152,15 +153,8 @@ void EachFile(const std::wstring& dir, F f) {
 }
 
 void Sort(std::vector<Entry>& v) {
-    for (std::size_t i = 1; i < v.size(); ++i)
-        for (std::size_t j = i; j > 0 && v[j].number < v[j - 1].number; --j) std::swap(v[j], v[j - 1]);
+    std::stable_sort(v.begin(), v.end(), [](const Entry& a, const Entry& b) { return a.number < b.number; });
 }
-
-// The build the cache's base\bgm came from: the build id that opens the source
-// of the manifest's first `bgm` row, or "" when the manifest has no such row
-// (common/cache_manifest.h). A PSP build's songs are tools/ppms.py's
-// (docs/psp-music.md); any other's are a PlayStation disc's (tools/seq.py).
-std::string CacheBgmBuild(const std::wstring& root) { return ManifestRead(root).bgm_build; }
 
 bool IsPspBuild(const std::string& build) { return build.compare(0, 4, "psp-") == 0; }
 
@@ -182,19 +176,17 @@ void ListCacheSongs(State& s, const std::wstring& dir, int source) {
         JukeReading(std::wstring());
         if (song.number != e.number) JukeFatal(e.path + L" holds another song's number");
         e.loops = (song.flags & 1) != 0;
-        wchar_t where[64];
-        std::swprintf(where, 64, L"%hs.EMI sub %u", song.bank.c_str(), song.sub);
-        e.where = where;
+        e.where = ConfigFromUtf8(song.bank) + L".EMI sub " + std::to_wstring(song.sub);
         s.songs[source].push_back(e);
     });
 }
 
-void ListPsx(State& s, const std::wstring& root) {
+void ListPsx(State& s, const std::wstring& root, const CacheManifest& manifest) {
     if (root.empty()) {
         s.why[kPsx] = L"No cache folder is set. The importer puts the disc songs into a cache folder.";
         return;
     }
-    if (IsPspBuild(CacheBgmBuild(root))) {
+    if (IsPspBuild(manifest.bgm_build)) {
         s.why[kPsx] = L"The cache has the PSP songs. For these songs, build the cache with a PlayStation disc.";
         return;
     }
@@ -203,7 +195,7 @@ void ListPsx(State& s, const std::wstring& root) {
         s.why[kPsx] = L"The cache folder has no songs (base\\bgm\\). Add a PlayStation disc on Data, Sources.";
 }
 
-void ListPsp(State& s, const std::wstring& root) {
+void ListPsp(State& s, const std::wstring& root, const CacheManifest& manifest) {
     // docs/psp-music.md: a cache built from a PSP disc and no PlayStation disc
     // holds the PSP's songs and banks in base\bgm, in the PlayStation's form,
     // so the same sequencer plays them. A cache holds one base\bgm: with a
@@ -212,7 +204,7 @@ void ListPsp(State& s, const std::wstring& root) {
         s.why[kPsp] = L"No cache folder is set. The importer puts the PSP disc songs into a cache folder.";
         return;
     }
-    if (!IsPspBuild(CacheBgmBuild(root))) {
+    if (!IsPspBuild(manifest.bgm_build)) {
         // DIV-0109: beside a PlayStation disc's songs, the PSP's are the music
         // layer's tree (recipes/psp-layers.toml's bgm layer), the same form,
         // played from its own bank\. The layer only when the manifest lists it
@@ -222,7 +214,7 @@ void ListPsp(State& s, const std::wstring& root) {
             if (!name && std::strcmp(l.part, "bgm") == 0) name = l.layer;
         std::wstring layer;
         for (const char* c = name ? name : ""; *c; ++c) layer += static_cast<wchar_t>(*c);
-        if (name && ManifestOffersLayer(ManifestRead(root), name))
+        if (name && ManifestOffersLayer(manifest, name))
             ListCacheSongs(s, root + L"\\opt\\" + layer + L"\\bgm\\", kPsp);
         if (s.songs[kPsp].empty())
             s.why[kPsp] = L"The cache does not have the PSP songs. Build it from a PSP disc only, "
@@ -271,8 +263,7 @@ std::wstring PspSndLayer() {
 // with the cache armed, the opt= layers' snd\ (the last first), then
 // base\snd\, then the game folder's SND\. A source here is one of those
 // places, as the game reaches it with that source's version in play.
-void ListStreams(State& s, const std::wstring& root, const std::wstring& game_dir) {
-    const CacheManifest m = ManifestRead(root);
+void ListStreams(State& s, const std::wstring& root, const std::wstring& game_dir, const CacheManifest& m) {
     const std::wstring layer = PspSndLayer();
     const bool psp_base = IsPspBuild(m.snd_build);
     const bool psx_jingles = !m.snd_jingles_build.empty() && !IsPspBuild(m.snd_jingles_build);
@@ -467,8 +458,7 @@ std::map<std::string, std::wstring> DatFiles(const std::wstring& dir) {
 // and base\snd are one source's, which the manifest names; the game folder's
 // are the PC port's only when setup laid it from a PC game (a disc install's
 // are copies of the cache's, importer.py install --base).
-void FindEffects(State& s) {
-    const CacheManifest m = ManifestRead(s.root);
+void FindEffects(State& s, const CacheManifest& m) {
     const bool disc_install = ManifestInstallKind(m) == InstallKind::kDisc;
     bool psx = false, psp = false;
     for (const std::string& b : m.sources) {
@@ -541,6 +531,12 @@ const std::vector<Family>& Families() {
     return kFamilies;
 }
 
+const std::vector<cue_bank::Cue>& CuesOf(State& s, const std::wstring& path) {
+    auto it = s.cue_cache.find(path);
+    if (it == s.cue_cache.end()) it = s.cue_cache.emplace(path, JukeCues(path)).first;
+    return it->second;
+}
+
 // The second list for the group and the source chosen.
 void FillFilters(State& s) {
     s.filters.clear();
@@ -591,7 +587,7 @@ void FillFilters(State& s) {
             families[i].label = Families()[i].label;
             // a family with no sound at all is not a place to look
             bool sounds = false;
-            for (const std::wstring& path : families[i].files) sounds = sounds || !JukeCues(path).empty();
+            for (const std::wstring& path : families[i].files) sounds = sounds || !CuesOf(s, path).empty();
             if (sounds) s.filters.push_back(families[i]);
         }
         for (auto& a : areas) {
@@ -618,7 +614,7 @@ void AddCues(State& s, const std::vector<std::wstring>& files) {
         const std::string stem = FileStem(path);
         const int spell = Numbered(stem, "MAGIC");
         const std::size_t own = spell >= 0 ? s.view.size() : from;   // a spell keeps its own, shared or not
-        for (cue_bank::Cue& cue : JukeCues(path)) {
+        for (const cue_bank::Cue& cue : CuesOf(s, path)) {
             bool known = false;
             for (std::size_t i = own; i < s.view.size() && !known; ++i) known = s.view[i].voices == cue.voices;
             if (known) continue;
@@ -627,7 +623,7 @@ void AddCues(State& s, const std::vector<std::wstring>& files) {
             e.number = cue.id;
             e.path = path;
             e.loops = cue.Loops();
-            e.voices = std::move(cue.voices);
+            e.voices = cue.voices;
             char id[16], text[512];
             std::snprintf(id, sizeof id, "%03X", e.number);
             std::string name = NameOf(s, "effect " + stem + " " + id);
@@ -853,6 +849,7 @@ void ChooseGroup(State& s, int group) {
 
 void Close(Pages& p) {
     JukeOutClose();
+    g_s.cue_cache.clear();
     g_s.playing = false;
     g_s.open = false;
     g_shown = false;
@@ -870,15 +867,16 @@ void JukeboxBegin(Pages& p) {
     g_s = State{};
     State& s = g_s;
     const std::wstring root = PagesCacheRoot(p), data = PagesDataRoot(p);
+    const CacheManifest manifest = ManifestRead(root);
     // The settings' opt= as read (MusicPlayerRun's `opt`), and the choice made
     // the last time the Jukebox was open.
-    s.chord = ChordEvaluate(ManifestRead(root), ConfigOptInstalled(p.game_dir, kChordLayer, data), p.cfg->opt,
+    s.chord = ChordEvaluate(manifest, ConfigOptInstalled(p.game_dir, kChordLayer, data), p.cfg->opt,
                             ConfigOptDefaultInstalled(p.game_dir, data));
     s.root = root;
     s.game_dir = p.game_dir;
     if (p.chord >= 0 && s.chord.enabled) s.chord.checked = p.chord == 1;
-    ListPsx(s, root);
-    ListPsp(s, root);
+    ListPsx(s, root, manifest);
+    ListPsp(s, root, manifest);
     ListPc(s, p.game_dir);
     for (std::vector<Entry>& v : s.songs) Sort(v);
     LoadNames(s);
@@ -888,10 +886,10 @@ void JukeboxBegin(Pages& p) {
             if (!(e.number < s.hidden.size() && s.hidden[e.number])) v[kept++] = e;
         v.resize(kept);
     }
-    ListStreams(s, root, p.game_dir);   // after the songs, and never hidden
+    ListStreams(s, root, p.game_dir, manifest);   // after the songs, and never hidden
 
     LoadAreaNames(s);
-    FindEffects(s);
+    FindEffects(s, manifest);
 
     // WM_INITDIALOG
     s.open = JukeOutOpen();

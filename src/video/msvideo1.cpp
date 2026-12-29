@@ -56,13 +56,12 @@ void MsVideo1::Put(std::uint32_t x, std::uint32_t dib_y, std::uint32_t value) {
 
 bool MsVideo1::Decode(const std::uint8_t* data, std::size_t size, char* why, std::size_t why_n) {
     if (!frame_) {
-        std::snprintf(why, why_n, "Decode before Init");
+        if (why != nullptr && why_n > 0) std::snprintf(why, why_n, "Decode before Init");
         return false;
     }
     const std::uint8_t* p = data;
     const std::uint8_t* end = data + size;
     const std::uint32_t blocks_wide = (width_ + 3) / 4, blocks_high = (height_ + 3) / 4;
-    std::uint32_t total = blocks_wide * blocks_high;
     std::uint32_t skip = 0;
     auto word = [&](std::uint32_t* out) -> bool {
         if (end - p < 2) return false;
@@ -71,7 +70,7 @@ bool MsVideo1::Decode(const std::uint8_t* data, std::size_t size, char* why, std
         return true;
     };
     for (std::uint32_t by = 0; by < blocks_high; ++by) {
-        for (std::uint32_t bx = 0; bx < blocks_wide; ++bx, --total) {
+        for (std::uint32_t bx = 0; bx < blocks_wide; ++bx) {
             if (skip) {
                 --skip;
                 continue;
@@ -79,7 +78,6 @@ bool MsVideo1::Decode(const std::uint8_t* data, std::size_t size, char* why, std
             if (end - p < 2) return true;   // the frame ends early: the rest keeps the previous frame
             const std::uint32_t a = p[0], b = p[1];
             p += 2;
-            if (a == 0 && b == 0 && total == 0) return true;
             const std::uint32_t x0 = bx * 4, y0 = by * 4;
             if ((b & 0xFC) == 0x84) {
                 skip = ((b - 0x84) << 8) + a;   // this block and skip - 1 more
@@ -126,7 +124,7 @@ bool MsVideo1::Decode(const std::uint8_t* data, std::size_t size, char* why, std
     }
     return true;
 short_block:
-    std::snprintf(why, why_n, "the frame ends inside a block's colours");
+    if (why != nullptr && why_n > 0) std::snprintf(why, why_n, "the frame ends inside a block's colours");
     return false;
 }
 

@@ -16,6 +16,7 @@
 #include <unistd.h>
 
 #include <cstring>
+#include <memory>
 #include <string>
 #endif
 
@@ -95,10 +96,15 @@ int ProgramsRunning(const char* file) noexcept {
     try {
         const std::string want(file);
         const std::string comm = want.substr(0, kCommBytes);
-        DIR* proc = opendir("/proc");
+        struct DirCloser {
+            void operator()(DIR* d) const noexcept {
+                if (d) closedir(d);
+            }
+        };
+        std::unique_ptr<DIR, DirCloser> proc(opendir("/proc"));
         if (!proc) return -1;
         int count = 0;
-        for (const dirent* d; (d = readdir(proc)) != nullptr;) {
+        for (const dirent* d; (d = readdir(proc.get())) != nullptr;) {
             const char* id = d->d_name;
             if (!*id || std::strspn(id, "0123456789") != std::strlen(id)) continue;
             const std::string dir = std::string("/proc/") + id;
@@ -115,7 +121,6 @@ int ProgramsRunning(const char* file) noexcept {
             }
             ++count;
         }
-        closedir(proc);
         return count;
     } catch (...) {
         errno = ENOMEM;

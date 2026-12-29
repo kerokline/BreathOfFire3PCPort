@@ -66,8 +66,7 @@ inline bool ReadWave(const std::uint8_t* p, std::size_t size, std::vector<std::i
     }
     *rate = Le32(p + 24);
     pcm->resize(bytes / 2);
-    for (std::size_t i = 0; i < pcm->size(); ++i)
-        (*pcm)[i] = static_cast<std::int16_t>(static_cast<std::uint16_t>(p[44 + 2 * i] | p[45 + 2 * i] << 8));
+    std::memcpy(pcm->data(), p + 44, pcm->size() * sizeof(std::int16_t));
     return true;
 }
 
@@ -128,7 +127,10 @@ inline bool ReadContainer(const std::uint8_t* file, std::size_t size, std::vecto
 // The voices mixed to 44,100 Hz stereo.
 class Mixer {
 public:
-    explicit Mixer(std::vector<Voice> voices) : voices_(std::move(voices)), at_(voices_.size(), 0) {}
+    explicit Mixer(std::vector<Voice> voices) : voices_(std::move(voices)), at_(voices_.size(), 0), step_(voices_.size()) {
+        for (std::size_t n = 0; n < voices_.size(); ++n)
+            step_[n] = (static_cast<std::uint64_t>(voices_[n].rate) << 32) / 44100u;
+    }
 
     void Render(std::int16_t* out, int frames) {
         for (int i = 0; i < frames; ++i, out += 2) {
@@ -136,6 +138,7 @@ public:
             for (std::size_t n = 0; n < voices_.size(); ++n) {
                 const Voice& v = voices_[n];
                 const std::uint64_t length = v.pcm.size();
+                if (length == 0) continue;
                 std::uint64_t& at = at_[n];
                 if (at >> 32 >= length) {
                     if (!v.loop) continue;
@@ -146,7 +149,7 @@ public:
                 const std::uint64_t next = k + 1 < length ? k + 1 : v.loop ? 0 : k;
                 const double part = static_cast<double>(at & 0xFFFFFFFFu) / 4294967296.0;
                 sum += v.pcm[static_cast<std::size_t>(k)] * (1.0 - part) + v.pcm[static_cast<std::size_t>(next)] * part;
-                at += (static_cast<std::uint64_t>(v.rate) << 32) / 44100u;
+                at += step_[n];
             }
             const double held = sum > 32767 ? 32767 : sum < -32768 ? -32768 : sum;
             out[0] = out[1] = static_cast<std::int16_t>(held);
@@ -156,13 +159,14 @@ public:
     // No voice has a sample left.
     bool Ended() const {
         for (std::size_t n = 0; n < voices_.size(); ++n)
-            if (voices_[n].loop || at_[n] >> 32 < voices_[n].pcm.size()) return false;
+            if (!voices_[n].pcm.empty() && (voices_[n].loop || at_[n] >> 32 < voices_[n].pcm.size())) return false;
         return true;
     }
 
 private:
     std::vector<Voice> voices_;
-    std::vector<std::uint64_t> at_;   // 32.32 source frames
+    std::vector<std::uint64_t> at_;     // 32.32 source frames
+    std::vector<std::uint64_t> step_;   // 32.32 source frames per output frame
 };
 
 }  // namespace cue_bank

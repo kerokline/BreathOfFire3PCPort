@@ -5,6 +5,7 @@
 #include <windows.h>
 #include <tlhelp32.h>
 
+#include <cstring>
 #include <cwchar>
 
 namespace bof3::os {
@@ -21,7 +22,7 @@ bool Wide(const char* text, wchar_t* out, int room) {
 
 int ProgramsRunning(const char* file) noexcept {
     wchar_t want[MAX_PATH];
-    if (!file || !Wide(file, want, MAX_PATH)) {
+    if (!file || !*file || std::strchr(file, '/') || std::strchr(file, '\\') || !Wide(file, want, MAX_PATH)) {
         SetLastError(ERROR_INVALID_NAME);
         return -1;
     }

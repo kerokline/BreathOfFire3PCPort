@@ -83,12 +83,9 @@ template <class T, class W>
     return reinterpret_cast<T>(CodeLookup(static_cast<std::uint32_t>(w)));
 }
 template <class F>
-[[gnu::always_inline]] inline std::uint32_t OwnCodeOf(F f, const char* file = __builtin_FILE(),
-                                                      unsigned line = __builtin_LINE(),
-                                                      const char* function = __builtin_FUNCTION()) {
+[[gnu::always_inline]] inline std::uint32_t OwnCodeOf(F f) {
     static_assert(std::is_pointer_v<F> && std::is_function_v<std::remove_pointer_t<F>>,
                   "OwnCode takes a function of ours (&f); an object goes through Low32");
-    (void)file, (void)line, (void)function;
     return OwnToken(reinterpret_cast<const void*>(f));
 }
 #define CodeTarget(w) (::bof3::CodeTargetOf(w))

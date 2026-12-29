@@ -44,8 +44,9 @@ fi
 : "${ANDROID_HOME:?set ANDROID_HOME to the Android SDK}"
 export ANDROID_HOME
 
-tag="$(grep -oE 'GIT_TAG release-[0-9.]+' "$root/CMakeLists.txt" | head -1 | cut -d' ' -f2)"
-[ -n "$tag" ] || { echo "Fatal: CMakeLists.txt has no 'GIT_TAG release-N.N.N' line" >&2; exit 1; }
+ver="$(sed -nE 's/^set\(BOF3X_SDL_VERSION[[:space:]]+([0-9.]+)\)/\1/p' "$root/cmake/deps_versions.cmake" | head -1)"
+[ -n "$ver" ] || { echo "Fatal: cmake/deps_versions.cmake has no BOF3X_SDL_VERSION" >&2; exit 1; }
+tag="release-$ver"
 
 if [ -z "$sdl" ]; then
     sdl="$root/build-android/sdl3-$tag"

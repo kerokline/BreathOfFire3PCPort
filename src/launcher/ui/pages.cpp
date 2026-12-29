@@ -120,10 +120,4 @@ void PagesApply(Pages& p) {
     ++p.stamp;   // the settings moved: what a page made from them is made again
 }
 
-void PageNotYet() {
-    Place(0, 4);
-    Size(614);
-    Label("This page is not in this launcher yet. To change these settings, use bof3x-launcher.");
-}
-
 }  // namespace bof3x::ui

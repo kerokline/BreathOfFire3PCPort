@@ -14,11 +14,13 @@
 #include <string>
 
 #include "bof3/symbols.gen.h"
+#include "hook/after_call.h"
 #include "hook/exe_image.h"
 #include "hook/exe_layout.h"
 #include "hook/host.h"
 #include "hook/input_script.h"
 #include "hook/log.h"
+#include "os/text.h"
 #if defined(BOF3X_BASED)
 #include "hook/exe_window.h"   // window_layout::kImageSpan, for Name's window test
 #endif
@@ -189,13 +191,8 @@ void Unguard(int p) {
 
 bool InDll(std::uintptr_t v) { return v >= g_dll_lo + 6 && v < g_dll_hi; }
 
-// A stack word that points into our DLL just after a call: E8 rel32, or FF
-// in the 2-, 3- and 6-byte forms - crash.cpp's filter, a scan and not a walk.
-bool AfterCall(std::uintptr_t v) {
-    if (!InDll(v)) return false;
-    const auto* b = reinterpret_cast<const std::uint8_t*>(v - 6);
-    return b[1] == 0xE8 || b[4] == 0xFF || b[3] == 0xFF || b[0] == 0xFF;
-}
+// A stack word that points into our DLL just after a call (hook/after_call.h).
+bool AfterCall(std::uintptr_t v) { return after_call::AfterCallDirect(v, InDll); }
 
 // The stack's words are the width's, read from the faulting thread's stack
 // pointer (hook/cpu_context.h) to its TIB base.
@@ -922,9 +919,7 @@ void GapWatch_Start(void* dll_module) {
     std::wstring out(path, n);
     const DWORD attr = GetFileAttributesW(out.c_str());
     if (attr != INVALID_FILE_ATTRIBUTES && (attr & FILE_ATTRIBUTE_DIRECTORY)) {
-        wchar_t name[160];
-        std::swprintf(name, 160, L"\\gapwatch_%hs_%hs.tsv", g_build, g_route);
-        out += name;
+        out += L"\\gapwatch_" + os::ToWide(g_build) + L"_" + os::ToWide(g_route) + L".tsv";
     }
     g_out = CreateFileW(out.c_str(), GENERIC_WRITE, FILE_SHARE_READ, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
     if (g_out == INVALID_HANDLE_VALUE) Fatal("gapwatch: cannot create %s, error %lu", Utf8Path(out.c_str()).text, GetLastError());

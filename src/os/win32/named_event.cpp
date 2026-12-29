@@ -13,6 +13,10 @@ struct NamedEvent {
 };
 
 NamedEvent* CreateNamedEvent(const char* name) noexcept {
+    if (!name) {
+        SetLastError(ERROR_INVALID_NAME);
+        return nullptr;
+    }
     wchar_t wide[128];
     int n = 0;
     for (const char* p = "Local\\"; *p; ++p) wide[n++] = static_cast<wchar_t>(*p);
@@ -40,9 +44,18 @@ void CloseNamedEvent(NamedEvent* e) noexcept {
     delete e;
 }
 
-void ResetNamedEvent(NamedEvent* e) noexcept { ResetEvent(e->event); }
+void ResetNamedEvent(NamedEvent* e) noexcept {
+    if (!e) return;
+    ResetEvent(e->event);
+}
 
-bool WaitNamedEvent(NamedEvent* e, std::uint32_t ms) noexcept { return WaitForSingleObject(e->event, ms) == WAIT_OBJECT_0; }
+bool WaitNamedEvent(NamedEvent* e, std::uint32_t ms) noexcept {
+    if (!e) {
+        SetLastError(ERROR_INVALID_HANDLE);
+        return false;
+    }
+    return WaitForSingleObject(e->event, ms) == WAIT_OBJECT_0;
+}
 
 const char* NamedEventWaitWay() noexcept { return "WaitForSingleObject"; }
 

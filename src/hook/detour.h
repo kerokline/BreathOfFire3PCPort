@@ -169,9 +169,11 @@ bool IsEnabled(std::uint32_t original);
 const char* CodeNameOff(const char* name);
 
 // Every address passed to Inject, in order: [0, OwnedCount()). For the exe
-// host's check that .stub holds nothing but the jmps (exe_host.cpp).
+// host's check that .stub holds nothing but the jmps (exe_host.cpp), and
+// code_bytes.cpp's UnderJmp overlap test.
 int OwnedCount();
 std::uint32_t OwnedAddress(int i);
+bool OwnedEnabled(int i);
 
 // Summary lines for the log once every module has registered; then the check
 // of BOF3X_OFF's names: a Fatal on one that is not a code name, a log line

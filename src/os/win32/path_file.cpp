@@ -10,6 +10,10 @@
 namespace bof3::os {
 
 std::FILE* OpenPath(const std::filesystem::path& path, const char* mode) noexcept {
+    if (!mode) {
+        errno = EINVAL;
+        return nullptr;
+    }
     wchar_t wide[16];
     unsigned n = 0;
     for (; mode[n]; ++n) {
@@ -21,7 +25,11 @@ std::FILE* OpenPath(const std::filesystem::path& path, const char* mode) noexcep
     }
     wide[n] = 0;
     std::FILE* const f = _wfopen(path.c_str(), wide);
-    if (f && CaseCheckOn()) CaseCheck(path);   // os/case_check.h
+    if (f && CaseCheckOn()) {
+        const int saved = errno;
+        CaseCheck(path);   // os/case_check.h
+        errno = saved;
+    }
     return f;
 }
 

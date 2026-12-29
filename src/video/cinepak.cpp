@@ -18,7 +18,9 @@ std::uint32_t Pixel(int y, int u, int v) {
     return (Clip(y + 2 * v) << 16) | (Clip(y - u / 2 - v) << 8) | Clip(y + 2 * u);
 }
 
-void Fail(char* why, std::size_t why_n, const char* what) { std::snprintf(why, why_n, "%s", what); }
+void Fail(char* why, std::size_t why_n, const char* what) {
+    if (why != nullptr && why_n > 0) std::snprintf(why, why_n, "%s", what);
+}
 
 }  // namespace
 
@@ -73,13 +75,15 @@ bool Cinepak::Decode(const std::uint8_t* data, std::size_t size, char* why, std:
         }
         const unsigned id = p[0];
         std::uint32_t strip_size = Be24(p + 1);
-        std::uint32_t top = Be16(p + 4);
+        const std::uint32_t raw_top = Be16(p + 4);
         const std::uint32_t y1 = Be16(p + 8);
-        if (top == 0) top = bottom;   // "under the previous strip"; the bottom word is then the height
-        std::uint32_t strip_bottom = top + y1;
+        const std::uint32_t top = raw_top == 0 ? bottom : raw_top;   // 0: "under the previous strip"; y1 is then the height
+        std::uint32_t strip_bottom = raw_top == 0 ? top + y1 : y1;
+        if (strip_bottom < top) strip_bottom = top;
         if (strip_bottom > height_) strip_bottom = height_;
         if (id != 0x10 && id != 0x11) {
-            std::snprintf(why, why_n, "strip %u has id 0x%02X, not 0x10 or 0x11", i, id);
+            if (why != nullptr && why_n > 0)
+                std::snprintf(why, why_n, "strip %u has id 0x%02X, not 0x10 or 0x11", i, id);
             return false;
         }
         if (strip_size < 12) {
@@ -119,7 +123,7 @@ bool Cinepak::DecodeStrip(unsigned index, const std::uint8_t* data, std::size_t 
         case 0x30: case 0x31: case 0x32:
             return DecodeVectors(id, s, body, body_size, top, bottom, why, why_n);
         default:
-            std::snprintf(why, why_n, "strip %u has a chunk of id 0x%02X", index, id);
+            if (why != nullptr && why_n > 0) std::snprintf(why, why_n, "strip %u has a chunk of id 0x%02X", index, id);
             return false;
         }
         p += chunk_size;

@@ -32,6 +32,10 @@ std::uint32_t GetEnvW(const wchar_t* name, wchar_t* buf, std::uint32_t cap);
 bool ExecutablePath(std::string* utf8);
 bool ModulePath(const void* inside, std::string* utf8, std::uintptr_t* base = nullptr);
 
+// The user's home folder, with GetEnv's size contract: USERPROFILE on Windows,
+// empty (0) on Android (an app has no user folder), HOME on Linux and macOS.
+std::uint32_t UserHomeDir(char* buf, std::uint32_t cap);
+
 // The system's last error number: GetLastError, errno. For a message only.
 std::uint32_t LastError();
 

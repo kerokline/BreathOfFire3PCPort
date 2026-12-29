@@ -55,6 +55,8 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+# The project's own compiler flags, encapsulated in an INTERFACE target so they
+# do not leak into third-party targets (SDL3, bof3x_imgui, rl_achievements).
 # -falign-functions: the OFF direction of a detour writes five bytes over the
 # start of OUR function, so none of ours may be shorter than that before the
 # next one begins.
@@ -63,6 +65,12 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 # Without it the optimiser may reorder a short* read past a long* write to the
 # same bytes - which hid a deliberately wrong Gte_ApplyMatrix from its own
 # differential fuzz (docs/psx-library-layer.md section 2).
+# -ffp-contract=off: no a*b+c fused into one rounding. x87 rounds the product
+# and the sum apart, and GCC on ARM64 fuses even under -std=c++20 (probes 3).
+# -fsigned-char: `char` signed on every target, as on x86 and in the 2001
+# compiler; ARM64's ABI makes it unsigned (probes 3).
+# On x86 neither moves a byte: no FMA without -mfma, and `char` is signed
+# there already (tools/codegen_same.py, the X0-f gate).
 # -fno-auto-import: every binary here links statically and takes no data from a DLL, so a global
 # another file defines is read directly, not through a `.refptr.<name>` stub the compiler lays in
 # case the linker must auto-import it. With the stubs a function reads a global of its own file
@@ -70,11 +78,13 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 # (docs/source-layout-round.md, the `refptr` class, 1,400 gate exceptions; IDEAS I60). The linker
 # is told the same (--disable-auto-import), so a data import that is ever needed fails the link
 # instead of being patched at load, where on x86-64 a 32-bit reach may not hold.
-add_compile_options(-Wall -Wextra -Werror=return-type -falign-functions=16 -fno-strict-aliasing)
+add_library(bof3x_project_flags INTERFACE)
+target_compile_options(bof3x_project_flags INTERFACE
+  $<$<COMPILE_LANGUAGE:C,CXX>:-Wall -Wextra -Werror=return-type -falign-functions=16 -fno-strict-aliasing -ffp-contract=off -fsigned-char>)
 # Auto-import is a PE linker's: clang refuses -fno-auto-import for an ELF
 # target, and an ELF has no `.refptr` stubs to avoid.
 if(WIN32)
-  add_compile_options(-fno-auto-import)
+  target_compile_options(bof3x_project_flags INTERFACE $<$<COMPILE_LANGUAGE:C,CXX>:-fno-auto-import>)
   add_link_options(-Wl,--disable-auto-import)
   # The DLL is injected by path into a process whose DLL search order we do not
   # control, so it may not depend on libc++.dll / libunwind.dll sitting nearby.
@@ -82,6 +92,8 @@ if(WIN32)
   # glibc cannot load DXVK-native's libraries or Vulkan's.)
   add_link_options(-static)
 endif()
+
+include(cmake/deps_versions.cmake)
 
 # --- the generated headers (cmake/gen_headers.cmake: the Android build makes
 # them by the same commands) ------------------------------------------------
@@ -221,7 +233,7 @@ if(WIN32)
 endif()
 FetchContent_Declare(SDL3
   GIT_REPOSITORY https://github.com/libsdl-org/SDL.git
-  GIT_TAG release-3.4.16
+  GIT_TAG ${BOF3X_SDL_TAG}
   GIT_SHALLOW TRUE)
 FetchContent_MakeAvailable(SDL3)
 include(cmake/sdl_patches.cmake)   # ours, on SDL's tree (docs/THIRD_PARTY.md section 2)
@@ -292,22 +304,7 @@ target_compile_definitions(bof3x_imgui PUBLIC IMGUI_DISABLE_DEMO_WINDOWS IMGUI_D
 target_link_libraries(bof3x_imgui PUBLIC ${BOF3X_SDL})
 
 # --- Recomp Achievements' library, for the game (IDEAS I76) ---------------------
-# Before add_compile_options below, so the project's own flags do not reach it.
 include(cmake/rl_achievements.cmake)
-
-# The arithmetic every target computes alike (docs/x87-arm64-probes.md 3 and
-# 6.2; docs/x87-yield-round.md, X0-f). Set here, after SDL3 and Dear ImGui, so
-# it reaches every target of the project's own sources below (src/os, bof3x,
-# the launchers, bof3x_media, bof3x_fmvdump, cmake/linux_target.cmake's) and
-# no third-party one: the options of a directory reach only the targets and
-# subdirectories made after them.
-# -ffp-contract=off: no a*b+c fused into one rounding. x87 rounds the product
-# and the sum apart, and GCC on ARM64 fuses even under -std=c++20 (probes 3).
-# -fsigned-char: `char` signed on every target, as on x86 and in the 2001
-# compiler; ARM64's ABI makes it unsigned (probes 3).
-# On x86 neither moves a byte: no FMA without -mfma, and `char` is signed
-# there already (tools/codegen_same.py, the X0-f gate).
-add_compile_options(-ffp-contract=off -fsigned-char)
 
 # The drawn launcher's three built-in files, each as a byte array
 # (tools/embed_file.py): the title page's picture, which the Win32 launcher
@@ -409,13 +406,15 @@ include(cmake/game_sources.cmake)
 # The operating-system seam (src/os/os.h): one header per service, one backend
 # folder per system. Nothing outside it names a system.
 add_subdirectory(src/os)
+target_link_libraries(bof3x_os PRIVATE bof3x_project_flags)
 # The game's notice text: Droid Sans and stb_truetype (docs/achievements-round.md D-2).
 include(cmake/overlay_text.cmake)
+target_link_libraries(bof3x_overlay_text PRIVATE bof3x_project_flags)
 # The list itself, in link order (cmake/dll_sources.cmake: the Android build
 # reads it too):
 include(cmake/dll_sources.cmake)
 if(NOT BOF3X_HOSTED_BUILD)
-  list(FILTER _dll_sources EXCLUDE REGEX "_fuzz\.cpp$")
+  list(FILTER _dll_sources EXCLUDE REGEX "_fuzz\\.cpp$")
 endif()
 # The Linux build (--preset linux-x86_64): one ELF from this list, by
 # tools/linux_probe/linux_tree.py's rule, and nothing below this line - no
@@ -482,7 +481,7 @@ set_target_properties(bof3x PROPERTIES PREFIX "" OUTPUT_NAME "bof3x")
 # dinput and dxguid: the SDK's c_dfDIKeyboard and its GUID_Key, static data
 # (src/game/rdata_consts.cpp); no import of dinput.dll, which pad_read.cpp
 # loads itself.
-target_link_libraries(bof3x PRIVATE bof3x_media d3d11 dxgi d3dcompiler_47 uuid winmm ole32 windowscodecs dinput dxguid SDL3::SDL3-static bof3x_os
+target_link_libraries(bof3x PRIVATE bof3x_project_flags bof3x_media d3d11 dxgi d3dcompiler_47 uuid winmm ole32 windowscodecs dinput dxguid SDL3::SDL3-static bof3x_os
   rl_achievements    # IDEAS I76: Recomp Achievements (cmake/rl_achievements.cmake)
   bof3x_overlay_text)   # the notices' text (cmake/overlay_text.cmake)
 # The 32-bit DLL (the hosted build and the 32-bit exe host) takes a fixed
@@ -606,7 +605,7 @@ endif()
 add_executable(bof3x_launcher ${BOF3X_LAUNCHER_SOURCES} src/launcher/launcher.rc)
 target_include_directories(bof3x_launcher PRIVATE src third_party "${_gen_dir}")
 add_dependencies(bof3x_launcher bof3x_symbols bof3x_suites)
-target_link_libraries(bof3x_launcher PRIVATE bof3x_imgui SDL3::SDL3-static bof3x_os)
+target_link_libraries(bof3x_launcher PRIVATE bof3x_project_flags bof3x_imgui SDL3::SDL3-static bof3x_os)
 # -mwindows: no console of its own; os::AttachParentTerminal (main.cpp) writes
 # to the terminal it was started from.
 target_link_options(bof3x_launcher PRIVATE -mwindows)
@@ -617,17 +616,9 @@ set_target_properties(bof3x_launcher PROPERTIES OUTPUT_NAME "bof3x-launcher")
 add_executable(bof3x_fmvdump src/video/fmv_dump.cpp src/video/avi_reader.cpp src/video/cinepak.cpp
   src/video/msvideo1.cpp src/video/movie.cpp)
 target_include_directories(bof3x_fmvdump PRIVATE src)
-target_link_libraries(bof3x_fmvdump PRIVATE bof3x_media)
+target_link_libraries(bof3x_fmvdump PRIVATE bof3x_project_flags bof3x_media)
 set_target_properties(bof3x_fmvdump PROPERTIES OUTPUT_NAME "bof3x-fmvdump")
-# bof3x_media: the STR / XA decoders and the XA clip reader (src/media,
-# docs/psx-media-round.md). No operating-system header; linked into bof3x.dll,
-# the launchers and bof3x-fmvdump. Host tests: tools/media_host.
-add_library(bof3x_media STATIC
-  src/media/xa_adpcm.cpp
-  src/media/resample.cpp
-  src/media/xa_clip.cpp
-  src/media/str_movie.cpp)
-target_include_directories(bof3x_media PRIVATE src)
+include(cmake/media_target.cmake)
 # The developer launcher, bof3x-launcher-dev.exe (src/launcher/launcher.cpp):
 # Win32 and 32-bit (docs/launcher-portable.md section 6), with no window since
 # stage P6 - the hosted start (BOF3.exe with bof3x.dll injected, which only a
@@ -655,7 +646,7 @@ if(BOF3X_HOSTED_BUILD)
   # player's BOF3.exe, not copied (docs/exe-table-audit.md).
   target_include_directories(bof3x_launcher_dev PRIVATE src third_party "${_gen_dir}")
   add_dependencies(bof3x_launcher_dev bof3x_symbols bof3x_suites)
-  target_link_libraries(bof3x_launcher_dev PRIVATE bof3x_os)
+  target_link_libraries(bof3x_launcher_dev PRIVATE bof3x_project_flags bof3x_os)
   # -mwindows: no console of its own; wmain the entry (-municode).
   target_link_options(bof3x_launcher_dev PRIVATE -municode -mwindows)
   set_target_properties(bof3x_launcher_dev PROPERTIES OUTPUT_NAME "bof3x-launcher-dev")

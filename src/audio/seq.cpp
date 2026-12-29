@@ -1048,26 +1048,32 @@ void MusicSynth::SetTickPhase(int sub_samples) {
     phase_ = static_cast<std::uint64_t>(sub_samples) * kTickDen / 256;
 }
 
+std::uint64_t MusicSynth::NextTickSample() {
+    if (!next_tick_valid_) {
+        std::int64_t t = static_cast<std::int64_t>(phase_ + ticks_ * kTickNum);
+        if (offset_fn_)
+            t += static_cast<std::int64_t>(offset_fn_(ticks_ + 1, offset_user_)) * static_cast<std::int64_t>(kTickDen) / 256;
+        if (t < 0) t = 0;
+        const std::uint64_t ut = static_cast<std::uint64_t>(t);
+        next_tick_sample_ = (ut + kTickDen - 1) / kTickDen;
+        if (next_tick_sample_ < samples_) next_tick_sample_ = samples_;
+        next_tick_valid_ = true;
+    }
+    return next_tick_sample_;
+}
+
 void MusicSynth::Render(std::int16_t* stereo, int frames) {
     // VSync k (k = 0, 1, ...) falls at time phase + k * kTickNum / kTickDen
     // samples (+ the diagnostic offset); its flush acts from the first sample
     // computed after it, sample ceil(time).
     while (frames > 0) {
-        if (!next_tick_valid_) {
-            std::int64_t t = static_cast<std::int64_t>(phase_ + ticks_ * kTickNum);
-            if (offset_fn_) t += static_cast<std::int64_t>(offset_fn_(ticks_ + 1, offset_user_)) * static_cast<std::int64_t>(kTickDen) / 256;
-            if (t < 0) t = 0;
-            const std::uint64_t ut = static_cast<std::uint64_t>(t);
-            next_tick_sample_ = (ut + kTickDen - 1) / kTickDen;
-            if (next_tick_sample_ < samples_) next_tick_sample_ = samples_;
-            next_tick_valid_ = true;
-        }
-        if (next_tick_sample_ <= samples_) {
+        const std::uint64_t next = NextTickSample();
+        if (next <= samples_) {
             next_tick_valid_ = false;
             TickOnce();
             continue;
         }
-        std::uint64_t n = next_tick_sample_ - samples_;
+        std::uint64_t n = next - samples_;
         if (n > static_cast<std::uint64_t>(frames)) n = static_cast<std::uint64_t>(frames);
         spu_.Render(stereo, static_cast<int>(n));
         samples_ += n;
@@ -1079,37 +1085,33 @@ void MusicSynth::Render(std::int16_t* stereo, int frames) {
 // Render's loop with the SPU's Skip in place of its Render: the same VSync
 // ticks at the same samples, the sequencer's events and every register write
 // as Render makes them, the SPU's voices stepped without their sound
-// (spu.h). Then the reverb unit cleared, so what it returns afterwards is
-// the music's from here on, not what was in it before. Stops early, false,
-// once Ended() holds (a song that plays once has ended within `frames`).
-bool MusicSynth::FastForward(std::uint64_t frames) {
+// (spu.h). Stops early, false, once Ended() holds (a song that plays once has
+// ended within `frames`). Does not clear the reverb unit; callers do so once
+// they have finished advancing.
+bool MusicSynth::FastForwardStep(std::uint64_t frames) {
     while (frames > 0) {
-        if (!next_tick_valid_) {
-            std::int64_t t = static_cast<std::int64_t>(phase_ + ticks_ * kTickNum);
-            if (offset_fn_) t += static_cast<std::int64_t>(offset_fn_(ticks_ + 1, offset_user_)) * static_cast<std::int64_t>(kTickDen) / 256;
-            if (t < 0) t = 0;
-            const std::uint64_t ut = static_cast<std::uint64_t>(t);
-            next_tick_sample_ = (ut + kTickDen - 1) / kTickDen;
-            if (next_tick_sample_ < samples_) next_tick_sample_ = samples_;
-            next_tick_valid_ = true;
-        }
-        if (next_tick_sample_ <= samples_) {
+        const std::uint64_t next = NextTickSample();
+        if (next <= samples_) {
             next_tick_valid_ = false;
             TickOnce();
-            if (Ended()) {
-                spu_.ClearReverb();
-                return false;
-            }
+            if (Ended()) return false;
             continue;
         }
-        std::uint64_t n = next_tick_sample_ - samples_;
+        std::uint64_t n = next - samples_;
         if (n > frames) n = frames;
         spu_.Skip(static_cast<int>(n));
         samples_ += n;
         frames -= n;
     }
-    spu_.ClearReverb();
     return !Ended();
+}
+
+// FastForwardStep followed by clearing the reverb unit, so what it returns
+// afterwards is the music's from here on, not what was in it before.
+bool MusicSynth::FastForward(std::uint64_t frames) {
+    const bool live = FastForwardStep(frames);
+    spu_.ClearReverb();
+    return live;
 }
 
 bool MusicSynth::Sounding() const {
@@ -1118,9 +1120,10 @@ bool MusicSynth::Sounding() const {
     return false;
 }
 
-// The stop, then FastForward a hundredth of a second at a time while a voice's
-// envelope (ENVX, all 24) is above 0. The first step's VSync tick writes the
-// stop's key-offs to the SPU; the song is stopped, so no tick keys a voice on.
+// The stop, then FastForwardStep a hundredth of a second at a time while a
+// voice's envelope (ENVX, all 24) is above 0, clearing the reverb unit once
+// at the end. The first step's VSync tick writes the stop's key-offs to the
+// SPU; the song is stopped, so no tick keys a voice on.
 std::uint64_t MusicSynth::StopAndRunOut(std::uint64_t max_frames) {
     Stop();
     constexpr std::uint64_t kStep = 441;
@@ -1128,7 +1131,7 @@ std::uint64_t MusicSynth::StopAndRunOut(std::uint64_t max_frames) {
     while (run < max_frames) {
         if (!Sounding()) break;
         const std::uint64_t n = max_frames - run < kStep ? max_frames - run : kStep;
-        FastForward(n);
+        FastForwardStep(n);
         run += n;
     }
     spu_.ClearReverb();

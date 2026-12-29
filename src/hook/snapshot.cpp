@@ -1644,17 +1644,17 @@ bool Rotate(const fs::path& dir, std::string& why, MoveFn move = &SystemMove) {
 }
 
 bool WriteAll(const fs::path& path, const std::vector<unsigned char>& bytes, std::string& why) {
-    const os::OutFile f = os::OutCreate(path);
-    if (f == os::kNoFile) {
+    os::ScopedOutFile f(os::OutCreate(path));
+    if (!f) {
         why = Printf("cannot create %s (error %lu)", PathText(path).c_str(), static_cast<unsigned long>(bof3::os::LastError()));
         return false;
     }
-    bool ok = os::OutWrite(f, bytes.data(), bytes.size());
+    bool ok = os::OutWrite(f.get(), bytes.data(), bytes.size());
     // On the disk before the rename makes it the newest: a power cut after the
     // rename must not leave a slot of zeros (the review of PR #95).
-    if (ok) ok = os::OutFlush(f);
+    if (ok) ok = os::OutFlush(f.get());
     const unsigned long error = bof3::os::LastError();
-    os::OutClose(f);
+    f.reset();
     if (!ok) {
         std::error_code ec;
         fs::remove(path, ec);

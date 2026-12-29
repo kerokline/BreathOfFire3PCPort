@@ -60,18 +60,21 @@ inline bool StrToMinus(const char* text) {
 
 inline std::int32_t StrToL32(const char* text, char** end, int base) {
     const long v = std::strtol(text, end, base);
-    if (sizeof(long) == sizeof(std::int32_t)) return static_cast<std::int32_t>(v);
-    return Narrow32(v);
+    if constexpr (sizeof(long) == sizeof(std::int32_t)) return static_cast<std::int32_t>(v);
+    else return Narrow32(v);
 }
 
 inline std::uint32_t StrToUL32(const char* text, char** end, int base) {
-    if (sizeof(unsigned long) == sizeof(std::uint32_t)) return static_cast<std::uint32_t>(std::strtoul(text, end, base));
-    const int before = errno;
-    errno = 0;
-    const unsigned long v = std::strtoul(text, end, base);
-    const bool overflowed = errno == ERANGE;
-    errno = before;
-    return NarrowU32(v, StrToMinus(text), overflowed);
+    if constexpr (sizeof(unsigned long) == sizeof(std::uint32_t))
+        return static_cast<std::uint32_t>(std::strtoul(text, end, base));
+    else {
+        const int before = errno;
+        errno = 0;
+        const unsigned long v = std::strtoul(text, end, base);
+        const bool overflowed = errno == ERANGE;
+        errno = before;
+        return NarrowU32(v, StrToMinus(text), overflowed);
+    }
 }
 
 }   // namespace bof3

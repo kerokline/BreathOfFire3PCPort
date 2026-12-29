@@ -105,6 +105,8 @@ if(NOT BOF3X_PKG_CONFIG)
                       "pkgconf)")
 endif()
 
+include("${CMAKE_CURRENT_LIST_DIR}/deps_versions.cmake")
+
 # SDL3's headers for meson's dependency('sdl3'): the fetched source's include
 # folder and the revision header SDL's configure wrote.
 set(_dxvk_pc_dir "${CMAKE_BINARY_DIR}/gen/dxvk-pkgconfig")
@@ -112,7 +114,7 @@ file(MAKE_DIRECTORY "${_dxvk_pc_dir}")
 file(WRITE "${_dxvk_pc_dir}/sdl3.pc"
   "Name: sdl3\n"
   "Description: SDL3's headers, as bof3x fetched them (cmake/dxvk_native.cmake)\n"
-  "Version: 3.4.16\n"
+  "Version: ${BOF3X_SDL_VERSION}\n"
   "Cflags: -I${sdl3_SOURCE_DIR}/include -I${sdl3_BINARY_DIR}/include-revision\n"
   "Libs:\n")
 
@@ -120,7 +122,7 @@ include(ExternalProject)
 set(_dxvk_prefix "${CMAKE_BINARY_DIR}/_deps/dxvk-native")
 ExternalProject_Add(dxvk_native
   GIT_REPOSITORY https://github.com/doitsujin/dxvk.git
-  GIT_TAG b1a1c99ab52b687cf950d62c88bc2fa316b41663   # v3.1.1, as cmake/dxvk_headers.cmake
+  GIT_TAG ${BOF3X_DXVK_TAG}   # v3.1.1, as cmake/dxvk_headers.cmake
   GIT_SUBMODULES_RECURSE ON
   PREFIX "${_dxvk_prefix}"
   CONFIGURE_COMMAND "${CMAKE_COMMAND}" -E env "PKG_CONFIG_PATH=${_dxvk_pc_dir}"

@@ -22,6 +22,7 @@ bool PathOf(HMODULE m, std::string* utf8) {
 
 bool ExecutablePath(std::string* utf8) { return PathOf(nullptr, utf8); }
 bool ModulePath(const void* inside, std::string* utf8, std::uintptr_t* base) {
+    if (base) *base = 0;
     HMODULE m = nullptr;
     if (!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
                             static_cast<LPCWSTR>(inside), &m))
@@ -29,6 +30,8 @@ bool ModulePath(const void* inside, std::string* utf8, std::uintptr_t* base) {
     if (base) *base = reinterpret_cast<std::uintptr_t>(m);
     return PathOf(m, utf8);
 }
+
+std::uint32_t UserHomeDir(char* buf, std::uint32_t cap) { return GetEnv("USERPROFILE", buf, cap); }
 
 std::uint32_t ThreadId() { return GetCurrentThreadId(); }
 std::uint32_t ProcessId() { return GetCurrentProcessId(); }

@@ -50,9 +50,15 @@ if(_bof3x_cross)
       "files. Make one on the ARM64 machine with bash cmake/linux_sysroot.sh <folder>, copy the folder here, then set "
       "BOF3X_LINUX_SYSROOT=<folder>.")
   endif()
-  if(NOT EXISTS "${CMAKE_SYSROOT}/usr/lib/${_triple}/crt1.o")
-    message(FATAL_ERROR "BOF3X_LINUX_SYSROOT=${CMAKE_SYSROOT} holds no usr/lib/${_triple}/crt1.o: "
-      "not an ARM64 sysroot cmake/linux_sysroot.sh made")
+  if(EXISTS "${CMAKE_SYSROOT}/usr/lib/${_triple}/crt1.o")
+    set(_sysroot_libdir "${CMAKE_SYSROOT}/usr/lib/${_triple}")
+  elseif(EXISTS "${CMAKE_SYSROOT}/usr/lib/crt1.o")
+    set(_sysroot_libdir "${CMAKE_SYSROOT}/usr/lib")
+  elseif(EXISTS "${CMAKE_SYSROOT}/usr/lib64/crt1.o")
+    set(_sysroot_libdir "${CMAKE_SYSROOT}/usr/lib64")
+  else()
+    message(FATAL_ERROR "BOF3X_LINUX_SYSROOT=${CMAKE_SYSROOT} holds no usr/lib/${_triple}/crt1.o, "
+      "usr/lib/crt1.o or usr/lib64/crt1.o: not an ARM64 sysroot cmake/linux_sysroot.sh made")
   endif()
   # The host's own linker cannot write an ARM64 ELF: the toolchain's ld.lld
   # does (llvm-mingw has one; on a Linux host, the lld package).
@@ -61,7 +67,7 @@ if(_bof3x_cross)
   set(CMAKE_MODULE_LINKER_FLAGS_INIT "-fuse-ld=lld")
   # The host's pkg-config, if any, reads the host's own libraries: it may find
   # nothing of them (SDL3 probes for dbus, X11 and others through it).
-  set(ENV{PKG_CONFIG_LIBDIR} "${CMAKE_SYSROOT}/usr/lib/${_triple}/pkgconfig")
+  set(ENV{PKG_CONFIG_LIBDIR} "${_sysroot_libdir}/pkgconfig")
   set(ENV{PKG_CONFIG_SYSROOT_DIR} "${CMAKE_SYSROOT}")
 endif()
 

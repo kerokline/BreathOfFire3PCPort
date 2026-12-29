@@ -87,18 +87,9 @@ std::vector<Event> g_queue;
 // ---- the placement file (DIV-0042) ------------------------------------------
 
 std::filesystem::path PlacementPath() {
-#if defined(__ANDROID__) || defined(__APPLE__)
-    // The home (common/home.h): libmain.so's folder is the app's library
-    // folder, which the app cannot write (docs/android-round.md 8.3); on
-    // macOS the program is in bof3x.app, which is not written to.
-    return std::filesystem::path(bof3x::HomeDir()) / "bof3x.window";
-#else
-    std::string self;
-    if (!bof3::os::ModulePath(reinterpret_cast<const void*>(&PlacementPath), &self)) return {};
-    const std::filesystem::path p = bof3::os::PathOfUtf8(self.c_str());
-    if (p.empty()) return {};
-    return p.parent_path() / "bof3x.window";
-#endif
+    const std::wstring dir = bof3x::WritableDir(reinterpret_cast<const void*>(&PlacementPath));
+    if (dir.empty()) return {};
+    return std::filesystem::path(dir) / "bof3x.window";
 }
 
 bool LoadPlacement(Rect* r, bool (*on_a_monitor)(int, int)) {
