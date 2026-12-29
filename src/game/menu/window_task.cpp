@@ -33,12 +33,7 @@ template <typename T> T As(std::uint32_t address) { return Wide(T, address); }
 // The record the layer is running, re-read from 0x905B84 at every point the
 // original re-reads it - after every call, and in most of these functions
 // after every store too (the port's compiler never kept it in a register
-// across one). Volatile so that ours cannot cache it either.
-unsigned char* Rec() {
-    return Wide(unsigned char*,
-        *Wide(volatile std::uint32_t*, ::bof3::Img(BattleWinStates_Current_addr)));
-}
-
+// across one).
 // rv::As<records::WindowRecord>(p) views a window record
 // (docs/typed-records.md; WindowRecords
 // 0x803160, the records BattleWinStates_Current points at). Only +0..+7 are

@@ -493,7 +493,6 @@ struct TestWorld {
     float volume;
     void* file;
 };
-TestWorld* g_w = nullptr;
 FakeBuffer g_fb[4];
 int g_plays = 0, g_starts = 0, g_volumes = 0;
 float g_last_volume = -1.0f;
@@ -524,7 +523,6 @@ void Check(bool ok, const char* what) {
 void SelfTest() {
     static TestWorld world;
     std::memset(&world, 0, sizeof world);
-    g_w = &world;
     g_vtable[kGetVolume / 4] = reinterpret_cast<void*>(&FbGetVolume);
     g_vtable[kGetPan / 4] = reinterpret_cast<void*>(&FbGetPan);
     g_vtable[sound::kGetStatus / 4] = reinterpret_cast<void*>(&FbGetStatus);
@@ -690,7 +688,6 @@ void SelfTest() {
     g_pending.on = false;
     p = kPlaces;
     g = kCallees;
-    g_w = nullptr;
     bof3::Log("shadow      sound_sp self-test: %u checks, %u MISMATCHES (the laws, the voice bookkeeping, the levels, "
               "the rings, op B8)", g_checks, g_bad);
     if (g_bad) bof3::Fatal("sound_sp self-test: %u of %u checks differ", g_bad, g_checks);

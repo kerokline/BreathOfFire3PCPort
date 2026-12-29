@@ -40,8 +40,6 @@ unsigned char& B(uint32_t a) { return AtScenaSc15(a)[0]; }
 
 uint32_t L(uint32_t a) { return static_cast<uint32_t>(move_script::Long(AtScenaSc15(a))); }
 
-uint32_t L(const unsigned char* p) { return static_cast<uint32_t>(move_script::Long(p)); }
-
 constexpr uint32_t kInputPressed = 0x7E1BEC;   // Input_Pressed
 
 // A handler out of one of the chapters' .data tables, read in place and

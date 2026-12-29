@@ -91,11 +91,7 @@ unsigned char* S() { return Sprite_Current; }
 
 U ULRest3g(const unsigned char* p) { return static_cast<U>(move_script::Long(p)); }
 
-U ULRest3g(U a) { return ULRest3g(move_script::At(a)); }
-
 void SetULRest3g(unsigned char* p, U v) { SetLong(p, static_cast<std::int32_t>(v)); }
-
-void SetULRest3g(U a, U v) { SetULRest3g(At(a), v); }
 
 }  // namespace
 

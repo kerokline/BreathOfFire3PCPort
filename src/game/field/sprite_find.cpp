@@ -48,14 +48,6 @@ template <class T> void PutSpriteFind(unsigned char* at, unsigned offset, T v) {
     }
 }
 
-// |a - b| as the original computes it: a 32-bit difference that may wrap, and
-// an absolute value that leaves 0x80000000 negative.
-std::int32_t WrappingDistance(std::int32_t a, std::int32_t b) {
-    const std::uint32_t d = static_cast<std::uint32_t>(a) - static_cast<std::uint32_t>(b);
-    const std::uint32_t sign = d & 0x80000000u ? 0xFFFFFFFFu : 0u;
-    return static_cast<std::int32_t>((d ^ sign) - sign);
-}
-
 std::int32_t ReachOf(const unsigned char* record) {
     const std::int32_t reach8 = static_cast<signed char>(record[2]);
     return static_cast<std::int32_t>(static_cast<std::uint32_t>(reach8) << 15);
@@ -332,25 +324,9 @@ void SelfTestInheritDrawKey(InheritFn theirs) {
 // stack slot, which both callers discard - so it is not repeated here. No
 // shipped script attaches with a bit-7 handle (docs/known-defects.md D6), so
 // the discarded search is never asked.
-namespace {
-
-unsigned char ObjectByHandle(unsigned char handle) {
-    const unsigned char n = handle & 0x3F;
-    return handle & 0x80 ? n : static_cast<unsigned char>(n + kObjectsSpriteFind);
-}
-}  // namespace
 // --- BOF3X_SHADOW=sprite_find, live: every call in game runs the original's
 // clone first, then ours from the same state, and the results are compared.
 // sprite_find::g_handle_live and g_inherit_live are beside their readers (field/event_cond.cpp, field/sprite.cpp).
-namespace {
-struct LiveCounts { unsigned calls, bit7, mismatches; } g_live_handle, g_live_inherit;
-
-void LiveReport(const char* name, const LiveCounts& c) {
-    if (c.calls == 1 || c.calls % 4096 == 0)
-        bof3::Log("shadow      %s live: %u calls (%u with bit 7), %u MISMATCHES", name, c.calls, c.bit7, c.mismatches);
-}
-
-}  // namespace
 
 // original 0x589770. The current object takes the draw key (+0x32: layer,
 // then order within it) of the object it is attached to - bit 0x20 of +0x24,

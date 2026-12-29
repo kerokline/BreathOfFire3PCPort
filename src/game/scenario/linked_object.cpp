@@ -198,10 +198,6 @@ std::uint16_t W(uint32_t a) { return move_script::Word(AtScenaSc15(a)); }
 
 uint32_t L(uint32_t a) { return static_cast<uint32_t>(move_script::Long(AtScenaSc15(a))); }
 
-uint32_t L(const unsigned char* p) { return static_cast<uint32_t>(move_script::Long(p)); }
-
-std::uint16_t W(const unsigned char* p) { return move_script::Word(p); }
-
 }  // namespace
 
 // original 0x537540 (PSX 0x801ADE10): Field_ObjectLinked's call. With the

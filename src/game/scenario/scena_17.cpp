@@ -57,8 +57,6 @@ void SetL(uint32_t a, uint32_t v) { move_script::SetLong(AtScenaSc15(a), static_
 
 void SetL(unsigned char* p, uint32_t v) { move_script::SetLong(p, static_cast<int32_t>(v)); }
 
-std::uint16_t W(const unsigned char* p) { return move_script::Word(p); }
-
 void SetW(unsigned char* p, unsigned v) { move_script::SetWord(p, v); }
 
 // kByteFD: now Cond_ByteFD (symbols.toml). Cond_ByteFD

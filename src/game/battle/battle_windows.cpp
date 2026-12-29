@@ -48,19 +48,6 @@ template <typename T> T Fn(std::uint32_t address) { return CodeFn(T, address); }
 
 using namespace battle_windows;
 
-namespace {
-
-using move_script::Long;
-using move_script::SetWord;
-
-unsigned char* PtrBattleWindows(std::uint32_t at) { return battle_windows::At(static_cast<std::uint32_t>(move_script::Long(battle_windows::At(at)))); }
-unsigned char* CurrentBattleWindows() { return PtrBattleWindows(::bof3::Img(battle_windows::at::kCurrent.v)); }
-
-// A party member's battle object (ObjTrio, stride 0x14C) and its words.
-unsigned char* MemberBattleWindows(unsigned i) { return battle_windows::At(::bof3::Img(ObjTrio_addr) + battle_windows::at::kObjectStride * i); }
-
-}  // namespace
-
 // ===========================================================================
 // The battle party's per-frame state step (the battle frame Battle_Frame 0x42E370 calls
 // the first two; the state handlers of 0x64DFE0 the rest).

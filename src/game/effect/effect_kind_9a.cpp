@@ -104,8 +104,6 @@ float* Out(unsigned char* p) { return reinterpret_cast<float*>(p); }
 
 const unsigned char* Bytes(const std::int32_t* p) { return reinterpret_cast<const unsigned char*>(p); }
 
-unsigned char* Bytes(std::int32_t* p) { return reinterpret_cast<unsigned char*>(p); }
-
 // mov ecx, [Sprite_Current]; xor eax, eax; mov al, [ecx + 1]; jmp (or call)
 // [table + eax * 4]: the table's `entries` handlers read in place (the fuzz
 // swaps the cells for recorders); a Fatal past them, where the original

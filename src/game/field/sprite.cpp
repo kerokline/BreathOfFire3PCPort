@@ -197,7 +197,7 @@ unsigned char ObjectByHandle(unsigned char handle) {
     return handle & 0x80 ? n : static_cast<unsigned char>(n + kObjectsSpriteFind);
 }
 
-struct LiveCounts { unsigned calls, bit7, mismatches; } g_live_handle, g_live_inherit;
+struct LiveCounts { unsigned calls, bit7, mismatches; } g_live_inherit;
 
 void LiveReport(const char* name, const LiveCounts& c) {
     if (c.calls == 1 || c.calls % 4096 == 0)

@@ -575,7 +575,7 @@ extern "C" void __cdecl Area145_DrawGradient(void) {
     unsigned char* const prim = Gfx_PacketNext;
     AH_CALL(Gpu_SetPolyG4)(prim);
     AH_CALL(Gpu_SetSemiTrans)(prim, 0);
-    constexpr std::int32_t k240 = 0x43700000, k320 = 0x43A00000;   // 240.0f, 320.0f
+    constexpr std::int32_t k240 = 0x43700000;   // 240.0f
     SetLong(prim + 0x2C, k240);
     SetLong(prim + 0x3C, k240);
     prim[0x15] = prim[5] = 0xC8;

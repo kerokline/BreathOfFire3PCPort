@@ -75,11 +75,6 @@ void BandRestore() {
     field_frame::g_band_added = 0;
 }
 
-using Handler = void (__cdecl*)(unsigned char*);
-void CallHandler(unsigned char* object) {
-    CodeFn(Handler, Field_ObjectHandlers[object[1]])(object);
-}
-
 // Field_ObjectTalk returns 0 or 1 in al (0x517EAA, 0x517F21), which
 // Field_ObjectsFrame tests.
 const field_frame::CalleesFieldFrame kOriginals = {

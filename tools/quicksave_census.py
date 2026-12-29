@@ -78,7 +78,7 @@ RULES = [
     (r'save_menu\.cpp$', r'::(g_sound_banks|g_sound_opens)$', TL, '-', 'self-test seam'),
     (r'dat_cache\.cpp$', r'::(g_saved|g_topen|g_tfiles|g_topened)$', TL, '-', 'self-test seam'),
     (r'dat_load\.cpp$', r'::(g_walked|g_datlog|g_datlog_index|g_datlog_caller)$|DatLog\(', TL, '-', 'BOF3X_DATLOG / self-test seam'),
-    (r'wide_rand\.cpp$', r'::(g_control|g_saved|g_capcom_n|g_capcom_log|g_draw_only_n|g_rising_cells|g_band_cells|g_cell|g_seen|g_seen_band)$', TL, '-', 'the random split\'s self-test stand-ins'),
+    (r'wide_rand\.cpp$', r'::(g_control|g_saved|g_capcom_n|g_capcom_log|g_draw_only_n|g_cell|g_seen|g_seen_band)$', TL, '-', 'the random split\'s self-test stand-ins'),
     (r'wide_staging\.cpp$', r'::(g_call_count|g_cz_a|g_cz_b|g_cz_have|g_kind|g_move|g_calls|g_quiet|g_live)$', TL, '-', 'the staging engine\'s self-test and live census'),
     (r'shoulder_glyphs\.cpp$', r'::g_rng$', TL, '-', 'self-test'),
     (r'crt_rest\.cpp$', r'::(g_counting|g_count|g_original_copy)$', TL, '-', 'BOF3X_RANDLOG counter'),

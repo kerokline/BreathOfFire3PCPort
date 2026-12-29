@@ -213,7 +213,7 @@ const Callees kOriginals = {
     Fn<void (__cdecl*)(unsigned)>(::bof3::Code(kEnemySound.v)),
     Fn<void (__cdecl*)(unsigned short)>(::bof3::Code(kPlayById.v)),
     SndStream_Stop,
-    As<void* (__cdecl*)(const unsigned char*)>(&SndBuf_CreateFromWave),
+    &SndBuf_CreateFromWave,
     Wave_FindData,
     SndBuf_Write,
     Sparkle_Free,

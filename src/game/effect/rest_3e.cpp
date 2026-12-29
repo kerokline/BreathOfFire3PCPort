@@ -53,24 +53,6 @@ using move_script::At;
 using move_script::Long;
 using move_script::SetWord;
 
-unsigned char* S() { return Sprite_Current; }
-U ULRest3e(const unsigned char* p) { return static_cast<U>(move_script::Long(p)); }
-U ULRest3e(U a) { return ULRest3e(move_script::At(a)); }
-U AddressOfRest3e(const void* p) { return Low32(p); }
-
-// mov ecx, [Sprite_Current]; xor eax, eax; mov al, [ecx + 1]; jmp [table + eax
-// * 4]: the table's `entries` handlers read in place (the fuzz swaps the cells
-// for recorders); a Fatal past them, where the original jumps through the dword
-// after - the next table.
-void Dispatch(const char* who, const void* table, unsigned entries) {
-    const unsigned state = S()[1];
-    if (state >= entries)
-        bof3::Fatal("%s: state byte +1 is %u, past the %u entries of 0x%X - the original jumps through the dword after "
-                    "(docs/rest_3e.md section 7)",
-                    who, state, entries, (unsigned)::bof3::VaOf(AddressOfRest3e(table)));
-    CodeFn(scenario_harness::Handler, ULRest3e(static_cast<const unsigned char*>(table) + 4 * state))();
-}
-
 }  // namespace
 
 // ===========================================================================
@@ -160,8 +142,8 @@ namespace {
 
 namespace dock {
 
-constexpr unsigned kColU = 4, kColW = 11;          // u offsets 4..14 of the panel
-constexpr unsigned kBandV = 5, kBandH = 10;        // row r's cell: v offsets 5 + 10 r ..
+constexpr unsigned kColW = 11;                     // u offsets 4..14 of the panel
+constexpr unsigned kBandH = 10;                    // row r's cell: v offsets 5 + 10 r ..
 constexpr unsigned kRows = 3;
 
 // The rows' buttons in Japan's terms: EffectKind5E_Pick's three tests.

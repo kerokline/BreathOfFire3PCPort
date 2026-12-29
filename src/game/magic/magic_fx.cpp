@@ -104,7 +104,7 @@ magic_harness::Handler Entry(const char* who, std::uint32_t table, unsigned entr
 
 // Gfx_ClutStrip / Gfx_ClutStripSource word indices: row 26 (0x812980 /
 // 0x80E980), row 1 (0x80F980 / 0x80B980) and row 1 + 0x21 (0x80F9C2).
-constexpr unsigned kRow26 = 0x1A00, kRow1 = 0x200;
+constexpr unsigned kRow1 = 0x200;
 
 // The sprite-control fields both sprite children's starts write, in their
 // order (no call between: the order is the originals' for reading only).

@@ -136,8 +136,6 @@ namespace {
 
 U ULRest3e(const unsigned char* p) { return static_cast<U>(move_script::Long(p)); }
 
-U ULRest3e(U a) { return ULRest3e(move_script::At(a)); }
-
 void Copy12Rest3e(unsigned char* to, const unsigned char* from) {
     for (unsigned i = 0; i < 12; i += 4) SetUL(to + i, ULRest3e(from + i));
 }

@@ -46,8 +46,6 @@ U ULEffect6c(U a) { return ULEffect6c(At(a)); }
 
 void SetUL(unsigned char* p, U v) { SetLong(p, static_cast<std::int32_t>(v)); }
 
-void SetUL(U a, U v) { SetUL(At(a), v); }
-
 std::int32_t S16(const unsigned char* p) { return static_cast<std::int16_t>(Word(p)); }
 
 std::int32_t S16(U a) { return S16(At(a)); }
@@ -67,14 +65,6 @@ U DivP2(U v, unsigned n) { return Sar(v + (I(v) < 0 ? (1u << n) - 1u : 0u), n); 
 
 // cdq; xor eax, edx; sub eax, edx.
 U Abs(U v) { return I(v) < 0 ? 0u - v : v; }
-
-float F(const unsigned char* p) {
-    float f;
-    std::memcpy(&f, p, sizeof f);
-    return f;
-}
-
-float F(U a) { return F(At(a)); }
 
 unsigned char* Vertices() { return reinterpret_cast<unsigned char*>(Prim_VertexScratch); }
 

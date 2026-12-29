@@ -126,7 +126,7 @@ unsigned char Channel(std::uint32_t colour, unsigned shift) {
 // PSX's 0x140). Read here: the position dwords +0x34 / +0x38, the slot byte
 // +0x29 (what Sprite_Draw commits the sprite's primitives to) and bit 0 of
 // the flag byte +0x138 (what MapView_CheckHeightScale tests).
-constexpr std::uint32_t kTrioStride = 0x14C, kTrioPosition = 0x34, kTrioSlot = 0x29, kTrioFlags = 0x138;
+constexpr std::uint32_t kTrioPosition = 0x34, kTrioSlot = 0x29, kTrioFlags = 0x138;
 
 // A fourth object record at 0x905DA0, unnamed in symbols.toml: the one
 // GameMode_Field's request 9 sets up and MapView_CheckHeightScale tests bit 0
@@ -148,7 +148,7 @@ std::int32_t Abs(std::int32_t v) { return v < 0 ? -v : v; }   // never INT_MIN h
 
 // A layer is 0x30 bytes: three lists, each a (first, last) pair per buffer.
 // The second list, at +0x10, is the one closed here.
-constexpr unsigned kLayerDwords = 12, kSecondList = 4;
+constexpr unsigned kSecondList = 4;
 
 using Handler = void (__cdecl*)(unsigned char* record, unsigned b1, unsigned b0);
 
@@ -1035,7 +1035,7 @@ std::int32_t Mul(std::int32_t a, std::int32_t b) {
 
 unsigned char* Kind2() { return rv::Bytes(&Sprite_Kind2); }
 
-constexpr unsigned kTexPrimBytes = 0x48, kTexPrims = 6;
+constexpr unsigned kTexPrimBytes = 0x48;
 
 std::uint32_t UScenaSx2(std::int32_t v) { return static_cast<std::uint32_t>(v); }
 
@@ -1119,36 +1119,36 @@ const Callees kOriginals = {
     As<std::int32_t (__cdecl*)(std::int32_t, std::int32_t)>(AreaMap_Elevation),
     As<std::int32_t (__cdecl*)(const short*, const short*, const short*, float*, float*, float*, std::int32_t*)>(Gte_RotTransPers3),
     As<void (__cdecl*)(float*, float*, float*)>(Gte_StoreDepthF3),
-    As<void (__cdecl*)(unsigned char*)>(Gpu_SetPolyFT4),
-    As<void (__cdecl*)(unsigned char*, unsigned)>(Gpu_SetShadeTex),
+    Gpu_SetPolyFT4,
+    Gpu_SetShadeTex,
     As<U (__cdecl*)(unsigned, unsigned)>(Gfx_CommitPrim),
     As<std::int32_t (__cdecl*)(const short*, const short*, const short*, const short*, float*, float*, float*, float*, std::int32_t*)>(
         Gte_RotTransPers4),
     As<void (__cdecl*)(float*, float*, float*, float*)>(Gte_StoreDepthF4),
     As<void (__cdecl*)(void*)>(Gte_PrimDepths4_10),
-    As<void (__cdecl*)(std::uint32_t, unsigned char*, int)>(Prim_SetTexture),
+    Prim_SetTexture,
     As<void (__cdecl*)(int, unsigned)>(MapCell_FlatOverlay),
-    As<void (__cdecl*)(const unsigned char*)>(AreaMap_ApplyPatch),
+    AreaMap_ApplyPatch,
     As<unsigned char (__cdecl*)(std::uint32_t)>(Area_TestCondition),
     As<std::int32_t (__cdecl*)(const short*, std::uint32_t*, std::int32_t*)>(Gte_RotTransPers),
     As<void (__cdecl*)(void*)>(Gte_PrimDepthFlat4_10),
     As<std::int32_t (__cdecl*)(int, int, int, int, int)>(Gfx_ClutAdjust),
     As<void (__cdecl*)(int, int, int, int, int, int)>(Menu_DrawBox),
     As<void (__cdecl*)(int, int, int, int)>(Menu_DrawItemIcon),
-    As<const unsigned char* (__cdecl*)(int, int, int, int, const unsigned char*)>(Text_DrawAt),
+    Text_DrawAt,
     Crt_sprintf,
-    As<void (__cdecl*)(int, int, int, const unsigned char*)>(Text_DrawFont8),
+    Text_DrawFont8,
     CodeFn(const unsigned char* (__cdecl*)(int, int, unsigned, unsigned, const unsigned char*),
         ::bof3::Code(kTinyFont.v)),
     As<U (__cdecl*)(int, int, const unsigned char*, int)>(Menu_DrawPieces),
     As<U (__cdecl*)(int, int, unsigned, unsigned, unsigned)>(Menu_DrawExpBar),
-    As<void (__cdecl*)(unsigned char*)>(Gpu_SetSprt8),
-    As<void (__cdecl*)(unsigned char*, unsigned)>(Gpu_SetSemiTrans),
-    As<void (__cdecl*)(int, int, int, const unsigned char*)>(Text_DrawFont12),
-    As<const unsigned char* (__cdecl*)(const unsigned char*)>(EventScript_SkipControl),
+    Gpu_SetSprt8,
+    Gpu_SetSemiTrans,
+    Text_DrawFont12,
+    EventScript_SkipControl,
     As<void (__cdecl*)()>(EventObj_Reset),
     As<U (__cdecl*)(unsigned short)>(Sprite_SetAnimationBank),
-    As<void (__cdecl*)(const unsigned char*)>(EventObj_SetFlags),
+    EventObj_SetFlags,
     Sprite_SetAnimation,
     As<U (__cdecl*)(U, U, U)>(AreaMap_SetByte),
 };
@@ -1171,7 +1171,7 @@ const Callees kOriginals = {
     Gpu_SetPolyFT4, Gpu_SetShadeTex, Gte_RotTransPers4, Gfx_CommitPrim,
     Area_TestCondition,
 };
-Callees map_layers::g = kOriginals;
+Callees g = kOriginals;
 
 }  // namespace map_layers
 
@@ -1908,7 +1908,7 @@ extern "C" unsigned char __cdecl Area_TestCondition(std::uint32_t code) {
         case 0xFF00: return static_cast<unsigned char>(low ^ Cond_ByteFF);
         case 0xFE00: return operand == Cond_ByteFE;
         case 0xFD00: return operand != Cond_ByteFD;
-        case 0xFC00: return static_cast<unsigned char>(((Game_Mode == 7) | (Field_Request == 4)) ^ low);
+        case 0xFC00: return static_cast<unsigned char>(((Game_Mode == 7) || (Field_Request == 4)) ^ low);
         case 0xFB00: return static_cast<unsigned char>((((Cond_AngleFB - 0x200u) & 0xFFFu) <= 0x800u) ^ low);
         case 0xFA00: return static_cast<int>(operand) == static_cast<int>(Cond_ByteFA);
         default: break;

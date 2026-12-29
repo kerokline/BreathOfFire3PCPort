@@ -41,18 +41,6 @@ template <typename T> T Fn(std::uint32_t address) { return CodeFn(T, address); }
 
 using namespace battle_phases;
 
-namespace {
-
-unsigned char& BBattlePhases(std::uint32_t address) { return *battle_phases::At(address); }
-unsigned char* PtrAtBattlePhases(std::uint32_t address) {
-    return Wide(unsigned char*, static_cast<std::uint32_t>(battle_phases::Long(battle_phases::At(address))));
-}
-unsigned char* MemberBattlePhases(unsigned index) { return battle_phases::At(::bof3::Img(ObjTrio_addr) + index * battle_phases::at::kMemberSize); }
-unsigned char* EnemyObject(unsigned index) { return battle_phases::At(::bof3::Img(Battle_Enemies_addr) + index * battle_phases::at::kEnemySize); }
-unsigned char* Window(unsigned index) { return battle_phases::At(::bof3::Img(WindowRecords_addr) + index * battle_phases::at::kWindowSize); }
-
-}  // namespace
-
 // ===========================================================================
 // The battle's frame
 // ===========================================================================

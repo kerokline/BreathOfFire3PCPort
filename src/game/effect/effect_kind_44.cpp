@@ -30,7 +30,6 @@ using U = std::uint32_t;
 
 namespace x87 = bof3::x87;
 
-
 using move_script::At;
 
 using move_script::Long;
@@ -52,8 +51,6 @@ void SetULEffect2c(unsigned char* p, U v) { SetLong(p, static_cast<std::int32_t>
 void SetULEffect2c(U a, U v) { SetULEffect2c(At(a), v); }
 
 std::int32_t SWEffect2c(const unsigned char* p) { return static_cast<std::int16_t>(Word(p)); }
-
-std::int32_t SWEffect2c(U a) { return SWEffect2c(At(a)); }
 
 U AddressOfEffect2c(const void* p) { return Low32(p); }
 
@@ -78,7 +75,6 @@ using x87::Fstp;
 
 // a dword operand at an address (fmul / fsub dword [k]); the name the census keys
 const unsigned char* FAt(U a) { return At(a); }
-
 
 // mov ecx, [Sprite_Current]; xor eax, eax; mov al, [ecx + k]; jmp [table + eax * 4]:
 // the table's `entries` handlers read in place (the fuzz swaps the cells for
@@ -120,8 +116,6 @@ void NextState() {
 }
 
 std::int32_t* Point(unsigned char* p) { return reinterpret_cast<std::int32_t*>(p); }
-
-const std::int32_t* Point(const unsigned char* p) { return reinterpret_cast<const std::int32_t*>(p); }
 
 float* Out(unsigned char* p) { return reinterpret_cast<float*>(p); }
 

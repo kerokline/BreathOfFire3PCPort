@@ -42,11 +42,7 @@ unsigned char* S() { return Sprite_Current; }
 
 U ULEffect6c(const unsigned char* p) { return static_cast<U>(Long(p)); }
 
-U ULEffect6c(U a) { return ULEffect6c(At(a)); }
-
 void SetUL(unsigned char* p, U v) { SetLong(p, static_cast<std::int32_t>(v)); }
-
-void SetUL(U a, U v) { SetUL(At(a), v); }
 
 std::int32_t I(U v) { return static_cast<std::int32_t>(v); }
 

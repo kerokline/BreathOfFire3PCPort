@@ -211,7 +211,7 @@ namespace {
 // Capcom's code is compared hosted, where it holds the VA.
 struct Slot {
     std::uint32_t va, room, named_at;
-    std::uint32_t expect;   // what named_at holds: the slot (0), or a table base the slot is read from
+    std::uint32_t expect = 0;   // what named_at holds: the slot (0), or a table base the slot is read from
 };
 
 // A group whose strings are repointed: the pointer tables that name its

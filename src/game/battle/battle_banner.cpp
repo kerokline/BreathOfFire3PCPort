@@ -270,9 +270,9 @@ extern "C" unsigned char __cdecl BattleQueue_Pending(void) {
 // DIVERGENCE DIV-0052: 12 bytes, the US release's count, once a language
 // overlay has repointed the table at its longer words (src/game/battle_text.cpp).
 extern "C" std::uint32_t __cdecl BattleBanner_SetMessage(unsigned msg, unsigned b2) {
-    const battle_misc::U eax = battle_misc::g.copy_n(reinterpret_cast<char*>(AtBattleMisc(::bof3::Img(kBannerText.v))),
-                                                        reinterpret_cast<const char*>(AtBattleMisc(LongBattleMisc(AtBattleMisc(::bof3::Img(kMessages.v) + (msg & 0xFF) * 4)))),
-                                                        BattleMessages_CopyRoom());
+    const battle_misc::U eax = Low32(battle_misc::g.copy_n(reinterpret_cast<char*>(AtBattleMisc(::bof3::Img(kBannerText.v))),
+                                                           reinterpret_cast<const char*>(AtBattleMisc(LongBattleMisc(AtBattleMisc(::bof3::Img(kMessages.v) + (msg & 0xFF) * 4)))),
+                                                           BattleMessages_CopyRoom()));
     Banner(0)[2] = static_cast<unsigned char>(b2);
     return eax;
 }

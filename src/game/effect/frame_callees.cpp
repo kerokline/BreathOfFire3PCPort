@@ -32,23 +32,6 @@ constexpr unsigned kSlots = 8, kSlotBytes = 0x10;
 constexpr unsigned kTints = 32, kTintBytes = 12;
 constexpr unsigned kMemberBytesFrameCallees = 0x14C;
 
-// `cdq` / `idiv`: the original's signed division, faults included - a zero
-// divisor raises the same #DE at the same point of the same computation,
-// which a C++ `/` does not promise (as kind2_object.cpp's).
-struct QuotRem { std::int32_t quot, rem; };
-QuotRem Idiv(std::int32_t dividend, std::int32_t divisor BOF3_IDIV_SITE) {
-    std::int32_t quot, rem;
-#if defined(__i386__) || defined(__x86_64__)
-    __asm__ volatile("cltd\n\tidivl %%ecx" : "=a"(quot), "=&d"(rem) : "a"(dividend), "c"(divisor) : "cc");
-#elif defined(__aarch64__)
-    guest_divide::Check(dividend, divisor, "frame_callees.cpp Idiv", BOF3_IDIV_SITE_ARGS);
-    quot = dividend / divisor, rem = dividend % divisor;
-#else
-#error "Idiv: no divide for this architecture"
-#endif
-    return {quot, rem};
-}
-
 const frame_callees::CalleesFrameCallees kOriginals = {CodeFn(void (__cdecl*)(unsigned char), ::bof3::Code(bof3::addr::Field_RunSlot)),   // R4A's (round 14): by address, the value unchanged
                             Sprite_UpdateScreenSlot, Sprite_UpdateScreen, Effect_Release};
 }  // namespace

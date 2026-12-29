@@ -247,15 +247,15 @@ U __cdecl StubStream(U id) {
 // 0x591E50: an inventory page - the fuzz's own buffer, or somewhere in the
 // party records or the lists below them (so the pointer's upper half varies).
 // It may change the actor byte and the cursor, both read after it.
-U __cdecl StubItemList(U actor, U page, U flag) {
+unsigned char* __cdecl StubItemList(U actor, U page, U flag) {
     Record(6, actor & 0xFF, page & 0xFF, flag & 0xFF);
     const U h = Mix(6);
     if (h % 5 == 0) At(BattleActorCopies_ItemActor_addr)[0] = static_cast<unsigned char>(h >> 8);
     if (h % 7 == 0) At(WindowRecords_addr + 0x24c)[0] = static_cast<unsigned char>(h >> 16);
     switch ((h >> 24) % 3) {
-    case 0: return Addr(g_items) + (h >> 4) % 0x40;
-    case 1: return kParty + (h >> 4) % 0x100;
-    default: return 0x903A70 + (h >> 4) % 0x100;
+    case 0: return g_items + (h >> 4) % 0x40;
+    case 1: return At(kParty + (h >> 4) % 0x100);
+    default: return At(0x903A70 + (h >> 4) % 0x100);
     }
 }
 U __cdecl StubUsable(U mode, U actor, U item) {
@@ -350,7 +350,7 @@ U __cdecl StubInitContext() {
 // Str_CopyN, as the real one: at most n & 0xFF bytes to the NUL, then a NUL;
 // returns where the NUL went. It may flip the suffix switch or move the suffix,
 // both read after it by BattleBanner_ShowName.
-U __cdecl StubCopyN(char* dst_p, const char* src_p, U n) {
+char* __cdecl StubCopyN(char* dst_p, const char* src_p, U n) {
     const U dst = Addr(dst_p), src = Addr(src_p);
     Record(17, dst, src, n);
     U d = dst, s = src;
@@ -361,7 +361,7 @@ U __cdecl StubCopyN(char* dst_p, const char* src_p, U n) {
         if (h % 5 == 0) At(BattlePhases_B7A_addr)[0] ^= 1;
         if (h % 7 == 0) PutLong(At(BattleMisc_NameSuffix_addr), Addr(g_strings) + 0x100 + (h >> 8) % 0x40);
     }
-    return (h % 3 == 0) ? Mix(25) : d;
+    return reinterpret_cast<char*>(At((h % 3 == 0) ? Mix(25) : d));
 }
 U __cdecl StubBannerSet(U slot, U kind, U b2, U layer, U timer, const char* text) {
     Record(18, slot, kind, b2, layer, timer, Addr(text));

@@ -93,8 +93,6 @@ using move_script::Word;
 
 void SetULRest3g(unsigned char* p, U v) { SetLong(p, static_cast<std::int32_t>(v)); }
 
-void SetULRest3g(U a, U v) { SetULRest3g(At(a), v); }
-
 std::int32_t I(U v) { return static_cast<std::int32_t>(v); }
 
 std::int32_t S16(const unsigned char* p) { return static_cast<std::int16_t>(Word(p)); }

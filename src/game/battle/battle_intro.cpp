@@ -31,11 +31,6 @@ using move_script::Long;
 
 namespace {
 
-// A pointer the original keeps in a dword of .data / .bss, read afresh.
-unsigned char* PtrAtBattleFlow(std::uint32_t address) {
-    return Wide(unsigned char*, static_cast<std::uint32_t>(battle_flow::Long(battle_flow::At(address))));
-}
-
 // The event hook 0x904B6C and the enemies' +0xF4 hooks.
 using HookFn = void (__cdecl*)(int);
 
@@ -58,10 +53,6 @@ using move_script::Word;
 namespace {
 
 unsigned char& BBattlePhases(std::uint32_t address) { return *battle_phases::At(address); }
-
-unsigned char* PtrAtBattlePhases(std::uint32_t address) {
-    return Wide(unsigned char*, static_cast<std::uint32_t>(battle_phases::Long(battle_phases::At(address))));
-}
 
 unsigned char* MemberBattlePhases(unsigned index) { return battle_phases::At(::bof3::Img(ObjTrio_addr) + index * battle_phases::at::kMemberSize); }
 
