@@ -2,6 +2,7 @@
 
 #include "input/key_codes.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>

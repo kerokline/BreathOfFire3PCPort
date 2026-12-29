@@ -1,6 +1,6 @@
 #include "launcher/exe_image.h"
 
-#include "common/dat_reader.h"
+#include "common/endian.h"
 #include "common/exe_data_image.h"
 #include "common/sha256.h"
 #include "launcher/launcher_io.h"
@@ -25,8 +25,8 @@ namespace {
 constexpr std::uint32_t kDosSize = 64, kNtSize = 248, kSecSize = 40;
 constexpr std::uint32_t kNtOptional = 24;   // offsetof(IMAGE_NT_HEADERS32, OptionalHeader)
 
-std::uint16_t U16(const unsigned char* p) { return static_cast<std::uint16_t>(p[0] | (p[1] << 8)); }
-std::uint32_t U32(const unsigned char* p) { return bof3::dat::ReadU32Le(p); }
+std::uint16_t U16(const unsigned char* p) { return bof3::endian::LoadLe16(p); }
+std::uint32_t U32(const unsigned char* p) { return bof3::endian::LoadLe32(p); }
 
 struct Dos {
     std::uint16_t magic;   // e_magic: "MZ"
@@ -212,11 +212,8 @@ bool ExeDefaultKeys(const std::wstring& exe, std::vector<input::KeyBinding>& key
 bool ExeAreaLinks(const ExeImage& img, std::vector<AreaLink>& links, std::string& why) {
     links.clear();
     const auto at = [&img](std::uint32_t va, std::uint32_t size) { return img.At(va, size); };
-    const auto u16 = [](const unsigned char* p) { return static_cast<std::uint16_t>(p[0] | (p[1] << 8)); };
-    const auto u32 = [](const unsigned char* p) {
-        return static_cast<std::uint32_t>(p[0]) | (static_cast<std::uint32_t>(p[1]) << 8) |
-               (static_cast<std::uint32_t>(p[2]) << 16) | (static_cast<std::uint32_t>(p[3]) << 24);
-    };
+    const auto u16 = bof3::endian::LoadLe16;
+    const auto u32 = bof3::endian::LoadLe32;
     // Area_LinkAt's arithmetic: the link's word is cell * 256 + a fraction, kept to the half cell.
     const auto fixed = [](std::uint16_t w) { return static_cast<std::int32_t>(static_cast<std::uint32_t>(w & 0xFF80u) << 8); };
 
@@ -266,10 +263,7 @@ bool ExeAreaFinds(const ExeImage& img, std::vector<save::Find>& chests, std::vec
     chests.clear();
     passages.clear();
     const save::ImageAt at = [&img](std::uint32_t va, std::uint32_t size) { return img.At(va, size); };
-    const auto u32 = [](const unsigned char* p) {
-        return static_cast<std::uint32_t>(p[0]) | (static_cast<std::uint32_t>(p[1]) << 8) |
-               (static_cast<std::uint32_t>(p[2]) << 16) | (static_cast<std::uint32_t>(p[3]) << 24);
-    };
+    const auto u32 = bof3::endian::LoadLe32;
     constexpr unsigned kAreas = Area_Descriptors_count;
     const unsigned char* table = at(Area_Descriptors_addr, kAreas * 4);
     const unsigned char* lengths = at(EventScript_OpLengths_addr, EventScript_OpLengths_count);

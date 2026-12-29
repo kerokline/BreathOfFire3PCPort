@@ -28,6 +28,7 @@
 
 #include "audio/seq.h"
 #include "audio/song.h"
+#include "common/memory.h"
 #include "game/music_loops.h"
 #include "launcher/config.h"
 #include "launcher/launcher_io.h"
@@ -258,15 +259,8 @@ struct Out {
     std::unique_ptr<JukeStream> playing;   // under the stream's lock
     std::atomic<bool> ended{false};
     std::int16_t block[2 * kFrames] = {};
-    std::FILE* samples = nullptr;          // a check's file (JukeOutCheck)
+    bof3::mem::ScopedFile samples;         // a check's file (JukeOutCheck)
     std::atomic<std::uint64_t> written{0};
-
-    ~Out() {
-        if (samples) {
-            std::fclose(samples);
-            samples = nullptr;
-        }
-    }
 };
 Out g_out;
 
@@ -277,7 +271,7 @@ void Fill() {
     if (o.playing) {
         o.playing->Render(o.block, kFrames);
         if (o.samples) {
-            std::fwrite(o.block, sizeof o.block, 1, o.samples);
+            std::fwrite(o.block, sizeof o.block, 1, o.samples.get());
             o.written += kFrames;
         }
         if (o.playing->Ended() && !o.ended.exchange(true)) WakeFrame();   // the window says it ended
@@ -360,10 +354,7 @@ void JukeOutClose() {
     o.ended = false;
     if (o.up) SDL_QuitSubSystem(SDL_INIT_AUDIO);
     o.up = false;
-    if (o.samples) {
-        std::fclose(o.samples);
-        o.samples = nullptr;
-    }
+    o.samples.reset();
 }
 
 void JukeOutSet(std::unique_ptr<JukeStream> stream) {
@@ -380,7 +371,7 @@ bool JukeOutEnded() { return g_out.ended; }
 void JukeOutCheck(const std::string& samples) {
     g_check = true;
     if (samples.empty() || g_out.samples) return;
-    g_out.samples = std::fopen(samples.c_str(), "wb");
+    g_out.samples.reset(std::fopen(samples.c_str(), "wb"));
     if (!g_out.samples) {
         std::fprintf(stderr, "bof3x-launcher: cannot write %s\n", samples.c_str());
         bof3::os::EndProcess(1);

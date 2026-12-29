@@ -8,6 +8,7 @@
 #include "hook/bind.h"
 #include "hook/code_bytes.h"
 #include "common/code_names.h"
+#include "common/strings.h"
 #include "hook/exe_layout.h"
 #include "hook/host.h"
 #include "hook/log.h"
@@ -32,18 +33,18 @@ bool g_owned_on[kMaxOwned];  // true where the detour is ON (not left original)
 // A name, `*` for every name, or `-NAME` to take one back out: `*,-LoadDatFile`
 // is every name but LoadDatFile. An exclusion wins wherever it stands.
 bool NameListed(const char* list, const char* name) {
-    size_t len = std::strlen(name);
+    const std::string_view target(name);
     bool listed = false;
-    for (const char* p = list; *p;) {
-        while (*p == ',' || *p == ' ') ++p;
-        const char* end = p;
-        while (*end && *end != ',' && *end != ' ') ++end;
-        size_t n = static_cast<size_t>(end - p);
-        if (n == len + 1 && *p == '-' && std::memcmp(p + 1, name, len) == 0) return false;
-        if ((n == 1 && *p == '*') || (n == len && std::memcmp(p, name, len) == 0)) listed = true;
-        p = end;
-    }
-    return listed;
+    bool excluded = false;
+    strings::ForEachToken(list, ", ", [&](std::string_view tok) {
+        if (excluded || tok.empty()) return;
+        if (tok.size() == target.size() + 1 && tok.front() == '-' && tok.substr(1) == target) {
+            excluded = true;
+            return;
+        }
+        if (tok == "*" || tok == target) listed = true;
+    });
+    return !excluded && listed;
 }
 
 const char* OriginalList() {
@@ -85,17 +86,14 @@ bool WantsOff(const char* name) { return NameListed(OffList(), name); }
 // True if `name` itself stands in the list, bare or as `-name` - not only
 // through `*`. For the names BOF3X_OFF must not take (a detour's).
 bool NameNamed(const char* list, const char* name) {
-    size_t len = std::strlen(name);
-    for (const char* p = list; *p;) {
-        while (*p == ',' || *p == ' ') ++p;
-        const char* end = p;
-        while (*end && *end != ',' && *end != ' ') ++end;
-        size_t n = static_cast<size_t>(end - p);
-        if (n > 0 && *p == '-') ++p, --n;
-        if (n == len && std::memcmp(p, name, len) == 0) return true;
-        p = end;
-    }
-    return false;
+    const std::string_view target(name);
+    bool found = false;
+    strings::ForEachToken(list, ", ", [&](std::string_view tok) {
+        if (found || tok.empty()) return;
+        if (tok.front() == '-') tok.remove_prefix(1);
+        if (tok == target) found = true;
+    });
+    return found;
 }
 
 // True if the n characters at `s` are one of the code names src/ has - the
@@ -487,32 +485,25 @@ void InjectReport() {
     // the wide mode, the point filter, a cheat: logged, and the game runs.
     const char* list = OffList();
     if (*list) Log("BOF3X_OFF=%s", list);
-    for (const char* p = list; *p;) {
-        while (*p == ',' || *p == ' ') ++p;
-        const char* end = p;
-        while (*end && *end != ',' && *end != ' ') ++end;
-        const char* q = p;
-        if (q < end && *q == '-') ++q;
-        const size_t n = static_cast<size_t>(end - q);
-        if (end > p && !(end - p == 1 && *p == '*')) {
-            bool asked = false;
-            for (int i = 0; i < g_code_count && !asked; ++i)
-                asked = std::strlen(g_code[i].name) == n && std::memcmp(g_code[i].name, q, n) == 0;
-            if (!asked && n > 0 && KnownCodeName(q, n))
-                Log("BOF3X_OFF: %.*s is not active in this start (its change is off with these settings: "
-                    "the language, the wide mode, the filter or a cheat), so it has nothing to turn off",
-                    (int)n, q);
-            else if (!asked && n > 0 && KnownBehaviour(q, n))
-                // a mod behaviour (behaviour.h, docs/mods.md 11): off unless BOF3X_ON asks, and BOF3X_OFF
-                // keeps it off even then - Behaviour_Read said which
-                Log("BOF3X_OFF: %.*s is a behaviour, so it stays off in this start", (int)n, q);
-            else if (!asked)
-                Fatal("BOF3X_OFF names \"%.*s\", which is not a code name. "
-                      "Use a code name from the ledger's Switch: lines (python tools/ledger_switches.py).",
-                      (int)(end - p), p);
-        }
-        p = end;
-    }
+    strings::ForEachToken(list, ", ", [&](std::string_view tok) {
+        if (tok.empty() || tok == "*") return;
+        std::string_view q = tok;
+        if (q.front() == '-') q.remove_prefix(1);
+        bool asked = false;
+        for (int i = 0; i < g_code_count && !asked; ++i) asked = q == g_code[i].name;
+        if (!asked && !q.empty() && KnownCodeName(q.data(), q.size()))
+            Log("BOF3X_OFF: %.*s is not active in this start (its change is off with these settings: "
+                "the language, the wide mode, the filter or a cheat), so it has nothing to turn off",
+                (int)q.size(), q.data());
+        else if (!asked && !q.empty() && KnownBehaviour(q.data(), q.size()))
+            // a mod behaviour (behaviour.h, docs/mods.md 11): off unless BOF3X_ON asks, and BOF3X_OFF
+            // keeps it off even then - Behaviour_Read said which
+            Log("BOF3X_OFF: %.*s is a behaviour, so it stays off in this start", (int)q.size(), q.data());
+        else if (!asked)
+            Fatal("BOF3X_OFF names \"%.*s\", which is not a code name. "
+                  "Use a code name from the ledger's Switch: lines (python tools/ledger_switches.py).",
+                  (int)tok.size(), tok.data());
+    });
     Operands_Check("after InjectAll");
     Bind_Report();
 }

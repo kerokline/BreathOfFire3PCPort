@@ -5,11 +5,13 @@
 #include <cstdlib>
 #include <cstring>
 
+#include "common/endian.h"
+
 namespace video {
 namespace {
 
-U Le16(const std::uint8_t* p) { return p[0] | (U{p[1]} << 8); }
-U Le32(const std::uint8_t* p) { return p[0] | (U{p[1]} << 8) | (U{p[2]} << 16) | (U{p[3]} << 24); }
+U Le16(const std::uint8_t* p) { return bof3::endian::LoadLe16(p); }
+U Le32(const std::uint8_t* p) { return bof3::endian::LoadLe32(p); }
 bool Fcc(const std::uint8_t* p, const char* fcc) { return std::memcmp(p, fcc, 4) == 0; }
 
 void Fail(char* why, std::size_t why_n, const char* what) {

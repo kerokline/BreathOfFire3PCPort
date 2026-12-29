@@ -10,6 +10,7 @@
 #include <cstdio>
 #include <cstring>
 
+#include "common/endian.h"
 #include "common/image_base.h"
 #include "hook/exe_host.h"
 #include "hook/host.h"
@@ -38,11 +39,8 @@ constexpr std::uint32_t kNtOptionalAt = 4 + 20;    // offsetof(IMAGE_NT_HEADERS3
 constexpr std::uint32_t kNtImageBaseAt = kNtOptionalAt + 28;   // OptionalHeader.ImageBase (PE32)
 constexpr std::uint32_t kSectionBytes = 40;        // sizeof(IMAGE_SECTION_HEADER)
 
-std::uint16_t U16(const std::uint8_t* p) { return static_cast<std::uint16_t>(p[0] | p[1] << 8); }
-std::uint32_t U32(const std::uint8_t* p) {
-    return static_cast<std::uint32_t>(p[0]) | static_cast<std::uint32_t>(p[1]) << 8 |
-           static_cast<std::uint32_t>(p[2]) << 16 | static_cast<std::uint32_t>(p[3]) << 24;
-}
+std::uint16_t U16(const std::uint8_t* p) { return endian::LoadLe16(p); }
+std::uint32_t U32(const std::uint8_t* p) { return endian::LoadLe32(p); }
 
 Section Find(const char* want) {
     std::uint8_t dos[kDosHeaderBytes];

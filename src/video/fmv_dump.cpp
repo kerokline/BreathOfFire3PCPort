@@ -13,9 +13,10 @@
 // description goes to stdout. Exit 0, 1 on an open failure, 2 on a decode
 // fault (the frames before it are written).
 #include <cstdio>
-#include <cstdlib>
 #include <cstring>
+#include <vector>
 
+#include "common/memory.h"
 #include "video/movie.h"
 
 int main(int argc, char** argv) {
@@ -29,23 +30,29 @@ int main(int argc, char** argv) {
         if (std::strcmp(argv[i], "--raw") == 0) raw_path = argv[i + 1];
         else if (std::strcmp(argv[i], "--pcm") == 0) pcm_path = argv[i + 1];
     }
-    FILE* in = std::fopen(argv[1], "rb");
+    bof3::mem::ScopedFile in(std::fopen(argv[1], "rb"));
     if (!in) {
         std::fprintf(stderr, "cannot open %s\n", argv[1]);
         return 1;
     }
-    std::fseek(in, 0, SEEK_END);
-    const long size = std::ftell(in);
-    std::fseek(in, 0, SEEK_SET);
-    auto* data = static_cast<std::uint8_t*>(std::malloc(size > 0 ? static_cast<std::size_t>(size) : 1));
-    if (!data || std::fread(data, 1, static_cast<std::size_t>(size), in) != static_cast<std::size_t>(size)) {
+    if (std::fseek(in.get(), 0, SEEK_END) != 0) {
         std::fprintf(stderr, "cannot read %s\n", argv[1]);
         return 1;
     }
-    std::fclose(in);
+    const long size = std::ftell(in.get());
+    if (size < 0 || std::fseek(in.get(), 0, SEEK_SET) != 0) {
+        std::fprintf(stderr, "cannot read %s\n", argv[1]);
+        return 1;
+    }
+    std::vector<std::uint8_t> data(size > 0 ? static_cast<std::size_t>(size) : 1);
+    if (std::fread(data.data(), 1, static_cast<std::size_t>(size), in.get()) != static_cast<std::size_t>(size)) {
+        std::fprintf(stderr, "cannot read %s\n", argv[1]);
+        return 1;
+    }
+    in.reset();
     video::Movie movie;
     char why[256];
-    if (!movie.Open(data, static_cast<std::size_t>(size), why, sizeof why)) {
+    if (!movie.Open(data.data(), static_cast<std::size_t>(size), why, sizeof why)) {
         std::fprintf(stderr, "%s: %s\n", argv[1], why);
         return 1;
     }
@@ -65,15 +72,15 @@ int main(int argc, char** argv) {
             std::printf("audio %u channels, %u Hz, %u bits, %u bytes\n", movie.AudioChannels(), movie.AudioRate(),
                         movie.AudioBits(), movie.AudioBytes());
     }
-    FILE* out = std::fopen(argv[2], "wb");
-    FILE* raw = raw_path ? std::fopen(raw_path, "wb") : nullptr;
+    bof3::mem::ScopedFile out(std::fopen(argv[2], "wb"));
+    bof3::mem::ScopedFile raw(raw_path ? std::fopen(raw_path, "wb") : nullptr);
     if (raw) movie.EnableRawFrame();
     if (!out) {
         std::fprintf(stderr, "cannot write %s\n", argv[2]);
         return 1;
     }
     const std::uint32_t w = movie.Width(), h = movie.Height();
-    auto* row = static_cast<std::uint8_t*>(std::malloc(static_cast<std::size_t>(w) * 3));
+    std::vector<std::uint8_t> row(static_cast<std::size_t>(w) * 3);
     int rc = 0;
     for (;;) {
         const bool ok = movie.NextFrame(why, sizeof why);
@@ -90,19 +97,18 @@ int main(int argc, char** argv) {
                 row[x * 3 + 1] = static_cast<std::uint8_t>(c >> 8);
                 row[x * 3 + 2] = static_cast<std::uint8_t>(c);
             }
-            std::fwrite(row, 1, static_cast<std::size_t>(w) * 3, out);
+            std::fwrite(row.data(), 1, static_cast<std::size_t>(w) * 3, out.get());
         }
-        if (raw && movie.RawFrame()) std::fwrite(movie.RawFrame(), 2, static_cast<std::size_t>(w) * h, raw);
+        if (raw && movie.RawFrame()) std::fwrite(movie.RawFrame(), 2, static_cast<std::size_t>(w) * h, raw.get());
         if (!ok) break;
     }
-    std::fclose(out);
-    if (raw) std::fclose(raw);
+    out.reset();
+    raw.reset();
     if (pcm_path && movie.HasPcm()) {
-        FILE* pcm = std::fopen(pcm_path, "wb");
+        bof3::mem::ScopedFile pcm(std::fopen(pcm_path, "wb"));
         if (pcm) {
             std::uint32_t n;
-            while (const std::uint8_t* chunk = movie.NextAudio(&n)) std::fwrite(chunk, 1, n, pcm);
-            std::fclose(pcm);
+            while (const std::uint8_t* chunk = movie.NextAudio(&n)) std::fwrite(chunk, 1, n, pcm.get());
         }
     }
     std::printf("decoded %u frames\n", movie.FramesDecoded());

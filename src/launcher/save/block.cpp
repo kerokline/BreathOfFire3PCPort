@@ -1,6 +1,7 @@
 // The save editor's format core: see block.h. Every offset here is from
 // docs/save-editor-spec.md sections 7 and 8 and the range files under
 // docs/save-block/, which hold the evidence for each byte.
+#include "common/strings.h"
 #include "launcher/launcher_io.h"
 #include "launcher/save/block.h"
 #include "os/wide_file.h"
@@ -386,15 +387,8 @@ void OtherFields(std::vector<Field>& f) {
 
 // ---- text ------------------------------------------------------------------------
 
-std::string Trim(const std::string& s) {
-    const std::size_t b = s.find_first_not_of(" \t"), e = s.find_last_not_of(" \t");
-    return b == std::string::npos ? std::string() : s.substr(b, e - b + 1);
-}
 bool SameText(const std::string& a, const std::string& b) {
-    if (a.size() != b.size()) return false;
-    for (std::size_t i = 0; i < a.size(); ++i)
-        if (std::tolower(static_cast<unsigned char>(a[i])) != std::tolower(static_cast<unsigned char>(b[i]))) return false;
-    return true;
+    return bof3::strings::EqualsNoCase(a, b);
 }
 
 // A name's bytes as text. A Latin install writes a letter as its ASCII byte

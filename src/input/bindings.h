@@ -11,7 +11,8 @@
 // `pad.`; the environment uses a comma-separated list.
 #pragma once
 
-#include <algorithm>
+#include "common/strings.h"
+
 #include <span>
 #include <string>
 #include <string_view>
@@ -21,18 +22,14 @@ namespace bof3x::input {
 
 namespace detail {
 
-inline char AsciiLower(char c) noexcept { return c >= 'A' && c <= 'Z' ? static_cast<char>(c + ('a' - 'A')) : c; }
-
-inline std::string_view Trim(std::string_view s) noexcept {
-    const std::size_t b = s.find_first_not_of(" \t\r\n");
-    if (b == std::string_view::npos) return {};
-    const std::size_t e = s.find_last_not_of(" \t\r\n");
-    return s.substr(b, e - b + 1);
+inline char AsciiLower(char c) noexcept {
+    return static_cast<char>(bof3::strings::AsciiLower(static_cast<unsigned char>(c)));
 }
 
+inline std::string_view Trim(std::string_view s) noexcept { return bof3::strings::TrimView(s); }
+
 inline bool EqualsNoCase(std::string_view a, std::string_view b) noexcept {
-    return std::equal(a.begin(), a.end(), b.begin(), b.end(),
-                      [](char x, char y) { return AsciiLower(x) == AsciiLower(y); });
+    return bof3::strings::EqualsNoCase(a, b);
 }
 
 } // namespace detail

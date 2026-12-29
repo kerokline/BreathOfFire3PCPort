@@ -6,6 +6,8 @@
 #include <cstdlib>
 #include <cstring>
 
+#include "common/endian.h"
+
 namespace psx {
 namespace {
 
@@ -20,12 +22,8 @@ public:
             MusicFatal("%s: truncated (needs 0x%zX bytes at 0x%zX, the file has 0x%zX)", what_, bytes, offset, size_);
     }
     std::uint8_t U8(std::size_t o) const { Need(o, 1); return data_[o]; }
-    std::uint16_t U16(std::size_t o) const { Need(o, 2); return static_cast<std::uint16_t>(data_[o] | data_[o + 1] << 8); }
-    std::uint32_t U32(std::size_t o) const {
-        Need(o, 4);
-        return static_cast<std::uint32_t>(data_[o]) | static_cast<std::uint32_t>(data_[o + 1]) << 8 |
-               static_cast<std::uint32_t>(data_[o + 2]) << 16 | static_cast<std::uint32_t>(data_[o + 3]) << 24;
-    }
+    std::uint16_t U16(std::size_t o) const { Need(o, 2); return bof3::endian::LoadLe16(data_ + o); }
+    std::uint32_t U32(std::size_t o) const { Need(o, 4); return bof3::endian::LoadLe32(data_ + o); }
     std::string Name(std::size_t o, std::size_t n) const {
         Need(o, n);
         std::size_t len = 0;

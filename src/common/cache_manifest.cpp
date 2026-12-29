@@ -8,18 +8,13 @@
 #include <string>
 #include <vector>
 
+#include "common/strings.h"
 #include "os/env.h"
 #include "os/wide_file.h"
 #include "os/wide_text.h"
 
 namespace bof3x {
 namespace {
-
-std::string Trim(const std::string& s) {
-    const size_t b = s.find_first_not_of(" \t\r");
-    if (b == std::string::npos) return std::string();
-    return s.substr(b, s.find_last_not_of(" \t\r") - b + 1);
-}
 
 // Every basic string ("...", JSON escapes as toml_str writes them) on `line`,
 // in order. \" and \\ are unescaped; any other escape is kept as written, which
@@ -87,7 +82,7 @@ CacheManifest ManifestParse(const std::string& text) {
     while (at < text.size()) {
         size_t end = text.find('\n', at);
         if (end == std::string::npos) end = text.size();
-        const std::string line = Trim(text.substr(at, end - at));
+        const std::string line = bof3::strings::Trim(std::string_view(text).substr(at, end - at), " \t\r");
         at = end + 1;
         if (in_array) {
             if (line == "]") {
@@ -124,12 +119,13 @@ CacheManifest ManifestParse(const std::string& text) {
             table = line;
             while (!table.empty() && table.front() == '[') table.erase(table.begin());
             while (!table.empty() && table.back() == ']') table.pop_back();
-            table = Trim(table);
+            table = bof3::strings::Trim(table, " \t\r");
             continue;
         }
         const size_t eq = line.find('=');
         if (eq == std::string::npos) continue;
-        const std::string key = Trim(line.substr(0, eq)), value = Trim(line.substr(eq + 1));
+        const std::string key = bof3::strings::Trim(std::string_view(line).substr(0, eq), " \t\r"),
+                          value = bof3::strings::Trim(std::string_view(line).substr(eq + 1), " \t\r");
         if (!value.empty() && value.front() == '[' && value.back() != ']') {
             in_array = true;
             array_key = key;

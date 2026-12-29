@@ -9,6 +9,8 @@
 #include <span>
 #include <type_traits>
 
+#include "common/endian.h"
+
 namespace bof3::dat {
 
 inline constexpr std::size_t kChunkHeaderSize = 16;
@@ -21,8 +23,7 @@ struct ChunkHeader {
 };
 
 inline std::uint32_t ReadU32Le(const std::uint8_t* p) noexcept {
-  return static_cast<std::uint32_t>(p[0]) | (static_cast<std::uint32_t>(p[1]) << 8) |
-         (static_cast<std::uint32_t>(p[2]) << 16) | (static_cast<std::uint32_t>(p[3]) << 24);
+  return bof3::endian::LoadLe32(p);
 }
 
 inline void ParseChunkHeader(const std::uint8_t* raw, ChunkHeader& out) noexcept {

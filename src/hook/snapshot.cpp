@@ -26,6 +26,7 @@
 #include "bof3/rebase.gen.h"
 #include "bof3/symbols.gen.h"
 #include "common/sha256.h"
+#include "common/strings.h"
 #include "game/achievements/achievements.h"
 #include "game/draw_pool.h"
 #include "game/crt_rest.h"
@@ -406,14 +407,9 @@ std::string EnvValue(const char* name) {
 // in one spelling: sorted, each once.
 std::string NameList(const std::string& list) {
     std::vector<std::string> names;
-    std::size_t at = 0;
-    while (at < list.size()) {
-        while (at < list.size() && (list[at] == ',' || list[at] == ' ')) ++at;
-        std::size_t end = at;
-        while (end < list.size() && list[end] != ',' && list[end] != ' ') ++end;
-        if (end > at) names.push_back(list.substr(at, end - at));
-        at = end;
-    }
+    strings::ForEachToken(list, ", ", [&](std::string_view tok) {
+        if (!tok.empty()) names.emplace_back(tok);
+    });
     std::sort(names.begin(), names.end());
     names.erase(std::unique(names.begin(), names.end()), names.end());
     std::string out;

@@ -16,6 +16,8 @@
 #include <string>
 #include <vector>
 
+#include "common/endian.h"
+
 namespace cue_bank {
 
 struct Voice {
@@ -41,8 +43,7 @@ inline constexpr std::size_t kVoiceTable = 0x180, kBankHead = 0x380, kChunkHead 
 inline constexpr std::uint32_t kRateMin = 100;   // the mixer's least (sound_sdl.cpp kFrequencyMin)
 
 inline std::uint32_t Le32(const std::uint8_t* p) {
-    return static_cast<std::uint32_t>(p[0]) | static_cast<std::uint32_t>(p[1]) << 8 |
-           static_cast<std::uint32_t>(p[2]) << 16 | static_cast<std::uint32_t>(p[3]) << 24;
+    return bof3::endian::LoadLe32(p);
 }
 
 // A WAV of the port's: RIFF, a 16-byte PCM fmt chunk, mono, 16-bit, then its

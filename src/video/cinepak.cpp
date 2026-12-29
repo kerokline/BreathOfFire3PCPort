@@ -5,6 +5,7 @@
 #include <cstdlib>
 #include <cstring>
 
+#include "common/endian.h"
 #include "common/simd.h"
 
 #if BOF3_SIMD_X86
@@ -17,9 +18,9 @@
 namespace video {
 namespace {
 
-std::uint32_t Be16(const std::uint8_t* p) { return (std::uint32_t{p[0]} << 8) | p[1]; }
+std::uint32_t Be16(const std::uint8_t* p) { return bof3::endian::LoadBe16(p); }
 std::uint32_t Be24(const std::uint8_t* p) { return (std::uint32_t{p[0]} << 16) | (std::uint32_t{p[1]} << 8) | p[2]; }
-std::uint32_t Be32(const std::uint8_t* p) { return (Be16(p) << 16) | Be16(p + 2); }
+std::uint32_t Be32(const std::uint8_t* p) { return bof3::endian::LoadBe32(p); }
 
 std::uint32_t Clip(int v) { return v < 0 ? 0u : v > 255 ? 255u : static_cast<std::uint32_t>(v); }
 

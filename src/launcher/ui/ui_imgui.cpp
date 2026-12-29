@@ -8,6 +8,7 @@
 #include "launcher/ui/assets.h"
 #include "launcher/ui/frame.h"
 
+#include "common/endian.h"
 #include "input/bindings.h"
 #include "input/pad_sdl.h"
 
@@ -119,14 +120,9 @@ struct State {
 State g;
 std::atomic<bool> g_events{false};   // SDL's events are up: WakeFrame may push one
 
-std::uint32_t Be32(const unsigned char* p) {
-    return static_cast<std::uint32_t>(p[0]) << 24 | static_cast<std::uint32_t>(p[1]) << 16 |
-           static_cast<std::uint32_t>(p[2]) << 8 | p[3];
-}
-std::uint16_t BeU16(const unsigned char* p) {
-    return static_cast<std::uint16_t>(static_cast<unsigned>(p[0]) << 8 | p[1]);
-}
-int Be16(const unsigned char* p) { return static_cast<std::int16_t>(BeU16(p)); }
+std::uint32_t Be32(const unsigned char* p) { return bof3::endian::LoadBe32(p); }
+std::uint16_t BeU16(const unsigned char* p) { return bof3::endian::LoadBe16(p); }
+int Be16(const unsigned char* p) { return bof3::endian::LoadBe16S(p); }
 
 bool ReadMetrics(const unsigned char* d, std::size_t size, FaceMetrics* out) {
     if (size < 12) return false;

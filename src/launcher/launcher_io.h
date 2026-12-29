@@ -15,6 +15,7 @@
 #include <vector>
 
 #include "common/log_paths.h"
+#include "common/strings.h"
 #include "os/env.h"
 #include "os/wide_file.h"
 #include "os/wide_text.h"
@@ -120,62 +121,17 @@ inline std::string EnvString(const char* name) {
 }
 
 inline std::string_view TrimView(std::string_view s) noexcept {
-  const std::size_t b = s.find_first_not_of(" \t");
-  if (b == std::string_view::npos) return std::string_view();
-  const std::size_t e = s.find_last_not_of(" \t");
-  return s.substr(b, e - b + 1);
+  return bof3::strings::TrimView(s, " \t");
 }
 
 inline std::string Trim(std::string_view s) {
-  return std::string(TrimView(s));
+  return bof3::strings::Trim(s, " \t");
 }
 
-// Splits on '\n' and strips one trailing '\r'. A trailing newline does not add
-// a final empty line (important for BOF3.CFG's line count).
-inline std::vector<std::string> SplitLines(std::string_view text) {
-  std::vector<std::string> lines;
-  std::size_t at = 0;
-  while (at < text.size()) {
-    std::size_t end = text.find('\n', at);
-    const bool has_nl = end != std::string_view::npos;
-    if (!has_nl) end = text.size();
-    std::string_view line = text.substr(at, end - at);
-    if (!line.empty() && line.back() == '\r') line.remove_suffix(1);
-    lines.emplace_back(line);
-    if (!has_nl) break;
-    at = end + 1;
-  }
-  return lines;
-}
-
-// Zero-alloc token visitor for delimited lists. Visits empty segments too so
-// validators (ConfigOptValid, ConfigPspValid) can reject "a,,b" or trailing ",".
-template <typename Fn>
-inline void ForEachToken(std::string_view s, std::string_view seps, Fn&& fn) {
-  std::size_t at = 0;
-  for (;;) {
-    const std::size_t end = s.find_first_of(seps, at);
-    if (end == std::string_view::npos) {
-      fn(s.substr(at));
-      return;
-    }
-    fn(s.substr(at, end - at));
-    at = end + 1;
-  }
-}
-
-template <typename Fn>
-inline void ForEachComma(std::string_view s, Fn&& fn) {
-  ForEachToken(s, ",", std::forward<Fn>(fn));
-}
-
-inline std::vector<std::string> SplitComma(std::string_view s, bool skip_empty = true) {
-  std::vector<std::string> out;
-  ForEachComma(s, [&out, skip_empty](std::string_view tok) {
-    if (!skip_empty || !tok.empty()) out.emplace_back(tok);
-  });
-  return out;
-}
+using bof3::strings::ForEachComma;
+using bof3::strings::ForEachToken;
+using bof3::strings::SplitComma;
+using bof3::strings::SplitLines;
 
 // Reads a UTF-8 TSV file and invokes `fn(cols)` per row. Skips blank lines and
 // '#' comment lines when `skip_comments` is true; removes a leading UTF-8 BOM

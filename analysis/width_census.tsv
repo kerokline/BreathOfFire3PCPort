@@ -148,6 +148,7 @@ site	src/common/image_base.h	324	uintptr	-	live	std::uintptr_t	-	WordArg(std::ui
 site	src/common/image_base.h	325	uintptr	-	live	std::uintptr_t	-	template <class T> WordArg(T* p) : v(reinterpret_cast<std::uintptr_t>(p)) {}
 site	src/common/image_base.h	327	sizeof_ptr	-	live	sizeof(void*)	-	static_assert(sizeof(WordArg) == sizeof(void*) && std::is_trivially_copyable_v<WordArg>,
 site	src/common/image_base.h	457	low32	helper_def	live	p	Low32	#define DInputWord(p) Low32(p)
+site	src/common/memory.h	76	sizeof_ptr	-	live	sizeof(std::FILE*)	-	static_assert(sizeof(ScopedFile) == sizeof(std::FILE*));
 site	src/common/simd.h	17	width_if	logic	live	-	#if (defined(__x86_64__) || defined(__i386__)) && (defined(__clang__) || defined	#if (defined(__x86_64__) || defined(__i386__)) && (defined(__clang__) || defined(__GNUC__))
 site	src/common/slot32.h	115	low32	unread	live	p	Low32	v = Low32(p);
 site	src/common/slot32.h	135	uintptr	-	live	std::uintptr_t	-	return BOF3_VALUE_IN_POINTER(reinterpret_cast<T*>(static_cast<std::uintptr_t>(v)));
@@ -6686,56 +6687,56 @@ site	src/hook/crash_win32.cpp	340	uintptr	-	live	std::uintptr_t	-	crash::SetRang
 site	src/hook/crash_win32.cpp	341	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(exe_layout::kPoolVa + exe_layout::kPoolSize))));
 site	src/hook/crash_win32.cpp	368	uintptr	-	live	std::uintptr_t	-	auto seconds = static_cast<std::uintptr_t>(std::strtoul(num, &rest, 10));
 site	src/hook/crash_win32.cpp	369	uintptr	-	live	std::uintptr_t	-	const std::uintptr_t own = std::strcmp(rest, " ") == 0;
-site	src/hook/detour.cpp	159	width_if	logic	live	WriteJmp	#if !defined(__i386__)	#if !defined(__i386__)
-site	src/hook/detour.cpp	160	fmt_place	pointer	live	(const void*)to	%p	Fatal("%s: WriteJmp(%p -> %p) in the 64-bit DLL, which is never hosted in BOF3.exe and writes no code "
-site	src/hook/detour.cpp	160	fmt_place	pointer	live	(void*)at	%p	Fatal("%s: WriteJmp(%p -> %p) in the 64-bit DLL, which is never hosted in BOF3.exe and writes no code "
-site	src/hook/detour.cpp	166	fmt_place	pointer	live	(void*)at	%p	Fatal("%s: MemProtect(%p) failed, error %lu", name, (void*)at, (unsigned long)os::LastError());
-site	src/hook/detour.cpp	166	long	ul	live	unsigned long	-	Fatal(" ", name, (void*)at, (unsigned long)os::LastError());
-site	src/hook/detour.cpp	186	fmt_place	word	live	(unsigned)original	%08X	if (!InCode(original)) Fatal("%s: Inject at 0x%08X, outside Capcom's code range", name, (unsigned)original);
-site	src/hook/detour.cpp	201	fmt_place	word	live	(unsigned)original	%08X	if (instrument) Fatal("%s: an instrument Inject at 0x%08X in bof3x.exe, which maps no code of Capcom's", name, (unsigned)original);
-site	src/hook/detour.cpp	204	fmt_place	pointer	live	ours	%p	Log("inject ON %-24s original 0x%08X = ours %p (bound)", name, (unsigned)original, ours);
-site	src/hook/detour.cpp	204	fmt_place	word	live	(unsigned)original	%08X	Log("inject ON %-24s original 0x%08X = ours %p (bound)", name, (unsigned)original, ours);
-site	src/hook/detour.cpp	210	fmt_place	pointer	live	ours	%p	Log("inject OFF %-24s ours %p -> original 0x%08X", name, ours, (unsigned)original);
-site	src/hook/detour.cpp	210	fmt_place	word	live	(unsigned)original	%08X	Log("inject OFF %-24s ours %p -> original 0x%08X", name, ours, (unsigned)original);
-site	src/hook/detour.cpp	215	fmt_place	pointer	live	ours	%p	Log("inject ON %-24s original 0x%08X -> ours %p", name, (unsigned)original, ours);
-site	src/hook/detour.cpp	215	fmt_place	word	live	(unsigned)original	%08X	Log("inject ON %-24s original 0x%08X -> ours %p", name, (unsigned)original, ours);
-site	src/hook/detour.cpp	225	fmt_place	word	live	(unsigned)site	%08X	if (exe && !InCode(site)) Fatal("%s: RetargetCall at 0x%08X, outside Capcom's code", name, (unsigned)site);
-site	src/hook/detour.cpp	232	fmt_place	word	live	(unsigned)expected	%08X	Fatal("%s: 0x%08X is not a call to 0x%08X", name, (unsigned)site, (unsigned)expected);
-site	src/hook/detour.cpp	232	fmt_place	word	live	(unsigned)site	%08X	Fatal("%s: 0x%08X is not a call to 0x%08X", name, (unsigned)site, (unsigned)expected);
-site	src/hook/detour.cpp	235	fmt_place	word	live	(unsigned)expected	%08X	Log("retarget OFF %-24s call at 0x%08X left on 0x%08X (%s)", name, (unsigned)site, (unsigned)expected, off);
-site	src/hook/detour.cpp	235	fmt_place	word	live	(unsigned)site	%08X	Log("retarget OFF %-24s call at 0x%08X left on 0x%08X (%s)", name, (unsigned)site, (unsigned)expected, off);
-site	src/hook/detour.cpp	239	fmt_place	pointer	live	ours	%p	Log("retarget ON %-24s call at 0x%08X: 0x%08X -> ours %p (a value of ours; no code in this host)", name,
-site	src/hook/detour.cpp	239	fmt_place	word	live	(unsigned)expected	%08X	Log("retarget ON %-24s call at 0x%08X: 0x%08X -> ours %p (a value of ours; no code in this host)", name,
-site	src/hook/detour.cpp	239	fmt_place	word	live	(unsigned)site	%08X	Log("retarget ON %-24s call at 0x%08X: 0x%08X -> ours %p (a value of ours; no code in this host)", name,
-site	src/hook/detour.cpp	245	fmt_place	pointer	live	(void*)at	%p	Fatal("%s: MemProtect(%p) failed, error %lu", name, (void*)at, (unsigned long)os::LastError());
-site	src/hook/detour.cpp	245	long	ul	live	unsigned long	-	Fatal(" ", name, (void*)at, (unsigned long)os::LastError());
-site	src/hook/detour.cpp	250	fmt_place	pointer	live	ours	%p	Log("retarget ON %-24s call at 0x%08X: 0x%08X -> ours %p", name, (unsigned)site, (unsigned)expected, ours);
-site	src/hook/detour.cpp	250	fmt_place	word	live	(unsigned)expected	%08X	Log("retarget ON %-24s call at 0x%08X: 0x%08X -> ours %p", name, (unsigned)site, (unsigned)expected, ours);
-site	src/hook/detour.cpp	250	fmt_place	word	live	(unsigned)site	%08X	Log("retarget ON %-24s call at 0x%08X: 0x%08X -> ours %p", name, (unsigned)site, (unsigned)expected, ours);
-site	src/hook/detour.cpp	262	fmt_place	word	live	(unsigned)address	%08X	Fatal("%s: %u bytes at 0x%08X straddle the end of Capcom's code", name, (unsigned)count, (unsigned)address);
-site	src/hook/detour.cpp	270	fmt_place	word	live	(unsigned)address	%08X	Fatal("%s: the %u bytes at 0x%08X are not the ones expected", name, (unsigned)count, (unsigned)address);
-site	src/hook/detour.cpp	272	fmt_place	word	live	(unsigned)address	%08X	Log("patch OFF %-24s %u bytes at 0x%08X left alone (%s)", name, (unsigned)count, (unsigned)address, off);
-site	src/hook/detour.cpp	276	fmt_place	word	live	(unsigned)address	%08X	Log("patch ON %-24s %u bytes at 0x%08X (a value of ours; no code in this host)", name, (unsigned)count,
-site	src/hook/detour.cpp	287	fmt_place	pointer	live	(void*)at	%p	Fatal("%s: MemProtect(%p) failed, error %lu", name, (void*)at, (unsigned long)os::LastError());
-site	src/hook/detour.cpp	287	long	ul	live	unsigned long	-	Fatal(" ", name, (void*)at, (unsigned long)os::LastError());
-site	src/hook/detour.cpp	291	fmt_place	word	live	(unsigned)address	%08X	Log("patch ON %-24s %u bytes at 0x%08X", name, (unsigned)count, (unsigned)address);
-site	src/hook/detour.cpp	324	fmt_place	pointer	live	const_cast<const void*>(ours)	%p	Fatal("%s: the %u bytes at %p are not the ones expected", name, (unsigned)count,
-site	src/hook/detour.cpp	327	fmt_place	pointer	live	const_cast<const void*>(ours)	%p	Log("patch OFF %-24s %u bytes at %p left alone (%s)", name, (unsigned)count, const_cast<const void*>(ours),
-site	src/hook/detour.cpp	332	fmt_place	pointer	live	const_cast<const void*>(ours)	%p	Log("patch ON %-24s %u bytes at %p", name, (unsigned)count, const_cast<const void*>(ours));
-site	src/hook/detour.cpp	342	fmt_place	word	live	(unsigned)original	%08X	if (IsExeHost()) Fatal("%s: CloneOriginal(0x%08X) in bof3x.exe, which maps no code of Capcom's to copy", name, (unsigned)original);
-site	src/hook/detour.cpp	343	width_if	logic	live	CloneOriginal	#if !defined(__i386__)	#if !defined(__i386__)
-site	src/hook/detour.cpp	347	fmt_place	word	live	(unsigned)original	%08X	Fatal("%s: CloneOriginal(0x%08X) in the 64-bit DLL, which is never hosted in BOF3.exe (docs/x64-build-round.md 2)", name,
-site	src/hook/detour.cpp	363	fmt_place	word	live	(unsigned)original	%08X	Fatal("%s: entry 0x%08X is already patched (%02X), cannot clone", name, (unsigned)original, orig[0]);
-site	src/hook/detour.cpp	365	long	ul	live	unsigned long	-	if (!copy) Fatal(" ", name, (unsigned)size, (unsigned long)os::LastError());
-site	src/hook/detour.cpp	384	narrow	func_ours	live	callee	-	const auto callee_va = static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(callee));
-site	src/hook/detour.cpp	384	uintptr	-	live	std::uintptr_t	-	const auto callee_va = static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(callee));
-site	src/hook/detour.cpp	386	fmt_place	word	live	(unsigned)callee_va	%08X	Fatal("%s: the call at +0x%X reaches 0x%08X, not 0x%08X: the site is re-aimed already, cannot clone", name,
-site	src/hook/detour.cpp	386	fmt_place	word	live	(unsigned)calls[i].expected	%08X	Fatal("%s: the call at +0x%X reaches 0x%08X, not 0x%08X: the site is re-aimed already, cannot clone", name,
-site	src/hook/detour.cpp	390	fmt_place	word	live	(unsigned)callee_va	%08X	Fatal("%s: the call at +0x%X leaves the image (0x%08X): re-aimed already, cannot clone", name,
-site	src/hook/detour.cpp	393	fmt_place	word	live	(unsigned)callee_va	%08X	Log("shadow %-24s the call at +0x%X reaches 0x%08X, which is ours: the same code on both sides",
-site	src/hook/detour.cpp	401	fmt_place	pointer	live	copy	%p	Log("shadow %-24s original 0x%08X cloned to %p, %u bytes", name, (unsigned)original, copy, (unsigned)size);
-site	src/hook/detour.cpp	401	fmt_place	word	live	(unsigned)original	%08X	Log("shadow %-24s original 0x%08X cloned to %p, %u bytes", name, (unsigned)original, copy, (unsigned)size);
-site	src/hook/detour.cpp	406	width_if	logic	live	CloneOriginal	#if defined(__i386__)	#if defined(__i386__)
+site	src/hook/detour.cpp	157	width_if	logic	live	WriteJmp	#if !defined(__i386__)	#if !defined(__i386__)
+site	src/hook/detour.cpp	158	fmt_place	pointer	live	(const void*)to	%p	Fatal("%s: WriteJmp(%p -> %p) in the 64-bit DLL, which is never hosted in BOF3.exe and writes no code "
+site	src/hook/detour.cpp	158	fmt_place	pointer	live	(void*)at	%p	Fatal("%s: WriteJmp(%p -> %p) in the 64-bit DLL, which is never hosted in BOF3.exe and writes no code "
+site	src/hook/detour.cpp	164	fmt_place	pointer	live	(void*)at	%p	Fatal("%s: MemProtect(%p) failed, error %lu", name, (void*)at, (unsigned long)os::LastError());
+site	src/hook/detour.cpp	164	long	ul	live	unsigned long	-	Fatal(" ", name, (void*)at, (unsigned long)os::LastError());
+site	src/hook/detour.cpp	184	fmt_place	word	live	(unsigned)original	%08X	if (!InCode(original)) Fatal("%s: Inject at 0x%08X, outside Capcom's code range", name, (unsigned)original);
+site	src/hook/detour.cpp	199	fmt_place	word	live	(unsigned)original	%08X	if (instrument) Fatal("%s: an instrument Inject at 0x%08X in bof3x.exe, which maps no code of Capcom's", name, (unsigned)original);
+site	src/hook/detour.cpp	202	fmt_place	pointer	live	ours	%p	Log("inject ON %-24s original 0x%08X = ours %p (bound)", name, (unsigned)original, ours);
+site	src/hook/detour.cpp	202	fmt_place	word	live	(unsigned)original	%08X	Log("inject ON %-24s original 0x%08X = ours %p (bound)", name, (unsigned)original, ours);
+site	src/hook/detour.cpp	208	fmt_place	pointer	live	ours	%p	Log("inject OFF %-24s ours %p -> original 0x%08X", name, ours, (unsigned)original);
+site	src/hook/detour.cpp	208	fmt_place	word	live	(unsigned)original	%08X	Log("inject OFF %-24s ours %p -> original 0x%08X", name, ours, (unsigned)original);
+site	src/hook/detour.cpp	213	fmt_place	pointer	live	ours	%p	Log("inject ON %-24s original 0x%08X -> ours %p", name, (unsigned)original, ours);
+site	src/hook/detour.cpp	213	fmt_place	word	live	(unsigned)original	%08X	Log("inject ON %-24s original 0x%08X -> ours %p", name, (unsigned)original, ours);
+site	src/hook/detour.cpp	223	fmt_place	word	live	(unsigned)site	%08X	if (exe && !InCode(site)) Fatal("%s: RetargetCall at 0x%08X, outside Capcom's code", name, (unsigned)site);
+site	src/hook/detour.cpp	230	fmt_place	word	live	(unsigned)expected	%08X	Fatal("%s: 0x%08X is not a call to 0x%08X", name, (unsigned)site, (unsigned)expected);
+site	src/hook/detour.cpp	230	fmt_place	word	live	(unsigned)site	%08X	Fatal("%s: 0x%08X is not a call to 0x%08X", name, (unsigned)site, (unsigned)expected);
+site	src/hook/detour.cpp	233	fmt_place	word	live	(unsigned)expected	%08X	Log("retarget OFF %-24s call at 0x%08X left on 0x%08X (%s)", name, (unsigned)site, (unsigned)expected, off);
+site	src/hook/detour.cpp	233	fmt_place	word	live	(unsigned)site	%08X	Log("retarget OFF %-24s call at 0x%08X left on 0x%08X (%s)", name, (unsigned)site, (unsigned)expected, off);
+site	src/hook/detour.cpp	237	fmt_place	pointer	live	ours	%p	Log("retarget ON %-24s call at 0x%08X: 0x%08X -> ours %p (a value of ours; no code in this host)", name,
+site	src/hook/detour.cpp	237	fmt_place	word	live	(unsigned)expected	%08X	Log("retarget ON %-24s call at 0x%08X: 0x%08X -> ours %p (a value of ours; no code in this host)", name,
+site	src/hook/detour.cpp	237	fmt_place	word	live	(unsigned)site	%08X	Log("retarget ON %-24s call at 0x%08X: 0x%08X -> ours %p (a value of ours; no code in this host)", name,
+site	src/hook/detour.cpp	243	fmt_place	pointer	live	(void*)at	%p	Fatal("%s: MemProtect(%p) failed, error %lu", name, (void*)at, (unsigned long)os::LastError());
+site	src/hook/detour.cpp	243	long	ul	live	unsigned long	-	Fatal(" ", name, (void*)at, (unsigned long)os::LastError());
+site	src/hook/detour.cpp	248	fmt_place	pointer	live	ours	%p	Log("retarget ON %-24s call at 0x%08X: 0x%08X -> ours %p", name, (unsigned)site, (unsigned)expected, ours);
+site	src/hook/detour.cpp	248	fmt_place	word	live	(unsigned)expected	%08X	Log("retarget ON %-24s call at 0x%08X: 0x%08X -> ours %p", name, (unsigned)site, (unsigned)expected, ours);
+site	src/hook/detour.cpp	248	fmt_place	word	live	(unsigned)site	%08X	Log("retarget ON %-24s call at 0x%08X: 0x%08X -> ours %p", name, (unsigned)site, (unsigned)expected, ours);
+site	src/hook/detour.cpp	260	fmt_place	word	live	(unsigned)address	%08X	Fatal("%s: %u bytes at 0x%08X straddle the end of Capcom's code", name, (unsigned)count, (unsigned)address);
+site	src/hook/detour.cpp	268	fmt_place	word	live	(unsigned)address	%08X	Fatal("%s: the %u bytes at 0x%08X are not the ones expected", name, (unsigned)count, (unsigned)address);
+site	src/hook/detour.cpp	270	fmt_place	word	live	(unsigned)address	%08X	Log("patch OFF %-24s %u bytes at 0x%08X left alone (%s)", name, (unsigned)count, (unsigned)address, off);
+site	src/hook/detour.cpp	274	fmt_place	word	live	(unsigned)address	%08X	Log("patch ON %-24s %u bytes at 0x%08X (a value of ours; no code in this host)", name, (unsigned)count,
+site	src/hook/detour.cpp	285	fmt_place	pointer	live	(void*)at	%p	Fatal("%s: MemProtect(%p) failed, error %lu", name, (void*)at, (unsigned long)os::LastError());
+site	src/hook/detour.cpp	285	long	ul	live	unsigned long	-	Fatal(" ", name, (void*)at, (unsigned long)os::LastError());
+site	src/hook/detour.cpp	289	fmt_place	word	live	(unsigned)address	%08X	Log("patch ON %-24s %u bytes at 0x%08X", name, (unsigned)count, (unsigned)address);
+site	src/hook/detour.cpp	322	fmt_place	pointer	live	const_cast<const void*>(ours)	%p	Fatal("%s: the %u bytes at %p are not the ones expected", name, (unsigned)count,
+site	src/hook/detour.cpp	325	fmt_place	pointer	live	const_cast<const void*>(ours)	%p	Log("patch OFF %-24s %u bytes at %p left alone (%s)", name, (unsigned)count, const_cast<const void*>(ours),
+site	src/hook/detour.cpp	330	fmt_place	pointer	live	const_cast<const void*>(ours)	%p	Log("patch ON %-24s %u bytes at %p", name, (unsigned)count, const_cast<const void*>(ours));
+site	src/hook/detour.cpp	340	fmt_place	word	live	(unsigned)original	%08X	if (IsExeHost()) Fatal("%s: CloneOriginal(0x%08X) in bof3x.exe, which maps no code of Capcom's to copy", name, (unsigned)original);
+site	src/hook/detour.cpp	341	width_if	logic	live	CloneOriginal	#if !defined(__i386__)	#if !defined(__i386__)
+site	src/hook/detour.cpp	345	fmt_place	word	live	(unsigned)original	%08X	Fatal("%s: CloneOriginal(0x%08X) in the 64-bit DLL, which is never hosted in BOF3.exe (docs/x64-build-round.md 2)", name,
+site	src/hook/detour.cpp	361	fmt_place	word	live	(unsigned)original	%08X	Fatal("%s: entry 0x%08X is already patched (%02X), cannot clone", name, (unsigned)original, orig[0]);
+site	src/hook/detour.cpp	363	long	ul	live	unsigned long	-	if (!copy) Fatal(" ", name, (unsigned)size, (unsigned long)os::LastError());
+site	src/hook/detour.cpp	382	narrow	func_ours	live	callee	-	const auto callee_va = static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(callee));
+site	src/hook/detour.cpp	382	uintptr	-	live	std::uintptr_t	-	const auto callee_va = static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(callee));
+site	src/hook/detour.cpp	384	fmt_place	word	live	(unsigned)callee_va	%08X	Fatal("%s: the call at +0x%X reaches 0x%08X, not 0x%08X: the site is re-aimed already, cannot clone", name,
+site	src/hook/detour.cpp	384	fmt_place	word	live	(unsigned)calls[i].expected	%08X	Fatal("%s: the call at +0x%X reaches 0x%08X, not 0x%08X: the site is re-aimed already, cannot clone", name,
+site	src/hook/detour.cpp	388	fmt_place	word	live	(unsigned)callee_va	%08X	Fatal("%s: the call at +0x%X leaves the image (0x%08X): re-aimed already, cannot clone", name,
+site	src/hook/detour.cpp	391	fmt_place	word	live	(unsigned)callee_va	%08X	Log("shadow %-24s the call at +0x%X reaches 0x%08X, which is ours: the same code on both sides",
+site	src/hook/detour.cpp	399	fmt_place	pointer	live	copy	%p	Log("shadow %-24s original 0x%08X cloned to %p, %u bytes", name, (unsigned)original, copy, (unsigned)size);
+site	src/hook/detour.cpp	399	fmt_place	word	live	(unsigned)original	%08X	Log("shadow %-24s original 0x%08X cloned to %p, %u bytes", name, (unsigned)original, copy, (unsigned)size);
+site	src/hook/detour.cpp	404	width_if	logic	live	CloneOriginal	#if defined(__i386__)	#if defined(__i386__)
 site	src/hook/detour.h	92	low32	unread	live	ours	Low32	return PatchBytes(name, Low32(ours), expected, replacement, count);
 site	src/hook/detour.h	150	width_if	logic	live	CloneOriginal	#if !defined(__i386__)	#if !defined(__i386__)
 site	src/hook/dllmain.cpp	81	width_if	logic	live	DllMain	#if defined(__i386__)	#if defined(__i386__)
@@ -6752,10 +6753,10 @@ site	src/hook/draw_order.cpp	262	low32	pool	live	Gfx_PacketNext.Native()	Low32	c
 site	src/hook/draw_order.cpp	270	low32	pool	live	ot	Low32	const std::uint32_t env = Low32(ot) - 7u * 4u;
 site	src/hook/draw_order.cpp	275	low32	pool	live	ot	Low32	std::uint32_t node = Low32(ot);
 site	src/hook/draw_order.cpp	305	fmt_place	word	live	b.x0	%08X	bof3::Log("draworder #%u slot %d code %02X box (%.1f, %.1f)-(%.1f, %.1f) at %08X: %s", index, slot,
-site	src/hook/exe_file.cpp	92	long	l	live	long	-	if (!g_exe || offset > 0x7FFFFFFFu || std::fseek(g_exe, static_cast<long>(offset), SEEK_SET) != 0 ||
-site	src/hook/exe_file.cpp	105	fmt_place	word	live	(unsigned)va	%08X	if (!IsExeHost()) Fatal("ExeFile_Read(0x%08X) in the hosted build: Capcom's image is mapped, read it there", (unsigned)va);
-site	src/hook/exe_file.cpp	106	fmt_place	word	live	(unsigned)va	%08X	if (!exe_file::IsOpen()) Fatal("ExeFile_Read(0x%08X): there is no BOF3.exe (ask ExeFile_Present first)", (unsigned)va);
-site	src/hook/exe_file.cpp	112	fmt_place	word	live	(unsigned)va	%08X	Fatal("ExeFile_Read(0x%08X + %u): not inside the initialised bytes of BOF3.exe's .text, .rdata or .data", (unsigned)va,
+site	src/hook/exe_file.cpp	90	long	l	live	long	-	if (!g_exe || offset > 0x7FFFFFFFu || std::fseek(g_exe, static_cast<long>(offset), SEEK_SET) != 0 ||
+site	src/hook/exe_file.cpp	103	fmt_place	word	live	(unsigned)va	%08X	if (!IsExeHost()) Fatal("ExeFile_Read(0x%08X) in the hosted build: Capcom's image is mapped, read it there", (unsigned)va);
+site	src/hook/exe_file.cpp	104	fmt_place	word	live	(unsigned)va	%08X	if (!exe_file::IsOpen()) Fatal("ExeFile_Read(0x%08X): there is no BOF3.exe (ask ExeFile_Present first)", (unsigned)va);
+site	src/hook/exe_file.cpp	110	fmt_place	word	live	(unsigned)va	%08X	Fatal("ExeFile_Read(0x%08X + %u): not inside the initialised bytes of BOF3.exe's .text, .rdata or .data", (unsigned)va,
 site	src/hook/exe_host.cpp	70	low32	helper_def	live	p	Low32	std::uint32_t AsU32(const void* p) { return Low32(p); }
 site	src/hook/exe_host.cpp	83	uintptr	-	live	std::uintptr_t	-	[[noreturn]] void RefuseRange(const char* what, std::uintptr_t lo, std::uintptr_t hi, std::uint32_t error) {
 site	src/hook/exe_host.cpp	83	uintptr	-	live	std::uintptr_t	-	[[noreturn]] void RefuseRange(const char* what, std::uintptr_t lo, std::uintptr_t hi, std::uint32_t error) {
@@ -7117,94 +7118,94 @@ site	src/hook/region_table.cpp	102	fmt_place	word	live	sr.va	%08X	Fatal("region 
 site	src/hook/region_table.cpp	102	fmt_place	word	live	va	%08X	Fatal("region table: skip row 0x%08X (0x%X bytes) holds 0x%08X, in run \"%s\", which no row of "
 site	src/hook/region_table.cpp	109	fmt_place	word	live	rg::kSpanEnd	%08X	Log("region_table %u runs over 0x%08X..0x%08X: state %u, process %u, derived %u, stack %u, unknown %u bytes; "
 site	src/hook/region_table.cpp	109	fmt_place	word	live	rg::kSpanVa	%08X	Log("region_table %u runs over 0x%08X..0x%08X: state %u, process %u, derived %u, stack %u, unknown %u bytes; "
-site	src/hook/snapshot.cpp	135	sizeof_ptr	-	live	sizeof(void*)	-	constexpr U kSlice = sizeof(void*) == 8 ? 0x8000 : 0x4000;
-site	src/hook/snapshot.cpp	208	low32	helper_def	live	p	Low32	U Va(const void* p) { return Low32(p); }
-site	src/hook/snapshot.cpp	213	fmt_place	word	live	?	%08X	#define BOF3X_DLL_WAS "our code was at page 0x%08X, here at page 0x%08X"
-site	src/hook/snapshot.cpp	213	fmt_place	word	live	?	%08X	#define BOF3X_DLL_WAS "our code was at page 0x%08X, here at page 0x%08X"
-site	src/hook/snapshot.cpp	215	fmt_place	word	live	?	%08X	#define BOF3X_DLL_WAS "bof3x.dll was at 0x%08X, here at 0x%08X"
-site	src/hook/snapshot.cpp	215	fmt_place	word	live	?	%08X	#define BOF3X_DLL_WAS "bof3x.dll was at 0x%08X, here at 0x%08X"
-site	src/hook/snapshot.cpp	252	narrow_call	pool	live	draw_pool::Items()	Va	const U items = Va(draw_pool::Items());
-site	src/hook/snapshot.cpp	263	narrow_call	unread	live	reinterpret_cast<const void*>(mbi.base)	Va	at = Va(reinterpret_cast<const void*>(mbi.base)) + static_cast<U>(mbi.size);
-site	src/hook/snapshot.cpp	275	fmt_place	pointer	live	at	%08X	Fatal("snapshot: 0x%08X is not committed memory, inside a range checked before the restore began", at);
-site	src/hook/snapshot.cpp	276	narrow_call	unread	live	reinterpret_cast<const void*>(mbi.base)	Va	U end = Va(reinterpret_cast<const void*>(mbi.base)) + static_cast<U>(mbi.size);
-site	src/hook/snapshot.cpp	281	fmt_place	pointer	live	at	%08X	Fatal("snapshot: MemProtect(0x%08X, 0x%X) failed (%lu)", at, end - at, (unsigned long)os::LastError());
-site	src/hook/snapshot.cpp	281	long	ul	live	unsigned long	-	Fatal(" ", at, end - at, (unsigned long)os::LastError());
-site	src/hook/snapshot.cpp	298	narrow_call	unread	live	reinterpret_cast<const void*>(mbi.base)	Va	const U region = Va(reinterpret_cast<const void*>(mbi.base));
-site	src/hook/snapshot.cpp	328	uintptr	-	live	std::uintptr_t	-	std::uintptr_t module = 0;
-site	src/hook/snapshot.cpp	330	long	ul	live	unsigned long	-	Fatal(" ", static_cast<unsigned long>(bof3::os::LastError()));
-site	src/hook/snapshot.cpp	346	fmt_place	word	live	build.dll_base	%08X	Log("quicksave this build: %s, bof3x.dll sha256 %.64s at 0x%llX (page 0x%08X), %s host", build.tag, build.sha,
-site	src/hook/snapshot.cpp	347	long	l	live	long	-	static_cast<unsigned long long>(module), build.dll_base, build.host == kHostExe ? " " : " ");
-site	src/hook/snapshot.cpp	349	narrow_call	windows	live	reinterpret_cast<const void*>(module)	Va	build.dll_base = Va(reinterpret_cast<const void*>(module));
-site	src/hook/snapshot.cpp	350	fmt_place	word	live	build.dll_base	%08X	Log("quicksave this build: %s, bof3x.dll sha256 %.64s at 0x%08X, %s host", build.tag, build.sha, build.dll_base,
-site	src/hook/snapshot.cpp	525	narrow_call	unread	live	pool	Va	wp.pool = pool ? Va(pool) : 0;
-site	src/hook/snapshot.cpp	754	fmt_place	word	live	live	%08X	why = Printf("a slot of Capcom's held text of ours at the take and holds 0x%08X here", live);
-site	src/hook/snapshot.cpp	762	fmt_place	word	live	stored	%08X	why = Printf("a WORDS entry of kind %u holding 0x%08X has no place here", kind, stored);
-site	src/hook/snapshot.cpp	803	uintptr	-	live	std::uintptr_t	-	std::uintptr_t entry = 0;
-site	src/hook/snapshot.cpp	903	fmt_place	word	live	now[i + 1]	%08X	std::fprintf(g_words_probe, "+ %08X %08X %u\n", now[i], now[i + 1], now[i + 2]);
-site	src/hook/snapshot.cpp	903	fmt_place	word	live	now[i]	%08X	std::fprintf(g_words_probe, "+ %08X %08X %u\n", now[i], now[i + 1], now[i + 2]);
-site	src/hook/snapshot.cpp	906	fmt_place	word	live	was[j]	%08X	std::fprintf(g_words_probe, "- %08X\n", was[j]);
-site	src/hook/snapshot.cpp	909	fmt_place	word	live	now[i + 1]	%08X	if (now[i + 1] != was[j + 1]) std::fprintf(g_words_probe, "+ %08X %08X %u\n", now[i], now[i + 1], now[i + 2]);
-site	src/hook/snapshot.cpp	909	fmt_place	word	live	now[i]	%08X	if (now[i + 1] != was[j + 1]) std::fprintf(g_words_probe, "+ %08X %08X %u\n", now[i], now[i + 1], now[i + 2]);
-site	src/hook/snapshot.cpp	971	fmt_place	word	live	pool_raw	%08X	"0x%08X); a portable load writes them as the take had them",
-site	src/hook/snapshot.cpp	984	sizeof_ptr	-	live	sizeof(void*)	-	ext.pointer_bytes = sizeof(void*);
-site	src/hook/snapshot.cpp	1033	narrow_call	image	live	&Frame_Counter	Va	std::memcpy(&frame, image + (Va(&Frame_Counter) - span.image.base), 4);
-site	src/hook/snapshot.cpp	1112	fmt_place	pointer	live	span.image.base	%08X	return Printf("span 0x%08X+0x%X, pool 0x%08X+0x%X; here 0x%08X+0x%X, 0x%08X+0x%X", h.span_base, h.span_bytes, h.pool_base,
-site	src/hook/snapshot.cpp	1112	fmt_place	pointer	live	span.pool.base	%08X	return Printf("span 0x%08X+0x%X, pool 0x%08X+0x%X; here 0x%08X+0x%X, 0x%08X+0x%X", h.span_base, h.span_bytes, h.pool_base,
-site	src/hook/snapshot.cpp	1112	fmt_place	word	live	h.pool_base	%08X	return Printf("span 0x%08X+0x%X, pool 0x%08X+0x%X; here 0x%08X+0x%X, 0x%08X+0x%X", h.span_base, h.span_bytes, h.pool_base,
-site	src/hook/snapshot.cpp	1112	fmt_place	word	live	h.span_base	%08X	return Printf("span 0x%08X+0x%X, pool 0x%08X+0x%X; here 0x%08X+0x%X, 0x%08X+0x%X", h.span_base, h.span_bytes, h.pool_base,
-site	src/hook/snapshot.cpp	1142	fmt_place	word	live	arena_top	%08X	Printf("the task stacks hung from 0x%08X (0x%X bytes), here from 0x%08X: a quicksave is this process's",
-site	src/hook/snapshot.cpp	1142	fmt_place	word	live	h.arena_top	%08X	Printf("the task stacks hung from 0x%08X (0x%X bytes), here from 0x%08X: a quicksave is this process's",
-site	src/hook/snapshot.cpp	1242	fmt_place	word	live	arena_top	%08X	detail = Printf("the task stacks hung from 0x%08X (0x%X bytes), here from 0x%08X", h.arena_top, h.arena_bytes, arena_top);
-site	src/hook/snapshot.cpp	1242	fmt_place	word	live	h.arena_top	%08X	detail = Printf("the task stacks hung from 0x%08X (0x%X bytes), here from 0x%08X", h.arena_top, h.arena_bytes, arena_top);
-site	src/hook/snapshot.cpp	1245	fmt_place	word	live	Bind_TableLo()	%08X	detail = Printf("the code places lay at 0x%08X, here at 0x%08X: the task stacks hold them", x.table_lo, Bind_TableLo());
-site	src/hook/snapshot.cpp	1245	fmt_place	word	live	x.table_lo	%08X	detail = Printf("the code places lay at 0x%08X, here at 0x%08X: the task stacks hold them", x.table_lo, Bind_TableLo());
-site	src/hook/snapshot.cpp	1248	fmt_place	word	live	ImageBase()	%08X	detail = Printf("the image lay at 0x%08X, here at 0x%08X", x.image_base, ImageBase());
-site	src/hook/snapshot.cpp	1248	fmt_place	word	live	x.image_base	%08X	detail = Printf("the image lay at 0x%08X, here at 0x%08X", x.image_base, ImageBase());
-site	src/hook/snapshot.cpp	1270	fmt_place	word	live	fnv	%08X	detail + Printf("; the file's build binds %u VAs (FNV %08X), this one %u (%08X)", x.bind_rows, x.bind_fnv, rows, fnv));
-site	src/hook/snapshot.cpp	1270	fmt_place	word	live	x.bind_fnv	%08X	detail + Printf("; the file's build binds %u VAs (FNV %08X), this one %u (%08X)", x.bind_rows, x.bind_fnv, rows, fnv));
-site	src/hook/snapshot.cpp	1329	fmt_place	word	live	va	%08X	Printf("the file names the word at 0x%08X as a copy of a slot's text, and that word holds none", va));
-site	src/hook/snapshot.cpp	1336	fmt_place	word	live	span_words::kDataLo + off	%08X	(detail.empty() ? std::string() : detail + "; ") + Printf("the word at 0x%08X: ", span_words::kDataLo + off) + what);
-site	src/hook/snapshot.cpp	1541	long	ul	live	unsigned long	-	static_cast<unsigned long>(bof3::os::LastError()));
-site	src/hook/snapshot.cpp	1551	long	ul	live	unsigned long	-	why = Printf(" ", PathText(path).c_str(), static_cast<unsigned long>(bof3::os::LastError()));
-site	src/hook/snapshot.cpp	1558	long	ul	live	unsigned long	-	const unsigned long error = bof3::os::LastError();
-site	src/hook/snapshot.cpp	1585	long	ul	live	unsigned long	-	static_cast<unsigned long>(bof3::os::LastError()));
-site	src/hook/snapshot.cpp	1646	long	ul	live	unsigned long	-	if (r != os::OwnStackResult::Done) Fatal(" ", os::OwnStackFailure(r), static_cast<unsigned long>(bof3::os::LastError()));
-site	src/hook/snapshot.cpp	1685	fmt_place	word	live	File_Slots_addr	%08X	Log("quicksave F6 at Frame_Counter %u refused: a file is open in File_Slots (0x%08X) between frames",
-site	src/hook/snapshot.cpp	1701	fmt_place	word	live	sp	%08X	Log("quicksave F6 at Frame_Counter %u refused: task %u's saved sp 0x%08X lies outside the committed task arena "
-site	src/hook/snapshot.cpp	1702	fmt_place	word	live	static_cast<U>(Frame_Counter)	%08X	"0x%08X-0x%X",
-site	src/hook/snapshot.cpp	1719	fmt_place	word	live	h->pool_base	%08X	Log("quicksave F6 at Frame_Counter %u: BISLPS10.DAT, %u bytes (save half 0x%X, span 0x%08X+0x%X, pool 0x%08X+0x%X, "
-site	src/hook/snapshot.cpp	1719	fmt_place	word	live	h->span_base	%08X	Log("quicksave F6 at Frame_Counter %u: BISLPS10.DAT, %u bytes (save half 0x%X, span 0x%08X+0x%X, pool 0x%08X+0x%X, "
-site	src/hook/snapshot.cpp	1720	fmt_place	word	live	h->frame_counter	%08X	"task arena 0x%08X-0x%X, %u participants; .rdata fnv %08X); format %u, state revision %u, %u words by their names, "
-site	src/hook/snapshot.cpp	1720	fmt_place	word	live	h->span_base	%08X	"task arena 0x%08X-0x%X, %u participants; .rdata fnv %08X); format %u, state revision %u, %u words by their names, "
-site	src/hook/snapshot.cpp	1721	fmt_place	word	live	h->frame_counter	%08X	"settings %08X, %s%s",
-site	src/hook/snapshot.cpp	1779	fmt_place	word	live	top	%08X	Log("quicksave F7 %s refused: the task arena 0x%08X-0x%X is not committed", SlotName(slot).c_str(), top,
-site	src/hook/snapshot.cpp	1790	fmt_place	word	live	p.header.rdata_fnv	%08X	Log("quicksave F7 %s: .rdata fnv %08X now, %08X at the take - written in play, and not copied (the census's "
-site	src/hook/snapshot.cpp	1790	fmt_place	word	live	rdata	%08X	Log("quicksave F7 %s: .rdata fnv %08X now, %08X at the take - written in play, and not copied (the census's "
-site	src/hook/snapshot.cpp	2022	narrow_call	unread	live	arena_block->data()	Va	const U base = ::bof3::Va(arena_block->data());
-site	src/hook/snapshot.cpp	2048	uintptr	-	live	std::uintptr_t	-	std::uintptr_t entry = 0;
-site	src/hook/snapshot.cpp	2051	uintptr	-	live	std::uintptr_t	-	const auto want = reinterpret_cast<std::uintptr_t>(CodeTarget(::bof3::Code(expected_entry_va)));
-site	src/hook/snapshot.cpp	2053	uintptr	-	live	std::uintptr_t	-	const auto want = static_cast<std::uintptr_t>(::bof3::Code(expected_entry_va));
-site	src/hook/snapshot.cpp	2155	narrow_call	image	live	&Frame_Deadline	Va	const U names[] = {Va(&Task_SchedulerEsp), Va(&Game_Hwnd), Va(&Game_HInstance), Va(&Frame_Deadline),
-site	src/hook/snapshot.cpp	2155	narrow_call	image	live	&Game_HInstance	Va	const U names[] = {Va(&Task_SchedulerEsp), Va(&Game_Hwnd), Va(&Game_HInstance), Va(&Frame_Deadline),
-site	src/hook/snapshot.cpp	2155	narrow_call	image	live	&Game_Hwnd	Va	const U names[] = {Va(&Task_SchedulerEsp), Va(&Game_Hwnd), Va(&Game_HInstance), Va(&Frame_Deadline),
-site	src/hook/snapshot.cpp	2155	narrow_call	image	live	&Task_SchedulerEsp	Va	const U names[] = {Va(&Task_SchedulerEsp), Va(&Game_Hwnd), Va(&Game_HInstance), Va(&Frame_Deadline),
-site	src/hook/snapshot.cpp	2156	narrow_call	image	live	&App_Active	Va	Va(&Fps_Shown), Va(&App_Active), Va(&Cfg_Fullscreen), Va(&Cfg_RenderMode),
-site	src/hook/snapshot.cpp	2156	narrow_call	image	live	&Cfg_Fullscreen	Va	Va(&Fps_Shown), Va(&App_Active), Va(&Cfg_Fullscreen), Va(&Cfg_RenderMode),
-site	src/hook/snapshot.cpp	2156	narrow_call	image	live	&Cfg_RenderMode	Va	Va(&Fps_Shown), Va(&App_Active), Va(&Cfg_Fullscreen), Va(&Cfg_RenderMode),
-site	src/hook/snapshot.cpp	2156	narrow_call	image	live	&Fps_Shown	Va	Va(&Fps_Shown), Va(&App_Active), Va(&Cfg_Fullscreen), Va(&Cfg_RenderMode),
-site	src/hook/snapshot.cpp	2157	narrow_call	image	live	&DInput_Object	Va	Va(Key_Table), Va(&DInput_Object), Va(&Font_GlyphData), Va(Gfx_WindowRect),
-site	src/hook/snapshot.cpp	2157	narrow_call	image	live	&Font_GlyphData	Va	Va(Key_Table), Va(&DInput_Object), Va(&Font_GlyphData), Va(Gfx_WindowRect),
-site	src/hook/snapshot.cpp	2157	narrow_call	image	live	Gfx_WindowRect	Va	Va(Key_Table), Va(&DInput_Object), Va(&Font_GlyphData), Va(Gfx_WindowRect),
-site	src/hook/snapshot.cpp	2157	narrow_call	image	live	Key_Table	Va	Va(Key_Table), Va(&DInput_Object), Va(&Font_GlyphData), Va(Gfx_WindowRect),
-site	src/hook/snapshot.cpp	2158	narrow_call	image	live	&Dd_DirectDraw	Va	Va(Gfx_ClutRows), Va(D3d_DeviceDesc), Va(&Dd_DirectDraw), Va(&Dd_StageSurface),
-site	src/hook/snapshot.cpp	2158	narrow_call	image	live	&Dd_StageSurface	Va	Va(Gfx_ClutRows), Va(D3d_DeviceDesc), Va(&Dd_DirectDraw), Va(&Dd_StageSurface),
-site	src/hook/snapshot.cpp	2158	narrow_call	image	live	D3d_DeviceDesc	Va	Va(Gfx_ClutRows), Va(D3d_DeviceDesc), Va(&Dd_DirectDraw), Va(&Dd_StageSurface),
-site	src/hook/snapshot.cpp	2158	narrow_call	image	live	Gfx_ClutRows	Va	Va(Gfx_ClutRows), Va(D3d_DeviceDesc), Va(&Dd_DirectDraw), Va(&Dd_StageSurface),
-site	src/hook/snapshot.cpp	2159	narrow_call	image	live	&D3d_Device	Va	Va(&D3d_Device), Va(&Desktop_Bpp)};
-site	src/hook/snapshot.cpp	2159	narrow_call	image	live	&Desktop_Bpp	Va	Va(&D3d_Device), Va(&Desktop_Bpp)};
-site	src/hook/snapshot.cpp	2163	fmt_place	pointer	live	kKept[i].at	%08X	Fatal("snapshot: kKept's %s is 0x%08X, symbols.toml's at 0x%08X (VA 0x%08X)", kKept[i].name, kKept[i].at,
-site	src/hook/snapshot.cpp	2163	fmt_place	pointer	live	names[i] - Img(kKept[i].at) + kKept[i].at	%08X	Fatal("snapshot: kKept's %s is 0x%08X, symbols.toml's at 0x%08X (VA 0x%08X)", kKept[i].name, kKept[i].at,
-site	src/hook/snapshot.cpp	2163	fmt_place	word	live	names[i]	%08X	Fatal("snapshot: kKept's %s is 0x%08X, symbols.toml's at 0x%08X (VA 0x%08X)", kKept[i].name, kKept[i].at,
+site	src/hook/snapshot.cpp	136	sizeof_ptr	-	live	sizeof(void*)	-	constexpr U kSlice = sizeof(void*) == 8 ? 0x8000 : 0x4000;
+site	src/hook/snapshot.cpp	209	low32	helper_def	live	p	Low32	U Va(const void* p) { return Low32(p); }
+site	src/hook/snapshot.cpp	214	fmt_place	word	live	?	%08X	#define BOF3X_DLL_WAS "our code was at page 0x%08X, here at page 0x%08X"
+site	src/hook/snapshot.cpp	214	fmt_place	word	live	?	%08X	#define BOF3X_DLL_WAS "our code was at page 0x%08X, here at page 0x%08X"
+site	src/hook/snapshot.cpp	216	fmt_place	word	live	?	%08X	#define BOF3X_DLL_WAS "bof3x.dll was at 0x%08X, here at 0x%08X"
+site	src/hook/snapshot.cpp	216	fmt_place	word	live	?	%08X	#define BOF3X_DLL_WAS "bof3x.dll was at 0x%08X, here at 0x%08X"
+site	src/hook/snapshot.cpp	253	narrow_call	pool	live	draw_pool::Items()	Va	const U items = Va(draw_pool::Items());
+site	src/hook/snapshot.cpp	264	narrow_call	unread	live	reinterpret_cast<const void*>(mbi.base)	Va	at = Va(reinterpret_cast<const void*>(mbi.base)) + static_cast<U>(mbi.size);
+site	src/hook/snapshot.cpp	276	fmt_place	pointer	live	at	%08X	Fatal("snapshot: 0x%08X is not committed memory, inside a range checked before the restore began", at);
+site	src/hook/snapshot.cpp	277	narrow_call	unread	live	reinterpret_cast<const void*>(mbi.base)	Va	U end = Va(reinterpret_cast<const void*>(mbi.base)) + static_cast<U>(mbi.size);
+site	src/hook/snapshot.cpp	282	fmt_place	pointer	live	at	%08X	Fatal("snapshot: MemProtect(0x%08X, 0x%X) failed (%lu)", at, end - at, (unsigned long)os::LastError());
+site	src/hook/snapshot.cpp	282	long	ul	live	unsigned long	-	Fatal(" ", at, end - at, (unsigned long)os::LastError());
+site	src/hook/snapshot.cpp	299	narrow_call	unread	live	reinterpret_cast<const void*>(mbi.base)	Va	const U region = Va(reinterpret_cast<const void*>(mbi.base));
+site	src/hook/snapshot.cpp	329	uintptr	-	live	std::uintptr_t	-	std::uintptr_t module = 0;
+site	src/hook/snapshot.cpp	331	long	ul	live	unsigned long	-	Fatal(" ", static_cast<unsigned long>(bof3::os::LastError()));
+site	src/hook/snapshot.cpp	347	fmt_place	word	live	build.dll_base	%08X	Log("quicksave this build: %s, bof3x.dll sha256 %.64s at 0x%llX (page 0x%08X), %s host", build.tag, build.sha,
+site	src/hook/snapshot.cpp	348	long	l	live	long	-	static_cast<unsigned long long>(module), build.dll_base, build.host == kHostExe ? " " : " ");
+site	src/hook/snapshot.cpp	350	narrow_call	windows	live	reinterpret_cast<const void*>(module)	Va	build.dll_base = Va(reinterpret_cast<const void*>(module));
+site	src/hook/snapshot.cpp	351	fmt_place	word	live	build.dll_base	%08X	Log("quicksave this build: %s, bof3x.dll sha256 %.64s at 0x%08X, %s host", build.tag, build.sha, build.dll_base,
+site	src/hook/snapshot.cpp	521	narrow_call	unread	live	pool	Va	wp.pool = pool ? Va(pool) : 0;
+site	src/hook/snapshot.cpp	750	fmt_place	word	live	live	%08X	why = Printf("a slot of Capcom's held text of ours at the take and holds 0x%08X here", live);
+site	src/hook/snapshot.cpp	758	fmt_place	word	live	stored	%08X	why = Printf("a WORDS entry of kind %u holding 0x%08X has no place here", kind, stored);
+site	src/hook/snapshot.cpp	799	uintptr	-	live	std::uintptr_t	-	std::uintptr_t entry = 0;
+site	src/hook/snapshot.cpp	899	fmt_place	word	live	now[i + 1]	%08X	std::fprintf(g_words_probe, "+ %08X %08X %u\n", now[i], now[i + 1], now[i + 2]);
+site	src/hook/snapshot.cpp	899	fmt_place	word	live	now[i]	%08X	std::fprintf(g_words_probe, "+ %08X %08X %u\n", now[i], now[i + 1], now[i + 2]);
+site	src/hook/snapshot.cpp	902	fmt_place	word	live	was[j]	%08X	std::fprintf(g_words_probe, "- %08X\n", was[j]);
+site	src/hook/snapshot.cpp	905	fmt_place	word	live	now[i + 1]	%08X	if (now[i + 1] != was[j + 1]) std::fprintf(g_words_probe, "+ %08X %08X %u\n", now[i], now[i + 1], now[i + 2]);
+site	src/hook/snapshot.cpp	905	fmt_place	word	live	now[i]	%08X	if (now[i + 1] != was[j + 1]) std::fprintf(g_words_probe, "+ %08X %08X %u\n", now[i], now[i + 1], now[i + 2]);
+site	src/hook/snapshot.cpp	967	fmt_place	word	live	pool_raw	%08X	"0x%08X); a portable load writes them as the take had them",
+site	src/hook/snapshot.cpp	980	sizeof_ptr	-	live	sizeof(void*)	-	ext.pointer_bytes = sizeof(void*);
+site	src/hook/snapshot.cpp	1029	narrow_call	image	live	&Frame_Counter	Va	std::memcpy(&frame, image + (Va(&Frame_Counter) - span.image.base), 4);
+site	src/hook/snapshot.cpp	1108	fmt_place	pointer	live	span.image.base	%08X	return Printf("span 0x%08X+0x%X, pool 0x%08X+0x%X; here 0x%08X+0x%X, 0x%08X+0x%X", h.span_base, h.span_bytes, h.pool_base,
+site	src/hook/snapshot.cpp	1108	fmt_place	pointer	live	span.pool.base	%08X	return Printf("span 0x%08X+0x%X, pool 0x%08X+0x%X; here 0x%08X+0x%X, 0x%08X+0x%X", h.span_base, h.span_bytes, h.pool_base,
+site	src/hook/snapshot.cpp	1108	fmt_place	word	live	h.pool_base	%08X	return Printf("span 0x%08X+0x%X, pool 0x%08X+0x%X; here 0x%08X+0x%X, 0x%08X+0x%X", h.span_base, h.span_bytes, h.pool_base,
+site	src/hook/snapshot.cpp	1108	fmt_place	word	live	h.span_base	%08X	return Printf("span 0x%08X+0x%X, pool 0x%08X+0x%X; here 0x%08X+0x%X, 0x%08X+0x%X", h.span_base, h.span_bytes, h.pool_base,
+site	src/hook/snapshot.cpp	1138	fmt_place	word	live	arena_top	%08X	Printf("the task stacks hung from 0x%08X (0x%X bytes), here from 0x%08X: a quicksave is this process's",
+site	src/hook/snapshot.cpp	1138	fmt_place	word	live	h.arena_top	%08X	Printf("the task stacks hung from 0x%08X (0x%X bytes), here from 0x%08X: a quicksave is this process's",
+site	src/hook/snapshot.cpp	1238	fmt_place	word	live	arena_top	%08X	detail = Printf("the task stacks hung from 0x%08X (0x%X bytes), here from 0x%08X", h.arena_top, h.arena_bytes, arena_top);
+site	src/hook/snapshot.cpp	1238	fmt_place	word	live	h.arena_top	%08X	detail = Printf("the task stacks hung from 0x%08X (0x%X bytes), here from 0x%08X", h.arena_top, h.arena_bytes, arena_top);
+site	src/hook/snapshot.cpp	1241	fmt_place	word	live	Bind_TableLo()	%08X	detail = Printf("the code places lay at 0x%08X, here at 0x%08X: the task stacks hold them", x.table_lo, Bind_TableLo());
+site	src/hook/snapshot.cpp	1241	fmt_place	word	live	x.table_lo	%08X	detail = Printf("the code places lay at 0x%08X, here at 0x%08X: the task stacks hold them", x.table_lo, Bind_TableLo());
+site	src/hook/snapshot.cpp	1244	fmt_place	word	live	ImageBase()	%08X	detail = Printf("the image lay at 0x%08X, here at 0x%08X", x.image_base, ImageBase());
+site	src/hook/snapshot.cpp	1244	fmt_place	word	live	x.image_base	%08X	detail = Printf("the image lay at 0x%08X, here at 0x%08X", x.image_base, ImageBase());
+site	src/hook/snapshot.cpp	1266	fmt_place	word	live	fnv	%08X	detail + Printf("; the file's build binds %u VAs (FNV %08X), this one %u (%08X)", x.bind_rows, x.bind_fnv, rows, fnv));
+site	src/hook/snapshot.cpp	1266	fmt_place	word	live	x.bind_fnv	%08X	detail + Printf("; the file's build binds %u VAs (FNV %08X), this one %u (%08X)", x.bind_rows, x.bind_fnv, rows, fnv));
+site	src/hook/snapshot.cpp	1325	fmt_place	word	live	va	%08X	Printf("the file names the word at 0x%08X as a copy of a slot's text, and that word holds none", va));
+site	src/hook/snapshot.cpp	1332	fmt_place	word	live	span_words::kDataLo + off	%08X	(detail.empty() ? std::string() : detail + "; ") + Printf("the word at 0x%08X: ", span_words::kDataLo + off) + what);
+site	src/hook/snapshot.cpp	1537	long	ul	live	unsigned long	-	static_cast<unsigned long>(bof3::os::LastError()));
+site	src/hook/snapshot.cpp	1547	long	ul	live	unsigned long	-	why = Printf(" ", PathText(path).c_str(), static_cast<unsigned long>(bof3::os::LastError()));
+site	src/hook/snapshot.cpp	1554	long	ul	live	unsigned long	-	const unsigned long error = bof3::os::LastError();
+site	src/hook/snapshot.cpp	1581	long	ul	live	unsigned long	-	static_cast<unsigned long>(bof3::os::LastError()));
+site	src/hook/snapshot.cpp	1642	long	ul	live	unsigned long	-	if (r != os::OwnStackResult::Done) Fatal(" ", os::OwnStackFailure(r), static_cast<unsigned long>(bof3::os::LastError()));
+site	src/hook/snapshot.cpp	1681	fmt_place	word	live	File_Slots_addr	%08X	Log("quicksave F6 at Frame_Counter %u refused: a file is open in File_Slots (0x%08X) between frames",
+site	src/hook/snapshot.cpp	1697	fmt_place	word	live	sp	%08X	Log("quicksave F6 at Frame_Counter %u refused: task %u's saved sp 0x%08X lies outside the committed task arena "
+site	src/hook/snapshot.cpp	1698	fmt_place	word	live	static_cast<U>(Frame_Counter)	%08X	"0x%08X-0x%X",
+site	src/hook/snapshot.cpp	1715	fmt_place	word	live	h->pool_base	%08X	Log("quicksave F6 at Frame_Counter %u: BISLPS10.DAT, %u bytes (save half 0x%X, span 0x%08X+0x%X, pool 0x%08X+0x%X, "
+site	src/hook/snapshot.cpp	1715	fmt_place	word	live	h->span_base	%08X	Log("quicksave F6 at Frame_Counter %u: BISLPS10.DAT, %u bytes (save half 0x%X, span 0x%08X+0x%X, pool 0x%08X+0x%X, "
+site	src/hook/snapshot.cpp	1716	fmt_place	word	live	h->frame_counter	%08X	"task arena 0x%08X-0x%X, %u participants; .rdata fnv %08X); format %u, state revision %u, %u words by their names, "
+site	src/hook/snapshot.cpp	1716	fmt_place	word	live	h->span_base	%08X	"task arena 0x%08X-0x%X, %u participants; .rdata fnv %08X); format %u, state revision %u, %u words by their names, "
+site	src/hook/snapshot.cpp	1717	fmt_place	word	live	h->frame_counter	%08X	"settings %08X, %s%s",
+site	src/hook/snapshot.cpp	1775	fmt_place	word	live	top	%08X	Log("quicksave F7 %s refused: the task arena 0x%08X-0x%X is not committed", SlotName(slot).c_str(), top,
+site	src/hook/snapshot.cpp	1786	fmt_place	word	live	p.header.rdata_fnv	%08X	Log("quicksave F7 %s: .rdata fnv %08X now, %08X at the take - written in play, and not copied (the census's "
+site	src/hook/snapshot.cpp	1786	fmt_place	word	live	rdata	%08X	Log("quicksave F7 %s: .rdata fnv %08X now, %08X at the take - written in play, and not copied (the census's "
+site	src/hook/snapshot.cpp	2018	narrow_call	unread	live	arena_block->data()	Va	const U base = ::bof3::Va(arena_block->data());
+site	src/hook/snapshot.cpp	2044	uintptr	-	live	std::uintptr_t	-	std::uintptr_t entry = 0;
+site	src/hook/snapshot.cpp	2047	uintptr	-	live	std::uintptr_t	-	const auto want = reinterpret_cast<std::uintptr_t>(CodeTarget(::bof3::Code(expected_entry_va)));
+site	src/hook/snapshot.cpp	2049	uintptr	-	live	std::uintptr_t	-	const auto want = static_cast<std::uintptr_t>(::bof3::Code(expected_entry_va));
+site	src/hook/snapshot.cpp	2151	narrow_call	image	live	&Frame_Deadline	Va	const U names[] = {Va(&Task_SchedulerEsp), Va(&Game_Hwnd), Va(&Game_HInstance), Va(&Frame_Deadline),
+site	src/hook/snapshot.cpp	2151	narrow_call	image	live	&Game_HInstance	Va	const U names[] = {Va(&Task_SchedulerEsp), Va(&Game_Hwnd), Va(&Game_HInstance), Va(&Frame_Deadline),
+site	src/hook/snapshot.cpp	2151	narrow_call	image	live	&Game_Hwnd	Va	const U names[] = {Va(&Task_SchedulerEsp), Va(&Game_Hwnd), Va(&Game_HInstance), Va(&Frame_Deadline),
+site	src/hook/snapshot.cpp	2151	narrow_call	image	live	&Task_SchedulerEsp	Va	const U names[] = {Va(&Task_SchedulerEsp), Va(&Game_Hwnd), Va(&Game_HInstance), Va(&Frame_Deadline),
+site	src/hook/snapshot.cpp	2152	narrow_call	image	live	&App_Active	Va	Va(&Fps_Shown), Va(&App_Active), Va(&Cfg_Fullscreen), Va(&Cfg_RenderMode),
+site	src/hook/snapshot.cpp	2152	narrow_call	image	live	&Cfg_Fullscreen	Va	Va(&Fps_Shown), Va(&App_Active), Va(&Cfg_Fullscreen), Va(&Cfg_RenderMode),
+site	src/hook/snapshot.cpp	2152	narrow_call	image	live	&Cfg_RenderMode	Va	Va(&Fps_Shown), Va(&App_Active), Va(&Cfg_Fullscreen), Va(&Cfg_RenderMode),
+site	src/hook/snapshot.cpp	2152	narrow_call	image	live	&Fps_Shown	Va	Va(&Fps_Shown), Va(&App_Active), Va(&Cfg_Fullscreen), Va(&Cfg_RenderMode),
+site	src/hook/snapshot.cpp	2153	narrow_call	image	live	&DInput_Object	Va	Va(Key_Table), Va(&DInput_Object), Va(&Font_GlyphData), Va(Gfx_WindowRect),
+site	src/hook/snapshot.cpp	2153	narrow_call	image	live	&Font_GlyphData	Va	Va(Key_Table), Va(&DInput_Object), Va(&Font_GlyphData), Va(Gfx_WindowRect),
+site	src/hook/snapshot.cpp	2153	narrow_call	image	live	Gfx_WindowRect	Va	Va(Key_Table), Va(&DInput_Object), Va(&Font_GlyphData), Va(Gfx_WindowRect),
+site	src/hook/snapshot.cpp	2153	narrow_call	image	live	Key_Table	Va	Va(Key_Table), Va(&DInput_Object), Va(&Font_GlyphData), Va(Gfx_WindowRect),
+site	src/hook/snapshot.cpp	2154	narrow_call	image	live	&Dd_DirectDraw	Va	Va(Gfx_ClutRows), Va(D3d_DeviceDesc), Va(&Dd_DirectDraw), Va(&Dd_StageSurface),
+site	src/hook/snapshot.cpp	2154	narrow_call	image	live	&Dd_StageSurface	Va	Va(Gfx_ClutRows), Va(D3d_DeviceDesc), Va(&Dd_DirectDraw), Va(&Dd_StageSurface),
+site	src/hook/snapshot.cpp	2154	narrow_call	image	live	D3d_DeviceDesc	Va	Va(Gfx_ClutRows), Va(D3d_DeviceDesc), Va(&Dd_DirectDraw), Va(&Dd_StageSurface),
+site	src/hook/snapshot.cpp	2154	narrow_call	image	live	Gfx_ClutRows	Va	Va(Gfx_ClutRows), Va(D3d_DeviceDesc), Va(&Dd_DirectDraw), Va(&Dd_StageSurface),
+site	src/hook/snapshot.cpp	2155	narrow_call	image	live	&D3d_Device	Va	Va(&D3d_Device), Va(&Desktop_Bpp)};
+site	src/hook/snapshot.cpp	2155	narrow_call	image	live	&Desktop_Bpp	Va	Va(&D3d_Device), Va(&Desktop_Bpp)};
+site	src/hook/snapshot.cpp	2159	fmt_place	pointer	live	kKept[i].at	%08X	Fatal("snapshot: kKept's %s is 0x%08X, symbols.toml's at 0x%08X (VA 0x%08X)", kKept[i].name, kKept[i].at,
+site	src/hook/snapshot.cpp	2159	fmt_place	pointer	live	names[i] - Img(kKept[i].at) + kKept[i].at	%08X	Fatal("snapshot: kKept's %s is 0x%08X, symbols.toml's at 0x%08X (VA 0x%08X)", kKept[i].name, kKept[i].at,
+site	src/hook/snapshot.cpp	2159	fmt_place	word	live	names[i]	%08X	Fatal("snapshot: kKept's %s is 0x%08X, symbols.toml's at 0x%08X (VA 0x%08X)", kKept[i].name, kKept[i].at,
 site	src/hook/snapshot_selftest.cpp	228	fmt_place	pointer	live	span.image.base + at	%08X	Log("shadow snapshot: span byte 0x%08X is 0x%02X after the restore, 0x%02X at the take",
 site	src/hook/snapshot_selftest.cpp	358	fmt_place	pointer	live	span.image.base + at	%08X	Log("shadow snapshot: %s: span byte 0x%08X is 0x%02X, 0x%02X wanted", what, span.image.base + at,
 site	src/hook/snapshot_selftest.cpp	386	low32	unread	live	kTextA	Low32	const U text_a = Low32(kTextA), text_b = Low32(kTextB);
@@ -7548,10 +7549,8 @@ site	src/hook/write_watch.cpp	218	fmt_place	word	live	g_word[k].last	%08X	bof3::
 site	src/hook/write_watch.cpp	218	fmt_place	word	live	g_word[k].place	%08X	bof3::Log("writewatch watching 0x%08X (place %08X, now %08X) for writes on thread %lu, debug register %d", g_word[k].va,
 site	src/hook/write_watch.cpp	218	fmt_place	word	live	g_word[k].va	%08X	bof3::Log("writewatch watching 0x%08X (place %08X, now %08X) for writes on thread %lu, debug register %d", g_word[k].va,
 site	src/hook/write_watch.cpp	219	long	ul	live	unsigned long	-	g_word[k].place, g_word[k].last, static_cast<unsigned long>(g_thread), k);
-site	src/input/bindings.cpp	154	long	l	live	long	-	const long v = std::strtol(name.c_str() + 2, &end, 16);
-site	src/launcher/config.cpp	334	long	l	live	long	-	const long v = std::strtol(value.c_str(), &end, 10);
-site	src/launcher/config.cpp	1852	long	l	live	long	-	long long off = 0;
-site	src/launcher/config.cpp	1865	long	l	live	long	-	off += 16 + static_cast<long long>(len);
+site	src/input/bindings.cpp	155	long	l	live	long	-	const long v = std::strtol(name.c_str() + 2, &end, 16);
+site	src/launcher/config.cpp	274	long	l	live	long	-	const long v = std::strtol(value.c_str(), &end, 10);
 site	src/launcher/launcher.cpp	110	uintptr	-	live	std::uintptr_t	-	if (!ReadProcessMemory(process, reinterpret_cast<LPCVOID>(static_cast<std::uintptr_t>(base)), &dos, sizeof dos, nullptr) ||
 site	src/launcher/launcher.cpp	110	widen	param	live	base	LPCVOID	if (!ReadProcessMemory(process, reinterpret_cast<LPCVOID>(static_cast<std::uintptr_t>(base)), &dos, sizeof dos, nullptr) ||
 site	src/launcher/launcher.cpp	112	uintptr	-	live	std::uintptr_t	-	!ReadProcessMemory(process, reinterpret_cast<LPCVOID>(static_cast<std::uintptr_t>(base + dos.e_lfanew)), &nt, sizeof nt,
@@ -7856,7 +7855,7 @@ site	src/render/render_shim.cpp	1130	long	l	live	long	-	long __stdcall Material_
 site	src/render/render_shim.cpp	1131	long	l	live	long	-	if (!handle) return static_cast<long>(kInvalidParams);
 site	src/render/render_shim.cpp	1249	ptr_overlay	unread	live	LowAlloc(sizeof(Surface))	Surface	s = static_cast<Surface*>(LowAlloc(sizeof(Surface)));
 site	src/render/satpixie.cpp	252	long	ul	live	unsigned long	-	if (FAILED(hr)) bof3::Fatal(" ", what, static_cast<unsigned long>(static_cast<std::uint32_t>(hr)));
-site	src/video/fmv_dump.cpp	38	long	l	live	long	-	const long size = std::ftell(in);
+site	src/video/fmv_dump.cpp	42	long	l	live	long	-	const long size = std::ftell(in.get());
 site	symbols.toml	607	ptr_member	ours_crt	live	File_Slots	void * [16]	0x7de3e4
 site	symbols.toml	790	long	ctype:unsigned long	live	unsigned long	-	ctype = "unsigned long"
 site	symbols.toml	797	long	ctype:unsigned long	live	unsigned long	-	ctype = "unsigned long"
@@ -9792,6 +9791,7 @@ file	src/common/image_base.h	live	sizeof_ptr	-	1
 file	src/common/image_base.h	live	uintptr	-	10
 file	src/common/image_base.h	live	widen	param	1
 file	src/common/image_base.h	live	width_if	logic	1
+file	src/common/memory.h	live	sizeof_ptr	-	1
 file	src/common/simd.h	live	width_if	logic	1
 file	src/common/slot32.h	live	low32	unread	1
 file	src/common/slot32.h	live	uintptr	-	2
@@ -12657,7 +12657,7 @@ file	src/hook/write_watch.cpp	live	long	l	1
 file	src/hook/write_watch.cpp	live	long	ul	3
 file	src/hook/write_watch.cpp	live	uintptr	-	18
 file	src/input/bindings.cpp	live	long	l	1
-file	src/launcher/config.cpp	live	long	l	3
+file	src/launcher/config.cpp	live	long	l	1
 file	src/launcher/launcher.cpp	live	fmt_place	pointer	1
 file	src/launcher/launcher.cpp	live	fmt_place	word	5
 file	src/launcher/launcher.cpp	live	narrow	windows	1
@@ -12751,8 +12751,8 @@ file	symbols.toml	live	ptr_member	ours_render	11
 file	symbols.toml	live	ptr_member	windows_function	14
 file	symbols.toml	live	ptr_member	windows_handle	3
 file	symbols.toml	live	ptr_member	windows_object	10
-#count sites	9757
-#count sites_live	6147
+#count sites	9756
+#count sites_live	6146
 #count sites_fuzz	3610
 #count fuzz_files	262
 #count narrow	371
@@ -12836,8 +12836,8 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count widen_word_read	9
 #count widen_word_read_live	0
 #count widen_word_read_live_files	0
-#count long	2429
-#count long_live	2428
+#count long	2427
+#count long_live	2426
 #count long_live_files	59
 #count long_fuzz	1
 #count long_fuzz_files	1
@@ -12850,8 +12850,8 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count long_ctype:unsigned long *	1
 #count long_ctype:unsigned long *_live	1
 #count long_ctype:unsigned long *_live_files	1
-#count long_l	413
-#count long_l_live	412
+#count long_l	411
+#count long_l_live	410
 #count long_l_live_files	48
 #count long_ul	227
 #count long_ul_live	227
@@ -12919,14 +12919,14 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count valloc_addr_-	7
 #count valloc_addr_-_live	7
 #count valloc_addr_-_live_files	4
-#count sizeof_ptr	22
-#count sizeof_ptr_live	22
-#count sizeof_ptr_live_files	12
+#count sizeof_ptr	23
+#count sizeof_ptr_live	23
+#count sizeof_ptr_live_files	13
 #count sizeof_ptr_fuzz	0
 #count sizeof_ptr_fuzz_files	0
-#count sizeof_ptr_-	22
-#count sizeof_ptr_-_live	22
-#count sizeof_ptr_-_live_files	12
+#count sizeof_ptr_-	23
+#count sizeof_ptr_-_live	23
+#count sizeof_ptr_-_live_files	13
 #count uintptr	1144
 #count uintptr_live	450
 #count uintptr_live_files	85
@@ -13073,7 +13073,7 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count long_double_fuzz_files	0
 #count asm_live_x87_only_files	0
 #count widen_live_fnptr	0
-#count long_src	640
+#count long_src	638
 #count long_src_game	59
 #count long_src_game_ul	1
 #count long_ctype	1789

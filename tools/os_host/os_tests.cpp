@@ -2,11 +2,17 @@
 // built on: every service the engine uses, with synthetic data only. Built
 // with the system compiler on Linux (src/os/posix) and with llvm-mingw on
 // Windows (src/os/win32), both in CI. See tools/os_host/CMakeLists.txt.
+#include "common/badge_names.h"
+#include "common/dat_reader.h"
+#include "common/endian.h"
+#include "common/fnv1a.h"
 #include "common/home.h"
 #include "common/log_paths.h"
-#include "common/badge_names.h"
+#include "common/memory.h"
 #include "common/notice_queue.h"
 #include "common/sha256.h"
+#include "common/simd.h"
+#include "common/strings.h"
 #include "common/strto32.h"
 #include "os/addr_window.h"
 #include "os/fp_control.h"
@@ -2900,6 +2906,134 @@ void TestScopedGuards() {
     fs::remove_all(os::Path(dir.c_str()), ec);
 }
 
+void TestCommonPrimitives() {
+    // 1. bof3::strings
+    CHECK(bof3::strings::TrimView("  \t hello \r\n ") == "hello");
+    CHECK(bof3::strings::TrimView("   \t\r\n").empty());
+    CHECK(bof3::strings::Trim("  abc  ") == "abc");
+    CHECK(bof3::strings::AsciiLower("BoF3_Test!123") == "bof3_test!123");
+    CHECK(bof3::strings::EqualsNoCase("Dragon", "dRaGoN"));
+    CHECK(!bof3::strings::EqualsNoCase("Dragon", "Drago"));
+    CHECK(bof3::strings::StartsWith("bof3x.ini", "bof3x") && !bof3::strings::StartsWith("bof", "bof3x"));
+    CHECK(bof3::strings::EndsWith("bof3x.ini", ".ini") && !bof3::strings::EndsWith("ini", ".ini"));
+    {
+        std::vector<std::string> toks;
+        bof3::strings::ForEachComma("a,,b,", [&](std::string_view t) { toks.emplace_back(t); });
+        CHECK(toks.size() == 4 && toks[0] == "a" && toks[1].empty() && toks[2] == "b" && toks[3].empty());
+    }
+    {
+        const auto parts = bof3::strings::SplitComma("alpha,,beta,gamma");
+        CHECK(parts.size() == 3 && parts[0] == "alpha" && parts[1] == "beta" && parts[2] == "gamma");
+        const auto lines = bof3::strings::SplitLines("one\r\ntwo\nthree\r\n");
+        CHECK(lines.size() == 3 && lines[0] == "one" && lines[1] == "two" && lines[2] == "three");
+        CHECK(bof3::strings::ListContains("foo, Bar; baz", "bar") &&
+              !bof3::strings::ListContains("foo, Bar; baz", "bar", ",; \t\r\n", false));
+    }
+
+    // 2. bof3::endian (unaligned offsets + round-trip)
+    {
+        std::uint8_t buf[16] = {};
+        bof3::endian::StoreLe16(buf + 1, 0x1234u);
+        bof3::endian::StoreLe32(buf + 3, 0x89ABCDEFu);
+        bof3::endian::StoreBe16(buf + 7, 0xBEEFu);
+        bof3::endian::StoreBe32(buf + 9, 0xCAFEBABEu);
+        CHECK(bof3::endian::LoadLe16(buf + 1) == 0x1234u);
+        CHECK(bof3::endian::LoadLe32(buf + 3) == 0x89ABCDEFu);
+        CHECK(bof3::endian::LoadBe16(buf + 7) == 0xBEEFu);
+        CHECK(bof3::endian::LoadBe16S(buf + 7) == static_cast<std::int16_t>(0xBEEFu));
+        CHECK(bof3::endian::LoadBe32(buf + 9) == 0xCAFEBABEu);
+        std::vector<unsigned char> v;
+        bof3::endian::AppendLe16(v, 0x5678u);
+        bof3::endian::AppendLe32(v, 0x11223344u);
+        CHECK(v.size() == 6 && bof3::endian::LoadLe16(v.data()) == 0x5678u &&
+              bof3::endian::LoadLe32(v.data() + 2) == 0x11223344u);
+        std::uint8_t u64[8] = {0x01, 0x23, 0x45, 0x67, 0x89, 0xAB, 0xCD, 0xEF};
+        CHECK(bof3::endian::LoadLe64(u64) == 0xEFCDAB8967452301ull);
+    }
+
+    // 3. bof3::mem (alignment, SecureZero, ScopedFile RAII)
+    CHECK(bof3::mem::IsPowerOf2(1) && bof3::mem::IsPowerOf2(64) && !bof3::mem::IsPowerOf2(0) && !bof3::mem::IsPowerOf2(6));
+    CHECK(bof3::mem::AlignUp(0, 16) == 0 && bof3::mem::AlignUp(1, 16) == 16 && bof3::mem::AlignUp(16, 16) == 16 &&
+          bof3::mem::AlignUp(17, 16) == 32);
+    CHECK(bof3::mem::AlignDown(31, 16) == 16 && bof3::mem::IsAligned(32, 16) && !bof3::mem::IsAligned(33, 16));
+    {
+        std::string secret = "top-secret-key";
+        bof3::mem::SecureClear(secret);
+        CHECK(secret.empty());
+        unsigned char raw[8] = {1, 2, 3, 4, 5, 6, 7, 8};
+        bof3::mem::SecureZero(raw, sizeof(raw));
+        bool all_zero = true;
+        for (unsigned char b : raw) all_zero = all_zero && (b == 0);
+        CHECK(all_zero);
+    }
+    {
+        bof3::mem::ScopedFile f(std::tmpfile());
+        CHECK(static_cast<bool>(f));
+        const char msg[] = "bof3";
+        CHECK(std::fwrite(msg, 1, 4, f.get()) == 4);
+        bof3::mem::ScopedFile moved(std::move(f));
+        CHECK(!f && static_cast<bool>(moved));
+        std::rewind(moved.get());
+        char got[5] = {};
+        CHECK(std::fread(got, 1, 4, moved.get()) == 4 && std::strcmp(got, "bof3") == 0);
+        std::FILE* raw = moved.release();
+        CHECK(!moved && raw != nullptr);
+        moved.reset(raw);
+        moved.reset();
+        CHECK(!moved);
+    }
+
+    // 4. bof3::simd runtime detection & override dispatch
+    {
+        const bof3::simd::Isa host = bof3::simd::HostIsa();
+        CHECK(bof3::simd::Supports(bof3::simd::Isa::Scalar));
+        CHECK(bof3::simd::Supports(host));
+        CHECK(bof3::simd::ActiveIsa() == host && !bof3::simd::HasOverrideIsa());
+        const std::uint64_t gen0 = bof3::simd::OverrideGeneration();
+        bof3::simd::SetOverrideIsa(bof3::simd::Isa::Scalar);
+        CHECK(bof3::simd::HasOverrideIsa() && bof3::simd::ActiveIsa() == bof3::simd::Isa::Scalar &&
+              bof3::simd::OverrideGeneration() > gen0);
+        const std::uint64_t gen1 = bof3::simd::OverrideGeneration();
+        bof3::simd::ClearOverrideIsa();
+        CHECK(!bof3::simd::HasOverrideIsa() && bof3::simd::ActiveIsa() == host &&
+              bof3::simd::OverrideGeneration() > gen1);
+        CHECK(std::strcmp(bof3::simd::IsaName(bof3::simd::Isa::Scalar), "scalar") == 0 &&
+              std::strcmp(bof3::simd::IsaName(host), "unknown") != 0);
+    }
+
+    // 5. bof3::dat::WalkChunks
+    {
+        std::vector<std::uint8_t> dat;
+        auto push_chunk = [&](std::uint32_t kind, std::uint32_t tag, std::initializer_list<std::uint8_t> body) {
+            const std::size_t base = dat.size();
+            dat.resize(base + 16);
+            bof3::endian::StoreLe32(dat.data() + base + 0, kind);
+            bof3::endian::StoreLe32(dat.data() + base + 4, tag);
+            bof3::endian::StoreLe32(dat.data() + base + 8, static_cast<std::uint32_t>(body.size()));
+            bof3::endian::StoreLe32(dat.data() + base + 12, 0x42u);
+            dat.insert(dat.end(), body.begin(), body.end());
+        };
+        push_chunk(1, 0xAA, {10, 20, 30});
+        push_chunk(2, 0xBB, {40, 50});
+        int seen = 0;
+        std::uint32_t sum = 0;
+        const bool ok = bof3::dat::WalkChunks(dat, [&](const bof3::dat::ChunkHeader& h, std::span<const std::uint8_t> p) {
+            ++seen;
+            sum += h.kind * 100u + static_cast<std::uint32_t>(p.size());
+        });
+        CHECK(ok && seen == 2 && sum == 305u);
+        const bool bad = bof3::dat::WalkChunks(std::span<const std::uint8_t>(dat.data(), dat.size() - 1),
+                                               [](const bof3::dat::ChunkHeader&, std::span<const std::uint8_t>) {});
+        CHECK(!bad);
+    }
+
+    // 6. bof3::Fnv1a / Fnv1a64 standard vectors
+    CHECK(bof3::Fnv1a::Hash("", 0) == 0x811C9DC5u);
+    CHECK(bof3::Fnv1a::Hash("foobar", 6) == 0xBF9CF968u);
+    CHECK(bof3::Fnv1a64::Hash("", 0) == 0xCBF29CE484222325ull);
+    CHECK(bof3::Fnv1a64::Hash("foobar", 6) == 0x85944171F73967E8ull);
+}
+
 int main(int argc, char** argv) {
     if (C7IsRelay()) return C7RelayMain();               // TestProcess's relay (stage P6)
     if (C7IsChild()) return C7ChildMain(argc, argv);   // TestProcess's child
@@ -2924,6 +3058,7 @@ int main(int argc, char** argv) {
     TestNoticeQueue();
     TestBadgeNames();
     TestScopedGuards();
+    TestCommonPrimitives();
     TestCaseFold();
     TestNamedEventClose();
     TestProcess();

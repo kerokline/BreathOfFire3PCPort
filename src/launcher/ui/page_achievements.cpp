@@ -42,6 +42,7 @@
 
 #include "common/cache_manifest.h"
 #include "common/home.h"
+#include "common/memory.h"
 #include "common/notice_place.h"
 #include "launcher/page_state.h"
 #include "launcher/start.h"
@@ -176,14 +177,6 @@ void ServiceBox(const char* label, bool* on, bool none, bool enabled, const std:
     if (!enabled) Grey(why.c_str());
     else if (none) Grey(kNoneWhy);
     Check(label, none ? &clear : on);
-}
-
-// Zero a string's characters through volatile so the compiler does not
-// eliminate the scrub as a dead store before clear() or return.
-void ScrubString(std::string& s) {
-    volatile char* p = s.data();
-    for (std::size_t i = 0; i < s.size(); ++i) p[i] = 0;
-    s.clear();
 }
 
 }  // namespace
@@ -334,9 +327,9 @@ void RetroAccountPage(Pages& p) {
             // The two lines of the program's standard input, and nothing else
             // holds the password: the box is cleared here.
             std::string input = a.user + "\n" + a.password + "\n";
-            ScrubString(a.password);
+            bof3::mem::SecureClear(a.password);
             AccountStart("signin", input);
-            ScrubString(input);
+            bof3::mem::SecureClear(input);
         }
     }
     Place(Dx(7), Dy(98));
@@ -367,7 +360,7 @@ void RetroAccountPage(Pages& p) {
     Size(Dx(52), 23);
     if (Button("Close") || Pressed(Press::kBack)) {
         // The password box does not stay filled behind a closed window.
-        ScrubString(a.password);
+        bof3::mem::SecureClear(a.password);
         p.retro_open = false;
     }
 }

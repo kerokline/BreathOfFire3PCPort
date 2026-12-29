@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <cstring>
 
+#include "common/strings.h"
 #include "hook/host.h"
 #include "hook/log.h"
 #include "hook/detour.h"
@@ -15,29 +16,6 @@ namespace {
 // be empty (no behaviour is built yet), and a zero-length array is not C++.
 bool g_on[behaviours::kCount + 1];
 bool g_read = false;
-
-// One token of a list: [p, end), with the `-` of an exclusion stripped.
-struct Token {
-    const char* p;
-    std::size_t n;
-    bool minus;
-    bool star;
-};
-
-// The next token at or after `p`; false at the end. Separators are ',' and ' ',
-// as BOF3X_ORIGINAL's and BOF3X_OFF's (detour.cpp NameListed).
-bool NextToken(const char*& p, Token& t) {
-    while (*p == ',' || *p == ' ') ++p;
-    if (!*p) return false;
-    const char* end = p;
-    while (*end && *end != ',' && *end != ' ') ++end;
-    t.minus = *p == '-';
-    t.p = t.minus ? p + 1 : p;
-    t.n = static_cast<std::size_t>(end - t.p);
-    t.star = !t.minus && t.n == 1 && *t.p == '*';
-    p = end;
-    return true;
-}
 
 int IndexOf(const char* const* names, int count, const char* s, std::size_t n) {
     for (int i = 0; i < count; ++i)
@@ -53,28 +31,34 @@ bool BehaviourParse(const char* list, const char* const* names, int count, bool*
     // First what is named or `*`, then the exclusions: "an exclusion wins
     // wherever it stands" (NameListed's rule).
     bool all = false;
-    Token t;
-    for (const char* p = list; NextToken(p, t);) {
-        if (t.star) {
+    bool ok = true;
+    strings::ForEachToken(list, ", ", [&](std::string_view raw) {
+        if (!ok || raw.empty()) return;
+        const bool minus = raw.front() == '-';
+        const std::string_view tok = minus ? raw.substr(1) : raw;
+        if (!minus && tok == "*") {
             all = true;
-            continue;
+            return;
         }
-        const int i = IndexOf(names, count, t.p, t.n);
+        const int i = IndexOf(names, count, tok.data(), tok.size());
         if (i < 0) {
-            if (!strict) continue;
-            if (bad) *bad = t.minus ? t.p - 1 : t.p;
-            if (bad_len) *bad_len = t.minus ? t.n + 1 : t.n;
-            return false;
+            if (!strict) return;
+            if (bad) *bad = raw.data();
+            if (bad_len) *bad_len = raw.size();
+            ok = false;
+            return;
         }
-        if (!t.minus) on[i] = true;
-    }
+        if (!minus) on[i] = true;
+    });
+    if (!ok) return false;
     if (all)
         for (int i = 0; i < count; ++i) on[i] = true;
-    for (const char* p = list; NextToken(p, t);) {
-        if (!t.minus) continue;
-        const int i = IndexOf(names, count, t.p, t.n);
+    strings::ForEachToken(list, ", ", [&](std::string_view raw) {
+        if (raw.empty() || raw.front() != '-') return;
+        const std::string_view tok = raw.substr(1);
+        const int i = IndexOf(names, count, tok.data(), tok.size());
         if (i >= 0) on[i] = false;
-    }
+    });
     return true;
 }
 

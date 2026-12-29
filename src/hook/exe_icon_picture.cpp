@@ -21,6 +21,7 @@
 #include <cstring>
 
 #include "bof3/symbols.gen.h"
+#include "common/endian.h"
 #include "game/menu_windows_callees.h"
 #include "hook/host.h"
 #include "hook/log.h"
@@ -51,10 +52,7 @@ std::uint16_t Texel(const std::uint16_t* vram, const Record& r, int x, int y) {
 // values, the sixteen CLUT halfwords, the region's halfwords row by row.
 std::vector<std::uint8_t> SheetBytes(const std::uint16_t* vram, const Record& r) {
     std::vector<std::uint8_t> out;
-    const auto put16 = [&](std::uint16_t v) {
-        out.push_back(static_cast<std::uint8_t>(v));
-        out.push_back(static_cast<std::uint8_t>(v >> 8));
-    };
+    const auto put16 = [&](std::uint16_t v) { endian::AppendLe16(out, v); };
     put16(static_cast<std::uint16_t>(r.u));
     put16(static_cast<std::uint16_t>(r.v));
     put16(static_cast<std::uint16_t>(r.clut_x));
@@ -195,15 +193,6 @@ Rgba Lanczos(const Rgba& base, int s) {
 
 // --- the .ico images -------------------------------------------------------------
 
-void Put16(Bytes& b, unsigned v) {
-    b.push_back(static_cast<std::uint8_t>(v));
-    b.push_back(static_cast<std::uint8_t>(v >> 8));
-}
-void Put32(Bytes& b, std::uint32_t v) {
-    Put16(b, v & 0xFFFF);
-    Put16(b, v >> 16);
-}
-
 constexpr std::uint32_t kBiRgb = 0;   // BI_RGB
 
 const Frame* FrameOf(const std::vector<Frame>& frames, int s) {
@@ -315,14 +304,14 @@ bool WatchFrame(Rgba& base) {
 Bytes DibImage(const Rgba& px, int s) {
     const int mask_row = ((s + 31) / 32) * 4;
     Bytes b;
-    Put32(b, 40);
-    Put32(b, static_cast<std::uint32_t>(s));
-    Put32(b, static_cast<std::uint32_t>(2 * s));
-    Put16(b, 1);
-    Put16(b, 32);
-    Put32(b, kBiRgb);
-    Put32(b, static_cast<std::uint32_t>(s * s * 4 + mask_row * s));
-    for (int i = 0; i < 4; ++i) Put32(b, 0);
+    endian::AppendLe32(b, 40);
+    endian::AppendLe32(b, static_cast<std::uint32_t>(s));
+    endian::AppendLe32(b, static_cast<std::uint32_t>(2 * s));
+    endian::AppendLe16(b, 1);
+    endian::AppendLe16(b, 32);
+    endian::AppendLe32(b, kBiRgb);
+    endian::AppendLe32(b, static_cast<std::uint32_t>(s * s * 4 + mask_row * s));
+    for (int i = 0; i < 4; ++i) endian::AppendLe32(b, 0);
     for (int y = s - 1; y >= 0; --y)
         for (int x = 0; x < s; ++x) {
             const std::uint8_t* p = &px[(y * s + x) * 4];
@@ -342,9 +331,9 @@ Bytes DibImage(const Rgba& px, int s) {
 
 Bytes IcoFile(const IconImages& images) {
     Bytes b;
-    Put16(b, 0);
-    Put16(b, 1);
-    Put16(b, kFileCount);
+    endian::AppendLe16(b, 0);
+    endian::AppendLe16(b, 1);
+    endian::AppendLe16(b, kFileCount);
     std::uint32_t at = 6 + 16 * kFileCount;
     for (int i = 0; i < kFileCount; ++i) {
         const int s = images.size[i];
@@ -352,10 +341,10 @@ Bytes IcoFile(const IconImages& images) {
         b.push_back(static_cast<std::uint8_t>(s >= 256 ? 0 : s));
         b.push_back(0);
         b.push_back(0);
-        Put16(b, 1);
-        Put16(b, 32);
-        Put32(b, static_cast<std::uint32_t>(images.data[i].size()));
-        Put32(b, at);
+        endian::AppendLe16(b, 1);
+        endian::AppendLe16(b, 32);
+        endian::AppendLe32(b, static_cast<std::uint32_t>(images.data[i].size()));
+        endian::AppendLe32(b, at);
         at += static_cast<std::uint32_t>(images.data[i].size());
     }
     for (int i = 0; i < kFileCount; ++i) b.insert(b.end(), images.data[i].begin(), images.data[i].end());
