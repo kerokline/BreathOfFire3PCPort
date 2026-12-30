@@ -7,18 +7,18 @@ site	src/audio/mp3.cpp	130	two_step	two_step	heap	heap	static_cast<std::uint32_t
 site	src/audio/mp3.cpp	151	widen_use	Wide	word	-	src/common/image_base.h	-	d->data = Wide(const std::uint8_t*, address);
 site	src/audio/mp3.cpp	358	widen_use	Wide	word	-	src/common/image_base.h	-	std::memcpy(&bytes, Wide(const unsigned char*, frame) + 8, 4);
 site	src/audio/mp3.cpp	396	low32	unread	heap	heap	data	Low32	std::snprintf(name, sizeof name, " ", size, Low32(data));
-site	src/audio/sound_sdl.cpp	125	widen_use	Wide	word	-	src/common/image_base.h	-	T* Widen(std::uint32_t place) { return Wide(T*, place); }
-site	src/audio/sound_sdl.cpp	141	low32	unread	unread	move	object	Low32	const std::uint32_t word = Low32(object);
-site	src/audio/sound_sdl.cpp	283	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t at = reinterpret_cast<std::uintptr_t>(b), lo = reinterpret_cast<std::uintptr_t>(g_pool);
-site	src/audio/sound_sdl.cpp	283	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t at = reinterpret_cast<std::uintptr_t>(b), lo = reinterpret_cast<std::uintptr_t>(g_pool);
-site	src/audio/sound_sdl.cpp	283	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t at = reinterpret_cast<std::uintptr_t>(b), lo = reinterpret_cast<std::uintptr_t>(g_pool);
-site	src/audio/sound_sdl.cpp	1136	low32	object_ours	room	move	&g_device	Low32	SDL_CHECK(slot_words[0] == Low32(&g_device) && slot_words[1] == 0xCAFEF00Du, " ");
-site	src/audio/sound_sdl.cpp	1171	low32	unread	unread	move	fmt_mono	Low32	const TestDesc sdesc = MakeDesc(0x180E2, 800, Low32(fmt_mono));
-site	src/audio/sound_sdl.cpp	1181	widen_alt	int_literal	value_in_pointer	-	1	void*	void* second = BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(1));
-site	src/audio/sound_sdl.cpp	1268	low32	unread	unread	move	fmt_ring	Low32	const TestDesc rdesc = MakeDesc(0x181E0, 4000, Low32(fmt_ring));
-site	src/audio/sound_sdl.cpp	1309	low32	unread	unread	move	fmt_8	Low32	const TestDesc d8 = MakeDesc(0x180E2, 4, Low32(fmt_8));
-site	src/audio/sound_sdl.cpp	1320	low32	unread	unread	move	fmt_mono	Low32	const TestDesc dl = MakeDesc(0x180E2, 8, Low32(fmt_mono));
-site	src/audio/sound_sdl.cpp	1451	low32	func_ours	code	-	&Create	OwnCode	const std::uint32_t create = OwnCode(&Create);
+site	src/audio/sound_sdl.cpp	126	widen_use	Wide	word	-	src/common/image_base.h	-	T* Widen(std::uint32_t place) { return Wide(T*, place); }
+site	src/audio/sound_sdl.cpp	142	low32	unread	unread	move	object	Low32	const std::uint32_t word = Low32(object);
+site	src/audio/sound_sdl.cpp	295	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t at = reinterpret_cast<std::uintptr_t>(b), lo = reinterpret_cast<std::uintptr_t>(g_pool);
+site	src/audio/sound_sdl.cpp	295	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t at = reinterpret_cast<std::uintptr_t>(b), lo = reinterpret_cast<std::uintptr_t>(g_pool);
+site	src/audio/sound_sdl.cpp	295	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t at = reinterpret_cast<std::uintptr_t>(b), lo = reinterpret_cast<std::uintptr_t>(g_pool);
+site	src/audio/sound_sdl.cpp	1149	low32	object_ours	room	move	&g_device	Low32	SDL_CHECK(slot_words[0] == Low32(&g_device) && slot_words[1] == 0xCAFEF00Du, " ");
+site	src/audio/sound_sdl.cpp	1184	low32	unread	unread	move	fmt_mono	Low32	const TestDesc sdesc = MakeDesc(0x180E2, 800, Low32(fmt_mono));
+site	src/audio/sound_sdl.cpp	1194	widen_alt	int_literal	value_in_pointer	-	1	void*	void* second = BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(1));
+site	src/audio/sound_sdl.cpp	1281	low32	unread	unread	move	fmt_ring	Low32	const TestDesc rdesc = MakeDesc(0x181E0, 4000, Low32(fmt_ring));
+site	src/audio/sound_sdl.cpp	1322	low32	unread	unread	move	fmt_8	Low32	const TestDesc d8 = MakeDesc(0x180E2, 4, Low32(fmt_8));
+site	src/audio/sound_sdl.cpp	1333	low32	unread	unread	move	fmt_mono	Low32	const TestDesc dl = MakeDesc(0x180E2, 8, Low32(fmt_mono));
+site	src/audio/sound_sdl.cpp	1466	low32	func_ours	code	-	&Create	OwnCode	const std::uint32_t create = OwnCode(&Create);
 site	src/common/code_word.h	106	uintptr	uintptr	word	-	std::uintptr_t	-	#define CodeTarget(w) (reinterpret_cast<void*>(static_cast<std::uintptr_t>(w)))
 site	src/common/code_word.h	106	widen	door	word	-	w	void*	#define CodeTarget(w) (reinterpret_cast<void*>(static_cast<std::uintptr_t>(w)))
 site	src/common/code_word.h	107	uintptr	uintptr	word	-	std::uintptr_t	-	#define CodeFn(T, w) (reinterpret_cast<T>(static_cast<std::uintptr_t>(w)))
@@ -4273,10 +4273,10 @@ site	src/render/gfx_snapshot.cpp	716	narrow_call	image	image	-	&D3d_Viewport	Va	
 site	src/render/gfx_snapshot.cpp	716	narrow_call	image	image	-	&DDraw_Primary	Va	{::bof3::Img(0x7CC338), Va(&DDraw_Primary)}, {::bof3::Img(0x7CC354), Va(&D3d_Viewport)}, {::bof3::Img(0x7DED5C), Va(Gfx_PixelFormat) - 4},
 site	src/render/gfx_snapshot.cpp	716	narrow_call	image	image	-	Gfx_PixelFormat	Va	{::bof3::Img(0x7CC338), Va(&DDraw_Primary)}, {::bof3::Img(0x7CC354), Va(&D3d_Viewport)}, {::bof3::Img(0x7DED5C), Va(Gfx_PixelFormat) - 4},
 site	src/render/gfx_snapshot.cpp	723	narrow_call	image	image	-	&D3d_ShadeModeCache	Va	if (Va(&D3d_ShadeModeCache) != ::bof3::Img(0x6C3A44)) Fatal(" ");
-site	src/render/render_shim.cpp	579	low32	unread	unread	move	object	Low32	const std::uint32_t word = Low32(object);
-site	src/render/render_shim.cpp	707	low32	unread	heap	heap	s->pixels	Low32	if (with_surface) PutLong(d + kDescSurface, Low32(s->pixels));
-site	src/render/render_shim.cpp	775	low32	unread	heap	heap	self	Low32	*handle = Low32(self);
-site	src/render/render_shim.cpp	1023	low32	unread	unread	never	texture	Low32	if (logged++ < 8) bof3::Log(" ", Low32(texture));
+site	src/render/render_shim.cpp	589	low32	unread	unread	move	object	Low32	const std::uint32_t word = Low32(object);
+site	src/render/render_shim.cpp	717	low32	unread	heap	heap	s->pixels	Low32	if (with_surface) PutLong(d + kDescSurface, Low32(s->pixels));
+site	src/render/render_shim.cpp	785	low32	unread	heap	heap	self	Low32	*handle = Low32(self);
+site	src/render/render_shim.cpp	1033	low32	unread	unread	never	texture	Low32	if (logged++ < 8) bof3::Log(" ", Low32(texture));
 #count widen	28
 #count widen_files	17
 #count widen_spelling_cast_uptr	25
