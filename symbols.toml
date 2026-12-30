@@ -135490,7 +135490,7 @@ name = "Commu_ClearBuildBattles"
 ctype = "unsigned long"
 status = "evidence"
 evidence = "measured 2026-10-19 (typed-data round group SG) with tools/data_widths.py: 5 absolute operand(s) at this address in the 3,004 functions of pc_funcs.json and 0x401000..0x4020B0, every one 4-byte: mov dword ptr [0x9046b0], ebx at 0x4554a9; mov ecx, dword ptr [0x9046b0] at 0x5342d1; mov dword ptr [0x9046b0], ecx at 0x5342de and 2 more. No indexed access with this displacement and no wider store over it, so a scalar. Module names: field_e2::kTallyDword, rest_4a::kClockA."
-note = "was Commu_StageBattles (naming scan, 2026-12-30)"
+note = "was Rest4a_ClockA (naming scan, 2026-12-30)"
 
 [[data]]
 pc = 0x9046B4

@@ -2463,8 +2463,8 @@ site	src/game/area/area_75.cpp	559	global	B	Area75_ObjectB_addr	0x93c351	-	exact
 site	src/game/area/area_75.cpp	563	global	B	Area75_Phase_addr	0x93c340	-	exact	Area75_Phase	unsigned char	0
 site	src/game/area/area_75.cpp	566	global	B	Area75_EarlyPresses_addr	0x93c347	-	exact	Area75_EarlyPresses	unsigned char	0
 site	src/game/area/area_75.cpp	567	global	B	Area75_IdleFrames_addr	0x93c348	-	exact	Area75_IdleFrames	unsigned char	0
-site	src/game/area/area_75.cpp	568	global	B	Area75_Rows_addr + (AH_CALL(Rand)() & 0xF)	0x60aba0	-	exact	Area75_Rows	unsigned char	0
 site	src/game/area/area_75.cpp	568	global	B	Area75_Row_addr	0x93c349	-	exact	Area75_Row	unsigned char	0
+site	src/game/area/area_75.cpp	568	global	B	Area75_Rows_addr + (AH_CALL(Rand)() & 0xF)	0x60aba0	-	exact	Area75_Rows	unsigned char	0
 site	src/game/area/area_75.cpp	569	global	B	Area75_List_addr	0x93c352	-	exact	Area75_List	unsigned char	0
 site	src/game/area/area_75.cpp	570	global	B	Area75_ListPos_addr	0x93c353	-	exact	Area75_ListPos	unsigned char	0
 site	src/game/area/area_75.cpp	571	global	B	Area75_ListPos_addr	0x93c353	-	exact	Area75_ListPos	unsigned char	0
@@ -2904,8 +2904,8 @@ site	src/game/area/area_w1b_fuzz.cpp	156	global	Mem	FieldTail_Kind_addr	0x9039f3
 site	src/game/area/area_w1b_fuzz.cpp	159	global	Mem	AreaW0c_ChoiceAnswer_addr	0x7dee67	-	exact	AreaW0c_ChoiceAnswer	signed char	1
 site	src/game/area/area_w1b_fuzz.cpp	172	global	Mem	FieldTail_State_addr	0x9039f4	-	exact	FieldTail_State	signed char	1
 site	src/game/area/area_w1b_fuzz.cpp	174	global	Mem	FieldTail_Arg_addr	0x9039f5	-	exact	FieldTail_Arg	unsigned char	1
+site	src/game/area/area_w1b_fuzz.cpp	176	global	Mem	Effect_Objects_addr + (Mem(FieldTail_Arg_addr)[0] % 8) * 0x8	0x7e11e0	-	exact	Effect_Objects	records::EffectObject	1
 site	src/game/area/area_w1b_fuzz.cpp	176	global	Mem	FieldTail_Arg_addr	0x9039f5	-	exact	FieldTail_Arg	unsigned char	1
-site	src/game/area/area_w1b_fuzz.cpp	176	global	Mem	Effect_Objects_addr + (Mem(FieldTail_Arg_addr)[0] % 8) * 0	0x7e11e0	-	exact	Effect_Objects	records::EffectObject	1
 site	src/game/area/area_w1b_fuzz.cpp	204	global	Mem	Area42_Rank_addr	0x675a00	-	exact	Area42_Rank	unsigned char	1
 site	src/game/area/area_w1b_fuzz.cpp	205	global	Mem	FieldTail_Arg_addr	0x9039f5	-	exact	FieldTail_Arg	unsigned char	1
 site	src/game/area/area_w1b_fuzz.cpp	206	global	Mem	at::kTailTimer	0x9039f6	-	none	-	-	1
@@ -3017,7 +3017,7 @@ site	src/game/area/area_w1c_fuzz.cpp	532	global	Mem	Cond_Flags_addr + 0x70 + 2	0
 site	src/game/area/area_w1c_fuzz.cpp	574	global	B	at::kCounter3	0x90384b	-	none	-	-	1
 site	src/game/area/area_w1c_fuzz.cpp	580	global	B	at::kCounter3	0x90384b	-	none	-	-	1
 site	src/game/area/area_w1c_fuzz.cpp	584	global	B	FieldTail_State_addr	0x9039f4	-	exact	FieldTail_State	signed char	1
-site	src/game/area/area_w1c_fuzz.cpp	585	global	Mem	Area52_Rects_addr + (B(FieldTail_State_addr) != 0 ? 4u : 0	0x5fe0e8	-	exact	Area52_Rects	unsigned char	1
+site	src/game/area/area_w1c_fuzz.cpp	585	global	Mem	Area52_Rects_addr + (B(FieldTail_State_addr) != 0 ? 4u : 0u)	0x5fe0e8	-	exact	Area52_Rects	unsigned char	1
 site	src/game/area/area_w1c_fuzz.cpp	585	global	B	FieldTail_State_addr	0x9039f4	-	exact	FieldTail_State	signed char	1
 site	src/game/area/area_w1c_fuzz.cpp	604	global	B	FieldTail_State_addr	0x9039f4	-	exact	FieldTail_State	signed char	1
 site	src/game/area/area_w1c_fuzz.cpp	608	global	Mem	at::kTailTimer	0x9039f6	-	none	-	-	1
@@ -3151,7 +3151,7 @@ site	src/game/area/area_w1f_fuzz.cpp	418	global	B	FieldTail_State_addr	0x9039f4	
 site	src/game/area/area_w1f_fuzz.cpp	419	global	B	at::kCounter0	0x903848	-	none	-	-	1
 site	src/game/area/area_w1f_fuzz.cpp	420	global	SetPointer	Field_ActiveMember_addr	0x9035a4	-	exact	Field_ActiveMember	unsigned char *	1
 site	src/game/area/area_w1f_fuzz.cpp	421	global	SetPointer	MoveScript_Object_addr	0x929e80	-	exact	MoveScript_Object	unsigned char *	1
-site	src/game/area/area_w1f_fuzz.cpp	423	global	Mem	h & 0x100 ? Area75_PlayerCounter_addr : AreaW1f_PartnerCoun	0x93c34a	-	exact	Area75_PlayerCounter	unsigned short	1
+site	src/game/area/area_w1f_fuzz.cpp	423	global	Mem	h & 0x100 ? Area75_PlayerCounter_addr : Area75_PartnerCounte	0x93c34a	-	exact	Area75_PlayerCounter	unsigned short	1
 site	src/game/area/area_w1f_fuzz.cpp	424	global	B	Input_Pressed_addr	0x7e1bec	-	exact	Input_Pressed	unsigned short	1
 site	src/game/area/area_w1f_fuzz.cpp	425	global	Mem	Transition_Busy_addr	0x66c810	-	exact	Transition_Busy	unsigned short	1
 site	src/game/area/area_w1f_fuzz.cpp	432	global	B	AreaW0c_ChoiceAnswer_addr	0x7dee67	-	exact	AreaW0c_ChoiceAnswer	signed char	1
@@ -3161,8 +3161,8 @@ site	src/game/area/area_w1f_fuzz.cpp	485	global	B	AreaW1f_FlagByte9C_addr	0x9040
 site	src/game/area/area_w1f_fuzz.cpp	489	global	B	Party_Members_addr + 0x89	0x802dc9	-	inside	Party_Members+0x89	records::PartyMember	1
 site	src/game/area/area_w1f_fuzz.cpp	491	global	B	Party_Members_addr + 0x8	0x802d48	-	inside	Party_Members+0x8	records::PartyMember	1
 site	src/game/area/area_w1f_fuzz.cpp	491	global	B	Party_Members_addr + 0x8	0x802d48	-	inside	Party_Members+0x8	records::PartyMember	1
-site	src/game/area/area_w1f_fuzz.cpp	508	global	Mem	swap ? Area75_PlayerCounter_addr : AreaW1f_PartnerCounter_a	0x93c34a	-	exact	Area75_PlayerCounter	unsigned short	1
-site	src/game/area/area_w1f_fuzz.cpp	509	global	Mem	swap ? Area75_PartnerCounter_addr : AreaW1f_PlayerCounter_a	0x93c34c	-	exact	Area75_PartnerCounter	unsigned short	1
+site	src/game/area/area_w1f_fuzz.cpp	508	global	Mem	swap ? Area75_PlayerCounter_addr : Area75_PartnerCounter_add	0x93c34a	-	exact	Area75_PlayerCounter	unsigned short	1
+site	src/game/area/area_w1f_fuzz.cpp	509	global	Mem	swap ? Area75_PartnerCounter_addr : Area75_PlayerCounter_add	0x93c34c	-	exact	Area75_PartnerCounter	unsigned short	1
 site	src/game/area/area_w1f_fuzz.cpp	523	global	B	FieldTail_State_addr	0x9039f4	-	exact	FieldTail_State	signed char	1
 site	src/game/area/area_w1f_fuzz.cpp	527	global	Mem	Transition_Busy_addr	0x66c810	-	exact	Transition_Busy	unsigned short	1
 site	src/game/area/area_w1f_fuzz.cpp	529	global	B	at::kCounter0	0x903848	-	none	-	-	1
@@ -3177,8 +3177,8 @@ site	src/game/area/area_w1f_fuzz.cpp	550	global	B	Area75_Row_addr	0x93c349	-	exa
 site	src/game/area/area_w1f_fuzz.cpp	554	global	Mem	Area75_MoveFrames_addr	0x93c344	-	exact	Area75_MoveFrames	unsigned short	1
 site	src/game/area/area_w1f_fuzz.cpp	565	global	B	at::kCounter0	0x903848	-	none	-	-	1
 site	src/game/area/area_w1f_fuzz.cpp	572	global	B	Area75_Move_addr	0x93c343	-	exact	Area75_Move	unsigned char	1
-site	src/game/area/area_w1f_fuzz.cpp	574	global	B	Area75_Lists_addr + 4 + B(Area75_List_addr) * 8u	0x60ab88	-	exact	Area75_Lists	unsigned long	1
 site	src/game/area/area_w1f_fuzz.cpp	574	global	B	Area75_List_addr	0x93c352	-	exact	Area75_List	unsigned char	1
+site	src/game/area/area_w1f_fuzz.cpp	574	global	B	Area75_Lists_addr + 4 + B(Area75_List_addr) * 8u	0x60ab88	-	exact	Area75_Lists	unsigned long	1
 site	src/game/area/area_w1f_fuzz.cpp	575	global	B	Area75_ListPos_addr	0x93c353	-	exact	Area75_ListPos	unsigned char	1
 site	src/game/area/area_w1f_fuzz.cpp	579	global	B	Area75_Move_addr	0x93c343	-	exact	Area75_Move	unsigned char	1
 site	src/game/area/area_w1f_fuzz.cpp	580	global	Mem	Area75_MoveFrames_addr	0x93c344	-	exact	Area75_MoveFrames	unsigned short	1
@@ -8592,11 +8592,11 @@ site	src/game/community/commu_sim.cpp	440	global	-	at::kPriceTiersEnd	0x652958	-
 site	src/game/community/commu_sim.cpp	443	global	At	at::kPriceTiers	0x652928	-	none	-	-	0
 site	src/game/community/commu_sim.cpp	448	global	At	at::kPriceTiers	0x652928	-	none	-	-	0
 site	src/game/community/commu_sim.cpp	486	record	SetUL	bl + 4	-	via=Bld	-	-	-	0
+site	src/game/community/commu_sim.cpp	489	global	UL	at::kCulture	0x9046cc	-	exact	Commu_Culture	unsigned char	0
 site	src/game/community/commu_sim.cpp	489	global	At	at::kKindBCaps	0x652958	-	none	-	-	0
-site	src/game/community/commu_sim.cpp	489	global	UL	at::kLevelLit	0x9046cc	-	exact	Commu_Culture	unsigned char	0
 site	src/game/community/commu_sim.cpp	497	record	UL	bl + 4	-	via=Bld	-	-	-	0
+site	src/game/community/commu_sim.cpp	501	global	UL	at::kCulture	0x9046cc	-	exact	Commu_Culture	unsigned char	0
 site	src/game/community/commu_sim.cpp	501	global	At	at::kKindBCaps	0x652958	-	none	-	-	0
-site	src/game/community/commu_sim.cpp	501	global	UL	at::kLevelLit	0x9046cc	-	exact	Commu_Culture	unsigned char	0
 site	src/game/community/commu_sim.cpp	503	record	SetUL	bl + 4	-	via=Bld	-	-	-	0
 site	src/game/community/commu_sim.cpp	505	global	At	at::kEvents	0x904ca0	-	none	-	-	0
 site	src/game/community/commu_sim.cpp	508	global	At	at::kEvents	0x904ca0	-	none	-	-	0
@@ -8680,8 +8680,8 @@ site	src/game/community/rest_4a_fuzz.cpp	322	global	Mem	Game_BattleCount_addr	0x
 site	src/game/community/rest_4a_fuzz.cpp	334	record	SetUL	r + 4	-	via=Rec	-	-	-	1
 site	src/game/community/rest_4a_fuzz.cpp	342	record	SetUL	bl + 4	-	via=Bld	-	-	-	1
 site	src/game/community/rest_4a_fuzz.cpp	355	global	Mem	Commu_Food_addr	0x9046ca	-	exact	Commu_Food	signed char	1
-site	src/game/community/rest_4a_fuzz.cpp	356	global	Mem	at::kLevelLit	0x9046cc	-	exact	Commu_Culture	unsigned char	1
-site	src/game/community/rest_4a_fuzz.cpp	357	global	Mem	at::kLevelDark	0x9046cb	-	exact	Commu_JobsUnlocked	unsigned char	1
+site	src/game/community/rest_4a_fuzz.cpp	356	global	Mem	at::kCulture	0x9046cc	-	exact	Commu_Culture	unsigned char	1
+site	src/game/community/rest_4a_fuzz.cpp	357	global	Mem	at::kJobs	0x9046cb	-	exact	Commu_JobsUnlocked	unsigned char	1
 site	src/game/community/rest_4a_fuzz.cpp	358	global	Mem	at::kEventCount	0x937f80	-	exact	Commu_EventCount	unsigned char	1
 site	src/game/community/rest_4a_fuzz.cpp	359	global	Mem	Commu_LostCount_addr	0x9039a0	-	exact	Commu_LostCount	unsigned char	1
 site	src/game/community/rest_4a_fuzz.cpp	360	global	Mem	at::kSpawnCount	0x904a90	-	exact	Commu_BornCount	unsigned char	1
@@ -8934,8 +8934,8 @@ site	src/game/community/rest_4e_fuzz.cpp	349	global	B	Rest4b_BoardStep_addr	0x93
 site	src/game/community/rest_4e_fuzz.cpp	350	global	B	Rest4b_BoardState_addr	0x939a3e	-	exact	Rest4b_BoardState	unsigned char	1
 site	src/game/community/rest_4e_fuzz.cpp	356	global	B	CharacterRecords_addr + 0xA4 * i + 0xB	0x903a70	-	exact	CharacterRecords	records::CharRecord	1
 site	src/game/community/rest_4e_fuzz.cpp	361	global	B	FieldTail_Arg_addr	0x9039f5	-	exact	FieldTail_Arg	unsigned char	1
-site	src/game/community/rest_4e_fuzz.cpp	363	global	B	FieldTail_Arg_addr	0x9039f5	-	exact	FieldTail_Arg	unsigned char	1
 site	src/game/community/rest_4e_fuzz.cpp	363	global	Mem	Community_Records_addr + 8 * B(FieldTail_Arg_addr)	0x9046d0	-	exact	Community_Records	records::CommunityRecord	1
+site	src/game/community/rest_4e_fuzz.cpp	363	global	B	FieldTail_Arg_addr	0x9039f5	-	exact	FieldTail_Arg	unsigned char	1
 site	src/game/community/rest_4e_fuzz.cpp	367	global	B	kTrackCounts	0x9048ab	-	inside	Community_Records+0x1db	records::CommunityRecord	1
 site	src/game/community/rest_4e_fuzz.cpp	368	global	B	kTrackCounts	0x9048ab	-	inside	Community_Records+0x1db	records::CommunityRecord	1
 site	src/game/community/rest_4e_fuzz.cpp	369	global	Mem	CommuMusic_Track_addr	0x675fd2	-	exact	CommuMusic_Track	short	1
@@ -8987,8 +8987,8 @@ site	src/game/community/rest_4e_fuzz.cpp	460	global	B	b % 3 == 0 ? Commu_LostCou
 site	src/game/community/rest_4e_fuzz.cpp	462	global	B	kListAEntries	0x9039c0	-	none	-	-	1
 site	src/game/community/rest_4e_fuzz.cpp	464	global	B	Config_WindowColour_addr	0x903a5a	-	exact	Config_WindowColour	signed char	1
 site	src/game/community/rest_4e_fuzz.cpp	466	global	Mem	CommuMusic_Track_addr	0x675fd2	-	exact	CommuMusic_Track	short	1
+site	src/game/community/rest_4e_fuzz.cpp	467	global	B	Community_Records_addr + 8 * B(FieldTail_Arg_addr) + 2 + (b 	0x9046d0	-	exact	Community_Records	records::CommunityRecord	1
 site	src/game/community/rest_4e_fuzz.cpp	467	global	B	FieldTail_Arg_addr	0x9039f5	-	exact	FieldTail_Arg	unsigned char	1
-site	src/game/community/rest_4e_fuzz.cpp	467	global	B	Community_Records_addr + 8 * B(FieldTail_Arg_addr) + 2 + (	0x9046d0	-	exact	Community_Records	records::CommunityRecord	1
 site	src/game/community/rest_4e_fuzz.cpp	468	global	B	CommuList_Page_addr	0x675fdb	-	exact	CommuList_Page	signed char	1
 site	src/game/community/rest_4e_fuzz.cpp	468	global	B	CommuMusic_SavedTrack_addr	0x675fd0	-	exact	CommuMusic_SavedTrack	unsigned char	1
 site	src/game/community/rest_4e_fuzz.cpp	469	global	B	Rest4c_Count_addr	0x675f8c	-	exact	Rest4c_Count	signed char	1
@@ -9821,7 +9821,7 @@ site	src/game/effect/effect_1a_fuzz.cpp	401	record	SetWord	s + 0x3E	-	base=Sprit
 site	src/game/effect/effect_1a_fuzz.cpp	404	global	Mem	Effect_Objects_addr + 0x280 + 0x10	0x7e1470	-	inside	Effect_Objects+0x290	records::EffectObject	1
 site	src/game/effect/effect_1a_fuzz.cpp	408	record	SetLong	s + 0x10	-	base=Sprite_Current	-	-	-	1
 site	src/game/effect/effect_1a_fuzz.cpp	409	global	Mem	FishingPanel_Object_addr	0x939a1c	-	exact	FishingPanel_Object	unsigned char	1
-site	src/game/effect/effect_1a_fuzz.cpp	409	global	Mem	Sprite_Objects_addr + Mem(FishingPanel_Object_addr)[0] * at	0x7dee80	-	exact	Sprite_Objects	records::SpriteObject	1
+site	src/game/effect/effect_1a_fuzz.cpp	409	global	Mem	Sprite_Objects_addr + Mem(FishingPanel_Object_addr)[0] * at:	0x7dee80	-	exact	Sprite_Objects	records::SpriteObject	1
 site	src/game/effect/effect_1a_fuzz.cpp	410	record	SetWord	s + 0x30	-	base=Sprite_Current	-	-	-	1
 site	src/game/effect/effect_1a_fuzz.cpp	412	record	Word	s + 0x30	-	base=Sprite_Current	-	-	-	1
 site	src/game/effect/effect_1a_fuzz.cpp	418	record	SetWord	s + 0x2E	-	base=Sprite_Current	-	-	-	1
@@ -15777,8 +15777,8 @@ site	src/game/field/field_event_fuzz.cpp	658	global	At	Cond_Flags_addr + 0xd2	0x
 site	src/game/field/field_event_fuzz.cpp	671	global	At	CharacterRecords_addr	0x903a70	-	exact	CharacterRecords	records::CharRecord	1
 site	src/game/field/field_event_fuzz.cpp	689	global	At	EventLeader_PendingFlag_addr	0x904ef0	-	exact	EventLeader_PendingFlag	unsigned char	1
 site	src/game/field/field_event_fuzz.cpp	692	global	At	PartySet_Current_addr	0x90412c	-	exact	PartySet_Current	unsigned char	1
-site	src/game/field/field_event_fuzz.cpp	693	global	At	PartySet_Current_addr	0x90412c	-	exact	PartySet_Current	unsigned char	1
 site	src/game/field/field_event_fuzz.cpp	693	global	At	MoveScript_EffectArg_addr + 0xc	0x669750	-	inside	MoveScript_EffectArg+0xc	signed char	1
+site	src/game/field/field_event_fuzz.cpp	693	global	At	PartySet_Current_addr	0x90412c	-	exact	PartySet_Current	unsigned char	1
 site	src/game/field/field_event_fuzz.cpp	709	record	SetLong	cur + 0x4C	-	base=Sprite_Current	-	-	-	1
 site	src/game/field/field_event_fuzz.cpp	726	global	At	MoveScript_EffectArg_addr + 0xc	0x669750	-	inside	MoveScript_EffectArg+0xc	signed char	1
 site	src/game/field/field_event_fuzz.cpp	727	global	At	PartySet_Current_addr	0x90412c	-	exact	PartySet_Current	unsigned char	1
@@ -16936,8 +16936,8 @@ site	src/game/field/rest_2d_fuzz.cpp	449	global	B	AreaW3f_AnswerMarkD1_addr	0x93
 site	src/game/field/rest_2d_fuzz.cpp	450	global	B	Rest2d_Answer_addr	0x9398d2	-	exact	Rest2d_Answer	unsigned char	1
 site	src/game/field/rest_2d_fuzz.cpp	451	global	B	Rest2d_Cursor_addr	0x9398ce	-	exact	Rest2d_Cursor	unsigned char	1
 site	src/game/field/rest_2d_fuzz.cpp	452	global	B	FieldTail_Arg_addr	0x9039f5	-	exact	FieldTail_Arg	unsigned char	1
-site	src/game/field/rest_2d_fuzz.cpp	453	global	B	FieldTail_Arg_addr	0x9039f5	-	exact	FieldTail_Arg	unsigned char	1
 site	src/game/field/rest_2d_fuzz.cpp	453	global	Mem	CharacterRecords_addr + ((v >> 2) % 8) * at::kRecordStride	0x903a70	-	exact	CharacterRecords	records::CharRecord	1
+site	src/game/field/rest_2d_fuzz.cpp	453	global	B	FieldTail_Arg_addr	0x9039f5	-	exact	FieldTail_Arg	unsigned char	1
 site	src/game/field/rest_2d_fuzz.cpp	456	global	B	at::kMenuTimer	0x929f04	-	none	-	-	1
 site	src/game/field/rest_2d_fuzz.cpp	457	global	B	BattleActorCopies_ItemActor_addr	0x929f06	-	exact	BattleActorCopies_ItemActor	signed char	1
 site	src/game/field/rest_2d_fuzz.cpp	458	global	B	Rest2d_ItemsCategory_addr	0x6bdfa0	-	exact	Rest2d_ItemsCategory	signed char	1
@@ -17383,6 +17383,14 @@ site	src/game/magic/accession_spark.cpp	207	record	SetSW	2	0x903852	base=kS	-	-	
 site	src/game/magic/accession_spark.cpp	237	record	SB	0xA	0x90385a	base=kS	-	-	-	0
 site	src/game/magic/accession_spark.cpp	238	record	SB	0xA	0x90385a	base=kS	-	-	-	0
 site	src/game/magic/accession_spark.cpp	239	record	SB	0xA	0x90385a	base=kS	-	-	-	0
+site	src/game/magic/aura.cpp	32	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
+site	src/game/magic/aura.cpp	34	global	Mem	at::kActor	0x904b34	-	none	-	-	0
+site	src/game/magic/aura.cpp	40	global	Mem	BattleTask_Slots_addr + slot * at::kTaskStride	0x93a000	-	exact	BattleTask_Slots	records::BattleTask	0
+site	src/game/magic/aura.cpp	46	global	Mem	Party_Members_addr + actor * at::kPartyStride	0x802d40	-	exact	Party_Members	records::PartyMember	0
+site	src/game/magic/aura.cpp	47	global	Mem	Battle_Enemies_addr + static_cast<std::uint32_t>(static_cast	0x93b960	-	exact	Battle_Enemies	records::BattleEnemy	0
+site	src/game/magic/aura.cpp	84	record	Long	src + k	-	via=ActorRecord	-	-	-	0
+site	src/game/magic/aura.cpp	84	record	SetLong	t + k	-	via=TaskSlot	-	-	-	0
+site	src/game/magic/aura.cpp	139	global	Mem	at::kFlags	0x904aa8	-	none	-	-	0
 site	src/game/magic/aura_breath_dome.cpp	45	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
 site	src/game/magic/aura_breath_dome.cpp	47	global	Mem	at::kActor	0x904b34	-	none	-	-	0
 site	src/game/magic/aura_breath_dome.cpp	49	global	Mem	kS	0x903850	-	exact	SharedScratch	records::SharedScratch	0
@@ -18189,6 +18197,21 @@ site	src/game/magic/cure_mote.cpp	452	record	SB	8	0x903858	base=kS	-	-	-	0
 site	src/game/magic/cure_mote.cpp	453	record	SB	0xA	0x90385a	base=kS	-	-	-	0
 site	src/game/magic/cure_mote.cpp	454	record	SB	0xC	0x90385c	base=kS	-	-	-	0
 site	src/game/magic/cure_mote.cpp	455	record	SB	0xE	0x90385e	base=kS	-	-	-	0
+site	src/game/magic/disembowel.cpp	47	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
+site	src/game/magic/disembowel.cpp	49	global	Mem	at::kTarget	0x904b44	-	none	-	-	0
+site	src/game/magic/disembowel.cpp	51	global	Mem	at::kActor	0x904b34	-	none	-	-	0
+site	src/game/magic/disembowel.cpp	53	global	Pointer	BattleOdds_ActorObject_addr	0x904b4c	-	exact	BattleOdds_ActorObject	unsigned long	0
+site	src/game/magic/disembowel.cpp	63	global	Mem	BattleTask_Slots_addr + slot * at::kTaskStride	0x93a000	-	exact	BattleTask_Slots	records::BattleTask	0
+site	src/game/magic/disembowel.cpp	68	global	Mem	Party_Members_addr + actor * at::kPartyStride	0x802d40	-	exact	Party_Members	records::PartyMember	0
+site	src/game/magic/disembowel.cpp	69	global	Mem	Battle_Enemies_addr + (static_cast<std::uint32_t>(actor) - 3	0x93b960	-	exact	Battle_Enemies	records::BattleEnemy	0
+site	src/game/magic/disembowel.cpp	87	record	Long	from + k	-	via=ActorRecord	-	-	-	0
+site	src/game/magic/disembowel.cpp	87	record	SetLong	to + k	-	via=TaskSlot	-	-	-	0
+site	src/game/magic/disembowel.cpp	365	global	Mem	BattleE2_AnimSet_addr	0x9039d8	-	exact	BattleE2_AnimSet	unsigned long	0
+site	src/game/magic/disembowel.cpp	371	global	Mem	BattleE2_AnimSet_addr	0x9039d8	-	exact	BattleE2_AnimSet	unsigned long	0
+site	src/game/magic/disembowel.cpp	397	global	Mem	DisembowelSlash_Animations_addr	0x65a6dc	-	exact	DisembowelSlash_Animations	unsigned char	0
+site	src/game/magic/disembowel.cpp	429	global	Mem	kShade	0x903852	-	inside	SharedScratch+0x2	records::SharedScratch	0
+site	src/game/magic/disembowel.cpp	431	global	Mem	kShade	0x903852	-	inside	SharedScratch+0x2	records::SharedScratch	0
+site	src/game/magic/disembowel.cpp	432	global	Mem	kShade	0x903852	-	inside	SharedScratch+0x2	records::SharedScratch	0
 site	src/game/magic/doom_breath_orb.cpp	43	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
 site	src/game/magic/doom_breath_orb.cpp	45	global	Mem	at::kTarget	0x904b44	-	none	-	-	0
 site	src/game/magic/doom_breath_orb.cpp	47	global	Mem	kS	0x903850	-	exact	SharedScratch	records::SharedScratch	0
@@ -18230,6 +18253,13 @@ site	src/game/magic/doom_breath_orb.cpp	488	record	SB	4	0x903854	base=kS	-	-	-	0
 site	src/game/magic/doom_breath_orb.cpp	491	record	SB	4	0x903854	base=kS	-	-	-	0
 site	src/game/magic/doom_breath_orb.cpp	495	record	SB	4	0x903854	base=kS	-	-	-	0
 site	src/game/magic/doom_breath_orb.cpp	498	record	SB	4	0x903854	base=kS	-	-	-	0
+site	src/game/magic/double_blow.cpp	32	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
+site	src/game/magic/double_blow.cpp	34	global	Mem	at::kActor	0x904b34	-	none	-	-	0
+site	src/game/magic/double_blow.cpp	40	global	Mem	BattleTask_Slots_addr + slot * at::kTaskStride	0x93a000	-	exact	BattleTask_Slots	records::BattleTask	0
+site	src/game/magic/double_blow.cpp	46	global	Mem	Party_Members_addr + actor * at::kPartyStride	0x802d40	-	exact	Party_Members	records::PartyMember	0
+site	src/game/magic/double_blow.cpp	47	global	Mem	Battle_Enemies_addr + static_cast<std::uint32_t>(static_cast	0x93b960	-	exact	Battle_Enemies	records::BattleEnemy	0
+site	src/game/magic/double_blow.cpp	90	record	Long	src + k	-	via=ActorRecord	-	-	-	0
+site	src/game/magic/double_blow.cpp	90	record	SetLong	t + k	-	via=TaskSlot	-	-	-	0
 site	src/game/magic/drain_orb_a.cpp	45	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
 site	src/game/magic/drain_orb_a.cpp	47	global	Mem	BattleTask_Slots_addr + k * at::kTaskStride	0x93a000	-	exact	BattleTask_Slots	records::BattleTask	0
 site	src/game/magic/drain_orb_a.cpp	62	global	Mem	kDs	0x903850	-	exact	SharedScratch	records::SharedScratch	0
@@ -18367,7 +18397,7 @@ site	src/game/magic/enlighten_rays.cpp	50	global	Mem	kS	0x903850	-	exact	SharedS
 site	src/game/magic/enlighten_rays.cpp	72	global	Mem	BattleTask_Slots_addr + slot * at::kTaskStride	0x93a000	-	exact	BattleTask_Slots	records::BattleTask	0
 site	src/game/magic/enlighten_rays.cpp	76	global	Mem	Party_Members_addr + i * at::kPartyStride	0x802d40	-	exact	Party_Members	records::PartyMember	0
 site	src/game/magic/enlighten_rays.cpp	273	global	Mem	DragonForm_Current_addr	0x904b89	-	exact	DragonForm_Current	unsigned char	0
-site	src/game/magic/enlighten_rays.cpp	273	global	Mem	Enlighten_AnchorIndexB_addr + Mem(DragonForm_Current_addr)[0]	0x65a810	-	exact	Enlighten_AnchorIndexB	unsigned char	0
+site	src/game/magic/enlighten_rays.cpp	273	global	Mem	Enlighten_AnchorIndexB_addr + Mem(DragonForm_Current_addr)[0	0x65a810	-	exact	Enlighten_AnchorIndexB	unsigned char	0
 site	src/game/magic/enlighten_rays.cpp	281	record	Mem	table + ((facing >> 1) + index * 2) * 4	-	-	-	-	-	0
 site	src/game/magic/enlighten_rays.cpp	285	record	Mem	table + 2 + ((t[8] >> 1) + index * 2) * 4	-	-	-	-	-	0
 site	src/game/magic/enlighten_rays.cpp	299	record	SetSW	0	0x903850	base=kS	-	-	-	0
@@ -18513,6 +18543,124 @@ site	src/game/magic/eye_beam.cpp	476	global	Mem	EyeBeam_SparkCurrent_addr	0x6a90
 site	src/game/magic/eye_beam.cpp	494	record	SetLong	p + 8	-	base=Gfx_PacketNext	-	-	-	0
 site	src/game/magic/eye_beam.cpp	495	record	Long	centre + 4	-	-	-	-	-	0
 site	src/game/magic/eye_beam.cpp	495	record	SetLong	p + 0xC	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/magic/fire_whip.cpp	42	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
+site	src/game/magic/fire_whip.cpp	44	global	Mem	at::kTarget	0x904b44	-	none	-	-	0
+site	src/game/magic/fire_whip.cpp	46	global	Mem	BattleTask_Slots_addr + slot * at::kTaskStride	0x93a000	-	exact	BattleTask_Slots	records::BattleTask	0
+site	src/game/magic/fire_whip.cpp	50	global	Mem	Prim_VertexScratch_addr + k	0x9037a0	-	exact	Prim_VertexScratch	records::SVector	0
+site	src/game/magic/fire_whip.cpp	52	global	Mem	Prim_VertexScratch_addr + k	0x9037a0	-	exact	Prim_VertexScratch	records::SVector	0
+site	src/game/magic/fire_whip.cpp	54	global	Mem	Prim_VertexScratch_addr + k	0x9037a0	-	exact	Prim_VertexScratch	records::SVector	0
+site	src/game/magic/fire_whip.cpp	56	global	Mem	kS	0x903850	-	exact	SharedScratch	records::SharedScratch	0
+site	src/game/magic/fire_whip.cpp	237	record	SetL	child + 0x80	-	via=TaskSlot	-	-	-	0
+site	src/game/magic/fire_whip.cpp	267	global	Mem	at::kFlags	0x904aa8	-	none	-	-	0
+site	src/game/magic/fire_whip.cpp	267	global	Mem	at::kFlags	0x904aa8	-	none	-	-	0
+site	src/game/magic/fire_whip.cpp	454	record	SetL	child + 0x80	-	via=TaskSlot	-	-	-	0
+site	src/game/magic/fire_whip.cpp	470	record	SetL	child + 0x80	-	via=TaskSlot	-	-	-	0
+site	src/game/magic/fire_whip.cpp	489	record	SetL	s + 0x10	-	via=Sc	-	-	-	0
+site	src/game/magic/fire_whip.cpp	490	record	SetL	Sc() + 0xC	-	via=Sc	-	-	-	0
+site	src/game/magic/fire_whip.cpp	500	record	SetL	Sc() + 0xC	-	via=Sc	-	-	-	0
+site	src/game/magic/fire_whip.cpp	501	record	SetL	Sc() + 0x10	-	via=Sc	-	-	-	0
+site	src/game/magic/fire_whip.cpp	505	record	SetL	s + 0xC	-	via=Sc	-	-	-	0
+site	src/game/magic/fire_whip.cpp	506	record	SetL	Sc() + 0x10	-	via=Sc	-	-	-	0
+site	src/game/magic/fire_whip.cpp	510	record	SetL	s + 0x10	-	via=Sc	-	-	-	0
+site	src/game/magic/fire_whip.cpp	511	record	SetL	Sc() + 0xC	-	via=Sc	-	-	-	0
+site	src/game/magic/fire_whip.cpp	609	record	SetL	Sc() + 0xC	-	via=Sc	-	-	-	0
+site	src/game/magic/fire_whip.cpp	610	record	SetL	Sc() + 0x10	-	via=Sc	-	-	-	0
+site	src/game/magic/fire_whip.cpp	614	record	SetL	s + 0xC	-	via=Sc	-	-	-	0
+site	src/game/magic/fire_whip.cpp	615	record	SetL	Sc() + 0x10	-	via=Sc	-	-	-	0
+site	src/game/magic/fire_whip.cpp	643	record	SetL	s + 0xC	-	via=Sc	-	-	-	0
+site	src/game/magic/fire_whip.cpp	652	global	Mem	kS	0x903850	-	exact	SharedScratch	records::SharedScratch	0
+site	src/game/magic/fire_whip.cpp	655	record	SB	0	0x903850	base=kS	-	-	-	0
+site	src/game/magic/fire_whip.cpp	656	record	SB	0	0x903850	base=kS	-	-	-	0
+site	src/game/magic/fire_whip.cpp	659	record	SB	0	0x903850	base=kS	-	-	-	0
+site	src/game/magic/fire_whip.cpp	660	record	SB	0	0x903850	base=kS	-	-	-	0
+site	src/game/magic/fire_whip.cpp	666	global	Mem	kS	0x903850	-	exact	SharedScratch	records::SharedScratch	0
+site	src/game/magic/fire_whip.cpp	670	global	Mem	kS	0x903850	-	exact	SharedScratch	records::SharedScratch	0
+site	src/game/magic/fire_whip.cpp	673	record	SB	2	0x903852	base=kS	-	-	-	0
+site	src/game/magic/fire_whip.cpp	674	record	SB	2	0x903852	base=kS	-	-	-	0
+site	src/game/magic/fire_whip.cpp	688	record	SetL	Sc() + 0xC	-	via=Sc	-	-	-	0
+site	src/game/magic/fire_whip.cpp	689	record	SetL	Sc() + 0x10	-	via=Sc	-	-	-	0
+site	src/game/magic/fire_whip.cpp	693	record	SetL	s + 0xC	-	via=Sc	-	-	-	0
+site	src/game/magic/fire_whip.cpp	694	record	SetL	Sc() + 0x10	-	via=Sc	-	-	-	0
+site	src/game/magic/fire_whip.cpp	722	record	SetL	s + 0xC	-	via=Sc	-	-	-	0
+site	src/game/magic/fire_whip.cpp	730	global	Mem	kS	0x903850	-	exact	SharedScratch	records::SharedScratch	0
+site	src/game/magic/fire_whip.cpp	733	record	SB	0	0x903850	base=kS	-	-	-	0
+site	src/game/magic/fire_whip.cpp	734	record	SB	0	0x903850	base=kS	-	-	-	0
+site	src/game/magic/fire_whip.cpp	737	record	SB	0	0x903850	base=kS	-	-	-	0
+site	src/game/magic/fire_whip.cpp	738	record	SB	0	0x903850	base=kS	-	-	-	0
+site	src/game/magic/fire_whip.cpp	741	global	Mem	kS	0x903850	-	exact	SharedScratch	records::SharedScratch	0
+site	src/game/magic/fire_whip.cpp	743	record	SB	2	0x903852	base=kS	-	-	-	0
+site	src/game/magic/fire_whip.cpp	744	record	SB	2	0x903852	base=kS	-	-	-	0
+site	src/game/magic/fire_whip.cpp	759	record	SetL	Sc() + 0xC	-	via=Sc	-	-	-	0
+site	src/game/magic/fire_whip.cpp	760	record	SetL	Sc() + 0x10	-	via=Sc	-	-	-	0
+site	src/game/magic/fire_whip.cpp	765	record	SetL	s + 0xC	-	via=Sc	-	-	-	0
+site	src/game/magic/fire_whip.cpp	766	record	SetL	Sc() + 0x10	-	via=Sc	-	-	-	0
+site	src/game/magic/fire_whip.cpp	792	record	SetL	s + 0xC	-	via=Sc	-	-	-	0
+site	src/game/magic/fire_whip.cpp	801	record	SetL	s + 0xC	-	via=Sc	-	-	-	0
+site	src/game/magic/fire_whip.cpp	810	global	Mem	kS	0x903850	-	exact	SharedScratch	records::SharedScratch	0
+site	src/game/magic/fire_whip.cpp	812	record	SB	2	0x903852	base=kS	-	-	-	0
+site	src/game/magic/fire_whip.cpp	813	record	SB	2	0x903852	base=kS	-	-	-	0
+site	src/game/magic/fire_whip.cpp	814	record	SB	2	0x903852	base=kS	-	-	-	0
+site	src/game/magic/fire_whip.cpp	815	record	SB	2	0x903852	base=kS	-	-	-	0
+site	src/game/magic/fire_whip.cpp	816	record	SB	2	0x903852	base=kS	-	-	-	0
+site	src/game/magic/fire_whip.cpp	833	global	Mem	BattleE2_AnimSet_addr	0x9039d8	-	exact	BattleE2_AnimSet	unsigned long	0
+site	src/game/magic/fire_whip.cpp	837	global	Mem	BattleE2_AnimSet_addr	0x9039d8	-	exact	BattleE2_AnimSet	unsigned long	0
+site	src/game/magic/fire_whip.cpp	920	record	SetL	s + 0xC	-	via=Sc	-	-	-	0
+site	src/game/magic/fire_whip.cpp	921	record	SetL	Sc() + 0x10	-	via=Sc	-	-	-	0
+site	src/game/magic/fireblast.cpp	67	global	Mem	kScratch	0x903850	-	exact	SharedScratch	records::SharedScratch	0
+site	src/game/magic/fireblast.cpp	71	global	Mem	BattleTask_Slots_addr + index * at::kTaskStride	0x93a000	-	exact	BattleTask_Slots	records::BattleTask	0
+site	src/game/magic/fireblast.cpp	73	global	Mem	kPoolB	0x693018	-	exact	Fireblast_Motes	-	0
+site	src/game/magic/fireblast.cpp	75	global	Mem	Battle_Enemies_addr + i * at::kEnemyStride	0x93b960	-	exact	Battle_Enemies	records::BattleEnemy	0
+site	src/game/magic/fireblast.cpp	77	global	Mem	Party_Members_addr + i * at::kPartyStride	0x802d40	-	exact	Party_Members	records::PartyMember	0
+site	src/game/magic/fireblast.cpp	79	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
+site	src/game/magic/fireblast.cpp	89	record	Mem	table + 4 * index	-	param	-	-	-	0
+site	src/game/magic/fireblast.cpp	126	record	SetWord	p + 0x16	-	param	-	-	-	0
+site	src/game/magic/fireblast.cpp	127	record	SetWord	p + 0x2A	-	param	-	-	-	0
+site	src/game/magic/fireblast.cpp	155	global	Mem	kScratch	0x903850	-	exact	SharedScratch	records::SharedScratch	0
+site	src/game/magic/fireblast.cpp	157	global	Mem	Prim_VertexScratch_addr + off	0x9037a0	-	exact	Prim_VertexScratch	records::SVector	0
+site	src/game/magic/fireblast.cpp	186	global	Mem	Party_Members_addr + i * at::kPartyStride	0x802d40	-	exact	Party_Members	records::PartyMember	0
+site	src/game/magic/fireblast.cpp	188	global	Mem	Battle_Enemies_addr + i * at::kEnemyStride	0x93b960	-	exact	Battle_Enemies	records::BattleEnemy	0
+site	src/game/magic/fireblast.cpp	191	record	L	table + 4 * index	-	-	-	-	-	0
+site	src/game/magic/fireblast.cpp	213	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
+site	src/game/magic/fireblast.cpp	215	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
+site	src/game/magic/fireblast.cpp	227	global	Mem	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
+site	src/game/magic/fireblast.cpp	234	global	Mem	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
+site	src/game/magic/fireblast.cpp	236	global	Mem	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
+site	src/game/magic/fireblast.cpp	257	global	Mem	at::kTarget	0x904b44	-	none	-	-	0
+site	src/game/magic/fireblast.cpp	273	global	Mem	Gfx_ClutStrip_addr + 0x3400	0x812980	-	inside	Gfx_ClutStrip+0x3400	unsigned short	0
+site	src/game/magic/fireblast.cpp	274	record	Mem	a - 0x4000	-	stride=0x2	-	-	-	0
+site	src/game/magic/fireblast.cpp	329	global	Mem	at::kTarget	0x904b44	-	none	-	-	0
+site	src/game/magic/fireblast.cpp	348	global	Mem	at::kTarget	0x904b44	-	none	-	-	0
+site	src/game/magic/fireblast.cpp	535	global	L	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
+site	src/game/magic/fireblast.cpp	537	global	Mem	FlamePool_addr + i * at::kTaskStride	0x6948d8	-	exact	FlamePool	unsigned char	0
+site	src/game/magic/fireblast.cpp	539	record	Long	slot + 0x80	-	stride=0x84	-	-	-	0
+site	src/game/magic/fireblast.cpp	541	global	Mem	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
+site	src/game/magic/fireblast.cpp	543	global	Mem	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
+site	src/game/magic/fireblast.cpp	568	global	Mem	at::kTarget	0x904b44	-	none	-	-	0
+site	src/game/magic/fireblast.cpp	573	global	Mem	BattleTask_Slots_addr + k * at::kTaskStride	0x93a000	-	exact	BattleTask_Slots	records::BattleTask	0
+site	src/game/magic/fireblast.cpp	575	record	SetLong	child + 0x80	-	stride=0x84	-	-	-	0
+site	src/game/magic/fireblast.cpp	583	global	Mem	FlamePool_addr + k * at::kTaskStride	0x6948d8	-	exact	FlamePool	unsigned char	0
+site	src/game/magic/fireblast.cpp	585	record	SetLong	slot + 0x80	-	stride=0x84	-	-	-	0
+site	src/game/magic/fireblast.cpp	592	global	Mem	FlamePool_addr + k * at::kTaskStride	0x6948d8	-	exact	FlamePool	unsigned char	0
+site	src/game/magic/fireblast.cpp	594	record	SetLong	slot + 0x80	-	stride=0x84	-	-	-	0
+site	src/game/magic/fireblast.cpp	600	record	Mem	p - 0x4000	-	stride=0x84	-	-	-	0
+site	src/game/magic/fireblast.cpp	601	global	Mem	Gfx_ClutStripDirty_addr	0x937f90	-	exact	Gfx_ClutStripDirty	unsigned char	0
+site	src/game/magic/fireblast.cpp	610	global	Mem	at::kFlags	0x904aa8	-	none	-	-	0
+site	src/game/magic/fireblast.cpp	610	global	Mem	at::kFlags	0x904aa8	-	none	-	-	0
+site	src/game/magic/fireblast.cpp	627	global	Mem	at::kTarget	0x904b44	-	none	-	-	0
+site	src/game/magic/fireblast.cpp	644	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
+site	src/game/magic/fireblast.cpp	645	global	Mem	at::kTarget	0x904b44	-	none	-	-	0
+site	src/game/magic/fireblast.cpp	661	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
+site	src/game/magic/fireblast.cpp	691	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
+site	src/game/magic/fireblast.cpp	711	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
+site	src/game/magic/fireblast.cpp	718	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
+site	src/game/magic/fireblast.cpp	839	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
+site	src/game/magic/fireblast.cpp	840	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
+site	src/game/magic/fireblast.cpp	841	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
+site	src/game/magic/fireblast.cpp	885	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
+site	src/game/magic/fireblast.cpp	963	global	Mem	FlamePool_addr + i * at::kTaskStride	0x6948d8	-	exact	FlamePool	unsigned char	0
+site	src/game/magic/fireblast.cpp	981	global	Mem	at::kTarget	0x904b44	-	none	-	-	0
+site	src/game/magic/fireblast.cpp	986	record	Long	r + 0x34	-	via=EnemyRecord	-	-	-	0
+site	src/game/magic/fireblast.cpp	988	record	Long	r + 0x38	-	via=EnemyRecord	-	-	-	0
 site	src/game/magic/focus_aura.cpp	44	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
 site	src/game/magic/focus_aura.cpp	46	global	Mem	at::kTarget	0x904b44	-	none	-	-	0
 site	src/game/magic/focus_aura.cpp	48	global	Pointer	BattleOdds_ActorObject_addr	0x904b4c	-	exact	BattleOdds_ActorObject	unsigned long	0
@@ -18652,99 +18800,6 @@ site	src/game/magic/frost_ring.cpp	363	global	Pointer	BattleE2_Owner_addr	0x93b9
 site	src/game/magic/frost_ring.cpp	363	global	L	kScratch	0x903850	-	exact	SharedScratch	records::SharedScratch	0
 site	src/game/magic/frost_ring.cpp	365	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
 site	src/game/magic/frost_ring.cpp	365	global	L	kScratch	0x903850	-	exact	SharedScratch	records::SharedScratch	0
-site	src/game/magic/sirocco.cpp	65	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
-site	src/game/magic/sirocco.cpp	67	global	Mem	BattleTask_Slots_addr + (index & 0xFFu) * at::kTaskStride	0x93a000	-	exact	BattleTask_Slots	records::BattleTask	0
-site	src/game/magic/sirocco.cpp	72	record	Mem	table + 4 * index	-	-	-	-	-	0
-site	src/game/magic/sirocco.cpp	143	global	Mem	Sirocco_ChildOffsets_addr + 8 * index	0x65b828	-	exact	Sirocco_ChildOffsets	long	0
-site	src/game/magic/sirocco.cpp	146	record	SetPtr	t + 0x80	-	via=TaskSlot	-	-	-	0
-site	src/game/magic/sirocco.cpp	152	global	Mem	Sirocco_ChildOffsets_addr + 8 * index + 4	0x65b828	-	exact	Sirocco_ChildOffsets	long	0
-site	src/game/magic/sirocco.cpp	183	global	Mem	at::kTarget	0x904b44	-	none	-	-	0
-site	src/game/magic/sirocco.cpp	184	global	Mem	at::kActor	0x904b34	-	none	-	-	0
-site	src/game/magic/sirocco.cpp	185	global	Pointer	MagicS23_ActorSprite_addr	0x904b3c	-	exact	MagicS23_ActorSprite	void *	0
-site	src/game/magic/sirocco.cpp	222	global	Mem	at::kTarget	0x904b44	-	none	-	-	0
-site	src/game/magic/sirocco.cpp	223	global	Mem	at::kFlags	0x904aa8	-	none	-	-	0
-site	src/game/magic/sirocco.cpp	505	global	Mem	kW6	0x903856	-	inside	SharedScratch+0x6	records::SharedScratch	0
-site	src/game/magic/sirocco.cpp	572	global	Mem	kW6	0x903856	-	inside	SharedScratch+0x6	records::SharedScratch	0
-site	src/game/magic/sirocco.cpp	573	global	Mem	kW6	0x903856	-	inside	SharedScratch+0x6	records::SharedScratch	0
-site	src/game/magic/sirocco.cpp	574	global	Mem	kW6	0x903856	-	inside	SharedScratch+0x6	records::SharedScratch	0
-site	src/game/magic/sirocco.cpp	575	global	Mem	kW6	0x903856	-	inside	SharedScratch+0x6	records::SharedScratch	0
-site	src/game/magic/sirocco.cpp	576	global	Mem	kW6	0x903856	-	inside	SharedScratch+0x6	records::SharedScratch	0
-site	src/game/magic/kyrie.cpp	74	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
-site	src/game/magic/kyrie.cpp	76	global	Mem	BattleTask_Slots_addr + (index & 0xFFu) * at::kTaskStride	0x93a000	-	exact	BattleTask_Slots	records::BattleTask	0
-site	src/game/magic/kyrie.cpp	78	global	Mem	cell::kMotePool	0x695c38	-	exact	Kyrie_MotePool	unsigned char	0
-site	src/game/magic/kyrie.cpp	83	record	Mem	table + 4 * index	-	-	-	-	-	0
-site	src/game/magic/kyrie.cpp	162	global	Mem	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
-site	src/game/magic/kyrie.cpp	169	global	Mem	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
-site	src/game/magic/kyrie.cpp	172	global	Mem	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
-site	src/game/magic/kyrie.cpp	209	record	SetPtr	t + 0x80	-	via=TaskSlot	-	-	-	0
-site	src/game/magic/kyrie.cpp	215	global	Mem	Gfx_ClutStripSource_addr + 0x3400 + 2 * i	0x80b580	-	exact	Gfx_ClutStripSource	unsigned short	0
-site	src/game/magic/kyrie.cpp	215	global	Mem	Gfx_ClutStrip_addr + 0x3400 + 2 * i	0x80f580	-	exact	Gfx_ClutStrip	unsigned short	0
-site	src/game/magic/kyrie.cpp	216	global	Mem	Gfx_ClutStrip_addr + 0x3400	0x812980	-	inside	Gfx_ClutStrip+0x3400	unsigned short	0
-site	src/game/magic/kyrie.cpp	276	record	SetPtr	m + 0x80	-	via=Mote	-	-	-	0
-site	src/game/magic/kyrie.cpp	328	record	Mem	colours + j	-	-	-	-	-	0
-site	src/game/magic/kyrie.cpp	385	global	Mem	kW4	0x903854	-	inside	SharedScratch+0x4	records::SharedScratch	0
-site	src/game/magic/kyrie.cpp	386	global	Mem	kW6	0x903856	-	inside	SharedScratch+0x6	records::SharedScratch	0
-site	src/game/magic/kyrie.cpp	387	global	Mem	kW8	0x903858	-	inside	SharedScratch+0x8	records::SharedScratch	0
-site	src/game/magic/kyrie.cpp	388	global	Mem	kWA	0x90385a	-	inside	SharedScratch+0xa	records::SharedScratch	0
-site	src/game/magic/kyrie.cpp	389	global	Mem	Scratch_Swap_addr	0x90385c	-	exact	Scratch_Swap	unsigned long	0
-site	src/game/magic/kyrie.cpp	390	global	Mem	kWE	0x90385e	-	inside	Scratch_Swap+0x2	unsigned long	0
-site	src/game/magic/kyrie.cpp	391	global	Mem	kW4	0x903854	-	inside	SharedScratch+0x4	records::SharedScratch	0
-site	src/game/magic/kyrie.cpp	392	global	Mem	kW6	0x903856	-	inside	SharedScratch+0x6	records::SharedScratch	0
-site	src/game/magic/kyrie.cpp	393	global	Mem	kW8	0x903858	-	inside	SharedScratch+0x8	records::SharedScratch	0
-site	src/game/magic/kyrie.cpp	394	global	Mem	kWA	0x90385a	-	inside	SharedScratch+0xa	records::SharedScratch	0
-site	src/game/magic/kyrie.cpp	395	global	Mem	Scratch_Swap_addr	0x90385c	-	exact	Scratch_Swap	unsigned long	0
-site	src/game/magic/kyrie.cpp	396	global	Mem	kWE	0x90385e	-	inside	Scratch_Swap+0x2	unsigned long	0
-site	src/game/magic/kyrie.cpp	415	global	Mem	BattleE2_AnimSet_addr	0x9039d8	-	exact	BattleE2_AnimSet	unsigned long	0
-site	src/game/magic/kyrie.cpp	419	global	Mem	BattleE2_AnimSet_addr	0x9039d8	-	exact	BattleE2_AnimSet	unsigned long	0
-site	src/game/magic/kyrie.cpp	440	global	Mem	kR2	0x903852	-	inside	SharedScratch+0x2	records::SharedScratch	0
-site	src/game/magic/kyrie.cpp	537	global	Mem	Kyrie_MoteSizes_addr	0x65b8c0	-	exact	Kyrie_MoteSizes	unsigned char	0
-site	src/game/magic/kyrie.cpp	538	global	Mem	Kyrie_MoteSizes_addr + 1	0x65b8c1	-	inside	Kyrie_MoteSizes+0x1	unsigned char	0
-site	src/game/magic/spell_death.cpp	65	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
-site	src/game/magic/spell_death.cpp	67	global	Mem	SpellDeath_SparkPool_addr + (index & 0xFFu) * cell::kSparkStride	0x697d38	-	exact	SpellDeath_SparkPool	unsigned char	0
-site	src/game/magic/spell_death.cpp	69	global	Pointer	SpellDeath_SparkCurrent_addr	0x698938	-	exact	SpellDeath_SparkCurrent	unsigned char *	0
-site	src/game/magic/spell_death.cpp	74	record	Mem	table + 4 * index	-	-	-	-	-	0
-site	src/game/magic/spell_death.cpp	144	record	SetLong	k + 0x10	-	via=Spark	-	-	-	0
-site	src/game/magic/spell_death.cpp	147	record	SetLong	k + 0x14	-	via=Spark	-	-	-	0
-site	src/game/magic/spell_death.cpp	152	record	SetWord	k + 0xE	-	via=Spark	-	-	-	0
-site	src/game/magic/spell_death.cpp	152	record	Word	k + 0xE	-	via=Spark	-	-	-	0
-site	src/game/magic/spell_death.cpp	166	global	Mem	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
-site	src/game/magic/spell_death.cpp	170	record	Long	k + 0x1C	-	via=SparkRec	-	-	-	0
-site	src/game/magic/spell_death.cpp	171	global	Mem	SpellDeath_SparkCurrent_addr	0x698938	-	exact	SpellDeath_SparkCurrent	unsigned char *	0
-site	src/game/magic/spell_death.cpp	172	global	Mem	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
-site	src/game/magic/spell_death.cpp	174	global	Mem	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
-site	src/game/magic/spell_death.cpp	191	global	Pointer	BattleOdds_ActorObject_addr	0x904b4c	-	exact	BattleOdds_ActorObject	unsigned long	0
-site	src/game/magic/spell_death.cpp	192	global	Pointer	BattleOdds_ActorObject_addr	0x904b4c	-	exact	BattleOdds_ActorObject	unsigned long	0
-site	src/game/magic/spell_death.cpp	193	global	Pointer	BattleOdds_ActorObject_addr	0x904b4c	-	exact	BattleOdds_ActorObject	unsigned long	0
-site	src/game/magic/spell_death.cpp	201	record	SetPtr	k + 0x1C	-	via=SparkRec	-	-	-	0
-site	src/game/magic/spell_death.cpp	250	record	SetLong	Spark() + 0x10	-	via=Spark	-	-	-	0
-site	src/game/magic/spell_death.cpp	252	record	SetLong	Spark() + 0x14	-	via=Spark	-	-	-	0
-site	src/game/magic/spell_death.cpp	253	record	SetLong	Spark() + 0x18	-	via=Spark	-	-	-	0
-site	src/game/magic/spell_death.cpp	254	global	Mem	kW4	0x903854	-	inside	SharedScratch+0x4	records::SharedScratch	0
-site	src/game/magic/spell_death.cpp	254	record	SetWord	Spark() + 0xE	-	via=Spark	-	-	-	0
-site	src/game/magic/spell_death.cpp	265	global	Mem	kR	0x903850	-	exact	SharedScratch	records::SharedScratch	0
-site	src/game/magic/spell_death.cpp	265	record	SetWord	Spark() + 0xC	-	via=Spark	-	-	-	0
-site	src/game/magic/spell_death.cpp	274	record	SetWord	k + 0xC	-	via=Spark	-	-	-	0
-site	src/game/magic/spell_death.cpp	274	record	Word	k + 0xC	-	via=Spark	-	-	-	0
-site	src/game/magic/spell_death.cpp	286	global	Mem	at::kTarget	0x904b44	-	none	-	-	0
-site	src/game/magic/spell_death.cpp	324	record	SetWord	k + 0x1A	-	via=Spark	-	-	-	0
-site	src/game/magic/spell_death.cpp	324	record	Word	k + 0x1A	-	via=Spark	-	-	-	0
-site	src/game/magic/spell_death.cpp	338	record	Word	k + 0xE	-	via=Spark	-	-	-	0
-site	src/game/magic/spell_death.cpp	340	record	Long	k + 0x10	-	via=Spark	-	-	-	0
-site	src/game/magic/spell_death.cpp	340	record	Long	k + 0x14	-	via=Spark	-	-	-	0
-site	src/game/magic/spell_death.cpp	353	record	Long	k + 0x10	-	via=Spark	-	-	-	0
-site	src/game/magic/spell_death.cpp	353	record	Long	k + 0x14	-	via=Spark	-	-	-	0
-site	src/game/magic/spell_death.cpp	369	global	Mem	SpellDeath_ShardTables_addr + 0x20 + j	0x65b8f4	-	exact	SpellDeath_ShardTables	unsigned char	0
-site	src/game/magic/spell_death.cpp	386	global	Mem	kWE	0x90385e	-	inside	Scratch_Swap+0x2	unsigned long	0
-site	src/game/magic/spell_death.cpp	387	global	Mem	Scratch_Swap_addr	0x90385c	-	exact	Scratch_Swap	unsigned long	0
-site	src/game/magic/spell_death.cpp	388	global	Mem	kWA	0x90385a	-	inside	SharedScratch+0xa	records::SharedScratch	0
-site	src/game/magic/spell_death.cpp	389	global	Mem	kWA	0x90385a	-	inside	SharedScratch+0xa	records::SharedScratch	0
-site	src/game/magic/spell_death.cpp	390	global	Mem	Scratch_Swap_addr	0x90385c	-	exact	Scratch_Swap	unsigned long	0
-site	src/game/magic/spell_death.cpp	391	global	Mem	kWE	0x90385e	-	inside	Scratch_Swap+0x2	unsigned long	0
-site	src/game/magic/spell_death.cpp	392	global	Mem	kWA	0x90385a	-	inside	SharedScratch+0xa	records::SharedScratch	0
-site	src/game/magic/spell_death.cpp	393	global	Mem	Scratch_Swap_addr	0x90385c	-	exact	Scratch_Swap	unsigned long	0
-site	src/game/magic/spell_death.cpp	394	global	Mem	kWE	0x90385e	-	inside	Scratch_Swap+0x2	unsigned long	0
-site	src/game/magic/spell_death.cpp	396	record	Long	k + 0x10	-	via=Spark	-	-	-	0
-site	src/game/magic/spell_death.cpp	396	record	Long	k + 0x14	-	via=Spark	-	-	-	0
 site	src/game/magic/fx_disc_fan.cpp	45	global	At	battle_items::at::kScratch	0x903850	-	exact	SharedScratch	records::SharedScratch	0
 site	src/game/magic/fx_disc_fan.cpp	49	global	At	Prim_VertexScratch_addr + k	0x9037a0	-	exact	Prim_VertexScratch	records::SVector	0
 site	src/game/magic/fx_disc_fan.cpp	98	global	At	BattleTask_Slots_addr + index * magic_fx_reached::at::kTaskS	0x93a000	-	exact	BattleTask_Slots	records::BattleTask	0
@@ -18901,6 +18956,26 @@ site	src/game/magic/geo_breath_child.cpp	618	record	SetSW	0	0x903850	base=kS	-	-
 site	src/game/magic/geo_breath_child.cpp	619	record	SetSW	2	0x903852	base=kS	-	-	-	0
 site	src/game/magic/geo_breath_child.cpp	620	record	SetSW	0xA	0x90385a	base=kS	-	-	-	0
 site	src/game/magic/geo_breath_child.cpp	651	record	SetSW	4	0x903854	base=kS	-	-	-	0
+site	src/game/magic/giant_growth.cpp	32	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
+site	src/game/magic/giant_growth.cpp	34	global	Mem	at::kActor	0x904b34	-	none	-	-	0
+site	src/game/magic/giant_growth.cpp	40	global	Mem	BattleTask_Slots_addr + slot * at::kTaskStride	0x93a000	-	exact	BattleTask_Slots	records::BattleTask	0
+site	src/game/magic/giant_growth.cpp	46	global	Mem	Party_Members_addr + actor * at::kPartyStride	0x802d40	-	exact	Party_Members	records::PartyMember	0
+site	src/game/magic/giant_growth.cpp	47	global	Mem	Battle_Enemies_addr + static_cast<std::uint32_t>(static_cast	0x93b960	-	exact	Battle_Enemies	records::BattleEnemy	0
+site	src/game/magic/giant_growth.cpp	90	record	Long	src + k	-	via=ActorRecord	-	-	-	0
+site	src/game/magic/giant_growth.cpp	90	record	SetLong	t + k	-	via=TaskSlot	-	-	-	0
+site	src/game/magic/gloom.cpp	45	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
+site	src/game/magic/gloom.cpp	47	global	Mem	kS	0x903850	-	exact	SharedScratch	records::SharedScratch	0
+site	src/game/magic/gloom.cpp	49	record	SW	k	-	base=kS	-	-	-	0
+site	src/game/magic/gloom.cpp	51	global	Mem	kS	0x903850	-	exact	SharedScratch	records::SharedScratch	0
+site	src/game/magic/gloom.cpp	53	global	Mem	kS	0x903850	-	exact	SharedScratch	records::SharedScratch	0
+site	src/game/magic/gloom.cpp	74	global	Mem	BattleTask_Slots_addr + slot * at::kTaskStride	0x93a000	-	exact	BattleTask_Slots	records::BattleTask	0
+site	src/game/magic/gloom.cpp	126	global	Pointer	BattleOdds_ActorObject_addr	0x904b4c	-	exact	BattleOdds_ActorObject	unsigned long	0
+site	src/game/magic/gloom.cpp	144	global	Mem	at::kTarget	0x904b44	-	none	-	-	0
+site	src/game/magic/gloom.cpp	226	record	SetSW	0	0x903850	base=kS	-	-	-	0
+site	src/game/magic/gloom.cpp	227	record	SetSW	2	0x903852	base=kS	-	-	-	0
+site	src/game/magic/gloom.cpp	228	record	SetSW	4	0x903854	base=kS	-	-	-	0
+site	src/game/magic/gloom.cpp	250	record	SB	2	0x903852	base=kS	-	-	-	0
+site	src/game/magic/gloom.cpp	251	record	SB	4	0x903854	base=kS	-	-	-	0
 site	src/game/magic/holocaust_beam.cpp	58	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
 site	src/game/magic/holocaust_beam.cpp	60	global	Mem	BattleTask_Slots_addr + slot * at::kTaskStride	0x93a000	-	exact	BattleTask_Slots	records::BattleTask	0
 site	src/game/magic/holocaust_beam.cpp	64	global	Mem	kS	0x903850	-	exact	SharedScratch	records::SharedScratch	0
@@ -19302,6 +19377,36 @@ site	src/game/magic/kick_image.cpp	673	global	Mem	kSteps	0x65a696	-	inside	KickI
 site	src/game/magic/kick_image.cpp	687	global	Pointer	MagicS23_ActorSprite_addr	0x904b3c	-	exact	MagicS23_ActorSprite	void *	0
 site	src/game/magic/kick_image.cpp	789	global	Pointer	MagicS23_ActorSprite_addr	0x904b3c	-	exact	MagicS23_ActorSprite	void *	0
 site	src/game/magic/kick_image.cpp	852	record	SetSW	0	0x903850	base=kS	-	-	-	0
+site	src/game/magic/kyrie.cpp	74	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
+site	src/game/magic/kyrie.cpp	76	global	Mem	BattleTask_Slots_addr + (index & 0xFFu) * at::kTaskStride	0x93a000	-	exact	BattleTask_Slots	records::BattleTask	0
+site	src/game/magic/kyrie.cpp	78	global	Mem	cell::kMotePool	0x695c38	-	exact	Kyrie_MotePool	unsigned char	0
+site	src/game/magic/kyrie.cpp	83	record	Mem	table + 4 * index	-	-	-	-	-	0
+site	src/game/magic/kyrie.cpp	162	global	Mem	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
+site	src/game/magic/kyrie.cpp	169	global	Mem	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
+site	src/game/magic/kyrie.cpp	172	global	Mem	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
+site	src/game/magic/kyrie.cpp	209	record	SetPtr	t + 0x80	-	via=TaskSlot	-	-	-	0
+site	src/game/magic/kyrie.cpp	215	global	Mem	Gfx_ClutStripSource_addr + 0x3400 + 2 * i	0x80b580	-	exact	Gfx_ClutStripSource	unsigned short	0
+site	src/game/magic/kyrie.cpp	215	global	Mem	Gfx_ClutStrip_addr + 0x3400 + 2 * i	0x80f580	-	exact	Gfx_ClutStrip	unsigned short	0
+site	src/game/magic/kyrie.cpp	216	global	Mem	Gfx_ClutStrip_addr + 0x3400	0x812980	-	inside	Gfx_ClutStrip+0x3400	unsigned short	0
+site	src/game/magic/kyrie.cpp	276	record	SetPtr	m + 0x80	-	via=Mote	-	-	-	0
+site	src/game/magic/kyrie.cpp	328	record	Mem	colours + j	-	-	-	-	-	0
+site	src/game/magic/kyrie.cpp	385	global	Mem	kW4	0x903854	-	inside	SharedScratch+0x4	records::SharedScratch	0
+site	src/game/magic/kyrie.cpp	386	global	Mem	kW6	0x903856	-	inside	SharedScratch+0x6	records::SharedScratch	0
+site	src/game/magic/kyrie.cpp	387	global	Mem	kW8	0x903858	-	inside	SharedScratch+0x8	records::SharedScratch	0
+site	src/game/magic/kyrie.cpp	388	global	Mem	kWA	0x90385a	-	inside	SharedScratch+0xa	records::SharedScratch	0
+site	src/game/magic/kyrie.cpp	389	global	Mem	Scratch_Swap_addr	0x90385c	-	exact	Scratch_Swap	unsigned long	0
+site	src/game/magic/kyrie.cpp	390	global	Mem	kWE	0x90385e	-	inside	Scratch_Swap+0x2	unsigned long	0
+site	src/game/magic/kyrie.cpp	391	global	Mem	kW4	0x903854	-	inside	SharedScratch+0x4	records::SharedScratch	0
+site	src/game/magic/kyrie.cpp	392	global	Mem	kW6	0x903856	-	inside	SharedScratch+0x6	records::SharedScratch	0
+site	src/game/magic/kyrie.cpp	393	global	Mem	kW8	0x903858	-	inside	SharedScratch+0x8	records::SharedScratch	0
+site	src/game/magic/kyrie.cpp	394	global	Mem	kWA	0x90385a	-	inside	SharedScratch+0xa	records::SharedScratch	0
+site	src/game/magic/kyrie.cpp	395	global	Mem	Scratch_Swap_addr	0x90385c	-	exact	Scratch_Swap	unsigned long	0
+site	src/game/magic/kyrie.cpp	396	global	Mem	kWE	0x90385e	-	inside	Scratch_Swap+0x2	unsigned long	0
+site	src/game/magic/kyrie.cpp	415	global	Mem	BattleE2_AnimSet_addr	0x9039d8	-	exact	BattleE2_AnimSet	unsigned long	0
+site	src/game/magic/kyrie.cpp	419	global	Mem	BattleE2_AnimSet_addr	0x9039d8	-	exact	BattleE2_AnimSet	unsigned long	0
+site	src/game/magic/kyrie.cpp	440	global	Mem	kR2	0x903852	-	inside	SharedScratch+0x2	records::SharedScratch	0
+site	src/game/magic/kyrie.cpp	537	global	Mem	Kyrie_MoteSizes_addr	0x65b8c0	-	exact	Kyrie_MoteSizes	unsigned char	0
+site	src/game/magic/kyrie.cpp	538	global	Mem	Kyrie_MoteSizes_addr + 1	0x65b8c1	-	inside	Kyrie_MoteSizes+0x1	unsigned char	0
 site	src/game/magic/last_resort_beam.cpp	45	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
 site	src/game/magic/last_resort_beam.cpp	47	global	Mem	kS	0x903850	-	exact	SharedScratch	records::SharedScratch	0
 site	src/game/magic/last_resort_beam.cpp	49	global	Mem	kS	0x903850	-	exact	SharedScratch	records::SharedScratch	0
@@ -19519,68 +19624,6 @@ site	src/game/magic/magic_017_image.cpp	197	global	Mem	at::kFlags	0x904aa8	-	non
 site	src/game/magic/magic_017_image.cpp	276	global	Pointer	BattleOdds_ActorObject_addr	0x904b4c	-	exact	BattleOdds_ActorObject	unsigned long	0
 site	src/game/magic/magic_017_image.cpp	278	global	Pointer	BattleOdds_ActorObject_addr	0x904b4c	-	exact	BattleOdds_ActorObject	unsigned long	0
 site	src/game/magic/magic_017_image.cpp	280	global	Pointer	BattleOdds_ActorObject_addr	0x904b4c	-	exact	BattleOdds_ActorObject	unsigned long	0
-site	src/game/magic/giant_growth.cpp	32	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
-site	src/game/magic/giant_growth.cpp	34	global	Mem	at::kActor	0x904b34	-	none	-	-	0
-site	src/game/magic/giant_growth.cpp	40	global	Mem	BattleTask_Slots_addr + slot * at::kTaskStride	0x93a000	-	exact	BattleTask_Slots	records::BattleTask	0
-site	src/game/magic/giant_growth.cpp	46	global	Mem	Party_Members_addr + actor * at::kPartyStride	0x802d40	-	exact	Party_Members	records::PartyMember	0
-site	src/game/magic/giant_growth.cpp	47	global	Mem	Battle_Enemies_addr + static_cast<std::uint32_t>(static_cast	0x93b960	-	exact	Battle_Enemies	records::BattleEnemy	0
-site	src/game/magic/giant_growth.cpp	90	record	Long	src + k	-	via=ActorRecord	-	-	-	0
-site	src/game/magic/giant_growth.cpp	90	record	SetLong	t + k	-	via=TaskSlot	-	-	-	0
-site	src/game/magic/spirit_blast.cpp	32	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
-site	src/game/magic/spirit_blast.cpp	34	global	Mem	at::kActor	0x904b34	-	none	-	-	0
-site	src/game/magic/spirit_blast.cpp	40	global	Mem	BattleTask_Slots_addr + slot * at::kTaskStride	0x93a000	-	exact	BattleTask_Slots	records::BattleTask	0
-site	src/game/magic/spirit_blast.cpp	46	global	Mem	Party_Members_addr + actor * at::kPartyStride	0x802d40	-	exact	Party_Members	records::PartyMember	0
-site	src/game/magic/spirit_blast.cpp	47	global	Mem	Battle_Enemies_addr + static_cast<std::uint32_t>(static_cast	0x93b960	-	exact	Battle_Enemies	records::BattleEnemy	0
-site	src/game/magic/spirit_blast.cpp	90	record	Long	src + k	-	via=ActorRecord	-	-	-	0
-site	src/game/magic/spirit_blast.cpp	90	record	SetLong	t + k	-	via=TaskSlot	-	-	-	0
-site	src/game/magic/spirit_blast.cpp	127	record	SetLong	t + 0x80	-	via=SpawnImage	-	-	-	0
-site	src/game/magic/double_blow.cpp	32	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
-site	src/game/magic/double_blow.cpp	34	global	Mem	at::kActor	0x904b34	-	none	-	-	0
-site	src/game/magic/double_blow.cpp	40	global	Mem	BattleTask_Slots_addr + slot * at::kTaskStride	0x93a000	-	exact	BattleTask_Slots	records::BattleTask	0
-site	src/game/magic/double_blow.cpp	46	global	Mem	Party_Members_addr + actor * at::kPartyStride	0x802d40	-	exact	Party_Members	records::PartyMember	0
-site	src/game/magic/double_blow.cpp	47	global	Mem	Battle_Enemies_addr + static_cast<std::uint32_t>(static_cast	0x93b960	-	exact	Battle_Enemies	records::BattleEnemy	0
-site	src/game/magic/double_blow.cpp	90	record	Long	src + k	-	via=ActorRecord	-	-	-	0
-site	src/game/magic/double_blow.cpp	90	record	SetLong	t + k	-	via=TaskSlot	-	-	-	0
-site	src/game/magic/aura.cpp	32	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
-site	src/game/magic/aura.cpp	34	global	Mem	at::kActor	0x904b34	-	none	-	-	0
-site	src/game/magic/aura.cpp	40	global	Mem	BattleTask_Slots_addr + slot * at::kTaskStride	0x93a000	-	exact	BattleTask_Slots	records::BattleTask	0
-site	src/game/magic/aura.cpp	46	global	Mem	Party_Members_addr + actor * at::kPartyStride	0x802d40	-	exact	Party_Members	records::PartyMember	0
-site	src/game/magic/aura.cpp	47	global	Mem	Battle_Enemies_addr + static_cast<std::uint32_t>(static_cast	0x93b960	-	exact	Battle_Enemies	records::BattleEnemy	0
-site	src/game/magic/aura.cpp	84	record	Long	src + k	-	via=ActorRecord	-	-	-	0
-site	src/game/magic/aura.cpp	84	record	SetLong	t + k	-	via=TaskSlot	-	-	-	0
-site	src/game/magic/aura.cpp	139	global	Mem	at::kFlags	0x904aa8	-	none	-	-	0
-site	src/game/magic/disembowel.cpp	47	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
-site	src/game/magic/disembowel.cpp	49	global	Mem	at::kTarget	0x904b44	-	none	-	-	0
-site	src/game/magic/disembowel.cpp	51	global	Mem	at::kActor	0x904b34	-	none	-	-	0
-site	src/game/magic/disembowel.cpp	53	global	Pointer	BattleOdds_ActorObject_addr	0x904b4c	-	exact	BattleOdds_ActorObject	unsigned long	0
-site	src/game/magic/disembowel.cpp	63	global	Mem	BattleTask_Slots_addr + slot * at::kTaskStride	0x93a000	-	exact	BattleTask_Slots	records::BattleTask	0
-site	src/game/magic/disembowel.cpp	68	global	Mem	Party_Members_addr + actor * at::kPartyStride	0x802d40	-	exact	Party_Members	records::PartyMember	0
-site	src/game/magic/disembowel.cpp	69	global	Mem	Battle_Enemies_addr + (static_cast<std::uint32_t>(actor) - 3	0x93b960	-	exact	Battle_Enemies	records::BattleEnemy	0
-site	src/game/magic/disembowel.cpp	87	record	Long	from + k	-	via=ActorRecord	-	-	-	0
-site	src/game/magic/disembowel.cpp	87	record	SetLong	to + k	-	via=TaskSlot	-	-	-	0
-site	src/game/magic/disembowel.cpp	365	global	Mem	BattleE2_AnimSet_addr	0x9039d8	-	exact	BattleE2_AnimSet	unsigned long	0
-site	src/game/magic/disembowel.cpp	371	global	Mem	BattleE2_AnimSet_addr	0x9039d8	-	exact	BattleE2_AnimSet	unsigned long	0
-site	src/game/magic/disembowel.cpp	397	global	Mem	DisembowelSlash_Animations_addr	0x65a6dc	-	exact	DisembowelSlash_Animations	unsigned char	0
-site	src/game/magic/disembowel.cpp	429	global	Mem	kShade	0x903852	-	inside	SharedScratch+0x2	records::SharedScratch	0
-site	src/game/magic/disembowel.cpp	431	global	Mem	kShade	0x903852	-	inside	SharedScratch+0x2	records::SharedScratch	0
-site	src/game/magic/disembowel.cpp	432	global	Mem	kShade	0x903852	-	inside	SharedScratch+0x2	records::SharedScratch	0
-site	src/game/magic/silence.cpp	74	global	Mem	kScratch	0x903850	-	exact	SharedScratch	records::SharedScratch	0
-site	src/game/magic/silence.cpp	76	global	Mem	Prim_VertexScratch_addr + k	0x9037a0	-	exact	Prim_VertexScratch	records::SVector	0
-site	src/game/magic/silence.cpp	82	global	Mem	BattleTask_Slots_addr + index * at::kTaskStride	0x93a000	-	exact	BattleTask_Slots	records::BattleTask	0
-site	src/game/magic/silence.cpp	84	global	Mem	kPoolA	0x6906d8	-	exact	Silence_Motes	-	0
-site	src/game/magic/silence.cpp	86	global	Mem	Battle_Enemies_addr + i * at::kEnemyStride	0x93b960	-	exact	Battle_Enemies	records::BattleEnemy	0
-site	src/game/magic/silence.cpp	88	global	Mem	Party_Members_addr + i * at::kPartyStride	0x802d40	-	exact	Party_Members	records::PartyMember	0
-site	src/game/magic/silence.cpp	90	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
-site	src/game/magic/silence.cpp	100	record	Mem	table + 4 * index	-	param	-	-	-	0
-site	src/game/magic/silence.cpp	189	global	Mem	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
-site	src/game/magic/silence.cpp	196	global	Mem	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
-site	src/game/magic/silence.cpp	198	global	Mem	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
-site	src/game/magic/silence.cpp	220	global	Mem	at::kTarget	0x904b44	-	none	-	-	0
-site	src/game/magic/silence.cpp	236	global	Mem	kEnemyLift	0x8c564f	-	none	-	-	0
-site	src/game/magic/silence.cpp	258	record	Mem	a - 0x7400	-	stride=0x2	-	-	-	0
-site	src/game/magic/silence.cpp	259	global	Mem	Gfx_ClutStrip_addr + 0x3400	0x812980	-	inside	Gfx_ClutStrip+0x3400	unsigned short	0
-site	src/game/magic/silence.cpp	259	global	Mem	Gfx_ClutStrip_addr + 0x3400 - 0x7400	0x80b580	-	exact	Gfx_ClutStripSource	unsigned short	0
-site	src/game/magic/silence.cpp	598	global	Mem	kM087Shades	0x65b528	-	none	-	-	0
 site	src/game/magic/magic_088.cpp	73	global	Mem	kScratch	0x903850	-	exact	SharedScratch	records::SharedScratch	0
 site	src/game/magic/magic_088.cpp	75	global	Mem	Prim_VertexScratch_addr + k	0x9037a0	-	exact	Prim_VertexScratch	records::SVector	0
 site	src/game/magic/magic_088.cpp	81	global	Mem	BattleTask_Slots_addr + index * at::kTaskStride	0x93a000	-	exact	BattleTask_Slots	records::BattleTask	0
@@ -19604,61 +19647,6 @@ site	src/game/magic/magic_088.cpp	391	global	Mem	kM088WaveBands	0x65b588	-	exact
 site	src/game/magic/magic_088.cpp	397	global	Mem	kM088Colours	0x65b52c	-	none	-	-	0
 site	src/game/magic/magic_088.cpp	398	global	Mem	kM088Colours	0x65b52c	-	none	-	-	0
 site	src/game/magic/magic_088.cpp	399	global	Mem	kM088Colours	0x65b52c	-	none	-	-	0
-site	src/game/magic/fireblast.cpp	67	global	Mem	kScratch	0x903850	-	exact	SharedScratch	records::SharedScratch	0
-site	src/game/magic/fireblast.cpp	71	global	Mem	BattleTask_Slots_addr + index * at::kTaskStride	0x93a000	-	exact	BattleTask_Slots	records::BattleTask	0
-site	src/game/magic/fireblast.cpp	73	global	Mem	kPoolB	0x693018	-	exact	Fireblast_Motes	-	0
-site	src/game/magic/fireblast.cpp	75	global	Mem	Battle_Enemies_addr + i * at::kEnemyStride	0x93b960	-	exact	Battle_Enemies	records::BattleEnemy	0
-site	src/game/magic/fireblast.cpp	77	global	Mem	Party_Members_addr + i * at::kPartyStride	0x802d40	-	exact	Party_Members	records::PartyMember	0
-site	src/game/magic/fireblast.cpp	79	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
-site	src/game/magic/fireblast.cpp	89	record	Mem	table + 4 * index	-	param	-	-	-	0
-site	src/game/magic/fireblast.cpp	126	record	SetWord	p + 0x16	-	param	-	-	-	0
-site	src/game/magic/fireblast.cpp	127	record	SetWord	p + 0x2A	-	param	-	-	-	0
-site	src/game/magic/fireblast.cpp	155	global	Mem	kScratch	0x903850	-	exact	SharedScratch	records::SharedScratch	0
-site	src/game/magic/fireblast.cpp	157	global	Mem	Prim_VertexScratch_addr + off	0x9037a0	-	exact	Prim_VertexScratch	records::SVector	0
-site	src/game/magic/fireblast.cpp	186	global	Mem	Party_Members_addr + i * at::kPartyStride	0x802d40	-	exact	Party_Members	records::PartyMember	0
-site	src/game/magic/fireblast.cpp	188	global	Mem	Battle_Enemies_addr + i * at::kEnemyStride	0x93b960	-	exact	Battle_Enemies	records::BattleEnemy	0
-site	src/game/magic/fireblast.cpp	191	record	L	table + 4 * index	-	-	-	-	-	0
-site	src/game/magic/fireblast.cpp	213	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
-site	src/game/magic/fireblast.cpp	215	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
-site	src/game/magic/fireblast.cpp	227	global	Mem	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
-site	src/game/magic/fireblast.cpp	234	global	Mem	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
-site	src/game/magic/fireblast.cpp	236	global	Mem	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
-site	src/game/magic/fireblast.cpp	257	global	Mem	at::kTarget	0x904b44	-	none	-	-	0
-site	src/game/magic/fireblast.cpp	273	global	Mem	Gfx_ClutStrip_addr + 0x3400	0x812980	-	inside	Gfx_ClutStrip+0x3400	unsigned short	0
-site	src/game/magic/fireblast.cpp	274	record	Mem	a - 0x4000	-	stride=0x2	-	-	-	0
-site	src/game/magic/fireblast.cpp	329	global	Mem	at::kTarget	0x904b44	-	none	-	-	0
-site	src/game/magic/fireblast.cpp	348	global	Mem	at::kTarget	0x904b44	-	none	-	-	0
-site	src/game/magic/fireblast.cpp	535	global	L	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
-site	src/game/magic/fireblast.cpp	537	global	Mem	FlamePool_addr + i * at::kTaskStride	0x6948d8	-	exact	FlamePool	unsigned char	0
-site	src/game/magic/fireblast.cpp	539	record	Long	slot + 0x80	-	stride=0x84	-	-	-	0
-site	src/game/magic/fireblast.cpp	541	global	Mem	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
-site	src/game/magic/fireblast.cpp	543	global	Mem	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
-site	src/game/magic/fireblast.cpp	568	global	Mem	at::kTarget	0x904b44	-	none	-	-	0
-site	src/game/magic/fireblast.cpp	573	global	Mem	BattleTask_Slots_addr + k * at::kTaskStride	0x93a000	-	exact	BattleTask_Slots	records::BattleTask	0
-site	src/game/magic/fireblast.cpp	575	record	SetLong	child + 0x80	-	stride=0x84	-	-	-	0
-site	src/game/magic/fireblast.cpp	583	global	Mem	FlamePool_addr + k * at::kTaskStride	0x6948d8	-	exact	FlamePool	unsigned char	0
-site	src/game/magic/fireblast.cpp	585	record	SetLong	slot + 0x80	-	stride=0x84	-	-	-	0
-site	src/game/magic/fireblast.cpp	592	global	Mem	FlamePool_addr + k * at::kTaskStride	0x6948d8	-	exact	FlamePool	unsigned char	0
-site	src/game/magic/fireblast.cpp	594	record	SetLong	slot + 0x80	-	stride=0x84	-	-	-	0
-site	src/game/magic/fireblast.cpp	600	record	Mem	p - 0x4000	-	stride=0x84	-	-	-	0
-site	src/game/magic/fireblast.cpp	601	global	Mem	Gfx_ClutStripDirty_addr	0x937f90	-	exact	Gfx_ClutStripDirty	unsigned char	0
-site	src/game/magic/fireblast.cpp	610	global	Mem	at::kFlags	0x904aa8	-	none	-	-	0
-site	src/game/magic/fireblast.cpp	610	global	Mem	at::kFlags	0x904aa8	-	none	-	-	0
-site	src/game/magic/fireblast.cpp	627	global	Mem	at::kTarget	0x904b44	-	none	-	-	0
-site	src/game/magic/fireblast.cpp	644	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
-site	src/game/magic/fireblast.cpp	645	global	Mem	at::kTarget	0x904b44	-	none	-	-	0
-site	src/game/magic/fireblast.cpp	661	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
-site	src/game/magic/fireblast.cpp	691	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
-site	src/game/magic/fireblast.cpp	711	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
-site	src/game/magic/fireblast.cpp	718	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
-site	src/game/magic/fireblast.cpp	839	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
-site	src/game/magic/fireblast.cpp	840	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
-site	src/game/magic/fireblast.cpp	841	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
-site	src/game/magic/fireblast.cpp	885	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
-site	src/game/magic/fireblast.cpp	963	global	Mem	FlamePool_addr + i * at::kTaskStride	0x6948d8	-	exact	FlamePool	unsigned char	0
-site	src/game/magic/fireblast.cpp	981	global	Mem	at::kTarget	0x904b44	-	none	-	-	0
-site	src/game/magic/fireblast.cpp	986	record	Long	r + 0x34	-	via=EnemyRecord	-	-	-	0
-site	src/game/magic/fireblast.cpp	988	record	Long	r + 0x38	-	via=EnemyRecord	-	-	-	0
 site	src/game/magic/magic_111.cpp	37	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
 site	src/game/magic/magic_111.cpp	39	global	Mem	BattleTask_Slots_addr + slot * at::kTaskStride	0x93a000	-	exact	BattleTask_Slots	records::BattleTask	0
 site	src/game/magic/magic_111.cpp	90	record	SetLong	p + 8	-	param	-	-	-	0
@@ -19673,97 +19661,8 @@ site	src/game/magic/magic_111.cpp	127	global	Mem	at::kActor	0x904b34	-	none	-	-	
 site	src/game/magic/magic_111.cpp	129	global	Mem	Battle_Enemies_addr + (actor - 3) * at::kEnemyStride	0x93b960	-	exact	Battle_Enemies	records::BattleEnemy	0
 site	src/game/magic/magic_111.cpp	129	global	Mem	Party_Members_addr + actor * at::kPartyStride	0x802d40	-	exact	Party_Members	records::PartyMember	0
 site	src/game/magic/magic_111.cpp	158	global	Mem	at::kTarget	0x904b44	-	none	-	-	0
-site	src/game/magic/fire_whip.cpp	42	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
-site	src/game/magic/fire_whip.cpp	44	global	Mem	at::kTarget	0x904b44	-	none	-	-	0
-site	src/game/magic/fire_whip.cpp	46	global	Mem	BattleTask_Slots_addr + slot * at::kTaskStride	0x93a000	-	exact	BattleTask_Slots	records::BattleTask	0
-site	src/game/magic/fire_whip.cpp	50	global	Mem	Prim_VertexScratch_addr + k	0x9037a0	-	exact	Prim_VertexScratch	records::SVector	0
-site	src/game/magic/fire_whip.cpp	52	global	Mem	Prim_VertexScratch_addr + k	0x9037a0	-	exact	Prim_VertexScratch	records::SVector	0
-site	src/game/magic/fire_whip.cpp	54	global	Mem	Prim_VertexScratch_addr + k	0x9037a0	-	exact	Prim_VertexScratch	records::SVector	0
-site	src/game/magic/fire_whip.cpp	56	global	Mem	kS	0x903850	-	exact	SharedScratch	records::SharedScratch	0
-site	src/game/magic/fire_whip.cpp	237	record	SetL	child + 0x80	-	via=TaskSlot	-	-	-	0
-site	src/game/magic/fire_whip.cpp	267	global	Mem	at::kFlags	0x904aa8	-	none	-	-	0
-site	src/game/magic/fire_whip.cpp	267	global	Mem	at::kFlags	0x904aa8	-	none	-	-	0
-site	src/game/magic/fire_whip.cpp	454	record	SetL	child + 0x80	-	via=TaskSlot	-	-	-	0
-site	src/game/magic/fire_whip.cpp	470	record	SetL	child + 0x80	-	via=TaskSlot	-	-	-	0
-site	src/game/magic/fire_whip.cpp	489	record	SetL	s + 0x10	-	via=Sc	-	-	-	0
-site	src/game/magic/fire_whip.cpp	490	record	SetL	Sc() + 0xC	-	via=Sc	-	-	-	0
-site	src/game/magic/fire_whip.cpp	500	record	SetL	Sc() + 0xC	-	via=Sc	-	-	-	0
-site	src/game/magic/fire_whip.cpp	501	record	SetL	Sc() + 0x10	-	via=Sc	-	-	-	0
-site	src/game/magic/fire_whip.cpp	505	record	SetL	s + 0xC	-	via=Sc	-	-	-	0
-site	src/game/magic/fire_whip.cpp	506	record	SetL	Sc() + 0x10	-	via=Sc	-	-	-	0
-site	src/game/magic/fire_whip.cpp	510	record	SetL	s + 0x10	-	via=Sc	-	-	-	0
-site	src/game/magic/fire_whip.cpp	511	record	SetL	Sc() + 0xC	-	via=Sc	-	-	-	0
-site	src/game/magic/fire_whip.cpp	609	record	SetL	Sc() + 0xC	-	via=Sc	-	-	-	0
-site	src/game/magic/fire_whip.cpp	610	record	SetL	Sc() + 0x10	-	via=Sc	-	-	-	0
-site	src/game/magic/fire_whip.cpp	614	record	SetL	s + 0xC	-	via=Sc	-	-	-	0
-site	src/game/magic/fire_whip.cpp	615	record	SetL	Sc() + 0x10	-	via=Sc	-	-	-	0
-site	src/game/magic/fire_whip.cpp	643	record	SetL	s + 0xC	-	via=Sc	-	-	-	0
-site	src/game/magic/fire_whip.cpp	652	global	Mem	kS	0x903850	-	exact	SharedScratch	records::SharedScratch	0
-site	src/game/magic/fire_whip.cpp	655	record	SB	0	0x903850	base=kS	-	-	-	0
-site	src/game/magic/fire_whip.cpp	656	record	SB	0	0x903850	base=kS	-	-	-	0
-site	src/game/magic/fire_whip.cpp	659	record	SB	0	0x903850	base=kS	-	-	-	0
-site	src/game/magic/fire_whip.cpp	660	record	SB	0	0x903850	base=kS	-	-	-	0
-site	src/game/magic/fire_whip.cpp	666	global	Mem	kS	0x903850	-	exact	SharedScratch	records::SharedScratch	0
-site	src/game/magic/fire_whip.cpp	670	global	Mem	kS	0x903850	-	exact	SharedScratch	records::SharedScratch	0
-site	src/game/magic/fire_whip.cpp	673	record	SB	2	0x903852	base=kS	-	-	-	0
-site	src/game/magic/fire_whip.cpp	674	record	SB	2	0x903852	base=kS	-	-	-	0
-site	src/game/magic/fire_whip.cpp	688	record	SetL	Sc() + 0xC	-	via=Sc	-	-	-	0
-site	src/game/magic/fire_whip.cpp	689	record	SetL	Sc() + 0x10	-	via=Sc	-	-	-	0
-site	src/game/magic/fire_whip.cpp	693	record	SetL	s + 0xC	-	via=Sc	-	-	-	0
-site	src/game/magic/fire_whip.cpp	694	record	SetL	Sc() + 0x10	-	via=Sc	-	-	-	0
-site	src/game/magic/fire_whip.cpp	722	record	SetL	s + 0xC	-	via=Sc	-	-	-	0
-site	src/game/magic/fire_whip.cpp	730	global	Mem	kS	0x903850	-	exact	SharedScratch	records::SharedScratch	0
-site	src/game/magic/fire_whip.cpp	733	record	SB	0	0x903850	base=kS	-	-	-	0
-site	src/game/magic/fire_whip.cpp	734	record	SB	0	0x903850	base=kS	-	-	-	0
-site	src/game/magic/fire_whip.cpp	737	record	SB	0	0x903850	base=kS	-	-	-	0
-site	src/game/magic/fire_whip.cpp	738	record	SB	0	0x903850	base=kS	-	-	-	0
-site	src/game/magic/fire_whip.cpp	741	global	Mem	kS	0x903850	-	exact	SharedScratch	records::SharedScratch	0
-site	src/game/magic/fire_whip.cpp	743	record	SB	2	0x903852	base=kS	-	-	-	0
-site	src/game/magic/fire_whip.cpp	744	record	SB	2	0x903852	base=kS	-	-	-	0
-site	src/game/magic/fire_whip.cpp	759	record	SetL	Sc() + 0xC	-	via=Sc	-	-	-	0
-site	src/game/magic/fire_whip.cpp	760	record	SetL	Sc() + 0x10	-	via=Sc	-	-	-	0
-site	src/game/magic/fire_whip.cpp	765	record	SetL	s + 0xC	-	via=Sc	-	-	-	0
-site	src/game/magic/fire_whip.cpp	766	record	SetL	Sc() + 0x10	-	via=Sc	-	-	-	0
-site	src/game/magic/fire_whip.cpp	792	record	SetL	s + 0xC	-	via=Sc	-	-	-	0
-site	src/game/magic/fire_whip.cpp	801	record	SetL	s + 0xC	-	via=Sc	-	-	-	0
-site	src/game/magic/fire_whip.cpp	810	global	Mem	kS	0x903850	-	exact	SharedScratch	records::SharedScratch	0
-site	src/game/magic/fire_whip.cpp	812	record	SB	2	0x903852	base=kS	-	-	-	0
-site	src/game/magic/fire_whip.cpp	813	record	SB	2	0x903852	base=kS	-	-	-	0
-site	src/game/magic/fire_whip.cpp	814	record	SB	2	0x903852	base=kS	-	-	-	0
-site	src/game/magic/fire_whip.cpp	815	record	SB	2	0x903852	base=kS	-	-	-	0
-site	src/game/magic/fire_whip.cpp	816	record	SB	2	0x903852	base=kS	-	-	-	0
-site	src/game/magic/fire_whip.cpp	833	global	Mem	BattleE2_AnimSet_addr	0x9039d8	-	exact	BattleE2_AnimSet	unsigned long	0
-site	src/game/magic/fire_whip.cpp	837	global	Mem	BattleE2_AnimSet_addr	0x9039d8	-	exact	BattleE2_AnimSet	unsigned long	0
-site	src/game/magic/fire_whip.cpp	920	record	SetL	s + 0xC	-	via=Sc	-	-	-	0
-site	src/game/magic/fire_whip.cpp	921	record	SetL	Sc() + 0x10	-	via=Sc	-	-	-	0
-site	src/game/magic/remedy.cpp	40	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
-site	src/game/magic/remedy.cpp	42	global	Pointer	BattleOdds_ActorObject_addr	0x904b4c	-	exact	BattleOdds_ActorObject	unsigned long	0
-site	src/game/magic/remedy.cpp	44	global	Mem	BattleTask_Slots_addr + slot * at::kTaskStride	0x93a000	-	exact	BattleTask_Slots	records::BattleTask	0
-site	src/game/magic/remedy.cpp	81	record	SetL	Sc() + 0x40	-	via=Sc	-	-	-	0
-site	src/game/magic/remedy.cpp	82	record	SetL	Sc() + 0x44	-	via=Sc	-	-	-	0
-site	src/game/magic/remedy.cpp	103	global	Mem	kS	0x903850	-	exact	SharedScratch	records::SharedScratch	0
-site	src/game/magic/remedy.cpp	110	global	Mem	kS	0x903850	-	exact	SharedScratch	records::SharedScratch	0
-site	src/game/magic/remedy.cpp	140	record	SetL	child + 0x80	-	via=TaskSlot	-	-	-	0
-site	src/game/magic/remedy.cpp	195	global	Mem	BattleE2_AnimSet_addr	0x9039d8	-	exact	BattleE2_AnimSet	unsigned long	0
-site	src/game/magic/remedy.cpp	201	global	Mem	BattleE2_AnimSet_addr	0x9039d8	-	exact	BattleE2_AnimSet	unsigned long	0
-site	src/game/magic/remedy.cpp	230	record	SetL	child + 0x80	-	via=TaskSlot	-	-	-	0
-site	src/game/magic/remedy.cpp	267	global	Mem	BattleE2_AnimSet_addr	0x9039d8	-	exact	BattleE2_AnimSet	unsigned long	0
-site	src/game/magic/remedy.cpp	273	global	Mem	BattleE2_AnimSet_addr	0x9039d8	-	exact	BattleE2_AnimSet	unsigned long	0
 site	src/game/magic/magic_117.cpp	31	global	Pointer	BattleOdds_ActorObject_addr	0x904b4c	-	exact	BattleOdds_ActorObject	unsigned long	0
 site	src/game/magic/magic_117.cpp	33	global	Mem	at::kTarget	0x904b44	-	none	-	-	0
-site	src/game/magic/gloom.cpp	45	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
-site	src/game/magic/gloom.cpp	47	global	Mem	kS	0x903850	-	exact	SharedScratch	records::SharedScratch	0
-site	src/game/magic/gloom.cpp	49	record	SW	k	-	base=kS	-	-	-	0
-site	src/game/magic/gloom.cpp	51	global	Mem	kS	0x903850	-	exact	SharedScratch	records::SharedScratch	0
-site	src/game/magic/gloom.cpp	53	global	Mem	kS	0x903850	-	exact	SharedScratch	records::SharedScratch	0
-site	src/game/magic/gloom.cpp	74	global	Mem	BattleTask_Slots_addr + slot * at::kTaskStride	0x93a000	-	exact	BattleTask_Slots	records::BattleTask	0
-site	src/game/magic/gloom.cpp	126	global	Pointer	BattleOdds_ActorObject_addr	0x904b4c	-	exact	BattleOdds_ActorObject	unsigned long	0
-site	src/game/magic/gloom.cpp	144	global	Mem	at::kTarget	0x904b44	-	none	-	-	0
-site	src/game/magic/gloom.cpp	226	record	SetSW	0	0x903850	base=kS	-	-	-	0
-site	src/game/magic/gloom.cpp	227	record	SetSW	2	0x903852	base=kS	-	-	-	0
-site	src/game/magic/gloom.cpp	228	record	SetSW	4	0x903854	base=kS	-	-	-	0
-site	src/game/magic/gloom.cpp	250	record	SB	2	0x903852	base=kS	-	-	-	0
-site	src/game/magic/gloom.cpp	251	record	SB	4	0x903854	base=kS	-	-	-	0
 site	src/game/magic/magic_213_mote.cpp	44	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
 site	src/game/magic/magic_213_mote.cpp	46	global	Mem	at::kTarget	0x904b44	-	none	-	-	0
 site	src/game/magic/magic_213_mote.cpp	48	global	Mem	kS	0x903850	-	exact	SharedScratch	records::SharedScratch	0
@@ -20530,7 +20429,7 @@ site	src/game/magic/magic_s23_fuzz.cpp	471	global	Mem	MagicS23_QuakeHover_addr	0
 site	src/game/magic/magic_s23_fuzz.cpp	472	global	Mem	at::kQuakeEnemyZ	0x695994	-	none	-	-	1
 site	src/game/magic/magic_s23_fuzz.cpp	473	global	Mem	at::kQuakeEnemyUp	0x6959d0	-	none	-	-	1
 site	src/game/magic/magic_s23_fuzz.cpp	474	global	Mem	at::kQuakeSpriteZ	0x6959e0	-	none	-	-	1
-site	src/game/magic/magic_s24_fuzz.cpp	252	global	Mem	SpellDeath_SparkPool_addr + (v % cell::kSparks) * cell::kSparkStr	0x697d38	-	exact	SpellDeath_SparkPool	unsigned char	1
+site	src/game/magic/magic_s24_fuzz.cpp	252	global	Mem	SpellDeath_SparkPool_addr + (v % cell::kSparks) * cell::kSpa	0x697d38	-	exact	SpellDeath_SparkPool	unsigned char	1
 site	src/game/magic/magic_s24_fuzz.cpp	253	global	Mem	cell::kMotePool	0x695c38	-	exact	Kyrie_MotePool	unsigned char	1
 site	src/game/magic/magic_s24_fuzz.cpp	254	global	Pointer	SpellDeath_SparkCurrent_addr	0x698938	-	exact	SpellDeath_SparkCurrent	unsigned char *	1
 site	src/game/magic/magic_s24_fuzz.cpp	267	global	SetPointer	MagicS23_ActorSprite_addr	0x904b3c	-	exact	MagicS23_ActorSprite	void *	1
@@ -21166,6 +21065,19 @@ site	src/game/magic/purify.cpp	152	global	Mem	BattleE2_AnimSet_addr	0x9039d8	-	e
 site	src/game/magic/purify.cpp	156	global	Mem	BattleE2_AnimSet_addr	0x9039d8	-	exact	BattleE2_AnimSet	unsigned long	0
 site	src/game/magic/purify.cpp	169	global	Mem	kScratchA	0x903850	-	exact	SharedScratch	records::SharedScratch	0
 site	src/game/magic/purify.cpp	173	global	Mem	kScratchA	0x903850	-	exact	SharedScratch	records::SharedScratch	0
+site	src/game/magic/remedy.cpp	40	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
+site	src/game/magic/remedy.cpp	42	global	Pointer	BattleOdds_ActorObject_addr	0x904b4c	-	exact	BattleOdds_ActorObject	unsigned long	0
+site	src/game/magic/remedy.cpp	44	global	Mem	BattleTask_Slots_addr + slot * at::kTaskStride	0x93a000	-	exact	BattleTask_Slots	records::BattleTask	0
+site	src/game/magic/remedy.cpp	81	record	SetL	Sc() + 0x40	-	via=Sc	-	-	-	0
+site	src/game/magic/remedy.cpp	82	record	SetL	Sc() + 0x44	-	via=Sc	-	-	-	0
+site	src/game/magic/remedy.cpp	103	global	Mem	kS	0x903850	-	exact	SharedScratch	records::SharedScratch	0
+site	src/game/magic/remedy.cpp	110	global	Mem	kS	0x903850	-	exact	SharedScratch	records::SharedScratch	0
+site	src/game/magic/remedy.cpp	140	record	SetL	child + 0x80	-	via=TaskSlot	-	-	-	0
+site	src/game/magic/remedy.cpp	195	global	Mem	BattleE2_AnimSet_addr	0x9039d8	-	exact	BattleE2_AnimSet	unsigned long	0
+site	src/game/magic/remedy.cpp	201	global	Mem	BattleE2_AnimSet_addr	0x9039d8	-	exact	BattleE2_AnimSet	unsigned long	0
+site	src/game/magic/remedy.cpp	230	record	SetL	child + 0x80	-	via=TaskSlot	-	-	-	0
+site	src/game/magic/remedy.cpp	267	global	Mem	BattleE2_AnimSet_addr	0x9039d8	-	exact	BattleE2_AnimSet	unsigned long	0
+site	src/game/magic/remedy.cpp	273	global	Mem	BattleE2_AnimSet_addr	0x9039d8	-	exact	BattleE2_AnimSet	unsigned long	0
 site	src/game/magic/revive.cpp	64	global	Mem	BattleTask_Slots_addr + (slot & 0xFF) * at::kTaskStride	0x93a000	-	exact	BattleTask_Slots	records::BattleTask	0
 site	src/game/magic/revive.cpp	66	global	Mem	ReviveMote_Pool_addr + (i & 0xFF) * kMoteStride	0x68c0b8	-	exact	ReviveMote_Pool	unsigned char	0
 site	src/game/magic/revive.cpp	68	global	Mem	MoveScript_TintRecords_addr + (i & 0xFF) * 12u	0x7e0700	-	exact	MoveScript_TintRecords	unsigned char	0
@@ -21439,6 +21351,23 @@ site	src/game/magic/shield_spark.cpp	625	record	Long	cur + 0x34	-	via=CrystalFac
 site	src/game/magic/shield_spark.cpp	626	record	Long	cur + 0x38	-	via=CrystalFace	-	-	-	0
 site	src/game/magic/shield_spark.cpp	632	record	Long	cur + 0x34	-	via=CrystalFace	-	-	-	0
 site	src/game/magic/shield_spark.cpp	633	record	Long	cur + 0x38	-	via=CrystalFace	-	-	-	0
+site	src/game/magic/silence.cpp	74	global	Mem	kScratch	0x903850	-	exact	SharedScratch	records::SharedScratch	0
+site	src/game/magic/silence.cpp	76	global	Mem	Prim_VertexScratch_addr + k	0x9037a0	-	exact	Prim_VertexScratch	records::SVector	0
+site	src/game/magic/silence.cpp	82	global	Mem	BattleTask_Slots_addr + index * at::kTaskStride	0x93a000	-	exact	BattleTask_Slots	records::BattleTask	0
+site	src/game/magic/silence.cpp	84	global	Mem	kPoolA	0x6906d8	-	exact	Silence_Motes	-	0
+site	src/game/magic/silence.cpp	86	global	Mem	Battle_Enemies_addr + i * at::kEnemyStride	0x93b960	-	exact	Battle_Enemies	records::BattleEnemy	0
+site	src/game/magic/silence.cpp	88	global	Mem	Party_Members_addr + i * at::kPartyStride	0x802d40	-	exact	Party_Members	records::PartyMember	0
+site	src/game/magic/silence.cpp	90	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
+site	src/game/magic/silence.cpp	100	record	Mem	table + 4 * index	-	param	-	-	-	0
+site	src/game/magic/silence.cpp	189	global	Mem	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
+site	src/game/magic/silence.cpp	196	global	Mem	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
+site	src/game/magic/silence.cpp	198	global	Mem	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
+site	src/game/magic/silence.cpp	220	global	Mem	at::kTarget	0x904b44	-	none	-	-	0
+site	src/game/magic/silence.cpp	236	global	Mem	kEnemyLift	0x8c564f	-	none	-	-	0
+site	src/game/magic/silence.cpp	258	record	Mem	a - 0x7400	-	stride=0x2	-	-	-	0
+site	src/game/magic/silence.cpp	259	global	Mem	Gfx_ClutStrip_addr + 0x3400	0x812980	-	inside	Gfx_ClutStrip+0x3400	unsigned short	0
+site	src/game/magic/silence.cpp	259	global	Mem	Gfx_ClutStrip_addr + 0x3400 - 0x7400	0x80b580	-	exact	Gfx_ClutStripSource	unsigned short	0
+site	src/game/magic/silence.cpp	598	global	Mem	kM087Shades	0x65b528	-	none	-	-	0
 site	src/game/magic/simoon_dust.cpp	43	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
 site	src/game/magic/simoon_dust.cpp	64	global	Mem	BattleTask_Slots_addr + index * hat::kTaskStride	0x93a000	-	exact	BattleTask_Slots	records::BattleTask	0
 site	src/game/magic/simoon_dust.cpp	115	record	Mem	table + 4 * index	-	param	-	-	-	0
@@ -21503,6 +21432,23 @@ site	src/game/magic/simoon_dust.cpp	525	global	-	at::kR	0x903850	-	exact	SharedS
 site	src/game/magic/simoon_dust.cpp	526	global	Byte	at::kW8	0x903858	-	inside	SharedScratch+0x8	records::SharedScratch	0
 site	src/game/magic/simoon_dust.cpp	527	global	Byte	at::kW6	0x903856	-	inside	SharedScratch+0x6	records::SharedScratch	0
 site	src/game/magic/simoon_dust.cpp	528	global	Byte	at::kW6	0x903856	-	inside	SharedScratch+0x6	records::SharedScratch	0
+site	src/game/magic/sirocco.cpp	65	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
+site	src/game/magic/sirocco.cpp	67	global	Mem	BattleTask_Slots_addr + (index & 0xFFu) * at::kTaskStride	0x93a000	-	exact	BattleTask_Slots	records::BattleTask	0
+site	src/game/magic/sirocco.cpp	72	record	Mem	table + 4 * index	-	-	-	-	-	0
+site	src/game/magic/sirocco.cpp	143	global	Mem	Sirocco_ChildOffsets_addr + 8 * index	0x65b828	-	exact	Sirocco_ChildOffsets	long	0
+site	src/game/magic/sirocco.cpp	146	record	SetPtr	t + 0x80	-	via=TaskSlot	-	-	-	0
+site	src/game/magic/sirocco.cpp	152	global	Mem	Sirocco_ChildOffsets_addr + 8 * index + 4	0x65b828	-	exact	Sirocco_ChildOffsets	long	0
+site	src/game/magic/sirocco.cpp	183	global	Mem	at::kTarget	0x904b44	-	none	-	-	0
+site	src/game/magic/sirocco.cpp	184	global	Mem	at::kActor	0x904b34	-	none	-	-	0
+site	src/game/magic/sirocco.cpp	185	global	Pointer	MagicS23_ActorSprite_addr	0x904b3c	-	exact	MagicS23_ActorSprite	void *	0
+site	src/game/magic/sirocco.cpp	222	global	Mem	at::kTarget	0x904b44	-	none	-	-	0
+site	src/game/magic/sirocco.cpp	223	global	Mem	at::kFlags	0x904aa8	-	none	-	-	0
+site	src/game/magic/sirocco.cpp	505	global	Mem	kW6	0x903856	-	inside	SharedScratch+0x6	records::SharedScratch	0
+site	src/game/magic/sirocco.cpp	572	global	Mem	kW6	0x903856	-	inside	SharedScratch+0x6	records::SharedScratch	0
+site	src/game/magic/sirocco.cpp	573	global	Mem	kW6	0x903856	-	inside	SharedScratch+0x6	records::SharedScratch	0
+site	src/game/magic/sirocco.cpp	574	global	Mem	kW6	0x903856	-	inside	SharedScratch+0x6	records::SharedScratch	0
+site	src/game/magic/sirocco.cpp	575	global	Mem	kW6	0x903856	-	inside	SharedScratch+0x6	records::SharedScratch	0
+site	src/game/magic/sirocco.cpp	576	global	Mem	kW6	0x903856	-	inside	SharedScratch+0x6	records::SharedScratch	0
 site	src/game/magic/snap_wave.cpp	50	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
 site	src/game/magic/snap_wave.cpp	52	global	Pointer	BattleOdds_ActorObject_addr	0x904b4c	-	exact	BattleOdds_ActorObject	unsigned long	0
 site	src/game/magic/snap_wave.cpp	54	global	Mem	at::kTarget	0x904b44	-	none	-	-	0
@@ -21669,6 +21615,52 @@ site	src/game/magic/spell_confuse.cpp	227	record	Long	record + 0x34	-	via=PartyO
 site	src/game/magic/spell_confuse.cpp	228	record	Long	record + 0x38	-	via=PartyOf	-	-	-	0
 site	src/game/magic/spell_confuse.cpp	229	record	Long	record + 0x3C	-	via=PartyOf	-	-	-	0
 site	src/game/magic/spell_confuse.cpp	284	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
+site	src/game/magic/spell_death.cpp	65	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
+site	src/game/magic/spell_death.cpp	67	global	Mem	SpellDeath_SparkPool_addr + (index & 0xFFu) * cell::kSparkSt	0x697d38	-	exact	SpellDeath_SparkPool	unsigned char	0
+site	src/game/magic/spell_death.cpp	69	global	Pointer	SpellDeath_SparkCurrent_addr	0x698938	-	exact	SpellDeath_SparkCurrent	unsigned char *	0
+site	src/game/magic/spell_death.cpp	74	record	Mem	table + 4 * index	-	-	-	-	-	0
+site	src/game/magic/spell_death.cpp	144	record	SetLong	k + 0x10	-	via=Spark	-	-	-	0
+site	src/game/magic/spell_death.cpp	147	record	SetLong	k + 0x14	-	via=Spark	-	-	-	0
+site	src/game/magic/spell_death.cpp	152	record	SetWord	k + 0xE	-	via=Spark	-	-	-	0
+site	src/game/magic/spell_death.cpp	152	record	Word	k + 0xE	-	via=Spark	-	-	-	0
+site	src/game/magic/spell_death.cpp	166	global	Mem	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
+site	src/game/magic/spell_death.cpp	170	record	Long	k + 0x1C	-	via=SparkRec	-	-	-	0
+site	src/game/magic/spell_death.cpp	171	global	Mem	SpellDeath_SparkCurrent_addr	0x698938	-	exact	SpellDeath_SparkCurrent	unsigned char *	0
+site	src/game/magic/spell_death.cpp	172	global	Mem	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
+site	src/game/magic/spell_death.cpp	174	global	Mem	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
+site	src/game/magic/spell_death.cpp	191	global	Pointer	BattleOdds_ActorObject_addr	0x904b4c	-	exact	BattleOdds_ActorObject	unsigned long	0
+site	src/game/magic/spell_death.cpp	192	global	Pointer	BattleOdds_ActorObject_addr	0x904b4c	-	exact	BattleOdds_ActorObject	unsigned long	0
+site	src/game/magic/spell_death.cpp	193	global	Pointer	BattleOdds_ActorObject_addr	0x904b4c	-	exact	BattleOdds_ActorObject	unsigned long	0
+site	src/game/magic/spell_death.cpp	201	record	SetPtr	k + 0x1C	-	via=SparkRec	-	-	-	0
+site	src/game/magic/spell_death.cpp	250	record	SetLong	Spark() + 0x10	-	via=Spark	-	-	-	0
+site	src/game/magic/spell_death.cpp	252	record	SetLong	Spark() + 0x14	-	via=Spark	-	-	-	0
+site	src/game/magic/spell_death.cpp	253	record	SetLong	Spark() + 0x18	-	via=Spark	-	-	-	0
+site	src/game/magic/spell_death.cpp	254	global	Mem	kW4	0x903854	-	inside	SharedScratch+0x4	records::SharedScratch	0
+site	src/game/magic/spell_death.cpp	254	record	SetWord	Spark() + 0xE	-	via=Spark	-	-	-	0
+site	src/game/magic/spell_death.cpp	265	global	Mem	kR	0x903850	-	exact	SharedScratch	records::SharedScratch	0
+site	src/game/magic/spell_death.cpp	265	record	SetWord	Spark() + 0xC	-	via=Spark	-	-	-	0
+site	src/game/magic/spell_death.cpp	274	record	SetWord	k + 0xC	-	via=Spark	-	-	-	0
+site	src/game/magic/spell_death.cpp	274	record	Word	k + 0xC	-	via=Spark	-	-	-	0
+site	src/game/magic/spell_death.cpp	286	global	Mem	at::kTarget	0x904b44	-	none	-	-	0
+site	src/game/magic/spell_death.cpp	324	record	SetWord	k + 0x1A	-	via=Spark	-	-	-	0
+site	src/game/magic/spell_death.cpp	324	record	Word	k + 0x1A	-	via=Spark	-	-	-	0
+site	src/game/magic/spell_death.cpp	338	record	Word	k + 0xE	-	via=Spark	-	-	-	0
+site	src/game/magic/spell_death.cpp	340	record	Long	k + 0x10	-	via=Spark	-	-	-	0
+site	src/game/magic/spell_death.cpp	340	record	Long	k + 0x14	-	via=Spark	-	-	-	0
+site	src/game/magic/spell_death.cpp	353	record	Long	k + 0x10	-	via=Spark	-	-	-	0
+site	src/game/magic/spell_death.cpp	353	record	Long	k + 0x14	-	via=Spark	-	-	-	0
+site	src/game/magic/spell_death.cpp	369	global	Mem	SpellDeath_ShardTables_addr + 0x20 + j	0x65b8f4	-	exact	SpellDeath_ShardTables	unsigned char	0
+site	src/game/magic/spell_death.cpp	386	global	Mem	kWE	0x90385e	-	inside	Scratch_Swap+0x2	unsigned long	0
+site	src/game/magic/spell_death.cpp	387	global	Mem	Scratch_Swap_addr	0x90385c	-	exact	Scratch_Swap	unsigned long	0
+site	src/game/magic/spell_death.cpp	388	global	Mem	kWA	0x90385a	-	inside	SharedScratch+0xa	records::SharedScratch	0
+site	src/game/magic/spell_death.cpp	389	global	Mem	kWA	0x90385a	-	inside	SharedScratch+0xa	records::SharedScratch	0
+site	src/game/magic/spell_death.cpp	390	global	Mem	Scratch_Swap_addr	0x90385c	-	exact	Scratch_Swap	unsigned long	0
+site	src/game/magic/spell_death.cpp	391	global	Mem	kWE	0x90385e	-	inside	Scratch_Swap+0x2	unsigned long	0
+site	src/game/magic/spell_death.cpp	392	global	Mem	kWA	0x90385a	-	inside	SharedScratch+0xa	records::SharedScratch	0
+site	src/game/magic/spell_death.cpp	393	global	Mem	Scratch_Swap_addr	0x90385c	-	exact	Scratch_Swap	unsigned long	0
+site	src/game/magic/spell_death.cpp	394	global	Mem	kWE	0x90385e	-	inside	Scratch_Swap+0x2	unsigned long	0
+site	src/game/magic/spell_death.cpp	396	record	Long	k + 0x10	-	via=Spark	-	-	-	0
+site	src/game/magic/spell_death.cpp	396	record	Long	k + 0x14	-	via=Spark	-	-	-	0
 site	src/game/magic/spell_depress.cpp	84	record	Long	entry + 4	-	param	-	-	-	0
 site	src/game/magic/spell_depress.cpp	92	record	Mem	entry + 4	-	param	-	-	-	0
 site	src/game/magic/spell_depress.cpp	115	global	Mem	at::kTarget	0x904b44	-	none	-	-	0
@@ -21739,6 +21731,14 @@ site	src/game/magic/spell_sleep.cpp	140	record	Mem	table + 4 * phase	-	param	-	-
 site	src/game/magic/spell_sleep.cpp	186	global	Pointer	MagicS23_ActorSprite_addr	0x904b3c	-	exact	MagicS23_ActorSprite	void *	0
 site	src/game/magic/spell_sleep.cpp	190	record	SetPointer	child + 0x80	-	via=Task	-	-	-	0
 site	src/game/magic/spell_sleep.cpp	248	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
+site	src/game/magic/spirit_blast.cpp	32	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
+site	src/game/magic/spirit_blast.cpp	34	global	Mem	at::kActor	0x904b34	-	none	-	-	0
+site	src/game/magic/spirit_blast.cpp	40	global	Mem	BattleTask_Slots_addr + slot * at::kTaskStride	0x93a000	-	exact	BattleTask_Slots	records::BattleTask	0
+site	src/game/magic/spirit_blast.cpp	46	global	Mem	Party_Members_addr + actor * at::kPartyStride	0x802d40	-	exact	Party_Members	records::PartyMember	0
+site	src/game/magic/spirit_blast.cpp	47	global	Mem	Battle_Enemies_addr + static_cast<std::uint32_t>(static_cast	0x93b960	-	exact	Battle_Enemies	records::BattleEnemy	0
+site	src/game/magic/spirit_blast.cpp	90	record	Long	src + k	-	via=ActorRecord	-	-	-	0
+site	src/game/magic/spirit_blast.cpp	90	record	SetLong	t + k	-	via=TaskSlot	-	-	-	0
+site	src/game/magic/spirit_blast.cpp	127	record	SetLong	t + 0x80	-	via=SpawnImage	-	-	-	0
 site	src/game/magic/steal.cpp	93	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
 site	src/game/magic/steal.cpp	94	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
 site	src/game/magic/steal.cpp	95	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
@@ -26022,8 +26022,8 @@ site	src/game/scenario/scena_sc9b_fuzz.cpp	769	global	Pointer	Sprite_Current_add
 site	src/game/scenario/scena_sc9b_fuzz.cpp	771	global	B	at::kCounters	0x903848	-	none	-	-	1
 site	src/game/scenario_harness.cpp	133	global	Byte	MoveScript_PartyRecords_addr + 0x62	0x8034e2	-	inside	MoveScript_PartyRecords+0x62	unsigned char	1
 site	src/game/scenario_harness.cpp	133	global	Byte	MoveScript_Var7_addr	0x8034e4	-	exact	MoveScript_Var7	signed char	1
-site	src/game/scenario_harness.cpp	134	global	Byte	Scenario_Chapter_addr	0x8034e0	-	exact	Scenario_Chapter	signed char	1
 site	src/game/scenario_harness.cpp	134	global	Byte	MoveScript_PartyRecords_addr + 0x65	0x8034e5	-	inside	MoveScript_PartyRecords+0x65	unsigned char	1
+site	src/game/scenario_harness.cpp	134	global	Byte	Scenario_Chapter_addr	0x8034e0	-	exact	Scenario_Chapter	signed char	1
 site	src/game/scenario_harness.cpp	144	global	Byte	FieldS_State_addr	0x929f01	-	exact	FieldS_State	unsigned char	1
 site	src/game/scenario_harness.cpp	176	global	Mem	Cond_Flags_addr	0x903f90	-	exact	Cond_Flags	unsigned char	1
 site	src/game/scenario_harness.cpp	176	global	Mem	Cond_Flags_addr + at::kCondFlagsSize	0x904098	-	none	-	-	1
@@ -26387,153 +26387,6 @@ site	src/game/shop/rest_2h_fuzz.cpp	530	global	Mem	Cond_Flags_addr + 0xd5 + b % 
 site	src/game/shop/rest_2h_fuzz.cpp	581	record	SetLong	g_com + 0x10	-	-	-	-	-	1
 site	src/game/shop/rest_2h_fuzz.cpp	582	record	SetLong	g_com + 0x18	-	-	-	-	-	1
 site	src/game/shop/rest_2h_fuzz.cpp	588	global	Mem	Character_IndexById_addr + id	0x66972c	-	exact	Character_IndexById	unsigned char	1
-site	src/game/shop/skill_notes.cpp	56	global	At	CharacterRecords_addr + n * field_s::at::kRecordStride	0x903a70	-	exact	CharacterRecords	records::CharRecord	0
-site	src/game/shop/skill_notes.cpp	68	global	At	field_s::at::kPrintBuf	0x904ba0	-	none	-	-	0
-site	src/game/shop/skill_notes.cpp	106	raw	B	0x8031B2	0x8031b2	-	inside	WindowRecords+0x52	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	107	raw	B	0x8031D6	0x8031d6	-	inside	WindowRecords+0x76	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	116	raw	B	0x8031D7	0x8031d7	-	inside	WindowRecords+0x77	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	117	raw	B	0x8031D8	0x8031d8	-	inside	WindowRecords+0x78	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	118	raw	B	0x8031D9	0x8031d9	-	inside	WindowRecords+0x79	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	185	global	-	field_s::at::kSkillNotes	0x904574	-	none	-	-	0
-site	src/game/shop/skill_notes.cpp	188	record	B	e + 1	-	table=0x904574	-	-	-	0
-site	src/game/shop/skill_notes.cpp	190	global	B	field_s::at::kAbilityRecords	0x65c4c8	-	exact	Ability_Records	-	0
-site	src/game/shop/skill_notes.cpp	190	global	B	field_s::at::kAbilityRecords	0x65c4c8	-	exact	Ability_Records	-	0
-site	src/game/shop/skill_notes.cpp	254	raw	B	0x80318F	0x80318f	-	inside	WindowRecords+0x2f	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	255	raw	SetW	0x803170	0x803170	-	exact	Window0_Arrows	unsigned short	0
-site	src/game/shop/skill_notes.cpp	257	raw	L	0x803188	0x803188	-	inside	WindowRecords+0x28	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	284	global	B	field_s::at::kJoined	0x6bc8bc	-	none	-	-	0
-site	src/game/shop/skill_notes.cpp	292	raw	B	0x8031B2	0x8031b2	-	inside	WindowRecords+0x52	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	298	raw	B	0x8031D6	0x8031d6	-	inside	WindowRecords+0x76	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	299	raw	B	0x8031D7	0x8031d7	-	inside	WindowRecords+0x77	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	300	raw	B	0x8031D8	0x8031d8	-	inside	WindowRecords+0x78	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	301	raw	B	0x8031D9	0x8031d9	-	inside	WindowRecords+0x79	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	307	raw	B	0x80318F	0x80318f	-	inside	WindowRecords+0x2f	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	308	global	B	field_s::at::kTimer	0x929f04	-	none	-	-	0
-site	src/game/shop/skill_notes.cpp	320	raw	B	0x8031FA	0x8031fa	-	exact	Window4_Index	unsigned char	0
-site	src/game/shop/skill_notes.cpp	321	raw	B	0x8031FB	0x8031fb	-	inside	WindowRecords+0x9b	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	322	raw	B	0x8031FC	0x8031fc	-	inside	WindowRecords+0x9c	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	323	raw	B	0x8031FD	0x8031fd	-	inside	WindowRecords+0x9d	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	327	raw	B	0x80318F	0x80318f	-	inside	WindowRecords+0x2f	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	329	global	B	field_s::at::kTimer	0x929f04	-	none	-	-	0
-site	src/game/shop/skill_notes.cpp	339	global	B	field_s::at::kTimer	0x929f04	-	none	-	-	0
-site	src/game/shop/skill_notes.cpp	356	global	L	field_s::at::kPressed	0x7e1bec	-	exact	Input_Pressed	unsigned short	0
-site	src/game/shop/skill_notes.cpp	357	raw	SetW	0x803170	0x803170	-	exact	Window0_Arrows	unsigned short	0
-site	src/game/shop/skill_notes.cpp	364	global	L	field_s::at::kPressed	0x7e1bec	-	exact	Input_Pressed	unsigned short	0
-site	src/game/shop/skill_notes.cpp	372	global	B	field_s::at::kJoined	0x6bc8bc	-	none	-	-	0
-site	src/game/shop/skill_notes.cpp	388	global	B	field_s::at::kTimer	0x929f04	-	none	-	-	0
-site	src/game/shop/skill_notes.cpp	389	global	B	field_s::at::kTimer	0x929f04	-	none	-	-	0
-site	src/game/shop/skill_notes.cpp	407	global	B	field_s::at::kJoined	0x6bc8bc	-	none	-	-	0
-site	src/game/shop/skill_notes.cpp	409	raw	SetW	0x803170	0x803170	-	exact	Window0_Arrows	unsigned short	0
-site	src/game/shop/skill_notes.cpp	411	raw	L	0x8031D0	0x8031d0	-	inside	WindowRecords+0x70	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	423	raw	B	0x8031D9	0x8031d9	-	inside	WindowRecords+0x79	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	431	raw	B	0x8031D9	0x8031d9	-	inside	WindowRecords+0x79	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	434	global	B	field_s::at::kJoined	0x6bc8bc	-	none	-	-	0
-site	src/game/shop/skill_notes.cpp	435	raw	B	0x8031B2	0x8031b2	-	inside	WindowRecords+0x52	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	436	raw	B	0x8031D6	0x8031d6	-	inside	WindowRecords+0x76	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	442	raw	B	0x8031FA	0x8031fa	-	exact	Window4_Index	unsigned char	0
-site	src/game/shop/skill_notes.cpp	443	raw	B	0x8031FB	0x8031fb	-	inside	WindowRecords+0x9b	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	444	raw	B	0x8031FD	0x8031fd	-	inside	WindowRecords+0x9d	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	446	raw	B	0x8031D8	0x8031d8	-	inside	WindowRecords+0x78	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	452	raw	B	0x8031FC	0x8031fc	-	inside	WindowRecords+0x9c	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	480	raw	B	0x8031D6	0x8031d6	-	inside	WindowRecords+0x76	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	481	raw	B	0x8031D7	0x8031d7	-	inside	WindowRecords+0x77	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	482	record	B	RecAddr(member_rec) + 0x7E + slot	-	via=RecAddr	-	-	-	0
-site	src/game/shop/skill_notes.cpp	483	global	W	field_s::at::kAbilityRecords	0x65c4c8	-	exact	Ability_Records	-	0
-site	src/game/shop/skill_notes.cpp	483	raw	SetW	0x803170	0x803170	-	exact	Window0_Arrows	unsigned short	0
-site	src/game/shop/skill_notes.cpp	485	raw	L	0x8031D0	0x8031d0	-	inside	WindowRecords+0x70	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	493	raw	B	0x8031D7	0x8031d7	-	inside	WindowRecords+0x77	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	497	raw	B	0x8031D7	0x8031d7	-	inside	WindowRecords+0x77	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	500	raw	B	0x8031D7	0x8031d7	-	inside	WindowRecords+0x77	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	504	raw	B	0x8031D7	0x8031d7	-	inside	WindowRecords+0x77	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	507	raw	B	0x8031D7	0x8031d7	-	inside	WindowRecords+0x77	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	512	raw	B	0x8031D7	0x8031d7	-	inside	WindowRecords+0x77	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	514	raw	B	0x8031D8	0x8031d8	-	inside	WindowRecords+0x78	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	515	raw	B	0x8031D6	0x8031d6	-	inside	WindowRecords+0x76	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	519	raw	B	0x8031D7	0x8031d7	-	inside	WindowRecords+0x77	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	519	raw	B	0x8031D8	0x8031d8	-	inside	WindowRecords+0x78	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	539	raw	B	0x8031D8	0x8031d8	-	inside	WindowRecords+0x78	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	555	raw	B	0x8031FB	0x8031fb	-	inside	WindowRecords+0x9b	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	557	global	W	field_s::at::kAbilityRecords	0x65c4c8	-	exact	Ability_Records	-	0
-site	src/game/shop/skill_notes.cpp	557	global	B	field_s::at::kSkillNotes	0x904574	-	none	-	-	0
-site	src/game/shop/skill_notes.cpp	557	raw	SetW	0x803170	0x803170	-	exact	Window0_Arrows	unsigned short	0
-site	src/game/shop/skill_notes.cpp	558	raw	L	0x8031F4	0x8031f4	-	inside	WindowRecords+0x94	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	559	raw	B	0x8031FA	0x8031fa	-	exact	Window4_Index	unsigned char	0
-site	src/game/shop/skill_notes.cpp	561	raw	B	0x8031FB	0x8031fb	-	inside	WindowRecords+0x9b	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	565	raw	B	0x8031FB	0x8031fb	-	inside	WindowRecords+0x9b	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	567	raw	B	0x8031FD	0x8031fd	-	inside	WindowRecords+0x9d	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	570	raw	B	0x8031D6	0x8031d6	-	inside	WindowRecords+0x76	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	570	raw	B	0x8031D7	0x8031d7	-	inside	WindowRecords+0x77	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	571	global	B	field_s::at::kSkillNotes	0x904574	-	none	-	-	0
-site	src/game/shop/skill_notes.cpp	578	global	B	field_s::at::kSkillNotes	0x904574	-	none	-	-	0
-site	src/game/shop/skill_notes.cpp	578	raw	B	0x8031FB	0x8031fb	-	inside	WindowRecords+0x9b	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	599	global	B	field_s::at::kTimer	0x929f04	-	none	-	-	0
-site	src/game/shop/skill_notes.cpp	600	global	B	field_s::at::kTimer	0x929f04	-	none	-	-	0
-site	src/game/shop/skill_notes.cpp	606	raw	B	0x80321E	0x80321e	-	inside	WindowRecords+0xbe	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	607	raw	B	0x80321F	0x80321f	-	inside	WindowRecords+0xbf	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	623	raw	SetW	0x803170	0x803170	-	exact	Window0_Arrows	unsigned short	0
-site	src/game/shop/skill_notes.cpp	625	raw	B	0x80321E	0x80321e	-	inside	WindowRecords+0xbe	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	629	raw	B	0x80321E	0x80321e	-	inside	WindowRecords+0xbe	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	630	raw	B	0x80321E	0x80321e	-	inside	WindowRecords+0xbe	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	631	raw	B	0x80321E	0x80321e	-	inside	WindowRecords+0xbe	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	634	raw	B	0x80321E	0x80321e	-	inside	WindowRecords+0xbe	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	635	raw	B	0x80321E	0x80321e	-	inside	WindowRecords+0xbe	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	636	raw	B	0x80321E	0x80321e	-	inside	WindowRecords+0xbe	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	641	raw	B	0x80321E	0x80321e	-	inside	WindowRecords+0xbe	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	643	raw	B	0x80321F	0x80321f	-	inside	WindowRecords+0xbf	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	670	raw	B	0x8031FB	0x8031fb	-	inside	WindowRecords+0x9b	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	672	global	W	field_s::at::kAbilityRecords	0x65c4c8	-	exact	Ability_Records	-	0
-site	src/game/shop/skill_notes.cpp	672	global	B	field_s::at::kSkillNotes	0x904574	-	none	-	-	0
-site	src/game/shop/skill_notes.cpp	672	raw	SetW	0x803170	0x803170	-	exact	Window0_Arrows	unsigned short	0
-site	src/game/shop/skill_notes.cpp	674	raw	B	0x8031FA	0x8031fa	-	exact	Window4_Index	unsigned char	0
-site	src/game/shop/skill_notes.cpp	676	raw	B	0x8031FB	0x8031fb	-	inside	WindowRecords+0x9b	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	680	raw	B	0x8031FB	0x8031fb	-	inside	WindowRecords+0x9b	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	682	raw	B	0x8031FD	0x8031fd	-	inside	WindowRecords+0x9d	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	685	raw	B	0x8031FC	0x8031fc	-	inside	WindowRecords+0x9c	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	686	global	B	field_s::at::kSkillNotes	0x904574	-	none	-	-	0
-site	src/game/shop/skill_notes.cpp	688	raw	B	0x8031FB	0x8031fb	-	inside	WindowRecords+0x9b	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	688	raw	B	0x8031FC	0x8031fc	-	inside	WindowRecords+0x9c	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	695	raw	B	0x8031FC	0x8031fc	-	inside	WindowRecords+0x9c	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	696	raw	B	0x8031FC	0x8031fc	-	inside	WindowRecords+0x9c	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	697	global	B	field_s::at::kSkillNotes	0x904574	-	none	-	-	0
-site	src/game/shop/skill_notes.cpp	698	raw	B	0x8031FB	0x8031fb	-	inside	WindowRecords+0x9b	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	699	global	B	field_s::at::kSkillNotes	0x904574	-	none	-	-	0
-site	src/game/shop/skill_notes.cpp	699	global	B	field_s::at::kSkillNotes	0x904574	-	none	-	-	0
-site	src/game/shop/skill_notes.cpp	700	global	B	field_s::at::kSkillNotes	0x904574	-	none	-	-	0
-site	src/game/shop/skill_notes.cpp	705	raw	B	0x8031FC	0x8031fc	-	inside	WindowRecords+0x9c	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	706	raw	B	0x8031FC	0x8031fc	-	inside	WindowRecords+0x9c	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	709	raw	B	0x80321F	0x80321f	-	inside	WindowRecords+0xbf	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	719	global	ByteShopStates2	shop_states2::at::kCounter	0x929f04	-	none	-	-	0
-site	src/game/shop/skill_notes.cpp	720	global	PutByteShopStates2	shop_states2::at::kCounter	0x929f04	-	none	-	-	0
-site	src/game/shop/skill_notes.cpp	746	global	B	field_s::at::kJoined	0x6bc8bc	-	none	-	-	0
-site	src/game/shop/skill_notes.cpp	752	raw	B	0x80316A	0x80316a	-	exact	Window0_ParamA	unsigned char	0
-site	src/game/shop/skill_notes.cpp	759	raw	B	0x80318E	0x80318e	-	exact	Window1_ParamA	unsigned char	0
-site	src/game/shop/skill_notes.cpp	760	raw	B	0x80318F	0x80318f	-	inside	WindowRecords+0x2f	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	765	raw	B	0x80345E	0x80345e	-	inside	WindowRecords+0x2fe	records::WindowRecord	0
-site	src/game/shop/skill_notes.cpp	808	global	At	field_s::at::kSkillNotes	0x904574	-	none	-	-	0
-site	src/game/shop/skill_notes.cpp	814	global	-	field_s::at::kAbilityRecords	0x65c4c8	-	exact	Ability_Records	-	0
-site	src/game/shop/skill_notes.cpp	822	record	B	record + 0x12	-	table=0x65c4c8	-	-	-	0
-site	src/game/shop/skill_notes.cpp	823	record	B	record + 0x12	-	table=0x65c4c8	-	-	-	0
-site	src/game/shop/skill_notes.cpp	825	record	B	record + 0x12	-	table=0x65c4c8	-	-	-	0
-site	src/game/shop/skill_notes.cpp	831	global	Text	field_s::at::kListTitle	0x664288	-	none	-	-	0
-site	src/game/shop/skill_notes.cpp	832	global	Text	field_s::at::kListTitle	0x664288	-	none	-	-	0
-site	src/game/shop/skill_notes.cpp	834	global	Format	field_s::at::kFmtCount	0x6639c8	-	none	-	-	0
-site	src/game/shop/skill_notes.cpp	836	global	Text	field_s::at::kPiecesA	0x6641e4	-	none	-	-	0
-site	src/game/shop/skill_notes.cpp	837	global	Text	field_s::at::kPiecesB	0x6641f0	-	none	-	-	0
-site	src/game/shop/skill_notes.cpp	848	global	At	field_s::at::kSkillNotes	0x904574	-	none	-	-	0
-site	src/game/shop/skill_notes.cpp	873	global	-	field_s::at::kAbilityRecords	0x65c4c8	-	exact	Ability_Records	-	0
-site	src/game/shop/skill_notes.cpp	877	record	B	record + 0x12	-	table=0x65c4c8	-	-	-	0
-site	src/game/shop/skill_notes.cpp	878	record	B	record + 0x12	-	table=0x65c4c8	-	-	-	0
-site	src/game/shop/skill_notes.cpp	880	record	B	record + 0x12	-	table=0x65c4c8	-	-	-	0
-site	src/game/shop/skill_notes.cpp	887	global	-	field_s::at::kPiecesA	0x6641e4	-	none	-	-	0
-site	src/game/shop/skill_notes.cpp	887	global	-	field_s::at::kPiecesC	0x6641fc	-	none	-	-	0
-site	src/game/shop/skill_notes.cpp	888	global	-	field_s::at::kPiecesD	0x664214	-	none	-	-	0
-site	src/game/shop/skill_notes.cpp	888	global	-	field_s::at::kPiecesE	0x664220	-	none	-	-	0
-site	src/game/shop/skill_notes.cpp	915	global	-	field_s::at::kSkillNotes	0x904574	-	none	-	-	0
-site	src/game/shop/skill_notes.cpp	916	record	B	e + 1	-	table=0x904574	-	-	-	0
-site	src/game/shop/skill_notes.cpp	942	global	Text	field_s::at::kItemLabel	0x66a118	-	none	-	-	0
-site	src/game/shop/skill_notes.cpp	946	global	Text	field_s::at::kPiecesF	0x66422c	-	none	-	-	0
-site	src/game/shop/skill_notes.cpp	947	global	Text	field_s::at::kPiecesG	0x664238	-	none	-	-	0
-site	src/game/shop/skill_notes.cpp	948	global	Text	field_s::at::kPiecesH	0x664244	-	none	-	-	0
 site	src/game/shop/shop_mode.cpp	128	global	BShopStates	shop_states::at::kShopKind	0x929ec2	-	none	-	-	0
 site	src/game/shop/shop_mode.cpp	131	global	PutLong	shop_states::at::kSpriteCurrent	0x937f88	-	exact	Sprite_Current	unsigned char *	0
 site	src/game/shop/shop_mode.cpp	145	global	BShopStates	shop_states::at::kCount	0x929f04	-	none	-	-	0
@@ -26789,6 +26642,153 @@ site	src/game/shop/shop_win_2.cpp	744	global	AtRest2h	rest_2h::at::kPortraitCell
 site	src/game/shop/shop_win_2.cpp	762	record	SetWord	p + 0x18	-	base=Gfx_PacketNext	-	-	-	0
 site	src/game/shop/shop_win_2.cpp	763	record	SetWord	p + 0x1A	-	base=Gfx_PacketNext	-	-	-	0
 site	src/game/shop/shop_win_2.cpp	764	record	SetWord	p + 0x16	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/shop/skill_notes.cpp	56	global	At	CharacterRecords_addr + n * field_s::at::kRecordStride	0x903a70	-	exact	CharacterRecords	records::CharRecord	0
+site	src/game/shop/skill_notes.cpp	68	global	At	field_s::at::kPrintBuf	0x904ba0	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	106	raw	B	0x8031B2	0x8031b2	-	inside	WindowRecords+0x52	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	107	raw	B	0x8031D6	0x8031d6	-	inside	WindowRecords+0x76	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	116	raw	B	0x8031D7	0x8031d7	-	inside	WindowRecords+0x77	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	117	raw	B	0x8031D8	0x8031d8	-	inside	WindowRecords+0x78	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	118	raw	B	0x8031D9	0x8031d9	-	inside	WindowRecords+0x79	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	185	global	-	field_s::at::kSkillNotes	0x904574	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	188	record	B	e + 1	-	table=0x904574	-	-	-	0
+site	src/game/shop/skill_notes.cpp	190	global	B	field_s::at::kAbilityRecords	0x65c4c8	-	exact	Ability_Records	-	0
+site	src/game/shop/skill_notes.cpp	190	global	B	field_s::at::kAbilityRecords	0x65c4c8	-	exact	Ability_Records	-	0
+site	src/game/shop/skill_notes.cpp	254	raw	B	0x80318F	0x80318f	-	inside	WindowRecords+0x2f	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	255	raw	SetW	0x803170	0x803170	-	exact	Window0_Arrows	unsigned short	0
+site	src/game/shop/skill_notes.cpp	257	raw	L	0x803188	0x803188	-	inside	WindowRecords+0x28	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	284	global	B	field_s::at::kJoined	0x6bc8bc	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	292	raw	B	0x8031B2	0x8031b2	-	inside	WindowRecords+0x52	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	298	raw	B	0x8031D6	0x8031d6	-	inside	WindowRecords+0x76	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	299	raw	B	0x8031D7	0x8031d7	-	inside	WindowRecords+0x77	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	300	raw	B	0x8031D8	0x8031d8	-	inside	WindowRecords+0x78	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	301	raw	B	0x8031D9	0x8031d9	-	inside	WindowRecords+0x79	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	307	raw	B	0x80318F	0x80318f	-	inside	WindowRecords+0x2f	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	308	global	B	field_s::at::kTimer	0x929f04	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	320	raw	B	0x8031FA	0x8031fa	-	exact	Window4_Index	unsigned char	0
+site	src/game/shop/skill_notes.cpp	321	raw	B	0x8031FB	0x8031fb	-	inside	WindowRecords+0x9b	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	322	raw	B	0x8031FC	0x8031fc	-	inside	WindowRecords+0x9c	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	323	raw	B	0x8031FD	0x8031fd	-	inside	WindowRecords+0x9d	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	327	raw	B	0x80318F	0x80318f	-	inside	WindowRecords+0x2f	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	329	global	B	field_s::at::kTimer	0x929f04	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	339	global	B	field_s::at::kTimer	0x929f04	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	356	global	L	field_s::at::kPressed	0x7e1bec	-	exact	Input_Pressed	unsigned short	0
+site	src/game/shop/skill_notes.cpp	357	raw	SetW	0x803170	0x803170	-	exact	Window0_Arrows	unsigned short	0
+site	src/game/shop/skill_notes.cpp	364	global	L	field_s::at::kPressed	0x7e1bec	-	exact	Input_Pressed	unsigned short	0
+site	src/game/shop/skill_notes.cpp	372	global	B	field_s::at::kJoined	0x6bc8bc	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	388	global	B	field_s::at::kTimer	0x929f04	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	389	global	B	field_s::at::kTimer	0x929f04	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	407	global	B	field_s::at::kJoined	0x6bc8bc	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	409	raw	SetW	0x803170	0x803170	-	exact	Window0_Arrows	unsigned short	0
+site	src/game/shop/skill_notes.cpp	411	raw	L	0x8031D0	0x8031d0	-	inside	WindowRecords+0x70	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	423	raw	B	0x8031D9	0x8031d9	-	inside	WindowRecords+0x79	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	431	raw	B	0x8031D9	0x8031d9	-	inside	WindowRecords+0x79	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	434	global	B	field_s::at::kJoined	0x6bc8bc	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	435	raw	B	0x8031B2	0x8031b2	-	inside	WindowRecords+0x52	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	436	raw	B	0x8031D6	0x8031d6	-	inside	WindowRecords+0x76	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	442	raw	B	0x8031FA	0x8031fa	-	exact	Window4_Index	unsigned char	0
+site	src/game/shop/skill_notes.cpp	443	raw	B	0x8031FB	0x8031fb	-	inside	WindowRecords+0x9b	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	444	raw	B	0x8031FD	0x8031fd	-	inside	WindowRecords+0x9d	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	446	raw	B	0x8031D8	0x8031d8	-	inside	WindowRecords+0x78	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	452	raw	B	0x8031FC	0x8031fc	-	inside	WindowRecords+0x9c	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	480	raw	B	0x8031D6	0x8031d6	-	inside	WindowRecords+0x76	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	481	raw	B	0x8031D7	0x8031d7	-	inside	WindowRecords+0x77	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	482	record	B	RecAddr(member_rec) + 0x7E + slot	-	via=RecAddr	-	-	-	0
+site	src/game/shop/skill_notes.cpp	483	global	W	field_s::at::kAbilityRecords	0x65c4c8	-	exact	Ability_Records	-	0
+site	src/game/shop/skill_notes.cpp	483	raw	SetW	0x803170	0x803170	-	exact	Window0_Arrows	unsigned short	0
+site	src/game/shop/skill_notes.cpp	485	raw	L	0x8031D0	0x8031d0	-	inside	WindowRecords+0x70	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	493	raw	B	0x8031D7	0x8031d7	-	inside	WindowRecords+0x77	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	497	raw	B	0x8031D7	0x8031d7	-	inside	WindowRecords+0x77	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	500	raw	B	0x8031D7	0x8031d7	-	inside	WindowRecords+0x77	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	504	raw	B	0x8031D7	0x8031d7	-	inside	WindowRecords+0x77	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	507	raw	B	0x8031D7	0x8031d7	-	inside	WindowRecords+0x77	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	512	raw	B	0x8031D7	0x8031d7	-	inside	WindowRecords+0x77	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	514	raw	B	0x8031D8	0x8031d8	-	inside	WindowRecords+0x78	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	515	raw	B	0x8031D6	0x8031d6	-	inside	WindowRecords+0x76	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	519	raw	B	0x8031D7	0x8031d7	-	inside	WindowRecords+0x77	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	519	raw	B	0x8031D8	0x8031d8	-	inside	WindowRecords+0x78	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	539	raw	B	0x8031D8	0x8031d8	-	inside	WindowRecords+0x78	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	555	raw	B	0x8031FB	0x8031fb	-	inside	WindowRecords+0x9b	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	557	global	W	field_s::at::kAbilityRecords	0x65c4c8	-	exact	Ability_Records	-	0
+site	src/game/shop/skill_notes.cpp	557	global	B	field_s::at::kSkillNotes	0x904574	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	557	raw	SetW	0x803170	0x803170	-	exact	Window0_Arrows	unsigned short	0
+site	src/game/shop/skill_notes.cpp	558	raw	L	0x8031F4	0x8031f4	-	inside	WindowRecords+0x94	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	559	raw	B	0x8031FA	0x8031fa	-	exact	Window4_Index	unsigned char	0
+site	src/game/shop/skill_notes.cpp	561	raw	B	0x8031FB	0x8031fb	-	inside	WindowRecords+0x9b	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	565	raw	B	0x8031FB	0x8031fb	-	inside	WindowRecords+0x9b	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	567	raw	B	0x8031FD	0x8031fd	-	inside	WindowRecords+0x9d	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	570	raw	B	0x8031D6	0x8031d6	-	inside	WindowRecords+0x76	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	570	raw	B	0x8031D7	0x8031d7	-	inside	WindowRecords+0x77	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	571	global	B	field_s::at::kSkillNotes	0x904574	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	578	global	B	field_s::at::kSkillNotes	0x904574	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	578	raw	B	0x8031FB	0x8031fb	-	inside	WindowRecords+0x9b	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	599	global	B	field_s::at::kTimer	0x929f04	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	600	global	B	field_s::at::kTimer	0x929f04	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	606	raw	B	0x80321E	0x80321e	-	inside	WindowRecords+0xbe	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	607	raw	B	0x80321F	0x80321f	-	inside	WindowRecords+0xbf	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	623	raw	SetW	0x803170	0x803170	-	exact	Window0_Arrows	unsigned short	0
+site	src/game/shop/skill_notes.cpp	625	raw	B	0x80321E	0x80321e	-	inside	WindowRecords+0xbe	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	629	raw	B	0x80321E	0x80321e	-	inside	WindowRecords+0xbe	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	630	raw	B	0x80321E	0x80321e	-	inside	WindowRecords+0xbe	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	631	raw	B	0x80321E	0x80321e	-	inside	WindowRecords+0xbe	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	634	raw	B	0x80321E	0x80321e	-	inside	WindowRecords+0xbe	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	635	raw	B	0x80321E	0x80321e	-	inside	WindowRecords+0xbe	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	636	raw	B	0x80321E	0x80321e	-	inside	WindowRecords+0xbe	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	641	raw	B	0x80321E	0x80321e	-	inside	WindowRecords+0xbe	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	643	raw	B	0x80321F	0x80321f	-	inside	WindowRecords+0xbf	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	670	raw	B	0x8031FB	0x8031fb	-	inside	WindowRecords+0x9b	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	672	global	W	field_s::at::kAbilityRecords	0x65c4c8	-	exact	Ability_Records	-	0
+site	src/game/shop/skill_notes.cpp	672	global	B	field_s::at::kSkillNotes	0x904574	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	672	raw	SetW	0x803170	0x803170	-	exact	Window0_Arrows	unsigned short	0
+site	src/game/shop/skill_notes.cpp	674	raw	B	0x8031FA	0x8031fa	-	exact	Window4_Index	unsigned char	0
+site	src/game/shop/skill_notes.cpp	676	raw	B	0x8031FB	0x8031fb	-	inside	WindowRecords+0x9b	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	680	raw	B	0x8031FB	0x8031fb	-	inside	WindowRecords+0x9b	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	682	raw	B	0x8031FD	0x8031fd	-	inside	WindowRecords+0x9d	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	685	raw	B	0x8031FC	0x8031fc	-	inside	WindowRecords+0x9c	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	686	global	B	field_s::at::kSkillNotes	0x904574	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	688	raw	B	0x8031FB	0x8031fb	-	inside	WindowRecords+0x9b	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	688	raw	B	0x8031FC	0x8031fc	-	inside	WindowRecords+0x9c	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	695	raw	B	0x8031FC	0x8031fc	-	inside	WindowRecords+0x9c	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	696	raw	B	0x8031FC	0x8031fc	-	inside	WindowRecords+0x9c	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	697	global	B	field_s::at::kSkillNotes	0x904574	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	698	raw	B	0x8031FB	0x8031fb	-	inside	WindowRecords+0x9b	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	699	global	B	field_s::at::kSkillNotes	0x904574	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	699	global	B	field_s::at::kSkillNotes	0x904574	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	700	global	B	field_s::at::kSkillNotes	0x904574	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	705	raw	B	0x8031FC	0x8031fc	-	inside	WindowRecords+0x9c	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	706	raw	B	0x8031FC	0x8031fc	-	inside	WindowRecords+0x9c	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	709	raw	B	0x80321F	0x80321f	-	inside	WindowRecords+0xbf	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	719	global	ByteShopStates2	shop_states2::at::kCounter	0x929f04	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	720	global	PutByteShopStates2	shop_states2::at::kCounter	0x929f04	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	746	global	B	field_s::at::kJoined	0x6bc8bc	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	752	raw	B	0x80316A	0x80316a	-	exact	Window0_ParamA	unsigned char	0
+site	src/game/shop/skill_notes.cpp	759	raw	B	0x80318E	0x80318e	-	exact	Window1_ParamA	unsigned char	0
+site	src/game/shop/skill_notes.cpp	760	raw	B	0x80318F	0x80318f	-	inside	WindowRecords+0x2f	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	765	raw	B	0x80345E	0x80345e	-	inside	WindowRecords+0x2fe	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	808	global	At	field_s::at::kSkillNotes	0x904574	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	814	global	-	field_s::at::kAbilityRecords	0x65c4c8	-	exact	Ability_Records	-	0
+site	src/game/shop/skill_notes.cpp	822	record	B	record + 0x12	-	table=0x65c4c8	-	-	-	0
+site	src/game/shop/skill_notes.cpp	823	record	B	record + 0x12	-	table=0x65c4c8	-	-	-	0
+site	src/game/shop/skill_notes.cpp	825	record	B	record + 0x12	-	table=0x65c4c8	-	-	-	0
+site	src/game/shop/skill_notes.cpp	831	global	Text	field_s::at::kListTitle	0x664288	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	832	global	Text	field_s::at::kListTitle	0x664288	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	834	global	Format	field_s::at::kFmtCount	0x6639c8	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	836	global	Text	field_s::at::kPiecesA	0x6641e4	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	837	global	Text	field_s::at::kPiecesB	0x6641f0	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	848	global	At	field_s::at::kSkillNotes	0x904574	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	873	global	-	field_s::at::kAbilityRecords	0x65c4c8	-	exact	Ability_Records	-	0
+site	src/game/shop/skill_notes.cpp	877	record	B	record + 0x12	-	table=0x65c4c8	-	-	-	0
+site	src/game/shop/skill_notes.cpp	878	record	B	record + 0x12	-	table=0x65c4c8	-	-	-	0
+site	src/game/shop/skill_notes.cpp	880	record	B	record + 0x12	-	table=0x65c4c8	-	-	-	0
+site	src/game/shop/skill_notes.cpp	887	global	-	field_s::at::kPiecesA	0x6641e4	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	887	global	-	field_s::at::kPiecesC	0x6641fc	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	888	global	-	field_s::at::kPiecesD	0x664214	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	888	global	-	field_s::at::kPiecesE	0x664220	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	915	global	-	field_s::at::kSkillNotes	0x904574	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	916	record	B	e + 1	-	table=0x904574	-	-	-	0
+site	src/game/shop/skill_notes.cpp	942	global	Text	field_s::at::kItemLabel	0x66a118	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	946	global	Text	field_s::at::kPiecesF	0x66422c	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	947	global	Text	field_s::at::kPiecesG	0x664238	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	948	global	Text	field_s::at::kPiecesH	0x664244	-	none	-	-	0
 site	src/game/solo/solo_battle.cpp	685	global	At	mode_rest::at::kMemberCount	0x904ab0	-	none	-	-	0
 site	src/game/solo/solo_party_set.cpp	49	global	At	mode_rest::at::kFormation	0x904aac	-	none	-	-	0
 site	src/game/text/fishing_text.cpp	289	global	Byte	kLineRecords	0x653b98	-	none	-	-	0
@@ -29759,13 +29759,13 @@ const	kClutSource	0x80e980	data	2	src/game/magic_s24_callees.h:33(magic_s24::cel
 const	kClut7B	0x811440	data	1	src/game/rest_4f_callees.h:91(rest_4f::at)	-	-	inside	unsigned short	at
 const	kClut	0x812980	data	1	src/game/magic/fireblast.cpp:165((anon))	-	-	inside	unsigned short	module
 const	kClutRow	0x812980	data	1	src/game/magic_fx_reached_callees.h:75(magic_fx_reached::at)	-	-	inside	unsigned short	at
-const	kClutRow	0x812980	data	4	src/game/magic/silence.cpp:66((anon));src/game/magic/fireblast.cpp:61((anon));src/game/magic_s24_callees.h:32(magic_s24::cell);src/game/magic_s29_callees.h:67(magic_s29::cell)	-	-	inside	unsigned short	module
+const	kClutRow	0x812980	data	4	src/game/magic/fireblast.cpp:61((anon));src/game/magic/silence.cpp:66((anon));src/game/magic_s24_callees.h:32(magic_s24::cell);src/game/magic_s29_callees.h:67(magic_s29::cell)	-	-	inside	unsigned short	module
 const	kClutEnd	0x812b80	data	1	src/game/magic/fireblast.cpp:167((anon))	-	-	inside	unsigned short	module
 const	kBankTable	0x813580	data	1	src/game/field_event_callees.h:33(field_event::at)	-	-	none	-	at
 const	kHalf	0x820000	data	1	src/game/field/map_view.cpp:90((anon))	-	-	none	-	module
 const	kAnimSetField	0x8b3580	data	2	src/game/battle_e2_callees.h:95(battle_e2::at);src/game/battle_fx_tasks_callees.h:53(battle_fx_tasks::at)	-	-	none	-	at
 const	kBankDefault	0x8b3580	data	1	src/game/magic_s27_callees.h:27(magic_s27::raw)	-	-	none	-	module
-const	kFrameSetBattle	0x8b3580	data	16	src/game/battle/battle_fx_2.cpp:55((anon));src/game/core/main_cannon.cpp:41((anon));src/game/magic/bone_dart_shaft.cpp:38((anon));src/game/magic/elem_strike.cpp:45((anon));src/game/magic/geo_breath_child.cpp:48((anon));src/game/magic/intimidate_trail.cpp:45((anon));src/game/magic/lavaburst_child.cpp:49((anon));src/game/magic/disembowel.cpp:36((anon));src/game/magic/magic_225_veil.cpp:54((anon));src/game/magic/magma_breath_record.cpp:48((anon));src/game/magic/meteor_strike_rock.cpp:49((anon));src/game/magic/mighty_chop_blade.cpp:57((anon));src/game/magic/ovum.cpp:41((anon));src/game/magic/purify.cpp:38((anon));src/game/magic/super_combo.cpp:40((anon));src/game/magic/war_shout_mote.cpp:40((anon))	-	-	none	-	module
+const	kFrameSetBattle	0x8b3580	data	16	src/game/battle/battle_fx_2.cpp:55((anon));src/game/core/main_cannon.cpp:41((anon));src/game/magic/bone_dart_shaft.cpp:38((anon));src/game/magic/disembowel.cpp:36((anon));src/game/magic/elem_strike.cpp:45((anon));src/game/magic/geo_breath_child.cpp:48((anon));src/game/magic/intimidate_trail.cpp:45((anon));src/game/magic/lavaburst_child.cpp:49((anon));src/game/magic/magic_225_veil.cpp:54((anon));src/game/magic/magma_breath_record.cpp:48((anon));src/game/magic/meteor_strike_rock.cpp:49((anon));src/game/magic/mighty_chop_blade.cpp:57((anon));src/game/magic/ovum.cpp:41((anon));src/game/magic/purify.cpp:38((anon));src/game/magic/super_combo.cpp:40((anon));src/game/magic/war_shout_mote.cpp:40((anon))	-	-	none	-	module
 const	kBankCount	0x8c3580	data	2	src/game/rest_2a_callees.h:19(rest_2a::at);src/game/sprite_pose.h:19(sprite_pose::at)	-	-	none	-	at
 const	kBankRecordsAt	0x8c3584	data	1	src/game/rest_2a_callees.h:21(rest_2a::at)	-	-	none	-	at
 const	kCellMap	0x8c3d80	data	1	src/game/inventory_ops_callees.h:35(inventory_ops::at)	-	-	none	-	at
@@ -29777,7 +29777,7 @@ const	kKinds	0x8c55c8	data	2	src/game/field_hidden_callees.h:75(field_hidden::at
 const	kAiScripts	0x8c5600	data	2	src/game/battle_damage_callees.h:97(battle_damage::at);src/game/battle_e5_callees.h:83(battle_e5::at)	-	-	none	-	at
 const	kAiScripts	0x8c5600	data	1	src/game/battle_misc_callees.h:82(battle_misc)	-	-	none	-	module
 const	kEnemyDataY	0x8c564f	data	1	src/game/battle_e2_callees.h:106(battle_e2::at)	-	-	none	-	at
-const	kEnemyLift	0x8c564f	data	4	src/game/magic/influence_right.cpp:46((anon));src/game/magic/silence.cpp:70((anon));src/game/magic/magic_s15_fuzz.cpp:179(magic_s15::(anon));src/game/magic/magic_s20_fuzz.cpp:271(magic_s20::(anon))	-	-	none	-	module
+const	kEnemyLift	0x8c564f	data	4	src/game/magic/influence_right.cpp:46((anon));src/game/magic/magic_s15_fuzz.cpp:179(magic_s15::(anon));src/game/magic/magic_s20_fuzz.cpp:271(magic_s20::(anon));src/game/magic/silence.cpp:70((anon))	-	-	none	-	module
 const	kEnemyDataCount	0x8c5652	data	2	src/game/battle_e2_callees.h:107(battle_e2::at);src/game/boss_si_callees.h:46(boss_si::at)	-	-	none	-	at
 const	kEnemyDataCount9	0x8c5652	data	1	src/game/boss_sh_callees.h:74(boss_sh::at)	-	-	none	-	at
 const	kEnemyFxSize	0x8c5652	data	2	src/game/battle_items_callees.h:75(battle_items::at);src/game/boss_sj_callees.h:49(boss_sj::at)	-	-	none	-	at
@@ -29918,12 +29918,12 @@ const	kObjectIndex	0x903850	data	1	src/game/area_w4f_callees.h:47(area_w4f::at)	
 const	kOriginX_addr	0x903850	data	1	src/game/rest_3g_callees.h:77(rest_3g::at)	SharedScratch	block	exact	records::SharedScratch	at
 const	kPickColumn	0x903850	data	1	src/game/area_entry_callees.h:33(area_entry)	SharedScratch	block	exact	records::SharedScratch	module
 const	kR	0x903850	data	1	src/game/magic_s23_callees.h:35(magic_s23::at)	SharedScratch	block	exact	records::SharedScratch	at
-const	kR	0x903850	data	4	src/game/magic/sirocco.cpp:89((anon));src/game/magic/kyrie.cpp:100((anon));src/game/magic/spell_death.cpp:87((anon));src/game/magic_s29_callees.h:36(magic_s29::cell)	SharedScratch	block	exact	records::SharedScratch	module
+const	kR	0x903850	data	4	src/game/magic/kyrie.cpp:100((anon));src/game/magic/sirocco.cpp:89((anon));src/game/magic/spell_death.cpp:87((anon));src/game/magic_s29_callees.h:36(magic_s29::cell)	SharedScratch	block	exact	records::SharedScratch	module
 const	kRadius	0x903850	data	3	src/game/magic/barrier.cpp:41((anon));src/game/magic/barrier_ring.cpp:41((anon));src/game/magic/shield_spark.cpp:52((anon))	SharedScratch	block	exact	records::SharedScratch	module
-const	kS	0x903850	data	73	src/game/battle/combustion_glow.cpp:43((anon));src/game/battle/combustion_mote.cpp:43((anon));src/game/battle/counter_mark.cpp:38((anon));src/game/battle/dragon_breath_beam.cpp:42((anon));src/game/field/jump_child.cpp:38((anon));src/game/magic/accession_bolt.cpp:36((anon));src/game/magic/accession_orb.cpp:36((anon));src/game/magic/accession_ring.cpp:39((anon));src/game/magic/accession_spark.cpp:39((anon));src/game/magic/aura_breath_dome.cpp:41((anon));src/game/magic/benediction_child.cpp:41((anon));src/game/magic/berserk.cpp:38((anon));src/game/magic/blitz_bolt.cpp:40((anon));src/game/magic/blizzard_shard.cpp:41((anon));src/game/magic/bonebreak_mote.cpp:40((anon));src/game/magic/breath_beam.cpp:38((anon));src/game/magic/breath_mote.cpp:41((anon));src/game/magic/burn.cpp:40((anon));src/game/magic/charm_mote.cpp:45((anon));src/game/magic/chill_ray.cpp:64((anon));src/game/magic/chlorine.cpp:40((anon));src/game/magic/combustion_flash.cpp:39((anon));src/game/magic/corona_ray.cpp:43((anon));src/game/magic/cure_mote.cpp:41((anon));src/game/magic/doom_breath_orb.cpp:39((anon));src/game/magic/dream_breath_mote.cpp:42((anon));src/game/magic/ebonfire_ring.cpp:104((anon));src/game/magic/elem_breath_mote.cpp:42((anon));src/game/magic/enlighten_rays.cpp:36((anon));src/game/magic/evil_eye_beam.cpp:38((anon));src/game/magic/focus_aura.cpp:38((anon));src/game/magic/foretell.cpp:56((anon));src/game/magic/geo_breath_child.cpp:43((anon));src/game/magic/holocaust_beam.cpp:42((anon));src/game/magic/influence_right.cpp:39((anon));src/game/magic/intimidate_trail.cpp:41((anon));src/game/magic/jolt_bolt.cpp:41((anon));src/game/magic/kaiser_pillar.cpp:42((anon));src/game/magic/kaiser_ring.cpp:43((anon));src/game/magic/kick_image.cpp:40((anon));src/game/magic/last_resort_beam.cpp:41((anon));src/game/magic/lavaburst_child.cpp:43((anon));src/game/magic/lightning_bolt.cpp:39((anon));src/game/magic/fire_whip.cpp:38((anon));src/game/magic/remedy.cpp:36((anon));src/game/magic/gloom.cpp:41((anon));src/game/magic/magic_213_mote.cpp:40((anon));src/game/magic/magic_225_veil.cpp:46((anon));src/game/magic/magic_ball.cpp:39((anon));src/game/magic/magic_c2_fuzz.cpp:258(magic_c2::(anon));src/game/magic/magic_s32_fuzz.cpp:171(magic_s32::(anon));src/game/magic/magma_breath_record.cpp:43((anon));src/game/magic/meteor_strike_rock.cpp:46((anon));src/game/magic/mind_sword_blade.cpp:36((anon));src/game/magic/monopolize_mote.cpp:45((anon));src/game/magic/myollnir.cpp:41((anon));src/game/magic/pentagram.cpp:40((anon));src/game/magic/pollen_mote.cpp:40((anon));src/game/magic/rotten_breath_mote.cpp:42((anon));src/game/magic/sacrifice_actor.cpp:43((anon));src/game/magic/sanctuary_mote.cpp:40((anon));src/game/magic/snap_wave.cpp:40((anon));src/game/magic/sparkle.cpp:171((anon));src/game/magic/sudden_death_child.cpp:38((anon));src/game/magic/thunder_clap_bolt.cpp:43((anon));src/game/magic/tornado_mote.cpp:40((anon));src/game/magic/transfer_mote.cpp:64((anon));src/game/magic/tsunami_wave.cpp:43((anon));src/game/magic/venom_ring.cpp:42((anon));src/game/magic/wall_of_fire_child.cpp:40((anon));src/game/magic/war_shout_mote.cpp:36((anon));src/game/magic/ward_mote.cpp:40((anon));src/game/magic/whelp_breath_flames.cpp:44((anon))	SharedScratch	block	exact	records::SharedScratch	module
+const	kS	0x903850	data	73	src/game/battle/combustion_glow.cpp:43((anon));src/game/battle/combustion_mote.cpp:43((anon));src/game/battle/counter_mark.cpp:38((anon));src/game/battle/dragon_breath_beam.cpp:42((anon));src/game/field/jump_child.cpp:38((anon));src/game/magic/accession_bolt.cpp:36((anon));src/game/magic/accession_orb.cpp:36((anon));src/game/magic/accession_ring.cpp:39((anon));src/game/magic/accession_spark.cpp:39((anon));src/game/magic/aura_breath_dome.cpp:41((anon));src/game/magic/benediction_child.cpp:41((anon));src/game/magic/berserk.cpp:38((anon));src/game/magic/blitz_bolt.cpp:40((anon));src/game/magic/blizzard_shard.cpp:41((anon));src/game/magic/bonebreak_mote.cpp:40((anon));src/game/magic/breath_beam.cpp:38((anon));src/game/magic/breath_mote.cpp:41((anon));src/game/magic/burn.cpp:40((anon));src/game/magic/charm_mote.cpp:45((anon));src/game/magic/chill_ray.cpp:64((anon));src/game/magic/chlorine.cpp:40((anon));src/game/magic/combustion_flash.cpp:39((anon));src/game/magic/corona_ray.cpp:43((anon));src/game/magic/cure_mote.cpp:41((anon));src/game/magic/doom_breath_orb.cpp:39((anon));src/game/magic/dream_breath_mote.cpp:42((anon));src/game/magic/ebonfire_ring.cpp:104((anon));src/game/magic/elem_breath_mote.cpp:42((anon));src/game/magic/enlighten_rays.cpp:36((anon));src/game/magic/evil_eye_beam.cpp:38((anon));src/game/magic/fire_whip.cpp:38((anon));src/game/magic/focus_aura.cpp:38((anon));src/game/magic/foretell.cpp:56((anon));src/game/magic/geo_breath_child.cpp:43((anon));src/game/magic/gloom.cpp:41((anon));src/game/magic/holocaust_beam.cpp:42((anon));src/game/magic/influence_right.cpp:39((anon));src/game/magic/intimidate_trail.cpp:41((anon));src/game/magic/jolt_bolt.cpp:41((anon));src/game/magic/kaiser_pillar.cpp:42((anon));src/game/magic/kaiser_ring.cpp:43((anon));src/game/magic/kick_image.cpp:40((anon));src/game/magic/last_resort_beam.cpp:41((anon));src/game/magic/lavaburst_child.cpp:43((anon));src/game/magic/lightning_bolt.cpp:39((anon));src/game/magic/magic_213_mote.cpp:40((anon));src/game/magic/magic_225_veil.cpp:46((anon));src/game/magic/magic_ball.cpp:39((anon));src/game/magic/magic_c2_fuzz.cpp:258(magic_c2::(anon));src/game/magic/magic_s32_fuzz.cpp:171(magic_s32::(anon));src/game/magic/magma_breath_record.cpp:43((anon));src/game/magic/meteor_strike_rock.cpp:46((anon));src/game/magic/mind_sword_blade.cpp:36((anon));src/game/magic/monopolize_mote.cpp:45((anon));src/game/magic/myollnir.cpp:41((anon));src/game/magic/pentagram.cpp:40((anon));src/game/magic/pollen_mote.cpp:40((anon));src/game/magic/remedy.cpp:36((anon));src/game/magic/rotten_breath_mote.cpp:42((anon));src/game/magic/sacrifice_actor.cpp:43((anon));src/game/magic/sanctuary_mote.cpp:40((anon));src/game/magic/snap_wave.cpp:40((anon));src/game/magic/sparkle.cpp:171((anon));src/game/magic/sudden_death_child.cpp:38((anon));src/game/magic/thunder_clap_bolt.cpp:43((anon));src/game/magic/tornado_mote.cpp:40((anon));src/game/magic/transfer_mote.cpp:64((anon));src/game/magic/tsunami_wave.cpp:43((anon));src/game/magic/venom_ring.cpp:42((anon));src/game/magic/wall_of_fire_child.cpp:40((anon));src/game/magic/war_shout_mote.cpp:36((anon));src/game/magic/ward_mote.cpp:40((anon));src/game/magic/whelp_breath_flames.cpp:44((anon))	SharedScratch	block	exact	records::SharedScratch	module
 const	kScale_addr	0x903850	data	1	src/game/effect_3b_callees.h:24(effect_3b::at)	SharedScratch	block	exact	records::SharedScratch	at
 const	kScratch	0x903850	data	4	src/game/area_w1f_callees.h:36(area_w1f::at);src/game/area_w3d_callees.h:40(area_w3d::at);src/game/area_w4b_callees.h:38(area_w4b::at);src/game/battle_items_callees.h:62(battle_items::at)	SharedScratch	block	exact	records::SharedScratch	at
-const	kScratch	0x903850	data	41	src/game/battle/battle_misc_fuzz.cpp:87(battle_misc::(anon));src/game/field/field_misc_fuzz.cpp:71(field_misc::(anon));src/game/magic/battle_odds_fuzz.cpp:74(battle_odds::(anon));src/game/magic/frost_ring.cpp:38((anon));src/game/magic/iceblast.cpp:38((anon));src/game/magic/silence.cpp:63((anon));src/game/magic/magic_088.cpp:65((anon));src/game/magic/fireblast.cpp:58((anon));src/game/magic/magic_c1_fuzz.cpp:294(magic_c1::(anon));src/game/magic/magic_s01_fuzz.cpp:148(magic_s01::(anon));src/game/magic/magic_s03_fuzz.cpp:214(magic_s03::(anon));src/game/magic/magic_s04_fuzz.cpp:247(magic_s04::(anon));src/game/magic/magic_s07_fuzz.cpp:255(magic_s07::(anon));src/game/magic/magic_s08_fuzz.cpp:255(magic_s08::(anon));src/game/magic/magic_s09_fuzz.cpp:230(magic_s09::(anon));src/game/magic/magic_s10_fuzz.cpp:270(magic_s10::(anon));src/game/magic/magic_s11_fuzz.cpp:173(magic_s11::(anon));src/game/magic/magic_s12_fuzz.cpp:203(magic_s12::(anon));src/game/magic/magic_s13_fuzz.cpp:140(magic_s13::(anon));src/game/magic/magic_s14_fuzz.cpp:237(magic_s14::(anon));src/game/magic/magic_s15_fuzz.cpp:178(magic_s15::(anon));src/game/magic/magic_s16_fuzz.cpp:320(magic_s16::(anon));src/game/magic/magic_s22_fuzz.cpp:274(magic_s22::(anon));src/game/magic/magic_s25_fuzz.cpp:307(magic_s25::(anon));src/game/magic/magic_s26_fuzz.cpp:150(magic_s26::(anon));src/game/magic/magic_s27_fuzz.cpp:274(magic_s27::(anon));src/game/magic/magic_s28_fuzz.cpp:134(magic_s28::(anon));src/game/magic/magic_s30_fuzz.cpp:233(magic_s30::(anon));src/game/magic/magic_s31_fuzz.cpp:234(magic_s31::(anon));src/game/magic/magic_s33_fuzz.cpp:245(magic_s33::(anon));src/game/magic/magic_s34_fuzz.cpp:215(magic_s34::(anon));src/game/magic/magic_s35_fuzz.cpp:205(magic_s35::(anon));src/game/magic/magic_s36_fuzz.cpp:215(magic_s36::(anon));src/game/magic/magic_s37_fuzz.cpp:247(magic_s37::(anon));src/game/magic/magic_s38_fuzz.cpp:242(magic_s38::(anon));src/game/magic/sparkle.cpp:234((anon));src/game/magic/spell_confuse.cpp:48((anon));src/game/magic/spell_ragnarok.cpp:44((anon));src/game/magic/spell_sleep.cpp:44((anon));src/game/magic_s24_callees.h:36(magic_s24::cell);src/game/magic_s29_callees.h:35(magic_s29::cell)	SharedScratch	block	exact	records::SharedScratch	module
+const	kScratch	0x903850	data	41	src/game/battle/battle_misc_fuzz.cpp:87(battle_misc::(anon));src/game/field/field_misc_fuzz.cpp:71(field_misc::(anon));src/game/magic/battle_odds_fuzz.cpp:74(battle_odds::(anon));src/game/magic/fireblast.cpp:58((anon));src/game/magic/frost_ring.cpp:38((anon));src/game/magic/iceblast.cpp:38((anon));src/game/magic/magic_088.cpp:65((anon));src/game/magic/magic_c1_fuzz.cpp:294(magic_c1::(anon));src/game/magic/magic_s01_fuzz.cpp:148(magic_s01::(anon));src/game/magic/magic_s03_fuzz.cpp:214(magic_s03::(anon));src/game/magic/magic_s04_fuzz.cpp:247(magic_s04::(anon));src/game/magic/magic_s07_fuzz.cpp:255(magic_s07::(anon));src/game/magic/magic_s08_fuzz.cpp:255(magic_s08::(anon));src/game/magic/magic_s09_fuzz.cpp:230(magic_s09::(anon));src/game/magic/magic_s10_fuzz.cpp:270(magic_s10::(anon));src/game/magic/magic_s11_fuzz.cpp:173(magic_s11::(anon));src/game/magic/magic_s12_fuzz.cpp:203(magic_s12::(anon));src/game/magic/magic_s13_fuzz.cpp:140(magic_s13::(anon));src/game/magic/magic_s14_fuzz.cpp:237(magic_s14::(anon));src/game/magic/magic_s15_fuzz.cpp:178(magic_s15::(anon));src/game/magic/magic_s16_fuzz.cpp:320(magic_s16::(anon));src/game/magic/magic_s22_fuzz.cpp:274(magic_s22::(anon));src/game/magic/magic_s25_fuzz.cpp:307(magic_s25::(anon));src/game/magic/magic_s26_fuzz.cpp:150(magic_s26::(anon));src/game/magic/magic_s27_fuzz.cpp:274(magic_s27::(anon));src/game/magic/magic_s28_fuzz.cpp:134(magic_s28::(anon));src/game/magic/magic_s30_fuzz.cpp:233(magic_s30::(anon));src/game/magic/magic_s31_fuzz.cpp:234(magic_s31::(anon));src/game/magic/magic_s33_fuzz.cpp:245(magic_s33::(anon));src/game/magic/magic_s34_fuzz.cpp:215(magic_s34::(anon));src/game/magic/magic_s35_fuzz.cpp:205(magic_s35::(anon));src/game/magic/magic_s36_fuzz.cpp:215(magic_s36::(anon));src/game/magic/magic_s37_fuzz.cpp:247(magic_s37::(anon));src/game/magic/magic_s38_fuzz.cpp:242(magic_s38::(anon));src/game/magic/silence.cpp:63((anon));src/game/magic/sparkle.cpp:234((anon));src/game/magic/spell_confuse.cpp:48((anon));src/game/magic/spell_ragnarok.cpp:44((anon));src/game/magic/spell_sleep.cpp:44((anon));src/game/magic_s24_callees.h:36(magic_s24::cell);src/game/magic_s29_callees.h:35(magic_s29::cell)	SharedScratch	block	exact	records::SharedScratch	module
 const	kScratch850	0x903850	data	1	src/game/area_w3e_callees.h:38(area_w3e::at)	SharedScratch	block	exact	records::SharedScratch	at
 const	kScratchA	0x903850	data	3	src/game/magic/leech_shell.cpp:36((anon));src/game/magic/purify.cpp:36((anon));src/game/magic/revive.cpp:36((anon))	SharedScratch	block	exact	records::SharedScratch	module
 const	kScratchWord	0x903850	data	1	src/game/area_w1a_callees.h:42(area_w1a::at)	SharedScratch	block	exact	records::SharedScratch	at
@@ -29941,7 +29941,7 @@ const	kBank_addr	0x903852	data	1	src/game/scena_se_callees.h:30(scena_se::at)	-	
 const	kHeight	0x903852	data	1	src/game/magic/shield_spark.cpp:54((anon))	-	-	inside	records::SharedScratch	module
 const	kOriginZ_addr	0x903852	data	1	src/game/rest_3g_callees.h:79(rest_3g::at)	-	-	inside	records::SharedScratch	at
 const	kR2	0x903852	data	1	src/game/magic_s23_callees.h:36(magic_s23::at)	-	-	inside	records::SharedScratch	at
-const	kR2	0x903852	data	4	src/game/magic/sirocco.cpp:91((anon));src/game/magic/kyrie.cpp:102((anon));src/game/magic/spell_death.cpp:89((anon));src/game/magic_s29_callees.h:37(magic_s29::cell)	-	-	inside	records::SharedScratch	module
+const	kR2	0x903852	data	4	src/game/magic/kyrie.cpp:102((anon));src/game/magic/sirocco.cpp:91((anon));src/game/magic/spell_death.cpp:89((anon));src/game/magic_s29_callees.h:37(magic_s29::cell)	-	-	inside	records::SharedScratch	module
 const	kScratch2_addr	0x903852	data	1	src/game/event_ops_callees.h:70(event_ops::at)	-	-	inside	records::SharedScratch	at
 const	kScratchBank_addr	0x903852	data	1	src/game/map_field_objects_callees.h:28(map_field_objects)	-	-	inside	records::SharedScratch	module
 const	kShade	0x903852	data	1	src/game/magic/disembowel.cpp:40((anon))	-	-	inside	records::SharedScratch	module
@@ -29952,11 +29952,11 @@ const	kPickSlot	0x903854	data	1	src/game/area_entry_callees.h:34(area_entry)	-	-
 const	kRows_addr	0x903854	data	1	src/game/rest_3g_callees.h:81(rest_3g::at)	-	-	inside	records::SharedScratch	at
 const	kScratchB	0x903854	data	2	src/game/magic/leech_shell.cpp:38((anon));src/game/magic/revive.cpp:38((anon))	-	-	inside	records::SharedScratch	module
 const	kW4	0x903854	data	1	src/game/magic_s23_callees.h:37(magic_s23::at)	-	-	inside	records::SharedScratch	at
-const	kW4	0x903854	data	4	src/game/magic/sirocco.cpp:93((anon));src/game/magic/kyrie.cpp:104((anon));src/game/magic/spell_death.cpp:91((anon));src/game/magic_s29_callees.h:38(magic_s29::cell)	-	-	inside	records::SharedScratch	module
+const	kW4	0x903854	data	4	src/game/magic/kyrie.cpp:104((anon));src/game/magic/sirocco.cpp:93((anon));src/game/magic/spell_death.cpp:91((anon));src/game/magic_s29_callees.h:38(magic_s29::cell)	-	-	inside	records::SharedScratch	module
 const	kCellZ_addr	0x903856	data	1	src/game/event_ops_callees.h:74(event_ops::at)	-	-	inside	records::SharedScratch	at
 const	kShade	0x903856	data	2	src/game/magic/revive.cpp:40((anon));src/game/magic/shield_spark.cpp:58((anon))	-	-	inside	records::SharedScratch	module
 const	kW6	0x903856	data	1	src/game/magic_s23_callees.h:38(magic_s23::at)	-	-	inside	records::SharedScratch	at
-const	kW6	0x903856	data	4	src/game/magic/sirocco.cpp:95((anon));src/game/magic/kyrie.cpp:106((anon));src/game/magic/spell_death.cpp:93((anon));src/game/magic_s29_callees.h:39(magic_s29::cell)	-	-	inside	records::SharedScratch	module
+const	kW6	0x903856	data	4	src/game/magic/kyrie.cpp:106((anon));src/game/magic/sirocco.cpp:95((anon));src/game/magic/spell_death.cpp:93((anon));src/game/magic_s29_callees.h:39(magic_s29::cell)	-	-	inside	records::SharedScratch	module
 const	kAimX_addr	0x903858	data	1	src/game/member_sprites_callees.h:29(member_sprites::at)	-	-	inside	records::SharedScratch	at
 const	kColumns_addr	0x903858	data	1	src/game/rest_3g_callees.h:83(rest_3g::at)	-	-	inside	records::SharedScratch	at
 const	kPickFree	0x903858	data	1	src/game/area_entry_callees.h:35(area_entry)	-	-	inside	records::SharedScratch	module
@@ -30121,10 +30121,10 @@ const	kRow657	0x904657	data	1	src/game/scena_sc9b_callees.h:42(scena_sc9b::at)	-
 const	kSummary	0x904680	data	1	src/game/rest_2c_callees.h:65(rest_2c::at)	-	-	none	-	at
 const	kSavedButtons	0x90469c	data	1	src/game/save_menu_callees.h:47(save_menu::at)	SaveMenu_SavedButtons	data	exact	unsigned long	at
 const	kAreaSeen	0x9046c8	data	1	src/game/rest_4a_callees.h:57(rest_4a::at)	Rest4a_AreaSeen	data	exact	unsigned short	at
-const	kMood	0x9046ca	data	1	src/game/rest_4a_callees.h:58(rest_4a::at)	Commu_Food	data	exact	signed char	at
-const	kLevelDark	0x9046cb	data	1	src/game/rest_4a_callees.h:59(rest_4a::at)	Commu_JobsUnlocked	data	exact	unsigned char	at
+const	kFood	0x9046ca	data	1	src/game/rest_4a_callees.h:58(rest_4a::at)	Commu_Food	data	exact	signed char	at
+const	kJobs	0x9046cb	data	1	src/game/rest_4a_callees.h:59(rest_4a::at)	Commu_JobsUnlocked	data	exact	unsigned char	at
 const	kListCount	0x9046cb	data	1	src/game/rest_4b_callees.h:62(rest_4b::at)	Commu_JobsUnlocked	data	exact	unsigned char	at
-const	kLevelLit	0x9046cc	data	1	src/game/rest_4a_callees.h:60(rest_4a::at)	Commu_Culture	data	exact	unsigned char	at
+const	kCulture	0x9046cc	data	1	src/game/rest_4a_callees.h:60(rest_4a::at)	Commu_Culture	data	exact	unsigned char	at
 const	kEntries	0x9046d0	data	1	src/game/community/commu_music.cpp:39((anon))	Community_Records	data	exact	records::CommunityRecord	module
 const	kMembers	0x9046d0	data	1	src/game/rest_4b_callees.h:64(rest_4b::at)	Community_Records	data	exact	records::CommunityRecord	at
 const	kSlots	0x9048a8	data	1	src/game/rest_4b_callees.h:67(rest_4b::at)	-	-	inside	records::CommunityRecord	at

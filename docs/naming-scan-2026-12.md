@@ -1,7 +1,7 @@
 # Naming scan: where names and docs no longer match what we know
 
 **Status:** DRAFT (2026-12-30, read at `main` `a4508d35`) - a list for the owner to review. H1 to H41,
-M29 and M54 are renamed and the run-folder rows are done; nothing else in it has been renamed or corrected.
+P1 to P59, M29 and M54 are renamed and the run-folder rows are done; nothing else in it has been renamed or corrected.
 
 Eight readers each took one part of the code (battle; field and core; menus, shop and faerie village; spells and
 bosses; effect objects; areas and scenarios; the game-state records; the docs) and looked for names that say the
@@ -19,7 +19,7 @@ every one of the 10,100 bodies was read: readers worked from names, dispatch tab
 
 ## Done (2026-12-30, branch `refactor/naming-scan-high`)
 
-H1 to H41, M29 and M54 are renamed; the old name is in each `symbols.toml` note. The rows below keep both names as they
+H1 to H41, P1 to P59, M29 and M54 are renamed; the old name is in each `symbols.toml` note. The rows below keep both names as they
 were proposed. Where the work differed from the row:
 
 - **H22, H28:** two symbols are gone, not renamed: `AreaW4b_GateKey` is `CharacterRecords[5].weapon`, and
@@ -28,6 +28,17 @@ were proposed. Where the work differed from the row:
 - **M29:** the block `PartyWorkingRecords` stays (it is the PSX pairing).
 - **H38, H39:** the table keys `steal_rates` and `skill_steal_rates` stay, because mods use them.
 - **M23:** the code keeps `Commu*`, so nothing was renamed for it.
+- **P6:** `0x904B8B` is `Battle_ForcedTarget`; M2 may still make it `Battle_InfluenceTarget`.
+- **P11:** `Master4_BattleCount`, not `MasterFahl_`.
+- **P34, P35:** `EffectSlot15_Clear100` and `ItemUse_Cure100` keep their number: that `0x100` is petrification rests on
+  another project's word. Status 4 keeps its number too; no reader found its condition. `Effect125_Inflict8Roll80` is
+  `Effect125_InflictBlindRollPoison`: it inflicts blindness on a roll against the poison resistance.
+- **P33:** `Rest4a_ClockA` was already `Commu_ClearBuildBattles` (H33) and stays so. The local constants follow too.
+- **P48 to P59:** thirteen files moved with their names. `sparkle.cpp` keeps its name: four units share it.
+- **D31** is done with them (`docs/rest_4a.md` section 1), and D18's `docs/story-flags.md`; the chapter files still say
+  "Entrance".
+- **Left for later:** the launcher's save editor still shows "Mood", "Lit level" and "Dark level" for food, culture and
+  jobs unlocked (`src/launcher/save/block.cpp:268`). Players read those, so they are not a rename.
 
 ## Decided by the owner (2026-12-30)
 

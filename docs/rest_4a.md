@@ -58,8 +58,8 @@ name):
   and +0x10..+0x13;
 - 8 buildings of 8 bytes at `0x9048B0`: +0 the kind, +1, +2, +3 a level, +4 a
   stamp;
-- the food `0x9046CA` (s8, 0..99), the culture level `0x9046CC` (below 7), the dark
-  level `0x9046CB` (below 10), the area seen `0x9046C8` (u16);
+- the food `0x9046CA` (s8, 0..99), the culture level `0x9046CC` (below 7), the
+  jobs unlocked `0x9046CB` (below 10), the area seen `0x9046C8` (u16);
 - an event queue of 2-byte entries at `0x904CA0` counted by `0x937F80`, a
   spawned list at `0x904F00` counted by `0x904A90`, a removed list at
   `0x9039C0` counted by `0x9039A0` (none bounded);
