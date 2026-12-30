@@ -83,8 +83,8 @@ id `0x6BC898`.
 
 | Function | Entry | Bytes | What |
 |---|---|--:|---|
-| `ShopBrowse_InitWindows` | `0x5836E0` | 0x90 | `WindowRecords` 0, 21 and 1 set up (called by `0x583370`) |
-| `ShopBrowse_OpenDetail` | `0x583770` | 0x65 | records 2 and 3 opened, 2's `+0xA` the chosen entry `0x803191` (called by `0x5833E0` on a confirm) |
+| `MasterList_InitWindows` | `0x5836E0` | 0x90 | `WindowRecords` 0, 21 and 1 set up (called by `0x583370`) |
+| `MasterList_OpenDetail` | `0x583770` | 0x65 | records 2 and 3 opened, 2's `+0xA` the chosen entry `0x803191` (called by `0x5833E0` on a confirm) |
 | `Menu_StepAfterTimer` | `0x5845E0` | 0x15 | the counter down; at 0 the step up (`SharedList_MoveSteps[1]` and `0x6641B0[0]`) |
 
 ShopMode 9 (`0x583350` and its states, `0x664190`..) is nobody's: its states
@@ -146,8 +146,8 @@ time: `+0xA` the top, `+0xB` the cursor, `+0xC` a pick, `+0xD` the scroll), 5
 
 | Function | Entry | Bytes | What |
 |---|---|--:|---|
-| `Equip_ChooseSlot` | `0x58C7A0` | 0x338 | the slot (0..5, a five-case jump table at `+0x324`) and the member; the slot's item and help word; confirm to the item list; pad bit 4 takes an item off (not the weapon: `Inventory_Add`, `Char_RecalcStats`); cancel back two, each member's window `+3` 8 |
-| `Equip_ChooseItem` | `0x58CAE0` | 0x251 | the item list scrolled nine rows a page with the preview `0x58D640`; the top and cursor kept at `0x939880` / `0x9398A0` [slot + 6 member] (slots 4 and 5 both); confirm applies (`0x58D570`) |
+| `FieldEquip_PickSlot` | `0x58C7A0` | 0x338 | the slot (0..5, a five-case jump table at `+0x324`) and the member; the slot's item and help word; confirm to the item list; pad bit 4 takes an item off (not the weapon: `Inventory_Add`, `Char_RecalcStats`); cancel back two, each member's window `+3` 8 |
+| `FieldEquip_PickItem` | `0x58CAE0` | 0x251 | the item list scrolled nine rows a page with the preview `0x58D640`; the top and cursor kept at `0x939880` / `0x9398A0` [slot + 6 member] (slots 4 and 5 both); confirm applies (`0x58D570`) |
 
 ### 1.7 The PSX twins
 
@@ -386,10 +386,10 @@ step: `Field_PartyLoad`'s stand-in now sets each member's `+0x89` and
 | Y2 | `PartyForm_Draw` | number colour 6 | 1835 |
 | Y3 | `PartyForm_Draw` | pick box blinking | 2016 |
 | Y4 | `PartyForm_Draw` | cell by row + 2 column | 3489 |
-| B1 | `ShopBrowse_InitWindows` | +0xC 0xFF | 4000 |
-| B2 | `ShopBrowse_InitWindows` | x -0x63 | 4000 |
-| B3 | `ShopBrowse_OpenDetail` | entry from +0xC | 3988 |
-| B4 | `ShopBrowse_OpenDetail` | y 0xEF | 4000 |
+| B1 | `MasterList_InitWindows` | +0xC 0xFF | 4000 |
+| B2 | `MasterList_InitWindows` | x -0x63 | 4000 |
+| B3 | `MasterList_OpenDetail` | entry from +0xC | 3988 |
+| B4 | `MasterList_OpenDetail` | y 0xEF | 4000 |
 | T1 | `ShopResist_Open` | sound at 5 | 886 |
 | T2 | `ShopResist_Open` | bits x + 1 | 4000 |
 | T3 | `ShopResist_Open` | 0x929F05 kept | 938 |
@@ -479,22 +479,22 @@ step: `Field_PartyLoad`'s stand-in now sets each member's `+0x89` and
 | M54 | `SharedList_SortCostUp` | stops at an empty next | 4000 |
 | M55 | `SharedList_DrawItemCount` | count x + 0x35 | 4000 |
 | M56 | `SharedList_DrawItemCount` | eight lists | 4000 |
-| E1 | `Equip_ChooseSlot` | five slots | 217 |
-| E2 | `Equip_ChooseSlot` | slot 4 armour | 509 |
-| E3 | `Equip_ChooseSlot` | weapon +0x13 | 1279 |
-| E4 | `Equip_ChooseSlot` | cursor from the top bytes | 1762 |
-| E5 | `Equip_ChooseSlot` | the weapon taken off too | 88 |
-| E6 | `Equip_ChooseSlot` | member windows +3 7 | 580 |
-| E7 | `Equip_ChooseSlot` | member wraps late | 194 |
-| E8 | `Equip_ChooseSlot` | hand y + 1 | 4000 |
-| E9 | `Equip_ChooseSlot` | item window +3 2 | 769 |
-| E10 | `Equip_ChooseItem` | page down past 0x6F | 33 |
-| E11 | `Equip_ChooseItem` | accessory top at +3 | 1565 |
-| E12 | `Equip_ChooseItem` | slot 4 alone | 389 |
-| E13 | `Equip_ChooseItem` | the member byte | 401 |
-| E14 | `Equip_ChooseItem` | +0xC 1 | 376 |
-| E15 | `Equip_ChooseItem` | scroll word 0x11 | 489 |
-| E16 | `Equip_ChooseItem` | help arguments swapped | 3601 |
+| E1 | `FieldEquip_PickSlot` | five slots | 217 |
+| E2 | `FieldEquip_PickSlot` | slot 4 armour | 509 |
+| E3 | `FieldEquip_PickSlot` | weapon +0x13 | 1279 |
+| E4 | `FieldEquip_PickSlot` | cursor from the top bytes | 1762 |
+| E5 | `FieldEquip_PickSlot` | the weapon taken off too | 88 |
+| E6 | `FieldEquip_PickSlot` | member windows +3 7 | 580 |
+| E7 | `FieldEquip_PickSlot` | member wraps late | 194 |
+| E8 | `FieldEquip_PickSlot` | hand y + 1 | 4000 |
+| E9 | `FieldEquip_PickSlot` | item window +3 2 | 769 |
+| E10 | `FieldEquip_PickItem` | page down past 0x6F | 33 |
+| E11 | `FieldEquip_PickItem` | accessory top at +3 | 1565 |
+| E12 | `FieldEquip_PickItem` | slot 4 alone | 389 |
+| E13 | `FieldEquip_PickItem` | the member byte | 401 |
+| E14 | `FieldEquip_PickItem` | +0xC 1 | 376 |
+| E15 | `FieldEquip_PickItem` | scroll word 0x11 | 489 |
+| E16 | `FieldEquip_PickItem` | help arguments swapped | 3601 |
 | C5b | `PartyForm_Choose` | the column before the flip | 418 |
 | Q7b | `PartyForm_Reload` | elevation << 15 | 489 |
 | T25b | `ShopResist_DrawBits` | colour 6 when refused | 2868 |
@@ -517,8 +517,8 @@ step: `Field_PartyLoad`'s stand-in now sets each member's `+0x89` and
   address to rebind; `ShopMode_States[5..7, 10]` hold those dispatchers;
   `FieldSave_Dispatch` (DF's, ours) reaches `FieldSave_Confirm` through
   `FieldSave_States[3]`; `0x6641B0[0]` (ShopMode 9's) holds
-  `Menu_StepAfterTimer`; direct calls: `0x583370` -> `ShopBrowse_InitWindows`,
-  `0x5833E0` -> `ShopBrowse_OpenDetail`, `0x59BE50` -> `SharedList_DrawList`,
+  `Menu_StepAfterTimer`; direct calls: `0x583370` -> `MasterList_InitWindows`,
+  `0x5833E0` -> `MasterList_OpenDetail`, `0x59BE50` -> `SharedList_DrawList`,
   `0x59BEA0` -> `SharedList_DrawMember`, `0x59C260` ->
   `SharedList_DrawItemCount` - all Capcom's code, nobody's.
 
@@ -529,7 +529,7 @@ none a call or table value in a file this group may edit:
 
 | File | Reference | Left raw because |
 |---|---|---|
-| `scenario_harness.cpp:850` | the field runs `{0x57FF80, 0x5859FA}`, `{0x58C7A0, 0x58C900}` | band limits, not calls; a harness file (the coordinator's fold). The second band stops at `0x58C900`, inside `Equip_ChooseSlot` (to `0x58CAD8`) - `0x58CAE0` lies outside the runs and is logged so |
+| `scenario_harness.cpp:850` | the field runs `{0x57FF80, 0x5859FA}`, `{0x58C7A0, 0x58C900}` | band limits, not calls; a harness file (the coordinator's fold). The second band stops at `0x58C900`, inside `FieldEquip_PickSlot` (to `0x58CAD8`) - `0x58CAE0` lies outside the runs and is logged so |
 | `scenario_harness_fh.cpp:40..44` | `0x5811B0`, `0x5845E0` cloned from the image | FH's self-test copies Capcom's bytes by address on purpose (a harness file) |
 | `menu_frame.cpp:58, 63` | `0x581300` in a comment; `kReserveListSite = 0x581313` | a call site inside a function, not a function's address |
 | `shop_states2.cpp:1018` | "the menu kind `0x584120`'s states" | a comment (the dispatcher is `0x584180`; `0x584120` is `ShopResist_Message`) |

@@ -633,13 +633,13 @@ extern "C" __attribute__((disable_tail_calls)) void __cdecl Shop_Frame(void) {
 }
 
 // original 0x517330 (PSX 0x8019A3F0): mode 8's step 5 (0x656AB8[5]).
-extern "C" void __cdecl Mode8_Step5(void) {
+extern "C" void __cdecl GameMode9_Frame(void) {
     SH_AT(void (__cdecl*)(), field_c3::at::kMenuDispatchA.v)();
     SH_CALL(Field_RunTaskRecords)();
 }
 
 // original 0x517340 (PSX 0x8019A418): mode 8's step 8 (0x656AB8[8]).
-extern "C" void __cdecl Mode8_Step8(void) {
+extern "C" void __cdecl GameMode10_Frame(void) {
     SH_AT(void (__cdecl*)(), field_c3::at::kMenuDispatchB.v)();
     SH_CALL(Field_RunTaskRecords)();
 }
@@ -1703,8 +1703,8 @@ void Field3_Inject() {
     BOF3_INJECT(Mode11_FieldFrame);
     BOF3_INJECT(Menu_Frame);
     BOF3_INJECT(Shop_Frame);
-    BOF3_INJECT(Mode8_Step5);
-    BOF3_INJECT(Mode8_Step8);
+    BOF3_INJECT(GameMode9_Frame);
+    BOF3_INJECT(GameMode10_Frame);
     BOF3_INJECT(Field_MembersFrame);
     BOF3_INJECT(Field_ObjectsScreen);
     BOF3_INJECT(Sprite_UpdateObjectScreens);

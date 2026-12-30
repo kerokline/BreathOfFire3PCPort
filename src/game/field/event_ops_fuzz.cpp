@@ -407,7 +407,7 @@ void __cdecl StubEncounterArea() { Record(0x80); }
 void Exit(unsigned salt) {
     const std::uint32_t h = Hash(salt);
     if (h % 4 == 0) return;
-    SetWord(At(AreaW0b_Place_addr), h);
+    SetWord(At(AreaEntry_PendingArea_addr), h);
     move_script::SetLong(At(at::kExitX_addr), static_cast<std::int32_t>(Hash(salt + 1)));
     move_script::SetLong(At(AreaEntry_PendingZ_addr), static_cast<std::int32_t>(Hash(salt + 2)));
     *At(AreaEntry_PendingFlags_addr) = static_cast<unsigned char>(h >> 16);
@@ -713,7 +713,7 @@ const Clone kClones[kFns] = {
     {"Field_LeaderDirection", 0x530480, 0xAE, {}, 0, 0, 0, 0},
     {"Field_EffectAhead", 0x530530, 0x73, {{0x44, 0x531C70}}, 0, 0, 0, 0},
     {"Area_PassageAhead", 0x530600, 0x1B2, {}, 0, 0, 0, 0},
-    {"Field_LeaderCheckTest", 0x530800, 0x5C, {}, 0, 0, 0, 0},
+    {"Field_LeaderActionTest", 0x530800, 0x5C, {}, 0, 0, 0, 0},
     {"Field_LeaderEffectTest", 0x530860, 0x68, {{0x26, 0x530530}}, 0, 0, 0, 0},
     {"Field_LeaderPushCount", 0x5308D0, 0x4D, {}, 0, 0, 0, 0},
     {"Field_LeaderTalkTest", 0x530920, 0x12E,
@@ -1017,7 +1017,7 @@ const Test kTests[] = {
     {kDirection, 0, reinterpret_cast<void*>(&Field_LeaderDirection)},
     {kEffectAhead, kEff, reinterpret_cast<void*>(&Field_EffectAhead)},
     {kPassage, 0, reinterpret_cast<void*>(&Area_PassageAhead)},
-    {kCheck, 0, reinterpret_cast<void*>(&Field_LeaderCheckTest)},
+    {kCheck, 0, reinterpret_cast<void*>(&Field_LeaderActionTest)},
     {kEffectTest, 0, reinterpret_cast<void*>(&Field_LeaderEffectTest)},
     {kPushCount, 0, reinterpret_cast<void*>(&Field_LeaderPushCount)},
     {kTalk, 0, reinterpret_cast<void*>(&Field_LeaderTalkTest)},

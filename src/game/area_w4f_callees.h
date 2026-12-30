@@ -87,9 +87,9 @@ constexpr unsigned kCharCount = 8;
 // area word at +8; the byte +0xA cleared on the way back, the byte +0xB area
 // 193's tail sets to 2 (menu_lists_callees.h calls +0xA kCampFlag).
 constexpr ::bof3::image::Va kReturnPoint{0x904148};
-// kReturnArea: now AreaW4d_ReturnArea (symbols.toml).
-// kReturnByteA: now AreaW3c_CampFlag (symbols.toml).
-// kReturnByteB: now AreaW3g_HealByte (symbols.toml).
+// kReturnArea: now ReturnPoint_Area (symbols.toml).
+// kReturnByteA: now ReturnPoint_Away (symbols.toml).
+// kReturnByteB: now ReturnPoint_Facing (symbols.toml).
 // The pending-area byte (scena_sc3_callees.h's kPendingKind): area 193's init
 // sets it to 1.
 constexpr ::bof3::image::Va kPendingKind{0x937F98};

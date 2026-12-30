@@ -439,7 +439,7 @@ const Callee kStandard[] = {
     // x, z (dwords to 0x903780 / 84) and an index: an event battle's party placement
     {SH_OURS(Party_PlaceForBattle), 3, {kAll, kAll, kU8}, Answer::kGarbage, 0, 0},
     // the camera turned toward an angle (s16) at a speed (s8), al 1 while turning
-    {SH_OURS(Camera_EaseAngleFB), 2, {kU16, kU8}, Answer::kFlag, 0, 0},
+    {SH_OURS(Camera_EaseYaw), 2, {kU16, kU8}, Answer::kFlag, 0, 0},
     // the view shift after a focus test (PSX 0x80155154, docs/field-modes.md)
     {SH_OURS(MapView_FillCells), 0, {}, Answer::kGarbage, 0, 0},
     // Field_StatusBits |= 0x80
@@ -1043,7 +1043,7 @@ std::uint32_t FxDustFindFree(const std::uint32_t*, std::uint32_t answer) { retur
 // The round's end fold (docs/scenario_harness.md section 8.10).
 // 0x4FEE70: the three story flags of 0x65DE60 as bits, plus 1 - lea eax,
 // [edi + 1] at 0x4FEE9F, so the whole eax is 1..8 and its caller
-// EffectKind18_09 (0x4FEDE3: cmp ecx, eax) compares all of it with the record's
+// EffectKind18Sub09 (0x4FEDE3: cmp ecx, eax) compares all of it with the record's
 // +2. The kByte answer's low byte 1..8 with the rest of eax cleared; a quarter
 // of the time Sprite_Current's +2 when that is 1..8, so the "unchanged" path
 // runs (E5A's FxPattern, effect_5a_fuzz.cpp).
@@ -1163,7 +1163,7 @@ const Callee kEffectStd[] = {
     {FX_OURS(EffectDust_Run), 0, {}, Answer::kFlag, 0, 0, {}, nullptr, nullptr, true},   // 0x47A200, 2: al; draws
     {FX_OURS(EffectSpiral_Init), 1, {0}, Answer::kGarbage, 0, 0, {16}, nullptr, nullptr, true},   // 0x4799C0, 2: a record read and written to +0xD20 (the first 16 hashed)
     {FX_OURS(EffectKind53_TexWindow), 4, {kU16, kU16, kU16, kU16}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // 2: four s16
-    {FX_OURS(Area109_SwitchPattern), 0, {}, Answer::kByte, 1, 8, {}, FxPattern, nullptr, true},   // 0x4FEE70, 2: the three story flags 0x65DE60 as bits, plus 1 (lea eax, [edi + 1] at 0x4FEE9F): a whole eax 1..8, which EffectKind18_09 (0x4FEDE3) compares whole with +2 (round thirteen's end fold; E5A's reading)
+    {FX_OURS(Area109_SwitchPattern), 0, {}, Answer::kByte, 1, 8, {}, FxPattern, nullptr, true},   // 0x4FEE70, 2: the three story flags 0x65DE60 as bits, plus 1 (lea eax, [edi + 1] at 0x4FEE9F): a whole eax 1..8, which EffectKind18Sub09 (0x4FEDE3) compares whole with +2 (round thirteen's end fold; E5A's reading)
     {FX_OURS(EffectKind07_DrawSprite), 1, {kAll}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // 0x462F10, 1: a word; a sprite primitive
     {FX_OURS(EffectKind1D_DrawSpeck), 1, {kAll}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // 0x46E190, 1: a word; tiles, Rand
     {FX_OURS(EffectKind24_DrawRay), 1, {0}, Answer::kGarbage, 0, 0, {13}, nullptr, nullptr, true},   // 0x46FAE0, 1: a record read to +0xD; lines

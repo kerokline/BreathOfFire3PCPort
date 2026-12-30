@@ -198,7 +198,7 @@ TWINS = [
     (0x65460C, 0x65461C, "SCENARIO/SCENA07.EMI", "EffectKind49_V4States+0x10", None, 1),
     (0x654F28, 0x654F38, "WORLD01/AREA068.EMI", "EffectKind8A_States+0x24", PSX),
     (0x658F08, 0x658F48, "BOOT.BIN", "ItemUse_HandlerIndex+0xD0", PSP),
-    (0x65DE5F, 0x65DE78, "WORLD02/AREA109.EMI", "EffectKind18_08_States+0x8B", ("psx-eu-en",)),
+    (0x65DE5F, 0x65DE78, "WORLD02/AREA109.EMI", "EffectKind18Sub08_States+0x8B", ("psx-eu-en",)),
     (0x65EC54, 0x65EC64, "WORLD04/AREA169.EMI", "EffectKind18Sub3B_States+0x14"),
     # The game-value runs one file alone carries (docs/exe-image-twins-1013.md 4): the same
     # finding as the block above for the runs exe_own classes game-value rather than
@@ -287,7 +287,7 @@ TWINS = [
     (0x65B8F4, 0x65B918, "BMAGIC/MAGIC106.EMI", "Fx106_ShardTables", PSX),
     (0x65C1A8, 0x65C1B8, "BMAGIC/MAGIC172.EMI", "MagicBallOrb_Shades' first eight pairs (the section ends there)"),
     (0x65C21C, 0x65C224, "BMAGIC/MAGIC218.EMI", "AuraBreathDome_V"),
-    (0x65DE5E, 0x65DE76, "WORLD02/AREA109.EMI", "EffectKind18_08_States+0x8A", ("psx-jp", "psx-us", "psx-fr", "psx-de")),
+    (0x65DE5E, 0x65DE76, "WORLD02/AREA109.EMI", "EffectKind18Sub08_States+0x8A", ("psx-jp", "psx-us", "psx-fr", "psx-de")),
     (0x65F438, 0x65F44E, "WORLD04/AREA174.EMI", "EffectKind18Sub5D_States+0x14", ("psx-jp", "psx-us", "psx-fr", "psx-de")),
     (0x66ADBC, 0x66ADD6, "ETC/GAME.EMI", "Fish_Kinds+0x72C on PSX-JP (its last two bytes are the disc's own)", ("psx-jp",)),
     # Pieced (a seventh field, the segments): one table at one place, the segments BOF3.exe's

@@ -26,7 +26,7 @@ constexpr ::bof3::image::Va kAreaHeader{0x8CB580};   // AreaMap_Header: its low 
 // kClutStrip: now Gfx_ClutStrip (symbols.toml). Gfx_ClutStrip: 32 rows of 0x200 bytes, a 16-colour slot 0x20
 constexpr std::uint32_t kClutStripSize = 0x4000;
 
-// --- sub-kind 4 (EffectKind18_04_States) ---------------------------------------
+// --- sub-kind 4 (EffectKind18Sub04_States) ---------------------------------------
 constexpr std::uint32_t kPanelX = 0x468000, kPanelZ = 0x478000, kPanelZ2 = 0x498000;   // the panels' map cells (link)
 constexpr std::uint32_t kPanelTexture = 0x13500126, kPanelTexture2 = 0x13510125;
 

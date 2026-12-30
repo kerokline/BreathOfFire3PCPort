@@ -49,12 +49,12 @@ inline auto& kTargetX = SharedScratch.d_08;         // s32 each: the found spot
 constexpr std::uint32_t kTargetX_addr = SharedScratch_addr + 0x8; // kTargetX's address, for the raw accessors that take one
 // kTargetZ: now Scratch_Swap (symbols.toml).
 // Field_ChangeArea's arguments as the step's exits leave them (event_ops).
-// kExitArea: now AreaW0b_Place (symbols.toml). u16
+// kExitArea: now AreaEntry_PendingArea (symbols.toml). u16
 inline auto& kExitX = SharedScratch.d_10;           // s32
 // kExitZ: now AreaEntry_PendingZ (symbols.toml). s32
 // kExitKind: now AreaEntry_PendingFlags (symbols.toml). u8
 constexpr std::uint32_t kReturnPoint = 0x904148;     // x, z dwords, the area word at +8, a byte at +0xA
-// kEdgeArea: now AreaW2c_LastArea (symbols.toml). u16: the area the map's edge leads to
+// kEdgeArea: now Area_Previous (symbols.toml). u16: the area the map's edge leads to
 // kEdgeX: now MoveScript_TintRecords[0x21c] (symbols.toml). s32 each
 // kEdgeZ: now MoveScript_TintRecords[0x220] (symbols.toml).
 // kLandByte: now ModeFlow_AreaTransition (symbols.toml). u8, 0 on the 0xAF exit

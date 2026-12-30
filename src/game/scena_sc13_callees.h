@@ -54,7 +54,7 @@ inline auto& kCaptionTotal = SharedScratch.w_02;  // u16: a caption's length in 
 constexpr std::uint32_t kScriptFlags = 0x9039A2;   // u16 Field_ScriptFlags
 // kRequest: now Field_Request (symbols.toml). Field_Request
 // kWait: now Transition_Busy (symbols.toml). u16 Transition_Busy
-// kMusicCurrent: now AreaW1f_MusicCurrent (symbols.toml). u8: Music_Play returns at once while its track equals it
+// kMusicCurrent: now Area_MusicTrack (symbols.toml). u8: Music_Play returns at once while its track equals it
 constexpr std::uint32_t kMusicTrack = 0x904131; // Music_Track (Cond_Flags + 0x1A1)
 // kCondFE: now Cond_ByteFE (symbols.toml). Cond_ByteFE
 constexpr std::uint32_t kEffects = 0x7E11E0;    // Effect_Objects: records of 0x80
@@ -76,7 +76,7 @@ constexpr std::uint32_t kKind2X = 0x905E64;     // s32 Field_Kind2X
 // kKind2: now Sprite_Kind2 on records::SpriteHead.
 // kExtra0: now Sprite_ObjectsExtra record 0 on records::SpriteObject.
 // kExtra1Angle: now Sprite_ObjectsExtra record 1 angle[2] (records::SpriteObject).
-// kExtraWord: now AreaW2c_LastArea (symbols.toml). u16 just past Sprite_ObjectsExtra: tested 0x70 / 0x91
+// kExtraWord: now Area_Previous (symbols.toml). u16 just past Sprite_ObjectsExtra: tested 0x70 / 0x91
 // kClut: now Gfx_ClutStrip (symbols.toml). Gfx_ClutStrip: 0x2000 16-bit colours
 constexpr unsigned kClutWords = 0x2000;
 // kClutDirty: now Gfx_ClutStripDirty (symbols.toml). Gfx_ClutStripDirty
@@ -103,7 +103,7 @@ constexpr std::uint32_t kRecords = 0x903A70;    // the eight records of 0xA4 (0x
 constexpr std::uint32_t kRecordStride = 0xA4;
 // kRecordIndex: now Character_IndexById[8] (symbols.toml). u8: which of them run 2 / run 3 of chapter 14 touch
 // kF3Divisor: now MoveScript_F3Divisor (symbols.toml). s16 MoveScript_F3Divisor
-// kViewByte: now ScenaSc6_Load10 (symbols.toml). a byte chapter 14's run 7 sets 1
+// kViewByte: now FieldMenu_DirectTactics (symbols.toml). a byte chapter 14's run 7 sets 1
 // kOtSlot: now Draw_OtSlot (symbols.toml). Draw_OtSlot
 // kSortOnX: now Draw_SortOnX (symbols.toml). Draw_SortOnX
 

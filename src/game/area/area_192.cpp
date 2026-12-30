@@ -167,12 +167,12 @@ extern "C" void __cdecl Area192_Tail54(void) {
     case 0xA: {
         if (Field_Request == 2) return;
         AH_CALL(ScriptFlags_Clear40)();
-        const std::int32_t z = Long(Mem(::bof3::Img(AreaW2d_ReturnPoint_addr) + 4));
-        const std::int32_t x = Long(Mem(::bof3::Img(AreaW2d_ReturnPoint_addr)));
-        const unsigned area = Word(Mem(::bof3::Img(AreaW4d_ReturnArea_addr)));
+        const std::int32_t z = Long(Mem(::bof3::Img(ReturnPoint_X_addr) + 4));
+        const std::int32_t x = Long(Mem(::bof3::Img(ReturnPoint_X_addr)));
+        const unsigned area = Word(Mem(::bof3::Img(ReturnPoint_Area_addr)));
         AH_CALL(Field_ChangeArea)(area, x, z, 4);
         B(::bof3::Img(Field_ScriptFlags2_addr)) |= 0x40;
-        B(::bof3::Img(AreaW3c_CampFlag_addr)) = 0;
+        B(::bof3::Img(ReturnPoint_Away_addr)) = 0;
         AH_CALL(Flags_Clear)(StoryFlags(), 0x77);
         Disarm();
         return;
@@ -187,7 +187,7 @@ extern "C" void __cdecl Area192_Tail54(void) {
         AH_CALL(ScriptFlags_Clear40)();
         AH_CALL(Field_ChangeArea)(0x96, 0x180000, 0x300000, 1);
         B(::bof3::Img(Field_ScriptFlags2_addr)) |= 0x40;
-        B(::bof3::Img(AreaW3c_CampFlag_addr)) = 0;
+        B(::bof3::Img(ReturnPoint_Away_addr)) = 0;
         AH_CALL(Flags_Clear)(StoryFlags(), 0x77);
         const unsigned char bits = Field_StatusBits;
         Disarm();

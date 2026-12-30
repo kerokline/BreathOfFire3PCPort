@@ -252,7 +252,7 @@ const sh::DataTable kTables[] = {{Scena12_States_addr, at::kStateCount}, {Scena1
 const sh::Region kRegions[] = {
     {AreaW0b_PartySet_addr, 4},
     {Cond_ByteFE_addr, 1},
-    {AreaW1f_MusicCurrent_addr, 1},
+    {Area_MusicTrack_addr, 1},
     {Gfx_ClutStrip_addr, at::kClutWords * 2},
     {at::kTile, 2},
     {0x929F0C, 8},                  // 0x929F0F and Field_Kind2Hold 0x929F12

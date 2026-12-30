@@ -72,7 +72,7 @@ const ah::Clone kClones[] = {
     W4C_CLONE(Area173_MessageByMemberA, 0x428450, 0x8B, kCalls428450, AH_N(kCalls428450), nullptr, 0, nullptr, 0, 0, kHandler),
     W4C_CLONE(Area173_MessageByMemberB, 0x4284E0, 0x8B, kCalls4284E0, AH_N(kCalls4284E0), nullptr, 0, nullptr, 0, 0, kHandler),
     W4C_CLONE(Area173_PlaceObject, 0x428570, 0x56, nullptr, 0, nullptr, 0, nullptr, 0, 0, kHandler),
-    W4C_CLONE(Area173_ScriptOnIfMember2, 0x4285D0, 0x18, nullptr, 0, nullptr, 0, nullptr, 0, 0, kHandler),
+    W4C_CLONE(Area173_ScriptOnIfLeaderGarr, 0x4285D0, 0x18, nullptr, 0, nullptr, 0, nullptr, 0, 0, kHandler),
     W4C_CLONE(Area173_Effect9DSub0, 0x4285F0, 0x67, kCalls4285F0, AH_N(kCalls4285F0), nullptr, 0, nullptr, 0, 0, kHandler),
     W4C_CLONE(Area173_Effect9DSub1, 0x428660, 0x67, kCalls428660, AH_N(kCalls428660), nullptr, 0, nullptr, 0, 0, kHandler),
     W4C_CLONE(Area173_Tail38, 0x4286D0, 0x10D, kCalls4286D0, AH_N(kCalls4286D0), nullptr, 0, kTables4286D0, AH_N(kTables4286D0), 0, kTail),

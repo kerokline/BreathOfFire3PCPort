@@ -271,7 +271,7 @@ const std::uint32_t kArriveHandlers[kArriveCases] = {
     bof3::addr::Area40_ArriveHook, bof3::addr::Area48_ArriveHook, bof3::addr::Area111_ArriveHook, bof3::addr::Area148_ArriveHook, bof3::addr::Area167_ArriveHook, bof3::addr::Area169_ArriveHook, bof3::addr::Area171_ArriveHook, bof3::addr::Area173_ArriveHook,
 };
 const Callees kOriginals = {
-    Field_LeaderTalkTest, Field_LeaderSwapTest, Field_LeaderMenuTest, Field_LeaderCheckTest,
+    Field_LeaderTalkTest, Field_LeaderSwapTest, Field_LeaderMenuTest, Field_LeaderActionTest,
     Field_LeaderRequest4Test, Field_LeaderRequest9Test,
     Field_LeaderDirection, Field_LeaderStepTarget, Field_LeaderPushObjects, Field_LeaderPushCount,
     Field_LeaderSetPace, Field_EncounterDue, Field_LeaderStepTick, Field_LeaderEffectTest, Field_LeaderStepCell,
@@ -876,7 +876,7 @@ extern "C" void __cdecl Field_LeaderStepLands(void) {
         }
         if (code == 0xAF) {
             event_leader::g.leader_animation(Sprite_Current[8]);
-            event_leader::g.change_area(AreaW0b_Place, event_leader::at::kExitX, static_cast<std::int32_t>(AreaEntry_PendingZ), AreaEntry_PendingFlags);
+            event_leader::g.change_area(AreaEntry_PendingArea, event_leader::at::kExitX, static_cast<std::int32_t>(AreaEntry_PendingZ), AreaEntry_PendingFlags);
             ModeFlow_AreaTransition = 0;
             Area_EnterTransition = 0xC;
             return;
@@ -910,11 +910,11 @@ extern "C" void __cdecl Field_LeaderStepLands(void) {
                 // came from, and a game loaded here came from none (0xFFFF,
                 // GameMode_Start's) - Capcom's code asks for area 0xFFFF and
                 // Area_ZoneAtIn reads a null zone list. The edge holds instead.
-                if (g_edge_no_area && AreaW2c_LastArea == 0xFFFF) {
+                if (g_edge_no_area && Area_Previous == 0xFFFF) {
                     Sprite_Current[2] = 1;
                     return;
                 }
-                event_leader::g.change_area(AreaW2c_LastArea, event_leader::Long(event_leader::At(::bof3::Img(MoveScript_TintRecords_addr) + 0x21c)), event_leader::Long(event_leader::At(::bof3::Img(MoveScript_TintRecords_addr) + 0x220)), 4);
+                event_leader::g.change_area(Area_Previous, event_leader::Long(event_leader::At(::bof3::Img(MoveScript_TintRecords_addr) + 0x21c)), event_leader::Long(event_leader::At(::bof3::Img(MoveScript_TintRecords_addr) + 0x220)), 4);
                 Sprite_Current[2] = 1;
                 return;
             }
@@ -935,9 +935,9 @@ extern "C" void __cdecl Field_LeaderStepLands(void) {
             unsigned char* const s = Sprite_Current;
             if (!event_leader::g.cells_none(rv::As<records::SpriteObject>(s)->x, rv::As<records::SpriteObject>(s)->z, s[0x70], 0xA6, 0)) {
                 event_leader::g.ensure_animation(Sprite_Current[8]);
-                const std::int32_t z = event_leader::Long(event_leader::At(::bof3::Img(AreaW2d_ReturnPoint_addr) + 4));
-                const std::int32_t x = static_cast<std::int32_t>(AreaW2d_ReturnPoint);
-                const unsigned short area = event_leader::Word(event_leader::At(::bof3::Img(AreaW2d_ReturnPoint_addr) + 8));
+                const std::int32_t z = event_leader::Long(event_leader::At(::bof3::Img(ReturnPoint_X_addr) + 4));
+                const std::int32_t x = static_cast<std::int32_t>(ReturnPoint_X);
+                const unsigned short area = event_leader::Word(event_leader::At(::bof3::Img(ReturnPoint_X_addr) + 8));
                 ByteEventLeader(::bof3::Img(event_leader::at::kReturnPoint) + 0xA) = 0;
                 event_leader::g.change_area(area, x, z, 4);
                 return;
@@ -1623,7 +1623,7 @@ extern "C" void __cdecl Field_JumpIn2(void) {
 // original 0x52FB50 (PSX 0x801B4668): jump-in 3 - a tail jump to 0x536440.
 extern "C" void __cdecl Field_JumpIn3(void) { Fe2(field_e1::at::kJumpIn3.v); }
 
-// original 0x52FB60 (PSX 0x801B4688): state 10 (Field_LeaderCheckTest and
+// original 0x52FB60 (PSX 0x801B4688): state 10 (Field_LeaderActionTest and
 // Field_LeaderEffectTest set it) - the handler at 0x6609D0 for the loaded
 // party set (0x90412C & 0x7F); then, when it left Field_State +0x137 at 0,
 // the pose, member 0 cleared and state 1.
@@ -2098,7 +2098,7 @@ extern "C" void __cdecl Field_GiveZenny(unsigned amount) {
 // original 0x530800 (PSX FUN_801B6EB4): the button 0x90358C pressed, not on
 // foot, and Field_State +0x89 none of 2, 4, 9, 0xA - state 0xA sub-state 0,
 // +0x137 = 8.
-extern "C" unsigned char __cdecl Field_LeaderCheckTest(void) {
+extern "C" unsigned char __cdecl Field_LeaderActionTest(void) {
     const unsigned char kind = Field_State[0x89];
     if (kind == 2 || kind == 4 || kind == 0xA || kind == 9) return 0;
     if (!(Input_Pressed & event_ops::Word(event_ops::At(::bof3::Img(Gfx_UnpackScratch_addr) + 0x1f00c)))) return 0;
@@ -2254,7 +2254,7 @@ void Field4_Inject() {
     BOF3_INJECT(Field_LeaderAnimation);
     BOF3_INJECT(Area_PassageAhead);
     BOF3_INJECT(Field_GiveZenny);
-    BOF3_INJECT(Field_LeaderCheckTest);
+    BOF3_INJECT(Field_LeaderActionTest);
     BOF3_INJECT(Field_LeaderEffectTest);
     BOF3_INJECT(Field_LeaderPushCount);
     BOF3_INJECT(Field_LeaderTalkTest);

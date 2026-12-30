@@ -236,7 +236,7 @@ const sh::DataTable kTables[] = {{Scena09_States_addr, at::kStateCount}, {Scena0
 const sh::Region kRegions[] = {
     {AreaW0b_PartySet_addr, 4},
     {Cond_ByteFE_addr, 1},
-    {AreaW1f_MusicCurrent_addr, 1},
+    {Area_MusicTrack_addr, 1},
     {Field_ScriptFlags2_addr, 2},
     {Field_MenuButton_addr, 2},
     {Field_Kind2Hold_addr, 1},

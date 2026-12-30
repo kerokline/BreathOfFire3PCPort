@@ -314,7 +314,7 @@ const Region kRegions[] = {
     {at::kPhase.v, 0xA0},        // the battle's globals to 0x904B40
     {ObjTrio_addr, 0x3E4},     // ObjTrio
     {BattleE2_AnimSet_addr, 4},
-    {AreaW2c_LastArea_addr, 2},
+    {Area_Previous_addr, 2},
     {MoveScript_Var7_addr, 2},
 };
 constexpr unsigned kRegionBytes = 0x22A0 + 4 + 0xA0 + 0x3E4 + 4 + 2 + 2;
@@ -441,7 +441,7 @@ void Seed(unsigned k) {
         break;
     case kHookScript:
     case kHookTransition:
-        if (Often()) SetWord(At(AreaW2c_LastArea_addr), Half() ? 0xBD : 0x1BD);
+        if (Often()) SetWord(At(Area_Previous_addr), Half() ? 0xBD : 0x1BD);
         break;
     default:
         break;

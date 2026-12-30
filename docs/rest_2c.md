@@ -12,7 +12,7 @@ fuzzed through the scenario harness in field mode
 244,000 rounds, 0 mismatches. **188 controls planted** one at a time: 186 refused by a count, 2 equivalent mutants not refused, each with its near variant refused (section 6). No recorded route is traced
 entering any of the 61 (section 9): fuzz only here.
 
-**Source layout (2026-11-09):** the 61 functions this group took live in the files of their translation units now: `src/game/menu/master_talk_2.cpp`, `src/game/shop/field_save.cpp`, `src/game/shop/shop_browse.cpp` and 6 more ([`source-layout.md`](source-layout.md)). What `src/game/rest_2c.cpp` still held of ours is `src/game/shop/rest_2c.cpp` now. A `src/game/rest_2c.cpp` path or line below is as it was written; `python tools/cite_lookup.py src/game/rest_2c.cpp:LINE` answers it.
+**Source layout (2026-11-09):** the 61 functions this group took live in the files of their translation units now: `src/game/menu/master_talk_2.cpp`, `src/game/shop/field_save.cpp`, `src/game/shop/master_list.cpp` and 6 more ([`source-layout.md`](source-layout.md)). What `src/game/rest_2c.cpp` still held of ours is `src/game/shop/rest_2c.cpp` now. A `src/game/rest_2c.cpp` path or line below is as it was written; `python tools/cite_lookup.py src/game/rest_2c.cpp:LINE` answers it.
 
 The band is not one thing. In address order it holds: **the figure record's
 moves** (`0x9398E0`, the record R2B's `0x57F320` dispatches on its `+1`
@@ -42,15 +42,15 @@ the object kept `+0xF`. "The title box" is
 `Menu_DrawTitleBox(0x14, 0x12, 0x118, 0x13, the window colour 0x903A5A)`;
 "system message n" is `Text_DrawAt(0x1C, 0x16, 0, 0xFF, Msg_SystemPtr(n))`.
 
-### 1.1 The figure record (`MasterFigure_States` `0x663E28`, by `0x9398E1`)
+### 1.1 The figure record (`Shisu_ModelAStates` `0x663E28`, by `0x9398E1`)
 
 | Function | Entry | Bytes | What |
 |---|---|--:|---|
-| `MasterFigure_DrawFaded` | `0x57F340` | 0xD5 | the record drawn by R2B's `0x57EEF0` with its colour bytes `+0x5D..+0x5F` faded by 3 x the step `+0x107` (first and third down to 0, second up to 0xFF, byte arithmetic) and put back after the draw; the scale `+0x40` = `0x663D7C[+0x10B]` |
-| `MasterFigure_TurnHome` | `0x57F420` | 0x2E | entry 2: the angle `+0x6C` 0x40 toward 0 (`& 0xFC0`), `+6` = 1 when home; the faded draw (a tail jump) |
-| `MasterFigure_Settle` | `0x57F450` | 0x87 | entry 3: the height `+0x3C` falls by a sixteenth of the gap to `(AreaMap_Elevation(Field_Kind2X, Field_Kind2Z) + 0x200) << 16`, kept at or above the ground plus `+0xC0 * 0xA00` (`+6` = 1 there); the faded draw |
-| `MasterFigure_Hold` | `0x57F4E0` | 0x5 | entry 4: the faded draw alone |
-| `MasterFigure_TurnOn` | `0x57F4F0` | 0xC | entry 5: the angle + 0x20 (entry 1, R2B's `0x57F330`, takes 0x20 off); the faded draw |
+| `Shisu_ModelADraw` | `0x57F340` | 0xD5 | the record drawn by R2B's `0x57EEF0` with its colour bytes `+0x5D..+0x5F` faded by 3 x the step `+0x107` (first and third down to 0, second up to 0xFF, byte arithmetic) and put back after the draw; the scale `+0x40` = `0x663D7C[+0x10B]` |
+| `Shisu_ModelASquare` | `0x57F420` | 0x2E | entry 2: the angle `+0x6C` 0x40 toward 0 (`& 0xFC0`), `+6` = 1 when home; the faded draw (a tail jump) |
+| `Shisu_ModelADrop` | `0x57F450` | 0x87 | entry 3: the height `+0x3C` falls by a sixteenth of the gap to `(AreaMap_Elevation(Field_Kind2X, Field_Kind2Z) + 0x200) << 16`, kept at or above the ground plus `+0xC0 * 0xA00` (`+6` = 1 there); the faded draw |
+| `Shisu_ModelAStill` | `0x57F4E0` | 0x5 | entry 4: the faded draw alone |
+| `Shisu_ModelATurnBack` | `0x57F4F0` | 0xC | entry 5: the angle + 0x20 (entry 1, R2B's `0x57F330`, takes 0x20 off); the faded draw |
 
 **The record, settled (2026-10-05, `round-14-review.md` item 17).** R2C
 read `0x9398E0` as one record past `0x110` bytes; R2B reads two model records
@@ -95,17 +95,17 @@ fourth "given" count** (`0x9399E4 + 3`); the `+0x10B` "scale index" is
 | `ShopSell_Leave` | `0x582FB0` | 0x33 | state 1: windows 0, 1, 7 out, the hand off, timer 5; state + 2 |
 | `ShopSell_SellStep` | `0x582FF0` | 0xE | state 2: `ShopSell_SellSteps` (5) by the step (the trade screen's sell steps, `ShopTrade_SellSteps`' five) |
 | `ShopSell_LeaveWait` | `0x583000` | 0x16 | state 3: the timer down, then mode 1 |
-| `ShopBrowse_Dispatch` | `0x583350` | 0xE | `ShopMode_States[9]`: `ShopBrowse_States` (3) by the state |
-| `ShopBrowse_OpenStep` | `0x583360` | 0xE | state 0: `ShopBrowse_OpenSteps` (2) by the step |
-| `ShopBrowse_Open` | `0x583370` | 0x26 | `ShopBrowse_InitWindows`, timer 6, sound 0x102 |
-| `ShopBrowse_OpenWait` | `0x5833A0` | 0x22 | the timer down, then state 1 |
-| `ShopBrowse_ChooseStep` | `0x5833D0` | 0xE | state 1: `ShopBrowse_ChooseSteps` (3) |
-| `ShopBrowse_Choose` | `0x5833E0` | 0x204 | a list of 17 (cursor `+0xB` of window 1, 0..0x10), nine shown from `+0xA`; up / down by one with a scroll (`+8` 0xF0 / 0x10) at the edges, `0x0004` / `0x0008` a page of nine; the hand placed; confirm on an entry (`+0xD` not 0xFF) opens the detail (`ShopBrowse_OpenDetail`), on none 0x107; cancel to state 2 |
-| `ShopBrowse_Detail` | `0x5835F0` | 0x85 | the help line (window 0 `+0x10` = the entry + 0x122), a timer, then cancel closes the detail |
-| `ShopBrowse_DetailClose` | `0x583680` | 0x16 | the timer down, then back two steps (the list) |
-| `ShopBrowse_CloseStep` | `0x5836A0` | 0xE | state 2: `ShopBrowse_CloseSteps` (3; entry 0 is FS's `Menu_StepAfterTimer`) |
-| `ShopBrowse_CloseNext` | `0x5836B0` | 0x7 | the step up |
-| `ShopBrowse_End` | `0x5836C0` | 0x14 | mode 1, state and step 0 |
+| `MasterList_Dispatch` | `0x583350` | 0xE | `ShopMode_States[9]`: `MasterList_States` (3) by the state |
+| `MasterList_OpenStep` | `0x583360` | 0xE | state 0: `MasterList_OpenSteps` (2) by the step |
+| `MasterList_Open` | `0x583370` | 0x26 | `MasterList_InitWindows`, timer 6, sound 0x102 |
+| `MasterList_OpenWait` | `0x5833A0` | 0x22 | the timer down, then state 1 |
+| `MasterList_ChooseStep` | `0x5833D0` | 0xE | state 1: `MasterList_ChooseSteps` (3) |
+| `MasterList_Choose` | `0x5833E0` | 0x204 | a list of 17 (cursor `+0xB` of window 1, 0..0x10), nine shown from `+0xA`; up / down by one with a scroll (`+8` 0xF0 / 0x10) at the edges, `0x0004` / `0x0008` a page of nine; the hand placed; confirm on an entry (`+0xD` not 0xFF) opens the detail (`MasterList_OpenDetail`), on none 0x107; cancel to state 2 |
+| `MasterList_Detail` | `0x5835F0` | 0x85 | the help line (window 0 `+0x10` = the entry + 0x122), a timer, then cancel closes the detail |
+| `MasterList_DetailClose` | `0x583680` | 0x16 | the timer down, then back two steps (the list) |
+| `MasterList_CloseStep` | `0x5836A0` | 0xE | state 2: `MasterList_CloseSteps` (3; entry 0 is FS's `Menu_StepAfterTimer`) |
+| `MasterList_CloseNext` | `0x5836B0` | 0x7 | the step up |
+| `MasterList_End` | `0x5836C0` | 0x14 | mode 1, state and step 0 |
 
 ### 1.4 The master's talk (`MasterTalk_States` `0x66450C`, by `0x9398CF`)
 
@@ -158,7 +158,7 @@ instruction (the ends are in `symbols.toml`'s evidence).
   `gaps.py`) found it the only code of the band in no list and no extent
   (`Shop_Equip`'s 0x138 ends at `0x583348`, its jump table included).
 - **Dropped: none.** No start is a jump-table case, a shared tail or data.
-  The tail jumps into `MasterFigure_DrawFaded` (`0x57F420`, `0x57F4E0`,
+  The tail jumps into `Shisu_ModelADraw` (`0x57F420`, `0x57F4E0`,
   `0x57F4F0`, and R2B's `0x57F330`) reach a function with its own frame and
   `ret`: it is a function, and theirs are calls to it.
 - **Two copies of code already ours**: `MasterPanel_ExpForLevel` is
@@ -169,7 +169,7 @@ instruction (the ends are in `symbols.toml`'s evidence).
   leaves for after it).
 - **Hidden starts in hosts already ours** (the cut's `host` column):
   `0x582EB0..0x583000` (in `PartyForm_Draw`'s catalogue extent),
-  `0x583360..0x5836C0` (in `Shop_Equip`'s), `0x5837E0` (`ShopBrowse_OpenDetail`'s),
+  `0x583360..0x5836C0` (in `Shop_Equip`'s), `0x5837E0` (`MasterList_OpenDetail`'s),
   `0x584180` (`ShopResist_Message`'s). None of those hosts' code in
   `field_s.cpp` / `save_menu.cpp` contains any of them (each host ends at its
   own `ret` before them); each is reached by a `.data` table, so each is taken
@@ -183,11 +183,11 @@ whose own reader starts there):
 
 | Table | At | Count | Reader (index) |
 |---|---|--:|---|
-| `MasterFigure_States` | `0x663E28` | 6 | R2B's `0x57F320` (`0x9398E1`); `ShopMode_States` follows |
-| `ShopBrowse_States` | `0x664190` | 3 | `ShopBrowse_Dispatch` (state) |
-| `ShopBrowse_OpenSteps` | `0x66419C` | 2 | `ShopBrowse_OpenStep` (step) |
-| `ShopBrowse_ChooseSteps` | `0x6641A4` | 3 | `ShopBrowse_ChooseStep` |
-| `ShopBrowse_CloseSteps` | `0x6641B0` | 3 | `ShopBrowse_CloseStep`; `ShopResist_States` follows |
+| `Shisu_ModelAStates` | `0x663E28` | 6 | R2B's `0x57F320` (`0x9398E1`); `ShopMode_States` follows |
+| `MasterList_States` | `0x664190` | 3 | `MasterList_Dispatch` (state) |
+| `MasterList_OpenSteps` | `0x66419C` | 2 | `MasterList_OpenStep` (step) |
+| `MasterList_ChooseSteps` | `0x6641A4` | 3 | `MasterList_ChooseStep` |
+| `MasterList_CloseSteps` | `0x6641B0` | 3 | `MasterList_CloseStep`; `ShopResist_States` follows |
 | `MasterTalk_States` | `0x66450C` | 7 | `MasterTalk_Dispatch` (`0x9398CF`; the modes written are 0..6) |
 | `MasterTalk_IntroSteps` | `0x664528` | 2 | `MasterTalk_IntroStep` (`0x9398D1`) |
 | `MasterTalk_AskSteps` | `0x664530` | 6 | `MasterTalk_AskStep` |
@@ -200,7 +200,7 @@ states sit in and others read (`ShopMode_States`, `Inn_Steps`,
 `InnPrompt_States`, `FieldSave_States`) are named already. **Named by R2D**:
 `0x66456C` is `MasterQuit_Steps` (R2D's `0x587120` reads it; it holds three of
 this group's functions, `MasterTalk_PanelsOpen`, `_PanelsIn`, `_PanelsOut`).
-`MasterFigure_States` is named here although its reader is R2B's: four of its
+`Shisu_ModelAStates` is named here although its reader is R2B's: four of its
 six entries are this group's and the brief's hint gave it to R2C - **if R2B
 names `0x663E28` too, the coordinator keeps one**.
 
@@ -332,7 +332,7 @@ ours).
 | | | **188** | **186** | |
 
 **Not refused, equivalent:**
-- **F02** (`MasterFigure_DrawFaded`, the second colour byte's test `>` made
+- **F02** (`Shisu_ModelADraw`, the second colour byte's test `>` made
   `>=`): at equality, `0xFF - G == 3 * step`, the original's 0xFF and the
   mutant's `G + 3 * step` are the same byte - no input tells them apart. Near
   variant **F15** (the test against `t + 1`) refused, 370 rounds.
@@ -354,7 +354,7 @@ stronger fuzz: it only adds seeds and stand-in effects.
 
 | Callee | Owner | From |
 |---|---|---|
-| `0x57EEF0` (the figure's draw) | R2B | `MasterFigure_DrawFaded` |
+| `0x57EEF0` (the figure's draw) | R2B | `Shisu_ModelADraw` |
 | `0x5869A0` (the master's pick) | R2D | `MasterTalk_PickAsk` |
 | `0x59DB70` (an 8 x 8 cell) | R2H | `MasterPanel_DrawMember` |
 | `0x5B9450` (`strncpy`) | the C runtime | `Save_BuildBlock` (`field_e2_callees.h` calls it `kMemcpy`; it stops at a NUL) |
@@ -363,7 +363,7 @@ stronger fuzz: it only adds seeds and stand-in effects.
 
 | Caller | Owner | Calls | How |
 |---|---|---|---|
-| `0x57F330` (`MasterFigure_States[1]`) | R2B | `MasterFigure_DrawFaded` | tail `E9` |
+| `0x57F330` (`Shisu_ModelAStates[1]`) | R2B | `Shisu_ModelADraw` | tail `E9` |
 | `0x5869A0`, `0x586D20` | R2D | `MasterPanel_DrawMember`, `_DrawStats`, `Menu_DrawPanelBox` | `E8` (6 sites) |
 | `0x45D0D0`, `0x45D3E0`, `0x45D9E0`, `0x45DAB0`, `0x45DE60`, `0x45E570`, `0x45E820` | R4D | `Menu_DrawPanelBox` | `E8` |
 | `EffectKind55_DrawTime`, `EffectKind55_DrawCount`, `EffectKind77_DrawCount` | ours (E2G, E3D) | `Menu_DrawPanelBox` | `SH_AT(at::kBox)`, rebound |

@@ -271,7 +271,7 @@ extern "C" void __cdecl InnPrompt_Greeting(void) {
     TitleBoxShopStates();
     if (!NoObject()) {
         shop_states::g.sprintf_(reinterpret_cast<char*>(AtShopStates(::bof3::Img(shop_states::at::kText.v))), reinterpret_cast<const char*>(AtShopStates(::bof3::Img(shop_states::at::kFormatD.v))),
-                   static_cast<int>(ScenaSc1_ShopByteB * 10u));
+                   static_cast<int>(ShopStates_ShopNumber * 10u));
         shop_states::g.text_record(0, 8, AtShopStates(::bof3::Img(shop_states::at::kText.v)));
         MessageShopStates(0xA1);
         Zenny();
@@ -353,9 +353,9 @@ extern "C" void __cdecl InnPrompt_Choose(void) {
             FieldS_Step = static_cast<unsigned char>(FieldS_Step + 2);
             return;
         }
-        if (Party_Zenny >= ScenaSc1_ShopByteB * 10u) {
+        if (Party_Zenny >= ShopStates_ShopNumber * 10u) {
             shop_states::g.play(0x104);
-            Party_Zenny = Party_Zenny - ScenaSc1_ShopByteB * 10u;
+            Party_Zenny = Party_Zenny - ShopStates_ShopNumber * 10u;
             FieldS_Step = static_cast<unsigned char>(FieldS_Step + 2);
             return;
         }

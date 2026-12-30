@@ -11,7 +11,7 @@
 //   EffectKind44_RingDraw 0x476A00 - the edge's middle (pi + pj) * 0.5 at 53
 //     bits against the centre: sums that overflow a float, or are inexact in
 //     one, against a centre equal to the float middle;
-//   EffectKind18_08_Crash 0x4FE920 - c - n and n + c (n the byte +9): c equal
+//   EffectKind18Sub08_Crash 0x4FE920 - c - n and n + c (n the byte +9): c equal
 //     to n (the zero's sign), and NaNs;
 //   EffectKind18Sub56_DrawRays 0x5020C0 - the centre quad's x - h + f at 53
 //     bits: x at or above 2^24 (a float intermediate rounds);
@@ -82,7 +82,7 @@ const sh::Clone kAll[] = {
     {"EffectKind3F_DrawBeam", 0x475390, 0x10D, X2E_CALLS(kCalls475390), nullptr, 0, nullptr, 0, X2E_FN(EffectKind3F_DrawBeam), 0, false, kCa, kScr01, 0, 0, 0x3F},
     {"EffectKind6B_Scatter", 0x475F20, 0x1B6, X2E_CALLS(kCalls475F20), nullptr, 0, nullptr, 0, X2E_FN(EffectKind6B_Scatter), 0, false, kEf, 0, 0, 0, 0x6B},
     {"EffectKind44_RingDraw", 0x476A00, 0x1F2, X2E_CALLS(kCalls476A00), nullptr, 0, nullptr, 0, X2E_FN(EffectKind44_RingDraw), 0, false, kCa, 0, 0, 0, 0x44},
-    {"EffectKind18_08_Crash", 0x4FE920, 0x1C9, X2E_CALLS(kCalls4FE920), nullptr, 0, nullptr, 0, X2E_FN(EffectKind18_08_Crash), 0, false, kEf, 0, 0, 7, 0x18},
+    {"EffectKind18Sub08_Crash", 0x4FE920, 0x1C9, X2E_CALLS(kCalls4FE920), nullptr, 0, nullptr, 0, X2E_FN(EffectKind18Sub08_Crash), 0, false, kEf, 0, 0, 7, 0x18},
     {"EffectKind18Sub56_DrawRays", 0x5020C0, 0x3A9, X2E_CALLS(kCalls5020C0), nullptr, 0, nullptr, 0, X2E_FN(EffectKind18Sub56_DrawRays), 0, false, kCa, 0, 0, 0, 0x18},
     {"EffectKind18Sub24_DrawTrail", 0x5073D0, 0x244, X2E_CALLS(kCalls5073D0), nullptr, 0, nullptr, 0, X2E_FN(EffectKind18Sub24_DrawTrail), 0, false, kCa, 0, 0, 0, 0x18},
 };
@@ -219,8 +219,8 @@ const sh::Callee kCallees[] = {
     // the clones' own callees, by name, as their groups list them
     {X2E_OURS(EffectKind3F_DrawCap), 3, {0, k16, k16}, kG, 0, 0, {12}, nullptr, nullptr, true},
     {X2E_OURS(EffectKind3F_DrawBand), 6, {0, k16, k16, 0, k16, k16}, kG, 0, 0, {12, 0, 0, 12}, nullptr, nullptr, true},
-    {X2E_OURS(EffectKind18_08_DrawTilted), 1, {kW}, kG, 0, 0},
-    {X2E_OURS(EffectKind18_08_DrawFallen), 0, {}, kPh, 0, 0},
+    {X2E_OURS(EffectKind18Sub08_DrawTilted), 1, {kW}, kG, 0, 0},
+    {X2E_OURS(EffectKind18Sub08_DrawFallen), 0, {}, kPh, 0, 0},
     // standard rows re-listed with the edge seeds: the vertex hashed (6 bytes),
     // a caller's local out hashed only
     {X2E_OURS(Gte_RotTransPers), 3, {kW, kW, 0}, kG, 0, 0, {6, 0, 0}, &FxRotTransPers, nullptr, true},

@@ -1,5 +1,5 @@
 // Moved here by tools/move_funcs.py from field_s.cpp, rest_2c.cpp (docs/source-layout-round.md).
-#include "game/shop/shop_browse.h"
+#include "game/shop/master_list.h"
 
 #include <cstdint>
 #include <cstring>
@@ -16,7 +16,7 @@
 #include "game/rest_2c.h"
 #include "game/rest_2c_callees.h"
 #include "game/scenario_harness.h"
-#include "game/shop/shop_browse_callees.h"
+#include "game/shop/master_list_callees.h"
 #include "game/yes_no_layout.h"
 #include "hook/behaviour.h"
 #include "hook/detour.h"
@@ -25,7 +25,7 @@
 
 namespace {
 
-namespace at = shop_browse::at;
+namespace at = master_list::at;
 
 }  // namespace
 
@@ -83,16 +83,16 @@ U Win(unsigned n, unsigned off) { return ::bof3::Img(WindowRecords_addr) + n * r
 
 #pragma clang attribute push(__attribute__((disable_tail_calls)), apply_to = function)
 
-// original 0x583350, ShopMode_States[9]: `jmp [ShopBrowse_States + 4 * 0x929F01]`.
-extern "C" void __cdecl ShopBrowse_Dispatch(void) { Jump(::bof3::Img(ShopBrowse_States_addr), 3, FieldS_State, "ShopBrowse_Dispatch"); }
+// original 0x583350, ShopMode_States[9]: `jmp [MasterList_States + 4 * 0x929F01]`.
+extern "C" void __cdecl MasterList_Dispatch(void) { Jump(::bof3::Img(MasterList_States_addr), 3, FieldS_State, "MasterList_Dispatch"); }
 
-// original 0x583360, state 0: `jmp [ShopBrowse_OpenSteps + 4 * 0x929F02]`.
-extern "C" void __cdecl ShopBrowse_OpenStep(void) { Jump(::bof3::Img(ShopBrowse_OpenSteps_addr), 2, FieldS_Step, "ShopBrowse_OpenStep"); }
+// original 0x583360, state 0: `jmp [MasterList_OpenSteps + 4 * 0x929F02]`.
+extern "C" void __cdecl MasterList_OpenStep(void) { Jump(::bof3::Img(MasterList_OpenSteps_addr), 2, FieldS_Step, "MasterList_OpenStep"); }
 
-// original 0x583370, open step 0: ShopBrowse_InitWindows, the step up (read
+// original 0x583370, open step 0: MasterList_InitWindows, the step up (read
 // after it), the timer 6, Sound_PlayEffect(0x102).
-extern "C" void __cdecl ShopBrowse_Open(void) {
-    SH_CALL(ShopBrowse_InitWindows)();
+extern "C" void __cdecl MasterList_Open(void) {
+    SH_CALL(MasterList_InitWindows)();
     const auto step = static_cast<unsigned char>(FieldS_Step + 1);
     BRest2c(::bof3::Img(rest_2c::at::kTimer.v)) = 6;
     FieldS_Step = step;
@@ -101,7 +101,7 @@ extern "C" void __cdecl ShopBrowse_Open(void) {
 
 // original 0x5833A0, open step 1: the timer down; at 0 the step 0 and the
 // state up.
-extern "C" void __cdecl ShopBrowse_OpenWait(void) {
+extern "C" void __cdecl MasterList_OpenWait(void) {
     const auto timer = static_cast<unsigned char>(BRest2c(::bof3::Img(rest_2c::at::kTimer.v)) - 1);
     BRest2c(::bof3::Img(rest_2c::at::kTimer.v)) = timer;
     if (timer != 0) return;
@@ -110,8 +110,8 @@ extern "C" void __cdecl ShopBrowse_OpenWait(void) {
     FieldS_State = state;
 }
 
-// original 0x5833D0, state 1: `jmp [ShopBrowse_ChooseSteps + 4 * 0x929F02]`.
-extern "C" void __cdecl ShopBrowse_ChooseStep(void) { Jump(::bof3::Img(ShopBrowse_ChooseSteps_addr), 3, FieldS_Step, "ShopBrowse_ChooseStep"); }
+// original 0x5833D0, state 1: `jmp [MasterList_ChooseSteps + 4 * 0x929F02]`.
+extern "C" void __cdecl MasterList_ChooseStep(void) { Jump(::bof3::Img(MasterList_ChooseSteps_addr), 3, FieldS_Step, "MasterList_ChooseStep"); }
 
 // original 0x5833E0, choose step 0: the list in window 1 (+0xA the first
 // shown, +0xB the cursor, +8 the scroll, +0xD the entry under it). The
@@ -126,11 +126,11 @@ extern "C" void __cdecl ShopBrowse_ChooseStep(void) { Jump(::bof3::Img(ShopBrows
 // first at 8 - the cursor 0x10; else the cursor plus 8 - first, the first 8.
 // A moved cursor Sound_PlayEffect(0x100). While scrolling (+8 not 0)
 // nothing more. Then Input_Pressed read again: a confirm button - with an
-// entry (+0xD not 0xFF) 0x103, 0x102, ShopBrowse_OpenDetail, the hand off,
+// entry (+0xD not 0xFF) 0x103, 0x102, MasterList_OpenDetail, the hand off,
 // window 1 +3 = 3, the timer 8 and the step up (read before the stores); no
 // entry 0x107. Else a cancel button: 0x106, 0x102, the hand off, windows 0
 // and 1 +3 = 1, the timer 0xA, the state up (read before) and the step 0.
-extern "C" void __cdecl ShopBrowse_Choose(void) {
+extern "C" void __cdecl MasterList_Choose(void) {
     PutW(Win(21, 4), LRest2c(Win(1, 4)) + 4);
     BRest2c(Win(8, 0xA)) = 0;
     const unsigned rows = static_cast<unsigned>(BRest2c(Win(1, 0xB))) - BRest2c(Win(1, 0xA)) + 2;
@@ -180,7 +180,7 @@ extern "C" void __cdecl ShopBrowse_Choose(void) {
     if (kept != cursor) SH_CALL(Sound_PlayEffect)(0x100);
     if (BRest2c(Win(1, 8)) != 0) return;
     const unsigned pressed = Input_Pressed;
-    // The cancel's sounds and stores: the list closes (ShopBrowse_End then
+    // The cancel's sounds and stores: the list closes (MasterList_End then
     // ShopMode 1, the field).
     const auto close = [] {
         SH_CALL(Sound_PlayEffect)(0x106);
@@ -212,7 +212,7 @@ extern "C" void __cdecl ShopBrowse_Choose(void) {
         }
         SH_CALL(Sound_PlayEffect)(0x103);
         SH_CALL(Sound_PlayEffect)(0x102);
-        SH_CALL(ShopBrowse_OpenDetail)();
+        SH_CALL(MasterList_OpenDetail)();
         const auto step = static_cast<unsigned char>(FieldS_Step + 1);
         BRest2c(Win(21, 0)) = 0;
         BRest2c(Win(1, 3)) = 3;
@@ -224,12 +224,12 @@ extern "C" void __cdecl ShopBrowse_Choose(void) {
     close();
 }
 
-// original 0x5835F0, choose step 1 (the entry's detail, ShopBrowse_OpenDetail's
+// original 0x5835F0, choose step 1 (the entry's detail, MasterList_OpenDetail's
 // windows 2 and 3): window 0's +0x10 = the entry (+0xD) + 0x122 as a word,
 // window 1's +0xC = its cursor; a timer above 0 runs down and nothing more.
 // At 0, a cancel button: 0x106, 0x102, windows 2 and 3 +3 = 1, window 1 +3 =
 // 2 and +0xC = 0x7F, the timer 8, the step up (read before the stores).
-extern "C" void __cdecl ShopBrowse_Detail(void) {
+extern "C" void __cdecl MasterList_Detail(void) {
     PutW(Win(0, 0x10), (BRest2c(Win(1, 0xD)) + 0x122u) & 0xFFFF);
     const unsigned char cursor = BRest2c(Win(1, 0xB));
     const unsigned char timer = BRest2c(::bof3::Img(rest_2c::at::kTimer.v));
@@ -252,21 +252,21 @@ extern "C" void __cdecl ShopBrowse_Detail(void) {
 
 // original 0x583680, choose step 2: the timer down; at 0 the step two back
 // (to the list).
-extern "C" void __cdecl ShopBrowse_DetailClose(void) {
+extern "C" void __cdecl MasterList_DetailClose(void) {
     const auto timer = static_cast<unsigned char>(BRest2c(::bof3::Img(rest_2c::at::kTimer.v)) - 1);
     BRest2c(::bof3::Img(rest_2c::at::kTimer.v)) = timer;
     if (timer == 0) FieldS_Step = static_cast<unsigned char>(FieldS_Step + 0xFE);
 }
 
-// original 0x5836A0, state 2: `jmp [ShopBrowse_CloseSteps + 4 * 0x929F02]`.
-extern "C" void __cdecl ShopBrowse_CloseStep(void) { Jump(::bof3::Img(ShopBrowse_CloseSteps_addr), 3, FieldS_Step, "ShopBrowse_CloseStep"); }
+// original 0x5836A0, state 2: `jmp [MasterList_CloseSteps + 4 * 0x929F02]`.
+extern "C" void __cdecl MasterList_CloseStep(void) { Jump(::bof3::Img(MasterList_CloseSteps_addr), 3, FieldS_Step, "MasterList_CloseStep"); }
 
 // original 0x5836B0, close step 1 (step 0 is FS's Menu_StepAfterTimer): the
 // step up.
-extern "C" void __cdecl ShopBrowse_CloseNext(void) { ++FieldS_Step; }
+extern "C" void __cdecl MasterList_CloseNext(void) { ++FieldS_Step; }
 
 // original 0x5836C0, close step 2: mode 1, the state and the step 0.
-extern "C" void __cdecl ShopBrowse_End(void) {
+extern "C" void __cdecl MasterList_End(void) {
     BattleE1_Mode = 1;
     FieldS_State = 0;
     FieldS_Step = 0;
@@ -279,7 +279,7 @@ extern "C" void __cdecl ShopBrowse_End(void) {
 // (0x803454: kind 7, +2 3, off) and record 1 (0x803184: kind 7, +2 0xF, +3 2,
 // +0xA / +0xB / +0xD 0, +0xC 0x7F, +8 0, at (-0x64, 0x3E), on). Called by
 // 0x583370.
-extern "C" void __cdecl ShopBrowse_InitWindows(void) {
+extern "C" void __cdecl MasterList_InitWindows(void) {
     records::WindowRecord* const win0 = &WindowRecords[0];
     records::WindowRecord* const win1 = &WindowRecords[1];
     records::WindowRecord* const win21 = &WindowRecords[0x15];
@@ -310,7 +310,7 @@ extern "C" void __cdecl ShopBrowse_InitWindows(void) {
 // +3 2, at (0x140, 0x3F), on, +0xA the chosen entry 0x803191) and record 3
 // (0x8031CC: kind 7, +2 0x11, +3 2, at (0xB4, 0xF0), on). Called by 0x5833E0
 // on a confirm.
-extern "C" void __cdecl ShopBrowse_OpenDetail(void) {
+extern "C" void __cdecl MasterList_OpenDetail(void) {
     records::WindowRecord* const win2 = &WindowRecords[2];
     records::WindowRecord* const win3 = &WindowRecords[3];
     B(::bof3::Img(0x8031B2)) = B(::bof3::Img(0x803191));
@@ -328,18 +328,18 @@ extern "C" void __cdecl ShopBrowse_OpenDetail(void) {
     win3->in_use = 1;
 }
 
-void ShopBrowse_Inject() {
-    BOF3_INJECT(ShopBrowse_Dispatch);
-    BOF3_INJECT(ShopBrowse_OpenStep);
-    BOF3_INJECT(ShopBrowse_Open);
-    BOF3_INJECT(ShopBrowse_OpenWait);
-    BOF3_INJECT(ShopBrowse_ChooseStep);
-    BOF3_INJECT(ShopBrowse_Choose);
-    BOF3_INJECT(ShopBrowse_Detail);
-    BOF3_INJECT(ShopBrowse_DetailClose);
-    BOF3_INJECT(ShopBrowse_CloseStep);
-    BOF3_INJECT(ShopBrowse_CloseNext);
-    BOF3_INJECT(ShopBrowse_End);
-    BOF3_INJECT(ShopBrowse_InitWindows);
-    BOF3_INJECT(ShopBrowse_OpenDetail);
+void MasterList_Inject() {
+    BOF3_INJECT(MasterList_Dispatch);
+    BOF3_INJECT(MasterList_OpenStep);
+    BOF3_INJECT(MasterList_Open);
+    BOF3_INJECT(MasterList_OpenWait);
+    BOF3_INJECT(MasterList_ChooseStep);
+    BOF3_INJECT(MasterList_Choose);
+    BOF3_INJECT(MasterList_Detail);
+    BOF3_INJECT(MasterList_DetailClose);
+    BOF3_INJECT(MasterList_CloseStep);
+    BOF3_INJECT(MasterList_CloseNext);
+    BOF3_INJECT(MasterList_End);
+    BOF3_INJECT(MasterList_InitWindows);
+    BOF3_INJECT(MasterList_OpenDetail);
 }

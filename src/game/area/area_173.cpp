@@ -115,7 +115,7 @@ extern "C" void __cdecl Area173_PlaceObject(void) {
 // original 0x4285D0 (Area173_Handlers[4]; PSX 0x801F4A9C; also area 128's
 // choice 3 and handler 1 - one body, in area 173's block): Field_State's +0x89
 // at 2: the script on 1.
-extern "C" void __cdecl Area173_ScriptOnIfMember2(void) {
+extern "C" void __cdecl Area173_ScriptOnIfLeaderGarr(void) {
     if (Field_State[0x89] == 2) ScriptStep(1);
 }
 
@@ -219,7 +219,7 @@ void Area173_Inject() {
     BOF3_INJECT(Area173_MessageByMemberA);
     BOF3_INJECT(Area173_MessageByMemberB);
     BOF3_INJECT(Area173_PlaceObject);
-    BOF3_INJECT(Area173_ScriptOnIfMember2);
+    BOF3_INJECT(Area173_ScriptOnIfLeaderGarr);
     BOF3_INJECT(Area173_Effect9DSub0);
     BOF3_INJECT(Area173_Effect9DSub1);
     BOF3_INJECT(Area173_Tail38);

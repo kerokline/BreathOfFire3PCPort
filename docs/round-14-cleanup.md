@@ -44,7 +44,7 @@ into section 1.1 or 1.2.
 | File | Constants | Targets (owner) |
 |---|--:|---|
 | `rest_1c.cpp` | 28 | the dispatchers' `.data` tables, `PartyFormAction6_Forms` .. `PartyAction9_Form1State0Steps` (R1C's own; the review's nit, below) |
-| `rest_2b_callees.h` | 1 | `kModelADraw` -> `MasterFigure_DrawFaded` (R2C) |
+| `rest_2b_callees.h` | 1 | `kModelADraw` -> `Shisu_ModelADraw` (R2C) |
 | `rest_2c_callees.h` | 3 | `kFigureDraw` -> `Shisu_DrawModel` (R2B), `kPickAsk` -> `MasterScreen_PickMember` (R2D), `kGlyph` -> `BattleEquipWin_DrawBar` (R2H) |
 | `rest_2d_callees.h` | 5 | `kMemberPanel` -> `MasterPanel_DrawMember`, `kMemberLabel` -> `MasterPanel_DrawStats`, `kPromptBox` -> `Menu_DrawPanelBox` (R2C); `kItemsWindows` -> `FieldItems_InitWindows`, `kItemsReset` -> `FieldItems_CloseWindows` (R2E) |
 | `rest_2e_callees.h` | 5 | `kAbilityUse` -> `FieldAbility_Use` (R2D); `kAbilityWindows` -> `AbilityMenu_InitRecords`, `kAbilitySort` -> `AbilityList_SortBy`, `kAbilityViewWindow` -> `AbilityMenu_InitRecord17`, `kAbilityCloseWindows` -> `FieldMenu_FreeRecords13To18` (R2F) |

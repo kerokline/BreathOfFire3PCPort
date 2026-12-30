@@ -108,7 +108,7 @@ constexpr sh::Shape kSlot = sh::Shape::kSlot, kState = sh::Shape::kState, kHook 
 // Chapter 7's 27, fuzzed with Cond_ByteFA 7 (its row 0x903FC8). Shapes: the
 // frame kSlot; the states, runs, helpers and the cell's handler kState; the
 // object hook kObject; the object handlers and Scena07_TakeEffect49 kEntry;
-// the hooks kHook ((x, z), al); Scena07_PartyHas89State2 answers in al.
+// the hooks kHook ((x, z), al); Scena07_PartyHasGarr answers in al.
 const sh::Clone kClones7[] = {
     {"Scena07_Frame", 0x54F080, 0xE, nullptr, 0, nullptr, 0, nullptr, 0, SC7_OURS(Scena07_Frame), 0, false, kSlot},
     {"Scena07_Start", 0x54F090, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, SC7_OURS(Scena07_Start), 0, false, kState},
@@ -134,7 +134,7 @@ const sh::Clone kClones7[] = {
     {"Scena07_TakeEffect49", 0x550CE0, 0x32, kCalls550CE0, SH_N(kCalls550CE0), nullptr, 0, nullptr, 0, SC7_OURS(Scena07_TakeEffect49), 0xFFFFFFFF, false, kEntry},
     {"Scena07_StepHook", 0x550D20, 0x1FC, kCalls550D20, SH_N(kCalls550D20), nullptr, 0, nullptr, 0, SC7_OURS(Scena07_StepHook), 0xFF, false, kHook},
     {"Scena07_ArriveHook", 0x550F20, 0x58, kCalls550F20, SH_N(kCalls550F20), nullptr, 0, nullptr, 0, SC7_OURS(Scena07_ArriveHook), 0xFF, false, kHook},
-    {"Scena07_PartyHas89State2", 0x550F80, 0x42, nullptr, 0, nullptr, 0, nullptr, 0, SC7_OURS(Scena07_PartyHas89State2), 0xFF, false, kState},
+    {"Scena07_PartyHasGarr", 0x550F80, 0x42, nullptr, 0, nullptr, 0, nullptr, 0, SC7_OURS(Scena07_PartyHasGarr), 0xFF, false, kState},
     {"Scena07_CellHook", 0x550FD0, 0x2D, kCalls550FD0, SH_N(kCalls550FD0), nullptr, 0, nullptr, 0, SC7_OURS(Scena07_CellHook), 0xFF, false, kHook},
     {"Scena07_Cell0", 0x551000, 0x14, kCalls551000, SH_N(kCalls551000), nullptr, 0, nullptr, 0, SC7_OURS(Scena07_Cell0), 0, false, kState},
 };
@@ -267,7 +267,7 @@ void ListCallees(int chapter) {
         Add(Answering(SC7_OURS_CALLEE(Scena07_ShakeCamera, 0), sh::Answer::kPhase));
         Add(Answering(SC7_OURS_CALLEE(Scena07_PlaceObjects, 0), sh::Answer::kPhase));
         Add(WithEffect(SC7_OURS_CALLEE(Scena07_TakeEffect49, 1, 0xFF), &EffectAnswer));
-        Add(Answering(SC7_OURS_CALLEE(Scena07_PartyHas89State2, 0), sh::Answer::kFlag));
+        Add(Answering(SC7_OURS_CALLEE(Scena07_PartyHasGarr, 0), sh::Answer::kFlag));
         static const char* const kNames[5] = {"ObjectHandlers7[0]", "ObjectHandlers7[1]", "ObjectHandlers7[2]",
                                               "ObjectHandlers7[3]", "ObjectHandlers7[4]"};
         for (unsigned i = 0; i < 5; ++i) Add(Custom(kNames[i], kObjAddr7[i], kObjEntries7[i]));
@@ -300,7 +300,7 @@ void ListRegions(int chapter) {
         {0x903800, 8},                     // Camera_ShiftY and the sprite pointer 0x903804
         {CharacterRecords_addr, 8 * at::kRecordStride}, // CharacterRecords 0..7
         {at::kTextRecords, 0x30},          // Text_Records +0..+0x2F
-        {AreaW1f_MusicCurrent_addr, 1},
+        {Area_MusicTrack_addr, 1},
         {ModeFlow_AreaTransition_addr, 1},
         {Music_Track_addr, 1},
         {Cond_ByteFE_addr, 1},
@@ -435,7 +435,7 @@ void Seed(unsigned k) {
     if (sh::Half()) SetWord(sh::Mem(at::kMessage), SH_PICK(2, 2, 0xE, 0xE, 3, 0xD));
     if (sh::Half()) sh::Mem(Field_Kind2Hold_addr)[0] = 0;
     // the party: its count, member 0's kind and kept effect slot, the +0x89
-    // Scena07_PartyHas89State2 looks for
+    // Scena07_PartyHasGarr looks for
     if (sh::Often()) sh::Mem(Field_MemberCount_addr)[0] = static_cast<unsigned char>(sh::Next() % 4);
     for (unsigned i = 0; i < 3; ++i)
         if (sh::Half()) sh::ObjectOf(i)[0x89] = static_cast<unsigned char>(sh::Half() ? 2 : sh::Next() % 4);

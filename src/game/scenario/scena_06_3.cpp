@@ -74,7 +74,7 @@ bool Waiting() { return Transition_Busy != 0; }
 
 bool Busy() { return Request() == 2; }   // a message still open
 
-void SetMusicByte(unsigned char v) { AreaW1f_MusicCurrent = v; }
+void SetMusicByte(unsigned char v) { Area_MusicTrack = v; }
 
 void ScriptOr8() { B(::bof3::Img(scena_sc6::at::kScriptFlags)) = static_cast<unsigned char>(B(::bof3::Img(scena_sc6::at::kScriptFlags)) | 8); }       // or byte
 
@@ -1582,10 +1582,10 @@ SC6_EXPORT void __cdecl Scena06_Run12(void) {
         SetStep(0xC);
         RecordB(2) &= 0xFD;
         SetRequest(1);
-        ScenaSc6_Load10 = 1;
+        FieldMenu_DirectTactics = 1;
         return;
     case 0x0C:
-        if (ScenaSc6_Load10 == 0) {
+        if (FieldMenu_DirectTactics == 0) {
             SetPass(0x1F);
             PartyPlace(0x1D0000, 0x1D0000, 0x18);
             MusicPlay(0x45);

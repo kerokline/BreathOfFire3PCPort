@@ -198,7 +198,7 @@ std::uint32_t Entry(std::uint32_t table, int index, unsigned count, const char* 
 static void EnterArea13Body() {
     if (Area() == 0x56) {
         if (FD() == 1) {
-            if (AreaW2c_LastArea != 0x70) return;
+            if (Area_Previous != 0x70) return;
             if (Flag(0xC) && !Flag(0xD)) {
                 Set40();
                 SetRun(4);
@@ -211,7 +211,7 @@ static void EnterArea13Body() {
         }
     }
     if (Area() == 0x58) {
-        if (AreaW2c_LastArea != 0x91) return;
+        if (Area_Previous != 0x91) return;
         if (!Flag(0xB)) {
             Camera_Angles[0] = 0xFD2A;
             W(::bof3::Img(scena_sc13::at::kAngleFB)) = 0x2F2;
@@ -459,7 +459,7 @@ SC13_EXPORT void __cdecl Scena13_Run2(void) {
         Set(2);
         ChangeArea(0xC2, 0x3C8000, 0xB0000, 0x81);
         ModeFlow_AreaTransition = 0xFF;
-        AreaW1f_MusicCurrent = 0xFF;
+        Area_MusicTrack = 0xFF;
         SetStep(3);
         return;
     case 3:
@@ -483,7 +483,7 @@ SC13_EXPORT void __cdecl Scena13_Run2(void) {
         if (Counter(0) != 0) return;
         Set(4);
         ChangeArea(0xC2, 0x3C8000, 0xB0000, 0x83);
-        AreaW1f_MusicCurrent = 0xFF;
+        Area_MusicTrack = 0xFF;
         SetStep(7);
         return;
     case 7:
@@ -702,7 +702,7 @@ SC13_EXPORT void __cdecl Scena13_Run4(void) {
     case 0x14:
         SetCounter(0, 0);
         ChangeArea(0x56, 0xC0000, 0x98000, 3);
-        AreaW1f_MusicCurrent = 0xFF;
+        Area_MusicTrack = 0xFF;
         SetStep(0x15);
         return;
     case 0x15:
@@ -720,7 +720,7 @@ SC13_EXPORT void __cdecl Scena13_Run4(void) {
         if (Counter(0) != 8) return;
         Set(0xE);
         ChangeArea(0x58, 0x240000, 0x200000, 0x81);
-        AreaW1f_MusicCurrent = 0xFF;
+        Area_MusicTrack = 0xFF;
         Area_EnterTransition = 1;
         SetStep(0x18);
         return;
@@ -734,7 +734,7 @@ SC13_EXPORT void __cdecl Scena13_Run4(void) {
         SetCounter(0, 0);
         ChangeArea(0x56, 0x100000, 0x98000, 0x81);
         ModeFlow_AreaTransition = 0;
-        AreaW1f_MusicCurrent = 0x5C;
+        Area_MusicTrack = 0x5C;
         SetStep(0x1A);
         return;
     case 0x1A:
@@ -933,7 +933,7 @@ SC13_EXPORT void __cdecl Scena13_Run6(void) {
         Set(0x21);
         ChangeArea(0x8F, 0x350000, 0x330000, 0x84);
         Area_EnterTransition = 0xFF;
-        AreaW1f_MusicCurrent = 0xFF;
+        Area_MusicTrack = 0xFF;
         SetStep(5);
         return;
     case 5:

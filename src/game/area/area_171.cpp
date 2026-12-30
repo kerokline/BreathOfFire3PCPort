@@ -240,15 +240,15 @@ extern "C" void __cdecl Area171_ChoiceArmTail10(void) {
 }
 
 // original 0x427570 (area 171 +0x3C[0] = +0x34[1]; PSX 0x801F3558): the
-// active member's +0x80 bit 0 cleared. The leader's +0x89 5: unless the byte
-// 0x903DB6 is 0x4B, nothing more; else story flag 0x73, map cells (2, 0x21),
+// active member's +0x80 bit 0 cleared. The leader's +0x89 5 (Momo): unless her
+// record's weapon, the byte 0x903DB6, is 0x4B, nothing more; else story flag 0x73, map cells (2, 0x21),
 // (2, 0x22) 0xC0 and (3, 0x21), (3, 0x22) 0, the active member's word +0x8A +
 // 1. Then the leader's +0x89 (read again) 7: tail kind 48 armed at 10.
 extern "C" void __cdecl Area171_Leader89Gate(void) {
     unsigned char* const member = Field_ActiveMember;
     member[0x80] = static_cast<unsigned char>(member[0x80] & 0xFE);
     if (B(::bof3::Img(ObjTrio_addr) + 0x89) == 5) {
-        if (B(::bof3::Img(AreaW4b_GateKey_addr)) != 0x4B) return;
+        if (CharacterRecords[5].weapon != 0x4B) return;
         AH_CALL(Flags_Set)(Story(), 0x73);
         SetByte(2, 0x21, 0xC0);
         SetByte(2, 0x22, 0xC0);

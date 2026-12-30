@@ -396,7 +396,7 @@ static void Visit(unsigned area, int x, int z, unsigned flags, unsigned char nex
     ChangeArea(area, x, z, flags);
     ModeFlow_AreaTransition = 0xFF;
     Area_EnterTransition = 0xFF;
-    AreaW1f_MusicCurrent = 0xFF;
+    Area_MusicTrack = 0xFF;
     SetStep(next);
 }
 
@@ -534,7 +534,7 @@ SC13_EXPORT void __cdecl Scena14_Run1(void) {
         Set(1);
         ChangeArea(0xBD, 0x10000000, 0x14000000, 2);
         const unsigned char bits = Field_StatusBits;
-        AreaW1f_MusicCurrent = Music_Track;
+        Area_MusicTrack = Music_Track;
         B(::bof3::Img(scena_sc13::at::kMusicTrack) + 0x22) = 2;   // 0x904153
         Field_StatusBits = static_cast<unsigned char>(bits | 1);
         W(::bof3::Img(0x90405C)) = 0;
@@ -601,7 +601,7 @@ SC13_EXPORT void __cdecl Scena14_Run1(void) {
         SH_CALL(Flags_Set)(Story(), 0x8A);
         const unsigned char bits = static_cast<unsigned char>(Field_StatusBits & 0xFE);
         Area_EnterTransition = 0xFF;
-        AreaW1f_MusicCurrent = 0xFF;
+        Area_MusicTrack = 0xFF;
         StopRun();
         Field_StatusBits = bits;
         return;
@@ -975,7 +975,7 @@ SC13_EXPORT void __cdecl Scena14_Run4(void) {
         ChangeArea(0x95, 0x1C0000, 0xC0000, 0x80);
         ModeFlow_AreaTransition = 0xFF;
         Area_EnterTransition = 0xFF;
-        AreaW1f_MusicCurrent = 0x27;
+        Area_MusicTrack = 0x27;
         SetStep(0xF);
         return;
     case 0xF: {
@@ -1031,7 +1031,7 @@ SC13_EXPORT void __cdecl Scena14_Run4(void) {
         ChangeArea(0xA7, 0x280000, 0x630000, 0x8A);
         ModeFlow_AreaTransition = 0xFF;
         Area_EnterTransition = 0xFF;
-        AreaW1f_MusicCurrent = 0xFF;
+        Area_MusicTrack = 0xFF;
         SetStep(0x17);
         return;
     case 0x17:
@@ -1349,7 +1349,7 @@ SC13_EXPORT void __cdecl Scena14_Run6(void) {
     case 0x3F:
         ChangeArea(0xAC, 0x68000, 0x2C8000, 0);
         ModeFlow_AreaTransition = 0xFF;
-        AreaW1f_MusicCurrent = 8;
+        Area_MusicTrack = 8;
         SetStep(0x40);
         return;
     case 0x40:
@@ -1377,7 +1377,7 @@ SC13_EXPORT void __cdecl Scena14_Run6(void) {
         if (Counter(0) != 0) return;
         ChangeArea(0x8D, 0x5F8000, 0xA8000, 0);
         Area_EnterTransition = 0xE;
-        AreaW1f_MusicCurrent = 0xFF;
+        Area_MusicTrack = 0xFF;
         SetStep(0x44);
         return;
     case 0x44:
@@ -1493,7 +1493,7 @@ SC13_EXPORT void __cdecl Scena14_Run7(void) {
         return;
     case 0xF:
         ChangeArea(0xAC, 0x208000, 0x268000, 0x89);
-        AreaW1f_MusicCurrent = 0xFF;
+        Area_MusicTrack = 0xFF;
         SetStep(0x10);
         return;
     case 0x10:
@@ -1530,7 +1530,7 @@ SC13_EXPORT void __cdecl Scena14_Run7(void) {
     case 0x16:
         if (Request() != 0) return;
         SetRequest(1);
-        ScenaSc6_Load10 = 1;
+        FieldMenu_DirectTactics = 1;
         SetStep(0x17);
         return;
     case 0x17: {

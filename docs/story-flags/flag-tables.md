@@ -44,9 +44,9 @@ is held in another field.
 | Area140_CellEntries | `0x62EFF8` | 8 x 6, +3, event | `Area140_CellHook` (`area_w3e.cpp:531`, `:549`) uses `kArea140CellCount` = 8 and `kArea140CellStride` = 6, and tests and sets `e[3]`. The flag is copied to the effect's `+0xB`, and `Area140_Effect71End` (`:600`) clears it there. |
 | Area109_SwitchFlags | `0x65DE60` | 3 x 1, event | `Area109_SwitchPattern` (`rest_3g.cpp:598`) and `Area109_SwitchHook` (`:615`, `:616`) loop `i < 3` over `kPatternFlags + i` (`rest_3g_callees.h:54`). The table has no symbol name, so the name is ours. |
 | Area167_Switch | `0x63C594` | 1 x 4, +3, event | `Area167_CellHook` (`area_w4a.cpp:1205`) steps by 4 up to `kA167SwitchEnd` `0x63C598` and toggles `kA167Switch + 3 + found * 4`. That is the byte at `0x63C597`. |
-| EffectKind18_06_Flags | `0x65DB84` | 3 x 1, event | `EffectKind18_06_Start` (`effect_5a.cpp:573`) stores `kFlags6[+0x36]` into `+0x34`, with `Index` bounding it to `kSets6` = 3. `_Wait` (`:584`) tests `+0x34` on `Cond_Flags + 0xA0`, and `_Turn` (`:603`) clears it. |
-| EffectKind18_07_FlagRows | `0x65DDB4` | 3 x 1, row | `DoorFlag` (`effect_5a.cpp:168`) tests `0x903F90 + 8 * kFlagRows7[k]`, with k the door `+0xB` (`kDoors7` = 3, `Door()`). A row byte of 0..19 is a chapter row. A row byte of 20..24 is the event bank. |
-| EffectKind18_07_FlagBits | `0x65DDB8` | 3 x 1, by-row | The same test: the flag is `kFlagBits7[k]` within that row. For a row of 20 and above, the event flag number is the bit + 64 * (row - 20), as the adjust column says. |
+| EffectKind18Sub06_Flags | `0x65DB84` | 3 x 1, event | `EffectKind18Sub06_Start` (`effect_5a.cpp:573`) stores `kFlags6[+0x36]` into `+0x34`, with `Index` bounding it to `kSets6` = 3. `_Wait` (`:584`) tests `+0x34` on `Cond_Flags + 0xA0`, and `_Turn` (`:603`) clears it. |
+| EffectKind18Sub07_FlagRows | `0x65DDB4` | 3 x 1, row | `DoorFlag` (`effect_5a.cpp:168`) tests `0x903F90 + 8 * kFlagRows7[k]`, with k the door `+0xB` (`kDoors7` = 3, `Door()`). A row byte of 0..19 is a chapter row. A row byte of 20..24 is the event bank. |
+| EffectKind18Sub07_FlagBits | `0x65DDB8` | 3 x 1, by-row | The same test: the flag is `kFlagBits7[k]` within that row. For a row of 20 and above, the event flag number is the bit + 64 * (row - 20), as the adjust column says. |
 | EffectKind18Sub0C_Flags | `0x65DFC4` | 8 x 1, event | `Sub0CFlag` (`effect_5b.cpp:567`) reads `Byte(kSub0CFlags, kSub0CFlagCount = 8, +0x36)`. `_Start` / `_Wait` / `_Idle` (`:581`, `:592`, `:609`) test it on `Flags()` = `Cond_Flags + 0xA0`. |
 | EffectKind18Sub13_Flags | `0x65E010` | 4 x 1, chapter 9 | `Sub13` (`effect_5b.cpp:779`) is `Byte(array, kSub13Count = 4, +0xB)`. It is tested on `Row9()` = `Cond_Flags + 0x48` at `:799`, `:813`, `:839`. |
 | EffectKind18Sub13_Faces | `0x65E014` | 4 x 1, chapter 9 | The same `Sub13` read, tested on `Row9()` at `effect_5b.cpp:817`, `:831`, `:857`. |
@@ -89,6 +89,6 @@ is held in another field.
     flags 0..31.
   - Sub-kind 0x51 (`effect_6c.cpp:914`) and the 246..255 loops in `field_e2.cpp`
     and `item_use.cpp` use literals.
-- **Sub-kind 7's banks.** Whether any `EffectKind18_07_FlagRows` byte is 20 or more
+- **Sub-kind 7's banks.** Whether any `EffectKind18Sub07_FlagRows` byte is 20 or more
   (the event bank) or below (a chapter row) is in the values. The recipe gives
   the rule. It does not give the answer.

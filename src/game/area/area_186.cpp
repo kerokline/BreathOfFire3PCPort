@@ -96,7 +96,7 @@ extern "C" void __cdecl Area186_TailShift(void) {
 // after Field_Kind2X 1: Area186_Start(0xA); 2: Area186_Start(0).
 extern "C" void __cdecl Area186_Init(void) {
     if (AH_CALL(Flags_Test)(StoryFlags(), 0x58) == 0) return;
-    const unsigned char mode = B(::bof3::Img(AreaW1a_EntryZone_addr));
+    const unsigned char mode = B(::bof3::Img(Area_PreviousZone_addr));
     if (mode == 1) AH_CALL(Area186_Start)(0xA);
     else if (mode == 2) AH_CALL(Area186_Start)(0);
 }

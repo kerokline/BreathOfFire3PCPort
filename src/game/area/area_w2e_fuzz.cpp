@@ -396,7 +396,7 @@ void DisturbWm(U h) {
     case 3: Field_ScriptFlags2 = static_cast<unsigned short>(Field_ScriptFlags2 ^ 0x1000); break;
     case 4: B(AreaW0c_TailState_addr) = static_cast<unsigned char>(v % 3); break;
     case 5: Game_Mode = static_cast<unsigned short>(Game_Mode ^ 1); break;
-    case 6: SetWord(Mem(AreaW0b_Place_addr), v & 1 ? 0x65 : v); break;
+    case 6: SetWord(Mem(AreaEntry_PendingArea_addr), v & 1 ? 0x65 : v); break;
     case 7: B(::bof3::Img(at::kLeaderCellX.v) + (v & 1) * 2) = static_cast<unsigned char>(v); break;
     case 8: B(AreaW0b_PartySet_addr) = static_cast<unsigned char>(v & 1 ? 0xC : v); break;
     default: break;
@@ -408,7 +408,7 @@ void DisturbWm(U h) {
 void SettleWm() {
     unsigned char* const o = Sprite_Current;
     if (o[1] >= 5) o[1] = static_cast<unsigned char>(o[1] % 5);
-    SetWord(Mem(Area104_PlateAnims_addr + 4), Word(Mem(AreaW0b_Place_addr)));
+    SetWord(Mem(Area104_PlateAnims_addr + 4), Word(Mem(AreaEntry_PendingArea_addr)));
 }
 
 void SeedWm(unsigned k) {
@@ -420,8 +420,8 @@ void SeedWm(unsigned k) {
     o[1] = static_cast<unsigned char>(o[1] % 5);
     // the place the shipped entry's (0x65) half the time; the zero record
     // (the search's end) planted with the place
-    if (ah::Half()) SetWord(Mem(AreaW0b_Place_addr), 0x65);
-    SetWord(Mem(Area104_PlateAnims_addr + 4), Word(Mem(AreaW0b_Place_addr)));
+    if (ah::Half()) SetWord(Mem(AreaEntry_PendingArea_addr), 0x65);
+    SetWord(Mem(Area104_PlateAnims_addr + 4), Word(Mem(AreaEntry_PendingArea_addr)));
     const auto leave = [o] {
         B(AreaW0b_MapMode_addr) = static_cast<unsigned char>(ah::Often() ? AH_PICK(0, 0, 1, 2) : ah::Next());
         if (ah::Often()) o[0xB] = static_cast<unsigned char>(ah::Half() ? 0 : ah::Next() | 1);
@@ -446,7 +446,7 @@ void SeedWm(unsigned k) {
         Game_Mode = static_cast<unsigned short>(ah::Often() ? AH_PICK(0, 2, 1, 0x101) : ah::Next());
         if (ah::Often()) o[7] = static_cast<unsigned char>(ah::Half() ? 1 : AH_PICK(0, 2, 3, 4));
         if (ah::Often()) o[0xB] = o[7];
-        if (ah::Often()) rv::Store<std::int32_t>(rv::As<records::SpriteHead>(o)->work_18, static_cast<std::int32_t>(Word(Mem(AreaW0b_Place_addr)) | (ah::Half() ? 0 : 0x10000u)));
+        if (ah::Often()) rv::Store<std::int32_t>(rv::As<records::SpriteHead>(o)->work_18, static_cast<std::int32_t>(Word(Mem(AreaEntry_PendingArea_addr)) | (ah::Half() ? 0 : 0x10000u)));
         if (ah::Often()) Field_Request = static_cast<unsigned char>(AH_PICK(0, 5, 2));
         break;
     case kHudRun: o[1] = static_cast<unsigned char>(ah::Next() % 2); break;
@@ -567,7 +567,7 @@ const ah::Region kRegions104[] = {
     {Cond_ByteFE_addr, 1},
     {Config_WindowColour_addr, 1},
     {(Gfx_UnpackScratch_addr + 0x1f000), 0x10},
-    {AreaW2c_LastArea_addr, 2},
+    {Area_Previous_addr, 2},
     {MoveScript_Object_addr, 4},
     {0x7E0670, 4},
     {0, kPacketBytes},
@@ -793,7 +793,7 @@ const ah::Clone kClones106[] = {
 enum : unsigned { k106Handler0, k106Flags, k106Pair, k106Tail, k106Step, k106Arm };
 
 const ah::Region kRegions10x[] = {
-    {AreaW2c_LastArea_addr, 2}, {Cond_ByteFE_addr, 1}, {Field_ActiveMember_addr, 4}, {MoveScript_Object_addr, 4},
+    {Area_Previous_addr, 2}, {Cond_ByteFE_addr, 1}, {Field_ActiveMember_addr, 4}, {MoveScript_Object_addr, 4},
 };
 
 void Seed105(unsigned k) {
@@ -809,7 +809,7 @@ void Seed105(unsigned k) {
         if (ah::Often()) B(ObjTrio_addr + 0x8) = static_cast<unsigned char>(ah::Next() % 8);
         break;
     case k105Init:
-        SetWord(Mem(AreaW2c_LastArea_addr), ah::Often() ? AH_PICK(0x57, 0x57, 0x56, 0x58, 0x157, 0x8057) : ah::Next());
+        SetWord(Mem(Area_Previous_addr), ah::Often() ? AH_PICK(0x57, 0x57, 0x56, 0x58, 0x157, 0x8057) : ah::Next());
         B(Cond_ByteFD_addr) = static_cast<unsigned char>(ah::Often() ? AH_PICK(0, 1, 0, 1, 2, 0xFF, 0x81) : ah::Next());
         break;
     default: break;

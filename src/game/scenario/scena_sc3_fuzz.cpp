@@ -270,11 +270,11 @@ const sh::DataTable kTables4[] = {{Scena04_States_addr, 6}, {Scena04_CellHandler
 //
 // Beyond the harness's 22 standard ones: the cells of the chapters' own.
 const sh::Region kRegions3[] = {
-    {AreaW1f_MusicCurrent_addr, 1}, {ModeFlow_AreaTransition_addr, 1}, {Music_Track_addr, 1}, {Cond_ByteFE_addr, 1}, {at::kMessage, 2},
+    {Area_MusicTrack_addr, 1}, {ModeFlow_AreaTransition_addr, 1}, {Music_Track_addr, 1}, {Cond_ByteFE_addr, 1}, {at::kMessage, 2},
     {Game_Mode_addr, 2}, {0x929F00, 0x14}, {Character_IndexById_addr, 4}, {Field_ActiveMember_addr, 4}, {Scena03_ObjectHandlers_addr, 9 * 4},
 };
 const sh::Region kRegions4[] = {
-    {AreaW1f_MusicCurrent_addr, 1}, {ModeFlow_AreaTransition_addr, 1}, {Music_Track_addr, 1}, {Cond_ByteFE_addr, 1}, {at::kMessage, 2},
+    {Area_MusicTrack_addr, 1}, {ModeFlow_AreaTransition_addr, 1}, {Music_Track_addr, 1}, {Cond_ByteFE_addr, 1}, {at::kMessage, 2},
     {Game_Mode_addr, 2}, {0x929F00, 0x14}, {Character_IndexById_addr, 4}, {Field_ActiveMember_addr, 4}, {Scena04_ObjectHandlers_addr, 4},
 };
 
@@ -389,7 +389,7 @@ void Seed(unsigned k) {
     // the area, Cond_ByteFD, the bytes the entries and hooks test
     if (sh::Often()) SetWord(sh::Mem(Game_AreaNumber_addr), PickArea());
     if (sh::Often()) sh::Mem(Cond_ByteFD_addr)[0] = static_cast<unsigned char>(sh::Next() % 8);
-    if (sh::Half()) sh::Mem(AreaW1a_EntryZone_addr)[0] = 1;
+    if (sh::Half()) sh::Mem(Area_PreviousZone_addr)[0] = 1;
     if (sh::Half()) sh::Mem(Cond_Flags_addr + 0x1a)[0] = static_cast<unsigned char>(sh::Mem(Cond_Flags_addr + 0x1a)[0] | 0xF);
     if (sh::Often()) sh::Mem(ObjTrio_addr + 0x8)[0] = static_cast<unsigned char>(3 + sh::Next() % 5);
     // the waits

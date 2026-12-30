@@ -342,7 +342,7 @@ const Region kRegions[] = {
     {0x929F00, 0x10},                           // 0x929F01, 0x929F0B
     {0x903840, 0x10},                           // 0x903848
     {Cond_Flags_addr + 0xa0, 0x40},             // the story flags, 0x90405F, the party lists 0x904062
-    {AreaW2d_ReturnPoint_addr, 0x10},           // the Faerie Tiara's copy
+    {ReturnPoint_X_addr, 0x10},           // the Faerie Tiara's copy
     {0x904EFC, 2},                              // Game_AreaNumber
     {0x905B60, 2},                              // 0x905B61
     {0x66C7E8, 4},                              // Game_Step

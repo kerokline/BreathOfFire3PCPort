@@ -194,7 +194,7 @@ extern "C" void __cdecl Area94_SpawnKind4AtMember0E(void) { SpawnAt(::bof3::Img(
 // word), each entry not 0: AreaMap_ApplyPatch(entry), then on by (its dword,
 // read again, >> 16) + 1 dwords; a zero dword ends it (none: the walk runs on).
 extern "C" void __cdecl Area94_InitPatches(void) {
-    if (Word(Mem(::bof3::Img(AreaW2c_LastArea_addr))) != 0x79) return;
+    if (Word(Mem(::bof3::Img(Area_Previous_addr))) != 0x79) return;
     AH_CALL(Flags_Set)(StoryFlags(), 0x42);
     AH_CALL(Flags_Clear)(StoryFlags(), 0x43);
     U entry = ::bof3::Img(AreaMap_Header_addr) + (static_cast<U>(Long(Mem(::bof3::Img(AreaMap_PatchBase_addr)))) & 0xFFFF) * 4u;

@@ -261,7 +261,7 @@ extern "C" void __cdecl Scena03_EnterArea(void) {
             if (!Flag(0x16)) {
                 SH_CALL(Party_DropIn)(3);
                 SetFlag(0x16);
-            } else if (AreaW1a_EntryZone == 1 && !Flag(0x18)) {
+            } else if (Area_PreviousZone == 1 && !Flag(0x18)) {
                 SH_CALL(ScriptFlags_Set40)();
                 SH_CALL(Music_FadeOutStop)(8);
                 SH_CALL(Music_Play)(0x14, 8);
@@ -342,7 +342,7 @@ extern "C" void __cdecl Scena03_Scene1(void) {
         SH_CALL(Flags_Set)(At(::bof3::Img(Gene_Bits_addr)), 0);
         SetFlag(1);
         ChangeArea(0x2D, 0x280000, 0x350000, 0x86);
-        AreaW1f_MusicCurrent = 0x2F;
+        Area_MusicTrack = 0x2F;
         Area_EnterTransition = 0xFF;
         SetStep(5);
         return;
@@ -419,7 +419,7 @@ extern "C" void __cdecl Scena03_Scene3(void) {
         if (Timer() != 0) return;
         ScriptFlagsAnd(0xFF7F);
         ChangeArea(0x29, 0x230000, 0x2D0000, 5);
-        AreaW1f_MusicCurrent = 0x31;
+        Area_MusicTrack = 0x31;
         SetStep(4);
         return;
     case 4:

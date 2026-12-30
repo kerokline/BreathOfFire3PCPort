@@ -186,7 +186,7 @@ extern "C" void __cdecl FieldMenu_Open(void) {
     Byte(::bof3::Img(0x93989C)) = 0;
     Rest2e_AbilityViewCursor = 0;
     Rest2e_AbilityViewTop = 0;
-    if (ScenaSc6_Load10 == 1) {
+    if (FieldMenu_DirectTactics == 1) {
         BattleE1_Mode = 5;
         FieldS_State = 5;
         return;
@@ -233,14 +233,14 @@ extern "C" void __cdecl FieldMenu_TopBarInput(void) {
     const unsigned char cursor = static_cast<unsigned char>(MenuLists_Cursor);
     unsigned char* const saved = Sprite_Current;
     Byte(::bof3::Img(menu_lists::at::kIconWindow.v) + 0xA) = cursor;
-    const unsigned char camp = AreaW3c_CampFlag;
+    const unsigned char camp = ReturnPoint_Away;
     SetWord(At(::bof3::Img(Window10_addr) + 0x10), At(::bof3::Img(FieldMenu_TitleIds_addr) + static_cast<std::int32_t>(static_cast<signed char>(cursor)))[0]);
     Sprite_Current = At(::bof3::Img(ObjTrio_addr));
     bool open;
     if (camp != 0) open = g.camp_cell() != 0;
     else if ((Field_InputFlags & 1) == 0 && Game_AreaNumber != 0xBD) open = false;
     else if (g.exit_gateway() != 0) open = true;
-    else if (AreaW3c_CampFlag == 0) open = false;
+    else if (ReturnPoint_Away == 0) open = false;
     else open = g.camp_cell() != 0;
     Byte(::bof3::Img(menu_lists::at::kIconWindow.v) + 0xC) = open ? 0 : 1;
     const unsigned pressed = Input_Pressed & 0xA000u;

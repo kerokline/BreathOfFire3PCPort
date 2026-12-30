@@ -51,7 +51,7 @@ constexpr U kFieldStateMember = 0x128;    // the record byte the member frames s
 // kLeaderDirZ: now ObjTrio[0].step_z (symbols.toml).
 // kLeaderCellWordX: now ObjTrio[0].x_whole (symbols.toml). the high word of +0x34
 // kLeaderCellWordZ: now ObjTrio[0].z_whole (symbols.toml). the high word of +0x38
-// kPlace: now AreaW0b_Place (symbols.toml). u16: the place the party stands on (world map)
+// kPlace: now AreaEntry_PendingArea (symbols.toml). u16: the place the party stands on (world map)
 constexpr ::bof3::image::Va kMapMode{0x9045FA};          // the world map's mode byte
 constexpr ::bof3::image::Va kLeaderCellX{0x905E66};      // the high words of Field_Kind2X / Z
 constexpr ::bof3::image::Va kLeaderCellZ{0x905E62};

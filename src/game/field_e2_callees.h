@@ -30,7 +30,7 @@ constexpr std::uint32_t kRecords = 0x9048B0;         // 8 x 8 bytes: +0 kind, +1
 // kStoryFlags: now Cond_Flags[0xa0] (symbols.toml). Cond_Flags row 0x14: the story flags
 constexpr std::uint32_t kTallyBits = 0x904654;       // a bit array (bit 4 at +0 and at +3 tested)
 // kTallyByte: now AreaW1c_Byte9045FB (symbols.toml). u8: counted up to 0x1E
-// kTallyDword: now Rest4a_ClockA (symbols.toml). u32: the count toward the next story flag
+// kTallyDword: now Commu_ClearBuildBattles (symbols.toml). u32: the count toward the next story flag
 // kTallyA: now Rest4a_StampLevelLit (symbols.toml). u32: Records_CountUnpaired's counter for key 1
 // kTallyB: now Rest4a_StampLevelDark (symbols.toml). u32: its counter for key 0
 // kLevelA: now FieldE2_LevelA (symbols.toml). u8: 0 - no story tally; below 10 - key 0 counted
@@ -93,14 +93,14 @@ constexpr std::uint32_t kCounterB = 0x90384B;        // the chapters' counter by
 // kMenuMode: now BattleE1_Mode (symbols.toml).
 // kMenuCursor: now ModeStates_ShopObject (symbols.toml).
 constexpr std::uint32_t kFieldEC2 = 0x929EC2;
-// kFieldEC3: now ScenaSc1_ShopByteB (symbols.toml).
+// kFieldEC3: now ShopStates_ShopNumber (symbols.toml).
 // kGameMode: now Game_Mode (symbols.toml). Game_Mode (u16)
 // kCondByteFE: now Cond_ByteFE (symbols.toml). Cond_ByteFE
 // kStreamFlag: now AreaW1a_FocusObject (symbols.toml). a pointer to the byte FieldTail_FlagMessage clears
 // kMessageBits: now Gene_Bits (symbols.toml). the bits FieldTail_FlagMessage sets by its argument
-// kReturnX: now AreaW2d_ReturnPoint (symbols.toml). FieldTail_StoryWarp's saved leader x, z, area
-// kReturnZ: now AreaW4d_ReturnZ (symbols.toml).
-// kReturnArea: now AreaW4d_ReturnArea (symbols.toml).
+// kReturnX: now ReturnPoint_X (symbols.toml). FieldTail_StoryWarp's saved leader x, z, area
+// kReturnZ: now ReturnPoint_Z (symbols.toml).
+// kReturnArea: now ReturnPoint_Area (symbols.toml).
 constexpr std::uint32_t kTextRecords = 0x904CE0;     // Text_Records
 
 // --- the map --------------------------------------------------------------------------------

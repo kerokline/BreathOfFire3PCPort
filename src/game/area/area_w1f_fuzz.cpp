@@ -385,7 +385,7 @@ ah::Region g_regions[] = {
     {Input_Pressed_addr, 2},
     {Draw_PassFlags_addr, 1},
     {Transition_Busy_addr, 2},
-    {AreaW1f_MusicCurrent_addr, 1},
+    {Area_MusicTrack_addr, 1},
     {Gfx_PacketNext_addr, 4},
     {0, kPacketBytes},   // g_packets (set at start-up)
     {Area72_Weights_addr, 8},

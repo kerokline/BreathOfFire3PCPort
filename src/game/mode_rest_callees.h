@@ -25,18 +25,18 @@ constexpr U kPartySetFiles = 0x2C2;        // + the set's low seven bits: its mo
 constexpr U kCommuFile = 0x12A;            // the DAT loaded with Field_InputFlags bit 4 before CommuSim_RollOffers
 // kTripAsked: now MenuLists_CampChosen (symbols.toml). u8: the menu asked for the two-way trip (cleared on leaving)
 // kAreaAsked: now ModeRest_AreaAsked (symbols.toml). u8: the menu asked for an area by number (cleared on leaving)
-// kTripOut: now AreaW3c_CampFlag (symbols.toml). u8: the trip is out (1) or home (0)
-// kTripFacing: now AreaW3g_HealByte (symbols.toml). u8: the facing saved going out
-// kTripX: now AreaW2d_ReturnPoint (symbols.toml). dword: the x saved going out
-// kTripZ: now AreaW4d_ReturnZ (symbols.toml). dword: the z saved going out
-// kTripArea: now AreaW4d_ReturnArea (symbols.toml). u16: the area saved going out
+// kTripOut: now ReturnPoint_Away (symbols.toml). u8: the trip is out (1) or home (0)
+// kTripFacing: now ReturnPoint_Facing (symbols.toml). u8: the facing saved going out
+// kTripX: now ReturnPoint_X (symbols.toml). dword: the x saved going out
+// kTripZ: now ReturnPoint_Z (symbols.toml). dword: the z saved going out
+// kTripArea: now ReturnPoint_Area (symbols.toml). u16: the area saved going out
 // kAreaWord: now Game_AreaNumber (symbols.toml). u16: Game_AreaNumber (scenario_harness.h's name)
 constexpr U kTripAnyArea = 0xBD;           // the area the trip may start from without Field_InputFlags bit 0
 // kLeaderX: now ObjTrio[0].x (symbols.toml). dword: ObjTrio record 0 +0x34, the leader's x
 // kLeaderZ: now ObjTrio[0].z (symbols.toml). dword: ... +0x38, its z
 // kLeaderFacing: now ObjTrio[0].direction (symbols.toml). u8: ObjTrio +8, the leader's facing
 constexpr U kFacingJitter = 0x656A80;      // s8 x 4: the facing's jitter by Rand & 3 (image .data, after GameMode3_Steps)
-// kPendingPlace: now AreaW0b_Place (symbols.toml). u16: the trip's destination area
+// kPendingPlace: now AreaEntry_PendingArea (symbols.toml). u16: the trip's destination area
 inline auto& kPendingX = SharedScratch.d_10;          // dword: its x
 constexpr std::uint32_t kPendingX_addr = SharedScratch_addr + 0x10; // kPendingX's address, for the raw accessors that take one
 // kPendingZ: now AreaEntry_PendingZ (symbols.toml). dword: its z
@@ -53,7 +53,7 @@ constexpr U kMessageBits = 0x7DEE44;       // u8: bit 1 ends mode 4 (the message
 // --- mode 5 (the battle) -----------------------------------------------------------
 // kBattleFlags: now EventBattle_Flags (symbols.toml). u8: EventBattle_Records +0's flags (Field_StartEventBattle)
 // kBattleFlags2: now Battle_EndFlags (symbols.toml). u8: bit 3 keeps the field's music off after the battle
-// kAreaTrack: now AreaW1f_MusicCurrent (symbols.toml). u8: the area's track Field_ChangeArea chose (mode_flow kAreaTrack); DIV-0092
+// kAreaTrack: now Area_MusicTrack (symbols.toml). u8: the area's track Field_ChangeArea chose (mode_flow kAreaTrack); DIV-0092
 // kBattleFlags3: now BattleMisc_BannerKinds (symbols.toml). u8: zeroed at steps 3 and 4
 constexpr U kFormation = 0x904AAC;         // dword read, its low byte the formation (rest_3g_callees.h)
 constexpr U kApproach = 0x656AA4;          // s8 pairs by the formation byte: x (+0) and z (+1) steps (image .data, after GameMode5_Steps)

@@ -6,7 +6,7 @@
 // Calls into code this group does not own, by raw address (SH_AT) - every one
 // the engine's, group SX's this wave (Scenario_CallB 0x5341C0, named by SCH and
 // not taken; Field_StartEventBattle 0x4410B0 and EventOp_0x 0x57A010, group
-// SE's; Scena07_PartyHas89State2 0x550F80, group SC7's, are called by name):
+// SE's; Scena07_PartyHasGarr 0x550F80, group SC7's, are called by name):
 //   0x56D800  (records, n, x, z): the cell record the area and the cell match,
 //             or a negative byte for none (chapter 9's cell hook)
 //   0x532ED0  (x, z, kind): the party placed before an event battle
@@ -48,7 +48,7 @@ constexpr std::uint32_t kScriptFlags = 0x9039A2;   // u16 Field_ScriptFlags
 // kRedraw: now MapView_Redraw (symbols.toml). MapView_Redraw
 // kCamDist: now Camera_Distance (symbols.toml). u16 Camera_Distance
 // kShiftY: now Camera_ShiftY (symbols.toml). u16 Camera_ShiftY
-// kMusicCurrent: now AreaW1f_MusicCurrent (symbols.toml). u8: Music_Play returns at once while its track equals it
+// kMusicCurrent: now Area_MusicTrack (symbols.toml). u8: Music_Play returns at once while its track equals it
 // kCondFE: now Cond_ByteFE (symbols.toml). Cond_ByteFE
 constexpr std::uint32_t kEffects = 0x7E11E0;    // Effect_Objects: records of 0x80
 constexpr std::uint32_t kEffectStride = 0x80;

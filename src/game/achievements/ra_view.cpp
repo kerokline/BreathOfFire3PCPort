@@ -46,8 +46,8 @@ constexpr Pair kPairs[] = {
     {0x143F00, 2, image::Va{Game_AreaNumber_addr}},           // Game_AreaNumber
     {0x143F02, 1, image::Va{Field_InputFlags_addr}},           // Field_InputFlags (area descriptor +0x32)
     {0x143F03, 1, image::Va{Cond_ByteFD_addr}},           // Cond_ByteFD, the zone id
-    {0x143F04, 2, image::Va{AreaW2c_LastArea_addr}},           // the previous area
-    {0x143F06, 1, image::Va{AreaW1a_EntryZone_addr}},           // the previous zone
+    {0x143F04, 2, image::Va{Area_Previous_addr}},           // the previous area
+    {0x143F06, 1, image::Va{Area_PreviousZone_addr}},           // the previous zone
     {0x143F22, 2, image::Va{Field_StepCount_addr}},           // Field_StepCount
     {0x146258, 2, image::Va{Field_ScriptFlags_addr}},           // Field_ScriptFlags u16
     {0x146864, 4, image::Va{0x903848}},           // the four script counters

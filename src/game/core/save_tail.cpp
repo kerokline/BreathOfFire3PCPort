@@ -127,7 +127,7 @@ unsigned char* Tint() { return Wide(unsigned char*, ::bof3::Img(MoveScript_TintR
 
 CameFrom Live() {
     CameFrom f;
-    f.area = AreaW2c_LastArea;
+    f.area = Area_Previous;
     f.x = static_cast<std::int32_t>(Get32(Tint() + kFromX));
     f.z = static_cast<std::int32_t>(Get32(Tint() + kFromZ));
     return f;
@@ -242,16 +242,16 @@ void SaveTail_Loaded(const unsigned char* staging, std::uint16_t block_area) {
 
 void SaveTail_Frame() {
     if (!g_armed) return;
-    const Due d = Decide(static_cast<unsigned>(Game_Mode), Game_AreaNumber, g_saved_area, AreaW2c_LastArea);
+    const Due d = Decide(static_cast<unsigned>(Game_Mode), Game_AreaNumber, g_saved_area, Area_Previous);
     if (d == Due::Wait) return;
     g_armed = false;
     if (d == Due::Drop) {
         Log("save        tail: not put back at Frame_Counter %u - mode %u, area 0x%X (the save's 0x%X), came-from 0x%X",
             static_cast<unsigned>(Frame_Counter), static_cast<unsigned>(Game_Mode), Game_AreaNumber, g_saved_area,
-            AreaW2c_LastArea);
+            Area_Previous);
         return;
     }
-    AreaW2c_LastArea = g_from.area;
+    Area_Previous = g_from.area;
     std::memcpy(Tint() + kFromX, &g_from.x, 4);
     std::memcpy(Tint() + kFromZ, &g_from.z, 4);
     Log("save        tail: put back at Frame_Counter %u in area 0x%X (mode %u): came from area 0x%X at (0x%X, 0x%X)",

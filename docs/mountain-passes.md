@@ -82,7 +82,7 @@ map lands on the lower door's link cell `(0x37, 0x1E)` (area 195's list:
 `(0x28, 0x57) x4 -> 87 at (0x37, 0x1E)`); its upper entrance is reached by
 confirm on `(0x36, 0x1B)` after the link cell `(0x35, 0x1B)` armed it, and
 the volcano's `(0x13, 0x22)` leads straight to the Urkan map. A link cell
-arms `AreaW0b_Place` and the pending cells; a door cell is where the party
+arms `AreaEntry_PendingArea` and the pending cells; a door cell is where the party
 stands and confirms (`Field_LeaderCellEvent` -> `Field_ChangeArea` of the
 armed place), and the plate looks the armed place up in the map's table. So
 a door reached from a plain cell, or the stored exit `0xAF` stepped onto

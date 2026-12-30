@@ -23,7 +23,7 @@ constexpr std::uint32_t kTailTable = 0x662CD0;        // Field_ModeTail's two en
 // kTailRunTable: now Field_ModeTailKinds (symbols.toml). Field_ModeTailRun's entries
 constexpr std::uint32_t kStateTable = 0x6619FC;       // scenario 16's states (PSX 0x801F8538); its +0xC is
 constexpr std::uint32_t kRunTable = 0x661A08;         // the run table Scena16_Run reads (PSX 0x801F8544)
-// kTailPhase: now SaveMenu_NewGameByte (symbols.toml). s8, Field_ModeTail's index (PSX 0x801448E6)
+// kTailPhase: now Field_TailPhase (symbols.toml). s8, Field_ModeTail's index (PSX 0x801448E6)
 // kTailKind: now AreaW0a_TailKind (symbols.toml). s8, Field_ModeTailRun's index (PSX 0x801448E7)
 // kState: now MoveScript_PartyRecords[0x62] (symbols.toml). s8, scenario 16's state (PSX 0x8014686E)
 constexpr std::uint32_t kStep = 0x8034E5;             // u8, the scene's step (PSX 0x80146871)

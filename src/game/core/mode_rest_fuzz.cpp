@@ -106,7 +106,7 @@ U RandEffect(const U*, U answer) {
     switch (n % 5) {
     case 0: Mem(ObjTrio_addr + 0x8)[0] = static_cast<unsigned char>(n >> 8); break;
     case 1: Mem(AreaEntry_PendingFlags_addr)[0] = static_cast<unsigned char>(n >> 8); break;
-    case 2: SetWord(Mem(AreaW0b_Place_addr), n >> 8); break;
+    case 2: SetWord(Mem(AreaEntry_PendingArea_addr), n >> 8); break;
     case 3: SetLong(Mem(at::kPendingX_addr), static_cast<std::int32_t>(n)); break;
     default: SetLong(Mem(AreaEntry_PendingZ_addr), static_cast<std::int32_t>(n)); break;
     }
@@ -116,9 +116,9 @@ U RandEffect(const U*, U answer) {
 U TripEffect(const U*, U answer) {
     const U n = sh::Noise();
     switch (n % 3) {
-    case 0: SetWord(Mem(AreaW4d_ReturnArea_addr), n >> 8); break;
-    case 1: SetLong(Mem(AreaW2d_ReturnPoint_addr), static_cast<std::int32_t>(n)); break;
-    default: SetLong(Mem(AreaW4d_ReturnZ_addr), static_cast<std::int32_t>(n)); break;
+    case 0: SetWord(Mem(ReturnPoint_Area_addr), n >> 8); break;
+    case 1: SetLong(Mem(ReturnPoint_X_addr), static_cast<std::int32_t>(n)); break;
+    default: SetLong(Mem(ReturnPoint_Z_addr), static_cast<std::int32_t>(n)); break;
     }
     return answer;
 }
@@ -200,7 +200,7 @@ const sh::Region kRegions[] = {
     {0x92BF19, 1},          // Draw_OtSlot
     {at::kBattleBytes, 0x50},   // the battle bytes 0x904AA0..0x904AEF
     {ModeRest_ElevationBase_addr, 4}, // 0x939860
-    {AreaW0b_Place_addr, 2},    // 0x937F82
+    {AreaEntry_PendingArea_addr, 2},    // 0x937F82
 };
 
 // --- the seed ------------------------------------------------------------------------
@@ -217,7 +217,7 @@ void Seed(unsigned k) {
         SetWord(Mem(ModeRest_MusicWord_addr), PickOf(0x6E, 0x6E, 0x6F, sh::Next()));
         Mem(MenuLists_CampChosen_addr)[0] = static_cast<unsigned char>(PickOf(0, 0, 1, sh::Next()));
         Mem(ModeRest_AreaAsked_addr)[0] = static_cast<unsigned char>(PickOf(0, 0, 1, sh::Next()));
-        Mem(AreaW3c_CampFlag_addr)[0] = static_cast<unsigned char>(PickOf(0, 0, 1, sh::Next()));
+        Mem(ReturnPoint_Away_addr)[0] = static_cast<unsigned char>(PickOf(0, 0, 1, sh::Next()));
         SetWord(Mem(Game_AreaNumber_addr), PickOf(0xBD, 0xBD, 0xBC, 0xBE, 0x1BD, sh::Next()));
         break;
     case kTurn: {
@@ -251,11 +251,11 @@ void Disturb(U h) {
     case 4: Music_Track = static_cast<unsigned char>((v & 1) ? 0xFF : v >> 1); break;
     case 5: Field_Kind2Hold = static_cast<unsigned char>((v & 1) ? 0 : v >> 1); break;
     case 6: Mem((v & 1) ? MenuLists_CampChosen_addr : ModeRest_AreaAsked_addr)[0] = static_cast<unsigned char>((v & 2) ? 0 : v >> 2); break;
-    case 7: Mem(AreaW3c_CampFlag_addr)[0] = static_cast<unsigned char>((v & 1) ? 0 : v >> 1); break;
+    case 7: Mem(ReturnPoint_Away_addr)[0] = static_cast<unsigned char>((v & 1) ? 0 : v >> 1); break;
     case 8: SetWord(Mem(ModeRest_MusicWord_addr), (v & 1) ? 0x6Eu : v >> 1); break;
     case 9: Mem(AreaW0b_PartySet_addr)[0] = static_cast<unsigned char>(v); break;
     case 10: Mem((v & 1) ? (ObjTrio_addr + 0x8) : AreaEntry_PendingFlags_addr)[0] = static_cast<unsigned char>(v >> 1); break;
-    case 11: SetWord(Mem(AreaW2d_ReturnPoint_addr + 4 * ((v & 3) % 3)), v >> 2); break;
+    case 11: SetWord(Mem(ReturnPoint_X_addr + 4 * ((v & 3) % 3)), v >> 2); break;
     case 12: Field_InputFlags = static_cast<unsigned char>(v); break;
     case 13: Mem(MenuLists_PartyChanged_addr)[0] = static_cast<unsigned char>((v & 1) ? 0 : v >> 1); break;
     case 14: Mem(Cond_Flags_addr + 0xd2 + (v & 3) % 3)[0] = static_cast<unsigned char>(v >> 2); break;

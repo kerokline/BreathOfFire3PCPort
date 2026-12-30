@@ -723,7 +723,7 @@
 #include "game/rest_2c.h"
 #include "game/shop/shop_trade.h"
 #include "game/shop/shop_resist.h"
-#include "game/shop/shop_browse.h"
+#include "game/shop/master_list.h"
 #include "game/shop/shared_list.h"
 #include "game/shop/field_save.h"
 #include "game/menu/master_talk_2.h"
@@ -2400,7 +2400,7 @@ void InjectAll() {
                                 // 0x1F - sub-state dispatchers, states and draws - and Gfx_ClutStripCopy16): its
                                 // clones' calls re-aimed at the scenario harness's recorders, its eight sub-state
                                 // tables swapped for the fuzz only; after ScenarioHarnessEkh_Inject, whose self-test
-                                // copies 0x4FD470 (EffectKind18_04_Run); no module patches bytes inside its 55
+                                // copies 0x4FD470 (EffectKind18Sub04_Run); no module patches bytes inside its 55
                                 // (DIVERGENCE.md, cheats.cpp, widescreen.cpp)
     EffectKind18_Inject();
     if (bof3::WantsShadow("effect_5b")) effect_5b::SelfTest();          // round 13 group E5B (0x4FF320..0x5014F2: kind 0x18's sub-kinds 0x0B..0x0F, 0x13 and
@@ -2593,7 +2593,7 @@ void InjectAll() {
                                 // steps, discard and use states and sorts, the Equipment and Ability screens): its
                                 // clones' calls re-aimed at the scenario harness's recorders, its five tables swapped
                                 // for the fuzz only; after every harness's inject; ours that call it (FS's
-                                // Equip_ChooseItem, PartyForm_Swap, the SharedList sorts) call it by the address it
+                                // FieldEquip_PickItem, PartyForm_Swap, the SharedList sorts) call it by the address it
                                 // had; no module patches bytes inside its 49 (DIVERGENCE.md, cheats.cpp,
                                 // widescreen.cpp, labels.cpp)
     FieldAbility2FromRest2e_Inject();
@@ -2631,7 +2631,7 @@ void InjectAll() {
     FieldSaveFromRest2c_Inject();
     ShopTrade_Inject();
     ShopResist_Inject();
-    ShopBrowse_Inject();
+    MasterList_Inject();
     SharedList_Inject();
     FieldSave_Inject();
     Shisu_Inject();

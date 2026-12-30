@@ -446,7 +446,7 @@ void Seed49(unsigned k) {
         // area the pending one or not; the members' +9 at 0 half the time
         Sprite_Current = ah::Mem(Effect_Objects_addr + (ah::Next() % 4) * at::kEffectStride);
         if (ah::Often()) Field_Request = static_cast<unsigned char>(AH_PICK(5, 5, 0, 2, 4, 6));
-        if (ah::Half()) move_script::SetWord(ah::Mem(AreaW0b_Place_addr), ah::Half() ? 0x31 : AH_PICK(0x30, 0x32, 0x131));
+        if (ah::Half()) move_script::SetWord(ah::Mem(AreaEntry_PendingArea_addr), ah::Half() ? 0x31 : AH_PICK(0x30, 0x32, 0x131));
         if (ah::Half()) Field_ScriptFlags = static_cast<unsigned short>(Field_ScriptFlags & ~7u);
         if (ah::Half()) Field_ScriptFlags2 = static_cast<unsigned short>(Field_ScriptFlags2 & ~7u);
         for (unsigned m = 0; m < 3; ++m) {

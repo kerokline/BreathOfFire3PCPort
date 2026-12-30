@@ -76,7 +76,7 @@ points at row 17 until the next load or chapter start (reading).
 
 **Event flag 146 after the ending.** `Save_BuildBlock` (`rest_2c.cpp:401-402`)
 copies it into the save's byte `0x904694` when a save is written.
-`CommuPose_KindB` (`rest_4a.cpp:1090`) tests it for a pose. So 146 marks a game
+`CommuTalk_KindB` (`rest_4a.cpp:1090`) tests it for a pose. So 146 marks a game
 that has passed `Scena17_EndReturn` (reading, not checked).
 
 **The row as left:** row 17 is empty, flags 0..31 zeroed by `Scenario_Start`,
@@ -89,7 +89,7 @@ checked against a save.
 
 | Event flag | Site | What |
 |---:|---|---|
-| 146 (`0x92`) | Set by `Scena17_EndReturn`, line 2684 | Set only on the answer-0 path after the roll. Tested by `Save_BuildBlock` and `CommuPose_KindB` (above) |
+| 146 (`0x92`) | Set by `Scena17_EndReturn`, line 2684 | Set only on the answer-0 path after the roll. Tested by `Save_BuildBlock` and `CommuTalk_KindB` (above) |
 
 ## Unresolved
 

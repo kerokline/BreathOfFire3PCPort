@@ -211,7 +211,7 @@ constexpr auto& LongScenaSx2 = move_script::Long;
 std::uint32_t UScenaSx2(std::int32_t v) { return static_cast<std::uint32_t>(v); }
 
 // One turn step of a camera angle word (Camera_TurnStep's and
-// Camera_TurnStepFB's shared shape, two constants apart): with a step (s8)
+// Camera_TurnYawStep's shared shape, two constants apart): with a step (s8)
 // the word plus the step, then while (the dword & 0xFFF) is short of the
 // target (as s16, the direction the step's sign gives) al 1; else - or with
 // no step - the word the target and the Light_AnglesCopy word the
@@ -828,23 +828,23 @@ extern "C" unsigned char __cdecl Camera_TurnStep(unsigned angle, unsigned step) 
     return TurnStep(::bof3::Img(Camera_Angles_addr), ::bof3::Img(Light_Angles_addr), ::bof3::Img(Light_AnglesCopy_addr), 0x2AA, angle, step);
 }
 
-// original 0x57C600: Camera_TurnStepFB(the angle (s16 degrees) x 4096 / 360 &
+// original 0x57C600: Camera_TurnYawStep(the angle (s16 degrees) x 4096 / 360 &
 // 0xFFF, the step (s8 degrees) x 4096 / 360) - each truncated (the imul
 // 0xB60B60B7 / add / sar 8 / add sign idiom), the step passed as the whole
 // dword the callee reads the low byte of (a step above 11 degrees wraps as
-// s8 there). al: Camera_TurnStepFB's (1 while turning). Camera_TurnToDegrees'
+// s8 there). al: Camera_TurnYawStep's (1 while turning). Camera_TurnToDegrees'
 // twin; SC2's Scena02_Scene10 tests it twice. No PSX twin paired.
-extern "C" unsigned char __cdecl Camera_TurnFBToDegrees(unsigned angle, unsigned step) {
+extern "C" unsigned char __cdecl Camera_TurnYawToDegrees(unsigned angle, unsigned step) {
     const std::int32_t s = (static_cast<std::int32_t>(static_cast<signed char>(step)) << 12) / 360;
     const std::int32_t a = ((static_cast<std::int32_t>(static_cast<short>(angle)) << 12) / 360) & 0xFFF;
-    return SH_CALL(Camera_TurnStepFB)(UScenaSx2(a), UScenaSx2(s));
+    return SH_CALL(Camera_TurnYawStep)(UScenaSx2(a), UScenaSx2(s));
 }
 
 // original 0x57C650: Camera_TurnStep for Cond_AngleFB (Camera_Angles[2]):
 // the step, the test, and at the end the word the angle and
 // Light_AnglesCopy[2] = Light_Angles[2] (0x90359C) + the angle - 0x200. al
-// 1 while turning. Camera_TurnFBToDegrees' one callee. No PSX twin paired.
-extern "C" unsigned char __cdecl Camera_TurnStepFB(unsigned angle, unsigned step) {
+// 1 while turning. Camera_TurnYawToDegrees' one callee. No PSX twin paired.
+extern "C" unsigned char __cdecl Camera_TurnYawStep(unsigned angle, unsigned step) {
     return TurnStep(::bof3::Img(Cond_AngleFB_addr), ::bof3::Img(Light_Angles_addr) + 0x4, ::bof3::Img(Light_AnglesCopy_addr) + 0x4, -0x200, angle, step);
 }
 
@@ -859,7 +859,7 @@ extern "C" unsigned char __cdecl Camera_TurnStepFB(unsigned angle, unsigned step
 // 1 unless the frames are 0. Where the original divides by 0 (a byte product
 // of 0, a second argument of 0) or overflows (-2^31 / -1) it faults; ours
 // aborts. No PSX twin paired.
-extern "C" unsigned char __cdecl Camera_EaseAngleFB(unsigned angle_arg, unsigned frames_arg) {
+extern "C" unsigned char __cdecl Camera_EaseYaw(unsigned angle_arg, unsigned frames_arg) {
     std::int32_t left = static_cast<std::int32_t>(ScenaSx_EaseLeft);
     const unsigned char speed = Field_MoveSpeeds[Sprite_Kind2.speed];
     if (left != 0) {
@@ -878,7 +878,7 @@ extern "C" unsigned char __cdecl Camera_EaseAngleFB(unsigned angle_arg, unsigned
     const unsigned char mode = Sprite_Kind2.direction;
     const int per = mode == 2 || mode == 6 ? 4 : 8;
     const auto product = static_cast<unsigned char>(per * S8(speed));
-    if (product == 0) bof3::Fatal("Camera_EaseAngleFB: 0x80 / 0 (speed byte 0x%X): the original faults", speed);
+    if (product == 0) bof3::Fatal("Camera_EaseYaw: 0x80 / 0 (speed byte 0x%X): the original faults", speed);
     const std::int32_t frames = 0x80 / product;
     const auto cur = static_cast<short>(Word(move_script::At(::bof3::Img(Cond_AngleFB_addr))));
     const std::int32_t total = static_cast<std::int32_t>(static_cast<std::uint32_t>(frames) *
@@ -887,8 +887,8 @@ extern "C" unsigned char __cdecl Camera_EaseAngleFB(unsigned angle_arg, unsigned
     const std::int32_t target = Degrees(static_cast<short>(angle_arg));
     ScenaSx_EaseLeft = total;
     const auto num = static_cast<std::int32_t>(static_cast<std::uint32_t>(target - (cur & 0x7FF)) << 16);
-    if (total == 0) bof3::Fatal("Camera_EaseAngleFB: a step over 0 frames (second argument 0): the original faults");
-    if (num == INT32_MIN && total == -1) bof3::Fatal("Camera_EaseAngleFB: -2^31 / -1: the original faults");
+    if (total == 0) bof3::Fatal("Camera_EaseYaw: a step over 0 frames (second argument 0): the original faults");
+    if (num == INT32_MIN && total == -1) bof3::Fatal("Camera_EaseYaw: -2^31 / -1: the original faults");
     CameraTurn_Steps[2] = num / total;
     return 1;
 }
@@ -1261,9 +1261,9 @@ void EventCond_Inject() {
     BOF3_INJECT(Sprite_FaceDirection);
     BOF3_INJECT(Camera_TurnToDegrees);
     BOF3_INJECT(Camera_TurnStep);
-    BOF3_INJECT(Camera_TurnFBToDegrees);
-    BOF3_INJECT(Camera_TurnStepFB);
-    BOF3_INJECT(Camera_EaseAngleFB);
+    BOF3_INJECT(Camera_TurnYawToDegrees);
+    BOF3_INJECT(Camera_TurnYawStep);
+    BOF3_INJECT(Camera_EaseYaw);
     BOF3_INJECT(ScriptFlags_Clear40);
     BOF3_INJECT(ScriptFlags_Set40);
     BOF3_INJECT(ObjTrio_ClearBit40);

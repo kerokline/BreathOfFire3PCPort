@@ -59,7 +59,7 @@ constexpr ::bof3::image::CodeVa kEventBattle{bof3::addr::Field_StartEventBattle}
 // Nobody's: x, z and an index - an event battle's party placement (0x903780 / 84).
 constexpr ::bof3::image::CodeVa kPlaceParty{bof3::addr::Party_PlaceForBattle};
 // Nobody's: the camera turned toward an s16 angle at an s8 speed; al 1 while turning.
-constexpr ::bof3::image::CodeVa kTurnCamera{bof3::addr::Camera_EaseAngleFB};
+constexpr ::bof3::image::CodeVa kTurnCamera{bof3::addr::Camera_EaseYaw};
 // Nobody's: the view shift after a focus test (PSX 0x80155154).
 constexpr ::bof3::image::CodeVa kViewShift{bof3::addr::MapView_FillCells};
 // Nobody's: Field_StatusBits |= 0x80.

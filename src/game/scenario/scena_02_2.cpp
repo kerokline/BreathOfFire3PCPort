@@ -40,7 +40,7 @@ void SetRun(unsigned v) { MoveScript_Var7 = static_cast<signed char>(v); }
 
 unsigned char& Counter(unsigned i) { return At(::bof3::Img(at::kCounters) + i)[0]; }
 
-void SetAreaByte(unsigned v) { AreaW1f_MusicCurrent = static_cast<unsigned char>(v); }
+void SetAreaByte(unsigned v) { Area_MusicTrack = static_cast<unsigned char>(v); }
 
 unsigned Area() { return Game_AreaNumber; }
 
@@ -150,7 +150,7 @@ void AimEffect(int x, int z, int far, unsigned life) {
 void OpenShop(unsigned step) {
     ModeStates_ShopObject = 0xFE;
     BattleE1_Mode = 0;
-    ScenaSc1_ShopByteB = 0;
+    ShopStates_ShopNumber = 0;
     At(::bof3::Img(at::kShopByteC))[0] = 1;
     Game_Mode = 7;
     SetStep(step);
@@ -404,7 +404,7 @@ void EnterAreaBody() {
         SetStep(0);
         SetRun(0);
         SetWord(At(::bof3::Img(MoveScript_PartyRecords_addr) + 0x66), 0);
-        if ((status & 1) != 0 && AreaW2c_LastArea == 0x5A) {
+        if ((status & 1) != 0 && Area_Previous == 0x5A) {
             ClearFlag(2);
             MusicStop(0xA);
             LoadMusic(0x11);

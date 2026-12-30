@@ -67,7 +67,7 @@ whose outcome depends on section 4's open class. Line numbers are of
 | A6 | `scena_02_2.cpp` `Scena02_Scene0F` step 4 (~1478) | 3 → `0x8E`, else by leader `0x8C` / `0x8D` | its own two-member entries | SAFE / DROPIN |
 | A7 | `scena_02_2.cpp` `Scena02_StepHook` area 0x1B (~2618) | a scene (run 0xA) only with **exactly two** walkers and flag 0xF clear | fires at a visit where the original walked three and did not fire | **open** (story order; 5.1) |
 | A8 | `scena_06_3.cpp` `SortParty` (~338) with `boss_25.cpp` `Boss25_Exit` (~217) | sorts **all three** records by `+0x89`; the exit sets the count to **3** | the off record's stale id sorts it into a walker's place; the exit leaves a count of 3 over two walkers | **BREAKS → fixed** (3.2) |
-| A9 | `scena_07_2.cpp` `Scena07_PartyHas89State2` (~1316), from `Scena07_StepHook` and `Scena10_StepHook` area 0x52 | a walker with id 2 | as the original without id 2 in the party: the bump back (counter 0 = 0x10) | COSMETIC (the player brings id 2 out with L, as the original asked them to put it in the party) |
+| A9 | `scena_07_2.cpp` `Scena07_PartyHasGarr` (~1316), from `Scena07_StepHook` and `Scena10_StepHook` area 0x52 | a walker with id 2 | as the original without id 2 in the party: the bump back (counter 0 = 0x10) | COSMETIC (the player brings id 2 out with L, as the original asked them to put it in the party) |
 | A10 | `scena_10.cpp` `Scena10_Party75` (~55) | leaves by count | resets the count and joins anew | SAFE |
 | A11 | `scena_10_3.cpp` `MsgByMember` (~253) | the first of N ids walking | the line for the walker present | COSMETIC |
 | A12 | `scena_10_3.cpp` `Run7Body` step 0 (~731) | a walker in state 3 | over the walkers | SAFE |

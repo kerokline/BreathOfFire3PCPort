@@ -246,7 +246,7 @@ extern "C" void __cdecl Area108_ScriptByFlags1E(void) {
 // +0x80 bit 0 cleared; Character_IndexById[the leader's +0x89] (a byte
 // index, unchecked; it reads inside .data) at 5: story flag 0x30,
 // MoveCmd_TestFB(1, 0xB), the running object's +0 = 0.
-extern "C" void __cdecl Area108_FlagIfEffectState5(void) {
+extern "C" void __cdecl Area108_FlagIfLeaderMomo(void) {
     Field_ActiveMember[0x80] = static_cast<unsigned char>(Field_ActiveMember[0x80] & 0xFE);
     if (B(::bof3::Img(Character_IndexById_addr) + B(::bof3::Img(ObjTrio_addr) + 0x89)) != 5) return;
     Set(0x30);
@@ -515,7 +515,7 @@ void Area108_Inject() {
     BOF3_INJECT(Area108_PlaceAtCellA);
     BOF3_INJECT(Area108_PlaceAtCellB);
     BOF3_INJECT(Area108_ScriptByFlags1E);
-    BOF3_INJECT(Area108_FlagIfEffectState5);
+    BOF3_INJECT(Area108_FlagIfLeaderMomo);
     BOF3_INJECT(Area108_FadeRun);
     BOF3_INJECT(Area108_FadeBegin);
     BOF3_INJECT(Area108_FadeStep);

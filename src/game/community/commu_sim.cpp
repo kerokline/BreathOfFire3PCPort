@@ -48,17 +48,17 @@ unsigned char* Bld(U b) { return At(::bof3::Img(Community_Buildings_addr) + 8u *
 
 unsigned char Trait(U i, U field) { return At(::bof3::Img(at::kRecordTraits.v) + at::kTraitStride * i + field)[0]; }
 
-unsigned char* Pose(U object) { return At(::bof3::Img(Sprite_Objects_addr) + 0x88 + at::kSpriteStride * object); }
+unsigned char* TalkWord(U object) { return At(::bof3::Img(Sprite_Objects_addr) + 0x88 + at::kSpriteStride * object); }
 
 unsigned char Count(U building) { return At(::bof3::Img(at::kResidentCounts.v) + building)[0]; }
 
 // The event queue: kind at +0, the record at +1 (the levels and the area
 // queue write +0 only, in place).
 void QueueKindRecord(unsigned char kind, unsigned char record) {
-    const unsigned char n = Rest4b_BusyB;
+    const unsigned char n = Commu_EventCount;
     At(::bof3::Img(at::kEvents.v) + 2u * n)[0] = kind;
     At(::bof3::Img(at::kEvents.v) + 2u * n + 1)[0] = record;
-    Rest4b_BusyB = static_cast<unsigned char>(n + 1);
+    Commu_EventCount = static_cast<unsigned char>(n + 1);
 }
 
 // The first record in use whose +1 is building + 1; 60 when none.
@@ -116,20 +116,20 @@ void BankAndFace() {
 // placing the objects. The count is handed on as the original's dword whose
 // low byte it is (the callees read the byte).
 extern "C" void __cdecl CommuSim_AreaEnter(void) {
-    if (Game_AreaNumber == AreaW2c_LastArea) {
+    if (Game_AreaNumber == Area_Previous) {
         SH_CALL(CommuSim_PlaceObjects)();
         return;
     }
     const unsigned char n = CommuCount();
     SH_CALL(CommuSim_RollOffers)();
-    Rest4a_RemovedCount = 0;
-    Rest4b_BusyA = 0;
-    Rest4b_BusyB = 0;
+    Commu_LostCount = 0;
+    Commu_BornCount = 0;
+    Commu_EventCount = 0;
     if (n == 0) {
         for (int k = 0; k < 3; ++k) SH_CALL(CommuSim_AddRecord)();
         const U clock = Game_BattleCount;
         const unsigned short area = Game_AreaNumber;
-        Rest4a_ClockA = 0;
+        Commu_ClearBuildBattles = 0;
         Rest4a_StampGrow = clock;
         Rest4a_StampShrink = clock;
         Rest4a_StampMood = clock;
@@ -167,7 +167,7 @@ extern "C" void __cdecl CommuSim_QueueAreas(void) {
     int n = static_cast<int>((UL(::bof3::Img(at::kAreaSeen.v)) & 0xFFFF) + 1);
     const int last = area;
     if (n <= last) {
-        unsigned char count = Rest4b_BusyB;
+        unsigned char count = Commu_EventCount;
         unsigned char seen = 0;
         for (; n <= last; ++n) {
             const unsigned char kind = At(::bof3::Img(at::kAreaKinds.v) + static_cast<U>(n))[0];
@@ -185,7 +185,7 @@ extern "C" void __cdecl CommuSim_QueueAreas(void) {
                 }
             }
         }
-        Rest4b_BusyB = count;
+        Commu_EventCount = count;
     }
     Rest4a_AreaSeen = area;
 }
@@ -271,10 +271,10 @@ extern "C" void __cdecl CommuSim_LevelLit(void) {
     if (Cheats_FaerieElapsed(Game_BattleCount, last) < static_cast<U>(static_cast<int>(v))) return;
     const unsigned char level = Rest4a_LevelLit;
     Rest4a_StampLevelLit = last + Cheats_FaerieSpan(static_cast<U>(static_cast<int>(v)));
-    const unsigned char n = Rest4b_BusyB;
+    const unsigned char n = Commu_EventCount;
     Rest4a_LevelLit = static_cast<unsigned char>(level + 1);
     At(::bof3::Img(at::kEvents.v) + 2u * n)[0] = 7;
-    Rest4b_BusyB = static_cast<unsigned char>(n + 1);
+    Commu_EventCount = static_cast<unsigned char>(n + 1);
 }
 
 // original 0x455870 (no PSX twin paired): the dark level (0x9046CB, below 10):
@@ -294,10 +294,10 @@ extern "C" void __cdecl CommuSim_LevelDark(void) {
     const unsigned char level = FieldE2_LevelA;
     if (Rest4a_LevelLit < At(::bof3::Img(at::kLevelDarkNeeds.v) + level)[0]) return;
     Rest4a_StampLevelDark = last + Cheats_FaerieSpan(static_cast<U>(static_cast<int>(v)));
-    const unsigned char n = Rest4b_BusyB;
+    const unsigned char n = Commu_EventCount;
     FieldE2_LevelA = static_cast<unsigned char>(level + 1);
     At(::bof3::Img(at::kEvents.v) + 2u * n)[0] = 6;
-    Rest4b_BusyB = static_cast<unsigned char>(n + 1);
+    Commu_EventCount = static_cast<unsigned char>(n + 1);
 }
 
 // original 0x455950 (no PSX twin paired; R4B's 0x456E20 jumps here): the
@@ -335,12 +335,12 @@ extern "C" void __cdecl CommuSim_TickKind5(void) {
         bl[3] = raised;
         if (static_cast<std::int16_t>(raised) > cap) bl[3] = static_cast<unsigned char>(cap);
         SetUL(bl + 4, Game_BattleCount);
-        const unsigned char n = Rest4b_BusyB;
+        const unsigned char n = Commu_EventCount;
         At(::bof3::Img(at::kEvents.v) + 2u * n)[0] = 0;
         const unsigned char first = FirstOf(b);
-        const unsigned char n2 = Rest4b_BusyB;
+        const unsigned char n2 = Commu_EventCount;
         At(::bof3::Img(at::kEvents.v) + 2u * n + 1)[0] = first;
-        Rest4b_BusyB = static_cast<unsigned char>(n2 + 1);
+        Commu_EventCount = static_cast<unsigned char>(n2 + 1);
     }
 }
 
@@ -372,9 +372,9 @@ extern "C" void __cdecl CommuSim_TickKind9(void) {
             if (chance > Percent(roll)) {
                 const unsigned char inUse = CommuCount();
                 if (inUse > 1) {
-                    const unsigned char n = Rest4a_RemovedCount;
+                    const unsigned char n = Commu_LostCount;
                     r[0] = 0;
-                    Rest4a_RemovedCount = static_cast<unsigned char>(n + 1);
+                    Commu_LostCount = static_cast<unsigned char>(n + 1);
                     At(::bof3::Img(at::kRemoved.v) + n)[0] = static_cast<unsigned char>(i | 0x80);
                     continue;
                 }
@@ -501,12 +501,12 @@ extern "C" void __cdecl CommuSim_TickKindB(void) {
         const unsigned char cap = At(::bof3::Img(at::kKindBCaps.v) + (UL(::bof3::Img(at::kLevelLit.v)) & 0xFF))[0];
         if (raised > cap) bl[3] = cap;
         SetUL(bl + 4, Game_BattleCount);
-        const unsigned char n = Rest4b_BusyB;
+        const unsigned char n = Commu_EventCount;
         At(::bof3::Img(at::kEvents.v) + 2u * n)[0] = 1;
         const unsigned char first = FirstOf(b);
-        const unsigned char n2 = Rest4b_BusyB;
+        const unsigned char n2 = Commu_EventCount;
         At(::bof3::Img(at::kEvents.v) + 2u * n + 1)[0] = first;
-        Rest4b_BusyB = static_cast<unsigned char>(n2 + 1);
+        Commu_EventCount = static_cast<unsigned char>(n2 + 1);
     }
 }
 
@@ -533,8 +533,8 @@ extern "C" void __cdecl CommuSim_AddRecord(void) {
     unsigned char* const copy = At(::bof3::Img(at::kRecordCopies.v) + 5u * r);
     SetUL(copy, UL(::bof3::Img(at::kRecordTraits.v) + at::kTraitStride * r));
     copy[4] = Trait(r, 4);
-    const unsigned char n = Rest4b_BusyA;
-    Rest4b_BusyA = static_cast<unsigned char>(n + 1);
+    const unsigned char n = Commu_BornCount;
+    Commu_BornCount = static_cast<unsigned char>(n + 1);
     At(::bof3::Img(at::kSpawned.v) + n)[0] = r;
 }
 
@@ -558,8 +558,8 @@ extern "C" void __cdecl CommuSim_RemoveRecord(void) {
         if (r == start) round = true;
     }
     Rec(r)[0] = 0;
-    const unsigned char n = Rest4a_RemovedCount;
-    Rest4a_RemovedCount = static_cast<unsigned char>(n + 1);
+    const unsigned char n = Commu_LostCount;
+    Commu_LostCount = static_cast<unsigned char>(n + 1);
     At(::bof3::Img(at::kRemoved.v) + n)[0] = r;
 }
 
@@ -612,8 +612,8 @@ extern "C" void __cdecl CommuSim_RollOffers(void) {
 
 // original 0x4561A0 (no PSX twin paired): the village's objects. The resident
 // counts 0x675F58 (8 bytes) cleared; for each record in use, in order, the
-// next Sprite_Objects record: kind 0 - CommuPose_Kind0 and CommuSim_PlaceLoose;
-// 1..8 (a building) - CommuSim_PlaceResident; 0xA - the pose word +0x88 0xCD
+// next Sprite_Objects record: kind 0 - CommuTalk_Kind0 and CommuSim_PlaceLoose;
+// 1..8 (a building) - CommuSim_PlaceResident; 0xA - the talk word +0x88 0xCD
 // from area 0xB6 on, else 0xB6 + a roll of 0..5, and PlaceLoose; 0xB - 0xCE in
 // areas 0xAF, 0xB2, 0xB5, 0xB9, else 0xBC + a roll, and PlaceLoose; any other
 // kind takes no object. The objects after the last up to 20 are cleared (+0).
@@ -626,27 +626,27 @@ extern "C" void __cdecl CommuSim_PlaceObjects(void) {
         if (Rec(i)[0] == 0) continue;
         const unsigned char kind = Rec(i)[1];
         if (kind == 0) {
-            SH_CALL(CommuPose_Kind0)(object);
+            SH_CALL(CommuTalk_Kind0)(object);
             SH_CALL(CommuSim_PlaceLoose)(i, object);
         } else if (kind < 9) {
             SH_CALL(CommuSim_PlaceResident)(i, object);
         } else if (kind == 0xA) {
             if (Game_AreaNumber >= 0xB6) {
-                SetWord(Pose(object), 0xCD);
+                SetWord(TalkWord(object), 0xCD);
             } else {
                 auto roll = static_cast<unsigned char>(SH_CALL(Rand)() & 7);
                 if (roll > 5) roll = static_cast<unsigned char>(roll + 0xFB);
-                SetWord(Pose(object), roll + 0xB6u);
+                SetWord(TalkWord(object), roll + 0xB6u);
             }
             SH_CALL(CommuSim_PlaceLoose)(i, object);
         } else if (kind == 0xB) {
             const unsigned short area = Game_AreaNumber;
             if (area == 0xAF || area == 0xB2 || area == 0xB5 || area == 0xB9) {
-                SetWord(Pose(object), 0xCE);
+                SetWord(TalkWord(object), 0xCE);
             } else {
                 auto roll = static_cast<unsigned char>(SH_CALL(Rand)() & 7);
                 if (roll > 5) roll = static_cast<unsigned char>(roll + 0xFB);
-                SetWord(Pose(object), roll + 0xBCu);
+                SetWord(TalkWord(object), roll + 0xBCu);
             }
             SH_CALL(CommuSim_PlaceLoose)(i, object);
         } else {
@@ -692,9 +692,9 @@ extern "C" void __cdecl CommuSim_PlaceLoose(unsigned record, unsigned object) {
 // building the kind less 1): Sprite_Current the object; +5 the record, +1 = 6,
 // +0x84 = 0, +2 = 0; from 0x65299C by (the building's resident count + 3 x
 // building) x 3: x, z (high words of +0x34 / +0x38), AreaMap_Elevation into
-// +0x3E, the facing +8; +0x48 = 0; the bank and the facing; then the pose by
+// +0x3E, the facing +8; +0x48 = 0; the bank and the facing; then the talk word by
 // the building's kind through the 14-entry table at 0x45663C (0
-// CommuPose_Kind0, 4..0xD their CommuPose_Kind*, 1..3 none; above 0xD none),
+// CommuTalk_Kind0, 4..0xD their CommuTalk_Kind*, 1..3 none; above 0xD none),
 // and the building's count up. The count is not bounded (a fourth resident
 // reads the next building's places).
 extern "C" void __cdecl CommuSim_PlaceResident(unsigned record, unsigned object) {
@@ -719,66 +719,66 @@ extern "C" void __cdecl CommuSim_PlaceResident(unsigned record, unsigned object)
     Sprite_Current[0x48] = 0;
     BankAndFace();
     switch (Bld(building)[0]) {
-    case 0: SH_CALL(CommuPose_Kind0)(object); break;
-    case 4: SH_CALL(CommuPose_Kind4)(object, building); break;
-    case 5: SH_CALL(CommuPose_Kind5)(object, building); break;
-    case 6: SH_CALL(CommuPose_Kind6)(object, building); break;
-    case 7: SH_CALL(CommuPose_Kind7)(object); break;
-    case 8: SH_CALL(CommuPose_Kind8)(record, object, building); break;
-    case 9: SH_CALL(CommuPose_Kind9)(record, object); break;
-    case 0xA: SH_CALL(CommuPose_KindA)(object, building); break;
-    case 0xB: SH_CALL(CommuPose_KindB)(object, building); break;
-    case 0xC: SH_CALL(CommuPose_KindC)(object, building); break;
-    case 0xD: SH_CALL(CommuPose_KindD)(object); break;
+    case 0: SH_CALL(CommuTalk_Kind0)(object); break;
+    case 4: SH_CALL(CommuTalk_Kind4)(object, building); break;
+    case 5: SH_CALL(CommuTalk_Kind5)(object, building); break;
+    case 6: SH_CALL(CommuTalk_Kind6)(object, building); break;
+    case 7: SH_CALL(CommuTalk_Kind7)(object); break;
+    case 8: SH_CALL(CommuTalk_Kind8)(record, object, building); break;
+    case 9: SH_CALL(CommuTalk_Kind9)(record, object); break;
+    case 0xA: SH_CALL(CommuTalk_KindA)(object, building); break;
+    case 0xB: SH_CALL(CommuTalk_KindB)(object, building); break;
+    case 0xC: SH_CALL(CommuTalk_KindC)(object, building); break;
+    case 0xD: SH_CALL(CommuTalk_KindD)(object); break;
     default: break;
     }
     At(::bof3::Img(at::kResidentCounts.v) + building)[0] = static_cast<unsigned char>(Count(building) + 1);
 }
 
-// original 0x456680 (no PSX twin paired): the object's +6 = 1 and its pose
+// original 0x456680 (no PSX twin paired): the object's +6 = 1 and its talk word
 // 0xC2 + a roll of 0..4 (Rand() & 7, above 4 less 4).
-extern "C" void __cdecl CommuPose_Kind0(unsigned object) {
+extern "C" void __cdecl CommuTalk_Kind0(unsigned object) {
     auto roll = static_cast<unsigned char>(SH_CALL(Rand)() & 7);
     if (roll > 4) roll = static_cast<unsigned char>(roll + 0xFC);
     const U o = object & 0xFFu;
     At(::bof3::Img(Sprite_Objects_addr) + 0x6 + at::kSpriteStride * o)[0] = 1;
-    SetWord(Pose(o), roll + 0xC2u);
+    SetWord(TalkWord(o), roll + 0xC2u);
 }
 
 // original 0x4566C0 (no PSX twin paired): +6 = 1; 0xCC when the lit level is 7
 // and the building's +1 set, or the dark level 10 and it clear; else 0xC8 +
 // the building's +1.
-extern "C" void __cdecl CommuPose_Kind4(unsigned object, unsigned building) {
+extern "C" void __cdecl CommuTalk_Kind4(unsigned object, unsigned building) {
     Sprite_Current[6] = 1;
     const unsigned char flag = Bld(building & 0xFFu)[1];
     const U o = object & 0xFFu;
     if ((Rest4a_LevelLit == 7 && flag != 0) || (FieldE2_LevelA == 0xA && Bld(building & 0xFFu)[1] == 0))
-        SetWord(Pose(o), 0xCC);
+        SetWord(TalkWord(o), 0xCC);
     else
-        SetWord(Pose(o), Bld(building & 0xFFu)[1] + 0xC8u);
+        SetWord(TalkWord(o), Bld(building & 0xFFu)[1] + 0xC8u);
 }
 
 // original 0x456750 (no PSX twin paired): with residents counted already, +6
-// = 1 and 0xD1 + the count; the first: +6 = 5, pose 0xC008, +0x18 = 0 and
+// = 1 and 0xD1 + the count; the first: +6 = 5, talk word 0xC008, +0x18 = 0 and
 // +0x1C = +2 + 2 x +1 + 0x11 of the building (dwords).
-extern "C" void __cdecl CommuPose_Kind5(unsigned object, unsigned building) {
+extern "C" void __cdecl CommuTalk_Kind5(unsigned object, unsigned building) {
     const U b = building & 0xFFu;
     const U o = object & 0xFFu;
     if (Count(b) != 0) {
         Sprite_Current[6] = 1;
-        SetWord(Pose(o), Count(b) + 0xD1u);
+        SetWord(TalkWord(o), Count(b) + 0xD1u);
         return;
     }
     Sprite_Current[6] = 5;
-    SetWord(Pose(o), 0xC008);
+    SetWord(TalkWord(o), 0xC008);
     rv::Store<std::uint32_t>(rv::As<records::SpriteObject>(Sprite_Current)->work_18, 0);
     const U v = Bld(b)[2] + 2u * Bld(b)[1] + 0x11;
     rv::Store<std::uint32_t>(rv::As<records::SpriteObject>(Sprite_Current)->work_1c, v);
 }
 
 // original 0x4567F0 (no PSX twin paired): the first resident: +6 = 5, +0x18 =
-// 1, +0x1C = 1, pose 0xCA; later ones +6 = 1 and 0xC000 + the count.
-extern "C" void __cdecl CommuPose_Kind6(unsigned object, unsigned building) {
+// 1, +0x1C = 1, talk word 0xCA; later ones +6 = 1 and 0xC000 + the count.
+extern "C" void __cdecl CommuTalk_Kind6(unsigned object, unsigned building) {
     const U b = building & 0xFFu;
     const U o = object & 0xFFu;
     const unsigned char count = Count(b);
@@ -787,38 +787,38 @@ extern "C" void __cdecl CommuPose_Kind6(unsigned object, unsigned building) {
         s[6] = 5;
         rv::Store<std::uint32_t>(rv::As<records::SpriteObject>(Sprite_Current)->work_18, 1);
         rv::Store<std::uint32_t>(rv::As<records::SpriteObject>(Sprite_Current)->work_1c, 1);
-        SetWord(Pose(o), 0xCA);
+        SetWord(TalkWord(o), 0xCA);
         return;
     }
     s[6] = 1;
-    SetWord(Pose(o), Count(b) + 0xC000u);
+    SetWord(TalkWord(o), Count(b) + 0xC000u);
 }
 
-// original 0x456870 (no PSX twin paired): +6 = 1, pose 0xC003.
-extern "C" void __cdecl CommuPose_Kind7(unsigned object) {
+// original 0x456870 (no PSX twin paired): +6 = 1, talk word 0xC003.
+extern "C" void __cdecl CommuTalk_Kind7(unsigned object) {
     Sprite_Current[6] = 1;
-    SetWord(Pose(object & 0xFFu), 0xC003);
+    SetWord(TalkWord(object & 0xFFu), 0xC003);
 }
 
-// original 0x4568A0 (no PSX twin paired): +6 = 1; the pose the offer word
+// original 0x4568A0 (no PSX twin paired): +6 = 1; the talk word the offer word
 // 0x675F60[count + 3 x age], age 0 below 20 since the record's stamp, 1 below
 // 40, else 2. (The original keeps the age in its first argument's slot.)
-extern "C" void __cdecl CommuPose_Kind8(unsigned record, unsigned object, unsigned building) {
+extern "C" void __cdecl CommuTalk_Kind8(unsigned record, unsigned object, unsigned building) {
     const U r = record & 0xFFu;
     Sprite_Current[6] = 1;
     const U age = Cheats_FaerieElapsed(Game_BattleCount, rv::As<records::CommunityRecord>(Rec(r))->stamp);
     const U row = age < 0x14 ? 0 : (age < 0x28 ? 1 : 2);
     const U index = Count(building & 0xFFu) + 3 * row;
-    SetWord(Pose(object & 0xFFu), Word(At(::bof3::Img(at::kOfferWords.v) + 2 * index)));
+    SetWord(TalkWord(object & 0xFFu), Word(At(::bof3::Img(at::kOfferWords.v) + 2 * index)));
 }
 
-// original 0x456920 (no PSX twin paired): by the record's +2: 0 - +6 = 1, pose
-// 0x51; 1 - Sprite_Current +0 = 0 (the object off); else +6 = 1, pose 0xC004.
-extern "C" void __cdecl CommuPose_Kind9(unsigned record, unsigned object) {
+// original 0x456920 (no PSX twin paired): by the record's +2: 0 - +6 = 1, talk word
+// 0x51; 1 - Sprite_Current +0 = 0 (the object off); else +6 = 1, talk word 0xC004.
+extern "C" void __cdecl CommuTalk_Kind9(unsigned record, unsigned object) {
     const unsigned char state = Rec(record & 0xFFu)[2];
     if (state == 0) {
         Sprite_Current[6] = 1;
-        SetWord(Pose(object & 0xFFu), 0x51);
+        SetWord(TalkWord(object & 0xFFu), 0x51);
         return;
     }
     if (state == 1) {
@@ -826,56 +826,56 @@ extern "C" void __cdecl CommuPose_Kind9(unsigned record, unsigned object) {
         return;
     }
     Sprite_Current[6] = 1;
-    SetWord(Pose(object & 0xFFu), 0xC004);
+    SetWord(TalkWord(object & 0xFFu), 0xC004);
 }
 
-// original 0x456990 (no PSX twin paired): later residents +6 = 1, pose 0xCF +
-// the count; the first +6 = 5, +0x18 = 6, +0x1C = 0, pose 0xCB.
-extern "C" void __cdecl CommuPose_KindA(unsigned object, unsigned building) {
+// original 0x456990 (no PSX twin paired): later residents +6 = 1, talk word 0xCF +
+// the count; the first +6 = 5, +0x18 = 6, +0x1C = 0, talk word 0xCB.
+extern "C" void __cdecl CommuTalk_KindA(unsigned object, unsigned building) {
     const U b = building & 0xFFu;
     const U o = object & 0xFFu;
     const unsigned char count = Count(b);
     unsigned char* const s = Sprite_Current;
     if (count != 0) {
         s[6] = 1;
-        SetWord(Pose(o), Count(b) + 0xCFu);
+        SetWord(TalkWord(o), Count(b) + 0xCFu);
         return;
     }
     s[6] = 5;
     rv::Store<std::uint32_t>(rv::As<records::SpriteObject>(Sprite_Current)->work_18, 6);
     rv::Store<std::uint32_t>(rv::As<records::SpriteObject>(Sprite_Current)->work_1c, 0);
-    SetWord(Pose(o), 0xCB);
+    SetWord(TalkWord(o), 0xCB);
 }
 
 // original 0x456A10 (no PSX twin paired): +6 = 1; the first resident 0xC009,
 // the second 0xC00B with story flag 0x92 set (Flags_Test) or 0xD4, later ones
 // 0xD5.
-extern "C" void __cdecl CommuPose_KindB(unsigned object, unsigned building) {
+extern "C" void __cdecl CommuTalk_KindB(unsigned object, unsigned building) {
     Sprite_Current[6] = 1;
     const unsigned char count = Count(building & 0xFFu);
     const U o = object & 0xFFu;
     if (count == 0) {
-        SetWord(Pose(o), 0xC009);
+        SetWord(TalkWord(o), 0xC009);
         return;
     }
     if (count == 1) {
         const unsigned char set = SH_CALL(Flags_Test)(At(::bof3::Img(Cond_Flags_addr) + 0xa0), 0x92);
-        SetWord(Pose(o), set ? 0xC00B : 0xD4);
+        SetWord(TalkWord(o), set ? 0xC00B : 0xD4);
         return;
     }
-    SetWord(Pose(o), 0xD5);
+    SetWord(TalkWord(o), 0xD5);
 }
 
-// original 0x456AB0 (no PSX twin paired): +6 = 1, pose 0xC005 + the count.
-extern "C" void __cdecl CommuPose_KindC(unsigned object, unsigned building) {
+// original 0x456AB0 (no PSX twin paired): +6 = 1, talk word 0xC005 + the count.
+extern "C" void __cdecl CommuTalk_KindC(unsigned object, unsigned building) {
     Sprite_Current[6] = 1;
-    SetWord(Pose(object & 0xFFu), Count(building & 0xFFu) + 0xC005u);
+    SetWord(TalkWord(object & 0xFFu), Count(building & 0xFFu) + 0xC005u);
 }
 
-// original 0x456AF0 (no PSX twin paired): +6 = 1, pose 0xC00A.
-extern "C" void __cdecl CommuPose_KindD(unsigned object) {
+// original 0x456AF0 (no PSX twin paired): +6 = 1, talk word 0xC00A.
+extern "C" void __cdecl CommuTalk_KindD(unsigned object) {
     Sprite_Current[6] = 1;
-    SetWord(Pose(object & 0xFFu), 0xC00A);
+    SetWord(TalkWord(object & 0xFFu), 0xC00A);
 }
 
 void CommuSim_Inject() {
@@ -896,17 +896,17 @@ void CommuSim_Inject() {
     BOF3_INJECT(CommuSim_PlaceObjects);
     BOF3_INJECT(CommuSim_PlaceLoose);
     BOF3_INJECT(CommuSim_PlaceResident);
-    BOF3_INJECT(CommuPose_Kind0);
-    BOF3_INJECT(CommuPose_Kind4);
-    BOF3_INJECT(CommuPose_Kind5);
-    BOF3_INJECT(CommuPose_Kind6);
-    BOF3_INJECT(CommuPose_Kind7);
-    BOF3_INJECT(CommuPose_Kind8);
-    BOF3_INJECT(CommuPose_Kind9);
-    BOF3_INJECT(CommuPose_KindA);
-    BOF3_INJECT(CommuPose_KindB);
-    BOF3_INJECT(CommuPose_KindC);
-    BOF3_INJECT(CommuPose_KindD);
+    BOF3_INJECT(CommuTalk_Kind0);
+    BOF3_INJECT(CommuTalk_Kind4);
+    BOF3_INJECT(CommuTalk_Kind5);
+    BOF3_INJECT(CommuTalk_Kind6);
+    BOF3_INJECT(CommuTalk_Kind7);
+    BOF3_INJECT(CommuTalk_Kind8);
+    BOF3_INJECT(CommuTalk_Kind9);
+    BOF3_INJECT(CommuTalk_KindA);
+    BOF3_INJECT(CommuTalk_KindB);
+    BOF3_INJECT(CommuTalk_KindC);
+    BOF3_INJECT(CommuTalk_KindD);
     // DIV-0243 counts the village's battles in these; Capcom's body would count
     // one a battle as before and the cheat would be silently half off.
     {
@@ -919,7 +919,7 @@ void CommuSim_Inject() {
             {bof3::addr::CommuSim_TickKind9, "CommuSim_TickKind9"},
             {bof3::addr::CommuSim_TickKindD, "CommuSim_TickKindD"},
             {bof3::addr::CommuSim_TickKindB, "CommuSim_TickKindB"},
-            {bof3::addr::CommuPose_Kind8, "CommuPose_Kind8"},
+            {bof3::addr::CommuTalk_Kind8, "CommuTalk_Kind8"},
         };
         for (const auto& need : kNeeds)
             if (!bof3::IsEnabled(need.at)) {

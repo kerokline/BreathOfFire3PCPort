@@ -189,7 +189,7 @@ const ah::Callee kCallees86[] = {
     {"0x57C160", kFlagsToggle.v, kFlagsToggle.v, 2, {kAll, kU8}, ah::Answer::kGarbage, 0, 0},
     {"0x469FE0", kSpawnKind4.v, kSpawnKind4.v, 1, {kAll}, ah::Answer::kGarbage, 0, 0},
 };
-const ah::Region kRegions86[] = {{AreaW2c_LastArea_addr, 2}};
+const ah::Region kRegions86[] = {{Area_Previous_addr, 2}};
 
 // Area86_MemberNear's cell (x, z), drawn by the seed (which plants the party
 // records around it: an args hook's writes to memory are lost, the harness
@@ -236,7 +236,7 @@ void Seed86(unsigned k) {
         Cond_ByteFA = static_cast<signed char>(ah::Often() ? AH_PICK(0xC, 0xD, 0xE, 0, 0x80, 0x7F, 0xFF) : ah::Next());
         break;
     case k87Init:
-        SetWord(Mem(AreaW2c_LastArea_addr), ah::Often() ? AH_PICK(0x3C, 0x3C, 0x3B, 0x3D, 0x13C, 0x803C) : ah::Next());
+        SetWord(Mem(Area_Previous_addr), ah::Often() ? AH_PICK(0x3C, 0x3C, 0x3B, 0x3D, 0x13C, 0x803C) : ah::Next());
         if (ah::Half()) Field_ScriptFlags = static_cast<unsigned short>(Field_ScriptFlags | 0x2000);
         break;
     default: break;
@@ -578,7 +578,7 @@ void DisturbWm(U h) {
     case 4: Mem(AreaW0c_TailState_addr)[0] = static_cast<unsigned char>(v % 3); break;
     case 5: Game_Mode = static_cast<unsigned short>(Game_Mode ^ 1); break;
     case 6: Cond_ByteFA = static_cast<signed char>(v % 16); break;
-    case 7: SetWord(Mem(AreaW0b_Place_addr), v); break;
+    case 7: SetWord(Mem(AreaEntry_PendingArea_addr), v); break;
     case 8: Mem(::bof3::Img(at::kLeaderCellX.v) + (v & 1) * 2)[0] = static_cast<unsigned char>(v); break;
     case 9: Mem(AreaW0b_PartySet_addr)[0] = static_cast<unsigned char>(v & 1 ? 0xC : v); break;
     case 10: case 11: Mem(v & 1 ? (ObjTrio_addr + 0x36) : (ObjTrio_addr + 0x3a))[0] = static_cast<unsigned char>(h >> 24); break; // the settle re-plants its record
@@ -647,7 +647,7 @@ void SeedWm(unsigned k) {
         Cond_ByteFA = static_cast<signed char>(ah::Often() ? AH_PICK(1, 2, 15, 0, 0xFF, 0x80, 0x7F, 8) : ah::Next());
         if (ah::Often()) Field_Request = static_cast<unsigned char>(AH_PICK(2, 2, 0, 5, 3));
         // the place in one of the rows, or in none
-        if (ah::Often()) SetWord(Mem(t.place_messages + (ah::Next() % rows) * 0x20), Word(Mem(AreaW0b_Place_addr)));
+        if (ah::Often()) SetWord(Mem(t.place_messages + (ah::Next() % rows) * 0x20), Word(Mem(AreaEntry_PendingArea_addr)));
         // the found cell's id one of the three sets', or none
         unsigned char* cell = Mem(t.cells);
         while (!(cell[0] == Mem(ObjTrio_addr + 0x36)[0] && cell[1] == Mem(ObjTrio_addr + 0x3a)[0])) cell += 4;
@@ -665,7 +665,7 @@ void SeedWm(unsigned k) {
         break;
     case kPlateShow:
         o[0xB] = static_cast<unsigned char>(ah::Often() ? AH_PICK(1, 1, 1, 2, 3, 4, 0, 5) : ah::Next());
-        SetWord(Mem(t.plate_anims + (ah::Next() % anims) * 4), Word(Mem(AreaW0b_Place_addr)));
+        SetWord(Mem(t.plate_anims + (ah::Next() % anims) * 4), Word(Mem(AreaEntry_PendingArea_addr)));
         break;
     case kPlateGrow:
     case kPlateShrink:
@@ -677,7 +677,7 @@ void SeedWm(unsigned k) {
         Game_Mode = static_cast<unsigned short>(ah::Often() ? AH_PICK(0, 2, 1, 0x101) : ah::Next());
         if (ah::Often()) o[7] = static_cast<unsigned char>(ah::Half() ? 1 : AH_PICK(0, 2, 3, 4));
         if (ah::Often()) o[0xB] = o[7];
-        if (ah::Often()) rv::Store<std::int32_t>(rv::As<records::SpriteHead>(o)->work_18, static_cast<std::int32_t>(Word(Mem(AreaW0b_Place_addr)) | (ah::Half() ? 0 : 0x10000u)));
+        if (ah::Often()) rv::Store<std::int32_t>(rv::As<records::SpriteHead>(o)->work_18, static_cast<std::int32_t>(Word(Mem(AreaEntry_PendingArea_addr)) | (ah::Half() ? 0 : 0x10000u)));
         if (ah::Often()) Field_Request = static_cast<unsigned char>(AH_PICK(0, 5, 2));
         break;
     case kHudRun: o[1] = static_cast<unsigned char>(ah::Next() % 2); break;

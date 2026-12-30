@@ -73,7 +73,7 @@ constexpr std::uint32_t kButtonMap = 0x903580;        // u16: a button map word 
 inline auto& kCellX = SharedScratch.w_00;            // u16: the cell searched (x), and the save of the members' x / z
 constexpr std::uint32_t kCellX_addr = SharedScratch_addr; // kCellX's address, for the raw accessors that take one
 inline auto& kCellZ = SharedScratch.w_02;            // u16: its z
-// kExitArea: now AreaW0b_Place (symbols.toml). u16: the area an exit leads to
+// kExitArea: now AreaEntry_PendingArea (symbols.toml). u16: the area an exit leads to
 // kExitKind: now AreaEntry_PendingFlags (symbols.toml). u8: the exit's kind (4 here)
 inline auto& kExitX = SharedScratch.d_10;            // s32: the exit's x (16.16)
 constexpr std::uint32_t kExitX_addr = SharedScratch_addr + 0x10; // kExitX's address, for the raw accessors that take one

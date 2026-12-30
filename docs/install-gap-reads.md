@@ -370,7 +370,7 @@ last column says whether an `AreaNNN_` row's area is one the routes reach.
 | `0x65AAA8..0x65AAC4` | `TornadoMote_Phases+0x10` | game-value | psx-jp, psx-us, psx-eu-en, psx-fr, psx-de | 55 | 10 | 976 / 280800 | - |
 | `0x65B8F4..0x65B918` | `Fx106_ShardTables` | disc-unplaced | psx-jp, psx-us, psx-eu-en, psx-fr, psx-de | 55 | 0 | 0 / 280800 | - |
 | `0x65BB78..0x65BB80` | `BreathMote_Angles` | game-value | psx-us, psx-eu-en, psx-de | 33 | 0 | 0 / 168480 | - |
-| `0x65DE5E..0x65DE78` | `EffectKind18_08_States+0x8A` | disc-unplaced | psx-us, psx-fr, psx-de | 33 | 33 | 11078 / 168480 | - |
+| `0x65DE5E..0x65DE78` | `EffectKind18Sub08_States+0x8A` | disc-unplaced | psx-us, psx-fr, psx-de | 33 | 33 | 11078 / 168480 | - |
 | `0x65EED8..0x65EEDC` | `EffectKind18Sub45_States+0xC` | game-value | psx-jp, psx-us, psx-eu-en, psx-fr, psx-de | 55 | 15 | 395 / 280800 | - |
 | `0x65F438..0x65F450` | `EffectKind18Sub5D_States+0x14` | disc-unplaced | psx-jp, psx-us, psx-fr, psx-de | 44 | 40 | 10915 / 224640 | - |
 | `0x66219C..0x6621AA` | `Scena17_EndSteps+0xD0` | game-value | psx-us, psx-eu-en, psx-fr, psx-de | 44 | 0 | 0 / 224640 | - |
@@ -393,7 +393,7 @@ last column says whether an `AreaNNN_` row's area is one the routes reach.
 | `0x654D84..0x654D9C` | `EffectKind86_States+0x10` | game-value | psx-jp, psx-us, psx-eu-en, psx-fr | 44 | 0 | 0 / 224640 | - |
 | `0x663670..0x663678` | `Equip_SlotIcons+0x10` | game-value | psx-fr | 11 | 11 | 1360 / 56160 | - |
 | `0x66B1F1..0x66B1F8` | `MenuList_GeneWinSteps+0x25` | game-value | psx-fr | 11 | 11 | 1356 / 56160 | - |
-| `0x65DE60..0x65DE78` | `EffectKind18_08_States+0x8C` | disc-unplaced | psx-jp | 11 | 11 | 4287 / 56160 | - |
+| `0x65DE60..0x65DE78` | `EffectKind18Sub08_States+0x8C` | disc-unplaced | psx-jp | 11 | 11 | 4287 / 56160 | - |
 | `0x662978..0x6629B1` | `Scena17_EndSteps+0x8AC` | game-value | psx-us | 11 | 0 | 0 / 56160 | - |
 | `0x6629C6..0x6629CD` | `Scena17_EndSteps+0x8FA` | game-value | psx-us | 11 | 0 | 0 / 56160 | - |
 | `0x662A77..0x662A7E` | `Scena17_EndSteps+0x9AB` | game-value | psx-us | 11 | 0 | 0 / 56160 | - |

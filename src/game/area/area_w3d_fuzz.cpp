@@ -479,7 +479,7 @@ void Seed(unsigned k) {
     case kTail: SeedTail(); break;
     case kInit:
         Cond_ByteFD = static_cast<unsigned char>(AH_PICK(0, 4, 4, 6, 7, 1, 5, 0x84));
-        B(AreaW1a_EntryZone_addr) = static_cast<unsigned char>(ah::Half() ? 1 : AH_PICK(0, 2, 4, 0x81));
+        B(Area_PreviousZone_addr) = static_cast<unsigned char>(ah::Half() ? 1 : AH_PICK(0, 2, 4, 0x81));
         break;
     case kObjectAt: {
         // (x, z) a cell some objects stand on; the running object among them

@@ -167,13 +167,13 @@ constexpr unsigned kEntryCount = 60;
 // The three ranked lists: counts 0x9039A0 (entries 0x9039C0.., 7 a page),
 // 0x904A90 (entries 0x904F00.., 20 a page), 0x937F80 (pairs 0x904CA0.., 8 a
 // page).
-// kListA: now Rest4a_RemovedCount (symbols.toml).
+// kListA: now Commu_LostCount (symbols.toml).
 constexpr ::bof3::image::Va kListAEntries{0x9039C0};
 
-// kListB: now Rest4b_BusyA (symbols.toml).
+// kListB: now Commu_BornCount (symbols.toml).
 constexpr ::bof3::image::Va kListBEntries{0x904F00};
 
-// kListC: now Rest4b_BusyB (symbols.toml).
+// kListC: now Commu_EventCount (symbols.toml).
 constexpr ::bof3::image::Va kListCPairs{0x904CA0};
 
 const unsigned char* SlotName(unsigned e) {
@@ -776,10 +776,10 @@ extern "C" void __cdecl CommuRank_Pages(void) {
     auto pages = [](unsigned n, unsigned per) -> unsigned char {
         return n == 0 ? 0 : static_cast<unsigned char>((static_cast<int>(n) - 1) / static_cast<int>(per) + 1);
     };
-    BRest4e(::bof3::Img(kPages.v)) = pages(Rest4a_RemovedCount, 7);
-    BRest4e(::bof3::Img(kPages.v) + 1) = pages(Rest4b_BusyA, 20);
+    BRest4e(::bof3::Img(kPages.v)) = pages(Commu_LostCount, 7);
+    BRest4e(::bof3::Img(kPages.v) + 1) = pages(Commu_BornCount, 20);
     CommuList_Page = 0;
-    BRest4e(::bof3::Img(kPages.v) + 2) = pages(Rest4b_BusyB, 8);
+    BRest4e(::bof3::Img(kPages.v) + 2) = pages(Commu_EventCount, 8);
     ++Rest4b_BoardState;
 }
 
@@ -850,11 +850,11 @@ namespace rest_4e { bool g_west_cause_column = false; }
 // the board - from x + 0x70 it ran off its right edge. A Latin language takes
 // the West's column; Japanese, Chinese and the original keep 0x70.
 extern "C" void __cdecl CommuRank_DrawListA(int x, int y, unsigned page) {
-    ListHeading(x, y, 1, 0x38, ::bof3::Img(Rest4a_RemovedCount_addr));
+    ListHeading(x, y, 1, 0x38, ::bof3::Img(Commu_LostCount_addr));
     const int cause_x = x + (rest_4e::g_west_cause_column ? 0x48 : 0x70);
     const unsigned base = 7 * (page & 0xFF);
     for (unsigned i = 0; i < 7; ++i) {
-        if (static_cast<int>(base + i) >= Rest4a_RemovedCount) break;
+        if (static_cast<int>(base + i) >= Commu_LostCount) break;
         const int row = 16 * static_cast<int>(i) + y + 0x2C;
         SH_CALL(Text_DrawAt)(x + 0x14, row, 0, 5, SlotName(BRest4e(::bof3::Img(kListAEntries.v) + base + i) & 0x7F));   // DIV-0200
         const unsigned id = BRest4e(::bof3::Img(kListAEntries.v) + base + i) & 0x80 ? 0x3A : 0x39;
@@ -887,10 +887,10 @@ extern "C" void __cdecl CommuRank_DrawIcon(int x, int y, unsigned icon) {
 // name the entry the byte 0x904F00 + 15 page + i names: 15, where the count
 // steps by 20 (docs/rest_4e.md section 7, L4).
 extern "C" void __cdecl CommuRank_DrawListB(int x, int y, unsigned page) {
-    ListHeading(x, y, 0, 0x3B, ::bof3::Img(Rest4b_BusyA_addr));
+    ListHeading(x, y, 0, 0x3B, ::bof3::Img(Commu_BornCount_addr));
     const unsigned p = page & 0xFF;
     for (unsigned i = 0; i < 20; ++i) {
-        if (static_cast<int>(20 * p + i) >= Rest4b_BusyA) break;
+        if (static_cast<int>(20 * p + i) >= Commu_BornCount) break;
         const unsigned entry = BRest4e(::bof3::Img(kListBEntries.v) + 15 * p + i);
         const int column = static_cast<int>(i % 3), line = static_cast<int>(i / 3);
         SH_CALL(Text_DrawAt)(x + 72 * column + 0x12, 16 * line + y + 0x2C, 0, 5, SlotName(entry));   // DIV-0200
@@ -909,7 +909,7 @@ extern "C" void __cdecl CommuRank_DrawListC(int x, int y, unsigned page) {
     SH_CALL(Text_DrawAt)(x + 0x52, y, 0, 0xFF, Message(0xEC));
     const unsigned p = page & 0xFF;
     for (unsigned i = 0; i < 8; ++i) {
-        if (static_cast<int>(8 * p + i) >= Rest4b_BusyB) break;
+        if (static_cast<int>(8 * p + i) >= Commu_EventCount) break;
         const unsigned char* const pair = move_script::At(::bof3::Img(kListCPairs.v) + 16 * p + 2 * i);
         const unsigned kind = pair[0];
         if (W(::bof3::Img(kPairMessages.v) + 4 * kind + 2) != 0) {

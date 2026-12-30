@@ -384,7 +384,7 @@ void Run6Body() {
         ChangeArea(0x80, 0x580000, 0x390000, 0x85);
         Area_EnterTransition = 0xFF;
         ModeFlow_AreaTransition = 0xFF;
-        AreaW1f_MusicCurrent = 0x88;
+        Area_MusicTrack = 0x88;
         SetStep(3);
         return;
     case 3:
@@ -759,7 +759,7 @@ bool Run7Body() {
         ChangeArea(0x79, 0x2B0000, 0x390000, 0x80);
         Area_EnterTransition = 0xFF;
         ModeFlow_AreaTransition = 0xFF;
-        AreaW1f_MusicCurrent = 0x86;
+        Area_MusicTrack = 0x86;
         SetStep(4);
         return true;
     case 4:
@@ -942,7 +942,7 @@ SC9B_EXPORT void __cdecl Scena10_Run1(void) {
         if (!WaitClear()) return;
         SetPass(0);
         ChangeArea(0x42, 0x190000, 0x120000, 0x80);
-        AreaW1f_MusicCurrent = 0xFF;
+        Area_MusicTrack = 0xFF;
         SetStep(7);
         return;
     case 7:
@@ -969,7 +969,7 @@ SC9B_EXPORT void __cdecl Scena10_Run1(void) {
         Set(5);
         ChangeArea(0x52, 0x480000, 0x580000, 0x81);
         SetStep(0xB);
-        AreaW1f_MusicCurrent = 0xFF;
+        Area_MusicTrack = 0xFF;
         return;
     case 0xB: {
         if (Counter(0) != 9) return;
@@ -1041,7 +1041,7 @@ SC9B_EXPORT void __cdecl Scena10_Run2(void) {
     case 5:
         if (Counter(0) != 8) return;
         ChangeArea(0x62, 0x380000, 0x240000, 1);
-        AreaW1f_MusicCurrent = 0xFF;
+        Area_MusicTrack = 0xFF;
         SetTimer(0x55);
         SetStep(6);
         return;
@@ -1249,7 +1249,7 @@ SC9B_EXPORT void __cdecl Scena10_Run3(void) {
     case 0xC:
         if (!TimerDone()) return;
         ChangeArea(0x80, 0x510000, 0x90000, 0x82);
-        AreaW1f_MusicCurrent = 0x3F;
+        Area_MusicTrack = 0x3F;
         SetStep(0xD);
         return;
     case 0xD:
@@ -1678,7 +1678,7 @@ SC9B_EXPORT void __cdecl Scena10_Run13(void) {
         if (Counter(0) != 4) return;
         Set(0x38);
         ChangeArea(0x78, 0x208000, 0x738000, 0x81);
-        AreaW1f_MusicCurrent = 0x7B;
+        Area_MusicTrack = 0x7B;
         SetStep(1);
         return;
     case 1:
@@ -1759,7 +1759,7 @@ SC9B_EXPORT void __cdecl Scena10_Run13(void) {
         ChangeArea(0x78, 0x1F8000, 0x748000, 7);
         Area_EnterTransition = 0xFF;
         ModeFlow_AreaTransition = 0xFF;
-        AreaW1f_MusicCurrent = 0x49;
+        Area_MusicTrack = 0x49;
         SetCounterScenaSc9b(0, 0);
         SetStep(0x16);
         return;
@@ -1970,7 +1970,7 @@ SC9B_EXPORT void __cdecl Scena10_Object12(void) {
 // original 0x55BB00: slot 2, the step hook (x, z) - by the area (read again
 // before each block), Cond_ByteFD, flags and the position (the whole x, the
 // cell words), a run started and al 1; else al 0. Area 0x52 asks group SC7's
-// Scena07_PartyHas89State2.
+// Scena07_PartyHasGarr.
 SC9B_EXPORT unsigned char __cdecl Scena10_StepHook(int x, int z) {
     const auto xc = static_cast<std::uint16_t>(static_cast<std::uint32_t>(x) >> 16);
     const auto zc = static_cast<std::uint16_t>(static_cast<std::uint32_t>(z) >> 16);
@@ -1989,7 +1989,7 @@ SC9B_EXPORT unsigned char __cdecl Scena10_StepHook(int x, int z) {
             const unsigned char b = ObjTrio[0].direction;
             scena_sc9b::at::kEffectSlot.b_00 = b;
             if (b != 6 && b != 5 && b != 4) {
-                if (SH_CALL(Scena07_PartyHas89State2)() == 0) {
+                if (SH_CALL(Scena07_PartyHasGarr)() == 0) {
                     SetCounterScenaSc9b(0, 0x10);
                     Set40();
                     return 1;
@@ -2017,7 +2017,7 @@ SC9B_EXPORT unsigned char __cdecl Scena10_StepHook(int x, int z) {
                     Set40();
                     Set(0x37);
                     ChangeArea(0x78, 0x260000, 0x710000, 0x80);
-                    AreaW1f_MusicCurrent = 0xFF;
+                    Area_MusicTrack = 0xFF;
                     SetRun(0xD);
                     SetStep(0);
                     return 1;

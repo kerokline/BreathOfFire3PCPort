@@ -162,7 +162,7 @@ Adjacent `unknown` runs taken together (`--largest 12`):
 | `0x8CB5B4` | 102,348 | `AreaMap_Corners` .. `Gfx_UnpackScratch` | |
 | `0x66C85C` | 37,284 | `Task_StackTop` .. `Area42_Rank` | "unread data" (skip row `0x66C854 37292`; census 7): an explicit row |
 | `0x803580` | 32,768 | `~MessagePools` | the message pools (the block has no length) |
-| `0x93116C` | 28,180 | `Effect2e_SphereLight` .. `Rest4b_BusyB` | |
+| `0x93116C` | 28,180 | `Effect2e_SphereLight` .. `Commu_EventCount` | |
 | `0x68E1B8` | 26,400 | `~RottenBreath_Motes` .. `FlamePool` | an effect's motes (the `[[data]]` has no `ctype`) |
 | `0x685D94` | 25,380 | `BattleItems_SparkleCurrent` .. `ReviveMote_Pool` | |
 | `0x8C55C8` | 24,504 | `Encounter_Rows` .. `AreaMap_Header` | |

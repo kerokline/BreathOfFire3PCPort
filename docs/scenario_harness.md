@@ -1111,13 +1111,13 @@ with `tools/pe_disasm.py`) before it changed.
 | Row | Was | Now | What the code shows |
 |---|---|---|---|
 | `MapView_LinkPrimAt`, `kEffectOverrides` **and** `kField` | `{kAll, kAll, kAll, kAll}` | `{kAll, kAll, kU8, kU8}` | `0x572FA0`: x and z whole (each low word compared with 0, each high word summed), dy `movsx edx, byte [esp+0x14]` (`0x572FD6`), size `and edi, 0xFF` (`0x572FF6`); ours (`world_map.cpp`) reads the same. The `kField` row had the same whole-word dy; a mask only narrows, so it was folded with it |
-| `0x4FEE70` (`kEffectStd`, Capcom's) | `kFlag` | `kByte` 1..8 with `FxPattern` (the rest of `eax` 0; a quarter of the time `Sprite_Current`'s `+2` when 1..8) | `lea eax, [edi + 1]` (`0x4FEE9F`): the three story flags as bits, plus 1, a whole `eax`; its caller `EffectKind18_09_Pattern` compares all of it (`cmp ecx, eax`, `0x4FEDE3`) and indexes two tables by its byte. `kFlag`'s garbage above `al` never compared equal - E5A's own `FxPattern`, folded |
+| `0x4FEE70` (`kEffectStd`, Capcom's) | `kFlag` | `kByte` 1..8 with `FxPattern` (the rest of `eax` 0; a quarter of the time `Sprite_Current`'s `+2` when 1..8) | `lea eax, [edi + 1]` (`0x4FEE9F`): the three story flags as bits, plus 1, a whole `eax`; its caller `EffectKind18Sub09_Pattern` compares all of it (`cmp ecx, eax`, `0x4FEDE3`) and indexes two tables by its byte. `kFlag`'s garbage above `al` never compared equal - E5A's own `FxPattern`, folded |
 | `EffectKind18Sub42_Draw` `0x509A70` (`kEffectStd`) | `{0, kAll}`, `deref {4}` (a pointer) | `{kAll, kU16}`, no `deref` | E5F's `(variant, height)`: the variant a whole word indexing the piece lists and lift words (`lea eax, [ebp + ebp*2]`, `0x509A83`; `[ebp*2 + 0x65E940]`), the height's low word alone reaching the vertex word it is subtracted into (`sub edx, ebp` / `mov [eax - 6], dx`, `0x509B62`) |
 
 **`scenario_harness_ekh.cpp`'s clone sources**: all eight rows and both
 callees are ours now, so each address literal became its symbol's constant,
 the value unchanged - `bof3::addr::EffectKind01_Start` (`0x462BC0`),
-`EffectKind21_Run` (`0x46F2B0`), `EffectKind18_04_Run` (`0x4FD470`),
+`EffectKind21_Run` (`0x46F2B0`), `EffectKind18Sub04_Run` (`0x4FD470`),
 `EffectKind18Sub0F_Open` (`0x500D20`), `EffectAngle_Mean` (`0x479970`),
 `EffectKind73_SparkInit` (`0x4857C0`), `EffectKind23_SpawnRays`
 (`0x46F7D0`), `EffectKind2D_End` (`0x472770`), and the copies' call targets
@@ -1162,7 +1162,7 @@ rebuilt; scratch `fold/control.py`):
 | E4F's `EffectKindAB_DrawDrop` links with dy 1 instead of 0 | `effect_4f` | **refused**, 4,000 rounds (the log's entry, not a count) |
 | ... with dy `0x100` (only bits above the byte) | `effect_4f` | 0 mismatches - equivalent, as the real one reads the byte; the old `kAll` row would have refused it |
 | E5A's re-listing of `0x4FEE70` dropped (the standard row serving) | `effect_5a` | 0 mismatches |
-| ... and `EffectKind18_09_Pattern` always taking the "changed" path | `effect_5a` | **refused**, 1,065 rounds (the rounds where the row answered the record's `+2`) |
+| ... and `EffectKind18Sub09_Pattern` always taking the "changed" path | `effect_5a` | **refused**, 1,065 rounds (the rounds where the row answered the record's `+2`) |
 | ... the same mutant against the old `kFlag` row | `effect_5a` | ours aborts (`+2` stored as a garbage byte, index 180 past `0x65DE62`'s nine): the old row could not serve this caller at all |
 | E5F's re-listing of `EffectKind18Sub42_Draw` dropped | `effect_5f` | 0 mismatches |
 | ... and `Draw42` passing the height + 1 | `effect_5f` | **refused**, 18,932 rounds over the six states |
@@ -1195,7 +1195,7 @@ comment.
 
 | Table | Rows | Whose |
 |---|---|---|
-| `kStandard` | `Field_StartEventBattle`, `Party_PlaceForBattle`, `Camera_EaseAngleFB`, `MapView_FillCells`, `Field_SetStatus80` (keyed by `bof3::addr::`, the address, since round ten; ours since then) | SE, SX |
+| `kStandard` | `Field_StartEventBattle`, `Party_PlaceForBattle`, `Camera_EaseYaw`, `MapView_FillCells`, `Field_SetStatus80` (keyed by `bof3::addr::`, the address, since round ten; ours since then) | SE, SX |
 | `kField` | `BattleExtra_Dispatch` `0x42D710` | R3A |
 | `kField` | `EffectKind41_DrawNumber` `0x46D5F0` | R3E |
 | `kField` | `Mode11_ListedSpriteScreens` `0x5372E0`, `Char_LoseAp` `0x537500` | R2A |

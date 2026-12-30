@@ -3533,7 +3533,7 @@ indexes ours aborts (each group's doc says which).
   `Area148_BeamTurnMembers` `0x422A50`'s `+9 >> 3`, `Area189_StepBegin`
   `0x42ADB0`'s whole facing byte into sixteen vectors (kept below 16 by its
   writers), `Area48_ToggleFlagD` / `_BumpCount` `0x409040` / `0x409080` and
-  `Area108_FlagIfEffectState5` `0x416EC0` (`Character_IndexById`, 24
+  `Area108_FlagIfLeaderMomo` `0x416EC0` (`Character_IndexById`, 24
   bytes, by the leader's `+0x89`), `Area41_TintUp` / `_TintFall` `0x406560` /
   `0x4064C0` (`MoveScript_TintRecords` by `Field_State +0x149`, as ops `C1` /
   `C2`), `Area40_DrawGrid` `0x405ED0` (`DrawItems`, `0x24000` bytes, by
@@ -3576,7 +3576,7 @@ spells; ours aborts with a message at each, as there.
   `0x54E8E0` divides 16 by the speed again at every new step with no test:
   a speed of 0 there (the object's `+4` changed to 0, 6 or 7 during the
   leap) faults ([`scena_sc6.md`](scena_sc6.md) §6).
-- `Camera_EaseAngleFB` `0x57C6B0` divides by the speed x 4 (or x 8) as a
+- `Camera_EaseYaw` `0x57C6B0` divides by the speed x 4 (or x 8) as a
   byte - 0 for a `Field_MoveSpeeds` entry of `0x40` (or `0x20` / `0x40` at
   x 8) or a second argument of 0 - and faults on `-2^31 / -1`; SC0's two
   calls pass 10 and 15. A negative multiplier leaves a negative frame count
@@ -3651,9 +3651,9 @@ the owner's ear in area 198.
 **Seen:** not seen in play; found by reading the code while taking it over,
 2026-09-28, group SX2 ([`scena_sx2.md`](scena_sx2.md) §6).
 
-**Established:** `Camera_TurnStep` `0x57C5A0` and `Camera_TurnStepFB`
+**Established:** `Camera_TurnStep` `0x57C5A0` and `Camera_TurnYawStep`
 `0x57C650` read their step as a signed byte, though the degree wrappers
-`Camera_TurnToDegrees` `0x57C550` and `Camera_TurnFBToDegrees` `0x57C600`
+`Camera_TurnToDegrees` `0x57C550` and `Camera_TurnYawToDegrees` `0x57C600`
 pass `x * 4096 / 360` as a dword: a step of 12 degrees or more (136 and up)
 turns the other way, and its end test runs the other way too. Every caller
 passes 2 or -2 degrees (22 steps). The end test compares `angle & 0xFFF`
@@ -5144,10 +5144,10 @@ doc's table is the fuller):
   `EffectKind49_V0Run` `0x478570`, `EffectKind49_V1Run` `0x478600`,
   `EffectKind49_V2Run` `0x478680`, `EffectKind49_V3Run` `0x478880`,
   `EffectKind49_V4Run` `0x4789B0`.
-- E2E ([`effect_2e.md`](effect_2e.md) §7, 10): `EffectKind48_State8_Run`
-  `0x478B30`, `EffectKind48_State9_Run` `0x478C30`, `EffectKind48_State10_Run`
-  `0x478D30`, `EffectKind48_State11_Run` `0x478E40`,
-  `EffectKind48_State12_Run` `0x478EF0`, `EffectKind4A_Run` `0x47A950`,
+- E2E ([`effect_2e.md`](effect_2e.md) §7, 10): `EffectKind49_V5Run`
+  `0x478B30`, `EffectKind49_V6Run` `0x478C30`, `EffectKind49_V7Run`
+  `0x478D30`, `EffectKind49_V8Run` `0x478E40`,
+  `EffectKind49_V9Run` `0x478EF0`, `EffectKind4A_Run` `0x47A950`,
   `EffectKind4B_Run` `0x47AA50`, `EffectKind4C_Run` `0x47ABA0`,
   `EffectKind4D_Run` `0x47B2B0`, `EffectKind4E_Run` `0x47B630`.
 - E2F ([`effect_2f.md`](effect_2f.md) §7, 7): `EffectKind4F_Run` `0x47B970`,
@@ -5208,11 +5208,11 @@ doc's table is the fuller):
   `EffectKindAF_Run` `0x492980`, `EffectKindB0_Run` `0x492A50`,
   `EffectKindB1_Run` `0x493430`, `EffectKindB9_Run` `0x493550`,
   `EffectKindBA_Run` `0x493E10`.
-- E5A ([`effect_5a.md`](effect_5a.md) §7, 8): `EffectKind18_04_Run`
-  `0x4FD470`, `EffectKind18_05_Run` `0x4FD7E0`, `EffectKind18_1A_Run`
-  `0x4FDBC0`, `EffectKind18_1F_Run` `0x4FDDD0`, `EffectKind18_06_Run`
-  `0x4FDF20`, `EffectKind18_07_Run` `0x4FE330`, `EffectKind18_08_Run`
-  `0x4FE750`, `EffectKind18_0A_Run` `0x4FEF50`.
+- E5A ([`effect_5a.md`](effect_5a.md) §7, 8): `EffectKind18Sub04_Run`
+  `0x4FD470`, `EffectKind18Sub05_Run` `0x4FD7E0`, `EffectKind18Sub1A_Run`
+  `0x4FDBC0`, `EffectKind18Sub1F_Run` `0x4FDDD0`, `EffectKind18Sub06_Run`
+  `0x4FDF20`, `EffectKind18Sub07_Run` `0x4FE330`, `EffectKind18Sub08_Run`
+  `0x4FE750`, `EffectKind18Sub0A_Run` `0x4FEF50`.
 - E5B ([`effect_5b.md`](effect_5b.md) §7, 7): `EffectKind18Sub0D_Run`
   `0x4FF320`, `EffectKind18Sub0B_Run` `0x4FF970`, `EffectKind18Sub0C_Run`
   `0x4FFBB0`, `EffectKind18Sub0E_Run` `0x4FFE40`, `EffectKind18Sub13_Run`
@@ -5295,7 +5295,7 @@ bound (the original reads, or writes, what follows):
   record at `0x66AB58 + 8 * number` - a pick past the row count or an entry
   byte 0xFF reads past the table's 55 (inside `.data`); kept unchecked as
   FE2's `TradeRecord` is.
-- E2E (§7): `EffectKind48_State7_Swell` `0x478A40`'s two eight-byte tables by
+- E2E (§7): `EffectKind49_V4Swell` `0x478A40`'s two eight-byte tables by
   `+9` (0..5 in play); `EffectSphere_Draw` `0x47A780` trusts its quads' vertex
   numbers (only `EffectSphere_Build` `0x47A560` writes them, below 0x1E2).
 - E2G (§7): kind 0x54's `+0xB` into the thirty `Sprite_Objects` (area 8 stores
@@ -5327,7 +5327,7 @@ bound (the original reads, or writes, what follows):
   doors (3), `+9` into `_Topple`'s (0x29) and `_Crash`'s (0xE) tables, `+2`
   into `_Pattern`'s heights and the `Cond_ByteFE` values, the door variant
   into `0x65DF2C` (32); `Gfx_ClutStripCopy16` `0x4FDB70` past its strip
-  (`EffectKind18_05_FadeIn` `0x4FD910`'s slot goes negative past `+9` 44; the
+  (`EffectKind18Sub05_FadeIn` `0x4FD910`'s slot goes negative past `+9` 44; the
   state resets `+9` past 0x1E). "In play each byte comes from the same tables
   or a bounded count."
 - E5B (§7): sub-kind 0x0D's glow by the column `+0x36` and its frames by
@@ -5504,9 +5504,9 @@ states that only call them are not listed):
   EffectKind48_FindFreeSpark `0x478320`, EffectKind49_V2Launch `0x4786A0`,
   EffectKind49_V2Fly `0x478720`, EffectKind49_V2Rise `0x4787F0`,
   EffectKind49_V2Sink `0x478840`.
-- E2E ([`effect_2e.md`](effect_2e.md), 9): EffectKind48_State7_Start
-  `0x4789D0`, EffectKind48_State8_Start `0x478B50`, EffectKind48_State9_Emit
-  `0x478CC0`, EffectKind48_State12_Start `0x478F10`, EffectSphere_Build
+- E2E ([`effect_2e.md`](effect_2e.md), 9): EffectKind49_V4Start
+  `0x4789D0`, EffectKind49_V5Start `0x478B50`, EffectKind49_V6Emit
+  `0x478CC0`, EffectKind49_V9Start `0x478F10`, EffectSphere_Build
   `0x47A560`, EffectSphere_Draw `0x47A780`, EffectKind4A_Follow `0x47A9C0`,
   EffectKind4A_TrailInit `0x47AC80`, EffectKind4B_Start `0x47AA70`.
 - E2F ([`effect_2f.md`](effect_2f.md), 8): EffectKind52_Trail `0x47C160`,
@@ -5907,7 +5907,7 @@ E6B's §8).
 - E3D: `EffectKind7D_SetMap` `0x486D60` rewrites a dword of the area block by
   `AreaMap_Header`'s arithmetic over a cell word the map file supplies - right
   for area 170's map, anywhere for another (DIV-0062's site).
-- E5A: `EffectKind18_06_SetMap` `0x4FE040` writes height bytes at
+- E5A: `EffectKind18Sub06_SetMap` `0x4FE040` writes height bytes at
   `AreaMap_Header + 4 * AreaMap_HeightBase` with no bound on the base word -
   in play the area's own rows, "not a defect by itself".
 - E5B: the gates write `AreaMap_Bytes + z * width + x` (and the neighbour)
@@ -5965,18 +5965,18 @@ E5A, E5C, E5E, E5G, E6B, E6C and E6D. D101's kind.
 - Vertices whose fourth word, and flag pointers, are never written:
   `EffectKind53_Beam` `0x47D650` (E2F), `EffectKind9D_Project` `0x48A2A0`
   (E4B: also a fourth argument the port's `Gte_RotTransPers` does not take),
-  E5A's `_DrawPanel` callers, `EffectKind18_08_DrawTilted` `0x4FEC20` and
-  `EffectKind18_0A_DrawDoor` `0x4FF150` (DIV-0023's pad; no GTE function of
+  E5A's `_DrawPanel` callers, `EffectKind18Sub08_DrawTilted` `0x4FEC20` and
+  `EffectKind18Sub0A_DrawDoor` `0x4FF150` (DIV-0023's pad; no GTE function of
   ours reads it).
 - Stale upper bytes: E1A's coordinates pushed with `Sprite_Current`'s or a
   callee's high half for `0x469750`, `0x468AC0`, `0x469210`, `0x468C50`,
   `0x468F00`, `FieldPanel_*` and `Text_DrawAt`, and kind 0xC's `flip` a stale
   stack word (§6 item 4; E1B §2 reads the callees: they take the low bits);
   `EffectKind52_TrailDraw` `0x47D220`'s shade dword (E2F);
-  `EffectKind18_0A_DrawDoor`'s dy (`mov dl` over `Prim_SetTexture`'s `edx`,
+  `EffectKind18Sub0A_DrawDoor`'s dy (`mov dl` over `Prim_SetTexture`'s `edx`,
   E5A).
-- Argument slots reused as locals or flag outs: `EffectKind18_04_DrawPanel`
-  `0x4FD6A0` and `EffectKind18_08_DrawTilted` (E5A), `EffectKind18Sub50_DrawWall`
+- Argument slots reused as locals or flag outs: `EffectKind18Sub04_DrawPanel`
+  `0x4FD6A0` and `EffectKind18Sub08_DrawTilted` (E5A), `EffectKind18Sub50_DrawWall`
   `0x501850` (E5C), kind 0x8E's `_DrawFan` (E4C), `EffectKind18Sub40_Draw`
   `0x50FAE0` (E6B), E3C's `EffectKind6F_PushParty` `0x4849A0` (its whole slot to
   `Member_SetState2_8`; the upper bytes are 0).

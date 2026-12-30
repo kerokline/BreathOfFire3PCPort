@@ -241,7 +241,7 @@ extern "C" void __cdecl Area149_Tail33(void) {
 extern "C" void __cdecl Area149_Init(void) {
     unsigned char* const x0 = At(::bof3::Img(Sprite_ObjectsExtra_addr));
     auto* const tX0 = rv::As<records::SpriteObject>(x0);
-    if (AreaW2c_LastArea == 0x94) {
+    if (Area_Previous == 0x94) {
         rv::Store<unsigned>(rv::As<records::SpriteObject>(x0)->x_whole, rv::As<records::SpriteObject>(x0)->x_whole + 0x16u);
         const std::int32_t z = tX0->z, x = tX0->x;
         x0[0x83] = 1;
@@ -255,7 +255,7 @@ extern "C" void __cdecl Area149_Init(void) {
             SetWord(At(::bof3::Img(at::kTailTimer.v)), 0x5A);
         }
     }
-    if (AreaW2c_LastArea == 0xA7) {
+    if (Area_Previous == 0xA7) {
         tX0->script_position = 0;
         x0[0x83] = 2;
         Cond_ByteFE = 2;

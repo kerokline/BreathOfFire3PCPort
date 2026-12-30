@@ -42,7 +42,7 @@ constexpr std::uint32_t kMemberPositions = 0x7E06E0; // x, z dwords per member, 
 // kRunOption: now FieldE2_RunDefault (symbols.toml). u8 compared with "the run button is held"
 // kBlockByte: now EventOps_BlockByte (symbols.toml). u8, Field_LeaderFrame counts it down (field-event.md)
 // kExitKind: now AreaEntry_PendingFlags (symbols.toml). u8, the fourth argument of Field_ChangeArea
-// kExitArea: now AreaW0b_Place (symbols.toml). u16, the first
+// kExitArea: now AreaEntry_PendingArea (symbols.toml). u16, the first
 inline auto& kExitX = SharedScratch.d_10;           // dword, the second
 constexpr std::uint32_t kExitX_addr = SharedScratch_addr + 0x10; // kExitX's address, for the raw accessors that take one
 // kExitZ: now AreaEntry_PendingZ (symbols.toml). dword, the third

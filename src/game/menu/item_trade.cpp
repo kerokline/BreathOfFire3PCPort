@@ -943,12 +943,12 @@ extern "C" void __cdecl ItemTrade_TakeNeeds(void) {
 // stored as a byte. Where the PSX keeps all five cells in one block at
 // 0x80143F10..1F, the port scattered them.
 extern "C" void __cdecl Field_ChangeArea(unsigned area, int x, int z, unsigned flags) {
-    AreaW0b_Place = static_cast<std::uint16_t>(area);
+    AreaEntry_PendingArea = static_cast<std::uint16_t>(area);
     window_task::at::kPendingX = x;
     AreaEntry_PendingZ = z;
     AreaEntry_PendingFlags = static_cast<unsigned char>(flags);
     window_task::g.classify();
-    window_task::g.pick_music(static_cast<unsigned>(x >> 16), static_cast<unsigned>(z >> 16), AreaW0b_Place);
+    window_task::g.pick_music(static_cast<unsigned>(x >> 16), static_cast<unsigned>(z >> 16), AreaEntry_PendingArea);
     Field_Request = 5;
 }
 
@@ -974,11 +974,11 @@ extern "C" void __cdecl Area_Enter(unsigned area, int x, int z, unsigned flags) 
     const std::uint16_t previous = Game_AreaNumber;
     const unsigned char zone = Cond_ByteFD;
     const std::int32_t kind2_x = Field_Kind2X, kind2_z = Field_Kind2Z;
-    AreaW2c_LastArea = previous;
-    AreaW1a_EntryZone = zone;
+    Area_Previous = previous;
+    Area_PreviousZone = zone;
     mode_flow::SetLong(mode_flow::At(::bof3::Img(MoveScript_TintRecords_addr) + 0x220), kind2_z);
     mode_flow::SetLong(mode_flow::At(::bof3::Img(MoveScript_TintRecords_addr) + 0x21c), kind2_x);
-    const unsigned char track = AreaW1f_MusicCurrent;
+    const unsigned char track = Area_MusicTrack;
     if (track != 0xFF) mode_flow::g.music_play(track, 8);
     else Music_Track = 0xFF;
     if (Game_AreaNumber != static_cast<std::uint16_t>(area) && Field_Request == 5) {
@@ -1129,7 +1129,7 @@ extern "C" unsigned char __cdecl Area_LinkAt(unsigned x_arg, unsigned z_arg) {
 found:
     unsigned char flags;
     if (move_script::Word(link + 2) != 0xFFFF) {
-        AreaW0b_Place = move_script::Word(link + 2);
+        AreaEntry_PendingArea = move_script::Word(link + 2);
         kPendingX = static_cast<std::int32_t>((move_script::Word(link + 4) & 0xFF80u) << 8);
         AreaEntry_PendingZ = static_cast<std::int32_t>((move_script::Word(link + 6) & 0xFF80u) << 8);
         flags = link[0xA];
@@ -1139,7 +1139,7 @@ found:
         const unsigned char* choice = Ptr(Ptr(descriptor + 0x24) + index * 4);
         for (unsigned i = 0; i < count; ++i, choice += 10)
             if (area_entry::g.flags_test(Cond_Flags + choice[6] * 8u, choice[7]) != 0) break;
-        AreaW0b_Place = move_script::Word(choice);
+        AreaEntry_PendingArea = move_script::Word(choice);
         kPendingX = static_cast<std::int32_t>((move_script::Word(choice + 2) & 0xFF80u) << 8);
         AreaEntry_PendingZ = static_cast<std::int32_t>((move_script::Word(choice + 4) & 0xFF80u) << 8);
         flags = choice[8];
@@ -1148,7 +1148,7 @@ found:
     kLinkHigh = static_cast<unsigned char>((flags >> 4) & 7);
     area_entry::g.classify();
     area_entry::g.pick_music(static_cast<unsigned>(kPendingX >> 16), static_cast<unsigned>(static_cast<std::int32_t>(AreaEntry_PendingZ) >> 16),
-                 AreaW0b_Place);
+                 AreaEntry_PendingArea);
     return 0;
 }
 
@@ -1162,7 +1162,7 @@ found:
 // so it is unconditional in effect. The scan stops at the FIRST match; every
 // entry is distinct, so that is unobservable.
 extern "C" void __cdecl Area_ClassifyPending(void) {
-    const std::uint16_t pending = AreaW0b_Place;
+    const std::uint16_t pending = AreaEntry_PendingArea;
     unsigned n = 0;
     for (std::uint32_t p = ::bof3::Img(window_task::at::kAreaKinds.v); p < ::bof3::Img(window_task::at::kAreaKindsEnd.v); p += 2, ++n) {
         if (window_task::Word(window_task::At(p)) == pending) {
@@ -1188,10 +1188,10 @@ extern "C" unsigned char __cdecl Area_ZoneIdAt(unsigned x, unsigned z) {
 extern "C" void __cdecl Area_PickMusic(unsigned x, unsigned z, unsigned area) {
     if ((Field_ScriptFlags & 0x80u) != 0) {
         const bool stopping = Music_FadeStops != 0 && Music_FadeCount != 0;
-        AreaW1f_MusicCurrent = g_keep_stopping_none && stopping ? 0xFF : Music_Track;
+        Area_MusicTrack = g_keep_stopping_none && stopping ? 0xFF : Music_Track;
         return;
     }
-    AreaW1f_MusicCurrent = Area_ZoneTrack(window_task::g.zone_at(x, z, area));
+    Area_MusicTrack = Area_ZoneTrack(window_task::g.zone_at(x, z, area));
 }
 
 // original 0x595450 (PSX 0x801A1498): the first of area `area`'s 8-byte zone

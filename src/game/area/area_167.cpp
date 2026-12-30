@@ -197,7 +197,7 @@ extern "C" void __cdecl Area167_HeightBy48To4A(void) {
         if (Test(0x4A)) {
             Clear(0x4A);
             rv::Store<unsigned>(rv::As<records::ScriptContext>(MoveScript_Object)->position, 0xFFFE);
-            if (AreaW1a_EntryZone == 0) MoveScript_Object[3] = 7;
+            if (Area_PreviousZone == 0) MoveScript_Object[3] = 7;
             else MoveScript_Object[3] = 8;
             return;
         }

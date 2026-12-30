@@ -238,7 +238,7 @@ U Set40Effect(const U*, U answer) {
 U MovesReturnPoint(const U*, U answer) {
     const U n = ah::Noise();
     if (n % 3 == 0) {
-        static const U kCells[] = {AreaW2d_ReturnPoint_addr, AreaW4d_ReturnZ_addr, AreaW4d_ReturnArea_addr};
+        static const U kCells[] = {ReturnPoint_X_addr, ReturnPoint_Z_addr, ReturnPoint_Area_addr};
         move_script::SetWord(ah::Mem(kCells[(n >> 4) % 3] + ((n >> 6) & 2)), n >> 16);
     }
     return answer;
@@ -539,7 +539,7 @@ void Seed186(unsigned k) {
         break;
     }
     case k186Init:
-        if (ah::Often()) B(AreaW1a_EntryZone_addr) = static_cast<unsigned char>(AH_PICK(1, 2, 1, 2, 0, 3, 0x81, 0x82));
+        if (ah::Often()) B(Area_PreviousZone_addr) = static_cast<unsigned char>(AH_PICK(1, 2, 1, 2, 0, 3, 0x81, 0x82));
         break;
     default: break;
     }

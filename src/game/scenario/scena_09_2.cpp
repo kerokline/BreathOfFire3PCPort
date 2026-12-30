@@ -1338,7 +1338,7 @@ SC9A_EXPORT void __cdecl Scena09_Run9(void) {
         SetStep(6);
         Set(0x1E);
         ChangeArea(0x77, 0xA8000, 0xB0000, 0x87);
-        AreaW1f_MusicCurrent = 0x61;
+        Area_MusicTrack = 0x61;
         break;
     case 6:
         if (Counter(0) != 1) break;
@@ -1573,7 +1573,7 @@ SC9A_EXPORT void __cdecl Scena09_Run15(void) {
         SetStep(0x5C);
         Set(0x37);
         ChangeArea(0x29, 0x400000, 0x278000, 0x8A);
-        AreaW1f_MusicCurrent = 0x87;
+        Area_MusicTrack = 0x87;
         break;
     case 0x5C:
         if (Counter(0) != 1) break;

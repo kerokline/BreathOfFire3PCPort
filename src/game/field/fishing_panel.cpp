@@ -131,7 +131,7 @@ unsigned g_fish_count_high = 0;
 // Area_ZoneAtIn reads a null zone list (D439). The menu's leave choice holds
 // instead: the press does nothing.
 unsigned char g_fish_leave_hold = 0;
-bool LeaveHeld() { return g_fish_leave_hold && AreaW2c_LastArea == 0xFFFF; }
+bool LeaveHeld() { return g_fish_leave_hold && Area_Previous == 0xFFFF; }
 // The number FieldPanel_DrawKindRow prints in place of its byte, or -1.
 int g_fish_row_number = -1;
 

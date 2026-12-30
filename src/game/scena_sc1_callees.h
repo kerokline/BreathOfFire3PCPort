@@ -27,7 +27,7 @@ constexpr std::uint32_t kEffectSlot_addr = SharedScratch_addr; // kEffectSlot's 
 // kFlagBank: now Chapter_FlagRow (symbols.toml). unsigned char *: the chapter's flag bits
 // kStartWord: now Cond_Flags[8] (symbols.toml). dword Scena01_Start clears; the object hook's second argument
 constexpr std::uint32_t kStoryFlags = 0x90410C;    // the story flag bits Scena01_Scene06 step 0 tests (bit 4)
-// kAreaByte: now AreaW1f_MusicCurrent (symbols.toml). u8 some scenes store after an area change (0xB, 1, 0xFF)
+// kAreaByte: now Area_MusicTrack (symbols.toml). u8 some scenes store after an area change (0xB, 1, 0xFF)
 
 // The chapter's tables (symbols.toml [[data]]).
 // kRuns: now Scena01_Runs (symbols.toml). Scena01_Runs: 24 scene handlers on MoveScript_Var7
@@ -52,7 +52,7 @@ constexpr std::uint32_t kMemberRecords = 0x903A7B; // + 0xA4 * index: the byte w
 // Game_Mode 7 (the shop, docs/mode_states.md) as Scena01_Scene11 / 17 set it.
 // kShopObject: now ModeStates_ShopObject (symbols.toml). u8: 0xFE
 // kShopByteA: now BattleE1_Mode (symbols.toml). u8: 0
-// kShopByteB: now ScenaSc1_ShopByteB (symbols.toml). u8: 0
+// kShopByteB: now ShopStates_ShopNumber (symbols.toml). u8: 0
 constexpr std::uint32_t kShopByteC = 0x929EC2;     // u8: 1
 
 }  // namespace at

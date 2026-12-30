@@ -92,7 +92,7 @@ void PlaceMessage(const WorldMapTables& t) {
     }
     if (state != 0) return;
     AH_CALL(ScriptFlags_Set40)();
-    const unsigned place = AreaW0b_Place;
+    const unsigned place = AreaEntry_PendingArea;
     std::int32_t row = 0;
     for (U a = t.place_rows; a < t.place_rows_end; a += 0x20, ++row)
         if (Word(At(a)) == place) break;
@@ -151,7 +151,7 @@ void PlateShow(const WorldMapTables& t) {
     const unsigned kind = Cur()[0xB];
     unsigned animation;
     if (kind == 1) {
-        const unsigned place = AreaW0b_Place;
+        const unsigned place = AreaEntry_PendingArea;
         U entry = t.plate_anims;
         while (Word(At(entry)) != place) entry += 4;
         rv::Store<std::int32_t>(rv::Current<records::EffectObject>()->work_18, static_cast<std::int32_t>(place));
@@ -197,7 +197,7 @@ void PlateHold() {
         unsigned char* const o = Cur();
         const unsigned shown = o[7];
         const bool leaves = o[0xB] != shown || Field_Request == 5 ||
-                            (shown == 1 && static_cast<U>(rv::As<records::EffectObject>(o)->work_18) != AreaW0b_Place);
+                            (shown == 1 && static_cast<U>(rv::As<records::EffectObject>(o)->work_18) != AreaEntry_PendingArea);
         if (leaves) {
             o[0x48] = 2;
             Cur()[9] = 8;

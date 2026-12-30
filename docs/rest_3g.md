@@ -96,11 +96,11 @@ fourth are mode 9's table, read by mode 9's own dispatcher.
 | Table | Entries |
 |---|---|
 | `GameMode8_Steps` `0x656AB8` | `GameMode8_Enter`, `GameMode8_Frame` (E1F's), `GameMode8_Leave`, `GameMode8_TradeStep` (E1F's) |
-| `GameMode9_Steps` `0x656AC8` | `GameMode9_Enter`, `Mode8_Step5` `0x517330` (FC3's), `GameMode9_Leave` |
-| `GameMode10_Steps` `0x656AD4` | `GameMode10_Enter`, `Mode8_Step8` `0x517340` (FC3's), `GameMode9_Leave` |
+| `GameMode9_Steps` `0x656AC8` | `GameMode9_Enter`, `GameMode9_Frame` `0x517330` (FC3's), `GameMode9_Leave` |
+| `GameMode10_Steps` `0x656AD4` | `GameMode10_Enter`, `GameMode10_Frame` `0x517340` (FC3's), `GameMode9_Leave` |
 | `GameMode11_Steps` `0x656AE0` | `GameMode11_Frame`, `GameMode11_Look`, `GameMode11_LookEnd` |
 
-**For the coordinator**: FC3's `Mode8_Step5` and `Mode8_Step8` (and R2B's doc,
+**For the coordinator**: FC3's `GameMode9_Frame` and `GameMode10_Frame` (and R2B's doc,
 which calls the `Shisu_*` screen "game mode 8's step 8") read `0x656AB8` as
 one table of thirteen; they are modes 9's and 10's step 1. Their names are not
 this group's to change.
@@ -138,7 +138,7 @@ even and a odd `-(s8 [i + 0x10] + s8 [i + 0xF]) << 3`; both odd `-s8 [i +
 
 | PC | Name | What |
 |---|---|---|
-| `0x4FEE70` | `Area109_SwitchPattern` | the three story flags `0x65DE60` lists (`Flags_Test` on `0x904030`) as bits 0..2, plus 1: eax 1..8. Called by E5A's `EffectKind18_09_Pattern` (twice) and the hook |
+| `0x4FEE70` | `Area109_SwitchPattern` | the three story flags `0x65DE60` lists (`Flags_Test` on `0x904030`) as bits 0..2, plus 1: eax 1..8. Called by E5A's `EffectKind18Sub09_Pattern` (twice) and the hook |
 | `0x4FEEB0` | `Area109_SwitchHook` | `Area_CellHooks`' function for area 0x6D, `(x, z)` cell bytes, al: at cell (0x1C, 6) with the leader's facing (`ObjTrio +8`) 3 and story flag 0x1C clear, the pattern mod 6 (`idiv`) written back as the three flags - each cleared, then set by its bit -, `Effect_HoldFlag1C(0xF)`, sounds 0x206 and 0x202, al 1; otherwise al 0 (the rest of eax the caller's) |
 
 The pattern 1..8 mod 6 is 1..5 or 0..2: from 1..5 the flags step to the next
@@ -503,7 +503,7 @@ cases never ran; the case is drawn from bits 8 up since, and 37 is refused.
 - **Unchecked step dispatchers**: `GameMode8_Run` .. `GameMode11_Run` index
   their tables by the word `Game_Step`, unbounded; every writer of this group
   keeps it inside (steps go up by one or back to 0); the steps that are other
-  groups' (`GameMode8_Frame`, `_TradeStep`, `Mode8_Step5`, `Mode8_Step8`) were
+  groups' (`GameMode8_Frame`, `_TradeStep`, `GameMode9_Frame`, `GameMode10_Frame`) were
   not read here. Ours aborts past each table.
 - **The encounter row unchecked**: `Battle_PlaceBossActors` takes the row
   from `EventBattle_Records[0x904AAA] + 2` and reads `Encounter_Rows + 9 *
@@ -560,7 +560,7 @@ functions.
 | `BattleEnd_Finish`, `BattleLoss_ResetParty`, `BattleLoss_Restart`, `Escape_Leave` | BTS, BE1, BE4 | `BattleEnemy_ClearStates` |
 | `Field_Task` through `GameMode_Handlers[8..11]` | ours | the four dispatchers, read in place |
 | `MapCell_DrawTexQuads`, `_DrawShadedQuads`, `_DrawSpinQuads` | BE6 | `Quake_VertexLift` |
-| `EffectKind18_09_Pattern` | E5A | `Area109_SwitchPattern` |
+| `EffectKind18Sub09_Pattern` | E5A | `Area109_SwitchPattern` |
 | `Area_CellHook` `0x56E670` through `Area_CellHooks` | ours | `Area109_SwitchHook`, read in place |
 | `EffectKind18Sub41_Hold` | E6B | `EffectKind18Sub41_DrawPanels`, `_DrawRings` |
 | `AreaMap_Frame` (`g.frame_bd`) | map_layers | `AreaMap_FrameAreaBD` |

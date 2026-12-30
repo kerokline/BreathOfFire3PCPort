@@ -32,7 +32,7 @@ Op `toggle` means `Flags_Toggle`: the flag is inverted.
 | 27 | test | Area108_PlaceScene | area_w2f.cpp:294 | Place 4: script 9 when flag 27 is set, else script 8. Script 9 is the only path to chapter 8's run 3 (see the section on area 108 below). |
 | 30 | test | Area108_ScriptByFlags1E | area_w2f.cpp:316 | Area 108 handler 7: flag 30 set gives the active member script `0x12`. Script position `0xFFFE` either way. |
 | 31 | test | Area108_ScriptByFlags1E | area_w2f.cpp:318 | Same handler: flag 30 clear and flag 31 set gives script `0x11`; neither keeps the script. |
-| 48 | set | Area108_FlagIfEffectState5 | area_w2f.cpp:331 | Area 108 handler 8: when `Character_IndexById[leader's +0x89]` is 5, flag 48, `MoveCmd_TestFB(1, 0xB)`, and the running object's `+0` = 0. |
+| 48 | set | Area108_FlagIfLeaderMomo | area_w2f.cpp:331 | Area 108 handler 8: when `Character_IndexById[leader's +0x89]` is 5, flag 48, `MoveCmd_TestFB(1, 0xB)`, and the running object's `+0` = 0. |
 | 28 | test | Area108_CellHook | area_w2f.cpp:436 | Area 108 cell hook: with a matching `Area108_HookCells` entry, flag 28 set makes the hook answer 0 (no toggle). Flag 28 is the switch cool-down latch. |
 | var | toggle | Area108_CellHook | area_w2f.cpp:438 | The flag is byte 3 of the matched `Area108_HookCells` entry (data). Then sound `0x206`. chapter-08.md reads these as 24..27 (reading, not checked). |
 | 28 | set | Area108_CellHook | area_w2f.cpp:442 | Set only if `Effect_FindFree` gives a slot; that slot gets effect kind `0x18`, sub-kind (`+0xB`) `0x1B`, at the cell. |

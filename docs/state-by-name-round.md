@@ -296,7 +296,7 @@ this round builds (3.4).
   any time. The save block holds the area and the place in it, not where
   the party came from. In an encounter field a step onto the map's edge goes
   back to the area and position `Area_Enter` recorded on the way in
-  (`AreaW2c_LastArea` `0x802290`, the position `0x7E091C` / `0x7E0920`);
+  (`Area_Previous` `0x802290`, the position `0x7E091C` / `0x7E0920`);
   `GameMode_Start` makes that word `0xFFFF` for a loaded game, so the edge
   holds (DIV-0121, in place of the original's crash) and "the party may then
   have no way out of the field". A save loaded where the game never saves
@@ -432,7 +432,7 @@ so the tail is outside the checksum and nothing reads it.
 - **Written by every save** - a save point's, F12's, a quicksave's save
   half: a tag of ours, then the area the party came from and the position
   there, which is the three words `Area_Enter` records and the map's edge
-  hands to `Field_ChangeArea` (`AreaW2c_LastArea` `0x802290`, `0x7E091C`,
+  hands to `Field_ChangeArea` (`Area_Previous` `0x802290`, `0x7E091C`,
   `0x7E0920`). The position is needed with the area: the place a field is
   entered from on the world map is not fixed.
 - **Read by a load**: when the tag is there and the area is not `0xFFFF`,

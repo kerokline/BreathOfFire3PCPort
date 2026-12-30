@@ -90,7 +90,7 @@ constexpr uint32_t kAngle2 = 0x929ECC;      // Cond_AngleFB's word
 // kKind2X: now Field_Kind2X (symbols.toml). Field_Kind2X
 // kByteFE: now Cond_ByteFE (symbols.toml). Cond_ByteFE
 // kMusicTrack: now Music_Track (symbols.toml). Music_Track
-// kAreaMusic: now AreaW1f_MusicCurrent (symbols.toml). the byte the area changes set with the track to play
+// kAreaMusic: now Area_MusicTrack (symbols.toml). the byte the area changes set with the track to play
 // kByteEE0: now ModeFlow_AreaTransition (symbols.toml). set with some area changes
 // kByte7F98: now Area_EnterTransition (symbols.toml).
 // kPartyByte: now AreaW0b_PartySet (symbols.toml).
@@ -1112,7 +1112,7 @@ SC15_EXPORT void __cdecl Scena17_EndReturn(void) {
     BattleE1_Mode = 0;
     ModeStates_ShopObject = 0xFE;
     B(::bof3::Img(0x929EC2)) = 1;
-    ScenaSc1_ShopByteB = 0;
+    ShopStates_ShopNumber = 0;
     ShopStates_InnFlag = 1;
     SH_CALL(LoadDatFile)(0x31B);
     while (!LoadDone()) SH_CALL(Task_Sleep)(1);

@@ -114,7 +114,7 @@ const ah::Clone kClones108[] = {
     W2F_CLONE(Area108_PlaceAtCellA, 0x416D60, 0x71, nullptr, 0, nullptr, 0, 0, kHandler),
     W2F_CLONE(Area108_PlaceAtCellB, 0x416DE0, 0x71, nullptr, 0, nullptr, 0, 0, kHandler),
     W2F_CLONE(Area108_ScriptByFlags1E, 0x416E60, 0x5E, kCalls416E60, AH_N(kCalls416E60), nullptr, 0, 0, kHandler),
-    W2F_CLONE(Area108_FlagIfEffectState5, 0x416EC0, 0x46, kCalls416EC0, AH_N(kCalls416EC0), nullptr, 0, 0, kHandler),
+    W2F_CLONE(Area108_FlagIfLeaderMomo, 0x416EC0, 0x46, kCalls416EC0, AH_N(kCalls416EC0), nullptr, 0, 0, kHandler),
     W2F_CLONE(Area108_FadeRun, 0x416F10, 0x12, nullptr, 0, nullptr, 0, 0, kHandler),
     W2F_CLONE(Area108_FadeBegin, 0x416F30, 0x7A, kCalls416F30, AH_N(kCalls416F30), nullptr, 0, 0, kState),
     W2F_CLONE(Area108_FadeStep, 0x416FB0, 0xA8, kCalls416FB0, AH_N(kCalls416FB0), nullptr, 0, 0, kState),

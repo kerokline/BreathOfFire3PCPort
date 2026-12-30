@@ -288,7 +288,7 @@ a generated `symbols.gen.h`, was clean.
   including `symbols.gen.h`; it compiles by include order.
 - **Stale counts and names:** `rest_2e.md:11` "Thirteen" tables (12 since
   `8e652f8`); `symbols.toml:105279` "FieldItemsStates" (R2D's is
-  `FieldMenuItems_States`); `rest_2c.md:186` "Not named, for R2D: 0x66456C"
+  `FieldItems_States`); `rest_2c.md:186` "Not named, for R2D: 0x66456C"
   (`MasterQuit_Steps`); `shop_states_callees.h:67` "0x5800D0, not ours" (R2C's
   `FieldSave_Written`); R2D's `kMemberLabel` comment against R2C's
   `MasterPanel_DrawStats`.

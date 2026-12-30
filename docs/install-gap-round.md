@@ -89,7 +89,7 @@ by byte search"), one segment each unless said:
   `Area124_Weights` (EU, DE);
 - `EffectKind3C_Op` (US, EU, FR), `EffectKind66_States` (1 of 4),
   `EffectKind5B_States` (1 of 2), `EffectKind86_States` (DE, 1 of 2),
-  `EffectKind18_08_States` (1-2 of 2), `EffectKind18Sub5D_States` (1 of 2),
+  `EffectKind18Sub08_States` (1-2 of 2), `EffectKind18Sub5D_States` (1 of 2),
   `CommuMusic_CloseSteps` (FR, DE: 1 of 8), `Fish_Kinds+0x72A` (JP: 1 of 2);
 - **`Area169_Rects+0xA`** (P1 item 7): 20 of 21 windows, no verbatim run of
   the whole 189 bytes on any PSX disc. TW extends `TWINS` to take a segment

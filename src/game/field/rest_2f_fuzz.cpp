@@ -176,7 +176,7 @@ unsigned char& B(U a) { return sh::Mem(a)[0]; }
 // kRow: now BattleE1_ModeByte9 (symbols.toml).
 // kHeldCol: now ShopStates_Clear0A (symbols.toml).
 // kHeldRow: now FieldS_PickRow (symbols.toml).
-// kDirect: now ScenaSc6_Load10 (symbols.toml).
+// kDirect: now FieldMenu_DirectTactics (symbols.toml).
 // kShown: now BattleActorCopies_ItemActor (symbols.toml).
 constexpr U kTimer = 0x929F04;
 // kSetCol: now Rest2f_SetCol (symbols.toml).
@@ -434,7 +434,7 @@ void Seed(unsigned k) {
     B(FieldS_PickRow_addr) = static_cast<unsigned char>(held ? PickOf(0, 1, 2, 3, B(BattleE1_ModeByte9_addr)) : PickOf(0x7F, 0x7F, 1));
     if (k == kSwapK && B(ShopStates_Clear0A_addr) == 0x7F) B(ShopStates_Clear0A_addr) = static_cast<unsigned char>(sh::Next() & 1);
     if (k == kSwapK && B(FieldS_PickRow_addr) == 0x7F) B(FieldS_PickRow_addr) = static_cast<unsigned char>(sh::Next() % 4);
-    B(ScenaSc6_Load10_addr) = static_cast<unsigned char>(PickOf(0, 0, 1, sh::Next()));
+    B(FieldMenu_DirectTactics_addr) = static_cast<unsigned char>(PickOf(0, 0, 1, sh::Next()));
     // Tactics' cells
     SeedGrid();
     B(Rest2f_TopChoice_addr) = static_cast<unsigned char>(PickOf(0, 1, 0, 1, sh::Next()));

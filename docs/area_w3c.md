@@ -59,7 +59,7 @@ tables; it is kept.
 
 | PC | Name | Size | Root | Shape | What |
 |---|---|--:|---|---|---|
-| `0x41CA30` | `Area127_ClearActive80` | `0x3E` | handler 0 (PSX `0x801F2C04`) | kHandler | `Field_ActiveMember`'s byte `+0x80` bit 0 cleared; the leader's `+0x89` at 5: story flag `0x32`, `MoveCmd_TestFB(0x4E, 0x33)`, then `Sprite_Current` (read after the calls) `+0` = 0 |
+| `0x41CA30` | `Area127_FlagIfLeaderMomo` | `0x3E` | handler 0 (PSX `0x801F2C04`) | kHandler | `Field_ActiveMember`'s byte `+0x80` bit 0 cleared; the leader's `+0x89` at 5: story flag `0x32`, `MoveCmd_TestFB(0x4E, 0x33)`, then `Sprite_Current` (read after the calls) `+0` = 0 |
 
 ### Area 128 (descriptor `0x627A88`; PSX `0x801F3DA8`)
 
@@ -323,13 +323,13 @@ the clean run and `'*'` above are on it.
 | P11 | `Area124_PlaceRandomObject` | `PlaceRandomObject(at::kArea124Cells, at::kArea124Weights + 1); }` | Area124_PlaceRandomObject 3506 |
 | P12 | `Area125_PlaceRandomObject` | `PlaceRandomObject(at::kArea125Cells + 2, at::kArea125Weights); }` | Area125_PlaceRandomObject 6000 |
 | P13 | `Area124_PlaceRandomObject` | `PlaceRandomObject(at::kArea125Cells, at::kArea125Weights); }` | not refused: equivalent (areas 124 and 125 hold the same bytes in both tables); P11, P12 refused |
-| A1 | `Area127_ClearActive80` | `member[0x80] & 0xFC` | Area127_ClearActive80 3047 |
-| A2 | `Area127_ClearActive80` | `if (B(at::kLeader89) != 4) return;` | Area127_ClearActive80 2024 |
-| A3 | `Area127_ClearActive80` | `AH_CALL(Flags_Set)(StoryFlags(), 0x33);` | Area127_ClearActive80 1313 |
-| A4 | `Area127_ClearActive80` | `AH_CALL(MoveCmd_TestFB)(0x33, 0x4E);` | Area127_ClearActive80 1313 |
-| A5 | `Area127_ClearActive80` | `Sprite_Current[1] = 0;` | Area127_ClearActive80 1313 |
-| A6 | `Area127_ClearActive80` | Sprite_Current read before the calls | Area127_ClearActive80 898 |
-| A7 | `Area127_ClearActive80` | `if (static_cast<signed char>(B(at::kLeader89)) < 5) return;` | Area127_ClearActive80 1602 |
+| A1 | `Area127_FlagIfLeaderMomo` | `member[0x80] & 0xFC` | Area127_FlagIfLeaderMomo 3047 |
+| A2 | `Area127_FlagIfLeaderMomo` | `if (B(at::kLeader89) != 4) return;` | Area127_FlagIfLeaderMomo 2024 |
+| A3 | `Area127_FlagIfLeaderMomo` | `AH_CALL(Flags_Set)(StoryFlags(), 0x33);` | Area127_FlagIfLeaderMomo 1313 |
+| A4 | `Area127_FlagIfLeaderMomo` | `AH_CALL(MoveCmd_TestFB)(0x33, 0x4E);` | Area127_FlagIfLeaderMomo 1313 |
+| A5 | `Area127_FlagIfLeaderMomo` | `Sprite_Current[1] = 0;` | Area127_FlagIfLeaderMomo 1313 |
+| A6 | `Area127_FlagIfLeaderMomo` | Sprite_Current read before the calls | Area127_FlagIfLeaderMomo 898 |
+| A7 | `Area127_FlagIfLeaderMomo` | `if (static_cast<signed char>(B(at::kLeader89)) < 5) return;` | Area127_FlagIfLeaderMomo 1602 |
 | B1 | `Area128_ChoiceStep3` | `B(at::kVar7Step) = 9;` | Area128_ChoiceStep3 5185 |
 | B2 | `Area128_ChoiceStep3` | `SetWord(Focus() + 0x8A, 0xC);` | Area128_ChoiceStep3 815 |
 | B3 | `Area128_ChoiceStep3` | `B(at::kCounter0) = 0xE;` | Area128_ChoiceStep3 815 |

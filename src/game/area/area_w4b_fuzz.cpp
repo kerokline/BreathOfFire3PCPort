@@ -302,7 +302,7 @@ U FindFreeEffect(const U*, U answer) {
 U ZoneEffect(const U*, U answer) {
     const U n = ah::Noise();
     static const unsigned char kZones[] = {2, 3, 2, 3, 1, 4, 0x82};
-    if (n & 1) B(AreaW1a_EntryZone_addr) = kZones[(n >> 8) % 7];
+    if (n & 1) B(Area_PreviousZone_addr) = kZones[(n >> 8) % 7];
     if (n & 2) Cond_ByteFD = static_cast<unsigned char>(1 + (n >> 12) % 3);
     if (n & 4) MoveCurrent(n >> 3);
     if (n & 8) B(AreaW0a_TailKind_addr) = static_cast<unsigned char>(n >> 20);
@@ -466,7 +466,7 @@ ah::Region g_regions[] = {
     {Field_ActiveMember_addr, 4},
     {MoveScript_Object_addr, 4},
     {AreaW1a_FocusObject_addr, 4},
-    {AreaW4b_GateKey_addr, 1},
+    {CharacterRecords_addr + 5 * 0xA4 + 0x12, 1},
     {Transition_Busy_addr, 2},
     {Field_Kind2Hold_addr, 1},
     {Camera_Angles_addr, 6},
@@ -500,7 +500,7 @@ void Disturb(U h) {
     case 6: SetWord(ah::Mem(::bof3::Img(at::kTailTimer.v)), h & 0x100 ? v % 3 : v); break;
     case 7: SetWord(ah::Mem(Transition_Busy_addr), h & 0x100 ? 0 : v); break;
     case 8: B(Field_Kind2Hold_addr) = static_cast<unsigned char>(h & 0x100 ? 0 : v); break;
-    case 9: B(AreaW1a_EntryZone_addr) = static_cast<unsigned char>(h & 0x100 ? 2 + v % 2 : v); break;
+    case 9: B(Area_PreviousZone_addr) = static_cast<unsigned char>(h & 0x100 ? 2 + v % 2 : v); break;
     case 10: B(::bof3::Img(at::kScratch.v)) = static_cast<unsigned char>(h & 0x100 ? v % 2 : v); break;
     case 11: B(ObjTrio_addr + 0x89) = h & 0x100 ? k89[v % 3] : v; break;
     case 12: B(AreaW0a_TailKind_addr) = static_cast<unsigned char>(h & 0x100 ? 0x33 : v); break;
@@ -644,7 +644,7 @@ void Seed170(unsigned k) {
     case k170Arm5: case k170Arm15: case k170Arm25: case k170State: SeedAnswer(); break;
     case k170Init:
         if (ah::Often()) B(AreaW0a_TailKind_addr) = static_cast<unsigned char>(AH_PICK(0x33, 0x33, 0x25, 0x32, 0x34, 0xB3));
-        if (ah::Often()) B(AreaW1a_EntryZone_addr) = static_cast<unsigned char>(AH_PICK(2, 3, 2, 3, 1, 4, 0x82));
+        if (ah::Often()) B(Area_PreviousZone_addr) = static_cast<unsigned char>(AH_PICK(2, 3, 2, 3, 1, 4, 0x82));
         if (ah::Often()) Cond_ByteFD = static_cast<unsigned char>(AH_PICK(1, 2, 1, 2, 0, 3, 0x81));
         break;
     case k170Tail: {
@@ -706,7 +706,7 @@ void Seed171(unsigned k) {
     case k171Choice: SeedAnswer(); break;
     case k171Gate:
         if (ah::Often()) B(ObjTrio_addr + 0x89) = static_cast<unsigned char>(AH_PICK(5, 7, 5, 7, 4, 6, 0x85));
-        if (ah::Often()) B(AreaW4b_GateKey_addr) = static_cast<unsigned char>(AH_PICK(0x4B, 0x4B, 0x4A, 0x4C, 0xCB));
+        if (ah::Often()) B(CharacterRecords_addr + 5 * 0xA4 + 0x12) = static_cast<unsigned char>(AH_PICK(0x4B, 0x4B, 0x4A, 0x4C, 0xCB));
         break;
     case k171Init: case k171Arrive:
         if (ah::Often()) Cond_ByteFD = static_cast<unsigned char>(AH_PICK(3, 3, 2, 4, 0x83));

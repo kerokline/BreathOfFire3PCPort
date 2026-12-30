@@ -311,7 +311,7 @@ extern "C" void __cdecl Area75_TailPresses(void) {
     case 2: {
         AH_CALL(Flags_Set)(Mem(::bof3::Img(Cond_Flags_addr) + 0xa0), 0x41);
         AH_CALL(Field_ChangeArea)(0x4B, 0x170000, 0x190000, 0x82);
-        B(::bof3::Img(AreaW1f_MusicCurrent_addr)) = 0x58;
+        B(::bof3::Img(Area_MusicTrack_addr)) = 0x58;
         const unsigned char set = AH_CALL(Flags_Test)(Mem(::bof3::Img(Cond_Flags_addr) + 0x50), 1);
         cl = 3;
         B(::bof3::Img(AreaW0c_TailState_addr)) = cl;

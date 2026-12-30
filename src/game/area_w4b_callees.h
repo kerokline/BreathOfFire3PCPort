@@ -48,7 +48,7 @@ constexpr ::bof3::image::Va kFocusObject{0x903804};
 constexpr ::bof3::image::Va kEntryZone{0x905E68};
 // A byte area 171's handler 0 compares with 0x4B (a cell of the 0x903Dxx
 // block no other group has read; what it holds is not read here).
-// kGateKey: now AreaW4b_GateKey (symbols.toml).
+// kGateKey 0x903DB6: CharacterRecords[5].weapon, Momo's (symbols.toml).
 // The leader's record (ObjTrio record 0): x +0x34, z +0x38, the pose byte +8
 // the hooks compare, +0x89 (Character_IndexById's index, area_w1c), +0x137
 // (area 171's tail waits for it to be 0; field_hidden_callees.h's

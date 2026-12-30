@@ -457,7 +457,7 @@ effect-standard rows. By name, already ours: EGT's four
 |---|---|---|
 | `EffectKind1E_DebrisDraw` `0x46EBA0` (`0x46EBEE`), `EffectKind1F_Debris` `0x46EEE0` (`0x46EF2E`) | E1C (ours) | `EffectDebris_Draw` - by `effect_1c_callees.h` `kDebrisDraw`, rebound |
 | `EffectKind1F_Start` `0x46EEB0` (`0x46EEBD`) | E1C (ours) | `EffectDebris_InitOne` - `kDebrisInit`, rebound |
-| `EffectKind4B_Scatter` `0x47AAF0` (`0x47AB43`) | E2E (ours) | `EffectDebris_Draw` - `effect_2e_callees.h` `kDebrisDraw`, rebound |
+| `EffectKind4B_TurnRays` `0x47AAF0` (`0x47AB43`) | E2E (ours) | `EffectDebris_Draw` - `effect_2e_callees.h` `kDebrisDraw`, rebound |
 | `0x48BB40` (`0x48BB40`) | E4C (wave four) | `EffectKind6E_FindShard` `0x4841C0` - E4C calls it by name once this merges |
 | `scenario_harness_ekh.cpp` | EKH's self-test | copies `0x4857C0` (`EffectKind73_SparkInit`) in place as its "kCall handed a record" proof - a harness file, left raw for the coordinator |
 

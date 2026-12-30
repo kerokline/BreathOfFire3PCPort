@@ -22,7 +22,7 @@
 //   Field_CellTriggerAt     4 words: the table, the count, x, z; answers in eax
 //   MapView_FillCells       none
 //   Camera_TurnToDegrees    2 words, answers in eax (0x57C5A0's)
-//   Camera_EaseAngleFB      2 words, answers in al
+//   Camera_EaseYaw      2 words, answers in al
 //   Sprite_FindFree         none, answers in al
 //   AbilityList_Add         4 words, answers in al
 //   KeyItem_Add             1 word, answers in al
@@ -76,7 +76,7 @@ const sh::Clone kClones[] = {
     {"Field_CellTriggerAt", 0x56D800, 0xB0, nullptr, 0, nullptr, 0, nullptr, 0, SX_FN(Field_CellTriggerAt), 0xFFFFFFFFu, false, kE},
     {"MapView_FillCells", 0x56FCA0, 0x77, kCalls56FCA0, SH_N(kCalls56FCA0), nullptr, 0, nullptr, 0, SX_FN(MapView_FillCells), 0, false, kE},
     {"Camera_TurnToDegrees", 0x57C550, 0x47, kCalls57C550, SH_N(kCalls57C550), nullptr, 0, nullptr, 0, SX_FN(Camera_TurnToDegrees), 0xFFFFFFFFu, false, kE},
-    {"Camera_EaseAngleFB", 0x57C6B0, 0xEE, nullptr, 0, nullptr, 0, nullptr, 0, SX_FN(Camera_EaseAngleFB), 0xFF, false, kE},
+    {"Camera_EaseYaw", 0x57C6B0, 0xEE, nullptr, 0, nullptr, 0, nullptr, 0, SX_FN(Camera_EaseYaw), 0xFF, false, kE},
     {"Sprite_FindFree", 0x57CD90, 0x30, nullptr, 0, nullptr, 0, nullptr, 0, SX_FN(Sprite_FindFree), 0xFF, false, kE},
     {"AbilityList_Add", 0x590C90, 0x4F, kCalls590C90, SH_N(kCalls590C90), nullptr, 0, nullptr, 0, SX_FN(AbilityList_Add), 0xFF, false, kE},
     {"KeyItem_Add", 0x591900, 0x20, nullptr, 0, nullptr, 0, nullptr, 0, SX_FN(KeyItem_Add), 0xFF, false, kE},

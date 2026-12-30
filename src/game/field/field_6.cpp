@@ -150,7 +150,7 @@ std::int32_t Mul(std::int32_t a, std::int32_t b) {
 // `sdiv` raises nothing - by the Arm architecture's pseudocode a zero divisor
 // gives 0 and -2^31 / -1 gives -2^31 (from memory, not read today) - and in
 // C++ both are undefined. So the two cases x86's idiv faults on stop here, as
-// event_cond.cpp's Idiv and Camera_EaseAngleFB do, naming the one caller.
+// event_cond.cpp's Idiv and Camera_EaseYaw do, naming the one caller.
 std::int32_t Idiv(std::int32_t dividend, std::int32_t divisor) {
     if (divisor == 0) bof3::Fatal("Field_JumpSetUp (0x534610): %d / 0: the original's idiv faults", dividend);
     if (dividend == INT32_MIN && divisor == -1) bof3::Fatal("Field_JumpSetUp (0x534610): -2^31 / -1: the original's idiv faults");
@@ -772,7 +772,7 @@ extern "C" void __cdecl Field_EncounterArea(void) {
     const unsigned short area = Game_AreaNumber;
     for (std::uint32_t p = ::bof3::Img(Field_EncounterAreas_addr); p < ::bof3::Img(event_leader::at::kEncounterAreasEnd); p += 4) {
         if (event_leader::Word(event_leader::At(p)) == area) {
-            AreaW0b_Place = event_leader::Word(event_leader::At(p + 2));
+            AreaEntry_PendingArea = event_leader::Word(event_leader::At(p + 2));
             return;
         }
     }
@@ -791,7 +791,7 @@ extern "C" unsigned char __cdecl Field_GatewayExit(void) {
     if (Game_AreaNumber == 0xBD) {
         const std::uint32_t r = ::bof3::Img(field_e1::at::kGateway189) + (Cond_ByteFF == 0 ? 3u : 0u);
         AreaEntry_PendingFlags = 4;
-        AreaW0b_Place = BFieldE1(r);
+        AreaEntry_PendingArea = BFieldE1(r);
         field_e1::at::kExitX = static_cast<std::int32_t>(static_cast<std::uint32_t>(BFieldE1(r + 1)) << 16);
         move_script::SetLong(move_script::At(::bof3::Img(AreaEntry_PendingZ_addr)), static_cast<std::int32_t>(static_cast<std::uint32_t>(BFieldE1(r + 2)) << 16));
         return 1;
@@ -801,7 +801,7 @@ extern "C" unsigned char __cdecl Field_GatewayExit(void) {
     const std::uint16_t area = Game_AreaNumber;
     for (std::uint32_t r = ::bof3::Img(field_e1::at::kGatewayExits); r < ::bof3::Img(field_e1::at::kGatewayExitsEnd); r += 8) {
         if (W(r) != area) continue;
-        AreaW0b_Place = W(r + 2);
+        AreaEntry_PendingArea = W(r + 2);
         AreaEntry_PendingFlags = 4;
         AreaEntry_PendingZ = static_cast<std::int32_t>(static_cast<std::uint32_t>(W(r + 6)) << 16);
         move_script::SetLong(move_script::At(::bof3::Img(field_e1::at::kExitX_addr)), static_cast<std::int32_t>(static_cast<std::uint32_t>(W(r + 4)) << 16));
@@ -848,7 +848,7 @@ extern "C" unsigned char __cdecl Field_LeaderCellEvent(void) {
         const std::int32_t z = static_cast<std::int32_t>(AreaEntry_PendingZ);
         const std::int32_t x = event_ops::at::kExitX;
         Field_ScriptFlags2 = static_cast<unsigned short>(Field_ScriptFlags2 & 0xEFFF);
-        event_ops::g.change_area(AreaW0b_Place, x, z, kind);
+        event_ops::g.change_area(AreaEntry_PendingArea, x, z, kind);
         return 1;
     }
     if (pressed & 0x100) {
@@ -861,7 +861,7 @@ extern "C" unsigned char __cdecl Field_LeaderCellEvent(void) {
         if (!event_ops::g.exit_gateway()) return 0;
         if (!(Field_InputFlags & 0x20)) event_ops::g.leader_animation(Sprite_Current[8]);
         const unsigned char* const sc = Sprite_Current;
-        unsigned char* const back = event_ops::At(::bof3::Img(AreaW2d_ReturnPoint_addr));
+        unsigned char* const back = event_ops::At(::bof3::Img(ReturnPoint_X_addr));
         event_ops::SetLong(back, rv::As<records::SpriteObject>(sc)->x);
         const auto count = static_cast<unsigned char>(back[0xA] + 1);
         const std::int32_t z = rv::As<records::SpriteObject>(sc)->z;
@@ -873,7 +873,7 @@ extern "C" unsigned char __cdecl Field_LeaderCellEvent(void) {
         const std::int32_t exit_z = static_cast<std::int32_t>(AreaEntry_PendingZ);
         event_ops::SetWord(back + 8, area);
         const std::int32_t exit_x = event_ops::at::kExitX;
-        event_ops::g.change_area(AreaW0b_Place, exit_x, exit_z, kind);
+        event_ops::g.change_area(AreaEntry_PendingArea, exit_x, exit_z, kind);
         return 1;
     }
     if (!(event_ops::Word(event_ops::At(::bof3::Img(Gfx_UnpackScratch_addr) + 0x1f00c)) & pressed)) return 0;
@@ -899,7 +899,7 @@ extern "C" void __cdecl Field_ExitFromCell(void) {
     const unsigned char* const sc = Sprite_Current;
     const unsigned short x = rv::As<records::SpriteHead>(sc)->x_whole;
     while (!(x == r[0] && rv::As<records::SpriteHead>(sc)->z_whole == r[1])) r += 4;
-    AreaW0b_Place = r[2];
+    AreaEntry_PendingArea = r[2];
     event_leader::at::kExitX = 0xE8000;
     AreaEntry_PendingZ = 0x410000;
     AreaEntry_PendingFlags = r[3];
@@ -2470,12 +2470,12 @@ extern "C" void __cdecl Field_AfterBattleTally(void) {
             const bool first = flag == 0xF6 || flag == 0xF9 || flag == 0xFC;
             if (first) b = a;
             if (b != 0) {
-                Rest4a_ClockA = Rest4a_ClockA + Cheats_FaerieSpeed();   // DIV-0243: 1 unless the cheat is set
+                Commu_ClearBuildBattles = Commu_ClearBuildBattles + Cheats_FaerieSpeed();   // DIV-0243: 1 unless the cheat is set
                 int need = kThresholds[flag - 0xF6] - static_cast<int>(BFieldE2(first ? ::bof3::Img(FieldE2_BiasA_addr) : ::bof3::Img(FieldE2_BiasB_addr)));
                 if (need < 5) need = 5;
-                if (Rest4a_ClockA >= static_cast<U>(need)) {
+                if (Commu_ClearBuildBattles >= static_cast<U>(need)) {
                     SH_CALL(Flags_Set)(move_script::At(::bof3::Img(Cond_Flags_addr) + 0xa0), flag);
-                    Rest4a_ClockA = 0;
+                    Commu_ClearBuildBattles = 0;
                 }
             }
         }

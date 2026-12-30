@@ -63,7 +63,7 @@ constexpr U kFzScriptVar = 0x90384B;
 // kFzDrawPass: now Draw_PassFlags (symbols.toml).
 // kFzPacketNext: now Gfx_PacketNext (symbols.toml).
 constexpr U kFzAngle1 = 0x929ECA;
-// kFzCameFrom: now AreaW2c_LastArea (symbols.toml).
+// kFzCameFrom: now Area_Previous (symbols.toml).
 // kFzExtra0: now Sprite_ObjectsExtra (symbols.toml).
 constexpr U kFzKind2Sprite = 0x7E0974;   // Sprite_Kind2 + 0x34 .. + 0x3F
 // kFzFocusX: now MapView_FocusX (symbols.toml).
@@ -448,7 +448,7 @@ const ah::Callee kCallees149[] = {
 };
 const ah::DataTable kTables149[] = {{0x6361FC, 4}};   // Area149_DustStates
 const ah::Region kRegions149[] = {{Effect_Objects_addr, 20 * 0x80}, {MapView_FocusX_addr, 4}, {MapView_Origin_addr, 2}, {kFzKind2Sprite, 0xC},
-                                  {AreaW2c_LastArea_addr, 2}, {MoveScript_Object_addr, 4}, {Cond_ByteFE_addr, 1}};
+                                  {Area_Previous_addr, 2}, {MoveScript_Object_addr, 4}, {Cond_ByteFE_addr, 1}};
 
 // A 16.16 x at and about a cell edge.
 std::int32_t Edge(U v) { return static_cast<std::int32_t>(v + AH_PICK(0, 0, 1, 0xFFFFFFFFu, 0x10000, 0xFFFF0000u, 0x8000)); }
@@ -483,7 +483,7 @@ void Seed149(unsigned k) {
         break;
     }
     case k149Init:
-        SetWord(Mem(AreaW2c_LastArea_addr), ah::Often() ? AH_PICK(0x94, 0x94, 0xA7, 0xA7, 0x95, 0xA6, 0x194, 0x1A7) : ah::Next());
+        SetWord(Mem(Area_Previous_addr), ah::Often() ? AH_PICK(0x94, 0x94, 0xA7, 0xA7, 0x95, 0xA6, 0x194, 0x1A7) : ah::Next());
         break;
     default: break;
     }
@@ -497,7 +497,7 @@ void Disturb149(U h) {
     switch ((h >> 16) % 5) {
     case 0: SetLong(Mem(MapView_FocusX_addr), v & 1 ? 0x63FF : 0x77FF); break;
     case 1: SetWord(Mem(kFzTailTimer), v % 3); break;
-    case 2: SetWord(Mem(AreaW2c_LastArea_addr), v & 1 ? 0x94 : 0xA7); break;
+    case 2: SetWord(Mem(Area_Previous_addr), v & 1 ? 0x94 : 0xA7); break;
     case 3: Mem(Effect_Objects_addr + (v % 20) * 0x80)[0] ^= 1; break;
     case 4: Frame_Counter = Frame_Counter ^ (v & 3); break;
     default: break;
@@ -715,7 +715,7 @@ constexpr U kFzRowsEnd = 0x63719C;
 // kFzDriftU: now Area151_DriftUV (symbols.toml).
 // kFzButtons: now Area151_Buttons (symbols.toml).
 constexpr unsigned kFzAnimCount = 7, kFzRowCount = 7;
-// kFzPlace: now AreaW0b_Place (symbols.toml).
+// kFzPlace: now AreaEntry_PendingArea (symbols.toml).
 // kFzMapMode: now AreaW0b_MapMode (symbols.toml).
 constexpr U kFzItemsHeld = 0x9040EC, kFzTextRecords = 0x904CE0;
 // kFzCellWordX: now ObjTrio[0].x_whole (symbols.toml).
@@ -763,7 +763,7 @@ void DisturbWm(U h) {
     case 4: Mem(AreaW0c_TailState_addr)[0] = static_cast<unsigned char>(v % 3); break;
     case 5: Game_Mode = static_cast<unsigned short>(Game_Mode ^ 1); break;
     case 6: Cond_ByteFA = static_cast<signed char>(v % 16); break;
-    case 7: SetWord(Mem(AreaW0b_Place_addr), v); break; // the settle plants it in the last plate entry
+    case 7: SetWord(Mem(AreaEntry_PendingArea_addr), v); break; // the settle plants it in the last plate entry
     case 8: Mem(kFzCellX + (v & 1) * 2)[0] = static_cast<unsigned char>(v); break;
     case 9: Mem(AreaW0b_PartySet_addr)[0] = static_cast<unsigned char>(v & 1 ? 0xC : v); break;
     case 10: case 11: Mem(v & 1 ? (ObjTrio_addr + 0x36) : (ObjTrio_addr + 0x3a))[0] = static_cast<unsigned char>(h >> 24); break;
@@ -775,7 +775,7 @@ void DisturbWm(U h) {
 void SettleWm() {
     unsigned char* const o = Sprite_Current;
     if (o[1] >= 5) o[1] = static_cast<unsigned char>(o[1] % 5);
-    SetWord(Mem(Area151_PlateAnims_addr + (kFzAnimCount - 1) * 4), Word(Mem(AreaW0b_Place_addr)));
+    SetWord(Mem(Area151_PlateAnims_addr + (kFzAnimCount - 1) * 4), Word(Mem(AreaEntry_PendingArea_addr)));
 }
 
 void SeedWm(unsigned k) {
@@ -788,7 +788,7 @@ void SeedWm(unsigned k) {
     if (ah::Often()) std::memcpy(Mem(Area151_Directions_addr), g_saved.dirs, sizeof g_saved.dirs);
     if (ah::Often()) std::memcpy(Mem(Area151_DriftUV_addr), g_saved.drift, sizeof g_saved.drift);
     o[1] = static_cast<unsigned char>(o[1] % 5);
-    SetWord(Mem(Area151_PlateAnims_addr + (kFzAnimCount - 1) * 4), Word(Mem(AreaW0b_Place_addr)));
+    SetWord(Mem(Area151_PlateAnims_addr + (kFzAnimCount - 1) * 4), Word(Mem(AreaEntry_PendingArea_addr)));
     const auto leave = [o] {
         Mem(AreaW0b_MapMode_addr)[0] = static_cast<unsigned char>(ah::Often() ? AH_PICK(0, 0, 1, 2) : ah::Next());
         if (ah::Often()) o[0xB] = static_cast<unsigned char>(ah::Half() ? 0 : ah::Next() | 1);
@@ -801,7 +801,7 @@ void SeedWm(unsigned k) {
         Cond_ByteFA = static_cast<signed char>(ah::Often() ? AH_PICK(1, 2, 15, 0, 0xFF, 0x80, 0x7F, 8) : ah::Next());
         if (ah::Often()) Field_Request = static_cast<unsigned char>(AH_PICK(2, 2, 0, 5, 3));
         // the place in one of the rows, or in none
-        if (ah::Often()) SetWord(Mem(Area151_PlaceMessages_addr + (ah::Next() % kFzRowCount) * 0x20), Word(Mem(AreaW0b_Place_addr)));
+        if (ah::Often()) SetWord(Mem(Area151_PlaceMessages_addr + (ah::Next() % kFzRowCount) * 0x20), Word(Mem(AreaEntry_PendingArea_addr)));
         // items held or not, now and then a list ended early
         for (unsigned i = 0; i < 0x74; ++i)
             if (ah::Half()) Mem(kFzItemsHeld + i)[0] = static_cast<unsigned char>(ah::Half() ? 0 : ah::Next() | 1);
@@ -814,7 +814,7 @@ void SeedWm(unsigned k) {
         break;
     case kPlateShow:
         o[0xB] = static_cast<unsigned char>(ah::Often() ? AH_PICK(1, 1, 1, 2, 3, 4, 0, 5) : ah::Next());
-        SetWord(Mem(Area151_PlateAnims_addr + (ah::Next() % kFzAnimCount) * 4), Word(Mem(AreaW0b_Place_addr)));
+        SetWord(Mem(Area151_PlateAnims_addr + (ah::Next() % kFzAnimCount) * 4), Word(Mem(AreaEntry_PendingArea_addr)));
         break;
     case kPlateGrow:
     case kPlateShrink:
@@ -826,7 +826,7 @@ void SeedWm(unsigned k) {
         Game_Mode = static_cast<unsigned short>(ah::Often() ? AH_PICK(0, 2, 1, 0x101) : ah::Next());
         if (ah::Often()) o[7] = static_cast<unsigned char>(ah::Half() ? 1 : AH_PICK(0, 2, 3, 4));
         if (ah::Often()) o[0xB] = o[7];
-        if (ah::Often()) rv::Store<std::int32_t>(rv::As<records::SpriteHead>(o)->work_18, static_cast<std::int32_t>(Word(Mem(AreaW0b_Place_addr)) | (ah::Half() ? 0 : 0x10000u)));
+        if (ah::Often()) rv::Store<std::int32_t>(rv::As<records::SpriteHead>(o)->work_18, static_cast<std::int32_t>(Word(Mem(AreaEntry_PendingArea_addr)) | (ah::Half() ? 0 : 0x10000u)));
         if (ah::Often()) Field_Request = static_cast<unsigned char>(AH_PICK(0, 5, 2));
         break;
     case kHudRun: o[1] = static_cast<unsigned char>(ah::Next() % 2); break;

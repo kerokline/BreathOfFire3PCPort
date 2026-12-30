@@ -56,7 +56,7 @@ bool WaitClear() { return Transition_Busy == 0; }
 
 void ScriptXor(std::uint16_t v) { Field_ScriptFlags = static_cast<std::uint16_t>(Field_ScriptFlags ^ v); }
 
-void MusicCurrent(unsigned char v) { AreaW1f_MusicCurrent = v; }
+void MusicCurrent(unsigned char v) { Area_MusicTrack = v; }
 
 // The four counters 0x903848..B zeroed (a run's end), in that order.
 void ClearCounters() {

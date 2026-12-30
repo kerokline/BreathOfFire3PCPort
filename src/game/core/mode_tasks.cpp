@@ -35,7 +35,7 @@ constexpr std::uint32_t kMemberByte1 = 0x802E97;     // zeroed entering mode 5 (
 constexpr std::uint32_t kMemberByte2 = 0x802FE3;     // 0x80145FD7, 0x80146117 - 0x140 apart there)
 // kFieldFlags: now Field_ScriptFlags2 (symbols.toml). byte |= 0x40 on the area change (PSX 0x80146256)
 // kMusicTrack: now Music_Track (symbols.toml). the track Music_Play last started, 0xFF none
-// kAreaTrack: now AreaW1f_MusicCurrent (symbols.toml). the track the next area wants (PSX 0x80143F1F)
+// kAreaTrack: now Area_MusicTrack (symbols.toml). the track the next area wants (PSX 0x80143F1F)
 // kAreaTransition: now ModeFlow_AreaTransition (symbols.toml). Transition_Start's kind for the area change, 0xFF none
 // kMenuBlock: now BattleE1_Mode (symbols.toml). the menu's state block (docs/menu-screens.md)
 constexpr std::uint32_t kMode11Bytes = 0x905DA0;     // five bytes set entering mode 11 (PSX 0x80146268)
@@ -117,7 +117,7 @@ void DisturbField() {
     const std::uint32_t h = Hash();
     if (h % 3 == 0) Field_Request = static_cast<unsigned char>(h % 7 ? (h >> 8) % 11 : h >> 8);
     if (h % 4 == 0) Music_Track = static_cast<unsigned char>(h % 8 ? h >> 16 : 0xFF);
-    if (h % 5 == 0) AreaW1f_MusicCurrent = static_cast<unsigned char>(h % 2 ? Music_Track : h >> 20);
+    if (h % 5 == 0) Area_MusicTrack = static_cast<unsigned char>(h % 2 ? Music_Track : h >> 20);
     if (h % 6 == 0) ModeFlow_AreaTransition = static_cast<unsigned char>(h >> 24);
 }
 
@@ -188,7 +188,7 @@ void __cdecl StubMusicFade(int frames) {
     Record(33, static_cast<std::uint32_t>(frames));
     const std::uint32_t h = Hash();
     if (h % 3 == 0) Music_Track = 0xFF;
-    else if (h % 3 == 1) Music_Track = AreaW1f_MusicCurrent;
+    else if (h % 3 == 1) Music_Track = Area_MusicTrack;
 }
 void __cdecl StubMusicStop(int frames) { Record(34, static_cast<std::uint32_t>(frames)); DisturbField(); }
 
@@ -265,7 +265,7 @@ const Region kRegions[] = {
     {::bof3::Img(kMemberByte0), 1},
     {::bof3::Img(kMemberByte1), 1},
     {::bof3::Img(kMemberByte2), 1},
-    {::bof3::Img(AreaW1f_MusicCurrent_addr), 1},
+    {::bof3::Img(Area_MusicTrack_addr), 1},
     {::bof3::Img(ModeFlow_AreaTransition_addr), 1},
     {::bof3::Img(Field_ScriptFlags2_addr), 1},
     {::bof3::Img(BattleE1_Mode_addr), 0x10},
@@ -378,7 +378,7 @@ void Seed(unsigned k) {
     case kField:
         Field_Request = static_cast<unsigned char>(Next() % 4 == 0 ? 5 : Next() % 5 ? Next() % 11 : Next());
         if (Often()) Music_Track = 0xFF;
-        if (Often()) AreaW1f_MusicCurrent = Music_Track;
+        if (Often()) Area_MusicTrack = Music_Track;
         if (Often()) ModeFlow_AreaTransition = 0xFF;
         break;
     default:

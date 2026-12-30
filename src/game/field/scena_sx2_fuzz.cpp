@@ -13,8 +13,8 @@
 //   AreaMap_SetHeight        3 words: x, z (s16s), the value (a byte)
 //   Flags_Toggle             2 words: the bits, the index (a byte)
 //   Camera_TurnStep          2 words: the angle (a word), the step (s8); answers in al
-//   Camera_TurnFBToDegrees   2 words: the angle (s16), the step (s8); answers in al
-//   Camera_TurnStepFB        as Camera_TurnStep
+//   Camera_TurnYawToDegrees   2 words: the angle (s16), the step (s8); answers in al
+//   Camera_TurnYawStep        as Camera_TurnStep
 //   Member_SetState2_8       2 words, a byte of each
 //   Sound_StopChannels       none
 //   Sound_SetCueVolume       2 words: the cue (a word), the level (whole)
@@ -57,8 +57,8 @@ const sh::Clone kClones[] = {
     {"AreaMap_SetHeight", 0x572620, 0x2F, nullptr, 0, nullptr, 0, nullptr, 0, SX2_FN(AreaMap_SetHeight), 0, false, kE},
     {"Flags_Toggle", 0x57C160, 0x1F, nullptr, 0, nullptr, 0, nullptr, 0, SX2_FN(Flags_Toggle), 0, false, kE},
     {"Camera_TurnStep", 0x57C5A0, 0x5E, nullptr, 0, nullptr, 0, nullptr, 0, SX2_FN(Camera_TurnStep), 0xFF, false, kE},
-    {"Camera_TurnFBToDegrees", 0x57C600, 0x47, kCalls57C600, SH_N(kCalls57C600), nullptr, 0, nullptr, 0, SX2_FN(Camera_TurnFBToDegrees), 0xFF, false, kE},
-    {"Camera_TurnStepFB", 0x57C650, 0x5E, nullptr, 0, nullptr, 0, nullptr, 0, SX2_FN(Camera_TurnStepFB), 0xFF, false, kE},
+    {"Camera_TurnYawToDegrees", 0x57C600, 0x47, kCalls57C600, SH_N(kCalls57C600), nullptr, 0, nullptr, 0, SX2_FN(Camera_TurnYawToDegrees), 0xFF, false, kE},
+    {"Camera_TurnYawStep", 0x57C650, 0x5E, nullptr, 0, nullptr, 0, nullptr, 0, SX2_FN(Camera_TurnYawStep), 0xFF, false, kE},
     {"Member_SetState2_8", 0x57C8A0, 0x35, nullptr, 0, nullptr, 0, nullptr, 0, SX2_FN(Member_SetState2_8), 0, false, kE},
     {"Sound_StopChannels", 0x587860, 0x28, kCalls587860, SH_N(kCalls587860), nullptr, 0, nullptr, 0, SX2_FN(Sound_StopChannels), 0, false, kE},
     {"Sound_SetCueVolume", 0x587890, 0x63, kCalls587890, SH_N(kCalls587890), nullptr, 0, nullptr, 0, SX2_FN(Sound_SetCueVolume), 0, false, kE},
@@ -145,7 +145,7 @@ const sh::Callee kCallees[] = {
     // ours, called by name
     {SX2_OURS(MapView_GroundAt), 2, {kAll, kAll}, kG, 0, 0, {}, &Stir},
     {SX2_OURS(SndBuf_Stop), 1, {kAll}, kG, 0, 0, {}, &Stir},
-    {SX2_OURS(Camera_TurnStepFB), 2, {kAll, kAll}, sh::Answer::kFlag, 0, 0},
+    {SX2_OURS(Camera_TurnYawStep), 2, {kAll, kAll}, sh::Answer::kFlag, 0, 0},
     // nobody's, by address
     {"0x5A6C60", at::kSndBufVolume.v, at::kSndBufVolume.v, 2, {kAll, kAll}, kG, 0, 0, {}, &Stir},
 };

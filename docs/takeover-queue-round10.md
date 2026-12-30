@@ -291,7 +291,7 @@ the base now also carries `368b84f`'s menu and glyph changes.
   (money take, money give, inventory take), `0x498DE0` (the level-up
   routine, round nine's boundary), `0x591900`. A group for wave three.
 - **Inbound calls from later blocks**: `0x55BBB1` (chapter 10, SC9b) into
-  `Scena07_PartyHas89State2`; area 77's handler `0x40F090` into
+  `Scena07_PartyHasGarr`; area 77's handler `0x40F090` into
   `Scena06_Leap` (the four starts chapter 6's walk missed). For the
   rebinding pass.
 
@@ -485,7 +485,7 @@ take (areas 104..106, 108, 110..113).
   3. Fixed by hand twice, then `one_grow.py` in the merge script keeps
   only the last block. A merge script for the next round wants the same
   step from the start.
-- **SX2 took thirteen**: `0x57C650` (`Camera_TurnStepFB`, `0x57C5A0`'s
+- **SX2 took thirteen**: `0x57C650` (`Camera_TurnYawStep`, `0x57C5A0`'s
   twin, called only by `0x57C600`) was in no list. None declined:
   `0x587860` (`Sound_StopChannels`) is its own function beside
   `Sound_PauseAll` `0x587C30`. Two tables named: `BattleFormation_Offsets`

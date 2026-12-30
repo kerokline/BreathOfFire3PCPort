@@ -350,8 +350,8 @@ errors.
   the round is called complete.
 - **Two tables were named by two groups each** (an address entered twice,
   which the merge's check refuses): `0x667354` (R2D's
-  `FieldMenuItems_State5Steps` kept, R2E's entry removed on its branch) and
-  `0x663E28` (R2C's `MasterFigure_States` kept, R2B's removed). The reader
+  `FieldItems_State5Steps` kept, R2E's entry removed on its branch) and
+  `0x663E28` (R2C's `Shisu_ModelAStates` kept, R2B's removed). The reader
   is one group's and the entries another's; `collide.py` in the scratch
   checks names and addresses across the reported branches before a merge.
 - **A merge left a second `FishingText_Arm()`** between two groups' injects
@@ -481,7 +481,7 @@ exit 0 narrow and with `BOF3X_WIDE=1`, 9,681 ours, `ledger_check` 73 entries
   it reads DIV-0041's four cull operands and DIV-0062's array and bound back
   from the code.
 - **`0x656AB8` is four tables** (game modes 8 to 11), so round twelve's
-  `Mode8_Step5` and `Mode8_Step8` are step 1 of modes 9 and 10 (R3G). A
+  `GameMode9_Frame` and `GameMode10_Frame` are step 1 of modes 9 and 10 (R3G). A
   rename for the round's end.
 - **Three effect slots write a record of the wrong side** when the actor and
   the target are on different sides - slot 47 (R3B's L1), slot 97 (R3C),
@@ -723,7 +723,7 @@ and draws (the field menu's state 7; DIV-0011, DIV-0017, DIV-0026 and
 DIV-0051 patch operands inside them, read in place at every call, the Latin
 forms not fuzzed) and the states of effect kinds 2, 7, 8, 9 and 0xB. R4A
 holds six battle targeting helpers, `Field_RunSlot`, the community's
-simulation (`CommuSim_*`, `CommuPose_*`) and twelve `Field_ObjectTriggers`
+simulation (`CommuSim_*`, `CommuTalk_*`) and twelve `Field_ObjectTriggers`
 functions. R4B is `Field_ModeTailKinds` 14, 21..26 and 60 and the board;
 R4C the two games of R4B's table `0x652A84`; R4D the board's draws, the
 draw of names and the name screen; R4E the music, item and rank screens.

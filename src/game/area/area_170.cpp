@@ -153,11 +153,11 @@ extern "C" void __cdecl Area170_ScriptFlagsClear1010(void) { Field_ScriptFlags =
 extern "C" void __cdecl Area170_Init(void) {
     if (B(::bof3::Img(AreaW0a_TailKind_addr)) == 0x33) B(::bof3::Img(AreaW0a_TailKind_addr)) = 0x25;
     AH_AT(Handler, at::kArea170MapSetUp.v)();
-    if (B(::bof3::Img(AreaW1a_EntryZone_addr)) == 2) {
+    if (B(::bof3::Img(Area_PreviousZone_addr)) == 2) {
         if (Cond_ByteFD != 1) return;
         AH_CALL(Sound_PlayEffect)(0x20C);
     }
-    if (B(::bof3::Img(AreaW1a_EntryZone_addr)) == 3 && Cond_ByteFD == 2) AH_CALL(Sound_PlayEffect)(0x20C);
+    if (B(::bof3::Img(Area_PreviousZone_addr)) == 3 && Cond_ByteFD == 2) AH_CALL(Sound_PlayEffect)(0x20C);
 }
 
 // original 0x426C90 (tail kind 37): 61 states through a byte table into 25

@@ -1030,7 +1030,7 @@ void TitleFlow_NewGameRecords() {
 }
 
 void TitleFlow_NewGameRest(bool fade, unsigned step) {
-    SaveMenu_NewGameByte = 0;
+    Field_TailPhase = 0;
     Game_AreaNumber = 0xFFFF;
     save_menu::g.scenario_start(0);
     for (save_menu::U a = ::bof3::Img(Cond_Flags_addr); a < ::bof3::Img(save_menu::at::kCondFlagsEnd.v); a += 8) PutLongSaveMenu(a, 0);

@@ -26,8 +26,8 @@ constexpr ::bof3::image::CodeVa kItemsReset{bof3::addr::FieldItems_CloseWindows}
 // --- the state tables (symbols.toml [[data]], counts by their readers) --------------------
 // kAbilityEffects: now FieldAbility_Effects (symbols.toml). FieldAbility_Effects, 10: FieldAbility_Use's 0..9
 // kStatusStates: now FieldMenuStatus_States (symbols.toml). FieldMenuStatus_States, 5, by 0x929F01
-// kItemsStates: now FieldMenuItems_States (symbols.toml). FieldMenuItems_States, 11, by 0x929F01
-// kItemsState5Steps: now FieldMenuItems_State5Steps (symbols.toml). FieldMenuItems_State5Steps, 3, by 0x929F02
+// kItemsStates: now FieldItems_States (symbols.toml). FieldItems_States, 11, by 0x929F01
+// kItemsState5Steps: now FieldItems_State5Steps (symbols.toml). FieldItems_State5Steps, 3, by 0x929F02
 // kQuitSteps: now MasterQuit_Steps (symbols.toml). MasterQuit_Steps, 9, by 0x9398D1
 // kGrantSteps: now MasterGrant_Steps (symbols.toml). MasterGrant_Steps, 3, by 0x9398D1
 constexpr unsigned kAbilityEffectCount = 10;

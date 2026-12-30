@@ -688,7 +688,7 @@ extern "C" void __cdecl Scena07_Scene5(void) {
     switch (Step()) {
     case 0:
         ChangeArea(0x35, 0x120000, 0x180000, 1);
-        AreaW1f_MusicCurrent = 0x4D;
+        Area_MusicTrack = 0x4D;
         SetStep(1);
         return;
     case 1:
@@ -1247,7 +1247,7 @@ extern "C" unsigned char __cdecl Scena07_StepHook(int x, int z) {
     if (Area() == 0x52) {
         if (!Near(zh, 0x3C, 5)) return 0;
         if (!Near(xh, 0x22, 4)) return 0;
-        if (!Flag(4) || SH_CALL(Scena07_PartyHas89State2)() == 0) {
+        if (!Flag(4) || SH_CALL(Scena07_PartyHasGarr)() == 0) {
             const unsigned char kind = ObjTrio[0].direction;
             scena_sc7::at::kSlot.b_00 = kind;
             if (kind != 6 && kind != 5 && kind != 4) {
@@ -1312,7 +1312,7 @@ extern "C" unsigned char __cdecl Scena07_ArriveHook(int x, int z) {
 // original 0x550F80: 1 in al when a party member (of Field_MemberCount, a
 // byte) has +0x89 = 2, else 0. Chapter 7's step hook calls it, and chapter
 // 10's code at 0x55BBB1.
-extern "C" unsigned char __cdecl Scena07_PartyHas89State2(void) {
+extern "C" unsigned char __cdecl Scena07_PartyHasGarr(void) {
     const unsigned n = Field_MemberCount;
     for (unsigned i = 0; i < n; ++i)
         if (Byte(::bof3::Img(scena_sc7::at::kMembers) + i * scena_sc7::at::kMemberStride + 0x89) == 2) return 1;
@@ -1362,7 +1362,7 @@ void Scena072_Inject() {
     BOF3_INJECT(Scena07_TakeEffect49);
     BOF3_INJECT(Scena07_StepHook);
     BOF3_INJECT(Scena07_ArriveHook);
-    BOF3_INJECT(Scena07_PartyHas89State2);
+    BOF3_INJECT(Scena07_PartyHasGarr);
     BOF3_INJECT(Scena07_CellHook);
     BOF3_INJECT(Scena07_Cell0);
     {

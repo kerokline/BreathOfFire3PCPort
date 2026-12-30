@@ -46,8 +46,8 @@ Areas below are decimal, hex in brackets as the code writes them. "Entrance" is
 | 2 | `Scena03_Scene1` step 7 (`:327`) | Counter 0 reaches 2 in area 45. The change to area 39 (0x27) follows, then run 3 step 0 | `Scena03_Start` | `Scena03_EnterArea` (`:189`): area 45's first set-up runs once | progress |
 | 3 | `Scena03_Scene3` step 7 (`:417`) | Counter 0 reaches 0x25 in run 3, after the change to area 41 (0x29). The party is restored | `Scena03_Start` | `Scena03_EnterArea` (`:176`, `:180`): the set-ups of area 39 and area 41 run until it is set | progress |
 | 4 | `Scena03_Scene3` step 6 (`:412`) | Counter 0 reaches 0x18 in run 3, after music 0x55 | `Scena03_Start` | Nothing in the file tests it | progress |
-| 5 | `Scena03_Scene3` step 8 (`:425`) | Counter 1 reaches 0x15 in run 3 | `Scena03_Start` | `EffectKind18_08_Wait` (`effect_5a.cpp:794`): the door effect starts its shake | progress |
-| 6 | `Scena03_Scene3` step 9 (`:432`) | Counter 0 reaches 0x2B. Run 3 ends (run 0) | `Scena03_Start` | `EffectKind18_08_Start` (`effect_5a.cpp:780`): the door is drawn as already toppled. `EffectKind18_08_WaitPush` (`:819`): the push and the topple | progress |
+| 5 | `Scena03_Scene3` step 8 (`:425`) | Counter 1 reaches 0x15 in run 3 | `Scena03_Start` | `EffectKind18Sub08_Wait` (`effect_5a.cpp:794`): the door effect starts its shake | progress |
+| 6 | `Scena03_Scene3` step 9 (`:432`) | Counter 0 reaches 0x2B. Run 3 ends (run 0) | `Scena03_Start` | `EffectKind18Sub08_Start` (`effect_5a.cpp:780`): the door is drawn as already toppled. `EffectKind18Sub08_WaitPush` (`:819`): the push and the topple | progress |
 | 7 | `Scena03_StepArea29` (`:1416`) | A step in area 41 (0x29) at z cell 7..8, x `0x5C0000`. Run 3 step 0xA starts. Step 0xB starts event battle 16 (`LeaderState5(0x10)`, `:447`) | `Scena03_Start` | `Scena03_StepArea29` (`:1414`): the encounter happens once | progress |
 | 8..14 (0x8..0xE) | `Area56_ChoicePoseFlag8..E` through `ChoicePoseFlag` (`area_w1d.cpp:109-116`, `:258-264`) | Area 56 (0x38), choices 0..6. Each choice sets its flag on one answer: answer 1 for choices 0, 1, 2, 4 and 6, answer 0 for choices 3 and 5. The other answer gives the leader's pose 2/7 instead | `Scena03_Start` | `Area56_ChoicePoseIfAllFlags` (`area_w1d.cpp:287-294`): choice 14, answer 0, gives the pose only when all seven are set (byte `0x903FA9 & 0x7F`) | choice |
 | 15 (0xF) | `Scena03_EnterArea` (`:217`) | First entry to area 56 (0x38) by entrance 1. Counters cleared, party drop-in 0 | `Scena03_Start` | The same site: it runs once | once-only set-up |
@@ -154,4 +154,4 @@ other chapters, so the uses are listed here for context only:
   not known.
 - **The door effect** (`effect_5a.cpp:777-830`): its area is not named in the code read.
 - **Area 69's entrance 0 with entry zone 1** (`:227`): "entry zone" is
-  `AreaW1a_EntryZone`, the entrance of the area left. That reading is not checked.
+  `Area_PreviousZone`, the entrance of the area left. That reading is not checked.

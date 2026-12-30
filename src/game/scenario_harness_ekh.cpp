@@ -79,10 +79,10 @@ sh::Clone g_clones[] = {
     // before 0x65429C, the next dispatcher's (state_span 6)
     {"E1D EffectKind21_Run", bof3::addr::EffectKind21_Run, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, InPlace(bof3::addr::EffectKind21_Run), 0, false, Shape::kEffect, 0, 6, 0, 0x21},
     // kEffect, a kind-0x18 sub-state dispatcher: E5A's 0x4FD470
-    // EffectKind18_04_Run, EffectKind18_States[4]: jmp [0x65DAE8
-    // (EffectKind18_04_States) + +2 * 4]; four code pointers,
+    // EffectKind18Sub04_Run, EffectKind18_States[4]: jmp [0x65DAE8
+    // (EffectKind18Sub04_States) + +2 * 4]; four code pointers,
     // then bytes (sub_span 4)
-    {"E5A EffectKind18_04_Run", bof3::addr::EffectKind18_04_Run, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, InPlace(bof3::addr::EffectKind18_04_Run), 0, false, Shape::kEffect, 0, 0, 4, 0x18},
+    {"E5A EffectKind18Sub04_Run", bof3::addr::EffectKind18Sub04_Run, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, InPlace(bof3::addr::EffectKind18Sub04_Run), 0, false, Shape::kEffect, 0, 0, 4, 0x18},
     // kEffect, a kind-0x18 sub-state: E5B's 0x500D20 EffectKind18Sub0F_Open,
     // entry 3 of 0x65E068 EffectKind18Sub0F_States (the table of 0x500930
     // EffectKind18Sub0F_Run = EffectKind18_States[15]; six entries before
@@ -112,7 +112,7 @@ sh::Clone g_clones[] = {
 static_assert(sizeof g_clones / sizeof g_clones[0] == kCount, "one enum entry a clone, in order");
 
 // The tables the two dispatchers jump through, swapped for recorders on both sides.
-// (EffectKind21_States, EffectKind18_04_States: data, whose names are macros
+// (EffectKind21_States, EffectKind18Sub04_States: data, whose names are macros
 // casting the address - the literals stay.)
 const sh::DataTable kTables[] = {{0x654284, 6}, {0x65DAE8, 4}};
 const std::uint8_t kKinds[] = {0x01, 0x18, 0x21, 0x23, 0x2E};

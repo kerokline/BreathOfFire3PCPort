@@ -144,7 +144,7 @@ std::int32_t Signed(U v) { return static_cast<std::int32_t>(v); }
 // kMode: now BattleE1_Mode (symbols.toml).
 // kStep: now FieldS_Step (symbols.toml).
 constexpr U kState = 0x929F01, kTimer = 0x929F04;
-// kLevel: now Rest2c_FigureScaleIndex (symbols.toml).
+// kLevel: now Shisu_ModelAScaleIndex (symbols.toml).
 // kOwned: now Rest2b_Owned (symbols.toml).
 // kGiven: now Rest2b_Given (symbols.toml).
 // kRounds: now Rest2b_Rounds (symbols.toml).
@@ -152,7 +152,7 @@ constexpr U kState = 0x929F01, kTimer = 0x929F04;
 // kCursor: now Rest2b_Cursor (symbols.toml).
 // kScoreCell: now Rest2b_Score (symbols.toml).
 constexpr U kModelA = 0x9398E0, kModelB = 0x939960;
-// kADone: now Rest2c_FigureDone (symbols.toml).
+// kADone: now Shisu_ModelADone (symbols.toml).
 // kAState: now Rest2b_ModelAState (symbols.toml).
 // kBState: now Rest2b_ModelBState (symbols.toml).
 // kBDone: now Rest2b_ModelBDone (symbols.toml).
@@ -326,7 +326,7 @@ const sh::DataTable kTables[] = {
     {Key(Shisu_PickStates), Shisu_PickStates_count},
     {Key(Shisu_ShowSteps), Shisu_ShowSteps_count},
     {Key(Shisu_ModelBStates), Shisu_ModelBStates_count},
-    {Key(MasterFigure_States), MasterFigure_States_count},
+    {Key(Shisu_ModelAStates), Shisu_ModelAStates_count},
 };
 
 // Beyond field mode's standard regions: the two models and the screen's cells,
@@ -374,8 +374,8 @@ void Seed(unsigned k) {
     default: break;
     }
     B(Rest2b_ModelBState_addr) = static_cast<unsigned char>(sh::Next() % Shisu_ModelBStates_count);
-    B(Rest2b_ModelAState_addr) = static_cast<unsigned char>(sh::Next() % MasterFigure_States_count);
-    B(Rest2c_FigureDone_addr) = static_cast<unsigned char>(PickOf(0, 1, 1, sh::Next()));
+    B(Rest2b_ModelAState_addr) = static_cast<unsigned char>(sh::Next() % Shisu_ModelAStates_count);
+    B(Shisu_ModelADone_addr) = static_cast<unsigned char>(PickOf(0, 1, 1, sh::Next()));
     B(Rest2b_ModelBDone_addr) = static_cast<unsigned char>(PickOf(0, 1, 1, sh::Next()));
     // the counts, the rounds, the side and the row at their compares
     for (unsigned i = 0; i < 4; ++i) B(Rest2b_Owned_addr + i) = static_cast<unsigned char>(PickOf(0, 0, 1, 2, 0x63, sh::Next()));
@@ -385,7 +385,7 @@ void Seed(unsigned k) {
     B(Rest2b_Rounds_addr) = static_cast<unsigned char>(PickOf(0, 0, 1, 2, 3, 7, 8, 9, sh::Next()));
     B(Rest2b_Side_addr) = static_cast<unsigned char>(PickOf(0, 0, 1, 1, 2, 0xFF));
     B(Rest2b_Cursor_addr) = static_cast<unsigned char>(PickOf(0, 1, 2, 3, 0, 1, 2, 3, 0xFF, 4, sh::Next()));
-    B(Rest2c_FigureScaleIndex_addr) = static_cast<unsigned char>(PickOf(0, 9, 0xA, 0xC, 0x10, 1, sh::Next()));
+    B(Shisu_ModelAScaleIndex_addr) = static_cast<unsigned char>(PickOf(0, 9, 0xA, 0xC, 0x10, 1, sh::Next()));
     B(Rest2b_SavedScaleIndex_addr) = static_cast<unsigned char>(PickOf(0x25, 0x26, 0x27, 0x28, 0x2C, 0x2D, 0x31, 0x32, 0x3B, 0x3C, 0x40,
                                                       0x41, 0x43, 0x44, 0, 0xFF, sh::Next()));
     // model B's colour against 0xFF - 3 g2 and 3 g2 (Shisu_ModelBDraw)

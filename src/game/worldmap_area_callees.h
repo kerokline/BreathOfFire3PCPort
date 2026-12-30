@@ -45,7 +45,7 @@ constexpr std::uint32_t kFieldObjectsEnd = 0x7DF3A0; // the eighth record's end
 // kLeaderEdge: now ObjTrio_addr + 0x134 (symbols.toml).
 // The place the party stands on, a u16 (the plate table's and the message
 // table's key; written by the world map's frame code, read here).
-// kPlace: now AreaW0b_Place (symbols.toml).
+// kPlace: now AreaEntry_PendingArea (symbols.toml).
 // The place-message machine's three bytes (0x9039F4 the state, s8).
 // kMsgState: now AreaW0c_TailState (symbols.toml).
 // kMsgByteBefore: now AreaW0a_TailKind (symbols.toml).

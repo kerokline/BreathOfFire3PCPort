@@ -34,7 +34,7 @@ unsigned char* Bank() { return At(::bof3::Img(Cond_Flags_addr) + 0xa0); }
 // from area 0x57 (the word 0x802290): story flag 0x4F set when Cond_ByteFD is
 // 0; then (read again) cleared when it is 1.
 extern "C" void __cdecl Area105_Init(void) {
-    if (AreaW2c_LastArea != 0x57) return;
+    if (Area_Previous != 0x57) return;
     if (Cond_ByteFD == 0) AH_CALL(Flags_Set)(Bank(), 0x4F);
     if (Cond_ByteFD == 1) AH_CALL(Flags_Clear)(Bank(), 0x4F);
 }

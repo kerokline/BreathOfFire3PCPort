@@ -89,7 +89,7 @@ answers.
    states.** *Verified.*
    - **E2E's claim:** `src/game/effect_2e.cpp:9-12` says E2D's
      `EffectKind48_Run` 0x4781B0 reaches "kind 0x48's states 7..12" through
-     0x654578. Its section headers, the `EffectKind48_State7_*` ..
+     0x654578. Its section headers, the `EffectKind49_V4*` ..
      `_State12_*` names, their `symbols.toml` evidence and
      `docs/effect_2e.md` say the same.
    - **E2D's code:** `EffectKind48_Run` (`src/game/effect_2d.cpp:667`) is

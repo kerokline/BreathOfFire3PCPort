@@ -86,7 +86,7 @@ wave writes a form and changes the row.
 The `idivl` helpers keep Capcom's divide fault on x86. An aarch64 `sdiv`
 does not trap (a zero divisor gives 0, `INT_MIN / -1` gives `INT_MIN`), so
 each form must test both cases and stop, as `event_cond.cpp`'s
-`Camera_EaseAngleFB` does above its `num / total`.
+`Camera_EaseYaw` does above its `num / total`.
 
 The census's asm classes are a first-statement reading: `field_6.cpp`'s
 i686 `Scenario_CallA` / `CallB` blocks (`:2323`, `:2368`) are classed

@@ -584,16 +584,16 @@ bool CountedDown() {
 
 }  // namespace
 
-// original 0x58AAE0 (0xE bytes), FieldMenu_States[2]: jmp [FieldMenuItems_States
+// original 0x58AAE0 (0xE bytes), FieldMenu_States[2]: jmp [FieldItems_States
 // + 4 * the menu state], unchecked.
-extern "C" void __cdecl FieldMenuItems_ByState(void) {
-    Jump(::bof3::Img(FieldMenuItems_States_addr), rest_2d::at::kItemsStateCount, FieldS_State, "FieldMenuItems_ByState");
+extern "C" void __cdecl FieldItems_ByState(void) {
+    Jump(::bof3::Img(FieldItems_States_addr), rest_2d::at::kItemsStateCount, FieldS_State, "FieldItems_ByState");
 }
 
 // original 0x58AAF0 (0x38 bytes), state 0: Menu_DrawBackdrop, the windows placed
 // (R2E's 0x58BC30), Sound_PlayEffect(0x102); the state on, the category 0,
 // the timer 5.
-extern "C" void __cdecl FieldMenuItems_Open(void) {
+extern "C" void __cdecl FieldItems_Open(void) {
     SH_CALL(Menu_DrawBackdrop)(Config_Background);
     SH_AT(void (__cdecl*)(), rest_2d::at::kItemsWindows.v)();
     SH_CALL(Sound_PlayEffect)(0x102);
@@ -605,7 +605,7 @@ extern "C" void __cdecl FieldMenuItems_Open(void) {
 
 // original 0x58AB30 (0x30 bytes), state 1: Menu_DrawBackdrop; the timer down, at
 // 0 the timer 0 and the state on.
-extern "C" void __cdecl FieldMenuItems_SlideIn(void) {
+extern "C" void __cdecl FieldItems_SlideIn(void) {
     SH_CALL(Menu_DrawBackdrop)(Config_Background);
     const auto t = static_cast<unsigned char>(BRest2d(::bof3::Img(rest_2d::at::kMenuTimer.v)) - 1);
     BRest2d(::bof3::Img(rest_2d::at::kMenuTimer.v)) = t;
@@ -625,7 +625,7 @@ extern "C" void __cdecl FieldMenuItems_SlideIn(void) {
 // its +0xA 4, state + 7; else window 13's +0xD 0xFF, its top and pick from
 // 0x9398B8 / 0x939898 by its own +0xA, state + 1. Cancel - 0x106, 0x102,
 // windows 11, 12, 13 state 1, the hand off, the timer + 5, state + 2.
-extern "C" void __cdecl FieldMenuItems_Category(void) {
+extern "C" void __cdecl FieldItems_Category(void) {
     SH_CALL(Menu_DrawBackdrop)(Config_Background);
     const auto category = Rest2d_ItemsCategory;
     BRest2d(::bof3::Img(0x80333C)) = 0;
@@ -722,11 +722,11 @@ extern "C" void __cdecl FieldMenuItems_Category(void) {
 // answers 0 or 4: 0x104 and one fewer (the slot emptied at 0), any other 0x107
 // - and one without: the cursor 0, +0xD the pick, the hand off, state + 4.
 // Cancel - 0x106, the state back.
-extern "C" void __cdecl FieldMenuItems_List(void) {
+extern "C" void __cdecl FieldItems_List(void) {
     SH_CALL(Menu_DrawBackdrop)(Config_Background);
     const unsigned char cursor_row = static_cast<unsigned char>(Rest2d_ItemsCategory);
     const unsigned char category = BRest2d(::bof3::Img(0x80333E));
-    const U ids = ListOf(::bof3::Img(rest_2d::at::kItemIdLists.v), category, "FieldMenuItems_List");
+    const U ids = ListOf(::bof3::Img(rest_2d::at::kItemIdLists.v), category, "FieldItems_List");
     BRest2d(::bof3::Img(0x80333C)) = cursor_row != 0 ? 3 : 1;
     const unsigned char item = BRest2d(ids + BRest2d(::bof3::Img(0x803340)));
     const U help = SH_CALL(Item_HelpMessage)(category, item);
@@ -831,8 +831,8 @@ extern "C" void __cdecl FieldMenuItems_List(void) {
     if (was != pick) SH_CALL(Sound_PlayEffect)(0x100);
     const unsigned slot = BRest2d(::bof3::Img(0x803340));
     const unsigned char now = BRest2d(::bof3::Img(0x80333E));
-    const U id_at = ListOf(::bof3::Img(rest_2d::at::kItemIdLists.v), now, "FieldMenuItems_List") + slot;
-    const U count_list = ListOf(::bof3::Img(rest_2d::at::kItemCountLists.v), now, "FieldMenuItems_List");
+    const U id_at = ListOf(::bof3::Img(rest_2d::at::kItemIdLists.v), now, "FieldItems_List") + slot;
+    const U count_list = ListOf(::bof3::Img(rest_2d::at::kItemCountLists.v), now, "FieldItems_List");
     if (Word(move_script::At(::bof3::Img(0x803346))) != 0) return;
     if (Field_ConfirmButtons & Input_Pressed) {
         if (BRest2d(id_at) == 0) {
@@ -842,7 +842,7 @@ extern "C" void __cdecl FieldMenuItems_List(void) {
         SH_CALL(Sound_PlayEffect)(0x103);
         if (static_cast<unsigned char>(Rest2d_ItemsCategory) != 0) {
             const unsigned char cat = BRest2d(::bof3::Img(0x80333E));
-            const unsigned char it = BRest2d(ListOf(::bof3::Img(rest_2d::at::kItemIdLists.v), cat, "FieldMenuItems_List") + BRest2d(::bof3::Img(0x803340)));
+            const unsigned char it = BRest2d(ListOf(::bof3::Img(rest_2d::at::kItemIdLists.v), cat, "FieldItems_List") + BRest2d(::bof3::Img(0x803340)));
             if (SH_CALL(Item_CanUse)(BRest2d(::bof3::Img(0x80333C)), 0, cat, it) == 0) {
                 SH_CALL(Sound_PlayEffect)(0x107);
                 return;
@@ -875,7 +875,7 @@ extern "C" void __cdecl FieldMenuItems_List(void) {
         }
         SH_CALL(Sound_PlayEffect)(0x104);
         if (count_list == 0)
-            bof3::Fatal("FieldMenuItems_List: category %u has no count list (Inventory_CountLists' fifth is 0); the original "
+            bof3::Fatal("FieldItems_List: category %u has no count list (Inventory_CountLists' fifth is 0); the original "
                         "writes at 0x%X",
                         static_cast<unsigned>(now), slot);
         const auto left = static_cast<unsigned char>(BRest2d(count_list + slot) - 1);
@@ -892,7 +892,7 @@ extern "C" void __cdecl FieldMenuItems_List(void) {
 // original 0x58B130 (0x8D bytes), state 4: Menu_DrawBackdrop; the timer down, at
 // 0 the windows taken down (R2E's 0x58C2A0), windows 4 + i state 3 for each
 // member, the timer 0, windows 7..10 state 2, back to the top bar.
-extern "C" void __cdecl FieldMenuItems_Close(void) {
+extern "C" void __cdecl FieldItems_Close(void) {
     SH_CALL(Menu_DrawBackdrop)(Config_Background);
     const auto t = static_cast<unsigned char>(BRest2d(::bof3::Img(rest_2d::at::kMenuTimer.v)) - 1);
     BRest2d(::bof3::Img(rest_2d::at::kMenuTimer.v)) = t;
@@ -901,7 +901,7 @@ extern "C" void __cdecl FieldMenuItems_Close(void) {
     for (unsigned char i = 0; i < static_cast<unsigned char>(SH_CALL(Party_Count)(0));) {
         const unsigned char k = i;
         ++i;
-        BRest2d(Window(4 + k, "FieldMenuItems_Close") + 3) = 3;
+        BRest2d(Window(4 + k, "FieldItems_Close") + 3) = 3;
     }
     BRest2d(::bof3::Img(rest_2d::at::kMenuTimer.v)) = 0;
     BRest2d(::bof3::Img(0x80325F)) = 2;
@@ -912,13 +912,13 @@ extern "C" void __cdecl FieldMenuItems_Close(void) {
     FieldS_State = 0;
 }
 
-// original 0x58B1C0 (0xE bytes), FieldMenuItems_States[5]: jmp
-// [FieldMenuItems_State5Steps + 4 * the menu step], unchecked.
-extern "C" void __cdecl FieldMenuItems_State5ByStep(void) {
-    Jump(::bof3::Img(FieldMenuItems_State5Steps_addr), rest_2d::at::kItemsState5StepCount, FieldS_Step, "FieldMenuItems_State5ByStep");
+// original 0x58B1C0 (0xE bytes), FieldItems_States[5]: jmp
+// [FieldItems_State5Steps + 4 * the menu step], unchecked.
+extern "C" void __cdecl FieldItems_State5ByStep(void) {
+    Jump(::bof3::Img(FieldItems_State5Steps_addr), rest_2d::at::kItemsState5StepCount, FieldS_Step, "FieldItems_State5ByStep");
 }
 
-// original 0x58B1D0: FieldMenuItems_State5Steps[0] - the category.
+// original 0x58B1D0: FieldItems_State5Steps[0] - the category.
 extern "C" void __cdecl FieldItems_ArrangeCategory(void) {
     Backdrop();
     const U pressed = static_cast<std::uint32_t>(Input_Pressed) & Sigma(0xF00C);
@@ -973,7 +973,7 @@ extern "C" void __cdecl FieldItems_ArrangeCategory(void) {
     FieldS_State = static_cast<UC>(FieldS_State - 3);
 }
 
-// original 0x58B330: FieldMenuItems_State5Steps[1] - the sort, a row of the
+// original 0x58B330: FieldItems_State5Steps[1] - the sort, a row of the
 // category's FieldItems_ArrangeRows.
 extern "C" void __cdecl FieldItems_ArrangeHow(void) {
     Backdrop();
@@ -1022,7 +1022,7 @@ extern "C" void __cdecl FieldItems_ArrangeHow(void) {
     FieldS_Step = step;
 }
 
-// original 0x58B4B0: FieldMenuItems_State5Steps[2] - an entry picked and swapped
+// original 0x58B4B0: FieldItems_State5Steps[2] - an entry picked and swapped
 // with another, the list scrolled.
 extern "C" void __cdecl FieldItems_ArrangeMove(void) {
     Backdrop();
@@ -1524,7 +1524,7 @@ extern "C" void __cdecl FieldEquip_PickMember(void) {
 // sounds 0x106 and 0x102, the member window's +0x1B 3, 0x803337 4, the slot and
 // +0xB 0xFF, each member's window (0x8031F0 + 0x24 k) +3 8, the hand off, the
 // counter 0, the state down two.
-extern "C" void __cdecl Equip_ChooseSlot(void) {
+extern "C" void __cdecl FieldEquip_PickSlot(void) {
     records::WindowRecord* const win13 = &WindowRecords[0xd];
     records::WindowRecord* const win14 = &WindowRecords[0xe];
     records::WindowRecord* const win21 = &WindowRecords[0x15];
@@ -1632,7 +1632,7 @@ extern "C" void __cdecl Equip_ChooseSlot(void) {
 // scrolls nothing more. Confirm: with an item, sound 0x104, the change
 // 0x58D570, the cursor 0xFF and the state down one; without, a buzz. Cancel:
 // sound 0x106, the cursor 0xFF, window 0x803400's +0xC 0, the state down one.
-extern "C" void __cdecl Equip_ChooseItem(void) {
+extern "C" void __cdecl FieldEquip_PickItem(void) {
     records::WindowRecord* const win14 = &WindowRecords[0xe];
     records::WindowRecord* const win19 = &WindowRecords[0x13];
     records::WindowRecord* const win21 = &WindowRecords[0x15];
@@ -3081,11 +3081,11 @@ extern "C" void __cdecl TacticsFormation_Pick(void) {
         if (pick != 0x7F) {
             Rest2f_PickCol = 0x7F;
             Rest2f_PickRow = 0x7F;
-        } else if (ScenaSc6_Load10 == 1) {
+        } else if (FieldMenu_DirectTactics == 1) {
             Game_Step = static_cast<std::uint32_t>(Game_Step) + 1;
             FieldS_State = 6;
             FieldS_Step = 0;
-            ScenaSc6_Load10 = 0;
+            FieldMenu_DirectTactics = 0;
         } else {
             const unsigned char set = static_cast<unsigned char>(static_cast<unsigned char>(Rest2f_SetRow) * 2 + static_cast<unsigned char>(Rest2f_SetCol) - 1);
             BRest2f(::bof3::Img(kTimer.v)) = 0;
@@ -3536,13 +3536,13 @@ extern "C" void __cdecl FieldMenu_State8Run(void) {
 }
 
 void FieldAbility2_Inject() {
-    BOF3_INJECT(FieldMenuItems_ByState);
-    BOF3_INJECT(FieldMenuItems_Open);
-    BOF3_INJECT(FieldMenuItems_SlideIn);
-    BOF3_INJECT(FieldMenuItems_Category);
-    BOF3_INJECT(FieldMenuItems_List);
-    BOF3_INJECT(FieldMenuItems_Close);
-    BOF3_INJECT(FieldMenuItems_State5ByStep);
+    BOF3_INJECT(FieldItems_ByState);
+    BOF3_INJECT(FieldItems_Open);
+    BOF3_INJECT(FieldItems_SlideIn);
+    BOF3_INJECT(FieldItems_Category);
+    BOF3_INJECT(FieldItems_List);
+    BOF3_INJECT(FieldItems_Close);
+    BOF3_INJECT(FieldItems_State5ByStep);
     BOF3_INJECT(FieldItems_ArrangeCategory);
     BOF3_INJECT(FieldItems_ArrangeHow);
     BOF3_INJECT(FieldItems_ArrangeMove);
@@ -3566,8 +3566,8 @@ void FieldAbility2_Inject() {
     BOF3_INJECT(FieldMenu_CountdownState);
     BOF3_INJECT(FieldEquip_TopMenu);
     BOF3_INJECT(FieldEquip_PickMember);
-    BOF3_INJECT(Equip_ChooseSlot);
-    BOF3_INJECT(Equip_ChooseItem);
+    BOF3_INJECT(FieldEquip_PickSlot);
+    BOF3_INJECT(FieldEquip_PickItem);
     BOF3_INJECT(FieldEquip_Close);
     BOF3_INJECT(FieldEquip_RemoveSlot);
     BOF3_INJECT(FieldEquip_InitWindows);

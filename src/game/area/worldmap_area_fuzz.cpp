@@ -112,7 +112,7 @@ void Disturb() {
     case 5: Field_Request = static_cast<unsigned char>(v % 3 == 0 ? 2 : v % 3 == 1 ? 5 : b); break;
     case 6: Field_ScriptFlags = static_cast<unsigned short>(Field_ScriptFlags ^ 0x100); break;
     case 7: Field_ScriptFlags2 = static_cast<unsigned short>(Field_ScriptFlags2 ^ 0x1000); break;
-    case 8: SetWord(At(AreaW0b_Place_addr), b); break;
+    case 8: SetWord(At(AreaEntry_PendingArea_addr), b); break;
     case 9: At(AreaW0c_TailState_addr)[0] = static_cast<unsigned char>(v % 3); break;
     case 10: Frame_Counter = h >> 6; break;
     case 11: Draw_PassFlags = static_cast<unsigned char>(Draw_PassFlags ^ 4); break;
@@ -513,7 +513,7 @@ void Fix() {
     if (Often()) std::memcpy(At(Area29_Cells_addr), g_area29_exe, sizeof g_area29_exe);
     if (Often()) std::memcpy(At(WorldMap33_PlateAnims_addr), g_plates_exe, sizeof g_plates_exe);
     if (Often()) std::memcpy(At(0x5EF6B0), g_drift_exe, sizeof g_drift_exe);
-    if (Often()) SetWord(At(AreaW0b_Place_addr), DA_PICK(8, 0xD, 0x60, 0x17, 0xE, 0x13, 7, 0));
+    if (Often()) SetWord(At(AreaEntry_PendingArea_addr), DA_PICK(8, 0xD, 0x60, 0x17, 0xE, 0x13, 7, 0));
 }
 
 // The box's leave test's inputs, at their edges.
@@ -559,7 +559,7 @@ void Seed(unsigned k) {
         // The place the search looks for, planted in one of the six entries:
         // the search has no bound, so it must find it there.
         const unsigned entry = Next() % 6;
-        const unsigned place = Word(At(AreaW0b_Place_addr));
+        const unsigned place = Word(At(AreaEntry_PendingArea_addr));
         SetWord(At(WorldMap33_PlateAnims_addr + entry * 4), place);
         break;
     }
@@ -573,7 +573,7 @@ void Seed(unsigned k) {
         Game_Mode = static_cast<unsigned short>(Often() ? DA_PICK(0, 2, 1, 0x101) : Next());
         if (Often()) o[7] = static_cast<unsigned char>(Half() ? 1 : DA_PICK(0, 2, 3, 4));
         if (Often()) o[0xB] = o[7];
-        if (Often()) SetLong(o + 0x18, static_cast<std::int32_t>(Word(At(AreaW0b_Place_addr)) | (Half() ? 0 : 0x10000u)));
+        if (Often()) SetLong(o + 0x18, static_cast<std::int32_t>(Word(At(AreaEntry_PendingArea_addr)) | (Half() ? 0 : 0x10000u)));
         if (Often()) Field_Request = static_cast<unsigned char>(DA_PICK(0, 5, 2));
         break;
     case kHudRun:

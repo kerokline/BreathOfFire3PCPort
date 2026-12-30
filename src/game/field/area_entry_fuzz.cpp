@@ -69,11 +69,11 @@ std::uint32_t __cdecl StubFlagsTest(const unsigned char* bits, std::uint32_t ind
 }
 // Area_ClassifyPending writes none of these; the caller reads them after it.
 void __cdecl StubClassify() {
-    Record(2, Word(At(AreaW0b_Place_addr)), static_cast<std::uint32_t>(Long(At(::bof3::Img(kPendingX_addr.v)))), static_cast<std::uint32_t>(Long(At(AreaEntry_PendingZ_addr))));
+    Record(2, Word(At(AreaEntry_PendingArea_addr)), static_cast<std::uint32_t>(Long(At(::bof3::Img(kPendingX_addr.v)))), static_cast<std::uint32_t>(Long(At(AreaEntry_PendingZ_addr))));
     const std::uint32_t h = Hash();
     if (h % 3 == 0) SetLong(At(::bof3::Img(kPendingX_addr.v)), static_cast<std::int32_t>(h * 7));
     if (h % 5 == 0) SetLong(At(AreaEntry_PendingZ_addr), static_cast<std::int32_t>(h * 13));
-    if (h % 7 == 0) SetWord(At(AreaW0b_Place_addr), h >> 9);
+    if (h % 7 == 0) SetWord(At(AreaEntry_PendingArea_addr), h >> 9);
 }
 // Area_PickMusic masks the area to a word (the original pushes it stale).
 void __cdecl StubPickMusic(unsigned x, unsigned z, unsigned area) { Record(3, x, z, area & 0xFFFF); }
@@ -196,7 +196,7 @@ const Region kRegions[] = {
     {0x903840, 0x40},                           // Camera_Distance.. the pending x / z, the scratch lists
     {0x904060, 0x20},                           // the party list and what follows
     {CharacterRecords_addr, 8 * kCharacterBytes},
-    {AreaW0b_Place_addr, 2},
+    {AreaEntry_PendingArea_addr, 2},
     {AreaEntry_PendingFlags_addr, 1},
     {Address(&Field_ScriptFlags), 2},
     {Address(&Field_ScriptFlags2), 2},

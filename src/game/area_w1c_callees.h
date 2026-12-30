@@ -57,7 +57,7 @@ constexpr ::bof3::image::Va kScriptFlagsHigh{0x9039A3};
 // choices do the same, docs/area_w0c.md); no reader read this round.
 // kAnswerMark: now AreaW0c_AnswerMark (symbols.toml).
 // The pending area word the world map and Field_ChangeArea keep.
-// kPendingArea: now AreaW0b_Place (symbols.toml).
+// kPendingArea: now AreaEntry_PendingArea (symbols.toml).
 // The leader's record (ObjTrio): byte +8 (the pose the hooks compare), byte
 // +0x89 (Character_IndexById's index, op 8C).
 constexpr ::bof3::image::Va kLeader{0x802D40};

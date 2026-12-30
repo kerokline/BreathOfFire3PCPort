@@ -236,7 +236,7 @@ extern "C" void __cdecl Area191_Tail53(void) {
     case 0xA:
         if (Field_Request == 2) return;
         AH_CALL(ScriptFlags_Clear40)();
-        AH_CALL(Field_ChangeArea)(Word(Mem(::bof3::Img(AreaW4d_ReturnArea_addr))), Long(Mem(::bof3::Img(AreaW2d_ReturnPoint_addr))), Long(Mem(::bof3::Img(AreaW4d_ReturnZ_addr))), 4);
+        AH_CALL(Field_ChangeArea)(Word(Mem(::bof3::Img(ReturnPoint_Area_addr))), Long(Mem(::bof3::Img(ReturnPoint_X_addr))), Long(Mem(::bof3::Img(ReturnPoint_Z_addr))), 4);
         Field_ScriptFlags2 = static_cast<unsigned short>(Field_ScriptFlags2 | 0x40);
         B(::bof3::Img(at::kSavedCount.v)) = 0;
         AH_CALL(Flags_Clear)(StoryFlags(), 0x77);

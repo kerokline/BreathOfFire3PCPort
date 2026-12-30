@@ -401,7 +401,7 @@ void Seed136(unsigned k) {
         if (ah::Often()) B(AreaW0c_TailSub_addr) = static_cast<unsigned char>(AH_PICK(0, 1, 0, 1, 0x80, 2));
         break;
     case k136Init:
-        if (ah::Often()) B(AreaW1a_EntryZone_addr) = static_cast<unsigned char>(AH_PICK(1, 4, 1, 4, 0, 5, 2, 0x81));
+        if (ah::Often()) B(Area_PreviousZone_addr) = static_cast<unsigned char>(AH_PICK(1, 4, 1, 4, 0, 5, 2, 0x81));
         if (ah::Often()) Cond_ByteFD = static_cast<unsigned char>(AH_PICK(4, 1, 4, 1, 0, 5, 3, 0x84));
         break;
     default: break;

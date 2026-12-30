@@ -45,7 +45,7 @@ unsigned char* StoryFlags() { return Mem(::bof3::Img(Cond_Flags_addr) + 0xa0); }
 
 // Field_ChangeArea to the return point (its area word, x, z) with flags 4.
 void ChangeToReturnPoint() {
-    AH_CALL(Field_ChangeArea)(Word(Mem(::bof3::Img(AreaW4d_ReturnArea_addr))), Long(Mem(::bof3::Img(AreaW2d_ReturnPoint_addr))), Long(Mem(::bof3::Img(AreaW4d_ReturnZ_addr))), 4);
+    AH_CALL(Field_ChangeArea)(Word(Mem(::bof3::Img(ReturnPoint_Area_addr))), Long(Mem(::bof3::Img(ReturnPoint_X_addr))), Long(Mem(::bof3::Img(ReturnPoint_Z_addr))), 4);
 }
 
 }  // namespace
@@ -94,7 +94,7 @@ extern "C" void __cdecl Area187_TailMessage2(void) {
     case 2:
         if (Field_Request == 2) break;
         AH_CALL(Area131_DisarmTail)();
-        B(::bof3::Img(AreaW3c_CampFlag_addr)) = 0;
+        B(::bof3::Img(ReturnPoint_Away_addr)) = 0;
         AH_CALL(Flags_Clear)(StoryFlags(), 0x77);
         ChangeToReturnPoint();
         break;

@@ -99,7 +99,7 @@ U DropInEffect(const U*, U answer) {
 U TestEffect(const U*, U answer) {
     const U n = ah::Noise();
     if (n & 1) Cond_ByteFD = static_cast<unsigned char>(n & 2 ? 2 : 6);
-    if (n & 4) B(AreaW1a_EntryZone_addr) = static_cast<unsigned char>(n & 8 ? 4 : 6);
+    if (n & 4) B(Area_PreviousZone_addr) = static_cast<unsigned char>(n & 8 ? 4 : 6);
     if (n & 0x10) ah::SetPointer(Chapter_FlagRow_addr, FlagRowAt(n >> 8));
     if (n & 0x20) B(AreaW0c_TailState_addr) = static_cast<unsigned char>(n & 0x40 ? 0xA : 0);
     return answer;
@@ -113,7 +113,7 @@ U SetEffect(const U*, U answer) {
 // Flags_Clear: area 40's init reads the entry zone after it.
 U ClearEffect(const U*, U answer) {
     const U n = ah::Noise();
-    if (n & 1) B(AreaW1a_EntryZone_addr) = static_cast<unsigned char>(n & 2 ? 4 : 6);
+    if (n & 1) B(Area_PreviousZone_addr) = static_cast<unsigned char>(n & 2 ? 4 : 6);
     return answer;
 }
 // AreaMap_SetByte: area 40's init reads Cond_ByteFD after its gate loop.
@@ -257,7 +257,7 @@ void Disturb(U h) {
     switch ((h >> 8) % 12) {
     case 0: B(AreaW0c_TailState_addr) = static_cast<unsigned char>(h & 0x10000 ? v : (h & 0x20000 ? 0xA : v % 3)); break;
     case 1: Cond_ByteFD = static_cast<unsigned char>(h & 0x10000 ? v : (h & 0x20000 ? 6 : 2)); break;
-    case 2: B(AreaW1a_EntryZone_addr) = static_cast<unsigned char>(h & 0x10000 ? v : (h & 0x20000 ? 4 : 6)); break;
+    case 2: B(Area_PreviousZone_addr) = static_cast<unsigned char>(h & 0x10000 ? v : (h & 0x20000 ? 4 : 6)); break;
     case 3: Game_AreaNumber = static_cast<unsigned short>(h & 0x10000 ? 0x28 : 0x29); break;
     case 4: Field_StatusBits = static_cast<unsigned char>(Field_StatusBits ^ v); break;
     case 5: ah::SetPointer(Chapter_FlagRow_addr, FlagRowAt(h >> 16)); break;
@@ -474,7 +474,7 @@ void Seed40(unsigned k) {
         break;
     case k40Init:
         if (ah::Often()) Cond_ByteFD = static_cast<unsigned char>(AH_PICK(1, 2, 6, 6, 5, 0x86));
-        if (ah::Often()) B(AreaW1a_EntryZone_addr) = static_cast<unsigned char>(AH_PICK(4, 4, 6, 6, 5, 0x84));
+        if (ah::Often()) B(Area_PreviousZone_addr) = static_cast<unsigned char>(AH_PICK(4, 4, 6, 6, 5, 0x84));
         break;
     default: break;
     }

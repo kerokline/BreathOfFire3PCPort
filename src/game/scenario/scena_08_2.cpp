@@ -435,14 +435,14 @@ extern "C" void __cdecl Scena08_Scene1(void) {
         SH_CALL(Scenario_CallA)(0);
         ChangeArea(0x20, 0x650000, 0x80000, 1);
         SetStep(7);
-        AreaW1f_MusicCurrent = 0xFF;
+        Area_MusicTrack = 0xFF;
         return;
     }
     case 7: {
         if (C0() != 0x16) return;
         ChangeArea(0x20, 0x640000, 0x120000, 1);
         unsigned char* const bank = Bank();
-        AreaW1f_MusicCurrent = 0xFF;
+        Area_MusicTrack = 0xFF;
         SH_CALL(Flags_Set)(bank, 0);
         SetStep(8);
         return;
@@ -721,7 +721,7 @@ extern "C" void __cdecl Scena08_Scene5(void) {
     switch (Step()) {
     case 0:
         ChangeArea(2, 0x4E0000, 0x340000, 0x85);
-        AreaW1f_MusicCurrent = 0xFF;
+        Area_MusicTrack = 0xFF;
         SetStep(0x64);
         return;
     case 0x64: {
@@ -735,7 +735,7 @@ extern "C" void __cdecl Scena08_Scene5(void) {
         if (C0() == 1) {
             ChangeArea(0x35, 0x3D8000, 0xD8000, 0x83);
             Area_EnterTransition = 0xFF;
-            AreaW1f_MusicCurrent = 0xFF;
+            Area_MusicTrack = 0xFF;
             SetStep(2);
         }
         [[fallthrough]];
@@ -917,7 +917,7 @@ extern "C" void __cdecl Scena08_Scene8(void) {
         ChangeArea(0xB, 0x138000, 0x238000, 0x84);
         Area_EnterTransition = 0xFF;
         ModeFlow_AreaTransition = 0xFF;
-        AreaW1f_MusicCurrent = 0xFF;
+        Area_MusicTrack = 0xFF;
         SetStep(1);
         return;
     case 1:
@@ -1062,7 +1062,7 @@ extern "C" void __cdecl Scena08_Scene8(void) {
         return;
     case 0x19:
         if (PostDecTimer() != 0) return;
-        SH_CALL(Music_Play)(AreaW1f_MusicCurrent, 8);
+        SH_CALL(Music_Play)(Area_MusicTrack, 8);
         SetStep(0x1A);
         return;
     case 0x1A: {
@@ -1319,7 +1319,7 @@ extern "C" void __cdecl Scena08_Scene11(void) {
         if (Field_Request != 0) return;
         SetStep(9);
         Request(1);
-        ScenaSc6_Load10 = 1;
+        FieldMenu_DirectTactics = 1;
         return;
     case 9:
         if (Field_Request != 0) return;
@@ -1352,7 +1352,7 @@ extern "C" void __cdecl Scena08_Scene11(void) {
         PassFlags(0);
         SH_CALL(Scenario_CallA)(6);
         ChangeArea(0x2B, 0x110000, 0x170000, 0x84);
-        AreaW1f_MusicCurrent = 0xFF;
+        Area_MusicTrack = 0xFF;
         SetTimer(0x78);
         SetStep(0xF);
         return;

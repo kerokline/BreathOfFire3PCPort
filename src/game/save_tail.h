@@ -9,7 +9,7 @@
 // writes a tag there, then the three words Area_Enter records on every entry
 // and a step onto an encounter field's edge (Field_LeaderStepLands) or a mode
 // 8 area's leave (GameMode8_Leave) hands to Field_ChangeArea: the area the
-// party came from (AreaW2c_LastArea 0x802290) and the position there (the
+// party came from (Area_Previous 0x802290) and the position there (the
 // dwords 0x7E091C, 0x7E0920, 16.16). A load that finds the tag puts the three
 // words back once the loaded game has entered its area, so the edge leads where
 // it led when the save was made, in place of DIV-0121's hold.

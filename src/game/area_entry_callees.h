@@ -17,7 +17,7 @@ namespace area_entry {
 // --- Addresses without a name --------------------------------------------
 // The pending area change Field_ChangeArea writes (PSX 0x80143F10..1C;
 // window_task_callees.h has the same four).
-// kPendingArea: now AreaW0b_Place (symbols.toml). u16
+// kPendingArea: now AreaEntry_PendingArea (symbols.toml). u16
 inline auto& kPendingX = SharedScratch.d_10;       // s32, 16.16
 constexpr ::bof3::image::Va kPendingX_addr{SharedScratch_addr + 0x10}; // kPendingX's address, for the raw accessors that take one
 // kPendingZ: now AreaEntry_PendingZ (symbols.toml). s32, 16.16

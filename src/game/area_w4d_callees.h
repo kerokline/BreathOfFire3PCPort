@@ -38,10 +38,10 @@ constexpr ::bof3::image::Va kCounter3{0x90384B};
 // word at +8; event_ops_callees.h's kReturnPoint), and the byte after it
 // (0x904152) area 187's tail clears.
 constexpr ::bof3::image::Va kReturnPoint{0x904148};
-// kReturnX: now AreaW2d_ReturnPoint (symbols.toml).
-// kReturnZ: now AreaW4d_ReturnZ (symbols.toml).
-// kReturnArea: now AreaW4d_ReturnArea (symbols.toml).
-// kReturnByte: now AreaW3c_CampFlag (symbols.toml).
+// kReturnX: now ReturnPoint_X (symbols.toml).
+// kReturnZ: now ReturnPoint_Z (symbols.toml).
+// kReturnArea: now ReturnPoint_Area (symbols.toml).
+// kReturnByte: now ReturnPoint_Away (symbols.toml).
 // The focus object: the object whose talk ran last (area_w1a_callees.h's
 // kFocusObject); byte +0x86 is its trigger id.
 constexpr ::bof3::image::Va kFocusObject{0x903804};
@@ -83,7 +83,7 @@ constexpr unsigned kEffectCount = 20;
 // kFocusZ: now MapView_FocusZ (symbols.toml). MapView_FocusZ
 constexpr ::bof3::image::Va kKind2X{0x905E64};         // Field_Kind2X
 // kKind2ZField: now Field_Kind2Z (symbols.toml). Field_Kind2Z
-// kKind2Mode: now AreaW1a_EntryZone (symbols.toml). the byte after Field_Kind2X
+// kKind2Mode: now Area_PreviousZone (symbols.toml). the byte after Field_Kind2X
 // kDescriptors: now Area_Descriptors (symbols.toml). Area_Descriptors
 constexpr unsigned kDescriptorCount = 200;
 

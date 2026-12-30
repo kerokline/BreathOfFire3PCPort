@@ -802,7 +802,7 @@ extern "C" void __cdecl Scena00_Run6(void) {
     }
     case 0x32:
         SH_CALL(Field_ChangeArea)(0x1F, 0x40000, 0x240000, 1);
-        AreaW1f_MusicCurrent = 4;
+        Area_MusicTrack = 4;
         Run(0);
         Step(0);
         return;

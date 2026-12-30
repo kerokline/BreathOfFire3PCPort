@@ -62,8 +62,8 @@ constexpr ::bof3::image::Va kPanelVerticesEnd{0x65ED48};
 // kModeCounter: now Rest4a_CountF (symbols.toml). dword: mode 8's entry counts it
 // kBankByte: now AreaW0b_PartySet (symbols.toml). u8: bit 7 set on leaving; its low 7 bits + 0x2C2 the sound bank
 // kMusicTrack: now Music_Track (symbols.toml). Music_Track (u8)
-// kMusicPlaying: now AreaW1f_MusicCurrent (symbols.toml). u8: the track compared with it
-// kReturnArea: now AreaW2c_LastArea (symbols.toml). u16: the area mode 8 goes back to
+// kMusicPlaying: now Area_MusicTrack (symbols.toml). u8: the track compared with it
+// kReturnArea: now Area_Previous (symbols.toml). u16: the area mode 8 goes back to
 constexpr ::bof3::image::Va kReturnX{0x7E091C};           // dword: its x
 constexpr ::bof3::image::Va kReturnZ{0x7E0920};           // dword: its z
 // kFlags2: now Field_ScriptFlags2 (symbols.toml). Field_ScriptFlags2 (u16)

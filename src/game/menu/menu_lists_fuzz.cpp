@@ -113,7 +113,7 @@ void Disturb() {
     case 8: B(BattleE1_Mode_addr) = static_cast<unsigned char>(v % 9); break;
     case 9: B(FieldS_State_addr) = static_cast<unsigned char>(v % 3); break;
     case 10: B(MenuLists_Cursor_addr) = static_cast<unsigned char>(v % 3 == 0 ? v : v % 8); break;
-    case 11: B(AreaW3c_CampFlag_addr) = static_cast<unsigned char>(v % 2 ? 0 : v); break;
+    case 11: B(ReturnPoint_Away_addr) = static_cast<unsigned char>(v % 2 ? 0 : v); break;
     case 12: SetWord(At(Input_Pressed_addr), h >> 16); break;
     case 13: Sprite_Current = Record_(v % 22); break;
     case 14: At(Cond_Flags_addr + 0xd2)[w % 6] = static_cast<unsigned char>(v % 3 == 0 ? 0xFF : v % 4); break;
@@ -175,8 +175,8 @@ int __cdecl StubPartyCount(unsigned slot) {
     return static_cast<int>((h & 0xFFFFFF00u) | n);
 }
 unsigned char __cdecl StubGateway() {
-    Record(46, Id(Sprite_Current), B(AreaW3c_CampFlag_addr));
-    if (Hash() % 2) B(AreaW3c_CampFlag_addr) = static_cast<unsigned char>(B(AreaW3c_CampFlag_addr) ? 0 : 1 + (Hash() >> 8) % 0xFF);
+    Record(46, Id(Sprite_Current), B(ReturnPoint_Away_addr));
+    if (Hash() % 2) B(ReturnPoint_Away_addr) = static_cast<unsigned char>(B(ReturnPoint_Away_addr) ? 0 : 1 + (Hash() >> 8) % 0xFF);
     Disturb();
     return static_cast<unsigned char>(Hash() % 2 ? 0 : Hash() >> 8);
 }
@@ -476,7 +476,7 @@ Args Seed(unsigned k) {
         break;
     case kOpen:
         B(Field_MemberCount_addr) = static_cast<unsigned char>(Next() % 5);
-        B(ScenaSc6_Load10_addr) = static_cast<unsigned char>(Half() ? 1 : Half() ? 0 : Next());
+        B(FieldMenu_DirectTactics_addr) = static_cast<unsigned char>(Half() ? 1 : Half() ? 0 : Next());
         for (unsigned i = 0; i < 8; ++i) {
             unsigned char* const r = At(CharacterRecords_addr + 0x10 + i * at::kCharRecordSize);
             if (Often()) SetWord(r + 8, (Word(r + 0x10) >> 2) + Next() % 3 - 1);
@@ -488,7 +488,7 @@ Args Seed(unsigned k) {
     case kInput: {
         static const unsigned char kCursors[] = {0, 1, 2, 3, 4, 5, 5, 5, 6, 6, 6, 6, 6, 7, 0x7F, 0x80, 0x81, 0xFF};
         B(MenuLists_Cursor_addr) = kCursors[Next() % sizeof kCursors];
-        B(AreaW3c_CampFlag_addr) = static_cast<unsigned char>(Half() ? 0 : Next() | 1);
+        B(ReturnPoint_Away_addr) = static_cast<unsigned char>(Half() ? 0 : Next() | 1);
         B(Field_InputFlags_addr) = static_cast<unsigned char>(Half() ? Next() & ~1u : Next() | 1);
         SetWord(At(Game_AreaNumber_addr), Half() ? 0xBD : Half() ? 0xBC : Next());
         const unsigned cancel = 1u << (Next() % 16), confirm = 1u << (Next() % 16);

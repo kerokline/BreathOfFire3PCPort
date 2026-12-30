@@ -340,7 +340,7 @@ constexpr std::uint32_t kBattleBytes = 0x904AA0;     // three bytes zeroed enter
 
 // kFieldFlags: now Field_ScriptFlags2 (symbols.toml). byte |= 0x40 on the area change (PSX 0x80146256)
 // kMusicTrack: now Music_Track (symbols.toml). the track Music_Play last started, 0xFF none
-// kAreaTrack: now AreaW1f_MusicCurrent (symbols.toml). the track the next area wants (PSX 0x80143F1F)
+// kAreaTrack: now Area_MusicTrack (symbols.toml). the track the next area wants (PSX 0x80143F1F)
 // kAreaTransition: now ModeFlow_AreaTransition (symbols.toml). Transition_Start's kind for the area change, 0xFF none
 // kMenuBlock: now BattleE1_Mode (symbols.toml). the menu's state block (docs/menu-screens.md)
 constexpr std::uint32_t kMode11Bytes = 0x905DA0;     // five bytes set entering mode 11 (PSX 0x80146268)
@@ -398,7 +398,7 @@ void WaitLoadRest3g(void (*frame)()) {
 // Music_Track not 0xFF and not the byte 0x904CD0: the fade.
 bool MusicChanges() {
     const unsigned char track = Music_Track;
-    return track != 0xFF && AreaW1f_MusicCurrent != track;
+    return track != 0xFF && Area_MusicTrack != track;
 }
 
 // 0x90412C |= 0x80 and the sound bank of its low seven bits + 0x2C2 loaded.
@@ -810,7 +810,7 @@ extern "C" void __cdecl GameMode_Start(void) {
         // keeps the one Field_ChangeArea just chose from the area's zone instead
         // of silence. Capcom's rule copies the 0xFF.
         const unsigned char saved = Music_Track;
-        if (!(mode_flow::g_area_track_fallback && saved == 0xFF)) AreaW1f_MusicCurrent = saved;
+        if (!(mode_flow::g_area_track_fallback && saved == 0xFF)) Area_MusicTrack = saved;
     }
     Music_Track = 0xFF;
     Game_Mode = 1;
@@ -859,7 +859,7 @@ extern "C" void __cdecl GameMode_Enter(void) {
     const std::int32_t z = static_cast<std::int32_t>(AreaEntry_PendingZ);
     const std::int32_t x = mode_flow::at::kPendingX;
     Field_ScriptFlags2 = static_cast<std::uint16_t>(Field_ScriptFlags2 & 0xFFF7);
-    mode_flow::g.area_enter(AreaW0b_Place, x, z, flags);
+    mode_flow::g.area_enter(AreaEntry_PendingArea, x, z, flags);
     if (Field_InputFlags & 8) {
         Game_Mode = 8;
         return;
@@ -907,7 +907,7 @@ void ToMenuEnd() {
     Game_Mode = 3;
 }
 void AreaChangeEnd(unsigned char track) {
-    if (track != 0xFF && AreaW1f_MusicCurrent != track) mode_tasks::g.music_stop(0xA);
+    if (track != 0xFF && Area_MusicTrack != track) mode_tasks::g.music_stop(0xA);
     Game_Mode = 1;
 }
 }  // namespace
@@ -963,7 +963,7 @@ void bof3::task_yield::FieldAfterFrame(const unsigned char*) {
     case 5: {   // the area change
         unsigned char track = Music_Track;
         move_script::At(::bof3::Img(Field_ScriptFlags2_addr))[0] |= 0x40;
-        if (track != 0xFF && AreaW1f_MusicCurrent != track) {
+        if (track != 0xFF && Area_MusicTrack != track) {
             mode_tasks::g.music_fade(0x10);
             track = Music_Track;
         }
@@ -1084,26 +1084,26 @@ namespace {
 void MenuCloseAfterFieldWait() {
     if (MusicWordAndSilent()) SH_CALL(Music_FadeIn)(0x10);
     if (MenuLists_CampChosen != 0) {
-        const unsigned char out = AreaW3c_CampFlag;
+        const unsigned char out = ReturnPoint_Away;
         MenuLists_CampChosen = 0;
         if (out == 0 && ((Field_InputFlags & 1) != 0 || Game_AreaNumber == mode_rest::at::kTripAnyArea)) {
             const U x = static_cast<U>(ObjTrio[0].x), z = static_cast<U>(ObjTrio[0].z);
             const unsigned area = Game_AreaNumber;
-            AreaW3c_CampFlag = 1;
-            AreaW2d_ReturnPoint = x;
-            AreaW4d_ReturnZ = z;
-            AreaW4d_ReturnArea = area;
+            ReturnPoint_Away = 1;
+            ReturnPoint_X = x;
+            ReturnPoint_Z = z;
+            ReturnPoint_Area = area;
             const U r = static_cast<U>(SH_CALL(Rand)());
-            AreaW3g_HealByte =
+            ReturnPoint_Facing =
                 static_cast<unsigned char>((move_script::At(::bof3::Img(mode_rest::at::kFacingJitter))[r & 3] + ObjTrio[0].direction) & 0xF);
-            const unsigned place = AreaW0b_Place;
+            const unsigned place = AreaEntry_PendingArea;
             const U px = static_cast<std::uint32_t>(mode_rest::at::kPendingX), pz = AreaEntry_PendingZ;
             SH_CALL(Field_ChangeArea)(place, I(px), I(pz), AreaEntry_PendingFlags);
         } else {
-            AreaW3c_CampFlag = 0;
+            ReturnPoint_Away = 0;
             SH_CALL(Flags_Clear)(move_script::At(::bof3::Img(Cond_Flags_addr) + 0xa0), mode_rest::at::kTripFlag);
-            const unsigned area = AreaW4d_ReturnArea;
-            const U x = AreaW2d_ReturnPoint, z = AreaW4d_ReturnZ;
+            const unsigned area = ReturnPoint_Area;
+            const U x = ReturnPoint_X, z = ReturnPoint_Z;
             SH_CALL(Field_ChangeArea)(area, I(x), I(z), 4);
         }
     } else if (ModeRest_AreaAsked != 0) {
@@ -1426,7 +1426,7 @@ extern "C" void __cdecl GameMode5_Leave(void) {
             // over music_resume's own fade.
             bool resume = false;
             if (track == 0xFF && mode_flow::g_area_track_fallback) {
-                track = AreaW1f_MusicCurrent;
+                track = Area_MusicTrack;
                 // DIV-0092, second amendment (2026-10-11): after an event battle
                 // (Field_StartEventBattle's byte, cleared below) the PlayStation
                 // restarts the area's own song from its table - the owner heard
@@ -1438,7 +1438,7 @@ extern "C" void __cdecl GameMode5_Leave(void) {
                 if (event != 0) {
                     const unsigned char current = track;
                     track = Area_ZoneTrack(Area_ZoneAt(rv::Bytes(ObjTrio)[0x36], rv::Bytes(ObjTrio)[0x3a]));
-                    AreaW1f_MusicCurrent = track;
+                    Area_MusicTrack = track;
                     bof3::Log("DIV-0092    event battle %u over: the zone's track %u from its top (the current byte held %u), no resume",
                               event, track, current);
                 } else {
@@ -1629,7 +1629,7 @@ void Mode8LeaveAfterWait() {
     {
         const U z = ULRest3g(::bof3::Img(rest_3g::at::kReturnZ.v));
         const U x = ULRest3g(::bof3::Img(rest_3g::at::kReturnX.v));
-        const unsigned area = AreaW2c_LastArea;
+        const unsigned area = Area_Previous;
         SH_CALL(Field_ChangeArea)(area, I(x), I(z), 4);
     }
     if (MusicChanges()) SH_CALL(Music_FadeOutStop)(0xA);

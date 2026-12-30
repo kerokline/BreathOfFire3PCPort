@@ -281,7 +281,7 @@ extern "C" void __cdecl Area188_Tail43(void) {
 // Cond_ByteFD 4: Sprite_ObjectsExtra record 0's +0x83 = 0xC; 0x905E68 4 with
 // Cond_ByteFD 1: = 0xE.
 extern "C" void __cdecl Area188_Init(void) {
-    const unsigned char mode = B(::bof3::Img(AreaW1a_EntryZone_addr));
+    const unsigned char mode = B(::bof3::Img(Area_PreviousZone_addr));
     if (mode == 1) {
         if (Cond_ByteFD == 4) B(::bof3::Img(Sprite_ObjectsExtra_addr) + 0x83) = 0xC;
         return;

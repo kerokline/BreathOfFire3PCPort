@@ -3048,7 +3048,7 @@ designed in rather than bolted on.
   **Amended 2026-11-25 (known-defects D284, the owner's report;
   [`scene-touchups-1125.md`](scene-touchups-1125.md) 1): the area's backdrop
   is not drawn over a scene's own sky for the rim's cells alone.** At 4:3
-  area 23's sunset (`EffectKind18_01_Sunset` `0x4FD2E0`,
+  area 23's sunset (`EffectKind18Sub01_Sunset` `0x4FD2E0`,
   `Gfx_DrawSkyGradient`) is the only sky drawn: no cell of Capcom's walk is
   off the map, `MapView_BuildFlags` is 0 and `AreaMap_DrawBackdrop` returns.
   Under the grown ring the rim's cells off the map set bit 0 (measured: 0 at
@@ -11438,7 +11438,7 @@ designed in rather than bolted on.
 - **Amended 2026-10-21: five more sites through `σ`.** The review of PR #85
   found tests the census missed (each at a jump target just past a `ret`):
   the field's ability and equipment slot lists (`SharedList_PickSlot`,
-  `Equip_ChooseSlot`) and the battle's equipment slot list
+  `FieldEquip_PickSlot`) and the battle's equipment slot list
   (`BattleItemCmd_EquipSlotPick`) tested a raw triangle `0x10` before or
   after cancel, so on a West install, where cancel is triangle, the cancel
   button unequipped instead of backing out; `DragonCmd_StoreSource` kept the
@@ -14244,7 +14244,7 @@ designed in rather than bolted on.
   reads RAM.
 - **Original behaviour:** area 135's "marker" is `Sprite_ObjectsExtra[3]`
   (`0x8021EC`). Only the init's zone-4 branch for an entry from zone 1
-  (`AreaW1a_EntryZone` `0x905E68` = 1) places it, by op Bx from
+  (`Area_PreviousZone` `0x905E68` = 1) places it, by op Bx from
   `Area135_InitOp` (`0x62DA8C`, whose object byte `+0xB` is 3, read
   2026-10-25); the object then stays in `.bss` across the area's reloads,
   the area entry clearing only its byte `+0`, and the init sets `+0` = 1
@@ -15225,7 +15225,7 @@ designed in rather than bolted on.
   0x1B)`, the passage `(0x34, 0x1B)`, the link `(0x33, 0x1B)` and the stored
   exit `(0x33, 0x1A)` to the Urkan map, and the same back. A door or the
   stored exit reached from a plain cell acts on the last place any link
-  armed (`AreaW0b_Place` and the pending cells: the plate looks it up,
+  armed (`AreaEntry_PendingArea` and the pending cells: the plate looks it up,
   confirm and the stored exit change area to it) - the first build's road
   did that, and the plate's unbounded search over a stale place faulted
   (`Sprite_SetAnimationAt`, dump `bof3x.crash-28652-0`). So, under the
@@ -17339,8 +17339,8 @@ designed in rather than bolted on.
 
 - **ID:** DIV-0223
 - **Date:** 2026-11-12
-- **Subsystem:** the master list and the master's talk - `ShopBrowse_Choose`
-  `0x5833E0` (`src/game/shop/shop_browse.cpp`), `Field_ModeTailRun`
+- **Subsystem:** the master list and the master's talk - `MasterList_Choose`
+  `0x5833E0` (`src/game/shop/master_list.cpp`), `Field_ModeTailRun`
   `0x56D920` and `FieldIdle_Tick` (ours), `FieldTail_LoadBank` `0x56D930`
   (`src/game/field/field_7.cpp`, `field_idle.h`), `MasterScreen_State6Leave`
   `0x5876F0` (`src/game/menu/master_quit.cpp`), the choice commit's table
@@ -19277,7 +19277,7 @@ designed in rather than bolted on.
   `CommuSim_Population` `0x4555D0`, `_Mood` `0x455700`, `_LevelLit`
   `0x4557A0`, `_LevelDark` `0x455870`, `_TickKind5` `0x455950`, `_TickKind9`
   `0x455AA0`, `_TickKindD` `0x455BE0`, `_TickKindB` `0x455DF0` and
-  `CommuPose_Kind8` `0x4568A0` (`src/game/community/commu_sim.cpp`),
+  `CommuTalk_Kind8` `0x4568A0` (`src/game/community/commu_sim.cpp`),
   `CommuTail_TimedGift` `0x456E80` (`commu_tail.cpp`), and
   `Field_AfterBattleTally` (`src/game/field/field_6.cpp`), all ours; the
   switch in `src/game/core/cheats.cpp`; the launcher's Cheats sub-tab, Faerie village;
@@ -19334,7 +19334,7 @@ designed in rather than bolted on.
   this is a switch of our own, for any install, and needs no mod.
 - **Also in the PSX version?** No. The simulation's twin is COMMU00 section
   0 (not edited by the hack; `romhack-mods.md` 9).
-- **Verification:** 2026-11-21, headless (`BOF3X_SELFTEST_ONLY=1`, a clean copy of the four launcher files under `C:\Users\kerok\bof3x-runs\fs1121`, the 32-bit build of the branch `cheats/faerie-speed` off `main` `03c1b330`). Unset, `BOF3X_SHADOW='*'` exits 0 with every fuzz group at 0 mismatches (`rest_4a` 188,000 rounds, `rest_4b` 360,000, `field_e2` 306,000 among them): at 1 every read is the original's. `BOF3X_FAERIE=10 BOF3X_SHADOW=rest_4a` logs `DIV-0243 the faerie village counts each battle 10 times` and differs in 14,507 rounds; `BOF3X_FAERIE=0` in 16,305; the log names the first twelve of a run, all village steps of the catalog (`CommuSim_Population`, `_Mood`, `_LevelLit`, `_TickKind9`, `_TickKindD`, `CommuPose_Kind8`), and no count by function was taken. `rest_4b` at 10 differs in 4,081 rounds, the twelve named all `CommuTail_TimedGift`; `field_e2` at 10 in 329 and at 0 in 478, the twelve named all `Field_AfterBattleTally`. `BOF3X_FAERIE=11` logs the cap and runs as 10; `BOF3X_FAERIE=x` is `FATAL: BOF3X_FAERIE must be 0..10`; `BOF3X_FAERIE=3 BOF3X_ORIGINAL=CommuSim_Mood` is `FATAL: BOF3X_FAERIE needs CommuSim_Mood ours, and it is disabled`. The launcher's host suite: 4,419 checks, 0 failures (`cheat.faerie` set, saved and read back). Page 3 captured with no screen (`--capture`, `--page game --sub 2 --sheet 2`): the group, the slider at 1 and its sentence draw. `ledger_check.py`, `ledger_registry.py --check`, `ledger_switches.py --check`, `reloc_census.py --check` and `data_census.py --strict` pass. **Not played:** nobody has visited the village with the slider off 1; the fuzz shows that the reads differ, not that the village grows as meant.
+- **Verification:** 2026-11-21, headless (`BOF3X_SELFTEST_ONLY=1`, a clean copy of the four launcher files under `C:\Users\kerok\bof3x-runs\fs1121`, the 32-bit build of the branch `cheats/faerie-speed` off `main` `03c1b330`). Unset, `BOF3X_SHADOW='*'` exits 0 with every fuzz group at 0 mismatches (`rest_4a` 188,000 rounds, `rest_4b` 360,000, `field_e2` 306,000 among them): at 1 every read is the original's. `BOF3X_FAERIE=10 BOF3X_SHADOW=rest_4a` logs `DIV-0243 the faerie village counts each battle 10 times` and differs in 14,507 rounds; `BOF3X_FAERIE=0` in 16,305; the log names the first twelve of a run, all village steps of the catalog (`CommuSim_Population`, `_Mood`, `_LevelLit`, `_TickKind9`, `_TickKindD`, `CommuTalk_Kind8`), and no count by function was taken. `rest_4b` at 10 differs in 4,081 rounds, the twelve named all `CommuTail_TimedGift`; `field_e2` at 10 in 329 and at 0 in 478, the twelve named all `Field_AfterBattleTally`. `BOF3X_FAERIE=11` logs the cap and runs as 10; `BOF3X_FAERIE=x` is `FATAL: BOF3X_FAERIE must be 0..10`; `BOF3X_FAERIE=3 BOF3X_ORIGINAL=CommuSim_Mood` is `FATAL: BOF3X_FAERIE needs CommuSim_Mood ours, and it is disabled`. The launcher's host suite: 4,419 checks, 0 failures (`cheat.faerie` set, saved and read back). Page 3 captured with no screen (`--capture`, `--page game --sub 2 --sheet 2`): the group, the slider at 1 and its sentence draw. `ledger_check.py`, `ledger_registry.py --check`, `ledger_switches.py --check`, `reloc_census.py --check` and `data_census.py --strict` pass. **Not played:** nobody has visited the village with the slider off 1; the fuzz shows that the reads differ, not that the village grows as meant.
 - **Reversible?** Yes: the slider at 1, `BOF3X_FAERIE` unset. What the
   village gained with it above 1 stays in the save; the stamps are real
   battle counts, so a save made with the slider at any value loads in the
@@ -19541,7 +19541,7 @@ designed in rather than bolted on.
   ours holds (DIV-0121).
 - **New behaviour:** every save - a save point's, F12's, a quicksave's save
   half - writes in those `0x200` bytes a tag (`BOF3XTL`, a version, the
-  records' length and FNV-1a) and the came-from place: `AreaW2c_LastArea`
+  records' length and FNV-1a) and the came-from place: `Area_Previous`
   `0x802290` and the dwords `0x7E091C`, `0x7E0920`. A load of a tagged save
   whose area is not `0xFFFF` puts the three words back at the first frame
   point after the loaded game has entered its area (`Game_Mode` past 1), when

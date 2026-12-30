@@ -133,7 +133,7 @@ const ah::Clone kClones82[] = {
 };
 enum : unsigned { k82Skip, k82Margin, k82Skip456, k82Message };
 const ah::Clone kClones84[] = {
-    {"Area84_SetFlag31At5", 0x40F6E0, 0x3E, kCalls40F6E0, AH_N(kCalls40F6E0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Area84_SetFlag31At5), 0x0, false, ah::Shape::kHandler},
+    {"Area84_FlagIfLeaderMomo", 0x40F6E0, 0x3E, kCalls40F6E0, AH_N(kCalls40F6E0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Area84_FlagIfLeaderMomo), 0x0, false, ah::Shape::kHandler},
 };
 #undef AH_N
 

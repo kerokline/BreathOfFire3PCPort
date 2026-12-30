@@ -132,9 +132,9 @@ extern "C" void __cdecl Area98_TailChangeArea62(void) {
     const std::int32_t x = Long(Mem(::bof3::Img(ObjTrio_addr) + 0x34));
     const std::int32_t z = Long(Mem(::bof3::Img(ObjTrio_addr) + 0x38));
     const unsigned short area = Game_AreaNumber;
-    SetLong(Mem(::bof3::Img(AreaW2d_ReturnPoint_addr)), x);
-    SetLong(Mem(::bof3::Img(AreaW2d_ReturnPoint_addr) + 4), z);
-    SetWord(Mem(::bof3::Img(AreaW2d_ReturnPoint_addr) + 8), area);
+    SetLong(Mem(::bof3::Img(ReturnPoint_X_addr)), x);
+    SetLong(Mem(::bof3::Img(ReturnPoint_X_addr) + 4), z);
+    SetWord(Mem(::bof3::Img(ReturnPoint_X_addr) + 8), area);
     AH_CALL(Field_ChangeArea)(0x62, 0x380000, 0x2C0000, 1);
     Disarm();
 }

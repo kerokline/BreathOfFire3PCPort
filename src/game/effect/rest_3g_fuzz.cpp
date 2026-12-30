@@ -110,7 +110,7 @@ constexpr U kAll = 0xFFFFFFFFu;
 constexpr U kScr = sh::ArgAt(0, sh::Arg::kScratch) | sh::ArgAt(1, sh::Arg::kScratch) | sh::ArgAt(2, sh::Arg::kScratch);
 // Answers: Screen_TriangleWinding's eax (the callers test ax; the whole is
 // _ftol's low dword), Quake_VertexLift's ax, Area109_SwitchPattern's eax
-// (EffectKind18_09_Pattern compares it whole), Area109_SwitchHook's al
+// (EffectKind18Sub09_Pattern compares it whole), Area109_SwitchHook's al
 // (Area_CellHook movsx's it), EffectKind0F_CharCount's eax (whole, compared).
 // {name, base, size, calls, imms, tables, ours, ret_mask, calm, shape, pointers, state_span, sub_span, kind}
 const sh::Clone kAll31[] = {
@@ -269,9 +269,9 @@ const sh::Region kRegions[] = {
     {Battle_Enemies_addr, at::kEnemyStride * at::kEnemyCount}, // the eight enemy records
     {Encounter_Rows_addr, 0x48},      // Encounter_Rows (8 rows of 9)
     {0x695990, 0x2A4},                      // Quake's .bss: the facing, the lift tables, the block's corner (magic_s23's region)
-    {AreaW1f_MusicCurrent_addr, 4},         // the byte compared with Music_Track
+    {Area_MusicTrack_addr, 4},         // the byte compared with Music_Track
     {MoveScript_TintRecords_addr + 0x21c, 8}, // mode 8's return x, z (after Draw_PassFlags)
-    {AreaW2c_LastArea_addr, 0xA90},         // mode 8's return area word and DrawLayers 0x8022A0..0x802D20
+    {Area_Previous_addr, 0xA90},         // mode 8's return area word and DrawLayers 0x8022A0..0x802D20
     {Camera_AnglesDrawn_addr, 8},           // Camera_AnglesDrawn
     {0x7E0688, 4},                          // MapView_Origin
     {0x9039D4, 4},                          // DrawItemPool_Top
@@ -323,7 +323,7 @@ void Seed(unsigned k) {
         if (sh::Often()) Transition_Busy = 0;
         const U t = PickOf(0xFF, 3, sh::Next());
         Mem(Music_Track_addr)[0] = static_cast<unsigned char>(t);
-        Mem(AreaW1f_MusicCurrent_addr)[0] = static_cast<unsigned char>(sh::Half() ? t : sh::Next());
+        Mem(Area_MusicTrack_addr)[0] = static_cast<unsigned char>(sh::Half() ? t : sh::Next());
         break;
     }
     case kMode9Enter:
@@ -408,7 +408,7 @@ void Disturb(U h) {
         if (sh::InRegions(s, 0x80)) rv::As<records::EffectObject>(s)->screen_x = (v & 1) ? 0x149u : v >> 1;
         break;
     case 2: Mem(::bof3::Img(at::kCounter.v))[0] = static_cast<unsigned char>((v & 1) ? 0xB : v >> 1); break;
-    case 3: Mem(Music_Track_addr)[0] = static_cast<unsigned char>((v & 1) ? Mem(AreaW1f_MusicCurrent_addr)[0] : v >> 1); break;
+    case 3: Mem(Music_Track_addr)[0] = static_cast<unsigned char>((v & 1) ? Mem(Area_MusicTrack_addr)[0] : v >> 1); break;
     case 4: MapView_Redraw = static_cast<unsigned char>(v % 4); break;
     case 5: SetWord(Mem((v & 1) ? Camera_Angles_addr : Cond_AngleFB_addr), (v & 2) ? ((v & 1) ? 0xFD56u : 0x200u) : v >> 2); break;
     case 6: SetLong(Mem((v & 1) ? at::kRows_addr : at::kColumns_addr), static_cast<std::int32_t>((v >> 1) % 6)); break; // a walk cut short

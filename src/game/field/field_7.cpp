@@ -371,7 +371,7 @@ extern "C" std::uint32_t __cdecl Field_CellTriggerAt(unsigned char* table, unsig
 // original 0x56D8B0: a tail jump through the two-entry table 0x662CD0 on the
 // s8 at 0x9039F2 (PSX 0x801A8BF8 on 0x801448E6): 0 is the set-up 0x56D8C0,
 // which sets it to 1; 1 is Field_ModeTailRun. Unchecked.
-extern "C" void __cdecl Field_ModeTail(void) { Entry(::bof3::Img(kTailTable), SaveMenu_NewGameByte)(); }
+extern "C" void __cdecl Field_ModeTail(void) { Entry(::bof3::Img(kTailTable), Field_TailPhase)(); }
 
 // original 0x56D8C0: state 0 of the dispatcher 0x56D8B0 (PSX 0x801A8C34):
 // its state byte to 1 so the next frame runs entry 1 (0x56D920), the six
@@ -1279,7 +1279,7 @@ extern "C" void __cdecl FieldTail_HealAndMenu(void) {
         return;
     case 5:
         BattleE1_Mode = 0;
-        ScenaSc1_ShopByteB = 0;
+        ShopStates_ShopNumber = 0;
         ModeStates_ShopObject = 0xFE;
         BFieldE2(::bof3::Img(field_e2::at::kFieldEC2)) = 1;
         Game_Mode = 7;
@@ -1308,7 +1308,7 @@ extern "C" void __cdecl FieldTail_HealAndMenu(void) {
         BattleE1_Mode = 0;
         ModeStates_ShopObject = 0xFE;
         BFieldE2(::bof3::Img(field_e2::at::kFieldEC2)) = 1;
-        ScenaSc1_ShopByteB = 0;
+        ShopStates_ShopNumber = 0;
         Game_Mode = 7;
         TailStep(6);
         return;
@@ -1427,9 +1427,9 @@ extern "C" void __cdecl FieldTail_StoryWarp(void) {
             area += 0xFFFF;
             if (static_cast<std::int32_t>(flag) < 0xF6) break;
         }
-        AreaW2d_ReturnPoint = static_cast<U>(ObjTrio[0].x);
-        AreaW4d_ReturnZ = static_cast<U>(ObjTrio[0].z);
-        AreaW4d_ReturnArea = Game_AreaNumber;
+        ReturnPoint_X = static_cast<U>(ObjTrio[0].x);
+        ReturnPoint_Z = static_cast<U>(ObjTrio[0].z);
+        ReturnPoint_Area = Game_AreaNumber;
         SH_CALL(Field_ChangeArea)(area, 0x430000, 0x160000, 4);
         BFieldE2(::bof3::Img(field_e2::at::kScriptFlags2)) = static_cast<unsigned char>(BFieldE2(::bof3::Img(field_e2::at::kScriptFlags2)) | 0x40);
         SH_CALL(ScriptFlags_Clear40)();
@@ -1490,9 +1490,9 @@ extern "C" unsigned char __cdecl Area_ReturnGate(std::int32_t x, std::int32_t z)
     if (event_ops::g.byte_at(Whole(static_cast<std::uint32_t>(x)), static_cast<short>(row)) != 0xA1) return 0;
     if (z < 0x108000) return 0;
     if (!event_ops::g.flags_test(event_ops::At(::bof3::Img(Cond_Flags_addr) + 0xa0), 0x77)) return 0;
-    event_ops::At(::bof3::Img(AreaW2d_ReturnPoint_addr))[0xA] = 0;
+    event_ops::At(::bof3::Img(ReturnPoint_X_addr))[0xA] = 0;
     event_ops::g.flags_clear(event_ops::At(::bof3::Img(Cond_Flags_addr) + 0xa0), 0x77);
-    const unsigned char* const back = event_ops::At(::bof3::Img(AreaW2d_ReturnPoint_addr));
+    const unsigned char* const back = event_ops::At(::bof3::Img(ReturnPoint_X_addr));
     event_ops::g.change_area(event_ops::Word(back + 8), event_ops::Long(back), event_ops::Long(back + 4), 4);
     return 1;
 }

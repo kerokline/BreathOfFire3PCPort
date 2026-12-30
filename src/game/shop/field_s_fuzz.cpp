@@ -159,8 +159,8 @@ const sh::Clone kAll[] = {
     {"PartyForm_DrawReserve", Wrapper(&FsReserveTheirs), 6, nullptr, 0, nullptr, 0, nullptr, 0, FS_FN(PartyForm_DrawReserve), 0, false, kC},   // this file's copy
     {"PartyForm_Swap", 0x581590, 0x18F, kCalls581590, SH_N(kCalls581590), nullptr, 0, nullptr, 0, FS_FN(PartyForm_Swap), 0xFF, false, kC},
     {"PartyForm_Draw", 0x581720, 0x18F, kCalls581720, SH_N(kCalls581720), nullptr, 0, nullptr, 0, FS_FN(PartyForm_Draw), 0, false, kC},
-    {"ShopBrowse_InitWindows", 0x5836E0, 0x90, nullptr, 0, nullptr, 0, nullptr, 0, FS_FN(ShopBrowse_InitWindows), 0, false, kC},
-    {"ShopBrowse_OpenDetail", 0x583770, 0x65, nullptr, 0, nullptr, 0, nullptr, 0, FS_FN(ShopBrowse_OpenDetail), 0, false, kC},
+    {"MasterList_InitWindows", 0x5836E0, 0x90, nullptr, 0, nullptr, 0, nullptr, 0, FS_FN(MasterList_InitWindows), 0, false, kC},
+    {"MasterList_OpenDetail", 0x583770, 0x65, nullptr, 0, nullptr, 0, nullptr, 0, FS_FN(MasterList_OpenDetail), 0, false, kC},
     FS_ROW(ShopResist_Open, 0x5837F0, 0x82, kCalls5837F0),
     FS_ROW(ShopResist_PickMember, 0x583880, 0x196, kCalls583880),
     FS_ROW(ShopResist_PickBit, 0x583A20, 0x1BA, kCalls583A20),
@@ -192,8 +192,8 @@ const sh::Clone kAll[] = {
     {"SharedList_SortCostDown", 0x585840, 0x76, kCalls585840, SH_N(kCalls585840), nullptr, 0, nullptr, 0, FS_FN(SharedList_SortCostDown), 0, false, kC},
     {"SharedList_SortCostUp", 0x5858C0, 0x76, kCalls5858C0, SH_N(kCalls5858C0), nullptr, 0, nullptr, 0, FS_FN(SharedList_SortCostUp), 0, false, kC},
     {"SharedList_DrawItemCount", 0x585940, 0xB9, kCalls585940, SH_N(kCalls585940), nullptr, 0, nullptr, 0, FS_FN(SharedList_DrawItemCount), 0, false, kC},
-    {"Equip_ChooseSlot", 0x58C7A0, 0x338, kCalls58C7A0, SH_N(kCalls58C7A0), nullptr, 0, kTables58C7A0, SH_N(kTables58C7A0), FS_FN(Equip_ChooseSlot), 0, false, kM},
-    FS_ROW(Equip_ChooseItem, 0x58CAE0, 0x251, kCalls58CAE0),
+    {"FieldEquip_PickSlot", 0x58C7A0, 0x338, kCalls58C7A0, SH_N(kCalls58C7A0), nullptr, 0, kTables58C7A0, SH_N(kTables58C7A0), FS_FN(FieldEquip_PickSlot), 0, false, kM},
+    FS_ROW(FieldEquip_PickItem, 0x58CAE0, 0x251, kCalls58CAE0),
 };
 #undef FS_ROW
 #undef FS_BARE
@@ -255,7 +255,7 @@ void Move(std::uint32_t h) {
         B(CharacterRecords_addr + (v % 8) * at::kRecordStride + kOffsets[w % 3]) = static_cast<unsigned char>(h >> 24);
         break;
     }
-    case 21: B(AreaW3c_CampFlag_addr) = static_cast<unsigned char>(v & 1); break;
+    case 21: B(ReturnPoint_Away_addr) = static_cast<unsigned char>(v & 1); break;
     case 22: Field_StatusBits = static_cast<unsigned char>(Field_StatusBits ^ 0x40); break;
     case 23: Field_MemberCount = static_cast<unsigned char>(v % 4); break;
     case 24: {
@@ -509,7 +509,7 @@ void Seed(unsigned k) {
     SeedMenu();
     SeedWindows();
     SeedArea();
-    B(AreaW3c_CampFlag_addr) = static_cast<unsigned char>(PickOf(0, 0, 1, sh::Next()));
+    B(ReturnPoint_Away_addr) = static_cast<unsigned char>(PickOf(0, 0, 1, sh::Next()));
     if (sh::Half()) Field_StatusBits = static_cast<unsigned char>(Field_StatusBits ^ 0x40);
     if (sh::Half()) SetW(Transition_Busy_addr, 0);
     // the chapter compared with 0xE (Rest_*), the row pointer with it
@@ -526,8 +526,8 @@ void Seed(unsigned k) {
     if (Is(k, "SharedList_MoveStep")) B(FieldS_Step_addr) = static_cast<unsigned char>(sh::Next() % 5);
     // ShopResist_Grant writes the record of the cursor's member: kept to the three
     if (Is(k, "ShopResist_Grant")) B(BattleActorCopies_ItemActor_addr) = static_cast<unsigned char>(sh::Next() % 3);
-    // Equip_ChooseSlot writes the slot byte of the record its member names
-    if (Is(k, "Equip_ChooseSlot"))
+    // FieldEquip_PickSlot writes the slot byte of the record its member names
+    if (Is(k, "FieldEquip_PickSlot"))
         for (unsigned i = 0; i < 3; ++i) B(Cond_Flags_addr + 0xd2 + i) = SafeId();
     if (Is(k, "PartyForm_Reload") && sh::Half()) {
         B(Cond_Flags_addr + 0xd2) = 2;

@@ -389,8 +389,8 @@ At 21:9 the band is the whole ring past 7.5 columns, so "depends" means
 | 43 | Checkpoint | (68, 11) | texture 2 | picture | switch (FB on / FC off) | FB `Area43_Trigger58` | picture only |
 | 43 | Checkpoint | (68, 11) | byte 2 | logic | story flag 0x7f clear | FB `Area43_Trigger58` | never (party at or beside the cell; inferred) |
 | 49 | Research Plant | (11, 84) | texture 2 | picture | switch (FB on / FC off) | FB `Scena09_Run4` | picture only |
-| 84 | unnamed | (9, 16) | texture 2 | picture | story flag 0x31 set | FB `Area84_SetFlag31At5` | picture only |
-| 84 | unnamed | (9, 16) | byte 2 | logic | story flag 0x31 clear | FB `Area84_SetFlag31At5` | never (party at or beside the cell; inferred) |
+| 84 | unnamed | (9, 16) | texture 2 | picture | story flag 0x31 set | FB `Area84_FlagIfLeaderMomo` | picture only |
+| 84 | unnamed | (9, 16) | byte 2 | logic | story flag 0x31 clear | FB `Area84_FlagIfLeaderMomo` | never (party at or beside the cell; inferred) |
 | 86 | Container Ship | (12, 9) | texture 2 | picture | switch (FB on / FC off) | FB `Scena13_Run4` | picture only |
 | 100 | Relay Point B | (74, 30) | texture 2 | picture | switch (FB on / FC off) | FB `Area100_Trigger16` | picture only |
 | 100 | Relay Point B | (74, 47) | texture 2 | picture | story flag 0x40 set | FB `Area100_Trigger13`, FB `Area100_SpawnEffect9B`, FB `Area100_SpawnEffectB7` | picture only |
@@ -403,15 +403,15 @@ At 21:9 the band is the whole ring past 7.5 columns, so "depends" means
 | 103 | unnamed | (66, 30) | height 16 | logic | switch (FB on / FC off) | FB `EffectKind18Sub17_Settle14` | depends on where the party stands |
 | 103 | unnamed | (66, 31) | height 16 | logic | switch (FB on / FC off) | FB `EffectKind18Sub17_Settle14` | depends on where the party stands |
 | 106 | unnamed | (19, 37) | texture 6 | picture | story flag 0x50 clear | FB `EffectKind18Sub41_Hold` | picture only |
-| 108 | unnamed | (1, 11) | texture 2 | picture | story flag 0x30 set | FB `Area108_FlagIfEffectState5` | picture only |
-| 108 | unnamed | (1, 11) | byte 2 | logic | story flag 0x30 clear | FB `Area108_FlagIfEffectState5` | never (party at or beside the cell; inferred) |
+| 108 | unnamed | (1, 11) | texture 2 | picture | story flag 0x30 set | FB `Area108_FlagIfLeaderMomo` | picture only |
+| 108 | unnamed | (1, 11) | byte 2 | logic | story flag 0x30 clear | FB `Area108_FlagIfLeaderMomo` | never (party at or beside the cell; inferred) |
 | 108 | unnamed | (32, 47) | texture 11 | picture | story flag 0x1d set | FB `Area108_TailPlace` | picture only |
 | 111 | Steel Tower | (10, 8) | texture 2 | picture | switch (FB on / FC off) | FB `Scena13_Run5` | picture only |
 | 111 | Steel Tower | (9, 15) | texture 2 | picture | switch (FB on / FC off) | FB `EffectKind18Sub3C_Rise` | picture only |
 | 111 | Steel Tower | (17, 173) | texture 4 | picture | story flag 0x28 set | FB `Area111_TailGate` | picture only |
 | 111 | Steel Tower | (17, 183) | item 4 | picture | always c = 0 (0x40) | FB `Area111_TailGate` | picture only |
-| 127 | unnamed | (78, 51) | texture 3 | picture | story flag 0x32 set | FB `Area127_ClearActive80` | picture only |
-| 127 | unnamed | (78, 51) | byte 2 | logic | story flag 0x32 clear | FB `Area127_ClearActive80` | never (party at or beside the cell; inferred) |
+| 127 | unnamed | (78, 51) | texture 3 | picture | story flag 0x32 set | FB `Area127_FlagIfLeaderMomo` | picture only |
+| 127 | unnamed | (78, 51) | byte 2 | logic | story flag 0x32 clear | FB `Area127_FlagIfLeaderMomo` | never (party at or beside the cell; inferred) |
 | 132 | unnamed | (83, 27) | texture 90 | picture | switch (FB on / FC off) | FB `Scena11_Scene8` | picture only |
 | 135 | unnamed | (39, 47) | byte 4 | logic | story flag 0x2a clear | FB `EffectKind18Sub20_Lower`, FB `EffectKind18Sub20_WaitClear` | depends on where the party stands |
 | 139 | unnamed | (4, 13) | texture 2 | picture | story flag 0x4d set | FB `Area139_FlagIfLeader89Is5` | picture only |

@@ -27238,3 +27238,4 @@ pc	name	kind	unit	old_path	old_first	old_def	old_last	new_path	base
 		file		src/game/field/leader_panel.cpp	1	1	3566	src/game/field/fishing_panel.cpp	068553b6
 		file		src/game/magic/steal.cpp	1	1	297	src/game/magic/pilfer.cpp	291413dd
 		file		src/game/magic/skill_steal.cpp	1	1	154	src/game/magic/steal.cpp	291413dd
+		file		src/game/shop/shop_browse.cpp	1	1	345	src/game/shop/master_list.cpp	68c37334

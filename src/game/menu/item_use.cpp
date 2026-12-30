@@ -232,8 +232,8 @@ extern "C" unsigned char __cdecl ItemUse_FaerieTiara(unsigned, unsigned) {
         ModeRest_AreaAsked = count;
         if (flag < 0xF6) break;
     }
-    std::memcpy(At(::bof3::Img(AreaW2d_ReturnPoint_addr)), At(::bof3::Img(ObjTrio_addr) + 0x34), 8);
-    SetWord(At(::bof3::Img(AreaW2d_ReturnPoint_addr) + 8), Game_AreaNumber);
+    std::memcpy(At(::bof3::Img(ReturnPoint_X_addr)), At(::bof3::Img(ObjTrio_addr) + 0x34), 8);
+    SetWord(At(::bof3::Img(ReturnPoint_X_addr) + 8), Game_AreaNumber);
     return 0;
 }
 

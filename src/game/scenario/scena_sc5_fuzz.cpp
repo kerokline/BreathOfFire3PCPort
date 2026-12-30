@@ -317,7 +317,7 @@ const sh::DataTable kTables[] = {{Scena05_States_addr, at::kStateCount}, {Scena0
 // tables the seed writes stand-ins into.
 const sh::Region kRegions[] = {
     {AreaW0b_PartySet_addr, 4},
-    {AreaW1f_MusicCurrent_addr, 1},
+    {Area_MusicTrack_addr, 1},
     {at::kMsgFlags, 4},
     {Field_ActorStates_addr + 0x9f, 1},
     {ScenaSc5_BitsDAF_addr, 1},

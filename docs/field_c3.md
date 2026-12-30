@@ -39,8 +39,8 @@ re-reads both after each call, and ours does the same.
 | Function | Entry | Bytes | Reached from | What (by the code) |
 |---|---|--:|---|---|
 | `Mode11_FieldFrame` | `0x5172C0` | 0x2D | mode 11's steps `0x496790`, `0x4967B0` (jmp), `0x4967C0` (Capcom's) | `Field_MembersFrame`, `AreaMap_Frame`, FE2's `0x536F10`, `Party_ExtraScreens`, `Party_UpdateScreens`, `0x5372E0`, `Effect_RunObjects`, `MoveScript_TintFrame`, tail `Field_DrawFrame` |
-| `Mode8_Step5` | `0x517330` | 0xA | mode 8's step table `0x656AB8[5]` | `0x42D710` (the dispatch on the menu byte `0x929F00`), tail `Field_RunTaskRecords` |
-| `Mode8_Step8` | `0x517340` | 0xA | `0x656AB8[8]` | `0x57DFF0` (the other dispatch on `0x929F00`), tail `Field_RunTaskRecords` |
+| `GameMode9_Frame` | `0x517330` | 0xA | mode 8's step table `0x656AB8[5]` | `0x42D710` (the dispatch on the menu byte `0x929F00`), tail `Field_RunTaskRecords` |
+| `GameMode10_Frame` | `0x517340` | 0xA | `0x656AB8[8]` | `0x57DFF0` (the other dispatch on `0x929F00`), tail `Field_RunTaskRecords` |
 | `MoveCmd_OpE7` | `0x518B20` | 0x19 | `MoveScript_GroupE` (op E7) | `Field_ObjectHandlers[n & 0xFF](Field_ActiveMember)` |
 | `Field_ObjectFleeDirection` | `0x518E20` | 0xA3 | `Field_ObjectFlee` | the leader (`ObjTrio +0x34 / +0x38`) within `s`'s half-widths `object +0x98 / +0x9A` (`|d| >> 16`, signed): `Field_ObjectBestDirection(object, 1)` - 0xFF clears `s[9]` and answers 0xFF, a new direction becomes `s[8]` with `object +0x80` bit 3 - answering `s[8]`; else `Field_ObjectRandomTurn`, `Field_ObjectOpenDirection`'s `al` |
 | `Field_ObjectChaseDirection` | `0x518ED0` | 0xA5 | `Field_ObjectChase` | the same with `farthest` 0 (the differences taken the other way round; the absolute values agree) |
@@ -300,8 +300,8 @@ No equivalent mutant was met.
 |---|---|---|--:|
 | C1 | `Mode11_FieldFrame` | Party_UpdateScreens skipped | 3000 |
 | C2 | `Mode11_FieldFrame` | 0x536F10 skipped | 3000 |
-| C3 | `Mode8_Step5` | 0x57DFF0 called for 0x42D710 | 3000 |
-| C4 | `Mode8_Step8` | Field_RunTaskRecords skipped | 3000 |
+| C3 | `GameMode9_Frame` | 0x57DFF0 called for 0x42D710 | 3000 |
+| C4 | `GameMode10_Frame` | Field_RunTaskRecords skipped | 3000 |
 | C5 | `MoveCmd_OpE7` | Sprite_Current passed for the member | 2252 |
 | C6 | `MoveCmd_OpE7` | the neighbouring handler | 3000 |
 | C7 | `Field_ObjectFleeDirection` | farthest 0 | 558 |
@@ -575,7 +575,7 @@ coordinator rebinds after FE2 merges):
 | `0x536290` | FE2 | `FieldCore_UpIn` |
 | `0x5362D0`, `0x5363C0`, `0x536440` | FE2 | `FieldCore_UpWait5`, `_UpWait6`, `_UpEnd` |
 | `0x534C20` | FE2 | `FieldCore_RecoilBegin` |
-| `0x5372E0`, `0x42D710`, `0x57DFF0` | nobody (the field-standard set, by address) | `Mode11_FieldFrame`, `Mode8_Step5`, `Mode8_Step8` |
+| `0x5372E0`, `0x42D710`, `0x57DFF0` | nobody (the field-standard set, by address) | `Mode11_FieldFrame`, `GameMode9_Frame`, `GameMode10_Frame` |
 
 These are RT's `--edges` twelve (FH's 7.6 table) and the three unowned.
 
@@ -584,7 +584,7 @@ These are RT's `--edges` twelve (FH's 7.6 table) and the three unowned.
 | Function | Callers |
 |---|---|
 | `Mode11_FieldFrame` | Capcom's mode-11 steps `0x496790`, `0x4967C0` (call), `0x4967B0` (jmp) - in no group |
-| `Mode8_Step5`, `Mode8_Step8` | mode 8's step table `0x656AB8`, read by Capcom's `0x496430` |
+| `GameMode9_Frame`, `GameMode10_Frame` | mode 8's step table `0x656AB8`, read by Capcom's `0x496430` |
 | `MoveCmd_OpE7` | ours: `MoveScript_GroupE` (`move_groups.cpp`), by name |
 | `Field_ObjectFleeDirection`, `_ChaseDirection`, `_BestDirection` | ours: `Field_ObjectFlee`, `Field_ObjectChase` (`object_kinds.cpp`), by name |
 | the four fade cases | `Field_ObjectFadeOutSteps` / `Field_ObjectFadeInSteps`, read only by the original hosts |

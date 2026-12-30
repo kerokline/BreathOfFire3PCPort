@@ -667,7 +667,7 @@ void Seed(unsigned k) {
         B(FieldE2_BiasA_addr) = static_cast<unsigned char>(sh::Next() % 0x40);
         B(FieldE2_BiasB_addr) = static_cast<unsigned char>(sh::Next() % 0x40);
         B(AreaW1c_Byte9045FB_addr) = static_cast<unsigned char>(PickOf(0x1D, 0x1E, 0x1F, 0, sh::Next() % 0x20));
-        SetL(Rest4a_ClockA_addr, PickOf(0, 4, 5, 0x13, 0x14, 0x27, 0x3B, sh::Next() % 0x40, sh::Next()));
+        SetL(Commu_ClearBuildBattles_addr, PickOf(0, 4, 5, 0x13, 0x14, 0x27, 0x3B, sh::Next() % 0x40, sh::Next()));
         // story flags 0xF5..0xFF: set below a first clear one (or all set)
         const U first = 0xF6 + sh::Next() % 11;
         for (U f = 0xF5; f <= 0xFF; ++f) {

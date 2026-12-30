@@ -52,11 +52,11 @@ call, as the original does (the disturbance moves it).
 
 ### 1.1 Sub-kind 1
 
-- `EffectKind18_01_Sunset` `0x4FD2E0`: the table above. The step compare is
+- `EffectKind18Sub01_Sunset` `0x4FD2E0`: the table above. The step compare is
   signed (`cmp cx, 0xBF; jge`); the blue `0xFF - 2c` floored at 0 (`setle` /
   `dec` / `and`).
 
-### 1.2 Sub-kind 4 (`EffectKind18_04_States` `0x65DAE8`, 4)
+### 1.2 Sub-kind 4 (`EffectKind18Sub04_States` `0x65DAE8`, 4)
 
 - `_Run` `0x4FD470`: `jmp [0x65DAE8 + +2 * 4]`.
 - `_Start` `0x4FD490`: `Flags_Test(Cond_Flags row 2, 0x17)`: set - `+2` 3 and a
@@ -73,7 +73,7 @@ call, as the original does (the disturbance moves it).
   a POLY_FT4 of `(0, 0x80, -0x17E)`, `(0, 0, -0x17E)`, `(0, 0x80, 0)`,
   `(0, 0, 0)`; popped; `Prim_SetTexture(texture, prim, 1)`.
 
-### 1.3 Sub-kind 5 (`EffectKind18_05_States` `0x65DB04`, 5)
+### 1.3 Sub-kind 5 (`EffectKind18Sub05_States` `0x65DB04`, 5)
 
 "On" is `(((+0x3A sar 4) & (dword 0x904030 sar 4)) ^ +0x3A) & 0xF == 0`, the
 word `+0x3A` signed. Row a is `0x65DAF8[+0x36]`, row b `0x65DAFD[+0x36]`
@@ -94,7 +94,7 @@ word `+0x3A` signed. Row a is `0x65DAF8[+0x36]`, row b `0x65DAFD[+0x36]`
   `Gfx_ClutStrip + ((from_row << 4) + from_slot) << 5` to the same of the
   destination, first word first; `Gfx_ClutStripDirty` 1.
 
-### 1.4 Sub-kind 0x1A (`EffectKind18_1A_States` `0x65DB28`, 5)
+### 1.4 Sub-kind 0x1A (`EffectKind18Sub1A_States` `0x65DB28`, 5)
 
 `_Start` `0x4FDBE0` (`+0x3E` 0x320, `+2` up), `_WaitOn` `0x4FDC00`
 (`Cond_ByteFE` not 0: up), `_SlideOut` `0x4FDC20` (`+0x38` + 0x2000, `+0x3E`
@@ -104,7 +104,7 @@ tail-jumps to `_Draw` `0x4FDCC0`: a POLY_FT4 about `((+0x34 sar 9) -
 0x4000, (+0x38 sar 9) - 0x4000)` (x -0x40 / +0xC0, the second word -/+
 0x30), the third word `+0x3E` -/+ 0x30.
 
-### 1.5 Sub-kind 0x1F (`EffectKind18_1F_States` `0x65DB3C`, 4)
+### 1.5 Sub-kind 0x1F (`EffectKind18Sub1F_States` `0x65DB3C`, 4)
 
 `_Start` `0x4FDDF0` (`+9` 0; story flag 7 set - `+2` 3; else `(3, 0)` to
 `(3, 3)`, `+2` up), `_Wait` `0x4FDE30` (flag 7: up), `_Brighten` `0x4FDE50`
@@ -112,7 +112,7 @@ tail-jumps to `_Draw` `0x4FDCC0`: a POLY_FT4 about `((+0x34 sar 9) -
 past 5: up), `_Cycle` `0x4FDEB0` (by `+9 & 3`: `(3, 0x65DB4C[i])` to `(3, 3)`,
 `(7, 0x65DB5C[i])` to `(6, 9)`, `(7, + 1)` to `(6, 0xA)`; `+9` up).
 
-### 1.6 Sub-kind 6 (`EffectKind18_06_States` `0x65DB78`, 3)
+### 1.6 Sub-kind 6 (`EffectKind18Sub06_States` `0x65DB78`, 3)
 
 - `_Start` `0x4FDF40`: the word `+0x34` the story flag `0x65DB84[+0x36]`, the
   word `+0x3E` the height `0x65DB88[+0x3A]`; `+2` up; `_SetMap`, `_Draw`.
@@ -133,7 +133,7 @@ past 5: up), `_Cycle` `0x4FDEB0` (by `+9 & 3`: `(3, 0x65DB4C[i])` to `(3, 3)`,
   texture; a POLY_FT4 per part, linked at the cell with dy
   `0x65DB94[byte 0 * 2 + (+0x3E != 0xFE00)]`.
 
-### 1.7 Sub-kind 7 (`EffectKind18_07_States` `0x65DDC4`, 4)
+### 1.7 Sub-kind 7 (`EffectKind18Sub07_States` `0x65DDC4`, 4)
 
 - `_Start` `0x4FE350`: `+0xB` = `+0x36` (the door, k); its flag
   (`Cond_Flags` row `0x65DDB4[k]`, bit `0x65DDB8[k]`) set - `+2` 3, the dword
@@ -149,7 +149,7 @@ past 5: up), `_Cycle` `0x4FDEB0` (by `+9 & 3`: `(3, 0x65DB4C[i])` to `(3, 3)`,
 - `_DrawTop` `0x4FE640`: one POLY_FT4 at x `+0x34 + 0x10`, `+0x38 + 0x80 ..
   0x100`, z -0x160 / -0xE0, texture `0xBD5000F9`.
 
-### 1.8 Sub-kind 8 (`EffectKind18_08_States` `0x65DDD4`, 7)
+### 1.8 Sub-kind 8 (`EffectKind18Sub08_States` `0x65DDD4`, 7)
 
 - `_Start` `0x4FE770`: flag 6 of row 3 set - `+2` 6, `+0x34` -0x2940; else
   `+2` up, `+0x34` -0x2B80; `+0x38` -0x31C0, `+0x3E` -0x80; sub-kind 7's two
@@ -175,12 +175,12 @@ past 5: up), `_Cycle` `0x4FDEB0` (by `+9 & 3`: `(3, 0x65DB4C[i])` to `(3, 3)`,
 
 ### 1.9 Sub-kind 9
 
-- `EffectKind18_09_Pattern` `0x4FEDD0`: `0x4FEE70()` (1..8) not `+2` - `+2`
+- `EffectKind18Sub09_Pattern` `0x4FEDD0`: `0x4FEE70()` (1..8) not `+2` - `+2`
   = `0x4FEE70()` again, `+0x3E` the word `0x65DE62[+2]`, the map's bytes x
   0x42..0x44, z 3..6 = 0x10 (0 at `+0x3E` -0x80); then `Cond_ByteFE =
   0x65DE6F[+2]`.
 
-### 1.10 Sub-kind 0xA (`EffectKind18_0A_States` `0x65DE78`, 5)
+### 1.10 Sub-kind 0xA (`EffectKind18Sub0A_States` `0x65DE78`, 5)
 
 `_Shut` `0x4FEF70` (doors at 0 / 0x800, x `0x858000` / `0x878000`, variants
 0 / 1; `Cond_ByteFE` - up, `+9` 0), `_Swing` `0x4FEFC0` (angles `+9 << 4`,
@@ -213,14 +213,14 @@ against what the states store into `+2`:
 
 | Table | Count | Read by | Ends at |
 |---|--:|---|---|
-| `EffectKind18_04_States` `0x65DAE8` | 4 | `0x4FD470` | bytes at `0x65DAF8` (sub-kind 5's rows) |
-| `EffectKind18_05_States` `0x65DB04` | 5 | `0x4FD7E0` | bytes at `0x65DB18` |
-| `EffectKind18_1A_States` `0x65DB28` | 5 | `0x4FDBC0` | `0x65DB3C`, the next table |
-| `EffectKind18_1F_States` `0x65DB3C` | 4 | `0x4FDDD0` | dwords 9, 0xA, .. at `0x65DB4C` |
-| `EffectKind18_06_States` `0x65DB78` | 3 | `0x4FDF20` | bytes at `0x65DB84` |
-| `EffectKind18_07_States` `0x65DDC4` | 4 | `0x4FE330` | `0x65DDD4`, the next table |
-| `EffectKind18_08_States` `0x65DDD4` | 7 | `0x4FE750` | a null at `0x65DDF0` |
-| `EffectKind18_0A_States` `0x65DE78` | 5 | `0x4FEF50` | bytes at `0x65DE8C` |
+| `EffectKind18Sub04_States` `0x65DAE8` | 4 | `0x4FD470` | bytes at `0x65DAF8` (sub-kind 5's rows) |
+| `EffectKind18Sub05_States` `0x65DB04` | 5 | `0x4FD7E0` | bytes at `0x65DB18` |
+| `EffectKind18Sub1A_States` `0x65DB28` | 5 | `0x4FDBC0` | `0x65DB3C`, the next table |
+| `EffectKind18Sub1F_States` `0x65DB3C` | 4 | `0x4FDDD0` | dwords 9, 0xA, .. at `0x65DB4C` |
+| `EffectKind18Sub06_States` `0x65DB78` | 3 | `0x4FDF20` | bytes at `0x65DB84` |
+| `EffectKind18Sub07_States` `0x65DDC4` | 4 | `0x4FE330` | `0x65DDD4`, the next table |
+| `EffectKind18Sub08_States` `0x65DDD4` | 7 | `0x4FE750` | a null at `0x65DDF0` |
+| `EffectKind18Sub0A_States` `0x65DE78` | 5 | `0x4FEF50` | bytes at `0x65DE8C` |
 
 The brief's hint counted 9, 7, 7, 6, 6, 5, 5 and 4 (`0x65DDD4`, `0x65DB04`,
 `0x65DE78`, `0x65DB28`, `0x65DB78`, `0x65DB3C`, `0x65DDC4`, `0x65DAE8`): the
@@ -300,9 +300,9 @@ cover `_Wait`'s `push ecx` over `Sprite_Current`'s upper bytes and `_Turn`'s
 
 - **Already ours**: `0x4FD350` (`Gfx_DrawSkyGradient`) and `0x4FD3E0`
   (`Gfx_DrawSunsetGlow`), `area_backdrop.cpp` (DIV-0041's sunset): not taken
-  again; `EffectKind18_01_Sunset` calls them by name.
+  again; `EffectKind18Sub01_Sunset` calls them by name.
 - **Added, a table entry the tool counted into its neighbour**: `0x4FD4C0`
-  (`EffectKind18_04_States[1]`; `0x4FD490` tail-jumps to it; its own frame and
+  (`EffectKind18Sub04_States[1]`; `0x4FD490` tail-jumps to it; its own frame and
   `ret`). The tool's `0x4FD490` is `0xDE`; read, it is `0x29` (to the
   `jmp`).
 - **Added, code no list has**: `0x4FD630` (`[3]` of the same table, after
@@ -336,64 +336,64 @@ function's body (anchored on a string unique within it), the module rebuilt,
 the self-test run on that clone alone (`BOF3X_E5A_ONLY`, 2,000 rounds), the
 source restored and rebuilt. Batched - every mutant sits in a different
 function and ours reaches its siblings only through the harness's recorders -
-except `_07_Draw` and `_08_Wait`, whose names are prefixes of others', run in
+except `Sub07_Draw` and `Sub08_Wait`, whose names are prefixes of others', run in
 batches of their own. **55 of 55 refused by a count** (exit 3):
 
 | Function | Mutant | Rounds refused |
 |---|---|--:|
-| `_01_Sunset` | blue 0xFF -> 0xFE at Cond_ByteFE 1 | 398 |
+| `Sub01_Sunset` | blue 0xFF -> 0xFE at Cond_ByteFE 1 | 398 |
 | the eight `_Run` | entry 1 instead of entry 0 | 272..647 |
-| `_04_Start` | `+2` 3 -> 2 | 1,296 |
-| `_04_Shut` | `+0xC` 0 -> 1 | 1,268 |
-| `_04_Swing` | `>= 0x400` -> `> 0x400` | 220 |
-| `_04_Open` | angle 0x400 -> 0x401 | 2,000 |
-| `_04_DrawPanel` | v0.z -0x17E -> -0x17D | 2,000 |
-| `_05_Start` | slot 9 to slot 1 | 89 |
-| `_05_Idle` | `+9` 0 -> 1 | 87 |
-| `_05_FadeIn` | `8 - n / 5` -> `/ 6` | 299 |
-| `_05_Pulse` | `% 6 == 0` -> `== 1` | 1,137 |
-| `_05_FadeOut` | `+2` 1 -> 2 | 467 |
+| `Sub04_Start` | `+2` 3 -> 2 | 1,296 |
+| `Sub04_Shut` | `+0xC` 0 -> 1 | 1,268 |
+| `Sub04_Swing` | `>= 0x400` -> `> 0x400` | 220 |
+| `Sub04_Open` | angle 0x400 -> 0x401 | 2,000 |
+| `Sub04_DrawPanel` | v0.z -0x17E -> -0x17D | 2,000 |
+| `Sub05_Start` | slot 9 to slot 1 | 89 |
+| `Sub05_Idle` | `+9` 0 -> 1 | 87 |
+| `Sub05_FadeIn` | `8 - n / 5` -> `/ 6` | 299 |
+| `Sub05_Pulse` | `% 6 == 0` -> `== 1` | 1,137 |
+| `Sub05_FadeOut` | `+2` 1 -> 2 | 467 |
 | `Gfx_ClutStripCopy16` | dirty 1 -> 2 | 2,000 |
-| `_1A_Start` | 0x320 -> 0x321 | 1,973 |
-| `_1A_WaitOn` / `_WaitOff` | the test inverted | 1,961 / 1,961 |
-| `_1A_SlideOut` | 0x350000 -> 0x34E000 | 132 |
-| `_1A_SlideBack` | `+2` 1 -> 2 | 139 |
-| `_1A_Draw` | link x + 1 | 2,000 |
-| `_1F_Start` | slot 0 -> 1 | 672 |
-| `_1F_Wait` | the test inverted | 2,000 |
-| `_1F_Brighten` | `> 5` -> `> 4` | 137 |
-| `_1F_Cycle` | slot 0xA -> 0xB | 2,000 |
-| `_06_Start` | `+2` + 2 | 1,916 |
-| `_06_Wait` | sound 0x201 -> 0x200 | 1,347 |
-| `_06_Turn` | level + 2 | 188 |
-| `_06_SetMap` | 0x21 -> 0x20 | 1,658 |
-| `_06_Draw` | the dy class inverted | 2,000 |
-| `_07_Start` | `+0x34` + 1 | 2,000 |
-| `_07_Wait` | `+9` 0 -> 1 | 1,328 |
-| `_07_Slide` | `>= 0x20` -> `>= 0x1F` | 150 |
-| `_07_Draw` | dy 1 -> 2 | 2,000 |
-| `_07_DrawTop` | 0x40C0 -> 0x40C1 | 2,000 |
-| `_08_Start` | `+0x38` + 1 | 2,000 |
-| `_08_Wait` | flag 5 -> 4 | 2,000 |
-| `_08_Shake` | `>= 8` -> `>= 7` | 6 |
-| `_08_WaitPush` | + 0x41 | 1,328 |
-| `_08_Topple` | `+0x3E` -0x88 -> -0x87 | 129 |
-| `_08_Crash` | `fsubr` -> `fadd` for the y corner | 1,951 |
-| `_08_DrawFallen` | z -0x88 -> -0x89 | 2,000 |
-| `_08_DrawTilted` | the angle not negated | 2,000 |
+| `Sub1A_Start` | 0x320 -> 0x321 | 1,973 |
+| `Sub1A_WaitOn` / `_WaitOff` | the test inverted | 1,961 / 1,961 |
+| `Sub1A_SlideOut` | 0x350000 -> 0x34E000 | 132 |
+| `Sub1A_SlideBack` | `+2` 1 -> 2 | 139 |
+| `Sub1A_Draw` | link x + 1 | 2,000 |
+| `Sub1F_Start` | slot 0 -> 1 | 672 |
+| `Sub1F_Wait` | the test inverted | 2,000 |
+| `Sub1F_Brighten` | `> 5` -> `> 4` | 137 |
+| `Sub1F_Cycle` | slot 0xA -> 0xB | 2,000 |
+| `Sub06_Start` | `+2` + 2 | 1,916 |
+| `Sub06_Wait` | sound 0x201 -> 0x200 | 1,347 |
+| `Sub06_Turn` | level + 2 | 188 |
+| `Sub06_SetMap` | 0x21 -> 0x20 | 1,658 |
+| `Sub06_Draw` | the dy class inverted | 2,000 |
+| `Sub07_Start` | `+0x34` + 1 | 2,000 |
+| `Sub07_Wait` | `+9` 0 -> 1 | 1,328 |
+| `Sub07_Slide` | `>= 0x20` -> `>= 0x1F` | 150 |
+| `Sub07_Draw` | dy 1 -> 2 | 2,000 |
+| `Sub07_DrawTop` | 0x40C0 -> 0x40C1 | 2,000 |
+| `Sub08_Start` | `+0x38` + 1 | 2,000 |
+| `Sub08_Wait` | flag 5 -> 4 | 2,000 |
+| `Sub08_Shake` | `>= 8` -> `>= 7` | 6 |
+| `Sub08_WaitPush` | + 0x41 | 1,328 |
+| `Sub08_Topple` | `+0x3E` -0x88 -> -0x87 | 129 |
+| `Sub08_Crash` | `fsubr` -> `fadd` for the y corner | 1,951 |
+| `Sub08_DrawFallen` | z -0x88 -> -0x89 | 2,000 |
+| `Sub08_DrawTilted` | the angle not negated | 2,000 |
 | `_09_Pattern` | map byte 0x10 -> 0x11 | 1,011 |
-| `_0A_Shut` | variant 1 -> 0 | 2,000 |
-| `_0A_Swing` | `> 0x30` -> `>= 0x30` | 152 |
-| `_0A_Hold` | `> 4` -> `> 3` | 3 |
-| `_0A_Slide` | 0x858 -> 0x857 | 2,000 |
-| `_0A_Open` | x + 1 | 2,000 |
-| `_0A_DrawDoor` | z * -320 -> * -319 | 2,000 |
-| `_0A_Swing` | `+9` not read again for the second door (case 0) | 88 |
-| `_1F_Brighten` | `+9` not read again for the second copy (case 0) | 84 |
-| `_05_Idle` | the on-test's `+0x3A` read before the two copies (case 3) | 11 |
-| `_05_Pulse` | the on-test's `+0x3A` read before the copies (case 3) | 0; 72 of 40,000 |
+| `Sub0A_Shut` | variant 1 -> 0 | 2,000 |
+| `Sub0A_Swing` | `> 0x30` -> `>= 0x30` | 152 |
+| `Sub0A_Hold` | `> 4` -> `> 3` | 3 |
+| `Sub0A_Slide` | 0x858 -> 0x857 | 2,000 |
+| `Sub0A_Open` | x + 1 | 2,000 |
+| `Sub0A_DrawDoor` | z * -320 -> * -319 | 2,000 |
+| `Sub0A_Swing` | `+9` not read again for the second door (case 0) | 88 |
+| `Sub1F_Brighten` | `+9` not read again for the second copy (case 0) | 84 |
+| `Sub05_Idle` | the on-test's `+0x3A` read before the two copies (case 3) | 11 |
+| `Sub05_Pulse` | the on-test's `+0x3A` read before the copies (case 3) | 0; 72 of 40,000 |
 
-The low counts (`_08_Shake` 6, `_0A_Hold` 3) are single-value boundaries
+The low counts (`Sub08_Shake` 6, `Sub0A_Hold` 3) are single-value boundaries
 (`+9` exactly 7 or 4 after its increment) the seed reaches rarely; each is
 refused.
 
@@ -403,13 +403,13 @@ so its cases 0 (`+9`) and 3 (the word `+0x3A`) never ran; `b9dfe34` draws
 the case through `sh::DisturbCase`. Re-run at `451edeb` with the round's
 script and batches (this checkout's CRLF line ends aside), 2,000 rounds a
 clone: **55 planted, 55 refused by a count**; nine counts moved by a few
-rounds (`_04_Shut` 1,291, `_05_Idle` 90, `_05_Pulse` 1,131, `_05_FadeOut`
-466, `_1A_Start` 1,984, `_1F_Brighten` 138, `_07_Wait` 1,313, `_08_Topple`
-127, `_08_Crash` 1,962), the rest equal. The last four rows are new, one
+rounds (`Sub04_Shut` 1,291, `Sub05_Idle` 90, `Sub05_Pulse` 1,131, `Sub05_FadeOut`
+466, `Sub1A_Start` 1,984, `Sub1F_Brighten` 138, `Sub07_Wait` 1,313, `Sub08_Topple`
+127, `Sub08_Crash` 1,962), the rest equal. The last four rows are new, one
 plant a build, each also run with the group's switch put back to `h % 6`:
-`_0A_Swing` 88 (69 under the old switch), `_1F_Brighten` 84 (66), `_05_Idle`
+`Sub0A_Swing` 88 (69 under the old switch), `Sub1F_Brighten` 84 (66), `Sub05_Idle`
 11 (8) - the harness's own `Sprite_Current` move refuses most of each, the
-formerly dead case adds the rest. `_05_Pulse` was not refused at 2,000 rounds
+formerly dead case adds the rest. `Sub05_Pulse` was not refused at 2,000 rounds
 under either switch: its on-test only decides anything when `(+9 >> 2) % 6`
 is also 0, so a moved word rarely shows; at 40,000 rounds it is refused 72
 times (63 under the old switch). Not equivalent, rare; the fuzz is unchanged.
@@ -417,14 +417,14 @@ times (63 under the old switch). Not equivalent, rare; the fuzz is unchanged.
 **2026-10-05, the round's end (debt 17): a louder copy and a seed.**
 `Gfx_ClutStripCopy16`'s stand-in, while a sub-kind 5 state is fuzzed, moves
 the current record's word `+0x3A` a quarter of the time (from the noise), and
-`_05_Pulse`'s seed puts `+9` at its end test, `(+9 >> 2) % 6 == 0` (0..3,
+`Sub05_Pulse`'s seed puts `+9` at its end test, `(+9 >> 2) % 6 == 0` (0..3,
 0x18..0x1B), half the time. The same script, in this worktree: the group's
 shadow 220,000 rounds (4,000 a function), 0 mismatches; **55 of 55 refused by
-a count** at 2,000 rounds, every count the table's above but `_05_Idle` 102
-(was 90) and `_05_Pulse` 1,483 (was 1,131); the four new ones: `_0A_Swing` 88,
-`_1F_Brighten` 84, `_05_Idle` 93 (was 11), **`_05_Pulse` 45 of 2,000 and 76
+a count** at 2,000 rounds, every count the table's above but `Sub05_Idle` 102
+(was 90) and `Sub05_Pulse` 1,483 (was 1,131); the four new ones: `Sub0A_Swing` 88,
+`Sub1F_Brighten` 84, `Sub05_Idle` 93 (was 11), **`Sub05_Pulse` 45 of 2,000 and 76
 of 4,000 (the committed count; was 0)**. Without the seed (the louder copy
-alone) `_05_Pulse` was 7 and 19.
+alone) `Sub05_Pulse` was 7 and 19.
 
 ## 7. Latent defects (Capcom's, described, not fixed)
 
@@ -439,7 +439,7 @@ alone) `_05_Pulse` was 7 and 19.
   message. In play each byte comes from the same tables or a bounded count
   (`+9` resets at the compare that ends the state), so none is reached.
 - **`Gfx_ClutStripCopy16` is unbounded** (D200): rows and slots past the strip copy
-  outside it. `_05_FadeIn`'s slot `8 - +9 / 5` goes negative past `+9` 44, but
+  outside it. `Sub05_FadeIn`'s slot `8 - +9 / 5` goes negative past `+9` 44, but
   the state resets `+9` past 0x1E. Ours aborts outside the strip.
 - **`_SetMap` writes the height bytes at `AreaMap_Header + 4 *
   AreaMap_HeightBase`** (D211) with no bound on the base word: in play it is the
@@ -468,7 +468,7 @@ No stale read reaches a result: nothing for the ledger.
   `EffectKind18_States` entries 1, 4..10, 26 and 31 (`EffectKind18_Run`,
   ours) - and the eight sub-state tables. **EKH's self-test** row
   `"E5A 0x4FD470"` (`scenario_harness_ekh.cpp`) copies `0x4FD470`
-  (`EffectKind18_04_Run`) with Capcom's on both sides: it runs before
+  (`EffectKind18Sub04_Run`) with Capcom's on both sides: it runs before
   `Effect5A_Inject` patches the entry, so it is unaffected.
 
 ## 9. The live route
@@ -482,12 +482,12 @@ the host lines; the `reach_*_1003` logs only the inject line of
 trace: DIV-0041's detail call trace of area 23's sunset (the nue recipe) found
 `0x4FD350` and `0x4FD3E0` drawing it, and their only caller is `0x4FD2E0` -
 so sub-kind 1 ran on that recipe. A frame-hash A/B on that recipe would
-cover `EffectKind18_01_Sunset`.
+cover `EffectKind18Sub01_Sunset`.
 
 ## 10. The rebinding
 
 - Rebound (comments; the values unchanged): `area_backdrop.cpp`'s two notes
-  naming "0x4FD2E0, Capcom's" now name `EffectKind18_01_Sunset`.
+  naming "0x4FD2E0, Capcom's" now name `EffectKind18Sub01_Sunset`.
 - Left raw: `scenario_harness.cpp`'s `kEffectRuns` bound `0x4FD2E0` (a band
   edge, not a reference) and its comment in `scenario_harness.h`;
   **`scenario_harness_ekh.cpp`'s row `"E5A 0x4FD470"`** and the

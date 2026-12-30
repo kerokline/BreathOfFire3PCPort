@@ -70,7 +70,7 @@ source:
 
 - **An encounter field's edge** (`Field_LeaderStepLands`, ours in
   `src/game/field/field_4.cpp`): with `Field_InputFlags` bit 1, a step whose
-  cell is the map's edge calls `Field_ChangeArea(AreaW2c_LastArea,
+  cell is the map's edge calls `Field_ChangeArea(Area_Previous,
   [0x7E091C], [0x7E0920], 4)` and ends the walk. DIV-0121 holds there when the
   word is `0xFFFF`.
 - **A mode-8 area's leave** (`GameMode8_Leave` `0x4964E0`, ours in
@@ -88,11 +88,11 @@ there. So the three words are what a return needs **by the read**; that the
 walk out lands where it should is section 5's measurement.
 
 `Area_Enter` (`0x594E60`, ours in `src/game/menu/item_trade.cpp`) writes the
-three words on every entry: `AreaW2c_LastArea` the area number before the
+three words on every entry: `Area_Previous` the area number before the
 entry (`Game_AreaNumber`, which `GameMode_Start` has made `0xFFFF` for a
 loaded game), the two dwords the leader's `Field_Kind2X` / `Field_Kind2Z` at
 that moment. It runs in `GameMode_Enter` (mode 1), not `GameMode_Start` (mode
-0). Other readers of `AreaW2c_LastArea`: fifteen operands in Capcom's code, an
+0). Other readers of `Area_Previous`: fifteen operands in Capcom's code, an
 area's init or handler comparing it with an area number (`symbols.toml`'s
 evidence: `0x40FC40`, `0x413550`, `0x416400`, and twelve more). An init runs
 inside `Area_Enter`, before a put-back, so it sees `0xFFFF` after a load as it
@@ -259,7 +259,7 @@ tool that writes something there) read as damaged rather than as a place.
   `Save_WriteFile` then writes as it is; in `GameSaveHalf` into the
   quicksave's copy of the staging buffer (the take puts the span back
   afterwards, so the staging buffer the game sees is untouched there). The
-  three words are the live ones: `AreaW2c_LastArea`, `[0x7E091C]`,
+  three words are the live ones: `Area_Previous`, `[0x7E091C]`,
   `[0x7E0920]`. A save made where the party came from nowhere writes area
   `0xFFFF`, which a load ignores.
 - **Read** by `bof3::SaveTail_Loaded(staging, area)` in `LoadMenu_Read` once
@@ -273,7 +273,7 @@ tool that writes something there) read as damaged rather than as a place.
   `GameMode_Enter`, whose `Area_Enter` writes the three words, and the title's
   menu while the load is applied); at the first point past them it puts the
   three words back when the party is still in the save's area and
-  `AreaW2c_LastArea` is still `0xFFFF`, and drops the request otherwise (an
+  `Area_Previous` is still `0xFFFF`, and drops the request otherwise (an
   entry event took the party on: the word is then a real one). Either way
   once, with a log line. `TitleFlow_Begin` drops a request still waiting (a
   restart before the loaded game entered its area). The condition is a pure
@@ -605,7 +605,7 @@ The fields of both entries stay as they are, with:
   ours holds (DIV-0121).
 - **New behaviour:** every save - a save point's, F12's, a quicksave's save
   half - writes in those `0x200` bytes a tag (`BOF3XTL`, a version, the
-  records' length and FNV-1a) and the came-from place: `AreaW2c_LastArea`
+  records' length and FNV-1a) and the came-from place: `Area_Previous`
   `0x802290` and the dwords `0x7E091C`, `0x7E0920`. A load of a tagged save
   whose area is not `0xFFFF` puts the three words back at the first frame
   point after the loaded game has entered its area (`Game_Mode` past 1), when

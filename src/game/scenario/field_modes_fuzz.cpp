@@ -327,7 +327,7 @@ void Seed(unsigned k) {
     if (Often()) Transition_Busy = 0;
     Cond_ByteFA = static_cast<signed char>(Next() % kChapters);
     switch (k) {
-    case kModeTail: At(SaveMenu_NewGameByte_addr)[0] = static_cast<unsigned char>(Next() % kTailSlots); break;
+    case kModeTail: At(Field_TailPhase_addr)[0] = static_cast<unsigned char>(Next() % kTailSlots); break;
     case kModeTailRun: At(AreaW0a_TailKind_addr)[0] = static_cast<unsigned char>(Next() % kTailRunSlots); break;
     case kFrame: At(MoveScript_PartyRecords_addr + 0x62)[0] = static_cast<unsigned char>(Next() % kStateSlots); break;
     case kRun: MoveScript_Var7 = static_cast<signed char>(Next() % (kStateSlots - 3)); break;

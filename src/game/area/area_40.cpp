@@ -367,13 +367,13 @@ extern "C" void __cdecl Area40_Init(void) {
         SetByte(0x92, 0x1C, 0x50);
         SetByte(0x93, 0x1C, 0x50);
     }
-    if (B(::bof3::Img(AreaW1a_EntryZone_addr)) == 6) {
+    if (B(::bof3::Img(Area_PreviousZone_addr)) == 6) {
         if (Cond_ByteFD != 2) return;
         Field_ScriptFlags = static_cast<unsigned short>(Field_ScriptFlags & 0xEFFF);
         AH_CALL(Flags_Clear)(Mem(::bof3::Img(Cond_Flags_addr) + 0xa0), 0x27);
         B(::bof3::Img(at::kCounter0.v)) = 0;
     }
-    if (B(::bof3::Img(AreaW1a_EntryZone_addr)) != 4) return;
+    if (B(::bof3::Img(Area_PreviousZone_addr)) != 4) return;
     for (unsigned r = 0; r < at::kGridSide; ++r)
         for (unsigned c = 0; c < at::kGridSide; ++c)
             if (B(::bof3::Img(Area40_Pattern_addr) + r * 4 + c) != 0)

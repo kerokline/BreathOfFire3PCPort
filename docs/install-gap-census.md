@@ -225,7 +225,7 @@ Columns:
 | `AuraBreathDome_V` | `0x65C21C..0x65C224` | disc-unplaced | all 7 | 1 / 6 | magic S36 | v 0 | **NEEDS FIX** - P2, `twin` by byte search (windows on the disc): 1 of 1 |
 | `AuraBreathDome_Height` | `0x65C224..0x65C22C` | game-value | all 7 | 1 / 8 | magic S36 | height 0 | **NEEDS FIX** - P3, owning-function (the PSX twin's immediates, exe-import-engine.md 3.3) |
 | `MeteorStrikeChip_Lifts` | `0x65C374..0x65C37F` | game-value | all 7 | 1 / 3 | `MeteorStrikeChip_Launch` / `_Rise` | the four lifts 0 (D267; with the segment's overreach at +0xE) | **NEEDS FIX** - **P2**: D267, a `twin` from `MAGIC226.EMI#3` (whole on JP) with the `BATTLE.EMI#15` segment trimmed |
-| `EffectKind18_08_States` | `0x65DE5E..0x65DE78` | disc-unplaced | JP, US, FR, DE | 1 / 13 | `EffectKind18_09_Pattern`, `_08_DrawFallen` | pattern 0 | **NEEDS FIX** - P2, `twin` by byte search (windows on the disc) (1-2 of 2) |
+| `EffectKind18Sub08_States` | `0x65DE5E..0x65DE78` | disc-unplaced | JP, US, FR, DE | 1 / 13 | `EffectKind18Sub09_Pattern`, `_08_DrawFallen` | pattern 0 | **NEEDS FIX** - P2, `twin` by byte search (windows on the disc) (1-2 of 2) |
 | `EffectKind18Sub1C_States` | `0x65E2DC..0x65E2E0` | game-value | all 7 | 1 / 4 | `_Run` | state numbers 0 | **NEEDS FIX** - P3; PSP: `BOOT.BIN` + one overlay (exe-image-twins-1013.md 6); else P3, owning-function (the PSX twin's immediates, exe-import-engine.md 3.3) |
 | `EffectKind18Sub1D_States` | `0x65E2F4..0x65E2F8` | game-value | all 7 | 1 / 4 | `_Run` | as above | **NEEDS FIX** - as above |
 | `EffectKind18Sub21_States` | `0x65E330..0x65E333` | game-value | all 7 | 1 / 3 | `_Run` | as above | **NEEDS FIX** - P3, owning-function (the PSX twin's immediates, exe-import-engine.md 3.3) |
@@ -677,7 +677,7 @@ before I43 step 4.
       - `Area121_Cells` (PSX 5);
       - both `Area146_EffectStates` rows (area 148's attach vectors, RD 4);
       - `EffectKind3C_Op` (US, EU, FR);
-      - `EffectKind18_08` / `Sub5D`;
+      - `EffectKind18Sub08` / `Sub5D`;
       - `EffectKind86_States`, whole on all 7 (an EventOp operand);
       - `Fish_Kinds+0x72A` (JP).
     - **HARMLESS (unread):** `MagicBallOrb_Shades+0x10`, pairs 8 and 9. Only

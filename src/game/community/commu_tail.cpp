@@ -405,7 +405,7 @@ extern "C" void __cdecl CommuTail26_Dispatch(void) {
 // and 0x937F80 all 0, the tail kind becomes 6 and nothing else; otherwise
 // Field_ScriptFlags2 |= 7, LoadDatFile(0x130), the next state.
 extern "C" void __cdecl CommuTail26_LoadDat(void) {
-    if (Rest4a_RemovedCount == 0 && Rest4b_BusyA == 0 && Rest4b_BusyB == 0) {
+    if (Commu_LostCount == 0 && Commu_BornCount == 0 && Commu_EventCount == 0) {
         AreaW0a_TailKind = 6;
         return;
     }

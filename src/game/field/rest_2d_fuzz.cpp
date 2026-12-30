@@ -151,13 +151,13 @@ const sh::Clone kAll[] = {
     {R2D_ROW(FieldMenuStatus_DetailWindows, 0x58A920, 0x109, kCalls58A920), 0, false, kCa},
     {R2D_ROW(FieldMenuStatus_ListWindows, 0x58AA30, 0x80, kCalls58AA30), 0, false, kCa},
     {R2D_LEAF(FieldMenuStatus_ClearWindows, 0x58AAB0, 0x21), 0, false, kCa},
-    {R2D_LEAF(FieldMenuItems_ByState, 0x58AAE0, 0xE), 0, false, kMe},
-    {R2D_ROW(FieldMenuItems_Open, 0x58AAF0, 0x38, kCalls58AAF0), 0, false, kMe},
-    {R2D_ROW(FieldMenuItems_SlideIn, 0x58AB30, 0x30, kCalls58AB30), 0, false, kMe},
-    {R2D_ROW(FieldMenuItems_Category, 0x58AB60, 0x1C8, kCalls58AB60), 0, false, kMe},
-    {R2D_ROW(FieldMenuItems_List, 0x58AD30, 0x3F5, kCalls58AD30), 0, false, kMe},
-    {R2D_ROW(FieldMenuItems_Close, 0x58B130, 0x8D, kCalls58B130), 0, false, kMe},
-    {R2D_LEAF(FieldMenuItems_State5ByStep, 0x58B1C0, 0xE), 0, false, kMe},
+    {R2D_LEAF(FieldItems_ByState, 0x58AAE0, 0xE), 0, false, kMe},
+    {R2D_ROW(FieldItems_Open, 0x58AAF0, 0x38, kCalls58AAF0), 0, false, kMe},
+    {R2D_ROW(FieldItems_SlideIn, 0x58AB30, 0x30, kCalls58AB30), 0, false, kMe},
+    {R2D_ROW(FieldItems_Category, 0x58AB60, 0x1C8, kCalls58AB60), 0, false, kMe},
+    {R2D_ROW(FieldItems_List, 0x58AD30, 0x3F5, kCalls58AD30), 0, false, kMe},
+    {R2D_ROW(FieldItems_Close, 0x58B130, 0x8D, kCalls58B130), 0, false, kMe},
+    {R2D_LEAF(FieldItems_State5ByStep, 0x58B1C0, 0xE), 0, false, kMe},
 };
 #undef R2D_ROW
 #undef R2D_LEAF
@@ -168,8 +168,8 @@ static_assert(kCount == 51, "the cut's 51 rows for R2D");
 // The five state tables, each to its reader's count (docs/rest_2d.md section 3).
 const sh::DataTable kTables[] = {
     {MasterQuit_Steps_addr, at::kQuitStepCount},     {MasterGrant_Steps_addr, at::kGrantStepCount},
-    {FieldMenuStatus_States_addr, at::kStatusStateCount}, {FieldMenuItems_States_addr, at::kItemsStateCount},
-    {FieldMenuItems_State5Steps_addr, at::kItemsState5StepCount},
+    {FieldMenuStatus_States_addr, at::kStatusStateCount}, {FieldItems_States_addr, at::kItemsStateCount},
+    {FieldItems_State5Steps_addr, at::kItemsState5StepCount},
 };
 
 // --- FieldAbility_Effects' typed stand-ins ------------------------------------------------

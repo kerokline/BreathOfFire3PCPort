@@ -527,7 +527,7 @@ const sh::Callee kCallees10[] = {
     // group SE's: the event op 0x handed Scena10_SpriteScript
     {SC9B_OURS(EventOp_0x), 1, {kAll}, sh::Answer::kGarbage, 0, 0},
     // group SC7's: a party member with +0x89 8 or 9 in state 2, tested in al
-    {SC9B_OURS(Scena07_PartyHas89State2), 0, {}, sh::Answer::kFlag, 0, 0},
+    {SC9B_OURS(Scena07_PartyHasGarr), 0, {}, sh::Answer::kFlag, 0, 0},
     // the item pushed as eax with al set, garbage above: bytes read (char_stats.cpp)
     {SC9B_OURS(Inventory_Count), 3, {kU8, kU8, kU8}, sh::Answer::kFlag, 0, 0},
     {SC9B_OURS(Inventory_Add), 3, {kU8, kU8, kU8}, sh::Answer::kFlag, 0, 0},
@@ -560,7 +560,7 @@ const sh::DataTable kTables10[] = {{Scena10_States_addr, at::kState10Count}, {Sc
 // Beyond the standard regions.
 const sh::Region kRegions10[] = {
     {Scena10_Shaking_addr, 2},      // Scena10_Shaking, Scena10_Slot
-    {AreaW1f_MusicCurrent_addr, 1},
+    {Area_MusicTrack_addr, 1},
     {Cond_ByteFE_addr, 1},
     {ModeFlow_AreaTransition_addr, 1},
     {Camera_ShiftY_addr, 2},

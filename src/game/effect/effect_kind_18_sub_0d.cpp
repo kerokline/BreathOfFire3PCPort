@@ -236,14 +236,14 @@ void Step(unsigned last, bool clear, int next) {
 }  // namespace
 
 // original 0x4FEF50 (EffectKind18_States[10]).
-extern "C" void __cdecl EffectKind18_0A_Run(void) {
-    Dispatch("EffectKind18_0A_Run", AddressOf(EffectKind18_0A_States), EffectKind18_0A_States_count);
+extern "C" void __cdecl EffectKind18Sub0A_Run(void) {
+    Dispatch("EffectKind18Sub0A_Run", AddressOf(EffectKind18Sub0A_States), EffectKind18Sub0A_States_count);
 }
 
 // original 0x4FEF70 (state 0): the doors shut; Cond_ByteFE not 0: +2 up one, +9 0.
-extern "C" void __cdecl EffectKind18_0A_Shut(void) {
-    SH_CALL(EffectKind18_0A_DrawDoor)(0, 0x858000, 0);
-    SH_CALL(EffectKind18_0A_DrawDoor)(0x800, 0x878000, 1);
+extern "C" void __cdecl EffectKind18Sub0A_Shut(void) {
+    SH_CALL(EffectKind18Sub0A_DrawDoor)(0, 0x858000, 0);
+    SH_CALL(EffectKind18Sub0A_DrawDoor)(0x800, 0x878000, 1);
     if (Cond_ByteFE == 0) return;
     S()[2] = static_cast<unsigned char>(S()[2] + 1);
     S()[9] = 0;
@@ -251,11 +251,11 @@ extern "C" void __cdecl EffectKind18_0A_Shut(void) {
 
 // original 0x4FEFC0 (state 1): the doors swung by +9 (variant + 0x10 past
 // 0x30); +9 up; past 0x40: +2 up one, +9 0.
-extern "C" void __cdecl EffectKind18_0A_Swing(void) {
+extern "C" void __cdecl EffectKind18Sub0A_Swing(void) {
     U n = S()[9];
-    SH_CALL(EffectKind18_0A_DrawDoor)(Div256(n), 0x858000, n > 0x30 ? 0x10u : 0u);
+    SH_CALL(EffectKind18Sub0A_DrawDoor)(Div256(n), 0x858000, n > 0x30 ? 0x10u : 0u);
     n = S()[9];
-    SH_CALL(EffectKind18_0A_DrawDoor)(Div256(n + 0x80), 0x878000, (n > 0x30 ? 0x10u : 0u) + 1);
+    SH_CALL(EffectKind18Sub0A_DrawDoor)(Div256(n + 0x80), 0x878000, (n > 0x30 ? 0x10u : 0u) + 1);
     S()[9] = static_cast<unsigned char>(S()[9] + 1);
     unsigned char* const s = S();
     if (s[9] > 0x40) {
@@ -265,9 +265,9 @@ extern "C" void __cdecl EffectKind18_0A_Swing(void) {
 }
 
 // original 0x4FF060 (state 2): the doors held open; +9 up; past 4: +2 up one, +9 0.
-extern "C" void __cdecl EffectKind18_0A_Hold(void) {
-    SH_CALL(EffectKind18_0A_DrawDoor)(0x400, 0x858000, 0x10);
-    SH_CALL(EffectKind18_0A_DrawDoor)(0xC00, 0x878000, 0x11);
+extern "C" void __cdecl EffectKind18Sub0A_Hold(void) {
+    SH_CALL(EffectKind18Sub0A_DrawDoor)(0x400, 0x858000, 0x10);
+    SH_CALL(EffectKind18Sub0A_DrawDoor)(0xC00, 0x878000, 0x11);
     S()[9] = static_cast<unsigned char>(S()[9] + 1);
     unsigned char* const s = S();
     if (s[9] > 4) {
@@ -278,9 +278,9 @@ extern "C" void __cdecl EffectKind18_0A_Hold(void) {
 
 // original 0x4FF0B0 (state 3): the doors slid apart by +9; +9 up; past 0x10: +2
 // up one, +9 0.
-extern "C" void __cdecl EffectKind18_0A_Slide(void) {
-    SH_CALL(EffectKind18_0A_DrawDoor)(0x400, (0x858u - S()[9]) << 12, 0x10);
-    SH_CALL(EffectKind18_0A_DrawDoor)(0xC00, (S()[9] + 0x878u) << 12, 0x11);
+extern "C" void __cdecl EffectKind18Sub0A_Slide(void) {
+    SH_CALL(EffectKind18Sub0A_DrawDoor)(0x400, (0x858u - S()[9]) << 12, 0x10);
+    SH_CALL(EffectKind18Sub0A_DrawDoor)(0xC00, (S()[9] + 0x878u) << 12, 0x11);
     S()[9] = static_cast<unsigned char>(S()[9] + 1);
     unsigned char* const s = S();
     if (s[9] > 0x10) {
@@ -290,18 +290,18 @@ extern "C" void __cdecl EffectKind18_0A_Slide(void) {
 }
 
 // original 0x4FF120 (state 4): the doors open.
-extern "C" void __cdecl EffectKind18_0A_Open(void) {
-    SH_CALL(EffectKind18_0A_DrawDoor)(0x400, 0x848000, 0x10);
-    SH_CALL(EffectKind18_0A_DrawDoor)(0xC00, 0x888000, 0x11);
+extern "C" void __cdecl EffectKind18Sub0A_Open(void) {
+    SH_CALL(EffectKind18Sub0A_DrawDoor)(0x400, 0x848000, 0x10);
+    SH_CALL(EffectKind18Sub0A_DrawDoor)(0xC00, 0x888000, 0x11);
 }
 
 // original 0x4FF150 (cdecl, three words): a door at x turned by the angle about
 // z: eight parts, each drawn when its texture (by the variant's bit 0) is not
 // 0, linked at (x, 0xB8000) with the variant's dy.
-extern "C" void __cdecl EffectKind18_0A_DrawDoor(unsigned angle, std::uint32_t x, unsigned variant) {
+extern "C" void __cdecl EffectKind18Sub0A_DrawDoor(unsigned angle, std::uint32_t x, unsigned variant) {
     const std::int32_t row = static_cast<std::int32_t>(variant) >> 4;
     if (row < 0 || row + 2 * static_cast<std::int32_t>(variant & 1) > 3)
-        bof3::Fatal("EffectKind18_0A_DrawDoor: variant 0x%X reads 0x65DF2C past its 32 bytes - the original reads what "
+        bof3::Fatal("EffectKind18Sub0A_DrawDoor: variant 0x%X reads 0x65DF2C past its 32 bytes - the original reads what "
                     "follows (docs/effect_5a.md section 7)",
                     variant);
     short point[4];
@@ -597,13 +597,13 @@ extern "C" void __cdecl EffectKind18Sub0B_DrawTiles(int height, std::uint32_t co
 }
 
 void EffectKind18Sub0d_Inject() {
-    BOF3_INJECT(EffectKind18_0A_Run);
-    BOF3_INJECT(EffectKind18_0A_Shut);
-    BOF3_INJECT(EffectKind18_0A_Swing);
-    BOF3_INJECT(EffectKind18_0A_Hold);
-    BOF3_INJECT(EffectKind18_0A_Slide);
-    BOF3_INJECT(EffectKind18_0A_Open);
-    BOF3_INJECT(EffectKind18_0A_DrawDoor);
+    BOF3_INJECT(EffectKind18Sub0A_Run);
+    BOF3_INJECT(EffectKind18Sub0A_Shut);
+    BOF3_INJECT(EffectKind18Sub0A_Swing);
+    BOF3_INJECT(EffectKind18Sub0A_Hold);
+    BOF3_INJECT(EffectKind18Sub0A_Slide);
+    BOF3_INJECT(EffectKind18Sub0A_Open);
+    BOF3_INJECT(EffectKind18Sub0A_DrawDoor);
     BOF3_INJECT(EffectKind18Sub0D_Run);
     BOF3_INJECT(EffectKind18Sub0D_Start);
     BOF3_INJECT(EffectKind18Sub0D_Wait);

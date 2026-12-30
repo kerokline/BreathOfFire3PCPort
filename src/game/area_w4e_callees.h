@@ -49,7 +49,7 @@ constexpr ::bof3::image::Va kFocusObject{0x903804};
 // k929F0F: now AreaW3c_Load0F (symbols.toml).
 // A mode byte area 188's init tests (1 or 4) and the byte +0x83 of
 // Sprite_ObjectsExtra's first record it sets.
-// kMode905E68: now AreaW1a_EntryZone (symbols.toml).
+// kMode905E68: now Area_PreviousZone (symbols.toml).
 // kExtra0Byte83: now Sprite_ObjectsExtra[0].area_script (symbols.toml).
 // The word the step-count of area 189's walk is compared with: the leader
 // record's +0x134 (ObjTrio 0x802D40 + 0x134), a pace the walk's start sets.
@@ -62,11 +62,11 @@ constexpr ::bof3::image::Va kFocusObject{0x903804};
 // kWalkFrames: now Cond_Flags[0xcc] (symbols.toml).
 constexpr ::bof3::image::Va kWalkCount{0x90405E};
 // kWalkReserve: now Cond_Flags[0xcf] (symbols.toml).
-// kSavedX: now AreaW2d_ReturnPoint (symbols.toml).
-// kSavedZ: now AreaW4d_ReturnZ (symbols.toml).
-// kSavedArea: now AreaW4d_ReturnArea (symbols.toml).
+// kSavedX: now ReturnPoint_X (symbols.toml).
+// kSavedZ: now ReturnPoint_Z (symbols.toml).
+// kSavedArea: now ReturnPoint_Area (symbols.toml).
 constexpr ::bof3::image::Va kSavedCount{0x904152};
-// kWalkFacing: now AreaW3g_HealByte (symbols.toml).
+// kWalkFacing: now ReturnPoint_Facing (symbols.toml).
 // Two bytes area 189's arrival counts with: steps since the last event and
 // events since the last big one.
 // kStepsSince: now Area189_StepsSinceEvent (symbols.toml).

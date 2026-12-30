@@ -110,7 +110,7 @@ void PlaceMessage151(const WorldMapTables& t) {
     const auto z = static_cast<std::int16_t>(ObjTrio[0].z_whole);
     const auto x = static_cast<std::int16_t>(ObjTrio[0].x_whole);
     if (AH_CALL(AreaMap_ByteAt)(x, z) == 0xA1) {
-        const unsigned place = AreaW0b_Place;
+        const unsigned place = AreaEntry_PendingArea;
         std::int32_t row = 0;
         for (U a = t.place_messages; a < t.place_messages_end; a += 0x20, ++row)
             if (Word(At(a)) == place) break;
@@ -173,7 +173,7 @@ void PlateShow(const WorldMapTables& t) {
     const unsigned kind = Cur()[0xB];
     unsigned animation;
     if (kind == 1) {
-        const unsigned place = AreaW0b_Place;
+        const unsigned place = AreaEntry_PendingArea;
         U entry = t.plate_anims;
         while (Word(At(entry)) != place) entry += 4;
         rv::Store<std::int32_t>(rv::Current<records::EffectObject>()->work_18, static_cast<std::int32_t>(place));
@@ -219,7 +219,7 @@ void PlateHold() {
         unsigned char* const o = Cur();
         const unsigned shown = o[7];
         const bool leaves = o[0xB] != shown || Field_Request == 5 ||
-                            (shown == 1 && static_cast<U>(rv::As<records::EffectObject>(o)->work_18) != AreaW0b_Place);
+                            (shown == 1 && static_cast<U>(rv::As<records::EffectObject>(o)->work_18) != AreaEntry_PendingArea);
         if (leaves) {
             o[0x48] = 2;
             Cur()[9] = 8;
@@ -661,7 +661,7 @@ extern "C" void __cdecl Area150_Tail58(void) {
         {
             const unsigned char status = Field_StatusBits;
             Field_ScriptFlags2 = static_cast<unsigned short>(Field_ScriptFlags2 | 0x40);   // `or byte`, its low byte
-            AreaW3g_HealByte = 0xA;
+            ReturnPoint_Facing = 0xA;
             SetWord(At(::bof3::Img(Cond_Flags_addr) + 0xcc), 0);
             Cond_Flags[0xcf] = 0xF0;
             Cond_Flags[0xce] = 0;

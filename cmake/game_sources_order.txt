@@ -1006,7 +1006,7 @@ src/game/menu/config_pages.cpp
 src/game/field/rest_2f_fuzz.cpp
 src/game/shop/rest_2c.cpp
 src/game/field/party_form.cpp
-src/game/shop/shop_browse.cpp
+src/game/shop/master_list.cpp
 src/game/shop/shop_resist.cpp
 src/game/shop/shared_list.cpp
 src/game/menu/master_talk.cpp

@@ -28,7 +28,7 @@ sky was right at 4:3 always and wrong at 16:9 and 21:9 since the wide ring.
 **Cause, measured.** The route cut at the shot, with `peek 0x929ED8 u8` (`MapView_BuildFlags`) at the
 shot and 60 frames later: 0 and 0 at 4:3, 1 and 1 at 16:9.
 
-- The sunset is `EffectKind18_01_Sunset` `0x4FD2E0`: `Gfx_DrawSkyGradient` `0x4FD350`, a quad over the
+- The sunset is `EffectKind18Sub01_Sunset` `0x4FD2E0`: `Gfx_DrawSkyGradient` `0x4FD350`, a quad over the
   frame in OT slot 7, its colour stepped from blue to orange.
 - The area's own sky is `AreaMap_DrawBackdrop` `0x571BE0`, also a quad over the frame in slot 7, drawn
   only while `MapView_BuildFlags` is not 0. `MapView_Build` sets bit 0 for a view cell off the map.

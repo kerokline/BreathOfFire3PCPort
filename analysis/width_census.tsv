@@ -2151,17 +2151,17 @@ site	src/game/effect/effect_kind_17.cpp	213	narrow_call	image_local	live	table	A
 site	src/game/effect/effect_kind_17.cpp	698	narrow_call	image	live	Field_DirectionSteps	AddressOfFieldC1	const U dx = L(At(AddressOfFieldC1(Field_DirectionSteps) + 8u * d));
 site	src/game/effect/effect_kind_17.cpp	699	narrow_call	image	live	Field_DirectionSteps	AddressOfFieldC1	const U dz = L(At(AddressOfFieldC1(Field_DirectionSteps) + 4 + 8u * d));
 site	src/game/effect/effect_kind_18.cpp	51	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
-site	src/game/effect/effect_kind_18.cpp	170	narrow_call	image	live	EffectKind18_04_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18_04_States), EffectKind18_04_States_count);
-site	src/game/effect/effect_kind_18.cpp	267	narrow_call	image	live	EffectKind18_05_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18_05_States), EffectKind18_05_States_count);
-site	src/game/effect/effect_kind_18.cpp	400	narrow_call	image	live	EffectKind18_1A_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18_1A_States), EffectKind18_1A_States_count);
-site	src/game/effect/effect_kind_18.cpp	466	narrow_call	image	live	EffectKind18_1F_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18_1F_States), EffectKind18_1F_States_count);
-site	src/game/effect/effect_kind_18.cpp	507	narrow_call	image	live	EffectKind18_06_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18_06_States), EffectKind18_06_States_count);
-site	src/game/effect/effect_kind_18.cpp	623	narrow_call	image	live	EffectKind18_07_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18_07_States), EffectKind18_07_States_count);
-site	src/game/effect/effect_kind_18.cpp	708	narrow_call	image	live	EffectKind18_08_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18_08_States), EffectKind18_08_States_count);
+site	src/game/effect/effect_kind_18.cpp	170	narrow_call	image	live	EffectKind18Sub04_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18Sub04_States), EffectKind18Sub04_States_count);
+site	src/game/effect/effect_kind_18.cpp	267	narrow_call	image	live	EffectKind18Sub05_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18Sub05_States), EffectKind18Sub05_States_count);
+site	src/game/effect/effect_kind_18.cpp	400	narrow_call	image	live	EffectKind18Sub1A_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18Sub1A_States), EffectKind18Sub1A_States_count);
+site	src/game/effect/effect_kind_18.cpp	466	narrow_call	image	live	EffectKind18Sub1F_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18Sub1F_States), EffectKind18Sub1F_States_count);
+site	src/game/effect/effect_kind_18.cpp	507	narrow_call	image	live	EffectKind18Sub06_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18Sub06_States), EffectKind18Sub06_States_count);
+site	src/game/effect/effect_kind_18.cpp	623	narrow_call	image	live	EffectKind18Sub07_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18Sub07_States), EffectKind18Sub07_States_count);
+site	src/game/effect/effect_kind_18.cpp	708	narrow_call	image	live	EffectKind18Sub08_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18Sub08_States), EffectKind18Sub08_States_count);
 site	src/game/effect/effect_kind_18_sub_0c.cpp	41	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
 site	src/game/effect/effect_kind_18_sub_0c.cpp	107	narrow_call	image	live	EffectKind18Sub0C_States	AddressOf	DispatchEffect5b(" ", AddressOf(EffectKind18Sub0C_States), EffectKind18Sub0C_States_count);
 site	src/game/effect/effect_kind_18_sub_0d.cpp	46	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
-site	src/game/effect/effect_kind_18_sub_0d.cpp	240	narrow_call	image	live	EffectKind18_0A_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18_0A_States), EffectKind18_0A_States_count);
+site	src/game/effect/effect_kind_18_sub_0d.cpp	240	narrow_call	image	live	EffectKind18Sub0A_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18Sub0A_States), EffectKind18Sub0A_States_count);
 site	src/game/effect/effect_kind_18_sub_0d.cpp	341	narrow_call	image	live	EffectKind18Sub0D_States	AddressOf	DispatchEffect5b(" ", AddressOf(EffectKind18Sub0D_States), EffectKind18Sub0D_States_count);
 site	src/game/effect/effect_kind_18_sub_0d.cpp	526	narrow_call	image	live	EffectKind18Sub0B_States	AddressOf	DispatchEffect5b(" ", AddressOf(EffectKind18Sub0B_States), EffectKind18Sub0B_States_count);
 site	src/game/effect/effect_kind_18_sub_0e.cpp	43	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
@@ -2411,11 +2411,11 @@ site	src/game/effect/effect_kind_48.cpp	513	narrow_call	image	live	EffectKind49_
 site	src/game/effect/effect_kind_48.cpp	536	narrow_call	image	live	EffectKind49_V2States	AddressOf	Dispatch(" ", AddressOf(EffectKind49_V2States), EffectKind49_V2States_count, 2);
 site	src/game/effect/effect_kind_48.cpp	609	narrow_call	image	live	EffectKind49_V3States	AddressOf	Dispatch(" ", AddressOf(EffectKind49_V3States), EffectKind49_V3States_count, 2);
 site	src/game/effect/effect_kind_48.cpp	669	narrow_call	image	live	EffectKind49_V4States	AddressOf	Dispatch(" ", AddressOf(EffectKind49_V4States), EffectKind49_V4States_count, 2);
-site	src/game/effect/effect_kind_48.cpp	727	narrow_call	image	live	EffectKind48_State8_Steps	AddressOf	DispatchEffect2e(" ", AddressOf(EffectKind48_State8_Steps), EffectKind48_State8_Steps_count, 2);
-site	src/game/effect/effect_kind_48.cpp	743	narrow_call	image	live	EffectKind48_State9_Steps	AddressOf	DispatchEffect2e(" ", AddressOf(EffectKind48_State9_Steps), EffectKind48_State9_Steps_count, 2);
-site	src/game/effect/effect_kind_48.cpp	782	narrow_call	image	live	EffectKind48_State10_Steps	AddressOf	DispatchEffect2e(" ", AddressOf(EffectKind48_State10_Steps), EffectKind48_State10_Steps_count, 2);
-site	src/game/effect/effect_kind_48.cpp	798	narrow_call	image	live	EffectKind48_State11_Steps	AddressOf	DispatchEffect2e(" ", AddressOf(EffectKind48_State11_Steps), EffectKind48_State11_Steps_count, 2);
-site	src/game/effect/effect_kind_48.cpp	822	narrow_call	image	live	EffectKind48_State12_Steps	AddressOf	DispatchEffect2e(" ", AddressOf(EffectKind48_State12_Steps), EffectKind48_State12_Steps_count, 2);
+site	src/game/effect/effect_kind_48.cpp	727	narrow_call	image	live	EffectKind49_V5States	AddressOf	DispatchEffect2e(" ", AddressOf(EffectKind49_V5States), EffectKind49_V5States_count, 2);
+site	src/game/effect/effect_kind_48.cpp	743	narrow_call	image	live	EffectKind49_V6States	AddressOf	DispatchEffect2e(" ", AddressOf(EffectKind49_V6States), EffectKind49_V6States_count, 2);
+site	src/game/effect/effect_kind_48.cpp	782	narrow_call	image	live	EffectKind49_V7States	AddressOf	DispatchEffect2e(" ", AddressOf(EffectKind49_V7States), EffectKind49_V7States_count, 2);
+site	src/game/effect/effect_kind_48.cpp	798	narrow_call	image	live	EffectKind49_V8States	AddressOf	DispatchEffect2e(" ", AddressOf(EffectKind49_V8States), EffectKind49_V8States_count, 2);
+site	src/game/effect/effect_kind_48.cpp	822	narrow_call	image	live	EffectKind49_V9States	AddressOf	DispatchEffect2e(" ", AddressOf(EffectKind49_V9States), EffectKind49_V9States_count, 2);
 site	src/game/effect/effect_kind_48.cpp	1476	narrow_call	image	live	EffectKind4A_States	AddressOf	DispatchEffect2e(" ", AddressOf(EffectKind4A_States), EffectKind4A_States_count, 1);
 site	src/game/effect/effect_kind_4d.cpp	53	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
 site	src/game/effect/effect_kind_4d.cpp	123	narrow_call	image	live	EffectKind4B_States	AddressOf	DispatchEffect2e(" ", AddressOf(EffectKind4B_States), EffectKind4B_States_count, 1);
@@ -5155,7 +5155,7 @@ site	src/game/minigame/rest_2b_fuzz.cpp	325	narrow_call	image	fuzz	Shisu_CloseSt
 site	src/game/minigame/rest_2b_fuzz.cpp	326	narrow_call	image	fuzz	Shisu_PickStates	Key	{Key(Shisu_PickStates), Shisu_PickStates_count},
 site	src/game/minigame/rest_2b_fuzz.cpp	327	narrow_call	image	fuzz	Shisu_ShowSteps	Key	{Key(Shisu_ShowSteps), Shisu_ShowSteps_count},
 site	src/game/minigame/rest_2b_fuzz.cpp	328	narrow_call	image	fuzz	Shisu_ModelBStates	Key	{Key(Shisu_ModelBStates), Shisu_ModelBStates_count},
-site	src/game/minigame/rest_2b_fuzz.cpp	329	narrow_call	image	fuzz	MasterFigure_States	Key	{Key(MasterFigure_States), MasterFigure_States_count},
+site	src/game/minigame/rest_2b_fuzz.cpp	329	narrow_call	image	fuzz	Shisu_ModelAStates	Key	{Key(Shisu_ModelAStates), Shisu_ModelAStates_count},
 site	src/game/minigame/rest_2b_fuzz.cpp	354	narrow_call	image_local	fuzz	record + 0x54	Key	sh::SetPointer(Key(record + 0x54), header);
 site	src/game/minigame/rest_2b_fuzz.cpp	355	narrow_call	image_local	fuzz	record + 0x50	Key	sh::SetPointer(Key(record + 0x50), quads);
 site	src/game/minigame/shisu.cpp	116	low32	helper_def	live	p	Low32	U Key(const void* p) { return Low32(p); }

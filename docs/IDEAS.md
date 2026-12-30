@@ -2776,7 +2776,7 @@ Where it came from: the Definitive Edition's readme says the village progresses 
 
 ### What is missing
 - One helper for "battles since a stamp" that every village read goes through, giving the difference times the slider. 1 is the release and the default; 0 gives 0 always, so nothing develops; 10 makes a step of 20 battles one of 2. Not a change to `Game_BattleCount`, and nothing new in the save: the stamps stay in real battles.
-- Two places that are not a difference from a stamp. `Field_AfterBattleTally` (`src/game/field/field_6.cpp`) adds one a battle to `Rest4a_ClockA` toward a story flag's threshold (20, 40 or 60 less a bias, at least 5): it would add the slider's number. And `Rest4a_StampLevelLit` is pushed up by one a battle while a building has no resident, to hold its clock still: under a multiplier that must stay a full hold.
+- Two places that are not a difference from a stamp. `Field_AfterBattleTally` (`src/game/field/field_6.cpp`) adds one a battle to `Commu_ClearBuildBattles` toward a story flag's threshold (20, 40 or 60 less a bias, at least 5): it would add the slider's number. And `Rest4a_StampLevelLit` is pushed up by one a battle while a building has no resident, to hold its clock still: under a multiplier that must stay a full hold.
 - A choice to record in the ledger entry: a change of the slider in a game already under way rescales the wait in progress (15 battles held at 1 read as 150 at 10, so several steps can come at one visit).
 - The control ("Faerie development speed", 0 to 10), its ini key and environment name, the line in `cheats.md`, a `DIVERGENCE.md` entry (Extension, off by default at 1), and the community fuzz groups run with the slider at 1 (no difference) and at another value.
 

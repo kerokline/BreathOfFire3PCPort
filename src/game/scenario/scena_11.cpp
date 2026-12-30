@@ -51,7 +51,7 @@ inline auto& kSlot = SharedScratch.b_00;       // the effect slot just taken
 // kLeadByte8: now ObjTrio[0].direction (symbols.toml). ObjTrio member 0's +8
 // kLead89: now ObjTrio[0].char_id (symbols.toml). ObjTrio member 0's +0x89
 // kLead124: now ObjTrio_addr + 0x124 (symbols.toml). ObjTrio member 0's +0x124, bit 0x40
-// kMusicByte: now AreaW1f_MusicCurrent (symbols.toml). a byte the area changes set (0x7C, 0x7D, 0x92, 0xFF)
+// kMusicByte: now Area_MusicTrack (symbols.toml). a byte the area changes set (0x7C, 0x7D, 0x92, 0xFF)
 // kByteEE0: now ModeFlow_AreaTransition (symbols.toml). set to 0xFF with one area change
 constexpr std::uint32_t kTextRecords = 0x904CE0;   // Text_Records: the item name copied in, 16 bytes
 
@@ -330,7 +330,7 @@ SC11_EXPORT void __cdecl Scena11_Scene1(void) {
         MapView_Redraw = 2;
         MoveScript_PartyRecords[0x65] = 5;
         ChangeArea(0x9C, 0x190000, 0x190000, 0x80);
-        AreaW1f_MusicCurrent = 0x92;
+        Area_MusicTrack = 0x92;
         return;
     case 5: MoveScript_PartyRecords[0x65] = 6; return;
     case 6: MoveScript_PartyRecords[0x65] = 7; return;
@@ -637,7 +637,7 @@ SC11_EXPORT void __cdecl Scena11_Scene5(void) {
         SH_CALL(Flags_Set)(Flags(), 7);
         MoveScript_PartyRecords[0x65] = 2;
         ChangeArea(0x44, 0x300000, 0x198000, 0x82);
-        AreaW1f_MusicCurrent = 0x7D;
+        Area_MusicTrack = 0x7D;
         return;
     case 2:
         if (B(::bof3::Img(kCounter0)) != 5) return;
@@ -721,7 +721,7 @@ SC11_EXPORT void __cdecl Scena11_Scene5(void) {
         if (Field_Request == 2) return;
         MoveScript_PartyRecords[0x65] = 0xD;
         ChangeArea(0x44, 0x2E8000, 0x178000, 0x84);
-        AreaW1f_MusicCurrent = 0x7C;
+        Area_MusicTrack = 0x7C;
         return;
     case 13:
         if (B(::bof3::Img(kCounter0)) != 1) return;
@@ -753,7 +753,7 @@ SC11_EXPORT void __cdecl Scena11_Scene5(void) {
         MoveScript_PartyRecords[0x65] = 0x13;
         SH_CALL(Flags_Set)(f, 8);
         ChangeArea(0x44, 0x2E8000, 0x178000, 0x86);
-        AreaW1f_MusicCurrent = 0x7C;
+        Area_MusicTrack = 0x7C;
         return;
     }
     case 19:
@@ -800,7 +800,7 @@ SC11_EXPORT void __cdecl Scena11_Scene5(void) {
         MoveScript_PartyRecords[0x65] = 0x2A;
         SH_CALL(Music_FadeOutStop)(0x1E);
         ChangeArea(0x44, 0x300000, 0x198000, 0x88);
-        AreaW1f_MusicCurrent = 0x7D;
+        Area_MusicTrack = 0x7D;
         return;
     default:
         return;
@@ -878,7 +878,7 @@ SC11_EXPORT void __cdecl Scena11_Scene6(void) {
         if (B(::bof3::Img(kCounter3)) == 1) {
             MoveScript_PartyRecords[0x65] = 0x1E;
             ChangeArea(0x82, 0x290000, 0x540000, 0x83);
-            AreaW1f_MusicCurrent = 0xFF;
+            Area_MusicTrack = 0xFF;
             return;
         }
         MoveScript_PartyRecords[0x65] = 0x28;

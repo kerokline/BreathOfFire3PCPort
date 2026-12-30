@@ -45,7 +45,7 @@ constexpr ::bof3::image::CodeVa kDiscDraw{bof3::addr::EffectKind4E_DrawDisc};   
 
 // Data.
 constexpr ::bof3::image::Va kState7Steps{0x65460C};  // two byte tables after kind 0x48's state-7 table (0x6545FC): the
-constexpr ::bof3::image::Va kState7Adds{0x654614};   // mask and the add EffectKind48_State7_Swell indexes by +9
+constexpr ::bof3::image::Va kState7Adds{0x654614};   // mask and the add EffectKind49_V4Swell indexes by +9
 constexpr ::bof3::image::Va kSpiral{0x92C4A4};       // the 0xD20-byte record kind 0x48's states 8 and 10 use
 // kSpiralTurn: now Effect2e_SpiralTurn (symbols.toml). its turn word (+0xD10)
 constexpr ::bof3::image::Va kSpiralPtr{0x6761CC};    // unsigned char *: points at kSpiral

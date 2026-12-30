@@ -111,7 +111,7 @@ void W16(U address, unsigned v) { SetWord(At(address), v); }
 
 }  // namespace
 
-// original 0x42D710 (Mode8_Step5's call): jmp [BattleExtra_States + 4 *
+// original 0x42D710 (GameMode9_Frame's call): jmp [BattleExtra_States + 4 *
 // (dword 0x929F00 & 0xFF)], 4 entries (the run of code pointers to
 // BattleExtra_TallySteps; ours aborts past them).
 extern "C" std::uint32_t __cdecl BattleExtra_Dispatch(std::uint32_t through) {

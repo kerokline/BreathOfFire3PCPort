@@ -63,7 +63,7 @@ GAME_AREA = 0x904EFC      # Game_AreaNumber, u16
 GAME_MODE = 0x66C7E8      # Game_Mode, u16
 FIELD_REQUEST = 0x66C7D8  # Field_Request, u8: 5 asks for the area change, 0 once GameMode_Enter is done
 MUSIC_TRACK = 0x904131    # Music_Track, u8: the track playing, 0xFF none
-MUSIC_PICKED = 0x904CD0   # AreaW1f_MusicCurrent, u8: the track Area_PickMusic chose for the area
+MUSIC_PICKED = 0x904CD0   # Area_MusicTrack, u8: the track Area_PickMusic chose for the area
 LEADER_X = 0x802D74       # ObjTrio[0] +0x34, s32 16.16
 LEADER_Z = 0x802D78       # ObjTrio[0] +0x38
 

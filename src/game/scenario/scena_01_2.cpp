@@ -342,7 +342,7 @@ unsigned Timer() { return Word(At(::bof3::Img(MoveScript_PartyRecords_addr) + 0x
 
 void SetTimer(unsigned v) { SetWord(At(::bof3::Img(MoveScript_PartyRecords_addr) + 0x66), v); }
 
-void SetAreaByte(unsigned v) { AreaW1f_MusicCurrent = static_cast<unsigned char>(v); }
+void SetAreaByte(unsigned v) { Area_MusicTrack = static_cast<unsigned char>(v); }
 
 bool MessageUp() { return Field_Request == 2; }
 
@@ -469,7 +469,7 @@ void Done(unsigned first) {
 void OpenShop(unsigned step) {
     ModeStates_ShopObject = 0xFE;
     BattleE1_Mode = 0;
-    ScenaSc1_ShopByteB = 0;
+    ShopStates_ShopNumber = 0;
     At(::bof3::Img(at::kShopByteC))[0] = 1;
     Game_Mode = 7;
     SetStep(step);

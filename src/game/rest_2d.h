@@ -83,13 +83,13 @@ void __cdecl FieldMenuStatus_ListWindows(void);      // 0x58AA30
 void __cdecl FieldMenuStatus_ClearWindows(void);     // 0x58AAB0
 
 // The Items screen: FieldMenu_States[2].
-void __cdecl FieldMenuItems_ByState(void);           // 0x58AAE0
-void __cdecl FieldMenuItems_Open(void);              // 0x58AAF0
-void __cdecl FieldMenuItems_SlideIn(void);           // 0x58AB30
-void __cdecl FieldMenuItems_Category(void);          // 0x58AB60
-void __cdecl FieldMenuItems_List(void);              // 0x58AD30
-void __cdecl FieldMenuItems_Close(void);             // 0x58B130
-void __cdecl FieldMenuItems_State5ByStep(void);      // 0x58B1C0
+void __cdecl FieldItems_ByState(void);           // 0x58AAE0
+void __cdecl FieldItems_Open(void);              // 0x58AAF0
+void __cdecl FieldItems_SlideIn(void);           // 0x58AB30
+void __cdecl FieldItems_Category(void);          // 0x58AB60
+void __cdecl FieldItems_List(void);              // 0x58AD30
+void __cdecl FieldItems_Close(void);             // 0x58B130
+void __cdecl FieldItems_State5ByStep(void);      // 0x58B1C0
 
 }  // extern "C"
 

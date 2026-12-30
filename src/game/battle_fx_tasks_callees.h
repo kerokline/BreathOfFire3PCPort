@@ -51,7 +51,7 @@ constexpr ::bof3::image::Va kTurnGate{0x904B34};     // u8, compared with the ow
 // kAnimSet: now BattleE2_AnimSet (symbols.toml).
 constexpr ::bof3::image::Va kAnimSetBattle{0x8C5D80};
 constexpr ::bof3::image::Va kAnimSetField{0x8B3580};
-// kLastArea: now AreaW2c_LastArea (symbols.toml). u16: the previous area (mode_flow_callees.h)
+// kLastArea: now Area_Previous (symbols.toml). u16: the previous area (mode_flow_callees.h)
 // kScriptVar7: now MoveScript_Var7 (symbols.toml). MoveScript_Var7, and the byte after it
 // Constant tables in .data.
 // kPartyOffsets: now BattleWin_MemberTargetOffsets (symbols.toml). s8 pairs (dx, dy) by (sprite +0x2C) * 4 + sprite +8

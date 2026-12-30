@@ -416,9 +416,9 @@ run the dynamic check over their scenes, before trusting them clean.
 | `0x65C22C..0x65C309` | 221 | `BMAGIC/MAGIC219.EMI#3` | spell | `MagmaBreath_Spawn` |
 | `0x65C37F..0x65C4C8` | 329 | `BATTLE/BATTLE.EMI#15` | battle | `Magic225_Apply` |
 | `0x65DA28..0x65DA44` | 28 | `BMAGIC/MAGIC080.EMI#0` | spell | `Magic080_DrawGlyphs` |
-| `0x65DB69..0x65DDB0` | 583 | `WORLD02/AREA086.EMI#13` | area | `EffectKind18_06_Draw` |
-| `0x65DDB0..0x65DE60` | 176 | `WORLD01/AREA041.EMI#13` | area | `EffectKind18_07_Draw`, `EffectKind18_08_DrawFallen`, `EffectKind18_08_DrawTilted` |
-| `0x65DE8C..0x65DF7E` | 242 | `WORLD01/AREA048.EMI#13` | area | `EffectKind18_0A_DrawDoor` |
+| `0x65DB69..0x65DDB0` | 583 | `WORLD02/AREA086.EMI#13` | area | `EffectKind18Sub06_Draw` |
+| `0x65DDB0..0x65DE60` | 176 | `WORLD01/AREA041.EMI#13` | area | `EffectKind18Sub07_Draw`, `EffectKind18Sub08_DrawFallen`, `EffectKind18Sub08_DrawTilted` |
+| `0x65DE8C..0x65DF7E` | 242 | `WORLD01/AREA048.EMI#13` | area | `EffectKind18Sub0A_DrawDoor` |
 | `0x65DF8C..0x65DFF8` | 108 | `WORLD01/AREA042.EMI#13` | area | `EffectKind18Sub0B_DrawTiles` |
 | `0x65E11C..0x65E18B` | 111 | `WORLD02/AREA095.EMI#13` | area | `EffectKind18Sub11_DrawTiles`, `EffectKind18Sub12_DrawTiles` |
 | `0x65E194..0x65E1A8` | 20 | `WORLD01/AREA060.EMI#13` | area | `EffectKind18Sub15_Draw` |

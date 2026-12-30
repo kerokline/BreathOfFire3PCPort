@@ -36,7 +36,7 @@ constexpr std::uint32_t kObjStride = 0x14C;           // ObjTrio's records
 constexpr unsigned kSpriteCount = 30;                 // Sprite_Objects' entries
 // kKind2Speed: now Sprite_Kind2.speed (symbols.toml). Sprite_Kind2 +0x84: the index into Field_MoveSpeeds
 // kKind2Mode: now Sprite_Kind2.direction (symbols.toml). Sprite_Kind2 +8: 2 or 6 halve the ease's frames
-// kEaseStep: now CameraTurn_Steps[2] (symbols.toml). s32: Camera_EaseAngleFB's 16.16 step a frame
+// kEaseStep: now CameraTurn_Steps[2] (symbols.toml). s32: Camera_EaseYaw's 16.16 step a frame
 // kEaseAcc: now CameraTurn_Angles[2] (symbols.toml). s32: its 16.16 accumulator
 // kEaseLeft: now ScenaSx_EaseLeft (symbols.toml). s32: its frames left (0: idle)
 // kAngleFB: now Cond_AngleFB (symbols.toml). Cond_AngleFB, read and written as the s16 it is

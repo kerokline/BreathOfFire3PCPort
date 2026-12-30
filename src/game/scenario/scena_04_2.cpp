@@ -639,7 +639,7 @@ extern "C" void __cdecl Scena04_Scene1(void) {
         }
         C0() = 0;
         ChangeArea(0x2A, 0x1E0000, 0x240000, 3);
-        AreaW1f_MusicCurrent = 0x54;
+        Area_MusicTrack = 0x54;
         ModeFlow_AreaTransition = 0xFF;
         SetStep(0x13);
         return;
@@ -709,7 +709,7 @@ extern "C" void __cdecl Scena04_Scene1(void) {
         if (Requested()) return;
         ModeStates_ShopObject = 0xFE;
         BattleE1_Mode = 0;
-        ScenaSc1_ShopByteB = 0;
+        ShopStates_ShopNumber = 0;
         Byte(::bof3::Img(scena_sc3::at::kMemberCount2)) = 1;
         Game_Mode = 7;
         SetStep(0x1D);

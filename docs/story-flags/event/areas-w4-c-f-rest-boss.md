@@ -40,7 +40,7 @@ row as `m.flag`; they are split below.
 | 88 | test | Area173_Init | area_w4c.cpp:313 | Area 173's init: flag 0x58 set arms tail kind 38 at state 10 (the return leg); clear, nothing. |
 | 149 | set | Area175_Trigger64 | area_w4d.cpp:594 | Area 175, object trigger id 64: the object's +1 = 4, +0x84 = 2, +0x83 = 0xD, flag 0x95 set, `Party_DropIn(4)`, counter 0 cleared. Unconditional. |
 | 88 | test | Area186_Init | area_w4d.cpp:626 | Area 186's init: with flag 0x58 set, entry zone 1 starts `Area186_Start(0xA)` and zone 2 `Area186_Start(0)` (tail kind 39, which leaves back to area 173 at entry 0x81 or 0x82). Clear: nothing. |
-| 119 | clear | Area187_TailMessage2 | area_w4d.cpp:708 | Area 187, tail kind 29 (armed by object trigger 14), state 2 after message 2 closes: the byte `0x904152` (`AreaW3c_CampFlag`) = 0, flag 0x77 cleared, change to the saved return point with flags 4. |
+| 119 | clear | Area187_TailMessage2 | area_w4d.cpp:708 | Area 187, tail kind 29 (armed by object trigger 14), state 2 after message 2 closes: the byte `0x904152` (`ReturnPoint_Away`) = 0, flag 0x77 cleared, change to the saved return point with flags 4. |
 | 105 | toggle | Area188_Tail43 | area_w4e.cpp:305 | Area 188, tail kind 43, state 0xA (reached when `KeyItem_Has(6)`): message 0x82, then flag 0x69 toggled; then `Party_DropIn(6)` and `Field_ChangeArea(188, ...)` at entry 0x87 or 0x88. Without key item 6 the tail shows message 0x83 and stops. |
 | 130 | test | Area189_Init | area_w4e.cpp:347 | Area 189's init: flag 0x82 set makes `Draw_PassFlags` = 0x1F. Nothing else. |
 | 117 | clear | Area189_LeaderStart | area_w4e.cpp:433 | Area 189, leader state 0 (the walk set up): after the pace is chosen, six flags cleared: 0x75. Unconditional. |
@@ -78,7 +78,7 @@ row as `m.flag`; they are split below.
 | 28 | test | Area109_SwitchHook | rest_3g.cpp:611 | Area 109 cell hook, cell (0x1C, 6) with the leader facing 3: flag 0x1C set makes the hook answer 0 (the switch does nothing). |
 | var | clear | Area109_SwitchHook | rest_3g.cpp:615 | Same hook, flag 28 clear: the pattern mod 6 is written back as the three `0x65DE60` flags, each cleared first. |
 | var | set | Area109_SwitchHook | rest_3g.cpp:616 | Same loop: each `0x65DE60` flag whose bit of (pattern mod 6) is 1 is set. Then `Effect_HoldFlag1C(0xF)` and sounds 0x206, 0x202. |
-| 146 | test | CommuPose_KindB | rest_4a.cpp:1090 | A building's resident pose (kind B): for the second resident (count 1), flag 0x92 set gives pose 0xC00B, clear gives 0xD4. |
+| 146 | test | CommuTalk_KindB | rest_4a.cpp:1090 | A building's resident pose (kind B): for the second resident (count 1), flag 0x92 set gives pose 0xC00B, clear gives 0xD4. |
 
 ## What each flag means here
 

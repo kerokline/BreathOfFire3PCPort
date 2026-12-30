@@ -44,7 +44,7 @@ constexpr std::uint32_t kMessageEnd = 0x929F0F;       // u8: ShopResist's messag
 // kStoryFlags: now Cond_Flags[0xa0] (symbols.toml). the story flags (Cond_Flags + 0xA0)
 constexpr std::uint32_t kPartyList = 0x904062;        // 3 bytes: the party's member ids
 constexpr std::uint32_t kPartyList2 = 0x904065;       // 3 bytes: the second list
-// kLoneParty: now AreaW3c_CampFlag (symbols.toml). u8: non-zero: the party reloads as one member
+// kLoneParty: now ReturnPoint_Away (symbols.toml). u8: non-zero: the party reloads as one member
 constexpr std::uint32_t kSharedList = 0x904574;       // 128 bytes: the shared ability list (AbilityList_Add's `shared`)
 // kRecords: now CharacterRecords (symbols.toml). CharacterRecords, 8 of 0xA4
 constexpr std::uint32_t kRecordStride = 0xA4;

@@ -672,7 +672,7 @@ extern "C" void __cdecl EffectKind49_V4Run(void) {
 // original 0x4789D0 (step 0): the ground under the record (+0x3C); 0x6761D0 =
 // the ring record 0x92D1C8, its point the record's +0x34 / +0x38 / +0x3C, its
 // word +0x10 = 0; +9 = 0, +0xC = 0x5F, +2 up.
-extern "C" void __cdecl EffectKind48_State7_Start(void) {
+extern "C" void __cdecl EffectKind49_V4Start(void) {
     Ground(0);
     unsigned char* const s = S();
     auto* const so = rv::As<records::EffectObject>(s);
@@ -691,7 +691,7 @@ extern "C" void __cdecl EffectKind48_State7_Start(void) {
 // bits are 0, +9 up; the ring drawn (0x479EE0); +0xC down, at 0 +0xC = 0x10 and
 // +2 up. The two byte tables are read in place by the whole byte +9 (the
 // original's reach past their eight entries is the image's next bytes).
-extern "C" void __cdecl EffectKind48_State7_Swell(void) {
+extern "C" void __cdecl EffectKind49_V4Swell(void) {
     unsigned char* s = S();
     const unsigned index = s[9];
     if ((s[0xC] & At(::bof3::Img(at::kState7Steps.v))[index]) == 0) AddWord(Cell(::bof3::Img(at::kRingPtr.v)) + 0x10, At(::bof3::Img(at::kState7Adds.v))[index]);
@@ -704,7 +704,7 @@ extern "C" void __cdecl EffectKind48_State7_Swell(void) {
 
 // original 0x478AB0 (step 2): the ring's word +0x10 up 4; the ring drawn; +0xC
 // down, at 0 +2 up.
-extern "C" void __cdecl EffectKind48_State7_Widen(void) {
+extern "C" void __cdecl EffectKind49_V4Widen(void) {
     AddWord(Cell(::bof3::Img(at::kRingPtr.v)) + 0x10, 4);
     SH_AT(void (__cdecl*)(unsigned char*), at::kRing.v)(Cell(::bof3::Img(at::kRingPtr.v)));
     unsigned char* s;
@@ -715,37 +715,37 @@ extern "C" void __cdecl EffectKind48_State7_Widen(void) {
 // original 0x478AF0 (step 3): the ring's height +8 up 0x1000000; the ring
 // drawn; once its height is 0x10000000 or more (signed), a tail jmp to
 // Effect_Release.
-extern "C" void __cdecl EffectKind48_State7_Lift(void) {
+extern "C" void __cdecl EffectKind49_V4Lift(void) {
     AddLong(Cell(::bof3::Img(at::kRingPtr.v)) + 8, 0x1000000u);
     SH_AT(void (__cdecl*)(unsigned char*), at::kRing.v)(Cell(::bof3::Img(at::kRingPtr.v)));
     if (SL(Cell(::bof3::Img(at::kRingPtr.v)) + 8) < 0x10000000) return;
     SH_CALL(Effect_Release)();
 }
 
-// original 0x478B30: jmp [EffectKind48_State8_Steps + +2 * 4], unbounded.
-extern "C" void __cdecl EffectKind48_State8_Run(void) {
-    DispatchEffect2e("EffectKind48_State8_Run", AddressOf(EffectKind48_State8_Steps), EffectKind48_State8_Steps_count, 2);
+// original 0x478B30: jmp [EffectKind49_V5States + +2 * 4], unbounded.
+extern "C" void __cdecl EffectKind49_V5Run(void) {
+    DispatchEffect2e("EffectKind49_V5Run", AddressOf(EffectKind49_V5States), EffectKind49_V5States_count, 2);
 }
 
 // original 0x478B50 (step 0): the ground under the record; the spiral at its
 // point, turn word 0 (SpiralStart); Sound_PlayEffect(0x209) after +2 up.
-extern "C" void __cdecl EffectKind48_State8_Start(void) {
+extern "C" void __cdecl EffectKind49_V5Start(void) {
     Ground(0);
     SpiralStart(0);
     SH_CALL(Sound_PlayEffect)(0x209);
 }
 
 // original 0x478BE0 (step 1): the spiral's frame, its turn up 0x40.
-extern "C" void __cdecl EffectKind48_State8_Turn(void) { SpiralTurn(0x40); }
+extern "C" void __cdecl EffectKind49_V5Turn(void) { SpiralTurn(0x40); }
 
-// original 0x478C30: jmp [EffectKind48_State9_Steps + +2 * 4], unbounded.
-extern "C" void __cdecl EffectKind48_State9_Run(void) {
-    DispatchEffect2e("EffectKind48_State9_Run", AddressOf(EffectKind48_State9_Steps), EffectKind48_State9_Steps_count, 2);
+// original 0x478C30: jmp [EffectKind49_V6States + +2 * 4], unbounded.
+extern "C" void __cdecl EffectKind49_V6Run(void) {
+    DispatchEffect2e("EffectKind49_V6Run", AddressOf(EffectKind49_V6States), EffectKind49_V6States_count, 2);
 }
 
 // original 0x478C50 (step 0): the record at the leader's x / z, the ground
 // under it; the sparks cleared (0x4790C0); +0xC = 0x28, +6 = 1, +2 up.
-extern "C" void __cdecl EffectKind48_State9_Start(void) {
+extern "C" void __cdecl EffectKind49_V6Start(void) {
     AtLeader();
     Ground(0);
     SH_AT(void (__cdecl*)(), at::kSparksInit.v)();
@@ -758,7 +758,7 @@ extern "C" void __cdecl EffectKind48_State9_Start(void) {
 // +0xC is above 8 (signed), a free spark looked for (0x47CF20, eax) and, when
 // +0xC's low two bits are 0 and one was found, set (0x479160); the sparks run
 // (0x479260); +0xC down, at 0 +2 up.
-extern "C" void __cdecl EffectKind48_State9_Emit(void) {
+extern "C" void __cdecl EffectKind49_V6Emit(void) {
     SH_AT(void (__cdecl*)(unsigned char*), at::kSpiralDraw.v)(Cell(::bof3::Img(at::kSpiralPtr.v)));
     if (SL(S() + 0xC) > 8) {
         unsigned char* const spark = SH_AT(unsigned char* (__cdecl*)(), at::kSparkFree.v)();
@@ -772,35 +772,35 @@ extern "C" void __cdecl EffectKind48_State9_Emit(void) {
 
 // original 0x478D20 (step 2): the sparks run; when none is left (al 0), a tail
 // jmp to Effect_Release.
-extern "C" void __cdecl EffectKind48_State9_Drain(void) {
+extern "C" void __cdecl EffectKind49_V6Drain(void) {
     if (SH_AT(unsigned char (__cdecl*)(), at::kSparksRun.v)() != 0) return;
     SH_CALL(Effect_Release)();
 }
 
-// original 0x478D30: jmp [EffectKind48_State10_Steps + +2 * 4], unbounded.
-extern "C" void __cdecl EffectKind48_State10_Run(void) {
-    DispatchEffect2e("EffectKind48_State10_Run", AddressOf(EffectKind48_State10_Steps), EffectKind48_State10_Steps_count, 2);
+// original 0x478D30: jmp [EffectKind49_V7States + +2 * 4], unbounded.
+extern "C" void __cdecl EffectKind49_V7Run(void) {
+    DispatchEffect2e("EffectKind49_V7Run", AddressOf(EffectKind49_V7States), EffectKind49_V7States_count, 2);
 }
 
 // original 0x478D50 (step 0): the record at the leader's x / z, the ground under
 // it; the spiral there, turn word 0x800 (no sound).
-extern "C" void __cdecl EffectKind48_State10_Start(void) {
+extern "C" void __cdecl EffectKind49_V7Start(void) {
     AtLeader();
     Ground(0);
     SpiralStart(0x800);
 }
 
 // original 0x478DF0 (step 1): the spiral's frame, its turn down 0x40.
-extern "C" void __cdecl EffectKind48_State10_Turn(void) { SpiralTurn(0xFFC0u); }
+extern "C" void __cdecl EffectKind49_V7Turn(void) { SpiralTurn(0xFFC0u); }
 
-// original 0x478E40: jmp [EffectKind48_State11_Steps + +2 * 4], unbounded.
-extern "C" void __cdecl EffectKind48_State11_Run(void) {
-    DispatchEffect2e("EffectKind48_State11_Run", AddressOf(EffectKind48_State11_Steps), EffectKind48_State11_Steps_count, 2);
+// original 0x478E40: jmp [EffectKind49_V8States + +2 * 4], unbounded.
+extern "C" void __cdecl EffectKind49_V8Run(void) {
+    DispatchEffect2e("EffectKind49_V8Run", AddressOf(EffectKind49_V8States), EffectKind49_V8States_count, 2);
 }
 
 // original 0x478E60 (step 0): the record at the leader's x / z, the ground under
 // it; the sphere built; +0xC = 0x78, +2 up.
-extern "C" void __cdecl EffectKind48_State11_Start(void) {
+extern "C" void __cdecl EffectKind49_V8Start(void) {
     AtLeader();
     Ground(0);
     SH_CALL(EffectSphere_Build)();
@@ -810,21 +810,21 @@ extern "C" void __cdecl EffectKind48_State11_Start(void) {
 
 // original 0x478EC0 (step 1): the sphere drawn; +0xC down, at 0 a tail jmp to
 // Effect_Release.
-extern "C" void __cdecl EffectKind48_State11_Draw(void) {
+extern "C" void __cdecl EffectKind49_V8Draw(void) {
     SH_CALL(EffectSphere_Draw)();
     unsigned char* s;
     if (!CountDownC(&s)) return;
     SH_CALL(Effect_Release)();
 }
 
-// original 0x478EF0: jmp [EffectKind48_State12_Steps + +2 * 4], unbounded.
-extern "C" void __cdecl EffectKind48_State12_Run(void) {
-    DispatchEffect2e("EffectKind48_State12_Run", AddressOf(EffectKind48_State12_Steps), EffectKind48_State12_Steps_count, 2);
+// original 0x478EF0: jmp [EffectKind49_V9States + +2 * 4], unbounded.
+extern "C" void __cdecl EffectKind49_V9Run(void) {
+    DispatchEffect2e("EffectKind49_V9Run", AddressOf(EffectKind49_V9States), EffectKind49_V9States_count, 2);
 }
 
 // original 0x478F10 (step 0): the burst's size word 0x92C49E = 0xC0; the burst
 // stepped 32 times (0x4794D0); when +6 is set Sound_PlayEffect(0x203); +2 up.
-extern "C" void __cdecl EffectKind48_State12_Start(void) {
+extern "C" void __cdecl EffectKind49_V9Start(void) {
     SetWord(At(::bof3::Img(at::kBurstSize.v)), 0xC0);
     for (int i = 0; i < 0x20; ++i) SH_AT(void (__cdecl*)(unsigned char*), at::kBurstStep.v)(At(::bof3::Img(EffectKind30_Shards_addr) + 0xe0));
     if (S()[6] != 0) SH_CALL(Sound_PlayEffect)(0x203);
@@ -834,7 +834,7 @@ extern "C" void __cdecl EffectKind48_State12_Start(void) {
 // original 0x478F60 (step 1): the burst's frame; the record's point +0x34 /
 // +0x38 / +0x3C moved by +0xC / +0x10 / +0x14; once +0x34 is +0x18 and +0x38 is
 // +0x1C, +9 = 0x2F and +2 up.
-extern "C" void __cdecl EffectKind48_State12_Travel(void) {
+extern "C" void __cdecl EffectKind49_V9Travel(void) {
     BurstFrame();
     unsigned char* const s = S();
     auto* const so = rv::As<records::EffectObject>(s);
@@ -848,7 +848,7 @@ extern "C" void __cdecl EffectKind48_State12_Travel(void) {
 
 // original 0x478FD0 (step 2): the burst's frame; +9 down; at 0, when +6 is 0 a
 // tail jmp to Effect_Release, else Sound_PlayEffect(0x204), +9 = 0x20 and +2 up.
-extern "C" void __cdecl EffectKind48_State12_Hold(void) {
+extern "C" void __cdecl EffectKind49_V9Hold(void) {
     BurstFrame();
     unsigned char* s;
     if (!CountDown9(&s)) return;
@@ -863,7 +863,7 @@ extern "C" void __cdecl EffectKind48_State12_Hold(void) {
 
 // original 0x479030 (step 3): the burst's frame; its size word up 6; +9 down,
 // at 0 +9 = 0x20 and +2 up.
-extern "C" void __cdecl EffectKind48_State12_Grow(void) {
+extern "C" void __cdecl EffectKind49_V9Grow(void) {
     BurstFrame();
     AddWord(At(::bof3::Img(at::kBurstSize.v)), 6);
     unsigned char* s;
@@ -874,7 +874,7 @@ extern "C" void __cdecl EffectKind48_State12_Grow(void) {
 
 // original 0x479080 (step 4): the burst's frame; its size word down 0xC; +9
 // down, at 0 +2 up (to WeretigerFx_Next).
-extern "C" void __cdecl EffectKind48_State12_Shrink(void) {
+extern "C" void __cdecl EffectKind49_V9Shrink(void) {
     BurstFrame();
     AddWord(At(::bof3::Img(at::kBurstSize.v)), 0xFFF4u);
     unsigned char* s;
@@ -1544,29 +1544,29 @@ void EffectKind48FromEffect2d_Inject() {
 }
 
 void EffectKind48FromEffect2e_Inject() {
-    BOF3_INJECT(EffectKind48_State7_Start);
-    BOF3_INJECT(EffectKind48_State7_Swell);
-    BOF3_INJECT(EffectKind48_State7_Widen);
-    BOF3_INJECT(EffectKind48_State7_Lift);
-    BOF3_INJECT(EffectKind48_State8_Run);
-    BOF3_INJECT(EffectKind48_State8_Start);
-    BOF3_INJECT(EffectKind48_State8_Turn);
-    BOF3_INJECT(EffectKind48_State9_Run);
-    BOF3_INJECT(EffectKind48_State9_Start);
-    BOF3_INJECT(EffectKind48_State9_Emit);
-    BOF3_INJECT(EffectKind48_State9_Drain);
-    BOF3_INJECT(EffectKind48_State10_Run);
-    BOF3_INJECT(EffectKind48_State10_Start);
-    BOF3_INJECT(EffectKind48_State10_Turn);
-    BOF3_INJECT(EffectKind48_State11_Run);
-    BOF3_INJECT(EffectKind48_State11_Start);
-    BOF3_INJECT(EffectKind48_State11_Draw);
-    BOF3_INJECT(EffectKind48_State12_Run);
-    BOF3_INJECT(EffectKind48_State12_Start);
-    BOF3_INJECT(EffectKind48_State12_Travel);
-    BOF3_INJECT(EffectKind48_State12_Hold);
-    BOF3_INJECT(EffectKind48_State12_Grow);
-    BOF3_INJECT(EffectKind48_State12_Shrink);
+    BOF3_INJECT(EffectKind49_V4Start);
+    BOF3_INJECT(EffectKind49_V4Swell);
+    BOF3_INJECT(EffectKind49_V4Widen);
+    BOF3_INJECT(EffectKind49_V4Lift);
+    BOF3_INJECT(EffectKind49_V5Run);
+    BOF3_INJECT(EffectKind49_V5Start);
+    BOF3_INJECT(EffectKind49_V5Turn);
+    BOF3_INJECT(EffectKind49_V6Run);
+    BOF3_INJECT(EffectKind49_V6Start);
+    BOF3_INJECT(EffectKind49_V6Emit);
+    BOF3_INJECT(EffectKind49_V6Drain);
+    BOF3_INJECT(EffectKind49_V7Run);
+    BOF3_INJECT(EffectKind49_V7Start);
+    BOF3_INJECT(EffectKind49_V7Turn);
+    BOF3_INJECT(EffectKind49_V8Run);
+    BOF3_INJECT(EffectKind49_V8Start);
+    BOF3_INJECT(EffectKind49_V8Draw);
+    BOF3_INJECT(EffectKind49_V9Run);
+    BOF3_INJECT(EffectKind49_V9Start);
+    BOF3_INJECT(EffectKind49_V9Travel);
+    BOF3_INJECT(EffectKind49_V9Hold);
+    BOF3_INJECT(EffectKind49_V9Grow);
+    BOF3_INJECT(EffectKind49_V9Shrink);
     BOF3_INJECT(EffectAngle_Mean);
     BOF3_INJECT(EffectSphere_Build);
     BOF3_INJECT(EffectSphere_Draw);

@@ -31,7 +31,7 @@ extern std::uint16_t g_smoke_steps;
 
 // DIV-0223 CampMasters (docs/camp-masters.md): the hack's two bytes and the
 // swap's state. `master_pending`: the master list's choice, list entry + 1
-// (ShopBrowse_Choose), until the next idle field frame arms the talk.
+// (MasterList_Choose), until the next idle field frame arms the talk.
 // `master_active`: the same value from that frame to the talk's state 3 -
 // the talk is a camp talk. `master_swapped`: the home area's text block is
 // in the arena (state 1 to state 3), `master_home` that area.

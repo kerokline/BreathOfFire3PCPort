@@ -29,14 +29,14 @@ The Op column also uses `toggle` for `Flags_Toggle`, which inverts the bit.
 
 | Flag | Op | Function | File:line | Context |
 |---|---|---|---|---|
-| 50 | set | Area127_ClearActive80 | area_w3c.cpp:192 | Area 127. Set (0x32) when the leader's byte `+0x89` is 5, then `MoveCmd_TestFB(0x4E, 0x33)` and the running object's `+0` = 0. |
+| 50 | set | Area127_FlagIfLeaderMomo | area_w3c.cpp:192 | Area 127. Set (0x32) when the leader's byte `+0x89` is 5, then `MoveCmd_TestFB(0x4E, 0x33)` and the running object's `+0` = 0. |
 | 136 | set | Area128_TailLeave56 | area_w3c.cpp:254 | Area 128, tail kind 56, state 0: `Party_DropIn(6)`, then flag 0x88 set and the tail cleared. Tail 56 state 0 is armed by object trigger 61 (`Area128_Trigger61`). |
 | 137 | set | Area128_TailLeave56 | area_w3c.cpp:258 | Area 128, tail kind 56, state 0xA: flag 0x89 set, then `Field_ChangeArea(0x79, ...)` to area 121. State 0xA is armed by choice answer 0 (`Area128_ChoiceArmTail56`, message 0x49). |
 | 67 | set | Area128_InitPatches | area_w3c.cpp:283 | Area 128 init: when the previous area is 0x79 (121), flag 0x43 is set, 0x42 cleared and the patch chain applied. |
 | 66 | clear | Area128_InitPatches | area_w3c.cpp:284 | Area 128 init, same branch: flag 0x42 cleared when the area is entered from area 121. |
 | 67 | test | Area128_InitPatches | area_w3c.cpp:288 | Area 128 init: with the chapter byte `Cond_ByteFA` above 10 and flag 0x43 set, map cells (0x1F..0x20, 0x39) become 0xC0 and (0x1F..0x20, 0x3A) become 0xA1. |
 | 152 | set | Area130_TailGiveItem | area_w3c.cpp:394 | Area 130, tail kind 63, step 1: after an item from a six-entry pick is added (step 0, message 0x49), sound 0x106 and flag 0x98 set, then the tail disarmed. |
-| 119 | clear | Area131_TailLeave34 | area_w3c.cpp:503 | Area 131, tail kind 34, state 3: `Field_ScriptFlags ^ 0x16`, tail disarmed, the byte `0x904152` (`AreaW3c_CampFlag`) = 0, flag 0x77 cleared, `Field_ChangeArea(0x79, ...)` to area 121. Tail 34 is armed by object trigger 15. |
+| 119 | clear | Area131_TailLeave34 | area_w3c.cpp:503 | Area 131, tail kind 34, state 3: `Field_ScriptFlags ^ 0x16`, tail disarmed, the byte `0x904152` (`ReturnPoint_Away`) = 0, flag 0x77 cleared, `Field_ChangeArea(0x79, ...)` to area 121. Tail 34 is armed by object trigger 15. |
 | 55 | set | Area135_ChoiceFlag37 | area_w3d.cpp:194 | Area 135, choice 3 (`Area135_Choices[3]`): answer 0 sets flag 0x37. |
 | 55 | clear | Area135_ChoiceFlag37 | area_w3d.cpp:196 | Area 135, choice 3: any answer other than 0 clears flag 0x37. |
 | 12 | clear | Area135_ClearFlagC | area_w3d.cpp:206 | Area 135, handler 0 (`Area135_Handlers[0]`): flag 0xC cleared and the tail's sub byte (a count) set to 0. |
@@ -177,5 +177,5 @@ read and written inside one area.
   unknown from this code.
 - The meaning of the area 141 cell runs (`at::Run(n)`) and the area 128 map-cell
   values 0xC0 / 0xA1 needs a run to describe in player terms.
-- `AreaW3c_CampFlag` (`0x904152`, cleared with flag 119) is past the bank and
+- `ReturnPoint_Away` (`0x904152`, cleared with flag 119) is past the bank and
   is not a bit flag here; what it holds is not settled in these files.

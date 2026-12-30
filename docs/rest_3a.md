@@ -60,7 +60,7 @@ passes the word sign-extended and the fuzz compares the low word.
 
 | PC | Name | What |
 |---|---|---|
-| `0x42D710` | `BattleExtra_Dispatch` | `Mode8_Step5`'s call: `jmp [BattleExtra_States + 4 * (dword 0x929F00 & 0xFF)]`, 4 |
+| `0x42D710` | `BattleExtra_Dispatch` | `GameMode9_Frame`'s call: `jmp [BattleExtra_States + 4 * (dword 0x929F00 & 0xFF)]`, 4 |
 | `0x42D730` | `BattleExtra_Start` | state 0: `0x929F00` = `0x904C9F` + 2, `0x929F01` = `0x929F02` = 0 |
 | `0x42D750` | `BattleExtra_Leave` | state 1: `Window_ResetAll`, `Game_Step` + 1 |
 | `0x42D760` | `BattleExtra_TallyDispatch` | state 3: `jmp [BattleExtra_TallySteps + 4 * 0x929F01]`, 3 |
@@ -451,7 +451,7 @@ engine's.
 
 | Caller | Group | Calls |
 |---|---|---|
-| `Mode8_Step5` `0x517330` | ours (field_c3) | `BattleExtra_Dispatch` (`kMenuDispatchA`, rebound) |
+| `GameMode9_Frame` `0x517330` | ours (field_c3) | `BattleExtra_Dispatch` (`kMenuDispatchA`, rebound) |
 | BE1's `BattleExtra_EquipOpen`, `_EquipListInput` | ours | `_EquipSetupWindows`, `_EquipCommit`, `_EquipRefresh` (rebound) |
 | `BattleEnd_Step` `0x4311E0` through `BattleEnd_Steps[2]`, `[3]`; `BattleEnd_ExitStep` through `BattleEnd_ExitSteps[3]` | ours (battle_turn_steps) | the two dispatchers, `BattleEnd_ExitAwaitFade` (read in place) |
 | `BattleFx_Dispatch` (stack table) | ours (battle_fx_tasks) | slots 2, 4, 5, 11, 12 (its `kOriginals` rebound) |

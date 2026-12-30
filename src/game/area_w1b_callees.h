@@ -103,7 +103,7 @@ constexpr ::bof3::image::Va kA45NameSetsEnd{0x5F7653};
 // kLeaderDirZ: now ObjTrio[0].step_z (symbols.toml).
 // kLeaderCellWordX: now ObjTrio[0].x_whole (symbols.toml). the high word of +0x34
 // kLeaderCellWordZ: now ObjTrio[0].z_whole (symbols.toml). the high word of +0x38
-// kPlace: now AreaW0b_Place (symbols.toml). u16: the place the party stands on (world map)
+// kPlace: now AreaEntry_PendingArea (symbols.toml). u16: the place the party stands on (world map)
 // kMapMode: now AreaW0b_MapMode (symbols.toml). the world map's mode byte
 constexpr ::bof3::image::Va kLeaderCellX{0x905E66};      // the high words of Field_Kind2X / Z
 constexpr ::bof3::image::Va kLeaderCellZ{0x905E62};

@@ -9,35 +9,35 @@
 
 extern "C" {
 
-// Kind 0x48's state 7 (E2D's dispatcher 0x4789B0 by +2): a ring at 0x92D1C8.
-void __cdecl EffectKind48_State7_Start(void);
-void __cdecl EffectKind48_State7_Swell(void);
-void __cdecl EffectKind48_State7_Widen(void);
-void __cdecl EffectKind48_State7_Lift(void);
+// Kind 0x49's variant 4 (E2D's dispatcher 0x4789B0 by +2): a ring at 0x92D1C8.
+void __cdecl EffectKind49_V4Start(void);
+void __cdecl EffectKind49_V4Swell(void);
+void __cdecl EffectKind49_V4Widen(void);
+void __cdecl EffectKind49_V4Lift(void);
 // State 8: a spiral record at 0x92C4A4, turning up.
-void __cdecl EffectKind48_State8_Run(void);
-void __cdecl EffectKind48_State8_Start(void);
-void __cdecl EffectKind48_State8_Turn(void);
+void __cdecl EffectKind49_V5Run(void);
+void __cdecl EffectKind49_V5Start(void);
+void __cdecl EffectKind49_V5Turn(void);
 // State 9: sparks at the leader.
-void __cdecl EffectKind48_State9_Run(void);
-void __cdecl EffectKind48_State9_Start(void);
-void __cdecl EffectKind48_State9_Emit(void);
-void __cdecl EffectKind48_State9_Drain(void);
+void __cdecl EffectKind49_V6Run(void);
+void __cdecl EffectKind49_V6Start(void);
+void __cdecl EffectKind49_V6Emit(void);
+void __cdecl EffectKind49_V6Drain(void);
 // State 10: the spiral at the leader, turning down.
-void __cdecl EffectKind48_State10_Run(void);
-void __cdecl EffectKind48_State10_Start(void);
-void __cdecl EffectKind48_State10_Turn(void);
+void __cdecl EffectKind49_V7Run(void);
+void __cdecl EffectKind49_V7Start(void);
+void __cdecl EffectKind49_V7Turn(void);
 // State 11: the sphere at the leader.
-void __cdecl EffectKind48_State11_Run(void);
-void __cdecl EffectKind48_State11_Start(void);
-void __cdecl EffectKind48_State11_Draw(void);
+void __cdecl EffectKind49_V8Run(void);
+void __cdecl EffectKind49_V8Start(void);
+void __cdecl EffectKind49_V8Draw(void);
 // State 12: a burst record at 0x92C060 that travels, holds, grows and shrinks.
-void __cdecl EffectKind48_State12_Run(void);
-void __cdecl EffectKind48_State12_Start(void);
-void __cdecl EffectKind48_State12_Travel(void);
-void __cdecl EffectKind48_State12_Hold(void);
-void __cdecl EffectKind48_State12_Grow(void);
-void __cdecl EffectKind48_State12_Shrink(void);
+void __cdecl EffectKind49_V9Run(void);
+void __cdecl EffectKind49_V9Start(void);
+void __cdecl EffectKind49_V9Travel(void);
+void __cdecl EffectKind49_V9Hold(void);
+void __cdecl EffectKind49_V9Grow(void);
+void __cdecl EffectKind49_V9Shrink(void);
 
 // original 0x479970: the mean of two angles of 12 bits, taken the short way
 // round (0x800 added when they lie 0x800 or more apart). Answers in eax.
@@ -63,12 +63,12 @@ void __cdecl EffectKind4A_TrailDraw(void);
 // centre shaded `centre`, the rim `rim` (bytes).
 void __cdecl EffectKind4A_DrawGlow(const std::int32_t* point, unsigned size, unsigned centre, unsigned rim);
 
-// Kind 0x4B: 32 debris at a fixed cell; Effect_KindHandlers[0x4B].
+// Kind 0x4B: the lighthouse globe's 32 light rays (each a debris record) at a fixed cell; Effect_KindHandlers[0x4B].
 void __cdecl EffectKind4B_Run(void);
 void __cdecl EffectKind4B_Start(void);
-void __cdecl EffectKind4B_Scatter(void);
+void __cdecl EffectKind4B_TurnRays(void);
 // original 0x47B070: one debris record of 0x2C set at Sprite_Current's point.
-void __cdecl EffectKind4B_DebrisInit(unsigned char* debris);
+void __cdecl EffectKind4B_RayInit(unsigned char* debris);
 
 // Kind 0x4C: a spark line at a fixed cell for 300 frames; Effect_KindHandlers[0x4C].
 void __cdecl EffectKind4C_Run(void);

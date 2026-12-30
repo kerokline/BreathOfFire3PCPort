@@ -340,7 +340,7 @@ extern "C" void __cdecl PartyForm_Reload(void) {
     const unsigned char kept = ObjTrio[0].char_id;
     SH_CALL(PartySet_Load)(Cond_Flags[0xd2], Cond_Flags[0xd3], Cond_Flags[0xd4], 0);
     bool lone = false;
-    if (AreaW3c_CampFlag != 0) {
+    if (ReturnPoint_Away != 0) {
         const unsigned char flag = SH_CALL(Flags_Test)(At(::bof3::Img(Cond_Flags_addr) + 0xa0), 0x77);
         const U area = W(::bof3::Img(field_s::at::kArea));
         if (((flag & 0xFF) == 0 || area == 0xBB) && area != 0x85) lone = true;
@@ -369,7 +369,7 @@ extern "C" void __cdecl PartyForm_Reload(void) {
                 Sprite_Current = rv::Bytes(obj);
                 SH_CALL(Field_MemberSprite)(member, i);
                 SH_CALL(Sprite_SetAnimation)(rv::Current<records::PartyMember>()->direction);
-                if (AreaW3c_CampFlag != 0) {
+                if (ReturnPoint_Away != 0) {
                     rv::Current<records::PartyMember>()->state = 0;
                     rv::Current<records::PartyMember>()->step = 0;
                     rv::Current<records::PartyMember>()->state3 = 0;

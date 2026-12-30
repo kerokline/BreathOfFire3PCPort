@@ -103,7 +103,7 @@ extern "C" void __cdecl Area131_TailLeave34(void) {
     case 3:
         Field_ScriptFlags = static_cast<unsigned short>(Field_ScriptFlags ^ 0x16);
         AH_CALL(Area131_DisarmTail)();
-        B(::bof3::Img(AreaW3c_CampFlag_addr)) = 0;
+        B(::bof3::Img(ReturnPoint_Away_addr)) = 0;
         AH_CALL(Flags_Clear)(StoryFlags(), 0x77);
         AH_CALL(Field_ChangeArea)(0x79, 0x1A0000, 0x350000, 3);
         break;

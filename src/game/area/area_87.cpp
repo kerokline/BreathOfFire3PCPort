@@ -101,7 +101,7 @@ void PlaceMessage(const WorldMapTables& t) {
     const auto z = static_cast<std::int16_t>(ObjTrio[0].z_whole);
     const auto x = static_cast<std::int16_t>(ObjTrio[0].x_whole);
     if (AH_CALL(AreaMap_ByteAt)(x, z) == 0xA1) {
-        const unsigned place = AreaW0b_Place;
+        const unsigned place = AreaEntry_PendingArea;
         std::int32_t row = 0;
         for (U a = t.place_messages; a < t.place_messages_end; a += 0x20, ++row)
             if (Word(At(a)) == place) break;
@@ -186,7 +186,7 @@ void PlateShow(const WorldMapTables& t) {
     const unsigned kind = Cur()[0xB];
     unsigned animation;
     if (kind == 1) {
-        const unsigned place = AreaW0b_Place;
+        const unsigned place = AreaEntry_PendingArea;
         U entry = t.plate_anims;
         // DIV-0191: bounded at the table's end; a place not in it shows no
         // plate instead of reading the records after it (a fault otherwise).
@@ -236,7 +236,7 @@ void PlateHold() {
         unsigned char* const o = Cur();
         const unsigned shown = o[7];
         const bool leaves = o[0xB] != shown || Field_Request == 5 ||
-                            (shown == 1 && static_cast<U>(rv::As<records::EffectObject>(o)->work_18) != AreaW0b_Place);
+                            (shown == 1 && static_cast<U>(rv::As<records::EffectObject>(o)->work_18) != AreaEntry_PendingArea);
         if (leaves) {
             o[0x48] = 2;
             Cur()[9] = 8;
@@ -645,7 +645,7 @@ Callees g = kOriginals;
 // +0x40 - in area 86's block by address): when the party came from area 0x3C
 // (the word 0x802290), Field_ScriptFlags bit 13 cleared.
 extern "C" void __cdecl Area87_Init(void) {
-    if (AreaW2c_LastArea == 0x3C) Field_ScriptFlags = static_cast<unsigned short>(Field_ScriptFlags & 0xDFFF);
+    if (Area_Previous == 0x3C) Field_ScriptFlags = static_cast<unsigned short>(Field_ScriptFlags & 0xDFFF);
 }
 
 // original 0x40FC60 (WorldMap_FieldHooks 0x662DF0 entry 4; area 45's

@@ -130,7 +130,7 @@ extern "C" void __cdecl ShopMode_Begin(void) {
         unsigned char* const o = AtShopStates(::bof3::Img(Sprite_Objects_addr) + shop_states::at::kSpriteStride * static_cast<U>(static_cast<int>(object)));
         PutLong(::bof3::Img(shop_states::at::kSpriteCurrent.v), Addr(o));
         BattleE1_Mode = static_cast<unsigned char>(o[0x18] + 2);
-        ScenaSc1_ShopByteB = o[0x1C];
+        ShopStates_ShopNumber = o[0x1C];
     }
     for (U n = 0; n < shop_states::at::kActors; ++n) {
         const U r = ::bof3::Img(Field_ActorStates_addr) + n * shop_states::at::kActorStride;
@@ -144,8 +144,8 @@ extern "C" void __cdecl ShopMode_Begin(void) {
     FieldS_Step = 0;
     BShopStates(::bof3::Img(shop_states::at::kCount.v)) = 6;
     ShopStates_Clear0A = 0;
-    ShopStates2_ShopList = ::bof3::Img(shop_states::at::kShopRecords.v) + shop_states::at::kShopRecordBytes * ScenaSc1_ShopByteB;
-    ParchShisuStock(ScenaSc1_ShopByteB, AtShopStates(ShopStates2_ShopList));   // DIV-0188
+    ShopStates2_ShopList = ::bof3::Img(shop_states::at::kShopRecords.v) + shop_states::at::kShopRecordBytes * ShopStates_ShopNumber;
+    ParchShisuStock(ShopStates_ShopNumber, AtShopStates(ShopStates2_ShopList));   // DIV-0188
 }
 
 // original 0x57F5D0 (PSX 0x801D0FF8), ShopMode_States 1 and 4: the way out.

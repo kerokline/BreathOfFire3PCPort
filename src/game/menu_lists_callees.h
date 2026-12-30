@@ -30,7 +30,7 @@ namespace at {
 // kStep: now FieldS_State (symbols.toml). u8 step inside a state
 constexpr ::bof3::image::Va kCountdown{0x929F04};     // u8 the open / close countdown
 // kCursor: now MenuLists_Cursor (symbols.toml). u8 the top bar's cursor, 0..6
-// kOpenedAt: now ScenaSc6_Load10 (symbols.toml). u8: 1 opens the menu straight on state 5, step 5
+// kOpenedAt: now FieldMenu_DirectTactics (symbols.toml). u8: 1 opens the menu straight on state 5, step 5
 // kPartyChanged: now MenuLists_PartyChanged (symbols.toml). u8: set when a member of the party left it
 // kMemberCount: now Field_MemberCount (symbols.toml). Field_MemberCount (u8)
 // The party (area_entry_callees.h, battle_draw_callees.h): three bytes of

@@ -174,7 +174,7 @@ extern "C" void __cdecl Area193_Tail57(void) {
         AH_CALL(Field_ChangeArea)(0xBD, 0x12000000, 0x17FF0000, 2);
         const unsigned char bits = Field_StatusBits;
         B(::bof3::Img(Field_ScriptFlags2_addr)) |= 0x40;
-        B(::bof3::Img(AreaW3g_HealByte_addr)) = 2;
+        B(::bof3::Img(ReturnPoint_Facing_addr)) = 2;
         SetWord(Mem(::bof3::Img(Cond_Flags_addr) + 0xcc), 0);
         B(::bof3::Img(Cond_Flags_addr) + 0xcf) = 0xF0;
         B(::bof3::Img(Cond_Flags_addr) + 0xce) = 0;

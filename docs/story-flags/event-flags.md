@@ -53,7 +53,7 @@ Saves: 20 22 32..37 39.
 | Op | Function | File:line | Context |
 |---|---|---|---|
 | set | Area77_SetFlag4 | area_w2a.cpp:209 | Area 77 handler 5 (`Area77_Handlers[5]`). The handler does only this. The file header says choice k + 2 runs handler k (reading, not checked). |
-| test | On | effect_5a.cpp:158 | Kind 0x18 sub-kind 5's test reads the bank's first dword: "on" when flags 4..7, masked by bits 4..7 of the word +0x3A, equal bits 0..3 of +0x3A. Callers: `EffectKind18_05_Start` (321), `_Idle` (343), `_Pulse` (392); on starts or keeps a palette pulse. Which of flags 4..7 count comes from +0x3A. |
+| test | On | effect_5a.cpp:158 | Kind 0x18 sub-kind 5's test reads the bank's first dword: "on" when flags 4..7, masked by bits 4..7 of the word +0x3A, equal bits 0..3 of +0x3A. Callers: `EffectKind18Sub05_Start` (321), `_Idle` (343), `_Pulse` (392); on starts or keeps a palette pulse. Which of flags 4..7 count comes from +0x3A. |
 
 ## Flag 5 (0x05)
 
@@ -81,8 +81,8 @@ Saves: 20 22 32..37 39.
 |---|---|---|---|
 | set | Scena06_Run15 | scena_sc6.cpp:1812 | Chapter 6 run 15 step 6: effect kind 0x4B, drop-in 6, `Cond_ByteFE = 1`, sounds 0x207 and 0x201, then step 9. |
 | test | On | effect_5a.cpp:158 | As the row for flag 4: the same dword read. |
-| test | EffectKind18_1F_Start | effect_5a.cpp:527 | Kind 0x18 sub-kind 0x1F, state 0. Set: state 3 (palette cycle runs at once); clear: state 1. |
-| test | EffectKind18_1F_Wait | effect_5a.cpp:537 | Sub-kind 0x1F, state 1. Once set: brighten (state 2), then the cycle. |
+| test | EffectKind18Sub1F_Start | effect_5a.cpp:527 | Kind 0x18 sub-kind 0x1F, state 0. Set: state 3 (palette cycle runs at once); clear: state 1. |
+| test | EffectKind18Sub1F_Wait | effect_5a.cpp:537 | Sub-kind 0x1F, state 1. Once set: brighten (state 2), then the cycle. |
 
 ## Flag 11 (0x0B)
 
@@ -463,7 +463,7 @@ Saves: 20 22 34..37 39.
 
 | Op | Function | File:line | Context |
 |---|---|---|---|
-| set | Area108_FlagIfEffectState5 | area_w2f.cpp:331 | Area 108 handler 8: when `Character_IndexById[leader's +0x89]` is 5, flag 48, `MoveCmd_TestFB(1, 0xB)`, and the running object's `+0` = 0. |
+| set | Area108_FlagIfLeaderMomo | area_w2f.cpp:331 | Area 108 handler 8: when `Character_IndexById[leader's +0x89]` is 5, flag 48, `MoveCmd_TestFB(1, 0xB)`, and the running object's `+0` = 0. |
 
 ## Flag 49 (0x31)
 
@@ -471,7 +471,7 @@ Saves: 20 22 32..37 39.
 
 | Op | Function | File:line | Context |
 |---|---|---|---|
-| set | Area84_SetFlag31At5 | area_w2a.cpp:498 | Area 84 handler 0. Clears bit 0 of the active member's +0x80; then, only when the leader's byte +0x89 is 5, sets flag 49 (0x31), calls `MoveCmd_TestFB(9, 0x10)` and clears the running object's byte +0. |
+| set | Area84_FlagIfLeaderMomo | area_w2a.cpp:498 | Area 84 handler 0. Clears bit 0 of the active member's +0x80; then, only when the leader's byte +0x89 is 5, sets flag 49 (0x31), calls `MoveCmd_TestFB(9, 0x10)` and clears the running object's byte +0. |
 
 ## Flag 50 (0x32)
 
@@ -479,7 +479,7 @@ Saves: 20 22 35..37.
 
 | Op | Function | File:line | Context |
 |---|---|---|---|
-| set | Area127_ClearActive80 | area_w3c.cpp:192 | Area 127. Set (0x32) when the leader's byte `+0x89` is 5, then `MoveCmd_TestFB(0x4E, 0x33)` and the running object's `+0` = 0. |
+| set | Area127_FlagIfLeaderMomo | area_w3c.cpp:192 | Area 127. Set (0x32) when the leader's byte `+0x89` is 5, then `MoveCmd_TestFB(0x4E, 0x33)` and the running object's `+0` = 0. |
 
 ## Flag 51 (0x33)
 
@@ -633,7 +633,7 @@ Saves: 34.
 
 | Op | Function | File:line | Context |
 |---|---|---|---|
-| set | Area94_InitPatches | area_w2c.cpp:695 | Area 94 init (+0x40), only when the previous area (`AreaW2c_LastArea`) is 0x79. Sets 66, clears 67, then applies the area map's patch chain. |
+| set | Area94_InitPatches | area_w2c.cpp:695 | Area 94 init (+0x40), only when the previous area (`Area_Previous`) is 0x79. Sets 66, clears 67, then applies the area map's patch chain. |
 | clear | Area128_InitPatches | area_w3c.cpp:284 | Area 128 init, same branch: flag 0x42 cleared when the area is entered from area 121. |
 | clear | Scena13_Start | scena_sc13.cpp:184 | Same step as the row above: 66 cleared. |
 
@@ -1104,7 +1104,7 @@ Saves: 20 22 36..37.
 
 | Op | Function | File:line | Context |
 |---|---|---|---|
-| set | Area171_Leader89Gate | area_w4b.cpp:715 | Area 171 handler 0: leader's +0x89 is 5 and byte `AreaW4b_GateKey` (0x903DB6) is 0x4B: flag 0x73 set, map cells (2..3, 0x21..0x22) rewritten (0xC0 / 0). |
+| set | Area171_Leader89Gate | area_w4b.cpp:715 | Area 171 handler 0: leader's +0x89 is 5 and Momo's weapon `CharacterRecords[5]` +0x12 (0x903DB6) is 0x4B: flag 0x73 set, map cells (2..3, 0x21..0x22) rewritten (0xC0 / 0). |
 | test | Area171_StepHook | area_w4b.cpp:793 | Area 171 step hook, `Cond_ByteFD` 2: flag 0x73 clear lets a step onto map byte 0x89 arm tail kind 48 at 20 (message 2); set disables it. |
 
 ## Flag 116 (0x74)
@@ -1146,11 +1146,11 @@ Saves: 9 18..19 27 30.
 | Op | Function | File:line | Context |
 |---|---|---|---|
 | set | `Rest_Begin` | `field_s.cpp:245` | Otherwise set, unless the chapter is `0xE` and its row's flag 5 is set. Then `Transition_Start(0)`. |
-| clear | `Area_ReturnGate` | `event_ops.cpp:1395` | Cleared, then `Field_ChangeArea` to the return point `AreaW2d_ReturnPoint`. |
+| clear | `Area_ReturnGate` | `event_ops.cpp:1395` | Cleared, then `Field_ChangeArea` to the return point `ReturnPoint_X`. |
 | clear | `Rest_PlaceParty` | `field_s.cpp:285` | Cleared when the area is `0x85` (place kind 1). |
-| clear | `GameMode3_Leave` | `mode_rest.cpp:187` | `at::kTripFlag` (`mode_rest_callees.h:45`) is `0x77`. Cleared on the branch that clears `AreaW3c_CampFlag` and changes area to the kept return point. |
-| clear | Area131_TailLeave34 | area_w3c.cpp:503 | Area 131, tail kind 34, state 3: `Field_ScriptFlags ^ 0x16`, tail disarmed, the byte `0x904152` (`AreaW3c_CampFlag`) = 0, flag 0x77 cleared, `Field_ChangeArea(0x79, ...)` to area 121. Tail 34 is armed by object trigger 15. |
-| clear | Area187_TailMessage2 | area_w4d.cpp:708 | Area 187, tail kind 29 (armed by object trigger 14), state 2 after message 2 closes: the byte `0x904152` (`AreaW3c_CampFlag`) = 0, flag 0x77 cleared, change to the saved return point with flags 4. |
+| clear | `GameMode3_Leave` | `mode_rest.cpp:187` | `at::kTripFlag` (`mode_rest_callees.h:45`) is `0x77`. Cleared on the branch that clears `ReturnPoint_Away` and changes area to the kept return point. |
+| clear | Area131_TailLeave34 | area_w3c.cpp:503 | Area 131, tail kind 34, state 3: `Field_ScriptFlags ^ 0x16`, tail disarmed, the byte `0x904152` (`ReturnPoint_Away`) = 0, flag 0x77 cleared, `Field_ChangeArea(0x79, ...)` to area 121. Tail 34 is armed by object trigger 15. |
+| clear | Area187_TailMessage2 | area_w4d.cpp:708 | Area 187, tail kind 29 (armed by object trigger 14), state 2 after message 2 closes: the byte `0x904152` (`ReturnPoint_Away`) = 0, flag 0x77 cleared, change to the saved return point with flags 4. |
 | clear | Area191_Tail53 | area_w4e.cpp:982 | Same tail, state 0xA: change back to the saved return area with flags 4, `0x904152` = 0, flag 0x77 cleared. |
 | clear | Area191_Tail53 | area_w4e.cpp:998 | Same tail, state 0x1E: `Field_ChangeArea(150, 0x180000, 0x300000, 1)`, `0x904152` = 0, flag 0x77 cleared. |
 | clear | Area192_Tail54 | area_w4f.cpp:273 | Same tail, state 0xA: change to the saved return point with flags 4, `0x904152` = 0, flag 0x77 cleared. |
@@ -1158,11 +1158,11 @@ Saves: 9 18..19 27 30.
 | clear | Area193_Tail57 | area_w4f.cpp:517 | Area 193, tail kind 57 (armed by `Area193_StepHook` at state 0xA, message 0x1C), state 0xC: flag 0x77 cleared, `Field_ChangeArea(189, 0x12000000, 0x17FF0000, 2)`, walk bytes `0x90405C..0x90405F` reset. |
 | clear | Area193_Tail57 | area_w4f.cpp:534 | Same tail, state 0xE: flag 0x77 cleared, `Field_ChangeArea(151, 0x160000, 0x150000, 3)`. |
 | clear | Scena14_Run1 | scena_sc13.cpp:1703 | Chapter 14 run 1 step 0x14 (not 0x19): cleared, byte 0x904152 zeroed, `ChangeArea(0xC1, ..., 0x83)`. |
-| clear | Scena15_Run1 | scena_sc15.cpp:571 | Chapter 15 run 1 step 0x14 (not 0x19): cleared, `AreaW3c_CampFlag` zeroed, `ChangeArea(0xC1, ..., 0x83)`. Same shape as chapter 14's run 1. |
+| clear | Scena15_Run1 | scena_sc15.cpp:571 | Chapter 15 run 1 step 0x14 (not 0x19): cleared, `ReturnPoint_Away` zeroed, `ChangeArea(0xC1, ..., 0x83)`. Same shape as chapter 14's run 1. |
 | test | `Area_ReturnGate` | `event_ops.cpp:1393` | A step onto a `0xA1` cell (input flags `0x40`, `Cond_ByteFD` 1, not area `0xBB`) does nothing unless the flag is set. |
 | test | `Field_PartySetUp` | `field_event.cpp:555` | With input flag `0x40`, outside areas `0xBD` and `0xBB`, a set flag places the whole party, not the leader alone. |
 | test | `Rest_Begin` | `field_s.cpp:238` | When set: state 6 and script message `0xEF`, nothing more. |
-| test | `PartyForm_Reload` | `field_s.cpp:548` | With `AreaW3c_CampFlag` set: a clear flag, or area `0xBB`, outside area `0x85`, reloads the leader alone. |
+| test | `PartyForm_Reload` | `field_s.cpp:548` | With `ReturnPoint_Away` set: a clear flag, or area `0xBB`, outside area `0x85`, reloads the leader alone. |
 | test | Area191_Init | area_w4e.cpp:1080 | Area 191's init: flag 0x77 set returns before the six objects are placed. Clear: an object list chosen by chapter row 14 bit 0xA, the level byte and the walk count. |
 | test | Area191_Kind18Flag77 | area_w4e.cpp:1100 | Effect kind 18 state 77: flag 0x77 set resets the walk word, the step counters, adds 1 to the walk count and sets `Field_StatusBits` bit 0; clear, nothing. Then `Effect_Release`. |
 | test | Area192_Init | area_w4f.cpp:373 | Area 192's init: flag 0x77 set returns before the six place-ops run. Twin of `Area191_Init`. |
@@ -1399,7 +1399,7 @@ Saves: 37.
 |---|---|---|---|
 | set | Scena17_EndReturn | scena_sc15.cpp:2684 | Chapter 17 end step 0, the return after the ending: 146 set, then row 15's flags 9..22 cleared (`+0x78`, line 2685), area 0x8F, chapter byte 15. |
 | test | Save_BuildBlock | rest_2c.cpp:402 | Building the save block: `Flags_Test(event bank, 0x92)`'s al is stored at `0x904694`, a byte of the slot summary (`0x904680`). |
-| test | CommuPose_KindB | rest_4a.cpp:1090 | A building's resident pose (kind B): for the second resident (count 1), flag 0x92 set gives pose 0xC00B, clear gives 0xD4. |
+| test | CommuTalk_KindB | rest_4a.cpp:1090 | A building's resident pose (kind B): for the second resident (count 1), flag 0x92 set gives pose 0xC00B, clear gives 0xD4. |
 
 ## Flag 147 (0x93)
 
@@ -1566,9 +1566,9 @@ No site in our source names this flag.
 | set | Area109_SwitchHook | rest_3g.cpp:616 | Same loop: each `0x65DE60` flag whose bit of (pattern mod 6) is 1 is set. Then `Effect_HoldFlag1C(0xF)` and sounds 0x206, 0x202. |
 | toggle | Area167_CellHook | area_w4a.cpp:1205 | Area 167 cell hook: when the leader's cell and facing match the one record of `Area167_Switch` (0x63C594), the flag number is that record's byte +3, read from the image's data; the flag is inverted and tail kind 32 armed at state 5. |
 | set | ChangeIfCounter3 | area_w4b.cpp:270 | Area 170 tail kind 37 helper: when counter 3 equals the given count, sets the flag passed in, then `Field_ChangeArea(170, ...)`. Its six callers pass 0x55, 0x56 or 0x57 (rows below). |
-| test | DoorFlag | effect_5a.cpp:168 | Kind 0x18 sub-kind 7 (door): tests `Cond_Flags + 8 * row`, row from byte table 0x65DDB4[k] (`kFlagRows7`), bit from 0x65DDB8[k] (`kFlagBits7`), k the door +0xB (0..2). It is the event bank only if the row byte is 0x14..0x18. Callers `EffectKind18_07_Start` (694: set opens at once) and `_Wait` (712: once set, the door slides open). |
-| test | EffectKind18_06_Wait | effect_5a.cpp:584 | Kind 0x18 sub-kind 6, state 1. Flag is +0x34, written in state 0 (`EffectKind18_06_Start`, 573) from byte table 0x65DB84 (`kFlags6`) by the set index +0x36 (0..2). Once set: sounds 0x202 and 0x201, state 2 (turn). |
-| clear | EffectKind18_06_Turn | effect_5a.cpp:603 | Sub-kind 6, state 2: after 0x10 frames the level +0x3A steps to (+0x3A + 1) & 3, the flag +0x34 is cleared and it waits again. The flag is a one-shot "turn once" request. |
+| test | DoorFlag | effect_5a.cpp:168 | Kind 0x18 sub-kind 7 (door): tests `Cond_Flags + 8 * row`, row from byte table 0x65DDB4[k] (`kFlagRows7`), bit from 0x65DDB8[k] (`kFlagBits7`), k the door +0xB (0..2). It is the event bank only if the row byte is 0x14..0x18. Callers `EffectKind18Sub07_Start` (694: set opens at once) and `_Wait` (712: once set, the door slides open). |
+| test | EffectKind18Sub06_Wait | effect_5a.cpp:584 | Kind 0x18 sub-kind 6, state 1. Flag is +0x34, written in state 0 (`EffectKind18Sub06_Start`, 573) from byte table 0x65DB84 (`kFlags6`) by the set index +0x36 (0..2). Once set: sounds 0x202 and 0x201, state 2 (turn). |
+| clear | EffectKind18Sub06_Turn | effect_5a.cpp:603 | Sub-kind 6, state 2: after 0x10 frames the level +0x3A steps to (+0x3A + 1) & 3, the flag +0x34 is cleared and it waits again. The flag is a one-shot "turn once" request. |
 | test | EffectKind18Sub0C_Start | effect_5b.cpp:581 | Kind 0x18 sub-kind 0x0C, state 0. Flag from byte table 0x65DFC4 (`kSub0CFlags`, 8 entries) by the column +0x36 (`Sub0CFlag`, line 566). Set: frame 3, state 3; clear: frame 0, state 1. |
 | test | EffectKind18Sub0C_Wait | effect_5b.cpp:592 | Sub-kind 0x0C, state 1. Same flag; once set: sound 0x201, opens. |
 | test | EffectKind18Sub0C_Idle | effect_5b.cpp:609 | Sub-kind 0x0C, state 3. Same flag; once clear: closes. |
@@ -1581,7 +1581,7 @@ No site in our source names this flag.
 | clear | EffectKind18Sub5C_WaitNear | effect_6d.cpp:292 | Sub-kind 0x5C, state 1. Leader near (or `Cond_ByteFE` 1): clears flag +8, sound, opens. |
 | set | EffectKind18Sub5C_Close | effect_6d.cpp:324 | Sub-kind 0x5C, state 4. Closed again: sets flag +8. Reading, not checked: the flag says "this door is shut" while the effect lives. |
 | test | `Field_AfterBattleTally` | `field_e2.cpp:210` | Loop over 246..255 (`0xF6..0xFF`) for the first clear flag. Only from chapter 8 with `FieldE2_LevelA` not 0. |
-| set | `Field_AfterBattleTally` | `field_e2.cpp:228` | That first clear flag (246..255) is set when the counter `Rest4a_ClockA` reaches its threshold. The threshold depends on records counted at `Community_Records`. |
+| set | `Field_AfterBattleTally` | `field_e2.cpp:228` | That first clear flag (246..255) is set when the counter `Commu_ClearBuildBattles` reaches its threshold. The threshold depends on records counted at `Community_Records`. |
 | test | `FieldTail_StoryWarp` | `field_e2.cpp:1416` | Loop from 255 down to 246 for the highest set flag. It picks the area `0xB9 - (255 - n)`, or `0xAF` when none is set, for `Field_ChangeArea`. |
 | test | `ItemUse_FaerieTiara` | `item_use.cpp:270` | Loop from 255 down to 246. `ModeRest_AreaAsked` = `0xB9` less one for each clear flag above the first set one. Keeps the return point. |
 | test | `EventCond_StoryFlag` | `field_o.cpp:1304` | Event-script condition 12. The flag is the script's operand byte. |

@@ -717,7 +717,7 @@ namespace area_w3d { std::uint8_t g_place_marker = 0; }
 extern "C" void __cdecl Area135_Init(void) {
     unsigned char zone = Cond_ByteFD;
     if (zone == 4) {
-        if (B(::bof3::Img(AreaW1a_EntryZone_addr)) == 1) PlaceMarker(zone);
+        if (B(::bof3::Img(Area_PreviousZone_addr)) == 1) PlaceMarker(zone);
         B(::bof3::Img(MoveScript_PartyRecords_addr) + 0x30) = static_cast<unsigned char>(B(::bof3::Img(MoveScript_PartyRecords_addr) + 0x30) | 1);
     }
     if (zone == 4 || zone == 6 || zone == 7) {

@@ -252,7 +252,7 @@ Scena10_Shake; the shared exit calls it when the step, read there, is above
 **Scena10_StepHook**: 0x4B (`Cond_ByteFD` 1, flag 0x10 clear, x at most
 0x40000, the z cell 0x6B..0x6E: run 4 step 0x1E), 0x52 (`Cond_ByteFD` 0:
 the cells, ObjTrio +0x8 as chapter 9's; group SC7's
-`Scena07_PartyHas89State2` at `0x55BBB1` - 0: counter 0 0x10; else flag 0x33
+`Scena07_PartyHasGarr` at `0x55BBB1` - 0: counter 0 0x10; else flag 0x33
 and run 0xB step 0x23; then flag 7 at x 0x458000), 0x78 (`Cond_ByteFD` 0,
 x 0x58000: a member with +0x89 = 2 - flag 0x37, an area change into 0x78,
 run 0xD; `Cond_ByteFD` 5, x 0x2B8000: run 0xD step 0xA), 0x80 (ObjTrio +0x8
@@ -290,7 +290,7 @@ shadow name `scena_sc9b`:
   own, as SC12's Run4 / Run8 and SC9a's Run15. No harness edit.
 - **Callees** beyond the harness's 70: `Flags_Test` as a `kFlag` (al
   alone); `0x56D800` a byte `0xFF..0x0D`; `Field_StartEventBattle`,
-  `EventOp_0x` (group SE's, by name); `Scena07_PartyHas89State2` (SC7's, a
+  `EventOp_0x` (group SE's, by name); `Scena07_PartyHasGarr` (SC7's, a
   `kFlag`); `Inventory_Count` / `Inventory_Add` / `Item_NamePtr` masked to
   the bytes they read (the originals push the item with garbage above al),
   `Item_NamePtr` answering a 16-byte record of the fuzz's own filled from
@@ -340,7 +340,7 @@ coverage `Flags_Test` 68,417, `ScriptFlags_Set40` 103,689, `Flags_Set`
 40,061, `0x56D800` 6,000, the cell stand-ins 5,582, `Sound_PlayEffect` 1,985.
 Chapter 10: 234,000 rounds over 39 functions (6,000 each), 252,745 calls,
 **0 mismatches**, 26,563 bytes of state (37 regions); every callee the block
-calls is reached - among the rarest `Scena10_StartRun1` 9, `Scena07_PartyHas89State2`
+calls is reached - among the rarest `Scena10_StartRun1` 9, `Scena07_PartyHasGarr`
 53, `Scena10_MsgByMemberB` 49, `Scena10_HasItem4Eto55` 85, `Music_Play` 104,
 `Sprite_SetAnimation` 158, the most `Party_DropIn` 50,318 and
 `ScriptFlags_Set40` 49,020 - and every state and run table entry
@@ -543,7 +543,7 @@ R6i, refused.
 | `0x5341C0` `Scenario_CallB` | call table B's thunk | named by SCH, not taken | by name |
 | `0x4410B0` `Field_StartEventBattle` | an event battle's set-up by id | group SE, ours | by name |
 | `0x57A010` `EventOp_0x` | the event op on `Scena10_SpriteScript` | group SE, ours | by name |
-| `0x550F80` `Scena07_PartyHas89State2` | called at `0x55BBB1` | group SC7, ours | by name |
+| `0x550F80` `Scena07_PartyHasGarr` | called at `0x55BBB1` | group SC7, ours | by name |
 | `0x56D800` | the cell-record search | nobody (group SX this wave) | raw |
 | `0x532ED0` | the party placed before an event battle | nobody (SX) | raw |
 | `0x56D6F0` | `Field_StatusBits` bit 7 | nobody (SX) | raw |

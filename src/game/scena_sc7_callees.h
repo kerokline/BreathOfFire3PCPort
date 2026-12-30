@@ -50,12 +50,12 @@ constexpr std::uint32_t kScriptFlagsHi = 0x9039A3;
 // kRequest: now Field_Request (symbols.toml). Field_Request, u8
 constexpr std::uint32_t kMessage = 0x7DEE48;      // u16: the message id last opened
 // kPendingKind: now Area_EnterTransition (symbols.toml). u8: the pending area change's kind
-// kAreaTrack: now AreaW1f_MusicCurrent (symbols.toml). u8: the track the next area wants
+// kAreaTrack: now Area_MusicTrack (symbols.toml). u8: the track the next area wants
 // kAreaTransition: now ModeFlow_AreaTransition (symbols.toml). u8: GameMode_Field's transition kind for the area change
 // kKind2X: now Field_Kind2X (symbols.toml). Field_Kind2X, s32
 // kKind2Z: now Field_Kind2Z (symbols.toml). Field_Kind2Z, s32
 // kKind2Hold: now Field_Kind2Hold (symbols.toml). Field_Kind2Hold
-// kLoadByte: now ScenaSc6_Load10 (symbols.toml). u8 set 1 by chapter 8 run 11 (Gfx_UnpackNext +0x34)
+// kLoadByte: now FieldMenu_DirectTactics (symbols.toml). u8 set 1 by chapter 8 run 11 (Gfx_UnpackNext +0x34)
 // kF3Divisor: now MoveScript_F3Divisor (symbols.toml). MoveScript_F3Divisor, u16
 // kMoveSpeeds: now Field_MoveSpeeds (symbols.toml). Field_MoveSpeeds (bytes +4 and +5 read)
 // kCamDistance: now Camera_Distance (symbols.toml). Camera_Distance, u16

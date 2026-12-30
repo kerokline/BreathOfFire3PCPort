@@ -74,7 +74,7 @@ void ChoiceMessageByAnswer() {
 
 // Field_ChangeArea to the return point (its area word, x, z) with flags 4.
 void ChangeToReturnPoint() {
-    AH_CALL(Field_ChangeArea)(Word(Mem(::bof3::Img(AreaW4d_ReturnArea_addr))), Long(Mem(::bof3::Img(AreaW2d_ReturnPoint_addr))), Long(Mem(::bof3::Img(AreaW4d_ReturnZ_addr))), 4);
+    AH_CALL(Field_ChangeArea)(Word(Mem(::bof3::Img(ReturnPoint_Area_addr))), Long(Mem(::bof3::Img(ReturnPoint_X_addr))), Long(Mem(::bof3::Img(ReturnPoint_Z_addr))), 4);
 }
 
 }  // namespace

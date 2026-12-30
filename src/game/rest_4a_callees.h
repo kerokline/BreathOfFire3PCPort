@@ -48,7 +48,7 @@ constexpr ::bof3::image::Va kSlotSteps{0x6528EC};         // u8 by object +0x28:
 
 // --- the community's simulation (CommuSim_*) -------------------------------------
 // kClock: now Game_BattleCount (symbols.toml). dword: the clock the simulation compares (GameMode_Field counts it on Field_Request 3)
-// kClockA: now Rest4a_ClockA (symbols.toml). dword: cleared at the first entry, not read here
+// kClockA: now Commu_ClearBuildBattles (symbols.toml). dword: cleared at the first entry, not read here
 // kStampGrow: now Rest4a_StampGrow (symbols.toml). dword: the clock at the last growth
 // kStampShrink: now Rest4a_StampShrink (symbols.toml). dword: the clock at the last shrink
 // kStampMood: now Rest4a_StampMood (symbols.toml). dword: the clock at the last mood update
@@ -68,11 +68,11 @@ constexpr unsigned kBuildingCount = 8;
 constexpr ::bof3::image::Va kRecordCopies{0x9048F0};      // 60 x 5 bytes copied from kRecordTraits at a spawn
 constexpr ::bof3::image::Va kSpawnCount{0x904A90};        // u8: kSpawned's count
 constexpr ::bof3::image::Va kSpawned{0x904F00};           // u8 list: the records spawned
-// kRemovedCount: now Rest4a_RemovedCount (symbols.toml). u8: kRemoved's count
+// kRemovedCount: now Commu_LostCount (symbols.toml). u8: kRemoved's count
 constexpr ::bof3::image::Va kRemoved{0x9039C0};           // u8 list: the records removed (bit 7: removed at a kind-9 roll)
 constexpr ::bof3::image::Va kEventCount{0x937F80};        // u8: kEvents' count
 constexpr ::bof3::image::Va kEvents{0x904CA0};            // 2-byte events (kind, record)
-// kPrevArea: now AreaW2c_LastArea (symbols.toml). u16: the area the field came from
+// kPrevArea: now Area_Previous (symbols.toml). u16: the area the field came from
 constexpr ::bof3::image::Va kAreaKinds{0x652850};         // u8 by area number (0x652900 - 0xB0): kinds 4 and 5 queue an event (image .data)
 constexpr ::bof3::image::Va kLevelLitCosts{0x65290C};     // u16 by kLevelLit (image .data)
 constexpr ::bof3::image::Va kLevelDarkNeeds{0x65291B};    // u8 by kLevelDark: the kLevelLit it needs (image .data)

@@ -381,8 +381,8 @@ const sh::Region kRegions[] = {
     {0x929F00, 0x14},                     // 0x929F00, 0x929F0C (the shop bytes), Field_Kind2Hold 0x929F12
     {0x66C7E8, 2},                        // Game_Mode
     {at::kChoiceBits, 4},                 // the message box's choice bits
-    {AreaW1f_MusicCurrent_addr, 1},       // 0x904CD0
-    {AreaW2c_LastArea_addr, 2},           // the word just past Sprite_ObjectsExtra (area 0x10)
+    {Area_MusicTrack_addr, 1},       // 0x904CD0
+    {Area_Previous_addr, 2},           // the word just past Sprite_ObjectsExtra (area 0x10)
     {CharacterRecords_addr, 8 * at::kMemberStride}, // the eight member records (Scena02_StripMember)
 };
 
@@ -526,7 +526,7 @@ void Seed(unsigned k) {
     if (sh::Often()) M(0x8034F1)[0] = static_cast<unsigned char>(SH_PICK(0, 1));   // Cond_ByteFD
     if (sh::Half()) M(at::kChoiceBits)[0] ^= 2;
     if (sh::Half()) M(0x8034E1)[0] ^= 1;                                            // Field_StatusBits bit 0
-    if (sh::Half()) SetWordAt(AreaW2c_LastArea_addr, 0x5A);
+    if (sh::Half()) SetWordAt(Area_Previous_addr, 0x5A);
     if (sh::Half()) M(ObjTrio_addr + 0x283)[0] = 7;
     // The leader's cell (Scena02_Scene08 step 8, the door helpers, Scena02_Scene1A step 0x19).
     unsigned char* const lead = sh::ObjectOf(0);

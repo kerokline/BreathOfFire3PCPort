@@ -147,7 +147,7 @@ extern "C" void __cdecl Area49_SwapFlags2To3(void) {
 // Then, with Field_Request 5, bit 0x2000 cleared again. Sprite_Current read
 // again after every call, as the original's.
 extern "C" void __cdecl Area49_EffectFrame(void) {
-    if (Field_Request == 5 && Game_AreaNumber != Word(Mem(::bof3::Img(AreaW0b_Place_addr)))) {
+    if (Field_Request == 5 && Game_AreaNumber != Word(Mem(::bof3::Img(AreaEntry_PendingArea_addr)))) {
         AH_CALL(Area49_SwapFlags2To3)();
         return;
     }

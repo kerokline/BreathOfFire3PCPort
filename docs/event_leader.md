@@ -50,7 +50,7 @@ ops) sit at `0x660960` between the control steps and the swap steps.
 What sets each state was read from its setter: 3 `Field_LeaderSwapTest`
 (Field_ScriptFlags2 bit 10), 4 `Field_LeaderMenuTest` (bit 11), 5
 `Field_LeaderStepLands` on `Field_EncounterDue` (bit 12), 7
-`Field_LeaderTalkTest` on a passage cell, 10 `Field_LeaderCheckTest` /
+`Field_LeaderTalkTest` on a passage cell, 10 `Field_LeaderActionTest` /
 `Field_LeaderEffectTest`. Each state's last step clears its bit. The names
 ("swap", "menu", "encounter", "passage", "action") follow those setters;
 what the player sees in each was not checked in game and the names are

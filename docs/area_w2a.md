@@ -160,7 +160,7 @@ Handler 3 is `Area80_ResetCameraShift`.
 
 | PC | Name | Size | Root | Shape | What |
 |---|---|--:|---|---|---|
-| `0x40F6E0` | `Area84_SetFlag31At5` | `0x3E` | handler 0 (PSX `0x801F2C04`) | kHandler | the active member's `+0x80` bit 0 cleared; the leader's `+0x89` at 5: story flag `0x31`, `MoveCmd_TestFB(9, 0x10)` (answer unread), the running object's byte `+0` cleared |
+| `0x40F6E0` | `Area84_FlagIfLeaderMomo` | `0x3E` | handler 0 (PSX `0x801F2C04`) | kHandler | the active member's `+0x80` bit 0 cleared; the leader's `+0x89` at 5: story flag `0x31`, `MoveCmd_TestFB(9, 0x10)` (answer unread), the running object's byte `+0` cleared |
 
 ## 2. Ours
 
@@ -383,13 +383,13 @@ Planted one at a time in `area_w2a.cpp` by a script (the scratch `controls.py`, 
 | U11 | `Area82_OpenMessageByRowFlag4` | message 4 when clear | Area82_OpenMessageByRowFlag4 1980 |
 | U12 | `Area82_OpenMessageByRowFlag4` | Field_Request 3 | Area82_OpenMessageByRowFlag4 6000 |
 | U13 | `Area82_OpenMessageByRowFlag4` | row flag 5 | Area82_OpenMessageByRowFlag4 6000 |
-| V1 | `Area84_SetFlag31At5` | bit 1 | Area84_SetFlag31At5 4475 |
-| V2 | `Area84_SetFlag31At5` | at 4 | Area84_SetFlag31At5 2390 |
-| V3 | `Area84_SetFlag31At5` | flag 0x32 | Area84_SetFlag31At5 1578 |
-| V4 | `Area84_SetFlag31At5` | TestFB(0x10, 9) | Area84_SetFlag31At5 1578 |
-| V5 | `Area84_SetFlag31At5` | byte +0 set 1 | Area84_SetFlag31At5 1578 |
-| V6 | `Area84_SetFlag31At5` | Sprite_Current read before the calls | Area84_SetFlag31At5 737 |
-| V7 | `Area84_SetFlag31At5` | the member bit only at 5 | Area84_SetFlag31At5 2242 |
+| V1 | `Area84_FlagIfLeaderMomo` | bit 1 | Area84_FlagIfLeaderMomo 4475 |
+| V2 | `Area84_FlagIfLeaderMomo` | at 4 | Area84_FlagIfLeaderMomo 2390 |
+| V3 | `Area84_FlagIfLeaderMomo` | flag 0x32 | Area84_FlagIfLeaderMomo 1578 |
+| V4 | `Area84_FlagIfLeaderMomo` | TestFB(0x10, 9) | Area84_FlagIfLeaderMomo 1578 |
+| V5 | `Area84_FlagIfLeaderMomo` | byte +0 set 1 | Area84_FlagIfLeaderMomo 1578 |
+| V6 | `Area84_FlagIfLeaderMomo` | Sprite_Current read before the calls | Area84_FlagIfLeaderMomo 737 |
+| V7 | `Area84_FlagIfLeaderMomo` | the member bit only at 5 | Area84_FlagIfLeaderMomo 2242 |
 
 ## 5. The tables named
 

@@ -1081,18 +1081,18 @@ site	src/game/effect/effect_kind_17.cpp	214	widen_use	CodeFn	code	-	src/common/c
 site	src/game/effect/effect_kind_17.cpp	698	narrow_call	image	image	-	Field_DirectionSteps	AddressOfFieldC1	const U dx = L(At(AddressOfFieldC1(Field_DirectionSteps) + 8u * d));
 site	src/game/effect/effect_kind_17.cpp	699	narrow_call	image	image	-	Field_DirectionSteps	AddressOfFieldC1	const U dz = L(At(AddressOfFieldC1(Field_DirectionSteps) + 4 + 8u * d));
 site	src/game/effect/effect_kind_18.cpp	65	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(Handler, TL(table + 4 * sub))();
-site	src/game/effect/effect_kind_18.cpp	170	narrow_call	image	image	-	EffectKind18_04_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18_04_States), EffectKind18_04_States_count);
-site	src/game/effect/effect_kind_18.cpp	267	narrow_call	image	image	-	EffectKind18_05_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18_05_States), EffectKind18_05_States_count);
-site	src/game/effect/effect_kind_18.cpp	400	narrow_call	image	image	-	EffectKind18_1A_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18_1A_States), EffectKind18_1A_States_count);
-site	src/game/effect/effect_kind_18.cpp	466	narrow_call	image	image	-	EffectKind18_1F_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18_1F_States), EffectKind18_1F_States_count);
-site	src/game/effect/effect_kind_18.cpp	507	narrow_call	image	image	-	EffectKind18_06_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18_06_States), EffectKind18_06_States_count);
-site	src/game/effect/effect_kind_18.cpp	623	narrow_call	image	image	-	EffectKind18_07_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18_07_States), EffectKind18_07_States_count);
-site	src/game/effect/effect_kind_18.cpp	708	narrow_call	image	image	-	EffectKind18_08_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18_08_States), EffectKind18_08_States_count);
+site	src/game/effect/effect_kind_18.cpp	170	narrow_call	image	image	-	EffectKind18Sub04_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18Sub04_States), EffectKind18Sub04_States_count);
+site	src/game/effect/effect_kind_18.cpp	267	narrow_call	image	image	-	EffectKind18Sub05_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18Sub05_States), EffectKind18Sub05_States_count);
+site	src/game/effect/effect_kind_18.cpp	400	narrow_call	image	image	-	EffectKind18Sub1A_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18Sub1A_States), EffectKind18Sub1A_States_count);
+site	src/game/effect/effect_kind_18.cpp	466	narrow_call	image	image	-	EffectKind18Sub1F_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18Sub1F_States), EffectKind18Sub1F_States_count);
+site	src/game/effect/effect_kind_18.cpp	507	narrow_call	image	image	-	EffectKind18Sub06_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18Sub06_States), EffectKind18Sub06_States_count);
+site	src/game/effect/effect_kind_18.cpp	623	narrow_call	image	image	-	EffectKind18Sub07_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18Sub07_States), EffectKind18Sub07_States_count);
+site	src/game/effect/effect_kind_18.cpp	708	narrow_call	image	image	-	EffectKind18Sub08_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18Sub08_States), EffectKind18Sub08_States_count);
 site	src/game/effect/effect_kind_18_sub_0c.cpp	58	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(Handler, UL(At(table + 4 * sub)))();
 site	src/game/effect/effect_kind_18_sub_0c.cpp	107	narrow_call	image	image	-	EffectKind18Sub0C_States	AddressOf	DispatchEffect5b(" ", AddressOf(EffectKind18Sub0C_States), EffectKind18Sub0C_States_count);
 site	src/game/effect/effect_kind_18_sub_0d.cpp	60	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(Handler, TL(table + 4 * sub))();
 site	src/game/effect/effect_kind_18_sub_0d.cpp	150	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(Handler, UL(At(table + 4 * sub)))();
-site	src/game/effect/effect_kind_18_sub_0d.cpp	240	narrow_call	image	image	-	EffectKind18_0A_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18_0A_States), EffectKind18_0A_States_count);
+site	src/game/effect/effect_kind_18_sub_0d.cpp	240	narrow_call	image	image	-	EffectKind18Sub0A_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18Sub0A_States), EffectKind18Sub0A_States_count);
 site	src/game/effect/effect_kind_18_sub_0d.cpp	341	narrow_call	image	image	-	EffectKind18Sub0D_States	AddressOf	DispatchEffect5b(" ", AddressOf(EffectKind18Sub0D_States), EffectKind18Sub0D_States_count);
 site	src/game/effect/effect_kind_18_sub_0d.cpp	526	narrow_call	image	image	-	EffectKind18Sub0B_States	AddressOf	DispatchEffect5b(" ", AddressOf(EffectKind18Sub0B_States), EffectKind18Sub0B_States_count);
 site	src/game/effect/effect_kind_18_sub_0e.cpp	80	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(Handler, UL(At(table + 4 * sub)))();
@@ -1374,11 +1374,11 @@ site	src/game/effect/effect_kind_48.cpp	513	narrow_call	image	image	-	EffectKind
 site	src/game/effect/effect_kind_48.cpp	536	narrow_call	image	image	-	EffectKind49_V2States	AddressOf	Dispatch(" ", AddressOf(EffectKind49_V2States), EffectKind49_V2States_count, 2);
 site	src/game/effect/effect_kind_48.cpp	609	narrow_call	image	image	-	EffectKind49_V3States	AddressOf	Dispatch(" ", AddressOf(EffectKind49_V3States), EffectKind49_V3States_count, 2);
 site	src/game/effect/effect_kind_48.cpp	669	narrow_call	image	image	-	EffectKind49_V4States	AddressOf	Dispatch(" ", AddressOf(EffectKind49_V4States), EffectKind49_V4States_count, 2);
-site	src/game/effect/effect_kind_48.cpp	727	narrow_call	image	image	-	EffectKind48_State8_Steps	AddressOf	DispatchEffect2e(" ", AddressOf(EffectKind48_State8_Steps), EffectKind48_State8_Steps_count, 2);
-site	src/game/effect/effect_kind_48.cpp	743	narrow_call	image	image	-	EffectKind48_State9_Steps	AddressOf	DispatchEffect2e(" ", AddressOf(EffectKind48_State9_Steps), EffectKind48_State9_Steps_count, 2);
-site	src/game/effect/effect_kind_48.cpp	782	narrow_call	image	image	-	EffectKind48_State10_Steps	AddressOf	DispatchEffect2e(" ", AddressOf(EffectKind48_State10_Steps), EffectKind48_State10_Steps_count, 2);
-site	src/game/effect/effect_kind_48.cpp	798	narrow_call	image	image	-	EffectKind48_State11_Steps	AddressOf	DispatchEffect2e(" ", AddressOf(EffectKind48_State11_Steps), EffectKind48_State11_Steps_count, 2);
-site	src/game/effect/effect_kind_48.cpp	822	narrow_call	image	image	-	EffectKind48_State12_Steps	AddressOf	DispatchEffect2e(" ", AddressOf(EffectKind48_State12_Steps), EffectKind48_State12_Steps_count, 2);
+site	src/game/effect/effect_kind_48.cpp	727	narrow_call	image	image	-	EffectKind49_V5States	AddressOf	DispatchEffect2e(" ", AddressOf(EffectKind49_V5States), EffectKind49_V5States_count, 2);
+site	src/game/effect/effect_kind_48.cpp	743	narrow_call	image	image	-	EffectKind49_V6States	AddressOf	DispatchEffect2e(" ", AddressOf(EffectKind49_V6States), EffectKind49_V6States_count, 2);
+site	src/game/effect/effect_kind_48.cpp	782	narrow_call	image	image	-	EffectKind49_V7States	AddressOf	DispatchEffect2e(" ", AddressOf(EffectKind49_V7States), EffectKind49_V7States_count, 2);
+site	src/game/effect/effect_kind_48.cpp	798	narrow_call	image	image	-	EffectKind49_V8States	AddressOf	DispatchEffect2e(" ", AddressOf(EffectKind49_V8States), EffectKind49_V8States_count, 2);
+site	src/game/effect/effect_kind_48.cpp	822	narrow_call	image	image	-	EffectKind49_V9States	AddressOf	DispatchEffect2e(" ", AddressOf(EffectKind49_V9States), EffectKind49_V9States_count, 2);
 site	src/game/effect/effect_kind_48.cpp	958	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(void (__cdecl*)(unsigned char*),
 site	src/game/effect/effect_kind_48.cpp	1476	narrow_call	image	image	-	EffectKind4A_States	AddressOf	DispatchEffect2e(" ", AddressOf(EffectKind4A_States), EffectKind4A_States_count, 1);
 site	src/game/effect/effect_kind_4d.cpp	77	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(scenario_harness::Handler, UL(At(table + 4 * index)))();
@@ -3574,7 +3574,7 @@ site	src/game/shop/shared_list.cpp	209	widen_use	Wide	word	-	src/common/image_ba
 site	src/game/shop/shared_list.cpp	346	widen_use	CodeFn	code	-	src/common/code_word.h	-	[[clang::musttail]] return CodeFn(Handler, CodeAt(::bof3::Img(SharedList_MoveSteps_addr), FieldS_Step, " "))();
 site	src/game/shop/shared_list.cpp	591	widen_use	CodeFn	code	-	src/common/code_word.h	-	[[clang::musttail]] return CodeFn(Handler, CodeAt(::bof3::Img(SharedList_SortSteps_addr), FieldS_Step, " "))();
 site	src/game/shop/shared_list.cpp	904	widen_use	CodeFn	code	-	src/common/code_word.h	-	[[clang::musttail]] return CodeFn(void (__cdecl*)(unsigned),
-site	src/game/shop/shop_browse.cpp	76	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(Handler, LRest2c(table + 4 * index))();
+site	src/game/shop/master_list.cpp	76	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(Handler, LRest2c(table + 4 * index))();
 site	src/game/shop/shop_mode.cpp	21	widen_use	CodeFn	code	-	src/common/code_word.h	-	template <typename T> T Fn(U address) { return CodeFn(T, address); }
 site	src/game/shop/shop_mode.cpp	29	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* AtShopStates(shop_states::U address) { return Wide(unsigned char*, address); }
 site	src/game/shop/shop_mode.cpp	131	narrow_call	image_local	image	-	o	Addr	PutLong(::bof3::Img(shop_states::at::kSpriteCurrent.v), Addr(o));

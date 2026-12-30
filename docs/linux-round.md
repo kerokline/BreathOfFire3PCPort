@@ -3254,7 +3254,7 @@ function differs. 64-bit Windows: 19 differ - `BattleBanner_SetMessage`,
 `EffectKind0F_LineFade`, `_LineNext`, `_LineScroll`, `_LineType`, `_Title`,
 `_TitleClose` (the inlined `MessageLine` / `StringCount`),
 `Effect_DrainAp`, `Effect_DrainHp` and their `DrainActor`,
-`EnemyAI_TurnCheck`, `MasterFigure_DrawFaded`, `Scena03_CellHook`,
+`EnemyAI_TurnCheck`, `Shisu_ModelADraw`, `Scena03_CellHook`,
 `Scena04_CellHook`, `Scena07_CellHook`, `Sound_SetCueVolume`: the callers,
 now loading a 64-bit register (`mov rcx, rdi` where `mov ecx, edi` was).
 The other changed callers (`BattleMisc_StatusTintBody`, `effect_1a.cpp`'s

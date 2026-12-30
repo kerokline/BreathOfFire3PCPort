@@ -141,7 +141,7 @@ extern "C" unsigned char __cdecl Area128_Trigger61(unsigned char* object, unsign
 // (Cond_ByteFA, signed) above 10 and story flag 0x43 set: cells (0x1F, 0x39),
 // (0x20, 0x39) = 0xC0 and (0x1F, 0x3A), (0x20, 0x3A) = 0xA1.
 extern "C" void __cdecl Area128_InitPatches(void) {
-    if (Word(Mem(::bof3::Img(AreaW2c_LastArea_addr))) == 0x79) {
+    if (Word(Mem(::bof3::Img(Area_Previous_addr))) == 0x79) {
         AH_CALL(Flags_Set)(StoryFlags(), 0x43);
         AH_CALL(Flags_Clear)(StoryFlags(), 0x42);
         ApplyPatchChain();

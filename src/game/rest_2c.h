@@ -14,12 +14,12 @@
 
 extern "C" {
 
-// --- the figure record 0x9398E0 (MasterFigure_States, by +1) -------------------
-void __cdecl MasterFigure_DrawFaded(void);      // 0x57F340: drawn with its colour faded by +0x107
-void __cdecl MasterFigure_TurnHome(void);       // 0x57F420: the angle +0x6C 0x40 toward 0
-void __cdecl MasterFigure_Settle(void);         // 0x57F450: the height +0x3C toward the ground's
-void __cdecl MasterFigure_Hold(void);           // 0x57F4E0: drawn, nothing moved
-void __cdecl MasterFigure_TurnOn(void);         // 0x57F4F0: the angle + 0x20
+// --- the figure record 0x9398E0 (Shisu_ModelAStates, by +1) -------------------
+void __cdecl Shisu_ModelADraw(void);      // 0x57F340: drawn with its colour faded by +0x107
+void __cdecl Shisu_ModelASquare(void);       // 0x57F420: the angle +0x6C 0x40 toward 0
+void __cdecl Shisu_ModelADrop(void);         // 0x57F450: the height +0x3C toward the ground's
+void __cdecl Shisu_ModelAStill(void);           // 0x57F4E0: drawn, nothing moved
+void __cdecl Shisu_ModelATurnBack(void);         // 0x57F4F0: the angle + 0x20
 
 // --- the inn, the save point, the rest -------------------------------------------
 void __cdecl InnPrompt_NotEnough(void);         // 0x57FA40: InnPrompt_States[4]
@@ -43,17 +43,17 @@ void __cdecl ShopSell_Open(void);               // 0x582EC0: ShopSell_States[0]
 void __cdecl ShopSell_Leave(void);              // 0x582FB0: ShopSell_States[1]
 void __cdecl ShopSell_SellStep(void);           // 0x582FF0: ShopSell_States[2]
 void __cdecl ShopSell_LeaveWait(void);          // 0x583000: ShopSell_States[3]
-void __cdecl ShopBrowse_Dispatch(void);         // 0x583350: ShopMode_States[9]
-void __cdecl ShopBrowse_OpenStep(void);         // 0x583360: ShopBrowse_States[0]
-void __cdecl ShopBrowse_Open(void);             // 0x583370
-void __cdecl ShopBrowse_OpenWait(void);         // 0x5833A0
-void __cdecl ShopBrowse_ChooseStep(void);       // 0x5833D0: ShopBrowse_States[1]
-void __cdecl ShopBrowse_Choose(void);           // 0x5833E0
-void __cdecl ShopBrowse_Detail(void);           // 0x5835F0
-void __cdecl ShopBrowse_DetailClose(void);      // 0x583680
-void __cdecl ShopBrowse_CloseStep(void);        // 0x5836A0: ShopBrowse_States[2]
-void __cdecl ShopBrowse_CloseNext(void);        // 0x5836B0
-void __cdecl ShopBrowse_End(void);              // 0x5836C0
+void __cdecl MasterList_Dispatch(void);         // 0x583350: ShopMode_States[9]
+void __cdecl MasterList_OpenStep(void);         // 0x583360: MasterList_States[0]
+void __cdecl MasterList_Open(void);             // 0x583370
+void __cdecl MasterList_OpenWait(void);         // 0x5833A0
+void __cdecl MasterList_ChooseStep(void);       // 0x5833D0: MasterList_States[1]
+void __cdecl MasterList_Choose(void);           // 0x5833E0
+void __cdecl MasterList_Detail(void);           // 0x5835F0
+void __cdecl MasterList_DetailClose(void);      // 0x583680
+void __cdecl MasterList_CloseStep(void);        // 0x5836A0: MasterList_States[2]
+void __cdecl MasterList_CloseNext(void);        // 0x5836B0
+void __cdecl MasterList_End(void);              // 0x5836C0
 void __cdecl ShopResist_Dispatch(void);         // 0x5837E0: ShopMode_States[5]
 void __cdecl SharedList_Dispatch(void);         // 0x584180: ShopMode_States[7]
 

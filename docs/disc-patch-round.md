@@ -800,7 +800,7 @@ story bytes): 14 masters work as they are; masters 3, 5 and 9 have a leave
 pose that writes `Sprite_Objects[byte 0x90384B]`, a script variable that
 names the master's sprite only in its own area - skipped during a camp talk
 (the hack, which leaves SISYOU alone, writes another object there). Sites:
-`ShopBrowse_Choose` (`shop_browse.cpp`), `Field_ModeTailRun` (the kind read
+`MasterList_Choose` (`master_list.cpp`), `Field_ModeTailRun` (the kind read
 once, the original's single jump), `FieldIdle_Tick`, `FieldTail_LoadBank`
 states 1 and 3 and the swaps (`field_7.cpp`, `field_idle.h`),
 `MasterScreen_State6Leave` (`master_quit.cpp`), `CommitChoice`
@@ -809,9 +809,9 @@ bytes join `BEHAVIOURS` (version 3), are cleared in `GameMode_Start`, and a
 record taken in a camp talk is refused with the behaviour off. **Owed with
 the game:** the fuzz rows of `field_e2_fuzz.cpp` (`FieldTail_LoadBank`),
 `field_modes_fuzz.cpp` (`Field_ModeTailRun`), `rest_2c_fuzz.cpp`
-(`ShopBrowse_Choose`), `rest_2d_fuzz.cpp` (`MasterScreen_State6Leave`),
+(`MasterList_Choose`), `rest_2d_fuzz.cpp` (`MasterScreen_State6Leave`),
 `item_use_fuzz.cpp` (the two commits) off (0 mismatches) and on (the
-confirm of `ShopBrowse_Choose` alone); the state-hash routes off; in play
+confirm of `MasterList_Choose` alone); the state-hash routes off; in play
 under `BOF3X_ON=CampMasters` on an `en-US` install with a save that has met
 several masters: each of a plain master (0, home area 3), area 37's (11..14),
 master 3, 5 or 9 (the leave pose) and master 10 or 16 (an item taken) talked
@@ -922,7 +922,7 @@ function a behaviour changes, so expected: `area_w1f`
 `Title_StateDemo` (214 of 34,000, DemoSkipButtons), `mode_flow`
 `Game_ClockTick` (287, ShortSkillLockout), `rest_2d` `FieldAbility_NoEffect`
 (6,000, SmokeSkill), `rest_2f` `Tactics_Top` (618, AllyAnywhere), `rest_2c`
-`ShopBrowse_Choose` (629, CampMasters). No other function of these groups
+`MasterList_Choose` (629, CampMasters). No other function of these groups
 mismatched. 0 mismatches in `battle_actions`, `event_ops`, `event_leader`,
 `field_e2`, `field_modes`, `menu_lists`, `menu_windows`, `menu_draw_helpers`,
 `rest_2g`, `rest_4f`, `rest_4e`, `item_use`: for CampMasters'

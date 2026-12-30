@@ -52,7 +52,7 @@ constexpr ::bof3::image::Va kMessage{0x7DEE48};          // u16: the message a c
 constexpr ::bof3::image::Va kCounter0{0x903848};         // MoveScript counter 0 (flow ops A0..AC)
 constexpr ::bof3::image::Va kScriptVar{0x90384B};        // the movement script's byte the tails wait on
 // kCameraAngle1: now Camera_Angles[1] (symbols.toml). s16 Camera_Angles[1]
-// kCameFrom: now AreaW2c_LastArea (symbols.toml). u16: the area the party came from (docs/mode-flow.md)
+// kCameFrom: now Area_Previous (symbols.toml). u16: the area the party came from (docs/mode-flow.md)
 // kEffects: now Effect_Objects (symbols.toml). Effect_Objects: records of 0x80
 constexpr U kEffectStride = 0x80;
 constexpr unsigned kEffectCount = 20;
@@ -63,7 +63,7 @@ constexpr unsigned kEffectCount = 20;
 // kOrigin: now MapView_Origin (symbols.toml). MapView_Origin (its first word)
 // kDirSteps: now Field_DirectionSteps (symbols.toml). Field_DirectionSteps: (x, z) s32 a direction
 // kWalkDelta: now MoveCmd_F9Steps (symbols.toml). s32 x, z per direction, 8 bytes apart (event_ops_callees.h's)
-// kHealByte: now AreaW3g_HealByte (symbols.toml). area 150's tail stores (docs/area_w3g.md section 4)
+// kHealByte: now ReturnPoint_Facing (symbols.toml). area 150's tail stores (docs/area_w3g.md section 4)
 // kWord90405C: now Cond_Flags[0xcc] (symbols.toml).
 // kByte90405E: now Cond_Flags[0xce] (symbols.toml).
 // kByte90405F: now Cond_Flags[0xcf] (symbols.toml).
@@ -97,7 +97,7 @@ constexpr unsigned kA149DustStateCount = 4;
 // kLeaderDirZ: now ObjTrio[0].step_z (symbols.toml).
 // kLeaderCellWordX: now ObjTrio[0].x_whole (symbols.toml). the high word of +0x34
 // kLeaderCellWordZ: now ObjTrio[0].z_whole (symbols.toml). the high word of +0x38
-// kPlace: now AreaW0b_Place (symbols.toml). u16: the place the party stands on (world map)
+// kPlace: now AreaEntry_PendingArea (symbols.toml). u16: the place the party stands on (world map)
 // kMapMode: now AreaW0b_MapMode (symbols.toml). the world map's mode byte
 constexpr ::bof3::image::Va kLeaderCellX{0x905E66};      // the high words of Field_Kind2X / Z
 constexpr ::bof3::image::Va kLeaderCellZ{0x905E62};

@@ -62,7 +62,7 @@ const ah::Clone kClones124[] = {W3C_C(Area124_PlaceRandomObject, 0x41C8A0, 0xBB,
 const ah::Clone kClones125[] = {W3C_C(Area125_PlaceRandomObject, 0x41C970, 0xBB, kCallsPlace, S::kInit)};
 // ---- area 127 ----
 constexpr ah::CallSite kCalls41CA30[] = {{0x24, 0x57C0F0}, {0x2D, 0x572650}};
-const ah::Clone kClones127[] = {W3C_C(Area127_ClearActive80, 0x41CA30, 0x3E, kCalls41CA30, S::kHandler)};
+const ah::Clone kClones127[] = {W3C_C(Area127_FlagIfLeaderMomo, 0x41CA30, 0x3E, kCalls41CA30, S::kHandler)};
 // ---- area 128 ----
 constexpr ah::CallSite kCalls41CAB0[] = {{0x9, 0x57C7C0}};
 constexpr ah::CallSite kCalls41CB40[] = {{0x19, 0x57C7A0}, {0x28, 0x57C0F0}, {0x3B, 0x594E00}, {0x5A, 0x57C7A0}, {0x61, 0x531F90}, {0x70, 0x57C0F0}};
@@ -326,7 +326,7 @@ const ah::Callee kCallees128[] = {
 };
 const ah::Region kRegions128[] = {
     {Camera_ShiftX_addr, 8},  // the focus object pointer at +4
-    {AreaW2c_LastArea_addr, 4},
+    {Area_Previous_addr, 4},
 };
 // The patch chain: AreaMap_PatchBase at a dword of the block's first 7 KiB,
 // then n (0..24) dwords not 0 with steps 0..3 in their high words (a zero now
@@ -356,7 +356,7 @@ void Seed128(unsigned k) {
         SeedRequest();
         break;
     case k128Init:
-        SetWord(ah::Mem(AreaW2c_LastArea_addr), ah::Often() ? 0x79 : AH_PICK(0x78, 0x7A, 0x179, 0x7900, 0));
+        SetWord(ah::Mem(Area_Previous_addr), ah::Often() ? 0x79 : AH_PICK(0x78, 0x7A, 0x179, 0x7900, 0));
         SeedChain();
         Cond_ByteFA = static_cast<signed char>(ah::Often() ? AH_PICK(10, 11, 11, 12, 9, 0x7F, 0x80, 0) : ah::Next());
         break;

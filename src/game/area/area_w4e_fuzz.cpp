@@ -213,8 +213,8 @@ U Clear40Effect(const U*, U answer) {
     if (n & 1) Field_StatusBits = static_cast<unsigned char>(n >> 8);
     if (n & 2) B(AreaW0c_TailState_addr) = static_cast<unsigned char>(n & 0x400 ? 0 : n >> 16);
     if (n & 4) {
-        SetLong(ah::Mem(AreaW2d_ReturnPoint_addr), static_cast<std::int32_t>(ah::Noise()));
-        SetWord(ah::Mem(AreaW4d_ReturnArea_addr), n >> 12);
+        SetLong(ah::Mem(ReturnPoint_X_addr), static_cast<std::int32_t>(ah::Noise()));
+        SetWord(ah::Mem(ReturnPoint_Area_addr), n >> 12);
     }
     return answer;
 }
@@ -514,7 +514,7 @@ void Seed188(unsigned k) {
         break;
     }
     case k188Init:
-        if (ah::Often()) B(AreaW1a_EntryZone_addr) = static_cast<unsigned char>(AH_PICK(1, 4, 1, 4, 0, 2, 5, 0x81));
+        if (ah::Often()) B(Area_PreviousZone_addr) = static_cast<unsigned char>(AH_PICK(1, 4, 1, 4, 0, 2, 5, 0x81));
         if (ah::Often()) Cond_ByteFD = static_cast<unsigned char>(AH_PICK(4, 1, 4, 1, 0, 2, 5, 0x84));
         break;
     default: break;
@@ -537,7 +537,7 @@ void Seed189(unsigned k) {
     case k189Run: Sprite_Current[2] = static_cast<unsigned char>(ah::Next() % at::kArea189LeaderStateCount); break;
     case k189Start:
         if (ah::Often()) Cond_ByteFF = static_cast<unsigned char>(AH_PICK(0, 1, 0, 0x80));
-        if (ah::Half()) B(AreaW3g_HealByte_addr) = static_cast<unsigned char>(AH_PICK(0, 1, 2, 3, 0xF, 0x10, 0x12, 0xFF));
+        if (ah::Half()) B(ReturnPoint_Facing_addr) = static_cast<unsigned char>(AH_PICK(0, 1, 2, 3, 0xF, 0x10, 0x12, 0xFF));
         break;
     case k189Project: {
         static const U kK[] = {0, 1, 0xFFFFFFFFu, 0x1000000, 0x1000001, 0xFFFFFF, 0x80000000u, 0x200, 0x1FF};

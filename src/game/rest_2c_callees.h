@@ -20,10 +20,10 @@ namespace at {
 // kPartyFormStates: now PartyForm_States (symbols.toml). PartyForm_States: 4, by 0x929F01 (PartyForm_Dispatch)
 // kShopSellStates: now ShopSell_States (symbols.toml). ShopSell_States: 4, by 0x929F01 (ShopSell_Dispatch)
 // kShopSellSellSteps: now ShopSell_SellSteps (symbols.toml). ShopSell_SellSteps: 5, by 0x929F02 (ShopSell_SellStep)
-// kBrowseStates: now ShopBrowse_States (symbols.toml). ShopBrowse_States: 3, by 0x929F01 (ShopBrowse_Dispatch)
-// kBrowseOpenSteps: now ShopBrowse_OpenSteps (symbols.toml). ShopBrowse_OpenSteps: 2, by 0x929F02
-// kBrowseChooseSteps: now ShopBrowse_ChooseSteps (symbols.toml). ShopBrowse_ChooseSteps: 3, by 0x929F02
-// kBrowseCloseSteps: now ShopBrowse_CloseSteps (symbols.toml). ShopBrowse_CloseSteps: 3, by 0x929F02
+// kBrowseStates: now MasterList_States (symbols.toml). MasterList_States: 3, by 0x929F01 (MasterList_Dispatch)
+// kBrowseOpenSteps: now MasterList_OpenSteps (symbols.toml). MasterList_OpenSteps: 2, by 0x929F02
+// kBrowseChooseSteps: now MasterList_ChooseSteps (symbols.toml). MasterList_ChooseSteps: 3, by 0x929F02
+// kBrowseCloseSteps: now MasterList_CloseSteps (symbols.toml). MasterList_CloseSteps: 3, by 0x929F02
 // kResistStates: now ShopResist_States (symbols.toml). ShopResist_States: 8, by 0x929F01 (ShopResist_Dispatch)
 // kSharedListStates: now SharedList_States (symbols.toml). SharedList_States: 5, by 0x929F01 (SharedList_Dispatch)
 // kTalkStates: now MasterTalk_States (symbols.toml). MasterTalk_States: 7, by 0x9398CF (MasterTalk_Dispatch)
@@ -31,7 +31,7 @@ namespace at {
 // kTalkAskSteps: now MasterTalk_AskSteps (symbols.toml). MasterTalk_AskSteps: 6, by 0x9398D1
 // kTalkPickSteps: now MasterTalk_PickSteps (symbols.toml). MasterTalk_PickSteps: 9, by 0x9398D1
 // A table the group's functions sit in but no code of the group reads:
-constexpr ::bof3::image::Va kFigureStates{0x663E28};        // MasterFigure_States: 6, by 0x9398E1 (R2B's 0x57F320)
+constexpr ::bof3::image::Va kFigureStates{0x663E28};        // Shisu_ModelAStates: 6, by 0x9398E1 (R2B's 0x57F320)
 
 // --- the menu block and the shop's cells ---------------------------------------
 // kMode: now BattleE1_Mode (symbols.toml). ShopMode_States' index
@@ -113,14 +113,14 @@ constexpr rdata::Const kBoxSubBottom{0x5C41B8};
 // R2B's layout (docs/rest_2c.md 1.1): model A 0x80 bytes, model B 0x939960, then
 // the screen's cells 0x9399E0.. - the cells past +0x80 below are not A's.
 constexpr ::bof3::image::Va kFigure{0x9398E0};
-// kFigureDone: now Rest2c_FigureDone (symbols.toml). +6: 1 when a move reached its end
-// kFigureY: now Rest2c_FigureY (symbols.toml). +0x3C: the height, 16.16
-// kFigureScale: now Rest2c_FigureScale (symbols.toml). +0x40
+// kFigureDone: now Shisu_ModelADone (symbols.toml). +6: 1 when a move reached its end
+// kFigureY: now Shisu_ModelAY (symbols.toml). +0x3C: the height, 16.16
+// kFigureScale: now Shisu_ModelAScale (symbols.toml). +0x40
 constexpr ::bof3::image::Va kFigureRgb{0x93993D};   // +0x5D..+0x5F: the colour
-// kFigureAngle: now Rest2c_FigureAngle (symbols.toml). +0x6C
-// kFigureLift: now Rest2c_FigureLift (symbols.toml). model B's scale (+0x40): A stands on B, in 0xA00ths
-// kFigureFade: now Rest2c_FigureFade (symbols.toml). the fourth "given" count (R2B's 0x9399E4 + 3): the fade's step
-// kFigureScaleIndex: now Rest2c_FigureScaleIndex (symbols.toml). R2B's level (Shisu_ScaleIndex's answer)
+// kFigureAngle: now Shisu_ModelAAngle (symbols.toml). +0x6C
+// kFigureLift: now Shisu_ModelBScale (symbols.toml). model B's scale (+0x40): A stands on B, in 0xA00ths
+// kFigureFade: now Rest2b_Given[3] (symbols.toml). the fourth "given" count (R2B's 0x9399E4 + 3): the fade's step
+// kFigureScaleIndex: now Shisu_ModelAScaleIndex (symbols.toml). R2B's level (Shisu_ScaleIndex's answer)
 constexpr ::bof3::image::Va kScaleTable{0x663D7C};  // the scales the index reads (in place)
 // kKind2X: now Field_Kind2X (symbols.toml). Field_Kind2X
 // kKind2Z: now Field_Kind2Z (symbols.toml). Field_Kind2Z

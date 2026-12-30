@@ -703,7 +703,7 @@ One row a file: its `.text` range (the lowest unit's start to the highest unit's
 | `shop_mode.cpp` | `0x57F500..0x57F650` | 1 | 3 (0 / 0 / 3) | SHOP.EMI (1) | `shop_states::g` |
 | `field_save.cpp` | `0x57F650..0x580A40` | 1 | 41 (38 / 0 / 3) | SHOP.EMI (18) |  |
 | `shop_trade.cpp` | `0x5818B0..0x583350` | 1 | 31 (21 / 0 / 10) | SHOP.EMI (2) | `shop_states2::g` |
-| `shop_browse.cpp` | `0x583350..0x5837E0` | 1 | 13 (0 / 0 / 13) |  |  |
+| `master_list.cpp` | `0x583350..0x5837E0` | 1 | 13 (0 / 0 / 13) |  |  |
 | `shop_resist.cpp` | `0x5837E0..0x584180` | 1 | 12 (0 / 0 / 12) |  |  |
 | `shared_list.cpp` | `0x584180..0x585A00` | 1 | 22 (21 / 0 / 1) | SHOP.EMI (18) |  |
 | `shop_win.cpp` | `0x59B240..0x59B440` | 1 | 6 (0 / 0 / 6) |  |  |

@@ -916,7 +916,7 @@ Args Generate(unsigned k) {
                 PutByte(CharacterRecords_addr + r * at::kCharStride + 0x17, Pick({0x1B, 0x1A, 0x1C, Next()}));
             }
         }
-        PutByte(ScenaSc1_ShopByteB_addr, Pick({5, 6, 7, 8, Next()}));
+        PutByte(ShopStates_ShopNumber_addr, Pick({5, 6, 7, 8, Next()}));
         break;
     }
     case kScale:

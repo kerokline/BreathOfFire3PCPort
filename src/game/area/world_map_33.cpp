@@ -178,7 +178,7 @@ extern "C" void __cdecl WorldMap33_PlaceMessage(void) {
     const auto state = AreaW0c_TailState;
     if (state == 0) {
         worldmap_area::g.flags_set40();
-        const unsigned place = AreaW0b_Place;
+        const unsigned place = AreaEntry_PendingArea;
         std::int32_t row = 0;
         for (U a = ::bof3::Img(WorldMap33_PlaceMessages_addr); a < ::bof3::Img(worldmap_area::at::kPlaceMessagesEnd); a += 0x20, ++row)
             if (Word(At(a)) == place) break;
@@ -239,7 +239,7 @@ extern "C" void __cdecl WorldMap33_PlateShow(void) {
     const unsigned kind = Cur()[0xB];
     unsigned animation;
     if (kind == 1) {
-        const unsigned place = AreaW0b_Place;
+        const unsigned place = AreaEntry_PendingArea;
         U entry = ::bof3::Img(WorldMap33_PlateAnims_addr);
         // DIV-0191: the original searches with no bound; a place not in the
         // table (one armed by a link cell this map has no plate for) runs
@@ -294,7 +294,7 @@ extern "C" void __cdecl WorldMap33_PlateHold(void) {
         unsigned char* const o = Cur();
         const unsigned shown = o[7];
         const bool leaves = o[0xB] != shown || Field_Request == 5 ||
-                            (shown == 1 && static_cast<U>(rv::As<records::EffectObject>(o)->work_18) != AreaW0b_Place);
+                            (shown == 1 && static_cast<U>(rv::As<records::EffectObject>(o)->work_18) != AreaEntry_PendingArea);
         if (leaves) {
             o[0x48] = 2;
             rv::As<records::EffectObject>(Cur())->timer = 8;

@@ -638,7 +638,7 @@ and masterAndManillo no longer crash; masterAndManillo still parts at tick
   `unplaced.py`: `Area42_Placements+0x28`, `Area72_Weights+0x50` (area 73's),
   `Area94_EffectArgsD`, `BossGolem_Hooks+0xC`, `EffectKind36_Frames`,
   `EffectKind2C_States+0xC`, `EffectKind44_SparkColours`, `EffectKind49_V3/V4`,
-  `EffectKind8A_States+0x24`, `EffectKind18_08_States+0x8B`,
+  `EffectKind8A_States+0x24`, `EffectKind18Sub08_States+0x8B`,
   `EffectKind18Sub3B_States+0x14`): drafted as `TWINS` rows, not committed
   (not regenerated or checked).
 

@@ -387,10 +387,10 @@ const sh::DataTable kTables14[] = {{Scena14_States_addr, at::kStateCount14}, {Sc
 // Beyond the harness's 22 standard regions.
 const sh::Region kRegions13[] = {
     {Scena13_Slot_addr, 8},       // Scena13_Slot, Scena14_Slot
-    {AreaW2c_LastArea_addr, 4},   // the word 0x802290
+    {Area_Previous_addr, 4},   // the word 0x802290
     {0x92BEE0, 4},                // MapView_ElevationOffset 0x92BEE2
     {0x904130, 0x28},             // Music_Track 0x904131, 0x904152, 0x904153
-    {AreaW1f_MusicCurrent_addr, 1},
+    {Area_MusicTrack_addr, 1},
     {ModeFlow_AreaTransition_addr, 1},
     {Cond_ByteFE_addr, 1},
     {0x9039F0, 8},                // 0x9039F3..F5
@@ -403,7 +403,7 @@ const sh::Region kRegions14[] = {
     {Scena13_Slot_addr, 8},
     {0x92BEE0, 4},
     {0x904130, 0x28},
-    {AreaW1f_MusicCurrent_addr, 1},
+    {Area_MusicTrack_addr, 1},
     {ModeFlow_AreaTransition_addr, 1},
     {Cond_ByteFE_addr, 1},
     {0x903800, 8},
@@ -580,7 +580,7 @@ void Seed(unsigned k) {
     for (unsigned m = 0; m < 3; ++m)
         if (sh::Half()) B(ObjTrio_addr + m * at::kTrioStride + 0x137) = 0;
     if (sh::Often()) B(ObjTrio_addr + 0x8) = static_cast<unsigned char>(SH_PICK(0, 6, 7, 1, 5));
-    if (sh::Often()) SetW(AreaW2c_LastArea_addr, SH_PICK(0x70, 0x91, 0x71));
+    if (sh::Often()) SetW(Area_Previous_addr, SH_PICK(0x70, 0x91, 0x71));
     if (sh::Often()) SetW(Input_Held_addr, SH_PICK(0x2000, 0x8000, 0xA000, 0));
     if (sh::Half()) B(Input_Pressed_addr) = static_cast<unsigned char>(B(Input_Pressed_addr) | 0x20);
     if (sh::Often())
@@ -672,7 +672,7 @@ void Disturb(std::uint32_t h) {
     case 6: B(ObjTrio_addr + 0x8) = static_cast<unsigned char>((h >> 16) % 8); break;
     case 7: B(Field_ScriptFlags_addr) = static_cast<unsigned char>(B(Field_ScriptFlags_addr) ^ (8u << ((h >> 16) & 1))); break;
     case 8: B(Field_MemberCount_addr) = static_cast<unsigned char>((h >> 16) % 4); break;
-    case 9: SetW(AreaW2c_LastArea_addr, (h >> 16) & 1 ? 0x70 : 0x91); break;
+    case 9: SetW(Area_Previous_addr, (h >> 16) & 1 ? 0x70 : 0x91); break;
     case 10: SetW(at::kSlotWord_addr, (h >> 16) % 0x40); break;
     case 11: B(Field_StatusBits_addr) = static_cast<unsigned char>(B(Field_StatusBits_addr) ^ 1); break;
     default: B(ObjTrio_addr + 0x8) = static_cast<unsigned char>((h >> 16) & 1 ? 0 : 6 + ((h >> 17) & 1)); break;

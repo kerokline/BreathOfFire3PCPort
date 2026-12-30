@@ -37,7 +37,7 @@ image (no dword anywhere holds any of the nineteen: none is in a table).
 | `0x56D800` | 0xB0 | 8 | the chapters' 5-byte cell records searched | `Field_CellTriggerAt` |
 | `0x56FCA0` | 0x77 | 9 | the view's 56 x 28 cell items refilled (PSX `0x80155154`) | `MapView_FillCells` |
 | `0x57C550` | 0x47 | 3 | `Camera_Angles[0]` turned toward an angle in degrees | `Camera_TurnToDegrees` |
-| `0x57C6B0` | 0xEE | 2 | `Cond_AngleFB` eased toward an angle over frames | `Camera_EaseAngleFB` |
+| `0x57C6B0` | 0xEE | 2 | `Cond_AngleFB` eased toward an angle over frames | `Camera_EaseYaw` |
 | `0x57CD90` | 0x30 | 36 | the first free `Sprite_Objects` record | `Sprite_FindFree` |
 | `0x587B80` | 0x5 | 21 | `jmp 0x5A6FF0`: the sound module's music stop | **no** (named `Sound_StopMusic`) |
 | `0x590C90` | 0x4F | 13 | an ability into a list (PSX `AbilityList_Add`) | `AbilityList_Add` |
@@ -92,7 +92,7 @@ lists.
 | `Field_CellTriggerAt` | `0x56D800` | the table, a count, x, z (bytes) | eax: the record's index, or 0xFF |
 | `MapView_FillCells` | `0x56FCA0` | none | nothing read |
 | `Camera_TurnToDegrees` | `0x57C550` | the angle (s16), the step (s8), degrees | `0x57C5A0`'s eax (al 1 while turning) |
-| `Camera_EaseAngleFB` | `0x57C6B0` | the angle (s16 degrees), a frame multiplier (s8) | al 1 while easing |
+| `Camera_EaseYaw` | `0x57C6B0` | the angle (s16 degrees), a frame multiplier (s8) | al 1 while easing |
 | `Sprite_FindFree` | `0x57CD90` | none | al: 0..29, or 0xFF |
 | `AbilityList_Add` | `0x590C90` | id, member, shared, which | al 1 placed, 0 not |
 | `KeyItem_Add` | `0x591900` | the item | al 1 placed, 0 full |
@@ -154,7 +154,7 @@ What each does (the `evidence` fields have the addresses):
   `MapView_Column` and wrapping, then `MapView_PlaceRuns`.
 - **`Camera_TurnToDegrees(a, s)`**: degrees to the 4096-step circle
   (`x * 4096 / 360`, the `0xB60B60B7` idiom) and `0x57C5A0`.
-- **`Camera_EaseAngleFB(a, f)`**: a small state machine in four dwords:
+- **`Camera_EaseYaw(a, f)`**: a small state machine in four dwords:
   while frames are left, a 16.16 step a frame into `Cond_AngleFB`; else
   either the angle at once (a kind-2 sprite whose `Field_MoveSpeeds` entry
   is 0) or a new ease of `0x80 / (speed x 4 or 8) x f` frames.
@@ -188,7 +188,7 @@ address, so the raw calls stay correct until the rebinding pass names them.
 | `Field_CellTriggerAt` `0x56D800` | SC1 1 (`0x53DD31`); SC3 2 (`0x544FC1`, `0x546351`); SC5 1 (`0x54A811`); SC6 1 (`0x54EEE1`); SC7 1 (`0x550FE1`); SC9b 1 (`0x557A31`); SC12 1 (`0x561CF1`) |
 | `MapView_FillCells` `0x56FCA0` | SC0 2 (`0x53880C` a tail jmp, `0x53964C`); SC13 1 (`0x566058`); SC16 1 (`0x56BC84`, a tail jmp; `field_modes_callees.h` `kViewShift`); areas 149 3 (`0x4233E1`, `0x4234C7`, `0x42358E`), 185 2 (`0x42A06C`, `0x42A104`); the harness's standard set by address |
 | `Camera_TurnToDegrees` `0x57C550` | SC1 3 (`0x53B221`, `0x53B2C1`, `0x53C458`) |
-| `Camera_EaseAngleFB` `0x57C6B0` | SC0 2 (`0x5394CB`, `0x539560`); the harness's standard set by address |
+| `Camera_EaseYaw` `0x57C6B0` | SC0 2 (`0x5394CB`, `0x539560`); the harness's standard set by address |
 | `Sprite_FindFree` `0x57CD90` | SC3 1 (`0x544833`); SC7 3 (`0x5508D2`, `0x552CA0`, `0x552CC8`); SC9b 1 (`0x5594D0`); SC13 4 (`0x562705`, `0x562729`, `0x5627A5`, `0x5627C9`); SC15 2 (`0x56973C`, `0x56976A`); AR1A 1 (`0x405770`); AR1B 1 (`0x406EE0`); areas 65, 131, 141 (8), 191, 192, 198; nobody's engine `0x46A1E0` 4, `0x477D20` 2, `0x47B7D0` 2, `0x487BF0` 2 |
 | `Sound_StopMusic` `0x587B80` (not taken) | SC2 1 (`0x54128F`); SC3 3 (`0x543288`, `0x5433AA`, `0x544B05`); SC6 1 (`0x54CCCA`); SC7 4 (`0x54FA59`, `0x55047F`, `0x551BD6`, `0x5524BC`); SC9b 1 (`0x55938C`); SC11 1 (`0x55D5F1`); SC13 2 (`0x56636F`, `0x567692`); areas 52 (`0x40B2D0`, a tail jmp), 112, 135, 190, 191; engine: `Field_ModeTailRun` 3 (`0x56DBD2`, `0x56DD09`, `0x56DEF7`) |
 | `AbilityList_Add` `0x590C90` | `Char_LevelUp` 2 (ours, by name); SC2 1 (`0x5420AA`); SC3 1 (`0x542DDB`); engine: `Battle_SettleFlag8` 2 (`battle_sprites_callees.h`); nobody's `0x43C9F0` 4, `0x584120`, `0x586D20`, `0x58D7B0` |
@@ -256,7 +256,7 @@ hand. A tool gap for `scenario_rows.py` / `magic_rows.descend`: a forward
   records in its area, cells 0..7, runs 0..4 and 0xFF, facings 8, the
   leader's or other, the arguments on a record's run or near it;
   `MapView_FillCells` - row and column 0, the last-but-one, the wrap
-  value, in range, any s16; `Camera_EaseAngleFB` - frames left 0, 1..3,
+  value, in range, any s16; `Camera_EaseYaw` - frames left 0, 1..3,
   -1, up to 40; the speed index 0..5 (speeds 0, 1, 2, 4, 8, 16); the mode
   2, 6 or other; an angle in -720..720 and a multiplier of +-1..5 (never
   0: the original divides by it); `Sprite_FindFree` - every record in use,
@@ -332,7 +332,7 @@ differing round in brackets); every refused one exited 3 but C61.
 | C42 |  | row and column indexes swapped | 3000 (0) |
 | C43 | `Camera_TurnToDegrees` | the angle & 0x7FF | 1495 (1) |
 | C44 |  | the step unsigned | 1465 (0) |
-| C45 | `Camera_EaseAngleFB` | al 1 on the last frame | 319 (1) |
+| C45 | `Camera_EaseYaw` | al 1 on the last frame | 319 (1) |
 | C46 |  | mode 5 for 6 | 387 (5) |
 | C47 |  | the step from angle & 0xFFF | 611 (5) |
 | C48 |  | the accumulator from the masked angle | 1199 (3) |
@@ -380,7 +380,7 @@ A group whose `args` writes memory has the same trap.
   the return address's halves, the argument, then the caller's frame.
   Every caller seen passes a constant 0, 1, 2 or a byte out of
   `Field_FloorDamage`'s own table. **Ours aborts** with a message there.
-- **`Camera_EaseAngleFB` divides by 0** when the speed x 4 (or x 8) is 0
+- **`Camera_EaseYaw` divides by 0** when the speed x 4 (or x 8) is 0
   as a byte (a `Field_MoveSpeeds` entry of 0x40 or 0x20 / 0x40 at x 8) or
   its second argument is 0, and faults on -2^31 / -1. SC0's two calls pass
   10 and 15 (`push 0xA`, `push 0xF`). **Ours aborts.** A negative

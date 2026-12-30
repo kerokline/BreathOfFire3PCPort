@@ -95,7 +95,7 @@ call sites of `ChangeIfCounter3`, and placed `area_w4b.cpp:836` in
 | 103 | set | Area170_Trigger20 | area_w4b.cpp:660 | Area 170 object trigger 20: flag 0x67 set, nothing else. |
 | 121 | test | Area170_Trigger56 | area_w4b.cpp:672 | Area 170 object trigger 56: flag 0x79 clear tries `Inventory_Add(1, 0x4B, 1)`; set gives system message 1. |
 | 121 | set | Area170_Trigger56 | area_w4b.cpp:674 | Item added: flag 0x79 set, message 0x22, sound 0x106. Not added: system message 3, flag stays clear. A one-time item pick-up. |
-| 115 | set | Area171_Leader89Gate | area_w4b.cpp:715 | Area 171 handler 0: leader's +0x89 is 5 and byte `AreaW4b_GateKey` (0x903DB6) is 0x4B: flag 0x73 set, map cells (2..3, 0x21..0x22) rewritten (0xC0 / 0). |
+| 115 | set | Area171_Leader89Gate | area_w4b.cpp:715 | Area 171 handler 0: leader's +0x89 is 5 and Momo's weapon `CharacterRecords[5]` +0x12 (0x903DB6) is 0x4B: flag 0x73 set, map cells (2..3, 0x21..0x22) rewritten (0xC0 / 0). |
 | 116 | clear | Area171_InitClearFlag74 | area_w4b.cpp:739 | Area 171 init: `Cond_ByteFD` not 3 clears 0x74. |
 | 115 | test | Area171_StepHook | area_w4b.cpp:793 | Area 171 step hook, `Cond_ByteFD` 2: flag 0x73 clear lets a step onto map byte 0x89 arm tail kind 48 at 20 (message 2); set disables it. |
 | 116 | test | Area171_ArriveHook | area_w4b.cpp:813 | Area 171 arrive hook: `Cond_ByteFD` 3 and 0x74 clear arms the heal tail (kind 48). |

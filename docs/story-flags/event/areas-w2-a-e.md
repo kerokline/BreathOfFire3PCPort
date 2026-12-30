@@ -29,13 +29,13 @@ three late saves (chapters 14, 10, 15).
 | var | set | Area77_CellHook | area_w2a.cpp:156 | Area 77 cell hook: `FlagsToggle` (0x57C160) on the event bank. The flag number is byte 3 of the matched 4-byte record of the table `Area77_CellSwitches`. A toggle: sets the flag when it is clear. Then sound effect 0x201 and an effect of kind 4 (argument 0xF). |
 | var | clear | Area77_CellHook | area_w2a.cpp:156 | Same toggle as the row above: clears the flag when it is set. |
 | 4 | set | Area77_SetFlag4 | area_w2a.cpp:209 | Area 77 handler 5 (`Area77_Handlers[5]`). The handler does only this. The file header says choice k + 2 runs handler k (reading, not checked). |
-| 49 | set | Area84_SetFlag31At5 | area_w2a.cpp:498 | Area 84 handler 0. Clears bit 0 of the active member's +0x80; then, only when the leader's byte +0x89 is 5, sets flag 49 (0x31), calls `MoveCmd_TestFB(9, 0x10)` and clears the running object's byte +0. |
+| 49 | set | Area84_FlagIfLeaderMomo | area_w2a.cpp:498 | Area 84 handler 0. Clears bit 0 of the active member's +0x80; then, only when the leader's byte +0x89 is 5, sets flag 49 (0x31), calls `MoveCmd_TestFB(9, 0x10)` and clears the running object's byte +0. |
 | 28 | test | Area86_SwitchHook | area_w2b.cpp:271 | Area 86 switch hook. After a switch record of `Area86_Switches` matches the cell and facing, and no party member is near its rectangle, flag 28 set makes the hook answer 0. |
 | var | set | Area86_SwitchHook | area_w2b.cpp:272 | Area 86: `kFlagsToggle` on the event bank. The flag number is byte 3 of the matched record of `Area86_Switches`. Sets it when clear. Then sound effect 0x200 and an effect of kind 4 (0xF); the comment at line 257 says that effect sets flag 0x1C (28). |
 | var | clear | Area86_SwitchHook | area_w2b.cpp:272 | Same toggle as the row above: clears the flag when it is set. |
 | 107 | test | Area91_State2Grow | area_w2c.cpp:230 | Area 91 object state 2, on its 0x1E-th frame. Flag 107 clear: set it and `Party_DropIn(0)`. Set: `Party_DropIn(1)`. |
 | 107 | set | Area91_State2Grow | area_w2c.cpp:231 | Same function: the first pass sets flag 107, so later passes take `Party_DropIn(1)`. |
-| 66 | set | Area94_InitPatches | area_w2c.cpp:695 | Area 94 init (+0x40), only when the previous area (`AreaW2c_LastArea`) is 0x79. Sets 66, clears 67, then applies the area map's patch chain. |
+| 66 | set | Area94_InitPatches | area_w2c.cpp:695 | Area 94 init (+0x40), only when the previous area (`Area_Previous`) is 0x79. Sets 66, clears 67, then applies the area map's patch chain. |
 | 67 | clear | Area94_InitPatches | area_w2c.cpp:696 | Same entry from area 0x79: clears flag 67. |
 | 32 | set | Area95_SpawnEffect37 | area_w2d.cpp:196 | Handler shared by areas 95 and 96 (+0x3C[1]). Spawns an effect of kind 0x37, sound 0x202; in area 96 (`Game_AreaNumber == 0x60`) sets flag 32. |
 | 33 | set | Area95_SpawnEffect37 | area_w2d.cpp:199 | Same handler outside area 96: sets 33 when the chapter byte `Cond_ByteFA` (signed) is below 7. |

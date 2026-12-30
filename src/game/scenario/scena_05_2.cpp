@@ -56,7 +56,7 @@ bool MsgDone() { return (B(::bof3::Img(scena_sc5::at::kMsgFlags)) & 2) == 2; }
 
 unsigned Sel() { return AreaW0b_PartySet & 0x7Fu; }
 
-void MusicCurrent(unsigned char v) { AreaW1f_MusicCurrent = v; }
+void MusicCurrent(unsigned char v) { Area_MusicTrack = v; }
 
 // Field_ScriptFlags: `or byte [0x9039A2], v` / `xor word [0x9039A2], v`.
 void ScriptOr(unsigned char v) { B(::bof3::Img(scena_sc5::at::kScriptFlags)) = static_cast<unsigned char>(B(::bof3::Img(scena_sc5::at::kScriptFlags)) | v); }

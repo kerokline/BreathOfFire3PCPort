@@ -103,8 +103,8 @@ constexpr Shape kSt = Shape::kState;
 constexpr Shape kCa = Shape::kCall;
 const sh::Clone kClones[] = {
     {C3_CLONE(Mode11_FieldFrame, 0x5172C0, 0x2D, kCalls5172C0), 0, false, kSt},
-    {C3_CLONE(Mode8_Step5, 0x517330, 0xA, kCalls517330), 0, false, kSt},
-    {C3_CLONE(Mode8_Step8, 0x517340, 0xA, kCalls517340), 0, false, kSt},
+    {C3_CLONE(GameMode9_Frame, 0x517330, 0xA, kCalls517330), 0, false, kSt},
+    {C3_CLONE(GameMode10_Frame, 0x517340, 0xA, kCalls517340), 0, false, kSt},
     {C3_LEAF(MoveCmd_OpE7, 0x518B20, 0x19), 0, false, kCa},
     {C3_CLONE(Field_ObjectFleeDirection, 0x518E20, 0xA3, kCalls518E20), 0xFF, false, kCa, ArgAt(0, Arg::kSprite)},
     {C3_CLONE(Field_ObjectChaseDirection, 0x518ED0, 0xA5, kCalls518ED0), 0xFF, false, kCa, ArgAt(0, Arg::kSprite)},

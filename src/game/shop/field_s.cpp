@@ -23,15 +23,15 @@
 //   PartyForm_DrawReserve  0x581300 0x285   SharedList_SortOpen     0x584BC0 0x50
 //   PartyForm_Swap         0x581590 0x18F   SharedList_SortMenu     0x584C10 0x117
 //   PartyForm_Draw         0x581720 0x18F   SharedList_Arrange      0x584D30 0x23A
-//   ShopBrowse_InitWindows 0x5836E0 0x90    SharedList_Setup        0x584F90 0xFC
-//   ShopBrowse_OpenDetail  0x583770 0x65    SharedList_DrawList     0x585090 0x469
+//   MasterList_InitWindows 0x5836E0 0x90    SharedList_Setup        0x584F90 0xFC
+//   MasterList_OpenDetail  0x583770 0x65    SharedList_DrawList     0x585090 0x469
 //   ShopResist_Open        0x5837F0 0x82    SharedList_DrawMember   0x585500 0x2D3
 //   ShopResist_PickMember  0x583880 0x196   SharedList_Sort         0x5857E0 0x10
 //   ShopResist_PickBit     0x583A20 0x1BA   SharedList_Compact      0x5857F0 0x4E
 //   ShopResist_Confirm     0x583BE0 0xF0    SharedList_SortCostDown 0x585840 0x76
 //   ShopResist_Close       0x583CD0 0x5D    SharedList_SortCostUp   0x5858C0 0x76
-//   Equip_ChooseSlot       0x58C7A0 0x338   SharedList_DrawItemCount 0x585940 0xB9
-//   Equip_ChooseItem       0x58CAE0 0x251
+//   FieldEquip_PickSlot       0x58C7A0 0x338   SharedList_DrawItemCount 0x585940 0xB9
+//   FieldEquip_PickItem       0x58CAE0 0x251
 //
 // Faithful but for DIV-0027 in SharedList_UseItem under a Latin overlay
 // (amended 2026-10-03). Every call out goes through the harness (SH_CALL /

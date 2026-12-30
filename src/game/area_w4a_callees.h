@@ -40,7 +40,7 @@ constexpr ::bof3::image::Va kMessage{0x7DEE48};          // the message word a c
 constexpr ::bof3::image::Va kScriptVar5{0x90384A};       // MoveScript variables 5 and 6 (docs/area_w0a.md)
 constexpr ::bof3::image::Va kScriptVar6{0x90384B};
 // kCameraDistance: now Camera_Distance (symbols.toml). Camera_Distance (u16)
-// kByte905E68: now AreaW1a_EntryZone (symbols.toml). a byte area 167's handler 5 tests (the 0x905E60 row)
+// kByte905E68: now Area_PreviousZone (symbols.toml). a byte area 167's handler 5 tests (the 0x905E60 row)
 constexpr ::bof3::image::Va kTextRecords{0x904CE0};      // Text_Records: area 155's choice copies an item name to row 0
 // kEffects: now Effect_Objects (symbols.toml). Effect_Objects: twenty records of 0x80
 constexpr U kEffectStride = 0x80;
@@ -54,7 +54,7 @@ constexpr ::bof3::image::Va kLeader{0x802D40};           // ObjTrio + 0, the lea
 // kLeaderDirZ: now ObjTrio[0].step_z (symbols.toml).
 // kLeaderX: now ObjTrio[0].x (symbols.toml). the leader's +0x34 / +0x38, 16.16
 // kLeaderZ: now ObjTrio[0].z (symbols.toml).
-// kPlace: now AreaW0b_Place (symbols.toml). u16: the place the party stands on (world map)
+// kPlace: now AreaEntry_PendingArea (symbols.toml). u16: the place the party stands on (world map)
 // kMapMode: now AreaW0b_MapMode (symbols.toml). the world map's mode byte
 constexpr ::bof3::image::Va kLeaderCellX{0x905E66};      // the high words of Field_Kind2X / Z
 constexpr ::bof3::image::Va kLeaderCellZ{0x905E62};

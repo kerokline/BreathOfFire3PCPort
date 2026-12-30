@@ -74,7 +74,7 @@ of save 20).
 | 70 | set | Scena14_Run4 | scena_sc13.cpp:2114 | Chapter 14 run 4 step 0xE: set before `ChangeArea(0x95, ...)`. |
 | 78 | set | Scena14_Run6 | scena_sc13.cpp:2401 | Chapter 14 run 6 step 1, counter 3 = 0x14: set before `ChangeArea(0xAC, ...)`. |
 | 122 | test | Scena14_ArriveHook | scena_sc13.cpp:2889 | Chapter 14 arrive hook, area 0x8D, `Cond_ByteFD` 1: only with 122 set, run 7 starts at step 3 (chapter flag 25 clear) or step 4 (25 set, 26 clear), each in a position box. |
-| 119 | clear | Scena15_Run1 | scena_sc15.cpp:571 | Chapter 15 run 1 step 0x14 (not 0x19): cleared, `AreaW3c_CampFlag` zeroed, `ChangeArea(0xC1, ..., 0x83)`. Same shape as chapter 14's run 1. |
+| 119 | clear | Scena15_Run1 | scena_sc15.cpp:571 | Chapter 15 run 1 step 0x14 (not 0x19): cleared, `ReturnPoint_Away` zeroed, `ChangeArea(0xC1, ..., 0x83)`. Same shape as chapter 14's run 1. |
 | 138 | set | Scena15_Run1 | scena_sc15.cpp:580 | Chapter 15 run 1 steps 0x14 and 0x19, both paths. Step 0x19 also sets row 14's flags 2 and 3 (`+0x70`, lines 575-576) and uses entrance 0x84. |
 | 129 | test | Scena15_Run3 | scena_sc15.cpp:665 | Chapter 15 run 3 step 4: waits (returns each frame) until 129 is set, then places effect 0x13 and goes to step 5. |
 | 88 | set | Scena15_Run6 | scena_sc15.cpp:1520 | Chapter 15 run 6 step 0x29: chapter flag 21 (0x15) set, then 88 set, then `ChangeArea(0xAD, ..., 0)`, music 0xA1. |

@@ -37,12 +37,12 @@ constexpr std::uint32_t kClock = 0x9040C8;
 // kCountdownA: now ModeFlow_CountdownA (symbols.toml).
 // kCountdownB: now Rest3c_Byte660 (symbols.toml).
 // The area-change cells Field_ChangeArea stashes (window_task_callees.h).
-// kPendingArea: now AreaW0b_Place (symbols.toml).
+// kPendingArea: now AreaEntry_PendingArea (symbols.toml).
 inline auto& kPendingX = SharedScratch.d_10;
 // kPendingZ: now AreaEntry_PendingZ (symbols.toml).
 // kPendingFlags: now AreaEntry_PendingFlags (symbols.toml).
 // kPendingKind: now Area_EnterTransition (symbols.toml).
-// kAreaTrack: now AreaW1f_MusicCurrent (symbols.toml).
+// kAreaTrack: now Area_MusicTrack (symbols.toml).
 // kMusicTrack: now Music_Track (symbols.toml).
 // kAreaTransition: now ModeFlow_AreaTransition (symbols.toml). GameMode_Field's Transition_Start kind for the area change
 // The saved position a new or loaded game starts from (GameMode_Start):

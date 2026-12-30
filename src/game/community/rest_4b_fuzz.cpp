@@ -470,9 +470,9 @@ void SeedBoard() {
     SetW(Game_AreaNumber_addr, PickOf(0xAF, 0xB0, 0xB4, 0xB9, sh::Next() % 0x100, sh::Next()));
     B(Field_Request_addr) = static_cast<unsigned char>(PickOf(0, 2, 2, 1, sh::Next()));
     SetW(::bof3::Img(at::kMessageIndex.v), PickOf(0xF9, 0xF8, sh::Next()));
-    B(Rest4a_RemovedCount_addr) = static_cast<unsigned char>(PickOf(0, 0, sh::Next()));
-    B(Rest4b_BusyA_addr) = static_cast<unsigned char>(PickOf(0, 0, sh::Next()));
-    B(Rest4b_BusyB_addr) = static_cast<unsigned char>(PickOf(0, 0, sh::Next()));
+    B(Commu_LostCount_addr) = static_cast<unsigned char>(PickOf(0, 0, sh::Next()));
+    B(Commu_BornCount_addr) = static_cast<unsigned char>(PickOf(0, 0, sh::Next()));
+    B(Commu_EventCount_addr) = static_cast<unsigned char>(PickOf(0, 0, sh::Next()));
     B(AreaW0b_PartySet_addr) = static_cast<unsigned char>(sh::Next());
     // the clock around the bounds of CommuTail_TimedGift's table from the argument's record
     static const U kSteps[] = {0, 1, 2, 3, 4, 7, 8, 0xB, 0x10, 0x15, 0x1A, 0x1F, 0x29, 0x33, 0x3D, 0x47, 0x4D, 0x4E, 0x51, 0x5B, 0xC9, 0x1F4};

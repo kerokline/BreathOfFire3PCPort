@@ -247,7 +247,7 @@ extern "C" void __cdecl Area136_Tail19(void) {
 // and Cond_ByteFD 4: Sprite_ObjectsExtra[0] +0x83 = 2; at 4 and Cond_ByteFD
 // 1: = 4.
 extern "C" void __cdecl Area136_InitExtraObject(void) {
-    const unsigned char zone = B(::bof3::Img(AreaW1a_EntryZone_addr));
+    const unsigned char zone = B(::bof3::Img(Area_PreviousZone_addr));
     if (zone == 1) {
         if (Cond_ByteFD == 4) B(::bof3::Img(Sprite_ObjectsExtra_addr) + 0x83) = 2;
         return;

@@ -65,7 +65,7 @@ Capcom's port, read, not measured further.
 | `0x416D60` | `Area108_PlaceAtCellA` | `0x71` | handler 5 (PSX `0x801F4918`) | kHandler | the running object's words `+0x36` / `+0x34` / `+0x3A` / `+0x38` from `Area108_PlaceCellsA[extra object 1's +0x83 - 1]` (an x byte, `0x8000` when a flag byte is set, a z byte, the same) |
 | `0x416DE0` | `Area108_PlaceAtCellB` | `0x71` | handler 6 (PSX `0x801F4998`) | kHandler | the same over `Area108_PlaceCellsB` |
 | `0x416E60` | `Area108_ScriptByFlags1E` | `0x5E` | handler 7 (PSX `0x801F4A18`) | kHandler | story flag `0x1E`: the active member's script `+0x83` = `0x12`; else flag `0x1F`: `0x11`; its word `+0x8A` = `0xFFFE` either way |
-| `0x416EC0` | `Area108_FlagIfEffectState5` | `0x46` | handler 8 (PSX `0x801F4A98`) | kHandler | the active member's `+0x80` bit 0 cleared; `Character_IndexById[the leader's +0x89]` at 5: story flag `0x30`, `MoveCmd_TestFB(1, 0xB)`, the running object's `+0` = 0 |
+| `0x416EC0` | `Area108_FlagIfLeaderMomo` | `0x46` | handler 8 (PSX `0x801F4A98`) | kHandler | the active member's `+0x80` bit 0 cleared; `Character_IndexById[the leader's +0x89]` at 5: story flag `0x30`, `MoveCmd_TestFB(1, 0xB)`, the running object's `+0` = 0 |
 | `0x416F10` | `Area108_FadeRun` | `0x12` | handler 9 (PSX `0x801F4B14`) | kHandler | `jmp [Area108_FadeStates + Sprite_Current[4] * 4]` |
 | `0x416F30` | `Area108_FadeBegin` | `0x7A` | `Area108_FadeStates[0]` | kState | `Sprite_SetTint(the running object, 0, 0, 0, 1)` to the active member's `+0x9F`; `+0` bit `0x20` set and `0x40` cleared, `+0x5C` = 1, `+0x5F` / `+0x5E` / `+0x5D` = `0x80`, state `+4` = 1; the member's script position `- 2` |
 | `0x416FB0` | `Area108_FadeStep` | `0xA8` | `Area108_FadeStates[1]` | kState | each of `+0x5D`, `+0x5E`, `+0x5F` below `0xD0` (signed bytes) `+ 1`; all three at `0xD0`: `Tint_Release(the member's +0x9F)`, `+0` bit `0x20` cleared, `+0x5C..+0x5F` and the state 0; else the member's position `- 2` |
@@ -488,11 +488,11 @@ objects. Refused, though thinly: a stronger seed would pair them.
 | A42 | `Area108_ScriptByFlags1E` | script 0x13 | Area108_ScriptByFlags1E 5353 |
 | A43 | `Area108_ScriptByFlags1E` | flag 0x1E twice | Area108_ScriptByFlags1E 2647 |
 | A44 | `Area108_ScriptByFlags1E` | position 0xFFFC | Area108_ScriptByFlags1E 8000 |
-| A45 | `Area108_FlagIfEffectState5` | state 4 | Area108_FlagIfEffectState5 1815 |
-| A46 | `Area108_FlagIfEffectState5` | flag 0x31 | Area108_FlagIfEffectState5 1161 |
-| A47 | `Area108_FlagIfEffectState5` | TestFB (0xB, 1) | Area108_FlagIfEffectState5 1161 |
-| A48 | `Area108_FlagIfEffectState5` | object +0 = 1 | Area108_FlagIfEffectState5 1161 |
-| A49 | `Area108_FlagIfEffectState5` | member bit kept | Area108_FlagIfEffectState5 3991 |
+| A45 | `Area108_FlagIfLeaderMomo` | state 4 | Area108_FlagIfLeaderMomo 1815 |
+| A46 | `Area108_FlagIfLeaderMomo` | flag 0x31 | Area108_FlagIfLeaderMomo 1161 |
+| A47 | `Area108_FlagIfLeaderMomo` | TestFB (0xB, 1) | Area108_FlagIfLeaderMomo 1161 |
+| A48 | `Area108_FlagIfLeaderMomo` | object +0 = 1 | Area108_FlagIfLeaderMomo 1161 |
+| A49 | `Area108_FlagIfLeaderMomo` | member bit kept | Area108_FlagIfLeaderMomo 3991 |
 | A50 | `Area108_FadeRun` | state ^ 1 | Area108_FadeRun 8000 |
 | A51 | `Area108_FadeBegin` | tint a 2 | Area108_FadeBegin 8000 |
 | A52 | `Area108_FadeBegin` | tint + 1 kept | Area108_FadeBegin 8000 |
@@ -848,7 +848,7 @@ Described, not fixed:
   `Area111_ArmTailAtLeaderCell`: up to `0x675C00 + 0x7F + 0x3FC`); the place
   tables by extra object 1's `+0x83 - 1` (`Area108_PlaceAtCellA` / `B`; a 0
   reads entry `0xFF`); `Character_IndexById` (24 bytes) by the leader's
-  `+0x89` byte (`Area108_FlagIfEffectState5`); party records past the
+  `+0x89` byte (`Area108_FlagIfLeaderMomo`); party records past the
   member count's three (`Area108_PlaceScene`, `Area112_TalkByMember`,
   `Area112_MemberNearBoxes`; 1..3 in the field).
 - **`Area108_TailPlace` writes the area's own `.data`**: `Area108_Model`'s

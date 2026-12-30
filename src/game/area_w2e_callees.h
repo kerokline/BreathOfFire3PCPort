@@ -57,7 +57,7 @@ constexpr U kActorStride = 0xA4;
 // kF3Divisor: now MoveScript_F3Divisor (symbols.toml). MoveScript_F3Divisor (u16)
 // kFAWord: now MoveScript_FAWord (symbols.toml). MoveScript_FAWord (u16)
 // kDirectionSteps: now Field_DirectionSteps (symbols.toml). Field_DirectionSteps: (dx, dz) dwords by facing
-// kPendingArea: now AreaW0b_Place (symbols.toml). u16: the pending area / the place (world map)
+// kPendingArea: now AreaEntry_PendingArea (symbols.toml). u16: the pending area / the place (world map)
 inline auto& kPendingX = SharedScratch.d_10;          // the pending area's cells (Field_ChangeArea's x, z)
 // kPendingZ: now AreaEntry_PendingZ (symbols.toml).
 // kPendingFlags: now AreaEntry_PendingFlags (symbols.toml).
@@ -68,7 +68,7 @@ inline auto& kFoundX = SharedScratch.b_00;  // the scratch word the step hook of
 // kCondFA: now Cond_ByteFA (symbols.toml). Cond_ByteFA (s8, the chapter)
 // kCondFD: now Cond_ByteFD (symbols.toml). Cond_ByteFD
 // kCondFE: now Cond_ByteFE (symbols.toml). Cond_ByteFE
-// kPrevArea: now AreaW2c_LastArea (symbols.toml). u16: the area the party came from
+// kPrevArea: now Area_Previous (symbols.toml). u16: the area the party came from
 constexpr ::bof3::image::Va kLeader{0x802D40};            // ObjTrio + 0, the leader's record
 // kLeaderState: now ObjTrio[0].state (symbols.toml). its +1 (leader state 12: area 104's controller)
 // kLeaderDir: now ObjTrio[0].direction (symbols.toml). its +8, the facing
@@ -132,7 +132,7 @@ struct WorldMapTables {
     U fn_frame_step, fn_frame_hold, fn_box_step, fn_draw_frame, fn_draw_sprite, fn_draw_hud;
 };
 constexpr ::bof3::image::Va kAreaText{0x803580};
-// kPlace: now AreaW0b_Place (symbols.toml). the place the party stands on (world map)
+// kPlace: now AreaEntry_PendingArea (symbols.toml). the place the party stands on (world map)
 // kMapMode: now AreaW0b_MapMode (symbols.toml). the world map's mode byte
 constexpr ::bof3::image::Va kLeaderCellX{0x905E66};       // the high words of Field_Kind2X / Z
 constexpr ::bof3::image::Va kLeaderCellZ{0x905E62};

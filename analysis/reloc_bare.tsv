@@ -102,7 +102,7 @@ accessor	src/game/scenario_harness.cpp	at::kMenuTimer	1	if (v % 3 == 2) Byte(at:
 accessor	src/game/scenario_harness_ekh.cpp	bof3::addr::EffectAngle_Mean	1	{" ", bof3::addr::EffectAngle_Mean, 0x44, nullptr, 0, nullptr, 0, nullptr, 0, InPlace(bof3::addr::EffectAngle_Mean), 0xFFFFFFFFu, false, Shape::kCall},
 accessor	src/game/scenario_harness_ekh.cpp	bof3::addr::EffectKind01_Start	1	{" ", bof3::addr::EffectKind01_Start, 0x23, nullptr, 0, nullptr, 0, nullptr, 0, InPlace(bof3::addr::EffectKind01_Start), 0, false, Shape::kEffect, 0, 2, 0, 1},
 accessor	src/game/scenario_harness_ekh.cpp	bof3::addr::EffectKind18Sub0F_Open	1	{" ", bof3::addr::EffectKind18Sub0F_Open, 0xD1, nullptr, 0, nullptr, 0, nullptr, 0, InPlace(bof3::addr::EffectKind18Sub0F_Open), 0, false, Shape::kEffect, 0, 16, 6, 0x18},
-accessor	src/game/scenario_harness_ekh.cpp	bof3::addr::EffectKind18_04_Run	1	{" ", bof3::addr::EffectKind18_04_Run, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, InPlace(bof3::addr::EffectKind18_04_Run), 0, false, Shape::kEffect, 0, 0, 4, 0x18},
+accessor	src/game/scenario_harness_ekh.cpp	bof3::addr::EffectKind18Sub04_Run	1	{" ", bof3::addr::EffectKind18Sub04_Run, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, InPlace(bof3::addr::EffectKind18Sub04_Run), 0, false, Shape::kEffect, 0, 0, 4, 0x18},
 accessor	src/game/scenario_harness_ekh.cpp	bof3::addr::EffectKind21_Run	1	{" ", bof3::addr::EffectKind21_Run, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, InPlace(bof3::addr::EffectKind21_Run), 0, false, Shape::kEffect, 0, 6, 0, 0x21},
 accessor	src/game/scenario_harness_ekh.cpp	bof3::addr::EffectKind73_SparkInit	1	{" ", bof3::addr::EffectKind73_SparkInit, 0x41, nullptr, 0, nullptr, 0, nullptr, 0, InPlace(bof3::addr::EffectKind73_SparkInit), 0, false, Shape::kCall, ArgAt(0, Arg::kEffect)},
 literal	src/game/area/area_100.cpp	0x460000	1	tE->x = 0x460000;
@@ -664,14 +664,14 @@ literal	src/game/effect/effect_kind_09.cpp	0x638000	1	rv::As<records::EffectObje
 literal	src/game/effect/effect_kind_18.cpp	0x5D0000	1	SH_CALL(MapView_LinkPrimAt)(0x5D0000, 0x340000, 0, 0x48);
 literal	src/game/effect/effect_kind_18_sub_0d.cpp	0x800000	1	SH_CALL(EffectKind18Sub0B_DrawTiles)(-0x180, 0x800000);
 literal	src/game/effect/effect_kind_18_sub_0d.cpp	0x800000	1	SH_CALL(EffectKind18Sub0B_DrawTiles)(rv::Current<records::EffectObject>()->height, 0x800000);
-literal	src/game/effect/effect_kind_18_sub_0d.cpp	0x848000	1	SH_CALL(EffectKind18_0A_DrawDoor)(0x400, 0x848000, 0x10);
-literal	src/game/effect/effect_kind_18_sub_0d.cpp	0x858000	1	SH_CALL(EffectKind18_0A_DrawDoor)(0, 0x858000, 0);
-literal	src/game/effect/effect_kind_18_sub_0d.cpp	0x858000	1	SH_CALL(EffectKind18_0A_DrawDoor)(0x400, 0x858000, 0x10);
-literal	src/game/effect/effect_kind_18_sub_0d.cpp	0x858000	1	SH_CALL(EffectKind18_0A_DrawDoor)(Div256(n), 0x858000, n > 0x30 ? 0x10u : 0u);
-literal	src/game/effect/effect_kind_18_sub_0d.cpp	0x878000	1	SH_CALL(EffectKind18_0A_DrawDoor)(0x800, 0x878000, 1);
-literal	src/game/effect/effect_kind_18_sub_0d.cpp	0x878000	1	SH_CALL(EffectKind18_0A_DrawDoor)(0xC00, 0x878000, 0x11);
-literal	src/game/effect/effect_kind_18_sub_0d.cpp	0x878000	1	SH_CALL(EffectKind18_0A_DrawDoor)(Div256(n + 0x80), 0x878000, (n > 0x30 ? 0x10u : 0u) + 1);
-literal	src/game/effect/effect_kind_18_sub_0d.cpp	0x888000	1	SH_CALL(EffectKind18_0A_DrawDoor)(0xC00, 0x888000, 0x11);
+literal	src/game/effect/effect_kind_18_sub_0d.cpp	0x848000	1	SH_CALL(EffectKind18Sub0A_DrawDoor)(0x400, 0x848000, 0x10);
+literal	src/game/effect/effect_kind_18_sub_0d.cpp	0x858000	1	SH_CALL(EffectKind18Sub0A_DrawDoor)(0, 0x858000, 0);
+literal	src/game/effect/effect_kind_18_sub_0d.cpp	0x858000	1	SH_CALL(EffectKind18Sub0A_DrawDoor)(0x400, 0x858000, 0x10);
+literal	src/game/effect/effect_kind_18_sub_0d.cpp	0x858000	1	SH_CALL(EffectKind18Sub0A_DrawDoor)(Div256(n), 0x858000, n > 0x30 ? 0x10u : 0u);
+literal	src/game/effect/effect_kind_18_sub_0d.cpp	0x878000	1	SH_CALL(EffectKind18Sub0A_DrawDoor)(0x800, 0x878000, 1);
+literal	src/game/effect/effect_kind_18_sub_0d.cpp	0x878000	1	SH_CALL(EffectKind18Sub0A_DrawDoor)(0xC00, 0x878000, 0x11);
+literal	src/game/effect/effect_kind_18_sub_0d.cpp	0x878000	1	SH_CALL(EffectKind18Sub0A_DrawDoor)(Div256(n + 0x80), 0x878000, (n > 0x30 ? 0x10u : 0u) + 1);
+literal	src/game/effect/effect_kind_18_sub_0d.cpp	0x888000	1	SH_CALL(EffectKind18Sub0A_DrawDoor)(0xC00, 0x888000, 0x11);
 literal	src/game/effect/effect_kind_18_sub_10.cpp	0x400000	1	y -= 0x400000u;
 literal	src/game/effect/effect_kind_18_sub_10.cpp	0x418000	1	ground = SH_CALL(AreaMap_Elevation)(0x418000, static_cast<std::int32_t>(ez));
 literal	src/game/effect/effect_kind_18_sub_10.cpp	0x418000	1	std::int32_t ground = SH_CALL(AreaMap_Elevation)(0x418000, static_cast<std::int32_t>(ez));

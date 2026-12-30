@@ -73,10 +73,10 @@ constexpr ::bof3::image::Va kNames{0x9048F0};          // 5 bytes a record
 // --- cells read by the game's other code -----------------------------------------------
 // kRequest: now Field_Request (symbols.toml). Field_Request
 constexpr ::bof3::image::Va kMessageIndex{0x7DEE48};   // MsgBoxState's message index (u16)
-// kScriptFlags: now Rest4a_RemovedCount (symbols.toml). Field_ScriptFlags
+// kScriptFlags: now Commu_LostCount (symbols.toml). Field_ScriptFlags
 constexpr ::bof3::image::Va kScriptFlags2{0x905BA4};   // Field_ScriptFlags2 (u16)
-// kBusyA: now Rest4b_BusyA (symbols.toml).
-// kBusyB: now Rest4b_BusyB (symbols.toml).
+// kBusyA: now Commu_BornCount (symbols.toml).
+// kBusyB: now Commu_EventCount (symbols.toml).
 constexpr ::bof3::image::Va kSpriteCurrent{0x937F88};  // Sprite_Current
 // kClutDirty: now Gfx_ClutStripDirty (symbols.toml). Gfx_ClutStripDirty
 constexpr ::bof3::image::Va kFrame{0x937F94};          // Frame_Counter

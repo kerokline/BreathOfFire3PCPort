@@ -59,7 +59,7 @@ division (`imul 0x63E7063F`, `sar 6`, plus the sign bit), as a byte.
 | `0x428450` | `Area173_MessageByMemberA` | `0x8B` | 173 handler 1 (PSX `0x801F48C4`) | kHandler | over the four bytes of `Area173_MembersA`, the first some party member below `Field_MemberCount` has at `+0x89` (the member loop unsigned, unchecked): `Msg_OpenScript(Area173_MessagesA[i])`, `Field_Request` = 2 |
 | `0x4284E0` | `Area173_MessageByMemberB` | `0x8B` | 173 handler 2 (PSX `0x801F4988`) | kHandler | the same over `Area173_MembersB` / `_MessagesB` (the two member lists hold the same four bytes; the messages differ) |
 | `0x428570` | `Area173_PlaceObject` | `0x56` | 173 handler 3 (PSX `0x801F4A4C`) | kHandler | the running object at x `0x168000`, y `0x5000000`, z `0x7A8000` when `Field_State +0x89` is 2 else `0x7A0000`; `+8` = 1 |
-| `0x4285D0` | `Area173_ScriptOnIfMember2` | `0x18` | 173 handler 4 (PSX `0x801F4A9C`); area 128 choice 3 and handler 1 | kHandler | `Field_State +0x89` at 2: the script on 1 |
+| `0x4285D0` | `Area173_ScriptOnIfLeaderGarr` | `0x18` | 173 handler 4 (PSX `0x801F4A9C`); area 128 choice 3 and handler 1 | kHandler | `Field_State +0x89` at 2: the script on 1 |
 | `0x4285F0` | `Area173_Effect9DSub0` | `0x67` | 173 handler 5 (PSX `0x801F4ADC`) | kHandler | `Effect_FindFree`; a slot: `+0` = 1, kind `+5` = `0x9D`, `+6` = 0, `+0xB` the member index, word `+0x2E` = `0xC`, `+0x30` = `0xA5` |
 | `0x428660` | `Area173_Effect9DSub1` | `0x67` | 173 handler 6 (PSX `0x801F4BB0`) | kHandler | the same with `+6` = 1 |
 | `0x4286D0` | `Area173_Tail38` | `0x10D` | tail kind 38 | kTail | section 1.1 |
@@ -227,9 +227,9 @@ Counts are in this worktree; the second and later passes ran on the strengthened
 | C24 | `Area173_PlaceObject` | z else 0x7A0001 | Area173_PlaceObject 3970 |
 | C25 | `Area173_PlaceObject` | z then 0x7A8001 | Area173_PlaceObject 2030 |
 | C26 | `Area173_PlaceObject` | direction 2 | Area173_PlaceObject 6000 |
-| C27 | `Area173_ScriptOnIfMember2` | the test inverted | Area173_ScriptOnIfMember2 6000 |
-| C28 | `Area173_ScriptOnIfMember2` | on 2 | Area173_ScriptOnIfMember2 2035 |
-| C29 | `Area173_ScriptOnIfMember2` | the running object's byte | Area173_ScriptOnIfMember2 1721 |
+| C27 | `Area173_ScriptOnIfLeaderGarr` | the test inverted | Area173_ScriptOnIfLeaderGarr 6000 |
+| C28 | `Area173_ScriptOnIfLeaderGarr` | on 2 | Area173_ScriptOnIfLeaderGarr 2035 |
+| C29 | `Area173_ScriptOnIfLeaderGarr` | the running object's byte | Area173_ScriptOnIfLeaderGarr 1721 |
 | C30 | `Area173_Effect9DSub0` | +6 = 1 | Area173_Effect9DSub0 4074 |
 | C31 | `Area173_Effect9DSub0` | word +0x2E 0xD | Area173_Effect9DSub0 4074 |
 | C32 | `Area173_Effect9DSub0` | none also 0xFE (equivalent-check: the stand-in never answers 0xFE) | equivalent: `Effect_FindFree` answers a slot 0..19 or `0xFF`, never `0xFE`; V5 (a slot of 0 taken as none) refused |
@@ -517,7 +517,7 @@ areas 175..185 (AR4D's band starts at `0x4292C0`, right after them).
   `Area_ArriveHook`'s case at `0x56E5A9` (`event_ops.cpp`'s
   `kArriveHandlers[7]`) into `Area173_ArriveHook`; `Field_ModeTailKinds[38]`
   (`0x662D80`) names `Area173_Tail38`; area 128's descriptor tables
-  (`0x627A80` and its choice table) name `Area173_ScriptOnIfMember2` (AR3C);
+  (`0x627A80` and its choice table) name `Area173_ScriptOnIfLeaderGarr` (AR3C);
   area 198's handler array (`0x649C94`, `0x649C98`) names
   `Area174_ScriptAnimationAt` / `_ScriptAnimationOn2` (AR4F); areas 175..185's
   choice tables (`0x6423CC..0x644610`, eleven tables) name the six

@@ -461,7 +461,7 @@ site	src/game/area/area_128.cpp	125	global	B	AreaW0a_TailKind_addr	0x9039f3	-	ex
 site	src/game/area/area_128.cpp	126	global	B	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	0
 site	src/game/area/area_128.cpp	133	global	B	AreaW0a_TailKind_addr	0x9039f3	-	exact	AreaW0a_TailKind	signed char	0
 site	src/game/area/area_128.cpp	134	global	B	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	0
-site	src/game/area/area_128.cpp	144	global	Mem	AreaW2c_LastArea_addr	0x802290	-	exact	AreaW2c_LastArea	unsigned short	0
+site	src/game/area/area_128.cpp	144	global	Mem	Area_Previous_addr	0x802290	-	exact	Area_Previous	unsigned short	0
 site	src/game/area/area_13.cpp	30	global	Mem	AreaW0c_ChoiceAnswer_addr	0x7dee67	-	exact	AreaW0c_ChoiceAnswer	signed char	0
 site	src/game/area/area_13.cpp	32	global	Mem	at::kMessage	0x7dee48	-	none	-	-	0
 site	src/game/area/area_13.cpp	67	global	Mem	at::kVar3	0x903848	-	none	-	-	0
@@ -499,7 +499,7 @@ site	src/game/area/area_131.cpp	87	global	B	AreaW0c_TailState_addr	0x9039f4	-	ex
 site	src/game/area/area_131.cpp	92	global	B	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	0
 site	src/game/area/area_131.cpp	94	global	B	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	0
 site	src/game/area/area_131.cpp	101	global	B	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	0
-site	src/game/area/area_131.cpp	106	global	B	AreaW3c_CampFlag_addr	0x904152	-	exact	AreaW3c_CampFlag	unsigned char	0
+site	src/game/area/area_131.cpp	106	global	B	ReturnPoint_Away_addr	0x904152	-	exact	ReturnPoint_Away	unsigned char	0
 site	src/game/area/area_131.cpp	119	global	B	AreaW0a_TailKind_addr	0x9039f3	-	exact	AreaW0a_TailKind	signed char	0
 site	src/game/area/area_131.cpp	120	global	B	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	0
 site	src/game/area/area_131.cpp	121	global	B	AreaW0c_TailSub_addr	0x9039f5	-	exact	AreaW0c_TailSub	unsigned char	0
@@ -657,7 +657,7 @@ site	src/game/area/area_135.cpp	686	global	B	at::kCounter3	0x90384b	-	none	-	-	0
 site	src/game/area/area_135.cpp	687	global	B	AreaW0a_TailKind_addr	0x9039f3	-	exact	AreaW0a_TailKind	signed char	0
 site	src/game/area/area_135.cpp	688	global	B	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	0
 site	src/game/area/area_135.cpp	689	global	B	AreaW0c_TailSub_addr	0x9039f5	-	exact	AreaW0c_TailSub	unsigned char	0
-site	src/game/area/area_135.cpp	720	global	B	AreaW1a_EntryZone_addr	0x905e68	-	exact	AreaW1a_EntryZone	unsigned char	0
+site	src/game/area/area_135.cpp	720	global	B	Area_PreviousZone_addr	0x905e68	-	exact	Area_PreviousZone	unsigned char	0
 site	src/game/area/area_135.cpp	721	global	B	MoveScript_PartyRecords_addr + 0x30	0x8034b0	-	inside	MoveScript_PartyRecords+0x30	unsigned char	0
 site	src/game/area/area_135.cpp	721	global	B	MoveScript_PartyRecords_addr + 0x30	0x8034b0	-	inside	MoveScript_PartyRecords+0x30	unsigned char	0
 site	src/game/area/area_135.cpp	728	global	B	Sprite_ObjectsExtra_addr + 0x1ec	0x8021ec	-	inside	Sprite_ObjectsExtra+0x1ec	records::SpriteObject	0
@@ -714,7 +714,7 @@ site	src/game/area/area_136.cpp	233	global	B	at::kCounter3	0x90384b	-	none	-	-	0
 site	src/game/area/area_136.cpp	236	global	B	AreaW0a_TailKind_addr	0x9039f3	-	exact	AreaW0a_TailKind	signed char	0
 site	src/game/area/area_136.cpp	237	global	B	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	0
 site	src/game/area/area_136.cpp	238	global	B	AreaW0c_TailSub_addr	0x9039f5	-	exact	AreaW0c_TailSub	unsigned char	0
-site	src/game/area/area_136.cpp	250	global	B	AreaW1a_EntryZone_addr	0x905e68	-	exact	AreaW1a_EntryZone	unsigned char	0
+site	src/game/area/area_136.cpp	250	global	B	Area_PreviousZone_addr	0x905e68	-	exact	Area_PreviousZone	unsigned char	0
 site	src/game/area/area_136.cpp	252	global	B	Sprite_ObjectsExtra_addr + 0x83	0x802083	-	inside	Sprite_ObjectsExtra+0x83	records::SpriteObject	0
 site	src/game/area/area_136.cpp	255	global	B	Sprite_ObjectsExtra_addr + 0x83	0x802083	-	inside	Sprite_ObjectsExtra+0x83	records::SpriteObject	0
 site	src/game/area/area_139.cpp	29	global	Mem	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
@@ -1201,8 +1201,8 @@ site	src/game/area/area_170.cpp	120	global	Mem	MoveScript_F3Divisor_addr	0x937f8
 site	src/game/area/area_170.cpp	138	global	B	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	0
 site	src/game/area/area_170.cpp	154	global	B	AreaW0a_TailKind_addr	0x9039f3	-	exact	AreaW0a_TailKind	signed char	0
 site	src/game/area/area_170.cpp	154	global	B	AreaW0a_TailKind_addr	0x9039f3	-	exact	AreaW0a_TailKind	signed char	0
-site	src/game/area/area_170.cpp	156	global	B	AreaW1a_EntryZone_addr	0x905e68	-	exact	AreaW1a_EntryZone	unsigned char	0
-site	src/game/area/area_170.cpp	160	global	B	AreaW1a_EntryZone_addr	0x905e68	-	exact	AreaW1a_EntryZone	unsigned char	0
+site	src/game/area/area_170.cpp	156	global	B	Area_PreviousZone_addr	0x905e68	-	exact	Area_PreviousZone	unsigned char	0
+site	src/game/area/area_170.cpp	160	global	B	Area_PreviousZone_addr	0x905e68	-	exact	Area_PreviousZone	unsigned char	0
 site	src/game/area/area_170.cpp	167	global	B	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	0
 site	src/game/area/area_170.cpp	181	global	B	at::kCounter3	0x90384b	-	none	-	-	0
 site	src/game/area/area_170.cpp	184	global	B	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	0
@@ -1412,9 +1412,9 @@ site	src/game/area/area_184.cpp	134	global	B	Rest4b_BoardFlag_addr + 2	0x939a3e	
 site	src/game/area/area_185.cpp	43	global	Mem	at::kMessage	0x7dee48	-	none	-	-	0
 site	src/game/area/area_185.cpp	45	global	B	AreaW0c_ChoiceAnswer_addr	0x7dee67	-	exact	AreaW0c_ChoiceAnswer	signed char	0
 site	src/game/area/area_185.cpp	50	global	Ptr	AreaW1a_FocusObject_addr	0x903804	-	exact	AreaW1a_FocusObject	unsigned long	0
-site	src/game/area/area_185.cpp	77	global	Mem	AreaW2d_ReturnPoint_addr	0x904148	-	exact	AreaW2d_ReturnPoint	unsigned long	0
-site	src/game/area/area_185.cpp	77	global	Mem	AreaW4d_ReturnArea_addr	0x904150	-	exact	AreaW4d_ReturnArea	unsigned short	0
-site	src/game/area/area_185.cpp	77	global	Mem	AreaW4d_ReturnZ_addr	0x90414c	-	exact	AreaW4d_ReturnZ	unsigned long	0
+site	src/game/area/area_185.cpp	77	global	Mem	ReturnPoint_X_addr	0x904148	-	exact	ReturnPoint_X	unsigned long	0
+site	src/game/area/area_185.cpp	77	global	Mem	ReturnPoint_Area_addr	0x904150	-	exact	ReturnPoint_Area	unsigned short	0
+site	src/game/area/area_185.cpp	77	global	Mem	ReturnPoint_Z_addr	0x90414c	-	exact	ReturnPoint_Z	unsigned long	0
 site	src/game/area/area_185.cpp	91	global	B	Rest4b_BoardFlag_addr	0x939a3c	-	exact	Rest4b_BoardFlag	unsigned char	0
 site	src/game/area/area_185.cpp	103	global	B	AreaW4d_HookArmed_addr	0x9046cf	-	exact	AreaW4d_HookArmed	unsigned char	0
 site	src/game/area/area_185.cpp	106	global	B	AreaW4d_HookArmed_addr	0x9046cf	-	exact	AreaW4d_HookArmed	unsigned char	0
@@ -1442,7 +1442,7 @@ site	src/game/area/area_186.cpp	69	global	Mem	at::kTailTimer	0x9039f6	-	none	-	-
 site	src/game/area/area_186.cpp	71	global	B	AreaW0a_TailKind_addr	0x9039f3	-	exact	AreaW0a_TailKind	signed char	0
 site	src/game/area/area_186.cpp	72	global	B	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	0
 site	src/game/area/area_186.cpp	86	global	B	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	0
-site	src/game/area/area_186.cpp	99	global	B	AreaW1a_EntryZone_addr	0x905e68	-	exact	AreaW1a_EntryZone	unsigned char	0
+site	src/game/area/area_186.cpp	99	global	B	Area_PreviousZone_addr	0x905e68	-	exact	Area_PreviousZone	unsigned char	0
 site	src/game/area/area_186.cpp	110	global	Mem	Camera_Angles_addr	0x929ec8	-	exact	Camera_Angles	short	0
 site	src/game/area/area_186.cpp	111	global	Mem	Camera_Angles_addr + 4	0x929ecc	-	exact	Cond_AngleFB	unsigned long	0
 site	src/game/area/area_186.cpp	112	global	Mem	Camera_Angles_addr + 2	0x929eca	-	inside	Camera_Angles+0x2	short	0
@@ -1458,9 +1458,9 @@ site	src/game/area/area_186.cpp	126	global	B	AreaW0a_TailKind_addr	0x9039f3	-	ex
 site	src/game/area/area_187.cpp	40	global	Mem	at::kMessage	0x7dee48	-	none	-	-	0
 site	src/game/area/area_187.cpp	42	global	B	AreaW0c_ChoiceAnswer_addr	0x7dee67	-	exact	AreaW0c_ChoiceAnswer	signed char	0
 site	src/game/area/area_187.cpp	44	global	Mem	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
-site	src/game/area/area_187.cpp	48	global	Mem	AreaW2d_ReturnPoint_addr	0x904148	-	exact	AreaW2d_ReturnPoint	unsigned long	0
-site	src/game/area/area_187.cpp	48	global	Mem	AreaW4d_ReturnArea_addr	0x904150	-	exact	AreaW4d_ReturnArea	unsigned short	0
-site	src/game/area/area_187.cpp	48	global	Mem	AreaW4d_ReturnZ_addr	0x90414c	-	exact	AreaW4d_ReturnZ	unsigned long	0
+site	src/game/area/area_187.cpp	48	global	Mem	ReturnPoint_X_addr	0x904148	-	exact	ReturnPoint_X	unsigned long	0
+site	src/game/area/area_187.cpp	48	global	Mem	ReturnPoint_Area_addr	0x904150	-	exact	ReturnPoint_Area	unsigned short	0
+site	src/game/area/area_187.cpp	48	global	Mem	ReturnPoint_Z_addr	0x90414c	-	exact	ReturnPoint_Z	unsigned long	0
 site	src/game/area/area_187.cpp	59	global	Ptr	AreaW1a_FocusObject_addr	0x903804	-	exact	AreaW1a_FocusObject	unsigned long	0
 site	src/game/area/area_187.cpp	60	global	B	Area187_FocusPairs_addr + static_cast<U>(first * 2)	0x645a5c	-	exact	Area187_FocusPairs	unsigned char	0
 site	src/game/area/area_187.cpp	62	record	SetLong	focus + 0x18	-	-	-	-	-	0
@@ -1471,7 +1471,7 @@ site	src/game/area/area_187.cpp	71	global	B	AreaW0a_TailKind_addr	0x9039f3	-	exa
 site	src/game/area/area_187.cpp	82	global	B	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	0
 site	src/game/area/area_187.cpp	86	global	B	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	0
 site	src/game/area/area_187.cpp	88	global	B	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	0
-site	src/game/area/area_187.cpp	97	global	B	AreaW3c_CampFlag_addr	0x904152	-	exact	AreaW3c_CampFlag	unsigned char	0
+site	src/game/area/area_187.cpp	97	global	B	ReturnPoint_Away_addr	0x904152	-	exact	ReturnPoint_Away	unsigned char	0
 site	src/game/area/area_188.cpp	43	global	Mem	at::kMessage	0x7dee48	-	none	-	-	0
 site	src/game/area/area_188.cpp	45	global	B	AreaW0c_ChoiceAnswer_addr	0x7dee67	-	exact	AreaW0c_ChoiceAnswer	signed char	0
 site	src/game/area/area_188.cpp	47	global	Mem	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
@@ -1507,7 +1507,7 @@ site	src/game/area/area_188.cpp	266	global	B	at::kCounter3	0x90384b	-	none	-	-	0
 site	src/game/area/area_188.cpp	267	global	B	AreaW0c_TailSub_addr	0x9039f5	-	exact	AreaW0c_TailSub	unsigned char	0
 site	src/game/area/area_188.cpp	269	global	B	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	0
 site	src/game/area/area_188.cpp	272	global	B	at::kCounter3	0x90384b	-	none	-	-	0
-site	src/game/area/area_188.cpp	284	global	B	AreaW1a_EntryZone_addr	0x905e68	-	exact	AreaW1a_EntryZone	unsigned char	0
+site	src/game/area/area_188.cpp	284	global	B	Area_PreviousZone_addr	0x905e68	-	exact	Area_PreviousZone	unsigned char	0
 site	src/game/area/area_188.cpp	286	global	B	Sprite_ObjectsExtra_addr + 0x83	0x802083	-	inside	Sprite_ObjectsExtra+0x83	records::SpriteObject	0
 site	src/game/area/area_188.cpp	289	global	B	Sprite_ObjectsExtra_addr + 0x83	0x802083	-	inside	Sprite_ObjectsExtra+0x83	records::SpriteObject	0
 site	src/game/area/area_189.cpp	44	global	Mem	at::kMessage	0x7dee48	-	none	-	-	0
@@ -1519,15 +1519,15 @@ site	src/game/area/area_189.cpp	69	global	B	AreaW0a_TailKind_addr	0x9039f3	-	exa
 site	src/game/area/area_189.cpp	70	global	B	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	0
 site	src/game/area/area_189.cpp	87	global	B	AreaEntry_PendingFlags_addr	0x905b88	-	exact	AreaEntry_PendingFlags	unsigned char	0
 site	src/game/area/area_189.cpp	87	global	Mem	AreaEntry_PendingZ_addr	0x90384c	-	exact	AreaEntry_PendingZ	unsigned long	0
-site	src/game/area/area_189.cpp	87	global	Mem	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	0
+site	src/game/area/area_189.cpp	87	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	0
 site	src/game/area/area_189.cpp	87	global	Mem	at::kPendingX	0x903860	-	inside	SharedScratch+0x10	records::SharedScratch	0
 site	src/game/area/area_189.cpp	95	global	B	Area189_FacingJitter_addr + r	0x64759c	-	exact	Area189_FacingJitter	signed char	0
-site	src/game/area/area_189.cpp	95	global	B	AreaW3g_HealByte_addr	0x904153	-	exact	AreaW3g_HealByte	unsigned char	0
+site	src/game/area/area_189.cpp	95	global	B	ReturnPoint_Facing_addr	0x904153	-	exact	ReturnPoint_Facing	unsigned char	0
 site	src/game/area/area_189.cpp	135	global	B	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	0
 site	src/game/area/area_189.cpp	139	global	B	AreaW0a_TailKind_addr	0x9039f3	-	exact	AreaW0a_TailKind	signed char	0
 site	src/game/area/area_189.cpp	140	global	B	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	0
-site	src/game/area/area_189.cpp	163	global	B	AreaW3g_HealByte_addr	0x904153	-	exact	AreaW3g_HealByte	unsigned char	0
-site	src/game/area/area_189.cpp	166	global	B	AreaW3g_HealByte_addr	0x904153	-	exact	AreaW3g_HealByte	unsigned char	0
+site	src/game/area/area_189.cpp	163	global	B	ReturnPoint_Facing_addr	0x904153	-	exact	ReturnPoint_Facing	unsigned char	0
+site	src/game/area/area_189.cpp	166	global	B	ReturnPoint_Facing_addr	0x904153	-	exact	ReturnPoint_Facing	unsigned char	0
 site	src/game/area/area_189.cpp	173	record	Long	cur + 0x38	-	via=Cur	-	-	-	0
 site	src/game/area/area_189.cpp	194	global	Mem	ObjTrio_addr + 0x134	0x802e74	-	inside	ObjTrio+0x134	records::PartyMember	0
 site	src/game/area/area_189.cpp	221	global	Mem	MapView_ScreenXY_addr + 0x4	0x903824	-	inside	MapView_ScreenXY+0x4	float	0
@@ -1556,22 +1556,22 @@ site	src/game/area/area_189.cpp	417	global	B	Area189_EventsInRow_addr	0x9036d0	-
 site	src/game/area/area_189.cpp	422	global	B	Area189_EventsInRow_addr	0x9036d0	-	exact	Area189_EventsInRow	unsigned char	0
 site	src/game/area/area_189.cpp	422	global	B	Area189_EventsInRow_addr	0x9036d0	-	exact	Area189_EventsInRow	unsigned char	0
 site	src/game/area/area_189.cpp	458	global	Mem	ObjTrio_addr + 0x134	0x802e74	-	inside	ObjTrio+0x134	records::PartyMember	0
-site	src/game/area/area_189.cpp	470	global	Mem	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	0
+site	src/game/area/area_189.cpp	470	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	0
 site	src/game/area/area_189.cpp	471	global	Mem	at::kPendingX	0x903860	-	inside	SharedScratch+0x10	records::SharedScratch	0
 site	src/game/area/area_189.cpp	472	global	Mem	AreaEntry_PendingZ_addr	0x90384c	-	exact	AreaEntry_PendingZ	unsigned long	0
 site	src/game/area/area_189.cpp	473	global	B	AreaEntry_PendingFlags_addr	0x905b88	-	exact	AreaEntry_PendingFlags	unsigned char	0
 site	src/game/area/area_189.cpp	483	global	Mem	Gfx_UnpackScratch_addr + 0x1f000	0x903580	-	inside	Gfx_UnpackScratch+0x1f000	unsigned char	0
 site	src/game/area/area_189.cpp	508	global	B	AreaEntry_PendingFlags_addr	0x905b88	-	exact	AreaEntry_PendingFlags	unsigned char	0
-site	src/game/area/area_189.cpp	510	global	Mem	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	0
+site	src/game/area/area_189.cpp	510	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	0
 site	src/game/area/area_189.cpp	511	global	Mem	at::kPendingX	0x903860	-	inside	SharedScratch+0x10	records::SharedScratch	0
 site	src/game/area/area_189.cpp	511	record	B	place + 1	-	stride=0x3	-	-	-	0
 site	src/game/area/area_189.cpp	512	global	Mem	AreaEntry_PendingZ_addr	0x90384c	-	exact	AreaEntry_PendingZ	unsigned long	0
 site	src/game/area/area_189.cpp	512	record	B	place + 2	-	stride=0x3	-	-	-	0
-site	src/game/area/area_189.cpp	514	global	Mem	AreaW2d_ReturnPoint_addr	0x904148	-	exact	AreaW2d_ReturnPoint	unsigned long	0
-site	src/game/area/area_189.cpp	515	global	Mem	AreaW4d_ReturnZ_addr	0x90414c	-	exact	AreaW4d_ReturnZ	unsigned long	0
-site	src/game/area/area_189.cpp	516	global	B	at::kSavedCount	0x904152	-	exact	AreaW3c_CampFlag	unsigned char	0
-site	src/game/area/area_189.cpp	517	global	Mem	AreaW4d_ReturnArea_addr	0x904150	-	exact	AreaW4d_ReturnArea	unsigned short	0
-site	src/game/area/area_189.cpp	518	global	B	at::kSavedCount	0x904152	-	exact	AreaW3c_CampFlag	unsigned char	0
+site	src/game/area/area_189.cpp	514	global	Mem	ReturnPoint_X_addr	0x904148	-	exact	ReturnPoint_X	unsigned long	0
+site	src/game/area/area_189.cpp	515	global	Mem	ReturnPoint_Z_addr	0x90414c	-	exact	ReturnPoint_Z	unsigned long	0
+site	src/game/area/area_189.cpp	516	global	B	at::kSavedCount	0x904152	-	exact	ReturnPoint_Away	unsigned char	0
+site	src/game/area/area_189.cpp	517	global	Mem	ReturnPoint_Area_addr	0x904150	-	exact	ReturnPoint_Area	unsigned short	0
+site	src/game/area/area_189.cpp	518	global	B	at::kSavedCount	0x904152	-	exact	ReturnPoint_Away	unsigned char	0
 site	src/game/area/area_189.cpp	574	global	B	Field_ActorStates_addr + 0xe + r * at::kCharStride	0x903a80	-	exact	Field_ActorStates	unsigned char	0
 site	src/game/area/area_189.cpp	577	global	Mem	CharacterRecords_addr + r * at::kCharStride	0x903a70	-	exact	CharacterRecords	records::CharRecord	0
 site	src/game/area/area_189.cpp	586	global	Mem	Field_ActorStates_addr + 0x8 + r * at::kCharStride	0x903a80	-	exact	Field_ActorStates	unsigned char	0
@@ -1601,15 +1601,15 @@ site	src/game/area/area_191.cpp	229	global	B	Area189_StepsSinceEvent_addr	0x929e
 site	src/game/area/area_191.cpp	230	global	B	Area189_EventsInRow_addr	0x9036d0	-	exact	Area189_EventsInRow	unsigned char	0
 site	src/game/area/area_191.cpp	231	global	B	at::kWalkCount	0x90405e	-	inside	Cond_Flags+0xce	unsigned char	0
 site	src/game/area/area_191.cpp	233	global	B	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	0
-site	src/game/area/area_191.cpp	239	global	Mem	AreaW2d_ReturnPoint_addr	0x904148	-	exact	AreaW2d_ReturnPoint	unsigned long	0
-site	src/game/area/area_191.cpp	239	global	Mem	AreaW4d_ReturnArea_addr	0x904150	-	exact	AreaW4d_ReturnArea	unsigned short	0
-site	src/game/area/area_191.cpp	239	global	Mem	AreaW4d_ReturnZ_addr	0x90414c	-	exact	AreaW4d_ReturnZ	unsigned long	0
-site	src/game/area/area_191.cpp	241	global	B	at::kSavedCount	0x904152	-	exact	AreaW3c_CampFlag	unsigned char	0
+site	src/game/area/area_191.cpp	239	global	Mem	ReturnPoint_X_addr	0x904148	-	exact	ReturnPoint_X	unsigned long	0
+site	src/game/area/area_191.cpp	239	global	Mem	ReturnPoint_Area_addr	0x904150	-	exact	ReturnPoint_Area	unsigned short	0
+site	src/game/area/area_191.cpp	239	global	Mem	ReturnPoint_Z_addr	0x90414c	-	exact	ReturnPoint_Z	unsigned long	0
+site	src/game/area/area_191.cpp	241	global	B	at::kSavedCount	0x904152	-	exact	ReturnPoint_Away	unsigned char	0
 site	src/game/area/area_191.cpp	243	global	B	AreaW0a_TailKind_addr	0x9039f3	-	exact	AreaW0a_TailKind	signed char	0
 site	src/game/area/area_191.cpp	244	global	B	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	0
 site	src/game/area/area_191.cpp	249	global	B	AreaW0a_TailKind_addr	0x9039f3	-	exact	AreaW0a_TailKind	signed char	0
 site	src/game/area/area_191.cpp	250	global	B	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	0
-site	src/game/area/area_191.cpp	257	global	B	at::kSavedCount	0x904152	-	exact	AreaW3c_CampFlag	unsigned char	0
+site	src/game/area/area_191.cpp	257	global	B	at::kSavedCount	0x904152	-	exact	ReturnPoint_Away	unsigned char	0
 site	src/game/area/area_191.cpp	260	global	B	AreaW0a_TailKind_addr	0x9039f3	-	exact	AreaW0a_TailKind	signed char	0
 site	src/game/area/area_191.cpp	261	global	B	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	0
 site	src/game/area/area_191.cpp	284	global	B	AreaW0a_TailKind_addr	0x9039f3	-	exact	AreaW0a_TailKind	signed char	0
@@ -1661,13 +1661,13 @@ site	src/game/area/area_192.cpp	160	global	B	Area189_StepsSinceEvent_addr	0x929e
 site	src/game/area/area_192.cpp	161	global	B	Area189_EventsInRow_addr	0x9036d0	-	exact	Area189_EventsInRow	unsigned char	0
 site	src/game/area/area_192.cpp	162	global	Mem	Cond_Flags_addr + 0xcc	0x90405c	-	inside	Cond_Flags+0xcc	unsigned char	0
 site	src/game/area/area_192.cpp	164	global	B	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	0
-site	src/game/area/area_192.cpp	170	global	Mem	AreaW2d_ReturnPoint_addr + 4	0x90414c	-	exact	AreaW4d_ReturnZ	unsigned long	0
-site	src/game/area/area_192.cpp	171	global	Mem	AreaW2d_ReturnPoint_addr	0x904148	-	exact	AreaW2d_ReturnPoint	unsigned long	0
-site	src/game/area/area_192.cpp	172	global	Mem	AreaW4d_ReturnArea_addr	0x904150	-	exact	AreaW4d_ReturnArea	unsigned short	0
+site	src/game/area/area_192.cpp	170	global	Mem	ReturnPoint_X_addr + 4	0x90414c	-	exact	ReturnPoint_Z	unsigned long	0
+site	src/game/area/area_192.cpp	171	global	Mem	ReturnPoint_X_addr	0x904148	-	exact	ReturnPoint_X	unsigned long	0
+site	src/game/area/area_192.cpp	172	global	Mem	ReturnPoint_Area_addr	0x904150	-	exact	ReturnPoint_Area	unsigned short	0
 site	src/game/area/area_192.cpp	174	global	B	Field_ScriptFlags2_addr	0x905ba4	-	exact	Field_ScriptFlags2	unsigned short	0
-site	src/game/area/area_192.cpp	175	global	B	AreaW3c_CampFlag_addr	0x904152	-	exact	AreaW3c_CampFlag	unsigned char	0
+site	src/game/area/area_192.cpp	175	global	B	ReturnPoint_Away_addr	0x904152	-	exact	ReturnPoint_Away	unsigned char	0
 site	src/game/area/area_192.cpp	189	global	B	Field_ScriptFlags2_addr	0x905ba4	-	exact	Field_ScriptFlags2	unsigned short	0
-site	src/game/area/area_192.cpp	190	global	B	AreaW3c_CampFlag_addr	0x904152	-	exact	AreaW3c_CampFlag	unsigned char	0
+site	src/game/area/area_192.cpp	190	global	B	ReturnPoint_Away_addr	0x904152	-	exact	ReturnPoint_Away	unsigned char	0
 site	src/game/area/area_192.cpp	233	global	B	Area192_TalkWho_addr + i	0x647fc8	-	exact	Area192_TalkWho	unsigned char	0
 site	src/game/area/area_192.cpp	237	global	B	Cond_Flags_addr + 0xce	0x90405e	-	inside	Cond_Flags+0xce	unsigned char	0
 site	src/game/area/area_192.cpp	239	global	B	Character_IndexById_addr + who	0x66972c	-	exact	Character_IndexById	unsigned char	0
@@ -1713,7 +1713,7 @@ site	src/game/area/area_193.cpp	139	global	B	ObjTrio_addr + 0x89	0x802dc9	-	insi
 site	src/game/area/area_193.cpp	164	global	B	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	0
 site	src/game/area/area_193.cpp	168	global	B	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	0
 site	src/game/area/area_193.cpp	176	global	B	Field_ScriptFlags2_addr	0x905ba4	-	exact	Field_ScriptFlags2	unsigned short	0
-site	src/game/area/area_193.cpp	177	global	B	AreaW3g_HealByte_addr	0x904153	-	exact	AreaW3g_HealByte	unsigned char	0
+site	src/game/area/area_193.cpp	177	global	B	ReturnPoint_Facing_addr	0x904153	-	exact	ReturnPoint_Facing	unsigned char	0
 site	src/game/area/area_193.cpp	178	global	Mem	Cond_Flags_addr + 0xcc	0x90405c	-	inside	Cond_Flags+0xcc	unsigned char	0
 site	src/game/area/area_193.cpp	179	global	B	Cond_Flags_addr + 0xcf	0x90405f	-	inside	Cond_Flags+0xcf	unsigned char	0
 site	src/game/area/area_193.cpp	180	global	B	Cond_Flags_addr + 0xce	0x90405e	-	inside	Cond_Flags+0xce	unsigned char	0
@@ -1936,10 +1936,10 @@ site	src/game/area/area_40.cpp	342	record	Mem	Low32(draw_pool::Items()) + half *
 site	src/game/area/area_40.cpp	361	global	B	Cond_Flags_addr + 0x21	0x903fb1	-	inside	Cond_Flags+0x21	unsigned char	0
 site	src/game/area/area_40.cpp	361	global	B	Cond_Flags_addr + 0x21	0x903fb1	-	inside	Cond_Flags+0x21	unsigned char	0
 site	src/game/area/area_40.cpp	364	global	Mem	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
-site	src/game/area/area_40.cpp	370	global	B	AreaW1a_EntryZone_addr	0x905e68	-	exact	AreaW1a_EntryZone	unsigned char	0
+site	src/game/area/area_40.cpp	370	global	B	Area_PreviousZone_addr	0x905e68	-	exact	Area_PreviousZone	unsigned char	0
 site	src/game/area/area_40.cpp	373	global	Mem	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
 site	src/game/area/area_40.cpp	374	global	B	at::kCounter0	0x903848	-	none	-	-	0
-site	src/game/area/area_40.cpp	376	global	B	AreaW1a_EntryZone_addr	0x905e68	-	exact	AreaW1a_EntryZone	unsigned char	0
+site	src/game/area/area_40.cpp	376	global	B	Area_PreviousZone_addr	0x905e68	-	exact	Area_PreviousZone	unsigned char	0
 site	src/game/area/area_40.cpp	379	global	B	Area40_Pattern_addr + r * 4 + c	0x5f4c1c	-	exact	Area40_Pattern	unsigned char	0
 site	src/game/area/area_41.cpp	52	record	Mem	table + index * 4u	-	-	-	-	-	0
 site	src/game/area/area_41.cpp	55	global	Mem	at::kMessage	0x7dee48	-	none	-	-	0
@@ -2087,7 +2087,7 @@ site	src/game/area/area_49.cpp	108	global	B	AreaW0c_ChoiceAnswer_addr	0x7dee67	-
 site	src/game/area/area_49.cpp	109	global	Mem	Area49_ChoiceMessages_addr + 4 + static_cast<std::uint32_t>(	0x5fbc3c	-	exact	Area49_ChoiceMessages	unsigned short	0
 site	src/game/area/area_49.cpp	123	global	Mem	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
 site	src/game/area/area_49.cpp	124	global	Mem	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
-site	src/game/area/area_49.cpp	150	global	Mem	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	0
+site	src/game/area/area_49.cpp	150	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	0
 site	src/game/area/area_49.cpp	164	global	Mem	Cond_Flags_addr + 0x48	0x903fd8	-	inside	Cond_Flags+0x48	unsigned char	0
 site	src/game/area/area_49.cpp	166	global	Mem	Cond_Flags_addr + 0x28	0x903fb8	-	inside	Cond_Flags+0x28	unsigned char	0
 site	src/game/area/area_49.cpp	170	global	Mem	Area49_Zones_addr + zone * 6u	0x5fbb70	-	exact	Area49_Zones	unsigned char	0
@@ -2375,7 +2375,7 @@ site	src/game/area/area_75.cpp	298	global	B	AreaW0c_TailState_addr	0x9039f4	-	ex
 site	src/game/area/area_75.cpp	303	global	B	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	0
 site	src/game/area/area_75.cpp	309	global	B	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	0
 site	src/game/area/area_75.cpp	312	global	Mem	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
-site	src/game/area/area_75.cpp	314	global	B	AreaW1f_MusicCurrent_addr	0x904cd0	-	exact	AreaW1f_MusicCurrent	unsigned char	0
+site	src/game/area/area_75.cpp	314	global	B	Area_MusicTrack_addr	0x904cd0	-	exact	Area_MusicTrack	unsigned char	0
 site	src/game/area/area_75.cpp	315	global	Mem	Cond_Flags_addr + 0x50	0x903fe0	-	inside	Cond_Flags+0x50	unsigned char	0
 site	src/game/area/area_75.cpp	317	global	B	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	0
 site	src/game/area/area_75.cpp	318	global	B	at::kCounter0	0x903848	-	none	-	-	0
@@ -2682,7 +2682,7 @@ site	src/game/area/area_94.cpp	70	record	Mem	record + 0x2E	-	param	-	-	-	0
 site	src/game/area/area_94.cpp	72	record	B	args + B(list)	-	param	-	-	-	0
 site	src/game/area/area_94.cpp	166	global	B	ObjTrio_addr + 0x8	0x802d48	-	inside	ObjTrio+0x8	records::PartyMember	0
 site	src/game/area/area_94.cpp	166	global	B	at::kCounter1	0x903849	-	none	-	-	0
-site	src/game/area/area_94.cpp	197	global	Mem	AreaW2c_LastArea_addr	0x802290	-	exact	AreaW2c_LastArea	unsigned short	0
+site	src/game/area/area_94.cpp	197	global	Mem	Area_Previous_addr	0x802290	-	exact	Area_Previous	unsigned short	0
 site	src/game/area/area_94.cpp	200	global	Mem	AreaMap_PatchBase_addr	0x8cb5a8	-	exact	AreaMap_PatchBase	unsigned short	0
 site	src/game/area/area_95.cpp	41	global	Mem	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
 site	src/game/area/area_95.cpp	86	global	B	ObjTrio_addr + 0x137	0x802e77	-	inside	ObjTrio+0x137	records::PartyMember	0
@@ -2718,9 +2718,9 @@ site	src/game/area/area_98.cpp	94	global	B	AreaW0c_ChoiceAnswer_addr	0x7dee67	-	
 site	src/game/area/area_98.cpp	131	global	B	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	0
 site	src/game/area/area_98.cpp	132	global	Mem	ObjTrio_addr + 0x34	0x802d74	-	inside	ObjTrio+0x34	records::PartyMember	0
 site	src/game/area/area_98.cpp	133	global	Mem	ObjTrio_addr + 0x38	0x802d78	-	inside	ObjTrio+0x38	records::PartyMember	0
-site	src/game/area/area_98.cpp	135	global	Mem	AreaW2d_ReturnPoint_addr	0x904148	-	exact	AreaW2d_ReturnPoint	unsigned long	0
-site	src/game/area/area_98.cpp	136	global	Mem	AreaW2d_ReturnPoint_addr + 4	0x90414c	-	exact	AreaW4d_ReturnZ	unsigned long	0
-site	src/game/area/area_98.cpp	137	global	Mem	AreaW2d_ReturnPoint_addr + 8	0x904150	-	exact	AreaW4d_ReturnArea	unsigned short	0
+site	src/game/area/area_98.cpp	135	global	Mem	ReturnPoint_X_addr	0x904148	-	exact	ReturnPoint_X	unsigned long	0
+site	src/game/area/area_98.cpp	136	global	Mem	ReturnPoint_X_addr + 4	0x90414c	-	exact	ReturnPoint_Z	unsigned long	0
+site	src/game/area/area_98.cpp	137	global	Mem	ReturnPoint_X_addr + 8	0x904150	-	exact	ReturnPoint_Area	unsigned short	0
 site	src/game/area/area_98.cpp	149	global	Ptr	AreaW1a_FocusObject_addr	0x903804	-	exact	AreaW1a_FocusObject	unsigned long	0
 site	src/game/area/area_98.cpp	150	global	Ptr	AreaW1a_FocusObject_addr	0x903804	-	exact	AreaW1a_FocusObject	unsigned long	0
 site	src/game/area/area_98.cpp	151	global	Ptr	AreaW1a_FocusObject_addr	0x903804	-	exact	AreaW1a_FocusObject	unsigned long	0
@@ -2769,7 +2769,7 @@ site	src/game/area/area_w0b_fuzz.cpp	258	global	Mem	Area16_NameSets_addr + ((cx[
 site	src/game/area/area_w0b_fuzz.cpp	260	global	Mem	Area16_Cells_addr + (ah::Next() % n) * 4	0x5e5c04	-	exact	Area16_Cells	unsigned char	1
 site	src/game/area/area_w0b_fuzz.cpp	270	global	Mem	AreaW0b_MapMode_addr	0x9045fa	-	exact	AreaW0b_MapMode	unsigned char	1
 site	src/game/area/area_w0b_fuzz.cpp	274	global	Mem	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	1
-site	src/game/area/area_w0b_fuzz.cpp	277	global	Mem	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
+site	src/game/area/area_w0b_fuzz.cpp	277	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/area/area_w0b_fuzz.cpp	278	global	Mem	at::kLeaderCellX	0x905e66	-	inside	Field_Kind2X+0x2	long	1
 site	src/game/area/area_w0b_fuzz.cpp	279	global	Mem	AreaW0b_PartySet_addr	0x90412c	-	exact	AreaW0b_PartySet	unsigned char	1
 site	src/game/area/area_w0b_fuzz.cpp	280	global	Mem	v & 1 ? (ObjTrio_addr + 0x36) : (ObjTrio_addr + 0x3a)	0x802d40	-	exact	ObjTrio	records::PartyMember	1
@@ -2779,7 +2779,7 @@ site	src/game/area/area_w0b_fuzz.cpp	298	global	Mem	Area16_DriftUV_addr	0x5e6034
 site	src/game/area/area_w0b_fuzz.cpp	302	global	Mem	AreaW0b_MapMode_addr	0x9045fa	-	exact	AreaW0b_MapMode	unsigned char	1
 site	src/game/area/area_w0b_fuzz.cpp	309	global	Mem	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	1
 site	src/game/area/area_w0b_fuzz.cpp	313	global	Mem	Area16_PlaceMessages_addr + (ah::Next() % 9) * 0x20	0x5e5e2c	-	exact	Area16_PlaceMessages	unsigned short	1
-site	src/game/area/area_w0b_fuzz.cpp	313	global	Mem	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
+site	src/game/area/area_w0b_fuzz.cpp	313	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/area/area_w0b_fuzz.cpp	315	global	Mem	Area16_Cells_addr	0x5e5c04	-	exact	Area16_Cells	unsigned char	1
 site	src/game/area/area_w0b_fuzz.cpp	316	global	Mem	ObjTrio_addr + 0x36	0x802d76	-	inside	ObjTrio+0x36	records::PartyMember	1
 site	src/game/area/area_w0b_fuzz.cpp	316	global	Mem	ObjTrio_addr + 0x3a	0x802d7a	-	inside	ObjTrio+0x3a	records::PartyMember	1
@@ -2788,8 +2788,8 @@ site	src/game/area/area_w0b_fuzz.cpp	320	global	Mem	at::kItemsHeld	0x9040ec	-	ex
 site	src/game/area/area_w0b_fuzz.cpp	321	global	Mem	Area16_NameSets_addr + 1 + (ah::Next() % 3) * 5 + ah::Next()	0x5e5f4c	-	exact	Area16_NameSets	unsigned char	1
 site	src/game/area/area_w0b_fuzz.cpp	326	global	Mem	ObjTrio_addr + 0x9	0x802d49	-	inside	ObjTrio+0x9	records::PartyMember	1
 site	src/game/area/area_w0b_fuzz.cpp	330	global	Mem	Area16_PlateAnims_addr + (ah::Next() % 9) * 4	0x5e5be0	-	exact	Area16_PlateAnims	unsigned char	1
-site	src/game/area/area_w0b_fuzz.cpp	330	global	Mem	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
-site	src/game/area/area_w0b_fuzz.cpp	342	global	Mem	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
+site	src/game/area/area_w0b_fuzz.cpp	330	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
+site	src/game/area/area_w0b_fuzz.cpp	342	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/area/area_w0b_fuzz.cpp	352	global	Mem	AreaW0b_MapMode_addr	0x9045fa	-	exact	AreaW0b_MapMode	unsigned char	1
 site	src/game/area/area_w0b_fuzz.cpp	355	global	Mem	AreaW0b_MapMode_addr	0x9045fa	-	exact	AreaW0b_MapMode	unsigned char	1
 site	src/game/area/area_w0b_fuzz.cpp	359	global	Mem	AreaW0b_MapMode_addr	0x9045fa	-	exact	AreaW0b_MapMode	unsigned char	1
@@ -2853,10 +2853,10 @@ site	src/game/area/area_w1a_fuzz.cpp	91	global	SetPointer	AreaW1a_FocusObject_ad
 site	src/game/area/area_w1a_fuzz.cpp	92	global	B	at::kScriptFlagsHigh	0x9039a3	-	inside	Field_ScriptFlags+0x1	unsigned short	1
 site	src/game/area/area_w1a_fuzz.cpp	92	global	B	at::kScriptFlagsHigh	0x9039a3	-	inside	Field_ScriptFlags+0x1	unsigned short	1
 site	src/game/area/area_w1a_fuzz.cpp	93	global	B	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	1
-site	src/game/area/area_w1a_fuzz.cpp	102	global	B	AreaW1a_EntryZone_addr	0x905e68	-	exact	AreaW1a_EntryZone	unsigned char	1
+site	src/game/area/area_w1a_fuzz.cpp	102	global	B	Area_PreviousZone_addr	0x905e68	-	exact	Area_PreviousZone	unsigned char	1
 site	src/game/area/area_w1a_fuzz.cpp	103	global	SetPointer	Chapter_FlagRow_addr	0x929ed0	-	exact	Chapter_FlagRow	unsigned long	1
 site	src/game/area/area_w1a_fuzz.cpp	104	global	B	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	1
-site	src/game/area/area_w1a_fuzz.cpp	116	global	B	AreaW1a_EntryZone_addr	0x905e68	-	exact	AreaW1a_EntryZone	unsigned char	1
+site	src/game/area/area_w1a_fuzz.cpp	116	global	B	Area_PreviousZone_addr	0x905e68	-	exact	Area_PreviousZone	unsigned char	1
 site	src/game/area/area_w1a_fuzz.cpp	128	global	SetPointer	Chapter_FlagRow_addr	0x929ed0	-	exact	Chapter_FlagRow	unsigned long	1
 site	src/game/area/area_w1a_fuzz.cpp	134	global	SetPointer	MoveScript_Object_addr	0x929e80	-	exact	MoveScript_Object	unsigned char *	1
 site	src/game/area/area_w1a_fuzz.cpp	142	global	B	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	1
@@ -2867,7 +2867,7 @@ site	src/game/area/area_w1a_fuzz.cpp	247	global	SetPointer	MoveScript_Object_add
 site	src/game/area/area_w1a_fuzz.cpp	248	global	SetPointer	AreaW1a_FocusObject_addr	0x903804	-	exact	AreaW1a_FocusObject	unsigned long	1
 site	src/game/area/area_w1a_fuzz.cpp	249	global	SetPointer	Chapter_FlagRow_addr	0x929ed0	-	exact	Chapter_FlagRow	unsigned long	1
 site	src/game/area/area_w1a_fuzz.cpp	258	global	B	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	1
-site	src/game/area/area_w1a_fuzz.cpp	260	global	B	AreaW1a_EntryZone_addr	0x905e68	-	exact	AreaW1a_EntryZone	unsigned char	1
+site	src/game/area/area_w1a_fuzz.cpp	260	global	B	Area_PreviousZone_addr	0x905e68	-	exact	Area_PreviousZone	unsigned char	1
 site	src/game/area/area_w1a_fuzz.cpp	263	global	SetPointer	Chapter_FlagRow_addr	0x929ed0	-	exact	Chapter_FlagRow	unsigned long	1
 site	src/game/area/area_w1a_fuzz.cpp	264	global	SetPointer	AreaW1a_FocusObject_addr	0x903804	-	exact	AreaW1a_FocusObject	unsigned long	1
 site	src/game/area/area_w1a_fuzz.cpp	265	global	SetPointer	Field_ActiveMember_addr	0x9035a4	-	exact	Field_ActiveMember	unsigned char *	1
@@ -2891,7 +2891,7 @@ site	src/game/area/area_w1a_fuzz.cpp	448	global	B	at::kCounter0	0x903848	-	none	
 site	src/game/area/area_w1a_fuzz.cpp	458	global	B	AreaW0a_TailKind_addr	0x9039f3	-	exact	AreaW0a_TailKind	signed char	1
 site	src/game/area/area_w1a_fuzz.cpp	463	global	B	AreaW0a_TailKind_addr	0x9039f3	-	exact	AreaW0a_TailKind	signed char	1
 site	src/game/area/area_w1a_fuzz.cpp	470	global	B	ObjTrio_addr + 0x8	0x802d48	-	inside	ObjTrio+0x8	records::PartyMember	1
-site	src/game/area/area_w1a_fuzz.cpp	477	global	B	AreaW1a_EntryZone_addr	0x905e68	-	exact	AreaW1a_EntryZone	unsigned char	1
+site	src/game/area/area_w1a_fuzz.cpp	477	global	B	Area_PreviousZone_addr	0x905e68	-	exact	Area_PreviousZone	unsigned char	1
 site	src/game/area/area_w1b_fuzz.cpp	69	global	SetPointer	Field_ActiveMember_addr	0x9035a4	-	exact	Field_ActiveMember	unsigned char *	1
 site	src/game/area/area_w1b_fuzz.cpp	123	global	Mem	Area42_Rank_addr	0x675a00	-	exact	Area42_Rank	unsigned char	1
 site	src/game/area/area_w1b_fuzz.cpp	123	global	-	at::kFlagsCC	0x9040cc	-	none	-	-	1
@@ -2936,7 +2936,7 @@ site	src/game/area/area_w1b_fuzz.cpp	575	global	Mem	Area45_NameSets_addr + ((cx[
 site	src/game/area/area_w1b_fuzz.cpp	577	global	Mem	Area45_Cells_addr + (ah::Next() % n) * 4	0x5f70c0	-	exact	Area45_Cells	unsigned char	1
 site	src/game/area/area_w1b_fuzz.cpp	587	global	Mem	AreaW0b_MapMode_addr	0x9045fa	-	exact	AreaW0b_MapMode	unsigned char	1
 site	src/game/area/area_w1b_fuzz.cpp	591	global	Mem	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	1
-site	src/game/area/area_w1b_fuzz.cpp	594	global	Mem	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
+site	src/game/area/area_w1b_fuzz.cpp	594	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/area/area_w1b_fuzz.cpp	595	global	Mem	at::kLeaderCellX	0x905e66	-	inside	Field_Kind2X+0x2	long	1
 site	src/game/area/area_w1b_fuzz.cpp	596	global	Mem	AreaW0b_PartySet_addr	0x90412c	-	exact	AreaW0b_PartySet	unsigned char	1
 site	src/game/area/area_w1b_fuzz.cpp	597	global	Mem	v & 1 ? (ObjTrio_addr + 0x36) : (ObjTrio_addr + 0x3a)	0x802d40	-	exact	ObjTrio	records::PartyMember	1
@@ -2946,7 +2946,7 @@ site	src/game/area/area_w1b_fuzz.cpp	615	global	Mem	Area45_DriftUV_addr	0x5f772c
 site	src/game/area/area_w1b_fuzz.cpp	619	global	Mem	AreaW0b_MapMode_addr	0x9045fa	-	exact	AreaW0b_MapMode	unsigned char	1
 site	src/game/area/area_w1b_fuzz.cpp	626	global	Mem	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	1
 site	src/game/area/area_w1b_fuzz.cpp	630	global	Mem	Area45_PlaceMessages_addr + (ah::Next() % 11) * 0x20	0x5f74e4	-	exact	Area45_PlaceMessages	unsigned char	1
-site	src/game/area/area_w1b_fuzz.cpp	630	global	Mem	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
+site	src/game/area/area_w1b_fuzz.cpp	630	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/area/area_w1b_fuzz.cpp	632	global	Mem	Area45_Cells_addr	0x5f70c0	-	exact	Area45_Cells	unsigned char	1
 site	src/game/area/area_w1b_fuzz.cpp	633	global	Mem	ObjTrio_addr + 0x36	0x802d76	-	inside	ObjTrio+0x36	records::PartyMember	1
 site	src/game/area/area_w1b_fuzz.cpp	633	global	Mem	ObjTrio_addr + 0x3a	0x802d7a	-	inside	ObjTrio+0x3a	records::PartyMember	1
@@ -2955,8 +2955,8 @@ site	src/game/area/area_w1b_fuzz.cpp	637	global	Mem	at::kItemsHeld	0x9040ec	-	ex
 site	src/game/area/area_w1b_fuzz.cpp	638	global	Mem	Area45_NameSets_addr + 1 + (ah::Next() % 3) * 5 + ah::Next()	0x5f7644	-	exact	Area45_NameSets	unsigned char	1
 site	src/game/area/area_w1b_fuzz.cpp	643	global	Mem	ObjTrio_addr + 0x9	0x802d49	-	inside	ObjTrio+0x9	records::PartyMember	1
 site	src/game/area/area_w1b_fuzz.cpp	647	global	Mem	Area45_PlateAnims_addr + (ah::Next() % 10) * 4	0x5f7098	-	exact	Area45_PlateAnims	unsigned char	1
-site	src/game/area/area_w1b_fuzz.cpp	647	global	Mem	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
-site	src/game/area/area_w1b_fuzz.cpp	659	global	Mem	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
+site	src/game/area/area_w1b_fuzz.cpp	647	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
+site	src/game/area/area_w1b_fuzz.cpp	659	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/area/area_w1b_fuzz.cpp	669	global	Mem	AreaW0b_MapMode_addr	0x9045fa	-	exact	AreaW0b_MapMode	unsigned char	1
 site	src/game/area/area_w1b_fuzz.cpp	672	global	Mem	AreaW0b_MapMode_addr	0x9045fa	-	exact	AreaW0b_MapMode	unsigned char	1
 site	src/game/area/area_w1b_fuzz.cpp	676	global	Mem	AreaW0b_MapMode_addr	0x9045fa	-	exact	AreaW0b_MapMode	unsigned char	1
@@ -3006,7 +3006,7 @@ site	src/game/area/area_w1c_fuzz.cpp	409	record	SetLong	record + 0x38	-	via=Part
 site	src/game/area/area_w1c_fuzz.cpp	422	record	Mem	table + (ah::Next() % count) * stride	-	-	-	-	-	1
 site	src/game/area/area_w1c_fuzz.cpp	425	global	B	ObjTrio_addr + 0x8	0x802d48	-	inside	ObjTrio+0x8	records::PartyMember	1
 site	src/game/area/area_w1c_fuzz.cpp	447	global	Mem	Effect_Objects_addr + (ah::Next() % 4) * at::kEffectStride	0x7e11e0	-	exact	Effect_Objects	records::EffectObject	1
-site	src/game/area/area_w1c_fuzz.cpp	449	global	Mem	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
+site	src/game/area/area_w1c_fuzz.cpp	449	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/area/area_w1c_fuzz.cpp	464	global	B	Cond_Flags_addr + 0xd2 + 1	0x904063	-	inside	Cond_Flags+0xd3	unsigned char	1
 site	src/game/area/area_w1c_fuzz.cpp	465	global	B	Cond_Flags_addr + 0xd2 + 2	0x904064	-	inside	Cond_Flags+0xd4	unsigned char	1
 site	src/game/area/area_w1c_fuzz.cpp	468	global	B	Cond_Flags_addr + 0xd2 + m	0x903f90	-	exact	Cond_Flags	unsigned char	1
@@ -3071,7 +3071,7 @@ site	src/game/area/area_w1e_fuzz.cpp	277	global	Mem	Area65_NameSets_addr + ((cx[
 site	src/game/area/area_w1e_fuzz.cpp	279	global	Mem	Area65_Cells_addr + (ah::Next() % kCells65) * 4	0x6043f4	-	exact	Area65_Cells	unsigned char	1
 site	src/game/area/area_w1e_fuzz.cpp	289	global	Mem	AreaW0b_MapMode_addr	0x9045fa	-	exact	AreaW0b_MapMode	unsigned char	1
 site	src/game/area/area_w1e_fuzz.cpp	293	global	Mem	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	1
-site	src/game/area/area_w1e_fuzz.cpp	296	global	Mem	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
+site	src/game/area/area_w1e_fuzz.cpp	296	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/area/area_w1e_fuzz.cpp	297	global	Mem	at::kLeaderCellX	0x905e66	-	inside	Field_Kind2X+0x2	long	1
 site	src/game/area/area_w1e_fuzz.cpp	298	global	Mem	AreaW0b_PartySet_addr	0x90412c	-	exact	AreaW0b_PartySet	unsigned char	1
 site	src/game/area/area_w1e_fuzz.cpp	299	global	Mem	v & 1 ? (ObjTrio_addr + 0x36) : (ObjTrio_addr + 0x3a)	0x802d40	-	exact	ObjTrio	records::PartyMember	1
@@ -3082,7 +3082,7 @@ site	src/game/area/area_w1e_fuzz.cpp	318	global	Mem	Area65_DriftUV_addr	0x604958
 site	src/game/area/area_w1e_fuzz.cpp	322	global	Mem	AreaW0b_MapMode_addr	0x9045fa	-	exact	AreaW0b_MapMode	unsigned char	1
 site	src/game/area/area_w1e_fuzz.cpp	329	global	Mem	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	1
 site	src/game/area/area_w1e_fuzz.cpp	333	global	Mem	Area65_PlaceMessages_addr + (ah::Next() % 11) * 0x20	0x604714	-	exact	Area65_PlaceMessages	unsigned short	1
-site	src/game/area/area_w1e_fuzz.cpp	333	global	Mem	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
+site	src/game/area/area_w1e_fuzz.cpp	333	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/area/area_w1e_fuzz.cpp	335	global	Mem	Area65_Cells_addr	0x6043f4	-	exact	Area65_Cells	unsigned char	1
 site	src/game/area/area_w1e_fuzz.cpp	336	global	Mem	ObjTrio_addr + 0x36	0x802d76	-	inside	ObjTrio+0x36	records::PartyMember	1
 site	src/game/area/area_w1e_fuzz.cpp	336	global	Mem	ObjTrio_addr + 0x3a	0x802d7a	-	inside	ObjTrio+0x3a	records::PartyMember	1
@@ -3091,8 +3091,8 @@ site	src/game/area/area_w1e_fuzz.cpp	340	global	Mem	at::kItemsHeld	0x9040ec	-	ex
 site	src/game/area/area_w1e_fuzz.cpp	342	global	Mem	Area65_NameSets_addr + 1 + (ah::Next() % kNameSets65) * at::	0x604874	-	exact	Area65_NameSets	unsigned char	1
 site	src/game/area/area_w1e_fuzz.cpp	348	global	Mem	ObjTrio_addr + 0x9	0x802d49	-	inside	ObjTrio+0x9	records::PartyMember	1
 site	src/game/area/area_w1e_fuzz.cpp	352	global	Mem	Area65_PlateAnims_addr + (ah::Next() % 11) * 4	0x6043c8	-	exact	Area65_PlateAnims	unsigned char	1
-site	src/game/area/area_w1e_fuzz.cpp	352	global	Mem	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
-site	src/game/area/area_w1e_fuzz.cpp	364	global	Mem	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
+site	src/game/area/area_w1e_fuzz.cpp	352	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
+site	src/game/area/area_w1e_fuzz.cpp	364	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/area/area_w1e_fuzz.cpp	374	global	Mem	AreaW0b_MapMode_addr	0x9045fa	-	exact	AreaW0b_MapMode	unsigned char	1
 site	src/game/area/area_w1e_fuzz.cpp	377	global	Mem	AreaW0b_MapMode_addr	0x9045fa	-	exact	AreaW0b_MapMode	unsigned char	1
 site	src/game/area/area_w1e_fuzz.cpp	381	global	Mem	AreaW0b_MapMode_addr	0x9045fa	-	exact	AreaW0b_MapMode	unsigned char	1
@@ -3225,7 +3225,7 @@ site	src/game/area/area_w2b_fuzz.cpp	155	global	SetPointer	MoveScript_Object_add
 site	src/game/area/area_w2b_fuzz.cpp	156	global	SetPointer	Field_ActiveMember_addr	0x9035a4	-	exact	Field_ActiveMember	unsigned char *	1
 site	src/game/area/area_w2b_fuzz.cpp	204	global	Mem	ObjTrio_addr + 0x8	0x802d48	-	inside	ObjTrio+0x8	records::PartyMember	1
 site	src/game/area/area_w2b_fuzz.cpp	204	record	Mem	r + 2	-	via=Next;stride=0x4	-	-	-	1
-site	src/game/area/area_w2b_fuzz.cpp	239	global	Mem	AreaW2c_LastArea_addr	0x802290	-	exact	AreaW2c_LastArea	unsigned short	1
+site	src/game/area/area_w2b_fuzz.cpp	239	global	Mem	Area_Previous_addr	0x802290	-	exact	Area_Previous	unsigned short	1
 site	src/game/area/area_w2b_fuzz.cpp	252	record	Mem	r + 1	-	via=Next;stride=0x4	-	-	-	1
 site	src/game/area/area_w2b_fuzz.cpp	267	global	Mem	ObjTrio_addr + 0x8	0x802d48	-	inside	ObjTrio+0x8	records::PartyMember	1
 site	src/game/area/area_w2b_fuzz.cpp	291	record	SetLong	p + i	-	-	-	-	-	1
@@ -3241,7 +3241,7 @@ site	src/game/area/area_w2b_fuzz.cpp	563	record	Mem	t.name_sets + ((cx[0] ^ cz[0
 site	src/game/area/area_w2b_fuzz.cpp	565	record	Mem	t.cells + (ah::Next() % n) * 4	-	-	-	-	-	1
 site	src/game/area/area_w2b_fuzz.cpp	574	global	Mem	AreaW0b_MapMode_addr	0x9045fa	-	exact	AreaW0b_MapMode	unsigned char	1
 site	src/game/area/area_w2b_fuzz.cpp	578	global	Mem	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	1
-site	src/game/area/area_w2b_fuzz.cpp	581	global	Mem	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
+site	src/game/area/area_w2b_fuzz.cpp	581	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/area/area_w2b_fuzz.cpp	582	global	Mem	at::kLeaderCellX	0x905e66	-	inside	Field_Kind2X+0x2	long	1
 site	src/game/area/area_w2b_fuzz.cpp	583	global	Mem	AreaW0b_PartySet_addr	0x90412c	-	exact	AreaW0b_PartySet	unsigned char	1
 site	src/game/area/area_w2b_fuzz.cpp	584	global	Mem	v & 1 ? (ObjTrio_addr + 0x36) : (ObjTrio_addr + 0x3a)	0x802d40	-	exact	ObjTrio	records::PartyMember	1
@@ -3255,7 +3255,7 @@ site	src/game/area/area_w2b_fuzz.cpp	634	global	Mem	ObjTrio_addr + 0x36	0x802d76
 site	src/game/area/area_w2b_fuzz.cpp	635	global	Mem	ObjTrio_addr + 0x3a	0x802d7a	-	inside	ObjTrio+0x3a	records::PartyMember	1
 site	src/game/area/area_w2b_fuzz.cpp	639	global	Mem	AreaW0b_MapMode_addr	0x9045fa	-	exact	AreaW0b_MapMode	unsigned char	1
 site	src/game/area/area_w2b_fuzz.cpp	646	global	Mem	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	1
-site	src/game/area/area_w2b_fuzz.cpp	650	global	Mem	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
+site	src/game/area/area_w2b_fuzz.cpp	650	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/area/area_w2b_fuzz.cpp	650	record	Mem	t.place_messages + (ah::Next() % rows) * 0x20	-	-	-	-	-	1
 site	src/game/area/area_w2b_fuzz.cpp	653	global	Mem	ObjTrio_addr + 0x36	0x802d76	-	inside	ObjTrio+0x36	records::PartyMember	1
 site	src/game/area/area_w2b_fuzz.cpp	653	global	Mem	ObjTrio_addr + 0x3a	0x802d7a	-	inside	ObjTrio+0x3a	records::PartyMember	1
@@ -3263,9 +3263,9 @@ site	src/game/area/area_w2b_fuzz.cpp	654	record	Mem	t.name_sets + (ah::Next() % 
 site	src/game/area/area_w2b_fuzz.cpp	657	global	Mem	at::kItemsHeld	0x9040ec	-	exact	Fish_RecordSizes	unsigned char	1
 site	src/game/area/area_w2b_fuzz.cpp	659	record	Mem	t.name_sets + 1 + (ah::Next() % 3) * t.set_stride + ah::Next	-	-	-	-	-	1
 site	src/game/area/area_w2b_fuzz.cpp	664	global	Mem	ObjTrio_addr + 0x9	0x802d49	-	inside	ObjTrio+0x9	records::PartyMember	1
-site	src/game/area/area_w2b_fuzz.cpp	668	global	Mem	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
+site	src/game/area/area_w2b_fuzz.cpp	668	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/area/area_w2b_fuzz.cpp	668	record	Mem	t.plate_anims + (ah::Next() % anims) * 4	-	-	-	-	-	1
-site	src/game/area/area_w2b_fuzz.cpp	680	global	Mem	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
+site	src/game/area/area_w2b_fuzz.cpp	680	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/area/area_w2b_fuzz.cpp	690	global	Mem	AreaW0b_MapMode_addr	0x9045fa	-	exact	AreaW0b_MapMode	unsigned char	1
 site	src/game/area/area_w2b_fuzz.cpp	693	global	Mem	AreaW0b_MapMode_addr	0x9045fa	-	exact	AreaW0b_MapMode	unsigned char	1
 site	src/game/area/area_w2b_fuzz.cpp	697	global	Mem	AreaW0b_MapMode_addr	0x9045fa	-	exact	AreaW0b_MapMode	unsigned char	1
@@ -3313,7 +3313,7 @@ site	src/game/area/area_w2c_fuzz.cpp	507	global	Mem	AreaMap_PatchBase_addr	0x8cb
 site	src/game/area/area_w2c_fuzz.cpp	509	global	Mem	AreaMap_Header_addr + base * 4	0x8cb580	-	exact	AreaMap_Header	unsigned char	1
 site	src/game/area/area_w2c_fuzz.cpp	513	record	SetLong	p + i * 4	-	stride=0x4	-	-	-	1
 site	src/game/area/area_w2c_fuzz.cpp	515	record	SetLong	p + (n + i) * 4	-	stride=0x4	-	-	-	1
-site	src/game/area/area_w2c_fuzz.cpp	524	global	Mem	AreaW2c_LastArea_addr	0x802290	-	exact	AreaW2c_LastArea	unsigned short	1
+site	src/game/area/area_w2c_fuzz.cpp	524	global	Mem	Area_Previous_addr	0x802290	-	exact	Area_Previous	unsigned short	1
 site	src/game/area/area_w2c_fuzz.cpp	533	global	B	Cond_Flags_addr + 0xd2 + (v % 3)	0x903f90	-	exact	Cond_Flags	unsigned char	1
 site	src/game/area/area_w2c_fuzz.cpp	534	global	B	AreaW0c_ChoiceAnswer_addr	0x7dee67	-	exact	AreaW0c_ChoiceAnswer	signed char	1
 site	src/game/area/area_w2c_fuzz.cpp	535	global	Mem	Chapter_FlagRow_addr	0x929ed0	-	exact	Chapter_FlagRow	unsigned long	1
@@ -3358,18 +3358,18 @@ site	src/game/area/area_w2e_fuzz.cpp	261	global	B	ObjTrio_addr + 0x8	0x802d48	-	
 site	src/game/area/area_w2e_fuzz.cpp	386	global	-	at::kAreaText	0x803580	-	none	-	-	1
 site	src/game/area/area_w2e_fuzz.cpp	393	global	B	AreaW0b_MapMode_addr	0x9045fa	-	exact	AreaW0b_MapMode	unsigned char	1
 site	src/game/area/area_w2e_fuzz.cpp	397	global	B	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	1
-site	src/game/area/area_w2e_fuzz.cpp	399	global	Mem	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
+site	src/game/area/area_w2e_fuzz.cpp	399	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/area/area_w2e_fuzz.cpp	400	global	B	at::kLeaderCellX	0x905e66	-	inside	Field_Kind2X+0x2	long	1
 site	src/game/area/area_w2e_fuzz.cpp	401	global	B	AreaW0b_PartySet_addr	0x90412c	-	exact	AreaW0b_PartySet	unsigned char	1
 site	src/game/area/area_w2e_fuzz.cpp	411	global	Mem	Area104_PlateAnims_addr + 4	0x61b4f4	-	inside	Area104_PlateAnims+0x4	unsigned char	1
-site	src/game/area/area_w2e_fuzz.cpp	411	global	Mem	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
+site	src/game/area/area_w2e_fuzz.cpp	411	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/area/area_w2e_fuzz.cpp	419	global	Mem	Area104_PlateAnims_addr	0x61b4f0	-	exact	Area104_PlateAnims	unsigned char	1
-site	src/game/area/area_w2e_fuzz.cpp	423	global	Mem	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
+site	src/game/area/area_w2e_fuzz.cpp	423	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/area/area_w2e_fuzz.cpp	424	global	Mem	Area104_PlateAnims_addr + 4	0x61b4f4	-	inside	Area104_PlateAnims+0x4	unsigned char	1
-site	src/game/area/area_w2e_fuzz.cpp	424	global	Mem	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
+site	src/game/area/area_w2e_fuzz.cpp	424	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/area/area_w2e_fuzz.cpp	426	global	B	AreaW0b_MapMode_addr	0x9045fa	-	exact	AreaW0b_MapMode	unsigned char	1
 site	src/game/area/area_w2e_fuzz.cpp	434	global	B	ObjTrio_addr + 0x9	0x802d49	-	inside	ObjTrio+0x9	records::PartyMember	1
-site	src/game/area/area_w2e_fuzz.cpp	449	global	Mem	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
+site	src/game/area/area_w2e_fuzz.cpp	449	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/area/area_w2e_fuzz.cpp	457	global	B	AreaW0b_MapMode_addr	0x9045fa	-	exact	AreaW0b_MapMode	unsigned char	1
 site	src/game/area/area_w2e_fuzz.cpp	460	global	B	AreaW0b_MapMode_addr	0x9045fa	-	exact	AreaW0b_MapMode	unsigned char	1
 site	src/game/area/area_w2e_fuzz.cpp	464	global	B	AreaW0b_MapMode_addr	0x9045fa	-	exact	AreaW0b_MapMode	unsigned char	1
@@ -3436,7 +3436,7 @@ site	src/game/area/area_w2e_fuzz.cpp	803	global	B	AreaW0c_TailState_addr	0x9039f
 site	src/game/area/area_w2e_fuzz.cpp	807	global	B	Cond_ByteFA_addr	0x8034e0	-	exact	Cond_ByteFA	signed char	1
 site	src/game/area/area_w2e_fuzz.cpp	808	global	B	Cond_ByteFD_addr	0x8034f1	-	exact	Cond_ByteFD	unsigned char	1
 site	src/game/area/area_w2e_fuzz.cpp	809	global	B	ObjTrio_addr + 0x8	0x802d48	-	inside	ObjTrio+0x8	records::PartyMember	1
-site	src/game/area/area_w2e_fuzz.cpp	812	global	Mem	AreaW2c_LastArea_addr	0x802290	-	exact	AreaW2c_LastArea	unsigned short	1
+site	src/game/area/area_w2e_fuzz.cpp	812	global	Mem	Area_Previous_addr	0x802290	-	exact	Area_Previous	unsigned short	1
 site	src/game/area/area_w2e_fuzz.cpp	813	global	B	Cond_ByteFD_addr	0x8034f1	-	exact	Cond_ByteFD	unsigned char	1
 site	src/game/area/area_w2e_fuzz.cpp	829	global	B	ObjTrio_addr + 0x89	0x802dc9	-	inside	ObjTrio+0x89	records::PartyMember	1
 site	src/game/area/area_w2e_fuzz.cpp	832	global	B	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	1
@@ -3521,7 +3521,7 @@ site	src/game/area/area_w3a_fuzz.cpp	325	record	Mem	t.name_sets + ((cx[0] ^ cz[0
 site	src/game/area/area_w3a_fuzz.cpp	327	record	Mem	t.cells + (ah::Next() % n) * 4	-	-	-	-	-	1
 site	src/game/area/area_w3a_fuzz.cpp	336	global	Mem	AreaW0b_MapMode_addr	0x9045fa	-	exact	AreaW0b_MapMode	unsigned char	1
 site	src/game/area/area_w3a_fuzz.cpp	340	global	Mem	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	1
-site	src/game/area/area_w3a_fuzz.cpp	343	global	Mem	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
+site	src/game/area/area_w3a_fuzz.cpp	343	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/area/area_w3a_fuzz.cpp	344	global	Mem	at::kLeaderCellX	0x905e66	-	inside	Field_Kind2X+0x2	long	1
 site	src/game/area/area_w3a_fuzz.cpp	345	global	Mem	AreaW0b_PartySet_addr	0x90412c	-	exact	AreaW0b_PartySet	unsigned char	1
 site	src/game/area/area_w3a_fuzz.cpp	346	global	Mem	v & 1 ? (ObjTrio_addr + 0x36) : (ObjTrio_addr + 0x3a)	0x802d40	-	exact	ObjTrio	records::PartyMember	1
@@ -3535,7 +3535,7 @@ site	src/game/area/area_w3a_fuzz.cpp	396	global	Mem	ObjTrio_addr + 0x36	0x802d76
 site	src/game/area/area_w3a_fuzz.cpp	397	global	Mem	ObjTrio_addr + 0x3a	0x802d7a	-	inside	ObjTrio+0x3a	records::PartyMember	1
 site	src/game/area/area_w3a_fuzz.cpp	401	global	Mem	AreaW0b_MapMode_addr	0x9045fa	-	exact	AreaW0b_MapMode	unsigned char	1
 site	src/game/area/area_w3a_fuzz.cpp	408	global	Mem	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	1
-site	src/game/area/area_w3a_fuzz.cpp	412	global	Mem	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
+site	src/game/area/area_w3a_fuzz.cpp	412	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/area/area_w3a_fuzz.cpp	412	record	Mem	t.place_messages + (ah::Next() % rows) * 0x20	-	-	-	-	-	1
 site	src/game/area/area_w3a_fuzz.cpp	415	global	Mem	ObjTrio_addr + 0x36	0x802d76	-	inside	ObjTrio+0x36	records::PartyMember	1
 site	src/game/area/area_w3a_fuzz.cpp	415	global	Mem	ObjTrio_addr + 0x3a	0x802d7a	-	inside	ObjTrio+0x3a	records::PartyMember	1
@@ -3543,9 +3543,9 @@ site	src/game/area/area_w3a_fuzz.cpp	416	record	Mem	t.name_sets + (ah::Next() % 
 site	src/game/area/area_w3a_fuzz.cpp	419	global	Mem	at::kItemsHeld	0x9040ec	-	exact	Fish_RecordSizes	unsigned char	1
 site	src/game/area/area_w3a_fuzz.cpp	421	record	Mem	t.name_sets + 1 + (ah::Next() % t.sets) * t.set_stride + ah:	-	-	-	-	-	1
 site	src/game/area/area_w3a_fuzz.cpp	426	global	Mem	ObjTrio_addr + 0x9	0x802d49	-	inside	ObjTrio+0x9	records::PartyMember	1
-site	src/game/area/area_w3a_fuzz.cpp	430	global	Mem	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
+site	src/game/area/area_w3a_fuzz.cpp	430	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/area/area_w3a_fuzz.cpp	430	record	Mem	t.plate_anims + (ah::Next() % anims) * 4	-	-	-	-	-	1
-site	src/game/area/area_w3a_fuzz.cpp	442	global	Mem	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
+site	src/game/area/area_w3a_fuzz.cpp	442	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/area/area_w3a_fuzz.cpp	452	global	Mem	AreaW0b_MapMode_addr	0x9045fa	-	exact	AreaW0b_MapMode	unsigned char	1
 site	src/game/area/area_w3a_fuzz.cpp	455	global	Mem	AreaW0b_MapMode_addr	0x9045fa	-	exact	AreaW0b_MapMode	unsigned char	1
 site	src/game/area/area_w3a_fuzz.cpp	459	global	Mem	AreaW0b_MapMode_addr	0x9045fa	-	exact	AreaW0b_MapMode	unsigned char	1
@@ -3597,27 +3597,27 @@ site	src/game/area/area_w3b_fuzz.cpp	334	global	Mem	Area121_Directions_addr	0x62
 site	src/game/area/area_w3b_fuzz.cpp	340	global	Mem	AreaW0b_MapMode_addr	0x9045fa	-	exact	AreaW0b_MapMode	unsigned char	1
 site	src/game/area/area_w3b_fuzz.cpp	344	global	Mem	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	1
 site	src/game/area/area_w3b_fuzz.cpp	346	global	Mem	Area121_Places_addr + (v % 4) * 2	0x624624	-	exact	Area121_Places	unsigned short	1
-site	src/game/area/area_w3b_fuzz.cpp	346	global	Mem	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
+site	src/game/area/area_w3b_fuzz.cpp	346	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/area/area_w3b_fuzz.cpp	347	global	Mem	at::kLeaderCellX	0x905e66	-	inside	Field_Kind2X+0x2	long	1
 site	src/game/area/area_w3b_fuzz.cpp	348	global	Mem	AreaW0b_PartySet_addr	0x90412c	-	exact	AreaW0b_PartySet	unsigned char	1
-site	src/game/area/area_w3b_fuzz.cpp	356	global	Mem	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
+site	src/game/area/area_w3b_fuzz.cpp	356	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/area/area_w3b_fuzz.cpp	356	global	Mem	kFzPlateAnimsEnd	0x6236a0	-	exact	Area121_Cells	unsigned char	1
 site	src/game/area/area_w3b_fuzz.cpp	362	global	Mem	Area121_Places_addr	0x624624	-	exact	Area121_Places	unsigned short	1
 site	src/game/area/area_w3b_fuzz.cpp	363	global	Mem	Area121_PlateAnims_addr	0x623690	-	exact	Area121_PlateAnims	unsigned char	1
 site	src/game/area/area_w3b_fuzz.cpp	364	global	Mem	Area121_Cells_addr	0x6236a0	-	exact	Area121_Cells	unsigned char	1
 site	src/game/area/area_w3b_fuzz.cpp	365	global	Mem	Area121_Directions_addr	0x6246e4	-	exact	Area121_Directions	unsigned char	1
 site	src/game/area/area_w3b_fuzz.cpp	368	global	Mem	(ah::Half() ? Area121_Places_addr : Area121_PlateAnims_addr)	0x624624	-	exact	Area121_Places	unsigned short	1
-site	src/game/area/area_w3b_fuzz.cpp	368	global	Mem	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
-site	src/game/area/area_w3b_fuzz.cpp	369	global	Mem	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
+site	src/game/area/area_w3b_fuzz.cpp	368	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
+site	src/game/area/area_w3b_fuzz.cpp	369	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/area/area_w3b_fuzz.cpp	369	global	Mem	kFzPlateAnimsEnd	0x6236a0	-	exact	Area121_Cells	unsigned char	1
 site	src/game/area/area_w3b_fuzz.cpp	371	global	Mem	AreaW0b_MapMode_addr	0x9045fa	-	exact	AreaW0b_MapMode	unsigned char	1
 site	src/game/area/area_w3b_fuzz.cpp	378	global	Mem	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	1
 site	src/game/area/area_w3b_fuzz.cpp	381	global	Mem	Area121_Places_addr + (ah::Next() % 4) * 2	0x624624	-	exact	Area121_Places	unsigned short	1
-site	src/game/area/area_w3b_fuzz.cpp	381	global	Mem	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
+site	src/game/area/area_w3b_fuzz.cpp	381	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/area/area_w3b_fuzz.cpp	385	global	Mem	ObjTrio_addr + 0x9	0x802d49	-	inside	ObjTrio+0x9	records::PartyMember	1
 site	src/game/area/area_w3b_fuzz.cpp	389	global	Mem	Area121_PlateAnims_addr + (ah::Next() % 4) * 4	0x623690	-	exact	Area121_PlateAnims	unsigned char	1
-site	src/game/area/area_w3b_fuzz.cpp	389	global	Mem	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
-site	src/game/area/area_w3b_fuzz.cpp	401	global	Mem	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
+site	src/game/area/area_w3b_fuzz.cpp	389	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
+site	src/game/area/area_w3b_fuzz.cpp	401	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/area/area_w3b_fuzz.cpp	411	global	Mem	AreaW0b_MapMode_addr	0x9045fa	-	exact	AreaW0b_MapMode	unsigned char	1
 site	src/game/area/area_w3b_fuzz.cpp	414	global	Mem	AreaW0b_MapMode_addr	0x9045fa	-	exact	AreaW0b_MapMode	unsigned char	1
 site	src/game/area/area_w3b_fuzz.cpp	418	global	Mem	AreaW0b_MapMode_addr	0x9045fa	-	exact	AreaW0b_MapMode	unsigned char	1
@@ -3673,7 +3673,7 @@ site	src/game/area/area_w3c_fuzz.cpp	343	record	SetLong	p + i * 4	-	stride=0x4	-
 site	src/game/area/area_w3c_fuzz.cpp	345	record	SetLong	p + (n + i) * 4	-	stride=0x4	-	-	-	1
 site	src/game/area/area_w3c_fuzz.cpp	348	global	SetPointer	AreaW1a_FocusObject_addr	0x903804	-	exact	AreaW1a_FocusObject	unsigned long	1
 site	src/game/area/area_w3c_fuzz.cpp	355	global	B	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	1
-site	src/game/area/area_w3c_fuzz.cpp	359	global	Mem	AreaW2c_LastArea_addr	0x802290	-	exact	AreaW2c_LastArea	unsigned short	1
+site	src/game/area/area_w3c_fuzz.cpp	359	global	Mem	Area_Previous_addr	0x802290	-	exact	Area_Previous	unsigned short	1
 site	src/game/area/area_w3c_fuzz.cpp	369	global	SetPointer	AreaW1a_FocusObject_addr	0x903804	-	exact	AreaW1a_FocusObject	unsigned long	1
 site	src/game/area/area_w3c_fuzz.cpp	370	global	B	AreaW0c_ChoiceAnswer_addr	0x7dee67	-	exact	AreaW0c_ChoiceAnswer	signed char	1
 site	src/game/area/area_w3c_fuzz.cpp	396	global	-	at::kTextRecords	0x904ce0	-	exact	Text_Records	-	1
@@ -3744,7 +3744,7 @@ site	src/game/area/area_w3d_fuzz.cpp	468	global	B	AreaW0c_TailSub_addr	0x9039f5	
 site	src/game/area/area_w3d_fuzz.cpp	470	global	B	Cond_Flags_addr + 0xd3	0x904063	-	inside	Cond_Flags+0xd3	unsigned char	1
 site	src/game/area/area_w3d_fuzz.cpp	472	global	Mem	Area135_CellEntries_addr + (ah::Next() & 1) * 4	0x62da84	-	exact	Area135_CellEntries	unsigned char	1
 site	src/game/area/area_w3d_fuzz.cpp	475	global	B	ObjTrio_addr + 0x8	0x802d48	-	inside	ObjTrio+0x8	records::PartyMember	1
-site	src/game/area/area_w3d_fuzz.cpp	482	global	B	AreaW1a_EntryZone_addr	0x905e68	-	exact	AreaW1a_EntryZone	unsigned char	1
+site	src/game/area/area_w3d_fuzz.cpp	482	global	B	Area_PreviousZone_addr	0x905e68	-	exact	Area_PreviousZone	unsigned char	1
 site	src/game/area/area_w3d_fuzz.cpp	513	global	B	Sprite_ObjectsExtra_addr + 0x1f5	0x8021f5	-	inside	Sprite_ObjectsExtra+0x1f5	records::SpriteObject	1
 site	src/game/area/area_w3d_fuzz.cpp	514	global	Mem	Sprite_ObjectsExtra_addr + 0x1f8	0x8021f8	-	inside	Sprite_ObjectsExtra+0x1f8	records::SpriteObject	1
 site	src/game/area/area_w3d_fuzz.cpp	515	global	Mem	Sprite_ObjectsExtra_addr + 0x1fc	0x8021fc	-	inside	Sprite_ObjectsExtra+0x1fc	records::SpriteObject	1
@@ -3787,7 +3787,7 @@ site	src/game/area/area_w3e_fuzz.cpp	395	global	Mem	at::kTile	0x939a00	-	none	-	
 site	src/game/area/area_w3e_fuzz.cpp	398	global	B	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	1
 site	src/game/area/area_w3e_fuzz.cpp	400	global	B	at::kCounter3	0x90384b	-	none	-	-	1
 site	src/game/area/area_w3e_fuzz.cpp	401	global	B	AreaW0c_TailSub_addr	0x9039f5	-	exact	AreaW0c_TailSub	unsigned char	1
-site	src/game/area/area_w3e_fuzz.cpp	404	global	B	AreaW1a_EntryZone_addr	0x905e68	-	exact	AreaW1a_EntryZone	unsigned char	1
+site	src/game/area/area_w3e_fuzz.cpp	404	global	B	Area_PreviousZone_addr	0x905e68	-	exact	Area_PreviousZone	unsigned char	1
 site	src/game/area/area_w3e_fuzz.cpp	416	global	B	ObjTrio_addr + 0x89	0x802dc9	-	inside	ObjTrio+0x89	records::PartyMember	1
 site	src/game/area/area_w3e_fuzz.cpp	433	global	B	ObjTrio_addr + 0x8	0x802d48	-	inside	ObjTrio+0x8	records::PartyMember	1
 site	src/game/area/area_w3e_fuzz.cpp	434	global	Mem	at::kCellDelta	0x66971c	-	none	-	-	1
@@ -3863,10 +3863,10 @@ site	src/game/area/area_w3g_fuzz.cpp	472	global	Mem	MapView_FocusX_addr	0x929f14
 site	src/game/area/area_w3g_fuzz.cpp	473	global	Mem	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	1
 site	src/game/area/area_w3g_fuzz.cpp	475	global	Mem	kFzTailTimer	0x9039f6	-	none	-	-	1
 site	src/game/area/area_w3g_fuzz.cpp	479	global	Mem	Effect_Objects_addr + e * 0x80	0x7e11e0	-	exact	Effect_Objects	records::EffectObject	1
-site	src/game/area/area_w3g_fuzz.cpp	486	global	Mem	AreaW2c_LastArea_addr	0x802290	-	exact	AreaW2c_LastArea	unsigned short	1
+site	src/game/area/area_w3g_fuzz.cpp	486	global	Mem	Area_Previous_addr	0x802290	-	exact	Area_Previous	unsigned short	1
 site	src/game/area/area_w3g_fuzz.cpp	498	global	Mem	MapView_FocusX_addr	0x929f14	-	exact	MapView_FocusX	long	1
 site	src/game/area/area_w3g_fuzz.cpp	499	global	Mem	kFzTailTimer	0x9039f6	-	none	-	-	1
-site	src/game/area/area_w3g_fuzz.cpp	500	global	Mem	AreaW2c_LastArea_addr	0x802290	-	exact	AreaW2c_LastArea	unsigned short	1
+site	src/game/area/area_w3g_fuzz.cpp	500	global	Mem	Area_Previous_addr	0x802290	-	exact	Area_Previous	unsigned short	1
 site	src/game/area/area_w3g_fuzz.cpp	501	global	Mem	Effect_Objects_addr + (v % 20) * 0x80	0x7e11e0	-	exact	Effect_Objects	records::EffectObject	1
 site	src/game/area/area_w3g_fuzz.cpp	508	global	Mem	MoveScript_Object_addr	0x929e80	-	exact	MoveScript_Object	unsigned char *	1
 site	src/game/area/area_w3g_fuzz.cpp	509	global	SetPointer	MoveScript_Object_addr	0x929e80	-	exact	MoveScript_Object	unsigned char *	1
@@ -3880,12 +3880,12 @@ site	src/game/area/area_w3g_fuzz.cpp	752	global	Mem	Area151_Directions_addr	0x63
 site	src/game/area/area_w3g_fuzz.cpp	753	global	Mem	Area151_DriftUV_addr	0x63727c	-	exact	Area151_DriftUV	unsigned char	1
 site	src/game/area/area_w3g_fuzz.cpp	759	global	Mem	AreaW0b_MapMode_addr	0x9045fa	-	exact	AreaW0b_MapMode	unsigned char	1
 site	src/game/area/area_w3g_fuzz.cpp	763	global	Mem	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	1
-site	src/game/area/area_w3g_fuzz.cpp	766	global	Mem	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
+site	src/game/area/area_w3g_fuzz.cpp	766	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/area/area_w3g_fuzz.cpp	767	global	Mem	kFzCellX	0x905e66	-	inside	Field_Kind2X+0x2	long	1
 site	src/game/area/area_w3g_fuzz.cpp	768	global	Mem	AreaW0b_PartySet_addr	0x90412c	-	exact	AreaW0b_PartySet	unsigned char	1
 site	src/game/area/area_w3g_fuzz.cpp	769	global	Mem	v & 1 ? (ObjTrio_addr + 0x36) : (ObjTrio_addr + 0x3a)	0x802d40	-	exact	ObjTrio	records::PartyMember	1
 site	src/game/area/area_w3g_fuzz.cpp	778	global	Mem	Area151_PlateAnims_addr + (kFzAnimCount - 1) * 4	0x636a80	-	inside	Area151_PlateAnims+0x18	unsigned char	1
-site	src/game/area/area_w3g_fuzz.cpp	778	global	Mem	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
+site	src/game/area/area_w3g_fuzz.cpp	778	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/area/area_w3g_fuzz.cpp	784	global	Mem	Area151_PlateAnims_addr	0x636a68	-	exact	Area151_PlateAnims	unsigned char	1
 site	src/game/area/area_w3g_fuzz.cpp	785	global	Mem	Area151_Cells_addr	0x636a84	-	exact	Area151_Cells	unsigned char	1
 site	src/game/area/area_w3g_fuzz.cpp	786	global	Mem	Area151_PlaceMessages_addr	0x6370bc	-	exact	Area151_PlaceMessages	unsigned char	1
@@ -3893,17 +3893,17 @@ site	src/game/area/area_w3g_fuzz.cpp	787	global	Mem	Area151_NameSet_addr	0x63719
 site	src/game/area/area_w3g_fuzz.cpp	788	global	Mem	Area151_Directions_addr	0x63725c	-	exact	Area151_Directions	unsigned char	1
 site	src/game/area/area_w3g_fuzz.cpp	789	global	Mem	Area151_DriftUV_addr	0x63727c	-	exact	Area151_DriftUV	unsigned char	1
 site	src/game/area/area_w3g_fuzz.cpp	791	global	Mem	Area151_PlateAnims_addr + (kFzAnimCount - 1) * 4	0x636a80	-	inside	Area151_PlateAnims+0x18	unsigned char	1
-site	src/game/area/area_w3g_fuzz.cpp	791	global	Mem	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
+site	src/game/area/area_w3g_fuzz.cpp	791	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/area/area_w3g_fuzz.cpp	793	global	Mem	AreaW0b_MapMode_addr	0x9045fa	-	exact	AreaW0b_MapMode	unsigned char	1
 site	src/game/area/area_w3g_fuzz.cpp	800	global	Mem	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	1
 site	src/game/area/area_w3g_fuzz.cpp	804	global	Mem	Area151_PlaceMessages_addr + (ah::Next() % kFzRowCount) * 0x	0x6370bc	-	exact	Area151_PlaceMessages	unsigned char	1
-site	src/game/area/area_w3g_fuzz.cpp	804	global	Mem	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
+site	src/game/area/area_w3g_fuzz.cpp	804	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/area/area_w3g_fuzz.cpp	807	global	Mem	kFzItemsHeld	0x9040ec	-	exact	Fish_RecordSizes	unsigned char	1
 site	src/game/area/area_w3g_fuzz.cpp	808	global	Mem	Area151_NameSet_addr + 1 + ah::Next() % 5	0x63719c	-	exact	Area151_NameSet	unsigned char	1
 site	src/game/area/area_w3g_fuzz.cpp	813	global	Mem	ObjTrio_addr + 0x9	0x802d49	-	inside	ObjTrio+0x9	records::PartyMember	1
 site	src/game/area/area_w3g_fuzz.cpp	817	global	Mem	Area151_PlateAnims_addr + (ah::Next() % kFzAnimCount) * 4	0x636a68	-	exact	Area151_PlateAnims	unsigned char	1
-site	src/game/area/area_w3g_fuzz.cpp	817	global	Mem	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
-site	src/game/area/area_w3g_fuzz.cpp	829	global	Mem	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
+site	src/game/area/area_w3g_fuzz.cpp	817	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
+site	src/game/area/area_w3g_fuzz.cpp	829	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/area/area_w3g_fuzz.cpp	839	global	Mem	AreaW0b_MapMode_addr	0x9045fa	-	exact	AreaW0b_MapMode	unsigned char	1
 site	src/game/area/area_w3g_fuzz.cpp	842	global	Mem	AreaW0b_MapMode_addr	0x9045fa	-	exact	AreaW0b_MapMode	unsigned char	1
 site	src/game/area/area_w3g_fuzz.cpp	846	global	Mem	AreaW0b_MapMode_addr	0x9045fa	-	exact	AreaW0b_MapMode	unsigned char	1
@@ -3930,32 +3930,32 @@ site	src/game/area/area_w4a_fuzz.cpp	280	global	Mem	Area152_DriftUV_addr	0x63747
 site	src/game/area/area_w4a_fuzz.cpp	288	global	Mem	AreaW0b_MapMode_addr	0x9045fa	-	exact	AreaW0b_MapMode	unsigned char	1
 site	src/game/area/area_w4a_fuzz.cpp	292	global	Mem	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	1
 site	src/game/area/area_w4a_fuzz.cpp	295	global	Mem	Area152_PlaceRows_addr + (v % kRows) * 0x20	0x637344	-	exact	Area152_PlaceRows	unsigned short	1
-site	src/game/area/area_w4a_fuzz.cpp	295	global	Mem	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
+site	src/game/area/area_w4a_fuzz.cpp	295	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/area/area_w4a_fuzz.cpp	296	global	Mem	at::kLeaderCellX	0x905e66	-	inside	Field_Kind2X+0x2	long	1
 site	src/game/area/area_w4a_fuzz.cpp	297	global	Mem	AreaW0b_PartySet_addr	0x90412c	-	exact	AreaW0b_PartySet	unsigned char	1
 site	src/game/area/area_w4a_fuzz.cpp	308	global	Mem	Area152_PlateAnims_addr + (kAnims - 1) * 4	0x637290	-	inside	Area152_PlateAnims+0x8	unsigned char	1
-site	src/game/area/area_w4a_fuzz.cpp	308	global	Mem	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
+site	src/game/area/area_w4a_fuzz.cpp	308	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/area/area_w4a_fuzz.cpp	314	global	Mem	Area152_PlateAnims_addr	0x637288	-	exact	Area152_PlateAnims	unsigned char	1
 site	src/game/area/area_w4a_fuzz.cpp	315	global	Mem	Area152_Cells_addr	0x637294	-	exact	Area152_Cells	unsigned char	1
 site	src/game/area/area_w4a_fuzz.cpp	316	global	Mem	Area152_PlaceRows_addr	0x637344	-	exact	Area152_PlaceRows	unsigned short	1
 site	src/game/area/area_w4a_fuzz.cpp	317	global	Mem	Area152_Directions_addr	0x63745c	-	exact	Area152_Directions	short	1
 site	src/game/area/area_w4a_fuzz.cpp	318	global	Mem	Area152_DriftUV_addr	0x63747c	-	exact	Area152_DriftUV	unsigned char	1
 site	src/game/area/area_w4a_fuzz.cpp	321	global	Mem	Area152_PlaceRows_addr + (ah::Next() % kRows) * 0x20	0x637344	-	exact	Area152_PlaceRows	unsigned short	1
-site	src/game/area/area_w4a_fuzz.cpp	321	global	Mem	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
+site	src/game/area/area_w4a_fuzz.cpp	321	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/area/area_w4a_fuzz.cpp	322	global	Mem	Area152_PlateAnims_addr + (kAnims - 1) * 4	0x637290	-	inside	Area152_PlateAnims+0x8	unsigned char	1
-site	src/game/area/area_w4a_fuzz.cpp	322	global	Mem	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
+site	src/game/area/area_w4a_fuzz.cpp	322	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/area/area_w4a_fuzz.cpp	324	global	Mem	AreaW0b_MapMode_addr	0x9045fa	-	exact	AreaW0b_MapMode	unsigned char	1
 site	src/game/area/area_w4a_fuzz.cpp	331	global	Mem	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	1
 site	src/game/area/area_w4a_fuzz.cpp	338	global	Mem	Area152_PlaceRows_addr + w	0x637344	-	exact	Area152_PlaceRows	unsigned short	1
 site	src/game/area/area_w4a_fuzz.cpp	340	global	Mem	Area152_PlaceRows_addr + (ah::Next() % kRows) * 0x20	0x637344	-	exact	Area152_PlaceRows	unsigned short	1
-site	src/game/area/area_w4a_fuzz.cpp	340	global	Mem	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
-site	src/game/area/area_w4a_fuzz.cpp	341	global	Mem	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
+site	src/game/area/area_w4a_fuzz.cpp	340	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
+site	src/game/area/area_w4a_fuzz.cpp	341	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/area/area_w4a_fuzz.cpp	342	global	Mem	Area152_PlateAnims_addr + (kAnims - 1) * 4	0x637290	-	inside	Area152_PlateAnims+0x8	unsigned char	1
-site	src/game/area/area_w4a_fuzz.cpp	342	global	Mem	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
+site	src/game/area/area_w4a_fuzz.cpp	342	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/area/area_w4a_fuzz.cpp	346	global	Mem	ObjTrio_addr + 0x9	0x802d49	-	inside	ObjTrio+0x9	records::PartyMember	1
 site	src/game/area/area_w4a_fuzz.cpp	350	global	Mem	Area152_PlateAnims_addr + (ah::Next() % kAnims) * 4	0x637288	-	exact	Area152_PlateAnims	unsigned char	1
-site	src/game/area/area_w4a_fuzz.cpp	350	global	Mem	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
-site	src/game/area/area_w4a_fuzz.cpp	362	global	Mem	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
+site	src/game/area/area_w4a_fuzz.cpp	350	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
+site	src/game/area/area_w4a_fuzz.cpp	362	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/area/area_w4a_fuzz.cpp	372	global	Mem	AreaW0b_MapMode_addr	0x9045fa	-	exact	AreaW0b_MapMode	unsigned char	1
 site	src/game/area/area_w4a_fuzz.cpp	375	global	Mem	AreaW0b_MapMode_addr	0x9045fa	-	exact	AreaW0b_MapMode	unsigned char	1
 site	src/game/area/area_w4a_fuzz.cpp	379	global	Mem	AreaW0b_MapMode_addr	0x9045fa	-	exact	AreaW0b_MapMode	unsigned char	1
@@ -3980,7 +3980,7 @@ site	src/game/area/area_w4a_fuzz.cpp	520	global	Mem	AreaW0c_ChoiceAnswer_addr	0x
 site	src/game/area/area_w4a_fuzz.cpp	587	global	SetPointer	MoveScript_Object_addr	0x929e80	-	exact	MoveScript_Object	unsigned char *	1
 site	src/game/area/area_w4a_fuzz.cpp	588	global	Mem	Area167_Switch_addr	0x63c594	-	exact	Area167_Switch	unsigned char	1
 site	src/game/area/area_w4a_fuzz.cpp	596	global	Mem	AreaW0c_ChoiceAnswer_addr	0x7dee67	-	exact	AreaW0c_ChoiceAnswer	signed char	1
-site	src/game/area/area_w4a_fuzz.cpp	604	global	Mem	AreaW1a_EntryZone_addr	0x905e68	-	exact	AreaW1a_EntryZone	unsigned char	1
+site	src/game/area/area_w4a_fuzz.cpp	604	global	Mem	Area_PreviousZone_addr	0x905e68	-	exact	Area_PreviousZone	unsigned char	1
 site	src/game/area/area_w4a_fuzz.cpp	607	global	Mem	at::kScriptVar5	0x90384a	-	none	-	-	1
 site	src/game/area/area_w4a_fuzz.cpp	618	global	Mem	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	1
 site	src/game/area/area_w4a_fuzz.cpp	620	global	Mem	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	1
@@ -4011,7 +4011,7 @@ site	src/game/area/area_w4b_fuzz.cpp	267	global	B	at::kCounter0	0x903848	-	none	
 site	src/game/area/area_w4b_fuzz.cpp	295	global	Mem	at::kMessage	0x7dee48	-	none	-	-	1
 site	src/game/area/area_w4b_fuzz.cpp	296	global	Mem	Camera_Angles_addr + 0x2	0x929eca	-	inside	Camera_Angles+0x2	short	1
 site	src/game/area/area_w4b_fuzz.cpp	297	global	B	at::kScratch	0x903850	-	exact	SharedScratch	records::SharedScratch	1
-site	src/game/area/area_w4b_fuzz.cpp	305	global	B	AreaW1a_EntryZone_addr	0x905e68	-	exact	AreaW1a_EntryZone	unsigned char	1
+site	src/game/area/area_w4b_fuzz.cpp	305	global	B	Area_PreviousZone_addr	0x905e68	-	exact	Area_PreviousZone	unsigned char	1
 site	src/game/area/area_w4b_fuzz.cpp	308	global	B	AreaW0a_TailKind_addr	0x9039f3	-	exact	AreaW0a_TailKind	signed char	1
 site	src/game/area/area_w4b_fuzz.cpp	316	global	B	ObjTrio_addr + 0x89	0x802dc9	-	inside	ObjTrio+0x89	records::PartyMember	1
 site	src/game/area/area_w4b_fuzz.cpp	325	global	B	at::kScratch	0x903850	-	exact	SharedScratch	records::SharedScratch	1
@@ -4026,7 +4026,7 @@ site	src/game/area/area_w4b_fuzz.cpp	499	global	SetPointer	AreaW1a_FocusObject_a
 site	src/game/area/area_w4b_fuzz.cpp	500	global	Mem	at::kTailTimer	0x9039f6	-	none	-	-	1
 site	src/game/area/area_w4b_fuzz.cpp	501	global	Mem	Transition_Busy_addr	0x66c810	-	exact	Transition_Busy	unsigned short	1
 site	src/game/area/area_w4b_fuzz.cpp	502	global	B	Field_Kind2Hold_addr	0x929f12	-	exact	Field_Kind2Hold	unsigned char	1
-site	src/game/area/area_w4b_fuzz.cpp	503	global	B	AreaW1a_EntryZone_addr	0x905e68	-	exact	AreaW1a_EntryZone	unsigned char	1
+site	src/game/area/area_w4b_fuzz.cpp	503	global	B	Area_PreviousZone_addr	0x905e68	-	exact	Area_PreviousZone	unsigned char	1
 site	src/game/area/area_w4b_fuzz.cpp	504	global	B	at::kScratch	0x903850	-	exact	SharedScratch	records::SharedScratch	1
 site	src/game/area/area_w4b_fuzz.cpp	505	global	B	ObjTrio_addr + 0x89	0x802dc9	-	inside	ObjTrio+0x89	records::PartyMember	1
 site	src/game/area/area_w4b_fuzz.cpp	506	global	B	AreaW0a_TailKind_addr	0x9039f3	-	exact	AreaW0a_TailKind	signed char	1
@@ -4040,7 +4040,7 @@ site	src/game/area/area_w4b_fuzz.cpp	609	global	B	at::kCounter0	0x903848	-	none	
 site	src/game/area/area_w4b_fuzz.cpp	610	global	B	at::kCounter0	0x903848	-	none	-	-	1
 site	src/game/area/area_w4b_fuzz.cpp	611	global	B	at::kCounter0	0x903848	-	none	-	-	1
 site	src/game/area/area_w4b_fuzz.cpp	646	global	B	AreaW0a_TailKind_addr	0x9039f3	-	exact	AreaW0a_TailKind	signed char	1
-site	src/game/area/area_w4b_fuzz.cpp	647	global	B	AreaW1a_EntryZone_addr	0x905e68	-	exact	AreaW1a_EntryZone	unsigned char	1
+site	src/game/area/area_w4b_fuzz.cpp	647	global	B	Area_PreviousZone_addr	0x905e68	-	exact	Area_PreviousZone	unsigned char	1
 site	src/game/area/area_w4b_fuzz.cpp	657	global	B	at::kCounter3	0x90384b	-	none	-	-	1
 site	src/game/area/area_w4b_fuzz.cpp	658	global	B	at::kCounter3	0x90384b	-	none	-	-	1
 site	src/game/area/area_w4b_fuzz.cpp	659	global	B	at::kCounter3	0x90384b	-	none	-	-	1
@@ -4111,14 +4111,14 @@ site	src/game/area/area_w4d_fuzz.cpp	516	global	B	AreaW4d_HookArmed_addr	0x9046c
 site	src/game/area/area_w4d_fuzz.cpp	536	global	B	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	1
 site	src/game/area/area_w4d_fuzz.cpp	537	global	Mem	MapView_FocusZ_addr	0x929f18	-	exact	MapView_FocusZ	long	1
 site	src/game/area/area_w4d_fuzz.cpp	538	global	Mem	at::kTailTimer	0x9039f6	-	none	-	-	1
-site	src/game/area/area_w4d_fuzz.cpp	542	global	B	AreaW1a_EntryZone_addr	0x905e68	-	exact	AreaW1a_EntryZone	unsigned char	1
+site	src/game/area/area_w4d_fuzz.cpp	542	global	B	Area_PreviousZone_addr	0x905e68	-	exact	Area_PreviousZone	unsigned char	1
 site	src/game/area/area_w4d_fuzz.cpp	557	global	B	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	1
 site	src/game/area/area_w4e_fuzz.cpp	179	global	Mem	Sprite_ObjectsExtra_addr + (v >> 2) % 4 * ah::at::kObjectStr	0x802000	-	exact	Sprite_ObjectsExtra	records::SpriteObject	1
 site	src/game/area/area_w4e_fuzz.cpp	197	global	SetPointer	MoveScript_Object_addr	0x929e80	-	exact	MoveScript_Object	unsigned char *	1
 site	src/game/area/area_w4e_fuzz.cpp	205	global	SetPointer	Field_ActiveMember_addr	0x9035a4	-	exact	Field_ActiveMember	unsigned char *	1
 site	src/game/area/area_w4e_fuzz.cpp	214	global	B	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	1
-site	src/game/area/area_w4e_fuzz.cpp	216	global	Mem	AreaW2d_ReturnPoint_addr	0x904148	-	exact	AreaW2d_ReturnPoint	unsigned long	1
-site	src/game/area/area_w4e_fuzz.cpp	217	global	Mem	AreaW4d_ReturnArea_addr	0x904150	-	exact	AreaW4d_ReturnArea	unsigned short	1
+site	src/game/area/area_w4e_fuzz.cpp	216	global	Mem	ReturnPoint_X_addr	0x904148	-	exact	ReturnPoint_X	unsigned long	1
+site	src/game/area/area_w4e_fuzz.cpp	217	global	Mem	ReturnPoint_Area_addr	0x904150	-	exact	ReturnPoint_Area	unsigned short	1
 site	src/game/area/area_w4e_fuzz.cpp	225	global	Mem	Cond_Flags_addr + 0xcc	0x90405c	-	inside	Cond_Flags+0xcc	unsigned char	1
 site	src/game/area/area_w4e_fuzz.cpp	232	global	B	Area189_EventsInRow_addr	0x9036d0	-	exact	Area189_EventsInRow	unsigned char	1
 site	src/game/area/area_w4e_fuzz.cpp	251	global	B	at::kWalkCount	0x90405e	-	inside	Cond_Flags+0xce	unsigned char	1
@@ -4148,9 +4148,9 @@ site	src/game/area/area_w4e_fuzz.cpp	504	global	B	AreaW0c_TailSub_addr	0x9039f5	
 site	src/game/area/area_w4e_fuzz.cpp	510	global	B	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	1
 site	src/game/area/area_w4e_fuzz.cpp	512	global	B	at::kCounter3	0x90384b	-	none	-	-	1
 site	src/game/area/area_w4e_fuzz.cpp	513	global	B	AreaW0c_TailSub_addr	0x9039f5	-	exact	AreaW0c_TailSub	unsigned char	1
-site	src/game/area/area_w4e_fuzz.cpp	517	global	B	AreaW1a_EntryZone_addr	0x905e68	-	exact	AreaW1a_EntryZone	unsigned char	1
+site	src/game/area/area_w4e_fuzz.cpp	517	global	B	Area_PreviousZone_addr	0x905e68	-	exact	Area_PreviousZone	unsigned char	1
 site	src/game/area/area_w4e_fuzz.cpp	535	global	B	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	1
-site	src/game/area/area_w4e_fuzz.cpp	540	global	B	AreaW3g_HealByte_addr	0x904153	-	exact	AreaW3g_HealByte	unsigned char	1
+site	src/game/area/area_w4e_fuzz.cpp	540	global	B	ReturnPoint_Facing_addr	0x904153	-	exact	ReturnPoint_Facing	unsigned char	1
 site	src/game/area/area_w4e_fuzz.cpp	583	global	Mem	Cond_Flags_addr + 0xcc	0x90405c	-	inside	Cond_Flags+0xcc	unsigned char	1
 site	src/game/area/area_w4e_fuzz.cpp	584	global	B	Cond_Flags_addr + 0xcf	0x90405f	-	inside	Cond_Flags+0xcf	unsigned char	1
 site	src/game/area/area_w4e_fuzz.cpp	586	global	B	Area189_StepsSinceEvent_addr	0x929ec1	-	exact	Area189_StepsSinceEvent	unsigned char	1
@@ -4286,7 +4286,7 @@ site	src/game/area/world_map_fuzz.cpp	648	record	At	kOrigin + 2	-	param	-	-	-	1
 site	src/game/area/world_map_fuzz.cpp	669	global	At	kPacketNext	0x7e0670	-	exact	Gfx_PacketNext	unsigned char *	1
 site	src/game/area/world_map_fuzz.cpp	676	record	At	kOrigin + 2	-	param	-	-	-	1
 site	src/game/area/worldmap_area_fuzz.cpp	111	global	At	AreaW0b_MapMode_addr	0x9045fa	-	exact	AreaW0b_MapMode	unsigned char	1
-site	src/game/area/worldmap_area_fuzz.cpp	115	global	At	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
+site	src/game/area/worldmap_area_fuzz.cpp	115	global	At	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/area/worldmap_area_fuzz.cpp	116	global	At	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	1
 site	src/game/area/worldmap_area_fuzz.cpp	121	global	At	ObjTrio_addr + 0x134	0x802e74	-	inside	ObjTrio+0x134	records::PartyMember	1
 site	src/game/area/worldmap_area_fuzz.cpp	190	record	SetLong	prim + i	-	param	-	-	-	1
@@ -4295,16 +4295,16 @@ site	src/game/area/worldmap_area_fuzz.cpp	448	global	-	at::kFieldObjectsEnd	0x7d
 site	src/game/area/worldmap_area_fuzz.cpp	513	global	At	Area29_Cells_addr	0x5ee258	-	exact	Area29_Cells	unsigned char	1
 site	src/game/area/worldmap_area_fuzz.cpp	514	global	At	WorldMap33_PlateAnims_addr	0x5ef320	-	exact	WorldMap33_PlateAnims	unsigned long	1
 site	src/game/area/worldmap_area_fuzz.cpp	515	raw	At	0x5EF6B0	0x5ef6b0	-	inside	WorldMap33_Record04States+0x4	unsigned long	1
-site	src/game/area/worldmap_area_fuzz.cpp	516	global	At	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
+site	src/game/area/worldmap_area_fuzz.cpp	516	global	At	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/area/worldmap_area_fuzz.cpp	521	global	At	AreaW0b_MapMode_addr	0x9045fa	-	exact	AreaW0b_MapMode	unsigned char	1
 site	src/game/area/worldmap_area_fuzz.cpp	536	global	At	Area29_Weights_addr	0x5ee268	-	exact	Area29_Weights	unsigned char	1
 site	src/game/area/worldmap_area_fuzz.cpp	543	global	At	Area29_Weights_addr	0x5ee268	-	exact	Area29_Weights	unsigned char	1
 site	src/game/area/worldmap_area_fuzz.cpp	547	global	At	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	1
 site	src/game/area/worldmap_area_fuzz.cpp	554	global	At	ObjTrio_addr + 0x9	0x802d49	-	inside	ObjTrio+0x9	records::PartyMember	1
-site	src/game/area/worldmap_area_fuzz.cpp	562	global	At	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
+site	src/game/area/worldmap_area_fuzz.cpp	562	global	At	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/area/worldmap_area_fuzz.cpp	563	global	At	WorldMap33_PlateAnims_addr + entry * 4	0x5ef320	-	exact	WorldMap33_PlateAnims	unsigned long	1
 site	src/game/area/worldmap_area_fuzz.cpp	569	record	SetLong	o + 0x40	-	base=Sprite_Current	-	-	-	1
-site	src/game/area/worldmap_area_fuzz.cpp	576	global	At	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
+site	src/game/area/worldmap_area_fuzz.cpp	576	global	At	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/area/worldmap_area_fuzz.cpp	576	record	SetLong	o + 0x18	-	base=Sprite_Current	-	-	-	1
 site	src/game/area/worldmap_area_fuzz.cpp	586	record	SetWord	o + 0x30	-	base=Sprite_Current	-	-	-	1
 site	src/game/area/worldmap_area_fuzz.cpp	595	record	SetWord	o + 0x30	-	base=Sprite_Current	-	-	-	1
@@ -5755,7 +5755,7 @@ site	src/game/battle/battle_fx_tasks_fuzz.cpp	429	global	At	ObjTrio_addr + 0x91 
 site	src/game/battle/battle_fx_tasks_fuzz.cpp	432	global	At	Battle_Enemies_addr + 0x92 + i * at::kEnemySize	0x93b960	-	exact	Battle_Enemies	records::BattleEnemy	1
 site	src/game/battle/battle_fx_tasks_fuzz.cpp	433	global	At	Battle_Enemies_addr + 0x93 + i * at::kEnemySize	0x93b960	-	exact	Battle_Enemies	records::BattleEnemy	1
 site	src/game/battle/battle_fx_tasks_fuzz.cpp	440	global	At	at::kPhase	0x904aa0	-	none	-	-	1
-site	src/game/battle/battle_fx_tasks_fuzz.cpp	444	global	At	AreaW2c_LastArea_addr	0x802290	-	exact	AreaW2c_LastArea	unsigned short	1
+site	src/game/battle/battle_fx_tasks_fuzz.cpp	444	global	At	Area_Previous_addr	0x802290	-	exact	Area_Previous	unsigned short	1
 site	src/game/battle/battle_fx_tasks_fuzz.cpp	575	global	At	Magic_Rows_addr + i * 8 + 4	0x64c2b8	-	exact	Magic_Rows	unsigned long	1
 site	src/game/battle/battle_fx_tasks_fuzz.cpp	579	global	SetPtr	Magic_Rows_addr + i * 8 + 4	0x64c2b8	-	exact	Magic_Rows	unsigned long	1
 site	src/game/battle/battle_fx_tasks_fuzz.cpp	619	global	At	Magic_Rows_addr + i * 8 + 4	0x64c2b8	-	exact	Magic_Rows	unsigned long	1
@@ -8668,11 +8668,11 @@ site	src/game/community/commu_tail.cpp	412	global	B	at::kScriptFlags2	0x905ba4	-
 site	src/game/community/rest_4a_fuzz.cpp	176	global	Mem	BattlePhases_B8B_addr	0x904b8b	-	exact	BattlePhases_B8B	unsigned char	1
 site	src/game/community/rest_4a_fuzz.cpp	197	global	Mem	Game_BattleCount_addr	0x904134	-	exact	Game_BattleCount	unsigned long	1
 site	src/game/community/rest_4a_fuzz.cpp	197	global	Mem	Game_BattleCount_addr	0x904134	-	exact	Game_BattleCount	unsigned long	1
-site	src/game/community/rest_4a_fuzz.cpp	215	global	Mem	Rest4a_RemovedCount_addr	0x9039a0	-	exact	Rest4a_RemovedCount	unsigned char	1
+site	src/game/community/rest_4a_fuzz.cpp	215	global	Mem	Commu_LostCount_addr	0x9039a0	-	exact	Commu_LostCount	unsigned char	1
 site	src/game/community/rest_4a_fuzz.cpp	220	global	Mem	at::kResidentCounts	0x675f58	-	none	-	-	1
 site	src/game/community/rest_4a_fuzz.cpp	300	global	-	at::kEvents	0x904ca0	-	none	-	-	1
 site	src/game/community/rest_4a_fuzz.cpp	301	global	-	at::kSpawned	0x904f00	-	none	-	-	1
-site	src/game/community/rest_4a_fuzz.cpp	303	global	-	at::kEventCount	0x937f80	-	exact	Rest4b_BusyB	unsigned char	1
+site	src/game/community/rest_4a_fuzz.cpp	303	global	-	at::kEventCount	0x937f80	-	exact	Commu_EventCount	unsigned char	1
 site	src/game/community/rest_4a_fuzz.cpp	304	global	-	at::kResidentCounts	0x675f58	-	none	-	-	1
 site	src/game/community/rest_4a_fuzz.cpp	306	global	-	at::kShopRecords	0x658930	-	exact	Shop_Records	-	1
 site	src/game/community/rest_4a_fuzz.cpp	312	global	Mem	Community_Records_addr + 8 * i	0x9046d0	-	exact	Community_Records	records::CommunityRecord	1
@@ -8683,10 +8683,10 @@ site	src/game/community/rest_4a_fuzz.cpp	342	record	SetUL	bl + 4	-	via=Bld	-	-	-
 site	src/game/community/rest_4a_fuzz.cpp	355	global	Mem	Rest4b_CountA_addr	0x9046ca	-	exact	Rest4b_CountA	signed char	1
 site	src/game/community/rest_4a_fuzz.cpp	356	global	Mem	at::kLevelLit	0x9046cc	-	exact	Rest4a_LevelLit	unsigned char	1
 site	src/game/community/rest_4a_fuzz.cpp	357	global	Mem	at::kLevelDark	0x9046cb	-	exact	FieldE2_LevelA	unsigned char	1
-site	src/game/community/rest_4a_fuzz.cpp	358	global	Mem	at::kEventCount	0x937f80	-	exact	Rest4b_BusyB	unsigned char	1
-site	src/game/community/rest_4a_fuzz.cpp	359	global	Mem	Rest4a_RemovedCount_addr	0x9039a0	-	exact	Rest4a_RemovedCount	unsigned char	1
-site	src/game/community/rest_4a_fuzz.cpp	360	global	Mem	at::kSpawnCount	0x904a90	-	exact	Rest4b_BusyA	unsigned char	1
-site	src/game/community/rest_4a_fuzz.cpp	363	global	Mem	AreaW2c_LastArea_addr	0x802290	-	exact	AreaW2c_LastArea	unsigned short	1
+site	src/game/community/rest_4a_fuzz.cpp	358	global	Mem	at::kEventCount	0x937f80	-	exact	Commu_EventCount	unsigned char	1
+site	src/game/community/rest_4a_fuzz.cpp	359	global	Mem	Commu_LostCount_addr	0x9039a0	-	exact	Commu_LostCount	unsigned char	1
+site	src/game/community/rest_4a_fuzz.cpp	360	global	Mem	at::kSpawnCount	0x904a90	-	exact	Commu_BornCount	unsigned char	1
+site	src/game/community/rest_4a_fuzz.cpp	363	global	Mem	Area_Previous_addr	0x802290	-	exact	Area_Previous	unsigned short	1
 site	src/game/community/rest_4a_fuzz.cpp	364	global	Mem	Rest4a_AreaSeen_addr	0x9046c8	-	exact	Rest4a_AreaSeen	unsigned short	1
 site	src/game/community/rest_4a_fuzz.cpp	365	global	Mem	at::kResidentCounts	0x675f58	-	none	-	-	1
 site	src/game/community/rest_4a_fuzz.cpp	375	record	SetUL	r + 0xC	-	-	-	-	-	1
@@ -8717,7 +8717,7 @@ site	src/game/community/rest_4a_fuzz.cpp	532	global	Mem	BattlePhases_B8B_addr	0x
 site	src/game/community/rest_4a_fuzz.cpp	534	global	Mem	BattlePhases_B8B_addr	0x904b8b	-	exact	BattlePhases_B8B	unsigned char	1
 site	src/game/community/rest_4a_fuzz.cpp	579	global	Mem	Game_BattleCount_addr	0x904134	-	exact	Game_BattleCount	unsigned long	1
 site	src/game/community/rest_4a_fuzz.cpp	579	global	Mem	Game_BattleCount_addr	0x904134	-	exact	Game_BattleCount	unsigned long	1
-site	src/game/community/rest_4a_fuzz.cpp	593	global	-	at::kEventCount	0x937f80	-	exact	Rest4b_BusyB	unsigned char	1
+site	src/game/community/rest_4a_fuzz.cpp	593	global	-	at::kEventCount	0x937f80	-	exact	Commu_EventCount	unsigned char	1
 site	src/game/community/rest_4a_fuzz.cpp	595	global	Mem	BattlePhases_B8B_addr	0x904b8b	-	exact	BattlePhases_B8B	unsigned char	1
 site	src/game/community/rest_4a_fuzz.cpp	596	global	Mem	Battle_PartyStanding_addr	0x904ab1	-	exact	Battle_PartyStanding	unsigned char	1
 site	src/game/community/rest_4a_fuzz.cpp	598	global	Mem	at::kResidentCounts	0x675f58	-	none	-	-	1
@@ -8782,9 +8782,9 @@ site	src/game/community/rest_4b_fuzz.cpp	469	global	B	Rest4a_LevelLit_addr	0x904
 site	src/game/community/rest_4b_fuzz.cpp	470	global	SetW	Game_AreaNumber_addr	0x904efc	-	exact	Game_AreaNumber	unsigned short	1
 site	src/game/community/rest_4b_fuzz.cpp	471	global	B	Field_Request_addr	0x66c7d8	-	exact	Field_Request	unsigned char	1
 site	src/game/community/rest_4b_fuzz.cpp	472	global	SetW	at::kMessageIndex	0x7dee48	-	none	-	-	1
-site	src/game/community/rest_4b_fuzz.cpp	473	global	B	Rest4a_RemovedCount_addr	0x9039a0	-	exact	Rest4a_RemovedCount	unsigned char	1
-site	src/game/community/rest_4b_fuzz.cpp	474	global	B	Rest4b_BusyA_addr	0x904a90	-	exact	Rest4b_BusyA	unsigned char	1
-site	src/game/community/rest_4b_fuzz.cpp	475	global	B	Rest4b_BusyB_addr	0x937f80	-	exact	Rest4b_BusyB	unsigned char	1
+site	src/game/community/rest_4b_fuzz.cpp	473	global	B	Commu_LostCount_addr	0x9039a0	-	exact	Commu_LostCount	unsigned char	1
+site	src/game/community/rest_4b_fuzz.cpp	474	global	B	Commu_BornCount_addr	0x904a90	-	exact	Commu_BornCount	unsigned char	1
+site	src/game/community/rest_4b_fuzz.cpp	475	global	B	Commu_EventCount_addr	0x937f80	-	exact	Commu_EventCount	unsigned char	1
 site	src/game/community/rest_4b_fuzz.cpp	476	global	B	AreaW0b_PartySet_addr	0x90412c	-	exact	AreaW0b_PartySet	unsigned char	1
 site	src/game/community/rest_4b_fuzz.cpp	479	global	B	AreaW0c_TailSub_addr	0x9039f5	-	exact	AreaW0c_TailSub	unsigned char	1
 site	src/game/community/rest_4b_fuzz.cpp	479	record	Mem	Rec(B(AreaW0c_TailSub_addr) % 60) + 4	-	via=Rec	-	-	-	1
@@ -8954,9 +8954,9 @@ site	src/game/community/rest_4e_fuzz.cpp	384	global	B	Window0_ParamA_addr	0x8031
 site	src/game/community/rest_4e_fuzz.cpp	384	record	Mem	bof3::addr::Inventory_IdLists + 4 * B(Window0_ParamA_addr)	-	base=Inventory_IdLists	-	-	-	1
 site	src/game/community/rest_4e_fuzz.cpp	385	global	B	Window0_Cursor_addr	0x80316c	-	exact	Window0_Cursor	unsigned char	1
 site	src/game/community/rest_4e_fuzz.cpp	385	record	Mem	list + B(Window0_Cursor_addr)	-	base=Inventory_IdLists	-	-	-	1
-site	src/game/community/rest_4e_fuzz.cpp	388	global	B	Rest4a_RemovedCount_addr	0x9039a0	-	exact	Rest4a_RemovedCount	unsigned char	1
-site	src/game/community/rest_4e_fuzz.cpp	389	global	B	Rest4b_BusyA_addr	0x904a90	-	exact	Rest4b_BusyA	unsigned char	1
-site	src/game/community/rest_4e_fuzz.cpp	390	global	B	Rest4b_BusyB_addr	0x937f80	-	exact	Rest4b_BusyB	unsigned char	1
+site	src/game/community/rest_4e_fuzz.cpp	388	global	B	Commu_LostCount_addr	0x9039a0	-	exact	Commu_LostCount	unsigned char	1
+site	src/game/community/rest_4e_fuzz.cpp	389	global	B	Commu_BornCount_addr	0x904a90	-	exact	Commu_BornCount	unsigned char	1
+site	src/game/community/rest_4e_fuzz.cpp	390	global	B	Commu_EventCount_addr	0x937f80	-	exact	Commu_EventCount	unsigned char	1
 site	src/game/community/rest_4e_fuzz.cpp	392	global	B	kListCPairs	0x904ca0	-	none	-	-	1
 site	src/game/community/rest_4e_fuzz.cpp	393	global	B	kListCPairs	0x904ca0	-	none	-	-	1
 site	src/game/community/rest_4e_fuzz.cpp	397	global	B	kPages	0x675fd8	-	none	-	-	1
@@ -8984,7 +8984,7 @@ site	src/game/community/rest_4e_fuzz.cpp	455	global	B	Window0_Cursor_addr	0x8031
 site	src/game/community/rest_4e_fuzz.cpp	456	global	Mem	WindowRecords_addr + 0x12	0x803172	-	inside	WindowRecords+0x12	records::WindowRecord	1
 site	src/game/community/rest_4e_fuzz.cpp	457	global	B	AreaW0c_TailSub_addr	0x9039f5	-	exact	AreaW0c_TailSub	unsigned char	1
 site	src/game/community/rest_4e_fuzz.cpp	459	global	B	kEdit	0x675f98	-	none	-	-	1
-site	src/game/community/rest_4e_fuzz.cpp	460	global	B	b % 3 == 0 ? Rest4a_RemovedCount_addr : b % 3 == 1 ? Rest4b_	0x9039a0	-	exact	Rest4a_RemovedCount	unsigned char	1
+site	src/game/community/rest_4e_fuzz.cpp	460	global	B	b % 3 == 0 ? Commu_LostCount_addr : b % 3 == 1 ? Rest4b_	0x9039a0	-	exact	Commu_LostCount	unsigned char	1
 site	src/game/community/rest_4e_fuzz.cpp	462	global	B	kListAEntries	0x9039c0	-	none	-	-	1
 site	src/game/community/rest_4e_fuzz.cpp	464	global	B	Config_WindowColour_addr	0x903a5a	-	exact	Config_WindowColour	signed char	1
 site	src/game/community/rest_4e_fuzz.cpp	466	global	Mem	CommuMusic_Track_addr	0x675fd2	-	exact	CommuMusic_Track	short	1
@@ -9015,7 +9015,7 @@ site	src/game/core/mode_flow_fuzz.cpp	123	raw	At	0x9039A3	0x9039a3	-	inside	Fiel
 site	src/game/core/mode_flow_fuzz.cpp	128	raw	At	0x929ECC	0x929ecc	-	exact	Cond_AngleFB	unsigned long	1
 site	src/game/core/mode_flow_fuzz.cpp	131	global	At	at::kKind2XHigh	0x905e66	-	inside	Field_Kind2X+0x2	long	1
 site	src/game/core/mode_flow_fuzz.cpp	132	global	At	FieldModes_Pending_addr + (v % 12)	0x903a04	-	exact	FieldModes_Pending	unsigned short	1
-site	src/game/core/mode_flow_fuzz.cpp	133	global	At	AreaW1f_MusicCurrent_addr	0x904cd0	-	exact	AreaW1f_MusicCurrent	unsigned char	1
+site	src/game/core/mode_flow_fuzz.cpp	133	global	At	Area_MusicTrack_addr	0x904cd0	-	exact	Area_MusicTrack	unsigned char	1
 site	src/game/core/mode_flow_fuzz.cpp	134	global	At	Music_Track_addr	0x904131	-	exact	Music_Track	unsigned char	1
 site	src/game/core/mode_flow_fuzz.cpp	135	global	At	Area_EnterTransition_addr	0x937f98	-	exact	Area_EnterTransition	unsigned char	1
 site	src/game/core/mode_flow_fuzz.cpp	136	global	At	at::kClock	0x9040c8	-	none	-	-	1
@@ -9041,7 +9041,7 @@ site	src/game/core/mode_flow_fuzz.cpp	630	global	At	at::kClock	0x9040c8	-	none	-
 site	src/game/core/mode_flow_fuzz.cpp	631	global	At	Music_Track_addr	0x904131	-	exact	Music_Track	unsigned char	1
 site	src/game/core/mode_flow_fuzz.cpp	635	global	At	Area_EnterTransition_addr	0x937f98	-	exact	Area_EnterTransition	unsigned char	1
 site	src/game/core/mode_flow_fuzz.cpp	645	global	At	at::kClock	0x9040c8	-	none	-	-	1
-site	src/game/core/mode_flow_fuzz.cpp	677	global	At	AreaW1f_MusicCurrent_addr	0x904cd0	-	exact	AreaW1f_MusicCurrent	unsigned char	1
+site	src/game/core/mode_flow_fuzz.cpp	677	global	At	Area_MusicTrack_addr	0x904cd0	-	exact	Area_MusicTrack	unsigned char	1
 site	src/game/core/mode_flow_fuzz.cpp	678	raw	At	0x905BA5	0x905ba5	-	inside	Field_ScriptFlags2+0x1	unsigned short	1
 site	src/game/core/mode_flow_fuzz.cpp	679	raw	At	0x9039A3	0x9039a3	-	inside	Field_ScriptFlags+0x1	unsigned short	1
 site	src/game/core/mode_flow_fuzz.cpp	696	raw	At	0x905BA4	0x905ba4	-	exact	Field_ScriptFlags2	unsigned short	1
@@ -9064,12 +9064,12 @@ site	src/game/core/mode_flow_fuzz.cpp	801	global	At	Gfx_ClutStripSource_addr	0x8
 site	src/game/core/mode_flow_fuzz.cpp	803	global	At	Gfx_ClutStripSource_addr	0x80b580	-	exact	Gfx_ClutStripSource	unsigned short	1
 site	src/game/core/mode_rest_fuzz.cpp	107	global	Mem	ObjTrio_addr + 0x8	0x802d48	-	inside	ObjTrio+0x8	records::PartyMember	1
 site	src/game/core/mode_rest_fuzz.cpp	108	global	Mem	AreaEntry_PendingFlags_addr	0x905b88	-	exact	AreaEntry_PendingFlags	unsigned char	1
-site	src/game/core/mode_rest_fuzz.cpp	109	global	Mem	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
+site	src/game/core/mode_rest_fuzz.cpp	109	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/core/mode_rest_fuzz.cpp	110	global	Mem	at::kPendingX_addr	0x903860	-	inside	SharedScratch+0x10	records::SharedScratch	1
 site	src/game/core/mode_rest_fuzz.cpp	111	global	Mem	AreaEntry_PendingZ_addr	0x90384c	-	exact	AreaEntry_PendingZ	unsigned long	1
-site	src/game/core/mode_rest_fuzz.cpp	119	global	Mem	AreaW4d_ReturnArea_addr	0x904150	-	exact	AreaW4d_ReturnArea	unsigned short	1
-site	src/game/core/mode_rest_fuzz.cpp	120	global	Mem	AreaW2d_ReturnPoint_addr	0x904148	-	exact	AreaW2d_ReturnPoint	unsigned long	1
-site	src/game/core/mode_rest_fuzz.cpp	121	global	Mem	AreaW4d_ReturnZ_addr	0x90414c	-	exact	AreaW4d_ReturnZ	unsigned long	1
+site	src/game/core/mode_rest_fuzz.cpp	119	global	Mem	ReturnPoint_Area_addr	0x904150	-	exact	ReturnPoint_Area	unsigned short	1
+site	src/game/core/mode_rest_fuzz.cpp	120	global	Mem	ReturnPoint_X_addr	0x904148	-	exact	ReturnPoint_X	unsigned long	1
+site	src/game/core/mode_rest_fuzz.cpp	121	global	Mem	ReturnPoint_Z_addr	0x90414c	-	exact	ReturnPoint_Z	unsigned long	1
 site	src/game/core/mode_rest_fuzz.cpp	129	global	Mem	EventBattle_Flags_addr	0x904ae5	-	exact	EventBattle_Flags	unsigned char	1
 site	src/game/core/mode_rest_fuzz.cpp	130	global	Mem	Battle_EndFlags_addr	0x904ae8	-	exact	Battle_EndFlags	unsigned char	1
 site	src/game/core/mode_rest_fuzz.cpp	137	global	Mem	at::kFormation	0x904aac	-	none	-	-	1
@@ -9083,7 +9083,7 @@ site	src/game/core/mode_rest_fuzz.cpp	216	global	Mem	MenuLists_PartyChanged_addr
 site	src/game/core/mode_rest_fuzz.cpp	217	global	Mem	ModeRest_MusicWord_addr	0x7e0678	-	exact	ModeRest_MusicWord	unsigned short	1
 site	src/game/core/mode_rest_fuzz.cpp	218	global	Mem	MenuLists_CampChosen_addr	0x905b60	-	exact	MenuLists_CampChosen	unsigned char	1
 site	src/game/core/mode_rest_fuzz.cpp	219	global	Mem	ModeRest_AreaAsked_addr	0x905b61	-	exact	ModeRest_AreaAsked	unsigned char	1
-site	src/game/core/mode_rest_fuzz.cpp	220	global	Mem	AreaW3c_CampFlag_addr	0x904152	-	exact	AreaW3c_CampFlag	unsigned char	1
+site	src/game/core/mode_rest_fuzz.cpp	220	global	Mem	ReturnPoint_Away_addr	0x904152	-	exact	ReturnPoint_Away	unsigned char	1
 site	src/game/core/mode_rest_fuzz.cpp	221	global	Mem	Game_AreaNumber_addr	0x904efc	-	exact	Game_AreaNumber	unsigned short	1
 site	src/game/core/mode_rest_fuzz.cpp	224	global	Mem	at::kFormation	0x904aac	-	none	-	-	1
 site	src/game/core/mode_rest_fuzz.cpp	231	global	Mem	EventBattle_Id_addr	0x904aaa	-	exact	EventBattle_Id	unsigned char	1
@@ -9091,11 +9091,11 @@ site	src/game/core/mode_rest_fuzz.cpp	248	global	Mem	EventBattle_Flags_addr	0x90
 site	src/game/core/mode_rest_fuzz.cpp	249	global	Mem	at::kFormation	0x904aac	-	none	-	-	1
 site	src/game/core/mode_rest_fuzz.cpp	250	global	Mem	EventBattle_Id_addr	0x904aaa	-	exact	EventBattle_Id	unsigned char	1
 site	src/game/core/mode_rest_fuzz.cpp	253	global	Mem	(v & 1) ? MenuLists_CampChosen_addr : ModeRest_AreaAsked_add	0x905b60	-	exact	MenuLists_CampChosen	unsigned char	1
-site	src/game/core/mode_rest_fuzz.cpp	254	global	Mem	AreaW3c_CampFlag_addr	0x904152	-	exact	AreaW3c_CampFlag	unsigned char	1
+site	src/game/core/mode_rest_fuzz.cpp	254	global	Mem	ReturnPoint_Away_addr	0x904152	-	exact	ReturnPoint_Away	unsigned char	1
 site	src/game/core/mode_rest_fuzz.cpp	255	global	Mem	ModeRest_MusicWord_addr	0x7e0678	-	exact	ModeRest_MusicWord	unsigned short	1
 site	src/game/core/mode_rest_fuzz.cpp	256	global	Mem	AreaW0b_PartySet_addr	0x90412c	-	exact	AreaW0b_PartySet	unsigned char	1
 site	src/game/core/mode_rest_fuzz.cpp	257	global	Mem	(v & 1) ? (ObjTrio_addr + 0x8) : AreaEntry_PendingFlags_addr	0x802d40	-	exact	ObjTrio	records::PartyMember	1
-site	src/game/core/mode_rest_fuzz.cpp	258	global	Mem	AreaW2d_ReturnPoint_addr + 4 * ((v & 3) % 3)	0x904148	-	exact	AreaW2d_ReturnPoint	unsigned long	1
+site	src/game/core/mode_rest_fuzz.cpp	258	global	Mem	ReturnPoint_X_addr + 4 * ((v & 3) % 3)	0x904148	-	exact	ReturnPoint_X	unsigned long	1
 site	src/game/core/mode_rest_fuzz.cpp	260	global	Mem	MenuLists_PartyChanged_addr	0x929f11	-	exact	MenuLists_PartyChanged	unsigned char	1
 site	src/game/core/mode_rest_fuzz.cpp	261	global	Mem	Cond_Flags_addr + 0xd2 + (v & 3) % 3	0x903f90	-	exact	Cond_Flags	unsigned char	1
 site	src/game/core/mode_states_fuzz.cpp	60	global	At	Sprite_Objects_addr + i * kObjectSize	0x7dee80	-	exact	Sprite_Objects	records::SpriteObject	1
@@ -9170,7 +9170,7 @@ site	src/game/core/save_menu_fuzz.cpp	902	global	PutByte	AreaW1c_Byte9045FB_addr
 site	src/game/core/save_menu_fuzz.cpp	913	global	PutByte	ObjTrio_addr + 0x148 + i * at::kMemberStride	0x802d40	-	exact	ObjTrio	records::PartyMember	1
 site	src/game/core/save_menu_fuzz.cpp	915	global	PutByte	CharacterRecords_addr + r * at::kCharStride + 0x16	0x903a70	-	exact	CharacterRecords	records::CharRecord	1
 site	src/game/core/save_menu_fuzz.cpp	916	global	PutByte	CharacterRecords_addr + r * at::kCharStride + 0x17	0x903a70	-	exact	CharacterRecords	records::CharRecord	1
-site	src/game/core/save_menu_fuzz.cpp	919	global	PutByte	ScenaSc1_ShopByteB_addr	0x929ec3	-	exact	ScenaSc1_ShopByteB	unsigned char	1
+site	src/game/core/save_menu_fuzz.cpp	919	global	PutByte	ShopStates_ShopNumber_addr	0x929ec3	-	exact	ShopStates_ShopNumber	unsigned char	1
 site	src/game/core/save_menu_fuzz.cpp	966	global	PutByte	at::kSummaries	0x905bc0	-	none	-	-	1
 site	src/game/core/save_menu_fuzz.cpp	968	global	PutByte	Save_Directory_addr + i * at::kDirectoryBytes + 7	0x929f40	-	exact	Save_Directory	records::SaveDirEntry	1
 site	src/game/core/save_menu_fuzz.cpp	973	global	PutLong	Rest2c_Slot_addr	0x9036d4	-	exact	Rest2c_Slot	unsigned long	1
@@ -14663,7 +14663,7 @@ site	src/game/effect/rest_3g_fuzz.cpp	294	global	Mem	at::kCounter	0x903848	-	non
 site	src/game/effect/rest_3g_fuzz.cpp	307	global	Mem	EventBattle_Id_addr	0x904aaa	-	exact	EventBattle_Id	unsigned char	1
 site	src/game/effect/rest_3g_fuzz.cpp	308	global	Mem	Encounter_Rows_addr	0x8c5580	-	exact	Encounter_Rows	unsigned char	1
 site	src/game/effect/rest_3g_fuzz.cpp	325	global	Mem	Music_Track_addr	0x904131	-	exact	Music_Track	unsigned char	1
-site	src/game/effect/rest_3g_fuzz.cpp	326	global	Mem	AreaW1f_MusicCurrent_addr	0x904cd0	-	exact	AreaW1f_MusicCurrent	unsigned char	1
+site	src/game/effect/rest_3g_fuzz.cpp	326	global	Mem	Area_MusicTrack_addr	0x904cd0	-	exact	Area_MusicTrack	unsigned char	1
 site	src/game/effect/rest_3g_fuzz.cpp	335	global	Mem	Camera_Angles_addr	0x929ec8	-	exact	Camera_Angles	short	1
 site	src/game/effect/rest_3g_fuzz.cpp	336	global	Mem	Cond_AngleFB_addr	0x929ecc	-	exact	Cond_AngleFB	unsigned long	1
 site	src/game/effect/rest_3g_fuzz.cpp	339	global	Mem	MagicS23_QuakeX_addr	0x695c2c	-	exact	MagicS23_QuakeX	short	1
@@ -14674,7 +14674,7 @@ site	src/game/effect/rest_3g_fuzz.cpp	365	global	Mem	Camera_Angles_addr	0x929ec8
 site	src/game/effect/rest_3g_fuzz.cpp	380	global	Mem	MagicS23_QuakeX_addr	0x695c2c	-	exact	MagicS23_QuakeX	short	1
 site	src/game/effect/rest_3g_fuzz.cpp	381	global	Mem	MagicS23_QuakeY_addr	0x695c2e	-	exact	MagicS23_QuakeY	short	1
 site	src/game/effect/rest_3g_fuzz.cpp	410	global	Mem	at::kCounter	0x903848	-	none	-	-	1
-site	src/game/effect/rest_3g_fuzz.cpp	411	global	Mem	AreaW1f_MusicCurrent_addr	0x904cd0	-	exact	AreaW1f_MusicCurrent	unsigned char	1
+site	src/game/effect/rest_3g_fuzz.cpp	411	global	Mem	Area_MusicTrack_addr	0x904cd0	-	exact	Area_MusicTrack	unsigned char	1
 site	src/game/effect/rest_3g_fuzz.cpp	411	global	Mem	Music_Track_addr	0x904131	-	exact	Music_Track	unsigned char	1
 site	src/game/effect/rest_3g_fuzz.cpp	413	global	Mem	(v & 1) ? Camera_Angles_addr : Cond_AngleFB_addr	0x929ec8	-	exact	Camera_Angles	short	1
 site	src/game/effect/rest_3g_fuzz.cpp	414	global	-	at::kColumns_addr	0x903858	-	inside	SharedScratch+0x8	records::SharedScratch	1
@@ -14730,11 +14730,11 @@ site	src/game/field/area_backdrop_fuzz.cpp	486	global	At	FieldEvent_Object905DA0
 site	src/game/field/area_backdrop_fuzz.cpp	497	global	At	FieldEvent_Object905DA0_addr	0x905da0	-	exact	FieldEvent_Object905DA0	unsigned char	1
 site	src/game/field/area_cell_hook_fuzz.cpp	30	global	Mem	Area_CellHooks_addr + 8 * (ah::Next() % kPairCount)	0x662f28	-	exact	Area_CellHooks	unsigned long	1
 site	src/game/field/area_entry_fuzz.cpp	72	global	At	AreaEntry_PendingZ_addr	0x90384c	-	exact	AreaEntry_PendingZ	unsigned long	1
-site	src/game/field/area_entry_fuzz.cpp	72	global	At	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
+site	src/game/field/area_entry_fuzz.cpp	72	global	At	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/field/area_entry_fuzz.cpp	72	global	At	kPendingX_addr	0x903860	-	inside	SharedScratch+0x10	records::SharedScratch	1
 site	src/game/field/area_entry_fuzz.cpp	74	global	At	kPendingX_addr	0x903860	-	inside	SharedScratch+0x10	records::SharedScratch	1
 site	src/game/field/area_entry_fuzz.cpp	75	global	At	AreaEntry_PendingZ_addr	0x90384c	-	exact	AreaEntry_PendingZ	unsigned long	1
-site	src/game/field/area_entry_fuzz.cpp	76	global	At	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
+site	src/game/field/area_entry_fuzz.cpp	76	global	At	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/field/area_entry_fuzz.cpp	97	record	SetWord	context + 0xA	-	param	-	-	-	1
 site	src/game/field/area_entry_fuzz.cpp	118	global	At	kPickSlot	0x903854	-	inside	SharedScratch+0x4	records::SharedScratch	1
 site	src/game/field/area_entry_fuzz.cpp	264	record	SetPtr	desc + 0x14	-	-	-	-	-	1
@@ -14961,7 +14961,7 @@ site	src/game/field/event_ops_fuzz.cpp	248	global	At	at::kTargetX_addr	0x903858	
 site	src/game/field/event_ops_fuzz.cpp	249	global	At	Scratch_Swap_addr	0x90385c	-	exact	Scratch_Swap	unsigned long	1
 site	src/game/field/event_ops_fuzz.cpp	338	record	Word	Sprite_Current + 0x3E	-	base=Sprite_Current	-	-	-	1
 site	src/game/field/event_ops_fuzz.cpp	368	global	At	at::kScratch_addr	0x903850	-	exact	SharedScratch	records::SharedScratch	1
-site	src/game/field/event_ops_fuzz.cpp	410	global	At	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
+site	src/game/field/event_ops_fuzz.cpp	410	global	At	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/field/event_ops_fuzz.cpp	411	global	At	at::kExitX_addr	0x903860	-	inside	SharedScratch+0x10	records::SharedScratch	1
 site	src/game/field/event_ops_fuzz.cpp	412	global	At	AreaEntry_PendingZ_addr	0x90384c	-	exact	AreaEntry_PendingZ	unsigned long	1
 site	src/game/field/event_ops_fuzz.cpp	413	global	At	AreaEntry_PendingFlags_addr	0x905b88	-	exact	AreaEntry_PendingFlags	unsigned char	1
@@ -15119,9 +15119,9 @@ site	src/game/field/field_4.cpp	884	global	ByteEventLeader	event_leader::at::kFl
 site	src/game/field/field_4.cpp	885	global	ByteEventLeader	event_leader::at::kFlagsHi	0x9039a3	-	inside	Field_ScriptFlags+0x1	unsigned short	0
 site	src/game/field/field_4.cpp	917	global	At	MoveScript_TintRecords_addr + 0x21c	0x7e091c	-	inside	MoveScript_TintRecords+0x21c	unsigned char	0
 site	src/game/field/field_4.cpp	917	global	At	MoveScript_TintRecords_addr + 0x220	0x7e0920	-	inside	MoveScript_TintRecords+0x220	unsigned char	0
-site	src/game/field/field_4.cpp	938	global	At	AreaW2d_ReturnPoint_addr + 4	0x90414c	-	exact	AreaW4d_ReturnZ	unsigned long	0
-site	src/game/field/field_4.cpp	940	global	At	AreaW2d_ReturnPoint_addr + 8	0x904150	-	exact	AreaW4d_ReturnArea	unsigned short	0
-site	src/game/field/field_4.cpp	941	global	ByteEventLeader	event_leader::at::kReturnPoint	0x904148	-	exact	AreaW2d_ReturnPoint	unsigned long	0
+site	src/game/field/field_4.cpp	938	global	At	ReturnPoint_X_addr + 4	0x90414c	-	exact	ReturnPoint_Z	unsigned long	0
+site	src/game/field/field_4.cpp	940	global	At	ReturnPoint_X_addr + 8	0x904150	-	exact	ReturnPoint_Area	unsigned short	0
+site	src/game/field/field_4.cpp	941	global	ByteEventLeader	event_leader::at::kReturnPoint	0x904148	-	exact	ReturnPoint_X	unsigned long	0
 site	src/game/field/field_4.cpp	946	global	ByteEventLeader	event_leader::at::kFlags2Lo	0x905ba4	-	exact	Field_ScriptFlags2	unsigned short	0
 site	src/game/field/field_4.cpp	963	global	ByteEventLeader	event_leader::at::kFlags2Lo	0x905ba4	-	exact	Field_ScriptFlags2	unsigned short	0
 site	src/game/field/field_4.cpp	967	global	ByteEventLeader	event_leader::at::kFlags2Hi	0x905ba5	-	inside	Field_ScriptFlags2+0x1	unsigned short	0
@@ -15218,7 +15218,7 @@ site	src/game/field/field_6.cpp	807	record	W	r + 4	-	table=0x660ab8;stride=0x8	-
 site	src/game/field/field_6.cpp	818	global	At	Field_EventCells_addr	0x660b10	-	exact	Field_EventCells	unsigned char	0
 site	src/game/field/field_6.cpp	837	global	At	Gfx_UnpackScratch_addr + 0x1f000	0x903580	-	inside	Gfx_UnpackScratch+0x1f000	unsigned char	0
 site	src/game/field/field_6.cpp	844	global	Byte	kFlags2Hi	0x905ba5	-	inside	Field_ScriptFlags2+0x1	unsigned short	0
-site	src/game/field/field_6.cpp	864	global	At	AreaW2d_ReturnPoint_addr	0x904148	-	exact	AreaW2d_ReturnPoint	unsigned long	0
+site	src/game/field/field_6.cpp	864	global	At	ReturnPoint_X_addr	0x904148	-	exact	ReturnPoint_X	unsigned long	0
 site	src/game/field/field_6.cpp	872	record	SetLong	back + 4	-	-	-	-	-	0
 site	src/game/field/field_6.cpp	874	record	SetWord	back + 8	-	-	-	-	-	0
 site	src/game/field/field_6.cpp	879	global	At	Gfx_UnpackScratch_addr + 0x1f00c	0x90358c	-	inside	Gfx_UnpackScratch+0x1f00c	unsigned char	0
@@ -15392,9 +15392,9 @@ site	src/game/field/field_7.cpp	1434	global	BFieldE2	field_e2::at::kScriptFlags2
 site	src/game/field/field_7.cpp	1434	global	BFieldE2	field_e2::at::kScriptFlags2	0x905ba4	-	exact	Field_ScriptFlags2	unsigned short	0
 site	src/game/field/field_7.cpp	1451	global	At	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
 site	src/game/field/field_7.cpp	1492	global	At	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
-site	src/game/field/field_7.cpp	1493	global	At	AreaW2d_ReturnPoint_addr	0x904148	-	exact	AreaW2d_ReturnPoint	unsigned long	0
+site	src/game/field/field_7.cpp	1493	global	At	ReturnPoint_X_addr	0x904148	-	exact	ReturnPoint_X	unsigned long	0
 site	src/game/field/field_7.cpp	1494	global	At	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
-site	src/game/field/field_7.cpp	1495	global	At	AreaW2d_ReturnPoint_addr	0x904148	-	exact	AreaW2d_ReturnPoint	unsigned long	0
+site	src/game/field/field_7.cpp	1495	global	At	ReturnPoint_X_addr	0x904148	-	exact	ReturnPoint_X	unsigned long	0
 site	src/game/field/field_7.cpp	1496	record	Long	back + 4	-	-	-	-	-	0
 site	src/game/field/field_7.cpp	1496	record	Word	back + 8	-	-	-	-	-	0
 site	src/game/field/field_7.cpp	1520	global	Mem	Area_CellHooks_addr + at::kPairStride * i	0x662f28	-	exact	Area_CellHooks	unsigned long	0
@@ -15690,7 +15690,7 @@ site	src/game/field/field_e2_fuzz.cpp	666	global	B	Rest4a_LevelLit_addr	0x9046cc
 site	src/game/field/field_e2_fuzz.cpp	667	global	B	FieldE2_BiasA_addr	0x9046cd	-	exact	FieldE2_BiasA	unsigned char	1
 site	src/game/field/field_e2_fuzz.cpp	668	global	B	FieldE2_BiasB_addr	0x9046ce	-	exact	FieldE2_BiasB	unsigned char	1
 site	src/game/field/field_e2_fuzz.cpp	669	global	B	AreaW1c_Byte9045FB_addr	0x9045fb	-	exact	AreaW1c_Byte9045FB	unsigned char	1
-site	src/game/field/field_e2_fuzz.cpp	670	global	SetL	Rest4a_ClockA_addr	0x9046b0	-	exact	Rest4a_ClockA	unsigned long	1
+site	src/game/field/field_e2_fuzz.cpp	670	global	SetL	Commu_ClearBuildBattles_addr	0x9046b0	-	exact	Commu_ClearBuildBattles	unsigned long	1
 site	src/game/field/field_e2_fuzz.cpp	674	global	B	Cond_Flags_addr + 0xa0 + (f >> 3)	0x903f90	-	exact	Cond_Flags	unsigned char	1
 site	src/game/field/field_e2_fuzz.cpp	678	global	B	Cond_Flags_addr + 0xa0 + (0xF5 >> 3)	0x90404e	-	inside	Cond_Flags+0xbe	unsigned char	1
 site	src/game/field/field_e2_fuzz.cpp	678	global	B	Cond_Flags_addr + 0xa0 + (0xF5 >> 3)	0x90404e	-	inside	Cond_Flags+0xbe	unsigned char	1
@@ -17054,7 +17054,7 @@ site	src/game/field/rest_2f_fuzz.cpp	435	global	B	ShopStates_Clear0A_addr	0x929f
 site	src/game/field/rest_2f_fuzz.cpp	435	global	B	ShopStates_Clear0A_addr	0x929f0a	-	exact	ShopStates_Clear0A	signed char	1
 site	src/game/field/rest_2f_fuzz.cpp	436	global	B	FieldS_PickRow_addr	0x929f0d	-	exact	FieldS_PickRow	signed char	1
 site	src/game/field/rest_2f_fuzz.cpp	436	global	B	FieldS_PickRow_addr	0x929f0d	-	exact	FieldS_PickRow	signed char	1
-site	src/game/field/rest_2f_fuzz.cpp	437	global	B	ScenaSc6_Load10_addr	0x929f10	-	exact	ScenaSc6_Load10	unsigned char	1
+site	src/game/field/rest_2f_fuzz.cpp	437	global	B	FieldMenu_DirectTactics_addr	0x929f10	-	exact	FieldMenu_DirectTactics	unsigned char	1
 site	src/game/field/rest_2f_fuzz.cpp	440	global	B	Rest2f_TopChoice_addr	0x6bdfcb	-	exact	Rest2f_TopChoice	unsigned char	1
 site	src/game/field/rest_2f_fuzz.cpp	441	global	B	kReserve	0x6bdfd4	-	none	-	-	1
 site	src/game/field/rest_2f_fuzz.cpp	442	global	B	Rest2f_Refused_addr	0x6bdfd7	-	exact	Rest2f_Refused	unsigned char	1
@@ -22650,9 +22650,9 @@ site	src/game/menu/item_trade.cpp	1213	record	Long	window_task::At(Area_StateRec
 site	src/game/menu/item_use.cpp	31	global	At	CharacterRecords_addr + i * at::kCharStride	0x903a70	-	exact	CharacterRecords	records::CharRecord	0
 site	src/game/menu/item_use.cpp	31	global	At	at::kWorkRecords	0x802dc0	-	exact	Text_CurrentName	-	0
 site	src/game/menu/item_use.cpp	229	global	At	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
-site	src/game/menu/item_use.cpp	235	global	At	AreaW2d_ReturnPoint_addr	0x904148	-	exact	AreaW2d_ReturnPoint	unsigned long	0
+site	src/game/menu/item_use.cpp	235	global	At	ReturnPoint_X_addr	0x904148	-	exact	ReturnPoint_X	unsigned long	0
 site	src/game/menu/item_use.cpp	235	global	At	ObjTrio_addr + 0x34	0x802d74	-	inside	ObjTrio+0x34	records::PartyMember	0
-site	src/game/menu/item_use.cpp	236	global	At	AreaW2d_ReturnPoint_addr + 8	0x904150	-	exact	AreaW4d_ReturnArea	unsigned short	0
+site	src/game/menu/item_use.cpp	236	global	At	ReturnPoint_X_addr + 8	0x904150	-	exact	ReturnPoint_Area	unsigned short	0
 site	src/game/menu/item_use.cpp	253	global	At	at::kItemFlags	0x656b38	-	none	-	-	0
 site	src/game/menu/item_use_fuzz.cpp	68	global	At	CharacterRecords_addr + i * at::kCharStride	0x903a70	-	exact	CharacterRecords	records::CharRecord	1
 site	src/game/menu/item_use_fuzz.cpp	68	global	At	at::kWorkRecords	0x802dc0	-	exact	Text_CurrentName	-	1
@@ -23075,7 +23075,7 @@ site	src/game/menu/menu_lists_fuzz.cpp	112	record	SetWord	Cur() + 0x10	-	via=Cur
 site	src/game/menu/menu_lists_fuzz.cpp	113	global	B	BattleE1_Mode_addr	0x929f00	-	exact	BattleE1_Mode	unsigned char	1
 site	src/game/menu/menu_lists_fuzz.cpp	114	global	B	FieldS_State_addr	0x929f01	-	exact	FieldS_State	unsigned char	1
 site	src/game/menu/menu_lists_fuzz.cpp	115	global	B	MenuLists_Cursor_addr	0x929f05	-	exact	MenuLists_Cursor	signed char	1
-site	src/game/menu/menu_lists_fuzz.cpp	116	global	B	AreaW3c_CampFlag_addr	0x904152	-	exact	AreaW3c_CampFlag	unsigned char	1
+site	src/game/menu/menu_lists_fuzz.cpp	116	global	B	ReturnPoint_Away_addr	0x904152	-	exact	ReturnPoint_Away	unsigned char	1
 site	src/game/menu/menu_lists_fuzz.cpp	117	global	At	Input_Pressed_addr	0x7e1bec	-	exact	Input_Pressed	unsigned short	1
 site	src/game/menu/menu_lists_fuzz.cpp	119	global	At	Cond_Flags_addr + 0xd2	0x904062	-	inside	Cond_Flags+0xd2	unsigned char	1
 site	src/game/menu/menu_lists_fuzz.cpp	120	global	B	Field_MemberCount_addr	0x929ec0	-	exact	Field_MemberCount	unsigned char	1
@@ -23097,9 +23097,9 @@ site	src/game/menu/menu_lists_fuzz.cpp	151	global	At	Game_Step_addr	0x66c7ea	-	e
 site	src/game/menu/menu_lists_fuzz.cpp	152	global	B	FieldS_State_addr	0x929f01	-	exact	FieldS_State	unsigned char	1
 site	src/game/menu/menu_lists_fuzz.cpp	161	global	B	MenuLists_Cursor_addr	0x929f05	-	exact	MenuLists_Cursor	signed char	1
 site	src/game/menu/menu_lists_fuzz.cpp	165	global	B	Field_MemberCount_addr	0x929ec0	-	exact	Field_MemberCount	unsigned char	1
-site	src/game/menu/menu_lists_fuzz.cpp	178	global	B	AreaW3c_CampFlag_addr	0x904152	-	exact	AreaW3c_CampFlag	unsigned char	1
-site	src/game/menu/menu_lists_fuzz.cpp	179	global	B	AreaW3c_CampFlag_addr	0x904152	-	exact	AreaW3c_CampFlag	unsigned char	1
-site	src/game/menu/menu_lists_fuzz.cpp	179	global	B	AreaW3c_CampFlag_addr	0x904152	-	exact	AreaW3c_CampFlag	unsigned char	1
+site	src/game/menu/menu_lists_fuzz.cpp	178	global	B	ReturnPoint_Away_addr	0x904152	-	exact	ReturnPoint_Away	unsigned char	1
+site	src/game/menu/menu_lists_fuzz.cpp	179	global	B	ReturnPoint_Away_addr	0x904152	-	exact	ReturnPoint_Away	unsigned char	1
+site	src/game/menu/menu_lists_fuzz.cpp	179	global	B	ReturnPoint_Away_addr	0x904152	-	exact	ReturnPoint_Away	unsigned char	1
 site	src/game/menu/menu_lists_fuzz.cpp	190	global	At	Input_Pressed_addr	0x7e1bec	-	exact	Input_Pressed	unsigned short	1
 site	src/game/menu/menu_lists_fuzz.cpp	190	global	At	Input_Pressed_addr	0x7e1bec	-	exact	Input_Pressed	unsigned short	1
 site	src/game/menu/menu_lists_fuzz.cpp	196	global	B	MenuLists_Cursor_addr	0x929f05	-	exact	MenuLists_Cursor	signed char	1
@@ -23111,13 +23111,13 @@ site	src/game/menu/menu_lists_fuzz.cpp	457	global	B	BattleE1_Mode_addr	0x929f00	
 site	src/game/menu/menu_lists_fuzz.cpp	458	global	B	FieldS_State_addr	0x929f01	-	exact	FieldS_State	unsigned char	1
 site	src/game/menu/menu_lists_fuzz.cpp	475	global	B	BattleE1_Mode_addr	0x929f00	-	exact	BattleE1_Mode	unsigned char	1
 site	src/game/menu/menu_lists_fuzz.cpp	478	global	B	Field_MemberCount_addr	0x929ec0	-	exact	Field_MemberCount	unsigned char	1
-site	src/game/menu/menu_lists_fuzz.cpp	479	global	B	ScenaSc6_Load10_addr	0x929f10	-	exact	ScenaSc6_Load10	unsigned char	1
+site	src/game/menu/menu_lists_fuzz.cpp	479	global	B	FieldMenu_DirectTactics_addr	0x929f10	-	exact	FieldMenu_DirectTactics	unsigned char	1
 site	src/game/menu/menu_lists_fuzz.cpp	481	global	At	CharacterRecords_addr + 0x10 + i * at::kCharRecordSize	0x903a70	-	exact	CharacterRecords	records::CharRecord	1
 site	src/game/menu/menu_lists_fuzz.cpp	482	record	Word	r + 0x10	-	stride=0xa4	-	-	-	1
 site	src/game/menu/menu_lists_fuzz.cpp	482	record	SetWord	r + 8	-	stride=0xa4	-	-	-	1
 site	src/game/menu/menu_lists_fuzz.cpp	486	global	B	FieldS_State_addr	0x929f01	-	exact	FieldS_State	unsigned char	1
 site	src/game/menu/menu_lists_fuzz.cpp	490	global	B	MenuLists_Cursor_addr	0x929f05	-	exact	MenuLists_Cursor	signed char	1
-site	src/game/menu/menu_lists_fuzz.cpp	491	global	B	AreaW3c_CampFlag_addr	0x904152	-	exact	AreaW3c_CampFlag	unsigned char	1
+site	src/game/menu/menu_lists_fuzz.cpp	491	global	B	ReturnPoint_Away_addr	0x904152	-	exact	ReturnPoint_Away	unsigned char	1
 site	src/game/menu/menu_lists_fuzz.cpp	492	global	B	Field_InputFlags_addr	0x905ba2	-	exact	Field_InputFlags	unsigned char	1
 site	src/game/menu/menu_lists_fuzz.cpp	493	global	At	Game_AreaNumber_addr	0x904efc	-	exact	Game_AreaNumber	unsigned short	1
 site	src/game/menu/menu_lists_fuzz.cpp	495	global	At	Field_CancelButtons_addr	0x903590	-	exact	Field_CancelButtons	unsigned short	1
@@ -23288,7 +23288,7 @@ site	src/game/menu/window_kinds_fuzz.cpp	448	record	Word	rin + 6	-	stride=0x24	-
 site	src/game/menu/window_task.cpp	81	global	-	at::kMusicSets	0x669a48	-	none	-	-	0
 site	src/game/menu/window_task_fuzz.cpp	77	global	-	window_task::at::kRecordsEnd	0x803478	-	none	-	-	1
 site	src/game/menu/window_task_fuzz.cpp	104	global	At	BattleWinStates_Current_addr	0x905b84	-	exact	BattleWinStates_Current	unsigned long	1
-site	src/game/menu/window_task_fuzz.cpp	122	global	At	AreaW1f_MusicCurrent_addr	0x904cd0	-	exact	AreaW1f_MusicCurrent	unsigned char	1
+site	src/game/menu/window_task_fuzz.cpp	122	global	At	Area_MusicTrack_addr	0x904cd0	-	exact	Area_MusicTrack	unsigned char	1
 site	src/game/menu/window_task_fuzz.cpp	419	global	-	window_task::at::kPendingX_addr	0x903860	-	inside	SharedScratch+0x10	records::SharedScratch	1
 site	src/game/menu/window_task_fuzz.cpp	473	global	-	window_task::at::kRecordsEnd	0x803478	-	none	-	-	1
 site	src/game/menu/window_task_fuzz.cpp	481	global	At	BattleWinStates_Current_addr	0x905b84	-	exact	BattleWinStates_Current	unsigned long	1
@@ -23297,8 +23297,8 @@ site	src/game/menu/window_task_fuzz.cpp	495	global	At	Area_StateRecords_addr + a
 site	src/game/menu/window_task_fuzz.cpp	502	global	At	window_task::at::kMusicSets	0x669a48	-	none	-	-	1
 site	src/game/menu/window_task_fuzz.cpp	503	global	At	window_task::at::kMusicSets	0x669a48	-	none	-	-	1
 site	src/game/menu/window_task_fuzz.cpp	513	global	At	BattleWinStates_Current_addr	0x905b84	-	exact	BattleWinStates_Current	unsigned long	1
-site	src/game/menu/window_task_fuzz.cpp	527	global	At	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
-site	src/game/menu/window_task_fuzz.cpp	528	global	At	AreaW0b_Place_addr	0x937f82	-	exact	AreaW0b_Place	unsigned short	1
+site	src/game/menu/window_task_fuzz.cpp	527	global	At	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
+site	src/game/menu/window_task_fuzz.cpp	528	global	At	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/menu/window_task_fuzz.cpp	547	global	At	Msgbox_Placement_addr	0x7dee6e	-	exact	Msgbox_Placement	unsigned char	1
 site	src/game/menu/window_task_fuzz.cpp	551	global	At	Msgbox_Placement_addr	0x7dee6e	-	exact	Msgbox_Placement	unsigned char	1
 site	src/game/menu/window_task_fuzz.cpp	557	record	SetWord	r + 0x14	-	-	-	-	-	1
@@ -23330,7 +23330,7 @@ site	src/game/minigame/rest_2b_fuzz.cpp	372	global	B	FieldS_State_addr	0x929f01	
 site	src/game/minigame/rest_2b_fuzz.cpp	373	global	B	FieldS_Step_addr	0x929f02	-	exact	FieldS_Step	unsigned char	1
 site	src/game/minigame/rest_2b_fuzz.cpp	376	global	B	Rest2b_ModelBState_addr	0x939961	-	exact	Rest2b_ModelBState	unsigned char	1
 site	src/game/minigame/rest_2b_fuzz.cpp	377	global	B	Rest2b_ModelAState_addr	0x9398e1	-	exact	Rest2b_ModelAState	unsigned char	1
-site	src/game/minigame/rest_2b_fuzz.cpp	378	global	B	Rest2c_FigureDone_addr	0x9398e6	-	exact	Rest2c_FigureDone	unsigned char	1
+site	src/game/minigame/rest_2b_fuzz.cpp	378	global	B	Shisu_ModelADone_addr	0x9398e6	-	exact	Shisu_ModelADone	unsigned char	1
 site	src/game/minigame/rest_2b_fuzz.cpp	379	global	B	Rest2b_ModelBDone_addr	0x939966	-	exact	Rest2b_ModelBDone	unsigned char	1
 site	src/game/minigame/rest_2b_fuzz.cpp	381	global	B	Rest2b_Owned_addr + i	0x9399e0	-	exact	Rest2b_Owned	unsigned char	1
 site	src/game/minigame/rest_2b_fuzz.cpp	382	global	B	Rest2b_Given_addr	0x9399e4	-	exact	Rest2b_Given	unsigned char	1
@@ -23338,7 +23338,7 @@ site	src/game/minigame/rest_2b_fuzz.cpp	384	global	B	Rest2b_Given_addr + i	0x939
 site	src/game/minigame/rest_2b_fuzz.cpp	385	global	B	Rest2b_Rounds_addr	0x9399e8	-	exact	Rest2b_Rounds	unsigned char	1
 site	src/game/minigame/rest_2b_fuzz.cpp	386	global	B	Rest2b_Side_addr	0x9399e9	-	exact	Rest2b_Side	unsigned char	1
 site	src/game/minigame/rest_2b_fuzz.cpp	387	global	B	Rest2b_Cursor_addr	0x9399ea	-	exact	Rest2b_Cursor	unsigned char	1
-site	src/game/minigame/rest_2b_fuzz.cpp	388	global	B	Rest2c_FigureScaleIndex_addr	0x9399eb	-	exact	Rest2c_FigureScaleIndex	unsigned char	1
+site	src/game/minigame/rest_2b_fuzz.cpp	388	global	B	Shisu_ModelAScaleIndex_addr	0x9399eb	-	exact	Shisu_ModelAScaleIndex	unsigned char	1
 site	src/game/minigame/rest_2b_fuzz.cpp	389	global	B	Rest2b_SavedScaleIndex_addr	0x904101	-	exact	Rest2b_SavedScaleIndex	unsigned char	1
 site	src/game/minigame/rest_2b_fuzz.cpp	392	global	B	Rest2b_Given_addr + 2	0x9399e6	-	inside	Rest2b_Given+0x2	unsigned char	1
 site	src/game/minigame/rest_2b_fuzz.cpp	393	global	B	Rest2b_ModelBRgb_addr	0x9399bd	-	exact	Rest2b_ModelBRgb	unsigned char	1
@@ -23395,18 +23395,18 @@ site	src/game/minigame/shisu.cpp	719	global	SetL	kModelA	0x9398e0	-	none	-	-	0
 site	src/game/minigame/shisu.cpp	763	global	At	kModelB	0x939960	-	none	-	-	0
 site	src/game/minigame/shisu.cpp	827	global	At	kOffsetX	0x5c4278	-	exact	Rest2b_ModelOffsetX	float	0
 site	src/game/minigame/shisu.cpp	828	global	At	kOffsetY	0x5c4274	-	exact	Rest2b_ModelOffsetY	float	0
-site	src/game/minigame/shisu.cpp	918	global	BRest2c	rest_2c::at::kFigureRgb	0x93993d	-	exact	Rest2c_FigureRgb	unsigned char	0
-site	src/game/minigame/shisu.cpp	918	global	BRest2c	rest_2c::at::kFigureRgb	0x93993d	-	exact	Rest2c_FigureRgb	unsigned char	0
+site	src/game/minigame/shisu.cpp	918	global	BRest2c	rest_2c::at::kFigureRgb	0x93993d	-	exact	Shisu_ModelARgb	unsigned char	0
+site	src/game/minigame/shisu.cpp	918	global	BRest2c	rest_2c::at::kFigureRgb	0x93993d	-	exact	Shisu_ModelARgb	unsigned char	0
 site	src/game/minigame/shisu.cpp	919	global	LRest2c	rest_2c::at::kScaleTable	0x663d7c	-	exact	Shisu_ModelScales	unsigned long	0
-site	src/game/minigame/shisu.cpp	924	global	BRest2c	rest_2c::at::kFigureRgb	0x93993d	-	exact	Rest2c_FigureRgb	unsigned char	0
-site	src/game/minigame/shisu.cpp	924	global	BRest2c	rest_2c::at::kFigureRgb	0x93993d	-	exact	Rest2c_FigureRgb	unsigned char	0
-site	src/game/minigame/shisu.cpp	925	global	BRest2c	rest_2c::at::kFigureRgb	0x93993d	-	exact	Rest2c_FigureRgb	unsigned char	0
-site	src/game/minigame/shisu.cpp	927	global	BRest2c	rest_2c::at::kFigureRgb	0x93993d	-	exact	Rest2c_FigureRgb	unsigned char	0
-site	src/game/minigame/shisu.cpp	927	global	BRest2c	rest_2c::at::kFigureRgb	0x93993d	-	exact	Rest2c_FigureRgb	unsigned char	0
-site	src/game/minigame/shisu.cpp	927	global	BRest2c	rest_2c::at::kFigureRgb	0x93993d	-	exact	Rest2c_FigureRgb	unsigned char	0
+site	src/game/minigame/shisu.cpp	924	global	BRest2c	rest_2c::at::kFigureRgb	0x93993d	-	exact	Shisu_ModelARgb	unsigned char	0
+site	src/game/minigame/shisu.cpp	924	global	BRest2c	rest_2c::at::kFigureRgb	0x93993d	-	exact	Shisu_ModelARgb	unsigned char	0
+site	src/game/minigame/shisu.cpp	925	global	BRest2c	rest_2c::at::kFigureRgb	0x93993d	-	exact	Shisu_ModelARgb	unsigned char	0
+site	src/game/minigame/shisu.cpp	927	global	BRest2c	rest_2c::at::kFigureRgb	0x93993d	-	exact	Shisu_ModelARgb	unsigned char	0
+site	src/game/minigame/shisu.cpp	927	global	BRest2c	rest_2c::at::kFigureRgb	0x93993d	-	exact	Shisu_ModelARgb	unsigned char	0
+site	src/game/minigame/shisu.cpp	927	global	BRest2c	rest_2c::at::kFigureRgb	0x93993d	-	exact	Shisu_ModelARgb	unsigned char	0
 site	src/game/minigame/shisu.cpp	929	global	At	rest_2c::at::kFigure	0x9398e0	-	none	-	-	0
-site	src/game/minigame/shisu.cpp	931	global	BRest2c	rest_2c::at::kFigureRgb	0x93993d	-	exact	Rest2c_FigureRgb	unsigned char	0
-site	src/game/minigame/shisu.cpp	932	global	BRest2c	rest_2c::at::kFigureRgb	0x93993d	-	exact	Rest2c_FigureRgb	unsigned char	0
+site	src/game/minigame/shisu.cpp	931	global	BRest2c	rest_2c::at::kFigureRgb	0x93993d	-	exact	Shisu_ModelARgb	unsigned char	0
+site	src/game/minigame/shisu.cpp	932	global	BRest2c	rest_2c::at::kFigureRgb	0x93993d	-	exact	Shisu_ModelARgb	unsigned char	0
 site	src/game/move_script_bytes.h	44	global	At	SharedScratch_addr	0x903850	-	exact	SharedScratch	records::SharedScratch	0
 site	src/game/platform/battle_draw_fuzz.cpp	196	global	At	Config_WindowColour_addr	0x903a5a	-	exact	Config_WindowColour	signed char	1
 site	src/game/platform/battle_draw_fuzz.cpp	197	global	At	BattleActorCopies_ItemActor_addr	0x929f06	-	exact	BattleActorCopies_ItemActor	signed char	1
@@ -24303,7 +24303,7 @@ site	src/game/scenario/field_modes_fuzz.cpp	257	global	At	Scenario_CallATables_a
 site	src/game/scenario/field_modes_fuzz.cpp	259	global	At	kTailTable	0x662cd0	-	none	-	-	1
 site	src/game/scenario/field_modes_fuzz.cpp	261	global	At	Field_ModeTailKinds_addr + 4 * j	0x662ce8	-	exact	Field_ModeTailKinds	unsigned long	1
 site	src/game/scenario/field_modes_fuzz.cpp	263	global	At	kStateTable	0x6619fc	-	none	-	-	1
-site	src/game/scenario/field_modes_fuzz.cpp	330	global	At	SaveMenu_NewGameByte_addr	0x9039f2	-	exact	SaveMenu_NewGameByte	signed char	1
+site	src/game/scenario/field_modes_fuzz.cpp	330	global	At	Field_TailPhase_addr	0x9039f2	-	exact	Field_TailPhase	signed char	1
 site	src/game/scenario/field_modes_fuzz.cpp	331	global	At	AreaW0a_TailKind_addr	0x9039f3	-	exact	AreaW0a_TailKind	signed char	1
 site	src/game/scenario/field_modes_fuzz.cpp	332	global	At	MoveScript_PartyRecords_addr + 0x62	0x8034e2	-	inside	MoveScript_PartyRecords+0x62	unsigned char	1
 site	src/game/scenario/field_modes_fuzz.cpp	340	global	At	Music_Track_addr	0x904131	-	exact	Music_Track	unsigned char	1
@@ -25483,12 +25483,12 @@ site	src/game/scenario/scena_sc13_fuzz.cpp	577	global	B	g_chapter == 13 ? Scena1
 site	src/game/scenario/scena_sc13_fuzz.cpp	579	global	B	ObjTrio_addr + 0x89 + m * at::kTrioStride	0x802d40	-	exact	ObjTrio	records::PartyMember	1
 site	src/game/scenario/scena_sc13_fuzz.cpp	581	global	B	ObjTrio_addr + m * at::kTrioStride + 0x137	0x802d40	-	exact	ObjTrio	records::PartyMember	1
 site	src/game/scenario/scena_sc13_fuzz.cpp	582	global	B	ObjTrio_addr + 0x8	0x802d48	-	inside	ObjTrio+0x8	records::PartyMember	1
-site	src/game/scenario/scena_sc13_fuzz.cpp	583	global	SetW	AreaW2c_LastArea_addr	0x802290	-	exact	AreaW2c_LastArea	unsigned short	1
+site	src/game/scenario/scena_sc13_fuzz.cpp	583	global	SetW	Area_Previous_addr	0x802290	-	exact	Area_Previous	unsigned short	1
 site	src/game/scenario/scena_sc13_fuzz.cpp	584	global	SetW	Input_Held_addr	0x7e1be8	-	exact	Input_Held	unsigned short	1
 site	src/game/scenario/scena_sc13_fuzz.cpp	585	global	B	Input_Pressed_addr	0x7e1bec	-	exact	Input_Pressed	unsigned short	1
 site	src/game/scenario/scena_sc13_fuzz.cpp	585	global	B	Input_Pressed_addr	0x7e1bec	-	exact	Input_Pressed	unsigned short	1
 site	src/game/scenario/scena_sc13_fuzz.cpp	587	global	SetD	Sprite_ObjectsExtra_addr + 0x110	0x802110	-	inside	Sprite_ObjectsExtra+0x110	records::SpriteObject	1
-site	src/game/scenario/scena_sc13_fuzz.cpp	588	global	B	Field_Kind2X_addr + 4	0x905e68	-	exact	AreaW1a_EntryZone	unsigned char	1
+site	src/game/scenario/scena_sc13_fuzz.cpp	588	global	B	Field_Kind2X_addr + 4	0x905e68	-	exact	Area_PreviousZone	unsigned char	1
 site	src/game/scenario/scena_sc13_fuzz.cpp	589	global	SetD	MapView_FocusX_addr	0x929f14	-	exact	MapView_FocusX	long	1
 site	src/game/scenario/scena_sc13_fuzz.cpp	590	global	B	Effect_Objects_addr	0x7e11e0	-	exact	Effect_Objects	records::EffectObject	1
 site	src/game/scenario/scena_sc13_fuzz.cpp	595	global	B	ObjTrio_addr + 0x89	0x802dc9	-	inside	ObjTrio+0x89	records::PartyMember	1
@@ -25514,7 +25514,7 @@ site	src/game/scenario/scena_sc13_fuzz.cpp	672	global	B	ObjTrio_addr + 0x8	0x802
 site	src/game/scenario/scena_sc13_fuzz.cpp	673	global	B	Field_ScriptFlags_addr	0x9039a2	-	exact	Field_ScriptFlags	unsigned short	1
 site	src/game/scenario/scena_sc13_fuzz.cpp	673	global	B	Field_ScriptFlags_addr	0x9039a2	-	exact	Field_ScriptFlags	unsigned short	1
 site	src/game/scenario/scena_sc13_fuzz.cpp	674	global	B	Field_MemberCount_addr	0x929ec0	-	exact	Field_MemberCount	unsigned char	1
-site	src/game/scenario/scena_sc13_fuzz.cpp	675	global	SetW	AreaW2c_LastArea_addr	0x802290	-	exact	AreaW2c_LastArea	unsigned short	1
+site	src/game/scenario/scena_sc13_fuzz.cpp	675	global	SetW	Area_Previous_addr	0x802290	-	exact	Area_Previous	unsigned short	1
 site	src/game/scenario/scena_sc13_fuzz.cpp	676	global	SetW	at::kSlotWord_addr	0x903850	-	exact	SharedScratch	records::SharedScratch	1
 site	src/game/scenario/scena_sc13_fuzz.cpp	677	global	B	Field_StatusBits_addr	0x8034e1	-	exact	Field_StatusBits	unsigned char	1
 site	src/game/scenario/scena_sc13_fuzz.cpp	677	global	B	Field_StatusBits_addr	0x8034e1	-	exact	Field_StatusBits	unsigned char	1
@@ -25691,7 +25691,7 @@ site	src/game/scenario/scena_sc3_fuzz.cpp	387	global	Mem	at::kCounter0	0x903848	
 site	src/game/scenario/scena_sc3_fuzz.cpp	388	global	Mem	at::kCounter1	0x903849	-	none	-	-	1
 site	src/game/scenario/scena_sc3_fuzz.cpp	390	global	Mem	Game_AreaNumber_addr	0x904efc	-	exact	Game_AreaNumber	unsigned short	1
 site	src/game/scenario/scena_sc3_fuzz.cpp	391	global	Mem	Cond_ByteFD_addr	0x8034f1	-	exact	Cond_ByteFD	unsigned char	1
-site	src/game/scenario/scena_sc3_fuzz.cpp	392	global	Mem	AreaW1a_EntryZone_addr	0x905e68	-	exact	AreaW1a_EntryZone	unsigned char	1
+site	src/game/scenario/scena_sc3_fuzz.cpp	392	global	Mem	Area_PreviousZone_addr	0x905e68	-	exact	Area_PreviousZone	unsigned char	1
 site	src/game/scenario/scena_sc3_fuzz.cpp	393	global	Mem	Cond_Flags_addr + 0x1a	0x903faa	-	inside	Cond_Flags+0x1a	unsigned char	1
 site	src/game/scenario/scena_sc3_fuzz.cpp	393	global	Mem	Cond_Flags_addr + 0x1a	0x903faa	-	inside	Cond_Flags+0x1a	unsigned char	1
 site	src/game/scenario/scena_sc3_fuzz.cpp	394	global	Mem	ObjTrio_addr + 0x8	0x802d48	-	inside	ObjTrio+0x8	records::PartyMember	1
@@ -25811,7 +25811,7 @@ site	src/game/scenario/scena_sc6_fuzz.cpp	378	global	B	CharacterRecords_addr + 0
 site	src/game/scenario/scena_sc6_fuzz.cpp	379	global	B	CharacterRecords_addr + 0x47c + 0x15	0x903f01	-	exact	BattleE1_GuestEquipB	unsigned char	1
 site	src/game/scenario/scena_sc6_fuzz.cpp	380	global	B	ObjTrio_addr + 8	0x802d48	-	inside	ObjTrio+0x8	records::PartyMember	1
 site	src/game/scenario/scena_sc6_fuzz.cpp	381	global	B	AreaW3c_Load0F_addr	0x929f0f	-	exact	AreaW3c_Load0F	unsigned char	1
-site	src/game/scenario/scena_sc6_fuzz.cpp	382	global	B	ScenaSc6_Load10_addr	0x929f10	-	exact	ScenaSc6_Load10	unsigned char	1
+site	src/game/scenario/scena_sc6_fuzz.cpp	382	global	B	FieldMenu_DirectTactics_addr	0x929f10	-	exact	FieldMenu_DirectTactics	unsigned char	1
 site	src/game/scenario/scena_sc6_fuzz.cpp	383	global	SetW	MoveScript_PartyRecords_addr + 0x66	0x8034e6	-	inside	MoveScript_PartyRecords+0x66	unsigned char	1
 site	src/game/scenario/scena_sc6_fuzz.cpp	385	global	B	MoveScript_PartyRecords_addr + 0x62	0x8034e2	-	inside	MoveScript_PartyRecords+0x62	unsigned char	1
 site	src/game/scenario/scena_sc6_fuzz.cpp	386	global	B	MoveScript_Var7_addr	0x8034e4	-	exact	MoveScript_Var7	signed char	1
@@ -26110,7 +26110,7 @@ site	src/game/shop/field_s_fuzz.cpp	251	global	B	Cond_Flags_addr + 0xd2 + v % 6	
 site	src/game/shop/field_s_fuzz.cpp	252	global	SetL	Party_Zenny_addr	0x904058	-	exact	Party_Zenny	unsigned long	1
 site	src/game/shop/field_s_fuzz.cpp	252	global	L	Party_Zenny_addr	0x904058	-	exact	Party_Zenny	unsigned long	1
 site	src/game/shop/field_s_fuzz.cpp	255	global	B	CharacterRecords_addr + (v % 8) * at::kRecordStride + kOffse	0x903a70	-	exact	CharacterRecords	records::CharRecord	1
-site	src/game/shop/field_s_fuzz.cpp	258	global	B	AreaW3c_CampFlag_addr	0x904152	-	exact	AreaW3c_CampFlag	unsigned char	1
+site	src/game/shop/field_s_fuzz.cpp	258	global	B	ReturnPoint_Away_addr	0x904152	-	exact	ReturnPoint_Away	unsigned char	1
 site	src/game/shop/field_s_fuzz.cpp	286	global	Mem	Cond_Flags_addr + 0xd2 + (a[0] & 0xFF) * 3	0x903f90	-	exact	Cond_Flags	unsigned char	1
 site	src/game/shop/field_s_fuzz.cpp	402	global	-	at::kEquipBytes	0x939880	-	none	-	-	1
 site	src/game/shop/field_s_fuzz.cpp	430	global	SetW	Field_ConfirmButtons_addr	0x90358e	-	exact	Field_ConfirmButtons	unsigned short	1
@@ -26160,7 +26160,7 @@ site	src/game/shop/field_s_fuzz.cpp	493	raw	SetW	0x803368	0x803368	-	inside	Wind
 site	src/game/shop/field_s_fuzz.cpp	495	global	B	at::kSharedList	0x904574	-	none	-	-	1
 site	src/game/shop/field_s_fuzz.cpp	501	global	L	Area_Descriptors_addr + 4 * area	0x667590	-	exact	Area_Descriptors	unsigned char *	1
 site	src/game/shop/field_s_fuzz.cpp	502	global	L	Area_Descriptors_addr + 4 * area	0x667590	-	exact	Area_Descriptors	unsigned char *	1
-site	src/game/shop/field_s_fuzz.cpp	512	global	B	AreaW3c_CampFlag_addr	0x904152	-	exact	AreaW3c_CampFlag	unsigned char	1
+site	src/game/shop/field_s_fuzz.cpp	512	global	B	ReturnPoint_Away_addr	0x904152	-	exact	ReturnPoint_Away	unsigned char	1
 site	src/game/shop/field_s_fuzz.cpp	514	global	SetW	Transition_Busy_addr	0x66c810	-	exact	Transition_Busy	unsigned short	1
 site	src/game/shop/field_s_fuzz.cpp	517	global	B	Cond_ByteFA_addr	0x8034e0	-	exact	Cond_ByteFA	signed char	1
 site	src/game/shop/field_s_fuzz.cpp	518	global	SetPointer	Chapter_FlagRow_addr	0x929ed0	-	exact	Chapter_FlagRow	unsigned long	1
@@ -26297,9 +26297,9 @@ site	src/game/shop/rest_2c_fuzz.cpp	212	global	B	Rest2c_TalkSlide_addr	0x9398d3	
 site	src/game/shop/rest_2c_fuzz.cpp	213	global	B	Field_MemberCount_addr	0x929ec0	-	exact	Field_MemberCount	unsigned char	1
 site	src/game/shop/rest_2c_fuzz.cpp	214	global	B	ObjTrio_addr + 0x148 + (v % 3) * at::kObjStride	0x802d40	-	exact	ObjTrio	records::PartyMember	1
 site	src/game/shop/rest_2c_fuzz.cpp	215	global	B	Field_Request_addr	0x66c7d8	-	exact	Field_Request	unsigned char	1
-site	src/game/shop/rest_2c_fuzz.cpp	216	global	B	Rest2c_FigureRgb_addr + v % 3	0x93993d	-	exact	Rest2c_FigureRgb	unsigned char	1
+site	src/game/shop/rest_2c_fuzz.cpp	216	global	B	Shisu_ModelARgb_addr + v % 3	0x93993d	-	exact	Shisu_ModelARgb	unsigned char	1
 site	src/game/shop/rest_2c_fuzz.cpp	217	global	B	AreaW0c_TailSub_addr	0x9039f5	-	exact	AreaW0c_TailSub	unsigned char	1
-site	src/game/shop/rest_2c_fuzz.cpp	219	global	SetL	Rest2c_FigureY_addr	0x93991c	-	exact	Rest2c_FigureY	unsigned long	1
+site	src/game/shop/rest_2c_fuzz.cpp	219	global	SetL	Shisu_ModelAY_addr	0x93991c	-	exact	Shisu_ModelAY	unsigned long	1
 site	src/game/shop/rest_2c_fuzz.cpp	231	global	Mem	at::kFigure	0x9398e0	-	none	-	-	1
 site	src/game/shop/rest_2c_fuzz.cpp	330	global	-	at::kBlock	0x9039e0	-	none	-	-	1
 site	src/game/shop/rest_2c_fuzz.cpp	335	global	-	at::kSummaries	0x905bc0	-	none	-	-	1
@@ -26323,12 +26323,12 @@ site	src/game/shop/rest_2c_fuzz.cpp	384	global	B	ObjTrio_addr + 0x148 + i * at::
 site	src/game/shop/rest_2c_fuzz.cpp	385	global	B	CharacterRecords_addr + 0x1F + record * at::kRecordStride	0x903a70	-	exact	CharacterRecords	records::CharRecord	1
 site	src/game/shop/rest_2c_fuzz.cpp	389	global	B	at::kIntroFlags	0x904657	-	none	-	-	1
 site	src/game/shop/rest_2c_fuzz.cpp	394	global	B	Rest2c_FigureFade_addr	0x9399e7	-	exact	Rest2c_FigureFade	unsigned char	1
-site	src/game/shop/rest_2c_fuzz.cpp	397	global	B	Rest2c_FigureRgb_addr + i	0x93993d	-	exact	Rest2c_FigureRgb	unsigned char	1
-site	src/game/shop/rest_2c_fuzz.cpp	398	global	B	Rest2c_FigureScaleIndex_addr	0x9399eb	-	exact	Rest2c_FigureScaleIndex	unsigned char	1
-site	src/game/shop/rest_2c_fuzz.cpp	399	global	SetL	Rest2c_FigureAngle_addr	0x93994c	-	exact	Rest2c_FigureAngle	unsigned long	1
-site	src/game/shop/rest_2c_fuzz.cpp	400	global	SetL	Rest2c_FigureLift_addr	0x9399a0	-	exact	Rest2c_FigureLift	unsigned long	1
-site	src/game/shop/rest_2c_fuzz.cpp	404	global	Mem	Rest2c_FigureLift_addr	0x9399a0	-	exact	Rest2c_FigureLift	unsigned long	1
-site	src/game/shop/rest_2c_fuzz.cpp	408	global	SetL	Rest2c_FigureY_addr	0x93991c	-	exact	Rest2c_FigureY	unsigned long	1
+site	src/game/shop/rest_2c_fuzz.cpp	397	global	B	Shisu_ModelARgb_addr + i	0x93993d	-	exact	Shisu_ModelARgb	unsigned char	1
+site	src/game/shop/rest_2c_fuzz.cpp	398	global	B	Shisu_ModelAScaleIndex_addr	0x9399eb	-	exact	Shisu_ModelAScaleIndex	unsigned char	1
+site	src/game/shop/rest_2c_fuzz.cpp	399	global	SetL	Shisu_ModelAAngle_addr	0x93994c	-	exact	Shisu_ModelAAngle	unsigned long	1
+site	src/game/shop/rest_2c_fuzz.cpp	400	global	SetL	Shisu_ModelBScale_addr	0x9399a0	-	exact	Shisu_ModelBScale	unsigned long	1
+site	src/game/shop/rest_2c_fuzz.cpp	404	global	Mem	Shisu_ModelBScale_addr	0x9399a0	-	exact	Shisu_ModelBScale	unsigned long	1
+site	src/game/shop/rest_2c_fuzz.cpp	408	global	SetL	Shisu_ModelAY_addr	0x93991c	-	exact	Shisu_ModelAY	unsigned long	1
 site	src/game/shop/rest_2c_fuzz.cpp	417	record	SetW	rec + 0x18	-	stride=0xa4	-	-	-	1
 site	src/game/shop/rest_2c_fuzz.cpp	419	record	SetW	rec + 0x22	-	stride=0xa4	-	-	-	1
 site	src/game/shop/rest_2c_fuzz.cpp	420	record	SetW	rec + 0x1A	-	stride=0xa4	-	-	-	1
@@ -26517,24 +26517,24 @@ site	src/game/shop/shared_list.cpp	942	global	Text	field_s::at::kItemLabel	0x66a
 site	src/game/shop/shared_list.cpp	946	global	Text	field_s::at::kPiecesF	0x66422c	-	none	-	-	0
 site	src/game/shop/shared_list.cpp	947	global	Text	field_s::at::kPiecesG	0x664238	-	none	-	-	0
 site	src/game/shop/shared_list.cpp	948	global	Text	field_s::at::kPiecesH	0x664244	-	none	-	-	0
-site	src/game/shop/shop_browse.cpp	97	global	BRest2c	rest_2c::at::kTimer	0x929f04	-	none	-	-	0
-site	src/game/shop/shop_browse.cpp	105	global	BRest2c	rest_2c::at::kTimer	0x929f04	-	none	-	-	0
-site	src/game/shop/shop_browse.cpp	106	global	BRest2c	rest_2c::at::kTimer	0x929f04	-	none	-	-	0
-site	src/game/shop/shop_browse.cpp	192	global	BRest2c	rest_2c::at::kTimer	0x929f04	-	none	-	-	0
-site	src/game/shop/shop_browse.cpp	219	global	BRest2c	rest_2c::at::kTimer	0x929f04	-	none	-	-	0
-site	src/game/shop/shop_browse.cpp	235	global	BRest2c	rest_2c::at::kTimer	0x929f04	-	none	-	-	0
-site	src/game/shop/shop_browse.cpp	238	global	BRest2c	rest_2c::at::kTimer	0x929f04	-	none	-	-	0
-site	src/game/shop/shop_browse.cpp	249	global	BRest2c	rest_2c::at::kTimer	0x929f04	-	none	-	-	0
-site	src/game/shop/shop_browse.cpp	256	global	BRest2c	rest_2c::at::kTimer	0x929f04	-	none	-	-	0
-site	src/game/shop/shop_browse.cpp	257	global	BRest2c	rest_2c::at::kTimer	0x929f04	-	none	-	-	0
-site	src/game/shop/shop_browse.cpp	292	raw	SetW	0x803170	0x803170	-	exact	Window0_Arrows	unsigned short	0
-site	src/game/shop/shop_browse.cpp	299	raw	B	0x80318F	0x80318f	-	inside	WindowRecords+0x2f	records::WindowRecord	0
-site	src/game/shop/shop_browse.cpp	300	raw	B	0x80318E	0x80318e	-	exact	Window1_ParamA	unsigned char	0
-site	src/game/shop/shop_browse.cpp	301	raw	B	0x803190	0x803190	-	inside	WindowRecords+0x30	records::WindowRecord	0
-site	src/game/shop/shop_browse.cpp	302	raw	B	0x803191	0x803191	-	exact	Window1_Master	unsigned char	0
-site	src/game/shop/shop_browse.cpp	303	raw	B	0x80318C	0x80318c	-	inside	WindowRecords+0x2c	records::WindowRecord	0
-site	src/game/shop/shop_browse.cpp	316	raw	B	0x803191	0x803191	-	exact	Window1_Master	unsigned char	0
-site	src/game/shop/shop_browse.cpp	316	raw	B	0x8031B2	0x8031b2	-	inside	WindowRecords+0x52	records::WindowRecord	0
+site	src/game/shop/master_list.cpp	97	global	BRest2c	rest_2c::at::kTimer	0x929f04	-	none	-	-	0
+site	src/game/shop/master_list.cpp	105	global	BRest2c	rest_2c::at::kTimer	0x929f04	-	none	-	-	0
+site	src/game/shop/master_list.cpp	106	global	BRest2c	rest_2c::at::kTimer	0x929f04	-	none	-	-	0
+site	src/game/shop/master_list.cpp	192	global	BRest2c	rest_2c::at::kTimer	0x929f04	-	none	-	-	0
+site	src/game/shop/master_list.cpp	219	global	BRest2c	rest_2c::at::kTimer	0x929f04	-	none	-	-	0
+site	src/game/shop/master_list.cpp	235	global	BRest2c	rest_2c::at::kTimer	0x929f04	-	none	-	-	0
+site	src/game/shop/master_list.cpp	238	global	BRest2c	rest_2c::at::kTimer	0x929f04	-	none	-	-	0
+site	src/game/shop/master_list.cpp	249	global	BRest2c	rest_2c::at::kTimer	0x929f04	-	none	-	-	0
+site	src/game/shop/master_list.cpp	256	global	BRest2c	rest_2c::at::kTimer	0x929f04	-	none	-	-	0
+site	src/game/shop/master_list.cpp	257	global	BRest2c	rest_2c::at::kTimer	0x929f04	-	none	-	-	0
+site	src/game/shop/master_list.cpp	292	raw	SetW	0x803170	0x803170	-	exact	Window0_Arrows	unsigned short	0
+site	src/game/shop/master_list.cpp	299	raw	B	0x80318F	0x80318f	-	inside	WindowRecords+0x2f	records::WindowRecord	0
+site	src/game/shop/master_list.cpp	300	raw	B	0x80318E	0x80318e	-	exact	Window1_ParamA	unsigned char	0
+site	src/game/shop/master_list.cpp	301	raw	B	0x803190	0x803190	-	inside	WindowRecords+0x30	records::WindowRecord	0
+site	src/game/shop/master_list.cpp	302	raw	B	0x803191	0x803191	-	exact	Window1_Master	unsigned char	0
+site	src/game/shop/master_list.cpp	303	raw	B	0x80318C	0x80318c	-	inside	WindowRecords+0x2c	records::WindowRecord	0
+site	src/game/shop/master_list.cpp	316	raw	B	0x803191	0x803191	-	exact	Window1_Master	unsigned char	0
+site	src/game/shop/master_list.cpp	316	raw	B	0x8031B2	0x8031b2	-	inside	WindowRecords+0x52	records::WindowRecord	0
 site	src/game/shop/shop_mode.cpp	128	global	BShopStates	shop_states::at::kShopKind	0x929ec2	-	none	-	-	0
 site	src/game/shop/shop_mode.cpp	131	global	PutLong	shop_states::at::kSpriteCurrent	0x937f88	-	exact	Sprite_Current	unsigned char *	0
 site	src/game/shop/shop_mode.cpp	145	global	BShopStates	shop_states::at::kCount	0x929f04	-	none	-	-	0
@@ -26592,7 +26592,7 @@ site	src/game/shop/shop_states2_fuzz.cpp	148	global	PutByte	ShopStates2_Choice_a
 site	src/game/shop/shop_states2_fuzz.cpp	149	raw	PutByte	0x803264	0x803264	-	inside	WindowRecords+0x104	records::WindowRecord	1
 site	src/game/shop/shop_states2_fuzz.cpp	156	global	At	FieldS_State_addr	0x929f01	-	exact	FieldS_State	unsigned char	1
 site	src/game/shop/shop_states2_fuzz.cpp	156	global	At	FieldS_Step_addr	0x929f02	-	exact	FieldS_Step	unsigned char	1
-site	src/game/shop/shop_states2_fuzz.cpp	327	global	-	at::kTablesEnd	0x664190	-	exact	ShopBrowse_States	unsigned long	1
+site	src/game/shop/shop_states2_fuzz.cpp	327	global	-	at::kTablesEnd	0x664190	-	exact	MasterList_States	unsigned long	1
 site	src/game/shop/shop_states2_fuzz.cpp	427	global	-	at::kIdLists	0x656b00	-	exact	Inventory_IdLists	-	1
 site	src/game/shop/shop_states2_fuzz.cpp	478	global	PutLong	ShopStates2_ShopList_addr	0x903844	-	exact	ShopStates2_ShopList	unsigned long	1
 site	src/game/shop/shop_states2_fuzz.cpp	480	global	PutLong	at::kIdLists	0x656b00	-	exact	Inventory_IdLists	-	1
@@ -26692,7 +26692,7 @@ site	src/game/shop/shop_states_fuzz.cpp	508	global	PutWord	Game_AreaNumber_addr	
 site	src/game/shop/shop_states_fuzz.cpp	509	global	B	Field_InputFlags_addr	0x905ba2	-	exact	Field_InputFlags	unsigned char	1
 site	src/game/shop/shop_states_fuzz.cpp	524	global	B	ShopStates_Cancelled_addr	0x6bc882	-	exact	ShopStates_Cancelled	unsigned char	1
 site	src/game/shop/shop_states_fuzz.cpp	529	global	B	at::kMsgFlags	0x7dee44	-	none	-	-	1
-site	src/game/shop/shop_states_fuzz.cpp	535	global	B	ScenaSc1_ShopByteB_addr	0x929ec3	-	exact	ScenaSc1_ShopByteB	unsigned char	1
+site	src/game/shop/shop_states_fuzz.cpp	535	global	B	ShopStates_ShopNumber_addr	0x929ec3	-	exact	ShopStates_ShopNumber	unsigned char	1
 site	src/game/shop/shop_states_fuzz.cpp	536	global	PutLong	Party_Zenny_addr	0x904058	-	exact	Party_Zenny	unsigned long	1
 site	src/game/shop/shop_states_fuzz.cpp	537	global	B	ModeStates_ShopObject_addr	0x929f0c	-	exact	ModeStates_ShopObject	unsigned char	1
 site	src/game/shop/shop_states_fuzz.cpp	545	global	PutWord	Transition_Busy_addr	0x66c810	-	exact	Transition_Busy	unsigned short	1
@@ -28203,7 +28203,7 @@ const	kFreeSprite	0x57cd90	code	1	src/game/scena_sc13_callees.h:139(scena_sc13::
 const	kSpriteFindFree	0x57cd90	code	1	src/game/scena_sc9b_callees.h:123(scena_sc9b::at)	Sprite_FindFree	func	-	-	at
 const	kMenuDispatchB	0x57dff0	code	1	src/game/field_c3_callees.h:31(field_c3::at)	Shisu_ModeDispatch	func	-	-	at
 const	kFigureDraw	0x57eef0	code	1	src/game/rest_2c_callees.h:133(rest_2c::at)	Shisu_DrawModel	func	-	-	at
-const	kModelADraw	0x57f340	code	1	src/game/rest_2b_callees.h:16(rest_2b::at)	MasterFigure_DrawFaded	func	-	-	at
+const	kModelADraw	0x57f340	code	1	src/game/rest_2b_callees.h:16(rest_2b::at)	Shisu_ModelADraw	func	-	-	at
 const	kFrameSite	0x581313	code	1	src/game/field_s_callees.h:25(field_s::at)	-	-	-	-	at
 const	kLoadWait	0x585a00	code	1	src/game/field_e2_callees.h:15(field_e2::at)	MasterTalk_Reset	func	-	-	at
 const	kMemberLabel	0x585be0	code	1	src/game/rest_2d_callees.h:20(rest_2d::at)	MasterPanel_DrawStats	func	-	-	at
@@ -29124,7 +29124,7 @@ const	kPieceRectsAlt	0x663c8c	data	1	src/game/menu_windows_callees.h:62(menu_win
 const	kRowIcons	0x663d60	data	1	src/game/menu_windows_callees.h:69(menu_windows::at)	Item_KindIcons	data	exact	-	at
 const	kSkillIcons	0x663d70	data	1	src/game/battle_window_draw_callees.h:37(battle_window_draw::at)	Skill_KindIcons	data	exact	-	at
 const	kScaleTable	0x663d7c	data	1	src/game/rest_2c_callees.h:124(rest_2c::at)	Shisu_ModelScales	data	exact	unsigned long	at
-const	kFigureStates	0x663e28	data	1	src/game/rest_2c_callees.h:34(rest_2c::at)	MasterFigure_States	data	exact	unsigned long	at
+const	kFigureStates	0x663e28	data	1	src/game/rest_2c_callees.h:34(rest_2c::at)	Shisu_ModelAStates	data	exact	unsigned long	at
 const	kTablesEnd	0x663fb8	data	1	src/game/shop_states_callees.h:79(shop_states::at)	Rest_States	data	exact	unsigned long	at
 const	kPlaceTable	0x663fd8	data	1	src/game/field_s_callees.h:53(field_s::at)	-	-	none	-	at
 const	kPathFormat	0x664068	data	1	src/game/rest_2c_callees.h:63(rest_2c::at)	-	-	none	-	at
@@ -29132,7 +29132,7 @@ const	kSaveName	0x664068	data	1	src/game/save_menu_callees.h:54(save_menu::at)	-
 const	kPickCells	0x664078	data	1	src/game/field_s_callees.h:56(field_s::at)	-	-	none	-	at
 const	kArea85Place	0x6640c8	data	1	src/game/field_s_callees.h:54(field_s::at)	-	-	none	-	at
 const	kFacingSteps	0x6640f8	data	1	src/game/field_s_callees.h:55(field_s::at)	-	-	none	-	at
-const	kTablesEnd	0x664190	data	1	src/game/shop_states2_callees.h:77(shop_states2::at)	ShopBrowse_States	data	exact	unsigned long	at
+const	kTablesEnd	0x664190	data	1	src/game/shop_states2_callees.h:77(shop_states2::at)	MasterList_States	data	exact	unsigned long	at
 const	kFmtCost	0x6641dc	data	1	src/game/field_s_callees.h:86(field_s::at)	-	-	none	-	at
 const	kPiecesA	0x6641e4	data	1	src/game/field_s_callees.h:94(field_s::at)	-	-	none	-	at
 const	kPiecesB	0x6641f0	data	1	src/game/field_s_callees.h:95(field_s::at)	-	-	none	-	at
@@ -29599,7 +29599,7 @@ const	kExtraFlags	0x802080	data	1	src/game/rest_1a_callees.h:64(rest_1a::at)	-	-
 const	kExtra1X	0x8020d8	data	1	src/game/rest_3g_callees.h:30(rest_3g::at)	-	-	inside	records::SpriteObject	at
 const	kExtra1Z	0x8020dc	data	1	src/game/rest_3g_callees.h:31(rest_3g::at)	-	-	inside	records::SpriteObject	at
 const	kExtra1Y	0x8020e0	data	1	src/game/rest_3g_callees.h:32(rest_3g::at)	-	-	inside	records::SpriteObject	at
-const	kLastArea	0x802290	data	3	src/game/area_w2c_callees.h:57(area_w2c::at);src/game/area_w3c_callees.h:56(area_w3c::at);src/game/mode_flow_callees.h:58(mode_flow::at)	AreaW2c_LastArea	data	exact	unsigned short	at
+const	kLastArea	0x802290	data	3	src/game/area_w2c_callees.h:57(area_w2c::at);src/game/area_w3c_callees.h:56(area_w3c::at);src/game/mode_flow_callees.h:58(mode_flow::at)	Area_Previous	data	exact	unsigned short	at
 const	kRowTails	0x8022c4	data	1	src/game/world_map_callees.h:70(world_map)	-	-	inside	unsigned long	module
 const	kLayerTails	0x802b34	data	1	src/game/effect_6c_callees.h:41(effect_6c::at)	-	-	inside	unsigned long	at
 const	kLayerLast	0x802cf4	data	1	src/game/rest_3g_callees.h:87(rest_3g::at)	-	-	inside	unsigned long	at
@@ -30077,9 +30077,9 @@ const	kExtraAccessory	0x904130	data	2	src/game/char_stats_callees.h:44(char_stat
 const	kItemA	0x904130	data	2	src/game/field/fishing_panel.cpp:384((anon));src/game/field/rest_1g_fuzz.cpp:170(rest_1g::(anon))	-	-	none	-	module
 const	kMusicTrack	0x904131	data	2	src/game/area_w3c_callees.h:82(area_w3c::at);src/game/scena_sc13_callees.h:58(scena_sc13::at)	Music_Track	data	exact	unsigned char	at
 const	kKind65Count	0x904134	data	1	src/game/effect_3b_callees.h:42(effect_3b::at)	Game_BattleCount	data	exact	unsigned long	at
-const	kReturnPoint	0x904148	data	5	src/game/area_w2d_callees.h:49(area_w2d::at);src/game/area_w4d_callees.h:40(area_w4d::at);src/game/area_w4f_callees.h:89(area_w4f::at);src/game/event_leader_callees.h:56(event_leader::at);src/game/event_ops_callees.h:51(event_ops::at)	AreaW2d_ReturnPoint	data	exact	unsigned long	at
-const	kCampFlag	0x904152	data	2	src/game/area_w3c_callees.h:64(area_w3c::at);src/game/menu_lists_callees.h:42(menu_lists::at)	AreaW3c_CampFlag	data	exact	unsigned char	at
-const	kSavedCount	0x904152	data	1	src/game/area_w4e_callees.h:68(area_w4e::at)	AreaW3c_CampFlag	data	exact	unsigned char	at
+const	kReturnPoint	0x904148	data	5	src/game/area_w2d_callees.h:49(area_w2d::at);src/game/area_w4d_callees.h:40(area_w4d::at);src/game/area_w4f_callees.h:89(area_w4f::at);src/game/event_leader_callees.h:56(event_leader::at);src/game/event_ops_callees.h:51(event_ops::at)	ReturnPoint_X	data	exact	unsigned long	at
+const	kCampFlag	0x904152	data	2	src/game/area_w3c_callees.h:64(area_w3c::at);src/game/menu_lists_callees.h:42(menu_lists::at)	ReturnPoint_Away	data	exact	unsigned char	at
+const	kSavedCount	0x904152	data	1	src/game/area_w4e_callees.h:68(area_w4e::at)	ReturnPoint_Away	data	exact	unsigned char	at
 const	kConsumableIds	0x904154	data	1	src/game/field/field_ability_2.cpp:437((anon))	-	-	none	-	module
 const	kInvFrom	0x904154	data	1	src/game/platform/battle_draw_fuzz.cpp:63(battle_draw::(anon))	-	-	none	-	module
 const	kItemIds	0x904154	data	1	src/game/field_e1_callees.h:66(field_e1::at)	-	-	none	-	at
@@ -30141,7 +30141,7 @@ const	kEntryNames	0x9048f0	data	2	src/game/community/commu.cpp:60((anon));src/ga
 const	kNames	0x9048f0	data	1	src/game/rest_4b_callees.h:68(rest_4b::at)	-	-	none	-	at
 const	kRecordCopies	0x9048f0	data	1	src/game/rest_4a_callees.h:68(rest_4a::at)	-	-	none	-	at
 const	kSlotNames	0x9048f0	data	1	src/game/rest_4d_callees.h:72(rest_4d::at)	-	-	none	-	at
-const	kSpawnCount	0x904a90	data	1	src/game/rest_4a_callees.h:69(rest_4a::at)	Rest4b_BusyA	data	exact	unsigned char	at
+const	kSpawnCount	0x904a90	data	1	src/game/rest_4a_callees.h:69(rest_4a::at)	Commu_BornCount	data	exact	unsigned char	at
 const	kBattle	0x904aa0	data	4	src/game/area_harness.h:76(area_harness::at);src/game/boss_harness.h:65(boss_harness::at);src/game/magic_harness.h:44(magic_harness::at);src/game/scenario_harness.h:143(scenario_harness::at)	-	-	none	-	at
 const	kBattleBytes	0x904aa0	data	1	src/game/mode_rest_callees.h:70(mode_rest::at)	-	-	none	-	at
 const	kBattleBytes	0x904aa0	data	2	src/game/core/mode_tasks.cpp:32((anon));src/game/core/transition.cpp:339((anon))	-	-	none	-	module
@@ -30311,7 +30311,7 @@ const	kTextBuffer	0x904ba0	data	1	src/game/core/title.cpp:199((anon))	-	-	none	-
 const	kTextScratch	0x904ba0	data	3	src/game/field_e2_callees.h:79(field_e2::at);src/game/field_o_callees.h:49(field_o::at);src/game/rest_4d_callees.h:79(rest_4d::at)	-	-	none	-	at
 const	kEvents	0x904ca0	data	1	src/game/rest_4a_callees.h:74(rest_4a::at)	-	-	none	-	at
 const	kListCPairs	0x904ca0	data	2	src/game/community/rest_4e_fuzz.cpp:200(rest_4e::(anon));src/game/core/title.cpp:177((anon))	-	-	none	-	module
-const	kMusicCurrent	0x904cd0	data	1	src/game/area_w1f_callees.h:57(area_w1f::at)	AreaW1f_MusicCurrent	data	exact	unsigned char	at
+const	kMusicCurrent	0x904cd0	data	1	src/game/area_w1f_callees.h:57(area_w1f::at)	Area_MusicTrack	data	exact	unsigned char	at
 const	kTextRecords	0x904cdf	data	1	src/game/msgbox_callees.h:65(msgbox)	-	-	none	-	module
 const	kFzTextRecords	0x904ce0	data	1	src/game/area/area_w3g_fuzz.cpp:720(area_w3g::(anon))	Text_Records	data	exact	-	module
 const	kText0	0x904ce0	data	2	src/game/battle_actions_callees.h:60(battle_actions::at);src/game/battle_result_callees.h:53(battle_result::at)	Text_Records	data	exact	-	at
@@ -30393,8 +30393,8 @@ const	kKind2XCell	0x905e66	data	1	src/game/effect_6d_callees.h:17(effect_6d::at)
 const	kKind2XHigh	0x905e66	data	4	src/game/effect_6c_callees.h:26(effect_6c::at);src/game/field_c1_callees.h:30(field_c1::at);src/game/mode_flow_callees.h:62(mode_flow::at);src/game/mode_rest_callees.h:62(mode_rest::at)	-	-	inside	long	at
 const	kLeaderCellX	0x905e66	data	11	src/game/area_w0b_callees.h:47(area_w0b::at);src/game/area_w1b_callees.h:108(area_w1b::at);src/game/area_w1e_callees.h:72(area_w1e::at);src/game/area_w2b_callees.h:73(area_w2b::at);src/game/area_w2e_callees.h:137(area_w2e::at);src/game/area_w3a_callees.h:56(area_w3a::at);src/game/area_w3b_callees.h:76(area_w3b::at);src/game/area_w3g_callees.h:102(area_w3g::at);src/game/area_w4a_callees.h:59(area_w4a::at);src/game/effect_6b_callees.h:28(effect_6b::at);src/game/worldmap_area_callees.h:56(worldmap_area::at)	-	-	inside	long	at
 const	kLeaderCellX	0x905e66	data	1	src/game/world_map_callees.h:58(world_map)	-	-	inside	long	module
-const	kEntryZone	0x905e68	data	3	src/game/area_w1a_callees.h:62(area_w1a::at);src/game/area_w3d_callees.h:46(area_w3d::at);src/game/area_w4b_callees.h:48(area_w4b::at)	AreaW1a_EntryZone	data	exact	unsigned char	at
-const	kLastZone	0x905e68	data	2	src/game/area_w3e_callees.h:60(area_w3e::at);src/game/mode_flow_callees.h:59(mode_flow::at)	AreaW1a_EntryZone	data	exact	unsigned char	at
+const	kEntryZone	0x905e68	data	3	src/game/area_w1a_callees.h:62(area_w1a::at);src/game/area_w3d_callees.h:46(area_w3d::at);src/game/area_w4b_callees.h:48(area_w4b::at)	Area_PreviousZone	data	exact	unsigned char	at
+const	kLastZone	0x905e68	data	2	src/game/area_w3e_callees.h:60(area_w3e::at);src/game/mode_flow_callees.h:59(mode_flow::at)	Area_PreviousZone	data	exact	unsigned char	at
 const	kItemFaceB	0x905efe	data	1	src/game/field_misc_callees.h:30(field_misc)	-	-	inside	unsigned char	module
 const	kItemFaceA	0x905f0e	data	1	src/game/field_misc_callees.h:31(field_misc)	-	-	inside	unsigned char	module
 const	kBlockEnd	0x90dde4	data	1	src/game/field/event_objs_fuzz.cpp:398(event_objs::(anon))	-	-	inside	unsigned char	module
@@ -30407,7 +30407,7 @@ const	kFieldEC2	0x929ec2	data	1	src/game/field_e2_callees.h:95(field_e2::at)	-	-
 const	kMemberCount2	0x929ec2	data	1	src/game/scena_sc3_callees.h:66(scena_sc3::at)	-	-	none	-	at
 const	kShopByteC	0x929ec2	data	2	src/game/scena_sc1_callees.h:56(scena_sc1::at);src/game/scena_sc2_callees.h:57(scena_sc2::at)	-	-	none	-	at
 const	kShopKind	0x929ec2	data	1	src/game/shop_states_callees.h:32(shop_states::at)	-	-	none	-	at
-const	kShopNumber	0x929ec3	data	1	src/game/shop_states_callees.h:33(shop_states::at)	ScenaSc1_ShopByteB	data	exact	unsigned char	at
+const	kShopNumber	0x929ec3	data	1	src/game/shop_states_callees.h:33(shop_states::at)	ShopStates_ShopNumber	data	exact	unsigned char	at
 const	kCameraYaw	0x929ec8	data	1	src/game/core/transition.cpp:83((anon))	Camera_Angles	data	exact	short	module
 const	kYaw	0x929ec8	data	1	src/game/core/transition.cpp:322((anon))	Camera_Angles	data	exact	short	module
 const	kFzAngle1	0x929eca	data	1	src/game/area/area_w3g_fuzz.cpp:65(area_w3g::(anon))	-	-	inside	short	module
@@ -30488,8 +30488,8 @@ const	kPixelsEnd	0x92ef80	data	1	src/game/effect/rest_3f_fuzz.cpp:272(rest_3f::(
 const	kSphereQuads	0x92ff84	data	1	src/game/effect_2e_callees.h:69(effect_2e::at)	-	-	none	-	at
 const	kSphereShades	0x930f84	data	1	src/game/effect_2e_callees.h:70(effect_2e::at)	-	-	none	-	at
 const	kParticles	0x931980	data	1	src/game/rest_3f_callees.h:52(rest_3f::at)	-	-	none	-	at
-const	kEventCount	0x937f80	data	1	src/game/rest_4a_callees.h:73(rest_4a::at)	Rest4b_BusyB	data	exact	unsigned char	at
-const	kPlace	0x937f82	data	3	src/game/area_w0c_callees.h:49(area_w0c::at);src/game/area_w3b_callees.h:74(area_w3b::at);src/game/area_w4e_callees.h:77(area_w4e::at)	AreaW0b_Place	data	exact	unsigned short	at
+const	kEventCount	0x937f80	data	1	src/game/rest_4a_callees.h:73(rest_4a::at)	Commu_EventCount	data	exact	unsigned char	at
+const	kPlace	0x937f82	data	3	src/game/area_w0c_callees.h:49(area_w0c::at);src/game/area_w3b_callees.h:74(area_w3b::at);src/game/area_w4e_callees.h:77(area_w4e::at)	AreaEntry_PendingArea	data	exact	unsigned short	at
 const	kSpriteCurrent	0x937f88	data	5	src/game/rest_4b_callees.h:80(rest_4b::at);src/game/save_menu_callees.h:67(save_menu::at);src/game/scena_sc5_callees.h:51(scena_sc5::at);src/game/scena_sc6_callees.h:96(scena_sc6::at);src/game/shop_states_callees.h:49(shop_states::at)	Sprite_Current	data	exact	unsigned char *	at
 const	kClutDirty	0x937f90	data	2	src/game/area_w2e_callees.h:97(area_w2e::at);src/game/area_w3f_callees.h:102(area_w3f::at)	Gfx_ClutStripDirty	data	exact	unsigned char	at
 const	kFrame	0x937f94	data	1	src/game/rest_4b_callees.h:82(rest_4b::at)	Frame_Counter	data	exact	unsigned int	at
@@ -30515,7 +30515,7 @@ const	kPortrait4	0x9398c0	data	1	src/game/field/field_ability_2.cpp:505((anon))	
 const	kState	0x9398cf	data	1	src/game/rest_2d_callees.h:52(rest_2d::at)	AreaW0c_AnswerMark	data	exact	unsigned char	at
 const	kFigure	0x9398e0	data	1	src/game/rest_2c_callees.h:115(rest_2c::at)	-	-	none	-	at
 const	kModelA	0x9398e0	data	2	src/game/minigame/rest_2b_fuzz.cpp:154(rest_2b::(anon));src/game/minigame/shisu.cpp:60((anon))	-	-	none	-	module
-const	kFigureRgb	0x93993d	data	1	src/game/rest_2c_callees.h:119(rest_2c::at)	Rest2c_FigureRgb	data	exact	unsigned char	at
+const	kFigureRgb	0x93993d	data	1	src/game/rest_2c_callees.h:119(rest_2c::at)	Shisu_ModelARgb	data	exact	unsigned char	at
 const	kModelB	0x939960	data	2	src/game/minigame/rest_2b_fuzz.cpp:154(rest_2b::(anon));src/game/minigame/shisu.cpp:62((anon))	-	-	none	-	module
 const	kOwned	0x9399e0	data	1	src/game/minigame/shisu.cpp:51((anon))	Rest2b_Owned	data	exact	unsigned char	module
 const	kGiven	0x9399e4	data	1	src/game/minigame/shisu.cpp:53((anon))	Rest2b_Given	data	exact	unsigned char	module

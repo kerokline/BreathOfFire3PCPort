@@ -58,7 +58,7 @@ means the function is pointer-less and not in the trace list.
 | `0x530480` | `Field_LeaderDirection` | `FUN_801B69AC` | 0xAE | 180 | the direction held |
 | `0x530530` | `Field_EffectAhead` | - | 0x73 | - | the effect ahead (found here) |
 | `0x530600` | `Area_PassageAhead` | `FUN_801B6C4C` | 0x1B2 | 3 | the passage entry faced |
-| `0x530800` | `Field_LeaderCheckTest` | `FUN_801B6EB4` | 0x5C | 318 | button 0x90358C |
+| `0x530800` | `Field_LeaderActionTest` | `FUN_801B6EB4` | 0x5C | 318 | button 0x90358C |
 | `0x530860` | `Field_LeaderEffectTest` | `FUN_801B6F60` | 0x68 | 148 | an effect ahead while running |
 | `0x5308D0` | `Field_LeaderPushCount` | `FUN_801B703C` | 0x4D | 48 | pushing on, sixteen frames |
 | `0x530920` | `Field_LeaderTalkTest` | `FUN_801B7250` | 0x12E | 322 | the confirm button |

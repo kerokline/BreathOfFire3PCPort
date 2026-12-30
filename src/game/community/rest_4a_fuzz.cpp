@@ -117,17 +117,17 @@ const sh::Clone kAll47[] = {
     {"CommuSim_PlaceObjects", 0x4561A0, 0x110, R4A_CALLS(kCalls4561A0), nullptr, 0, nullptr, 0, R4A_FN(CommuSim_PlaceObjects), 0, false, kCa},
     {"CommuSim_PlaceLoose", 0x4562B0, 0xF6, R4A_CALLS(kCalls4562B0), nullptr, 0, nullptr, 0, R4A_FN(CommuSim_PlaceLoose), 0, false, kCa},
     {"CommuSim_PlaceResident", 0x4563B0, 0x2C4, R4A_CALLS(kCalls4563B0), nullptr, 0, R4A_CALLS(kTables4563B0), R4A_FN(CommuSim_PlaceResident), 0, false, kCa},
-    {"CommuPose_Kind0", 0x456680, 0x38, R4A_CALLS(kCalls456680), nullptr, 0, nullptr, 0, R4A_FN(CommuPose_Kind0), 0, false, kCa},
-    {"CommuPose_Kind4", 0x4566C0, 0x8B, nullptr, 0, nullptr, 0, nullptr, 0, R4A_FN(CommuPose_Kind4), 0, false, kCa},
-    {"CommuPose_Kind5", 0x456750, 0x93, nullptr, 0, nullptr, 0, nullptr, 0, R4A_FN(CommuPose_Kind5), 0, false, kCa},
-    {"CommuPose_Kind6", 0x4567F0, 0x7A, nullptr, 0, nullptr, 0, nullptr, 0, R4A_FN(CommuPose_Kind6), 0, false, kCa},
-    {"CommuPose_Kind7", 0x456870, 0x23, nullptr, 0, nullptr, 0, nullptr, 0, R4A_FN(CommuPose_Kind7), 0, false, kCa},
-    {"CommuPose_Kind8", 0x4568A0, 0x76, nullptr, 0, nullptr, 0, nullptr, 0, R4A_FN(CommuPose_Kind8), 0, false, kCa},
-    {"CommuPose_Kind9", 0x456920, 0x6A, nullptr, 0, nullptr, 0, nullptr, 0, R4A_FN(CommuPose_Kind9), 0, false, kCa},
-    {"CommuPose_KindA", 0x456990, 0x7C, nullptr, 0, nullptr, 0, nullptr, 0, R4A_FN(CommuPose_KindA), 0, false, kCa},
-    {"CommuPose_KindB", 0x456A10, 0x9B, R4A_CALLS(kCalls456A10), nullptr, 0, nullptr, 0, R4A_FN(CommuPose_KindB), 0, false, kCa},
-    {"CommuPose_KindC", 0x456AB0, 0x39, nullptr, 0, nullptr, 0, nullptr, 0, R4A_FN(CommuPose_KindC), 0, false, kCa},
-    {"CommuPose_KindD", 0x456AF0, 0x23, nullptr, 0, nullptr, 0, nullptr, 0, R4A_FN(CommuPose_KindD), 0, false, kCa},
+    {"CommuTalk_Kind0", 0x456680, 0x38, R4A_CALLS(kCalls456680), nullptr, 0, nullptr, 0, R4A_FN(CommuTalk_Kind0), 0, false, kCa},
+    {"CommuTalk_Kind4", 0x4566C0, 0x8B, nullptr, 0, nullptr, 0, nullptr, 0, R4A_FN(CommuTalk_Kind4), 0, false, kCa},
+    {"CommuTalk_Kind5", 0x456750, 0x93, nullptr, 0, nullptr, 0, nullptr, 0, R4A_FN(CommuTalk_Kind5), 0, false, kCa},
+    {"CommuTalk_Kind6", 0x4567F0, 0x7A, nullptr, 0, nullptr, 0, nullptr, 0, R4A_FN(CommuTalk_Kind6), 0, false, kCa},
+    {"CommuTalk_Kind7", 0x456870, 0x23, nullptr, 0, nullptr, 0, nullptr, 0, R4A_FN(CommuTalk_Kind7), 0, false, kCa},
+    {"CommuTalk_Kind8", 0x4568A0, 0x76, nullptr, 0, nullptr, 0, nullptr, 0, R4A_FN(CommuTalk_Kind8), 0, false, kCa},
+    {"CommuTalk_Kind9", 0x456920, 0x6A, nullptr, 0, nullptr, 0, nullptr, 0, R4A_FN(CommuTalk_Kind9), 0, false, kCa},
+    {"CommuTalk_KindA", 0x456990, 0x7C, nullptr, 0, nullptr, 0, nullptr, 0, R4A_FN(CommuTalk_KindA), 0, false, kCa},
+    {"CommuTalk_KindB", 0x456A10, 0x9B, R4A_CALLS(kCalls456A10), nullptr, 0, nullptr, 0, R4A_FN(CommuTalk_KindB), 0, false, kCa},
+    {"CommuTalk_KindC", 0x456AB0, 0x39, nullptr, 0, nullptr, 0, nullptr, 0, R4A_FN(CommuTalk_KindC), 0, false, kCa},
+    {"CommuTalk_KindD", 0x456AF0, 0x23, nullptr, 0, nullptr, 0, nullptr, 0, R4A_FN(CommuTalk_KindD), 0, false, kCa},
     {"FieldTrigger01", 0x456B20, 0x18, R4A_CALLS(kCalls456B20), nullptr, 0, nullptr, 0, R4A_FN(FieldTrigger01), kAl, false, kCa, kObj},
     {"FieldTrigger09", 0x456B40, 0x2D, nullptr, 0, nullptr, 0, nullptr, 0, R4A_FN(FieldTrigger09), kAl, false, kCa, kObj},
     {"FieldTrigger02", 0x456B70, 0x71, R4A_CALLS(kCalls456B70), nullptr, 0, nullptr, 0, R4A_FN(FieldTrigger02), kAl, false, kCa, kObj},
@@ -212,7 +212,7 @@ U SlotCopyEffect(const U* a, U answer) {
 }
 // R4D's 0x45E6B0: the removed count (CommuSim_TickKind9 reads it after) half the time.
 U CountEffect(const U*, U answer) {
-    if ((answer >> 10) & 1) Mem(Rest4a_RemovedCount_addr)[0] = static_cast<unsigned char>((answer >> 12) % 0x20);
+    if ((answer >> 10) & 1) Mem(Commu_LostCount_addr)[0] = static_cast<unsigned char>((answer >> 12) % 0x20);
     return answer;
 }
 // AreaMap_Elevation: a resident count (CommuSim_PlaceResident reads it after) half the time.
@@ -266,17 +266,17 @@ const sh::Callee kCallees[] = {
     {R4A_OURS(CommuSim_PlaceObjects), 0, {}, kG, 0, 0},
     {R4A_OURS(CommuSim_PlaceLoose), 2, {0xFF, 0xFF}, kG, 0, 0},
     {R4A_OURS(CommuSim_PlaceResident), 2, {0xFF, 0xFF}, kG, 0, 0},
-    {R4A_OURS(CommuPose_Kind0), 1, {0xFF}, kG, 0, 0, {}, &ElevationEffect},
-    {R4A_OURS(CommuPose_Kind4), 2, {0xFF, 0xFF}, kG, 0, 0, {}, &ElevationEffect},
-    {R4A_OURS(CommuPose_Kind5), 2, {0xFF, 0xFF}, kG, 0, 0, {}, &ElevationEffect},
-    {R4A_OURS(CommuPose_Kind6), 2, {0xFF, 0xFF}, kG, 0, 0, {}, &ElevationEffect},
-    {R4A_OURS(CommuPose_Kind7), 1, {0xFF}, kG, 0, 0, {}, &ElevationEffect},
-    {R4A_OURS(CommuPose_Kind8), 3, {0xFF, 0xFF, 0xFF}, kG, 0, 0, {}, &ElevationEffect},
-    {R4A_OURS(CommuPose_Kind9), 2, {0xFF, 0xFF}, kG, 0, 0, {}, &ElevationEffect},   // CommuSim_PlaceResident pushes a third, unread
-    {R4A_OURS(CommuPose_KindA), 2, {0xFF, 0xFF}, kG, 0, 0, {}, &ElevationEffect},
-    {R4A_OURS(CommuPose_KindB), 2, {0xFF, 0xFF}, kG, 0, 0, {}, &ElevationEffect},
-    {R4A_OURS(CommuPose_KindC), 2, {0xFF, 0xFF}, kG, 0, 0, {}, &ElevationEffect},
-    {R4A_OURS(CommuPose_KindD), 1, {0xFF}, kG, 0, 0, {}, &ElevationEffect},
+    {R4A_OURS(CommuTalk_Kind0), 1, {0xFF}, kG, 0, 0, {}, &ElevationEffect},
+    {R4A_OURS(CommuTalk_Kind4), 2, {0xFF, 0xFF}, kG, 0, 0, {}, &ElevationEffect},
+    {R4A_OURS(CommuTalk_Kind5), 2, {0xFF, 0xFF}, kG, 0, 0, {}, &ElevationEffect},
+    {R4A_OURS(CommuTalk_Kind6), 2, {0xFF, 0xFF}, kG, 0, 0, {}, &ElevationEffect},
+    {R4A_OURS(CommuTalk_Kind7), 1, {0xFF}, kG, 0, 0, {}, &ElevationEffect},
+    {R4A_OURS(CommuTalk_Kind8), 3, {0xFF, 0xFF, 0xFF}, kG, 0, 0, {}, &ElevationEffect},
+    {R4A_OURS(CommuTalk_Kind9), 2, {0xFF, 0xFF}, kG, 0, 0, {}, &ElevationEffect},   // CommuSim_PlaceResident pushes a third, unread
+    {R4A_OURS(CommuTalk_KindA), 2, {0xFF, 0xFF}, kG, 0, 0, {}, &ElevationEffect},
+    {R4A_OURS(CommuTalk_KindB), 2, {0xFF, 0xFF}, kG, 0, 0, {}, &ElevationEffect},
+    {R4A_OURS(CommuTalk_KindC), 2, {0xFF, 0xFF}, kG, 0, 0, {}, &ElevationEffect},
+    {R4A_OURS(CommuTalk_KindD), 1, {0xFF}, kG, 0, 0, {}, &ElevationEffect},
     // R4D's, ours, keyed by address: the records in use, al
     {"0x45E6B0 (R4D)", at::kCommuCount.v, at::kCommuCount.v, 0, {}, sh::Answer::kByte, 0, 2, {}, &CountEffect},
     // ours, no standard set lists them (or not as these callers need)
@@ -304,7 +304,7 @@ const sh::Region kRegions[] = {
     {at::kResidentCounts.v, 0x1C},    // the resident counts and the offer words (.data)
     {Rest4d_Pointer_addr, 4},       // the trigger's object
     {at::kShopRecords.v, 0x480},      // Shop_Records' first 50 (.data)
-    {AreaW2c_LastArea_addr, 4},     // the area the field came from
+    {Area_Previous_addr, 4},     // the area the field came from
 };
 
 // --- the seed ------------------------------------------------------------------
@@ -356,11 +356,11 @@ void SeedCommunity() {
     Mem(::bof3::Img(at::kLevelLit.v))[0] = static_cast<unsigned char>(PickOf(0, 1, 6, 7, sh::Next() % 8));
     Mem(::bof3::Img(at::kLevelDark.v))[0] = static_cast<unsigned char>(PickOf(0, 1, 9, 0xA, sh::Next() % 0xB));
     Mem(::bof3::Img(at::kEventCount.v))[0] = static_cast<unsigned char>(sh::Next() % 0x20);
-    Mem(Rest4a_RemovedCount_addr)[0] = static_cast<unsigned char>(sh::Next() % 0x10);
+    Mem(Commu_LostCount_addr)[0] = static_cast<unsigned char>(sh::Next() % 0x10);
     Mem(::bof3::Img(at::kSpawnCount.v))[0] = static_cast<unsigned char>(sh::Next() % 0x10);
     const unsigned short area = static_cast<unsigned short>(PickOf(0xAF, 0xB0, 0xB2, 0xB5, 0xB6, 0xB7, 0xB9, 0xBA, 0x10, sh::Next() % 0x100));
     Game_AreaNumber = area;
-    SetWord(Mem(AreaW2c_LastArea_addr), sh::Half() ? area : PickOf(0xAF, 0xB0, sh::Next() % 0x100));
+    SetWord(Mem(Area_Previous_addr), sh::Half() ? area : PickOf(0xAF, 0xB0, sh::Next() % 0x100));
     SetWord(Mem(Rest4a_AreaSeen_addr), area - PickOf(0, 1, 2, 5, 0x10, 0x40, 0xFFFF, sh::Next() % 0x80));
     for (unsigned k = 0; k < 8; ++k) Mem(::bof3::Img(at::kResidentCounts.v))[k] = static_cast<unsigned char>(PickOf(0, 0, 1, 2, 3));
 }
@@ -590,7 +590,7 @@ void Disturb(U h) {
         }
         break;
     case 4: Bld((v >> 2) % 8)[1] = static_cast<unsigned char>((v >> 5) % 3); break;      // a building's level (0..2: kind 9's odds)
-    case 5: Mem((v & 1) ? ::bof3::Img(at::kEventCount.v) : Rest4a_RemovedCount_addr)[0] = static_cast<unsigned char>((v >> 1) % 0x20); break;
+    case 5: Mem((v & 1) ? ::bof3::Img(at::kEventCount.v) : Commu_LostCount_addr)[0] = static_cast<unsigned char>((v >> 1) % 0x20); break;
     case 6:
         Mem(BattlePhases_B8B_addr)[0] = static_cast<unsigned char>((v >> 1) % 11);
         Mem(Battle_PartyStanding_addr)[0] = static_cast<unsigned char>(v & 1);

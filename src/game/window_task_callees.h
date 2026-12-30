@@ -43,13 +43,13 @@ constexpr ::bof3::image::Va kPlaceXY{0x66AE10};        // MsgBox_PlacementTable,
 
 // Field_ChangeArea's cells. The PSX keeps all of these in one block at
 // 0x80143F10..1F; the port scattered them (docs/window-task.md section 2).
-// kPendingArea: now AreaW0b_Place (symbols.toml). u16 (PSX 0x80143F10)
+// kPendingArea: now AreaEntry_PendingArea (symbols.toml). u16 (PSX 0x80143F10)
 inline auto& kPendingX = SharedScratch.d_10;       // s32, 16.16 (PSX 0x80143F14)
 constexpr ::bof3::image::Va kPendingX_addr{SharedScratch_addr + 0x10}; // kPendingX's address, for the raw accessors that take one
 // kPendingZ: now AreaEntry_PendingZ (symbols.toml). s32, 16.16 (PSX 0x80143F18)
 // kPendingFlags: now AreaEntry_PendingFlags (symbols.toml). u8 (PSX 0x80143F1C) - Gfx_BufferIndex is the byte after it
 // kPendingKind: now Area_EnterTransition (symbols.toml). u8 (PSX 0x80143F1D, docs/field-modes.md section 4)
-// kAreaTrack: now AreaW1f_MusicCurrent (symbols.toml). u8: the track the next area wants (PSX 0x80143F1F)
+// kAreaTrack: now Area_MusicTrack (symbols.toml). u8: the track the next area wants (PSX 0x80143F1F)
 // kMusicTrack: now Music_Track (symbols.toml). u8: the track Music_Play last started, 0xFF none
 
 constexpr ::bof3::image::Va kAreaKinds{0x66ADC0};      // 11 u16 area numbers Area_ClassifyPending answers 0xB for

@@ -84,7 +84,7 @@ short HeightAt(U x, U z) { return AH_AT(HeightFn, at::kHeightAt.v)(static_cast<s
 // Area 189: the pending area change of its walk and exit button:
 // Field_ChangeArea(the area word, x, z, the flags byte) from the four cells.
 void ChangeToPending() {
-    AH_CALL(Field_ChangeArea)(Word(Mem(::bof3::Img(AreaW0b_Place_addr))), Long(Mem(::bof3::Img(at::kPendingX.v))), Long(Mem(::bof3::Img(AreaEntry_PendingZ_addr))), B(::bof3::Img(AreaEntry_PendingFlags_addr)));
+    AH_CALL(Field_ChangeArea)(Word(Mem(::bof3::Img(AreaEntry_PendingArea_addr))), Long(Mem(::bof3::Img(at::kPendingX.v))), Long(Mem(::bof3::Img(AreaEntry_PendingZ_addr))), B(::bof3::Img(AreaEntry_PendingFlags_addr)));
 }
 
 // The Desert of Death walk's facing for the next area: Area189_FacingJitter[Rand() & 3] +
@@ -92,7 +92,7 @@ void ChangeToPending() {
 void JitterFacing() {
     const unsigned r = static_cast<unsigned>(AH_CALL(Rand)()) & 3;
     const unsigned char* const cur = Cur();
-    B(::bof3::Img(AreaW3g_HealByte_addr)) = static_cast<unsigned char>((B(::bof3::Img(Area189_FacingJitter_addr) + r) + cur[8]) & 0xF);
+    B(::bof3::Img(ReturnPoint_Facing_addr)) = static_cast<unsigned char>((B(::bof3::Img(Area189_FacingJitter_addr) + r) + cur[8]) & 0xF);
 }
 
 // A 16.16 coordinate's high word with its low byte cleared, signed (the
@@ -160,10 +160,10 @@ extern "C" void __cdecl Area189_LeaderStart(void) {
     AH_CALL(Gte_SetGeomOffset)(0xA0, 0xB9);
     AH_CALL(Gte_SetGeomScreen)(0x12C);
     unsigned char* cur = Cur();
-    const unsigned char facing = B(::bof3::Img(AreaW3g_HealByte_addr));
+    const unsigned char facing = B(::bof3::Img(ReturnPoint_Facing_addr));
     Camera_Angles[0] = static_cast<short>(0xFD12);
     cur[8] = facing;
-    const unsigned char again = B(::bof3::Img(AreaW3g_HealByte_addr));
+    const unsigned char again = B(::bof3::Img(ReturnPoint_Facing_addr));
     Camera_Distance = static_cast<short>(0xF280);
     MapView_Redraw = 4;
     SetAngleFB(((2u - again) & 0xF) << 8);
@@ -467,7 +467,7 @@ extern "C" void __cdecl Area189_StepArrive(void) {
             AH_CALL(Flags_Set)(StoryFlags(), m.flag);
             cur = Cur();
         }
-        SetWord(Mem(::bof3::Img(AreaW0b_Place_addr)), 0x7D);
+        SetWord(Mem(::bof3::Img(AreaEntry_PendingArea_addr)), 0x7D);
         SetLong(Mem(::bof3::Img(at::kPendingX.v)), 0x190000);
         SetLong(Mem(::bof3::Img(AreaEntry_PendingZ_addr)), 0x190000);
         B(::bof3::Img(AreaEntry_PendingFlags_addr)) = 4;
@@ -507,14 +507,14 @@ extern "C" unsigned char __cdecl Area189_ExitButton(void) {
     const unsigned e = Cond_ByteFF == 0 ? 1u : 0u;
     B(::bof3::Img(AreaEntry_PendingFlags_addr)) = 4;
     const U place = ::bof3::Img(Area189_ExitPlaces_addr) + e * 3;
-    SetWord(Mem(::bof3::Img(AreaW0b_Place_addr)), B(place));
+    SetWord(Mem(::bof3::Img(AreaEntry_PendingArea_addr)), B(place));
     SetLong(Mem(::bof3::Img(at::kPendingX.v)), static_cast<std::int32_t>(static_cast<U>(B(place + 1)) << 16));
     SetLong(Mem(::bof3::Img(AreaEntry_PendingZ_addr)), static_cast<std::int32_t>(static_cast<U>(B(place + 2)) << 16));
     const unsigned char* const cur = Cur();
-    SetLong(Mem(::bof3::Img(AreaW2d_ReturnPoint_addr)), rv::As<records::SpriteHead>(cur)->x);
-    SetLong(Mem(::bof3::Img(AreaW4d_ReturnZ_addr)), rv::As<records::SpriteHead>(cur)->z);
+    SetLong(Mem(::bof3::Img(ReturnPoint_X_addr)), rv::As<records::SpriteHead>(cur)->x);
+    SetLong(Mem(::bof3::Img(ReturnPoint_Z_addr)), rv::As<records::SpriteHead>(cur)->z);
     const unsigned char saved = B(::bof3::Img(at::kSavedCount.v));
-    SetWord(Mem(::bof3::Img(AreaW4d_ReturnArea_addr)), Game_AreaNumber);
+    SetWord(Mem(::bof3::Img(ReturnPoint_Area_addr)), Game_AreaNumber);
     B(::bof3::Img(at::kSavedCount.v)) = static_cast<unsigned char>(saved + 1);
     JitterFacing();
     ChangeToPending();
