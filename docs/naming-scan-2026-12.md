@@ -20,7 +20,7 @@ every one of the 10,100 bodies was read: readers worked from names, dispatch tab
 ## Decided by the owner (2026-12-30)
 
 - **Ability and skill** (M54): "ability" is the whole category, "skill" only what is learned from masters and enemies.
-  P29 (`SharedList_*` to `SkillNotes_*`) and P4 (learning a skill from an enemy) already follow this.
+  P29 (`SharedList_*` to `SkillNotes_*`) already follows this.
 - **The faerie village** (M23): `Commu*` stays in code; docs say "faerie village".
 - **`ObjTrio` becomes `Party_Members`** (M29).
 
