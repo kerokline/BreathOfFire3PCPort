@@ -423,7 +423,7 @@ extern "C" void __cdecl Scena07_Scene2(void) {
         Live(e, 0x31);
         SetLong(e + 0x64, Camera_Angles[0]);
         SetLong(e + 0x68, Camera_Angles[1]);
-        SetLong(e + 0x6C, S16(::bof3::Img(scena_sc7::at::kPitch)));
+        SetLong(e + 0x6C, S16(::bof3::Img(scena_sc7::at::kYaw)));
         rv::As<records::EffectObject>(e)->step_x = -0x380;
         e[9] = 0x40;
         return;
@@ -612,7 +612,7 @@ extern "C" void __cdecl Scena07_Scene4(void) {
             return;
         }
         if (TakeInto(::bof3::Img(scena_sc7::at::kSlot_addr)) == 0xFF) return;
-        Effect13(Slot850(), -0x33E, Camera_Angles[1], S16(::bof3::Img(scena_sc7::at::kPitch)), 0xA0);
+        Effect13(Slot850(), -0x33E, Camera_Angles[1], S16(::bof3::Img(scena_sc7::at::kYaw)), 0xA0);
         IncC0();
         Sound(0x205);
         SetStep(6);
@@ -629,7 +629,7 @@ extern "C" void __cdecl Scena07_Scene4(void) {
     case 8:
         if (C0() == 0xE && TakeInto(::bof3::Img(scena_sc7::at::kSlot_addr)) != 0xFF) {
             SetStep(9);
-            Effect13(Slot850(), -0x2AA, Camera_Angles[1], S16(::bof3::Img(scena_sc7::at::kPitch)), 0x90);
+            Effect13(Slot850(), -0x2AA, Camera_Angles[1], S16(::bof3::Img(scena_sc7::at::kYaw)), 0x90);
         }
         SH_CALL(Scena07_TimedEffects)();
         IncTimer();

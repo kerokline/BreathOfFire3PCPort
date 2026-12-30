@@ -1010,7 +1010,7 @@ extern "C" void __cdecl Scena01_Scene06(void) {
     case 0:
         if (Word(At(::bof3::Img(scena_sc1::at::kChoiceWord))) != 2) return;
         if ((At(::bof3::Img(scena_sc1::at::kChoiceBits))[0] & 2) != 2) return;
-        if (SH_CALL(Flags_Test)(At(::bof3::Img(scena_sc1::at::kStoryFlags)), 4) == 0) return;
+        if (SH_CALL(Flags_Test)(At(::bof3::Img(scena_sc1::at::kPassageFinds)), 4) == 0) return;
         Set40();
         Counter(0) = 5;
         SetStep(1);

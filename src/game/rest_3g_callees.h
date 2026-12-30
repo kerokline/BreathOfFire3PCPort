@@ -68,8 +68,8 @@ constexpr ::bof3::image::Va kReturnX{0x7E091C};           // dword: its x
 constexpr ::bof3::image::Va kReturnZ{0x7E0920};           // dword: its z
 // kFlags2: now Field_ScriptFlags2 (symbols.toml). Field_ScriptFlags2 (u16)
 // kEdgeBits: now Field_StepCount (symbols.toml). Field_StepCount (u16)
-// kYaw: now Camera_Angles (symbols.toml). Camera_Angles[0] (u16)
-// kPitch: now Camera_Yaw (symbols.toml). Camera_Yaw (u16)
+// kPitch: now Camera_Angles (symbols.toml). Camera_Angles[0] (u16)
+// kYaw: now Camera_Yaw (symbols.toml). Camera_Yaw (u16)
 
 // --- area 0xBD's view (AreaMap_FrameAreaBD and its build) --------------------------------
 // kAnglesDrawn: now Camera_AnglesDrawn (symbols.toml). Camera_AnglesDrawn: two dwords

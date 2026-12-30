@@ -525,7 +525,7 @@ Args Seed(unsigned k) {
         if (Half()) e[0x114] = static_cast<unsigned char>(e[0x114] | 0x10);
         static const unsigned char kTurn[] = {0, 1, 2, 3, 4, 0xFF};
         At(::bof3::Img(at::kTurnGate.v))[0] = kTurn[Next() % 6];
-        if (Half()) At(::bof3::Img(at::kFormation.v))[0] = 4;
+        if (Half()) At(::bof3::Img(at::kActKind.v))[0] = 4;
         if (Half()) SetWord(At(::bof3::Img(at::kMagicId.v)), Half() ? 0xA1 : 0x1A1);
         if (Often()) e[0x90] = static_cast<unsigned char>(e[0x90] | 2);
         if (Half()) e[0x111] = static_cast<unsigned char>(e[0x111] & 0x7F);
@@ -535,7 +535,7 @@ Args Seed(unsigned k) {
             e[0x92] = static_cast<unsigned char>(e[0x92] & ~0x64u);
             e[0x93] = static_cast<unsigned char>(e[0x93] & ~0x40u);
             At(::bof3::Img(at::kTurnGate.v))[0] = static_cast<unsigned char>(Next() % 3);
-            if (At(::bof3::Img(at::kFormation.v))[0] == 4 && Half()) At(::bof3::Img(at::kFormation.v))[0] = 5;
+            if (At(::bof3::Img(at::kActKind.v))[0] == 4 && Half()) At(::bof3::Img(at::kActKind.v))[0] = 5;
             else SetWord(At(::bof3::Img(at::kMagicId.v)), Half() ? 0xA0 : 0x1A1);
             if (Half()) At(BattleFlow_AnimGate_addr)[0] = 0;
             else e[0x114] = static_cast<unsigned char>(e[0x114] | 0x10);
@@ -546,7 +546,7 @@ Args Seed(unsigned k) {
             case 6: e[0x92] = static_cast<unsigned char>(e[0x92] | 4); break;
             case 1: e[0x93] = static_cast<unsigned char>(e[0x93] | 0x40); break;
             case 2: At(::bof3::Img(at::kTurnGate.v))[0] = 3; break;
-            case 3: At(::bof3::Img(at::kFormation.v))[0] = 4; SetWord(At(::bof3::Img(at::kMagicId.v)), 0xA1); break;
+            case 3: At(::bof3::Img(at::kActKind.v))[0] = 4; SetWord(At(::bof3::Img(at::kMagicId.v)), 0xA1); break;
             case 4: At(BattleFlow_AnimGate_addr)[0] = 1; e[0x114] = static_cast<unsigned char>(e[0x114] & ~0x10u); break;
             case 5: e[0x90] = static_cast<unsigned char>(e[0x90] & ~2u); break;
             default: break;

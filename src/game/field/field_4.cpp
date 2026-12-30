@@ -2143,7 +2143,7 @@ extern "C" unsigned char __cdecl Field_LeaderPushCount(void) {
     return 1;
 }
 
-// original 0x530920: the confirm button (PSX FUN_801B7250) - unless the byte
+// original 0x530920: the Speak button (PSX FUN_801B7250) - unless the byte
 // 0x905B82 is set: the cells around for 0x30 (answer unused); the object
 // faced (tried twice, the facing put back between) is talked to; else a 0x51
 // cell whose chapter hook (0x56D7A0) takes it; else a 0x50 / 0x53 / 0x55 /

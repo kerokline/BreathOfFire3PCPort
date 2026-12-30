@@ -1008,7 +1008,7 @@ extern "C" void __cdecl Scena03_Scene7(void) {
         {
             unsigned char* const e = TakeEffect(0x13);
             if (e) {
-                const std::int32_t y = Camera_Angles[1], z = S16(::bof3::Img(scena_sc3::at::kPitch));
+                const std::int32_t y = Camera_Angles[1], z = S16(::bof3::Img(scena_sc3::at::kYaw));
                 SetLong(e + 0x64, -0x32E);
                 SetLong(e + 0x68, y);
                 SetLong(e + 0x6C, z);
@@ -1031,7 +1031,7 @@ extern "C" void __cdecl Scena03_Scene7(void) {
         {
             unsigned char* const e = TakeEffect(0x13);
             if (e) {
-                const std::int32_t y = Camera_Angles[1], z = S16(::bof3::Img(scena_sc3::at::kPitch));
+                const std::int32_t y = Camera_Angles[1], z = S16(::bof3::Img(scena_sc3::at::kYaw));
                 SetLong(e + 0x64, -0x2AA);
                 SetLong(e + 0x68, y);
                 SetLong(e + 0x6C, z);

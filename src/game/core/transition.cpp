@@ -80,9 +80,9 @@ void SetFadeHold(unsigned char v) {
 // wrapping at 0x10000 and never carrying into the next word.
 void AddWord(std::uint32_t address, int delta) { mode_flow::SetWord(mode_flow::At(address), static_cast<unsigned>(mode_flow::Word(mode_flow::At(address)) + delta)); }
 
-constexpr std::uint32_t kCameraYaw = 0x929EC8;     // Camera_Angles[0]
+constexpr std::uint32_t kCameraPitch = 0x929EC8;     // Camera_Angles[0]
 
-constexpr std::uint32_t kCameraAngle = 0x929ECC;   // Camera_Yaw's low word
+constexpr std::uint32_t kCameraYaw = 0x929ECC;   // Camera_Yaw's low word
 
 // An argument the original reads as a byte from its stack slot. Capcom's
 // callers push whole registers (Transition_Start has 170 call sites, some
@@ -92,8 +92,8 @@ constexpr std::uint32_t kCameraAngle = 0x929ECC;   // Camera_Yaw's low word
 unsigned char SlotByte(const unsigned char& argument) { return *reinterpret_cast<const volatile unsigned char*>(&argument); }
 
 // Kinds 10 and 17: the camera swings away while the screen fades to black
-// (subtractive, slot 0). Each frame the tile is not yet done, the yaw and the
-// angle word turn by 11 and the distance shrinks by 50, the map view asked to
+// (subtractive, slot 0). Each frame the tile is not yet done, the pitch and the
+// yaw word turn by 11 and the distance shrinks by 50, the map view asked to
 // redraw; the frame the fade finishes, nothing moves.
 //
 // The yield word (docs/state-by-name-sites.md): the loop is entered from its
@@ -101,8 +101,8 @@ unsigned char SlotByte(const unsigned char& argument) { return *reinterpret_cast
 using bof3::task_yield::SwingOutLocals;
 void SwingOutLoop(SwingOutLocals l) {
     while (mode_flow::g.draw_tile(reinterpret_cast<short*>(&l.level), l.step, 1, 0, 2) == 0) {
+        AddWord(::bof3::Img(kCameraPitch), 0xB);
         AddWord(::bof3::Img(kCameraYaw), 0xB);
-        AddWord(::bof3::Img(kCameraAngle), 0xB);
         Camera_Distance = static_cast<short>(Camera_Distance - 0x32);
         MapView_Redraw = 2;
         Task_YieldAt(bof3::task_yield::kSiteSwingOut, 1, &l, sizeof l, mode_flow::g.sleep);
@@ -111,11 +111,11 @@ void SwingOutLoop(SwingOutLocals l) {
 }
 void SwingOut(int step) { SwingOutLoop({0, step}); }
 
-// Kinds 11 and 18: the mirror. The camera is put at yaw 0xFEAB, angle 0x355;
+// Kinds 11 and 18: the mirror. The camera is put at pitch 0xFEAB, yaw 0x355;
 // five frames of fade-in from black whatever the tile says; then every frame
 // the camera turns back by 11 and the distance grows by 50 until it reaches
 // 0x5DC exactly, the tile drawn until it reports done and not after. Then
-// yaw 0xFD56, angle 0x200.
+// pitch 0xFD56, yaw 0x200.
 //
 // As the original has it: the distance is compared for equality after the
 // add, as 16 bits - a distance that does not come to 0x5DC in steps of 50
@@ -135,8 +135,8 @@ void SwingInTurnRest(SwingInTurnLocals& l) {
 void SwingInTurnLoop(SwingInTurnLocals l) {
     for (;;) {
         const auto distance = static_cast<std::uint16_t>(Camera_Distance + 0x32);
+        AddWord(::bof3::Img(kCameraPitch), -0xB);
         AddWord(::bof3::Img(kCameraYaw), -0xB);
-        AddWord(::bof3::Img(kCameraAngle), -0xB);
         Camera_Distance = static_cast<short>(distance);
         MapView_Redraw = 2;
         if (distance == 0x5DC) break;
@@ -317,9 +317,9 @@ mode_states::Handler Entry(std::uint32_t table, int index) {
         static_cast<std::uint32_t>(mode_states::Long(mode_states::At(table + 4u * static_cast<std::uint32_t>(index)))));
 }
 
-// The camera words: yaw Camera_Angles[0] and the pitch word Camera_Angles[2]
+// The camera words: pitch Camera_Angles[0] and the yaw word Camera_Angles[2]
 // (Camera_Yaw's low half), and their copies Light_AnglesCopy[0] / [2].
-constexpr std::uint32_t kYaw = 0x929EC8, kPitch = 0x929ECC, kYawCopy = 0x7E0680, kPitchCopy = 0x7E0684;
+constexpr std::uint32_t kPitch = 0x929EC8, kYaw = 0x929ECC, kPitchCopy = 0x7E0680, kYawCopy = 0x7E0684;
 
 short Signed16(std::uint32_t address) { return static_cast<short>(mode_states::Word(mode_states::At(address))); }
 
@@ -1482,7 +1482,7 @@ extern "C" void __cdecl GameMode6_Run(void) {
 }
 
 // original 0x496250 (no PSX twin paired): mode 6's step 1 - Look_Return, and
-// with the camera back at yaw 0xFD56 and pitch 0x200, mode 2 (the field)
+// with the camera back at pitch 0xFD56 and yaw 0x200, mode 2 (the field)
 // with Field_Request and Game_Step 0.
 extern "C" void __cdecl GameMode_LookEnd(void) {
     mode_states::g.look_return();
@@ -1728,7 +1728,7 @@ extern "C" void __cdecl GameMode11_Look(void) {
 }
 
 // original 0x4967C0 (GameMode11_Steps[2]; PSX 0x80199B6C): Look_Return, Mode11_FieldFrame; with
-// the yaw word back at 0xFD56 and the pitch word at 0x200, Game_Step 0.
+// the pitch word back at 0xFD56 and the yaw word at 0x200, Game_Step 0.
 extern "C" void __cdecl GameMode11_LookEnd(void) {
     SH_CALL(Look_Return)();
     SH_CALL(Mode11_FieldFrame)();
@@ -2058,11 +2058,11 @@ extern "C" void __cdecl Game_ClockTick(void) {
 
 // original 0x496A00 (no PSX twin paired; PSX 0x80199F1C): mode 6's step 0, and mode 11's
 // step 1. While none of the buttons of the map word 0x903586 is held in
-// Input_Held, the look ends: the pitch word above 0x200 leaves the turn byte
+// Input_Held, the look ends: the yaw word above 0x200 leaves the turn byte
 // 0x66C7D9 0, below it sets it 1 (equal leaves it), and the step moves on.
 // Otherwise bits 8..15 of the held word turn the camera 22 a frame, each
-// word and its Light_AnglesCopy word together: 0x40 yaw down to 0xFD56,
-// 0x10 yaw up to 0xFE39, 0x20 pitch up to 0x355, 0x80 pitch down to 0xAA.
+// word and its Light_AnglesCopy word together: 0x40 pitch down to 0xFD56,
+// 0x10 pitch up to 0xFE39, 0x20 yaw up to 0x355, 0x80 yaw down to 0xAA.
 //
 // As the original has it: every limit is a signed 16-bit compare of the word
 // read afresh, and the step past a limit is not clamped (the word may end up
@@ -2070,10 +2070,10 @@ extern "C" void __cdecl Game_ClockTick(void) {
 extern "C" void __cdecl Look_PadControl(void) {
     const unsigned held = Input_Held;
     if ((mode_states::Word(mode_states::At(::bof3::Img(Gfx_UnpackScratch_addr) + 0x1f006)) & held & 0xFFFF) == 0) {
-        const short pitch = Signed16(::bof3::Img(kPitch));
-        if (pitch > 0x200) {
+        const short yaw = Signed16(::bof3::Img(kYaw));
+        if (yaw > 0x200) {
             ModeStates_LookTurn = 0;
-        } else if (pitch < 0x200) {
+        } else if (yaw < 0x200) {
             ModeStates_LookTurn = 1;
         }
         Game_Step = static_cast<unsigned short>(Game_Step + 1);
@@ -2081,59 +2081,59 @@ extern "C" void __cdecl Look_PadControl(void) {
     }
     const unsigned buttons = (held >> 8) & 0xFF;
     if ((buttons & 0x40) != 0 && Camera_Angles[0] > static_cast<short>(0xFD56)) {
-        AddWordModeStates(::bof3::Img(kYaw), -0x16);
-        AddWordModeStates(::bof3::Img(kYawCopy), -0x16);
+        AddWordModeStates(::bof3::Img(kPitch), -0x16);
+        AddWordModeStates(::bof3::Img(kPitchCopy), -0x16);
     }
     if ((buttons & 0x10) != 0 && Camera_Angles[0] < static_cast<short>(0xFE39)) {
-        AddWordModeStates(::bof3::Img(kYaw), 0x16);
-        AddWordModeStates(::bof3::Img(kYawCopy), 0x16);
-    }
-    if ((buttons & 0x20) != 0 && Signed16(::bof3::Img(kPitch)) < 0x355) {
         AddWordModeStates(::bof3::Img(kPitch), 0x16);
         AddWordModeStates(::bof3::Img(kPitchCopy), 0x16);
     }
-    if ((buttons & 0x80) != 0 && Signed16(::bof3::Img(kPitch)) > 0xAA) {
-        AddWordModeStates(::bof3::Img(kPitch), -0x16);
-        AddWordModeStates(::bof3::Img(kPitchCopy), -0x16);
+    if ((buttons & 0x20) != 0 && Signed16(::bof3::Img(kYaw)) < 0x355) {
+        AddWordModeStates(::bof3::Img(kYaw), 0x16);
+        AddWordModeStates(::bof3::Img(kYawCopy), 0x16);
+    }
+    if ((buttons & 0x80) != 0 && Signed16(::bof3::Img(kYaw)) > 0xAA) {
+        AddWordModeStates(::bof3::Img(kYaw), -0x16);
+        AddWordModeStates(::bof3::Img(kYawCopy), -0x16);
     }
 }
 
 // original 0x496AD0 (no PSX twin paired; PSX 0x8019A0D0): one frame of the camera's way back
-// from a look - yaw 22 down to 0xFD56 (below it, snapped there), and the
-// pitch word 22 towards 0x200, down with the turn byte 0x66C7D9 at 0 and up
+// from a look - pitch 22 down to 0xFD56 (below it, snapped there), and the
+// yaw word 22 towards 0x200, down with the turn byte 0x66C7D9 at 0 and up
 // otherwise, snapped to 0x200 once there or past it; each word with its
-// Light_AnglesCopy word. Nothing moves once the pitch is 0x200.
+// Light_AnglesCopy word. Nothing moves once the yaw is 0x200.
 //
-// As the original has it: the yaw copy is stepped by 22 or set to 0xFD56 with
-// the yaw, never compared; the pitch is read once and its copy stepped where
+// As the original has it: the pitch copy is stepped by 22 or set to 0xFD56 with
+// the pitch, never compared; the yaw is read once and its copy stepped where
 // it lies.
 extern "C" void __cdecl Look_Return(void) {
     if (Camera_Angles[0] > static_cast<short>(0xFD56)) {
-        AddWordModeStates(::bof3::Img(kYaw), -0x16);
-        AddWordModeStates(::bof3::Img(kYawCopy), -0x16);
+        AddWordModeStates(::bof3::Img(kPitch), -0x16);
+        AddWordModeStates(::bof3::Img(kPitchCopy), -0x16);
     } else {
         Camera_Angles[0] = 0xFD56;
         Light_AnglesCopy[0] = 0xFD56;
     }
-    const short pitch = Signed16(::bof3::Img(kPitch));
-    if (pitch == 0x200) return;
+    const short yaw = Signed16(::bof3::Img(kYaw));
+    if (yaw == 0x200) return;
     if (ModeStates_LookTurn == 0) {
-        if (pitch <= 0x200) {
+        if (yaw <= 0x200) {
             mode_states::SetWord(mode_states::At(::bof3::Img(Camera_Yaw_addr)), 0x200);
             Light_AnglesCopy[2] = 0x200;
             return;
         }
-        AddWordModeStates(::bof3::Img(kPitchCopy), -0x16);
-        mode_states::SetWord(mode_states::At(::bof3::Img(Camera_Yaw_addr)), static_cast<unsigned>(pitch - 0x16));
+        AddWordModeStates(::bof3::Img(kYawCopy), -0x16);
+        mode_states::SetWord(mode_states::At(::bof3::Img(Camera_Yaw_addr)), static_cast<unsigned>(yaw - 0x16));
         return;
     }
-    if (pitch >= 0x200) {
+    if (yaw >= 0x200) {
         mode_states::SetWord(mode_states::At(::bof3::Img(Camera_Yaw_addr)), 0x200);
         Light_AnglesCopy[2] = 0x200;
         return;
     }
-    AddWordModeStates(::bof3::Img(kPitchCopy), 0x16);
-    mode_states::SetWord(mode_states::At(::bof3::Img(Camera_Yaw_addr)), static_cast<unsigned>(pitch + 0x16));
+    AddWordModeStates(::bof3::Img(kYawCopy), 0x16);
+    mode_states::SetWord(mode_states::At(::bof3::Img(Camera_Yaw_addr)), static_cast<unsigned>(yaw + 0x16));
 }
 
 // original 0x496B60: task 0's first body, created by WinMain (PSX 0x8014E974 /

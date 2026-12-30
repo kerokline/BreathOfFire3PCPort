@@ -58,10 +58,10 @@ constexpr std::uint32_t kParty = 0x904062;
 // kPartyA: now Cond_Flags[0xd5] (symbols.toml).
 // kPartyB: now Cond_Flags[0xd6] (symbols.toml).
 // Three bytes Scena05_EnterArea and Scena05_Run20 set bit 0 of (and clear, in
-// 0x903DAF / 0x903E53's case, by the branch): what they mean is not read here.
+// 0x903DAF / 0x903E53's case, by the branch): bit 0 of the last two is "joined".
 // kBitsB1F: now Field_ActorStates[0x9f] (symbols.toml).
-// kBitsDAF: now ScenaSc5_BitsDAF (symbols.toml).
-// kBitsE53: now ScenaSc5_BitsE53 (symbols.toml).
+// kBitsDAF: CharacterRecords[5] + 0xB, Momo's flags.
+// kBitsE53: CharacterRecords[6] + 0xB, Peco's flags.
 // Two bytes Scena05_Run17 step 8 sets (0x7F, 0) and step 0xB tests (s8 at
 // most 8): read by nothing else in the band.
 // kLevel: now ScenaSc5_Level (symbols.toml).

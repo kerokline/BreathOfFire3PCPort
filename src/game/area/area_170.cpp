@@ -100,18 +100,18 @@ void DropIn(unsigned entry, unsigned char next) {
 }
 
 // Area 170's tail states 41 and 44: an effect of kind 0x13 at a free slot
-// (kept in the scratch byte, read back): live, its +0x64, +0x68 (the camera
-// yaw, sign-extended, read after the search), +0x6C, and +9.
+// (kept in the scratch byte, read back): live, its +0x64, +0x68 (the second
+// camera angle, sign-extended, read after the search), +0x6C, and +9.
 void SpawnEffect13(std::int32_t a, std::int32_t c, unsigned char nine) {
     const unsigned char slot = AH_CALL(Effect_FindFree)();
     B(::bof3::Img(at::kScratch.v)) = slot;
     if (slot == 0xFF) return;
-    const std::int32_t yaw = static_cast<std::int16_t>(Word(Mem(::bof3::Img(Camera_Angles_addr) + 0x2)));
+    const std::int32_t middle = static_cast<std::int16_t>(Word(Mem(::bof3::Img(Camera_Angles_addr) + 0x2)));
     unsigned char* const e = EffectAt(B(::bof3::Img(at::kScratch.v)));
     e[0] = 1;
     e[5] = 0x13;
     rv::Store<std::int32_t>(rv::As<records::EffectObject>(e)->angle[0], a);
-    rv::Store<std::int32_t>(rv::As<records::EffectObject>(e)->angle[1], yaw);
+    rv::Store<std::int32_t>(rv::As<records::EffectObject>(e)->angle[1], middle);
     rv::Store<std::int32_t>(rv::As<records::EffectObject>(e)->angle[2], c);
     e[9] = nine;
 }

@@ -61,9 +61,9 @@ constexpr std::uint32_t kMessage = 0x7DEE48;      // u16: the message id last op
 // kCamDistance: now Camera_Distance (symbols.toml). Camera_Distance, u16
 // kShiftY: now Camera_ShiftY (symbols.toml). Camera_ShiftY, s16
 constexpr std::uint32_t kFocusObject = 0x903804;  // a sprite pointer after Camera_ShiftY: chapter 8 runs 7 and 8 read through it
-// kYaw: now Camera_Angles (symbols.toml). Camera_Angles[0], s16
+// kPitch: now Camera_Angles (symbols.toml). Camera_Angles[0], s16
 // kAngleY: now Camera_Angles[1] (symbols.toml). Camera_Angles[1], s16
-constexpr std::uint32_t kPitch = 0x929ECC;        // Camera_Angles[2] (Camera_Yaw's low half), s16
+constexpr std::uint32_t kYaw = 0x929ECC;          // Camera_Angles[2] (Camera_Yaw's low half), s16
 // kRedraw: now MapView_Redraw (symbols.toml). MapView_Redraw
 // kMusicTrack: now Music_Track (symbols.toml). Music_Track
 // kMemberCount: now Field_MemberCount (symbols.toml). Field_MemberCount, u8

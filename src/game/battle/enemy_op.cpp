@@ -1063,14 +1063,14 @@ extern "C" void __cdecl EnemyOp_HitEnd(void) {
 // 0x904B34 is 3 or more, when 0x904B35 is 4 and the word 0x904B80 is 0xA1,
 // when 0x904B8E is set and +0x114 lacks 0x10, or when +0x90 lacks bit 1.
 // Otherwise 1 when bit 15 of the dword +0x110 is set, else 1 for
-// Rand() % 100 below 70 (signed, as idiv). What its callers (0x436AA1,
-// 0x436AD1) do with it is unread.
+// Rand() % 100 below 70 (signed, as idiv). On a 1 its callers (0x436AA1,
+// 0x436AD1) set round flag 0x40: BattleAction_End lets the target strike back.
 extern "C" unsigned char __cdecl BattleEnemy_Chance70(void) {
     const unsigned char* const e = Enemy();
     auto* const enemy_rec = rv::AsConst<records::BattleEnemy>(e);
     if ((enemy_rec->status & 0x4064) != 0) return 0;
     if (battle_flow::At(::bof3::Img(battle_flow::at::kTurnGate.v))[0] >= 3) return 0;
-    if (battle_flow::At(::bof3::Img(battle_flow::at::kFormation.v))[0] == 4 && battle_flow::Word(battle_flow::At(::bof3::Img(battle_flow::at::kMagicId.v))) == 0xA1) return 0;
+    if (battle_flow::At(::bof3::Img(battle_flow::at::kActKind.v))[0] == 4 && battle_flow::Word(battle_flow::At(::bof3::Img(battle_flow::at::kMagicId.v))) == 0xA1) return 0;
     if (BattleFlow_AnimGate != 0 && (e[0x114] & 0x10) == 0) return 0;
     if ((e[0x90] & 2) == 0) return 0;
     if ((static_cast<std::int32_t>(enemy_rec->flags_110) & 0x8000) != 0) return 1;

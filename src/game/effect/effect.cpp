@@ -1201,7 +1201,7 @@ extern "C" void __cdecl Effect_DrainHp(void) {
     DrainActor(kDrainHp);
 }
 
-// original 0x44C5C0 (Effect_Handlers slot 23; 0x44EB50, slot 124, sets the
+// original 0x44C5C0 (Effect_Handlers slot 23; 0x44EB50, slot 126, sets the
 // acting kind 4 and the ability 0x4E and jumps here): the AP drain, as the
 // HP drain on AP, with the result's +8 = 2 as well and the pop-up 0x453EB0.
 extern "C" void __cdecl Effect_DrainAp(void) {

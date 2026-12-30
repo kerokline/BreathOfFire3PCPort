@@ -52,9 +52,9 @@ constexpr std::uint32_t kPendingKind = 0x937F98;  // u8: the pending area change
 // kKind2Hold: now Field_Kind2Hold (symbols.toml). Field_Kind2Hold
 // kF3Divisor: now MapView_FollowStep (symbols.toml). MapView_FollowStep, u16
 // kCamDistance: now Camera_Distance (symbols.toml). Camera_Distance, u16
-// kYaw: now Camera_Angles (symbols.toml). Camera_Angles[0], s16
+// kPitch: now Camera_Angles (symbols.toml). Camera_Angles[0], s16
 // kAngleY: now Camera_Angles[1] (symbols.toml). Camera_Angles[1], s16
-constexpr std::uint32_t kPitch = 0x929ECC;        // Camera_Angles[2] (Camera_Yaw's low half), s16
+constexpr std::uint32_t kYaw = 0x929ECC;          // Camera_Angles[2] (Camera_Yaw's low half), s16
 // kElevation: now MapView_Elevation (symbols.toml). MapView_Elevation, s32
 // kRedraw: now MapView_Redraw (symbols.toml). MapView_Redraw
 // kMusicTrack: now Music_Track (symbols.toml). Music_Track

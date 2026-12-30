@@ -231,7 +231,7 @@ struct PartyMember : SpriteHead {
     std::int16_t hp_change;  // +0x128 battle: the result record's +4, read signed (battle_setup kPHpChange; battle_e3.cpp:486,499,898 SWord); field: its low byte the walking speed (member-sprites 2)
     std::int16_t ap_change;  // +0x12A battle: the result record's +6, read signed (battle_setup kPApChange; battle_e3.cpp:499)
     std::uint8_t shown;  // +0x12C status-shown bits, 0x11 / 2 with an effect (battle_setup kPEffect; battle_damage kPShown)
-    std::uint8_t counter;  // +0x12D the 0x40 / 0x20 statuses' counter (battle_setup kPCounter); battle_damage kPShown2 "cleared with a cured status"
+    std::uint8_t counter;  // +0x12D the sleep (0x40) and confusion (0x20) counter (battle_setup kPCounter); battle_damage kPShown2 "cleared with a cured status"
     std::uint8_t item_slot;  // +0x12E (battle_setup kPItemSlot)
     std::uint8_t saved_animation;  // +0x12F +0x4B saved by BattleObj_HitEnter (battle_e3.cpp:380)
     std::uint32_t flags_130;  // +0x130 battle: flag dword (battle_damage kPFlags; battle_sprites.cpp "the party's flags dword"); field: the script pointer (area_entry_callees.h kRecScript)
@@ -290,7 +290,7 @@ struct BattleEnemy : SpriteHead {
     std::uint16_t atk;  // +0xB4 the stat copy's +4 (battle_damage kAttackerAtk; rest_3b.cpp ActorWord(actor, 0xA4, 0xB4))
     std::uint16_t def;  // +0xB6 the stat copy's +6 (battle_damage kTargetDef; rest_3b.cpp:464; rest_3b.md)
     std::uint16_t agi;  // +0xB8 (battle_setup kEAgi)
-    std::uint16_t intel;  // +0xBA the stat copy's +0xA (battle_damage kAttackerInt / kTargetInt); BattleEnemy_PickAction tests it <= 1 (battle_e2.md), Battle_AutoTargetCheck > 1 (rest_4a kEnemyIntel, named kEnemyHp until 2026-10-20: IDEAS I49). magic_steal.md R22 calls +0xBA the speed, but Steal_Roll reads +0xB8 (magic_steal.cpp): a doc conflict
+    std::uint16_t intel;  // +0xBA the stat copy's +0xA (battle_damage kAttackerInt / kTargetInt); BattleEnemy_PickAction tests it <= 1 (battle_e2.md), Battle_AutoTargetCheck > 1 (rest_4a kEnemyIntel, named kEnemyHp until 2026-10-20: IDEAS I49)
     unsigned char pad_BC[0x3];  // +0xBC..+0xBE: the stat copy's +0xC..+0xE; not named
     std::uint8_t elements[5];  // +0xBF (battle_damage kEElements)
     std::uint8_t holy;  // +0xC4 (battle_damage kEHoly)

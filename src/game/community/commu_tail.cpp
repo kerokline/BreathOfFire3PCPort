@@ -401,7 +401,7 @@ extern "C" void __cdecl CommuTail26_Dispatch(void) {
     Jump(::bof3::Img(CommuTail26_States_addr), 5, FieldTail_State, "CommuTail26_Dispatch");
 }
 
-// original 0x457520: CommuTail26_States[0]: with Field_ScriptFlags, 0x904A90
+// original 0x457520: CommuTail26_States[0]: with Commu_LostCount, 0x904A90
 // and 0x937F80 all 0, the tail kind becomes 6 and nothing else; otherwise
 // Field_ScriptFlags2 |= 7, LoadDatFile(0x130), the next state.
 extern "C" void __cdecl CommuTail26_LoadDat(void) {

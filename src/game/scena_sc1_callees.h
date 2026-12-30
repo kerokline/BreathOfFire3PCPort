@@ -26,7 +26,7 @@ inline auto& kEffectSlot = SharedScratch.b_00;  // u8: the effect slot just take
 constexpr std::uint32_t kEffectSlot_addr = SharedScratch_addr; // kEffectSlot's address, for the raw accessors that take one
 // kFlagBank: now Chapter_FlagRow (symbols.toml). unsigned char *: the chapter's flag bits
 // kStartWord: now Cond_Flags[8] (symbols.toml). dword Scena01_Start clears; the object hook's second argument
-constexpr std::uint32_t kStoryFlags = 0x90410C;    // the story flag bits Scena01_Scene06 step 0 tests (bit 4)
+constexpr std::uint32_t kPassageFinds = 0x90410C;  // the once-only find bits of the passages (Field_PassageSteps); Scena01_Scene06 step 0 tests (bit 4)
 // kAreaByte: now Area_MusicTrack (symbols.toml). u8 some scenes store after an area change (0xB, 1, 0xFF)
 
 // The chapter's tables (symbols.toml [[data]]).

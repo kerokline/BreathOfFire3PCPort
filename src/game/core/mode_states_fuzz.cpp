@@ -485,10 +485,10 @@ Args Seed(unsigned k) {
     case kLookEnd:
     case kLookReturn:
     case kLookPad: {
-        static const std::uint16_t kYaws[] = {0xFD56, 0xFD55, 0xFD57, 0xFD6C, 0xFD40, 0xFE39, 0xFE38, 0xFE3A, 0x8000, 0x7FFF, 0};
-        static const std::uint16_t kPitches[] = {0x200, 0x1FF, 0x201, 0x216, 0x1EA, 0x355, 0x354, 0x356, 0xAA, 0xA9, 0xAB, 0x8000, 0x7FFF};
-        if (Often()) SetWord(At(0x929EC8), kYaws[Next() % 11]);
-        if (Often()) SetWord(At(0x929ECC), kPitches[Next() % 13]);
+        static const std::uint16_t kPitches[] = {0xFD56, 0xFD55, 0xFD57, 0xFD6C, 0xFD40, 0xFE39, 0xFE38, 0xFE3A, 0x8000, 0x7FFF, 0};
+        static const std::uint16_t kYaws[] = {0x200, 0x1FF, 0x201, 0x216, 0x1EA, 0x355, 0x354, 0x356, 0xAA, 0xA9, 0xAB, 0x8000, 0x7FFF};
+        if (Often()) SetWord(At(0x929EC8), kPitches[Next() % 11]);
+        if (Often()) SetWord(At(0x929ECC), kYaws[Next() % 13]);
         if (Half()) At(ModeStates_LookTurn_addr)[0] = 0;
         if (k == kLookPad) {
             if (Half()) Input_Held = static_cast<unsigned short>(Input_Held & ~Word(At(Gfx_UnpackScratch_addr + 0x1f006)));

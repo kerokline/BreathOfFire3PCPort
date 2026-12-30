@@ -61,7 +61,7 @@ constexpr ::bof3::image::Va kBattleEnd{0x904AE8};     // u8, |= 2 when the last 
 constexpr ::bof3::image::Va kDropItems{0x904AF4};     // u16 x 16 (PSX 0x80146330)
 constexpr ::bof3::image::Va kDropCounts{0x904B14};    // u8 x 16 (PSX 0x80146350)
 constexpr ::bof3::image::Va kTurnGate{0x904B34};      // u8, BattleEnemy_Chance70's "3 or more" gate
-constexpr ::bof3::image::Va kFormation{0x904B35};     // u8, BattleEnemy_Chance70's "4" gate
+constexpr ::bof3::image::Va kActKind{0x904B35};       // u8, the kind of action being taken (1 attack, 4 ability, 5 item); BattleEnemy_Chance70's "4" gate
 constexpr ::bof3::image::Va kEventHook{0x904B6C};     // void (*)(int): BattleHook_Event, stored by the boss set-ups (Boss_SetupTable 0x656954:
                                                    // Boss01_Event 0x437CF0, Boss04_Event 0x438450, BareRetZero 0x43C9F0 ...); called with 3
 constexpr ::bof3::image::Va kMagicId{0x904B80};       // u16: the item or ability the magic loaders were given

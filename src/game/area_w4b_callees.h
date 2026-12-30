@@ -73,7 +73,7 @@ constexpr std::uint32_t kTintStride = 12;
 // Sprite_Kind2 + 0x3C: the camera object's height dword (scena_sc0.cpp
 // writes it beside MapView_SetElevation the same way).
 // kKind2Height: now Sprite_Kind2.height (symbols.toml).
-// Camera_Angles + 2: the yaw word the effects of kind 0x13 take.
+// Camera_Angles + 2: the second angle, which the effects of kind 0x13 take.
 // kCameraYaw: now Camera_Angles[1] (symbols.toml).
 // Field_MoveSpeeds + 2 and + 3 (bytes): the glide divisor is one << 3.
 // kMoveSpeed2: now Field_MoveSpeeds[2] (symbols.toml).

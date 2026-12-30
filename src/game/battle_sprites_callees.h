@@ -67,7 +67,7 @@ struct Callees {
     unsigned char (__cdecl* actor_out)(unsigned);             // 0x4456C0 (BB): 1 when the actor is absent or dead
     int (__cdecl* rand)();                                    // Rand 0x5B93D2
     void (__cdecl* mark_actor)(unsigned);                     // 0x446FB0 (BF): a bit per actor in the word 0x904B82
-    unsigned char (__cdecl* inventory_put)(unsigned, unsigned, unsigned, unsigned);   // 0x590C90, nobody's
+    unsigned char (__cdecl* ability_list_add)(unsigned, unsigned, unsigned, unsigned);   // 0x590C90 AbilityList_Add
     unsigned (__cdecl* item_class)(unsigned, unsigned);       // 0x591810 Item_UseFlags, ours since group TWO (2026-10-06)
     unsigned char (__cdecl* popup_slot)(unsigned, unsigned);  // 0x435180 (BB): a free 0x93A000 record
     short (__cdecl* add_clamped)(unsigned short*, unsigned);  // Stat_AddClamped

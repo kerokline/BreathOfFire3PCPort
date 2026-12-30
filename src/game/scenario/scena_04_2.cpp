@@ -135,12 +135,12 @@ void Scene2Exit(unsigned char al) {
 }
 
 // The effect of kind 0x13 Scena04_Scene2 places with the camera's words.
-void Effect13Cam(std::int32_t a, bool yaw, std::int32_t c, bool pitch, unsigned char b9) {
+void Effect13Cam(std::int32_t a, bool pitch, std::int32_t c, bool yaw, unsigned char b9) {
     unsigned char* const e = TakeEffect(0x13);
     if (!e) return;
-    const std::int32_t first = yaw ? Camera_Angles[0] : a;
+    const std::int32_t first = pitch ? Camera_Angles[0] : a;
     const std::int32_t y = Camera_Angles[1];
-    const std::int32_t third = pitch ? S16(::bof3::Img(scena_sc3::at::kPitch)) : c;
+    const std::int32_t third = yaw ? S16(::bof3::Img(scena_sc3::at::kYaw)) : c;
     SetLong(e + 0x64, first);
     SetLong(e + 0x68, y);
     SetLong(e + 0x6C, third);
@@ -458,7 +458,7 @@ extern "C" void __cdecl Scena04_EnterArea(void) {
             b = static_cast<unsigned char>(b & 0xDF);
         }
         if (unsigned char* const e = TakeEffect(0x13)) {
-            const std::int32_t y = Camera_Angles[1], z = S16(::bof3::Img(scena_sc3::at::kPitch));
+            const std::int32_t y = Camera_Angles[1], z = S16(::bof3::Img(scena_sc3::at::kYaw));
             SetLong(e + 0x64, -0xC6);
             SetLong(e + 0x68, y);
             SetLong(e + 0x6C, z);

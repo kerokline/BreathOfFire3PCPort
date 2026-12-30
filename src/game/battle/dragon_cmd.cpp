@@ -2558,8 +2558,8 @@ extern "C" unsigned char __cdecl Battle_LearnSkill(void) {
         if (battle_sprites::g.action_flag(Ptr(battle_sprites::At(::bof3::Img(BattleSprites_Action_addr)))[2])) continue;
         const std::uint16_t action = CurrentAction();
         if (ActionRecord(action)[5] & 2) {
-            battle_sprites::g.inventory_put(action, i, 0, 1);
-            battle_sprites::g.inventory_put(Ptr(battle_sprites::At(::bof3::Img(BattleSprites_Action_addr)))[2], member_rec->char_index, 0, 0);
+            battle_sprites::g.ability_list_add(action, i, 0, 1);
+            battle_sprites::g.ability_list_add(Ptr(battle_sprites::At(::bof3::Img(BattleSprites_Action_addr)))[2], member_rec->char_index, 0, 0);
             const std::uint16_t again = CurrentAction();
             OrLong(battle_sprites::At(::bof3::Img(Cond_Flags_addr) + 0xf8 + (again >> 5) * 4u), 1u << (again & 31));
         }

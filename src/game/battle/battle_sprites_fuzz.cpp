@@ -251,7 +251,7 @@ Callees StubCallees() {
     c.actor_out = As<decltype(c.actor_out)>(kActorOut);
     c.rand = As<decltype(c.rand)>(kRand);
     c.mark_actor = As<decltype(c.mark_actor)>(kMark);
-    c.inventory_put = As<decltype(c.inventory_put)>(kInvPut);
+    c.ability_list_add = As<decltype(c.ability_list_add)>(kInvPut);
     c.item_class = As<decltype(c.item_class)>(kItemClass);
     c.popup_slot = As<decltype(c.popup_slot)>(kPopupSlot);
     c.add_clamped = As<decltype(c.add_clamped)>(kAddClamped);

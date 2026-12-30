@@ -1708,7 +1708,7 @@ ret = "void"
 params = "int x, int y, int row"
 impl = "src/game/core/title.cpp"
 status = "evidence"
-evidence = "taken 2026-10-05 (round fourteen group R4F, capstone to the last instruction; docs/rest_4f.md): ours reads the box width 0x461B07, the width lea 0x461B36, the edge 0x461B41, the call 0x461B43 and the second cell's code 0x461BAC in place at every call, so DIV-0026 / DIV-0051 hold; a row past six aborts (the original reads past 0x66A368). Fuzz only. disasm 2026-09-24, 0x461AF0..0x461BF0: cdecl (x, y, row). Menu_DrawRowBox 0x57CF60(x, y, 0x68, 0x10, 0, selected) - the row's dark box, 0x68 wide; the name from the pointer table 0x66A368[row] right-aligned at x + 0x20 (DIV-0026: x + 0x36) through Text_DrawAt 0x516B30 (DIV-0026: ConfigText_DrawSelected); then two 0x20-wide cells through 0x5A7650 / 0x461E50 at x + 0x3F and x + 0x53 (the second is skipped under DIV-0051). Called six times by 0x461A50 at x = panel x + 5, y = panel y + 6 + 18 * row."
+evidence = "taken 2026-10-05 (round fourteen group R4F, capstone to the last instruction; docs/rest_4f.md): ours reads the box width 0x461B07, the width lea 0x461B36, the edge 0x461B41, the call 0x461B43 and the second cell's code 0x461BAC in place at every call, so DIV-0026 / DIV-0051 hold; a row past six aborts (the original reads past 0x66A368). Fuzz only. disasm 2026-09-24, 0x461AF0..0x461BF0: cdecl (x, y, row). Menu_DrawBox 0x57CF60(x, y, 0x68, 0x10, 0, selected) - the row's dark box, 0x68 wide; the name from the pointer table 0x66A368[row] right-aligned at x + 0x20 (DIV-0026: x + 0x36) through Text_DrawAt 0x516B30 (DIV-0026: ConfigText_DrawSelected); then two 0x20-wide cells through 0x5A7650 / 0x461E50 at x + 0x3F and x + 0x53 (the second is skipped under DIV-0051). Called six times by 0x461A50 at x = panel x + 5, y = panel y + 6 + 18 * row."
 
 [[data]]
 pc = 0x937F94
@@ -5652,7 +5652,7 @@ ret = "void"
 params = "void"
 impl = "src/game/field/area_map.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-22, read to its end (0x571720..0x5717A2, 0x83 bytes): Cond_ByteFF = Cond_ByteFFSource & 1; the set-up list from dword AreaMap_SetupBase of AreaMap_Header, each entry passed to AreaMap_SetupHandlers[(e >> 24) & 0x3F] and stepped by its byte +2 in dwords (read after the call) until a zero dword; then AreaMap_ClutCycleStart; then every entry of the patch list from dword AreaMap_PatchBase to AreaMap_ApplyPatch, stepped by its high word + 1 dwords (read after the call). PSX FUN_80158A54 has the same shape (read with capstone; its table is 0x80180268). E8 callers: Field_ViewReset 0x56F8F3, 0x53A1ED, 0x543CD9, and a tail jmp at 0x4B54A3. Call trace hidden_b: 12 calls; no set-up handler and no AreaMap_ApplyPatch call in it, so every attract area's two lists are empty."
+evidence = "disasm 2026-09-22, read to its end (0x571720..0x5717A2, 0x83 bytes): Cond_ByteFF = Field_StatusBits & 1; the set-up list from dword AreaMap_SetupBase of AreaMap_Header, each entry passed to AreaMap_SetupHandlers[(e >> 24) & 0x3F] and stepped by its byte +2 in dwords (read after the call) until a zero dword; then AreaMap_ClutCycleStart; then every entry of the patch list from dword AreaMap_PatchBase to AreaMap_ApplyPatch, stepped by its high word + 1 dwords (read after the call). PSX FUN_80158A54 has the same shape (read with capstone; its table is 0x80180268). E8 callers: Field_ViewReset 0x56F8F3, 0x53A1ED, 0x543CD9, and a tail jmp at 0x4B54A3. Call trace hidden_b: 12 calls; no set-up handler and no AreaMap_ApplyPatch call in it, so every attract area's two lists are empty."
 
 [[func]]
 pc = 0x5717B0
@@ -7468,7 +7468,7 @@ ret = "void"
 params = "void"
 status = "evidence"
 impl = "src/game/core/transition.cpp"
-evidence = "disasm 2026-09-22, 0xC9 bytes: yaw 0xFEAB, angle 0x355, redraw; five frames of fade in (step -0x400) regardless; then each frame yaw and angle - 11 and Camera_Distance + 50 until it equals 0x5DC (16-bit compare), the tile drawn until done; then yaw 0xFD56, angle 0x200, Task_Exit. Entry 11. Not reached by hidden_b."
+evidence = "disasm 2026-09-22, 0xC9 bytes: pitch 0xFEAB, yaw 0x355, redraw; five frames of fade in (step -0x400) regardless; then each frame pitch and yaw - 11 and Camera_Distance + 50 until it equals 0x5DC (16-bit compare), the tile drawn until done; then pitch 0xFD56, yaw 0x200, Task_Exit. Entry 11. Not reached by hidden_b."
 
 [[func]]
 pc = 0x4953A0
@@ -14249,7 +14249,7 @@ ret = "unsigned long"
 params = "unsigned status"
 impl = "src/game/battle/battle_3.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-23, 0x446BB0..0x446BCD (0x1E bytes): when status has bit 7 (a byte test of the argument), Sprite_SetTint(Sprite_Current, -6, -10, 0, 0) and its eax returned; otherwise a bare ret, eax the caller's (0x44F40E and 0x44F446 return it on, so ours is a naked test and jump). PSX 0x801DDA7C the same with 0x8019751C and scratch 0x1F800044. 12 E8 call sites, after status words are or-ed in. Named for what it does; what status 0x80 is, is not read. Combat route: 4 calls."
+evidence = "disasm 2026-09-23, 0x446BB0..0x446BCD (0x1E bytes): when status has bit 7 (a byte test of the argument), Sprite_SetTint(Sprite_Current, -6, -10, 0, 0) and its eax returned; otherwise a bare ret, eax the caller's (0x44F40E and 0x44F446 return it on, so ours is a naked test and jump). PSX 0x801DDA7C the same with 0x8019751C and scratch 0x1F800044. 12 E8 call sites, after status words are or-ed in. Status 0x80 is poison (Venom Breath inflicts it, the Antidote clears it). Combat route: 4 calls."
 note = "was Battle_StatusTint (naming scan, 2026-12-30)"
 
 [[func]]
@@ -19786,7 +19786,7 @@ ret = "void"
 params = "void"
 status = "evidence"
 impl = "src/game/core/transition.cpp"
-evidence = "disasm 2026-09-25, 0x496A00..0x496AC0 (0xC1 bytes), no calls: with (u16 0x903586 & Input_Held) 0 the pitch word 0x929ECC decides the turn byte 0x66C7D9 (> 0x200: 0, < 0x200: 1, equal: kept) and Game_Step + 1; else Input_Held's bits 14 / 12 / 13 / 15 step yaw 0x929EC8 by -22 while > (s16) 0xFD56, +22 while < (s16) 0xFE39, the pitch +22 while < 0x355, -22 while > 0xAA, each with Light_AnglesCopy [0] / [2]. Callers mode 6 (0x49623A, step 0) and mode 11's step 1 (0x4967B0). Worldmap route: 176 calls."
+evidence = "disasm 2026-09-25, 0x496A00..0x496AC0 (0xC1 bytes), no calls: with (u16 0x903586 & Input_Held) 0 the yaw word 0x929ECC decides the turn byte 0x66C7D9 (> 0x200: 0, < 0x200: 1, equal: kept) and Game_Step + 1; else Input_Held's bits 14 / 12 / 13 / 15 step the pitch 0x929EC8 by -22 while > (s16) 0xFD56, +22 while < (s16) 0xFE39, the yaw +22 while < 0x355, -22 while > 0xAA, each with Light_AnglesCopy [0] / [2]. Callers mode 6 (0x49623A, step 0) and mode 11's step 1 (0x4967B0). Worldmap route: 176 calls."
 
 [[func]]
 pc = 0x496AD0
@@ -19795,7 +19795,7 @@ ret = "void"
 params = "void"
 status = "evidence"
 impl = "src/game/core/transition.cpp"
-evidence = "disasm 2026-09-25, 0x496AD0..0x496B57 (0x88 bytes, as item-use.md measured), no calls: yaw -22 while (s16) > 0xFD56 else 0xFD56, with Light_AnglesCopy[0]; the pitch word 0x929ECC, when not 0x200, 22 down (turn byte 0x66C7D9 0) or up (else) towards 0x200 and snapped there when at or past it, with Light_AnglesCopy[2]. Callers GameMode_LookEnd and mode 11's step 2 (0x4967C0). Worldmap route: 18 calls."
+evidence = "disasm 2026-09-25, 0x496AD0..0x496B57 (0x88 bytes, as item-use.md measured), no calls: the pitch -22 while (s16) > 0xFD56 else 0xFD56, with Light_AnglesCopy[0]; the yaw word 0x929ECC, when not 0x200, 22 down (turn byte 0x66C7D9 0) or up (else) towards 0x200 and snapped there when at or past it, with Light_AnglesCopy[2]. Callers GameMode_LookEnd and mode 11's step 2 (0x4967C0). Worldmap route: 18 calls."
 
 [[func]]
 pc = 0x516E70
@@ -67122,7 +67122,7 @@ ret = "void"
 params = "void"
 status = "evidence"
 impl = "src/game/area/area_74.cpp"
-evidence = "disasm 2026-09-28 (round ten group AR1F, capstone to the last instruction; extent agrees with tools/area_rows.py --unit AREA074), 0x40D650..0x40D68D (0x3E bytes), cdecl: area 74 +0x34[0] = +0x3C[2]: answer not 0: message 0x94, 0x9398CF = 6; 0: the byte 0x90409C bit 0x20 (story flag 0x365) message 0x92, else 0x93 and 0x9398CF = 6. PSX twin: names/area_records.toml area 74 (0x801F2C04). docs/area_w1f.md."
+evidence = "disasm 2026-09-28 (round ten group AR1F, capstone to the last instruction; extent agrees with tools/area_rows.py --unit AREA074), 0x40D650..0x40D68D (0x3E bytes), cdecl: area 74 +0x34[0] = +0x3C[2]: answer not 0: message 0x94, 0x9398CF = 6; 0: the byte 0x90409C bit 0x20 (bit 0xA5 of the abilities-learnt set 0x904088) message 0x92, else 0x93 and 0x9398CF = 6. PSX twin: names/area_records.toml area 74 (0x801F2C04). docs/area_w1f.md."
 
 [[func]]
 pc = 0x40D690
@@ -135171,24 +135171,6 @@ name = "FieldE2_RunDefault"
 ctype = "unsigned char"
 status = "evidence"
 evidence = "measured 2026-10-19 (typed-data round group SG) with tools/data_widths.py: 8 absolute operand(s) at this address in the 3,004 functions of pc_funcs.json and 0x401000..0x4020B0, every one 1-byte: mov byte ptr [0x903a5e], bl at 0x460fd0; mov al, byte ptr [0x903a5e] at 0x4612c1; mov byte ptr [0x903a5e], al at 0x4612cb and 5 more. No indexed access with this displacement and no wider store over it, so a scalar. Module names: event_ops::kRunOption, field_e2::kRunDefault, rest_4f::kSetting4."
-
-[[data]]
-pc = 0x903DAF
-name = "ScenaSc5_BitsDAF"
-ctype = "unsigned char"
-field_of = "CharacterRecords"
-field_offset = 0xB
-status = "evidence"
-evidence = "measured 2026-10-19 (typed-data round group SG) with tools/data_widths.py: 10 absolute operand(s) at this address in the 3,004 functions of pc_funcs.json and 0x401000..0x4020B0, every one 1-byte: mov al, byte ptr [0x903daf] at 0x5466b5; mov byte ptr [0x903daf], al at 0x5466ed; mov al, byte ptr [0x903daf] at 0x546891 and 7 more. No indexed access with this displacement and no wider store over it, so a scalar. Module names: scena_sc5::kBitsDAF."
-
-[[data]]
-pc = 0x903E53
-name = "ScenaSc5_BitsE53"
-ctype = "unsigned char"
-field_of = "CharacterRecords"
-field_offset = 0xB
-status = "evidence"
-evidence = "measured 2026-10-19 (typed-data round group SG) with tools/data_widths.py: 10 absolute operand(s) at this address in the 3,004 functions of pc_funcs.json and 0x401000..0x4020B0, every one 1-byte: mov cl, byte ptr [0x903e53] at 0x5466af; mov byte ptr [0x903e53], cl at 0x5466e7; mov dl, byte ptr [0x903e53] at 0x546896 and 7 more. No indexed access with this displacement and no wider store over it, so a scalar. Module names: scena_sc5::kBitsE53."
 
 [[data]]
 pc = 0x903EFE

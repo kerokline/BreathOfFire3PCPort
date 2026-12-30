@@ -320,8 +320,8 @@ const sh::Region kRegions[] = {
     {Area_MusicTrack_addr, 1},
     {at::kMsgFlags, 4},
     {Field_ActorStates_addr + 0x9f, 1},
-    {ScenaSc5_BitsDAF_addr, 1},
-    {ScenaSc5_BitsE53_addr, 1},
+    {CharacterRecords_addr + 5 * 0xA4 + 0xB, 1},
+    {CharacterRecords_addr + 6 * 0xA4 + 0xB, 1},
     {ScenaSc5_Level_addr, 1},
     {ScenaSc5_LevelB_addr, 1},
     {Scena05_Objects_addr, 4 * at::kObjectCount},
@@ -525,8 +525,8 @@ void Disturb(std::uint32_t h) {
     case 3: B(at::kMsgFlags) = static_cast<unsigned char>(B(at::kMsgFlags) ^ 2); break;
     case 4: B(Cond_Flags_addr + 0xd2 + (h >> 12) % 3) = static_cast<unsigned char>((h >> 16) % 8); break;
     case 5: B(at::kCounters + 3) = static_cast<unsigned char>((h >> 16) % 0x12); break;
-    case 6: B(ScenaSc5_BitsDAF_addr) = static_cast<unsigned char>(B(ScenaSc5_BitsDAF_addr) ^ 1); break;
-    case 7: B(ScenaSc5_BitsE53_addr) = static_cast<unsigned char>(B(ScenaSc5_BitsE53_addr) ^ 1); break;
+    case 6: B(CharacterRecords_addr + 5 * 0xA4 + 0xB) = static_cast<unsigned char>(B(CharacterRecords_addr + 5 * 0xA4 + 0xB) ^ 1); break;
+    case 7: B(CharacterRecords_addr + 6 * 0xA4 + 0xB) = static_cast<unsigned char>(B(CharacterRecords_addr + 6 * 0xA4 + 0xB) ^ 1); break;
     case 8: B(ScenaSc5_Level_addr) = static_cast<unsigned char>(7 + (h >> 16) % 4); break;
     default: B(at::kCounters + 1) = static_cast<unsigned char>((h >> 16) & 1 ? 1 : v); break;
     }

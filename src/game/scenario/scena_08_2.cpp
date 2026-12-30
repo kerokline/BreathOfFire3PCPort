@@ -262,7 +262,7 @@ extern "C" void __cdecl Scena08_EnterArea(void) {
     if (Area() == 2 && Flag(6) && !Flag(7)) {
         const unsigned char slot = TakeInto(::bof3::Img(scena_sc7::at::kSlot_addr));
         Camera_Angles[0] = 0xFDC4;
-        if (slot != 0xFF) Effect13(Slot850(), -0x302, Camera_Angles[1], S16(::bof3::Img(scena_sc7::at::kPitch)), 0xFF);
+        if (slot != 0xFF) Effect13(Slot850(), -0x302, Camera_Angles[1], S16(::bof3::Img(scena_sc7::at::kYaw)), 0xFF);
     }
     if (Area() == 3 && !Flag(0xE)) {
         SH_CALL(Scenario_CallA)(3);
@@ -787,7 +787,7 @@ extern "C" void __cdecl Scena08_Scene6(void) {
     case 2: {
         if (C0() != 1) return;
         const unsigned char slot = TakeInto(::bof3::Img(Scena08_Kept_addr) + 0xf);
-        if (slot != 0xFF) Effect13(EffectAt(slot), -0x318, Camera_Angles[1], S16(::bof3::Img(scena_sc7::at::kPitch)), 0x1E);
+        if (slot != 0xFF) Effect13(EffectAt(slot), -0x318, Camera_Angles[1], S16(::bof3::Img(scena_sc7::at::kYaw)), 0x1E);
         SetStep(3);
         return;
     }
