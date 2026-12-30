@@ -38,7 +38,7 @@ Both keep a count and, per slot, a character record index.
 | | The merchant | The masters |
 |---|---|---|
 | Count | `Party_Count(0)` `0x531BB0`: the entries of the first list `0x904062` | `Field_MemberCount` `0x929EC0` |
-| Slot's record | `Character_IndexById` `0x66972C` `[0x904062[slot]]` | `ObjTrio[slot] +0x148`, the walker's record index |
+| Slot's record | `Character_IndexById` `0x66972C` `[0x904062[slot]]` | `Party_Members[slot] +0x148`, the walker's record index |
 | Where it is read | `shop_trade.cpp` `RecordOf`, `PartyCount` (the equip mask test, `Shop_Equip`, `Char_RecalcStats`, six loops over the panels); `shop_win.cpp` `ShopWin_MemberStatsRun` (window kind 5, the stat panel); `shop_win_2.cpp` `ShopWin_EquipRun` (kind 6, the equipment box) | `master_talk.cpp` `Panels`; `master_talk_2.cpp` `FirstMember`, `MemberAt`, `DrawMasterScreen`, the two pupil tests, the pick's cursor wrap; `master_quit.cpp` `MemberAt`, `DrawMasterScreen`, the two after-checks, `MasterGrant_Step2Next` |
 
 Window kinds 5 and 6 of handler 7 are set up only by `shop_trade.cpp`

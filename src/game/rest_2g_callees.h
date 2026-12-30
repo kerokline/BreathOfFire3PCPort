@@ -22,7 +22,7 @@ constexpr ::bof3::image::Va kRecord4X{0x8031F4};         // window record 4's +4
 constexpr ::bof3::image::Va kParty{0x904062};            // the party's three character ids, then the reserve's
 constexpr ::bof3::image::Va kMemberRecord{0x66972C};     // the character-to-record byte (Character_IndexById in symbols.toml; docs/menu_lists.md section 8)
 
-// The battle party's field objects (ObjTrio, 0x14C each): +0x89 the character id.
+// The battle party's field objects (Party_Members, 0x14C each): +0x89 the character id.
 constexpr ::bof3::image::Va kObjTrio{0x802D40};
 constexpr std::uint32_t kObjStride = 0x14C;
 // The character records (CharacterRecords, 0xA4 each): +0xA the level, +0xC the EXP.

@@ -126,7 +126,7 @@ const unsigned char* EffectByArgument(unsigned index, const char* who) {
     return rv::Bytes(Effect_Objects) + i * kEffectStride;
 }
 
-const unsigned char* Member(unsigned m) { return At(::bof3::Img(ObjTrio_addr) + 0x14c + (m - 1) * kMemberStride); }
+const unsigned char* Member(unsigned m) { return At(::bof3::Img(Party_Members_addr) + 0x14c + (m - 1) * kMemberStride); }
 
 bool MapTarget(unsigned char b) { return b == 0xF2; }
 
@@ -1933,7 +1933,7 @@ extern "C" void __cdecl PartyAction0_Member2Begin(void) {
 
 // original 0x51C6A0 (0x92 bytes): the point two steps beyond effect object
 // `index` in Sprite_Current's direction - the record's position and the
-// direction read once, first - against ObjTrio's records 1 .. Field_MemberCount
+// direction read once, first - against Party_Members's records 1 .. Field_MemberCount
 // - 1, the count and the record's height word re-read for each:
 // Sprite_PointInReach(x, z, height, 1, member) non-zero gives 1.
 extern "C" unsigned char __cdecl PartyAction_MemberBeyondEffect(unsigned index) {

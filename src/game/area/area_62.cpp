@@ -42,7 +42,7 @@ void AddWord(unsigned char* p, int v) { SetWord(p, static_cast<unsigned>(Word(p)
 // +0x8A one on.
 extern "C" void __cdecl Area62_ArmTailGiveItem(void) {
     Field_ActiveMember[0x80] = static_cast<unsigned char>(Field_ActiveMember[0x80] & 0xFE);
-    if (B(::bof3::Img(ObjTrio_addr) + 0x89) != 6) return;
+    if (B(::bof3::Img(Party_Members_addr) + 0x89) != 6) return;
     AH_CALL(ScriptFlags_Set40)();
     unsigned char* const member = Field_ActiveMember;
     B(::bof3::Img(AreaW0a_TailKind_addr)) = 0x2A;

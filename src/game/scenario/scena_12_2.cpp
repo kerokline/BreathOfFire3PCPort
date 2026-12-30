@@ -181,7 +181,7 @@ namespace {
 // 0x82 / 0x83, 0x84 / 0x85) and afresh for each later one; the counter byte
 // 0x90384A afresh at each test.
 void EnterAreaBody() {
-    auto* const member0 = ObjTrio;
+    auto* const member0 = Party_Members;
     unsigned area = Area();
     if (area == 0x65) {
         const unsigned c = Counter(2);
@@ -359,7 +359,7 @@ void Hop(unsigned char c0, unsigned char c2, unsigned char c1, unsigned char ste
 void Run8Greet() {
     const unsigned fd = Cond_ByteFD;
     if (fd != 2 && fd != 3) return;
-    const unsigned who = ObjTrio[0].char_id;
+    const unsigned who = Party_Members[0].char_id;
     if (who < 2 || who > 8 || who == 3) return;
     const bool odd = who == 5 || who == 8;
     unsigned short id;
@@ -1113,10 +1113,10 @@ SC12_EXPORT void __cdecl Scena12_Run8(void) {
 // original 0x561170: run 9, steps 0..2, 0xA..0x12, 0x14..0x16, 0x1E..0x22,
 // 0x2B..0x2F (a byte table over 0..0x2F, then 25 cases).
 SC12_EXPORT void __cdecl Scena12_Run9(void) {
-    auto* const member2 = &ObjTrio[2];
+    auto* const member2 = &Party_Members[2];
     switch (MoveScript_PartyRecords[0x65]) {
     case 0:
-        if (rv::Bytes(&ObjTrio[2])[0x137] == 3) break;
+        if (rv::Bytes(&Party_Members[2])[0x137] == 3) break;
         SH_CALL(Party_DropIn)(0);
         SetStep(1);
         break;
@@ -1385,7 +1385,7 @@ SC12_EXPORT unsigned char __cdecl Scena12_ArriveHook(int x, int /*z*/) {
 // every bound a signed inclusive compare). 1 when a step starts a scene:
 //   area 0x86, flag 1 clear: x 0x1F.8..0x20.8, z 0x24.8..0x27 - counters 0,
 //     step 0xA, run 9, the four cells (0x2D..0x2E, 0x29..0x2A) to 0x70, flag 1;
-//   area 0x86, flag 1 set: ObjTrio +0x3C at most 0x200.0, x 0x2E..0x2F.8,
+//   area 0x86, flag 1 set: Party_Members +0x3C at most 0x200.0, x 0x2E..0x2F.8,
 //     z 0x29..0x2A - counters 0, step 0x21, run 9;
 //   area 0x85, flag 0x19 clear: x 0x33..0x34.8, z 0x29..0x29.8 - counter 0
 //     0, step 0xA, run 4;
@@ -1395,7 +1395,7 @@ SC12_EXPORT unsigned char __cdecl Scena12_ArriveHook(int x, int /*z*/) {
 //     0xA) - counter 0 0, run 7.
 // Each area test reads Game_AreaNumber afresh.
 SC12_EXPORT unsigned char __cdecl Scena12_StepHook(int x, int z) {
-    auto* const member0 = ObjTrio;
+    auto* const member0 = Party_Members;
     if (Area() == 0x86) {
         if (!Flag(1)) {
             if (x >= 0x1F8000 && x <= 0x208000 && z >= 0x248000 && z <= 0x270000) {
@@ -1469,7 +1469,7 @@ SC12_EXPORT unsigned char __cdecl Scena12_CellHook(unsigned a, unsigned b) {
 // call, is 5), run 5; 1.
 SC12_EXPORT unsigned char __cdecl Scena12_CellTalk(void) {
     Set40();
-    const unsigned char leader = ObjTrio[0].char_id;
+    const unsigned char leader = Party_Members[0].char_id;
     ClearCounters();
     SetStep(0);
     if (leader == 5) SetStep(5);

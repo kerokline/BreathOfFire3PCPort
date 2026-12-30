@@ -137,7 +137,7 @@ U FxGround(const U*, U answer) {
 // map cells as 16-bit words (AreaMap_ByteAt sign-extends both), the reach
 // test's height as a word, every other argument whole. The record pointers the
 // reach test is handed are logged by value (the same addresses on both passes:
-// ObjTrio's and Effect_Objects' records).
+// Party_Members's and Effect_Objects' records).
 #define R0A_OURS(name) #name, ::bof3::addr::name, KeyOf(&::name)
 constexpr sh::Answer kG = sh::Answer::kGarbage;
 constexpr U kW = 0xFFFFFFFFu, kU16 = 0xFFFFu;
@@ -161,7 +161,7 @@ const sh::Callee kCallees[] = {
 #undef R0A_OURS
 
 // Beyond field mode's standard regions (which hold Sprite_Current and the
-// sprite records, ObjTrio, Field_State, Field_MemberCount, Effect_Objects and
+// sprite records, Party_Members, Field_State, Field_MemberCount, Effect_Objects and
 // SharedScratch's first bytes): Field_DirectionSteps, which all seven read
 // (0x524DA0 its rows 3 and 5 by address), so that the seed can put every row's
 // boundaries in. .data, restored after the run as every region is.
@@ -211,7 +211,7 @@ void SeedSprite() {
 }
 
 // The member count the two member loops walk to: 0, 1 (no member tested), 2,
-// 3 (the three ObjTrio records), 4 and rarely any byte (records past ObjTrio's
+// 3 (the three Party_Members records), 4 and rarely any byte (records past Party_Members's
 // three, as the original computes them: the stand-in only logs the pointer).
 void SeedCount() { Field_MemberCount = static_cast<unsigned char>(sh::Next() % 16 == 0 ? sh::Next() : PickOf(0, 1, 2, 2, 3, 3, 3, 4)); }
 

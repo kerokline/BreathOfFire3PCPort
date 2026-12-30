@@ -149,7 +149,7 @@ What each does (the `evidence` fields have the addresses):
 - **`Camera_TurnYawToDegrees(a, s)`**: SX's `Camera_TurnToDegrees` shape
   for `Cond_AngleFB`: both arguments x 4096 / 360 (truncated; the angle
   `& 0xFFF`), `Camera_TurnYawStep`. **`Camera_TurnYawStep`**: section 1.
-- **`Member_SetState2_8(m, v)`**: `ObjTrio` record m: `+1` 2, `+2` 8, `+3`
+- **`Member_SetState2_8(m, v)`**: `Party_Members` record m: `+1` 2, `+2` 8, `+3`
   0, `+0xB` v - the state `Field_TileTurn` gives `Sprite_Current` on a
   turn cell ([`event-objs.md`](event-objs.md)), for a member by index.
 - **`Sound_StopChannels`**: section 1.
@@ -161,7 +161,7 @@ What each does (the `evidence` fields have the addresses):
   angle.
 - **`KeyItem_Remove(i)`**: `KeyItem_Add`'s opposite.
 - **`AbilityList_ForType(m, id, working)`**: the saved record
-  `CharacterRecords[m]` (working 0) or the member's working copy `ObjTrio`
+  `CharacterRecords[m]` (working 0) or the member's working copy `Party_Members`
   record m `+0x80`, plus `+0x60` / `+0x6A` / `+0x74` / `+0x7E` by the id's
   type byte `0x65C4D9 + 24 id` (`NameTable_Abilities + 1`, the record
   framing that table's note describes) `& 3`. `Char_AbilityList`
@@ -363,7 +363,7 @@ table, so none aborts; every unchecked index is reproduced.
   non-zero dword it finds there to `SetVolume` as a buffer; banks 7..15
   read past the six records. Its one caller passes 0x207 / 0x208 (bank 2).
 - **`Member_SetState2_8`, `AbilityList_ForType` and
-  `Party_PlaceInFormation` index by whole bytes**: a member past `ObjTrio`'s
+  `Party_PlaceInFormation` index by whole bytes**: a member past `Party_Members`'s
   three, a record past eight, an id past the ability table, a group or slot
   past `Formation_SlotVectors` (whose length is not established), a
   formation past `BattleFormation_Offsets`' 16 pairs (into

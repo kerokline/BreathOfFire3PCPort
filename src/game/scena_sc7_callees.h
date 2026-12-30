@@ -73,15 +73,15 @@ constexpr std::uint32_t kEffectArg = 0x669744;    // MoveScript_EffectArg, s8 by
 constexpr std::uint32_t kDrawPool = 0x9039F0;    // three cells chapter 8 run 2 sets (+3, +4, +6 u16; DrawItemPool_Top +0x1F..+0x22)
 constexpr std::uint32_t kTextRecords = 0x904CE0;  // Text_Records: an item's 16-byte name copied to +0 and +0x20
 
-// The party's field objects (ObjTrio, stride 0x14C), the character records
+// The party's field objects (Party_Members, stride 0x14C), the character records
 // (CharacterRecords, stride 0xA4: +9, +0xB, +0xC, +0x11, +0x12..+0x15, +0x18,
 // +0x58, +0x5B, +0x5C written or read here) and the sprite and effect pools.
 constexpr std::uint32_t kMembers = 0x802D40;
 constexpr std::uint32_t kMemberStride = 0x14C;
-// kLeaderKind: now ObjTrio[0].direction (symbols.toml). member 0 +8
-// kLeaderSlot: now ObjTrio_addr + 0xb (symbols.toml). member 0 +0xB: chapter 7 run 4 keeps its effect slot here
-// kLeaderX: now ObjTrio[0].x (symbols.toml). member 0 +0x34
-// kLeaderZ: now ObjTrio[0].z (symbols.toml). member 0 +0x38
+// kLeaderKind: now Party_Members[0].direction (symbols.toml). member 0 +8
+// kLeaderSlot: now Party_Members_addr + 0xb (symbols.toml). member 0 +0xB: chapter 7 run 4 keeps its effect slot here
+// kLeaderX: now Party_Members[0].x (symbols.toml). member 0 +0x34
+// kLeaderZ: now Party_Members[0].z (symbols.toml). member 0 +0x38
 // kMember1: now Field_Members[4] (symbols.toml). member 1 +0
 // kCharRecords: now CharacterRecords (symbols.toml). CharacterRecords
 constexpr std::uint32_t kRecordStride = 0xA4;

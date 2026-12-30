@@ -194,7 +194,7 @@ unsigned char* TaskSlot(unsigned slot) { return Mem(::bof3::Img(BattleTask_Slots
 
 // The originals index the records by the battle index, unchecked: the enemy's
 // by index - 3 (a party index lands below the enemy records).
-unsigned char* PartyRecord(unsigned i) { return Mem(::bof3::Img(ObjTrio_addr) + i * at::kPartyStride); }
+unsigned char* PartyRecord(unsigned i) { return Mem(::bof3::Img(Party_Members_addr) + i * at::kPartyStride); }
 
 unsigned char* EnemyRecord(unsigned battle_index) {
     return Mem(::bof3::Img(Battle_Enemies_addr) + static_cast<std::uint32_t>(static_cast<int>(battle_index) - 3) * at::kEnemyStride);
@@ -305,7 +305,7 @@ void PutFloatMagicS16(unsigned char* a, int v) {
 // (0x802D40, stride 0x14C) below 3, else the enemy index - 3 (0x93B960,
 // stride 0x128), unchecked.
 unsigned char* ActorRecord(unsigned char actor) {
-    if (actor < 3) return Mem(::bof3::Img(ObjTrio_addr) + actor * at::kPartyStride);
+    if (actor < 3) return Mem(::bof3::Img(Party_Members_addr) + actor * at::kPartyStride);
     return Mem(::bof3::Img(Battle_Enemies_addr) + (static_cast<std::uint32_t>(actor) - 3) * at::kEnemyStride);
 }
 
@@ -1258,7 +1258,7 @@ MS16_EXPORT unsigned char __cdecl Magic073_CountReacting(void) {
         if (MH_CALL(Battle_ActorIsOut)(static_cast<unsigned char>(i + 3)) == 0 && Mem(::bof3::Img(Battle_Enemies_addr) + 0x379 + i * magic_harness::at::kEnemyStride)[0] == 6)
             ++n;
     for (unsigned char i = 0; i < 3; ++i)
-        if (MH_CALL(Battle_ActorIsOut)(i) == 0 && Mem(::bof3::Img(ObjTrio_addr) + 0x1 + i * magic_harness::at::kPartyStride)[0] == 6) ++n;
+        if (MH_CALL(Battle_ActorIsOut)(i) == 0 && Mem(::bof3::Img(Party_Members_addr) + 0x1 + i * magic_harness::at::kPartyStride)[0] == 6) ++n;
     return n;
 }
 

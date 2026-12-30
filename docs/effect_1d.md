@@ -89,7 +89,7 @@ over. Which script waits was not traced.
 | 0x23 / 1 | `EffectKind23_SpawnRays` `0x46F7D0` | with `+9` bit 2, `Effect_FindFree`; a record found gets `+0` 1, `+5` 0x24 (nothing else); `+9` down, at 0 `+1` up |
 | 0x23 / 2 | FC1's `Effect_StateRelease` `0x46A310` | |
 | 0x24 / 0 | `EffectKind24_Start` `0x46F840` | through `record + 0xC` taken on entry: length `+0xC` 0x600, scales `+0x12` = `+0x14` = 0x100, angles `+0xE` = `Rand & 0x700`, `+0x10` = `Rand & 0xF00`, colour `+0x18`, `+0x17`, `+0x16` = 0xFF (that order), then `+0x16` = 0 on an odd `Rand`, `+0x18` = 0 on the next odd one; `+1` up |
-| 0x24 / 1 | `EffectKind24_Shrink` `0x46F8B0` | `0x46FAE0(record + 0xC)` draws four Gouraud lines from **the leader's** point (`ObjTrio` `+0x34..+0x3C`), not the ray record's; `+0x12` - 0x10, held at 0 (s16); while it is below 0x80, `+0x14` - 0x10; once `+0x14` is below 0 (s16), `+0x12` = 0 (sic: section 7) and `+1` up |
+| 0x24 / 1 | `EffectKind24_Shrink` `0x46F8B0` | `0x46FAE0(record + 0xC)` draws four Gouraud lines from **the leader's** point (`Party_Members` `+0x34..+0x3C`), not the ray record's; `+0x12` - 0x10, held at 0 (s16); while it is below 0x80, `+0x14` - 0x10; once `+0x14` is below 0 (s16), `+0x12` = 0 (sic: section 7) and `+1` up |
 | 0x24 / 2 | `Effect_StateRelease` | |
 
 ### 1.4 Kind 0x25 (`EffectKind25_Run` `0x46F900`)
@@ -178,7 +178,7 @@ whose name holds it). Shapes: 28 `kEffect` (each clone's own kind; the seven
 dispatchers' `state_span` their table's length - 6, 3, 3, 3, 5, 3, 3), two
 `kCall` (the draw helpers). The seven tables are `DataTable`s, swapped for
 recorders on both sides. No region beyond effect mode's standard ones: the
-records, `Sprite_Current`, `ObjTrio` (the leader), `Prim_VertexScratch`,
+records, `Sprite_Current`, `Party_Members` (the leader), `Prim_VertexScratch`,
 `MapView_ScreenXY` and the counter `0x903848` (in `0x903840..`), the packet
 buffer.
 
@@ -392,7 +392,7 @@ it passed under the old switch and is refused now. The fuzz is unchanged; the gr
   effect: the next state is `Effect_StateRelease`, so the ray is not drawn
   again. Reproduced (control 38 shows it is observable in the record).
 - **Rays are drawn from the leader** (D238), not from the kind-0x23 record that
-  spawned them: `0x46FAE0` reads `ObjTrio` `+0x34..+0x3C`, and neither the
+  spawned them: `0x46FAE0` reads `Party_Members` `+0x34..+0x3C`, and neither the
   spawner nor `EffectKind24_Start` gives the ray a position. Whether that is
   the intent (a burst round the party) is the owner's to say.
 - **`EffectKind26_DrawBand`'s outer shade wraps past t = 0x500** (D238) ((0x500 - t)

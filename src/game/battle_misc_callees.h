@@ -32,7 +32,7 @@ constexpr ::bof3::image::Va kCueTable{0x64E3BC};
 // The current enemy object (0x93B960 + n * 0x128), PSX 0x801EB458.
 constexpr ::bof3::image::Va kCurrentEnemy{0x939AD8};
 // The enemy objects: 8 of 0x128 bytes; the working record is at +0x80
-// (EnemyWorkingRecords 0x93B9E0). The party's are ObjTrio's, 3 of 0x14C.
+// (EnemyWorkingRecords 0x93B9E0). The party's are Party_Members's, 3 of 0x14C.
 // kEnemyObjects: now Battle_Enemies (symbols.toml).
 constexpr U kEnemyStride = 0x128;
 constexpr U kPartyStride = 0x14C;
@@ -87,7 +87,7 @@ namespace at {
 inline U Of(const volatile void* p) { return Low32(p); }
 inline U Sprite_CurrentAt() { return Of(&Sprite_Current); }
 inline U Field_StateAt() { return Of(&Field_State); }
-inline U ObjTrioAt() { return Of(ObjTrio); }
+inline U Party_MembersAt() { return Of(Party_Members); }
 inline U Sprite_ObjectsAt() { return Of(Sprite_Objects); }
 }  // namespace at
 

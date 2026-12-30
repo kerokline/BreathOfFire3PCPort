@@ -206,7 +206,7 @@ clear; `Encounter_Rows`; `Effect_Objects`, `Sprite_DrawRecords`,
 spawn overwrites); `Gfx_VramShadow` and `Gfx_UnpackScratch` (graphics
 caches, by construction). The no-fade baseline (`r1`, the brief's craft with
 nothing happening) gave no overlay-born row at all, and two one-byte party
-bytes (`ObjTrio+0x8`, `PartyWorkingRecords+0x1A`, 0 fresh, 3 and 1 on the
+bytes (`Party_Members+0x8`, `PartyWorkingRecords+0x1A`, 0 fresh, 3 and 1 on the
 revisit) - unread.
 
 ### 2.3 The candidates

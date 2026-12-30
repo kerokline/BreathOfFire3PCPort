@@ -55,10 +55,10 @@ constexpr ::bof3::image::Va kFocusObject{0x903804};
 // kCondRow14: now Cond_Flags[0x70] (symbols.toml).
 // The chapter's flag row (a pointer the chapters keep at 0x929ED0).
 constexpr ::bof3::image::Va kFlagRow{0x929ED0};
-// The party records (ObjTrio, 0x14C each): the leader's +0x89 (0x802DC9;
+// The party records (Party_Members, 0x14C each): the leader's +0x89 (0x802DC9;
 // the record k's is k * 0x14C on), and the +0x80 block (0xA4 bytes from
 // 0x802DC0) area 192's pass copies each member's character record into.
-// kLeader89: now ObjTrio[0].char_id (symbols.toml).
+// kLeader89: now Party_Members[0].char_id (symbols.toml).
 constexpr ::bof3::image::Va kParty80{0x802DC0};
 constexpr std::uint32_t kPartyStride = 0x14C;
 // The party list (a member id a byte, Field_MemberCount of them) and

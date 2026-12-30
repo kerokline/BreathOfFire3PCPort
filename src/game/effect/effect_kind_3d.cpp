@@ -260,13 +260,13 @@ extern "C" void __cdecl EffectKind3D_Fade(void) {
 
 // original 0x474A40: the glow's draw mode (the page at (0x380, 0x100), abr 1,
 // dtd 1) committed at slot 1; the glow (EffectKind3D_DrawFan) at a copy of
-// the leader's point (ObjTrio +0x34, +0x38, +0x3C + 0x80 << 16), `size` (its
+// the leader's point (Party_Members +0x34, +0x38, +0x3C + 0x80 << 16), `size` (its
 // low word; the whole dword passed on), grey 0x60 at the centre, black at the
 // rim.
 extern "C" void __cdecl EffectKind3D_DrawGlow(unsigned size) {
     Mode(1, 0x380, 0x100, 1);
     SH_CALL(Gfx_CommitPrim)(1, 0xC);
-    const unsigned char* const leader = At(::bof3::Img(ObjTrio_addr) + 0x34);
+    const unsigned char* const leader = At(::bof3::Img(Party_Members_addr) + 0x34);
     const std::int32_t point[3] = {Long(leader), Long(leader + 4), static_cast<std::int32_t>(UL(leader + 8) + 0x800000u)};
     SH_CALL(EffectKind3D_DrawFan)(point, size, 0x60, 0);
 }
@@ -296,7 +296,7 @@ extern "C" void __cdecl EffectKind3D_RingSpawn(void) {
 
 // original 0x474C80: each ring in use by its state +0x15 - 0: width +0x10 0,
 // half-thickness +0x12 0x10, shade +0x17 0x20, count +0x16 0x20, state up; 1:
-// the point the leader's (ObjTrio +0x34, +0x38, +0x3C + 0x80 << 16), the width
+// the point the leader's (Party_Members +0x34, +0x38, +0x3C + 0x80 << 16), the width
 // up 8, the shade and count down 1 - the count at 0, the ring freed - and
 // drawn (EffectKind3D_DrawRing); any other, nothing. al 1 when any was in use.
 extern "C" unsigned char __cdecl EffectKind3D_RingsStep(void) {
@@ -313,7 +313,7 @@ extern "C" unsigned char __cdecl EffectKind3D_RingsStep(void) {
             r[0x15] = state;
             r[0x16] = 0x20;
         } else if (r[0x15] == 1) {
-            const unsigned char* const leader = At(::bof3::Img(ObjTrio_addr) + 0x34);
+            const unsigned char* const leader = At(::bof3::Img(Party_Members_addr) + 0x34);
             const U x = UL(leader), z = UL(leader + 4);
             SetWord(r + 0x10, Word(r + 0x10) + 8u);
             SetUL(r + 4, z);

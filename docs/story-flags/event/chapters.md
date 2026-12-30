@@ -59,7 +59,7 @@ of save 20).
 | 6 | test | Scena06_Cell3 | scena_sc6.cpp:2319 | Same test as the row above (both 5 and 6 must be set). |
 | 79 | set | Scena07_EnterArea | scena_sc7.cpp:257 | Chapter 7 area entry: set on every entry to area 0x69, no other condition. |
 | 67 | set | Scena08_Start | scena_sc7.cpp:1384 | Chapter 8 start (state 0): row 8 zeroed, counters zeroed, record 0 party bits, key item 4 swapped for 0xE, then flag 67 set. |
-| 69 | clear | Scena09_Run15 | scena_sc9a.cpp:1497 | Chapter 9 run 15 step 0x46 (when `ObjTrio[1]` byte 0x137 is not 3): message 0x87, step 0x47; also sets chapter 6's flag 62 (row 6, `+0x30`). |
+| 69 | clear | Scena09_Run15 | scena_sc9a.cpp:1497 | Chapter 9 run 15 step 0x46 (when `Party_Members[1]` byte 0x137 is not 3): message 0x87, step 0x47; also sets chapter 6's flag 62 (row 6, `+0x30`). |
 | 64 | set | Scena09_Run15 | scena_sc9a.cpp:1660 | Chapter 9 run 15 step 0x7E, counter 0 = 5: script byte xor 0x80, step 0x7F, then `ChangeArea(0x3B, ...)`. |
 | 51 | set | Scena09_Run15 | scena_sc9a.cpp:1729 | Chapter 9 run 15 step 0x96, after step 0x95 set chapter flag 0x23 and changed into area 0x2D: set, draw pass 0x1F, run ends. |
 | 79 | set | EnterArea10Body | scena_sc9b.cpp:412 | Chapter 10 area entry, area 0x69, `Cond_ByteFD` 0, chapter flag 0x35 clear. |

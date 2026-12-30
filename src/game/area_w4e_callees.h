@@ -52,8 +52,8 @@ constexpr ::bof3::image::Va kFocusObject{0x903804};
 // kMode905E68: now Area_PreviousZone (symbols.toml).
 // kExtra0Byte83: now Sprite_ObjectsExtra[0].area_script (symbols.toml).
 // The word the step-count of area 189's walk is compared with: the leader
-// record's +0x134 (ObjTrio 0x802D40 + 0x134), a pace the walk's start sets.
-// kLeaderPace: now ObjTrio_addr + 0x134 (symbols.toml).
+// record's +0x134 (Party_Members 0x802D40 + 0x134), a pace the walk's start sets.
+// kLeaderPace: now Party_Members_addr + 0x134 (symbols.toml).
 // Area 189's walk counters: a frame word (0x1E0 and 0x3C0 mark it), the
 // byte after it counted up at 0x3C0, a byte the count adds 8 to and the
 // arrival counts down, the facing the walk's start takes (low nibble), and

@@ -351,7 +351,7 @@ extern "C" void __cdecl EffectKind18Sub1D_Rise(void) {
 
 // original 0x505690 (sub-state 3): for the cells one and two along the direction
 // (+0xC, +0x10) from the point: Party_MemberAt(x, z, 0); a member there
-// (al not negative): Field_State and Sprite_Current that member's ObjTrio
+// (al not negative): Field_State and Sprite_Current that member's Party_Members
 // record; Actor_EquipCount(its +0x148, 3, 8) answering 0: unless bit 5 of its
 // Field_ActorStates byte, Sprite_FlashClut(2); Field_FloorHurt(5); then
 // Sprite_Current put back (Field_State left). Then the column at 7; +9 up one;
@@ -367,9 +367,9 @@ extern "C" void __cdecl EffectKind18Sub1D_Hurt(void) {
             s = S();
             continue;
         }
-        const U member = Index(kWho, S8(who), at::kMemberCount, AddressOf(rv::Bytes(ObjTrio)));
+        const U member = Index(kWho, S8(who), at::kMemberCount, AddressOf(rv::Bytes(Party_Members)));
         unsigned char* const saved = S();
-        unsigned char* const object = rv::Bytes(&ObjTrio[member]);
+        unsigned char* const object = rv::Bytes(&Party_Members[member]);
         Field_State = object;
         Sprite_Current = object;
         if (SH_CALL(Actor_EquipCount)(object[0x148], 3, 8) == 0) {

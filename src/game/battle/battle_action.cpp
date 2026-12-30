@@ -87,7 +87,7 @@ std::int32_t L(std::uint32_t address) { return battle_actions::Long(battle_actio
 // The actor objects, by the actor byte: a member's (0..2), or an enemy's
 // (actor - 3, as a 32-bit difference - the originals' `sub eax, 3` after
 // `and eax, 0xFF`).
-unsigned char* Party(unsigned actor) { return battle_actions::At(::bof3::Img(ObjTrio_addr) + (actor & 0xFF) * battle_actions::at::kPartyStride); }
+unsigned char* Party(unsigned actor) { return battle_actions::At(::bof3::Img(Party_Members_addr) + (actor & 0xFF) * battle_actions::at::kPartyStride); }
 
 unsigned char* Enemy(unsigned actor) { return battle_actions::At(::bof3::Img(Battle_Enemies_addr) + ((actor & 0xFF) - 3u) * battle_actions::at::kEnemyStride); }
 
@@ -210,7 +210,7 @@ U LBattleE1(U address) { return static_cast<U>(move_script::Long(move_script::At
 
 unsigned char* PtrAtBattleE1(U address) { return move_script::At(LBattleE1(address)); }
 
-unsigned char* Member(U index) { return move_script::At(::bof3::Img(ObjTrio_addr) + index * battle_e1::at::kMemberSize); }
+unsigned char* Member(U index) { return move_script::At(::bof3::Img(Party_Members_addr) + index * battle_e1::at::kMemberSize); }
 
 // jmp [table + 4 * index]: the entry as read (the fuzz swaps the table's
 // cells for its recorders), a Fatal past `entries` (the original jumps
@@ -260,7 +260,7 @@ void SetPtrAtBattlePhases(std::uint32_t address, const unsigned char* p) {
     battle_phases::SetLong(battle_phases::At(address), static_cast<std::int32_t>(Low32(p)));
 }
 
-unsigned char* MemberBattlePhases(unsigned index) { return battle_phases::At(::bof3::Img(ObjTrio_addr) + index * battle_phases::at::kMemberSize); }
+unsigned char* MemberBattlePhases(unsigned index) { return battle_phases::At(::bof3::Img(Party_Members_addr) + index * battle_phases::at::kMemberSize); }
 
 unsigned char* EnemyObject(unsigned index) { return battle_phases::At(::bof3::Img(Battle_Enemies_addr) + index * battle_phases::at::kEnemySize); }
 
@@ -339,7 +339,7 @@ unsigned WakeStep(bool party, unsigned bit, unsigned single, unsigned many) {
     return 1;
 }
 
-unsigned char* MemberBattleTurnSteps(unsigned i) { return move_script::At(::bof3::Img(ObjTrio_addr) + (i & 0xFF) * battle_turn_steps::at::kPartyStride); }
+unsigned char* MemberBattleTurnSteps(unsigned i) { return move_script::At(::bof3::Img(Party_Members_addr) + (i & 0xFF) * battle_turn_steps::at::kPartyStride); }
 
 unsigned char& BBattleTurnSteps(std::uint32_t address) { return *move_script::At(address); }
 
@@ -761,7 +761,7 @@ extern "C" void __cdecl Cmd_ConfirmDefend(void) {
 // 0x801D2598 by the sibling's names/functions.toml, read and agreeing):
 // window 4's +3 = 2; each of the s8 0x904AC3 entries 0x904AB6[i] (the
 // count re-read each pass) not 0xFF and not out whose command +0x125 is 5
-// (an item) - an entry is indexed into ObjTrio unchecked -, BE4's
+// (an item) - an entry is indexed into Party_Members unchecked -, BE4's
 // 0x446D90(+0x12E, word +0x126) gives the item back; then each member not
 // out (0x904AB0 of them, re-read) - with 0x904B8E set only one whose +0x134
 // has 0x10 - goes to state 2 (+1); round flags |= 0x10, LoadDatFile(0xD1),
@@ -1029,7 +1029,7 @@ extern "C" void __cdecl BattleAction_AbilityStep(void) { StepBattleActions(::bof
 // original 0x42F680 (PSX 0x801D32FC): the ability's checks. The id (the
 // action record's u16 +2) to 0x904B80.
 //   - Battle_ActionSuitsTarget answers non-zero: the actor leaves the turn
-//     order, and ObjTrio + 0x14C * actor gets +1 = 2 and +2 = 0 - a member's
+//     order, and Party_Members + 0x14C * actor gets +1 = 2 and +2 = 0 - a member's
 //     object by the formula even for an enemy actor, as the original has it
 //     (docs/battle_actions.md section 3) - and the phase stays 3 at step 0,
 //     0x904AA2 0.
@@ -1189,7 +1189,7 @@ extern "C" void __cdecl BattleAction_ItemStep(void) { StepBattleActions(::bof3::
 
 // original 0x42FB00 (PSX 0x801D3A44): the item's check. The action record's
 // u16 +2 to 0x904B80. Battle_ItemSuitsTarget non-zero: the queued item goes
-// back (Battle_ReturnQueuedItem), the actor leaves the turn order, ObjTrio +
+// back (Battle_ReturnQueuedItem), the actor leaves the turn order, Party_Members +
 // 0x14C * actor gets +1 = 2 and +2 = 0 (as the ability's), step 0 with
 // 0x904AA2 0. Else the item's name (Item_NamePtr(the record's +3, +2)) is
 // copied to 0x904EA0 and shown as a kind-1 banner (1, 1, 0, 0x1E); 0x904AA3

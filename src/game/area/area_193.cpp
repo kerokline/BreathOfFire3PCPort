@@ -136,7 +136,7 @@ extern "C" void __cdecl Area193_ChoiceMessageState(void) {
 extern "C" void __cdecl Area193_MemberBit0Leader7(void) {
     unsigned char* const member = Field_ActiveMember;
     member[0x80] = static_cast<unsigned char>(member[0x80] & 0xFE);
-    if (B(::bof3::Img(ObjTrio_addr) + 0x89) != 7) return;
+    if (B(::bof3::Img(Party_Members_addr) + 0x89) != 7) return;
     AH_CALL(ScriptFlags_Set40)();
     AddWord(Field_ActiveMember + 0x8A, 1);
 }

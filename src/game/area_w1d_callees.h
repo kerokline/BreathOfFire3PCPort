@@ -56,16 +56,16 @@ constexpr ::bof3::image::Va kScriptFlagsHigh{0x9039A3};
 // Text_Records (typeless in symbols.toml): area 62's tail copies an item's
 // 16-byte name record into its first 16 bytes.
 constexpr ::bof3::image::Va kTextRecords{0x904CE0};
-// The leader's record (ObjTrio record 0) and the fields the areas read or
+// The leader's record (Party_Members record 0) and the fields the areas read or
 // write in it directly: +1..+3 (the state bytes area 56 sets before
 // MoveCmd_TestFB), +8 (the pose the step hook compares), +0x2E / +0x30 (the
 // cell words Effect_Spawn takes), +0x36 / +0x3A (the high words of x and z),
 // +0x89 (Character_IndexById's index), the dword +0x134 (areas 63 / 64
 // store it less 5 to Field_StepCount).
-// kLeader: now ObjTrio (symbols.toml).
-// kLeaderPose: now ObjTrio[0].direction (symbols.toml).
-// kLeaderByte89: now ObjTrio[0].char_id (symbols.toml).
-// kLeaderDword134: now ObjTrio_addr + 0x134 (symbols.toml).
+// kLeader: now Party_Members (symbols.toml).
+// kLeaderPose: now Party_Members[0].direction (symbols.toml).
+// kLeaderByte89: now Party_Members[0].char_id (symbols.toml).
+// kLeaderDword134: now Party_Members_addr + 0x134 (symbols.toml).
 // Named cells, by address for the fuzz's regions (symbols.gen.h spells each
 // name as a macro of its value):
 // kEffectObjects: now Effect_Objects (symbols.toml). Effect_Objects, records of 0x80

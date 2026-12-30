@@ -13685,7 +13685,7 @@ designed in rather than bolted on.
   rest: `BC c1 c2 l r` pushes the levels l and r, `BD c1 c2 n` and `D1 c1 c2 x n` an object n, the scenario's three
   calls (the leader on cells 0x3D..0x3F) `0x50, 0x50`.
 - **New behaviour:** `BC` and the scenario's three play the cue at the level table's entries l (left) and r
-  (right); `BD` and `D1` play it only when the leader's cell (`ObjTrio` 0's `+0x36` / `+0x3A`) is within 22 of
+  (right); `BD` and `D1` play it only when the leader's cell (`Party_Members` 0's `+0x36` / `+0x3A`) is within 22 of
   object n's (`Sprite_Objects[n]`, both axes, inclusive), at the level of the innermost of the six rings it is in
   (22 and 18: entry 0x40; 12: 0x31; 8: 0x21; 6: 0x11; 2: 4), and not at all outside 22. The table (US `0x80182288`,
   82 words) is taken as its rule - entry 0 0x3FFF, 1..64 down 0x100 each from 0x3FFF, 65..81 down 0x10 each from
@@ -13705,7 +13705,7 @@ designed in rather than bolted on.
   (`GAME.EMI#0` US `0x801A98F4`, `0x801AA568`) US `0x8015D820` (JP `0x8015E210`) with `(c1:c2, n)`; the jal scan of
   the US disc finds no other caller of either. The first sets SndQueueCue's volume cells (US `0x8018B3D8` /
   `0x8018B3DC`) from the table and queues the cue; the second tests the six rings against the leader record
-  (`0x80145E90`, the PC's `ObjTrio` 0, as `MoveScript_ObjectKind`'s twins show) and object n (`0x80146888` + n x
+  (`0x80145E90`, the PC's `Party_Members` 0, as `MoveScript_ObjectKind`'s twins show) and object n (`0x80146888` + n x
   0x98, the PC's `Sprite_Objects`), setting the cells and queueing the cue for each ring it is inside - the same
   voices keyed again in one frame, one onset at the innermost ring's level. SndQueueCue (US `0x8015DF18`) applies
   the cells (`SsUtSetDetVVol`) to a cue whose bank entry has bit 7 of its byte 1 - every cue of the area bank (bank
@@ -17861,7 +17861,7 @@ designed in rather than bolted on.
   first list `0x904062`, `Party_Count(0)` of them), and the masters' panels,
   the pick for "be my apprentice" and "stop being my apprentice", the
   all-pupils and any-pupil tests and the skills a master grants (the
-  original: each walker, `Field_MemberCount` of them by `ObjTrio +0x148`).
+  original: each walker, `Field_MemberCount` of them by `Party_Members +0x148`).
   Nothing is written for it: the party lists, the walkers and the count are
   the game's, so the field, the scripts' own party tests and the field menu
   see the team as before. A walker who is not the champion cannot be

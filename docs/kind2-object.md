@@ -129,7 +129,7 @@ in-range entry reaches ours through the detour at the original address.
   the slope's low word; then state 0 and context bit `0x80` cleared.
 
 Movement op `85` (in `MoveScript_Group8`, already ours) moves the object
-toward ObjTrio 0 while `Field_Kind2Hold`; op `D0` places it at
+toward Party_Members 0 while `Field_Kind2Hold`; op `D0` places it at
 `Field_Kind2X` / `Z`. Who sets and clears the hold was not read.
 
 ## 5. Quirks kept, and defects of the 2001 code

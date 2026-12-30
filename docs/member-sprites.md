@@ -81,7 +81,7 @@ bit is a halfword `lhu` where the PC tests a byte);
 
 ## 2. The data
 
-- **Member i** is `ObjTrio + i * 0x14C` (`0x802D40`); the leader is member 0.
+- **Member i** is `Party_Members + i * 0x14C` (`0x802D40`); the leader is member 0.
   The fields read here: +0 bit 0x80 (may jump) and 0x40 (set by the jump),
   +1 the state, +2 the sub-state, +5 the member's index (1 or 2), +6 whom it
   follows (0 the leader, 1, 2), +8 the facing (0..7, `Field_DirectionTo`'s

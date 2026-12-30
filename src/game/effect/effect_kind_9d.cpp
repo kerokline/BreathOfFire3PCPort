@@ -84,21 +84,21 @@ void Dispatch(const char* who, U table, unsigned entries) {
     CodeFn(Handler, UL(At(table + 4 * state)))();
 }
 
-// ObjTrio record m; past the three, ours aborts (the original writes what
+// Party_Members record m; past the three, ours aborts (the original writes what
 // follows).
 unsigned char* Member(unsigned m, const char* who) {
     if (m >= at::kObjTrioCount)
-        bof3::Fatal("%s: party member %u, past ObjTrio's three records - the original writes what follows "
+        bof3::Fatal("%s: party member %u, past Party_Members's three records - the original writes what follows "
                     "(docs/effect_4b.md section 6)",
                     who, m);
-    return rv::Bytes(&ObjTrio[m]);
+    return rv::Bytes(&Party_Members[m]);
 }
 
-// Field_MemberCount as a loop bound over ObjTrio; past three, ours aborts.
+// Field_MemberCount as a loop bound over Party_Members; past three, ours aborts.
 unsigned Members(const char* who) {
     const unsigned n = Field_MemberCount;
     if (n > at::kObjTrioCount)
-        bof3::Fatal("%s: Field_MemberCount is %u, past ObjTrio's three records - the original writes what follows "
+        bof3::Fatal("%s: Field_MemberCount is %u, past Party_Members's three records - the original writes what follows "
                     "(docs/effect_4b.md section 6)",
                     who, n);
     return n;

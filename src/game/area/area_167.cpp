@@ -382,7 +382,7 @@ extern "C" unsigned char __cdecl Area167_ArriveHook(std::int32_t x, std::int32_t
 // none al 0. Else its flag toggled in the story bank, ScriptFlags_Set40, tail
 // kind 0x20 at state 5, al 1.
 extern "C" unsigned char __cdecl Area167_CellHook(unsigned x, unsigned z) {
-    const unsigned char facing = ObjTrio[0].direction;
+    const unsigned char facing = Party_Members[0].direction;
     const auto bx = static_cast<unsigned char>(x);
     const auto bz = static_cast<unsigned char>(z);
     U found = 0;

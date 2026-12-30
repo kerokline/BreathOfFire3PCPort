@@ -43,7 +43,7 @@ U LBattleE1(U address) { return static_cast<U>(move_script::Long(move_script::At
 
 unsigned char* Packet() { return Gfx_PacketNext; }
 
-unsigned char* Member(U index) { return move_script::At(::bof3::Img(ObjTrio_addr) + index * battle_e1::at::kMemberSize); }
+unsigned char* Member(U index) { return move_script::At(::bof3::Img(Party_Members_addr) + index * battle_e1::at::kMemberSize); }
 
 // fild dword / fstp dword: the int to a float, nearest.
 void PutFloat(unsigned char* p, std::int32_t v) {

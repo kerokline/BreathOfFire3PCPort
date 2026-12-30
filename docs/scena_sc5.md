@@ -109,7 +109,7 @@ handler reached through a chapter table, no arguments read; **direct** - an
 | `0x54A0D0` | Scena05_Run21 | 0x78 | state (run 21) | flag 0x3A set and cleared around a drop-in |
 | `0x54A150` | Scena05_Run22 | 0x45 | state (run 22) | message 0x4C and its close |
 | `0x54A1A0` | Scena05_PartyCounter | 0x37 | direct (Run16) | counter 1 = 1 for a party byte 5, then 2 for a 6 |
-| `0x54A1E0` | Scena05_SpawnMember | 0xB3 | direct (Run20), (kind) | an effect at ObjTrio record 0 (kind 6, +6 kind + 0x70, +0x10 the member's byte) |
+| `0x54A1E0` | Scena05_SpawnMember | 0xB3 | direct (Run20), (kind) | an effect at Party_Members record 0 (kind 6, +6 kind + 0x70, +0x10 the member's byte) |
 | `0x54A2A0` | Scena05_ObjectTrigger | 0x1F | slot 1, object | `Scena05_Objects[object +0x86]` (object, bits) |
 | `0x54A2C0` | Scena05_Object01 | 0x4D | state (object 1) | flag 2 clear: set it, run 0x15 |
 | `0x54A310` | Scena05_Object02 | 0x38 | state (object 2) | flag 0xB, run 8 |
@@ -149,7 +149,7 @@ checked entry by entry against the jump tables (`scratchpad/sc5/sw.py`).
 0x7F, 1 or 2 (6 in two places) picks a branch; *the music wait*
 `Music_LoadFile(t)`, `Task_Sleep(1)` until `File_LoadDone` (EnterArea's
 0x45 and 0x50 load without playing); *a battle at the leader*
-`0x532ED0(ObjTrio +0x34, +0x38, n)` then `Field_StartEventBattle(n)`.
+`0x532ED0(Party_Members +0x34, +0x38, n)` then `Field_StartEventBattle(n)`.
 
 **As the originals have them** (each kept, and each said at its site):
 Run9 reads counter 0 once on entry for steps 1 and 2 and step 1 falls into

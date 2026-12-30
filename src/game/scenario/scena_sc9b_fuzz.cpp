@@ -369,7 +369,7 @@ void ArgsRect(std::uint32_t* a) {
 }
 
 std::uint32_t AnFD() { return SH_PICK(0, 1, 2, 3, 4, 5); }
-// ObjTrio +0x8, compared with 4..6 (chapter 9) and 0..2 (chapter 10).
+// Party_Members +0x8, compared with 4..6 (chapter 9) and 0..2 (chapter 10).
 std::uint32_t ALeader8() { return sh::Next() % 8; }
 // A member's +0x89, compared with 2, 4, 5.
 std::uint32_t AKind() { return SH_PICK(2, 4, 5, 1, 3, 6); }
@@ -381,8 +381,8 @@ void Seed9(unsigned k) {
     g_rect = nullptr;
     for (unsigned i = 0; i < at::kCell9Count; ++i) SetD(Scena09_CellHooks_addr + 4 * i, KeyOf(kCellEntries9[i]));
     if (sh::Often()) B(Cond_ByteFD_addr) = static_cast<unsigned char>(AnFD());
-    if (sh::Often()) B(ObjTrio_addr + 0x8) = static_cast<unsigned char>(ALeader8());
-    if (sh::Often()) B(ObjTrio_addr + at::kMemberKind) = static_cast<unsigned char>(AKind());
+    if (sh::Often()) B(Party_Members_addr + 0x8) = static_cast<unsigned char>(ALeader8());
+    if (sh::Often()) B(Party_Members_addr + at::kMemberKind) = static_cast<unsigned char>(AKind());
     if (k == k9StepHook) SeedRect(kRects9, sizeof kRects9 / sizeof kRects9[0]);
 }
 
@@ -401,8 +401,8 @@ void Disturb9(std::uint32_t h) {
         break;
     }
     case 1: B(Cond_ByteFD_addr) = static_cast<unsigned char>(v % 6); break;
-    case 2: B(ObjTrio_addr + 0x8) = static_cast<unsigned char>(v % 8); break;
-    default: B(ObjTrio_addr + at::kMemberKind) = static_cast<unsigned char>(2 + v % 4); break;
+    case 2: B(Party_Members_addr + 0x8) = static_cast<unsigned char>(v % 8); break;
+    default: B(Party_Members_addr + at::kMemberKind) = static_cast<unsigned char>(2 + v % 4); break;
     }
 }
 
@@ -660,16 +660,16 @@ void Seed10(unsigned k) {
     g_rect = nullptr;
     for (unsigned i = 0; i < at::kObject10Count; ++i) SetD(Scena10_Objects_addr + 4 * i, KeyOf(kObjectEntries10[i]));
     // the member count bounded (Run7's copy and the searches read that many
-    // ObjTrio records), the members' bytes from the lists and the tests
+    // Party_Members records), the members' bytes from the lists and the tests
     B(Field_MemberCount_addr) = static_cast<unsigned char>(sh::Next() % 5);
     for (unsigned m = 0; m < 3; ++m) {
-        unsigned char* const r = sh::Mem(ObjTrio_addr + m * at::kObjStride);
+        unsigned char* const r = sh::Mem(Party_Members_addr + m * at::kObjStride);
         if (sh::Often()) r[at::kMemberKind] = sh::Half() ? AListedKind() : static_cast<unsigned char>(AKind());
         if (sh::Half()) r[at::kMemberState] = static_cast<unsigned char>(SH_PICK(3, 2, 0));
     }
     sh::SetPointer(MoveScript_Object_addr, sh::SpriteRecord(sh::Next()));
     if (sh::Often()) B(Cond_ByteFD_addr) = static_cast<unsigned char>(AnFD());
-    if (sh::Often()) B(ObjTrio_addr + 0x8) = static_cast<unsigned char>(ALeader8());
+    if (sh::Often()) B(Party_Members_addr + 0x8) = static_cast<unsigned char>(ALeader8());
     if (sh::Often()) B(Field_Request_addr) = static_cast<unsigned char>(SH_PICK(0, 2, 6));
     if (sh::Half()) SetW(Transition_Busy_addr, 0);
     if (sh::Often()) SetW(MoveScript_PartyRecords_addr + 0x66, SH_PICK(0, 1, 2));
@@ -729,7 +729,7 @@ void Disturb10(std::uint32_t h) {
     case 4: B(Scena10_Slot_addr) = static_cast<unsigned char>(v % 20); break;
     case 5: B(Effect_Objects_addr + ((h >> 12) % 20) * at::kEffectStride) = static_cast<unsigned char>(v & 3); break;
     case 6: B(Field_MemberCount_addr) = static_cast<unsigned char>(v % 5); break;
-    case 7: B(ObjTrio_addr + ((h >> 12) % 3) * at::kObjStride + at::kMemberKind) = static_cast<unsigned char>(v % 10); break;
+    case 7: B(Party_Members_addr + ((h >> 12) % 3) * at::kObjStride + at::kMemberKind) = static_cast<unsigned char>(v % 10); break;
     case 8: SetD((h >> 24) & 1 ? Field_Kind2X_addr : Field_Kind2Z_addr, GetD(Field_Kind2X_addr) ^ (static_cast<std::uint32_t>(v) << 16)); break;
     case 9: sh::Pointer(Sprite_Current_addr)[0xB] = v; break;
     case 10: B(Field_Request_addr) = static_cast<unsigned char>((h >> 24) & 1 ? 2 : v % 7); break;

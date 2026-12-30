@@ -339,7 +339,7 @@ extern "C" int __cdecl Scenario_CellHook(unsigned x, unsigned z) {
 // original 0x56D800: which of `count` (a byte) 5-byte cell records at `table`
 // the cell (x, z) (bytes) stands in, facing right: +0 the area (a byte, to
 // Game_AreaNumber), +1 x, +2 z, +3 bit 7 a run along z (else along x) and the
-// facing in its low nibble (8: any; else ObjTrio's first record +8 must
+// facing in its low nibble (8: any; else Party_Members's first record +8 must
 // match), +4 the run's length (0: none). The first record matching answers
 // its index; one whose cell matches but whose facing does not is passed over
 // (the next record, not the next cell); none, 0xFF. The run's cells are
@@ -363,7 +363,7 @@ extern "C" std::uint32_t __cdecl Field_CellTriggerAt(unsigned char* table, unsig
         }
         if (!hit) continue;
         const unsigned facing = r[3] & 0xF;
-        if (facing == 8 || facing == ObjTrio[0].direction) return i;
+        if (facing == 8 || facing == Party_Members[0].direction) return i;
     }
     return 0xFF;
 }
@@ -1427,8 +1427,8 @@ extern "C" void __cdecl FieldTail_StoryWarp(void) {
             area += 0xFFFF;
             if (static_cast<std::int32_t>(flag) < 0xF6) break;
         }
-        ReturnPoint_X = static_cast<U>(ObjTrio[0].x);
-        ReturnPoint_Z = static_cast<U>(ObjTrio[0].z);
+        ReturnPoint_X = static_cast<U>(Party_Members[0].x);
+        ReturnPoint_Z = static_cast<U>(Party_Members[0].z);
         ReturnPoint_Area = Game_AreaNumber;
         SH_CALL(Field_ChangeArea)(area, 0x430000, 0x160000, 4);
         BFieldE2(::bof3::Img(field_e2::at::kScriptFlags2)) = static_cast<unsigned char>(BFieldE2(::bof3::Img(field_e2::at::kScriptFlags2)) | 0x40);

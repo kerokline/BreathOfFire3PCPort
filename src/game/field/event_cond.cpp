@@ -192,7 +192,7 @@ namespace {
 // sprite-family pointer; it is used below +0x80 only (the sprite head every
 // family shares) unless the pointer is a Sprite_Objects / Sprite_ObjectsExtra /
 // Sprite_Kind2 record. rv::As<records::PartyMember>(p) is given party members
-// (ObjTrio, Field_State).
+// (Party_Members, Field_State).
 using move_script::SetWord;
 
 using move_script::Word;
@@ -701,9 +701,9 @@ extern "C" unsigned char __cdecl EventCond_Status1(const unsigned char** at) {
     return static_cast<unsigned char>((**at == 1 ? bits : static_cast<unsigned char>(~bits)) & 1);
 }
 
-// original 0x57C250 (PSX 0x8015C12C): condition 11 - the leader's member id (ObjTrio +0x89)
+// original 0x57C250 (PSX 0x8015C12C): condition 11 - the leader's member id (Party_Members +0x89)
 // equals it.
-extern "C" unsigned char __cdecl EventCond_LeaderId(const unsigned char** at) { return ObjTrio[0].char_id == **at; }
+extern "C" unsigned char __cdecl EventCond_LeaderId(const unsigned char** at) { return Party_Members[0].char_id == **at; }
 
 // original 0x57C270 (PSX 0x8015C154): condition 12 - story flag `operand` (Flags_Test of
 // 0x904030); the answer is Flags_Test's eax.
@@ -743,7 +743,7 @@ extern "C" int __cdecl MoveScript_Variable(unsigned char index) {
     case 8: return Cond_ByteFD;
     case 9: return Field_StatusBits & 1;
     case 10: return rv::Current<records::SpriteHead>()->script_pos;
-    case 11: return ObjTrio[0].char_id;
+    case 11: return Party_Members[0].char_id;
     case 12: return Long(At(::bof3::Img(Cond_Flags_addr) + 0xa0));
     case 13: return 1;
     default: return 0xFF;
@@ -933,42 +933,42 @@ extern "C" void __cdecl ScriptFlags_Set40(void) {
 }
 
 // original 0x57C7E0 (MoveScript_Flow 0x57701D, Scena03_Scene5 0x5438DC; PSX 0x8015CAA8): bit 6
-// of the three party objects' first byte cleared - ObjTrio_SetBit40's inverse.
-extern "C" void __cdecl ObjTrio_ClearBit40(void) {
-    ObjTrio[0].flags &= 0xBF;
-    ObjTrio[1].flags &= 0xBF;
-    ObjTrio[2].flags &= 0xBF;
+// of the three party objects' first byte cleared - Party_Members_SetBit40's inverse.
+extern "C" void __cdecl Party_Members_ClearBit40(void) {
+    Party_Members[0].flags &= 0xBF;
+    Party_Members[1].flags &= 0xBF;
+    Party_Members[2].flags &= 0xBF;
 }
 
 // original 0x57C810 (PSX 0x8015CAF0): bit 6 of three objects' first byte.
-extern "C" void __cdecl ObjTrio_SetBit40(void) {
-    ObjTrio[0].flags |= 0x40;
-    ObjTrio[1].flags |= 0x40;
-    ObjTrio[2].flags |= 0x40;
+extern "C" void __cdecl Party_Members_SetBit40(void) {
+    Party_Members[0].flags |= 0x40;
+    Party_Members[1].flags |= 0x40;
+    Party_Members[2].flags |= 0x40;
 }
 
 // original 0x57C840: what Sprite_Current is (PSX 0x8015CB38): 2 Sprite_Kind2,
-// 1 one of the three ObjTrio objects, 0 one of the 30 Sprite_Objects, 3 one of
+// 1 one of the three Party_Members objects, 0 one of the 30 Sprite_Objects, 3 one of
 // the four Sprite_ObjectsExtra.
 // As the original has it: anything else returns the pointer itself.
 extern "C" int __cdecl MoveScript_ObjectKind(void) {
     const std::uint32_t sprite = AddressMoveCmds(Sprite_Current);
     if (sprite == AddressMoveCmds(rv::Bytes(&Sprite_Kind2))) return 2;
-    const std::uint32_t trio = AddressMoveCmds(rv::Bytes(ObjTrio));
+    const std::uint32_t trio = AddressMoveCmds(rv::Bytes(Party_Members));
     if (sprite == trio || sprite == trio + 0x14C || sprite == trio + 0x298) return 1;
     if (sprite >= AddressMoveCmds(rv::Bytes(Sprite_Objects)) && sprite < AddressMoveCmds(rv::Bytes(Sprite_Objects)) + (Sprite_Objects_count * sizeof(records::SpriteObject))) return 0;
     if (sprite >= AddressMoveCmds(rv::Bytes(Sprite_ObjectsExtra)) && sprite < AddressMoveCmds(rv::Bytes(Sprite_ObjectsExtra)) + (Sprite_ObjectsExtra_count * sizeof(records::SpriteObject))) return 3;
     return static_cast<int>(sprite);
 }
 
-// original 0x57C8A0 (PSX 0x8015CC04): party member m's field object (ObjTrio + m * 0x14C, m
+// original 0x57C8A0 (PSX 0x8015CC04): party member m's field object (Party_Members + m * 0x14C, m
 // the first argument's low byte, unchecked): state +1 2, sub-state +2 8, +3 0,
 // +0xB the second argument's low byte - Field_TileTurn's state 2 / 8 for a
 // member by index. Area 51 passes 1; areas 148, EffectKind28_PushParty 0x4703F0,
 // EffectKind2A_PushParty 0x4712E0 and 0x4849A0 pass 2 or a table byte. PSX 0x8015CC04
 // (pairs_propagated "call").
 extern "C" void __cdecl Member_SetState2_8(unsigned member, unsigned value) {
-    unsigned char* const o = rv::Bytes(&ObjTrio[member & 0xFF]);
+    unsigned char* const o = rv::Bytes(&Party_Members[member & 0xFF]);
     o[1] = 2;
     o[2] = 8;
     o[3] = 0;
@@ -1266,8 +1266,8 @@ void EventCond_Inject() {
     BOF3_INJECT(Camera_EaseYaw);
     BOF3_INJECT(ScriptFlags_Clear40);
     BOF3_INJECT(ScriptFlags_Set40);
-    BOF3_INJECT(ObjTrio_ClearBit40);
-    BOF3_INJECT(ObjTrio_SetBit40);
+    BOF3_INJECT(Party_Members_ClearBit40);
+    BOF3_INJECT(Party_Members_SetBit40);
     BOF3_INJECT(MoveScript_ObjectKind);
     BOF3_INJECT(Member_SetState2_8);
     BOF3_INJECT(MoveCmd_OpE9);

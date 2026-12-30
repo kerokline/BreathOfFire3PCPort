@@ -88,7 +88,7 @@ unsigned char* TaskSlot(unsigned slot) { return Mem(::bof3::Img(BattleTask_Slots
 // The originals index the records by the battle index, unchecked: the party
 // member's by index, the enemy's by index - 3 (a party index lands below the
 // enemy records).
-unsigned char* PartyRecord(unsigned i) { return Mem(::bof3::Img(ObjTrio_addr) + i * at::kPartyStride); }
+unsigned char* PartyRecord(unsigned i) { return Mem(::bof3::Img(Party_Members_addr) + i * at::kPartyStride); }
 
 unsigned char* EnemyRecord(unsigned battle_index) {
     return Mem(::bof3::Img(Battle_Enemies_addr) + static_cast<std::uint32_t>(static_cast<int>(battle_index) - 3) * at::kEnemyStride);

@@ -87,7 +87,7 @@ image (nothing copied).
 | `0x5077B0`, `0x507A50`, `0x507B90` | `_WaitCue29`, `_WaitCue37`, `_WaitCue3B` | `0x26` | `MapView_BuildFlags` 0, the sky `0x10001805`; at the counter's cue `+2` up |
 | `0x5077E0` | `_SkyCool` | `0x8B` | the sky `(5 - r) | (q + 6) << 10 | (q | 0x800000) << 5`, q = 20 `+9` / 100, r = `+9` / 24; `+9` up; above 0x78: `MapView_BuildFlags` 1, `+2` up (`+9` kept) |
 | `0x507870` | `_WaitCue32` | `0x28` | at 0x32: sound 0x208, `+9` 0, `+2` up; nothing drawn |
-| `0x5078A0` | `_SkyDim` | `0xE0` | the warming sky; `_ShadeClut(0x80 - +9 / 3)`; `ObjTrio` record 0's `+0x5D..+0x5F` = `(+9 / 3 - +9) / 2`; `+9` up; above 0x5A: `+9` 0, `+2` up |
+| `0x5078A0` | `_SkyDim` | `0xE0` | the warming sky; `_ShadeClut(0x80 - +9 / 3)`; `Party_Members` record 0's `+0x5D..+0x5F` = `(+9 / 3 - +9) / 2`; `+9` up; above 0x5A: `+9` 0, `+2` up |
 | `0x507980` | `_WaitCue35` | `0x31` | the sky held; at 0x35 `+2` up and sound 0x201 |
 | `0x5079C0` | `_Trail` | `0x85` | the scratch `0x9037A0` = (0xD1C0, 0xCDC0, 0xFC20), angles (0, 0, `Frame_Counter` * 32); `DrawTrail(+9 * 4, 0x1F, 0, 0x18)`; the sky held; `+9` up; above 7 `+2` up |
 | `0x507A80` | `_Flash` | `0x37` | the sky white; sounds 0x202 and 0x200; `+9` 0; `+2` up |
@@ -110,7 +110,7 @@ image (nothing copied).
 | `0x5080A0` | `EffectKind18Sub25_Draw(dy)` | `0x305` | the cell's fixed edge `((+0x3A` or `+0x36) << 7) - 0x3FC0` (by `+8`) and the height `+0x3E - 0x180 .. +0x3E` in the scratch; two leaves (`POLY_FT4`), each moved by `+0x30` times the sign byte i of `0x65E79C` (1, -1), projected, texture `(+0x2E + i) | +8 << 21 | 0x14500000`, linked at the point with dy (0x48); with a lid, a cap over the cell at `+0x3E - 0x140`, its texture the dword `+0x32` of `0x65E79C`, linked with dy 0 |
 | `0x508790` | `EffectKind18Sub26_Draw(dy)` | `0x2E8` | the same, the leaves from `+0x3E - +0x2E`, signs `0x65E804`, texture `(+0x20 + i) | +8 << 21`; the cap at the leaves' height, texture the dword `+0x32` of `0x65E804` |
 
-"The leader at the cell": `ObjTrio` record 0's x, z (`0x802D74`, `0x802D78`).
+"The leader at the cell": `Party_Members` record 0's x, z (`0x802D74`, `0x802D78`).
 With `+8` set the lid lies along x: the leader's z within 0x8000 of
 `(+0x3A + 1) << 16 | 0x8000`, and its x within 0x10000 of `+0x36 << 16` or of
 the next cell; with `+8` clear x and z swap. The distances are `cdq` /
@@ -192,7 +192,7 @@ table's count; the six helpers with arguments `kCall`.
 - **Tables**: the six above, swapped for recorders.
 - **Regions** beyond the standard: CLUT row 4 as loaded
   (`Gfx_ClutStripSource + 0x800`, 0x200 bytes) and live (`Gfx_ClutStrip +
-  0x800`). `ObjTrio` (the leader's point and shade), the counter, the flag
+  0x800`). `Party_Members` (the leader's point and shade), the counter, the flag
   rows, `MapView_BuildFlags`, `Cond_ByteFE`, `Gfx_ClutStripDirty` and the
   scratch are standard.
 - **Seed** (every record the disturbance may move `Sprite_Current` to):

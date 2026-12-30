@@ -40,13 +40,13 @@ out: `Encounter_PartyToPlaces` `0x532860` (`src/game/field/field_6.cpp`)
 walks each of `Field_MemberCount`'s walkers to the spot of **its id's place
 in the second list**, and an id not found there goes to the fourth spot
 (`while (k < 3 && Cond_Flags[0xd5 + k] != id) ++k;` then `PosX(k)`).
-Written at step 1, the count would be 1 and the walker leading ObjTrio's
+Written at step 1, the count would be 1 and the walker leading Party_Members's
 first record - absent from a list of the champion alone - would be moved to
 the fourth entry of `0x7E06E0`, which `Encounter_PlaceMember` never writes
 for a party of three (a stale spot), until step 3's `Field_PartyLoad(1)`
 replaces the record with the champion and `Encounter_PartyAtPlaces` puts it
-at spot 0. Chapter 6 never meets this: `SortParty` sorts ObjTrio by id first,
-so the one id left in its list is ObjTrio's first.
+at spot 0. Chapter 6 never meets this: `SortParty` sorts Party_Members by id first,
+so the one id left in its list is Party_Members's first.
 
 So step 1 saves and changes only the set (the step's select must load the
 champion's row), and step 3 writes the list, the count and the formation
@@ -125,10 +125,10 @@ The run logs the record at both ends (section 6).
 ## 5. The leader after the battle
 
 `Party_PlaceAtSlots` `0x532C10` (step 6, `field_6.cpp`) places the restored
-count's ObjTrio records at the battle spots and looks for the leader as the
+count's Party_Members records at the battle spots and looks for the leader as the
 record whose `+0x89` is the first list's first id; with none it reads the
-record after the last (past ObjTrio for a count of 3), and sets the camera's
-point `Field_Kind2X / Z` from it. In a battle of one, ObjTrio's first record
+record after the last (past Party_Members for a count of 3), and sets the camera's
+point `Field_Kind2X / Z` from it. In a battle of one, Party_Members's first record
 is the champion and the others are the walkers' records `Field_PartyLoad(1)`
 turned off, so a walker leader other than the champion is not found and the
 camera point would come from a stale record. When that would happen,
@@ -235,9 +235,9 @@ champion Rei (set kept, mask `0x1F`) 1 crashed (`nvwgf2um.dll+0x3A76B5`,
 mode 5 step 7, 11 frames after the restore), 0 garbage frames; mode off 0 of
 8, 0 garbage frames. So it needs the mode, and not only the set change.
 
-**Cause** (read, and measured by a diagnostic build that logged ObjTrio's
+**Cause** (read, and measured by a diagnostic build that logged Party_Members's
 second and third records at steps 1, 3 and 6). From step 6 on, the count was
-back at 3 while ObjTrio's second and third records were still the walkers'
+back at 3 while Party_Members's second and third records were still the walkers'
 records from before the battle: `Field_PartyLoad(1)` built only the
 champion and cleared the others' flags (`Party_ClearAll`), and between step
 3 and step 6 nothing else in them changed (the diagnostic: two bytes, the
@@ -357,24 +357,24 @@ loaded party set, whose column for an id it lacks is 3, off the row
 
 **The audit** (read; `grep` over `src/game/battle`, `boss`, `magic`,
 `effect` for `Field_MemberSprite`, the set row `0x669750` / `AreaW0b_PartySet`,
-`ObjTrio[1]` / `[2]`, `Member(1)` / `(2)`, the second list, `+0x148` and
-`+0x89` compares, and the boss files' `ObjTrio` uses), each with what the
+`Party_Members[1]` / `[2]`, `Member(1)` / `(2)`, the second list, `+0x148` and
+`+0x89` compares, and the boss files' `Party_Members` uses), each with what the
 mode's battle of one or changed set does to it:
 
 | Where | Fights | What it reads | In the mode |
 |---|---|---|---|
 | `Boss16_Event` code 2, `BossNina_HookHit` | 16 | id 1's sprite from the loaded row | **crash** when the row lacks id 1. Rule `kNeedsIdInRow 1` |
 | `Boss34_Setup` / `Boss34_Event` (`boss_mikba.cpp`) | 34 (Mikba, chapter 8) | the member whose record (`+0x148`) is `Character_IndexById[4]`, record 4; with none the pick byte `0x675F08` keeps an older value and the event hook still puts "the picked member" first in the order and gives it ability `0x40` | a champion other than record 4 is not that member (a stale index into the off records: inference, hang or worse). Rule `kNeedsRecord 4` |
-| `Boss_SetByLeaderId` (`boss_nina.cpp`), from set-ups 18..20's `EndAreaFight` on the third way out | 18, 19, 20 (chapter 5) | ObjTrio's first record's id - the leader in the original, **the champion** in the mode - into `0x92BF18`, which `Party_PlacesByList` hands `Party_DropIn` after the battle | the post-battle placement entry is the champion's (ids 0, 1, 5, 6) or left as it was (2, 4) instead of the leader's. No crash found; **not built**, an owner call |
+| `Boss_SetByLeaderId` (`boss_nina.cpp`), from set-ups 18..20's `EndAreaFight` on the third way out | 18, 19, 20 (chapter 5) | Party_Members's first record's id - the leader in the original, **the champion** in the mode - into `0x92BF18`, which `Party_PlacesByList` hands `Party_DropIn` after the battle | the post-battle placement entry is the champion's (ids 0, 1, 5, 6) or left as it was (2, 4) instead of the leader's. No crash found; **not built**, an owner call |
 | `Boss25_*` (member 0), `Boss26_End` / `Boss27_End` (members by flags) | 25..27 | member 0 / the flagged members | stood down (section 10) |
 | `Boss01` / `04` / `07` (member 0's forced action) | 1, 4, 7 | member 0 | chapter 0: the mode stands down there |
 | `Boss32_End`, `Boss52_End`, `Boss55_End` | 32, 52, 55 | each member with `+0` bit 0 | the champion alone: fine |
-| `Boss16_Exit` | 16 | `ObjTrio[1].flags |= 0x40` after `Scenario_CallA(1)` | a stale record's flag; step 7's `Field_PartyLoad(0)` rebuilds it. Harmless |
+| `Boss16_Exit` | 16 | `Party_Members[1].flags |= 0x40` after `Scenario_CallA(1)` | a stale record's flag; step 7's `Field_PartyLoad(0)` rebuilds it. Harmless |
 | `Accession_ApplyB` (`magic/accession.cpp`) | any (the acting member's single form) | `Field_MemberSprite(row[0], 0)` - the loaded row's first id | the row is always one holding the champion; `row[0]` is in it, so no crash; with a changed row the form may wear another character (cosmetic, inference; also the original's behaviour in rows whose first id is not the caster's) |
 | `Kaiser` / `BattleFxRestore_LoadDat` | the dragon revert | the set byte (rows 7, `0xD`, `0xE`, `0xF` have files of their own) | follows the row the battle loaded, as the original does |
 | `battle_menu_win.cpp`, `battle_item_cmd.cpp` | any | `0x904065[member slot]` | the second list we wrote, slot 0 the champion: consistent |
 | `battle_loss.cpp` `LossMember(1)` / `(2)`, `Sprite_ReleaseTint(Member(1/2))` | the game over | guarded by the count / a tint release | fine |
-| `effect_kind_54`, `_82`, `_84`, `_ae` | field scenes (member 1's animation, member 2's x) | ObjTrio records 1 and 2 | field-time, the party the game's own (the mode's field half is out of the round) |
+| `effect_kind_54`, `_82`, `_84`, `_ae` | field scenes (member 1's animation, member 2's x) | Party_Members records 1 and 2 | field-time, the party the game's own (the mode's field half is out of the round) |
 
 **What is built.**
 
@@ -467,7 +467,7 @@ id, the champion's (ledger draft H).
 **Built** (the owner's rule): `EndAreaFight`, in the "member lost" branch
 only, asks `solo::SoloBattle_ChampionFightsThis()` - the mode asks for the
 champion (`Solo_ChampionFights()`, which reads nothing with the switch off),
-the battle's member count `0x904AB0` is 1 and ObjTrio's first record holds the
+the battle's member count `0x904AB0` is 1 and Party_Members's first record holds the
 champion's record - and when it says yes takes the end phase's step 2, the
 path the original takes when its last member loses, with one log line. The
 win, the enemy-2 branch and every bout the champion did not fight are the
@@ -509,10 +509,10 @@ behaviour, not ledgered; unset = nothing): `A` lifts fight 34's
 when it is the champion (HP 1 and bit `0x4000` cleared as `ItemUse_Revive`
 does, then HP to the maximum and bit `0x2000` cleared as a full
 `Char_HealHp` does). Under either letter, `SoloBattle_WriteParty` also sets
-`+0x148` of ObjTrio's records 1 and 2 to `0xFF` for fight 34 (step 7's
+`+0x148` of Party_Members's records 1 and 2 to `0xFF` for fight 34 (step 7's
 `Field_PartyLoad(0)` rebuilds them).
 
-**Why that last part.** `Boss34_Setup` scans ObjTrio's three records by
+**Why that last part.** `Boss34_Setup` scans Party_Members's three records by
 `+0x148` with no flag test, the last match winning. In a battle of one the
 records 1 and 2 are the walkers' stale records (`Field_PartyLoad(1)` only
 clears their flags), and with the owner's party `07 04 08` record 1 is Rei's:

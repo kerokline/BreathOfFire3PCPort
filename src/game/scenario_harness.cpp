@@ -382,8 +382,8 @@ const Callee kStandard[] = {
     {SH_OURS(Flags_Clear), 2, {kAll, kU8}, Answer::kGarbage, 0, 0},
     {SH_OURS(ScriptFlags_Set40), 0, {}, Answer::kGarbage, 0, 0},
     {SH_OURS(ScriptFlags_Clear40), 0, {}, Answer::kGarbage, 0, 0},
-    {SH_OURS(ObjTrio_SetBit40), 0, {}, Answer::kGarbage, 0, 0},
-    {"ObjTrio_ClearBit40", bof3::addr::ObjTrio_ClearBit40, KeyOf(ObjTrio_ClearBit40), 0, {}, Answer::kGarbage, 0, 0},   // FO takes it (round twelve)
+    {SH_OURS(Party_Members_SetBit40), 0, {}, Answer::kGarbage, 0, 0},
+    {"Party_Members_ClearBit40", bof3::addr::Party_Members_ClearBit40, KeyOf(Party_Members_ClearBit40), 0, {}, Answer::kGarbage, 0, 0},   // FO takes it (round twelve)
     // the scenario engine
     {SH_OURS(Scenario_CallA), 1, {kU8}, Answer::kGarbage, 0, 0},
     {"Scenario_CallB", bof3::addr::Scenario_CallB, KeyOf(Scenario_CallB), 1, {kU8}, Answer::kGarbage, 0, 0},   // FE2 takes it (round twelve)
@@ -915,7 +915,7 @@ std::uint32_t FxItemHalf(const std::uint32_t*, std::uint32_t answer) {
 }
 std::uint32_t FxRecordIndex(const std::uint32_t*, std::uint32_t answer) { return answer % 12; }   // 0..10, 11 none
 std::uint32_t FxMemberState2_8(const std::uint32_t* a, std::uint32_t answer) {
-    // ObjTrio + member * 0x14C: +1 = 2, +2 = 8, +3 = 0, +0xB = the value's byte
+    // Party_Members + member * 0x14C: +1 = 2, +2 = 8, +3 = 0, +0xB = the value's byte
     // (the member unchecked in the original; past the three it is left alone)
     if ((a[0] & 0xFF) < 3) {
         unsigned char* const o = ObjectOf(a[0] & 0xFF);
@@ -1416,7 +1416,7 @@ std::uint32_t Pick(const std::uint32_t* v, unsigned n) { return v[Next() % n]; }
 unsigned char* Mem(std::uint32_t address) { return move_script::At(address); }
 unsigned char* SpriteRecord(unsigned k) { return Mem(Sprite_Objects_addr + (k % 4) * at::kSpriteStride); }
 unsigned char* EffectRecord(unsigned k) { return Mem(Effect_Objects_addr + (k % at::kEffectCount) * at::kEffectStride); }
-unsigned char* ObjectOf(unsigned k) { return Mem(ObjTrio_addr + (k % 3) * at::kObjStride); }
+unsigned char* ObjectOf(unsigned k) { return Mem(Party_Members_addr + (k % 3) * at::kObjStride); }
 unsigned char* FlagRow() { return Pointer(Chapter_FlagRow_addr); }
 unsigned char* TaskAt(unsigned k) { return SpriteRecord(k); }
 unsigned char* EnemyOf(unsigned char target) {
@@ -1553,7 +1553,7 @@ void Run(const Group& group) {
         {0x937F88, 0x14},                                  // Sprite_Current, Gfx_ClutStripDirty, Frame_Counter, 0x937F98
         {0x7E0918, 4},                                     // Draw_PassFlags
         {0x7E0940, 0xA4},                                  // Sprite_Kind2
-        {ObjTrio_addr, 3 * at::kObjStride},                // ObjTrio: the party's field objects
+        {Party_Members_addr, 3 * at::kObjStride},                // Party_Members: the party's field objects
         {Field_State_addr, 4},                             // Field_State
         {Sprite_Objects_addr, at::kSpriteCount * at::kSpriteStride}, // Sprite_Objects
         {Sprite_ObjectsExtra_addr, 4 * at::kSpriteStride}, // Sprite_ObjectsExtra

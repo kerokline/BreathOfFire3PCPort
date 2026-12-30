@@ -115,7 +115,7 @@ unsigned char TurnStep(unsigned char* object, unsigned char direction, unsigned 
 }
 
 // Sprite_Current may be a Sprite_Objects record or another family whose
-// first 0x80 bytes are a sprite object's (an ObjTrio member, the kind-2
+// first 0x80 bytes are a sprite object's (an Party_Members member, the kind-2
 // object), so only that part is named: rv::Current<records::SpriteHead>()
 // (C2 audit frs F3; typed-data-round.md 3, "C2 audit as run").
 using CounterOp = signed char (__cdecl*)(const unsigned char*);
@@ -137,7 +137,7 @@ namespace {
 const CalleesMoveScript kOriginalsMoveScript = {
     MoveScript_ObjectKind, MoveCmd_Move, MoveCmd_MoveKind2,
     MoveScript_Group6, MoveScript_Group8, MoveScript_Group9, MoveScript_GroupC, MoveScript_GroupD, MoveScript_GroupE,
-    MoveScript_GroupB, MoveScript_FindLabel, MoveScript_Variable, ObjTrio_ClearBit40, ObjTrio_SetBit40,
+    MoveScript_GroupB, MoveScript_FindLabel, MoveScript_Variable, Party_Members_ClearBit40, Party_Members_SetBit40,
     AreaMap_Elevation, Sprite_SetAnimation, Sprite_SetAnimationAt, ScriptFlags_Clear40, ScriptFlags_Set40,
     MoveCmd_OpF9, Sprite_ScriptTickOnce, Sprite_ScriptPeek, Sound_PlayEffect, MoveCmd_OpF7,
     MoveCmd_Attach, MoveCmd_TestFB, MoveCmd_TestFC,
@@ -406,11 +406,11 @@ extern "C" unsigned char __cdecl MoveScript_GroupE(unsigned char* object, const 
         SetPos(object, Pos(object) + 2u);
         object[0] = static_cast<unsigned char>((object[0] & 0xEF) | 0x20);
         return 0xFF;
-    case 0xE0: case 0xE3: {   // E0 t: face the way ObjTrio 0 faces, reversed; E3 t: keep facing; then the talk: message or script t
+    case 0xE0: case 0xE3: {   // E0 t: face the way Party_Members 0 faces, reversed; E3 t: keep facing; then the talk: message or script t
         if (op == 0xE0) {
             object[0] |= 8;
             object[5] = rv::Current<records::SpriteHead>()->direction;
-            value = static_cast<unsigned char>(ObjTrio[0].direction ^ 4);
+            value = static_cast<unsigned char>(Party_Members[0].direction ^ 4);
             move_groups::g.face(value);
         } else {
             object[5] = rv::Current<records::SpriteHead>()->direction & 7;
@@ -826,9 +826,9 @@ extern "C" unsigned char __cdecl MoveScript_GroupC(unsigned char* object, const 
     case 0xCD:
         move_groups::g.tint_release(Sprite_Current);
         return value;
-    case 0xCE: {   // turn toward ObjTrio 0's direction, reversed
+    case 0xCE: {   // turn toward Party_Members 0's direction, reversed
         records::SpriteHead* const sprite = rv::Current<records::SpriteHead>();
-        const auto target = static_cast<unsigned char>(ObjTrio[0].direction ^ 4);
+        const auto target = static_cast<unsigned char>(Party_Members[0].direction ^ 4);
         const auto now = static_cast<unsigned char>(sprite->direction & 7);
         if (now == target) return sprite->direction;
         const int step = static_cast<signed char>(target - now) <= 0 ? -1 : 1;
@@ -862,8 +862,8 @@ extern "C" unsigned char __cdecl MoveScript_Group8(unsigned char* object, const 
         SetPos(object, Pos(object) + 2u);
         return value;
     }
-    case 0x85: {   // the kind-2 object toward ObjTrio 0, repeating until it is there
-        const std::int32_t x = Field_Kind2X, to_x = ObjTrio[0].x, to_z = ObjTrio[0].z, z = Field_Kind2Z;
+    case 0x85: {   // the kind-2 object toward Party_Members 0, repeating until it is there
+        const std::int32_t x = Field_Kind2X, to_x = Party_Members[0].x, to_z = Party_Members[0].z, z = Field_Kind2Z;
         if (x == to_x && z == to_z) {
             if (Field_Kind2Hold == 0) {
                 move_groups::g.set_elevation(move_groups::g.elevation(x, z));
@@ -881,7 +881,7 @@ extern "C" unsigned char __cdecl MoveScript_Group8(unsigned char* object, const 
         const unsigned char steps_z = away(z, to_z);
         if (steps < steps_z) steps = steps_z;
         move_groups::g.elevation(x, z);
-        const std::int32_t nx = ObjTrio[0].x, nz = ObjTrio[0].z;
+        const std::int32_t nx = Party_Members[0].x, nz = Party_Members[0].z;
         Field_Kind2X = nx;
         Field_Kind2Z = nz;
         const std::int32_t h = move_groups::g.elevation(nx, nz);
@@ -1229,7 +1229,7 @@ extern "C" int __cdecl MoveCmd_OpF9(unsigned char toward, unsigned char shift) {
 }
 
 // original 0x5792A0: op F8 m h s t, attach (PSX FUN_801AD768;
-// docs/movement-script.md section 2). For the object kind 1 (the ObjTrio
+// docs/movement-script.md section 2). For the object kind 1 (the Party_Members
 // three): detach when +2 is 1; mode 7 sets +2 to 1 and the handle and s as
 // dwords at +0x18 / +0x1C, then with the context's +4 set the move there over
 // t frames and context +7 = 1; any other mode clears +2 and does not advance.

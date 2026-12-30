@@ -493,7 +493,7 @@ void Seed179(unsigned k) {
         if (ah::Often()) Cond_ByteFD = static_cast<unsigned char>(AH_PICK(0, 0, 1, 0x80));
         break;
     case k179Cell:
-        if (ah::Often()) B(ObjTrio_addr + 0x8) = static_cast<unsigned char>(AH_PICK(1, 1, 0, 2, 0x81, 0x11));
+        if (ah::Often()) B(Party_Members_addr + 0x8) = static_cast<unsigned char>(AH_PICK(1, 1, 0, 2, 0x81, 0x11));
         if (ah::Often()) Cond_ByteFA = static_cast<signed char>(AH_PICK(7, 8, 0x7F, 0x80, 0xFF));
         break;
     default: break;

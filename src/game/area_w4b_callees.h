@@ -49,19 +49,19 @@ constexpr ::bof3::image::Va kEntryZone{0x905E68};
 // A byte area 171's handler 0 compares with 0x4B (a cell of the 0x903Dxx
 // block no other group has read; what it holds is not read here).
 // kGateKey 0x903DB6: CharacterRecords[5].weapon, Momo's (symbols.toml).
-// The leader's record (ObjTrio record 0): x +0x34, z +0x38, the pose byte +8
+// The leader's record (Party_Members record 0): x +0x34, z +0x38, the pose byte +8
 // the hooks compare, +0x89 (Character_IndexById's index, area_w1c), +0x137
 // (area 171's tail waits for it to be 0; field_hidden_callees.h's
 // kLeader137). Party records 1 and 2's words +0x12E (area 170's state 60
 // counts both up).
-// kLeader: now ObjTrio (symbols.toml).
-// kLeaderPose: now ObjTrio[0].direction (symbols.toml).
-// kLeaderX: now ObjTrio[0].x (symbols.toml).
-// kLeaderZ: now ObjTrio[0].z (symbols.toml).
-// kLeader89: now ObjTrio[0].char_id (symbols.toml).
+// kLeader: now Party_Members (symbols.toml).
+// kLeaderPose: now Party_Members[0].direction (symbols.toml).
+// kLeaderX: now Party_Members[0].x (symbols.toml).
+// kLeaderZ: now Party_Members[0].z (symbols.toml).
+// kLeader89: now Party_Members[0].char_id (symbols.toml).
 constexpr ::bof3::image::Va kLeader137{0x802E77};
-// kParty1Word12E: now ObjTrio (symbols.toml). record 1 +0x12E (Field_Members[0x132] until stage C4).
-// kParty2Word12E: now ObjTrio_addr + 0x3c6 (symbols.toml).
+// kParty1Word12E: now Party_Members (symbols.toml). record 1 +0x12E (Field_Members[0x132] until stage C4).
+// kParty2Word12E: now Party_Members_addr + 0x3c6 (symbols.toml).
 constexpr std::uint32_t kPartyStride = 0x14C;
 // The field record's byte +0x128 the member frames set to 2, and the byte
 // +0x149 area 172's fall indexes MoveScript_TintRecords by.

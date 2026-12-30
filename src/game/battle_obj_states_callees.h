@@ -22,7 +22,7 @@ namespace battle_obj_states {
 
 namespace at {
 
-// The party objects (ObjTrio, 0x14C each) are what Sprite_Current and
+// The party objects (Party_Members, 0x14C each) are what Sprite_Current and
 // Field_State point at while BattleParty_RunStates runs them: +0 flags,
 // +1 the state (0x64DFE0), +2 the sub-state, +3 / +4, +5 the actor (0..2;
 // also the battle-task slot 0x441570 reads), +7 a tint record index, +8 the
@@ -30,7 +30,7 @@ namespace at {
 // +0x3E the ground height, +0x5D..+0x5F a colour, +0x89 the character,
 // +0x90 / +0x91 status flags, +0x9A a u16 (MP, by 0x442BD0's subtraction -
 // hypothesis), +0xBA a percentage, +0x125 the action, +0x130 / +0x134 flags.
-// kMembers: now ObjTrio (symbols.toml).
+// kMembers: now Party_Members (symbols.toml).
 constexpr std::uint32_t kMemberSize = 0x14C;
 // The 48 battle-task slots (battle_flow.md): 0x441570 moves the byte +9 of
 // slot Sprite_Current +5 and reads its +0x34 / +0x38.

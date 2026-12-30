@@ -211,10 +211,10 @@ bool PushBlocked() { return ((Field_ScriptFlags2 >> 8) & 0x14u) != 0 || Field_Re
 
 unsigned char* Member(const char* who, unsigned m) {
     if (m >= at::kMembers)
-        bof3::Fatal("%s: Party_MemberAt answered %u - the original indexes ObjTrio past its three records "
+        bof3::Fatal("%s: Party_MemberAt answered %u - the original indexes Party_Members past its three records "
                     "(docs/effect_2a.md section 2)",
                     who, m);
-    return At(::bof3::Img(ObjTrio_addr) + at::kObjStride * m);
+    return At(::bof3::Img(Party_Members_addr) + at::kObjStride * m);
 }
 
 // Kind 0x2A's row: the ground under +0xC / +0x10, both points' heights 0x100
@@ -276,7 +276,7 @@ extern "C" void __cdecl EffectKind2A_Beams(void) {
 // original 0x4712E0: for the ten x cells 0x61..0x6A (each + 0x8000, the cell's
 // middle): Sprite_Current's +0x34 = it, +0x38 = the z cell of +6's row
 // (0x654344 + 2 * +6, << 16); Party_MemberAt(+0x34, +0x38, 0); a member there,
-// with Field_ScriptFlags2's bits 0x1400 clear and Field_Request 0: its ObjTrio
+// with Field_ScriptFlags2's bits 0x1400 clear and Field_Request 0: its Party_Members
 // record's +8 = 5 when the row lies past the member's z (+0x38, signed), else
 // 1; and when the record's +1 is 1, Member_SetState2_8(the member, the row's
 // second byte).

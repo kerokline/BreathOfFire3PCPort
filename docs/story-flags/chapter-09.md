@@ -16,7 +16,7 @@ are run 15's (`scena_sc9a.cpp:1400`), `StepHook9` is `Scena09_StepHook`'s body
 (`scena_sc9b.cpp:1050-1101`).
 
 "Entrance" below is `Cond_ByteFD`, as in chapter 0's table. "Leader kind" is
-`ObjTrio[0].char_id`. Event battle names are those of
+`Party_Members[0].char_id`. Event battle names are those of
 [`../boss-fights.md`](../boss-fights.md).
 
 ## Start
@@ -79,7 +79,7 @@ Line numbers are `scena_sc9a.cpp` unless the cell names another file. "9b" is
 | 35 (0x23) | `Scena09_Run15` step 0x95, :1725 | Run 15 from step 0x8C (`StepHook9` 9b:279, area 0x3B, flag 0x22 set): area 0x35, stream 0, message 0x37, request 6; area change into 0x2D | - | `StepHook9` 9b:248, 254, 279 | progress |
 | 36 (0x24) | `Scena09_Run16` step 1, :1748 | Run 16 (`StepHook9` 9b:254, area 0x2E, flag 0x23 set, 0x24 clear): drop-in 2 | - | `StepHook9` 9b:254 | progress |
 | 37 (0x25) | `StepHook9`, 9b:265 | Area 0x31, flag 2 clear, the rectangle: run 2 starts | `Scena09_Run2` step 7, :456 | `area_w1c.cpp:445` (`Area49_EffectFrame`, row 9 fixed): clears each member's bit while set | transient |
-| 38, 39 (0x26, 0x27) | `Scena09_Run4` step 6 (0x26) / step 5 (0x27), :592 | Object 3 starts run 4 at step 5; step 6 has no starter in the file. With `ObjTrio` height at least 0x8000000 each step sets its flag and goes on only when the other is set too | - | `Scena09_Run4` :593; `effect_5d.cpp:1072` (sub-kind 0x14, table `0x65E31C` = 38, 39: sound 0x20A and a kind 0x6E effect) | progress (both needed) |
+| 38, 39 (0x26, 0x27) | `Scena09_Run4` step 6 (0x26) / step 5 (0x27), :592 | Object 3 starts run 4 at step 5; step 6 has no starter in the file. With `Party_Members` height at least 0x8000000 each step sets its flag and goes on only when the other is set too | - | `Scena09_Run4` :593; `effect_5d.cpp:1072` (sub-kind 0x14, table `0x65E31C` = 38, 39: sound 0x20A and a kind 0x6E effect) | progress (both needed) |
 | 44 (0x2C) | `Scena09_Run9` step 0x16, :1204 | Run 9 from step 0x14 (cell 12): message 0x4B answered with counter 0 0xA, drop-in 8 | - | Cell 12 (9b:1119), `StepHook9` 9b:292 | choice (the other answer ends the run with no flag) |
 | 45 (0x2D) | `SetAndEnd` from `Scena09_Run15` step 1, :1423 | Run 15 step 0 (object 13): drop-in 1 | - | nothing found | optional |
 | 46 (0x2E) | `Scena09_Run14` step 4, :1387 | Run 14 (`StepHook9` 9b:271, area 0x31, flag 0x1E set): areas 0x35 and 0x41 | - | `EnterAreaBody` :183, 239; `StepHook9` 9b:240, 271 | progress |

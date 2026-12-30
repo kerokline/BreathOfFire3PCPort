@@ -40,7 +40,7 @@ namespace at {
 
 // --- the field frame (docs/area_harness.md section 4) ---
 
-// The party's records (ObjTrio: three of 0x14C; record 0 the leader, which
+// The party's records (Party_Members: three of 0x14C; record 0 the leader, which
 // Field_State points at in the field).
 constexpr std::uint32_t kParty = 0x802D40;
 constexpr std::uint32_t kPartyStride = 0x14C;
@@ -290,7 +290,7 @@ unsigned char* Object(unsigned k);        // field object k % 30 (Sprite_Objects
 unsigned char* TaskAt(unsigned k);        // one of the first four field objects (magic_harness's slot)
 unsigned char* SpriteRecord(unsigned k);  // one of the harness's two records of 0x140 bytes
 unsigned char* EnemyOf(unsigned char target);   // as magic_harness computes it; not in the regions
-unsigned char* PartyOf(unsigned char member);   // party record member % 3 (ObjTrio)
+unsigned char* PartyOf(unsigned char member);   // party record member % 3 (Party_Members)
 const unsigned char* Descriptor(unsigned area); // Area_Descriptors[area], the image's
 void SetPointer(std::uint32_t cell, const void* p);
 unsigned char* Pointer(std::uint32_t cell);

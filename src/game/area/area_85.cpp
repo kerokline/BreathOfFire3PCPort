@@ -35,7 +35,7 @@ unsigned char* Cur() { return Sprite_Current; }
 
 unsigned char* Bank() { return At(::bof3::Img(Cond_Flags_addr) + 0xa0); }
 
-unsigned char* PartyRecord(U index) { return At(::bof3::Img(ObjTrio_addr) + index * at::kPartyStride); }
+unsigned char* PartyRecord(U index) { return At(::bof3::Img(Party_Members_addr) + index * at::kPartyStride); }
 
 // Area 85's shift of CLUT row 6, called by its init by the original address.
 constexpr ::bof3::image::CodeVa kClutShift85{bof3::addr::Area85_ClutShift};
@@ -212,7 +212,7 @@ extern "C" void __cdecl Area85_ClutShift(int delta) {
 extern "C" unsigned char __cdecl Area86_SwitchHook(unsigned x, unsigned z) {
     U k = 0;
     for (U a = ::bof3::Img(Area86_Switches_addr) + 1; a < ::bof3::Img(at::kA86SwitchesEnd.v) + 1; a += 4, ++k) {
-        if (At(a - 1)[0] == (x & 0xFF) && At(a)[0] == (z & 0xFF) && At(a + 1)[0] == ObjTrio[0].direction) break;
+        if (At(a - 1)[0] == (x & 0xFF) && At(a)[0] == (z & 0xFF) && At(a + 1)[0] == Party_Members[0].direction) break;
     }
     if (k == 3) return 0;
     const unsigned char* const rect = At(::bof3::Img(Area86_Rects_addr) + k * 4);

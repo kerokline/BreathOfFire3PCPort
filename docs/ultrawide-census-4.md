@@ -99,7 +99,7 @@
 | `0x801000` `DrawTable`, `0x92B000`, `0x8E4000..` `Gfx_UnpackScratch` | 398.., 6069.. | draw state, uploads |
 | `0x7E1000` | 977..12244 | `Text_LineX` and message pen x (WA) |
 | `0x7DF000` `Sprite_Objects+0x180` | 3262..14912 | objects 3 and 4, scripts `+0x10[6]` and `[7]` of area 175: **sites 15, 16 and 17**. Object 4 at z 12 against narrow's 21 from 3300 (the kIn start moved), with bit 7 set while it is outside. At 12000 both are inactive (byte 0 = 0) and only their last positions differ |
-| `0x802000` `ObjTrio` / `Field_Members` | 5995..8543 | party slots 1 and 2, **case zero's pair**. Equal again at 9000 |
+| `0x802000` `Party_Members` / `Field_Members` | 5995..8543 | party slots 1 and 2, **case zero's pair**. Equal again at 9000 |
 
 ### 1.3 The pictures
 

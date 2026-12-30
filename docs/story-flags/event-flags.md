@@ -666,7 +666,7 @@ Saves: 20 22 34..37 39.
 |---|---|---|---|
 | set | Area100_SetFlag45 | area_w2d.cpp:596 | Area 100 handler 2. Sets flag 69 (0x45) and nothing else. |
 | set | Area100_Trigger16 | area_w2d.cpp:722 | Object trigger 16 (area 100's block). Sets 69, `MoveCmd_TestFB(0x4A, 0x1E)`, sound 0x109, and sets the four gate cells to 0xA1. |
-| clear | Scena09_Run15 | scena_sc9a.cpp:1497 | Chapter 9 run 15 step 0x46 (when `ObjTrio[1]` byte 0x137 is not 3): message 0x87, step 0x47; also sets chapter 6's flag 62 (row 6, `+0x30`). |
+| clear | Scena09_Run15 | scena_sc9a.cpp:1497 | Chapter 9 run 15 step 0x46 (when `Party_Members[1]` byte 0x137 is not 3): message 0x87, step 0x47; also sets chapter 6's flag 62 (row 6, `+0x30`). |
 | test | Area100_InitCells | area_w2d.cpp:749 | Area 100 init (+0x40). Flag 69 clear: the four gate cells are set to 0x50. Set: they are left as the map has them. |
 
 ## Flag 70 (0x46)

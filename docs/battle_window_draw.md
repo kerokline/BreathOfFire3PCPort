@@ -79,7 +79,7 @@ cost `b2` at `+0x12` (`Ability_ApCost`), `u16_4` at `+0x14` (`Ability_FlagIndex`
 member records are `CharacterRecords` (`0x903A70`, 0xA4) - reached through the
 party list `0x904062` and `0x66972C` by `Ability_CanUse` mode 1 and
 `Char_AbilityList`, directly by `Ability_ApCost` - or the working records inside
-`ObjTrio` at `0x802DC0`, stride 0x14C, in battle.
+`Party_Members` at `0x802DC0`, stride 0x14C, in battle.
 
 Each function's comment in `battle_window_draw.cpp` is the full read. The
 points that matter:

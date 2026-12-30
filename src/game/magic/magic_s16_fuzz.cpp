@@ -405,7 +405,7 @@ void Seed(unsigned k) {
         for (unsigned i = 0; i < 8; ++i)
             if (mh::Half()) mh::Mem(Battle_Enemies_addr + 0x379 + i * at::kEnemyStride)[0] = 6;
         for (unsigned i = 0; i < 3; ++i)
-            if (mh::Half()) mh::Mem(ObjTrio_addr + 1 + i * at::kPartyStride)[0] = 6;
+            if (mh::Half()) mh::Mem(Party_Members_addr + 1 + i * at::kPartyStride)[0] = 6;
         break;
     case kTint:
     case kUntint:
@@ -477,7 +477,7 @@ void CheckAnswers() {
     const bof3::CloneCall count_calls[] = {{0x16, reinterpret_cast<const void*>(&::Battle_ActorIsOut), 0x4456C0},
                                            {0x48, reinterpret_cast<const void*>(&::Battle_ActorIsOut), 0x4456C0}};
     // the bytes they read and write, kept and put back
-    const mh::Region kept_at[] = {{kPoolsLo, kPoolsHi - kPoolsLo}, {ObjTrio_addr, 3 * at::kPartyStride}, {Battle_Enemies_addr, 11 * at::kEnemyStride}};
+    const mh::Region kept_at[] = {{kPoolsLo, kPoolsHi - kPoolsLo}, {Party_Members_addr, 3 * at::kPartyStride}, {Battle_Enemies_addr, 11 * at::kEnemyStride}};
     static unsigned char kept[kPoolsHi - kPoolsLo + 3 * 0x14C + 11 * 0x128];
     static unsigned char after_theirs[kPoolsHi - kPoolsLo];
     static unsigned char g_state_in[kPoolsHi - kPoolsLo];

@@ -38,7 +38,7 @@ void AddWord(unsigned char* p, unsigned v) { SetWord(p, Word(p) + v); }
 
 void SetMessage(unsigned id) { SetWord(Mem(::bof3::Img(at::kMessage.v)), id); }
 
-unsigned char* PartyAt(unsigned member) { return rv::Bytes(&ObjTrio[member]); }
+unsigned char* PartyAt(unsigned member) { return rv::Bytes(&Party_Members[member]); }
 
 // A record's index among the field objects as the originals compute it: the
 // pointer less Sprite_Objects, divided by 0xA4 as a signed dword (imul by

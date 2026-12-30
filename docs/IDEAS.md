@@ -2413,14 +2413,14 @@ _(2026-12-04) The based image is built: stages A to C merged (PRs #307, #312, #3
 
 ### The design: two teams
 
-- **The map team** is the party as the field knows it: the first list `0x904062`, the ObjTrio records at `0x802D40`, `Field_MemberCount`. The L swap reaches every joined character, so leader checks and "is X in the party" dialogue see whoever the player brings out.
+- **The map team** is the party as the field knows it: the first list `0x904062`, the Party_Members records at `0x802D40`, `Field_MemberCount`. The L swap reaches every joined character, so leader checks and "is X in the party" dialogue see whoever the player brings out.
 - **The combat team** is a list of our own: the champion. At the start of each battle we save the map team, put the combat team where the battle reads its members, and give the map team back when the battle has fully ended.
 - **The champion** is chosen at New Game, on a screen that belongs in the New Game sequence I34 rebuilds.
 
 ### What already exists (read 2026-11-03, `symbols.toml` evidence strings, `tools/pe_xref.py`)
 
 - **Two 3-byte party lists, the same members in two orders.** `0x904062` is the field's order (the leader first); `0x904065` is the battle's order (`Party_PlaceForBattle` places each member at its index in it). Every writer keeps both holding the same members: `Party_Join`, `Party_AddToLists`, `Party_Remove`, and `TacticsMembers_Swap` (both lists and the reserve rewritten together, [`rest_2f.md`](rest_2f.md) 2). `Party_Count(slot)` (`0x531BB0`) counts the list at `0x904062 + 3 x slot`.
-- **The battle's members are the field's records.** Battle actors 0..2 are the ObjTrio records themselves, stride `0x14C` ([`battle_setup.md`](battle_setup.md)); the battle count `0x904AB0` is written by `GameMode5_Script` (`0x4960D0`) from `Party_Count(1)`, the second list. Its other two writers are the dragon takeover's, below.
+- **The battle's members are the field's records.** Battle actors 0..2 are the Party_Members records themselves, stride `0x14C` ([`battle_setup.md`](battle_setup.md)); the battle count `0x904AB0` is written by `GameMode5_Script` (`0x4960D0`) from `Party_Count(1)`, the second list. Its other two writers are the dragon takeover's, below.
 - **The L swap needs two members.** `Field_LeaderSwapTest` (`0x5302C0`): two members or more, the button, `Party_CanSwap` (`0x530320`); then `Field_SwapState`'s five steps rotate the members already on the field. `Field_SwapExchange` (`0x52EE70`) already reloads a member's sprite (`Field_MemberSprite`), copies its actor record from `Character_IndexById` to `+0x80`, and writes `0x904062[i]` - most of what a "replace the one member" swap needs.
 - **Field sprites and battle graphics come by party set, not by character.** 19 sorted 3-byte rows at `0x669750`; `PartySet_Find` (`0x5368F0`) calls `PartySet_ErrorLoop` (`0x536A60`, never returns) when no row holds the wanted characters. `PartySet_Select` (`0x536AC0`) loads `set + 0x2C2 / 0xFC / 0x10F / 0x2D5` by mode, and the dragon revert's slot-12 state 2 (`0x433C00`) loads `set + 0xFC` / `+ 0x10F` to bring the team back mid-battle, so those two read as the set's battle graphics (an inference from the caller, not a file read). `PartySet_Load` has 63 call sites in the script ops, so a party set loaded mid-field is an existing path.
 - **The members screen has room for three in reserve, not five.** [`rest_2f.md`](rest_2f.md) 7 items 2 and 3: from the fifth reserve member the reserve flags (`0x6BDFCD + 2j`) land on the reserve list (`0x6BDFD4`..), and rows past 2 read their screen places from past `0x6674C8`'s six entries into the state tables. A party of one makes both reachable; the screen needs its tables moved and its rows laid out, not only a wider window.
@@ -2433,14 +2433,14 @@ _(2026-12-04) The based image is built: stages A to C merged (PRs #307, #312, #3
 
 ### Two shortcuts considered and set aside (2026-11-03)
 
-- **The second list as the combat team.** Too much code keeps it holding the first list's members, and the battle walks the ObjTrio records, so a member in the second list who is not walking has no record to fight with.
+- **The second list as the combat team.** Too much code keeps it holding the first list's members, and the battle walks the Party_Members records, so a member in the second list who is not walking has no record to fight with.
 - **Cast the dragon takeover on the champion, or set its flags.** Casting it makes the champion a dragon (stats, abilities, sprite). The flags alone bring dragon behaviour with them: the same `+0x134` bits feed `BattleStep_ApUpkeep`'s AP charge. The revert copies the owner's record back from before the form, which for a champion would undo the fight's HP, AP and status, past the few fields it keeps. A champion Ryu who takes a real form would use the same backup, saved count and flag, a takeover inside a takeover. And `Accession_ApplyB` copies an acting member, so a champion not on the map team has nowhere to come from.
 
 What the takeover does give is the pattern, and a checklist: what `BattleFx_RestoreParty` and slot 17 rebuild for a member (windows, palette, tint, the spot on the ground) is what our restore must rebuild.
 
 ### The combat half
 
-- **Before the battle loads**, in `GameMode5_Script` before it reads `Party_Count(1)`: save the three ObjTrio records and both lists to a buffer of ours (not `0x939AE0`, not `0x904B8F`, not bit 15); build the combat team into the records the way `Field_PartyLoad` (`0x533CE0`) does; select a party set that holds the combat team. The battle starts with one member: no takeover each fight, no mid-battle record copy or file load.
+- **Before the battle loads**, in `GameMode5_Script` before it reads `Party_Count(1)`: save the three Party_Members records and both lists to a buffer of ours (not `0x939AE0`, not `0x904B8F`, not bit 15); build the combat team into the records the way `Field_PartyLoad` (`0x533CE0`) does; select a party set that holds the combat team. The battle starts with one member: no takeover each fight, no mid-battle record copy or file load.
 - **The battle runs untouched.** A champion's dragon forms, the takeover included, run on the game's own storage as today.
 - **After the battle has fully ended**, after the game's own reverts: the combat team's results written back to `CharacterRecords`, the map team and its lists and party set restored.
 

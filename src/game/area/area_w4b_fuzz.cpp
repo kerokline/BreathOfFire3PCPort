@@ -313,7 +313,7 @@ U ZoneEffect(const U*, U answer) {
 U SetByteEffect(const U*, U answer) {
     const U n = ah::Noise();
     static const unsigned char k89[] = {5, 7, 7, 6, 0};
-    if (n & 1) B(ObjTrio_addr + 0x89) = k89[(n >> 8) % 5];
+    if (n & 1) B(Party_Members_addr + 0x89) = k89[(n >> 8) % 5];
     if (n & 2) SetMember(n >> 4);
     return answer;
 }
@@ -502,7 +502,7 @@ void Disturb(U h) {
     case 8: B(Field_Kind2Hold_addr) = static_cast<unsigned char>(h & 0x100 ? 0 : v); break;
     case 9: B(Area_PreviousZone_addr) = static_cast<unsigned char>(h & 0x100 ? 2 + v % 2 : v); break;
     case 10: B(::bof3::Img(at::kScratch.v)) = static_cast<unsigned char>(h & 0x100 ? v % 2 : v); break;
-    case 11: B(ObjTrio_addr + 0x89) = h & 0x100 ? k89[v % 3] : v; break;
+    case 11: B(Party_Members_addr + 0x89) = h & 0x100 ? k89[v % 3] : v; break;
     case 12: B(AreaW0a_TailKind_addr) = static_cast<unsigned char>(h & 0x100 ? 0x33 : v); break;
     default: B(AreaW0c_ChoiceAnswer_addr) = static_cast<unsigned char>(v % 5); break;
     }
@@ -671,7 +671,7 @@ void Seed170(unsigned k) {
     }
     case k170Step:
         if (ah::Often()) Cond_ByteFD = static_cast<unsigned char>(AH_PICK(4, 5, 4, 5, 3, 6, 0x84));
-        if (ah::Often()) B(ObjTrio_addr + 0x8) = static_cast<unsigned char>(AH_PICK(7, 3, 7, 3, 2, 6, 0x87));
+        if (ah::Often()) B(Party_Members_addr + 0x8) = static_cast<unsigned char>(AH_PICK(7, 3, 7, 3, 2, 6, 0x87));
         break;
     default: break;
     }
@@ -705,7 +705,7 @@ void Seed171(unsigned k) {
     switch (k) {
     case k171Choice: SeedAnswer(); break;
     case k171Gate:
-        if (ah::Often()) B(ObjTrio_addr + 0x89) = static_cast<unsigned char>(AH_PICK(5, 7, 5, 7, 4, 6, 0x85));
+        if (ah::Often()) B(Party_Members_addr + 0x89) = static_cast<unsigned char>(AH_PICK(5, 7, 5, 7, 4, 6, 0x85));
         if (ah::Often()) B(CharacterRecords_addr + 5 * 0xA4 + 0x12) = static_cast<unsigned char>(AH_PICK(0x4B, 0x4B, 0x4A, 0x4C, 0xCB));
         break;
     case k171Init: case k171Arrive:
@@ -718,7 +718,7 @@ void Seed171(unsigned k) {
         Cond_ByteFD = Waited(3);
         SeedWait();
         SeedRequest();
-        B(ObjTrio_addr + 0x137) = Waited(0);
+        B(Party_Members_addr + 0x137) = Waited(0);
         break;
     }
     case k171Step:
@@ -776,7 +776,7 @@ void Seed172(unsigned k) {
     }
     case k172Step:
         if (ah::Often()) Cond_ByteFD = static_cast<unsigned char>(AH_PICK(0, 0, 1, 0x80));
-        if (ah::Often()) B(ObjTrio_addr + 0x8) = static_cast<unsigned char>(AH_PICK(6, 7, 0, 5, 8, 1, 0x86));
+        if (ah::Often()) B(Party_Members_addr + 0x8) = static_cast<unsigned char>(AH_PICK(6, 7, 0, 5, 8, 1, 0x86));
         break;
     case k172EffRun:
         Sprite_Current = EffectRecord(ah::Next() % 4);

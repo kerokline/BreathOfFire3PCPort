@@ -73,8 +73,8 @@ constexpr U kEnemyDataStride = 0x8C;
 constexpr U kTaskStride = 0x84;
 constexpr unsigned kTaskCount = 48;
 
-// --- the party (ObjTrio, stride 0x14C) ---------------------------------------
-// kParty: now ObjTrio (symbols.toml).
+// --- the party (Party_Members, stride 0x14C) ---------------------------------------
+// kParty: now Party_Members (symbols.toml).
 constexpr U kPartyStride = 0x14C;
 
 // --- other cells ------------------------------------------------------------

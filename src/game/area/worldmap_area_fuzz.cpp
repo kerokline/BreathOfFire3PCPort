@@ -118,7 +118,7 @@ void Disturb() {
     case 11: Draw_PassFlags = static_cast<unsigned char>(Draw_PassFlags ^ 4); break;
     case 12: Game_Mode = static_cast<unsigned short>(Game_Mode ^ 1); break;
     case 13: Cond_ByteFA = static_cast<signed char>(v % 16); break;
-    case 14: SetLong(At(ObjTrio_addr + 0x134), static_cast<std::int32_t>(h)); break;
+    case 14: SetLong(At(Party_Members_addr + 0x134), static_cast<std::int32_t>(h)); break;
     default: break;
     }
 }
@@ -446,7 +446,7 @@ Region g_regions[] = {
     {0x937F80, 0x18},                                         // the place word 0x937F82, Sprite_Current, Frame_Counter
     {0, 2 * kObjectBytes},                                    // g_objects (filled in at start-up)
     {Sprite_Objects_addr, at::kFieldObjectsEnd - Sprite_Objects_addr}, // the first eight Sprite_Objects
-    {ObjTrio_addr, 0x138},                                    // the leader's record to +0x137
+    {Party_Members_addr, 0x138},                                    // the leader's record to +0x137
     {0x905B80, 4},                                            // Field_StepCount
     {Area29_Cells_addr, 0x18},                                // Area29_Cells, Area29_Weights
     {0x9039A0, 4},                                            // Field_ScriptFlags
@@ -551,7 +551,7 @@ void Seed(unsigned k) {
     case kPlateRun:
         o[1] = static_cast<unsigned char>(Next() % 5);
         if (Half()) Field_ScriptFlags2 = static_cast<unsigned short>(Field_ScriptFlags2 ^ 0x1000);
-        if (Half()) At(ObjTrio_addr + 0x9)[0] = static_cast<unsigned char>(DA_PICK(0, 1, 0xFF, 0x80));
+        if (Half()) At(Party_Members_addr + 0x9)[0] = static_cast<unsigned char>(DA_PICK(0, 1, 0xFF, 0x80));
         if (Half()) g_cell_first = static_cast<int>(DA_PICK(0xA1, 0xA0, 0xAE));
         break;
     case kPlateShow: {

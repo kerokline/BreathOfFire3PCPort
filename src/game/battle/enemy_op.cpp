@@ -64,7 +64,7 @@ unsigned char* Enemy() { return reinterpret_cast<unsigned char*>(BattleE3_Curren
 // address them (32-bit wrap: an index below its base reads below the array).
 unsigned char* EnemyObj(U index) { return move_script::At(::bof3::Img(Battle_Enemies_addr) + index * battle_e2::at::kEnemyStride); }
 
-unsigned char* Member(U index) { return move_script::At(::bof3::Img(ObjTrio_addr) + index * battle_e2::at::kPartyStride); }
+unsigned char* Member(U index) { return move_script::At(::bof3::Img(Party_Members_addr) + index * battle_e2::at::kPartyStride); }
 
 unsigned char* Task(U slot) { return move_script::At(::bof3::Img(BattleTask_Slots_addr) + slot * battle_e2::at::kTaskStride); }
 

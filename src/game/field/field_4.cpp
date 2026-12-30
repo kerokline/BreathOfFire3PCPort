@@ -70,7 +70,7 @@ const ::bof3::CodeSlot<Handler>* TableEventLeader(std::uint32_t address) {   // 
     return Wide(const ::bof3::CodeSlot<Handler>*, address);
 }
 
-unsigned char* Member(unsigned i) { return rv::Bytes(&ObjTrio[i]); }
+unsigned char* Member(unsigned i) { return rv::Bytes(&Party_Members[i]); }
 
 // Field_DirectionSteps' pair for a direction - a whole byte into a table of
 // eight, as the original indexes it.
@@ -89,12 +89,12 @@ std::int32_t Abs(std::uint32_t v) {
 // each << 15, plus the leader's position. The direction is a whole byte.
 std::uint32_t FormationX(int slot, unsigned d) {
     const auto dx = static_cast<signed char>(event_leader::At(::bof3::Img(event_leader::at::kFormation))[(slot + static_cast<int>(d) * 2) * 2]);
-    return (static_cast<std::uint32_t>(static_cast<std::int32_t>(dx)) << 15) + static_cast<std::uint32_t>(ObjTrio[0].x);
+    return (static_cast<std::uint32_t>(static_cast<std::int32_t>(dx)) << 15) + static_cast<std::uint32_t>(Party_Members[0].x);
 }
 
 std::uint32_t FormationZ(int slot, unsigned d) {
     const auto dz = static_cast<signed char>(event_leader::At(::bof3::Img(event_leader::at::kFormation))[(slot + static_cast<int>(d) * 2) * 2 + 1]);
-    return (static_cast<std::uint32_t>(static_cast<std::int32_t>(dz)) << 15) + static_cast<std::uint32_t>(ObjTrio[0].z);
+    return (static_cast<std::uint32_t>(static_cast<std::int32_t>(dz)) << 15) + static_cast<std::uint32_t>(Party_Members[0].z);
 }
 
 // A member's shade bytes +0x5D..+0x5F: the first set, the other two copied
@@ -197,7 +197,7 @@ unsigned char* Fs() { return Field_State; }
 unsigned char* ObjectFieldE1(unsigned i) { return rv::Bytes(&Sprite_Objects[i]); }
 
 // The record views (game/record_views.h): in the leader states Sprite_Current
-// is an ObjTrio record, and Field_State always is.
+// is an Party_Members record, and Field_State always is.
 short S16(std::uint32_t v) { return static_cast<short>(v); }
 
 // `cdq / xor / sub`: the absolute value with the original's wrap (the most
@@ -333,7 +333,7 @@ const Callees kOriginals = {
     Field_TileD0, Field_TileA4, MoveCmd_TestFB, AreaMap_ByteAt, Field_LeaderAnimation, Field_ChangeArea,
     Area_LinkAt, AreaMap_CellsAll, AreaMap_CellsNone, Sprite_EnsureAnimation, Field_JumpStart, Sprite_ClearSteps,
     Field_EncounterDue, Field_LeaderEffectTest, Scenario_ArriveHook, Field_Bit80Tick, Field_LeaderWalk,
-    Member_ClearState, Sprite_ShadeFadeBegin, MapView_GroundAt, Sprite_SetAnimation, ObjTrio_SwapFields,
+    Member_ClearState, Sprite_ShadeFadeBegin, MapView_GroundAt, Sprite_SetAnimation, Party_Members_SwapFields,
     Field_MemberSprite, Sprite_LoadPalette, MapView_SetElevation, Encounter_RollInitiative, Sprite_ScriptTick,
     Area_PassageAhead, EventScript_Run, Msg_OpenScript, Msg_OpenSystem, Flags_Test, Flags_Set, Sound_PlayEffect,
     Item_NamePtr, Inventory_Add, MoveCmd_TestFC, MapView_SlopeAt, Sprite_ObjectAt,
@@ -758,7 +758,7 @@ extern "C" unsigned char __cdecl Field_LeaderStepTarget(void) {
             return 0;
         }
         if (slope > 0x40) {
-            if (!link() && Sprite_Current == event_ops::At(::bof3::Img(ObjTrio_addr))) {
+            if (!link() && Sprite_Current == event_ops::At(::bof3::Img(Party_Members_addr))) {
                 if (event_ops::g.test_fb(rv::Current<records::SpriteHead>()->x_whole, rv::Current<records::SpriteHead>()->z_whole)) {
                     event_ops::g.play_effect(event_ops::Word(event_ops::At(::bof3::Img(event_ops::at::kStepSounds)) + event_ops::at::kScratch.b_01 * 2u));
                     event_ops::g.ensure_animation(static_cast<unsigned char>((Sprite_Current[8] >> 1) + 0x10));
@@ -997,7 +997,7 @@ extern "C" void __cdecl Field_LeaderStepLands(void) {
 extern "C" void __cdecl Field_SwapState(void) { TableEventLeader(::bof3::Img(Field_SwapSteps_addr))[Sprite_Current[2]](); }
 
 // original 0x52E9F0: sub-state 0 - each member in turn (Sprite_Current set to
-// it) looks for its spot: the leader, and every member while ObjTrio +0x138
+// it) looks for its spot: the leader, and every member while Party_Members +0x138
 // bit 0 is set, on the leader's own spot; the others at their formation spot
 // (slot i - 1, the leader's direction) if Field_SpotFree and the way there
 // (0x52EC20) allow, else the leader's. A member other than the leader that
@@ -1010,7 +1010,7 @@ extern "C" void __cdecl Field_SwapState(void) { TableEventLeader(::bof3::Img(Fie
 // own +0x70 and the fallback's Sprite_Current's.
 extern "C" void __cdecl Field_SwapGather(void) {
     unsigned char count = Field_MemberCount;
-    const unsigned char dir = ObjTrio[0].direction;
+    const unsigned char dir = Party_Members[0].direction;
     if (count != 0) {
         unsigned i = 0;
         do {
@@ -1022,8 +1022,8 @@ extern "C" void __cdecl Field_SwapGather(void) {
                 slot = static_cast<signed char>(count);
             }
             bool placed;
-            if ((rv::Bytes(ObjTrio)[0x138] & 1) || slot == 0) {
-                placed = event_leader::g.spot_free(ObjTrio[0].x, ObjTrio[0].z, dir, m[0x70]) != 0;
+            if ((rv::Bytes(Party_Members)[0x138] & 1) || slot == 0) {
+                placed = event_leader::g.spot_free(Party_Members[0].x, Party_Members[0].z, dir, m[0x70]) != 0;
             } else {
                 placed = false;
                 const std::uint32_t x = FormationX(slot, dir), z = FormationZ(slot, dir);
@@ -1033,7 +1033,7 @@ extern "C" void __cdecl Field_SwapGather(void) {
                 }
                 if (!placed) {
                     unsigned char* const sc = Sprite_Current;
-                    placed = event_leader::g.spot_free(ObjTrio[0].x, ObjTrio[0].z, dir, sc[0x70]) != 0;
+                    placed = event_leader::g.spot_free(Party_Members[0].x, Party_Members[0].z, dir, sc[0x70]) != 0;
                 }
             }
             if (placed && i != 0) {
@@ -1046,14 +1046,14 @@ extern "C" void __cdecl Field_SwapGather(void) {
             ++i;
         } while (static_cast<int>(i) < static_cast<int>(count));
     }
-    Sprite_Current = rv::Bytes(ObjTrio);
+    Sprite_Current = rv::Bytes(Party_Members);
     for (unsigned j = 1; static_cast<int>(j) < static_cast<int>(count); ++j) {
         if (Member(j)[1] == 3) {
-            ObjTrio[0].step = static_cast<unsigned char>(ObjTrio[0].step + 1);
+            Party_Members[0].step = static_cast<unsigned char>(Party_Members[0].step + 1);
             return;
         }
     }
-    ObjTrio[0].step = 4;
+    Party_Members[0].step = 4;
 }
 
 // original 0x52EBA0: whether a member can stand at (x, z) - Sprite_Current +9
@@ -1069,7 +1069,7 @@ extern "C" unsigned char __cdecl Field_SpotFree(std::int32_t x, std::int32_t z, 
     const unsigned char steps = sc[9];
     sc[9] = 0;
     if (event_leader::g.way_blocked(x, z, raised, ground)) return 0;
-    const int rise = static_cast<std::int16_t>(ObjTrio[0].height_whole) - static_cast<short>(ground);
+    const int rise = static_cast<std::int16_t>(Party_Members[0].height_whole) - static_cast<short>(ground);
     if (std::abs(rise) > 0x40) return 0;
     event_leader::at::kTargetX = static_cast<std::int32_t>(x);
     Scratch_Swap = static_cast<std::int32_t>(z);
@@ -1087,26 +1087,26 @@ extern "C" unsigned char __cdecl Field_SpotFree(std::int32_t x, std::int32_t z, 
 // +0x3E, and not Field_WayBlocked(.., raised, the ground). al 1 open, 0 not.
 // Called by Field_SwapGather and Field_SwapExchange (event_leader.cpp).
 extern "C" unsigned char __cdecl Field_PathClear(std::int32_t x, std::int32_t z, unsigned raised) {
-    const std::int32_t leader_z = ObjTrio[0].z;
-    const std::int32_t along_x = Abs32(static_cast<std::int32_t>(x) - ObjTrio[0].x) >> 15;
+    const std::int32_t leader_z = Party_Members[0].z;
+    const std::int32_t along_x = Abs32(static_cast<std::int32_t>(x) - Party_Members[0].x) >> 15;
     const std::int32_t along_z = Abs32(static_cast<std::int32_t>(z) - leader_z) >> 15;
     const short xh = S16(static_cast<std::uint32_t>(x) >> 16), zh = S16(static_cast<std::uint32_t>(z) >> 16);
-    const short lxh = static_cast<short>(ObjTrio[0].x_whole), lzh = static_cast<short>(ObjTrio[0].z_whole);
+    const short lxh = static_cast<short>(Party_Members[0].x_whole), lzh = static_cast<short>(Party_Members[0].z_whole);
     const int sx = xh > lxh ? 1 : xh == lxh ? 0 : -1;
     const int sz = zh > lzh ? 1 : zh == lzh ? 0 : -1;
     std::int32_t offset = 0;
     for (std::int32_t i = 0; i <= along_x; ++i) {
-        const auto px = static_cast<std::int32_t>(static_cast<std::uint32_t>(ObjTrio[0].x) + static_cast<std::uint32_t>(offset));
+        const auto px = static_cast<std::int32_t>(static_cast<std::uint32_t>(Party_Members[0].x) + static_cast<std::uint32_t>(offset));
         const std::int32_t ground = SH_CALL(MapView_GroundAt)(px, z);
-        if (Abs32(static_cast<short>(ObjTrio[0].height_whole) - S16(static_cast<std::uint32_t>(ground))) > 0x40) return 0;
+        if (Abs32(static_cast<short>(Party_Members[0].height_whole) - S16(static_cast<std::uint32_t>(ground))) > 0x40) return 0;
         if (SH_CALL(Field_WayBlocked)(px, z, raised, ground)) return 0;
         offset = static_cast<std::int32_t>(static_cast<std::uint32_t>(offset) + (static_cast<std::uint32_t>(sx) << 15));
     }
     offset = 0;
     for (std::int32_t i = 0; i <= along_z; ++i) {
-        const auto pz = static_cast<std::int32_t>(static_cast<std::uint32_t>(ObjTrio[0].z) + static_cast<std::uint32_t>(offset));
+        const auto pz = static_cast<std::int32_t>(static_cast<std::uint32_t>(Party_Members[0].z) + static_cast<std::uint32_t>(offset));
         const std::int32_t ground = SH_CALL(MapView_GroundAt)(x, pz);
-        if (Abs32(static_cast<short>(ObjTrio[0].height_whole) - S16(static_cast<std::uint32_t>(ground))) > 0x40) return 0;
+        if (Abs32(static_cast<short>(Party_Members[0].height_whole) - S16(static_cast<std::uint32_t>(ground))) > 0x40) return 0;
         if (SH_CALL(Field_WayBlocked)(x, pz, raised, ground)) return 0;
         offset = static_cast<std::int32_t>(static_cast<std::uint32_t>(offset) + (static_cast<std::uint32_t>(sz) << 15));
     }
@@ -1135,18 +1135,18 @@ extern "C" void __cdecl Field_SwapSpinOut(void) {
             i = static_cast<unsigned char>(i + 1);
         } while (i < Field_MemberCount);
     }
-    Sprite_Current = rv::Bytes(ObjTrio);
-    if (ObjTrio[0].step_frames == 4) ObjTrio[0].step = static_cast<unsigned char>(ObjTrio[0].step + 1);
+    Sprite_Current = rv::Bytes(Party_Members);
+    if (Party_Members[0].step_frames == 4) Party_Members[0].step = static_cast<unsigned char>(Party_Members[0].step + 1);
 }
 
-// original 0x52EE70: sub-state 2, the exchange - ObjTrio_SwapFields(0, 1, 1)
+// original 0x52EE70: sub-state 2, the exchange - Party_Members_SwapFields(0, 1, 1)
 // when member 1 is in state 3 (and (1, 2, 1) when member 2 is too, with three
 // members), or (0, 2, 1) when only member 2 is; then each member in state 3:
 // Sprite_Current and Field_State to it, Field_MemberSprite(its +0x89, slot),
 // +0x138 from the Field_State of the start (+0x29 = 4 if its bit 0), its actor
 // record copied to +0x80 and its index to +0x148, the party list's slot; the
 // ones after the leader shade-fade, lose +0 bit 6, +0x5C = 1 and face the
-// leader's direction ^ 4, and (unless ObjTrio +0x138 bit 0) find their spot as
+// leader's direction ^ 4, and (unless Party_Members +0x138 bit 0) find their spot as
 // Field_SwapGather does - the leader and the others on the leader's; the spot
 // found to +0x34 / +0x38, the ground +0x3E, the animation. Then Field_Kind2X
 // / Z follow the leader, MoveScript_F3Divisor 0x20, MoveScript_FAWord the
@@ -1183,9 +1183,9 @@ extern "C" void __cdecl Field_SwapExchange(void) {
             event_leader::g.shade_begin();
             Sprite_Current[0] = static_cast<unsigned char>(Sprite_Current[0] & 0xBF);
             Sprite_Current[0x5C] = 1;
-            Sprite_Current[8] = static_cast<unsigned char>(ObjTrio[0].direction ^ 4);
+            Sprite_Current[8] = static_cast<unsigned char>(Party_Members[0].direction ^ 4);
         }
-        if (!(rv::Bytes(ObjTrio)[0x138] & 1) && i != 0) {
+        if (!(rv::Bytes(Party_Members)[0x138] & 1) && i != 0) {
             unsigned char* const sc = Sprite_Current;
             const unsigned char d = sc[8];
             const unsigned char raised = sc[0x70];
@@ -1197,11 +1197,11 @@ extern "C" void __cdecl Field_SwapExchange(void) {
             }
             if (!found) {
                 unsigned char* const s = Sprite_Current;
-                event_leader::g.spot_free(ObjTrio[0].x, ObjTrio[0].z, s[8], s[0x70]);
+                event_leader::g.spot_free(Party_Members[0].x, Party_Members[0].z, s[8], s[0x70]);
             }
         } else {
             unsigned char* const s = Sprite_Current;
-            event_leader::g.spot_free(ObjTrio[0].x, ObjTrio[0].z, s[8], s[0x70]);
+            event_leader::g.spot_free(Party_Members[0].x, Party_Members[0].z, s[8], s[0x70]);
         }
         rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->x, event_leader::at::kTargetX);
         rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->z, static_cast<std::int32_t>(Scratch_Swap));
@@ -1213,10 +1213,10 @@ extern "C" void __cdecl Field_SwapExchange(void) {
         rv::Store<unsigned>(rv::Current<records::SpriteHead>()->height_whole, static_cast<unsigned>(ground));
         event_leader::g.set_animation(Sprite_Current[8]);
     }
-    Sprite_Current = rv::Bytes(ObjTrio);
-    Field_State = rv::Bytes(ObjTrio);
-    const auto lx = static_cast<std::uint32_t>(ObjTrio[0].x);
-    const auto lz = static_cast<std::uint32_t>(ObjTrio[0].z);
+    Sprite_Current = rv::Bytes(Party_Members);
+    Field_State = rv::Bytes(Party_Members);
+    const auto lx = static_cast<std::uint32_t>(Party_Members[0].x);
+    const auto lz = static_cast<std::uint32_t>(Party_Members[0].z);
     std::int32_t far = Abs(static_cast<std::uint32_t>(Field_Kind2X) - lx);
     Field_Kind2X = static_cast<std::int32_t>(lx);
     const std::int32_t far_z = Abs(static_cast<std::uint32_t>(Field_Kind2Z) - lz);
@@ -1225,13 +1225,13 @@ extern "C" void __cdecl Field_SwapExchange(void) {
     if (far < far_z) far = far_z;
     const auto frames = static_cast<unsigned char>(far >> 13);
     if (frames != 0) {
-        const auto rise = static_cast<short>(ObjTrio[0].height_whole - static_cast<unsigned short>(MapView_Elevation));
+        const auto rise = static_cast<short>(Party_Members[0].height_whole - static_cast<unsigned short>(MapView_Elevation));
         MoveScript_FAWord = static_cast<unsigned short>(static_cast<int>(rise) / static_cast<int>(frames));
     } else {
         MoveScript_FAWord = 0;
     }
-    ObjTrio[0].step_frames = 4;
-    ObjTrio[0].step = static_cast<unsigned char>(ObjTrio[0].step + 1);
+    Party_Members[0].step_frames = 4;
+    Party_Members[0].step = static_cast<unsigned char>(Party_Members[0].step + 1);
 }
 
 // original 0x52F1B0: sub-state 3 - the leader's +9 counts down and it turns
@@ -1263,9 +1263,9 @@ extern "C" void __cdecl Field_SwapSpinIn(void) {
             i = static_cast<unsigned char>(i + 1);
         } while (i < count);
     }
-    Field_State = rv::Bytes(ObjTrio);
-    Sprite_Current = rv::Bytes(ObjTrio);
-    if (ObjTrio[0].step_frames != 0) return;
+    Field_State = rv::Bytes(Party_Members);
+    Sprite_Current = rv::Bytes(Party_Members);
+    if (Party_Members[0].step_frames != 0) return;
     if (count > 1) {
         unsigned char i = 1;
         do {
@@ -1288,8 +1288,8 @@ extern "C" void __cdecl Field_SwapSpinIn(void) {
             i = static_cast<unsigned char>(i + 1);
         } while (i < count);
     }
-    Sprite_Current = rv::Bytes(ObjTrio);
-    ObjTrio[0].step = static_cast<unsigned char>(ObjTrio[0].step + 1);
+    Sprite_Current = rv::Bytes(Party_Members);
+    Party_Members[0].step = static_cast<unsigned char>(Party_Members[0].step + 1);
 }
 
 // original 0x52F350 (PSX 0x801B3948): sub-state 4 - once Field_Kind2Hold is 0: Field_ScriptFlags2
@@ -1746,12 +1746,12 @@ namespace field_event { std::uint8_t g_mantle_cap = 0; }
 // doubling and the halving are 8-bit and wrap. Rand is called only on the
 // roll path; the zone record's byte +4 is read again after it.
 extern "C" void __cdecl Field_EncounterThresholdRoll(unsigned keep) {
-    unsigned char* const counter = move_script::At(::bof3::Img(ObjTrio_addr) + 0x134);
+    unsigned char* const counter = move_script::At(::bof3::Img(Party_Members_addr) + 0x134);
     if (static_cast<unsigned char>(Field_ScriptFlags) & 0x20) {
         move_script::SetWord(counter, 0);
         return;
     }
-    const unsigned char* const zone = field_event::g.zone_at(rv::Bytes(ObjTrio)[0x36], rv::Bytes(ObjTrio)[0x3a]);
+    const unsigned char* const zone = field_event::g.zone_at(rv::Bytes(Party_Members)[0x36], rv::Bytes(Party_Members)[0x3a]);
     const unsigned char* const bases = move_script::At(::bof3::Img(field_event::at::kZoneBases));
     unsigned char value = bases[zone[4] * 2u];
     if (value == 0) {
@@ -1773,10 +1773,10 @@ extern "C" void __cdecl Field_EncounterThresholdRoll(unsigned keep) {
     const unsigned members = static_cast<unsigned char>(field_event::g.party_count(0));
     unsigned i = 0;
     for (; i < members; ++i)
-        if (field_event::g.has_item(ObjTrio[i].char_index, 3, 0x15)) break;
+        if (field_event::g.has_item(Party_Members[i].char_index, 3, 0x15)) break;
     if (i < members) value = (field_event::g_mantle_cap && value >= 0x80) ? 0xFF : static_cast<unsigned char>(value << 1);
     for (i = 0; i < members; ++i)
-        if (field_event::g.has_item(ObjTrio[i].char_index, 3, 0x14)) break;
+        if (field_event::g.has_item(Party_Members[i].char_index, 3, 0x14)) break;
     if (i < members) value = static_cast<unsigned char>(value >> 1);
     move_script::SetWord(counter, value);
 }
@@ -1797,9 +1797,9 @@ extern "C" const unsigned char* __cdecl Area_ZoneAt(unsigned x_arg, unsigned z_a
 }
 
 // original 0x530030: an encounter due? (PSX FUN_801B4EA8). Bit 5 of
-// Field_ScriptFlags clears the zone counter ObjTrio +0x134 first; the zone
+// Field_ScriptFlags clears the zone counter Party_Members +0x134 first; the zone
 // the leader stands in (Area_ZoneAt) must have +4, the counter must be set
-// and at most Field_StepCount (7/10 of it while walking, pace below 4), ObjTrio
+// and at most Field_StepCount (7/10 of it while walking, pace below 4), Party_Members
 // +0x138 bit 0 clear, the word 0x929EE0 at most 0xF0 unless bit 0 of
 // Field_InputFlags, and no member with bit 6. Then on foot (bit 0): the cell
 // +9 steps on is 0; else 0x591F30(4, 0) - which moves Sprite_Current, put
@@ -1828,22 +1828,22 @@ extern "C" unsigned char __cdecl Field_EncounterDue(void) {
         if (field_idle::g_smoke_steps == 0) SH_CALL(Sound_PlayEffect)(0x10C);
         return 0;
     }
-    if (Byte(::bof3::Img(kFlagsLo)) & 0x20) event_ops::SetWord(event_ops::At(::bof3::Img(ObjTrio_addr) + 0x134), 0);
-    const unsigned char* const zone = event_ops::g.zone_at(ObjTrio[0].x_whole, ObjTrio[0].z_whole);
+    if (Byte(::bof3::Img(kFlagsLo)) & 0x20) event_ops::SetWord(event_ops::At(::bof3::Img(Party_Members_addr) + 0x134), 0);
+    const unsigned char* const zone = event_ops::g.zone_at(Party_Members[0].x_whole, Party_Members[0].z_whole);
     if (zone[4] == 0) {
-        event_ops::SetWord(event_ops::At(::bof3::Img(ObjTrio_addr) + 0x134), 0);
+        event_ops::SetWord(event_ops::At(::bof3::Img(Party_Members_addr) + 0x134), 0);
         return 0;
     }
-    if (event_ops::Word(event_ops::At(::bof3::Img(ObjTrio_addr) + 0x134)) == 0) return 0;
+    if (event_ops::Word(event_ops::At(::bof3::Img(Party_Members_addr) + 0x134)) == 0) return 0;
     std::uint32_t edge = Field_StepCount;
-    if (rv::Bytes(ObjTrio)[0x128] < 4) edge = edge * 7 / 10;
-    if (edge < event_ops::Word(event_ops::At(::bof3::Img(ObjTrio_addr) + 0x134))) return 0;
-    if (rv::Bytes(ObjTrio)[0x138] & 1) return 0;
+    if (rv::Bytes(Party_Members)[0x128] < 4) edge = edge * 7 / 10;
+    if (edge < event_ops::Word(event_ops::At(::bof3::Img(Party_Members_addr) + 0x134))) return 0;
+    if (rv::Bytes(Party_Members)[0x138] & 1) return 0;
     const bool on_foot = (Field_InputFlags & 1) != 0;
     if (!on_foot && static_cast<std::int32_t>(EventOps_ScreenCounter) > 0xF0) return 0;
     const int members = Field_MemberCount;
     for (int i = 0; i < members; ++i)
-        if (ObjTrio[i].flags & 0x40) return 0;
+        if (Party_Members[i].flags & 0x40) return 0;
     if (on_foot) {
         unsigned char* const sc = Sprite_Current;
         const std::uint32_t steps = sc[9];
@@ -1878,7 +1878,7 @@ extern "C" unsigned char __cdecl Field_LeaderIdleTest(void) {
     if (members > 1) {
         bool busy = false;
         for (int i = 1; i < members; ++i)
-            if (rv::Bytes(&ObjTrio[i])[0x137] == 9) busy = true;
+            if (rv::Bytes(&Party_Members[i])[0x137] == 9) busy = true;
         if (busy) return 0;
     }
     if (!(event_ops::g.rand() & 1)) return 0;
@@ -1913,7 +1913,7 @@ extern "C" unsigned char __cdecl Party_CanSwap(void) {
     if ((Byte(::bof3::Img(kFlags2Lo)) | Byte(::bof3::Img(kFlagsLo))) & 7) return 0;
     const int members = Field_MemberCount;
     for (int i = 1; i < members; ++i) {
-        const unsigned char* const m = event_ops::At(::bof3::Img(ObjTrio_addr)) + i * event_ops::at::kMemberStride;
+        const unsigned char* const m = event_ops::At(::bof3::Img(Party_Members_addr)) + i * event_ops::at::kMemberStride;
         if (m[1] != 2) continue;
         int k = 0;
         while (k < 3 && m[2] != event_ops::At(::bof3::Img(event_ops::at::kSwapKinds))[k]) ++k;

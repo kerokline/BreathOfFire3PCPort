@@ -70,7 +70,7 @@ std::uint32_t Hash() {
     return h;
 }
 
-unsigned char* Member(unsigned i) { return At(ObjTrio_addr + i * at::kPartyStride); }
+unsigned char* Member(unsigned i) { return At(Party_Members_addr + i * at::kPartyStride); }
 unsigned char& B(std::uint32_t address) { return *At(address); }
 
 // The cells whose value at a call the log keeps: the state bytes, the counts,

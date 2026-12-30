@@ -33,16 +33,16 @@ namespace at {
 // kFieldObjects: now Sprite_Objects (symbols.toml). Sprite_Objects: records of 0xA4 bytes
 constexpr std::uint32_t kFieldObjectSize = 0xA4;
 constexpr std::uint32_t kFieldObjectsEnd = 0x7DF3A0; // the eighth record's end
-// The leader's working record (ObjTrio + 0): +9 a step count (u8), +0xC / +0x10
+// The leader's working record (Party_Members + 0): +9 a step count (u8), +0xC / +0x10
 // a direction (dwords), +0x34 / +0x38 the position (16.16), +0x134 a dword the
 // area-29 init writes, less 5, to Field_StepCount.
-// kLeader: now ObjTrio (symbols.toml).
-// kLeaderSteps: now ObjTrio[0].step_frames (symbols.toml).
-// kLeaderDirX: now ObjTrio[0].step_x (symbols.toml).
-// kLeaderDirZ: now ObjTrio[0].step_z (symbols.toml).
-// kLeaderX: now ObjTrio[0].x (symbols.toml).
-// kLeaderZ: now ObjTrio[0].z (symbols.toml).
-// kLeaderEdge: now ObjTrio_addr + 0x134 (symbols.toml).
+// kLeader: now Party_Members (symbols.toml).
+// kLeaderSteps: now Party_Members[0].step_frames (symbols.toml).
+// kLeaderDirX: now Party_Members[0].step_x (symbols.toml).
+// kLeaderDirZ: now Party_Members[0].step_z (symbols.toml).
+// kLeaderX: now Party_Members[0].x (symbols.toml).
+// kLeaderZ: now Party_Members[0].z (symbols.toml).
+// kLeaderEdge: now Party_Members_addr + 0x134 (symbols.toml).
 // The place the party stands on, a u16 (the plate table's and the message
 // table's key; written by the world map's frame code, read here).
 // kPlace: now AreaEntry_PendingArea (symbols.toml).

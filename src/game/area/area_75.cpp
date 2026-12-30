@@ -44,7 +44,7 @@ void AddWord(unsigned char* p, unsigned v) { SetWord(p, Word(p) + v); }
 void SetMessage(unsigned id) { SetWord(Mem(::bof3::Img(at::kMessage.v)), id); }
 
 // Field object `index` (Sprite_Objects, 0xA4 bytes); effect record `slot`
-// (Effect_Objects, 0x80 bytes); party record `member` (ObjTrio, 0x14C bytes).
+// (Effect_Objects, 0x80 bytes); party record `member` (Party_Members, 0x14C bytes).
 unsigned char* ObjectAt(unsigned index) { return rv::Bytes(Sprite_Objects) + index * at::kObjectStride; }
 
 unsigned char* EffectAt(unsigned slot) { return rv::Bytes(&Effect_Objects[slot]); }
@@ -438,7 +438,7 @@ extern "C" void __cdecl Area75_TailPresses(void) {
         cl = 0x1F;
         B(::bof3::Img(AreaW0c_TailState_addr)) = cl;
         AddWord(ObjectAt(a) + 0x8A, 1);
-        AddWord(Mem(::bof3::Img(ObjTrio_addr) + 0x12e), 1);
+        AddWord(Mem(::bof3::Img(Party_Members_addr) + 0x12e), 1);
         break;
     }
     case 0x1F:
@@ -694,8 +694,8 @@ extern "C" void __cdecl Area75_PlayerPress(void) {
     const int r = RandHalf();
     const unsigned slot = B(::bof3::Img(AreaW1f_PlayerEffect_addr));
     DropCounter(::bof3::Img(AreaW1f_PlayerCounter_addr), r);
-    Sprite_Current = Mem(::bof3::Img(ObjTrio_addr));
-    B(::bof3::Img(ObjTrio_addr) + 0x4a) = 1;
+    Sprite_Current = Mem(::bof3::Img(Party_Members_addr));
+    B(::bof3::Img(Party_Members_addr) + 0x4a) = 1;
     DrainEffect(slot);
     AH_CALL(Sprite_ScriptTick)();
     B(::bof3::Img(AreaW1f_IdleFrames_addr)) = 0;
@@ -708,9 +708,9 @@ extern "C" void __cdecl Area75_PlayerPress(void) {
 extern "C" void __cdecl Area75_EarlyPress(void) {
     if (B(::bof3::Img(AreaW1f_PressFlags_addr)) & 8) return;
     if (!Pressed20()) return;
-    Sprite_Current = Mem(::bof3::Img(ObjTrio_addr));
+    Sprite_Current = Mem(::bof3::Img(Party_Members_addr));
     const unsigned slot = B(::bof3::Img(AreaW1f_PlayerEffect_addr));
-    B(::bof3::Img(ObjTrio_addr) + 0x4a) = 1;
+    B(::bof3::Img(Party_Members_addr) + 0x4a) = 1;
     DrainEffect(slot);
     AH_CALL(Sprite_ScriptTick)();
     B(::bof3::Img(AreaW1f_EarlyPresses_addr)) = static_cast<unsigned char>(B(::bof3::Img(AreaW1f_EarlyPresses_addr)) + 1);

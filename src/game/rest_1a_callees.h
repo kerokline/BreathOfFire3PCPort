@@ -51,9 +51,9 @@ constexpr unsigned kIdleActionCount = 19;
 
 // Cells read by address.
 // kPartySet: now AreaW0b_PartySet (symbols.toml). the loaded party set (& 0x7F)
-// kLeaderKind: now ObjTrio[0].char_id (symbols.toml). ObjTrio +0x89 (the leader's)
-// kLeaderState: now ObjTrio[0].state (symbols.toml). ObjTrio +1
-// kLeaderStep: now ObjTrio[0].step (symbols.toml). ObjTrio +2
+// kLeaderKind: now Party_Members[0].char_id (symbols.toml). Party_Members +0x89 (the leader's)
+// kLeaderState: now Party_Members[0].state (symbols.toml). Party_Members +1
+// kLeaderStep: now Party_Members[0].step (symbols.toml). Party_Members +2
 // kCondRow1: now Cond_Flags[8] (symbols.toml). Cond_Flags + 8: the flag row Flags_Test reads (bit 0x16)
 constexpr ::bof3::image::Va kScriptFlags3{0x9039A3};    // Field_ScriptFlags + 1: the u16's high byte
 inline auto& kScratchFlag = SharedScratch.b_00;  // SharedScratch's flag byte (MapView_SlopeAt's)
@@ -64,6 +64,6 @@ constexpr ::bof3::image::Va kObjectFlags{0x7DEF00};     // Sprite_Objects + 0x80
 constexpr ::bof3::image::Va kExtraFlags{0x802080};      // Sprite_ObjectsExtra + 0x80 (4 of 0xA4)
 constexpr std::uint32_t kObjectStride = 0xA4;
 // kPalettes: now Gfx_ClutStripSource[0xf00] (symbols.toml). Sprite_LoadPalette's destination: + Sprite_Current +5 * 0x40
-constexpr std::uint32_t kMemberStride = 0x14C;       // ObjTrio's records
+constexpr std::uint32_t kMemberStride = 0x14C;       // Party_Members's records
 
 }  // namespace rest_1a::at

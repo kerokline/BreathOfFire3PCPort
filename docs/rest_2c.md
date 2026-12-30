@@ -80,7 +80,7 @@ fourth "given" count** (`0x9399E4 + 3`); the `+0x10B` "scale index" is
 | `Rest_Restore` | `0x5805D0` | 0x21 | `[4]`: with the wait word 0, `Party_RestoreAll(0)` |
 | `Rest_End` | `0x580600` | 0xF | `[5]`: mode 1, state 0 |
 | `Rest_EndAfterMessage` | `0x580610` | 0x18 | `[6]` (`Rest_Begin`'s with its message 0xEF): once the message is done, mode 1 |
-| `Save_BuildBlock` | `0x5806F0` | 0x1E9 | the live block `0x9039E0` gathered (chapter dwords, counters, ObjTrio record 0's position and `+8`, the area, `0x903A50` = 0), the summary `0x904680` built (the buttons' words, the leader's name by `strncpy` 5 + 4 bytes, the three party ids - id 4 is 0xB unless `0x90412C & 0x7F` is 5 or 0xC -, record 0's `+0xA` / `+0xC`, `0x9040C8`, the style bytes, `Flags_Test(0x904030, 0x92)`), `0x90412D` = `0x9039A2`; the block's 0x10B0 bytes copied to `0x92A0E0` and summed (low word at `0x92A150`), 0xD50 more cleared, the summary copied to the slot's |
+| `Save_BuildBlock` | `0x5806F0` | 0x1E9 | the live block `0x9039E0` gathered (chapter dwords, counters, Party_Members record 0's position and `+8`, the area, `0x903A50` = 0), the summary `0x904680` built (the buttons' words, the leader's name by `strncpy` 5 + 4 bytes, the three party ids - id 4 is 0xB unless `0x90412C & 0x7F` is 5 or 0xC -, record 0's `+0xA` / `+0xC`, `0x9040C8`, the style bytes, `Flags_Test(0x904030, 0x92)`), `0x90412D` = `0x9039A2`; the block's 0x10B0 bytes copied to `0x92A0E0` and summed (low word at `0x92A150`), 0xD50 more cleared, the summary copied to the slot's |
 | `Save_QuickWrite` | `0x5809C0` | 0x72 | F12 (`Game_WndProc`): slot 0, the name, the block, the name again, the file; unless -1 the summary |
 
 ### 1.3 The shop's modes

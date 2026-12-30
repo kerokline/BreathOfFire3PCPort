@@ -58,7 +58,7 @@ constexpr std::uint32_t kSparkStride = 0x28;
 constexpr unsigned kSparkCount = 16;
 
 // --- pools ---------------------------------------------------------------------------
-constexpr std::uint32_t kObjTrioStride = 0x14C;    // ObjTrio's three records
+constexpr std::uint32_t kObjTrioStride = 0x14C;    // Party_Members's three records
 constexpr unsigned kMembers = 3;
 constexpr std::uint32_t kSpriteStride = 0xA4;      // Sprite_Objects' thirty records
 constexpr unsigned kSprites = 30;

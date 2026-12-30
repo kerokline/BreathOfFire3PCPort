@@ -256,8 +256,8 @@ void Record8Place(const WorldMapTables& t) {
     Cur()[0x29] = 5;
     rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->step_x, dir(Cur(), 0));
     rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->step_z, dir(Cur(), 2));
-    rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->x, ObjTrio[0].x);
-    rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->z, ObjTrio[0].z);
+    rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->x, Party_Members[0].x);
+    rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->z, Party_Members[0].z);
     unsigned char* o = Cur();
     auto* tO = rv::As<records::EffectObject>(o);
     if (o[6] != 0) {
@@ -505,7 +505,7 @@ extern "C" unsigned char __cdecl Area116_StepHook(std::int32_t x, std::int32_t z
     if (AH_CALL(Flags_Test)(Bank(), 0x33) == 0) return 0;
     if (static_cast<std::uint16_t>(High(x) - 0x46) >= 3) return 0;
     if (static_cast<std::uint16_t>(High(z) - 0x33) >= 3) return 0;
-    const unsigned char pose = ObjTrio[0].direction;
+    const unsigned char pose = Party_Members[0].direction;
     if (pose != 0 && pose != 7 && pose != 6) return 0;
     At(::bof3::Img(at::kCounter0.v))[0] = 0;
     AH_CALL(Party_DropIn)(0);

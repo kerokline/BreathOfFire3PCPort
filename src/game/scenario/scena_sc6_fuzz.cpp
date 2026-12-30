@@ -377,7 +377,7 @@ void Seed(unsigned k) {
         if (sh::Often()) B(at::kPartyBytes + i) = static_cast<unsigned char>(APartyByte());
     if (sh::Half()) B(CharacterRecords_addr + 0x47c + 0x12) = static_cast<unsigned char>(SH_PICK(0, 0xFF, 1));
     if (sh::Half()) B(CharacterRecords_addr + 0x47c + 0x15) = static_cast<unsigned char>(SH_PICK(0, 0xFF, 1));
-    if (sh::Half()) B(ObjTrio_addr + 8) = static_cast<unsigned char>(SH_PICK(2, 3, 4, 5));
+    if (sh::Half()) B(Party_Members_addr + 8) = static_cast<unsigned char>(SH_PICK(2, 3, 4, 5));
     if (sh::Half()) B(AreaW3c_Load0F_addr) = 0;
     if (sh::Half()) B(FieldMenu_DirectTactics_addr) = 0;
     if (sh::Half()) SetW(MoveScript_PartyRecords_addr + 0x66, SH_PICK(0, 1, 2));
@@ -429,7 +429,7 @@ void Seed(unsigned k) {
             }
             if (run == 12 && sh::Half()) B(at::kBank7DEE44) = static_cast<unsigned char>(sh::Next() & 2);
             if (run == 8 && sh::Often())   // step 0's sort: the three +0x89 among a few values (ties too)
-                for (unsigned m = 0; m < 3; ++m) B(ObjTrio_addr + at::kObjStride * m + 0x89) = static_cast<unsigned char>(sh::Next() % 4);
+                for (unsigned m = 0; m < 3; ++m) B(Party_Members_addr + at::kObjStride * m + 0x89) = static_cast<unsigned char>(sh::Next() % 4);
         }
         break;
     }

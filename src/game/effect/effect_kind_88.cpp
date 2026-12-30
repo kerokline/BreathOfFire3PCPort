@@ -99,14 +99,14 @@ void DrawMode(unsigned abr, int x, int y, int dtd) {
     SH_CALL(Gpu_SetDrawMode)(Gfx_PacketNext, 0, dtd, tpage, 0);
 }
 
-// ObjTrio record m; past the three, ours aborts (the original writes what
+// Party_Members record m; past the three, ours aborts (the original writes what
 // follows).
 unsigned char* Member(unsigned m, const char* who) {
     if (m >= at::kObjTrioCount)
-        bof3::Fatal("%s: party member %u, past ObjTrio's three records - the original writes what follows "
+        bof3::Fatal("%s: party member %u, past Party_Members's three records - the original writes what follows "
                     "(docs/effect_4b.md section 6)",
                     who, m);
-    return rv::Bytes(&ObjTrio[m]);
+    return rv::Bytes(&Party_Members[m]);
 }
 
 // States 1 and 2: every eighth count (+9 & 7 0) a free particle set up; +9

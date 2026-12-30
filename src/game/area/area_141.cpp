@@ -59,7 +59,7 @@ Handler StateEntry(const char* who, U table, unsigned count, unsigned index) {
 // nibble) is the leader's direction byte (the whole byte: 0x10 or more matches
 // none); `count` when none - the search the three cell hooks open with.
 unsigned FindCell(U table, unsigned count, unsigned stride, std::int32_t x, std::int32_t z) {
-    const unsigned char pose = B(::bof3::Img(ObjTrio_addr) + 0x8);
+    const unsigned char pose = B(::bof3::Img(Party_Members_addr) + 0x8);
     for (unsigned i = 0; i < count; ++i) {
         const unsigned char* const e = Mem(table + i * stride);
         if (e[0] == static_cast<unsigned char>(x) && e[1] == static_cast<unsigned char>(z) && (e[2] & 0xF) == pose) return i;
@@ -367,8 +367,8 @@ extern "C" void __cdecl Area141_Tail52(void) {
         return;
     case 0xF:
         if (!TimerOut()) return;
-        Field_Kind2X = Long(Mem(::bof3::Img(ObjTrio_addr) + 0x34));
-        Field_Kind2Z = Long(Mem(::bof3::Img(ObjTrio_addr) + 0x38));
+        Field_Kind2X = Long(Mem(::bof3::Img(Party_Members_addr) + 0x34));
+        Field_Kind2Z = Long(Mem(::bof3::Img(Party_Members_addr) + 0x38));
         B(::bof3::Img(AreaW0c_TailState_addr)) = 0x10;
         return;
     case 0x10:

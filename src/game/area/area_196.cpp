@@ -42,7 +42,7 @@ void MessageByMember(U keys) {
     for (unsigned i = 0; i < 4; ++i) {
         const unsigned char key = B(keys + i);
         for (unsigned char j = 0; j < count; ++j) {
-            if (B(::bof3::Img(ObjTrio_addr) + 0x89 + j * at::kPartyStride) != key) continue;
+            if (B(::bof3::Img(Party_Members_addr) + 0x89 + j * at::kPartyStride) != key) continue;
             AH_CALL(Msg_OpenScript)(Word(Mem(messages + i * 2)));
             Field_Request = 2;
             return;

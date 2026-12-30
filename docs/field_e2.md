@@ -85,7 +85,7 @@ test `al` where the table says "al".
 | Function | Entry | Bytes | What |
 |---|---|--:|---|
 | `PartySet_ErrorLoop` | `0x536A60` | 0x59 | never returns: a title line and the three ids `PartySet_Find` left, formatted into `0x904BA0`, drawn each frame |
-| `Mode11_ObjectFrame` | `0x536B60` | 0x2F | `Field_InputHeld` from `Input_Held`, SC = `0x905DA0`, FS = `ObjTrio`, a jump through `Mode11_ObjectStates` by `+1` |
+| `Mode11_ObjectFrame` | `0x536B60` | 0x2F | `Field_InputHeld` from `Input_Held`, SC = `0x905DA0`, FS = `Party_Members`, a jump through `Mode11_ObjectStates` by `+1` |
 | `Mode11_ObjectStart` | `0x536B90` | 0x58 | state 0: the object placed at the leader, `+0xB` from the leader's flag byte |
 | `Mode11_ObjectControl` | `0x536BF0` | 0x27C | state 1: bit 11 pressed - the kind-2 point moved to FS and the fall word by the distance (state 3); the leave buttons - `Game_Step` up; no direction - still; a step target - `Field_Request` 9; near the leader - a step (`Field_JumpStart`, `Field_JumpCheckHeight`, `Field_LeaderStepTick`), state 2 |
 | `Mode11_ObjectMove` | `0x536E70` | 0x1C | state 2: `+9` down with `Field_LeaderStepTick`, at 0 `Mode11_ObjectHalt` |
@@ -571,7 +571,7 @@ route returns from a battle; the dragon route's chapter is 8 or more).
 
 **2026-10-05, under the repaired disturbance (round fourteen's review item
 1).** `Move` switched on `h % 9` and is reached only with `h % 3 != 0`, so its
-cases 0 (`Field_State` to another ObjTrio record), 3 (the trade pick
+cases 0 (`Field_State` to another Party_Members record), 3 (the trade pick
 `0x6BE08C`) and 6 (the object's state `0x905DA1`) never ran; `b9dfe34` draws
 the case through `sh::DisturbCase`. The same script re-run on `451edeb`, all
 148 anchors still found once (none repaired): **135 planted, 131 refused by a

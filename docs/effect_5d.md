@@ -139,7 +139,7 @@ texture `((0x1F80000 - level 0x400000 - odd << 21) / 4 / (8 - rise)) &
 0xF80000 | 0xBA009124` - an **unchecked divide** (section 7). `_Hurt`
 `0x505690` probes the cells one and two along the direction with
 `Party_MemberAt`; on a member it points `Field_State` and `Sprite_Current` at
-its `ObjTrio` record, and unless `Actor_EquipCount(+0x148, 3, 8)` answers,
+its `Party_Members` record, and unless `Actor_EquipCount(+0x148, 3, 8)` answers,
 flashes its CLUT (`Sprite_FlashClut(2)`, unless bit 5 of its
 `Field_ActorStates` byte) and calls `Field_FloorHurt(5)`; `Sprite_Current` is
 put back, `Field_State` is not.
@@ -262,7 +262,7 @@ them (listing a table twice would put recorders back on restore). **Regions**
 beyond the standard: the CLUT strip `0x80BCC0` and its copy `0x80FCC0` (0x20
 each). Everything else is standard: the records, `Prim_VertexScratch`,
 `MapView_ScreenXY`, the camera cells `0x905E62` / `0x905E66`, `Cond_ByteFE`,
-`Draw_PassFlags`, the counters, the flags, `ObjTrio`, `Field_State`,
+`Draw_PassFlags`, the counters, the flags, `Party_Members`, `Field_State`,
 `Field_ActorStates[0]`, `Gfx_ClutStripDirty`, the area block (header, corners,
 heights, `AreaMap_Bytes`).
 

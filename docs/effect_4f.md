@@ -67,7 +67,7 @@ moving count. Its pools: 256 drops of 0x18 at `0x92BF80` (over
 
 | Function | What |
 |---|---|
-| `EffectKindAB_Start` `0x492530` (state 0, hidden in `0x492400`) | the record's point `+0x34..` the leader's (`ObjTrio +0x34..`, `Sprite_Current` read for each); `EffectKind81_ClearDrops`; `EffectKindAB_PlaceSources`; `+9 = 0x78`; `+1` up |
+| `EffectKindAB_Start` `0x492530` (state 0, hidden in `0x492400`) | the record's point `+0x34..` the leader's (`Party_Members +0x34..`, `Sprite_Current` read for each); `EffectKind81_ClearDrops`; `EffectKindAB_PlaceSources`; `+9 = 0x78`; `+1` up |
 | `EffectKindAB_MoveDrops` `0x492AF0` (reached by a tail `jmp` from state 1 `0x492580`, part 6) | `EffectGte_LoadMapCamera`; each drop in use: speed `+0x14` 0x20000 more, height `+0xC` moved by it, blink `+3` flipped, drawn, life `+2` down - at 0 `+0` and `+1` cleared. `al` 1 when any was in use. `EffectKind81_MoveDrops` without the count at `0x67627C` |
 | `EffectKindAB_DrawDrop` `0x492B60` (drop) | a draw mode (page `Gpu_GetTPage(0, 1, 0x3C0, 0)`, dtd 0) **linked** into the map at the drop's x, z (`MapView_LinkPrimAt(x, z, 0, 0xC)`); a semi-transparent `TILE_1` at its projection, `(0x80, 0x80, 0x80)` with `+3` set else `(0x80, 0, 0)`, linked (0x14); a semi-transparent 3 x 3 tile one up and left (the float 1.0 at `0x5C41B8` subtracted), `(0x20, 0x20, 0x20)` or `(0x20, 0, 0)`, linked (0x1C). Neither tile's `+0x10` is written. Kind 0x81's draws only on the blink and in black and 8 |
 | `EffectKindAB_PlaceSources` `0x492C80` | `EffectKind81_PlaceSources` for eight: `+0` 1, `+1` 0, `+2` `(Rand & 0xF) - 0x10`, `+3` `Rand & 0x1F`, `+4` / `+8` the s8 cell pair of `EffectKindAB_SourceCells` `0x6552AC` `<< 16`, `+0xC` `AreaMap_Elevation`'s low word `<< 16` |

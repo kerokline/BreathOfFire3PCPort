@@ -30,7 +30,7 @@ unsigned char __cdecl PartyAction_TargetAhead(void);
 // original 0x51C6A0: 1 when a party member is in reach (Sprite_PointInReach,
 // margin 1) of the point two steps beyond effect object `index`, in
 // Sprite_Current's direction, at the object's height word (+0x3E, re-read
-// for each member); else 0. The members are ObjTrio's records 1 ..
+// for each member); else 0. The members are Party_Members's records 1 ..
 // Field_MemberCount - 1 (the count re-read for each; the leader, record 0, is
 // not tested). `index` is the dword's low byte, 0..19. 8 call sites, each
 // handing it PartyAction_Kind30Ahead's answer.

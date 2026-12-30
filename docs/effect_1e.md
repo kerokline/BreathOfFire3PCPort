@@ -16,8 +16,8 @@ named. No route recorded so far enters any of the 48: fuzz only (section 9).
 one is a step of the **leader's state 9**: `Field_LeaderStates[9]` (`0x528880`,
 not in the cut) jumps through a twelve-entry table by `Sprite_Current +2`, and
 each entry is a stage dispatcher that jumps through its own steps table by
-`+3`. `Field_LeaderFrame` runs it for `ObjTrio`'s first member only
-(`symbols.toml`), so `Sprite_Current` is the leader's `ObjTrio` record, not an
+`+3`. `Field_LeaderFrame` runs it for `Party_Members`'s first member only
+(`symbols.toml`), so `Sprite_Current` is the leader's `Party_Members` record, not an
 `Effect_Objects` record. What these steps drive is effect records 0..6 (their
 state bytes and words), FE1's panel draws, the music and one `Sprite_Objects`
 record - so the code sits beside the effect engine, but it is a field-action
@@ -169,7 +169,7 @@ capstone) or computes the same 32 bits:
 All 48 are `kSprite` clones in field mode, **not effect mode**: effect mode
 puts `Sprite_Current` on an effect record every round and the disturbance
 keeps it there, while these run on the leader's record. The seed puts
-`Sprite_Current` on `ObjTrio`'s first record two times in three (else one of
+`Sprite_Current` on `Party_Members`'s first record two times in three (else one of
 the first four sprite records, where the field disturbance moves it), and
 the group lists what effect mode would have given it: the regions
 `0x939A00` + 0x30, `0x6BC700` + 0x20, `MessagePools` + 0xE8, `Game_Mode` /
@@ -177,7 +177,7 @@ the group lists what effect mode would have given it: the regions
 FE1's nine panel draws as callees (masks as section 3). 3,000 rounds a
 function, `sprite_span` 5 (stage 9's table, the only one read after a call).
 
-**The seed**, every round: the three `ObjTrio` and four sprite records'
+**The seed**, every round: the three `Party_Members` and four sprite records'
 `+2` random, `+3` below 5 (the dispatcher's own table length for the eight
 dispatchers), `+6` / `+7` 0 or 1, `+9` small, `+0xB` 0..2, `+0xC` 0x8000 /
 0x2000 / 0xA000, `+0x58` 6; the sprite index below 30, the picked record's

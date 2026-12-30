@@ -222,7 +222,7 @@ mismatch or Fatal, `inject: 4620 ours` (all 66 of this group's injected;
 ## 6. Latent defects (described, not fixed; the fuzz keeps inside them)
 
 1. `Area85_FollowMember2` and `Area86_MemberNear` walk party records to
-   `Field_MemberCount` unchecked against the three `ObjTrio` records (a
+   `Field_MemberCount` unchecked against the three `Party_Members` records (a
    count above 3 reads the bytes after them).
 2. `Area85_SpawnEffect47A` / `B` index `Effect_Objects` by the slot they
    stored in `+0xB` unchecked (`Effect_FindFree` answers 0..19 or `0xFF`;

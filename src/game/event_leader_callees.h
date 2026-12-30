@@ -34,9 +34,9 @@ constexpr std::uint32_t kEncounterAreasEnd = 0x660AB8;
 // kBlockingCells: now Field_BlockingCells (symbols.toml). cell codes that block, 0xFF-ended
 // The party (field-event.md section 2).
 constexpr std::uint32_t kMemberStride = 0x14C;
-// kLeaderX: now ObjTrio[0].x (symbols.toml). ObjTrio +0x34 / +0x38 (dwords), +0x3E (word)
-// kLeaderZ: now ObjTrio[0].z (symbols.toml).
-// kLeaderHeight: now ObjTrio[0].height_whole (symbols.toml).
+// kLeaderX: now Party_Members[0].x (symbols.toml). Party_Members +0x34 / +0x38 (dwords), +0x3E (word)
+// kLeaderZ: now Party_Members[0].z (symbols.toml).
+// kLeaderHeight: now Party_Members[0].height_whole (symbols.toml).
 // kActorRecords: now CharacterRecords (symbols.toml). stride 0xA4
 constexpr std::uint32_t kActorStride = 0xA4;
 // kPartyList: now Cond_Flags[0xd2] (symbols.toml). the first 3-byte party list
@@ -123,7 +123,7 @@ struct Callees {
     void (__cdecl* shade_begin)();                                      // Sprite_ShadeFadeBegin
     std::int32_t (__cdecl* ground_at)(std::int32_t, std::int32_t);                              // MapView_GroundAt
     void (__cdecl* set_animation)(unsigned char);                       // Sprite_SetAnimation
-    void (__cdecl* swap_fields)(unsigned, unsigned, unsigned);          // ObjTrio_SwapFields
+    void (__cdecl* swap_fields)(unsigned, unsigned, unsigned);          // Party_Members_SwapFields
     void (__cdecl* member_sprite)(unsigned, unsigned);                  // Field_MemberSprite
     void (__cdecl* load_palette)(unsigned short*, unsigned);            // Sprite_LoadPalette
     void (__cdecl* set_elevation)(int);                                 // MapView_SetElevation

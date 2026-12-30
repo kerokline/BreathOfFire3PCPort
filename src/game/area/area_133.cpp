@@ -42,7 +42,7 @@ unsigned char* Ptr(U cell) { return Wide(unsigned char*, static_cast<U>(Long(Mem
 
 unsigned char* Focus() { return Ptr(::bof3::Img(AreaW1a_FocusObject_addr)); }
 
-unsigned char* PartyAt(unsigned member) { return rv::Bytes(&ObjTrio[member]); }
+unsigned char* PartyAt(unsigned member) { return rv::Bytes(&Party_Members[member]); }
 
 // The choice's answer as the choices read it with movsx.
 int Answer() { return static_cast<signed char>(B(::bof3::Img(AreaW0c_ChoiceAnswer_addr))); }

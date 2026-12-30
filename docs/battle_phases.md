@@ -203,7 +203,7 @@ The fuzz runs at start-up under `BOF3X_SHADOW=battle_phases`
 
 **Each round** starts from random bytes over 8.6 KB:
 
-- ObjTrio; windows 0..15, and window `0xFF`'s first bytes;
+- Party_Members; windows 0..15, and window `0xFF`'s first bytes;
 - the 16-word copy's source and target;
 - the pad words, the confirm and cancel buttons;
 - the battle's globals `0x904A00..0x904D00` and `0x904EFC`;

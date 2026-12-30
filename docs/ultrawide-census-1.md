@@ -387,7 +387,7 @@ on `dragonTransform` and `field_menu`, the music pages (`0x904000`
 | masterAndManillo | 5,505 | 14 | 14 | not dumped; `0x7DF000` 652..3306 |
 | dragonTransform | 4,289 | **200 pages** | **199** | 973 / 980 / 1100: picture only (and a known `EnemyWorkingRecords+0x8E4` word); **1700: `PartyWorkingRecords`, `BattleHook_Event`**; 2100: those and `EnemyWorkingRecords` |
 | cutsceneAndNue | 7,425 | 20 | **313** | 940, 4500: picture only (message box pen x, WA); 4589: battle entry (`Field_Members`, `BattleHook_Event`) a tick apart; 4600: converged; **5120: `WindowRecords` state bytes `+0x4B` / `+0x6F` 2 against 1, `Text_Records`, `MoveScript_TintRecords`** |
-| whelpBoss | 13,121 | **392** | **392** | w1: 500 / 850 / 900 / 950: picture only; **980: `ObjTrio+1` (the leader's state) 3 narrow, 6 wide; `Text_Records`, `WindowRecords`, `BattleHook_Event`, `EnemyWorkingRecords`** |
+| whelpBoss | 13,121 | **392** | **392** | w1: 500 / 850 / 900 / 950: picture only; **980: `Party_Members+1` (the leader's state) 3 narrow, 6 wide; `Text_Records`, `WindowRecords`, `BattleHook_Event`, `EnemyWorkingRecords`** |
 
 "Picture state" is every page and symbol of the draw: `Sprite_DrawRecords`,
 `Gfx_PacketNext` / `_PacketPools`, `MapView_CellItems` / `_CornerPtr` /
@@ -422,7 +422,7 @@ anchors a window.
     state from about 5,000; at recipe frame 6,001 narrow and 16:9 show one
     hit on Nue, 21:9 a hit on a party member.
   - `whelpBoss`, at **both** widths: between ticks 950 and 980 the leader's
-    state (`ObjTrio+1`) is 3 narrow and 6 wide, and one side opens a message
+    state (`Party_Members+1`) is 3 narrow and 6 wide, and one side opens a message
     and a fight the other does not. At 16:9 no game symbol in the dumps
     differs before 950; at 21:9 one byte does at 950,
     `EnemyWorkingRecords+0x88` (5 narrow, 7 wide), and the repeat of each

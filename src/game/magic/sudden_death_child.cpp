@@ -83,7 +83,7 @@ unsigned char* TaskSlot(unsigned slot) { return Mem(::bof3::Img(BattleTask_Slots
 // The originals index the records by the battle index, unchecked: the enemy's
 // by index - 3.
 unsigned char* ActorRecord(unsigned a) {
-    if (a < 3) return Mem(::bof3::Img(ObjTrio_addr) + a * at::kPartyStride);
+    if (a < 3) return Mem(::bof3::Img(Party_Members_addr) + a * at::kPartyStride);
     return Mem(::bof3::Img(Battle_Enemies_addr) + (a - 3) * at::kEnemyStride);
 }
 

@@ -186,7 +186,7 @@ offset per enemy.
 - the task slots and the enemy objects;
 - the pointers `0x937F88` and `0x939AD8`;
 - the battle globals `0x904AA0..0x904D00`;
-- ObjTrio;
+- Party_Members;
 - the item rows, the ability rows, the magic files and the ability records.
 
 The pointers and indices are then put back inside their arrays. Each branch's

@@ -274,7 +274,7 @@ void SeedPlace(unsigned) {
     // Rand's first answer near each cumulative weight edge a third of the time
     // (the hint), the leader's +0x134 around 5
     ah::SetRandHint(AH_PICK(0, 1, 7, 8, 15, 16, 31, 32, 47, 48, 62, 63, 64));
-    if (ah::Often()) SetLong(ah::Mem(ObjTrio_addr + 0x134), static_cast<std::int32_t>(AH_PICK(5, 4, 6, 0, 0x10005, 0xFFFF)));
+    if (ah::Often()) SetLong(ah::Mem(Party_Members_addr + 0x134), static_cast<std::int32_t>(AH_PICK(5, 4, 6, 0, 0x10005, 0xFFFF)));
 }
 
 // ===========================================================================
@@ -288,7 +288,7 @@ const ah::Callee kCallees127[] = {
 const ah::Region kRegions127[] = {{Field_ActiveMember_addr, 4}};
 void Seed127(unsigned) {
     ah::SetPointer(Field_ActiveMember_addr, SomeRecord(ah::Next()));
-    B(ObjTrio_addr + 0x89) = static_cast<unsigned char>(ah::Often() ? AH_PICK(5, 5, 4, 6, 0x85, 0) : ah::Next());
+    B(Party_Members_addr + 0x89) = static_cast<unsigned char>(ah::Often() ? AH_PICK(5, 5, 4, 6, 0x85, 0) : ah::Next());
 }
 void Disturb127(U h) { ah::SetPointer(Field_ActiveMember_addr, SomeRecord(h >> 8)); }
 

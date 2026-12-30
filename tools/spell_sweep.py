@@ -99,7 +99,7 @@ WORKING = 0x802DC0       # the working member record, Char_AbilityList's battle 
 WORKING_STRIDE = 0x14C
 HP, AP, MAX_HP, MAX_AP, DEF, AGI = 0x18, 0x1A, 0x20, 0x22, 0x26, 0x28
 CONFIRM = 'circle'       # the confirm button the recipe presses; --confirm cross on a layer whose confirm is cross (en-150's)
-STATUS = 0x10            # the status word of the working record (ObjTrio's +0x90): 0x4000 is a fallen member,
+STATUS = 0x10            # the status word of the working record (Party_Members's +0x90): 0x4000 is a fallen member,
                          # the word the hit path writes outright with HP 0 (battle_e3.cpp's two death sites)
 LISTS = (0x60, 0x6A, 0x74, 0x7E)   # the four ten-byte ability lists by type
 ENEMY = 0x93B960
@@ -121,7 +121,7 @@ GAME_AREA = 0x904EFC     # u16 Game_AreaNumber: the NNN of the AREAnnn.DAT in pl
 FIELD_REQUEST = 0x66C7D8 # u8 Field_Request: 5 asks for an area change, 0 once it is done (door_sweep.py)
 ENC_ROWS = 0x8C5580      # Encounter_Rows: 8 rows of 9 bytes (8 slot kinds, 0xFF none; +8 the weight), loaded with the area
 ENC_SLOT_CHANCE = 0x669CB0   # Encounter_SlotChance: u8 x 8, Encounter_FillSlots' bound for (Rand & 0xF) + 1
-ENC_THRESHOLD = 0x802D40 + 0x134   # ObjTrio +0x134: the leader's steps-to-encounter threshold (Field_EncounterDue)
+ENC_THRESHOLD = 0x802D40 + 0x134   # Party_Members +0x134: the leader's steps-to-encounter threshold (Field_EncounterDue)
 STEP_COUNT = 0x905B80    # u16 Field_StepCount: the leader's steps toward it
 ENEMY_DATA = 0x8C55C8    # the area's enemy data, 0x8C a slot (+0x38 four AI rows of 16, +0 the condition)
 ENEMY_DATA_STRIDE = 0x8C

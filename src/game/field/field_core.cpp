@@ -53,10 +53,10 @@ unsigned char* F() { return Field_State; }
 
 // Sprite_Current, as rv::Current<records::SpriteHead>(), may be a Sprite_Objects
 // record or another family whose first 0x80 bytes are a sprite object's (an
-// ObjTrio member - the FieldCore_* states are entry 2 of the members' and the
+// Party_Members member - the FieldCore_* states are entry 2 of the members' and the
 // leader's state tables, docs/mode_states.md -, the kind-2 object), so only
 // the shared head is named (records.h SpriteHead; stage C2).
-// Field_State is an ObjTrio record.
+// Field_State is an Party_Members record.
 unsigned char& B(U address) { return move_script::At(address)[0]; }
 
 U ULong(const unsigned char* p) { return static_cast<U>(move_script::Long(p)); }
@@ -146,7 +146,7 @@ using member_sprites::g;
 std::uint32_t Address(const volatile void* p) { return Low32(p); }
 
 // The member records' views (game/record_views.h): Sprite_Current
-// and Field_State are ObjTrio records here.
+// and Field_State are Party_Members records here.
 unsigned char& Cell(unsigned i) { return move_script::At(::bof3::Img(member_sprites::at::kCells.v))[i & 0xFF]; }
 
 // `cdq; sub eax, edx; sar eax, 1`: a signed halving that rounds toward zero.

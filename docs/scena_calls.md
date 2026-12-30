@@ -119,7 +119,7 @@ compared; the names are not taken from it.
 | `0x519DA0` | `Scena06_Leave62` | 0x16 | 6 B[5] | `0x801FE334` | 0x534030(6); 0x534030(2); 0x533E00 |
 | `0x519DC0` | `Scena06_Leave56` | 0x16 | 6 B[7] | `0x801FE38C` | 0x534030(5); 0x534030(6); 0x533E00 |
 | `0x519DE0` | `Scena07_Party012` | 0x2D | 7 A[1] | `0x801FDB64` | PartySet_Load(0, 1, 2, 0); Field_MemberCount 0; Party_Join(0); Party_Join(1); Party_Join(2) |
-| `0x519E10` | `Scena07_LeaveThird` | 0xD | 7 B[0] | `0x801FDBB0` | 0x534030(the third field member's +0x89, ObjTrio[2] at 0x803061) |
+| `0x519E10` | `Scena07_LeaveThird` | 0xD | 7 B[0] | `0x801FDBB0` | 0x534030(the third field member's +0x89, Party_Members[2] at 0x803061) |
 | `0x519E20` | `Scena07_Leave2Out1562` | 0x78 | 7 B[1] | `0x801FDBD8` | 0x534030(2); then the records of Character_IndexById[1], [5], [6], [2] +0xB bit 0 cleared, each index read after the call; no palettes |
 | `0x519EA0` | `Scena08_Set72APartyA` | 0x23 | 8 A[0] | `0x801FE698` | PartySet_Load(7, 2, 0xA, 0); Field_MemberCount 0; Party_Join(0xA); 0x533E00 |
 | `0x519ED0` | `Scena08_Party7` | 0x25 | 8 A[1] | `0x801FE6DC` | Field_MemberCount 0; the record of Character_IndexById[10] (Char_WhelpSlot) +0xB bit 0 cleared; Party_Join(7) |
@@ -145,10 +145,10 @@ compared; the names are not taken from it.
 | `0x51A2B0` | `Scena09_Leave28` | 0x16 | 9 B[3] | `0x801FE1AC` | 0x534030(2); 0x534030(8); 0x533E00 |
 | `0x51A2D0` | `Scena09_Leave48` | 0x16 | 9 B[4] | `0x801FE1DC` | 0x534030(4); 0x534030(8); 0x533E00 |
 | `0x51A2F0` | `ScenaCall_Leave8` | 0xF | 9 B[5], 11 B[4], 12 B[4] | `0x801FE20C`, `0x801FAE98`, `0x801FD150` | 0x534030(8); 0x533E00 |
-| `0x51A300` | `ScenaCall_SaveAndLeave` | 0x53 | 9 B[6], 10 B[3] | `0x801FE234`, `0x801FE6F4` | n = Field_MemberCount; for i below n: the member's +0x89 (ObjTrio + 0x14C i) into 0x903A10 + i and a 4-byte local (the caller's ecx, pushed); then each of the local's first three bytes not 7: 0x534030(it); 0x533E00. A count below 3 leaves the rest of the local as ecx had it (the entry index); a count above 4 writes over the return address (latent) |
+| `0x51A300` | `ScenaCall_SaveAndLeave` | 0x53 | 9 B[6], 10 B[3] | `0x801FE234`, `0x801FE6F4` | n = Field_MemberCount; for i below n: the member's +0x89 (Party_Members + 0x14C i) into 0x903A10 + i and a 4-byte local (the caller's ecx, pushed); then each of the local's first three bytes not 7: 0x534030(it); 0x533E00. A count below 3 leaves the rest of the local as ecx had it (the entry index); a count above 4 writes over the return address (latent) |
 | `0x51A360` | `Scena09_Leave7` | 0xF | 9 B[9] | `0x801FE35C` | 0x534030(7); 0x533E00 |
 | `0x51A370` | `Scena10_Party728` | 0x2D | 10 A[0] | `0x801FE314` | PartySet_Load(7, 2, 8, 0); Field_MemberCount 0; Party_Join(7); Party_Join(2); Party_Join(8) |
-| `0x51A3A0` | `Scena10_Party75` | 0x6A | 10 A[1] | `0x801FE360` | for i while i < Field_MemberCount (read again after every call): 0x534030(ObjTrio[i] +0x89); PartySet_Load(7, 5, 8, 0); Field_MemberCount 0; Party_Join(7), (5). 0x534030 lowers the count and moves the later members down, so the loop passes over every second member (latent) |
+| `0x51A3A0` | `Scena10_Party75` | 0x6A | 10 A[1] | `0x801FE360` | for i while i < Field_MemberCount (read again after every call): 0x534030(Party_Members[i] +0x89); PartySet_Load(7, 5, 8, 0); Field_MemberCount 0; Party_Join(7), (5). 0x534030 lowers the count and moves the later members down, so the loop passes over every second member (latent) |
 | `0x51A410` | `Scena10_Join8` | 0x9 | 10 A[2] | `0x801FE3F8` | Party_Join(8) |
 | `0x51A420` | `ScenaCall_Join5` | 0x9 | 5 A[2], 6 A[4], 10 A[3] | `0x801FD32C`, `0x801FE11C`, `0x801FE418` | Party_Join(5) |
 | `0x51A430` | `Scena10_RestoreSaved` | 0x55 | 10 A[4] | `0x801FE438` | the saved bytes s0..s2 (0x903A10..0x903A12); PartySet_Load(s0, s1, s2, 0); each of s0, s1, s2 not 7: Party_Join(it); no count reset, no palettes |
@@ -221,7 +221,7 @@ except `ecx`, the entry's index, which the seed sets directly (below). Chapter
   wave one's lesson). The group's `disturb` moves the same cells from the hash
   it is given.
 - **The regions** beyond the standard 22 (which hold the party lists,
-  `Field_MemberCount`, `ObjTrio` and `0x903A04..0x903A13`): `0x903A14..17`,
+  `Field_MemberCount`, `Party_Members` and `0x903A04..0x903A13`): `0x903A14..17`,
   `Character_IndexById` (24), and the eight character records it names
   (`CharacterRecords`, 8 x 0xA4) - 11,336 bytes in 25 regions.
 - **The seed.** `Field_MemberCount` 0..4 (a count of 5 or more makes
@@ -400,7 +400,7 @@ that `Character_IndexById` byte (one stir in eight, one byte in 24).
   Kept.
 - **Unchecked indexes**: every record reached through
   `Character_IndexById[k]` (a byte, `CharacterRecords + 0xA4` x it) and
-  every member through `ObjTrio + 0x14C i` for `i` up to the count, as
+  every member through `Party_Members + 0x14C i` for `i` up to the count, as
   wave one's groups found elsewhere.
 
 **Numbered 2026-09-28** ([`round-10-cleanup.md`](round-10-cleanup.md) item 2):

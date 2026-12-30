@@ -325,16 +325,16 @@ void Seed(unsigned k) {
     if (sh::Half()) SetW(Transition_Busy_addr, 0);
     if (sh::Often()) B(AreaW0b_PartySet_addr) = static_cast<unsigned char>(ASelector());
     if (sh::Often()) B(Cond_ByteFD_addr) = static_cast<unsigned char>(SH_PICK(2, 3));
-    if (sh::Often()) B(ObjTrio_addr + 0x89) = static_cast<unsigned char>(2 + sh::Next() % 7);
+    if (sh::Often()) B(Party_Members_addr + 0x89) = static_cast<unsigned char>(2 + sh::Next() % 7);
     if (sh::Half()) B(AreaW3c_Load0F_addr) = 1;
     if (sh::Half()) B(Field_Kind2Hold_addr) = 0;
-    if (sh::Half()) B(ObjTrio_addr + 0x3cf) = 3;
+    if (sh::Half()) B(Party_Members_addr + 0x3cf) = 3;
     if (sh::Often()) SetW(Input_Held_addr, SH_PICK(0x2000, 0x3000, 0x6000, 0x1000));
     if (sh::Often()) B(at::kTile) = static_cast<unsigned char>(0x60 + sh::Next() % 9);
     for (unsigned i = 0; i < 3; ++i)
         if (sh::Often()) B(at::kPartyBytes + i) = static_cast<unsigned char>(SH_PICK(2, 8, 5, 4));
-    if (sh::Often()) SetD(ObjTrio_addr + 0x34, SH_PICK(0x2FFFFF, 0x300000, 0x80000000u));
-    if (sh::Often()) SetD(ObjTrio_addr + 0x3c, SH_PICK(0x2000000, 0x2000001, 0x80000000u));
+    if (sh::Often()) SetD(Party_Members_addr + 0x34, SH_PICK(0x2FFFFF, 0x300000, 0x80000000u));
+    if (sh::Often()) SetD(Party_Members_addr + 0x3c, SH_PICK(0x2000000, 0x2000001, 0x80000000u));
     if (sh::Half()) B(Effect_Objects_addr + B(at::kCounters + 3) * at::kEffectStride) = 0;
     switch (k) {
     case kEnterArea:   // the areas and counter 2's cases, together
@@ -414,7 +414,7 @@ void Disturb(std::uint32_t h) {
     switch ((h >> 8) % 10) {
     case 0: B(at::kCounters + 1 + (h >> 12) % 2) = v; break;
     case 1: SetW(Game_AreaNumber_addr, (h >> 16) & 1 ? 0xBC : 0x82 + (h >> 17) % 7); break;
-    case 6: B(ObjTrio_addr + 0x89) = static_cast<unsigned char>((h >> 16) & 1 ? 5 : v); break;
+    case 6: B(Party_Members_addr + 0x89) = static_cast<unsigned char>((h >> 16) & 1 ? 5 : v); break;
     case 7: B(Field_ScriptFlags_addr) = static_cast<unsigned char>(B(Field_ScriptFlags_addr) ^ (1u << ((h >> 16) % 8))); break;
     case 8:
     case 9:   // the bits this block sets and toggles: 3, 5, 7

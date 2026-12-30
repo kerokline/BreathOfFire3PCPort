@@ -48,11 +48,11 @@ constexpr U kEnemyStride = 0x128;
 constexpr U kTaskStride = 0x84;
 // kOwner: now BattleE2_Owner (symbols.toml). the running task's owner (BattleTask_RunAll sets it from the slot's +0x80)
 
-// --- the party (ObjTrio, stride 0x14C) -----------------------------------------
-// kParty: now ObjTrio (symbols.toml).
+// --- the party (Party_Members, stride 0x14C) -----------------------------------------
+// kParty: now Party_Members (symbols.toml).
 constexpr U kPartyStride = 0x14C;
-// kMember0X: now ObjTrio[0].x (symbols.toml). member 0's +0x34 (x), read by set-up 33's end hook
-// kMember0Z: now ObjTrio[0].z (symbols.toml). member 0's +0x38 (z)
+// kMember0X: now Party_Members[0].x (symbols.toml). member 0's +0x34 (x), read by set-up 33's end hook
+// kMember0Z: now Party_Members[0].z (symbols.toml). member 0's +0x38 (z)
 
 // --- other cells ------------------------------------------------------------
 // kChapterStep: now MoveScript_PartyRecords[0x65] (symbols.toml). u8: the chapter run's step

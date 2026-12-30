@@ -336,11 +336,11 @@ static void EnterArea14Body() {
 
 static void Shake4() { SH_CALL(Scena14_Shake)(4); }
 
-// The three party objects' +0x48 bytes (ObjTrio records 0..2) set to 1.
+// The three party objects' +0x48 bytes (Party_Members records 0..2) set to 1.
 static void TrioFlags48() {
-    ObjTrio[2].scale_mode = 1;
-    ObjTrio[1].scale_mode = 1;
-    ObjTrio[0].scale_mode = 1;
+    Party_Members[2].scale_mode = 1;
+    Party_Members[1].scale_mode = 1;
+    Party_Members[0].scale_mode = 1;
 }
 
 static void Scroll() { SH_CALL(Scena14_ScrollView)(); }
@@ -423,7 +423,7 @@ static void Farewell(unsigned flag, unsigned member, std::uint32_t setup) {
 
 // Step 0x17's two copies: records 1..7 of the eight at 0x903A70 (+0xB bit 0
 // set: +0x1C = +0x2E, +0x18 = +0x20, +0x1A = +0x22, +0x10 = 0), then for the
-// members after the leader each ObjTrio record + 0x80 gets the 0xA4 bytes of
+// members after the leader each Party_Members record + 0x80 gets the 0xA4 bytes of
 // the record Character_IndexById[party list byte] names.
 static void RestoreRecords() {
     for (unsigned r = 1; r < 8; ++r) {
@@ -753,7 +753,7 @@ SC13_EXPORT void __cdecl Scena14_Run2(void) {
         EndRun();
         return;
     case 0x19:
-        if (rv::Bytes(ObjTrio)[0x137] != 0) return; // 0x802E77
+        if (rv::Bytes(Party_Members)[0x137] != 0) return; // 0x802E77
         Clear40();
         DropIn(3);
         Set(8);
@@ -791,11 +791,11 @@ SC13_EXPORT void __cdecl Scena14_Run2(void) {
             Say(4);
             SetStep(0x23);
         }
-        ObjTrio[0].step_frames = static_cast<unsigned char>(ObjTrio[0].step_frames + 1);
+        Party_Members[0].step_frames = static_cast<unsigned char>(Party_Members[0].step_frames + 1);
         return;
     case 0x23:
         if (Request() != 2) SetStep(0x24);
-        ObjTrio[0].step_frames = static_cast<unsigned char>(ObjTrio[0].step_frames + 1);
+        Party_Members[0].step_frames = static_cast<unsigned char>(Party_Members[0].step_frames + 1);
         return;
     case 0x24: {
         ChangeArea(0x96, 0x1C8000, 0x148000, 5);
@@ -820,12 +820,12 @@ SC13_EXPORT void __cdecl Scena14_Shake(unsigned amount) {
 }
 
 // original 0x5658B0: no table or call reaches it (below) - flags bit 0 of the
-// bytes 0x802EB0 / 0x802FFC (ObjTrio records 1 and 2 + 0x24) cleared,
+// bytes 0x802EB0 / 0x802FFC (Party_Members records 1 and 2 + 0x24) cleared,
 // Field_ChangeArea(0xC4, 0x298000, 0x168000, 0x80), ScriptFlags_Set40, run 2
 // step 0, Field_StatusBits bit 0 cleared.
 SC13_EXPORT void __cdecl Scena14_LeaveToC4(void) {
-    ObjTrio[1].draw_flags = static_cast<unsigned char>(ObjTrio[1].draw_flags & 0xFE);
-    ObjTrio[2].draw_flags = static_cast<unsigned char>(ObjTrio[2].draw_flags & 0xFE);
+    Party_Members[1].draw_flags = static_cast<unsigned char>(Party_Members[1].draw_flags & 0xFE);
+    Party_Members[2].draw_flags = static_cast<unsigned char>(Party_Members[2].draw_flags & 0xFE);
     ChangeArea(0xC4, 0x298000, 0x168000, 0x80);
     Set40();
     const unsigned char bits = static_cast<unsigned char>(Field_StatusBits & 0xFE);
@@ -1421,7 +1421,7 @@ SC13_EXPORT void __cdecl Scena14_Run6(void) {
 }
 
 // original 0x567040: a line by who leads - for the first of the four bytes at
-// `who` that any member's ObjTrio +0x89 (members below Field_MemberCount, read
+// `who` that any member's Party_Members +0x89 (members below Field_MemberCount, read
 // once) equals, Msg_OpenScript(lines[i]), Field_Request 2, and ax lines[i];
 // none, ax 0xFFFF. Its callers do not read the answer.
 SC13_EXPORT std::uint16_t __cdecl Scena14_TalkByMember(const unsigned char* who, const std::uint16_t* lines) {

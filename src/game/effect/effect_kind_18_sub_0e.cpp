@@ -113,7 +113,7 @@ unsigned char* Cell(I x, I z) {
 // Sub-kind 0x0E's fixed gate: the leader within `x` of 0x28000 and within `z`
 // of 0x150000 or 0x160000.
 bool Sub0ENear(I x, I z) {
-    const U lx = static_cast<std::uint32_t>(ObjTrio[0].x), lz = static_cast<std::uint32_t>(ObjTrio[0].z);
+    const U lx = static_cast<std::uint32_t>(Party_Members[0].x), lz = static_cast<std::uint32_t>(Party_Members[0].z);
     if (Abs(static_cast<I>(lx - 0x28000u)) > x) return false;
     return Abs(static_cast<I>(lz - 0x150000u)) <= z || Abs(static_cast<I>(lz - 0x160000u)) <= z;
 }

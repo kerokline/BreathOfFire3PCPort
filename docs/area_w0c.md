@@ -81,7 +81,7 @@ eight's (the combat route enters it).
 
 | PC | Name | Size | Root | Shape | What |
 |---|---|--:|---|---|---|
-| `0x403880` | `Area32_ChoiceLeaderAnim` | `0x38` | choice 0 | kChoice | answer 1: animation `0x80` on the leader (`Sprite_Current` made `ObjTrio` for the call and put back) |
+| `0x403880` | `Area32_ChoiceLeaderAnim` | `0x38` | choice 0 | kChoice | answer 1: animation `0x80` on the leader (`Sprite_Current` made `Party_Members` for the call and put back) |
 | `0x4038C0` | `Area32_RunA` | `0x12` | choice 2 = handler 0 (PSX `0x801F36E4`) | kHandler | `Area32_StatesA` by `Sprite_Current[4]` |
 | `0x4038E0` | `Area32_ShadeStart` | `0x38` | `Area32_StatesA[0]` | kState | `Sprite_ShadeFadeBegin`; the object's `+0x5C` = 1, moved by its step, state 1; the leader's word `+0x12E` less 2 |
 | `0x403920` | `Area32_ShadeStep` | `0x38` | `Area32_StatesA[1]` | kState | `Sprite_ShadeLower(8)`: while 0, the leader's `+0x12E` less 2 and the object moved; then state 0 |

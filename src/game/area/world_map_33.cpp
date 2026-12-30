@@ -209,9 +209,9 @@ extern "C" void __cdecl WorldMap33_PlaceMessage(void) {
 // stack word above them (it reads the low words); the cell is asked for up
 // to three times.
 extern "C" void __cdecl WorldMap33_PlateRun(void) {
-    const U steps = ObjTrio[0].step_frames;
-    const U xs = steps * static_cast<std::uint32_t>(ObjTrio[0].step_x) + static_cast<std::uint32_t>(ObjTrio[0].x);
-    const U zs = steps * static_cast<std::uint32_t>(ObjTrio[0].step_z) + static_cast<std::uint32_t>(ObjTrio[0].z);
+    const U steps = Party_Members[0].step_frames;
+    const U xs = steps * static_cast<std::uint32_t>(Party_Members[0].step_x) + static_cast<std::uint32_t>(Party_Members[0].x);
+    const U zs = steps * static_cast<std::uint32_t>(Party_Members[0].step_z) + static_cast<std::uint32_t>(Party_Members[0].z);
     const auto x = static_cast<short>(xs >> 16);
     const auto z = static_cast<short>(zs >> 16);
     rv::Store<std::int32_t>(rv::As<records::EffectWork>(Cur())->work_0c, x);
@@ -601,8 +601,8 @@ extern "C" void __cdecl Area33_Record08Start(void) {
     const auto StepZ = [&] { return S16(Mem(::bof3::Img(WorldMap33_Record08Steps_addr) + 2 + cur[8] * 4u)); };
     tCur->step_x = StepX();
     tCur->step_z = StepZ();
-    tCur->x = Long(Mem(::bof3::Img(ObjTrio_addr) + 0x34));
-    tCur->z = Long(Mem(::bof3::Img(ObjTrio_addr) + 0x38));
+    tCur->x = Long(Mem(::bof3::Img(Party_Members_addr) + 0x34));
+    tCur->z = Long(Mem(::bof3::Img(Party_Members_addr) + 0x38));
     if (cur[6] != 0) {
         AddWord(cur + 0x36, -static_cast<std::int16_t>(StepX() >> 13));
         AddWord(cur + 0x3A, -static_cast<std::int16_t>(StepZ() >> 13));

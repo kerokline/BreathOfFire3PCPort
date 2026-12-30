@@ -82,7 +82,7 @@ of up to `0x904B87` bytes are what the code reads.
 ### 1.2 The party put back from its backup records
 
 Slot 12's task (`0x433B80`'s state 0) and slot 17's (one per other member)
-put a member's record (ObjTrio, `0x802D40` stride 0x14C) back from the
+put a member's record (Party_Members, `0x802D40` stride 0x14C) back from the
 backup array `0x939AE0` (the same stride; `battle_turn_steps_callees.h`
 `kCopies`). The common part, `RestoreBody` in ours, with the owner as
 `Sprite_Current` and `Field_State` its member:

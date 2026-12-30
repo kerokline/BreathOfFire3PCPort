@@ -64,7 +64,7 @@ constexpr std::uint32_t kArea = 0x904EFC;           // Game_AreaNumber, u16
 // on (an event script's count), 0x90384A / 0x90384B bytes, 0x903850 the
 // effect slot a handler just took.
 constexpr std::uint32_t kCounter = 0x903848;
-// The field and party objects: ObjTrio (three of 0x14C; Field_State points
+// The field and party objects: Party_Members (three of 0x14C; Field_State points
 // at one), Sprite_Objects (30 of 0xA4) and Sprite_ObjectsExtra (4 of 0xA4).
 constexpr std::uint32_t kObjTrio = 0x802D40;
 constexpr std::uint32_t kObjStride = 0x14C;
@@ -434,7 +434,7 @@ std::uint32_t Pick(const std::uint32_t* values, unsigned n);
 unsigned char* Mem(std::uint32_t address);
 unsigned char* SpriteRecord(unsigned k);   // Sprite_Objects record k % 4
 unsigned char* EffectRecord(unsigned k);   // Effect_Objects record k % 20 (round thirteen)
-unsigned char* ObjectOf(unsigned k);       // ObjTrio record k % 3
+unsigned char* ObjectOf(unsigned k);       // Party_Members record k % 3
 unsigned char* FlagRow();                  // what 0x929ED0 points at
 void SetPointer(std::uint32_t cell, const void* p);
 unsigned char* Pointer(std::uint32_t cell);

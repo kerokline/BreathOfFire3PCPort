@@ -111,7 +111,7 @@ Both platforms; kept.
 
 ## 3. The actor timers and the equipment tick
 
-`Field_State` points at the leader's `ObjTrio` entry
+`Field_State` points at the leader's `Party_Members` entry
 ([`field-event.md`](field-event.md) section 2): `+0x124` / `+0x125` two
 timers, `+0x148` the actor index, `+0x89` the member. The actor record is
 `0x903A70 + n * 0xA4`, its state word `+0x10` (`Field_ActorStates`).

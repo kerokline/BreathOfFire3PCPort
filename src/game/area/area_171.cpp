@@ -39,8 +39,8 @@ void AddWord(unsigned char* p, int v) { SetWord(p, static_cast<unsigned>(Word(p)
 // originals' `shl 7`).
 unsigned char* EffectAt(unsigned slot) { return rv::Bytes(&Effect_Objects[slot]); }
 
-// ObjTrio record `m` (0x14C bytes; not checked, as the originals' index).
-unsigned char* PartyRecord(unsigned m) { return Mem(::bof3::Img(ObjTrio_addr) + m * at::kPartyStride); }
+// Party_Members record `m` (0x14C bytes; not checked, as the originals' index).
+unsigned char* PartyRecord(unsigned m) { return Mem(::bof3::Img(Party_Members_addr) + m * at::kPartyStride); }
 
 // The high word of a 16.16 position, as the hooks read it (a word at +2).
 std::uint16_t High(std::int32_t v) { return static_cast<std::uint16_t>(static_cast<U>(v) >> 16); }
@@ -247,7 +247,7 @@ extern "C" void __cdecl Area171_ChoiceArmTail10(void) {
 extern "C" void __cdecl Area171_Leader89Gate(void) {
     unsigned char* const member = Field_ActiveMember;
     member[0x80] = static_cast<unsigned char>(member[0x80] & 0xFE);
-    if (B(::bof3::Img(ObjTrio_addr) + 0x89) == 5) {
+    if (B(::bof3::Img(Party_Members_addr) + 0x89) == 5) {
         if (CharacterRecords[5].weapon != 0x4B) return;
         AH_CALL(Flags_Set)(Story(), 0x73);
         SetByte(2, 0x21, 0xC0);
@@ -256,7 +256,7 @@ extern "C" void __cdecl Area171_Leader89Gate(void) {
         SetByte(3, 0x22, 0);
         AddWord(Field_ActiveMember + 0x8A, 1);
     }
-    if (B(::bof3::Img(ObjTrio_addr) + 0x89) == 7) ArmTail(0x30, 0xA);
+    if (B(::bof3::Img(Party_Members_addr) + 0x89) == 7) ArmTail(0x30, 0xA);
 }
 
 // original 0x427600 (area 171 +0x3C[1] = +0x34[2]; PSX 0x801F3650): an effect
@@ -301,7 +301,7 @@ extern "C" void __cdecl Area171_TailHealParty(void) {
         B(::bof3::Img(AreaW0c_TailState_addr)) = 1;
         return;
     case 10:
-        if (B(::bof3::Img(ObjTrio_addr) + 0x137) != 0) return;
+        if (B(::bof3::Img(Party_Members_addr) + 0x137) != 0) return;
         AH_CALL(ScriptFlags_Clear40)();
         AH_CALL(Party_DropIn)(0);
         EndTail();

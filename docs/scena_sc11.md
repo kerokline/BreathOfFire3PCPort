@@ -220,7 +220,7 @@ called by name. No SE helper is called.
   counter test, `Scena11_Scene8` step 7 with its effect still live runs step
   8's. Both only test and set the next step; kept.
 - **`Scena11_Scene5` step 9 stores its effect slot into member 0's `+0xB`**
-  (through `Sprite_Current`, set to `ObjTrio` first) and on a full pool
+  (through `Sprite_Current`, set to `Party_Members` first) and on a full pool
   leaves 0xFF there; what member 0's `+0xB` is was not read.
 - **A full effect pool leaves most steps where they are** (they retry each
   frame); `Scena11_Scene8` step 14 goes on regardless, and

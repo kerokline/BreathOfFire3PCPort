@@ -159,7 +159,7 @@ using U = std::uint32_t;
 // kCharacters: now CharacterRecords (symbols.toml). CharacterRecords: 0xA4 a member
 constexpr U kCharacterStride = 0xA4;
 
-constexpr ::bof3::image::Va kWorking{0x802DC0};     // the party's working records' +0x80 (ObjTrio + 0x80), 0x14C a slot
+constexpr ::bof3::image::Va kWorking{0x802DC0};     // the party's working records' +0x80 (Party_Members + 0x80), 0x14C a slot
 
 constexpr U kWorkingStride = 0x14C;
 
@@ -482,7 +482,7 @@ bool Cheats_RefillParty() {
     for (unsigned i = 0; i < 3; ++i) {
         unsigned id = i;
         if (battle) {
-            if ((ObjTrio[i].flags & 1) == 0) continue;
+            if ((Party_Members[i].flags & 1) == 0) continue;
         } else {
             const unsigned char character = Cond_Flags[0xd2 + i];
             if (character == 0xFF) break;   // Party_Count's end
@@ -496,7 +496,7 @@ bool Cheats_RefillParty() {
     }
     // The field's own copy of the low-HP bit, as Field_FloorHurt sets it.
     if (any && !battle)
-        for (unsigned i = 0; i < 3; ++i) ObjTrio[i].status = ObjTrio[i].status & 0xDFFF;
+        for (unsigned i = 0; i < 3; ++i) Party_Members[i].status = Party_Members[i].status & 0xDFFF;
     return any;
 }
 
@@ -937,7 +937,7 @@ extern "C" unsigned char __cdecl Inventory_CountUsed(unsigned category) {
 // original 0x591AC0: called by SharedList_DrawList (field_s.cpp) - how many of
 // a member's ten ability bytes of list `which` (0..3: +0x60, +0x6A, +0x74,
 // +0x7E) are set, in the CharacterRecords record of member byte (current 0) or
-// the party's working record (ObjTrio + 0x80, 0x14C a slot); any other `which`
+// the party's working record (Party_Members + 0x80, 0x14C a slot); any other `which`
 // counts the 0x80 bytes at 0x904574. Answers al.
 extern "C" unsigned char __cdecl AbilityList_CountSet(unsigned member, unsigned which, unsigned current) {
     const U m = member & 0xFF;
@@ -1112,7 +1112,7 @@ extern "C" unsigned char* __cdecl Char_AbilityList(unsigned member, unsigned typ
 // 0x80167514, the sibling's name, confirmed there; pairs_propagated "call").
 // With the third argument's low byte 0, CharacterRecords[member byte] (the
 // saved record, by the record's own index); else the member's working record
-// ObjTrio[member byte] +0x80. The id's type byte (0x65C4D9 + id * 24, & 3: 1
+// Party_Members[member byte] +0x80. The id's type byte (0x65C4D9 + id * 24, & 3: 1
 // +0x6A, 2 +0x74, 3 +0x7E, 0 +0x60) picks the 10-byte list. Every index
 // unchecked. AbilityList_Add's one callee. Char_AbilityList 0x591E50 is its
 // sibling by a member's list slot and a type.

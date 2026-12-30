@@ -64,7 +64,7 @@ extern "C" void __cdecl Area179_Init(void) {
 extern "C" unsigned char __cdecl Area179_CellHook(unsigned x, unsigned z) {
     if (static_cast<std::uint16_t>(x) != 0x3F) return 0;
     if (static_cast<std::uint16_t>(z) != 0xE) return 0;
-    if (B(::bof3::Img(ObjTrio_addr) + 0x8) != 1) return 0;
+    if (B(::bof3::Img(Party_Members_addr) + 0x8) != 1) return 0;
     B(::bof3::Img(AreaW0a_TailKind_addr)) = Cond_ByteFA > 7 ? 0x1A : 6;
     return 1;
 }

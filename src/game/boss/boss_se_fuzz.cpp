@@ -399,8 +399,8 @@ void SeedB25(unsigned k) {
         static const U kPairs[][2] = {{6, 1}, {2, 0}, {6, 1}, {2, 0}, {6, 0}, {2, 1}, {3, 0}, {6, 2}, {1, 0}};
         const U* const pair = kPairs[bh::Next() % BH_COUNT(kPairs)];
         const bool any = !bh::Often();
-        B(ObjTrio_addr + 0x1) = static_cast<unsigned char>(any ? bh::Next() : pair[0]);
-        B(ObjTrio_addr + 0x2) = static_cast<unsigned char>(any ? bh::Next() : pair[1]);
+        B(Party_Members_addr + 0x1) = static_cast<unsigned char>(any ? bh::Next() : pair[0]);
+        B(Party_Members_addr + 0x2) = static_cast<unsigned char>(any ? bh::Next() : pair[1]);
         B(::bof3::Img(at::kFlags.v)) = static_cast<unsigned char>(bh::Half() ? B(::bof3::Img(at::kFlags.v)) | 0x40 : B(::bof3::Img(at::kFlags.v)) & ~0x40u);
         break;
     }
@@ -433,7 +433,7 @@ void SeedB26(unsigned k) {
         const unsigned char target =
             static_cast<unsigned char>(bh::Often() ? BH_PICK(0, 1, 2, 3, 0, 1, 2, 3, 0x40, 0x80, 0xC0, 4, 7) : bh::Next());
         B(::bof3::Img(at::kTarget.v)) = target;
-        for (unsigned m = 0; m < 3; ++m) SetWord(Mem(ObjTrio_addr + 0x128 + at::kPartyStride * m), static_cast<unsigned>(SignedWord()));
+        for (unsigned m = 0; m < 3; ++m) SetWord(Mem(Party_Members_addr + 0x128 + at::kPartyStride * m), static_cast<unsigned>(SignedWord()));
         SetWord(Mem(Battle_Enemies_addr + 0x108), static_cast<unsigned>(SignedWord()));
         B(Battle_Enemies_addr + 0x110) = static_cast<unsigned char>(bh::Half() ? B(Battle_Enemies_addr + 0x110) | 2 : B(Battle_Enemies_addr + 0x110) & ~2u);
         B(Battle_TurnCursor_addr) = static_cast<unsigned char>(bh::Often() ? BH_PICK(1, 1, 0, 2) : bh::Next());

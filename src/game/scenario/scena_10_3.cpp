@@ -80,7 +80,7 @@ void Redraw() { MapView_Redraw = 2; }
 
 unsigned char* SpriteCurrent() { return Sprite_Current; }
 
-unsigned char MemberByte(unsigned m, unsigned offset) { return B(::bof3::Img(ObjTrio_addr) + m * scena_sc9b::at::kObjStride + offset); }
+unsigned char MemberByte(unsigned m, unsigned offset) { return B(::bof3::Img(Party_Members_addr) + m * scena_sc9b::at::kObjStride + offset); }
 
 // The flag bits are read from 0x929ED0 afresh for every call, as the
 // originals load the dword before each push.
@@ -328,7 +328,7 @@ void EnterArea10Body() {
             Camera_Distance = 0x5DC;
             Kind2(0);
         }
-        rv::Bytes(ObjTrio)[0xb] = 0;
+        rv::Bytes(Party_Members)[0xb] = 0;
     }
     if (Area() == 0x80) {
         if (FD() != 3) return;
@@ -1000,7 +1000,7 @@ SC9B_EXPORT void __cdecl Scena10_Run1(void) {
 // party, effects of kinds 0x68 / 0x61 / 0x62 / 0x69 / 0x64 on counts and
 // timers, two area changes into 0x62, music 0x7B, flag 8.
 SC9B_EXPORT void __cdecl Scena10_Run2(void) {
-    auto* const member0 = ObjTrio;
+    auto* const member0 = Party_Members;
     switch (Step()) {
     case 0:
         DropIn(0);
@@ -1672,7 +1672,7 @@ SC9B_EXPORT void __cdecl Scena10_Run12(void) {
 // (MSVC's two-level switch): area changes into 0x78, drop-ins, message 0x3A,
 // effects 0x43 / 0x6B, event battle 0x23 at the leader, flags 0x38..0x3D.
 SC9B_EXPORT void __cdecl Scena10_Run13(void) {
-    auto* const member0 = ObjTrio;
+    auto* const member0 = Party_Members;
     switch (Step()) {
     case 0:
         if (Counter(0) != 4) return;
@@ -1986,7 +1986,7 @@ SC9B_EXPORT unsigned char __cdecl Scena10_StepHook(int x, int z) {
     if (Area() == 0x52) {
         if (FD() != 0) return 0;
         if (Near(zc, 0x3C, 5) && Near(xc, 0x22, 4)) {
-            const unsigned char b = ObjTrio[0].direction;
+            const unsigned char b = Party_Members[0].direction;
             scena_sc9b::at::kEffectSlot.b_00 = b;
             if (b != 6 && b != 5 && b != 4) {
                 if (SH_CALL(Scena07_PartyHasGarr)() == 0) {
@@ -2033,7 +2033,7 @@ SC9B_EXPORT unsigned char __cdecl Scena10_StepHook(int x, int z) {
     }
     if (Area() != 0x80) return 0;
     if (FD() == 0 && Flag(0xB) && !Flag(0xE) && z == 0x118000 && Near(xc, 0x18, 5)) {
-        const unsigned char b = ObjTrio[0].direction;
+        const unsigned char b = Party_Members[0].direction;
         scena_sc9b::at::kEffectSlot.b_00 = b;
         if (b == 0 || b == 1 || b == 2) {
             Set40();

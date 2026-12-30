@@ -53,7 +53,7 @@ constexpr U kAll = 0xFFFFFFFFu, kU8 = 0xFFu, kU16 = 0xFFFFu;
 // The fuzz's own literal addresses (read off the exe, docs/area_w3g.md): never
 // the constants ours reads, so a wrong one in ours shows.
 // kFzCursor: now AreaW0c_ChoiceAnswer (symbols.toml).
-// kFzLeaderDir: now ObjTrio[0].direction (symbols.toml).
+// kFzLeaderDir: now Party_Members[0].direction (symbols.toml).
 constexpr U kFzTailKind = 0x9039F3;
 // kFzTailState: now AreaW0c_TailState (symbols.toml).
 // kFzTailArg: now AreaW0c_TailSub (symbols.toml).
@@ -73,7 +73,7 @@ constexpr U kFzKind2Sprite = 0x7E0974;   // Sprite_Kind2 + 0x34 .. + 0x3F
 // kFzCameraDistance: now Camera_Distance (symbols.toml).
 // kFzKind2X: now Field_Kind2X (symbols.toml).
 constexpr U kFzKind2Z = 0x905E60;
-// kFzMemberId: now ObjTrio[0].char_id (symbols.toml).
+// kFzMemberId: now Party_Members[0].char_id (symbols.toml).
 // kFzSwitch: now Area148_Switch (symbols.toml).
 
 // BOF3X_AR3G_GROUP=n runs one group alone (the controls script's shortcut):
@@ -144,7 +144,7 @@ const ah::Region kRegions1480[] = {{Effect_Objects_addr, 20 * 0x80}, {Draw_PassF
 void SeedMembers() {
     static const U kIds[] = {5, 2, 8, 4, 0, 1, 3, 6, 7, 9, 0xFF};
     for (U m = 0; m < 3; ++m)
-        if (ah::Often()) Mem(ObjTrio_addr + 0x89 + m * 0x14C)[0] = static_cast<unsigned char>(kIds[ah::Next() % AH_COUNT(kIds)]);
+        if (ah::Often()) Mem(Party_Members_addr + 0x89 + m * 0x14C)[0] = static_cast<unsigned char>(kIds[ah::Next() % AH_COUNT(kIds)]);
     if (ah::Half()) Field_MemberCount = static_cast<unsigned char>(AH_PICK(0, 1, 2, 3, 3, 4));
 }
 
@@ -165,7 +165,7 @@ void Seed1480(unsigned k) {
         break;
     }
     case k148Switch:
-        Mem(ObjTrio_addr + 0x8)[0] = static_cast<unsigned char>(ah::Often() ? AH_PICK(1, 1, 1, 0x11, 0x81, 0, 2, 9) : ah::Next());
+        Mem(Party_Members_addr + 0x8)[0] = static_cast<unsigned char>(ah::Often() ? AH_PICK(1, 1, 1, 0x11, 0x81, 0, 2, 9) : ah::Next());
         break;
     default: break;
     }
@@ -718,14 +718,14 @@ constexpr unsigned kFzAnimCount = 7, kFzRowCount = 7;
 // kFzPlace: now AreaEntry_PendingArea (symbols.toml).
 // kFzMapMode: now AreaW0b_MapMode (symbols.toml).
 constexpr U kFzItemsHeld = 0x9040EC, kFzTextRecords = 0x904CE0;
-// kFzCellWordX: now ObjTrio[0].x_whole (symbols.toml).
-// kFzCellWordZ: now ObjTrio[0].z_whole (symbols.toml).
+// kFzCellWordX: now Party_Members[0].x_whole (symbols.toml).
+// kFzCellWordZ: now Party_Members[0].z_whole (symbols.toml).
 constexpr U kFzCellX = 0x905E66, kFzCellZ = 0x905E62;
 // kFzButtonMap6: now Gfx_UnpackScratch[0x1f00c] (symbols.toml).
 // kFzPartySet: now AreaW0b_PartySet (symbols.toml).
 // kFzMapHeight: now AreaMap_Header[1] (symbols.toml).
 constexpr U kFzButtonMap0 = 0x903580;
-// kFzLeaderSteps: now ObjTrio[0].step_frames (symbols.toml).
+// kFzLeaderSteps: now Party_Members[0].step_frames (symbols.toml).
 constexpr U kFzFlag3A79 = 0x903A79, kFzAreaText = 0x803580;
 
 enum : unsigned { kRegPackets151 = 3, kRegItems = 7, kRegNames = 8 };
@@ -766,7 +766,7 @@ void DisturbWm(U h) {
     case 7: SetWord(Mem(AreaEntry_PendingArea_addr), v); break; // the settle plants it in the last plate entry
     case 8: Mem(kFzCellX + (v & 1) * 2)[0] = static_cast<unsigned char>(v); break;
     case 9: Mem(AreaW0b_PartySet_addr)[0] = static_cast<unsigned char>(v & 1 ? 0xC : v); break;
-    case 10: case 11: Mem(v & 1 ? (ObjTrio_addr + 0x36) : (ObjTrio_addr + 0x3a))[0] = static_cast<unsigned char>(h >> 24); break;
+    case 10: case 11: Mem(v & 1 ? (Party_Members_addr + 0x36) : (Party_Members_addr + 0x3a))[0] = static_cast<unsigned char>(h >> 24); break;
     default: break;
     }
 }
@@ -810,7 +810,7 @@ void SeedWm(unsigned k) {
     }
     case kPlateRun:
         if (ah::Half()) Field_ScriptFlags2 = static_cast<unsigned short>(Field_ScriptFlags2 ^ 0x1000);
-        if (ah::Half()) Mem(ObjTrio_addr + 0x9)[0] = static_cast<unsigned char>(AH_PICK(0, 1, 0xFF, 0x80));
+        if (ah::Half()) Mem(Party_Members_addr + 0x9)[0] = static_cast<unsigned char>(AH_PICK(0, 1, 0xFF, 0x80));
         break;
     case kPlateShow:
         o[0xB] = static_cast<unsigned char>(ah::Often() ? AH_PICK(1, 1, 1, 2, 3, 4, 0, 5) : ah::Next());

@@ -597,7 +597,7 @@ void Seed189(unsigned k) {
         }
         if (ah::Often()) {
             // the step count on and about the pace (the arrival counts one first)
-            const U pace = Word(ah::Mem(ObjTrio_addr + 0x134));
+            const U pace = Word(ah::Mem(Party_Members_addr + 0x134));
             Field_StepCount = static_cast<unsigned short>(pace + AH_PICK(0xFFFE, 0xFFFF, 0, 1, 0xFFFE));
         }
         if (ah::Half()) Field_InputHeld = 0;
@@ -614,7 +614,7 @@ void Seed189(unsigned k) {
             B(Cond_Flags_addr + 0xcf) = 0;
             Field_Request = 0;
             Field_ScriptFlags = static_cast<unsigned short>(Field_ScriptFlags & ~0x120u);
-            const U pace = Word(ah::Mem(ObjTrio_addr + 0x134));
+            const U pace = Word(ah::Mem(Party_Members_addr + 0x134));
             Field_StepCount = static_cast<unsigned short>(pace + (ah::Half() ? 0xFFFFu : 0u));
         }
         break;

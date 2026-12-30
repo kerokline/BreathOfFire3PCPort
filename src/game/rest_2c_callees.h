@@ -89,7 +89,7 @@ constexpr ::bof3::image::Va kMasterMessages{0x6644E8};  // u16 per master: its s
 // kTalkPick: now Rest2d_Cursor (symbols.toml). the pick (cleared when the panels are in)
 // kTalkD0: now Rest2c_TalkD0 (symbols.toml). cleared by MasterTalk_Reset
 // kTalkCD: now Rest2c_TalkCD (symbols.toml). cleared by MasterTalk_Reset
-constexpr ::bof3::image::Va kMembers{0x802E88};     // ObjTrio + 0x148: Field_Members' record index, 0x14C apart
+constexpr ::bof3::image::Va kMembers{0x802E88};     // Party_Members + 0x148: Field_Members' record index, 0x14C apart
 constexpr std::uint32_t kObjStride = 0x14C;
 constexpr ::bof3::image::Va kExpTable{0x658F48};    // Char_ExpTable: 0x318 bytes a member, a u16 every 8
 constexpr ::bof3::image::Va kFaceTable{0x6644B8};   // 4 bytes an id: u, v, the CLUT's x << 4, its row

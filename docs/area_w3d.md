@@ -66,7 +66,7 @@ less 2 (the op runs again next frame).
 | `0x41DC60` | `Area135_LeaveByExit` | `0x7E` | handler 3 (PSX `0x801F41C8`) | kHandler | `Field_ChangeArea(0x87, x << 16, z << 16, 0x81)` from the byte pair `[script object +3 - 6]` of `Area135_ExitsZone4` (zone 4) or `Area135_Exits`; `Sprite_Kind2 +0x80` \|= 8 |
 | `0x41DCE0` | `Area135_MarkerRoute` | `0x11A` | handler 4 (PSX `0x801F4270`) | kHandler | section 1.2 |
 | `0x41DE00` | `Area135_ToMarker` | `0x53` | handler 5 (PSX `0x801F4464`) | kHandler | the object `Sprite_Kind2`: `Field_Kind2X` / `Z` = the marker's x / z, F3 divisor `0x20`; else its x, z, y dwords = the marker's |
-| `0x41DE60` | `Area135_FaceLeaderDir` | `0x40` | handler 6 (PSX `0x801F44E0`) | kHandler | `Field_State` not party record 0 (its index `(p - ObjTrio) / 0x14C` signed, as a byte): `+8` = the leader's direction, `Sprite_SetAnimation(+8)` |
+| `0x41DE60` | `Area135_FaceLeaderDir` | `0x40` | handler 6 (PSX `0x801F44E0`) | kHandler | `Field_State` not party record 0 (its index `(p - Party_Members) / 0x14C` signed, as a byte): `+8` = the leader's direction, `Sprite_SetAnimation(+8)` |
 | `0x41DEA0` | `Area135_HeldMove1` | `0x53` | handler 7 (PSX `0x801F456C`) | kHandler | word `+0x3A` at 7 or more (signed) and `Input_Held` bit `0x20`: `+8` = 1, the script object's `+7` = 2, `MoveCmd_Move`, `+0x14` = 0, script back 2 |
 | `0x41DF00` | `Area135_HeldMove7` | `0x53` | handler 8 (PSX `0x801F460C`) | kHandler | the same on word `+0x36` at 6, direction 7 |
 | `0x41DF60` | `Area135_FallToFloor` | `0xD7` | handler 9 (PSX `0x801F46AC`) | kHandler | section 1.3 |

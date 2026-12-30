@@ -315,7 +315,7 @@ At `BOF3X_WIDE=2` (the columns more than the 16:9 picture's 53, by
 building the primitive when:
 
 - the record is one of the 30 field objects, the 4 extra objects, or party
-  member 1 or 2 of `ObjTrio` - never member 0, the leader, and never the
+  member 1 or 2 of `Party_Members` - never member 0, the leader, and never the
   kind-2 object or anything else;
 - a scene holds the leader: the census's scene mask, bits 1..8
   (`band_census::SceneMask()`, the four tests the game makes before the

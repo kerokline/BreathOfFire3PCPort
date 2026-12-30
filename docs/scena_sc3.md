@@ -163,7 +163,7 @@ the `ret`, `Scena04_Scene1`, `Scena04_Scene2`), `Scena04_Quake` `0x660FFC`
 |---|---|--:|---|---|
 | `Scena04_Frame` | `0x545010` | 0xE | kSlot 0 | `jmp [Scena04_States + s8 state * 4]` |
 | `Scena04_Start` | `0x545020` | 0x12 | kState 0 | state 1; the row `0x903FB0` cleared |
-| `Scena04_EnterArea` | `0x545040` | 0x2E1 | kState 1 | areas 0x28 (music 0x3F, run 1 step 7, `CallA(1)`; by counter 1 the pass flags or `Kind2_Place(1)` / `ObjTrio_SetBit40`), 0x2A, 0x30 (`AreaMap_SetByte` twice), 0x36, 0x41 (the three members' `+0x24` bit 0x20 cleared, effects 0x13 and 0x2E); state 2 |
+| `Scena04_EnterArea` | `0x545040` | 0x2E1 | kState 1 | areas 0x28 (music 0x3F, run 1 step 7, `CallA(1)`; by counter 1 the pass flags or `Kind2_Place(1)` / `Party_Members_SetBit40`), 0x2A, 0x30 (`AreaMap_SetByte` twice), 0x36, 0x41 (the three members' `+0x24` bit 0x20 cleared, effects 0x13 and 0x2E); state 2 |
 | `Scena04_Run` | `0x545330` | 0xE | kState 2 | `jmp [Scena04_Runs + s8 run * 4]` |
 | `Scena04_Scene1` | `0x545340` | 0x684 | kState, run 1 | 31 steps: a quake (`MapView_Elevation` shaken by `Scena04_Quake` << 6), the camera pulled back (`timer * 9`), messages 0xD / 0xE, streams, areas 0x2A and 0x28 (three returns to 0x28 on the counters), flag 4, the `Game_Mode` 7 switch waited out to mode 2 |
 | `Scena04_Scene2` | `0x5459D0` | 0x754 | kState, run 2 | 31 steps and one exit (section 3.1): camera and music 0x41, effects, areas 0x41 and 0x36, flags 7 and 0xC |
@@ -386,7 +386,7 @@ group's):
 | `0x591900` | (u8): into the first free of 32 bytes at `0x904554` | nobody |
 
 In the fuzz, `0x4410B0`, `0x532ED0`, `0x56D6F0`, `Scenario_CallB` and `EventObj_Face` are the harness's standard callees; the other six are this group's (section 4). By name (ours or Capcom's): `Flags_Test`, `Flags_Set`, `AreaMap_SetByte`,
-`Party_DropIn`, `ScriptFlags_Set40` / `Clear40`, `ObjTrio_SetBit40` /
+`Party_DropIn`, `ScriptFlags_Set40` / `Clear40`, `Party_Members_SetBit40` /
 `ClearBit40`, `Scenario_CallA`, `MapView_SetElevation`, `Kind2_Place`,
 `Music_FadeOutStop` / `Play` / `FadeOut` / `LoadFile`, `Sound_PlayEffect`
 / `LoadStream` / `StreamDone` / `ResumeAll`, `File_LoadDone`,

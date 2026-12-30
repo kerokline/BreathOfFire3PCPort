@@ -78,7 +78,7 @@ using move_script::Word;
 
 // An actor byte: 0..2 the party, 3 and up the enemies. Both address the
 // working record by the byte alone, as the original does (`and eax, 0xFF`).
-unsigned char* Party(unsigned actor) { return move_script::At(::bof3::Img(ObjTrio_addr) + 0x10 + (actor & 0xFF) * battle_damage::at::kPartyStride); }
+unsigned char* Party(unsigned actor) { return move_script::At(::bof3::Img(Party_Members_addr) + 0x10 + (actor & 0xFF) * battle_damage::at::kPartyStride); }
 
 unsigned char* Enemy(unsigned actor) { return move_script::At(::bof3::Img(Battle_Enemies_addr) + 0x80 + ((actor & 0xFF) - 3) * battle_damage::at::kEnemyStride); }
 
@@ -131,7 +131,7 @@ unsigned char* Ptr(U cell) { return move_script::At(static_cast<U>(move_script::
 // The party's records by a byte (0..2 in play), the enemies' objects by an
 // actor byte (3..10: object actor - 3), as every original indexes them - the
 // byte alone, the product wrapping as 32-bit arithmetic does.
-unsigned char* PartyBattleE4(unsigned member) { return move_script::At(::bof3::Img(ObjTrio_addr) + (member & 0xFF) * battle_e4::at::kPartyStride); }
+unsigned char* PartyBattleE4(unsigned member) { return move_script::At(::bof3::Img(Party_Members_addr) + (member & 0xFF) * battle_e4::at::kPartyStride); }
 
 unsigned char* EnemyBattleE4(unsigned actor) { return move_script::At(::bof3::Img(Battle_Enemies_addr) + ((actor & 0xFF) - 3u) * battle_e4::at::kEnemyStride); }
 
@@ -323,8 +323,8 @@ unsigned Darker(unsigned c) {
     return static_cast<unsigned>(v);
 }
 
-// A party member's battle object (ObjTrio, stride 0x14C) and its words.
-unsigned char* MemberBattleWindows(unsigned i) { return battle_windows::At(::bof3::Img(ObjTrio_addr) + battle_windows::at::kObjectStride * i); }
+// A party member's battle object (Party_Members, stride 0x14C) and its words.
+unsigned char* MemberBattleWindows(unsigned i) { return battle_windows::At(::bof3::Img(Party_Members_addr) + battle_windows::at::kObjectStride * i); }
 
 // A status colour from the member's +0x90 flags: 2 when bit 14 (grey),
 // else what the caller derives.
@@ -414,7 +414,7 @@ using S32Rest3b = std::int32_t;
 // itself (0x802D40 + 0x14C n, any n), an enemy object by the byte less 3
 // (0x93B960 + 0x128 (n - 3), the difference in 32 bits - a byte below 3
 // lands before the enemies). Neither is checked, as in the original.
-unsigned char* PartyRest3b(unsigned n) { return move_script::At(::bof3::Img(ObjTrio_addr) + (n & 0xFF) * rest_3b::at::kPartyStride); }
+unsigned char* PartyRest3b(unsigned n) { return move_script::At(::bof3::Img(Party_Members_addr) + (n & 0xFF) * rest_3b::at::kPartyStride); }
 
 unsigned char* CharRecordRest3b(unsigned roster) { return move_script::At(::bof3::Img(CharacterRecords_addr) + (roster & 0xFF) * rest_3b::at::kCharStride); }
 
@@ -785,7 +785,7 @@ extern "C" void __cdecl BattleWin_DrawEnemyStatus(int x, int y, unsigned t) {
 }
 
 // original 0x443F60 (PSX 0x801D8DC8): the member target banner - member m's
-// (ObjTrio + 0x14C m) two-layer frame, name in the 8 px font, a digit, the
+// (Party_Members + 0x14C m) two-layer frame, name in the 8 px font, a digit, the
 // value +0x98 (coloured 2 grey / 4 by +0x90 bit 13), "/" through sprintf and
 // the 8 px numeral font and the value +0xA0, both coloured 2 by bit 14 else
 // 0, the two outer lines and the two inner ones 0x10 darker.
@@ -1415,7 +1415,7 @@ extern "C" unsigned __cdecl Battle_ActorStanding(unsigned actor) {
     unsigned r;
     if (a < 3) {
         offset = a * battle_setup::at::kPartyStride;
-        auto* const member_rec = rv::AsConst<records::PartyMember>(move_script::At(::bof3::Img(ObjTrio_addr) + offset));
+        auto* const member_rec = rv::AsConst<records::PartyMember>(move_script::At(::bof3::Img(Party_Members_addr) + offset));
         r = (member_rec->flags & 1) && (member_rec->status & 0x4944) == 0 ? 1 : 0;
     } else {
         offset = ((a - 3) & 0xFF) * battle_setup::at::kEnemyStride;
@@ -1477,7 +1477,7 @@ extern "C" void __cdecl Battle_ClearCommands() {
 
 // original 0x4456C0 (PSX 0x801DB4EC, the sibling's Battle_ActorFrameUpdate
 // hypothesis - it is this test): 1 when the actor is out of the fight -
-// its object's bit 0 clear, or its status 0x4000 set (party: ObjTrio + 0x14C
+// its object's bit 0 clear, or its status 0x4000 set (party: Party_Members + 0x14C
 // * actor, byte +0x91; enemy: 0x93B960 + 0x128 * (actor - 3), byte +0x93).
 //
 // As the original has it: the actor is the argument's low byte, and the
@@ -1485,7 +1485,7 @@ extern "C" void __cdecl Battle_ClearCommands() {
 extern "C" unsigned char __cdecl Battle_ActorIsOut(unsigned actor) {
     const unsigned a = actor & 0xFF;
     if (a < 3) {
-        const unsigned char* const m = battle_flow::At(::bof3::Img(ObjTrio_addr) + a * battle_flow::at::kMemberSize);
+        const unsigned char* const m = battle_flow::At(::bof3::Img(Party_Members_addr) + a * battle_flow::at::kMemberSize);
         auto* const member = rv::AsConst<records::PartyMember>(m);
         if ((member->flags & 1) == 0) return 1;
         return (m[0x91] & 0x40) != 0 ? 1 : 0;
@@ -2228,13 +2228,13 @@ extern "C" void __cdecl Battle_InitActorContext(void) {
 }
 
 // original 0x446C30 (PSX 0x801DDB44): every actor's context, in actor order. The
-// three party objects (ObjTrio, stride 0x14C) and the eight enemy objects
+// three party objects (Party_Members, stride 0x14C) and the eight enemy objects
 // (0x93B960, stride 0x128): one whose byte 0 has bit 0 becomes Sprite_Current and
 // Field_State (party) or kCurrentEnemy (enemies) and gets Battle_InitActorContext;
 // any other still takes a slot, 0x435180(0, 0), so slots stay in actor order.
 extern "C" void __cdecl Battle_InitActorContexts(void) {
     for (battle_misc::U i = 0; i < 3; ++i) {
-        const battle_misc::U object = battle_misc::at::ObjTrioAt() + i * kPartyStride;
+        const battle_misc::U object = battle_misc::at::Party_MembersAt() + i * kPartyStride;
         if (AtBattleMisc(object)[0] & 1) {
             SetSpriteCurrent(object);
             PutLong(AtBattleMisc(battle_misc::at::Field_StateAt()), object);
@@ -2401,7 +2401,7 @@ extern "C" std::uint32_t __cdecl Battle_SpawnActorCopies(void) {
     for (battle_misc::U index = 0; index <= 10; ++index) {
         battle_misc::U object;
         if (index <= 2) {
-            object = battle_misc::at::ObjTrioAt() + index * kPartyStride;
+            object = battle_misc::at::Party_MembersAt() + index * kPartyStride;
             if (!(AtBattleMisc(object)[0] & 1) || (AtBattleMisc(object + 0x134)[0] & 8)) continue;
         } else {
             object = ::bof3::Img(Battle_Enemies_addr) + (index - 3) * kEnemyStride;

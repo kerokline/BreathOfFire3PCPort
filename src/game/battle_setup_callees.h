@@ -21,7 +21,7 @@ namespace battle_setup {
 
 namespace at {
 
-// The actor objects. Actors 0..2 are the party, ObjTrio 0x802D40 stride 0x14C;
+// The actor objects. Actors 0..2 are the party, Party_Members 0x802D40 stride 0x14C;
 // actors 3..10 the enemies, 0x93B960 stride 0x128 indexed by the actor less 3
 // (the enemy's name record, EnemyWorkingRecords 0x93B9E0, is its +0x80). The
 // PSX's are 0x80145E8C stride 0x140 and 0x801EB540 stride 0x118.

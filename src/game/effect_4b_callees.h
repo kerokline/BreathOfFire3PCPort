@@ -61,7 +61,7 @@ constexpr rdata::Const kCentreY{0x5C41F4};        // and its projection takes fr
 constexpr rdata::Const kCentreX{0x5C41F8};        // from x
 
 // --- ranges -----------------------------------------------------------------------
-constexpr unsigned kObjTrioCount = 3;               // ObjTrio's records of 0x14C
+constexpr unsigned kObjTrioCount = 3;               // Party_Members's records of 0x14C
 constexpr std::uint32_t kObjTrioStride = 0x14C;
 constexpr unsigned kSpriteCount = 30;               // Sprite_Objects' records of 0xA4
 constexpr std::uint32_t kSpriteStride = 0xA4;

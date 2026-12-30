@@ -57,7 +57,7 @@ using move_script::Word;
 
 // An actor byte: 0..2 the party, 3 and up the enemies. Both address the
 // working record by the byte alone, as the original does (`and eax, 0xFF`).
-unsigned char* Party(unsigned actor) { return move_script::At(::bof3::Img(ObjTrio_addr) + 0x10 + (actor & 0xFF) * battle_damage::at::kPartyStride); }
+unsigned char* Party(unsigned actor) { return move_script::At(::bof3::Img(Party_Members_addr) + 0x10 + (actor & 0xFF) * battle_damage::at::kPartyStride); }
 
 unsigned char* Enemy(unsigned actor) { return move_script::At(::bof3::Img(Battle_Enemies_addr) + 0x80 + ((actor & 0xFF) - 3) * battle_damage::at::kEnemyStride); }
 
@@ -96,7 +96,7 @@ S32BattleE5 S16BattleE5(std::uint16_t v) { return static_cast<std::int16_t>(v); 
 
 unsigned char* Ptr(U cell) { return move_script::At(L(cell)); }
 
-unsigned char* PartyBattleE5(unsigned member) { return move_script::At(::bof3::Img(ObjTrio_addr) + member * battle_e5::at::kPartyStride); }
+unsigned char* PartyBattleE5(unsigned member) { return move_script::At(::bof3::Img(Party_Members_addr) + member * battle_e5::at::kPartyStride); }
 
 unsigned char* EnemyObj(unsigned n) { return At(::bof3::Img(Battle_Enemies_addr) + n * battle_e5::at::kEnemyStride); }
 
@@ -232,7 +232,7 @@ unsigned char* ResultRest3b() { return PtrRest3b(::bof3::Img(rest_3b::at::kResul
 // itself (0x802D40 + 0x14C n, any n), an enemy object by the byte less 3
 // (0x93B960 + 0x128 (n - 3), the difference in 32 bits - a byte below 3
 // lands before the enemies). Neither is checked, as in the original.
-unsigned char* PartyRest3b(unsigned n) { return move_script::At(::bof3::Img(ObjTrio_addr) + (n & 0xFF) * rest_3b::at::kPartyStride); }
+unsigned char* PartyRest3b(unsigned n) { return move_script::At(::bof3::Img(Party_Members_addr) + (n & 0xFF) * rest_3b::at::kPartyStride); }
 
 unsigned char* EnemyRest3b(unsigned n) { return At(::bof3::Img(Battle_Enemies_addr) + static_cast<U>(static_cast<S32Rest3b>(n & 0xFF) - 3) * rest_3b::at::kEnemyStride); }
 
@@ -327,7 +327,7 @@ unsigned char* ResultRest3c() { return Ptr(::bof3::Img(rest_3c::at::kResult.v));
 
 // A record by an actor byte, as the original computes the address: unchecked
 // (a read), the enemy's index the byte less 3 in 32 bits.
-unsigned char* PartyRest3c(U member) { return At(::bof3::Img(ObjTrio_addr) + member * rest_3c::at::kPartyStride); }
+unsigned char* PartyRest3c(U member) { return At(::bof3::Img(Party_Members_addr) + member * rest_3c::at::kPartyStride); }
 
 unsigned char* EnemyRest3c(U index) { return At(::bof3::Img(Battle_Enemies_addr) + index * rest_3c::at::kEnemyStride); }
 
@@ -337,7 +337,7 @@ unsigned char* CharRecordRest3c(U character) { return At(::bof3::Img(CharacterRe
 // where the original writes on into what follows them.
 unsigned char* PartyWrite(U member, const char* who) {
     if (member >= rest_3c::at::kPartyMax)
-        bof3::Fatal("%s: member %u past ObjTrio's three - the original writes on into the window records (docs/rest_3c.md section 7)",
+        bof3::Fatal("%s: member %u past Party_Members's three - the original writes on into the window records (docs/rest_3c.md section 7)",
                     who, member);
     return PartyRest3c(member);
 }
@@ -356,11 +356,11 @@ std::uint16_t SideWord(unsigned who, U party_at, U enemy_at) {
     return who < rest_3c::at::kPartyMax ? Word(PartyRest3c(who) + party_at) : Word(EnemyRest3c(who - 3) + enemy_at);
 }
 
-// The party count 0x904AB0 as the loops over ObjTrio read it.
+// The party count 0x904AB0 as the loops over Party_Members read it.
 unsigned PartyCount(const char* who) {
     const unsigned n = B(::bof3::Img(rest_3c::at::kPartyCount.v));
     if (n > rest_3c::at::kPartyMax)
-        bof3::Fatal("%s: the party count 0x904AB0 is %u, past ObjTrio's three members - the original walks on into "
+        bof3::Fatal("%s: the party count 0x904AB0 is %u, past Party_Members's three members - the original walks on into "
                     "WindowRecords (docs/rest_3c.md section 7)",
                     who, n);
     return n;
@@ -433,12 +433,12 @@ using S32Rest3d = std::int32_t;
 S32Rest3d S16Rest3d(U v) { return static_cast<std::int16_t>(static_cast<std::uint16_t>(v)); }
 
 // An actor's record as the originals index it: the low byte, 0..2 a party
-// member (ObjTrio, 0x14C), else an enemy object at (actor - 3) * 0x128 - in
+// member (Party_Members, 0x14C), else an enemy object at (actor - 3) * 0x128 - in
 // 32 bits, unbounded either way (an index past the records reads or writes
 // whatever lies there, on both sides).
 bool IsMember(U actor) { return (actor & 0xFF) <= 2; }
 
-U PartyAt(U actor) { return ::bof3::Img(ObjTrio_addr) + (actor & 0xFF) * rest_3d::at::kPartyStride; }
+U PartyAt(U actor) { return ::bof3::Img(Party_Members_addr) + (actor & 0xFF) * rest_3d::at::kPartyStride; }
 
 U EnemyAt(U actor) { return ::bof3::Img(Battle_Enemies_addr) + ((actor & 0xFF) - 3u) * rest_3d::at::kEnemyStride; }
 
@@ -447,12 +447,12 @@ unsigned char* PartyRest3d(U actor) { return move_script::At(PartyAt(actor)); }
 unsigned char* EnemyRest3d(U actor) { return move_script::At(EnemyAt(actor)); }
 
 // The party size 0x904AB0 as slots 117's and 118's write loops read it: past
-// ObjTrio's three the original writes on into WindowRecords; ours aborts, as
+// Party_Members's three the original writes on into WindowRecords; ours aborts, as
 // R3C's restat loops do (docs/rest_3d.md section 7).
 unsigned PartySizeForWrite(const char* who) {
     const unsigned n = B(::bof3::Img(rest_3d::at::kPartySize.v));
     if (n > 3)
-        bof3::Fatal("%s: the party size 0x904AB0 is %u, past ObjTrio's three members - the original writes on into "
+        bof3::Fatal("%s: the party size 0x904AB0 is %u, past Party_Members's three members - the original writes on into "
                     "WindowRecords (docs/rest_3d.md section 7)",
                     who, n);
     return n;
@@ -1698,7 +1698,7 @@ extern "C" void __cdecl Effect_HalveTargetHp(void) {
     rv::Store<std::uint32_t>(rv::As<records::ActionRecord>(ResultRest3c())->hp_change, hp >> 1);
 }
 
-// original 0x44D850 (slot 90): the target's +0x134 by ObjTrio's stride
+// original 0x44D850 (slot 90): the target's +0x134 by Party_Members's stride
 // (whatever side: an enemy's index reads past the three members) with bit 0
 // or 1: the result's flags = 1. Else a member's +0x143 = 0, and 0x44FCA0(0x800)
 // answering not 0: flags = 1; else jmp 0x44FB30.
@@ -1821,7 +1821,7 @@ extern "C" void __cdecl Effect_DropFromTurnOrder(void) {
 }
 
 // original 0x44DC10 (slot 97): 0x44FB30; 0x904B8E = 4; the target's +0x134
-// |= 0x10 by ObjTrio's stride (no enemy branch: ours aborts past the three);
+// |= 0x10 by Party_Members's stride (no enemy branch: ours aborts past the three);
 // then each slot i of the turn order from the cursor 0x904AE2 - 1 through
 // 0x904AE3 inclusive (the end read again each pass) that is not 0xFF:
 // Battle_ReturnQueuedItem(i) - the slot's index, not the actor in it - and
@@ -2344,7 +2344,7 @@ extern "C" int __cdecl Effect_HealAmount(unsigned caster, unsigned target) {
 extern "C" void __cdecl Battle_InflictStatus(unsigned target, unsigned status) {
     const bool member = IsMember(target);
     const U offset = member ? (target & 0xFF) * rest_3d::at::kPartyStride : ((target & 0xFF) - 3u) * rest_3d::at::kEnemyStride;
-    const U record = (member ? ::bof3::Img(ObjTrio_addr) : ::bof3::Img(Battle_Enemies_addr)) + offset;
+    const U record = (member ? ::bof3::Img(Party_Members_addr) : ::bof3::Img(Battle_Enemies_addr)) + offset;
     const U word_at = record + (member ? 0x90u : 0x92u);
     const U cur = W(word_at);
     const U s = status & 0xFF;

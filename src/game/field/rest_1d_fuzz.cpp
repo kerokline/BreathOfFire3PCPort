@@ -313,7 +313,7 @@ unsigned g_clone;   // the round's clone's index in kAll (set by Seed, read by D
 void Seed(unsigned k) {
     g_clone = k;
     const sh::Clone& c = kAll[k];
-    // Sprite_Current one of ObjTrio's records half the time (the leader and the
+    // Sprite_Current one of Party_Members's records half the time (the leader and the
     // members run these states), else the harness's Sprite_Objects record; every
     // record the disturbance can move it to is seeded.
     if (sh::Half()) Sprite_Current = sh::ObjectOf(sh::Next());

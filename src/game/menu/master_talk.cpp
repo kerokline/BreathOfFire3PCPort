@@ -72,7 +72,7 @@ namespace {
 // the champion (solo_screens.h); else the original's count and records.
 void Panels() {
     for (unsigned slot = 0; slot < solo::SoloScreens_Count(Field_MemberCount); ++slot) {
-        const unsigned char* const walker = AtRest2c(::bof3::Img(ObjTrio_addr) + 0x148 + slot * rest_2c::at::kObjStride);
+        const unsigned char* const walker = AtRest2c(::bof3::Img(Party_Members_addr) + 0x148 + slot * rest_2c::at::kObjStride);
         const int y = static_cast<int>(54 * slot + 0x3E);
         // The walker's byte is read again for the second call, as the original reads it.
         SH_CALL(MasterPanel_DrawMember)(0x11 - 36 * Rest2c_TalkSlide, y, solo::SoloScreens_Record(slot, walker[0], "the master's panels"), slot);

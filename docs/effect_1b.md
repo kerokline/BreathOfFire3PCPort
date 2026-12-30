@@ -66,7 +66,7 @@ cited in each `symbols.toml` evidence string, no name taken from them.
 
 - **Kind 0xF states 26..28** (`_ListOpen`, `_ListShow`, `_ListClose`): a
   window (`Panel_DrawWindow(0x14, 0x12, 0x118, 0x13, 0)`), the toggles at
-  `(0x58, 0x28)` (lit by `1 << +6` once the leader's `ObjTrio +3` is 3 or
+  `(0x58, 0x28)` (lit by `1 << +6` once the leader's `Party_Members +3` is 3 or
   more) and the message list at `(0x27, 0x40)`, sliding in by `+9` (state 26,
   down to 0, then a kind-0x1A record in state 0x10 and `+1` up) or out (state
   28, up to 4, then `+1` 0 / 2 / 6 by `+0xB` and `+6`).

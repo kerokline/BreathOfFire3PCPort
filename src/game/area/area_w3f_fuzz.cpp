@@ -428,7 +428,7 @@ U Around(U lo, unsigned n) {
 }
 // The leader's pose: each the hooks accept, and beside them.
 void SeedPose() {
-    if (ah::Often()) B(ObjTrio_addr + 0x8) = static_cast<unsigned char>(AH_PICK(0, 7, 6, 0, 7, 6, 0, 7, 6, 1, 5, 8, 0x80, 0x87));
+    if (ah::Often()) B(Party_Members_addr + 0x8) = static_cast<unsigned char>(AH_PICK(0, 7, 6, 0, 7, 6, 0, 7, 6, 1, 5, 8, 0x80, 0x87));
 }
 // An object trigger is called (a field object, 0x904030).
 void ArgsTrigger(std::uint32_t* a) {
@@ -505,12 +505,12 @@ void Seed144(unsigned k) {
     Common(144, k);
     switch (k) {
     case k144Scene:
-        if (ah::Often()) B(ObjTrio_addr + 0x89) = static_cast<unsigned char>(AH_PICK(2, 5, 7, 8, 2, 5, 7, 8, 3, 0x82));
+        if (ah::Often()) B(Party_Members_addr + 0x89) = static_cast<unsigned char>(AH_PICK(2, 5, 7, 8, 2, 5, 7, 8, 3, 0x82));
         break;
     case k144Walk1D8: SeedZ(0x1D8000); break;
     case k144Walk1C0: SeedZ(0x1C0000); break;
     case k144Skip4: case k144Skip2:
-        if (ah::Often()) B(ObjTrio_addr + 0x321) = static_cast<unsigned char>(AH_PICK(4, 2, 4, 2, 3, 5, 0x84, 0x82));
+        if (ah::Often()) B(Party_Members_addr + 0x321) = static_cast<unsigned char>(AH_PICK(4, 2, 4, 2, 3, 5, 0x84, 0x82));
         break;
     case k144Counter: case k144DropIn: SeedAnswer(); break;
     default: break;
@@ -528,7 +528,7 @@ void Seed145(unsigned k) {
         // below the first (the quotient truncates toward 0)
         if (ah::Half()) {
             const std::int32_t off = static_cast<std::int32_t>(ah::Next() % 0x3E4) - (ah::Next() % 4 == 0 ? 0x14C : 0);
-            ah::SetPointer(Field_State_addr, ah::Mem(static_cast<U>(static_cast<std::int32_t>(ObjTrio_addr) + off)));
+            ah::SetPointer(Field_State_addr, ah::Mem(static_cast<U>(static_cast<std::int32_t>(Party_Members_addr) + off)));
         }
         break;
     case k145DropFall:
@@ -539,11 +539,11 @@ void Seed145(unsigned k) {
     case k145ByMemberB: SeedMemberKeys(Area145_MemberKeysB_addr); break;
     case k145Step:
         if (ah::Often()) Cond_ByteFD = static_cast<unsigned char>(AH_PICK(0, 0, 4, 4, 1, 3, 5, 0x80, 0x84));
-        if (ah::Often()) SetWord(ah::Mem(ObjTrio_addr + 0x36), Around(0x1B, 2));
+        if (ah::Often()) SetWord(ah::Mem(Party_Members_addr + 0x36), Around(0x1B, 2));
         SeedPose();
         break;
     case k145Cell:
-        if (ah::Often()) B(ObjTrio_addr + 0x8) = static_cast<unsigned char>(AH_PICK(1, 7, 7, 7, 0, 6, 0x17, 0x87));
+        if (ah::Often()) B(Party_Members_addr + 0x8) = static_cast<unsigned char>(AH_PICK(1, 7, 7, 7, 0, 6, 0x17, 0x87));
         break;
     case k145Tail: {
         static const std::uint32_t kStates[] = {2, 4, 6, 8, 0xA, 0xB, 0xC, 0x14, 0x15, 0x16, 0x19, 0x1A, 0x1E, 0x1F, 0x20, 0x21, 0x22, 0x23, 0x24,
@@ -594,7 +594,7 @@ void Args145(unsigned k, std::uint32_t* a) {
         const U rec = Area145_CellRecords_addr + (ah::Next() % at::kArea145CellRecordCount) * 4;
         a[0] = (ah::Next() & 0xFFFFFF00u) | static_cast<U>(B(rec) + (ah::Often() ? 0 : 1));
         a[1] = (ah::Next() & 0xFFFFFF00u) | static_cast<U>(B(rec + 1) + (ah::Often() ? 0 : 0xFF));
-        if (ah::Often()) B(ObjTrio_addr + 0x8) = static_cast<unsigned char>(B(rec + 2) & 0xF);
+        if (ah::Often()) B(Party_Members_addr + 0x8) = static_cast<unsigned char>(B(rec + 2) & 0xF);
         break;
     }
     case k145TrailStart:

@@ -370,7 +370,7 @@ void Disturb(U h) {
     case 6: SetMember(h >> 12); break;
     case 7: B(Cond_Flags_addr + 0xce) = static_cast<unsigned char>(h & 0x100 ? v % 10 : v); break;
     case 8: Transition_Busy = static_cast<unsigned short>(h & 0x100 ? 0 : v); break;
-    case 9: B(ObjTrio_addr + 0x89) = static_cast<unsigned char>(h & 0x100 ? 7 : v); break;
+    case 9: B(Party_Members_addr + 0x89) = static_cast<unsigned char>(h & 0x100 ? 7 : v); break;
     default: B(AreaW0c_ChoiceAnswer_addr) = static_cast<unsigned char>(v % 3); break;
     }
 }
@@ -473,7 +473,7 @@ void Seed193(unsigned k) {
     // the stack table's three rows only (ours aborts past them)
     case k193MsgState: B(AreaW0c_ChoiceAnswer_addr) = static_cast<unsigned char>(ah::Next() % 3); break;
     case k193Member7:
-        if (ah::Often()) B(ObjTrio_addr + 0x89) = static_cast<unsigned char>(AH_PICK(7, 7, 6, 8, 0x87));
+        if (ah::Often()) B(Party_Members_addr + 0x89) = static_cast<unsigned char>(AH_PICK(7, 7, 6, 8, 0x87));
         break;
     case k193Tail: {
         static const U kStates[] = {0xA, 0xB, 0xC, 0xD, 0xE, 0xF, 0x10, 0x11, 0x14, 0x15, 0x16, 0xA, 0xC, 0xE, 0x10, 0x14, 0x15, 0x16, 9, 0x17, 0, 0x80, 0xFF};

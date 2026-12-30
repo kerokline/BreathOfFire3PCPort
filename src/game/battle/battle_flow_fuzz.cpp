@@ -395,7 +395,7 @@ const Region kRegions[] = {
     {0x937F88, 4},               // Sprite_Current
     {BattleE3_CurrentEnemy_addr, 4},
     {at::kPhase.v, 0x260},         // the battle's globals, the drop list, the event hook, the text; to 0x904D00
-    {ObjTrio_addr, 0x3E4},       // ObjTrio
+    {Party_Members_addr, 0x3E4},       // Party_Members
     {0x64B284, 0x1C0},           // constant data from here on - random here, put back after: the item rows 0..2
     {0x675ED8, 0x100},           // the item rows 3
     {at::kAbilityRows.v, 0x8E8},   // the ability rows and the magic files
@@ -605,7 +605,7 @@ Args Seed(unsigned k) {
     case kActorIsOut: {
         args.a[0] = Garbage(0xFF, Next() % 11);
         const unsigned a = args.a[0] & 0xFF;
-        unsigned char* const r = a < 3 ? At(ObjTrio_addr + a * at::kMemberSize) : EnemyObj(a - 3);
+        unsigned char* const r = a < 3 ? At(Party_Members_addr + a * at::kMemberSize) : EnemyObj(a - 3);
         if (Often()) r[0] = static_cast<unsigned char>(r[0] | 1);
         if (Half()) r[a < 3 ? 0x91 : 0x93] = static_cast<unsigned char>(r[a < 3 ? 0x91 : 0x93] & ~0x40u);
         break;

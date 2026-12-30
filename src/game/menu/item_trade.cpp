@@ -1080,7 +1080,7 @@ extern "C" void __cdecl Area_EntryWalk(unsigned direction, int x, int z) {
     if (members == 0) return;
     const unsigned char pose = mode_flow::At(::bof3::Img(mode_flow::at::kWalkPoses))[dir];
     for (unsigned i = 0; i < members; ++i) {
-        unsigned char* const m = mode_flow::At(::bof3::Img(ObjTrio_addr) + 0x137 + i * 0x14C);
+        unsigned char* const m = mode_flow::At(::bof3::Img(Party_Members_addr) + 0x137 + i * 0x14C);
         m[0] = pose;
         m[1] = static_cast<unsigned char>(m[1] | 2);
     }

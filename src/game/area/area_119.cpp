@@ -28,7 +28,7 @@ using move_script::At;
 
 using move_script::SetWord;
 
-unsigned char* PartyRecord(U index) { return At(::bof3::Img(ObjTrio_addr) + index * at::kPartyStride); }
+unsigned char* PartyRecord(U index) { return At(::bof3::Img(Party_Members_addr) + index * at::kPartyStride); }
 
 void SetMessage(unsigned id) { SetWord(At(::bof3::Img(at::kMessage.v)), id); }
 

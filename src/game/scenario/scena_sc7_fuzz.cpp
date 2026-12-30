@@ -439,8 +439,8 @@ void Seed(unsigned k) {
     if (sh::Often()) sh::Mem(Field_MemberCount_addr)[0] = static_cast<unsigned char>(sh::Next() % 4);
     for (unsigned i = 0; i < 3; ++i)
         if (sh::Half()) sh::ObjectOf(i)[0x89] = static_cast<unsigned char>(sh::Half() ? 2 : sh::Next() % 4);
-    if (sh::Often()) sh::Mem(ObjTrio_addr + 0x8)[0] = static_cast<unsigned char>(sh::Next() % 9);
-    if (sh::Often()) sh::Mem(ObjTrio_addr + 0xb)[0] = static_cast<unsigned char>(sh::Next() % 20);
+    if (sh::Often()) sh::Mem(Party_Members_addr + 0x8)[0] = static_cast<unsigned char>(sh::Next() % 9);
+    if (sh::Often()) sh::Mem(Party_Members_addr + 0xb)[0] = static_cast<unsigned char>(sh::Next() % 20);
     if (sh::Often()) sh::Mem(Scena08_Kept_addr + 0xf)[0] = static_cast<unsigned char>(sh::Next() % 20);
     // the pointers and indices the code writes through, inside the regions
     sh::SetPointer(AreaW1a_FocusObject_addr, sh::SpriteRecord(sh::Next()));
@@ -480,7 +480,7 @@ void Seed(unsigned k) {
         g_hit = &h.hits[sh::Next() % h.n];
         if (sh::Next() % 8) SetWord(sh::Mem(Game_AreaNumber_addr), g_hit->area);
         // member 0's kind at the values the area tests compare
-        if (sh::Half()) sh::Mem(ObjTrio_addr + 0x8)[0] = static_cast<unsigned char>(SH_PICK(0, 1, 2, 3, 4, 5, 6, 7));
+        if (sh::Half()) sh::Mem(Party_Members_addr + 0x8)[0] = static_cast<unsigned char>(SH_PICK(0, 1, 2, 3, 4, 5, 6, 7));
     }
 }
 

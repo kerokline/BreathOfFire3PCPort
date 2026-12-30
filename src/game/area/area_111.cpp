@@ -75,9 +75,9 @@ int Floor2(int v) { return v >> 1; }
 int S16(const unsigned char* p) { return static_cast<std::int16_t>(Word(p)); }
 
 // Field_State's party slot + 1 as the originals compute it: (Field_State -
-// ObjTrio) / 0x14C (a signed divide), + 1, a byte.
+// Party_Members) / 0x14C (a signed divide), + 1, a byte.
 unsigned char FieldStateSlot() {
-    const auto d = static_cast<std::int32_t>(Addr(Field_State) - ::bof3::Img(ObjTrio_addr));
+    const auto d = static_cast<std::int32_t>(Addr(Field_State) - ::bof3::Img(Party_Members_addr));
     return static_cast<unsigned char>(d / 0x14C + 1);
 }
 
@@ -106,7 +106,7 @@ struct Cell {
 };
 
 Cell LeaderCell() {
-    return {static_cast<unsigned char>(Half(S16(Mem(::bof3::Img(ObjTrio_addr) + 0x36)) - 0xB)), static_cast<unsigned char>(Half(S16(Mem(::bof3::Img(ObjTrio_addr) + 0x3a)) - 0xB1))};
+    return {static_cast<unsigned char>(Half(S16(Mem(::bof3::Img(Party_Members_addr) + 0x36)) - 0xB)), static_cast<unsigned char>(Half(S16(Mem(::bof3::Img(Party_Members_addr) + 0x3a)) - 0xB1))};
 }
 
 // Area 110's init (0x417580, area 72's code over area 110's tables): a
@@ -136,7 +136,7 @@ void PlaceRandomObject(U cells, U weights) {
         const std::int32_t ground = AH_CALL(AreaMap_Elevation)(tObject->x, z);
         rv::Store<unsigned>(rv::As<records::SpriteObject>(object)->height_whole, static_cast<unsigned>(ground));
     }
-    Field_StepCount = static_cast<unsigned short>(Long(Mem(::bof3::Img(ObjTrio_addr) + 0x134)) - 5);
+    Field_StepCount = static_cast<unsigned short>(Long(Mem(::bof3::Img(Party_Members_addr) + 0x134)) - 5);
 }
 
 // Area 111's arrive hook's edge tests: the half-cell high word `a` (the
@@ -419,8 +419,8 @@ extern "C" void __cdecl Area111_TailGate(void) {
         return;
     case 0x17:
         if (DecTimer() != 0) return;
-        Field_Kind2X = Long(Mem(::bof3::Img(ObjTrio_addr) + 0x34));
-        Field_Kind2Z = Long(Mem(::bof3::Img(ObjTrio_addr) + 0x38));
+        Field_Kind2X = Long(Mem(::bof3::Img(Party_Members_addr) + 0x34));
+        Field_Kind2Z = Long(Mem(::bof3::Img(Party_Members_addr) + 0x38));
         MoveScript_F3Divisor = static_cast<short>(B(::bof3::Img(Field_MoveSpeeds_addr) + 0x4) << 3);
         MoveScript_FAWord = 0;
         B(::bof3::Img(AreaW0c_TailState_addr)) = 0x18;

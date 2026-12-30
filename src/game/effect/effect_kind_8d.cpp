@@ -60,13 +60,13 @@ extern "C" void __cdecl EffectKind8D_Run(void) {
 }
 
 // original 0x48B220 (state 0): Camera_Distance 0x1C80, MapView_Redraw 2, the
-// byte +0x48 of the three party records (ObjTrio) 1; the tint +0x5F / +0x5E
+// byte +0x48 of the three party records (Party_Members) 1; the tint +0x5F / +0x5E
 // / +0x5D 0x7F (+0x5F through the record read first); +9 = 0x96, +1 = 1.
 extern "C" void __cdecl EffectKind8D_Start(void) {
     unsigned char* const s = S();
     Camera_Distance = 0x1C80;
     MapView_Redraw = 2;
-    for (unsigned i = 0; i < 3; ++i) At(::bof3::Img(ObjTrio_addr) + 0x48 + at::kObjStride * i)[0] = 1;
+    for (unsigned i = 0; i < 3; ++i) At(::bof3::Img(Party_Members_addr) + 0x48 + at::kObjStride * i)[0] = 1;
     s[0x5F] = 0x7F;
     S()[0x5E] = 0x7F;
     S()[0x5D] = 0x7F;

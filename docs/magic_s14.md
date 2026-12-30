@@ -39,7 +39,7 @@ like in play has not been measured.
   the engine's `0x492750` (+1 on), `Weretiger_Run` and `Weretiger_End`;
   `Weretiger_Run` is a twelve-entry stack table by +2:
   - `_Pose` / `_WaitPose`: with `Sprite_Current` swapped to the acting
-    party member's record (ObjTrio by the actor byte `0x904B34`), its
+    party member's record (Party_Members by the actor byte `0x904B34`), its
     animation +8 + 0x38, then its script ticked to its end; sound 0x100.
   - `_FocusActor`: after one frame, the task keeps the field's kind-2 point
     and elevation, the point moves to the member, the elevation is the ground

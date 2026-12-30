@@ -130,9 +130,9 @@ void PlaceMessage(const WorldMapTables& t) {
 // Field_ScriptFlags2 bit 12 4, else 0; then the plate state table by +1
 // (read after the calls; ours aborts past its five entries).
 void PlateRun(const WorldMapTables& t) {
-    const U steps = ObjTrio[0].step_frames;
-    const U zs = steps * static_cast<std::uint32_t>(ObjTrio[0].step_z) + static_cast<std::uint32_t>(ObjTrio[0].z);
-    const U xs = steps * static_cast<std::uint32_t>(ObjTrio[0].step_x) + static_cast<std::uint32_t>(ObjTrio[0].x);
+    const U steps = Party_Members[0].step_frames;
+    const U zs = steps * static_cast<std::uint32_t>(Party_Members[0].step_z) + static_cast<std::uint32_t>(Party_Members[0].z);
+    const U xs = steps * static_cast<std::uint32_t>(Party_Members[0].step_x) + static_cast<std::uint32_t>(Party_Members[0].x);
     const auto x = static_cast<short>(xs >> 16);
     const auto z = static_cast<short>(zs >> 16);
     rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->step_x, x);
@@ -430,8 +430,8 @@ void Record8Place(const WorldMapTables& t) {
     Cur()[0x29] = 5;
     rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->step_x, dir(Cur(), 0));
     rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->step_z, dir(Cur(), 2));
-    rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->x, ObjTrio[0].x);
-    rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->z, ObjTrio[0].z);
+    rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->x, Party_Members[0].x);
+    rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->z, Party_Members[0].z);
     unsigned char* o = Cur();
     auto* tO = rv::As<records::EffectObject>(o);
     if (o[6] != 0) {
@@ -1029,7 +1029,7 @@ extern "C" void __cdecl Area121_BoatRun(void) { StateEntry("Area121", "BoatRun",
 // Ours aborts on an area number past the 200 descriptors or a null descriptor,
 // where the original would read through it.
 extern "C" void __cdecl Area121_BoatStart(void) {
-    Cur()[8] = ObjTrio[0].direction;
+    Cur()[8] = Party_Members[0].direction;
     const unsigned area = Game_AreaNumber;
     if (area >= 200) bof3::Fatal("Area121_BoatStart: area %u is past Area_Descriptors' 200", area);
     const unsigned char* const descriptor = Area_Descriptors[area];
@@ -1061,9 +1061,9 @@ extern "C" void __cdecl Area121_BoatStart(void) {
 // +0xA 0, n 0 and rows (0x40, 0), (0x40 - the leader's +0xB, 1); else n 1 or 2
 // by Frame_Counter bit 1 and the row (0x40, 0).
 extern "C" void __cdecl Area121_BoatFollow(void) {
-    rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->x, ObjTrio[0].x);
-    rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->z, ObjTrio[0].z);
-    rv::Store<unsigned>(rv::Current<records::SpriteHead>()->height_whole, ObjTrio[0].height_whole);
+    rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->x, Party_Members[0].x);
+    rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->z, Party_Members[0].z);
+    rv::Store<unsigned>(rv::Current<records::SpriteHead>()->height_whole, Party_Members[0].height_whole);
     AH_CALL(Sprite_UpdateScreenA)();
     if ((Draw_PassFlags & 0x1B) == 0) return;
     const auto gauge = AH_AT(GaugeFn, area_w3b::kEnginePlate.v);
@@ -1074,10 +1074,10 @@ extern "C" void __cdecl Area121_BoatFollow(void) {
         row(0x40, 1);
         return;
     }
-    if (rv::Bytes(ObjTrio)[0xa] == 0) {
+    if (rv::Bytes(Party_Members)[0xa] == 0) {
         gauge(0xDC, 0x10, 0);
         row(0x40, 0);
-        row(static_cast<unsigned char>(0x40 - rv::Bytes(ObjTrio)[0xb]), 1);
+        row(static_cast<unsigned char>(0x40 - rv::Bytes(Party_Members)[0xb]), 1);
         return;
     }
     gauge(0xDC, 0x10, (Frame_Counter & 2) != 0 ? 1u : 2u);
@@ -1117,10 +1117,10 @@ extern "C" void __cdecl Area121_DrawEnginePlate(int x, int y, unsigned n) {
 // neither: the leader's facing = +8. Then (and when they match) a tail jump to
 // Area121_BoatFollow.
 extern "C" void __cdecl Area121_BoatFace(void) {
-    if (Cur()[8] != ObjTrio[0].direction) {
-        if (AH_AT(TurnFn, area_w3b::kBoatTurnStep.v)(Cur()[8], ObjTrio[0].direction) != 0) return;
-        if (AH_AT(TurnFn, area_w3b::kBoatTurnStep.v)(Cur()[8] ^ 4u, ObjTrio[0].direction) != 0) return;
-        ObjTrio[0].direction = Cur()[8];
+    if (Cur()[8] != Party_Members[0].direction) {
+        if (AH_AT(TurnFn, area_w3b::kBoatTurnStep.v)(Cur()[8], Party_Members[0].direction) != 0) return;
+        if (AH_AT(TurnFn, area_w3b::kBoatTurnStep.v)(Cur()[8] ^ 4u, Party_Members[0].direction) != 0) return;
+        Party_Members[0].direction = Cur()[8];
     }
     AH_AT(Handler, area_w3b::kBoatFollow.v)();
 }
@@ -1151,7 +1151,7 @@ extern "C" unsigned char __cdecl Area121_BoatTurnStep(unsigned a, unsigned b) {
     }
     Cur()[8] = static_cast<unsigned char>(Cur()[8] & 7);
     unsigned char* const o = Cur();
-    ObjTrio[0].direction = o[8];
+    Party_Members[0].direction = o[8];
     o[9] = 8;
     AH_AT(Handler, area_w3b::kBoatTurn.v)();
     Cur()[1] = 2;
@@ -1184,9 +1184,9 @@ extern "C" void __cdecl Area121_SteamWait(void) {
         o[0xA] = static_cast<unsigned char>(o[0xA] - 1);
         return;
     }
-    rv::Store<std::int32_t>(rv::As<records::SpriteHead>(o)->x, ObjTrio[0].x);
-    rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->z, ObjTrio[0].z);
-    rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->height, static_cast<std::int32_t>(static_cast<std::uint32_t>(ObjTrio[0].height) + 0x800000u));
+    rv::Store<std::int32_t>(rv::As<records::SpriteHead>(o)->x, Party_Members[0].x);
+    rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->z, Party_Members[0].z);
+    rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->height, static_cast<std::int32_t>(static_cast<std::uint32_t>(Party_Members[0].height) + 0x800000u));
     AH_AT(Handler, area_w3b::kSteamRise.v)();
     Cur()[1] = static_cast<unsigned char>(Cur()[1] + 1);
 }

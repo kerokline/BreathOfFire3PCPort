@@ -159,7 +159,7 @@ const bh::Clone kEngine[] = {
     C("BattleFxReform_Shrink", 0x4339D0, 0x26, nullptr, 0, nullptr, 0, BH_FN(BattleFxReform_Shrink), S::kTask),
     C("BattleFxReform_LoadDat", 0x433A00, 0x4A, kCalls433A00, BH_N(kCalls433A00), nullptr, 0, BH_FN(BattleFxReform_LoadDat), S::kTask),
     // calm: the engine disturbance re-points the owner 0x93B940 during File_LoadDone, to a record whose +5 is any
-    // byte - a member index ours aborts on where the original writes past ObjTrio (docs/rest_3a.md section 4)
+    // byte - a member index ours aborts on where the original writes past Party_Members (docs/rest_3a.md section 4)
     C("BattleFxReform_Reload", 0x433A50, 0xCE, kCalls433A50, BH_N(kCalls433A50), nullptr, 0, BH_FN(BattleFxReform_Reload), S::kTask, 0,
       1, 0, 0, true),
     C("BattleFxReform_Grow", 0x433B20, 0x54, kCalls433B20, BH_N(kCalls433B20), nullptr, 0, BH_FN(BattleFxReform_Grow), S::kTask),

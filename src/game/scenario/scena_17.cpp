@@ -261,7 +261,7 @@ SC15_EXPORT void __cdecl Scena17_Start(void) {
 SC15_EXPORT void __cdecl Scena17_EnterArea(void) {
     if (Area() == 0xC7) {
         Set40();
-        SH_CALL(ObjTrio_SetBit40)();
+        SH_CALL(Party_Members_SetBit40)();
         Camera_Angles[0] = 0xFD1C;
         SetW(::bof3::Img(kAngle2), 0x12C);
         SH_CALL(MapView_SetElevation)(0x300);
@@ -1095,7 +1095,7 @@ void __cdecl bof3::task_yield::ResumeScena17EndTask() {
 // 0x929EC2 1 / C3 0, 0x66C7DA 1; file 0x31B loaded a frame at a time; CLUT
 // strip rows 1 and 2 copied; Game_Step + 1; the strip dirty.
 SC15_EXPORT void __cdecl Scena17_EndReturn(void) {
-    auto* const member0 = ObjTrio;
+    auto* const member0 = Party_Members;
     SetAt(::bof3::Img(Cond_Flags_addr) + 0xa0, 0x92);
     for (unsigned i = 9; i <= 0x16; ++i) ClearAt(::bof3::Img(Cond_Flags_addr) + 0x78, i);
     SH_AT(VoidFn, kPartyPass.v)();

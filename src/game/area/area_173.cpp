@@ -83,7 +83,7 @@ void MessageByMember(U members, U messages) {
         if (count == 0) continue;
         const unsigned char id = B(members + i);
         for (unsigned m = 0; m < count; ++m) {
-            if (B(::bof3::Img(ObjTrio_addr) + 0x89 + m * at::kPartyStride) != id) continue;
+            if (B(::bof3::Img(Party_Members_addr) + 0x89 + m * at::kPartyStride) != id) continue;
             AH_CALL(Msg_OpenScript)(static_cast<unsigned short>(Word(Mem(messages + i * 2))));
             Field_Request = 2;
             return;

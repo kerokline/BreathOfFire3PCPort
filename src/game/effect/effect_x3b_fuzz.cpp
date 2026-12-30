@@ -362,9 +362,9 @@ void Seed(unsigned k) {
     case kFollow:
         // the leader in state 3 (Sprite_ScriptTick), moving or not, the record
         // on its animation or not (effect_6c_fuzz.cpp's)
-        if (sh::Half()) sh::Mem(ObjTrio_addr + 0x2)[0] = 3;
-        if (sh::Half()) SetLong(sh::Mem(ObjTrio_addr + 0x14), 0);
-        if (sh::Half()) s[0x4B] = sh::Mem(ObjTrio_addr + 0x4b)[0];
+        if (sh::Half()) sh::Mem(Party_Members_addr + 0x2)[0] = 3;
+        if (sh::Half()) SetLong(sh::Mem(Party_Members_addr + 0x14), 0);
+        if (sh::Half()) s[0x4B] = sh::Mem(Party_Members_addr + 0x4b)[0];
         break;
     case kPanel: {
         // the box's four words: the edges of 16 bits, so x + w and y + h pass

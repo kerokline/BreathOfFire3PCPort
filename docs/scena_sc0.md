@@ -54,14 +54,14 @@ Named this round in `symbols.toml`:
 | `Scena00_Frame` | `0x537F20` | 0xE | slot 0 | `jmp` through `Scena00_States` on the state |
 | `Scena00_Start` | `0x537F30` | 0xA2 | state 0 | call-table entry 0, area 0x18 at (0x630000, 0xC0000) facing 3 and the same pending, script flag 0x40, 18 dwords at `0x904608` to -1, run 5, the load wait, the counter 0, state 1 |
 | `Scena00_EnterArea` | `0x537FE0` | 0x1F3 | state 1 | the set-ups of areas 1, 4, 0x19, 0x1F (effects, camera, flags, members), `Scena00_Area02` and `_Area18` between, state 2 |
-| `Scena00_Area02` | `0x5381E0` | 0x116 | direct | area 2: once, elevation, the kind-2 object, a kind-0x13 effect, ObjTrio 0's position; else once, a member and the kind-2 object's position |
+| `Scena00_Area02` | `0x5381E0` | 0x116 | direct | area 2: once, elevation, the kind-2 object, a kind-0x13 effect, Party_Members 0's position; else once, a member and the kind-2 object's position |
 | `Scena00_Area18` | `0x538300` | 0x1EC | direct | area 0x18 by `Cond_ByteFD` (a five-case table): music 3 loaded and waited for, the camera, a member, an effect; or two CLUT rows copied and a member; or run 6 / 8 |
 | `Scena00_Run` | `0x5384F0` | 0xE | state 2 | `jmp` through `Scena00_Runs` on the run |
 | `Scena00_Run2` | `0x538500` | 0x20C | run 2 | 8 steps: script messages 0x10 and 0x11, music 6, transitions, area 4, an effect, area 0x1F and a fade, run 3 |
 | `Scena00_Run3` | `0x538710` | 0x158 | run 3 | 4 steps: a transition and an effect, the view test at focus 0x4400 (the view moved back 0x1E0000, then the view shift), music 2 and area 2, run 4 |
 | `Scena00_Run4` | `0x538870` | 0x298 | run 4 | 11 steps: messages 1..4 on the counter, two camera pulls, two effects, a transition, a fade, area 0x18, run 5 |
 | `Scena00_Run5` | `0x538B10` | 0x478 | run 5 | 18 steps: flags 0..3, a pull, sprite shakes, an effect of kind 0x1E on the ground, transitions, area 0x18 again, music 3, event battle 1, a member; `Rand` picks a shake bit every 16th frame on steps 4..6 |
-| `Scena00_Run6` | `0x538F90` | 0x213 | run 6 | a two-level switch (51 steps into 11 cases): three members in, event battles 4, 5, 6 at ObjTrio 0's position, area 0x1F |
+| `Scena00_Run6` | `0x538F90` | 0x213 | run 6 | a two-level switch (51 steps into 11 cases): three members in, event battles 4, 5, 6 at Party_Members 0's position, area 0x1F |
 | `Scena00_Run7` | `0x5391B0` | 0x24C | run 7 | 9 steps: a member, event battle 7, message 0xE, the camera set with `Field_ViewReset`, an effect, a pull, music 4, area 0x1F |
 | `Scena00_Run8` | `0x539400` | 0x2F | run 8 | flag 6, a member, run 0 |
 | `Scena00_Run9` | `0x539430` | 0x76 | run 9 | a wait on `0x90384A` 0x71 and a timer, area 1, sound 0x206, run 10 |
@@ -106,12 +106,12 @@ with `chapter` 0:
   by name), each counter value a step compares with (`0x903848`,
   `0x90384A`, `0x90384B`, `0x903849`), the wait word 0, `Field_Request` 2,
   the timer at 0, 1, 2, 0x21, 0x7B, 0x7C, the focus at 0x4400 / 0x5000,
-  `Frame_Counter` on a 32-frame boundary, the pad's direction bits, ObjTrio
+  `Frame_Counter` on a 32-frame boundary, the pad's direction bits, Party_Members
   0's `+1` at 2; the state 0..14 for the frame, the run 0..11 for the run
   dispatch, the object's `+0x86` 0; area 0x19 with the fake descriptor for
   the steering and run 11; a hook's cell 0x2B or 0x14;
 - **the disturbance** of the chapter's own cells: `0x90384A`, `0x90384B`,
-  `0x903849`, ObjTrio 0's `+1` (half the time to a value a step compares
+  `0x903849`, Party_Members 0's `+1` (half the time to a value a step compares
   with); for `Scena00_EnterArea` `0x90384A` to 0 or 3 (area 1 reads it
   again after `Effect_FindFree`), for runs 2 and 4 `Field_Request` off 2
   (their message steps store it between two calls);

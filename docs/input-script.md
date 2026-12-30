@@ -333,7 +333,7 @@ the freeze still works, but the pause is replayed unrendered afterwards, and
 the log says so.
 
 **`BOF3X_POSELOG=1`** (2026-10-25, instrumentation, no ledger entry): every `Sprite_SetAnimationAt`
-and `Sprite_SetFrameQueueUpload` on a party member's sprite (ObjTrio) - the frame, the trio slot, the
+and `Sprite_SetFrameQueueUpload` on a party member's sprite (Party_Members) - the frame, the trio slot, the
 animation, the frame entry's three bytes, the sprite's flags, type, facing, draw flags, texture slot
 and row, flip, column, animation, bank data and script pointers - every VRAM upload the flush makes
 (rect, kind, record), and every cell-texture build and free (entry, cells, VRAM footprint) as

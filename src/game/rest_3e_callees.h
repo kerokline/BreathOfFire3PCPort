@@ -23,8 +23,8 @@ constexpr ::bof3::image::CodeVa kR3FRing{bof3::addr::EffectKind5F_DrawLineDisc};
 // shade (an FX_RAW row of scenario_harness.cpp's kEffectStd).
 constexpr ::bof3::image::CodeVa kSqrt{bof3::addr::Gte_SquareRoot0};
 
-// --- the leader (ObjTrio record 0) ---------------------------------------------------
-constexpr ::bof3::image::Va kLeaderX{0x802D74};        // ObjTrio +0x34, 16.16
+// --- the leader (Party_Members record 0) ---------------------------------------------------
+constexpr ::bof3::image::Va kLeaderX{0x802D74};        // Party_Members +0x34, 16.16
 constexpr ::bof3::image::Va kLeaderZ{0x802D78};        // +0x38
 constexpr ::bof3::image::Va kLeaderY{0x802D7C};        // +0x3C, the height
 

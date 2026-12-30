@@ -74,7 +74,7 @@ unsigned AbilityWord4() { return move_script::Word(move_script::At(::bof3::Img(b
 // the original: a character byte, not a table index of this group's).
 unsigned char* CharRecord(unsigned character) { return move_script::At(::bof3::Img(CharacterRecords_addr) + character * battle_e3::at::kCharStride); }
 
-unsigned char* Member(unsigned i) { return move_script::At(::bof3::Img(ObjTrio_addr) + i * battle_e3::at::kPartyStride); }
+unsigned char* Member(unsigned i) { return move_script::At(::bof3::Img(Party_Members_addr) + i * battle_e3::at::kPartyStride); }
 
 U EntryBattleE3(U table, unsigned index) { return ULong(move_script::At(table + 4 * index)); }
 
@@ -108,12 +108,12 @@ unsigned char* TaskSlot(const char* who, unsigned n) {
     return move_script::At(::bof3::Img(BattleTask_Slots_addr) + n * battle_e3::at::kTaskStride);
 }
 
-// The party count 0x904AB0 as the loops over ObjTrio read it: a Fatal past its
+// The party count 0x904AB0 as the loops over Party_Members read it: a Fatal past its
 // three members, where the original walks on into the window records.
 unsigned PartyCount(const char* who) {
     const unsigned n = B(::bof3::Img(battle_e3::at::kPartyCount.v));
     if (n > battle_e3::at::kPartyMax)
-        bof3::Fatal("%s: the party count 0x904AB0 is %u, past ObjTrio's three members - the original walks on into "
+        bof3::Fatal("%s: the party count 0x904AB0 is %u, past Party_Members's three members - the original walks on into "
                     "WindowRecords (docs/battle_e3.md section 6)",
                     who, n);
     return n;
@@ -181,8 +181,8 @@ unsigned char* FieldState() { return Field_State; }
 
 unsigned char* Sprite() { return Sprite_Current; }
 
-// A party member's battle object (ObjTrio, stride 0x14C) and its words.
-unsigned char* MemberBattleWindows(unsigned i) { return battle_windows::At(::bof3::Img(ObjTrio_addr) + battle_windows::at::kObjectStride * i); }
+// A party member's battle object (Party_Members, stride 0x14C) and its words.
+unsigned char* MemberBattleWindows(unsigned i) { return battle_windows::At(::bof3::Img(Party_Members_addr) + battle_windows::at::kObjectStride * i); }
 
 }  // namespace
 
@@ -419,7 +419,7 @@ extern "C" void __cdecl BattleObj_StateIdle(void) {
     if (battle_obj_states::At(::bof3::Img(battle_obj_states::at::kPhase.v))[0] == 1) {
         if (BattleActions_Step > 1) {
             const unsigned member = BattleE4_AutoMember;
-            const unsigned char c = rv::As<records::PartyMember>(F())->char_id == battle_obj_states::At(::bof3::Img(ObjTrio_addr) + member * battle_obj_states::at::kMemberSize + 0x89)[0] ? 0x78 : 0xE2;
+            const unsigned char c = rv::As<records::PartyMember>(F())->char_id == battle_obj_states::At(::bof3::Img(Party_Members_addr) + member * battle_obj_states::at::kMemberSize + 0x89)[0] ? 0x78 : 0xE2;
             S()[0x5F] = c;
             S()[0x5E] = c;
             S()[0x5D] = c;
@@ -1389,7 +1389,7 @@ extern "C" void __cdecl BattleObj_SpecialStart(void) {
     auto* const task_rec = rv::As<records::BattleTask>(t);
     const unsigned actor = B(::bof3::Img(battle_e3::at::kActor.v));
     if (actor >= battle_e3::at::kPartyMax)
-        bof3::Fatal("BattleObj_SpecialStart: the actor 0x904B34 is %u, past ObjTrio's three members - the original copies "
+        bof3::Fatal("BattleObj_SpecialStart: the actor 0x904B34 is %u, past Party_Members's three members - the original copies "
                     "from past them (docs/battle_e3.md section 6)",
                     actor);
     std::memmove(t, Member(actor), 0x80);

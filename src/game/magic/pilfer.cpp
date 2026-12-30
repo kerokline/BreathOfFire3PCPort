@@ -67,7 +67,7 @@ unsigned char* Enemy(unsigned char index) {
     return At(::bof3::Img(Battle_Enemies_addr) + static_cast<std::uint32_t>((static_cast<int>(index) - 3) * static_cast<int>(at::kEnemyStride)));
 }
 
-unsigned char* Party(unsigned char index) { return At(::bof3::Img(ObjTrio_addr) + index * at::kPartyStride); }
+unsigned char* Party(unsigned char index) { return At(::bof3::Img(Party_Members_addr) + index * at::kPartyStride); }
 
 // A .data dispatch table's entry, read as the original reads it.
 Handler Entry(std::uint32_t table, unsigned index) {

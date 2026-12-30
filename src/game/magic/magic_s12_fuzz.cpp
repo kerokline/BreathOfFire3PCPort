@@ -360,7 +360,7 @@ void Disturb(std::uint32_t h) {
 void Near(unsigned char& b, unsigned before) {
     if (mh::Half()) b = Byte(before + (mh::Half() ? 1u : 0u));
 }
-unsigned char* PartyRec(unsigned i) { return mh::Mem(ObjTrio_addr + i * mh::at::kPartyStride); }
+unsigned char* PartyRec(unsigned i) { return mh::Mem(Party_Members_addr + i * mh::at::kPartyStride); }
 unsigned char* EnemyRec(int i) { return mh::Mem(Battle_Enemies_addr + static_cast<std::uint32_t>(i) * mh::at::kEnemyStride); }
 unsigned char& Target() { return mh::Mem(mh::at::kTarget)[0]; }
 // A target on the enemy side (3..10) or the party's (0..2).

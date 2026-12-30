@@ -43,7 +43,7 @@ unsigned char PartySlot() {
 unsigned char* PartyRecord(int slot) { return MoveScript_PartyRecords + slot * 16; }
 
 // Sprite_Current may be a Sprite_Objects record or another family whose
-// first 0x80 bytes are a sprite object's (an ObjTrio member, the kind-2
+// first 0x80 bytes are a sprite object's (an Party_Members member, the kind-2
 // object), so only that part is named: rv::Current<records::SpriteHead>()
 // (C2 audit frs F3; typed-data-round.md 3, "C2 audit as run").
 
@@ -57,7 +57,7 @@ namespace {
 // and +0x18 array are swapped for recorders and a table of the fuzz's. One
 // round: a group, an op in (or just past) its range with random operands, and
 // random state - the context, a sprite, the field state, a party object, the
-// tint and party records, ObjTrio 0, Sprite_Kind2 and the globals the groups
+// tint and party records, Party_Members 0, Sprite_Kind2 and the globals the groups
 // touch - with the boundaries each op tests seeded; theirs, then from the same
 // state ours; all of it, the result and the recorders' log compared.
 
@@ -266,7 +266,7 @@ const void* const kOurs[kGroupCount] = {
 struct Region { std::uint32_t at, size; };
 const Region kRegions[] = {
     {Address(rv::Bytes(&Sprite_Kind2)), sizeof(records::SpriteObject)},
-    {Address(rv::Bytes(ObjTrio)), 0x40},
+    {Address(rv::Bytes(Party_Members)), 0x40},
     {Address(rv::Bytes(Sprite_ObjectsExtra)), 8 * 0xA4}, // the party objects and what a slot up to 7 reaches
     {Address(MoveScript_TintRecords), MoveScript_TintRecords_count},
     {Address(MoveScript_PartyRecords), MoveScript_PartyRecords_count},
@@ -327,7 +327,7 @@ void Seed(unsigned char op, unsigned char* p) {
     unsigned char* const sprite = g_sprite;
     switch (op) {
     case 0xC8: if (Often()) p[1] = sprite[8]; break;
-    case 0xCE: if (Often()) sprite[8] = static_cast<unsigned char>((sprite[8] & 0xF8) | ((ObjTrio[0].direction ^ 4) & 7)); break;
+    case 0xCE: if (Often()) sprite[8] = static_cast<unsigned char>((sprite[8] & 0xF8) | ((Party_Members[0].direction ^ 4) & 7)); break;
     case 0xD4: if (Often()) p[7] = 0; break;
     case 0xD5: case 0xD6:
         if (Often()) {
@@ -342,10 +342,10 @@ void Seed(unsigned char op, unsigned char* p) {
     case 0x9F: if (Often()) sprite[0xB] = static_cast<unsigned char>(Next() % 2); break;
     case 0x8C: if (Often()) p[1] = 0x94; break;
     case 0x85:
-        if (Next() % 2) { Field_Kind2X = Long(rv::Bytes(ObjTrio) + 0x34); Field_Kind2Z = Long(rv::Bytes(ObjTrio) + 0x38); }
+        if (Next() % 2) { Field_Kind2X = Long(rv::Bytes(Party_Members) + 0x34); Field_Kind2Z = Long(rv::Bytes(Party_Members) + 0x38); }
         else if (Often()) {
-            Field_Kind2X = Long(rv::Bytes(ObjTrio) + 0x34) + static_cast<std::int32_t>(Next() % 0x10000) - 0x8000;
-            Field_Kind2Z = Long(rv::Bytes(ObjTrio) + 0x38) + static_cast<std::int32_t>(Next() % 0x10000) - 0x8000;
+            Field_Kind2X = Long(rv::Bytes(Party_Members) + 0x34) + static_cast<std::int32_t>(Next() % 0x10000) - 0x8000;
+            Field_Kind2Z = Long(rv::Bytes(Party_Members) + 0x38) + static_cast<std::int32_t>(Next() % 0x10000) - 0x8000;
         }
         if (Often()) Field_Kind2Hold = 0;
         break;
@@ -428,7 +428,7 @@ void SelfTest(void* const (&theirs)[kGroupCount]) {
         for (unsigned op = grp.first_op; op <= grp.last_op; ++op, ++listed) covered += ops[op] != 0;
     bof3::Log("shadow      move_groups self-test: %u rounds (%u per group), %u of %u ops of the seven groups generated, "
               "%u calls to the stand-ins, %u MISMATCHES; the context, sprite, field state, party objects, tint and party "
-              "records, ObjTrio 0, Sprite_Kind2, eight globals, the result and the stand-ins' log compared",
+              "records, Party_Members 0, Sprite_Kind2, eight globals, the result and the stand-ins' log compared",
               kRounds, per_group[0], covered, listed, calls, bad);
     if (bad) bof3::Fatal("the movement script's group handlers differ from the original in %u of %u self-test rounds", bad, kRounds);
 }

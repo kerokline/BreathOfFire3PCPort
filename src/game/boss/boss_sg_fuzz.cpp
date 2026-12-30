@@ -73,7 +73,7 @@ U Picked(const U* values, unsigned n) { return bh::Often() ? bh::Pick(values, n)
 // member 0's +0x34 / +0x38, which set-up 33's end hook reads after it.
 std::uint32_t ClearEffect(const std::uint32_t*, std::uint32_t answer) {
     const U n = bh::Noise();
-    if (n % 2) Mem(n & 2 ? (ObjTrio_addr + 0x34) : (ObjTrio_addr + 0x38))[(n >> 2) % 4] ^= static_cast<unsigned char>(1 + (n >> 8) % 0xFF);
+    if (n % 2) Mem(n & 2 ? (Party_Members_addr + 0x34) : (Party_Members_addr + 0x38))[(n >> 2) % 4] ^= static_cast<unsigned char>(1 + (n >> 8) % 0xFF);
     return answer;
 }
 // Sound_PlayEffect louder than the real one: it also flips a bit of 0x904AAD
@@ -168,7 +168,7 @@ void Disturb(U h) {
     const U v = h >> 16;
     switch ((h >> 8) % 7) {
     case 0: B(BossSe_Script_addr) = static_cast<unsigned char>(v); break;
-    case 1: Mem(v & 1 ? (ObjTrio_addr + 0x34) : (ObjTrio_addr + 0x38))[(v >> 1) % 4] = static_cast<unsigned char>(v >> 4); break;
+    case 1: Mem(v & 1 ? (Party_Members_addr + 0x34) : (Party_Members_addr + 0x38))[(v >> 1) % 4] = static_cast<unsigned char>(v >> 4); break;
     case 2: bh::PartyOf(static_cast<unsigned char>(v % 3))[0x91] ^= 0x40; break;
     case 3: {
         static const unsigned kFields[] = {0xC, 0xD, 0x10, 0x13, 0x18, 0x1B, 0x1C, 0x1F};

@@ -58,11 +58,11 @@ constexpr ::bof3::image::Va kScriptFlagsHigh{0x9039A3};
 // kAnswerMark: now AreaW0c_AnswerMark (symbols.toml).
 // The pending area word the world map and Field_ChangeArea keep.
 // kPendingArea: now AreaEntry_PendingArea (symbols.toml).
-// The leader's record (ObjTrio): byte +8 (the pose the hooks compare), byte
+// The leader's record (Party_Members): byte +8 (the pose the hooks compare), byte
 // +0x89 (Character_IndexById's index, op 8C).
 constexpr ::bof3::image::Va kLeader{0x802D40};
-// kLeaderPose: now ObjTrio[0].direction (symbols.toml).
-// kLeaderByte89: now ObjTrio[0].char_id (symbols.toml).
+// kLeaderPose: now Party_Members[0].direction (symbols.toml).
+// kLeaderByte89: now Party_Members[0].char_id (symbols.toml).
 constexpr std::uint32_t kPartyStride = 0x14C;
 // Area 48's own cells: a count 0..8 its handlers step and read
 // (0x92BEE7; MapView_ElevationOffset is 0x92BEE2, five bytes before), and a

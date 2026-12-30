@@ -94,9 +94,9 @@ bool Within(U a, std::int32_t first, U b, std::int32_t second) {
     return Abs(b - 0x10000u) <= second;
 }
 
-U LeaderX() { return static_cast<std::uint32_t>(ObjTrio[0].x); }
+U LeaderX() { return static_cast<std::uint32_t>(Party_Members[0].x); }
 
-U LeaderZ() { return static_cast<std::uint32_t>(ObjTrio[0].z); }
+U LeaderZ() { return static_cast<std::uint32_t>(Party_Members[0].z); }
 
 // The leader at the record's cell: across the x axis first (the centre), then
 // z - or, for +8 set (sub-kinds 0x2C / 0x4A), z first, then x.
@@ -112,7 +112,7 @@ bool LeaderAt(const unsigned char* s, bool z_first, std::int32_t first, std::int
 bool PartyAt(const unsigned char* s, std::int32_t first, std::int32_t second) {
     bool any = false;
     for (unsigned m = 0; m < at::kTrioCount; ++m) {
-        const unsigned char* const r = rv::Bytes(&ObjTrio[m]);
+        const unsigned char* const r = rv::Bytes(&Party_Members[m]);
         auto* const ro = rv::AsConst<records::PartyMember>(r);
         if (r[0] == 0) continue;
         if (Within(FromEdge(static_cast<std::uint32_t>(ro->z), S16(s + 0x3A)), first, FromEdge(static_cast<std::uint32_t>(ro->x), S16(s + 0x36)), second))

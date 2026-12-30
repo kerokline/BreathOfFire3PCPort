@@ -18,7 +18,7 @@ route enters any of the 51 (section 9). Every row is effect code (no
 |---|--:|---|
 | 0x91: a full-screen tint brightened one step a frame over 0x3C frames, then message 0x86 opened; once it closes the chapter's step byte raised; the tint held (chapter 14's `Scena14_Run2` spawns it) | 5 | `Effect_KindHandlers[0x91]` (`0x655594`), `EffectKind91_States` `0x655100` (4) |
 | the screen tint itself (`0x48CA90`), which kind 0x91 tail-jumps to and kinds 0x63 (E3B), 0x75 (E3C) and E4A's / E4C's states call | 1 | calls and tail jumps |
-| 0x94: the tint faded in over 0x5A frames (blend 2) with the first six field sprites and the party members at `ObjTrio +0x89` 7 drawn again over it, held; or, spawned at `+1` 3 (`Scena14_Run6`), a white flash (blend 1) for four frames | 8 | `Effect_KindHandlers[0x94]` (`0x6555A0`), `EffectKind94_States` `0x655110` (5) |
+| 0x94: the tint faded in over 0x5A frames (blend 2) with the first six field sprites and the party members at `Party_Members +0x89` 7 drawn again over it, held; or, spawned at `+1` 3 (`Scena14_Run6`), a white flash (blend 1) for four frames | 8 | `Effect_KindHandlers[0x94]` (`0x6555A0`), `EffectKind94_States` `0x655110` (5) |
 | 0x95: a clock - the word `0x67629A` counted in ticks of 30 frames (40 with its bit 15) while no message, menu, mode 3 / 4 or party byte stops it; at 15 ticks the flag 0x40 set, the chapter's run 7 step 5, released | 4 | `Effect_KindHandlers[0x95]` (`0x6555A4`), `EffectKind95_States` `0x65512C` (3) |
 | 0x96: a semi-transparent magenta quad (0, 0)..(320, 320), its level stepped through an eight-entry table every seventeen frames; never released by its own code | 3 | `Effect_KindHandlers[0x96]` (`0x6555A8`), `EffectKind96_States` `0x655138` (2) |
 | 0x97: a grey ring of 32 triangles grown at the record's point; at the counter `0x903848` = 10 a burst of 32 debris triangles and rising spark rings, transitions 8 and 9, the chapter's step 0x14 (`Scena14_Run7` spawns it) | 15 | `Effect_KindHandlers[0x97]` (`0x6555AC`), `EffectKind97_States` `0x655140` (6) |
@@ -60,7 +60,7 @@ Every name is a hypothesis from what the code does (`symbols.toml` status
 | `0x48CC20` | `EffectKind94_Flash` | colour 0xFF, the tint at blend 1, `+9` = 4, `+1` = 4 |
 | `0x48CC60` | `EffectKind94_FlashOut` | `+9` down, at 0 `Effect_Release`; the tint at blend 1 |
 | `0x48CC90` | `Effect_DrawScreenTintMode` | `0x48CA90` with the page's blend mode the argument's low byte |
-| `0x48CD40` | `EffectKind94_RedrawSprites` | `Sprite_Current` kept; the first six `Sprite_Objects` records made current in turn, `+0x29` = 2, `Sprite_UpdateScreen`; then each party member below `Field_MemberCount` (re-read after each draw) whose `ObjTrio +0x89` is 7 the same; `Sprite_Current` put back |
+| `0x48CD40` | `EffectKind94_RedrawSprites` | `Sprite_Current` kept; the first six `Sprite_Objects` records made current in turn, `+0x29` = 2, `Sprite_UpdateScreen`; then each party member below `Field_MemberCount` (re-read after each draw) whose `Party_Members +0x89` is 7 the same; `Sprite_Current` put back |
 
 ### 1.3 Kind 0x95 (`EffectKind95_Run` `0x48CDD0`)
 
@@ -68,8 +68,8 @@ Every name is a hypothesis from what the code does (`symbols.toml` status
 |---|---|---|
 | `0x48CDD0` | `EffectKind95_Run` | the dispatcher (hidden in `0x48CD40`) |
 | `0x48CDF0` | `EffectKind95_Start` | the clock word `0x67629A` 0, `+1` up |
-| `0x48CE10` | `EffectKind95_Clock` | held while `Field_Request` is 2, `Game_Mode` 4, the byte `0x80310F` (`ObjTrio` record 2's `+0x137` by its address) 2, `Field_Request` 1, `Game_Mode` 3 or `Input_Pressed & Field_MenuButton`; else the high byte's bits 0..6 (frames) up 1, at 0x1E (0x28 with bit 7 set) 0 and the low byte (ticks) up 1; at 15 ticks `+1` up |
-| `0x48CEA0` | `EffectKind95_Finish` | held as the clock but on `0x802E77` (`ObjTrio` record 0's `+0x137`); else `ScriptFlags_Set40`, step `0x8034E5` = 5, `MoveScript_Var7` = 7, a tail jump to `Effect_Release` |
+| `0x48CE10` | `EffectKind95_Clock` | held while `Field_Request` is 2, `Game_Mode` 4, the byte `0x80310F` (`Party_Members` record 2's `+0x137` by its address) 2, `Field_Request` 1, `Game_Mode` 3 or `Input_Pressed & Field_MenuButton`; else the high byte's bits 0..6 (frames) up 1, at 0x1E (0x28 with bit 7 set) 0 and the low byte (ticks) up 1; at 15 ticks `+1` up |
+| `0x48CEA0` | `EffectKind95_Finish` | held as the clock but on `0x802E77` (`Party_Members` record 0's `+0x137`); else `ScriptFlags_Set40`, step `0x8034E5` = 5, `MoveScript_Var7` = 7, a tail jump to `Effect_Release` |
 
 ### 1.4 Kind 0x96 (`EffectKind96_Run` `0x48CF00`)
 
@@ -150,7 +150,7 @@ other address of the band nor its tables (checked 2026-10-03; no operand
 patch inside the band). Where the original indexes past a table ours aborts
 with a `Fatal` naming the function (the round-nine rule; nothing in the fuzz
 reaches it): the seven dispatchers past their tables, `EffectKind96_Pulse`
-past its eight levels, `EffectKind94_RedrawSprites` past `ObjTrio`'s three
+past its eight levels, `EffectKind94_RedrawSprites` past `Party_Members`'s three
 records. The x87 is used as the original uses it (inline `fild` / `fadd` and
 `fld` / `fst` / `fstp`), under the game's own control word.
 
@@ -179,7 +179,7 @@ copied here.
 **The cells** (raw in `effect_4d_callees.h`, not named): kind 0x96's level
 `0x676298` and index `0x676299`, kind 0x95's clock word `0x67629A` (only this
 band's code touches the three - a scan of the image for the addresses as
-operands finds no other); the bytes `0x802E77` / `0x80310F` inside `ObjTrio`;
+operands finds no other); the bytes `0x802E77` / `0x80310F` inside `Party_Members`;
 the debris pool `0x92C040` (32 of 0x2C, after the eight sparks of 0x18 at
 `EffectKind30_Shards`).
 
@@ -196,7 +196,7 @@ debris helpers, the flash and burst draws). `ret_mask` 0xFF on
 mode's standard ones: `0x676298` (4: kind 0x96's level and index, kind 0x95's
 clock). Everything else the band touches is standard: the records,
 `Sprite_Current`, `Sprite_Objects` (record 1's `+0x34` / `+0x38`, `+0x29`),
-`ObjTrio` (`+0x29`, `+0x89`, `+0x137`), `Field_MemberCount`,
+`Party_Members` (`+0x29`, `+0x89`, `+0x137`), `Field_MemberCount`,
 `EffectKind30_Shards` (the sparks and the debris), the chapter bytes, the
 counter `0x903848`, `Field_Request`, `Game_Mode`, `Field_MenuButton`,
 `Input_Pressed`, `Transition_Busy`, `Draw_PassFlags`, `Frame_Counter`,
@@ -234,7 +234,7 @@ the levels `+0xC`, `+0x10`, `+0x32` at the clamps (-1, 0, 0xFF, 0x100,
 0x7FFF, 0x8000, ...); `Field_MemberCount` 0..3 (ours aborts past three);
 kind 0x96's index 0..7 (ours aborts past); the counter `0x903848` at 10 or
 0x28 half the time, `Transition_Busy` 0 half the time; `Field_Request`
-2 half the time for kind 0x91's wait; `ObjTrio +0x89` 7 often; kind 0x95's
+2 half the time for kind 0x91's wait; `Party_Members +0x89` 7 often; kind 0x95's
 holds one at a time (or none a third of the time), its clock's frames at
 0x1D / 0x1E / 0x27 / 0x28 and ticks at 0xE / 0xF, either mode; the sparks'
 `+0` free a third of the time and lives at 1; the debris shades at the
@@ -418,7 +418,7 @@ put in.
 - **Unchecked indexes** (D200): the seven dispatchers do not bound `+1` (every writer
   in the band keeps it in its table; kind 0x94's state 3 is the spawner's);
   kind 0x96's index (kept 0..7 by its own wrap); `Field_MemberCount` into
-  `ObjTrio` (three records). Ours aborts past any.
+  `Party_Members` (three records). Ours aborts past any.
 - **Kind 0x91 writes `Field_Request` 2 itself** (D238) after `Msg_OpenScript`, and
   kind 0x95's two states test different party bytes (`0x80310F`, record 2's
   `+0x137`, in the clock; `0x802E77`, record 0's, in the finish) - as read,

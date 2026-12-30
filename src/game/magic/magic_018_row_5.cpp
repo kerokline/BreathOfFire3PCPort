@@ -43,7 +43,7 @@ unsigned char* TaskSlot(unsigned slot) { return Mem(::bof3::Img(BattleTask_Slots
 // stride 0x14C) at 0..2, else the enemy by index - 3 (0x93B960, stride
 // 0x128), unchecked.
 unsigned char* ActorRecord(unsigned char actor) {
-    if (actor <= 2) return Mem(::bof3::Img(ObjTrio_addr) + actor * at::kPartyStride);
+    if (actor <= 2) return Mem(::bof3::Img(Party_Members_addr) + actor * at::kPartyStride);
     return Mem(::bof3::Img(Battle_Enemies_addr) + static_cast<std::uint32_t>(static_cast<int>(actor) - 3) * at::kEnemyStride);
 }
 

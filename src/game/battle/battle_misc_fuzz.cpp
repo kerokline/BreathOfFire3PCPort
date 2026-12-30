@@ -82,7 +82,7 @@ U Stale(U low_byte) { return Next() % 2 ? (Next() & 0xFFFFFF00u) | (low_byte & 0
 // --- addresses ------------------------------------------------------------------------
 const U kSprite = at::Sprite_CurrentAt();       // 0x937F88
 const U kFieldState = at::Field_StateAt();      // 0x905D98
-const U kParty = at::ObjTrioAt();               // 0x802D40
+const U kParty = at::Party_MembersAt();               // 0x802D40
 const U kObjects = at::Sprite_ObjectsAt();      // 0x7DEE80
 const U kScratch = SharedScratch_addr;   // 0x903850
 constexpr U kPartyBytes = 3 * kPartyStride;

@@ -133,14 +133,14 @@ bool CountDown() {
     return s[9] == 0;
 }
 
-// ObjTrio record `m` (an effect record's +7): a Fatal past the three, where
+// Party_Members record `m` (an effect record's +7): a Fatal past the three, where
 // the original reads the field objects after them.
 unsigned char* Member(const char* who, unsigned m) {
     if (m >= at::kObjTrioCount)
-        bof3::Fatal("%s: +7 is %u, past ObjTrio's three records - the original reads what follows "
+        bof3::Fatal("%s: +7 is %u, past Party_Members's three records - the original reads what follows "
                     "(docs/effect_3a.md section 6)",
                     who, m);
-    return rv::Bytes(&ObjTrio[m]);
+    return rv::Bytes(&Party_Members[m]);
 }
 
 // Kind 0x61's frame record (the variant byte 0x676266): a Fatal past its two,
@@ -209,7 +209,7 @@ extern "C" void __cdecl EffectKind61_Run(void) {
 }
 
 // original 0x4805B0 (state 0): a free record (Effect_FindFree; none: +1 up and
-// nothing else); the frame byte 0x676266 = ObjTrio record +7's +0x148 not 0;
+// nothing else); the frame byte 0x676266 = Party_Members record +7's +0x148 not 0;
 // VRAM (0x340, 0x100, 0x80, 0x100) cleared (Gfx_ClearRect); the member's first
 // 0x80 bytes copied into the record - in use, state 2, sub-state 0, kind 0x3A,
 // its point the member's again, its screen position (+0x2E, +0x30) the frame's
@@ -264,7 +264,7 @@ extern "C" void __cdecl EffectKind61_Store(void) {
 }
 
 // original 0x4807A0 (state 2): EffectGte_LoadMapCamera; the member's point
-// (ObjTrio record +7, +0x34) projected (o); the count 0x676264 = 0; for each
+// (Party_Members record +7, +0x34) projected (o); the count 0x676264 = 0; for each
 // row below the frame's h and column below its w (s16; the row and column
 // bytes) a read-back pixel that is not 0 becomes a particle at 0x92DF80 + 0x14 n:
 // its colour +2, its screen point (o.x - x + column, o.y - y + row) at +4 / +8
@@ -493,12 +493,12 @@ extern "C" void __cdecl EffectKind64_Run(void) {
 
 // original 0x480D60 (state 0; also state 0 of the table 0x655320 that group
 // E4F's dispatcher 0x493550 indexes): the glow's point +0x64 / +0x68 / +0x6C the
-// leader's (ObjTrio +0x34..), its height 0x80 up; the size +0x2E = 0; +9 = 8;
+// leader's (Party_Members +0x34..), its height 0x80 up; the size +0x2E = 0; +9 = 8;
 // +1 up.
 extern "C" void __cdecl EffectKind64_Start(void) {
-    rv::Store<std::uint32_t>(rv::As<records::EffectObject>(S())->angle[0], static_cast<std::uint32_t>(ObjTrio[0].x));
-    rv::Store<std::uint32_t>(rv::As<records::EffectObject>(S())->angle[1], static_cast<std::uint32_t>(ObjTrio[0].z));
-    rv::Store<std::uint32_t>(rv::As<records::EffectObject>(S())->angle[2], static_cast<std::uint32_t>(ObjTrio[0].height) + 0x800000u);
+    rv::Store<std::uint32_t>(rv::As<records::EffectObject>(S())->angle[0], static_cast<std::uint32_t>(Party_Members[0].x));
+    rv::Store<std::uint32_t>(rv::As<records::EffectObject>(S())->angle[1], static_cast<std::uint32_t>(Party_Members[0].z));
+    rv::Store<std::uint32_t>(rv::As<records::EffectObject>(S())->angle[2], static_cast<std::uint32_t>(Party_Members[0].height) + 0x800000u);
     rv::Store<std::uint32_t>(rv::As<records::EffectWork>(S())->work_2e, 0);
     S()[9] = 8;
     NextState();

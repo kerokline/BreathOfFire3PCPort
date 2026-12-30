@@ -343,8 +343,8 @@ void Seed48(unsigned k) {
     case k48Choice: SeedAnswer(); break;
     case k48ToggleD: case k48Bump: {
         // the leader's index inside Character_IndexById, its byte 1 half the time
-        if (ah::Often()) B(ObjTrio_addr + 0x89) = static_cast<unsigned char>(ah::Next() % 24);
-        if (ah::Half()) B(Character_IndexById_addr + B(ObjTrio_addr + 0x89) % 24) = static_cast<unsigned char>(AH_PICK(1, 1, 0, 2, 0x81));
+        if (ah::Often()) B(Party_Members_addr + 0x89) = static_cast<unsigned char>(ah::Next() % 24);
+        if (ah::Half()) B(Character_IndexById_addr + B(Party_Members_addr + 0x89) % 24) = static_cast<unsigned char>(AH_PICK(1, 1, 0, 2, 0x81));
         SeedCount();
         break;
     }
@@ -422,7 +422,7 @@ void SeedSwitch(std::uint32_t table, unsigned stride, unsigned count, unsigned c
     g_switch = ah::Mem(table + (ah::Next() % count) * stride);
     g_switch_off = ah::Half() ? 1 + ah::Next() % 3 : 0;
     const auto pose = static_cast<unsigned char>(g_switch[2] & pose_mask);
-    B(ObjTrio_addr + 0x8) = g_switch_off == 3 ? static_cast<unsigned char>(pose + (ah::Half() ? 1 : 0x10)) : pose;
+    B(Party_Members_addr + 0x8) = g_switch_off == 3 ? static_cast<unsigned char>(pose + (ah::Half() ? 1 : 0x10)) : pose;
 }
 void CellArgs(std::uint32_t* a) {
     if (!g_switch) return;
@@ -467,8 +467,8 @@ void Seed49(unsigned k) {
         for (unsigned m = 0; m < 3; ++m)
             if (ah::Often()) B(Cond_Flags_addr + 0xd2 + m) = static_cast<unsigned char>(ah::Next() % 8);
         break;
-    case k49Spawn6C: if (ah::Half()) B(ObjTrio_addr + 0x89) = static_cast<unsigned char>(AH_PICK(5, 5, 4, 6, 0x85)); break;
-    case k49Run5: case k49Run6: if (ah::Half()) B(ObjTrio_addr + 0x89) = static_cast<unsigned char>(AH_PICK(6, 6, 5, 7, 0x86)); break;
+    case k49Spawn6C: if (ah::Half()) B(Party_Members_addr + 0x89) = static_cast<unsigned char>(AH_PICK(5, 5, 4, 6, 0x85)); break;
+    case k49Run5: case k49Run6: if (ah::Half()) B(Party_Members_addr + 0x89) = static_cast<unsigned char>(AH_PICK(6, 6, 5, 7, 0x86)); break;
     default: break;
     }
 }

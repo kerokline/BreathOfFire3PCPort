@@ -33,7 +33,7 @@ points, all of them the game's own:
 | HP +0x18, AP +0x1A, +0x1C, status +0x10 (kept to bits `0x60A0`) | `Battle_WriteBackMember` `0x446A80`, ×3 from `Battle_WriteBackParty` `0x431770` | exit step 4.0, on every way out that returns to the field |
 | A fallen member: HP 1, +0x1C 1, +0x1E up to 5, status `0x4000` and +0xB bit 2 cleared, `Char_RecalcStats` | `BattleEnd_Finish` `0x4317F0` | exit step 4.2 |
 
-A record is found through the member's ObjTrio record: `+0x148` (the record
+A record is found through the member's Party_Members record: `+0x148` (the record
 index `Field_PartyLoad` stored) for the write-back and the fallen, `+0x89`
 through `CharId_ToRosterIndex` `0x4469D0` for the EXP. **A reserve member's
 record is not touched by a battle, EXP included.** In the original a member
@@ -73,7 +73,7 @@ does not need a write-back of its own (see "What the round doc must change").
   `0x44E720` (the target's `+0x1E`, `src/game/effect/effect.cpp:1943`,
   `:2073`), and `BattleResult_AddExp`. The pointer-held writes
   (`Battle_WriteBackMember`, `BattleEnd_Finish`) were read in the source.
-- The dragon takeover copies into the ObjTrio records and `0x939AE0`, never
+- The dragon takeover copies into the Party_Members records and `0x939AE0`, never
   into `CharacterRecords` (IDEAS I56; `BattleFx_RestoreParty`,
   `src/game/battle/battle_fx.cpp:1193+`).
 
@@ -177,13 +177,13 @@ and in the second list with `Field_MemberCount` = 1 before step 3.
 
 **The game already does exactly this once.** Chapter 6's `SortParty`
 (`Scena06_Run08` step 0, `src/game/scenario/scena_06_3.cpp:324-344`) sorts
-the three ObjTrio records, copies the second list to `0x939A10` and its count
+the three Party_Members records, copies the second list to `0x939A10` and its count
 to `0x939A02`, sets the second list to `(0, 0xFF, 0xFF)` and
 `Field_MemberCount` to 1, and leaves the first list as it was. The event
 battle then has one member, and `Boss25_Exit` puts the list and the count of
 3 back at exit step 4.1 (`boss_25.cpp:213-219`). `GameMode5_Leave`'s
 `Field_PartyLoad(0)` then reloads the three walkers from the first list. This
-is the round's combat team, built by Capcom, with no ObjTrio backup at all.
+is the round's combat team, built by Capcom, with no Party_Members backup at all.
 
 **Answer, part 2: the writers of `0x904AB0`.** Three, by `pe_xref.py
 0x904AB0` (102 references, three of them stores):
@@ -212,16 +212,16 @@ What exists:
   (`src/game/effect/effect_kind_9d.cpp:401`). Grep of `char_id ==/!=` and
   `[0x89] ==/!=` over `src/game/battle`, `boss`, `magic`, `effect`.
 - **`Boss_SetByLeaderId` `0x43B130`** (`src/game/boss/boss_nina.cpp:879-887`):
-  set-ups 18..20's hooks pick `0x92BF18` by ObjTrio record 0's id (0, 1, 5, 6;
+  set-ups 18..20's hooks pick `0x92BF18` by Party_Members record 0's id (0, 1, 5, 6;
   any other id leaves the byte as it was). `Party_PlacesByList` later passes
   that byte to `Party_DropIn` when `0x904AE5` bit 7 is set
   (`field_6.cpp:1532-1535`). With a champion of another id, the byte keeps an
   older value. For the boss sweep.
-- **`Boss25_End`** writes saved HP and AP into ObjTrio record 0
+- **`Boss25_End`** writes saved HP and AP into Party_Members record 0
   (`boss_25.cpp:200-207`): the fight's one member, whoever it is.
 - **The field's placement after a battle and in scenes**, which is not
   battle code: `Party_DropIn` `0x531F90` kind 0 needs exactly N members and
-  each wanted id in an ObjTrio record, else it returns 1 and sets nothing up
+  each wanted id in an Party_Members record, else it returns 1 and sets nothing up
   (`field_6.cpp:1066-1116`; `docs/area-entry.md` 1). That is M8's problem.
 
 ## M5. A quicksave taken mid-battle
@@ -229,7 +229,7 @@ What exists:
 **Answer.** The snapshot copies Capcom's `.data` and `.bss` and the draw pool:
 `0x5DA000` to `0x987000` in the exe host, `0x5DA000` to `0x93E000` (the page
 after `.bss`'s end `0x93D6EC`) plus the pool in the hosted build. Our DLL's
-own globals are outside it. `CharacterRecords`, both lists, the ObjTrio
+own globals are outside it. `CharacterRecords`, both lists, the Party_Members
 records, `0x904AB0`, `0x90412C` and `0x939A10` are inside it, so the game's
 half of a mid-battle state comes back by itself. CB's saved map team does
 not.
@@ -469,7 +469,7 @@ Of the party that is: the **eight whole character records** (`+0x90`, 8 x
 0xA4), **both lists** (`+0x682`, `+0x685`), the formation `+0x680` and its
 unlocked cells `+0x681`, the party set `+0x74C`, and a summary at `+0xCA0`
 built from the first list (the leader's name, three portraits). It does
-**not** hold the ObjTrio records (`0x802D40` is outside the block; only the
+**not** hold the Party_Members records (`0x802D40` is outside the block; only the
 leader's position and facing are copied in), `Field_MemberCount`, or any
 reserve list.
 
@@ -491,7 +491,7 @@ block already. The quicksave's save half (`Save_QuickWrite` and the snapshot)
 goes through the same function.
 
 **Evidence.** `Save_BuildBlock` (`src/game/shop/field_save.cpp:932-974`):
-the leader's fields `0x903A07..0x903A0C` from ObjTrio record 0, the summary's
+the leader's fields `0x903A07..0x903A0C` from Party_Members record 0, the summary's
 three ids from `0x904062..` at `0x904685..` (`:956`), the copy and sum of
 `rest_2c::at::kBlockBytes` into the staging buffer, the checksum
 (`:965-972`). Block offsets: `docs/save-editor-spec.md` section 7 and
@@ -505,7 +505,7 @@ something else"). The load: `LoadMenu_Read` and `LoadMenu_Apply`
 |---|---|---|
 | M2 | CB "the champion's results to `CharacterRecords`" (section 4) | **Corrected:** the game writes them itself (EXP, levels, HP / AP / status, the fallen) because the champion is the battle's member with its own `+0x148`. CB writes nothing back. Section 6 open 1: the original gives non-members no EXP. |
 | M3 | Section 0 and CB: restore "after the battle has fully ended, after the game's own reverts", once per way out | **Confirmed, and it is one point:** `GameMode5_Place` `0x496130` on entry, for every path that returns. The loss without continuation never returns (boot restart): disarm there or at `GameMode_Start`. Needs a decision for CB: `Boss25_Exit` restores its own party at step 4.1, before that point. |
-| M4 | Section 0: build the champion "in `GameMode5_Script` before it reads `Party_Count(1)`", "the map team's records and both lists go to a buffer" | **Corrected:** the records are built in step 3 (`GameMode5_Load`, `Field_PartyLoad(1)` from the second list); the battle graphics load in step 1. Set the second list to the champion and `Field_MemberCount` to 1 before step 3, the party set before step 1. No ObjTrio backup is needed: step 7's `Field_PartyLoad(0)` rebuilds the walkers from the records. Chapter 6's `SortParty` + `Boss25_Exit` is Capcom's own version of this. Event battles enter the same way (confirmed). |
+| M4 | Section 0: build the champion "in `GameMode5_Script` before it reads `Party_Count(1)`", "the map team's records and both lists go to a buffer" | **Corrected:** the records are built in step 3 (`GameMode5_Load`, `Field_PartyLoad(1)` from the second list); the battle graphics load in step 1. Set the second list to the champion and `Field_MemberCount` to 1 before step 3, the party set before step 1. No Party_Members backup is needed: step 7's `Field_PartyLoad(0)` rebuilds the walkers from the records. Chapter 6's `SortParty` + `Boss25_Exit` is Capcom's own version of this. Event battles enter the same way (confirmed). |
 | M4 | CB "lists and count to one member" | **Refine:** leave the first list alone (as `SortParty` does) and set the formation `0x904060` to 0 while one member fights, as `Party_Remove` does when a party drops to one (`field_6.cpp:2254-2258`), putting it back after. |
 | M5 | CB "M5 says where [the buffer] lives" | **Decided:** a snapshot participant (the `BEHAVIOURS` pattern), not bytes in the image. |
 | M6 | Section 3: "the champion is in a party list or the reserve" | **Corrected:** the test is `CharacterRecords[R] +0xB` bit 0 for the champion's record R; the reserve is a screen's working copy built from that bit. The champion is a record, not an id (records 0 and 1 have several ids). **Open:** which id record 0 / 1 hold in chapters 8+ (see M6). **Needs a decision:** record 7 is reused (whelp, chapter 6 guest, battle extra guest). |

@@ -8,7 +8,7 @@
 // dispatcher by the state (+2) and, for set 2's member 2, one by the step (+3).
 //
 // Every function here is a void(void) state handler run on Sprite_Current
-// (a party member's ObjTrio record, or the leader's), but four cdecl helpers:
+// (a party member's Party_Members record, or the leader's), but four cdecl helpers:
 // the three per-set copies of the cell pickup and set 2's cell strike, which
 // take a map cell (x, z) and answer in al (their callers test al). Sets 0, 1
 // and 2 repeat the same code: the three Member0Begin, Member0Resolve and

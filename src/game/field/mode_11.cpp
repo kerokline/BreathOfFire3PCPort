@@ -61,7 +61,7 @@ std::uint16_t WFieldE2(U a) { return move_script::Word(move_script::At(a)); }
 U Key(const void* p) { return Low32(p); }
 
 // The record views (game/record_views.h): the leader helpers run on the leader,
-// an ObjTrio record, and Field_State is one.
+// an Party_Members record, and Field_State is one.
 U LongAt(const unsigned char* p) { return static_cast<U>(move_script::Long(p)); }
 
 int S16FieldE2(unsigned v) { return static_cast<short>(v); }
@@ -155,7 +155,7 @@ constexpr auto& gFieldEvent = field_event::g;
 
 std::uint32_t Address(const volatile void* p) { return Low32(p); }
 
-unsigned char* Member(unsigned i) { return rv::Bytes(&ObjTrio[i]); }
+unsigned char* Member(unsigned i) { return rv::Bytes(&Party_Members[i]); }
 
 using move_script::At;
 
@@ -376,7 +376,7 @@ extern "C" void __cdecl PartySet_Select(unsigned set_arg, unsigned mode_arg) {
 }
 
 // original 0x536B60 (PSX 0x80167CBC): Field_InputHeld = the word Input_Held, Sprite_Current =
-// the object 0x905DA0, Field_State = ObjTrio's first record, then a jump
+// the object 0x905DA0, Field_State = Party_Members's first record, then a jump
 // through Mode11_ObjectStates 0x660C2C by its state +1 (4 entries,
 // unchecked: past them ours aborts where the original jumps into data).
 // Called by mode 11's step GameMode11_Frame 0x496790. PSX twin 0x80167CBC (call, a
@@ -385,7 +385,7 @@ extern "C" void __cdecl Mode11_ObjectFrame(void) {
     const std::uint16_t held = Input_Held;
     const U state = BFieldE2(::bof3::Img(at::kObject) + 1);
     Sprite_Current = move_script::At(::bof3::Img(FieldEvent_Object905DA0_addr));
-    Field_State = rv::Bytes(ObjTrio);
+    Field_State = rv::Bytes(Party_Members);
     Field_InputHeld = held;
     CodeFn(Handler, CodeAtFieldE2(::bof3::Img(Mode11_ObjectStates_addr), state, "Mode11_ObjectFrame"))();
 }
@@ -396,11 +396,11 @@ extern "C" void __cdecl Mode11_ObjectFrame(void) {
 // Sprite_Current read again.
 extern "C" void __cdecl Mode11_ObjectStart(void) {
     Sprite_Current[5] = 0;
-    Sprite_Current[0xB] = rv::Bytes(ObjTrio)[0x138];
+    Sprite_Current[0xB] = rv::Bytes(Party_Members)[0x138];
     Field_State[0x128] = 3;
-    rv::Store<U>(rv::Current<records::SpriteHead>()->x, static_cast<U>(ObjTrio[0].x));
-    rv::Store<U>(rv::Current<records::SpriteHead>()->z, static_cast<U>(ObjTrio[0].z));
-    rv::Store<U>(rv::Current<records::SpriteHead>()->height, static_cast<U>(ObjTrio[0].height));
+    rv::Store<U>(rv::Current<records::SpriteHead>()->x, static_cast<U>(Party_Members[0].x));
+    rv::Store<U>(rv::Current<records::SpriteHead>()->z, static_cast<U>(Party_Members[0].z));
+    rv::Store<U>(rv::Current<records::SpriteHead>()->height, static_cast<U>(Party_Members[0].height));
     Sprite_Current[1] = static_cast<unsigned char>(Sprite_Current[1] + 1);
 }
 
@@ -461,9 +461,9 @@ extern "C" void __cdecl Mode11_ObjectControl(void) {
     }
     unsigned char* const s = Sprite_Current;
     const U dir = s[8];
-    bool near = AbsDiff(static_cast<U>(ObjTrio[0].x) - LFieldE2(::bof3::Img(at::kDirectionSteps) + dir * 8u), LongAt(s + 0x34)) <= 0x60000;
+    bool near = AbsDiff(static_cast<U>(Party_Members[0].x) - LFieldE2(::bof3::Img(at::kDirectionSteps) + dir * 8u), LongAt(s + 0x34)) <= 0x60000;
     if (near)
-        near = AbsDiff(static_cast<U>(ObjTrio[0].z) - LFieldE2(::bof3::Img(at::kDirectionSteps) + 4u + dir * 8u), LongAt(s + 0x38)) <= 0x60000 && Field_Request != 5;
+        near = AbsDiff(static_cast<U>(Party_Members[0].z) - LFieldE2(::bof3::Img(at::kDirectionSteps) + 4u + dir * 8u), LongAt(s + 0x38)) <= 0x60000 && Field_Request != 5;
     if (!near) {
         ObjectStill(s, true);
         Sprite_Current[1] = 1;

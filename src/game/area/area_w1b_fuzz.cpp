@@ -148,8 +148,8 @@ unsigned TimerWord() {
 void Seed42(unsigned k) {
     SeedActiveMember();
     // the leader's effect-state index inside the table, its entry 1 most of the time
-    if (ah::Often()) Mem(ObjTrio_addr + 0x89)[0] = static_cast<unsigned char>(ah::Next() % 24);
-    if (ah::Often()) Mem(Character_IndexById_addr + Mem(ObjTrio_addr + 0x89)[0] % 24)[0] = static_cast<unsigned char>(ah::Often() ? 1 : AH_PICK(0, 2, 0x81));
+    if (ah::Often()) Mem(Party_Members_addr + 0x89)[0] = static_cast<unsigned char>(ah::Next() % 24);
+    if (ah::Often()) Mem(Character_IndexById_addr + Mem(Party_Members_addr + 0x89)[0] % 24)[0] = static_cast<unsigned char>(ah::Often() ? 1 : AH_PICK(0, 2, 0x81));
     Mem(Area42_Rank_addr)[0] = static_cast<unsigned char>(ah::Often() ? ah::Next() % 3 : ah::Next());
     SetWord(Mem(::bof3::Img(at::kTailTimer.v)), TimerWord());
     Mem(AreaW0c_TailSub_addr)[0] = static_cast<unsigned char>(ah::Often() ? AH_PICK(0, 1, 2, 0x3C, 0xFF) : ah::Next());
@@ -314,7 +314,7 @@ void Seed44(unsigned k) {
     case k44Switch: {
         g_switch44 = ah::Next() % 4;
         const unsigned char* const r = Mem(Area44_Switches_addr + g_switch44 * 5);
-        Mem(ObjTrio_addr + 0x8)[0] = static_cast<unsigned char>(ah::Often() ? r[2] & 0xF : ah::Next());
+        Mem(Party_Members_addr + 0x8)[0] = static_cast<unsigned char>(ah::Often() ? r[2] & 0xF : ah::Next());
         break;
     }
     case k44TailA:
@@ -562,8 +562,8 @@ unsigned char* Obj() { return Sprite_Current; }
 // The leader's cell words as bytes, and one Area45_Cells record planted with
 // them (the search has no bound), a sentinel in the last record.
 void PlantCell(bool random_place) {
-    unsigned char* const cx = Mem(ObjTrio_addr + 0x36);
-    unsigned char* const cz = Mem(ObjTrio_addr + 0x3a);
+    unsigned char* const cx = Mem(Party_Members_addr + 0x36);
+    unsigned char* const cz = Mem(Party_Members_addr + 0x3a);
     cx[1] = 0;
     cz[1] = 0;
     const U n = (at::kA45CellsEnd.v - Area45_Cells_addr) / 4;
@@ -594,7 +594,7 @@ void Disturb45(U h) {
     case 7: SetWord(Mem(AreaEntry_PendingArea_addr), v); break;
     case 8: Mem(::bof3::Img(at::kLeaderCellX.v) + (v & 1) * 2)[0] = static_cast<unsigned char>(v); break;
     case 9: Mem(AreaW0b_PartySet_addr)[0] = static_cast<unsigned char>(v & 1 ? 0xC : v); break;
-    case 10: case 11: Mem(v & 1 ? (ObjTrio_addr + 0x36) : (ObjTrio_addr + 0x3a))[0] = static_cast<unsigned char>(h >> 24); break; // the settle re-plants its record
+    case 10: case 11: Mem(v & 1 ? (Party_Members_addr + 0x36) : (Party_Members_addr + 0x3a))[0] = static_cast<unsigned char>(h >> 24); break; // the settle re-plants its record
     default: break;
     }
 }
@@ -630,7 +630,7 @@ void Seed45(unsigned k) {
         if (ah::Often()) SetWord(Mem(Area45_PlaceMessages_addr + (ah::Next() % 11) * 0x20), Word(Mem(AreaEntry_PendingArea_addr)));
         // the found cell's id one of the three sets', or none
         unsigned char* cell = Mem(Area45_Cells_addr);
-        while (!(cell[0] == Mem(ObjTrio_addr + 0x36)[0] && cell[1] == Mem(ObjTrio_addr + 0x3a)[0])) cell += 4;
+        while (!(cell[0] == Mem(Party_Members_addr + 0x36)[0] && cell[1] == Mem(Party_Members_addr + 0x3a)[0])) cell += 4;
         if (ah::Often()) cell[3] = Mem(Area45_NameSets_addr + (ah::Next() % 3) * 5)[0];
         // items held or not, now and then a list ended early
         for (unsigned i = 0; i < 0x74; ++i)
@@ -640,7 +640,7 @@ void Seed45(unsigned k) {
     }
     case kPlateRun:
         if (ah::Half()) Field_ScriptFlags2 = static_cast<unsigned short>(Field_ScriptFlags2 ^ 0x1000);
-        if (ah::Half()) Mem(ObjTrio_addr + 0x9)[0] = static_cast<unsigned char>(AH_PICK(0, 1, 0xFF, 0x80));
+        if (ah::Half()) Mem(Party_Members_addr + 0x9)[0] = static_cast<unsigned char>(AH_PICK(0, 1, 0xFF, 0x80));
         break;
     case kPlateShow:
         o[0xB] = static_cast<unsigned char>(ah::Often() ? AH_PICK(1, 1, 1, 2, 3, 4, 0, 5) : ah::Next());

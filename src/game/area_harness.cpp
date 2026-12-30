@@ -520,7 +520,7 @@ unsigned char* SpriteRecord(unsigned k) { return g_records[k & 1]; }
 unsigned char* EnemyOf(unsigned char target) {
     return Mem(Battle_Enemies_addr + static_cast<std::uint32_t>((static_cast<int>(target) - 3) * static_cast<int>(at::kEnemyStride)));
 }
-unsigned char* PartyOf(unsigned char member) { return Mem(ObjTrio_addr + (member % at::kPartyCount) * at::kPartyStride); }
+unsigned char* PartyOf(unsigned char member) { return Mem(Party_Members_addr + (member % at::kPartyCount) * at::kPartyStride); }
 const unsigned char* Descriptor(unsigned area) {
     return Wide(const unsigned char*,
         static_cast<std::uint32_t>(move_script::Long(Mem(Area_Descriptors_addr + 4 * area))));
@@ -603,7 +603,7 @@ void Run(const Group& group) {
         {0x7DEE40, 0x40},                                   // the message word 0x7DEE48 and the message box's cells
         {Sprite_Objects_addr, at::kObjectCount * at::kObjectStride}, // Sprite_Objects
         {Sprite_ObjectsExtra_addr, 4 * at::kObjectStride},  // Sprite_ObjectsExtra
-        {ObjTrio_addr, at::kPartyCount * at::kPartyStride}, // ObjTrio: the leader and the party
+        {Party_Members_addr, at::kPartyCount * at::kPartyStride}, // Party_Members: the leader and the party
         {0x8034E0, 0x14},                                   // Cond_ByteFA .. MoveScript_Var7 ..
         {0x903840, 0x40},                                   // Camera_Distance, the pending cells, the scratch words
         {0x9039A0, 0x58},                                   // Field_ScriptFlags .. 0x9039F7 (the mode bytes)

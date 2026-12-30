@@ -19,7 +19,7 @@ namespace battle_sprites {
 // The addresses the group reads or writes that symbols.toml does not name
 // (docs/battle_sprites.md, section 2).
 namespace at {
-// kParty: now ObjTrio (symbols.toml). ObjTrio: three 0x14C-byte party records, actor 0..2
+// kParty: now Party_Members (symbols.toml). Party_Members: three 0x14C-byte party records, actor 0..2
 constexpr std::uint32_t kPartyStride = 0x14C;
 // kEnemies: now Battle_Enemies (symbols.toml). eight 0x128-byte enemy records, actor 3..10 (index actor - 3)
 constexpr std::uint32_t kEnemyStride = 0x128;

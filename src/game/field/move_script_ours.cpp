@@ -22,7 +22,7 @@ using namespace move_script;
 const CalleesMoveScript kOriginalsMoveScript = {
     MoveScript_ObjectKind, MoveCmd_Move, MoveCmd_MoveKind2,
     MoveScript_Group6, MoveScript_Group8, MoveScript_Group9, MoveScript_GroupC, MoveScript_GroupD, MoveScript_GroupE,
-    MoveScript_GroupB, MoveScript_FindLabel, MoveScript_Variable, ObjTrio_ClearBit40, ObjTrio_SetBit40,
+    MoveScript_GroupB, MoveScript_FindLabel, MoveScript_Variable, Party_Members_ClearBit40, Party_Members_SetBit40,
     AreaMap_Elevation, Sprite_SetAnimation, Sprite_SetAnimationAt, ScriptFlags_Clear40, ScriptFlags_Set40,
     MoveCmd_OpF9, Sprite_ScriptTickOnce, Sprite_ScriptPeek, Sound_PlayEffect, MoveCmd_OpF7,
     MoveCmd_Attach, MoveCmd_TestFB, MoveCmd_TestFC,

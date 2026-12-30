@@ -52,17 +52,17 @@ bool LeaderCommand78() {
 
 // Phase 3: the leader's HP 0 clears its +0x134 bit 1.
 void EventLeaderDown() {
-    if (ObjTrio[0].hp == 0) rv::Bytes(ObjTrio)[0x134] &= 0xFD;
+    if (Party_Members[0].hp == 0) rv::Bytes(Party_Members)[0x134] &= 0xFD;
 }
 
 // Phase 5: with 0x904AAD bit 0, the leader's command is kind 4, id 0x78, at
 // target 0x40, and the battle's command kind and target the same.
 void EventLeaderCommand() {
     if (!(BossSe_Script & 1)) return;
-    SetWord(At(::bof3::Img(ObjTrio_addr) + 0x126), 0x78);
-    rv::Bytes(ObjTrio)[0x125] = 4;
+    SetWord(At(::bof3::Img(Party_Members_addr) + 0x126), 0x78);
+    rv::Bytes(Party_Members)[0x125] = 4;
     B(::bof3::Img(at::kCommandKind.v)) = 4;
-    rv::Bytes(ObjTrio)[0x124] = 0x40;
+    rv::Bytes(Party_Members)[0x124] = 0x40;
     B(::bof3::Img(at::kTarget.v)) = 0x40;
 }
 
@@ -86,12 +86,12 @@ extern "C" unsigned char __cdecl Boss07_Event(unsigned code) {
     case 1:
         if (LeaderCommand78()) {
             Battle_EndFlags |= 4;
-            rv::Bytes(ObjTrio)[0x134] &= 0xFD;
+            rv::Bytes(Party_Members)[0x134] &= 0xFD;
             char* const text = reinterpret_cast<char*>(At(::bof3::Img(at::kBannerText.v)));
             BH_CALL(Str_CopyN)(text, reinterpret_cast<const char*>(At(::bof3::Img(at::kBannerSource.v))), 0x10);
             BH_CALL(BattleBanner_Add)(1, 1, 0, 0x1E, text);
             WindowRecords[4].state = 1;
-            Sprite_Current = At(::bof3::Img(ObjTrio_addr));
+            Sprite_Current = At(::bof3::Img(Party_Members_addr));
             BH_CALL(Sprite_SetAnimation)(0x2C);
             B(::bof3::Img(at::kPhase.v)) = 4;
             BossSb_Countdown = 0x3C;
@@ -107,7 +107,7 @@ extern "C" unsigned char __cdecl Boss07_Event(unsigned code) {
         break;
     case 3: EventLeaderDown(); break;
     case 5: EventLeaderCommand(); break;
-    case 6: rv::Bytes(ObjTrio)[0x134] |= 2; break;
+    case 6: rv::Bytes(Party_Members)[0x134] |= 2; break;
     default: break;   // 4, and anything past 6
     }
     return 0;

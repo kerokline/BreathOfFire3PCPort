@@ -159,12 +159,12 @@ extern "C" void __cdecl EffectKindAD_Run(void) {
     DispatchEffect4f("EffectKindAD_Run", AddressOf(EffectKindAD_States), EffectKindAD_States_count);
 }
 
-// original 0x492680 (state 0): +0x34 / +0x38 the third member's x / z (ObjTrio
+// original 0x492680 (state 0): +0x34 / +0x38 the third member's x / z (Party_Members
 // record 2), +0x3C the ground there (AreaMap_Elevation's s16 << 16); the copy
 // +0xC..+0x14; +0x5D 0, +0x5E 0x80, +9 0x20, +1 up.
 extern "C" void __cdecl EffectKindAD_Start(void) {
-    rv::Store<std::uint32_t>(rv::As<records::EffectObject>(S())->x, static_cast<std::uint32_t>(ObjTrio[2].x));
-    rv::Store<std::uint32_t>(rv::As<records::EffectObject>(S())->z, static_cast<std::uint32_t>(ObjTrio[2].z));
+    rv::Store<std::uint32_t>(rv::As<records::EffectObject>(S())->x, static_cast<std::uint32_t>(Party_Members[2].x));
+    rv::Store<std::uint32_t>(rv::As<records::EffectObject>(S())->z, static_cast<std::uint32_t>(Party_Members[2].z));
     const std::int32_t h = SH_CALL(AreaMap_Elevation)(rv::As<records::EffectObject>(S())->x, rv::As<records::EffectObject>(S())->z);
     unsigned char* const s = S();
     rv::As<records::EffectObject>(s)->height = static_cast<U>(static_cast<std::int16_t>(h)) << 16;

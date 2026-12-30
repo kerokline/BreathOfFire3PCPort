@@ -138,10 +138,10 @@ U DirStepZ(unsigned d) { return ULong(move_script::At(AddressOf(Field_DirectionS
 // order of each subtraction (the absolute values agree) and in `farthest`.
 unsigned char LeaderDirection(unsigned char* object, unsigned char farthest) {
     records::SpriteHead* const s = rv::Current<records::SpriteHead>();   // held for both tests and +8
-    const std::int32_t dx = Abs32(static_cast<std::uint32_t>(ObjTrio[0].x) - static_cast<U>(s->x)) >> 16;
+    const std::int32_t dx = Abs32(static_cast<std::uint32_t>(Party_Members[0].x) - static_cast<U>(s->x)) >> 16;
     const unsigned char direction = s->direction;
     if (static_cast<int>(SWord(object + 0x98)) > dx) {
-        const std::int32_t dz = Abs32(static_cast<std::uint32_t>(ObjTrio[0].z) - static_cast<U>(s->z)) >> 16;
+        const std::int32_t dz = Abs32(static_cast<std::uint32_t>(Party_Members[0].z) - static_cast<U>(s->z)) >> 16;
         if (static_cast<int>(SWord(object + 0x9A)) > dz) {
             const unsigned char best = SH_CALL(Field_ObjectBestDirection)(object, farthest);
             if (best == 0xFF) {
@@ -662,8 +662,8 @@ unsigned char MembersHeld() { return static_cast<unsigned char>(Field_ScriptFlag
 extern "C" void __cdecl Field_MembersFrame(void) {
     field_frame::g.pending();
     if (!(MembersHeld() & 1)) {
-        Field_State = rv::Bytes(ObjTrio);
-        Sprite_Current = rv::Bytes(ObjTrio);
+        Field_State = rv::Bytes(Party_Members);
+        Sprite_Current = rv::Bytes(Party_Members);
         const bof3::task_yield::FrameAt frame(bof3::task_yield::kFrameMembersLeader);
         field_frame::g.leader();
     }
@@ -673,14 +673,14 @@ extern "C" void __cdecl Field_MembersFrame(void) {
 void bof3::task_yield::MembersFrameAfterLeader(const unsigned char*) {
     if (Field_MemberCount <= 1) return;
     if (!(MembersHeld() & 2)) {
-        Field_State = rv::Bytes(&ObjTrio[1]);
-        Sprite_Current = rv::Bytes(&ObjTrio[1]);
+        Field_State = rv::Bytes(&Party_Members[1]);
+        Sprite_Current = rv::Bytes(&Party_Members[1]);
         field_frame::g.member();
     }
     if (Field_MemberCount != 3) return;
     if (!(MembersHeld() & 4)) {
-        Field_State = rv::Bytes(&ObjTrio[2]);
-        Sprite_Current = rv::Bytes(&ObjTrio[2]);
+        Field_State = rv::Bytes(&Party_Members[2]);
+        Sprite_Current = rv::Bytes(&Party_Members[2]);
         field_frame::g.member();   // a tail jmp in the original
     }
 }
@@ -730,8 +730,8 @@ extern "C" void __cdecl Sprite_UpdateObjectScreens(void) {
 // nothing after it; everything after a callee reads Sprite_Current and the
 // context byte afresh, since the callee may move or change them; the tick
 // count is max(+0x84 - 2, 0) + 1, +0x84 read once before the ticks; after the
-// turn target, the face-ObjTrio branch stores (ObjTrio[8] ^ 4) & 7 - the
-// original also compares the sprite's direction with ObjTrio's there and
+// turn target, the face-Party_Members branch stores (Party_Members[8] ^ 4) & 7 - the
+// original also compares the sprite's direction with Party_Members's there and
 // branches on (differ ^ 4), which is never 0: a dead test with no effect,
 // not reproduced.
 //
@@ -781,8 +781,8 @@ void ObjectsFrom(unsigned n, unsigned char* object) {
                     object[0x85] = static_cast<unsigned char>(sprite->direction & 7);
                     if (sprite->flags2 & 2) {
                         field_frame::g.face(static_cast<unsigned char>(sprite->direction & 7));
-                    } else {   // turn to face ObjTrio's first member
-                        sprite->direction = static_cast<unsigned char>((ObjTrio[0].direction ^ 4) & 7);
+                    } else {   // turn to face Party_Members's first member
+                        sprite->direction = static_cast<unsigned char>((Party_Members[0].direction ^ 4) & 7);
                         field_frame::g.face(rv::Current<records::SpriteObject>()->direction);
                     }
                     if (rv::Current<records::SpriteObject>()->state == 0x0A) object[0x85] |= 1;
@@ -1336,7 +1336,7 @@ extern "C" void __cdecl Field_ObjectIdleLong(unsigned char* object) {
     const unsigned char direction = rv::Current<records::SpriteObject>()->direction;
     unsigned char n = 0;
     for (; n < 4; ++n) {
-        rv::Current<records::SpriteObject>()->direction = move_script::At(::bof3::Img(kAsideRows))[n + (ObjTrio[0].direction & 7) * 4u];
+        rv::Current<records::SpriteObject>()->direction = move_script::At(::bof3::Img(kAsideRows))[n + (Party_Members[0].direction & 7) * 4u];
         if (object_kinds::gObjectKinds.blocked_ahead(object)) continue;
         if (rv::Current<records::SpriteObject>()->state == 3 || Sprite_Current[3] == 3) {
             if (object_kinds::gObjectKinds.in_home(object)) break;
@@ -1430,9 +1430,9 @@ extern "C" unsigned char __cdecl Field_ObjectChaseDirection(unsigned char* objec
 // unblocked one whose step lands farthest (farthest not 0) or nearest (0) to the
 // leader's next point, by the sum of the two distances; 0xFF for none.
 extern "C" unsigned char __cdecl Field_ObjectBestDirection(unsigned char* object, unsigned char farthest) {
-    const U pace = ObjTrio[0].step_frames;
-    const U point_z = pace * static_cast<std::uint32_t>(ObjTrio[0].step_z) + static_cast<std::uint32_t>(ObjTrio[0].z);
-    const U point_x = pace * static_cast<std::uint32_t>(ObjTrio[0].step_x) + static_cast<std::uint32_t>(ObjTrio[0].x);
+    const U pace = Party_Members[0].step_frames;
+    const U point_z = pace * static_cast<std::uint32_t>(Party_Members[0].step_z) + static_cast<std::uint32_t>(Party_Members[0].z);
+    const U point_x = pace * static_cast<std::uint32_t>(Party_Members[0].step_x) + static_cast<std::uint32_t>(Party_Members[0].x);
     records::SpriteHead* s = rv::Current<records::SpriteHead>();
     if ((s->direction & 1) == 0) s->direction = static_cast<unsigned char>(s->direction + 1);
     unsigned char best = 0xFF;
@@ -1624,7 +1624,7 @@ extern "C" void __cdecl Field_ObjectLinked() {
         call = sprite[6] == 4 || (Field_ActiveMember[0xA0] & 0x7F) != 0x7F;
     }
     if (call) {
-        object_kinds::gObjectKinds.area_handler(ObjTrio[0].char_id);
+        object_kinds::gObjectKinds.area_handler(Party_Members[0].char_id);
         return;
     }
     Field_ActiveMember[0x80] &= 0xFE;

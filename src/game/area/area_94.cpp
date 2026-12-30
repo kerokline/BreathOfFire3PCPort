@@ -128,20 +128,20 @@ extern "C" void __cdecl Area94_ChoiceRunByFlag20(void) {
 
 // original 0x4131D0 (+0x3C[0], PSX 0x801F2ED0): Effect_Spawn kind 2 at party
 // record 0 by list 0, Area94_EffectArgsA.
-extern "C" void __cdecl Area94_SpawnKind2AtMember0(void) { SpawnAt(::bof3::Img(ObjTrio_addr), 2, ::bof3::Img(Area94_EffectArgsA_addr), ::bof3::Img(Cond_Flags_addr) + 0xd2); }
+extern "C" void __cdecl Area94_SpawnKind2AtMember0(void) { SpawnAt(::bof3::Img(Party_Members_addr), 2, ::bof3::Img(Area94_EffectArgsA_addr), ::bof3::Img(Cond_Flags_addr) + 0xd2); }
 
 // original 0x413220 (+0x3C[1], PSX 0x801F2F50): kind 3 at record 1, args A.
 extern "C" void __cdecl Area94_SpawnKind3AtMember1(void) {
-    SpawnAt(::bof3::Img(ObjTrio_addr) + at::kPartyStride, 3, ::bof3::Img(Area94_EffectArgsA_addr), ::bof3::Img(Cond_Flags_addr) + 0xd3);
+    SpawnAt(::bof3::Img(Party_Members_addr) + at::kPartyStride, 3, ::bof3::Img(Area94_EffectArgsA_addr), ::bof3::Img(Cond_Flags_addr) + 0xd3);
 }
 
 // original 0x413270 (+0x3C[2], PSX 0x801F2FD0): kind 3 at record 2, args A.
 extern "C" void __cdecl Area94_SpawnKind3AtMember2(void) {
-    SpawnAt(::bof3::Img(ObjTrio_addr) + 2 * at::kPartyStride, 3, ::bof3::Img(Area94_EffectArgsA_addr), ::bof3::Img(Cond_Flags_addr) + 0xd4);
+    SpawnAt(::bof3::Img(Party_Members_addr) + 2 * at::kPartyStride, 3, ::bof3::Img(Area94_EffectArgsA_addr), ::bof3::Img(Cond_Flags_addr) + 0xd4);
 }
 
 // original 0x4132C0 (+0x3C[3], PSX 0x801F3050): kind 4 at record 0, args B.
-extern "C" void __cdecl Area94_SpawnKind4AtMember0(void) { SpawnAt(::bof3::Img(ObjTrio_addr), 4, ::bof3::Img(Area94_EffectArgsB_addr), ::bof3::Img(Cond_Flags_addr) + 0xd2); }
+extern "C" void __cdecl Area94_SpawnKind4AtMember0(void) { SpawnAt(::bof3::Img(Party_Members_addr), 4, ::bof3::Img(Area94_EffectArgsB_addr), ::bof3::Img(Cond_Flags_addr) + 0xd2); }
 
 // original 0x413310 (+0x3C[4], PSX 0x801F30D0): the map cells (0x52, 0x32..0x34)
 // zeroed.
@@ -153,29 +153,29 @@ extern "C" void __cdecl Area94_ClearCells(void) {
 
 // original 0x413340 (+0x3C[5], PSX 0x801F3118): kind 1 at record 1, args C.
 extern "C" void __cdecl Area94_SpawnKind1AtMember1(void) {
-    SpawnAt(::bof3::Img(ObjTrio_addr) + at::kPartyStride, 1, ::bof3::Img(Area94_EffectArgsC_addr), ::bof3::Img(Cond_Flags_addr) + 0xd3);
+    SpawnAt(::bof3::Img(Party_Members_addr) + at::kPartyStride, 1, ::bof3::Img(Area94_EffectArgsC_addr), ::bof3::Img(Cond_Flags_addr) + 0xd3);
 }
 
 // original 0x413390 (+0x3C[6], PSX 0x801F3198): kind 1 at record 2, args C.
 extern "C" void __cdecl Area94_SpawnKind1AtMember2(void) {
-    SpawnAt(::bof3::Img(ObjTrio_addr) + 2 * at::kPartyStride, 1, ::bof3::Img(Area94_EffectArgsC_addr), ::bof3::Img(Cond_Flags_addr) + 0xd4);
+    SpawnAt(::bof3::Img(Party_Members_addr) + 2 * at::kPartyStride, 1, ::bof3::Img(Area94_EffectArgsC_addr), ::bof3::Img(Cond_Flags_addr) + 0xd4);
 }
 
 // original 0x4133E0 (+0x3C[7], PSX 0x801F3218; also area 131 +0x3C[8] and area
 // 133 +0x3C[3]): counter 1 = the leader's byte +8.
-extern "C" void __cdecl Area94_Counter1FromLeaderPose(void) { B(::bof3::Img(at::kCounter1.v)) = B(::bof3::Img(ObjTrio_addr) + 0x8); }
+extern "C" void __cdecl Area94_Counter1FromLeaderPose(void) { B(::bof3::Img(at::kCounter1.v)) = B(::bof3::Img(Party_Members_addr) + 0x8); }
 
 // original 0x4133F0 (+0x3C[8], PSX 0x801F3230): kind 3 at record 0, args D.
-extern "C" void __cdecl Area94_SpawnKind3AtMember0(void) { SpawnAt(::bof3::Img(ObjTrio_addr), 3, ::bof3::Img(Area94_EffectArgsD_addr), ::bof3::Img(Cond_Flags_addr) + 0xd2); }
+extern "C" void __cdecl Area94_SpawnKind3AtMember0(void) { SpawnAt(::bof3::Img(Party_Members_addr), 3, ::bof3::Img(Area94_EffectArgsD_addr), ::bof3::Img(Cond_Flags_addr) + 0xd2); }
 
 // original 0x413440 (+0x3C[9], PSX 0x801F32B0): kind 4 at record 1, args B.
 extern "C" void __cdecl Area94_SpawnKind4AtMember1(void) {
-    SpawnAt(::bof3::Img(ObjTrio_addr) + at::kPartyStride, 4, ::bof3::Img(Area94_EffectArgsB_addr), ::bof3::Img(Cond_Flags_addr) + 0xd3);
+    SpawnAt(::bof3::Img(Party_Members_addr) + at::kPartyStride, 4, ::bof3::Img(Area94_EffectArgsB_addr), ::bof3::Img(Cond_Flags_addr) + 0xd3);
 }
 
 // original 0x413490 (+0x3C[10], PSX 0x801F3330): kind 4 at record 2, args B.
 extern "C" void __cdecl Area94_SpawnKind4AtMember2(void) {
-    SpawnAt(::bof3::Img(ObjTrio_addr) + 2 * at::kPartyStride, 4, ::bof3::Img(Area94_EffectArgsB_addr), ::bof3::Img(Cond_Flags_addr) + 0xd4);
+    SpawnAt(::bof3::Img(Party_Members_addr) + 2 * at::kPartyStride, 4, ::bof3::Img(Area94_EffectArgsB_addr), ::bof3::Img(Cond_Flags_addr) + 0xd4);
 }
 
 // original 0x4134E0 (+0x3C[11], PSX 0x801F33B0): KeyItem_Add(7), then the
@@ -186,7 +186,7 @@ extern "C" void __cdecl Area94_GiveKeyItem7(void) {
 }
 
 // original 0x413500 (+0x3C[12], PSX 0x801F33E0): kind 4 at record 0, args E.
-extern "C" void __cdecl Area94_SpawnKind4AtMember0E(void) { SpawnAt(::bof3::Img(ObjTrio_addr), 4, ::bof3::Img(Area94_EffectArgsE_addr), ::bof3::Img(Cond_Flags_addr) + 0xd2); }
+extern "C" void __cdecl Area94_SpawnKind4AtMember0E(void) { SpawnAt(::bof3::Img(Party_Members_addr), 4, ::bof3::Img(Area94_EffectArgsE_addr), ::bof3::Img(Cond_Flags_addr) + 0xd2); }
 
 // original 0x413550 (+0x40, PSX 0x801F3460): the previous area (u16 0x802290)
 // 0x79: story flag 0x42 set, 0x43 cleared, then the patch chain applied - from

@@ -17,9 +17,9 @@ namespace at {
 // 0x14 (the byte 0x904002, bits 3 and 4).
 // kInitFlags: now Cond_Flags[0x70] (symbols.toml).
 constexpr unsigned kInitFlagOn = 0x13, kInitFlagOff = 0x14;
-// The leader's record (ObjTrio + 0) and its words +0x2E / +0x30, what the
+// The leader's record (Party_Members + 0) and its words +0x2E / +0x30, what the
 // movement-script ops 90..95 pass Effect_Spawn as x and z.
-// kLeader: now ObjTrio (symbols.toml).
+// kLeader: now Party_Members (symbols.toml).
 // The area block's header entries, from AreaMap_EntryBase (as
 // AreaMap_HeaderPass walks them): the kind in the top byte, the step to the
 // next in dwords at byte +2, a zero dword the end. Kind 0x81 (kind 1 with

@@ -57,14 +57,14 @@ constexpr std::uint32_t kEffectStride = 0x80;
 constexpr std::uint32_t kAngleFB = 0x929ECC;    // s16 Cond_AngleFB
 // kMemberCount: now Field_MemberCount (symbols.toml). u8 Field_MemberCount
 // kHold: now Field_Kind2Hold (symbols.toml). Field_Kind2Hold
-// kObjTrio: now ObjTrio (symbols.toml). ObjTrio: records of 0x14C
+// kObjTrio: now Party_Members (symbols.toml). Party_Members: records of 0x14C
 constexpr std::uint32_t kObjStride = 0x14C;
-// kLeaderByte8: now ObjTrio[0].direction (symbols.toml). u8 ObjTrio +0x8, tested against 4..6 / 0..2
-// kLeaderByteB: now ObjTrio_addr + 0xb (symbols.toml). u8 ObjTrio +0xB, cleared by the area 0x79 entry
-// kObjTrioX: now ObjTrio record 0 x (records::PartyMember).
-// kObjTrioZ: now ObjTrio record 0 z (records::PartyMember).
-constexpr unsigned kMemberKind = 0x89;          // ObjTrio record +0x89: the member's character byte
-constexpr unsigned kMemberState = 0x137;        // ObjTrio record +0x137: tested against 3
+// kLeaderByte8: now Party_Members[0].direction (symbols.toml). u8 Party_Members +0x8, tested against 4..6 / 0..2
+// kLeaderByteB: now Party_Members_addr + 0xb (symbols.toml). u8 Party_Members +0xB, cleared by the area 0x79 entry
+// kObjTrioX: now Party_Members record 0 x (records::PartyMember).
+// kObjTrioZ: now Party_Members record 0 z (records::PartyMember).
+constexpr unsigned kMemberKind = 0x89;          // Party_Members record +0x89: the member's character byte
+constexpr unsigned kMemberState = 0x137;        // Party_Members record +0x137: tested against 3
 // kKind2Z: now Field_Kind2Z (symbols.toml). s32 Field_Kind2Z
 // kKind2X: now Field_Kind2X (symbols.toml). s32 Field_Kind2X
 constexpr std::uint32_t kKind2ZHigh = 0x905E62; // u16: Field_Kind2Z's whole part, moved by 7

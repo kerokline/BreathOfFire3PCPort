@@ -29,7 +29,7 @@
 namespace records {
 
 // The 0x80 bytes every record Sprite_Current can point at begins with: the
-// field sprite objects, the party members (ObjTrio), the effect objects, the
+// field sprite objects, the party members (Party_Members), the effect objects, the
 // battle enemies and the battle tasks. Evidence that the layout is one:
 // Battle_InitActorContexts 0x446FF0 copies an actor's first 0x80 bytes (a
 // member's or an enemy's) into a battle task slot with rep movsd, and so do
@@ -180,7 +180,7 @@ struct SpriteObject : SpriteObjectBody {
     unsigned char pad_A1[0x3];  // +0xA1..+0xA3: +0xA1 written by field_objects.cpp, not named
 };
 
-// A party member: ObjTrio 0x802D40, three records (record 0 the leader,
+// A party member: Party_Members 0x802D40, three records (record 0 the leader,
 // Field_State). +0x00..+0x7F the member's sprite (SpriteHead);
 // +0x80..+0x123 a copy of the persistent character record 0x903A70 + id *
 // 0xA4 (CharRecord below; docs/area-entry.md Party_SwapMembers;
@@ -467,7 +467,7 @@ struct ScriptContext {
 };
 
 // A party member's tail +0x124..+0x13F as the field reads it (Field_State,
-// ObjTrio in the field): the script context, then the member's own bytes.
+// Party_Members in the field): the script context, then the member's own bytes.
 // Cast at the record's +0x124. The battle reads the same bytes as an
 // ActionRecord.
 struct MemberFieldTail {

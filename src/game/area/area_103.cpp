@@ -70,7 +70,7 @@ extern "C" unsigned char __cdecl Area103_FirstListedMember(void) {
     for (unsigned i = 0; i < at::kArea103MemberKeyCount; ++i) {
         const unsigned char key = B(::bof3::Img(Area103_MemberKeys_addr) + i);
         for (unsigned m = 0; m < count; ++m)
-            if (key == B(::bof3::Img(ObjTrio_addr) + m * at::kPartyStride + 0x89)) return static_cast<unsigned char>(i);
+            if (key == B(::bof3::Img(Party_Members_addr) + m * at::kPartyStride + 0x89)) return static_cast<unsigned char>(i);
     }
     return 0xFF;
 }

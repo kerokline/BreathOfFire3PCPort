@@ -53,13 +53,13 @@ constexpr ::bof3::image::Va kReturnPoint{0x904148};
 // The focus object: the object whose talk ran last (Field_ObjectTalk
 // stores Field_ActiveMember there; area_w1a_callees.h's kFocusObject).
 constexpr ::bof3::image::Va kFocusObject{0x903804};
-// The leader's record (ObjTrio): x +0x34, z +0x38, byte +8 (the pose the
+// The leader's record (Party_Members): x +0x34, z +0x38, byte +8 (the pose the
 // hooks compare), byte +0x137 (area 95's handler 0 tests it;
 // field_hidden_callees.h's kLeader137).
-// kLeader: now ObjTrio (symbols.toml).
-// kLeaderX: now ObjTrio[0].x (symbols.toml).
-// kLeaderZ: now ObjTrio[0].z (symbols.toml).
-// kLeaderPose: now ObjTrio[0].direction (symbols.toml).
+// kLeader: now Party_Members (symbols.toml).
+// kLeaderX: now Party_Members[0].x (symbols.toml).
+// kLeaderZ: now Party_Members[0].z (symbols.toml).
+// kLeaderPose: now Party_Members[0].direction (symbols.toml).
 constexpr ::bof3::image::Va kLeader137{0x802E77};
 constexpr std::uint32_t kPartyStride = 0x14C;
 // Field_MoveSpeeds + 3 (a byte): area 99's leap divides 16 by it.

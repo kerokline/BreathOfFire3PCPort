@@ -148,7 +148,7 @@ The fuzz runs at start-up under `BOF3X_SHADOW=field_hidden`
 
 **Each round** starts from random bytes over these regions (about 17 KB):
 
-- ObjTrio;
+- Party_Members;
 - `Sprite_Current` and `Field_State`;
 - the field flags and `Field_Kind2X` / `Z`;
 - the 20 effect objects;

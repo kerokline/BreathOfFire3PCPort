@@ -3,7 +3,7 @@
 // - through pointers, so that the start-up fuzz can stand recording functions
 // in for them, for the originals' copies and for ours alike. Three callees
 // are ours in this module (Party_SetUpMembers and Party_SwapMembers under
-// Party_DropIn, ObjTrio_SwapFields under Party_SwapMembers); through the
+// Party_DropIn, Party_Members_SwapFields under Party_SwapMembers); through the
 // pointers each function is still tested alone. docs/area-entry.md.
 #pragma once
 
@@ -43,7 +43,7 @@ constexpr ::bof3::image::Va kPickFree{0x903858};
 // (PSX 0x8002D600).
 constexpr ::bof3::image::Va kPalettes{0x80D380};
 
-// ObjTrio's records (the party members' sprites) and the fields read here.
+// Party_Members's records (the party members' sprites) and the fields read here.
 constexpr unsigned kRecord = 0x14C;
 constexpr unsigned kRecColumn = 0x2C, kRecMember = 0x89, kRecPalette = 5;
 constexpr unsigned kRecContext = 0x124, kRecScript = 0x130, kRecCharacter = 0x80, kRecCharacterIndex = 0x148;
@@ -60,7 +60,7 @@ struct Callees {
     void (__cdecl* member_sprite)(unsigned, unsigned);                          // Field_MemberSprite (ours)
     void (__cdecl* set_up)(unsigned, const unsigned char*);                     // Party_SetUpMembers (this module)
     void (__cdecl* swap_members)(unsigned, unsigned, unsigned);                 // Party_SwapMembers (this module)
-    void (__cdecl* swap_fields)(unsigned, unsigned, unsigned);                  // ObjTrio_SwapFields (this module)
+    void (__cdecl* swap_fields)(unsigned, unsigned, unsigned);                  // Party_Members_SwapFields (this module)
 };
 extern const Callees kOriginals;
 extern Callees g;

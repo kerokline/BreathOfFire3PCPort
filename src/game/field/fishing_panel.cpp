@@ -375,8 +375,8 @@ inline auto& kEff6Page = rv::As<records::EffectWork>(rv::Bytes(&Effect_Objects[6
 
 inline auto& kEff6Shown = rv::As<records::EffectWork>(rv::Bytes(&Effect_Objects[6]))->work_3e;  // record 6 +0x3E (u16)
 
-// kLeaderStage: now ObjTrio[0].step (symbols.toml). ObjTrio record 0 +2 (the leader's stage)
-// kLeaderStep: now ObjTrio[0].state3 (symbols.toml). ObjTrio record 0 +3
+// kLeaderStage: now Party_Members[0].step (symbols.toml). Party_Members record 0 +2 (the leader's stage)
+// kLeaderStep: now Party_Members[0].state3 (symbols.toml). Party_Members record 0 +3
 // kSpriteIndex: now Effect1a_PanelObject (symbols.toml). u8: 0xFF none (E1E's kSpriteIndex)
 // kRecordA: now Effect1a_PanelScript (symbols.toml). pointer: a 10-byte record (the rod's: 0x66A4E8 + 10 * (0x904130 - 0x2E))
 // kRecordB: now Effect1a_PanelSet (symbols.toml). pointer: a 20-byte record (the lure's: 0x66A528 + 20 * (0x90412E - 0x1C))
@@ -2436,7 +2436,7 @@ extern "C" void __cdecl Fish_Swim(void) {
             const auto bits = static_cast<unsigned char>(Rnd());
             const unsigned char nibbling = Fish_Nibbling;
             unsigned char* s = S();
-            if (nibbling == 0 && rv::As<records::SpriteObject>(s)->height_whole == 0 && (bits & 3) == 0 && ObjTrio[0].step != 4 && s[6] != 0x16) {
+            if (nibbling == 0 && rv::As<records::SpriteObject>(s)->height_whole == 0 && (bits & 3) == 0 && Party_Members[0].step != 4 && s[6] != 0x16) {
                 Fish_Nibbling = 1;
                 Bank(KindWord(s[6], 0x12));
                 if ((S()[0] & 0x80) == 0) Sound(0x206);
@@ -2593,9 +2593,9 @@ extern "C" void __cdecl Fish_Approach(void) {
             if (Kind(kind, 0x14 + (rb[0xE] & 0xF)) != 9) {
                 unsigned char* const f = S();
                 const unsigned char index = f[5];
-                ObjTrio[0].step = 4;
+                Party_Members[0].step = 4;
                 Effect1a_PanelObject = index;
-                ObjTrio[0].state3 = 0;
+                Party_Members[0].state3 = 0;
                 Effect_Objects[0].state = 5;
                 SetLRest1g(::bof3::Img(kEff0StepX.v), 0);
                 SetLRest1g(::bof3::Img(kEff0StepY.v), 0);
@@ -2655,8 +2655,8 @@ extern "C" void __cdecl Fish_Hooked(void) {
     if (LRest1g(s, 0x38) <= 0x8000) {
         SetLRest1g(::bof3::Img(kEff5Frame.v), 0xFFFFFFF9u);
         Effect_Objects[0].state = 0;
-        ObjTrio[0].step = 6;
-        ObjTrio[0].state3 = 0;
+        Party_Members[0].step = 6;
+        Party_Members[0].state3 = 0;
         s[1] = static_cast<unsigned char>(s[1] + 1);
         return;
     }
@@ -2697,8 +2697,8 @@ extern "C" void __cdecl Fish_Hooked(void) {
                             unsigned char* const f = S();
                             Effect_Objects[0].state = 0;
                             SetLRest1g(::bof3::Img(kEff5Frame.v), 0xFFFFFFF9u);
-                            ObjTrio[0].step = 6;
-                            ObjTrio[0].state3 = 0;
+                            Party_Members[0].step = 6;
+                            Party_Members[0].state3 = 0;
                             f[1] = static_cast<unsigned char>(f[1] + 1);
                             return;
                         }
@@ -2715,8 +2715,8 @@ extern "C" void __cdecl Fish_Hooked(void) {
                 s[0xB] = 0;
                 if (SH_CALL(Fish_Chance)(lo, 2) != 0) {
                     unsigned char* const f = S();
-                    ObjTrio[0].step = 7;
-                    ObjTrio[0].state3 = 0;
+                    Party_Members[0].step = 7;
+                    Party_Members[0].state3 = 0;
                     Effect_Objects[0].state = 0;
                     f[1] = static_cast<unsigned char>(f[1] + 1);
                     return;
@@ -2966,10 +2966,10 @@ extern "C" void __cdecl Fish_S6Wait(void) {
     TickRest1g();
 }
 
-// original 0x52C970: Fish_S6Steps[2] - the leader's step (ObjTrio +3) above 9:
+// original 0x52C970: Fish_S6Steps[2] - the leader's step (Party_Members +3) above 9:
 // the record freed (+0 = 0).
 extern "C" void __cdecl Fish_S6Release(void) {
-    if (ObjTrio[0].state3 > 9) S()[0] = 0;
+    if (Party_Members[0].state3 > 9) S()[0] = 0;
 }
 
 // original 0x52C990: the member's strength +0x9A moved by the signed byte
@@ -3081,7 +3081,7 @@ extern "C" void __cdecl Fish_Heading(void) {
 // or Sprite_PointInReach(the fish's x, z, height, margin record 0's +7 - the
 // record's +0xF + 3, record 0): al 1. Otherwise +1 = 1 and al 0.
 extern "C" unsigned char __cdecl Fish_LureInReach(void) {
-    if (Effect_Objects[0].state == 4 && Effect1a_PanelObject == 0xFF && ObjTrio[0].step == 3) {
+    if (Effect_Objects[0].state == 4 && Effect1a_PanelObject == 0xFF && Party_Members[0].step == 3) {
         unsigned char* const s = S();
         const unsigned char* const rb = RecordBRest1g();
         if (s[6] == 0x16 && (rb[0xE] & 0xF) == 4) return 1;
@@ -3096,7 +3096,7 @@ extern "C" unsigned char __cdecl Fish_LureInReach(void) {
 // idle, the leader at stage 3, and the fish within 0x8000 of record 0 in x and
 // in z (absolute 32-bit differences) and 0x400 in height (s16): al 1, else 0.
 extern "C" unsigned char __cdecl Fish_LureClose(void) {
-    if (Effect_Objects[0].state != 4 || Effect1a_PanelObject != 0xFF || Effect_Objects[4].state != 0 || ObjTrio[0].step != 3) return 0;
+    if (Effect_Objects[0].state != 4 || Effect1a_PanelObject != 0xFF || Effect_Objects[4].state != 0 || Party_Members[0].step != 3) return 0;
     const unsigned char* const s = S();
     if (Abs32(static_cast<U>(LRest1g(s, 0x34)) - static_cast<std::uint32_t>(Effect_Objects[0].x)) >= 0x8000) return 0;
     if (Abs32(static_cast<U>(LRest1g(s, 0x38)) - static_cast<std::uint32_t>(Effect_Objects[0].z)) >= 0x8000) return 0;

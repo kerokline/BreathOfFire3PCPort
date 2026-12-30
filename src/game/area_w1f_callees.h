@@ -55,16 +55,16 @@ constexpr ::bof3::image::Va kVar7{0x8034E4};
 // The current music track (a byte Music_Play returns at once on; the
 // chapters' kMusicCurrent / kAreaTrack).
 constexpr ::bof3::image::Va kMusicCurrent{0x904CD0};
-// The leader's record (ObjTrio): byte +8 (its direction), +0x2C (a dword the
+// The leader's record (Party_Members): byte +8 (its direction), +0x2C (a dword the
 // push toggle plays a sound by), +0x4A, +0x89, the zone counter +0x134 (areas
 // 72 / 73 set Field_StepCount to it less 5), the word +0x12E.
-// kLeader: now ObjTrio (symbols.toml).
-// kLeaderDir: now ObjTrio[0].direction (symbols.toml).
-// kLeaderSound: now ObjTrio[0].column (symbols.toml).
-// kLeader4A: now ObjTrio[0].script_hold (symbols.toml).
-// kLeaderByte89: now ObjTrio[0].char_id (symbols.toml).
+// kLeader: now Party_Members (symbols.toml).
+// kLeaderDir: now Party_Members[0].direction (symbols.toml).
+// kLeaderSound: now Party_Members[0].column (symbols.toml).
+// kLeader4A: now Party_Members[0].script_hold (symbols.toml).
+// kLeaderByte89: now Party_Members[0].char_id (symbols.toml).
 constexpr ::bof3::image::Va kLeaderZone{0x802E74};
-// kLeaderWord12E: now ObjTrio_addr + 0x12e (symbols.toml).
+// kLeaderWord12E: now Party_Members_addr + 0x12e (symbols.toml).
 constexpr std::uint32_t kPartyStride = 0x14C;
 // Field objects (Sprite_Objects, 30 of 0xA4 bytes) and effect records
 // (Effect_Objects, 0x80 bytes).

@@ -50,7 +50,7 @@ constexpr ::bof3::image::Va kResult{0x904B60};           // unsigned char *: the
 constexpr ::bof3::image::Va kAbility{0x904B80};          // u16: the acting ability
 
 // --- the command menu's cells (docs/battle_menu_states.md) ---
-// kMenuActor: now BattleE4_MenuActor (symbols.toml). unsigned char *: the acting member's ObjTrio record
+// kMenuActor: now BattleE4_MenuActor (symbols.toml). unsigned char *: the acting member's Party_Members record
 constexpr ::bof3::image::Va kCommand{0x939FA0};          // unsigned char *: the member's command record (+0 target, +2 word)
 constexpr ::bof3::image::Va kPower{0x939FE4};            // u16: the power word Battle_CalcDamage reads (several slots set it)
 // kPowerAdd: now Rest3b_PowerAdd (symbols.toml). u16: slot 35's addend
@@ -71,8 +71,8 @@ constexpr ::bof3::image::Va kWin3State{0x8031CF};        // record 3's +3
 constexpr ::bof3::image::Va kWin16Cursor{0x8033AC};      // record 16's +0xC (a dword, the low byte the row)
 // kAbilityActor: now BattleActorCopies_ItemActor (symbols.toml). u8: the ability window's member (Char_AbilityList's first word)
 
-// --- the party (ObjTrio, stride 0x14C), the enemies (stride 0x128), the character records ---
-// kParty: now ObjTrio (symbols.toml).
+// --- the party (Party_Members, stride 0x14C), the enemies (stride 0x128), the character records ---
+// kParty: now Party_Members (symbols.toml).
 constexpr U kPartyStride = 0x14C;
 // kEnemies: now Battle_Enemies (symbols.toml).
 constexpr U kEnemyStride = 0x128;

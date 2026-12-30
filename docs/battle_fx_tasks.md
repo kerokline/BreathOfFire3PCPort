@@ -161,7 +161,7 @@ The fuzz runs at start-up under `BOF3X_SHADOW=battle_fx_tasks`
 
 **Each round** starts from random bytes over the task slots, the slot and
 owner pointers and the enemy objects (`0x93A000`, 0x22A0 bytes),
-`Sprite_Current`, the battle globals `0x904AA0..0x904B40`, ObjTrio, the
+`Sprite_Current`, the battle globals `0x904AA0..0x904B40`, Party_Members, the
 animation set pointer, the area word and the two script bytes. Then every
 slot's owner points at a slot or an enemy object, every object's actor `+5`
 is 0..10 (both sides of the 2 / 3 split), the owners' `+0x2C` below 8,

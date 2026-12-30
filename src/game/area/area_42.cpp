@@ -56,7 +56,7 @@ using CheckAllFn = unsigned char (__cdecl*)();
 // 0xB is set, Field_ActiveMember's word +0x8A (read again) + 1.
 void Touch42(unsigned flag) {
     ActiveMember()[0x80] = static_cast<unsigned char>(ActiveMember()[0x80] & 0xFE);
-    if (Character_IndexById[ObjTrio[0].char_id] != 1) return;
+    if (Character_IndexById[Party_Members[0].char_id] != 1) return;
     if (AH_CALL(Flags_Test)(Bank(), flag) != 0) return;
     AH_CALL(Flags_Set)(Bank(), flag);
     AH_AT(CheckAllFn, kCheckAll42.v)();
@@ -129,7 +129,7 @@ extern "C" void __cdecl Area42_ChoiceMessage(void) {
 // armed - kind 7 (0x9039F3), state 0xA, the countdown word 0x9039F6 = 0x384.
 extern "C" void __cdecl Area42_StartTimer(void) {
     ActiveMember()[0x80] = static_cast<unsigned char>(ActiveMember()[0x80] & 0xFE);
-    if (Character_IndexById[ObjTrio[0].char_id] != 1) return;
+    if (Character_IndexById[Party_Members[0].char_id] != 1) return;
     if (AH_CALL(Flags_Test)(Bank(), 0xB) != 0) return;
     if (AH_CALL(Flags_Test)(Bank(), 0x11) != 0) return;
     AH_CALL(Flags_Set)(Bank(), 0xB);
@@ -248,8 +248,8 @@ extern "C" void __cdecl Area42_TimerTail(void) {
         return;
     case 5:
         if ((EffectAt(AreaW0c_TailSub)[0] & 1) != 0) return;
-        Field_Kind2X = ObjTrio[0].x;
-        Field_Kind2Z = ObjTrio[0].z;
+        Field_Kind2X = Party_Members[0].x;
+        Field_Kind2Z = Party_Members[0].z;
         MoveScript_F3Divisor = 0x40;
         AreaW0c_TailState = 6;
         return;

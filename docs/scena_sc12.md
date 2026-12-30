@@ -188,7 +188,7 @@ afresh for every later one.
 - **Seed**: the areas the block tests (EnterArea's paired with counter 2's
   cases), the counters' tested values, the request byte 0 / 2 / 6, the wait
   word 0, the selector 7..18 (bit 7 half the time), `Cond_ByteFD` 2 / 3,
-  the byte `0x802DC9` 2..8, the input words, the party bytes, ObjTrio's two
+  the byte `0x802DC9` 2..8, the input words, the party bytes, Party_Members's two
   words at their bounds, an effect's in-use byte, each run's case steps and
   one past, each with counter 0 at the value it waits on two times in three
   (`kWaits`), the state 0..2, the run 0..9, the object's +0x86 0..14; the
@@ -234,7 +234,7 @@ exit 3 on a mismatch.
 | H2 | arrive: run 1 | refused (exit 3) |
 | H3 | step: area 0x86 x lower bound +1 | refused (exit 3) |
 | H4 | step: SetByte cell 0x2E, 0x2A value 0x71 | refused (exit 3) |
-| H5 | step: ObjTrio +0x3C strict | refused (exit 3) |
+| H5 | step: Party_Members +0x3C strict | refused (exit 3) |
 | H6 | step: area 0x85 z upper bound | refused (exit 3) |
 | H7 | step: area 0x88 z high word 7..12 | refused (exit 3) |
 | H8 | step: area 0x88 x at least | refused (exit 3) |

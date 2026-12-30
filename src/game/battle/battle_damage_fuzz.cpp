@@ -70,7 +70,7 @@ void Record(std::uint32_t what, std::uint32_t a = 0, std::uint32_t b = 0, std::u
     ++g_log_n;
 }
 
-unsigned char* PartyAt(unsigned a) { return At(ObjTrio_addr + 0x10 + (a & 0xFF) * at::kPartyStride); }
+unsigned char* PartyAt(unsigned a) { return At(Party_Members_addr + 0x10 + (a & 0xFF) * at::kPartyStride); }
 unsigned char* EnemyAt(unsigned a) { return At(Battle_Enemies_addr + 0x80 + ((a & 0xFF) - 3) * at::kEnemyStride); }
 // PartyAt / EnemyAt point +0x10 / +0x80 into their records; their typed views
 // start at the records (PartyAt(a) - 0x10, EnemyAt(a) + at::kEObject).
@@ -411,7 +411,7 @@ Region g_regions[kRegionCount];
 constexpr unsigned kRegionBytes = 0x4C0 + 4 + 0xC00 + 0x580 + 0xBA0 + 0x900 + sizeof g_bufs;
 
 void MakeRegions() {
-    g_regions[0] = {ObjTrio_addr + 0x10 - 0x10, 0x4C0}; // ObjTrio: the three party objects, to 0x8031FF (0x8031F3)
+    g_regions[0] = {Party_Members_addr + 0x10 - 0x10, 0x4C0}; // Party_Members: the three party objects, to 0x8031FF (0x8031F3)
     g_regions[1] = {SharedScratch_addr, 4};
     g_regions[2] = {0x904000, 0xC00};                  // 0x904060, the battle state 0x904AA8..0x904B9B
     g_regions[3] = {::bof3::Img(at::kTurnWork.v), 0x580};             // the turn work, the damage scratch stats 0x939F86..0x939FEB

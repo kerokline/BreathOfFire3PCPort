@@ -6,7 +6,7 @@
 // The clone table is tools/band_rows.py --group R1G --clones --harness scenario
 // (2026-10-04) with the names given; every extent and call site agrees with
 // the capstone read. The leader's steps run with Sprite_Current the leader's
-// ObjTrio record (as E1E's, docs/effect_1e.md section 4), the fish with
+// Party_Members record (as E1E's, docs/effect_1e.md section 4), the fish with
 // Sprite_Current and Field_ActiveMember a Sprite_Objects record - both kSprite
 // in field mode, not effect mode. The four that take arguments are kCall.
 #include <cstdint>
@@ -154,8 +154,8 @@ unsigned char* Sc() { return Sprite_Current; }
 // kEff6Dir: now Effect_Objects_addr + 0x308 (symbols.toml).
 // kEff6Page: now Effect_Objects_addr + 0x33c (symbols.toml).
 // kEff6Shown: now Effect_Objects_addr + 0x33e (symbols.toml).
-// kLeaderStage: now ObjTrio[0].step (symbols.toml).
-// kLeaderStep: now ObjTrio[0].state3 (symbols.toml).
+// kLeaderStage: now Party_Members[0].step (symbols.toml).
+// kLeaderStep: now Party_Members[0].state3 (symbols.toml).
 // kSpriteIndex: now Effect1a_PanelObject (symbols.toml).
 // kRecordA: now Effect1a_PanelScript (symbols.toml).
 // kRecordB: now Effect1a_PanelSet (symbols.toml).
@@ -211,7 +211,7 @@ U PressLatchEffect(const U*, U answer) {
 // read again after it - the member's strength word +0x98 / +0x9A, record 5's
 // frame, the leader's stage (3 and 4, Fish_Swim's test) - as the group's cases
 // 6, 12 and 9 do; Fish_LureInReach a quarter of the time the leader's stage.
-void FlipStage() { Mem(ObjTrio_addr + 0x2)[0] = static_cast<unsigned char>(Mem(ObjTrio_addr + 0x2)[0] == 4 ? 3 : 4); }
+void FlipStage() { Mem(Party_Members_addr + 0x2)[0] = static_cast<unsigned char>(Mem(Party_Members_addr + 0x2)[0] == 4 ? 3 : 4); }
 U RandEffect(const U*, U answer) {
     const U n = sh::Noise();
     if (n % 4 != 0) return answer;
@@ -437,7 +437,7 @@ void SeedFor(unsigned k, unsigned char* s) {
         Mem(Effect_Objects_addr + 0x1)[0] = 4;
         Mem(Effect1a_PanelObject_addr)[0] = 0xFF;
         Mem(Effect_Objects_addr + 0x201)[0] = 0;
-        Mem(ObjTrio_addr + 0x2)[0] = 3;
+        Mem(Party_Members_addr + 0x2)[0] = 3;
         // the lure's level against the kind's: -2..4 around it
         const unsigned nib = RecordB()[0xE] & 0xF;
         Mem(Effect_Objects_addr + 0x7)[0] = static_cast<unsigned char>(KindByte(s[6], 0x14 + nib) + PickOf(0xFE, 0xFF, 0, 1, 2, 3, 4));
@@ -483,11 +483,11 @@ void Seed(unsigned k) {
     }
     unsigned char* const s = Sc();
     if (const unsigned n = Entries(k)) s[k == kS5 || k == kS6 ? 2 : 3] = static_cast<unsigned char>(sh::Next() % n);
-    // the leader's stage and step as the fish see them (ObjTrio record 0 +2 / +3;
+    // the leader's stage and step as the fish see them (Party_Members record 0 +2 / +3;
     // the leader's own dispatchers have their index from the line above)
     if (Fishy(k)) {
-        Mem(ObjTrio_addr + 0x2)[0] = static_cast<unsigned char>(PickOf(3, 3, 3, 4, 6, 7, sh::Next()));
-        Mem(ObjTrio_addr + 0x3)[0] = static_cast<unsigned char>(PickOf(0, 9, 10, 0xA, sh::Next()));
+        Mem(Party_Members_addr + 0x2)[0] = static_cast<unsigned char>(PickOf(3, 3, 3, 4, 6, 7, sh::Next()));
+        Mem(Party_Members_addr + 0x3)[0] = static_cast<unsigned char>(PickOf(0, 9, 10, 0xA, sh::Next()));
     }
     Mem(Effect1a_PanelObject_addr)[0] = static_cast<unsigned char>(PickOf(0xFF, 0xFF, 0xFF, sh::Next() % 30, sh::Next()));
     // the record pointers into the scratch buffers (random bytes, compared)
@@ -578,7 +578,7 @@ void Disturb(U h) {
     case 6: if (sh::InRegions(am + 0x98, 4)) SetWord(am + (b & 1 ? 0x98 : 0x9A), v & 0x1FF); break;
     case 7: Mem(Effect_Objects_addr + 0x1)[0] = static_cast<unsigned char>(b & 1 ? 4 : b); break;
     case 8: Mem(Effect1a_PanelObject_addr)[0] = static_cast<unsigned char>(b & 1 ? 0xFF : b % 30); break;
-    case 9: Mem(ObjTrio_addr + 0x2)[0] = static_cast<unsigned char>(b & 1 ? 3 : b % 8); break;
+    case 9: Mem(Party_Members_addr + 0x2)[0] = static_cast<unsigned char>(b & 1 ? 3 : b % 8); break;
     case 10: Mem(Fish_Nibbling_addr)[0] = static_cast<unsigned char>(b & 1); break;
     case 11: Mem(Effect1e_PressNow_addr)[0] = static_cast<unsigned char>(b % 3); break;
     case 12: SetLong(Mem(Effect_Objects_addr + 0x290), b & 1 ? -7 : static_cast<std::int32_t>(b >> 1)); break;

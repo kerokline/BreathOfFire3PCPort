@@ -72,7 +72,7 @@ constexpr std::uint32_t kWindowStride = 0x24;
 constexpr unsigned kWindowCount = 22;
 // kRecords: now CharacterRecords (symbols.toml). CharacterRecords, 8 of 0xA4
 constexpr std::uint32_t kRecordStride = 0xA4;
-constexpr ::bof3::image::Va kWorking{0x802DC0};       // ObjTrio + 0x80: the party's working records, 3 of 0x14C
+constexpr ::bof3::image::Va kWorking{0x802DC0};       // Party_Members + 0x80: the party's working records, 3 of 0x14C
 constexpr std::uint32_t kObjStride = 0x14C;
 // kStyle: now Config_WindowColour (symbols.toml). the window style byte
 // kBackdrop: now Config_Background (symbols.toml). Menu_DrawBackdrop's kind

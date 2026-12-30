@@ -31,7 +31,7 @@ touched by them and they are not repeated in each row:
   `RestoreRecords` (`scena_sc13.cpp:2636-2641`), `Field_SwapExchange`
   (`event_leader.cpp:458`), `Battle_ReloadPartyRecords` `0x446600`
   (`battle_e4.cpp:405-410`): record -> a party member's working copy
-  `ObjTrio + 0x14C * i + 0x80` (`records::PartyMember`, `records.h:191`).
+  `Party_Members + 0x14C * i + 0x80` (`records::PartyMember`, `records.h:191`).
   **No function copies a working copy back whole.** The only write-back is
   `Battle_WriteBackMember` (below, `+0x10`, `+0x18`, `+0x1A`, `+0x1C`).
 - `Equip_PreviewSlot` / `Equip_PreviewSet` (`char_stats.cpp:450`, 461):

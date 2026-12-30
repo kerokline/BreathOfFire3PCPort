@@ -281,7 +281,7 @@ The shared bodies run under the area whose block holds them.
   high bit; the walks' z a whole step from the target, 0, +-1, `+-0x8000`
   and far; `Field_ActiveMember` on and between the records of
   `Sprite_Objects` / `Sprite_ObjectsExtra` and just below the first (the
-  quotient truncates toward 0); `Field_State` the same about `ObjTrio` for
+  quotient truncates toward 0); `Field_State` the same about `Party_Members` for
   the drop's party index; the effect record as `Sprite_Current` with state 0
   or 1; the tail at every state its tables name, their neighbours, the
   states that do nothing, negative bytes, with the cell each state waits on

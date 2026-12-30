@@ -31,7 +31,7 @@ using move_script::Word;
 
 std::uint32_t Address(const void* p) { return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)); }
 constexpr std::uint32_t kMemberSize = 0x14C;
-unsigned char* Member(unsigned i) { return rv::Bytes(&ObjTrio[i % 3]); }
+unsigned char* Member(unsigned i) { return rv::Bytes(&Party_Members[i % 3]); }
 void SetPtr(unsigned char* at, const void* p) { SetLong(at, static_cast<std::int32_t>(Address(p))); }
 unsigned char* Sc() { return Sprite_Current; }
 
@@ -88,7 +88,7 @@ void Disturb() {
     case 5: Field_Request = static_cast<unsigned char>(v % 2 ? 0 : v); break;
     case 6: At(at::kScratch_addr)[0] = static_cast<unsigned char>(v % 2 ? 0 : v); break;
     case 7: Field_State = Member(v); break;
-    case 8: At(ObjTrio_addr + 0x137)[0] = static_cast<unsigned char>(v % 2 ? 8 : v); break;
+    case 8: At(Party_Members_addr + 0x137)[0] = static_cast<unsigned char>(v % 2 ? 8 : v); break;
     case 9: At(FieldHidden_Facing_addr)[0] = static_cast<unsigned char>(v % 3 ? v % 4 : v); break;
     case 10: At(FieldHidden_Placed_addr)[0] = static_cast<unsigned char>(v % 3); break;
     case 11: SetPtr(s + 0x50, g_src + w % 0x100); break;
@@ -361,7 +361,7 @@ const Clone kClones[kCount] = {
 
 struct Region { std::uint32_t at, size; };
 constexpr Region kRegions[] = {
-    {0x802D40, 0x3E4},        // ObjTrio: the members Sprite_Current and Field_State point at, +0x137
+    {0x802D40, 0x3E4},        // Party_Members: the members Sprite_Current and Field_State point at, +0x137
     {0x937F88, 4},            // Sprite_Current
     {0x905D98, 4},            // Field_State
     {0x905BA0, 8},            // Field_InputFlags 0x905BA2, Field_ScriptFlags2 0x905BA4
@@ -464,7 +464,7 @@ Args Seed(unsigned k) {
     case kEffectState: {
         static const unsigned char kSub[] = {0, 0, 1, 1, 1, 2, 2, 3, 0xFF};
         s[2] = kSub[Next() % 9];
-        if (Half()) At(ObjTrio_addr + 0x137)[0] = 8;
+        if (Half()) At(Party_Members_addr + 0x137)[0] = 8;
         if (Half()) Effect_Objects[s[0xB]].flags = 0;
         break;
     }

@@ -21,7 +21,7 @@ namespace at {
 
 constexpr ::bof3::image::Va kColour{0x903A5A};        // s8: the window colour (Config), a CLUT row
 // kClutShadow: now Gfx_ClutStripSource[0x114] (symbols.toml). 64 bytes a row: word 0 is the window's line colour
-// kPartyObjects: now ObjTrio (symbols.toml). ObjTrio: the battle's party objects, stride 0x14C
+// kPartyObjects: now Party_Members (symbols.toml). Party_Members: the battle's party objects, stride 0x14C
 constexpr std::uint32_t kObjectStride = 0x14C;
 constexpr ::bof3::image::Va kPartyBars{0x80333F};     // 36 bytes a member: +0 +1 +2 +3 the bar bytes
 constexpr ::bof3::image::Va kEnemies{0x93B9E0};       // EnemyWorkingRecords, stride 0x128: +0 the name, +0xF 1 = has bar

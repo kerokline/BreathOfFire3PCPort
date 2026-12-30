@@ -110,9 +110,9 @@ void PlaceMessage(const WorldMapTables& t) {
 // Field_ScriptFlags2 bit 12 4, else 0; then the plate state table by +1
 // (read after the calls; ours aborts past its five entries).
 void PlateRun(const WorldMapTables& t) {
-    const U steps = ObjTrio[0].step_frames;
-    const U zs = steps * static_cast<std::uint32_t>(ObjTrio[0].step_z) + static_cast<std::uint32_t>(ObjTrio[0].z);
-    const U xs = steps * static_cast<std::uint32_t>(ObjTrio[0].step_x) + static_cast<std::uint32_t>(ObjTrio[0].x);
+    const U steps = Party_Members[0].step_frames;
+    const U zs = steps * static_cast<std::uint32_t>(Party_Members[0].step_z) + static_cast<std::uint32_t>(Party_Members[0].z);
+    const U xs = steps * static_cast<std::uint32_t>(Party_Members[0].step_x) + static_cast<std::uint32_t>(Party_Members[0].x);
     const auto x = static_cast<short>(xs >> 16);
     const auto z = static_cast<short>(zs >> 16);
     rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->step_x, x);
@@ -412,8 +412,8 @@ void Record8Place(const WorldMapTables& t) {
     Cur()[0x29] = 5;
     rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->step_x, dir(Cur(), 0));
     rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->step_z, dir(Cur(), 2));
-    rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->x, ObjTrio[0].x);
-    rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->z, ObjTrio[0].z);
+    rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->x, Party_Members[0].x);
+    rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->z, Party_Members[0].z);
     unsigned char* o = Cur();
     auto* tO = rv::As<records::EffectObject>(o);
     if (o[6] != 0) {
@@ -697,8 +697,8 @@ extern "C" void __cdecl Area152_Record8Spawn(void) {
         if (slot >= at::kEffectCount)
             bof3::Fatal("Area152_Record8Spawn: Effect_FindFree's slot %u is past Effect_Objects' %u", slot, at::kEffectCount);
         unsigned char* const e = At(::bof3::Img(Effect_Objects_addr) + slot * at::kEffectStride);
-        const std::int32_t z = ObjTrio[0].z;
-        const std::int32_t x = ObjTrio[0].x;
+        const std::int32_t z = Party_Members[0].z;
+        const std::int32_t x = Party_Members[0].x;
         e[0] = 1;
         e[5] = 0x16;
         e[1] = 1;

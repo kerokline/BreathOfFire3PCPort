@@ -408,9 +408,9 @@ void Seed(unsigned k) {
     case k44Follow:
         // the leader in state 3 (Sprite_ScriptTick), moving or not, the
         // record on its animation or not
-        if (sh::Half()) Mem(ObjTrio_addr + 0x2)[0] = 3;
-        if (sh::Half()) SetLong(Mem(ObjTrio_addr + 0x14), 0);
-        if (sh::Half()) s[0x4B] = Mem(ObjTrio_addr + 0x4b)[0];
+        if (sh::Half()) Mem(Party_Members_addr + 0x2)[0] = 3;
+        if (sh::Half()) SetLong(Mem(Party_Members_addr + 0x14), 0);
+        if (sh::Half()) s[0x4B] = Mem(Party_Members_addr + 0x4b)[0];
         break;
     case k44Stars:
         if (sh::Half()) {

@@ -201,7 +201,7 @@ static_assert(sizeof kAll64 / sizeof kAll64[0] == 64, "64 functions");
 U RosterMoves(const U*, U answer) {
     const U n = bh::Noise();
     if (n & 1) {
-        unsigned char* const id = Mem(ObjTrio_addr + (n >> 8) % 3 * at::kPartyStride + 0x89);
+        unsigned char* const id = Mem(Party_Members_addr + (n >> 8) % 3 * at::kPartyStride + 0x89);
         bh::Note(id[0]);
         id[0] = static_cast<unsigned char>((n >> 12) % 24);
     }
@@ -225,7 +225,7 @@ U AbilityListEffect(const U*, U) { return Key(bh::TextBuffer() + bh::Noise() % 0
 // A record as the originals index it by an actor / target byte (a member
 // below 3, else the enemy object byte - 3, the difference in 32 bits).
 unsigned char* Rec(unsigned n, U party_at, U enemy_at) {
-    return n < 3 ? Mem(ObjTrio_addr + n * at::kPartyStride + party_at)
+    return n < 3 ? Mem(Party_Members_addr + n * at::kPartyStride + party_at)
                  : Mem(Battle_Enemies_addr + static_cast<U>(static_cast<std::int32_t>(n) - 3) * at::kEnemyStride + enemy_at);
 }
 // Battle_CalcDamage answers, a third of the time, the target's HP less 1, 0
@@ -331,7 +331,7 @@ std::uint16_t Word16(std::initializer_list<U> often) {
     const U* v = often.begin();
     return static_cast<std::uint16_t>(v[bh::Next() % often.size()]);
 }
-unsigned char* Member(unsigned n) { return Mem(ObjTrio_addr + (n % 3) * at::kPartyStride); }
+unsigned char* Member(unsigned n) { return Mem(Party_Members_addr + (n % 3) * at::kPartyStride); }
 unsigned char* EnemyN(unsigned n) { return Mem(Battle_Enemies_addr + (n % 8) * at::kEnemyStride); }
 U Upper() { return bh::Half() ? bh::Next() & 0xFFFFFF00u : 0; }
 

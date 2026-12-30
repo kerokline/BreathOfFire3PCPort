@@ -165,8 +165,8 @@ extern "C" void __cdecl Effect_DrawScreenTintMode(unsigned blend) {
 // original 0x48CD40: Sprite_Current kept; the first six Sprite_Objects records
 // each made current, +0x29 = 2 and drawn again (Sprite_UpdateScreen) - over
 // the tint; then for each of Field_MemberCount (read again after each draw)
-// party members whose ObjTrio +0x89 is 7, the same; Sprite_Current put back.
-// A member index past ObjTrio's three records aborts (docs/effect_4d.md
+// party members whose Party_Members +0x89 is 7, the same; Sprite_Current put back.
+// A member index past Party_Members's three records aborts (docs/effect_4d.md
 // section 6).
 extern "C" void __cdecl EffectKind94_RedrawSprites(void) {
     unsigned char* const saved = Sprite_Current;
@@ -178,10 +178,10 @@ extern "C" void __cdecl EffectKind94_RedrawSprites(void) {
     }
     for (unsigned m = 0; m < Field_MemberCount; m = (m + 1) & 0xFFu) {
         if (m >= at::kTrioCount)
-            bof3::Fatal("EffectKind94_RedrawSprites: Field_MemberCount is %u, past ObjTrio's three records - the original "
+            bof3::Fatal("EffectKind94_RedrawSprites: Field_MemberCount is %u, past Party_Members's three records - the original "
                         "reads and draws what follows (docs/effect_4d.md section 6)",
                         (unsigned)Field_MemberCount);
-        unsigned char* const member = rv::Bytes(&ObjTrio[m]);
+        unsigned char* const member = rv::Bytes(&Party_Members[m]);
         if (member[at::kTrioBusy] == 7) {
             Sprite_Current = member;
             member[0x29] = 2;

@@ -77,7 +77,7 @@ The "Table" column's counts for the slides are a dword scan of the image
   `0xA0`, `0xA1`, `0xAF`, `0x91`); or when `Field_InputFlags` bit 0 is set
   or the area is `0xBD`, and either the gateway exit `0x531820` answers
   non-zero or `0x904152` (read again) is set and the cell passes. The two
-  helpers run with `Sprite_Current` on ObjTrio. What `0x904152` means is not
+  helpers run with `Sprite_Current` on Party_Members. What `0x904152` means is not
   read; "camping allowed" is a guess from this use.
 - **`FieldMenu_ReconcileParty`**, on cancel and Camp, compares the party the
   menu opened on (saved by `FieldMenu_Open` to `0x6BDF98`) with the party
@@ -226,7 +226,7 @@ each alone - replace, build, self-test, revert - and all 56 were refused
 | O6 | Open: Party_Count asked once for the copy loop | 779 |
 | O7 | Open: 0x9398CC not zeroed | 997 |
 | T1 | TopBar: the step table indexed by the cursor | 665 |
-| I1 | Input: Sprite_Current not set to ObjTrio | 877 |
+| I1 | Input: Sprite_Current not set to Party_Members | 877 |
 | I2 | Input: area 0xBC | 191 |
 | I3 | Input: 0x904152 not re-read after the gateway | 198 |
 | I4 | Input: left wraps to 5 | 46 |

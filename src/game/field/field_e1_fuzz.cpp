@@ -6,7 +6,7 @@
 // each read against the disassembly to its last instruction (the tool's
 // extents; the cut's sizes are padding, section 2 of the doc). The shapes: the
 // leader's states and the jump's steps kSprite (Sprite_Current and Field_State
-// an ObjTrio record, the dispatch byte seeded inside its table per function),
+// an Party_Members record, the dispatch byte seeded inside its table per function),
 // the helpers with arguments or an answer kCall, the rest kState. The five
 // .data tables the dispatchers go through are DataTables (their entries
 // recorders while the fuzz runs).
@@ -39,7 +39,7 @@ U Key(const void* p) { return static_cast<U>(reinterpret_cast<std::uintptr_t>(p)
 template <typename F> U KeyOf(F f) { return Key(reinterpret_cast<const void*>(f)); }
 constexpr U kAll = 0xFFFFFFFFu, kU8 = 0xFFu, kU16 = 0xFFFFu;
 unsigned char& B(U a) { return sh::Mem(a)[0]; }
-unsigned char* Member(unsigned i) { return rv::Bytes(&ObjTrio[i % 3]); }
+unsigned char* Member(unsigned i) { return rv::Bytes(&Party_Members[i % 3]); }
 unsigned char* Object(unsigned i) { return rv::Bytes(Sprite_Objects) + i * at::kSpriteStride; }
 template <typename... T> U PickOf(T... v) {
     const U values[] = {static_cast<U>(v)...};
@@ -209,7 +209,7 @@ U FxTrigger(const U* a, U answer) {
 U FxGround(const U*, U answer) {
     const U n = sh::Noise();
     if (n % 3 == 0) return answer;
-    const auto h = static_cast<std::uint16_t>(Word(sh::Mem(ObjTrio_addr + 0x3e)) + (n >> 4) % 0x91 - 0x48);
+    const auto h = static_cast<std::uint16_t>(Word(sh::Mem(Party_Members_addr + 0x3e)) + (n >> 4) % 0x91 - 0x48);
     return (answer & 0xFFFF0000u) | h;
 }
 // Field_WayBlocked: open (al 0) seven times in eight.
@@ -302,8 +302,8 @@ void Disturb(U h) {
     case 2: if (sh::InRegions(fs, 0x14C)) { unsigned char* const o = Object(fs[0x139] % 30); o[5] = static_cast<unsigned char>(v); o[0xB] ^= 1; } break;
     case 3: Field_MemberCount = static_cast<unsigned char>(v % 4); break;
     case 4: B(EventLeader_PendingCount_addr) = static_cast<unsigned char>(v % 3); break;
-    case 5: SetLong(sh::Mem(ObjTrio_addr + 0x34 + (v & 1) * 4), Long(sh::Mem(ObjTrio_addr + 0x34 + (v & 1) * 4)) + static_cast<std::int32_t>(h >> 24) * 0x800 - 0x40000); break;
-    case 6: SetWord(sh::Mem(ObjTrio_addr + 0x3e), Word(sh::Mem(ObjTrio_addr + 0x3e)) + (v & 0x3F) - 0x20); break;
+    case 5: SetLong(sh::Mem(Party_Members_addr + 0x34 + (v & 1) * 4), Long(sh::Mem(Party_Members_addr + 0x34 + (v & 1) * 4)) + static_cast<std::int32_t>(h >> 24) * 0x800 - 0x40000); break;
+    case 6: SetWord(sh::Mem(Party_Members_addr + 0x3e), Word(sh::Mem(Party_Members_addr + 0x3e)) + (v & 0x3F) - 0x20); break;
     case 7: Sprite_Current = Member(v); break;
     case 8: Field_State = Member(v); break;
     case 9: if (sh::InRegions(sc, 0x10)) sc[8] = static_cast<unsigned char>(v & 7); break;
@@ -323,7 +323,7 @@ void Seed(unsigned k) {
     Field_MemberCount = static_cast<unsigned char>(sh::Often() ? 1 + sh::Next() % 3 : sh::Next() % 4);
     B(EventLeader_PendingCount_addr) = static_cast<unsigned char>(sh::Next() % 3);
     if (IsLeaderState(k) || sh::Half()) {
-        unsigned char* const m = sh::Often() ? rv::Bytes(ObjTrio) : Member(sh::Next());
+        unsigned char* const m = sh::Often() ? rv::Bytes(Party_Members) : Member(sh::Next());
         Sprite_Current = m;
         Field_State = sh::Often() ? m : Member(sh::Next());
     }
@@ -356,7 +356,7 @@ void Seed(unsigned k) {
         B(at::kBlink) = static_cast<unsigned char>(sh::Half() ? 0 : sh::Next());
         break;
     case kPath:
-        SetWord(rv::Bytes(ObjTrio) + 0x3E, sh::Next() % 0x400);
+        SetWord(rv::Bytes(Party_Members) + 0x3E, sh::Next() % 0x400);
         break;
     case kIdleAction:
         Field_InputHeld = static_cast<unsigned short>(sh::Half() ? 0 : PickOf(1, 2, 0x8000, sh::Next()));
@@ -459,7 +459,7 @@ void Args(unsigned k, U* a) {
         break;
     case kMessage: a[2] = sh::Half() ? (a[2] | 0xFFFF) : (a[2] & 0xFFFF0000u) | (sh::Next() % 0x200); break;
     case kPath: {
-        const U lx = static_cast<U>(Long(sh::Mem(ObjTrio_addr + 0x34))), lz = static_cast<U>(Long(sh::Mem(ObjTrio_addr + 0x38)));
+        const U lx = static_cast<U>(Long(sh::Mem(Party_Members_addr + 0x34))), lz = static_cast<U>(Long(sh::Mem(Party_Members_addr + 0x38)));
         a[0] = sh::Half() ? lx + sh::Next() % 0x60000 - 0x30000 : PickOf(lx, lx + 0x8000, lx - 0x8000, lx + 0x7FFF);
         a[1] = sh::Half() ? lz + sh::Next() % 0x60000 - 0x30000 : PickOf(lz, lz + 0x8000, lz - 0x8000, lz + 0x10000);
         break;

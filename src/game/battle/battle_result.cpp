@@ -42,7 +42,7 @@ using move_script::Word;
 
 unsigned char& BBattleE1(U address) { return move_script::At(address)[0]; }
 
-unsigned char* Member(U index) { return move_script::At(::bof3::Img(ObjTrio_addr) + index * battle_e1::at::kMemberSize); }
+unsigned char* Member(U index) { return move_script::At(::bof3::Img(Party_Members_addr) + index * battle_e1::at::kMemberSize); }
 
 unsigned Pressed() { return Input_Pressed; }
 

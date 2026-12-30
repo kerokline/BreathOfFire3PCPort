@@ -60,11 +60,11 @@ constexpr U kEnemyStride = 0x128;
 constexpr ::bof3::image::Va kFieldActors{0x7DEF00};      // Sprite_Objects + 0x80: MoveCmd_OpE9's object for field object i (+ i * 0xA4)
 constexpr U kObjectStride = 0xA4;
 
-// --- the party's leader (ObjTrio + 0) ---------------------------------------
-// kLeaderTarget: now ObjTrio_addr + 0x124 (symbols.toml). +0x124 the member's target
-// kLeaderAction: now ObjTrio_addr + 0x125 (symbols.toml). +0x125 its action's kind
-// kLeaderActionId: now ObjTrio_addr + 0x126 (symbols.toml). +0x126 (u16) its action's id
-// kLeaderFlags: now ObjTrio_addr + 0x134 (symbols.toml). +0x134 (u32): bit 1
+// --- the party's leader (Party_Members + 0) ---------------------------------------
+// kLeaderTarget: now Party_Members_addr + 0x124 (symbols.toml). +0x124 the member's target
+// kLeaderAction: now Party_Members_addr + 0x125 (symbols.toml). +0x125 its action's kind
+// kLeaderActionId: now Party_Members_addr + 0x126 (symbols.toml). +0x126 (u16) its action's id
+// kLeaderFlags: now Party_Members_addr + 0x134 (symbols.toml). +0x134 (u32): bit 1
 
 // --- the literals the functions store ---------------------------------------
 // The hooks the set-ups store (BattleHook_End / _Exit / _Event), and the

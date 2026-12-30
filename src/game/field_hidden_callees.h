@@ -47,7 +47,7 @@ namespace at {
 // kForms: now PartyAction5_Members (symbols.toml). PartyAction5_Members: 3 entries by u16 +0x2C
 constexpr std::uint32_t kSlotChance = 0x669CB0;     // Encounter_SlotChance: u8 x 8
 // kDirSteps: now Field_DirectionSteps (symbols.toml). Field_DirectionSteps: two longs a direction, 8 rows, read unchecked
-// ObjTrio's first member, +0x137 (the leader's); Member_EffectState waits while it is 8.
+// Party_Members's first member, +0x137 (the leader's); Member_EffectState waits while it is 8.
 constexpr std::uint32_t kLeader137 = 0x802E77;
 // The scratch bytes (SharedScratch, PSX 0x1F800000): byte 0 is AreaMap_Slope's
 // "sloped" flag, left there by MapView_SlopeAt.

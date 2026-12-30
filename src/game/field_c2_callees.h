@@ -31,10 +31,10 @@ constexpr ::bof3::image::CodeVa kZennyFind{bof3::addr::Field_GiveZenny};        
 // kStoryFlags: now Cond_Flags[0xa0] (symbols.toml). the story flags (Cond_Flags' row 0x14)
 constexpr std::uint32_t kModelCopy = 0x8C5D80;        // the shared frame buffer the shattering object's model is copied into
                                                       // (also 0x46D710's; the battle and spell code's frame table 0x9039D8)
-// kLeader: now ObjTrio (symbols.toml). ObjTrio record 0, the leader: +7 0x802D47, +8 the facing 0x802D48,
+// kLeader: now Party_Members (symbols.toml). Party_Members record 0, the leader: +7 0x802D47, +8 the facing 0x802D48,
                                                       // +0x27, +0x29, +0x2C, +0x2E / +0x30 its screen words, +0x34 / +0x38
                                                       // x / z, +0x3E the height, +0x4C
-constexpr std::uint32_t kMemberStride = 0x14C;        // ObjTrio's records
+constexpr std::uint32_t kMemberStride = 0x14C;        // Party_Members's records
 // kUnitSteps: now MoveCmd_F9Steps (symbols.toml). (dx, dz) dwords per facing, 8 bytes a row: one pixel's step
 // kAreaTileBase: now AreaMap_Header[2] (symbols.toml). AreaMap_Header's u16 offset word: the tile layer starts at 2 x it
 constexpr std::uint32_t kObjectStride = 0xA4;         // Sprite_Objects' and Sprite_ObjectsExtra's records

@@ -300,7 +300,7 @@ const bh::Region kCellKept[] = {{Gte_Vertices_addr, 0x18}};
 const bh::Clone* g_cur = nullptr;
 U g_args[bh::kArgs];
 
-unsigned char* Party(unsigned m) { return Mem(ObjTrio_addr + (m % 4) * at::kPartyStride); }
+unsigned char* Party(unsigned m) { return Mem(Party_Members_addr + (m % 4) * at::kPartyStride); }
 unsigned char Small(unsigned span) { return static_cast<unsigned char>(bh::Next() % span); }
 // a byte of the kind the code compares: small signed values most of the time
 unsigned char Signed(unsigned span) {

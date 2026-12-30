@@ -105,7 +105,7 @@ round could bind one twice:
 
 | Address | What |
 |---|---|
-| `0x802D40` | ObjTrio member 0, the leader; `Field_State` points at it. `+0x128` the pace (3 walk, 4 run, 2 after the walk's answer 3), `+0x134` the zone counter, `+0x136` the idle frame count, `+0x137` a state byte the walk sets, `+0x138` flags, `+0x139` the object talked to, `+0x148` the actor record index, `+0x89` a kind byte the tests read |
+| `0x802D40` | Party_Members member 0, the leader; `Field_State` points at it. `+0x128` the pace (3 walk, 4 run, 2 after the walk's answer 3), `+0x134` the zone counter, `+0x136` the idle frame count, `+0x137` a state byte the walk sets, `+0x138` flags, `+0x139` the object talked to, `+0x148` the actor record index, `+0x89` a kind byte the tests read |
 | `0x903850` / `0x903852` | the scratch words (PSX `0x1F800000`): a placement's count and bank; a found cell's x and z (`Field_CellAroundNear`); the byte `0x903850` is also AreaMap_Slope's "sloped" flag and `0x903851` indexes the step sounds `0x660960` |
 | `0x903854` / `0x903856` | the step target's cell (`Field_LeaderStepCell`) |
 | `0x903858` / `0x90385C` | the step target, 16.16 |
@@ -186,7 +186,7 @@ sound from `0x660960` and pose (+8 >> 1) + 0x10, else the pose +8, then
 **The tests.** `Field_EncounterDue`: the zone the leader stands in
 (`Area_ZoneAt`) must allow encounters (+4), the zone counter be set and at
 most `Field_StepCount` - the steps taken, counted by `0x52E580` - or 7/10 of
-them while walking, `ObjTrio +0x138` bit 0 clear, and no member with bit 6;
+them while walking, `Party_Members +0x138` bit 0 clear, and no member with bit 6;
 on foot the cell +9 steps on must be 0, and otherwise (bit 0 of
 `Field_InputFlags` clear) `0x591F30(4, 0)` and every member's `0x535C50` must
 answer. `Field_LeaderIdleTest`: past 0xF0 standing frames, one Rand in two, a
@@ -340,7 +340,7 @@ fuzz's own (entry i is one of four numbered records, so a wrong index shows);
 the 46 per-area call sites are each re-aimed at a stand-in numbered by its
 case, and area 0x4C's is a stand-in that takes no arguments.
 
-A round: the state randomised - ObjTrio, the scratch words, both flag words,
+A round: the state randomised - Party_Members, the scratch words, both flag words,
 the input, the story flags and party lists, the chapter bytes, and per test
 the objects -4..33, the extras 0..7, the effect records, the actor records -
 then the pointers set valid (`Sprite_Current` at a member or an object,

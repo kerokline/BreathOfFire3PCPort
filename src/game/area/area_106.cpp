@@ -49,7 +49,7 @@ void Set40() { AH_CALL(ScriptFlags_Set40)(); }
 extern "C" void __cdecl Area106_Handler0(void) {
     unsigned char* const member = Field_ActiveMember;
     member[0x80] = static_cast<unsigned char>(member[0x80] & 0xFE);
-    if (B(::bof3::Img(at::kEffectStates.v) + ObjTrio[0].char_id) != 0) return;
+    if (B(::bof3::Img(at::kEffectStates.v) + Party_Members[0].char_id) != 0) return;
     unsigned char* const c = Cur();
     Cond_ByteFE = 1;
     c[0] = 0;

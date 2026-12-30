@@ -262,8 +262,8 @@ field row (a name in its text buffer).
 bytes. 23,676 bytes, 40 regions.
 
 **The seeds** (after the harness's random fill; `Seed(k)`): Sprite_Current
-one of `ObjTrio`'s records half the time; every record the disturbance can
-move it to (the four sprite records, the three `ObjTrio` ones) given a
+one of `Party_Members`'s records half the time; every record the disturbance can
+move it to (the four sprite records, the three `Party_Members` ones) given a
 direction (0..7 two times in three, else 8, 9, 15, 0x80, 0xFF or any:
 rows past the steps table are read in place, the same on both passes), `+9`
 and `+0xA` at 0, 1, 2 or any, `+7` 0 or any, `+0xB` 0..19, a position (a cell

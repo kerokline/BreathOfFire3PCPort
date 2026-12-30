@@ -7,7 +7,7 @@
 // scenario (through the round's band14.py, 2026-10-04), each extent read again
 // to its last instruction (capstone); every extent is the tool's. Shapes: the
 // 45 state handlers and dispatchers kSprite (void, no arguments, run on
-// Sprite_Current - an ObjTrio record for the member states, as
+// Sprite_Current - an Party_Members record for the member states, as
 // Field_MemberFrame runs them), the four cell helpers kCall answering al
 // (ret_mask 0xFF: every caller tests al). A dispatcher's index is drawn below
 // its own table's length (the tables are back to back and unbounded); the 26
@@ -355,7 +355,7 @@ U HeightNear(U h) {
     return (h + PickOf(0, 1, 0xFFFF, 0x80, 0x81, 0xFF80, 0xFF7F, 0x7F, 0x7FFF, 0x8000, sh::Next())) & 0xFFFF;
 }
 
-// A member state runs on a party member's ObjTrio record, as
+// A member state runs on a party member's Party_Members record, as
 // Field_MemberFrame runs it; +6 the member it follows, 0..2.
 unsigned char* AsMember() {
     unsigned char* const s = Member(sh::Next());
@@ -366,9 +366,9 @@ unsigned char* AsMember() {
 
 void SeedIdleAction() {
     unsigned char* const s = AsMember();
-    sh::Mem(ObjTrio_addr + 0x89)[0] = static_cast<unsigned char>(PickOf(3, 6, 3, 6, 0, 2, 7, sh::Next()));
-    if (sh::Half()) sh::Mem(ObjTrio_addr + 0x1)[0] = 0xA;
-    if (sh::Half()) sh::Mem(ObjTrio_addr + 0x2)[0] = 1;
+    sh::Mem(Party_Members_addr + 0x89)[0] = static_cast<unsigned char>(PickOf(3, 6, 3, 6, 0, 2, 7, sh::Next()));
+    if (sh::Half()) sh::Mem(Party_Members_addr + 0x1)[0] = 0xA;
+    if (sh::Half()) sh::Mem(Party_Members_addr + 0x2)[0] = 1;
     if (sh::Often()) Field_Request = 0;
     unsigned char* const r = Member(s[6]);
     r[9] = static_cast<unsigned char>(PickOf(0, 1, 2, 4, sh::Next()));

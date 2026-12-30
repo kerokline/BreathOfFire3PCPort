@@ -40,7 +40,7 @@ using move_script::Word;
 // Sprite_Kind2 record.
 
 std::uint32_t Address(const void* p) { return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)); }
-unsigned char* Member(unsigned i) { return rv::Bytes(&ObjTrio[i]); }
+unsigned char* Member(unsigned i) { return rv::Bytes(&Party_Members[i]); }
 
 // --- the stand-ins' log ----------------------------------------------------
 
@@ -74,7 +74,7 @@ void Record(std::uint32_t what, std::uint32_t a = 0, std::uint32_t b = 0, std::u
 // the stand-ins' buffers, else the address.
 std::uint32_t Id(const void* p) {
     const std::uint32_t a = Address(p);
-    const std::uint32_t trio = Address(rv::Bytes(ObjTrio));
+    const std::uint32_t trio = Address(rv::Bytes(Party_Members));
     if (a >= trio && a < trio + 3 * at::kMemberStride) return 0x10000u + (a - trio);
     if (a >= Address(g_passage) && a < Address(g_passage) + sizeof g_passage) return 0x20000u + (a - Address(g_passage));
     return a;
@@ -119,9 +119,9 @@ void Disturb() {
     }
     case 14: {
         const unsigned k = w % 3;
-        if (k == 0) rv::Bytes(ObjTrio)[0x138] = static_cast<unsigned char>(rv::Bytes(ObjTrio)[0x138] ^ 1);
-        else if (k == 1) ObjTrio[0].step_frames = static_cast<unsigned char>(v % 3 == 0 ? 0 : v % 3 == 1 ? 4 : v);
-        else ObjTrio[0].direction = static_cast<unsigned char>(v % 8);
+        if (k == 0) rv::Bytes(Party_Members)[0x138] = static_cast<unsigned char>(rv::Bytes(Party_Members)[0x138] ^ 1);
+        else if (k == 1) Party_Members[0].step_frames = static_cast<unsigned char>(v % 3 == 0 ? 0 : v % 3 == 1 ? 4 : v);
+        else Party_Members[0].direction = static_cast<unsigned char>(v % 8);
         break;
     }
     case 15: {
@@ -220,7 +220,7 @@ std::int32_t __cdecl StubGroundAt(std::int32_t x, std::int32_t z) {
     const std::uint32_t h = Hash();
     static const int kEdges[] = {0, 0x3F, 0x40, 0x41, -0x40, -0x41, 0xBF, 0xC0, 0xC1, -0xC0, -0xC1, 0x7FFF};
     if (h % 2) return static_cast<std::int32_t>(h);
-    return static_cast<std::int32_t>((h & 0xFFFF0000u) | static_cast<std::uint16_t>(Word(At(ObjTrio_addr + 0x3e)) + kEdges[(h >> 4) % 12]));
+    return static_cast<std::int32_t>((h & 0xFFFF0000u) | static_cast<std::uint16_t>(Word(At(Party_Members_addr + 0x3e)) + kEdges[(h >> 4) % 12]));
 }
 void __cdecl StubSetAnimation(unsigned char a) { Record(28, a, Sc()); Disturb(); }
 void __cdecl StubSwapFields(unsigned a, unsigned b, unsigned keep) { Record(29, a & 0xFF, b & 0xFF, keep & 0xFF); Disturb(); }
@@ -471,7 +471,7 @@ unsigned Calls(const Clone& c) {
 
 struct Region { std::uint32_t at, size; };
 const Region kRegions[] = {
-    {0x802D40, 0x3E4},   // ObjTrio
+    {0x802D40, 0x3E4},   // Party_Members
     {0x7E091C, 8},       // the edge's x, z
     {0x802290, 4},       // the edge's area
     {0x7E11E0, 0x1000},  // Effect_Objects 0..31 (+0xB is kept inside them)
@@ -624,12 +624,12 @@ Args Seed(unsigned k) {
     case kSwapGather:
     case kExchange:
         if (Often()) Field_MemberCount = static_cast<unsigned char>(1 + Next() % 3);
-        if (Half()) rv::Bytes(ObjTrio)[0x138] = static_cast<unsigned char>(rv::Bytes(ObjTrio)[0x138] & ~1u);
+        if (Half()) rv::Bytes(Party_Members)[0x138] = static_cast<unsigned char>(rv::Bytes(Party_Members)[0x138] & ~1u);
         for (unsigned i = 0; i < 3; ++i) Member(i)[1] = static_cast<unsigned char>(Often() ? 3 : Next() % 12);
         if (k == kExchange) {
             // the frames: the larger distance moved, >> 13, 0 or not
-            const std::uint32_t lx = static_cast<std::uint32_t>(Long(At(ObjTrio_addr + 0x34)));
-            const std::uint32_t lz = static_cast<std::uint32_t>(Long(At(ObjTrio_addr + 0x38)));
+            const std::uint32_t lx = static_cast<std::uint32_t>(Long(At(Party_Members_addr + 0x34)));
+            const std::uint32_t lz = static_cast<std::uint32_t>(Long(At(Party_Members_addr + 0x38)));
             static const std::int32_t kMoved[] = {0, 0x1FFF, 0x2000, -0x2000, -0x1FFF, 0x1FFFFF, 0x7FFFFFFF, 0};
             if (Often()) Field_Kind2X = static_cast<std::int32_t>(lx + static_cast<std::uint32_t>(kMoved[Next() % 8]));
             if (Often()) Field_Kind2Z = static_cast<std::int32_t>(lz + static_cast<std::uint32_t>(kMoved[Next() % 8]));
@@ -648,12 +648,12 @@ Args Seed(unsigned k) {
             const int edge = -32 * static_cast<int>(n + 1);
             m[0x5D] = static_cast<unsigned char>(edge + static_cast<int>(Next() % 3) - 1);
         }
-        if (Half()) ObjTrio[0].step_frames = 3;
+        if (Half()) Party_Members[0].step_frames = 3;
         break;
     }
     case kSpinIn:
         if (Often()) Field_MemberCount = static_cast<unsigned char>(2 + Next() % 2);
-        if (Often()) Sprite_Current = rv::Bytes(ObjTrio);
+        if (Often()) Sprite_Current = rv::Bytes(Party_Members);
         Sprite_Current[9] = static_cast<unsigned char>(Next() % 3);
         for (unsigned i = 1; i < 3; ++i) if (Often()) Member(i)[1] = 3;
         break;
@@ -696,9 +696,9 @@ Args Seed(unsigned k) {
         if (Half()) At(EventLeader_PendingCount_addr)[0] = 0;
         if (Often()) Field_MemberCount = static_cast<unsigned char>(1 + Next() % 3);
         static const std::int32_t kNear[] = {0, 0xFFFF, 0x10000, -0xFFFF, -0x10000, 0x10001, 0x40000};
-        SetLong(At(EventLeader_PendingX_addr), static_cast<std::int32_t>(static_cast<std::uint32_t>(Long(At(ObjTrio_addr + 0x34))) +
+        SetLong(At(EventLeader_PendingX_addr), static_cast<std::int32_t>(static_cast<std::uint32_t>(Long(At(Party_Members_addr + 0x34))) +
                                                           static_cast<std::uint32_t>(kNear[Next() % 7])));
-        SetLong(At(EventLeader_PendingZ_addr), static_cast<std::int32_t>(static_cast<std::uint32_t>(Long(At(ObjTrio_addr + 0x38))) +
+        SetLong(At(EventLeader_PendingZ_addr), static_cast<std::int32_t>(static_cast<std::uint32_t>(Long(At(Party_Members_addr + 0x38))) +
                                                           static_cast<std::uint32_t>(kNear[Next() % 7])));
         break;
     }
@@ -710,7 +710,7 @@ Args Seed(unsigned k) {
         if (Half()) args.a[1] &= 0xFFFF0000u;
         // the ground near what the ground stand-in answers half the time
         static const int kNear[] = {0, 0x10, -0x10, 0x40, -0x40, 0x80};
-        if (Often()) args.a[2] = Garbage(0xFFFF, static_cast<std::uint16_t>(Word(At(ObjTrio_addr + 0x3e)) + (Half() ? 0 : kNear[Next() % 6])));
+        if (Often()) args.a[2] = Garbage(0xFFFF, static_cast<std::uint16_t>(Word(At(Party_Members_addr + 0x3e)) + (Half() ? 0 : kNear[Next() % 6])));
         break;
     }
     case kCellsBlock:

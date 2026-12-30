@@ -14,12 +14,12 @@
 
 namespace effect_6c::at {
 
-// --- the leader (ObjTrio record 0) ------------------------------------------------------
-// kLeaderState: now ObjTrio[0].step (symbols.toml). ObjTrio +2: 3 runs Sprite_ScriptTick (sub-kind 0x44)
-// kLeaderMoving: now ObjTrio[0].step_y (symbols.toml). ObjTrio +0x14, a dword: not 0 - the screen y is taken from the projection
-// kLeaderDepth: now ObjTrio[0].screen_y (symbols.toml). ObjTrio +0x30, a word sub-kind 0x44 reads and writes
-// kLeaderLift: now ObjTrio[0].height_whole (symbols.toml). ObjTrio +0x3E, an s16 (halved, negated into the vertex)
-// kLeaderAnimation: now ObjTrio[0].animation (symbols.toml). ObjTrio +0x4B: the animation sub-kind 0x44 copies
+// --- the leader (Party_Members record 0) ------------------------------------------------------
+// kLeaderState: now Party_Members[0].step (symbols.toml). Party_Members +2: 3 runs Sprite_ScriptTick (sub-kind 0x44)
+// kLeaderMoving: now Party_Members[0].step_y (symbols.toml). Party_Members +0x14, a dword: not 0 - the screen y is taken from the projection
+// kLeaderDepth: now Party_Members[0].screen_y (symbols.toml). Party_Members +0x30, a word sub-kind 0x44 reads and writes
+// kLeaderLift: now Party_Members[0].height_whole (symbols.toml). Party_Members +0x3E, an s16 (halved, negated into the vertex)
+// kLeaderAnimation: now Party_Members[0].animation (symbols.toml). Party_Members +0x4B: the animation sub-kind 0x44 copies
 
 // --- the field ------------------------------------------------------------------------
 constexpr ::bof3::image::Va kKind2ZHigh{0x905E62};       // Field_Kind2Z's high word, an s16 cell

@@ -135,10 +135,10 @@ extern "C" void __cdecl Area26_ResetCamera(void) {
 // other than 0xFF to Sprite_Current[0xB] (read again). The member id indexes
 // the table unchecked.
 extern "C" void __cdecl Area26_SpawnEffect(void) {
-    const auto z = ObjTrio[0].screen_y;
-    const auto x = ObjTrio[0].screen_x;
+    const auto z = Party_Members[0].screen_y;
+    const auto x = Party_Members[0].screen_x;
     const unsigned member = Cond_Flags[0xd2];
-    Sprite_Current = At(::bof3::Img(ObjTrio_addr));
+    Sprite_Current = At(::bof3::Img(Party_Members_addr));
     const unsigned char kind = At(::bof3::Img(Area26_EffectKinds_addr) + member)[0];
     const unsigned char slot = AH_CALL(Effect_Spawn)(1, 0, static_cast<signed char>(kind), x, z);
     if (slot != 0xFF) Sprite_Current[0xB] = slot;

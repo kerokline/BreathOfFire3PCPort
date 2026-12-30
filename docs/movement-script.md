@@ -115,7 +115,7 @@ one line - `symbols.toml` has the ops:
 | group | what |
 |---|---|
 | `0x60` | an animation from the sprite's direction; returns the direction |
-| `0x80` | flags; `84` to another object's position (a handle, as `F8`'s - no shipped script uses it); `85` the kind-2 object toward ObjTrio 0; `86` hand over to a `+0x18` script; streams (`89`, `8B`); an effect (`8C`) |
+| `0x80` | flags; `84` to another object's position (a handle, as `F8`'s - no shipped script uses it); `85` the kind-2 object toward Party_Members 0; `86` hand over to a `+0x18` script; streams (`89`, `8B`); an effect (`8C`) |
 | `0x90` | effects: spawn one at the sprite (`90`..`95`, `98`..`9D`), wait for it (`9F`) |
 | `0xB0` | sound and music (a flow op: it runs in the flow pass) |
 | `0xC0` | tints (`C0`..`C2`), 8.8 moves of the sprite's fields (`C3` `C4` `C7`), turning one step toward a direction (`C8` `CE`), an animation bank (`CB`) |
@@ -147,7 +147,7 @@ The takeover, [`src/game/move_groups.cpp`](../src/game/move_groups.cpp),
 keeps all of it. Its start-up fuzz (`BOF3X_SHADOW=move_groups`) drives each
 handler directly: an op in or just past the group's range, random operands
 and state - a context, a sprite, the field state, a party object, the tint
-and party records, ObjTrio 0, `Sprite_Kind2`, eight globals - with each op's
+and party records, Party_Members 0, `Sprite_Kind2`, eight globals - with each op's
 boundaries seeded, and recording stand-ins for the 29 callees and the area's
 two tables. **30,000 rounds, 0 mismatches, all 112 ops of the seven groups
 generated.** Negative controls, one planted bug each: 21 that change

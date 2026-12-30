@@ -45,8 +45,8 @@ U RecordChecked(U base, U stride, unsigned count, unsigned index, const char* ar
     return base + index * stride;
 }
 
-// Field_Members' byte of the party slot `slot` (ObjTrio + 0x148, 0x14C apart).
-unsigned char MemberAt(unsigned slot) { return (rv::Bytes(ObjTrio) + 0x148)[slot * rest_2d::at::kObjStride]; }
+// Field_Members' byte of the party slot `slot` (Party_Members + 0x148, 0x14C apart).
+unsigned char MemberAt(unsigned slot) { return (rv::Bytes(Party_Members) + 0x148)[slot * rest_2d::at::kObjStride]; }
 
 U RecordOf(unsigned member) { return ::bof3::Img(CharacterRecords_addr) + member * rest_2d::at::kRecordStride; }
 

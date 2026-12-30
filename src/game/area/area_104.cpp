@@ -140,9 +140,9 @@ bool BoxLeaves(const unsigned char* o) {
 // bit 12 4, else 0; then the plate state table by +1 (read after the calls;
 // ours aborts past its five entries).
 void PlateRun(const WorldMapTables& t) {
-    const U steps = ObjTrio[0].step_frames;
-    const U zs = steps * static_cast<std::uint32_t>(ObjTrio[0].step_z) + static_cast<std::uint32_t>(ObjTrio[0].z);
-    const U xs = steps * static_cast<std::uint32_t>(ObjTrio[0].step_x) + static_cast<std::uint32_t>(ObjTrio[0].x);
+    const U steps = Party_Members[0].step_frames;
+    const U zs = steps * static_cast<std::uint32_t>(Party_Members[0].step_z) + static_cast<std::uint32_t>(Party_Members[0].z);
+    const U xs = steps * static_cast<std::uint32_t>(Party_Members[0].step_x) + static_cast<std::uint32_t>(Party_Members[0].x);
     const auto x = static_cast<short>(xs >> 16);
     const auto z = static_cast<short>(zs >> 16);
     rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->step_x, x);
@@ -872,7 +872,7 @@ extern "C" void __cdecl Area104_BoatRun(void) {
 // twenty; ours aborts), +0 = 1, kind +5 = 0x5C, +1 = 3 (the rise), +0xA = its
 // delay 0, 8, 0x10, 0x18.
 extern "C" void __cdecl Area104_BoatStart(void) {
-    Cur()[8] = ObjTrio[0].direction;
+    Cur()[8] = Party_Members[0].direction;
     const U area = Game_AreaNumber;
     if (area >= 200) bof3::Fatal("Area104_BoatStart: area %u is past Area_Descriptors' 200", static_cast<unsigned>(area));
     const U descriptor = static_cast<U>(Long(At(::bof3::Img(Area_Descriptors_addr) + area * 4)));
@@ -903,9 +903,9 @@ extern "C" void __cdecl Area104_BoatStart(void) {
 // +0xB; else (the boat stalled) the frame 1 or 2 by Frame_Counter bit 1
 // and the back bar only.
 extern "C" void __cdecl Area104_BoatFollow(void) {
-    rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->x, ObjTrio[0].x);
-    rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->z, ObjTrio[0].z);
-    rv::Store<unsigned>(rv::Current<records::SpriteHead>()->height_whole, ObjTrio[0].height_whole);
+    rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->x, Party_Members[0].x);
+    rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->z, Party_Members[0].z);
+    rv::Store<unsigned>(rv::Current<records::SpriteHead>()->height_whole, Party_Members[0].height_whole);
     AH_CALL(Sprite_UpdateScreenA)();
     if ((Draw_PassFlags & 0x1B) == 0) return;
     const auto frame = AH_AT(GaugeFrameFn, area_w2e::kGaugeFrame121.v);
@@ -916,10 +916,10 @@ extern "C" void __cdecl Area104_BoatFollow(void) {
         bar(0x40, 1);
         return;
     }
-    if (rv::Bytes(ObjTrio)[0xa] == 0) {
+    if (rv::Bytes(Party_Members)[0xa] == 0) {
         frame(0xDC, 0x10, 0);
         bar(0x40, 0);
-        bar(static_cast<unsigned char>(0x40 - rv::Bytes(ObjTrio)[0xb]), 1);
+        bar(static_cast<unsigned char>(0x40 - rv::Bytes(Party_Members)[0xb]), 1);
         return;
     }
     frame(0xDC, 0x10, (Frame_Counter & 2) != 0 ? 1 : 2);
@@ -974,10 +974,10 @@ extern "C" void __cdecl Area104_DrawEngineGauge(U width, U bar) {
 // (answering 0) with +8 ^ 4; both 0: the leader's facing = +8 and the follow.
 extern "C" void __cdecl Area104_BoatTurn(void) {
     const auto step = AH_AT(TurnStepFn, kBoatTurnStep.v);
-    if (Cur()[8] != ObjTrio[0].direction) {
-        if (step(Cur()[8], ObjTrio[0].direction) != 0) return;
-        if (step(static_cast<U>(Cur()[8] ^ 4), ObjTrio[0].direction) != 0) return;
-        ObjTrio[0].direction = Cur()[8];
+    if (Cur()[8] != Party_Members[0].direction) {
+        if (step(Cur()[8], Party_Members[0].direction) != 0) return;
+        if (step(static_cast<U>(Cur()[8] ^ 4), Party_Members[0].direction) != 0) return;
+        Party_Members[0].direction = Cur()[8];
     }
     area_harness::Phase(kBoatFollow.v)();
 }
@@ -1008,7 +1008,7 @@ extern "C" unsigned char __cdecl Area104_BoatTurnStep(U from, U to) {
     }
     Cur()[8] = static_cast<unsigned char>(Cur()[8] & 7);
     unsigned char* const o = Cur();
-    ObjTrio[0].direction = o[8];
+    Party_Members[0].direction = o[8];
     o[9] = 8;
     area_harness::Phase(kBoatSpin.v)();
     Cur()[1] = 2;
@@ -1041,9 +1041,9 @@ extern "C" void __cdecl Area104_SteamWait(void) {
         c[0xA] = static_cast<unsigned char>(c[0xA] - 1);
         return;
     }
-    rv::Store<std::int32_t>(rv::As<records::SpriteHead>(c)->x, ObjTrio[0].x);
-    rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->z, ObjTrio[0].z);
-    const auto y = static_cast<std::int32_t>(static_cast<std::uint32_t>(ObjTrio[0].height) + 0x800000u);
+    rv::Store<std::int32_t>(rv::As<records::SpriteHead>(c)->x, Party_Members[0].x);
+    rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->z, Party_Members[0].z);
+    const auto y = static_cast<std::int32_t>(static_cast<std::uint32_t>(Party_Members[0].height) + 0x800000u);
     rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->height, y);
     AH_AT(area_harness::Handler, area_w2e::kSteamRise.v)();
     Cur()[1] = static_cast<unsigned char>(Cur()[1] + 1);
@@ -1097,9 +1097,9 @@ extern "C" void __cdecl Area104_TideRaceTail(void) {
         const unsigned char slot = AH_CALL(Effect_FindFree)();
         if (slot != 0xFF) {
             unsigned char* const e = EffectRecord("Area104_TideRaceTail", static_cast<signed char>(slot));
-            const U z = ObjTrio[0].z_whole;
+            const U z = Party_Members[0].z_whole;
             e[0] = static_cast<unsigned char>(e[0] + 1);
-            const U x = ObjTrio[0].x_whole;
+            const U x = Party_Members[0].x_whole;
             e[5] = 0x6A;
             e[9] = 0x19;
             e[0xA] = 0;
@@ -1140,7 +1140,7 @@ extern "C" void __cdecl Area104_TideCountdown(void) {
     if (request == 5) {
         Field_ScriptFlags = static_cast<unsigned short>(Field_ScriptFlags & 0xFFBF);
         AH_CALL(Effect_Release)();
-    } else if (request == 0 && ObjTrio[0].state == 0xC && !Cheats_TideNoLimit()) {   // DIV-0268: the clock stands
+    } else if (request == 0 && Party_Members[0].state == 0xC && !Cheats_TideNoLimit()) {   // DIV-0268: the clock stands
         unsigned char* const c = Cur();
         if (c[0xA] != 0) {
             c[0xA] = static_cast<unsigned char>(c[0xA] - 1);
@@ -1174,8 +1174,8 @@ extern "C" void __cdecl Area104_TideCountdown(void) {
     area_harness::Phase(kDrawPanel.v)();
 
     // the ring
-    const std::int32_t dx = static_cast<std::int16_t>(ObjTrio[0].x_whole) - 0x25;
-    const std::int32_t dz = static_cast<std::int16_t>(ObjTrio[0].z_whole) - 0x2D;
+    const std::int32_t dx = static_cast<std::int16_t>(Party_Members[0].x_whole) - 0x25;
+    const std::int32_t dz = static_cast<std::int16_t>(Party_Members[0].z_whole) - 0x2D;
     const std::int32_t cx = static_cast<std::int32_t>(static_cast<U>(AH_CALL(Math_Cos)(0x200)) * static_cast<U>(dx - dz)) >> 12;
     const std::int32_t sx = cx + 0xFA + Widescreen_Anchor();   // DIV-0041: with the panel (the PSP's 250 -> 282)
     const std::int32_t cz = static_cast<std::int32_t>(static_cast<U>(AH_CALL(Math_Cos)(0x200)) * static_cast<U>(dz + dx)) >> 12;
@@ -1355,7 +1355,7 @@ extern "C" void __cdecl Area105_Tail61(void) {
 extern "C" unsigned char __cdecl Area105_StepHook(U, U z) {
     if (Cond_ByteFA >= 0xA) return 0;
     if (Cond_ByteFD != 0) return 0;
-    const unsigned char facing = ObjTrio[0].direction;
+    const unsigned char facing = Party_Members[0].direction;
     area_w2e::at::kFoundX = facing;
     if (facing == 0 || facing == 1 || facing == 2) return 0;
     if (static_cast<std::int16_t>(z >> 16) <= 0x1D) return 0;

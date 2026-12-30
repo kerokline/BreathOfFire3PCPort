@@ -104,7 +104,7 @@ static_assert(kCount == sizeof kAll14 / sizeof kAll14[0], "one enum entry a clon
 U RandEffect(const U*, U answer) {
     const U n = sh::Noise();
     switch (n % 5) {
-    case 0: Mem(ObjTrio_addr + 0x8)[0] = static_cast<unsigned char>(n >> 8); break;
+    case 0: Mem(Party_Members_addr + 0x8)[0] = static_cast<unsigned char>(n >> 8); break;
     case 1: Mem(AreaEntry_PendingFlags_addr)[0] = static_cast<unsigned char>(n >> 8); break;
     case 2: SetWord(Mem(AreaEntry_PendingArea_addr), n >> 8); break;
     case 3: SetLong(Mem(at::kPendingX_addr), static_cast<std::int32_t>(n)); break;
@@ -254,7 +254,7 @@ void Disturb(U h) {
     case 7: Mem(ReturnPoint_Away_addr)[0] = static_cast<unsigned char>((v & 1) ? 0 : v >> 1); break;
     case 8: SetWord(Mem(ModeRest_MusicWord_addr), (v & 1) ? 0x6Eu : v >> 1); break;
     case 9: Mem(AreaW0b_PartySet_addr)[0] = static_cast<unsigned char>(v); break;
-    case 10: Mem((v & 1) ? (ObjTrio_addr + 0x8) : AreaEntry_PendingFlags_addr)[0] = static_cast<unsigned char>(v >> 1); break;
+    case 10: Mem((v & 1) ? (Party_Members_addr + 0x8) : AreaEntry_PendingFlags_addr)[0] = static_cast<unsigned char>(v >> 1); break;
     case 11: SetWord(Mem(ReturnPoint_X_addr + 4 * ((v & 3) % 3)), v >> 2); break;
     case 12: Field_InputFlags = static_cast<unsigned char>(v); break;
     case 13: Mem(MenuLists_PartyChanged_addr)[0] = static_cast<unsigned char>((v & 1) ? 0 : v >> 1); break;

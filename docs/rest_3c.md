@@ -21,7 +21,7 @@ The band is one thing: **61 consecutive slots of `Effect_Handlers`**
 through `0x64E540[ability]` (acting kind 4) or `0x64E72C[category][item]`.
 Slot 86 is `BareRet` (`0x437CC0`, BH's); slots 50..85 and 87..111 are
 this group's. A slot reads the actor `0x904B34` and the target `0x904B54`
-(0..2 a member of `ObjTrio`, stride 0x14C; 3..10 the enemy object `t - 3`,
+(0..2 a member of `Party_Members`, stride 0x14C; 3..10 the enemy object `t - 3`,
 `0x93B960`, stride 0x128) and fills the result record `*0x904B60` (+4 the HP
 delta, positive damage; +6 the AP delta; +8 flags), or changes a record
 directly. **Every name is a hypothesis from the code's shape** (`symbols.toml`
@@ -91,11 +91,11 @@ jumps to one of R3B's bodies and answers its eax.
 | 76 | `0x44D580` | `Effect_Inflict40Heal20Ap4` | `0x44F1D0(target, 0x40)`; R +8 \|= 2, +4 = -20, +6 = -4 |
 | 84 | `0x44D6A0` | `Effect_CureBFCHealMax` | `Battle_ClearStatus(target, 0xBFC)`, `jmp 0x44C170` (R +4 = -(a member's maximum HP)) |
 | 87 | `0x44D6D0` | `Effect_EnemyRaiseAAAE` | MissTail; enemy (target - 3): +0xAA up 2 and +0xAE up 1, each once (marker bit 0 of +0xAB / +0xAF), each held to 7 |
-| 90 | `0x44D850` | `Effect_Inflict800Unguarded` | `ObjTrio +0x134` at the target's stride bits 0/1: R +8 = 1. Else a member's +0x143 = 0; `0x44FCA0(0x800)` not 0: R +8 = 1; else MissTail |
+| 90 | `0x44D850` | `Effect_Inflict800Unguarded` | `Party_Members +0x134` at the target's stride bits 0/1: R +8 = 1. Else a member's +0x143 = 0; `0x44FCA0(0x800)` not 0: R +8 = 1; else MissTail |
 | 93 | `0x44D9D0` | `Effect_TargetFlag2000` | resisted: R +8 = 1, `Battle_SetDamagePopup(0, target)`; else the target's +0x134 / +0x114 \|= 0x2000, `Battle_RecalcStats(target)`; both `jmp 0x44FB30` |
 | 95 | `0x44DB40` | `Effect_EnemyDouble94And96` | MissTail; enemy (target - 3)'s +0x94 and +0x96 doubled, held to 0xFFFF |
 | 96 | `0x44DBC0` | `Effect_DropFromTurnOrder` | R +4 = 0; resisted: R +8 = 1; else MissTail, `Battle_ReturnQueuedItem(target)`, `Battle_RemoveFromTurnOrder(target)` |
-| 97 | `0x44DC10` | `Effect_FlushTurnOrder` | MissTail; `0x904B8E = 4`; `ObjTrio +0x134` at the target's stride \|= 0x10; turn-order slots `0x904AE2 - 1` .. `0x904AE3` inclusive not 0xFF: `Battle_ReturnQueuedItem(slot index)`, the slot = 0xFF |
+| 97 | `0x44DC10` | `Effect_FlushTurnOrder` | MissTail; `0x904B8E = 4`; `Party_Members +0x134` at the target's stride \|= 0x10; turn-order slots `0x904AE2 - 1` .. `0x904AE3` inclusive not 0xFF: `Battle_ReturnQueuedItem(slot index)`, the slot = 0xFF |
 | 98 | `0x44DCA0` | `Effect_RaiseStat4By10` | MissTail; R3D's `0x44F650(10, 4)` (R byte +0x18 + 10, held to -25..50); `Battle_RecalcStats(target)` |
 | 101 | `0x44DDD0` | `Effect_HealAndCureBFC` | R +4 = `Effect_HealAmount(actor, target)`; `Battle_ClearStatus(target, 0xBFC)` |
 | 106 | `0x44DFD0` | `Effect_ActorStepThenHpToOne` | a member actor: its character record's +0x1E below 5 - it and the member's +0x9E up one; `Char_RecalcStats`, the party loops of slot 75. An enemy actor with +0xB0 not 0xFFFF: maximum less a tenth of its data record's word +0x24 (when above it), +0xD0 less the same, HP held to the maximum. Then unless resisted R +4 = the target's HP - 1 |
@@ -400,7 +400,7 @@ group's file.
 
 ## 7. Latent defects (Capcom's, described, not fixed)
 
-- **Slot 97 (`Effect_FlushTurnOrder`) writes `ObjTrio +0x134` at the
+- **Slot 97 (`Effect_FlushTurnOrder`) writes `Party_Members +0x134` at the
   target's stride with no enemy branch**: an enemy target (3..10) would OR
   0x10 into `0x8031B0 + 0x14C (t - 3)` - the window records and past them.
   Ours aborts. Its loop runs **through** `0x904AE3` inclusive, where
@@ -415,7 +415,7 @@ group's file.
   enemy index 253..255 (a write past the image's end, a fault) and slot
   95's -3..-1 (writes into the battle task slots below the enemies). Ours
   aborts on both.
-- **Slot 90 reads `+0x134` at ObjTrio's stride for any target**: for an
+- **Slot 90 reads `+0x134` at Party_Members's stride for any target**: for an
   enemy target the miss is decided by bits 0 / 1 of a byte of the window
   records or past them (`0x8031B0 + 0x14C (t - 3)`), not of the enemy. Ours
   reads the same bytes, so it behaves identically; whether play reaches it

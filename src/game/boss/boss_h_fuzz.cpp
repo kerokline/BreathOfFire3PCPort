@@ -218,15 +218,15 @@ void SeedOps(unsigned k) {
     case kOpDeath:
         break;
     case kRetarget:
-        Mem(ObjTrio_addr + 0x124)[0] = static_cast<unsigned char>(bh::Often() ? BH_PICK(4, 4, 3, 5, 0x84, 0) : bh::Next());
+        Mem(Party_Members_addr + 0x124)[0] = static_cast<unsigned char>(bh::Often() ? BH_PICK(4, 4, 3, 5, 0x84, 0) : bh::Next());
         break;
     case kLeaderId:
-        Mem(ObjTrio_addr + 0x89)[0] = static_cast<unsigned char>(bh::Often() ? bh::Next() % 8 : bh::Next());
+        Mem(Party_Members_addr + 0x89)[0] = static_cast<unsigned char>(bh::Often() ? bh::Next() % 8 : bh::Next());
         break;
     case kUpdate:
         Mem(BossH_Enemy1Status_addr)[1] = StatusByte();
         Mem(BossH_Enemy2Status_addr)[1] = StatusByte();
-        Mem(ObjTrio_addr + 0x134)[0] = static_cast<unsigned char>(bh::Next());
+        Mem(Party_Members_addr + 0x134)[0] = static_cast<unsigned char>(bh::Next());
         [[fallthrough]];
     case kCorners:
         // the grid's width: small, the area's own (a few dozen cells), or any
@@ -255,8 +255,8 @@ void DisturbOps(U h) {
     case 0: Mem(BossH_Enemy1Status_addr)[1] = static_cast<unsigned char>(h >> 16); break;
     case 1: Mem(BossH_Enemy2Status_addr)[1] = static_cast<unsigned char>(h >> 16); break;
     case 2: Mem(AreaMap_Header_addr)[0] = static_cast<unsigned char>((h >> 16) % 0x40); break;
-    case 3: Mem(ObjTrio_addr + 0x134)[0] = static_cast<unsigned char>(h >> 16); break;
-    default: Mem(ObjTrio_addr + 0x124)[0] = static_cast<unsigned char>(h >> 16); break;
+    case 3: Mem(Party_Members_addr + 0x134)[0] = static_cast<unsigned char>(h >> 16); break;
+    default: Mem(Party_Members_addr + 0x124)[0] = static_cast<unsigned char>(h >> 16); break;
     }
 }
 

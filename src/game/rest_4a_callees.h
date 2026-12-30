@@ -29,9 +29,9 @@ constexpr ::bof3::image::Va kAutoMode{0x904B35};          // u8: the auto-target
 constexpr ::bof3::image::Va kTarget{0x904B44};            // u8: the target the checks store
 // kForcedActor: now BattlePhases_B8B (symbols.toml). u8: the actor the auto-target check compares
 // kPartyPick: now Battle_PartyStanding (symbols.toml). u8: 1 keeps a member's pick off the party
-// kMemberAction: now ObjTrio_addr + 0x126 (symbols.toml). ObjTrio + 0x126 (u16): a member's action
-// kMemberMode: now ObjTrio_addr + 0x125 (symbols.toml). ObjTrio + 0x125 (u8): a member's auto mode
-// kMemberOdds: now ObjTrio[0].count_4000 (symbols.toml). ObjTrio + 0x142 (s8): the odds of a party pick, by 20
+// kMemberAction: now Party_Members_addr + 0x126 (symbols.toml). Party_Members + 0x126 (u16): a member's action
+// kMemberMode: now Party_Members_addr + 0x125 (symbols.toml). Party_Members + 0x125 (u8): a member's auto mode
+// kMemberOdds: now Party_Members[0].count_4000 (symbols.toml). Party_Members + 0x142 (s8): the odds of a party pick, by 20
 constexpr U kMemberStride = 0x14C;
 constexpr ::bof3::image::Va kEnemyIntel{0x93BA1A};        // enemy record + 0xBA (u16), records from 0x93B960, 0x128 apart:
                                            // BattleEnemy::intel (named kEnemyHp until 2026-10-20; IDEAS I49)

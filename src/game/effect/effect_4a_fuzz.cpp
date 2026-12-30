@@ -210,11 +210,11 @@ void Seed(unsigned) {
     s[0xB] = static_cast<unsigned char>(PickOf(0x36, 0x37, 0x35, 0x33, 0xFF, sh::Next()));
     // records 0 and 1 at, past and short of the leader's x
     const U leader = sh::Next();
-    SetLong(Mem(ObjTrio_addr + 0x34), static_cast<std::int32_t>(leader));
+    SetLong(Mem(Party_Members_addr + 0x34), static_cast<std::int32_t>(leader));
     SetLong(Mem(Sprite_Objects_addr + 0x34), static_cast<std::int32_t>(leader + PickOf(0, 1, 0xFFFFFFFFu, 0x10000, 0xFFFF0000u, 0x80000000u, sh::Next())));
     SetLong(Mem(Sprite_Objects_addr + 0xd8), static_cast<std::int32_t>(leader + PickOf(0, 1, 0xFFFFFFFFu, 0x10000, 0xFFFF0000u, 0x80000000u, sh::Next())));
     // the third member's x about the line (signed)
-    SetLong(Mem(ObjTrio_addr + 0x2cc), static_cast<std::int32_t>(PickOf(0x340000, 0x33FFFF, 0x340001, 0, 0x80000000u, 0xFFFFFFFFu, sh::Next())));
+    SetLong(Mem(Party_Members_addr + 0x2cc), static_cast<std::int32_t>(PickOf(0x340000, 0x33FFFF, 0x340001, 0, 0x80000000u, 0xFFFFFFFFu, sh::Next())));
     // the held word: the three that count, near ones, none
     SetWord(Mem(Input_Held_addr), PickOf(0x3000, 0x6000, 0x2000, 0x2001, 0x7000, 0x1000, 0, sh::Next()));
     Field_Request = static_cast<unsigned char>(PickOf(2, 0, 1, 3, sh::Next()));
@@ -232,7 +232,7 @@ void Disturb(U h) {
     case 0: s[9] = static_cast<unsigned char>((v & 1) ? 1u : v >> 1); break;
     case 1: s[3 + (v & 1)] = static_cast<unsigned char>((v >> 1) % at::kSpriteCount); break;
     case 2: Mem(::bof3::Img(at::kCounterB.v))[0] = static_cast<unsigned char>((v & 3) == 0 ? 0xFEu : (v & 3) == 1 ? 0u : v >> 2); break;
-    case 3: SetLong(Mem(ObjTrio_addr + 0x2cc), static_cast<std::int32_t>((v & 1) ? 0x340000u - 1 + ((v >> 1) & 1) : v)); break;
+    case 3: SetLong(Mem(Party_Members_addr + 0x2cc), static_cast<std::int32_t>((v & 1) ? 0x340000u - 1 + ((v >> 1) & 1) : v)); break;
     case 4: s[0xB] = static_cast<unsigned char>((v & 1) ? 0x37u : v >> 1); break;
     case 5: SetWord(Mem(Input_Held_addr), (v & 1) ? 0x3000u : v >> 1); break;
     case 6: Mem(::bof3::Img(at::kCounter.v))[0] = static_cast<unsigned char>((v & 1) ? 0x35u : v >> 1); break;

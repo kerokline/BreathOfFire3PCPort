@@ -53,7 +53,7 @@ void PlaceOneObject(std::uint32_t positions, std::uint32_t weights) {
         const std::int32_t ground = AH_CALL(AreaMap_Elevation)(tObject->x, z);
         rv::Store<unsigned>(rv::As<records::SpriteObject>(object)->height_whole, static_cast<unsigned>(ground));
     }
-    Field_StepCount = static_cast<unsigned short>(Long(Mem(::bof3::Img(ObjTrio_addr) + 0x134)) - 5);
+    Field_StepCount = static_cast<unsigned short>(Long(Mem(::bof3::Img(Party_Members_addr) + 0x134)) - 5);
 }
 
 }  // namespace

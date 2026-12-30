@@ -24,8 +24,8 @@ using U = std::uint32_t;
 constexpr ::bof3::image::CodeVa kFadeDraw{bof3::addr::EffectKindAA_DrawFill};        // R3F's EffectKindAA_DrawFill: void(unsigned shade) - reads the argument's low byte
 
 // --- kinds 0xAC, 0xAD, 0xBA ------------------------------------------------------
-constexpr ::bof3::image::Va kMember2X{0x80300C};          // ObjTrio record 2 +0x34: the third member's x, 16.16
-constexpr ::bof3::image::Va kMember2Z{0x803010};          // ObjTrio record 2 +0x38: its z
+constexpr ::bof3::image::Va kMember2X{0x80300C};          // Party_Members record 2 +0x34: the third member's x, 16.16
+constexpr ::bof3::image::Va kMember2Z{0x803010};          // Party_Members record 2 +0x38: its z
 constexpr ::bof3::image::Va kCounter{0x903848};           // the chapters' counter byte kind 0xAD's rise waits on (0xB)
 constexpr ::bof3::image::Va kExtra1X{0x8020D8};           // Sprite_ObjectsExtra record 1 +0x34 (kind 0xBA's line's anchor)
 constexpr ::bof3::image::Va kExtra1Z{0x8020DC};           // ... +0x38
@@ -52,7 +52,7 @@ constexpr ::bof3::image::Va kQuakeLast{0x695A2C};         // u8 x 16 x 15: the l
 // --- area 109's switch (Area_CellHooks' entry for area 0x6D) -------------------------
 // kStoryFlags: now Cond_Flags[0xa0] (symbols.toml). the story flag row Flags_* are handed
 constexpr ::bof3::image::Va kPatternFlags{0x65DE60};      // the three story flag numbers (image .data, E5A's kStoryBits)
-// kLeaderFacing: now ObjTrio[0].direction (symbols.toml). ObjTrio +8: the leader's facing byte
+// kLeaderFacing: now Party_Members[0].direction (symbols.toml). Party_Members +8: the leader's facing byte
 
 // --- kind 0x18 sub-kind 0x41's two draws ------------------------------------------
 constexpr ::bof3::image::Va kPanelVertices{0x65ED30};     // 8 vertices of three bytes (x, z, lift) - two quads (image .data)

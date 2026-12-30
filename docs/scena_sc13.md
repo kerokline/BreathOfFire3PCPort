@@ -84,7 +84,7 @@ Chapter 13's tables follow its vtable, chapter 14's its own (`symbols.toml`
 | `0x661834` | `Scena14_States` | 3 | Scena14_Frame | ScenaShared_State0, EnterArea, Run |
 | `0x661840` | `Scena14_Runs` | 10 | Scena14_Run | ret, Run1..Run7, ret, ret |
 | `0x661868` | `Scena14_ShakeOffsets` | 4 signed bytes | Scena14_Shake by `Frame_Counter & 3` | 0, 1, 0, -1 |
-| `0x66186C` | `Scena14_TalkWho` | 2 x 4 bytes | Scena14_TalkByMember (from Run6) | member bytes (ObjTrio `+0x89`) |
+| `0x66186C` | `Scena14_TalkWho` | 2 x 4 bytes | Scena14_TalkByMember (from Run6) | member bytes (Party_Members `+0x89`) |
 | `0x661874` | `Scena14_TalkLines` | 2 x 4 words | the same | the message each member byte picks |
 | `0x661884` | `Scena14_Objects` | 8 | Scena14_ObjectTrigger (object, bits) | Object00..07 (then a 0 dword, `Scena15_Hooks`) |
 | `0x6BC738` | `Scena13_Slot` | byte | chapter 13's scenes | the effect slot taken and waited on |
@@ -215,7 +215,7 @@ then doing one thing and storing the next step.
   with `+0xB` bit 0 get `+0x1C` = `+0x2E`, `+0x18` = `+0x20`, `+0x1A` =
   `+0x22`, `+0x10` = 0; then each member after the leader has the 0xA4
   bytes of the record `Character_IndexById[its party byte]` names copied
-  to its ObjTrio `+0x80` - a party restored before a battle.
+  to its Party_Members `+0x80` - a party restored before a battle.
 
 **As the originals have them** (each kept, and each said at its site):
 chapter 13's run 4 holds the switch bound 0x1F in `ebx`, and step 0x1E
@@ -275,7 +275,7 @@ and chapter 14's with 14:
   record index `0x669734`, `0x929F10`, `Draw_OtSlot`, `Draw_SortOnX`; and
   the two object tables.
 - **Seed**, every round: the member count 0..3 (run 7 of chapter 14 copies
-  a record per member into ObjTrio), the slot bytes 0..0x13, the record
+  a record per member into Party_Members), the slot bytes 0..0x13, the record
   index 0..7 and the object pointer `0x903804` at a sprite record - each of
   which the originals write through; then, most of the time each, the
   areas and `Cond_ByteFD` values the chapter tests, the request byte 0 / 1
@@ -632,9 +632,9 @@ Latent, described and kept (none fixed):
 
 - **Index-driven writes the originals do not bound**, each safe for the
   values the game stores and each a wild write for others: chapter 14's
-  run 7 step 0x17 copies 0xA4 bytes into ObjTrio for every member after the
+  run 7 step 0x17 copies 0xA4 bytes into Party_Members for every member after the
   leader below `Field_MemberCount` (a count above 3 writes past the three
-  ObjTrio records); run 2 step 0x11 and run 3 step 9 write the record
+  Party_Members records); run 2 step 0x11 and run 3 step 9 write the record
   `0x903A70 + [0x669734] * 0xA4` (a byte above 7 is past the eight
   records); run 4 step 0x10 writes `+1` of the effect record `Scena14_Slot`
   names without checking it (0xFF - `Effect_FindFree`'s "none" - lands

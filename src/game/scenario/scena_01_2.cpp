@@ -359,10 +359,10 @@ void ScriptXor(unsigned bits) { Field_ScriptFlags = static_cast<unsigned short>(
 
 void Distance(int delta) { Camera_Distance = static_cast<short>(Camera_Distance + delta); }
 
-// The leader's record (ObjTrio's first member) and the second's.
-unsigned char* Leader() { return rv::Bytes(ObjTrio); }
+// The leader's record (Party_Members's first member) and the second's.
+unsigned char* Leader() { return rv::Bytes(Party_Members); }
 
-unsigned char* Second() { return rv::Bytes(&ObjTrio[1]); }
+unsigned char* Second() { return rv::Bytes(&Party_Members[1]); }
 
 short LeaderWord(unsigned off) { return static_cast<short>(Word(Leader() + off)); }
 

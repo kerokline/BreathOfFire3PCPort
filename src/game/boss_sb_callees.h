@@ -39,13 +39,13 @@ constexpr ::bof3::image::Va kTarget{0x904B44};           // u8: the target
 // kHookEvent: now BattleHook_Event (symbols.toml). BattleHook_Event
 // kCurrentEnemy: now BattleE3_CurrentEnemy (symbols.toml). the enemy BattleEnemy_RunAll is running (its object)
 
-// --- the party's leader (ObjTrio + 0) ---------------------------------------
-// kLeader: now ObjTrio (symbols.toml). ObjTrio: B07's event hook makes it Sprite_Current
-// kLeaderHp: now ObjTrio[0].hp (symbols.toml). u16 +0x98: the leader's HP
-// kLeaderTarget: now ObjTrio_addr + 0x124 (symbols.toml). u8 +0x124: the member's target
-// kLeaderCmdKind: now ObjTrio_addr + 0x125 (symbols.toml). u8 +0x125: the member's command kind
-// kLeaderCmdId: now ObjTrio_addr + 0x126 (symbols.toml). u16 +0x126: the member's command id
-// kLeaderFlags: now ObjTrio_addr + 0x134 (symbols.toml). dword +0x134: bit 1 set and cleared by the event hooks
+// --- the party's leader (Party_Members + 0) ---------------------------------------
+// kLeader: now Party_Members (symbols.toml). Party_Members: B07's event hook makes it Sprite_Current
+// kLeaderHp: now Party_Members[0].hp (symbols.toml). u16 +0x98: the leader's HP
+// kLeaderTarget: now Party_Members_addr + 0x124 (symbols.toml). u8 +0x124: the member's target
+// kLeaderCmdKind: now Party_Members_addr + 0x125 (symbols.toml). u8 +0x125: the member's command kind
+// kLeaderCmdId: now Party_Members_addr + 0x126 (symbols.toml). u16 +0x126: the member's command id
+// kLeaderFlags: now Party_Members_addr + 0x134 (symbols.toml). dword +0x134: bit 1 set and cleared by the event hooks
 
 // --- the enemies' objects (0x93B960 + n * 0x128) -----------------------------
 // kEnemy0: now Battle_Enemies (symbols.toml).

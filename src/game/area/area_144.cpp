@@ -83,7 +83,7 @@ extern "C" void __cdecl Area144_SceneByRowFlags(void) {
         return;
     }
     if (AH_CALL(Flags_Test)(FlagRow(), 0x18) == 0) {
-        if (B(::bof3::Img(ObjTrio_addr) + 0x89) == 2) {
+        if (B(::bof3::Img(Party_Members_addr) + 0x89) == 2) {
             scene(4);
             set_row(0x18);
         } else {
@@ -93,7 +93,7 @@ extern "C" void __cdecl Area144_SceneByRowFlags(void) {
         return;
     }
     if (AH_CALL(Flags_Test)(FlagRow(), 0x19) == 0) {
-        const unsigned char who = B(::bof3::Img(ObjTrio_addr) + 0x89);
+        const unsigned char who = B(::bof3::Img(Party_Members_addr) + 0x89);
         if (who == 8) {
             scene(7);
             set_row(0x19);
@@ -104,13 +104,13 @@ extern "C" void __cdecl Area144_SceneByRowFlags(void) {
         return;
     }
     if (AH_CALL(Flags_Test)(FlagRow(), 0x1A) == 0) {
-        const unsigned char who = B(::bof3::Img(ObjTrio_addr) + 0x89);
+        const unsigned char who = B(::bof3::Img(Party_Members_addr) + 0x89);
         scene(who == 7 ? 0xA : who == 8 ? 9 : 8);
         rewind();
         return;
     }
     if (AH_CALL(Flags_Test)(FlagRow(), 0x1B) == 0) {
-        if (B(::bof3::Img(ObjTrio_addr) + 0x89) == 7) {
+        if (B(::bof3::Img(Party_Members_addr) + 0x89) == 7) {
             scene(0xD);
             set_row(0x1B);
         } else {
@@ -134,11 +134,11 @@ extern "C" void __cdecl Area144_WalkToZ1D8(void) {
 
 // original 0x421000 (area 144 +0x3C[2]; PSX 0x801F3AB4): the third party
 // record's +0x89 4, the script position + 3.
-extern "C" void __cdecl Area144_SkipIfMember3Is4(void) { SkipIf(::bof3::Img(ObjTrio_addr) + 0x321, 4); }
+extern "C" void __cdecl Area144_SkipIfMember3Is4(void) { SkipIf(::bof3::Img(Party_Members_addr) + 0x321, 4); }
 
 // original 0x421020 (area 144 +0x3C[3]; PSX 0x801F3AEC): the third record's
 // +0x89 2, the script position + 3.
-extern "C" void __cdecl Area144_SkipIfMember3Is2(void) { SkipIf(::bof3::Img(ObjTrio_addr) + 0x321, 2); }
+extern "C" void __cdecl Area144_SkipIfMember3Is2(void) { SkipIf(::bof3::Img(Party_Members_addr) + 0x321, 2); }
 
 // original 0x421040 (area 144 +0x3C[4]; PSX 0x801F3B24): d = (0x1C0000 -
 // the running object's z) >> 15; not 0: the running object's direction 1,

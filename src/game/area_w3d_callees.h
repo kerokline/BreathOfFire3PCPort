@@ -54,18 +54,18 @@ constexpr ::bof3::image::Va kMoveSpeed3{0x6697F3};
 // kEffectSlot: now AreaW3d_EffectSlot (symbols.toml).
 // Sprite_Kind2's +0x80 (0x7E0940 + 0x80): handler 3 sets its bit 3.
 // kKind2Byte80: now Sprite_Kind2.context (symbols.toml).
-// The leader's record (ObjTrio): +8 its direction, words +0x2E / +0x30 (the
+// The leader's record (Party_Members): +8 its direction, words +0x2E / +0x30 (the
 // spawn's x / z), dwords +0x34 / +0x38 (the tail's glide target).
-// kLeader: now ObjTrio (symbols.toml).
-// kLeaderDir: now ObjTrio[0].direction (symbols.toml).
-// kLeaderX16: now ObjTrio[0].screen_x (symbols.toml).
-// kLeaderZ16: now ObjTrio[0].screen_y (symbols.toml).
-// kLeaderX: now ObjTrio[0].x (symbols.toml).
-// kLeaderZ: now ObjTrio[0].z (symbols.toml).
+// kLeader: now Party_Members (symbols.toml).
+// kLeaderDir: now Party_Members[0].direction (symbols.toml).
+// kLeaderX16: now Party_Members[0].screen_x (symbols.toml).
+// kLeaderZ16: now Party_Members[0].screen_y (symbols.toml).
+// kLeaderX: now Party_Members[0].x (symbols.toml).
+// kLeaderZ: now Party_Members[0].z (symbols.toml).
 constexpr std::uint32_t kPartyStride = 0x14C;
 // Party record words +0x36 / +0x3A (the cell x / z: the dwords' high words).
-// kPartyCellX: now ObjTrio[0].x_whole (symbols.toml).
-// kPartyCellZ: now ObjTrio[0].z_whole (symbols.toml).
+// kPartyCellX: now Party_Members[0].x_whole (symbols.toml).
+// kPartyCellZ: now Party_Members[0].z_whole (symbols.toml).
 // Sprite_ObjectsExtra[0] (0x802000)'s x and z dwords: the tail's camera glide
 // target.
 // kExtra0X: now Sprite_ObjectsExtra[0].x (symbols.toml).

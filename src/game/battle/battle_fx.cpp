@@ -66,7 +66,7 @@ unsigned char* Owner() { return PtrAt(::bof3::Img(battle_e2::at::kOwner.v)); }
 // address them (32-bit wrap: an index below its base reads below the array).
 unsigned char* EnemyObj(U index) { return move_script::At(::bof3::Img(Battle_Enemies_addr) + index * battle_e2::at::kEnemyStride); }
 
-unsigned char* Member(U index) { return move_script::At(::bof3::Img(ObjTrio_addr) + index * battle_e2::at::kPartyStride); }
+unsigned char* Member(U index) { return move_script::At(::bof3::Img(Party_Members_addr) + index * battle_e2::at::kPartyStride); }
 
 unsigned char* Task(U slot) { return move_script::At(::bof3::Img(BattleTask_Slots_addr) + slot * battle_e2::at::kTaskStride); }
 
@@ -317,12 +317,12 @@ unsigned char* Cur() { return rv::Bytes(BattleFlow_TaskCurrent.Native()); }
 
 unsigned char* OwnerOf(const unsigned char* slot) { return battle_fx_tasks::At(static_cast<std::uint32_t>(battle_fx_tasks::Long(slot + 0x80))); }
 
-// An actor's flag dword: a member's ObjTrio +0x130, an enemy's +0x110 (its
+// An actor's flag dword: a member's Party_Members +0x130, an enemy's +0x110 (its
 // low byte's bit 7 is set while a popup of its is up). As the original has
 // it, the enemy index (actor - 3) is not checked, and the arithmetic is the
 // original's 32-bit wrap.
 unsigned char* ActorFlagByte(unsigned actor) {
-    if (actor <= 2) return battle_fx_tasks::At(::bof3::Img(ObjTrio_addr) + 0x130 + actor * battle_fx_tasks::at::kMemberSize);
+    if (actor <= 2) return battle_fx_tasks::At(::bof3::Img(Party_Members_addr) + 0x130 + actor * battle_fx_tasks::at::kMemberSize);
     return battle_fx_tasks::At(::bof3::Img(Battle_Enemies_addr) + 0x110 + (actor - 3u) * battle_fx_tasks::at::kEnemySize);
 }
 
@@ -357,8 +357,8 @@ void CallStack(const char* who, const U* table, unsigned n, unsigned index) {
 // A party member by its index, for a write through it: past the three the
 // original writes into the window records (docs/rest_3a.md section 7).
 unsigned char* MemberForWrite(unsigned index, const char* who) {
-    if (index > 2) bof3::Fatal("%s: the member index is %u, past ObjTrio's three - the original writes on past them", who, index);
-    return move_script::At(::bof3::Img(ObjTrio_addr) + index * rest_3a::at::kMemberSize);
+    if (index > 2) bof3::Fatal("%s: the member index is %u, past Party_Members's three - the original writes on past them", who, index);
+    return move_script::At(::bof3::Img(Party_Members_addr) + index * rest_3a::at::kMemberSize);
 }
 
 // The flash's draw: a draw mode (Gpu_GetTPage(0, 0, 0x3C0, 0); the fifth word
@@ -845,7 +845,7 @@ extern "C" __attribute__((disable_tail_calls)) void __cdecl BattleFx_ActorWatch(
 // original 0x4334C0 (state 0): waits on its owner's actor (the owner
 // 0x93B940's +5). Nothing while the round flags have 0x400 and the actor is
 // byte 0x904B34, or while Battle_ActorIsOut(actor); otherwise the state + 1
-// once the actor's status byte (a member's ObjTrio +0x90, an enemy's +0x92)
+// once the actor's status byte (a member's Party_Members +0x90, an enemy's +0x92)
 // has any of 0x58.
 //
 // As the original has it: the owner pointer is read before the flags test
@@ -862,7 +862,7 @@ extern "C" __attribute__((disable_tail_calls)) void __cdecl BattleFx_ActorWatchT
     if (actor <= 2) {
         if (battle_fx_tasks::g.actor_is_out(arg) != 0) return;
         const unsigned now = PtrAtBattleFxTasks(::bof3::Img(battle_fx_tasks::at::kTaskOwner.v))[5];
-        if ((battle_fx_tasks::At(::bof3::Img(ObjTrio_addr) + 0x90 + now * battle_fx_tasks::at::kMemberSize)[0] & 0x58) == 0) return;
+        if ((battle_fx_tasks::At(::bof3::Img(Party_Members_addr) + 0x90 + now * battle_fx_tasks::at::kMemberSize)[0] & 0x58) == 0) return;
     } else {
         if (battle_fx_tasks::g.actor_is_out(arg) != 0) return;
         const unsigned now = PtrAtBattleFxTasks(::bof3::Img(battle_fx_tasks::at::kTaskOwner.v))[5];
@@ -1079,7 +1079,7 @@ extern "C" __attribute__((disable_tail_calls)) void __cdecl BattleFxReform_Reloa
     MemberForWrite(palette, "BattleFxReform_Reload");   // the palette slot is the member's: past 2 it writes on
     BH_CALL(Sprite_LoadPalette)(reinterpret_cast<unsigned short*>(move_script::At(::bof3::Img(Gfx_ClutStripSource_addr) + 0x1e00 + (palette << 6))), 0);
     const unsigned member = Sc()[5];
-    BH_CALL(Battle_StatusTint)(move_script::Word(move_script::At(::bof3::Img(ObjTrio_addr) + 0x90 + member * rest_3a::at::kMemberSize)));
+    BH_CALL(Battle_StatusTint)(move_script::Word(move_script::At(::bof3::Img(Party_Members_addr) + 0x90 + member * rest_3a::at::kMemberSize)));
     BH_CALL(Sprite_SetClutStp)();
     unsigned char* const field = Field_State;
     rv::As<records::PartyMember>(field)->flags_134 = static_cast<std::int32_t>(rv::As<records::PartyMember>(field)->flags_134 & 0xFFFFFFFEu);
@@ -1323,7 +1323,7 @@ extern "C" void __cdecl BattleFx_PlaceOverOwner(void) {
 
 // original 0x434870 (PSX 0x801E8EE0, call-anchored): the next status icon for
 // the watch's owner (0x93B940): the bits 0x58 of its status (a member's
-// ObjTrio +0x90, an enemy's +0x92), searched from Sprite_Current +0xB + 1
+// Party_Members +0x90, an enemy's +0x92), searched from Sprite_Current +0xB + 1
 // upward modulo 16; the first bit set, else +0xB itself.
 //
 // As the original has it: with no bit set and +0xB at 16 or more the search

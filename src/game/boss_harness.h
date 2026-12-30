@@ -92,7 +92,7 @@ constexpr std::uint32_t kMessageUp = 0x939F60;      // u8: the battle message wi
 constexpr std::uint32_t kChapterRun = 0x8034E4;
 constexpr std::uint32_t kChapterStep = 0x8034E5;
 
-// The party (ObjTrio, stride 0x14C) and the enemies' objects (stride 0x128,
+// The party (Party_Members, stride 0x14C) and the enemies' objects (stride 0x128,
 // eight). An enemy's working record is its object + 0x80 (0x93B9E0 + n *
 // 0x128, Battle_CopyEnemyData's view); the offsets the boss code uses are the
 // object's: +1..+4 the state bytes, +9 / +0xA counters, +0x92 / +0x93 the
@@ -154,9 +154,9 @@ constexpr std::uint32_t kWindowStride = 0x24;
 constexpr unsigned kWindowCount = 22;
 constexpr std::uint32_t kWindowCurrent = 0x905B84;
 // Field_State: the party member a battle object's code runs for (with
-// Sprite_Current the member's object; both ObjTrio records).
+// Sprite_Current the member's object; both Party_Members records).
 constexpr std::uint32_t kMemberCurrent = 0x905D98;
-// The command menu's actor (an ObjTrio member) and its command record, the
+// The command menu's actor (an Party_Members member) and its command record, the
 // member's +0x124 (battle_phases.md, battle_menu_states.md).
 constexpr std::uint32_t kMenuActor = 0x939EC4;
 constexpr std::uint32_t kMenuCommand = 0x939FA0;
@@ -495,7 +495,7 @@ std::uint32_t Pick(const std::uint32_t* values, unsigned n);
 unsigned char* Mem(std::uint32_t address);
 unsigned char* EnemyAt(unsigned k);       // enemy object k % 8
 unsigned char* EnemyOf(unsigned char target);   // as the originals index it: target - 3 (3..10 an enemy)
-unsigned char* PartyOf(unsigned char member);   // party record member % 3 (ObjTrio)
+unsigned char* PartyOf(unsigned char member);   // party record member % 3 (Party_Members)
 unsigned char* TaskAt(unsigned k);        // one of the first four task slots
 unsigned char* Object(unsigned k);        // field object k % 30 (Sprite_Objects)
 unsigned char* SpriteRecord(unsigned k);  // one of the harness's two records of 0x140 bytes

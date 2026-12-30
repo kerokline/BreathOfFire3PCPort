@@ -79,7 +79,7 @@ crashed at the plaque in the village centre, not at the board. Measured:
   first two (area 175 differs in `0xC2000`, the enemy table, 8 bytes). No
   build moves either cell.
 - **The owner's crash is the plaque.** `build-psp_only/bof3x.crash-29072-0.dmp`
-  (pre-fix): `ObjTrio` 0 at `(0x30, 0xB)`, `+8` (facing) 1, so the cell
+  (pre-fix): `Party_Members` 0 at `(0x30, 0xB)`, `+8` (facing) 1, so the cell
   ahead is `(0x30, 0xA)`, the `0x50`.
 - **The console does nothing there.** The owner, Mednafen, the PlayStation
   release: the talk button at that plaque gives no message and no action.

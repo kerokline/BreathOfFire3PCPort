@@ -8057,9 +8057,9 @@ switch	NueStompChild_Rise	detour	costly		src/game/magic/nue_stomp_child.cpp:348	
 switch	NueStompChild_Run	detour	costly		src/game/magic/nue_stomp_child.cpp:345	BOF3_INJECT
 switch	NueStompChild_Stomp	detour	costly		src/game/magic/nue_stomp_child.cpp:353	BOF3_INJECT
 switch	NueStompChild_Task	detour	costly		src/game/magic/nue_stomp_child.cpp:344	BOF3_INJECT
-switch	ObjTrio_ClearBit40	detour	costly		src/game/field/event_cond.cpp:1269	BOF3_INJECT
-switch	ObjTrio_SetBit40	detour	costly		src/game/field/event_cond.cpp:1270	BOF3_INJECT
-switch	ObjTrio_SwapFields	detour	costly		src/game/field/field_6.cpp:3370	BOF3_INJECT
+switch	Party_Members_ClearBit40	detour	costly		src/game/field/event_cond.cpp:1269	BOF3_INJECT
+switch	Party_Members_SetBit40	detour	costly		src/game/field/event_cond.cpp:1270	BOF3_INJECT
+switch	Party_Members_SwapFields	detour	costly		src/game/field/field_6.cpp:3370	BOF3_INJECT
 switch	OneShotKeyOff	code	yes		src/game/platform/sound_st.cpp:103	PatchBytes
 switch	Ovum_End	detour	costly		src/game/magic/ovum.cpp:175	BOF3_INJECT
 switch	Ovum_Spawn	detour	costly		src/game/magic/ovum.cpp:174	BOF3_INJECT

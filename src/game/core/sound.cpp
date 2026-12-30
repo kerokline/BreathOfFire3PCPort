@@ -836,7 +836,7 @@ extern "C" void __cdecl TitleFlow_Step(void) {
 
 // 0x587DC0, Game_Step 0 (pointer-reached, 0x6671F4[0]). The field made ready
 // for the title's backdrop: both script flag words and the party set byte
-// cleared; Field_State and Sprite_Current = ObjTrio; Field_MemberSprite(0,
+// cleared; Field_State and Sprite_Current = Party_Members; Field_MemberSprite(0,
 // 0); the sprite's +0 = 1, Field_State +0x89 = 0, +0x2E = 0x10A, +0x30 = 0x51,
 // +0x29 and +0x48 = 0, +9 = 1, +0x24 = 0x81, +6 = 4, +9 = 0 (each through
 // Sprite_Current read again), and Sprite_SetAnimation(+6 + 8). Then the party
@@ -869,8 +869,8 @@ extern "C" void __cdecl TitleFlow_Begin(void) {
     Field_ScriptFlags = 0;
     Field_ScriptFlags2 = 0;
     AreaW0b_PartySet = 0;
-    PutLongSaveMenu(::bof3::Img(save_menu::at::kFieldState.v), ::bof3::Img(ObjTrio_addr));
-    PutLongSaveMenu(::bof3::Img(save_menu::at::kSpriteCurrent.v), ::bof3::Img(ObjTrio_addr));
+    PutLongSaveMenu(::bof3::Img(save_menu::at::kFieldState.v), ::bof3::Img(Party_Members_addr));
+    PutLongSaveMenu(::bof3::Img(save_menu::at::kSpriteCurrent.v), ::bof3::Img(Party_Members_addr));
     save_menu::g.member_sprite(0, 0);
     rv::Current<records::SpriteObject>()->flags = 1;
     rv::As<records::PartyMember>(Field_State)->char_id = 0;

@@ -82,7 +82,7 @@ Read side by side with the twin instruction for instruction: `0x452BF0`,
 settled the one doubt, below); the others against the twin's calls,
 constants and shape. "No twin" means none in the pairs file.
 
-**Actors** 0..2 are the party records at `ObjTrio` (0x802D40, 0x14C bytes),
+**Actors** 0..2 are the party records at `Party_Members` (0x802D40, 0x14C bytes),
 3..10 the enemy records at 0x93B960 (0x128 bytes, index actor - 3; the first
 0x80 bytes are the enemy's sprite object, `EnemyWorkingRecords` begins at
 +0x80). Flags: party +0x130, enemy +0x110 (bit 0x100 the PSX's "pending

@@ -103,7 +103,7 @@ extern "C" void __cdecl Area48_ChoiceCounterBOr1(void) {
 // (0x57C160).
 extern "C" void __cdecl Area48_ToggleFlagD(void) {
     Field_ActiveMember[0x80] = static_cast<unsigned char>(Field_ActiveMember[0x80] & 0xFE);
-    if (B(::bof3::Img(Character_IndexById_addr) + B(::bof3::Img(ObjTrio_addr) + 0x89)) != 1) return;
+    if (B(::bof3::Img(Character_IndexById_addr) + B(::bof3::Img(Party_Members_addr) + 0x89)) != 1) return;
     FlagsToggle(Mem(::bof3::Img(Cond_Flags_addr) + 0xa0), 0xD);
 }
 
@@ -112,7 +112,7 @@ extern "C" void __cdecl Area48_ToggleFlagD(void) {
 // and Sound_PlayEffect(0x20D).
 extern "C" void __cdecl Area48_BumpCount(void) {
     Field_ActiveMember[0x80] = static_cast<unsigned char>(Field_ActiveMember[0x80] & 0xFE);
-    if (B(::bof3::Img(Character_IndexById_addr) + B(::bof3::Img(ObjTrio_addr) + 0x89)) != 1) return;
+    if (B(::bof3::Img(Character_IndexById_addr) + B(::bof3::Img(Party_Members_addr) + 0x89)) != 1) return;
     const unsigned char count = B(::bof3::Img(AreaW1c_Count48_addr));
     if (count < 8) B(::bof3::Img(AreaW1c_Count48_addr)) = static_cast<unsigned char>(count + 1);
     AH_CALL(Sound_PlayEffect)(0x20D);

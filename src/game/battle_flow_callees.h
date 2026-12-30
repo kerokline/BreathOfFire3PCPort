@@ -75,9 +75,9 @@ constexpr ::bof3::image::Va kAbilityRows{0x64C1D0};   // u8 by ability (PSX 0x80
 // kMagicFiles: now Magic_Rows (symbols.toml). 8-byte rows, the u16 DAT file first (PSX 0x800B3538)
 constexpr ::bof3::image::Va kAbilityFlags{0x65C4DD};  // a byte in each 24-byte ability record; bit 0x10 wants a second task
 constexpr ::bof3::image::Va kNumberFormat{0x64E324};  // "%3d"
-// The party's working records (ObjTrio, 0x14C each) and the enemy objects,
+// The party's working records (Party_Members, 0x14C each) and the enemy objects,
 // as Battle_ActorIsOut reads them: actor 0..2 a member, 3.. an enemy.
-// kMembers: now ObjTrio (symbols.toml).
+// kMembers: now Party_Members (symbols.toml).
 constexpr std::uint32_t kMemberSize = 0x14C;
 
 }  // namespace at

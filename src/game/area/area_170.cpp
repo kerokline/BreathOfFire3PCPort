@@ -238,8 +238,8 @@ extern "C" void __cdecl Area170_Tail37(void) {
         // the glide divisor from speed 3, Field_Kind2X / Z the leader's
         // position, an effect of kind 0x13, state 45
         const unsigned speed = B(::bof3::Img(Field_MoveSpeeds_addr) + 0x3);
-        const std::int32_t x = Long(Mem(::bof3::Img(ObjTrio_addr) + 0x34));
-        const std::int32_t z = Long(Mem(::bof3::Img(ObjTrio_addr) + 0x38));
+        const std::int32_t x = Long(Mem(::bof3::Img(Party_Members_addr) + 0x34));
+        const std::int32_t z = Long(Mem(::bof3::Img(Party_Members_addr) + 0x38));
         SetWord(Mem(::bof3::Img(MoveScript_F3Divisor_addr)), speed << 3);
         SetLong(Mem(::bof3::Img(Field_Kind2X_addr)), x);
         SetLong(Mem(::bof3::Img(Field_Kind2Z_addr)), z);
@@ -277,8 +277,8 @@ extern "C" void __cdecl Area170_Tail37(void) {
         return;
     case 60:
         AH_CALL(ScriptFlags_Clear40)();
-        AddWord(Mem(::bof3::Img(ObjTrio_addr) + 0x27a), 1);
-        AddWord(Mem(::bof3::Img(ObjTrio_addr) + 0x3c6), 1);
+        AddWord(Mem(::bof3::Img(Party_Members_addr) + 0x27a), 1);
+        AddWord(Mem(::bof3::Img(Party_Members_addr) + 0x3c6), 1);
         Field_ScriptFlags = static_cast<unsigned short>(Field_ScriptFlags & 0xEFEF);
         EndTail();
         return;
@@ -324,11 +324,11 @@ extern "C" unsigned char __cdecl Area170_StepHook(std::int32_t x, std::int32_t z
     }
     if (AH_CALL(Flags_Test)(Story(), 0x7E) != 0) return 0;
     if (ux == 0x208000) {
-        if (uz != 0x900000 || B(::bof3::Img(ObjTrio_addr) + 0x8) != 7) return 0;
+        if (uz != 0x900000 || B(::bof3::Img(Party_Members_addr) + 0x8) != 7) return 0;
         ArmTail(0x25, 0x32);
         return 1;
     }
-    if (ux == 0x218000 && uz == 0x900000 && B(::bof3::Img(ObjTrio_addr) + 0x8) == 3) {
+    if (ux == 0x218000 && uz == 0x900000 && B(::bof3::Img(Party_Members_addr) + 0x8) == 3) {
         B(::bof3::Img(AreaW0a_TailKind_addr)) = 0x25;
         B(::bof3::Img(AreaW0c_TailState_addr)) = 0x3C;
     }

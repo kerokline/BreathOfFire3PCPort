@@ -132,35 +132,35 @@ extern "C" void __cdecl Area92_ChoiceRunByFlag1B(void) {
 // original 0x412AA0 (area 92 +0x3C[0] = +0x34[4], PSX 0x801F2E9C): an effect
 // of kind 4 at party record 0, its third byte Area92_EffectArgs4 by the first
 // party list byte.
-extern "C" void __cdecl Area92_SpawnKind4AtMember0(void) { SpawnInline(::bof3::Img(ObjTrio_addr), 4, ::bof3::Img(Area92_EffectArgs4_addr), ::bof3::Img(Cond_Flags_addr) + 0xd2); }
+extern "C" void __cdecl Area92_SpawnKind4AtMember0(void) { SpawnInline(::bof3::Img(Party_Members_addr), 4, ::bof3::Img(Area92_EffectArgs4_addr), ::bof3::Img(Cond_Flags_addr) + 0xd2); }
 
 // original 0x412B50 (+0x3C[1], PSX 0x801F304C): kind 3 at record 0 by list 0,
 // Area92_EffectArgs3.
-extern "C" void __cdecl Area92_SpawnKind3AtMember0(void) { SpawnInline(::bof3::Img(ObjTrio_addr), 3, ::bof3::Img(Area92_EffectArgs3_addr), ::bof3::Img(Cond_Flags_addr) + 0xd2); }
+extern "C" void __cdecl Area92_SpawnKind3AtMember0(void) { SpawnInline(::bof3::Img(Party_Members_addr), 3, ::bof3::Img(Area92_EffectArgs3_addr), ::bof3::Img(Cond_Flags_addr) + 0xd2); }
 
 // original 0x412C00 (+0x3C[2], PSX 0x801F31FC): kind 3 at record 1 by list 1.
 extern "C" void __cdecl Area92_SpawnKind3AtMember1(void) {
-    SpawnInline(::bof3::Img(ObjTrio_addr) + at::kPartyStride, 3, ::bof3::Img(Area92_EffectArgs3_addr), ::bof3::Img(Cond_Flags_addr) + 0xd3);
+    SpawnInline(::bof3::Img(Party_Members_addr) + at::kPartyStride, 3, ::bof3::Img(Area92_EffectArgs3_addr), ::bof3::Img(Cond_Flags_addr) + 0xd3);
 }
 
 // original 0x412CB0 (+0x3C[3], PSX 0x801F33AC): kind 3 at record 2 by list 2
 // (read as a dword, masked to its byte).
 extern "C" void __cdecl Area92_SpawnKind3AtMember2(void) {
-    SpawnInline(::bof3::Img(ObjTrio_addr) + 2 * at::kPartyStride, 3, ::bof3::Img(Area92_EffectArgs3_addr), ::bof3::Img(Cond_Flags_addr) + 0xd4);
+    SpawnInline(::bof3::Img(Party_Members_addr) + 2 * at::kPartyStride, 3, ::bof3::Img(Area92_EffectArgs3_addr), ::bof3::Img(Cond_Flags_addr) + 0xd4);
 }
 
 // original 0x412D70 (+0x3C[4], PSX 0x801F355C): kind 1 at record 0 by list 0,
 // Area92_EffectArgs1.
-extern "C" void __cdecl Area92_SpawnKind1AtMember0(void) { SpawnInline(::bof3::Img(ObjTrio_addr), 1, ::bof3::Img(Area92_EffectArgs1_addr), ::bof3::Img(Cond_Flags_addr) + 0xd2); }
+extern "C" void __cdecl Area92_SpawnKind1AtMember0(void) { SpawnInline(::bof3::Img(Party_Members_addr), 1, ::bof3::Img(Area92_EffectArgs1_addr), ::bof3::Img(Cond_Flags_addr) + 0xd2); }
 
 // original 0x412E20 (+0x3C[5], PSX 0x801F3708): kind 1 at record 1 by list 1.
 extern "C" void __cdecl Area92_SpawnKind1AtMember1(void) {
-    SpawnInline(::bof3::Img(ObjTrio_addr) + at::kPartyStride, 1, ::bof3::Img(Area92_EffectArgs1_addr), ::bof3::Img(Cond_Flags_addr) + 0xd3);
+    SpawnInline(::bof3::Img(Party_Members_addr) + at::kPartyStride, 1, ::bof3::Img(Area92_EffectArgs1_addr), ::bof3::Img(Cond_Flags_addr) + 0xd3);
 }
 
 // original 0x412ED0 (+0x3C[6], PSX 0x801F38B4): kind 1 at record 2 by list 2.
 extern "C" void __cdecl Area92_SpawnKind1AtMember2(void) {
-    SpawnInline(::bof3::Img(ObjTrio_addr) + 2 * at::kPartyStride, 1, ::bof3::Img(Area92_EffectArgs1_addr), ::bof3::Img(Cond_Flags_addr) + 0xd4);
+    SpawnInline(::bof3::Img(Party_Members_addr) + 2 * at::kPartyStride, 1, ::bof3::Img(Area92_EffectArgs1_addr), ::bof3::Img(Cond_Flags_addr) + 0xd4);
 }
 
 // original 0x412F90 (+0x3C[7] = +0x34[11], PSX 0x801F3A60): Music_Play(0x3D, 8).

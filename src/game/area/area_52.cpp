@@ -42,8 +42,8 @@ std::uint32_t Sar(std::int32_t v, unsigned n) { return static_cast<std::uint32_t
 // Effect_Objects record `slot` (0x80 bytes).
 unsigned char* EffectAt(unsigned slot) { return rv::Bytes(Effect_Objects) + slot * at::kEffectStride; }
 
-// Party record `member` (ObjTrio, 0x14C bytes).
-unsigned char* PartyAt(unsigned member) { return rv::Bytes(&ObjTrio[member]); }
+// Party record `member` (Party_Members, 0x14C bytes).
+unsigned char* PartyAt(unsigned member) { return rv::Bytes(&Party_Members[member]); }
 
 // The four callees nobody owns, by their raw addresses (area_w1c_callees.h).
 void FlagsToggle(unsigned char* bits, unsigned index) {
@@ -318,7 +318,7 @@ extern "C" void __cdecl Area52_RestoreBlock(std::int32_t xv, std::int32_t zv) {
 // else the record's story flag toggled (0x57C160), Sound_PlayEffect(0x202),
 // answer 1.
 extern "C" int __cdecl Area52_CellHook(std::int32_t x, std::int32_t z) {
-    const unsigned char pose = B(::bof3::Img(ObjTrio_addr) + 0x8);
+    const unsigned char pose = B(::bof3::Img(Party_Members_addr) + 0x8);
     unsigned i = 0;
     for (; i < at::kArea52CellSwitchCount; ++i) {
         const unsigned char* const r = Mem(::bof3::Img(Area52_CellSwitches_addr) + i * 5u);

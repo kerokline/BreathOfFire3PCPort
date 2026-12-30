@@ -22,7 +22,7 @@ namespace {
 using namespace move_script;
 
 std::uint32_t Address(const volatile void* p) { return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)); }
-unsigned char* Rec(unsigned slot) { return rv::Bytes(ObjTrio) + slot * kRecord; }
+unsigned char* Rec(unsigned slot) { return rv::Bytes(Party_Members) + slot * kRecord; }
 
 // --- The fuzz's own area data ------------------------------------------------
 // Four descriptors (areas 0..3), each with its own script table so that a
@@ -118,7 +118,7 @@ void __cdecl StubSwapMembers(unsigned a, unsigned b, unsigned keep) {
     if (h % 3 == 0) At(::bof3::Img(kPickSlot.v))[(h >> 4) % 4] = static_cast<unsigned char>((h >> 8) % 6);
     if (h % 7 == 0) Field_MemberCount = static_cast<unsigned char>((h >> 16) % 6);
 }
-// ObjTrio_SwapFields swaps the member bytes the caller reads next.
+// Party_Members_SwapFields swaps the member bytes the caller reads next.
 void __cdecl StubSwapFields(unsigned a, unsigned b, unsigned keep) {
     Record(11, a & 0xFF, b & 0xFF, keep & 0xFF);
     const std::uint32_t h = Hash();
@@ -174,7 +174,7 @@ const Clone kClones[kCount] = {
     {"Party_DropIn", 0x531F90, 0x227, kDropCalls, 3},
     {"Party_SetUpMembers", 0x5321C0, 0xE6, kSetUpCalls, 3},
     {"Party_SwapMembers", 0x5322D0, 0x10C, kSwapCalls, 3},
-    {"ObjTrio_SwapFields", 0x5323E0, 0x16A, nullptr, 0},
+    {"Party_Members_SwapFields", 0x5323E0, 0x16A, nullptr, 0},
 };
 
 const void* Ours(unsigned k) {
@@ -184,15 +184,15 @@ const void* Ours(unsigned k) {
     case kDropIn: return f(&Party_DropIn);
     case kSetUp: return f(&Party_SetUpMembers);
     case kSwapMembers: return f(&Party_SwapMembers);
-    default: return f(&ObjTrio_SwapFields);
+    default: return f(&Party_Members_SwapFields);
     }
 }
 
 // --- The state a round compares -------------------------------------------
 struct Region { std::uint32_t at, size; };
-constexpr unsigned kObjBytes = 6 * kRecord;   // ObjTrio's three records and three past them (D18's reach)
+constexpr unsigned kObjBytes = 6 * kRecord;   // Party_Members's three records and three past them (D18's reach)
 const Region kRegions[] = {
-    {Address(rv::Bytes(ObjTrio)), kObjBytes},
+    {Address(rv::Bytes(Party_Members)), kObjBytes},
     {0x903840, 0x40},                           // Camera_Distance.. the pending x / z, the scratch lists
     {0x904060, 0x20},                           // the party list and what follows
     {CharacterRecords_addr, 8 * kCharacterBytes},

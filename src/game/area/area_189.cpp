@@ -179,19 +179,19 @@ extern "C" void __cdecl Area189_LeaderStart(void) {
     std::int32_t pace = static_cast<std::int32_t>((static_cast<U>(AH_CALL(Rand)()) & 0x1F) + 0x96);
     const unsigned count = static_cast<unsigned>(AH_CALL(Party_Count)(0)) & 0xFF;
     for (unsigned i = 0; i < count; ++i) {
-        if (AH_CALL(Actor_EquipCount)(ObjTrio[i].char_index, 3, 0x15) != 0) {
+        if (AH_CALL(Actor_EquipCount)(Party_Members[i].char_index, 3, 0x15) != 0) {
             pace <<= 1;
             break;
         }
     }
     for (unsigned i = 0; i < count; ++i) {
-        if (AH_CALL(Actor_EquipCount)(ObjTrio[i].char_index, 3, 0x14) != 0) {
+        if (AH_CALL(Actor_EquipCount)(Party_Members[i].char_index, 3, 0x14) != 0) {
             pace >>= 1;
             break;
         }
     }
     if (Cond_ByteFF == 0) pace <<= 1;
-    SetWord(Mem(::bof3::Img(ObjTrio_addr) + 0x134), static_cast<unsigned>(pace));
+    SetWord(Mem(::bof3::Img(Party_Members_addr) + 0x134), static_cast<unsigned>(pace));
     AH_CALL(Flags_Clear)(StoryFlags(), 0x75);
     AH_CALL(Flags_Clear)(StoryFlags(), 0x76);
     AH_CALL(Flags_Clear)(StoryFlags(), 0x8B);
@@ -455,7 +455,7 @@ extern "C" void __cdecl Area189_StepArrive(void) {
     const unsigned flags = Field_ScriptFlags;
     Field_Kind2Z = rv::As<records::SpriteHead>(cur)->z;
     MapView_Redraw = 2;
-    if ((flags & 0x20) == 0 && Field_StepCount >= Word(Mem(::bof3::Img(ObjTrio_addr) + 0x134))) {
+    if ((flags & 0x20) == 0 && Field_StepCount >= Word(Mem(::bof3::Img(Party_Members_addr) + 0x134))) {
         // the pace's steps walked: the edge count 0; a flag for each of six
         // blocks the leader stands on; area 0x7D at (0x190000, 0x190000),
         // flags 4, the facing jittered

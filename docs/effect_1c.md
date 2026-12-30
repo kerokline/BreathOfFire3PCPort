@@ -71,7 +71,7 @@ Offsets are of the effect record (`Sprite_Current`) unless a record is named.
   `Area117_MembersFrame` .. `Area171_MembersFrame` (all ours, round ten) -
   then, `Field_MemberCount` and `Sprite_Current` read after the hook, for
   each member `i` whose bit `1 << i` (its low byte) is set in `+0xB`: the
-  ObjTrio record's `+1` = 1, `+2` = 2 for the leader and 1 for the others,
+  Party_Members record's `+1` = 1, `+2` = 2 for the leader and 1 for the others,
   `+3` = `+4` = 0.
 
 ### 1.2 Kinds 0x1C and 0x1D: a ring and its specks
@@ -359,7 +359,7 @@ None. The 53 are faithful; `DIVERGENCE.md`, `cheats.cpp` and
 `widescreen.cpp` name no byte in `0x46A850..0x46A942` or
 `0x46D780..0x46F2A6` (grep, 2026-09-29). Where the original would jump
 through a table past its code, index `EffectKind36_Frames` past its four,
-write past ObjTrio's three records, or walk ~65,000 faces past the model,
+write past Party_Members's three records, or walk ~65,000 faces past the model,
 ours aborts with a message (section 7) - the project's rule for a fault.
 
 ## 6. Calls across groups
@@ -398,7 +398,7 @@ them).
 - **`EffectKind70_Run` with more than three members** (D200): the bit `1 << i` is
   taken with the shift count masked to five bits and its low byte, so only
   members below 8 (and 32..39) can be written; a set bit for member 3..7
-  writes past ObjTrio's three records. Only when `Field_MemberCount` is above
+  writes past Party_Members's three records. Only when `Field_MemberCount` is above
   three and the spawner set those bits; ours aborts.
 - **The unbounded dispatchers** (D200) (seven: the table at the top) and
   `EffectKind36_Run`'s frame index: a state byte past its table jumps through

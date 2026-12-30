@@ -48,7 +48,7 @@ using move_script::Word;
 namespace {
 
 // The record views (game/record_views.h): the member states and party actions
-// run on an ObjTrio record, Field_State is one; the Sprite_* helpers run on
+// run on an Party_Members record, Field_State is one; the Sprite_* helpers run on
 // any object whose first 0x80 bytes are a sprite object's.
 // A pointer the original keeps in a dword, read afresh.
 unsigned char* PtrIn(const unsigned char* at) {
@@ -242,7 +242,7 @@ unsigned char* Offset(const unsigned char* base, std::uint32_t by) {
 }  // namespace sprite_pose
 
 // BOF3X_POSELOG=1: instrumentation for the facing investigation (issue #142's side thread) - every
-// Sprite_SetAnimationAt and Sprite_SetFrameQueueUpload on a party member's sprite (ObjTrio) logged.
+// Sprite_SetAnimationAt and Sprite_SetFrameQueueUpload on a party member's sprite (Party_Members) logged.
 static bool PoseLogOn() {
     static int on = -1;
     if (on < 0) {

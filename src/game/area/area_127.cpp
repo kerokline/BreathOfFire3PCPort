@@ -45,7 +45,7 @@ unsigned char* StoryFlags() { return Mem(::bof3::Img(Cond_Flags_addr) + 0xa0); }
 extern "C" void __cdecl Area127_FlagIfLeaderMomo(void) {
     unsigned char* const member = Ptr(::bof3::Img(Field_ActiveMember_addr));
     member[0x80] = static_cast<unsigned char>(member[0x80] & 0xFE);
-    if (B(::bof3::Img(ObjTrio_addr) + 0x89) != 5) return;
+    if (B(::bof3::Img(Party_Members_addr) + 0x89) != 5) return;
     AH_CALL(Flags_Set)(StoryFlags(), 0x32);
     AH_CALL(MoveCmd_TestFB)(0x4E, 0x33);
     Sprite_Current[0] = 0;

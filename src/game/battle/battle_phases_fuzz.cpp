@@ -35,7 +35,7 @@ using move_script::Word;
 
 std::uint32_t Address(const void* p) { return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)); }
 unsigned char& B(std::uint32_t address) { return *At(address); }
-unsigned char* Member(unsigned i) { return At(ObjTrio_addr + i * at::kMemberSize); }
+unsigned char* Member(unsigned i) { return At(Party_Members_addr + i * at::kMemberSize); }
 unsigned char* EnemyObj(unsigned i) { return At(Battle_Enemies_addr + i * at::kEnemySize); }
 unsigned char* Window(unsigned i) { return At(WindowRecords_addr + i * at::kWindowSize); }
 void SetPtr(std::uint32_t address, const void* p) { SetLong(At(address), static_cast<std::int32_t>(Address(p))); }
@@ -478,7 +478,7 @@ const Clone kClones[kCount] = {
 
 struct Region { std::uint32_t at, size; };
 const Region kRegions[] = {
-    {ObjTrio_addr, 0x3E4},                                      // ObjTrio
+    {Party_Members_addr, 0x3E4},                                      // Party_Members
     {WindowRecords_addr, 0x240},                                // windows 0..15
     {WindowRecords_addr + 0xFF * at::kWindowSize, 8},           // window 0xFF's, which Window_Alloc's 0xFF reaches
     {Gfx_ClutStripSource_addr + 0x1fe0, 0x20},
@@ -698,7 +698,7 @@ void Cover(unsigned k, const State& in, const State& out) {
         break;
     case kInit:
         for (unsigned i = 0; i < 3; ++i) {
-            const std::uint32_t p = ObjTrio_addr + i * at::kMemberSize;
+            const std::uint32_t p = Party_Members_addr + i * at::kMemberSize;
             if (!(Byte(in, p) & 1)) continue;
             if (Byte(out, p + 0x91) & 0x20) ++g_cover.low_hp_set;
             else ++g_cover.low_hp_cleared;

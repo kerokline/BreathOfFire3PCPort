@@ -387,7 +387,7 @@ void SeedEffectsAtCell() {
         default: break;
         }
     }
-    if (ah::Half()) B(ObjTrio_addr + 0x137) = 0;
+    if (ah::Half()) B(Party_Members_addr + 0x137) = 0;
 }
 
 void Seed95(unsigned k) {
@@ -435,7 +435,7 @@ void Seed97(unsigned k) {
         if (ah::Often()) B(::bof3::Img(at::kCounter3.v)) = static_cast<unsigned char>(AH_PICK(2, 2, 1, 3, 0, 0x82));
         break;
     case k97Step:
-        if (ah::Often()) B(ObjTrio_addr + 0x8) = static_cast<unsigned char>(AH_PICK(0, 1, 2, 3, 7, 0x80, 0x81));
+        if (ah::Often()) B(Party_Members_addr + 0x8) = static_cast<unsigned char>(AH_PICK(0, 1, 2, 3, 7, 0x80, 0x81));
         break;
     default: break;
     }
@@ -512,7 +512,7 @@ void Seed100(unsigned k) {
     }
     case k100Step:
         if (ah::Often()) Cond_ByteFD = static_cast<unsigned char>(AH_PICK(3, 3, 2, 4, 0x83));
-        if (ah::Often()) B(ObjTrio_addr + 0x8) = static_cast<unsigned char>(AH_PICK(0, 7, 6, 1, 5, 8, 0x80));
+        if (ah::Often()) B(Party_Members_addr + 0x8) = static_cast<unsigned char>(AH_PICK(0, 7, 6, 1, 5, 8, 0x80));
         break;
     case k100EffRun:
         Sprite_Current = EffectRecord(ah::Next() % 4);

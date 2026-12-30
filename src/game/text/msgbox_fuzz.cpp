@@ -506,7 +506,7 @@ void Seed(unsigned k, std::uint32_t (&args)[7]) {
     SetB(ItemUse_SubState_addr, Next() % 8);
     SetB(Msgbox_EffectKind_addr, Next() % 6);
     SetB(Msgbox_EffectPhase_addr, Next() % 2);
-    SetB(ObjTrio_addr + 0x89, Next() % 8);
+    SetB(Party_Members_addr + 0x89, Next() % 8);
     SetW(kMessage, Often() ? Next() % 64 : (Next() % 2 ? 0xFFF8 + Next() % 8 : Next() & 0xFFFF));
     SetL(kPoolSelector, (Next() % 3) * 0x20);
     if (Often()) SetW(Msgbox_EffectTimer_addr, Next() % 3 == 0 ? 0xFFFF : Next() % 4);
@@ -801,7 +801,7 @@ void SelfTest() {
     for (const Region& r : kRegions) { std::memcpy(saved_block + at, At(r.at), r.size); at += r.size; }
     std::memcpy(saved_pool, At(Light_Matrix_addr), sizeof saved_pool);
     std::memcpy(saved_records, At(kRecordsLow), sizeof saved_records);
-    const unsigned char saved_name = B(ObjTrio_addr + 0x89), saved_speed = B(ModeFlow_ConfigBytes_addr);
+    const unsigned char saved_name = B(Party_Members_addr + 0x89), saved_speed = B(ModeFlow_ConfigBytes_addr);
     const std::uint16_t saved_held = Input_Held,
                         saved_confirm = Field_ConfirmButtons,
                         saved_cancel = Field_CancelButtons;
@@ -879,7 +879,7 @@ void SelfTest() {
     for (const Region& r : kRegions) { std::memcpy(At(r.at), saved_block + at, r.size); at += r.size; }
     std::memcpy(At(Light_Matrix_addr), saved_pool, sizeof saved_pool);
     std::memcpy(At(kRecordsLow), saved_records, sizeof saved_records);
-    SetB(ObjTrio_addr + 0x89, saved_name);
+    SetB(Party_Members_addr + 0x89, saved_name);
     SetB(ModeFlow_ConfigBytes_addr, saved_speed);
     Input_Held = static_cast<unsigned short>(saved_held);
     Field_ConfirmButtons = static_cast<unsigned short>(saved_confirm);

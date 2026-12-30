@@ -98,9 +98,9 @@ bool Within(U a, std::int32_t first, U b, std::int32_t second) {
     return Abs(b - 0x10000u) <= second;
 }
 
-U LeaderX() { return static_cast<std::uint32_t>(ObjTrio[0].x); }
+U LeaderX() { return static_cast<std::uint32_t>(Party_Members[0].x); }
 
-U LeaderZ() { return static_cast<std::uint32_t>(ObjTrio[0].z); }
+U LeaderZ() { return static_cast<std::uint32_t>(Party_Members[0].z); }
 
 // The leader at the record's cell, z across the centre first (sub-kind 0x5E,
 // and 0x5D with +8 set), or x first (0x5D without).

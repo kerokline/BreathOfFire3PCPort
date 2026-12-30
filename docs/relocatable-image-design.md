@@ -197,8 +197,8 @@ stage C unchanged, where a `k` name would be a constant that is not.
 `BOF3_GAME` (`:196`) through `Img(kGameDataVa)`; `bof3::addr::Name` (`:309-312`)
 and `<Name>_addr` (`:203-206`, `:377`, `:391`) stay VAs - names - and their
 5,493 uses outside the fuzz and harness files (301 files; 7,414 more in fuzz
-and harness files) are sites that place one (`Mem(ObjTrio_addr)`,
-`At(ObjTrio_addr)`) and need the helper.
+and harness files) are sites that place one (`Mem(Party_Members_addr)`,
+`At(Party_Members_addr)`) and need the helper.
 
 **Recommended to RB0, to be proved on one file family first: a type for a
 VA.** `struct Va { std::uint32_t v; }`, `constexpr`, with `Va + int` and
@@ -312,7 +312,7 @@ check of 3.2 is what would catch a cache written before the layout table.
 The game's own run-time pointers - heap, arena, the records it links - are
 built from places it already holds (a moved word, a stack address, a heap
 block), so they are right at any base. What is built **from a constant** is
-our code's spelling of a VA as a place: `Sprite_Current = Mem(ObjTrio_addr)`
+our code's spelling of a VA as a place: `Sprite_Current = Mem(Party_Members_addr)`
 (`area_011.cpp:58`), `Gfx_CurrentEnv = env` from `0x903880 + index * 0x90`
 (`win_main.cpp:768`, the loop RA1 reads), every `_addr` and `at::` value
 stored into the game's memory. These are stage B's sites (section 2.2; the

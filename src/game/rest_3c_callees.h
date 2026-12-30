@@ -45,7 +45,7 @@ using U = std::uint32_t;
 
 // --- the acting cells (the battle bytes 0x904AA0..0x904BA0) ---
 constexpr ::bof3::image::Va kFlags2{0x904AA9};           // u8: the round flags' second byte (0x20, 0x40 set here)
-constexpr ::bof3::image::Va kPartyCount{0x904AB0};       // u8: the members in battle, 0..3 (ObjTrio's)
+constexpr ::bof3::image::Va kPartyCount{0x904AB0};       // u8: the members in battle, 0..3 (Party_Members's)
 constexpr ::bof3::image::Va kTurnOrder{0x904ACC};        // u8[11]: the actors in turn order, 0xFF a spent slot
 // kTurnCursor: now Battle_TurnCursor (symbols.toml). u8: the order's front (the loops start one before it)
 // kTurnCount: now Battle_TurnCount (symbols.toml). u8: how many of kTurnOrder are filled, 0..11
@@ -67,7 +67,7 @@ constexpr ::bof3::image::Va kAttackerAtk{0x939FE4};      // u16: the attacker's 
 // kHitPercent: now BattleE4_HitEnemy (symbols.toml). u8: slot 94 stores 100
 
 // --- the records ---
-// kParty: now ObjTrio (symbols.toml). ObjTrio, stride 0x14C
+// kParty: now Party_Members (symbols.toml). Party_Members, stride 0x14C
 constexpr U kPartyStride = 0x14C;
 constexpr unsigned kPartyMax = 3;
 // kEnemies: now Battle_Enemies (symbols.toml). the enemies' objects, stride 0x128

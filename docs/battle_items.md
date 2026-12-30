@@ -161,7 +161,7 @@ PSX does the same.
 ## 5. The battle actor's helpers and the SND stream
 
 `0x904B34` is the acting actor: 0..2 a party member (record `0x802D40` +
-0x14C i, `ObjTrio`), 3 and up an enemy (`0x93B960` + 0x128 (i - 3)).
+0x14C i, `Party_Members`), 3 and up an enemy (`0x93B960` + 0x128 (i - 3)).
 
 - `BattleActor_SetAnimation(offset, arg)` makes the effect's actor
   `Sprite_Current` for one call. As the original has it, the party's

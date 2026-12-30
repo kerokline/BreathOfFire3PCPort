@@ -22,7 +22,7 @@ after its first test, `Field_ScriptFlags & 0x100`, and `ScriptFlags_Set40`
 call-table builders of [`scena_calls.md`](scena_calls.md): the count to 0,
 then `Party_Join` of three) walks three until it gives control back. What a
 scene can find is therefore the fold's team **at the moment it starts**: two
-walkers (or one), the first party list `7 X FF`, the ObjTrio record past the
+walkers (or one), the first party list `7 X FF`, the Party_Members record past the
 count turned off by `Party_Remove` but **still holding its old bytes** -
 `+0x89` the id of whoever was last copied there, `+0x137` its last walk-in
 byte.
@@ -31,8 +31,8 @@ Three kinds of read go wrong on that:
 
 1. **A count tested for three**, or a branch chosen by the count.
 2. **A slot read by index past the count** - Capcom's party helpers read
-   `ObjTrio[0..2] +0x89` or the three list bytes whatever the count, and wait
-   on `ObjTrio[1|2] +0x137`.
+   `Party_Members[0..2] +0x89` or the three list bytes whatever the count, and wait
+   on `Party_Members[1|2] +0x137`.
 3. **A placement that needs three** - `Party_DropIn` kind 0 (exactly N, the
    wanted ids present) or kind 0x80 (at least N) answers 1 and places nobody
    (`field_6.cpp:1067`). Section 4.
@@ -41,9 +41,9 @@ And one engine fact turns kind 2 into memory damage: **`Party_Remove`
 (`0x534030`) of an id that is not walking still takes the last walker off**
 (`field_6.cpp:2220`): it searches both lists up to the count, uses the count
 itself as the slot when the id is absent (writing `0xFF` one byte past the
-walkers), turns ObjTrio record `count - 1` off and lowers the count. At count
-0 it writes `ObjTrio[-1] +0` and `Member_ClearState(0xFF)` (`mode_11.cpp:236`,
-`ObjTrio + 0xFF * 0x14C`), and the count wraps to 255. Capcom's helpers only
+walkers), turns Party_Members record `count - 1` off and lowers the count. At count
+0 it writes `Party_Members[-1] +0` and `Member_ClearState(0xFF)` (`mode_11.cpp:236`,
+`Party_Members + 0xFF * 0x14C`), and the count wraps to 255. Capcom's helpers only
 ever met three walkers, so they never passed it an absent id.
 
 ## 2. The audit
@@ -78,14 +78,14 @@ whose outcome depends on section 4's open class. Line numbers are of
 | A17 | `scena_14_2.cpp` step 0xB (~1247) | id 4 walking → entry 6, else 7 | the entry for the team present | COSMETIC / DROPIN |
 | A18 | `scena_14_2.cpp` `Scena14_TalkByMember` (~1415) | the first of four ids walking | that walker's line, or none | COSMETIC |
 | A19 | `scena_calls.cpp` `scena_calls_SaveAndLeave` (~96; chapter 9 B[6], 10 B[3]) | saves the walkers, then leaves the first **three local bytes** not 7 | the local's third byte is the caller's `ecx` (0), the saved third stale; a leave of an absent id takes the hero off (count 0) | **BREAKS → fixed** (3.3, 3.4) |
-| A20 | `scena_calls.cpp` `scena_calls_LeaveAllParty7` (~123; chapter 15 A[0]) | leaves the three local bytes, 7 too | the third leave at count 0: `ObjTrio[-1]` and `Member_ClearState(0xFF)` written | **BREAKS → fixed** (3.3, 3.4) |
+| A20 | `scena_calls.cpp` `scena_calls_LeaveAllParty7` (~123; chapter 15 A[0]) | leaves the three local bytes, 7 too | the third leave at count 0: `Party_Members[-1]` and `Member_ClearState(0xFF)` written | **BREAKS → fixed** (3.3, 3.4) |
 | A21 | `area_103.cpp:69`, `area_112.cpp:81`, `area_143.cpp:84`, `area_145.cpp:100`, `area_148.cpp:137`, `area_173.cpp:81`, `area_196.cpp:41`, `area_197.cpp:74` | a message by the first of N ids walking | that walker's line, or none (no caller waits on it) | COSMETIC |
 | A22 | `area_108.cpp:85`, `area_112.cpp:206`, `area_135.cpp:869`, `area_140.cpp:272`, `area_52.cpp:348`, `area_85.cpp:240`, `area_45.cpp:377` | a walker in a rectangle / a step ahead / on a moving block | over the walkers (the leader included) | SAFE |
 | A23 | `area_117.cpp:99`, `area_118.cpp:93`, `area_169.cpp:90`, `area_171.cpp:123`, `area_49.cpp:154` | the member frames: each walker's zones | over the walkers | SAFE |
 | A24 | `area_172.cpp:130` | id 4 walking → the script 3 bytes on | the other branch until id 4 walks | COSMETIC |
 | A25 | `area_192.cpp:314` | the walkers' records refreshed | over the walkers | SAFE |
 | A26 | `area_85.cpp:115` | an object follows the walker with id 2 | it does not move until id 2 walks | COSMETIC |
-| A27 | `scena_08_2.cpp` case 0xE / 0x1B (~1015, ~1088) | saves the second list's first two, `Scenario_CallB(0)` (id 2 leaves), later `CallA(2)` (id 2 joins), the pair back, `ObjTrio[1]` to the saved place | id 2 not walking: the leave is a no-op (3.4), the join adds it, the kept walker stands where id 2 stood | COSMETIC (SAFE when the kept walker is id 2) |
+| A27 | `scena_08_2.cpp` case 0xE / 0x1B (~1015, ~1088) | saves the second list's first two, `Scenario_CallB(0)` (id 2 leaves), later `CallA(2)` (id 2 joins), the pair back, `Party_Members[1]` to the saved place | id 2 not walking: the leave is a no-op (3.4), the join adds it, the kept walker stands where id 2 stood | COSMETIC (SAFE when the kept walker is id 2) |
 | A28 | effects, magic, menus over `Field_MemberCount` (`effect_kind_*`, `kaiser.cpp`, `master_talk*.cpp`, `master_quit.cpp`, `field_menu.cpp`, `item_trade.cpp` `Area_Enter`'s walk, `member.cpp:412`, `field_3.cpp:595`) | loops over the walkers | over the walkers; the masters' screens list walkers only, so a reserve member is brought out to meet a master | SAFE (the masters: COSMETIC, MS's screens) |
 
 ### 2b. `Party_Count`
@@ -115,13 +115,13 @@ whose outcome depends on section 4's open class. Line numbers are of
 
 | # | Site | Folded team | Class |
 |---|---|---|---|
-| D1 | waits on `ObjTrio[1|2] +0x137`: `scena_02_2.cpp:1568`, `scena_09_2.cpp:1151`, `:1306`, `:1508`, `:1609`, `:1637`, `scena_12_2.cpp:1119`, `scena_13_2.cpp:1244-1245` | the off record keeps its last walk-in byte (`Area_EntryWalk` writes only records below the count, `item_trade.cpp:1081`); a stale 2 / 3 / 7 or non-zero waits for ever | **BREAKS (when stale) → fixed** (3.5) |
+| D1 | waits on `Party_Members[1|2] +0x137`: `scena_02_2.cpp:1568`, `scena_09_2.cpp:1151`, `:1306`, `:1508`, `:1609`, `:1637`, `scena_12_2.cpp:1119`, `scena_13_2.cpp:1244-1245` | the off record keeps its last walk-in byte (`Area_EntryWalk` writes only records below the count, `item_trade.cpp:1081`); a stale 2 / 3 / 7 or non-zero waits for ever | **BREAKS (when stale) → fixed** (3.5) |
 | D2 | `scena_07.cpp` `Scena07_LeaveThird` (chapter 7 B[0]) | the "third member" is the off record's stale `+0x89` - after a compaction that is a walker's id, possibly the hero's | **BREAKS → fixed** (3.3) |
 | D3 | `scena_10_2.cpp` `Scena10_LeaveAll`, `scena_13.cpp` `Scena13_LeaveAllParty7` | the stale third id: absent (the last walker taken off, or memory written at count 0) or a walker's repeated | **BREAKS → fixed** by 3.4 |
 | D4 | `scena_14.cpp` `Scena14_SaveLeaveAllPartyA`, `Scena14_SaveLeaveAllParty7` | the stale third id saved, then restored by `Scena14_Party74First` / `_Party74Other` | **BREAKS → fixed** (3.3) |
 | D5 | `scena_09.cpp` `ScenaCall_Party72Saved`, `scena_14.cpp` `Scena14_Party74Other`, `scena_10_2.cpp` `Scena10_RestoreSaved`, `Scena14_Party74First` | a saved third that is stale (a wrong member joins, its joined bit set; or a party-set triple no row holds, `PartySet_ErrorLoop`, which never returns) | **BREAKS → fixed** (3.3, 3.4) |
 | D6 | writes to an off record: `scena_03.cpp:184`, `scena_08_2.cpp:269`, `:1092`, `scena_13_2.cpp:1011`, `scena_14_2.cpp:340`, `:821`, `boss_nina.cpp:543` | a write to a record nothing draws; `Party_Join` rebuilds it | SAFE |
-| D7 | `scena_03.cpp:491` (the kind-2 object to `ObjTrio[1]`'s place) | chapter 3's party is the game's own | SAFE |
+| D7 | `scena_03.cpp:491` (the kind-2 object to `Party_Members[1]`'s place) | chapter 3's party is the game's own | SAFE |
 
 ### 2e. `Party_DropIn` (211 references outside the fuzz files)
 
@@ -169,7 +169,7 @@ after an L-swap bring-out (`0 4`) it is section 4's class.
 
 ### 3.2 Chapter 6's `SortParty` and `Boss25_Exit` (A8)
 
-`SortParty` (run 8 step 0) exchange-sorts the three ObjTrio records by
+`SortParty` (run 8 step 0) exchange-sorts the three Party_Members records by
 `+0x89`, saves the second list's `count` bytes and the count (`0x939A02`),
 and cuts the party to one; `Boss25_Exit` copies `n` bytes back and sets the
 count to **3**. With three walkers both agree. With two, the off record's

@@ -47,8 +47,8 @@ constexpr ::bof3::image::Va kReturnPoint{0x904148};
 constexpr ::bof3::image::Va kFocusObject{0x903804};
 // Party_Zenny (a dword; two choices compare it with 500).
 // kZenny: now Party_Zenny (symbols.toml).
-// The leader's pose byte (ObjTrio +8), the cell hook's third test.
-// kLeaderPose: now ObjTrio[0].direction (symbols.toml).
+// The leader's pose byte (Party_Members +8), the cell hook's third test.
+// kLeaderPose: now Party_Members[0].direction (symbols.toml).
 // Six bytes of an engine facility's state (read and written by the engine
 // code at 0x456AF0..0x460480; the name-entry commit of
 // docs/save-interchange.md sets +2 and +4). The areas' choices set them;

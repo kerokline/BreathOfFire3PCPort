@@ -182,7 +182,7 @@ there. Not the ring; out of this round ([`ultrawide-culls.md`](ultrawide-culls.m
 
 **Address folds** (in a ring array's range by arithmetic, not ring
 accesses): `Field_PendingNext` / `_PendingRelease` / `Party_Remove`
-(`[n * 4 + 0x802BF4]` with `n * 4` a multiple of `0x14C`: `ObjTrio`'s member
+(`[n * 4 + 0x802BF4]` with `n * 4` a multiple of `0x14C`: `Party_Members`'s member
 records `0x802D40` less one record), `Party_ExtraFrame` (`cmp edi, 0x802310`:
 the end of `Sprite_ObjectsExtra`'s four `0xA4` objects plus the `+0x80`
 context, `field_frame.cpp:35`), `Quake_Start`'s `cmp esi, 0x8022C8` (an end

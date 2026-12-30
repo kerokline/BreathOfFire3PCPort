@@ -45,13 +45,13 @@ constexpr ::bof3::image::Va kVar7Step{0x8034E5};
 // kPartyList0: now Cond_Flags[0xd2] (symbols.toml).
 // kPartyList1: now Cond_Flags[0xd3] (symbols.toml).
 // kPartyList2: now Cond_Flags[0xd4] (symbols.toml).
-// The party's records (ObjTrio, 0x14C bytes each): record 0 the leader.
-// kParty: now ObjTrio (symbols.toml).
+// The party's records (Party_Members, 0x14C bytes each): record 0 the leader.
+// kParty: now Party_Members (symbols.toml).
 constexpr std::uint32_t kPartyStride = 0x14C;
 // The leader's byte +8 (the pose the hooks compare) and +0x137 (a byte of
 // each member record; mode_flow_callees.h's kMemberWalk).
-// kLeaderPose: now ObjTrio[0].direction (symbols.toml).
-// kLeader137: now ObjTrio_addr + 0x137 (symbols.toml).
+// kLeaderPose: now Party_Members[0].direction (symbols.toml).
+// kLeader137: now Party_Members_addr + 0x137 (symbols.toml).
 // The previous area (u16; mode_flow_callees.h's kLastArea): area 94's init
 // compares it with 0x79.
 constexpr ::bof3::image::Va kLastArea{0x802290};

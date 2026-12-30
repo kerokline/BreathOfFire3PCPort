@@ -165,7 +165,7 @@ script flags' bits 1..3 and run 0xE), 0x3B (run 0xF steps 0x82 / 0x8C), 0x77
 (flag 0x15 and run 8 step 0x14; run 8 step 0x19; run 9 steps 0 / 0x1E), and
 0x52 with `Cond_ByteFD` 0: the cell words (the arguments' high halves,
 reloaded from the stack mid-function and compared as 16-bit unsigned),
-flags 0x20 / 0x21 (flag 0x21 and run 0xB step 0x1E), then ObjTrio +0x8
+flags 0x20 / 0x21 (flag 0x21 and run 0xB step 0x1E), then Party_Members +0x8
 (stored to `0x903850`; 4..6 decline) and the leader's +0x89 (2: run 0xB step
 0; else counter 0 = 0x10 unless flag 0x20 set and 0x21 clear). As the
 original has it: area 0x29's first rectangle tests x "equal to 0x400000, or
@@ -214,7 +214,7 @@ not 4: Scena10_StartRun1), 0x5E (flag 0x17 after 0x16 with the pass flags
 `Scenario_CallA(0)` and a drop-in), 0x69 (story flag 0x4F through the
 literal `0x904030`, flag 0x36), 0x78 (drop-ins by flags 0x39..0x3C,
 `Field_ScriptFlags` bit 4 set or cleared, `Scenario_CallA(5)`), 0x79 (the
-camera words and `Kind2_Place(0)`; ObjTrio +0xB always cleared), 0x80
+camera words and `Kind2_Place(0)`; Party_Members +0xB always cleared), 0x80
 (leaves unless `Cond_ByteFD` 3; flag 0xC), 0x83 (a sound and the shake
 flag), 0x84 (a sound, the shake, a camera effect on the chapter's slot).
 
@@ -251,11 +251,11 @@ Scena10_Shake; the shared exit calls it when the step, read there, is above
 
 **Scena10_StepHook**: 0x4B (`Cond_ByteFD` 1, flag 0x10 clear, x at most
 0x40000, the z cell 0x6B..0x6E: run 4 step 0x1E), 0x52 (`Cond_ByteFD` 0:
-the cells, ObjTrio +0x8 as chapter 9's; group SC7's
+the cells, Party_Members +0x8 as chapter 9's; group SC7's
 `Scena07_PartyHasGarr` at `0x55BBB1` - 0: counter 0 0x10; else flag 0x33
 and run 0xB step 0x23; then flag 7 at x 0x458000), 0x78 (`Cond_ByteFD` 0,
 x 0x58000: a member with +0x89 = 2 - flag 0x37, an area change into 0x78,
-run 0xD; `Cond_ByteFD` 5, x 0x2B8000: run 0xD step 0xA), 0x80 (ObjTrio +0x8
+run 0xD; `Cond_ByteFD` 5, x 0x2B8000: run 0xD step 0xA), 0x80 (Party_Members +0x8
 0..2 at z 0x118000: run 4 step 0x14; `Cond_ByteFD` 3 at x 0x520000: run 4
 step 0 and flag 0xC cleared). **Scena10_ArriveHook**: 0x3A (flag 9, story
 flag 0x43, counter 0 0xA), 0x69 (the z cell signed above 0x1C: run 0xC),
@@ -403,7 +403,7 @@ restored, and rebuilt at the end. Refused = exit 3 on a mismatch.
 | E4 | enter 10: story flag 0x4E | refused (exit 3) |
 | E5 | enter 10: script flags | 0x20 | refused (exit 3) |
 | E6 | enter 10: angle 0x361 | refused (exit 3) |
-| E7 | enter 10: ObjTrio +0xB 1 | refused (exit 3) |
+| E7 | enter 10: Party_Members +0xB 1 | refused (exit 3) |
 | E8 | enter 10: area 0x80 flag 0xD | refused (exit 3) |
 | E9 | enter 10: area 0x83 shake 0 | refused (exit 3) |
 | E10 | enter 10: angle 0x303 | refused (exit 3) |
@@ -584,7 +584,7 @@ would jump through data or to address 0):
   3 step 0x13 (after step 0x12), run 4 step 9 (after step 8), run 6 step
   0xA (after step 9).
 - **Run 7's copy is unbounded**: step 1 copies `Field_MemberCount` bytes
-  from ObjTrio +0x89 to `0x903A10..`; a count above 8 would write past the
+  from Party_Members +0x89 to `0x903A10..`; a count above 8 would write past the
   eight bytes `Scena10_TallyMet` reads (the fuzz seeds 0..4).
 - **Area 0x29's rectangle** in Scena09_StepHook is open on the left: its x
   test reads "0x400000, or not above 0x408000" (`je` then `jg`) where every

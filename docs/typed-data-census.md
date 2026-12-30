@@ -148,7 +148,7 @@ return B(kMode) + B(kStep); }` in `rest_4e.cpp` (file-scope `kMode =
 0x939A3E`) fails with 50,945 against 50,943; one added `SB(4)` in
 `magic_s22.cpp` fails with 50,944. Before section 5's fixes the first
 passed. Checked 2026-10-20 (the strict rule): the same `CensusProbe()`
-fails with two new sites, a `B(ObjTrio_addr + 0x3a)` with one, a list row
+fails with two new sites, a `B(Party_Members_addr + 0x3a)` with one, a list row
 duplicated with `n` 999 as a stale key; the tree as committed passes.
 
 ## 4. How a site is found, and what it misses
@@ -185,7 +185,7 @@ duplicated with `n` 999 as a stale key; the tree as committed passes.
     `rv::As<records::T>(rv::Bytes(&Name[i]))->f`). Since the C4 audit (C F2);
     before it these 9 sites were raw and uncounted.
   - A typed entry's address spelled `<Name>_addr` in an accessor's address
-  argument, alone, plus an offset or plus an index (`B(ObjTrio_addr +
+  argument, alone, plus an offset or plus an index (`B(Party_Members_addr +
   0x3a)`, `At(SharedScratch_addr)`, `Mem(Battle_Enemies_addr + i *
   at::kEnemyStride)`): a global site at the entry's address plus the
   offset when it is a constant. The owner's decision for the strict rule

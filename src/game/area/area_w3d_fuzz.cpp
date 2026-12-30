@@ -472,7 +472,7 @@ void Seed(unsigned k) {
         const unsigned char* const e = ah::Mem(Area135_CellEntries_addr + (ah::Next() & 1) * 4);
         g_cellX = ah::Often() ? e[0] | (ah::Half() ? ah::Next() & 0xFFFFFF00u : 0) : ah::Next();
         g_cellZ = ah::Often() ? e[1] | (ah::Half() ? ah::Next() & 0xFFFFFF00u : 0) : ah::Next();
-        B(ObjTrio_addr + 0x8) = static_cast<unsigned char>(ah::Often() ? e[2] & 0xF : AH_PICK(0x17, 0x11, 0, 3, 0xF7));
+        B(Party_Members_addr + 0x8) = static_cast<unsigned char>(ah::Often() ? e[2] & 0xF : AH_PICK(0x17, 0x11, 0, 3, 0xF7));
         break;
     }
     case kFallFloor: g_groundMode = AH_PICK(0, 1, 1, 2); break;
@@ -518,8 +518,8 @@ void Seed(unsigned k) {
     case kPartyInBox:
         Field_MemberCount = static_cast<unsigned char>(AH_PICK(1, 2, 3, 3, 0, 4));
         for (unsigned m = 0; m < 3; ++m) {
-            if (ah::Often()) SetWord(ah::Mem(ObjTrio_addr + 0x36 + m * at::kPartyStride), static_cast<unsigned>(AH_PICK(0x2C, 0x2D, 0x2B, 0x2E, 0x102C)));
-            if (ah::Often()) SetWord(ah::Mem(ObjTrio_addr + 0x3a + m * at::kPartyStride), static_cast<unsigned>(AH_PICK(0x30, 0x37, 0x2F, 0x38, 0x33, 0xFFB0)));
+            if (ah::Often()) SetWord(ah::Mem(Party_Members_addr + 0x36 + m * at::kPartyStride), static_cast<unsigned>(AH_PICK(0x2C, 0x2D, 0x2B, 0x2E, 0x102C)));
+            if (ah::Often()) SetWord(ah::Mem(Party_Members_addr + 0x3a + m * at::kPartyStride), static_cast<unsigned>(AH_PICK(0x30, 0x37, 0x2F, 0x38, 0x33, 0xFFB0)));
         }
         break;
     default: break;

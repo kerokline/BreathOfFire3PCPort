@@ -47,8 +47,8 @@ void SetFloat(unsigned char* p, float v) { std::memcpy(p, &v, sizeof v); }
 // originals' `shl 7`).
 unsigned char* EffectAt(unsigned slot) { return rv::Bytes(&Effect_Objects[slot]); }
 
-// ObjTrio record `m` (0x14C bytes; not checked, as the originals' index).
-unsigned char* PartyRecord(unsigned m) { return Mem(::bof3::Img(ObjTrio_addr) + m * at::kPartyStride); }
+// Party_Members record `m` (0x14C bytes; not checked, as the originals' index).
+unsigned char* PartyRecord(unsigned m) { return Mem(::bof3::Img(Party_Members_addr) + m * at::kPartyStride); }
 
 // The high word of a 16.16 position, as the hooks read it (a word at +2).
 std::uint16_t High(std::int32_t v) { return static_cast<std::uint16_t>(static_cast<U>(v) >> 16); }
@@ -360,7 +360,7 @@ extern "C" unsigned char __cdecl Area172_StepHook(std::int32_t x, std::int32_t z
     if (Cond_ByteFD != 0) return 0;
     if (static_cast<U>(x) != 0x248000) return 0;
     if (!In3(High(z), 0x35)) return 0;
-    const unsigned char pose = B(::bof3::Img(ObjTrio_addr) + 0x8);
+    const unsigned char pose = B(::bof3::Img(Party_Members_addr) + 0x8);
     if (pose != 6 && pose != 7 && pose != 0) return 0;
     ArmTail(0x23, 0);
     return 1;

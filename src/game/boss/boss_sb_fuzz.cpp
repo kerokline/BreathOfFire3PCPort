@@ -73,7 +73,7 @@ void SeedEvent() {
     Mem(0x904AA8)[0] = Byte(bh::Half() ? bh::Next() | 0x40 : bh::Next() & ~0x40u);
     Mem(::bof3::Img(at::kTarget.v))[0] = Byte(bh::Half() ? 0 : BH_PICK(1, 3, 0x40, 0x80, 0xFF));
     Mem(BossSe_Script_addr)[0] = Byte(bh::Half() ? bh::Next() | 1 : bh::Next() & ~1u);
-    SetWord(Mem(ObjTrio_addr + 0x98), bh::Half() ? 0 : BH_PICK(1, 0x100, 0x8000, 0xFFFF));
+    SetWord(Mem(Party_Members_addr + 0x98), bh::Half() ? 0 : BH_PICK(1, 0x100, 0x8000, 0xFFFF));
     Mem(Battle_EndFlags_addr)[0] = Byte(bh::Half() ? bh::Next() | 4 : bh::Next() & ~4u);
     Mem(BossSb_Countdown_addr)[0] = Byte(bh::Often() ? BH_PICK(1, 1, 0, 2, 0x3C, 0x80, 0xFF) : bh::Next());
 }

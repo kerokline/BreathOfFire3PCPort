@@ -312,7 +312,7 @@ const Region kRegions[] = {
     {BattleTask_Slots_addr, 0x22A0}, // the 48 slots, 0x93B8C4, 0x93B940, the eight enemy objects
     {0x937F88, 4},             // Sprite_Current
     {at::kPhase.v, 0xA0},        // the battle's globals to 0x904B40
-    {ObjTrio_addr, 0x3E4},     // ObjTrio
+    {Party_Members_addr, 0x3E4},     // Party_Members
     {BattleE2_AnimSet_addr, 4},
     {Area_Previous_addr, 2},
     {MoveScript_Var7_addr, 2},
@@ -425,8 +425,8 @@ void Seed(unsigned k) {
         // neighbours and at none; the test is only reached past the actor test
         static const unsigned char kStatus[] = {0, 0x40, 0x10, 0x08, 0x20, 0x80, 0x04, 0x58};
         for (unsigned i = 0; i < 3; ++i) {
-            At(ObjTrio_addr + 0x90 + i * at::kMemberSize)[0] = kStatus[Next() % 8];
-            At(ObjTrio_addr + 0x91 + i * at::kMemberSize)[0] = kStatus[Next() % 8];
+            At(Party_Members_addr + 0x90 + i * at::kMemberSize)[0] = kStatus[Next() % 8];
+            At(Party_Members_addr + 0x91 + i * at::kMemberSize)[0] = kStatus[Next() % 8];
         }
         for (unsigned i = 0; i < 8; ++i) {
             At(Battle_Enemies_addr + 0x92 + i * at::kEnemySize)[0] = kStatus[Next() % 8];

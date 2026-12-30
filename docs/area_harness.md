@@ -95,7 +95,7 @@ worked example.
 | `0x7DEE40` + `0x40` | the message word `0x7DEE48`, the message box's pen and line cells |
 | `Sprite_Objects` `0x7DEE80` + 30 x `0xA4` | the field objects |
 | `Sprite_ObjectsExtra` `0x802000` + 4 x `0xA4` | four more |
-| `ObjTrio` `0x802D40` + 3 x `0x14C` | the party records; record 0 the leader |
+| `Party_Members` `0x802D40` + 3 x `0x14C` | the party records; record 0 the leader |
 | `0x8034E0` + `0x14` | `Cond_ByteFA` (the chapter) .. `MoveScript_Var7` and their neighbours |
 | `0x903840` + `0x40` | `Camera_Distance`, the pending area cells `0x90384C` / `0x903860`, the scratch words `0x903850..` |
 | `0x9039A0` + `0x58` | `Field_ScriptFlags` .. the mode bytes `0x9039F2` / `0x9039F3` |

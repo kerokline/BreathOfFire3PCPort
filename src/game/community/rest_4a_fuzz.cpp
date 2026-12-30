@@ -410,8 +410,8 @@ void SeedBattle() {
         rv::As<records::BattleEnemy>(rec)->ability = sh::Next() % 0x100;
     }
     for (U m = 0; m < 3; ++m) {
-        SetWord(Mem(ObjTrio_addr + 0x126 + at::kMemberStride * m), PickOf(0xE, 0x128, 0xF, 0x127, 0, sh::Next()));
-        Mem(ObjTrio_addr + 0x142 + at::kMemberStride * m)[0] = static_cast<unsigned char>(PickOf(0, 1, 5, 6, 0x14, 0x80, 0xFF, sh::Next()));
+        SetWord(Mem(Party_Members_addr + 0x126 + at::kMemberStride * m), PickOf(0xE, 0x128, 0xF, 0x127, 0, sh::Next()));
+        Mem(Party_Members_addr + 0x142 + at::kMemberStride * m)[0] = static_cast<unsigned char>(PickOf(0, 1, 5, 6, 0x14, 0x80, 0xFF, sh::Next()));
     }
 }
 

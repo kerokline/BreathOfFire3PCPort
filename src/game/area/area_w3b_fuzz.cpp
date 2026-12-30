@@ -382,7 +382,7 @@ void SeedWm(unsigned k) {
         break;
     case kPlateRun:
         if (ah::Half()) Field_ScriptFlags2 = static_cast<unsigned short>(Field_ScriptFlags2 ^ 0x1000);
-        if (ah::Half()) Mem(ObjTrio_addr + 0x9)[0] = static_cast<unsigned char>(AH_PICK(0, 1, 0xFF, 0x80));
+        if (ah::Half()) Mem(Party_Members_addr + 0x9)[0] = static_cast<unsigned char>(AH_PICK(0, 1, 0xFF, 0x80));
         break;
     case kPlateShow:
         o[0xB] = static_cast<unsigned char>(ah::Often() ? AH_PICK(1, 1, 1, 2, 3, 4, 0, 5) : ah::Next());
@@ -785,8 +785,8 @@ void SeedFx(unsigned k) {
     Gfx_PacketNext = g_packets + (ah::Next() % 4) * 4;
     if (ah::Often()) std::memcpy(Mem(Area121_BandHeights_addr), g_heights, sizeof g_heights);
     // the leader's facing and the object's within the eight, now and then not
-    Mem(ObjTrio_addr + 0x8)[0] = static_cast<unsigned char>(ah::Often() ? ah::Next() % 8 : ah::Next());
-    o[8] = static_cast<unsigned char>(ah::Often() ? (ah::Half() ? Mem(ObjTrio_addr + 0x8)[0] : ah::Next() % 8) : ah::Next());
+    Mem(Party_Members_addr + 0x8)[0] = static_cast<unsigned char>(ah::Often() ? ah::Next() % 8 : ah::Next());
+    o[8] = static_cast<unsigned char>(ah::Often() ? (ah::Half() ? Mem(Party_Members_addr + 0x8)[0] : ah::Next() % 8) : ah::Next());
     Draw_PassFlags = static_cast<unsigned char>(ah::Often() ? AH_PICK(0x1B, 4, 1, 0x10, 0xE4, 0x1F, 0) : ah::Next());
     switch (k) {
     case kFRun: o[1] = static_cast<unsigned char>(ah::Next() % 5); break;
@@ -795,8 +795,8 @@ void SeedFx(unsigned k) {
         break;
     case kFFollow:
         Field_StatusBits = static_cast<unsigned char>(ah::Half() ? Field_StatusBits & ~0x40u : Field_StatusBits | 0x40u);
-        Mem(ObjTrio_addr + 0xa)[0] = static_cast<unsigned char>(ah::Half() ? 0 : ah::Next() | 1);
-        if (ah::Half()) Mem(ObjTrio_addr + 0xb)[0] = static_cast<unsigned char>(AH_PICK(0, 0x40, 0x41, 0xFF, 0x20));
+        Mem(Party_Members_addr + 0xa)[0] = static_cast<unsigned char>(ah::Half() ? 0 : ah::Next() | 1);
+        if (ah::Half()) Mem(Party_Members_addr + 0xb)[0] = static_cast<unsigned char>(AH_PICK(0, 0x40, 0x41, 0xFF, 0x20));
         break;
     case kFTurnStep:
     case kFTurn:
@@ -841,9 +841,9 @@ void ArgsFx(unsigned k, U* a) {
 }
 void DisturbFx(U h) {
     switch ((h >> 16) % 4) {
-    case 0: Mem(ObjTrio_addr + 0x8)[0] = static_cast<unsigned char>((h >> 8) % 8); break;
+    case 0: Mem(Party_Members_addr + 0x8)[0] = static_cast<unsigned char>((h >> 8) % 8); break;
     case 1: Draw_PassFlags = static_cast<unsigned char>(Draw_PassFlags ^ 0x1B); break;
-    case 2: Mem(ObjTrio_addr + 0xb)[0] = static_cast<unsigned char>(h >> 8); break;
+    case 2: Mem(Party_Members_addr + 0xb)[0] = static_cast<unsigned char>(h >> 8); break;
     default: break;
     }
 }

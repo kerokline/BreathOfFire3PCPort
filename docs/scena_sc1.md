@@ -388,7 +388,7 @@ byte or count), D154 (dead branches) in
 |---|---|---|
 | `0x4410B0` | one byte argument; `Scena01_Scene08` (2), `09` (3) | SE, this wave |
 | `0x532ED0` | every member placed at (x, z) facing n | nobody |
-| `0x533E50` | the members' records rebuilt (`Char_RecalcStats`, the copies into `ObjTrio`) | nobody |
+| `0x533E50` | the members' records rebuilt (`Char_RecalcStats`, the copies into `Party_Members`) | nobody |
 | `0x57C550` | a test of two scaled words through `0x57C5A0`, al | nobody |
 | `0x56D6F0` | `Field_StatusBits` \|= 0x80 | nobody |
 | `0x56D800` | the index of the record matching (area, x, z) or 0xFF | nobody |

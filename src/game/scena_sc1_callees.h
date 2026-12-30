@@ -43,7 +43,7 @@ constexpr std::uint32_t kEffectX = 0x660D60;       // s8 by the byte 0x904062: S
 constexpr std::uint32_t kChoiceWord = 0x7DEE48;    // u16
 constexpr std::uint32_t kChoiceBits = 0x7DEE44;    // u8, bit 1
 
-// Bytes of the party records beyond ObjTrio's first member, and elsewhere.
+// Bytes of the party records beyond Party_Members's first member, and elsewhere.
 // kMemberOrder: now Cond_Flags[0xd2] (symbols.toml). u8: Scena01_PlaceEffect's index into kEffectX
 // kScene08A: now ScenaSc1_Scene08A (symbols.toml). u8 set 0x7F by Scena01_Scene08 step 0
 // kScene08B: now ScenaSc1_Scene08B (symbols.toml). u8 cleared by Scena01_Scene08 step 0

@@ -211,7 +211,7 @@ void Move(U h) {
     case 7: B(AreaW3f_AnswerMarkD1_addr) = static_cast<unsigned char>(v); break;
     case 8: B(Rest2c_TalkSlide_addr) = static_cast<unsigned char>(v % 6); break;
     case 9: B(Field_MemberCount_addr) = static_cast<unsigned char>(v % 4); break;
-    case 10: B(ObjTrio_addr + 0x148 + (v % 3) * at::kObjStride) = static_cast<unsigned char>((v >> 2) % 8); break;
+    case 10: B(Party_Members_addr + 0x148 + (v % 3) * at::kObjStride) = static_cast<unsigned char>((v >> 2) % 8); break;
     case 11: B(Field_Request_addr) = static_cast<unsigned char>(v & 1 ? 2 : v >> 1); break;
     case 12: B(Shisu_ModelARgb_addr + v % 3) = static_cast<unsigned char>(h >> 16); break;
     case 13: B(AreaW0c_TailSub_addr) = static_cast<unsigned char>(v % 18); break;
@@ -320,7 +320,7 @@ const sh::Callee kCallees[] = {
 // Beyond the harness's field regions (which hold the menu block, the style byte
 // and records 0x903A70..0x903A93, Cond_Flags with the story flags, the party
 // list and the zenny, the save block's 0x904098..0x904160 and
-// 0x904560..0x904700, ObjTrio with Field_Members, the text scratch, the packet
+// 0x904560..0x904700, Party_Members with Field_Members, the text scratch, the packet
 // cursor, the camera turn's cells with Field_InputFlags, the buttons'
 // 0x90358C..0x904593).
 const sh::Region kRegions[] = {
@@ -381,7 +381,7 @@ void SeedMaster() {
     const bool all = sh::Half();
     for (unsigned i = 0; i < 3; ++i) {
         const auto record = static_cast<unsigned char>(sh::Next() % 8);
-        B(ObjTrio_addr + 0x148 + i * at::kObjStride) = record;
+        B(Party_Members_addr + 0x148 + i * at::kObjStride) = record;
         B(CharacterRecords_addr + 0x1F + record * at::kRecordStride) =
             static_cast<unsigned char>(all || sh::Half() ? master : PickOf(0xFF, master + 1u, sh::Next()));
     }

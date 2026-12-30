@@ -246,7 +246,7 @@ extern "C" void __cdecl Area44_SetGates(void) {
 // ScriptFlags_Set40, the mode tail armed with the record's kind (8 or 9,
 // through a register) and state 0; al 1. None: al 0.
 extern "C" unsigned char __cdecl Area44_SwitchHook(unsigned x, unsigned z) {
-    const unsigned char facing = ObjTrio[0].direction;
+    const unsigned char facing = Party_Members[0].direction;
     U rec = ::bof3::Img(Area44_Switches_addr);
     for (; rec < ::bof3::Img(area_w1b::at::kA44SwitchesEnd.v); rec += 5) {
         const unsigned char* const r = At(rec);
@@ -372,7 +372,7 @@ extern "C" void __cdecl Area44_PushParty(unsigned direction, unsigned k) {
     if (Field_MemberCount <= 1) return;
     unsigned char m = 1;
     do {
-        Sprite_Current = At(::bof3::Img(ObjTrio_addr) + m * area_w1b::at::kPartyStride);
+        Sprite_Current = At(::bof3::Img(Party_Members_addr) + m * area_w1b::at::kPartyStride);
         const auto nearby = static_cast<signed char>(AH_CALL(Sprite_FindNearby)() - 0x1E);
         if (static_cast<std::int32_t>(nearby) == static_cast<std::int32_t>(slot)) {
             unsigned char* o = Cur();
@@ -512,8 +512,8 @@ extern "C" void __cdecl Area45_PlaceMessage(void) {
     }
     if (state != 0) return;
     AH_CALL(ScriptFlags_Set40)();
-    const auto z = static_cast<std::int16_t>(ObjTrio[0].z_whole);
-    const auto x = static_cast<std::int16_t>(ObjTrio[0].x_whole);
+    const auto z = static_cast<std::int16_t>(Party_Members[0].z_whole);
+    const auto x = static_cast<std::int16_t>(Party_Members[0].x_whole);
     if (AH_CALL(AreaMap_ByteAt)(x, z) == 0xA1) {
         const unsigned place = AreaEntry_PendingArea;
         std::int32_t row = 0;
@@ -522,8 +522,8 @@ extern "C" void __cdecl Area45_PlaceMessage(void) {
         const std::int32_t index = (row << 4) + Cond_ByteFA;
         AH_CALL(Msg_OpenScript)(static_cast<unsigned short>(Word(At(::bof3::Img(Area45_PlaceMessages_addr) + static_cast<U>(index * 2)))));
     } else {
-        const unsigned cx = ObjTrio[0].x_whole;
-        const unsigned cz = ObjTrio[0].z_whole;
+        const unsigned cx = Party_Members[0].x_whole;
+        const unsigned cz = Party_Members[0].z_whole;
         U cell = ::bof3::Img(Area45_Cells_addr);
         while (!(At(cell)[0] == cx && At(cell)[1] == cz)) cell += 4;
         const unsigned id = At(cell)[3];
@@ -559,9 +559,9 @@ extern "C" void __cdecl Area45_PlaceMessage(void) {
 // 0xAE 3, else Field_ScriptFlags2 bit 12 4, else 0; then Area45_PlateStates
 // 0x5F7654 by +1 (read after the calls; ours aborts past its five entries).
 extern "C" void __cdecl Area45_PlateRun(void) {
-    const U steps = ObjTrio[0].step_frames;
-    const U zs = steps * static_cast<std::uint32_t>(ObjTrio[0].step_z) + static_cast<std::uint32_t>(ObjTrio[0].z);
-    const U xs = steps * static_cast<std::uint32_t>(ObjTrio[0].step_x) + static_cast<std::uint32_t>(ObjTrio[0].x);
+    const U steps = Party_Members[0].step_frames;
+    const U zs = steps * static_cast<std::uint32_t>(Party_Members[0].step_z) + static_cast<std::uint32_t>(Party_Members[0].z);
+    const U xs = steps * static_cast<std::uint32_t>(Party_Members[0].step_x) + static_cast<std::uint32_t>(Party_Members[0].x);
     const auto x = static_cast<short>(xs >> 16);
     const auto z = static_cast<short>(zs >> 16);
     rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->step_x, x);
@@ -946,8 +946,8 @@ extern "C" void __cdecl Area45_Record8Place(void) {
     Cur()[0x29] = 5;
     rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->step_x, dir(Cur(), 0));
     rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->step_z, dir(Cur(), 2));
-    rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->x, ObjTrio[0].x);
-    rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->z, ObjTrio[0].z);
+    rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->x, Party_Members[0].x);
+    rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->z, Party_Members[0].z);
     unsigned char* o = Cur();
     auto* tO = rv::As<records::EffectObject>(o);
     if (o[6] != 0) {

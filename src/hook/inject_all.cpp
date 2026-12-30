@@ -2121,7 +2121,7 @@ void InjectAll() {
     Field6_Inject();
     if (bof3::WantsShadow("field_o")) field_o::SelfTest();            // round 12 group FO (the field engine's 0x5738A0..0x57CD89: eight menu panels, the
                                 // movement ops 87 / 88 / DB / E9 / F9 and their states, the placement ops 3x 4x 6x 7x
-                                // Ax, thirteen event conditions, EventScript_SkipIf, ObjTrio_ClearBit40): its clones'
+                                // Ax, thirteen event conditions, EventScript_SkipIf, Party_Members_ClearBit40): its clones'
                                 // calls re-aimed at the scenario harness's recorders; after ScenarioHarnessFh_Inject,
                                 // whose self-test copies 0x57C1A0, 0x57C230, 0x57C8E0 (FO's); after YesNoLayout_Inject,
                                 // whose DIV-0029 byte at 0x576A48 Menu_DrawSaveSlot reads back

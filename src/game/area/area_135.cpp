@@ -190,7 +190,7 @@ extern "C" void __cdecl Area135_MarkerRoute(void) {
         if (r[3] == 0xFF || r[5] == 0xFF) {
             ScriptStep(0xFFFC);
             last = Sprite_Current;
-            if (last == rv::Bytes(ObjTrio)) B(::bof3::Img(at::kCounter3.v)) = 8;
+            if (last == rv::Bytes(Party_Members)) B(::bof3::Img(at::kCounter3.v)) = 8;
             continue;
         }
         const U x = (r[2] ? 0x8000u : 0u) | static_cast<U>(r[3]) << 16;
@@ -201,7 +201,7 @@ extern "C" void __cdecl Area135_MarkerRoute(void) {
         MoveScript_Object[7] = 1;
         Sprite_Current[8] = r[6];
         last = Sprite_Current;
-        if (last == rv::Bytes(ObjTrio)) {
+        if (last == rv::Bytes(Party_Members)) {
             SetD(::bof3::Img(Field_Kind2X_addr), x);
             SetD(::bof3::Img(Field_Kind2Z_addr), z);
             SetWord(Mem(::bof3::Img(MoveScript_F3Divisor_addr)), 0x20);
@@ -227,14 +227,14 @@ extern "C" void __cdecl Area135_ToMarker(void) {
 }
 
 // original 0x41DE60 (Area135_Handlers[6]; PSX 0x801F44E0): unless Field_State
-// is party record 0 (its index, (Field_State - ObjTrio) / 0x14C as a signed
+// is party record 0 (its index, (Field_State - Party_Members) / 0x14C as a signed
 // dword, taken as a byte): the running object's +8 = the leader's direction,
 // Sprite_SetAnimation(+8).
 extern "C" void __cdecl Area135_FaceLeaderDir(void) {
-    const auto delta = static_cast<std::int32_t>(Key(Field_State) - ::bof3::Img(ObjTrio_addr));
+    const auto delta = static_cast<std::int32_t>(Key(Field_State) - ::bof3::Img(Party_Members_addr));
     const auto index = static_cast<unsigned char>(delta / static_cast<std::int32_t>(at::kPartyStride));
     if (index == 0) return;
-    Sprite_Current[8] = B(::bof3::Img(ObjTrio_addr) + 0x8);
+    Sprite_Current[8] = B(::bof3::Img(Party_Members_addr) + 0x8);
     AH_CALL(Sprite_SetAnimation)(Sprite_Current[8]);
 }
 
@@ -480,10 +480,10 @@ extern "C" void __cdecl Area135_SpawnCountdown(void) {
 // the leader; Effect_Spawn(1, 0, Area135_EffectKinds[party list 1's byte]
 // (unchecked, .data), the leader's x / z words); a slot to +0xB.
 extern "C" void __cdecl Area135_SpawnKind1AtLeader(void) {
-    const auto z = static_cast<short>(Word(Mem(::bof3::Img(ObjTrio_addr) + 0x30)));
-    const auto x = static_cast<short>(Word(Mem(::bof3::Img(ObjTrio_addr) + 0x2e)));
+    const auto z = static_cast<short>(Word(Mem(::bof3::Img(Party_Members_addr) + 0x30)));
+    const auto x = static_cast<short>(Word(Mem(::bof3::Img(Party_Members_addr) + 0x2e)));
     const unsigned char list = B(::bof3::Img(Cond_Flags_addr) + 0xd3);
-    Sprite_Current = rv::Bytes(ObjTrio);
+    Sprite_Current = rv::Bytes(Party_Members);
     const unsigned char kind = B(::bof3::Img(Area135_EffectKinds_addr) + list);
     const unsigned char slot = AH_CALL(Effect_Spawn)(1, 0, static_cast<signed char>(kind), x, z);
     if (slot != 0xFF) Sprite_Current[0xB] = slot;
@@ -495,7 +495,7 @@ extern "C" void __cdecl Area135_SpawnKind1AtLeader(void) {
 // kind 0x12 at the entry's state, al 1. None: al 0.
 extern "C" unsigned char __cdecl Area135_CellHook(unsigned x, unsigned z) {
     const auto zb = static_cast<unsigned char>(z);
-    const unsigned char direction = B(::bof3::Img(ObjTrio_addr) + 0x8);
+    const unsigned char direction = B(::bof3::Img(Party_Members_addr) + 0x8);
     unsigned i = 0;
     for (; Area135_CellEntries_addr + i * 4 + 1 < at::kArea135CellEntriesEnd.v; ++i) {
         const unsigned char* const e = Mem(::bof3::Img(Area135_CellEntries_addr) + i * 4);
@@ -669,8 +669,8 @@ extern "C" void __cdecl Area135_Tail18(void) {
     case 0x1E: {   // counter 3 at 0x15: the camera to the leader, the effect's state 5
         AH_CALL(Area135_Kind2ToObject0)(0);
         if (B(::bof3::Img(at::kCounter3.v)) != 0x15) return;
-        const U x = D(::bof3::Img(ObjTrio_addr) + 0x34);
-        const U z = D(::bof3::Img(ObjTrio_addr) + 0x38);
+        const U x = D(::bof3::Img(Party_Members_addr) + 0x34);
+        const U z = D(::bof3::Img(Party_Members_addr) + 0x38);
         const unsigned divisor = Speed8();
         SetD(::bof3::Img(Field_Kind2X_addr), x);
         const unsigned slot = B(::bof3::Img(AreaW3d_EffectSlot_addr));
@@ -868,9 +868,9 @@ extern "C" unsigned char __cdecl Area135_NearMarker(std::int32_t x, std::int32_t
 extern "C" unsigned char __cdecl Area135_PartyInBox(void) {
     const unsigned char count = Field_MemberCount;
     for (unsigned char i = 0; i < count; ++i) {
-        const auto cx = static_cast<short>(Word(Mem(::bof3::Img(ObjTrio_addr) + 0x36 + i * at::kPartyStride)));
+        const auto cx = static_cast<short>(Word(Mem(::bof3::Img(Party_Members_addr) + 0x36 + i * at::kPartyStride)));
         if (cx != 0x2C && cx != 0x2D) continue;
-        const auto cz = static_cast<short>(Word(Mem(::bof3::Img(ObjTrio_addr) + 0x3a + i * at::kPartyStride)));
+        const auto cz = static_cast<short>(Word(Mem(::bof3::Img(Party_Members_addr) + 0x3a + i * at::kPartyStride)));
         if (cz > 0x2F && cz < 0x38) return 1;
     }
     return 0;

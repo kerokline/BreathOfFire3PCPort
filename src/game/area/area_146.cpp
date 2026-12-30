@@ -60,7 +60,7 @@ unsigned char ArmTail(unsigned char kind, unsigned char sub) {
 
 // The leader's pose is one the hooks accept: 0, 7 or 6.
 bool PoseStanding() {
-    const unsigned char pose = B(::bof3::Img(ObjTrio_addr) + 0x8);
+    const unsigned char pose = B(::bof3::Img(Party_Members_addr) + 0x8);
     return pose == 0 || pose == 7 || pose == 6;
 }
 

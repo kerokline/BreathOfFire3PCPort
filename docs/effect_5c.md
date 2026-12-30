@@ -68,7 +68,7 @@ Every dispatcher below is `mov ecx, [Sprite_Current]; xor eax, eax; mov al,
 
 ### 1.2 Sub-kind 0x10 (`EffectKind18Sub10_Run` `0x501BA0`)
 
-The leader test: `ObjTrio` record 0's x within 0x8000 of 0x428000 and its z
+The leader test: `Party_Members` record 0's x within 0x8000 of 0x428000 and its z
 within 0x10000 of 0x3E0000 or 0x3F0000 (absolute values by `cdq` / `xor` /
 `sub`, signed compares); sub-state 3 tests the same box at 0x18000 both ways.
 
@@ -211,7 +211,7 @@ nine state tables are `DataTable`s, swapped for recorders on both sides
 (E5D's entry 15 among them). **Regions** beyond effect mode's standard ones:
 `0x93B9F2` and `0x93BB1A` (4 each, the enemies' words), `0x802594` (0xC:
 layer 15's two last pointers), `Gfx_BufferIndex` (1). Everything else the
-band touches is standard: the records, `Sprite_Current`, `ObjTrio` (the
+band touches is standard: the records, `Sprite_Current`, `Party_Members` (the
 leader's point), `Prim_VertexScratch`, `MapView_ScreenXY`, `Camera_Angles`,
 `Camera_Matrix`, `Cond_ByteFE`, `Cond_ByteFA`, the row-9 and story flags,
 the counter `0x903848`, `Field_Request`, `Game_Mode` / `Game_Step`,

@@ -17,7 +17,7 @@ constexpr ::bof3::image::CodeVa kSndBufVolume{bof3::addr::SndBuf_SetVolume};    
 // kLeaderSlot: now Cond_Flags[0xd0] (symbols.toml). u8: the formation group Party_PlaceInFormation adds to
 constexpr std::uint32_t kFormation = 0x904AAC;        // u8: the event battle's formation (EventBattle_Records[n] +1)
 constexpr std::uint32_t kKeyItems = 0x904554;         // 32 bytes: the key-item ids (Inventory_IdLists[4])
-constexpr std::uint32_t kWorkingRecords = 0x802DC0;   // ObjTrio + 0x80: each member's working copy of its record
+constexpr std::uint32_t kWorkingRecords = 0x802DC0;   // Party_Members + 0x80: each member's working copy of its record
 constexpr std::uint32_t kAbilityType = 0x65C4D9;      // NameTable_Abilities + 1, stride 24: an id's type byte (& 3)
 // kLightAngle0: now Light_Angles (symbols.toml). Light_Angles, read as a dword
 // kLightAngle2: now Light_Angles[2] (symbols.toml). Light_Angles + 4, read as a dword
@@ -28,7 +28,7 @@ constexpr std::uint32_t kAbilityType = 0x65C4D9;      // NameTable_Abilities + 1
 constexpr std::uint32_t kChannelsEnd = 0x6BC924;      // one past Sound_Channels' 23 dwords
 constexpr std::uint32_t kBankStride = 0x384;          // Sound_Banks' records, banks 1..6
 constexpr std::uint32_t kBankVoices = 0x184;          // a bank's voice entries (8 bytes: sample, buffer) +4
-constexpr std::uint32_t kObjStride = 0x14C;           // ObjTrio's records
+constexpr std::uint32_t kObjStride = 0x14C;           // Party_Members's records
 constexpr std::uint32_t kRecordStride = 0xA4;         // CharacterRecords'
 constexpr std::uint32_t kDepth = 0x3C23D70Au;         // 0.01f, the port's primitive depth (Gpu_SetSprt8's too)
 

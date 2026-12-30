@@ -82,7 +82,7 @@ void Disturb() {
     case 5: Game_Step = static_cast<unsigned short>(h >> 16); break;
     case 6: At(::bof3::Img(at::kTiaraCount.v))[0] = static_cast<unsigned char>(v); break;
     case 7: At(FieldS_State_addr)[0] = static_cast<unsigned char>(v); break;
-    case 8: At(ObjTrio_addr + 0x34 + v % 8)[0] = static_cast<unsigned char>(h >> 20); break;
+    case 8: At(Party_Members_addr + 0x34 + v % 8)[0] = static_cast<unsigned char>(h >> 20); break;
     case 9: Game_AreaNumber = static_cast<unsigned short>(v % 4); break;
     case 10: At(Cond_Flags_addr + 0xd2 + v % 4)[0] = static_cast<unsigned char>((h >> 20) % 0x18); break;
     case 11: At(::bof3::Img(at::kSysCounter.v))[0] = static_cast<unsigned char>(v); break;

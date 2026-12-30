@@ -159,7 +159,7 @@ unsigned RowCost(const unsigned char* row) {
 // cost, else 0.
 unsigned CostColour(unsigned cost) {
     auto* const member = static_cast<const records::PartyMember*>(BattleE4_MenuActor);
-    const unsigned ap = W(move_script::At(::bof3::Img(ObjTrio_addr) + 0x9a + member->actor * battle_e7::at::kPartyStride));
+    const unsigned ap = W(move_script::At(::bof3::Img(Party_Members_addr) + 0x9a + member->actor * battle_e7::at::kPartyStride));
     return ap < (cost & 0xFFFF) ? 7u : 0u;
 }
 
@@ -235,8 +235,8 @@ int S8(std::uint32_t address) { return static_cast<signed char>(battle_win_state
 // width (0x597320, 0x597400 - `sub eax, 3` on the zero-extended byte).
 unsigned char* Enemy(unsigned slot) { return battle_win_states::At(::bof3::Img(Battle_Enemies_addr) + 0x80 + battle_win_states::at::kEnemyStride * (slot - 3u)); }
 
-// A party member's battle object, ObjTrio 0x802D40 + 0x14C * m.
-unsigned char* MemberBattleWinStates(unsigned m) { return battle_win_states::At(::bof3::Img(ObjTrio_addr) + battle_win_states::at::kMemberStride * m); }
+// A party member's battle object, Party_Members 0x802D40 + 0x14C * m.
+unsigned char* MemberBattleWinStates(unsigned m) { return battle_win_states::At(::bof3::Img(Party_Members_addr) + battle_win_states::at::kMemberStride * m); }
 
 using Handler = void (__cdecl*)();
 
@@ -1516,7 +1516,7 @@ extern "C" void __cdecl BattleResultWin_DrawItem(U x, U y, U colour, U category,
 }
 
 // original 0x598810: the EXP party slot `slot` (a byte) still needs for its
-// next level, or 0 when it has as much: the character id ObjTrio[slot] +0x89
+// next level, or 0 when it has as much: the character id Party_Members[slot] +0x89
 // made a roster index r by 0x4469D0 (R3B's; the argument the id under (5 slot)'s
 // upper bytes, as the original's ecx holds them); the sum of the first word of
 // rows 0..level of Char_ExpTable's r (99 rows of 8 bytes), level the record

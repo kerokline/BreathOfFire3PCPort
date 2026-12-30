@@ -119,8 +119,8 @@ constexpr ::bof3::image::Va kInputPressed{0x7E1BEC};  // Input_Pressed (u16)
 // kConfirmButtons: now Field_ConfirmButtons (symbols.toml). Field_ConfirmButtons (u16)
 // kCancelButtons: now Field_CancelButtons (symbols.toml). Field_CancelButtons (u16)
 
-// The party (ObjTrio) and the character records.
-// kMembers: now ObjTrio (symbols.toml).
+// The party (Party_Members) and the character records.
+// kMembers: now Party_Members (symbols.toml).
 constexpr U kMemberSize = 0x14C;
 constexpr ::bof3::image::Va kCharRecords{0x903A70};
 constexpr U kCharSize = 0xA4;

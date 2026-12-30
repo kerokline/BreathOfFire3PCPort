@@ -59,8 +59,8 @@ constexpr ::bof3::image::Va kStatDeltas{0x939EE0};       // u16 x 5 then u8 x 9:
 // kCharRecords: now CharacterRecords (symbols.toml).
 constexpr U kCharStride = 0xA4;
 
-// --- the party (ObjTrio, 0x802D40 + 0x14C n) and the enemies' objects --------
-// kParty: now ObjTrio (symbols.toml).
+// --- the party (Party_Members, 0x802D40 + 0x14C n) and the enemies' objects --------
+// kParty: now Party_Members (symbols.toml).
 constexpr U kPartyStride = 0x14C;
 // kEnemies: now Battle_Enemies (symbols.toml).
 constexpr U kEnemyStride = 0x128;

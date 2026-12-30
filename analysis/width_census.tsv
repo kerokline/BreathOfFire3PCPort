@@ -171,10 +171,10 @@ site	src/game/area/area_011_fuzz.cpp	40	narrow_call	func_ours	fuzz	reinterpret_c
 site	src/game/area/area_08.cpp	29	low32	helper_def	live	p	Low32	std::uint32_t Key(const void* p) { return Low32(p); }
 site	src/game/area/area_08.cpp	35	narrow_call	image_local	live	object	Key	const auto d = static_cast<std::int32_t>(Key(object) - ::bof3::Img(Sprite_Objects_addr));
 site	src/game/area/area_111.cpp	37	low32	helper_def	live	p	Low32	U Addr(const void* p) { return Low32(p); }
-site	src/game/area/area_111.cpp	80	narrow_call	image	live	Field_State	Addr	const auto d = static_cast<std::int32_t>(Addr(Field_State) - ::bof3::Img(ObjTrio_addr));
+site	src/game/area/area_111.cpp	80	narrow_call	image	live	Field_State	Addr	const auto d = static_cast<std::int32_t>(Addr(Field_State) - ::bof3::Img(Party_Members_addr));
 site	src/game/area/area_111.cpp	87	narrow_call	image	live	Field_ActiveMember	Addr	return static_cast<std::int32_t>(Addr(Field_ActiveMember) - ::bof3::Img(Sprite_ObjectsExtra_addr)) / static_cast<std::int32_t>(at::kExtraStride);
 site	src/game/area/area_135.cpp	49	low32	helper_def	live	p	Low32	U Key(const void* p) { return Low32(p); }
-site	src/game/area/area_135.cpp	234	narrow_call	image	live	Field_State	Key	const auto delta = static_cast<std::int32_t>(Key(Field_State) - ::bof3::Img(ObjTrio_addr));
+site	src/game/area/area_135.cpp	234	narrow_call	image	live	Field_State	Key	const auto delta = static_cast<std::int32_t>(Key(Field_State) - ::bof3::Img(Party_Members_addr));
 site	src/game/area/area_144.cpp	37	low32	helper_def	live	p	Low32	U Key(const void* p) { return Low32(p); }
 site	src/game/area/area_144.cpp	167	narrow_call	image	live	Field_ActiveMember	Key	const auto index = static_cast<std::int32_t>(Key(Field_ActiveMember) - ::bof3::Img(0x7DEE80u)) / 0xA4;
 site	src/game/area/area_145.cpp	41	low32	helper_def	live	p	Low32	U Key(const void* p) { return Low32(p); }
@@ -908,7 +908,7 @@ site	src/game/battle/rest_3a_fuzz.cpp	38	narrow_call	func_ours	fuzz	reinterpret_
 site	src/game/battle_misc_callees.h	87	low32	helper_def	live	p	Low32	inline U Of(const volatile void* p) { return Low32(p); }
 site	src/game/battle_misc_callees.h	88	narrow_call	image	live	&Sprite_Current	Of	inline U Sprite_CurrentAt() { return Of(&Sprite_Current); }
 site	src/game/battle_misc_callees.h	89	narrow_call	image	live	&Field_State	Of	inline U Field_StateAt() { return Of(&Field_State); }
-site	src/game/battle_misc_callees.h	90	narrow_call	image	live	ObjTrio	Of	inline U ObjTrioAt() { return Of(ObjTrio); }
+site	src/game/battle_misc_callees.h	90	narrow_call	image	live	Party_Members	Of	inline U Party_MembersAt() { return Of(Party_Members); }
 site	src/game/battle_misc_callees.h	91	narrow_call	image	live	Sprite_Objects	Of	inline U Sprite_ObjectsAt() { return Of(Sprite_Objects); }
 site	src/game/battle_odds_callees.h	47	low32	helper_def	live	p	Low32	inline U Of(const volatile void* p) { return Low32(p); }
 site	src/game/battle_odds_callees.h	48	narrow_call	image	live	&Sprite_Current	Of	inline U Sprite_CurrentAt() { return Of(&Sprite_Current); }
@@ -1556,8 +1556,8 @@ site	src/game/core/save_menu_fuzz.cpp	364	narrow_call	image_local	fuzz	p	Addr	Re
 site	src/game/core/save_menu_fuzz.cpp	367	narrow_call	image_local	fuzz	p	Addr	void __cdecl StubSetSemi(unsigned char* p, unsigned abe) { Record(0x29, Addr(p), abe); }
 site	src/game/core/save_menu_fuzz.cpp	369	narrow_call	image_local	fuzz	p	Addr	Record(0x2A, Addr(p), static_cast<U>(dfe), static_cast<U>(dtd), tpage, static_cast<U>(tw));
 site	src/game/core/save_menu_fuzz.cpp	380	narrow_call	object_ours	fuzz	g_prim	Addr	Record(0x2D, slot, size, Long(Gfx_PacketNext_addr) - Addr(g_prim));
-site	src/game/core/save_menu_fuzz.cpp	390	narrow_call	object_ours	fuzz	g_sprite	Addr	if (h & 1) PutLong(Sprite_Current_addr, (h & 2) ? Addr(g_sprite) : ObjTrio_addr);
-site	src/game/core/save_menu_fuzz.cpp	391	narrow_call	object_ours	fuzz	g_sprite	Addr	if (h & 4) PutLong(Field_State_addr, (h & 8) ? Addr(g_sprite) : ObjTrio_addr);
+site	src/game/core/save_menu_fuzz.cpp	390	narrow_call	object_ours	fuzz	g_sprite	Addr	if (h & 1) PutLong(Sprite_Current_addr, (h & 2) ? Addr(g_sprite) : Party_Members_addr);
+site	src/game/core/save_menu_fuzz.cpp	391	narrow_call	object_ours	fuzz	g_sprite	Addr	if (h & 4) PutLong(Field_State_addr, (h & 8) ? Addr(g_sprite) : Party_Members_addr);
 site	src/game/core/save_menu_fuzz.cpp	414	narrow_call	func_ours	fuzz	entry	Addr	void __cdecl StubTaskRestart(void* entry) { Record(0x38, Addr(entry)); }
 site	src/game/core/save_menu_fuzz.cpp	421	narrow_call	image_local	fuzz	path	Addr	Record(0x3A, Addr(path), size, static_cast<U>(offset));
 site	src/game/core/save_menu_fuzz.cpp	767	narrow_call	func_ours	fuzz	code	Addr	const U base = 0x583210, moved = Addr(code) - base;
@@ -2212,7 +2212,7 @@ site	src/game/effect/effect_kind_18_sub_17.cpp	305	narrow_call	image	live	Effect
 site	src/game/effect/effect_kind_18_sub_1c.cpp	60	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
 site	src/game/effect/effect_kind_18_sub_1c.cpp	89	narrow_call	image_local	live	name	AddressOf	#define E5D_TABLE(name) AddressOf(name), name##_count
 site	src/game/effect/effect_kind_18_sub_1c.cpp	295	narrow_call	image	live	MapView_ScreenXY	AddressOf	const float sx = Fl(AddressOf(MapView_ScreenXY)), sy = Fl(::bof3::Img(at::kScreenY.v));
-site	src/game/effect/effect_kind_18_sub_1c.cpp	370	narrow_call	image_local	live	rv::Bytes(ObjTrio)	AddressOf	const U member = Index(kWho, S8(who), at::kMemberCount, AddressOf(rv::Bytes(ObjTrio)));
+site	src/game/effect/effect_kind_18_sub_1c.cpp	370	narrow_call	image_local	live	rv::Bytes(Party_Members)	AddressOf	const U member = Index(kWho, S8(who), at::kMemberCount, AddressOf(rv::Bytes(Party_Members)));
 site	src/game/effect/effect_kind_18_sub_21.cpp	57	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
 site	src/game/effect/effect_kind_18_sub_21.cpp	77	narrow_call	image_local	live	name	AddressOf	#define E5D_TABLE(name) AddressOf(name), name##_count
 site	src/game/effect/effect_kind_18_sub_22.cpp	56	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
@@ -2375,8 +2375,8 @@ site	src/game/effect/effect_kind_34.cpp	989	narrow_call	image	live	EffectKind34_
 site	src/game/effect/effect_kind_34.cpp	1068	narrow_call	image	live	EffectKind34_V3States	AddressOfFieldC2	extern " " void __cdecl EffectKind34_V3Run(void) { Run(" ", AddressOfFieldC2(EffectKind34_V3States), 2, 2); }
 site	src/game/effect/effect_kind_34.cpp	1101	narrow_call	image	live	EffectKind34_V4States	AddressOfFieldC2	extern " " void __cdecl EffectKind34_V4Run(void) { Run(" ", AddressOfFieldC2(EffectKind34_V4States), 2, 2); }
 site	src/game/effect/effect_kind_34.cpp	1142	narrow_call	image	live	EffectKind3A_States	AddressOfFieldC2	extern " " void __cdecl EffectKind3A_Run(void) { Run(" ", AddressOfFieldC2(EffectKind3A_States), 3, 1); }
-site	src/game/effect/effect_kind_34.cpp	1154	narrow_call	image	live	Field_DirectionSteps	AddressOfFieldC2	s->x = UL(At(AddressOfFieldC2(Field_DirectionSteps) + 8u * rv::Bytes(s)[8])) + static_cast<std::uint32_t>(ObjTrio[0].x);
-site	src/game/effect/effect_kind_34.cpp	1156	narrow_call	image	live	Field_DirectionSteps	AddressOfFieldC2	s->z = UL(At(AddressOfFieldC2(Field_DirectionSteps) + 4 + 8u * rv::Bytes(s)[8])) + static_cast<std::uint32_t>(ObjTrio[0].z);
+site	src/game/effect/effect_kind_34.cpp	1154	narrow_call	image	live	Field_DirectionSteps	AddressOfFieldC2	s->x = UL(At(AddressOfFieldC2(Field_DirectionSteps) + 8u * rv::Bytes(s)[8])) + static_cast<std::uint32_t>(Party_Members[0].x);
+site	src/game/effect/effect_kind_34.cpp	1156	narrow_call	image	live	Field_DirectionSteps	AddressOfFieldC2	s->z = UL(At(AddressOfFieldC2(Field_DirectionSteps) + 4 + 8u * rv::Bytes(s)[8])) + static_cast<std::uint32_t>(Party_Members[0].z);
 site	src/game/effect/effect_kind_34.cpp	1184	narrow_call	image	live	AreaMap_Header	AddressOfFieldC2	if (Word(At(AddressOfFieldC2(AreaMap_Header) + cell * 2u)) == 0) {
 site	src/game/effect/effect_kind_34.cpp	1334	narrow_call	image	live	EffectKind41_States	AddressOfFieldC2	extern " " void __cdecl EffectKind41_Run(void) { Run(" ", AddressOfFieldC2(EffectKind41_States), 4, 1); }
 site	src/game/effect/effect_kind_35.cpp	48	low32	helper_def	live	p	Low32	U Key(const void* p) { return Low32(p); }
@@ -2686,7 +2686,7 @@ site	src/game/effect/frame_callees.cpp	118	narrow_call	func_ours	live	reinterpre
 site	src/game/effect/frame_callees.cpp	121	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<void (__cdecl*)(unsigned char)>(reinterpret_cast<std::uintptr_t>(&StubRunSlot)),
 site	src/game/effect/frame_callees.cpp	154	narrow_call	image_local	live	rv::Bytes(Effect_Objects)	Address	{Address(rv::Bytes(Effect_Objects)), kEffects * kEffectBytes},
 site	src/game/effect/frame_callees.cpp	155	narrow_call	image	live	Field_Slots	Address	{Address(Field_Slots), kSlots * kSlotBytes},
-site	src/game/effect/frame_callees.cpp	156	narrow_call	image_local	live	rv::Bytes(ObjTrio)	Address	{Address(rv::Bytes(ObjTrio)), kMembersSpan},
+site	src/game/effect/frame_callees.cpp	156	narrow_call	image_local	live	rv::Bytes(Party_Members)	Address	{Address(rv::Bytes(Party_Members)), kMembersSpan},
 site	src/game/effect/frame_callees.cpp	158	narrow_call	object_ours	live	g_sprites	Address	{Address(g_sprites), sizeof g_sprites},
 site	src/game/effect/frame_callees.cpp	159	narrow_call	image	live	Camera_Angles	Address	{Address(Camera_Angles), 6},
 site	src/game/effect/frame_callees.cpp	160	narrow_call	image	live	CameraTurn_Angles	Address	{Address(CameraTurn_Angles), 12},
@@ -2794,7 +2794,7 @@ site	src/game/field/area_entry_fuzz.cpp	95	narrow_call	image_local	fuzz	context	
 site	src/game/field/area_entry_fuzz.cpp	103	narrow_call	image_local	fuzz	dst	Address	void __cdecl StubLoadPalette(unsigned short* dst, unsigned index) { Record(7, Address(dst), index); }
 site	src/game/field/area_entry_fuzz.cpp	107	narrow_call	image	fuzz	Sprite_Current	Address	Record(8, member & 0xFF, slot & 0xFF, Address(Sprite_Current));
 site	src/game/field/area_entry_fuzz.cpp	112	narrow_call	image_local	fuzz	list	Address	void __cdecl StubSetUp(unsigned count, const unsigned char* list) { Record(9, count & 0xFF, Address(list), list[0]); }
-site	src/game/field/area_entry_fuzz.cpp	195	narrow_call	image_local	fuzz	rv::Bytes(ObjTrio)	Address	{Address(rv::Bytes(ObjTrio)), kObjBytes},
+site	src/game/field/area_entry_fuzz.cpp	195	narrow_call	image_local	fuzz	rv::Bytes(Party_Members)	Address	{Address(rv::Bytes(Party_Members)), kObjBytes},
 site	src/game/field/area_entry_fuzz.cpp	201	narrow_call	image	fuzz	&Field_ScriptFlags	Address	{Address(&Field_ScriptFlags), 2},
 site	src/game/field/area_entry_fuzz.cpp	202	narrow_call	image	fuzz	&Field_ScriptFlags2	Address	{Address(&Field_ScriptFlags2), 2},
 site	src/game/field/area_entry_fuzz.cpp	203	narrow_call	image	fuzz	&Sprite_Current	Address	{Address(&Sprite_Current), 4},
@@ -2847,9 +2847,9 @@ site	src/game/field/band_census.cpp	50	low32	helper_def	live	p	Low32	std::uint32
 site	src/game/field/band_census.cpp	145	fmt_place	word	live	AsVa(r.sprite)	%08X	std::fprintf(g_out, "%u\t%d\t%u\t%s\t%d\t%u\t%08X\t%u\t%u\t%u\t%u\t%u\t%.1f\t%.1f\t%.1f\t%.1f\t%s\t%s\t%s\t%u\t%02X\t%s\t%s\n",
 site	src/game/field/band_census.cpp	316	narrow_call	image	live	Area_Descriptors[area]	Address	const std::uint32_t descriptor = Address(Area_Descriptors[area]);
 site	src/game/field/band_census.cpp	328	narrow_call	image_local	live	s	Address	const std::uint32_t a = Address(s);
-site	src/game/field/band_census.cpp	329	narrow_call	image_local	live	rv::Bytes(ObjTrio)	Address	const std::uint32_t objects = Address(rv::Bytes(Sprite_Objects)), extra = Address(rv::Bytes(Sprite_ObjectsExtra)), trio = Address(rv::Bytes(ObjTrio));
-site	src/game/field/band_census.cpp	329	narrow_call	image_local	live	rv::Bytes(Sprite_Objects)	Address	const std::uint32_t objects = Address(rv::Bytes(Sprite_Objects)), extra = Address(rv::Bytes(Sprite_ObjectsExtra)), trio = Address(rv::Bytes(ObjTrio));
-site	src/game/field/band_census.cpp	329	narrow_call	image_local	live	rv::Bytes(Sprite_ObjectsExtra)	Address	const std::uint32_t objects = Address(rv::Bytes(Sprite_Objects)), extra = Address(rv::Bytes(Sprite_ObjectsExtra)), trio = Address(rv::Bytes(ObjTrio));
+site	src/game/field/band_census.cpp	329	narrow_call	image_local	live	rv::Bytes(Party_Members)	Address	const std::uint32_t objects = Address(rv::Bytes(Sprite_Objects)), extra = Address(rv::Bytes(Sprite_ObjectsExtra)), trio = Address(rv::Bytes(Party_Members));
+site	src/game/field/band_census.cpp	329	narrow_call	image_local	live	rv::Bytes(Sprite_Objects)	Address	const std::uint32_t objects = Address(rv::Bytes(Sprite_Objects)), extra = Address(rv::Bytes(Sprite_ObjectsExtra)), trio = Address(rv::Bytes(Party_Members));
+site	src/game/field/band_census.cpp	329	narrow_call	image_local	live	rv::Bytes(Sprite_ObjectsExtra)	Address	const std::uint32_t objects = Address(rv::Bytes(Sprite_Objects)), extra = Address(rv::Bytes(Sprite_ObjectsExtra)), trio = Address(rv::Bytes(Party_Members));
 site	src/game/field/band_census.cpp	341	narrow_call	image_local	live	rv::Bytes(&Sprite_Kind2)	Address	} else if (a == Address(rv::Bytes(&Sprite_Kind2))) {
 site	src/game/field/band_census.cpp	386	narrow_call	image_local	live	s	Address	Process(Address(s), x);
 site	src/game/field/band_census.cpp	483	narrow_call	image_local	live	kFrame	Address	const std::uint32_t table = Address(kFrame);
@@ -2925,7 +2925,7 @@ site	src/game/field/event_cond.cpp	914	asm	stack	live	pushl %eax	call pushl	asm(
 site	src/game/field/event_cond.cpp	919	asm	stack	live	movl %eax, %ecx	jmp movl	asm("movl %eax, %ecx\n\t"
 site	src/game/field/event_cond.cpp	955	narrow_call	image	live	Sprite_Current	AddressMoveCmds	const std::uint32_t sprite = AddressMoveCmds(Sprite_Current);
 site	src/game/field/event_cond.cpp	956	narrow_call	image_local	live	rv::Bytes(&Sprite_Kind2)	AddressMoveCmds	if (sprite == AddressMoveCmds(rv::Bytes(&Sprite_Kind2))) return 2;
-site	src/game/field/event_cond.cpp	957	narrow_call	image_local	live	rv::Bytes(ObjTrio)	AddressMoveCmds	const std::uint32_t trio = AddressMoveCmds(rv::Bytes(ObjTrio));
+site	src/game/field/event_cond.cpp	957	narrow_call	image_local	live	rv::Bytes(Party_Members)	AddressMoveCmds	const std::uint32_t trio = AddressMoveCmds(rv::Bytes(Party_Members));
 site	src/game/field/event_cond.cpp	959	narrow_call	image_local	live	rv::Bytes(Sprite_Objects)	AddressMoveCmds	if (sprite >= AddressMoveCmds(rv::Bytes(Sprite_Objects)) && sprite < AddressMoveCmds(rv::Bytes(Sprite_Objects)) + (Sprite_Objects_count * sizeof(records::Sprite
 site	src/game/field/event_cond.cpp	959	narrow_call	image_local	live	rv::Bytes(Sprite_Objects)	AddressMoveCmds	if (sprite >= AddressMoveCmds(rv::Bytes(Sprite_Objects)) && sprite < AddressMoveCmds(rv::Bytes(Sprite_Objects)) + (Sprite_Objects_count * sizeof(records::Sprite
 site	src/game/field/event_cond.cpp	960	narrow_call	image_local	live	rv::Bytes(Sprite_ObjectsExtra)	AddressMoveCmds	if (sprite >= AddressMoveCmds(rv::Bytes(Sprite_ObjectsExtra)) && sprite < AddressMoveCmds(rv::Bytes(Sprite_ObjectsExtra)) + (Sprite_ObjectsExtra_count * sizeof(
@@ -2933,7 +2933,7 @@ site	src/game/field/event_cond.cpp	960	narrow_call	image_local	live	rv::Bytes(Sp
 site	src/game/field/event_leader_fuzz.cpp	42	narrow	helper_def	fuzz	p	-	std::uint32_t Address(const void* p) { return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/field/event_leader_fuzz.cpp	42	uintptr	-	fuzz	std::uintptr_t	-	std::uint32_t Address(const void* p) { return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/field/event_leader_fuzz.cpp	76	narrow_call	image_local	fuzz	p	Address	const std::uint32_t a = Address(p);
-site	src/game/field/event_leader_fuzz.cpp	77	narrow_call	image_local	fuzz	rv::Bytes(ObjTrio)	Address	const std::uint32_t trio = Address(rv::Bytes(ObjTrio));
+site	src/game/field/event_leader_fuzz.cpp	77	narrow_call	image_local	fuzz	rv::Bytes(Party_Members)	Address	const std::uint32_t trio = Address(rv::Bytes(Party_Members));
 site	src/game/field/event_leader_fuzz.cpp	79	narrow_call	object_ours	fuzz	g_passage	Address	if (a >= Address(g_passage) && a < Address(g_passage) + sizeof g_passage) return 0x20000u + (a - Address(g_passage));
 site	src/game/field/event_leader_fuzz.cpp	79	narrow_call	object_ours	fuzz	g_passage	Address	if (a >= Address(g_passage) && a < Address(g_passage) + sizeof g_passage) return 0x20000u + (a - Address(g_passage));
 site	src/game/field/event_leader_fuzz.cpp	79	narrow_call	object_ours	fuzz	g_passage	Address	if (a >= Address(g_passage) && a < Address(g_passage) + sizeof g_passage) return 0x20000u + (a - Address(g_passage));
@@ -3185,7 +3185,7 @@ site	src/game/field/field_event_fuzz.cpp	296	narrow_call	image	fuzz	Sprite_Curre
 site	src/game/field/field_event_fuzz.cpp	307	narrow_call	image	fuzz	Sprite_Current	Address	Record(0x40 + N, Address(Sprite_Current), Sprite_Current[1], Sprite_Current[2]);
 site	src/game/field/field_event_fuzz.cpp	314	narrow_call	func_ours	fuzz	reinterpret_cast<const void*>(&StubEntry<N>)	Address	const std::uint32_t entries[] = {Address(reinterpret_cast<const void*>(&StubEntry<N>))...};
 site	src/game/field/field_event_fuzz.cpp	501	narrow_call	image_local	fuzz	table	Address	disp = Address(table);
-site	src/game/field/field_event_fuzz.cpp	510	narrow_call	image_local	fuzz	rv::Bytes(ObjTrio)	Address	{Address(rv::Bytes(ObjTrio)), (ObjTrio_count * sizeof(records::PartyMember))},
+site	src/game/field/field_event_fuzz.cpp	510	narrow_call	image_local	fuzz	rv::Bytes(Party_Members)	Address	{Address(rv::Bytes(Party_Members)), (Party_Members_count * sizeof(records::PartyMember))},
 site	src/game/field/field_event_fuzz.cpp	512	narrow_call	image	fuzz	&Field_ScriptFlags	Address	{Address(&Field_ScriptFlags), 2},
 site	src/game/field/field_event_fuzz.cpp	519	narrow_call	image	fuzz	&Field_InputFlags	Address	{Address(&Field_InputFlags), 6},
 site	src/game/field/field_event_fuzz.cpp	520	narrow_call	image	fuzz	&Field_State	Address	{Address(&Field_State), 0xD0},
@@ -3212,7 +3212,7 @@ site	src/game/field/field_frame.cpp	177	narrow_call	image_local	live	context	Add
 site	src/game/field/field_frame.cpp	229	narrow_call	image_local	live	out	Address	Record(32, Address(out));
 site	src/game/field/field_frame.cpp	358	narrow_call	image_local	live	rv::Bytes(Sprite_Objects)	Address	{Address(rv::Bytes(Sprite_Objects)), (Sprite_Objects_count * sizeof(records::SpriteObject))},
 site	src/game/field/field_frame.cpp	359	narrow_call	image_local	live	rv::Bytes(Sprite_ObjectsExtra)	Address	{Address(rv::Bytes(Sprite_ObjectsExtra)), (Sprite_ObjectsExtra_count * sizeof(records::SpriteObject))},
-site	src/game/field/field_frame.cpp	360	narrow_call	image_local	live	rv::Bytes(ObjTrio)	Address	{Address(rv::Bytes(ObjTrio)), (ObjTrio_count * sizeof(records::PartyMember))},
+site	src/game/field/field_frame.cpp	360	narrow_call	image_local	live	rv::Bytes(Party_Members)	Address	{Address(rv::Bytes(Party_Members)), (Party_Members_count * sizeof(records::PartyMember))},
 site	src/game/field/field_frame.cpp	361	narrow_call	image	live	Sprite_OverlayList	Address	{Address(Sprite_OverlayList), 30 * 4},
 site	src/game/field/field_frame.cpp	362	narrow_call	image	live	&Sprite_OverlayListCount	Address	{Address(&Sprite_OverlayListCount), 1},
 site	src/game/field/field_frame.cpp	363	narrow_call	image	live	Sprite_DrawList	Address	{Address(Sprite_DrawList), 40 * 4},
@@ -3510,7 +3510,7 @@ site	src/game/field/map_view.cpp	107	fmt_place	word	live	x	%08X	bof3::Log("shado
 site	src/game/field/map_view.cpp	107	fmt_place	word	live	y	%08X	bof3::Log("shadow AreaMap_ByteAt self-test MISMATCH round %u: x 0x%08X y 0x%08X width %u: %u vs ours %u",
 site	src/game/field/map_view.cpp	157	fmt_place	word	live	static_cast<unsigned>(value)	%08X	bof3::Log("shadow MapView_SetElevation self-test MISMATCH round %u: value 0x%08X: elevation %d vs %d, "
 site	src/game/field/member.cpp	54	low32	helper_def	live	p	Low32	std::uint32_t Address(const volatile void* p) { return Low32(p); }
-site	src/game/field/member.cpp	57	narrow_call	image_local	live	rv::Bytes(ObjTrio)	Address	unsigned char* Member(unsigned i) { return move_script::At(Address(rv::Bytes(ObjTrio)) + i * kMemberBytes); }
+site	src/game/field/member.cpp	57	narrow_call	image_local	live	rv::Bytes(Party_Members)	Address	unsigned char* Member(unsigned i) { return move_script::At(Address(rv::Bytes(Party_Members)) + i * kMemberBytes); }
 site	src/game/field/member_sprites_fuzz.cpp	50	narrow	helper_def	fuzz	p	-	std::uint32_t Address(const volatile void* p) { return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/field/member_sprites_fuzz.cpp	50	uintptr	-	fuzz	std::uintptr_t	-	std::uint32_t Address(const volatile void* p) { return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/field/member_sprites_fuzz.cpp	51	uintptr	-	fuzz	std::uintptr_t	-	template <class To, class From> To Cast(From f) { return reinterpret_cast<To>(reinterpret_cast<std::uintptr_t>(f)); }
@@ -3536,7 +3536,7 @@ site	src/game/field/member_sprites_fuzz.cpp	300	narrow_call	image	fuzz	Sprite_Cu
 site	src/game/field/member_sprites_fuzz.cpp	342	narrow_call	image	fuzz	Sprite_Current	Address	Record(0x40 + N, Address(Sprite_Current), Sprite_Current[1], Sprite_Current[2]);
 site	src/game/field/member_sprites_fuzz.cpp	348	narrow_call	func_ours	fuzz	reinterpret_cast<const void*>(&StubEntry<N>)	Address	const std::uint32_t entries[] = {Address(reinterpret_cast<const void*>(&StubEntry<N>))...};
 site	src/game/field/member_sprites_fuzz.cpp	517	narrow_call	image_local	fuzz	table	Address	disp = Address(table);
-site	src/game/field/member_sprites_fuzz.cpp	526	narrow_call	image_local	fuzz	rv::Bytes(ObjTrio)	Address	{Address(rv::Bytes(ObjTrio)), (ObjTrio_count * sizeof(records::PartyMember))},
+site	src/game/field/member_sprites_fuzz.cpp	526	narrow_call	image_local	fuzz	rv::Bytes(Party_Members)	Address	{Address(rv::Bytes(Party_Members)), (Party_Members_count * sizeof(records::PartyMember))},
 site	src/game/field/member_sprites_fuzz.cpp	528	narrow_call	image	fuzz	&Field_ScriptFlags	Address	{Address(&Field_ScriptFlags), 2},
 site	src/game/field/member_sprites_fuzz.cpp	530	narrow_call	image	fuzz	&Field_InputFlags	Address	{Address(&Field_InputFlags), 6},
 site	src/game/field/member_sprites_fuzz.cpp	531	narrow_call	image	fuzz	&Field_State	Address	{Address(&Field_State), 0xD0},
@@ -3563,8 +3563,8 @@ site	src/game/field/move_cmds_fuzz.cpp	250	narrow_call	image	fuzz	&Game_AreaNumb
 site	src/game/field/move_cmds_fuzz.cpp	251	narrow_call	image	fuzz	&Field_Kind2Z	Address	{Address(&Field_Kind2Z), 8},
 site	src/game/field/move_cmds_fuzz.cpp	254	narrow_call	image	fuzz	&Field_MemberCount	Address	{Address(&Field_MemberCount), 1},
 site	src/game/field/move_cmds_fuzz.cpp	255	narrow_call	image	fuzz	&Cond_ByteFA	Address	{Address(&Cond_ByteFA), 0x12},
-site	src/game/field/move_cmds_fuzz.cpp	314	narrow_call	image_local	fuzz	rv::Bytes(&Sprite_Kind2)	Address	const std::uint32_t k2 = Address(rv::Bytes(&Sprite_Kind2)), trio = Address(rv::Bytes(ObjTrio));
-site	src/game/field/move_cmds_fuzz.cpp	314	narrow_call	image_local	fuzz	rv::Bytes(ObjTrio)	Address	const std::uint32_t k2 = Address(rv::Bytes(&Sprite_Kind2)), trio = Address(rv::Bytes(ObjTrio));
+site	src/game/field/move_cmds_fuzz.cpp	314	narrow_call	image_local	fuzz	rv::Bytes(&Sprite_Kind2)	Address	const std::uint32_t k2 = Address(rv::Bytes(&Sprite_Kind2)), trio = Address(rv::Bytes(Party_Members));
+site	src/game/field/move_cmds_fuzz.cpp	314	narrow_call	image_local	fuzz	rv::Bytes(Party_Members)	Address	const std::uint32_t k2 = Address(rv::Bytes(&Sprite_Kind2)), trio = Address(rv::Bytes(Party_Members));
 site	src/game/field/move_cmds_fuzz.cpp	315	narrow_call	image_local	fuzz	rv::Bytes(Sprite_Objects)	Address	const std::uint32_t objects = Address(rv::Bytes(Sprite_Objects)), extra = Address(rv::Bytes(Sprite_ObjectsExtra));
 site	src/game/field/move_cmds_fuzz.cpp	315	narrow_call	image_local	fuzz	rv::Bytes(Sprite_ObjectsExtra)	Address	const std::uint32_t objects = Address(rv::Bytes(Sprite_Objects)), extra = Address(rv::Bytes(Sprite_ObjectsExtra));
 site	src/game/field/move_cmds_fuzz.cpp	319	narrow_call	object_ours	fuzz	g_sprite	Address	Address(g_sprite), objects + (Next() % 30) * 0xA4, extra + (Next() % 4) * 0xA4, Next()};
@@ -3593,7 +3593,7 @@ site	src/game/field/move_groups.cpp	40	narrow_call	image_local	live	rv::Bytes(Sp
 site	src/game/field/move_groups.cpp	85	uintptr	-	live	std::uintptr_t	-	const auto a = reinterpret_cast<std::uintptr_t>(p);
 site	src/game/field/move_groups.cpp	88	narrow_call	image_local	live	rv::Bytes(&Sprite_Kind2)	Address	if (a == Address(rv::Bytes(&Sprite_Kind2))) return 3;
 site	src/game/field/move_groups.cpp	268	narrow_call	image_local	live	rv::Bytes(&Sprite_Kind2)	Address	{Address(rv::Bytes(&Sprite_Kind2)), sizeof(records::SpriteObject)},
-site	src/game/field/move_groups.cpp	269	narrow_call	image_local	live	rv::Bytes(ObjTrio)	Address	{Address(rv::Bytes(ObjTrio)), 0x40},
+site	src/game/field/move_groups.cpp	269	narrow_call	image_local	live	rv::Bytes(Party_Members)	Address	{Address(rv::Bytes(Party_Members)), 0x40},
 site	src/game/field/move_groups.cpp	270	narrow_call	image_local	live	rv::Bytes(Sprite_ObjectsExtra)	Address	{Address(rv::Bytes(Sprite_ObjectsExtra)), 8 * 0xA4},
 site	src/game/field/move_groups.cpp	271	narrow_call	image	live	MoveScript_TintRecords	Address	{Address(MoveScript_TintRecords), MoveScript_TintRecords_count},
 site	src/game/field/move_groups.cpp	272	narrow_call	image	live	MoveScript_PartyRecords	Address	{Address(MoveScript_PartyRecords), MoveScript_PartyRecords_count},
@@ -3633,7 +3633,7 @@ site	src/game/field/object_kinds.cpp	171	narrow_call	image_local	live	p	Address	
 site	src/game/field/object_kinds.cpp	294	narrow_call	image	live	&Field_Request	Address	{Address(&Field_Request), 1},
 site	src/game/field/object_kinds.cpp	295	narrow_call	image	live	&Game_Mode	Address	{Address(&Game_Mode), 2},
 site	src/game/field/object_kinds.cpp	298	narrow_call	image	live	&Field_ScriptFlags	Address	{Address(&Field_ScriptFlags), 2},
-site	src/game/field/object_kinds.cpp	301	narrow_call	image_local	live	rv::Bytes(ObjTrio)	Address	{Address(rv::Bytes(ObjTrio)), 0x100},
+site	src/game/field/object_kinds.cpp	301	narrow_call	image_local	live	rv::Bytes(Party_Members)	Address	{Address(rv::Bytes(Party_Members)), 0x100},
 site	src/game/field/object_kinds.cpp	512	low32	func_ours	live	eight[i % 8]	OwnCode	for (unsigned i = 0; i < 256; ++i) g_pace_stubs[i].v = OwnCode(eight[i % 8]);
 site	src/game/field/object_kinds.cpp	533	narrow_call	object_ours	live	g_pace_stubs	Address	for (int i = 0; i < c.n_pace; ++i) Patch32(clones[k], c.pace[i], kPaceTable, Address(g_pace_stubs), c.name);
 site	src/game/field/object_kinds.cpp	536	narrow_call	image_local	live	clones[kFadeOut]	Address	const std::uint32_t moved = Address(clones[kFadeOut]) - kFadeBase.v;
@@ -3779,7 +3779,7 @@ site	src/game/field/scena_sx_fuzz.cpp	96	uintptr	-	fuzz	std::uintptr_t	-	std::ui
 site	src/game/field/scena_sx_fuzz.cpp	97	narrow_call	func_ours	fuzz	reinterpret_cast<const void*>(f)	Key	template <typename F> std::uint32_t KeyOf(F f) { return Key(reinterpret_cast<const void*>(f)); }
 site	src/game/field/scena_sx_fuzz.cpp	160	narrow_call	image_local	fuzz	Rec(a[0]) + kLists[answer & 3]	Key	return Key(Rec(a[0]) + kLists[answer & 3]);
 site	src/game/field/scena_sx_fuzz.cpp	193	narrow_call	image	fuzz	Gfx_ClutStrip	Key	{Key(Gfx_ClutStrip), 0x4000},
-site	src/game/field/scena_sx_fuzz.cpp	196	narrow_call	image_local	fuzz	rv::Bytes(ObjTrio)	Key	{Key(rv::Bytes(ObjTrio)) - at::kObjStride, at::kObjStride},
+site	src/game/field/scena_sx_fuzz.cpp	196	narrow_call	image_local	fuzz	rv::Bytes(Party_Members)	Key	{Key(rv::Bytes(Party_Members)) - at::kObjStride, at::kObjStride},
 site	src/game/field/scena_sx_fuzz.cpp	197	narrow_call	object_ours	fuzz	g_cells	Key	{Key(g_cells), sizeof g_cells},
 site	src/game/field/scena_sx_fuzz.cpp	353	narrow_call	object_ours	fuzz	g_cells	Key	a[0] = Key(g_cells);
 site	src/game/field/sprite.cpp	102	low32	image_local	live	v	Low32	const std::uint32_t w = Low32(v);
@@ -3843,9 +3843,9 @@ site	src/game/field/wide_staging.cpp	589	narrow_call	image_local	live	sprite	Add
 site	src/game/field/wide_staging.cpp	593	fmt_place	pointer	live	at	%08X	bof3::Log("DIV-0122 site %u: the placement op at %08X did not leave its object current (%08X); not moved", i,
 site	src/game/field/wide_staging.cpp	593	fmt_place	word	live	a	%08X	bof3::Log("DIV-0122 site %u: the placement op at %08X did not leave its object current (%08X); not moved", i,
 site	src/game/field/wide_staging.cpp	661	narrow_call	image_local	live	sprite	Address	const std::uint32_t a = Address(sprite);
-site	src/game/field/wide_staging.cpp	662	narrow_call	image_local	live	rv::Bytes(ObjTrio)	Address	const std::uint32_t objects = Address(rv::Bytes(Sprite_Objects)), extra = Address(rv::Bytes(Sprite_ObjectsExtra)), trio = Address(rv::Bytes(ObjTrio));
-site	src/game/field/wide_staging.cpp	662	narrow_call	image_local	live	rv::Bytes(Sprite_Objects)	Address	const std::uint32_t objects = Address(rv::Bytes(Sprite_Objects)), extra = Address(rv::Bytes(Sprite_ObjectsExtra)), trio = Address(rv::Bytes(ObjTrio));
-site	src/game/field/wide_staging.cpp	662	narrow_call	image_local	live	rv::Bytes(Sprite_ObjectsExtra)	Address	const std::uint32_t objects = Address(rv::Bytes(Sprite_Objects)), extra = Address(rv::Bytes(Sprite_ObjectsExtra)), trio = Address(rv::Bytes(ObjTrio));
+site	src/game/field/wide_staging.cpp	662	narrow_call	image_local	live	rv::Bytes(Party_Members)	Address	const std::uint32_t objects = Address(rv::Bytes(Sprite_Objects)), extra = Address(rv::Bytes(Sprite_ObjectsExtra)), trio = Address(rv::Bytes(Party_Members));
+site	src/game/field/wide_staging.cpp	662	narrow_call	image_local	live	rv::Bytes(Sprite_Objects)	Address	const std::uint32_t objects = Address(rv::Bytes(Sprite_Objects)), extra = Address(rv::Bytes(Sprite_ObjectsExtra)), trio = Address(rv::Bytes(Party_Members));
+site	src/game/field/wide_staging.cpp	662	narrow_call	image_local	live	rv::Bytes(Sprite_ObjectsExtra)	Address	const std::uint32_t objects = Address(rv::Bytes(Sprite_Objects)), extra = Address(rv::Bytes(Sprite_ObjectsExtra)), trio = Address(rv::Bytes(Party_Members));
 site	src/game/field/wide_staging.cpp	1270	narrow_call	image_local	live	script	Address	const bool ok = Address(script) == ::bof3::Img(s.script) && h == s.hash && MoveAt(script + s.move, dir, steps, length) &&
 site	src/game/field/wide_staging.cpp	1279	fmt_place	narrowed	live	Address(script)	%08X	bof3::Log("DIV-0122 site %u (area %u +0x%02X[%u]) left original: the script is %08X, hash %08X - not the "
 site	src/game/field/wide_staging.cpp	1279	fmt_place	word	live	h	%08X	bof3::Log("DIV-0122 site %u (area %u +0x%02X[%u]) left original: the script is %08X, hash %08X - not the "

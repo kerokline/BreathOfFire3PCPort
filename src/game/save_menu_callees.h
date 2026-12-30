@@ -65,7 +65,7 @@ constexpr U kClearBytes = 0x1C00;       // what 0x5883C0 zeroes from Save_Stagin
 // kPartySet: now AreaW0b_PartySet (symbols.toml). u8, PartySet_Select's current set
 constexpr ::bof3::image::Va kFieldState{0x905D98};     // Field_State
 constexpr ::bof3::image::Va kSpriteCurrent{0x937F88};  // Sprite_Current
-// kObjTrio: now ObjTrio (symbols.toml). ObjTrio
+// kObjTrio: now Party_Members (symbols.toml). Party_Members
 // kFlow9039D6: now SaveMenu_Flow9039D6 (symbols.toml). u8, cleared
 // 0x5880E0, the new game.
 // kNewGameByte: now Field_TailPhase (symbols.toml). u8, cleared

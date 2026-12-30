@@ -34,8 +34,8 @@ using U = std::uint32_t;
 
 unsigned char& B(U address) { return *Mem(address); }
 
-// Party record m (ObjTrio, 0x14C bytes; m not checked).
-unsigned char* Record(unsigned m) { return Mem(::bof3::Img(ObjTrio_addr) + m * at::kPartyStride); }
+// Party record m (Party_Members, 0x14C bytes; m not checked).
+unsigned char* Record(unsigned m) { return Mem(::bof3::Img(Party_Members_addr) + m * at::kPartyStride); }
 
 void SetMessage(unsigned id) { SetWord(Mem(::bof3::Img(at::kMessage.v)), id); }
 
@@ -148,7 +148,7 @@ extern "C" unsigned char __cdecl Area112_StepHook(std::int32_t x, std::int32_t z
     if (AH_CALL(Flags_Test)(Mem(::bof3::Img(Cond_Flags_addr) + 0x68), 0x10) == 0) return 0;
     if (static_cast<std::uint16_t>((static_cast<U>(x) >> 16) - 0xB) >= 3) return 0;
     if (static_cast<std::uint16_t>((static_cast<U>(z) >> 16) - 0x57) >= 3) return 0;
-    const unsigned char pose = B(::bof3::Img(ObjTrio_addr) + 0x8);
+    const unsigned char pose = B(::bof3::Img(Party_Members_addr) + 0x8);
     if (pose != 0 && pose != 7 && pose != 6) return 0;
     B(::bof3::Img(at::kCounter0.v)) = 0;
     AH_CALL(Party_DropIn)(0);
@@ -165,7 +165,7 @@ extern "C" unsigned char __cdecl Area112_StepHook(std::int32_t x, std::int32_t z
 extern "C" unsigned char __cdecl Area112_CellHook(std::int32_t x, std::int32_t z) {
     const auto cx = static_cast<unsigned char>(x);
     const auto cz = static_cast<unsigned char>(z);
-    const unsigned char pose = B(::bof3::Img(ObjTrio_addr) + 0x8);
+    const unsigned char pose = B(::bof3::Img(Party_Members_addr) + 0x8);
     unsigned i = 0;
     for (; i < at::kArea112HookCellCount; ++i) {
         const unsigned char* const e = Mem(::bof3::Img(Area112_HookCells_addr) + i * 4);

@@ -161,7 +161,7 @@ unsigned __cdecl StubReturnItem(unsigned slot, unsigned item) {
 void __cdecl StubReleaseTint(unsigned char* object) {
     Record(13, Address(object));
     const std::uint32_t a = Address(object);
-    if (a >= ObjTrio_addr && a < ObjTrio_addr + 3 * at::kPartyStride) SetWord(object + at::kPStatus, Hash());
+    if (a >= Party_Members_addr && a < Party_Members_addr + 3 * at::kPartyStride) SetWord(object + at::kPStatus, Hash());
     else SetWord(object + at::kEStatus, Hash());
     Sprite_Current = At(0x30000u + (Hash() & 0xFFF0u));
     Disturb();

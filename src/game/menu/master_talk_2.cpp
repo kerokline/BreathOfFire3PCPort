@@ -93,7 +93,7 @@ void Say(unsigned k) {
     AreaW3f_AnswerMarkD1 = step;
 }
 
-// The members (Field_MemberCount, ObjTrio's +0x148 record index) scanned for
+// The members (Field_MemberCount, Party_Members's +0x148 record index) scanned for
 // the first whose record's +0x1F (its master) is (`equal`) or is not the
 // master byte: its slot, or the count when none is (signed compares).
 //
@@ -137,11 +137,11 @@ unsigned short MasterMessageRest2d(unsigned k) {
     return static_cast<unsigned short>(Word(move_script::At(::bof3::Img(rest_2d::at::kMasterMessages.v) + 2u * AreaW0c_TailSub)) + k);
 }
 
-// Field_Members' byte of the party slot `slot` (ObjTrio + 0x148, 0x14C apart).
+// Field_Members' byte of the party slot `slot` (Party_Members + 0x148, 0x14C apart).
 // DIV-0228: the champion's record while the solo champion fights alone.
 unsigned char MemberAt(unsigned slot) {
     return static_cast<unsigned char>(
-        solo::SoloScreens_Record(slot, (rv::Bytes(ObjTrio) + 0x148)[slot * rest_2d::at::kObjStride], "the master's member"));
+        solo::SoloScreens_Record(slot, (rv::Bytes(Party_Members) + 0x148)[slot * rest_2d::at::kObjStride], "the master's member"));
 }
 
 // Field_MemberCount; DIV-0228: 1 while the solo champion fights alone.

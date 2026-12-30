@@ -33,8 +33,8 @@ unsigned char& B(std::uint32_t address) { return *Mem(address); }
 // Effect_Objects record `slot` (0x80 bytes).
 unsigned char* EffectAt(unsigned slot) { return rv::Bytes(Effect_Objects) + slot * at::kEffectStride; }
 
-// Party record `member` (ObjTrio, 0x14C bytes).
-unsigned char* PartyAt(unsigned member) { return rv::Bytes(&ObjTrio[member]); }
+// Party record `member` (Party_Members, 0x14C bytes).
+unsigned char* PartyAt(unsigned member) { return rv::Bytes(&Party_Members[member]); }
 
 // The chapter's flag row (a pointer the chapters keep at 0x929ED0).
 unsigned char* FlagRow() {
@@ -72,7 +72,7 @@ void SpawnAtMember(unsigned member, unsigned char kind) {
 // +0x80 bit 0 cleared; with the leader's +0x89 at 6, ScriptFlags_Set40 and
 // MoveScript_Var7 = 4 with step `step`.
 void RunStep(unsigned char step) {
-    const unsigned char pose = B(::bof3::Img(ObjTrio_addr) + 0x89);
+    const unsigned char pose = B(::bof3::Img(Party_Members_addr) + 0x89);
     unsigned char* const member = Field_ActiveMember;
     member[0x80] = static_cast<unsigned char>(member[0x80] & 0xFE);
     if (pose != 6) return;
@@ -233,7 +233,7 @@ extern "C" unsigned char __cdecl Area49_MemberZone(unsigned member) {
 // 0x1C set: 0. Else its story flag toggled (0x57C160), 0x469FE0(0xF),
 // Sound_PlayEffect(0x202), answer 1.
 extern "C" int __cdecl Area49_CellHook(std::int32_t x, std::int32_t z) {
-    const unsigned char pose = B(::bof3::Img(ObjTrio_addr) + 0x8);
+    const unsigned char pose = B(::bof3::Img(Party_Members_addr) + 0x8);
     unsigned i = 0;
     for (; i < at::kArea49CellSwitchCount; ++i) {
         const unsigned char* const r = Mem(::bof3::Img(Area49_CellSwitches_addr) + i * 4u);
@@ -315,7 +315,7 @@ extern "C" void __cdecl Area49_ClearCellsB(void) {
 // 0xC0, counter 0 = 0 and MoveScript_Var7 = 4 with step 0x1E. Otherwise only
 // the active member's bit.
 extern "C" void __cdecl Area49_SpawnEffect6C(void) {
-    if (B(::bof3::Img(ObjTrio_addr) + 0x89) != 5) {
+    if (B(::bof3::Img(Party_Members_addr) + 0x89) != 5) {
         Field_ActiveMember[0x80] = static_cast<unsigned char>(Field_ActiveMember[0x80] & 0xFE);
         return;
     }

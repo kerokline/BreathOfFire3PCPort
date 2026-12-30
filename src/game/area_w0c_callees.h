@@ -52,12 +52,12 @@ constexpr ::bof3::image::Va kPlace{0x937F82};
 // kAnswerMark: now AreaW0c_AnswerMark (symbols.toml).
 // CharacterRecords (0x903A70) record 0, byte +9: 0x404820 compares it with 9.
 constexpr ::bof3::image::Va kRecord0Byte9{0x903A79};
-// The leader's record (ObjTrio): byte +8, the step words +0x34 / +0x38, the
+// The leader's record (Party_Members): byte +8, the step words +0x34 / +0x38, the
 // dword +0x134.
 constexpr ::bof3::image::Va kLeader{0x802D40};
-// kLeaderByte8: now ObjTrio[0].direction (symbols.toml).
-// kLeaderX: now ObjTrio[0].x (symbols.toml).
-// kLeaderZ: now ObjTrio[0].z (symbols.toml).
+// kLeaderByte8: now Party_Members[0].direction (symbols.toml).
+// kLeaderX: now Party_Members[0].x (symbols.toml).
+// kLeaderZ: now Party_Members[0].z (symbols.toml).
 // Effect_Objects' stride (records of 0x80 bytes).
 constexpr std::uint32_t kEffectStride = 0x80;
 // Named cells, by address for the fuzz's regions and the one subtraction

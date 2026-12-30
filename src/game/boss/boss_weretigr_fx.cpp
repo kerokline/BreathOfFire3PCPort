@@ -150,7 +150,7 @@ extern "C" unsigned char __cdecl BossWeretigrFx_Rise(void) {
 // unless 0xFF - the task's first 0x80 bytes copied into slot n (rep movsd),
 // then its +0 &= 0xBF, kind +6 = 3, +5 = 6, +1 = 1, +2..+4 = 0, owner +0x80 =
 // the task, +0xB = the task's +0xB, and the task's +0xB down by one unless 0.
-// Then toward the target 0x904B44 (a member 0..2 - ObjTrio - else an enemy
+// Then toward the target 0x904B44 (a member 0..2 - Party_Members - else an enemy
 // object, 0x93B960 + (target - 3) * 0x128): MagicFx_StepToward(it, 0x50); the
 // target read again for MagicFx_NearSprite3D(it, 0x10000) - near:
 // Sprite_SetAnimation(5), Battle_SetTargetFlag40(the target read again), the
@@ -177,8 +177,8 @@ extern "C" unsigned char __cdecl BossWeretigrFx_Strike(void) {
     const unsigned target = B(::bof3::Img(at::kTarget.v));
     bool near;
     if (target <= 2) {
-        BH_CALL(MagicFx_StepToward)(At(::bof3::Img(ObjTrio_addr) + target * at::kPartyStride), 0x50);
-        near = BH_CALL(MagicFx_NearSprite3D)(At(::bof3::Img(ObjTrio_addr) + B(::bof3::Img(at::kTarget.v)) * at::kPartyStride), 0x10000) != 0;
+        BH_CALL(MagicFx_StepToward)(At(::bof3::Img(Party_Members_addr) + target * at::kPartyStride), 0x50);
+        near = BH_CALL(MagicFx_NearSprite3D)(At(::bof3::Img(Party_Members_addr) + B(::bof3::Img(at::kTarget.v)) * at::kPartyStride), 0x10000) != 0;
     } else {
         BH_CALL(MagicFx_StepToward)(EnemyByIndex(target), 0x50);
         near = BH_CALL(MagicFx_NearSprite3D)(EnemyByIndex(B(::bof3::Img(at::kTarget.v))), 0x10000) != 0;

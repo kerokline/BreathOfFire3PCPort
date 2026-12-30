@@ -118,7 +118,7 @@ ledger entry:
    == 0`, 60 frames, then `peek` the arrival: `Game_AreaNumber`, `Game_Mode`,
    `Music_Track` (`0x904131`, the track playing), `Area_MusicTrack`
    (`0x904CD0`, the one `Area_PickMusic` chose) and the leader's cells
-   (`ObjTrio` +0x34 / +0x38). A launch that fails (an `until` past 1,800
+   (`Party_Members` +0x34 / +0x38). A launch that fails (an `until` past 1,800
    frames, a crash) is resumed from the next door with a save crafted for
    that door's area; the door it stopped in is recorded as failed. Since
    2026-10-25 (`--confirm`, default `circle`) each `until Field_Request == 0`

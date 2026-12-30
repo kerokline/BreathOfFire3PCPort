@@ -37,7 +37,7 @@ constexpr std::uint32_t kAbilityStride = 0x18;
 constexpr ::bof3::image::Va kSkillIcons{0x663D70};     // u8 by kind (Ability_FlagIndex): the row's 8 x 8 icon
 // kCharRecords: now CharacterRecords (symbols.toml). CharacterRecords, stride 0xA4
 constexpr std::uint32_t kCharStride = 0xA4;
-constexpr ::bof3::image::Va kWorking{0x802DC0};        // the party's working records inside ObjTrio, stride 0x14C
+constexpr ::bof3::image::Va kWorking{0x802DC0};        // the party's working records inside Party_Members, stride 0x14C
 constexpr std::uint32_t kWorkingStride = 0x14C;
 // kPartyLists: now Cond_Flags[0xd2] (symbols.toml). u8 per party slot: its character
 // kMemberRecord: now Character_IndexById (symbols.toml). u8 per character: its record (Character_IndexById)

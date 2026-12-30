@@ -109,7 +109,7 @@ at the battle's exit; the stack, mapped with `llvm-nm` on the build's dll:
 `Field_MemberSprite`): `Boss16_Exit`'s `Scenario_CallA(1)` joins id 1 to the
 party (`Party_Join(1)`, `src/game/scenario/scena_call.cpp`), which sets up
 the joined record's sprite from the row still loaded - the battle's row,
-lacking id 1. The exit hides that record at once (`ObjTrio[1].flags |=
+lacking id 1. The exit hides that record at once (`Party_Members[1].flags |=
 0x40`) and the mode rebuilds it at step 7 from the field's own row
 (`solo-character-combat.md` 9), so only the set-up's reads matter there. So,
 apart from the join, the dressing reads the row once, inside `Field_MemberSprite`,

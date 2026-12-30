@@ -55,7 +55,7 @@ constexpr ::bof3::image::Va kText2{0x904D20};
 // Input (docs/input-script.md): the held and the newly pressed buttons.
 // kHeld: now Input_Held (symbols.toml). u16 Input_Held
 // kPressed: now Input_Pressed (symbols.toml). u16 Input_Pressed
-// The party's working records (ObjTrio + 0x80, 0x14C each): +0 the name,
+// The party's working records (Party_Members + 0x80, 0x14C each): +0 the name,
 // +9 the character id, +0xA the level.
 constexpr ::bof3::image::Va kMembers{0x802DC0};
 constexpr std::uint32_t kMemberSize = 0x14C;
@@ -79,7 +79,7 @@ constexpr ::bof3::image::Va kExpSteps{0x64AFAC};     // 5 entries, by 0x904AA4, 
 }  // namespace at
 
 // Callees with no name in symbols.gen.h, called by address.
-constexpr ::bof3::image::CodeVa kCountMembers{bof3::addr::BattleResult_CountExpShares};   // 0x4319B0 (round twelve BE1's; the value unchanged, so the fuzz's keys stand), u8: party slots not out (Battle_ActorIsOut) whose dword ObjTrio +0x134 lacks 0x400
+constexpr ::bof3::image::CodeVa kCountMembers{bof3::addr::BattleResult_CountExpShares};   // 0x4319B0 (round twelve BE1's; the value unchanged, so the fuzz's keys stand), u8: party slots not out (Battle_ActorIsOut) whose dword Party_Members +0x134 lacks 0x400
 constexpr ::bof3::image::CodeVa kZennyBonus{bof3::addr::BattleResult_ZennyBonus};       // 0x431FE0 (BE1's), u8: 1 when a slot not out holds 7 in byte +0x16 or +0x17 of its 0x802DC0 record
 constexpr ::bof3::image::CodeVa kAddExp{bof3::addr::BattleResult_AddExp};         // 0x4468B0, group R3B's (round fourteen; the same value): PSX BattleResult_AddExp 0x801DD564 (the sibling's)
 constexpr ::bof3::image::CodeVa kRosterIndex{bof3::addr::CharId_ToRosterIndex};    // 0x4469D0, R3B's (the same value): PSX CharId_ToRosterIndex 0x801DD774 (the sibling's): the byte at 0x66972C + id, 7 is 0

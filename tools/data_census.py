@@ -672,7 +672,7 @@ HELPER_CALL = re.compile(r'^\s*(?:\(\s*)?((?:\w+::)*[A-Za-z_]\w*)\s*\(')
 # a module constant (any `k` name not reached through `at::`)
 MODULE_REF = re.compile(r'(?<![\w.>])((?:\w+::)*)(k[A-Z0-9_]\w*)\b(?!\s*[\[(.])')
 # a typed entry's address spelled <Name>_addr (gen_symbols' constant beside
-# the typed macro), bare or bof3::addr::-free: `B(ObjTrio_addr + 0x3a)`,
+# the typed macro), bare or bof3::addr::-free: `B(Party_Members_addr + 0x3a)`,
 # `At(SharedScratch_addr)` (stage C4 part 2: the owner counts these as raw)
 ADDR_NAME_REF = re.compile(r'(?<![\w.>:])((?:::)?)([A-Z]\w*_addr)\b')
 # a subscript of a typed record's own bytes: `rv::Bytes(&Effect_Objects[6])[0x8]`
@@ -966,7 +966,7 @@ def scan(files, syms):
                 sites.append((f.rel, ln, 'record', name, expr, addr, f'base={kname}',
                               '-', '-', '-', fuzz))
                 continue
-            # a typed entry's <Name>_addr: `B(ObjTrio_addr + 0x3a)`, a global
+            # a typed entry's <Name>_addr: `B(Party_Members_addr + 0x3a)`, a global
             # site at the entry's address (the expr column holds the rest)
             anames = [am for am in ADDR_NAME_REF.finditer(top) if am.group(2) in syms.addr_names
                       and not in_call(top, am.start())]

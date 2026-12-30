@@ -145,7 +145,7 @@ lists the callee with the width its code reads (each read, capstone
 
 One `Run` under `BOF3X_SHADOW=field_e1`, `Group::field`, 6,000 rounds a
 function. Shapes: the 21 leader-state and jump functions `kSprite` (SC and
-FS an `ObjTrio` record two times in three - they run on the leader), the
+FS an `Party_Members` record two times in three - they run on the leader), the
 helpers with arguments or an answer `kCall` (`ret_mask 0xFF` on the seven
 that answer al: `Inventory_Holds38To4DAt99`, `Field_PathClear`,
 `Field_CellAroundLarge`, `Field_CellAroundSide`, `Field_GatewayExit`,
@@ -381,7 +381,7 @@ every one a `Fatal` naming only the planted function (C29 and C89 plant in a hel
 | C116 | `Party_PlacesByList` | `0x80)` -> `0x40)` | refused, 2,987 of 6,000 rounds |
 | C117 | `Party_PlacesByList` | `6;` -> `5;` | refused, 2,804 of 6,000 rounds |
 | C118 | `Party_PlacesByList` | `char>(Sc()[5] - 1);` -> `char>(Sc()[5]);` | refused, 1,841 of 6,000 rounds |
-| C119 | `Party_PlacesByList` | `(m != ObjTrio)` -> `(true)` | refused, 2,804 of 6,000 rounds |
+| C119 | `Party_PlacesByList` | `(m != Party_Members)` -> `(true)` | refused, 2,804 of 6,000 rounds |
 | C120 | `Field_LeaderPlaceOffset` | `<= 1)` -> `== 0)` | refused, 1,827 of 6,000 rounds |
 | C121 | `Field_LeaderPlaceOffset` | `1;` -> `2;` | refused, 3,078 of 6,000 rounds |
 | C122 | `Field_LeaderPlaceOffset` | `2)` -> `3)` | refused, 2,421 of 6,000 rounds |
@@ -433,14 +433,14 @@ every one a `Fatal` naming only the planted function (C29 and C89 plant in a hel
   read more of it. Ours zeroes the record (section 2); what the hooks read is
   FE2's and the chapters' to say.
 - **L4 `Party_PlaceAtSlots`: no member with the leader's id** reads the
-  record after the last member (with three, `0x803164..`, past `ObjTrio`)
+  record after the last member (with three, `0x803164..`, past `Party_Members`)
   for the camera's x, z. `Party_PlacesByList` likewise takes the word past
   the saved ones (`0x903850 + 4 * count`) for a member whose id is in none
   of the list's slots.
 - **L5 the member count is trusted**: `Party_PlaceAtSlots`,
   `Party_PlacesByList`, `Field_LeaderPlaceOffset` and the pending jump index
-  `ObjTrio` by it and by `0x904EF2` unchecked; above three they write past
-  `ObjTrio` (the class every field group meets; reproduced).
+  `Party_Members` by it and by `0x904EF2` unchecked; above three they write past
+  `Party_Members` (the class every field group meets; reproduced).
 - **L6 `Field_ContentTake`'s category and id** reach `Item_NamePtr` and
   `Inventory_Add` as stack dwords whose upper bytes it never wrote; both
   read the low byte only, so it is harmless (listed for the record).

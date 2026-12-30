@@ -99,10 +99,10 @@ ones while it is clear.
 - **`EffectKind2A_PushParty` `0x4712E0`**: for the ten x cells 0x61..0x6A,
   each at its middle (`| 0x8000`), at the z cell of `+6`'s row (two bytes at
   `0x654344 + 2 * +6`, the z and a state): `Party_MemberAt`; a member there
-  (the same two tests): its `ObjTrio` record's `+8` = 5 when the row lies past
+  (the same two tests): its `Party_Members` record's `+8` = 5 when the row lies past
   its z (`+0x38`, signed), else 1; and when that record's `+1` is 1,
   `Member_SetState2_8(member, the row's second byte)`. The answer indexes
-  `ObjTrio`: ours aborts on one past the three members (the callee answers
+  `Party_Members`: ours aborts on one past the three members (the callee answers
   0..2 or 0xFF).
 - **`EffectKind28_DrawBeam` `0x470470`** (a, b): a draw mode (page 0x3C0, 0,
   transparency 1) committed in slot 3, `EffectGte_LoadMapCamera`; an opaque

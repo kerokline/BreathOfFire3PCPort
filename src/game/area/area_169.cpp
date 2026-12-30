@@ -29,8 +29,8 @@ using U = std::uint32_t;
 
 unsigned char& B(U address) { return *Mem(address); }
 
-// ObjTrio record `m` (0x14C bytes; not checked, as the originals' index).
-unsigned char* PartyRecord(unsigned m) { return Mem(::bof3::Img(ObjTrio_addr) + m * at::kPartyStride); }
+// Party_Members record `m` (0x14C bytes; not checked, as the originals' index).
+unsigned char* PartyRecord(unsigned m) { return Mem(::bof3::Img(Party_Members_addr) + m * at::kPartyStride); }
 
 unsigned char* Story() { return Mem(::bof3::Img(Cond_Flags_addr) + 0xa0); }
 

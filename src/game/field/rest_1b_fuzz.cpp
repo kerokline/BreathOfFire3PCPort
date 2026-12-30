@@ -288,7 +288,7 @@ const sh::Callee kCallees[] = {
 #undef R1B_OURS
 
 // Beyond field mode's standard regions (which hold Sprite_Current and the
-// sprite records, ObjTrio, Field_State's pointer, Field_Request, Effect_Objects,
+// sprite records, Party_Members, Field_State's pointer, Field_Request, Effect_Objects,
 // Sprite_ObjectsExtra, SharedScratch's flag, Field_ScriptFlags 0x9039A2,
 // Field_InputFlags and Field_Kind2Hold): Field_DirectionSteps, which the
 // states read in place (seeded at its boundaries; .data, restored after the

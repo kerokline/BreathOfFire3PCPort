@@ -59,7 +59,7 @@ constexpr ::bof3::image::Va kMoneyWindow{0x80325C};   // record 7
 constexpr ::bof3::image::Va kTimeWindow{0x803280};    // record 8
 constexpr ::bof3::image::Va kIconWindow{0x8032A4};    // record 9, the top bar's icons
 constexpr ::bof3::image::Va kTitleWindow{0x8032C8};   // record 10, the screen title
-// kObjTrio: now ObjTrio (symbols.toml). the party's working records; Sprite_Current for the gateway test
+// kObjTrio: now Party_Members (symbols.toml). the party's working records; Sprite_Current for the gateway test
 // Field_InputFlags, Game_AreaNumber, Game_Step, Input_Pressed and the
 // confirm / cancel words are bound in symbols.gen.h; read here by address
 // through the same helpers as the rest.
@@ -91,7 +91,7 @@ constexpr std::uint32_t kRightOffBound = 0x59A5E6; // imm32 of `mov ecx, 0x140` 
 // Callees with no name in symbols.gen.h: other groups' functions this round,
 // or no group's, called by address.
 constexpr ::bof3::image::CodeVa kExitGateway{bof3::addr::Field_GatewayExit};   // u8(): an exit from the gateway tables (event_ops_callees.h); no group
-constexpr ::bof3::image::CodeVa kCampCell{bof3::addr::FieldMenu_CampAllowedCell};   // 0x589FB0, R2D's (rest_2d.cpp): u8(): 1 unless ObjTrio's cell is 0xA0 / 0xA1 / 0xAF / 0x91 (AreaMap_ByteAt & 0xF0)
+constexpr ::bof3::image::CodeVa kCampCell{bof3::addr::FieldMenu_CampAllowedCell};   // 0x589FB0, R2D's (rest_2d.cpp): u8(): 1 unless Party_Members's cell is 0xA0 / 0xA1 / 0xAF / 0x91 (AreaMap_ByteAt & 0xF0)
 constexpr ::bof3::image::CodeVa kMemberBody{bof3::addr::Menu_DrawMemberStatus};    // group DD's: a member's panel (x, y, record, flag, 0)
 constexpr ::bof3::image::CodeVa kMemberFace{bof3::addr::Menu_DrawCell8};    // group DD's: an 8 x 8 cell SPRT (x, y, u / 8, v / 8, clut, shade)
 constexpr ::bof3::image::CodeVa kTimeBox{bof3::addr::Menu_DrawPlayTime};       // group DD's: the play-time box (x, y)

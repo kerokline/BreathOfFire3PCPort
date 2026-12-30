@@ -294,7 +294,7 @@ void Seed(unsigned k) {
         SetLong(e + 0xC, static_cast<std::int32_t>(Level()));
         SetLong(e + 0x10, static_cast<std::int32_t>(Level()));
     }
-    // ObjTrio has three records: Field_MemberCount 0..3 (ours aborts past)
+    // Party_Members has three records: Field_MemberCount 0..3 (ours aborts past)
     Field_MemberCount = static_cast<unsigned char>(sh::Next() % 4);
     // kind 0x96's index inside its table's eight (ours aborts past)
     Mem(Effect4d_Kind96Index_addr)[0] = static_cast<unsigned char>(PickOf(0, 6, 7, sh::Next() % 8));
@@ -306,15 +306,15 @@ void Seed(unsigned k) {
         break;
     case k94Redraw:
         for (unsigned m = 0; m < at::kTrioCount; ++m)
-            ObjTrio[m].char_id = static_cast<unsigned char>(PickOf(7, 7, 6, 8, sh::Next()));
+            Party_Members[m].char_id = static_cast<unsigned char>(PickOf(7, 7, 6, 8, sh::Next()));
         break;
     case k95Clock:
     case k95Finish: {
         // a third of the time nothing holds it; else one hold at a time
         Field_Request = static_cast<unsigned char>(PickOf(0, 0, 3, 1, 2, sh::Next()));
         Game_Mode = static_cast<unsigned short>(PickOf(0, 0, 5, 3, 4, sh::Next()));
-        Mem(ObjTrio_addr + 0x3cf)[0] = static_cast<unsigned char>(PickOf(0, 0, 1, 2, sh::Next()));
-        Mem(ObjTrio_addr + 0x137)[0] = static_cast<unsigned char>(PickOf(0, 0, 1, 2, sh::Next()));
+        Mem(Party_Members_addr + 0x3cf)[0] = static_cast<unsigned char>(PickOf(0, 0, 1, 2, sh::Next()));
+        Mem(Party_Members_addr + 0x137)[0] = static_cast<unsigned char>(PickOf(0, 0, 1, 2, sh::Next()));
         if (sh::Often()) Input_Pressed = static_cast<unsigned short>(Input_Pressed & ~Field_MenuButton);
         // the frames at 0x1D / 0x27 (the next tips over), the ticks at 0xE
         const U mode = sh::Half() ? 0x8000u : 0u;

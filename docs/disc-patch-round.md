@@ -940,7 +940,7 @@ apply: no switch was off.
 - **The `battle_actions` fuzz does not reach DoubleHitSwords** (0
   mismatches with it on). `DoubleHitSword` reads the party record's
   `weapon` (`Party(actor)`); the fuzz varies the party and enemy objects
-  (`ObjTrio_addr`), the actor byte and the kind, not the records, so no row
+  (`Party_Members_addr`), the actor byte and the kind, not the records, so no row
   has weapon 6, 9 or `0x18`. The behaviour's only proof is still the fight in
   play. A gap of the harness, not a failure.
 - **The `event_ops` fuzz never runs, on `main` too.** `event_ops::SelfTest`

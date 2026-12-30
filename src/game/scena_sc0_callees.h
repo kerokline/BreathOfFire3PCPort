@@ -45,7 +45,7 @@ constexpr std::uint32_t kPending = 0x903A04;      // the pending area change: u1
 // kAngles: now Camera_Angles (symbols.toml). Camera_Angles: three s16
 // kDistance: now Camera_Distance (symbols.toml). Camera_Distance
 // kEffects: now Effect_Objects (symbols.toml). Effect_Objects, 0x80 each
-// kObjTrio: now ObjTrio (symbols.toml).
+// kObjTrio: now Party_Members (symbols.toml).
 // kFocusZ: now MapView_FocusZ (symbols.toml). MapView_FocusZ
 // kKind2Z: now Field_Kind2Z (symbols.toml). Field_Kind2Z
 // kKind2X: now Field_Kind2X (symbols.toml). Field_Kind2X

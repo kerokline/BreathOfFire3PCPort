@@ -63,7 +63,7 @@ Handler StateEntry(const char* who, U table, unsigned index) {
 
 // The leader's pose is one the hooks accept: 0, 7 or 6.
 bool PoseStanding() {
-    const unsigned char pose = B(::bof3::Img(ObjTrio_addr) + 0x8);
+    const unsigned char pose = B(::bof3::Img(Party_Members_addr) + 0x8);
     return pose == 0 || pose == 7 || pose == 6;
 }
 
@@ -84,7 +84,7 @@ void MessageByMember(U keys, U messages) {
     const unsigned char count = Field_MemberCount;
     for (unsigned i = 0; i < 4; ++i) {
         for (unsigned char j = 0; j < count; ++j) {
-            if (B(::bof3::Img(ObjTrio_addr) + 0x89 + j * at::kPartyStride) != B(keys + i)) continue;
+            if (B(::bof3::Img(Party_Members_addr) + 0x89 + j * at::kPartyStride) != B(keys + i)) continue;
             AH_CALL(Msg_OpenScript)(static_cast<unsigned short>(Word(Mem(messages + i * 2))));
             Field_Request = 2;
             return;

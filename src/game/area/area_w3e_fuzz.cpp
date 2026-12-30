@@ -355,7 +355,7 @@ void SeedCellPose(std::uint32_t table, unsigned count, unsigned stride) {
     const unsigned char* const e = ah::Mem(table + g_pick * stride);
     unsigned char pose = static_cast<unsigned char>(e[2] & 0xF);
     if (g_off && ah::Half()) pose = static_cast<unsigned char>(ah::Half() ? pose | 0x10 : pose + 1);
-    if (ah::Often()) B(ObjTrio_addr + 0x8) = pose;
+    if (ah::Often()) B(Party_Members_addr + 0x8) = pose;
 }
 void ArgsCell(std::uint32_t table, unsigned stride, std::uint32_t* a) {
     if (!ah::Often()) return;
@@ -413,7 +413,7 @@ void Seed139(unsigned k) {
     Common(139, k);
     switch (k) {
     case k139Flag:
-        if (ah::Often()) B(ObjTrio_addr + 0x89) = static_cast<unsigned char>(AH_PICK(5, 5, 4, 6, 0x85, 0));
+        if (ah::Often()) B(Party_Members_addr + 0x89) = static_cast<unsigned char>(AH_PICK(5, 5, 4, 6, 0x85, 0));
         break;
     case k139Cell: SeedCellPose(Area139_CellEntries_addr, at::kArea139CellCount, 4); break;
     default: break;
@@ -430,7 +430,7 @@ void Args139(unsigned k, std::uint32_t* a) {
 void SeedFollow() {
     unsigned char* const cur = Sprite_Current;
     const unsigned char pose = static_cast<unsigned char>(ah::Often() ? ah::Next() % 8 : ah::Next());
-    B(ObjTrio_addr + 0x8) = pose;
+    B(Party_Members_addr + 0x8) = pose;
     const unsigned char* const delta = ah::Mem(::bof3::Img(at::kCellDelta.v) + pose * 2u);
     if (ah::Often()) {
         const unsigned x = AH_PICK(0x43, 0x44, 0x4A, 0x50, 0x51, 0x44, 0x50);
@@ -438,8 +438,8 @@ void SeedFollow() {
         rv::Store<unsigned>(rv::As<records::SpriteHead>(cur)->x_whole, x - static_cast<unsigned>(static_cast<int>(static_cast<signed char>(delta[0]))));
         rv::Store<unsigned>(rv::As<records::SpriteHead>(cur)->z_whole, z - static_cast<unsigned>(static_cast<int>(static_cast<signed char>(delta[1]))));
     }
-    if (ah::Often()) B(ObjTrio_addr + 0x9) = static_cast<unsigned char>(ah::Half() ? 0 : 1 + ah::Next() % 0x20);
-    if (ah::Often()) B(ObjTrio_addr + 0x137) = static_cast<unsigned char>(AH_PICK(1, 1, 0, 2, 0x81));
+    if (ah::Often()) B(Party_Members_addr + 0x9) = static_cast<unsigned char>(ah::Half() ? 0 : 1 + ah::Next() % 0x20);
+    if (ah::Often()) B(Party_Members_addr + 0x137) = static_cast<unsigned char>(AH_PICK(1, 1, 0, 2, 0x81));
     // the action button in Input_Pressed half the time
     const unsigned button = 1u << (ah::Next() % 16);
     SetWord(ah::Mem(Gfx_UnpackScratch_addr + 0x1f00c), ah::Often() ? button : ah::Next());
@@ -470,7 +470,7 @@ void Seed140(unsigned k) {
     switch (k) {
     case k140Choice: SeedAnswer(); break;
     case k140Flag:
-        if (ah::Often()) B(ObjTrio_addr + 0x89) = static_cast<unsigned char>(AH_PICK(5, 6, 7, 4, 8, 0x85, 0));
+        if (ah::Often()) B(Party_Members_addr + 0x89) = static_cast<unsigned char>(AH_PICK(5, 6, 7, 4, 8, 0x85, 0));
         break;
     case k140Follow: SeedFollow(); break;
     case k140Tail:

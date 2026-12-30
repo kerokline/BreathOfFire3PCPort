@@ -337,7 +337,7 @@ extern "C" void __cdecl PartyForm_LeaveBlack(void) {
 // the view; Transition_Start(3) and the step up one.
 extern "C" void __cdecl PartyForm_Reload(void) {
     SH_CALL(Menu_DrawBlackScreen)();
-    const unsigned char kept = ObjTrio[0].char_id;
+    const unsigned char kept = Party_Members[0].char_id;
     SH_CALL(PartySet_Load)(Cond_Flags[0xd2], Cond_Flags[0xd3], Cond_Flags[0xd4], 0);
     bool lone = false;
     if (ReturnPoint_Away != 0) {
@@ -348,10 +348,10 @@ extern "C" void __cdecl PartyForm_Reload(void) {
     if (lone) {
         const unsigned char member = CharacterRecords[0].char_id;
         std::memcpy(At(::bof3::Img(field_s::at::kLeaderName)), At(::bof3::Img(CharacterRecords_addr)), 0xA4);
-        ObjTrio[0].actor = 0;
-        Sprite_Current = rv::Bytes(ObjTrio);
+        Party_Members[0].actor = 0;
+        Sprite_Current = rv::Bytes(Party_Members);
         Field_MemberCount = 1;
-        ObjTrio[0].scale_mode = 0;
+        Party_Members[0].scale_mode = 0;
         SH_CALL(Field_MemberSprite)(member, 0);
         SH_CALL(Sprite_SetAnimation)(rv::Current<records::PartyMember>()->direction);
         rv::Current<records::PartyMember>()->state = 0;
@@ -364,7 +364,7 @@ extern "C" void __cdecl PartyForm_Reload(void) {
         if (Field_MemberCount != 0) {
             U i = 0;
             do {
-                records::PartyMember* const obj = &ObjTrio[i];
+                records::PartyMember* const obj = &Party_Members[i];
                 const unsigned char member = obj->char_id;
                 Sprite_Current = rv::Bytes(obj);
                 SH_CALL(Field_MemberSprite)(member, i);
@@ -378,14 +378,14 @@ extern "C" void __cdecl PartyForm_Reload(void) {
                 ++i;
             } while (i < Field_MemberCount);
         }
-        if (kept != 2 && ObjTrio[0].char_id == 2) {
-            const U facing = ObjTrio[0].direction * 4u;
-            ObjTrio[0].x = static_cast<U>(ObjTrio[0].x) + (static_cast<U>(S16(W(::bof3::Img(field_s::at::kFacingSteps) + facing))) << 15);
-            ObjTrio[0].z = static_cast<U>(ObjTrio[0].z) + (static_cast<U>(S16(W(::bof3::Img(field_s::at::kFacingSteps) + 2 + facing))) << 15);
+        if (kept != 2 && Party_Members[0].char_id == 2) {
+            const U facing = Party_Members[0].direction * 4u;
+            Party_Members[0].x = static_cast<U>(Party_Members[0].x) + (static_cast<U>(S16(W(::bof3::Img(field_s::at::kFacingSteps) + facing))) << 15);
+            Party_Members[0].z = static_cast<U>(Party_Members[0].z) + (static_cast<U>(S16(W(::bof3::Img(field_s::at::kFacingSteps) + 2 + facing))) << 15);
         }
         if ((Field_StatusBits & 0x40) == 0) {
-            Field_Kind2X = static_cast<std::int32_t>(static_cast<U>(ObjTrio[0].x));
-            Field_Kind2Z = static_cast<std::int32_t>(static_cast<U>(ObjTrio[0].z));
+            Field_Kind2X = static_cast<std::int32_t>(static_cast<U>(Party_Members[0].x));
+            Field_Kind2Z = static_cast<std::int32_t>(static_cast<U>(Party_Members[0].z));
             SH_CALL(Field_ViewReset)();
         }
     }
@@ -402,8 +402,8 @@ extern "C" void __cdecl PartyForm_Reload(void) {
             FieldS_Step = static_cast<unsigned char>(FieldS_Step + 1);
             return;
         }
-        Field_Kind2X = static_cast<std::int32_t>(static_cast<U>(ObjTrio[0].x));
-        Field_Kind2Z = static_cast<std::int32_t>(static_cast<U>(ObjTrio[0].z));
+        Field_Kind2X = static_cast<std::int32_t>(static_cast<U>(Party_Members[0].x));
+        Field_Kind2Z = static_cast<std::int32_t>(static_cast<U>(Party_Members[0].z));
         SH_CALL(Field_ViewReset)();
     }
     if (Game_AreaNumber == 0x5C) {
@@ -413,13 +413,13 @@ extern "C" void __cdecl PartyForm_Reload(void) {
                 const U obj = ::bof3::Img(0x802D40) + i * field_s::at::kObjStride;
                 SetL(obj + 0x34, 0x190000);
                 SetL(obj + 0x38, 0x3C0000);
-                const std::int32_t h = SH_CALL(AreaMap_Elevation)(static_cast<std::int32_t>(static_cast<U>(ObjTrio[0].x)), static_cast<std::int32_t>(static_cast<U>(ObjTrio[0].z)));
+                const std::int32_t h = SH_CALL(AreaMap_Elevation)(static_cast<std::int32_t>(static_cast<U>(Party_Members[0].x)), static_cast<std::int32_t>(static_cast<U>(Party_Members[0].z)));
                 SetL(obj + 0x3C, static_cast<U>(S16(static_cast<U>(h))) << 16);
                 ++i;
             } while (i < Field_MemberCount);
         }
-        Field_Kind2X = static_cast<std::int32_t>(static_cast<U>(ObjTrio[0].x));
-        Field_Kind2Z = static_cast<std::int32_t>(static_cast<U>(ObjTrio[0].z));
+        Field_Kind2X = static_cast<std::int32_t>(static_cast<U>(Party_Members[0].x));
+        Field_Kind2Z = static_cast<std::int32_t>(static_cast<U>(Party_Members[0].z));
         SH_CALL(Field_ViewReset)();
     }
     SH_CALL(Transition_Start)(3);

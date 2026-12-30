@@ -378,7 +378,7 @@ const Clone kClones[kFns] = {
     {"EventCond_Flag", 0x57C1C0, 0x2E, {{0x25, 0x57C140}}, 0, 0, 0, 0},
     {"EventCond_ByteFD", 0x57C210, 0x12, {}, 0, 0, 0, 0},
     {"ScriptFlags_Set40", 0x57C7C0, 0x14, {}, 0, 0, 0, 0},
-    {"ObjTrio_SetBit40", 0x57C810, 0x2D, {}, 0, 0, 0, 0},
+    {"Party_Members_SetBit40", 0x57C810, 0x2D, {}, 0, 0, 0, 0},
 };
 
 void* g_theirs[kFns];
@@ -754,7 +754,7 @@ void SelfTestPlacements() {
 void SelfTestFlags() {
     constexpr unsigned kRounds = 20000;
     const Region r[] = {R(g_bits), R(g_script, 0x10), R(MoveScript_PartyRecords, 0x80), R(&EventScript_FlagBank, 2),
-                        R(Cond_Flags, 0x820), R(&Field_ScriptFlags, 2), R(rv::Bytes(ObjTrio), 0x299), R(g_result)};
+                        R(Cond_Flags, 0x820), R(&Field_ScriptFlags, 2), R(rv::Bytes(Party_Members), 0x299), R(g_result)};
     constexpr unsigned n = sizeof r / sizeof r[0];
     Capture(r, n, g_saved);
     const Fn kFnsHere[] = {kFlagsSet, kFlagsClear, kFlagsTest, kCondFA, kCondFlag, kCondFD, kSet40, kSetBit40};
@@ -804,7 +804,7 @@ void SelfTestFlags() {
                 Pair("ScriptFlags_Set40", round, r, n, [&] { Theirs<void (__cdecl*)()>(fn)(); }, [&] { ScriptFlags_Set40(); }, bad);
                 break;
             case kSetBit40:
-                Pair("ObjTrio_SetBit40", round, r, n, [&] { Theirs<void (__cdecl*)()>(fn)(); }, [&] { ObjTrio_SetBit40(); }, bad);
+                Pair("Party_Members_SetBit40", round, r, n, [&] { Theirs<void (__cdecl*)()>(fn)(); }, [&] { Party_Members_SetBit40(); }, bad);
                 break;
             default: break;
             }

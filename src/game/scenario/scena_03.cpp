@@ -181,8 +181,8 @@ void Scene8Odd() {
 // times 16, added to each one's +0x3E (a 16-bit add).
 void Bob(std::uint32_t table, unsigned mask) {
     const unsigned d = static_cast<unsigned>(static_cast<int>(static_cast<signed char>(Byte(table + (MoveScript_PartyRecords[0x66] & mask)))) << 4);
-    ObjTrio[0].height_whole = ObjTrio[0].height_whole + d;
-    ObjTrio[1].height_whole = ObjTrio[1].height_whole + d;
+    Party_Members[0].height_whole = Party_Members[0].height_whole + d;
+    Party_Members[1].height_whole = Party_Members[1].height_whole + d;
 }
 
 }  // namespace
@@ -478,8 +478,8 @@ extern "C" void __cdecl Scena03_Scene3(void) {
         return;
     case 0xB: {
         if (C0() != 0xF) return;
-        const std::int32_t z = ObjTrio[0].z;
-        const std::int32_t x = ObjTrio[0].x;
+        const std::int32_t z = Party_Members[0].z;
+        const std::int32_t x = Party_Members[0].x;
         PlaceParty(x, z, 0x10);
         LeaderState5(0x10);
         SetStep(0xC);
@@ -489,8 +489,8 @@ extern "C" void __cdecl Scena03_Scene3(void) {
         const unsigned char c = C0();
         if (c <= 0x13) return;
         if (c == 0x14) {
-            Field_Kind2X = ObjTrio[1].x;
-            Field_Kind2Z = ObjTrio[1].z;
+            Field_Kind2X = Party_Members[1].x;
+            Field_Kind2Z = Party_Members[1].z;
             MoveScript_F3Divisor = 0x20;
             SetStep(0xD);
             return;
@@ -684,7 +684,7 @@ extern "C" void __cdecl Scena03_Scene5(void) {
     case 5:
         if (!WaitDone()) return;
         SH_CALL(ScriptFlags_Set40)();
-        SH_CALL(ObjTrio_SetBit40)();
+        SH_CALL(Party_Members_SetBit40)();
         SH_CALL(Msg_OpenScript)(0xA);
         Field_Request = 2;
         SetStep(6);
@@ -722,7 +722,7 @@ extern "C" void __cdecl Scena03_Scene5(void) {
         return;
     case 0xA:
         if (!WaitDone()) return;
-        SH_CALL(ObjTrio_ClearBit40)();
+        SH_CALL(Party_Members_ClearBit40)();
         SH_CALL(Msg_OpenScript)(0xB);
         Field_Request = 2;
         SetStep(0xB);
@@ -1272,8 +1272,8 @@ extern "C" unsigned char __cdecl Scena03_SpawnAtMember(unsigned char member) {
     const std::uint32_t m = static_cast<unsigned char>(*reinterpret_cast<const volatile unsigned char*>(&member)) * scena_sc3::at::kMemberStride;
     auto cur = [] { return Sprite_Current; };
     cur()[0] = 1;
-    rv::Store<std::int32_t>(rv::As<records::SpriteHead>(cur())->x, Long(At(::bof3::Img(ObjTrio_addr) + m + 0x34)) + 0x8000);
-    const std::int32_t z = Long(At(::bof3::Img(ObjTrio_addr) + m + 0x38));
+    rv::Store<std::int32_t>(rv::As<records::SpriteHead>(cur())->x, Long(At(::bof3::Img(Party_Members_addr) + m + 0x34)) + 0x8000);
+    const std::int32_t z = Long(At(::bof3::Img(Party_Members_addr) + m + 0x38));
     rv::As<records::SpriteObject>(rec)->target_x = rv::As<records::SpriteObject>(cur())->x;
     rv::As<records::SpriteObject>(cur())->z = z;
     rv::As<records::SpriteObject>(rec)->target_z = rv::As<records::SpriteObject>(cur())->z;

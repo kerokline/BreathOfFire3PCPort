@@ -36,7 +36,7 @@ extern "C" void __cdecl Field_StartEventBattle(unsigned id_arg) {
     const unsigned char id = static_cast<unsigned char>(id_arg);
     At(::bof3::Img(at::kScriptFlags2High))[0] = static_cast<unsigned char>(At(::bof3::Img(at::kScriptFlags2High))[0] | 0x10);
     EventBattle_Id = id;
-    unsigned char* const leader = At(::bof3::Img(ObjTrio_addr));
+    unsigned char* const leader = At(::bof3::Img(Party_Members_addr));
     leader[1] = 5;
     const unsigned char flags = At(::bof3::Img(bof3::addr::EventBattle_Records))[id * 4u];
     leader[2] = 0;

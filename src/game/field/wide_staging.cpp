@@ -653,13 +653,13 @@ bool HideDecision(float left, float right, unsigned scene_mask, bool field_scene
 namespace {
 
 // A field object, an extra object or a party member other than the leader
-// (ObjTrio's first member, whose state the scene mask's 0x10 reads); and the
+// (Party_Members's first member, whose state the scene mask's 0x10 reads); and the
 // exception list's key for it.
 // `slot` is its place in g_seen: the 30 objects, the 4 extra, the trio's three.
 constexpr unsigned kSeenSlots = 30 + 4 + 3;
 bool Candidate(const unsigned char* sprite, unsigned& field, unsigned& index, unsigned& slot) {
     const std::uint32_t a = Address(sprite);
-    const std::uint32_t objects = Address(rv::Bytes(Sprite_Objects)), extra = Address(rv::Bytes(Sprite_ObjectsExtra)), trio = Address(rv::Bytes(ObjTrio));
+    const std::uint32_t objects = Address(rv::Bytes(Sprite_Objects)), extra = Address(rv::Bytes(Sprite_ObjectsExtra)), trio = Address(rv::Bytes(Party_Members));
     if (a >= objects && a < objects + 30u * 0xA4u && (a - objects) % 0xA4u == 0) {
         field = 0x10;
         index = sprite[0x83];
@@ -1154,10 +1154,10 @@ void SelfTest() {
         }
         // The leader is never a candidate; the other two members and the objects are.
         unsigned field = 0, index = 0;
-        Check(!Candidate(rv::Bytes(ObjTrio), field, index), "the leader is not hidden");
-        Check(Candidate(rv::Bytes(&ObjTrio[1]), field, index) && field == 0 && index == 1, "member 1 is a candidate");
-        Check(Candidate(rv::Bytes(&ObjTrio[2]), field, index) && index == 2, "member 2 is a candidate");
-        Check(!Candidate(rv::Bytes(&ObjTrio[3]), field, index), "past the trio");
+        Check(!Candidate(rv::Bytes(Party_Members), field, index), "the leader is not hidden");
+        Check(Candidate(rv::Bytes(&Party_Members[1]), field, index) && field == 0 && index == 1, "member 1 is a candidate");
+        Check(Candidate(rv::Bytes(&Party_Members[2]), field, index) && index == 2, "member 2 is a candidate");
+        Check(!Candidate(rv::Bytes(&Party_Members[3]), field, index), "past the trio");
         Check(Candidate(rv::Bytes(&Sprite_Objects[0x1d]), field, index) && field == 0x10, "object 29");
         Check(!Candidate(rv::Bytes(&Sprite_Objects[0x1e]), field, index), "past object 29");
         Check(!Candidate(rv::Bytes(&Sprite_Kind2), field, index), "the kind-2 object is not hidden");
@@ -1174,9 +1174,9 @@ void SelfTest() {
         slots(rv::Bytes(&Sprite_Objects[0x1d]), 29, "slot: object 29");
         slots(rv::Bytes(Sprite_ObjectsExtra), 30, "slot: extra 0");
         slots(rv::Bytes(&Sprite_ObjectsExtra[3]), 33, "slot: extra 3");
-        slots(rv::Bytes(&ObjTrio[1]), 35, "slot: member 1");
-        slots(rv::Bytes(&ObjTrio[2]), 36, "slot: member 2");
-        slots(rv::Bytes(ObjTrio), kSeenSlots, "slot: the leader has none");
+        slots(rv::Bytes(&Party_Members[1]), 35, "slot: member 1");
+        slots(rv::Bytes(&Party_Members[2]), 36, "slot: member 2");
+        slots(rv::Bytes(Party_Members), kSeenSlots, "slot: the leader has none");
         for (std::uint32_t base : {0u, 1000u, 0xFFFFFFF0u}) {   // the counter's wrap included
             for (unsigned walked = 0; walked <= kSeenFrames + 3; ++walked) {
                 Seen s{};

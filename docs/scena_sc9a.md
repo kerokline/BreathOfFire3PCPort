@@ -104,7 +104,7 @@ arguments read.
 | `0x554280` | Scena09_Run1 | 0x7D | state (run 1) | steps 0..2: flag 0, an area change into 0x45, flag 1 on counter 0x11 |
 | `0x554300` | Scena09_Run2 | 0x1C8 | state (run 2) | 8 cases over 0..0xB: a drop-in behind `Field_ScriptFlags2 & 7`, the hold, a stream and music 0x10 |
 | `0x5544D0` | Scena09_Run3 | 0x320 | state (run 3) | 13 cases over 0..0xD: two camera effects, a camera sweep, message 0x14, the stream, `Scenario_CallA(5)` |
-| `0x5547F0` | Scena09_Run4 | 0x477 | state (run 4) | 18 cases over 0..0x22: flags 0x26 / 0x27 by ObjTrio +0x3C, a camera sweep, area changes into 0x31 / 0x75 |
+| `0x5547F0` | Scena09_Run4 | 0x477 | state (run 4) | 18 cases over 0..0x22: flags 0x26 / 0x27 by Party_Members +0x3C, a camera sweep, area changes into 0x31 / 0x75 |
 | `0x554C70` | Scena09_Run5 | 0xC4 | state (run 5) | steps 0, 1, 5, 6: a drop-in and the waits |
 | `0x554D40` | Scena09_Run6 | 0x88A | state (run 6) | 48 cases over 0..0x69: messages, hops between areas 0x75 and 0x76 behind camera effects, `Cond_ByteFE` 1..4 |
 | `0x5555D0` | Scena09_Run7 | 0xF8 | state (run 7) | steps 0, 1, 5, 6: the menu button not pressed, an area change into 0x76 |
@@ -134,7 +134,7 @@ selector `Cond_Flags +0x19C & 0x7F`), 0x27 (the kind-2 sprite; run 0xF step
 (the kind-2 sprite and entries, run 4, `Camera_Distance + 0xB80`, flag 0x11
 cleared), 0x64, 0x76 and 0x77 (each ends the function early unless counter
 2 is 2 / `Cond_ByteFD` 4 / 2; run 0xF step 0x78, run 7 with effects 0x96 /
-0x95 by ObjTrio +0x3C, run 8 step 0x1E); then areas 0x2D, 0x41, 0x57, 0x10,
+0x95 by Party_Members +0x3C, run 8 step 0x1E); then areas 0x2D, 0x41, 0x57, 0x10,
 0x73 zero the four counters.
 
 **The state machine** is chapter 12's ([`scena_sc12.md`](scena_sc12.md) §3):
@@ -211,7 +211,7 @@ decrement (a timer of 0 wraps).
   slot), the request byte 0 / 2 / 6, the wait word 0, the selector 7..18
   (bit 7 half the time), `Cond_ByteFD` 0 / 1 / 2 / 4, the hold, the low bits of
   `Field_ScriptFlags2`, the two members' +0x137 bytes, the input and menu
-  words, the party list's kinds (7, 2, 4, 8, 5), ObjTrio +0x3C at both of its
+  words, the party list's kinds (7, 2, 4, 8, 5), Party_Members +0x3C at both of its
   bounds and one either side, the timer 0 / 1 / 2 / 0x5F, run 11's slot and
   the in-use byte of the records counter 3 and that slot name; each run's
   case steps and one past, each with counter 0 at the value it waits on (or
@@ -221,8 +221,8 @@ decrement (a timer of 0 wraps).
   selector, an effect's in-use byte, the hold, `Cond_ByteFD`, a bit of the
   script flags' low byte (8, 0x80, 0x40, 2, 4), run 11's slot, the members'
   bytes, the party list, `Field_ScriptFlags2`'s low bits, the input and menu
-  words, ObjTrio +0x3C. A `settle` for EnterArea alone moves the area,
-  counter 2, `Cond_ByteFD` and ObjTrio +0x3C half the time each after every
+  words, Party_Members +0x3C. A `settle` for EnterArea alone moves the area,
+  counter 2, `Cond_ByteFD` and Party_Members +0x3C half the time each after every
   disturbance, drawing on `Noise()` - the cells it reads again after calls;
   for run 15 it moves counter 2 half the time (control R15g, section 5).
 

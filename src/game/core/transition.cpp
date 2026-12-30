@@ -950,9 +950,9 @@ void bof3::task_yield::FieldAfterFrame(const unsigned char*) {
         move_script::At(::bof3::Img(kBattleBytes))[0] = 0;
         move_script::At(::bof3::Img(kBattleBytes))[1] = 0;
         move_script::At(::bof3::Img(kBattleBytes))[2] = 0;
-        rv::Bytes(ObjTrio)[0xb] = 0;
-        rv::Bytes(&ObjTrio[1])[0xb] = 0;
-        rv::Bytes(&ObjTrio[2])[0xb] = 0;
+        rv::Bytes(Party_Members)[0xb] = 0;
+        rv::Bytes(&Party_Members[1])[0xb] = 0;
+        rv::Bytes(&Party_Members[2])[0xb] = 0;
         Game_Step = 0;
         Game_BattleCount = static_cast<std::int32_t>(static_cast<std::uint32_t>(count) + 1u);
         return;
@@ -1087,7 +1087,7 @@ void MenuCloseAfterFieldWait() {
         const unsigned char out = ReturnPoint_Away;
         MenuLists_CampChosen = 0;
         if (out == 0 && ((Field_InputFlags & 1) != 0 || Game_AreaNumber == mode_rest::at::kTripAnyArea)) {
-            const U x = static_cast<U>(ObjTrio[0].x), z = static_cast<U>(ObjTrio[0].z);
+            const U x = static_cast<U>(Party_Members[0].x), z = static_cast<U>(Party_Members[0].z);
             const unsigned area = Game_AreaNumber;
             ReturnPoint_Away = 1;
             ReturnPoint_X = x;
@@ -1095,7 +1095,7 @@ void MenuCloseAfterFieldWait() {
             ReturnPoint_Area = area;
             const U r = static_cast<U>(SH_CALL(Rand)());
             ReturnPoint_Facing =
-                static_cast<unsigned char>((move_script::At(::bof3::Img(mode_rest::at::kFacingJitter))[r & 3] + ObjTrio[0].direction) & 0xF);
+                static_cast<unsigned char>((move_script::At(::bof3::Img(mode_rest::at::kFacingJitter))[r & 3] + Party_Members[0].direction) & 0xF);
             const unsigned place = AreaEntry_PendingArea;
             const U px = static_cast<std::uint32_t>(mode_rest::at::kPendingX), pz = AreaEntry_PendingZ;
             SH_CALL(Field_ChangeArea)(place, I(px), I(pz), AreaEntry_PendingFlags);
@@ -1364,7 +1364,7 @@ extern "C" void __cdecl GameMode5_Place(void) {
     // DIV-0228 SoloCharacter: a battle of one puts the party back first, after
     // every way out's own restore (Boss25_Exit's at exit step 4.1). When the
     // walker leading the first list has no record among the restored count
-    // (the champion took ObjTrio's first), Party_PlaceAtSlots looks for the
+    // (the champion took Party_Members's first), Party_PlaceAtSlots looks for the
     // champion's id instead for that one call: the champion stood at the first
     // battle spot, where a three-member battle's leader stands. Nothing with
     // the behaviour off (no battle was armed).
@@ -1437,7 +1437,7 @@ extern "C" void __cdecl GameMode5_Leave(void) {
                 const unsigned char event = EventBattle_Id;
                 if (event != 0) {
                     const unsigned char current = track;
-                    track = Area_ZoneTrack(Area_ZoneAt(rv::Bytes(ObjTrio)[0x36], rv::Bytes(ObjTrio)[0x3a]));
+                    track = Area_ZoneTrack(Area_ZoneAt(rv::Bytes(Party_Members)[0x36], rv::Bytes(Party_Members)[0x3a]));
                     Area_MusicTrack = track;
                     bof3::Log("DIV-0092    event battle %u over: the zone's track %u from its top (the current byte held %u), no resume",
                               event, track, current);

@@ -49,7 +49,7 @@ Every name is a hypothesis from what the code does (`symbols.toml` status
 ## 1. What each function does
 
 **The front test** (every waiting and place state): the leader's point
-(`ObjTrio +0x34` / `+0x38`) against the record's cell - with `+8` set, z first:
+(`Party_Members +0x34` / `+0x38`) against the record's cell - with `+8` set, z first:
 `|z - ((cell z + d) << 16 | 0x8000)|` within 0x8000, then `|x - (cell x << 16)|`
 or `|x - (cell x << 16) - 0x10000|` within 0x10000; without, x first and z
 second. `d` is +1 for every sub-kind but 0x3E's -2. **The far test** is the
@@ -175,7 +175,7 @@ clones whose name holds it). Shape: all 48 `kEffect` (the seven
 dispatchers' `sub_span` their table's length, 5); none takes an argument,
 none answers (no `ret_mask`). The seven tables are `DataTable`s, swapped for
 recorders on both sides. **Regions**: none beyond effect mode's standard
-ones - the records, `Sprite_Current`, `ObjTrio` (the leader's `+0x34`,
+ones - the records, `Sprite_Current`, `Party_Members` (the leader's `+0x34`,
 `+0x38`), `Prim_VertexScratch`, `Field_Request`, `Cond_ByteFE` (in the
 camera cells' region), the packet buffer. The cell, height and sign tables
 are the image's, read-only, left in place.

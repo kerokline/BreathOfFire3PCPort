@@ -43,15 +43,15 @@ constexpr ::bof3::image::Va kScratch850{SharedScratch_addr};
 // The party list: the character in slot 1 and slot 2 (0x904062 is slot 0).
 // kPartyList1: now Cond_Flags[0xd3] (symbols.toml).
 // kPartyList2: now Cond_Flags[0xd4] (symbols.toml).
-// The leader's record (ObjTrio): its direction +8, +9 (a timed step's
+// The leader's record (Party_Members): its direction +8, +9 (a timed step's
 // frames, non-zero while moving), +0x48, +0x89, +0x137; and the records'
 // stride.
-// kLeader: now ObjTrio (symbols.toml).
-// kLeaderPose: now ObjTrio[0].direction (symbols.toml).
-// kLeaderSteps: now ObjTrio[0].step_frames (symbols.toml).
+// kLeader: now Party_Members (symbols.toml).
+// kLeaderPose: now Party_Members[0].direction (symbols.toml).
+// kLeaderSteps: now Party_Members[0].step_frames (symbols.toml).
 constexpr ::bof3::image::Va kLeader48{0x802D88};
-// kLeader89: now ObjTrio[0].char_id (symbols.toml).
-// kLeader137: now ObjTrio_addr + 0x137 (symbols.toml).
+// kLeader89: now Party_Members[0].char_id (symbols.toml).
+// kLeader137: now Party_Members_addr + 0x137 (symbols.toml).
 constexpr std::uint32_t kPartyStride = 0x14C;
 // The first of Sprite_ObjectsExtra's four, its +0x83 (area 136's init).
 // kExtra0_83: now Sprite_ObjectsExtra[0].area_script (symbols.toml).

@@ -110,7 +110,7 @@ unsigned char* TaskSlot(unsigned slot) { return Mem(::bof3::Img(BattleTask_Slots
 
 unsigned char* TMote(unsigned i) { return Mem(::bof3::Img(TornadoMote_Pool_addr) + (i & 0xFF) * kPoolStride); }
 
-unsigned char* PartyRecord(unsigned i) { return Mem(::bof3::Img(ObjTrio_addr) + i * at::kPartyStride); }
+unsigned char* PartyRecord(unsigned i) { return Mem(::bof3::Img(Party_Members_addr) + i * at::kPartyStride); }
 
 // The originals index the enemies by the battle index - 3.
 unsigned char* EnemyRecord(unsigned battle_index) {

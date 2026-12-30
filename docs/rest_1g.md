@@ -25,7 +25,7 @@ no gameplay fact is stated from memory). Two machines:
   [`effect_1e.md`](effect_1e.md)): its stage 1 dispatcher and steps 0..4 and
   7, stage 9's step 4, stages 10 and 11 with their steps, the two pages of
   the menu E1F's `ChoiceMenu_Run` jumps to, and the eight helpers E1E called
-  by address. `Sprite_Current` is the leader's `ObjTrio` record.
+  by address. `Sprite_Current` is the leader's `Party_Members` record.
 - **Game mode 8's fish** (`Fish_*`): `Fish_Spawn` (called once by game mode
   8's entry `0x496440`, R3G's) fills `Sprite_Objects` from the spot's counts;
   `Fish_RunAll` (called by `GameMode8_Frame`, E1F's) runs every record in use
@@ -162,7 +162,7 @@ record pointers), `0x6BC700` + 0x20 (the latch, the sequences, the nibble,
 the poses), `Game_Mode` / `Game_Step`, `Field_ActiveMember`, `0x93985C` + 4.
 23,688 bytes, 43 regions, 286 stand-ins.
 
-**The seed** (every round): the leader's three `ObjTrio` records and the four
+**The seed** (every round): the leader's three `Party_Members` records and the four
 sprite records' bytes at their compares (fish: `+0` with and without bits 5 and
 7, kind 0..22 or 0x15 / 0x16, direction 0..7 or past, `+9` 0 often, tension
 `+0xA` at -0x31..0x31's edges, the steps at +/- 0x400 / 0x800 / 0x1000 and the

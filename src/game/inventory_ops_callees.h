@@ -58,7 +58,7 @@ constexpr ::bof3::image::Va kAlertOffsets{0x660B24}; // u8 x, y per member id: t
 // kShadeSaved: now Gfx_ClutStripSource[0xf60] (symbols.toml). the copy three CLUTs on, restored after the fade
 // kShadeClut: now Gfx_ClutStrip[0xf00] (symbols.toml). Gfx_ClutStrip row 15 (event_objs' kShadeClut)
 constexpr ::bof3::image::Va kAnimBuffer{0x8C5D80};   // the buffer 0x5891C0 is given, 0xA00 bytes
-constexpr unsigned kObjStride = 0x14C;            // ObjTrio's stride
+constexpr unsigned kObjStride = 0x14C;            // Party_Members's stride
 
 }  // namespace at
 

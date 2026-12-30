@@ -345,7 +345,7 @@ void Seed(unsigned k) {
     case k70Run: {
         Field_ScriptFlags2 = static_cast<unsigned short>(sh::Half() ? Field_ScriptFlags2 & ~0x400u : Field_ScriptFlags2 | 0x400u);
         Game_AreaNumber = static_cast<unsigned short>(PickOf(0x31, 0x75, 0x76, 0xA9, 0xAB, sh::Next() % 0x100));
-        // up to eight members; a set bit past the three writes past ObjTrio in the original (ours aborts), so kept clear
+        // up to eight members; a set bit past the three writes past Party_Members in the original (ours aborts), so kept clear
         const unsigned n = PickOf(0, 1, 2, 3, 3, 4 + sh::Next() % 5);
         Field_MemberCount = static_cast<unsigned char>(n);
         // (every record's: the hooks' recorders may move Sprite_Current among them)

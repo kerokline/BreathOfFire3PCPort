@@ -122,7 +122,7 @@ unsigned char* PoolRecord(std::uint32_t pool, unsigned index) { return Mem(pool 
 
 // The side's records as MAGIC225 walks them: the party member i, the enemy i
 // (from 0).
-unsigned char* PartyRecord(unsigned i) { return Mem(::bof3::Img(ObjTrio_addr) + i * at::kPartyStride); }
+unsigned char* PartyRecord(unsigned i) { return Mem(::bof3::Img(Party_Members_addr) + i * at::kPartyStride); }
 
 unsigned char* EnemyByOrder(unsigned i) { return Mem(::bof3::Img(Battle_Enemies_addr) + i * at::kEnemyStride); }
 

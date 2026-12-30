@@ -73,9 +73,9 @@ extern "C" void __cdecl Area74_ChoiceAnswer94(void) {
 extern "C" void __cdecl Area74_PushToggleRow7(void) {
     unsigned char* const member = Field_ActiveMember;
     member[0x80] = static_cast<unsigned char>(member[0x80] & 0xFE);
-    if (B(::bof3::Img(ObjTrio_addr) + 0x89) != 2) return;
+    if (B(::bof3::Img(Party_Members_addr) + 0x89) != 2) return;
     unsigned char* const cur = Sprite_Current;
-    const auto dir = static_cast<unsigned char>(B(::bof3::Img(ObjTrio_addr) + 0x8) & 7);
+    const auto dir = static_cast<unsigned char>(B(::bof3::Img(Party_Members_addr) + 0x8) & 7);
     if (cur[9] != 0) return;
     if (dir != 5 && dir != 1) return;
     cur[8] = dir;
@@ -90,7 +90,7 @@ extern "C" void __cdecl Area74_PushToggleRow7(void) {
     } else {
         AH_CALL(Flags_Set)(Mem(::bof3::Img(Cond_Flags_addr) + 0x38), 6);
     }
-    AH_CALL(Sound_PlayEffect)(static_cast<unsigned short>(Long(Mem(::bof3::Img(ObjTrio_addr) + 0x2c)) + 0x100));
+    AH_CALL(Sound_PlayEffect)(static_cast<unsigned short>(Long(Mem(::bof3::Img(Party_Members_addr) + 0x2c)) + 0x100));
 }
 
 // original 0x40D790 (Area74_Handlers[1]; PSX 0x801F2E74; also named three

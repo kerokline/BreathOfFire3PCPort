@@ -24,7 +24,7 @@ constexpr ::bof3::image::CodeVa kMatrixVector{bof3::addr::Gte_ApplyMatrixSV};  /
                                                    // (effect_3a_callees.h kMatrixVector)
 
 // --- the image's cells ---------------------------------------------------------
-// kLeaderPoint: now ObjTrio[0].x (symbols.toml). ObjTrio + 0x34: the leader's x, z, height (three dwords)
+// kLeaderPoint: now Party_Members[0].x (symbols.toml). Party_Members + 0x34: the leader's x, z, height (three dwords)
 constexpr ::bof3::image::Va kCounter{0x903848};       // u8: the chapter's count (scenario_harness at::kCounter)
 constexpr rdata::Const kHalf{0x5C41B8};          // float (.rdata): the trail's half-width (effect_3a_callees.h kHalf)
 

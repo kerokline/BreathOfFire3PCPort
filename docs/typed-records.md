@@ -231,7 +231,7 @@ was applied. Items 1, 2, 4 and 5 below are settled by it.
   a site reads that is padding here becomes a named field then, with the
   site as its reader.
 - `symbols.toml`'s tables take these as their `ctype` with a `count`:
-  `Sprite_Objects` 30, `ObjTrio` 3, `Effect_Objects` 20, the enemies 8, the
+  `Sprite_Objects` 30, `Party_Members` 3, `Effect_Objects` 20, the enemies 8, the
   battle tasks 48, `WindowRecords` 22, the summaries and `Save_Directory` 16.
 
 ## 5. The field tables
@@ -553,7 +553,7 @@ name.
   0x93B960 + 0x80 (the working record is `BattleEnemy +0x80..`); the table
   is `records::BattleEnemy[8]` at 0x93B960.
 - `[[data]]` with byte ctypes that could take a struct: `Sprite_Objects`
-  (`SpriteObject[30]`), `Sprite_ObjectsExtra` (`SpriteObject[4]`), `ObjTrio`
+  (`SpriteObject[30]`), `Sprite_ObjectsExtra` (`SpriteObject[4]`), `Party_Members`
   (`PartyMember[3]`), `Effect_Objects` (`EffectObject[20]`),
   `Prim_VertexScratch` (`SVector[4]`), `EffectKindA0_Sparks`
   (`EffectGlowSpark[16]`), `EffectKindA0_Shards` (`EffectShard[32]`),

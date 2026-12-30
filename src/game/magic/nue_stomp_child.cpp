@@ -78,7 +78,7 @@ void SpawnCopy(unsigned parameter) {
     const unsigned slot = MH_CALL(BattleTask_Create)(1, parameter) & 0xFFu;
     const unsigned actor = ActorByte();
     const unsigned char* const from =
-        actor < 3 ? Mem(::bof3::Img(ObjTrio_addr) + actor * at::kPartyStride)
+        actor < 3 ? Mem(::bof3::Img(Party_Members_addr) + actor * at::kPartyStride)
                   : Mem(::bof3::Img(Battle_Enemies_addr) + static_cast<std::uint32_t>(static_cast<int>(actor) - 3) * at::kEnemyStride);
     unsigned char* const task = Mem(::bof3::Img(BattleTask_Slots_addr) + slot * at::kTaskStride);
     unsigned char* const self = Sc();

@@ -1612,8 +1612,8 @@ to say). The PSX twin was not read. Ours computes the same addresses
 2026-09-25, group CB ([`battle_actions.md`](battle_actions.md) §3).
 
 **Established:** `AbilityCheck` and `ItemCheck` store +1 = 2 and +2 = 0 at
-ObjTrio + 0x14C * actor without testing for a member, so an enemy actor
-would write inside whatever follows ObjTrio (`0x803124`..). Whether an enemy
+Party_Members + 0x14C * actor without testing for a member, so an enemy actor
+would write inside whatever follows Party_Members (`0x803124`..). Whether an enemy
 reaches kinds 4 and 5 was not settled (`0x435AB0` stores a two-bit kind
 first; the rest of it was not read). Ours does the same.
 
@@ -3450,7 +3450,7 @@ indexes ours aborts (each group's doc says which).
   `Area191_TalkMessage` `0x42BA90`, `Area192_TalkMessage` `0x42C0A0` (the
   level byte of a record past the eight), `Area144_SpawnEffect85`
   `0x421090`.
-- **Walks to `Field_MemberCount`, unchecked against `ObjTrio`'s three** (1..3
+- **Walks to `Field_MemberCount`, unchecked against `Party_Members`'s three** (1..3
   in the field): reads in `Area85_FollowMember2`, `Area86_MemberNear`,
   `Area103_FirstListedMember` `0x414540`, `Area108_PlaceScene` `0x4169A0`,
   `Area112_TalkByMember` `0x418400`, `Area112_MemberNearBoxes` `0x4187C0`,
@@ -3461,12 +3461,12 @@ indexes ours aborts (each group's doc says which).
   the three; a member index of 8 or more is never marked, the mask being an
   8-bit shift), `Area192_RestoreCharacters` `0x42C2D0` (`0xA4` bytes a
   record into the party's `+0x80` blocks), `Scena14_Run7` `0x5670E0` step
-  0x17 (`0xA4` bytes into ObjTrio per member after the leader),
+  0x17 (`0xA4` bytes into Party_Members per member after the leader),
   `Scena06_Run08` `0x54C480` step 0 (the count's bytes from `0x904065` to
   `0x939A10`: above 3 the flag bytes after the list), `Scena10_Run7`
-  `0x55AB00` step 1 (from ObjTrio `+0x89` to `0x903A10..`; above 8 past what
+  `0x55AB00` step 1 (from Party_Members `+0x89` to `0x903A10..`; above 8 past what
   `Scena10_TallyMet` `0x559930` reads), `Party_HealJoined` `0x533E50` and
-  `Party_PlaceForBattle` `0x532ED0` (ObjTrio records past the three; SX),
+  `Party_PlaceForBattle` `0x532ED0` (Party_Members records past the three; SX),
   and D150's two. `Party_Join` compares the count with 3 before adding
   (`0x533F2A`); what else writes it was not surveyed.
 - **`Area_Descriptors[Game_AreaNumber]`** with no bound at 200:
@@ -3892,7 +3892,7 @@ to see (poison or floor damage on a party member who is not the leader).
 **Established:** `Party_Remove` `0x534030`, handed an id that is in neither
 list, writes `0xFF` at the list's slot `count` (the second list's slot 3 is
 `0x904068`; the first list's slot 3 is the second list's slot 0), and at a
-count of 0 clears `+0` of the `0x14C` bytes before `ObjTrio` (`0x802BF4`)
+count of 0 clears `+0` of the `0x14C` bytes before `Party_Members` (`0x802BF4`)
 and passes `Member_ClearState(0xFF)`. D147 and D149 are callers that can
 hand it such an id. Reproduced.
 
@@ -4532,12 +4532,12 @@ ours aborts (each group's doc says which).
 **Established:**
 
 - *The party count and the entry order* (BE1, BE3, BE4, FE1): the party
-  loops index `ObjTrio` by `0x904AB0` and the entry order unchecked - a
+  loops index `Party_Members` by `0x904AB0` and the entry order unchecked - a
   count above 3 writes `+1` / reads `+0x134` past the three records (into
   `WindowRecords` at `0x803160`), an enemy id in the entry order (3..10) is
   read as a member (`Cmd_AutoBattle`); `Party_PlaceAtSlots`,
   `Party_PlacesByList`, `Field_LeaderPlaceOffset` and the pending jump index
-  `ObjTrio` by the count and by `0x904EF2` likewise; `Escape_Begin` gives
+  `Party_Members` by the count and by `0x904EF2` likewise; `Escape_Begin` gives
   back the items of all three records whose command is 5 whatever the
   count; and with no member carrying the leader's id `Party_PlaceAtSlots`
   reads the record after the last (`0x803164..`) for the camera's x, z,
@@ -4573,7 +4573,7 @@ ours aborts (each group's doc says which).
   `Sprite_ObjectAt`'s answer **signed** (`movsx`) where
   `EffectKind30_WayBlocked` widens it unsigned - an answer of `0x80..0xFE`
   would set a bit below `Sprite_Objects` (the callee answers 0..`0x21` or
-  0xFF); kind 0x41 draws `ObjTrio[+0xB]` unchecked (three members); the
+  0xFF); kind 0x41 draws `Party_Members[+0xB]` unchecked (three members); the
   leader's facing indexes the 8-row step tables (`EffectKind30_Push`,
   `EffectKind3A_Start`); `FieldCore_Attached` indexes `Sprite_ObjectsExtra`
   by the dword `+0x18` (four records; a read); `AreaMap_ClearCell` writes
@@ -5279,7 +5279,7 @@ bound (the original reads, or writes, what follows):
 - E1C (§7): `EffectKind36_Run` `0x46A850`'s frame index past
   `EffectKind36_Frames`' four; `EffectKind70_Run` `0x46D780` with more than
   three members (the bit `1 << i` with the count masked to five bits: members
-  3..7 write past `ObjTrio`'s three records - only when `Field_MemberCount` is
+  3..7 write past `Party_Members`'s three records - only when `Field_MemberCount` is
   above three and the spawner set those bits).
 - E1E (§10 L1, L3): `0x939A1C` at 0xFF ("none", stage 1's step `0x5289C0`)
   indexes `Sprite_Objects` in stage 4's steps, reading and writing
@@ -5301,15 +5301,15 @@ bound (the original reads, or writes, what follows):
 - E2G (§7): kind 0x54's `+0xB` into the thirty `Sprite_Objects` (area 8 stores
   the active member's index, in range only while that member is a field
   object of the pool); kind 0x5B's `+0xB` into area 75's two slots.
-- E3A (§6): kind 0x61's `+7` past `ObjTrio`'s three; the frame byte past the
+- E3A (§6): kind 0x61's `+7` past `Party_Members`'s three; the frame byte past the
   two frames; a mote's `+1` past `EffectKind68_MoteStates`' three.
 - E3B (§7 item 4): `EffectKind63_End` `0x482650` and `_RefreshSprites`
-  `0x4826B0` walk `ObjTrio` by `Field_MemberCount` (writes past three; the
+  `0x4826B0` walk `Party_Members` by `Field_MemberCount` (writes past three; the
   count is at most three in play).
 - E3C (§7): kind 0x6D's block `0x92C780 + 0x500 * +6` (no spawner found to say
   how many blocks there are; the next pool, `0x92D1DC`, starts inside the
   third), its shape `+4` into eight rows, kind 0x6F's colour `+6` into one row,
-  `Party_MemberAt`'s answer into `ObjTrio`.
+  `Party_MemberAt`'s answer into `Party_Members`.
 - E3D (§7): kind 0x7D's `+6`, which area 170's case 40 stores as the message
   word's low byte less 0xB: `EffectKind7D_Input` `0x486690` writes the turn to
   `0x675DC8 + +6` (a byte below 0xB or above 0xD writes past the three dials)
@@ -5321,7 +5321,7 @@ bound (the original reads, or writes, what follows):
   `0x7E01C0`.
 - E4B (§6, §7): its indexes, all kept in range by the band's own code.
 - E4D (§7): kind 0x96's index (kept 0..7 by its own wrap); `Field_MemberCount`
-  into `ObjTrio`.
+  into `Party_Members`.
 - E5A (§7): `+0x36` into sub-kind 5's rows (5), sub-kind 6's flags, rectangles
   and part runs (3), `+0x3A` into the levels (4), `+0xB` into sub-kind 7's
   doors (3), `+9` into `_Topple`'s (0x29) and `_Crash`'s (0xE) tables, `+2`
@@ -5875,7 +5875,7 @@ not say).
 **Established:**
 
 - E2G: kind 0x15's `EffectKind15_WaitPose4` `0x47E370` and `_WaitPose8`
-  `0x47E5B0` point `Field_State` and `Sprite_Current` at `ObjTrio` record 1
+  `0x47E5B0` point `Field_State` and `Sprite_Current` at `Party_Members` record 1
   before testing its animation and return without putting `Sprite_Current`
   back while the animation has not run through; `Field_State` is left on the
   member on every path of the kind.
@@ -6737,7 +6737,7 @@ sections). Kept in each; none is known to show.
 - `EffectKind24_Shrink` `0x46F8B0` stores 0 to `+0x12` (already 0) when `+0x14`
   goes below 0 and leaves `+0x14` negative (no effect: the next state
   releases; control 38); the rays are drawn from the
-  leader (`0x46FAE0` reads `ObjTrio`), not from the kind-0x23 record that
+  leader (`0x46FAE0` reads `Party_Members`), not from the kind-0x23 record that
   spawned them - "the owner's to say"; `EffectKind26_DrawBand` `0x46FFB0`'s
   outer shade wraps past t = 0x500, which its one caller never passes (E1D).
 - `ExtraSlots_PickItem` `0x52A8F0`'s two slots are not symmetric: the kind-0xB
@@ -10913,7 +10913,7 @@ evening** on the 64-bit build in `game\`: the Capcom movie shows.
 on the US PlayStation. Not played on the PC.
 
 **Established (2026-11-08, read):** `Field_PartySetUp` `0x533110` (US
-`func_801BFF9C`, matching), leader-alone branch: `ObjTrio[0].char_index = 0`,
+`func_801BFF9C`, matching), leader-alone branch: `Party_Members[0].char_index = 0`,
 member count 1, rows 1 and 2 untouched. `HealAll` in `src/game/rest_2d.cpp` (US
 `func_801E7A60`, `func_801E7B48`, matching) walks those indexes for
 `Party_Count(0)` members. The branch also runs on input flag 8, areas 0xBD and

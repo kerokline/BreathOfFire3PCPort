@@ -330,7 +330,7 @@ extern "C" std::uint32_t __cdecl BossSample3_Hook(std::uint32_t word) {
 extern "C" void __cdecl Boss34_Setup(void) {
     const unsigned char id = Character_IndexById[4];
     for (unsigned m = 0; m <= 2; ++m)
-        if (At(::bof3::Img(ObjTrio_addr) + 0x148 + m * boss_sh::at::kPartyStride)[0] == id) BossSh_Picked = static_cast<unsigned char>(m);
+        if (At(::bof3::Img(Party_Members_addr) + 0x148 + m * boss_sh::at::kPartyStride)[0] == id) BossSh_Picked = static_cast<unsigned char>(m);
     StoreHooksBossSh(::bof3::Code(bof3::addr::Boss34_End), ::bof3::Code(bof3::addr::Boss34_Exit), ::bof3::Code(bof3::addr::Boss34_Event));
 }
 
@@ -354,7 +354,7 @@ extern "C" unsigned char __cdecl Boss34_Event(unsigned code) {
         if (Long(At(::bof3::Img(at::kFlags.v))) & 0x8000) return 0;
         if (BossSe_Script & 1) return 0;
         const U picked = static_cast<U>(Long(At(::bof3::Img(BossSh_Picked_addr))));
-        if (At(::bof3::Img(ObjTrio_addr) + 0x91 + (picked & 0xFF) * boss_sh::at::kPartyStride)[0] & 0x20) return 0;
+        if (At(::bof3::Img(Party_Members_addr) + 0x91 + (picked & 0xFF) * boss_sh::at::kPartyStride)[0] & 0x20) return 0;
         BossSe_Script = static_cast<unsigned char>(BossSe_Script | 1);
         BH_AT(void (__cdecl*)(unsigned), at::kOrderFront.v)(picked);
         return 0;
@@ -393,7 +393,7 @@ extern "C" void __cdecl Boss34_End(void) {
         return;
     }
     for (unsigned m = 0; m < 3; ++m) {
-        unsigned char* const p = At(::bof3::Img(ObjTrio_addr) + m * boss_sh::at::kPartyStride);
+        unsigned char* const p = At(::bof3::Img(Party_Members_addr) + m * boss_sh::at::kPartyStride);
         auto* const member_rec = rv::As<records::PartyMember>(p);
         if ((member_rec->flags & 1) == 0) continue;
         BH_CALL(Battle_RemoveFromTurnOrder)(member_rec->actor);

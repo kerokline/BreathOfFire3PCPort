@@ -70,7 +70,7 @@ resumes at the next step; the last state zeroes `0x904AA2` and advances
 
 ## 2. The chain's steps
 
-The actor objects: actors 0..2 the party, `ObjTrio` `0x802D40` stride 0x14C
+The actor objects: actors 0..2 the party, `Party_Members` `0x802D40` stride 0x14C
 (the persistent character record copied at +0x80, so its offsets + 0x80);
 actors 3..10 the enemies, `0x93B960` stride 0x128 indexed by the actor less 3
 (`EnemyWorkingRecords` `0x93B9E0` is its +0x80). Field names are in

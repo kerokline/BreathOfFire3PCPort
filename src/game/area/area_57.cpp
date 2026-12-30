@@ -56,10 +56,10 @@ unsigned char FlagsGather(unsigned flag) {
 // 0xFF to Sprite_Current[0xB], read again after the call. The list byte
 // indexes the table unchecked, as the original's.
 void SpawnAtLeader(unsigned char kind, std::uint32_t kinds) {
-    const auto z = static_cast<short>(Word(Mem(::bof3::Img(ObjTrio_addr) + 0x30)));
-    const auto x = static_cast<short>(Word(Mem(::bof3::Img(ObjTrio_addr) + 0x2E)));
+    const auto z = static_cast<short>(Word(Mem(::bof3::Img(Party_Members_addr) + 0x30)));
+    const auto x = static_cast<short>(Word(Mem(::bof3::Img(Party_Members_addr) + 0x2E)));
     const unsigned char list = B(::bof3::Img(Cond_Flags_addr) + 0xd2);
-    Sprite_Current = rv::Bytes(ObjTrio);
+    Sprite_Current = rv::Bytes(Party_Members);
     const unsigned char effect = B(kinds + list);
     const unsigned char slot = AH_CALL(Effect_Spawn)(kind, 0, static_cast<signed char>(effect), x, z);
     if (slot != 0xFF) Sprite_Current[0xB] = slot;

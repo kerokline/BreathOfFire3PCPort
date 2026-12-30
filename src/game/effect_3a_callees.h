@@ -53,10 +53,10 @@ constexpr std::uint32_t kCellsSize = 8;            // 0x676260..0x676267
 constexpr unsigned kFrameCount = 2;
 
 // --- the leader and the cells the states read ------------------------------------
-constexpr std::uint32_t kObjTrioStride = 0x14C;    // ObjTrio's three records
+constexpr std::uint32_t kObjTrioStride = 0x14C;    // Party_Members's three records
 constexpr unsigned kObjTrioCount = 3;
-constexpr std::uint32_t kMemberFlag = 0x148;       // ObjTrio record +0x148 (PartyMember::char_index)
-constexpr ::bof3::image::Va kLeaderPoint{0x802D74};   // ObjTrio + 0x34: the leader's x, z, height (three dwords)
+constexpr std::uint32_t kMemberFlag = 0x148;       // Party_Members record +0x148 (PartyMember::char_index)
+constexpr ::bof3::image::Va kLeaderPoint{0x802D74};   // Party_Members + 0x34: the leader's x, z, height (three dwords)
 constexpr ::bof3::image::Va kMessageWord{0x7DEE48};   // u16: the message on screen (effect_2g_callees.h kMessageWord)
 // kStep: now MoveScript_PartyRecords[0x65] (symbols.toml). u8: the chapter's step (scenario_harness at::kStep)
 constexpr ::bof3::image::Va kCounter{0x903848};       // u8: the chapter's count (scenario_harness at::kCounter)

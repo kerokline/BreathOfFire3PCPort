@@ -217,7 +217,7 @@ word is read), `Effect_Release` clearing bytes 0..4, the draw primitives,
 **Regions** beyond effect mode's: area 48's count `0x92BEE7` (1) and the tail
 state byte `0x9039F4` (4). Everything else read is standard: the effect
 records, `Cond_Flags` (the story flags `0x904030`, row 9 `0x903FD8`), the
-leader `ObjTrio`, `Camera_Angles`, `Draw_PassFlags`, `Field_Request`,
+leader `Party_Members`, `Camera_Angles`, `Draw_PassFlags`, `Field_Request`,
 `Cond_ByteFD`, `Cond_ByteFE`, `Frame_Counter`, `Prim_VertexScratch`,
 `MapView_ScreenXY`, the area block and `AreaMap_Bytes`.
 

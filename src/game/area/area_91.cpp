@@ -160,7 +160,7 @@ extern "C" void __cdecl Area91_State0CheckItem57(void) {
 // Sound_PlayEffect(0x200), then Sprite_Current (read again for each) +0xA = 0,
 // +0xB = 0, +4 + 1.
 extern "C" void __cdecl Area91_State1Arm(void) {
-    if (B(::bof3::Img(ObjTrio_addr) + 0x137) != 0) return;
+    if (B(::bof3::Img(Party_Members_addr) + 0x137) != 0) return;
     AH_CALL(Sound_PlayEffect)(0x200);
     Sprite_Current[0xA] = 0;
     Sprite_Current[0xB] = 0;

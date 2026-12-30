@@ -142,10 +142,10 @@ void LoadMusic(unsigned track) {
     while (SH_CALL(File_LoadDone)() == 0) SH_CALL(Task_Sleep)(1);
 }
 
-// An event battle at the leader: 0x532ED0(ObjTrio +0x34, +0x38, kind), then
+// An event battle at the leader: 0x532ED0(Party_Members +0x34, +0x38, kind), then
 // Field_StartEventBattle(kind) (group SE's).
 void Battle(unsigned kind) {
-    auto* const member0 = ObjTrio;
+    auto* const member0 = Party_Members;
     SH_AT(PlaceFn, scena_sc5::at::kPartyPlace.v)(member0->x, member0->z, kind);
     SH_CALL(Field_StartEventBattle)(kind);
 }
@@ -1727,14 +1727,14 @@ SC5_EXPORT void __cdecl Scena05_PartyCounter(void) {
         if (B(::bof3::Img(scena_sc5::at::kParty) + i) == 6) SetCounter(1, 2);
 }
 
-// original 0x54A1E0: Sprite_Current = ObjTrio record 0; Effect_FindFree into
+// original 0x54A1E0: Sprite_Current = Party_Members record 0; Effect_FindFree into
 // Sprite_Current +0xB (the pointer re-read after the call); a slot taken gets
 // +0 = 1, +5 = 6, +6 = kind + 0x70, the dword +0xC = 0, the dword +0x10 =
 // Scena05_MemberBytes[the first member 0x904062] (s8, unchecked: the byte
 // table is 8 long and the member a byte), the words +0x2E / +0x30 from the
 // sprite's. Each store re-reads the slot from the sprite, as the original.
 SC5_EXPORT void __cdecl Scena05_SpawnMember(unsigned char kind) {
-    D(::bof3::Img(scena_sc5::at::kSpriteCurrent)) = ::bof3::Img(ObjTrio_addr);
+    D(::bof3::Img(scena_sc5::at::kSpriteCurrent)) = ::bof3::Img(Party_Members_addr);
     const unsigned char slot = SH_CALL(Effect_FindFree)();
     unsigned char* const sprite = Sprite_Current;
     sprite[0xB] = slot;

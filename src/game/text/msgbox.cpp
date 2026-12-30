@@ -404,7 +404,7 @@ const unsigned char* WalkText(const unsigned char* at, int y, int count, int& dr
                 begin_insert(at);
                 flags = static_cast<unsigned char>(flags | 1u);
                 resume = at;
-                const unsigned member = B(kNameMap + ObjTrio[0].char_id);
+                const unsigned member = B(kNameMap + Party_Members[0].char_id);
                 sub_count = 9;
                 at = At(kCharRecords + 164u * member);
                 note_insert();

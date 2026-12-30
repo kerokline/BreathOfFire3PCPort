@@ -54,7 +54,7 @@ namespace {
 
 unsigned char& BBattlePhases(std::uint32_t address) { return *battle_phases::At(address); }
 
-unsigned char* MemberBattlePhases(unsigned index) { return battle_phases::At(::bof3::Img(ObjTrio_addr) + index * battle_phases::at::kMemberSize); }
+unsigned char* MemberBattlePhases(unsigned index) { return battle_phases::At(::bof3::Img(Party_Members_addr) + index * battle_phases::at::kMemberSize); }
 
 unsigned char* EnemyObject(unsigned index) { return battle_phases::At(::bof3::Img(Battle_Enemies_addr) + index * battle_phases::at::kEnemySize); }
 

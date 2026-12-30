@@ -65,8 +65,8 @@ A census of every area with a backdrop entry against every effect that draws a s
 
 | Object | Key | Depth (`+0x60`) | Capcom's layer | DIV-0071 before this fix |
 |---|---|--:|--:|---|
-| Ryu, `ObjTrio[0]` | `0x1B9D` | 1,124 | 27 | kept in 27 ("a sprite or a table item of the layer before": Teepo) |
-| Teepo, `ObjTrio[2]` | `0x1B9E` | 1,133 | 27 | **drawn in layer 30** ("stopped by nothing") |
+| Ryu, `Party_Members[0]` | `0x1B9D` | 1,124 | 27 | kept in 27 ("a sprite or a table item of the layer before": Teepo) |
+| Teepo, `Party_Members[2]` | `0x1B9E` | 1,133 | 27 | **drawn in layer 30** ("stopped by nothing") |
 
 In Capcom's order the two are one run of layer 27, and a run is drawn in descending order of the s16 at
 `+0x60` (`Sprite_DrawPass`): Teepo first, Ryu over him. DIV-0071 moved Teepo three layers later and left

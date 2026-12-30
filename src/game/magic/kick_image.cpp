@@ -167,7 +167,7 @@ void GroundPoint(const unsigned char* s, short height, short* v) {
 // The acting actor's record as the originals index it (a party member at
 // 0..2, else the enemy by index - 3, unchecked).
 unsigned char* ActorRecord(unsigned char a) {
-    if (a < 3) return Mem(::bof3::Img(ObjTrio_addr) + a * at::kPartyStride);
+    if (a < 3) return Mem(::bof3::Img(Party_Members_addr) + a * at::kPartyStride);
     return Mem(::bof3::Img(Battle_Enemies_addr) + (a - 3u) * at::kEnemyStride);
 }
 

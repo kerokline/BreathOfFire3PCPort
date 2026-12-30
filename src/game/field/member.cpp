@@ -54,10 +54,10 @@ constexpr std::uint32_t kMemberBytes = 0x14C, kActorBytes = 0xA4;
 std::uint32_t Address(const volatile void* p) { return Low32(p); }
 
 // Member i by address, i unchecked (the original indexes past the three).
-unsigned char* Member(unsigned i) { return move_script::At(Address(rv::Bytes(ObjTrio)) + i * kMemberBytes); }
+unsigned char* Member(unsigned i) { return move_script::At(Address(rv::Bytes(Party_Members)) + i * kMemberBytes); }
 
 // The member records' views (game/record_views.h): Sprite_Current
-// and Field_State are ObjTrio records here.
+// and Field_State are Party_Members records here.
 unsigned char& Cell(unsigned i) { return move_script::At(::bof3::Img(member_sprites::at::kCells.v))[i & 0xFF]; }
 
 std::uint32_t U(const unsigned char* at) { return static_cast<std::uint32_t>(move_script::Long(at)); }
@@ -100,8 +100,8 @@ unsigned char* Sc() { return Sprite_Current; }
 
 unsigned char* Fs() { return Field_State; }
 
-// ObjTrio's record i (stride 0x14C), the index unchecked as the original's.
-const unsigned char* MemberRest1a(unsigned i) { return rv::Bytes(ObjTrio) + i * rest_1a::at::kMemberStride; }
+// Party_Members's record i (stride 0x14C), the index unchecked as the original's.
+const unsigned char* MemberRest1a(unsigned i) { return rv::Bytes(Party_Members) + i * rest_1a::at::kMemberStride; }
 
 // `cdq; xor eax, edx; sub eax, edx`: the absolute value with the original's
 // wrap (the most negative stays negative).
@@ -290,7 +290,7 @@ extern "C" void __cdecl Member_Follow(void) {
     if (flags & 0xC00) return;
     if (member_sprites::g.test_535120(1)) return;
     if (member_sprites::g.test_535240(1)) return;
-    if (ObjTrio[0].state == 0xA) {
+    if (Party_Members[0].state == 0xA) {
         member_sprites::g.ensure_animation(rv::Current<records::PartyMember>()->direction);
         rv::Current<records::PartyMember>()->state = 7;
         rv::Current<records::PartyMember>()->step = 0;
@@ -396,7 +396,7 @@ extern "C" void __cdecl Member_WalkEnd(void) {
 // As the original has it: the member indices (+5 ^ 3, +6) are unchecked; the
 // distances are the `cdq` absolute values, INT_MIN staying negative, compared
 // signed; the leader's next position is read twice, before and after the
-// calls; Field_State is the leader's (ObjTrio) for the two calls of the free
+// calls; Field_State is the leader's (Party_Members) for the two calls of the free
 // test and put back after, whatever they did to it.
 extern "C" unsigned char __cdecl Member_FollowStep(void) {
     records::PartyMember* c = rv::Current<records::PartyMember>();
@@ -703,7 +703,7 @@ extern "C" void __cdecl Member_ResumeUnlessHeld800(void) {
 }
 
 // original 0x51BAA0 (0x125 bytes), state 6, the member's idle action: it
-// stops (Field_State +0x137 = 0) when the leader (ObjTrio +0x89) is of kind 3
+// stops (Field_State +0x137 = 0) when the leader (Party_Members +0x89) is of kind 3
 // or 6 in its state 0xA step 1, when Field_Request is set, when the member is
 // more than a reach from the point the member it follows (+6) will be at -
 // that record's +0x34 / +0x38 plus its +0xC / +0x10 times its +9; the reach
@@ -713,11 +713,11 @@ extern "C" void __cdecl Member_ResumeUnlessHeld800(void) {
 // 19 entries, unchecked). Then, once Field_State +0x137 is 0: the pose +8, +9
 // = 0, the member +5 cleared (Member_ClearState), +1 = 1, +0xB = 0 and
 // Member_Follow (a tail jump). FE1's Field_IdleActionState 0x52F4F0 is the
-// leader's. As the original has it: +6 indexes ObjTrio unchecked.
+// leader's. As the original has it: +6 indexes Party_Members unchecked.
 extern "C" void __cdecl Member_IdleActionState(void) {
     unsigned char stop = 0;
-    const unsigned char kind = ObjTrio[0].char_id;
-    if ((kind == 3 || kind == 6) && ObjTrio[0].state == 0xA && ObjTrio[0].step == 1) stop = 1;
+    const unsigned char kind = Party_Members[0].char_id;
+    if ((kind == 3 || kind == 6) && Party_Members[0].state == 0xA && Party_Members[0].step == 1) stop = 1;
     if (Field_Request != 0) stop = 1;
     const unsigned char* const s = Sc();
     const unsigned char* const r = MemberRest1a(s[6]);
@@ -742,7 +742,7 @@ extern "C" void __cdecl Member_IdleActionState(void) {
 }
 
 // original 0x51BBD0, state 7, by its sub-state +2:
-//   0 - once the leader's (ObjTrio's) +0x137 is not 8: +1 = 1, +2 = 0;
+//   0 - once the leader's (Party_Members's) +0x137 is not 8: +1 = 1, +2 = 0;
 //   1 - an effect object from Effect_FindFree into +0xB; if there is none,
 //       +2 = 0; else the object gets +0 = 1, kind +5 = 6, +6 = 1, +0xC = 0,
 //       +0x10 = MoveScript_EffectArg[Field_State +0x89] (as a byte), +0x2E /
@@ -756,7 +756,7 @@ FH_EXPORT void __cdecl Member_EffectState(void) {
     records::PartyMember* const s = rv::Current<records::PartyMember>();
     switch (s->step) {
     case 0:
-        if (rv::Bytes(ObjTrio)[0x137] != 8) {
+        if (rv::Bytes(Party_Members)[0x137] != 8) {
             s->state = 1;
             rv::Current<records::PartyMember>()->step = 0;
         }
@@ -796,7 +796,7 @@ FH_EXPORT void __cdecl Member_EffectState(void) {
 extern "C" void __cdecl Member_JumpState(void) { CodeAt(::bof3::Img(Member_JumpSteps_addr), Member_JumpSteps_count, Sc()[2], "Member_JumpState (0x51BCF0)")(); }
 
 // original 0x51BD10 (0x8D bytes), jump step 2: the member against the one it
-// follows (ObjTrio record +6, unchecked) - when that one's +0x137 is 3: more
+// follows (Party_Members record +6, unchecked) - when that one's +0x137 is 3: more
 // than 0x80 apart in height (+0x3E, s16; |d| of the sign-extended words),
 // above it Leader_Sink, below or level Leader_Rise; within 0x80 nothing. Any
 // other +0x137: at or below its height Leader_Rise, above it Leader_TurnBack.
@@ -828,7 +828,7 @@ extern "C" void __cdecl Member_JumpAir(void) {
 // As the original has it: the other member is +5 ^ 3, unchecked; the actor
 // record is indexed by Field_State +0x148 directly.
 extern "C" unsigned char __cdecl Member_Idle(void) {
-    if (rv::Bytes(ObjTrio)[0x137] == 8) return 0;
+    if (rv::Bytes(Party_Members)[0x137] == 8) return 0;
     if (Field_Request != 0) return 0;
     records::PartyMember* const state = rv::As<records::PartyMember>(Field_State);
     if (Field_ActorStates[state->char_index * kActorBytes] & 0x20) return 0;
@@ -836,7 +836,7 @@ extern "C" unsigned char __cdecl Member_Idle(void) {
     unsigned char* const s = Field_State;
     if (s[0x136] <= 0xF0) return 0;
     s[0x136] = 0;
-    if (rv::Bytes(ObjTrio)[0x137] == 9) return 0;
+    if (rv::Bytes(Party_Members)[0x137] == 9) return 0;
     if (Member((rv::Current<records::PartyMember>()->actor & 0xFFu) ^ 3u)[0x137] == 9) return 0;
     const unsigned pick = (static_cast<unsigned>(member_sprites::g.rand()) & 1u) + 1u;
     if (rv::Current<records::PartyMember>()->actor != pick) return 0;

@@ -23,9 +23,9 @@ namespace at {
 
 using U = std::uint32_t;
 
-// --- the party and the enemies (ObjTrio stride 0x14C; the enemies' objects
+// --- the party and the enemies (Party_Members stride 0x14C; the enemies' objects
 // 0x93B960 + (actor - 3) * 0x128, as every original indexes them) ----------
-// kParty: now ObjTrio (symbols.toml).
+// kParty: now Party_Members (symbols.toml).
 constexpr U kPartyStride = 0x14C;
 // kEnemies: now Battle_Enemies (symbols.toml).
 constexpr U kEnemyStride = 0x128;

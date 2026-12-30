@@ -371,7 +371,7 @@ unsigned char Scene2Body() {
 
 // The leader's +8 into the byte 0x903850; true unless it is 4, 5 or 6.
 bool LeaderFree() {
-    const unsigned char k = ObjTrio[0].direction;
+    const unsigned char k = Party_Members[0].direction;
     scena_sc3::at::kSlot.b_00 = k;
     return k != 6 && k != 5 && k != 4;
 }
@@ -411,7 +411,7 @@ extern "C" void __cdecl Scena04_EnterArea(void) {
                 PassFlags(0x1F);
             } else {
                 if (c == 1) SH_CALL(Kind2_Place)(1);
-                SH_CALL(ObjTrio_SetBit40)();
+                SH_CALL(Party_Members_SetBit40)();
             }
         }
     }
@@ -423,7 +423,7 @@ extern "C" void __cdecl Scena04_EnterArea(void) {
             SH_CALL(Party_DropIn)(0);
         }
         if (Flag(3) && !Flag(4)) {
-            SH_CALL(ObjTrio_SetBit40)();
+            SH_CALL(Party_Members_SetBit40)();
             PassFlags(0x1F);
         }
     }

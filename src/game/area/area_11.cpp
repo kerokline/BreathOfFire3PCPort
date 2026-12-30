@@ -44,12 +44,12 @@ extern "C" void __cdecl Area11_StepCameraDistance(void) {
 // id indexes the eight-byte table unchecked, as the original's.
 extern "C" void __cdecl Area11_SpawnEffect(void) {
     const unsigned member = Mem(::bof3::Img(Cond_Flags_addr) + 0xd4)[0];
-    const unsigned char* const leader = Mem(::bof3::Img(ObjTrio_addr));
+    const unsigned char* const leader = Mem(::bof3::Img(Party_Members_addr));
     const auto* const tLeader = rv::AsConst<records::PartyMember>(leader);
     const auto z = static_cast<short>(static_cast<std::uint16_t>(tLeader->screen_y));
     const auto x = static_cast<short>(static_cast<std::uint16_t>(tLeader->screen_x));
     const unsigned char kind = Area11_EffectKinds[member];
-    Sprite_Current = Mem(::bof3::Img(ObjTrio_addr));
+    Sprite_Current = Mem(::bof3::Img(Party_Members_addr));
     const unsigned char slot = AH_CALL(Effect_Spawn)(1, 0, static_cast<signed char>(kind), x, z);
     if (slot != 0xFF) Sprite_Current[0xB] = slot;
 }

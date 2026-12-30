@@ -78,14 +78,14 @@ unsigned short MasterMessageRest2d(unsigned k) {
     return static_cast<unsigned short>(Word(move_script::At(::bof3::Img(rest_2d::at::kMasterMessages.v) + 2u * AreaW0c_TailSub)) + k);
 }
 
-// Field_Members' byte of the party slot `slot` (ObjTrio + 0x148, 0x14C apart).
+// Field_Members' byte of the party slot `slot` (Party_Members + 0x148, 0x14C apart).
 //
 // DIVERGENCE DIV-0228 (amended 2026-11-22): while the solo champion fights alone the members are
 // the champion alone (solo_screens.h): the champion's record here, and a
 // count of 1 below.
 unsigned char MemberAt(unsigned slot) {
     return static_cast<unsigned char>(
-        solo::SoloScreens_Record(slot, (rv::Bytes(ObjTrio) + 0x148)[slot * rest_2d::at::kObjStride], "the master's member"));
+        solo::SoloScreens_Record(slot, (rv::Bytes(Party_Members) + 0x148)[slot * rest_2d::at::kObjStride], "the master's member"));
 }
 
 // Field_MemberCount; DIV-0228: 1 while the solo champion fights alone.

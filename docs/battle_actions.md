@@ -100,7 +100,7 @@ checked internal, 2026-09-25). PSX twins are the catalogue's pairs
 The globals, as the code uses them (the names are ours, from the reads):
 
 - **The two blocks.** `0x904B34` and `0x904B44`, 16 bytes each, the same
-  layout: +0 the actor (0..2 a member of ObjTrio `0x802D40` stride 0x14C,
+  layout: +0 the actor (0..2 a member of Party_Members `0x802D40` stride 0x14C,
   3..10 an enemy at `0x93B960` + 0x128 (a - 3); the target byte may be a
   side, 0x40 / 0x80 / 0xC0), +1 the command kind (the acting block's), +2 /
   +4 / +6 screen words, +8 the object, +0xC its action record (a member's
@@ -218,8 +218,8 @@ Numbered D61 in [`known-defects.md`](known-defects.md).
 
 **Latent: the "turned away" store writes a member's object by the formula
 for any actor** (known-defects.md D62). `AbilityCheck` and `ItemCheck` store +1 = 2 and +2 = 0 at
-ObjTrio + 0x14C * actor without testing for a member, so an enemy actor
-would write inside whatever follows ObjTrio (`0x803124`..). Whether an enemy
+Party_Members + 0x14C * actor without testing for a member, so an enemy actor
+would write inside whatever follows Party_Members (`0x803124`..). Whether an enemy
 reaches kinds 4 and 5 was not settled: `0x435AB0` stores a two-bit kind
 first (`and al, 3` into `0x904B35`), the rest of it was not read. Kept.
 
@@ -257,7 +257,7 @@ table first. All is put back afterwards.
 
 **Each round** starts from random bytes over (about 38 KB):
 
-- ObjTrio and on to `0x803B90` (the member formula of section 3 for actors
+- Party_Members and on to `0x803B90` (the member formula of section 3 for actors
   to 10, and `0x8031F3`);
 - the battle globals `0x904AA0..0x904C00`, `Text_Records[0..1]`, the name
   buffer `0x904EA0`;

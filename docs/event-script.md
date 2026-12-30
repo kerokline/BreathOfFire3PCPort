@@ -296,7 +296,7 @@ count and never by a hang:
 | 42 | `EventCond_Flag`: the bank's whole word as the row | 13,203 |
 | 43 | `EventCond_ByteFA`: the comparison signed | 4,955 |
 | 44 | `ScriptFlags_Set40`: bit 0 of `Field_ScriptFlags`, not bit 8 | 15,099 |
-| 45 | `ObjTrio_SetBit40`: the third object at `+0x290` | 14,977 |
+| 45 | `Party_Members_SetBit40`: the third object at `+0x290` | 14,977 |
 
 Control 39 is a change that changes nothing: four stores to four distinct
 bytes with no read between them, so no input can tell the orders apart (the
@@ -327,7 +327,7 @@ The cycle enters an area twelve times, so the interpreter runs twelve scripts
 `EventOp_1x` 9, `EventOp_2x` 36, `EventOp_Bx` 21, `EventOp_Cx` 9,
 `PartyRecord_Clear` 21, `Sprite_InitFromEntry` 21, `Flags_Set` 9,
 `Flags_Clear` 12, `Flags_Test` 20, `EventCond_ByteFA` 24, `EventCond_Flag` 6,
-`EventCond_ByteFD` 9, `ScriptFlags_Set40` 6, `ObjTrio_SetBit40` 15.
+`EventCond_ByteFD` 9, `ScriptFlags_Set40` 6, `Party_Members_SetBit40` 15.
 
 **Not reached, and only the fuzz has run it:**
 
@@ -355,6 +355,6 @@ callees typed and left Capcom's, and four data names -
 `EventScript_Conditions` `0x663B30` (17 entries; `MoveScript_CounterOps`
 follows it at `0x663B74`) and `Sprite_DirectionAngles` `0x65F644`. Five
 entries that already existed - `EventScript_Run`, `Flags_Set`, `Flags_Test`,
-`ScriptFlags_Set40`, `ObjTrio_SetBit40` - gained `impl` and the evidence a
+`ScriptFlags_Set40`, `Party_Members_SetBit40` - gained `impl` and the evidence a
 whole reading warrants; their names and signatures are unchanged, since
 groups A and B call them.

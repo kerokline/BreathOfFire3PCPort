@@ -79,7 +79,7 @@ constexpr unsigned kStatusIconCount = 16;
 // kRestoreFilesB: now Rest3a_RestoreFilesB (symbols.toml). .data: the same for any other +8
 constexpr unsigned kPartySetCount = 20;
 // kPalettes: now Gfx_ClutStripSource[0xf00] (symbols.toml). the members' palettes, 0x40 bytes each
-constexpr ::bof3::image::Va kMembers{0x802D40};      // ObjTrio
+constexpr ::bof3::image::Va kMembers{0x802D40};      // Party_Members
 constexpr U kMemberSize = 0x14C;
 constexpr ::bof3::image::Va kEnemies{0x93B960};      // the eight enemy objects
 constexpr U kEnemySize = 0x128;

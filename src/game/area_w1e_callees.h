@@ -21,13 +21,13 @@ constexpr ::bof3::image::Va kMessage{0x7DEE48};          // u16: the message a c
 // kTailKind: now AreaW0a_TailKind (symbols.toml). Field_ModeTailKinds' index (s8)
 // kTailState: now AreaW0c_TailState (symbols.toml). s8: the armed tail kind's state
 // kTailArg: now AreaW0c_TailSub (symbols.toml). the tail's argument byte
-// kLeader: now ObjTrio (symbols.toml). ObjTrio + 0, the leader's record
-constexpr ::bof3::image::Va kMember1{0x802E8C};          // ObjTrio + 0x14C
-constexpr ::bof3::image::Va kMember2{0x802FD8};          // ObjTrio + 0x298
+// kLeader: now Party_Members (symbols.toml). Party_Members + 0, the leader's record
+constexpr ::bof3::image::Va kMember1{0x802E8C};          // Party_Members + 0x14C
+constexpr ::bof3::image::Va kMember2{0x802FD8};          // Party_Members + 0x298
 constexpr U kPartyStride = 0x14C;
-// kLeaderX: now ObjTrio[0].x (symbols.toml). the leader's +0x34 / +0x38, 16.16
-// kLeaderZ: now ObjTrio[0].z (symbols.toml).
-// kLeaderEffect: now ObjTrio[0].char_id (symbols.toml). the leader's +0x89: Character_IndexById's index
+// kLeaderX: now Party_Members[0].x (symbols.toml). the leader's +0x34 / +0x38, 16.16
+// kLeaderZ: now Party_Members[0].z (symbols.toml).
+// kLeaderEffect: now Party_Members[0].char_id (symbols.toml). the leader's +0x89: Character_IndexById's index
 constexpr ::bof3::image::Va kPartyList{0x904062};        // three bytes: the members' character ids, in order
 constexpr ::bof3::image::Va kScratch48{0x903848};        // u8 scratch cells 0x903848..0x90384B (the script's)
 // kVar7: now MoveScript_Var7 (symbols.toml). MoveScript_Var7
@@ -62,11 +62,11 @@ constexpr U kA65NameSetStride = 6;
 // kA65DriftSize: now Area65_DriftUV[8] (symbols.toml).
 
 // --- area 65's world-map cells (area 16's and 45's, docs/area_w0b.md) ---------
-// kLeaderSteps: now ObjTrio[0].step_frames (symbols.toml). u8 step count
-// kLeaderDirX: now ObjTrio[0].step_x (symbols.toml). dword direction
-// kLeaderDirZ: now ObjTrio[0].step_z (symbols.toml).
-// kLeaderCellWordX: now ObjTrio[0].x_whole (symbols.toml). the high word of +0x34
-// kLeaderCellWordZ: now ObjTrio[0].z_whole (symbols.toml). the high word of +0x38
+// kLeaderSteps: now Party_Members[0].step_frames (symbols.toml). u8 step count
+// kLeaderDirX: now Party_Members[0].step_x (symbols.toml). dword direction
+// kLeaderDirZ: now Party_Members[0].step_z (symbols.toml).
+// kLeaderCellWordX: now Party_Members[0].x_whole (symbols.toml). the high word of +0x34
+// kLeaderCellWordZ: now Party_Members[0].z_whole (symbols.toml). the high word of +0x38
 // kPlace: now AreaEntry_PendingArea (symbols.toml). u16: the place the party stands on (world map)
 // kMapMode: now AreaW0b_MapMode (symbols.toml). the world map's mode byte
 constexpr ::bof3::image::Va kLeaderCellX{0x905E66};      // the high words of Field_Kind2X / Z

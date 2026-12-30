@@ -557,7 +557,7 @@ void Effect0(unsigned slot) { B(Effect_Objects_addr + (slot & 0xFF) * at::kEffec
 void Seed(unsigned k) {
     g_k = k;
     // what must stay in range every round: the members counted (chapter 14's
-    // run 7 copies a record per member into ObjTrio), the slot cells, the
+    // run 7 copies a record per member into Party_Members), the slot cells, the
     // record index, the object pointer run 6 of chapter 13 writes through
     B(Field_MemberCount_addr) = static_cast<unsigned char>(sh::Next() % 4);
     B(Scena13_Slot_addr) = static_cast<unsigned char>(sh::Next() % 0x14);
@@ -576,10 +576,10 @@ void Seed(unsigned k) {
     if (sh::Often()) B(at::kCounters + 3) = static_cast<unsigned char>(SH_PICK(0x14, 0x18, 0x31, 0x30, 0x20));
     if (sh::Half()) Effect0(B(g_chapter == 13 ? Scena13_Slot_addr : Scena14_Slot_addr));
     for (unsigned m = 0; m < 3; ++m)
-        if (sh::Often()) B(ObjTrio_addr + 0x89 + m * at::kTrioStride) = static_cast<unsigned char>(AMember());
+        if (sh::Often()) B(Party_Members_addr + 0x89 + m * at::kTrioStride) = static_cast<unsigned char>(AMember());
     for (unsigned m = 0; m < 3; ++m)
-        if (sh::Half()) B(ObjTrio_addr + m * at::kTrioStride + 0x137) = 0;
-    if (sh::Often()) B(ObjTrio_addr + 0x8) = static_cast<unsigned char>(SH_PICK(0, 6, 7, 1, 5));
+        if (sh::Half()) B(Party_Members_addr + m * at::kTrioStride + 0x137) = 0;
+    if (sh::Often()) B(Party_Members_addr + 0x8) = static_cast<unsigned char>(SH_PICK(0, 6, 7, 1, 5));
     if (sh::Often()) SetW(Area_Previous_addr, SH_PICK(0x70, 0x91, 0x71));
     if (sh::Often()) SetW(Input_Held_addr, SH_PICK(0x2000, 0x8000, 0xA000, 0));
     if (sh::Half()) B(Input_Pressed_addr) = static_cast<unsigned char>(B(Input_Pressed_addr) | 0x20);
@@ -592,7 +592,7 @@ void Seed(unsigned k) {
     switch (g_chapter * 100 + k) {
     case 1300 + k13StepHook:
         PickRect(kStep13, sizeof kStep13 / sizeof kStep13[0]);
-        if (sh::Often()) B(ObjTrio_addr + 0x89) = static_cast<unsigned char>(SH_PICK(2, 5, 6, 7, 8)); // area 0x90's drop-ins
+        if (sh::Often()) B(Party_Members_addr + 0x89) = static_cast<unsigned char>(SH_PICK(2, 5, 6, 7, 8)); // area 0x90's drop-ins
         break;
     case 1300 + k13ArriveHook: PickRect(kArrive13, sizeof kArrive13 / sizeof kArrive13[0]); break;
     case 1400 + k14StepHook: PickRect(kStep14, sizeof kStep14 / sizeof kStep14[0]); break;
@@ -668,14 +668,14 @@ void Disturb(std::uint32_t h) {
     case 2: B(Cond_ByteFD_addr) = static_cast<unsigned char>((h >> 16) % 7); break;
     case 3: B((h >> 16) & 1 ? Scena13_Slot_addr : Scena14_Slot_addr) = static_cast<unsigned char>((h >> 17) % 0x14); break;
     case 4: B(Effect_Objects_addr + ((h >> 12) % 20) * at::kEffectStride) = static_cast<unsigned char>(v & 1); break;
-    case 5: B(ObjTrio_addr + 0x89 + ((h >> 12) % 3) * at::kTrioStride) = static_cast<unsigned char>(2 + (h >> 16) % 8); break;
-    case 6: B(ObjTrio_addr + 0x8) = static_cast<unsigned char>((h >> 16) % 8); break;
+    case 5: B(Party_Members_addr + 0x89 + ((h >> 12) % 3) * at::kTrioStride) = static_cast<unsigned char>(2 + (h >> 16) % 8); break;
+    case 6: B(Party_Members_addr + 0x8) = static_cast<unsigned char>((h >> 16) % 8); break;
     case 7: B(Field_ScriptFlags_addr) = static_cast<unsigned char>(B(Field_ScriptFlags_addr) ^ (8u << ((h >> 16) & 1))); break;
     case 8: B(Field_MemberCount_addr) = static_cast<unsigned char>((h >> 16) % 4); break;
     case 9: SetW(Area_Previous_addr, (h >> 16) & 1 ? 0x70 : 0x91); break;
     case 10: SetW(at::kSlotWord_addr, (h >> 16) % 0x40); break;
     case 11: B(Field_StatusBits_addr) = static_cast<unsigned char>(B(Field_StatusBits_addr) ^ 1); break;
-    default: B(ObjTrio_addr + 0x8) = static_cast<unsigned char>((h >> 16) & 1 ? 0 : 6 + ((h >> 17) & 1)); break;
+    default: B(Party_Members_addr + 0x8) = static_cast<unsigned char>((h >> 16) & 1 ? 0 : 6 + ((h >> 17) & 1)); break;
     }
 }
 
@@ -706,13 +706,13 @@ void Settle() {
         const bool second = (n >> 8) & 1;
         SetW(Game_AreaNumber_addr, second ? 0x90 : 0x8F);
         B(Cond_ByteFD_addr) = static_cast<unsigned char>(second ? 2 : 1);
-        B(ObjTrio_addr + 0x8) = static_cast<unsigned char>((n >> 16) & 1 ? 0 : 5 + (n >> 17) % 3);
+        B(Party_Members_addr + 0x8) = static_cast<unsigned char>((n >> 16) & 1 ? 0 : 5 + (n >> 17) % 3);
         return;
     }
     if (n & 1) SetW(Game_AreaNumber_addr, AnArea(n >> 8));
     // Cond_ByteFD and the facing, read again after the flag tests
     if (n & 2) B(Cond_ByteFD_addr) = static_cast<unsigned char>((n >> 12) % 6);
-    if (n & 4) B(ObjTrio_addr + 0x8) = static_cast<unsigned char>((n >> 16) & 1 ? 0 : 5 + (n >> 17) % 3);
+    if (n & 4) B(Party_Members_addr + 0x8) = static_cast<unsigned char>((n >> 16) & 1 ? 0 : 5 + (n >> 17) % 3);
 }
 
 void RunChapter(int chapter, const sh::Clone* clones, unsigned n, const sh::DataTable* tables, unsigned n_tables,

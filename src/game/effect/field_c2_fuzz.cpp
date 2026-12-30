@@ -320,8 +320,8 @@ void Seed(unsigned k) {
     SetWord(s + 0x3E, g_ground + PickOf(0, 1, 0xFFFF, 0x100, 0x101, 0xFF, 0x80, sh::Next()));
     SetLong(s + 0x14, static_cast<std::int32_t>(PickOf(0, 1, 0xFFFFFFFFu, 0x40, sh::Next())));
     // the leader's height against the ground (EffectKind3A_Hit): 0x80 / 0x100 either side
-    SetWord(Mem(ObjTrio_addr + 0x3E), g_ground + PickOf(0, 0x80, 0x81, 0x7F, 0xFF00, 0xFEFF, 0xFF01, sh::Next()));
-    if (sh::Half()) Mem(ObjTrio_addr)[8] = static_cast<unsigned char>(sh::Next() % 8);
+    SetWord(Mem(Party_Members_addr + 0x3E), g_ground + PickOf(0, 0x80, 0x81, 0x7F, 0xFF00, 0xFEFF, 0xFF01, sh::Next()));
+    if (sh::Half()) Mem(Party_Members_addr)[8] = static_cast<unsigned char>(sh::Next() % 8);
     sh::SetRandHint(PickOf(0xC, 0xD, 0xF, 0x1C, sh::Next()));
     switch (k) {
     case kSlide:
@@ -409,7 +409,7 @@ void Disturb(U h) {
         Mem(EffectKind30_Sparks_addr)[0] = static_cast<unsigned char>(v);
         SetWord(Mem(at::kSparkSize), v >> 8);
         break;
-    case 6: Mem(ObjTrio_addr)[0x27] = static_cast<unsigned char>(v); break;
+    case 6: Mem(Party_Members_addr)[0x27] = static_cast<unsigned char>(v); break;
     case 7: Camera_Distance = static_cast<short>(v); break;
     default: break;
     }

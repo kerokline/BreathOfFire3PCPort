@@ -107,7 +107,7 @@ S32BattleE5 S16BattleE5(std::uint16_t v) { return static_cast<std::int16_t>(v); 
 
 unsigned char* Ptr(U cell) { return move_script::At(L(cell)); }
 
-unsigned char* PartyBattleE5(unsigned member) { return move_script::At(::bof3::Img(ObjTrio_addr) + member * battle_e5::at::kPartyStride); }
+unsigned char* PartyBattleE5(unsigned member) { return move_script::At(::bof3::Img(Party_Members_addr) + member * battle_e5::at::kPartyStride); }
 
 // The callees nobody owns yet, by address (battle_e5_callees.h).
 using Void0 = void (__cdecl*)();
@@ -267,7 +267,7 @@ U Addr(const void* p) { return Low32(p); }
 
 // The party's records and the enemies' objects as the originals index them:
 // unchecked (an actor past 2 reaches past the three members, as there).
-unsigned char* PartyBattleE6(unsigned member) { return move_script::At(::bof3::Img(ObjTrio_addr) + (member & 0xFFu) * battle_e6::at::kPartyStride); }
+unsigned char* PartyBattleE6(unsigned member) { return move_script::At(::bof3::Img(Party_Members_addr) + (member & 0xFFu) * battle_e6::at::kPartyStride); }
 
 unsigned char* EnemyBattleE6(unsigned index) { return move_script::At(::bof3::Img(Battle_Enemies_addr) + index * battle_e6::at::kEnemyStride); }
 
@@ -289,7 +289,7 @@ U Percent100(U value, std::int32_t percent) { return BH_AT(Percent, battle_e6::a
 void BackUpParty() {
     const unsigned n = B(::bof3::Img(battle_e6::at::kPartyCount.v));
     if (n == 0) return;
-    for (U i = 0; i < n * battle_e6::at::kPartyStride; i += 4) SetL(move_script::At(::bof3::Img(battle_e6::at::kPartyBackup.v) + i), LBattleE6(move_script::At(::bof3::Img(ObjTrio_addr) + i)));
+    for (U i = 0; i < n * battle_e6::at::kPartyStride; i += 4) SetL(move_script::At(::bof3::Img(battle_e6::at::kPartyBackup.v) + i), LBattleE6(move_script::At(::bof3::Img(Party_Members_addr) + i)));
 }
 
 // The first stat of a form (the u16 at +0xC0, +0xA0 and +0x98): `percent` of
@@ -380,7 +380,7 @@ using move_script::Word;
 namespace {
 
 // Actor records, indexed in 32 bits as the originals' lea chains do.
-unsigned char* Party(std::uint32_t i) { return At(::bof3::Img(ObjTrio_addr) + i * at::kPartyStride); }
+unsigned char* Party(std::uint32_t i) { return At(::bof3::Img(Party_Members_addr) + i * at::kPartyStride); }
 
 unsigned char* Enemy(std::uint32_t i) { return At(::bof3::Img(Battle_Enemies_addr) + i * at::kEnemyStride); }
 
@@ -470,12 +470,12 @@ using S32Rest3d = std::int32_t;
 S32Rest3d S16Rest3d(U v) { return static_cast<std::int16_t>(static_cast<std::uint16_t>(v)); }
 
 // An actor's record as the originals index it: the low byte, 0..2 a party
-// member (ObjTrio, 0x14C), else an enemy object at (actor - 3) * 0x128 - in
+// member (Party_Members, 0x14C), else an enemy object at (actor - 3) * 0x128 - in
 // 32 bits, unbounded either way (an index past the records reads or writes
 // whatever lies there, on both sides).
 bool IsMember(U actor) { return (actor & 0xFF) <= 2; }
 
-U PartyAt(U actor) { return ::bof3::Img(ObjTrio_addr) + (actor & 0xFF) * rest_3d::at::kPartyStride; }
+U PartyAt(U actor) { return ::bof3::Img(Party_Members_addr) + (actor & 0xFF) * rest_3d::at::kPartyStride; }
 
 U EnemyAt(U actor) { return ::bof3::Img(Battle_Enemies_addr) + ((actor & 0xFF) - 3u) * rest_3d::at::kEnemyStride; }
 
@@ -2376,7 +2376,7 @@ extern "C" void __cdecl Battle_RecalcStats(unsigned actor) {
     unsigned index;
     if ((actor & 0xFF) <= 2) {
         index = actor & 0xFF;
-        BH_CALL(Battle_RecalcMemberStats)(move_script::At(::bof3::Img(ObjTrio_addr) + 0x80 + index * battle_e6::at::kPartyStride), actor);
+        BH_CALL(Battle_RecalcMemberStats)(move_script::At(::bof3::Img(Party_Members_addr) + 0x80 + index * battle_e6::at::kPartyStride), actor);
     } else {
         index = (actor - 3) & 0xFF;
         unsigned char* const e = EnemyBattleE6(index);
@@ -2811,9 +2811,9 @@ extern "C" unsigned char __cdecl Battle_MemberOutAction(unsigned i) {
 }
 
 // original 0x454260 (no PSX twin paired): 1 when the member's action word
-// (ObjTrio + 0x126 of the argument's low byte, unchecked) is 0xE or 0x128.
+// (Party_Members + 0x126 of the argument's low byte, unchecked) is 0xE or 0x128.
 extern "C" unsigned char __cdecl Battle_MemberActionIs0E(unsigned member) {
-    const unsigned short w = move_script::Word(move_script::At(::bof3::Img(ObjTrio_addr) + 0x126 + rest_4a::at::kMemberStride * (member & 0xFFu)));
+    const unsigned short w = move_script::Word(move_script::At(::bof3::Img(Party_Members_addr) + 0x126 + rest_4a::at::kMemberStride * (member & 0xFFu)));
     if (w == 0xE) return 1;
     return w == 0x128 ? 1 : 0;
 }
@@ -2825,7 +2825,7 @@ extern "C" unsigned char __cdecl Battle_MemberActionIs0E(unsigned member) {
 // the target 0x904B44 the answer.
 extern "C" void __cdecl Battle_MemberAutoFixed(unsigned member) {
     const U m = member & 0xFFu;
-    auto odds = static_cast<signed char>(move_script::At(::bof3::Img(ObjTrio_addr) + 0x142 + rest_4a::at::kMemberStride * m)[0]);
+    auto odds = static_cast<signed char>(move_script::At(::bof3::Img(Party_Members_addr) + 0x142 + rest_4a::at::kMemberStride * m)[0]);
     if (odds > 5) odds = 5;
     const int r = SH_CALL(Rand)();
     const int roll = r % 20;
@@ -2836,7 +2836,7 @@ extern "C" void __cdecl Battle_MemberAutoFixed(unsigned member) {
         const int r2 = SH_CALL(Rand)();
         target = SH_CALL(Battle_DefaultTarget)((static_cast<U>(r2) & 0xFFFFFF00u) | static_cast<unsigned char>((r2 & 7) + 3));
     }
-    move_script::At(::bof3::Img(ObjTrio_addr) + 0x125 + rest_4a::at::kMemberStride * m)[0] = 1;
+    move_script::At(::bof3::Img(Party_Members_addr) + 0x125 + rest_4a::at::kMemberStride * m)[0] = 1;
     move_script::At(::bof3::Img(rest_4a::at::kAutoMode.v))[0] = 1;
     move_script::At(::bof3::Img(rest_4a::at::kTarget.v))[0] = target;
 }

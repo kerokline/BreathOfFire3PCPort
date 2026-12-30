@@ -124,13 +124,13 @@ unsigned char* Cell(I x, I z) {
 bool GateNearXZ(I x, I z, bool along_x, I across, I along) {
     if (along_x) {
         const U row = (static_cast<U>(z + 1) << 16) | 0x8000u;
-        if (Abs(static_cast<I>(static_cast<std::uint32_t>(ObjTrio[0].z) - row)) > across) return false;
-        const I d = static_cast<I>(static_cast<std::uint32_t>(ObjTrio[0].x) - (static_cast<U>(x) << 16));
+        if (Abs(static_cast<I>(static_cast<std::uint32_t>(Party_Members[0].z) - row)) > across) return false;
+        const I d = static_cast<I>(static_cast<std::uint32_t>(Party_Members[0].x) - (static_cast<U>(x) << 16));
         return Abs(d) <= along || Abs(static_cast<I>(static_cast<U>(d) - 0x10000u)) <= along;
     }
     const U column = (static_cast<U>(x + 1) << 16) | 0x8000u;
-    if (Abs(static_cast<I>(static_cast<std::uint32_t>(ObjTrio[0].x) - column)) > across) return false;
-    const I d = static_cast<I>(static_cast<std::uint32_t>(ObjTrio[0].z) - (static_cast<U>(z) << 16));
+    if (Abs(static_cast<I>(static_cast<std::uint32_t>(Party_Members[0].x) - column)) > across) return false;
+    const I d = static_cast<I>(static_cast<std::uint32_t>(Party_Members[0].z) - (static_cast<U>(z) << 16));
     return Abs(d) <= along || Abs(static_cast<I>(static_cast<U>(d) - 0x10000u)) <= along;
 }
 

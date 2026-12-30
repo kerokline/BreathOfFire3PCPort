@@ -6,7 +6,7 @@
 // scenario (2026-09-29) with the names given; every extent agrees with the
 // code (the cut's sizes are the catalog's, padding included). All 48 are
 // kSprite: the leader's state 9 runs them with Sprite_Current the leader's
-// ObjTrio record (Field_LeaderFrame), not an effect record, so the group is not
+// Party_Members record (Field_LeaderFrame), not an effect record, so the group is not
 // in effect mode - its cells are listed here (docs/effect_1e.md section 4).
 #include <cstdint>
 #include <cstring>
@@ -292,7 +292,7 @@ void SeedRecord(unsigned char* s) {
 }
 
 void Seed(unsigned k) {
-    // the leader (Field_LeaderFrame runs ObjTrio's first record); the
+    // the leader (Field_LeaderFrame runs Party_Members's first record); the
     // disturbance moves Sprite_Current among the first four sprite records
     Sprite_Current = sh::Often() ? sh::ObjectOf(0) : sh::SpriteRecord(sh::Next());
     for (unsigned i = 0; i < 3; ++i) SeedRecord(sh::ObjectOf(i));

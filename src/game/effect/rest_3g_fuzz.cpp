@@ -341,7 +341,7 @@ void Seed(unsigned k) {
         break;
     }
     case kSwitch:
-        Mem(ObjTrio_addr + 0x8)[0] = static_cast<unsigned char>(PickOf(3, 3, 3, 3, 2, sh::Next()));
+        Mem(Party_Members_addr + 0x8)[0] = static_cast<unsigned char>(PickOf(3, 3, 3, 3, 2, sh::Next()));
         break;
     case kCharCount: {
         // a string: Latin and two-byte characters, its NUL anywhere, two NULs

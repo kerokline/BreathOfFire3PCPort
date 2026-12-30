@@ -34,7 +34,7 @@ using Handler = void (__cdecl*)();
 
 std::uint32_t Address(const void* p) { return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)); }
 void SetPtr(std::uint32_t address, const void* p) { SetLong(At(address), static_cast<std::int32_t>(Address(p))); }
-unsigned char* Member(unsigned i) { return At(ObjTrio_addr + i * at::kMemberSize); }
+unsigned char* Member(unsigned i) { return At(Party_Members_addr + i * at::kMemberSize); }
 
 // kPressed: now Input_Pressed (symbols.toml). Input_Pressed
 // kConfirm: now Field_ConfirmButtons (symbols.toml). Field_ConfirmButtons, then Field_CancelButtons
@@ -318,7 +318,7 @@ const Region kRegions[] = {
     {0x904154, 0x50C},           // the inventory's ids and counts, the saved list bytes 0x904605..7
     {0x8031A0, 0x2E0},           // window records 2..21
     {0x93C2A0, 0xA0},            // the message queue and its indices
-    {ObjTrio_addr, 0x3E4},       // ObjTrio
+    {Party_Members_addr, 0x3E4},       // Party_Members
     {BattleActorCopies_Command_addr, 4},
     {BattleE4_MenuActor_addr, 4},
     {at::kRepeatLatch.v, 2},

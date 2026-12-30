@@ -128,7 +128,7 @@ the table. `scena_sc0.cpp`'s `CodeAt` is the pattern.
   `Party_Join`, `PartySet_Load` / `LoadFirst` / `LoadSecond`,
   `Char_HealHp` / `Ap`, `Inventory_Add` / `Count`, `Item_NamePtr`); the flags
   (`Flags_Test` a `kBool`, `Flags_Set`, `Flags_Clear`, `ScriptFlags_Set40` /
-  `Clear40`, `ObjTrio_SetBit40`, `ObjTrio_ClearBit40`); the engine
+  `Clear40`, `Party_Members_SetBit40`, `Party_Members_ClearBit40`); the engine
   (`Scenario_CallA`, `Scenario_CallB`, `Transition_Start`,
   `ClutStrip_FadeTo` / `Restore`, `Field_LoadingFrame`, `Port_DroppedCall`);
   sprites, event objects, effects (`Sprite_EnsureAnimation` - its whole
@@ -162,7 +162,7 @@ the table. `scena_sc0.cpp`'s `CodeAt` is the pattern.
   | `0x9039A0`, 8; `0x903A04`, 0x10 | `Field_ScriptFlags`; the pending area change |
   | `0x937F88`, 0x14 | `Sprite_Current`, `Gfx_ClutStripDirty`, `Frame_Counter`, `0x937F98` |
   | `0x7E0918`; `0x7E0940`, 0xA4 | `Draw_PassFlags`; `Sprite_Kind2` |
-  | `0x802D40`, 3 x 0x14C; `0x905D98` | `ObjTrio`, the party's field objects; `Field_State` |
+  | `0x802D40`, 3 x 0x14C; `0x905D98` | `Party_Members`, the party's field objects; `Field_State` |
   | `0x7DEE80`, 30 x 0xA4; `0x802000`, 4 x 0xA4 | `Sprite_Objects`, `Sprite_ObjectsExtra` |
   | `0x7E11E0`, 20 x 0x80 | `Effect_Objects` |
   | `0x905E60`, 0xC; `0x929F14`, 0x14; `0x92A0C0` | `Field_Kind2Z` / `X`, `MapView_Redraw`; `MapView_FocusX` / `Z`, elevation, column, row; `MapView_CornerPtr` |
@@ -171,7 +171,7 @@ the table. `scena_sc0.cpp`'s `CodeAt` is the pattern.
 
   Each round: random bytes; the group's chapter into `Cond_ByteFA` and the
   row pointer to its row; `Sprite_Current` at one of the first four
-  sprite records, `Field_State` at an `ObjTrio` record, `MapView_CornerPtr`
+  sprite records, `Field_State` at an `Party_Members` record, `MapView_CornerPtr`
   into the harness's buffer; then the group's seed; then the arguments by
   shape and the group's `args`; theirs, then ours; every region and the log
   compared. 2,000 rounds per function by default.
@@ -287,7 +287,7 @@ clone-table tool the groups use.
 | a handler's recorder | its fourth word `Sprite_Current` +1..+3 and `0x929F01` | 0 outside field mode |
 
 Three entries of `kStandard` are round-twelve functions - `Scenario_CallB`
-(FE2), `EventOp_6x` and `ObjTrio_ClearBit40` (FO). They now name their
+(FE2), `EventOp_6x` and `Party_Members_ClearBit40` (FO). They now name their
 address and take the key from the name, so they register whichever side holds
 the name: the owning group takes them without a harness edit.
 
@@ -339,7 +339,7 @@ Already standard before round twelve, and read by the field runs: the chapter
 bytes, `Cond_Flags` with the story flags and `Party_Zenny`, `Field_Request`,
 `Game_AreaNumber` / `MoveScript_FAWord`, `0x903840..` (`Camera_Distance`, the
 counters, `0x903850`), `Field_ScriptFlags`, `Sprite_Current` (194 of the 323
-read it), `Frame_Counter`, `MoveScript_F3Divisor`, `ObjTrio` (the party's
+read it), `Frame_Counter`, `MoveScript_F3Divisor`, `Party_Members` (the party's
 working records, their HP included) and `Field_State` (34), `Sprite_Objects`,
 `Effect_Objects`, `Field_Kind2X` / `Z`, the view focus, the pad.
 
@@ -757,7 +757,7 @@ arguments, register inputs, answer and calls):
 Three facts for the groups' seeds: some kinds keep **pointers in the record**
 (`0x46F530` reads dwords `+0xC..+0x1C` as pointers and their byte `+6`: seed
 them at records, or the original faults); some states **loop over a count**
-(`0x482650` writes `ObjTrio` + 0x14C * i for i below `Field_MemberCount`: seed
+(`0x482650` writes `Party_Members` + 0x14C * i for i below `Field_MemberCount`: seed
 it below 4); and **`EffectKind18_States`' count 160 is an upper bound**, so
 `band_rows.py` names cells past its end `EffectKind18_States[n]` - `0x6542AC`,
 "`[144]`", is entry 1 of kind 0x23's table `0x6542A8`.
@@ -782,7 +782,7 @@ groups:
 | `0x7DEE20` + `0x60` | 3 | round twelve's `kMessageCells`, which hold `MsgBoxState` `0x7DEE40..` |
 
 Already standard and read by the effect code: the effect records themselves
-(`0x7E11E0`, 20 x 0x80), `Sprite_Current`, `Frame_Counter`, `ObjTrio` (the
+(`0x7E11E0`, 20 x 0x80), `Sprite_Current`, `Frame_Counter`, `Party_Members` (the
 leader's record: `0x500D20` reads its point), `Field_Request` (20 groups),
 `Camera_Distance` and the counters `0x903840..`, the chapter bytes, the flag
 rows; field mode's packet cursor (`Gfx_CommitPrim`, 327 sites, is the most
@@ -892,7 +892,7 @@ Round twelve's section 7 items 1 and 6, where they touch this harness:
   `Zenny_Add`'s tally test the right way round (`FxZennyAdd` adds to
   `0x904138` when the byte is 0, as `scena_sx.cpp` does; FE1);
   `Party_Count` answering 0..3 (FS: a random count ran the callers' loops
-  past `ObjTrio`); `Menu_ListScroll` writing its out-bytes (`FxListScroll`,
+  past `Party_Members`); `Menu_ListScroll` writing its out-bytes (`FxListScroll`,
   FS's form, the writes guarded); `AreaMap_Slope` and `MapView_SlopeAt`
   setting the "sloped" byte `0x903850` (`FxSloped`, FC1, FC3; inside the
   effect-slot region already); `MoveScript_Step` answering `0xFF..0x0F` and
@@ -972,7 +972,7 @@ there, the round-nine rule - the seed keeps it inside.)
 table of `0x500930` = `EffectKind18_States[15]` (so the record's `+5` is 0x18,
 `+1` 15, `+2` 3; the table has six entries before `0x5011A0`'s at `0x65E080`).
 Unless `Cond_ByteFD` is 0 and `Cond_ByteFE` equals `+0xA`, it compares the
-leader's point (`ObjTrio +0x34` / `+0x38`) with the record's cell (`+0x36` /
+leader's point (`Party_Members +0x34` / `+0x38`) with the record's cell (`+0x36` /
 `+0x3A`, the high words; `+8` chooses the axis first) and, within two cells on
 both, sets `+2` to 4. No callee, no table:
 
@@ -988,8 +988,8 @@ void Seed(unsigned) {
     if (sh::Half()) {   // the leader within, at and past two cells of the record
         const std::int32_t dx = static_cast<std::int32_t>(sh::Next() % 5) - 2;
         const std::int32_t dz = static_cast<std::int32_t>(sh::Next() % 5) - 2;
-        move_script::SetLong(ObjTrio + 0x34, static_cast<std::int32_t>(((move_script::Word(s + 0x36) + dx) << 16) | (sh::Next() & 0xFFFF)));
-        move_script::SetLong(ObjTrio + 0x38, static_cast<std::int32_t>(((move_script::Word(s + 0x3A) + dz) << 16) | (sh::Next() & 0xFFFF)));
+        move_script::SetLong(Party_Members + 0x34, static_cast<std::int32_t>(((move_script::Word(s + 0x36) + dx) << 16) | (sh::Next() & 0xFFFF)));
+        move_script::SetLong(Party_Members + 0x38, static_cast<std::int32_t>(((move_script::Word(s + 0x3A) + dz) << 16) | (sh::Next() & 0xFFFF)));
     }
     if (sh::Next() % 3 == 0) sh::Mem(sh::at::kByteFD)[0] = 0;
     if (sh::Next() % 3 == 0) sh::Mem(sh::at::kCameraCells)[0] = s[0xA];   // Cond_ByteFE

@@ -35,7 +35,7 @@ unsigned char& B(U address) { return *Mem(address); }
 
 unsigned char* EffectAt(unsigned slot) { return rv::Bytes(Effect_Objects) + slot * at::kEffectStride; }
 
-unsigned char* PartyAt(unsigned member) { return rv::Bytes(&ObjTrio[member]); }
+unsigned char* PartyAt(unsigned member) { return rv::Bytes(&Party_Members[member]); }
 
 // Effect_Spawn(kind, 0, args[party list `member`'s byte], party record
 // `member`'s words +0x2E and +0x30) with Sprite_Current made that record (and

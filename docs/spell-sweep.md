@@ -779,7 +779,7 @@ Read in our code and confirmed on the runs below:
   `ENEMY029.DAT` after `BATTLE.DAT`, in area 29).
 - A random encounter: `Field_EncounterDue` (`0x530030`) when the leader's
   step count `Field_StepCount` (`0x905B80`) reaches the threshold at
-  `ObjTrio + 0x134` in a zone whose `+4` is set; then `Encounter_Place`
+  `Party_Members + 0x134` in a zone whose `+4` is set; then `Encounter_Place`
   (`0x591F30`) - `Encounter_PickRow` by weight, `Encounter_FillSlots`
   (slot k gets row[k], active when `(Rand & 0xF) + 1 <=
   Encounter_SlotChance[k]`, `0x669CB0`) into `Encounter_Slots`

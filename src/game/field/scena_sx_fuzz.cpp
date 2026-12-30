@@ -108,7 +108,7 @@ template <typename... T> std::uint32_t PickOf(T... v) {
     return sh::Pick(values, sizeof...(v));
 }
 unsigned char* Rec(unsigned n) { return Mem(CharacterRecords_addr + (n & 7) * at::kRecordStride); }
-unsigned char* Obj(unsigned n) { return rv::Bytes(&ObjTrio[n % 3]); }
+unsigned char* Obj(unsigned n) { return rv::Bytes(&Party_Members[n % 3]); }
 
 // Inventory_Remove's category, item and count, chosen by the seed.
 std::uint32_t g_inv[3];
@@ -182,7 +182,7 @@ const sh::Callee kCallees[] = {
 
 // Beyond the harness's 22 (which hold Cond_Flags with the zenny 0x904058,
 // 0x904060 and both party lists; Field_MemberCount, Camera_Angles,
-// Cond_AngleFB; Game_AreaNumber; Sprite_Current; Sprite_Kind2; ObjTrio and
+// Cond_AngleFB; Game_AreaNumber; Sprite_Current; Sprite_Kind2; Party_Members and
 // Field_State; Sprite_Objects; MapView_Row / Column).
 const sh::Region kRegions[] = {
     {CharacterRecords_addr, 8 * at::kRecordStride},
@@ -193,7 +193,7 @@ const sh::Region kRegions[] = {
     {Key(Gfx_ClutStrip), 0x4000},
     {CameraTurn_Steps_addr + 0x8, 4},
     {CameraTurn_Angles_addr + 0x8, 8},
-    {Key(rv::Bytes(ObjTrio)) - at::kObjStride, at::kObjStride}, // Party_Remove at a count of 0 clears its +0
+    {Key(rv::Bytes(Party_Members)) - at::kObjStride, at::kObjStride}, // Party_Remove at a count of 0 clears its +0
     {Key(g_cells), sizeof g_cells},
 };
 
@@ -210,7 +210,7 @@ std::int32_t ExpFor(unsigned id, unsigned level) {
 }
 
 void SeedParty() {
-    // the member count 0..3 (every loop over it stays inside ObjTrio), mostly 1..3
+    // the member count 0..3 (every loop over it stays inside Party_Members), mostly 1..3
     Field_MemberCount = static_cast<unsigned char>(sh::Often() ? 1 + sh::Next() % 3 : sh::Next() % 4);
     unsigned char* const lists = Mem(Cond_Flags_addr + 0xd2);
     for (unsigned i = 0; i < 6; ++i) lists[i] = static_cast<unsigned char>(sh::Next() % 24);
@@ -260,14 +260,14 @@ void Seed(unsigned k) {
         // the area a byte (the records' +0 is), the leader's facing, records
         // near the cell the arguments name
         Game_AreaNumber = static_cast<unsigned short>(sh::Often() ? sh::Next() % 8 : sh::Next());
-        Mem(ObjTrio_addr + 0x8)[0] = static_cast<unsigned char>(sh::Next() % 10);
+        Mem(Party_Members_addr + 0x8)[0] = static_cast<unsigned char>(sh::Next() % 10);
         for (unsigned i = 0; i < 8; ++i) {
             unsigned char* const r = g_cells + 5 * i;
             r[0] = static_cast<unsigned char>(sh::Often() ? Game_AreaNumber : sh::Next() % 8);
             r[1] = static_cast<unsigned char>(sh::Next() % 8);
             r[2] = static_cast<unsigned char>(sh::Next() % 8);
             r[3] = static_cast<unsigned char>((sh::Half() ? 0x80 : 0) | (sh::Next() & 0x70) |
-                                              (sh::Often() ? PickOf(8, Mem(ObjTrio_addr + 0x8)[0]) : sh::Next() % 16));
+                                              (sh::Often() ? PickOf(8, Mem(Party_Members_addr + 0x8)[0]) : sh::Next() % 16));
             r[4] = static_cast<unsigned char>(PickOf(0, 1, 1, 2, 3, 4, 0xFF));
         }
         break;

@@ -23,7 +23,7 @@ Two entry points reach this file every field frame
 ([`field-frame.md`](field-frame.md)):
 
 - `Field_MembersFrame` `0x517350` calls `Field_PendingJump` `0x533760`, then
-  `Field_LeaderFrame` `0x52D8F0` for ObjTrio's member 0 and `Field_MemberFrame`
+  `Field_LeaderFrame` `0x52D8F0` for Party_Members's member 0 and `Field_MemberFrame`
   `0x51AC50` for members 1 and 2.
 - The area set-up `0x594E60` calls `Field_PartySetUp` `0x533110` and then
   `Field_PartyFirstFrame` `0x5334A0`, once per area.
@@ -76,7 +76,7 @@ of the function can be compared.
 
 ## 2. The addresses this layer touches
 
-`symbols.toml` names `ObjTrio`, `Field_Members`, `Field_State`,
+`symbols.toml` names `Party_Members`, `Field_Members`, `Field_State`,
 `Sprite_Current`, `Field_ActorStates`, `Character_IndexById`,
 `Field_MemberCount`, `Field_InputFlags`, `Field_InputHeld`,
 `Field_ScriptFlags` / `2`, `Field_Request`, `Field_Kind2X` / `Z`,
@@ -87,7 +87,7 @@ other group of the parallel round could bind one of them twice:
 
 | Address | What it is |
 |---|---|
-| `0x802D40` `ObjTrio` | the three party objects, stride `0x14C`; `+0x80..+0x123` is a copy of an actor record, `+0x124` / `+0x125` two timers, `+0x134` the zone counter, `+0x138` flags, `+0x148` the actor index (`Field_Members` is that byte of member 0) |
+| `0x802D40` `Party_Members` | the three party objects, stride `0x14C`; `+0x80..+0x123` is a copy of an actor record, `+0x124` / `+0x125` two timers, `+0x134` the zone counter, `+0x138` flags, `+0x148` the actor index (`Field_Members` is that byte of member 0) |
 | `0x903A70` | the actor records, `0xA4` bytes each; `Field_ActorStates` is `+0x10` of the first. `+9` is which member the record is, `+0xB` bit 0 "joined", `+0x12`..`+0x17` the equipment `0x535310` counts |
 | `0x904062` | two 3-byte party lists of member ids, `0xFF`-ended (`Party_Count`, `Field_PartyLoad`, `Party_Join`) |
 | `0x90412C` | the loaded party set: a row of `0x669750`, bit 7 set when `PartySet_Select` loaded it with mode 0 |
@@ -118,7 +118,7 @@ that catalogue.
 | `0x52D920` | `Field_LeaderStart` | 0x124 | 12 | state 0: `+0xC`..`+0x20` and `+6`..`+0xB` cleared, `+0x3E` grounded, `Field_State +0x128` = 3 and `+0x136`..`+0x138` = 0, `+0x4B` = 0xFF; then state 0xC (input flag 0x20), 0xD (area 0xBD) or state + 1 with the standing animation |
 | `0x52DA50` | `Field_LeaderControl` | 0x17 | 12,165 | state 1: the sub-state through `0x660954`, then `Sprite_ScriptTick` |
 | `0x52DA70` | `Field_LeaderStand` | 0x118 | 12,165 | sub-state 0: eleven tests in order, then - only while a direction is held - `0x530480`, `+7` = 0, `+0xA` = 2, `+0xB` = 0, the animation, sub-state 1 |
-| `0x52FEB0` | `Field_EncounterThresholdRoll` | 0x120 | 12 | the word `ObjTrio +0x134` from the zone the leader stands in (section 4) |
+| `0x52FEB0` | `Field_EncounterThresholdRoll` | 0x120 | 12 | the word `Party_Members +0x134` from the zone the leader stands in (section 4) |
 | `0x52FFD0` | `Area_ZoneAt` | 0x52 | 12 | the first 8-byte record of the area's list whose box holds (x, z) |
 | `0x5305B0` | `Field_LeaderAnimation` | 0x43 | 12 | `0x589330(animation)`, or with input flag 0 the pair at `0x6608D8` |
 | `0x531BB0` | `Party_Count` | 0x20 | 12 | entries before the first `0xFF` of a 3-byte party list, at most 3 |
@@ -160,7 +160,7 @@ if (any member has accessory 0x14) value >>= 1
 counter = value
 ```
 
-**What it is (read 2026-10-21).** The word this routine writes, `ObjTrio
+**What it is (read 2026-10-21).** The word this routine writes, `Party_Members
 +0x134` (`0x802E74`), is the threshold for the next random encounter. It is
 rolled here and never counted down.
 
@@ -172,12 +172,12 @@ The count it is compared with is the u16 at `0x905B80`. `symbols.toml` names it
   nothing on a jump step (`Field_ScriptFlags2` bit 5). Areas 104, 121 and 189
   add to it themselves.
 - **The test.** `Field_EncounterDue` `0x530030` (`event_ops.cpp:625-660`) scales
-  the count by 7/10 when walking (pace `ObjTrio +0x128` below 4), so walking
+  the count by 7/10 when walking (pace `Party_Members +0x128` below 4), so walking
   needs about 10/7 the steps of running. An encounter is due when the threshold
   is not 0 and the scaled count has reached it.
 - **What must also hold:**
   - the zone byte `+4` is not 0;
-  - `ObjTrio +0x138` bit 0 is clear (nothing in `.text` sets it by an
+  - `Party_Members +0x138` bit 0 is clear (nothing in `.text` sets it by an
     absolute store; what does is open);
   - no member has bit 6;
   - on the field, the formation can be placed on screen.
@@ -213,14 +213,14 @@ if (!whole && !(input & 9) && area != 0xBD && area != 0xBB)
 if (!whole) {                                  // the leader alone
     n = Party_Count(0)
     for each of the n members: its actor record's word +0x10 &= ~0x20
-    if any of them has bit 0x80: ObjTrio +0x124 = 10
-    ObjTrio +5 = 0; Sprite_Current = ObjTrio; actor record 0 -> ObjTrio +0x80
-    Field_MemberCount = 1; ObjTrio +0x148 = 0; +0x138 &= ~1; +0x48 = 0
+    if any of them has bit 0x80: Party_Members +0x124 = 10
+    Party_Members +5 = 0; Sprite_Current = Party_Members; actor record 0 -> Party_Members +0x80
+    Field_MemberCount = 1; Party_Members +0x148 = 0; +0x138 &= ~1; +0x48 = 0
     input bit 0: bank 0x52 / 0xCB / 0x27A by actor 0's +9 (0, 9, 7; nothing else),
                  +0x24 = 0, Field_ScriptFlags |= 0x1000
     else bit 3:  bank 0x47 or 0x1FD, +0x2A = 0, +0x24 = 0
     else bit 6:  Field_MemberSprite(actor 0's +9, 0)
-    else area 0xBD: ObjTrio +0x2B = 0, +0x70 = 0
+    else area 0xBD: Party_Members +0x2B = 0, +0x70 = 0
 } else {
     Field_MemberCount = Party_Count(0)
     if (!(Field_ScriptFlags2 & 0x8000)) Field_PartyLoad(0)      // read again
@@ -228,10 +228,10 @@ if (!whole) {                                  // the leader alone
          Field_MemberSprite - and with +0x24 bit 0 also Sprite_ReleaseTint,
          +0x27 = +5 + 0x78 and its palette
 }
-if (input & 8)      { ObjTrio +0x34 = 0xF0000, +0x38 = 0x410000; Kind2X = 0xF0000; Kind2Z = 0x3C0000 }
+if (input & 8)      { Party_Members +0x34 = 0xF0000, +0x38 = 0x410000; Kind2X = 0xF0000; Kind2Z = 0x3C0000 }
 else if (flags & 0x80) { Kind2X = x; Kind2Z = z }
 else { (Field_ScriptFlags & 0x800 ? 0x533690 : Field_PartyPosition)(x, z, flags);
-       Kind2X = ObjTrio +0x34; Kind2Z = ObjTrio +0x38 }
+       Kind2X = Party_Members +0x34; Kind2Z = Party_Members +0x38 }
 ```
 
 ### `PartySet_Find` in full
@@ -272,7 +272,7 @@ down, not fixed (`CLAUDE.md` rule 2 and 6).
    game draws a member who is not in the loaded set at all.
 5. **`Field_MemberCount` bounds the member loops and is read again at every
    turn**, so a stand-in (in game: a callee) that raises it above 3 walks past
-   `ObjTrio`. **candidate.**
+   `Party_Members`. **candidate.**
 6. `Field_LeaderAnimation`'s second path returns `Sprite_Current` in eax, not
    the animation result - the pointer is loaded after the call for the
    `+0x2A` store. No caller checked reads it; ours returns its low byte.
@@ -308,7 +308,7 @@ arguments given stale upper bytes; theirs, the same state again, ours; then
 every byte of the state, the stand-ins' log (a count, a hash of every entry,
 the first 48 kept) and the result compared.
 
-The state compared is `ObjTrio` (996 bytes), eight actor records, the two
+The state compared is `Party_Members` (996 bytes), eight actor records, the two
 party lists, the current set, `PartySet_Find`'s ids, the join state, the
 pending jump, `Game_AreaNumber`, the leader's timer, the input and script
 flags, `Field_State` and the object at `0x905DA0`, `Field_Kind2X` / `Z`,

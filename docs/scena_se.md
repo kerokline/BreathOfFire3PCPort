@@ -112,7 +112,7 @@ What each does (the `evidence` fields have the addresses):
 - **`Field_StartEventBattle(id)`** starts an event battle from the field:
   `Field_ScriptFlags2` bit 12 (the encounter bit, which the leader's state 5
   clears when it hands over - [`event_leader.md`](event_leader.md)), the
-  event battle byte `0x904AAA`, the leader (ObjTrio's first record) to state
+  event battle byte `0x904AAA`, the leader (Party_Members's first record) to state
   5 with its sub-state bytes cleared, the battle's flags byte `0x904AE5`
   from the event battle's record `EventBattle_Records[id] +0`, and
   `0x904AE4` 0. Each chapter call is followed by the chapter's next state
@@ -173,7 +173,7 @@ records them) for the stir below.
   and low bits, or the count within the table.
 - **Regions** beyond the harness's 22 (which hold the chapter bytes,
   `Cond_Flags` with both party lists, `Field_MemberCount`, the count word,
-  `Sprite_Current`, ObjTrio, `Sprite_Objects`, `Effect_Objects`):
+  `Sprite_Current`, Party_Members, `Sprite_Objects`, `Effect_Objects`):
   `Field_ScriptFlags2`, the battle bytes `0x904AA0..0x904B50`, the
   `Field_ActiveMember` cell, `CharacterRecords` 0..7
   (`Character_IndexById`'s 24 entries name records 0..7), and a 32-byte

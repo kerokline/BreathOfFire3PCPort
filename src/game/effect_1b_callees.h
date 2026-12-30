@@ -74,8 +74,8 @@ constexpr ::bof3::image::Va kGridText{0x66A32C};       // 3 pointers to strings 
 
 // --- cells ---
 // kStyle: now Config_WindowColour (symbols.toml). the window style byte (Menu_DrawBox's colour)
-// kLeader3: now ObjTrio[0].state3 (symbols.toml). ObjTrio (the leader's record) +3
-// kLeader4: now ObjTrio[0].state4 (symbols.toml). ObjTrio +4
+// kLeader3: now Party_Members[0].state3 (symbols.toml). Party_Members (the leader's record) +3
+// kLeader4: now Party_Members[0].state4 (symbols.toml). Party_Members +4
 // kRecord6State: now Effect_Objects[6].state (symbols.toml). Effect_Objects record 6: +1
 // kRecord6Hold: now Effect_Objects_addr + 0x308 (symbols.toml). record 6: +8
 // kRecord3Y: now Effect_Objects_addr + 0x1b0 (symbols.toml). record 3: dword +0x30 (the glyph row's y)

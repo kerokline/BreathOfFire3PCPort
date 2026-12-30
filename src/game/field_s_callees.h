@@ -48,7 +48,7 @@ constexpr std::uint32_t kPartyList2 = 0x904065;       // 3 bytes: the second lis
 constexpr std::uint32_t kSharedList = 0x904574;       // 128 bytes: the shared ability list (AbilityList_Add's `shared`)
 // kRecords: now CharacterRecords (symbols.toml). CharacterRecords, 8 of 0xA4
 constexpr std::uint32_t kRecordStride = 0xA4;
-constexpr std::uint32_t kObjStride = 0x14C;           // ObjTrio's records (Field_Members is +0x148 of each)
+constexpr std::uint32_t kObjStride = 0x14C;           // Party_Members's records (Field_Members is +0x148 of each)
 constexpr std::uint32_t kAbilityRecords = 0x65C4C8;   // Ability_Records, 24 bytes each (+0x12 the byte sorted on, +0x16 the help)
 constexpr std::uint32_t kPlaceTable = 0x663FD8;       // Rest_PlaceParty's (x, y, z) dwords, 16 bytes a slot, three a kind
 constexpr std::uint32_t kArea85Place = 0x6640C8;      // PartyForm_Reload's (x, y, z) for area 0x85, 16 bytes a member
@@ -66,7 +66,7 @@ constexpr std::uint32_t kEquipBytes = 0x939880;       // FieldMenu's per-member 
 constexpr std::uint32_t kEquipCursor = 0x9398A0;      // and the cursor at +slot + 6 member
 constexpr std::uint32_t kArea = 0x904EFC;             // Game_AreaNumber (u16)
 // kZenny: now Party_Zenny (symbols.toml). Party_Zenny (u32)
-// kFieldMembers: now Field_Members (symbols.toml). Field_Members: ObjTrio's +0x148, a record index
+// kFieldMembers: now Field_Members (symbols.toml). Field_Members: Party_Members's +0x148, a record index
 constexpr std::uint32_t kAreaDescriptors = 0x667590;  // Area_Descriptors, 200 pointers
 constexpr std::uint32_t kLeaderName = 0x802DC0;       // Text_CurrentName: the leader's +0x80, a record's copy
 // kWait: now Transition_Busy (symbols.toml). Transition_Busy: non-zero while a transition runs

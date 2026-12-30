@@ -391,7 +391,7 @@ void Seed(unsigned k) {
     if (sh::Often()) sh::Mem(Cond_ByteFD_addr)[0] = static_cast<unsigned char>(sh::Next() % 8);
     if (sh::Half()) sh::Mem(Area_PreviousZone_addr)[0] = 1;
     if (sh::Half()) sh::Mem(Cond_Flags_addr + 0x1a)[0] = static_cast<unsigned char>(sh::Mem(Cond_Flags_addr + 0x1a)[0] | 0xF);
-    if (sh::Often()) sh::Mem(ObjTrio_addr + 0x8)[0] = static_cast<unsigned char>(3 + sh::Next() % 5);
+    if (sh::Often()) sh::Mem(Party_Members_addr + 0x8)[0] = static_cast<unsigned char>(3 + sh::Next() % 5);
     // the waits
     if (sh::Half()) sh::Mem(Field_Request_addr)[0] = 2;
     if (sh::Half()) SetWord(sh::Mem(Transition_Busy_addr), 0);

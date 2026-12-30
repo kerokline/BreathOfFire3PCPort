@@ -46,12 +46,12 @@ constexpr ::bof3::image::Va kPartyCount{0x904AB0};  // read as a dword, its low 
 constexpr ::bof3::image::Va kSavedList{0x904605};
 // Pointers: the command being built (+0 the target, +1 the action kind, +2 a
 // word: category << 8 | item, +0xA the list row, dword +0xC flags), and the
-// acting member's record (ObjTrio + 0x14C n: +1 its state, +5 its actor index,
+// acting member's record (Party_Members + 0x14C n: +1 its state, +5 its actor index,
 // +0x125 a byte).
 constexpr ::bof3::image::Va kCommandRecord{0x939FA0};
 // kActing: now BattleE4_MenuActor (symbols.toml).
 // The party's records.
-// kMembers: now ObjTrio (symbols.toml).
+// kMembers: now Party_Members (symbols.toml).
 constexpr std::uint32_t kMemberSize = 0x14C;
 // Input_AutoRepeat's latch word: zeroed so that a held direction starts over.
 constexpr ::bof3::image::Va kRepeatLatch{0x7E01B8};

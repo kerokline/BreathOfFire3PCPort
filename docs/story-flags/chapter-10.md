@@ -16,7 +16,7 @@ Three files outside the chapter write the fixed row 10: `area_w1f.cpp` (area
 0x4B = 75, a button-press minigame), `effect_5e.cpp` (effect sub-kind 0x24) and
 `area_w2d.cpp` (area 0x62 = 98, through the current row).
 
-"Entrance" below is `Cond_ByteFD`. "Leader kind" is `ObjTrio[0].char_id`;
+"Entrance" below is `Cond_ByteFD`. "Leader kind" is `Party_Members[0].char_id`;
 "member kind" is a member record's `+0x89`. Event battle names are those of
 [`../boss-fights.md`](../boss-fights.md).
 

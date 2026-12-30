@@ -359,8 +359,8 @@ void Seed(unsigned k) {
     r0[1] = static_cast<unsigned char>(PickOf(0, 4, 1, sh::Next()));
     SetWord(r0 + 0x3E, PickOf(0, 1, 0xFFFF, 0x8000, 0x20, 0xFFE0, sh::Next()));
     Mem(Effect_Objects_addr + 0x180 + 1)[0] = static_cast<unsigned char>(PickOf(2, 3, 4, 7, sh::Next()));
-    Mem(ObjTrio_addr + 2)[0] = static_cast<unsigned char>(PickOf(3, 4, sh::Next()));
-    Mem(ObjTrio_addr + 3)[0] = static_cast<unsigned char>(PickOf(2, 3, 4, sh::Next()));
+    Mem(Party_Members_addr + 2)[0] = static_cast<unsigned char>(PickOf(3, 4, sh::Next()));
+    Mem(Party_Members_addr + 3)[0] = static_cast<unsigned char>(PickOf(2, 3, 4, sh::Next()));
     Field_Kind2Hold = static_cast<unsigned char>(PickOf(0, 0, sh::Next()));
     Game_AreaNumber = static_cast<unsigned short>(PickOf(0x68, 0x79, sh::Next()));
     // the kind counts: none, some, all, or one (the last half the time: the
@@ -486,7 +486,7 @@ void Disturb(U h) {
     case 4:
         if (s != Mem(Effect_Objects_addr)) Mem(Effect_Objects_addr + 1)[0] = static_cast<unsigned char>(v);
         break;
-    case 5: Mem(ObjTrio_addr + 2 + (v & 1))[0] = static_cast<unsigned char>(v >> 1); break;
+    case 5: Mem(Party_Members_addr + 2 + (v & 1))[0] = static_cast<unsigned char>(v >> 1); break;
     case 6: Mem(Effect1a_PanelObject_addr)[0] = static_cast<unsigned char>(v % at::kObjectCount); break;
     case 7:
         if (s != Mem(Effect_Objects_addr + 0x180)) Mem(Effect_Objects_addr + 0x180 + 1)[0] = static_cast<unsigned char>(v);

@@ -105,7 +105,7 @@ name transferred.
 ## 1. What each function does
 
 `Sprite_Current` ("the sprite") is the object whose state runs: a party
-member's `ObjTrio` record for the three member states, the leader's or a
+member's `Party_Members` record for the three member states, the leader's or a
 member's for the actions. Its bytes: `+1` state, `+2` sub-state, `+3` step,
 `+4` pose, `+5` member, `+6` the member it follows (or an effect index),
 `+8` direction, `+9` / `+0xA` counters, `+0xB` a step or an index, `+0x2B`
@@ -120,10 +120,10 @@ division the code makes (`dec; cdq; sub; sar`).
   bit 11 of `Field_ScriptFlags2` (`test ah, 8` of the dword `0x905BA4`):
   `Member_ResumeUnlessHeld` (state 3) with bit 10.
 - `Member_IdleActionState` - the member's idle action. A stop when the
-  leader (`ObjTrio +0x89`) is of kind 3 or 6 in its state 0xA step 1, when
+  leader (`Party_Members +0x89`) is of kind 3 or 6 in its state 0xA step 1, when
   `Field_Request` is set, when the member is farther than a reach (each axis,
   `|d|` with the original's wrap, signed) from where the member it follows
-  (`ObjTrio` record `+6`, unchecked) will be - that record's `+0x34` /
+  (`Party_Members` record `+6`, unchecked) will be - that record's `+0x34` /
   `+0x38` plus its `+0xC` / `+0x10` times its `+9` - the reach 0x20000 when
   that record's `+0x70` byte is set, else 0x18000. Without a stop and with no
   bit of 0x1C00 in `Field_ScriptFlags2`, the handler of `Field_IdleActions`
@@ -133,7 +133,7 @@ division the code makes (`dec; cdq; sub; sar`).
   `Field_IdleActionState` `0x52F4F0` is the leader's.
 - `Member_JumpState` - `jmp Member_JumpSteps[+2]`: the leader's jump steps
   (`Field_JumpBegin`, `Field_JumpOut`, `Field_JumpIn`) with this group's step 2.
-- `Member_JumpAir` - against the member it follows (`ObjTrio` record `+6`):
+- `Member_JumpAir` - against the member it follows (`Party_Members` record `+6`):
   that one's `+0x137` 3 - more than 0x80 apart in height (s16 words),
   `Leader_Sink` when above it, `Leader_Rise` when below; within 0x80
   nothing. Any other `+0x137`: `Leader_Rise` at or below its height,
@@ -314,7 +314,7 @@ there agree.
 39 regions.
 
 **The seeds** (`Seed(k)`, after the harness's random fill):
-- the member states run on an `ObjTrio` record (`Sprite_Current` set to one,
+- the member states run on an `Party_Members` record (`Sprite_Current` set to one,
   as `Field_MemberFrame` runs them), `+6` 0..2;
 - `Member_IdleActionState`: the leader's kind 3 / 6 / other, its `+1` 0xA and
   `+2` 1 half the time each, `Field_Request` 0 two times in three, the
@@ -391,7 +391,7 @@ not a refusal).
   other groups' states (`0x523F10` reads it the same way), and that it stays
   below 20 is not established - the choice R0A made for the direction byte
   and `field_hidden` for `Member_EffectState`.
-- **The member index `+6` is unchecked** (`0x51BAA0`, `0x51BD10`: `ObjTrio`
+- **The member index `+6` is unchecked** (`0x51BAA0`, `0x51BD10`: `Party_Members`
   + `+6` x 0x14C) - reproduced in place, as `member_sprites.cpp` reads it.
 - **The direction is not masked** where a step is read (the begins, the
   resolves, `0x51C530`, `0x51D2F0`): reproduced, as R0A.

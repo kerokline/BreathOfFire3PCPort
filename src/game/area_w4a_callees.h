@@ -45,15 +45,15 @@ constexpr ::bof3::image::Va kTextRecords{0x904CE0};      // Text_Records: area 1
 // kEffects: now Effect_Objects (symbols.toml). Effect_Objects: twenty records of 0x80
 constexpr U kEffectStride = 0x80;
 constexpr unsigned kEffectCount = 20;
-constexpr ::bof3::image::Va kLeader{0x802D40};           // ObjTrio + 0, the leader's record
-// kLeaderDir: now ObjTrio[0].direction (symbols.toml). the leader's +8, its facing
+constexpr ::bof3::image::Va kLeader{0x802D40};           // Party_Members + 0, the leader's record
+// kLeaderDir: now Party_Members[0].direction (symbols.toml). the leader's +8, its facing
 
 // --- the world maps' cells (area 16's, docs/area_w0b.md) ----------------------
-// kLeaderSteps: now ObjTrio[0].step_frames (symbols.toml). u8 step count
-// kLeaderDirX: now ObjTrio[0].step_x (symbols.toml). dword direction
-// kLeaderDirZ: now ObjTrio[0].step_z (symbols.toml).
-// kLeaderX: now ObjTrio[0].x (symbols.toml). the leader's +0x34 / +0x38, 16.16
-// kLeaderZ: now ObjTrio[0].z (symbols.toml).
+// kLeaderSteps: now Party_Members[0].step_frames (symbols.toml). u8 step count
+// kLeaderDirX: now Party_Members[0].step_x (symbols.toml). dword direction
+// kLeaderDirZ: now Party_Members[0].step_z (symbols.toml).
+// kLeaderX: now Party_Members[0].x (symbols.toml). the leader's +0x34 / +0x38, 16.16
+// kLeaderZ: now Party_Members[0].z (symbols.toml).
 // kPlace: now AreaEntry_PendingArea (symbols.toml). u16: the place the party stands on (world map)
 // kMapMode: now AreaW0b_MapMode (symbols.toml). the world map's mode byte
 constexpr ::bof3::image::Va kLeaderCellX{0x905E66};      // the high words of Field_Kind2X / Z

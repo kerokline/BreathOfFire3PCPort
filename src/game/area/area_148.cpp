@@ -47,7 +47,7 @@ unsigned char* Cur() { return Sprite_Current; }
 
 unsigned char* Bank() { return At(::bof3::Img(Cond_Flags_addr) + 0xa0); }
 
-unsigned char* PartyRecord(U index) { return At(::bof3::Img(ObjTrio_addr) + index * at::kPartyStride); }
+unsigned char* PartyRecord(U index) { return At(::bof3::Img(Party_Members_addr) + index * at::kPartyStride); }
 
 unsigned char* EffectAt(U slot) { return At(::bof3::Img(Effect_Objects_addr) + slot * at::kEffectStride); }
 
@@ -316,7 +316,7 @@ extern "C" unsigned char __cdecl Area148_Trigger17(unsigned char*, unsigned char
 // are the argument bytes and facing the leader's +8 (the whole byte): none al
 // 0; found: ScriptFlags_Set40, tail kind 31 at the record's state (0x14), al 1.
 extern "C" unsigned char __cdecl Area148_SwitchHook(std::int32_t x, std::int32_t z) {
-    const unsigned char facing = ObjTrio[0].direction;
+    const unsigned char facing = Party_Members[0].direction;
     const auto bx = static_cast<unsigned char>(x), bz = static_cast<unsigned char>(z);
     U found = 0;
     for (U rec = ::bof3::Img(Area148_Switch_addr); rec < ::bof3::Img(at::kA148SwitchEnd.v); rec += 4, ++found) {

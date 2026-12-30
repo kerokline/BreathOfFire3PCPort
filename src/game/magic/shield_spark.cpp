@@ -82,7 +82,7 @@ unsigned char* Tint(unsigned i) { return Mem(::bof3::Img(MoveScript_TintRecords_
 
 unsigned char* Enemy(unsigned i) { return Mem(::bof3::Img(Battle_Enemies_addr) + i * at::kEnemyStride); }
 
-unsigned char* Member(unsigned i) { return Mem(::bof3::Img(ObjTrio_addr) + i * at::kPartyStride); }
+unsigned char* Member(unsigned i) { return Mem(::bof3::Img(Party_Members_addr) + i * at::kPartyStride); }
 
 unsigned char* Owner() { return Pointer(::bof3::Img(BattleE2_Owner_addr)); }
 

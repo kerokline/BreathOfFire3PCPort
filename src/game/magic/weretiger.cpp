@@ -81,8 +81,8 @@ void PutFloat(unsigned char* at, int v) {
 unsigned char* TaskSlot(unsigned slot) { return Mem(::bof3::Img(BattleTask_Slots_addr) + slot * at::kTaskStride); }
 
 // The party records by the battle index, unchecked (the originals index
-// ObjTrio by the actor byte whatever it holds).
-unsigned char* PartyRecord(unsigned i) { return Mem(::bof3::Img(ObjTrio_addr) + i * at::kPartyStride); }
+// Party_Members by the actor byte whatever it holds).
+unsigned char* PartyRecord(unsigned i) { return Mem(::bof3::Img(Party_Members_addr) + i * at::kPartyStride); }
 
 unsigned char* PoolRecord(unsigned i) { return Mem(::bof3::Img(WeretigerStreak_Pool_addr) + i * kPoolStride); }
 
@@ -210,7 +210,7 @@ S14_EXPORT void __cdecl Weretiger_Run(void) {
     magic_harness::Phase(kSteps[phase])();
 }
 
-// original 0x4B3FB0: with Sprite_Current the acting member's record (ObjTrio
+// original 0x4B3FB0: with Sprite_Current the acting member's record (Party_Members
 // by the actor byte 0x904B34), its animation +8 + 0x38 ensured; the task back;
 // sound effect 0x100; +0xB 0, +2 on.
 S14_EXPORT void __cdecl Weretiger_Pose(void) {

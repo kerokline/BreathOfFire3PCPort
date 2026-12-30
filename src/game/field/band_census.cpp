@@ -74,7 +74,7 @@ const char* const kScriptName[] = {"none", "run", "wait", "end", "unread"};
 //      (ScriptFlags_Set40), cleared by F0 / 81 / E5;
 //   4  Field_ScriptFlags2 bit 0x40 - Field_LeaderStand's second return;
 //   8  Field_Request == 5 - its third;
-//   0x10  the leader's state (ObjTrio +1) is not 1, Field_LeaderControl -
+//   0x10  the leader's state (Party_Members +1) is not 1, Field_LeaderControl -
 //      a menu, an encounter, a passage, a swap, an area's own state: kept
 //      for the table, not part of "scene".
 constexpr unsigned kSceneBits = 0xF;
@@ -326,7 +326,7 @@ int ScriptOf(const unsigned char* o, unsigned area) {
 
 void Identify(const unsigned char* s, int& who, int& index) {
     const std::uint32_t a = Address(s);
-    const std::uint32_t objects = Address(rv::Bytes(Sprite_Objects)), extra = Address(rv::Bytes(Sprite_ObjectsExtra)), trio = Address(rv::Bytes(ObjTrio));
+    const std::uint32_t objects = Address(rv::Bytes(Sprite_Objects)), extra = Address(rv::Bytes(Sprite_ObjectsExtra)), trio = Address(rv::Bytes(Party_Members));
     who = kOther;
     index = -1;
     if (a >= objects && a < objects + kObjects * kObjectBytes && (a - objects) % kObjectBytes == 0) {
@@ -353,7 +353,7 @@ bool ScreenRect(const unsigned char* sprite, float& left, float& right, float& t
 unsigned SceneMask() {
     return (static_cast<unsigned char>(Field_ScriptFlags | Field_ScriptFlags2) & 1u) |
            ((Field_ScriptFlags & 0x100) ? 2u : 0u) | ((Field_ScriptFlags2 & 0x40) ? 4u : 0u) |
-           (Field_Request == 5 ? 8u : 0u) | (ObjTrio[0].state != 1 ? 0x10u : 0u);
+           (Field_Request == 5 ? 8u : 0u) | (Party_Members[0].state != 1 ? 0x10u : 0u);
 }
 
 Class Classify(float left, float right, float top, float bottom, unsigned columns) {

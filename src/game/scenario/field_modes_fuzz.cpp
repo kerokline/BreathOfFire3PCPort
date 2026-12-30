@@ -86,7 +86,7 @@ int __cdecl StubLoadDone() {
 }
 void __cdecl StubSleep(int frames) { Record(5, static_cast<std::uint32_t>(frames)); Disturb(); }
 void __cdecl StubTaskEnd() { Record(6); }
-void __cdecl StubObjTrio() { Record(7); Disturb(); }
+void __cdecl StubPartyMembers() { Record(7); Disturb(); }
 // The callee takes the index as (index & 0xFF) >> 3 and & 7: that much is
 // logged; the answer comes from the hash, so both sides see the same one.
 unsigned char __cdecl StubFlagsTest(const unsigned char* bits, unsigned index) {
@@ -144,7 +144,7 @@ constexpr SlotFn kSlots[16] = {Slot<0>, Slot<1>, Slot<2>, Slot<3>, Slot<4>, Slot
                                Slot<8>, Slot<9>, Slot<10>, Slot<11>, Slot<12>, Slot<13>, Slot<14>, Slot<15>};
 
 const Callees kStubs = {
-    StubCallA, StubChangeArea, StubStartMusic, StubLoadDone, StubSleep, StubTaskEnd, StubObjTrio, StubFlagsTest,
+    StubCallA, StubChangeArea, StubStartMusic, StubLoadDone, StubSleep, StubTaskEnd, StubPartyMembers, StubFlagsTest,
     StubFlagsSet, StubScriptFlags, StubSetElevation, StubKind2Place, StubEffectAlloc, StubPlaceParty, StubSound,
     StubMusicStop, StubTransition, StubMusicPlay, StubText, StubOpenScript, StubViewShift, StubClutFade,
     StubClutRestore, StubArea1F, StubArea04, StubArea02, StubModeTail,
@@ -159,7 +159,7 @@ const void* StubFor(std::uint32_t target) {
     case 0x454810: return f(&StubLoadDone);
     case 0x5A9949: return f(&StubSleep);
     case kTaskEnd.v: return f(&StubTaskEnd);
-    case 0x57C810: return f(&StubObjTrio);
+    case 0x57C810: return f(&StubPartyMembers);
     case 0x57C140: return f(&StubFlagsTest);
     case 0x57C0F0: return f(&StubFlagsSet);
     case 0x57C7C0: return f(&StubScriptFlags);

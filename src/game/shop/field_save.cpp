@@ -774,7 +774,7 @@ extern "C" void __cdecl Rest_Begin(void) {
 // the area read again) or 2 for 0xBF; Field_ScriptFlags2's low three bits
 // cleared; the members loaded (Field_MemberCount = Party_Count(0),
 // Field_PartyLoad(0)); for each member i below Field_MemberCount (read again
-// after each), Sprite_Current its ObjTrio record, Field_MemberSprite(its +0x89,
+// after each), Sprite_Current its Party_Members record, Field_MemberSprite(its +0x89,
 // i), Sprite_SetAnimation of its +8, +0x34 / +0x38 / +0x3C from the kind's
 // row i of 0x663FD8 and its state bytes +1..+4 0 (each through Sprite_Current
 // read again); the kind-2 sprite at the leader's +0x34 / +0x38,
@@ -813,7 +813,7 @@ extern "C" void __cdecl Rest_PlaceParty(void) {
     if (Field_MemberCount != 0) {
         unsigned char i = 0;
         do {
-            records::PartyMember* const obj = &ObjTrio[i];
+            records::PartyMember* const obj = &Party_Members[i];
             Sprite_Current = rv::Bytes(obj);
             SH_CALL(Field_MemberSprite)(obj->char_id, i);
             SH_CALL(Sprite_SetAnimation)(rv::Current<records::PartyMember>()->direction);
@@ -828,8 +828,8 @@ extern "C" void __cdecl Rest_PlaceParty(void) {
             rv::Current<records::PartyMember>()->state4 = 0;
         } while (i < Field_MemberCount);
     }
-    Field_Kind2X = static_cast<std::int32_t>(static_cast<U>(ObjTrio[0].x));
-    Field_Kind2Z = static_cast<std::int32_t>(static_cast<U>(ObjTrio[0].z));
+    Field_Kind2X = static_cast<std::int32_t>(static_cast<U>(Party_Members[0].x));
+    Field_Kind2Z = static_cast<std::int32_t>(static_cast<U>(Party_Members[0].z));
     SH_CALL(Field_ViewReset)();
     const U descriptor = L(::bof3::Img(field_s::at::kAreaDescriptors) + 4 * static_cast<std::uint32_t>(Game_AreaNumber));
     SH_CALL(Area_RunPlacement)(Wide(const unsigned char*, L(descriptor)));
@@ -917,7 +917,7 @@ extern "C" void __cdecl Party_RestoreAll(unsigned full) {
 
 // original 0x5806F0: the live block 0x9039E0 gathered and copied out. Into
 // the block: the chapter dwords 0x8034E0 / E4 / E8 / EC; the counters'
-// bytes 0x903848..0x90384B; ObjTrio's leader +0x34 / +0x38 and its +8 byte;
+// bytes 0x903848..0x90384B; Party_Members's leader +0x34 / +0x38 and its +8 byte;
 // Game_AreaNumber; 0x903A50 = 0. The summary 0x904680: the buttons' dwords
 // 0x903580 / 84 / 88 / 8C and word 0x903590 after it; the leader's name -
 // the record of Character_IndexById[party id 0], strncpy 5 bytes, then 4
@@ -946,7 +946,7 @@ extern "C" void __cdecl Save_BuildBlock(void) {
     BRest2c(::bof3::Img(0x903A02)) = BRest2c(::bof3::Img(0x90384A));
     PutL(::bof3::Img(0x903A08), LRest2c(::bof3::Img(0x802D74)));
     PutL(::bof3::Img(0x903A0C), LRest2c(::bof3::Img(0x802D78)));
-    BRest2c(::bof3::Img(0x903A07)) = ObjTrio[0].direction;
+    BRest2c(::bof3::Img(0x903A07)) = Party_Members[0].direction;
     SaveMenu_SavedButtons = LRest2c(::bof3::Img(0x903580));
     PutL(::bof3::Img(0x9046A4), LRest2c(::bof3::Img(0x903588)));
     BRest2c(::bof3::Img(0x903A03)) = BRest2c(::bof3::Img(0x90384B));

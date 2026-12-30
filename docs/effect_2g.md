@@ -88,7 +88,7 @@ The two kinds step one exchange on three bytes of the chapters' counters:
 **the cue** `0x90384A` (1 begin, 2, 3, 5; bit 7 at the end), **the hit**
 `0x903849` (1 a hit to take, 2 taken, 0 cleared) and **the count** `0x90384B`
 (kind 0x54 raises it; bit 7 - kind 0x55 sets it - ends both). Kind 0x15 works
-on `ObjTrio` record 1 (`0x802E8C`, the second member): it points `Field_State`
+on `Party_Members` record 1 (`0x802E8C`, the second member): it points `Field_State`
 and `Sprite_Current` at it for `Sprite_SetAnimation` and reads its `+0x58`
 (the animation word) and `+0x4A` (1 once the animation has run). Kind 0x54
 works on `Sprite_Objects[+0xB]` the same way; its spawner in area 8 stores the
@@ -209,7 +209,7 @@ sub-kind's `sub_span` - their table's length, section 3), two `kCall`
 `DataTable`s, swapped for recorders on both sides. **Regions** beyond effect
 mode's standard ones: kind 0x15's wait byte `0x67625C` (1) and area 75's cells
 `0x93C340` (0x14, the two effect slots among them). Everything else the band
-touches is standard: the records, `Sprite_Current`, `Field_State`, `ObjTrio`
+touches is standard: the records, `Sprite_Current`, `Field_State`, `Party_Members`
 (record 1's `+0x58`, `+0x4A`, `+0x124`), `Sprite_Objects`, the counters
 `0x903849..0x90384B` (in `0x903840..`), the timer word `0x8034E6`,
 `Cond_ByteFE`, `Game_AreaNumber`, `MsgBoxState` and the message word (the
@@ -241,7 +241,7 @@ sub-kind's draw and the beam read it again after the call.
 `EffectKind5B_Start` (area 75's slots); the count `0x90384B` with bit 7 a third
 of the time, else at 0xF..0x11, 0, 0x7F or random; the cue at 0, 1, 2, 3, 5,
 0x81; the hit at 1 (two in five), 0, 2; the timer word at 0xFF half the time;
-the wait byte at 0..3, 0xFF; `ObjTrio` record 1's animation word at 4 or 8 and
+the wait byte at 0..3, 0xFF; `Party_Members` record 1's animation word at 4 or 8 and
 its `+0x4A` at 1 most of the time (and, for kind 0x15's two pose waits, both
 set with no hit half the time); `+9` at 0, 1, 7, 8, 9, 0xFF; kind 0x66's `+6`
 zero half the time, the message word 0xFFFF a third, `MsgBoxState` at 2 and 7;
@@ -253,7 +253,7 @@ four and the place below three over random upper bytes; the beam's length at
 0, 1, 0x1E, 0x20, 0x7F, 0x80, 0xFFFF over leftovers, its blend 0..3 or random.
 **Disturbance** (the group's, from the hash only): `+9`, `+0x5D`, `+0x5E`,
 `+0x3C`, `+0xA` / `+0xB`, the word `+0x58` of `Sprite_Current` (the object kind
-0x54 reads after the sound), `Field_State` among `ObjTrio`'s records,
+0x54 reads after the sound), `Field_State` among `Party_Members`'s records,
 `Game_AreaNumber`.
 
 **Result** (in this worktree, `BOF3X_SELFTEST_ONLY=1 BOF3X_SHADOW=effect_2g`,
@@ -412,7 +412,7 @@ after it, 14), 70 and 71 (kind 0x5B's fade at its release, 15 and 22).
 ## 7. Latent defects (Capcom's, described, not fixed)
 
 - **Kind 0x15 leaves `Sprite_Current` on the member.** (D210) `_WaitPose4` and
-  `_WaitPose8` point `Field_State` and `Sprite_Current` at `ObjTrio` record 1
+  `_WaitPose8` point `Field_State` and `Sprite_Current` at `Party_Members` record 1
   before testing its animation, and return without putting `Sprite_Current`
   back when the animation has not run through (every frame until it has). The
   frame's next record is unaffected - `Effect_RunObjects` sets

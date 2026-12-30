@@ -157,7 +157,7 @@ extern "C" void __cdecl Area40_ChoiceTail16(void) {
         TailOff();
         return;
     }
-    if (B(::bof3::Img(ObjTrio_addr) + 0x89) == 2) {
+    if (B(::bof3::Img(Party_Members_addr) + 0x89) == 2) {
         SetMessage(0x3C);
         return;
     }
@@ -310,7 +310,7 @@ extern "C" void __cdecl Area40_ClearGrid(void) {
 // new high word with z's low word above it, z's new high word with two bytes
 // of the caller's frame above it (read in 16 bits).
 extern "C" void __cdecl Area40_MarkBehind(std::uint32_t x, std::uint32_t z) {
-    const unsigned d = B(::bof3::Img(ObjTrio_addr) + 0x8) & 7;
+    const unsigned d = B(::bof3::Img(Party_Members_addr) + 0x8) & 7;
     const auto sx = static_cast<std::int16_t>(static_cast<signed char>(B(::bof3::Img(at::kCellDelta.v) + d * 2)));
     const auto sz = static_cast<std::int16_t>(static_cast<signed char>(B(::bof3::Img(at::kCellDelta.v) + d * 2 + 1)));
     const auto cx = static_cast<std::uint16_t>((x >> 16) - static_cast<std::uint16_t>(sx));

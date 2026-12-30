@@ -79,7 +79,7 @@ as `EffectKind06_Ticks`: kind 0x19 is kind 6 with a drift of the words
 | Function | Entry | Bytes | What |
 |---|---|--:|---|
 | `EffectKind32_Run` | `0x46A0E0` | 0x12 | `jmp [EffectKind32_States + 4 * +1]`: `_Throw`, `_Arc`, `_Settle`, `Effect_StateRelease` |
-| `EffectKind32_Throw` | `0x46A100` | 0xDB | facing the leader's (`ObjTrio +8 & 7`); bank 0x18, animation 8; the point of `Sprite_Objects[+6]`; `MoveCmd_Move` of a stack object (`+0` 0, `+4` 3: speed 3) in that direction - which sets the effect's speeds; then `_Arc` in the same frame |
+| `EffectKind32_Throw` | `0x46A100` | 0xDB | facing the leader's (`Party_Members +8 & 7`); bank 0x18, animation 8; the point of `Sprite_Objects[+6]`; `MoveCmd_Move` of a stack object (`+0` 0, `+4` 3: speed 3) in that direction - which sets the effect's speeds; then `_Arc` in the same frame |
 | `EffectKind32_Arc` | `0x46A1E0` | 0xA8 | at or under the ground (`AreaMap_Elevation` against the height word `+0x3E`), or `+0` bit 7, or state 0: a hop - rise `+0x14` and fall `+0x20` from `EffectKind32_Hops[+2]`, state up; then the point moves by the speeds and the height by the rise, the rise less the fall |
 | `EffectKind32_Settle` | `0x46A290` | 0x7E | outside `ground <= height < ground + 0x80` (or with bit 7): state up and `Sound_PlayEffect(0x106)`; the height moves, no step across |
 | `Effect_StateRelease` | `0x46A310` | 5 | `jmp Effect_Release` - 49 cells of the kinds' state tables hold it |
@@ -168,12 +168,12 @@ live batch.
 
 Where the original would jump through a state table to what is not code,
 write through an index past `Sprite_Objects` (30), `Sprite_ObjectsExtra`
-(4), `Effect_Objects` (20) or `ObjTrio` (3), divide by `+9` = 0
+(4), `Effect_Objects` (20) or `Party_Members` (3), divide by `+9` = 0
 (`CameraZoom_Start`) or read its own stack frame past the six labels
 (`Config_DrawRowLabel`, a row above 5), ours aborts with a message (round9
 doc section 6; no ledger entry). Reads of the image's tables past their ends
 (`0x6696DC[+8]`, `Field_DirectionSteps[+8]`, `EffectKind32_Hops[+2]`,
-`Sprite_Objects[+6]`, `Effect_Objects[ObjTrio +0xB]`,
+`Sprite_Objects[+6]`, `Effect_Objects[Party_Members +0xB]`,
 `Area_Descriptors[Game_AreaNumber]`) are kept: ours reads what the original
 reads.
 

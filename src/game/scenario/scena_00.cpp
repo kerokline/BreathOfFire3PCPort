@@ -157,7 +157,7 @@ extern "C" void __cdecl Scena00_Start(void) {
 // effect) 0x90384A and the step 0; with 0x90384A 3 the angle on 0x155 and
 // three sprite words; run 10 either way. Every area: Scena00_Area02. Area 4:
 // once (flag 0) the pass flags 0, the flag, script flag 0x40, run 2; with
-// Cond_ByteFD 2 the pass flags 0x1F and ObjTrio_SetBit40. Every area:
+// Cond_ByteFD 2 the pass flags 0x1F and Party_Members_SetBit40. Every area:
 // Scena00_Area18. Area 0x19: sprite words, sound 0x200, run 11, timer 0x14,
 // pass flags 0. Area 0x1F: the camera to (0x100, 0, 0) at 0x100; once (flag
 // 1) the pass flags 0, the flag, state 2 and run 3 and return; else
@@ -209,7 +209,7 @@ extern "C" void __cdecl Scena00_EnterArea(void) {
         }
         if (Cond_ByteFD == 2) {
             Draw_PassFlags = 0x1F;
-            SH_CALL(ObjTrio_SetBit40)();
+            SH_CALL(Party_Members_SetBit40)();
         }
     }
     SH_CALL(Scena00_Area18)();
@@ -246,11 +246,11 @@ extern "C" void __cdecl Scena00_EnterArea(void) {
 // original 0x5381E0 (PSX 0x801F9644): area 2's set-up. Once (flag 2): the counter dword 0,
 // elevation 0x300, Kind2_Place(0), the first camera angle on 0xAA, a
 // kind-0x13 effect at (that angle - 0xAA, the second, the third) mode 0x40,
-// ObjTrio_SetBit40, ObjTrio 0's +0x34 / +0x38 to (0x330000, 0x400000), the
+// Party_Members_SetBit40, Party_Members 0's +0x34 / +0x38 to (0x330000, 0x400000), the
 // flag. Else once (flag 10): the flag, Party_DropIn(0), the kind-2 object to
 // (0x260000, 0x1B8000).
 extern "C" void __cdecl Scena00_Area02(void) {
-    auto* const member0 = ObjTrio;
+    auto* const member0 = Party_Members;
     if (Game_AreaNumber != 2) return;
     if (SH_CALL(Flags_Test)(Row(), 2) == 0) {
         SetL(::bof3::Img(kCounter), 0);
@@ -258,7 +258,7 @@ extern "C" void __cdecl Scena00_Area02(void) {
         SH_CALL(Kind2_Place)(0);
         Camera_Angles[0] = static_cast<std::uint16_t>(Camera_Angles[0]) + 0xAAu;
         if (TakeSlot()) Kind13(Camera_Angles[0] - 0xAA, Camera_Angles[1], Camera_Angles[2], 0x40);
-        SH_CALL(ObjTrio_SetBit40)();
+        SH_CALL(Party_Members_SetBit40)();
         unsigned char* const row = Row();
         rv::Store<uint32_t>(member0->x, 0x330000);
         rv::Store<uint32_t>(member0->z, 0x400000);
@@ -362,7 +362,7 @@ extern "C" void __cdecl Scena00_Run2(void) {
         if (Field_Request == 2) return;
         Draw_PassFlags = 0x1F;
         SH_CALL(ScriptFlags_Set40)();
-        SH_CALL(ObjTrio_SetBit40)();
+        SH_CALL(Party_Members_SetBit40)();
         SH_CALL(Transition_Start)(1);
         B(::bof3::Img(kByte4B)) = 1;
         Timer(0);
@@ -550,7 +550,7 @@ extern "C" void __cdecl Scena00_Run4(void) {
 // Scena00_Shake[frame & 15] * 4 while 0x90384A counts down; 14 shakes the
 // sprite records' +0x34 / +0x38 by the table's value << 11.
 extern "C" void __cdecl Scena00_Run5(void) {
-    auto* const member0 = ObjTrio;
+    auto* const member0 = Party_Members;
     auto* const obj2 = &Sprite_Objects[2];
     auto* const xobj0 = Sprite_ObjectsExtra;
     uint32_t frame = Frame_Counter;
@@ -729,13 +729,13 @@ extern "C" void __cdecl Scena00_Run5(void) {
 // 11-entry jump table: 0 takes its first step from Scena00_StartSteps by
 // Cond_ByteFD (unchecked); 0xA, 0x14 and 0x1E join a member (script flag
 // 0x40, Party_DropIn(3 / 4 / 5), flag 7 / 8 / 9; the last two only unless
-// ObjTrio 0's +1 is 2); 0xB, 0x15 and 0x1F, on the counter 0xB / 5 / 4, place
-// the party at ObjTrio 0's position and start event battle 4 / 5 / 6; 0xD,
+// Party_Members 0's +1 is 2); 0xB, 0x15 and 0x1F, on the counter 0xB / 5 / 4, place
+// the party at Party_Members 0's position and start event battle 4 / 5 / 6; 0xD,
 // 0x17 and 0x21 end the run (the counter + 1, script flag 0x40 cleared, run
 // and step 0 - 0xD counts before the call, 0x17 / 0x21 after); 0x32 goes to
 // area 0x1F. Every other step to 0x32 nothing.
 extern "C" void __cdecl Scena00_Run6(void) {
-    auto* const member0 = ObjTrio;
+    auto* const member0 = Party_Members;
     const unsigned step = MoveScript_PartyRecords[0x65];
     if (step > 0x32) return;
     switch (step) {
@@ -763,7 +763,7 @@ extern "C" void __cdecl Scena00_Run6(void) {
         Run(0);
         return;
     case 0x14:
-        if (ObjTrio[0].state == 2) return;
+        if (Party_Members[0].state == 2) return;
         SH_CALL(ScriptFlags_Set40)();
         SH_CALL(Party_DropIn)(4);
         SH_CALL(Flags_Set)(Row(), 8);
@@ -786,7 +786,7 @@ extern "C" void __cdecl Scena00_Run6(void) {
         return;
     }
     case 0x1E:
-        if (ObjTrio[0].state == 2) return;
+        if (Party_Members[0].state == 2) return;
         SH_CALL(ScriptFlags_Set40)();
         SH_CALL(Party_DropIn)(5);
         SH_CALL(Flags_Set)(Row(), 9);
@@ -820,7 +820,7 @@ extern "C" void __cdecl Scena00_Run6(void) {
 // area 0x1F on 0x25.
 extern "C" void __cdecl Scena00_Run7(void) {
     auto* const kind2 = &Sprite_Kind2;
-    auto* const member0 = ObjTrio;
+    auto* const member0 = Party_Members;
     switch (MoveScript_PartyRecords[0x65]) {
     case 0:
         B(::bof3::Img(kCounter)) = 0xA;
@@ -979,10 +979,10 @@ extern "C" void __cdecl Scena00_Run10(void) {
 // the focus to 0x3000; the view shift). Then steps 0..9 (1 and 2 nothing):
 // timed transitions, the steering (Scena00_Steer, with the pad's direction
 // animating sprite 0 through Scena00_InputAnims), a random wobble of the
-// corner words, and at the end area 9 with ObjTrio 0's +0x24 bit 5 cleared.
+// corner words, and at the end area 9 with Party_Members 0's +0x24 bit 5 cleared.
 extern "C" void __cdecl Scena00_Run11(void) {
     auto* const kind2 = &Sprite_Kind2;
-    auto* const member0 = ObjTrio;
+    auto* const member0 = Party_Members;
     auto* const obj0 = Sprite_Objects;
     auto* const xobj0 = Sprite_ObjectsExtra;
     auto* const xobj1 = &Sprite_ObjectsExtra[1];

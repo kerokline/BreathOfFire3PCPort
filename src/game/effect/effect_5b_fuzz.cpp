@@ -366,8 +366,8 @@ void Leader(const unsigned char* s, bool start) {
         lx = 0x28000u + off[sh::Next() % n];
         lz = PickOf(0x150000, 0x160000) + off[sh::Next() % n];
     }
-    SetLong(Mem(ObjTrio_addr + 0x34), static_cast<std::int32_t>(lx));
-    SetLong(Mem(ObjTrio_addr + 0x38), static_cast<std::int32_t>(lz));
+    SetLong(Mem(Party_Members_addr + 0x34), static_cast<std::int32_t>(lx));
+    SetLong(Mem(Party_Members_addr + 0x38), static_cast<std::int32_t>(lz));
 }
 
 void Seed(unsigned k) {
@@ -420,7 +420,7 @@ void Disturb(U h) {
     case 2: s[0xB] = static_cast<unsigned char>((v >> 1) % 4); break;
     case 3: Cond_ByteFE = static_cast<unsigned char>((v & 1) ? s[0xA] : v >> 1); break;
     case 4: Mem(AreaW1c_Count48_addr)[0] = static_cast<unsigned char>((v & 1) ? 0u : v >> 1); break;
-    case 5: SetLong(Mem(ObjTrio_addr + 0x34), static_cast<std::int32_t>(Long(Mem(ObjTrio_addr + 0x34)) + static_cast<std::int32_t>((v & 0xFFFF) - 0x8000))); break;
+    case 5: SetLong(Mem(Party_Members_addr + 0x34), static_cast<std::int32_t>(Long(Mem(Party_Members_addr + 0x34)) + static_cast<std::int32_t>((v & 0xFFFF) - 0x8000))); break;
     default: break;
     }
 }

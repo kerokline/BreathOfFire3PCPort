@@ -258,7 +258,7 @@ U ArriveAnswer(const U*, U answer) {
 // moves the facings both callers read after it.
 U TurnStepEffect(const U*, U answer) {
     const U n = ah::Noise();
-    if ((n & 3) == 1) B(ObjTrio_addr + 0x8) = static_cast<unsigned char>((n >> 8) & 7);
+    if ((n & 3) == 1) B(Party_Members_addr + 0x8) = static_cast<unsigned char>((n >> 8) & 7);
     if ((n & 0x30) == 0x10) Sprite_Current[8] = static_cast<unsigned char>((n >> 12) & 7);
     return n % 3 == 0 ? answer : answer & 0xFFFFFF00u;
 }
@@ -431,7 +431,7 @@ void SeedWm(unsigned k) {
     switch (k) {
     case kPlateRun:
         if (ah::Half()) Field_ScriptFlags2 = static_cast<unsigned short>(Field_ScriptFlags2 ^ 0x1000);
-        if (ah::Half()) B(ObjTrio_addr + 0x9) = static_cast<unsigned char>(AH_PICK(0, 1, 0xFF, 0x80));
+        if (ah::Half()) B(Party_Members_addr + 0x9) = static_cast<unsigned char>(AH_PICK(0, 1, 0xFF, 0x80));
         break;
     case kPlateShow:
         o[0xB] = static_cast<unsigned char>(ah::Often() ? AH_PICK(1, 1, 1, 2, 3, 4, 0, 5) : ah::Next());
@@ -669,13 +669,13 @@ void Seed104(unsigned k) {
     case kBoatFollow:
         Draw_PassFlags = static_cast<unsigned char>(ah::Often() ? AH_PICK(1, 2, 8, 0x10, 0x1B, 4, 0x20, 0xE4) : ah::Next());
         B(Field_StatusBits_addr) = static_cast<unsigned char>(ah::Half() ? B(Field_StatusBits_addr) & ~0x40u : B(Field_StatusBits_addr) | 0x40u);
-        if (ah::Often()) B(ObjTrio_addr + 0xa) = static_cast<unsigned char>(ah::Half() ? 0 : ah::Next());
+        if (ah::Often()) B(Party_Members_addr + 0xa) = static_cast<unsigned char>(ah::Half() ? 0 : ah::Next());
         break;
     case kDrawEngineGauge:
         break;
     case kBoatTurn:
         if (ah::Often()) o[8] = static_cast<unsigned char>(ah::Next() % 8);
-        if (ah::Often()) B(ObjTrio_addr + 0x8) = ah::Half() ? o[8] : static_cast<unsigned char>(ah::Next() % 8);
+        if (ah::Often()) B(Party_Members_addr + 0x8) = ah::Half() ? o[8] : static_cast<unsigned char>(ah::Next() % 8);
         break;
     case kBoatTurnStep:
         if (ah::Often()) o[8] = static_cast<unsigned char>(ah::Next() % 8);
@@ -694,7 +694,7 @@ void Seed104(unsigned k) {
     case kCountdown:
         Sprite_Current = Mem(Effect_Objects_addr + (ah::Next() % at::kEffectCount) * at::kEffectStride);
         Field_Request = static_cast<unsigned char>(ah::Often() ? AH_PICK(0, 0, 0, 5, 1, 2) : ah::Next());
-        if (ah::Often()) B(ObjTrio_addr + 0x1) = static_cast<unsigned char>(ah::Half() ? 0xC : AH_PICK(0xB, 0xD, 0x8C, 0));
+        if (ah::Often()) B(Party_Members_addr + 0x1) = static_cast<unsigned char>(ah::Half() ? 0xC : AH_PICK(0xB, 0xD, 0x8C, 0));
         Sprite_Current[0xA] = static_cast<unsigned char>(ah::Often() ? AH_PICK(0, 0, 1, 2, 3, 0x1D, 0x1E, 0xFF, 0x80) : ah::Next());
         Sprite_Current[9] = static_cast<unsigned char>(ah::Often() ? AH_PICK(0, 0, 1, 9, 10, 11, 0x19, 0xFF) : ah::Next());
         if (ah::Half()) Frame_Counter = AH_PICK(0, 4, 3, 7, 8, 0xE, 0xF, 0xFFFFFFFFu);
@@ -755,7 +755,7 @@ void Disturb104(U h) {
     const auto v = static_cast<unsigned char>(h >> 20);
     switch ((h >> 8) % 7) {
     case 0: B(AreaW0c_TailState_addr) = static_cast<unsigned char>(h & 0x100 ? v % 5 : v); break;
-    case 1: B(ObjTrio_addr + 0x8) = static_cast<unsigned char>(v & 7); break;
+    case 1: B(Party_Members_addr + 0x8) = static_cast<unsigned char>(v & 7); break;
     case 2: if (Sprite_Current != nullptr) Sprite_Current[0xB] = static_cast<unsigned char>(h & 0x100 ? 0x40 : v); break;
     case 3: SetWord(Mem(Input_Held_addr), h & 0x100 ? Word(Mem(Gfx_UnpackScratch_addr + 0x1f002)) : 0); break;
     case 4: ah::SetPointer(Field_ActiveMember_addr, SomeRecord(h >> 16)); break;
@@ -806,7 +806,7 @@ void Seed105(unsigned k) {
     case k105Step:
         if (ah::Often()) B(Cond_ByteFA_addr) = static_cast<unsigned char>(AH_PICK(9, 9, 0xA, 0xB, 0, 0x80, 0xFF, 0x7F));
         if (ah::Often()) B(Cond_ByteFD_addr) = static_cast<unsigned char>(ah::Half() ? 0 : AH_PICK(1, 0x80, 0xFF));
-        if (ah::Often()) B(ObjTrio_addr + 0x8) = static_cast<unsigned char>(ah::Next() % 8);
+        if (ah::Often()) B(Party_Members_addr + 0x8) = static_cast<unsigned char>(ah::Next() % 8);
         break;
     case k105Init:
         SetWord(Mem(Area_Previous_addr), ah::Often() ? AH_PICK(0x57, 0x57, 0x56, 0x58, 0x157, 0x8057) : ah::Next());
@@ -826,7 +826,7 @@ void Seed106(unsigned k) {
     Common(106, k);
     switch (k) {
     case k106Handler0:
-        if (ah::Often()) B(ObjTrio_addr + 0x89) = static_cast<unsigned char>(ah::Next() % 0x20);
+        if (ah::Often()) B(Party_Members_addr + 0x89) = static_cast<unsigned char>(ah::Next() % 0x20);
         break;
     case k106Tail:
         B(AreaW0c_TailState_addr) = static_cast<unsigned char>(ah::Often() ? AH_PICK(0, 2, 0xA, 0xC, 0xE, 0x10, 1, 3, 4, 8, 0xB, 0x11, 0xFF, 0x80) : ah::Next());

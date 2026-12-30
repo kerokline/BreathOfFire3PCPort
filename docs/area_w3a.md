@@ -286,7 +286,7 @@ record-4 about 2,000; area 116's effect states 2,963 / 3,037); area 116's
    and the unchecked `.data` dispatches (ours aborts past each of the six
    tables, and past `Area116_EffectStates`' two, as AR0C's..AR2D's do).
 2. The member frames walk records to `Field_MemberCount` unchecked
-   against `ObjTrio`'s three (a count above 3 would write `+0x128`, `+9`,
+   against `Party_Members`'s three (a count above 3 would write `+0x128`, `+9`,
    `+8` past them); their bit b8 is 0 for a member index of 8 and more (the
    8-bit shift), so such a member would never be marked. `MemberRect`
    indexes records by member & 0xFF unchecked. The field keeps the count

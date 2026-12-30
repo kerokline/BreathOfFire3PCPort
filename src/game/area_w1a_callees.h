@@ -60,12 +60,12 @@ constexpr unsigned kKeyItemCount = 0x20;
 constexpr ::bof3::image::Va kFocusObject{0x903804};
 // Cond_ByteFD's value on entry (mode_flow_callees.h's kLastZone).
 constexpr ::bof3::image::Va kEntryZone{0x905E68};
-// The leader's record (ObjTrio): its +8 (direction), +0x89; records 1, 2.
+// The leader's record (Party_Members): its +8 (direction), +0x89; records 1, 2.
 constexpr ::bof3::image::Va kLeader{0x802D40};
-// kLeaderByte8: now ObjTrio[0].direction (symbols.toml).
-// kLeaderByte89: now ObjTrio[0].char_id (symbols.toml).
-// kPartyRecord1: now ObjTrio (symbols.toml). record 1 (ObjTrio_addr + 0x14C; Field_Members[4] until stage C4).
-// kPartyRecord2: now ObjTrio[2] (symbols.toml).
+// kLeaderByte8: now Party_Members[0].direction (symbols.toml).
+// kLeaderByte89: now Party_Members[0].char_id (symbols.toml).
+// kPartyRecord1: now Party_Members (symbols.toml). record 1 (Party_Members_addr + 0x14C; Field_Members[4] until stage C4).
+// kPartyRecord2: now Party_Members[2] (symbols.toml).
 // The cell step per direction: two signed bytes (x, z), 2 bytes apart
 // (event_ops_callees.h's kCellDelta).
 constexpr ::bof3::image::Va kCellDelta{0x66971C};

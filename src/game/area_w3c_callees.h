@@ -45,12 +45,12 @@ constexpr ::bof3::image::Va kVar7Step{0x8034E5};
 // kPartyList0: now Cond_Flags[0xd2] (symbols.toml).
 // kPartyList1: now Cond_Flags[0xd3] (symbols.toml).
 // kPartyList2: now Cond_Flags[0xd4] (symbols.toml).
-// The party's records (ObjTrio: three of 0x14C); the leader's byte +0x89
+// The party's records (Party_Members: three of 0x14C); the leader's byte +0x89
 // (Character_IndexById's index, area_w2d's reading) and its dword +0x134
 // (Field_StepCount is set from it less 5, area_w1f's kLeaderZone).
 constexpr ::bof3::image::Va kParty{0x802D40};
 constexpr std::uint32_t kPartyStride = 0x14C;
-// kLeader89: now ObjTrio[0].char_id (symbols.toml).
+// kLeader89: now Party_Members[0].char_id (symbols.toml).
 constexpr ::bof3::image::Va kLeaderZone{0x802E74};
 // The previous area (u16): the inits test it (area_w2c_callees.h's kLastArea).
 constexpr ::bof3::image::Va kLastArea{0x802290};

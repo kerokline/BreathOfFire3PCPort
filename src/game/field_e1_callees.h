@@ -90,11 +90,11 @@ constexpr std::uint32_t kFlags2Lo = 0x905BA4;         // Field_ScriptFlags2's lo
 constexpr std::uint32_t kFlagsLo = 0x9039A2;          // Field_ScriptFlags' low byte, tested as a byte
 constexpr std::uint32_t kPools = 0x803580;            // MessagePools: the script pool, u16 offsets by id
 
-// ObjTrio (the party's records, stride 0x14C) and Sprite_Objects (0xA4).
+// Party_Members (the party's records, stride 0x14C) and Sprite_Objects (0xA4).
 constexpr std::uint32_t kObjStride = 0x14C;
 constexpr std::uint32_t kSpriteStride = 0xA4;
-// kLeaderX: now ObjTrio[0].x / ObjTrio[0].x_whole (symbols.toml). ObjTrio +0x34: the leader's x (16.16); +2 the whole part
-// kLeaderZ: now ObjTrio[0].z / ObjTrio[0].z_whole (symbols.toml). +0x38: z
-// kLeaderHeight: now ObjTrio[0].height_whole (symbols.toml). +0x3E: the height (s16)
+// kLeaderX: now Party_Members[0].x / Party_Members[0].x_whole (symbols.toml). Party_Members +0x34: the leader's x (16.16); +2 the whole part
+// kLeaderZ: now Party_Members[0].z / Party_Members[0].z_whole (symbols.toml). +0x38: z
+// kLeaderHeight: now Party_Members[0].height_whole (symbols.toml). +0x3E: the height (s16)
 
 }  // namespace field_e1::at

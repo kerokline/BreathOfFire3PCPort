@@ -92,7 +92,7 @@ U Place(const char* who, U table, unsigned count) {
 // next cell's start. The gate's test is (0x8000, 0x10000); "two cells away"
 // is its negation at (0x20000, 0x20000).
 bool Within(const unsigned char* s, bool z_axis, std::int32_t edge, std::int32_t cross) {
-    const U lx = static_cast<std::uint32_t>(ObjTrio[0].x), lz = static_cast<std::uint32_t>(ObjTrio[0].z);
+    const U lx = static_cast<std::uint32_t>(Party_Members[0].x), lz = static_cast<std::uint32_t>(Party_Members[0].z);
     const U x = static_cast<U>(S16(Word(s + 0x36))), z = static_cast<U>(S16(Word(s + 0x3A)));
     U along, across;
     if (z_axis) {
@@ -452,17 +452,17 @@ extern "C" void __cdecl EffectKind18Sub42_Draw(unsigned variant, int height) {
 }
 
 // original 0x509C00: the party member within reach of the point (x, z), 16.16:
-// for each of the Field_MemberCount ObjTrio records in use, its point moved by
+// for each of the Field_MemberCount Party_Members records in use, its point moved by
 // its velocity (+0xC, +0x10) times +9, within ((+0x70 byte) + 3) << 15 on both
 // axes. Answers the member in al, 0xFF for none.
 extern "C" unsigned char __cdecl EffectKind18Sub42_MemberNear(std::int32_t x, std::int32_t z) {
     const U count = Field_MemberCount;
     for (U i = 0; i < count; ++i) {
         if (i >= at::kObjTrioCount)
-            bof3::Fatal("EffectKind18Sub42_MemberNear: Field_MemberCount is %u, past the three ObjTrio records - the "
+            bof3::Fatal("EffectKind18Sub42_MemberNear: Field_MemberCount is %u, past the three Party_Members records - the "
                         "original reads what follows them (docs/effect_5f.md section 6)",
                         (unsigned)count);
-        const unsigned char* const o = rv::Bytes(&ObjTrio[i]);
+        const unsigned char* const o = rv::Bytes(&Party_Members[i]);
         auto* const oo = rv::AsConst<records::PartyMember>(o);
         if (o[0] == 0) continue;
         const U t = o[9];

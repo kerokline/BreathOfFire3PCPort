@@ -404,12 +404,12 @@ void Seed(unsigned k) {
         }
         const U dx = PickOf(0, 0x10000, 0x18000, 0x30000, 0xFFFF0000u, sh::Next());
         const U dz = PickOf(0, 0x10000, 0x18000, 0x30000, 0xFFFF0000u, sh::Next());
-        SetLong(Mem(ObjTrio_addr + 0x34), static_cast<std::int32_t>(static_cast<U>(Long(s + 0x34)) + dx));
-        SetLong(Mem(ObjTrio_addr + 0x38), static_cast<std::int32_t>(static_cast<U>(Long(s + 0x38)) + dz));
+        SetLong(Mem(Party_Members_addr + 0x34), static_cast<std::int32_t>(static_cast<U>(Long(s + 0x34)) + dx));
+        SetLong(Mem(Party_Members_addr + 0x38), static_cast<std::int32_t>(static_cast<U>(Long(s + 0x38)) + dz));
         break;
     }
     case kBest:
-        Mem(ObjTrio_addr + 0x9)[0] = static_cast<unsigned char>(PickOf(0, 1, 2, 8, sh::Next()));
+        Mem(Party_Members_addr + 0x9)[0] = static_cast<unsigned char>(PickOf(0, 1, 2, 8, sh::Next()));
         break;
     case kFadeOutStep:
     case kFadeInStep: {

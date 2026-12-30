@@ -68,7 +68,7 @@ void ArmTail(unsigned char kind, unsigned char state) {
 // nibble) is the leader's direction byte (the whole byte: 0x10 or more matches
 // none); `count` when none - the search the three cell hooks open with.
 unsigned FindCell(U table, unsigned count, unsigned stride, std::int32_t x, std::int32_t z) {
-    const unsigned char pose = B(::bof3::Img(ObjTrio_addr) + 0x8);
+    const unsigned char pose = B(::bof3::Img(Party_Members_addr) + 0x8);
     for (unsigned i = 0; i < count; ++i) {
         const unsigned char* const e = Mem(table + i * stride);
         if (e[0] == static_cast<unsigned char>(x) && e[1] == static_cast<unsigned char>(z) && (e[2] & 0xF) == pose) return i;
@@ -97,7 +97,7 @@ extern "C" void __cdecl Area140_ChoiceArmTail41(void) {
 extern "C" void __cdecl Area140_FlagIfLeader89Is567(void) {
     unsigned char* const member = Field_ActiveMember;
     member[0x80] = static_cast<unsigned char>(member[0x80] & 0xFE);
-    const unsigned char v = B(::bof3::Img(ObjTrio_addr) + 0x89);
+    const unsigned char v = B(::bof3::Img(Party_Members_addr) + 0x89);
     if (v != 5 && v != 6 && v != 7) return;
     AH_CALL(Flags_Set)(StoryFlags(), 0x54);
     AH_CALL(MoveCmd_TestFB)(2, 7);
@@ -122,13 +122,13 @@ extern "C" void __cdecl Area140_FollowAndAct(void) {
         ScriptStep(4);
         return;
     }
-    Sprite_Current[8] = B(::bof3::Img(ObjTrio_addr) + 0x8);
+    Sprite_Current[8] = B(::bof3::Img(Party_Members_addr) + 0x8);
     const unsigned char* const cur = Sprite_Current;
     const unsigned char d = cur[8];
     const unsigned char* const delta = Mem(::bof3::Img(at::kCellDelta.v) + d * 2u);
     const auto x = static_cast<std::uint16_t>(static_cast<signed char>(delta[0]) + rv::As<records::SpriteObject>(cur)->x_whole);
     const auto z = static_cast<std::uint16_t>(static_cast<signed char>(delta[1]) + rv::As<records::SpriteObject>(cur)->z_whole);
-    if (B(::bof3::Img(ObjTrio_addr) + 0x9) != 0 && B(::bof3::Img(ObjTrio_addr) + 0x137) == 1) {
+    if (B(::bof3::Img(Party_Members_addr) + 0x9) != 0 && B(::bof3::Img(Party_Members_addr) + 0x137) == 1) {
         if (AH_CALL(Area140_BlockedAhead)(x, z) == 0 && static_cast<std::uint16_t>(x - 0x44) < 0xD &&
             static_cast<std::uint16_t>(z - 6) < 0xB) {
             MoveScript_Object[7] = 2;
@@ -181,7 +181,7 @@ extern "C" void __cdecl Area140_Tail41(void) {
         AH_CALL(ScriptFlags_Clear40)();
         AH_CALL(Party_DropIn)(0);
         Field_ScriptFlags = static_cast<unsigned short>(Field_ScriptFlags | 0x1270);
-        B(::bof3::Img(ObjTrio_addr) + 0x48) = 1;
+        B(::bof3::Img(Party_Members_addr) + 0x48) = 1;
         AH_CALL(Flags_Set)(StoryFlags(), 0x66);
         B(::bof3::Img(AreaW0c_TailState_addr)) = 1;
         return;
@@ -217,7 +217,7 @@ extern "C" void __cdecl Area140_Tail41(void) {
     case 7:
         AH_CALL(ScriptFlags_Clear40)();
         Field_ScriptFlags = static_cast<unsigned short>(Field_ScriptFlags & 0xED8F);
-        B(::bof3::Img(ObjTrio_addr) + 0x48) = 0;
+        B(::bof3::Img(Party_Members_addr) + 0x48) = 0;
         AH_CALL(Flags_Clear)(StoryFlags(), 0x66);
         AH_CALL(Field_EncounterThresholdRoll)(0);
         B(::bof3::Img(AreaW0a_TailKind_addr)) = 0;
@@ -273,7 +273,7 @@ extern "C" unsigned char __cdecl Area140_CellHook(std::int32_t x, std::int32_t z
         const unsigned char* const r = Mem(::bof3::Img(Area140_CellRects_addr) + rect * 4);
         const std::uint16_t rx = Word(r), rz = Word(r + 2);
         for (unsigned m = 0; m < count; ++m) {
-            const unsigned char* const p = Mem(::bof3::Img(ObjTrio_addr) + m * at::kPartyStride);
+            const unsigned char* const p = Mem(::bof3::Img(Party_Members_addr) + m * at::kPartyStride);
             const auto* const tP = rv::AsConst<records::PartyMember>(p);
             const U n = p[9];
             const U px = static_cast<U>(tP->step_x) * n + static_cast<U>(tP->x);

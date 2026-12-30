@@ -32,7 +32,7 @@ member-sprites').
 
 ## 1. What each function does
 
-"Sprite_Current" is the sprite whose state runs (the leader's `ObjTrio`
+"Sprite_Current" is the sprite whose state runs (the leader's `Party_Members`
 record in play); `+2` / `+3` its state / step bytes, `+8` its facing, `+0x2C`
 a word (the member), `+0x34` / `+0x38` its 16.16 x / z, `+0x36` / `+0x3A` their
 cell words, `+0x3E` its height word, `+0x70` the raised flag. "A row" is one
@@ -366,7 +366,7 @@ text buffer), `Inventory_Add`, `Msg_OpenSystem`, `Sound_PlayEffect`,
 `AreaMap_Elevation`, `Sprite_ScriptTickOnce`, `Char_LoseHp`.
 
 **The state**: field mode's standard regions (Sprite_Current and the sprite
-records, `ObjTrio`, `Field_State`, `Effect_Objects`, the cells
+records, `Party_Members`, `Field_State`, `Effect_Objects`, the cells
 `0x903850..0x90385F`, `Field_InputFlags`, `Field_ScriptFlags`,
 `Field_Request`, the wait word) and five of the group's:
 `Field_DirectionSteps` (0x40), the cell-ahead offsets `0x66971C` (0x10),

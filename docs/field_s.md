@@ -199,7 +199,7 @@ reads. Each callee's reading, and the fuzz's mask (`field_s_fuzz.cpp`,
 the caller's stack: every format here takes one number). **For the harness
 fold:** these masks, a three-word `Crt_sprintf`, `Port_DroppedCall` at four
 words (`0x581300` pushes four), `Party_Count` answering 0..3 (a random count
-runs the callers' loops past `ObjTrio` and the party lists), and
+runs the callers' loops past `Party_Members` and the party lists), and
 `Menu_ListScroll` writing its two out-bytes (below).
 
 ## 4. The fuzz (`field_s_fuzz.cpp`)

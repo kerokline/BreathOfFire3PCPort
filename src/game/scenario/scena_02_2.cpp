@@ -63,9 +63,9 @@ void ScriptOr(unsigned bits) { Field_ScriptFlags = static_cast<unsigned short>(F
 
 void ScriptXor(unsigned bits) { Field_ScriptFlags = static_cast<unsigned short>(Field_ScriptFlags ^ bits); }
 
-// The leader's record (ObjTrio's first member): +0x34 x, +0x38 z (16.16),
+// The leader's record (Party_Members's first member): +0x34 x, +0x38 z (16.16),
 // +0x36 / +0x3A the cell words, +0x4B, +8.
-unsigned char* Leader() { return rv::Bytes(ObjTrio); }
+unsigned char* Leader() { return rv::Bytes(Party_Members); }
 
 unsigned LeaderCellX() { return rv::As<records::SpriteHead>(Leader())->x_whole; }
 
@@ -133,7 +133,7 @@ unsigned char* Effect() { return rv::Bytes(Effect_Objects) + (static_cast<std::u
 // sprite-family pointer; it is used below +0x80 only (the sprite head every
 // family shares) unless the pointer is a Sprite_Objects / Sprite_ObjectsExtra /
 // Sprite_Kind2 record. rv::As<records::PartyMember>(p) is given party members
-// (ObjTrio, Field_State), rv::As<records::EffectObject>(p) effect objects
+// (Party_Members, Field_State), rv::As<records::EffectObject>(p) effect objects
 // (Effect_Objects).
 // A kind-0x13 effect live at (x, z) with +0x6C `far` and +9 `life`.
 void AimEffect(int x, int z, int far, unsigned life) {
@@ -1565,7 +1565,7 @@ extern "C" void __cdecl Scena02_Scene10(void) {
         SetRun(0);
         return;
     case 0xF:
-        if (rv::Bytes(&ObjTrio[1])[0x137] == 7) return;
+        if (rv::Bytes(&Party_Members[1])[0x137] == 7) return;
         DropIn(2);
         SetStep(0x10);
         return;

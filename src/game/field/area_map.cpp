@@ -122,7 +122,7 @@ unsigned char Channel(std::uint32_t colour, unsigned shift) {
     return static_cast<unsigned char>(((colour >> shift) & 0x1Fu) << 3);
 }
 
-// The party's three field objects: ObjTrio 0x802D40, 0x14C bytes each (the
+// The party's three field objects: Party_Members 0x802D40, 0x14C bytes each (the
 // PSX's 0x140). Read here: the position dwords +0x34 / +0x38, the slot byte
 // +0x29 (what Sprite_Draw commits the sprite's primitives to) and bit 0 of
 // the flag byte +0x138 (what MapView_CheckHeightScale tests).
@@ -130,7 +130,7 @@ constexpr std::uint32_t kTrioPosition = 0x34, kTrioSlot = 0x29, kTrioFlags = 0x1
 
 // A fourth object record at 0x905DA0, unnamed in symbols.toml: the one
 // GameMode_Field's request 9 sets up and MapView_CheckHeightScale tests bit 0
-// of its byte +0xB for, as it tests ObjTrio's +0x138. AreaMap_SlotZones
+// of its byte +0xB for, as it tests Party_Members's +0x138. AreaMap_SlotZones
 // reads its position +0x34 / +0x38 and sets or clears that bit; it has no
 // slot byte in the zone's sense (the PSX twin does the same for its record
 // at 0x8014629C / byte 0x80146273).
@@ -294,7 +294,7 @@ std::uint16_t WFieldE2(U a) { return move_script::Word(move_script::At(a)); }
 U Key(const void* p) { return Low32(p); }
 
 // The record views (game/record_views.h): the leader helpers run on the leader,
-// an ObjTrio record, and Field_State is one.
+// an Party_Members record, and Field_State is one.
 U LongAt(const unsigned char* p) { return static_cast<U>(move_script::Long(p)); }
 
 int S8FieldE2(unsigned v) { return static_cast<signed char>(v); }
@@ -2822,7 +2822,7 @@ extern "C" void __cdecl AreaMap_SlotZones(const unsigned char* entry) {
             return cx >= x0 && cx < x0 + width && cz >= z0 && cz < z0 + depth;
         };
         for (unsigned k = 0; k < 3; ++k) {
-            unsigned char* const object = rv::Bytes(&ObjTrio[k]);
+            unsigned char* const object = rv::Bytes(&Party_Members[k]);
             if (!inside(object + kTrioPosition)) continue;
             if (zone[0] & 1) {
                 object[kTrioFlags] |= 1;

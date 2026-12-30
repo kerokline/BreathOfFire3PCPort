@@ -33,13 +33,13 @@ site	src/game/achievements/ra_view.cpp	58	raw_literal	-	0x675F88	0x675f88	data	g
 site	src/game/achievements/ra_view.cpp	65	raw_literal	-	0x675F98	0x675f98	data	game	engine	init	-	-	{0x1DB080, 0x30, image::Va{0x675F98}},
 site	src/game/achievements/ra_view.cpp	90	const_def	derived	kEffectPc	0x7e11e0	data	game	engine	module	Effect_Objects	-	constexpr image::Va kEffectPc{Effect_Objects_addr};
 site	src/game/achievements/ra_view.cpp	94	const_def	derived	kEnemyPc	0x93b960	data	game	engine	module	Battle_Enemies	-	constexpr image::Va kEnemyPc{Battle_Enemies_addr};
-site	src/game/achievements/ra_view.cpp	99	const_def	derived	kPartyPc	0x802d40	data	game	engine	module	ObjTrio	-	constexpr image::Va kPartyPc{ObjTrio_addr};
+site	src/game/achievements/ra_view.cpp	99	const_def	derived	kPartyPc	0x802d40	data	game	engine	module	Party_Members	-	constexpr image::Va kPartyPc{Party_Members_addr};
 site	src/game/achievements/ra_view.cpp	120	module_const	-	kBlockPc	0x9039e0	data	game	engine	call	-	file	if (f < 5) return PcByte(kBlockPc.v + off);
 site	src/game/achievements/ra_view.cpp	122	module_const	-	kBlockPc	0x9039e0	data	game	engine	call	-	file	return PcByte(kBlockPc.v + off + 4);
 site	src/game/achievements/ra_view.cpp	125	module_const	-	kBlockPc	0x9039e0	data	game	engine	call	-	file	return PcByte(kBlockPc.v + off);
 site	src/game/achievements/ra_view.cpp	133	module_const	-	kEffectPc	0x7e11e0	data	game	engine	call	Effect_Objects	file	return PcByte(kEffectPc.v + kEffectPcStride * n + o);
 site	src/game/achievements/ra_view.cpp	137	module_const	-	kEnemyPc	0x93b960	data	game	engine	-	Battle_Enemies	file	const std::uint32_t pc = kEnemyPc.v + kEnemyPcStride * n;
-site	src/game/achievements/ra_view.cpp	144	module_const	-	kPartyPc	0x802d40	data	game	engine	-	ObjTrio	file	const std::uint32_t pc = kPartyPc.v + kPartyPcStride * k;
+site	src/game/achievements/ra_view.cpp	144	module_const	-	kPartyPc	0x802d40	data	game	engine	-	Party_Members	file	const std::uint32_t pc = kPartyPc.v + kPartyPcStride * k;
 site	src/game/achievements/ra_view.cpp	156	module_const	-	kBlockPc	0x9039e0	data	game	engine	call	-	file	static_assert(Off(kBlockPsx, kBlockPc) == 0);
 site	src/game/achievements/ra_view.cpp	157	module_const	-	kBlockPc	0x9039e0	data	game	engine	call	-	file	static_assert(Off(kBlockPsx + kChrOff + 4, kBlockPc) == kChrOff + 4);
 site	src/game/achievements/ra_view.cpp	158	module_const	-	kBlockPc	0x9039e0	data	game	engine	call	-	file	static_assert(Off(kBlockPsx + kChrOff + 5, kBlockPc) == kChrOff + 9);
@@ -47,8 +47,8 @@ site	src/game/achievements/ra_view.cpp	160	module_const	-	kBlockPc	0x9039e0	data
 site	src/game/achievements/ra_view.cpp	161	module_const	-	kBlockPc	0x9039e0	data	game	engine	call	-	file	static_assert(Off(kBlockPsx + 0x5B0, kBlockPc) == 0x5B0);
 site	src/game/achievements/ra_view.cpp	165	module_const	-	kEffectPc	0x7e11e0	data	game	engine	call	Effect_Objects	file	static_assert(Off(kEffectPsx + 0x74, kEffectPc) == 0x80);
 site	src/game/achievements/ra_view.cpp	166	module_const	-	kEnemyPc	0x93b960	data	game	engine	call	Battle_Enemies	file	static_assert(Off(kEnemyPsx + 0x118 + 0x7C, kEnemyPc) == 0x128 + 0x8C);
-site	src/game/achievements/ra_view.cpp	168	module_const	-	kPartyPc	0x802d40	data	game	engine	call	ObjTrio	file	static_assert(Off(kPartyPsx + 0x140 + 0x79, kPartyPc) == 0x14C + 0x89);
-site	src/game/achievements/ra_view.cpp	169	module_const	-	kPartyPc	0x802d40	data	game	engine	call	ObjTrio	file	static_assert(Off(kPartyPsx + 0x118, kPartyPc) == 0x124);
+site	src/game/achievements/ra_view.cpp	168	module_const	-	kPartyPc	0x802d40	data	game	engine	call	Party_Members	file	static_assert(Off(kPartyPsx + 0x140 + 0x79, kPartyPc) == 0x14C + 0x89);
+site	src/game/achievements/ra_view.cpp	169	module_const	-	kPartyPc	0x802d40	data	game	engine	call	Party_Members	file	static_assert(Off(kPartyPsx + 0x118, kPartyPc) == 0x124);
 site	src/game/area/area_00.cpp	30	at_global	-	at::kMessage	0x7dee48	data	game	area	base_helper	-	-	void SetMessage(unsigned v) { SetWord(Mem(::bof3::Img(at::kMessage.v)), v); }
 site	src/game/area/area_00.cpp	40	at_global	-	at::kVar3	0x903848	data	game	area	base_helper	-	-	Mem(::bof3::Img(at::kVar3.v))[0] = 0x14;
 site	src/game/area/area_00.cpp	41	at_global	-	at::kVar6	0x90384b	data	game	area	base_helper	-	-	Mem(::bof3::Img(at::kVar6.v))[0] = 0x14;
@@ -142,7 +142,7 @@ site	src/game/area/area_104.cpp	982	abs_call	via=Phase	kBoatFollow	0x415860	code
 site	src/game/area/area_104.cpp	1013	abs_call	via=Phase	kBoatSpin	0x415b40	code	game	area	call	Area104_BoatSpin	file	area_harness::Phase(kBoatSpin.v)();
 site	src/game/area/area_104.cpp	1029	abs_call	via=Phase	kBoatTurn	0x415a10	code	game	area	call	Area104_BoatTurn	file	area_harness::Phase(kBoatTurn.v)();
 site	src/game/area/area_104.cpp	1032	abs_call	via=Phase	kBoatFollow	0x415860	code	game	area	call	Area104_BoatFollow	file	area_harness::Phase(kBoatFollow.v)();
-site	src/game/area/area_104.cpp	1046	raw_literal	-	0x800000u	0x800000	data	game	area	cast	Gfx_PacketPools+0x1e400	aligned_8000	const auto y = static_cast<std::int32_t>(static_cast<std::uint32_t>(ObjTrio[0].height) + 0x800000u);
+site	src/game/area/area_104.cpp	1046	raw_literal	-	0x800000u	0x800000	data	game	area	cast	Gfx_PacketPools+0x1e400	aligned_8000	const auto y = static_cast<std::int32_t>(static_cast<std::uint32_t>(Party_Members[0].height) + 0x800000u);
 site	src/game/area/area_104.cpp	1048	abs_call	via=AH_AT	area_w2e::kSteamRise	0x41c5b0	code	game	area	call	Area121_SteamRise	include	AH_AT(area_harness::Handler, area_w2e::kSteamRise.v)();
 site	src/game/area/area_104.cpp	1170	at_global	-	area_w2e::at::kCountdownFormat	0x61bc74	data	game	area	base_helper	-	-	AH_CALL(Crt_sprintf)(reinterpret_cast<char*>(At(::bof3::Img(area_w2e::at::kCountdownText.v))), reinterpret_cast<const char*>(At(::bof3::Img(area_w2e::at::kCount
 site	src/game/area/area_104.cpp	1170	at_global	-	area_w2e::at::kCountdownText	0x904ba0	data	game	area	base_helper	-	-	AH_CALL(Crt_sprintf)(reinterpret_cast<char*>(At(::bof3::Img(area_w2e::at::kCountdownText.v))), reinterpret_cast<const char*>(At(::bof3::Img(area_w2e::at::kCount
@@ -155,7 +155,7 @@ site	src/game/area/area_104.cpp	1299	at_global	-	area_w2e::at::kPanelTrisEnd	0x6
 site	src/game/area/area_104.cpp	1417	code_const	gen_func	bof3::addr::Area104_TideCountdown	0x415d50	code	game	area	call	Area104_TideCountdown	-	if (Cheats_TideNoLimit() && !bof3::IsEnabled(bof3::addr::Area104_TideCountdown))
 site	src/game/area/area_104.cpp	1419	code_const	gen_func	bof3::addr::Area104_EngineStamina	0x4156c0	code	game	area	call	Area104_EngineStamina	-	if (Cheats_EngineNoStall() && !bof3::IsEnabled(bof3::addr::Area104_EngineStamina))
 site	src/game/area/area_106.cpp	37	const_def	derived	kArmTail36	0x4168c0	code	game	area	module	Area106_ArmTail36	-	constexpr ::bof3::image::CodeVa kArmTail36{bof3::addr::Area106_ArmTail36};
-site	src/game/area/area_106.cpp	52	at_global	-	at::kEffectStates	0x66972c	data	game	area	base_helper	Character_IndexById	-	if (B(::bof3::Img(at::kEffectStates.v) + ObjTrio[0].char_id) != 0) return;
+site	src/game/area/area_106.cpp	52	at_global	-	at::kEffectStates	0x66972c	data	game	area	base_helper	Character_IndexById	-	if (B(::bof3::Img(at::kEffectStates.v) + Party_Members[0].char_id) != 0) return;
 site	src/game/area/area_106.cpp	155	abs_call	via=AH_AT	kArmTail36	0x4168c0	code	game	area	call	Area106_ArmTail36	file	const auto arm = AH_AT(ValueFn, kArmTail36.v);
 site	src/game/area/area_108.cpp	51	at_global	-	at::kMessage	0x7dee48	data	game	area	base_helper	-	-	void SetMessage(unsigned id) { SetWord(Mem(::bof3::Img(at::kMessage.v)), id); }
 site	src/game/area/area_108.cpp	61	at_global	-	at::kTailTimer	0x9039f6	data	game	area	base_helper	-	-	const unsigned v = (Word(Mem(::bof3::Img(at::kTailTimer.v))) - 1u) & 0xFFFFu;
@@ -270,13 +270,13 @@ site	src/game/area/area_121.cpp	971	abs_call	via=AH_AT	area_w3b::kLeaderControl	
 site	src/game/area/area_121.cpp	1043	abs_call	via=AH_AT	area_w3b::kBoatFollow	0x41c270	code	game	area	call	Area121_BoatFollow	include	AH_AT(Handler, area_w3b::kBoatFollow.v)();
 site	src/game/area/area_121.cpp	1069	abs_call	via=AH_AT	area_w3b::kEnginePlate	0x41c350	code	game	area	call	Area121_DrawEnginePlate	include	const auto gauge = AH_AT(GaugeFn, area_w3b::kEnginePlate.v);
 site	src/game/area/area_121.cpp	1070	abs_call	via=AH_AT	area_w3b::kGaugeRow104	0x415940	code	game	area	call	Area104_DrawEngineGauge	include	const auto row = AH_AT(RowFn, area_w3b::kGaugeRow104.v);
-site	src/game/area/area_121.cpp	1121	abs_call	via=AH_AT	area_w3b::kBoatTurnStep	0x41c440	code	game	area	call	Area121_BoatTurnStep	include	if (AH_AT(TurnFn, area_w3b::kBoatTurnStep.v)(Cur()[8], ObjTrio[0].direction) != 0) return;
-site	src/game/area/area_121.cpp	1122	abs_call	via=AH_AT	area_w3b::kBoatTurnStep	0x41c440	code	game	area	call	Area121_BoatTurnStep	include	if (AH_AT(TurnFn, area_w3b::kBoatTurnStep.v)(Cur()[8] ^ 4u, ObjTrio[0].direction) != 0) return;
+site	src/game/area/area_121.cpp	1121	abs_call	via=AH_AT	area_w3b::kBoatTurnStep	0x41c440	code	game	area	call	Area121_BoatTurnStep	include	if (AH_AT(TurnFn, area_w3b::kBoatTurnStep.v)(Cur()[8], Party_Members[0].direction) != 0) return;
+site	src/game/area/area_121.cpp	1122	abs_call	via=AH_AT	area_w3b::kBoatTurnStep	0x41c440	code	game	area	call	Area121_BoatTurnStep	include	if (AH_AT(TurnFn, area_w3b::kBoatTurnStep.v)(Cur()[8] ^ 4u, Party_Members[0].direction) != 0) return;
 site	src/game/area/area_121.cpp	1125	abs_call	via=AH_AT	area_w3b::kBoatFollow	0x41c270	code	game	area	call	Area121_BoatFollow	include	AH_AT(Handler, area_w3b::kBoatFollow.v)();
 site	src/game/area/area_121.cpp	1156	abs_call	via=AH_AT	area_w3b::kBoatTurn	0x41c510	code	game	area	call	Area121_BoatTurn	include	AH_AT(Handler, area_w3b::kBoatTurn.v)();
 site	src/game/area/area_121.cpp	1171	abs_call	via=AH_AT	area_w3b::kBoatFace	0x41c3e0	code	game	area	call	Area121_BoatFace	include	AH_AT(Handler, area_w3b::kBoatFace.v)();
 site	src/game/area/area_121.cpp	1174	abs_call	via=AH_AT	area_w3b::kBoatFollow	0x41c270	code	game	area	call	Area121_BoatFollow	include	AH_AT(Handler, area_w3b::kBoatFollow.v)();
-site	src/game/area/area_121.cpp	1189	raw_literal	-	0x800000u	0x800000	data	game	area	cast	Gfx_PacketPools+0x1e400	aligned_8000	rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->height, static_cast<std::int32_t>(static_cast<std::uint32_t>(ObjTrio[0].height) + 0x800000u));
+site	src/game/area/area_121.cpp	1189	raw_literal	-	0x800000u	0x800000	data	game	area	cast	Gfx_PacketPools+0x1e400	aligned_8000	rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->height, static_cast<std::int32_t>(static_cast<std::uint32_t>(Party_Members[0].height) + 0x800000u));
 site	src/game/area/area_121.cpp	1190	abs_call	via=AH_AT	area_w3b::kSteamRise	0x41c5b0	code	game	area	call	Area121_SteamRise	include	AH_AT(Handler, area_w3b::kSteamRise.v)();
 site	src/game/area/area_121.cpp	1252	abs_call	via=AH_AT	bof3::addr::Gte_RotTransPers4	0x5a85f0	code	game	area	call	Gte_RotTransPers4	-	AH_AT(Pers4, bof3::addr::Gte_RotTransPers4)(sv, sv + 4, sv + 8, sv + 12, reinterpret_cast<float*>(prim + 8),
 site	src/game/area/area_128.cpp	40	at_global	-	at::kMessage	0x7dee48	data	game	area	base_helper	-	-	void SetMessage(unsigned id) { SetWord(Mem(::bof3::Img(at::kMessage.v)), id); }
@@ -301,7 +301,7 @@ site	src/game/area/area_134.cpp	170	at_global	-	at::kMessageFormat	0x5e10c0	data
 site	src/game/area/area_134_callees.h	14	at_global	-	using::area_w3c::at::kCounter3	0x90384b	data	game	area	-	-	-	using ::area_w3c::at::kCounter3;
 site	src/game/area/area_134_callees.h	17	at_global	-	using::area_w3c::at::kMessage	0x7dee48	data	game	area	-	-	-	using ::area_w3c::at::kMessage;
 site	src/game/area/area_134_callees.h	19	at_global	-	using::area_w3c::at::kTextRecords	0x904ce0	data	game	area	-	Text_Records	-	using ::area_w3c::at::kTextRecords;
-site	src/game/area/area_135.cpp	193	at_global	-	at::kCounter3	0x90384b	data	game	area	base_helper	-	-	if (last == rv::Bytes(ObjTrio)) B(::bof3::Img(at::kCounter3.v)) = 8;
+site	src/game/area/area_135.cpp	193	at_global	-	at::kCounter3	0x90384b	data	game	area	base_helper	-	-	if (last == rv::Bytes(Party_Members)) B(::bof3::Img(at::kCounter3.v)) = 8;
 site	src/game/area/area_135.cpp	443	at_global	-	at::kScratch	0x903850	data	game	area	base_helper	SharedScratch	-	SetWord(Mem(::bof3::Img(at::kScratch.v)), slot);
 site	src/game/area/area_135.cpp	454	abs_call	via=AH_AT	area_w3d::kEngine46D710	0x46d710	code	game	area	call	EffectShards_LoadModel	include	AH_AT(void (__cdecl*)(), area_w3d::kEngine46D710.v)();
 site	src/game/area/area_135.cpp	475	abs_call	via=AH_AT	area_w3d::kEngine46D770	0x46d770	code	game	area	call	EffectShards_Step	include	AH_AT(void (__cdecl*)(), area_w3d::kEngine46D770.v)();
@@ -386,7 +386,7 @@ site	src/game/area/area_145.cpp	190	at_global	-	at::kTailTimer	0x9039f6	data	gam
 site	src/game/area/area_145.cpp	204	at_global	-	at::kCounter0	0x903848	data	game	area	base_helper	-	-	B(::bof3::Img(at::kCounter0.v)) = 8;
 site	src/game/area/area_145.cpp	208	at_global	-	at::kCounter0	0x903848	data	game	area	base_helper	-	-	B(::bof3::Img(at::kCounter0.v)) = 0xA;
 site	src/game/area/area_145.cpp	219	at_global	-	at::kRecordIndex	0x903851	data	game	area	base_helper	SharedScratch+0x1	-	B(::bof3::Img(at::kRecordIndex.v)) = index;
-site	src/game/area/area_145.cpp	248	base_offset	-	0x802D40u	0x802d40	data	game	area	base_helper	ObjTrio	-	const auto index = static_cast<std::int32_t>(Key(Field_State) - ::bof3::Img(0x802D40u)) / 0x14C;
+site	src/game/area/area_145.cpp	248	base_offset	-	0x802D40u	0x802d40	data	game	area	base_helper	Party_Members	-	const auto index = static_cast<std::int32_t>(Key(Field_State) - ::bof3::Img(0x802D40u)) / 0x14C;
 site	src/game/area/area_145.cpp	277	at_global	-	at::kArea145MemberMessages1	0x6336f0	data	game	area	base_helper	-	-	extern " " void __cdecl Area145_MessageByMember1(void) { MessageByMember(::bof3::Img(Area145_MemberKeys1_addr), ::bof3::Img(at::kArea145MemberMessages1.v)); }
 site	src/game/area/area_145.cpp	281	at_global	-	at::kArea145MemberMessages5	0x6336fc	data	game	area	base_helper	-	-	extern " " void __cdecl Area145_MessageByMember5(void) { MessageByMember(::bof3::Img(Area145_MemberKeys5_addr), ::bof3::Img(at::kArea145MemberMessages5.v)); }
 site	src/game/area/area_145.cpp	285	at_global	-	at::kArea145MemberMessagesB	0x633708	data	game	area	base_helper	-	-	extern " " void __cdecl Area145_MessageByMemberB(void) { MessageByMember(::bof3::Img(Area145_MemberKeysB_addr), ::bof3::Img(at::kArea145MemberMessagesB.v)); }
@@ -418,7 +418,7 @@ site	src/game/area/area_146.cpp	101	abs_call	via=AH_AT	at::kSetMapCamera	0x49406
 site	src/game/area/area_148.cpp	57	at_global	-	at::kMessage	0x7dee48	data	game	area	base_helper	-	-	void SetMessage(unsigned id) { SetWord(At(::bof3::Img(at::kMessage.v)), id); }
 site	src/game/area/area_148.cpp	68	at_global	-	at::kTailTimer	0x9039f6	data	game	area	base_helper	-	-	const auto t = static_cast<std::uint16_t>(Word(At(::bof3::Img(at::kTailTimer.v))) - 1u);
 site	src/game/area/area_148.cpp	69	at_global	-	at::kTailTimer	0x9039f6	data	game	area	base_helper	-	-	SetWord(At(::bof3::Img(at::kTailTimer.v)), t);
-site	src/game/area/area_148.cpp	117	at_global	-	at::kMemberId	0x802dc9	data	game	area	base_helper	ObjTrio+0x89	-	if (B(::bof3::Img(at::kMemberId.v) + j * at::kPartyStride) != id) continue;
+site	src/game/area/area_148.cpp	117	at_global	-	at::kMemberId	0x802dc9	data	game	area	base_helper	Party_Members+0x89	-	if (B(::bof3::Img(at::kMemberId.v) + j * at::kPartyStride) != id) continue;
 site	src/game/area/area_148.cpp	235	at_global	-	at::kScriptVar	0x90384b	data	game	area	base_helper	-	-	if (B(::bof3::Img(at::kScriptVar.v)) != 0x18) return;
 site	src/game/area/area_148.cpp	254	at_global	-	at::kScriptVar	0x90384b	data	game	area	base_helper	-	-	if (B(::bof3::Img(at::kScriptVar.v)) != 0x20) return;
 site	src/game/area/area_148.cpp	256	at_global	-	at::kTailTimer	0x9039f6	data	game	area	base_helper	-	-	SetWord(At(::bof3::Img(at::kTailTimer.v)), 0x20);
@@ -576,8 +576,8 @@ site	src/game/area/area_170.cpp	315	addr_eq	==	0x8E8000	0x8e8000	data	game	area	
 site	src/game/area/area_170.cpp	315	addr_eq	==	0x918000	0x918000	data	game	area	-	DrawItems+0x12180	aligned_8000	if (((uz == 0x8E8000 || uz == 0x918000) && In3(High(x), 9)) || ((ux == 0x88000 || ux == 0xB8000) && In3(High(z), 0x8F))) {
 site	src/game/area/area_170.cpp	319	addr_eq	==	0x8E8000	0x8e8000	data	game	area	-	Gfx_UnpackScratch+0x3a80	aligned_8000	if (((uz == 0x8E8000 || uz == 0x918000) && In3(High(x), 0x10)) || ((ux == 0xF8000 || ux == 0x128000) && In3(High(z), 0x8F))) {
 site	src/game/area/area_170.cpp	319	addr_eq	==	0x918000	0x918000	data	game	area	-	DrawItems+0x12180	aligned_8000	if (((uz == 0x8E8000 || uz == 0x918000) && In3(High(x), 0x10)) || ((ux == 0xF8000 || ux == 0x128000) && In3(High(z), 0x8F))) {
-site	src/game/area/area_170.cpp	327	addr_eq	!=	0x900000	0x900000	data	game	area	-	Gfx_UnpackScratch+0x1ba80	aligned_8000	if (uz != 0x900000 || B(::bof3::Img(ObjTrio_addr) + 0x8) != 7) return 0;
-site	src/game/area/area_170.cpp	331	addr_eq	==	0x900000	0x900000	data	game	area	-	Gfx_UnpackScratch+0x1ba80	aligned_8000	if (ux == 0x218000 && uz == 0x900000 && B(::bof3::Img(ObjTrio_addr) + 0x8) == 3) {
+site	src/game/area/area_170.cpp	327	addr_eq	!=	0x900000	0x900000	data	game	area	-	Gfx_UnpackScratch+0x1ba80	aligned_8000	if (uz != 0x900000 || B(::bof3::Img(Party_Members_addr) + 0x8) != 7) return 0;
+site	src/game/area/area_170.cpp	331	addr_eq	==	0x900000	0x900000	data	game	area	-	Gfx_UnpackScratch+0x1ba80	aligned_8000	if (ux == 0x218000 && uz == 0x900000 && B(::bof3::Img(Party_Members_addr) + 0x8) == 3) {
 site	src/game/area/area_171.cpp	48	at_global	-	at::kMessage	0x7dee48	data	game	area	base_helper	-	-	void SetMessage(unsigned id) { SetWord(Mem(::bof3::Img(at::kMessage.v)), id); }
 site	src/game/area/area_171.cpp	332	at_global	-	at::kScratch	0x903850	data	game	area	base_helper	SharedScratch	-	B(::bof3::Img(at::kScratch.v)) = flag;
 site	src/game/area/area_171.cpp	335	at_global	-	at::kScratch	0x903850	data	game	area	base_helper	SharedScratch	-	if (AH_CALL(AreaMap_ByteAt)(cx, cz) == 0x89) ++B(::bof3::Img(at::kScratch.v));
@@ -1072,7 +1072,7 @@ site	src/game/area/area_94.cpp	57	at_global	-	at::kCounter0	0x903848	data	game	a
 site	src/game/area/area_94.cpp	58	at_global	-	at::kCounter1	0x903849	data	game	area	base_helper	-	-	B(::bof3::Img(at::kCounter1.v)) = 0;
 site	src/game/area/area_94.cpp	59	at_global	-	at::kCounter2	0x90384a	data	game	area	base_helper	-	-	B(::bof3::Img(at::kCounter2.v)) = 0;
 site	src/game/area/area_94.cpp	60	at_global	-	at::kCounter3	0x90384b	data	game	area	base_helper	-	-	B(::bof3::Img(at::kCounter3.v)) = 0;
-site	src/game/area/area_94.cpp	166	at_global	-	at::kCounter1	0x903849	data	game	area	base_helper	-	-	extern " " void __cdecl Area94_Counter1FromLeaderPose(void) { B(::bof3::Img(at::kCounter1.v)) = B(::bof3::Img(ObjTrio_addr) + 0x8); }
+site	src/game/area/area_94.cpp	166	at_global	-	at::kCounter1	0x903849	data	game	area	base_helper	-	-	extern " " void __cdecl Area94_Counter1FromLeaderPose(void) { B(::bof3::Img(at::kCounter1.v)) = B(::bof3::Img(Party_Members_addr) + 0x8); }
 site	src/game/area/area_95.cpp	109	code_literal	literal	0x410000	0x410000	code	game	area	-	-	aligned_8000	tE->x = 0x410000;
 site	src/game/area/area_96.cpp	106	at_global	-	at::kCounter3	0x90384b	data	game	area	base_helper	-	-	if (state != 1 || B(::bof3::Img(at::kCounter3.v)) != 2) return;
 site	src/game/area/area_96.cpp	108	at_global	-	at::kCounter3	0x90384b	data	game	area	base_helper	-	-	B(::bof3::Img(at::kCounter3.v)) = 0;
@@ -1153,7 +1153,7 @@ site	src/game/area_w0c_callees.h	38	const_def	literal	at::kCounter2	0x90384a	dat
 site	src/game/area_w0c_callees.h	39	const_def	literal	at::kCounter3	0x90384b	data	game	area	at	-	-	constexpr ::bof3::image::Va kCounter3{0x90384B};
 site	src/game/area_w0c_callees.h	49	const_def	literal	at::kPlace	0x937f82	data	game	area	at	AreaEntry_PendingArea	-	constexpr ::bof3::image::Va kPlace{0x937F82};
 site	src/game/area_w0c_callees.h	54	const_def	literal	at::kRecord0Byte9	0x903a79	data	game	area	at	CharacterRecords+0x9	-	constexpr ::bof3::image::Va kRecord0Byte9{0x903A79};
-site	src/game/area_w0c_callees.h	57	const_def	literal	at::kLeader	0x802d40	data	game	area	at	ObjTrio	-	constexpr ::bof3::image::Va kLeader{0x802D40};
+site	src/game/area_w0c_callees.h	57	const_def	literal	at::kLeader	0x802d40	data	game	area	at	Party_Members	-	constexpr ::bof3::image::Va kLeader{0x802D40};
 site	src/game/area_w0c_callees.h	98	const_def	derived	at::kPositionHook	0x4220d0	code	game	area	at	Area146_DrawGlowCylinder	-	constexpr ::bof3::image::CodeVa kPositionHook{bof3::addr::Area146_DrawGlowCylinder};
 site	src/game/area_w1a_callees.h	27	const_def	literal	at::kMessage	0x7dee48	data	game	area	at	-	-	constexpr ::bof3::image::Va kMessage{0x7DEE48};
 site	src/game/area_w1a_callees.h	36	const_def	literal	at::kScriptFlagsHigh	0x9039a3	data	game	area	at	Field_ScriptFlags+0x1	-	constexpr ::bof3::image::Va kScriptFlagsHigh{0x9039A3};
@@ -1164,7 +1164,7 @@ site	src/game/area_w1a_callees.h	44	const_def	literal	at::kVar7Step	0x8034e5	dat
 site	src/game/area_w1a_callees.h	57	const_def	literal	at::kKeyItems	0x904554	data	game	area	at	-	-	constexpr ::bof3::image::Va kKeyItems{0x904554};
 site	src/game/area_w1a_callees.h	60	const_def	literal	at::kFocusObject	0x903804	data	game	area	at	AreaW1a_FocusObject	-	constexpr ::bof3::image::Va kFocusObject{0x903804};
 site	src/game/area_w1a_callees.h	62	const_def	literal	at::kEntryZone	0x905e68	data	game	area	at	Area_PreviousZone	-	constexpr ::bof3::image::Va kEntryZone{0x905E68};
-site	src/game/area_w1a_callees.h	64	const_def	literal	at::kLeader	0x802d40	data	game	area	at	ObjTrio	-	constexpr ::bof3::image::Va kLeader{0x802D40};
+site	src/game/area_w1a_callees.h	64	const_def	literal	at::kLeader	0x802d40	data	game	area	at	Party_Members	-	constexpr ::bof3::image::Va kLeader{0x802D40};
 site	src/game/area_w1a_callees.h	71	const_def	literal	at::kCellDelta	0x66971c	data	game	area	at	-	-	constexpr ::bof3::image::Va kCellDelta{0x66971C};
 site	src/game/area_w1a_callees.h	104	const_def	literal	at::kArea41TriggerBase	0x5f5f2d	data	game	area	at	-	-	constexpr ::bof3::image::Va kArea41TriggerBase{0x5F5F2D};
 site	src/game/area_w1a_callees.h	114	const_def	derived	at::kFreeObject	0x57cd90	code	game	area	at	Sprite_FindFree	-	constexpr ::bof3::image::CodeVa kFreeObject{bof3::addr::Sprite_FindFree};
@@ -1204,7 +1204,7 @@ site	src/game/area_w1c_callees.h	36	const_def	literal	at::kCounter1	0x903849	dat
 site	src/game/area_w1c_callees.h	37	const_def	literal	at::kCounter2	0x90384a	data	game	area	at	-	-	constexpr ::bof3::image::Va kCounter2{0x90384A};
 site	src/game/area_w1c_callees.h	38	const_def	literal	at::kCounter3	0x90384b	data	game	area	at	-	-	constexpr ::bof3::image::Va kCounter3{0x90384B};
 site	src/game/area_w1c_callees.h	43	const_def	literal	at::kScriptFlagsHigh	0x9039a3	data	game	area	at	Field_ScriptFlags+0x1	-	constexpr ::bof3::image::Va kScriptFlagsHigh{0x9039A3};
-site	src/game/area_w1c_callees.h	63	const_def	literal	at::kLeader	0x802d40	data	game	area	at	ObjTrio	-	constexpr ::bof3::image::Va kLeader{0x802D40};
+site	src/game/area_w1c_callees.h	63	const_def	literal	at::kLeader	0x802d40	data	game	area	at	Party_Members	-	constexpr ::bof3::image::Va kLeader{0x802D40};
 site	src/game/area_w1c_callees.h	72	const_def	literal	at::kByte803490	0x803490	data	game	area	at	MoveScript_PartyRecords+0x10	-	constexpr ::bof3::image::Va kByte803490{0x803490};
 site	src/game/area_w1c_callees.h	78	const_def	literal	at::kSpriteObjects	0x7dee80	data	game	area	at	Sprite_Objects	-	constexpr ::bof3::image::Va kSpriteObjects{0x7DEE80};
 site	src/game/area_w1c_callees.h	112	const_def	derived	at::kFlagsToggle	0x57c160	code	game	area	at	Flags_Toggle	-	constexpr ::bof3::image::CodeVa kFlagsToggle{bof3::addr::Flags_Toggle};
@@ -1218,8 +1218,8 @@ site	src/game/area_w1d_callees.h	46	const_def	literal	at::kScriptFlagsHigh	0x903
 site	src/game/area_w1d_callees.h	58	const_def	literal	at::kTextRecords	0x904ce0	data	game	area	at	Text_Records	-	constexpr ::bof3::image::Va kTextRecords{0x904CE0};
 site	src/game/area_w1d_callees.h	109	const_def	derived	at::kPositionHook	0x4220d0	code	game	area	at	Area146_DrawGlowCylinder	-	constexpr ::bof3::image::CodeVa kPositionHook{bof3::addr::Area146_DrawGlowCylinder};
 site	src/game/area_w1e_callees.h	20	const_def	literal	at::kMessage	0x7dee48	data	game	area	at	-	-	constexpr ::bof3::image::Va kMessage{0x7DEE48};
-site	src/game/area_w1e_callees.h	25	const_def	literal	at::kMember1	0x802e8c	data	game	area	at	ObjTrio+0x14c	-	constexpr ::bof3::image::Va kMember1{0x802E8C};
-site	src/game/area_w1e_callees.h	26	const_def	literal	at::kMember2	0x802fd8	data	game	area	at	ObjTrio+0x298	-	constexpr ::bof3::image::Va kMember2{0x802FD8};
+site	src/game/area_w1e_callees.h	25	const_def	literal	at::kMember1	0x802e8c	data	game	area	at	Party_Members+0x14c	-	constexpr ::bof3::image::Va kMember1{0x802E8C};
+site	src/game/area_w1e_callees.h	26	const_def	literal	at::kMember2	0x802fd8	data	game	area	at	Party_Members+0x298	-	constexpr ::bof3::image::Va kMember2{0x802FD8};
 site	src/game/area_w1e_callees.h	31	const_def	literal	at::kPartyList	0x904062	data	game	area	at	Cond_Flags+0xd2	-	constexpr ::bof3::image::Va kPartyList{0x904062};
 site	src/game/area_w1e_callees.h	32	const_def	literal	at::kScratch48	0x903848	data	game	area	at	-	-	constexpr ::bof3::image::Va kScratch48{0x903848};
 site	src/game/area_w1e_callees.h	43	const_def	literal	at::kA65CellsEnd	0x6046cc	data	game	area	at	-	-	constexpr ::bof3::image::Va kA65CellsEnd{0x6046CC};
@@ -1245,7 +1245,7 @@ site	src/game/area_w1f_callees.h	36	const_def	derived	at::kScratch	0x903850	data
 site	src/game/area_w1f_callees.h	39	const_def	literal	at::kFocusObject	0x903804	data	game	area	at	AreaW1a_FocusObject	-	constexpr ::bof3::image::Va kFocusObject{0x903804};
 site	src/game/area_w1f_callees.h	41	const_def	literal	at::kVar7	0x8034e4	data	game	area	at	MoveScript_Var7	-	constexpr ::bof3::image::Va kVar7{0x8034E4};
 site	src/game/area_w1f_callees.h	57	const_def	literal	at::kMusicCurrent	0x904cd0	data	game	area	at	Area_MusicTrack	-	constexpr ::bof3::image::Va kMusicCurrent{0x904CD0};
-site	src/game/area_w1f_callees.h	66	const_def	literal	at::kLeaderZone	0x802e74	data	game	area	at	ObjTrio+0x134	-	constexpr ::bof3::image::Va kLeaderZone{0x802E74};
+site	src/game/area_w1f_callees.h	66	const_def	literal	at::kLeaderZone	0x802e74	data	game	area	at	Party_Members+0x134	-	constexpr ::bof3::image::Va kLeaderZone{0x802E74};
 site	src/game/area_w1f_callees.h	82	const_def	literal	at::kKind2Z	0x905e60	data	game	area	at	Field_Kind2Z	-	constexpr ::bof3::image::Va kKind2Z{0x905E60};
 site	src/game/area_w1f_callees.h	85	const_def	literal	at::kCondByteFA	0x8034e0	data	game	area	at	Cond_ByteFA	-	constexpr ::bof3::image::Va kCondByteFA{0x8034E0};
 site	src/game/area_w1f_callees.h	88	const_def	literal	at::kTextBuffer	0x904ba0	data	game	area	at	-	-	constexpr ::bof3::image::Va kTextBuffer{0x904BA0};
@@ -1261,7 +1261,7 @@ site	src/game/area_w2a_callees.h	38	const_def	literal	at::kCounter0	0x903848	dat
 site	src/game/area_w2a_callees.h	39	const_def	literal	at::kCounter1	0x903849	data	game	area	at	-	-	constexpr ::bof3::image::Va kCounter1{0x903849};
 site	src/game/area_w2a_callees.h	40	const_def	literal	at::kCounter2	0x90384a	data	game	area	at	-	-	constexpr ::bof3::image::Va kCounter2{0x90384A};
 site	src/game/area_w2a_callees.h	41	const_def	literal	at::kCounter3	0x90384b	data	game	area	at	-	-	constexpr ::bof3::image::Va kCounter3{0x90384B};
-site	src/game/area_w2a_callees.h	56	const_def	literal	at::kLeader	0x802d40	data	game	area	at	ObjTrio	-	constexpr ::bof3::image::Va kLeader{0x802D40};
+site	src/game/area_w2a_callees.h	56	const_def	literal	at::kLeader	0x802d40	data	game	area	at	Party_Members	-	constexpr ::bof3::image::Va kLeader{0x802D40};
 site	src/game/area_w2a_callees.h	115	const_def	derived	at::kFlagsToggle	0x57c160	code	game	area	at	Flags_Toggle	-	constexpr ::bof3::image::CodeVa kFlagsToggle{bof3::addr::Flags_Toggle};
 site	src/game/area_w2a_callees.h	119	const_def	derived	at::kSpawnKind4	0x469fe0	code	game	area	at	Effect_HoldFlag1C	-	constexpr ::bof3::image::CodeVa kSpawnKind4{bof3::addr::Effect_HoldFlag1C};
 site	src/game/area_w2b_callees.h	51	const_def	literal	at::kSlots	0x9035c0	data	game	area	at	Field_Slots	-	constexpr ::bof3::image::Va kSlots{0x9035C0};
@@ -1360,14 +1360,14 @@ site	src/game/area_w2d_callees.h	37	const_def	literal	at::kCounter3	0x90384b	dat
 site	src/game/area_w2d_callees.h	46	const_def	literal	at::kFlags904654	0x904654	data	game	area	at	-	-	constexpr ::bof3::image::Va kFlags904654{0x904654};
 site	src/game/area_w2d_callees.h	49	const_def	literal	at::kReturnPoint	0x904148	data	game	area	at	ReturnPoint_X	-	constexpr ::bof3::image::Va kReturnPoint{0x904148};
 site	src/game/area_w2d_callees.h	55	const_def	literal	at::kFocusObject	0x903804	data	game	area	at	AreaW1a_FocusObject	-	constexpr ::bof3::image::Va kFocusObject{0x903804};
-site	src/game/area_w2d_callees.h	63	const_def	literal	at::kLeader137	0x802e77	data	game	area	at	ObjTrio+0x137	-	constexpr ::bof3::image::Va kLeader137{0x802E77};
+site	src/game/area_w2d_callees.h	63	const_def	literal	at::kLeader137	0x802e77	data	game	area	at	Party_Members+0x137	-	constexpr ::bof3::image::Va kLeader137{0x802E77};
 site	src/game/area_w2d_callees.h	66	const_def	literal	at::kMoveSpeed3	0x6697f3	data	game	area	at	Field_MoveSpeeds+0x3	-	constexpr ::bof3::image::Va kMoveSpeed3{0x6697F3};
 site	src/game/area_w2d_callees.h	107	const_def	derived	at::kFlagsToggle	0x57c160	code	game	area	at	Flags_Toggle	-	constexpr ::bof3::image::CodeVa kFlagsToggle{bof3::addr::Flags_Toggle};
 site	src/game/area_w2d_callees.h	113	const_def	derived	at::kRingAt	0x4220d0	code	game	area	at	Area146_DrawGlowCylinder	-	constexpr ::bof3::image::CodeVa kRingAt{bof3::addr::Area146_DrawGlowCylinder};
 site	src/game/area_w2e_callees.h	47	const_def	literal	at::kScriptFlags	0x9039a2	data	game	area	at	Field_ScriptFlags	-	constexpr ::bof3::image::Va kScriptFlags{0x9039A2};
 site	src/game/area_w2e_callees.h	48	const_def	literal	at::kScriptFlags2	0x905ba4	data	game	area	at	Field_ScriptFlags2	-	constexpr ::bof3::image::Va kScriptFlags2{0x905BA4};
 site	src/game/area_w2e_callees.h	54	const_def	literal	at::kActorStates	0x903a80	data	game	area	at	Field_ActorStates	-	constexpr ::bof3::image::Va kActorStates{0x903A80};
-site	src/game/area_w2e_callees.h	72	const_def	literal	at::kLeader	0x802d40	data	game	area	at	ObjTrio	-	constexpr ::bof3::image::Va kLeader{0x802D40};
+site	src/game/area_w2e_callees.h	72	const_def	literal	at::kLeader	0x802d40	data	game	area	at	Party_Members	-	constexpr ::bof3::image::Va kLeader{0x802D40};
 site	src/game/area_w2e_callees.h	92	const_def	literal	at::kEffectStates	0x66972c	data	game	area	at	Character_IndexById	-	constexpr ::bof3::image::Va kEffectStates{0x66972C};
 site	src/game/area_w2e_callees.h	94	const_def	literal	at::kPacketNext	0x7e0670	data	game	area	at	Gfx_PacketNext	-	constexpr ::bof3::image::Va kPacketNext{0x7E0670};
 site	src/game/area_w2e_callees.h	95	const_def	literal	at::kPassFlags	0x7e0918	data	game	area	at	Draw_PassFlags	-	constexpr ::bof3::image::Va kPassFlags{0x7E0918};
@@ -1409,7 +1409,7 @@ site	src/game/area_w2f_callees.h	37	const_def	literal	at::kCounter1	0x903849	dat
 site	src/game/area_w2f_callees.h	38	const_def	literal	at::kCounter3	0x90384b	data	game	area	at	-	-	constexpr ::bof3::image::Va kCounter3{0x90384B};
 site	src/game/area_w2f_callees.h	53	const_def	literal	at::kFocusObject	0x903804	data	game	area	at	AreaW1a_FocusObject	-	constexpr ::bof3::image::Va kFocusObject{0x903804};
 site	src/game/area_w2f_callees.h	57	const_def	literal	at::kByte803490	0x803490	data	game	area	at	MoveScript_PartyRecords+0x10	-	constexpr ::bof3::image::Va kByte803490{0x803490};
-site	src/game/area_w2f_callees.h	70	const_def	literal	at::kLeaderZone	0x802e74	data	game	area	at	ObjTrio+0x134	-	constexpr ::bof3::image::Va kLeaderZone{0x802E74};
+site	src/game/area_w2f_callees.h	70	const_def	literal	at::kLeaderZone	0x802e74	data	game	area	at	Party_Members+0x134	-	constexpr ::bof3::image::Va kLeaderZone{0x802E74};
 site	src/game/area_w2f_callees.h	79	const_def	literal	at::kCellDelta	0x66971c	data	game	area	at	-	-	constexpr ::bof3::image::Va kCellDelta{0x66971C};
 site	src/game/area_w2f_callees.h	86	const_def	literal	at::kSpriteObjects	0x7dee80	data	game	area	at	Sprite_Objects	-	constexpr ::bof3::image::Va kSpriteObjects{0x7DEE80};
 site	src/game/area_w2f_callees.h	129	const_def	literal	at::kArea111CellBytes	0x61fb7c	data	game	area	at	Area111_CellBytes	-	constexpr ::bof3::image::Va kArea111CellBytes{0x61FB7C};
@@ -1468,9 +1468,9 @@ site	src/game/area_w3a_callees.h	124	code_const	gen_func	bof3::addr::Area118_Mem
 site	src/game/area_w3a_callees.h	139	const_def	literal	at::kA117Choice2Cases	0x41a080	code	game	area	at	-	-	constexpr U kA117Choice2Cases = 0x41A080;
 site	src/game/area_w3a_callees.h	144	const_def	derived	kRingAt	0x4220d0	code	game	area	module	Area146_DrawGlowCylinder	-	constexpr ::bof3::image::CodeVa kRingAt{bof3::addr::Area146_DrawGlowCylinder};
 site	src/game/area_w3b_callees.h	39	const_def	literal	at::kStoryFlags	0x904030	data	game	area	at	Cond_Flags+0xa0	-	constexpr ::bof3::image::Va kStoryFlags{0x904030};
-site	src/game/area_w3b_callees.h	46	const_def	literal	at::kLeader	0x802d40	data	game	area	at	ObjTrio	-	constexpr ::bof3::image::Va kLeader{0x802D40};
-site	src/game/area_w3b_callees.h	56	const_def	literal	at::kLeaderCellWordX	0x802d76	data	game	area	at	ObjTrio+0x36	-	constexpr ::bof3::image::Va kLeaderCellWordX{0x802D76};
-site	src/game/area_w3b_callees.h	57	const_def	literal	at::kLeaderCellWordZ	0x802d7a	data	game	area	at	ObjTrio+0x3a	-	constexpr ::bof3::image::Va kLeaderCellWordZ{0x802D7A};
+site	src/game/area_w3b_callees.h	46	const_def	literal	at::kLeader	0x802d40	data	game	area	at	Party_Members	-	constexpr ::bof3::image::Va kLeader{0x802D40};
+site	src/game/area_w3b_callees.h	56	const_def	literal	at::kLeaderCellWordX	0x802d76	data	game	area	at	Party_Members+0x36	-	constexpr ::bof3::image::Va kLeaderCellWordX{0x802D76};
+site	src/game/area_w3b_callees.h	57	const_def	literal	at::kLeaderCellWordZ	0x802d7a	data	game	area	at	Party_Members+0x3a	-	constexpr ::bof3::image::Va kLeaderCellWordZ{0x802D7A};
 site	src/game/area_w3b_callees.h	62	const_def	literal	at::kScriptVar3	0x903848	data	game	area	at	-	-	constexpr ::bof3::image::Va kScriptVar3{0x903848};
 site	src/game/area_w3b_callees.h	63	const_def	literal	at::kScriptVar4	0x903849	data	game	area	at	-	-	constexpr ::bof3::image::Va kScriptVar4{0x903849};
 site	src/game/area_w3b_callees.h	64	const_def	literal	at::kScriptVar5	0x90384a	data	game	area	at	-	-	constexpr ::bof3::image::Va kScriptVar5{0x90384A};
@@ -1530,8 +1530,8 @@ site	src/game/area_w3c_callees.h	34	const_def	literal	at::kCounter2	0x90384a	dat
 site	src/game/area_w3c_callees.h	35	const_def	literal	at::kCounter3	0x90384b	data	game	area	at	-	-	constexpr ::bof3::image::Va kCounter3{0x90384B};
 site	src/game/area_w3c_callees.h	39	const_def	literal	at::kVar7	0x8034e4	data	game	area	at	MoveScript_Var7	-	constexpr ::bof3::image::Va kVar7{0x8034E4};
 site	src/game/area_w3c_callees.h	40	const_def	literal	at::kVar7Step	0x8034e5	data	game	area	at	MoveScript_PartyRecords+0x65	-	constexpr ::bof3::image::Va kVar7Step{0x8034E5};
-site	src/game/area_w3c_callees.h	51	const_def	literal	at::kParty	0x802d40	data	game	area	at	ObjTrio	-	constexpr ::bof3::image::Va kParty{0x802D40};
-site	src/game/area_w3c_callees.h	54	const_def	literal	at::kLeaderZone	0x802e74	data	game	area	at	ObjTrio+0x134	-	constexpr ::bof3::image::Va kLeaderZone{0x802E74};
+site	src/game/area_w3c_callees.h	51	const_def	literal	at::kParty	0x802d40	data	game	area	at	Party_Members	-	constexpr ::bof3::image::Va kParty{0x802D40};
+site	src/game/area_w3c_callees.h	54	const_def	literal	at::kLeaderZone	0x802e74	data	game	area	at	Party_Members+0x134	-	constexpr ::bof3::image::Va kLeaderZone{0x802E74};
 site	src/game/area_w3c_callees.h	56	const_def	literal	at::kLastArea	0x802290	data	game	area	at	Area_Previous	-	constexpr ::bof3::image::Va kLastArea{0x802290};
 site	src/game/area_w3c_callees.h	61	const_def	literal	at::kTextRecords2F	0x904d0f	data	game	area	at	-	-	constexpr ::bof3::image::Va kTextRecords2F{0x904D0F};
 site	src/game/area_w3c_callees.h	64	const_def	literal	at::kCampFlag	0x904152	data	game	area	at	ReturnPoint_Away	-	constexpr ::bof3::image::Va kCampFlag{0x904152};
@@ -1560,7 +1560,7 @@ site	src/game/area_w3e_callees.h	30	const_def	literal	at::kTailTimer	0x9039f6	da
 site	src/game/area_w3e_callees.h	34	const_def	literal	at::kCounter0	0x903848	data	game	area	at	-	-	constexpr ::bof3::image::Va kCounter0{0x903848};
 site	src/game/area_w3e_callees.h	35	const_def	literal	at::kCounter3	0x90384b	data	game	area	at	-	-	constexpr ::bof3::image::Va kCounter3{0x90384B};
 site	src/game/area_w3e_callees.h	38	const_def	derived	at::kScratch850	0x903850	data	game	area	at	SharedScratch	-	constexpr ::bof3::image::Va kScratch850{SharedScratch_addr};
-site	src/game/area_w3e_callees.h	52	const_def	literal	at::kLeader48	0x802d88	data	game	area	at	ObjTrio+0x48	-	constexpr ::bof3::image::Va kLeader48{0x802D88};
+site	src/game/area_w3e_callees.h	52	const_def	literal	at::kLeader48	0x802d88	data	game	area	at	Party_Members+0x48	-	constexpr ::bof3::image::Va kLeader48{0x802D88};
 site	src/game/area_w3e_callees.h	60	const_def	literal	at::kLastZone	0x905e68	data	game	area	at	Area_PreviousZone	-	constexpr ::bof3::image::Va kLastZone{0x905E68};
 site	src/game/area_w3e_callees.h	66	const_def	literal	at::kTile	0x939a00	data	game	area	at	-	-	constexpr ::bof3::image::Va kTile{0x939A00};
 site	src/game/area_w3e_callees.h	71	const_def	literal	at::kCellDelta	0x66971c	data	game	area	at	-	-	constexpr ::bof3::image::Va kCellDelta{0x66971C};
@@ -1592,7 +1592,7 @@ site	src/game/area_w3f_callees.h	135	const_def	literal	at::kCellDelta	0x66971c	d
 site	src/game/area_w3f_callees.h	141	const_def	derived	at::kSetMapCamera	0x494060	code	game	area	at	EffectGte_LoadMapCamera	-	constexpr ::bof3::image::CodeVa kSetMapCamera{bof3::addr::EffectGte_LoadMapCamera};
 site	src/game/area_w3f_callees.h	145	const_def	derived	at::kProjectPoint	0x494110	code	game	area	at	EffectGte_ProjectPoint	-	constexpr ::bof3::image::CodeVa kProjectPoint{bof3::addr::EffectGte_ProjectPoint};
 site	src/game/area_w3g_callees.h	43	const_def	literal	at::kTailTimer	0x9039f6	data	game	area	at	-	-	constexpr ::bof3::image::Va kTailTimer{0x9039F6};
-site	src/game/area_w3g_callees.h	49	const_def	literal	at::kMemberId	0x802dc9	data	game	area	at	ObjTrio+0x89	-	constexpr ::bof3::image::Va kMemberId{0x802DC9};
+site	src/game/area_w3g_callees.h	49	const_def	literal	at::kMemberId	0x802dc9	data	game	area	at	Party_Members+0x89	-	constexpr ::bof3::image::Va kMemberId{0x802DC9};
 site	src/game/area_w3g_callees.h	51	const_def	literal	at::kMessage	0x7dee48	data	game	area	at	-	-	constexpr ::bof3::image::Va kMessage{0x7DEE48};
 site	src/game/area_w3g_callees.h	52	const_def	literal	at::kCounter0	0x903848	data	game	area	at	-	-	constexpr ::bof3::image::Va kCounter0{0x903848};
 site	src/game/area_w3g_callees.h	53	const_def	literal	at::kScriptVar	0x90384b	data	game	area	at	-	-	constexpr ::bof3::image::Va kScriptVar{0x90384B};
@@ -1640,7 +1640,7 @@ site	src/game/area_w4a_callees.h	37	const_def	literal	at::kMessage	0x7dee48	data
 site	src/game/area_w4a_callees.h	40	const_def	literal	at::kScriptVar5	0x90384a	data	game	area	at	-	-	constexpr ::bof3::image::Va kScriptVar5{0x90384A};
 site	src/game/area_w4a_callees.h	41	const_def	literal	at::kScriptVar6	0x90384b	data	game	area	at	-	-	constexpr ::bof3::image::Va kScriptVar6{0x90384B};
 site	src/game/area_w4a_callees.h	44	const_def	literal	at::kTextRecords	0x904ce0	data	game	area	at	Text_Records	-	constexpr ::bof3::image::Va kTextRecords{0x904CE0};
-site	src/game/area_w4a_callees.h	48	const_def	literal	at::kLeader	0x802d40	data	game	area	at	ObjTrio	-	constexpr ::bof3::image::Va kLeader{0x802D40};
+site	src/game/area_w4a_callees.h	48	const_def	literal	at::kLeader	0x802d40	data	game	area	at	Party_Members	-	constexpr ::bof3::image::Va kLeader{0x802D40};
 site	src/game/area_w4a_callees.h	59	const_def	literal	at::kLeaderCellX	0x905e66	data	game	area	at	Field_Kind2X+0x2	-	constexpr ::bof3::image::Va kLeaderCellX{0x905E66};
 site	src/game/area_w4a_callees.h	60	const_def	literal	at::kLeaderCellZ	0x905e62	data	game	area	at	Field_Kind2Z+0x2	-	constexpr ::bof3::image::Va kLeaderCellZ{0x905E62};
 site	src/game/area_w4a_callees.h	65	const_def	literal	at::kAreaText	0x803580	data	game	area	at	-	-	constexpr ::bof3::image::Va kAreaText{0x803580};
@@ -1682,7 +1682,7 @@ site	src/game/area_w4b_callees.h	37	const_def	literal	at::kCounter3	0x90384b	dat
 site	src/game/area_w4b_callees.h	38	const_def	derived	at::kScratch	0x903850	data	game	area	at	SharedScratch	-	constexpr ::bof3::image::Va kScratch{SharedScratch_addr};
 site	src/game/area_w4b_callees.h	45	const_def	literal	at::kFocusObject	0x903804	data	game	area	at	AreaW1a_FocusObject	-	constexpr ::bof3::image::Va kFocusObject{0x903804};
 site	src/game/area_w4b_callees.h	48	const_def	literal	at::kEntryZone	0x905e68	data	game	area	at	Area_PreviousZone	-	constexpr ::bof3::image::Va kEntryZone{0x905E68};
-site	src/game/area_w4b_callees.h	62	const_def	literal	at::kLeader137	0x802e77	data	game	area	at	ObjTrio+0x137	-	constexpr ::bof3::image::Va kLeader137{0x802E77};
+site	src/game/area_w4b_callees.h	62	const_def	literal	at::kLeader137	0x802e77	data	game	area	at	Party_Members+0x137	-	constexpr ::bof3::image::Va kLeader137{0x802E77};
 site	src/game/area_w4b_callees.h	125	base_offset	-	0x63CA3C	0x63ca3c	data	game	area	base_helper	Area169_Rects	-	const Rects kRects169 = {" ", ::bof3::Img(0x63CA3C), 2, bof3::addr::Area169_MemberRect};
 site	src/game/area_w4b_callees.h	125	code_const	gen_func	bof3::addr::Area169_MemberRect	0x4269f0	code	game	area	init	Area169_MemberRect	-	const Rects kRects169 = {" ", ::bof3::Img(0x63CA3C), 2, bof3::addr::Area169_MemberRect};
 site	src/game/area_w4b_callees.h	126	base_offset	-	0x63D84C	0x63d84c	data	game	area	base_helper	Area171_Rects	-	const Rects kRects171 = {" ", ::bof3::Img(0x63D84C), 2, bof3::addr::Area171_MemberRect};
@@ -1694,7 +1694,7 @@ site	src/game/area_w4c_callees.h	31	const_def	literal	at::kMessage	0x7dee48	data
 site	src/game/area_w4c_callees.h	36	const_def	literal	at::kTailTimer	0x9039f6	data	game	area	at	-	-	constexpr ::bof3::image::Va kTailTimer{0x9039F6};
 site	src/game/area_w4c_callees.h	39	const_def	literal	at::kCounter3	0x90384b	data	game	area	at	-	-	constexpr ::bof3::image::Va kCounter3{0x90384B};
 site	src/game/area_w4c_callees.h	42	const_def	literal	at::kStepLimit	0x903848	data	game	area	at	-	-	constexpr ::bof3::image::Va kStepLimit{0x903848};
-site	src/game/area_w4c_callees.h	49	const_def	literal	at::kParty	0x802d40	data	game	area	at	ObjTrio	-	constexpr ::bof3::image::Va kParty{0x802D40};
+site	src/game/area_w4c_callees.h	49	const_def	literal	at::kParty	0x802d40	data	game	area	at	Party_Members	-	constexpr ::bof3::image::Va kParty{0x802D40};
 site	src/game/area_w4c_callees.h	58	const_def	literal	at::kChoiceByte3E	0x939a3e	data	game	area	at	Rest4b_BoardState	-	constexpr ::bof3::image::Va kChoiceByte3E{0x939A3E};
 site	src/game/area_w4c_callees.h	72	const_def	literal	at::kDescriptors	0x667590	data	game	area	at	Area_Descriptors	-	constexpr ::bof3::image::Va kDescriptors{0x667590};
 site	src/game/area_w4d_callees.h	23	const_def	literal	at::kMessage	0x7dee48	data	game	area	at	-	-	constexpr ::bof3::image::Va kMessage{0x7DEE48};
@@ -2450,7 +2450,7 @@ site	src/game/battle/battle_fx.cpp	932	at_global	-	battle_e2::at::kActKind	0x904
 site	src/game/battle/battle_fx.cpp	933	at_global	-	battle_e2::at::kMagicId	0x904b80	data	game	battle	base_helper	-	-	const unsigned id = move_script::Word(move_script::At(::bof3::Img(battle_e2::at::kMagicId.v)));
 site	src/game/battle/battle_fx.cpp	952	at_global	-	battle_e2::at::kStatusIcons	0x64b048	data	game	battle	base_helper	-	-	BH_CALL(Sprite_SetAnimation)(move_script::At(::bof3::Img(battle_e2::at::kStatusIcons.v) + icon)[0]);
 site	src/game/battle/battle_fx.cpp	970	at_global	-	rest_3a::at::kFlags	0x904aa8	data	game	battle	base_helper	-	-	if ((B(::bof3::Img(rest_3a::at::kFlags.v)) & 4) == 0) return;
-site	src/game/battle/battle_fx.cpp	972	at_global	-	rest_3a::at::kMembers	0x802d40	data	game	battle	base_helper	ObjTrio	-	const unsigned char status = actor <= 2 ? B(::bof3::Img(rest_3a::at::kMembers.v) + 0x90 + actor * rest_3a::at::kMemberSize)
+site	src/game/battle/battle_fx.cpp	972	at_global	-	rest_3a::at::kMembers	0x802d40	data	game	battle	base_helper	Party_Members	-	const unsigned char status = actor <= 2 ? B(::bof3::Img(rest_3a::at::kMembers.v) + 0x90 + actor * rest_3a::at::kMemberSize)
 site	src/game/battle/battle_fx.cpp	973	at_global	-	rest_3a::at::kEnemies	0x93b960	data	game	battle	base_helper	Battle_Enemies	-	: B(::bof3::Img(rest_3a::at::kEnemies.v) + 0x92 + (actor - 3) * rest_3a::at::kEnemySize);
 site	src/game/battle/battle_fx.cpp	1005	at_global	-	battle_fx_tasks::at::kTaskOwner	0x93b940	data	game	battle	base_helper	BattleE2_Owner	-	const unsigned char b = PtrAtBattleFxTasks(::bof3::Img(battle_fx_tasks::at::kTaskOwner.v))[0];
 site	src/game/battle/battle_fx.cpp	1009	at_global	-	battle_fx_tasks::at::kTaskOwner	0x93b940	data	game	battle	base_helper	BattleE2_Owner	-	const unsigned char* const o = PtrAtBattleFxTasks(::bof3::Img(battle_fx_tasks::at::kTaskOwner.v));
@@ -3102,7 +3102,7 @@ site	src/game/battle/dragon_cmd.cpp	144	at_global	-	battle_e5::at::kMsgText	0x93
 site	src/game/battle/dragon_cmd.cpp	206	at_global	-	battle_e5::at::kGeneCostTable	0x64ec9c	data	game	engine	base_helper	DragonGene_Costs	-	unsigned char cost = B(::bof3::Img(battle_e5::at::kGeneCostTable.v) + B(slot));
 site	src/game/battle/dragon_cmd.cpp	207	at_global	-	battle_e5::at::kGeneCostTable	0x64ec9c	data	game	engine	base_helper	DragonGene_Costs	-	if (B(slot + 1) != 0xFF) cost = static_cast<unsigned char>(cost + B(::bof3::Img(battle_e5::at::kGeneCostTable.v) + B(slot + 1)));
 site	src/game/battle/dragon_cmd.cpp	208	at_global	-	battle_e5::at::kGeneCostTable	0x64ec9c	data	game	engine	base_helper	DragonGene_Costs	-	if (B(slot + 2) != 0xFF) cost = static_cast<unsigned char>(cost + B(::bof3::Img(battle_e5::at::kGeneCostTable.v) + B(slot + 2)));
-site	src/game/battle/dragon_cmd.cpp	209	base_offset	-	0x802DDA	0x802dda	data	game	engine	base_helper	ObjTrio+0x9a	-	return cost <= W(::bof3::Img(0x802DDA) + rv::As<records::PartyMember>(Member())->actor * battle_e5::at::kPartyStride);
+site	src/game/battle/dragon_cmd.cpp	209	base_offset	-	0x802DDA	0x802dda	data	game	engine	base_helper	Party_Members+0x9a	-	return cost <= W(::bof3::Img(0x802DDA) + rv::As<records::PartyMember>(Member())->actor * battle_e5::at::kPartyStride);
 site	src/game/battle/dragon_cmd.cpp	220	at_global	-	battle_e5::at::kGenes	0x904b84	data	game	engine	base_helper	-	-	B(::bof3::Img(battle_e5::at::kGenes.v) + j) = g;
 site	src/game/battle/dragon_cmd.cpp	244	at_global	-	battle_e5::at::kWin21	0x803454	data	game	engine	base_helper	Window21	-	B(::bof3::Img(battle_e5::at::kWin21.v) + 2) = 0;
 site	src/game/battle/dragon_cmd.cpp	245	at_global	-	battle_e5::at::kWin21	0x803454	data	game	engine	base_helper	Window21	-	B(::bof3::Img(battle_e5::at::kWin21.v) + 3) = 0;
@@ -3323,26 +3323,26 @@ site	src/game/battle/dragon_cmd.cpp	2500	at_global	-	battle_e6::at::kRollOdds	0x
 site	src/game/battle/dragon_cmd.cpp	2500	at_global	-	battle_e6::at::kRollOddsB	0x64f104	data	game	engine	base_helper	-	-	const U table = Character_IndexById[member_rec->char_id] == 6 ? ::bof3::Img(battle_e6::at::kRollOddsB.v) : ::bof3::Img(battle_e6::at::kRollOdds.v);
 site	src/game/battle/dragon_cmd.cpp	2502	at_global	-	battle_e6::at::kActionRows	0x65c4d9	data	game	engine	base_helper	-	-	const unsigned nibble = move_script::At(::bof3::Img(battle_e6::at::kActionRows.v) + id * battle_e6::at::kActionRowStride)[0] >> 4;
 site	src/game/battle/dragon_cmd.cpp	2520	at_global	-	battle_sprites::at::kActor	0x904b34	data	game	engine	base_helper	-	-	if (p[0x124] != battle_sprites::At(::bof3::Img(battle_sprites::at::kActor.v))[0]) return 0;
-site	src/game/battle/dragon_cmd.cpp	2587	base_offset	-	0x802E04	0x802e04	data	game	engine	base_helper	ObjTrio+0xc4	-	battle_sprites::g.add_clamped(stat(::bof3::Img(0x802E04)), half(::bof3::Img(0x802E04)));
-site	src/game/battle/dragon_cmd.cpp	2587	base_offset	-	0x802E04	0x802e04	data	game	engine	base_helper	ObjTrio+0xc4	-	battle_sprites::g.add_clamped(stat(::bof3::Img(0x802E04)), half(::bof3::Img(0x802E04)));
-site	src/game/battle/dragon_cmd.cpp	2588	base_offset	-	0x802E06	0x802e06	data	game	engine	base_helper	ObjTrio+0xc6	-	battle_sprites::g.add_clamped(stat(::bof3::Img(0x802E06)), 0u - quarter(::bof3::Img(0x802E06)));
-site	src/game/battle/dragon_cmd.cpp	2588	base_offset	-	0x802E06	0x802e06	data	game	engine	base_helper	ObjTrio+0xc6	-	battle_sprites::g.add_clamped(stat(::bof3::Img(0x802E06)), 0u - quarter(::bof3::Img(0x802E06)));
-site	src/game/battle/dragon_cmd.cpp	2589	base_offset	-	0x802E19	0x802e19	data	game	engine	base_helper	ObjTrio+0xd9	-	battle_sprites::g.add_cap100(battle_sprites::At(::bof3::Img(0x802E19)), battle_sprites::At(::bof3::Img(0x802E19))[0]);
-site	src/game/battle/dragon_cmd.cpp	2589	base_offset	-	0x802E19	0x802e19	data	game	engine	base_helper	ObjTrio+0xd9	-	battle_sprites::g.add_cap100(battle_sprites::At(::bof3::Img(0x802E19)), battle_sprites::At(::bof3::Img(0x802E19))[0]);
+site	src/game/battle/dragon_cmd.cpp	2587	base_offset	-	0x802E04	0x802e04	data	game	engine	base_helper	Party_Members+0xc4	-	battle_sprites::g.add_clamped(stat(::bof3::Img(0x802E04)), half(::bof3::Img(0x802E04)));
+site	src/game/battle/dragon_cmd.cpp	2587	base_offset	-	0x802E04	0x802e04	data	game	engine	base_helper	Party_Members+0xc4	-	battle_sprites::g.add_clamped(stat(::bof3::Img(0x802E04)), half(::bof3::Img(0x802E04)));
+site	src/game/battle/dragon_cmd.cpp	2588	base_offset	-	0x802E06	0x802e06	data	game	engine	base_helper	Party_Members+0xc6	-	battle_sprites::g.add_clamped(stat(::bof3::Img(0x802E06)), 0u - quarter(::bof3::Img(0x802E06)));
+site	src/game/battle/dragon_cmd.cpp	2588	base_offset	-	0x802E06	0x802e06	data	game	engine	base_helper	Party_Members+0xc6	-	battle_sprites::g.add_clamped(stat(::bof3::Img(0x802E06)), 0u - quarter(::bof3::Img(0x802E06)));
+site	src/game/battle/dragon_cmd.cpp	2589	base_offset	-	0x802E19	0x802e19	data	game	engine	base_helper	Party_Members+0xd9	-	battle_sprites::g.add_cap100(battle_sprites::At(::bof3::Img(0x802E19)), battle_sprites::At(::bof3::Img(0x802E19))[0]);
+site	src/game/battle/dragon_cmd.cpp	2589	base_offset	-	0x802E19	0x802e19	data	game	engine	base_helper	Party_Members+0xd9	-	battle_sprites::g.add_cap100(battle_sprites::At(::bof3::Img(0x802E19)), battle_sprites::At(::bof3::Img(0x802E19))[0]);
 site	src/game/battle/dragon_cmd.cpp	2592	at_global	-	battle_sprites::at::kPartyCount	0x904ab0	data	game	engine	base_helper	-	-	for (unsigned char i = 0; i < battle_sprites::At(::bof3::Img(battle_sprites::at::kPartyCount.v))[0]; ++i)
-site	src/game/battle/dragon_cmd.cpp	2593	base_offset	-	0x802E08	0x802e08	data	game	engine	base_helper	ObjTrio+0xc8	-	if (!battle_sprites::g.actor_out(i)) battle_sprites::g.add_clamped(stat(::bof3::Img(0x802E08) + i * battle_sprites::at::kPartyStride), 0u - quarter(::bof3::Img(
-site	src/game/battle/dragon_cmd.cpp	2593	base_offset	-	0x802E08	0x802e08	data	game	engine	base_helper	ObjTrio+0xc8	-	if (!battle_sprites::g.actor_out(i)) battle_sprites::g.add_clamped(stat(::bof3::Img(0x802E08) + i * battle_sprites::at::kPartyStride), 0u - quarter(::bof3::Img(
+site	src/game/battle/dragon_cmd.cpp	2593	base_offset	-	0x802E08	0x802e08	data	game	engine	base_helper	Party_Members+0xc8	-	if (!battle_sprites::g.actor_out(i)) battle_sprites::g.add_clamped(stat(::bof3::Img(0x802E08) + i * battle_sprites::at::kPartyStride), 0u - quarter(::bof3::Img(
+site	src/game/battle/dragon_cmd.cpp	2593	base_offset	-	0x802E08	0x802e08	data	game	engine	base_helper	Party_Members+0xc8	-	if (!battle_sprites::g.actor_out(i)) battle_sprites::g.add_clamped(stat(::bof3::Img(0x802E08) + i * battle_sprites::at::kPartyStride), 0u - quarter(::bof3::Img(
 site	src/game/battle/dragon_cmd.cpp	2596	at_global	-	battle_sprites::at::kPartyCount	0x904ab0	data	game	engine	base_helper	-	-	for (unsigned char i = 0; i < battle_sprites::At(::bof3::Img(battle_sprites::at::kPartyCount.v))[0]; ++i) {
-site	src/game/battle/dragon_cmd.cpp	2598	base_offset	-	0x802E08	0x802e08	data	game	engine	base_helper	ObjTrio+0xc8	-	battle_sprites::SetWord(battle_sprites::At(::bof3::Img(0x802E08) + i * battle_sprites::at::kPartyStride), battle_sprites::Word(battle_sprites::At(::bof3::Img(0x
-site	src/game/battle/dragon_cmd.cpp	2598	base_offset	-	0x802E08	0x802e08	data	game	engine	base_helper	ObjTrio+0xc8	-	battle_sprites::SetWord(battle_sprites::At(::bof3::Img(0x802E08) + i * battle_sprites::at::kPartyStride), battle_sprites::Word(battle_sprites::At(::bof3::Img(0x
-site	src/game/battle/dragon_cmd.cpp	2599	base_offset	-	0x802E06	0x802e06	data	game	engine	base_helper	ObjTrio+0xc6	-	battle_sprites::g.add_clamped(stat(::bof3::Img(0x802E06) + i * battle_sprites::at::kPartyStride), 0u - half(::bof3::Img(0x802E06) + i * battle_sprites::at::kPar
-site	src/game/battle/dragon_cmd.cpp	2599	base_offset	-	0x802E06	0x802e06	data	game	engine	base_helper	ObjTrio+0xc6	-	battle_sprites::g.add_clamped(stat(::bof3::Img(0x802E06) + i * battle_sprites::at::kPartyStride), 0u - half(::bof3::Img(0x802E06) + i * battle_sprites::at::kPar
-site	src/game/battle/dragon_cmd.cpp	2603	base_offset	-	0x8030A2	0x8030a2	data	game	engine	base_helper	ObjTrio+0x362	-	battle_sprites::g.add_clamped(stat(::bof3::Img(0x8030A2)), half(::bof3::Img(0x8030A2)));
-site	src/game/battle/dragon_cmd.cpp	2603	base_offset	-	0x8030A2	0x8030a2	data	game	engine	base_helper	ObjTrio+0x362	-	battle_sprites::g.add_clamped(stat(::bof3::Img(0x8030A2)), half(::bof3::Img(0x8030A2)));
-site	src/game/battle/dragon_cmd.cpp	2604	base_offset	-	0x802E0A	0x802e0a	data	game	engine	base_helper	ObjTrio+0xca	-	battle_sprites::g.add_clamped(stat(::bof3::Img(0x802E0A)), 0u - quarter(::bof3::Img(0x802E0A)));
-site	src/game/battle/dragon_cmd.cpp	2604	base_offset	-	0x802E0A	0x802e0a	data	game	engine	base_helper	ObjTrio+0xca	-	battle_sprites::g.add_clamped(stat(::bof3::Img(0x802E0A)), 0u - quarter(::bof3::Img(0x802E0A)));
-site	src/game/battle/dragon_cmd.cpp	2605	base_offset	-	0x802F56	0x802f56	data	game	engine	base_helper	ObjTrio+0x216	-	battle_sprites::g.add_clamped(stat(::bof3::Img(0x802F56)), 0u - quarter(::bof3::Img(0x802F56)));
-site	src/game/battle/dragon_cmd.cpp	2605	base_offset	-	0x802F56	0x802f56	data	game	engine	base_helper	ObjTrio+0x216	-	battle_sprites::g.add_clamped(stat(::bof3::Img(0x802F56)), 0u - quarter(::bof3::Img(0x802F56)));
+site	src/game/battle/dragon_cmd.cpp	2598	base_offset	-	0x802E08	0x802e08	data	game	engine	base_helper	Party_Members+0xc8	-	battle_sprites::SetWord(battle_sprites::At(::bof3::Img(0x802E08) + i * battle_sprites::at::kPartyStride), battle_sprites::Word(battle_sprites::At(::bof3::Img(0x
+site	src/game/battle/dragon_cmd.cpp	2598	base_offset	-	0x802E08	0x802e08	data	game	engine	base_helper	Party_Members+0xc8	-	battle_sprites::SetWord(battle_sprites::At(::bof3::Img(0x802E08) + i * battle_sprites::at::kPartyStride), battle_sprites::Word(battle_sprites::At(::bof3::Img(0x
+site	src/game/battle/dragon_cmd.cpp	2599	base_offset	-	0x802E06	0x802e06	data	game	engine	base_helper	Party_Members+0xc6	-	battle_sprites::g.add_clamped(stat(::bof3::Img(0x802E06) + i * battle_sprites::at::kPartyStride), 0u - half(::bof3::Img(0x802E06) + i * battle_sprites::at::kPar
+site	src/game/battle/dragon_cmd.cpp	2599	base_offset	-	0x802E06	0x802e06	data	game	engine	base_helper	Party_Members+0xc6	-	battle_sprites::g.add_clamped(stat(::bof3::Img(0x802E06) + i * battle_sprites::at::kPartyStride), 0u - half(::bof3::Img(0x802E06) + i * battle_sprites::at::kPar
+site	src/game/battle/dragon_cmd.cpp	2603	base_offset	-	0x8030A2	0x8030a2	data	game	engine	base_helper	Party_Members+0x362	-	battle_sprites::g.add_clamped(stat(::bof3::Img(0x8030A2)), half(::bof3::Img(0x8030A2)));
+site	src/game/battle/dragon_cmd.cpp	2603	base_offset	-	0x8030A2	0x8030a2	data	game	engine	base_helper	Party_Members+0x362	-	battle_sprites::g.add_clamped(stat(::bof3::Img(0x8030A2)), half(::bof3::Img(0x8030A2)));
+site	src/game/battle/dragon_cmd.cpp	2604	base_offset	-	0x802E0A	0x802e0a	data	game	engine	base_helper	Party_Members+0xca	-	battle_sprites::g.add_clamped(stat(::bof3::Img(0x802E0A)), 0u - quarter(::bof3::Img(0x802E0A)));
+site	src/game/battle/dragon_cmd.cpp	2604	base_offset	-	0x802E0A	0x802e0a	data	game	engine	base_helper	Party_Members+0xca	-	battle_sprites::g.add_clamped(stat(::bof3::Img(0x802E0A)), 0u - quarter(::bof3::Img(0x802E0A)));
+site	src/game/battle/dragon_cmd.cpp	2605	base_offset	-	0x802F56	0x802f56	data	game	engine	base_helper	Party_Members+0x216	-	battle_sprites::g.add_clamped(stat(::bof3::Img(0x802F56)), 0u - quarter(::bof3::Img(0x802F56)));
+site	src/game/battle/dragon_cmd.cpp	2605	base_offset	-	0x802F56	0x802f56	data	game	engine	base_helper	Party_Members+0x216	-	battle_sprites::g.add_clamped(stat(::bof3::Img(0x802F56)), 0u - quarter(::bof3::Img(0x802F56)));
 site	src/game/battle/dragon_cmd.cpp	2711	at_global	-	battle_sprites::at::kAutoMode	0x904b35	data	game	engine	base_helper	-	-	battle_sprites::At(::bof3::Img(battle_sprites::at::kAutoMode.v))[0] = p[0x125];
 site	src/game/battle/dragon_cmd.cpp	2715	at_global	-	battle_sprites::at::kAutoMode	0x904b35	data	game	engine	base_helper	-	-	battle_sprites::At(::bof3::Img(battle_sprites::at::kAutoMode.v))[0] = 1;
 site	src/game/battle/dragon_cmd.cpp	2725	at_global	-	battle_sprites::at::kAutoMode	0x904b35	data	game	engine	base_helper	-	-	battle_sprites::At(::bof3::Img(battle_sprites::at::kAutoMode.v))[0] = 1;
@@ -3965,7 +3965,7 @@ site	src/game/battle_result_callees.h	87	const_def	derived	kLevelUp	0x498de0	cod
 site	src/game/battle_result_callees.h	88	const_def	derived	kAddZenny	0x591be0	code	game	battle	module	Zenny_Add	-	constexpr ::bof3::image::CodeVa kAddZenny{bof3::addr::Zenny_Add};
 site	src/game/battle_result_callees.h	89	const_def	derived	kDrawFrame	0x5982d0	code	game	battle	module	BattleResultWin_DrawFrame	-	constexpr ::bof3::image::CodeVa kDrawFrame{bof3::addr::BattleResultWin_DrawFrame};
 site	src/game/battle_result_callees.h	90	const_def	derived	kExpToNext	0x598810	code	game	battle	module	BattleResultWin_ExpToNext	-	constexpr ::bof3::image::CodeVa kExpToNext{bof3::addr::BattleResultWin_ExpToNext};
-site	src/game/battle_setup_callees.h	28	const_def	literal	at::kParty	0x802d40	data	game	battle	at	ObjTrio	-	constexpr ::bof3::image::Va kParty{0x802D40};
+site	src/game/battle_setup_callees.h	28	const_def	literal	at::kParty	0x802d40	data	game	battle	at	Party_Members	-	constexpr ::bof3::image::Va kParty{0x802D40};
 site	src/game/battle_setup_callees.h	30	const_def	literal	at::kEnemy	0x93b960	data	game	battle	at	Battle_Enemies	-	constexpr ::bof3::image::Va kEnemy{0x93B960};
 site	src/game/battle_setup_callees.h	65	const_def	literal	at::kItemQueue	0x904acc	data	game	battle	at	-	-	constexpr ::bof3::image::Va kItemQueue{0x904ACC};
 site	src/game/battle_setup_callees.h	68	const_def	literal	at::kActing	0x904b34	data	game	battle	at	-	-	constexpr ::bof3::image::Va kActing{0x904B34};
@@ -3974,7 +3974,7 @@ site	src/game/battle_setup_callees.h	71	const_def	literal	at::kPending	0x904b82	
 site	src/game/battle_setup_callees.h	74	const_def	literal	at::kOpening	0x904b90	data	game	battle	at	-	-	constexpr ::bof3::image::Va kOpening{0x904B90};
 site	src/game/battle_setup_callees.h	75	const_def	literal	at::kSavedPos	0x93a034	data	game	battle	at	BattleTask_Slots+0x34	-	constexpr ::bof3::image::Va kSavedPos{0x93A034};
 site	src/game/battle_setup_callees.h	77	const_def	literal	at::kMsgWindow	0x803162	data	game	battle	at	WindowRecords+0x2	-	constexpr ::bof3::image::Va kMsgWindow{0x803162};
-site	src/game/battle_setup_callees.h	79	module_const	-	kParty	0x802d40	data	game	battle	base_helper	ObjTrio	file	inline std::uint32_t Party(unsigned actor) { return ::bof3::Img(kParty.v) + (actor & 0xFF) * kPartyStride; }
+site	src/game/battle_setup_callees.h	79	module_const	-	kParty	0x802d40	data	game	battle	base_helper	Party_Members	file	inline std::uint32_t Party(unsigned actor) { return ::bof3::Img(kParty.v) + (actor & 0xFF) * kPartyStride; }
 site	src/game/battle_setup_callees.h	80	module_const	-	kEnemy	0x93b960	data	game	battle	base_helper	Battle_Enemies	file	inline std::uint32_t Enemy(unsigned actor) { return ::bof3::Img(kEnemy.v) + (((actor & 0xFF) - 3u) & 0xFFFFFFFFu) * kEnemyStride; }
 site	src/game/battle_setup_callees.h	85	const_def	derived	kActorAbsent	0x4456c0	code	game	battle	module	Battle_ActorIsOut	-	constexpr ::bof3::image::CodeVa kActorAbsent{bof3::addr::Battle_ActorIsOut};
 site	src/game/battle_setup_callees.h	86	const_def	derived	kActorCanAct	0x445980	code	game	battle	module	Battle_ActorCanAct	-	constexpr ::bof3::image::CodeVa kActorCanAct{bof3::addr::Battle_ActorCanAct};
@@ -4547,7 +4547,7 @@ site	src/game/boss/boss_nina.cpp	674	code_const	gen_func	bof3::addr::Boss17_End	
 site	src/game/boss/boss_nina.cpp	690	base_offset	-	0x64CF04	0x64cf04	data	game	battle	base_helper	-	-	RestoreOrMark(0x35, ::bof3::Img(0x64CF04), ::bof3::Code(bof3::addr::BossClaw_Hook), ::bof3::Img(0x64CF58));
 site	src/game/boss/boss_nina.cpp	690	base_offset	-	0x64CF58	0x64cf58	data	game	battle	base_helper	-	-	RestoreOrMark(0x35, ::bof3::Img(0x64CF04), ::bof3::Code(bof3::addr::BossClaw_Hook), ::bof3::Img(0x64CF58));
 site	src/game/boss/boss_nina.cpp	690	code_const	gen_func	bof3::addr::BossClaw_Hook	0x43a740	code	game	battle	base_helper	BossClaw_Hook	-	RestoreOrMark(0x35, ::bof3::Img(0x64CF04), ::bof3::Code(bof3::addr::BossClaw_Hook), ::bof3::Img(0x64CF58));
-site	src/game/boss/boss_nina.cpp	710	at_global	-	boss_h::at::kTarget	0x904b44	data	game	battle	base_helper	-	-	if (rv::Bytes(ObjTrio)[0x124] == 4) B(::bof3::Img(boss_h::at::kTarget.v)) = 5;
+site	src/game/boss/boss_nina.cpp	710	at_global	-	boss_h::at::kTarget	0x904b44	data	game	battle	base_helper	-	-	if (rv::Bytes(Party_Members)[0x124] == 4) B(::bof3::Img(boss_h::at::kTarget.v)) = 5;
 site	src/game/boss/boss_nina.cpp	721	base_offset	-	0x64CF10	0x64cf10	data	game	battle	base_helper	-	-	RestoreOrMark(0x36, ::bof3::Img(0x64CF10), ::bof3::Code(bof3::addr::BossCawer_Hook), ::bof3::Img(0x64CF60));
 site	src/game/boss/boss_nina.cpp	721	base_offset	-	0x64CF60	0x64cf60	data	game	battle	base_helper	-	-	RestoreOrMark(0x36, ::bof3::Img(0x64CF10), ::bof3::Code(bof3::addr::BossCawer_Hook), ::bof3::Img(0x64CF60));
 site	src/game/boss/boss_nina.cpp	721	code_const	gen_func	bof3::addr::BossCawer_Hook	0x43a830	code	game	battle	base_helper	BossCawer_Hook	-	RestoreOrMark(0x36, ::bof3::Img(0x64CF10), ::bof3::Code(bof3::addr::BossCawer_Hook), ::bof3::Img(0x64CF60));
@@ -4647,7 +4647,7 @@ site	src/game/boss/boss_weretigr_fx.cpp	138	at_global	-	at::kFacingOffsets	0x64e
 site	src/game/boss/boss_weretigr_fx.cpp	140	at_global	-	at::kFacing	0x904aac	data	game	battle	base_helper	-	-	f = (L(At(::bof3::Img(at::kFacing.v))) & 0xFF) ^ 2;
 site	src/game/boss/boss_weretigr_fx.cpp	142	at_global	-	at::kFacingOffsets	0x64e4f4	data	game	battle	base_helper	-	-	rv::Store<std::int32_t>(cur_task->z, S(static_cast<U>(static_cast<std::int32_t>(static_cast<signed char>(B(::bof3::Img(at::kFacingOffsets.v) + 2 * f + 1)))) +
 site	src/game/boss/boss_weretigr_fx.cpp	177	at_global	-	at::kTarget	0x904b44	data	game	battle	base_helper	-	-	const unsigned target = B(::bof3::Img(at::kTarget.v));
-site	src/game/boss/boss_weretigr_fx.cpp	181	at_global	-	at::kTarget	0x904b44	data	game	battle	base_helper	-	-	near = BH_CALL(MagicFx_NearSprite3D)(At(::bof3::Img(ObjTrio_addr) + B(::bof3::Img(at::kTarget.v)) * at::kPartyStride), 0x10000) != 0;
+site	src/game/boss/boss_weretigr_fx.cpp	181	at_global	-	at::kTarget	0x904b44	data	game	battle	base_helper	-	-	near = BH_CALL(MagicFx_NearSprite3D)(At(::bof3::Img(Party_Members_addr) + B(::bof3::Img(at::kTarget.v)) * at::kPartyStride), 0x10000) != 0;
 site	src/game/boss/boss_weretigr_fx.cpp	184	at_global	-	at::kTarget	0x904b44	data	game	battle	base_helper	-	-	near = BH_CALL(MagicFx_NearSprite3D)(EnemyByIndex(B(::bof3::Img(at::kTarget.v))), 0x10000) != 0;
 site	src/game/boss/boss_weretigr_fx.cpp	188	at_global	-	at::kTarget	0x904b44	data	game	battle	base_helper	-	-	BH_CALL(Battle_SetTargetFlag40)(B(::bof3::Img(at::kTarget.v)));
 site	src/game/boss/boss_weretigr_fx.cpp	207	at_global	-	at::kActor	0x904b34	data	game	battle	base_helper	-	-	rv::Store<std::int32_t>(cur_task->step_x, sixteenth(static_cast<U>(rv::As<records::BattleEnemy>(EnemyByIndex(B(::bof3::Img(at::kActor.v))))->x), static_cast<U>(
@@ -4690,7 +4690,7 @@ site	src/game/boss/head_cracker_rock.cpp	82	at_global	-	at::kTarget	0x904b44	dat
 site	src/game/boss/head_cracker_rock.cpp	118	at_global	-	at::kTarget	0x904b44	data	game	engine	base_helper	-	-	MH_CALL(Battle_SetTargetFlag40)(Mem(::bof3::Img(at::kTarget))[0]);
 site	src/game/boss_h_callees.h	26	const_def	literal	at::kFight	0x904aaa	data	game	battle	at	EventBattle_Id	-	constexpr ::bof3::image::Va kFight{0x904AAA};
 site	src/game/boss_h_callees.h	28	const_def	literal	at::kTarget	0x904b44	data	game	battle	at	-	-	constexpr ::bof3::image::Va kTarget{0x904B44};
-site	src/game/boss_h_callees.h	38	const_def	literal	at::kLeaderId	0x802dc9	data	game	battle	at	ObjTrio+0x89	-	constexpr ::bof3::image::Va kLeaderId{0x802DC9};
+site	src/game/boss_h_callees.h	38	const_def	literal	at::kLeaderId	0x802dc9	data	game	battle	at	Party_Members+0x89	-	constexpr ::bof3::image::Va kLeaderId{0x802DC9};
 site	src/game/boss_h_callees.h	44	const_def	literal	at::kEnemy0X	0x93b994	data	game	battle	at	Battle_Enemies+0x34	-	constexpr ::bof3::image::Va kEnemy0X{0x93B994};
 site	src/game/boss_h_callees.h	45	const_def	literal	at::kEnemy0Z	0x93b998	data	game	battle	at	Battle_Enemies+0x38	-	constexpr ::bof3::image::Va kEnemy0Z{0x93B998};
 site	src/game/boss_h_callees.h	61	const_def	derived	at::kEndWin	0x446de0	code	game	battle	at	BattleEnd_EnterStep1	-	constexpr ::bof3::image::CodeVa kEndWin{bof3::addr::BattleEnd_EnterStep1};
@@ -5355,9 +5355,9 @@ site	src/game/core/main_cannon.cpp	284	code_const	gen_func	bof3::addr::MagicFx_U
 site	src/game/core/main_cannon.cpp	285	module_const	-	kFrameSetBlast	0x8c5d80	data	game	engine	base_helper	-	file	SetLong(Mem(::bof3::Img(BattleE2_AnimSet_addr)), static_cast<std::int32_t>(::bof3::Img(kFrameSetBlast.v)));
 site	src/game/core/main_cannon.cpp	290	module_const	-	kFrameSetBattle	0x8b3580	data	game	engine	base_helper	-	file	SetLong(Mem(::bof3::Img(BattleE2_AnimSet_addr)), static_cast<std::int32_t>(::bof3::Img(kFrameSetBattle.v)));
 site	src/game/core/mode_tasks.cpp	32	const_def	literal	kBattleBytes	0x904aa0	data	game	field	module	-	-	constexpr std::uint32_t kBattleBytes = 0x904AA0;
-site	src/game/core/mode_tasks.cpp	33	const_def	literal	kMemberByte0	0x802d4b	data	game	field	module	ObjTrio+0xb	-	constexpr std::uint32_t kMemberByte0 = 0x802D4B;
-site	src/game/core/mode_tasks.cpp	34	const_def	literal	kMemberByte1	0x802e97	data	game	field	module	ObjTrio+0x157	-	constexpr std::uint32_t kMemberByte1 = 0x802E97;
-site	src/game/core/mode_tasks.cpp	35	const_def	literal	kMemberByte2	0x802fe3	data	game	field	module	ObjTrio+0x2a3	-	constexpr std::uint32_t kMemberByte2 = 0x802FE3;
+site	src/game/core/mode_tasks.cpp	33	const_def	literal	kMemberByte0	0x802d4b	data	game	field	module	Party_Members+0xb	-	constexpr std::uint32_t kMemberByte0 = 0x802D4B;
+site	src/game/core/mode_tasks.cpp	34	const_def	literal	kMemberByte1	0x802e97	data	game	field	module	Party_Members+0x157	-	constexpr std::uint32_t kMemberByte1 = 0x802E97;
+site	src/game/core/mode_tasks.cpp	35	const_def	literal	kMemberByte2	0x802fe3	data	game	field	module	Party_Members+0x2a3	-	constexpr std::uint32_t kMemberByte2 = 0x802FE3;
 site	src/game/core/mode_tasks.cpp	41	const_def	literal	kMode11Bytes	0x905da0	data	game	field	module	FieldEvent_Object905DA0	-	constexpr std::uint32_t kMode11Bytes = 0x905DA0;
 site	src/game/core/mode_tasks.cpp	207	addr_eq	case	0x5A99F4	0x5a99f4	code	hosted	field	-	Task_ClearPrivate	symbol	case 0x5A99F4: return f(&StubClearPrivate);
 site	src/game/core/mode_tasks.cpp	208	addr_eq	case	0x5A9949	0x5a9949	code	hosted	field	-	Task_Sleep	symbol	case 0x5A9949: return f(&StubSleep);
@@ -5414,9 +5414,9 @@ site	src/game/core/mode_tasks.cpp	251	code_literal	literal	0x462600	0x462600	cod
 site	src/game/core/mode_tasks.cpp	252	code_literal	literal	0x462740	0x462740	code	game	field	init	Title_DrawLogo	symbol	{" ", 0x462740, 0xDA, kLogoCalls, 3},
 site	src/game/core/mode_tasks.cpp	254	code_literal	literal	0x4959F0	0x4959f0	code	game	field	init	GameMode_Field	symbol	{" ", 0x4959F0, 0x1BC, kFieldCalls, 8},
 site	src/game/core/mode_tasks.cpp	264	module_const	-	kBattleBytes	0x904aa0	data	game	field	base_helper	-	file	{::bof3::Img(kBattleBytes), 4},
-site	src/game/core/mode_tasks.cpp	265	module_const	-	kMemberByte0	0x802d4b	data	game	field	base_helper	ObjTrio+0xb	file	{::bof3::Img(kMemberByte0), 1},
-site	src/game/core/mode_tasks.cpp	266	module_const	-	kMemberByte1	0x802e97	data	game	field	base_helper	ObjTrio+0x157	file	{::bof3::Img(kMemberByte1), 1},
-site	src/game/core/mode_tasks.cpp	267	module_const	-	kMemberByte2	0x802fe3	data	game	field	base_helper	ObjTrio+0x2a3	file	{::bof3::Img(kMemberByte2), 1},
+site	src/game/core/mode_tasks.cpp	265	module_const	-	kMemberByte0	0x802d4b	data	game	field	base_helper	Party_Members+0xb	file	{::bof3::Img(kMemberByte0), 1},
+site	src/game/core/mode_tasks.cpp	266	module_const	-	kMemberByte1	0x802e97	data	game	field	base_helper	Party_Members+0x157	file	{::bof3::Img(kMemberByte1), 1},
+site	src/game/core/mode_tasks.cpp	267	module_const	-	kMemberByte2	0x802fe3	data	game	field	base_helper	Party_Members+0x2a3	file	{::bof3::Img(kMemberByte2), 1},
 site	src/game/core/mode_tasks.cpp	272	module_const	-	kMode11Bytes	0x905da0	data	game	field	base_helper	FieldEvent_Object905DA0	file	{::bof3::Img(kMode11Bytes), 8},
 site	src/game/core/mode_tasks.cpp	398	ptr_sub	runtime_left	bof3::addr::Task_Records	0x66c7d0	data	game	field	subscript	Task_Records	-	unsigned Byte(const State& s, std::uint32_t address) { return s.memory[address - bof3::addr::Task_Records]; }
 site	src/game/core/mode_tasks.cpp	401	raw_literal	-	0x66C7F9	0x66c7f9	data	game	field	-	Title_Fade	symbol	constexpr std::uint32_t aFade = 0x66C7F9, aLogo = 0x66C7FA, aTimer = 0x66C7FC, aBright = 0x66C800, aState = 0x66C808,
@@ -5455,8 +5455,8 @@ site	src/game/core/sound.cpp	804	module_const	-	display_env::kChannelsEnd	0x6bc9
 site	src/game/core/sound.cpp	831	at_global	call_through	save_menu::at::kStepTable	0x6671f4	data	game	engine	base_helper	-	-	const Step step = CodeFn(Step, LongSaveMenu(::bof3::Img(save_menu::at::kStepTable.v) + static_cast<std::uint32_t>(Game_Step) * 4));
 site	src/game/core/sound.cpp	857	at_global	-	save_menu::at::kSummaries	0x905bc0	data	game	engine	base_helper	-	-	unsigned char* const sums = AtSaveMenu(::bof3::Img(save_menu::at::kSummaries.v));
 site	src/game/core/sound.cpp	862	at_global	-	save_menu::at::kSlotTop	0x8034d0	data	game	engine	base_helper	MoveScript_PartyRecords+0x50	-	PutLongSaveMenu(::bof3::Img(save_menu::at::kSlotTop.v), 0);
-site	src/game/core/sound.cpp	872	at_global	-	save_menu::at::kFieldState	0x905d98	data	game	engine	base_helper	Field_State	-	PutLongSaveMenu(::bof3::Img(save_menu::at::kFieldState.v), ::bof3::Img(ObjTrio_addr));
-site	src/game/core/sound.cpp	873	at_global	-	save_menu::at::kSpriteCurrent	0x937f88	data	game	engine	base_helper	Sprite_Current	-	PutLongSaveMenu(::bof3::Img(save_menu::at::kSpriteCurrent.v), ::bof3::Img(ObjTrio_addr));
+site	src/game/core/sound.cpp	872	at_global	-	save_menu::at::kFieldState	0x905d98	data	game	engine	base_helper	Field_State	-	PutLongSaveMenu(::bof3::Img(save_menu::at::kFieldState.v), ::bof3::Img(Party_Members_addr));
+site	src/game/core/sound.cpp	873	at_global	-	save_menu::at::kSpriteCurrent	0x937f88	data	game	engine	base_helper	Sprite_Current	-	PutLongSaveMenu(::bof3::Img(save_menu::at::kSpriteCurrent.v), ::bof3::Img(Party_Members_addr));
 site	src/game/core/sound.cpp	903	at_global	call_through	save_menu::at::kMenuTable	0x66720c	data	game	engine	base_helper	-	-	const Step step = CodeFn(Step, LongSaveMenu(::bof3::Img(save_menu::at::kMenuTable.v) + State() * 4));
 site	src/game/core/sound.cpp	912	at_global	-	save_menu::at::kCounter	0x929f04	data	game	engine	base_helper	-	-	PutByte(::bof3::Img(save_menu::at::kCounter.v), 2);
 site	src/game/core/sound.cpp	920	at_global	-	save_menu::at::kCounter	0x929f04	data	game	engine	base_helper	-	-	const save_menu::U c = (Byte(::bof3::Img(save_menu::at::kCounter.v)) - 1) & 0xFF;
@@ -5848,7 +5848,7 @@ site	src/game/core/transition.cpp	1001	module_const	-	kMode11Bytes	0x905da0	data
 site	src/game/core/transition.cpp	1002	module_const	-	kMode11Bytes	0x905da0	data	game	engine	base_helper	FieldEvent_Object905DA0	file	move_script::At(::bof3::Img(kMode11Bytes))[3] = 0;
 site	src/game/core/transition.cpp	1003	module_const	-	kMode11Bytes	0x905da0	data	game	engine	base_helper	FieldEvent_Object905DA0	file	move_script::At(::bof3::Img(kMode11Bytes))[4] = 0;
 site	src/game/core/transition.cpp	1041	at_global	-	mode_rest::at::kMenuTimer	0x929f04	data	game	engine	base_helper	-	-	move_script::At(::bof3::Img(mode_rest::at::kMenuTimer))[0] = 3;
-site	src/game/core/transition.cpp	1098	at_global	-	mode_rest::at::kFacingJitter	0x656a80	data	game	engine	base_helper	-	-	static_cast<unsigned char>((move_script::At(::bof3::Img(mode_rest::at::kFacingJitter))[r & 3] + ObjTrio[0].direction) & 0xF);
+site	src/game/core/transition.cpp	1098	at_global	-	mode_rest::at::kFacingJitter	0x656a80	data	game	engine	base_helper	-	-	static_cast<unsigned char>((move_script::At(::bof3::Img(mode_rest::at::kFacingJitter))[r & 3] + Party_Members[0].direction) & 0xF);
 site	src/game/core/transition.cpp	1110	code_const	at	mode_rest::at::kAreaAskedX	0x430000	code	game	engine	call	-	-	SH_CALL(Field_ChangeArea)(ModeRest_AreaAsked, I(mode_rest::at::kAreaAskedX), I(mode_rest::at::kAreaAskedZ), 4);
 site	src/game/core/transition.cpp	1163	at_global	-	mode_rest::at::kMessageBits	0x7dee44	data	game	engine	base_helper	-	-	if (move_script::At(::bof3::Img(mode_rest::at::kMessageBits))[0] & 2) {
 site	src/game/core/transition.cpp	1218	at_global	-	mode_rest::at::kFormation	0x904aac	data	game	engine	base_helper	-	-	U formation = UL(::bof3::Img(mode_rest::at::kFormation));
@@ -6728,7 +6728,7 @@ site	src/game/effect/effect_kind_18_sub_44.cpp	716	at_global	-	at::kRows	-	ambig
 site	src/game/effect/effect_kind_18_sub_44.cpp	763	abs_call	via=Phase	at::kE6CStep	0x510c90	code	game	effect	call	EffectKind18Sub44_Follow	-	scenario_harness::Phase(at::kE6CStep.v)();
 site	src/game/effect/effect_kind_18_sub_44.cpp	764	abs_call	via=Phase	at::kE6CTail	0x510eb0	code	game	effect	call	EffectKind18Sub44_Draw	-	scenario_harness::Phase(at::kE6CTail.v)();
 site	src/game/effect/effect_kind_18_sub_44.cpp	804	at_global	-	at::kScreenY	0x903824	data	game	effect	base_helper	MapView_ScreenXY+0x4	-	rv::Store<std::uint32_t>(rv::As<records::EffectWork>(S())->work_30, Ftol(D(::bof3::Img(at::kScreenY.v))));
-site	src/game/effect/effect_kind_18_sub_44.cpp	805	at_global	-	at::kScreenY	0x903824	data	game	effect	base_helper	MapView_ScreenXY+0x4	-	ObjTrio[0].screen_y = Ftol(D(::bof3::Img(at::kScreenY.v)));
+site	src/game/effect/effect_kind_18_sub_44.cpp	805	at_global	-	at::kScreenY	0x903824	data	game	effect	base_helper	MapView_ScreenXY+0x4	-	Party_Members[0].screen_y = Ftol(D(::bof3::Img(at::kScreenY.v)));
 site	src/game/effect/effect_kind_18_sub_44.cpp	813	at_global	-	at::kDrawList	0x9036e0	data	game	effect	base_helper	Sprite_DrawList	-	SetUL(::bof3::Img(at::kDrawList.v) + 4 * count, AddressOf(S()));
 site	src/game/effect/effect_kind_18_sub_44.cpp	946	at_global	-	at::kSkyTints	0x65ee94	data	game	effect	call	-	-	(unsigned)clock, (unsigned)n, at::kSkyTintSteps, at::kSkyTints.v);
 site	src/game/effect/effect_kind_18_sub_44.cpp	954	at_global	-	at::kSkyTints	0x65ee94	data	game	effect	base_helper	-	-	SH_CALL(Gfx_ClutAdjust)(0, 6, S8(::bof3::Img(at::kSkyTints.v) + 3 * n), S8(::bof3::Img(at::kSkyTints.v) + 3 * n + 1),
@@ -7267,7 +7267,7 @@ site	src/game/effect/effect_kind_64.cpp	183	at_global	-	at::kParticles	0x92df80	
 site	src/game/effect/effect_kind_64.cpp	200	abs_call	via=SH_AT	at::kSparkSpawn	0x493b50	code	game	effect	call	EffectKindB9_SpawnSpark	-	if ((frame & 3) == 0) SH_AT(void (__cdecl*)(void), at::kSparkSpawn.v)();
 site	src/game/effect/effect_kind_64.cpp	262	abs_call	via=SH_AT	at::kStoreImage	0x59e930	code	game	effect	call	Gfx_StoreImage	-	SH_AT(void (__cdecl*)(const short*, void*), at::kStoreImage.v)(rect, At(::bof3::Img(EffectKind30_Shards_addr)));
 site	src/game/effect/effect_kind_64.cpp	444	at_global	-	at::kMessageWord	0x7dee48	data	game	effect	base_helper	-	-	if (Word(At(::bof3::Img(at::kMessageWord.v))) != 0x12) return;
-site	src/game/effect/effect_kind_64.cpp	501	raw_literal	-	0x800000u	0x800000	data	game	effect	-	Gfx_PacketPools+0x1e400	aligned_8000	rv::Store<std::uint32_t>(rv::As<records::EffectObject>(S())->angle[2], static_cast<std::uint32_t>(ObjTrio[0].height) + 0x800000u);
+site	src/game/effect/effect_kind_64.cpp	501	raw_literal	-	0x800000u	0x800000	data	game	effect	-	Gfx_PacketPools+0x1e400	aligned_8000	rv::Store<std::uint32_t>(rv::As<records::EffectObject>(S())->angle[2], static_cast<std::uint32_t>(Party_Members[0].height) + 0x800000u);
 site	src/game/effect/effect_kind_64.cpp	609	at_global	-	at::kCounter	0x903848	data	game	effect	base_helper	-	-	if (B(::bof3::Img(at::kCounter.v)) != 0x18) return;
 site	src/game/effect/effect_kind_64.cpp	921	at_global	-	at::kHalf	0x5c41b8	data	game	effect	accessor	-	-	const unsigned char* const half = At(at::kHalf);
 site	src/game/effect/effect_kind_64.cpp	1282	abs_call	via=SH_AT	at::kMatrixVector	0x5a7c70	code	game	effect	call	Gte_ApplyMatrixSV	-	SH_AT(Turn, at::kMatrixVector.v)(m, reinterpret_cast<short*>(shard + 0x10), reinterpret_cast<short*>(shard + 0x10));
@@ -7483,7 +7483,7 @@ site	src/game/effect/effect_kind_a0.cpp	200	at_global	-	at::kPixTable	0x655208	d
 site	src/game/effect/effect_kind_a0.cpp	201	at_global	-	at::kPixTable	0x655208	data	game	effect	base_helper	-	-	return ::bof3::Img(at::kPixTable.v) + 8 * k;
 site	src/game/effect/effect_kind_a0.cpp	208	at_global	-	at::kParticles	0x931980	data	game	effect	base_helper	-	-	U Particles() { return rest_3f::g_pixel_room ? Low32(g_pixels) : ::bof3::Img(at::kParticles.v); }
 site	src/game/effect/effect_kind_a0.cpp	284	abs_call	via=SH_AT	at::kStoreImage	0x59e930	code	game	effect	call	Gfx_StoreImage	-	SH_AT(void (__cdecl*)(const short*, unsigned char*), at::kStoreImage.v)(rect, EffectKind30_Shards);
-site	src/game/effect/effect_kind_a0.cpp	430	raw_literal	-	0x800000u	0x800000	data	game	effect	-	Gfx_PacketPools+0x1e400	aligned_8000	rv::Store<std::uint32_t>(rv::As<records::EffectObject>(S())->angle[2], static_cast<std::uint32_t>(ObjTrio[0].height) + 0x800000u);
+site	src/game/effect/effect_kind_a0.cpp	430	raw_literal	-	0x800000u	0x800000	data	game	effect	-	Gfx_PacketPools+0x1e400	aligned_8000	rv::Store<std::uint32_t>(rv::As<records::EffectObject>(S())->angle[2], static_cast<std::uint32_t>(Party_Members[0].height) + 0x800000u);
 site	src/game/effect/effect_kind_a0.cpp	491	at_global	-	effect_4e::at::kCounter	0x903848	data	game	effect	base_helper	-	-	if (At(::bof3::Img(effect_4e::at::kCounter.v))[0] != 0x14) return;
 site	src/game/effect/effect_kind_a0.cpp	571	at_global	-	effect_4e::at::kCounter	0x903848	data	game	effect	base_helper	-	-	if (At(::bof3::Img(effect_4e::at::kCounter.v))[0] != 0x17) return;
 site	src/game/effect/effect_kind_a0.cpp	661	at_global	-	at::kHalf	0x5c41b8	data	game	effect	accessor	-	-	const unsigned char* const half = At(at::kHalf);
@@ -7791,7 +7791,7 @@ site	src/game/effect_3a_callees.h	17	const_def	derived	at::kMatrixVector	0x5a7c7
 site	src/game/effect_3a_callees.h	20	const_def	derived	at::kSparkSpawn	0x493b50	code	game	effect	at	EffectKindB9_SpawnSpark	-	constexpr ::bof3::image::CodeVa kSparkSpawn{bof3::addr::EffectKindB9_SpawnSpark};
 site	src/game/effect_3a_callees.h	22	const_def	derived	at::kShardDraw	0x493c60	code	game	effect	at	EffectKindB9_DrawShard	-	constexpr ::bof3::image::CodeVa kShardDraw{bof3::addr::EffectKindB9_DrawShard};
 site	src/game/effect_3a_callees.h	28	const_def	literal	at::kParticles	0x92df80	data	game	effect	at	-	-	constexpr ::bof3::image::Va kParticles{0x92DF80};
-site	src/game/effect_3a_callees.h	59	const_def	literal	at::kLeaderPoint	0x802d74	data	game	effect	at	ObjTrio+0x34	-	constexpr ::bof3::image::Va kLeaderPoint{0x802D74};
+site	src/game/effect_3a_callees.h	59	const_def	literal	at::kLeaderPoint	0x802d74	data	game	effect	at	Party_Members+0x34	-	constexpr ::bof3::image::Va kLeaderPoint{0x802D74};
 site	src/game/effect_3a_callees.h	60	const_def	literal	at::kMessageWord	0x7dee48	data	game	effect	at	-	-	constexpr ::bof3::image::Va kMessageWord{0x7DEE48};
 site	src/game/effect_3a_callees.h	62	const_def	literal	at::kCounter	0x903848	data	game	effect	at	-	-	constexpr ::bof3::image::Va kCounter{0x903848};
 site	src/game/effect_3a_callees.h	65	const_def	literal	at::kHalf	0x5c41b8	data	game	effect	at	-	-	constexpr rdata::Const kHalf{0x5C41B8};
@@ -8387,7 +8387,7 @@ site	src/game/field/field_3.cpp	600	abs_call	via=SH_AT	field_c3::at::kEventObjec
 site	src/game/field/field_3.cpp	603	abs_call	via=SH_AT	field_c3::at::kPartyScreens	0x5372e0	code	game	field	call	Mode11_ListedSpriteScreens	-	SH_AT(void (__cdecl*)(), field_c3::at::kPartyScreens.v)();
 site	src/game/field/field_3.cpp	637	abs_call	via=SH_AT	field_c3::at::kMenuDispatchA	0x42d710	code	game	field	call	BattleExtra_Dispatch	-	SH_AT(void (__cdecl*)(), field_c3::at::kMenuDispatchA.v)();
 site	src/game/field/field_3.cpp	643	abs_call	via=SH_AT	field_c3::at::kMenuDispatchB	0x57dff0	code	game	field	call	Shisu_ModeDispatch	-	SH_AT(void (__cdecl*)(), field_c3::at::kMenuDispatchB.v)();
-site	src/game/field/field_3.cpp	1339	module_const	-	kAsideRows	0x65f624	data	game	field	base_helper	-	file	rv::Current<records::SpriteObject>()->direction = move_script::At(::bof3::Img(kAsideRows))[n + (ObjTrio[0].direction & 7) * 4u];
+site	src/game/field/field_3.cpp	1339	module_const	-	kAsideRows	0x65f624	data	game	field	base_helper	-	file	rv::Current<records::SpriteObject>()->direction = move_script::At(::bof3::Img(kAsideRows))[n + (Party_Members[0].direction & 7) * 4u];
 site	src/game/field/field_4.cpp	91	at_global	-	event_leader::at::kFormation	0x6608f6	data	game	field	base_helper	-	-	const auto dx = static_cast<signed char>(event_leader::At(::bof3::Img(event_leader::at::kFormation))[(slot + static_cast<int>(d) * 2) * 2]);
 site	src/game/field/field_4.cpp	96	at_global	-	event_leader::at::kFormation	0x6608f6	data	game	field	base_helper	-	-	const auto dz = static_cast<signed char>(event_leader::At(::bof3::Img(event_leader::at::kFormation))[(slot + static_cast<int>(d) * 2) * 2 + 1]);
 site	src/game/field/field_4.cpp	134	const_def	literal	kFlags2Hi	0x905ba5	data	game	field	module	Field_ScriptFlags2+0x1	-	constexpr std::uint32_t kFlagsLo = 0x9039A2, kFlagsHi = 0x9039A3, kFlags2Lo = 0x905BA4, kFlags2Hi = 0x905BA5;
@@ -8507,7 +8507,7 @@ site	src/game/field/field_4.cpp	1666	at_global	-	field_e1::at::kObjectFlags	0x90
 site	src/game/field/field_4.cpp	1673	at_global	-	field_e1::at::kObjectFlags	0x9040cc	data	game	field	base_helper	-	-	if (flag != 0xFF) SH_CALL(Flags_Set)(move_script::At(::bof3::Img(field_e1::at::kObjectFlags)), flag);
 site	src/game/field/field_4.cpp	1702	at_global	-	field_e1::at::kMessageWord	0x7dee48	data	game	field	base_helper	-	-	if (W(::bof3::Img(field_e1::at::kMessageWord)) == 3) {
 site	src/game/field/field_4.cpp	1755	at_global	-	field_event::at::kZoneBases	0x660a24	data	game	field	base_helper	-	-	const unsigned char* const bases = move_script::At(::bof3::Img(field_event::at::kZoneBases));
-site	src/game/field/field_4.cpp	1831	module_const	-	kFlagsLo	0x9039a2	data	game	field	base_helper	Field_ScriptFlags	file	if (Byte(::bof3::Img(kFlagsLo)) & 0x20) event_ops::SetWord(event_ops::At(::bof3::Img(ObjTrio_addr) + 0x134), 0);
+site	src/game/field/field_4.cpp	1831	module_const	-	kFlagsLo	0x9039a2	data	game	field	base_helper	Field_ScriptFlags	file	if (Byte(::bof3::Img(kFlagsLo)) & 0x20) event_ops::SetWord(event_ops::At(::bof3::Img(Party_Members_addr) + 0x134), 0);
 site	src/game/field/field_4.cpp	1859	at_global	-	event_ops::at::kMemberPositions	0x7e06e0	data	game	field	base_helper	-	-	const unsigned char* const at = event_ops::At(::bof3::Img(event_ops::at::kMemberPositions)) + i * 8;
 site	src/game/field/field_4.cpp	1898	module_const	-	kFlags2Lo	0x905ba4	data	game	field	base_helper	Field_ScriptFlags2	file	if ((Byte(::bof3::Img(kFlags2Lo)) | Byte(::bof3::Img(kFlagsLo))) & 0x10) return 0;
 site	src/game/field/field_4.cpp	1898	module_const	-	kFlagsLo	0x9039a2	data	game	field	base_helper	Field_ScriptFlags	file	if ((Byte(::bof3::Img(kFlags2Lo)) | Byte(::bof3::Img(kFlagsLo))) & 0x10) return 0;
@@ -8601,7 +8601,7 @@ site	src/game/field/field_6.cpp	1610	at_global	-	scena_sx::at::kFormation	0x904a
 site	src/game/field/field_6.cpp	1638	at_global	-	scena_sx2::at::kFormation	0x904aac	data	game	field	base_helper	-	-	const unsigned f = AtScenaSx2(::bof3::Img(scena_sx2::at::kFormation))[0];
 site	src/game/field/field_6.cpp	1643	at_global	-	scena_sx2::at::kFormation	0x904aac	data	game	field	base_helper	-	-	const unsigned f2 = AtScenaSx2(::bof3::Img(scena_sx2::at::kFormation))[0];
 site	src/game/field/field_6.cpp	1647	at_global	-	scena_sx2::at::kFormation	0x904aac	data	game	field	base_helper	-	-	const unsigned f2 = AtScenaSx2(::bof3::Img(scena_sx2::at::kFormation))[0];
-site	src/game/field/field_6.cpp	1756	code_literal	literal	0x410000	0x410000	code	game	field	-	-	aligned_8000	ObjTrio[0].z = 0x410000;
+site	src/game/field/field_6.cpp	1756	code_literal	literal	0x410000	0x410000	code	game	field	-	-	aligned_8000	Party_Members[0].z = 0x410000;
 site	src/game/field/field_6.cpp	1870	at_global	-	field_e1::at::kPlaceOffsets	0x660b40	data	game	field	base_helper	Field_PlaceOffsets	-	const auto ox = static_cast<std::uint32_t>(L(::bof3::Img(field_e1::at::kPlaceOffsets) + e * 8));
 site	src/game/field/field_6.cpp	1871	at_global	-	field_e1::at::kPlaceOffsets	0x660b40	data	game	field	base_helper	Field_PlaceOffsets	-	const auto oz = static_cast<std::uint32_t>(L(::bof3::Img(field_e1::at::kPlaceOffsets) + e * 8 + 4));
 site	src/game/field/field_6.cpp	2042	at_global	-	field_e1::at::kPendingStates	0x660b70	data	game	field	base_helper	Field_PendingStates	-	const std::uint32_t r = ::bof3::Img(field_e1::at::kPendingStates) + (kind & 0xFFu) * 4;
@@ -10140,8 +10140,8 @@ site	src/game/field/mode_11.cpp	386	at_global	-	at::kObject	0x905da0	data	game	f
 site	src/game/field/mode_11.cpp	424	at_global	-	at::kInputPressed	0x7e1bec	data	game	field	base_helper	Input_Pressed	-	if (LFieldE2(::bof3::Img(at::kInputPressed)) & 0x800u) {
 site	src/game/field/mode_11.cpp	435	at_global	-	at::kElevation	0x929f1c	data	game	field	base_helper	MapView_Elevation	-	if (n != 0) word = static_cast<U>(S16FieldE2(static_cast<U>(rv::As<records::PartyMember>(fs)->height_whole - WFieldE2(::bof3::Img(at::kElevation)))) / static_ca
 site	src/game/field/mode_11.cpp	442	at_global	-	at::kButtonsLeave	0x903586	data	game	field	base_helper	Gfx_UnpackScratch+0x1f006	-	if (Field_InputHeld & WFieldE2(::bof3::Img(at::kButtonsLeave))) {
-site	src/game/field/mode_11.cpp	464	at_global	-	at::kDirectionSteps	0x6697b0	data	game	field	base_helper	Field_DirectionSteps	-	bool near = AbsDiff(static_cast<U>(ObjTrio[0].x) - LFieldE2(::bof3::Img(at::kDirectionSteps) + dir * 8u), LongAt(s + 0x34)) <= 0x60000;
-site	src/game/field/mode_11.cpp	466	at_global	-	at::kDirectionSteps	0x6697b0	data	game	field	base_helper	Field_DirectionSteps	-	near = AbsDiff(static_cast<U>(ObjTrio[0].z) - LFieldE2(::bof3::Img(at::kDirectionSteps) + 4u + dir * 8u), LongAt(s + 0x38)) <= 0x60000 && Field_Request != 5;
+site	src/game/field/mode_11.cpp	464	at_global	-	at::kDirectionSteps	0x6697b0	data	game	field	base_helper	Field_DirectionSteps	-	bool near = AbsDiff(static_cast<U>(Party_Members[0].x) - LFieldE2(::bof3::Img(at::kDirectionSteps) + dir * 8u), LongAt(s + 0x34)) <= 0x60000;
+site	src/game/field/mode_11.cpp	466	at_global	-	at::kDirectionSteps	0x6697b0	data	game	field	base_helper	Field_DirectionSteps	-	near = AbsDiff(static_cast<U>(Party_Members[0].z) - LFieldE2(::bof3::Img(at::kDirectionSteps) + 4u + dir * 8u), LongAt(s + 0x38)) <= 0x60000 && Field_Request != 5;
 site	src/game/field/mode_11.cpp	473	at_global	-	at::kButtonsRun	0x903582	data	game	field	base_helper	Gfx_UnpackScratch+0x1f002	-	const U running = (WFieldE2(::bof3::Img(at::kButtonsRun)) & Field_InputHeld) != 0 ? 1u : 0u;
 site	src/game/field/mode_11.cpp	511	at_global	-	at::kInputHeld	0x905ba6	data	game	field	base_helper	Field_InputHeld	-	if (LFieldE2(::bof3::Img(at::kInputHeld)) & 0xF000u) {
 site	src/game/field/mode_11.cpp	545	at_global	-	at::kObject	0x905da0	data	game	field	base_helper	FieldEvent_Object905DA0	-	vertex[0] = Place(LFieldE2(::bof3::Img(at::kObject) + 0x34));
@@ -10381,13 +10381,13 @@ site	src/game/field/party_form.cpp	318	at_global	-	field_s::at::kTimer	0x929f04	
 site	src/game/field/party_form.cpp	319	at_global	-	field_s::at::kTimer	0x929f04	data	game	engine	base_helper	-	-	B(::bof3::Img(field_s::at::kTimer)) = t;
 site	src/game/field/party_form.cpp	345	at_global	-	field_s::at::kArea	0x904efc	data	game	engine	base_helper	Game_AreaNumber	-	const U area = W(::bof3::Img(field_s::at::kArea));
 site	src/game/field/party_form.cpp	350	at_global	-	field_s::at::kLeaderName	0x802dc0	data	game	engine	base_helper	Text_CurrentName	-	std::memcpy(At(::bof3::Img(field_s::at::kLeaderName)), At(::bof3::Img(CharacterRecords_addr)), 0xA4);
-site	src/game/field/party_form.cpp	383	at_global	-	field_s::at::kFacingSteps	0x6640f8	data	game	engine	base_helper	-	-	ObjTrio[0].x = static_cast<U>(ObjTrio[0].x) + (static_cast<U>(S16(W(::bof3::Img(field_s::at::kFacingSteps) + facing))) << 15);
-site	src/game/field/party_form.cpp	384	at_global	-	field_s::at::kFacingSteps	0x6640f8	data	game	engine	base_helper	-	-	ObjTrio[0].z = static_cast<U>(ObjTrio[0].z) + (static_cast<U>(S16(W(::bof3::Img(field_s::at::kFacingSteps) + 2 + facing))) << 15);
-site	src/game/field/party_form.cpp	395	base_offset	-	0x802D40	0x802d40	data	game	engine	base_helper	ObjTrio	-	const U obj = ::bof3::Img(0x802D40) + i * field_s::at::kObjStride;
+site	src/game/field/party_form.cpp	383	at_global	-	field_s::at::kFacingSteps	0x6640f8	data	game	engine	base_helper	-	-	Party_Members[0].x = static_cast<U>(Party_Members[0].x) + (static_cast<U>(S16(W(::bof3::Img(field_s::at::kFacingSteps) + facing))) << 15);
+site	src/game/field/party_form.cpp	384	at_global	-	field_s::at::kFacingSteps	0x6640f8	data	game	engine	base_helper	-	-	Party_Members[0].z = static_cast<U>(Party_Members[0].z) + (static_cast<U>(S16(W(::bof3::Img(field_s::at::kFacingSteps) + 2 + facing))) << 15);
+site	src/game/field/party_form.cpp	395	base_offset	-	0x802D40	0x802d40	data	game	engine	base_helper	Party_Members	-	const U obj = ::bof3::Img(0x802D40) + i * field_s::at::kObjStride;
 site	src/game/field/party_form.cpp	396	at_global	-	field_s::at::kArea85Place	0x6640c8	data	game	engine	base_helper	-	-	SetL(obj + 0x34, L(::bof3::Img(field_s::at::kArea85Place) + 16 * i));
 site	src/game/field/party_form.cpp	397	at_global	-	field_s::at::kArea85Place	0x6640c8	data	game	engine	base_helper	-	-	SetL(obj + 0x38, L(::bof3::Img(field_s::at::kArea85Place) + 16 * i + 4));
 site	src/game/field/party_form.cpp	398	at_global	-	field_s::at::kArea85Place	0x6640c8	data	game	engine	base_helper	-	-	SetL(obj + 0x3C, L(::bof3::Img(field_s::at::kArea85Place) + 16 * i + 8));
-site	src/game/field/party_form.cpp	413	base_offset	-	0x802D40	0x802d40	data	game	engine	base_helper	ObjTrio	-	const U obj = ::bof3::Img(0x802D40) + i * field_s::at::kObjStride;
+site	src/game/field/party_form.cpp	413	base_offset	-	0x802D40	0x802d40	data	game	engine	base_helper	Party_Members	-	const U obj = ::bof3::Img(0x802D40) + i * field_s::at::kObjStride;
 site	src/game/field/party_form.cpp	433	at_global	-	field_s::at::kTimer	0x929f04	data	game	engine	base_helper	-	-	B(::bof3::Img(field_s::at::kTimer)) = 0;
 site	src/game/field/party_form.cpp	453	at_global	-	field_s::at::kPartyList	0x904062	data	game	engine	base_helper	Cond_Flags+0xd2	-	const U record = RecordOf(B(::bof3::Img(field_s::at::kPartyList) + k));
 site	src/game/field/party_form.cpp	455	at_global	-	field_s::at::kTimer	0x929f04	data	game	engine	base_helper	-	-	SH_CALL(Menu_DrawMemberStatus)(0x11 - 40 * static_cast<int>(B(::bof3::Img(field_s::at::kTimer))), y, record, Rec(record)[0xB] & 2);
@@ -10464,9 +10464,9 @@ site	src/game/field/quake.cpp	599	at_global	-	at::kScreenYLo	0x5c4200	data	game	
 site	src/game/field/quake.cpp	600	at_global	-	at::kScreenYHi	0x5c41fc	data	game	engine	accessor	-	-	if (F(screen + 4) > F(At(at::kScreenYHi))) return;
 site	src/game/field/quake.cpp	654	at_global	-	rest_3g::at::kQuakeLast	0x695a2c	data	game	engine	base_helper	-	-	auto t = [&](U offset) { return static_cast<U>(S8Rest3g(At(::bof3::Img(rest_3g::at::kQuakeLast.v) + offset + i)[0])); };
 site	src/game/field/save.cpp	84	at_global	-	at::kListPattern	0x65289c	data	game	ui	base_helper	-	-	return save_menu::ListFiles(reinterpret_cast<const char*>(AtSaveMenu(::bof3::Img(at::kListPattern.v))), AtSaveMenu(::bof3::Img(Save_Directory_addr)), false, fal
-site	src/game/field/sprite.cpp	257	base_offset	-	0x802D40u	0x802d40	data	game	field	base_helper	ObjTrio	-	if (o < ::bof3::Img(0x802D40u) || o >= ::bof3::Img(0x802D40u) + 3u * 0x14Cu) return;
-site	src/game/field/sprite.cpp	257	base_offset	-	0x802D40u	0x802d40	data	game	field	base_helper	ObjTrio	-	if (o < ::bof3::Img(0x802D40u) || o >= ::bof3::Img(0x802D40u) + 3u * 0x14Cu) return;
-site	src/game/field/sprite.cpp	263	base_offset	-	0x802D40u	0x802d40	data	game	field	base_helper	ObjTrio	-	static_cast<std::uint32_t>(Frame_Counter), what, static_cast<unsigned>((o - ::bof3::Img(0x802D40u)) / 0x14Cu), a, b,
+site	src/game/field/sprite.cpp	257	base_offset	-	0x802D40u	0x802d40	data	game	field	base_helper	Party_Members	-	if (o < ::bof3::Img(0x802D40u) || o >= ::bof3::Img(0x802D40u) + 3u * 0x14Cu) return;
+site	src/game/field/sprite.cpp	257	base_offset	-	0x802D40u	0x802d40	data	game	field	base_helper	Party_Members	-	if (o < ::bof3::Img(0x802D40u) || o >= ::bof3::Img(0x802D40u) + 3u * 0x14Cu) return;
+site	src/game/field/sprite.cpp	263	base_offset	-	0x802D40u	0x802d40	data	game	field	base_helper	Party_Members	-	static_cast<std::uint32_t>(Frame_Counter), what, static_cast<unsigned>((o - ::bof3::Img(0x802D40u)) / 0x14Cu), a, b,
 site	src/game/field/sprite.cpp	272	value_literal	&	0x007FFFFFu	0x7fffff	data	game	field	-	Gfx_PacketPools+0x1e3ff	-	const bool nan = (bits & 0x7F800000u) == 0x7F800000u && (bits & 0x007FFFFFu) != 0;
 site	src/game/field/sprite.cpp	273	value_literal	|	0x00400000u	0x400000	base	game	field	-	-	-	return nan ? bits | 0x00400000u : bits;
 site	src/game/field/sprite.cpp	441	at_global	-	sprite_pose::at::kMemberAnimations	0x669884	data	game	field	base_helper	-	-	const unsigned char* const record = Offset(sprite_pose::Ptr(::bof3::Img(sprite_pose::at::kMemberAnimations) + member * 4u), (animation & 0x7Fu) * 4u);
@@ -10676,7 +10676,7 @@ site	src/game/field_event_callees.h	33	const_def	literal	at::kBankTable	0x813580
 site	src/game/field_event_callees.h	36	const_def	derived	at::kFindIds	0x903850	data	game	field	at	SharedScratch	-	constexpr std::uint32_t kFindIds = SharedScratch_addr;
 site	src/game/field_event_callees.h	37	const_def	literal	at::kJoinState	0x9045fc	data	game	field	at	-	-	constexpr std::uint32_t kJoinState = 0x9045FC;
 site	src/game/field_hidden_callees.h	48	const_def	literal	at::kSlotChance	0x669cb0	data	game	field	at	Encounter_SlotChance	-	constexpr std::uint32_t kSlotChance = 0x669CB0;
-site	src/game/field_hidden_callees.h	51	const_def	literal	at::kLeader137	0x802e77	data	game	field	at	ObjTrio+0x137	-	constexpr std::uint32_t kLeader137 = 0x802E77;
+site	src/game/field_hidden_callees.h	51	const_def	literal	at::kLeader137	0x802e77	data	game	field	at	Party_Members+0x137	-	constexpr std::uint32_t kLeader137 = 0x802E77;
 site	src/game/field_hidden_callees.h	55	const_def	derived	at::kScratch_addr	0x903850	data	game	field	at	SharedScratch	-	constexpr std::uint32_t kScratch_addr = SharedScratch_addr;
 site	src/game/field_hidden_callees.h	62	const_def	literal	at::kScratchSprite	0x6bdff0	data	game	field	at	-	-	constexpr std::uint32_t kScratchSprite = 0x6BDFF0;
 site	src/game/field_hidden_callees.h	63	const_def	literal	at::kFacing	0x6be070	data	game	field	at	FieldHidden_Facing	-	constexpr std::uint32_t kFacing = 0x6BE070;
@@ -14380,7 +14380,7 @@ site	src/game/menu/master_talk.cpp	333	at_global	-	rest_2c::at::kBoxAdd	0x5c41c0
 site	src/game/menu/master_talk.cpp	334	at_global	-	rest_2c::at::kBoxSub	0x5c41bc	data	game	engine	call	-	-	const float fbottom3 = static_cast<float>(static_cast<double>(fbottom) - static_cast<double>(F(rest_2c::at::kBoxSub)));
 site	src/game/menu/master_talk.cpp	367	at_global	-	rest_2c::at::kBoxSubBottom	0x5c41b8	data	game	engine	call	-	-	const float fbottom1 = static_cast<float>(static_cast<double>(fbottom) - static_cast<double>(F(rest_2c::at::kBoxSubBottom)));
 site	src/game/menu/master_talk_2.cpp	78	at_global	-	rest_2c::at::kMasterMessages	0x6644e8	data	game	engine	base_helper	-	-	return static_cast<std::uint16_t>(Word(AtRest2c(::bof3::Img(rest_2c::at::kMasterMessages.v) + 2u * master)) + k);
-site	src/game/menu/master_talk_2.cpp	108	at_global	-	rest_2c::at::kMembers	0x802e88	data	game	engine	base_helper	ObjTrio+0x148	-	static_cast<unsigned>(i), BRest2c(::bof3::Img(rest_2c::at::kMembers.v) + static_cast<U>(i) * rest_2c::at::kObjStride),
+site	src/game/menu/master_talk_2.cpp	108	at_global	-	rest_2c::at::kMembers	0x802e88	data	game	engine	base_helper	Party_Members+0x148	-	static_cast<unsigned>(i), BRest2c(::bof3::Img(rest_2c::at::kMembers.v) + static_cast<U>(i) * rest_2c::at::kObjStride),
 site	src/game/menu/master_talk_2.cpp	110	at_global	-	rest_2c::at::kRecords	0x903a70	data	game	engine	base_helper	CharacterRecords	-	const bool same = BRest2c(::bof3::Img(rest_2c::at::kRecords.v) + 0x1F + record * rest_2c::at::kRecordStride) == master;
 site	src/game/menu/master_talk_2.cpp	127	abs_call	via=SH_AT	rest_2d::at::kMemberPanel	0x585dc0	code	game	engine	call	MasterPanel_DrawMember	-	SH_AT(void (__cdecl*)(U, U, U, U), rest_2d::at::kMemberPanel.v)(x, y, member, row);
 site	src/game/menu/master_talk_2.cpp	130	abs_call	via=SH_AT	rest_2d::at::kMemberLabel	0x585be0	code	game	engine	call	MasterPanel_DrawStats	-	void MemberLabel(U x, U y, U member) { SH_AT(void (__cdecl*)(U, U, U), rest_2d::at::kMemberLabel.v)(x, y, member); }
@@ -14598,7 +14598,7 @@ site	src/game/menu/menu_list.cpp	1508	at_global	-	battle_e7::at::kIconKinds	0x66
 site	src/game/menu/menu_list.cpp	1514	at_global	-	battle_e7::at::kFmtCount	0x653ec0	data	game	ui	base_helper	-	-	BH_CALL(Crt_sprintf)(Buf(::bof3::Img(battle_e7::at::kPrintBuf.v)), Str(::bof3::Img(battle_e7::at::kFmtCount.v)), count & 0xFF);
 site	src/game/menu/menu_list.cpp	1514	at_global	-	battle_e7::at::kPrintBuf	0x904ba0	data	game	ui	base_helper	-	-	BH_CALL(Crt_sprintf)(Buf(::bof3::Img(battle_e7::at::kPrintBuf.v)), Str(::bof3::Img(battle_e7::at::kFmtCount.v)), count & 0xFF);
 site	src/game/menu/menu_list.cpp	1515	at_global	-	battle_e7::at::kPrintBuf	0x904ba0	data	game	ui	base_helper	-	-	BH_CALL(Text_DrawFont8)(static_cast<int>(x + 0x6D), static_cast<int>(y + 2), static_cast<int>(colour), Text(::bof3::Img(battle_e7::at::kPrintBuf.v)));
-site	src/game/menu/menu_list.cpp	1531	at_global	-	rest_2g::at::kObjTrio	0x802d40	data	game	ui	base_helper	ObjTrio	-	const unsigned id = BRest2g(::bof3::Img(rest_2g::at::kObjTrio.v) + 0x89 + rest_2g::at::kObjStride * s);
+site	src/game/menu/menu_list.cpp	1531	at_global	-	rest_2g::at::kObjTrio	0x802d40	data	game	ui	base_helper	Party_Members	-	const unsigned id = BRest2g(::bof3::Img(rest_2g::at::kObjTrio.v) + 0x89 + rest_2g::at::kObjStride * s);
 site	src/game/menu/menu_list.cpp	1533	abs_call	via=SH_AT	rest_2g::kRosterIndex	0x4469d0	code	game	ui	call	CharId_ToRosterIndex	include	const unsigned r = SH_AT(unsigned (__cdecl*)(unsigned), rest_2g::kRosterIndex.v)(arg) & 0xFF;
 site	src/game/menu/menu_list.cpp	1537	at_global	-	rest_2g::at::kExpTable	0x658f48	data	game	ui	base_helper	Char_ExpTable	-	for (unsigned k = 0; k < rows; ++k) sum += move_script::Word(move_script::At(::bof3::Img(rest_2g::at::kExpTable.v) + 0x318 * r + 8 * k));
 site	src/game/menu/menu_list.cpp	1547	code_const	gen_func	bof3::addr::GeneWin_ChoiceStates	0x598dc0	code	game	ui	init	GeneWin_ChoiceStates	-	static const U kKinds[5] = {bof3::addr::GeneWin_GridStates, bof3::addr::GeneWin_ChoiceStates,
@@ -15011,7 +15011,7 @@ site	src/game/minigame/shisu.cpp	1026	code_const	gen_func	bof3::addr::Shisu_Resu
 site	src/game/mode_flow_callees.h	27	const_def	literal	at::kGameModeHandlers	0x656a44	data	game	field	at	GameMode_Handlers	-	constexpr std::uint32_t kGameModeHandlers = 0x656A44;
 site	src/game/mode_flow_callees.h	34	const_def	literal	at::kClock	0x9040c8	data	game	field	at	-	-	constexpr std::uint32_t kClock = 0x9040C8;
 site	src/game/mode_flow_callees.h	55	const_def	literal	at::kWalkPoses	0x66adbc	data	game	field	at	-	-	constexpr std::uint32_t kWalkPoses = 0x66ADBC;
-site	src/game/mode_flow_callees.h	56	const_def	literal	at::kMemberWalk	0x802e77	data	game	field	at	ObjTrio+0x137	-	constexpr std::uint32_t kMemberWalk = 0x802E77;
+site	src/game/mode_flow_callees.h	56	const_def	literal	at::kMemberWalk	0x802e77	data	game	field	at	Party_Members+0x137	-	constexpr std::uint32_t kMemberWalk = 0x802E77;
 site	src/game/mode_flow_callees.h	58	const_def	literal	at::kLastArea	0x802290	data	game	field	at	Area_Previous	-	constexpr std::uint32_t kLastArea = 0x802290;
 site	src/game/mode_flow_callees.h	59	const_def	literal	at::kLastZone	0x905e68	data	game	field	at	Area_PreviousZone	-	constexpr std::uint32_t kLastZone = 0x905E68;
 site	src/game/mode_flow_callees.h	62	const_def	literal	at::kKind2XHigh	0x905e66	data	game	field	at	Field_Kind2X+0x2	-	constexpr std::uint32_t kKind2XHigh = 0x905E66;
@@ -15049,7 +15049,7 @@ site	src/game/move_cmds_callees.h	23	const_def	literal	kSavedSprite	0x92a0c0	dat
 site	src/game/move_cmds_callees.h	26	const_def	literal	kPartyFlags	0x904061	data	game	field	module	Cond_Flags+0xd1	-	constexpr std::uint32_t kPartyFlags = 0x904061;
 site	src/game/move_cmds_callees.h	27	const_def	literal	kPartyLists	0x904062	data	game	field	module	Cond_Flags+0xd2	-	constexpr std::uint32_t kPartyLists = 0x904062;
 site	src/game/move_cmds_callees.h	29	const_def	literal	kCounters	0x903848	data	game	field	module	-	-	constexpr std::uint32_t kCounters = 0x903848;
-site	src/game/move_cmds_callees.h	31	const_def	literal	kNameIndex	0x802dc9	data	game	field	module	ObjTrio+0x89	-	constexpr std::uint32_t kNameIndex = 0x802DC9;
+site	src/game/move_cmds_callees.h	31	const_def	literal	kNameIndex	0x802dc9	data	game	field	module	Party_Members+0x89	-	constexpr std::uint32_t kNameIndex = 0x802DC9;
 site	src/game/move_cmds_callees.h	32	const_def	literal	kStoryFlags	0x904030	data	game	field	module	Cond_Flags+0xa0	-	constexpr std::uint32_t kStoryFlags = 0x904030;
 site	src/game/move_cmds_callees.h	34	const_def	literal	kScaleAt	0x5c4658	data	game	field	module	MoveCmds_Scale	-	constexpr rdata::Const kScaleAt{0x5C4658};
 site	src/game/move_cmds_callees.h	35	const_def	literal	kInversePiAt	0x5c4650	data	game	field	module	MoveCmds_InversePi	-	constexpr rdata::Const kInversePiAt{0x5C4650};
@@ -15612,7 +15612,7 @@ site	src/game/rest_2c_callees.h	77	const_def	literal	at::kPartyList	0x904062	dat
 site	src/game/rest_2c_callees.h	83	const_def	literal	at::kMetFlags	0x904654	data	game	rest	at	-	-	constexpr ::bof3::image::Va kMetFlags{0x904654};
 site	src/game/rest_2c_callees.h	84	const_def	literal	at::kIntroFlags	0x904657	data	game	rest	at	-	-	constexpr ::bof3::image::Va kIntroFlags{0x904657};
 site	src/game/rest_2c_callees.h	85	const_def	literal	at::kMasterMessages	0x6644e8	data	game	rest	at	-	-	constexpr ::bof3::image::Va kMasterMessages{0x6644E8};
-site	src/game/rest_2c_callees.h	92	const_def	literal	at::kMembers	0x802e88	data	game	rest	at	ObjTrio+0x148	-	constexpr ::bof3::image::Va kMembers{0x802E88};
+site	src/game/rest_2c_callees.h	92	const_def	literal	at::kMembers	0x802e88	data	game	rest	at	Party_Members+0x148	-	constexpr ::bof3::image::Va kMembers{0x802E88};
 site	src/game/rest_2c_callees.h	94	const_def	literal	at::kExpTable	0x658f48	data	game	rest	at	Char_ExpTable	-	constexpr ::bof3::image::Va kExpTable{0x658F48};
 site	src/game/rest_2c_callees.h	95	const_def	literal	at::kFaceTable	0x6644b8	data	game	rest	at	-	-	constexpr ::bof3::image::Va kFaceTable{0x6644B8};
 site	src/game/rest_2c_callees.h	96	const_def	literal	at::kStatLabels	0x66a0f8	data	game	rest	at	-	-	constexpr ::bof3::image::Va kStatLabels{0x66A0F8};
@@ -15668,7 +15668,7 @@ site	src/game/rest_2f_callees.h	27	const_def	literal	kLeftOff170Bound	0x596926	c
 site	src/game/rest_2g_callees.h	18	const_def	literal	at::kRecord4X	0x8031f4	data	game	rest	at	WindowRecords+0x94	-	constexpr ::bof3::image::Va kRecord4X{0x8031F4};
 site	src/game/rest_2g_callees.h	22	const_def	literal	at::kParty	0x904062	data	game	rest	at	Cond_Flags+0xd2	-	constexpr ::bof3::image::Va kParty{0x904062};
 site	src/game/rest_2g_callees.h	23	const_def	literal	at::kMemberRecord	0x66972c	data	game	rest	at	Character_IndexById	-	constexpr ::bof3::image::Va kMemberRecord{0x66972C};
-site	src/game/rest_2g_callees.h	26	const_def	literal	at::kObjTrio	0x802d40	data	game	rest	at	ObjTrio	-	constexpr ::bof3::image::Va kObjTrio{0x802D40};
+site	src/game/rest_2g_callees.h	26	const_def	literal	at::kObjTrio	0x802d40	data	game	rest	at	Party_Members	-	constexpr ::bof3::image::Va kObjTrio{0x802D40};
 site	src/game/rest_2g_callees.h	33	const_def	literal	at::kExpTable	0x658f48	data	game	rest	at	Char_ExpTable	-	constexpr ::bof3::image::Va kExpTable{0x658F48};
 site	src/game/rest_2g_callees.h	37	const_def	literal	at::kGridWords	0x939820	data	game	rest	at	-	-	constexpr ::bof3::image::Va kGridWords{0x939820};
 site	src/game/rest_2g_callees.h	38	const_def	literal	at::kGridCells	0x939a60	data	game	rest	at	-	-	constexpr ::bof3::image::Va kGridCells{0x939A60};
@@ -15745,7 +15745,7 @@ site	src/game/rest_3a_callees.h	66	const_def	literal	at::kTaskCurrent	0x93b8c4	d
 site	src/game/rest_3a_callees.h	67	const_def	literal	at::kTaskOwner	0x93b940	data	game	rest	at	BattleE2_Owner	-	constexpr ::bof3::image::Va kTaskOwner{0x93B940};
 site	src/game/rest_3a_callees.h	74	const_def	literal	at::kAbilityFlags	0x65c4dd	data	game	rest	at	-	-	constexpr ::bof3::image::Va kAbilityFlags{0x65C4DD};
 site	src/game/rest_3a_callees.h	75	const_def	literal	at::kStatusIcons	0x64b048	data	game	rest	at	-	-	constexpr ::bof3::image::Va kStatusIcons{0x64B048};
-site	src/game/rest_3a_callees.h	82	const_def	literal	at::kMembers	0x802d40	data	game	rest	at	ObjTrio	-	constexpr ::bof3::image::Va kMembers{0x802D40};
+site	src/game/rest_3a_callees.h	82	const_def	literal	at::kMembers	0x802d40	data	game	rest	at	Party_Members	-	constexpr ::bof3::image::Va kMembers{0x802D40};
 site	src/game/rest_3a_callees.h	84	const_def	literal	at::kEnemies	0x93b960	data	game	rest	at	Battle_Enemies	-	constexpr ::bof3::image::Va kEnemies{0x93B960};
 site	src/game/rest_3a_callees.h	93	const_def	literal	at::kWhelpRecord	0x64b80c	data	game	rest	at	-	-	constexpr ::bof3::image::Va kWhelpRecord{0x64B80C};
 site	src/game/rest_3a_callees.h	95	const_def	literal	at::kLevelDivisors	0x64b8b0	data	game	rest	at	Char_WillpowerDivisors	-	constexpr ::bof3::image::Va kLevelDivisors{0x64B8B0};
@@ -15808,9 +15808,9 @@ site	src/game/rest_3d_callees.h	55	const_def	literal	at::kHpVariance	0x64e9ac	da
 site	src/game/rest_3d_callees.h	58	const_def	derived	at::kAbility6AHelper	0x44d8b0	code	game	rest	at	Effect_DamageAllHp	-	constexpr ::bof3::image::CodeVa kAbility6AHelper{bof3::addr::Effect_DamageAllHp};
 site	src/game/rest_3e_callees.h	21	const_def	derived	at::kR3FRing	0x480300	code	game	rest	at	EffectKind5F_DrawLineDisc	-	constexpr ::bof3::image::CodeVa kR3FRing{bof3::addr::EffectKind5F_DrawLineDisc};
 site	src/game/rest_3e_callees.h	24	const_def	derived	at::kSqrt	0x5a7a90	code	game	rest	at	Gte_SquareRoot0	-	constexpr ::bof3::image::CodeVa kSqrt{bof3::addr::Gte_SquareRoot0};
-site	src/game/rest_3e_callees.h	27	const_def	literal	at::kLeaderX	0x802d74	data	game	rest	at	ObjTrio+0x34	-	constexpr ::bof3::image::Va kLeaderX{0x802D74};
-site	src/game/rest_3e_callees.h	28	const_def	literal	at::kLeaderZ	0x802d78	data	game	rest	at	ObjTrio+0x38	-	constexpr ::bof3::image::Va kLeaderZ{0x802D78};
-site	src/game/rest_3e_callees.h	29	const_def	literal	at::kLeaderY	0x802d7c	data	game	rest	at	ObjTrio+0x3c	-	constexpr ::bof3::image::Va kLeaderY{0x802D7C};
+site	src/game/rest_3e_callees.h	27	const_def	literal	at::kLeaderX	0x802d74	data	game	rest	at	Party_Members+0x34	-	constexpr ::bof3::image::Va kLeaderX{0x802D74};
+site	src/game/rest_3e_callees.h	28	const_def	literal	at::kLeaderZ	0x802d78	data	game	rest	at	Party_Members+0x38	-	constexpr ::bof3::image::Va kLeaderZ{0x802D78};
+site	src/game/rest_3e_callees.h	29	const_def	literal	at::kLeaderY	0x802d7c	data	game	rest	at	Party_Members+0x3c	-	constexpr ::bof3::image::Va kLeaderY{0x802D7C};
 site	src/game/rest_3e_callees.h	32	const_def	literal	at::kModelCopy	0x8c5d80	data	game	rest	at	-	-	constexpr ::bof3::image::Va kModelCopy{0x8C5D80};
 site	src/game/rest_3e_callees.h	34	const_def	literal	at::kNumberFormat	0x5e10c0	data	game	rest	at	Area08_MessageFormat	-	constexpr ::bof3::image::Va kNumberFormat{0x5E10C0};
 site	src/game/rest_3e_callees.h	35	const_def	literal	at::kText	0x904ba0	data	game	rest	at	-	-	constexpr ::bof3::image::Va kText{0x904BA0};
@@ -15838,8 +15838,8 @@ site	src/game/rest_3f_callees.h	40	const_def	literal	at::kPixTable	0x655208	data
 site	src/game/rest_3f_callees.h	45	const_def	literal	at::kPixIndex	0x6769ba	data	game	rest	at	Rest3f_PixIndex	-	constexpr ::bof3::image::Va kPixIndex{0x6769BA};
 site	src/game/rest_3f_callees.h	52	const_def	literal	at::kParticles	0x931980	data	game	rest	at	-	-	constexpr ::bof3::image::Va kParticles{0x931980};
 site	src/game/rest_3g_callees.h	24	const_def	derived	at::kFadeDraw	0x492400	code	game	rest	at	EffectKindAA_DrawFill	-	constexpr ::bof3::image::CodeVa kFadeDraw{bof3::addr::EffectKindAA_DrawFill};
-site	src/game/rest_3g_callees.h	27	const_def	literal	at::kMember2X	0x80300c	data	game	rest	at	ObjTrio+0x2cc	-	constexpr ::bof3::image::Va kMember2X{0x80300C};
-site	src/game/rest_3g_callees.h	28	const_def	literal	at::kMember2Z	0x803010	data	game	rest	at	ObjTrio+0x2d0	-	constexpr ::bof3::image::Va kMember2Z{0x803010};
+site	src/game/rest_3g_callees.h	27	const_def	literal	at::kMember2X	0x80300c	data	game	rest	at	Party_Members+0x2cc	-	constexpr ::bof3::image::Va kMember2X{0x80300C};
+site	src/game/rest_3g_callees.h	28	const_def	literal	at::kMember2Z	0x803010	data	game	rest	at	Party_Members+0x2d0	-	constexpr ::bof3::image::Va kMember2Z{0x803010};
 site	src/game/rest_3g_callees.h	29	const_def	literal	at::kCounter	0x903848	data	game	rest	at	-	-	constexpr ::bof3::image::Va kCounter{0x903848};
 site	src/game/rest_3g_callees.h	30	const_def	literal	at::kExtra1X	0x8020d8	data	game	rest	at	Sprite_ObjectsExtra+0xd8	-	constexpr ::bof3::image::Va kExtra1X{0x8020D8};
 site	src/game/rest_3g_callees.h	31	const_def	literal	at::kExtra1Z	0x8020dc	data	game	rest	at	Sprite_ObjectsExtra+0xdc	-	constexpr ::bof3::image::Va kExtra1Z{0x8020DC};
@@ -16094,7 +16094,7 @@ site	src/game/save_menu_callees.h	104	const_def	literal	at::kStreamTables	0x6653
 site	src/game/save_menu_callees.h	105	const_def	literal	at::kStreamFormat	0x666f9c	data	game	ui	at	-	-	constexpr ::bof3::image::Va kStreamFormat{0x666F9C};
 site	src/game/save_menu_callees.h	115	const_def	literal	at::kFlagsA	0x904654	data	game	ui	at	-	-	constexpr ::bof3::image::Va kFlagsA{0x904654};
 site	src/game/save_menu_callees.h	116	const_def	literal	at::kFlagsB	0x904657	data	game	ui	at	-	-	constexpr ::bof3::image::Va kFlagsB{0x904657};
-site	src/game/save_menu_callees.h	120	const_def	literal	at::kMembers	0x802e88	data	game	ui	at	ObjTrio+0x148	-	constexpr ::bof3::image::Va kMembers{0x802E88};
+site	src/game/save_menu_callees.h	120	const_def	literal	at::kMembers	0x802e88	data	game	ui	at	Party_Members+0x148	-	constexpr ::bof3::image::Va kMembers{0x802E88};
 site	src/game/save_menu_callees.h	127	const_def	derived	kWindowFrame	0x57cf60	code	game	ui	module	Menu_DrawBox	-	constexpr ::bof3::image::CodeVa kWindowFrame{bof3::addr::Menu_DrawBox};
 site	src/game/save_menu_callees.h	128	const_def	derived	kWindowBox	0x5762d0	code	game	ui	module	Menu_DrawBorder	-	constexpr ::bof3::image::CodeVa kWindowBox{bof3::addr::Menu_DrawBorder};
 site	src/game/save_menu_callees.h	129	const_def	derived	kWindowBack	0x575690	code	game	ui	module	Menu_DrawBackdrop	-	constexpr ::bof3::image::CodeVa kWindowBack{bof3::addr::Menu_DrawBackdrop};
@@ -16165,8 +16165,8 @@ site	src/game/scena_sc13_callees.h	60	const_def	literal	at::kEffects	0x7e11e0	da
 site	src/game/scena_sc13_callees.h	62	const_def	literal	at::kSprites	0x7dee80	data	game	scenario	at	Sprite_Objects	-	constexpr std::uint32_t kSprites = 0x7DEE80;
 site	src/game/scena_sc13_callees.h	66	const_def	literal	at::kAngleFB	0x929ecc	data	game	scenario	at	Cond_AngleFB	-	constexpr std::uint32_t kAngleFB = 0x929ECC;
 site	src/game/scena_sc13_callees.h	75	const_def	literal	at::kKind2X	0x905e64	data	game	scenario	at	Field_Kind2X	-	constexpr std::uint32_t kKind2X = 0x905E64;
-site	src/game/scena_sc13_callees.h	86	const_def	literal	at::kTrio	0x802d40	data	game	scenario	at	ObjTrio	-	constexpr std::uint32_t kTrio = 0x802D40;
-site	src/game/scena_sc13_callees.h	89	const_def	literal	at::kLeaderName	0x802dc9	data	game	scenario	at	ObjTrio+0x89	-	constexpr std::uint32_t kLeaderName = 0x802DC9;
+site	src/game/scena_sc13_callees.h	86	const_def	literal	at::kTrio	0x802d40	data	game	scenario	at	Party_Members	-	constexpr std::uint32_t kTrio = 0x802D40;
+site	src/game/scena_sc13_callees.h	89	const_def	literal	at::kLeaderName	0x802dc9	data	game	scenario	at	Party_Members+0x89	-	constexpr std::uint32_t kLeaderName = 0x802DC9;
 site	src/game/scena_sc13_callees.h	93	const_def	literal	at::kEffectArg	0x669744	data	game	scenario	at	MoveScript_EffectArg	-	constexpr std::uint32_t kEffectArg = 0x669744;
 site	src/game/scena_sc13_callees.h	94	const_def	literal	at::kPendingKind	0x9039f3	data	game	scenario	at	AreaW0a_TailKind	-	constexpr std::uint32_t kPendingKind = 0x9039F3;
 site	src/game/scena_sc13_callees.h	95	const_def	literal	at::kInputHeld	0x7e1be8	data	game	scenario	at	Input_Held	-	constexpr std::uint32_t kInputHeld = 0x7E1BE8;
@@ -16241,7 +16241,7 @@ site	src/game/scena_sc3_callees.h	45	const_def	literal	at::kMessage	0x7dee48	dat
 site	src/game/scena_sc3_callees.h	46	const_def	literal	at::kPendingKind	0x937f98	data	game	scenario	at	Area_EnterTransition	-	constexpr std::uint32_t kPendingKind = 0x937F98;
 site	src/game/scena_sc3_callees.h	57	const_def	literal	at::kPitch	0x929ecc	data	game	scenario	at	Cond_AngleFB	-	constexpr std::uint32_t kPitch = 0x929ECC;
 site	src/game/scena_sc3_callees.h	66	const_def	literal	at::kMemberCount2	0x929ec2	data	game	scenario	at	-	-	constexpr std::uint32_t kMemberCount2 = 0x929EC2;
-site	src/game/scena_sc3_callees.h	69	const_def	literal	at::kMembers	0x802d40	data	game	scenario	at	ObjTrio	-	constexpr std::uint32_t kMembers = 0x802D40;
+site	src/game/scena_sc3_callees.h	69	const_def	literal	at::kMembers	0x802d40	data	game	scenario	at	Party_Members	-	constexpr std::uint32_t kMembers = 0x802D40;
 site	src/game/scena_sc3_callees.h	90	const_def	literal	at::kQuake4	0x660ffc	data	game	scenario	at	Scena04_Quake	-	constexpr std::uint32_t kQuake4 = 0x660FFC;
 site	src/game/scena_sc3_callees.h	91	const_def	literal	at::kTremor4	0x661000	data	game	scenario	at	Scena04_TremorSteps	-	constexpr std::uint32_t kTremor4 = 0x661000;
 site	src/game/scena_sc3_callees.h	101	const_def	derived	kLeaderState5	0x4410b0	code	game	scenario	module	Field_StartEventBattle	-	constexpr ::bof3::image::CodeVa kLeaderState5{bof3::addr::Field_StartEventBattle};
@@ -16312,7 +16312,7 @@ site	src/game/scena_sc7_callees.h	66	const_def	literal	at::kPitch	0x929ecc	data	
 site	src/game/scena_sc7_callees.h	72	const_def	literal	at::kEffectArg	0x669744	data	game	scenario	at	MoveScript_EffectArg	-	constexpr std::uint32_t kEffectArg = 0x669744;
 site	src/game/scena_sc7_callees.h	73	const_def	literal	at::kDrawPool	0x9039f0	data	game	scenario	at	ScenaSc7_DrawPool	-	constexpr std::uint32_t kDrawPool = 0x9039F0;
 site	src/game/scena_sc7_callees.h	74	const_def	literal	at::kTextRecords	0x904ce0	data	game	scenario	at	Text_Records	-	constexpr std::uint32_t kTextRecords = 0x904CE0;
-site	src/game/scena_sc7_callees.h	79	const_def	literal	at::kMembers	0x802d40	data	game	scenario	at	ObjTrio	-	constexpr std::uint32_t kMembers = 0x802D40;
+site	src/game/scena_sc7_callees.h	79	const_def	literal	at::kMembers	0x802d40	data	game	scenario	at	Party_Members	-	constexpr std::uint32_t kMembers = 0x802D40;
 site	src/game/scena_sc7_callees.h	112	const_def	literal	at::kPlacedSeat7	0x661338	data	game	scenario	at	Scena07_PlacedSeats	-	constexpr std::uint32_t kPlacedSeat7 = 0x661338;
 site	src/game/scena_sc7_callees.h	113	const_def	literal	at::kShake7	0x661244	data	game	scenario	at	Scena07_Shake	-	constexpr std::uint32_t kShake7 = 0x661244;
 site	src/game/scena_sc7_callees.h	126	const_def	derived	kPlaceParty	0x532ed0	code	game	scenario	module	Party_PlaceForBattle	-	constexpr ::bof3::image::CodeVa kPlaceParty{bof3::addr::Party_PlaceForBattle};
@@ -16703,7 +16703,7 @@ site	src/game/scenario/scena_04_2.cpp	93	abs_call	via=SH_AT	scena_sc3::kCellFind
 site	src/game/scenario/scena_04_2.cpp	143	at_global	-	scena_sc3::at::kPitch	0x929ecc	data	game	scenario	base_helper	Cond_AngleFB	-	const std::int32_t third = pitch ? S16(::bof3::Img(scena_sc3::at::kPitch)) : c;
 site	src/game/scenario/scena_04_2.cpp	185	code_literal	literal	0x4E0000	0x4e0000	code	game	scenario	-	-	aligned_8000	Field_Kind2X = 0x4E0000;
 site	src/game/scenario/scena_04_2.cpp	208	raw_literal	-	0x850000	0x850000	data	game	scenario	-	-	aligned_8000	Field_Kind2X = 0x850000;
-site	src/game/scenario/scena_04_2.cpp	457	at_global	-	scena_sc3::at::kMembers	0x802d40	data	game	scenario	base_helper	ObjTrio	-	unsigned char& b = Byte(::bof3::Img(scena_sc3::at::kMembers) + i * scena_sc3::at::kMemberStride + 0x24);
+site	src/game/scenario/scena_04_2.cpp	457	at_global	-	scena_sc3::at::kMembers	0x802d40	data	game	scenario	base_helper	Party_Members	-	unsigned char& b = Byte(::bof3::Img(scena_sc3::at::kMembers) + i * scena_sc3::at::kMemberStride + 0x24);
 site	src/game/scenario/scena_04_2.cpp	461	at_global	-	scena_sc3::at::kPitch	0x929ecc	data	game	scenario	base_helper	Cond_AngleFB	-	const std::int32_t y = Camera_Angles[1], z = S16(::bof3::Img(scena_sc3::at::kPitch));
 site	src/game/scenario/scena_04_2.cpp	533	at_global	-	scena_sc3::at::kQuake4	0x660ffc	data	game	scenario	base_helper	Scena04_Quake	-	const std::int32_t d = static_cast<signed char>(Byte(::bof3::Img(scena_sc3::at::kQuake4) + (t & 3)));
 site	src/game/scenario/scena_04_2.cpp	671	raw_literal	-	0x6C0000	0x6c0000	data	game	scenario	call	-	aligned_8000	ChangeArea(0x28, 0x6C0000, 0x70000, 0);
@@ -16749,7 +16749,7 @@ site	src/game/scenario/scena_05_2.cpp	1668	raw_literal	-	0x720000	0x720000	data	
 site	src/game/scenario/scena_05_2.cpp	1669	raw_literal	-	0x720000	0x720000	data	game	scenario	call	Gfx_VramShadow+0x560bc	aligned_8000	else if (sel == 2) ChangeArea(0x4E, 0x220000, 0x720000, 0x8D);
 site	src/game/scenario/scena_05_2.cpp	1725	at_global	-	scena_sc5::at::kParty	0x904062	data	game	scenario	base_helper	Cond_Flags+0xd2	-	if (B(::bof3::Img(scena_sc5::at::kParty) + i) == 5) SetCounter(1, 1);
 site	src/game/scenario/scena_05_2.cpp	1727	at_global	-	scena_sc5::at::kParty	0x904062	data	game	scenario	base_helper	Cond_Flags+0xd2	-	if (B(::bof3::Img(scena_sc5::at::kParty) + i) == 6) SetCounter(1, 2);
-site	src/game/scenario/scena_05_2.cpp	1737	at_global	-	scena_sc5::at::kSpriteCurrent	0x937f88	data	game	scenario	base_helper	Sprite_Current	-	D(::bof3::Img(scena_sc5::at::kSpriteCurrent)) = ::bof3::Img(ObjTrio_addr);
+site	src/game/scenario/scena_05_2.cpp	1737	at_global	-	scena_sc5::at::kSpriteCurrent	0x937f88	data	game	scenario	base_helper	Sprite_Current	-	D(::bof3::Img(scena_sc5::at::kSpriteCurrent)) = ::bof3::Img(Party_Members_addr);
 site	src/game/scenario/scena_05_2.cpp	1742	at_global	-	scena_sc5::at::kEffects	0x7e11e0	data	game	scenario	base_helper	Effect_Objects	-	auto effect = [&]() { return &B(::bof3::Img(scena_sc5::at::kEffects) + static_cast<std::uint32_t>(sprite[0xB]) * scena_sc5::at::kEffectStride); };
 site	src/game/scenario/scena_05_2.cpp	1747	at_global	-	scena_sc5::at::kMemberBytes	0x661018	data	game	scenario	base_helper	Scena05_MemberBytes	-	const std::int32_t lift = static_cast<signed char>(B(::bof3::Img(scena_sc5::at::kMemberBytes) + Cond_Flags[0xd2]));
 site	src/game/scenario/scena_05_2.cpp	1806	addr_eq	==	0x4D0000	0x4d0000	code	game	scenario	-	-	aligned_8000	if (Flag(9) && !Flag(0xB) && (x == 0x4D0000 || x == 0x4D8000) && z >= 0x210000 && z <= 0x258000) return Hit(0, 7);
@@ -16801,14 +16801,14 @@ site	src/game/scenario/scena_06_3.cpp	1255	code_literal	literal	0x410000	0x41000
 site	src/game/scenario/scena_06_3.cpp	1280	code_literal	literal	0x410000	0x410000	code	game	scenario	call	-	aligned_8000	PartyPlace(0x190000, 0x410000, 0x1A);
 site	src/game/scenario/scena_06_3.cpp	1445	abs_call	via=SH_AT	scena_sc6::at::kSoundJmp	0x587b80	code	game	scenario	call	Sound_StopMusic	-	SH_AT(VoidFn, scena_sc6::at::kSoundJmp.v)();
 site	src/game/scenario/scena_06_3.cpp	1571	at_global	-	scena_sc6::at::kBank7DEE44	0x7dee44	data	game	scenario	base_helper	-	-	if ((B(::bof3::Img(scena_sc6::at::kBank7DEE44)) & 2) == 0) return;
-site	src/game/scenario/scena_06_3.cpp	1749	at_global	-	scena_sc6::at::kPartyBytes	0x904062	data	game	scenario	base_helper	Cond_Flags+0xd2	-	if (B(::bof3::Img(scena_sc6::at::kPartyBytes) + k) == 0) MemberEffect(::bof3::Img(ObjTrio_addr) + scena_sc6::at::kObjStride * k, 3, ::bof3::Img(scena_sc6::at::k
-site	src/game/scenario/scena_06_3.cpp	1749	at_global	-	scena_sc6::at::kPartyBytes	0x904062	data	game	scenario	base_helper	Cond_Flags+0xd2	-	if (B(::bof3::Img(scena_sc6::at::kPartyBytes) + k) == 0) MemberEffect(::bof3::Img(ObjTrio_addr) + scena_sc6::at::kObjStride * k, 3, ::bof3::Img(scena_sc6::at::k
+site	src/game/scenario/scena_06_3.cpp	1749	at_global	-	scena_sc6::at::kPartyBytes	0x904062	data	game	scenario	base_helper	Cond_Flags+0xd2	-	if (B(::bof3::Img(scena_sc6::at::kPartyBytes) + k) == 0) MemberEffect(::bof3::Img(Party_Members_addr) + scena_sc6::at::kObjStride * k, 3, ::bof3::Img(scena_sc6::at::k
+site	src/game/scenario/scena_06_3.cpp	1749	at_global	-	scena_sc6::at::kPartyBytes	0x904062	data	game	scenario	base_helper	Cond_Flags+0xd2	-	if (B(::bof3::Img(scena_sc6::at::kPartyBytes) + k) == 0) MemberEffect(::bof3::Img(Party_Members_addr) + scena_sc6::at::kObjStride * k, 3, ::bof3::Img(scena_sc6::at::k
 site	src/game/scenario/scena_06_3.cpp	1870	at_global	-	scena_sc6::at::kAngle2	0x929ecc	data	game	scenario	base_helper	Cond_AngleFB	-	Place(0x13, -0x32E, Camera_Angles[1], Angle(::bof3::Img(scena_sc6::at::kAngle2)), 0x50);
 site	src/game/scenario/scena_06_3.cpp	1877	at_global	-	scena_sc6::at::kAngle2	0x929ecc	data	game	scenario	base_helper	Cond_AngleFB	-	Place(0x13, -0x2AA, Camera_Angles[1], Angle(::bof3::Img(scena_sc6::at::kAngle2)), 0x28);
 site	src/game/scenario/scena_06_3.cpp	1944	at_global	-	scena_sc6::at::kTextRecords	0x904ce0	data	game	scenario	base_helper	Text_Records	-	Gift(1, ::bof3::Img(CharacterRecords_addr) + 0x47c + 0x12, 0x20, ::bof3::Img(scena_sc6::at::kTextRecords), 0x94, 0x22);
 site	src/game/scenario/scena_06_3.cpp	1953	at_global	-	scena_sc6::at::kTextRecords	0x904ce0	data	game	scenario	base_helper	Text_Records	-	Gift(2, ::bof3::Img(CharacterRecords_addr) + 0x47c + 0x15, 0x25, ::bof3::Img(scena_sc6::at::kTextRecords) + 0x20, 0x95, 0x23);
 site	src/game/scenario/scena_06_3.cpp	2009	code_literal	literal	0x530000	0x530000	code	game	scenario	call	-	aligned_8000	ChangeArea(0x3C, 0x2F0000, 0x530000, 0x80);
-site	src/game/scenario/scena_06_3.cpp	2035	at_global	-	scena_sc6::at::kPartyBytes	0x904062	data	game	scenario	base_helper	Cond_Flags+0xd2	-	MemberEffect(::bof3::Img(ObjTrio_addr), static_cast<unsigned char>(arg + 0x70), ::bof3::Img(scena_sc6::at::kPartyBytes));
+site	src/game/scenario/scena_06_3.cpp	2035	at_global	-	scena_sc6::at::kPartyBytes	0x904062	data	game	scenario	base_helper	Cond_Flags+0xd2	-	MemberEffect(::bof3::Img(Party_Members_addr), static_cast<unsigned char>(arg + 0x70), ::bof3::Img(scena_sc6::at::kPartyBytes));
 site	src/game/scenario/scena_06_3.cpp	2132	at_global	-	scena_sc6::at::kRecord7	0x903eec	data	game	scenario	base_helper	CharacterRecords+0x47c	-	unsigned char* const r = &B(::bof3::Img(scena_sc6::at::kRecord7));
 site	src/game/scenario/scena_06_3.cpp	2168	at_global	-	scena_sc6::at::kMoveSpeeds	0x6697f0	data	game	scenario	base_helper	Field_MoveSpeeds	-	const unsigned char speed = B(::bof3::Img(scena_sc6::at::kMoveSpeeds) + object[4]);
 site	src/game/scenario/scena_06_3.cpp	2234	at_global	-	scena_sc6::at::kMoveSpeeds	0x6697f0	data	game	scenario	base_helper	Field_MoveSpeeds	-	const unsigned char speed = B(::bof3::Img(scena_sc6::at::kMoveSpeeds) + object[4]);
@@ -16844,7 +16844,7 @@ site	src/game/scenario/scena_07_2.cpp	420	at_global	-	scena_sc7::at::kSlot_addr	
 site	src/game/scenario/scena_07_2.cpp	426	at_global	-	scena_sc7::at::kPitch	0x929ecc	data	game	scenario	base_helper	Cond_AngleFB	-	SetLong(e + 0x6C, S16(::bof3::Img(scena_sc7::at::kPitch)));
 site	src/game/scenario/scena_07_2.cpp	460	at_global	-	scena_sc7::at::kSlot_addr	0x903850	data	game	scenario	base_helper	SharedScratch	-	if (TakeInto(::bof3::Img(scena_sc7::at::kSlot_addr)) == 0xFF) return;
 site	src/game/scenario/scena_07_2.cpp	532	raw_literal	-	0x5E0000	0x5e0000	data	game	scenario	call	-	aligned_8000	ChangeArea(0xAF, 0x2D8000, 0x5E0000, 0x83);
-site	src/game/scenario/scena_07_2.cpp	569	at_global	-	scena_sc7::at::kEffectArg	0x669744	data	game	scenario	base_helper	MoveScript_EffectArg	-	const unsigned arg = Byte(::bof3::Img(scena_sc7::at::kEffectArg) + ObjTrio[0].char_id);
+site	src/game/scenario/scena_07_2.cpp	569	at_global	-	scena_sc7::at::kEffectArg	0x669744	data	game	scenario	base_helper	MoveScript_EffectArg	-	const unsigned arg = Byte(::bof3::Img(scena_sc7::at::kEffectArg) + Party_Members[0].char_id);
 site	src/game/scenario/scena_07_2.cpp	588	code_literal	literal	0x4A0000	0x4a0000	code	game	scenario	call	-	aligned_8000	PlaceParty(0x4A0000, 0x220000, 0x1E);
 site	src/game/scenario/scena_07_2.cpp	599	at_global	-	scena_sc7::at::kSlot_addr	0x903850	data	game	scenario	base_helper	SharedScratch	-	if (TakeInto(::bof3::Img(scena_sc7::at::kSlot_addr)) == 0xFF) return;
 site	src/game/scenario/scena_07_2.cpp	614	at_global	-	scena_sc7::at::kSlot_addr	0x903850	data	game	scenario	base_helper	SharedScratch	-	if (TakeInto(::bof3::Img(scena_sc7::at::kSlot_addr)) == 0xFF) return;
@@ -16878,7 +16878,7 @@ site	src/game/scenario/scena_07_2.cpp	1135	at_global	-	scena_sc7::at::kTextRecor
 site	src/game/scenario/scena_07_2.cpp	1144	at_global	-	scena_sc7::at::kTextRecords	0x904ce0	data	game	scenario	base_helper	Text_Records	-	reward(::bof3::Img(CharacterRecords_addr) + 7 * scena_sc7::at::kRecordStride + 0x15, 2, 0x25, ::bof3::Img(scena_sc7::at::kTextRecords) + 0x20, 0x95, 0x23);
 site	src/game/scenario/scena_07_2.cpp	1265	at_global	-	scena_sc7::at::kScriptFlagsHi	0x9039a3	data	game	scenario	base_helper	Field_ScriptFlags+0x1	-	Byte(::bof3::Img(scena_sc7::at::kScriptFlagsHi)) = static_cast<unsigned char>(Byte(::bof3::Img(scena_sc7::at::kScriptFlagsHi)) | 1);
 site	src/game/scenario/scena_07_2.cpp	1265	at_global	-	scena_sc7::at::kScriptFlagsHi	0x9039a3	data	game	scenario	base_helper	Field_ScriptFlags+0x1	-	Byte(::bof3::Img(scena_sc7::at::kScriptFlagsHi)) = static_cast<unsigned char>(Byte(::bof3::Img(scena_sc7::at::kScriptFlagsHi)) | 1);
-site	src/game/scenario/scena_07_2.cpp	1318	at_global	-	scena_sc7::at::kMembers	0x802d40	data	game	scenario	base_helper	ObjTrio	-	if (Byte(::bof3::Img(scena_sc7::at::kMembers) + i * scena_sc7::at::kMemberStride + 0x89) == 2) return 1;
+site	src/game/scenario/scena_07_2.cpp	1318	at_global	-	scena_sc7::at::kMembers	0x802d40	data	game	scenario	base_helper	Party_Members	-	if (Byte(::bof3::Img(scena_sc7::at::kMembers) + i * scena_sc7::at::kMemberStride + 0x89) == 2) return 1;
 site	src/game/scenario/scena_08.cpp	34	abs_call	via=SH_AT	at::kLeave	0x534030	code	game	scenario	call	Party_Remove	-	void Leave(unsigned id) { SH_AT(void (__cdecl*)(unsigned), at::kLeave.v)(id); }
 site	src/game/scenario/scena_08.cpp	36	abs_call	via=SH_AT	at::kPalettes	0x533e00	code	game	scenario	call	Party_ReloadPalettes	-	void Palettes() { SH_AT(void (__cdecl*)(), at::kPalettes.v)(); }
 site	src/game/scenario/scena_08.cpp	92	abs_call	via=SH_AT	at::kPartyPalettes	0x533e00	code	game	scenario	call	Party_ReloadPalettes	-	SH_AT(void (__cdecl*)(), at::kPartyPalettes.v)();
@@ -17312,7 +17312,7 @@ site	src/game/scenario/scena_13_2.cpp	601	raw_literal	-	0x620000	0x620000	data	g
 site	src/game/scenario/scena_13_2.cpp	608	at_global	-	scena_sc13::at::kAngleFB	0x929ecc	data	game	scenario	base_helper	Cond_AngleFB	-	W(::bof3::Img(scena_sc13::at::kAngleFB)) = 0x3A2;
 site	src/game/scenario/scena_13_2.cpp	619	raw_literal	-	0x5E0000	0x5e0000	data	game	scenario	call	-	aligned_8000	ChangeArea(0x91, 0x3F8000, 0x5E0000, 0x88);
 site	src/game/scenario/scena_13_2.cpp	651	code_literal	literal	0x580000	0x580000	code	game	scenario	call	-	aligned_8000	ChangeArea(0x70, 0xC8000, 0x580000, 0x81);
-site	src/game/scenario/scena_13_2.cpp	690	at_global	-	scena_sc13::at::kEffectArg	0x669744	data	game	scenario	base_helper	MoveScript_EffectArg	-	const unsigned char arg = B(::bof3::Img(scena_sc13::at::kEffectArg) + ObjTrio[0].char_id);
+site	src/game/scenario/scena_13_2.cpp	690	at_global	-	scena_sc13::at::kEffectArg	0x669744	data	game	scenario	base_helper	MoveScript_EffectArg	-	const unsigned char arg = B(::bof3::Img(scena_sc13::at::kEffectArg) + Party_Members[0].char_id);
 site	src/game/scenario/scena_13_2.cpp	807	at_global	-	scena_sc13::at::kInputHeld	0x7e1be8	data	game	scenario	base_helper	Input_Held	-	const std::uint32_t held = D(::bof3::Img(scena_sc13::at::kInputHeld));
 site	src/game/scenario/scena_13_2.cpp	820	at_global	-	scena_sc13::at::kInputPressed	0x7e1bec	data	game	scenario	base_helper	Input_Pressed	-	if (B(::bof3::Img(scena_sc13::at::kInputPressed)) & Sigma(0x20)) SetStep(3);
 site	src/game/scenario/scena_13_2.cpp	900	abs_call	via=SH_AT	scena_sc13::at::kVoiceLevel	0x587890	code	game	scenario	call	Sound_SetCueVolume	-	SH_AT(LevelFn, scena_sc13::at::kVoiceLevel.v)(0x208, Level((a - 0x4C0) >> 1));
@@ -17359,12 +17359,12 @@ site	src/game/scenario/scena_14_2.cpp	234	abs_call	via=SH_AT	scena_sc13::at::kAr
 site	src/game/scenario/scena_14_2.cpp	275	at_global	-	scena_sc13::at::kAngleFB	0x929ecc	data	game	scenario	base_helper	Cond_AngleFB	-	W(::bof3::Img(scena_sc13::at::kAngleFB)) = 6;
 site	src/game/scenario/scena_14_2.cpp	311	code_literal	literal	0x468000	0x468000	code	game	scenario	-	-	aligned_8000	Field_Kind2X = 0x468000;
 site	src/game/scenario/scena_14_2.cpp	330	at_global	-	scena_sc13::at::kKind2X	0x905e64	data	game	scenario	base_helper	Field_Kind2X	-	if (B(::bof3::Img(scena_sc13::at::kKind2X) + 4) == 5 && !Flag(0xF)) {
-site	src/game/scenario/scena_14_2.cpp	412	at_global	-	scena_sc13::at::kTrio	0x802d40	data	game	scenario	base_helper	ObjTrio	-	static void TrioOr40(unsigned k) { B(::bof3::Img(scena_sc13::at::kTrio) + k * scena_sc13::at::kTrioStride) = static_cast<unsigned char>(B(::bof3::Img(scena_sc13
-site	src/game/scenario/scena_14_2.cpp	412	at_global	-	scena_sc13::at::kTrio	0x802d40	data	game	scenario	base_helper	ObjTrio	-	static void TrioOr40(unsigned k) { B(::bof3::Img(scena_sc13::at::kTrio) + k * scena_sc13::at::kTrioStride) = static_cast<unsigned char>(B(::bof3::Img(scena_sc13
+site	src/game/scenario/scena_14_2.cpp	412	at_global	-	scena_sc13::at::kTrio	0x802d40	data	game	scenario	base_helper	Party_Members	-	static void TrioOr40(unsigned k) { B(::bof3::Img(scena_sc13::at::kTrio) + k * scena_sc13::at::kTrioStride) = static_cast<unsigned char>(B(::bof3::Img(scena_sc13
+site	src/game/scenario/scena_14_2.cpp	412	at_global	-	scena_sc13::at::kTrio	0x802d40	data	game	scenario	base_helper	Party_Members	-	static void TrioOr40(unsigned k) { B(::bof3::Img(scena_sc13::at::kTrio) + k * scena_sc13::at::kTrioStride) = static_cast<unsigned char>(B(::bof3::Img(scena_sc13
 site	src/game/scenario/scena_14_2.cpp	443	at_global	-	scena_sc13::at::kPartyList	0x904062	data	game	scenario	base_helper	Cond_Flags+0xd2	-	const unsigned char c = B(::bof3::Img(scena_sc13::at::kPartyList) + 1 + j);
 site	src/game/scenario/scena_14_2.cpp	444	at_global	-	scena_sc13::at::kEffectState	0x66972c	data	game	scenario	base_helper	Character_IndexById	-	const unsigned char idx = B(::bof3::Img(scena_sc13::at::kEffectState) + c);
 site	src/game/scenario/scena_14_2.cpp	445	at_global	-	scena_sc13::at::kRecords	0x903a70	data	game	scenario	base_helper	CharacterRecords	-	const unsigned char* const src = &B(::bof3::Img(scena_sc13::at::kRecords) + static_cast<std::uint32_t>(idx) * scena_sc13::at::kRecordStride);
-site	src/game/scenario/scena_14_2.cpp	446	at_global	-	scena_sc13::at::kTrio	0x802d40	data	game	scenario	base_helper	ObjTrio	-	unsigned char* const dst = &B(::bof3::Img(scena_sc13::at::kTrio) + (j + 1) * scena_sc13::at::kTrioStride + 0x80);
+site	src/game/scenario/scena_14_2.cpp	446	at_global	-	scena_sc13::at::kTrio	0x802d40	data	game	scenario	base_helper	Party_Members	-	unsigned char* const dst = &B(::bof3::Img(scena_sc13::at::kTrio) + (j + 1) * scena_sc13::at::kTrioStride + 0x80);
 site	src/game/scenario/scena_14_2.cpp	459	abs_call	via=SH_AT	scena_sc13::at::kArea192	0x42c0a0	code	game	scenario	call	Area192_TalkMessage	-	const unsigned id = Area() == 0xC0 ? SH_AT(unsigned (__cdecl*)(unsigned char), scena_sc13::at::kArea192.v)(static_cast<unsigned char>(who))
 site	src/game/scenario/scena_14_2.cpp	460	abs_call	via=SH_AT	scena_sc13::at::kArea191	0x42ba90	code	game	scenario	call	Area191_TalkMessage	-	: SH_AT(ScriptIdFn, scena_sc13::at::kArea191.v)(who);
 site	src/game/scenario/scena_14_2.cpp	538	at_global	-	scena_sc13::at::kMusicTrack	0x904131	data	game	scenario	base_helper	Music_Track	-	B(::bof3::Img(scena_sc13::at::kMusicTrack) + 0x22) = 2;
@@ -17385,12 +17385,12 @@ site	src/game/scenario/scena_14_2.cpp	1119	abs_call	via=SH_AT	scena_sc13::at::kP
 site	src/game/scenario/scena_14_2.cpp	1119	raw_literal	-	0x728000	0x728000	data	game	scenario	-	Gfx_VramShadow+0x5e0bc	aligned_8000	SH_AT(PlaceFn, scena_sc13::at::kPartyPlace.v)(0xB8000, 0x728000, 0x25);
 site	src/game/scenario/scena_14_2.cpp	1181	abs_call	via=SH_AT	scena_sc13::at::kSound587B80	0x587b80	code	game	scenario	call	Sound_StopMusic	-	SH_AT(VoidFn, scena_sc13::at::kSound587B80.v)();
 site	src/game/scenario/scena_14_2.cpp	1183	abs_call	via=SH_AT	scena_sc13::at::kParty591900	0x591900	code	game	scenario	call	KeyItem_Add	-	SH_AT(ArgFn, scena_sc13::at::kParty591900.v)(0xD);
-site	src/game/scenario/scena_14_2.cpp	1264	at_global	-	scena_sc13::at::kLeaderName	0x802dc9	data	game	scenario	base_helper	ObjTrio+0x89	-	if (B(::bof3::Img(scena_sc13::at::kLeaderName) + m * scena_sc13::at::kTrioStride) == 4) {
+site	src/game/scenario/scena_14_2.cpp	1264	at_global	-	scena_sc13::at::kLeaderName	0x802dc9	data	game	scenario	base_helper	Party_Members+0x89	-	if (B(::bof3::Img(scena_sc13::at::kLeaderName) + m * scena_sc13::at::kTrioStride) == 4) {
 site	src/game/scenario/scena_14_2.cpp	1336	code_literal	literal	0x438000	0x438000	code	game	scenario	call	BossNue_HookPick	symbol	case 0x21: Visit(0x55, 0x268000, 0x438000, 0x83, 0x22); return;
 site	src/game/scenario/scena_14_2.cpp	1340	code_literal	literal	0x4C0000	0x4c0000	code	game	scenario	call	-	aligned_8000	case 0x2D: Visit(0x67, 0x4C0000, 0x1F0000, 0, 0x2E); return;
 site	src/game/scenario/scena_14_2.cpp	1343	raw_literal	-	0x748000	0x748000	data	game	scenario	call	Gfx_VramShadow+0x7e0bc	aligned_8000	case 0x33: Visit(0x78, 0x1F8000, 0x748000, 0, 0x34); return;
 site	src/game/scenario/scena_14_2.cpp	1378	raw_literal	-	0x5F8000	0x5f8000	data	game	scenario	call	-	aligned_8000	ChangeArea(0x8D, 0x5F8000, 0xA8000, 0);
-site	src/game/scenario/scena_14_2.cpp	1431	at_global	-	scena_sc13::at::kLeaderName	0x802dc9	data	game	scenario	base_helper	ObjTrio+0x89	-	if (B(::bof3::Img(scena_sc13::at::kLeaderName) + m * scena_sc13::at::kTrioStride) == who[i]) {
+site	src/game/scenario/scena_14_2.cpp	1431	at_global	-	scena_sc13::at::kLeaderName	0x802dc9	data	game	scenario	base_helper	Party_Members+0x89	-	if (B(::bof3::Img(scena_sc13::at::kLeaderName) + m * scena_sc13::at::kTrioStride) == who[i]) {
 site	src/game/scenario/scena_14_2.cpp	1451	abs_call	via=Farewell	scena_sc13::at::kArea141a	0x4204d0	code	game	scenario	call	Area141_PlacePairAnimated	-	case 1: Farewell(0x16, 2, scena_sc13::at::kArea141a.v); return;
 site	src/game/scenario/scena_14_2.cpp	1452	abs_call	via=Farewell	scena_sc13::at::kArea141b	0x420580	code	game	scenario	call	Area141_PlaceOneAnimated	-	case 2: Farewell(0x17, 3, scena_sc13::at::kArea141b.v); return;
 site	src/game/scenario/scena_14_2.cpp	1453	abs_call	via=Farewell	scena_sc13::at::kArea141d	0x420670	code	game	scenario	call	Area141_PlacePair0x	-	case 3: Farewell(0x19, 6, scena_sc13::at::kArea141d.v); return;
@@ -17542,7 +17542,7 @@ site	src/game/scenario/scena_16_2.cpp	101	const_def	derived	kind2_z	0x905e60	dat
 site	src/game/scenario/scena_16_2.cpp	166	module_const	call_through	kStateTable	0x6619fc	data	game	scenario	base_helper	-	include	extern " " void __cdecl Scena16_Frame(void) { Entry(::bof3::Img(kStateTable), static_cast<signed char>(MoveScript_PartyRecords[0x62]))(); }
 site	src/game/scenario/scena_16_2.cpp	186	module_const	-	kCounters	0x903848	data	game	scenario	base_helper	-	include	SetLong(At(::bof3::Img(kCounters)), 0);
 site	src/game/scenario/scena_16_2.cpp	260	module_const	-	kCounters	0x903848	data	game	scenario	base_helper	-	include	SetLong(At(::bof3::Img(kCounters)), 0);
-site	src/game/scenario/scena_16_2.cpp	267	raw_literal	-	0x400000	0x400000	base	game	scenario	-	-	aligned_8000	ObjTrio[0].z = 0x400000;
+site	src/game/scenario/scena_16_2.cpp	267	raw_literal	-	0x400000	0x400000	base	game	scenario	-	-	aligned_8000	Party_Members[0].z = 0x400000;
 site	src/game/scenario/scena_16_2.cpp	281	module_const	call_through	kRunTable	0x661a08	data	game	scenario	base_helper	-	include	extern " " void __cdecl Scena16_Run(void) { Entry(::bof3::Img(kRunTable), MoveScript_Var7)(); }
 site	src/game/scenario/scena_16_2.cpp	319	base_offset	-	0x9039A2	0x9039a2	data	game	scenario	base_helper	Field_ScriptFlags	-	At(::bof3::Img(0x9039A2))[0] |= 0x80;
 site	src/game/scenario/scena_16_2.cpp	346	module_const	-	kCounters	0x903848	data	game	scenario	base_helper	-	include	At(::bof3::Img(kCounters) + 3)[0] = 1;
@@ -17713,11 +17713,11 @@ site	src/game/shop/field_save.cpp	944	base_offset	-	0x903A00	0x903a00	data	game	
 site	src/game/shop/field_save.cpp	945	base_offset	-	0x903A01	0x903a01	data	game	field	base_helper	-	-	BRest2c(::bof3::Img(0x903A01)) = static_cast<unsigned char>(counters >> 8);
 site	src/game/shop/field_save.cpp	946	base_offset	-	0x90384A	0x90384a	data	game	field	base_helper	-	-	BRest2c(::bof3::Img(0x903A02)) = BRest2c(::bof3::Img(0x90384A));
 site	src/game/shop/field_save.cpp	946	base_offset	-	0x903A02	0x903a02	data	game	field	base_helper	-	-	BRest2c(::bof3::Img(0x903A02)) = BRest2c(::bof3::Img(0x90384A));
-site	src/game/shop/field_save.cpp	947	base_offset	-	0x802D74	0x802d74	data	game	field	base_helper	ObjTrio+0x34	-	PutL(::bof3::Img(0x903A08), LRest2c(::bof3::Img(0x802D74)));
+site	src/game/shop/field_save.cpp	947	base_offset	-	0x802D74	0x802d74	data	game	field	base_helper	Party_Members+0x34	-	PutL(::bof3::Img(0x903A08), LRest2c(::bof3::Img(0x802D74)));
 site	src/game/shop/field_save.cpp	947	base_offset	-	0x903A08	0x903a08	data	game	field	base_helper	-	-	PutL(::bof3::Img(0x903A08), LRest2c(::bof3::Img(0x802D74)));
-site	src/game/shop/field_save.cpp	948	base_offset	-	0x802D78	0x802d78	data	game	field	base_helper	ObjTrio+0x38	-	PutL(::bof3::Img(0x903A0C), LRest2c(::bof3::Img(0x802D78)));
+site	src/game/shop/field_save.cpp	948	base_offset	-	0x802D78	0x802d78	data	game	field	base_helper	Party_Members+0x38	-	PutL(::bof3::Img(0x903A0C), LRest2c(::bof3::Img(0x802D78)));
 site	src/game/shop/field_save.cpp	948	base_offset	-	0x903A0C	0x903a0c	data	game	field	base_helper	-	-	PutL(::bof3::Img(0x903A0C), LRest2c(::bof3::Img(0x802D78)));
-site	src/game/shop/field_save.cpp	949	base_offset	-	0x903A07	0x903a07	data	game	field	base_helper	-	-	BRest2c(::bof3::Img(0x903A07)) = ObjTrio[0].direction;
+site	src/game/shop/field_save.cpp	949	base_offset	-	0x903A07	0x903a07	data	game	field	base_helper	-	-	BRest2c(::bof3::Img(0x903A07)) = Party_Members[0].direction;
 site	src/game/shop/field_save.cpp	950	base_offset	-	0x903580	0x903580	data	game	field	base_helper	Gfx_UnpackScratch+0x1f000	-	SaveMenu_SavedButtons = LRest2c(::bof3::Img(0x903580));
 site	src/game/shop/field_save.cpp	951	base_offset	-	0x903588	0x903588	data	game	field	base_helper	Gfx_UnpackScratch+0x1f008	-	PutL(::bof3::Img(0x9046A4), LRest2c(::bof3::Img(0x903588)));
 site	src/game/shop/field_save.cpp	951	base_offset	-	0x9046A4	0x9046a4	data	game	field	base_helper	-	-	PutL(::bof3::Img(0x9046A4), LRest2c(::bof3::Img(0x903588)));
@@ -18003,7 +18003,7 @@ site	src/game/shop/shop_trade.cpp	1099	at_global	-	shop_states2::at::kCounter	0x
 site	src/game/shop/shop_trade.cpp	1159	at_global	-	rest_2c::at::kTimer	0x929f04	data	game	ui	base_helper	-	-	BRest2c(::bof3::Img(rest_2c::at::kTimer.v)) = 5;
 site	src/game/shop/shop_trade.cpp	1169	at_global	-	rest_2c::at::kTimer	0x929f04	data	game	ui	base_helper	-	-	const auto timer = static_cast<unsigned char>(BRest2c(::bof3::Img(rest_2c::at::kTimer.v)) - 1);
 site	src/game/shop/shop_trade.cpp	1170	at_global	-	rest_2c::at::kTimer	0x929f04	data	game	ui	base_helper	-	-	BRest2c(::bof3::Img(rest_2c::at::kTimer.v)) = timer;
-site	src/game/shop/shop_trade.cpp	1185	at_global	-	save_menu::at::kMembers	0x802e88	data	game	ui	base_helper	ObjTrio+0x148	-	const save_menu::U record = Byte(::bof3::Img(save_menu::at::kMembers.v) + i * save_menu::at::kMemberStride);
+site	src/game/shop/shop_trade.cpp	1185	at_global	-	save_menu::at::kMembers	0x802e88	data	game	ui	base_helper	Party_Members+0x148	-	const save_menu::U record = Byte(::bof3::Img(save_menu::at::kMembers.v) + i * save_menu::at::kMemberStride);
 site	src/game/shop/shop_trade.cpp	1236	base_offset	-	0x8031B2	0x8031b2	data	game	ui	base_helper	WindowRecords+0x52	-	PutByte(::bof3::Img(0x8031B2), 3);
 site	src/game/shop/shop_trade.cpp	1253	base_offset	-	0x8031B3	0x8031b3	data	game	ui	base_helper	WindowRecords+0x53	-	PutByte(::bof3::Img(0x8031B3), 0xFF);
 site	src/game/shop/shop_trade.cpp	1259	base_offset	-	0x80343A	0x80343a	data	game	ui	base_helper	WindowRecords+0x2da	-	PutByte(::bof3::Img(0x80343A), 0);
@@ -18706,7 +18706,7 @@ site	src/game/text/msg_box.cpp	406	module_const	-	kFlags	0x7dee44	data	game	ui	a
 site	src/game/text/msg_box.cpp	413	module_const	-	kFlags	0x7dee44	data	game	ui	accessor	-	include	return static_cast<unsigned char>((static_cast<unsigned char>(~B(kFlags)) >> 1) & 1);
 site	src/game/text/msg_box.cpp	469	module_const	-	kBase	0x7dee4c	data	game	ui	accessor	Msgbox_Base	include	if (ruby::Annotated(Ptr(kBase))) {
 site	src/game/text/msg_box.cpp	474	module_const	-	kBase	0x7dee4c	data	game	ui	accessor	Msgbox_Base	include	const unsigned char* at = Ptr(kBase);
-site	src/game/text/msg_box.cpp	516	module_const	-	kNameMap	0x66972c	data	game	ui	accessor	Character_IndexById	include	const unsigned member = B(kNameMap + ObjTrio[0].char_id);
+site	src/game/text/msg_box.cpp	516	module_const	-	kNameMap	0x66972c	data	game	ui	accessor	Character_IndexById	include	const unsigned member = B(kNameMap + Party_Members[0].char_id);
 site	src/game/text/msg_box.cpp	518	module_const	-	kCharRecords	0x903a6f	data	game	ui	accessor	-	include	at = msgbox::At(kCharRecords + 164u * member);
 site	src/game/text/msg_box.cpp	527	module_const	-	kCharRecords	0x903a6f	data	game	ui	accessor	-	include	at = msgbox::At(kCharRecords + 164u * member);
 site	src/game/text/msg_box.cpp	554	module_const	-	kTextRecords	0x904cdf	data	game	ui	accessor	-	include	at = msgbox::At(kTextRecords + (record << 5));
@@ -18733,7 +18733,7 @@ site	src/game/text/msg_box.cpp	733	module_const	-	kState	0x7dee40	data	game	ui	a
 site	src/game/text/msg_box.cpp	737	module_const	-	kFlags	0x7dee44	data	game	ui	accessor	-	include	SetB(kFlags, B(kFlags) | 1u);
 site	src/game/text/msg_box.cpp	737	module_const	-	kFlags	0x7dee44	data	game	ui	accessor	-	include	SetB(kFlags, B(kFlags) | 1u);
 site	src/game/text/msg_box.cpp	740	module_const	-	kResume	0x7dee54	data	game	ui	accessor	Msgbox_Resume	include	SetPtr(kResume, resume);
-site	src/game/text/msg_box.cpp	741	module_const	-	kNameMap	0x66972c	data	game	ui	accessor	Character_IndexById	include	const unsigned member = B(kNameMap + ObjTrio[0].char_id);
+site	src/game/text/msg_box.cpp	741	module_const	-	kNameMap	0x66972c	data	game	ui	accessor	Character_IndexById	include	const unsigned member = B(kNameMap + Party_Members[0].char_id);
 site	src/game/text/msg_box.cpp	743	module_const	-	kCharRecords	0x903a6f	data	game	ui	accessor	-	include	at = msgbox::At(kCharRecords + 164u * member);
 site	src/game/text/msg_box.cpp	747	module_const	-	kFlags	0x7dee44	data	game	ui	accessor	-	include	SetB(kFlags, B(kFlags) | 1u);
 site	src/game/text/msg_box.cpp	747	module_const	-	kFlags	0x7dee44	data	game	ui	accessor	-	include	SetB(kFlags, B(kFlags) | 1u);
@@ -18836,7 +18836,7 @@ site	src/game/text/msg_box.cpp	1424	module_const	-	kEffectOff	0x7dee68	data	game
 site	src/game/text/msg_box.cpp	1427	module_const	-	kClipTable	0x658f00	data	game	ui	accessor	-	include	const int cut = static_cast<int>(B(kClipTable + ItemUse_ColorHigh)) * scale >> 4;
 site	src/game/text/msg_box.cpp	1440	module_const	-	kEffectOff	0x7dee68	data	game	ui	accessor	-	include	MsgBox_PenX = static_cast<short>(MsgBox_PenX + W(kEffectOff));
 site	src/game/text/msg_pool.cpp	103	abs_call	fnptr	bof3::addr::Msg_SystemPtr	0x497740	code	hosted	ui	call	Msg_SystemPtr	-	bof3::CloneOriginal(" ", bof3::addr::Msg_SystemPtr, 0x2B)));
-site	src/game/text/msgbox.cpp	407	module_const	-	kNameMap	0x66972c	data	game	ui	accessor	Character_IndexById	include	const unsigned member = B(kNameMap + ObjTrio[0].char_id);
+site	src/game/text/msgbox.cpp	407	module_const	-	kNameMap	0x66972c	data	game	ui	accessor	Character_IndexById	include	const unsigned member = B(kNameMap + Party_Members[0].char_id);
 site	src/game/text/msgbox.cpp	409	module_const	-	kCharRecords	0x903a6f	data	game	ui	accessor	-	include	at = At(kCharRecords + 164u * member);
 site	src/game/text/msgbox.cpp	420	module_const	-	kCharRecords	0x903a6f	data	game	ui	accessor	-	include	at = At(kCharRecords + 164u * member);
 site	src/game/text/msgbox.cpp	446	module_const	-	kTextRecords	0x904cdf	data	game	ui	accessor	-	include	at = At(kTextRecords + (record << 5));
@@ -19686,8 +19686,8 @@ range	src/game/area/area_170.cpp	315	addr_eq	==	0x8E8000	0x8e8000	data	game	if (
 range	src/game/area/area_170.cpp	315	addr_eq	==	0x918000	0x918000	data	game	if (((uz == 0x8E8000 || uz == 0x918000) && In3(High(x), 9)) || ((ux == 0x88000 || ux == 0xB8000) && In3(High(z), 0x8F))) {
 range	src/game/area/area_170.cpp	319	addr_eq	==	0x8E8000	0x8e8000	data	game	if (((uz == 0x8E8000 || uz == 0x918000) && In3(High(x), 0x10)) || ((ux == 0xF8000 || ux == 0x128000) && In3(High(z), 0x8F))) {
 range	src/game/area/area_170.cpp	319	addr_eq	==	0x918000	0x918000	data	game	if (((uz == 0x8E8000 || uz == 0x918000) && In3(High(x), 0x10)) || ((ux == 0xF8000 || ux == 0x128000) && In3(High(z), 0x8F))) {
-range	src/game/area/area_170.cpp	327	addr_eq	!=	0x900000	0x900000	data	game	if (uz != 0x900000 || B(::bof3::Img(ObjTrio_addr) + 0x8) != 7) return 0;
-range	src/game/area/area_170.cpp	331	addr_eq	==	0x900000	0x900000	data	game	if (ux == 0x218000 && uz == 0x900000 && B(::bof3::Img(ObjTrio_addr) + 0x8) == 3) {
+range	src/game/area/area_170.cpp	327	addr_eq	!=	0x900000	0x900000	data	game	if (uz != 0x900000 || B(::bof3::Img(Party_Members_addr) + 0x8) != 7) return 0;
+range	src/game/area/area_170.cpp	331	addr_eq	==	0x900000	0x900000	data	game	if (ux == 0x218000 && uz == 0x900000 && B(::bof3::Img(Party_Members_addr) + 0x8) == 3) {
 range	src/game/area/area_173.cpp	196	addr_eq	!=	0x460000	0x460000	code	game	if (z != 0x460000) return 0;
 range	src/game/area/area_173.cpp	199	addr_eq	!=	0x600000	0x600000	data	game	if (z != 0x600000) return 0;
 range	src/game/area/area_197.cpp	213	addr_eq	==	0x708000	0x708000	data	game	if ((uz == 0x708000 || uz == 0x738000) && static_cast<std::uint16_t>(xh - 3) < 3) a = true;
@@ -20064,8 +20064,8 @@ range	src/game/battle/battle_misc_fuzz.cpp	658	range_cmp	>=	BattleTask_Slots_add
 range	src/game/battle/battle_misc_fuzz.cpp	658	range_cmp	<	BattleTask_Slots_addr	0x93a000	data	fuzz	if (object + 0x40 > BattleTask_Slots_addr + kContextBytes && object >= BattleTask_Slots_addr && object < BattleTask_Slots_addr + kContextBytes)
 range	src/game/battle/battle_misc_fuzz.cpp	662	range_cmp	>=	BattleTask_Slots_addr	0x93a000	data	fuzz	t.hits += object >= BattleTask_Slots_addr && object < BattleTask_Slots_addr + kContextBytes;
 range	src/game/battle/battle_misc_fuzz.cpp	662	range_cmp	<	BattleTask_Slots_addr	0x93a000	data	fuzz	t.hits += object >= BattleTask_Slots_addr && object < BattleTask_Slots_addr + kContextBytes;
-range	src/game/battle/battle_obj_states_fuzz.cpp	67	range_cmp	>=	ObjTrio_addr	0x802d40	data	fuzz	if (at >= ObjTrio_addr && at < ObjTrio_addr + 3 * at::kMemberSize) return 0x10000u + (at - ObjTrio_addr);
-range	src/game/battle/battle_obj_states_fuzz.cpp	67	range_cmp	<	ObjTrio_addr	0x802d40	data	fuzz	if (at >= ObjTrio_addr && at < ObjTrio_addr + 3 * at::kMemberSize) return 0x10000u + (at - ObjTrio_addr);
+range	src/game/battle/battle_obj_states_fuzz.cpp	67	range_cmp	>=	Party_Members_addr	0x802d40	data	fuzz	if (at >= Party_Members_addr && at < Party_Members_addr + 3 * at::kMemberSize) return 0x10000u + (at - Party_Members_addr);
+range	src/game/battle/battle_obj_states_fuzz.cpp	67	range_cmp	<	Party_Members_addr	0x802d40	data	fuzz	if (at >= Party_Members_addr && at < Party_Members_addr + 3 * at::kMemberSize) return 0x10000u + (at - Party_Members_addr);
 range	src/game/battle/battle_obj_states_fuzz.cpp	224	addr_eq	case	0x4412B0	0x4412b0	code	fuzz	case 0x4412B0: return f(&StubPickPose);
 range	src/game/battle/battle_obj_states_fuzz.cpp	225	addr_eq	case	0x441180	0x441180	code	fuzz	case 0x441180: return f(&StubTick);
 range	src/game/battle/battle_obj_states_fuzz.cpp	226	addr_eq	case	0x4411B0	0x4411b0	code	fuzz	case 0x4411B0: return f(&StubTickOnce);
@@ -20151,8 +20151,8 @@ range	src/game/battle/battle_result_fuzz.cpp	308	addr_eq	case	0x590BB0	0x590bb0	
 range	src/game/battle/battle_result_fuzz.cpp	309	addr_eq	case	0x516B30	0x516b30	code	fuzz	case 0x516B30: return f(&StubTextDrawAt);
 range	src/game/battle/battle_result_fuzz.cpp	310	addr_eq	case	0x516F60	0x516f60	code	fuzz	case 0x516F60: return f(&StubTextDrawFont12);
 range	src/game/battle/battle_result_fuzz.cpp	311	addr_eq	case	0x443870	0x443870	code	fuzz	case 0x443870: return f(&StubDrawMediumBox);
-range	src/game/battle/battle_setup_fuzz.cpp	164	range_cmp	>=	ObjTrio_addr	0x802d40	data	fuzz	if (a >= ObjTrio_addr && a < ObjTrio_addr + 3 * at::kPartyStride) SetWord(object + at::kPStatus, Hash());
-range	src/game/battle/battle_setup_fuzz.cpp	164	range_cmp	<	ObjTrio_addr	0x802d40	data	fuzz	if (a >= ObjTrio_addr && a < ObjTrio_addr + 3 * at::kPartyStride) SetWord(object + at::kPStatus, Hash());
+range	src/game/battle/battle_setup_fuzz.cpp	164	range_cmp	>=	Party_Members_addr	0x802d40	data	fuzz	if (a >= Party_Members_addr && a < Party_Members_addr + 3 * at::kPartyStride) SetWord(object + at::kPStatus, Hash());
+range	src/game/battle/battle_setup_fuzz.cpp	164	range_cmp	<	Party_Members_addr	0x802d40	data	fuzz	if (a >= Party_Members_addr && a < Party_Members_addr + 3 * at::kPartyStride) SetWord(object + at::kPStatus, Hash());
 range	src/game/battle/battle_setup_fuzz.cpp	211	addr_eq	case	kActorAbsent	0x4456c0	code	fuzz	case kActorAbsent.v: return f(&StubAbsent);
 range	src/game/battle/battle_setup_fuzz.cpp	212	addr_eq	case	kActorCanAct	0x445980	code	fuzz	case kActorCanAct.v: return f(&StubCanAct);
 range	src/game/battle/battle_setup_fuzz.cpp	213	addr_eq	case	kSetPending	0x446fb0	code	fuzz	case kSetPending.v: return f(&StubSetPending);
@@ -21698,7 +21698,7 @@ range	src/game/scenario/field_modes_fuzz.cpp	158	addr_eq	case	kStartMusic	0x587a
 range	src/game/scenario/field_modes_fuzz.cpp	159	addr_eq	case	0x454810	0x454810	code	fuzz	case 0x454810: return f(&StubLoadDone);
 range	src/game/scenario/field_modes_fuzz.cpp	160	addr_eq	case	0x5A9949	0x5a9949	code	fuzz	case 0x5A9949: return f(&StubSleep);
 range	src/game/scenario/field_modes_fuzz.cpp	161	addr_eq	case	kTaskEnd	0x5a99ad	code	fuzz	case kTaskEnd.v: return f(&StubTaskEnd);
-range	src/game/scenario/field_modes_fuzz.cpp	162	addr_eq	case	0x57C810	0x57c810	code	fuzz	case 0x57C810: return f(&StubObjTrio);
+range	src/game/scenario/field_modes_fuzz.cpp	162	addr_eq	case	0x57C810	0x57c810	code	fuzz	case 0x57C810: return f(&StubPartyMembers);
 range	src/game/scenario/field_modes_fuzz.cpp	163	addr_eq	case	0x57C140	0x57c140	code	fuzz	case 0x57C140: return f(&StubFlagsTest);
 range	src/game/scenario/field_modes_fuzz.cpp	164	addr_eq	case	0x57C0F0	0x57c0f0	code	fuzz	case 0x57C0F0: return f(&StubFlagsSet);
 range	src/game/scenario/field_modes_fuzz.cpp	165	addr_eq	case	0x57C7C0	0x57c7c0	code	fuzz	case 0x57C7C0: return f(&StubScriptFlags);

@@ -81,11 +81,11 @@ constexpr ::bof3::image::Va kKind0BOffset{0x653AAC};     // two s8: kind 0xB's s
 constexpr ::bof3::image::Va kKind0BRise{0x653AB0};       // s8 by +9 >> 2: kind 0xB's rise per frame
 constexpr rdata::Const kKind0BStepX{0x5C41C8};      // 4.0f
 constexpr rdata::Const kKind0BStepY{0x5C41C0};      // 2.0f
-// Kind 2: ObjTrio record 0 (0x802D40): its +2 (0x802D42), +0x27 the palette,
+// Kind 2: Party_Members record 0 (0x802D40): its +2 (0x802D42), +0x27 the palette,
 // +0x25.., +0x2A, +0x49.. the sprite fields copied; the word 0x905E62 compared
 // with 0x38; the CLUT shadow 0x80F580 (64 bytes a palette), palette 0x7B
 // (0x811440) the record's own.
-// kLeader: now ObjTrio (symbols.toml).
+// kLeader: now Party_Members (symbols.toml).
 constexpr ::bof3::image::Va kKind02Word{0x905E62};
 // kClutShadow: now Gfx_ClutStrip (symbols.toml).
 constexpr ::bof3::image::Va kClut7B{0x811440};

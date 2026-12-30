@@ -129,8 +129,8 @@ extern "C" void __cdecl Area98_InitCells(void) {
 // Field_ChangeArea(0x62, 0x380000, 0x2C0000, 1); the tail disarmed.
 extern "C" void __cdecl Area98_TailChangeArea62(void) {
     if (B(::bof3::Img(AreaW0c_TailState_addr)) != 0 || Field_Request == 2) return;
-    const std::int32_t x = Long(Mem(::bof3::Img(ObjTrio_addr) + 0x34));
-    const std::int32_t z = Long(Mem(::bof3::Img(ObjTrio_addr) + 0x38));
+    const std::int32_t x = Long(Mem(::bof3::Img(Party_Members_addr) + 0x34));
+    const std::int32_t z = Long(Mem(::bof3::Img(Party_Members_addr) + 0x38));
     const unsigned short area = Game_AreaNumber;
     SetLong(Mem(::bof3::Img(ReturnPoint_X_addr)), x);
     SetLong(Mem(::bof3::Img(ReturnPoint_X_addr) + 4), z);

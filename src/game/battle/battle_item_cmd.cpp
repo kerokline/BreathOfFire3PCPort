@@ -176,7 +176,7 @@ unsigned char* Ptr(U cell) { return move_script::At(static_cast<U>(move_script::
 // The party's records by a byte (0..2 in play), the enemies' objects by an
 // actor byte (3..10: object actor - 3), as every original indexes them - the
 // byte alone, the product wrapping as 32-bit arithmetic does.
-unsigned char* PartyBattleE4(unsigned member) { return move_script::At(::bof3::Img(ObjTrio_addr) + (member & 0xFF) * battle_e4::at::kPartyStride); }
+unsigned char* PartyBattleE4(unsigned member) { return move_script::At(::bof3::Img(Party_Members_addr) + (member & 0xFF) * battle_e4::at::kPartyStride); }
 
 unsigned char* CharRecord(unsigned index) { return move_script::At(::bof3::Img(CharacterRecords_addr) + (index & 0xFF) * battle_e4::at::kCharStride); }
 
@@ -1187,7 +1187,7 @@ extern "C" void __cdecl BattleItemCmd_List(void) {
     hand_window->in_use = 1;
     hand_window->x = static_cast<unsigned>(battle_menu_states::Long(list + 4)) + 7;
     const unsigned top_row = list[0xB];
-    auto* const member_rec = rv::As<records::PartyMember>(battle_menu_states::At(::bof3::Img(ObjTrio_addr) + actor * battle_menu_states::at::kMemberSize));
+    auto* const member_rec = rv::As<records::PartyMember>(battle_menu_states::At(::bof3::Img(Party_Members_addr) + actor * battle_menu_states::at::kMemberSize));
     member_rec->flags_130 = static_cast<std::int32_t>(member_rec->flags_130) & 0xBFFF;
     const unsigned cursor_row = list[0xC];
     const unsigned pressed = Input_Pressed & Sigma(0xF00C);

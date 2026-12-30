@@ -151,7 +151,7 @@ call).
   "ref" word (+0x14 is the price); its own evidence already notes that it
   does not read the price. The name looks misfiled: "the item's help
   message" fits both readers (the shop shows one too).
-- **`0x939EC4`** points at an ObjTrio member here (`+0x125`, `+0x130` are
+- **`0x939EC4`** points at an Party_Members member here (`+0x125`, `+0x130` are
   written, `+5` read), where `battle_misc_callees.h` calls it "the acting
   actor's context" (the 0x84-byte records at `0x93A000`). A member record
   fits this group's reads; the context reading was not checked.
@@ -193,7 +193,7 @@ the run (both sides dispatch through the same memory), then put back.
   (`0x904154..0x90465F`);
 - window records 2..21 (`0x8031A0..0x80347F`);
 - the message queue and its indices (`0x93C2A0..0x93C33F`);
-- ObjTrio; the pointers `0x939FA0` and `0x939EC4`; the latch word; the
+- Party_Members; the pointers `0x939FA0` and `0x939EC4`; the latch word; the
   pressed word; the confirm and cancel words;
 - two command records of the fuzz's own, which `0x939FA0` points at.
 

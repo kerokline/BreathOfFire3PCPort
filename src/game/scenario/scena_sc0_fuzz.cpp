@@ -177,7 +177,7 @@ void Seed(unsigned k) {
     if (sh::Half()) SetL(MapView_FocusZ_addr, SH_PICK(0x4400, 0x5000));
     if (sh::Half()) Frame_Counter = Frame_Counter & ~0x1Fu;
     if (sh::Half()) B(Input_Pressed_addr + 1) = static_cast<unsigned char>(sh::Half() ? 0 : SH_PICK(0x10, 0x20, 0x40, 0x80));
-    if (sh::Half()) B(ObjTrio_addr + 1) = 2;
+    if (sh::Half()) B(Party_Members_addr + 1) = 2;
     // area 1's effect, and the counter it reads again after taking the slot
     if (k == kEnterK && sh::Half()) {
         SetW(Game_AreaNumber_addr, 1);
@@ -235,7 +235,7 @@ void Disturb(std::uint32_t h) {
     case 0: B(kByte4A) = b; break;
     case 1: B(kByte4B) = b; break;
     case 2: B(kCount2) = b; break;
-    default: B(ObjTrio_addr + 1) = b; break;
+    default: B(Party_Members_addr + 1) = b; break;
     }
 }
 

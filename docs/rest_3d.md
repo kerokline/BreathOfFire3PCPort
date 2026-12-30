@@ -52,7 +52,7 @@ handles them.
 
 The result record is `*0x904B60` (+4 the HP delta, +6 the AP delta, +8 a
 mark, +0x14.. eight s8 stat steps); the actor `0x904B34` and the target
-`0x904B54` are bytes, 0..2 a party member (ObjTrio `0x802D40`, stride
+`0x904B54` are bytes, 0..2 a party member (Party_Members `0x802D40`, stride
 0x14C), above an enemy object at `0x93B960 + (actor - 3) * 0x128`, both
 unbounded. A member's flag words are `+0x130` / `+0x134`, an enemy's
 `+0x110` / `+0x114`; HP `+0x98` / `+0xA4`; the status word `+0x90` /

@@ -313,7 +313,7 @@ const sh::DataTable kTables[] = {
 #undef R_TABLE
 
 // Beyond field mode's standard regions (which hold Sprite_Current and the
-// sprite records, ObjTrio, Field_State, Effect_Objects, the cells 0x903850..
+// sprite records, Party_Members, Field_State, Effect_Objects, the cells 0x903850..
 // 0x90385F, Field_InputFlags, Field_ScriptFlags, Field_Request and the wait
 // word): Field_DirectionSteps and the cell-ahead offsets (.data image tables,
 // seeded so that each row's boundaries are met), Text_Records' first 16 bytes

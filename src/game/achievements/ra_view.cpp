@@ -96,7 +96,7 @@ constexpr image::Va kEnemyPc{Battle_Enemies_addr};   // 0x93B960
 // +0x74..+0x78 and +0x118 on are 0xC later on the PC, +0x79..+0x113 0x10
 // later; +0x114..+0x117 is the character record's tail, with no PC home.
 constexpr std::uint32_t kPartyPsx = 0x145E90, kPartyStride = 0x140, kPartyPcStride = 0x14C, kPartyCount = 3;
-constexpr image::Va kPartyPc{ObjTrio_addr};   // 0x802D40
+constexpr image::Va kPartyPc{Party_Members_addr};   // 0x802D40
 
 enum class Kind { Absent, Place, Value };
 

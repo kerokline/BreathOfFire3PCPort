@@ -96,9 +96,9 @@ bool Within(U a, std::int32_t first, U b, std::int32_t second) {
     return Abs(b - 0x10000u) <= second;
 }
 
-U LeaderX() { return static_cast<std::uint32_t>(ObjTrio[0].x); }
+U LeaderX() { return static_cast<std::uint32_t>(Party_Members[0].x); }
 
-U LeaderZ() { return static_cast<std::uint32_t>(ObjTrio[0].z); }
+U LeaderZ() { return static_cast<std::uint32_t>(Party_Members[0].z); }
 
 // The leader at the record's cell: across the x axis first (the centre), then
 // z - or, z_first, z first, then x.
@@ -320,7 +320,7 @@ extern "C" void __cdecl EffectKind18Sub54_Pulse(void) {
 // Frame_Counter read before each Math_Sin; then 35 columns from the leader's
 // cell column - 0x14: every cell inside the map (AreaMap_Header's width and
 // height bytes, signed tests) has its AreaMap_Corners bytes 0 and 1 raised by
-// a, 2 and 3 by b (byte adds). Then the leader's height word ObjTrio +0x3E from
+// a, 2 and 3 by b (byte adds). Then the leader's height word Party_Members +0x3E from
 // AreaMap_Elevation at its point, and MapView_Redraw = 2. Sprite_Current is
 // not read.
 extern "C" void __cdecl EffectKind18Sub3D_Ripple(void) {
@@ -347,8 +347,8 @@ extern "C" void __cdecl EffectKind18Sub3D_Ripple(void) {
             c[3] = static_cast<unsigned char>(c[3] + b);
         }
     }
-    const std::int32_t h = SH_CALL(AreaMap_Elevation)(ObjTrio[0].x, ObjTrio[0].z);
-    ObjTrio[0].height_whole = static_cast<U>(h);
+    const std::int32_t h = SH_CALL(AreaMap_Elevation)(Party_Members[0].x, Party_Members[0].z);
+    Party_Members[0].height_whole = static_cast<U>(h);
     MapView_Redraw = 2;
 }
 

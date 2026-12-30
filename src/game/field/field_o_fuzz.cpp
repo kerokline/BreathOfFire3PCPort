@@ -11,7 +11,7 @@
 //   the eight menu panels          kCall, their words; a panel / set / summary a scratch pointer
 //   MoveCmd_OpF9                   kCall (a, b), eax
 //   MoveCmd_Op88 / Op87            kSprite: through 0x663AFC by Sprite_Current +4 (a DataTable)
-//   their four states, MoveCmd_OpDB, ObjTrio_ClearBit40   kSprite / kState, no arguments
+//   their four states, MoveCmd_OpDB, Party_Members_ClearBit40   kSprite / kState, no arguments
 //   EventScript_SkipIf             kCall, the script cursor's op, eax (a pointer)
 //   EventOp_3x .. _Ax              kScript
 //   the thirteen conditions        kCursor, al
@@ -127,7 +127,7 @@ const sh::Clone kClones[] = {
     {"EventCond_Counter1", 0x57C400, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, FO_FN(EventCond_Counter1), 0xFF, false, kK},
     {"EventCond_Counter2", 0x57C420, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, FO_FN(EventCond_Counter2), 0xFF, false, kK},
     {"EventCond_Counter3", 0x57C440, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, FO_FN(EventCond_Counter3), 0xFF, false, kK},
-    {"ObjTrio_ClearBit40", 0x57C7E0, 0x2D, nullptr, 0, nullptr, 0, nullptr, 0, FO_FN(ObjTrio_ClearBit40), 0, false, kSt},
+    {"Party_Members_ClearBit40", 0x57C7E0, 0x2D, nullptr, 0, nullptr, 0, nullptr, 0, FO_FN(Party_Members_ClearBit40), 0, false, kSt},
     {"MoveCmd_OpE9", 0x57C8E0, 0x39, nullptr, 0, nullptr, 0, nullptr, 0, FO_FN(MoveCmd_OpE9), 0xFF, false, kC, kE9Args},
     {"MoveCmd_OpE9Start", 0x57C920, 0x160, FO_C(57C920), nullptr, 0, nullptr, 0, FO_FN(MoveCmd_OpE9Start), 0xFF, false, kC, kE9Args},
     {"MoveCmd_OpE9Arc", 0x57CA80, 0x126, FO_C(57CA80), nullptr, 0, nullptr, 0, FO_FN(MoveCmd_OpE9Arc), 0xFF, false, kC, kE9Args},
@@ -286,7 +286,7 @@ const sh::Callee kCallees[] = {
 // op 88's bytes 2 and 3 reach op 87's pair).
 const sh::DataTable kTables[] = {{MoveCmd_Op88States_addr, 4}};
 
-// Beyond field mode's standard regions (which hold ObjTrio, Sprite_Objects and
+// Beyond field mode's standard regions (which hold Party_Members, Sprite_Objects and
 // Extra, Cond_Flags with the party list, the save block to 0x904160, the
 // menu block, the style byte and the records' first 0x24 bytes, the text
 // scratch, the packet cursor, Game_AreaNumber, the counters, SharedScratch,
@@ -433,7 +433,7 @@ void Seed(unsigned run_k) {
     case kCArea: if (sh::Half()) SetWord(Mem(0x904EFC), op[0]); break;
     case kCRun: if (sh::Half()) Mem(0x8034E4)[0] = op[0]; break;
     case kCStatus: if (sh::Half()) op[0] = 1; break;
-    case kCLeader: if (sh::Half()) ObjTrio[0].char_id = op[0]; break;
+    case kCLeader: if (sh::Half()) Party_Members[0].char_id = op[0]; break;
     case kCChapter: if (sh::Half()) op[0] = static_cast<unsigned char>(Mem(0x8034E0)[0] + sh::Next() % 3 - 1); break;
     case kCRecord: op[0] = static_cast<unsigned char>(sh::Often() ? sh::Next() % 8 : sh::Next()); break;
     case kCCount0: if (sh::Half()) op[0] = Mem(0x903848)[0]; break;

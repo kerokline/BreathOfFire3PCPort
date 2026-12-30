@@ -35,10 +35,10 @@ constexpr ::bof3::image::Va kTimerWord{0x8034E6};     // u16: the chapter timer 
 constexpr ::bof3::image::Va kKind15Wait{0x67625C};    // u8: kind 0x15's frame count (nothing else in the image reads it)
 constexpr ::bof3::image::Va kKind15Delays8{0x6547AC}; // 8 bytes: a wait by Rand() & 7
 constexpr ::bof3::image::Va kKind15Delays4{0x6547B8}; // 4 bytes: a wait by Rand() & 3
-// kMember1: now ObjTrio (symbols.toml). ObjTrio record 1 (ObjTrio + 0x14C), the second member's
-// kMember1Flags: now ObjTrio (symbols.toml). its +0x124 (bit 6 held)
-// kMember1Pose: now ObjTrio[1].script_pos (symbols.toml). its +0x58 (u16, the animation)
-// kMember1PoseDone: now ObjTrio (symbols.toml). its +0x4A (1 when the animation has run)
+// kMember1: now Party_Members (symbols.toml). Party_Members record 1 (Party_Members + 0x14C), the second member's
+// kMember1Flags: now Party_Members (symbols.toml). its +0x124 (bit 6 held)
+// kMember1Pose: now Party_Members[1].script_pos (symbols.toml). its +0x58 (u16, the animation)
+// kMember1PoseDone: now Party_Members (symbols.toml). its +0x4A (1 when the animation has run)
 constexpr std::uint32_t kObjectStride = 0xA4;      // Sprite_Objects' records
 constexpr unsigned kObjectCount = 30;
 constexpr ::bof3::image::Va kKind55TimeFormat{0x654830}; // the seconds-and-hundredths format (field_o_callees.h kFmtTime)

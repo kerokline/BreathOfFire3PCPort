@@ -33,9 +33,9 @@ constexpr std::uint32_t kTaskSize = 0x84;
 constexpr unsigned kTaskCount = 0x30;
 // kTaskCurrent: now BattleFlow_TaskCurrent (symbols.toml). unsigned char*: the slot being run
 constexpr ::bof3::image::Va kTaskOwner{0x93B940};    // the running slot's +0x80, copied there by BattleTask_RunAll
-// The party's working records (ObjTrio, 0x14C each) and the eight enemy
+// The party's working records (Party_Members, 0x14C each) and the eight enemy
 // objects (0x128 each): an actor 0..2 is a member, 3.. an enemy.
-// kMembers: now ObjTrio (symbols.toml).
+// kMembers: now Party_Members (symbols.toml).
 constexpr std::uint32_t kMemberSize = 0x14C;
 // kEnemies: now Battle_Enemies (symbols.toml).
 constexpr std::uint32_t kEnemySize = 0x128;

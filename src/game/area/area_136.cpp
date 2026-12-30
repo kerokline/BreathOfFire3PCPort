@@ -126,19 +126,19 @@ extern "C" void __cdecl Area136_CellsRow51(void) { CellsRow59(0x51); }
 // original 0x41F130 (area 136 +0x34[6] = +0x3C[2]; PSX 0x801F2E50): party
 // record 1, effect kind 2 by Area136_EffectByCharA[slot 1's character].
 extern "C" void __cdecl Area136_SpawnMember1Kind2(void) {
-    SpawnByCharacter(::bof3::Img(ObjTrio_addr) + at::kPartyStride, ::bof3::Img(Cond_Flags_addr) + 0xd3, ::bof3::Img(Area136_EffectByCharA_addr), 2);
+    SpawnByCharacter(::bof3::Img(Party_Members_addr) + at::kPartyStride, ::bof3::Img(Cond_Flags_addr) + 0xd3, ::bof3::Img(Area136_EffectByCharA_addr), 2);
 }
 
 // original 0x41F180 (area 136 +0x34[7] = +0x3C[3]; PSX 0x801F2ED0): party
 // record 2, effect kind 2 by Area136_EffectByCharA[slot 2's character].
 extern "C" void __cdecl Area136_SpawnMember2Kind2(void) {
-    SpawnByCharacter(::bof3::Img(ObjTrio_addr) + 2 * at::kPartyStride, ::bof3::Img(Cond_Flags_addr) + 0xd4, ::bof3::Img(Area136_EffectByCharA_addr), 2);
+    SpawnByCharacter(::bof3::Img(Party_Members_addr) + 2 * at::kPartyStride, ::bof3::Img(Cond_Flags_addr) + 0xd4, ::bof3::Img(Area136_EffectByCharA_addr), 2);
 }
 
 // original 0x41F1D0 (area 136 +0x34[8] = +0x3C[4]; PSX 0x801F2F50): party
 // record 1, effect kind 1 by Area136_EffectByCharB[slot 1's character].
 extern "C" void __cdecl Area136_SpawnMember1Kind1(void) {
-    SpawnByCharacter(::bof3::Img(ObjTrio_addr) + at::kPartyStride, ::bof3::Img(Cond_Flags_addr) + 0xd3, ::bof3::Img(Area136_EffectByCharB_addr), 1);
+    SpawnByCharacter(::bof3::Img(Party_Members_addr) + at::kPartyStride, ::bof3::Img(Cond_Flags_addr) + 0xd3, ::bof3::Img(Area136_EffectByCharB_addr), 1);
 }
 
 // original 0x41F220 (area 136 +0x34[9] = +0x3C[5]; PSX 0x801F2FD0): cells
@@ -155,14 +155,14 @@ extern "C" void __cdecl Area136_Counter0ByTile(void) {
 // original 0x41F280 (area 136 +0x34[11] = +0x3C[7]; PSX 0x801F3048): party
 // record 1, effect kind 3 by Area136_EffectByCharB[slot 1's character].
 extern "C" void __cdecl Area136_SpawnMember1Kind3(void) {
-    SpawnByCharacter(::bof3::Img(ObjTrio_addr) + at::kPartyStride, ::bof3::Img(Cond_Flags_addr) + 0xd3, ::bof3::Img(Area136_EffectByCharB_addr), 3);
+    SpawnByCharacter(::bof3::Img(Party_Members_addr) + at::kPartyStride, ::bof3::Img(Cond_Flags_addr) + 0xd3, ::bof3::Img(Area136_EffectByCharB_addr), 3);
 }
 
 // original 0x41F2D0 (area 136 +0x34[12] = +0x3C[8]; PSX 0x801F30C8): the
 // leader's record, effect kind 1 by Area136_EffectByCharB[slot 1's character]
 // (slot 1's, not slot 0's: as read).
 extern "C" void __cdecl Area136_SpawnLeaderKind1(void) {
-    SpawnByCharacter(::bof3::Img(ObjTrio_addr), ::bof3::Img(Cond_Flags_addr) + 0xd3, ::bof3::Img(Area136_EffectByCharB_addr), 1);
+    SpawnByCharacter(::bof3::Img(Party_Members_addr), ::bof3::Img(Cond_Flags_addr) + 0xd3, ::bof3::Img(Area136_EffectByCharB_addr), 1);
 }
 
 // original 0x41F320 (area 136 +0x34[14] = +0x3C[10], PSX 0x801F3170; area 119

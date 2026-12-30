@@ -208,7 +208,7 @@ std::uint32_t Entry(std::uint32_t table, int index, unsigned count, const char* 
 
 // Scena09_EnterArea's body; every return leads to its state store.
 void EnterAreaBody() {
-    auto* const member0 = ObjTrio;
+    auto* const member0 = Party_Members;
     // area 0x25: flag 0x2E without 0x2F - run 0xF step 0xA, the call-table
     // entries by the selector
     if (Area() == 0x25 && Flag(0x2E) && !Flag(0x2F)) {
@@ -344,7 +344,7 @@ void EnterAreaBody() {
         }
     }
     // area 0x76: nothing more unless Cond_ByteFD is 4; effects 0x96 / 0x95 by
-    // flag 0x13 and ObjTrio +0x3C (read afresh at each test)
+    // flag 0x13 and Party_Members +0x3C (read afresh at each test)
     if (Area() == 0x76) {
         if (FD() != 4) return;
         if (!Flag(0x13)) {
@@ -395,7 +395,7 @@ void SetCounterScenaSc9b(unsigned k, unsigned char v) { B(::bof3::Img(scena_sc9b
 // Field_ScriptFlags as the originals touch it: its low byte or'd, the word and'd.
 void ScriptOrByteScenaSc9b(unsigned char v) { B(::bof3::Img(scena_sc9b::at::kScriptFlags)) = static_cast<unsigned char>(B(::bof3::Img(scena_sc9b::at::kScriptFlags)) | v); }
 
-unsigned char LeaderKind() { return ObjTrio[0].char_id; }
+unsigned char LeaderKind() { return Party_Members[0].char_id; }
 
 // The four counters 0x903848..B zeroed, in that order; counters 1..3 alone.
 void ClearCountersScenaSc9b() {
@@ -505,7 +505,7 @@ unsigned char StepHook9(std::int32_t x, std::int32_t z) {
         return 1;
     }
     if (!Near(zc, 0x3C, 5) || !Near(xc, 0x22, 4)) return 0;
-    const unsigned char b = ObjTrio[0].direction;
+    const unsigned char b = Party_Members[0].direction;
     scena_sc9b::at::kEffectSlot.b_00 = b;
     if (b == 6 || b == 5 || b == 4) return 0;
     if (LeaderKind() == 2) {
@@ -759,7 +759,7 @@ SC9A_EXPORT void __cdecl Scena09_Run3(void) {
 
 // original 0x5547F0: run 4.
 SC9A_EXPORT void __cdecl Scena09_Run4(void) {
-    auto* const member0 = ObjTrio;
+    auto* const member0 = Party_Members;
     switch (Step()) {
     case 0:
         SetStep(1);
@@ -776,7 +776,7 @@ SC9A_EXPORT void __cdecl Scena09_Run4(void) {
         break;
     case 5:
     case 6: {
-        // ObjTrio +0x3C at least 0x8000000: set one of flags 0x27 / 0x26 and
+        // Party_Members +0x3C at least 0x8000000: set one of flags 0x27 / 0x26 and
         // go on only when the other is set too
         const bool five = Step() == 5;
         if (member0->height < 0x8000000) {
@@ -1148,7 +1148,7 @@ SC9A_EXPORT void __cdecl Scena09_Run6(void) {
 SC9A_EXPORT void __cdecl Scena09_Run7(void) {
     switch (Step()) {
     case 0:
-        if (rv::Bytes(&ObjTrio[2])[0x137] == 2) break;
+        if (rv::Bytes(&Party_Members[2])[0x137] == 2) break;
         DropIn(0);
         SetStep(1);
         break;
@@ -1176,7 +1176,7 @@ SC9A_EXPORT void __cdecl Scena09_Run7(void) {
 
 // original 0x5556D0: run 8.
 SC9A_EXPORT void __cdecl Scena09_Run8(void) {
-    auto* const member0 = ObjTrio;
+    auto* const member0 = Party_Members;
     switch (Step()) {
     case 0: Say(0x23); SetStep(0xA); break;
     case 1: Say(0x24); SetStep(0xA); break;
@@ -1231,7 +1231,7 @@ SC9A_EXPORT void __cdecl Scena09_Run8(void) {
         // each of the three members listed as 7: an effect of kind 6 at the
         // member's +0x2E / +0x30 words, its slot to the member's +0xB
         if (Counter(0) != 3) break;
-        unsigned char* member = rv::Bytes(ObjTrio);
+        unsigned char* member = rv::Bytes(Party_Members);
         for (unsigned i = 0; i < 3; ++i, member += 0x14C) {
             if (B(::bof3::Img(scena_sc9a::at::kPartyList) + i) != 7) continue;
             Sprite_Current = member;
@@ -1303,7 +1303,7 @@ SC9A_EXPORT void __cdecl Scena09_Run8(void) {
 SC9A_EXPORT void __cdecl Scena09_Run9(void) {
     switch (Step()) {
     case 0:
-        if (rv::Bytes(&ObjTrio[2])[0x137] == 3) break;
+        if (rv::Bytes(&Party_Members[2])[0x137] == 3) break;
         ScriptOrByte(8);
         DropIn(5);
         Kind2(1);
@@ -1505,7 +1505,7 @@ SC9A_EXPORT void __cdecl Scena09_Run15(void) {
         SetAndEnd(0x36);
         break;
     case 0x46:
-        if (rv::Bytes(&ObjTrio[1])[0x137] == 3) break;
+        if (rv::Bytes(&Party_Members[1])[0x137] == 3) break;
         Msg(0x87);
         SetRequest(2);
         SetStep(0x47);
@@ -1606,7 +1606,7 @@ SC9A_EXPORT void __cdecl Scena09_Run15(void) {
         EndRun();
         break;
     case 0x6E:
-        if (rv::Bytes(&ObjTrio[1])[0x137] == 3) break;
+        if (rv::Bytes(&Party_Members[1])[0x137] == 3) break;
         Say(0x9C);
         SetStep(0x6F);
         break;
@@ -1634,7 +1634,7 @@ SC9A_EXPORT void __cdecl Scena09_Run15(void) {
         SetRun(0);
         break;
     case 0x78:
-        if (rv::Bytes(&ObjTrio[1])[0x137] == 3) break;
+        if (rv::Bytes(&Party_Members[1])[0x137] == 3) break;
         SetCounter(2, 0);
         SetStep(0x79);
         DropIn(2);
@@ -1777,7 +1777,7 @@ SC9A_EXPORT void __cdecl Scena09_Run10(void) {
 
 // original 0x556C40: run 11.
 SC9A_EXPORT void __cdecl Scena09_Run11(void) {
-    auto* const member0 = ObjTrio;
+    auto* const member0 = Party_Members;
     switch (Step()) {
     case 0:
         DropIn(2);

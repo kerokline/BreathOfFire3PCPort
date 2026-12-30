@@ -107,7 +107,7 @@ descriptor numbers in `0x667590`.
 `WorldMap_Records`[i] +0. On the owner's route that is `WorldMap33_PlateRun`.
 
 1. **`WorldMap33_PlateRun`** computes the cell ahead of the leader. That is
-   the high words of `(ObjTrio +9) * (+0xC) + (+0x34)` and of the same with
+   the high words of `(Party_Members +9) * (+0xC) + (+0x34)` and of the same with
    `+0x10` / `+0x38`: the position plus a step count times a direction.
 2. It stores that cell in the object's `+0xC` / `+0x10`, then sets the kind
    `+0xB`:

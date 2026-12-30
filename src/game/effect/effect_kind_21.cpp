@@ -393,10 +393,10 @@ extern "C" void __cdecl EffectKind25_Run(void) { Dispatch("EffectKind25_Run", Ad
 // _ftol to the words +0x2E and +0x30 (Sprite_Current read for each store); +9 =
 // 0, +1 up.
 extern "C" void __cdecl EffectKind25_Start(void) {
-    const U x = static_cast<std::uint32_t>(ObjTrio[0].x);
-    const U z = static_cast<std::uint32_t>(ObjTrio[0].z);
+    const U x = static_cast<std::uint32_t>(Party_Members[0].x);
+    const U z = static_cast<std::uint32_t>(Party_Members[0].z);
     Prim_VertexScratch[0].x = static_cast<short>(Sar(x, 9) - 0x4000u);
-    const std::int32_t height = static_cast<std::int16_t>(ObjTrio[0].height_whole);
+    const std::int32_t height = static_cast<std::int16_t>(Party_Members[0].height_whole);
     Prim_VertexScratch[0].z = static_cast<short>(-(height / 2));
     Prim_VertexScratch[0].y = static_cast<short>(Sar(z, 9) - 0x4000u);
     std::int32_t depth = 0;
@@ -451,7 +451,7 @@ extern "C" void __cdecl EffectKind25_Shrink(void) {
 // signed) - dx = cos(+4) sin(+2) sar 8, dz = sin(+4) sin(+2) sar 8, the height
 // step cos(+2) << 4; EffectGte_LoadMapCamera; four LINE_G2s, semi-transparent,
 // the direction turned a quarter each time ((dx, dz) := (-dz, dx)): from the
-// leader's point (ObjTrio +0x34 / +0x38 / +0x3C) out by a = (+6 * +0) sar 8
+// leader's point (Party_Members +0x34 / +0x38 / +0x3C) out by a = (+6 * +0) sar 8
 // (its low word, signed) to b = (+8 * +0) sar 8 - x + a dx sar 8, z + a dz sar
 // 8, y + a times the height step - each end projected; its colour the scale
 // word (+6 or +8) times the bytes +0xA, +0xB, +0xC, sar 8; committed to slot 1
@@ -472,17 +472,17 @@ extern "C" void __cdecl EffectKind24_DrawRay(const unsigned char* ray) {
         SH_CALL(Gpu_SetSemiTrans)(p, 1);
         alignas(4) unsigned char pt[12];
         U a = static_cast<U>(static_cast<std::int16_t>(Sar(Mul(static_cast<U>(SW(ray + 6)), static_cast<U>(SW(ray))), 8)));
-        SetUL(pt, Sar(Mul(a, dx), 8) + static_cast<std::uint32_t>(ObjTrio[0].x));
-        SetUL(pt + 4, Sar(Mul(a, dz), 8) + static_cast<std::uint32_t>(ObjTrio[0].z));
-        SetUL(pt + 8, Mul(a, lift) + static_cast<std::uint32_t>(ObjTrio[0].height));
+        SetUL(pt, Sar(Mul(a, dx), 8) + static_cast<std::uint32_t>(Party_Members[0].x));
+        SetUL(pt + 4, Sar(Mul(a, dz), 8) + static_cast<std::uint32_t>(Party_Members[0].z));
+        SetUL(pt + 8, Mul(a, lift) + static_cast<std::uint32_t>(Party_Members[0].height));
         SH_CALL(EffectGte_ProjectPoint)(Point(pt), Out(p + 8));
         p[4] = static_cast<unsigned char>((Word(ray + 6) * ray[0xA]) >> 8);
         p[5] = static_cast<unsigned char>((Word(ray + 6) * ray[0xB]) >> 8);
         p[6] = static_cast<unsigned char>((Word(ray + 6) * ray[0xC]) >> 8);
         a = static_cast<U>(static_cast<std::int16_t>(Sar(Mul(static_cast<U>(SW(ray + 8)), static_cast<U>(SW(ray))), 8)));
-        SetUL(pt, Sar(Mul(a, dx), 8) + static_cast<std::uint32_t>(ObjTrio[0].x));
-        SetUL(pt + 4, Sar(Mul(a, dz), 8) + static_cast<std::uint32_t>(ObjTrio[0].z));
-        SetUL(pt + 8, Mul(a, lift) + static_cast<std::uint32_t>(ObjTrio[0].height));
+        SetUL(pt, Sar(Mul(a, dx), 8) + static_cast<std::uint32_t>(Party_Members[0].x));
+        SetUL(pt + 4, Sar(Mul(a, dz), 8) + static_cast<std::uint32_t>(Party_Members[0].z));
+        SetUL(pt + 8, Mul(a, lift) + static_cast<std::uint32_t>(Party_Members[0].height));
         SH_CALL(EffectGte_ProjectPoint)(Point(pt), Out(p + 0x18));
         p[0x14] = static_cast<unsigned char>((Word(ray + 8) * ray[0xA]) >> 8);
         p[0x15] = static_cast<unsigned char>((Word(ray + 8) * ray[0xB]) >> 8);

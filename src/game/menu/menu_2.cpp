@@ -554,7 +554,7 @@ extern "C" unsigned char __cdecl Item_CanUse(unsigned mode, unsigned member, uns
         if (category & 0xFF) return 0;
         if (!(At(::bof3::Img(menu_windows::at::kItemFlags.v) + it * 22u)[0] & 1)) return 0;
         if (it != 0x57) return 1;
-        return menu_windows::g.area_byte(ObjTrio[0].x_whole, ObjTrio[0].z_whole) == 0xAE ? 1 : 0;
+        return menu_windows::g.area_byte(Party_Members[0].x_whole, Party_Members[0].z_whole) == 0xAE ? 1 : 0;
     case 2: return (menu_windows::g.item_flags(category, item) & 2) ? 1 : 0;
     case 3: return (menu_windows::g.item_flags(category, item) & 8) ? 0 : 1;
     case 4: {

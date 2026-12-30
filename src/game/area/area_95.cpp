@@ -83,7 +83,7 @@ extern "C" void __cdecl Area95_WaitEffectAtCell(void) {
         ScriptStep(-2);
         return;
     }
-    if (B(::bof3::Img(ObjTrio_addr) + 0x137) != 0) {
+    if (B(::bof3::Img(Party_Members_addr) + 0x137) != 0) {
         ScriptStep(-2);
         AH_CALL(ScriptFlags_Set40)();
         return;

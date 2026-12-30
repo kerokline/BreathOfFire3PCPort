@@ -71,7 +71,7 @@ depth written where the PC leaves it - except the two in section 5.
 ## 2. The addresses
 
 Named and used by name: `Sprite_Current`, `Field_State`,
-`Field_MemberCount`, `ObjTrio`, `Effect_Objects`, `Draw_OtSlot`,
+`Field_MemberCount`, `Party_Members`, `Effect_Objects`, `Draw_OtSlot`,
 `Gfx_ClutStripDirty`, `Field_Kind2X` / `Z`, `Camera_Angles`,
 `Camera_ShiftX` / `ShiftY` / `Distance`, `AreaMap_Header`. The rest are
 constants in `inventory_ops_callees.h` (so no other group can bind one):
@@ -170,7 +170,7 @@ member's script until all have finished. What the numbers mean on screen
   negative step becomes `0x80` and more; the callers step by 8 and 4.
 - **"All five noticed" needs the two slots past the party to roll 50 or
   less** (`Encounter_RollInitiative` walks five over a three-member
-  `ObjTrio`, as on the PSX): a party that notices everything still gets
+  `Party_Members`, as on the PSX): a party that notices everything still gets
   `0x904AE4 = 1` only a quarter of the time. Whether that is intended is the
   owner's call; kept.
 - Two functions (`0x532A70`, `0x532B60`) search the first party list for the
@@ -191,7 +191,7 @@ member's script until all have finished. What the numbers mean on screen
 a recorder (`bof3::CloneCall` with the expected callee). 2,000 rounds per
 function: random bytes over every region any of them touches (the placement
 state and scratch sprite, 256 members' spots and enemy slots, the centre,
-the party lists, the intro's bytes, five `ObjTrio` slots, 20 effect
+the party lists, the intro's bytes, five `Party_Members` slots, 20 effect
 objects, nine actor records, the shade CLUTs, the pointers and counts, the
 camera words, 16 enemy kinds, `AreaMap_Header`), the cell map filled for the
 nibble's rounds; then each function's boundaries seeded: member and facing

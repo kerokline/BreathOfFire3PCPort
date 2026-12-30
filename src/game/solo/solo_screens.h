@@ -7,7 +7,7 @@
 // Both screens hold their members as a count and a slot's character record.
 // The merchant takes them from the first party list (Party_Count(0), and
 // Character_IndexById[0x904062[slot]]); the masters from the walkers
-// (Field_MemberCount, and ObjTrio[slot] +0x148). Each of those reads asks
+// (Field_MemberCount, and Party_Members[slot] +0x148). Each of those reads asks
 // here first. While the champion fights alone (solo::Solo_ChampionFights():
 // the mode active, and the champion joined or SoloChampionIfPresent off) the
 // count is 1 and slot 0 is the champion's record, joined or not, a walker or

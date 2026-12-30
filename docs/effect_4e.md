@@ -138,7 +138,7 @@ crossed corners takes the sum (`Sprite_Current` read afresh for each):
 
 | State | Function | What |
 |--:|---|---|
-| 0 | `EffectKindA0_Start` `0x48FC40` | the glow's point `+0x64..+0x6C` = the leader's (`ObjTrio +0x34..`), 0x800000 higher; size `+0x2E` = 0; `+9` = 8; `Sound_PlayEffect(0x20B)` |
+| 0 | `EffectKindA0_Start` `0x48FC40` | the glow's point `+0x64..+0x6C` = the leader's (`Party_Members +0x34..`), 0x800000 higher; size `+0x2E` = 0; `+9` = 8; `Sound_PlayEffect(0x20B)` |
 | 1 | `EffectKindA0_Grow` `0x48FCA0` | size up 0x20, `EffectKindA0_DrawGlow(+0x64, +0x2E, 6)`; on `+9` to 0: `+9` = 0x40 |
 | 2 | `EffectKindA0_Hold` `0x48FCF0` | the glow; on 0: `+9` = 0x20 |
 | 3 | `EffectKindA0_Rise` `0x48FD30` | height up 0xC0000, size down 6, the glow; on 0: `+9` = 0x20, `+6` = 0, the sparks cleared, `+0x34..` = `+0x64..`, shards 0..15 set up there, shards 16..31's speed and shade words 0 |

@@ -45,8 +45,8 @@ unsigned char* EffectAt(unsigned slot) { return rv::Bytes(Effect_Objects) + slot
 // Sprite_ObjectsExtra record k (0xA4 bytes; k not checked, as the originals).
 unsigned char* Extra(unsigned k) { return Mem(::bof3::Img(Sprite_ObjectsExtra_addr) + k * at::kExtraStride); }
 
-// Party record m (ObjTrio, 0x14C bytes; m not checked).
-unsigned char* Record(unsigned m) { return Mem(::bof3::Img(ObjTrio_addr) + m * at::kPartyStride); }
+// Party record m (Party_Members, 0x14C bytes; m not checked).
+unsigned char* Record(unsigned m) { return Mem(::bof3::Img(Party_Members_addr) + m * at::kPartyStride); }
 
 void SetMessage(unsigned id) { SetWord(Mem(::bof3::Img(at::kMessage.v)), id); }
 
@@ -173,8 +173,8 @@ extern "C" void __cdecl Area108_ClearCounter1Bits6(void) { B(::bof3::Img(at::kCo
 // state 0, timer 0xF.
 extern "C" void __cdecl Area108_PlaceScene(void) {
     Field_ActiveMember[0x80] = static_cast<unsigned char>(Field_ActiveMember[0x80] & 0xFE);
-    if (B(::bof3::Img(ObjTrio_addr) + 0x89) != 2) return;
-    const unsigned direction = B(::bof3::Img(ObjTrio_addr) + 0x8) & 7u;
+    if (B(::bof3::Img(Party_Members_addr) + 0x89) != 2) return;
+    const unsigned direction = B(::bof3::Img(Party_Members_addr) + 0x8) & 7u;
     const std::uint16_t x = rv::As<records::SpriteObject>(Extra(1))->x_whole;
     const std::uint16_t z = rv::As<records::SpriteObject>(Extra(1))->z_whole;
     unsigned place = 0;
@@ -248,7 +248,7 @@ extern "C" void __cdecl Area108_ScriptByFlags1E(void) {
 // MoveCmd_TestFB(1, 0xB), the running object's +0 = 0.
 extern "C" void __cdecl Area108_FlagIfLeaderMomo(void) {
     Field_ActiveMember[0x80] = static_cast<unsigned char>(Field_ActiveMember[0x80] & 0xFE);
-    if (B(::bof3::Img(Character_IndexById_addr) + B(::bof3::Img(ObjTrio_addr) + 0x89)) != 5) return;
+    if (B(::bof3::Img(Character_IndexById_addr) + B(::bof3::Img(Party_Members_addr) + 0x89)) != 5) return;
     Set(0x30);
     AH_CALL(MoveCmd_TestFB)(1, 0xB);
     Sprite_Current[0] = 0;
@@ -347,7 +347,7 @@ extern "C" void __cdecl Area108_CellsIfRequest5(void) {
 extern "C" unsigned char __cdecl Area108_CellHook(std::int32_t x, std::int32_t z) {
     const auto cx = static_cast<unsigned char>(x);
     const auto cz = static_cast<unsigned char>(z);
-    const unsigned char pose = B(::bof3::Img(ObjTrio_addr) + 0x8);
+    const unsigned char pose = B(::bof3::Img(Party_Members_addr) + 0x8);
     unsigned i = 0;
     for (; i < at::kArea108HookCellCount; ++i) {
         const unsigned char* const e = Mem(::bof3::Img(Area108_HookCells_addr) + i * 4);
@@ -420,8 +420,8 @@ extern "C" void __cdecl Area108_TailPlace(void) {
             return;
         }
         MoveScript_F3Divisor = static_cast<short>(B(::bof3::Img(Field_MoveSpeeds_addr) + 0x4) << 3);
-        Field_Kind2X = Long(Mem(::bof3::Img(ObjTrio_addr) + 0x34));
-        Field_Kind2Z = Long(Mem(::bof3::Img(ObjTrio_addr) + 0x38));
+        Field_Kind2X = Long(Mem(::bof3::Img(Party_Members_addr) + 0x34));
+        Field_Kind2Z = Long(Mem(::bof3::Img(Party_Members_addr) + 0x38));
         B(::bof3::Img(AreaW0c_TailState_addr)) = static_cast<unsigned char>(B(::bof3::Img(AreaW0c_TailState_addr)) + 1);
         return;
     }

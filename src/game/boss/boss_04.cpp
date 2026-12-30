@@ -54,17 +54,17 @@ bool LeaderCommand78() {
 
 // Phase 3: the leader's HP 0 clears its +0x134 bit 1.
 void EventLeaderDown() {
-    if (ObjTrio[0].hp == 0) rv::Bytes(ObjTrio)[0x134] &= 0xFD;
+    if (Party_Members[0].hp == 0) rv::Bytes(Party_Members)[0x134] &= 0xFD;
 }
 
 // Phase 5: with 0x904AAD bit 0, the leader's command is kind 4, id 0x78, at
 // target 0x40, and the battle's command kind and target the same.
 void EventLeaderCommand() {
     if (!(BossSe_Script & 1)) return;
-    SetWord(At(::bof3::Img(ObjTrio_addr) + 0x126), 0x78);
-    rv::Bytes(ObjTrio)[0x125] = 4;
+    SetWord(At(::bof3::Img(Party_Members_addr) + 0x126), 0x78);
+    rv::Bytes(Party_Members)[0x125] = 4;
     B(::bof3::Img(at::kCommandKind.v)) = 4;
-    rv::Bytes(ObjTrio)[0x124] = 0x40;
+    rv::Bytes(Party_Members)[0x124] = 0x40;
     B(::bof3::Img(at::kTarget.v)) = 0x40;
 }
 
@@ -78,12 +78,12 @@ unsigned char Kind3Event(unsigned code) {
             Battle_Enemies[0].max_hp = 1;
             Battle_Enemies[1].hp = 1;
             Battle_Enemies[1].max_hp = 1;
-            rv::Bytes(ObjTrio)[0x134] &= 0xFD;
+            rv::Bytes(Party_Members)[0x134] &= 0xFD;
         }
         break;
     case 3: EventLeaderDown(); break;
     case 5: EventLeaderCommand(); break;
-    case 6: rv::Bytes(ObjTrio)[0x134] |= 2; break;
+    case 6: rv::Bytes(Party_Members)[0x134] |= 2; break;
     default: break;   // 2, 4, and anything past 6 (the original's ja)
     }
     return 0;

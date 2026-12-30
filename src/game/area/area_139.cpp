@@ -33,7 +33,7 @@ unsigned char* StoryFlags() { return Mem(::bof3::Img(Cond_Flags_addr) + 0xa0); }
 // nibble) is the leader's direction byte (the whole byte: 0x10 or more matches
 // none); `count` when none - the search the three cell hooks open with.
 unsigned FindCell(U table, unsigned count, unsigned stride, std::int32_t x, std::int32_t z) {
-    const unsigned char pose = B(::bof3::Img(ObjTrio_addr) + 0x8);
+    const unsigned char pose = B(::bof3::Img(Party_Members_addr) + 0x8);
     for (unsigned i = 0; i < count; ++i) {
         const unsigned char* const e = Mem(table + i * stride);
         if (e[0] == static_cast<unsigned char>(x) && e[1] == static_cast<unsigned char>(z) && (e[2] & 0xF) == pose) return i;
@@ -49,7 +49,7 @@ unsigned FindCell(U table, unsigned count, unsigned stride, std::int32_t x, std:
 extern "C" void __cdecl Area139_FlagIfLeader89Is5(void) {
     unsigned char* const member = Field_ActiveMember;
     member[0x80] = static_cast<unsigned char>(member[0x80] & 0xFE);
-    if (B(::bof3::Img(ObjTrio_addr) + 0x89) != 5) return;
+    if (B(::bof3::Img(Party_Members_addr) + 0x89) != 5) return;
     AH_CALL(Flags_Set)(StoryFlags(), 0x4D);
     AH_CALL(MoveCmd_TestFB)(4, 0xD);
     Sprite_Current[0] = 0;

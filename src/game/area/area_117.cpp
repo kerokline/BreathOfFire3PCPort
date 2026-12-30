@@ -34,7 +34,7 @@ using move_script::Word;
 
 unsigned char* Bank() { return At(::bof3::Img(Cond_Flags_addr) + 0xa0); }
 
-unsigned char* PartyRecord(U index) { return At(::bof3::Img(ObjTrio_addr) + index * at::kPartyStride); }
+unsigned char* PartyRecord(U index) { return At(::bof3::Img(Party_Members_addr) + index * at::kPartyStride); }
 
 void SetMessage(unsigned id) { SetWord(At(::bof3::Img(at::kMessage.v)), id); }
 
@@ -168,7 +168,7 @@ void MembersFrame(const TwinTables& t) {
 unsigned char SwitchHook(const TwinTables& t, unsigned x, unsigned z) {
     const auto cx = static_cast<unsigned char>(x);
     const auto cz = static_cast<unsigned char>(z);
-    const unsigned char facing = ObjTrio[0].direction;
+    const unsigned char facing = Party_Members[0].direction;
     unsigned index = 0;
     for (U r = t.switches; r < t.switches_end; r += 4, ++index) {
         const unsigned char* const e = At(r);

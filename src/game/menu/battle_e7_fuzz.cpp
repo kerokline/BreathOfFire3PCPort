@@ -236,7 +236,7 @@ void Slide(unsigned at, std::initializer_list<unsigned> bounds) {
 void ActorAp(unsigned cost) {
     unsigned char* const actor = bh::Pointer(BattleE4_MenuActor_addr);
     if (bh::Often()) actor[5] = static_cast<unsigned char>(bh::Next() % 3);
-    unsigned char* const member = Mem(ObjTrio_addr + 0x9a + (actor[5] % 3) * at::kPartyStride);
+    unsigned char* const member = Mem(Party_Members_addr + 0x9a + (actor[5] % 3) * at::kPartyStride);
     if (bh::Often()) SetWord(member, (cost + Byte({0, 0, 1, 0xFF, 2, 0x80})) & 0xFFFF);
 }
 

@@ -91,7 +91,7 @@ std::uint32_t IdOf(std::uint32_t a) { return Id(reinterpret_cast<const void*>(st
 
 unsigned char* Current() { return At(static_cast<std::uint32_t>(Long(At(BattleWinStates_Current_addr)))); }
 unsigned char* Enemy(unsigned e) { return At(Battle_Enemies_addr + 0x80 + at::kEnemyStride * e); }
-unsigned char* Member(unsigned m) { return At(ObjTrio_addr + at::kMemberStride * m); }
+unsigned char* Member(unsigned m) { return At(Party_Members_addr + at::kMemberStride * m); }
 unsigned char Slot(std::uint32_t v) { return static_cast<unsigned char>(g_slot_lo + v % g_slot_n); }
 
 // A target byte: this window's slot, with or without a side bit, a side

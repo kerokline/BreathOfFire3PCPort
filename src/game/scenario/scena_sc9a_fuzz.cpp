@@ -357,13 +357,13 @@ void Seed(unsigned k) {
     if (sh::Often()) B(Cond_ByteFD_addr) = static_cast<unsigned char>(AnFD());
     if (sh::Half()) B(Field_Kind2Hold_addr) = 0;
     if (sh::Half()) B(Field_ScriptFlags2_addr) = static_cast<unsigned char>(B(Field_ScriptFlags2_addr) & 0xF8);
-    if (sh::Often()) B(ObjTrio_addr + 0x283) = static_cast<unsigned char>(SH_PICK(3, 2, 0));
-    if (sh::Often()) B(ObjTrio_addr + 0x3cf) = static_cast<unsigned char>(SH_PICK(3, 2, 0));
+    if (sh::Often()) B(Party_Members_addr + 0x283) = static_cast<unsigned char>(SH_PICK(3, 2, 0));
+    if (sh::Often()) B(Party_Members_addr + 0x3cf) = static_cast<unsigned char>(SH_PICK(3, 2, 0));
     if (sh::Half()) SetW(Input_Pressed_addr, 0);
     if (sh::Half()) SetW(Field_MenuButton_addr, sh::Half() ? 0 : 1u << (sh::Next() % 16));
     for (unsigned i = 0; i < 3; ++i)
         if (sh::Often()) B(Cond_Flags_addr + 0xd2 + i) = static_cast<unsigned char>(SH_PICK(7, 2, 4, 8, 5, 1));
-    if (sh::Often()) SetD(ObjTrio_addr + 0x3c, AnY());
+    if (sh::Often()) SetD(Party_Members_addr + 0x3c, AnY());
     if (sh::Often()) SetW(MoveScript_PartyRecords_addr + 0x66, SH_PICK(0, 1, 2, 0x5F));
     if (sh::Often()) B(Scena09_Slot11_addr) = static_cast<unsigned char>(sh::Next() % 20);
     if (B(at::kCounters + 3) < 20 && sh::Half()) B(Effect_Objects_addr + B(at::kCounters + 3) * at::kEffectStride) = 0;
@@ -395,7 +395,7 @@ void Args(unsigned k, std::uint32_t* a) {
 // the area, the selector, an effect's in-use byte, the kind-2 hold,
 // Cond_ByteFD, a bit of the script flags this block sets, run 11's slot, the
 // members' bytes, the party list, Field_ScriptFlags2's low bits, the input
-// and menu words, ObjTrio +0x3C. Drawn from `h` alone.
+// and menu words, Party_Members +0x3C. Drawn from `h` alone.
 void Disturb(std::uint32_t h) {
     const unsigned char v = static_cast<unsigned char>(h >> 16);
     switch ((h >> 8) % 14) {
@@ -419,7 +419,7 @@ void Disturb(std::uint32_t h) {
         break;
     }
     case 7: B(Scena09_Slot11_addr) = static_cast<unsigned char>(v % 20); break;
-    case 8: B((h >> 24) & 1 ? (ObjTrio_addr + 0x283) : (ObjTrio_addr + 0x3cf)) = static_cast<unsigned char>(2 + (v % 3)); break;
+    case 8: B((h >> 24) & 1 ? (Party_Members_addr + 0x283) : (Party_Members_addr + 0x3cf)) = static_cast<unsigned char>(2 + (v % 3)); break;
     case 9: {
         static const unsigned char kKinds[] = {7, 2, 4, 8, 5};
         B(Cond_Flags_addr + 0xd2 + (h >> 12) % 3) = kKinds[(h >> 16) % 5];
@@ -429,7 +429,7 @@ void Disturb(std::uint32_t h) {
     case 11: SetW((h >> 24) & 1 ? Input_Pressed_addr : Field_MenuButton_addr, (h >> 16) & 1 ? 0 : 1u << ((h >> 17) % 16)); break;
     case 12: {
         static const std::uint32_t kY[] = {0x1FFFFFF, 0x2000000, 0x2000001, 0x7FFFFFF, 0x8000000};
-        SetD(ObjTrio_addr + 0x3c, kY[(h >> 16) % 5]);
+        SetD(Party_Members_addr + 0x3c, kY[(h >> 16) % 5]);
         break;
     }
     default: B(at::kCounters + 3) = static_cast<unsigned char>(v % 20); break;
@@ -439,7 +439,7 @@ void Disturb(std::uint32_t h) {
 // After every disturbance (two calls in three), for Run15 counter 2 (below),
 // and for EnterArea the cells
 // it reads again after its calls - the area, counter 2, Cond_ByteFD and
-// ObjTrio +0x3C - each moved half the time, since the harness's disturbance
+// Party_Members +0x3C - each moved half the time, since the harness's disturbance
 // reaches the group's cells only one time in sixteen. Noise() is the
 // recorders' stream, the same on both passes.
 void Settle() {
@@ -462,7 +462,7 @@ void Settle() {
         static const unsigned char kFD[] = {0, 1, 2, 4};
         B(Cond_ByteFD_addr) = kFD[(n >> 20) % 4];
     }
-    if (n & 8) SetD(ObjTrio_addr + 0x3c, (n >> 24) & 1 ? 0x2000000 : 0x2000001);
+    if (n & 8) SetD(Party_Members_addr + 0x3c, (n >> 24) & 1 ? 0x2000000 : 0x2000001);
 }
 
 }  // namespace

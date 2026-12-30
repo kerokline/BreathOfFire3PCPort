@@ -38,7 +38,7 @@ calls no event battle (`docs/boss-fights.md` lists none for chapter 11).
   (`scena_sc11.cpp:211..215`). No flag is set at the start.
 - **First scene.** `Scena11_ArriveHook` (`scena_sc11.cpp:1358`) starts scene 1 in
   area `0x79` when x is at most `0x160000`: at step 0 when member 0's `+8`
-  (`ObjTrio[0].direction`) is 0, 6 or 7, else at step `0x32` (script message 6
+  (`Party_Members[0].direction`) is 0, 6 or 7, else at step `0x32` (script message 6
   only). With flag 0 already set it starts step `0x3C` (script message 7 only).
 
 ## Flags

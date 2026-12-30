@@ -675,7 +675,7 @@ void bof3::task_yield::Scena13Run4AfterSleep(const unsigned char*) {
 // 0x563070 of 0x20, then 17 cases). Its ebx holds 0x1F from the start: step
 // 0x1E stores it to Draw_PassFlags and the step (below).
 SC13_EXPORT void __cdecl Scena13_Run4(void) {
-    auto* const member0 = ObjTrio;
+    auto* const member0 = Party_Members;
     switch (Step()) {
     case 0:
         Say(0x12);
@@ -687,7 +687,7 @@ SC13_EXPORT void __cdecl Scena13_Run4(void) {
         return;
     case 0xA: {
         if (Counter(0) != 0x10) return;
-        const unsigned char arg = B(::bof3::Img(scena_sc13::at::kEffectArg) + ObjTrio[0].char_id);
+        const unsigned char arg = B(::bof3::Img(scena_sc13::at::kEffectArg) + Party_Members[0].char_id);
         Scena13_Slot[0] = SH_CALL(Effect_SpawnAt)(4, 5, static_cast<signed char>(arg), static_cast<std::int32_t>(static_cast<std::uint32_t>(member0->x)),
                                                   static_cast<std::int32_t>(static_cast<std::uint32_t>(member0->z)), static_cast<std::int32_t>(static_cast<std::uint32_t>(member0->height)));
         SetStep(0xB);
@@ -1023,10 +1023,10 @@ SC13_EXPORT void __cdecl Scena13_Run6(void) {
         DropIn(7);
         const unsigned char* const o = Wide(const unsigned char*, AreaW1a_FocusObject);
         const std::uint32_t x = *reinterpret_cast<const std::uint32_t*>(o + 0x34);
-        ObjTrio[2].x = x;
+        Party_Members[2].x = x;
         const std::uint32_t z = *reinterpret_cast<const std::uint32_t*>(o + 0x38);
-        ObjTrio[2].z = z;
-        ObjTrio[2].height_whole =
+        Party_Members[2].z = z;
+        Party_Members[2].height_whole =
             static_cast<std::uint16_t>(SH_CALL(AreaMap_Elevation)(static_cast<int>(x), static_cast<int>(z)));
         *Wide(unsigned char*, AreaW1a_FocusObject) = 0;
         SetStep(0x1A);
@@ -1255,9 +1255,9 @@ SC13_EXPORT void __cdecl Scena13_Caption(unsigned index, unsigned seconds) {
 SC13_EXPORT void __cdecl Scena13_Run8(void) {
     switch (Step()) {
     case 0:
-        // ObjTrio records 1 and 2 + 0x137 (0x802FC3, 0x80310F) both 0
-        if (rv::Bytes(&ObjTrio[1])[0x137] != 0) return;
-        if (rv::Bytes(&ObjTrio[2])[0x137] != 0) return;
+        // Party_Members records 1 and 2 + 0x137 (0x802FC3, 0x80310F) both 0
+        if (rv::Bytes(&Party_Members[1])[0x137] != 0) return;
+        if (rv::Bytes(&Party_Members[2])[0x137] != 0) return;
         DropIn(0xA);
         Set(0x1D);
         StopRun();
@@ -1353,28 +1353,28 @@ SC13_EXPORT unsigned char __cdecl Scena13_StepHook(int x, int z) {
     if (Area() == 0x70) {
         if (FD() != 4) return 0;
         if (!Flag(0xF) && In(x16, 0x36, 3) && In(z16, 0x32, 4)) {
-            facing = ObjTrio[0].direction;
+            facing = Party_Members[0].direction;
             if (facing != 0 && facing != 7 && facing != 6) return Hit(4, 0);
             loaded = true;
         }
     }
-    if (!loaded) facing = ObjTrio[0].direction;
+    if (!loaded) facing = Party_Members[0].direction;
     if (Area() == 0x7F) {
         if (FD() != 0) return 0;
         if (xw != 0x38000) return 0;
         if (!In(z16, 6, 3)) return 0;
         Set(6);
-        facing = ObjTrio[0].direction;
+        facing = Party_Members[0].direction;
     }
     if (Area() == 0x8F) {
         if (FD() == 0) {
             if (!Flag(0x14) && xw == 0x3B8000 && In(z16, 0x1F, 4)) return Hit(6, 0x14);
             if (Flag(0x1D) && !Flag(0x1E) && xw == 0x3B8000 && In(z16, 0x1F, 4)) return Hit(8, 5);
-            facing = ObjTrio[0].direction;
+            facing = Party_Members[0].direction;
         }
         if (FD() == 1) {
             if (!Flag(0x11) && xw == 0x428000 && In(z16, 0x64, 3)) return Hit(6, 0);
-            facing = ObjTrio[0].direction;
+            facing = Party_Members[0].direction;
         }
     }
     if (Area() == 0x90) {
@@ -1386,13 +1386,13 @@ SC13_EXPORT unsigned char __cdecl Scena13_StepHook(int x, int z) {
         if (!Flag(0x1B)) {
             Set40();
             if (!Flag(0x18)) {
-                if (ObjTrio[0].char_id == 2) DropIn(1);
+                if (Party_Members[0].char_id == 2) DropIn(1);
             } else if (!Flag(0x19)) {
-                const unsigned char who = ObjTrio[0].char_id;
+                const unsigned char who = Party_Members[0].char_id;
                 DropIn(who == 8 ? 4 : who == 5 ? 3 : 2);
             } else {
                 const bool third = Flag(0x1A);
-                const unsigned char who = ObjTrio[0].char_id;
+                const unsigned char who = Party_Members[0].char_id;
                 if (!third) {
                     if (who != 7) DropIn(5);
                 } else if (who == 7) {
@@ -1404,7 +1404,7 @@ SC13_EXPORT unsigned char __cdecl Scena13_StepHook(int x, int z) {
         }
     }
     if (Area() == 0x91 && SH_CALL(Flags_Test)(Story(), 0x2D) != 0 && !Flag(0xB) && In(x16, 0xA, 2) && In(z16, 0x62, 3)) {
-        const unsigned char f = ObjTrio[0].direction;
+        const unsigned char f = Party_Members[0].direction;
         if (f == 0 || f == 7 || f == 6) {
             SetCounter(0, 0);
             DropIn(9);

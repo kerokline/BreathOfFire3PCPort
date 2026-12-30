@@ -563,22 +563,22 @@ extern "C" void __cdecl Scena07_Scene4(void) {
     switch (Step()) {
     case 0: {
         const unsigned char slot = SH_CALL(Effect_FindFree)();
-        rv::Bytes(ObjTrio)[0xb] = slot;
+        rv::Bytes(Party_Members)[0xb] = slot;
         if (slot == 0xFF) return;
         unsigned char* const e = EffectAt(slot);
-        const unsigned arg = Byte(::bof3::Img(scena_sc7::at::kEffectArg) + ObjTrio[0].char_id);
+        const unsigned arg = Byte(::bof3::Img(scena_sc7::at::kEffectArg) + Party_Members[0].char_id);
         e[0] = 1;
         e[5] = 6;
         e[6] = 1;
         rv::As<records::EffectObject>(e)->step_x = 0;
         rv::As<records::EffectObject>(e)->step_z = static_cast<std::int32_t>(arg);
-        rv::As<records::EffectObject>(e)->screen_x = static_cast<std::uint16_t>(ObjTrio[0].screen_x);
+        rv::As<records::EffectObject>(e)->screen_x = static_cast<std::uint16_t>(Party_Members[0].screen_x);
         SetStep(1);
-        rv::As<records::EffectObject>(e)->screen_y = static_cast<std::uint16_t>(ObjTrio[0].screen_y);
+        rv::As<records::EffectObject>(e)->screen_y = static_cast<std::uint16_t>(Party_Members[0].screen_y);
         return;
     }
     case 1:
-        if (EffectAt(rv::Bytes(ObjTrio)[0xb])[0] & 1) return;
+        if (EffectAt(rv::Bytes(Party_Members)[0xb])[0] & 1) return;
         C0() = 1;
         SH_CALL(Kind2_Place)(0);
         SetStep(2);
@@ -830,8 +830,8 @@ extern "C" void __cdecl Scena07_Scene6(void) {
         break;
     case 0x12: {
         if (C0() != 0x13) break;
-        const std::int32_t z = ObjTrio[0].z;
-        const std::int32_t x = ObjTrio[0].x;
+        const std::int32_t z = Party_Members[0].z;
+        const std::int32_t x = Party_Members[0].x;
         ScriptFlagsOr(0x80);
         PlaceParty(x, z, 0x1F);
         SH_CALL(Field_StartEventBattle)(0x1F);
@@ -1248,7 +1248,7 @@ extern "C" unsigned char __cdecl Scena07_StepHook(int x, int z) {
         if (!Near(zh, 0x3C, 5)) return 0;
         if (!Near(xh, 0x22, 4)) return 0;
         if (!Flag(4) || SH_CALL(Scena07_PartyHasGarr)() == 0) {
-            const unsigned char kind = ObjTrio[0].direction;
+            const unsigned char kind = Party_Members[0].direction;
             scena_sc7::at::kSlot.b_00 = kind;
             if (kind != 6 && kind != 5 && kind != 4) {
                 C0() = 0x10;
@@ -1271,7 +1271,7 @@ extern "C" unsigned char __cdecl Scena07_StepHook(int x, int z) {
     }
     const unsigned area = Area();
     if (area == 0x69) {
-        const unsigned char kind = ObjTrio[0].direction;
+        const unsigned char kind = Party_Members[0].direction;
         scena_sc7::at::kSlot.b_00 = kind;
         if (kind == 0 || kind == 1 || kind == 2) return 0;
         if (static_cast<short>(zh) <= 0x1D) return 0;

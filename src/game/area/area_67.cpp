@@ -47,12 +47,12 @@ signed char Choice() { return AreaW0c_ChoiceAnswer; }
 
 void ChoiceMessage(U table, signed char choice) { SetWord(At(::bof3::Img(at::kMessage.v)), Word(At(table + static_cast<U>(choice * 2)))); }
 
-// Handlers 3..5: party member k's record (ObjTrio + k * 0x14C) becomes
+// Handlers 3..5: party member k's record (Party_Members + k * 0x14C) becomes
 // Sprite_Current, its +0x34 / +0x38 / +0x3C (read first) the position of
 // Effect_SpawnAt(3, 0, Area67_SpawnAtArg[the member's character id]); an
 // answer other than 0xFF goes to Sprite_Current +0xB (read again).
 void MemberSpawnAt(unsigned k) {
-    unsigned char* const member = At(::bof3::Img(ObjTrio_addr) + k * at::kPartyStride);
+    unsigned char* const member = At(::bof3::Img(Party_Members_addr) + k * at::kPartyStride);
     auto* const tMember = rv::As<records::PartyMember>(member);
     const std::int32_t x = tMember->x, y = tMember->z, z = tMember->height;
     const unsigned id = B(::bof3::Img(at::kPartyList.v) + k);
@@ -65,7 +65,7 @@ void MemberSpawnAt(unsigned k) {
 // Handlers 6..11 and 16: the same with Effect_Spawn(kind, 0, table[id], the
 // member's words +0x2E / +0x30).
 void MemberSpawn(unsigned k, unsigned char kind, U table) {
-    unsigned char* const member = At(::bof3::Img(ObjTrio_addr) + k * at::kPartyStride);
+    unsigned char* const member = At(::bof3::Img(Party_Members_addr) + k * at::kPartyStride);
     auto* const tMember = rv::As<records::PartyMember>(member);
     const auto x = static_cast<short>(static_cast<std::uint16_t>(tMember->screen_x));
     const auto z = static_cast<short>(static_cast<std::uint16_t>(tMember->screen_y));
@@ -175,7 +175,7 @@ extern "C" void __cdecl Area67_LeaderSpawn4(void) { MemberSpawn(0, 4, ::bof3::Im
 // (Character_IndexById's index) is 6, then ScriptFlags_Set40,
 // MoveScript_Var7 = 4, the four bytes 0x903848..0x90384B and 0x8034E5 zeroed.
 extern "C" void __cdecl Area67_ResetOn6(void) {
-    const unsigned char effect = ObjTrio[0].char_id;
+    const unsigned char effect = Party_Members[0].char_id;
     unsigned char* const member = Field_ActiveMember;
     const auto cleared = static_cast<unsigned char>(member[0x80] & 0xFE);
     member[0x80] = cleared;

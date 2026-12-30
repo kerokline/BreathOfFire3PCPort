@@ -216,7 +216,7 @@ would fault; a silent read or write past a table into mapped memory is
 reproduced as the original makes it and described here.
 
 1. **`Area148_MemberMessageA` / `B` walk party records to
-   `Field_MemberCount` unchecked** against the three `ObjTrio` records (a
+   `Field_MemberCount` unchecked** against the three `Party_Members` records (a
    count above 3 reads `+0x89` of the bytes after them). Reproduced.
 2. **`Area148_Tail31` state `0xB` reads `Effect_Objects` by the byte
    `0x9039F5`** unchecked (the slot its state `0xA` kept; any other writer of

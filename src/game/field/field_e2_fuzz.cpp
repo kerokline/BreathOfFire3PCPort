@@ -504,7 +504,7 @@ void BuildCallees() {
 
 // Beyond the harness's standard and field regions (which hold the chapter
 // bytes, Cond_Flags with the story flags, the save block 0x904098..0x904160
-// and 0x904560..0x904700, ObjTrio and Field_State, the sprite records, the
+// and 0x904560..0x904700, Party_Members and Field_State, the sprite records, the
 // packet cursor and buffers, the area block, 0x905B70.., the menu block,
 // 0x903A14.., the text scratch, Sprite_Current / Frame_Counter).
 const sh::Region kRegions[] = {
@@ -533,7 +533,7 @@ const sh::Region kRegions[] = {
 // --- the moves -----------------------------------------------------------------------------------
 //
 // What the functions read again after a call that a caller could have moved:
-// Field_State (to another ObjTrio record), the slope flag 0x903850, the tail
+// Field_State (to another Party_Members record), the slope flag 0x903850, the tail
 // state, the trade screen's bytes, the object's state, a CLUT slot byte.
 void Move(U h) {
     const unsigned v = (h >> 8) & 0xFF, w = (h >> 16) & 0xFF;
@@ -735,9 +735,9 @@ void Seed(unsigned k) {
         Field_Request = static_cast<unsigned char>(PickOf(5, 9, sh::Next() % 10));
         const unsigned char* const s = Sprite_Current;
         const U dir = s[8];
-        SetL(ObjTrio_addr + 0x34, L(Field_DirectionSteps_addr + dir * 8) + static_cast<U>(move_script::Long(s + 0x34)) +
+        SetL(Party_Members_addr + 0x34, L(Field_DirectionSteps_addr + dir * 8) + static_cast<U>(move_script::Long(s + 0x34)) +
                                PickOf(0, 0x60000, 0x60001, 0xFFFA0000u, 0xFFF9FFFFu, sh::Next() % 0x80000, sh::Next()));
-        SetL(ObjTrio_addr + 0x38, L(Field_DirectionSteps_addr + 4 + dir * 8) + static_cast<U>(move_script::Long(s + 0x38)) +
+        SetL(Party_Members_addr + 0x38, L(Field_DirectionSteps_addr + 4 + dir * 8) + static_cast<U>(move_script::Long(s + 0x38)) +
                                PickOf(0, 0x60000, 0x60001, 0xFFFA0000u, sh::Next() % 0x80000, sh::Next()));
         break;
     }

@@ -182,7 +182,7 @@ U HpDamageEffect(const U*, U answer) {
     MoveTarget(n);
     if ((n & 2) == 0) return answer;
     const unsigned t = Mem(::bof3::Img(at::kTarget.v))[0];
-    const U def = t <= 2 ? move_script::Word(Mem(ObjTrio_addr + t * at::kPartyStride + 0xA6))
+    const U def = t <= 2 ? move_script::Word(Mem(Party_Members_addr + t * at::kPartyStride + 0xA6))
                          : move_script::Word(Mem(Battle_Enemies_addr + (t - 3) * at::kEnemyStride + 0xB6));
     return (answer & 0xFFFF0000u) | ((def + (n >> 16) % 5 - 2) & 0xFFFF);
 }
@@ -260,7 +260,7 @@ std::uint16_t Word16(std::initializer_list<U> often) {
     const U* v = often.begin();
     return static_cast<std::uint16_t>(v[bh::Next() % often.size()]);
 }
-unsigned char* Member(unsigned n) { return Mem(ObjTrio_addr + (n % 3) * at::kPartyStride); }
+unsigned char* Member(unsigned n) { return Mem(Party_Members_addr + (n % 3) * at::kPartyStride); }
 unsigned char* EnemyN(unsigned n) { return Mem(Battle_Enemies_addr + (n % 8) * at::kEnemyStride); }
 U Upper() { return bh::Half() ? bh::Next() & 0xFFFFFF00u : 0; }
 // An actor 0..10: past 10 the enemy objects run off the image's end 0x93F000

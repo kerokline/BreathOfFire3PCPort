@@ -343,7 +343,7 @@ void SeedWm(unsigned k) {
         break;
     case kPlateRun:
         if (ah::Half()) Field_ScriptFlags2 = static_cast<unsigned short>(Field_ScriptFlags2 ^ 0x1000);
-        if (ah::Half()) Mem(ObjTrio_addr + 0x9)[0] = static_cast<unsigned char>(AH_PICK(0, 1, 0xFF, 0x80));
+        if (ah::Half()) Mem(Party_Members_addr + 0x9)[0] = static_cast<unsigned char>(AH_PICK(0, 1, 0xFF, 0x80));
         break;
     case kPlateShow:
         o[0xB] = static_cast<unsigned char>(ah::Often() ? AH_PICK(1, 1, 1, 2, 3, 4, 0, 5) : ah::Next());
@@ -654,7 +654,7 @@ void Args167(unsigned k, U* a) {
         }
         const unsigned nib = r[2] & 0xFu;
         const unsigned near[] = {nib | 0x10u, nib ^ 1u, r[2], nib | 0x80u};
-        Mem(ObjTrio_addr + 0x8)[0] = static_cast<unsigned char>(ah::Often() ? nib : near[ah::Next() % 4]);
+        Mem(Party_Members_addr + 0x8)[0] = static_cast<unsigned char>(ah::Often() ? nib : near[ah::Next() % 4]);
     }
 }
 // Area 167's disturbance: the chapter byte (read again after the flag tests),

@@ -94,7 +94,7 @@ the details below.
 
 1. **The trigger.** `Area108_PlaceScene` is area 108's handler `+0x3C[4]`, so the
    area's event script calls it (data). It clears the active member's `+0x80` bit 0.
-   It continues only if the leader's member id (`ObjTrio +0x89`) is 2 (`:256`). It
+   It continues only if the leader's member id (`Party_Members +0x89`) is 2 (`:256`). It
    then looks for the first `Area108_Places` entry (3 bytes: x, z, direction; data)
    whose x and z are extra object 1's high words and whose direction is the leader's
    `+8 & 7` (`:257-264`). No match: nothing more.

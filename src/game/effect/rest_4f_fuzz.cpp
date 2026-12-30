@@ -492,10 +492,10 @@ void Seed(unsigned k) {
     case k02Dark:
     case k02Wait:
         SetWord(P(::bof3::Img(at::kKind02Word.v)), PickOf(0x37, 0x38, 0x39, 0x8000, 0x7FFF, sh::Next()));
-        B(ObjTrio_addr + 2) = static_cast<unsigned char>(PickOf(1, 0, 2, sh::Next()));
+        B(Party_Members_addr + 2) = static_cast<unsigned char>(PickOf(1, 0, 2, sh::Next()));
         if (k == k02Bright) s[0x5D] = static_cast<unsigned char>(PickOf(0xB0, 0xA0, 0x70, 0x6F, sh::Next()));
         if (k == k02Dark) s[0x5D] = static_cast<unsigned char>(PickOf(0x90, 0x80, 0xA0, sh::Next()));
-        if (k == k02Tint1 || k == k02Tint3) B(ObjTrio_addr + 0x27) = static_cast<unsigned char>(PickOf(0x7B, 0x7A, sh::Next()));
+        if (k == k02Tint1 || k == k02Tint3) B(Party_Members_addr + 0x27) = static_cast<unsigned char>(PickOf(0x7B, 0x7A, sh::Next()));
         break;
     default: break;
     }

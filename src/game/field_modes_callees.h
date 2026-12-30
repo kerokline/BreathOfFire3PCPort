@@ -53,7 +53,7 @@ struct Callees {
     int (__cdecl* load_done)();
     void (__cdecl* sleep)(int);
     void (__cdecl* task_end)();
-    void (__cdecl* obj_trio)();                                                   // ObjTrio_SetBit40
+    void (__cdecl* obj_trio)();                                                   // Party_Members_SetBit40
     unsigned char (__cdecl* flags_test)(const unsigned char*, unsigned);
     void (__cdecl* flags_set)(unsigned char*, unsigned);
     void (__cdecl* script_flags)();                                               // ScriptFlags_Set40

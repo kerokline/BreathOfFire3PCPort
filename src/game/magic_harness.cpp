@@ -489,7 +489,7 @@ unsigned char* SpriteRecord(unsigned k) { return g_records[k & 1]; }
 unsigned char* EnemyOf(unsigned char target) {
     return Mem(::bof3::Img(Battle_Enemies_addr) + static_cast<std::uint32_t>((static_cast<int>(target) - 3) * static_cast<int>(at::kEnemyStride)));
 }
-unsigned char* PartyOf(unsigned char actor) { return Mem(::bof3::Img(ObjTrio_addr) + actor * at::kPartyStride); }
+unsigned char* PartyOf(unsigned char actor) { return Mem(::bof3::Img(Party_Members_addr) + actor * at::kPartyStride); }
 void SetPointer(std::uint32_t cell, const void* p) { move_script::SetLong(Mem(cell), static_cast<std::int32_t>(Key(p))); }
 unsigned char* Pointer(std::uint32_t cell) {
     return Wide(unsigned char*, static_cast<std::uint32_t>(move_script::Long(Mem(cell))));
@@ -580,7 +580,7 @@ void Run(const Group& group) {
         {0x937F88, 0x10},                                  // Sprite_Current, Gfx_ClutStripDirty, Frame_Counter
         {at::kBattle, at::kBattleSize},
         {BattleE1_MessageUp_addr, 4},
-        {ObjTrio_addr, 5 * at::kPartyStride},
+        {Party_Members_addr, 5 * at::kPartyStride},
         {Battle_Enemies_addr, 8 * at::kEnemyStride},
         {Key(g_records), sizeof g_records},
     };

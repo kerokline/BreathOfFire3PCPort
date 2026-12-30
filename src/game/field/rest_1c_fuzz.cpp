@@ -291,7 +291,7 @@ const sh::Callee kCallees[] = {
 #undef R1C_OURS
 
 // Beyond field mode's standard regions (Sprite_Current and the sprite records,
-// Sprite_ObjectsExtra, ObjTrio and Field_State, Effect_Objects, SharedScratch's
+// Sprite_ObjectsExtra, Party_Members and Field_State, Effect_Objects, SharedScratch's
 // first bytes, Field_ScriptFlags, Field_InputFlags, Field_Request):
 // Field_DirectionSteps, which the steps read (rows 3 and 5 by address), so that
 // the seed can put every row's boundaries in (.data, restored after the run as
@@ -326,7 +326,7 @@ void SeedSteps() {
 unsigned char Direction() { return static_cast<unsigned char>(sh::Often() ? sh::Next() % 8 : PickOf(8, 9, 15, 0x80, 0xFF, sh::Next())); }
 
 // Field_State: the bytes the handlers read and write (+0x89 the member,
-// +0x128, +0x137, +0x138 bit 0), inside its ObjTrio record.
+// +0x128, +0x137, +0x138 bit 0), inside its Party_Members record.
 void SeedFieldState() {
     unsigned char* const f = Field_State;
     if (!sh::InRegions(f + 0x138, 1)) return;

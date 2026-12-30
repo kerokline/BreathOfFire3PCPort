@@ -439,7 +439,7 @@ Region g_regions[] = {
     {0x937F88, 0x10},                                           // Sprite_Current, Gfx_ClutStripDirty, Frame_Counter
     {at::kFlags, 0xA8},                                         // 0x904AA8..0x904B50: flags, actor, target, source
     {BattleE1_MessageUp_addr, 4},
-    {ObjTrio_addr, 5 * at::kPartyStride},                       // actors 0..4
+    {Party_Members_addr, 5 * at::kPartyStride},                       // actors 0..4
     {Battle_Enemies_addr, 8 * at::kEnemyStride},                // targets 3..10
     {Pilfer_RateTable_addr, 8},
     {Sparkle_CountByKind_addr, 0x10},                           // counts and delays
@@ -548,7 +548,7 @@ void Seed(unsigned k) {
             // at the rate times the multiplier the original takes for it: a
             // threshold moved by one changes the answer at exactly that Rand.
             SetWord(e + at::kEnemySpeed, speed + 0x4000u);
-            SetWord(At(ObjTrio_addr + At(at::kActor)[0] * at::kPartyStride + at::kThiefSpeed),
+            SetWord(At(Party_Members_addr + At(at::kActor)[0] * at::kPartyStride + at::kThiefSpeed),
                     static_cast<unsigned>(static_cast<int>(speed + 0x4000u) + d));
             m = d >= 49 ? 12 : d >= 29 ? 11 : d >= 19 ? 10 : d >= 9 ? 9 : d >= -10 ? 8 : d >= -20 ? 7 : d >= -30 ? 6 : d >= -50 ? 5 : 4;
         }

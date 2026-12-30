@@ -70,7 +70,7 @@ of one of ours (`Party_PlaceForBattle`, `AbilityList_Add`,
 `Camera_TurnToDegrees`), nobody's and not in the round's list:
 `0x532FD0` places `Sprite_Current` at the formation's offset for a slot
 (`0x660B1C` byte pairs, `0x6698B0` rows, `MapView_GroundAt`); `0x591EC0` is
-`Char_AbilityList`'s twin answering one of a record's (or its `ObjTrio`
+`Char_AbilityList`'s twin answering one of a record's (or its `Party_Members`
 copy's) four 10-byte lists by the id's class byte `0x65C4D9[id * 24] & 3`;
 `0x57C5A0` turns `Camera_Angles[0]` by a step toward an angle and sets
 `Light_AnglesCopy` at the end (with `0x57C600` / `0x57C650`, its twins for
@@ -114,7 +114,7 @@ What each does (the `evidence` fields have the addresses):
   level-up gains") is now read: +2..+5 the stats, +6 / +7 two abilities.
 - **`Party_PlaceForBattle(x, z, n)`**: x, z to `0x903780` / `0x903784`,
   the formation `0x904AAC` from `EventBattle_Records[n] +1`; each member i:
-  `Field_State` and `Sprite_Current` its `ObjTrio` record, its slot j (the
+  `Field_State` and `Sprite_Current` its `Party_Members` record, its slot j (the
   index of `+0x89` in the second party list, 3 if absent), `0x532FD0(x, z,
   j)`, the placed `+0x34` / `+0x38` saved at `0x7E06E0 + 8 j`, `+0x48` 0,
   the animation `+8` from `BattleFormation_Anims[formation]` and
@@ -126,12 +126,12 @@ What each does (the `evidence` fields have the addresses):
 - **`Party_HealJoined`**: each of the eight records with `+0xB` bit 0:
   `+0x1E` 0, `Char_RecalcStats`, then `+0x1C` = `+0x2E`, HP = max HP
   (`+0x18` = `+0x20`), AP = max AP (`+0x1A` = `+0x22`), the state word
-  `+0x10` 0; then each member's record copied over its `ObjTrio` record
+  `+0x10` 0; then each member's record copied over its `Party_Members` record
   `+0x80`. The inn's `Party_RestoreAll` `0x580630` does more
   (`Char_ClearStatus`, `+0x1D`, a flag test).
 - **`Party_Remove(id)`**: `Party_JoinReset`; the id's slot in each list
   becomes 0xFF and the lists close up (the first list's close-up moves each
-  following `ObjTrio` record down and renumbers it: `+5`, `+0x26`, `+0x27`,
+  following `Party_Members` record down and renumbers it: `+5`, `+0x26`, `+0x27`,
   `+0x4B`, `+0x148`); the last record's `+0` cleared and
   `Member_ClearState(count - 1)`; `0x904060` cleared at two members, or at
   three when it is 3 or more; the count one less.
@@ -235,18 +235,18 @@ hand. A tool gap for `scenario_rows.py` / `magic_rows.descend`: a forward
   record's level, bias, stat, HP / AP or flag byte; the member count
   (0..3); the formation byte; `Field_State`; `MapView_Column`; `0x904060`;
   a party-list byte; the event battle's x or z; `Sprite_Current`; an
-  `ObjTrio` record's `+0x89`. The group's `disturb` moves the same set from
+  `Party_Members` record's `+0x89`. The group's `disturb` moves the same set from
   the hash it is given.
 - **Regions** beyond the harness's 22: `CharacterRecords` 0..7, the
   inventory block `0x904098..0x9045F4` (the tally `0x904138`, the four
   categories' lists, the key items, the shared ability list), the battle
   bytes, `0x903780` (8), `0x7E06E0` (0x20), `Gfx_ClutStrip` (0x4000, all
   256 rows), the ease's `0x905B78` and `0x905B98` (8), the 0x14C bytes
-  before `ObjTrio` (`Party_Remove` clears `+0` there at a count of 0), and
+  before `Party_Members` (`Party_Remove` clears `+0` there at a count of 0), and
   a 40-byte cell-record table of the fuzz's own: 32 regions, 29,664 bytes.
 - **Seeds**: the member count 0..3 (mostly 1..3); both lists' ids below
   24, the second often the first's in another order, a 0xFF now and then;
-  `ObjTrio` `+0x89` from the list, `+0x148` 0..7. Per function:
+  `Party_Members` `+0x89` from the list, `+0x148` 0..7. Per function:
   `Char_LevelUp` - old levels 0, 1, 97, 98, 99, above 99 and in between,
   the EXP at, one below or above a target level's sum (0..5 levels on),
   sometimes negative or `0x7FFFFFFF`, stat words at 998, 999, 1000 and
@@ -395,10 +395,10 @@ A group whose `args` writes memory has the same trap.
 - **`Party_Remove` of an id not in a list** writes 0xFF at the list's slot
   `count` (the second list's slot 3 is `0x904068`, the first list's slot 3
   is the second list's slot 0); at a count of 0 it clears `+0` of the
-  0x14C bytes before `ObjTrio` (`0x802BF4`) and passes
+  0x14C bytes before `Party_Members` (`0x802BF4`) and passes
   `Member_ClearState(0xFF)`.
 - **`Party_HealJoined` and `Party_PlaceForBattle` trust the member count**:
-  above 3 they write `ObjTrio` records past the three (the heal copies a
+  above 3 they write `Party_Members` records past the three (the heal copies a
   record to `+0x80` of each). Unchecked member ids index
   `Character_IndexById` past its 24 (as `Party_Join` and SE's
   `Party_AddToLists` do).

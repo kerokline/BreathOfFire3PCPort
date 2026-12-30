@@ -106,7 +106,7 @@ constexpr unsigned kRecords = 8;
 
 // Beyond the harness's 22 (which hold the chapter bytes, Cond_Flags with
 // both party lists, Field_MemberCount, the count word 0x903850, Sprite_Current,
-// ObjTrio, Sprite_Objects and Effect_Objects).
+// Party_Members, Sprite_Objects and Effect_Objects).
 const sh::Region kRegions[] = {
     {Key(&Field_ScriptFlags2), 4},
     {0x904AA0, 0xB0},                                    // the battle bytes: 0x904AAA, 0x904AE4, 0x904AE5

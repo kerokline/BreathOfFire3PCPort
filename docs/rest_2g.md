@@ -46,7 +46,7 @@ run on into the padding; no extent differs from the tool's by code).
 | PC | Bytes | Name | Reached by | What it does |
 |---|--:|---|---|---|
 | `0x597FA0` | 0x1A | `BattleResultWin_LevelUpStates` | `Window_Handler4Kinds`' stack table [0] | `call [esp + 4 +3]` over a stack table of one: `BattleResultWin_DrawLevelUp` |
-| `0x598810` | 0x79 | `BattleResultWin_ExpToNext` | E8 from `BattleResultWin_DrawExp` | (slot) the id `ObjTrio[slot] +0x89` made a roster index `r` by `0x4469D0`; the first word of `Char_ExpTable` rows `0..level` of `r` summed, less the record's EXP `+0xC`; 0 when below |
+| `0x598810` | 0x79 | `BattleResultWin_ExpToNext` | E8 from `BattleResultWin_DrawExp` | (slot) the id `Party_Members[slot] +0x89` made a roster index `r` by `0x4469D0`; the first word of `Char_ExpTable` rows `0..level` of `r` summed, less the record's EXP `+0xC`; 0 when below |
 | `0x598890` | 0x3E | `Window_Handler5Kinds` | `Field_RunTaskRecords`' handler table [5] | `call [esp + 4 +2]` over five: `GeneWin_GridStates`, BE7's `GeneWin_ChoiceStates`, `_ListStates`, `_List2States`, `_List3States` |
 | `0x5988D0` | 0x2E | `GeneWin_GridStates` | handler 5's stack [0] | `call [esp + 4 +3]` over three: `GeneWin_GridOpen`, `_GridSlideIn`, `_GridSlideOut` |
 | `0x598900` | 0xA7 | `GeneWin_GridOpen` | its stack [0] | `+8 = 0x18`, `+9 = 0x11`; the low byte of the eighteen words `0x939820..` cleared; a battle task `BattleTask_Create(0, 9)` per non-zero cell of `0x939A60[18]`, its `+0xB` and `+0x4B` the cell index; one `BattleTask_Create(0, 0xA)`; `+3 + 1` |

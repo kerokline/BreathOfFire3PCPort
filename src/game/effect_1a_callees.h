@@ -92,7 +92,7 @@ constexpr unsigned kExtraCount = 4;
 // kObjects: now Sprite_Objects (symbols.toml). Sprite_Objects, thirty of 0xA4
 constexpr unsigned kObjectCount = 30;
 constexpr std::uint32_t kObjectStride = 0xA4;
-// kLeader: now ObjTrio[0] (symbols.toml). ObjTrio 0
+// kLeader: now Party_Members[0] (symbols.toml). Party_Members 0
 constexpr ::bof3::image::Va kTextBuffer{0x904BA0};     // the text scratch sprintf writes
 constexpr ::bof3::image::Va kCounterByte{0x903848};
 constexpr ::bof3::image::Va kAccessoryA{0x904130};     // the two accessory bytes kind 3 names (the first read as a dword)

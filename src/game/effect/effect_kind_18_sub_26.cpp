@@ -110,16 +110,16 @@ void LinkAtRecord(int dy, unsigned size) {
     SH_CALL(MapView_LinkPrimAt)(static_cast<std::uint32_t>(so->x), static_cast<std::uint32_t>(so->z), dy, size);
 }
 
-// Whether the leader (ObjTrio record 0's x, z) stands at the record's cell:
+// Whether the leader (Party_Members record 0's x, z) stands at the record's cell:
 // with +8 set (the lid lies along x) its z within `across` of the cell's
 // middle row (+0x3A + 1) << 16 | 0x8000, and its x within `along` of the cell
 // +0x36 << 16 or the next; with +8 clear the same with x and z swapped.
 bool LeaderAt(const unsigned char* s, std::int32_t across, std::int32_t along) {
     const bool lengthwise = s[8] != 0;
-    const U first = lengthwise ? static_cast<std::uint32_t>(ObjTrio[0].z) : static_cast<std::uint32_t>(ObjTrio[0].x);
+    const U first = lengthwise ? static_cast<std::uint32_t>(Party_Members[0].z) : static_cast<std::uint32_t>(Party_Members[0].x);
     const U middle = ((static_cast<U>(SW(s + (lengthwise ? 0x3A : 0x36))) + 1u) << 16) | 0x8000u;
     if (Abs(first - middle) > across) return false;
-    const U second = (lengthwise ? static_cast<std::uint32_t>(ObjTrio[0].x) : static_cast<std::uint32_t>(ObjTrio[0].z)) - (static_cast<U>(SW(s + (lengthwise ? 0x36 : 0x3A))) << 16);
+    const U second = (lengthwise ? static_cast<std::uint32_t>(Party_Members[0].x) : static_cast<std::uint32_t>(Party_Members[0].z)) - (static_cast<U>(SW(s + (lengthwise ? 0x36 : 0x3A))) << 16);
     if (Abs(second) <= along) return true;
     return Abs(second - 0x10000u) <= along;
 }

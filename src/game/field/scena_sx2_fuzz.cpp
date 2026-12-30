@@ -155,7 +155,7 @@ const sh::Callee kCallees[] = {
 
 // Beyond the harness's 22 (which hold Cond_Flags with the story flags
 // 0x904030 and 0x904060; Field_MemberCount, Camera_Angles, Cond_AngleFB;
-// Sprite_Current; ObjTrio; Sprite_Objects; Effect_Objects).
+// Sprite_Current; Party_Members; Sprite_Objects; Effect_Objects).
 const sh::Region kRegions[] = {
     {CharacterRecords_addr, 8 * at::kRecordStride},   // AbilityList_ForType answers into it
     {at::kKeyItems, 0x20},

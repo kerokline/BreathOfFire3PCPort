@@ -219,7 +219,7 @@ moved into it), re-aims every relative call at a recorder and every
 distinct recorders, so an index error shows). 30,000 rounds, 1,500 per
 function; one round seeds a random object, sprite and member - the sprite
 the object half the time, as in the loops - every global the twenty touch
-(`Sprite_Objects` through `MoveScript_TintRecords`, `ObjTrio`,
+(`Sprite_Objects` through `MoveScript_TintRecords`, `Party_Members`,
 `Field_Request`, `Game_Mode`, the counters, the talk word, the encounter
 bytes), then the boundaries: timed move 0 or not, steps 0 / 1 / 2 and
 `0xF8..0xFB`, speed indexes 0..5, poses 3 / 4 / 6 / 10, types 1 / 3 / 4 /

@@ -102,7 +102,7 @@ std::uint32_t Hash(unsigned salt = 0) {
 constexpr int kFirstObject = -4, kObjects = 38;   // Sprite_Objects -4..33 (EventOp_5x / 9x may leave counts there)
 constexpr int kExtras = 8;                         // Sprite_ObjectsExtra 0..7 (Field_LeaderTalkTo reaches past 4)
 unsigned char* Object(int n) { return rv::Bytes(&Sprite_Objects[n]); }
-unsigned char* Member(int n) { return At(ObjTrio_addr) + n * at::kMemberStride; }
+unsigned char* Member(int n) { return At(Party_Members_addr) + n * at::kMemberStride; }
 
 alignas(4) unsigned char g_script[0x40];     // an op's bytes
 alignas(4) unsigned char g_zone[8];          // Area_ZoneAt's record
@@ -792,7 +792,7 @@ unsigned g_n;
 void UseRegions(unsigned mask) {
     g_n = 0;
     const auto add = [](Region r) { g_r[g_n++] = r; };
-    add(R(ObjTrio_addr, 3 * at::kMemberStride));              // ObjTrio: the leader, Field_State
+    add(R(Party_Members_addr, 3 * at::kMemberStride));              // Party_Members: the leader, Field_State
     add(R(0x903840, 0x30));                                   // the scratch words
     add(R(0x9039A0, 0x58));                                   // Field_ScriptFlags .. 0x9039F7
     add(R(0x905B80, 0x30));                                   // Field_StepCount .. Field_InputHeld (a dword)
@@ -1107,12 +1107,12 @@ void RunTests(unsigned rounds, unsigned only) {
                     *At(Field_ScriptFlags2_addr) &= 0xBF;
                 }
                 if (t.fn == kEncounter) {   // each of the chain's tests passed more often than not
-                    if (!OneIn(3)) SetWord(At(ObjTrio_addr + 0x134), 1 + Next() % 0x40);
+                    if (!OneIn(3)) SetWord(At(Party_Members_addr + 0x134), 1 + Next() % 0x40);
                     if (!OneIn(3)) Field_StepCount = static_cast<unsigned short>(OneIn(2) ? 0x40 + Next() % 0x40 : Next());
-                    if (!OneIn(3)) *At(ObjTrio_addr + 0x138) &= 0xFE;
+                    if (!OneIn(3)) *At(Party_Members_addr + 0x138) &= 0xFE;
                     if (!OneIn(3)) for (int i = 0; i < 3; ++i) Member(i)[0] &= 0xBF;
                     if (OneIn(2)) move_script::SetLong(At(EventOps_ScreenCounter_addr), static_cast<std::int32_t>(0xEF + Next() % 3));
-                    if (OneIn(2)) *At(ObjTrio_addr + 0x128) = static_cast<unsigned char>(3 + Next() % 2);
+                    if (OneIn(2)) *At(Party_Members_addr + 0x128) = static_cast<unsigned char>(3 + Next() % 2);
                 }
                 break;
             case kIdle:

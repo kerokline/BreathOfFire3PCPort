@@ -57,7 +57,7 @@ constexpr ::bof3::image::Va kGenes{0x904B84};            // u8[3]: the genes pic
 // kAiFlag: now BattleDamage_AiByteB97 (symbols.toml). u8: set by an AI row of kind 7
 
 // --- the command menu's cells (docs/battle_menu_states.md) ---
-// kMenuActor: now BattleE4_MenuActor (symbols.toml). unsigned char *: the acting member's ObjTrio record
+// kMenuActor: now BattleE4_MenuActor (symbols.toml). unsigned char *: the acting member's Party_Members record
 constexpr ::bof3::image::Va kCommandRecord{0x939FA0};    // unsigned char *: the member's +0x124
 
 // --- the keys (symbols.toml Input_Pressed, Field_ConfirmButtons, Field_CancelButtons: their
@@ -89,8 +89,8 @@ constexpr U kEnemyStride = 0x128;
 constexpr ::bof3::image::Va kAbilityRows{0x65C4DC};      // .data: 24 bytes an ability, +0 the element word
 constexpr ::bof3::image::Va kWeaponElement{0x657463};    // .data: NameTable_Weapons' element byte, 28 bytes a weapon
 
-// --- the party (ObjTrio, stride 0x14C) ---
-// kParty: now ObjTrio (symbols.toml).
+// --- the party (Party_Members, stride 0x14C) ---
+// kParty: now Party_Members (symbols.toml).
 constexpr U kPartyStride = 0x14C;
 
 // --- the window records (WindowRecords 0x803160, stride 0x24) the run uses ---

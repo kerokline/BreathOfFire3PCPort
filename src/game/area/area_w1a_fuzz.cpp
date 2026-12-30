@@ -440,7 +440,7 @@ void Seed40(unsigned k) {
         break;
     case k40Tail16:
         SeedAnswer();
-        if (ah::Often()) B(ObjTrio_addr + 0x89) = static_cast<unsigned char>(AH_PICK(2, 1, 3, 0x82));
+        if (ah::Often()) B(Party_Members_addr + 0x89) = static_cast<unsigned char>(AH_PICK(2, 1, 3, 0x82));
         if (ah::Often()) B(AreaW0a_TailKind_addr) = static_cast<unsigned char>(AH_PICK(0, 0, 0x10, 1));
         break;
     case k40Tail:
@@ -467,7 +467,7 @@ void Seed40(unsigned k) {
         break;
     case k40TileLit: PlantRuns(); break;
     case k40Behind:
-        if (ah::Often()) B(ObjTrio_addr + 0x8) = static_cast<unsigned char>(ah::Next() % 8 | (ah::Half() ? 0 : ah::Next() & 0xF8));
+        if (ah::Often()) B(Party_Members_addr + 0x8) = static_cast<unsigned char>(ah::Next() % 8 | (ah::Half() ? 0 : ah::Next() & 0xF8));
         break;
     case k40Draw:
         if (ah::Half()) Gfx_BufferIndex = static_cast<unsigned char>(ah::Next() % 2);

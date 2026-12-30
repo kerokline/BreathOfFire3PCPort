@@ -33,7 +33,7 @@ unsigned char& B(std::uint32_t address) { return *Mem(address); }
 extern "C" void __cdecl Area84_FlagIfLeaderMomo(void) {
     unsigned char* const member = Field_ActiveMember;
     member[0x80] = static_cast<unsigned char>(member[0x80] & 0xFE);
-    if (B(::bof3::Img(ObjTrio_addr) + 0x89) != 5) return;
+    if (B(::bof3::Img(Party_Members_addr) + 0x89) != 5) return;
     AH_CALL(Flags_Set)(Mem(::bof3::Img(Cond_Flags_addr) + 0xa0), 0x31);
     AH_CALL(MoveCmd_TestFB)(9, 0x10);
     Sprite_Current[0] = 0;

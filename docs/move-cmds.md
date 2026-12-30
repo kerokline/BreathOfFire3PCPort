@@ -252,7 +252,7 @@ change nothing.** Mismatching rounds of the function's 2,000 (of 20,000 for
 | V5 | 7 unsigned | 43 |
 | O1 | `MoveScript_ObjectKind`: `Sprite_Objects` to its end inclusive | 91 |
 | O2 | anything else 0 | 1,042 |
-| O3 | the third `ObjTrio` object missing | 98 |
+| O3 | the third `Party_Members` object missing | 98 |
 | O4 | `Sprite_ObjectsExtra` from its second byte | 117 |
 | E1 | `Sprite_ScriptPeek`: `> 0x80` | 132 |
 | E2 | 0 at the end | 315 |

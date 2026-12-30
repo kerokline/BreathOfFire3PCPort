@@ -67,9 +67,9 @@ constexpr ::bof3::image::Va kStats{0x939FE0};         // 32 bytes: the actor's e
 constexpr ::bof3::image::Va kMsgList{0x939FBC};       // 4 bytes per message (1-based): +0 the enemy, +2 the u16 message id
 // kCancelButtons: now Field_CancelButtons (symbols.toml). u16, Field_CancelButtons
 // kInputHeld: now Input_Held (symbols.toml). u16, Input_Held
-// The actor objects: 0..2 ObjTrio 0x802D40 stride 0x14C, 3.. the enemies
+// The actor objects: 0..2 Party_Members 0x802D40 stride 0x14C, 3.. the enemies
 // 0x93B960 stride 0x128 (actor - 3). Their enemy name records are +0x80.
-// kParty: now ObjTrio (symbols.toml).
+// kParty: now Party_Members (symbols.toml).
 constexpr std::uint32_t kPartyStride = 0x14C;
 // kEnemy: now Battle_Enemies (symbols.toml).
 constexpr std::uint32_t kEnemyStride = 0x128;

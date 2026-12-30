@@ -213,9 +213,9 @@ const ah::Region kRegions[] = {
     {0x905E20, 1},
     // the +0x89 bytes of records 3..5 after the party's: area 173's member
     // search reads them for a Field_MemberCount past 3
-    {ObjTrio_addr + 0x89 + 3 * at::kPartyStride, 1},
-    {ObjTrio_addr + 0x89 + 4 * at::kPartyStride, 1},
-    {ObjTrio_addr + 0x89 + 5 * at::kPartyStride, 1},
+    {Party_Members_addr + 0x89 + 3 * at::kPartyStride, 1},
+    {Party_Members_addr + 0x89 + 4 * at::kPartyStride, 1},
+    {Party_Members_addr + 0x89 + 5 * at::kPartyStride, 1},
 };
 
 // The slice the running Run seeds (its first index in kClones) and its area.
@@ -302,7 +302,7 @@ void Seed(unsigned slice_k) {
     case kMsgA: case kMsgB: {
         static const U kIds[] = {5, 8, 4, 2, 5, 8, 4, 2, 0, 1, 3, 6, 9, 0x85};
         for (unsigned m = 0; m < 6; ++m)
-            if (ah::Often()) B(ObjTrio_addr + 0x89 + m * at::kPartyStride) = static_cast<unsigned char>(ah::Pick(kIds, sizeof kIds / sizeof kIds[0]));
+            if (ah::Often()) B(Party_Members_addr + 0x89 + m * at::kPartyStride) = static_cast<unsigned char>(ah::Pick(kIds, sizeof kIds / sizeof kIds[0]));
         if (!ah::Often()) Field_MemberCount = static_cast<unsigned char>(AH_PICK(0, 1, 2, 3, 4, 5));
         break;
     }

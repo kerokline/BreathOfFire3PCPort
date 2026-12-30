@@ -214,7 +214,7 @@ extern "C" void __cdecl Scena16_EnterArea(void) {
 }
 
 // original 0x56B3A0: area 0x1F's set-up (PSX 0x801F6E30): the camera to
-// angles (0x100, 0, 0) and distance 0x100, ObjTrio_SetBit40, and once - on
+// angles (0x100, 0, 0) and distance 0x100, Party_Members_SetBit40, and once - on
 // flag 1 of the bits at 0x929ED0 - the pass flags 0, the flag set, run 3.
 // As the original has it: the flag pointer is read afresh for each call; the
 // pass flags get the test's result byte (0 on that path).
@@ -233,7 +233,7 @@ extern "C" void __cdecl Scena16_Area1F(void) {
 
 // original 0x56B400: area 4's set-up (PSX 0x801F6EB0): once, on flag 0, the
 // pass flags 0, the flag set, ScriptFlags_Set40 and run 2; then, while
-// Cond_ByteFD is 2, the pass flags 0x1F and ObjTrio_SetBit40 (a tail jump).
+// Cond_ByteFD is 2, the pass flags 0x1F and Party_Members_SetBit40 (a tail jump).
 extern "C" void __cdecl Scena16_Area04(void) {
     const unsigned char seen = g.flags_test(FlagBits(), 0);
     if (seen == 0) {
@@ -249,7 +249,7 @@ extern "C" void __cdecl Scena16_Area04(void) {
 
 // original 0x56B450: area 2's set-up (PSX 0x801F6F30). Once, on flag 2: the
 // counters cleared, elevation 0x300, Kind2_Place(0), the first angle + 0xAA,
-// an effect of mode 0x40 at the angle before that step, ObjTrio_SetBit40,
+// an effect of mode 0x40 at the angle before that step, Party_Members_SetBit40,
 // the dwords 0x802D74 / 0x802D78 = 0x330000 / 0x400000, flag 2 set. Else,
 // once, on flag 10: flag 10 set, 0x531F90(0), and Field_Kind2X / Z =
 // 0x260000 / 0x1B8000.
@@ -263,8 +263,8 @@ extern "C" void __cdecl Scena16_Area02(void) {
         SetWord(AngleAt(0), static_cast<unsigned>(Word(AngleAt(0))) + 0xAA);
         PlaceEffect([] { return Angle(0) - 0xAA; }, 0x40);
         g.obj_trio();
-        ObjTrio[0].x = 0x330000;
-        ObjTrio[0].z = 0x400000;
+        Party_Members[0].x = 0x330000;
+        Party_Members[0].z = 0x400000;
         g.flags_set(FlagBits(), 2);
         return;
     }

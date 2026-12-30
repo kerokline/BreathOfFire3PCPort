@@ -3,7 +3,7 @@
 // icon wheel, tile, equipment compare, ability, item and save-slot panels),
 // the movement script's ops 87, 88, DB, E9 and F9 with their state handlers,
 // five event-script placement ops, thirteen event-script conditions,
-// EventScript_SkipIf and ObjTrio_ClearBit40 - through the scenario harness's
+// EventScript_SkipIf and Party_Members_ClearBit40 - through the scenario harness's
 // field mode (scenario_harness.h, Group::field). docs/field_o.md.
 #pragma once
 

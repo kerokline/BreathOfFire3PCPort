@@ -294,7 +294,7 @@ std::uint32_t TurnEffect(const std::uint32_t* a, std::uint32_t answer) {
 std::uint32_t WindowEffect(const std::uint32_t* a, std::uint32_t answer) {
     const unsigned member = (a[0] & 0xFF) - 0xD;
     if (member < 3 && mh::Noise() % 2 == 0) {
-        unsigned char* const m = mh::Mem(ObjTrio_addr + member * mh::at::kPartyStride);
+        unsigned char* const m = mh::Mem(Party_Members_addr + member * mh::at::kPartyStride);
         static const unsigned kFields[] = {8, 0x89, 0x2E, 0x30};
         m[kFields[mh::Noise() % 4]] = static_cast<unsigned char>(mh::Noise());
     }
@@ -304,7 +304,7 @@ std::uint32_t WindowEffect(const std::uint32_t* a, std::uint32_t answer) {
 // AreaMap_Elevation: party record 0's +0x34 / +0x38 moved half the time
 // (Accession_ApplyB reads them back after it).
 std::uint32_t ElevationEffect(const std::uint32_t*, std::uint32_t answer) {
-    if (mh::Noise() % 2 == 0) SetLong(mh::Mem(ObjTrio_addr + 0x34 + 4 * (mh::Noise() & 1)), static_cast<std::int32_t>(mh::Noise()));
+    if (mh::Noise() % 2 == 0) SetLong(mh::Mem(Party_Members_addr + 0x34 + 4 * (mh::Noise() & 1)), static_cast<std::int32_t>(mh::Noise()));
     return answer;
 }
 
@@ -392,7 +392,7 @@ mh::Region g_regions[] = {
 
 unsigned char Byte(std::uint32_t v) { return static_cast<unsigned char>(v); }
 unsigned char* Sc() { return Sprite_Current; }
-unsigned char* Party(unsigned i) { return mh::Mem(ObjTrio_addr + i * mh::at::kPartyStride); }
+unsigned char* Party(unsigned i) { return mh::Mem(Party_Members_addr + i * mh::at::kPartyStride); }
 
 // The group's cells a recorder may move (the harness's case 14).
 void Disturb(std::uint32_t h) {
