@@ -8,7 +8,9 @@ true today. When they disagree, this one is right and `PLAN.md` needs updating.
 
 ## Where we are
 
-**Play in RecompLauncher goes straight to the game, 2026-12-30 (branch `feat/recomplauncher-straight-to-game`, not merged; DIV-0277).** `recomplauncher.json` says `start.opens` = `game`, and under RecompLauncher our settings window opens only with the new `recomplauncher_window=1`, which its Settings window row sets. Nine starts checked on Windows with a stand-in for the game; not yet tried from RecompLauncher itself.
+**`v0.6.5-beta.6`, 2026-12-30 (not tagged, not published).** A small release (the owner): the paragraph below, and what `main` took since `v0.6.4-beta.6` - PRs #415, #416 and #432 to #435 ([`releases/v0.6.5-beta.6.md`](releases/v0.6.5-beta.6.md)).
+
+**Play in RecompLauncher goes straight to the game, 2026-12-30 (branch `feat/recomplauncher-straight-to-game`, in `v0.6.5-beta.6`, not merged; DIV-0277).** `recomplauncher.json` says `start.opens` = `game`, and under RecompLauncher our settings window opens only with the new `recomplauncher_window=1`, which its Settings window row sets. Nine starts checked on Windows with a stand-in for the game; not yet tried from RecompLauncher itself.
 
 **The naming scan, 2026-12-30 (branch `refactor/naming-scan-high`, not in `main` yet; [`naming-scan-2026-12.md`](naming-scan-2026-12.md)).** The names and docs read against what is known of the game now: 290 candidates ranked, the 100 of high certainty renamed and the stale docs corrected. The 32-bit game's code is the same but in two places that the scan's doc names. The save editor's faerie village fields say Food, Jobs unlocked, Culture level, Clear power and Build power. The game was not run.
 
