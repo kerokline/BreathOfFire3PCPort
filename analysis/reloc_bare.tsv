@@ -636,14 +636,14 @@ literal	src/game/core/title_states.cpp	0x5A99AD	1	case 0x5A99AD: return f(&StubT
 literal	src/game/core/title_states.cpp	0x5A99AD	1	constexpr Call kMenuCalls[] = {{0xa, 0x4624d0}, {0x11, 0x4df820}, {0x1d, 0x5a9914}, {0x25, 0x5a99ad}};
 literal	src/game/core/transition.cpp	0x4981F1	1	{0x4981F1, 0x4983F1},
 literal	src/game/core/transition.cpp	0x4983F1	1	{0x4981F1, 0x4983F1},
-literal	src/game/core/transition.cpp	0x7E0680	1	constexpr std::uint32_t kYaw = 0x929EC8, kPitch = 0x929ECC, kYawCopy = 0x7E0680, kPitchCopy = 0x7E0684;
-literal	src/game/core/transition.cpp	0x7E0684	1	constexpr std::uint32_t kYaw = 0x929EC8, kPitch = 0x929ECC, kYawCopy = 0x7E0680, kPitchCopy = 0x7E0684;
+literal	src/game/core/transition.cpp	0x7E0680	1	constexpr std::uint32_t kPitch = 0x929EC8, kYaw = 0x929ECC, kPitchCopy = 0x7E0680, kYawCopy = 0x7E0684;
+literal	src/game/core/transition.cpp	0x7E0684	1	constexpr std::uint32_t kPitch = 0x929EC8, kYaw = 0x929ECC, kPitchCopy = 0x7E0680, kYawCopy = 0x7E0684;
 literal	src/game/core/transition.cpp	0x904AA0	1	constexpr std::uint32_t kBattleBytes = 0x904AA0;
 literal	src/game/core/transition.cpp	0x905DA0	1	constexpr std::uint32_t kMode11Bytes = 0x905DA0;
-literal	src/game/core/transition.cpp	0x929EC8	1	constexpr std::uint32_t kCameraYaw = 0x929EC8;
-literal	src/game/core/transition.cpp	0x929EC8	1	constexpr std::uint32_t kYaw = 0x929EC8, kPitch = 0x929ECC, kYawCopy = 0x7E0680, kPitchCopy = 0x7E0684;
-literal	src/game/core/transition.cpp	0x929ECC	1	constexpr std::uint32_t kCameraAngle = 0x929ECC;
-literal	src/game/core/transition.cpp	0x929ECC	1	constexpr std::uint32_t kYaw = 0x929EC8, kPitch = 0x929ECC, kYawCopy = 0x7E0680, kPitchCopy = 0x7E0684;
+literal	src/game/core/transition.cpp	0x929EC8	1	constexpr std::uint32_t kCameraPitch = 0x929EC8;
+literal	src/game/core/transition.cpp	0x929EC8	1	constexpr std::uint32_t kPitch = 0x929EC8, kYaw = 0x929ECC, kPitchCopy = 0x7E0680, kYawCopy = 0x7E0684;
+literal	src/game/core/transition.cpp	0x929ECC	1	constexpr std::uint32_t kCameraYaw = 0x929ECC;
+literal	src/game/core/transition.cpp	0x929ECC	1	constexpr std::uint32_t kPitch = 0x929EC8, kYaw = 0x929ECC, kPitchCopy = 0x7E0680, kYawCopy = 0x7E0684;
 literal	src/game/crt_rest.cpp	0x58F000	1	if (at - ::bof3::ImageBase() < 0x58F000u)
 literal	src/game/crt_rest.cpp	0x58F000	1	if (at - image < 0x58F000u)
 literal	src/game/d3d_draw_callees.h	0x5C41D8	1	constexpr rdata::Const kHalf{0x5C41D8};
@@ -1813,7 +1813,7 @@ literal	src/game/scena_sc1_callees.h	0x7DEE44	1	constexpr std::uint32_t kChoiceB
 literal	src/game/scena_sc1_callees.h	0x7DEE48	1	constexpr std::uint32_t kChoiceWord = 0x7DEE48;
 literal	src/game/scena_sc1_callees.h	0x903848	1	constexpr std::uint32_t kCounters = 0x903848;
 literal	src/game/scena_sc1_callees.h	0x903A7B	1	constexpr std::uint32_t kMemberRecords = 0x903A7B;
-literal	src/game/scena_sc1_callees.h	0x90410C	1	constexpr std::uint32_t kStoryFlags = 0x90410C;
+literal	src/game/scena_sc1_callees.h	0x90410C	1	constexpr std::uint32_t kPassageFinds = 0x90410C;
 literal	src/game/scena_sc1_callees.h	0x929EC2	1	constexpr std::uint32_t kShopByteC = 0x929EC2;
 literal	src/game/scena_sc2_callees.h	0x7DEE44	1	constexpr std::uint32_t kChoiceBits = 0x7DEE44;
 literal	src/game/scena_sc2_callees.h	0x903848	1	constexpr std::uint32_t kCounters = 0x903848;
@@ -1830,7 +1830,7 @@ literal	src/game/scena_sc3_callees.h	0x903849	1	constexpr std::uint32_t kCounter
 literal	src/game/scena_sc3_callees.h	0x9039A2	1	constexpr std::uint32_t kScriptFlags = 0x9039A2;
 literal	src/game/scena_sc3_callees.h	0x9039A3	1	constexpr std::uint32_t kScriptFlagsHi = 0x9039A3;
 literal	src/game/scena_sc3_callees.h	0x929EC2	1	constexpr std::uint32_t kMemberCount2 = 0x929EC2;
-literal	src/game/scena_sc3_callees.h	0x929ECC	1	constexpr std::uint32_t kPitch = 0x929ECC;
+literal	src/game/scena_sc3_callees.h	0x929ECC	1	constexpr std::uint32_t kYaw = 0x929ECC;
 literal	src/game/scena_sc3_callees.h	0x937F98	1	constexpr std::uint32_t kPendingKind = 0x937F98;
 literal	src/game/scena_sc5_callees.h	0x661018	1	constexpr std::uint32_t kMemberBytes = 0x661018;
 literal	src/game/scena_sc5_callees.h	0x7DEE44	1	constexpr std::uint32_t kMsgFlags = 0x7DEE44;
@@ -1878,7 +1878,7 @@ literal	src/game/scena_sc7_callees.h	0x9039A3	1	constexpr std::uint32_t kScriptF
 literal	src/game/scena_sc7_callees.h	0x9039F0	1	constexpr std::uint32_t kDrawPool = 0x9039F0;
 literal	src/game/scena_sc7_callees.h	0x904554	1	constexpr std::uint32_t kKeyItems = 0x904554;
 literal	src/game/scena_sc7_callees.h	0x904CE0	1	constexpr std::uint32_t kTextRecords = 0x904CE0;
-literal	src/game/scena_sc7_callees.h	0x929ECC	1	constexpr std::uint32_t kPitch = 0x929ECC;
+literal	src/game/scena_sc7_callees.h	0x929ECC	1	constexpr std::uint32_t kYaw = 0x929ECC;
 literal	src/game/scena_sc9a_callees.h	0x7E11E0	1	constexpr std::uint32_t kEffects = 0x7E11E0;
 literal	src/game/scena_sc9a_callees.h	0x8034E4	1	constexpr std::uint32_t kRun = 0x8034E4;
 literal	src/game/scena_sc9a_callees.h	0x8034E6	1	constexpr std::uint32_t kTimer = 0x8034E6;

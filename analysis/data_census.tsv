@@ -5547,15 +5547,15 @@ site	src/game/battle/battle_flow_fuzz.cpp	484	global	At	at::kPhase	0x904aa0	-	no
 site	src/game/battle/battle_flow_fuzz.cpp	507	global	At	EventBattle_Id_addr	0x904aaa	-	exact	EventBattle_Id	unsigned char	1
 site	src/game/battle/battle_flow_fuzz.cpp	524	global	At	BattleFlow_AnimGate_addr	0x904b8e	-	exact	BattleFlow_AnimGate	unsigned char	1
 site	src/game/battle/battle_flow_fuzz.cpp	527	global	At	at::kTurnGate	0x904b34	-	none	-	-	1
-site	src/game/battle/battle_flow_fuzz.cpp	528	global	At	at::kFormation	0x904b35	-	none	-	-	1
+site	src/game/battle/battle_flow_fuzz.cpp	528	global	At	at::kActKind	0x904b35	-	none	-	-	1
 site	src/game/battle/battle_flow_fuzz.cpp	529	global	At	at::kMagicId	0x904b80	-	none	-	-	1
 site	src/game/battle/battle_flow_fuzz.cpp	537	global	At	at::kTurnGate	0x904b34	-	none	-	-	1
-site	src/game/battle/battle_flow_fuzz.cpp	538	global	At	at::kFormation	0x904b35	-	none	-	-	1
-site	src/game/battle/battle_flow_fuzz.cpp	538	global	At	at::kFormation	0x904b35	-	none	-	-	1
+site	src/game/battle/battle_flow_fuzz.cpp	538	global	At	at::kActKind	0x904b35	-	none	-	-	1
+site	src/game/battle/battle_flow_fuzz.cpp	538	global	At	at::kActKind	0x904b35	-	none	-	-	1
 site	src/game/battle/battle_flow_fuzz.cpp	539	global	At	at::kMagicId	0x904b80	-	none	-	-	1
 site	src/game/battle/battle_flow_fuzz.cpp	540	global	At	BattleFlow_AnimGate_addr	0x904b8e	-	exact	BattleFlow_AnimGate	unsigned char	1
 site	src/game/battle/battle_flow_fuzz.cpp	548	global	At	at::kTurnGate	0x904b34	-	none	-	-	1
-site	src/game/battle/battle_flow_fuzz.cpp	549	global	At	at::kFormation	0x904b35	-	none	-	-	1
+site	src/game/battle/battle_flow_fuzz.cpp	549	global	At	at::kActKind	0x904b35	-	none	-	-	1
 site	src/game/battle/battle_flow_fuzz.cpp	549	global	At	at::kMagicId	0x904b80	-	none	-	-	1
 site	src/game/battle/battle_flow_fuzz.cpp	550	global	At	BattleFlow_AnimGate_addr	0x904b8e	-	exact	BattleFlow_AnimGate	unsigned char	1
 site	src/game/battle/battle_flow_fuzz.cpp	558	global	At	Battle_EnemiesLeft_addr	0x904ab3	-	exact	Battle_EnemiesLeft	unsigned char	1
@@ -7427,7 +7427,7 @@ site	src/game/battle/enemy_op.cpp	1050	global	AbilityByteEnemyAiOps	enemy_ai_ops
 site	src/game/battle/enemy_op.cpp	1051	global	At	enemy_ai_ops::at::kRoundFlags	0x904aa8	-	none	-	-	0
 site	src/game/battle/enemy_op.cpp	1051	global	At	enemy_ai_ops::at::kRoundFlags	0x904aa8	-	none	-	-	0
 site	src/game/battle/enemy_op.cpp	1072	global	At	battle_flow::at::kTurnGate	0x904b34	-	none	-	-	0
-site	src/game/battle/enemy_op.cpp	1073	global	At	battle_flow::at::kFormation	0x904b35	-	none	-	-	0
+site	src/game/battle/enemy_op.cpp	1073	global	At	battle_flow::at::kActKind	0x904b35	-	none	-	-	0
 site	src/game/battle/enemy_op.cpp	1073	global	At	battle_flow::at::kMagicId	0x904b80	-	none	-	-	0
 site	src/game/battle/enemy_op.cpp	1203	record	Word	PtrInEnemyAiOps(Enemy() + 0xF8) + 6	-	via=PtrInEnemyAiOps	-	-	-	0
 site	src/game/battle/enemy_op.cpp	1302	global	AbilityByte	battle_e3::at::kAbilityFlags5	0x65c4dd	-	none	-	-	0
@@ -24523,7 +24523,7 @@ site	src/game/scenario/scena_01_2.cpp	682	global	At	scena_sc1::at::kCounters	0x9
 site	src/game/scenario/scena_01_2.cpp	921	record	Bytes	rv::Bytes(Effect_Objects)	-	base=Effect_Objects	-	-	-	0
 site	src/game/scenario/scena_01_2.cpp	1011	global	At	scena_sc1::at::kChoiceWord	0x7dee48	-	none	-	-	0
 site	src/game/scenario/scena_01_2.cpp	1012	global	At	scena_sc1::at::kChoiceBits	0x7dee44	-	none	-	-	0
-site	src/game/scenario/scena_01_2.cpp	1013	global	At	scena_sc1::at::kStoryFlags	0x90410c	-	none	-	-	0
+site	src/game/scenario/scena_01_2.cpp	1013	global	At	scena_sc1::at::kPassageFinds	0x90410c	-	none	-	-	0
 site	src/game/scenario/scena_01_2.cpp	1062	global	At	CharacterRecords_addr + 0xb + member * 0xA4	0x903a70	-	exact	CharacterRecords	records::CharRecord	0
 site	src/game/scenario/scena_01_2.cpp	2267	global	At	scena_sc1::at::kEffectX	0x660d60	-	none	-	-	0
 site	src/game/scenario/scena_01_2.cpp	2267	record	SetLong	rec() + 0x10	-	via=rec	-	-	-	0
@@ -24577,11 +24577,11 @@ site	src/game/scenario/scena_03.cpp	200	global	At	Cond_Flags_addr + 0x18	0x903fa
 site	src/game/scenario/scena_03.cpp	222	global	At	Camera_Yaw_addr	0x929ecc	-	exact	Camera_Yaw	unsigned long	0
 site	src/game/scenario/scena_03.cpp	237	global	At	Camera_Yaw_addr	0x929ecc	-	exact	Camera_Yaw	unsigned long	0
 site	src/game/scenario/scena_03.cpp	342	global	At	Gene_Bits_addr	0x904650	-	exact	Gene_Bits	unsigned long	0
-site	src/game/scenario/scena_03.cpp	1011	global	S16	scena_sc3::at::kPitch	0x929ecc	-	exact	Camera_Yaw	unsigned long	0
+site	src/game/scenario/scena_03.cpp	1011	global	S16	scena_sc3::at::kYaw	0x929ecc	-	exact	Camera_Yaw	unsigned long	0
 site	src/game/scenario/scena_03.cpp	1012	record	SetLong	e + 0x64	-	via=TakeEffect	-	-	-	0
 site	src/game/scenario/scena_03.cpp	1013	record	SetLong	e + 0x68	-	via=TakeEffect	-	-	-	0
 site	src/game/scenario/scena_03.cpp	1014	record	SetLong	e + 0x6C	-	via=TakeEffect	-	-	-	0
-site	src/game/scenario/scena_03.cpp	1034	global	S16	scena_sc3::at::kPitch	0x929ecc	-	exact	Camera_Yaw	unsigned long	0
+site	src/game/scenario/scena_03.cpp	1034	global	S16	scena_sc3::at::kYaw	0x929ecc	-	exact	Camera_Yaw	unsigned long	0
 site	src/game/scenario/scena_03.cpp	1035	record	SetLong	e + 0x64	-	via=TakeEffect	-	-	-	0
 site	src/game/scenario/scena_03.cpp	1036	record	SetLong	e + 0x68	-	via=TakeEffect	-	-	-	0
 site	src/game/scenario/scena_03.cpp	1037	record	SetLong	e + 0x6C	-	via=TakeEffect	-	-	-	0
@@ -24604,14 +24604,14 @@ site	src/game/scenario/scena_04_2.cpp	69	global	Byte	scena_sc3::at::kScriptFlags
 site	src/game/scenario/scena_04_2.cpp	78	record	At	table + 4u * static_cast<std::uint32_t>(index)	-	-	-	-	-	0
 site	src/game/scenario/scena_04_2.cpp	103	global	At	Effect_Objects_addr + ((static_cast<std::uint32_t>(scena_sc3	0x7e11e0	-	exact	Effect_Objects	records::EffectObject	0
 site	src/game/scenario/scena_04_2.cpp	115	global	At	Effect_Objects_addr + static_cast<std::uint32_t>(static_cast	0x7e11e0	-	exact	Effect_Objects	records::EffectObject	0
-site	src/game/scenario/scena_04_2.cpp	143	global	S16	scena_sc3::at::kPitch	0x929ecc	-	exact	Camera_Yaw	unsigned long	0
+site	src/game/scenario/scena_04_2.cpp	143	global	S16	scena_sc3::at::kYaw	0x929ecc	-	exact	Camera_Yaw	unsigned long	0
 site	src/game/scenario/scena_04_2.cpp	144	record	SetLong	e + 0x64	-	via=TakeEffect	-	-	-	0
 site	src/game/scenario/scena_04_2.cpp	145	record	SetLong	e + 0x68	-	via=TakeEffect	-	-	-	0
 site	src/game/scenario/scena_04_2.cpp	146	record	SetLong	e + 0x6C	-	via=TakeEffect	-	-	-	0
 site	src/game/scenario/scena_04_2.cpp	226	global	At	Camera_Yaw_addr	0x929ecc	-	exact	Camera_Yaw	unsigned long	0
 site	src/game/scenario/scena_04_2.cpp	390	global	At	Cond_Flags_addr + 0x20	0x903fb0	-	inside	Cond_Flags+0x20	unsigned char	0
 site	src/game/scenario/scena_04_2.cpp	457	global	Byte	scena_sc3::at::kMembers	0x802d40	-	exact	Party_Members	records::PartyMember	0
-site	src/game/scenario/scena_04_2.cpp	461	global	S16	scena_sc3::at::kPitch	0x929ecc	-	exact	Camera_Yaw	unsigned long	0
+site	src/game/scenario/scena_04_2.cpp	461	global	S16	scena_sc3::at::kYaw	0x929ecc	-	exact	Camera_Yaw	unsigned long	0
 site	src/game/scenario/scena_04_2.cpp	462	record	SetLong	e + 0x64	-	table=0x929ecc	-	-	-	0
 site	src/game/scenario/scena_04_2.cpp	463	record	SetLong	e + 0x68	-	table=0x929ecc	-	-	-	0
 site	src/game/scenario/scena_04_2.cpp	464	record	SetLong	e + 0x6C	-	table=0x929ecc	-	-	-	0
@@ -24706,7 +24706,7 @@ site	src/game/scenario/scena_07_2.cpp	413	global	TakeInto	scena_sc7::at::kSlot_a
 site	src/game/scenario/scena_07_2.cpp	420	global	TakeInto	scena_sc7::at::kSlot_addr	0x903850	-	exact	SharedScratch	records::SharedScratch	0
 site	src/game/scenario/scena_07_2.cpp	424	record	SetLong	e + 0x64	-	via=Slot850	-	-	-	0
 site	src/game/scenario/scena_07_2.cpp	425	record	SetLong	e + 0x68	-	via=Slot850	-	-	-	0
-site	src/game/scenario/scena_07_2.cpp	426	global	S16	scena_sc7::at::kPitch	0x929ecc	-	exact	Camera_Yaw	unsigned long	0
+site	src/game/scenario/scena_07_2.cpp	426	global	S16	scena_sc7::at::kYaw	0x929ecc	-	exact	Camera_Yaw	unsigned long	0
 site	src/game/scenario/scena_07_2.cpp	426	record	SetLong	e + 0x6C	-	via=Slot850	-	-	-	0
 site	src/game/scenario/scena_07_2.cpp	449	global	At	Camera_Yaw_addr	0x929ecc	-	exact	Camera_Yaw	unsigned long	0
 site	src/game/scenario/scena_07_2.cpp	460	global	TakeInto	scena_sc7::at::kSlot_addr	0x903850	-	exact	SharedScratch	records::SharedScratch	0
@@ -24715,9 +24715,9 @@ site	src/game/scenario/scena_07_2.cpp	569	global	Byte	scena_sc7::at::kEffectArg	
 site	src/game/scenario/scena_07_2.cpp	581	record	Bytes	rv::Bytes(Party_Members)	-	base=Party_Members	-	-	-	0
 site	src/game/scenario/scena_07_2.cpp	599	global	TakeInto	scena_sc7::at::kSlot_addr	0x903850	-	exact	SharedScratch	records::SharedScratch	0
 site	src/game/scenario/scena_07_2.cpp	614	global	TakeInto	scena_sc7::at::kSlot_addr	0x903850	-	exact	SharedScratch	records::SharedScratch	0
-site	src/game/scenario/scena_07_2.cpp	615	global	S16	scena_sc7::at::kPitch	0x929ecc	-	exact	Camera_Yaw	unsigned long	0
+site	src/game/scenario/scena_07_2.cpp	615	global	S16	scena_sc7::at::kYaw	0x929ecc	-	exact	Camera_Yaw	unsigned long	0
 site	src/game/scenario/scena_07_2.cpp	630	global	TakeInto	scena_sc7::at::kSlot_addr	0x903850	-	exact	SharedScratch	records::SharedScratch	0
-site	src/game/scenario/scena_07_2.cpp	632	global	S16	scena_sc7::at::kPitch	0x929ecc	-	exact	Camera_Yaw	unsigned long	0
+site	src/game/scenario/scena_07_2.cpp	632	global	S16	scena_sc7::at::kYaw	0x929ecc	-	exact	Camera_Yaw	unsigned long	0
 site	src/game/scenario/scena_07_2.cpp	679	record	At	rec + 2	-	-	-	-	-	0
 site	src/game/scenario/scena_07_2.cpp	742	global	At	scena_sc7::at::kMessage	0x7dee48	-	none	-	-	0
 site	src/game/scenario/scena_07_2.cpp	852	global	TakeInto	scena_sc7::at::kSlot_addr	0x903850	-	exact	SharedScratch	records::SharedScratch	0
@@ -24756,7 +24756,7 @@ site	src/game/scenario/scena_08_2.cpp	207	global	At	Cond_Flags_addr + 0x40	0x903
 site	src/game/scenario/scena_08_2.cpp	208	global	At	scena_sc7::at::kCounters	0x903848	-	none	-	-	0
 site	src/game/scenario/scena_08_2.cpp	211	global	At	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
 site	src/game/scenario/scena_08_2.cpp	263	global	TakeInto	scena_sc7::at::kSlot_addr	0x903850	-	exact	SharedScratch	records::SharedScratch	0
-site	src/game/scenario/scena_08_2.cpp	265	global	S16	scena_sc7::at::kPitch	0x929ecc	-	exact	Camera_Yaw	unsigned long	0
+site	src/game/scenario/scena_08_2.cpp	265	global	S16	scena_sc7::at::kYaw	0x929ecc	-	exact	Camera_Yaw	unsigned long	0
 site	src/game/scenario/scena_08_2.cpp	280	global	At	Scena08_Kept_addr + 0x4	0x6bc724	-	inside	Scena08_Kept+0x4	unsigned char	0
 site	src/game/scenario/scena_08_2.cpp	281	global	At	Scena08_Kept_addr + 0x8	0x6bc728	-	inside	Scena08_Kept+0x8	unsigned char	0
 site	src/game/scenario/scena_08_2.cpp	299	global	Byte	scena_sc7::at::kCounter3	0x90384b	-	none	-	-	0
@@ -24772,7 +24772,7 @@ site	src/game/scenario/scena_08_2.cpp	633	global	TakeInto	scena_sc7::at::kSlot_a
 site	src/game/scenario/scena_08_2.cpp	650	global	At	Gene_Bits_addr	0x904650	-	exact	Gene_Bits	unsigned long	0
 site	src/game/scenario/scena_08_2.cpp	651	global	At	Gene_Bits_addr	0x904650	-	exact	Gene_Bits	unsigned long	0
 site	src/game/scenario/scena_08_2.cpp	682	global	Byte	scena_sc7::at::kCounter3	0x90384b	-	none	-	-	0
-site	src/game/scenario/scena_08_2.cpp	790	global	S16	scena_sc7::at::kPitch	0x929ecc	-	exact	Camera_Yaw	unsigned long	0
+site	src/game/scenario/scena_08_2.cpp	790	global	S16	scena_sc7::at::kYaw	0x929ecc	-	exact	Camera_Yaw	unsigned long	0
 site	src/game/scenario/scena_08_2.cpp	796	global	TakeInto	scena_sc7::at::kSlot_addr	0x903850	-	exact	SharedScratch	records::SharedScratch	0
 site	src/game/scenario/scena_08_2.cpp	962	global	At	Scena08_Kept_addr + 0x8	0x6bc728	-	inside	Scena08_Kept+0x8	unsigned char	0
 site	src/game/scenario/scena_08_2.cpp	963	global	At	Scena08_Kept_addr + 0x4	0x6bc724	-	inside	Scena08_Kept+0x4	unsigned char	0
@@ -25775,10 +25775,10 @@ site	src/game/scenario/scena_sc5_fuzz.cpp	525	global	B	at::kMsgFlags	0x7dee44	-	
 site	src/game/scenario/scena_sc5_fuzz.cpp	525	global	B	at::kMsgFlags	0x7dee44	-	none	-	-	1
 site	src/game/scenario/scena_sc5_fuzz.cpp	526	global	B	Cond_Flags_addr + 0xd2 + (h >> 12) % 3	0x903f90	-	exact	Cond_Flags	unsigned char	1
 site	src/game/scenario/scena_sc5_fuzz.cpp	527	global	B	at::kCounters	0x903848	-	none	-	-	1
-site	src/game/scenario/scena_sc5_fuzz.cpp	528	global	B	ScenaSc5_BitsDAF_addr	0x903daf	-	exact	ScenaSc5_BitsDAF	unsigned char	1
-site	src/game/scenario/scena_sc5_fuzz.cpp	528	global	B	ScenaSc5_BitsDAF_addr	0x903daf	-	exact	ScenaSc5_BitsDAF	unsigned char	1
-site	src/game/scenario/scena_sc5_fuzz.cpp	529	global	B	ScenaSc5_BitsE53_addr	0x903e53	-	exact	ScenaSc5_BitsE53	unsigned char	1
-site	src/game/scenario/scena_sc5_fuzz.cpp	529	global	B	ScenaSc5_BitsE53_addr	0x903e53	-	exact	ScenaSc5_BitsE53	unsigned char	1
+site	src/game/scenario/scena_sc5_fuzz.cpp	528	global	B	CharacterRecords_addr + 5 * 0xA4 + 0xB	0x903daf	-	inside	CharacterRecords+0x33f	records::CharRecord	1
+site	src/game/scenario/scena_sc5_fuzz.cpp	528	global	B	CharacterRecords_addr + 5 * 0xA4 + 0xB	0x903daf	-	inside	CharacterRecords+0x33f	records::CharRecord	1
+site	src/game/scenario/scena_sc5_fuzz.cpp	529	global	B	CharacterRecords_addr + 6 * 0xA4 + 0xB	0x903e53	-	inside	CharacterRecords+0x3e3	records::CharRecord	1
+site	src/game/scenario/scena_sc5_fuzz.cpp	529	global	B	CharacterRecords_addr + 6 * 0xA4 + 0xB	0x903e53	-	inside	CharacterRecords+0x3e3	records::CharRecord	1
 site	src/game/scenario/scena_sc5_fuzz.cpp	530	global	B	ScenaSc5_Level_addr	0x803150	-	exact	ScenaSc5_Level	unsigned char	1
 site	src/game/scenario/scena_sc5_fuzz.cpp	531	global	B	at::kCounters	0x903848	-	none	-	-	1
 site	src/game/scenario/scena_sc5_fuzz.cpp	543	global	B	Draw_PassFlags_addr	0x7e0918	-	exact	Draw_PassFlags	unsigned char	1
@@ -29545,8 +29545,8 @@ const	kObject2Turn	0x7deffa	data	1	src/game/effect_3d_callees.h:42(effect_3d::at
 const	kFieldObjectsEnd	0x7df3a0	data	1	src/game/worldmap_area_callees.h:35(worldmap_area::at)	-	-	inside	records::SpriteObject	at
 const	kRepeatLatch	0x7e01b8	data	7	src/game/battle_actor_copies_callees.h:46(battle_actor_copies::at);src/game/battle_e4_callees.h:74(battle_e4::at);src/game/battle_e5_callees.h:75(battle_e5::at);src/game/battle_menu_states_callees.h:57(battle_menu_states::at);src/game/item_use_callees.h:68(item_use::at);src/game/rest_3b_callees.h:64(rest_3b::at);src/game/shop_states_callees.h:64(shop_states::at)	-	-	none	-	at
 const	kPacketNext	0x7e0670	data	4	src/game/area_w2e_callees.h:94(area_w2e::at);src/game/boss_harness.h:124(boss_harness::at);src/game/rest_2c_callees.h:107(rest_2c::at);src/game/scenario_harness.h:81(scenario_harness::at)	Gfx_PacketNext	data	exact	unsigned char *	at
-const	kYawCopy	0x7e0680	data	1	src/game/core/transition.cpp:322((anon))	Light_AnglesCopy	data	exact	short	module
-const	kPitchCopy	0x7e0684	data	1	src/game/core/transition.cpp:322((anon))	-	-	inside	short	module
+const	kPitchCopy	0x7e0680	data	1	src/game/core/transition.cpp:322((anon))	Light_AnglesCopy	data	exact	short	module
+const	kYawCopy	0x7e0684	data	1	src/game/core/transition.cpp:322((anon))	-	-	inside	short	module
 const	kClutMap	0x7e06a0	data	1	src/game/battle_sprites_callees.h:56(battle_sprites::at)	-	-	none	-	at
 const	kTintMarks	0x7e06a0	data	1	src/game/mode_flow_callees.h:77(mode_flow::at)	-	-	none	-	at
 const	kMemberPos	0x7e06e0	data	2	src/game/field_hidden_callees.h:69(field_hidden::at);src/game/inventory_ops_callees.h:29(inventory_ops::at)	-	-	none	-	at
@@ -30066,8 +30066,8 @@ const	kBestCounts	0x9040ec	data	1	src/game/effect_1e_callees.h:35(effect_1e::at)
 const	kFzItemsHeld	0x9040ec	data	1	src/game/area/area_w3g_fuzz.cpp:720(area_w3g::(anon))	Fish_RecordSizes	data	exact	unsigned char	module
 const	kItemsHeld	0x9040ec	data	6	src/game/area_w0b_callees.h:55(area_w0b::at);src/game/area_w1b_callees.h:116(area_w1b::at);src/game/area_w1e_callees.h:80(area_w1e::at);src/game/area_w2b_callees.h:80(area_w2b::at);src/game/area_w3a_callees.h:63(area_w3a::at);src/game/area_w3g_callees.h:109(area_w3g::at)	Fish_RecordSizes	data	exact	unsigned char	at
 const	kKindCounts	0x9040ec	data	3	src/game/effect_1a_callees.h:100(effect_1a::at);src/game/effect_1f_callees.h:25(effect_1f::at);src/game/field_e1_callees.h:63(field_e1::at)	Fish_RecordSizes	data	exact	unsigned char	at
+const	kPassageFinds	0x90410c	data	1	src/game/scena_sc1_callees.h:29(scena_sc1::at)	-	-	none	-	at
 const	kPassageFlags	0x90410c	data	1	src/game/event_leader_callees.h:69(event_leader::at)	-	-	none	-	at
-const	kStoryFlags	0x90410c	data	1	src/game/scena_sc1_callees.h:29(scena_sc1::at)	-	-	none	-	at
 const	kPartySetCurrent	0x90412c	data	1	src/game/sprite_pose.h:15(sprite_pose::at)	PartySet_Current	data	exact	unsigned char	at
 const	kSelector	0x90412c	data	2	src/game/scena_sc12_callees.h:44(scena_sc12::at);src/game/scena_sc9a_callees.h:44(scena_sc9a::at)	PartySet_Current	data	exact	unsigned char	at
 const	kAccessoryA	0x904130	data	1	src/game/effect_1a_callees.h:98(effect_1a::at)	-	-	none	-	at
@@ -30229,7 +30229,7 @@ const	kActing	0x904b34	data	1	src/game/battle_odds_callees.h:33(battle_odds)	-	-
 const	kActor	0x904b34	data	25	src/game/area_harness.h:79(area_harness::at);src/game/battle_actions_callees.h:51(battle_actions::at);src/game/battle_e1_callees.h:96(battle_e1::at);src/game/battle_e2_callees.h:52(battle_e2::at);src/game/battle_e3_callees.h:53(battle_e3::at);src/game/battle_e4_callees.h:61(battle_e4::at);src/game/battle_e5_callees.h:46(battle_e5::at);src/game/battle_e6_callees.h:32(battle_e6::at);src/game/battle_sprites_callees.h:35(battle_sprites::at);src/game/boss_harness.h:76(boss_harness::at);src/game/boss_sa_callees.h:46(boss_sa::at);src/game/boss_sb_callees.h:32(boss_sb::at);src/game/boss_sc_callees.h:38(boss_sc::at);src/game/boss_se_callees.h:47(boss_se::at);src/game/boss_sg_callees.h:35(boss_sg::at);src/game/boss_sh_callees.h:48(boss_sh::at);src/game/boss_sj_callees.h:29(boss_sj::at);src/game/enemy_ai_ops_callees.h:51(enemy_ai_ops::at);src/game/magic_fx_reached_callees.h:44(magic_fx_reached::at);src/game/magic_harness.h:47(magic_harness::at);src/game/rest_3a_callees.h:57(rest_3a::at);src/game/rest_3b_callees.h:46(rest_3b::at);src/game/rest_3c_callees.h:52(rest_3c::at);src/game/rest_3d_callees.h:25(rest_3d::at);src/game/scenario_harness.h:146(scenario_harness::at)	-	-	none	-	at
 const	kActorIndex	0x904b34	data	1	src/game/battle_items_callees.h:66(battle_items::at)	-	-	none	-	at
 const	kTurnGate	0x904b34	data	2	src/game/battle_flow_callees.h:63(battle_flow::at);src/game/battle_fx_tasks_callees.h:47(battle_fx_tasks::at)	-	-	none	-	at
-const	kActKind	0x904b35	data	6	src/game/battle_e2_callees.h:53(battle_e2::at);src/game/battle_e3_callees.h:54(battle_e3::at);src/game/boss_sd_callees.h:36(boss_sd::at);src/game/boss_se_callees.h:48(boss_se::at);src/game/boss_sf_callees.h:47(boss_sf::at);src/game/boss_sh_callees.h:49(boss_sh::at)	-	-	none	-	at
+const	kActKind	0x904b35	data	7	src/game/battle_e2_callees.h:53(battle_e2::at);src/game/battle_e3_callees.h:54(battle_e3::at);src/game/battle_flow_callees.h:64(battle_flow::at);src/game/boss_sd_callees.h:36(boss_sd::at);src/game/boss_se_callees.h:48(boss_se::at);src/game/boss_sf_callees.h:47(boss_sf::at);src/game/boss_sh_callees.h:49(boss_sh::at)	-	-	none	-	at
 const	kActingKind	0x904b35	data	4	src/game/battle_e5_callees.h:47(battle_e5::at);src/game/rest_3b_callees.h:47(rest_3b::at);src/game/rest_3c_callees.h:53(rest_3c::at);src/game/rest_3d_callees.h:26(rest_3d::at)	-	-	none	-	at
 const	kActingKind	0x904b35	data	2	src/game/battle_misc_callees.h:83(battle_misc);src/game/magic/revive.cpp:44((anon))	-	-	none	-	module
 const	kAction	0x904b35	data	1	src/game/boss_sc_callees.h:39(boss_sc::at)	-	-	none	-	at
@@ -30238,7 +30238,6 @@ const	kActorKind	0x904b35	data	1	src/game/magic/shield_spark.cpp:43((anon))	-	-	
 const	kAutoMode	0x904b35	data	2	src/game/battle_sprites_callees.h:36(battle_sprites::at);src/game/rest_4a_callees.h:28(rest_4a::at)	-	-	none	-	at
 const	kCommandKind	0x904b35	data	1	src/game/boss_sb_callees.h:33(boss_sb::at)	-	-	none	-	at
 const	kCommandKind	0x904b35	data	2	src/game/magic/buff_spike.cpp:39((anon));src/game/magic/magic_s18_fuzz.cpp:181(magic_s18::(anon))	-	-	none	-	module
-const	kFormation	0x904b35	data	1	src/game/battle_flow_callees.h:64(battle_flow::at)	-	-	none	-	at
 const	kSide	0x904b35	data	1	src/game/magic/magic_088.cpp:71((anon))	-	-	none	-	module
 const	kActingSprite	0x904b3c	data	1	src/game/boss_harness.h:168(boss_harness::at)	MagicS23_ActorSprite	data	exact	void *	at
 const	kActing2	0x904b40	data	1	src/game/battle_e1_callees.h:98(battle_e1::at)	BattleSprites_Action	data	exact	unsigned long	at
@@ -30407,15 +30406,15 @@ const	kMemberCount2	0x929ec2	data	1	src/game/scena_sc3_callees.h:66(scena_sc3::a
 const	kShopByteC	0x929ec2	data	2	src/game/scena_sc1_callees.h:56(scena_sc1::at);src/game/scena_sc2_callees.h:57(scena_sc2::at)	-	-	none	-	at
 const	kShopKind	0x929ec2	data	1	src/game/shop_states_callees.h:32(shop_states::at)	-	-	none	-	at
 const	kShopNumber	0x929ec3	data	1	src/game/shop_states_callees.h:33(shop_states::at)	ShopStates_ShopNumber	data	exact	unsigned char	at
-const	kCameraYaw	0x929ec8	data	1	src/game/core/transition.cpp:83((anon))	Camera_Angles	data	exact	short	module
-const	kYaw	0x929ec8	data	1	src/game/core/transition.cpp:322((anon))	Camera_Angles	data	exact	short	module
+const	kCameraPitch	0x929ec8	data	1	src/game/core/transition.cpp:83((anon))	Camera_Angles	data	exact	short	module
+const	kPitch	0x929ec8	data	1	src/game/core/transition.cpp:322((anon))	Camera_Angles	data	exact	short	module
 const	kFzAngle1	0x929eca	data	1	src/game/area/area_w3g_fuzz.cpp:65(area_w3g::(anon))	-	-	inside	short	module
 const	kAngle2	0x929ecc	data	1	src/game/scena_sc6_callees.h:75(scena_sc6::at)	Camera_Yaw	data	exact	unsigned long	at
 const	kAngle2	0x929ecc	data	2	src/game/scenario/scena_15_2.cpp:89((anon));src/game/scenario/scena_17.cpp:86((anon))	Camera_Yaw	data	exact	unsigned long	module
 const	kAngleFB	0x929ecc	data	3	src/game/scena_sc13_callees.h:66(scena_sc13::at);src/game/scena_sc9a_callees.h:59(scena_sc9a::at);src/game/scena_sc9b_callees.h:57(scena_sc9b::at)	Camera_Yaw	data	exact	unsigned long	at
-const	kCameraAngle	0x929ecc	data	1	src/game/core/transition.cpp:85((anon))	Camera_Yaw	data	exact	unsigned long	module
-const	kPitch	0x929ecc	data	2	src/game/scena_sc3_callees.h:57(scena_sc3::at);src/game/scena_sc7_callees.h:66(scena_sc7::at)	Camera_Yaw	data	exact	unsigned long	at
-const	kPitch	0x929ecc	data	1	src/game/core/transition.cpp:322((anon))	Camera_Yaw	data	exact	unsigned long	module
+const	kCameraYaw	0x929ecc	data	1	src/game/core/transition.cpp:85((anon))	Camera_Yaw	data	exact	unsigned long	module
+const	kYaw	0x929ecc	data	2	src/game/scena_sc3_callees.h:57(scena_sc3::at);src/game/scena_sc7_callees.h:66(scena_sc7::at)	Camera_Yaw	data	exact	unsigned long	at
+const	kYaw	0x929ecc	data	1	src/game/core/transition.cpp:322((anon))	Camera_Yaw	data	exact	unsigned long	module
 const	kFlagBase	0x929ed0	data	1	src/game/area_w0b_callees.h:64(area_w0b::at)	Chapter_FlagRow	data	exact	unsigned long	at
 const	kFlagBits	0x929ed0	data	1	src/game/boss_harness.h:122(boss_harness::at)	Chapter_FlagRow	data	exact	unsigned long	at
 const	kFlagRow	0x929ed0	data	2	src/game/area_w4f_callees.h:57(area_w4f::at);src/game/scenario_harness.h:57(scenario_harness::at)	Chapter_FlagRow	data	exact	unsigned long	at
@@ -30671,15 +30670,15 @@ const	kPCureId	0xfffffff5	value	1	src/game/battle_damage_callees.h:24(battle_dam
 #count record_sites_param	710
 #count record_sites_family_unknown	1738
 #count record_strides	0x28:186 0x4:73 0x14:51 0x8:45 0xa4:40 0x84:32 0x20:31 0x18:29 0xc:23 0x14c:19 0x3:15 0x10:13
-#count global_sites_covered_exact	9150
-#count global_sites_covered_inside	2373
+#count global_sites_covered_exact	9146
+#count global_sites_covered_inside	2377
 #count global_sites_uncovered	6102
 #count global_sites_ambiguous	2
 #count at_refs_struct_or_array	502
 #count at_constant_definitions	4104
 #count at_constant_definitions_in_callees_h	3901
-#count at_constants_name_value	2874
-#count at_constants_data	1751
+#count at_constants_name_value	2873
+#count at_constants_data	1750
 #count at_constants_code	388
 #count at_constants_value	735
 #count at_constants_unresolved	0
@@ -30706,6 +30705,6 @@ const	kPCureId	0xfffffff5	value	1	src/game/battle_damage_callees.h:24(battle_dam
 #count stride_names	100
 #count stride_values	37
 #count static_assert_offsetof_sizeof	771
-#count symbols_data	3264
-#count symbols_data_ctype	3169
+#count symbols_data	3262
+#count symbols_data_ctype	3167
 #count symbols_data_count	2419

@@ -5547,15 +5547,15 @@ src/game/battle/battle_flow_fuzz.cpp	Current	global	At	at::kPhase	0	0x904aa0	-	n
 src/game/battle/battle_flow_fuzz.cpp	Current	global	At	EventBattle_Id_addr	0	0x904aaa	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (EventBattle_Id_addr - -)	c4-tc
 src/game/battle/battle_flow_fuzz.cpp	Current	global	At	BattleFlow_AnimGate_addr	0	0x904b8e	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (BattleFlow_AnimGate_addr - -)	c4-tc
 src/game/battle/battle_flow_fuzz.cpp	Current	global	At	at::kTurnGate	0	0x904b34	-	no-entry	at::kTurnGate 0x904b34 -	b0
-src/game/battle/battle_flow_fuzz.cpp	Current	global	At	at::kFormation	0	0x904b35	-	no-entry	at::kFormation 0x904b35 -	b0
+src/game/battle/battle_flow_fuzz.cpp	Current	global	At	at::kActKind	0	0x904b35	-	no-entry	at::kFormation 0x904b35 -	b0
 src/game/battle/battle_flow_fuzz.cpp	Current	global	At	at::kMagicId	0	0x904b80	-	no-entry	at::kMagicId 0x904b80 -	b0
 src/game/battle/battle_flow_fuzz.cpp	Current	global	At	at::kTurnGate	1	0x904b34	-	no-entry	at::kTurnGate 0x904b34 -	b0
-src/game/battle/battle_flow_fuzz.cpp	Current	global	At	at::kFormation	1	0x904b35	-	no-entry	at::kFormation 0x904b35 -	b0
-src/game/battle/battle_flow_fuzz.cpp	Current	global	At	at::kFormation	2	0x904b35	-	no-entry	at::kFormation 0x904b35 -	b0
+src/game/battle/battle_flow_fuzz.cpp	Current	global	At	at::kActKind	1	0x904b35	-	no-entry	at::kFormation 0x904b35 -	b0
+src/game/battle/battle_flow_fuzz.cpp	Current	global	At	at::kActKind	2	0x904b35	-	no-entry	at::kFormation 0x904b35 -	b0
 src/game/battle/battle_flow_fuzz.cpp	Current	global	At	at::kMagicId	1	0x904b80	-	no-entry	at::kMagicId 0x904b80 -	b0
 src/game/battle/battle_flow_fuzz.cpp	Current	global	At	BattleFlow_AnimGate_addr	1	0x904b8e	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (BattleFlow_AnimGate_addr - -)	c4-tc
 src/game/battle/battle_flow_fuzz.cpp	Current	global	At	at::kTurnGate	2	0x904b34	-	no-entry	at::kTurnGate 0x904b34 -	b0
-src/game/battle/battle_flow_fuzz.cpp	Current	global	At	at::kFormation	3	0x904b35	-	no-entry	at::kFormation 0x904b35 -	b0
+src/game/battle/battle_flow_fuzz.cpp	Current	global	At	at::kActKind	3	0x904b35	-	no-entry	at::kFormation 0x904b35 -	b0
 src/game/battle/battle_flow_fuzz.cpp	Current	global	At	at::kMagicId	2	0x904b80	-	no-entry	at::kMagicId 0x904b80 -	b0
 src/game/battle/battle_flow_fuzz.cpp	Current	global	At	BattleFlow_AnimGate_addr	2	0x904b8e	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (BattleFlow_AnimGate_addr - -)	c4-tc
 src/game/battle/battle_flow_fuzz.cpp	Current	global	At	Battle_EnemiesLeft_addr	0	0x904ab3	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (Battle_EnemiesLeft_addr - -)	c4-tc
@@ -7427,7 +7427,7 @@ src/game/battle/enemy_op.cpp	EnemyOp_HitEnd	global	AbilityByteEnemyAiOps	enemy_a
 src/game/battle/enemy_op.cpp	EnemyOp_HitEnd	global	At	enemy_ai_ops::at::kRoundFlags	7	0x904aa8	-	no-entry	at::kRoundFlags 0x904aa8 -	b0
 src/game/battle/enemy_op.cpp	EnemyOp_HitEnd	global	At	enemy_ai_ops::at::kRoundFlags	8	0x904aa8	-	no-entry	at::kRoundFlags 0x904aa8 -	b0
 src/game/battle/enemy_op.cpp	BattleEnemy_Chance70	global	At	battle_flow::at::kTurnGate	0	0x904b34	-	no-entry	at::kTurnGate 0x904b34 -	b0
-src/game/battle/enemy_op.cpp	BattleEnemy_Chance70	global	At	battle_flow::at::kFormation	0	0x904b35	-	no-entry	at::kFormation 0x904b35 -	b0
+src/game/battle/enemy_op.cpp	BattleEnemy_Chance70	global	At	battle_flow::at::kActKind	0	0x904b35	-	no-entry	at::kFormation 0x904b35 -	b0
 src/game/battle/enemy_op.cpp	BattleEnemy_Chance70	global	At	battle_flow::at::kMagicId	0	0x904b80	-	no-entry	at::kMagicId 0x904b80 -	b0
 src/game/battle/enemy_op.cpp	EnemyOp_DeathFlash	record	Word	PtrInEnemyAiOps(Enemy() + 0xF8) + 6	0	-	via=PtrInEnemyAiOps	not-record	not one of the nine records.h families (via=PtrIn)	b1-battle
 src/game/battle/enemy_op.cpp	EnemyOp_CastStart	global	AbilityByte	battle_e3::at::kAbilityFlags5	0	0x65c4dd	-	no-entry	at::kAbilityFlags5 0x65c4dd -	b0
@@ -24523,7 +24523,7 @@ src/game/scenario/scena_01_2.cpp	Scena01_Start	global	At	scena_sc1::at::kCounter
 src/game/scenario/scena_01_2.cpp	Scena01_Scene03	record	Bytes	rv::Bytes(Effect_Objects)	0	-	base=Effect_Objects	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
 src/game/scenario/scena_01_2.cpp	Scena01_Scene06	global	At	scena_sc1::at::kChoiceWord	0	0x7dee48	-	no-entry	at::kChoiceWord 0x7dee48 -	b0
 src/game/scenario/scena_01_2.cpp	Scena01_Scene06	global	At	scena_sc1::at::kChoiceBits	0	0x7dee44	-	no-entry	at::kChoiceBits 0x7dee44 -	b0
-src/game/scenario/scena_01_2.cpp	Scena01_Scene06	global	At	scena_sc1::at::kStoryFlags	0	0x90410c	-	no-entry	at::kStoryFlags 0x90410c -	b0
+src/game/scenario/scena_01_2.cpp	Scena01_Scene06	global	At	scena_sc1::at::kPassageFinds	0	0x90410c	-	no-entry	at::kStoryFlags 0x90410c -	b0
 src/game/scenario/scena_01_2.cpp	Scena01_Scene06	global	At	CharacterRecords_addr + 0xb + member * 0xA4	0	0x903a70	-	addr-form	an <Name>_addr spelling typed_convert left (a pointer form, a computed index, or a gated refusal)	c4-rule
 src/game/scenario/scena_01_2.cpp	Scena01_PlaceEffect	global	At	scena_sc1::at::kEffectX	0	0x660d60	-	no-entry	at::kEffectX 0x660d60 -	b0
 src/game/scenario/scena_01_2.cpp	Scena01_PlaceEffect	record	SetLong	rec() + 0x10	0	-	via=rec	order	EffectObject: a store through a pointer read afresh (Sprite_Current, Rec(), Object(Count())) whose value is computed: an assignment would read the pointer after the value, not before as the setter call does	b1-scen_ui
@@ -24577,11 +24577,11 @@ src/game/scenario/scena_03.cpp	Scena03_Start	global	At	Cond_Flags_addr + 0x18	0	
 src/game/scenario/scena_03.cpp	Scena03_EnterArea	global	At	Camera_Yaw_addr	0	0x929ecc	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Camera_Yaw_addr - -)	c4-tc
 src/game/scenario/scena_03.cpp	Scena03_EnterArea	global	At	Camera_Yaw_addr	1	0x929ecc	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Camera_Yaw_addr - -)	c4-tc
 src/game/scenario/scena_03.cpp	Scena03_Scene1	global	At	Gene_Bits_addr	0	0x904650	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Gene_Bits_addr - -)	c4-tc
-src/game/scenario/scena_03.cpp	Scena03_Scene7	global	S16	scena_sc3::at::kPitch	0	0x929ecc	-	width	at::kPitch 0x929ecc Camera_Yaw	b0
+src/game/scenario/scena_03.cpp	Scena03_Scene7	global	S16	scena_sc3::at::kYaw	0	0x929ecc	-	width	at::kPitch 0x929ecc Camera_Yaw	b0
 src/game/scenario/scena_03.cpp	Scena03_Scene7	record	SetLong	e + 0x64	0	-	via=TakeEffect	pad	EffectObject SetLong pad_64: the offset is padding in records.h	b1-scen_ui
 src/game/scenario/scena_03.cpp	Scena03_Scene7	record	SetLong	e + 0x68	0	-	via=TakeEffect	pad	EffectObject SetLong pad_64: the offset is padding in records.h	b1-scen_ui
 src/game/scenario/scena_03.cpp	Scena03_Scene7	record	SetLong	e + 0x6C	0	-	via=TakeEffect	pad	EffectObject SetLong pad_64: the offset is padding in records.h	b1-scen_ui
-src/game/scenario/scena_03.cpp	Scena03_Scene7	global	S16	scena_sc3::at::kPitch	1	0x929ecc	-	width	at::kPitch 0x929ecc Camera_Yaw	b0
+src/game/scenario/scena_03.cpp	Scena03_Scene7	global	S16	scena_sc3::at::kYaw	1	0x929ecc	-	width	at::kPitch 0x929ecc Camera_Yaw	b0
 src/game/scenario/scena_03.cpp	Scena03_Scene7	record	SetLong	e + 0x64	1	-	via=TakeEffect	pad	EffectObject SetLong pad_64: the offset is padding in records.h	b1-scen_ui
 src/game/scenario/scena_03.cpp	Scena03_Scene7	record	SetLong	e + 0x68	1	-	via=TakeEffect	pad	EffectObject SetLong pad_64: the offset is padding in records.h	b1-scen_ui
 src/game/scenario/scena_03.cpp	Scena03_Scene7	record	SetLong	e + 0x6C	1	-	via=TakeEffect	pad	EffectObject SetLong pad_64: the offset is padding in records.h	b1-scen_ui
@@ -24604,14 +24604,14 @@ src/game/scenario/scena_04_2.cpp	void	global	Byte	scena_sc3::at::kScriptFlags	1	
 src/game/scenario/scena_04_2.cpp	void	record	At	table + 4u * static_cast<std::uint32_t>(index)	0	-	-	computed	offset computed at run time: table + 4u * static_cast<std::uint32_t>(index)	b1-field
 src/game/scenario/scena_04_2.cpp	TakeEffect	global	At	Effect_Objects_addr + ((static_cast<std::uint32_t>(scena_sc3	0	0x7e11e0	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Effect_Objects_addr - -)	c4-tc
 src/game/scenario/scena_04_2.cpp	TakeKeptEffect	global	At	Effect_Objects_addr + static_cast<std::uint32_t>(static_cast	0	0x7e11e0	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Effect_Objects_addr - -)	c4-tc
-src/game/scenario/scena_04_2.cpp	Effect13Cam	global	S16	scena_sc3::at::kPitch	0	0x929ecc	-	width	at::kPitch 0x929ecc Camera_Yaw	b0
+src/game/scenario/scena_04_2.cpp	Effect13Cam	global	S16	scena_sc3::at::kYaw	0	0x929ecc	-	width	at::kPitch 0x929ecc Camera_Yaw	b0
 src/game/scenario/scena_04_2.cpp	Effect13Cam	record	SetLong	e + 0x64	0	-	via=TakeEffect	pad	EffectObject SetLong pad_64: the offset is padding in records.h	b1-scen_ui
 src/game/scenario/scena_04_2.cpp	Effect13Cam	record	SetLong	e + 0x68	0	-	via=TakeEffect	pad	EffectObject SetLong pad_64: the offset is padding in records.h	b1-scen_ui
 src/game/scenario/scena_04_2.cpp	Effect13Cam	record	SetLong	e + 0x6C	0	-	via=TakeEffect	pad	EffectObject SetLong pad_64: the offset is padding in records.h	b1-scen_ui
 src/game/scenario/scena_04_2.cpp	Scene2Body	global	At	Camera_Yaw_addr	0	0x929ecc	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Camera_Yaw_addr - -)	c4-tc
 src/game/scenario/scena_04_2.cpp	Scena04_Start	global	At	Cond_Flags_addr + 0x20	0	0x903fb0	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Cond_Flags_addr - -)	c4-tc
 src/game/scenario/scena_04_2.cpp	Scena04_EnterArea	global	Byte	scena_sc3::at::kMembers	0	0x802d40	-	index	at::kMembers 0x802d40 Party_Members	b0
-src/game/scenario/scena_04_2.cpp	Scena04_EnterArea	global	S16	scena_sc3::at::kPitch	0	0x929ecc	-	width	at::kPitch 0x929ecc Camera_Yaw	b0
+src/game/scenario/scena_04_2.cpp	Scena04_EnterArea	global	S16	scena_sc3::at::kYaw	0	0x929ecc	-	width	at::kPitch 0x929ecc Camera_Yaw	b0
 src/game/scenario/scena_04_2.cpp	Scena04_EnterArea	record	SetLong	e + 0x64	0	-	table=0x929ecc	pad	EffectObject SetLong pad_64: the offset is padding in records.h	b1-scen_ui
 src/game/scenario/scena_04_2.cpp	Scena04_EnterArea	record	SetLong	e + 0x68	0	-	table=0x929ecc	pad	EffectObject SetLong pad_64: the offset is padding in records.h	b1-scen_ui
 src/game/scenario/scena_04_2.cpp	Scena04_EnterArea	record	SetLong	e + 0x6C	0	-	table=0x929ecc	pad	EffectObject SetLong pad_64: the offset is padding in records.h	b1-scen_ui
@@ -24706,7 +24706,7 @@ src/game/scenario/scena_07_2.cpp	Scena07_Scene2	global	TakeInto	scena_sc7::at::k
 src/game/scenario/scena_07_2.cpp	Scena07_Scene2	global	TakeInto	scena_sc7::at::kSlot_addr	3	0x903850	-	helper	reached through a module helper typed_convert does not evaluate (at::kSlot_addr - -)	c4-tc
 src/game/scenario/scena_07_2.cpp	Scena07_Scene2	record	SetLong	e + 0x64	0	-	via=Slot850	pad	EffectObject SetLong pad_64: the offset is padding in records.h	b1-scen_ui
 src/game/scenario/scena_07_2.cpp	Scena07_Scene2	record	SetLong	e + 0x68	0	-	via=Slot850	pad	EffectObject SetLong pad_64: the offset is padding in records.h	b1-scen_ui
-src/game/scenario/scena_07_2.cpp	Scena07_Scene2	global	S16	scena_sc7::at::kPitch	0	0x929ecc	-	width	at::kPitch 0x929ecc Camera_Yaw	b0
+src/game/scenario/scena_07_2.cpp	Scena07_Scene2	global	S16	scena_sc7::at::kYaw	0	0x929ecc	-	width	at::kPitch 0x929ecc Camera_Yaw	b0
 src/game/scenario/scena_07_2.cpp	Scena07_Scene2	record	SetLong	e + 0x6C	0	-	via=Slot850	pad	EffectObject SetLong pad_64: the offset is padding in records.h	b1-scen_ui
 src/game/scenario/scena_07_2.cpp	Scena07_Scene2	global	At	Camera_Yaw_addr	0	0x929ecc	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Camera_Yaw_addr - -)	c4-tc
 src/game/scenario/scena_07_2.cpp	Scena07_Scene2	global	TakeInto	scena_sc7::at::kSlot_addr	4	0x903850	-	helper	reached through a module helper typed_convert does not evaluate (at::kSlot_addr - -)	c4-tc
@@ -24715,9 +24715,9 @@ src/game/scenario/scena_07_2.cpp	Scena07_Scene4	global	Byte	scena_sc7::at::kEffe
 src/game/scenario/scena_07_2.cpp	Scena07_Scene4	record	Bytes	rv::Bytes(Party_Members)	1	-	base=Party_Members	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
 src/game/scenario/scena_07_2.cpp	Scena07_Scene4	global	TakeInto	scena_sc7::at::kSlot_addr	0	0x903850	-	helper	reached through a module helper typed_convert does not evaluate (at::kSlot_addr - -)	c4-tc
 src/game/scenario/scena_07_2.cpp	Scena07_Scene4	global	TakeInto	scena_sc7::at::kSlot_addr	1	0x903850	-	helper	reached through a module helper typed_convert does not evaluate (at::kSlot_addr - -)	c4-tc
-src/game/scenario/scena_07_2.cpp	Scena07_Scene4	global	S16	scena_sc7::at::kPitch	0	0x929ecc	-	width	at::kPitch 0x929ecc Camera_Yaw	b0
+src/game/scenario/scena_07_2.cpp	Scena07_Scene4	global	S16	scena_sc7::at::kYaw	0	0x929ecc	-	width	at::kPitch 0x929ecc Camera_Yaw	b0
 src/game/scenario/scena_07_2.cpp	Scena07_Scene4	global	TakeInto	scena_sc7::at::kSlot_addr	2	0x903850	-	helper	reached through a module helper typed_convert does not evaluate (at::kSlot_addr - -)	c4-tc
-src/game/scenario/scena_07_2.cpp	Scena07_Scene4	global	S16	scena_sc7::at::kPitch	1	0x929ecc	-	width	at::kPitch 0x929ecc Camera_Yaw	b0
+src/game/scenario/scena_07_2.cpp	Scena07_Scene4	global	S16	scena_sc7::at::kYaw	1	0x929ecc	-	width	at::kPitch 0x929ecc Camera_Yaw	b0
 src/game/scenario/scena_07_2.cpp	Scena07_TimedEffects	record	At	rec + 2	0	-	-	no-struct	no records.h family is evidenced for this pointer (-)	b1-scen_ui
 src/game/scenario/scena_07_2.cpp	Scena07_Scene6	global	At	scena_sc7::at::kMessage	0	0x7dee48	-	no-entry	at::kMessage 0x7dee48 -	b0
 src/game/scenario/scena_07_2.cpp	Scena07_Scene6	global	TakeInto	scena_sc7::at::kSlot_addr	0	0x903850	-	helper	reached through a module helper typed_convert does not evaluate (at::kSlot_addr - -)	c4-tc
@@ -24756,7 +24756,7 @@ src/game/scenario/scena_08_2.cpp	Scena08_Start	global	At	Cond_Flags_addr + 0x40	
 src/game/scenario/scena_08_2.cpp	Scena08_Start	global	At	scena_sc7::at::kCounters	0	0x903848	-	no-entry	at::kCounters 0x903848 -	b0
 src/game/scenario/scena_08_2.cpp	Scena08_Start	global	At	Cond_Flags_addr + 0xa0	0	0x904030	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Cond_Flags_addr - -)	c4-tc
 src/game/scenario/scena_08_2.cpp	Scena08_EnterArea	global	TakeInto	scena_sc7::at::kSlot_addr	0	0x903850	-	helper	reached through a module helper typed_convert does not evaluate (at::kSlot_addr - -)	c4-tc
-src/game/scenario/scena_08_2.cpp	Scena08_EnterArea	global	S16	scena_sc7::at::kPitch	0	0x929ecc	-	width	at::kPitch 0x929ecc Camera_Yaw	b0
+src/game/scenario/scena_08_2.cpp	Scena08_EnterArea	global	S16	scena_sc7::at::kYaw	0	0x929ecc	-	width	at::kPitch 0x929ecc Camera_Yaw	b0
 src/game/scenario/scena_08_2.cpp	Scena08_EnterArea	global	At	Scena08_Kept_addr + 0x4	0	0x6bc724	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Scena08_Kept_addr - -)	c4-tc
 src/game/scenario/scena_08_2.cpp	Scena08_EnterArea	global	At	Scena08_Kept_addr + 0x8	0	0x6bc728	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Scena08_Kept_addr - -)	c4-tc
 src/game/scenario/scena_08_2.cpp	Scena08_EnterArea	global	Byte	scena_sc7::at::kCounter3	0	0x90384b	-	no-entry	at::kCounter3 0x90384b -	b0
@@ -24772,7 +24772,7 @@ src/game/scenario/scena_08_2.cpp	Scena08_Scene3	global	TakeInto	scena_sc7::at::k
 src/game/scenario/scena_08_2.cpp	Scena08_Scene3	global	At	Gene_Bits_addr	0	0x904650	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Gene_Bits_addr - -)	c4-tc
 src/game/scenario/scena_08_2.cpp	Scena08_Scene3	global	At	Gene_Bits_addr	1	0x904650	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Gene_Bits_addr - -)	c4-tc
 src/game/scenario/scena_08_2.cpp	Scena08_Scene4	global	Byte	scena_sc7::at::kCounter3	0	0x90384b	-	no-entry	at::kCounter3 0x90384b -	b0
-src/game/scenario/scena_08_2.cpp	Scena08_Scene6	global	S16	scena_sc7::at::kPitch	0	0x929ecc	-	width	at::kPitch 0x929ecc Camera_Yaw	b0
+src/game/scenario/scena_08_2.cpp	Scena08_Scene6	global	S16	scena_sc7::at::kYaw	0	0x929ecc	-	width	at::kPitch 0x929ecc Camera_Yaw	b0
 src/game/scenario/scena_08_2.cpp	Scena08_Scene6	global	TakeInto	scena_sc7::at::kSlot_addr	0	0x903850	-	helper	reached through a module helper typed_convert does not evaluate (at::kSlot_addr - -)	c4-tc
 src/game/scenario/scena_08_2.cpp	Scena08_Scene8	global	At	Scena08_Kept_addr + 0x8	0	0x6bc728	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Scena08_Kept_addr - -)	c4-tc
 src/game/scenario/scena_08_2.cpp	Scena08_Scene8	global	At	Scena08_Kept_addr + 0x4	0	0x6bc724	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Scena08_Kept_addr - -)	c4-tc
@@ -25775,10 +25775,10 @@ src/game/scenario/scena_sc5_fuzz.cpp	Disturb	global	B	at::kMsgFlags	0	0x7dee44	-
 src/game/scenario/scena_sc5_fuzz.cpp	Disturb	global	B	at::kMsgFlags	1	0x7dee44	-	no-entry	at::kMsgFlags 0x7dee44 -	b0
 src/game/scenario/scena_sc5_fuzz.cpp	Disturb	global	B	Cond_Flags_addr + 0xd2 + (h >> 12) % 3	0	0x903f90	-	expr	the address is part of a larger expression typed_convert does not rewrite (Cond_Flags_addr - -)	c4-tc
 src/game/scenario/scena_sc5_fuzz.cpp	Disturb	global	B	at::kCounters	2	0x903848	-	no-entry	at::kCounters 0x903848 -	b0
-src/game/scenario/scena_sc5_fuzz.cpp	Disturb	global	B	ScenaSc5_BitsDAF_addr	0	0x903daf	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (ScenaSc5_BitsDAF_addr - -)	c4-tc
-src/game/scenario/scena_sc5_fuzz.cpp	Disturb	global	B	ScenaSc5_BitsDAF_addr	1	0x903daf	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (ScenaSc5_BitsDAF_addr - -)	c4-tc
-src/game/scenario/scena_sc5_fuzz.cpp	Disturb	global	B	ScenaSc5_BitsE53_addr	0	0x903e53	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (ScenaSc5_BitsE53_addr - -)	c4-tc
-src/game/scenario/scena_sc5_fuzz.cpp	Disturb	global	B	ScenaSc5_BitsE53_addr	1	0x903e53	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (ScenaSc5_BitsE53_addr - -)	c4-tc
+src/game/scenario/scena_sc5_fuzz.cpp	Disturb	global	B	CharacterRecords_addr + 5 * 0xA4 + 0xB	0	0x903daf	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams)	c4-tc
+src/game/scenario/scena_sc5_fuzz.cpp	Disturb	global	B	CharacterRecords_addr + 5 * 0xA4 + 0xB	1	0x903daf	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams)	c4-tc
+src/game/scenario/scena_sc5_fuzz.cpp	Disturb	global	B	CharacterRecords_addr + 6 * 0xA4 + 0xB	0	0x903e53	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams)	c4-tc
+src/game/scenario/scena_sc5_fuzz.cpp	Disturb	global	B	CharacterRecords_addr + 6 * 0xA4 + 0xB	1	0x903e53	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams)	c4-tc
 src/game/scenario/scena_sc5_fuzz.cpp	Disturb	global	B	ScenaSc5_Level_addr	0	0x803150	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (ScenaSc5_Level_addr - -)	c4-tc
 src/game/scenario/scena_sc5_fuzz.cpp	Disturb	global	B	at::kCounters	3	0x903848	-	no-entry	at::kCounters 0x903848 -	b0
 src/game/scenario/scena_sc5_fuzz.cpp	Settle	global	B	Draw_PassFlags_addr	0	0x7e0918	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (Draw_PassFlags_addr - -)	c4-tc
