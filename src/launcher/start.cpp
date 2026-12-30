@@ -141,11 +141,11 @@ void StartRecompSay() {
                         L", pad " + (pad.empty() ? L"not set" : pad) + L". ";
     if (mode == RecompMode::kBigPicture)
         line += L"Big Picture: the settings window does not open when the install is ready, and the game starts full "
-                L"screen for this run. bof3x.ini keeps its display= and show_launcher=.";
+                L"screen for this run. bof3x.ini keeps its display=.";
     else if (!word.empty() && word != L"desktop")
         line += L"This mode is not known: the start is as for desktop.";
     else
-        line += L"The start does not change.";
+        line += L"recomplauncher_window= in bof3x.ini decides whether the settings window opens.";
     StartSay(line + L" The pad does not change the game's button prompts.\n");
 }
 

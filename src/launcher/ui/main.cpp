@@ -15,8 +15,10 @@
 // The game folder: --game, BOF3_GAME_DIR, then StartFindGame (launcher/start.h).
 // The window: neither --config nor --no-config, bof3x.ini's show_launcher
 // decides (1, the default: the window); --config shows it whatever the file
-// says; --no-config shows none. With no window, and under a self-test
-// (BOF3X_SELFTEST_ONLY), the game starts with the settings as they are and
+// says; --no-config shows none. Started by RecompLauncher,
+// recomplauncher_window decides in its place (0, the default: no window;
+// DIV-0277), and in its Big Picture no window opens (DIV-0261). With no
+// window, and under a self-test (BOF3X_SELFTEST_ONLY), the game starts with the settings as they are and
 // nothing on the screen: no Sources page and no stale-install question under
 // --no-config or a self-test (StartSetUpFor; the stale check), as the Win32
 // launcher did. With show_launcher=0 and no --no-config, the Sources page's
@@ -189,6 +191,7 @@ const char kUsage[] =
     "                        folder if it is a game folder, then the game folder of the home, then the PC game\n"
     "                        folder that the home plays in place.\n"
     "  --config              Shows the window. Without --config and --no-config, show_launcher in bof3x.ini decides.\n"
+    "                        If RecompLauncher starts the launcher, recomplauncher_window decides.\n"
     "  --no-config           Shows no window and no message. The game starts with the settings in bof3x.ini.\n"
     "  --host exe|bof3       exe starts bof3x (the default). bof3 starts the hosted build, which the developer\n"
     "                        launcher (bof3x-launcher-dev.exe) starts on Windows.\n"
@@ -518,19 +521,24 @@ struct Session {
                 return;
             }
         }
-        // DIV-0261: under RecompLauncher's Big Picture the window does not
-        // open when the install is ready, whatever show_launcher says; --config
-        // still opens it. No install and a stale install opened their pages above.
-        const bool big_picture = bof3x::StartRecompMode() == bof3x::RecompMode::kBigPicture;
-        if (want_window == 1 || (want_window == -1 && cfg.show_launcher && !big_picture)) {
+        // Under RecompLauncher the window does not open when the install is
+        // ready: never in its Big Picture (DIV-0261), and in its desktop mode
+        // only with recomplauncher_window=1 (DIV-0277), whatever show_launcher
+        // says. --config still opens it. No install and a stale install opened
+        // their pages above.
+        const bof3x::RecompMode recomp = bof3x::StartRecompMode();
+        if (want_window == 1 ||
+            (want_window == -1 && bof3x::StartWindowWanted(recomp, cfg.show_launcher, cfg.recomplauncher_window))) {
             ShowWindow();
         } else {
-            if (big_picture && want_window == -1 && cfg.show_launcher)
-                bof3x::StartSay(L"RecompLauncher's Big Picture: the settings window does not open (show_launcher=1 "
-                                L"in bof3x.ini does not change)\n");
+            if (recomp != bof3x::RecompMode::kNone && want_window == -1)
+                bof3x::StartSay(recomp == bof3x::RecompMode::kBigPicture
+                                    ? L"RecompLauncher's Big Picture: the settings window does not open\n"
+                                    : L"RecompLauncher: the settings window does not open (recomplauncher_window=0 in "
+                                      L"bof3x.ini)\n");
             phase = Phase::kNoWindow;   // the settings as they are: no page is opened
             // Nothing is saved, with one exception (DIV-0102 as amended
-            // 2026-12-12): under show_launcher=0 a language that the start
+            // 2026-12-12): at a player's start with no window a language that the start
             // chose (the first that the install holds) is written, so that
             // bof3x.ini - and a settings page that reads it, RecompLauncher's -
             // says what is played. With the window, Play's save writes it.

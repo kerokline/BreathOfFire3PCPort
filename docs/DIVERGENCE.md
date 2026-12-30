@@ -1,6 +1,6 @@
 # Divergence ledger
 
-**Status:** IN PROGRESS (opened 2026-09-18; 276 entries, DIV-0001..0276, DIV-0037, DIV-0067 and DIV-0246 withdrawn)
+**Status:** IN PROGRESS (opened 2026-09-18; 277 entries, DIV-0001..0277, DIV-0037, DIV-0067 and DIV-0246 withdrawn)
 
 Every intentional behavioural difference between this project and the original
 Chinese PC port gets an entry here.
@@ -20372,7 +20372,8 @@ designed in rather than bolted on.
   values. `--config` still opens the window. With no install, or an install
   that an older release built (the rebuild question), the launcher does
   what it did before: the Sources page or the question comes first, and
-  after a build the game starts with no window. `desktop`, an unset mode
+  after a build the game starts with no window. (Desktop mode's window is
+  DIV-0277's since 2026-12-30.) `desktop`, an unset mode
   and a value that is not known change nothing; a value that is not known is
   said on stderr. `RECOMPLAUNCHER_PAD` (`xbox` or `playstation`) is read and
   said on stderr only: the game's button prompts are its own text. Not on
@@ -21078,3 +21079,52 @@ designed in rather than bolted on.
 - **Languages:** any
 - **State:** active
 - **Saved state:** unchanged - the lock is a setting of the session; no save holds it
+
+### Under RecompLauncher: Play goes straight to the game
+
+- **ID:** DIV-0277
+- **Date:** 2026-12-30
+- **Subsystem:** platform (the launcher: `StartWindowWanted` in
+  `src/launcher/start.h`, the window's choice in `Session::Find`,
+  `src/launcher/ui/main.cpp`; [`recomplauncher.md`](recomplauncher.md)
+  section 4)
+- **Tier:** Extension - a launcher of someone else's asks for it
+- **Original behaviour:** the PC port has no launcher of its own and no
+  RecompLauncher. This project's launcher, before this entry, let
+  `show_launcher` in `bof3x.ini` decide in RecompLauncher's desktop mode as
+  anywhere, and its default opens the settings window: a player pressed Play
+  twice.
+- **New behaviour:** when RecompLauncher started the launcher
+  (`RECOMPLAUNCHER` set) in its desktop mode, `recomplauncher_window` in
+  `bof3x.ini` decides in `show_launcher`'s place: `0`, the default, starts
+  the game with no window; `1` opens the settings window first.
+  RecompLauncher's "Settings window" row sets it, and so does the window's
+  own "Show this window at start" box when RecompLauncher started the
+  launcher. `show_launcher` is not read there and keeps its value for every
+  other start. No install, or an install that an older release built, opens
+  the Sources page or the rebuild question first, as before. `--config` still
+  opens the window. Big Picture is DIV-0261's: no window, whatever either
+  line says. `recomplauncher.json` says so with `start.opens` = `game`.
+- **Rationale:** the owner's pick, 2026-12-30. RecompLauncher 0.95 Beta 3
+  shows whether Play goes straight to the game, and counts it for Full
+  Support. The line is a new one because every save of `bof3x.ini` writes
+  `show_launcher=1`, chosen or not: a new default for that line would reach
+  no player who has played.
+- **Also in the PSX version?** No (no launcher).
+- **Verification:** 2026-12-30, Windows, the 32-bit launcher with a stand-in for
+  `bof3x.exe`, nine starts: outside RecompLauncher `show_launcher` decides,
+  whatever the new line says; under `desktop`, and with no mode, an ini with
+  no such line and an older one with `show_launcher=1` start the game with no
+  window; `recomplauncher_window=1` and `--config` open the window; under
+  `bigpicture` none opens. `bof3x.ini` was the same bytes after each.
+  `config_tests` holds the rule and the line. **Not run:** RecompLauncher
+  itself, Linux and macOS.
+- **Reversible?** Yes: RecompLauncher's "Settings window" row, or
+  `recomplauncher_window=1`.
+- **Switch:** none - the line is a way to start, not a behaviour of the game, and a preset must not set it
+- **Default:** on - under RecompLauncher only
+- **Player:** never - no preset sets it; RecompLauncher's row is the player's way back
+- **Toward:** none
+- **Languages:** any
+- **State:** active
+- **Saved state:** unchanged - the launcher's start only; nothing in the game's memory or a save

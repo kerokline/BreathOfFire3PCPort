@@ -49,9 +49,9 @@ import urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 SCHEMA_REPO = "elripalda/RecompLauncher"
-SCHEMA_COMMIT = "87a643135dd8b728278515a7f212109e6c9d1b91"   # main, 2026-12-13; the file last changed in afdc0a04
+SCHEMA_COMMIT = "a94be9012be0e12dc07d23a022f81af5af55413c"   # the tag v0.95.0-beta.3, 2026-12-27: the first with start.opens
 SCHEMA_PATH = "docs/recomplauncher.schema.json"
-SCHEMA_SHA256 = "475d28c99bf72580c8cd6d4904d338587fea9cce3f8d2ef1670e4e02ce47916f"
+SCHEMA_SHA256 = "86898398101fd92e2379006f10064bf5eb741dd3f166851c3019aa835ef5b614"
 SCHEMA_URL = "https://raw.githubusercontent.com/%s/%s/%s" % (SCHEMA_REPO, SCHEMA_COMMIT, SCHEMA_PATH)
 
 PLANTED_KEY = "recomplauncher_check_planted_key"

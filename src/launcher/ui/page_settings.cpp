@@ -8,6 +8,7 @@
 #include "input/bindings.h"
 #include "launcher/gpu_probe.h"
 #include "launcher/ledger_registry.h"
+#include "launcher/start.h"
 #include "launcher/ui/ui.h"
 
 #include <algorithm>
@@ -285,7 +286,8 @@ void SettingsOpen(Pages& p) {
 #else
     b.api = static_cast<int>(cfg.api);
 #endif
-    b.show = cfg.show_launcher;
+    // The line that decides this kind of start (DIV-0277): under RecompLauncher its own.
+    b.show = StartRecompMode() == RecompMode::kNone ? cfg.show_launcher : cfg.recomplauncher_window;
     p.preset = 0;
     for (std::size_t i = 0; i < std::size(kPresets); ++i)
         if (kPresets[i].id == cfg.preset) p.preset = static_cast<int>(i);
@@ -308,7 +310,7 @@ void SettingsApply(Pages& p) {
     cfg.background = b.background;
     cfg.wide = b.wide >= 1 && b.wide <= 3 ? b.wide : 0;
     cfg.present = b.present >= 0 && b.present <= 2 ? b.present : 0;
-    cfg.show_launcher = b.show;
+    (StartRecompMode() == RecompMode::kNone ? cfg.show_launcher : cfg.recomplauncher_window) = b.show;
     if (b.ruby_touched) cfg.ruby = b.ruby_pick;   // untouched: ruby= as read
     if (p.preset >= 0 && static_cast<std::size_t>(p.preset) < std::size(kPresets)) cfg.preset = kPresets[p.preset].id;
 }

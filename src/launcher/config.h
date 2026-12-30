@@ -397,6 +397,11 @@ struct Config {
     // Cleared by the dialog's "Show this window every time" box. --config
     // brings the dialog back whatever this says.
     bool show_launcher = true;
+    // recomplauncher_window= (DIV-0277): what decides in show_launcher's place
+    // when RecompLauncher starts the launcher in its desktop mode. A line of
+    // its own, because every save writes show_launcher=1 whether or not the
+    // player chose it. RecompLauncher's "Settings window" row sets it.
+    bool recomplauncher_window = false;
 };
 
 // The SatPixie parameters as `prefix name=value sep` for each, in the

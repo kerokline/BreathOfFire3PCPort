@@ -17,8 +17,10 @@ the investigation docs; anything durable moves to `STATUS.md`.
 
 **10,088 functions are ours in the exe host, 10,087 in a hosted run** (the game's own code is all ours since PR #43;
 last recorded at `a7c7a9e5`, [`STATUS.md`](STATUS.md) "Where we are"; not measured since). **`main` is `a4508d35`**
-(PR #434, merged 2026-12-29). The last release is **`v0.6.4-beta.6`** (2026-12-25); PRs #415, #416 and #432 to #434 are
-in no release yet. The rounds are done but for their proofs: RecompLauncher (item 0), Android and macOS (item 5).
+(PR #434, merged 2026-12-29). The last release is **`v0.6.4-beta.6`** (2026-12-25); **`v0.6.5-beta.6` is
+next**, with PRs #415, #416 and #432 to #435 and DIV-0277: its notes and version are on the branch
+`feat/recomplauncher-straight-to-game`, and the tag goes on that branch's merge. Before the draft is published, press Play
+once in RecompLauncher's desktop mode (not tried), and look that the APK and the macOS zip are on the draft. The rounds are done but for their proofs: RecompLauncher (item 0), Android and macOS (item 5).
 **What is next** (the owner, 2026-12-20): the backlog, then 1.0. The open issues are #109 (a randomizer) and #398 (a
 crash, exit code 1 after 139 s) (`gh issue list`, 2026-12-30). Owed throughout: the owner's play, eye and ear
 ([`owner-review.md`](owner-review.md)); 1.0 needs that backlog worked through.

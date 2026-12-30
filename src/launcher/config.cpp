@@ -250,6 +250,9 @@ void ConfigLoad(const std::string& text, Config& cfg, std::string& error) {
         } else if (key == "show_launcher") {
             if (value == "0") cfg.show_launcher = false;
             else if (value == "1") cfg.show_launcher = true;
+        } else if (key == "recomplauncher_window") {  // DIV-0277
+            if (value == "0") cfg.recomplauncher_window = false;
+            else if (value == "1") cfg.recomplauncher_window = true;
         } else if (key == "background") {
             if (value == "0") cfg.background = false;
             else if (value == "1") cfg.background = true;
@@ -670,6 +673,8 @@ std::string ConfigText(const Config& cfg) {
         out += "# none yet: the defaults F1 F2 F4 F5 F6 F7 F8 F9 F11 F12, no pad input, and ruby_key= above\r\n";
     out += "# 0 hides this launcher's dialog and starts the game straight away\r\n";
     out += std::string("show_launcher=") + (cfg.show_launcher ? "1" : "0") + "\r\n";
+    out += "# the same when RecompLauncher starts the launcher: 1 shows the dialog first (its Settings window row)\r\n";
+    out += std::string("recomplauncher_window=") + (cfg.recomplauncher_window ? "1" : "0") + "\r\n";
     return out;
 }
 
