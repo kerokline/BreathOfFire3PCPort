@@ -538,7 +538,7 @@ Region g_regions[] = {
     {0x937F88, 0x10},                                         // Sprite_Current, Frame_Counter (0x937F94)
     {0x7E0670, 4},                                            // Gfx_PacketNext
     {at::kActorIndex.v, 4},
-    {BattlePhases_B89_addr, 1},
+    {DragonForm_Current_addr, 1},
     {EventBattle_Id_addr, 1},
     {Party_Members_addr, 3 * at::kPartyStride},
     {Battle_Enemies_addr, 8 * at::kEnemyStride},

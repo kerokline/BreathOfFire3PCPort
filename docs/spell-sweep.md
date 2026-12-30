@@ -389,7 +389,7 @@ recipe with a peek set after every step (`C:/Users/kerok/bof3x-runs/ss1026/howl/
    way round. The PC "passed" Howling because it cast it after an uncast
    Ovum; the disc "failed" it because it had cast Ovum the round before.
 2. **Ovum's egg took Rei out of the cross.** Ovum's target gets status
-   0x800 (`BattleStep_Restore800` lifts it after five rounds: HP and AP to
+   0x800 (`BattleStep_EggHatch` lifts it after five rounds: HP and AP to
    the maximum, `Battle_ClearStatus`); `Battle_BuildEntryOrder` leaves such a
    member out, so the round after had two crosses, not three. The recipe's
    third Defend block then pressed into the *next* round's first cross, and

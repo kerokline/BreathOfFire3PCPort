@@ -250,7 +250,7 @@ unsigned char* PacketAt(unsigned k) { return g_packets + (k & 7) * 0x40; }
 
 // kVertices: now Prim_VertexScratch (symbols.toml).
 // kFrameSet: now BattleE2_AnimSet (symbols.toml).
-// kFormIndex: now BattlePhases_B89 (symbols.toml).
+// kFormIndex: now DragonForm_Current (symbols.toml).
 // kMotePool: now BonebreakMote_Pool (symbols.toml).
 constexpr std::uint32_t kScratch = SharedScratch_addr;
 constexpr std::uint32_t kAbilityId = 0x904B80, kPoolBytes = 64 * 0x84;
@@ -528,7 +528,7 @@ void Seed(unsigned k) {
             rec[0x134] = Byte(mh::Half() ? rec[0x134] | 2 : rec[0x134] & ~2u);
             if (mh::Often()) rec[0x89] = Byte(mh::Next() % 11);
         }
-        if (mh::Often()) mh::Mem(BattlePhases_B89_addr)[0] = Byte(mh::Next() % 25);
+        if (mh::Often()) mh::Mem(DragonForm_Current_addr)[0] = Byte(mh::Next() % 25);
         if (mh::Often()) sc[8] = Byte(mh::Next() % 5);
         break;
     }

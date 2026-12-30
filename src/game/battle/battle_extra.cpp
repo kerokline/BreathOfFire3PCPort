@@ -121,7 +121,7 @@ extern "C" std::uint32_t __cdecl BattleExtra_Dispatch(std::uint32_t through) {
 // original 0x42D730 (BattleExtra_States[0]): the state 0x904C9F + 2, the step
 // and the sub-step 0.
 extern "C" void __cdecl BattleExtra_Start(void) {
-    const auto state = static_cast<unsigned char>(ScenaSc6_Byte904C9F + 2);
+    const auto state = static_cast<unsigned char>(BattleExtra_Request + 2);
     BattleE1_Mode = state;
     FieldS_State = 0;
     FieldS_Step = 0;

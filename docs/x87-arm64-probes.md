@@ -186,7 +186,7 @@ seam:
 | The task switch | `game/core/task.cpp`, `hook/snapshot.cpp`, `hook/task_census.cpp` | `task_switch.h:57`: "no switch for this architecture (an ARM64 variant: x19..x28, fp, lr, d8..d15 on sp; docs/x64-build-design.md 7.5)"; the other two through `kStackSize`, `kEntrySlot` |
 | The CPU context | `game/platform/magic_080.cpp`, `game/platform/win_main.cpp` | `hook/cpu_context.h:40,51,64`: no program counter, no stack pointer for this architecture |
 | The crash catcher | `hook/crash_posix.cpp` | no `#error`: `REG_EIP`, `REG_ESP`, `REG_EFL`, `mcontext_t::gregs` are x86's |
-| Register entries | `game/scenario/scena_09.cpp`, `scena_15.cpp`; `game/battle/battle_3.cpp`; `game/field/event_cond.cpp` | "no ecx entry for this architecture"; `Battle_StatusTint`, `ScriptFlags_Clear40`: "no entry for this architecture" |
+| Register entries | `game/scenario/scena_09.cpp`, `scena_15.cpp`; `game/battle/battle_3.cpp`; `game/field/event_cond.cpp` | "no ecx entry for this architecture"; `Battle_PoisonTint`, `ScriptFlags_Clear40`: "no entry for this architecture" |
 | The control word on a placed stack | `os/posix/own_stack.cpp`, `os/posix/placed.cpp` | "the x87 control word is carried on x86 alone; this architecture needs its own answer"; "written for x86, as os/own_stack is" |
 | The exe host | `hook/exe_host_posix.cpp` | "the Linux exe host is the 64-bit build alone (the import slots' thunks, bind.h)" |
 

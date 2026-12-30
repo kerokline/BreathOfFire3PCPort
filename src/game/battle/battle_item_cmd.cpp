@@ -2263,14 +2263,14 @@ extern "C" void __cdecl Escape_Dispatch(void) { DispatchRest3b("Escape_Dispatch"
 // objects 3..10, three of them past the eight - while Battle_ActorIsOut is asked
 // of the actor; and both divisors are unchecked (ours aborts at 0).
 extern "C" void __cdecl Escape_Roll(void) {
-    const auto tries = static_cast<unsigned char>(BattlePhases_AE6 + 1);
+    const auto tries = static_cast<unsigned char>(Battle_EscapeTries + 1);
     const unsigned char fight = EventBattle_Id;
-    BattlePhases_AE6 = tries;
+    Battle_EscapeTries = tries;
     if (fight != 0) {
         BattleE4_Step3 = static_cast<unsigned char>(BattleE4_Step3 + 1);
         return;
     }
-    if (BattlePhases_AE6 >= 3) {
+    if (Battle_EscapeTries >= 3) {
         BattleE4_Step3 = 2;
         return;
     }
@@ -2320,7 +2320,7 @@ extern "C" void __cdecl Escape_FailDispatch(void) { DispatchStep4("Escape_FailDi
 // count's members not out turns (+8 ^ 2) with +0x125 = 0, +1 = 2, +2..+4 = 0;
 // sub-state + 1.
 extern "C" void __cdecl Escape_Begin(void) {
-    const auto text = reinterpret_cast<const char*>(BattleE1_BannerText.Native());
+    const auto text = reinterpret_cast<const char*>(Battle_TextEscape.Native());
     B(::bof3::Img(battle_e4::at::kFlee.v)) = 0;
     BH_CALL(BattleBanner_Add)(1, 0, 0, 0x3C, text);
     WindowRecords[4].state = 1;
@@ -2460,7 +2460,7 @@ extern "C" unsigned char __cdecl Escape_Chance(int diff) {
     if (index < 0) c = 0x1C;
     if (index > 5) c = 0x38;
     else if (c == 0) c = B(::bof3::Img(battle_e4::at::kChanceRow.v) + static_cast<U>(index));
-    if (BattlePhases_AE6 == 2) c = static_cast<unsigned char>(c + 8);
+    if (Battle_EscapeTries == 2) c = static_cast<unsigned char>(c + 8);
     if (B(::bof3::Img(battle_e4::at::kPartyCount.v)) != 0) {
         for (unsigned char m = 0;;) {
             if (BH_CALL(Battle_ActorIsOut)(m) == 0 && (PartyBattleE4(m)[0x91] & 0x20)) {

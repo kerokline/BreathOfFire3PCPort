@@ -4755,8 +4755,8 @@ src/game/battle/battle_action.cpp	__attribute__	global	At	battle_turn_steps::at:
 src/game/battle/battle_action.cpp	__attribute__	global	At	battle_turn_steps::at::kRounds	1	0x904b90	-	no-entry	at::kRounds 0x904b90 -	b0
 src/game/battle/battle_action.cpp	Battle_TickCounters	global	At	BattleFlow_AnimGate_addr	0	0x904b8e	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (BattleFlow_AnimGate_addr - -)	c4-tc
 src/game/battle/battle_action.cpp	BattleRoundEnd_FasterNext	global	BBattleTurnSteps	battle_turn_steps::at::kRoundFlags	0	0x904aa8	-	no-entry	at::kRoundFlags 0x904aa8 -	b0
-src/game/battle/battle_action.cpp	BattleStep_PartyWake40	record	SetWord	o + (party ? battle_setup::at::kPApChange : battle_setup::at	0	-	via=P	family	no record family established for this pointer here (via=P)	stage-b (carried by hand from BattleStep_PartyWake40's row after the moves)
-src/game/battle/battle_action.cpp	BattleStep_PartyWake40	record	SetWord	o + (party ? battle_setup::at::kPHpChange : battle_setup::at	0	-	via=P	family	no record family established for this pointer here (via=P)	stage-b (carried by hand from BattleStep_PartyWake40's row after the moves)
+src/game/battle/battle_action.cpp	BattleStep_PartyWake	record	SetWord	o + (party ? battle_setup::at::kPApChange : battle_setup::at	0	-	via=P	family	no record family established for this pointer here (via=P)	stage-b (carried by hand from BattleStep_PartyWake's row after the moves)
+src/game/battle/battle_action.cpp	BattleStep_PartyWake	record	SetWord	o + (party ? battle_setup::at::kPHpChange : battle_setup::at	0	-	via=P	family	no record family established for this pointer here (via=P)	stage-b (carried by hand from BattleStep_PartyWake's row after the moves)
 src/game/battle/battle_action.cpp	BattleStep_ApUpkeep	global	At	BattleActions_ApCost_addr	0	0x904b78	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (BattleActions_ApCost_addr - -)	c4-tc
 src/game/battle/battle_action.cpp	__attribute__	raw	At	0x803500 + i * 4	0	0x803500	-	no-entry	a raw literal address with no exact typed entry	c4-rule
 src/game/battle/battle_action.cpp	__attribute__	global	BBattleTurnSteps	battle_turn_steps::at::kRoundFlags	0	0x904aa8	-	no-entry	at::kRoundFlags 0x904aa8 -	b0
@@ -5050,7 +5050,7 @@ src/game/battle/battle_damage_fuzz.cpp	SeedCommon	global	At	at::kAbility	0	0x904
 src/game/battle/battle_damage_fuzz.cpp	SeedCommon	global	At	at::kAbility	1	0x904b80	-	no-entry	at::kAbility 0x904b80 -	b0
 src/game/battle/battle_damage_fuzz.cpp	Seed	global	At	at::kBattleFlags	0	0x904aa8	-	no-entry	at::kBattleFlags 0x904aa8 -	b0
 src/game/battle/battle_damage_fuzz.cpp	Seed	global	At	Cond_Flags_addr + 0xd0	0	0x904060	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (Cond_Flags_addr - -)	c4-tc
-src/game/battle/battle_damage_fuzz.cpp	Seed	global	At	BattlePhases_B7A_addr	0	0x904b7a	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (BattlePhases_B7A_addr - -)	c4-tc
+src/game/battle/battle_damage_fuzz.cpp	Seed	global	At	Battle_ExtraRound_addr	0	0x904b7a	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (Battle_ExtraRound_addr - -)	c4-tc
 src/game/battle/battle_damage_fuzz.cpp	Seed	global	At	BattleFlow_AnimGate_addr	0	0x904b8e	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (BattleFlow_AnimGate_addr - -)	c4-tc
 src/game/battle/battle_damage_fuzz.cpp	Seed	global	At	BattlePhases_Initiative_addr	0	0x904ae4	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (BattlePhases_Initiative_addr - -)	c4-tc
 src/game/battle/battle_damage_fuzz.cpp	Seed	record	SetLong	r + (a <= 2 ? at::kPFlags2 : at::kEFlags2)	0	-	via=PartyAt	family	no record family established for this pointer here (via=PartyAt)	b1-battle
@@ -5068,7 +5068,7 @@ src/game/battle/battle_damage_fuzz.cpp	Seed	global	At	SharedScratch_addr	0	0x903
 src/game/battle/battle_damage_fuzz.cpp	Seed	global	At	at::kAiScripts	0	0x8c5600	-	no-entry	at::kAiScripts 0x8c5600 -	b0
 src/game/battle/battle_damage_fuzz.cpp	Seed	global	At	at::kTurnCounter	0	0x904b90	-	no-entry	at::kTurnCounter 0x904b90 -	b0
 src/game/battle/battle_damage_fuzz.cpp	Seed	global	At	Battle_PartyStanding_addr + i	0	0x904ab1	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (Battle_PartyStanding_addr - -)	c4-tc
-src/game/battle/battle_damage_fuzz.cpp	Seed	global	At	BattleDamage_AiByteB97_addr	0	0x904b97	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (BattleDamage_AiByteB97_addr - -)	c4-tc
+src/game/battle/battle_damage_fuzz.cpp	Seed	global	At	EnemyAI_Flag_addr	0	0x904b97	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (EnemyAI_Flag_addr - -)	c4-tc
 src/game/battle/battle_damage_fuzz.cpp	Seed	global	At	at::kActing	0	0x904b34	-	no-entry	at::kActing 0x904b34 -	b0
 src/game/battle/battle_damage_fuzz.cpp	Seed	global	At	at::kTarget	0	0x904b54	-	no-entry	at::kTarget 0x904b54 -	b0
 src/game/battle/battle_damage_fuzz.cpp	Seed	global	At	at::kActing	1	0x904b34	-	no-entry	at::kActing 0x904b34 -	b0
@@ -5356,7 +5356,7 @@ src/game/battle/battle_e6_fuzz.cpp	Seed	global	Mem	BattleE6_FormCode_addr	0	0x67
 src/game/battle/battle_e6_fuzz.cpp	Seed	global	Mem	at::kActor	0	0x904b34	-	no-entry	at::kActor 0x904b34 -	b0
 src/game/battle/battle_e6_fuzz.cpp	Seed	global	Mem	at::kAbilityRows	0	0x64eed0	-	no-entry	at::kAbilityRows 0x64eed0 -	b0
 src/game/battle/battle_e6_fuzz.cpp	Seed	global	Mem	at::kActor	1	0x904b34	-	no-entry	at::kActor 0x904b34 -	b0
-src/game/battle/battle_e6_fuzz.cpp	Seed	global	Mem	BattlePhases_B89_addr	0	0x904b89	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (BattlePhases_B89_addr - -)	c4-tc
+src/game/battle/battle_e6_fuzz.cpp	Seed	global	Mem	DragonForm_Current_addr	0	0x904b89	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (DragonForm_Current_addr - -)	c4-tc
 src/game/battle/battle_e6_fuzz.cpp	Seed	global	Mem	at::kActor	2	0x904b34	-	no-entry	at::kActor 0x904b34 -	b0
 src/game/battle/battle_e6_fuzz.cpp	Seed	global	Mem	Character_IndexById_addr + r[0x89]	0	0x66972c	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (Character_IndexById_addr - -)	c4-tc
 src/game/battle/battle_e6_fuzz.cpp	Seed	global	Pointer	BattleSprites_Action_addr	0	0x904b40	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (BattleSprites_Action_addr - -)	c4-tc
@@ -5375,7 +5375,7 @@ src/game/battle/battle_e6_fuzz.cpp	Disturb	global	Mem	BattleE6_FormGroupWork_add
 src/game/battle/battle_e6_fuzz.cpp	Disturb	global	Mem	BattleE5_GeneCount_addr	0	0x904b87	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (BattleE5_GeneCount_addr - -)	c4-tc
 src/game/battle/battle_e6_fuzz.cpp	Disturb	global	Mem	at::kGenes	0	0x904b84	-	no-entry	at::kGenes 0x904b84 -	b0
 src/game/battle/battle_e6_fuzz.cpp	Disturb	global	Mem	at::kPartySize	0	0x904ab1	-	name	at::kPartySize 0x904ab1 Battle_PartyStanding	b0
-src/game/battle/battle_e6_fuzz.cpp	Disturb	global	Mem	BattlePhases_B89_addr	0	0x904b89	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (BattlePhases_B89_addr - -)	c4-tc
+src/game/battle/battle_e6_fuzz.cpp	Disturb	global	Mem	DragonForm_Current_addr	0	0x904b89	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (DragonForm_Current_addr - -)	c4-tc
 src/game/battle/battle_e6_fuzz.cpp	PartnerMissingTest	global	Mem	at::kActor	0	0x904b34	-	no-entry	at::kActor 0x904b34 -	b0
 src/game/battle/battle_e6_fuzz.cpp	PartnerMissingTest	global	Mem	at::kActor	1	0x904b34	-	no-entry	at::kActor 0x904b34 -	b0
 src/game/battle/battle_e6_fuzz.cpp	PartnerMissingTest	global	Mem	at::kActor	2	0x904b34	-	no-entry	at::kActor 0x904b34 -	b0
@@ -6204,7 +6204,7 @@ src/game/battle/battle_misc_fuzz.cpp	DisturbObjects	record	At	object + 6	0	-	str
 src/game/battle/battle_misc_fuzz.cpp	StubInitContext	global	At	BattleE3_CurrentEnemy_addr	0	0x939ad8	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (BattleE3_CurrentEnemy_addr - -)	c4-tc
 src/game/battle/battle_misc_fuzz.cpp	StubCopyN	record	At	d++	0	-	-	family	no record family established for this pointer here (-)	b1-battle
 src/game/battle/battle_misc_fuzz.cpp	StubCopyN	record	At	s++	0	-	-	family	no record family established for this pointer here (-)	b1-battle
-src/game/battle/battle_misc_fuzz.cpp	StubCopyN	global	At	BattlePhases_B7A_addr	0	0x904b7a	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (BattlePhases_B7A_addr - -)	c4-tc
+src/game/battle/battle_misc_fuzz.cpp	StubCopyN	global	At	Battle_ExtraRound_addr	0	0x904b7a	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (Battle_ExtraRound_addr - -)	c4-tc
 src/game/battle/battle_misc_fuzz.cpp	StubCopyN	global	At	BattleMisc_NameSuffix_addr	0	0x669de4	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (BattleMisc_NameSuffix_addr - -)	c4-tc
 src/game/battle/battle_misc_fuzz.cpp	DisturbBanners	global	At	BattleMisc_BannerKinds_addr	0	0x904ae9	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (BattleMisc_BannerKinds_addr - -)	c4-tc
 src/game/battle/battle_misc_fuzz.cpp	DisturbBanners	global	At	BattleMisc_BannerCurrent_addr	0	0x93b8c0	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (BattleMisc_BannerCurrent_addr - -)	c4-tc
@@ -6250,11 +6250,11 @@ src/game/battle/battle_misc_fuzz.cpp	FuzzPending	global	At	BattleWindows_MsgHead
 src/game/battle/battle_misc_fuzz.cpp	FuzzPending	global	At	BattleActorCopies_QueueWrite_addr	1	0x93c2a1	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (BattleActorCopies_QueueWrite_addr - -)	c4-tc
 src/game/battle/battle_misc_fuzz.cpp	FuzzPending	global	At	BattleWindows_MsgHead_addr	1	0x93c2a0	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (BattleWindows_MsgHead_addr - -)	c4-tc
 src/game/battle/battle_misc_fuzz.cpp	RandomStrings	global	At	kMessages	0	0x669de0	-	no-entry	kMessages 0x669de0 -	b0
-src/game/battle/battle_misc_fuzz.cpp	FuzzName	global	At	BattlePhases_B7A_addr	0	0x904b7a	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (BattlePhases_B7A_addr - -)	c4-tc
+src/game/battle/battle_misc_fuzz.cpp	FuzzName	global	At	Battle_ExtraRound_addr	0	0x904b7a	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (Battle_ExtraRound_addr - -)	c4-tc
 src/game/battle/battle_misc_fuzz.cpp	FuzzName	record	At	suffix + k	0	-	via=Addr	not-record	not one of the nine records.h families (via=Addr)	b1-battle
 src/game/battle/battle_misc_fuzz.cpp	FuzzName	record	At	suffix + slen	0	-	via=Addr	not-record	not one of the nine records.h families (via=Addr)	b1-battle
 src/game/battle/battle_misc_fuzz.cpp	FuzzName	global	At	BattleMisc_NameSuffix_addr	0	0x669de4	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (BattleMisc_NameSuffix_addr - -)	c4-tc
-src/game/battle/battle_misc_fuzz.cpp	FuzzName	global	At	BattlePhases_B7A_addr	1	0x904b7a	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (BattlePhases_B7A_addr - -)	c4-tc
+src/game/battle/battle_misc_fuzz.cpp	FuzzName	global	At	Battle_ExtraRound_addr	1	0x904b7a	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (Battle_ExtraRound_addr - -)	c4-tc
 src/game/battle/battle_misc_fuzz.cpp	FuzzAi	global	At	Battle_Enemies_addr + i * kEnemyStride + 0xF0	0	0x93b960	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (Battle_Enemies_addr - -)	c4-tc
 src/game/battle/battle_misc_fuzz.cpp	FuzzAi	global	At	BattleE3_CurrentEnemy_addr	0	0x939ad8	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (BattleE3_CurrentEnemy_addr - -)	c4-tc
 src/game/battle/battle_misc_fuzz.cpp	FuzzAi	record	PutWord	e + 0x108	0	-	-	family	no record family established for this pointer here (-)	b1-battle
@@ -6366,7 +6366,7 @@ src/game/battle/battle_obj_states_fuzz.cpp	Who	global	At	at::kRoundFlags	2	0x904
 src/game/battle/battle_obj_states_fuzz.cpp	Who	global	At	at::kRoundFlags	3	0x904aa8	-	no-entry	at::kRoundFlags 0x904aa8 -	b0
 src/game/battle/battle_obj_states_fuzz.cpp	Who	global	At	at::kPhase	0	0x904aa0	-	no-entry	at::kPhase 0x904aa0 -	b0
 src/game/battle/battle_obj_states_fuzz.cpp	Who	global	At	BattleE4_Picking_addr	0	0x904aaf	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (BattleE4_Picking_addr - -)	c4-tc
-src/game/battle/battle_obj_states_fuzz.cpp	Who	global	At	BattlePhases_B89_addr	0	0x904b89	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (BattlePhases_B89_addr - -)	c4-tc
+src/game/battle/battle_obj_states_fuzz.cpp	Who	global	At	DragonForm_Current_addr	0	0x904b89	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (DragonForm_Current_addr - -)	c4-tc
 src/game/battle/battle_obj_states_fuzz.cpp	Who	global	At	at::kSkillId	0	0x904b80	-	no-entry	at::kSkillId 0x904b80 -	b0
 src/game/battle/battle_obj_states_fuzz.cpp	Who	global	-	at::kSwingTarget	0	0x904b44	-	no-entry	at::kSwingTarget 0x904b44 -	b0
 src/game/battle/battle_obj_states_fuzz.cpp	-	global	-	at::kPhase	0	0x904aa0	-	no-entry	at::kPhase 0x904aa0 -	b0
@@ -6382,7 +6382,7 @@ src/game/battle/battle_obj_states_fuzz.cpp	Target	global	At	BattleE4_AutoMember_
 src/game/battle/battle_obj_states_fuzz.cpp	Target	global	At	BattleE4_AutoMember_addr	1	0x904aae	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (BattleE4_AutoMember_addr - -)	c4-tc
 src/game/battle/battle_obj_states_fuzz.cpp	Target	global	At	Party_Members_addr + At(BattleE4_AutoMember_addr)[0] * at::k	0	0x802d40	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (Party_Members_addr - -)	c4-tc
 src/game/battle/battle_obj_states_fuzz.cpp	Target	global	At	BattleE4_Picking_addr	0	0x904aaf	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (BattleE4_Picking_addr - -)	c4-tc
-src/game/battle/battle_obj_states_fuzz.cpp	Target	global	At	BattlePhases_B89_addr	0	0x904b89	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (BattlePhases_B89_addr - -)	c4-tc
+src/game/battle/battle_obj_states_fuzz.cpp	Target	global	At	DragonForm_Current_addr	0	0x904b89	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (DragonForm_Current_addr - -)	c4-tc
 src/game/battle/battle_obj_states_fuzz.cpp	Target	global	At	at::kRoundFlags	0	0x904aa8	-	no-entry	at::kRoundFlags 0x904aa8 -	b0
 src/game/battle/battle_obj_states_fuzz.cpp	Target	global	At	at::kRoundFlags	1	0x904aa8	-	no-entry	at::kRoundFlags 0x904aa8 -	b0
 src/game/battle/battle_obj_states_fuzz.cpp	Cover	global	-	at::kPhase	0	0x904aa0	-	no-entry	at::kPhase 0x904aa0 -	b0
@@ -6649,7 +6649,7 @@ src/game/battle/battle_setup_fuzz.cpp	Byte	global	At	BattleActions_Pending_addr	
 src/game/battle/battle_setup_fuzz.cpp	Seed	global	At	at::kActing	0	0x904b34	-	no-entry	at::kActing 0x904b34 -	b0
 src/game/battle/battle_setup_fuzz.cpp	Seed	global	At	at::kAbility	0	0x904b80	-	no-entry	at::kAbility 0x904b80 -	b0
 src/game/battle/battle_setup_fuzz.cpp	Seed	global	At	Cond_Flags_addr + 0xd0	0	0x904060	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (Cond_Flags_addr - -)	c4-tc
-src/game/battle/battle_setup_fuzz.cpp	Seed	global	At	BattlePhases_B89_addr	0	0x904b89	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (BattlePhases_B89_addr - -)	c4-tc
+src/game/battle/battle_setup_fuzz.cpp	Seed	global	At	DragonForm_Current_addr	0	0x904b89	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (DragonForm_Current_addr - -)	c4-tc
 src/game/battle/battle_setup_fuzz.cpp	Seed	global	At	BattleActions_ApCost_addr	0	0x904b78	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (BattleActions_ApCost_addr - -)	c4-tc
 src/game/battle/battle_setup_fuzz.cpp	Seed	global	At	BattleActions_ApCost_addr	1	0x904b78	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (BattleActions_ApCost_addr - -)	c4-tc
 src/game/battle/battle_setup_fuzz.cpp	Seed	global	At	BattleFlow_AnimGate_addr	0	0x904b8e	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (BattleFlow_AnimGate_addr - -)	c4-tc
@@ -6746,7 +6746,7 @@ src/game/battle/battle_turn_steps_fuzz.cpp	Disturb	global	B	EventBattle_Flags_ad
 src/game/battle/battle_turn_steps_fuzz.cpp	Disturb	global	At	Input_Pressed_addr	0	0x7e1bec	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (Input_Pressed_addr - -)	c4-tc
 src/game/battle/battle_turn_steps_fuzz.cpp	Disturb	global	At	BattleActions_Pending_addr	0	0x904b82	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (BattleActions_Pending_addr - -)	c4-tc
 src/game/battle/battle_turn_steps_fuzz.cpp	Disturb	global	B	BattlePhases_Initiative_addr	0	0x904ae4	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (BattlePhases_Initiative_addr - -)	c4-tc
-src/game/battle/battle_turn_steps_fuzz.cpp	Disturb	global	B	BattlePhases_B7A_addr	0	0x904b7a	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (BattlePhases_B7A_addr - -)	c4-tc
+src/game/battle/battle_turn_steps_fuzz.cpp	Disturb	global	B	Battle_ExtraRound_addr	0	0x904b7a	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (Battle_ExtraRound_addr - -)	c4-tc
 src/game/battle/battle_turn_steps_fuzz.cpp	StubTick	global	B	BattleE4_Step2_addr	0	0x904aa2	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (BattleE4_Step2_addr - -)	c4-tc
 src/game/battle/battle_turn_steps_fuzz.cpp	StubLoadDat	global	B	BattleActions_Step_addr	0	0x904aa1	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (BattleActions_Step_addr - -)	c4-tc
 src/game/battle/battle_turn_steps_fuzz.cpp	StubClearCommands	global	B	BossSb_Countdown_addr	0	0x904aa5	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (BossSb_Countdown_addr - -)	c4-tc
@@ -6768,7 +6768,7 @@ src/game/battle/battle_turn_steps_fuzz.cpp	SetPtr	global	SetPtr	BattleHook_End_a
 src/game/battle/battle_turn_steps_fuzz.cpp	SetPtr	global	SetPtr	BattleHook_Exit_addr	0	0x904b68	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (BattleHook_Exit_addr - -)	c4-tc
 src/game/battle/battle_turn_steps_fuzz.cpp	SetPtr	global	SetPtr	BattleHook_Event_addr	0	0x904b6c	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (BattleHook_Event_addr - -)	c4-tc
 src/game/battle/battle_turn_steps_fuzz.cpp	Pick	global	B	at::kMembers	0	0x904ab0	-	no-entry	at::kMembers 0x904ab0 -	b0
-src/game/battle/battle_turn_steps_fuzz.cpp	Pick	global	B	BattlePhases_B7A_addr	0	0x904b7a	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (BattlePhases_B7A_addr - -)	c4-tc
+src/game/battle/battle_turn_steps_fuzz.cpp	Pick	global	B	Battle_ExtraRound_addr	0	0x904b7a	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (Battle_ExtraRound_addr - -)	c4-tc
 src/game/battle/battle_turn_steps_fuzz.cpp	Pick	global	B	BattleFlow_AnimGate_addr	0	0x904b8e	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (BattleFlow_AnimGate_addr - -)	c4-tc
 src/game/battle/battle_turn_steps_fuzz.cpp	Pick	global	B	BattlePhases_Initiative_addr	0	0x904ae4	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (BattlePhases_Initiative_addr - -)	c4-tc
 src/game/battle/battle_turn_steps_fuzz.cpp	Pick	global	B	BattleE4_Step2_addr	0	0x904aa2	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (BattleE4_Step2_addr - -)	c4-tc
@@ -6915,7 +6915,7 @@ src/game/battle/counter_mark.cpp	TaskSlot	global	Mem	BattleTask_Slots_addr + slo
 src/game/battle/counter_mark.cpp	TaskSlot	global	Mem	Party_Members_addr + i * at::kPartyStride	0	0x802d40	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (Party_Members_addr - -)	c4-tc
 src/game/battle/counter_mark.cpp	CellCall	record	Mem	table + 4 * phase	0	-	param	computed	offset computed (table + 4 * phase)	b1-magic
 src/game/battle/counter_mark.cpp	CounterMark_Place	global	Mem	at::kTarget	0	0x904b44	-	no-entry	at::kTarget 0x904b44 -	b0
-src/game/battle/counter_mark.cpp	CounterMark_Place	global	Mem	BattlePhases_B89_addr	0	0x904b89	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (BattlePhases_B89_addr - -)	c4-tc
+src/game/battle/counter_mark.cpp	CounterMark_Place	global	Mem	DragonForm_Current_addr	0	0x904b89	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (DragonForm_Current_addr - -)	c4-tc
 src/game/battle/counter_mark.cpp	CounterMark_Place	global	Mem	kFormBytes	0	0x65a8e8	-	name	kFormBytes 0x65a8e8 CounterMark_FormIndex	b0
 src/game/battle/counter_mark.cpp	CounterMark_Place	record	Mem	table + ((facing >> 1) + row * 2) * 4	0	-	-	computed	offset computed (table + ((facing >> 1) + row * 2) * 4)	b1-magic
 src/game/battle/counter_mark.cpp	CounterMark_Place	record	Mem	table + ((s[8] >> 1) + row * 2) * 4 + 2	0	-	-	field-missing	struct unknown: table + ((s[8] >> 1) + row * 2) * 4; records.h has no struct for this record	b1-magic
@@ -7226,18 +7226,18 @@ src/game/battle/dragon_cmd.cpp	Battle_RecalcStats	record	SetWord	e + 0xB4 + 2 * 
 src/game/battle/dragon_cmd.cpp	Battle_RecalcStats	record	Word	e + 0xD4 + 2 * i	0	-	via=EnemyBattleE6	computed	BattleEnemy, offset 0xD4 + 2 * i	b1-battle
 src/game/battle/dragon_cmd.cpp	Battle_RecalcMemberStats	record	SetWord	view + 0x24 + 2 * i	0	-	-	family	no record family established for this pointer here (-)	b1-battle
 src/game/battle/dragon_cmd.cpp	Battle_RecalcMemberStats	record	Word	view + 0x44 + 2 * i	0	-	-	family	no record family established for this pointer here (-)	b1-battle
-src/game/battle/dragon_cmd.cpp	Battle_PickFlag8Member	record	Word	ActionRecord(CurrentAction()) + 4	0	-	via=ActionRecord	not-record	not one of the nine records.h families (via=ActionRecord)	b1-battle
-src/game/battle/dragon_cmd.cpp	Battle_PickFlag8Member	global	At	battle_sprites::at::kTarget	0	0x904b44	-	no-entry	at::kTarget 0x904b44 -	b0
-src/game/battle/dragon_cmd.cpp	Battle_MemberRollByAction	global	B	battle_e6::at::kActor	0	0x904b34	-	no-entry	at::kActor 0x904b34 -	b0
-src/game/battle/dragon_cmd.cpp	Battle_MemberRollByAction	global	-	battle_e6::at::kRollOdds	0	0x64f0fc	-	no-entry	at::kRollOdds 0x64f0fc -	b0
-src/game/battle/dragon_cmd.cpp	Battle_MemberRollByAction	global	-	battle_e6::at::kRollOddsB	0	0x64f104	-	no-entry	at::kRollOddsB 0x64f104 -	b0
-src/game/battle/dragon_cmd.cpp	Battle_MemberRollByAction	record	Word	move_script::At(BattleSprites_Action) + 2	0	-	via=At	family	no record family established for this pointer here (via=At)	b1-battle
-src/game/battle/dragon_cmd.cpp	Battle_MemberRollByAction	global	At	battle_e6::at::kActionRows	0	0x65c4d9	-	no-entry	at::kActionRows 0x65c4d9 -	b0
-src/game/battle/dragon_cmd.cpp	Battle_MemberCoinFlip	global	At	battle_sprites::at::kActor	0	0x904b34	-	no-entry	at::kActor 0x904b34 -	b0
-src/game/battle/dragon_cmd.cpp	Battle_ActionBitSet	global	At	Cond_Flags_addr + 0xf8 + (a >> 5) * 4	0	0x903f90	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Cond_Flags_addr - -)	c4-tc
-src/game/battle/dragon_cmd.cpp	Battle_SettleFlag8	global	At	BattleSprites_Action_addr	0	0x904b40	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (BattleSprites_Action_addr - -)	c4-tc
-src/game/battle/dragon_cmd.cpp	Battle_SettleFlag8	global	At	BattleSprites_Action_addr	1	0x904b40	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (BattleSprites_Action_addr - -)	c4-tc
-src/game/battle/dragon_cmd.cpp	Battle_SettleFlag8	global	At	Cond_Flags_addr + 0xf8 + (again >> 5) * 4u	0	0x903f90	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Cond_Flags_addr - -)	c4-tc
+src/game/battle/dragon_cmd.cpp	Battle_PickLearner	record	Word	ActionRecord(CurrentAction()) + 4	0	-	via=ActionRecord	not-record	not one of the nine records.h families (via=ActionRecord)	b1-battle
+src/game/battle/dragon_cmd.cpp	Battle_PickLearner	global	At	battle_sprites::at::kTarget	0	0x904b44	-	no-entry	at::kTarget 0x904b44 -	b0
+src/game/battle/dragon_cmd.cpp	Battle_LearnRoll	global	B	battle_e6::at::kActor	0	0x904b34	-	no-entry	at::kActor 0x904b34 -	b0
+src/game/battle/dragon_cmd.cpp	Battle_LearnRoll	global	-	battle_e6::at::kRollOdds	0	0x64f0fc	-	no-entry	at::kRollOdds 0x64f0fc -	b0
+src/game/battle/dragon_cmd.cpp	Battle_LearnRoll	global	-	battle_e6::at::kRollOddsB	0	0x64f104	-	no-entry	at::kRollOddsB 0x64f104 -	b0
+src/game/battle/dragon_cmd.cpp	Battle_LearnRoll	record	Word	move_script::At(BattleSprites_Action) + 2	0	-	via=At	family	no record family established for this pointer here (via=At)	b1-battle
+src/game/battle/dragon_cmd.cpp	Battle_LearnRoll	global	At	battle_e6::at::kActionRows	0	0x65c4d9	-	no-entry	at::kActionRows 0x65c4d9 -	b0
+src/game/battle/dragon_cmd.cpp	Battle_CannotLearnRoll	global	At	battle_sprites::at::kActor	0	0x904b34	-	no-entry	at::kActor 0x904b34 -	b0
+src/game/battle/dragon_cmd.cpp	Battle_SkillKnown	global	At	Cond_Flags_addr + 0xf8 + (a >> 5) * 4	0	0x903f90	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Cond_Flags_addr - -)	c4-tc
+src/game/battle/dragon_cmd.cpp	Battle_LearnSkill	global	At	BattleSprites_Action_addr	0	0x904b40	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (BattleSprites_Action_addr - -)	c4-tc
+src/game/battle/dragon_cmd.cpp	Battle_LearnSkill	global	At	BattleSprites_Action_addr	1	0x904b40	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (BattleSprites_Action_addr - -)	c4-tc
+src/game/battle/dragon_cmd.cpp	Battle_LearnSkill	global	At	Cond_Flags_addr + 0xf8 + (again >> 5) * 4u	0	0x903f90	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Cond_Flags_addr - -)	c4-tc
 src/game/battle/dragon_cmd.cpp	Formation_ApplyStatMods	global	At	Cond_Flags_addr + 0xd0	0	0x904060	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Cond_Flags_addr - -)	c4-tc
 src/game/battle/dragon_cmd.cpp	Formation_ApplyStatMods	raw	At	0x802E19	0	0x802e19	-	no-entry	a raw literal address with no exact typed entry	c4-rule
 src/game/battle/dragon_cmd.cpp	Formation_ApplyStatMods	raw	At	0x802E19	1	0x802e19	-	no-entry	a raw literal address with no exact typed entry	c4-rule
@@ -8664,7 +8664,7 @@ src/game/community/commu_tail.cpp	CommuTail_NibbleGift	record	B	Member(AreaW0c_T
 src/game/community/commu_tail.cpp	CommuTail_NibbleGift	record	W	row + 2	0	-	table=0x652ac4	no-struct	W(row + 2): table=0x652ac4, not one of records.h's nine families (a .data table, a character or community record, a packet or an effect sub-pool)	b1-rest
 src/game/community/commu_tail.cpp	CommuTail25_LoadDat	global	B	at::kScriptFlags2	0	0x905ba4	-	width	at::kScriptFlags2 0x905ba4 Field_ScriptFlags2	b0
 src/game/community/commu_tail.cpp	CommuTail26_LoadDat	global	B	at::kScriptFlags2	0	0x905ba4	-	width	at::kScriptFlags2 0x905ba4 Field_ScriptFlags2	b0
-src/game/community/rest_4a_fuzz.cpp	static_assert	global	Mem	BattlePhases_B8B_addr	0	0x904b8b	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (BattlePhases_B8B_addr - -)	c4-tc
+src/game/community/rest_4a_fuzz.cpp	static_assert	global	Mem	Battle_ForcedTarget_addr	0	0x904b8b	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (Battle_ForcedTarget_addr - -)	c4-tc
 src/game/community/rest_4a_fuzz.cpp	ClockEffect	global	Mem	Game_BattleCount_addr	0	0x904134	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (Rest4a_Clock_addr - -)	c4-tc
 src/game/community/rest_4a_fuzz.cpp	ClockEffect	global	Mem	Game_BattleCount_addr	1	0x904134	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (Rest4a_Clock_addr - -)	c4-tc
 src/game/community/rest_4a_fuzz.cpp	CountEffect	global	Mem	Commu_LostCount_addr	0	0x9039a0	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (Commu_LostCount_addr - -)	c4-tc
@@ -8693,7 +8693,7 @@ src/game/community/rest_4a_fuzz.cpp	SeedSlot	record	SetUL	table + 4 * j	0	-	via=
 src/game/community/rest_4a_fuzz.cpp	SeedSlot	record	SetUL	r + 4	0	-	-	no-struct	SetUL(r + 4): a local, not one of records.h's nine families (a .data table, a character or community record, a packet or an effect sub-pool)	b1-rest
 src/game/community/rest_4a_fuzz.cpp	SeedSlot	record	SetUL	r + 8	0	-	-	no-struct	SetUL(r + 8): a local, not one of records.h's nine families (a .data table, a character or community record, a packet or an effect sub-pool)	b1-rest
 src/game/community/rest_4a_fuzz.cpp	SeedBattle	global	Mem	at::kBattleFlags	0	0x904aa8	-	no-entry	at::kBattleFlags 0x904aa8 -	b0
-src/game/community/rest_4a_fuzz.cpp	SeedBattle	global	Mem	BattlePhases_B8B_addr	0	0x904b8b	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (BattlePhases_B8B_addr - -)	c4-tc
+src/game/community/rest_4a_fuzz.cpp	SeedBattle	global	Mem	Battle_ForcedTarget_addr	0	0x904b8b	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (Battle_ForcedTarget_addr - -)	c4-tc
 src/game/community/rest_4a_fuzz.cpp	SeedBattle	global	Mem	at::kAutoMode	0	0x904b35	-	no-entry	at::kAutoMode 0x904b35 -	b0
 src/game/community/rest_4a_fuzz.cpp	SeedBattle	global	Mem	Battle_PartyStanding_addr	0	0x904ab1	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (Battle_PartyStanding_addr - -)	c4-tc
 src/game/community/rest_4a_fuzz.cpp	SeedBattle	raw	Mem	0x93B960 + at::kEnemyStride * e	0	0x93b960	-	computed	a raw literal address plus an index or offset (0x93B960 + at::kEnemyStride * e)	c2-rest
@@ -8702,7 +8702,7 @@ src/game/community/rest_4a_fuzz.cpp	SeedBattle	global	Mem	Party_Members_addr + 0
 src/game/community/rest_4a_fuzz.cpp	AbilityBit4	global	Mem	at::kAbilityFlags	0	0x65c4d8	-	untyped-entry	at::kAbilityFlags 0x65c4d8 NameTable_Abilities	b0
 src/game/community/rest_4a_fuzz.cpp	SeedAutoTarget	global	Mem	at::kBattleFlags	0	0x904aa8	-	no-entry	at::kBattleFlags 0x904aa8 -	b0
 src/game/community/rest_4a_fuzz.cpp	SeedAutoTarget	global	Mem	at::kBattleFlags	1	0x904aa8	-	no-entry	at::kBattleFlags 0x904aa8 -	b0
-src/game/community/rest_4a_fuzz.cpp	SeedAutoTarget	global	Mem	BattlePhases_B8B_addr	0	0x904b8b	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (BattlePhases_B8B_addr - -)	c4-tc
+src/game/community/rest_4a_fuzz.cpp	SeedAutoTarget	global	Mem	Battle_ForcedTarget_addr	0	0x904b8b	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (Battle_ForcedTarget_addr - -)	c4-tc
 src/game/community/rest_4a_fuzz.cpp	SeedAutoTarget	global	Mem	at::kAutoMode	0	0x904b35	-	no-entry	at::kAutoMode 0x904b35 -	b0
 src/game/community/rest_4a_fuzz.cpp	SeedAutoTarget	raw	Mem	0x93B960 + at::kEnemyStride * (g_actor - 3)	0	0x93b960	-	computed	a raw literal address plus an index or offset (0x93B960 + at::kEnemyStride * (g_actor - 3))	c2-rest
 src/game/community/rest_4a_fuzz.cpp	PriceOf	global	Mem	at::kConsumables	0	0x656b38	-	no-entry	at::kConsumables 0x656b38 -	b0
@@ -8712,12 +8712,12 @@ src/game/community/rest_4a_fuzz.cpp	PriceOf	global	Mem	at::kAccessories	0	0x6584
 src/game/community/rest_4a_fuzz.cpp	SeedTickD	global	Mem	Game_BattleCount_addr	0	0x904134	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (Rest4a_Clock_addr - -)	c4-tc
 src/game/community/rest_4a_fuzz.cpp	SeedTickD	global	Mem	at::kRecordTraits	0	0x653200	-	no-entry	at::kRecordTraits 0x653200 -	b0
 src/game/community/rest_4a_fuzz.cpp	SeedTickD	record	SetUL	r + 4	0	-	via=Rec	no-struct	SetUL(r + 4): via=Rec, not one of records.h's nine families (a .data table, a character or community record, a packet or an effect sub-pool)	b1-rest
-src/game/community/rest_4a_fuzz.cpp	Args	global	Mem	BattlePhases_B8B_addr	0	0x904b8b	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (BattlePhases_B8B_addr - -)	c4-tc
-src/game/community/rest_4a_fuzz.cpp	Args	global	Mem	BattlePhases_B8B_addr	1	0x904b8b	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (BattlePhases_B8B_addr - -)	c4-tc
+src/game/community/rest_4a_fuzz.cpp	Args	global	Mem	Battle_ForcedTarget_addr	0	0x904b8b	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (Battle_ForcedTarget_addr - -)	c4-tc
+src/game/community/rest_4a_fuzz.cpp	Args	global	Mem	Battle_ForcedTarget_addr	1	0x904b8b	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (Battle_ForcedTarget_addr - -)	c4-tc
 src/game/community/rest_4a_fuzz.cpp	Disturb	global	Mem	Game_BattleCount_addr	0	0x904134	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (Rest4a_Clock_addr - -)	c4-tc
 src/game/community/rest_4a_fuzz.cpp	Disturb	global	Mem	Game_BattleCount_addr	1	0x904134	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (Rest4a_Clock_addr - -)	c4-tc
 src/game/community/rest_4a_fuzz.cpp	Disturb	global	-	at::kEventCount	0	0x937f80	-	name	at::kEventCount 0x937f80 Commu_EventCount	b0
-src/game/community/rest_4a_fuzz.cpp	Disturb	global	Mem	BattlePhases_B8B_addr	0	0x904b8b	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (BattlePhases_B8B_addr - -)	c4-tc
+src/game/community/rest_4a_fuzz.cpp	Disturb	global	Mem	Battle_ForcedTarget_addr	0	0x904b8b	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (Battle_ForcedTarget_addr - -)	c4-tc
 src/game/community/rest_4a_fuzz.cpp	Disturb	global	Mem	Battle_PartyStanding_addr	0	0x904ab1	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (Battle_PartyStanding_addr - -)	c4-tc
 src/game/community/rest_4a_fuzz.cpp	Disturb	global	Mem	at::kResidentCounts	0	0x675f58	-	no-entry	at::kResidentCounts 0x675f58 -	b0
 src/game/community/rest_4a_fuzz.cpp	Disturb	global	Mem	at::kOfferWords	0	0x675f60	-	no-entry	at::kOfferWords 0x675f60 -	b0
@@ -9593,20 +9593,20 @@ src/game/effect/effect.cpp	EffectSlot00_Miss	global	W	rest_3b::at::kPower	0	0x93
 src/game/effect/effect.cpp	EffectSlot00_Miss	global	W	rest_3b::at::kPower	1	0x939fe4	-	no-entry	at::kPower 0x939fe4 -	b0
 src/game/effect/effect.cpp	EffectSlot00_Miss	global	At	rest_3b::at::kPower	2	0x939fe4	-	no-entry	at::kPower 0x939fe4 -	b0
 src/game/effect/effect.cpp	EffectSlot02_HitInflict4	global	B	rest_3b::at::kTarget	0	0x904b54	-	no-entry	at::kTarget 0x904b54 -	b0
-src/game/effect/effect.cpp	EffectSlot03_HalfHitInflict20	global	L	rest_3b::at::kAbility	0	0x904b80	-	no-entry	at::kAbility 0x904b80 -	b0
-src/game/effect/effect.cpp	EffectSlot03_HalfHitInflict20	global	B	rest_3b::at::kTarget	0	0x904b54	-	no-entry	at::kTarget 0x904b54 -	b0
-src/game/effect/effect.cpp	EffectSlot03_HalfHitInflict20	global	B	rest_3b::at::kActor	0	0x904b34	-	no-entry	at::kActor 0x904b34 -	b0
-src/game/effect/effect.cpp	EffectSlot05_Clear80	global	B	rest_3b::at::kActor	0	0x904b34	-	no-entry	at::kActor 0x904b34 -	b0
-src/game/effect/effect.cpp	EffectSlot05_Clear80	global	B	rest_3b::at::kTarget	0	0x904b54	-	no-entry	at::kTarget 0x904b54 -	b0
-src/game/effect/effect.cpp	EffectSlot05_Clear80	record	Word	EnemyRest3b(t) + 0xB6	0	-	via=EnemyRest3b	audit-family	C:/Users/kerok/v_typed/b1_audit_rbs.md section 2: the target byte t is either side; Enemy(t) for t < 3 lands in the task slots	b1-rest
+src/game/effect/effect.cpp	EffectSlot03_HalfHitInflictConfusion	global	L	rest_3b::at::kAbility	0	0x904b80	-	no-entry	at::kAbility 0x904b80 -	b0
+src/game/effect/effect.cpp	EffectSlot03_HalfHitInflictConfusion	global	B	rest_3b::at::kTarget	0	0x904b54	-	no-entry	at::kTarget 0x904b54 -	b0
+src/game/effect/effect.cpp	EffectSlot03_HalfHitInflictConfusion	global	B	rest_3b::at::kActor	0	0x904b34	-	no-entry	at::kActor 0x904b34 -	b0
+src/game/effect/effect.cpp	EffectSlot05_ClearPoison	global	B	rest_3b::at::kActor	0	0x904b34	-	no-entry	at::kActor 0x904b34 -	b0
+src/game/effect/effect.cpp	EffectSlot05_ClearPoison	global	B	rest_3b::at::kTarget	0	0x904b54	-	no-entry	at::kTarget 0x904b54 -	b0
+src/game/effect/effect.cpp	EffectSlot05_ClearPoison	record	Word	EnemyRest3b(t) + 0xB6	0	-	via=EnemyRest3b	audit-family	C:/Users/kerok/v_typed/b1_audit_rbs.md section 2: the target byte t is either side; Enemy(t) for t < 3 lands in the task slots	b1-rest
 src/game/effect/effect.cpp	EffectSlot07_Heal	global	B	rest_3b::at::kTarget	0	0x904b54	-	no-entry	at::kTarget 0x904b54 -	b0
 src/game/effect/effect.cpp	EffectSlot07_Heal	global	B	rest_3b::at::kActor	0	0x904b34	-	no-entry	at::kActor 0x904b34 -	b0
 src/game/effect/effect.cpp	EffectSlot09_Heal40	global	B	rest_3b::at::kTarget	0	0x904b54	-	no-entry	at::kTarget 0x904b54 -	b0
 src/game/effect/effect.cpp	EffectSlot09_Heal40	global	B	rest_3b::at::kTarget	1	0x904b54	-	no-entry	at::kTarget 0x904b54 -	b0
 src/game/effect/effect.cpp	EffectSlot12_Heal5Clear68	global	B	rest_3b::at::kTarget	0	0x904b54	-	no-entry	at::kTarget 0x904b54 -	b0
-src/game/effect/effect.cpp	EffectSlot13_Clear80	global	B	rest_3b::at::kTarget	0	0x904b54	-	no-entry	at::kTarget 0x904b54 -	b0
-src/game/effect/effect.cpp	EffectSlot13_Clear80	global	B	rest_3b::at::kTarget	1	0x904b54	-	no-entry	at::kTarget 0x904b54 -	b0
-src/game/effect/effect.cpp	EffectSlot13_Clear80	global	B	rest_3b::at::kTarget	2	0x904b54	-	no-entry	at::kTarget 0x904b54 -	b0
+src/game/effect/effect.cpp	EffectSlot13_ClearPoison	global	B	rest_3b::at::kTarget	0	0x904b54	-	no-entry	at::kTarget 0x904b54 -	b0
+src/game/effect/effect.cpp	EffectSlot13_ClearPoison	global	B	rest_3b::at::kTarget	1	0x904b54	-	no-entry	at::kTarget 0x904b54 -	b0
+src/game/effect/effect.cpp	EffectSlot13_ClearPoison	global	B	rest_3b::at::kTarget	2	0x904b54	-	no-entry	at::kTarget 0x904b54 -	b0
 src/game/effect/effect.cpp	Effect_DrainHp	global	B	battle_e5::at::kActor	0	0x904b34	-	no-entry	at::kActor 0x904b34 -	b0
 src/game/effect/effect.cpp	Effect_DrainHp	global	B	battle_e5::at::kTarget	0	0x904b54	-	no-entry	at::kTarget 0x904b54 -	b0
 src/game/effect/effect.cpp	Effect_DrainHp	global	Ptr	battle_e5::at::kActingSprite2	0	0x904b40	-	pointer-in-integer	at::kActingSprite2 0x904b40 BattleSprites_Action	b0
@@ -9647,12 +9647,12 @@ src/game/effect/effect.cpp	EffectSlot35_StatSumHit	global	B	battle_e5::at::kFlag
 src/game/effect/effect.cpp	EffectSlot35_StatSumHit	global	B	battle_e5::at::kTarget	1	0x904b54	-	no-entry	at::kTarget 0x904b44 -	b0
 src/game/effect/effect.cpp	EffectSlot39_ElementHit	global	L	rest_3b::at::kAbility	0	0x904b80	-	no-entry	at::kAbility 0x904b80 -	b0
 src/game/effect/effect.cpp	EffectSlot39_ElementHit	record	Word	AbilityRow(L(rest_3b::at::kAbility)) + 4	0	-	via=AbilityRow	no-struct	Word(AbilityRow(L(at::kAbility)) + 4): via=AbilityRow, not one of records.h's nine families (a .data table, a character or community record, a packet or an effect sub-pool)	b1-rest
-src/game/effect/effect.cpp	EffectSlot40_StatAAHit	global	L	rest_3b::at::kActor	0	0x904b34	-	no-entry	at::kActor 0x904b34 -	b0
-src/game/effect/effect.cpp	EffectSlot40_StatAAHit	global	At	rest_3b::at::kPower	0	0x939fe4	-	no-entry	at::kPower 0x939fe4 -	b0
+src/game/effect/effect.cpp	EffectSlot40_IntHit	global	L	rest_3b::at::kActor	0	0x904b34	-	no-entry	at::kActor 0x904b34 -	b0
+src/game/effect/effect.cpp	EffectSlot40_IntHit	global	At	rest_3b::at::kPower	0	0x939fe4	-	no-entry	at::kPower 0x939fe4 -	b0
 src/game/effect/effect.cpp	EffectSlot41_StatSumHit2	global	L	rest_3b::at::kActor	0	0x904b34	-	no-entry	at::kActor 0x904b34 -	b0
 src/game/effect/effect.cpp	EffectSlot41_StatSumHit2	global	At	rest_3b::at::kPower	0	0x939fe4	-	no-entry	at::kPower 0x939fe4 -	b0
-src/game/effect/effect.cpp	EffectSlot43_Inflict10	global	B	rest_3b::at::kActor	0	0x904b34	-	no-entry	at::kActor 0x904b34 -	b0
-src/game/effect/effect.cpp	EffectSlot43_Inflict10	global	L	rest_3b::at::kTarget	0	0x904b54	-	no-entry	at::kTarget 0x904b44 -	b0
+src/game/effect/effect.cpp	EffectSlot43_InflictSilence	global	B	rest_3b::at::kActor	0	0x904b34	-	no-entry	at::kActor 0x904b34 -	b0
+src/game/effect/effect.cpp	EffectSlot43_InflictSilence	global	L	rest_3b::at::kTarget	0	0x904b54	-	no-entry	at::kTarget 0x904b44 -	b0
 src/game/effect/effect.cpp	EffectSlot48_StatMod0Ability55	global	B	rest_3b::at::kActingKind	0	0x904b35	-	no-entry	at::kActingKind 0x904b35 -	b0
 src/game/effect/effect.cpp	EffectSlot48_StatMod0Ability55	global	At	rest_3b::at::kAbility	0	0x904b80	-	no-entry	at::kAbility 0x904b80 -	b0
 src/game/effect/effect.cpp	EffectSlot49_AsAbility5D	global	B	rest_3c::at::kActingKind	0	0x904b35	-	no-entry	at::kActingKind 0x904b35 -	b0
@@ -9683,7 +9683,7 @@ src/game/effect/effect.cpp	Effect_FlagActorPair	global	B	rest_3c::at::kOtherActo
 src/game/effect/effect.cpp	Effect_FlagActorPair	global	B	rest_3c::at::kFlags2	0	0x904aa9	-	no-entry	at::kFlags2 0x904aa9 -	b0
 src/game/effect/effect.cpp	Effect_FlagActorPair	global	B	rest_3c::at::kFlags2	1	0x904aa9	-	no-entry	at::kFlags2 0x904aa9 -	b0
 src/game/effect/effect.cpp	Effect_TargetRecalcParty	global	B	rest_3c::at::kTarget	0	0x904b54	-	no-entry	at::kTarget 0x904b54 -	b0
-src/game/effect/effect.cpp	Effect_Inflict40Heal20Ap4	global	B	rest_3c::at::kTarget	0	0x904b54	-	no-entry	at::kTarget 0x904b54 -	b0
+src/game/effect/effect.cpp	Effect_InflictSleepHeal20Ap4	global	B	rest_3c::at::kTarget	0	0x904b54	-	no-entry	at::kTarget 0x904b54 -	b0
 src/game/effect/effect.cpp	Effect_AsAbility66Half	record	B	bof3::addr::NameTable_Abilities + 0x66 * rest_3c::at::kAbili	0	-	base=NameTable_Abilities	no-struct	B(bof3::addr::NameTable_Abilities + 0x66 * at::kAbilityStride ): base=NameTable_Abilities, not one of records.h's nine families (a .data table, a character or community record, a packet or an effect sub-pool)	b1-rest
 src/game/effect/effect.cpp	Effect_AsAbility66Half	global	B	rest_3c::at::kTarget	0	0x904b54	-	no-entry	at::kTarget 0x904b54 -	b0
 src/game/effect/effect.cpp	Effect_AsAbility66Half	global	B	rest_3c::at::kActor	0	0x904b34	-	no-entry	at::kActor 0x904b34 -	b0
@@ -9695,7 +9695,7 @@ src/game/effect/effect.cpp	Effect_AttackNoKill	global	B	rest_3c::at::kTarget	0	0
 src/game/effect/effect.cpp	Effect_AttackNoKill	global	B	rest_3c::at::kActor	0	0x904b34	-	no-entry	at::kActor 0x904b34 -	b0
 src/game/effect/effect.cpp	Effect_AttackNoKill	global	B	rest_3c::at::kTarget	1	0x904b54	-	no-entry	at::kTarget 0x904b54 -	b0
 src/game/effect/effect.cpp	Effect_HalveTargetHp	global	B	rest_3c::at::kTarget	0	0x904b54	-	no-entry	at::kTarget 0x904b54 -	b0
-src/game/effect/effect.cpp	Effect_Inflict800Unguarded	global	B	rest_3c::at::kTarget	0	0x904b54	-	no-entry	at::kTarget 0x904b54 -	b0
+src/game/effect/effect.cpp	Effect_InflictEggUnguarded	global	B	rest_3c::at::kTarget	0	0x904b54	-	no-entry	at::kTarget 0x904b54 -	b0
 src/game/effect/effect.cpp	Effect_DamageAllHp	global	B	rest_3c::at::kTarget	0	0x904b54	-	no-entry	at::kTarget 0x904b54 -	b0
 src/game/effect/effect.cpp	Effect_RandomPowerAttack	global	B	rest_3c::at::kActor	0	0x904b34	-	no-entry	at::kActor 0x904b34 -	b0
 src/game/effect/effect.cpp	Effect_RandomPowerAttack	global	SetW	rest_3c::at::kAttackerAtk	0	0x939fe4	-	no-entry	at::kAttackerAtk 0x939fe4 -	b0
@@ -9712,7 +9712,7 @@ src/game/effect/effect.cpp	Effect_TargetFlag2000	global	L	rest_3c::at::kTarget	0
 src/game/effect/effect.cpp	Effect_SureHitHalfDamage	global	L	rest_3c::at::kActor	0	0x904b34	-	no-entry	at::kActor 0x904b34 -	b0
 src/game/effect/effect.cpp	Effect_SureHitHalfDamage	global	B	rest_3c::at::kTarget	0	0x904b54	-	no-entry	at::kTarget 0x904b54 -	b0
 src/game/effect/effect.cpp	Effect_SureHitHalfDamage	global	B	rest_3c::at::kActor	0	0x904b34	-	no-entry	at::kActor 0x904b34 -	b0
-src/game/effect/effect.cpp	Effect_EnemyDouble94And96	global	B	rest_3c::at::kTarget	0	0x904b54	-	no-entry	at::kTarget 0x904b54 -	b0
+src/game/effect/effect.cpp	Effect_EnemyDoubleZennyExp	global	B	rest_3c::at::kTarget	0	0x904b54	-	no-entry	at::kTarget 0x904b54 -	b0
 src/game/effect/effect.cpp	Effect_DropFromTurnOrder	global	B	rest_3c::at::kTarget	0	0x904b54	-	no-entry	at::kTarget 0x904b54 -	b0
 src/game/effect/effect.cpp	Effect_DropFromTurnOrder	global	B	rest_3c::at::kTarget	1	0x904b54	-	no-entry	at::kTarget 0x904b54 -	b0
 src/game/effect/effect.cpp	Effect_FlushTurnOrder	global	B	rest_3c::at::kTarget	0	0x904b54	-	no-entry	at::kTarget 0x904b54 -	b0
@@ -9736,8 +9736,8 @@ src/game/effect/effect.cpp	Effect_AbilityDamageLessDef	global	B	rest_3c::at::kTa
 src/game/effect/effect.cpp	Effect_AbilityDamageLessDef	record	B	bof3::addr::NameTable_Abilities + ability * rest_3c::at::kAb	0	-	base=NameTable_Abilities	no-struct	B(bof3::addr::NameTable_Abilities + ability * at::kAbilityStri): base=NameTable_Abilities, not one of records.h's nine families (a .data table, a character or community record, a packet or an effect sub-pool)	b1-rest
 src/game/effect/effect.cpp	Effect_AbilityDamageLessDef	global	B	rest_3c::at::kActor	0	0x904b34	-	no-entry	at::kActor 0x904b34 -	b0
 src/game/effect/effect.cpp	Effect_AbilityDamageLessDef	global	B	rest_3c::at::kTarget	1	0x904b54	-	no-entry	at::kTarget 0x904b54 -	b0
-src/game/effect/effect.cpp	Effect_HalfDamageInflict20	global	B	rest_3c::at::kTarget	0	0x904b54	-	no-entry	at::kTarget 0x904b54 -	b0
-src/game/effect/effect.cpp	Effect_HalfDamageInflict20	global	B	rest_3c::at::kActor	0	0x904b34	-	no-entry	at::kActor 0x904b34 -	b0
+src/game/effect/effect.cpp	Effect_HalfDamageInflictConfusion	global	B	rest_3c::at::kTarget	0	0x904b54	-	no-entry	at::kTarget 0x904b54 -	b0
+src/game/effect/effect.cpp	Effect_HalfDamageInflictConfusion	global	B	rest_3c::at::kActor	0	0x904b34	-	no-entry	at::kActor 0x904b34 -	b0
 src/game/effect/effect.cpp	Effect_ActorStepThenHpToOne	global	B	rest_3c::at::kActor	0	0x904b34	-	no-entry	at::kActor 0x904b34 -	b0
 src/game/effect/effect.cpp	Effect_ActorStepThenHpToOne	global	At	rest_3c::at::kEnemyData	0	0x8c55c8	-	no-entry	at::kEnemyData 0x8c55c8 -	b0
 src/game/effect/effect.cpp	Effect_ActorStepThenHpToOne	global	At	rest_3c::at::kEnemyData	1	0x8c55c8	-	no-entry	at::kEnemyData 0x8c55c8 -	b0
@@ -9753,11 +9753,11 @@ src/game/effect/effect.cpp	Effect_TargetClearBuffs	record	SetLong	r + base	0	-	v
 src/game/effect/effect.cpp	Effect_TargetClearBuffs	record	Long	r + base	0	-	via=PartyWrite	computed	via=PartyWrite (Long(r + base))	b1-rest
 src/game/effect/effect.cpp	Effect_TargetClearBuffs	record	SetLong	r + base + 4	0	-	via=PartyWrite	no-struct	SetLong(r + base + 4): via=PartyWrite, not one of records.h's nine families (a .data table, a character or community record, a packet or an effect sub-pool)	b1-rest
 src/game/effect/effect.cpp	Effect_TargetClearBuffs	record	Long	r + base + 4	0	-	via=PartyWrite	no-struct	Long(r + base + 4): via=PartyWrite, not one of records.h's nine families (a .data table, a character or community record, a packet or an effect sub-pool)	b1-rest
-src/game/effect/effect.cpp	Effect118_RaiseCharByte1E	global	At	CharacterRecords_addr + p[0x148] * rest_3d::at::kCharacterSt	0	0x903a70	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (CharacterRecords_addr - -)	c4-tc
-src/game/effect/effect.cpp	Effect118_RaiseCharByte1E	global	At	CharacterRecords_addr + p[0x148] * rest_3d::at::kCharacterSt	1	0x903a70	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (CharacterRecords_addr - -)	c4-tc
-src/game/effect/effect.cpp	Effect118_RaiseCharByte1E	global	At	CharacterRecords_addr + p[0x148] * rest_3d::at::kCharacterSt	2	0x903a70	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (CharacterRecords_addr - -)	c4-tc
-src/game/effect/effect.cpp	Effect118_RaiseCharByte1E	global	B	rest_3d::at::kPartySize	0	0x904ab0	-	no-entry	at::kPartySize 0x904ab0 -	b0
-src/game/effect/effect.cpp	Effect118_RaiseCharByte1E	global	B	rest_3d::at::kPartySize	1	0x904ab0	-	no-entry	at::kPartySize 0x904ab0 -	b0
+src/game/effect/effect.cpp	Effect118_RaiseFatigueHealFull	global	At	CharacterRecords_addr + p[0x148] * rest_3d::at::kCharacterSt	0	0x903a70	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (CharacterRecords_addr - -)	c4-tc
+src/game/effect/effect.cpp	Effect118_RaiseFatigueHealFull	global	At	CharacterRecords_addr + p[0x148] * rest_3d::at::kCharacterSt	1	0x903a70	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (CharacterRecords_addr - -)	c4-tc
+src/game/effect/effect.cpp	Effect118_RaiseFatigueHealFull	global	At	CharacterRecords_addr + p[0x148] * rest_3d::at::kCharacterSt	2	0x903a70	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (CharacterRecords_addr - -)	c4-tc
+src/game/effect/effect.cpp	Effect118_RaiseFatigueHealFull	global	B	rest_3d::at::kPartySize	0	0x904ab0	-	no-entry	at::kPartySize 0x904ab0 -	b0
+src/game/effect/effect.cpp	Effect118_RaiseFatigueHealFull	global	B	rest_3d::at::kPartySize	1	0x904ab0	-	no-entry	at::kPartySize 0x904ab0 -	b0
 src/game/effect/effect.cpp	Effect120_TargetFlag800	global	L	rest_3d::at::kTarget	0	0x904b54	-	no-entry	at::kTarget 0x904b54 -	b0
 src/game/effect/effect.cpp	Effect123_Ability6A	global	B	rest_3d::at::kActingKind	0	0x904b35	-	no-entry	at::kActingKind 0x904b35 -	b0
 src/game/effect/effect.cpp	Effect123_Ability6A	global	At	rest_3d::at::kAbility	0	0x904b80	-	no-entry	at::kAbility 0x904b80 -	b0
@@ -14559,7 +14559,7 @@ src/game/effect/rest_3b_fuzz.cpp	Member	global	Mem	Input_Pressed_addr	0	0x7e1bec
 src/game/effect/rest_3b_fuzz.cpp	BattleFrame	global	Mem	at::kActor	0	0x904b34	-	no-entry	at::kActor 0x904b34 -	b0
 src/game/effect/rest_3b_fuzz.cpp	BattleFrame	global	Mem	at::kTarget	0	0x904b54	-	no-entry	at::kTarget 0x904b54 -	b0
 src/game/effect/rest_3b_fuzz.cpp	BattleFrame	global	Mem	at::kAbility	0	0x904b80	-	no-entry	at::kAbility 0x904b80 -	b0
-src/game/effect/rest_3b_fuzz.cpp	BattleFrame	global	Mem	Rest3b_PowerAdd2_addr	0	0x939fe8	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (Rest3b_PowerAdd2_addr - -)	c4-tc
+src/game/effect/rest_3b_fuzz.cpp	BattleFrame	global	Mem	BattleDamage_AttackerAgi_addr	0	0x939fe8	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (BattleDamage_AttackerAgi_addr - -)	c4-tc
 src/game/effect/rest_3b_fuzz.cpp	BattleFrame	global	Mem	at::kPartyCount	0	0x904ab0	-	no-entry	at::kPartyCount 0x904ab0 -	b0
 src/game/effect/rest_3b_fuzz.cpp	MenuFrame	global	Pointer	BattleActorCopies_Command_addr	0	0x939fa0	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (BattleActorCopies_Command_addr - -)	c4-tc
 src/game/effect/rest_3b_fuzz.cpp	MenuFrame	record	SetWord	c + 2	0	-	-	no-struct	SetWord(c + 2): a local, not one of records.h's nine families (a .data table, a character or community record, a packet or an effect sub-pool)	b1-rest
@@ -14572,7 +14572,7 @@ src/game/effect/rest_3b_fuzz.cpp	Disturb	global	Mem	at::kTarget	0	0x904b54	-	no-
 src/game/effect/rest_3b_fuzz.cpp	Disturb	global	Mem	at::kActor	0	0x904b34	-	no-entry	at::kActor 0x904b34 -	b0
 src/game/effect/rest_3b_fuzz.cpp	Disturb	global	Mem	at::kPartyCount	0	0x904ab0	-	no-entry	at::kPartyCount 0x904ab0 -	b0
 src/game/effect/rest_3b_fuzz.cpp	Disturb	global	Pointer	BattleActorCopies_Command_addr	0	0x939fa0	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (BattleActorCopies_Command_addr - -)	c4-tc
-src/game/effect/rest_3b_fuzz.cpp	Disturb	global	Mem	Rest3b_PowerAdd2_addr	0	0x939fe8	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (Rest3b_PowerAdd2_addr - -)	c4-tc
+src/game/effect/rest_3b_fuzz.cpp	Disturb	global	Mem	BattleDamage_AttackerAgi_addr	0	0x939fe8	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (BattleDamage_AttackerAgi_addr - -)	c4-tc
 src/game/effect/rest_3c_fuzz.cpp	StatModsEffect	global	Mem	Party_Members_addr + (bh::Noise() % 3) * at::kPartyStride +	0	0x802d40	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (Party_Members_addr - -)	c4-tc
 src/game/effect/rest_3c_fuzz.cpp	CalcEffect	global	Mem	Battle_Enemies_addr + (t - 3) * at::kEnemyStride + 0xA4	0	0x93b960	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (Battle_Enemies_addr - -)	c4-tc
 src/game/effect/rest_3c_fuzz.cpp	CalcEffect	global	Mem	Party_Members_addr + t * at::kPartyStride + 0x98	0	0x802d40	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (Party_Members_addr - -)	c4-tc
@@ -17207,13 +17207,13 @@ src/game/magic/accession.cpp	Sc	global	Mem	BattleTask_Slots_addr + slot * at::kT
 src/game/magic/accession.cpp	Sc	global	Mem	Party_Members_addr + i * at::kPartyStride	0	0x802d40	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (Party_Members_addr - -)	c4-tc
 src/game/magic/accession.cpp	LoadPaletteOfCurrent	global	Mem	BattleE6_FormGroup_addr	0	0x904b79	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (BattleE6_FormGroup_addr - -)	c4-tc
 src/game/magic/accession.cpp	LoadPaletteOfCurrent	global	Mem	Gfx_ClutStripSource_addr + 0x1e00 + (static_cast<unsigned>(c	0	0x80b580	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (Gfx_ClutStripSource_addr - -)	c4-tc
-src/game/magic/accession.cpp	FormTable	global	Mem	BattlePhases_B89_addr	0	0x904b89	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (BattlePhases_B89_addr - -)	c4-tc
-src/game/magic/accession.cpp	Accession_Start	global	Mem	BattlePhases_B89_addr	0	0x904b89	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (BattlePhases_B89_addr - -)	c4-tc
+src/game/magic/accession.cpp	FormTable	global	Mem	DragonForm_Current_addr	0	0x904b89	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (DragonForm_Current_addr - -)	c4-tc
+src/game/magic/accession.cpp	Accession_Start	global	Mem	DragonForm_Current_addr	0	0x904b89	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (DragonForm_Current_addr - -)	c4-tc
 src/game/magic/accession.cpp	Accession_Start	raw	Mem	0x8031F3	0	0x8031f3	-	no-entry	0x8031f3: no [[data]] entry covers it	c2-magic
 src/game/magic/accession.cpp	Accession_Start	global	Mem	kBannerIds	0	0x64ecb0	-	no-entry	kBannerIds 0x64ecb0 -	b0
 src/game/magic/accession.cpp	Accession_Start	global	Mem	kBannerText	0	0x904ea0	-	no-entry	kBannerText 0x904ea0 -	b0
 src/game/magic/accession.cpp	Accession_Start	global	Mem	kBannerText	1	0x904ea0	-	no-entry	kBannerText 0x904ea0 -	b0
-src/game/magic/accession.cpp	Accession_Start	global	Mem	BattlePhases_B89_addr	1	0x904b89	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (BattlePhases_B89_addr - -)	c4-tc
+src/game/magic/accession.cpp	Accession_Start	global	Mem	DragonForm_Current_addr	1	0x904b89	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (DragonForm_Current_addr - -)	c4-tc
 src/game/magic/accession.cpp	Accession_LoadFormA	global	Mem	AreaW0b_PartySet_addr	0	0x90412c	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (AreaW0b_PartySet_addr - -)	c4-tc
 src/game/magic/accession.cpp	Accession_LoadFormA	record	Word	table + set * 2u	0	-	via=FormTable	computed	offset computed (table + set * 2u)	b1-magic
 src/game/magic/accession.cpp	Accession_ApplyA	global	Mem	BattleFlow_ActorAt_addr	0	0x904b8a	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (BattleFlow_ActorAt_addr - -)	c4-tc
@@ -18366,8 +18366,8 @@ src/game/magic/enlighten_rays.cpp	Sc	global	Mem	kS	1	0x903850	-	no-entry	kS 0x90
 src/game/magic/enlighten_rays.cpp	Sc	global	Mem	kS	2	0x903850	-	no-entry	kS 0x903850 -	b0
 src/game/magic/enlighten_rays.cpp	TaskSlot	global	Mem	BattleTask_Slots_addr + slot * at::kTaskStride	0	0x93a000	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (BattleTask_Slots_addr - -)	c4-tc
 src/game/magic/enlighten_rays.cpp	TaskSlot	global	Mem	Party_Members_addr + i * at::kPartyStride	0	0x802d40	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (Party_Members_addr - -)	c4-tc
-src/game/magic/enlighten_rays.cpp	Enlighten_AnchorToActor	global	Mem	BattlePhases_B89_addr	0	0x904b89	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (BattlePhases_B89_addr - -)	c4-tc
-src/game/magic/enlighten_rays.cpp	Enlighten_AnchorToActor	global	Mem	Enlighten_AnchorIndexB_addr + Mem(BattlePhases_B89_addr)[0]	0	0x65a810	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (Enlighten_AnchorIndexB_addr - -)	c4-tc
+src/game/magic/enlighten_rays.cpp	Enlighten_AnchorToActor	global	Mem	DragonForm_Current_addr	0	0x904b89	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (DragonForm_Current_addr - -)	c4-tc
+src/game/magic/enlighten_rays.cpp	Enlighten_AnchorToActor	global	Mem	Enlighten_AnchorIndexB_addr + Mem(DragonForm_Current_addr)[0]	0	0x65a810	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (Enlighten_AnchorIndexB_addr - -)	c4-tc
 src/game/magic/enlighten_rays.cpp	Enlighten_AnchorToActor	record	Mem	table + ((facing >> 1) + index * 2) * 4	0	-	-	computed	offset computed (table + ((facing >> 1) + index * 2) * 4)	b1-magic
 src/game/magic/enlighten_rays.cpp	Enlighten_AnchorToActor	record	Mem	table + 2 + ((t[8] >> 1) + index * 2) * 4	0	-	-	computed	offset computed (table + 2 + ((t[8] >> 1) + index * 2) * 4)	b1-magic
 src/game/magic/enlighten_rays.cpp	EnlightenRays_DrawLines	record	SetSW	0	0	0x903850	base=kS	field-missing	struct unknown: kS = SharedScratch 0x903850 (symbols.toml [[block]], PSX scratchpad 0x1F800000); records.h has no struct for it	b1-magic
@@ -19195,7 +19195,7 @@ src/game/magic/kaiser.cpp	Kaiser_Task	global	Mem	KaiserMote_Current_addr	0	0x6a5
 src/game/magic/kaiser.cpp	Kaiser_Task	global	Mem	BattleE2_Owner_addr	1	0x93b940	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (BattleE2_Owner_addr - -)	c4-tc
 src/game/magic/kaiser.cpp	Kaiser_Task	record	Long	m + 0x28	0	-	via=Mote	field-missing	BattleTask +0x28 is padding in records.h (no reader named it); the magic task uses it (Long, 4 bytes)	b1-magic
 src/game/magic/kaiser.cpp	Kaiser_Task	global	Mem	BattleE2_Owner_addr	2	0x93b940	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (BattleE2_Owner_addr - -)	c4-tc
-src/game/magic/kaiser.cpp	Kaiser_LoadFormFile	global	Mem	BattlePhases_B89_addr	0	0x904b89	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (BattlePhases_B89_addr - -)	c4-tc
+src/game/magic/kaiser.cpp	Kaiser_LoadFormFile	global	Mem	DragonForm_Current_addr	0	0x904b89	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (DragonForm_Current_addr - -)	c4-tc
 src/game/magic/kaiser.cpp	Kaiser_ReloadParty	global	Mem	kFacing	0	0x904aac	-	no-entry	kFacing 0x904aac -	b0
 src/game/magic/kaiser.cpp	Kaiser_ReloadParty	global	Mem	AreaW0b_PartySet_addr	0	0x90412c	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (AreaW0b_PartySet_addr - -)	c4-tc
 src/game/magic/kaiser.cpp	Kaiser_ReloadParty	global	Mem	AreaW0b_PartySet_addr	1	0x90412c	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (AreaW0b_PartySet_addr - -)	c4-tc
@@ -19205,7 +19205,7 @@ src/game/magic/kaiser.cpp	Kaiser_ReloadParty	global	Mem	kFacing	1	0x904aac	-	no-
 src/game/magic/kaiser.cpp	Kaiser_ReloadParty	global	Mem	AreaW0b_PartySet_addr	4	0x90412c	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (AreaW0b_PartySet_addr - -)	c4-tc
 src/game/magic/kaiser.cpp	Kaiser_LoadSetFile	global	Mem	kFacing	0	0x904aac	-	no-entry	kFacing 0x904aac -	b0
 src/game/magic/kaiser.cpp	Kaiser_LoadSetFile	global	Mem	AreaW0b_PartySet_addr	0	0x90412c	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (AreaW0b_PartySet_addr - -)	c4-tc
-src/game/magic/kaiser.cpp	Kaiser_LoadSetFile	global	Mem	BattlePhases_B89_addr	0	0x904b89	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (BattlePhases_B89_addr - -)	c4-tc
+src/game/magic/kaiser.cpp	Kaiser_LoadSetFile	global	Mem	DragonForm_Current_addr	0	0x904b89	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (DragonForm_Current_addr - -)	c4-tc
 src/game/magic/kaiser.cpp	Kaiser_LoadSetFile	global	Mem	kSetFiles	0	0x64e9bc	-	no-entry	kSetFiles 0x64e9bc -	b0
 src/game/magic/kaiser.cpp	Kaiser_LoadSetFile	record	Mem	table + set * 2	0	-	stride=0x8	computed	offset computed (table + set * 2)	b1-magic
 src/game/magic/kaiser_pillar.cpp	Sc	global	Pointer	BattleE2_Owner_addr	0	0x93b940	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (BattleE2_Owner_addr - -)	c4-tc
@@ -20055,9 +20055,9 @@ src/game/magic/magic_fx_4.cpp	BattleActor_FxSize	global	At	battle_items::at::kFx
 src/game/magic/magic_fx_4.cpp	BattleActor_FxSize	global	At	Battle_Enemies_addr + (index - 3u) * battle_items::at::kEnem	0	0x93b960	-	addr-form	an <Name>_addr spelling typed_convert left (a pointer form, a computed index, or a gated refusal)	c4-rule
 src/game/magic/magic_fx_4.cpp	BattleActor_FxSize	global	At	battle_items::at::kEnemyFxSize	0	0x8c5652	-	no-entry	at::kEnemyFxSize 0x8c5652 -	b0
 src/game/magic/magic_fx_4.cpp	BattleActor_FxSizeB	global	Mem	magic_harness::at::kActor	0	0x904b34	-	no-entry	at::kActor 0x904b34 -	b0
-src/game/magic/magic_fx_4.cpp	BattleActor_FxSizeB	global	Mem	BattlePhases_B89_addr	0	0x904b89	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (BattlePhases_B89_addr - -)	c4-tc
+src/game/magic/magic_fx_4.cpp	BattleActor_FxSizeB	global	Mem	DragonForm_Current_addr	0	0x904b89	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (DragonForm_Current_addr - -)	c4-tc
 src/game/magic/magic_fx_4.cpp	BattleActor_FxSizeB	global	Mem	kEnemyFxSizeB	0	0x8c5653	-	no-entry	kEnemyFxSizeB 0x8c5653 -	b0
-src/game/magic/magic_fx_4.cpp	MagicFx_DragonFormOffset	global	Mem	BattlePhases_B89_addr	0	0x904b89	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (BattlePhases_B89_addr - -)	c4-tc
+src/game/magic/magic_fx_4.cpp	MagicFx_DragonFormOffset	global	Mem	DragonForm_Current_addr	0	0x904b89	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (DragonForm_Current_addr - -)	c4-tc
 src/game/magic/magic_fx_reached_fuzz.cpp	alignas	global	At	BattleTask_Slots_addr + (k % 4) * at::kTaskStride	0	0x93a000	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (BattleTask_Slots_addr - -)	c4-tc
 src/game/magic/magic_fx_reached_fuzz.cpp	alignas	global	At	at::kSparklePool	0	0x684790	-	no-entry	at::kSparklePool 0x684790 -	b0
 src/game/magic/magic_fx_reached_fuzz.cpp	OwnerFor	global	At	Battle_Enemies_addr + static_cast<std::uint32_t>((static_cas	0	0x93b960	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (Battle_Enemies_addr - -)	c4-tc
@@ -20230,7 +20230,7 @@ src/game/magic/magic_s07_fuzz.cpp	Seed	global	Mem	kAbilityId	0	0x904b80	-	no-ent
 src/game/magic/magic_s07_fuzz.cpp	Seed	record	SetLong	sc + 0xC	0	-	via=Sc	harness	start-up fuzz / harness file: accessors keep the seam (B0 harness rule)	b1-magic
 src/game/magic/magic_s07_fuzz.cpp	Seed	global	Mem	mh::at::kTarget	2	0x904b44	-	no-entry	mh::at::kTarget 0x904b44 -	b0
 src/game/magic/magic_s07_fuzz.cpp	Seed	global	Mem	mh::at::kTarget	3	0x904b44	-	no-entry	mh::at::kTarget 0x904b44 -	b0
-src/game/magic/magic_s07_fuzz.cpp	Seed	global	Mem	BattlePhases_B89_addr	0	0x904b89	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (BattlePhases_B89_addr - -)	c4-tc
+src/game/magic/magic_s07_fuzz.cpp	Seed	global	Mem	DragonForm_Current_addr	0	0x904b89	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (DragonForm_Current_addr - -)	c4-tc
 src/game/magic/magic_s08_fuzz.cpp	TurnEffect	record	Long	task + 0x10	0	-	-	harness	start-up fuzz / harness file: accessors keep the seam (B0 harness rule)	b1-magic
 src/game/magic/magic_s08_fuzz.cpp	TurnEffect	record	Long	task + 0xC	0	-	-	harness	start-up fuzz / harness file: accessors keep the seam (B0 harness rule)	b1-magic
 src/game/magic/magic_s08_fuzz.cpp	RatanEffect	record	Long	Sprite_Current + 0x10	0	-	base=Sprite_Current	harness	start-up fuzz / harness file: accessors keep the seam (B0 harness rule)	b1-magic
@@ -20241,7 +20241,7 @@ src/game/magic/magic_s08_fuzz.cpp	Byte	global	Mem	Field_Kind2Z_addr + 4 * (v & 1
 src/game/magic/magic_s08_fuzz.cpp	Byte	global	Mem	MoveScript_TintRecords_addr + v % 0xC00	0	0x7e0700	-	expr	the address is part of a larger expression typed_convert does not rewrite (MoveScript_TintRecords_addr - -)	c4-tc
 src/game/magic/magic_s08_fuzz.cpp	Byte	global	Mem	EvilEyeBeam_Trails_addr + 2 * (v % (kTrailBytes / 2))	0	0x67dd40	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (EvilEyeBeam_Trails_addr - -)	c4-tc
 src/game/magic/magic_s08_fuzz.cpp	Byte	global	Mem	kAbility	0	0x904b80	-	no-entry	kAbility 0x904b80 -	b0
-src/game/magic/magic_s08_fuzz.cpp	Byte	global	Mem	BattlePhases_B89_addr	0	0x904b89	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (BattlePhases_B89_addr - -)	c4-tc
+src/game/magic/magic_s08_fuzz.cpp	Byte	global	Mem	DragonForm_Current_addr	0	0x904b89	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (DragonForm_Current_addr - -)	c4-tc
 src/game/magic/magic_s08_fuzz.cpp	Near	record	Byte	before + (mh::Half() ? 1u : 0u)	0	-	param	harness	start-up fuzz / harness file: accessors keep the seam (B0 harness rule)	b1-magic
 src/game/magic/magic_s08_fuzz.cpp	FillPool	global	SetPointer	WardMote_Pool_addr + i * 0x84u + 0x80	0	0x67bc40	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (WardMote_Pool_addr - -)	c4-tc
 src/game/magic/magic_s08_fuzz.cpp	Seed	global	Mem	kAbility	0	0x904b80	-	no-entry	kAbility 0x904b80 -	b0
@@ -20622,17 +20622,17 @@ src/game/magic/magic_s30_fuzz.cpp	Sc	raw	Mem	0x905E60 + (v % 4) * 2	0	0x905e60	-
 src/game/magic/magic_s30_fuzz.cpp	Sc	global	Mem	kFacing	0	0x904aac	-	no-entry	kFacing 0x904aac -	b0
 src/game/magic/magic_s30_fuzz.cpp	Sc	global	Mem	AreaW0b_PartySet_addr	0	0x90412c	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (AreaW0b_PartySet_addr - -)	c4-tc
 src/game/magic/magic_s30_fuzz.cpp	Sc	global	Mem	Field_MemberCount_addr	0	0x929ec0	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (Field_MemberCount_addr - -)	c4-tc
-src/game/magic/magic_s30_fuzz.cpp	Sc	global	Mem	BattlePhases_B89_addr	0	0x904b89	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (BattlePhases_B89_addr - -)	c4-tc
+src/game/magic/magic_s30_fuzz.cpp	Sc	global	Mem	DragonForm_Current_addr	0	0x904b89	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (DragonForm_Current_addr - -)	c4-tc
 src/game/magic/magic_s30_fuzz.cpp	Seed	global	SetPointer	Gfx_PacketNext_addr	0	0x7e0670	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (Gfx_PacketNext_addr - -)	c4-tc
 src/game/magic/magic_s30_fuzz.cpp	Seed	global	SetPointer	KaiserMote_Pool_addr + i * kMoteStride + 0x28	0	0x6a4e38	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (KaiserMote_Pool_addr - -)	c4-tc
 src/game/magic/magic_s30_fuzz.cpp	Seed	global	SetPointer	KaiserMote_Current_addr	0	0x6a5678	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (KaiserMote_Current_addr - -)	c4-tc
 src/game/magic/magic_s30_fuzz.cpp	Seed	global	Pointer	KaiserMote_Current_addr	0	0x6a5678	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (KaiserMote_Current_addr - -)	c4-tc
-src/game/magic/magic_s30_fuzz.cpp	Seed	global	Mem	BattlePhases_B89_addr	0	0x904b89	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (BattlePhases_B89_addr - -)	c4-tc
+src/game/magic/magic_s30_fuzz.cpp	Seed	global	Mem	DragonForm_Current_addr	0	0x904b89	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (DragonForm_Current_addr - -)	c4-tc
 src/game/magic/magic_s30_fuzz.cpp	Seed	global	Mem	AreaW0b_PartySet_addr	0	0x90412c	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (AreaW0b_PartySet_addr - -)	c4-tc
 src/game/magic/magic_s30_fuzz.cpp	Seed	global	Mem	Field_MemberCount_addr	0	0x929ec0	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (Field_MemberCount_addr - -)	c4-tc
 src/game/magic/magic_s30_fuzz.cpp	Seed	global	Mem	kFacing	0	0x904aac	-	no-entry	kFacing 0x904aac -	b0
 src/game/magic/magic_s30_fuzz.cpp	Seed	record	SetWord	cur + 0x26	0	-	-	harness	start-up fuzz / harness file: accessors keep the seam (B0 harness rule)	b1-magic
-src/game/magic/magic_s30_fuzz.cpp	Seed	global	Mem	BattlePhases_B89_addr	1	0x904b89	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (BattlePhases_B89_addr - -)	c4-tc
+src/game/magic/magic_s30_fuzz.cpp	Seed	global	Mem	DragonForm_Current_addr	1	0x904b89	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (DragonForm_Current_addr - -)	c4-tc
 src/game/magic/magic_s30_fuzz.cpp	Seed	record	SetWord	m + 0x90	0	-	via=PartyOf	harness	start-up fuzz / harness file: accessors keep the seam (B0 harness rule)	b1-magic
 src/game/magic/magic_s30_fuzz.cpp	Seed	global	Pointer	BattleE2_Owner_addr	0	0x93b940	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (BattleE2_Owner_addr - -)	c4-tc
 src/game/magic/magic_s30_fuzz.cpp	Seed	record	SetLong	sc + 0x14	0	-	via=Sc	harness	start-up fuzz / harness file: accessors keep the seam (B0 harness rule)	b1-magic
@@ -20686,8 +20686,8 @@ src/game/magic/magic_s33_fuzz.cpp	Byte	global	Mem	BattleE2_AnimSet_addr	0	0x9039
 src/game/magic/magic_s33_fuzz.cpp	Byte	record	SetWord	Sc() + kFields[v % 8]	0	-	via=Sc	harness	start-up fuzz / harness file: accessors keep the seam (B0 harness rule)	b1-magic
 src/game/magic/magic_s33_fuzz.cpp	Near	record	Byte	before + (mh::Half() ? 1u : 0u)	0	-	param	harness	start-up fuzz / harness file: accessors keep the seam (B0 harness rule)	b1-magic
 src/game/magic/magic_s33_fuzz.cpp	Seed	global	Pointer	BattleE2_Owner_addr	0	0x93b940	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (BattleE2_Owner_addr - -)	c4-tc
-src/game/magic/magic_s33_fuzz.cpp	Seed	global	Mem	BattlePhases_B89_addr	0	0x904b89	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (BattlePhases_B89_addr - -)	c4-tc
-src/game/magic/magic_s33_fuzz.cpp	Seed	global	Mem	BattlePhases_B89_addr	1	0x904b89	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (BattlePhases_B89_addr - -)	c4-tc
+src/game/magic/magic_s33_fuzz.cpp	Seed	global	Mem	DragonForm_Current_addr	0	0x904b89	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (DragonForm_Current_addr - -)	c4-tc
+src/game/magic/magic_s33_fuzz.cpp	Seed	global	Mem	DragonForm_Current_addr	1	0x904b89	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (DragonForm_Current_addr - -)	c4-tc
 src/game/magic/magic_s33_fuzz.cpp	Seed	global	Mem	mh::at::kTarget	0	0x904b44	-	no-entry	mh::at::kTarget 0x904b44 -	b0
 src/game/magic/magic_s33_fuzz.cpp	Seed	global	Mem	mh::at::kTarget	1	0x904b44	-	no-entry	mh::at::kTarget 0x904b44 -	b0
 src/game/magic/magic_s33_fuzz.cpp	Seed	global	Mem	mh::at::kTarget	2	0x904b44	-	no-entry	mh::at::kTarget 0x904b44 -	b0

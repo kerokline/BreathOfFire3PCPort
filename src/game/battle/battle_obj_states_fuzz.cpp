@@ -110,7 +110,7 @@ void Disturb() {
     case 14: g_target[w % sizeof g_target] = static_cast<unsigned char>(v % 3 == 0 ? S()[5] : v % 3 == 1 ? (v | 0x80) : v & 0x7F); break;
     case 15: {
         static const unsigned char kKinds[] = {4, 7, 8};
-        At(BattlePhases_B89_addr)[0] = v % 2 ? kKinds[w % 3] : static_cast<unsigned char>(v % 28);
+        At(DragonForm_Current_addr)[0] = v % 2 ? kKinds[w % 3] : static_cast<unsigned char>(v % 28);
         break;
     }
     case 16: SetWord(At(::bof3::Img(at::kSkillId.v)), v % kSkills); break;
@@ -423,7 +423,7 @@ void Seed(unsigned k) {
     case kCastCue: {
         if (Half()) f[0x134] = static_cast<unsigned char>(f[0x134] ^ 2);
         static const unsigned char kKinds[] = {4, 7, 8, 3, 5, 6, 9, 0};
-        At(BattlePhases_B89_addr)[0] = Often() ? kKinds[Next() % 8] : static_cast<unsigned char>(Next() % 28);
+        At(DragonForm_Current_addr)[0] = Often() ? kKinds[Next() % 8] : static_cast<unsigned char>(Next() % 28);
         member_f->char_id = static_cast<unsigned char>(Often() ? Next() % 12 : Next() % 0x24);
         if (Half()) f[0x125] = 4;
         static const unsigned char kCounts[] = {0, 1, 2};

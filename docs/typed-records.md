@@ -198,7 +198,7 @@ was applied. Items 1, 2, 4 and 5 below are settled by it.
    - The enemy's `+0x2B..+0x2D` (the sprite's key class and column; no enemy
      reader), `+0x58` / `+0x5A` (pose words, `boss_sc_callees.h`
      `kEnemyPose`), `+0xAE` and the once-markers `+0xAB` / `+0xAF` (`rest_3c.md`
-     `Effect_EnemyRaiseAAAE`),
+     `Effect_EnemyRaiseDropRows`),
      `+0xBC..+0xBE` and `+0xC5..+0xEF` (the stat block's copies; base HP, AP
      and stats at `+0xD0..`, `battle_e5.md`), and `+0x11C` (written at
      set-up, `battle_sprites.cpp`).
@@ -711,7 +711,7 @@ Padding:
 | `+0xC6` | u16 | `base_def` | record +0x46 |
 | `+0xC8` | u16 | `base_agi` | record +0x48 |
 | `+0xCA` | u16 | `base_intel` | record +0x4A |
-| `+0xE0` | u8[4][10] | `ability_lists` | record +0x60..+0x87, four ten-byte ability lists by type: AbilityList_ForType 0x591EC0 picks +0xE0 / +0xEA / +0xF4 / +0xFE by the ability's +0x11 & 3 (0x591F01; scena_sx2.cpp:264-272; PSX 0x80167514) and AbilityList_Add 0x590C90 files an id there; Battle_MemberListFull 0x453AC0 answers 1 when list 3 has no 0 entry, and Battle_MemberRollByAction 0x453910 refuses its roll then (battle_e6.cpp:902, 927; PSX 0x800A77E4) |
+| `+0xE0` | u8[4][10] | `ability_lists` | record +0x60..+0x87, four ten-byte ability lists by type: AbilityList_ForType 0x591EC0 picks +0xE0 / +0xEA / +0xF4 / +0xFE by the ability's +0x11 & 3 (0x591F01; scena_sx2.cpp:264-272; PSX 0x80167514) and AbilityList_Add 0x590C90 files an id there; Battle_SkillListFull 0x453AC0 answers 1 when list 3 has no 0 entry, and Battle_LearnRoll 0x453910 refuses its roll then (battle_e6.cpp:902, 927; PSX 0x800A77E4) |
 | `+0x124` | u8 | `command` | battle: the command auto-battle gives (docs/battle_e4.md); field: the script context's first byte (area_entry_callees.h kRecContext). ActionRecord::command / MemberFieldTail::context |
 | `+0x125` | u8 | `command_kind` | ActionRecord::command_kind (was queued_kind; C3 naming): 5 an item, 4 an ability (battle_setup kPQueuedKind; battle_damage kPCommand) |
 | `+0x126` | u16 | `queued_id` | category << 8 / id, or the ability id (battle_setup kPQueuedItem; battle_damage kPCommandId) |
@@ -773,7 +773,7 @@ No members of its own: every byte is `SpriteHead`'s.
 | `+0xA8` | u16 | `drop0_item` | drop 0's item, EnemyData +0x30 (Battle_CopyEnemyData): Battle_RollDrops 0x437580 rolls it, Steal_Roll 0x4F5140 steals it, Identify_DrawEnemy hands it to Identify_DrawItem (magic_s12.cpp:448). Was item_a8 (C3 naming) |
 | `+0xAA` | u8 | `drop0_row` | drop 0's chance row: Battle_RollDrops' {0, 0, 1, 3, 7, 0x1F, 0x7F, 0xFF}[+0xAA] (battle_flow.cpp; 0x4375CA esi 0xA8 + 2), Steal_RateTable[+0xAA] for the steal (magic_steal.cpp; magic_steal.md); set by AI op 5 (battle_e5.cpp:216). Was steal_row (records audit N2) |
 | `+0xAC` | u16 | `drop1_item` | drop 1's item, EnemyData +0x34: Battle_RollDrops' second, Identify_DrawEnemy's second item word (magic_s12.cpp:450). Was item_ac (C3 naming) |
-| `+0xAE` | u8 | `drop1_row` | drop 1's chance row: Battle_RollDrops' class byte for +0xAC (0x4375CA, the second pass esi 0xAC + 2); set by AI op 5 (battle_e5.cpp:217); raised with +0xAA once by the marker bit of +0xAF (rest_3c.md Effect_EnemyRaiseAAAE) (records audit N2) |
+| `+0xAE` | u8 | `drop1_row` | drop 1's chance row: Battle_RollDrops' class byte for +0xAC (0x4375CA, the second pass esi 0xAC + 2); set by AI op 5 (battle_e5.cpp:217); raised with +0xAA once by the marker bit of +0xAF (rest_3c.md Effect_EnemyRaiseDropRows) (records audit N2) |
 | `+0xB0` | u16 | `max_hp` | (battle_setup kEMaxHp) |
 | `+0xB2` | u16 | `max_ap` | (battle_damage kEMaxAp) |
 | `+0xB4` | u16 | `atk` | the stat copy's +4 (battle_damage kAttackerAtk; rest_3b.cpp ActorWord(actor, 0xA4, 0xB4)) |
@@ -812,8 +812,8 @@ No members of its own: every byte is `SpriteHead`'s.
 
 Padding:
 
-- +0xAB: the rest of the EnemyData +0x30 dword; its marker bit raises +0xAA once (rest_3c.md Effect_EnemyRaiseAAAE); not named
-- +0xAF: the rest of the EnemyData +0x34 dword; its marker bit raises +0xAE once (rest_3c.md Effect_EnemyRaiseAAAE); not named
+- +0xAB: the rest of the EnemyData +0x30 dword; its marker bit raises +0xAA once (rest_3c.md Effect_EnemyRaiseDropRows); not named
+- +0xAF: the rest of the EnemyData +0x34 dword; its marker bit raises +0xAE once (rest_3c.md Effect_EnemyRaiseDropRows); not named
 - the stat copy's +0xC..+0xE; not named
 - the rest of the stat block copy (+0xC5..+0xC7 the last resistance bytes, Battle_CopyEnemyData; +0xC8.. the percentage bytes as the character record's +0x38..); not named
 - the rest of the base copy (+0xDF.. the resistance bytes, Battle_CopyEnemyData); not named

@@ -83,11 +83,11 @@ constexpr ::bof3::image::Va kActing{0x904B34};        // u8 the acting actor, th
 // kItemCommand: now BattleSprites_Action (symbols.toml). pointer: +2 a u16 (category << 8 | item)
 constexpr ::bof3::image::Va kTarget{0x904B54};        // u8 the target of the result (PSX 0x80146390)
 // kResult: now BattleDamage_Result (symbols.toml). pointer: the result record, +4 HP and +6 AP delta
-// kGate: now BattlePhases_B7A (symbols.toml). u8: when set, an actor takes part only with flag 0x8000
+// kGate: now Battle_ExtraRound (symbols.toml). u8: when set, an actor takes part only with flag 0x8000
 constexpr ::bof3::image::Va kAbility{0x904B80};       // u16 the ability id (PSX 0x801463BC)
 // kGate2: now BattleFlow_AnimGate (symbols.toml). u8: when set, an actor acts only with flag 0x10 (PSX 0x801463CA)
 constexpr ::bof3::image::Va kTurnCounter{0x904B90};   // u32 (PSX 0x801463CC)
-// kAiByteB97: now BattleDamage_AiByteB97 (symbols.toml). u8, AI opcode 0x27
+// kAiByteB97: now EnemyAI_Flag (symbols.toml). u8, AI opcode 0x27
 constexpr ::bof3::image::Va kCuredBits{0x904B9A};     // u16, |0x40 / |0x20 when a hit cures a status
 // kPartyCut: now Cond_Flags[0xd0] (symbols.toml). u8, 2: a quarter off damage to the party (PSX 0x80144F54)
 constexpr ::bof3::image::Va kInstantKill{0x8031F3};   // u8, set with the flag-0x100 kill (PSX 0x801483BF)

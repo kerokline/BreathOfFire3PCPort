@@ -166,11 +166,11 @@ void PlaceImage(const Image& im, unsigned base, unsigned x, unsigned y, unsigned
 }
 
 // With the image as Sprite_Current: its palette from the CLUT source at
-// `palette`, Battle_StatusTint of the acting member's status word, the strip's
+// `palette`, Battle_PoisonTint of the acting member's status word, the strip's
 // STP bits; the task back.
 void PaletteImage(const Image& im, std::uint32_t palette, unsigned index) {
     MH_CALL(Sprite_LoadPalette)(reinterpret_cast<unsigned short*>(Mem(palette)), index);
-    MH_CALL(Battle_StatusTint)(rv::As<records::PartyMember>(PartyRecord(ActorIndex()))->status);
+    MH_CALL(Battle_PoisonTint)(rv::As<records::PartyMember>(PartyRecord(ActorIndex()))->status);
     MH_CALL(Sprite_SetClutStp)();
     Sprite_Current = im.task;
 }
@@ -357,7 +357,7 @@ S14_EXPORT void __cdecl Weretiger_LoadForm(void) {
 // original 0x4B4350: the cross-fade drawn; +9 up by 2 until it is 0x80; then,
 // once the file has loaded (File_LoadDone), with Sprite_Current still the
 // member's record: its animation +8 ensured, its tint released, its palette
-// from the CLUT source (0x80D380 + +5 x 0x40, index 0), Battle_StatusTint of
+// from the CLUT source (0x80D380 + +5 x 0x40, index 0), Battle_PoisonTint of
 // its status word +0x90, Sprite_SetClutStp, bit 0x40 of its +0 cleared; sound
 // effect 0x102; +2 on. The task back as Sprite_Current on every way out.
 S14_EXPORT void __cdecl Weretiger_FadeIn(void) {
@@ -378,7 +378,7 @@ S14_EXPORT void __cdecl Weretiger_FadeIn(void) {
     MH_CALL(Sprite_ReleaseTint)(PartyRecord(ActorIndex()));
     MH_CALL(Sprite_LoadPalette)(reinterpret_cast<unsigned short*>(Mem(::bof3::Img(0x80D380) + (static_cast<std::uint32_t>(Sc()[5]) << 6))),
                                 0);
-    MH_CALL(Battle_StatusTint)(rv::As<records::PartyMember>(PartyRecord(ActorIndex()))->status);
+    MH_CALL(Battle_PoisonTint)(rv::As<records::PartyMember>(PartyRecord(ActorIndex()))->status);
     MH_CALL(Sprite_SetClutStp)();
     Sc()[0] &= 0xBF;
     MH_CALL(Sound_PlayEffect)(0x102);

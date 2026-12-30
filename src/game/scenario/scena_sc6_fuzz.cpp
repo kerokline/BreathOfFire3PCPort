@@ -268,7 +268,7 @@ const sh::Region kRegions[] = {
     {CharacterRecords_addr, 8 * at::kCharStride},
     {Character_IndexById_addr, 0x18},
     {AreaW0b_PartySet_addr, 4},
-    {ScenaSc6_Byte904C9F_addr, 1},
+    {BattleExtra_Request_addr, 1},
     {Area_MusicTrack_addr, 0x40},
     {Cond_ByteFE_addr, 1},
     {0x929F0C, 8},

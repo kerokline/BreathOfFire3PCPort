@@ -51,7 +51,7 @@ constexpr unsigned kMotes = 48;
 // docs/field-event.md), and the table of file-index tables by 0x904B89.
 constexpr ::bof3::image::Va kFacing{0x904AAC};
 
-// kForm: now BattlePhases_B89 (symbols.toml).
+// kForm: now DragonForm_Current (symbols.toml).
 // kPartySet: now AreaW0b_PartySet (symbols.toml).
 constexpr ::bof3::image::Va kSetFiles{0x64E9BC};
 
@@ -161,7 +161,7 @@ S30_EXPORT void __cdecl Kaiser_Start(void) {
 S30_EXPORT void __cdecl Kaiser_LoadFormFile(void) {
     Dec(Sc()[9]);
     if (Sc()[9] != 0) return;
-    const unsigned form = Mem(::bof3::Img(BattlePhases_B89_addr))[0];
+    const unsigned form = Mem(::bof3::Img(DragonForm_Current_addr))[0];
     MH_CALL(LoadDatFile)(form == 7 ? 0x228 : form == 8 ? 0x227 : 0x229);
     Inc(Sc()[1]);
 }
@@ -236,7 +236,7 @@ S30_EXPORT void __cdecl Kaiser_LoadSetFile(void) {
     if (MH_CALL(File_LoadDone)() == 0) return;
     const unsigned half = (Mem(::bof3::Img(kFacing.v))[0] & 2) != 0 ? 4 : 0;
     const unsigned set = Mem(::bof3::Img(AreaW0b_PartySet_addr))[0];
-    const unsigned form = Mem(::bof3::Img(BattlePhases_B89_addr))[0];
+    const unsigned form = Mem(::bof3::Img(DragonForm_Current_addr))[0];
     const std::uint32_t table = static_cast<std::uint32_t>(Long(Mem(::bof3::Img(kSetFiles.v) + form * 8 + half)));
     // The original reads through the entry unchecked; a null one faults.
     if (table == 0)

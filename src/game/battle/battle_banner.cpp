@@ -301,7 +301,7 @@ extern "C" void __cdecl Battle_EnemyNameToText(unsigned actor) {
 // is returned.
 extern "C" std::uint32_t __cdecl BattleBanner_ShowName(const unsigned char* actor) {
     battle_misc::g.copy_n(reinterpret_cast<char*>(AtBattleMisc(::bof3::Img(kBannerText.v))), reinterpret_cast<const char*>(AtBattleMisc(Addr(actor) + 0x80)), 8);
-    if (BattlePhases_B7A != 0) {
+    if (Battle_ExtraRound != 0) {
         const battle_misc::U src = BattleMisc_NameSuffix;
         battle_misc::U n = 0;
         while (AtBattleMisc(src + n)[0] != 0) ++n;

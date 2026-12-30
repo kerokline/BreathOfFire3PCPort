@@ -464,11 +464,11 @@ address	header	constant	data
 0x904B6C	src/game/battle_flow_callees.h	kEventHook	BattleHook_Event
 0x904B6C	src/game/battle_phases_callees.h	kEventHook	BattleHook_Event
 0x904B70	src/game/battle_result_callees.h	kTickStep	BattleResult_TickStep
-0x904B7A	src/game/battle_misc_callees.h	kSuffixOn	BattlePhases_B7A
+0x904B7A	src/game/battle_misc_callees.h	kSuffixOn	Battle_ExtraRound
 0x904B82	src/game/battle_misc_callees.h	kActorBits	BattleActions_Pending
 0x904B82	src/game/battle_setup_callees.h	kPending	BattleActions_Pending
-0x904B89	src/game/battle_e6_callees.h	kForm	BattlePhases_B89
-0x904B89	src/game/battle_items_callees.h	kFxSizeSelect	BattlePhases_B89
+0x904B89	src/game/battle_e6_callees.h	kForm	DragonForm_Current
+0x904B89	src/game/battle_items_callees.h	kFxSizeSelect	DragonForm_Current
 0x904CD0	src/game/area_w1f_callees.h	kMusicCurrent	Area_MusicTrack
 0x904CE0	src/game/area_w0a_callees.h	kTextRecords	Text_Records
 0x904CE0	src/game/area_w0b_callees.h	kTextRecords	Text_Records

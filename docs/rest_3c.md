@@ -52,7 +52,7 @@ jumps to one of R3B's bodies and answers its eax.
 | 54 | `0x44D080` | `Effect_AsAbility5ARaiseStat1` | 0x5A | `0x44FBB0(1)`; al |
 | 55 | `0x44D0A0` | `Effect_AsAbility5C` | 0x5C | `jmp 0x44C040` |
 | 56 | `0x44D0C0` | `Effect_AsAbility64` | 0x64 | `jmp 0x44C040` |
-| 57 | `0x44D0E0` | `Effect_AsAbility57Inflict10` | 0x57 | `0x44FC60(0x10)` (MissTail, then unless resisted `0x44F1D0(target, 0x10)`); al |
+| 57 | `0x44D0E0` | `Effect_AsAbility57InflictSilence` | 0x57 | `0x44FC60(0x10)` (MissTail, then unless resisted `0x44F1D0(target, 0x10)`); al |
 | 58 | `0x44D100` | `Effect_AsAbility61` | 0x61 | `jmp 0x44C040` |
 | 59 | `0x44D120` | `Effect_AsAbility46` | 0x46 | `jmp 0x44C120` (R +4 = `Effect_HealAmount(actor, target)`) |
 | 60 | `0x44D140` | `Effect_AsAbility67` | 0x67 | `jmp 0x44C040` |
@@ -66,7 +66,7 @@ jumps to one of R3B's bodies and answers its eax.
 | 62 | `0x44D180` | `Effect_DoubleDamage` | `0x904AA9 \|= 0x20`, `0x939F86 = 0`; R +4 = `Battle_CalcDamage(actor, target, 0xFFFF)` << 1 (16 bits); byte `0x904660 = 5` |
 | 63 | `0x44D1C0` | `Effect_QuarterDamage` | kind 4 with ability 0x9A: `0x904AA9 \|= 0x20`; `0x939F86 = 0`; R +4 = that damage / 4 (signed, truncated) |
 | 64..66 | `0x44D220`, `0x44D240`, `0x44D260` | `Effect_ActorHpDamage3`, `_1`, `_2` | R +4 = R3D's `0x44FCE0(3 / 1 / 2)` (the actor's HP over the divisor, varied by `Rand` and the element); eax forwarded |
-| 68 | `0x44D290` | `Effect_DamageInflict40` | the target's HP and status word read first; R +4 = `Battle_CalcDamage(actor, the target's dword, 2)`; the delta (read again) below the HP, status bit 6 clear, not 0: `0x44FCA0(0x40)` |
+| 68 | `0x44D290` | `Effect_DamageInflictSleep` | the target's HP and status word read first; R +4 = `Battle_CalcDamage(actor, the target's dword, 2)`; the delta (read again) below the HP, status bit 6 clear, not 0: `0x44FCA0(0x40)` |
 | 73 | `0x44D390` | `Effect_Attack80` | the attacker's power `0x939FE4` = the actor's +0xA4 / +0xB4, then x 80 / 100; R +4 = `Battle_CalcDamage(the actor's dword, target, 0xFFFF)` |
 | 82 | `0x44D630` | `Effect_AsAbility66Half` | ability 0x66's power byte; kind 4, ability 0x66; R +4 = `Effect_AbilityDamage(actor, target, power, 0)` / 2 |
 | 88 | `0x44D770` | `Effect_AttackNoKill` | R +4 = `Battle_CalcDamage(...)`; when not below the target's HP (signed words), HP - 1 |
@@ -78,22 +78,22 @@ jumps to one of R3B's bodies and answers its eax.
 | 100 | `0x44DD60` | `Effect_DamageToOneHp` | unless resisted, R +4 = the target's HP - 1 (0 at HP 1) |
 | 103 | `0x44DE20` | `Effect_MultiHit` | `0x904B96` hits (read again each pass): sum of `Battle_CalcDamage(...)` x f / 10, f the s8 `0x64E944[i]` (Capcom's .data, read in place) for i < 7, else 3; held to +-9999 |
 | 104 | `0x44DEF0` | `Effect_AbilityDamageLessDef` | `0x44C040`'s body, then less the target's +0xA6 / +0xB6, held at 0 |
-| 105 | `0x44DF80` | `Effect_HalfDamageInflict20` | R +4 = damage / 2; not 0: `0x44FCA0(0x20)` |
+| 105 | `0x44DF80` | `Effect_HalfDamageInflictConfusion` | R +4 = damage / 2; not 0: `0x44FCA0(0x20)` |
 
 ### 1.3 Status, flags, the party's stats
 
 | Slot | Address | Name | What |
 |--:|---|---|---|
 | 67, 69, 70 | `0x44D280`, `0x44D330`, `0x44D340` | `Effect_InflictStatus4`, `8`, `80` | `0x44FC60(4 / 8 / 0x80)`; al |
-| 71 | `0x44D350` | `Effect_InflictStatus20` | MissTail, `0x44FCA0(0x20)`; al |
+| 71 | `0x44D350` | `Effect_InflictConfusion` | MissTail, `0x44FCA0(0x20)`; al |
 | 74 | `0x44D420` | `Effect_FlagActorPair` | `0x904AA9 \|= 0x40`; `0x904B8A` = the actor, `0x904B8B` = byte `0x904B44`; `jmp 0x44FB30` |
 | 75 | `0x44D450` | `Effect_TargetRecalcParty` | MissTail; a member target only: `Char_RecalcStats(its character record)`, then `BattleParty_RecalcStats`' body after its first call (the record bytes into each member, `Formation_ApplyStatMods`, +0xC0 to +0xA0, `BattleForm_ApplyStats`, `Battle_RecalcStats` per member) |
-| 76 | `0x44D580` | `Effect_Inflict40Heal20Ap4` | `0x44F1D0(target, 0x40)`; R +8 \|= 2, +4 = -20, +6 = -4 |
+| 76 | `0x44D580` | `Effect_InflictSleepHeal20Ap4` | `0x44F1D0(target, 0x40)`; R +8 \|= 2, +4 = -20, +6 = -4 |
 | 84 | `0x44D6A0` | `Effect_CureBFCHealMax` | `Battle_ClearStatus(target, 0xBFC)`, `jmp 0x44C170` (R +4 = -(a member's maximum HP)) |
-| 87 | `0x44D6D0` | `Effect_EnemyRaiseAAAE` | MissTail; enemy (target - 3): +0xAA up 2 and +0xAE up 1, each once (marker bit 0 of +0xAB / +0xAF), each held to 7 |
-| 90 | `0x44D850` | `Effect_Inflict800Unguarded` | `Party_Members +0x134` at the target's stride bits 0/1: R +8 = 1. Else a member's +0x143 = 0; `0x44FCA0(0x800)` not 0: R +8 = 1; else MissTail |
+| 87 | `0x44D6D0` | `Effect_EnemyRaiseDropRows` | MissTail; enemy (target - 3): +0xAA up 2 and +0xAE up 1, each once (marker bit 0 of +0xAB / +0xAF), each held to 7 |
+| 90 | `0x44D850` | `Effect_InflictEggUnguarded` | `Party_Members +0x134` at the target's stride bits 0/1: R +8 = 1. Else a member's +0x143 = 0; `0x44FCA0(0x800)` not 0: R +8 = 1; else MissTail |
 | 93 | `0x44D9D0` | `Effect_TargetFlag2000` | resisted: R +8 = 1, `Battle_SetDamagePopup(0, target)`; else the target's +0x134 / +0x114 \|= 0x2000, `Battle_RecalcStats(target)`; both `jmp 0x44FB30` |
-| 95 | `0x44DB40` | `Effect_EnemyDouble94And96` | MissTail; enemy (target - 3)'s +0x94 and +0x96 doubled, held to 0xFFFF |
+| 95 | `0x44DB40` | `Effect_EnemyDoubleZennyExp` | MissTail; enemy (target - 3)'s +0x94 and +0x96 doubled, held to 0xFFFF |
 | 96 | `0x44DBC0` | `Effect_DropFromTurnOrder` | R +4 = 0; resisted: R +8 = 1; else MissTail, `Battle_ReturnQueuedItem(target)`, `Battle_RemoveFromTurnOrder(target)` |
 | 97 | `0x44DC10` | `Effect_FlushTurnOrder` | MissTail; `0x904B8E = 4`; `Party_Members +0x134` at the target's stride \|= 0x10; turn-order slots `0x904AE2 - 1` .. `0x904AE3` inclusive not 0xFF: `Battle_ReturnQueuedItem(slot index)`, the slot = 0xFF |
 | 98 | `0x44DCA0` | `Effect_RaiseStat4By10` | MissTail; R3D's `0x44F650(10, 4)` (R byte +0x18 + 10, held to -25..50); `Battle_RecalcStats(target)` |
@@ -235,7 +235,7 @@ and rebuilt at the end. The table is the second pass, with the final fuzz
 | C6 | `Effect_AsAbility5ARaiseStat1` | 0x44FBB0(2) | 6,000 |
 | C7 | `Effect_AsAbility5C` | ability 0x5D | 6,000 |
 | C8 | `Effect_AsAbility64` | tail to 0x44CF60 | 6,000 |
-| C9 | `Effect_AsAbility57Inflict10` | status 0x20 | 6,000 |
+| C9 | `Effect_AsAbility57InflictSilence` | status 0x20 | 6,000 |
 | C10 | `Effect_AsAbility61` | ability 0x60 | 6,000 |
 | C11 | `Effect_AsAbility46` | tail to 0x44C040 | 6,000 |
 | C12 | `Effect_AsAbility67` | ability 0x76 | 6,000 |
@@ -250,14 +250,14 @@ and rebuilt at the end. The table is the second pass, with the final fuzz
 | C21 | `Effect_ActorHpDamage1` | the result cell read before the call | 39 |
 | C22 | `Effect_ActorHpDamage2` | eax ^ 0x100 | 6,000 |
 | C23 | `Effect_InflictStatus4` | status 2 | 6,000 |
-| C24 | `Effect_InflictStatus8` | 0x44FCA0 for 0x44FC60 | 6,000 |
-| C25 | `Effect_InflictStatus80` | status 0x40 | 6,000 |
-| C26 | `Effect_InflictStatus20` | no leading 0x44FB30 | 6,000 |
-| C27 | `Effect_DamageInflict40` | element 3 | 6,000 |
-| C28 | `Effect_DamageInflict40` | at or below the HP (<=) | 253 |
-| C29 | `Effect_DamageInflict40` | status bit 5 | 1,812 |
-| C30 | `Effect_DamageInflict40` | a zero delta inflicts too | 435 |
-| C31 | `Effect_DamageInflict40` | enemy status +0x90 | 1,305 |
+| C24 | `Effect_InflictBlind` | 0x44FCA0 for 0x44FC60 | 6,000 |
+| C25 | `Effect_InflictPoison` | status 0x40 | 6,000 |
+| C26 | `Effect_InflictConfusion` | no leading 0x44FB30 | 6,000 |
+| C27 | `Effect_DamageInflictSleep` | element 3 | 6,000 |
+| C28 | `Effect_DamageInflictSleep` | at or below the HP (<=) | 253 |
+| C29 | `Effect_DamageInflictSleep` | status bit 5 | 1,812 |
+| C30 | `Effect_DamageInflictSleep` | a zero delta inflicts too | 435 |
+| C31 | `Effect_DamageInflictSleep` | enemy status +0x90 | 1,305 |
 | C32 | `Effect_Heal5Ap1` | HP delta -6 | 6,000 |
 | C33 | `Effect_Heal5Ap1` | flags \| 1 | 4,446 |
 | C34 | `Effect_Attack80` | x 75 | 5,976 |
@@ -271,8 +271,8 @@ and rebuilt at the end. The table is the second pass, with the final fuzz
 | C42 | `Effect_TargetRecalcParty` | the count not read again after Formation_ApplyStatMods | 3 |
 | C43 | `Effect_ActorStepThenHpToOne` | Battle_RecalcStats(member ^ 1) | 1,228 |
 | C44 | `Effect_TargetRecalcParty` | the count not read again in the last loop | 4 |
-| C45 | `Effect_Inflict40Heal20Ap4` | status 0x80 | 6,000 |
-| C46 | `Effect_Inflict40Heal20Ap4` | AP delta -5 | 6,000 |
+| C45 | `Effect_InflictSleepHeal20Ap4` | status 0x80 | 6,000 |
+| C46 | `Effect_InflictSleepHeal20Ap4` | AP delta -5 | 6,000 |
 | C47 | `Effect_Heal1` | -2 | 6,000 |
 | C48 | `Effect_Heal80` | -79 | 6,000 |
 | C49 | `Effect_Heal240` | -239 | 6,000 |
@@ -285,16 +285,16 @@ and rebuilt at the end. The table is the second pass, with the final fuzz
 | C56 | `Effect_AsAbility66Half` | the result cell read before the call | 39 |
 | C57 | `Effect_AsAbility63` | ability 0x62 | 6,000 |
 | C58 | `Effect_CureBFCHealMax` | mask 0xBFD | 6,000 |
-| C59 | `Effect_EnemyRaiseAAAE` | +0xAA up by 1 | 1,501 |
-| C60 | `Effect_EnemyRaiseAAAE` | +0xAA held to 8 | 1,758 |
-| C61 | `Effect_EnemyRaiseAAAE` | +0xAF bit 1 | 2,283 |
+| C59 | `Effect_EnemyRaiseDropRows` | +0xAA up by 1 | 1,501 |
+| C60 | `Effect_EnemyRaiseDropRows` | +0xAA held to 8 | 1,758 |
+| C61 | `Effect_EnemyRaiseDropRows` | +0xAF bit 1 | 2,283 |
 | C62 | `Effect_AttackNoKill` | >= for > | 977 |
 | C63 | `Effect_AttackNoKill` | the target not read again after the call | 12 |
 | C64 | `Effect_HalveTargetHp` | >> 2 | 1,605 |
 | C65 | `Effect_HalveTargetHp` | the resist ignored | 4,017 |
-| C66 | `Effect_Inflict800Unguarded` | & 1 for & 3 | 488 |
-| C67 | `Effect_Inflict800Unguarded` | +0x142 for +0x143 | 1,059 |
-| C68 | `Effect_Inflict800Unguarded` | status 0x400 | 4,581 |
+| C66 | `Effect_InflictEggUnguarded` | & 1 for & 3 | 488 |
+| C67 | `Effect_InflictEggUnguarded` | +0x142 for +0x143 | 1,059 |
+| C68 | `Effect_InflictEggUnguarded` | status 0x400 | 4,581 |
 | C69 | `Effect_DamageAllHp` | enemy +0xA6 | 1,427 |
 | C70 | `Effect_DamageAllHp` | resisted: flags 2 | 4,017 |
 | C71 | `Effect_RandomPowerAttack` | roll 2: + a quarter | 985 |
@@ -308,8 +308,8 @@ and rebuilt at the end. The table is the second pass, with the final fuzz
 | C79 | `Effect_SureHitHalfDamage` | hit percent 99 | 6,000 |
 | C80 | `Effect_SureHitHalfDamage` | the actor not read again | 126 |
 | C81 | `Effect_SureHitHalfDamage` | / 4 | 3,743 |
-| C82 | `Effect_EnemyDouble94And96` | held to 0xFFFE | 2,621 |
-| C83 | `Effect_EnemyDouble94And96` | +0x98 read for +0x96 | 4,708 |
+| C82 | `Effect_EnemyDoubleZennyExp` | held to 0xFFFE | 2,621 |
+| C83 | `Effect_EnemyDoubleZennyExp` | +0x98 read for +0x96 | 4,708 |
 | C84 | `Effect_DropFromTurnOrder` | the HP delta 1 | 6,000 |
 | C85 | `Effect_DropFromTurnOrder` | no 0x44FB30 | 1,983 |
 | C86 | `Effect_DropFromTurnOrder` | removes the actor | 1,818 |
@@ -334,8 +334,8 @@ and rebuilt at the end. The table is the second pass, with the final fuzz
 | C105 | `Effect_AbilityDamageLessDef` | an enemy's +0xB4 | 3,272 |
 | C106 | `Effect_AbilityDamageLessDef` | held at -1 | 2 |
 | C107 | `Effect_AbilityDamageLessDef` | the power byte +2 | 1,381 |
-| C108 | `Effect_HalfDamageInflict20` | status 0x10 | 3,743 |
-| C109 | `Effect_HalfDamageInflict20` | always inflicts | 2,257 |
+| C108 | `Effect_HalfDamageInflictConfusion` | status 0x10 | 3,743 |
+| C109 | `Effect_HalfDamageInflictConfusion` | always inflicts | 2,257 |
 | C110 | `Effect_ActorStepThenHpToOne` | the record's byte below 6 | 269 |
 | C111 | `Effect_ActorStepThenHpToOne` | +0x9E not raised | 1,162 |
 | C112 | `Effect_ActorStepThenHpToOne` | / 8 for the maximum | 1,252 |
@@ -353,7 +353,7 @@ and rebuilt at the end. The table is the second pass, with the final fuzz
 | C124 | `Effect_TargetClearBuffs` | +0x130 mask 0xFFFEFFFF | 2,954 |
 | C125 | `Effect_TargetFlag2000` | the resist ignored | 4,017 |
 | C126 | `Effect_SureHitHalfDamage` | an enemy's +0x90 | 2,107 |
-| C127 | `Effect_DamageInflict40` | the delta read before the store | 1,066 |
+| C127 | `Effect_DamageInflictSleep` | the delta read before the store | 1,066 |
 | C128 | `Effect_MultiHit` | the table to 5 (C101's near variant) | 667 |
 
 **Not refused, and why.** C101 (`Effect_MultiHit`'s factor table cut to six

@@ -232,7 +232,7 @@ whether a hosted shadow fuzz covers the file (`<file>_fuzz.cpp` exists:
 | `mode_tasks.cpp:375` `JumpSave` | a `setjmp` of ebx esi edi ebp esp and the return address, returns 0 | **yes** | no: it is the i686 register set, `leal 4(%esp)` the i686 frame | fuzz-only (section 5): `setjmp` / `longjmp` of the CRT, or `__builtin_setjmp` / `__builtin_longjmp`, on both widths; or the pair moved into `mode_tasks_fuzz.cpp` |
 | `mode_tasks.cpp:388` `JumpBack` | the `longjmp`: registers back, esp back, returns 1 at the saved address | no (`jmp *%ecx`) | - | with `JumpSave` |
 | `area_slope.cpp:153` `CallFramed` | calls `fn` with esp on a copy of a 160-byte block, copies the stack back | no (5 lines: `push`, `pop`) | - | fuzz-only (section 5); stays i686 under the fuzz's `#if` or moves to a fuzz TU |
-| `battle_misc.cpp:162` `Battle_StatusTint` | `testb $0x80, 4(%esp)`: bit 7 set -> `jne` into the body (eax its); else bare `ret`, eax the caller's | **yes** | no: `4(%esp)` is the i686 argument; x86-64 has it in `ecx` | **thunk**: C++ `if (status & 0x80) return Body(); return 0;` - the "eax the caller's" path is read by two callers of the original (`0x44F40E`, `0x44F446`, both in `Battle_InflictStatus`, ours), which B1 reads: if ours do not return it on, the fuzz (`Answer::kGarbage` in `boss_harness.cpp:794`) already does not compare it |
+| `battle_misc.cpp:162` `Battle_PoisonTint` | `testb $0x80, 4(%esp)`: bit 7 set -> `jne` into the body (eax its); else bare `ret`, eax the caller's | **yes** | no: `4(%esp)` is the i686 argument; x86-64 has it in `ecx` | **thunk**: C++ `if (status & 0x80) return Body(); return 0;` - the "eax the caller's" path is read by two callers of the original (`0x44F40E`, `0x44F446`, both in `Battle_InflictStatus`, ours), which B1 reads: if ours do not return it on, the fuzz (`Answer::kGarbage` in `boss_harness.cpp:794`) already does not compare it |
 | `field_e2.cpp:126` `Scenario_CallB` | tail jump through chapter table B at `(n & 0xFF)`, the caller's arguments in place | **yes** | no: `movl 4(%esp), %ecx` reads the i686 argument; `_Bof3_ImageMove` absolute (4.4); `jmp *(%edx,%ecx,4)` under a 32-bit address override | **pair**: the x86_64 half `movsbl` the chapter, `andl $0xFF, %ecx` on the register argument, `jmp *(%rdx,%rcx,4)` - a tail jump forwards `rcx rdx r8 r9` and the caller's stack as the i686 one forwards the pushed words; a third variant is the same idea in its registers |
 | `field_modes.cpp:140` `Scenario_CallA` | the same through table A | **yes** | no, as above | **pair**, the same shape |
 | `field_misc.cpp:333` `MoveCmd_TestFB` | `jmp _FieldMisc_TestFB`: the u8-declared entry hands the body's whole eax back | **yes** (`IMAGE_REL_AMD64_REL32` to `_FieldMisc_TestFB`) | yes once the symbol is spelled without the underscore: a tail jump forwards the x86-64 register arguments unchanged and the body returns in `eax` | **thunk kept naked**: one spelling for both widths through `__USER_LABEL_PREFIX__` (`shell.cpp:34`'s `SHELL_SYM`); `0 differ` on i686 |
@@ -351,7 +351,7 @@ containing each address; all `impl`). Callers counted by `grep -rnw` over
 | `JumpSave` | `mode_tasks.cpp:374` | `RunTask` inside `mode_tasks::SelfTest` only (`:627`), `BOF3X_SHADOW=mode_tasks` | a `setjmp` the fuzz ends a task with | **no** (the exe host refuses `BOF3X_SHADOW`, `exe_host.cpp:85`) |
 | `JumpBack` | `:387` | the fuzz's `Task_Sleep` recorder (`:442`) | its `longjmp` | **no** |
 | `CallFramed` | `area_slope.cpp:152` | `area_slope::SelfTest` only (`:235`, `:240`) | the fuzz's framed call | **no** |
-| `Battle_StatusTint` | `battle_misc.cpp:161` | 8 `BH_CALL` / `MH_CALL` sites, `enemy_ai_ops.cpp:46`'s table, `battle_setup_callees.h:90`'s code VA | eax the caller's on the no-tint path (two Capcom returners, ours now) | yes |
+| `Battle_PoisonTint` | `battle_misc.cpp:161` | 8 `BH_CALL` / `MH_CALL` sites, `enemy_ai_ops.cpp:46`'s table, `battle_setup_callees.h:90`'s code VA | eax the caller's on the no-tint path (two Capcom returners, ours now) | yes |
 | `Scenario_CallB` | `field_e2.cpp:122` | 10+ `SH_CALL` sites in `scena_sc*`, `scena_sc3_callees.h:103` | the caller's arguments forwarded unread | yes |
 | `Scenario_CallA` | `field_modes.cpp:136` | `SH_CALL` / `BH_CALL` sites in `scena_sc*`, `boss_sc`, callee tables of `field_modes`, `mode_states` | the same | yes |
 | `MoveCmd_TestFB` | `field_misc.cpp:332` | 14+ `AH_CALL` sites in `area_w*`, tables in `mode_flow`, `mode_states`, `move_groups`, `move_script` | the body's whole eax behind a u8 signature | yes |
@@ -379,7 +379,7 @@ the x86-64 form a register-forwarding tail jump); (c) the caller's `ecx`
 read as an uninitialised local (6: `Music_IsPlaying`, `LoadMenu_Error`,
 `Music_Halt`, `SndStream_IsPlaying`, and the two scena entries where the
 `ecx` is `Scenario_CallA/B`'s index); (d) `eax` handed through where a
-Capcom caller returned it on (`Battle_StatusTint`, `ScriptFlags_Clear40`,
+Capcom caller returned it on (`Battle_PoisonTint`, `ScriptFlags_Clear40`,
 the three `Sound_*` jumps, `MoveCmd_TestFB/FC`: 7, whose other side is now
 our C++ and reads `eax` only as the declared type, unless B1's read of the
 named callers finds otherwise); (e) the frame shape (`Cfg_Load`,

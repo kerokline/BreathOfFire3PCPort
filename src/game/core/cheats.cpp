@@ -81,14 +81,14 @@
 //
 // DIV-0226: BOF3X_LEARN=1. A party member that watches an enemy (Examine:
 // the member's +0x130 bit 0, its +0x124 the enemy) is picked by
-// Battle_PickFlag8Member when a test passes. For a skill that can be learned
+// Battle_PickLearner when a test passes. For a skill that can be learned
 // (the action record's u16 +4 bit 0x200) the test is
-// Battle_MemberRollByAction (0x453910), 1 in the odds of the skill's class
+// Battle_LearnRoll (0x453910), 1 in the odds of the skill's class
 // (0x64F0FC / 0x64F104); with the cheat on it answers 1 once its other tests
 // pass - the member in the fight and watching the actor, the skill not known
 // yet, room in the member's list. Rand is still called once, as before, so
 // the random stream is where it would have been. For a skill that cannot be
-// learned the test is Battle_MemberCoinFlip (0x453A10), whose pick ends in
+// learned the test is Battle_CannotLearnRoll (0x453A10), whose pick ends in
 // the "cannot be learned" message (system message 0x23): the cheat leaves
 // it alone.
 //

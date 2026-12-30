@@ -149,7 +149,7 @@ const Region g_all[] = {
     {Window16_addr, 0x90},    {Window19_addr, 3},   {BattleWinStates_Current_addr, 4},    {BattleActorCopies_ItemActor_addr, 1},
     {BattleE4_MenuActor_addr, 4},      {kActorPages.v, 0x300},    {BattleActorCopies_Command_addr, 4},    {BattleMisc_PartyPages_addr, 3},
     {BattleMisc_BannerKinds_addr, 1},      {kScratch, 1},           {kBannerText.v, 0x40},    {kMessages.v, 0x400},
-    {BattlePhases_B7A_addr, 1},         {kAiScripts.v, kScriptBytes}, {kActingKind.v, 1},    {kObjects, kObjectBytes},
+    {Battle_ExtraRound_addr, 1},         {kAiScripts.v, kScriptBytes}, {kActingKind.v, 1},    {kObjects, kObjectBytes},
 };
 
 // --- the stand-ins ----------------------------------------------------------------------
@@ -358,7 +358,7 @@ char* __cdecl StubCopyN(char* dst_p, const char* src_p, U n) {
     At(d)[0] = 0;
     const U h = Mix(24);
     if (g_test == kTestName) {
-        if (h % 5 == 0) At(BattlePhases_B7A_addr)[0] ^= 1;
+        if (h % 5 == 0) At(Battle_ExtraRound_addr)[0] ^= 1;
         if (h % 7 == 0) PutLong(At(BattleMisc_NameSuffix_addr), Addr(g_strings) + 0x100 + (h >> 8) % 0x40);
     }
     return reinterpret_cast<char*>(At((h % 3 == 0) ? Mix(25) : d));
@@ -622,7 +622,7 @@ void FuzzTint(Tally& t, const void* clone, unsigned rounds) {
         Entry e = RandomEntry();
         e.a[0] = Next() % 2 ? (Next() & ~0x80u) : (Next() | 0x80u);
         if (OneIn(4)) e.a[0] &= 0xFF;
-        Pass(t, nullptr, 0, 0xFFFFFFFFu, clone, As<const void*>(&Battle_StatusTint), e);
+        Pass(t, nullptr, 0, 0xFFFFFFFFu, clone, As<const void*>(&Battle_PoisonTint), e);
         t.hits += (e.a[0] & 0x80) != 0;
     }
 }
@@ -942,7 +942,7 @@ void FuzzMessage(Tally& t, const void* clone, unsigned rounds) {
 }
 
 void FuzzName(Tally& t, const void* clone, unsigned rounds) {
-    const Region regions[] = {{kBannerText.v, 0x40}, {BattlePhases_B7A_addr, 1}, {BattleMisc_NameSuffix_addr, 4}};
+    const Region regions[] = {{kBannerText.v, 0x40}, {Battle_ExtraRound_addr, 1}, {BattleMisc_NameSuffix_addr, 4}};
     g_test = kTestName;
     for (unsigned r = 0; r < rounds; ++r) {
         g_round = 0x1600000u + r;
@@ -952,7 +952,7 @@ void FuzzName(Tally& t, const void* clone, unsigned rounds) {
         const U len = Next() % 13;
         for (U k = 0; k < 16; ++k) g_actor[0x80 + k] = static_cast<unsigned char>(k < len ? 1 + Next() % 0xFF : k == len ? 0 : Next());
         FillRandom(::bof3::Img(kBannerText.v), 0x40);
-        At(BattlePhases_B7A_addr)[0] = static_cast<unsigned char>(Next() % 2 ? Next() % 2 : Next());
+        At(Battle_ExtraRound_addr)[0] = static_cast<unsigned char>(Next() % 2 ? Next() % 2 : Next());
         // the suffix: 0..9 bytes, in the second half of g_strings
         const U suffix = Addr(g_strings) + 0x100 + Next() % 0x40;
         const U slen = Next() % 10;
@@ -962,7 +962,7 @@ void FuzzName(Tally& t, const void* clone, unsigned rounds) {
         Entry e = RandomEntry();
         e.a[0] = Addr(g_actor);
         Pass(t, regions, 3, 0xFFFFFFFFu, clone, As<const void*>(&BattleBanner_ShowName), e);
-        t.hits += At(BattlePhases_B7A_addr)[0] != 0;
+        t.hits += At(Battle_ExtraRound_addr)[0] != 0;
     }
     g_test = kTestNone;
 }
@@ -1061,7 +1061,7 @@ void SelfTest() {
     const void* wrap = Clone("Battle_WrapIndex", 0x4469F0, 0x1A, nullptr, 0);
     const void* pulse = Clone("Battle_PulseStep", 0x446A10, 0x34, nullptr, 0);
     const void* cue = Clone("Battle_PlayActorCue", 0x446A50, 0x2C, kCueSites);
-    const void* tint = Clone("Battle_StatusTint", 0x446BB0, 0x1E, kTintSites);
+    const void* tint = Clone("Battle_PoisonTint", 0x446BB0, 0x1E, kTintSites);
     const void* context = Clone("Battle_InitActorContext", 0x446BD0, 0x54, kContextSites);
     const void* contexts = Clone("Battle_InitActorContexts", 0x446C30, 0x73, kContextsSites);
     const void* sound = Clone("Battle_LoadSoundByKey", 0x446E40, 0x59, kSoundSites);
@@ -1104,7 +1104,7 @@ void SelfTest() {
 
     Tally tallies[] = {
         {"Battle_WrapIndex", 0, 0, 0, 0},        {"Battle_PulseStep", 0, 0, 0, 0},
-        {"Battle_PlayActorCue", 0, 0, 0, 0},     {"Battle_StatusTint", 0, 0, 0, 0},
+        {"Battle_PlayActorCue", 0, 0, 0, 0},     {"Battle_PoisonTint", 0, 0, 0, 0},
         {"Battle_InitActorContext", 0, 0, 0, 0}, {"Battle_InitActorContexts", 0, 0, 0, 0},
         {"Battle_LoadSoundByKey", 0, 0, 0, 0},   {"Battle_SetActorBit", 0, 0, 0, 0},
         {"Battle_ClearActorBit", 0, 0, 0, 0},    {"Battle_SpawnActorCopies", 0, 0, 0, 0},

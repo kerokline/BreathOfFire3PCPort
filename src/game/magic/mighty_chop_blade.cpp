@@ -50,7 +50,7 @@ using move_script::SetLong;
 // The cells the overlays read beyond the harness's names.
 // kCentreX: now BossSi_CentreX (symbols.toml). i32: the fight's centre (field_hidden_callees.h)
 // kCentreZ: now BossSi_CentreZ (symbols.toml).
-// kFormation: now BattlePhases_B89 (symbols.toml). u8: magic_lib's kFormation; indexes the tables below
+// DragonForm_Current (symbols.toml). u8: the dragon form; indexes the tables below
 // kPartySet: now AreaW0b_PartySet (symbols.toml). u8: the loaded party set (field_event_callees.h)
 // kPalette: now BattleE6_FormGroup (symbols.toml). u8: the palette index Sprite_LoadPalette is given
 // kFrameSet: now BattleE2_AnimSet (symbols.toml). the sprite frame-offset table pointer (sprite_pose.h)

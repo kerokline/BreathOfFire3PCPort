@@ -569,8 +569,8 @@ settled when `main` is merged in).
   third variant joins), `stackwatch.cpp` whole by width; the mp3 decoder's
   stack switch as a pair; units 3..6 all **pairs** (the call tables with
   `Bof3_ImageMove` sign-extended by `movslq`, the ecx entries, the sound jumps,
-  `Battle_StatusTint` and `ScriptFlags_Clear40` - a thunk failed
-  `Battle_StatusTint`'s fuzz 1,494 of 3,000 rounds because the fuzz compares
+  `Battle_PoisonTint` and `ScriptFlags_Clear40` - a thunk failed
+  `Battle_PoisonTint`'s fuzz 1,494 of 3,000 rounds because the fuzz compares
   the whole `eax`, so the pairs stayed; `Cfg_Load` likewise); `Game_Init` as
   musttail C++; unit 8 `mode_tasks` on `__builtin_setjmp` with a barrier
   (the old "registers came back wrong" was clang tail-jumping after popping
@@ -859,7 +859,7 @@ one in a live file. What they say on the tip:
   `ScenaCall_SaveAndLeave`, `Scena15_LeaveAllParty7`, `Music_Halt`,
   `SndStream_IsPlaying`; unit 4), the three callee-table jumps
   (`Sound_StopMusic`, `Sound_ResumeAll`, `Sound_MusicPlaying`; unit 5), the
-  two eax thunks (`Battle_StatusTint`, `ScriptFlags_Clear40`; unit 6),
+  two eax thunks (`Battle_PoisonTint`, `ScriptFlags_Clear40`; unit 6),
   `Cfg_Load`'s frame (unit 7) and `task_switch.h`'s two includes (unit 2,
   the named exception) - and one `logic` row, `Music_Pump` (section 5's
   defect: the x86-64 half copies the two slots into a native handle array;

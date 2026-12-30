@@ -37,7 +37,7 @@ using move_script::Word;
 // after every call, as the originals read them.
 constexpr ::bof3::image::Va kS{SharedScratch_addr};
 
-// kFormIndex: now BattlePhases_B89 (symbols.toml). u8: indexes CounterMark_FormIndex
+// kFormIndex: now DragonForm_Current (symbols.toml). u8: indexes CounterMark_FormIndex
 // kTints: now MoveScript_TintRecords (symbols.toml). MoveScript_TintRecords, 12 bytes a record
 // kWardPool: now WardMote_Pool (symbols.toml). WardMote_Pool: 64 records of 0x84
 // kTrails: now EvilEyeBeam_Trails (symbols.toml). EvilEyeBeam_Trails: 32 points of 4 bytes a beam
@@ -234,7 +234,7 @@ S08_EXPORT void __cdecl CounterMark_Place(void) {
     unsigned row;
     if (member[0x134] & 2) {
         table = ::bof3::Img(CounterMark_FormOffsets_addr);
-        row = Mem(::bof3::Img(kFormBytes.v) + Mem(::bof3::Img(BattlePhases_B89_addr))[0])[0];
+        row = Mem(::bof3::Img(kFormBytes.v) + Mem(::bof3::Img(DragonForm_Current_addr))[0])[0];
     } else {
         table = ::bof3::Img(CounterMark_MemberOffsets_addr);
         row = member[0x89];

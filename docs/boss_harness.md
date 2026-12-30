@@ -672,7 +672,7 @@ reads: a byte or short where its first read of the word is one, capstone):
 | input | `Input_AutoRepeat` (a short) | garbage |
 | the battle engine | `BattleObj_ScriptTick`, `_ScriptTickOnce` (`kFlag`); `BattleObj_PickPose`, `_EndAction`; `BattleQueue_Push`; `BattleTask_ClearAll`; `Battle_ApplyDamage`, `_CalcDamage`, `_BuildTurnOrder`, `_ClearActingFlags`, `_ClearStatus`, `_PlayActorCue`, `_PlayHitSound`, `_ReturnQueuedItem`, `_SetActorBit`, `_SetDamagePopup`, `_SetHitPopup`, `_StatusTint`; `Effect_ApplyResult`; `Formation_ApplyStatMods`; `Char_RecalcStats`; `Field_SlotRelease`; `Gfx_ClutStripCopyRow`; `MapView_SetElevation` | garbage |
 | | `Battle_DefaultTarget` | `kByte` 0xFF..10 |
-| | `Battle_ReturnTrue`, `Battle_RollPendingFlag`, `EnemyAI_RowDone`, `Area_TestCondition` | `kFlag` |
+| | `Battle_ReturnTrue`, `Battle_RollInstantKill`, `EnemyAI_RowDone`, `Area_TestCondition` | `kFlag` |
 | | `Battle_WrapIndex` | **`kThrough`** (pure: both sides run it) |
 | items, stats | `Inventory_Add`, `_Remove`, `Item_CanUse`, `Stat_AddCap999` (`kFlag`); `Item_EquipMask`, `Item_IconKind`, `Stat_AddClamped`, `PartySet_Select`, `Equip_PreviewSet` (its two out-pointers mask 0: **the group's** - the recorder does not fill them) | garbage |
 | sprites, sound, tasks | `Sprite_ReleaseTint`, `_AnimFromSet`, `_LoadPalette`, `_SetClutStp`, `Sprite_SetTint` (`kFlag`), `Sound_StopChannels`, `Task_Restart` | garbage |

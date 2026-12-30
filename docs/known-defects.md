@@ -4502,7 +4502,7 @@ enemy out but the excluded one) and `Battle_RandomMember` by the byte sum
 of the weights (every member out, or weights summing to 0x100), the
 restore's gauges by a member's max HP / AP (BE2); `Battle_PartyDefenceMean`
 by the party count, `Escape_Roll` by `0x904AB3` (enemies left) and
-`0x904AB1` (BE4); `Battle_MemberRollByAction` by the odds (a zero in
+`0x904AB1` (BE4); `Battle_LearnRoll` by the odds (a zero in
 `0x64F0FC` / `0x64F104` at the action row's nibble - which nibbles the rows
 use was not measured) and `MapCell_DrawGroundSprite` by the record's byte
 8 (BE6); `CameraZoom_Start` by `+9`, as `CameraTurn_Start` just before it
@@ -10323,7 +10323,7 @@ none of the game's.
    rows of the first runs had cast nothing; which half depended on the
    chunk's parity, and that parity is why the PC passed Howling (cast after
    an uncast Ovum) and the disc failed it (cast Ovum the round before).
-2. Ovum's target carries status 0x800 for five rounds (`BattleStep_Restore800`)
+2. Ovum's target carries status 0x800 for five rounds (`BattleStep_EggHatch`)
    and `Battle_BuildEntryOrder` leaves it out of the cross, so the round
    after Ovum had two crosses; the recipe's third Defend block pressed into
    the next round's first cross and then waited for the input phase to end

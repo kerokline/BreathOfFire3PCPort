@@ -191,7 +191,7 @@ rounds each, with no harness edits; what the harness lacks is built in
     write (S22's and S31's effects);
   - the sprite calls that act on `Sprite_Current` (`Sprite_EnsureAnimation`,
     `_ScriptTickOnce`, `_LoadPalette`, `_SetClutStp`, `_UpdateScreen`,
-    `Battle_StatusTint`) log which sprite - Weretiger's steps swap
+    `Battle_PoisonTint`) log which sprite - Weretiger's steps swap
     `Sprite_Current` for the member's record round them;
   - `File_LoadDone` answers a bool (`eax` tested whole),
     `Battle_ActorIsOut` and the script tick a flag;

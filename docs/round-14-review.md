@@ -327,7 +327,7 @@ a generated `symbols.gen.h`, was clean.
 
 ## Checked and found sound
 
-- **R3D's "equivalent mutant"** (control 53): `Battle_StatusTint` tests one
+- **R3D's "equivalent mutant"** (control 53): `Battle_PoisonTint` tests one
   bit of its argument, so the offset's upper half cannot matter; its near
   variant (control 75) was refused. R3C's C101, R3B's 89 and R2B's C72 / C75
   read correctly too.

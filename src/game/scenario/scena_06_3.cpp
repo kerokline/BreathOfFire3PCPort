@@ -312,7 +312,7 @@ unsigned char GuestEquipped(unsigned char yes, unsigned char no) {
 // The request 7 with the byte 0x904C9F `v`, the pass flags 0, a step.
 void Request7(unsigned char v, bool pass, unsigned char step) {
     SetRequest(7);
-    ScenaSc6_Byte904C9F = v;
+    BattleExtra_Request = v;
     if (pass) SetPass(0);
     SetStep(step);
 }

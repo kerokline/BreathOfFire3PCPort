@@ -111,7 +111,7 @@ struct Callees {
     void (__cdecl* remove_from_turn_order)(unsigned);             // Battle_RemoveFromTurnOrder 0x446650
     char* (__cdecl* str_copy_n)(char*, const char*, unsigned);    // Str_CopyN 0x5171A0
     unsigned char (__cdecl* skill_ap_cost)(unsigned, unsigned, unsigned);   // Ability_ApCost 0x591DB0
-    unsigned char (__cdecl* pick_flag8_member)();                 // Battle_PickFlag8Member 0x4537A0
+    unsigned char (__cdecl* pick_flag8_member)();                 // Battle_PickLearner 0x4537A0
     unsigned char (__cdecl* pick_target)();                       // BattleAction_PickRandomAbility 0x42F9D0
     void (__cdecl* load_for_ability)(unsigned);                   // Magic_LoadForAbility 0x4379D0
     int (__cdecl* file_load_done)();                              // File_LoadDone 0x454810
@@ -124,7 +124,7 @@ struct Callees {
     unsigned char (__cdecl* any_flag_f0)();                       // Battle_AnyFlagF0 0x453190
     void (__cdecl* load_dat)(int);                                // LoadDatFile 0x454590
     void (__cdecl* clut_copy_row)(unsigned);                      // Gfx_ClutStripCopyRow 0x4549F0
-    unsigned char (__cdecl* settle_flag8)();                      // Battle_SettleFlag8 0x453B10
+    unsigned char (__cdecl* settle_flag8)();                      // Battle_LearnSkill 0x453B10
     std::uint32_t (__cdecl* queue_push)(unsigned, unsigned, std::uint32_t);   // BattleQueue_Push 0x44A880
 };
 

@@ -14194,10 +14194,10 @@ designed in rather than bolted on.
   its colour byte is set to 3 when all of these hold: the actor is an enemy
   (`0x904B34` >= 3); the ability can be learnt (its record's u16 `+0x14`
   bit `0x200`, the bit `BattleAction_AbilityNotice` and
-  `Battle_SettleFlag8` test); and the party does not know it
-  (`Battle_ActionBitSet` `0x453A90` answers 0: the party-wide set at
+  `Battle_LearnSkill` test); and the party does not know it
+  (`Battle_SkillKnown` `0x453A90` answers 0: the party-wide set at
   `0x904088`, by the id's low byte, that an Examine success and the
-  masters' grants fill and that `Battle_MemberRollByAction` tests before
+  masters' grants fill and that `Battle_LearnRoll` tests before
   its roll). Colour 3 is the sky-blue row of the text CLUT strip
   (`FIRST.DAT` kind 0, tag `0x8000`, row 3, read from the player's data
   2026-10-24). Nothing else changes: menus, the party's own skills, the
@@ -17643,41 +17643,41 @@ designed in rather than bolted on.
 - **ID:** DIV-0226
 - **Date:** 2026-11-12
 - **Subsystem:** battle, the learning of an enemy's skill -
-  `Battle_MemberRollByAction` `0x453910` (ours,
-  `src/game/battle/dragon_cmd.cpp`), the test `Battle_PickFlag8Member`
+  `Battle_LearnRoll` `0x453910` (ours,
+  `src/game/battle/dragon_cmd.cpp`), the test `Battle_PickLearner`
   `0x4537A0` asks for a skill that can be learned; the switch in
   `src/game/core/cheats.cpp`; the launcher's Cheats sub-tab, Rewards and skills;
   [`cheats.md`](cheats.md) section 8.
 - **Tier:** Extension
-- **Original behaviour:** when an enemy acts, `Battle_PickFlag8Member` asks
+- **Original behaviour:** when an enemy acts, `Battle_PickLearner` asks
   each party member one of two tests, by bit `0x200` of the action record's
   u16 `+4` (`0x65C4DC + 0x18 id`) - the bit `BattleAction_AbilityNotice` and
-  `Battle_SettleFlag8` read as "can be learned". Set, the test is
-  `Battle_MemberRollByAction`: it refuses a member that is out, that does
+  `Battle_LearnSkill` read as "can be learned". Set, the test is
+  `Battle_LearnRoll`: it refuses a member that is out, that does
   not watch (its `+0x130` bit 0), that watches another actor (its `+0x124`),
-  a skill the party knows (`Battle_ActionBitSet`, the set `0x904088`) and a
-  member whose list has no room (`Battle_MemberListFull`), then passes when
+  a skill the party knows (`Battle_SkillKnown`, the set `0x904088`) and a
+  member whose list has no room (`Battle_SkillListFull`), then passes when
   `Rand` leaves no remainder by the odds of the skill's class (the high
   nibble of the skill row's byte `0x65C4D9 + 0x18 id` into `0x64F0FC`, or
   `0x64F104` for the character of index 6). Clear, the test is
-  `Battle_MemberCoinFlip` `0x453A10`, an even `Rand` after the same
+  `Battle_CannotLearnRoll` `0x453A10`, an even `Rand` after the same
   refusals but the known-skill one. One member that passes gets flag bit 3
   and state 0xA; `BattleAction_AbilityNotice` then shows system message
-  `0x24` for a skill that can be learned, which `Battle_SettleFlag8` files in
+  `0x24` for a skill that can be learned, which `Battle_LearnSkill` files in
   the member's list, and `0x23` for one that cannot.
 - **New behaviour:** with `BOF3X_LEARN=1` (`cheat.learn=1`, the box "Examine
-  always learns the skill that the enemy uses") `Battle_MemberRollByAction`
+  always learns the skill that the enemy uses") `Battle_LearnRoll`
   answers 1 after its refusals, whatever `Rand` gave. `Rand` is still called
   once and the odds are still read (and odds of 0 still abort), so the
   random stream stands where it would have. Every refusal holds: a skill the
   party knows, a full list and a member that does not watch the actor are as
-  before, and with more than one member watching `Battle_PickFlag8Member`
-  still draws one. `Battle_MemberCoinFlip` is not touched: a skill that
+  before, and with more than one member watching `Battle_PickLearner`
+  still draws one. `Battle_CannotLearnRoll` is not touched: a skill that
   cannot be learned gives its "cannot be learned" notice as often as before
   (the owner's reading of the coin flip, 2026-11-12, confirmed by the bit;
   the first build of this entry made it always pass, which only made that
   notice certain). Off (the default), nothing changes. The module stops the
-  game at start when the switch is on and `Battle_MemberRollByAction` is
+  game at start when the switch is on and `Battle_LearnRoll` is
   left as Capcom's (`BOF3X_ORIGINAL`).
 - **Rationale:** the owner's request, 2026-11-12: the "100% learn chance" of
   TheGreatBen's *Definitive Edition* romhack (issue 216) as a switch of our
@@ -17687,7 +17687,7 @@ designed in rather than bolted on.
   (`disc-patch-round.md`). This switch is code of ours and needs no mod.
 - **Also in the PSX version?** No. The roll's twin is `0x800A7544` (not
   read).
-- **Verification:** 2026-11-12, headless (`BOF3X_SELFTEST_ONLY=1`, a clean copy of the four launcher files under `C:\Users\kerok\bof3x-runs\la1112`, the 32-bit build, `main` `2da78ec2` merged in). Unset, `BOF3X_SHADOW='*'` exits 0 with every fuzz group at 0 mismatches. With `BOF3X_LEARN=1 BOF3X_SHADOW=battle_e6` the log line `DIV-0226 a member that watches an enemy always learns its skill` and the fuzz differs in `Battle_MemberRollByAction` alone, 330 of 6,000 rounds (the rounds that reach the roll and lose it), the stand-ins' log 6 / 6 calls each time and no state byte different - the answer alone; the group's other functions at 0. With `BOF3X_LEARN=1 BOF3X_SHADOW=battle_sprites` every function is at 0 mismatches, `Battle_MemberCoinFlip` among them. `BOF3X_LEARN=2` is `FATAL: BOF3X_LEARN must be 0 or 1`; `BOF3X_LEARN=1 BOF3X_ORIGINAL=Battle_MemberRollByAction` is `FATAL: BOF3X_LEARN=1 needs Battle_MemberRollByAction ours, and it is disabled`. `ledger_check.py`, `ledger_registry.py --check` and `ledger_switches.py --check` pass; `dialog_test.py` all ok. **Not played:** nobody has learned a skill with the switch on.
+- **Verification:** 2026-11-12, headless (`BOF3X_SELFTEST_ONLY=1`, a clean copy of the four launcher files under `C:\Users\kerok\bof3x-runs\la1112`, the 32-bit build, `main` `2da78ec2` merged in). Unset, `BOF3X_SHADOW='*'` exits 0 with every fuzz group at 0 mismatches. With `BOF3X_LEARN=1 BOF3X_SHADOW=battle_e6` the log line `DIV-0226 a member that watches an enemy always learns its skill` and the fuzz differs in `Battle_LearnRoll` alone, 330 of 6,000 rounds (the rounds that reach the roll and lose it), the stand-ins' log 6 / 6 calls each time and no state byte different - the answer alone; the group's other functions at 0. With `BOF3X_LEARN=1 BOF3X_SHADOW=battle_sprites` every function is at 0 mismatches, `Battle_CannotLearnRoll` among them. `BOF3X_LEARN=2` is `FATAL: BOF3X_LEARN must be 0 or 1`; `BOF3X_LEARN=1 BOF3X_ORIGINAL=Battle_LearnRoll` is `FATAL: BOF3X_LEARN=1 needs Battle_LearnRoll ours, and it is disabled`. `ledger_check.py`, `ledger_registry.py --check` and `ledger_switches.py --check` pass; `dialog_test.py` all ok. **Not played:** nobody has learned a skill with the switch on.
 - **Reversible?** Yes: the box off, `BOF3X_LEARN` unset. A skill learned
   with it on stays in the save.
 - **Switch:** ini:cheat.learn=0
@@ -19351,7 +19351,7 @@ designed in rather than bolted on.
 - **ID:** DIV-0244
 - **Date:** 2026-11-21
 - **Subsystem:** battle, the learning of an enemy's skill -
-  `Battle_MemberRollByAction` `0x453910` (ours,
+  `Battle_LearnRoll` `0x453910` (ours,
   `src/game/battle/dragon_cmd.cpp`) through `Cheats_LearnAlways`
   (`src/game/core/cheats.cpp`); the behaviour `ExamineAlwaysLearns`
   ([`mods.md`](mods.md) 11); `data/mods/known.toml`
@@ -19369,7 +19369,7 @@ designed in rather than bolted on.
   always learning"; the 1.4 patch holds no such change
   ([`romhack-mods.md`](romhack-mods.md) 9), so the mod asks for our switch.
 - **Also in the PSX version?** No.
-- **Verification:** 2026-11-21, headless (`BOF3X_SELFTEST_ONLY=1`, the 32-bit build of `cheats/faerie-speed` with `main` `158b77e6` merged in, the clean launcher copy of DIV-0243's runs). With no switch set, `BOF3X_SHADOW='*'` exits 0 with every fuzz group at 0 mismatches. `BOF3X_ON=ExamineAlwaysLearns BOF3X_SHADOW=battle_e6` logs `DIV-0226 a member that watches an enemy always learns its skill (DIV-0244, the behaviour ExamineAlwaysLearns)` and differs in 330 of 6,000 rounds, the twelve the log names all `Battle_MemberRollByAction`: the same count as DIV-0226's own run with `BOF3X_LEARN=1`. `tools/mods.py selftest` 0 failures and the launcher's host suite 4,451 checks, 0 failures, with the name in the Definitive Edition's `needs`; `ledger_check.py`, `ledger_registry.py --check`, `ledger_switches.py --check` pass. **Not played**, and not run with the mod itself: a mod added before this change keeps its old `needs` until the patch is added again.
+- **Verification:** 2026-11-21, headless (`BOF3X_SELFTEST_ONLY=1`, the 32-bit build of `cheats/faerie-speed` with `main` `158b77e6` merged in, the clean launcher copy of DIV-0243's runs). With no switch set, `BOF3X_SHADOW='*'` exits 0 with every fuzz group at 0 mismatches. `BOF3X_ON=ExamineAlwaysLearns BOF3X_SHADOW=battle_e6` logs `DIV-0226 a member that watches an enemy always learns its skill (DIV-0244, the behaviour ExamineAlwaysLearns)` and differs in 330 of 6,000 rounds, the twelve the log names all `Battle_LearnRoll`: the same count as DIV-0226's own run with `BOF3X_LEARN=1`. `tools/mods.py selftest` 0 failures and the launcher's host suite 4,451 checks, 0 failures, with the name in the Definitive Edition's `needs`; `ledger_check.py`, `ledger_registry.py --check`, `ledger_switches.py --check` pass. **Not played**, and not run with the mod itself: a mod added before this change keeps its old `needs` until the patch is added again.
 - **Reversible?** Yes - it is off unless a mod's `needs` or `on=` names it;
   `BOF3X_OFF=ExamineAlwaysLearns` keeps it off (DIV-0226's box then decides
   alone).

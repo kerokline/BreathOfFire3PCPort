@@ -144,10 +144,10 @@ the order of reads and stores in full):
     status has bit 4 and the record's +0x15 bit 2; message 0x36 when the cost
     (`Ability_ApCost(object +5, id, 1)`, or `0x904B78` for 0x97; kept in
     `0x904B88`) is above the actor's AP (a member's +0x9A, an enemy's +0xA6).
-    Else `0x904AA5` = 0, round-flag bit 5 when `Battle_PickFlag8Member`
+    Else `0x904AA5` = 0, round-flag bit 5 when `Battle_PickLearner`
     answers 0, and on.
   - `AbilityCommit` waits for round-flag bit 5 (`AbilityCheck` sets it when
-    `Battle_PickFlag8Member` answered 0; otherwise other code must - not
+    `Battle_PickLearner` answered 0; otherwise other code must - not
     looked for), clears it, the object's +1 = 7, +2 = 0, the
     pending bit, `0x904B8D` = the id; for the ids 0x24, 0x25 and 0x8C a new
     target from `0x42F9D0` (which also picks the id again) fills the target
@@ -169,7 +169,7 @@ the order of reads and stores in full):
   (`Magic_LoadForAbility` uses the low byte).
 - **`EffectLoaded`** waits for the file: the hook with 4, round flags lose
   0x400, step 3, `Gfx_ClutStripCopyRow(0x1A)`.
-- **`AfterSettle`**: with bit 2 and nothing pending, `Battle_SettleFlag8`
+- **`AfterSettle`**: with bit 2 and nothing pending, `Battle_LearnSkill`
   non-zero goes on to `0x42FE20`; zero skips it (`0x904AA2` = 2).
 - **`EnemyMessages`**: unless `0x939F60` is set, one message a call from the
   4-byte list `0x939FBC` (1-based by the count `0x93C2A2`: +0 an enemy index
@@ -286,7 +286,7 @@ the target byte and `0x904AE2` after the pick; `0x904AA2` and the actor after
 `Battle_ClearActingFlags`; the actor, both pointers and the id after
 `Battle_SetActorBit`; the actor after the removal and the return; the id
 after `0x42F9D0`; the pending word after `Battle_AnyFlagF0`; `0x904AA2` after
-`Battle_SettleFlag8`; the count after the push. `Str_CopyN`'s writes bytes
+`Battle_LearnSkill`; the count after the push. `Str_CopyN`'s writes bytes
 into the name buffer and the banner's hashes the buffer it is given; the AP
 cost comes at the AP's edges. A general disturber moves one of 22 watched
 bytes three calls in four.

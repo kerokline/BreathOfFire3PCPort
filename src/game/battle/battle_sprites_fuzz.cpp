@@ -318,7 +318,7 @@ enum Fn : unsigned {
 };
 
 const Clone kClones[kFunctions] = {
-    {"Battle_RollPendingFlag", 0x452BF0, 0x1D5,
+    {"Battle_RollInstantKill", 0x452BF0, 0x1D5,
      {{0x46, 0x4456C0}, {0x58, 0x5B93D2}, {0x9D, 0x4456C0}, {0xAF, 0x5B93D2}, {0xFB, 0x4456C0}, {0x12C, 0x5B93D2},
       {0x16B, 0x4456C0}, {0x194, 0x5B93D2}}, 8, kNoTable, 0xFF, kBase},
     {"Battle_SetTargetFlags", 0x452F70, 0x151,
@@ -328,11 +328,11 @@ const Clone kClones[kFunctions] = {
     {"Battle_AnyFlagF0", 0x453190, 0x7B, {}, 0, kNoTable, 0xFF, kBase},
     {"Battle_ActionSuitsTarget", 0x453210, 0x87, {{0x29, 0x4456C0}}, 1, kNoTable, 0xFF, kBase | kRActions},
     {"Battle_ItemSuitsTarget", 0x4532A0, 0x5B, {{0x10, 0x591810}, {0x27, 0x4456C0}}, 2, kNoTable, 0xFF, kBase},
-    {"Battle_PickFlag8Member", 0x4537A0, 0x16C,
+    {"Battle_PickLearner", 0x4537A0, 0x16C,
      {{0x48, 0x453910}, {0x54, 0x453A10}, {0x96, 0x453910}, {0x9D, 0x453A10}, {0xD1, 0x453910}, {0xDD, 0x453A10},
       {0x120, 0x5B93D2}}, 7, kNoTable, 0xFF, kBase | kRActions},
-    {"Battle_MemberCoinFlip", 0x453A10, 0x73, {{0x6, 0x4456C0}, {0x4B, 0x453AC0}, {0x5B, 0x5B93D2}}, 3, kNoTable, 0xFF, kBase},
-    {"Battle_SettleFlag8", 0x453B10, 0xE1, {{0x1B, 0x4456C0}, {0x3E, 0x453A90}, {0x69, 0x590C90}, {0x80, 0x590C90}}, 4,
+    {"Battle_CannotLearnRoll", 0x453A10, 0x73, {{0x6, 0x4456C0}, {0x4B, 0x453AC0}, {0x5B, 0x5B93D2}}, 3, kNoTable, 0xFF, kBase},
+    {"Battle_LearnSkill", 0x453B10, 0xE1, {{0x1B, 0x4456C0}, {0x3E, 0x453A90}, {0x69, 0x590C90}, {0x80, 0x590C90}}, 4,
      kNoTable, 0xFF, kBase | kRActions},
     {"Formation_ApplyStatMods", 0x453C00, 0x19C,
      {{0x2E, 0x590E30}, {0x46, 0x590E30}, {0x56, 0x590F30}, {0x7A, 0x4456C0}, {0xAE, 0x590E30}, {0xE1, 0x4456C0},
@@ -367,11 +367,11 @@ const Clone kClones[kFunctions] = {
     {"Sound_PlayById", 0x587900, 0xC, {{0x5, 0x587740}}, 1, kNoTable, 0, kBase},
 };
 const Raw kOurs[kFunctions] = {
-    reinterpret_cast<Raw>(&Battle_RollPendingFlag), reinterpret_cast<Raw>(&Battle_SetTargetFlags),
+    reinterpret_cast<Raw>(&Battle_RollInstantKill), reinterpret_cast<Raw>(&Battle_SetTargetFlags),
     reinterpret_cast<Raw>(&Battle_SetTargetFlag40), reinterpret_cast<Raw>(&Battle_AnyFlagF0),
     reinterpret_cast<Raw>(&Battle_ActionSuitsTarget), reinterpret_cast<Raw>(&Battle_ItemSuitsTarget),
-    reinterpret_cast<Raw>(&Battle_PickFlag8Member), reinterpret_cast<Raw>(&Battle_MemberCoinFlip),
-    reinterpret_cast<Raw>(&Battle_SettleFlag8), reinterpret_cast<Raw>(&Formation_ApplyStatMods),
+    reinterpret_cast<Raw>(&Battle_PickLearner), reinterpret_cast<Raw>(&Battle_CannotLearnRoll),
+    reinterpret_cast<Raw>(&Battle_LearnSkill), reinterpret_cast<Raw>(&Formation_ApplyStatMods),
     reinterpret_cast<Raw>(&Battle_SetDamagePopup), reinterpret_cast<Raw>(&Battle_MemberAutoTarget),
     reinterpret_cast<Raw>(&Battle_MemberOutAction), reinterpret_cast<Raw>(&Battle_PlayHitSound),
     reinterpret_cast<Raw>(&Battle_SetHitPopup), reinterpret_cast<Raw>(&Sprite_SetTint), reinterpret_cast<Raw>(&Tint_Release),

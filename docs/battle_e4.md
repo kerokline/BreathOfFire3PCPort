@@ -136,7 +136,7 @@ entries 5 and 6: `jmp [0x64E4A0 / 0x64E4B0 + 4 x (dword 0x904AA4 & 0xFF)]`),
   without clearing its upper half (the caller's), which the `and eax,
   0xFFFF` after the loop makes unobservable.
 - **`Battle_SetHpChange(actor)`** (PSX `0x801DCEC0` [call-anchored];
-  `BattleStep_Status80`): with status 0x80 the HP change word (`+0x128` a
+  `BattleStep_Poison`): with status 0x80 the HP change word (`+0x128` a
   member, `+0x108` an enemy) is `((hp * 10) / 10 + 5) / 10` - a tenth,
   rounded - of HP `+0x98` / `+0xA4`.
 - **`Battle_ReloadPartyRecords()`** (PSX `0x801DD054`, **the sibling's name**

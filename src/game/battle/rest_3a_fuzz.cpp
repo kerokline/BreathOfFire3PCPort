@@ -213,7 +213,7 @@ const bh::Callee kEngineCallees[] = {
      0},
     {"Battle_BackupFlagged", bof3::addr::Battle_BackupFlagged, KeyOf(&::Battle_BackupFlagged), 0, {}, bh::Answer::kFlag, 0, 0},
     // pushed whole (a zero-extended word, the caller's whole word): compared whole
-    {"Battle_StatusTint", bof3::addr::Battle_StatusTint, KeyOf(&::Battle_StatusTint), 1, {kAll}, bh::Answer::kGarbage, 0, 0},
+    {"Battle_PoisonTint", bof3::addr::Battle_PoisonTint, KeyOf(&::Battle_PoisonTint), 1, {kAll}, bh::Answer::kGarbage, 0, 0},
     {"BattleEnemy_SetAnimation", bof3::addr::BattleEnemy_SetAnimation, KeyOf(&::BattleEnemy_SetAnimation), 1, {kAll},
      bh::Answer::kGarbage, 0, 0},
 };
@@ -227,7 +227,7 @@ const bh::DataTable kEngineTables[] = {{BattleEnd_LossSteps_addr, 3, 4, 1}, {Bat
 
 const bh::Region kOutsideRegions[] = {
     {BattleE1_Mode_addr, 0x10}, // BATE's mode bytes
-    {ScenaSc6_Byte904C9F_addr, 1},
+    {BattleExtra_Request_addr, 1},
     {Game_Step_addr, 2},
     {AreaW0b_MapMode_addr, 1},
 };

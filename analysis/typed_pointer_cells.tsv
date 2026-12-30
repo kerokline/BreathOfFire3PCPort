@@ -5,7 +5,7 @@
 # field (a MsgBoxState field, C1's struct); element (not an entry). rows: B0's
 # pointer-in-integer rows in analysis/typed_left.tsv. Addresses and names only.
 entry	address	ctype_now	rows	family	status	integer_uses	files	evidence
-BattleE1_BannerText	0x669E08	unsigned char *	1	unsigned char *	retyped	1	battle_e4.cpp	the banner string pointer; its one typed use, a reinterpret_cast<const char*>, holds as a pointer
+Battle_TextEscape	0x669E08	unsigned char *	1	unsigned char *	retyped	1	battle_e4.cpp	the banner string pointer; its one typed use, a reinterpret_cast<const char*>, holds as a pointer
 BattleE3_HitSprite	0x904B5C	void *	2	void *	retyped	0	-	stored only (0x43675f, 0x441aaf); the object hit is a party member or an enemy
 BattleFlow_TaskCurrent	0x93B8C4	records::BattleTask *	4	records::BattleTask *	retyped	0	-	records.h BattleTask: the 48 slots at 0x93A000 BattleTask_RunAll runs; battle_flow.cpp stores the slot it runs; rest_3a_callees.h "the slot BattleTask_RunAll runs"
 MagicS23_ActorSprite	0x904B3C	void *	1	void *	retyped	0	-	the acting sprite, a party member or an enemy; no struct names their shared head

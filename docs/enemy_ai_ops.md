@@ -133,7 +133,7 @@ The short version. The full account is above each function in
   `+0xFC` at `0x64B078` (the bytes 0..7), stores the two hooks `0x904B64` /
   `0x904B68` (`0x437720` / `0x437750`, group CE's), sets animation 0 and
   `Sprite_Current +0 |= 0x40`, and passes the status word to
-  `Battle_StatusTint`. The scale-in (`EnemyOp_ScaleInStart` / `Step`)
+  `Battle_PoisonTint`. The scale-in (`EnemyOp_ScaleInStart` / `Step`)
   clears that 0x40 again and grows the dword `+0x40` from 0 to `0x10000`
   (1.0). The speed `+0xC` starts at 0 and gains `+0x18` = `0x666` a frame;
   `+0x44` follows it. At the end the steps become 3, 0, 0 (the idle loop).
@@ -410,7 +410,7 @@ during that one call.
 - the upper bits of the originals' pushes. They push bytes and words in
   registers whose upper bits are left over (`mov dx, [..]; push edx`). The
   stand-ins record what each callee reads, checked for each one:
-  - `Battle_StatusTint` reads bit 7;
+  - `Battle_PoisonTint` reads bit 7;
   - `Battle_ApplyDamage` and `Battle_CalcDamage` mask to a byte;
   - `0x591810` reads bytes (battle_sprites.md);
   - `0x453EB0` reads a word and a byte (its `movsx` of `[esp+0x10]` and

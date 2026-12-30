@@ -223,7 +223,7 @@ struct PartyMember : SpriteHead {
     std::uint16_t base_agi;  // +0xC8 record +0x48
     std::uint16_t base_intel;  // +0xCA record +0x4A
     unsigned char pad_CC[0x14];  // +0xCC..+0xDF: the rest of the base block (record +0x4C..+0x5F); not named here
-    std::uint8_t ability_lists[4][10];  // +0xE0 record +0x60..+0x87, four ten-byte ability lists by type: AbilityList_ForType 0x591EC0 picks +0xE0 / +0xEA / +0xF4 / +0xFE by the ability's +0x11 & 3 (0x591F01; scena_sx2.cpp:264-272; PSX 0x80167514) and AbilityList_Add 0x590C90 files an id there; Battle_MemberListFull 0x453AC0 answers 1 when list 3 has no 0 entry, and Battle_MemberRollByAction 0x453910 refuses its roll then (battle_e6.cpp:902, 927; PSX 0x800A77E4)
+    std::uint8_t ability_lists[4][10];  // +0xE0 record +0x60..+0x87, four ten-byte ability lists by type: AbilityList_ForType 0x591EC0 picks +0xE0 / +0xEA / +0xF4 / +0xFE by the ability's +0x11 & 3 (0x591F01; scena_sx2.cpp:264-272; PSX 0x80167514) and AbilityList_Add 0x590C90 files an id there; Battle_SkillListFull 0x453AC0 answers 1 when list 3 has no 0 entry, and Battle_LearnRoll 0x453910 refuses its roll then (battle_e6.cpp:902, 927; PSX 0x800A77E4)
     unsigned char pad_108[0x1C];  // +0x108..+0x123: record +0x88..+0xA3 (CharRecord); not named here
     std::uint8_t command;  // +0x124 battle: the command auto-battle gives (docs/battle_e4.md); field: the script context's first byte (area_entry_callees.h kRecContext). ActionRecord::command / MemberFieldTail::context
     std::uint8_t command_kind;  // +0x125 ActionRecord::command_kind (was queued_kind; C3 naming): 5 an item, 4 an ability (battle_setup kPQueuedKind; battle_damage kPCommand)
@@ -281,10 +281,10 @@ struct BattleEnemy : SpriteHead {
     std::uint16_t ap;  // +0xA6 (battle_damage kEAp)
     std::uint16_t drop0_item;  // +0xA8 drop 0's item, EnemyData +0x30 (Battle_CopyEnemyData): Battle_RollDrops 0x437580 rolls it, Steal_Roll 0x4F5140 steals it, Identify_DrawEnemy hands it to Identify_DrawItem (magic_s12.cpp:448). Was item_a8 (C3 naming)
     std::uint8_t drop0_row;  // +0xAA drop 0's chance row: Battle_RollDrops' {0, 0, 1, 3, 7, 0x1F, 0x7F, 0xFF}[+0xAA] (battle_flow.cpp; 0x4375CA esi 0xA8 + 2), Steal_RateTable[+0xAA] for the steal (magic_steal.cpp; magic_steal.md); set by AI op 5 (battle_e5.cpp:216). Was steal_row (records audit N2)
-    unsigned char pad_AB[0x1];  // +0xAB: the rest of the EnemyData +0x30 dword; its marker bit raises +0xAA once (rest_3c.md Effect_EnemyRaiseAAAE); not named
+    unsigned char pad_AB[0x1];  // +0xAB: the rest of the EnemyData +0x30 dword; its marker bit raises +0xAA once (rest_3c.md Effect_EnemyRaiseDropRows); not named
     std::uint16_t drop1_item;  // +0xAC drop 1's item, EnemyData +0x34: Battle_RollDrops' second, Identify_DrawEnemy's second item word (magic_s12.cpp:450). Was item_ac (C3 naming)
-    std::uint8_t drop1_row;  // +0xAE drop 1's chance row: Battle_RollDrops' class byte for +0xAC (0x4375CA, the second pass esi 0xAC + 2); set by AI op 5 (battle_e5.cpp:217); raised with +0xAA once by the marker bit of +0xAF (rest_3c.md Effect_EnemyRaiseAAAE) (records audit N2)
-    unsigned char pad_AF[0x1];  // +0xAF: the rest of the EnemyData +0x34 dword; its marker bit raises +0xAE once (rest_3c.md Effect_EnemyRaiseAAAE); not named
+    std::uint8_t drop1_row;  // +0xAE drop 1's chance row: Battle_RollDrops' class byte for +0xAC (0x4375CA, the second pass esi 0xAC + 2); set by AI op 5 (battle_e5.cpp:217); raised with +0xAA once by the marker bit of +0xAF (rest_3c.md Effect_EnemyRaiseDropRows) (records audit N2)
+    unsigned char pad_AF[0x1];  // +0xAF: the rest of the EnemyData +0x34 dword; its marker bit raises +0xAE once (rest_3c.md Effect_EnemyRaiseDropRows); not named
     std::uint16_t max_hp;  // +0xB0 (battle_setup kEMaxHp)
     std::uint16_t max_ap;  // +0xB2 (battle_damage kEMaxAp)
     std::uint16_t atk;  // +0xB4 the stat copy's +4 (battle_damage kAttackerAtk; rest_3b.cpp ActorWord(actor, 0xA4, 0xB4))

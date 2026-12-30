@@ -47,7 +47,7 @@ constexpr ::bof3::image::Va kTintLevel{0x904AC8};    // u8: the tint's three cha
 constexpr ::bof3::image::Va kSwingTarget{0x904B44};  // u8: Battle_SetTargetFlag40's target after a swing
 constexpr ::bof3::image::Va kSkillId{0x904B80};      // u16: the skill (24-byte records at 0x65C4DC)
 // kSkillCost: now BattleE3_Cost (symbols.toml). u8: subtracted from Field_State +0x9A after a skill
-// kCastKind: now BattlePhases_B89 (symbols.toml). u8: 4, 7 and 8 are special to states 7
+// kCastKind: now DragonForm_Current (symbols.toml). u8: 4, 7 and 8 are special to states 7
 // kSoundSet: now BattleE3_SoundSet (symbols.toml). u8: Battle_LoadSoundByKey's set
 // kTargetPtr: now BattleActorCopies_Command (symbols.toml). unsigned char*: its byte is the target (0x80 = all)
 // kHomeX: now BossSi_CentreX (symbols.toml). dword: x in phase 5 with 0x904AA8 bit 15
@@ -93,7 +93,7 @@ struct Callees {
     unsigned char (__cdecl* ensure_animation)(unsigned char);              // Sprite_EnsureAnimation
     unsigned char (__cdecl* set_tint)(unsigned char*, unsigned char, unsigned char, unsigned char, unsigned char);  // Sprite_SetTint
     void (__cdecl* tint_release)(unsigned char);                           // Tint_Release
-    unsigned char (__cdecl* roll_pending)();                               // Battle_RollPendingFlag
+    unsigned char (__cdecl* roll_pending)();                               // Battle_RollInstantKill
     int (__cdecl* rand_)();                                                // Rand
     std::uint32_t (__cdecl* play_cue)(unsigned);                           // Battle_PlayActorCue
     unsigned char (__cdecl* task_create)(unsigned, unsigned);              // BattleTask_Create

@@ -27,7 +27,7 @@ constexpr ::bof3::image::CodeVa kCommuCount{bof3::addr::CommuName_CountSlots};  
 constexpr ::bof3::image::Va kBattleFlags{0x904AA8};       // dword: bit 14 the auto-target check's switch
 constexpr ::bof3::image::Va kAutoMode{0x904B35};          // u8: the auto-target mode (4: by the enemy's ability)
 constexpr ::bof3::image::Va kTarget{0x904B44};            // u8: the target the checks store
-// kForcedActor: now BattlePhases_B8B (symbols.toml). u8: the actor the auto-target check compares
+// kForcedActor: now Battle_ForcedTarget (symbols.toml). u8: the actor the auto-target check compares
 // kPartyPick: now Battle_PartyStanding (symbols.toml). u8: 1 keeps a member's pick off the party
 // kMemberAction: now Party_Members_addr + 0x126 (symbols.toml). Party_Members + 0x126 (u16): a member's action
 // kMemberMode: now Party_Members_addr + 0x125 (symbols.toml). Party_Members + 0x125 (u8): a member's auto mode

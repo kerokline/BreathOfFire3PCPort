@@ -26,7 +26,7 @@ using U = std::uint32_t;
 constexpr ::bof3::image::Va kMode{0x929F00};         // u8: BATE's state (BattleExtra_States)
 constexpr ::bof3::image::Va kModeStep{0x929F01};     // u8: the state's step
 constexpr ::bof3::image::Va kModeSub{0x929F02};      // u8: the step's sub-step
-// kModeRequest: now ScenaSc6_Byte904C9F (symbols.toml). u8: BattleExtra_Start's state - 2 (scena_sc6.md: set with the request 7)
+// kModeRequest: now BattleExtra_Request (symbols.toml). u8: BattleExtra_Start's state - 2 (scena_sc6.md: set with the request 7)
 // kGameStep: now Game_Step (symbols.toml). u16 Game_Step
 // kStates: now BattleExtra_States (symbols.toml). BattleExtra_States: 4, by kMode
 // kTallySteps: now BattleExtra_TallySteps (symbols.toml). BattleExtra_TallySteps: 3, by kModeStep
@@ -69,8 +69,8 @@ constexpr ::bof3::image::Va kTaskOwner{0x93B940};    // unsigned char *: that sl
 // kCameraDistance: now Camera_Distance (symbols.toml). u16 Camera_Distance
 inline auto& kTint = SharedScratch;  // u8 x 3: SharedScratch, the tint's r g b BattleWin_DrawTileTint reads
 // kRedraw: now MapView_Redraw (symbols.toml). u8 MapView_Redraw
-// kBannerParty: now Rest3a_BannerParty (symbols.toml). .data: the banner string a party actor's flash shows (a pointer)
-// kBannerEnemy: now Rest3a_BannerEnemy (symbols.toml). .data: an enemy actor's
+// kBannerParty: now Battle_TextCritical (symbols.toml). .data: the banner string a party actor's flash shows (a pointer)
+// kBannerEnemy: now Battle_TextLuckyStrike (symbols.toml). .data: an enemy actor's
 constexpr ::bof3::image::Va kAbilityFlags{0x65C4DD}; // Ability_Records + 0x15: a byte per 24-byte record (bit 1 read here)
 constexpr ::bof3::image::Va kStatusIcons{0x64B048};  // .data, u8 x 16: the status icon's animation, 0xFF none
 constexpr unsigned kStatusIconCount = 16;

@@ -303,7 +303,7 @@ const mh::Callee kCallees[] = {
     // the sprite and palette calls
     {S14_OURS(Sprite_EnsureAnimation), 1, {kU8}, kG, 0, 0, {}, &NoteSprite},
     {S14_OURS(Sprite_LoadPalette), 2, {kAll, kAll}, kG, 0, 0, {}, &NoteSprite},
-    {S14_OURS(Battle_StatusTint), 1, {kU16}, kG, 0, 0, {}, &NoteSprite},
+    {S14_OURS(Battle_PoisonTint), 1, {kU16}, kG, 0, 0, {}, &NoteSprite},
     {S14_OURS(Sprite_SetClutStp), 0, {}, kG, 0, 0, {}, &NoteSprite},
     {S14_OURS(Gfx_ClearRect), 4, {kAll, kAll, kAll, kAll}, kG, 0, 0},
     // the files, the actors, the item names

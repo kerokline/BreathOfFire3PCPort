@@ -12,7 +12,7 @@
 //
 //   mp3     src/audio/mp3.cpp Decode: switches rsp to a block of ours, rcx/rdx
 //           arguments, 32 bytes of home space, one call
-//   tint    src/game/battle/battle_3.cpp Battle_StatusTint: `testb $0x80, %cl`, the
+//   tint    src/game/battle/battle_3.cpp Battle_PoisonTint: `testb $0x80, %cl`, the
 //           first argument read from rcx by a naked entry (ms_abi side only: the
 //           System V side would read whatever rcx held)
 //   frame   src/game/platform/magic_080.cpp Cfg_Load: `leaq 0x20(%rsp), %rcx` as
@@ -63,7 +63,7 @@ int SwitchAndCall(Fn fn, void* decoder, void* out, std::uintptr_t top) {
     return result;
 }
 
-// ---- tint: Battle_StatusTint's x86-64 half; the body is a function that reports it was reached
+// ---- tint: Battle_PoisonTint's x86-64 half; the body is a function that reports it was reached
 extern "C" int g_tint_seen;
 int g_tint_seen = -1;
 extern "C" MS unsigned long TintBodyMs(unsigned) { g_tint_seen = 1; return 1; }
@@ -103,7 +103,7 @@ int main() {
     // tint
     g_tint_seen = -1;
     reinterpret_cast<unsigned long(MS*)(unsigned)>(&TintEntryMs)(0x80);
-    Check("Battle_StatusTint, declared ms_abi: reads 0x80", g_tint_seen == 1, true);
+    Check("Battle_PoisonTint, declared ms_abi: reads 0x80", g_tint_seen == 1, true);
 
     // frame: the entry hands on its rsp + 0x20, which is (rsp before the call) - 8 - 0x68 + 0x20
     auto frame_of = [](void (*f)()) {

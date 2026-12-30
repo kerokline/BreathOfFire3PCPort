@@ -800,11 +800,11 @@ const Callee kEngineStandard[] = {
     {BH_OURS(Battle_PlayHitSound), 0, {}, Answer::kGarbage, 0, 0},
     {BH_OURS(Battle_ReturnQueuedItem), 1, {kU8}, Answer::kGarbage, 0, 0},   // battle_setup.cpp: the low byte
     {BH_OURS(Battle_ReturnTrue), 0, {}, Answer::kFlag, 0, 0},
-    {BH_OURS(Battle_RollPendingFlag), 0, {}, Answer::kFlag, 0, 0},
+    {BH_OURS(Battle_RollInstantKill), 0, {}, Answer::kFlag, 0, 0},
     {BH_OURS(Battle_SetActorBit), 1, {kU8}, Answer::kGarbage, 0, 0},
     {BH_OURS(Battle_SetDamagePopup), 2, {kU16, kU8}, Answer::kGarbage, 0, 0, {}, &PopupEffect},   // the actor's byte; the mark noted
     {BH_OURS(Battle_SetHitPopup), 0, {}, Answer::kGarbage, 0, 0},
-    {BH_OURS(Battle_StatusTint), 1, {kU8}, Answer::kGarbage, 0, 0},
+    {BH_OURS(Battle_PoisonTint), 1, {kU8}, Answer::kGarbage, 0, 0},
     {BH_OURS(Battle_WrapIndex), 3, {kAll, kAll, kAll}, Answer::kThrough, 0, 0},
     {BH_OURS(Effect_ApplyResult), 0, {}, Answer::kGarbage, 0, 0},
     {BH_OURS(EnemyAI_RowDone), 2, {kAll, kU8}, Answer::kFlag, 0, 0},

@@ -69,7 +69,7 @@ does not need a write-back of its own (see "What the round doc must change").
   code indexes by a member's own record: `pe_xref.py --range
   0x903A70:0x903F90`, writes grouped by function: `BattleObj_Fall`
   `0x4420A0` (a breaking accessory's slot, `src/game/battle/battle_obj.cpp:882-885`),
-  `Effect_ActorStepThenHpToOne` `0x44DFD0` and `Effect118_RaiseCharByte1E`
+  `Effect_ActorStepThenHpToOne` `0x44DFD0` and `Effect118_RaiseFatigueHealFull`
   `0x44E720` (the target's `+0x1E`, `src/game/effect/effect.cpp:1943`,
   `:2073`), and `BattleResult_AddExp`. The pointer-held writes
   (`Battle_WriteBackMember`, `BattleEnd_Finish`) were read in the source.

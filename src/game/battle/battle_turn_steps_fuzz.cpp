@@ -136,7 +136,7 @@ void Disturb() {
     case 15: B(BattlePhases_Initiative_addr) = (w & 1) ? 2 : v; break;
     case 16: m[0] = v; break;
     case 17: Sprite_Current = At(0x10000u + (h & 0xFFFF0u)); break;
-    default: B(BattlePhases_B7A_addr) = v; break;
+    default: B(Battle_ExtraRound_addr) = v; break;
     }
 }
 
@@ -470,7 +470,7 @@ void Seed(unsigned k) {
     const unsigned count = B(::bof3::Img(at::kMembers.v));
     switch (k) {
     case kCheckK: {
-        if (Often()) B(BattlePhases_B7A_addr) = 0;
+        if (Often()) B(Battle_ExtraRound_addr) = 0;
         if (Often()) B(BattleFlow_AnimGate_addr) = 0;
         if (Half()) B(BattlePhases_Initiative_addr) = 2;
         break;
@@ -564,7 +564,7 @@ void Cover(unsigned k, const State& in, const State& out) {
         return 0;
     };
     switch (k) {
-    case kCheckK: ++g_cover.extra[byte(out, BattlePhases_B7A_addr) & 3]; break;
+    case kCheckK: ++g_cover.extra[byte(out, Battle_ExtraRound_addr) & 3]; break;
     case kChainK:
         if (byte(out, BattleActions_Step_addr) != byte(in, BattleActions_Step_addr)) ++g_cover.chain_done;
         if (out.log_n == 0 && byte(out, BattleE4_Step2_addr) != byte(in, BattleE4_Step2_addr)) ++g_cover.chain_waits;

@@ -290,7 +290,7 @@ tested there).
 - **A1-e, the register entries** (branch `arm64/A1-e`, 8 commits). The 14
   sites of 1.3 row 4 and `field_6.cpp`'s divide helper. Eight arms are
   C++: the six `ecx` entries forward their argument to the body,
-  `Battle_StatusTint` and `ScriptFlags_Clear40` are the entry's one
+  `Battle_PoisonTint` and `ScriptFlags_Clear40` are the entry's one
   expression. Six are AAPCS64 asm from three macros in
   `src/game/register_entry_aarch64.h`: `SoundRest_g`'s three tail jumps
   through `x16`; `Scenario_CallA` / `CallB`, which keep `x0..x8` and

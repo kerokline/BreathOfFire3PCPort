@@ -66,7 +66,7 @@ constexpr std::uint32_t kScriptFlags = 0x9039A2;   // u16 Field_ScriptFlags
 // kWait: now Transition_Busy (symbols.toml). u16 Transition_Busy
 // kRedraw: now MapView_Redraw (symbols.toml). MapView_Redraw
 // kMusicByte: now Area_MusicTrack (symbols.toml). u8: set 0xFF / 0x3C / 0x42 after an area change
-// kByte904C9F: now ScenaSc6_Byte904C9F (symbols.toml). u8: 0 or 1 with the request 7
+// kByte904C9F: now BattleExtra_Request (symbols.toml). u8: 0 or 1 with the request 7
 // kCondFE: now Cond_ByteFE (symbols.toml). Cond_ByteFE
 constexpr std::uint32_t kEffects = 0x7E11E0;    // Effect_Objects: records of 0x80
 constexpr std::uint32_t kEffectStride = 0x80;

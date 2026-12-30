@@ -566,8 +566,8 @@ site	src/game/area_harness.cpp	622	narrow_call	object_ours	live	g_records	Key	{K
 site	src/game/area_harness.cpp	657	narrow_call	func_ours	live	StubFor(kept[t][i], group.shadow)	Key	move_script::SetLong(Mem(cell), static_cast<std::int32_t>(Key(StubFor(kept[t][i], group.shadow))));
 site	src/game/area_harness.h	110	low32	func_ours	live	callee	Low32	return reinterpret_cast<F>(const_cast<void*>(StandIn(Low32(callee))));
 site	src/game/battle/battle_2.cpp	34	low32	image_local	live	p	Low32	battle_flow::SetLong(battle_flow::At(address), static_cast<std::int32_t>(Low32(p)));
-site	src/game/battle/battle_3.cpp	2200	naked	-	live	Battle_StatusTint	-	extern " " __attribute__((naked)) std::uint32_t __cdecl Battle_StatusTint(unsigned) {
-site	src/game/battle/battle_3.cpp	2201	width_if	asm_pair	live	Battle_StatusTint	#if defined(__i386__)	#if defined(__i386__)
+site	src/game/battle/battle_3.cpp	2200	naked	-	live	Battle_PoisonTint	-	extern " " __attribute__((naked)) std::uint32_t __cdecl Battle_PoisonTint(unsigned) {
+site	src/game/battle/battle_3.cpp	2201	width_if	asm_pair	live	Battle_PoisonTint	#if defined(__i386__)	#if defined(__i386__)
 site	src/game/battle/battle_3.cpp	2202	asm	stack	live	testb $0x80, 4(%esp)	jne testb	asm("testb $0x80, 4(%esp)\n\t"
 site	src/game/battle/battle_3.cpp	2206	asm	stack	live	testb $0x80, %cl	jne testb	asm("testb $0x80, %cl\n\t"
 site	src/game/battle/battle_4.cpp	117	fmt_place	word	live	static_cast<unsigned>(handler)	%08X	bof3::Log("boss encounter: id %u (0x%02X) -> set-up 0x%08X", id, id, static_cast<unsigned>(handler));
@@ -9675,7 +9675,7 @@ site	symbols.toml	133087	long	ctype:unsigned long	live	unsigned long	-	ctype = "
 site	symbols.toml	133095	long	ctype:unsigned long	live	unsigned long	-	ctype = "unsigned long"
 site	symbols.toml	133102	long	ctype:unsigned long	live	unsigned long	-	ctype = "unsigned long"
 site	symbols.toml	133109	long	ctype:unsigned long	live	unsigned long	-	ctype = "unsigned long"
-site	symbols.toml	133115	ptr_member	image	live	BattleE1_BannerText	unsigned char *	0x669e08
+site	symbols.toml	133115	ptr_member	image	live	Battle_TextEscape	unsigned char *	0x669e08
 site	symbols.toml	133123	long	ctype:unsigned long	live	unsigned long	-	ctype = "unsigned long"
 site	symbols.toml	133130	long	ctype:unsigned long	live	unsigned long	-	ctype = "unsigned long"
 site	symbols.toml	133144	long	ctype:unsigned long	live	unsigned long	-	ctype = "unsigned long"

@@ -302,7 +302,7 @@ void StatSumHit(U addend) {
     const unsigned actor = L(::bof3::Img(rest_3b::at::kActor.v)) & 0xFF;
     const std::uint16_t stat =
         a <= 2 ? rv::As<records::CharRecord>(CharRecordRest3b(B(::bof3::Img(rest_3b::at::kRosterOf.v) + PartyRest3b(actor)[0x89])))->base.atk : rv::As<records::BattleEnemy>(EnemyRest3b(actor))->base_atk;
-    const std::uint16_t half = static_cast<std::uint16_t>(Rest3b_PowerAdd2 >> 1);
+    const std::uint16_t half = static_cast<std::uint16_t>(BattleDamage_AttackerAgi >> 1);
     BattleE4_HitEnemy = static_cast<unsigned char>(half + 0x1E > 0x64 ? 0x64 : half + 0x1E);
     const std::uint16_t add = W(addend);
     SetWord(At(::bof3::Img(rest_3b::at::kPower.v)), 0);
@@ -652,7 +652,7 @@ extern "C" void __cdecl EnemyAI_ChooseActions() {
             case 0x1F: holds = Battle_EnemiesLeft == Battle_EnemyCount; break;
             case 0x20: holds = Battle_EnemiesLeft != 1; break;
             case 0x26: holds = battle_damage::g.ai_rows_left(r, e) != 0; break;
-            case 0x27: holds = BattleDamage_AiByteB97 == 1; break;
+            case 0x27: holds = EnemyAI_Flag == 1; break;
             default: continue;
             }
             if (holds) {
@@ -780,7 +780,7 @@ extern "C" void __cdecl EnemyAI_ApplyAction(unsigned char* enemy, const unsigned
         if (row[2] & 1) ScaleCapped(enemy + 0x94, static_cast<U>(row[3]) * enemy_rec->zenny, 0xFFFF);
         break;
     case 7:
-        BattleDamage_AiByteB97 = row[2];
+        EnemyAI_Flag = row[2];
         break;
     default:
         break;
@@ -1054,7 +1054,7 @@ extern "C" void __cdecl EffectSlot02_HitInflict4(void) {
 }
 
 // original 0x44BFF0 (slot 3): half a hit, then 0x44FCA0(0x20).
-extern "C" void __cdecl EffectSlot03_HalfHitInflict20(void) { HalfHitInflict(0x20); }
+extern "C" void __cdecl EffectSlot03_HalfHitInflictConfusion(void) { HalfHitInflict(0x20); }
 
 // original 0x44C040 (slot 4; R3C's slots 50, 51, 52, 55, 56, 58, 60 and 0x44D680,
 // and slots 44, 45, 46, 49 below, jump here after setting the ability): not in
@@ -1070,7 +1070,7 @@ extern "C" void __cdecl EffectSlot04_AbilityPower(void) {
 }
 
 // original 0x44C080 (slot 5): Battle_ClearStatus(target, 0x80), the miss tail.
-extern "C" void __cdecl EffectSlot05_Clear80(void) { ClearThenMiss(0x80); }
+extern "C" void __cdecl EffectSlot05_ClearPoison(void) { ClearThenMiss(0x80); }
 
 // original 0x44C0A0 (slot 6): when the actor's party record (by the actor
 // byte, whichever side) has character +0x89 0x0A: 0x44FB30, then the HP
@@ -1141,10 +1141,10 @@ extern "C" void __cdecl EffectSlot12_Heal5Clear68(void) {
 }
 
 // original 0x44C220 (slot 13): as slot 5 (the same bytes).
-extern "C" void __cdecl EffectSlot13_Clear80(void) { ClearThenMiss(0x80); }
+extern "C" void __cdecl EffectSlot13_ClearPoison(void) { ClearThenMiss(0x80); }
 
 // original 0x44C240 (slot 14): Battle_ClearStatus(target, 8), the miss tail.
-extern "C" void __cdecl EffectSlot14_Clear8(void) { ClearThenMiss(8); }
+extern "C" void __cdecl EffectSlot14_ClearBlind(void) { ClearThenMiss(8); }
 
 // original 0x44C260 (slot 15): ... 0x100.
 extern "C" void __cdecl EffectSlot15_Clear100(void) { ClearThenMiss(0x100); }
@@ -1170,7 +1170,7 @@ extern "C" void __cdecl EffectSlot17_RaiseDown(void) {
 }
 
 // original 0x44C330 (slot 18): half a hit, then 0x44FCA0(0x80).
-extern "C" void __cdecl EffectSlot18_HalfHitInflict80(void) { HalfHitInflict(0x80); }
+extern "C" void __cdecl EffectSlot18_HalfHitInflictPoison(void) { HalfHitInflict(0x80); }
 
 // original 0x44C380 (slot 19): 0x44FBB0(0).
 extern "C" void __cdecl EffectSlot19_StatMod0(void) { StatMod(0); }
@@ -1222,10 +1222,10 @@ extern "C" void __cdecl EffectSlot24_StatMod1(void) { StatMod(1); }
 extern "C" void __cdecl EffectSlot25_StatMod2(void) { StatMod(2); }
 
 // original 0x44C7E0 (slot 26): 0x44FC60(0x40).
-extern "C" void __cdecl EffectSlot26_Inflict40(void) { InflictMiss(0x40); }
+extern "C" void __cdecl EffectSlot26_InflictSleep(void) { InflictMiss(0x40); }
 
 // original 0x44C7F0 (slot 27): 0x44FC60(0x20).
-extern "C" void __cdecl EffectSlot27_Inflict20(void) { InflictMiss(0x20); }
+extern "C" void __cdecl EffectSlot27_InflictConfusion(void) { InflictMiss(0x20); }
 
 // original 0x44C800 (slot 28): a member target only. Its status word +0x90
 // read; then Rand & 3 not 0 and the word's 0x4000: (the target read again)
@@ -1270,7 +1270,7 @@ extern "C" void __cdecl EffectSlot29_RaiseFull(void) {
 }
 
 // original 0x44C940 (slot 30): half a hit, then 0x44FCA0(8).
-extern "C" void __cdecl EffectSlot30_HalfHitInflict8(void) { HalfHitInflict(8); }
+extern "C" void __cdecl EffectSlot30_HalfHitInflictBlind(void) { HalfHitInflict(8); }
 
 // original 0x44C990 (Effect_Handlers slot 31): the HP delta half an attack -
 // Battle_CalcDamage(actor, target, 0xFFFF), actor the byte kActing, target
@@ -1341,7 +1341,7 @@ extern "C" void __cdecl EffectSlot34_HitIgnore8(void) {
 }
 
 // original 0x44CB90 (slot 35): StatSumHit with the addend 0x939FE6.
-extern "C" void __cdecl EffectSlot35_StatSumHit(void) { StatSumHit(::bof3::Img(Rest3b_PowerAdd_addr)); }
+extern "C" void __cdecl EffectSlot35_StatSumHit(void) { StatSumHit(::bof3::Img(BattleDamage_AttackerDef_addr)); }
 
 // original 0x44CC60 (slot 36): Effect_AbilityDamage(actor, target, 0x14, 0).
 extern "C" void __cdecl EffectSlot36_AbilityPower20(void) { AbilityHit(0x14); }
@@ -1376,13 +1376,13 @@ extern "C" void __cdecl EffectSlot39_ElementHit(void) {
 
 // original 0x44CD40 (slot 40): the power word = the actor's +0xAA (a member)
 // or +0xBA (an enemy); Battle_CalcDamage(actor, target, 0xFFFF).
-extern "C" void __cdecl EffectSlot40_StatAAHit(void) {
+extern "C" void __cdecl EffectSlot40_IntHit(void) {
     SetWord(At(::bof3::Img(rest_3b::at::kPower.v)), ActorWord(L(::bof3::Img(rest_3b::at::kActor.v)) & 0xFF, 0xAA, 0xBA));
     Hit(0xFFFF);
 }
 
 // original 0x44CDB0 (slot 41): StatSumHit with the addend 0x939FE8.
-extern "C" void __cdecl EffectSlot41_StatSumHit2(void) { StatSumHit(::bof3::Img(Rest3b_PowerAdd2_addr)); }
+extern "C" void __cdecl EffectSlot41_StatSumHit2(void) { StatSumHit(::bof3::Img(BattleDamage_AttackerAgi_addr)); }
 
 // original 0x44CE80 (slot 42): the power word = the actor's +0xA4 / +0xB4
 // doubled (16 bits); Battle_CalcDamage(actor, target, 0x20).
@@ -1392,7 +1392,7 @@ extern "C" void __cdecl EffectSlot42_DoubleHit20(void) {
 }
 
 // original 0x44CEF0 (slot 43): 0x44FC60(0x10).
-extern "C" void __cdecl EffectSlot43_Inflict10(void) { InflictMiss(0x10); }
+extern "C" void __cdecl EffectSlot43_InflictSilence(void) { InflictMiss(0x10); }
 
 // original 0x44CF00 (slot 44): as ability 0x66, slot 4.
 extern "C" void __cdecl EffectSlot44_AsAbility66(void) { AsAbility(0x66); }
@@ -1457,7 +1457,7 @@ extern "C" unsigned __cdecl Effect_AsAbility64(void) { return AsAbilityRest3c(0x
 
 // original 0x44D0E0 (slot 57): kind 4, ability 0x57, then 0x44FC60(0x10) -
 // status 0x10 on the target unless it resists; al.
-extern "C" unsigned __cdecl Effect_AsAbility57Inflict10(void) {
+extern "C" unsigned __cdecl Effect_AsAbility57InflictSilence(void) {
     B(::bof3::Img(rest_3c::at::kActingKind.v)) = 4;
     SetW(::bof3::Img(rest_3c::at::kAbility.v), 0x57);
     return BH_AT(A1, rest_3c::at::kMissInflict.v)(0x10);
@@ -1529,7 +1529,7 @@ extern "C" unsigned __cdecl Effect_InflictStatus4(void) { return BH_AT(A1, rest_
 // through the result cell: below that HP (signed against the word), the
 // status's bit 6 clear and the delta not 0 - 0x44FCA0(0x40), status 0x40 on
 // a target the hit leaves standing.
-extern "C" void __cdecl Effect_DamageInflict40(void) {
+extern "C" void __cdecl Effect_DamageInflictSleep(void) {
     const U target = L(::bof3::Img(rest_3c::at::kTarget.v));
     const unsigned t = target & 0xFF;
     std::uint16_t hp, status;
@@ -1546,12 +1546,12 @@ extern "C" void __cdecl Effect_DamageInflict40(void) {
     if (S16Rest3c(delta) < static_cast<S32Rest3c>(hp) && (status & 0x40) == 0 && delta != 0) BH_AT(A1, rest_3c::at::kInflictUnlessResisted.v)(0x40);
 }
 
-extern "C" unsigned __cdecl Effect_InflictStatus8(void) { return BH_AT(A1, rest_3c::at::kMissInflict.v)(8); }
+extern "C" unsigned __cdecl Effect_InflictBlind(void) { return BH_AT(A1, rest_3c::at::kMissInflict.v)(8); }
 
-extern "C" unsigned __cdecl Effect_InflictStatus80(void) { return BH_AT(A1, rest_3c::at::kMissInflict.v)(0x80); }
+extern "C" unsigned __cdecl Effect_InflictPoison(void) { return BH_AT(A1, rest_3c::at::kMissInflict.v)(0x80); }
 
 // original 0x44D350 (slot 71): 0x44FB30, then 0x44FCA0(0x20); al.
-extern "C" unsigned __cdecl Effect_InflictStatus20(void) {
+extern "C" unsigned __cdecl Effect_InflictConfusion(void) {
     MissTailRest3c();
     return BH_AT(A1, rest_3c::at::kInflictUnlessResisted.v)(0x20);
 }
@@ -1584,7 +1584,7 @@ extern "C" unsigned __cdecl Effect_FlagActorPair(void) {
     const unsigned other = B(::bof3::Img(rest_3c::at::kOtherActor.v));
     B(::bof3::Img(rest_3c::at::kFlags2.v)) = static_cast<unsigned char>(B(::bof3::Img(rest_3c::at::kFlags2.v)) | 0x40);
     BattleFlow_ActorAt = static_cast<unsigned char>(actor);
-    BattlePhases_B8B = static_cast<unsigned char>(other);
+    Battle_ForcedTarget = static_cast<unsigned char>(other);
     return MissTailRest3c();
 }
 
@@ -1601,7 +1601,7 @@ extern "C" void __cdecl Effect_TargetRecalcParty(void) {
 
 // original 0x44D580 (slot 76): 0x44F1D0(target, 0x40); the result's flags
 // |= 2, the HP delta -20, the AP delta -4.
-extern "C" void __cdecl Effect_Inflict40Heal20Ap4(void) {
+extern "C" void __cdecl Effect_InflictSleepHeal20Ap4(void) {
     BH_AT(A2, rest_3c::at::kInflictStatus.v)(B(::bof3::Img(rest_3c::at::kTarget.v)), 0x40);
     ResultRest3c()[8] = static_cast<unsigned char>(ResultRest3c()[8] | 2);
     rv::Store<std::uint32_t>(rv::As<records::ActionRecord>(ResultRest3c())->hp_change, 0xFFEC);
@@ -1660,10 +1660,10 @@ extern "C" void __cdecl Effect_Heal5(void) { rv::Store<std::uint32_t>(rv::As<rec
 // (+0xAB, +0xAF) clear - the marker set; then each held to 7. There is no
 // member branch: a member target (index 253..255) would write past the image
 // (ours aborts, section 7).
-extern "C" void __cdecl Effect_EnemyRaiseAAAE(void) {
+extern "C" void __cdecl Effect_EnemyRaiseDropRows(void) {
     MissTailRest3c();
     const unsigned index = static_cast<unsigned char>(B(::bof3::Img(rest_3c::at::kTarget.v)) - 3);
-    unsigned char* const e = EnemyWrite(index, "Effect_EnemyRaiseAAAE (0x44D6D0)");
+    unsigned char* const e = EnemyWrite(index, "Effect_EnemyRaiseDropRows (0x44D6D0)");
     if (e[0xAA] != 0 && (e[0xAB] & 1) == 0) {
         e[0xAB] = static_cast<unsigned char>(e[0xAB] | 1);
         e[0xAA] = static_cast<unsigned char>(e[0xAA] + 2);
@@ -1702,7 +1702,7 @@ extern "C" void __cdecl Effect_HalveTargetHp(void) {
 // (whatever side: an enemy's index reads past the three members) with bit 0
 // or 1: the result's flags = 1. Else a member's +0x143 = 0, and 0x44FCA0(0x800)
 // answering not 0: flags = 1; else jmp 0x44FB30.
-extern "C" void __cdecl Effect_Inflict800Unguarded(void) {
+extern "C" void __cdecl Effect_InflictEggUnguarded(void) {
     const unsigned t = B(::bof3::Img(rest_3c::at::kTarget.v));
     if (PartyRest3c(t)[0x134] & 3) {
         ResultRest3c()[8] = 1;
@@ -1796,9 +1796,9 @@ extern "C" void __cdecl Effect_SureHitHalfDamage(void) {
 // original 0x44DB40 (slot 95): 0x44FB30; the enemy (target - 3)'s words +0x94
 // and +0x96 doubled, each held to 0xFFFF. No member branch: a member target
 // writes below the enemies (ours aborts, section 7).
-extern "C" void __cdecl Effect_EnemyDouble94And96(void) {
+extern "C" void __cdecl Effect_EnemyDoubleZennyExp(void) {
     MissTailRest3c();
-    unsigned char* const e = EnemyWrite(static_cast<U>(B(::bof3::Img(rest_3c::at::kTarget.v))) - 3, "Effect_EnemyDouble94And96 (0x44DB40)");
+    unsigned char* const e = EnemyWrite(static_cast<U>(B(::bof3::Img(rest_3c::at::kTarget.v))) - 3, "Effect_EnemyDoubleZennyExp (0x44DB40)");
     const unsigned a = rv::As<records::BattleEnemy>(e)->zenny;
     const unsigned b = rv::As<records::BattleEnemy>(e)->exp;
     const unsigned a2 = a * 2 > 0xFFFF ? 0xFFFF : a * 2;
@@ -1941,7 +1941,7 @@ extern "C" void __cdecl Effect_AbilityDamageLessDef(void) {
 
 // original 0x44DF80 (slot 105): the HP delta Battle_CalcDamage(actor, target,
 // 0xFFFF) / 2 (signed, truncated); not 0: 0x44FCA0(0x20).
-extern "C" void __cdecl Effect_HalfDamageInflict20(void) {
+extern "C" void __cdecl Effect_HalfDamageInflictConfusion(void) {
     const unsigned target = B(::bof3::Img(rest_3c::at::kTarget.v));
     const unsigned actor = B(::bof3::Img(rest_3c::at::kActor.v));
     const short damage = BH_CALL(Battle_CalcDamage)(actor, target, 0xFFFF);
@@ -2087,7 +2087,7 @@ extern "C" void __cdecl Effect117_PartyFlag400Others(void) {
 // +0xC0..+0xDF back to +0xA0..+0xBF; BattleForm_ApplyStats;
 // Battle_RecalcStats(m) for each member (the size read again after each
 // call); the HP delta minus the target's (read again) max HP +0xA0.
-extern "C" void __cdecl Effect118_RaiseCharByte1E(void) {
+extern "C" void __cdecl Effect118_RaiseFatigueHealFull(void) {
     const unsigned t = Target();
     if (!IsMember(t)) return;
     {
@@ -2099,7 +2099,7 @@ extern "C" void __cdecl Effect118_RaiseCharByte1E(void) {
         }
         BH_CALL(Char_RecalcStats)(At(::bof3::Img(CharacterRecords_addr) + p[0x148] * rest_3d::at::kCharacterStride));
     }
-    unsigned n = PartySizeForWrite("Effect118_RaiseCharByte1E");
+    unsigned n = PartySizeForWrite("Effect118_RaiseFatigueHealFull");
     for (unsigned m = 0; m < n; ++m) {
         unsigned char* const p = PartyRest3d(m);
         const unsigned char* const c = At(::bof3::Img(CharacterRecords_addr) + p[0x148] * rest_3d::at::kCharacterStride);
@@ -2107,7 +2107,7 @@ extern "C" void __cdecl Effect118_RaiseCharByte1E(void) {
         for (unsigned i = 0; i < 0x20; ++i) p[0xC0 + i] = c[0x20 + i];
     }
     BH_CALL(Formation_ApplyStatMods)();
-    n = PartySizeForWrite("Effect118_RaiseCharByte1E");
+    n = PartySizeForWrite("Effect118_RaiseFatigueHealFull");
     for (unsigned m = 0; m < n; ++m) {
         unsigned char* const p = PartyRest3d(m);
         for (unsigned i = 0; i < 0x20; ++i) p[0xA0 + i] = p[0xC0 + i];
@@ -2125,7 +2125,7 @@ extern "C" void __cdecl Effect118_RaiseCharByte1E(void) {
 
 // original 0x44E8B0 (slot 119): Effect_NoHitReaction; the actor's +0x134 (an
 // enemy's +0x114) bit 12; Battle_RecalcStats(the target).
-extern "C" void __cdecl Effect119_ActorFlag1000(void) {
+extern "C" void __cdecl Effect119_ActorDefIntoAtk(void) {
     BH_CALL(Effect_NoHitReaction)();
     const unsigned t = Target();
     OrLongRest3d(Flags2(ActorRest3d()), 0x1000);
@@ -2184,7 +2184,7 @@ extern "C" void __cdecl Effect124_HalfHpLessDefence(void) { HpLessDefence(2); }
 // original 0x44EB10 (slot 125): Effect_NoHitReaction; the target not resisting
 // Battle_StatusResistedMask(actor, target, 0x80): Battle_InflictStatus(the
 // target, 8).
-extern "C" void __cdecl Effect125_Inflict8Roll80(void) {
+extern "C" void __cdecl Effect125_InflictBlindRollPoison(void) {
     BH_CALL(Effect_NoHitReaction)();
     if (BH_CALL(Battle_StatusResistedMask)(ActorRest3d(), Target(), 0x80)) return;
     BH_CALL(Battle_InflictStatus)(Target(), 8);
@@ -2338,7 +2338,7 @@ extern "C" int __cdecl Effect_HealAmount(unsigned caster, unsigned target) {
 //   0x800 (the status's word): cur without it - Battle_ClearStatus(target,
 //         0x7E), 0x904B99 bit 3, the item, the turn order.
 // Then Sprite_ReleaseTint(the record), the status word |= 0x904B98 (both read
-// after the call), and Battle_StatusTint(the word read again, with the upper
+// after the call), and Battle_PoisonTint(the word read again, with the upper
 // half of the record's offset above it, as the original's register holds it).
 // `target` is handed on whole, as the original pushes it.
 extern "C" void __cdecl Battle_InflictStatus(unsigned target, unsigned status) {
@@ -2400,7 +2400,7 @@ extern "C" void __cdecl Battle_InflictStatus(unsigned target, unsigned status) {
     }
     BH_CALL(Sprite_ReleaseTint)(At(record));
     SetWord(At(word_at), W(word_at) | W(::bof3::Img(rest_3d::at::kNewStatus.v)));
-    BH_CALL(Battle_StatusTint)((offset & 0xFFFF0000u) | W(word_at));
+    BH_CALL(Battle_PoisonTint)((offset & 0xFFFF0000u) | W(word_at));
 }
 
 // original 0x44F460: al 0 when `actor` is a party member (its byte at most 2)
@@ -2491,9 +2491,9 @@ void Effect_Inject() {
     BOF3_INJECT(EffectSlot00_Miss);
     BOF3_INJECT(EffectSlot01_VariedHit);
     BOF3_INJECT(EffectSlot02_HitInflict4);
-    BOF3_INJECT(EffectSlot03_HalfHitInflict20);
+    BOF3_INJECT(EffectSlot03_HalfHitInflictConfusion);
     BOF3_INJECT(EffectSlot04_AbilityPower);
-    BOF3_INJECT(EffectSlot05_Clear80);
+    BOF3_INJECT(EffectSlot05_ClearPoison);
     BOF3_INJECT(EffectSlot06_HpThirdHit);
     BOF3_INJECT(EffectSlot07_Heal);
     BOF3_INJECT(Effect_Heal20);
@@ -2501,12 +2501,12 @@ void Effect_Inject() {
     BOF3_INJECT(EffectSlot10_Heal100);
     BOF3_INJECT(EffectSlot11_HealFull);
     BOF3_INJECT(EffectSlot12_Heal5Clear68);
-    BOF3_INJECT(EffectSlot13_Clear80);
-    BOF3_INJECT(EffectSlot14_Clear8);
+    BOF3_INJECT(EffectSlot13_ClearPoison);
+    BOF3_INJECT(EffectSlot14_ClearBlind);
     BOF3_INJECT(EffectSlot15_Clear100);
     BOF3_INJECT(EffectSlot16_ClearBFC);
     BOF3_INJECT(EffectSlot17_RaiseDown);
-    BOF3_INJECT(EffectSlot18_HalfHitInflict80);
+    BOF3_INJECT(EffectSlot18_HalfHitInflictPoison);
     BOF3_INJECT(EffectSlot19_StatMod0);
     BOF3_INJECT(EffectSlot20_ApHeal20);
     BOF3_INJECT(EffectSlot21_ApHeal100);
@@ -2514,11 +2514,11 @@ void Effect_Inject() {
     BOF3_INJECT(Effect_DrainAp);
     BOF3_INJECT(EffectSlot24_StatMod1);
     BOF3_INJECT(EffectSlot25_StatMod2);
-    BOF3_INJECT(EffectSlot26_Inflict40);
-    BOF3_INJECT(EffectSlot27_Inflict20);
+    BOF3_INJECT(EffectSlot26_InflictSleep);
+    BOF3_INJECT(EffectSlot27_InflictConfusion);
     BOF3_INJECT(EffectSlot28_RaiseQuarter);
     BOF3_INJECT(EffectSlot29_RaiseFull);
-    BOF3_INJECT(EffectSlot30_HalfHitInflict8);
+    BOF3_INJECT(EffectSlot30_HalfHitInflictBlind);
     BOF3_INJECT(Effect_HalfAttack);
     BOF3_INJECT(EffectSlot32_HalfHitPlus1);
     BOF3_INJECT(EffectSlot33_HitDropTurn);
@@ -2528,10 +2528,10 @@ void Effect_Inject() {
     BOF3_INJECT(EffectSlot37_StatMod3);
     BOF3_INJECT(Effect_CriticalQuarterChance);
     BOF3_INJECT(EffectSlot39_ElementHit);
-    BOF3_INJECT(EffectSlot40_StatAAHit);
+    BOF3_INJECT(EffectSlot40_IntHit);
     BOF3_INJECT(EffectSlot41_StatSumHit2);
     BOF3_INJECT(EffectSlot42_DoubleHit20);
-    BOF3_INJECT(EffectSlot43_Inflict10);
+    BOF3_INJECT(EffectSlot43_InflictSilence);
     BOF3_INJECT(EffectSlot44_AsAbility66);
     BOF3_INJECT(EffectSlot45_AsAbility65);
     BOF3_INJECT(EffectSlot46_AsAbility62);
@@ -2545,7 +2545,7 @@ void Effect_Inject() {
     BOF3_INJECT(Effect_AsAbility5ARaiseStat1);
     BOF3_INJECT(Effect_AsAbility5C);
     BOF3_INJECT(Effect_AsAbility64);
-    BOF3_INJECT(Effect_AsAbility57Inflict10);
+    BOF3_INJECT(Effect_AsAbility57InflictSilence);
     BOF3_INJECT(Effect_AsAbility61);
     BOF3_INJECT(Effect_AsAbility46);
     BOF3_INJECT(Effect_AsAbility67);
@@ -2556,15 +2556,15 @@ void Effect_Inject() {
     BOF3_INJECT(Effect_ActorHpDamage1);
     BOF3_INJECT(Effect_ActorHpDamage2);
     BOF3_INJECT(Effect_InflictStatus4);
-    BOF3_INJECT(Effect_DamageInflict40);
-    BOF3_INJECT(Effect_InflictStatus8);
-    BOF3_INJECT(Effect_InflictStatus80);
-    BOF3_INJECT(Effect_InflictStatus20);
+    BOF3_INJECT(Effect_DamageInflictSleep);
+    BOF3_INJECT(Effect_InflictBlind);
+    BOF3_INJECT(Effect_InflictPoison);
+    BOF3_INJECT(Effect_InflictConfusion);
     BOF3_INJECT(Effect_Heal5Ap1);
     BOF3_INJECT(Effect_Attack80);
     BOF3_INJECT(Effect_FlagActorPair);
     BOF3_INJECT(Effect_TargetRecalcParty);
-    BOF3_INJECT(Effect_Inflict40Heal20Ap4);
+    BOF3_INJECT(Effect_InflictSleepHeal20Ap4);
     BOF3_INJECT(Effect_Heal1);
     BOF3_INJECT(Effect_Heal80);
     BOF3_INJECT(Effect_Heal240);
@@ -2574,15 +2574,15 @@ void Effect_Inject() {
     BOF3_INJECT(Effect_AsAbility63);
     BOF3_INJECT(Effect_CureBFCHealMax);
     BOF3_INJECT(Effect_Heal5);
-    BOF3_INJECT(Effect_EnemyRaiseAAAE);
+    BOF3_INJECT(Effect_EnemyRaiseDropRows);
     BOF3_INJECT(Effect_AttackNoKill);
     BOF3_INJECT(Effect_HalveTargetHp);
-    BOF3_INJECT(Effect_Inflict800Unguarded);
+    BOF3_INJECT(Effect_InflictEggUnguarded);
     BOF3_INJECT(Effect_DamageAllHp);
     BOF3_INJECT(Effect_RandomPowerAttack);
     BOF3_INJECT(Effect_TargetFlag2000);
     BOF3_INJECT(Effect_SureHitHalfDamage);
-    BOF3_INJECT(Effect_EnemyDouble94And96);
+    BOF3_INJECT(Effect_EnemyDoubleZennyExp);
     BOF3_INJECT(Effect_DropFromTurnOrder);
     BOF3_INJECT(Effect_FlushTurnOrder);
     BOF3_INJECT(Effect_RaiseStat4By10);
@@ -2593,7 +2593,7 @@ void Effect_Inject() {
     BOF3_INJECT(Effect_RestoreAp10);
     BOF3_INJECT(Effect_MultiHit);
     BOF3_INJECT(Effect_AbilityDamageLessDef);
-    BOF3_INJECT(Effect_HalfDamageInflict20);
+    BOF3_INJECT(Effect_HalfDamageInflictConfusion);
     BOF3_INJECT(Effect_ActorStepThenHpToOne);
     BOF3_INJECT(Effect_ActorFlag8000);
     BOF3_INJECT(Effect_ActorFlag40Count);
@@ -2606,14 +2606,14 @@ void Effect_Inject() {
     BOF3_INJECT(Effect115_HpToZero);
     BOF3_INJECT(Effect116_HpLessDefence);
     BOF3_INJECT(Effect117_PartyFlag400Others);
-    BOF3_INJECT(Effect118_RaiseCharByte1E);
-    BOF3_INJECT(Effect119_ActorFlag1000);
+    BOF3_INJECT(Effect118_RaiseFatigueHealFull);
+    BOF3_INJECT(Effect119_ActorDefIntoAtk);
     BOF3_INJECT(Effect120_TargetFlag800);
     BOF3_INJECT(Effect121_ActorFlag4000);
     BOF3_INJECT(Effect122_InflictThree);
     BOF3_INJECT(Effect123_Ability6A);
     BOF3_INJECT(Effect124_HalfHpLessDefence);
-    BOF3_INJECT(Effect125_Inflict8Roll80);
+    BOF3_INJECT(Effect125_InflictBlindRollPoison);
     BOF3_INJECT(Effect126_Ability4EDrainAp);
     BOF3_INJECT(Effect127_AttackDoubledFamily4);
     BOF3_INJECT(Effect128_HalfAttackInflict4);

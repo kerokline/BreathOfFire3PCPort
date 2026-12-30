@@ -53,8 +53,8 @@ constexpr ::bof3::image::Va kAbility{0x904B80};          // u16: the acting abil
 // kMenuActor: now BattleE4_MenuActor (symbols.toml). unsigned char *: the acting member's Party_Members record
 constexpr ::bof3::image::Va kCommand{0x939FA0};          // unsigned char *: the member's command record (+0 target, +2 word)
 constexpr ::bof3::image::Va kPower{0x939FE4};            // u16: the power word Battle_CalcDamage reads (several slots set it)
-// kPowerAdd: now Rest3b_PowerAdd (symbols.toml). u16: slot 35's addend
-// kPowerAdd2: now Rest3b_PowerAdd2 (symbols.toml). u16 (read as a dword): slot 41's addend; both slots' hit-rate source
+// kPowerAdd: now BattleDamage_AttackerDef (symbols.toml). u16: slot 35's addend
+// kPowerAdd2: now BattleDamage_AttackerAgi (symbols.toml). u16 (read as a dword): slot 41's addend; both slots' hit-rate source
 // kHitRate: now BattleE4_HitEnemy (symbols.toml). u8: 100, or (0x939FE8 / 2 + 30) below it (slots 34, 35, 41)
 
 // --- the keys (symbols.toml Input_Pressed, Field_ConfirmButtons, Field_CancelButtons) ---

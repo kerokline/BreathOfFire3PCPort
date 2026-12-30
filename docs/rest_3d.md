@@ -68,14 +68,14 @@ unbounded. A member's flag words are `+0x130` / `+0x134`, an enemy's
 | 115 | `0x44E5D0` | `Effect115_HpToZero` | `Battle_HolyResisted` answering 0: the HP delta the target's whole HP |
 | 116 | `0x44E640` | `Effect116_HpLessDefence` | `Effect_HpBasedDamage(1)` less the target's DEF (`+0xA6` / `+0xB6`), at least 0; the side by the target read before the call, the record by the one after |
 | 117 | `0x44E6C0` | `Effect117_PartyFlag400Others` | `Effect_NoHitReaction`; a member target: every member below the party size `0x904AB0` gets `+0x134` bit 10, then the target loses it |
-| 118 | `0x44E720` | `Effect118_RaiseCharByte1E` | a member target: its character record's (`CharacterRecords + 0xA4 * +0x148`) byte `+0x1E` below 9 raised with the member's `+0x9E`; `Char_RecalcStats`; every member's equipment bytes `+0x92..+0x97` and block `+0xC0..+0xDF` from its character record; `Formation_ApplyStatMods`; `+0xC0..` back to `+0xA0..`; `BattleForm_ApplyStats`; `Battle_RecalcStats` per member; the HP delta minus the target's max HP `+0xA0` |
-| 119 | `0x44E8B0` | `Effect119_ActorFlag1000` | `Effect_NoHitReaction`; the actor's `+0x134` / `+0x114` bit 12; `Battle_RecalcStats(target)` |
+| 118 | `0x44E720` | `Effect118_RaiseFatigueHealFull` | a member target: its character record's (`CharacterRecords + 0xA4 * +0x148`) byte `+0x1E` below 9 raised with the member's `+0x9E`; `Char_RecalcStats`; every member's equipment bytes `+0x92..+0x97` and block `+0xC0..+0xDF` from its character record; `Formation_ApplyStatMods`; `+0xC0..` back to `+0xA0..`; `BattleForm_ApplyStats`; `Battle_RecalcStats` per member; the HP delta minus the target's max HP `+0xA0` |
+| 119 | `0x44E8B0` | `Effect119_ActorDefIntoAtk` | `Effect_NoHitReaction`; the actor's `+0x134` / `+0x114` bit 12; `Battle_RecalcStats(target)` |
 | 120 | `0x44E920` | `Effect120_TargetFlag800` | `Battle_StatusResisted`: the mark 1 and `Battle_SetDamagePopup(0, target)`; else the target's `+0x134` / `+0x114` bit 11 and `Battle_RecalcStats`; a tail jump to `Effect_NoHitReaction` either way |
 | 121 | `0x44E9C0` | `Effect121_ActorFlag4000` | `Effect_NoHitReaction`; the actor's `+0x134` / `+0x114` bit 14 and its byte `+0x142` / `+0x122` zeroed; `Battle_RecalcStats(target)` |
 | 122 | `0x44EA40` | `Effect122_InflictThree` | `Effect_NoHitReaction`; `Effect_RollInflict` with 0x20, 0x80 and 8 (three rolls) |
 | 123 | `0x44EA70` | `Effect123_Ability6A` | the acting kind `0x904B35` 4 and the ability `0x904B80` 0x6A, a tail jump to R3C's `0x44D8B0` |
 | 124 | `0x44EA90` | `Effect124_HalfHpLessDefence` | as slot 116 with `Effect_HpBasedDamage(2)` |
-| 125 | `0x44EB10` | `Effect125_Inflict8Roll80` | `Effect_NoHitReaction`; `Battle_StatusResistedMask(actor, target, 0x80)` answering 0: `Battle_InflictStatus(target, 8)` |
+| 125 | `0x44EB10` | `Effect125_InflictBlindRollPoison` | `Effect_NoHitReaction`; `Battle_StatusResistedMask(actor, target, 0x80)` answering 0: `Battle_InflictStatus(target, 8)` |
 | 126 | `0x44EB50` | `Effect126_Ability4EDrainAp` | the acting kind 4 and the ability 0x4E, a tail jump to `Effect_DrainAp` (BE5's) |
 | 127 | `0x44EB70` | `Effect127_AttackDoubledFamily4` | the HP delta `Battle_CalcDamage(actor, target, 0xFFFF)`; an enemy target (the read before the call) whose object's `+0x8D` (the target read again) is 4 doubled |
 | 128 | `0x44EBE0` | `Effect128_HalfAttackInflict4` | the HP delta `Battle_CalcDamage(actor, target, 0xFFFF) / 2` (signed, toward 0); not 0 and `Battle_StatusResisted` answering 0: `Effect_RollInflict(4)` (a second roll) |
@@ -93,7 +93,7 @@ unbounded. A member's flag words are `+0x130` / `+0x134`, an enemy's
 | `0x44F770` | `Battle_StatusResistRate(actor, mask)` | eax: the s16 of `Battle_StatusResistRates` (`0x64E96C`) by the class byte `+0xB5` / `+0xB6` / `+0xB7` (enemy `+0xC5..`) of the last of mask bits 0x40 / 0x80 / 0x100 set; 0xFFFF when none of 0x1C0 is |
 | `0x44FA10` | `Battle_HolyResistRate(actor, mask)` | eax: with the mask byte's 0x20, the s16 of `Battle_HolyResistRates` (`0x64E98C`) by the class byte `+0xB4` / `+0xC4`; else 0 |
 | `0x44F030` | `Battle_PsiStatusDeathAffinity(target, mask)` | eax: as `Battle_StatusResistRate` on `Battle_PsiAffinityRates` (`0x64E97C`), 0 when no bit is set. `Effect_AbilityDamage`'s affinity when its psi byte is set |
-| `0x44F1D0` | `Battle_InflictStatus(target, status)` | the status word read once (the original keeps it in its argument slot); for each bit of the status's byte, and 0x800, new to that word (and none of its blocking bits, never with 0x800): the bit into `0x904B98` (`0x904B99` bit 3 for 0x800), with `Battle_ClearStatus`, `Battle_ReturnQueuedItem`, `Battle_RemoveFromTurnOrder` for 0x40, 4 and 0x800; bit 0x40 needs `Battle_LacksAccessory(target, 6)`, 0x20 `(target, 8)` (and zeroes the actor's `0x93A009 + 0x84 n`, `+0x125`, `+0x130` bit 1, `+0x134` bit 2), 8 `(target, 9)` and `Battle_LacksArmour(target, 0x2B)`. Then `Sprite_ReleaseTint`, the word ORed with `0x904B98` (both read after the call), `Battle_StatusTint` |
+| `0x44F1D0` | `Battle_InflictStatus(target, status)` | the status word read once (the original keeps it in its argument slot); for each bit of the status's byte, and 0x800, new to that word (and none of its blocking bits, never with 0x800): the bit into `0x904B98` (`0x904B99` bit 3 for 0x800), with `Battle_ClearStatus`, `Battle_ReturnQueuedItem`, `Battle_RemoveFromTurnOrder` for 0x40, 4 and 0x800; bit 0x40 needs `Battle_LacksAccessory(target, 6)`, 0x20 `(target, 8)` (and zeroes the actor's `0x93A009 + 0x84 n`, `+0x125`, `+0x130` bit 1, `+0x134` bit 2), 8 `(target, 9)` and `Battle_LacksArmour(target, 0x2B)`. Then `Sprite_ReleaseTint`, the word ORed with `0x904B98` (both read after the call), `Battle_PoisonTint` |
 | `0x44F460` | `Battle_LacksAccessory(actor, item)` | al 0 when the actor is a member and `item` is **Field_State's** `+0x96` or `+0x97` (the accessory bytes slot 118 copies from the character record's `+0x16` / `+0x17`); else 1 |
 | `0x44F490` | `Battle_LacksArmour(actor, item)` | the same on Field_State's `+0x94` (the character record's `+0x14`) |
 | `0x44F650` | `Effect_StepStatByte(step, stat)` | the result's s8 `+0x14 + stat` moved by the signed word: above 50 made 50, below -25 made -25 |
@@ -151,7 +151,7 @@ owner's rule for an unchecked index, not divergences.
 - Words handed on whole where the original pushes a whole register:
   `Battle_InflictStatus` hands its `target` word to `Battle_ClearStatus`,
   `Battle_ReturnQueuedItem` and `Battle_RemoveFromTurnOrder` (each reads the
-  byte); its `Battle_StatusTint` word carries the record offset's upper half
+  byte); its `Battle_PoisonTint` word carries the record offset's upper half
   (the callee tests bit 7 only); `Effect_RollStatStep(Quiet)`'s
   `Battle_RecalcStats` word carries the stat word's upper bytes; slot 120
   hands the target's dword. Where the upper bytes are the original's
@@ -221,7 +221,7 @@ Results (this worktree, 2026-10-04; counts depend on the build directory):
 
     shadow      rest_3d self-test: 216000 rounds over 36 functions (6000 each), 369134 calls to the stand-ins, 0 MISMATCHES; 38868 bytes of state (29 regions) and the stand-ins' log compared
 
-The coverage (calls the originals made): Effect_NoHitReaction 60000, Battle_StatusResisted 38970, Battle_HolyResisted 6000, Battle_StatusResistedMask 6000, Battle_StatusResistRate 18000, Battle_HolyResistRate 6000, Battle_InflictStatus 6050, Battle_LacksAccessory 6978, Battle_LacksArmour 1642, Effect_StepStatByte 3895, Effect_RollInflict 20014, Effect_HpBasedDamage 12000, Battle_CalcDamage 12000, Effect_AbilityDamage 6000, Battle_ElementAffinity 2013, Battle_RecalcStats 21516, BattleForm_ApplyStats 1669, Effect_DrainAp 6000, 0x44D8B0 6000, Battle_ClearStatus 2929, Battle_ReturnQueuedItem 3207, Battle_SetDamagePopup 4016, Battle_StatusTint 6000, Formation_ApplyStatMods 1669, Char_RecalcStats 1669, Sprite_ReleaseTint 6000, Rand 27968, Battle_ActorIsOut 66000, Battle_RemoveFromTurnOrder 2929, phase 0x44FF10 886, phase 0x44FFA0 836, phase 0x450070 868, phase 0x450280 845, phase 0x4506C0 881, phase 0x450B20 836, phase 0x450F30 848
+The coverage (calls the originals made): Effect_NoHitReaction 60000, Battle_StatusResisted 38970, Battle_HolyResisted 6000, Battle_StatusResistedMask 6000, Battle_StatusResistRate 18000, Battle_HolyResistRate 6000, Battle_InflictStatus 6050, Battle_LacksAccessory 6978, Battle_LacksArmour 1642, Effect_StepStatByte 3895, Effect_RollInflict 20014, Effect_HpBasedDamage 12000, Battle_CalcDamage 12000, Effect_AbilityDamage 6000, Battle_ElementAffinity 2013, Battle_RecalcStats 21516, BattleForm_ApplyStats 1669, Effect_DrainAp 6000, 0x44D8B0 6000, Battle_ClearStatus 2929, Battle_ReturnQueuedItem 3207, Battle_SetDamagePopup 4016, Battle_PoisonTint 6000, Formation_ApplyStatMods 1669, Char_RecalcStats 1669, Sprite_ReleaseTint 6000, Rand 27968, Battle_ActorIsOut 66000, Battle_RemoveFromTurnOrder 2929, phase 0x44FF10 886, phase 0x44FFA0 836, phase 0x450070 868, phase 0x450280 845, phase 0x4506C0 881, phase 0x450B20 836, phase 0x450F30 848
 
 `BOF3X_SHADOW='*'` in this worktree: exit 0 (headless, 2026-10-04, the committed fuzz), 733 totals lines, every self-test's count 0 mismatches, no Fatal, 995 s; rest_3d's line in it: 369,622 calls. With `BOF3X_WIDE=1` the same: exit 0, 733 lines, no Fatal, 1,093 s. Neither run died silently.
 
@@ -320,7 +320,7 @@ the call: 0 and 6 rounds - now `Battle_CalcDamage` and
 handed on: `DragonCmd_Parts`' recorders logged no word - now one). The table
 is the final pass, every control on the fuzz as committed.
 
-**Not refused, and why.** Control 53 is an equivalent mutant: `Battle_StatusTint` tests bit 7 of its word and nothing else (`testb $0x80, 4(%esp)` in ours, `battle_misc.cpp`, the original's first instruction likewise), so neither the offset's upper half nor bit 8 can be seen; its near variant, control 75 (bit 7 flipped), is refused.
+**Not refused, and why.** Control 53 is an equivalent mutant: `Battle_PoisonTint` tests bit 7 of its word and nothing else (`testb $0x80, 4(%esp)` in ours, `battle_misc.cpp`, the original's first instruction likewise), so neither the offset's upper half nor bit 8 can be seen; its near variant, control 75 (bit 7 flipped), is refused.
 
 ## 7. Latent defects and ranges (Capcom's, kept)
 

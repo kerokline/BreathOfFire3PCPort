@@ -103,7 +103,7 @@ constexpr ::bof3::image::Va kActionId{0x904B80};    // u16
 // kEffectBits: now BattleActions_Pending (symbols.toml). u16: a bit per actor with an effect still running
 // kAutoTest: now BattleFlow_AnimGate (symbols.toml). u8
 // kMessageUp: now BattleE1_MessageUp (symbols.toml). u8
-// kBannerText: now BattleE1_BannerText (symbols.toml). .data: the banner string pointer kind 3's first step shows
+// kBannerText: now Battle_TextEscape (symbols.toml). .data: the banner string pointer kind 3's first step shows
 constexpr ::bof3::image::Va kHoldIcons{0x64E2AC};   // .data: 7 byte pairs, the command icons' offsets
 constexpr ::bof3::image::Va kLevelMsgPtr{0x93B8E4}; // const char *: the level-up line (Msg_SystemPtr(7))
 // kPartySetByte: now AreaW0b_PartySet (symbols.toml). u8: & 0x7F the party set PartySet_Select loads

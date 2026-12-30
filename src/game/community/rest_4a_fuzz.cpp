@@ -173,7 +173,7 @@ unsigned char* Bld(U b);
 // otherwise; the controls of section 6 that miss a re-read were 0 without
 // these): each moves the cell its callers read again, from its answer only.
 U IsOutEffect(const U* a, U answer) {
-    if ((answer >> 9) % 4 == 0) Mem(BattlePhases_B8B_addr)[0] = static_cast<unsigned char>((answer >> 12) % 11); // read again after it
+    if ((answer >> 9) % 4 == 0) Mem(Battle_ForcedTarget_addr)[0] = static_cast<unsigned char>((answer >> 12) % 11); // read again after it
     return (a[0] & 0xFF) == g_standing ? answer & 0xFFFFFF00u : answer;
 }
 // Rand: the CRT's is 0..0x7FFF; the harness's garbage answers would take the
@@ -399,7 +399,7 @@ void SeedSlot(unsigned char* r) {
 
 void SeedBattle() {
     SetUL(Mem(::bof3::Img(at::kBattleFlags.v)), sh::Next() | (sh::Often() ? 0x4000u : 0));
-    Mem(BattlePhases_B8B_addr)[0] = static_cast<unsigned char>(PickOf(0, 1, 2, 3, 4, 10, sh::Next() % 11));
+    Mem(Battle_ForcedTarget_addr)[0] = static_cast<unsigned char>(PickOf(0, 1, 2, 3, 4, 10, sh::Next() % 11));
     Mem(::bof3::Img(at::kAutoMode.v))[0] = static_cast<unsigned char>(PickOf(4, 4, 3, 5, sh::Next()));
     Mem(Battle_PartyStanding_addr)[0] = static_cast<unsigned char>(PickOf(0, 1, 1, 2, sh::Next()));
     for (U e = 0; e < 8; ++e) {
@@ -436,7 +436,7 @@ U AbilityBit4(U r) {
 }
 void SeedAutoTarget() {
     SetUL(Mem(::bof3::Img(at::kBattleFlags.v)), UL(Mem(::bof3::Img(at::kBattleFlags.v))) | 0x4000u);
-    Mem(BattlePhases_B8B_addr)[0] = static_cast<unsigned char>(PickOf(3, 3, 2, 4));
+    Mem(Battle_ForcedTarget_addr)[0] = static_cast<unsigned char>(PickOf(3, 3, 2, 4));
     Mem(::bof3::Img(at::kAutoMode.v))[0] = 4;
     g_actor = 5 + sh::Next() % 6;   // an enemy 5..10, never the forced actor
     unsigned char* const rec = Mem(0x93B960 + at::kEnemyStride * (g_actor - 3));
@@ -529,9 +529,9 @@ void Args(unsigned k, U* a) {
     case kAutoCheck:
         if (g_actor != 0x100) {
             byte(0, g_actor);
-            g_standing = Mem(BattlePhases_B8B_addr)[0];
+            g_standing = Mem(Battle_ForcedTarget_addr)[0];
         } else {
-            byte(0, PickOf(0, 1, 2, 3, 4, 7, 10, Mem(BattlePhases_B8B_addr)[0], sh::Next() % 11));
+            byte(0, PickOf(0, 1, 2, 3, 4, 7, 10, Mem(Battle_ForcedTarget_addr)[0], sh::Next() % 11));
         }
         break;
     case kLiveMember: g_standing = 2; break;
@@ -592,7 +592,7 @@ void Disturb(U h) {
     case 4: Bld((v >> 2) % 8)[1] = static_cast<unsigned char>((v >> 5) % 3); break;      // a building's level (0..2: kind 9's odds)
     case 5: Mem((v & 1) ? ::bof3::Img(at::kEventCount.v) : Commu_LostCount_addr)[0] = static_cast<unsigned char>((v >> 1) % 0x20); break;
     case 6:
-        Mem(BattlePhases_B8B_addr)[0] = static_cast<unsigned char>((v >> 1) % 11);
+        Mem(Battle_ForcedTarget_addr)[0] = static_cast<unsigned char>((v >> 1) % 11);
         Mem(Battle_PartyStanding_addr)[0] = static_cast<unsigned char>(v & 1);
         break;
     case 7: Mem(::bof3::Img(at::kResidentCounts.v) + (v % 8))[0] = static_cast<unsigned char>((v >> 3) % 4); break;

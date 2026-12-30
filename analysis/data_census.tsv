@@ -5050,7 +5050,7 @@ site	src/game/battle/battle_damage_fuzz.cpp	485	global	At	at::kAbility	0x904b80	
 site	src/game/battle/battle_damage_fuzz.cpp	486	global	At	at::kAbility	0x904b80	-	none	-	-	1
 site	src/game/battle/battle_damage_fuzz.cpp	496	global	At	at::kBattleFlags	0x904aa8	-	none	-	-	1
 site	src/game/battle/battle_damage_fuzz.cpp	497	global	At	Cond_Flags_addr + 0xd0	0x904060	-	inside	Cond_Flags+0xd0	unsigned char	1
-site	src/game/battle/battle_damage_fuzz.cpp	498	global	At	BattlePhases_B7A_addr	0x904b7a	-	exact	BattlePhases_B7A	unsigned char	1
+site	src/game/battle/battle_damage_fuzz.cpp	498	global	At	Battle_ExtraRound_addr	0x904b7a	-	exact	Battle_ExtraRound	unsigned char	1
 site	src/game/battle/battle_damage_fuzz.cpp	499	global	At	BattleFlow_AnimGate_addr	0x904b8e	-	exact	BattleFlow_AnimGate	unsigned char	1
 site	src/game/battle/battle_damage_fuzz.cpp	500	global	At	BattlePhases_Initiative_addr	0x904ae4	-	exact	BattlePhases_Initiative	unsigned char	1
 site	src/game/battle/battle_damage_fuzz.cpp	506	record	SetLong	r + (a <= 2 ? at::kPFlags2 : at::kEFlags2)	-	via=PartyAt	-	-	-	1
@@ -5068,7 +5068,7 @@ site	src/game/battle/battle_damage_fuzz.cpp	596	global	At	SharedScratch_addr	0x9
 site	src/game/battle/battle_damage_fuzz.cpp	608	global	At	at::kAiScripts	0x8c5600	-	none	-	-	1
 site	src/game/battle/battle_damage_fuzz.cpp	609	global	At	at::kTurnCounter	0x904b90	-	none	-	-	1
 site	src/game/battle/battle_damage_fuzz.cpp	611	global	At	Battle_PartyStanding_addr + i	0x904ab1	-	exact	Battle_PartyStanding	unsigned char	1
-site	src/game/battle/battle_damage_fuzz.cpp	612	global	At	BattleDamage_AiByteB97_addr	0x904b97	-	exact	BattleDamage_AiByteB97	unsigned char	1
+site	src/game/battle/battle_damage_fuzz.cpp	612	global	At	EnemyAI_Flag_addr	0x904b97	-	exact	EnemyAI_Flag	unsigned char	1
 site	src/game/battle/battle_damage_fuzz.cpp	621	global	At	at::kActing	0x904b34	-	none	-	-	1
 site	src/game/battle/battle_damage_fuzz.cpp	622	global	At	at::kTarget	0x904b54	-	none	-	-	1
 site	src/game/battle/battle_damage_fuzz.cpp	623	global	At	at::kActing	0x904b34	-	none	-	-	1
@@ -5356,7 +5356,7 @@ site	src/game/battle/battle_e6_fuzz.cpp	401	global	Mem	BattleE6_FormCode_addr	0x
 site	src/game/battle/battle_e6_fuzz.cpp	406	global	Mem	at::kActor	0x904b34	-	none	-	-	1
 site	src/game/battle/battle_e6_fuzz.cpp	407	global	Mem	at::kAbilityRows	0x64eed0	-	exact	DragonForm_AbilityRows	-	1
 site	src/game/battle/battle_e6_fuzz.cpp	419	global	Mem	at::kActor	0x904b34	-	none	-	-	1
-site	src/game/battle/battle_e6_fuzz.cpp	434	global	Mem	BattlePhases_B89_addr	0x904b89	-	exact	BattlePhases_B89	unsigned char	1
+site	src/game/battle/battle_e6_fuzz.cpp	434	global	Mem	DragonForm_Current_addr	0x904b89	-	exact	DragonForm_Current	unsigned char	1
 site	src/game/battle/battle_e6_fuzz.cpp	441	global	Mem	at::kActor	0x904b34	-	none	-	-	1
 site	src/game/battle/battle_e6_fuzz.cpp	443	global	Mem	Character_IndexById_addr + r[0x89]	0x66972c	-	exact	Character_IndexById	unsigned char	1
 site	src/game/battle/battle_e6_fuzz.cpp	444	global	Pointer	BattleSprites_Action_addr	0x904b40	-	exact	BattleSprites_Action	unsigned long	1
@@ -5375,7 +5375,7 @@ site	src/game/battle/battle_e6_fuzz.cpp	539	global	Mem	BattleE6_FormGroupWork_ad
 site	src/game/battle/battle_e6_fuzz.cpp	540	global	Mem	BattleE5_GeneCount_addr	0x904b87	-	exact	BattleE5_GeneCount	unsigned char	1
 site	src/game/battle/battle_e6_fuzz.cpp	541	global	Mem	at::kGenes	0x904b84	-	none	-	-	1
 site	src/game/battle/battle_e6_fuzz.cpp	542	global	Mem	at::kPartySize	0x904ab1	-	exact	Battle_PartyStanding	unsigned char	1
-site	src/game/battle/battle_e6_fuzz.cpp	543	global	Mem	BattlePhases_B89_addr	0x904b89	-	exact	BattlePhases_B89	unsigned char	1
+site	src/game/battle/battle_e6_fuzz.cpp	543	global	Mem	DragonForm_Current_addr	0x904b89	-	exact	DragonForm_Current	unsigned char	1
 site	src/game/battle/battle_e6_fuzz.cpp	596	global	Mem	at::kActor	0x904b34	-	none	-	-	1
 site	src/game/battle/battle_e6_fuzz.cpp	604	global	Mem	at::kActor	0x904b34	-	none	-	-	1
 site	src/game/battle/battle_e6_fuzz.cpp	615	global	Mem	at::kActor	0x904b34	-	none	-	-	1
@@ -6204,7 +6204,7 @@ site	src/game/battle/battle_misc_fuzz.cpp	325	record	At	object + 6	-	stride=0xa4
 site	src/game/battle/battle_misc_fuzz.cpp	343	global	At	BattleE3_CurrentEnemy_addr	0x939ad8	-	exact	BattleE3_CurrentEnemy	records::BattleEnemy *	1
 site	src/game/battle/battle_misc_fuzz.cpp	357	record	At	d++	-	-	-	-	-	1
 site	src/game/battle/battle_misc_fuzz.cpp	357	record	At	s++	-	-	-	-	-	1
-site	src/game/battle/battle_misc_fuzz.cpp	361	global	At	BattlePhases_B7A_addr	0x904b7a	-	exact	BattlePhases_B7A	unsigned char	1
+site	src/game/battle/battle_misc_fuzz.cpp	361	global	At	Battle_ExtraRound_addr	0x904b7a	-	exact	Battle_ExtraRound	unsigned char	1
 site	src/game/battle/battle_misc_fuzz.cpp	362	global	At	BattleMisc_NameSuffix_addr	0x669de4	-	exact	BattleMisc_NameSuffix	unsigned long	1
 site	src/game/battle/battle_misc_fuzz.cpp	377	global	At	BattleMisc_BannerKinds_addr	0x904ae9	-	exact	BattleMisc_BannerKinds	unsigned char	1
 site	src/game/battle/battle_misc_fuzz.cpp	378	global	At	BattleMisc_BannerCurrent_addr	0x93b8c0	-	exact	BattleMisc_BannerCurrent	unsigned long	1
@@ -6250,11 +6250,11 @@ site	src/game/battle/battle_misc_fuzz.cpp	915	global	At	BattleWindows_MsgHead_ad
 site	src/game/battle/battle_misc_fuzz.cpp	917	global	At	BattleActorCopies_QueueWrite_addr	0x93c2a1	-	exact	BattleActorCopies_QueueWrite	unsigned char	1
 site	src/game/battle/battle_misc_fuzz.cpp	917	global	At	BattleWindows_MsgHead_addr	0x93c2a0	-	exact	BattleWindows_MsgHead	unsigned char	1
 site	src/game/battle/battle_misc_fuzz.cpp	926	global	At	kMessages	0x669de0	-	none	-	-	1
-site	src/game/battle/battle_misc_fuzz.cpp	955	global	At	BattlePhases_B7A_addr	0x904b7a	-	exact	BattlePhases_B7A	unsigned char	1
+site	src/game/battle/battle_misc_fuzz.cpp	955	global	At	Battle_ExtraRound_addr	0x904b7a	-	exact	Battle_ExtraRound	unsigned char	1
 site	src/game/battle/battle_misc_fuzz.cpp	959	record	At	suffix + k	-	via=Addr	-	-	-	1
 site	src/game/battle/battle_misc_fuzz.cpp	960	record	At	suffix + slen	-	via=Addr	-	-	-	1
 site	src/game/battle/battle_misc_fuzz.cpp	961	global	At	BattleMisc_NameSuffix_addr	0x669de4	-	exact	BattleMisc_NameSuffix	unsigned long	1
-site	src/game/battle/battle_misc_fuzz.cpp	965	global	At	BattlePhases_B7A_addr	0x904b7a	-	exact	BattlePhases_B7A	unsigned char	1
+site	src/game/battle/battle_misc_fuzz.cpp	965	global	At	Battle_ExtraRound_addr	0x904b7a	-	exact	Battle_ExtraRound	unsigned char	1
 site	src/game/battle/battle_misc_fuzz.cpp	982	global	At	Battle_Enemies_addr + i * kEnemyStride + 0xF0	0x93b960	-	exact	Battle_Enemies	records::BattleEnemy	1
 site	src/game/battle/battle_misc_fuzz.cpp	986	global	At	BattleE3_CurrentEnemy_addr	0x939ad8	-	exact	BattleE3_CurrentEnemy	records::BattleEnemy *	1
 site	src/game/battle/battle_misc_fuzz.cpp	991	record	PutWord	e + 0x108	-	-	-	-	-	1
@@ -6366,7 +6366,7 @@ site	src/game/battle/battle_obj_states_fuzz.cpp	101	global	At	at::kRoundFlags	0x
 site	src/game/battle/battle_obj_states_fuzz.cpp	101	global	At	at::kRoundFlags	0x904aa8	-	none	-	-	1
 site	src/game/battle/battle_obj_states_fuzz.cpp	106	global	At	at::kPhase	0x904aa0	-	none	-	-	1
 site	src/game/battle/battle_obj_states_fuzz.cpp	109	global	At	BattleE4_Picking_addr	0x904aaf	-	exact	BattleE4_Picking	unsigned char	1
-site	src/game/battle/battle_obj_states_fuzz.cpp	113	global	At	BattlePhases_B89_addr	0x904b89	-	exact	BattlePhases_B89	unsigned char	1
+site	src/game/battle/battle_obj_states_fuzz.cpp	113	global	At	DragonForm_Current_addr	0x904b89	-	exact	DragonForm_Current	unsigned char	1
 site	src/game/battle/battle_obj_states_fuzz.cpp	116	global	At	at::kSkillId	0x904b80	-	none	-	-	1
 site	src/game/battle/battle_obj_states_fuzz.cpp	117	global	-	at::kSwingTarget	0x904b44	-	none	-	-	1
 site	src/game/battle/battle_obj_states_fuzz.cpp	324	global	-	at::kPhase	0x904aa0	-	none	-	-	1
@@ -6382,7 +6382,7 @@ site	src/game/battle/battle_obj_states_fuzz.cpp	402	global	At	BattleE4_AutoMembe
 site	src/game/battle/battle_obj_states_fuzz.cpp	403	global	At	BattleE4_AutoMember_addr	0x904aae	-	exact	BattleE4_AutoMember	unsigned char	1
 site	src/game/battle/battle_obj_states_fuzz.cpp	403	global	At	Party_Members_addr + At(BattleE4_AutoMember_addr)[0] * at::k	0x802d40	-	exact	Party_Members	records::PartyMember	1
 site	src/game/battle/battle_obj_states_fuzz.cpp	412	global	At	BattleE4_Picking_addr	0x904aaf	-	exact	BattleE4_Picking	unsigned char	1
-site	src/game/battle/battle_obj_states_fuzz.cpp	426	global	At	BattlePhases_B89_addr	0x904b89	-	exact	BattlePhases_B89	unsigned char	1
+site	src/game/battle/battle_obj_states_fuzz.cpp	426	global	At	DragonForm_Current_addr	0x904b89	-	exact	DragonForm_Current	unsigned char	1
 site	src/game/battle/battle_obj_states_fuzz.cpp	454	global	At	at::kRoundFlags	0x904aa8	-	none	-	-	1
 site	src/game/battle/battle_obj_states_fuzz.cpp	454	global	At	at::kRoundFlags	0x904aa8	-	none	-	-	1
 site	src/game/battle/battle_obj_states_fuzz.cpp	482	global	-	at::kPhase	0x904aa0	-	none	-	-	1
@@ -6649,7 +6649,7 @@ site	src/game/battle/battle_setup_fuzz.cpp	366	global	At	BattleActions_Pending_a
 site	src/game/battle/battle_setup_fuzz.cpp	378	global	At	at::kActing	0x904b34	-	none	-	-	1
 site	src/game/battle/battle_setup_fuzz.cpp	380	global	At	at::kAbility	0x904b80	-	none	-	-	1
 site	src/game/battle/battle_setup_fuzz.cpp	384	global	At	Cond_Flags_addr + 0xd0	0x904060	-	inside	Cond_Flags+0xd0	unsigned char	1
-site	src/game/battle/battle_setup_fuzz.cpp	385	global	At	BattlePhases_B89_addr	0x904b89	-	exact	BattlePhases_B89	unsigned char	1
+site	src/game/battle/battle_setup_fuzz.cpp	385	global	At	DragonForm_Current_addr	0x904b89	-	exact	DragonForm_Current	unsigned char	1
 site	src/game/battle/battle_setup_fuzz.cpp	414	global	At	BattleActions_ApCost_addr	0x904b78	-	exact	BattleActions_ApCost	unsigned char	1
 site	src/game/battle/battle_setup_fuzz.cpp	420	global	At	BattleActions_ApCost_addr	0x904b78	-	exact	BattleActions_ApCost	unsigned char	1
 site	src/game/battle/battle_setup_fuzz.cpp	456	global	At	BattleFlow_AnimGate_addr	0x904b8e	-	exact	BattleFlow_AnimGate	unsigned char	1
@@ -6746,7 +6746,7 @@ site	src/game/battle/battle_turn_steps_fuzz.cpp	132	global	B	EventBattle_Flags_a
 site	src/game/battle/battle_turn_steps_fuzz.cpp	133	global	At	Input_Pressed_addr	0x7e1bec	-	exact	Input_Pressed	unsigned short	1
 site	src/game/battle/battle_turn_steps_fuzz.cpp	135	global	At	BattleActions_Pending_addr	0x904b82	-	exact	BattleActions_Pending	unsigned short	1
 site	src/game/battle/battle_turn_steps_fuzz.cpp	136	global	B	BattlePhases_Initiative_addr	0x904ae4	-	exact	BattlePhases_Initiative	unsigned char	1
-site	src/game/battle/battle_turn_steps_fuzz.cpp	139	global	B	BattlePhases_B7A_addr	0x904b7a	-	exact	BattlePhases_B7A	unsigned char	1
+site	src/game/battle/battle_turn_steps_fuzz.cpp	139	global	B	Battle_ExtraRound_addr	0x904b7a	-	exact	Battle_ExtraRound	unsigned char	1
 site	src/game/battle/battle_turn_steps_fuzz.cpp	157	global	B	BattleE4_Step2_addr	0x904aa2	-	exact	BattleE4_Step2	unsigned char	1
 site	src/game/battle/battle_turn_steps_fuzz.cpp	163	global	B	BattleActions_Step_addr	0x904aa1	-	exact	BattleActions_Step	unsigned char	1
 site	src/game/battle/battle_turn_steps_fuzz.cpp	169	global	B	BossSb_Countdown_addr	0x904aa5	-	exact	BossSb_Countdown	unsigned char	1
@@ -6768,7 +6768,7 @@ site	src/game/battle/battle_turn_steps_fuzz.cpp	455	global	SetPtr	BattleHook_End
 site	src/game/battle/battle_turn_steps_fuzz.cpp	456	global	SetPtr	BattleHook_Exit_addr	0x904b68	-	exact	BattleHook_Exit	unsigned long	1
 site	src/game/battle/battle_turn_steps_fuzz.cpp	457	global	SetPtr	BattleHook_Event_addr	0x904b6c	-	exact	BattleHook_Event	unsigned long	1
 site	src/game/battle/battle_turn_steps_fuzz.cpp	470	global	B	at::kMembers	0x904ab0	-	none	-	-	1
-site	src/game/battle/battle_turn_steps_fuzz.cpp	473	global	B	BattlePhases_B7A_addr	0x904b7a	-	exact	BattlePhases_B7A	unsigned char	1
+site	src/game/battle/battle_turn_steps_fuzz.cpp	473	global	B	Battle_ExtraRound_addr	0x904b7a	-	exact	Battle_ExtraRound	unsigned char	1
 site	src/game/battle/battle_turn_steps_fuzz.cpp	474	global	B	BattleFlow_AnimGate_addr	0x904b8e	-	exact	BattleFlow_AnimGate	unsigned char	1
 site	src/game/battle/battle_turn_steps_fuzz.cpp	475	global	B	BattlePhases_Initiative_addr	0x904ae4	-	exact	BattlePhases_Initiative	unsigned char	1
 site	src/game/battle/battle_turn_steps_fuzz.cpp	480	global	B	BattleE4_Step2_addr	0x904aa2	-	exact	BattleE4_Step2	unsigned char	1
@@ -6915,7 +6915,7 @@ site	src/game/battle/counter_mark.cpp	77	global	Mem	BattleTask_Slots_addr + slot
 site	src/game/battle/counter_mark.cpp	79	global	Mem	Party_Members_addr + i * at::kPartyStride	0x802d40	-	exact	Party_Members	records::PartyMember	0
 site	src/game/battle/counter_mark.cpp	110	record	Mem	table + 4 * phase	-	param	-	-	-	0
 site	src/game/battle/counter_mark.cpp	230	global	Mem	at::kTarget	0x904b44	-	none	-	-	0
-site	src/game/battle/counter_mark.cpp	237	global	Mem	BattlePhases_B89_addr	0x904b89	-	exact	BattlePhases_B89	unsigned char	0
+site	src/game/battle/counter_mark.cpp	237	global	Mem	DragonForm_Current_addr	0x904b89	-	exact	DragonForm_Current	unsigned char	0
 site	src/game/battle/counter_mark.cpp	237	global	Mem	kFormBytes	0x65a8e8	-	exact	CounterMark_FormIndex	unsigned char	0
 site	src/game/battle/counter_mark.cpp	244	record	Mem	table + ((facing >> 1) + row * 2) * 4	-	-	-	-	-	0
 site	src/game/battle/counter_mark.cpp	247	record	Mem	table + ((s[8] >> 1) + row * 2) * 4 + 2	-	-	-	-	-	0
@@ -8664,7 +8664,7 @@ site	src/game/community/commu_tail.cpp	379	record	B	Member(AreaW0c_TailSub, " ")
 site	src/game/community/commu_tail.cpp	381	record	W	row + 2	-	table=0x652ac4	-	-	-	0
 site	src/game/community/commu_tail.cpp	393	global	B	at::kScriptFlags2	0x905ba4	-	exact	Field_ScriptFlags2	unsigned short	0
 site	src/game/community/commu_tail.cpp	412	global	B	at::kScriptFlags2	0x905ba4	-	exact	Field_ScriptFlags2	unsigned short	0
-site	src/game/community/rest_4a_fuzz.cpp	176	global	Mem	BattlePhases_B8B_addr	0x904b8b	-	exact	BattlePhases_B8B	unsigned char	1
+site	src/game/community/rest_4a_fuzz.cpp	176	global	Mem	Battle_ForcedTarget_addr	0x904b8b	-	exact	Battle_ForcedTarget	unsigned char	1
 site	src/game/community/rest_4a_fuzz.cpp	197	global	Mem	Game_BattleCount_addr	0x904134	-	exact	Game_BattleCount	unsigned long	1
 site	src/game/community/rest_4a_fuzz.cpp	197	global	Mem	Game_BattleCount_addr	0x904134	-	exact	Game_BattleCount	unsigned long	1
 site	src/game/community/rest_4a_fuzz.cpp	215	global	Mem	Commu_LostCount_addr	0x9039a0	-	exact	Commu_LostCount	unsigned char	1
@@ -8693,7 +8693,7 @@ site	src/game/community/rest_4a_fuzz.cpp	380	record	SetUL	table + 4 * j	-	via=Sc
 site	src/game/community/rest_4a_fuzz.cpp	381	record	SetUL	r + 4	-	-	-	-	-	1
 site	src/game/community/rest_4a_fuzz.cpp	393	record	SetUL	r + 8	-	-	-	-	-	1
 site	src/game/community/rest_4a_fuzz.cpp	401	global	Mem	at::kBattleFlags	0x904aa8	-	none	-	-	1
-site	src/game/community/rest_4a_fuzz.cpp	402	global	Mem	BattlePhases_B8B_addr	0x904b8b	-	exact	BattlePhases_B8B	unsigned char	1
+site	src/game/community/rest_4a_fuzz.cpp	402	global	Mem	Battle_ForcedTarget_addr	0x904b8b	-	exact	Battle_ForcedTarget	unsigned char	1
 site	src/game/community/rest_4a_fuzz.cpp	403	global	Mem	at::kAutoMode	0x904b35	-	none	-	-	1
 site	src/game/community/rest_4a_fuzz.cpp	404	global	Mem	Battle_PartyStanding_addr	0x904ab1	-	exact	Battle_PartyStanding	unsigned char	1
 site	src/game/community/rest_4a_fuzz.cpp	406	raw	Mem	0x93B960 + at::kEnemyStride * e	0x93b960	-	exact	Battle_Enemies	records::BattleEnemy	1
@@ -8702,7 +8702,7 @@ site	src/game/community/rest_4a_fuzz.cpp	414	global	Mem	Party_Members_addr + 0x1
 site	src/game/community/rest_4a_fuzz.cpp	434	global	Mem	at::kAbilityFlags	0x65c4d8	-	exact	NameTable_Abilities	-	1
 site	src/game/community/rest_4a_fuzz.cpp	438	global	Mem	at::kBattleFlags	0x904aa8	-	none	-	-	1
 site	src/game/community/rest_4a_fuzz.cpp	438	global	Mem	at::kBattleFlags	0x904aa8	-	none	-	-	1
-site	src/game/community/rest_4a_fuzz.cpp	439	global	Mem	BattlePhases_B8B_addr	0x904b8b	-	exact	BattlePhases_B8B	unsigned char	1
+site	src/game/community/rest_4a_fuzz.cpp	439	global	Mem	Battle_ForcedTarget_addr	0x904b8b	-	exact	Battle_ForcedTarget	unsigned char	1
 site	src/game/community/rest_4a_fuzz.cpp	440	global	Mem	at::kAutoMode	0x904b35	-	none	-	-	1
 site	src/game/community/rest_4a_fuzz.cpp	442	raw	Mem	0x93B960 + at::kEnemyStride * (g_actor - 3)	0x93b960	-	exact	Battle_Enemies	records::BattleEnemy	1
 site	src/game/community/rest_4a_fuzz.cpp	456	global	Mem	at::kConsumables	0x656b38	-	none	-	-	1
@@ -8712,12 +8712,12 @@ site	src/game/community/rest_4a_fuzz.cpp	459	global	Mem	at::kAccessories	0x65846
 site	src/game/community/rest_4a_fuzz.cpp	475	global	Mem	Game_BattleCount_addr	0x904134	-	exact	Game_BattleCount	unsigned long	1
 site	src/game/community/rest_4a_fuzz.cpp	479	global	Mem	at::kRecordTraits	0x653200	-	exact	Commu_FaerieTraits	-	1
 site	src/game/community/rest_4a_fuzz.cpp	489	record	SetUL	r + 4	-	via=Rec	-	-	-	1
-site	src/game/community/rest_4a_fuzz.cpp	532	global	Mem	BattlePhases_B8B_addr	0x904b8b	-	exact	BattlePhases_B8B	unsigned char	1
-site	src/game/community/rest_4a_fuzz.cpp	534	global	Mem	BattlePhases_B8B_addr	0x904b8b	-	exact	BattlePhases_B8B	unsigned char	1
+site	src/game/community/rest_4a_fuzz.cpp	532	global	Mem	Battle_ForcedTarget_addr	0x904b8b	-	exact	Battle_ForcedTarget	unsigned char	1
+site	src/game/community/rest_4a_fuzz.cpp	534	global	Mem	Battle_ForcedTarget_addr	0x904b8b	-	exact	Battle_ForcedTarget	unsigned char	1
 site	src/game/community/rest_4a_fuzz.cpp	579	global	Mem	Game_BattleCount_addr	0x904134	-	exact	Game_BattleCount	unsigned long	1
 site	src/game/community/rest_4a_fuzz.cpp	579	global	Mem	Game_BattleCount_addr	0x904134	-	exact	Game_BattleCount	unsigned long	1
 site	src/game/community/rest_4a_fuzz.cpp	593	global	-	at::kEventCount	0x937f80	-	exact	Commu_EventCount	unsigned char	1
-site	src/game/community/rest_4a_fuzz.cpp	595	global	Mem	BattlePhases_B8B_addr	0x904b8b	-	exact	BattlePhases_B8B	unsigned char	1
+site	src/game/community/rest_4a_fuzz.cpp	595	global	Mem	Battle_ForcedTarget_addr	0x904b8b	-	exact	Battle_ForcedTarget	unsigned char	1
 site	src/game/community/rest_4a_fuzz.cpp	596	global	Mem	Battle_PartyStanding_addr	0x904ab1	-	exact	Battle_PartyStanding	unsigned char	1
 site	src/game/community/rest_4a_fuzz.cpp	598	global	Mem	at::kResidentCounts	0x675f58	-	none	-	-	1
 site	src/game/community/rest_4a_fuzz.cpp	599	global	Mem	at::kOfferWords	0x675f60	-	none	-	-	1
@@ -14559,7 +14559,7 @@ site	src/game/effect/rest_3b_fuzz.cpp	346	global	Mem	Input_Pressed_addr	0x7e1bec
 site	src/game/effect/rest_3b_fuzz.cpp	354	global	Mem	at::kActor	0x904b34	-	none	-	-	1
 site	src/game/effect/rest_3b_fuzz.cpp	355	global	Mem	at::kTarget	0x904b54	-	none	-	-	1
 site	src/game/effect/rest_3b_fuzz.cpp	372	global	Mem	at::kAbility	0x904b80	-	none	-	-	1
-site	src/game/effect/rest_3b_fuzz.cpp	373	global	Mem	Rest3b_PowerAdd2_addr	0x939fe8	-	exact	Rest3b_PowerAdd2	unsigned short	1
+site	src/game/effect/rest_3b_fuzz.cpp	373	global	Mem	BattleDamage_AttackerAgi_addr	0x939fe8	-	exact	BattleDamage_AttackerAgi	unsigned short	1
 site	src/game/effect/rest_3b_fuzz.cpp	374	global	Mem	at::kPartyCount	0x904ab0	-	none	-	-	1
 site	src/game/effect/rest_3b_fuzz.cpp	382	global	Pointer	BattleActorCopies_Command_addr	0x939fa0	-	exact	BattleActorCopies_Command	unsigned long	1
 site	src/game/effect/rest_3b_fuzz.cpp	384	record	SetWord	c + 2	-	-	-	-	-	1
@@ -14572,7 +14572,7 @@ site	src/game/effect/rest_3b_fuzz.cpp	441	global	Mem	at::kTarget	0x904b54	-	none
 site	src/game/effect/rest_3b_fuzz.cpp	442	global	Mem	at::kActor	0x904b34	-	none	-	-	1
 site	src/game/effect/rest_3b_fuzz.cpp	443	global	Mem	at::kPartyCount	0x904ab0	-	none	-	-	1
 site	src/game/effect/rest_3b_fuzz.cpp	447	global	Pointer	BattleActorCopies_Command_addr	0x939fa0	-	exact	BattleActorCopies_Command	unsigned long	1
-site	src/game/effect/rest_3b_fuzz.cpp	448	global	Mem	Rest3b_PowerAdd2_addr	0x939fe8	-	exact	Rest3b_PowerAdd2	unsigned short	1
+site	src/game/effect/rest_3b_fuzz.cpp	448	global	Mem	BattleDamage_AttackerAgi_addr	0x939fe8	-	exact	BattleDamage_AttackerAgi	unsigned short	1
 site	src/game/effect/rest_3c_fuzz.cpp	196	global	Mem	Party_Members_addr + (bh::Noise() % 3) * at::kPartyStride + 	0x802d40	-	exact	Party_Members	records::PartyMember	1
 site	src/game/effect/rest_3c_fuzz.cpp	212	global	Mem	Battle_Enemies_addr + (t - 3) * at::kEnemyStride + 0xA4	0x93b960	-	exact	Battle_Enemies	records::BattleEnemy	1
 site	src/game/effect/rest_3c_fuzz.cpp	212	global	Mem	Party_Members_addr + t * at::kPartyStride + 0x98	0x802d40	-	exact	Party_Members	records::PartyMember	1
@@ -17207,13 +17207,13 @@ site	src/game/magic/accession.cpp	76	global	Mem	BattleTask_Slots_addr + slot * a
 site	src/game/magic/accession.cpp	80	global	Mem	Party_Members_addr + i * at::kPartyStride	0x802d40	-	exact	Party_Members	records::PartyMember	0
 site	src/game/magic/accession.cpp	100	global	Mem	BattleE6_FormGroup_addr	0x904b79	-	exact	BattleE6_FormGroup	unsigned char	0
 site	src/game/magic/accession.cpp	101	global	Mem	Gfx_ClutStripSource_addr + 0x1e00 + (static_cast<unsigned>(c	0x80b580	-	exact	Gfx_ClutStripSource	unsigned short	0
-site	src/game/magic/accession.cpp	121	global	Mem	BattlePhases_B89_addr	0x904b89	-	exact	BattlePhases_B89	unsigned char	0
-site	src/game/magic/accession.cpp	146	global	Mem	BattlePhases_B89_addr	0x904b89	-	exact	BattlePhases_B89	unsigned char	0
+site	src/game/magic/accession.cpp	121	global	Mem	DragonForm_Current_addr	0x904b89	-	exact	DragonForm_Current	unsigned char	0
+site	src/game/magic/accession.cpp	146	global	Mem	DragonForm_Current_addr	0x904b89	-	exact	DragonForm_Current	unsigned char	0
 site	src/game/magic/accession.cpp	147	raw	Mem	0x8031F3	0x8031f3	-	inside	WindowRecords+0x93	records::WindowRecord	0
 site	src/game/magic/accession.cpp	148	global	Mem	kBannerIds	0x64ecb0	-	none	-	-	0
 site	src/game/magic/accession.cpp	150	global	Mem	kBannerText	0x904ea0	-	none	-	-	0
 site	src/game/magic/accession.cpp	151	global	Mem	kBannerText	0x904ea0	-	none	-	-	0
-site	src/game/magic/accession.cpp	152	global	Mem	BattlePhases_B89_addr	0x904b89	-	exact	BattlePhases_B89	unsigned char	0
+site	src/game/magic/accession.cpp	152	global	Mem	DragonForm_Current_addr	0x904b89	-	exact	DragonForm_Current	unsigned char	0
 site	src/game/magic/accession.cpp	215	global	Mem	AreaW0b_PartySet_addr	0x90412c	-	exact	AreaW0b_PartySet	unsigned char	0
 site	src/game/magic/accession.cpp	216	record	Word	table + set * 2u	-	via=FormTable	-	-	-	0
 site	src/game/magic/accession.cpp	227	global	Mem	BattleFlow_ActorAt_addr	0x904b8a	-	exact	BattleFlow_ActorAt	unsigned char	0
@@ -18366,8 +18366,8 @@ site	src/game/magic/enlighten_rays.cpp	48	global	Mem	kS	0x903850	-	exact	SharedS
 site	src/game/magic/enlighten_rays.cpp	50	global	Mem	kS	0x903850	-	exact	SharedScratch	records::SharedScratch	0
 site	src/game/magic/enlighten_rays.cpp	72	global	Mem	BattleTask_Slots_addr + slot * at::kTaskStride	0x93a000	-	exact	BattleTask_Slots	records::BattleTask	0
 site	src/game/magic/enlighten_rays.cpp	76	global	Mem	Party_Members_addr + i * at::kPartyStride	0x802d40	-	exact	Party_Members	records::PartyMember	0
-site	src/game/magic/enlighten_rays.cpp	273	global	Mem	BattlePhases_B89_addr	0x904b89	-	exact	BattlePhases_B89	unsigned char	0
-site	src/game/magic/enlighten_rays.cpp	273	global	Mem	Enlighten_AnchorIndexB_addr + Mem(BattlePhases_B89_addr)[0]	0x65a810	-	exact	Enlighten_AnchorIndexB	unsigned char	0
+site	src/game/magic/enlighten_rays.cpp	273	global	Mem	DragonForm_Current_addr	0x904b89	-	exact	DragonForm_Current	unsigned char	0
+site	src/game/magic/enlighten_rays.cpp	273	global	Mem	Enlighten_AnchorIndexB_addr + Mem(DragonForm_Current_addr)[0]	0x65a810	-	exact	Enlighten_AnchorIndexB	unsigned char	0
 site	src/game/magic/enlighten_rays.cpp	281	record	Mem	table + ((facing >> 1) + index * 2) * 4	-	-	-	-	-	0
 site	src/game/magic/enlighten_rays.cpp	285	record	Mem	table + 2 + ((t[8] >> 1) + index * 2) * 4	-	-	-	-	-	0
 site	src/game/magic/enlighten_rays.cpp	299	record	SetSW	0	0x903850	base=kS	-	-	-	0
@@ -19195,7 +19195,7 @@ site	src/game/magic/kaiser.cpp	121	global	Mem	KaiserMote_Current_addr	0x6a5678	-
 site	src/game/magic/kaiser.cpp	122	global	Mem	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
 site	src/game/magic/kaiser.cpp	122	record	Long	m + 0x28	-	via=Mote	-	-	-	0
 site	src/game/magic/kaiser.cpp	124	global	Mem	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
-site	src/game/magic/kaiser.cpp	164	global	Mem	BattlePhases_B89_addr	0x904b89	-	exact	BattlePhases_B89	unsigned char	0
+site	src/game/magic/kaiser.cpp	164	global	Mem	DragonForm_Current_addr	0x904b89	-	exact	DragonForm_Current	unsigned char	0
 site	src/game/magic/kaiser.cpp	220	global	Mem	kFacing	0x904aac	-	none	-	-	0
 site	src/game/magic/kaiser.cpp	221	global	Mem	AreaW0b_PartySet_addr	0x90412c	-	exact	AreaW0b_PartySet	unsigned char	0
 site	src/game/magic/kaiser.cpp	222	global	Mem	AreaW0b_PartySet_addr	0x90412c	-	exact	AreaW0b_PartySet	unsigned char	0
@@ -19205,7 +19205,7 @@ site	src/game/magic/kaiser.cpp	226	global	Mem	kFacing	0x904aac	-	none	-	-	0
 site	src/game/magic/kaiser.cpp	227	global	Mem	AreaW0b_PartySet_addr	0x90412c	-	exact	AreaW0b_PartySet	unsigned char	0
 site	src/game/magic/kaiser.cpp	237	global	Mem	kFacing	0x904aac	-	none	-	-	0
 site	src/game/magic/kaiser.cpp	238	global	Mem	AreaW0b_PartySet_addr	0x90412c	-	exact	AreaW0b_PartySet	unsigned char	0
-site	src/game/magic/kaiser.cpp	239	global	Mem	BattlePhases_B89_addr	0x904b89	-	exact	BattlePhases_B89	unsigned char	0
+site	src/game/magic/kaiser.cpp	239	global	Mem	DragonForm_Current_addr	0x904b89	-	exact	DragonForm_Current	unsigned char	0
 site	src/game/magic/kaiser.cpp	240	global	Mem	kSetFiles	0x64e9bc	-	none	-	-	0
 site	src/game/magic/kaiser.cpp	245	record	Mem	table + set * 2	-	stride=0x8	-	-	-	0
 site	src/game/magic/kaiser_pillar.cpp	46	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
@@ -20055,9 +20055,9 @@ site	src/game/magic/magic_fx_4.cpp	699	global	At	battle_items::at::kFxSizeTable	
 site	src/game/magic/magic_fx_4.cpp	701	global	At	Battle_Enemies_addr + (index - 3u) * battle_items::at::kEnem	0x93b960	-	exact	Battle_Enemies	records::BattleEnemy	0
 site	src/game/magic/magic_fx_4.cpp	702	global	At	battle_items::at::kEnemyFxSize	0x8c5652	-	none	-	-	0
 site	src/game/magic/magic_fx_4.cpp	711	global	Mem	magic_harness::at::kActor	0x904b34	-	none	-	-	0
-site	src/game/magic/magic_fx_4.cpp	714	global	Mem	BattlePhases_B89_addr	0x904b89	-	exact	BattlePhases_B89	unsigned char	0
+site	src/game/magic/magic_fx_4.cpp	714	global	Mem	DragonForm_Current_addr	0x904b89	-	exact	DragonForm_Current	unsigned char	0
 site	src/game/magic/magic_fx_4.cpp	717	global	Mem	kEnemyFxSizeB	0x8c5653	-	none	-	-	0
-site	src/game/magic/magic_fx_4.cpp	724	global	Mem	BattlePhases_B89_addr	0x904b89	-	exact	BattlePhases_B89	unsigned char	0
+site	src/game/magic/magic_fx_4.cpp	724	global	Mem	DragonForm_Current_addr	0x904b89	-	exact	DragonForm_Current	unsigned char	0
 site	src/game/magic/magic_fx_reached_fuzz.cpp	80	global	At	BattleTask_Slots_addr + (k % 4) * at::kTaskStride	0x93a000	-	exact	BattleTask_Slots	records::BattleTask	1
 site	src/game/magic/magic_fx_reached_fuzz.cpp	81	global	At	at::kSparklePool	0x684790	-	none	-	-	1
 site	src/game/magic/magic_fx_reached_fuzz.cpp	88	global	At	Battle_Enemies_addr + static_cast<std::uint32_t>((static_cas	0x93b960	-	exact	Battle_Enemies	records::BattleEnemy	1
@@ -20119,8 +20119,8 @@ site	src/game/magic/magic_lib_fuzz.cpp	286	record	Word	sc + 0x3E	-	base=Sprite_C
 site	src/game/magic/magic_lib_fuzz.cpp	291	record	SetWord	other + 0x3E	-	via=Record	-	-	-	1
 site	src/game/magic/magic_lib_fuzz.cpp	311	global	Mem	mh::at::kTarget	0x904b44	-	none	-	-	1
 site	src/game/magic/magic_lib_fuzz.cpp	320	global	Mem	mh::at::kActor	0x904b34	-	none	-	-	1
-site	src/game/magic/magic_lib_fuzz.cpp	323	raw	Mem	0x904B89	0x904b89	-	exact	BattlePhases_B89	unsigned char	1
-site	src/game/magic/magic_lib_fuzz.cpp	326	raw	Mem	0x904B89	0x904b89	-	exact	BattlePhases_B89	unsigned char	1
+site	src/game/magic/magic_lib_fuzz.cpp	323	raw	Mem	0x904B89	0x904b89	-	exact	DragonForm_Current	unsigned char	1
+site	src/game/magic/magic_lib_fuzz.cpp	326	raw	Mem	0x904B89	0x904b89	-	exact	DragonForm_Current	unsigned char	1
 site	src/game/magic/magic_lib_fuzz.cpp	344	global	Mem	Gfx_PacketNext_addr	0x7e0670	-	exact	Gfx_PacketNext	unsigned char *	1
 site	src/game/magic/magic_lib_fuzz.cpp	345	global	Mem	Gfx_BufferIndex_addr	0x905b89	-	exact	Gfx_BufferIndex	unsigned char	1
 site	src/game/magic/magic_lib_fuzz.cpp	346	raw	Mem	0x904B54	0x904b54	-	none	-	-	1
@@ -20230,7 +20230,7 @@ site	src/game/magic/magic_s07_fuzz.cpp	479	global	Mem	kAbilityId	0x904b80	-	none
 site	src/game/magic/magic_s07_fuzz.cpp	505	record	SetLong	sc + 0xC	-	via=Sc	-	-	-	1
 site	src/game/magic/magic_s07_fuzz.cpp	524	global	Mem	mh::at::kTarget	0x904b44	-	none	-	-	1
 site	src/game/magic/magic_s07_fuzz.cpp	525	global	Mem	mh::at::kTarget	0x904b44	-	none	-	-	1
-site	src/game/magic/magic_s07_fuzz.cpp	531	global	Mem	BattlePhases_B89_addr	0x904b89	-	exact	BattlePhases_B89	unsigned char	1
+site	src/game/magic/magic_s07_fuzz.cpp	531	global	Mem	DragonForm_Current_addr	0x904b89	-	exact	DragonForm_Current	unsigned char	1
 site	src/game/magic/magic_s08_fuzz.cpp	292	record	Long	task + 0x10	-	-	-	-	-	1
 site	src/game/magic/magic_s08_fuzz.cpp	292	record	Long	task + 0xC	-	-	-	-	-	1
 site	src/game/magic/magic_s08_fuzz.cpp	315	record	Long	Sprite_Current + 0x10	-	base=Sprite_Current	-	-	-	1
@@ -20241,7 +20241,7 @@ site	src/game/magic/magic_s08_fuzz.cpp	448	global	Mem	Field_Kind2Z_addr + 4 * (v
 site	src/game/magic/magic_s08_fuzz.cpp	449	global	Mem	MoveScript_TintRecords_addr + v % 0xC00	0x7e0700	-	exact	MoveScript_TintRecords	unsigned char	1
 site	src/game/magic/magic_s08_fuzz.cpp	451	global	Mem	EvilEyeBeam_Trails_addr + 2 * (v % (kTrailBytes / 2))	0x67dd40	-	exact	EvilEyeBeam_Trails	unsigned char	1
 site	src/game/magic/magic_s08_fuzz.cpp	453	global	Mem	kAbility	0x904b80	-	none	-	-	1
-site	src/game/magic/magic_s08_fuzz.cpp	454	global	Mem	BattlePhases_B89_addr	0x904b89	-	exact	BattlePhases_B89	unsigned char	1
+site	src/game/magic/magic_s08_fuzz.cpp	454	global	Mem	DragonForm_Current_addr	0x904b89	-	exact	DragonForm_Current	unsigned char	1
 site	src/game/magic/magic_s08_fuzz.cpp	469	record	Byte	before + (mh::Half() ? 1u : 0u)	-	param	-	-	-	1
 site	src/game/magic/magic_s08_fuzz.cpp	481	global	SetPointer	WardMote_Pool_addr + i * 0x84u + 0x80	0x67bc40	-	exact	WardMote_Pool	unsigned char	1
 site	src/game/magic/magic_s08_fuzz.cpp	496	global	Mem	kAbility	0x904b80	-	none	-	-	1
@@ -20622,17 +20622,17 @@ site	src/game/magic/magic_s30_fuzz.cpp	399	raw	Mem	0x905E60 + (v % 4) * 2	0x905e
 site	src/game/magic/magic_s30_fuzz.cpp	400	global	Mem	kFacing	0x904aac	-	none	-	-	1
 site	src/game/magic/magic_s30_fuzz.cpp	401	global	Mem	AreaW0b_PartySet_addr	0x90412c	-	exact	AreaW0b_PartySet	unsigned char	1
 site	src/game/magic/magic_s30_fuzz.cpp	402	global	Mem	Field_MemberCount_addr	0x929ec0	-	exact	Field_MemberCount	unsigned char	1
-site	src/game/magic/magic_s30_fuzz.cpp	403	global	Mem	BattlePhases_B89_addr	0x904b89	-	exact	BattlePhases_B89	unsigned char	1
+site	src/game/magic/magic_s30_fuzz.cpp	403	global	Mem	DragonForm_Current_addr	0x904b89	-	exact	DragonForm_Current	unsigned char	1
 site	src/game/magic/magic_s30_fuzz.cpp	415	global	SetPointer	Gfx_PacketNext_addr	0x7e0670	-	exact	Gfx_PacketNext	unsigned char *	1
 site	src/game/magic/magic_s30_fuzz.cpp	418	global	SetPointer	KaiserMote_Pool_addr + i * kMoteStride + 0x28	0x6a4e38	-	exact	KaiserMote_Pool	unsigned char	1
 site	src/game/magic/magic_s30_fuzz.cpp	420	global	SetPointer	KaiserMote_Current_addr	0x6a5678	-	exact	KaiserMote_Current	unsigned char *	1
 site	src/game/magic/magic_s30_fuzz.cpp	421	global	Pointer	KaiserMote_Current_addr	0x6a5678	-	exact	KaiserMote_Current	unsigned char *	1
-site	src/game/magic/magic_s30_fuzz.cpp	422	global	Mem	BattlePhases_B89_addr	0x904b89	-	exact	BattlePhases_B89	unsigned char	1
+site	src/game/magic/magic_s30_fuzz.cpp	422	global	Mem	DragonForm_Current_addr	0x904b89	-	exact	DragonForm_Current	unsigned char	1
 site	src/game/magic/magic_s30_fuzz.cpp	423	global	Mem	AreaW0b_PartySet_addr	0x90412c	-	exact	AreaW0b_PartySet	unsigned char	1
 site	src/game/magic/magic_s30_fuzz.cpp	424	global	Mem	Field_MemberCount_addr	0x929ec0	-	exact	Field_MemberCount	unsigned char	1
 site	src/game/magic/magic_s30_fuzz.cpp	425	global	Mem	kFacing	0x904aac	-	none	-	-	1
 site	src/game/magic/magic_s30_fuzz.cpp	453	record	SetWord	cur + 0x26	-	-	-	-	-	1
-site	src/game/magic/magic_s30_fuzz.cpp	461	global	Mem	BattlePhases_B89_addr	0x904b89	-	exact	BattlePhases_B89	unsigned char	1
+site	src/game/magic/magic_s30_fuzz.cpp	461	global	Mem	DragonForm_Current_addr	0x904b89	-	exact	DragonForm_Current	unsigned char	1
 site	src/game/magic/magic_s30_fuzz.cpp	478	record	SetWord	m + 0x90	-	via=PartyOf	-	-	-	1
 site	src/game/magic/magic_s30_fuzz.cpp	487	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	1
 site	src/game/magic/magic_s30_fuzz.cpp	490	record	SetLong	sc + 0x14	-	via=Sc	-	-	-	1
@@ -20686,8 +20686,8 @@ site	src/game/magic/magic_s33_fuzz.cpp	405	global	Mem	BattleE2_AnimSet_addr	0x90
 site	src/game/magic/magic_s33_fuzz.cpp	408	record	SetWord	Sc() + kFields[v % 8]	-	via=Sc	-	-	-	1
 site	src/game/magic/magic_s33_fuzz.cpp	429	record	Byte	before + (mh::Half() ? 1u : 0u)	-	param	-	-	-	1
 site	src/game/magic/magic_s33_fuzz.cpp	446	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	1
-site	src/game/magic/magic_s33_fuzz.cpp	448	global	Mem	BattlePhases_B89_addr	0x904b89	-	exact	BattlePhases_B89	unsigned char	1
-site	src/game/magic/magic_s33_fuzz.cpp	469	global	Mem	BattlePhases_B89_addr	0x904b89	-	exact	BattlePhases_B89	unsigned char	1
+site	src/game/magic/magic_s33_fuzz.cpp	448	global	Mem	DragonForm_Current_addr	0x904b89	-	exact	DragonForm_Current	unsigned char	1
+site	src/game/magic/magic_s33_fuzz.cpp	469	global	Mem	DragonForm_Current_addr	0x904b89	-	exact	DragonForm_Current	unsigned char	1
 site	src/game/magic/magic_s33_fuzz.cpp	470	global	Mem	mh::at::kTarget	0x904b44	-	none	-	-	1
 site	src/game/magic/magic_s33_fuzz.cpp	471	global	Mem	mh::at::kTarget	0x904b44	-	none	-	-	1
 site	src/game/magic/magic_s33_fuzz.cpp	475	global	Mem	mh::at::kTarget	0x904b44	-	none	-	-	1
@@ -30267,7 +30267,7 @@ const	kOldLevel	0x904b72	data	1	src/game/battle_e1_callees.h:100(battle_e1::at)	
 const	kWord72	0x904b72	data	1	src/game/battle_e5_callees.h:51(battle_e5::at)	-	-	none	-	at
 const	kAsk	0x904b74	data	1	src/game/battle_e5_callees.h:52(battle_e5::at)	-	-	none	-	at
 const	kNewLevel	0x904b74	data	1	src/game/battle_e1_callees.h:101(battle_e1::at)	-	-	none	-	at
-const	kSuffixOn	0x904b7a	data	1	src/game/battle_misc_callees.h:79(battle_misc)	BattlePhases_B7A	data	exact	unsigned char	module
+const	kSuffixOn	0x904b7a	data	1	src/game/battle_misc_callees.h:79(battle_misc)	Battle_ExtraRound	data	exact	unsigned char	module
 const	kAbility	0x904b80	data	10	src/game/battle_actions_callees.h:56(battle_actions::at);src/game/battle_damage_callees.h:87(battle_damage::at);src/game/battle_e3_callees.h:59(battle_e3::at);src/game/battle_e4_callees.h:64(battle_e4::at);src/game/battle_e5_callees.h:54(battle_e5::at);src/game/battle_setup_callees.h:70(battle_setup::at);src/game/boss_sf_callees.h:50(boss_sf::at);src/game/rest_3b_callees.h:50(rest_3b::at);src/game/rest_3c_callees.h:57(rest_3c::at);src/game/rest_3d_callees.h:30(rest_3d::at)	-	-	none	-	at
 const	kAbility	0x904b80	data	15	src/game/magic/celerity_spark.cpp:66((anon));src/game/magic/elem_strike.cpp:39((anon));src/game/magic/magic_008_dash.cpp:34((anon));src/game/magic/magic_008_grow.cpp:36((anon));src/game/magic/magic_088.cpp:69((anon));src/game/magic/magic_225_veil.cpp:51((anon));src/game/magic/magic_s02_fuzz.cpp:232(magic_s02::(anon));src/game/magic/magic_s06_fuzz.cpp:246(magic_s06::(anon));src/game/magic/magic_s08_fuzz.cpp:256(magic_s08::(anon));src/game/magic/magic_s12_fuzz.cpp:204(magic_s12::(anon));src/game/magic/magic_s20_fuzz.cpp:270(magic_s20::(anon));src/game/magic/magic_s38_fuzz.cpp:243(magic_s38::(anon));src/game/magic/revive.cpp:46((anon));src/game/magic/shield_spark.cpp:45((anon));src/game/magic/ward_mote.cpp:43((anon))	-	-	none	-	module
 const	kAbilityId	0x904b80	data	4	src/game/magic/focus_aura.cpp:40((anon));src/game/magic/magic_s07_fuzz.cpp:256(magic_s07::(anon));src/game/magic/magic_s09_fuzz.cpp:231(magic_s09::(anon));src/game/magic/pollen_mote.cpp:44((anon))	-	-	none	-	module
@@ -30281,9 +30281,9 @@ const	kActorBits	0x904b82	data	1	src/game/battle_misc_callees.h:47(battle_misc)	
 const	kPending	0x904b82	data	1	src/game/battle_setup_callees.h:71(battle_setup::at)	BattleActions_Pending	data	exact	unsigned short	at
 const	kGenes	0x904b84	data	2	src/game/battle_e5_callees.h:55(battle_e5::at);src/game/battle_e6_callees.h:37(battle_e6::at)	-	-	none	-	at
 const	kPickList	0x904b84	data	1	src/game/battle_e2_callees.h:56(battle_e2::at)	-	-	none	-	at
-const	kForm	0x904b89	data	1	src/game/battle_e6_callees.h:39(battle_e6::at)	BattlePhases_B89	data	exact	unsigned char	at
-const	kFxSizeSelect	0x904b89	data	1	src/game/battle_items_callees.h:72(battle_items::at)	BattlePhases_B89	data	exact	unsigned char	at
-const	kind	0x904b89	data	3	src/game/battle/battle_obj.cpp:1095(-);src/game/battle/battle_obj.cpp:1207(-);src/game/battle/battle_obj.cpp:1241(-)	BattlePhases_B89	data	exact	unsigned char	module
+const	kForm	0x904b89	data	1	src/game/battle_e6_callees.h:39(battle_e6::at)	DragonForm_Current	data	exact	unsigned char	at
+const	kFxSizeSelect	0x904b89	data	1	src/game/battle_items_callees.h:72(battle_items::at)	DragonForm_Current	data	exact	unsigned char	at
+const	kind	0x904b89	data	3	src/game/battle/battle_obj.cpp:1095(-);src/game/battle/battle_obj.cpp:1207(-);src/game/battle/battle_obj.cpp:1241(-)	DragonForm_Current	data	exact	unsigned char	module
 const	kOpening	0x904b90	data	1	src/game/battle_setup_callees.h:74(battle_setup::at)	-	-	none	-	at
 const	kRounds	0x904b90	data	1	src/game/battle_turn_steps_callees.h:53(battle_turn_steps::at)	-	-	none	-	at
 const	kTurn	0x904b90	data	2	src/game/boss_se_callees.h:50(boss_se::at);src/game/boss_sf_callees.h:53(boss_sf::at)	-	-	none	-	at

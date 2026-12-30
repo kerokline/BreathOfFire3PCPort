@@ -7,7 +7,7 @@
 //   Battle_WrapIndex            0x4469F0..0x446A09 (0x1A)   -
 //   Battle_PulseStep            0x446A10..0x446A43 (0x34)   PSX 0x801DD7C8
 //   Battle_PlayActorCue         0x446A50..0x446A7B (0x2C)   PSX 0x801DD820 Battle_PlayActorCue
-//   Battle_StatusTint           0x446BB0..0x446BCD (0x1E)   PSX 0x801DDA7C
+//   Battle_PoisonTint           0x446BB0..0x446BCD (0x1E)   PSX 0x801DDA7C
 //   Battle_InitActorContext     0x446BD0..0x446C23 (0x54)   PSX 0x801DDAB8
 //   Battle_InitActorContexts    0x446C30..0x446CA2 (0x73)   PSX 0x801DDB44
 //   Battle_LoadSoundByKey       0x446E40..0x446E98 (0x59)   -
@@ -88,7 +88,7 @@ battle_misc::U SpriteCurrent() { return LongBattleMisc(AtBattleMisc(at::Sprite_C
 // The original pushes -6 and -10 as dwords; Sprite_SetTint reads their low
 // bytes, which are all that is passed (docs/macos-round.md, "Narrow
 // parameters through wide pointers").
-extern "C" std::uint32_t __cdecl BattleMisc_StatusTintBody(void) {
+extern "C" std::uint32_t __cdecl BattleMisc_PoisonTintBody(void) {
     return g.set_tint(AtBattleMisc(SpriteCurrent()), 0xFA, 0xF6, 0, 0);
 }
 

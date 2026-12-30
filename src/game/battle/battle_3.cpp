@@ -117,7 +117,7 @@ void SortDescending(unsigned char* entries, unsigned n) {
 
 // The gate both order builders apply: with the byte 0x904B7A set, an actor
 // takes part only with bit 15 of its second flag dword.
-bool Gated(const unsigned char* flags2) { return BattlePhases_B7A != 0 && (move_script::Long(flags2) & 0x8000) == 0; }
+bool Gated(const unsigned char* flags2) { return Battle_ExtraRound != 0 && (move_script::Long(flags2) & 0x8000) == 0; }
 
 // Battle_CalcDamage's roll for flag bit 1: eight percentages on its stack.
 constexpr unsigned char kFlagRoll[8] = {50, 50, 50, 50, 60, 60, 60, 70};
@@ -2186,28 +2186,28 @@ extern "C" void __cdecl Battle_PickEnemyTarget(void) {
 #if defined(__aarch64__)
 // The aarch64 arm, C++ (docs/arm64-linux-round.md 1.3 row 4, A1-e): every
 // caller on a 64-bit build is C++ of ours and calls this as a statement
-// (battle_misc.cpp's note above BattleMisc_StatusTintBody), and the fuzz that
+// (battle_misc.cpp's note above BattleMisc_PoisonTintBody), and the fuzz that
 // reads the no-tint eax runs on i686 alone. The no-tint answer is "eax as
 // the caller left it": by AAPCS64 the result register is x0, which at the
 // entry holds the argument, so the arm returns the argument - what the three
 // instructions `tst w0, #0x80; b.ne body; ret` would.
-extern "C" std::uint32_t __cdecl BattleMisc_StatusTintBody(void);   // battle_misc.cpp
-extern "C" std::uint32_t __cdecl Battle_StatusTint(unsigned status) {
-    if (status & 0x80) return BattleMisc_StatusTintBody();
+extern "C" std::uint32_t __cdecl BattleMisc_PoisonTintBody(void);   // battle_misc.cpp
+extern "C" std::uint32_t __cdecl Battle_PoisonTint(unsigned status) {
+    if (status & 0x80) return BattleMisc_PoisonTintBody();
     return status;
 }
 #else
-extern "C" __attribute__((naked)) std::uint32_t __cdecl Battle_StatusTint(unsigned) {
+extern "C" __attribute__((naked)) std::uint32_t __cdecl Battle_PoisonTint(unsigned) {
 #if defined(__i386__)
     asm("testb $0x80, 4(%esp)\n\t"
-        "jne " BOF3_SYM(BattleMisc_StatusTintBody) "\n\t"
+        "jne " BOF3_SYM(BattleMisc_PoisonTintBody) "\n\t"
         "ret");
 #elif defined(__x86_64__)
     asm("testb $0x80, %cl\n\t"
-        "jne " BOF3_SYM(BattleMisc_StatusTintBody) "\n\t"
+        "jne " BOF3_SYM(BattleMisc_PoisonTintBody) "\n\t"
         "ret");
 #else
-#error "Battle_StatusTint: no entry for this architecture"
+#error "Battle_PoisonTint: no entry for this architecture"
 #endif
 }
 #endif
@@ -2515,7 +2515,7 @@ void Battle3_Inject() {
     BOF3_INJECT(Battle_PlayActorCue);
     BOF3_INJECT(Battle_WriteBackMember);
     BOF3_INJECT(Battle_PickEnemyTarget);
-    BOF3_INJECT(Battle_StatusTint);
+    BOF3_INJECT(Battle_PoisonTint);
     BOF3_INJECT(Battle_InitActorContext);
     BOF3_INJECT(Battle_InitActorContexts);
     BOF3_INJECT(Battle_WakeRoll);

@@ -158,7 +158,7 @@ unsigned char GridByte(U grid, U window, const unsigned char* s) {
 // cleared and 0x442310 (BE3's); then 0x453300(+5) (BE6's), the member's window
 // (0xD + i) values +0x14 / +0x16 and gauges +0xB / +0xC (55 x HP / max HP, 55
 // x AP / max AP), animation +8 + 4, the palette from 0x80D380 + 0x40 x +5,
-// Battle_StatusTint(+0x90), Sprite_SetClutStp.
+// Battle_PoisonTint(+0x90), Sprite_SetClutStp.
 //
 // As the original has it: the owner's +5 is re-read before every store
 // (the copy can overwrite the owner itself - it is the member's record in
@@ -221,7 +221,7 @@ void RestoreBody(const char* who, unsigned char* o, bool keep8) {
     }
     BH_CALL(Sprite_SetAnimation)(static_cast<unsigned char>(cur_member->direction + 4));
     BH_CALL(Sprite_LoadPalette)(reinterpret_cast<unsigned short*>(move_script::At(::bof3::Img(Gfx_ClutStripSource_addr) + 0x1e00 + (static_cast<U>(rv::Current<records::PartyMember>()->actor) << 6))), 0);
-    BH_CALL(Battle_StatusTint)(rv::As<records::PartyMember>(Rec(who, rv::Current<records::PartyMember>()->actor))->status);
+    BH_CALL(Battle_PoisonTint)(rv::As<records::PartyMember>(Rec(who, rv::Current<records::PartyMember>()->actor))->status);
     BH_CALL(Sprite_SetClutStp)();
 }
 
@@ -650,7 +650,7 @@ extern "C" __attribute__((disable_tail_calls)) void __cdecl BattleFxFlash_Dispat
 // 0x669DFC for a party actor, 0x669E00 for an enemy); window 4's +3 = 1; the
 // slot's +0xC = 0x100, +0x10 = 0, +9 = 2, +1 up (the slot read again each).
 extern "C" __attribute__((disable_tail_calls)) void __cdecl BattleFxFlash_Banner(void) {
-    const U text = B(::bof3::Img(rest_3a::at::kActor.v)) < 3 ? Rest3a_BannerParty : Rest3a_BannerEnemy;
+    const U text = B(::bof3::Img(rest_3a::at::kActor.v)) < 3 ? Battle_TextCritical : Battle_TextLuckyStrike;
     BH_CALL(BattleBanner_Add)(1, 0, 0, 0x1E, Wide(const char*, text));
     unsigned char* const s = Slot();
     B(::bof3::Img(0x8031F3)) = 1;
@@ -1063,7 +1063,7 @@ extern "C" __attribute__((disable_tail_calls)) void __cdecl BattleFxReform_LoadD
 // owner made Sprite_Current (the slot kept) and its member (+5) Field_State;
 // Sprite_SetAnimation(the owner's +8 + 4); Sprite_ReleaseTint(the member of
 // Sprite_Current's +5), Sprite_LoadPalette(0x80D380 + 0x40 * +5, 0),
-// Battle_StatusTint(that member's word +0x90) (Sprite_Current read again for
+// Battle_PoisonTint(that member's word +0x90) (Sprite_Current read again for
 // each); Sprite_SetClutStp; Field_State's +0x134 bit 0 cleared;
 // BattleParty_RecalcStats; Sprite_Current back, and the slot's +1 up. Ours
 // aborts on a member index past 2 where it is written through (section 7).
@@ -1079,7 +1079,7 @@ extern "C" __attribute__((disable_tail_calls)) void __cdecl BattleFxReform_Reloa
     MemberForWrite(palette, "BattleFxReform_Reload");   // the palette slot is the member's: past 2 it writes on
     BH_CALL(Sprite_LoadPalette)(reinterpret_cast<unsigned short*>(move_script::At(::bof3::Img(Gfx_ClutStripSource_addr) + 0x1e00 + (palette << 6))), 0);
     const unsigned member = Sc()[5];
-    BH_CALL(Battle_StatusTint)(move_script::Word(move_script::At(::bof3::Img(Party_Members_addr) + 0x90 + member * rest_3a::at::kMemberSize)));
+    BH_CALL(Battle_PoisonTint)(move_script::Word(move_script::At(::bof3::Img(Party_Members_addr) + 0x90 + member * rest_3a::at::kMemberSize)));
     BH_CALL(Sprite_SetClutStp)();
     unsigned char* const field = Field_State;
     rv::As<records::PartyMember>(field)->flags_134 = static_cast<std::int32_t>(rv::As<records::PartyMember>(field)->flags_134 & 0xFFFFFFFEu);

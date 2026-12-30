@@ -259,7 +259,7 @@ template <typename T> T Fn(std::uint32_t address) { return CodeFn(T, address); }
 const Callees kOriginals = {
     BattleEnemy_SetAnimation, BattleEnemy_ScriptTick, BattleEnemy_ScriptTickOnce, BattleEnemy_Chance70,
     Battle_EnemyDefeated,
-    Sprite_ScriptTickOnce, Battle_StatusTint, Sprite_SetTint, Tint_Release, Sprite_ReleaseTint, Battle_ApplyDamage,
+    Sprite_ScriptTickOnce, Battle_PoisonTint, Sprite_SetTint, Tint_Release, Sprite_ReleaseTint, Battle_ApplyDamage,
     Effect_ApplyResult, Fn<unsigned (__cdecl*)(unsigned, unsigned)>(::bof3::Code(kItemClass.v)), Battle_SetDamagePopup,
     Fn<void (__cdecl*)(unsigned, unsigned)>(::bof3::Code(kApPopup.v)), EnemyAI_TurnCheck, Fn<void (__cdecl*)(unsigned)>(::bof3::Code(kPlayCue.v)),
     Sound_PlayEffect, Battle_PlayHitSound, Battle_SetHitPopup, Battle_ClearActorBit,
@@ -611,11 +611,11 @@ extern "C" void __cdecl EnemyOp_StepDispatch(void) { EntryEnemyAiOps(::bof3::Img
 // original 0x436110 (PSX 0x801E3184): step 0. The enemy's animation table
 // +0xFC = 0x64B078 (the bytes 0..7); the dwords 0x904B64 / 0x904B68 =
 // 0x437720 / 0x437750; animation 0; Sprite_Current +0 |= 0x40;
-// Battle_StatusTint(the enemy's status word +0x92); step +1 on.
+// Battle_PoisonTint(the enemy's status word +0x92); step +1 on.
 //
 // As the original has it: 0x939AD8 is read afresh for the status word, and
 // Sprite_Current after each call. The status goes out as a word with the
-// upper half of whatever edx held; Battle_StatusTint reads bit 7 alone.
+// upper half of whatever edx held; Battle_PoisonTint reads bit 7 alone.
 extern "C" void __cdecl EnemyOp_Begin(void) {
     rv::As<records::BattleEnemy>(Enemy())->anim_table = ::bof3::Img(enemy_ai_ops::at::kAnimTable.v);
     BattleHook_End = ::bof3::Code(enemy_ai_ops::at::kHookAValue.v);

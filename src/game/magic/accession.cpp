@@ -118,7 +118,7 @@ unsigned char* Child44(unsigned char phase) {
 // its first pointer for an owner facing 0 or 1, else its second.
 const unsigned char* FormTable() {
     const unsigned facing = Owner()[8];
-    const unsigned kind = Mem(::bof3::Img(BattlePhases_B89_addr))[0];
+    const unsigned kind = Mem(::bof3::Img(DragonForm_Current_addr))[0];
     const std::uint32_t cell = ::bof3::Img(kFormFiles.v) + kind * 8u + (facing == 0 || facing == 1 ? 0u : 4u);
     return Wide(const unsigned char*, U(move_script::Long(Mem(cell))));
 }
@@ -143,13 +143,13 @@ S33_EXPORT void __cdecl Accession_Task(void) {
 // target's party +0x89 is 0, else 0x1E; +1 on.
 S33_EXPORT void __cdecl Accession_Start(void) {
     MH_AT(Fn0, kResetActor.v)();
-    const unsigned kind = Mem(::bof3::Img(BattlePhases_B89_addr))[0];
+    const unsigned kind = Mem(::bof3::Img(DragonForm_Current_addr))[0];
     Mem(::bof3::Img(0x8031F3))[0] = 1;
     const unsigned id = Mem(::bof3::Img(kBannerIds.v) + kind)[0];
     const unsigned char* const text = MH_CALL(Msg_SystemPtr)(id);
     MH_CALL(Str_CopyN)(reinterpret_cast<char*>(Mem(::bof3::Img(kBannerText.v))), reinterpret_cast<const char*>(text), 8);
     MH_CALL(BattleBanner_Add)(1, 1, 0, 0x3C, reinterpret_cast<const char*>(Mem(::bof3::Img(kBannerText.v))));
-    const unsigned again = Mem(::bof3::Img(BattlePhases_B89_addr))[0];
+    const unsigned again = Mem(::bof3::Img(DragonForm_Current_addr))[0];
     if (again == 3 || again == 0xB || again == 0xD) Inc(Sc()[2]);
     Sc()[9] = PartyRecord(TargetByte())[0x89] == 0 ? 3 : 0x1E;
     Inc(Sc()[1]);
@@ -238,7 +238,7 @@ S33_EXPORT void __cdecl Accession_ApplyA(void) {
         MH_CALL(Sprite_LoadPalette)(reinterpret_cast<unsigned short*>(Mem(::bof3::Img(Gfx_ClutStripSource_addr) + 0x1e00 + (static_cast<unsigned>(c[5]) << 6))),
                                     index);
     }
-    MH_CALL(Battle_StatusTint)(rv::As<records::PartyMember>(PartyRecord(ActorIndex()))->status);
+    MH_CALL(Battle_PoisonTint)(rv::As<records::PartyMember>(PartyRecord(ActorIndex()))->status);
     MH_CALL(Sprite_SetClutStp)();
     MH_CALL(Sprite_EnsureAnimation)(static_cast<unsigned char>(Sprite_Current[8] + 4));
     Sprite_Current = saved;
@@ -370,7 +370,7 @@ S33_EXPORT void __cdecl Accession_ApplyB(void) {
         MH_CALL(Field_MemberSprite)(Mem(::bof3::Img(MoveScript_EffectArg_addr) + 0xc + set * 3u)[0], 0);
     }
     LoadPaletteOfCurrent();
-    MH_CALL(Battle_StatusTint)(rv::As<records::PartyMember>(PartyRecord(ActorIndex()))->status);
+    MH_CALL(Battle_PoisonTint)(rv::As<records::PartyMember>(PartyRecord(ActorIndex()))->status);
     MH_CALL(Sprite_SetClutStp)();
     MH_CALL(Sprite_EnsureAnimation)(static_cast<unsigned char>(Sprite_Current[8] + 4));
     Sprite_Current = saved;

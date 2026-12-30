@@ -270,7 +270,7 @@ S07_EXPORT void __cdecl Enlighten_AnchorToActor(void) {
     unsigned index;
     std::uint32_t table;
     if (rec[0x134] & 2) {
-        index = Mem(::bof3::Img(Enlighten_AnchorIndexB_addr) + Mem(::bof3::Img(BattlePhases_B89_addr))[0])[0];
+        index = Mem(::bof3::Img(Enlighten_AnchorIndexB_addr) + Mem(::bof3::Img(DragonForm_Current_addr))[0])[0];
         table = ::bof3::Img(Enlighten_AnchorOffsetsB_addr);
     } else {
         index = rec[0x89];

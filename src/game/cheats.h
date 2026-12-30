@@ -43,12 +43,12 @@ std::uint32_t Cheats_FaerieSpan(std::uint32_t span);
 std::uint32_t Cheats_FaerieSteps(std::uint32_t q, std::uint32_t level);
 
 // DIV-0226: true under BOF3X_LEARN=1, and (DIV-0244) with the behaviour
-// ExamineAlwaysLearns on (a mod's). Battle_MemberRollByAction
+// ExamineAlwaysLearns on (a mod's). Battle_LearnRoll
 // (src/game/battle/dragon_cmd.cpp) then answers 1 whenever its other tests
 // pass, whatever Rand gives: a member that watches an enemy learns the skill
 // the enemy uses, if the skill can be learned, the party does not know it
 // and the member's list has room. The coin flip for a skill that cannot be
-// learned (Battle_MemberCoinFlip) is not touched. False when unset.
+// learned (Battle_CannotLearnRoll) is not touched. False when unset.
 bool Cheats_LearnAlways();
 
 // DIV-0188: true when BOF3X_NO_FAIL names the minigame (common/minigames.h;

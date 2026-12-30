@@ -235,7 +235,7 @@ constexpr std::uint32_t kScratch = SharedScratch_addr;
 // kMoteCurrent: now KaiserMote_Current (symbols.toml).
 constexpr std::uint32_t kMoteStride = 0x2C;
 constexpr unsigned kMotes = 48;
-// kForm: now BattlePhases_B89 (symbols.toml).
+// kForm: now DragonForm_Current (symbols.toml).
 // kPartySet: now AreaW0b_PartySet (symbols.toml).
 constexpr std::uint32_t kFacing = 0x904AAC, kMemberCount = 0x929EC0;
 
@@ -400,7 +400,7 @@ void Disturb(std::uint32_t h) {
     case 6: mh::Mem(kFacing)[0] = static_cast<unsigned char>(word); break;
     case 7: mh::Mem(AreaW0b_PartySet_addr)[0] = PartySetValue(h >> 16); break;
     case 8: mh::Mem(Field_MemberCount_addr)[0] = static_cast<unsigned char>(word % 5); break;
-    case 9: mh::Mem(BattlePhases_B89_addr)[0] = Form(h >> 16); break;
+    case 9: mh::Mem(DragonForm_Current_addr)[0] = Form(h >> 16); break;
     case 10: {
         static const unsigned kFields[] = {4, 0xC, 0xE, 0x10, 0x14, 0x15, 0x18, 0x1C, 0x2E, 0x2F, 0x31, 0x5D};
         Sc()[kFields[v % 12]] = static_cast<unsigned char>(word);
@@ -419,7 +419,7 @@ void Seed(unsigned k) {
     }
     mh::SetPointer(KaiserMote_Current_addr, Mote(mh::Next() % kMotes));
     unsigned char* const cur = mh::Pointer(KaiserMote_Current_addr);
-    mh::Mem(BattlePhases_B89_addr)[0] = Form(mh::Next());
+    mh::Mem(DragonForm_Current_addr)[0] = Form(mh::Next());
     mh::Mem(AreaW0b_PartySet_addr)[0] = PartySetValue(mh::Next());
     mh::Mem(Field_MemberCount_addr)[0] = static_cast<unsigned char>(mh::Next() % 5);
     if (mh::Often()) mh::Mem(kFacing)[0] = static_cast<unsigned char>(mh::Next() % 4);
@@ -458,7 +458,7 @@ void Seed(unsigned k) {
     case kKaiserSprite_Glide: case kKaiserSprite_Brake: case kKaiserSprite_Tick: case kKaiserSprite_Breathe:
     case kKaiserSprite_Leave:
         if (mh::Often()) sc[9] = low(2);
-        if (k == kKaiser_LoadFormFile && mh::Often()) mh::Mem(BattlePhases_B89_addr)[0] = static_cast<unsigned char>(MH_PICK(7, 8, 9, 0));
+        if (k == kKaiser_LoadFormFile && mh::Often()) mh::Mem(DragonForm_Current_addr)[0] = static_cast<unsigned char>(MH_PICK(7, 8, 9, 0));
         if (k == kKaiser_ReloadParty)
             for (unsigned i = 0; i < 5; ++i) {
                 unsigned char* const m = mh::PartyOf(static_cast<unsigned char>(i));

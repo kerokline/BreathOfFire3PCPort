@@ -164,7 +164,7 @@ rounds each, with no harness edits; what the harness lacks is built in
   - `0x446770` logs the task's direction and dx / dz and writes a new pair;
   - every call that acts on `Sprite_Current` (`Sprite_ScriptTickOnce`,
     `_ScriptTick`, `_SetAnimation`, `_EnsureAnimation`, `_LoadPalette`,
-    `_SetClutStp`, `Battle_StatusTint`, `Field_MemberSprite`,
+    `_SetClutStp`, `Battle_PoisonTint`, `Field_MemberSprite`,
     `Sprite_UpdateScreen`) logs which sprite - MAGIC151 swaps it to a party
     record round them - and the screen update also logs `0x9039D8`;
   - `File_LoadDone` answers `kFlag` (its callers test all 32 bits);

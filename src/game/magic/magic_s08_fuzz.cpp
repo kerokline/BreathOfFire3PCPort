@@ -249,7 +249,7 @@ unsigned char* PrimAt(unsigned k) { return g_prims + 4 * (k % 64); }
 // kKind2: now Field_Kind2Z (symbols.toml).
 // kTints: now MoveScript_TintRecords (symbols.toml).
 // kBattleMore: now BattleSprites_HitBlock (symbols.toml).
-// kFormIndex: now BattlePhases_B89 (symbols.toml).
+// kFormIndex: now DragonForm_Current (symbols.toml).
 // kWardPool: now WardMote_Pool (symbols.toml).
 // kTrails: now EvilEyeBeam_Trails (symbols.toml).
 constexpr std::uint32_t kScratch = SharedScratch_addr;
@@ -451,7 +451,7 @@ void Disturb(std::uint32_t h) {
     case 6: SetWord(mh::Mem(EvilEyeBeam_Trails_addr + 2 * (v % (kTrailBytes / 2))), h & 0x10000 ? 0xFFFF : h >> 17); break;
     case 7:
         if (v & 1) SetWord(mh::Mem(kAbility), h & 0x20000 ? 0x2B : h >> 18);
-        else mh::Mem(BattlePhases_B89_addr)[0] = Byte(h >> 24);
+        else mh::Mem(DragonForm_Current_addr)[0] = Byte(h >> 24);
         break;
     default: break;
     }

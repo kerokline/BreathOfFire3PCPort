@@ -54,7 +54,7 @@ constexpr ::bof3::image::Va kAsk{0x904B74};              // u16 (read as u32 for
 constexpr ::bof3::image::Va kAbility{0x904B80};          // u16: the acting ability
 constexpr ::bof3::image::Va kGenes{0x904B84};            // u8[3]: the genes picked
 // kGeneCount: now BattleE5_GeneCount (symbols.toml). u8: how many of kGenes are picked, 0..3
-// kAiFlag: now BattleDamage_AiByteB97 (symbols.toml). u8: set by an AI row of kind 7
+// kAiFlag: now EnemyAI_Flag (symbols.toml). u8: set by an AI row of kind 7
 
 // --- the command menu's cells (docs/battle_menu_states.md) ---
 // kMenuActor: now BattleE4_MenuActor (symbols.toml). unsigned char *: the acting member's Party_Members record

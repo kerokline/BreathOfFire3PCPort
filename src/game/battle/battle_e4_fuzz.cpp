@@ -389,11 +389,11 @@ void Seed(unsigned k) {
     }
     case 0x44A010:
         if (bh::Half()) M(EventBattle_Id_addr)[0] = 0;
-        M(BattlePhases_AE6_addr)[0] = Byte({0, 1, 2, 3, 0xFF});
+        M(Battle_EscapeTries_addr)[0] = Byte({0, 1, 2, 3, 0xFF});
         M(BattlePhases_Initiative_addr)[0] = Byte({1, 0, bh::Next()});
         break;
     case 0x44A520:
-        M(BattlePhases_AE6_addr)[0] = Byte({2, 2, 1, bh::Next()});
+        M(Battle_EscapeTries_addr)[0] = Byte({2, 2, 1, bh::Next()});
         break;
     case 0x44A150:
         M(BattleE4_Step3_addr)[0] = Byte({2, 1, bh::Next()});

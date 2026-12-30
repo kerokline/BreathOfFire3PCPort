@@ -56,7 +56,7 @@ constexpr ::bof3::image::Va kTarget{0x904B54};           // u8: the effect's tar
 constexpr ::bof3::image::Va kResult{0x904B60};           // unsigned char *: the result record (+4 HP, +6 AP delta, +8 flags)
 constexpr ::bof3::image::Va kAbility{0x904B80};          // u16: the acting ability
 // kPairActor: now BattleFlow_ActorAt (symbols.toml). u8: slot 74 stores the actor here ...
-// kPairOther: now BattlePhases_B8B (symbols.toml). u8: ... and kOtherActor here
+// kPairOther: now Battle_ForcedTarget (symbols.toml). u8: ... and kOtherActor here
 // kGate: now BattleFlow_AnimGate (symbols.toml). u8: slot 97 stores 4
 // kHits: now Rest3c_Hits (symbols.toml). u8: slot 103's hit count
 // kByte660: now Rest3c_Byte660 (symbols.toml). u8: slot 62 stores 5 (Ability_CanUse's four bytes for ability 0x15 start here)

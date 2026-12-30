@@ -156,7 +156,7 @@ full read, and each `evidence` field cites the instructions):
   (eleven characters): +9 and +0xA from `0x64E04C` by character (or
   `0x64E058` by `0x904B89` with +0x134 bit 1), pose +8 + 0xC, a tick, state 5.
 - **State 5, `StateSwing`:** **`SwingCue`** counts +9 down with a tick once
-  per frame; at 0 the cue - 3 when `Battle_RollPendingFlag` answers, else
+  per frame; at 0 the cue - 3 when `Battle_RollInstantKill` answers, else
   `Rand() % 100` below `Field_State +0xBA` sets `0x904AA8` bit 7 and cue 3,
   otherwise cue 2 - then cue 4. **`SwingEnd`**, after the tick finishes:
   with bit 7, `BattleTask_Create(0, 2)`; `Battle_SetTargetFlag40(0x904B44)`,
@@ -206,7 +206,7 @@ full read, and each `evidence` field cites the instructions):
 
 Every callee here is ours already (`BattleObj_PickPose`, `ScriptTick`,
 `ScriptTickOnce`, `AreaMap_Elevation`, `Sprite_EnsureAnimation`,
-`Sprite_SetTint`, `Tint_Release`, `Battle_RollPendingFlag`,
+`Sprite_SetTint`, `Tint_Release`, `Battle_RollInstantKill`,
 `Battle_PlayActorCue`, `BattleTask_Create`, `Battle_SetTargetFlag40`,
 `File_LoadDone`, `Battle_LoadSoundByKey`, `Battle_ClearActorBit`) or the CRT
 `Rand`. No eighth-round group's address is called.

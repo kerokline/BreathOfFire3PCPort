@@ -165,15 +165,15 @@ constexpr unsigned kBannerColour = 0xA, kBlue = 3;
 // the entry's offset, or 0x15 when every entry was taken or there is no
 // banner; `actor` and `id` the step's own reads): the name in blue when the
 // actor is an enemy, the ability can be learnt (its record's u16 +0x14 bit
-// 0x200, the bit BattleAction_AbilityNotice and Battle_SettleFlag8 test) and
-// the party has not learnt it (Battle_ActionBitSet 0x453A90, the set 0x904088
+// 0x200, the bit BattleAction_AbilityNotice and Battle_LearnSkill test) and
+// the party has not learnt it (Battle_SkillKnown 0x453A90, the set 0x904088
 // that Examine and the masters fill, by the id's low byte, as
-// Battle_MemberRollByAction asks it).
+// Battle_LearnRoll asks it).
 void UnlearnedBlue(std::uint32_t entry, unsigned actor, unsigned id) {
     if (!battle_actions::g_unlearned_blue || entry % 0xC != 0) return;
     if (actor <= 2) return;
     if ((battle_actions::Word(battle_actions::At(::bof3::Img(battle_actions::at::kAbilityRecords.v) + id * 24 + 0x14)) & 0x200) == 0) return;
-    if (Battle_ActionBitSet(id & 0xFF) != 0) return;
+    if (Battle_SkillKnown(id & 0xFF) != 0) return;
     SetB(::bof3::Img(kBannerPool.v) + entry + kBannerColour, kBlue);
 }
 
@@ -423,7 +423,7 @@ const Callees kOriginals = {
     Battle_RemoveFromTurnOrder,
     Str_CopyN,
     Ability_ApCost,
-    Battle_PickFlag8Member,
+    Battle_PickLearner,
     Fn<unsigned char (__cdecl*)()>(::bof3::Code(kPickTarget.v)),
     Magic_LoadForAbility,
     File_LoadDone,
@@ -436,7 +436,7 @@ const Callees kOriginals = {
     Battle_AnyFlagF0,
     LoadDatFile,
     Gfx_ClutStripCopyRow,
-    Battle_SettleFlag8,
+    Battle_LearnSkill,
     BattleQueue_Push,
 };
 Callees g = kOriginals;
@@ -455,10 +455,10 @@ template <typename F> F Fn(std::uint32_t address) { return CodeFn(F, address); }
 const Callees kOriginals = {
     Fn<unsigned (__cdecl*)()>(::bof3::Code(bof3::addr::Battle_MarkFasterSide)),
     Fn<void (__cdecl*)()>(::bof3::Code(bof3::addr::Battle_TickCounters)),
-    {Fn<unsigned (__cdecl*)()>(::bof3::Code(bof3::addr::BattleStep_Expire4000)), Fn<unsigned (__cdecl*)()>(::bof3::Code(bof3::addr::BattleStep_Restore800)),
-     Fn<unsigned (__cdecl*)()>(::bof3::Code(bof3::addr::BattleStep_PartyWake40)), Fn<unsigned (__cdecl*)()>(::bof3::Code(bof3::addr::BattleStep_EnemyWake40)),
+    {Fn<unsigned (__cdecl*)()>(::bof3::Code(bof3::addr::BattleStep_Expire4000)), Fn<unsigned (__cdecl*)()>(::bof3::Code(bof3::addr::BattleStep_EggHatch)),
+     Fn<unsigned (__cdecl*)()>(::bof3::Code(bof3::addr::BattleStep_PartyWake)), Fn<unsigned (__cdecl*)()>(::bof3::Code(bof3::addr::BattleStep_EnemyWake)),
      Fn<unsigned (__cdecl*)()>(::bof3::Code(bof3::addr::BattleStep_PartyConfusionEnd)), Fn<unsigned (__cdecl*)()>(::bof3::Code(bof3::addr::BattleStep_EnemyConfusionEnd)),
-     Fn<unsigned (__cdecl*)()>(::bof3::Code(bof3::addr::BattleStep_Status80)), Fn<unsigned (__cdecl*)()>(::bof3::Code(bof3::addr::BattleStep_HpDrift)),
+     Fn<unsigned (__cdecl*)()>(::bof3::Code(bof3::addr::BattleStep_Poison)), Fn<unsigned (__cdecl*)()>(::bof3::Code(bof3::addr::BattleStep_HpDrift)),
      Fn<unsigned (__cdecl*)()>(::bof3::Code(bof3::addr::BattleStep_ApUpkeep))},
     Fn<void (__cdecl*)(int)>(::bof3::Code(bof3::addr::LoadDatFile)),
     Fn<void (__cdecl*)()>(::bof3::Code(bof3::addr::Battle_ClearCommands)),
@@ -1004,7 +1004,7 @@ extern "C" std::uint32_t __cdecl BattleAction_Kind3Dispatch(std::uint32_t throug
 // 0x904AA3 + 1.
 extern "C" void __cdecl BattleAction_Kind3Banner(void) {
     BH_CALL(Battle_ClearActingFlags)();
-    BH_CALL(BattleBanner_Add)(1, 0, 0, 0x1E, reinterpret_cast<const char*>(BattleE1_BannerText.Native()));
+    BH_CALL(BattleBanner_Add)(1, 0, 0, 0x1E, reinterpret_cast<const char*>(Battle_TextEscape.Native()));
     const unsigned char actor = BBattleE1(::bof3::Img(battle_e1::at::kActor.v));
     WindowRecords[4].state = 1;
     BH_CALL(Battle_SetActorBit)(actor);
@@ -1041,7 +1041,7 @@ extern "C" void __cdecl BattleAction_AbilityStep(void) { StepBattleActions(::bof
 //   - The cost - Ability_ApCost(the object's +5, the id's low byte, 1), or the
 //     byte 0x904B78 for 0x97 - goes to 0x904B88; above the actor's AP (+0x9A
 //     / +0xA6): system message 0x36, step 0, 0x904AA2 0.
-//   - Else 0x904AA5 = 0, 0x904AA8 |= 0x20 when Battle_PickFlag8Member
+//   - Else 0x904AA5 = 0, 0x904AA8 |= 0x20 when Battle_PickLearner
 //     answers 0, and 0x904AA3 counts one.
 //
 // As the original has it: the actor, its status and AP are read after the
@@ -1345,7 +1345,7 @@ extern "C" void __cdecl BattleAction_EffectLoaded(void) {
 extern "C" void __cdecl BattleAction_AfterStep(void) { StepBattleActions(::bof3::Img(BattleAction_AfterSteps_addr), BattleE4_Step2)(); }
 
 // original 0x42FDE0 (PSX 0x801D4008): with 0x904AA8 bit 2 and no actor
-// pending: Battle_SettleFlag8 non-zero gives 0x904AA5 = 0 and 0x904AA2 + 1;
+// pending: Battle_LearnSkill non-zero gives 0x904AA5 = 0 and 0x904AA2 + 1;
 // zero gives 0x904AA2 = 2 (past BattleAction_AbilityNotice to the enemy messages).
 extern "C" void __cdecl BattleAction_AfterSettle(void) {
     if ((B(::bof3::Img(battle_actions::at::kRoundFlags.v)) & 4) == 0) return;
@@ -1535,22 +1535,22 @@ extern "C" void __cdecl BattleRoundEnd_FasterStep() {
 namespace battle_turn_steps { std::uint8_t g_extra_round_clear = 0; }
 
 extern "C" __attribute__((disable_tail_calls)) void __cdecl BattleRoundEnd_CheckFaster() {
-    if (BattlePhases_B7A == 0 && BattleFlow_AnimGate == 0) {
+    if (Battle_ExtraRound == 0 && BattleFlow_AnimGate == 0) {
         switch (battle_turn_steps::g.mark_faster() & 0xFF) {
         case 1:
             if (BattlePhases_Initiative != 2) {
-                BattlePhases_B7A = 1;
+                Battle_ExtraRound = 1;
                 Inc(::bof3::Img(BattleE4_Step2_addr));
                 return;
             }
             Inc(::bof3::Img(BattleE4_Step2_addr)); // then the round ends, which zeroes it after Battle_TickCounters
             break;
         case 2:
-            BattlePhases_B7A = 2;
+            Battle_ExtraRound = 2;
             Inc(::bof3::Img(BattleE4_Step2_addr));
             return;
         case 3:
-            BattlePhases_B7A = BattlePhases_Initiative != 2 ? 3 : 2;
+            Battle_ExtraRound = BattlePhases_Initiative != 2 ? 3 : 2;
             Inc(::bof3::Img(BattleE4_Step2_addr));
             return;
         default:
@@ -1563,7 +1563,7 @@ extern "C" __attribute__((disable_tail_calls)) void __cdecl BattleRoundEnd_Check
     const std::uint32_t round = static_cast<std::uint32_t>(move_script::Long(move_script::At(::bof3::Img(battle_turn_steps::at::kRounds.v)))) + 1;
     move_script::SetLong(move_script::At(::bof3::Img(battle_turn_steps::at::kRounds.v)), static_cast<std::int32_t>(round));
     bof3::Achievements_RoundCounted(round);   // IDEAS I76: the round now starting, for the event that keys on it (no change to the battle)
-    BattlePhases_B7A = 0;
+    Battle_ExtraRound = 0;
     battle_turn_steps::g.tick_counters();
     BattleE4_Step2 = 0;
     Inc(::bof3::Img(BattleActions_Step_addr));
@@ -1721,7 +1721,7 @@ extern "C" unsigned __cdecl BattleStep_Expire4000() {
 // max HP, AP = max AP, +0x9C = +0xAE, then Battle_ClearStatus(member, 0x8FF).
 // If any, the window, and with one member its name (0x44A910) and line 0x2B,
 // with more line 0x2C. Enemies are not looked at.
-extern "C" unsigned __cdecl BattleStep_Restore800() {
+extern "C" unsigned __cdecl BattleStep_EggHatch() {
     unsigned count = 0, who = 0;
     for (unsigned i = 0; i <= 2; ++i) {
         if (Yes(battle_setup::g.skipped(i))) continue;
@@ -1751,11 +1751,11 @@ extern "C" unsigned __cdecl BattleStep_Restore800() {
 
 // original 0x430890 (PSX 0x801D5628, the same): the members' status 0x40,
 // lines 0x25 / 0x26.
-extern "C" unsigned __cdecl BattleStep_PartyWake40() { return WakeStep(true, 0x40, 0x25, 0x26); }
+extern "C" unsigned __cdecl BattleStep_PartyWake() { return WakeStep(true, 0x40, 0x25, 0x26); }
 
 // original 0x430970 (PSX 0x801D577C, the same): the enemies' status 0x40,
 // lines 0x25 / 0x27.
-extern "C" unsigned __cdecl BattleStep_EnemyWake40() { return WakeStep(false, 0x40, 0x25, 0x27); }
+extern "C" unsigned __cdecl BattleStep_EnemyWake() { return WakeStep(false, 0x40, 0x25, 0x27); }
 
 // original 0x430A50 (PSX 0x801D58DC, the same): the members' status 0x20,
 // lines 0x28 / 0x29.
@@ -1770,7 +1770,7 @@ extern "C" unsigned __cdecl BattleStep_EnemyConfusionEnd() { return WakeStep(fal
 // enemy +0x10A / +0x108), 0x446540(actor) sets the HP change, the effect
 // marked (+0x12C / +0x10C = 0x11) and 0x446FB0 told; if any, the window and
 // line 0x18.
-extern "C" unsigned __cdecl BattleStep_Status80() {
+extern "C" unsigned __cdecl BattleStep_Poison() {
     unsigned count = 0;
     for (unsigned i = 0; i <= 10; ++i) {
         if (Yes(battle_setup::g.skipped(i))) continue;
@@ -1816,7 +1816,7 @@ extern "C" unsigned __cdecl BattleStep_HpDrift() {
         const int n = static_cast<int>(member_rec->max_hp) + 10;
         if (member_rec->char_id == 6) w = static_cast<std::uint16_t>(w + n / -20);
         const unsigned char id = member_rec->char_id;
-        if ((id == 7 || id == 0) && (o[battle_setup::at::kPFlags] & 2) && BattlePhases_B89 == 0x12)
+        if ((id == 7 || id == 0) && (o[battle_setup::at::kPFlags] & 2) && DragonForm_Current == 0x12)
             w = static_cast<std::uint16_t>(w + n / -20);
         if (member_rec->weapon == 0x52) {
             w = static_cast<std::uint16_t>(w + n / 20);
@@ -2359,12 +2359,12 @@ void BattleAction_Inject() {
     BOF3_INJECT(BattleRoundEnd_FasterNext);
     BOF3_INJECT(BattleRoundEnd_StatusChain);
     BOF3_INJECT(BattleStep_Expire4000);
-    BOF3_INJECT(BattleStep_Restore800);
-    BOF3_INJECT(BattleStep_PartyWake40);
-    BOF3_INJECT(BattleStep_EnemyWake40);
+    BOF3_INJECT(BattleStep_EggHatch);
+    BOF3_INJECT(BattleStep_PartyWake);
+    BOF3_INJECT(BattleStep_EnemyWake);
     BOF3_INJECT(BattleStep_PartyConfusionEnd);
     BOF3_INJECT(BattleStep_EnemyConfusionEnd);
-    BOF3_INJECT(BattleStep_Status80);
+    BOF3_INJECT(BattleStep_Poison);
     BOF3_INJECT(BattleStep_HpDrift);
     BOF3_INJECT(BattleStep_ApUpkeep);
     BOF3_INJECT(Battle_ActorSkipped);

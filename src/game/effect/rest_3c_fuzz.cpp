@@ -112,7 +112,7 @@ const bh::Clone kAll61[] = {
     C("Effect_AsAbility5ARaiseStat1", 0x44D080, 0x19, kCalls44D080, BH_N(kCalls44D080), BH_FN(Effect_AsAbility5ARaiseStat1), 0xFF),   // slot 54
     C("Effect_AsAbility5C", 0x44D0A0, 0x15, kCalls44D0A0, BH_N(kCalls44D0A0), BH_FN(Effect_AsAbility5C), 0xFFFFFFFFu),   // slot 55
     C("Effect_AsAbility64", 0x44D0C0, 0x15, kCalls44D0C0, BH_N(kCalls44D0C0), BH_FN(Effect_AsAbility64), 0xFFFFFFFFu),   // slot 56
-    C("Effect_AsAbility57Inflict10", 0x44D0E0, 0x19, kCalls44D0E0, BH_N(kCalls44D0E0), BH_FN(Effect_AsAbility57Inflict10), 0xFF),   // slot 57
+    C("Effect_AsAbility57InflictSilence", 0x44D0E0, 0x19, kCalls44D0E0, BH_N(kCalls44D0E0), BH_FN(Effect_AsAbility57InflictSilence), 0xFF),   // slot 57
     C("Effect_AsAbility61", 0x44D100, 0x15, kCalls44D100, BH_N(kCalls44D100), BH_FN(Effect_AsAbility61), 0xFFFFFFFFu),   // slot 58
     C("Effect_AsAbility46", 0x44D120, 0x15, kCalls44D120, BH_N(kCalls44D120), BH_FN(Effect_AsAbility46), 0xFFFFFFFFu),   // slot 59
     C("Effect_AsAbility67", 0x44D140, 0x15, kCalls44D140, BH_N(kCalls44D140), BH_FN(Effect_AsAbility67), 0xFFFFFFFFu),   // slot 60
@@ -123,15 +123,15 @@ const bh::Clone kAll61[] = {
     C("Effect_ActorHpDamage1", 0x44D240, 0x15, kCalls44D240, BH_N(kCalls44D240), BH_FN(Effect_ActorHpDamage1), 0xFFFFFFFFu),   // slot 65
     C("Effect_ActorHpDamage2", 0x44D260, 0x15, kCalls44D260, BH_N(kCalls44D260), BH_FN(Effect_ActorHpDamage2), 0xFFFFFFFFu),   // slot 66
     C("Effect_InflictStatus4", 0x44D280, 0x9, kCalls44D280, BH_N(kCalls44D280), BH_FN(Effect_InflictStatus4), 0xFF),   // slot 67
-    C("Effect_DamageInflict40", 0x44D290, 0x98, kCalls44D290, BH_N(kCalls44D290), BH_FN(Effect_DamageInflict40), 0),   // slot 68
-    C("Effect_InflictStatus8", 0x44D330, 0x9, kCalls44D330, BH_N(kCalls44D330), BH_FN(Effect_InflictStatus8), 0xFF),   // slot 69
-    C("Effect_InflictStatus80", 0x44D340, 0xC, kCalls44D340, BH_N(kCalls44D340), BH_FN(Effect_InflictStatus80), 0xFF),   // slot 70
-    C("Effect_InflictStatus20", 0x44D350, 0xE, kCalls44D350, BH_N(kCalls44D350), BH_FN(Effect_InflictStatus20), 0xFF),   // slot 71
+    C("Effect_DamageInflictSleep", 0x44D290, 0x98, kCalls44D290, BH_N(kCalls44D290), BH_FN(Effect_DamageInflictSleep), 0),   // slot 68
+    C("Effect_InflictBlind", 0x44D330, 0x9, kCalls44D330, BH_N(kCalls44D330), BH_FN(Effect_InflictBlind), 0xFF),   // slot 69
+    C("Effect_InflictPoison", 0x44D340, 0xC, kCalls44D340, BH_N(kCalls44D340), BH_FN(Effect_InflictPoison), 0xFF),   // slot 70
+    C("Effect_InflictConfusion", 0x44D350, 0xE, kCalls44D350, BH_N(kCalls44D350), BH_FN(Effect_InflictConfusion), 0xFF),   // slot 71
     C("Effect_Heal5Ap1", 0x44D360, 0x26, nullptr, 0, BH_FN(Effect_Heal5Ap1), 0),   // slot 72
     C("Effect_Attack80", 0x44D390, 0x8C, kCalls44D390, BH_N(kCalls44D390), BH_FN(Effect_Attack80), 0),   // slot 73
     C("Effect_FlagActorPair", 0x44D420, 0x22, kCalls44D420, BH_N(kCalls44D420), BH_FN(Effect_FlagActorPair), 0xFFFFFFFFu),   // slot 74
     C("Effect_TargetRecalcParty", 0x44D450, 0x12B, kCalls44D450, BH_N(kCalls44D450), BH_FN(Effect_TargetRecalcParty), 0),   // slot 75
-    C("Effect_Inflict40Heal20Ap4", 0x44D580, 0x37, kCalls44D580, BH_N(kCalls44D580), BH_FN(Effect_Inflict40Heal20Ap4), 0),   // slot 76
+    C("Effect_InflictSleepHeal20Ap4", 0x44D580, 0x37, kCalls44D580, BH_N(kCalls44D580), BH_FN(Effect_InflictSleepHeal20Ap4), 0),   // slot 76
     C("Effect_Heal1", 0x44D5C0, 0xC, nullptr, 0, BH_FN(Effect_Heal1), 0),   // slot 77
     C("Effect_Heal80", 0x44D5D0, 0xC, nullptr, 0, BH_FN(Effect_Heal80), 0),   // slot 78
     C("Effect_Heal240", 0x44D5E0, 0xC, nullptr, 0, BH_FN(Effect_Heal240), 0),   // slot 79
@@ -141,15 +141,15 @@ const bh::Clone kAll61[] = {
     C("Effect_AsAbility63", 0x44D680, 0x15, kCalls44D680, BH_N(kCalls44D680), BH_FN(Effect_AsAbility63), 0xFFFFFFFFu),   // slot 83
     C("Effect_CureBFCHealMax", 0x44D6A0, 0x18, kCalls44D6A0, BH_N(kCalls44D6A0), BH_FN(Effect_CureBFCHealMax), 0xFFFFFFFFu),   // slot 84
     C("Effect_Heal5", 0x44D6C0, 0xC, nullptr, 0, BH_FN(Effect_Heal5), 0),   // slot 85
-    C("Effect_EnemyRaiseAAAE", 0x44D6D0, 0x9E, kCalls44D6D0, BH_N(kCalls44D6D0), BH_FN(Effect_EnemyRaiseAAAE), 0),   // slot 87
+    C("Effect_EnemyRaiseDropRows", 0x44D6D0, 0x9E, kCalls44D6D0, BH_N(kCalls44D6D0), BH_FN(Effect_EnemyRaiseDropRows), 0),   // slot 87
     C("Effect_AttackNoKill", 0x44D770, 0x6D, kCalls44D770, BH_N(kCalls44D770), BH_FN(Effect_AttackNoKill), 0),   // slot 88
     C("Effect_HalveTargetHp", 0x44D7E0, 0x6A, kCalls44D7E0, BH_N(kCalls44D7E0), BH_FN(Effect_HalveTargetHp), 0),   // slot 89
-    C("Effect_Inflict800Unguarded", 0x44D850, 0x59, kCalls44D850, BH_N(kCalls44D850), BH_FN(Effect_Inflict800Unguarded), 0),   // slot 90
+    C("Effect_InflictEggUnguarded", 0x44D850, 0x59, kCalls44D850, BH_N(kCalls44D850), BH_FN(Effect_InflictEggUnguarded), 0),   // slot 90
     C("Effect_DamageAllHp", 0x44D8B0, 0x6F, kCalls44D8B0, BH_N(kCalls44D8B0), BH_FN(Effect_DamageAllHp), 0),   // slot 91
     C("Effect_RandomPowerAttack", 0x44D920, 0xA5, kCalls44D920, BH_N(kCalls44D920), BH_FN(Effect_RandomPowerAttack), 0),   // slot 92
     C("Effect_TargetFlag2000", 0x44D9D0, 0x99, kCalls44D9D0, BH_N(kCalls44D9D0), BH_FN(Effect_TargetFlag2000), 0xFFFFFFFFu),   // slot 93
     C("Effect_SureHitHalfDamage", 0x44DA70, 0xCD, kCalls44DA70, BH_N(kCalls44DA70), BH_FN(Effect_SureHitHalfDamage), 0),   // slot 94
-    C("Effect_EnemyDouble94And96", 0x44DB40, 0x7D, kCalls44DB40, BH_N(kCalls44DB40), BH_FN(Effect_EnemyDouble94And96), 0),   // slot 95
+    C("Effect_EnemyDoubleZennyExp", 0x44DB40, 0x7D, kCalls44DB40, BH_N(kCalls44DB40), BH_FN(Effect_EnemyDoubleZennyExp), 0),   // slot 95
     C("Effect_DropFromTurnOrder", 0x44DBC0, 0x50, kCalls44DBC0, BH_N(kCalls44DBC0), BH_FN(Effect_DropFromTurnOrder), 0),   // slot 96
     C("Effect_FlushTurnOrder", 0x44DC10, 0x84, kCalls44DC10, BH_N(kCalls44DC10), BH_FN(Effect_FlushTurnOrder), 0),   // slot 97
     C("Effect_RaiseStat4By10", 0x44DCA0, 0x1D, kCalls44DCA0, BH_N(kCalls44DCA0), BH_FN(Effect_RaiseStat4By10), 0),   // slot 98
@@ -159,7 +159,7 @@ const bh::Clone kAll61[] = {
     C("Effect_RestoreAp10", 0x44DE00, 0x16, nullptr, 0, BH_FN(Effect_RestoreAp10), 0),   // slot 102
     C("Effect_MultiHit", 0x44DE20, 0xCA, kCalls44DE20, BH_N(kCalls44DE20), BH_FN(Effect_MultiHit), 0),   // slot 103
     C("Effect_AbilityDamageLessDef", 0x44DEF0, 0x8C, kCalls44DEF0, BH_N(kCalls44DEF0), BH_FN(Effect_AbilityDamageLessDef), 0),   // slot 104
-    C("Effect_HalfDamageInflict20", 0x44DF80, 0x41, kCalls44DF80, BH_N(kCalls44DF80), BH_FN(Effect_HalfDamageInflict20), 0),   // slot 105
+    C("Effect_HalfDamageInflictConfusion", 0x44DF80, 0x41, kCalls44DF80, BH_N(kCalls44DF80), BH_FN(Effect_HalfDamageInflictConfusion), 0),   // slot 105
     C("Effect_ActorStepThenHpToOne", 0x44DFD0, 0x28D, kCalls44DFD0, BH_N(kCalls44DFD0), BH_FN(Effect_ActorStepThenHpToOne), 0),   // slot 106
     C("Effect_ActorFlag8000", 0x44E260, 0x4E, kCalls44E260, BH_N(kCalls44E260), BH_FN(Effect_ActorFlag8000), 0),   // slot 107
     C("Effect_ActorFlag40Count", 0x44E2B0, 0x76, kCalls44E2B0, BH_N(kCalls44E2B0), BH_FN(Effect_ActorFlag40Count), 0),   // slot 108
@@ -245,7 +245,7 @@ const bh::Callee kCallees[] = {
     {"0x44CF60", at::kFlag200.v, at::kFlag200.v, 0, {}, bh::Answer::kGarbage, 0, 0},
     // R3D's (ours; rows keyed by address)
     // 0x44F1D0 (target, status): cmp bl, 2 and and esi, 0xFF on the target, handed on whole to callees that read
-    // its byte; Effect_Inflict40Heal20Ap4 pushes eax with the caller's upper bytes
+    // its byte; Effect_InflictSleepHeal20Ap4 pushes eax with the caller's upper bytes
     {"0x44F1D0", at::kInflictStatus.v, at::kInflictStatus.v, 2, {kU8, kAll}, bh::Answer::kGarbage, 0, 0},
     {"0x44F650", at::kRaiseStat.v, at::kRaiseStat.v, 2, {kAll, kAll}, bh::Answer::kGarbage, 0, 0},
     {"0x44FBB0", at::kRaiseByAbility.v, at::kRaiseByAbility.v, 1, {kAll}, bh::Answer::kFlag, 0, 0},

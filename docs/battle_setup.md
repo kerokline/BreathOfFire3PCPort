@@ -30,12 +30,12 @@ unless noted, all in `BATTLE.EMI#3` (md5 `8a80230e`, load `0x801D0C00`) but
 | `Battle_ClearActingFlags` | `0x4301B0` | 0xF6 | `0x801D4820` (call-anchored) | section 3 |
 | `Battle_TickCounters` | `0x4303D0` | 0x123 | `0x801D4D14` (callers) | section 3 |
 | `BattleStep_Expire4000` | `0x430640` | 0x150 | `0x801D524C` (no pair recorded; its place in the PSX chain driver `0x801D4FF4`) | section 2 |
-| `BattleStep_Restore800` | `0x430790` | 0xF9 | `0x801D54C8` | section 2 |
-| `BattleStep_PartyWake40` | `0x430890` | 0xD8 | `0x801D5628` | section 2 |
-| `BattleStep_EnemyWake40` | `0x430970` | 0xD2 | `0x801D577C` | section 2 |
+| `BattleStep_EggHatch` | `0x430790` | 0xF9 | `0x801D54C8` | section 2 |
+| `BattleStep_PartyWake` | `0x430890` | 0xD8 | `0x801D5628` | section 2 |
+| `BattleStep_EnemyWake` | `0x430970` | 0xD2 | `0x801D577C` | section 2 |
 | `BattleStep_PartyConfusionEnd` | `0x430A50` | 0xD8 | `0x801D58DC` | section 2 |
 | `BattleStep_EnemyConfusionEnd` | `0x430B30` | 0xD2 | `0x801D5A30` | section 2 |
-| `BattleStep_Status80` | `0x430C10` | 0x127 | `0x801D5B90` | section 2 |
+| `BattleStep_Poison` | `0x430C10` | 0x127 | `0x801D5B90` | section 2 |
 | `BattleStep_HpDrift` | `0x430D40` | 0x1F5 | `0x801D5D9C` | section 2 |
 | `BattleStep_ApUpkeep` | `0x430F40` | 0xEB | `0x801D62A8` | section 2 |
 | `Battle_ActorSkipped` | `0x431030` | 0x5F | `0x801D6494` | section 2 |
@@ -84,7 +84,7 @@ actors 3..10 the enemies, `0x93B960` stride 0x128 indexed by the actor less 3
   +1 +2 +4 +3 = 6 5 0 0, +0x12C / +0x10C = 0x11, `0x446FB0(actor)`; any:
   `Battle_OpenMsgWindow`, `Msg_SystemPtr(0x2D)`, `0x44A650(2, 0, 0, 0x2D,
   text)`. **The enemies' counter is read from the wrong array** - section 6.
-- `BattleStep_Restore800` - members with status 0x800 and +0x143 at 5:
+- `BattleStep_EggHatch` - members with status 0x800 and +0x143 at 5:
   counter 0, HP = max HP, AP = max AP, +0x9C = +0xAE,
   `Battle_ClearStatus(member, 0x8FF)`; one member: its name (`0x44A910`) and
   line 0x2B, more: 0x2C.
@@ -94,7 +94,7 @@ actors 3..10 the enemies, `0x93B960` stride 0x128 indexed by the actor less 3
   rolls `0x446CB0`, which reads the counter +0x12D / +0x10D: a hit zeroes the
   counter and clears the bit, a miss counts it up; one woken: its name
   (`0x44A910` / `0x44A960`) and the first line, more: the second.
-- `BattleStep_Status80` - status 0x80: both change words zeroed, then
+- `BattleStep_Poison` - status 0x80: both change words zeroed, then
   `0x446540(actor)` sets the HP change (from HP: (HP + 5) / 10 by its
   arithmetic), effect 0x11, `0x446FB0`; any: line 0x18.
 - `BattleStep_HpDrift` - per member the HP change word from 0: -1 while

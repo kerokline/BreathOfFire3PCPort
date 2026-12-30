@@ -129,16 +129,16 @@ after each - the cost [`battle_actions.md`](battle_actions.md) says ability
   `0x904B89` at 0x16 raises `+0xBB` / `+0xBA` by 0x1E through
   `0x446F80(v, 100)`, bits 11 / 13 zero `+0xB4` / `+0xAF`; `+0xA4` / `+0xA6`
   through `0x446F20(v, 100)`.
-- `Battle_MemberRollByAction` `0x453910`: `Battle_PickFlag8Member`'s test
+- `Battle_LearnRoll` `0x453910`: `Battle_PickLearner`'s test
   when the action record's `+4` has bit 9 - 0 when the member is out, lacks
-  `+0x130` bit 0, its `+0x124` is not the actor, `Battle_ActionBitSet` of the
-  action record's (`0x904B40`) byte `+2`, or `Battle_MemberListFull`; else 1
+  `+0x130` bit 0, its `+0x124` is not the actor, `Battle_SkillKnown` of the
+  action record's (`0x904B40`) byte `+2`, or `Battle_SkillListFull`; else 1
   when `Rand` leaves no remainder by the odds of the action row's high nibble
   (`0x65C4D9 + 0x18 id`; `0x64F104` when the member's effect state
   `0x66972C + its +0x89` is 6, else `0x64F0FC`).
-- `Battle_ActionBitSet` `0x453A90`: bit `action & 31` of the dword `0x904088
-  + 4 (action >> 5)` - the set `Battle_SettleFlag8` adds to.
-  `Battle_MemberListFull` `0x453AC0`: all ten bytes `+0xFE..` not 0.
+- `Battle_SkillKnown` `0x453A90`: bit `action & 31` of the dword `0x904088
+  + 4 (action >> 5)` - the set `Battle_LearnSkill` adds to.
+  `Battle_SkillListFull` `0x453AC0`: all ten bytes `+0xFE..` not 0.
 - `Battle_SetApPopup` `0x453EB0` (`EnemyOp_ReceiveAction` passes the result's
   AP delta; BE3's `0x441A90`, `0x442890`, BE5's `0x44C5C0`):
   `Battle_SetDamagePopup`'s twin - a pop-up task `BattleTask_Create(0, 1)`,
@@ -249,9 +249,9 @@ other callee is ours, by name.
 | `DragonGenes_SumCost` `0x4525B0` | BE5's `0x44FFA0`, `0x450610`, `0x450700` (twice), `0x450E70` |
 | `BattleFxDash_Dispatch` / `BattleFxPose_Dispatch` / `BattleFxTrail_Dispatch` | `BattleFx_Dispatch`'s stack table (ours, `battle_fx_tasks`) |
 | `Battle_RecalcStats` `0x453300` | BE2's `0x433DA0`, `0x434340`; BE3's `0x4420A0`, `0x442310`; BE4's `0x449A00`, `0x449C70`; BE5's `0x44B3A0`; `magic_s12`'s `0x4B2060` (ours); Capcom's `0x44D450` .. `0x44FB30` (16 sites nobody owns) |
-| `Battle_MemberRollByAction` `0x453910` | `Battle_PickFlag8Member` (ours, `battle_sprites`, three sites) |
-| `Battle_ActionBitSet` `0x453A90` | `Battle_SettleFlag8` (ours, `battle_sprites`); `boss_harness_eh`'s self-test copies it |
-| `Battle_MemberListFull` `0x453AC0` | `Battle_MemberCoinFlip` (ours, `battle_sprites`) |
+| `Battle_LearnRoll` `0x453910` | `Battle_PickLearner` (ours, `battle_sprites`, three sites) |
+| `Battle_SkillKnown` `0x453A90` | `Battle_LearnSkill` (ours, `battle_sprites`); `boss_harness_eh`'s self-test copies it |
+| `Battle_SkillListFull` `0x453AC0` | `Battle_CannotLearnRoll` (ours, `battle_sprites`) |
 | `Battle_SetApPopup` `0x453EB0` | `EnemyOp_ReceiveAction` (ours, `enemy_ai_ops`); BE3's `0x441A90`, `0x442890`; BE5's `0x44C5C0` |
 | `Field_SlotsReleaseOwner`, `Field_SlotStart` | areas 85, 174, 198 (`area_w2b`, `area_w4c`, `area_w4f`), `BossAmalgam_*` (`boss_sc`), `BossMyria_*` (`boss_sf`) |
 | the four cells | `MapCell_Handlers[40..43]` (`DrawLayer_Open`, read in place) |
@@ -267,7 +267,7 @@ build, `ledger_check.py` and `BOF3X_SHADOW='*'` after (section 6).
 | `magic_s33.cpp` | `kResetActor = 0x4514A0` | `bof3::addr::DragonForm_Transform` |
 | `magic_s12.cpp` | `kStatChanged = 0x453300` | `bof3::addr::Battle_RecalcStats` |
 | `battle_fx_tasks.cpp` | `BattleFx_Dispatch`'s slots 15, 16, 18 `H(0x452680)`, `H(0x452AD0)`, `H(0x452B60)` | `H(bof3::addr::BattleFxDash_Dispatch)`, `_Pose_`, `_Trail_` |
-| `battle_sprites.cpp` (and the comments of `battle_sprites_callees.h`) | `Raw<..>(0x453910)`, `(0x453A90)`, `(0x453AC0)` | `bof3::addr::Battle_MemberRollByAction`, `Battle_ActionBitSet`, `Battle_MemberListFull` |
+| `battle_sprites.cpp` (and the comments of `battle_sprites_callees.h`) | `Raw<..>(0x453910)`, `(0x453A90)`, `(0x453AC0)` | `bof3::addr::Battle_LearnRoll`, `Battle_SkillKnown`, `Battle_SkillListFull` |
 | `enemy_ai_ops_callees.h` | `kApPopup = 0x453EB0` | `bof3::addr::Battle_SetApPopup` |
 | `area_w2b_callees.h`, `area_w4c_callees.h`, `area_w4f_callees.h`, `boss_sc_callees.h`, `boss_sf_callees.h` | `kSlotsReleaseFor = 0x454A80`, `kSlotStart = 0x455290` | `bof3::addr::Field_SlotsReleaseOwner`, `Field_SlotStart` (four headers gained the `symbols.gen.h` include) |
 
@@ -390,7 +390,7 @@ the form byte (0x16 half the time).
   member's rebuild its tail indexes the **enemy** objects by the member's
   own number, so enemy 0..2's `+0xC4` / `+0xBF` are zeroed when that
   enemy's `+0x114` has bit 11 / 13. Kept.
-- **L3 - `Battle_MemberRollByAction` divides by the odds unchecked** (a zero
+- **L3 - `Battle_LearnRoll` divides by the odds unchecked** (a zero
   in `0x64F0FC` / `0x64F104` at the action row's nibble): ours aborts. Which
   nibbles the action rows use was not measured.
 - **L4 - `MapCell_DrawGroundSprite` divides by the record's byte 8
@@ -451,10 +451,10 @@ numbers are rounds of 6,000 that mismatched).
 | 27 | `stats` | RecalcStats: bit 11 zeroes +0xC5 | `Battle_RecalcStats` 2,961 |
 | 28 | `stats` | RecalcMemberStats: form 0x17 | `Battle_RecalcMemberStats` 1,255 |
 | 29 | `stats` | RecalcMemberStats: +0x57 into +0x36 | `Battle_RecalcMemberStats` 6,000 |
-| 30 | `stats` | MemberRoll: the odds tables swapped | `Battle_MemberRollByAction` 106 |
-| 31 | `stats` | MemberRoll: +0x125 for the actor | `Battle_MemberRollByAction` 2,573 |
-| 32 | `stats` | ActionBitSet: bit & 15 | `Battle_ActionBitSet` 1,515 |
-| 33 | `stats` | ListFull: nine bytes | `Battle_MemberListFull` 199 |
+| 30 | `stats` | MemberRoll: the odds tables swapped | `Battle_LearnRoll` 106 |
+| 31 | `stats` | MemberRoll: +0x125 for the actor | `Battle_LearnRoll` 2,573 |
+| 32 | `stats` | ActionBitSet: bit & 15 | `Battle_SkillKnown` 1,515 |
+| 33 | `stats` | ListFull: nine bytes | `Battle_SkillListFull` 199 |
 | 34 | `stats` | ApPopup: negative +0x27 = 2 | `Battle_SetApPopup` 2,617 |
 | 35 | `stats` | ApPopup: bit 2 for bit 3 | `Battle_SetApPopup` 769 |
 | 36 | `tasks` | TaskDispatch: +1 tested for the update | `BattleFxDash_Dispatch` 894; `BattleFxPose_Dispatch` 2,897; `BattleFxTrail_Dispatch` 2,916 |
@@ -520,11 +520,11 @@ the 39 (`analysis/calltrace/reach_dragon/reach_dragon_new.txt`):
 `DragonForm_Transform`, `_FindRecipe`, `_RecipeSlotHeld`,
 `_TryPartyRecipe`, `_Mix`, `_StatShift`, `_SetMixBytes`, `_MixAbilities`,
 `_AddAbilityRow`, `Battle_RecalcStats`, `Battle_RecalcMemberStats` (frame
-1798), `Battle_MemberRollByAction` (2366), `Battle_SetApPopup` (2526),
+1798), `Battle_LearnRoll` (2366), `Battle_SetApPopup` (2526),
 `DragonForm_ApplyRecipe` (3163). The coordinator's live check after the
 wave plays them; the other 24 (`DragonHistory_Leave`, `_PartyRecipe`,
-`DragonGenes_Held`, the tasks, `Battle_ActionBitSet`,
-`Battle_MemberListFull`, the slots, the cells) are fuzz only.
+`DragonGenes_Held`, the tasks, `Battle_SkillKnown`,
+`Battle_SkillListFull`, the slots, the cells) are fuzz only.
 
 ## 10. What nothing reached
 

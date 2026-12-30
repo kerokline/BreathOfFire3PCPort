@@ -495,7 +495,7 @@ Args Seed(unsigned k) {
     if (Half()) x.actor[1] = x.actor[0] <= 2 ? 3 + Next() % 8 : Next() % 3;
     if (Half()) At(::bof3::Img(at::kBattleFlags.v))[0] = static_cast<unsigned char>(Half() ? 0x80 : 0);
     if (Half()) At(Cond_Flags_addr + 0xd0)[0] = static_cast<unsigned char>(Half() ? 2 : Next() % 4);
-    if (Half()) At(BattlePhases_B7A_addr)[0] = static_cast<unsigned char>(Half() ? 0 : 1);
+    if (Half()) At(Battle_ExtraRound_addr)[0] = static_cast<unsigned char>(Half() ? 0 : 1);
     if (Half()) At(BattleFlow_AnimGate_addr)[0] = static_cast<unsigned char>(Half() ? 0 : 1);
     if (Half()) At(BattlePhases_Initiative_addr)[0] = static_cast<unsigned char>(Next() % 5);
     switch (k) {
@@ -609,7 +609,7 @@ Args Seed(unsigned k) {
         if (Half()) SetLong(At(::bof3::Img(at::kTurnCounter.v)), static_cast<std::int32_t>(Next() % 13 + (Half() ? 0 : (Next() % 4) << 8)));
         for (unsigned i = 0; i < 3; ++i)
             if (Half()) At(Battle_PartyStanding_addr + i)[0] = static_cast<unsigned char>(Next() % 3);
-        if (Half()) At(BattleDamage_AiByteB97_addr)[0] = static_cast<unsigned char>(Next() % 2);
+        if (Half()) At(EnemyAI_Flag_addr)[0] = static_cast<unsigned char>(Next() % 2);
         break;
     case kRowDoneK: {
         x.a[0] = Often() ? Address(EnemyAt(3 + Next() % 8) + at::kEObject) : (Battle_Enemies_addr + 0x80) - 0x80 + Next() % 0xA00;

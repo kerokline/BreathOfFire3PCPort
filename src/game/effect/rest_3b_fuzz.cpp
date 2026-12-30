@@ -143,31 +143,31 @@ const bh::Clone kAll64[] = {
     ROW(EffectSlot00_Miss, 0x44BED0, 0x5, kCalls44BED0),
     ROW(EffectSlot01_VariedHit, 0x44BEE0, 0x90, kCalls44BEE0),
     ROW(EffectSlot02_HitInflict4, 0x44BF70, 0x7C, kCalls44BF70),
-    ROW(EffectSlot03_HalfHitInflict20, 0x44BFF0, 0x41, kCalls44BFF0),
+    ROW(EffectSlot03_HalfHitInflictConfusion, 0x44BFF0, 0x41, kCalls44BFF0),
     ROW(EffectSlot04_AbilityPower, 0x44C040, 0x39, kCalls44C040),
-    ROW(EffectSlot05_Clear80, 0x44C080, 0x18, kCalls44C080),
+    ROW(EffectSlot05_ClearPoison, 0x44C080, 0x18, kCalls44C080),
     ROW(EffectSlot06_HpThirdHit, 0x44C0A0, 0x75, kCalls44C0A0),
     ROW(EffectSlot07_Heal, 0x44C120, 0x20, kCalls44C120),
     ROW0(EffectSlot09_Heal40, 0x44C150, 0xC),
     ROW0(EffectSlot10_Heal100, 0x44C160, 0xC),
     ROW0(EffectSlot11_HealFull, 0x44C170, 0x7D),
     ROW(EffectSlot12_Heal5Clear68, 0x44C1F0, 0x29, kCalls44C1F0),
-    ROW(EffectSlot13_Clear80, 0x44C220, 0x18, kCalls44C220),
-    ROW(EffectSlot14_Clear8, 0x44C240, 0x15, kCalls44C240),
+    ROW(EffectSlot13_ClearPoison, 0x44C220, 0x18, kCalls44C220),
+    ROW(EffectSlot14_ClearBlind, 0x44C240, 0x15, kCalls44C240),
     ROW(EffectSlot15_Clear100, 0x44C260, 0x18, kCalls44C260),
     ROW(EffectSlot16_ClearBFC, 0x44C280, 0x18, kCalls44C280),
     ROW(EffectSlot17_RaiseDown, 0x44C2A0, 0x84, kCalls44C2A0),
-    ROW(EffectSlot18_HalfHitInflict80, 0x44C330, 0x44, kCalls44C330),
+    ROW(EffectSlot18_HalfHitInflictPoison, 0x44C330, 0x44, kCalls44C330),
     ROW(EffectSlot19_StatMod0, 0x44C380, 0x9, kCalls44C380),
     ROW0(EffectSlot20_ApHeal20, 0x44C390, 0x16),
     ROW0(EffectSlot21_ApHeal100, 0x44C3B0, 0x16),
     ROW(EffectSlot24_StatMod1, 0x44C7C0, 0x9, kCalls44C7C0),
     ROW(EffectSlot25_StatMod2, 0x44C7D0, 0x9, kCalls44C7D0),
-    ROW(EffectSlot26_Inflict40, 0x44C7E0, 0x9, kCalls44C7E0),
-    ROW(EffectSlot27_Inflict20, 0x44C7F0, 0x9, kCalls44C7F0),
+    ROW(EffectSlot26_InflictSleep, 0x44C7E0, 0x9, kCalls44C7E0),
+    ROW(EffectSlot27_InflictConfusion, 0x44C7F0, 0x9, kCalls44C7F0),
     ROW(EffectSlot28_RaiseQuarter, 0x44C800, 0xD9, kCalls44C800),
     ROW(EffectSlot29_RaiseFull, 0x44C8E0, 0x5F, kCalls44C8E0),
-    ROW(EffectSlot30_HalfHitInflict8, 0x44C940, 0x41, kCalls44C940),
+    ROW(EffectSlot30_HalfHitInflictBlind, 0x44C940, 0x41, kCalls44C940),
     ROW(EffectSlot32_HalfHitPlus1, 0x44C9C0, 0x30, kCalls44C9C0),
     ROW(EffectSlot33_HitDropTurn, 0x44C9F0, 0xB4, kCalls44C9F0),
     ROW(EffectSlot34_HitIgnore8, 0x44CAB0, 0xD4, kCalls44CAB0),
@@ -175,10 +175,10 @@ const bh::Clone kAll64[] = {
     ROW(EffectSlot36_AbilityPower20, 0x44CC60, 0x24, kCalls44CC60),
     ROW(EffectSlot37_StatMod3, 0x44CC90, 0x9, kCalls44CC90),
     ROW(EffectSlot39_ElementHit, 0x44CD00, 0x3C, kCalls44CD00),
-    ROW(EffectSlot40_StatAAHit, 0x44CD40, 0x61, kCalls44CD40),
+    ROW(EffectSlot40_IntHit, 0x44CD40, 0x61, kCalls44CD40),
     ROW(EffectSlot41_StatSumHit2, 0x44CDB0, 0xC2, kCalls44CDB0),
     ROW(EffectSlot42_DoubleHit20, 0x44CE80, 0x61, kCalls44CE80),
-    ROW(EffectSlot43_Inflict10, 0x44CEF0, 0x9, kCalls44CEF0),
+    ROW(EffectSlot43_InflictSilence, 0x44CEF0, 0x9, kCalls44CEF0),
     ROW(EffectSlot44_AsAbility66, 0x44CF00, 0x15, kCalls44CF00),
     ROW(EffectSlot45_AsAbility65, 0x44CF20, 0x15, kCalls44CF20),
     ROW(EffectSlot46_AsAbility62, 0x44CF40, 0x15, kCalls44CF40),
@@ -370,7 +370,7 @@ void BattleFrame() {
         rv::As<records::BattleEnemy>(e)->status = static_cast<std::uint16_t>(bh::Half() ? bh::Next() | 0x4000 : bh::Next() & ~0x4000u);
     }
     SetWord(Mem(::bof3::Img(at::kAbility.v)), Word16({0, 1, 0x55, 0x5D, 0x62, 0x65, 0x66, 0xE2}) % 0xE4);
-    SetWord(Mem(Rest3b_PowerAdd2_addr), Word16({0, 1, 139, 140, 141, 142, 0xFFFF}));
+    SetWord(Mem(BattleDamage_AttackerAgi_addr), Word16({0, 1, 139, 140, 141, 142, 0xFFFF}));
     Mem(::bof3::Img(at::kPartyCount.v))[0] = static_cast<unsigned char>(bh::Next() % 4);
 }
 
@@ -445,7 +445,7 @@ void Disturb(U h) {
     case 4: Member(b)[0x91] = static_cast<unsigned char>(Member(b)[0x91] ^ 0x40); break;
     case 5: EnemyN(b)[0x93] = static_cast<unsigned char>(EnemyN(b)[0x93] ^ 0x40); break;
     case 6: bh::Pointer(BattleActorCopies_Command_addr)[0] = b; break;
-    default: SetWord(Mem(Rest3b_PowerAdd2_addr), h >> 20); break;
+    default: SetWord(Mem(BattleDamage_AttackerAgi_addr), h >> 20); break;
     }
 }
 

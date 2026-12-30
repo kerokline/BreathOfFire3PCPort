@@ -169,7 +169,7 @@ Notes on the scan:
   read at `0x57012F`, `0x570F47` / `0x570F68`, `0x4CEC67`, `0x4CEE21`,
   `0x570C75`). The exception is the two patch handlers' store to the record.
 - `battle_e6.cpp` does call `Rand` (lines 339, 341, 887), but from
-  `DragonForm_Mix` `0x4517A0` and `Battle_MemberRollByAction` `0x453910`,
+  `DragonForm_Mix` `0x4517A0` and `Battle_LearnRoll` `0x453910`,
   which no handler reaches.
 
 ### 3.2 `Rand`: one consumer, routed

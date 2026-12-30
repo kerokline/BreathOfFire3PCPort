@@ -58,7 +58,7 @@ macOS or Android.
 | The party loses no HP | `cheat.keep_hp=` 0 / 1 | `BOF3X_KEEP_HP=1` when on | off | our `Battle_ApplyDamage`, `BattleObj_HpApply`, `Effect_ApplyResult`, `Effect_ActorHpToDamage`, but not in fights 0x0D and 0x16 (§12) |
 | Abilities cost no AP | `cheat.keep_ap=` 0 / 1 | `BOF3X_KEEP_AP=1` when on | off | our `Ability_ApCost`, `DragonGenes_SumCost`, `Effect_ApplyResult` (§12) |
 | The triggered cheats' keys | `fkey.cheat_refill=`, `fpad.cheat_refill=`, `fkey.cheat_fish=`, `fpad.cheat_fish=` | in `BOF3X_FKEYS` | none | `WinGame_Action` (§13) |
-| An examining member always learns the enemy's skill | `cheat.learn=` 0 / 1 | `BOF3X_LEARN=1` when on | off | our `Battle_MemberRollByAction` `0x453910` answers 1 after its refusals (§8) |
+| An examining member always learns the enemy's skill | `cheat.learn=` 0 / 1 | `BOF3X_LEARN=1` when on | off | our `Battle_LearnRoll` `0x453910` answers 1 after its refusals (§8) |
 | The faerie village's speed | `cheat.faerie=` 0..10 | `BOF3X_FAERIE=n` when not 1 | 1 | the village's reads of the battle count, times n (§9) |
 
 Unset, nothing here changes a byte or a number: every harness and oracle
@@ -574,16 +574,16 @@ always learns the skill that the enemy uses" box in the Cheats sub-tab's
 Rewards and skills group), read by `Cheats_Inject` into `Cheats_LearnAlways()` (0 or 1, unset
 is off, anything else a `Fatal`).
 
-**The roll.** When an enemy acts, `Battle_PickFlag8Member` `0x4537A0` asks
+**The roll.** When an enemy acts, `Battle_PickLearner` `0x4537A0` asks
 each party member one of two tests, by bit `0x200` of the action record's
 u16 `+4` (`0x65C4DC + 0x18 id`), the "can be learned" bit:
 
 | Skill | Test | Refuses | Then passes on | The notice after (`BattleAction_AbilityNotice`) |
 |---|---|---|---|---|
-| can be learned | `Battle_MemberRollByAction` `0x453910` | member out; not watching (`+0x130` bit 0); watching another actor (`+0x124`); the party knows the skill (`Battle_ActionBitSet`, set `0x904088`); the member's list full (`Battle_MemberListFull`) | `Rand % odds == 0`, the odds a byte of `0x64F0FC` (`0x64F104` for character index 6) by the high nibble of the skill row's `0x65C4D9 + 0x18 id` | system message `0x24`, and `Battle_SettleFlag8` files the skill |
-| cannot | `Battle_MemberCoinFlip` `0x453A10` | member out; not watching; watching another actor; list full | an even `Rand` | system message `0x23`, nothing learned |
+| can be learned | `Battle_LearnRoll` `0x453910` | member out; not watching (`+0x130` bit 0); watching another actor (`+0x124`); the party knows the skill (`Battle_SkillKnown`, set `0x904088`); the member's list full (`Battle_SkillListFull`) | `Rand % odds == 0`, the odds a byte of `0x64F0FC` (`0x64F104` for character index 6) by the high nibble of the skill row's `0x65C4D9 + 0x18 id` | system message `0x24`, and `Battle_LearnSkill` files the skill |
+| cannot | `Battle_CannotLearnRoll` `0x453A10` | member out; not watching; watching another actor; list full | an even `Rand` | system message `0x23`, nothing learned |
 
-With the switch on, `Battle_MemberRollByAction` (ours,
+With the switch on, `Battle_LearnRoll` (ours,
 `src/game/battle/dragon_cmd.cpp`) answers 1 where it would have rolled.
 `Rand` is still called and the odds are still read, so a run with the switch
 on draws the same random numbers as one with it off up to the first skill
@@ -592,7 +592,7 @@ overfill a list. The coin flip is left alone - it decides only whether the
 "cannot be learned" notice shows (the owner's reading, 2026-11-12, which
 the bit confirms).
 
-**Verification.** 2026-11-12, headless (`BOF3X_SELFTEST_ONLY=1`, a clean copy of the four launcher files under `C:\Users\kerok\bof3x-runs\la1112`, the 32-bit build, `main` `2da78ec2` merged in). Unset, `BOF3X_SHADOW='*'` exits 0 with every fuzz group at 0 mismatches. With `BOF3X_LEARN=1 BOF3X_SHADOW=battle_e6` the log line `DIV-0226 a member that watches an enemy always learns its skill` and the fuzz differs in `Battle_MemberRollByAction` alone, 330 of 6,000 rounds (the rounds that reach the roll and lose it), the stand-ins' log 6 / 6 calls each time and no state byte different - the answer alone; the group's other functions at 0. With `BOF3X_LEARN=1 BOF3X_SHADOW=battle_sprites` every function is at 0 mismatches, `Battle_MemberCoinFlip` among them. `BOF3X_LEARN=2` is `FATAL: BOF3X_LEARN must be 0 or 1`; `BOF3X_LEARN=1 BOF3X_ORIGINAL=Battle_MemberRollByAction` is `FATAL: BOF3X_LEARN=1 needs Battle_MemberRollByAction ours, and it is disabled`. `ledger_check.py`, `ledger_registry.py --check` and `ledger_switches.py --check` pass; `dialog_test.py` all ok. **Not played:** nobody has learned a skill with the switch on.
+**Verification.** 2026-11-12, headless (`BOF3X_SELFTEST_ONLY=1`, a clean copy of the four launcher files under `C:\Users\kerok\bof3x-runs\la1112`, the 32-bit build, `main` `2da78ec2` merged in). Unset, `BOF3X_SHADOW='*'` exits 0 with every fuzz group at 0 mismatches. With `BOF3X_LEARN=1 BOF3X_SHADOW=battle_e6` the log line `DIV-0226 a member that watches an enemy always learns its skill` and the fuzz differs in `Battle_LearnRoll` alone, 330 of 6,000 rounds (the rounds that reach the roll and lose it), the stand-ins' log 6 / 6 calls each time and no state byte different - the answer alone; the group's other functions at 0. With `BOF3X_LEARN=1 BOF3X_SHADOW=battle_sprites` every function is at 0 mismatches, `Battle_CannotLearnRoll` among them. `BOF3X_LEARN=2` is `FATAL: BOF3X_LEARN must be 0 or 1`; `BOF3X_LEARN=1 BOF3X_ORIGINAL=Battle_LearnRoll` is `FATAL: BOF3X_LEARN=1 needs Battle_LearnRoll ours, and it is disabled`. `ledger_check.py`, `ledger_registry.py --check` and `ledger_switches.py --check` pass; `dialog_test.py` all ok. **Not played:** nobody has learned a skill with the switch on.
 
 **Played by the owner, 2026-11-12** (`main` `db9619da`): "The always-learn
 cheat appears to be working as intended". Not said: the owner's eye on Page 2 of the Cheats
