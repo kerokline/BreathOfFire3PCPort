@@ -516,7 +516,7 @@ const Callees kOriginals = {
     As<U (__cdecl*)(unsigned short)>(Sound_PlayEffect),
     As<U (__cdecl*)(U)>(Sound_LoadStream),
     Fn<unsigned char* __cdecl(U, U, U)>(::bof3::Code(bof3::addr::Char_AbilityList)),
-    Fn<U __cdecl(U, U, U)>(::bof3::Code(bof3::addr::Skill_CanUse)),
+    Fn<U __cdecl(U, U, U)>(::bof3::Code(bof3::addr::Ability_CanUse)),
     As<U (__cdecl*)()>(Window_FreeCurrent),
     Fn<U __cdecl(U)>(::bof3::Code(bof3::addr::EnemyAI_CondElement)),
     Fn<U __cdecl(const unsigned char*, U)>(::bof3::Code(bof3::addr::EnemyAI_RowDone)),
@@ -555,7 +555,7 @@ const Callees kOriginals = {
     Text_CharCount,
     Text_DrawAt,
     Text_DrawFont8,
-    Skill_ApCost,
+    Ability_ApCost,
 };
 Callees g = kOriginals;
 

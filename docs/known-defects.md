@@ -1254,7 +1254,7 @@ capture of Eastern Wyndia beside the port's frame). The owner, on the on/off
 pair the same evening: "Looks great".
 ## D43 — The battle skill list's cursor row and its raised row disagree once scrolled (candidate, latent)
 
-**Found:** reading `BattleMenu_DrawSkillList` `0x59D200` for group BJ of the
+**Found:** reading `BattleMenu_DrawAbilityList` `0x59D200` for group BJ of the
 seventh round, 2026-09-24 ([`battle_draw.md`](battle_draw.md)). Read, not
 seen; the PSX side not compared.
 

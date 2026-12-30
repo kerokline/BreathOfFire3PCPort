@@ -56,7 +56,7 @@ macOS or Android.
 | Items do not run out | `cheat.keep_items=` 0 / 1 | `BOF3X_KEEP_ITEMS=1` when on | off | our `BattleItemCmd_Commit`, `Battle_ReturnItem`, `FieldItems_UseOnMember` (§12) |
 | Masters teach at once | `cheat.masters=` 0 / 1 | `BOF3X_MASTERS=1` when on | off | our `MasterGrant_Step1Member` (§12) |
 | The party loses no HP | `cheat.keep_hp=` 0 / 1 | `BOF3X_KEEP_HP=1` when on | off | our `Battle_ApplyDamage`, `BattleObj_HpApply`, `Effect_ApplyResult`, `Effect_ActorHpToDamage`, but not in fights 0x0D and 0x16 (§12) |
-| Abilities cost no AP | `cheat.keep_ap=` 0 / 1 | `BOF3X_KEEP_AP=1` when on | off | our `Skill_ApCost`, `DragonGenes_SumCost`, `Effect_ApplyResult` (§12) |
+| Abilities cost no AP | `cheat.keep_ap=` 0 / 1 | `BOF3X_KEEP_AP=1` when on | off | our `Ability_ApCost`, `DragonGenes_SumCost`, `Effect_ApplyResult` (§12) |
 | The triggered cheats' keys | `fkey.cheat_refill=`, `fpad.cheat_refill=`, `fkey.cheat_fish=`, `fpad.cheat_fish=` | in `BOF3X_FKEYS` | none | `WinGame_Action` (§13) |
 | An examining member always learns the enemy's skill | `cheat.learn=` 0 / 1 | `BOF3X_LEARN=1` when on | off | our `Battle_MemberRollByAction` `0x453910` answers 1 after its refusals (§8) |
 | The faerie village's speed | `cheat.faerie=` 0..10 | `BOF3X_FAERIE=n` when not 1 | 1 | the village's reads of the battle count, times n (§9) |

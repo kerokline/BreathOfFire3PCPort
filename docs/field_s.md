@@ -134,11 +134,11 @@ time: `+0xA` the top, `+0xB` the cursor, `+0xC` a pick, `+0xD` the scroll), 5
 | `SharedList_SortMenu` | `0x584C10` | 0x117 | three rows: 0 arrange by hand, 1 and 2 `SharedList_Sort(row)` |
 | `SharedList_Arrange` | `0x584D30` | 0x23A | two entries picked and swapped |
 | `SharedList_Setup` | `0x584F90` | 0xFC | the joined records' list, windows 0, 1, 21 (and 5 without key item `0xF`) |
-| `SharedList_DrawList` | `0x585090` | 0x469 | window kind handler: the shared list's rows (`Menu_ListScroll`, `Menu_DrawSkillRow`), the title, the count (`0x591AC0`), the frame, the scroll bar |
+| `SharedList_DrawList` | `0x585090` | 0x469 | window kind handler: the shared list's rows (`Menu_ListScroll`, `Menu_DrawAbilityRow`), the title, the count (`0x591AC0`), the frame, the scroll bar |
 | `SharedList_DrawMember` | `0x585500` | 0x2D3 | window kind handler: a record's ten slots, its name, the frame |
 | `SharedList_Sort` | `0x5857E0` | 0x10 | `jmp [SharedList_Sorts + 4 * (arg & 0xFF)]`, unchecked |
 | `SharedList_Compact` | `0x5857F0` | 0x4E | the empty entries bubbled to the end (127 passes of `0x58BD50` swaps) |
-| `SharedList_SortCostDown` | `0x585840` | 0x76 | compacted, then sorted by the abilities' byte `+0x12` (the cost `Menu_DrawSkillRow` shows), largest first |
+| `SharedList_SortCostDown` | `0x585840` | 0x76 | compacted, then sorted by the abilities' byte `+0x12` (the cost `Menu_DrawAbilityRow` shows), largest first |
 | `SharedList_SortCostUp` | `0x5858C0` | 0x76 | the same, smallest first |
 | `SharedList_DrawItemCount` | `0x585940` | 0xB9 | window kind handler: the count of item `0x58` |
 
@@ -190,10 +190,10 @@ reads. Each callee's reading, and the fuzz's mask (`field_s_fuzz.cpp`,
 | `Menu_DrawBox` | the colour over entry registers; `x`, `y` words | `x`, `y`, `w`, `h` as `U16`, flags and colour bytes | `0xFFFF` x4, `0xFF` x2 |
 | `Menu_DrawBackdrop` | the kind in `al` over `eax` | `kind & 0xFF` | `0xFF` |
 | `Menu_DrawItemIcon`, `Menu_DrawHand`, `Menu_DrawBorder`, `Menu_DrawPiece`, `Menu_DrawPieces`, `Menu_DrawScrollBar`, `0x574400` | coordinates as words over callee leftovers | 16-bit coordinates, bytes (each function's comment) | `0xFFFF` / `0xFF` |
-| `Menu_DrawSkillRow` | the kind as a flag index over a stack dword; the lit row's colour likewise | `kind & 0xFF`, six bits of the colour (via `Text_DrawAt` / `Text_DrawFont8`), `cost & 0xFF` | `0xFFFF`, `0xFFFF`, `0xFF`, `0xFF`, -, `0xFF`, `0xFF` |
+| `Menu_DrawAbilityRow` | the kind as a flag index over a stack dword; the lit row's colour likewise | `kind & 0xFF`, six bits of the colour (via `Text_DrawAt` / `Text_DrawFont8`), `cost & 0xFF` | `0xFFFF`, `0xFFFF`, `0xFF`, `0xFF`, -, `0xFF`, `0xFF` |
 | `Text_DrawAt`, `Text_DrawFont8`, `Text_DrawFont12` | colours as a byte over stack or argument upper bytes; `x` over callee leftovers | `x`, `y` as shorts; `Text_DrawString` reads the colour's byte, the fonts six bits | `0xFFFF`, `0xFFFF`, `0xFF` / `0x3F` |
 | `Msg_SystemPtr` | `0x63 + index`, `0xDE + k`, `0x65 + bit` over leftovers | `id & 0xFFFF` (`msg_pool.cpp`) | `0xFFFF` |
-| `Skill_FlagIndex`, `Item_HelpMessage`, `Inventory_Add`, `Inventory_Count`, `AbilityList_Add`, `PartySet_Load`, `Field_MemberSprite`, `Party_Count` | bytes loaded into `al` / `cl` / `dl` over leftovers | each reads the low bytes (`char_stats.cpp`, `scena_sx.cpp`, `field_event.cpp`) | `0xFF` each |
+| `Ability_FlagIndex`, `Item_HelpMessage`, `Inventory_Add`, `Inventory_Count`, `AbilityList_Add`, `PartySet_Load`, `Field_MemberSprite`, `Party_Count` | bytes loaded into `al` / `cl` / `dl` over leftovers | each reads the low bytes (`char_stats.cpp`, `scena_sx.cpp`, `field_event.cpp`) | `0xFF` each |
 
 `Crt_sprintf` is re-listed with three words (the standard row logs a fourth,
 the caller's stack: every format here takes one number). **For the harness

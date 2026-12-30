@@ -158,7 +158,7 @@ const bh::Clone kAll61[] = {
     C("Effect_HealAndCureBFC", 0x44DDD0, 0x30, kCalls44DDD0, BH_N(kCalls44DDD0), BH_FN(Effect_HealAndCureBFC), 0),   // slot 101
     C("Effect_RestoreAp10", 0x44DE00, 0x16, nullptr, 0, BH_FN(Effect_RestoreAp10), 0),   // slot 102
     C("Effect_MultiHit", 0x44DE20, 0xCA, kCalls44DE20, BH_N(kCalls44DE20), BH_FN(Effect_MultiHit), 0),   // slot 103
-    C("Effect_SkillDamageLessDef", 0x44DEF0, 0x8C, kCalls44DEF0, BH_N(kCalls44DEF0), BH_FN(Effect_SkillDamageLessDef), 0),   // slot 104
+    C("Effect_AbilityDamageLessDef", 0x44DEF0, 0x8C, kCalls44DEF0, BH_N(kCalls44DEF0), BH_FN(Effect_AbilityDamageLessDef), 0),   // slot 104
     C("Effect_HalfDamageInflict20", 0x44DF80, 0x41, kCalls44DF80, BH_N(kCalls44DF80), BH_FN(Effect_HalfDamageInflict20), 0),   // slot 105
     C("Effect_ActorStepThenHpToOne", 0x44DFD0, 0x28D, kCalls44DFD0, BH_N(kCalls44DFD0), BH_FN(Effect_ActorStepThenHpToOne), 0),   // slot 106
     C("Effect_ActorFlag8000", 0x44E260, 0x4E, kCalls44E260, BH_N(kCalls44E260), BH_FN(Effect_ActorFlag8000), 0),   // slot 107
@@ -221,9 +221,9 @@ U CalcEffect(const U* a, U answer) {
 // ours): each read of the callee's (capstone, 2026-10-04).
 const bh::Callee kCallees[] = {
     // ours, not in the standard sets.
-    // Effect_SkillDamage 0x44ED10: `caster` unread; the target handed on (push ebx) to the affinity helpers and
+    // Effect_AbilityDamage 0x44ED10: `caster` unread; the target handed on (push ebx) to the affinity helpers and
     // compared as a byte (cmp bl, cl; and ebx, 0xFF); power `and ecx, 0xFFFF`; psi `mov cl, byte [esp + 0x18]`
-    {"Effect_SkillDamage", bof3::addr::Effect_SkillDamage, KeyOf(&::Effect_SkillDamage), 4, {0, kU8, kU16, kU8},
+    {"Effect_AbilityDamage", bof3::addr::Effect_AbilityDamage, KeyOf(&::Effect_AbilityDamage), 4, {0, kU8, kU16, kU8},
      bh::Answer::kGarbage, 0, 0},
     // Effect_HealAmount 0x44F130: `caster` unread; the target `cmp al, 2` then `and eax, 0xFF`
     {"Effect_HealAmount", bof3::addr::Effect_HealAmount, KeyOf(&::Effect_HealAmount), 2, {0, kU8}, bh::Answer::kGarbage, 0, 0},

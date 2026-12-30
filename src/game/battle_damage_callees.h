@@ -106,7 +106,7 @@ constexpr ::bof3::image::Va kSkillHandler{0x64E540};   // u8 per ability id: the
 constexpr ::bof3::image::Va kItemHandlers{0x64E72C};   // 4 pointers to u8 per item id, by category
 // kHandlers: now Effect_Handlers (symbols.toml). 130 effect handlers
 constexpr unsigned kHandlerCount = 130;
-constexpr ::bof3::image::Va kPowerVariance{0x64E94C};  // u16 x 8: 85..120 percent (Effect_SkillDamage)
+constexpr ::bof3::image::Va kPowerVariance{0x64E94C};  // u16 x 8: 85..120 percent (Effect_AbilityDamage)
 constexpr ::bof3::image::Va kElementTable{0x64E95C};   // s16 per affinity class (Battle_ElementAffinity)
 constexpr ::bof3::image::Va kHealTable{0x64E99C};      // s16 per holy class (Effect_HealAmount)
 constexpr std::uint32_t kWeaponElement = 0x13;      // NameTable_Weapons record +0x13

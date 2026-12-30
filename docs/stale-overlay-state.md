@@ -470,4 +470,4 @@ run the dynamic check over their scenes, before trusting them clean.
 | `0x66B268..0x66B470` | 520 | `ETC/SHOP.EMI#0` | shop | `MasterWin_DrawList`, `ShopWin_DrawRowMenu` |
 | `0x66B470..0x66B4A0` | 48 | `ETC/BATE.EMI#0` | bate | `MasterWin_DrawPortrait` |
 | `0x66B4A0..0x66B4AE` | 14 | `ETC/SHOP.EMI#0` | shop | `Shop_DrawBuyDetail`, `Shop_DrawBuyList`, `Shop_DrawSellDetail` |
-| `0x66B4AE..0x66B534` | 134 | `BATTLE/BATTLE.EMI#15` | battle | `BattleEquipWin_Draw`, `BattleEquipWin_DrawItems`, `BattleMenu_DrawItemList`, `BattleMenu_DrawSkillList` +1 |
+| `0x66B4AE..0x66B534` | 134 | `BATTLE/BATTLE.EMI#15` | battle | `BattleEquipWin_Draw`, `BattleEquipWin_DrawItems`, `BattleMenu_DrawItemList`, `BattleMenu_DrawAbilityList` +1 |

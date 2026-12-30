@@ -81,7 +81,7 @@ The cross comes up for the members in turn order, so the caster is whoever
 acts first - Rei, in this fight. Every member holds the id, so it does not
 matter which.
 
-`Skill_CanUse` mode 2 refuses five abilities unless a byte agrees
+`Ability_CanUse` mode 2 refuses five abilities unless a byte agrees
 (`battle_window_draw.cpp`): the sweep pokes AP 0 for `0x8C` and `+0x1E` 0
 for `0x14`; `0x15` and `0x3E` want four zero bytes the fight has; `0x97`
 wants no event battle.
@@ -203,7 +203,7 @@ First pass, chunks of ten, speed 4, 108 s a chunk: **150 done**, four
 and not the failing id's: the cast *before* it left a message open that
 waits for a button - Sanctuary (58) "All auxiliary magic dispelled!",
 Weretiger (64, Rei's change), Foretell (68) "Terrible luck. Lucky color:"
-and Accession (151, refused by `Skill_CanUse`: its row greyed, the seek's
+and Accession (151, refused by `Ability_CanUse`: its row greyed, the seek's
 three confirms gave up) - and the recipe pressed nothing while it waited
 for the next input phase, so the wait timed out on battle phase 3 after
 9,000 frames. Since then the wait for the input phase is a `seek circle`
@@ -242,7 +242,7 @@ cast, the list shot `aNNN_list.png`):
 ### 4.1 The re-run
 
 The four lost ids (60, 66, 70, 152) and the three stalled-after ids (59,
-65, 69) all `done`; Accession (151) `refused` again - `Skill_CanUse` greys
+65, 69) all `done`; Accession (151) `refused` again - `Ability_CanUse` greys
 it in this fight. Accession is the dragon screen, which is tested elsewhere
 (the owner, 2026-10-26): skipped by design, not an open row. **The member
 side ends 157 done of 158, 1 skipped (Accession), 0 failed**, 357 recipe frames a cast on

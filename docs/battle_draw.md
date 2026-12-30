@@ -26,7 +26,7 @@ route's trace `analysis/calltrace/recipe_combat/bof3x.callcounts.tsv`.
 | `0x5A18B0` | `D3d_DrawLineG2` | `0x14D` (to `0x5A19FC`), code `0x50`, entry 11 | 3,140 from `0x59F144` | none |
 | `0x5A1B50` | `D3d_DrawLineG3` | `0x1BE` (to `0x5A1D0D`), code `0x58`, entry 12 | 3,140 from `0x59F152` | none |
 | `0x59CD00` | `BattleMenu_DrawItemList` | `0x4F2` (to `0x59D1F1`), 25 calls | 222 from `0x59CB59` | none in `pairs_propagated.json` |
-| `0x59D200` | `BattleMenu_DrawSkillList` | `0x436` (to `0x59D635`), 23 calls | 284 from `0x59CBD9` | none in `pairs_propagated.json` |
+| `0x59D200` | `BattleMenu_DrawAbilityList` | `0x436` (to `0x59D635`), 23 calls | 284 from `0x59CBD9` | none in `pairs_propagated.json` |
 | `0x573050` | `AreaMap_TintClut` | `0x28` (to `0x573077`), a call and a tail `jmp` | 12 (6 from `0x4FB03A`, 6 from `0x4FB099`) | `0x801565B4` |
 
 The queue's sizes were right for all six. The handlers' codes are from
@@ -97,7 +97,7 @@ while its bits `0xF0` are set, else 0), 51 frame pieces, and
 `Menu_DrawScrollBar(0x656B00[+0xA], +0xB, x + 0x90, y + 0x18, 7, 0x80, 0x5C)`
 - a total of `0x80` even for category 4, where the field list passes `0x20`.
 
-**`BattleMenu_DrawSkillList(window)`** - the same frame over a skill list.
+**`BattleMenu_DrawAbilityList(window)`** - the same frame over an ability list.
 The record: `+8` the usable test's mode; `+9` the arrow bits and the
 countdown (a byte here); `+0xA` and `+0xB` the member and the list's kind,
 handed to group BD's `0x591E50(+0xA, +0xB, 1)` (it answers a 10-byte list in
@@ -105,7 +105,7 @@ the member's battle record `0x802DC0 + 0x14C m`, `+0x6A/+0x74/+0x7E` for kinds
 1..3, `+0x60` else - read, not taken); `+0xC` a mark, `+0xD` the cursor;
 `+0x10` the top (a byte to the scroll step, read back as an **s16** per row);
 word `+0x14` selects the title `0x66B5B0` (`0x66A220`, which
-[`dialogue-localisation.md`](dialogue-localisation.md) names the skill list's
+[`dialogue-localisation.md`](dialogue-localisation.md) names the ability list's
 header 龙技) over `0x66B5A0[+0xB]`. The box with flags 0; the scroll step on
 `+0x10`; per id: `0x57DA70(+8, 0x929F06, id)` - dim when it answers 0;
 colour 7 / 0, and 2 when the **row index** equals `+0xD`; `0x591DB0(0x929F06,
@@ -142,7 +142,7 @@ BD's, from their first instructions, 2026-09-23:
   `dim & 0xFF` there); `record` is the name to `Text_CharCount` and
   `Text_DrawAt(x + 0xA, y, colour, n, record)`; `number & 0xFF` into
   `sprintf(0x904BA0, 0x64D3EC, ...)` and `Text_DrawFont8(x + 0x6D, y + 2,
-  colour, ...)`. So: one skill row - icon, name, number.
+  colour, ...)`. So: one ability row - icon, name, number.
 - `0x591E50(a, b, c)`: `a & 0xFF`, `b & 0xFF`, `c` tested as a byte.
 - `0x57DA70(mode, member, id)`: `id` tested as a byte and masked, `mode & 0xFF`,
   `member` masked for its own index and passed whole to `0x591DB0`.
@@ -169,22 +169,22 @@ recording stand-in, ours on the same stand-ins through `battle_draw::g`.
 - **The lists** log into this file's own log (320 calls; a round makes up to
   about a hundred - more than `d3d_fuzz`'s 48 hold). Seeded: the window at
   x, y near 0 / `0x7FFF` / `0x8000` / `0xFFFF`; greyed 0 half the time; tops
-  0..3 mostly, any byte else, and the skill list's high byte of `+0x10` 0,
-  `0xFF`, 1 or `0x80`; cursor and mark as `top + 0..8` and (skill list) as a
+  0..3 mostly, any byte else, and the ability list's high byte of `+0x10` 0,
+  `0xFF`, 1 or `0x80`; cursor and mark as `top + 0..8` and (ability list) as a
   row index `0..8` - both of the original's tests; the categories 0..4; word
-  `+0x14` zero half the time; a third of the inventory ids and skill ids 0;
+  `+0x14` zero half the time; a third of the inventory ids and ability ids 0;
   party bytes and the menu member small, now and then any byte. The scroll
   step answers offsets 0, -1..-11 or any byte, moving 0, 1 or 2, and moves
   the top or state now and then; `Item_CanUse` and `0x57DA70` answer 0, 1 or
   any byte; `Text_CharCount` 0..19 (the centring goes negative). The
   stand-ins then change, a quarter of the time each, the window colour, the
   menu member, a byte of the record, a party byte, **an id or count of a row
-  in view** or a byte of the skill list in view (targeted - see I23 below),
+  in view** or a byte of the ability list in view (targeted - see I23 below),
   a mark or the cursor, or word `+0x10` / `+0x14`. The rules both originals
   would otherwise fault on are kept: a category 4 stays 4 (D40's null counts
-  pointer), the skill title index stays 0..4 (`0x66B5A0[5]` is not a pointer).
+  pointer), the ability title index stays 0..4 (`0x66B5A0[5]` is not a pointer).
   Compared: every call with its arguments (text by hash), the window, the
-  skill list, the inventory `0x904154..0x904703`, the party lists, colour,
+  ability list, the inventory `0x904154..0x904703`, the party lists, colour,
   menu member and the print buffer.
 - **The tint**: the status byte with bit 0 set half the time; levels 0, 1, -1,
   `0x7F`, -128, `0x1F`, -31 or any dword.
@@ -193,7 +193,7 @@ Result, 2026-09-23: **102,000 rounds, 0 mismatches.** Per function (rounds /
 calls out / covered): `D3d_DrawPolyG3` 20,000 / 180,000 / 6,633 under
 `0x007F`; `D3d_DrawLineG2` 20,000 / 160,000 / 6,657; `D3d_DrawLineG3` 20,000 /
 180,000 / 6,543; `BattleMenu_DrawItemList` 20,000 / 1,417,961 / 16,683 with a
-scrolled top; `BattleMenu_DrawSkillList` 20,000 / 1,638,849 / 16,690;
+scrolled top; `BattleMenu_DrawAbilityList` 20,000 / 1,638,849 / 16,690;
 `AreaMap_TintClut` 2,000 / 2,024 / 1,012 with the tint on.
 `BOF3X_SHADOW='*'`: exit 0, no mismatch, 806 ours.
 
@@ -248,25 +248,25 @@ first run's verdicts were the same except I23 and S15, below.
 | I22 | items: counts not advanced on an empty row | 14,242 |
 | I23 | items: the shadow row's id read before `Item_CanUse` | 5 - **not refused on the first run** (the fuzz was blind: a random byte of the whole inventory hardly ever hit the row in view); the disturbance was aimed at the rows in view and the control refused |
 | I24 | items: `Item_CanUse` called when greyed too | 10,928 |
-| S1 | skills: colour 2 on top + row (section 5's quirk "fixed") | 7,043 |
-| S2 | skills: top read as an unsigned byte | 2,374 |
-| S3 | skills: record stride `0x14` | 19,990 |
-| S4 | skills: number and icon swapped | 19,980 |
-| S5 | skills: usable inverted | 19,991 |
-| S6 | skills: title by the member | 5,659 |
-| S7 | skills: countdown keeps a zero-nibble byte | 1,821 |
-| S8 | skills: bottom row of 9 pieces (the item list's) | 20,000 |
-| S9 | skills: the two extra pieces always | 6,202 |
-| S10 | skills: scroll top read after the lookup | 731 |
-| S11 | skills: scroll total `0x80` | 20,000 |
-| S12 | skills: box flags `+9` | 10,017 |
-| S13 | skills: cursor read once for both tests | 383 |
-| S14 | skills: list arguments swapped | 19,930 |
-| S15 | skills: scroll step on `+0xB` | refused by a **fault** only (the step's stand-in writes the top, here the title index, out of 0..4, and both sides read a non-pointer) - replaced by S15b |
-| S15b | skills: scroll step on `+0x11` | 20,000 |
-| S16 | skills: title centred on 12 | 20,000 |
-| S17 | skills: number's id read before the usable test | 324 |
-| S18 | skills: raised row at `+ 2` | 5,056 |
+| S1 | abilities: colour 2 on top + row (section 5's quirk "fixed") | 7,043 |
+| S2 | abilities: top read as an unsigned byte | 2,374 |
+| S3 | abilities: record stride `0x14` | 19,990 |
+| S4 | abilities: number and icon swapped | 19,980 |
+| S5 | abilities: usable inverted | 19,991 |
+| S6 | abilities: title by the member | 5,659 |
+| S7 | abilities: countdown keeps a zero-nibble byte | 1,821 |
+| S8 | abilities: bottom row of 9 pieces (the item list's) | 20,000 |
+| S9 | abilities: the two extra pieces always | 6,202 |
+| S10 | abilities: scroll top read after the lookup | 731 |
+| S11 | abilities: scroll total `0x80` | 20,000 |
+| S12 | abilities: box flags `+9` | 10,017 |
+| S13 | abilities: cursor read once for both tests | 383 |
+| S14 | abilities: list arguments swapped | 19,930 |
+| S15 | abilities: scroll step on `+0xB` | refused by a **fault** only (the step's stand-in writes the top, here the title index, out of 0..4, and both sides read a non-pointer) - replaced by S15b |
+| S15b | abilities: scroll step on `+0x11` | 20,000 |
+| S16 | abilities: title centred on 12 | 20,000 |
+| S17 | abilities: number's id read before the usable test | 324 |
+| S18 | abilities: raised row at `+ 2` | 5,056 |
 | T1 | tint: bit 1 tested | 1,001 |
 | T2 | tint: rows `0xFFFF` | 1,012 |
 | T3 | tint: blue from the level's byte | 505 |
@@ -274,8 +274,8 @@ first run's verdicts were the same except I23 and S15, below.
 
 ## 5. Found on the way
 
-**Candidate defect (Capcom's, kept): the skill list's highlight colour and its
-raised row disagree once the list is scrolled.** `BattleMenu_DrawSkillList`
+**Candidate defect (Capcom's, kept): the ability list's highlight colour and its
+raised row disagree once the list is scrolled.** `BattleMenu_DrawAbilityList`
 colours a row 2 when its **row index** `i` equals `+0xD` (`cmp dl, al` at
 `0x59D2D6`, `dl` the byte counter), but raises it over a shadow when **top +
 i** (`s16 +0x10`) equals `+0xD` (`cmp ebp, edx` at `0x59D31B`). With the top at
@@ -287,7 +287,7 @@ at screen position `+0xD` gets colour 2, unraised. A
 depends on the step code (`0x66B560`'s, not read) keeping `+0xD` absolute, and
 on a member having more than seven entries in one list. Ours keeps it
 (control S1 refuses the fix). For the coordinator to number; worth a look in
-game with a long skill list scrolled down.
+game with a long ability list scrolled down.
 
 **D40's two bounds recur** in `BattleMenu_DrawItemList`: the byte row counter
 against `moving + 7`, and the category read once for the arrays but again per
@@ -312,7 +312,7 @@ category 4 is not known here; latent at worst.
 combat A/B (`analysis/validate_combat.sh`) is the live check: a wrong
 handler would show as missing or miscoloured Gouraud triangles and lines
 (the battle's effects - 9,088 triangles in the route); a wrong list as the
-battle's item or skill window with rows, colours, the title, the count or
+battle's item or ability window with rows, colours, the title, the count or
 the frame out of place; a wrong tint as a palette fade that does not happen
 or happens during a status-bit hold (12 calls in the route).
 

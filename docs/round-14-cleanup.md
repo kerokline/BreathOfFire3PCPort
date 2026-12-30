@@ -51,7 +51,7 @@ into section 1.1 or 1.2.
 | `rest_2f_callees.h` | 2 | `kSwapBytes` -> `FieldMenu_SwapBytes` (R2E); `kConfigMachine` -> `ConfigScreen_Run` (R4F, debt 20) |
 | `rest_2g_callees.h` | 1 | `kReserveList` -> `MenuList_ReserveWinDraw` (R2H) |
 | `rest_3b_callees.h` | 6 | R3D's: `kMissTail` -> `Effect_NoHitReaction`, `kStatMod` -> `Effect_RollStatStepQuiet`, `kInflictMiss` -> `Effect_RollInflictQuiet`, `kInflict` -> `Effect_RollInflict`, `kHpShare` -> `Effect_HpBasedDamage`, `kResisted` -> `Battle_StatusResisted` |
-| `rest_3c_callees.h` | 12 | R3B's: `kSkillByAbility` -> `EffectSlot04_SkillPower`, `kHealByAbility` -> `EffectSlot07_Heal`, `kHealMaxHp` -> `EffectSlot11_HealFull`, `kFlag200` -> `EffectSlot47_MissMark200` (review item 16); R3D's: `kInflict` -> `Battle_InflictStatus`, `kRaiseStat` -> `Effect_StepStatByte`, `kResisted`, `kMissTail`, `kRaiseByAbility`, `kMissInflict`, `kInflictUnlessResisted`, `kHpDamage` (as R3B's six) |
+| `rest_3c_callees.h` | 12 | R3B's: `kSkillByAbility` -> `EffectSlot04_AbilityPower`, `kHealByAbility` -> `EffectSlot07_Heal`, `kHealMaxHp` -> `EffectSlot11_HealFull`, `kFlag200` -> `EffectSlot47_MissMark200` (review item 16); R3D's: `kInflict` -> `Battle_InflictStatus`, `kRaiseStat` -> `Effect_StepStatByte`, `kResisted`, `kMissTail`, `kRaiseByAbility`, `kMissInflict`, `kInflictUnlessResisted`, `kHpDamage` (as R3B's six) |
 | `rest_3d_callees.h` | 1 | `kAbility6AHelper` -> `Effect_DamageAllHp` (R3C; R3D's tail jump) |
 | `rest_3e_callees.h` | 1 | `kR3FRing` -> `EffectKind5F_DrawLineDisc` (R3F; R3E's five sites) |
 | `rest_3g_callees.h` | 1 | `kFadeDraw` -> `EffectKindAA_DrawFill` (R3F; R3G's two sites) |

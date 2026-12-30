@@ -45,7 +45,7 @@ jumps to one of R3B's bodies and answers its eax.
 
 | Slot | Address | Name | Ability | Then |
 |--:|---|---|--:|---|
-| 50 | `0x44D000` | `Effect_AsAbility60` | 0x60 | `jmp 0x44C040` (R = `Effect_SkillDamage(actor, target, the ability's power, 0)`) |
+| 50 | `0x44D000` | `Effect_AsAbility60` | 0x60 | `jmp 0x44C040` (R = `Effect_AbilityDamage(actor, target, the ability's power, 0)`) |
 | 51 | `0x44D020` | `Effect_AsAbility68` | 0x68 | `jmp 0x44C040` |
 | 52 | `0x44D040` | `Effect_AsAbility5B` | 0x5B | `jmp 0x44C040` |
 | 53 | `0x44D060` | `Effect_AsAbility52RaiseStat1` | 0x52 | `0x44FBB0(1)` (unless resisted, R record byte +0x15 raised by the ability's power; `Battle_RecalcStats`); al |
@@ -68,7 +68,7 @@ jumps to one of R3B's bodies and answers its eax.
 | 64..66 | `0x44D220`, `0x44D240`, `0x44D260` | `Effect_ActorHpDamage3`, `_1`, `_2` | R +4 = R3D's `0x44FCE0(3 / 1 / 2)` (the actor's HP over the divisor, varied by `Rand` and the element); eax forwarded |
 | 68 | `0x44D290` | `Effect_DamageInflict40` | the target's HP and status word read first; R +4 = `Battle_CalcDamage(actor, the target's dword, 2)`; the delta (read again) below the HP, status bit 6 clear, not 0: `0x44FCA0(0x40)` |
 | 73 | `0x44D390` | `Effect_Attack80` | the attacker's power `0x939FE4` = the actor's +0xA4 / +0xB4, then x 80 / 100; R +4 = `Battle_CalcDamage(the actor's dword, target, 0xFFFF)` |
-| 82 | `0x44D630` | `Effect_AsAbility66Half` | ability 0x66's power byte; kind 4, ability 0x66; R +4 = `Effect_SkillDamage(actor, target, power, 0)` / 2 |
+| 82 | `0x44D630` | `Effect_AsAbility66Half` | ability 0x66's power byte; kind 4, ability 0x66; R +4 = `Effect_AbilityDamage(actor, target, power, 0)` / 2 |
 | 88 | `0x44D770` | `Effect_AttackNoKill` | R +4 = `Battle_CalcDamage(...)`; when not below the target's HP (signed words), HP - 1 |
 | 89 | `0x44D7E0` | `Effect_HalveTargetHp` | unless resisted, R +4 = the target's HP >> 1 |
 | 91 | `0x44D8B0` | `Effect_DamageAllHp` | resisted: R +8 = 1; else R +4 = the target's HP |
@@ -77,7 +77,7 @@ jumps to one of R3B's bodies and answers its eax.
 | 99 | `0x44DCC0` | `Effect_ActorHpToDamage` | `0x904AA9 \|= 0x20`; R +4 = the actor's HP - 1, the actor's HP = 1 |
 | 100 | `0x44DD60` | `Effect_DamageToOneHp` | unless resisted, R +4 = the target's HP - 1 (0 at HP 1) |
 | 103 | `0x44DE20` | `Effect_MultiHit` | `0x904B96` hits (read again each pass): sum of `Battle_CalcDamage(...)` x f / 10, f the s8 `0x64E944[i]` (Capcom's .data, read in place) for i < 7, else 3; held to +-9999 |
-| 104 | `0x44DEF0` | `Effect_SkillDamageLessDef` | `0x44C040`'s body, then less the target's +0xA6 / +0xB6, held at 0 |
+| 104 | `0x44DEF0` | `Effect_AbilityDamageLessDef` | `0x44C040`'s body, then less the target's +0xA6 / +0xB6, held at 0 |
 | 105 | `0x44DF80` | `Effect_HalfDamageInflict20` | R +4 = damage / 2; not 0: `0x44FCA0(0x20)` |
 
 ### 1.3 Status, flags, the party's stats
@@ -118,10 +118,10 @@ answers it (23: the eleven tail jumps to R3B, `0x44D420`, `0x44D6A0`,
 `0x44D9D0` and the three `0x44FCE0` calls whole - `ret_mask 0xFFFFFFFF`; the
 seven status-helper calls `ret_mask 0xFF`, the helpers answer al); the other
 38 are `void`. **What the eleven tails to R3B leave is not an answer**
-(2026-10-05, `round-14-review.md` item 16): R3B's `EffectSlot04_SkillPower`
+(2026-10-05, `round-14-review.md` item 16): R3B's `EffectSlot04_AbilityPower`
 (`0x44C040`), `EffectSlot07_Heal` (`0x44C120`) and `EffectSlot11_HealFull`
 (`0x44C170`) are ours and `void`. Capcom's leave the callee's whole answer
-(`0x44C040`: `Effect_SkillDamage`'s, `0x44C120`: `Effect_HealAmount`'s) or a
+(`0x44C040`: `Effect_AbilityDamage`'s, `0x44C120`: `Effect_HealAmount`'s) or a
 record offset (`0x44C170`, capstone from `BOF3.exe`), so these slots forward
 whatever eax R3B's bodies leave. Nothing reads it: `Effect_ApplyResult`
 (`battle_damage.cpp`) calls every slot through `Effect_Handlers` as `void`.
@@ -173,7 +173,7 @@ One `Run` under `BOF3X_SHADOW=rest_3c` (`BOF3X_R3C_ONLY=<substring>` runs
 the clones whose name holds it), `Group::engine`, 6,000 rounds a function,
 every clone a `kStep`.
 
-**The listing** beyond the engine set: ours not in it - `Effect_SkillDamage`
+**The listing** beyond the engine set: ours not in it - `Effect_AbilityDamage`
 (masks `{0, 0xFF, 0xFFFF, 0xFF}`: `caster` unread, the target compared as a
 byte, power `and ecx, 0xFFFF`, psi a byte), `Effect_HealAmount` (`{0,
 0xFF}`), `Battle_RecalcStats` (`0xFF`: `cmp al, 2`, `and edi, 0xFF`, BE6's
@@ -331,9 +331,9 @@ and rebuilt at the end. The table is the second pass, with the final fuzz
 | C102 | `Effect_MultiHit` | 4 past the table | 611 |
 | C103 | `Effect_MultiHit` | held to 9998 | 1,443 |
 | C104 | `Effect_MultiHit` | the count not read again | 136 |
-| C105 | `Effect_SkillDamageLessDef` | an enemy's +0xB4 | 3,272 |
-| C106 | `Effect_SkillDamageLessDef` | held at -1 | 2 |
-| C107 | `Effect_SkillDamageLessDef` | the power byte +2 | 1,381 |
+| C105 | `Effect_AbilityDamageLessDef` | an enemy's +0xB4 | 3,272 |
+| C106 | `Effect_AbilityDamageLessDef` | held at -1 | 2 |
+| C107 | `Effect_AbilityDamageLessDef` | the power byte +2 | 1,381 |
 | C108 | `Effect_HalfDamageInflict20` | status 0x10 | 3,743 |
 | C109 | `Effect_HalfDamageInflict20` | always inflicts | 2,257 |
 | C110 | `Effect_ActorStepThenHpToOne` | the record's byte below 6 | 269 |
@@ -424,7 +424,7 @@ group's file.
   byte unchecked, and reads the enemy data record by `+0xF0` unchecked (as
   BE3's `BattleObj_Fall`).
 - **Slot 104 reads the power byte by the whole ability word** `0x904B80`
-  unchecked, as `Effect_SkillDamage` does.
+  unchecked, as `Effect_AbilityDamage` does.
 - **Unchecked writes past the records** (an enemy index past 7, a member past
   2, the party count past 3, the turn order past 11): ours aborts on each;
   the battle's actor and target bytes are 0..10 and its count at most 11

@@ -814,7 +814,7 @@ extern "C" unsigned __cdecl Item_UseFlags(unsigned category, unsigned item) {
 //
 // As the original has it: the scan runs to 10 and would answer 10, which the
 // mask makes unreachable.
-extern "C" unsigned char __cdecl Skill_FlagIndex(unsigned id) {
+extern "C" unsigned char __cdecl Ability_FlagIndex(unsigned id) {
     const unsigned flags = move_script::Word(move_script::At(::bof3::Img(battle_window_draw::at::kAbilities.v) + (id & 0xFF) * battle_window_draw::at::kAbilityStride + 0x14));
     if ((flags & 0x1FF) == 0) return 0;
     unsigned bit = 1;
@@ -1070,7 +1070,7 @@ extern "C" unsigned char __cdecl Party_AddToLists(unsigned member_arg) {
 //
 // DIVERGENCE DIV-0274: under BOF3X_KEEP_AP=1 it is 0 for a character record and
 // for a party member's working record (0..2); an enemy's (3 on) is as before.
-extern "C" unsigned char __cdecl Skill_ApCost(unsigned member, unsigned id, unsigned battle) {
+extern "C" unsigned char __cdecl Ability_ApCost(unsigned member, unsigned id, unsigned battle) {
     const unsigned m = member & 0xFF;
     if (Cheats_ApKept() && ((battle & 0xFF) == 0 || m <= 2)) return 0;
     const unsigned char* const r =
@@ -1150,7 +1150,7 @@ void MenuChar_Inject() {
     BOF3_INJECT(Item_IconKind);
     BOF3_INJECT(Item_EquipMask);
     BOF3_INJECT(Item_UseFlags);
-    BOF3_INJECT(Skill_FlagIndex);
+    BOF3_INJECT(Ability_FlagIndex);
     BOF3_INJECT(KeyItem_Has);
     BOF3_INJECT(KeyItem_Add);
     BOF3_INJECT(KeyItem_Remove);
@@ -1163,8 +1163,8 @@ void MenuChar_Inject() {
     BOF3_INJECT(Zenny_Add);
     BOF3_INJECT(Item_HelpMessage);
     BOF3_INJECT(Party_AddToLists);
-    BOF3_INJECT(Skill_ApCost);
-    Cheats_Need(Cheats_ApKept(), bof3::addr::Skill_ApCost, "BOF3X_KEEP_AP", "Skill_ApCost");
+    BOF3_INJECT(Ability_ApCost);
+    Cheats_Need(Cheats_ApKept(), bof3::addr::Ability_ApCost, "BOF3X_KEEP_AP", "Ability_ApCost");
     BOF3_INJECT(Char_AbilityList);
     BOF3_INJECT(AbilityList_ForType);
 }

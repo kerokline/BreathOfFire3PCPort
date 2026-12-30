@@ -279,7 +279,7 @@ clone-table tool the groups use.
 | `Group::sprite_span` | `Sprite_Current` +1..+4 drawn below it (kSprite) and kept below it by the disturbance | 0: random |
 | `Group::menu_span` | the menu block's `0x929F01` / `0x929F02` likewise (kMenu) | 0: random |
 | `Callee::guard` | a pointer argument dereferenced only where readable | false: as before |
-| `kDerefString` (2026-09-29, the capture review of rounds 10..12) | a `deref` of 0xFF: the argument hashed as a string to its NUL (64 bytes at most, each byte `Readable`), not a fixed count; `Text_DrawFont8`, `Text_DrawFont12`, `Text_CharCount` and `Menu_DrawSkillRow`'s name take it (`TextRecord_Set`, which is given a length, keeps its 16) | a number: that many bytes, as before |
+| `kDerefString` (2026-09-29, the capture review of rounds 10..12) | a `deref` of 0xFF: the argument hashed as a string to its NUL (64 bytes at most, each byte `Readable`), not a fixed count; `Text_DrawFont8`, `Text_DrawFont12`, `Text_CharCount` and `Menu_DrawAbilityRow`'s name take it (`TextRecord_Set`, which is given a length, keeps its 16) | a number: that many bytes, as before |
 | `at::` | the field cells (7.3), `kWindows`, `kMessageCells`, `kTextRecords`, `kMapCells` | |
 | helpers | `Script()`, `Cursor()`, `Scratch(i)`, `Packets()`, `Text()`, `InRegions()`, `InFieldRuns()`, `InChapterBank()` | |
 | stand-ins | `kSlots` 512 (was 256), `kMaxRegions` 64 (was 48); the 174 field-standard callees (7.5) registered for every group **after** its handlers | a handler address stays a handler |
@@ -424,7 +424,7 @@ readable, and logged as its value where not. The most called (sites in the
   `Prim_SetTexture`, `MapView_LinkPrimAt`.
 - **The party, items and text**: `Party_ApplyRecord`, `Count`,
   `ExtraScreens`, `MemberAt`, `MoveMember`, `UpdateScreens`;
-  `Char_AbilityList`, `ExpForLevel`, `LoseHp`, `RecalcStats`; `Skill_ApCost`,
+  `Char_AbilityList`, `ExpForLevel`, `LoseHp`, `RecalcStats`; `Ability_ApCost`,
   `CanUse`, `FlagIndex`; `Item_CanUse`, `HelpMessage`, `IconKind`;
   `KeyItem_Has`, `Inventory_Remove`, `AbilityList_Add`, `Equip_PreviewSet`,
   `Actor_EquipCount`, `Member_ClearState`, `PartyRecord_Clear`, `Zenny_Add`;
@@ -867,13 +867,13 @@ Round twelve's section 7 items 1 and 6, where they touch this harness:
 
 - **The masks, in place** (38 rows of `kStandard` / `kField`), each the width
   the callee reads as a wave-two group found it: `Inventory_Add` / `Count`,
-  `Party_Count`, `Skill_FlagIndex`, `Item_HelpMessage`, `AbilityList_Add`,
+  `Party_Count`, `Ability_FlagIndex`, `Item_HelpMessage`, `AbilityList_Add`,
   `Field_MemberSprite`, `Area_LinkAt`, `0x594700` bytes; `Msg_SystemPtr`,
   `MapView_SetElevation`, `Area_TestCondition` words; `Sprite_EnsureAnimation`
   its byte (FE2, FC3: `cmp [+0x4B], al`); `AreaMap_SetByte`,
   `AreaMap_SetHeight` s16, s16, byte; `Menu_DrawBox`, `Menu_DrawCursorBox`
   four words and two bytes; `Menu_DrawMemberStatus`, `Menu_DrawMoneyBox`,
-  `Menu_DrawSkillRow`, `Menu_DrawHand`, `Text_DrawFont8` / `12` (six bits of
+  `Menu_DrawAbilityRow`, `Menu_DrawHand`, `Text_DrawFont8` / `12` (six bits of
   the colour), `Char_LoseHp`, `0x537500`, `Field_WayBlocked`,
   `MapView_SlopeAt`, `Gfx_CommitPrim` (two bytes); `Crt_sprintf` at three
   words; the stack pointers of `Gte_RotMatrix`, `Gte_RotTrans`,
@@ -910,8 +910,8 @@ Round twelve's section 7 items 1 and 6, where they touch this harness:
   reads: `Menu_DrawPiece`, `_DrawPieces`, `_DrawIcon8`, `_DrawScrollBar`,
   `_DrawCell8`, `_DrawItemRow`, `_DrawTitleBox`, `_DrawItemIcon`,
   `_DrawBorder`, `Text_DrawAt` (`kStandard`), `Text_DrawSmall`,
-  `TextRecord_Set`, `Char_ExpForLevel`, `Char_AbilityList`, `Skill_CanUse`,
-  `Skill_ApCost`, `Item_CanUse`, `KeyItem_Has`, `PartySet_Load`
+  `TextRecord_Set`, `Char_ExpForLevel`, `Char_AbilityList`, `Ability_CanUse`,
+  `Ability_ApCost`, `Item_CanUse`, `KeyItem_Has`, `PartySet_Load`
   (`kStandard`), `0x46D5F0`, `UiSprite_Draw` (FO, FS, FE1, FC2). **Two
   regions for the field runs** (not effect mode, whose `kMenuButtons` and
   `kMessagePools` hold them already): `Field_ConfirmButtons` /

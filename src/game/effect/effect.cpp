@@ -276,11 +276,11 @@ void HalfHitInflict(U status) {
     if (static_cast<std::uint16_t>(rv::As<records::ActionRecord>(ResultRest3b())->hp_change) != 0) Inflict(status);
 }
 
-// Effect_SkillDamage(actor, target, power, 0) as the HP delta.
-void SkillHit(unsigned power) {
+// Effect_AbilityDamage(actor, target, power, 0) as the HP delta.
+void AbilityHit(unsigned power) {
     const unsigned target = B(::bof3::Img(rest_3b::at::kTarget.v));
     const unsigned actor = B(::bof3::Img(rest_3b::at::kActor.v));
-    const int d = BH_CALL(Effect_SkillDamage)(actor, target, power, 0);
+    const int d = BH_CALL(Effect_AbilityDamage)(actor, target, power, 0);
     rv::Store<std::uint32_t>(rv::As<records::ActionRecord>(ResultRest3b())->hp_change, static_cast<std::uint16_t>(d));
 }
 
@@ -315,7 +315,7 @@ void StatSumHit(U addend) {
 void AsAbility(unsigned id) {
     B(::bof3::Img(rest_3b::at::kActingKind.v)) = 4;
     SetWord(At(::bof3::Img(rest_3b::at::kAbility.v)), id);
-    BH_CALL(EffectSlot04_SkillPower)();
+    BH_CALL(EffectSlot04_AbilityPower)();
 }
 
 using S32Rest3c = std::int32_t;
@@ -1058,14 +1058,14 @@ extern "C" void __cdecl EffectSlot03_HalfHitInflict20(void) { HalfHitInflict(0x2
 
 // original 0x44C040 (slot 4; R3C's slots 50, 51, 52, 55, 56, 58, 60 and 0x44D680,
 // and slots 44, 45, 46, 49 below, jump here after setting the ability): not in
-// the cut. Effect_SkillDamage(actor, target, the ability's power byte
+// the cut. Effect_AbilityDamage(actor, target, the ability's power byte
 // (NameTable_Abilities +3), 0) as the HP delta.
-extern "C" void __cdecl EffectSlot04_SkillPower(void) {
+extern "C" void __cdecl EffectSlot04_AbilityPower(void) {
     const unsigned ability = L(::bof3::Img(rest_3b::at::kAbility.v)) & 0xFFFF;
     const unsigned target = B(::bof3::Img(rest_3b::at::kTarget.v));
     const unsigned power = AbilityRow(ability)[3];
     const unsigned actor = B(::bof3::Img(rest_3b::at::kActor.v));
-    const int d = BH_CALL(Effect_SkillDamage)(actor, target, power, 0);
+    const int d = BH_CALL(Effect_AbilityDamage)(actor, target, power, 0);
     rv::Store<std::uint32_t>(rv::As<records::ActionRecord>(ResultRest3b())->hp_change, static_cast<std::uint16_t>(d));
 }
 
@@ -1343,8 +1343,8 @@ extern "C" void __cdecl EffectSlot34_HitIgnore8(void) {
 // original 0x44CB90 (slot 35): StatSumHit with the addend 0x939FE6.
 extern "C" void __cdecl EffectSlot35_StatSumHit(void) { StatSumHit(::bof3::Img(Rest3b_PowerAdd_addr)); }
 
-// original 0x44CC60 (slot 36): Effect_SkillDamage(actor, target, 0x14, 0).
-extern "C" void __cdecl EffectSlot36_Skill20(void) { SkillHit(0x14); }
+// original 0x44CC60 (slot 36): Effect_AbilityDamage(actor, target, 0x14, 0).
+extern "C" void __cdecl EffectSlot36_AbilityPower20(void) { AbilityHit(0x14); }
 
 // original 0x44CC90 (slot 37): 0x44FBB0(3).
 extern "C" void __cdecl EffectSlot37_StatMod3(void) { StatMod(3); }
@@ -1395,13 +1395,13 @@ extern "C" void __cdecl EffectSlot42_DoubleHit20(void) {
 extern "C" void __cdecl EffectSlot43_Inflict10(void) { InflictMiss(0x10); }
 
 // original 0x44CF00 (slot 44): as ability 0x66, slot 4.
-extern "C" void __cdecl EffectSlot44_Skill66(void) { AsAbility(0x66); }
+extern "C" void __cdecl EffectSlot44_AsAbility66(void) { AsAbility(0x66); }
 
 // original 0x44CF20 (slot 45): as ability 0x65.
-extern "C" void __cdecl EffectSlot45_Skill65(void) { AsAbility(0x65); }
+extern "C" void __cdecl EffectSlot45_AsAbility65(void) { AsAbility(0x65); }
 
 // original 0x44CF40 (slot 46): as ability 0x62.
-extern "C" void __cdecl EffectSlot46_Skill62(void) { AsAbility(0x62); }
+extern "C" void __cdecl EffectSlot46_AsAbility62(void) { AsAbility(0x62); }
 
 // original 0x44CF60 (slot 47; R3C's 0x44D160 jumps here): not in the cut.
 // 0x44FB30; then, by the ACTOR's side, the TARGET's second flags |= 0x200: a
@@ -1416,14 +1416,14 @@ extern "C" void __cdecl EffectSlot47_MissMark200(void) {
 }
 
 // original 0x44CFC0 (slot 48): the acting kind 4, the ability 0x55, 0x44FBB0(0).
-extern "C" void __cdecl EffectSlot48_StatMod0Skill55(void) {
+extern "C" void __cdecl EffectSlot48_StatMod0Ability55(void) {
     B(::bof3::Img(rest_3b::at::kActingKind.v)) = 4;
     SetWord(At(::bof3::Img(rest_3b::at::kAbility.v)), 0x55);
     StatMod(0);
 }
 
 // original 0x44CFE0 (slot 49): as ability 0x5D, slot 4.
-extern "C" void __cdecl EffectSlot49_Skill5D(void) { AsAbility(0x5D); }
+extern "C" void __cdecl EffectSlot49_AsAbility5D(void) { AsAbility(0x5D); }
 
 // original 0x44D000 (Effect_Handlers slot 50): kind 4, ability 0x60, jmp 0x44C040.
 extern "C" unsigned __cdecl Effect_AsAbility60(void) { return AsAbilityRest3c(0x60, rest_3c::at::kSkillByAbility.v); }
@@ -1629,7 +1629,7 @@ extern "C" void __cdecl Effect_RestoreAp40(void) {
 }
 
 // original 0x44D630 (slot 82): ability 0x66's power byte read, kind 4 and
-// ability 0x66 set; the HP delta Effect_SkillDamage(actor, target, that power,
+// ability 0x66 set; the HP delta Effect_AbilityDamage(actor, target, that power,
 // 0), then halved (signed, truncated) through the result cell read again.
 extern "C" void __cdecl Effect_AsAbility66Half(void) {
     const unsigned power = B(::bof3::Img(bof3::addr::NameTable_Abilities) + 0x66 * rest_3c::at::kAbilityStride + 3);
@@ -1637,7 +1637,7 @@ extern "C" void __cdecl Effect_AsAbility66Half(void) {
     const unsigned actor = B(::bof3::Img(rest_3c::at::kActor.v));
     B(::bof3::Img(rest_3c::at::kActingKind.v)) = 4;
     SetW(::bof3::Img(rest_3c::at::kAbility.v), 0x66);
-    const int damage = BH_CALL(Effect_SkillDamage)(actor, target, power, 0);
+    const int damage = BH_CALL(Effect_AbilityDamage)(actor, target, power, 0);
     rv::Store<std::uint32_t>(rv::As<records::ActionRecord>(ResultRest3c())->hp_change, static_cast<unsigned>(damage));
     unsigned char* const r = ResultRest3c();
     rv::As<records::ActionRecord>(r)->hp_change = static_cast<unsigned>(S16Rest3c(static_cast<std::uint16_t>(rv::As<records::ActionRecord>(r)->hp_change)) / 2);
@@ -1920,16 +1920,16 @@ extern "C" void __cdecl Effect_MultiHit(void) {
     rv::Store<std::uint32_t>(rv::As<records::ActionRecord>(ResultRest3c())->hp_change, static_cast<U>(sum));
 }
 
-// original 0x44DEF0 (slot 104): the HP delta Effect_SkillDamage(actor, target,
+// original 0x44DEF0 (slot 104): the HP delta Effect_AbilityDamage(actor, target,
 // the ability's power byte (+3 of its NameTable_Abilities row, the word
 // 0x904B80 unchecked), 0) - 0x44C040's body - less the target's +0xA6 (a
 // member) / +0xB6 (an enemy), held at 0 from below (signed).
-extern "C" void __cdecl Effect_SkillDamageLessDef(void) {
+extern "C" void __cdecl Effect_AbilityDamageLessDef(void) {
     const U ability = L(::bof3::Img(rest_3c::at::kAbility.v)) & 0xFFFF;
     const unsigned target = B(::bof3::Img(rest_3c::at::kTarget.v));
     const unsigned power = B(::bof3::Img(bof3::addr::NameTable_Abilities) + ability * rest_3c::at::kAbilityStride + 3);
     const unsigned actor = B(::bof3::Img(rest_3c::at::kActor.v));
-    const int damage = BH_CALL(Effect_SkillDamage)(actor, target, power, 0);
+    const int damage = BH_CALL(Effect_AbilityDamage)(actor, target, power, 0);
     rv::Store<std::uint32_t>(rv::As<records::ActionRecord>(ResultRest3c())->hp_change, static_cast<unsigned>(damage));
     const unsigned t = B(::bof3::Img(rest_3c::at::kTarget.v));
     unsigned char* const r = ResultRest3c();
@@ -2041,19 +2041,19 @@ extern "C" void __cdecl Effect112_HpToOne(void) {
 }
 
 // original 0x44E530 (slot 113): Effect_NoHitReaction, then the actor's flag
-// 0x10000 (the flag Battle_CalcDamage and Effect_SkillDamage answer 0 for).
+// 0x10000 (the flag Battle_CalcDamage and Effect_AbilityDamage answer 0 for).
 extern "C" void __cdecl Effect113_ActorNullDamage(void) {
     BH_CALL(Effect_NoHitReaction)();
     OrLongRest3d(Flags(ActorRest3d()), 0x10000);
 }
 
 // original 0x44E580 (slot 114): the result's mark +8 = 2, then the AP delta
-// Effect_SkillDamage(actor, target, the ability's +3 byte, 1) (the psi
+// Effect_AbilityDamage(actor, target, the ability's +3 byte, 1) (the psi
 // branch), its ax into the result read again.
-extern "C" void __cdecl Effect114_SkillApDamage(void) {
+extern "C" void __cdecl Effect114_AbilityApDamage(void) {
     Result()[8] = 2;
     const U power = AbilityStep();
-    const int v = BH_CALL(Effect_SkillDamage)(ActorRest3d(), Target(), power, 1);
+    const int v = BH_CALL(Effect_AbilityDamage)(ActorRest3d(), Target(), power, 1);
     rv::Store<std::uint32_t>(rv::As<records::ActionRecord>(Result())->ap_change, static_cast<U>(v));
 }
 
@@ -2251,7 +2251,7 @@ extern "C" void __cdecl Effect129_TargetSoleFlag40000(void) {
 // (signed). Then a quarter off (when positive) when the result's target
 // 0x904B54 is in the party and 0x904060 is 2; halved (signed) when the target
 // has second flags bit 9; 0 when it has flag 0x10000. `caster` is not read.
-extern "C" int __cdecl Effect_SkillDamage(unsigned caster, unsigned target, unsigned power, unsigned psi) {
+extern "C" int __cdecl Effect_AbilityDamage(unsigned caster, unsigned target, unsigned power, unsigned psi) {
     (void)caster;
     const std::uint32_t scaled = (BattleDamage_AttackerInt + 100u) * (power & 0xFFFF);
     std::uint32_t v = scaled * 100u / 100u;
@@ -2293,7 +2293,7 @@ extern "C" int __cdecl Battle_ElementAffinity(unsigned target, unsigned mask) {
     return sum;
 }
 
-// original 0x44F030 (PSX 0x8009FE88, section 2): Effect_SkillDamage's affinity when its
+// original 0x44F030 (PSX 0x8009FE88, section 2): Effect_AbilityDamage's affinity when its
 // psi word's low byte is set - the s16 of 0x64E97C by the target's class byte
 // for the last of the mask's bits 0x40 / 0x80 / 0x100 set (+0xB5..+0xB7 of a
 // member, +0xC5..+0xC7 of an enemy), 0 when none is.
@@ -2492,7 +2492,7 @@ void Effect_Inject() {
     BOF3_INJECT(EffectSlot01_VariedHit);
     BOF3_INJECT(EffectSlot02_HitInflict4);
     BOF3_INJECT(EffectSlot03_HalfHitInflict20);
-    BOF3_INJECT(EffectSlot04_SkillPower);
+    BOF3_INJECT(EffectSlot04_AbilityPower);
     BOF3_INJECT(EffectSlot05_Clear80);
     BOF3_INJECT(EffectSlot06_HpThirdHit);
     BOF3_INJECT(EffectSlot07_Heal);
@@ -2524,7 +2524,7 @@ void Effect_Inject() {
     BOF3_INJECT(EffectSlot33_HitDropTurn);
     BOF3_INJECT(EffectSlot34_HitIgnore8);
     BOF3_INJECT(EffectSlot35_StatSumHit);
-    BOF3_INJECT(EffectSlot36_Skill20);
+    BOF3_INJECT(EffectSlot36_AbilityPower20);
     BOF3_INJECT(EffectSlot37_StatMod3);
     BOF3_INJECT(Effect_CriticalQuarterChance);
     BOF3_INJECT(EffectSlot39_ElementHit);
@@ -2532,12 +2532,12 @@ void Effect_Inject() {
     BOF3_INJECT(EffectSlot41_StatSumHit2);
     BOF3_INJECT(EffectSlot42_DoubleHit20);
     BOF3_INJECT(EffectSlot43_Inflict10);
-    BOF3_INJECT(EffectSlot44_Skill66);
-    BOF3_INJECT(EffectSlot45_Skill65);
-    BOF3_INJECT(EffectSlot46_Skill62);
+    BOF3_INJECT(EffectSlot44_AsAbility66);
+    BOF3_INJECT(EffectSlot45_AsAbility65);
+    BOF3_INJECT(EffectSlot46_AsAbility62);
     BOF3_INJECT(EffectSlot47_MissMark200);
-    BOF3_INJECT(EffectSlot48_StatMod0Skill55);
-    BOF3_INJECT(EffectSlot49_Skill5D);
+    BOF3_INJECT(EffectSlot48_StatMod0Ability55);
+    BOF3_INJECT(EffectSlot49_AsAbility5D);
     BOF3_INJECT(Effect_AsAbility60);
     BOF3_INJECT(Effect_AsAbility68);
     BOF3_INJECT(Effect_AsAbility5B);
@@ -2592,7 +2592,7 @@ void Effect_Inject() {
     BOF3_INJECT(Effect_HealAndCureBFC);
     BOF3_INJECT(Effect_RestoreAp10);
     BOF3_INJECT(Effect_MultiHit);
-    BOF3_INJECT(Effect_SkillDamageLessDef);
+    BOF3_INJECT(Effect_AbilityDamageLessDef);
     BOF3_INJECT(Effect_HalfDamageInflict20);
     BOF3_INJECT(Effect_ActorStepThenHpToOne);
     BOF3_INJECT(Effect_ActorFlag8000);
@@ -2602,7 +2602,7 @@ void Effect_Inject() {
     BOF3_INJECT(Effect_TargetClearBuffs);
     BOF3_INJECT(Effect112_HpToOne);
     BOF3_INJECT(Effect113_ActorNullDamage);
-    BOF3_INJECT(Effect114_SkillApDamage);
+    BOF3_INJECT(Effect114_AbilityApDamage);
     BOF3_INJECT(Effect115_HpToZero);
     BOF3_INJECT(Effect116_HpLessDefence);
     BOF3_INJECT(Effect117_PartyFlag400Others);
@@ -2618,7 +2618,7 @@ void Effect_Inject() {
     BOF3_INJECT(Effect127_AttackDoubledFamily4);
     BOF3_INJECT(Effect128_HalfAttackInflict4);
     BOF3_INJECT(Effect129_TargetSoleFlag40000);
-    BOF3_INJECT(Effect_SkillDamage);
+    BOF3_INJECT(Effect_AbilityDamage);
     BOF3_INJECT(Battle_ElementAffinity);
     BOF3_INJECT(Battle_PsiStatusDeathAffinity);
     BOF3_INJECT(Effect_HealAmount);

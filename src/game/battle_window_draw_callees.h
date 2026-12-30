@@ -6,7 +6,7 @@
 // Every callee is already ours in another module (Window_Alloc, the PSX
 // setters, Gfx_CommitPrim, the menu's icon, character count and small font,
 // Text_DrawAt) or Capcom's and named (Crt_sprintf), and one is ours in this
-// module (Skill_ApCost, which Skill_CanUse calls). None is another group's of
+// module (Ability_ApCost, which Ability_CanUse calls). None is another group's of
 // the seventh round, so nothing here is called by raw address.
 #pragma once
 
@@ -34,14 +34,14 @@ constexpr std::uint32_t kEnemyStride = 0x128;
 constexpr std::uint32_t kEnemyKind = 0xC;           // the byte BattleWin_FirstOfKind compares
 constexpr ::bof3::image::Va kAbilities{0x65C4C8};      // the ability table, 0x18 bytes a record: name[16] then the PSX's 8 bytes
 constexpr std::uint32_t kAbilityStride = 0x18;
-constexpr ::bof3::image::Va kSkillIcons{0x663D70};     // u8 by kind (Skill_FlagIndex): the row's 8 x 8 icon
+constexpr ::bof3::image::Va kSkillIcons{0x663D70};     // u8 by kind (Ability_FlagIndex): the row's 8 x 8 icon
 // kCharRecords: now CharacterRecords (symbols.toml). CharacterRecords, stride 0xA4
 constexpr std::uint32_t kCharStride = 0xA4;
 constexpr ::bof3::image::Va kWorking{0x802DC0};        // the party's working records inside ObjTrio, stride 0x14C
 constexpr std::uint32_t kWorkingStride = 0x14C;
 // kPartyLists: now Cond_Flags[0xd2] (symbols.toml). u8 per party slot: its character
 // kMemberRecord: now Character_IndexById (symbols.toml). u8 per character: its record (Character_IndexById)
-// kFlags15: now Rest3c_Byte660 (symbols.toml). four bytes Skill_CanUse tests for ability 0x15
+// kFlags15: now Rest3c_Byte660 (symbols.toml). four bytes Ability_CanUse tests for ability 0x15
 // kFlags3E: now ModeFlow_CountdownA (symbols.toml). four bytes it tests for ability 0x3E
 // kBattle97: now EventBattle_Id (symbols.toml). a byte it compares with 0x25 for ability 0x97 (PSX 0x801462E6)
 
@@ -65,7 +65,7 @@ struct Callees {
     const unsigned char* (__cdecl* text_draw_at)(int, int, int, int, const unsigned char*);  // Text_DrawAt
     void (__cdecl* font8)(int, int, int, const unsigned char*);                        // Text_DrawFont8
     // ours, in this module
-    unsigned char (__cdecl* ap_cost)(unsigned, unsigned, unsigned);                    // Skill_ApCost
+    unsigned char (__cdecl* ap_cost)(unsigned, unsigned, unsigned);                    // Ability_ApCost
 };
 
 extern const Callees kOriginals;

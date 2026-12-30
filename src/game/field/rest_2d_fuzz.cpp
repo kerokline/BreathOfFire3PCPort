@@ -212,7 +212,7 @@ U FxRepeat(const U*, U answer) {
     if (n % 3 == 1) return (answer & 0xFFFF0000u) | kBits[(n >> 4) % 6] | (n & 0x100 ? kBits[(n >> 9) % 6] : 0);
     return answer;
 }
-// Skill_ApCost: a cost around the AP words the seed puts in (0..0x30).
+// Ability_ApCost: a cost around the AP words the seed puts in (0..0x30).
 U FxCost(const U*, U answer) {
     const U n = sh::Noise();
     return WithAl(answer, n % 6 == 0 ? n >> 8 : (n >> 4) % 0x34);
@@ -243,7 +243,7 @@ const sh::Callee kCallees[] = {
     {R2D_OURS(Char_HealHp), 3, {kU8, kW, kU8}, kF, 0, 0},                  // id & 0xFF, battle's low byte
     {R2D_OURS(Char_ClearStatus), 3, {kU8, kW, kU8}, kF, 0, 0},
     {R2D_OURS(Party_Count), 1, {kU8}, sh::Answer::kByte, 0, 3},
-    {R2D_OURS(Skill_ApCost), 3, {kU8, kU8, kU8}, kG, 0, 0, {}, &FxCost},
+    {R2D_OURS(Ability_ApCost), 3, {kU8, kU8, kU8}, kG, 0, 0, {}, &FxCost},
     {R2D_OURS(Item_HelpMessage), 2, {kU8, kU8}, kG, 0, 0},
     {R2D_OURS(Item_CanUse), 4, {kU8, kW, kU8, kU8}, kF, 0, 0},
     {R2D_OURS(ItemUse_Dispatch), 3, {kW, kU8, kW}, kG, 0, 0, {}, &FxItemUse},

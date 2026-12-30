@@ -6821,7 +6821,7 @@ site	src/game/battle/battle_window_draw_fuzz.cpp	389	global	-	at::kPrintBuf	0x90
 site	src/game/battle/battle_window_draw_fuzz.cpp	391	global	-	at::kAbilities	0x65c4c8	-	exact	Ability_Records	-	1
 site	src/game/battle/battle_window_draw_fuzz.cpp	397	global	-	at::kQuadShapes	0x64e148	-	none	-	-	1
 site	src/game/battle/battle_window_draw_fuzz.cpp	398	global	-	at::kFmtNone	0x64e320	-	none	-	-	1
-site	src/game/battle/battle_window_draw_fuzz.cpp	399	global	-	at::kSkillIcons	0x663d70	-	exact	Skill_KindIcons	-	1
+site	src/game/battle/battle_window_draw_fuzz.cpp	399	global	-	at::kSkillIcons	0x663d70	-	exact	Ability_KindIcons	-	1
 site	src/game/battle/battle_window_draw_fuzz.cpp	433	global	At	WindowRecords_addr + slot * at::kWindowStride	0x803160	-	exact	WindowRecords	records::WindowRecord	1
 site	src/game/battle/battle_window_draw_fuzz.cpp	434	global	At	at::kAbilities	0x65c4c8	-	exact	Ability_Records	-	1
 site	src/game/battle/battle_window_draw_fuzz.cpp	436	global	At	Battle_Enemies_addr + 0x80 + static_cast<std::uint32_t>(inde	0x93b960	-	exact	Battle_Enemies	records::BattleEnemy	1
@@ -9766,12 +9766,12 @@ site	src/game/effect/effect.cpp	2196	global	B	rest_3d::at::kActingKind	0x904b35	
 site	src/game/effect/effect.cpp	2197	global	At	rest_3d::at::kAbility	0x904b80	-	none	-	-	0
 site	src/game/effect/effect.cpp	2262	global	At	battle_damage::at::kAbility	0x904b80	-	none	-	-	0
 site	src/game/effect/effect.cpp	2262	record	At	bof3::addr::NameTable_Abilities + (U32(Long(At(battle_damage	-	base=NameTable_Abilities	-	-	-	0
-site	src/game/effect/effect.cpp	2268	global	At	battle_damage::at::kPowerVariance	0x64e94c	-	exact	Skill_PowerVariance	-	0
+site	src/game/effect/effect.cpp	2268	global	At	battle_damage::at::kPowerVariance	0x64e94c	-	exact	Ability_PowerVariance	-	0
 site	src/game/effect/effect.cpp	2269	global	Byte	battle_damage::at::kTarget	0x904b54	-	none	-	-	0
 site	src/game/effect/effect.cpp	2292	global	At	battle_damage::at::kElementTable	0x64e95c	-	exact	Battle_ElementTable	-	0
 site	src/game/effect/effect.cpp	2313	global	At	battle_damage::at::kAbility	0x904b80	-	none	-	-	0
 site	src/game/effect/effect.cpp	2314	record	Byte	bof3::addr::NameTable_Abilities + id * battle_damage::at::kA	-	base=NameTable_Abilities	-	-	-	0
-site	src/game/effect/effect.cpp	2317	global	At	battle_damage::at::kHealTable	0x64e99c	-	exact	Skill_HealByHoly	-	0
+site	src/game/effect/effect.cpp	2317	global	At	battle_damage::at::kHealTable	0x64e99c	-	exact	Ability_HealByHoly	-	0
 site	src/game/effect/effect.cpp	2351	global	B	rest_3d::at::kNewStatus	0x904b98	-	none	-	-	0
 site	src/game/effect/effect.cpp	2351	global	B	rest_3d::at::kNewStatus	0x904b98	-	none	-	-	0
 site	src/game/effect/effect.cpp	2369	global	B	rest_3d::at::kActorTaskByte	0x93a009	-	inside	BattleTask_Slots+0x9	records::BattleTask	0
@@ -22897,7 +22897,7 @@ site	src/game/menu/menu_2.cpp	605	global	At	Rest3c_Byte660_addr	0x904660	-	exact
 site	src/game/menu/menu_2.cpp	609	global	At	ModeFlow_CountdownA_addr	0x90465c	-	exact	ModeFlow_CountdownA	unsigned char	0
 site	src/game/menu/menu_2.cpp	625	global	At	menu_windows::at::kRowIcons	0x663d60	-	exact	Item_KindIcons	-	0
 site	src/game/menu/menu_2.cpp	631	global	FormatMenuWindows	menu_windows::at::kFmtCount	0x653ec0	-	none	-	-	0
-site	src/game/menu/menu_2.cpp	644	global	At	battle_window_draw::at::kSkillIcons	0x663d70	-	exact	Skill_KindIcons	-	0
+site	src/game/menu/menu_2.cpp	644	global	At	battle_window_draw::at::kSkillIcons	0x663d70	-	exact	Ability_KindIcons	-	0
 site	src/game/menu/menu_list.cpp	100	global	At	Gfx_ClutStripSource_addr + 0x228 + static_cast<U>(row * 64)	0x80b580	-	exact	Gfx_ClutStripSource	unsigned short	0
 site	src/game/menu/menu_list.cpp	122	global	At	BattleTask_Slots_addr + slot * battle_e7::at::kTaskStride	0x93a000	-	exact	BattleTask_Slots	records::BattleTask	0
 site	src/game/menu/menu_list.cpp	146	record	SetWord	Win() + 0x14	-	via=Win	-	-	-	0
@@ -27961,7 +27961,7 @@ const	kTargetPrompt	0x447f40	code	1	src/game/battle_e5_callees.h:114(battle_e5::
 const	kBe4MemberName	0x44a910	code	1	src/game/battle_e1_callees.h:150(battle_e1::at)	Battle_MemberNameToText	func	-	-	at
 const	kNameToText	0x44a910	code	1	src/game/battle_e3_callees.h:38(battle_e3::at)	Battle_MemberNameToText	func	-	-	at
 const	kBannerByPair	0x44aa90	code	1	src/game/battle_e3_callees.h:39(battle_e3::at)	BattleBanner_AddLine	func	-	-	at
-const	kSkillByAbility	0x44c040	code	1	src/game/rest_3c_callees.h:84(rest_3c::at)	EffectSlot04_SkillPower	func	-	-	at
+const	kSkillByAbility	0x44c040	code	1	src/game/rest_3c_callees.h:84(rest_3c::at)	EffectSlot04_AbilityPower	func	-	-	at
 const	kHealByAbility	0x44c120	code	1	src/game/rest_3c_callees.h:85(rest_3c::at)	EffectSlot07_Heal	func	-	-	at
 const	kHealMaxHp	0x44c170	code	1	src/game/rest_3c_callees.h:86(rest_3c::at)	EffectSlot11_HealFull	func	-	-	at
 const	kFlag200	0x44cf60	code	1	src/game/rest_3c_callees.h:87(rest_3c::at)	EffectSlot47_MissMark200	func	-	-	at
@@ -28508,10 +28508,10 @@ const	kSkillHandler	0x64e540	data	1	src/game/battle_damage_callees.h:105(battle_
 const	kItemHandlers	0x64e72c	data	1	src/game/battle_damage_callees.h:106(battle_damage::at)	Item_EffectIndexTables	data	exact	-	at
 const	kHandlerTable	0x64e73c	data	1	src/game/battle_odds_callees.h:43(battle_odds)	Effect_Handlers	data	exact	unsigned long	module
 const	kHitScale	0x64e944	data	1	src/game/rest_3c_callees.h:81(rest_3c::at)	-	-	none	-	at
-const	kPowerVariance	0x64e94c	data	1	src/game/battle_damage_callees.h:109(battle_damage::at)	Skill_PowerVariance	data	exact	-	at
+const	kPowerVariance	0x64e94c	data	1	src/game/battle_damage_callees.h:109(battle_damage::at)	Ability_PowerVariance	data	exact	-	at
 const	kElementTable	0x64e95c	data	1	src/game/battle_damage_callees.h:110(battle_damage::at)	Battle_ElementTable	data	exact	-	at
 const	kResistRates20	0x64e98c	data	1	src/game/rest_3d_callees.h:54(rest_3d::at)	Battle_HolyResistRates	data	exact	short	at
-const	kHealTable	0x64e99c	data	1	src/game/battle_damage_callees.h:111(battle_damage::at)	Skill_HealByHoly	data	exact	-	at
+const	kHealTable	0x64e99c	data	1	src/game/battle_damage_callees.h:111(battle_damage::at)	Ability_HealByHoly	data	exact	-	at
 const	kHpVariance	0x64e9ac	data	1	src/game/rest_3d_callees.h:55(rest_3d::at)	Effect_HpDamageVariance	data	exact	short	at
 const	kFormFiles	0x64e9bc	data	1	src/game/magic/accession.cpp:39((anon))	-	-	none	-	module
 const	kSetFiles	0x64e9bc	data	1	src/game/magic/kaiser.cpp:56((anon))	-	-	none	-	module
@@ -29122,7 +29122,7 @@ const	kOp87States	0x663b04	data	1	src/game/field_o_callees.h:67(field_o::at)	Mov
 const	kPieceRects	0x663b94	data	1	src/game/menu_windows_callees.h:61(menu_windows::at)	-	-	none	-	at
 const	kPieceRectsAlt	0x663c8c	data	1	src/game/menu_windows_callees.h:62(menu_windows::at)	-	-	none	-	at
 const	kRowIcons	0x663d60	data	1	src/game/menu_windows_callees.h:69(menu_windows::at)	Item_KindIcons	data	exact	-	at
-const	kSkillIcons	0x663d70	data	1	src/game/battle_window_draw_callees.h:37(battle_window_draw::at)	Skill_KindIcons	data	exact	-	at
+const	kSkillIcons	0x663d70	data	1	src/game/battle_window_draw_callees.h:37(battle_window_draw::at)	Ability_KindIcons	data	exact	-	at
 const	kScaleTable	0x663d7c	data	1	src/game/rest_2c_callees.h:124(rest_2c::at)	Shisu_ModelScales	data	exact	unsigned long	at
 const	kFigureStates	0x663e28	data	1	src/game/rest_2c_callees.h:34(rest_2c::at)	Shisu_ModelAStates	data	exact	unsigned long	at
 const	kTablesEnd	0x663fb8	data	1	src/game/shop_states_callees.h:79(shop_states::at)	Rest_States	data	exact	unsigned long	at

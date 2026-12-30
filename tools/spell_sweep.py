@@ -127,7 +127,7 @@ ENEMY_DATA = 0x8C55C8    # the area's enemy data, 0x8C a slot (+0x38 four AI row
 ENEMY_DATA_STRIDE = 0x8C
 ENEMY_DATA_ID = 0xF0     # u8 of the enemy record: the area's slot it was set up from (Battle_CopyEnemyData)
 
-# Abilities Skill_CanUse mode 2 refuses unless a byte agrees (battle_window_draw.cpp):
+# Abilities Ability_CanUse mode 2 refuses unless a byte agrees (battle_window_draw.cpp):
 # 0x14 only while the working record's +0x1E is below 5, 0x8C only at 0 AP.
 SPECIAL_AP_ZERO = {0x8C}
 SPECIAL_1E_ZERO = {0x14}
@@ -537,7 +537,7 @@ def rows_of(chunk, table, side, tag, order, per, end, fail, shots):
         elif p['shots'] >= shots:
             status, note = 'done', ''
         elif i == last and end != 'done':
-            # the window kept the row (greyed: Skill_CanUse / Item_CanUse said no) - a refusal, not a defect
+            # the window kept the row (greyed: Ability_CanUse / Item_CanUse said no) - a refusal, not a defect
             refused = 'gave up' in (fail or '') and (fail or '').rstrip().endswith('value 0x4')
             status, note = ('refused' if refused else 'failed'), (fail or 'ended early')
         else:

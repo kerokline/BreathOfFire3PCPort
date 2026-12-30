@@ -2582,7 +2582,7 @@
 0x44bee0	EffectSlot01_VariedHit	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009aa74>0x8009ac2c; psx BATTLE.EMI#15 0x8009a160>0x8009aa74; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	BATTLE.EMI#15:u110:single
 0x44bf70	EffectSlot02_HitInflict4	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009aa74>0x8009ac2c; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	
 0x44bff0	EffectSlot03_HalfHitInflict20	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009ac2c>0x8009acd8; psx BATTLE.EMI#15 0x8009aa74>0x8009ac2c; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	BATTLE.EMI#15:u112:single
-0x44c040	EffectSlot04_SkillPower	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009ac2c>0x8009acd8; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	
+0x44c040	EffectSlot04_AbilityPower	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009ac2c>0x8009acd8; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	
 0x44c080	EffectSlot05_Clear80	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009acd8>0x8009ad08; psx BATTLE.EMI#15 0x8009ac2c>0x8009acd8; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	BATTLE.EMI#15:u114:single
 0x44c0a0	EffectSlot06_HpThirdHit	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009ad08>0x8009af28; psx BATTLE.EMI#15 0x8009acd8>0x8009ad08; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	BATTLE.EMI#15:u115:single
 0x44c120	EffectSlot07_Heal	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009ad08>0x8009af28; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	
@@ -2614,7 +2614,7 @@
 0x44c9f0	EffectSlot33_HitDropTurn	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009ba44>0x8009bc00; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	
 0x44cab0	EffectSlot34_HitIgnore8	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009bc00>0x8009bd6c; psx BATTLE.EMI#15 0x8009ba44>0x8009bc00; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	BATTLE.EMI#15:u143:single
 0x44cb90	EffectSlot35_StatSumHit	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009bd6c>0x8009be84; psx BATTLE.EMI#15 0x8009bc00>0x8009bd6c; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	BATTLE.EMI#15:u144:subset+superset
-0x44cc60	EffectSlot36_Skill20	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009be84>0x8009bec0; psx BATTLE.EMI#15 0x8009bd6c>0x8009be84; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	BATTLE.EMI#15:u144:subset+superset
+0x44cc60	EffectSlot36_AbilityPower20	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009be84>0x8009bec0; psx BATTLE.EMI#15 0x8009bd6c>0x8009be84; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	BATTLE.EMI#15:u144:subset+superset
 0x44cc90	EffectSlot37_StatMod3	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009bec0>0x8009bee0; psx BATTLE.EMI#15 0x8009be84>0x8009bec0; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	BATTLE.EMI#15:u144:subset+superset
 0x44cca0	Effect_CriticalQuarterChance	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009bee0>0x8009c054; psx BATTLE.EMI#15 0x8009bec0>0x8009bee0; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	BATTLE.EMI#15:u144:subset+superset
 0x44cd00	EffectSlot39_ElementHit	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009bee0>0x8009c054; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	
@@ -2622,12 +2622,12 @@
 0x44cdb0	EffectSlot41_StatSumHit2	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009c054>0x8009c208; psx BATTLE.EMI#15 0x8009bee0>0x8009c054; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	BATTLE.EMI#15:u144:subset+superset
 0x44ce80	EffectSlot42_DoubleHit20	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009c054>0x8009c208; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	
 0x44cef0	EffectSlot43_Inflict10	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009c208>0x8009c228; psx BATTLE.EMI#15 0x8009c054>0x8009c208; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	BATTLE.EMI#15:u146:single
-0x44cf00	EffectSlot44_Skill66	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009c228>0x8009c260; psx BATTLE.EMI#15 0x8009c208>0x8009c228; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	BATTLE.EMI#15:u147:single
-0x44cf20	EffectSlot45_Skill65	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009c260>0x8009c298; psx BATTLE.EMI#15 0x8009c228>0x8009c260; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	BATTLE.EMI#15:u148:single
-0x44cf40	EffectSlot46_Skill62	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009c298>0x8009c38c; psx BATTLE.EMI#15 0x8009c260>0x8009c298; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	BATTLE.EMI#15:u149:single
+0x44cf00	EffectSlot44_AsAbility66	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009c228>0x8009c260; psx BATTLE.EMI#15 0x8009c208>0x8009c228; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	BATTLE.EMI#15:u147:single
+0x44cf20	EffectSlot45_AsAbility65	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009c260>0x8009c298; psx BATTLE.EMI#15 0x8009c228>0x8009c260; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	BATTLE.EMI#15:u148:single
+0x44cf40	EffectSlot46_AsAbility62	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009c298>0x8009c38c; psx BATTLE.EMI#15 0x8009c260>0x8009c298; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	BATTLE.EMI#15:u149:single
 0x44cf60	EffectSlot47_MissMark200	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009c298>0x8009c38c; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	
-0x44cfc0	EffectSlot48_StatMod0Skill55	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009c38c>0x8009c3c4; psx BATTLE.EMI#15 0x8009c298>0x8009c38c; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	BATTLE.EMI#15:u151:single
-0x44cfe0	EffectSlot49_Skill5D	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009c3c4>0x8009c3fc; psx BATTLE.EMI#15 0x8009c38c>0x8009c3c4; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	BATTLE.EMI#15:u152:single
+0x44cfc0	EffectSlot48_StatMod0Ability55	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009c38c>0x8009c3c4; psx BATTLE.EMI#15 0x8009c298>0x8009c38c; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	BATTLE.EMI#15:u151:single
+0x44cfe0	EffectSlot49_AsAbility5D	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009c3c4>0x8009c3fc; psx BATTLE.EMI#15 0x8009c38c>0x8009c3c4; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	BATTLE.EMI#15:u152:single
 0x44d000	Effect_AsAbility60	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009c3fc>0x8009c434; psx BATTLE.EMI#15 0x8009c3c4>0x8009c3fc; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	BATTLE.EMI#15:u153:single
 0x44d020	Effect_AsAbility68	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009c434>0x8009c46c; psx BATTLE.EMI#15 0x8009c3fc>0x8009c434; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	BATTLE.EMI#15:u154:single
 0x44d040	Effect_AsAbility5B	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009c46c>0x8009c4a4; psx BATTLE.EMI#15 0x8009c434>0x8009c46c; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	BATTLE.EMI#15:u155:single
@@ -2681,7 +2681,7 @@
 0x44ddd0	Effect_HealAndCureBFC	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009dba4>0x8009de10; psx BATTLE.EMI#15 0x8009d9b4>0x8009dba4; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	BATTLE.EMI#15:u204:single
 0x44de00	Effect_RestoreAp10	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009dba4>0x8009de10; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	
 0x44de20	Effect_MultiHit	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009dba4>0x8009de10; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	
-0x44def0	Effect_SkillDamageLessDef	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009dba4>0x8009de10; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	
+0x44def0	Effect_AbilityDamageLessDef	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009dba4>0x8009de10; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	
 0x44df80	Effect_HalfDamageInflict20	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009de10>0x8009de6c; psx BATTLE.EMI#15 0x8009dba4>0x8009de10; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	BATTLE.EMI#15:u208:single
 0x44dfd0	Effect_ActorStepThenHpToOne	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009de6c>0x8009e45c; psx BATTLE.EMI#15 0x8009de10>0x8009de6c; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	BATTLE.EMI#15:u209:single
 0x44e260	Effect_ActorFlag8000	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009de6c>0x8009e45c; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	
@@ -2691,7 +2691,7 @@
 0x44e400	Effect_TargetClearBuffs	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009e584>0x8009e920; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	
 0x44e4b0	Effect112_HpToOne	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009e920>0x8009ed24; psx BATTLE.EMI#15 0x8009e584>0x8009e920; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	BATTLE.EMI#15:u215:single
 0x44e530	Effect113_ActorNullDamage	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009e920>0x8009ed24; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	
-0x44e580	Effect114_SkillApDamage	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009e920>0x8009ed24; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	
+0x44e580	Effect114_AbilityApDamage	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009e920>0x8009ed24; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	
 0x44e5d0	Effect115_HpToZero	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009e920>0x8009ed24; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	
 0x44e640	Effect116_HpLessDefence	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009e920>0x8009ed24; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	
 0x44e6c0	Effect117_PartyFlag400Others	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009e920>0x8009ed24; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	
@@ -2707,7 +2707,7 @@
 0x44eb70	Effect127_AttackDoubledFamily4	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009f500>0x8009f820; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	
 0x44ebe0	Effect128_HalfAttackInflict4	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009f500>0x8009f820; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	
 0x44ec40	Effect129_TargetSoleFlag40000	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009f500>0x8009f820; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	
-0x44ed10	Effect_SkillDamage	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009f820>0x8009fa78; psx BATTLE.EMI#15 0x8009f500>0x8009f820; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	BATTLE.EMI#15:u233:single
+0x44ed10	Effect_AbilityDamage	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009f820>0x8009fa78; psx BATTLE.EMI#15 0x8009f500>0x8009f820; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	BATTLE.EMI#15:u233:single
 0x44ee80	Battle_ElementAffinity	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009fa78>0x8009fe88; psx BATTLE.EMI#15 0x8009f820>0x8009fa78; link extern	src/game/effect/effect.cpp	src/game/effect/effect.cpp	BATTLE.EMI#15:u234:single
 0x44f030	Battle_PsiStatusDeathAffinity	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x8009fe88>0x800a0080; psx BATTLE.EMI#15 0x8009fa78>0x8009fe88; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	BATTLE.EMI#15:u236:single
 0x44f130	Effect_HealAmount	tu_44aad0	0x44aad0	0x44f770	joined	psx BATTLE.EMI#15 0x800a0080>0x800a0170; psx BATTLE.EMI#15 0x8009fe88>0x800a0080; link static?	src/game/effect/effect.cpp	src/game/effect/effect.cpp	BATTLE.EMI#15:u238:single
@@ -9097,9 +9097,9 @@
 0x57d860	Menu_DrawPiece	tu_57cef0	0x57cef0	0x57dff0	joined	psx GAME.EMI#0 0x801b02a0>0x801b0390; psx GAME.EMI#0 0x801b020c>0x801b02a0; link extern	src/game/menu/menu_2.cpp	src/game/menu/menu_2.cpp	GAME.EMI#0:u313:single
 0x57d910	Menu_DrawPieces	tu_57cef0	0x57cef0	0x57dff0	joined	psx GAME.EMI#0 0x801b0390>0x801b0494; psx GAME.EMI#0 0x801b02a0>0x801b0390; link extern	src/game/menu/menu_2.cpp	src/game/menu/menu_2.cpp	GAME.EMI#0:u314:single
 0x57d9a0	Item_CanUse	tu_57cef0	0x57cef0	0x57dff0	joined	psx GAME.EMI#0 0x801b0494>0x801b05b0; psx GAME.EMI#0 0x801b0390>0x801b0494; link extern	src/game/menu/menu_2.cpp	src/game/menu/menu_2.cpp	GAME.EMI#0:u315:single
-0x57da70	Skill_CanUse	tu_57cef0	0x57cef0	0x57dff0	joined	psx GAME.EMI#0 0x801b05b0>0x801b07f8; psx GAME.EMI#0 0x801b0494>0x801b05b0; link extern	src/game/menu/menu_2.cpp	src/game/menu/menu_2.cpp	GAME.EMI#0:u316:single
+0x57da70	Ability_CanUse	tu_57cef0	0x57cef0	0x57dff0	joined	psx GAME.EMI#0 0x801b05b0>0x801b07f8; psx GAME.EMI#0 0x801b0494>0x801b05b0; link extern	src/game/menu/menu_2.cpp	src/game/menu/menu_2.cpp	GAME.EMI#0:u316:single
 0x57dbf0	Menu_DrawItemRow	tu_57cef0	0x57cef0	0x57dff0	joined	psx GAME.EMI#0 0x801b07f8>0x801b0928; psx GAME.EMI#0 0x801b05b0>0x801b07f8; link extern	src/game/menu/menu_2.cpp	src/game/menu/menu_2.cpp	GAME.EMI#0:u317:single
-0x57dc90	Menu_DrawSkillRow	tu_57cef0	0x57cef0	0x57dff0	joined	psx GAME.EMI#0 0x801b0928>0x801b0a14; psx GAME.EMI#0 0x801b07f8>0x801b0928; link extern	src/game/menu/menu_2.cpp	src/game/menu/menu_2.cpp	GAME.EMI#0:u318:single
+0x57dc90	Menu_DrawAbilityRow	tu_57cef0	0x57cef0	0x57dff0	joined	psx GAME.EMI#0 0x801b0928>0x801b0a14; psx GAME.EMI#0 0x801b07f8>0x801b0928; link extern	src/game/menu/menu_2.cpp	src/game/menu/menu_2.cpp	GAME.EMI#0:u318:single
 0x57dd10	Menu_DrawScrollBar	tu_57cef0	0x57cef0	0x57dff0	joined	psx GAME.EMI#0 0x801b0928>0x801b0a14; link extern	src/game/menu/menu_2.cpp	src/game/menu/menu_2.cpp	GAME.EMI#0:u319:single
 0x57df00	Menu_ListScroll	tu_57cef0	0x57cef0	0x57dff0	guessed	name prefix Menu; link extern	src/game/menu/menu_2.cpp	src/game/menu/menu_2.cpp	
 0x57dff0	Shisu_ModeDispatch	tu_57dff0	0x57dff0	0x57f500	guessed	name prefix Shisu; link extern	src/game/minigame/shisu.cpp	src/game/minigame/shisu.cpp	
@@ -9534,7 +9534,7 @@
 0x591720	Item_IconKind	tu_5903f0	0x5903f0	0x591f30	joined	psx main? 0x801667d4>0x80166880; psx main? 0x80166720>0x801667d4; link extern	src/game/menu/char.cpp	src/game/menu/char.cpp	main:u251:single
 0x5917a0	Item_EquipMask	tu_5903f0	0x5903f0	0x591f30	joined	psx main? 0x80166880>0x80166918; psx main? 0x801667d4>0x80166880; link extern	src/game/menu/char.cpp	src/game/menu/char.cpp	main:u252:single
 0x591810	Item_UseFlags	tu_5903f0	0x5903f0	0x591f30	joined	psx main? 0x80166918>0x80166a74; psx main? 0x80166880>0x80166918; link extern	src/game/menu/char.cpp	src/game/menu/char.cpp	main:u253:single
-0x5918a0	Skill_FlagIndex	tu_5903f0	0x5903f0	0x591f30	joined	psx main? 0x80166a74>0x80166ad0; psx main? 0x80166918>0x80166a74; link extern	src/game/menu/char.cpp	src/game/menu/char.cpp	main:u256:single
+0x5918a0	Ability_FlagIndex	tu_5903f0	0x5903f0	0x591f30	joined	psx main? 0x80166a74>0x80166ad0; psx main? 0x80166918>0x80166a74; link extern	src/game/menu/char.cpp	src/game/menu/char.cpp	main:u256:single
 0x5918e0	KeyItem_Has	tu_5903f0	0x5903f0	0x591f30	joined	psx main? 0x80166ad0>0x80166b10; psx main? 0x80166a74>0x80166ad0; link extern	src/game/menu/char.cpp	src/game/menu/char.cpp	main:u257:subset+superset
 0x591900	KeyItem_Add	tu_5903f0	0x5903f0	0x591f30	joined	psx main? 0x80166b10>0x80166b54; psx main? 0x80166ad0>0x80166b10; link extern	src/game/menu/char.cpp	src/game/menu/char.cpp	main:u257:subset+superset
 0x591920	KeyItem_Remove	tu_5903f0	0x5903f0	0x591f30	joined	psx main? 0x80166b54>0x80166b9c; psx main? 0x80166b10>0x80166b54; link extern	src/game/menu/char.cpp	src/game/menu/char.cpp	main:u257:subset+superset
@@ -9547,7 +9547,7 @@
 0x591be0	Zenny_Add	tu_5903f0	0x5903f0	0x591f30	joined	psx main? 0x80166ffc>0x80167058; psx main? 0x80166fcc>0x80166ffc; link extern	src/game/menu/char.cpp	src/game/menu/char.cpp	main:u257:subset+superset
 0x591c20	Item_HelpMessage	tu_5903f0	0x5903f0	0x591f30	joined	psx main? 0x80167058>0x80167398; psx main? 0x80166ffc>0x80167058; link extern	src/game/menu/char.cpp	src/game/menu/char.cpp	main:u257:subset+superset
 0x591cc0	Party_AddToLists	tu_5903f0	0x5903f0	0x591f30	joined	psx main? 0x80167058>0x80167398; link extern	src/game/menu/char.cpp	src/game/menu/char.cpp	
-0x591db0	Skill_ApCost	tu_5903f0	0x5903f0	0x591f30	joined	psx main? 0x80167398>0x80167464; psx main? 0x80167058>0x80167398; link extern	src/game/menu/char.cpp	src/game/menu/char.cpp	main:u257:subset+superset
+0x591db0	Ability_ApCost	tu_5903f0	0x5903f0	0x591f30	joined	psx main? 0x80167398>0x80167464; psx main? 0x80167058>0x80167398; link extern	src/game/menu/char.cpp	src/game/menu/char.cpp	main:u257:subset+superset
 0x591e50	Char_AbilityList	tu_5903f0	0x5903f0	0x591f30	joined	psx main? 0x80167464>0x80167514; psx main? 0x80167398>0x80167464; link extern	src/game/menu/char.cpp	src/game/menu/char.cpp	main:u257:subset+superset
 0x591ec0	AbilityList_ForType	tu_5903f0	0x5903f0	0x591f30	joined	psx main? 0x80167464>0x80167514; link static?	src/game/menu/char.cpp	src/game/menu/char.cpp	main:u258:single
 0x591f30	Encounter_Place	tu_591f30	0x591f30	0x592f00	joined	psx GAME.EMI#0 0x801c70d8>0x801c73a8; bss 0x6be070; link extern	src/game/field/encounter.cpp	src/game/field/encounter.cpp	GAME.EMI#0:u571:same
@@ -9831,15 +9831,15 @@
 0x59cb40	BattleMenuWin_ItemListRun	tu_59cb40	0x59cb40	0x59e650	guessed	name prefix BattleMenuWin; link static?	src/game/battle/battle_menu_win.cpp	src/game/battle/battle_menu_win.cpp	
 0x59cb60	BattleMenuWin_ItemListSlideRight	tu_59cb40	0x59cb40	0x59e650	guessed	name prefix BattleMenuWin; link static?	src/game/battle/battle_menu_win.cpp	src/game/battle/battle_menu_win.cpp	
 0x59cb90	BattleMenuWin_ItemListSlideLeft	tu_59cb40	0x59cb40	0x59e650	guessed	name prefix BattleMenuWin; link static?	src/game/battle/battle_menu_win.cpp	src/game/battle/battle_menu_win.cpp	
-0x59cbc0	BattleMenuWin_SkillListRun	tu_59cb40	0x59cb40	0x59e650	guessed	name prefix BattleMenuWin; link static?	src/game/battle/battle_menu_win.cpp	src/game/battle/battle_menu_win.cpp	
-0x59cbe0	BattleMenuWin_SkillListSlideIn	tu_59cb40	0x59cb40	0x59e650	guessed	name prefix BattleMenuWin; link static?	src/game/battle/battle_menu_win.cpp	src/game/battle/battle_menu_win.cpp	
+0x59cbc0	BattleMenuWin_AbilityListRun	tu_59cb40	0x59cb40	0x59e650	guessed	name prefix BattleMenuWin; link static?	src/game/battle/battle_menu_win.cpp	src/game/battle/battle_menu_win.cpp	
+0x59cbe0	BattleMenuWin_AbilityListSlideIn	tu_59cb40	0x59cb40	0x59e650	guessed	name prefix BattleMenuWin; link static?	src/game/battle/battle_menu_win.cpp	src/game/battle/battle_menu_win.cpp	
 0x59cc10	BattleMenuWin_EquipRun	tu_59cb40	0x59cb40	0x59e650	guessed	name prefix BattleMenuWin; link static?	src/game/battle/battle_menu_win.cpp	src/game/battle/battle_menu_win.cpp	
 0x59cc60	BattleMenuWin_EquipSlideTo62	tu_59cb40	0x59cb40	0x59e650	guessed	name prefix BattleMenuWin; link static?	src/game/battle/battle_menu_win.cpp	src/game/battle/battle_menu_win.cpp	
 0x59cc90	BattleMenuWin_EquipItemsRun	tu_59cb40	0x59cb40	0x59e650	joined	data 0x66b57c; link static?	src/game/battle/battle_menu_win.cpp	src/game/battle/battle_menu_win.cpp	
 0x59ccb0	BattleMenuWin_EquipItemsSlideTo98	tu_59cb40	0x59cb40	0x59e650	joined	data 0x66b57c; link static?	src/game/battle/battle_menu_win.cpp	src/game/battle/battle_menu_win.cpp	
 0x59cce0	BattleMenuWin_VerbPairRun	tu_59cb40	0x59cb40	0x59e650	joined	data 0x66b57c; link static?	src/game/battle/battle_menu_win.cpp	src/game/battle/battle_menu_win.cpp	
 0x59cd00	BattleMenu_DrawItemList	tu_59cb40	0x59cb40	0x59e650	joined	data 0x66b57c; data 0x66b4c8; link static?	src/game/battle/battle_menu_win.cpp	src/game/battle/battle_menu_win.cpp	
-0x59d200	BattleMenu_DrawSkillList	tu_59cb40	0x59cb40	0x59e650	joined	data 0x66b4b0; data 0x66b4bc; data 0x66b57c; link static?	src/game/battle/battle_menu_win.cpp	src/game/battle/battle_menu_win.cpp	
+0x59d200	BattleMenu_DrawAbilityList	tu_59cb40	0x59cb40	0x59e650	joined	data 0x66b4b0; data 0x66b4bc; data 0x66b57c; link static?	src/game/battle/battle_menu_win.cpp	src/game/battle/battle_menu_win.cpp	
 0x59d640	BattleEquipWin_Draw	tu_59cb40	0x59cb40	0x59e650	joined	data 0x66b4b0; data 0x66b4bc; link static?	src/game/battle/battle_menu_win.cpp	src/game/battle/battle_menu_win.cpp	
 0x59db70	BattleEquipWin_DrawBar	tu_59cb40	0x59cb40	0x59e650	joined	data 0x66b4b0; data 0x66b4bc; link extern	src/game/battle/battle_menu_win.cpp	src/game/battle/battle_menu_win.cpp	
 0x59dbf0	BattleEquipWin_DrawItems	tu_59cb40	0x59cb40	0x59e650	joined	data 0x66b5b0; data 0x66b4b0; link static?	src/game/battle/battle_menu_win.cpp	src/game/battle/battle_menu_win.cpp	

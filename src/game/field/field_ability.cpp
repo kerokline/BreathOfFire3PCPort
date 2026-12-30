@@ -147,7 +147,7 @@ extern "C" unsigned __cdecl FieldAbility_HealFullClearA0(unsigned, unsigned targ
 // original 0x58A3C0 (0xF7 bytes): an ability used from the field menu. The
 // caster's record - the working record 0x802DC0 + 0x14C * caster when
 // `battle`'s low byte is set, else CharacterRecords - and its AP word +0x1A
-// below Skill_ApCost(caster, ability, 0): al 0. Else the handler of
+// below Ability_ApCost(caster, ability, 0): al 0. Else the handler of
 // FieldAbility_Effects by the ability byte (0x46..0x4B and 0xAE..0xB3 the
 // handlers 1..6, 0x50 7, 0x73 and 0xD7 8, 0xA8 9, any other 0) called (caster,
 // target, battle); its answer 1 or 5 takes the cost (asked again) off the AP
@@ -156,7 +156,7 @@ extern "C" unsigned char __cdecl FieldAbility_Use(unsigned caster, unsigned targ
     const unsigned c = caster & 0xFF;
     const bool working = (battle & 0xFF) != 0;
     const U record = working ? ::bof3::Img(rest_2d::at::kWorking.v) + c * rest_2d::at::kObjStride : RecordOf(c);
-    const unsigned char cost = SH_CALL(Skill_ApCost)(caster, ability, 0);
+    const unsigned char cost = SH_CALL(Ability_ApCost)(caster, ability, 0);
     if (Word(move_script::At(record + 0x1A)) < cost) return 0;
     const auto b = static_cast<unsigned char>(ability);
     unsigned index;
@@ -179,7 +179,7 @@ extern "C" unsigned char __cdecl FieldAbility_Use(unsigned caster, unsigned targ
         answer = static_cast<unsigned char>(handler(caster, target, battle));
     }
     if (answer == 1 || answer == 5) {
-        const unsigned char again = SH_CALL(Skill_ApCost)(caster, ability, 0);
+        const unsigned char again = SH_CALL(Ability_ApCost)(caster, ability, 0);
         const U checked = working ? RecordChecked(::bof3::Img(rest_2d::at::kWorking.v), rest_2d::at::kObjStride, 3, c, "the working records", "FieldAbility_Use")
                                   : RecordChecked(::bof3::Img(CharacterRecords_addr), rest_2d::at::kRecordStride, 8, c, "CharacterRecords", "FieldAbility_Use");
         SetWord(move_script::At(checked + 0x1A), Word(move_script::At(checked + 0x1A)) - again);

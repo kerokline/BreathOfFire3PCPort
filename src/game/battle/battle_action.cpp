@@ -422,7 +422,7 @@ const Callees kOriginals = {
     Battle_ActionSuitsTarget,
     Battle_RemoveFromTurnOrder,
     Str_CopyN,
-    Skill_ApCost,
+    Ability_ApCost,
     Battle_PickFlag8Member,
     Fn<unsigned char (__cdecl*)()>(::bof3::Code(kPickTarget.v)),
     Magic_LoadForAbility,
@@ -1038,7 +1038,7 @@ extern "C" void __cdecl BattleAction_AbilityStep(void) { StepBattleActions(::bof
 //     kind-1 banner (1, 1, 0, 0x3C); 0x8031F3 = 1.
 //   - The actor's status bit 4 (a member's +0x90, an enemy's +0x92) with the
 //     record's +0x15 bit 2: system message 0x37, step 0, 0x904AA2 0.
-//   - The cost - Skill_ApCost(the object's +5, the id's low byte, 1), or the
+//   - The cost - Ability_ApCost(the object's +5, the id's low byte, 1), or the
 //     byte 0x904B78 for 0x97 - goes to 0x904B88; above the actor's AP (+0x9A
 //     / +0xA6): system message 0x36, step 0, 0x904AA2 0.
 //   - Else 0x904AA5 = 0, 0x904AA8 |= 0x20 when Battle_PickFlag8Member
@@ -1046,7 +1046,7 @@ extern "C" void __cdecl BattleAction_AbilityStep(void) { StepBattleActions(::bof
 //
 // As the original has it: the actor, its status and AP are read after the
 // banner and before the cost; the id is re-read at each test; the cost's
-// actor is the one read before (not re-read after Skill_ApCost).
+// actor is the one read before (not re-read after Ability_ApCost).
 extern "C" void __cdecl BattleAction_AbilityCheck(void) {
     battle_actions::SetWord(battle_actions::At(::bof3::Img(battle_actions::at::kAbility.v)), battle_actions::Word(PtrAt(::bof3::Img(battle_actions::at::kActor.v) + battle_actions::at::kBAction) + 2));
     if (battle_actions::g.action_suits_target() != 0) {

@@ -664,7 +664,7 @@ address	constants	reason
 0x66B4F8	src/game/rest_2h_callees.h:89 kVerbPiecesOff	no instruction in the 3,004 functions of pc_funcs.json or 0x401000..0x4020B0 addresses it; reached by base + offset or by pointer, width unread
 0x66B500	src/game/rest_2h_callees.h:88 kVerbPiecesOn	no instruction in the 3,004 functions of pc_funcs.json or 0x401000..0x4020B0 addresses it; reached by base + offset or by pointer, width unread
 0x66B508	src/game/battle_e7_callees.h:84 kEquipPieces	no instruction in the 3,004 functions of pc_funcs.json or 0x401000..0x4020B0 addresses it; reached by base + offset or by pointer, width unread
-0x66B568	src/game/psx_rest_callees.h:35 kErrorTextHigh	inside BattleMenuWin_SkillListSteps (0x66B560 + 0x8); an element of a typed entry, not its own
+0x66B568	src/game/psx_rest_callees.h:35 kErrorTextHigh	inside BattleMenuWin_AbilityListSteps (0x66B560 + 0x8); an element of a typed entry, not its own
 0x66B58C	src/game/battle_draw_callees.h:42 kItemLabels	indexed: 4-byte by [reg + addr] (e.g. mov eax, dword ptr [ecx*4 + 0x66b58c] at 0x59cf47); a table, its count unread
 0x66B5A0	src/game/battle_draw_callees.h:43 kSkillLabels	indexed: 4-byte by [reg + addr] (e.g. mov edi, dword ptr [edx*4 + 0x66b5a0] at 0x59d420); a table, its count unread
 0x66B5B4	src/game/battle_e7_callees.h:67 kEquipIcons	indexed: 1-byte by [reg + addr] (e.g. mov dl, byte ptr [edi + 0x66b5b4] at 0x59d993; mov al, byte ptr [edi + 0x66b5b4] at 0x59d9f9); a table, its count unread

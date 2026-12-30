@@ -6,8 +6,8 @@
 //
 // The callees of other groups of the seventh round are called by raw address
 // (docs/takeover-queue-round7.md, "The rule for calls across groups"): group
-// BD's skill helpers 0x57DA70, 0x57DC90, 0x5918A0, 0x591DB0 and 0x591E50,
-// under BattleMenu_DrawSkillList - still called by address; since round
+// BD's ability helpers 0x57DA70, 0x57DC90, 0x5918A0, 0x591DB0 and 0x591E50,
+// under BattleMenu_DrawAbilityList - still called by address; since round
 // eleven's cleanup the constants read the addresses by their names.
 #pragma once
 
@@ -40,9 +40,9 @@ constexpr ::bof3::image::Va kMemberRecord{0x66972C};  // u8 per party entry: its
 constexpr ::bof3::image::Va kInventory{0x656B00};     // 5 pointers: each category's item ids
 constexpr ::bof3::image::Va kCounts{0x656B14};        // 5 pointers: each category's counts (the fifth, key items, 0)
 constexpr ::bof3::image::Va kItemLabels{0x66B58C};    // 5 pointers: the item list's title by category
-constexpr ::bof3::image::Va kSkillLabels{0x66B5A0};   // 4 pointers: the skill list's title by kind (+0xB)
+constexpr ::bof3::image::Va kSkillLabels{0x66B5A0};   // 4 pointers: the ability list's title by kind (+0xB)
 // kSkillLabelAlt: now BattleDraw_SkillLabelAlt (symbols.toml). a pointer: the title while word +0x14 is set (0x66A220)
-constexpr ::bof3::image::Va kSkillRecords{0x65C4C8};  // 0x18-byte records by skill id, the name first
+constexpr ::bof3::image::Va kSkillRecords{0x65C4C8};  // 0x18-byte records by ability id, the name first
 constexpr ::bof3::image::Va kPrintBuf{0x904BA0};      // the sprintf buffer every number goes through
 constexpr ::bof3::image::Va kFmt3d3d{0x6639C8};       // "%3d/%3d"
 // Menu_DrawPieces lists (3-byte records to an id of 0xFF), chosen by two flag
@@ -57,11 +57,11 @@ constexpr ::bof3::image::Va kTitleBit0On{0x66B4D4};   // by bit 0
 // kStatusBits: now Field_StatusBits (symbols.toml). Field_StatusBits: bit 0 holds the tint off
 
 // Group BD's (round 7), by address: never bound here.
-constexpr ::bof3::image::CodeVa kSkillUsable{bof3::addr::Skill_CanUse};   // (mode, member, id) -> al: whether the row is usable
-constexpr ::bof3::image::CodeVa kSkillRow{bof3::addr::Menu_DrawSkillRow};      // (x, y, colour, icon, record, cost, dim): one row
-constexpr ::bof3::image::CodeVa kSkillIcon{bof3::addr::Skill_FlagIndex};     // (id) -> al: the row's icon kind (0x663D70[al])
-constexpr ::bof3::image::CodeVa kSkillCost{bof3::addr::Skill_ApCost};     // (member, id, 1) -> al: the number drawn at x + 0x6D
-constexpr ::bof3::image::CodeVa kSkillList{bof3::addr::Char_AbilityList};     // (member, kind, battle) -> a 10-byte list of skill ids
+constexpr ::bof3::image::CodeVa kSkillUsable{bof3::addr::Ability_CanUse};   // (mode, member, id) -> al: whether the row is usable
+constexpr ::bof3::image::CodeVa kSkillRow{bof3::addr::Menu_DrawAbilityRow};      // (x, y, colour, icon, record, cost, dim): one row
+constexpr ::bof3::image::CodeVa kSkillIcon{bof3::addr::Ability_FlagIndex};     // (id) -> al: the row's icon kind (0x663D70[al])
+constexpr ::bof3::image::CodeVa kSkillCost{bof3::addr::Ability_ApCost};     // (member, id, 1) -> al: the number drawn at x + 0x6D
+constexpr ::bof3::image::CodeVa kSkillList{bof3::addr::Char_AbilityList};     // (member, kind, battle) -> a 10-byte list of ability ids
 
 struct Callees {
     // the Direct3D helpers (ours, d3d_draw.cpp) and the bare ret

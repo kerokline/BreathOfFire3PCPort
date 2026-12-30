@@ -615,7 +615,7 @@ heal and status edits still apply.
 0 (stride 20, name first): file offset `0x35718` + 20 x id on the US disc,
 `0x3579C` + 20 x id on the European one. Take the raw offset from the formula
 at the head of this section, with LBA 61520 on both discs; the records cross
-sectors. Bit 0 lets the field menu offer the spell (`Skill_CanUse`, US
+sectors. Bit 0 lets the field menu offer the spell (`Ability_CanUse`, US
 `0x801AF5B0`), and bit `0x10` uses it with no member picked (US
 `0x801D7C20`), as for items in 10.3. The item and spell flags bytes, and
 10.3's index table, are the same in `BOF3.exe` and on the US disc.

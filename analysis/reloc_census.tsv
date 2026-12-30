@@ -1772,7 +1772,7 @@ site	src/game/battle/battle_3.cpp	513	code_const	gen_func	bof3::addr::BattleTask
 site	src/game/battle/battle_3.cpp	514	code_const	gen_func	bof3::addr::Battle_ActorIsOut	0x4456c0	code	game	battle	base_helper	Battle_ActorIsOut	-	Fn<U __cdecl(U)>(::bof3::Code(bof3::addr::Battle_ActorIsOut)),
 site	src/game/battle/battle_3.cpp	515	code_const	gen_func	bof3::addr::Sprite_SetTint	0x454cc0	code	game	battle	base_helper	Sprite_SetTint	-	Fn<U __cdecl(unsigned char*, unsigned char, unsigned char, unsigned char, unsigned char)>(::bof3::Code(bof3::addr::Sprite_SetTint)),
 site	src/game/battle/battle_3.cpp	518	code_const	gen_func	bof3::addr::Char_AbilityList	0x591e50	code	game	battle	base_helper	Char_AbilityList	-	Fn<unsigned char* __cdecl(U, U, U)>(::bof3::Code(bof3::addr::Char_AbilityList)),
-site	src/game/battle/battle_3.cpp	519	code_const	gen_func	bof3::addr::Skill_CanUse	0x57da70	code	game	battle	base_helper	Skill_CanUse	-	Fn<U __cdecl(U, U, U)>(::bof3::Code(bof3::addr::Skill_CanUse)),
+site	src/game/battle/battle_3.cpp	519	code_const	gen_func	bof3::addr::Ability_CanUse	0x57da70	code	game	battle	base_helper	Ability_CanUse	-	Fn<U __cdecl(U, U, U)>(::bof3::Code(bof3::addr::Ability_CanUse)),
 site	src/game/battle/battle_3.cpp	521	code_const	gen_func	bof3::addr::EnemyAI_CondElement	0x44b320	code	game	battle	base_helper	EnemyAI_CondElement	-	Fn<U __cdecl(U)>(::bof3::Code(bof3::addr::EnemyAI_CondElement)),
 site	src/game/battle/battle_3.cpp	522	code_const	gen_func	bof3::addr::EnemyAI_RowDone	0x44b2c0	code	game	battle	base_helper	EnemyAI_RowDone	-	Fn<U __cdecl(const unsigned char*, U)>(::bof3::Code(bof3::addr::EnemyAI_RowDone)),
 site	src/game/battle/battle_3.cpp	523	code_const	gen_func	bof3::addr::EnemyAI_ApplyAction	0x44b3a0	code	game	battle	base_helper	EnemyAI_ApplyAction	-	Fn<U __cdecl(unsigned char*, const unsigned char*)>(::bof3::Code(bof3::addr::EnemyAI_ApplyAction)),
@@ -3518,9 +3518,9 @@ site	src/game/battle_damage_callees.h	103	const_def	literal	at::kLevelRows	0x64e
 site	src/game/battle_damage_callees.h	104	const_def	literal	at::kBonusDivisor	0x64e380	data	game	battle	at	-	-	constexpr ::bof3::image::Va kBonusDivisor{0x64E380};
 site	src/game/battle_damage_callees.h	105	const_def	literal	at::kSkillHandler	0x64e540	data	game	battle	at	Ability_EffectIndex	-	constexpr ::bof3::image::Va kSkillHandler{0x64E540};
 site	src/game/battle_damage_callees.h	106	const_def	literal	at::kItemHandlers	0x64e72c	data	game	battle	at	Item_EffectIndexTables	-	constexpr ::bof3::image::Va kItemHandlers{0x64E72C};
-site	src/game/battle_damage_callees.h	109	const_def	literal	at::kPowerVariance	0x64e94c	data	game	battle	at	Skill_PowerVariance	-	constexpr ::bof3::image::Va kPowerVariance{0x64E94C};
+site	src/game/battle_damage_callees.h	109	const_def	literal	at::kPowerVariance	0x64e94c	data	game	battle	at	Ability_PowerVariance	-	constexpr ::bof3::image::Va kPowerVariance{0x64E94C};
 site	src/game/battle_damage_callees.h	110	const_def	literal	at::kElementTable	0x64e95c	data	game	battle	at	Battle_ElementTable	-	constexpr ::bof3::image::Va kElementTable{0x64E95C};
-site	src/game/battle_damage_callees.h	111	const_def	literal	at::kHealTable	0x64e99c	data	game	battle	at	Skill_HealByHoly	-	constexpr ::bof3::image::Va kHealTable{0x64E99C};
+site	src/game/battle_damage_callees.h	111	const_def	literal	at::kHealTable	0x64e99c	data	game	battle	at	Ability_HealByHoly	-	constexpr ::bof3::image::Va kHealTable{0x64E99C};
 site	src/game/battle_draw_callees.h	31	const_def	literal	kRhwNumerator	0x5c4610	data	game	battle	module	D3d_RhwNumerator	-	constexpr rdata::Const kRhwNumerator{0x5C4610};
 site	src/game/battle_draw_callees.h	33	const_def	derived	kRetOnly	0x437cc0	code	game	battle	module	BareRet	-	constexpr ::bof3::image::CodeVa kRetOnly{bof3::addr::BareRet};
 site	src/game/battle_draw_callees.h	38	const_def	literal	kBattleParty	0x904065	data	game	battle	module	Cond_Flags+0xd5	-	constexpr ::bof3::image::Va kBattleParty{0x904065};
@@ -3536,10 +3536,10 @@ site	src/game/battle_draw_callees.h	51	const_def	literal	kTitleBit1Off	0x66b4b0	
 site	src/game/battle_draw_callees.h	52	const_def	literal	kTitleBit1On	0x66b4c8	data	game	battle	module	-	-	constexpr ::bof3::image::Va kTitleBit1On{0x66B4C8};
 site	src/game/battle_draw_callees.h	53	const_def	literal	kTitleBit0Off	0x66b4bc	data	game	battle	module	-	-	constexpr ::bof3::image::Va kTitleBit0Off{0x66B4BC};
 site	src/game/battle_draw_callees.h	54	const_def	literal	kTitleBit0On	0x66b4d4	data	game	battle	module	-	-	constexpr ::bof3::image::Va kTitleBit0On{0x66B4D4};
-site	src/game/battle_draw_callees.h	60	const_def	derived	kSkillUsable	0x57da70	code	game	battle	module	Skill_CanUse	-	constexpr ::bof3::image::CodeVa kSkillUsable{bof3::addr::Skill_CanUse};
-site	src/game/battle_draw_callees.h	61	const_def	derived	kSkillRow	0x57dc90	code	game	battle	module	Menu_DrawSkillRow	-	constexpr ::bof3::image::CodeVa kSkillRow{bof3::addr::Menu_DrawSkillRow};
-site	src/game/battle_draw_callees.h	62	const_def	derived	kSkillIcon	0x5918a0	code	game	battle	module	Skill_FlagIndex	-	constexpr ::bof3::image::CodeVa kSkillIcon{bof3::addr::Skill_FlagIndex};
-site	src/game/battle_draw_callees.h	63	const_def	derived	kSkillCost	0x591db0	code	game	battle	module	Skill_ApCost	-	constexpr ::bof3::image::CodeVa kSkillCost{bof3::addr::Skill_ApCost};
+site	src/game/battle_draw_callees.h	60	const_def	derived	kSkillUsable	0x57da70	code	game	battle	module	Ability_CanUse	-	constexpr ::bof3::image::CodeVa kSkillUsable{bof3::addr::Ability_CanUse};
+site	src/game/battle_draw_callees.h	61	const_def	derived	kSkillRow	0x57dc90	code	game	battle	module	Menu_DrawAbilityRow	-	constexpr ::bof3::image::CodeVa kSkillRow{bof3::addr::Menu_DrawAbilityRow};
+site	src/game/battle_draw_callees.h	62	const_def	derived	kSkillIcon	0x5918a0	code	game	battle	module	Ability_FlagIndex	-	constexpr ::bof3::image::CodeVa kSkillIcon{bof3::addr::Ability_FlagIndex};
+site	src/game/battle_draw_callees.h	63	const_def	derived	kSkillCost	0x591db0	code	game	battle	module	Ability_ApCost	-	constexpr ::bof3::image::CodeVa kSkillCost{bof3::addr::Ability_ApCost};
 site	src/game/battle_draw_callees.h	64	const_def	derived	kSkillList	0x591e50	code	game	battle	module	Char_AbilityList	-	constexpr ::bof3::image::CodeVa kSkillList{bof3::addr::Char_AbilityList};
 site	src/game/battle_e1_callees.h	37	const_def	literal	at::kModeTimer	0x929f04	data	game	battle	at	-	-	constexpr ::bof3::image::Va kModeTimer{0x929F04};
 site	src/game/battle_e1_callees.h	45	const_def	literal	at::kTallyShown	0x675e88	data	game	battle	at	-	-	constexpr ::bof3::image::Va kTallyShown{0x675E88};
@@ -4069,7 +4069,7 @@ site	src/game/battle_window_draw_callees.h	30	const_def	literal	at::kQuadShapes	
 site	src/game/battle_window_draw_callees.h	31	const_def	literal	at::kTileSizes	0x64e268	data	game	battle	at	-	-	constexpr ::bof3::image::Va kTileSizes{0x64E268};
 site	src/game/battle_window_draw_callees.h	32	const_def	literal	at::kEnemies	0x93b9e0	data	game	battle	at	Battle_Enemies+0x80	-	constexpr ::bof3::image::Va kEnemies{0x93B9E0};
 site	src/game/battle_window_draw_callees.h	35	const_def	literal	at::kAbilities	0x65c4c8	data	game	battle	at	Ability_Records	-	constexpr ::bof3::image::Va kAbilities{0x65C4C8};
-site	src/game/battle_window_draw_callees.h	37	const_def	literal	at::kSkillIcons	0x663d70	data	game	battle	at	Skill_KindIcons	-	constexpr ::bof3::image::Va kSkillIcons{0x663D70};
+site	src/game/battle_window_draw_callees.h	37	const_def	literal	at::kSkillIcons	0x663d70	data	game	battle	at	Ability_KindIcons	-	constexpr ::bof3::image::Va kSkillIcons{0x663D70};
 site	src/game/battle_window_draw_callees.h	40	const_def	literal	at::kWorking	0x802dc0	data	game	battle	at	Text_CurrentName	-	constexpr ::bof3::image::Va kWorking{0x802DC0};
 site	src/game/battle_windows_callees.h	22	const_def	literal	at::kColour	0x903a5a	data	game	battle	at	Config_WindowColour	-	constexpr ::bof3::image::Va kColour{0x903A5A};
 site	src/game/battle_windows_callees.h	26	const_def	literal	at::kPartyBars	0x80333f	data	game	battle	at	WindowRecords+0x1df	-	constexpr ::bof3::image::Va kPartyBars{0x80333F};
@@ -6067,23 +6067,23 @@ site	src/game/effect/effect.cpp	1412	at_global	-	rest_3b::at::kActor	0x904b34	da
 site	src/game/effect/effect.cpp	1413	at_global	-	rest_3b::at::kTarget	0x904b54	data	game	effect	base_helper	-	-	const unsigned t = L(::bof3::Img(rest_3b::at::kTarget.v)) & 0xFF;
 site	src/game/effect/effect.cpp	1420	at_global	-	rest_3b::at::kActingKind	0x904b35	data	game	effect	base_helper	-	-	B(::bof3::Img(rest_3b::at::kActingKind.v)) = 4;
 site	src/game/effect/effect.cpp	1421	at_global	-	rest_3b::at::kAbility	0x904b80	data	game	effect	base_helper	-	-	SetWord(At(::bof3::Img(rest_3b::at::kAbility.v)), 0x55);
-site	src/game/effect/effect.cpp	1429	abs_call	via=AsAbilityRest3c	rest_3c::at::kSkillByAbility	0x44c040	code	game	effect	call	EffectSlot04_SkillPower	-	extern " " unsigned __cdecl Effect_AsAbility60(void) { return AsAbilityRest3c(0x60, rest_3c::at::kSkillByAbility.v); }
-site	src/game/effect/effect.cpp	1432	abs_call	via=AsAbilityRest3c	rest_3c::at::kSkillByAbility	0x44c040	code	game	effect	call	EffectSlot04_SkillPower	-	extern " " unsigned __cdecl Effect_AsAbility68(void) { return AsAbilityRest3c(0x68, rest_3c::at::kSkillByAbility.v); }
-site	src/game/effect/effect.cpp	1435	abs_call	via=AsAbilityRest3c	rest_3c::at::kSkillByAbility	0x44c040	code	game	effect	call	EffectSlot04_SkillPower	-	extern " " unsigned __cdecl Effect_AsAbility5B(void) { return AsAbilityRest3c(0x5B, rest_3c::at::kSkillByAbility.v); }
+site	src/game/effect/effect.cpp	1429	abs_call	via=AsAbilityRest3c	rest_3c::at::kSkillByAbility	0x44c040	code	game	effect	call	EffectSlot04_AbilityPower	-	extern " " unsigned __cdecl Effect_AsAbility60(void) { return AsAbilityRest3c(0x60, rest_3c::at::kSkillByAbility.v); }
+site	src/game/effect/effect.cpp	1432	abs_call	via=AsAbilityRest3c	rest_3c::at::kSkillByAbility	0x44c040	code	game	effect	call	EffectSlot04_AbilityPower	-	extern " " unsigned __cdecl Effect_AsAbility68(void) { return AsAbilityRest3c(0x68, rest_3c::at::kSkillByAbility.v); }
+site	src/game/effect/effect.cpp	1435	abs_call	via=AsAbilityRest3c	rest_3c::at::kSkillByAbility	0x44c040	code	game	effect	call	EffectSlot04_AbilityPower	-	extern " " unsigned __cdecl Effect_AsAbility5B(void) { return AsAbilityRest3c(0x5B, rest_3c::at::kSkillByAbility.v); }
 site	src/game/effect/effect.cpp	1440	at_global	-	rest_3c::at::kActingKind	0x904b35	data	game	effect	base_helper	-	-	B(::bof3::Img(rest_3c::at::kActingKind.v)) = 4;
 site	src/game/effect/effect.cpp	1441	at_global	-	rest_3c::at::kAbility	0x904b80	data	game	effect	base_helper	-	-	SetW(::bof3::Img(rest_3c::at::kAbility.v), 0x52);
 site	src/game/effect/effect.cpp	1442	abs_call	via=BH_AT	rest_3c::at::kRaiseByAbility	0x44fbb0	code	game	effect	call	Effect_RollStatStepQuiet	-	return BH_AT(A1, rest_3c::at::kRaiseByAbility.v)(1);
 site	src/game/effect/effect.cpp	1447	at_global	-	rest_3c::at::kActingKind	0x904b35	data	game	effect	base_helper	-	-	B(::bof3::Img(rest_3c::at::kActingKind.v)) = 4;
 site	src/game/effect/effect.cpp	1448	at_global	-	rest_3c::at::kAbility	0x904b80	data	game	effect	base_helper	-	-	SetW(::bof3::Img(rest_3c::at::kAbility.v), 0x5A);
 site	src/game/effect/effect.cpp	1449	abs_call	via=BH_AT	rest_3c::at::kRaiseByAbility	0x44fbb0	code	game	effect	call	Effect_RollStatStepQuiet	-	return BH_AT(A1, rest_3c::at::kRaiseByAbility.v)(1);
-site	src/game/effect/effect.cpp	1453	abs_call	via=AsAbilityRest3c	rest_3c::at::kSkillByAbility	0x44c040	code	game	effect	call	EffectSlot04_SkillPower	-	extern " " unsigned __cdecl Effect_AsAbility5C(void) { return AsAbilityRest3c(0x5C, rest_3c::at::kSkillByAbility.v); }
-site	src/game/effect/effect.cpp	1456	abs_call	via=AsAbilityRest3c	rest_3c::at::kSkillByAbility	0x44c040	code	game	effect	call	EffectSlot04_SkillPower	-	extern " " unsigned __cdecl Effect_AsAbility64(void) { return AsAbilityRest3c(0x64, rest_3c::at::kSkillByAbility.v); }
+site	src/game/effect/effect.cpp	1453	abs_call	via=AsAbilityRest3c	rest_3c::at::kSkillByAbility	0x44c040	code	game	effect	call	EffectSlot04_AbilityPower	-	extern " " unsigned __cdecl Effect_AsAbility5C(void) { return AsAbilityRest3c(0x5C, rest_3c::at::kSkillByAbility.v); }
+site	src/game/effect/effect.cpp	1456	abs_call	via=AsAbilityRest3c	rest_3c::at::kSkillByAbility	0x44c040	code	game	effect	call	EffectSlot04_AbilityPower	-	extern " " unsigned __cdecl Effect_AsAbility64(void) { return AsAbilityRest3c(0x64, rest_3c::at::kSkillByAbility.v); }
 site	src/game/effect/effect.cpp	1461	at_global	-	rest_3c::at::kActingKind	0x904b35	data	game	effect	base_helper	-	-	B(::bof3::Img(rest_3c::at::kActingKind.v)) = 4;
 site	src/game/effect/effect.cpp	1462	at_global	-	rest_3c::at::kAbility	0x904b80	data	game	effect	base_helper	-	-	SetW(::bof3::Img(rest_3c::at::kAbility.v), 0x57);
 site	src/game/effect/effect.cpp	1463	abs_call	via=BH_AT	rest_3c::at::kMissInflict	0x44fc60	code	game	effect	call	Effect_RollInflictQuiet	-	return BH_AT(A1, rest_3c::at::kMissInflict.v)(0x10);
-site	src/game/effect/effect.cpp	1467	abs_call	via=AsAbilityRest3c	rest_3c::at::kSkillByAbility	0x44c040	code	game	effect	call	EffectSlot04_SkillPower	-	extern " " unsigned __cdecl Effect_AsAbility61(void) { return AsAbilityRest3c(0x61, rest_3c::at::kSkillByAbility.v); }
+site	src/game/effect/effect.cpp	1467	abs_call	via=AsAbilityRest3c	rest_3c::at::kSkillByAbility	0x44c040	code	game	effect	call	EffectSlot04_AbilityPower	-	extern " " unsigned __cdecl Effect_AsAbility61(void) { return AsAbilityRest3c(0x61, rest_3c::at::kSkillByAbility.v); }
 site	src/game/effect/effect.cpp	1470	abs_call	via=AsAbilityRest3c	rest_3c::at::kHealByAbility	0x44c120	code	game	effect	call	EffectSlot07_Heal	-	extern " " unsigned __cdecl Effect_AsAbility46(void) { return AsAbilityRest3c(0x46, rest_3c::at::kHealByAbility.v); }
-site	src/game/effect/effect.cpp	1473	abs_call	via=AsAbilityRest3c	rest_3c::at::kSkillByAbility	0x44c040	code	game	effect	call	EffectSlot04_SkillPower	-	extern " " unsigned __cdecl Effect_AsAbility67(void) { return AsAbilityRest3c(0x67, rest_3c::at::kSkillByAbility.v); }
+site	src/game/effect/effect.cpp	1473	abs_call	via=AsAbilityRest3c	rest_3c::at::kSkillByAbility	0x44c040	code	game	effect	call	EffectSlot04_AbilityPower	-	extern " " unsigned __cdecl Effect_AsAbility67(void) { return AsAbilityRest3c(0x67, rest_3c::at::kSkillByAbility.v); }
 site	src/game/effect/effect.cpp	1476	abs_call	via=AsAbilityRest3c	rest_3c::at::kFlag200	0x44cf60	code	game	effect	call	EffectSlot47_MissMark200	-	extern " " unsigned __cdecl Effect_AsAbility56(void) { return AsAbilityRest3c(0x56, rest_3c::at::kFlag200.v); }
 site	src/game/effect/effect.cpp	1481	at_global	-	rest_3c::at::kTarget	0x904b54	data	game	effect	base_helper	-	-	const unsigned target = B(::bof3::Img(rest_3c::at::kTarget.v));
 site	src/game/effect/effect.cpp	1482	at_global	-	rest_3c::at::kActor	0x904b34	data	game	effect	base_helper	-	-	const unsigned actor = B(::bof3::Img(rest_3c::at::kActor.v));
@@ -6121,7 +6121,7 @@ site	src/game/effect/effect.cpp	1636	at_global	-	rest_3c::at::kTarget	0x904b54	d
 site	src/game/effect/effect.cpp	1637	at_global	-	rest_3c::at::kActor	0x904b34	data	game	effect	base_helper	-	-	const unsigned actor = B(::bof3::Img(rest_3c::at::kActor.v));
 site	src/game/effect/effect.cpp	1638	at_global	-	rest_3c::at::kActingKind	0x904b35	data	game	effect	base_helper	-	-	B(::bof3::Img(rest_3c::at::kActingKind.v)) = 4;
 site	src/game/effect/effect.cpp	1639	at_global	-	rest_3c::at::kAbility	0x904b80	data	game	effect	base_helper	-	-	SetW(::bof3::Img(rest_3c::at::kAbility.v), 0x66);
-site	src/game/effect/effect.cpp	1647	abs_call	via=AsAbilityRest3c	rest_3c::at::kSkillByAbility	0x44c040	code	game	effect	call	EffectSlot04_SkillPower	-	extern " " unsigned __cdecl Effect_AsAbility63(void) { return AsAbilityRest3c(0x63, rest_3c::at::kSkillByAbility.v); }
+site	src/game/effect/effect.cpp	1647	abs_call	via=AsAbilityRest3c	rest_3c::at::kSkillByAbility	0x44c040	code	game	effect	call	EffectSlot04_AbilityPower	-	extern " " unsigned __cdecl Effect_AsAbility63(void) { return AsAbilityRest3c(0x63, rest_3c::at::kSkillByAbility.v); }
 site	src/game/effect/effect.cpp	1652	at_global	-	rest_3c::at::kTarget	0x904b54	data	game	effect	base_helper	-	-	BH_CALL(Battle_ClearStatus)(B(::bof3::Img(rest_3c::at::kTarget.v)), 0xBFC);
 site	src/game/effect/effect.cpp	1653	abs_call	via=BH_AT	rest_3c::at::kHealMaxHp	0x44c170	code	game	effect	call	EffectSlot11_HealFull	-	return BH_AT(A0, rest_3c::at::kHealMaxHp.v)();
 site	src/game/effect/effect.cpp	1665	at_global	-	rest_3c::at::kTarget	0x904b54	data	game	effect	base_helper	-	-	const unsigned index = static_cast<unsigned char>(B(::bof3::Img(rest_3c::at::kTarget.v)) - 3);
@@ -6193,11 +6193,11 @@ site	src/game/effect/effect.cpp	2178	abs_call	via=BH_AT	rest_3d::at::kAbility6AH
 site	src/game/effect/effect.cpp	2196	at_global	-	rest_3d::at::kActingKind	0x904b35	data	game	effect	base_helper	-	-	B(::bof3::Img(rest_3d::at::kActingKind.v)) = 4;
 site	src/game/effect/effect.cpp	2197	at_global	-	rest_3d::at::kAbility	0x904b80	data	game	effect	base_helper	-	-	SetWord(At(::bof3::Img(rest_3d::at::kAbility.v)), 0x4E);
 site	src/game/effect/effect.cpp	2262	at_global	-	battle_damage::at::kAbility	0x904b80	data	game	effect	base_helper	-	-	Word(At(::bof3::Img(bof3::addr::NameTable_Abilities) + (U32(Long(At(::bof3::Img(battle_damage::at::kAbility.v)))) & 0xFFFF) * battle_damage::at::kAbilityStride 
-site	src/game/effect/effect.cpp	2268	at_global	-	battle_damage::at::kPowerVariance	0x64e94c	data	game	effect	base_helper	Skill_PowerVariance	-	std::int32_t amount = Mul(Word(At(::bof3::Img(battle_damage::at::kPowerVariance.v) + 2 * roll)), S32(v)) / 10000;
+site	src/game/effect/effect.cpp	2268	at_global	-	battle_damage::at::kPowerVariance	0x64e94c	data	game	effect	base_helper	Ability_PowerVariance	-	std::int32_t amount = Mul(Word(At(::bof3::Img(battle_damage::at::kPowerVariance.v) + 2 * roll)), S32(v)) / 10000;
 site	src/game/effect/effect.cpp	2269	at_global	-	battle_damage::at::kTarget	0x904b54	data	game	effect	base_helper	-	-	if (Byte(::bof3::Img(battle_damage::at::kTarget.v)) <= 2 && Cond_Flags[0xd0] == 2 && amount > 0) amount -= amount >> 2;
 site	src/game/effect/effect.cpp	2292	at_global	-	battle_damage::at::kElementTable	0x64e95c	data	game	effect	base_helper	Battle_ElementTable	-	if (mask & (1u << k)) sum += S16(Word(At(::bof3::Img(battle_damage::at::kElementTable.v) + 2 * classes[k])));
 site	src/game/effect/effect.cpp	2313	at_global	-	battle_damage::at::kAbility	0x904b80	data	game	effect	base_helper	-	-	const std::uint32_t id = U32(Long(At(::bof3::Img(battle_damage::at::kAbility.v)))) & 0xFFFF;
-site	src/game/effect/effect.cpp	2317	at_global	-	battle_damage::at::kHealTable	0x64e99c	data	game	effect	base_helper	Skill_HealByHoly	-	return Mul(S16(Word(At(::bof3::Img(battle_damage::at::kHealTable.v) + 2 * holy))), S32(base)) / -10000;
+site	src/game/effect/effect.cpp	2317	at_global	-	battle_damage::at::kHealTable	0x64e99c	data	game	effect	base_helper	Ability_HealByHoly	-	return Mul(S16(Word(At(::bof3::Img(battle_damage::at::kHealTable.v) + 2 * holy))), S32(base)) / -10000;
 site	src/game/effect/effect.cpp	2351	at_global	-	rest_3d::at::kNewStatus	0x904b98	data	game	effect	base_helper	-	-	auto mark = [](unsigned char bit) { B(::bof3::Img(rest_3d::at::kNewStatus.v)) = static_cast<unsigned char>(B(::bof3::Img(rest_3d::at::kNewStatus.v)) | bit); };
 site	src/game/effect/effect.cpp	2351	at_global	-	rest_3d::at::kNewStatus	0x904b98	data	game	effect	base_helper	-	-	auto mark = [](unsigned char bit) { B(::bof3::Img(rest_3d::at::kNewStatus.v)) = static_cast<unsigned char>(B(::bof3::Img(rest_3d::at::kNewStatus.v)) | bit); };
 site	src/game/effect/effect.cpp	2369	at_global	-	rest_3d::at::kActorTaskByte	0x93a009	data	game	effect	base_helper	BattleTask_Slots+0x9	-	B(::bof3::Img(rest_3d::at::kActorTaskByte.v) + (target & 0xFF) * rest_3d::at::kActorTaskStride) = 0;
@@ -8209,10 +8209,10 @@ site	src/game/event_ops_callees.h	96	const_def	derived	kSlopeAt	0x5725c0	code	ga
 site	src/game/event_ops_callees.h	97	const_def	derived	kTestFB	0x572650	code	game	field	module	MoveCmd_TestFB	-	constexpr ::bof3::image::CodeVa kTestFB{bof3::addr::MoveCmd_TestFB};
 site	src/game/event_ops_callees.h	98	const_def	derived	kFaceObject	0x579d70	code	game	field	module	EventObj_Face	-	constexpr ::bof3::image::CodeVa kFaceObject{bof3::addr::EventObj_Face};
 site	src/game/field/area_map.cpp	1087	code_const	module	kRetOnly	0x437cc0	code	game	area	base_helper	BareRet	include	Fn<void (__cdecl*)(unsigned)>(::bof3::Code(kRetOnly.v)),
-site	src/game/field/area_map.cpp	1102	code_const	module	kSkillUsable	0x57da70	code	game	area	base_helper	Skill_CanUse	include	Fn<unsigned (__cdecl*)(unsigned, unsigned, unsigned)>(::bof3::Code(kSkillUsable.v)),
-site	src/game/field/area_map.cpp	1103	code_const	module	kSkillRow	0x57dc90	code	game	area	base_helper	Menu_DrawSkillRow	include	Fn<void (__cdecl*)(int, int, int, unsigned, const unsigned char*, unsigned, int)>(::bof3::Code(kSkillRow.v)),
-site	src/game/field/area_map.cpp	1104	code_const	module	kSkillIcon	0x5918a0	code	game	area	base_helper	Skill_FlagIndex	include	Fn<unsigned (__cdecl*)(unsigned)>(::bof3::Code(kSkillIcon.v)),
-site	src/game/field/area_map.cpp	1105	code_const	module	kSkillCost	0x591db0	code	game	area	base_helper	Skill_ApCost	include	Fn<unsigned (__cdecl*)(unsigned, unsigned, unsigned)>(::bof3::Code(kSkillCost.v)),
+site	src/game/field/area_map.cpp	1102	code_const	module	kSkillUsable	0x57da70	code	game	area	base_helper	Ability_CanUse	include	Fn<unsigned (__cdecl*)(unsigned, unsigned, unsigned)>(::bof3::Code(kSkillUsable.v)),
+site	src/game/field/area_map.cpp	1103	code_const	module	kSkillRow	0x57dc90	code	game	area	base_helper	Menu_DrawAbilityRow	include	Fn<void (__cdecl*)(int, int, int, unsigned, const unsigned char*, unsigned, int)>(::bof3::Code(kSkillRow.v)),
+site	src/game/field/area_map.cpp	1104	code_const	module	kSkillIcon	0x5918a0	code	game	area	base_helper	Ability_FlagIndex	include	Fn<unsigned (__cdecl*)(unsigned)>(::bof3::Code(kSkillIcon.v)),
+site	src/game/field/area_map.cpp	1105	code_const	module	kSkillCost	0x591db0	code	game	area	base_helper	Ability_ApCost	include	Fn<unsigned (__cdecl*)(unsigned, unsigned, unsigned)>(::bof3::Code(kSkillCost.v)),
 site	src/game/field/area_map.cpp	1106	code_const	module	kSkillList	0x591e50	code	game	area	base_helper	Char_AbilityList	include	Fn<const unsigned char* (__cdecl*)(unsigned, unsigned, unsigned)>(::bof3::Code(kSkillList.v)),
 site	src/game/field/area_map.cpp	1142	abs_call	fnptr	kTinyFont	0x516e70	code	game	area	base_helper	Text_DrawSmall	include	::bof3::Code(kTinyFont.v)),
 site	src/game/field/area_map.cpp	1195	const_def	derived	kind2_z	0x905e60	data	game	area	module	Field_Kind2Z	-	const std::uint32_t kind2_z = static_cast<std::uint32_t>(Field_Kind2Z) & 0xFFFF8000u;
@@ -14248,7 +14248,7 @@ site	src/game/menu/char.cpp	1078	at_global	-	battle_window_draw::at::kAbilities	
 site	src/game/menu/char.cpp	1101	at_global	-	battle_window_draw::at::kWorking	0x802dc0	data	game	ui	base_helper	Text_CurrentName	-	r = move_script::At(::bof3::Img(battle_window_draw::at::kWorking.v) + (member & 0xFF) * battle_window_draw::at::kWorkingStride);
 site	src/game/menu/char.cpp	1122	at_global	-	scena_sx2::at::kWorkingRecords	0x802dc0	data	game	ui	base_helper	Text_CurrentName	-	unsigned char* const base = (working & 0xFF) != 0 ? AtScenaSx2(::bof3::Img(scena_sx2::at::kWorkingRecords) + m * scena_sx2::at::kObjStride)
 site	src/game/menu/char.cpp	1124	at_global	-	scena_sx2::at::kAbilityType	0x65c4d9	data	game	ui	base_helper	-	-	const unsigned type = AtScenaSx2(::bof3::Img(scena_sx2::at::kAbilityType))[(id & 0xFF) * 24] & 3;
-site	src/game/menu/char.cpp	1167	code_const	gen_func	bof3::addr::Skill_ApCost	0x591db0	code	game	ui	call	Skill_ApCost	-	Cheats_Need(Cheats_ApKept(), bof3::addr::Skill_ApCost, " ", " ");
+site	src/game/menu/char.cpp	1167	code_const	gen_func	bof3::addr::Ability_ApCost	0x591db0	code	game	ui	call	Ability_ApCost	-	Cheats_Need(Cheats_ApKept(), bof3::addr::Ability_ApCost, " ", " ");
 site	src/game/menu/config_menu.cpp	26	code_const	module	rest_2f::kConfigMachine	0x460cb0	code	game	ui	-	ConfigScreen_Run	include	using rest_2f::kConfigMachine;
 site	src/game/menu/config_menu.cpp	33	const_def	literal	kTimer	0x929f04	data	game	ui	module	-	-	constexpr ::bof3::image::Va kTimer{0x929F04};
 site	src/game/menu/config_menu.cpp	99	module_const	-	kTimer	0x929f04	data	game	ui	base_helper	-	file	BRest2f(::bof3::Img(kTimer.v)) = 5;
@@ -14520,7 +14520,7 @@ site	src/game/menu/menu_2.cpp	586	at_global	-	battle_window_draw::at::kAbilities
 site	src/game/menu/menu_2.cpp	596	at_global	-	battle_window_draw::at::kWorking	0x802dc0	data	game	ui	base_helper	Text_CurrentName	-	const unsigned char* const w = At(::bof3::Img(battle_window_draw::at::kWorking.v) + (member & 0xFF) * battle_window_draw::at::kWorkingStride);
 site	src/game/menu/menu_2.cpp	625	at_global	-	menu_windows::at::kRowIcons	0x663d60	data	game	ui	base_helper	Item_KindIcons	-	menu_windows::g.icon8(x, y + 2, At(::bof3::Img(menu_windows::at::kRowIcons.v))[kind], dim);
 site	src/game/menu/menu_2.cpp	631	at_global	-	menu_windows::at::kFmtCount	0x653ec0	data	game	ui	base_helper	-	-	menu_windows::g.sprintf_(PrintBufMenuWindows(), FormatMenuWindows(::bof3::Img(menu_windows::at::kFmtCount.v)), static_cast<unsigned>(c));
-site	src/game/menu/menu_2.cpp	644	at_global	-	battle_window_draw::at::kSkillIcons	0x663d70	data	game	ui	base_helper	Skill_KindIcons	-	const unsigned char icon = At(::bof3::Img(battle_window_draw::at::kSkillIcons.v) + (kind & 0xFF))[0];
+site	src/game/menu/menu_2.cpp	644	at_global	-	battle_window_draw::at::kSkillIcons	0x663d70	data	game	ui	base_helper	Ability_KindIcons	-	const unsigned char icon = At(::bof3::Img(battle_window_draw::at::kSkillIcons.v) + (kind & 0xFF))[0];
 site	src/game/menu/menu_frame.cpp	53	const_def	literal	kEmptyFunction	0x4df820	code	game	ui	module	Port_DroppedCall	-	constexpr ::bof3::image::CodeVa kEmptyFunction{0x4DF820};
 site	src/game/menu/menu_frame.cpp	54	const_def	literal	kConfigPanelSite	0x461778	code	game	ui	module	-	-	constexpr std::uint32_t kConfigPanelSite = 0x461778;
 site	src/game/menu/menu_frame.cpp	55	const_def	literal	kControllerPanelSite	0x461a84	code	game	ui	module	-	-	constexpr std::uint32_t kControllerPanelSite = 0x461A84;
@@ -15267,7 +15267,7 @@ site	src/game/platform/d3d.cpp	3681	module_const	-	kBackdropPairs	0x6bea04	data	
 site	src/game/platform/d3d.cpp	3686	module_const	-	kBackdropBlock	0x6be9f8	data	game	engine	base_helper	-	include	ZeroDwords(::bof3::Img(kBackdropBlock.v), 7);
 site	src/game/platform/d3d.cpp	3700	base_offset	-	0x6C3A68	0x6c3a68	data	game	engine	base_helper	-	-	return Wide(char*, ::bof3::Img(0x6C3A68) + static_cast<U>(device) * 0x13C);
 site	src/game/platform/d3d.cpp	3726	module_const	-	kErrorText	0x66b6a8	data	game	engine	base_helper	-	include	const psx_rest::U base = code < 100 ? ::bof3::Img(kErrorText.v) : ::bof3::Img(kErrorTextHigh.v);
-site	src/game/platform/d3d.cpp	3726	module_const	-	kErrorTextHigh	0x66b568	data	game	engine	base_helper	BattleMenuWin_SkillListSteps+0x8	include	const psx_rest::U base = code < 100 ? ::bof3::Img(kErrorText.v) : ::bof3::Img(kErrorTextHigh.v);
+site	src/game/platform/d3d.cpp	3726	module_const	-	kErrorTextHigh	0x66b568	data	game	engine	base_helper	BattleMenuWin_AbilityListSteps+0x8	include	const psx_rest::U base = code < 100 ? ::bof3::Img(kErrorText.v) : ::bof3::Img(kErrorTextHigh.v);
 site	src/game/platform/d3d.cpp	3728	module_const	-	kErrorCaption	0x66bc1c	data	game	engine	base_helper	-	include	psx_rest::g.message_box(nullptr, text, reinterpret_cast<const char*>(psx_rest::At(::bof3::Img(kErrorCaption.v))), kIconHand);
 site	src/game/platform/d3d.cpp	3954	const_def	literal	kMinFilterImm	0x5a5b21	code	game	engine	module	-	-	constexpr std::uint32_t kMinFilterImm = 0x5A5B21;
 site	src/game/platform/d3d.cpp	3955	const_def	literal	kMagFilterImm	0x5a5b34	code	game	engine	module	-	-	constexpr std::uint32_t kMagFilterImm = 0x5A5B34;
@@ -15528,7 +15528,7 @@ site	src/game/psx_rest_callees.h	32	const_def	literal	kBackdropPairs	0x6bea04	da
 site	src/game/psx_rest_callees.h	33	const_def	literal	kRenderFlags	0x6c3a4c	data	game	engine	module	Gfx_RenderFlags	-	constexpr ::bof3::image::Va kRenderFlags{0x6C3A4C};
 site	src/game/psx_rest_callees.h	44	const_def	literal	kDirectDraw	0x7cc334	data	game	engine	module	Dd_DirectDraw	-	constexpr ::bof3::image::Va kDirectDraw{0x7CC334};
 site	src/game/psx_rest_callees.h	47	const_def	literal	kErrorText	0x66b6a8	data	game	engine	module	-	-	constexpr ::bof3::image::Va kErrorText{0x66B6A8};
-site	src/game/psx_rest_callees.h	48	const_def	literal	kErrorTextHigh	0x66b568	data	game	engine	module	BattleMenuWin_SkillListSteps+0x8	-	constexpr ::bof3::image::Va kErrorTextHigh{0x66B568};
+site	src/game/psx_rest_callees.h	48	const_def	literal	kErrorTextHigh	0x66b568	data	game	engine	module	BattleMenuWin_AbilityListSteps+0x8	-	constexpr ::bof3::image::Va kErrorTextHigh{0x66B568};
 site	src/game/psx_rest_callees.h	49	const_def	literal	kErrorCaption	0x66bc1c	data	game	engine	module	-	-	constexpr ::bof3::image::Va kErrorCaption{0x66BC1C};
 site	src/game/rdata_consts.h	60	raw_literal	-	0x5C41B8	0x5c41b8	data	game	engine	call	-	-	F(0x5C41B8, 1.0f, " "),
 site	src/game/rdata_consts.h	61	raw_literal	-	0x5C41BC	0x5c41bc	data	game	engine	call	-	-	F(0x5C41BC, 3.0f, " "),
@@ -15782,7 +15782,7 @@ site	src/game/rest_3c_callees.h	57	const_def	literal	at::kAbility	0x904b80	data	
 site	src/game/rest_3c_callees.h	66	const_def	literal	at::kAttackerAtk	0x939fe4	data	game	rest	at	-	-	constexpr ::bof3::image::Va kAttackerAtk{0x939FE4};
 site	src/game/rest_3c_callees.h	78	const_def	literal	at::kEnemyData	0x8c55c8	data	game	rest	at	-	-	constexpr ::bof3::image::Va kEnemyData{0x8C55C8};
 site	src/game/rest_3c_callees.h	81	const_def	literal	at::kHitScale	0x64e944	data	game	rest	at	-	-	constexpr ::bof3::image::Va kHitScale{0x64E944};
-site	src/game/rest_3c_callees.h	84	const_def	derived	at::kSkillByAbility	0x44c040	code	game	rest	at	EffectSlot04_SkillPower	-	constexpr ::bof3::image::CodeVa kSkillByAbility{bof3::addr::EffectSlot04_SkillPower};
+site	src/game/rest_3c_callees.h	84	const_def	derived	at::kSkillByAbility	0x44c040	code	game	rest	at	EffectSlot04_AbilityPower	-	constexpr ::bof3::image::CodeVa kSkillByAbility{bof3::addr::EffectSlot04_AbilityPower};
 site	src/game/rest_3c_callees.h	85	const_def	derived	at::kHealByAbility	0x44c120	code	game	rest	at	EffectSlot07_Heal	-	constexpr ::bof3::image::CodeVa kHealByAbility{bof3::addr::EffectSlot07_Heal};
 site	src/game/rest_3c_callees.h	86	const_def	derived	at::kHealMaxHp	0x44c170	code	game	rest	at	EffectSlot11_HealFull	-	constexpr ::bof3::image::CodeVa kHealMaxHp{bof3::addr::EffectSlot11_HealFull};
 site	src/game/rest_3c_callees.h	87	const_def	derived	at::kFlag200	0x44cf60	code	game	rest	at	EffectSlot47_MissMark200	-	constexpr ::bof3::image::CodeVa kFlag200{bof3::addr::EffectSlot47_MissMark200};
@@ -21808,7 +21808,7 @@ range	src/game/shop/menu_draw_helpers_fuzz.cpp	154	addr_eq	case	bof3::addr::Menu
 range	src/game/shop/menu_draw_helpers_fuzz.cpp	155	addr_eq	case	bof3::addr::Shop_DrawSellDetail	0x59bbc0	code	fuzz	case bof3::addr::Shop_DrawSellDetail: return f(&StubWindow<12>);
 range	src/game/shop/menu_draw_helpers_fuzz.cpp	156	addr_eq	case	bof3::addr::Menu_DrawHand	0x5905d0	code	fuzz	case bof3::addr::Menu_DrawHand: return f(&StubHand);
 range	src/game/shop/menu_draw_helpers_fuzz.cpp	157	addr_eq	case	bof3::addr::BattleMenu_DrawItemList	0x59cd00	code	fuzz	case bof3::addr::BattleMenu_DrawItemList: return f(&StubWindow<14>);
-range	src/game/shop/menu_draw_helpers_fuzz.cpp	158	addr_eq	case	bof3::addr::BattleMenu_DrawSkillList	0x59d200	code	fuzz	case bof3::addr::BattleMenu_DrawSkillList: return f(&StubWindow<15>);
+range	src/game/shop/menu_draw_helpers_fuzz.cpp	158	addr_eq	case	bof3::addr::BattleMenu_DrawAbilityList	0x59d200	code	fuzz	case bof3::addr::BattleMenu_DrawAbilityList: return f(&StubWindow<15>);
 range	src/game/shop/rest_2c_fuzz.cpp	450	addr_eq	case	0x585BE0	0x585be0	code	fuzz	case 0x585BE0:
 range	src/game/shop/rest_2c_fuzz.cpp	451	addr_eq	case	0x585DC0	0x585dc0	code	fuzz	case 0x585DC0:
 range	src/game/shop/rest_2c_fuzz.cpp	452	addr_eq	case	0x586030	0x586030	code	fuzz	case 0x586030:

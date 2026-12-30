@@ -55,7 +55,7 @@ constexpr ::bof3::image::Va kEventHook{0x904B6C};     // void (*)(int)
 // kApCost: now BattleActions_ApCost (symbols.toml). u8: the AP cost when the action is 0x97
 constexpr ::bof3::image::Va kAbility{0x904B80};       // u16: the action id of the action in hand
 // kPending: now BattleActions_Pending (symbols.toml). u16: a bit per actor with an effect to show
-// kCostShown: now BattleE3_Cost (symbols.toml). u8: the AP cost Skill_ApCost answered
+// kCostShown: now BattleE3_Cost (symbols.toml). u8: the AP cost Ability_ApCost answered
 // kAbilityShown: now BattleE3_SoundSet (symbols.toml). u8: the ability's low byte
 constexpr ::bof3::image::Va kText0{0x904CE0};
 constexpr ::bof3::image::Va kText1{0x904D00};   // Text_Records[0] and [1], 32 bytes each
@@ -110,7 +110,7 @@ struct Callees {
     unsigned char (__cdecl* action_suits_target)();               // Battle_ActionSuitsTarget 0x453210
     void (__cdecl* remove_from_turn_order)(unsigned);             // Battle_RemoveFromTurnOrder 0x446650
     char* (__cdecl* str_copy_n)(char*, const char*, unsigned);    // Str_CopyN 0x5171A0
-    unsigned char (__cdecl* skill_ap_cost)(unsigned, unsigned, unsigned);   // Skill_ApCost 0x591DB0
+    unsigned char (__cdecl* skill_ap_cost)(unsigned, unsigned, unsigned);   // Ability_ApCost 0x591DB0
     unsigned char (__cdecl* pick_flag8_member)();                 // Battle_PickFlag8Member 0x4537A0
     unsigned char (__cdecl* pick_target)();                       // BattleAction_PickRandomAbility 0x42F9D0
     void (__cdecl* load_for_ability)(unsigned);                   // Magic_LoadForAbility 0x4379D0

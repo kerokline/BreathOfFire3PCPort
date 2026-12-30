@@ -281,7 +281,7 @@ pc = 0x65C4C8
 psx = 0x801CB228
 name = "Ability_Records"
 status = "evidence"
-evidence = "read 2026-09-26 from the readers, not measured: name[16] then the eight parameter bytes, 24 a record by ability id - Menu_DrawSkillRow's caller 0x59D200 passes 0x65C4C8 + 0x18 id as the name, BattleAction_AbilityCheck 0x42F680 copies 16 bytes from 0x65C4C8 + 24 id to the banner, Skill_ApCost reads + 0x12 and Skill_FlagIndex + 0x14 at this base. PSX: Skill_FlagIndex's boot twin reads 0x801CB234 + 16 id for the + 0x14 word, which puts the JP record (name[8], then the same eight bytes) at 0x801CB228. Fields: tables.toml abilities."
+evidence = "read 2026-09-26 from the readers, not measured: name[16] then the eight parameter bytes, 24 a record by ability id - Menu_DrawAbilityRow's caller 0x59D200 passes 0x65C4C8 + 0x18 id as the name, BattleAction_AbilityCheck 0x42F680 copies 16 bytes from 0x65C4C8 + 24 id to the banner, Ability_ApCost reads + 0x12 and Ability_FlagIndex + 0x14 at this base. PSX: Ability_FlagIndex's boot twin reads 0x801CB234 + 16 id for the + 0x14 word, which puts the JP record (name[8], then the same eight bytes) at 0x801CB228. Fields: tables.toml abilities."
 note = "The same bytes as NameTable_Abilities, framed as the code reads them. 228 records: id 227 (name at 0x65DA10) is a full record, a byte copy of id 226, ending exactly at Magic080_GlyphCells 0x65DA28 (measured 2026-10-21; tables.py locate finds 228 in every held disc build)."
 
 # --- item-adjacent tables (2026-09-26, the table catalog's research; addresses only - fields and counts in tables.toml where known) ---
@@ -328,9 +328,10 @@ evidence = "four pointers by item category (id >> 8, unbounded) to u8 tables by 
 [[data]]
 pc = 0x64E94C
 psx = 0x800B186C
-name = "Skill_PowerVariance"
+name = "Ability_PowerVariance"
 status = "evidence"
-evidence = "eight u16 by Rand & 7, over 10000: Effect_SkillDamage 0x44ED10 (battle_damage.cpp, docs/battle_damage.md). Not Battle_DamageVarianceTable 0x64E38C, which Battle_ScaleDamage reads."
+evidence = "eight u16 by Rand & 7, over 10000: Effect_AbilityDamage 0x44ED10 (battle_damage.cpp, docs/battle_damage.md). Not Battle_DamageVarianceTable 0x64E38C, which Battle_ScaleDamage reads."
+note = "was Skill_PowerVariance (naming scan, 2026-12-30)"
 
 [[data]]
 pc = 0x64E95C
@@ -340,22 +341,24 @@ evidence = "s16 per affinity class, the element percent: Battle_ElementAffinity 
 
 [[data]]
 pc = 0x64E99C
-name = "Skill_HealByHoly"
+name = "Ability_HealByHoly"
 status = "evidence"
 evidence = "s16 per holy class 0..7, over -10000: Effect_HealAmount 0x44F130 (battle_damage.cpp). Not Battle_HolyAffinityTable 0x64E3AC."
+note = "was Skill_HealByHoly (naming scan, 2026-12-30)"
 
 [[data]]
 pc = 0x663D60
 name = "Item_KindIcons"
 status = "evidence"
-evidence = "u8 by an item's icon kind (the low nibble), its 8 x 8 icon: Menu_DrawItemRow 0x57DBF0 (menu_windows.cpp). 16 entries to Skill_KindIcons."
+evidence = "u8 by an item's icon kind (the low nibble), its 8 x 8 icon: Menu_DrawItemRow 0x57DBF0 (menu_windows.cpp). 16 entries to Ability_KindIcons."
 
 [[data]]
 pc = 0x663D70
 psx = 0x801CD7EC
-name = "Skill_KindIcons"
+name = "Ability_KindIcons"
 status = "evidence"
-evidence = "u8 by Skill_FlagIndex (0..9), the skill row's 8 x 8 icon: Menu_DrawSkillRow 0x57DC90; the GAME.EMI twin reads 0x801CD7EC."
+evidence = "u8 by Ability_FlagIndex (0..9), the skill row's 8 x 8 icon: Menu_DrawAbilityRow 0x57DC90; the GAME.EMI twin reads 0x801CD7EC."
+note = "was Skill_KindIcons (naming scan, 2026-12-30)"
 
 [[data]]
 pc = 0x663660
@@ -520,7 +523,7 @@ params = "unsigned target, unsigned mask"
 impl = "src/game/effect/effect.cpp"
 status = "hypothesis"
 evidence = "disasm 2026-09-18: branches on actor <= 2 into party records (0x802D50, stride 0x14C) or enemy records (0x93B9E0, stride 0x128), and under mask bits 0x40 / 0x80 / 0x100 reads record +0xA5/+0xA6/+0xA7 (party) or +0x45/+0x46/+0x47 (enemy), indexing s16 table 0x64E97C. That is unambiguously the psionic / status / death affinity lookup. Read again 2026-10-04 (round fourteen group R3D, capstone to the last instruction), 0x44F030..0x44F12D (0xFD bytes): cdecl, eax 0 to start, each later mask bit overriding (0x100 last), 0 when none is set; the class bytes unbounded. docs/rest_3d.md."
-note = "The twin is 0x8009FE88, not 0x8009FD08 as this entry had (2026-10-04, R3D): Effect_SkillDamage's term-for-term reading (its entry) has FUN_8009f820 call 0x8009FE88 where the PC calls 0x44F030, and BATTLE_RAM.md gives 0x8009FE88 the table 0x800B189C, the one laid out as this function's 0x64E97C; 0x8009FD08 reads 0x800B188C, laid out as 0x64E96C, which PC 0x44F770 (Battle_StatusResistRate) reads. Not read on the PSX side. The name's 'psi / status / death' is the sibling's reading of the three class bytes, kept as a hypothesis."
+note = "The twin is 0x8009FE88, not 0x8009FD08 as this entry had (2026-10-04, R3D): Effect_AbilityDamage's term-for-term reading (its entry) has FUN_8009f820 call 0x8009FE88 where the PC calls 0x44F030, and BATTLE_RAM.md gives 0x8009FE88 the table 0x800B189C, the one laid out as this function's 0x64E97C; 0x8009FD08 reads 0x800B188C, laid out as 0x64E96C, which PC 0x44F770 (Battle_StatusResistRate) reads. Not read on the PSX side. The name's 'psi / status / death' is the sibling's reading of the three class bytes, kept as a hypothesis."
 
 [[func]]
 pc = 0x5B93D2
@@ -12310,12 +12313,13 @@ evidence = "disasm 2026-09-23, 0x59CD00..0x59D1F1 (0x4F2 bytes, 25 calls, every 
 
 [[func]]
 pc = 0x59D200
-name = "BattleMenu_DrawSkillList"
+name = "BattleMenu_DrawAbilityList"
 ret = "void"
 params = "unsigned char *window"
 impl = "src/game/battle/battle_menu_win.cpp"
 status = "hypothesis"
 evidence = "disasm 2026-09-23, 0x59D200..0x59D635 (0x436 bytes, 23 calls, every jump internal). Tail of the window-task handler 0x59CBC0 (entry 2 of 0x66B534). Menu_DrawBox(x + 3, y + 3, 0x99, 0x82, 0, 0x903A5A), Menu_ListScroll(+0x10, offset, moving, +0x12), ids from 0x591E50(+0xA, +0xB, 1) + top; per id: 0x57DA70(+8, 0x929F06, id) - dim when 0 - colour 7 / 0, 2 when the ROW INDEX equals +0xD; 0x591DB0(0x929F06, id, 1) and 0x5918A0(id) into 0x57DC90(x + 7, y, colour, icon, 0x65C4C8 + 0x18 id, cost, dim); raised 2 over a dim shadow when s16 +0x10 + row equals +0xD or +0xC (the two cursor tests disagree once scrolled, docs/battle_draw.md section 5). The title 0x66B5A0[+0xB] or, with word +0x14, 0x66B5B0 (0x66A220, the skill list's header per docs/dialogue-localisation.md) centred by strlen, arrows and countdown on byte +9, frame pieces (two more with word +0x14), Menu_DrawScrollBar(0x591E50(+0xA, +0xB, 1), +0x10, x + 0x90, y + 0x18, 7, 0xA, 0x5C). Calls group BD's 0x57DA70, 0x57DC90, 0x5918A0, 0x591DB0, 0x591E50 by address. No PSX pair. Combat route: 284 calls; battle in the name on the same grounds as BattleMenu_DrawItemList."
+note = "was BattleMenu_DrawSkillList (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x573050
@@ -12483,44 +12487,48 @@ evidence = "disasm 2026-09-23, 0x444EB0..0x444F33 (0x84 bytes, no calls, every j
 [[func]]
 pc = 0x57DA70
 psx = 0x801B05B0
-name = "Skill_CanUse"
+name = "Ability_CanUse"
 psx_overlay = "GAME.EMI#0"
 ret = "unsigned char"
 params = "unsigned mode, unsigned member, unsigned id"
 impl = "src/game/menu/menu_2.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-23, 0x57DA70..0x57DBE5 (0x176 bytes, 2 calls, every jump internal): id byte 0 no; mode byte 1: the record through 0x904062 and 0x66972C, no when its AP (+0x1A) is below Skill_ApCost(member with that low byte, id, 0) or ability b0 (+0x10) lacks bit 0; mode 2: the working record 0x802DC0 + member * 0x14C, AP read before Skill_ApCost(member, id, 1), no when below, when b0 lacks bit 1, or when the record's +0x10 has 0x10 while the ability's +0x15 has 4; then 0x14 only while +0x1E is below 5, 0x15 only while bytes 0x904660..63 are 0, 0x3E the same for 0x90465C..5F, 0x8C only at 0 AP, 0x97 not while 0x904AAA is 0x25; other modes yes. GAME.EMI 0x801B05B0 alike (the four bytes as one word). Combat route: 204 calls from 0x59D200 and 0x447840."
+evidence = "disasm 2026-09-23, 0x57DA70..0x57DBE5 (0x176 bytes, 2 calls, every jump internal): id byte 0 no; mode byte 1: the record through 0x904062 and 0x66972C, no when its AP (+0x1A) is below Ability_ApCost(member with that low byte, id, 0) or ability b0 (+0x10) lacks bit 0; mode 2: the working record 0x802DC0 + member * 0x14C, AP read before Ability_ApCost(member, id, 1), no when below, when b0 lacks bit 1, or when the record's +0x10 has 0x10 while the ability's +0x15 has 4; then 0x14 only while +0x1E is below 5, 0x15 only while bytes 0x904660..63 are 0, 0x3E the same for 0x90465C..5F, 0x8C only at 0 AP, 0x97 not while 0x904AAA is 0x25; other modes yes. GAME.EMI 0x801B05B0 alike (the four bytes as one word). Combat route: 204 calls from 0x59D200 and 0x447840."
+note = "was Skill_CanUse (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x57DC90
 psx = 0x801B0928
-name = "Menu_DrawSkillRow"
+name = "Menu_DrawAbilityRow"
 psx_overlay = "GAME.EMI#0"
 ret = "void"
 params = "int x, int y, int colour, unsigned kind, const unsigned char *name, unsigned cost, int dim"
 impl = "src/game/menu/menu_2.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-23, 0x57DC90..0x57DD0E (0x7F bytes, 5 calls, no jumps): Menu_DrawIcon8(x, y + 2, byte 0x663D70[kind byte], dim); Text_DrawAt(x + 10, y, colour, Text_CharCount(name), name); Crt_sprintf of %2d (0x64D3EC) of the cost byte into 0x904BA0; Text_DrawFont8(x + 0x6D, y + 2, colour, 0x904BA0). GAME.EMI 0x801B0928 alike (icons 0x801CD7EC). Combat route: 402 calls from 0x59D200, which passes the ability record itself as the name (0x65C4C8 + id * 0x18, the 16-byte GBK name field), Skill_FlagIndex as the kind and Skill_ApCost as the cost."
+evidence = "disasm 2026-09-23, 0x57DC90..0x57DD0E (0x7F bytes, 5 calls, no jumps): Menu_DrawIcon8(x, y + 2, byte 0x663D70[kind byte], dim); Text_DrawAt(x + 10, y, colour, Text_CharCount(name), name); Crt_sprintf of %2d (0x64D3EC) of the cost byte into 0x904BA0; Text_DrawFont8(x + 0x6D, y + 2, colour, 0x904BA0). GAME.EMI 0x801B0928 alike (icons 0x801CD7EC). Combat route: 402 calls from 0x59D200, which passes the ability record itself as the name (0x65C4C8 + id * 0x18, the 16-byte GBK name field), Ability_FlagIndex as the kind and Ability_ApCost as the cost."
+note = "was Menu_DrawSkillRow (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x5918A0
 psx = 0x80166A74
-name = "Skill_FlagIndex"
+name = "Ability_FlagIndex"
 ret = "unsigned char"
 params = "unsigned id"
 impl = "src/game/menu/char.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-23, 0x5918A0..0x5918D9 (0x3A bytes, no calls): u16 +0x14 of ability id byte (0x65C4C8, stride 0x18; the sibling's u16_4) masked with 0x1FF: 0 when clear, else the index from 1 of its lowest set bit (a scan to 10). Boot 0x80166A74 instruction for instruction (0x801CB234 + id * 16). Combat route: 201 calls from 0x59D200."
+note = "was Skill_FlagIndex (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x591DB0
 psx = 0x80167398
-name = "Skill_ApCost"
+name = "Ability_ApCost"
 ret = "unsigned char"
 params = "unsigned member, unsigned id, unsigned battle"
 impl = "src/game/menu/char.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-23, 0x591DB0..0x591E4C (0x9D bytes, no calls): the cost byte +0x12 of ability id byte (b2); the record CharacterRecords[member byte] when the battle byte is 0, else 0x802DC0 + member * 0x14C; (cost + 1) sar 1 when its +0x16 or +0x17 is 0x1A, else 3 * cost shr 2, plus 1 when 3 * cost has bit 0 or 1, when either is 0x19; the low byte. Boot 0x80167398 instruction for instruction (records +0x12 / +0x13, 0x80144964 stride 0xA4 and 0x80145F00 stride 0x140). Combat route: 408 calls from 0x57DA70, 0x59D200 and 0x42E400."
+note = "was Skill_ApCost (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x591E50
@@ -14897,7 +14905,7 @@ note = "No stack argument on PC: the target comes from the global 0x904B54 (0x44
 
 [[func]]
 pc = 0x44ED10
-name = "Effect_SkillDamage"
+name = "Effect_AbilityDamage"
 psx = 0x8009F820
 psx_overlay = "BATTLE.EMI#15"
 ret = "int"
@@ -14905,6 +14913,7 @@ params = "unsigned caster, unsigned target, unsigned power, unsigned psi"
 impl = "src/game/effect/effect.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-23, 0x44ED10..0x44EE75 (0x166 bytes), cdecl, three calls, every jump internal; FUN_8009f820 (sibling Ghidra export) term for term, including its choice of 0x8009FA78 or 0x8009FE88 by the fourth argument where the PC calls Battle_ElementAffinity or 0x44F030. (INT 0x939FEA + 100) x power x 100 / 100 unsigned; x max(100 - 0x939F8A / 5, 50) / 100 unsigned; x s16 affinity / 100 signed when NameTable_Abilities +4 & 0x1FF; x u16 0x64E94C[Rand & 7] (85..120) / 10000 signed; a quarter off (positive) when 0x904B54 <= 2 and 0x904060 == 2; halved with target second flags bit 9; 0 with flags 0x10000. eax whole. Called by five effect handlers. Combat route: 1 call, from an effect handler under Effect_ApplyResult."
+note = "was Effect_SkillDamage (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x44EE80
@@ -16674,7 +16683,7 @@ ret = "void"
 params = "void"
 impl = "src/game/battle/battle_action.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-25, 0x42F680..0x42F875 (0x1F6 bytes), cdecl, 13 calls (0x453210, 0x446650, 0x5171A0, 0x44A650 x3, 0x444310 x2, 0x497740 x2, 0x591DB0 x2, 0x4537A0), every jump internal. Word 0x904B80 = the u16 +2 of [0x904B40]. Battle_ActionSuitsTarget non-zero: Battle_RemoveFromTurnOrder(0x904B34), ObjTrio + 0x14C * actor +1 = 2, +2 = 0 (the member formula whatever the actor), 0x904AA0 = 3, 0x904AA1 = 0x904AA2 = 0. Else unless the id is 0x97: 0x8031F3 = 1, Str_CopyN(0x904EA0, 0x65C4C8 + 24 id, 0x10), BattleBanner_Add(1, 1, 0, 0x3C, 0x904EA0). Status (member +0x90 / enemy +0x92) bit 4 with record byte +0x15 bit 2: message 0x37. Cost Skill_ApCost(object +5, id low byte, 1), or byte 0x904B78 for 0x97, to 0x904B88; above the AP (+0x9A / +0xA6, read before the cost): message 0x36. Each message: Battle_OpenMsgWindow, BattleBanner_Add(2, 0, 0, 0x2D, Msg_SystemPtr(n)), 0x904AA1 = 0x904AA2 = 0. Else 0x904AA5 = 0, Battle_PickFlag8Member zero sets 0x904AA8 |= 0x20, 0x904AA3 + 1. PSX twin the catalogue's pair, not read."
+evidence = "disasm 2026-09-25, 0x42F680..0x42F875 (0x1F6 bytes), cdecl, 13 calls (0x453210, 0x446650, 0x5171A0, 0x44A650 x3, 0x444310 x2, 0x497740 x2, 0x591DB0 x2, 0x4537A0), every jump internal. Word 0x904B80 = the u16 +2 of [0x904B40]. Battle_ActionSuitsTarget non-zero: Battle_RemoveFromTurnOrder(0x904B34), ObjTrio + 0x14C * actor +1 = 2, +2 = 0 (the member formula whatever the actor), 0x904AA0 = 3, 0x904AA1 = 0x904AA2 = 0. Else unless the id is 0x97: 0x8031F3 = 1, Str_CopyN(0x904EA0, 0x65C4C8 + 24 id, 0x10), BattleBanner_Add(1, 1, 0, 0x3C, 0x904EA0). Status (member +0x90 / enemy +0x92) bit 4 with record byte +0x15 bit 2: message 0x37. Cost Ability_ApCost(object +5, id low byte, 1), or byte 0x904B78 for 0x97, to 0x904B88; above the AP (+0x9A / +0xA6, read before the cost): message 0x36. Each message: Battle_OpenMsgWindow, BattleBanner_Add(2, 0, 0, 0x2D, Msg_SystemPtr(n)), 0x904AA1 = 0x904AA2 = 0. Else 0x904AA5 = 0, Battle_PickFlag8Member zero sets 0x904AA8 |= 0x20, 0x904AA3 + 1. PSX twin the catalogue's pair, not read."
 
 [[func]]
 pc = 0x42F880
@@ -17927,21 +17936,23 @@ evidence = "disasm 2026-09-25, 0x59CB60..0x59CB85 (0x26 bytes), cdecl, no calls.
 
 [[func]]
 pc = 0x59CBC0
-name = "BattleMenuWin_SkillListRun"
+name = "BattleMenuWin_AbilityListRun"
 ret = "void"
 params = "void"
 impl = "src/game/battle/battle_menu_win.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-25, 0x59CBC0..0x59CBDF (0x20 bytes), cdecl, void. Kind 2 of handler 8 (0x66B53C). call [0x66B560 + byte +3 * 4]; BattleMenu_DrawSkillList(dword 0x905B84, re-read) at +0x19."
+evidence = "disasm 2026-09-25, 0x59CBC0..0x59CBDF (0x20 bytes), cdecl, void. Kind 2 of handler 8 (0x66B53C). call [0x66B560 + byte +3 * 4]; BattleMenu_DrawAbilityList(dword 0x905B84, re-read) at +0x19."
+note = "was BattleMenuWin_SkillListRun (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x59CBE0
-name = "BattleMenuWin_SkillListSlideIn"
+name = "BattleMenuWin_AbilityListSlideIn"
 ret = "void"
 params = "void"
 impl = "src/game/battle/battle_menu_win.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-25, 0x59CBE0..0x59CC07 (0x28 bytes), cdecl, no calls. Step 2 of kind 2 of handler 8 (0x66B568): word +4 += -0x20; below 0x53 (signed) +4 = 0x53, byte +3 = 0."
+note = "was BattleMenuWin_SkillListSlideIn (naming scan, 2026-12-30)"
 
 [[data]]
 pc = 0x66B1F8
@@ -18033,11 +18044,12 @@ evidence = "read 2026-09-25: 0x437CC0 0x59A580 (DH's) 0x59CB60 0x59CB90 (in no g
 
 [[data]]
 pc = 0x66B560
-name = "BattleMenuWin_SkillListSteps"
+name = "BattleMenuWin_AbilityListSteps"
 ctype = "unsigned long"
 count = 3
 status = "evidence"
-evidence = "read 2026-09-25: 0x437CC0 0x59A5E0 (DH's) 0x59CBE0; called through by BattleMenuWin_SkillListRun 0x59CBC0 by byte +3, unchecked. 0x59CC10's table 0x66B56C follows."
+evidence = "read 2026-09-25: 0x437CC0 0x59A5E0 (DH's) 0x59CBE0; called through by BattleMenuWin_AbilityListRun 0x59CBC0 by byte +3, unchecked. 0x59CC10's table 0x66B56C follows."
+note = "was BattleMenuWin_SkillListSteps (naming scan, 2026-12-30)"
 # --- round eight, group DH: the field menu and the list draws (src/game/menu_lists.cpp, docs/menu_lists.md) ---
 
 [[func]]
@@ -90199,7 +90211,7 @@ ret = "void"
 params = "unsigned char *window"
 impl = "src/game/shop/shared_list.cpp"
 status = "hypothesis"
-evidence = "disasm 2026-09-29 (round twelve group FS, capstone to the last instruction), 0x585090..0x5854F8 (0x469 bytes): window kind handler (0x59BE50): the shared lists box, Menu_ListScroll, the visible rows by Menu_DrawSkillRow, the title and count boxes, 0x591AC0s count, the frame pieces, the scroll bar. PSX twin (analysis/pairs_propagated.json, a hypothesis, not read): 0x801E100C gap74. docs/field_s.md."
+evidence = "disasm 2026-09-29 (round twelve group FS, capstone to the last instruction), 0x585090..0x5854F8 (0x469 bytes): window kind handler (0x59BE50): the shared lists box, Menu_ListScroll, the visible rows by Menu_DrawAbilityRow, the title and count boxes, 0x591AC0s count, the frame pieces, the scroll bar. PSX twin (analysis/pairs_propagated.json, a hypothesis, not read): 0x801E100C gap74. docs/field_s.md."
 
 [[func]]
 pc = 0x585500
@@ -90212,7 +90224,7 @@ ret = "void"
 params = "unsigned char *window"
 impl = "src/game/shop/shared_list.cpp"
 status = "hypothesis"
-evidence = "disasm 2026-09-29 (round twelve group FS, capstone to the last instruction), 0x585500..0x5857D2 (0x2D3 bytes): window kind handler (0x59BEA0): a records ten slots by Menu_DrawSkillRow, its name, two piece lists by +0xD bits, +0xD high nibble counted down, the frame pieces. PSX twin (analysis/pairs_propagated.json, a hypothesis, not read): 0x801E15F0 gap74. docs/field_s.md."
+evidence = "disasm 2026-09-29 (round twelve group FS, capstone to the last instruction), 0x585500..0x5857D2 (0x2D3 bytes): window kind handler (0x59BEA0): a records ten slots by Menu_DrawAbilityRow, its name, two piece lists by +0xD bits, +0xD high nibble counted down, the frame pieces. PSX twin (analysis/pairs_propagated.json, a hypothesis, not read): 0x801E15F0 gap74. docs/field_s.md."
 
 [[func]]
 pc = 0x5857E0
@@ -92293,7 +92305,7 @@ ret = "void"
 params = "unsigned char *panel"
 impl = "src/game/menu/menu.cpp"
 status = "hypothesis"
-evidence = "disasm 2026-09-29 (round twelve group FO, capstone to the last instruction), 0x575F50..0x5762C4 (0x375 bytes), cdecl: box; Char_AbilityList(panel +0xA, +0xB, 0) ten ids by Menu_DrawSkillRow (Skill_CanUse(panel +8, 0x929F06, id) dims to 7, row +0xD colour 2, rows +0xC / +0xD raised), Skill_FlagIndex, Skill_ApCost; title 0x663984[+0xB] centred; arrows by +9 bits 0 / 1, +9 high nibble counted down; pieces. One caller 0x59A9D9. docs/field_o.md."
+evidence = "disasm 2026-09-29 (round twelve group FO, capstone to the last instruction), 0x575F50..0x5762C4 (0x375 bytes), cdecl: box; Char_AbilityList(panel +0xA, +0xB, 0) ten ids by Menu_DrawAbilityRow (Ability_CanUse(panel +8, 0x929F06, id) dims to 7, row +0xD colour 2, rows +0xC / +0xD raised), Ability_FlagIndex, Ability_ApCost; title 0x663984[+0xB] centred; arrows by +9 bits 0 / 1, +9 high nibble counted down; pieces. One caller 0x59A9D9. docs/field_o.md."
 
 [[func]]
 pc = 0x5763F0
@@ -122182,7 +122194,7 @@ ret = "unsigned char"
 params = "unsigned caster, unsigned target, unsigned ability, unsigned battle"
 impl = "src/game/field/field_ability.cpp"
 status = "evidence"
-evidence = "disasm 2026-10-04 (round fourteen group R2D, capstone to the last instruction), 0x58A3C0..0x58A4B6 (0xF7 bytes), cdecl: an ability used from the field menu: the caster's record (0x802DC0 + 0x14C * caster with battle's low byte set, else CharacterRecords) and its AP word +0x1A below Skill_ApCost(caster, ability, 0): al 0. Else call [FieldAbility_Effects + 4 * k](caster, target, battle), k by the ability byte: 0x46..0x4B and 0xAE..0xB3 1..6, 0x50 7, 0x73 and 0xD7 8, 0xA8 9, else 0; an answer 1 or 5 takes Skill_ApCost (asked again) off the AP word. Answers the handler's al. Called by R2E's 0x58DC40 (0x58DEEA) and 0x58E070 (0x58E201), both with battle 0. Fuzz only. docs/rest_2d.md."
+evidence = "disasm 2026-10-04 (round fourteen group R2D, capstone to the last instruction), 0x58A3C0..0x58A4B6 (0xF7 bytes), cdecl: an ability used from the field menu: the caster's record (0x802DC0 + 0x14C * caster with battle's low byte set, else CharacterRecords) and its AP word +0x1A below Ability_ApCost(caster, ability, 0): al 0. Else call [FieldAbility_Effects + 4 * k](caster, target, battle), k by the ability byte: 0x46..0x4B and 0xAE..0xB3 1..6, 0x50 7, 0x73 and 0xD7 8, 0xA8 9, else 0; an answer 1 or 5 takes Ability_ApCost (asked again) off the AP word. Answers the handler's al. Called by R2E's 0x58DC40 (0x58DEEA) and 0x58E070 (0x58E201), both with battle 0. Fuzz only. docs/rest_2d.md."
 
 [[func]]
 pc = 0x58A4C0
@@ -122762,7 +122774,7 @@ ret = "void"
 params = "void"
 impl = "src/game/field/field_ability_2.cpp"
 status = "evidence"
-evidence = "disasm 2026-10-04 (round fourteen group R2E, capstone to the last instruction), 0x58DC40..0x58E069 (0x42A bytes): FieldAbility_States[4]: the ability under the cursor 0x8033AC of Char_AbilityList(member, type, 0) and its help (NameTable_Abilities +6); the type turned (not cursor 2) with the cursor re-read from 0x9398C0; the cursor 0..9 by 0x1000 / 0x4000 (sound 0x100) kept at 0x9398C0; confirm on an ability: cursor 0 - Skill_CanUse, then flag 0x10 of its record: R2D's 0x58A3C0(record, 0, ability, 0) answering 1 or 5 (sound 0x109, else 0x107, into 0x6BDFB6), or without the flag the target windows opened (sound 0x103, the state up); other cursors - Skill_CanUse: the state up 2, 0x929F0B 0; cancel: the state down. No PSX twin in analysis/pairs_propagated.json. docs/rest_2e.md."
+evidence = "disasm 2026-10-04 (round fourteen group R2E, capstone to the last instruction), 0x58DC40..0x58E069 (0x42A bytes): FieldAbility_States[4]: the ability under the cursor 0x8033AC of Char_AbilityList(member, type, 0) and its help (NameTable_Abilities +6); the type turned (not cursor 2) with the cursor re-read from 0x9398C0; the cursor 0..9 by 0x1000 / 0x4000 (sound 0x100) kept at 0x9398C0; confirm on an ability: cursor 0 - Ability_CanUse, then flag 0x10 of its record: R2D's 0x58A3C0(record, 0, ability, 0) answering 1 or 5 (sound 0x109, else 0x107, into 0x6BDFB6), or without the flag the target windows opened (sound 0x103, the state up); other cursors - Ability_CanUse: the state up 2, 0x929F0B 0; cancel: the state down. No PSX twin in analysis/pairs_propagated.json. docs/rest_2e.md."
 
 [[func]]
 pc = 0x58E070
@@ -123509,7 +123521,7 @@ ret = "void"
 params = "void"
 impl = "src/game/field/field_ability_2.cpp"
 status = "evidence"
-evidence = "disasm 2026-10-04 (round fourteen group R2F), 0x58EEC0..0x58EF59 (0x9A bytes): AbilityList_SortModes[1]: AbilityList_Compact, then nine bubble passes swapping a pair of two abilities when the first's Ability_Records +0x12 byte (the AP cost, Skill_ApCost's field) is below the second's (unsigned, jae) - highest cost first. docs/rest_2f.md."
+evidence = "disasm 2026-10-04 (round fourteen group R2F), 0x58EEC0..0x58EF59 (0x9A bytes): AbilityList_SortModes[1]: AbilityList_Compact, then nine bubble passes swapping a pair of two abilities when the first's Ability_Records +0x12 byte (the AP cost, Ability_ApCost's field) is below the second's (unsigned, jae) - highest cost first. docs/rest_2f.md."
 
 [[func]]
 pc = 0x58EF60
@@ -125644,7 +125656,7 @@ ret = "unsigned"
 params = "void"
 impl = "src/game/effect/effect.cpp"
 status = "hypothesis"
-evidence = "disasm 2026-10-04 (round fourteen group R3C), 0x44D000..0x44D014 (0x15 bytes): Effect_Handlers slot 50 (0x64E804), called by Effect_ApplyResult with no argument. 0x904B35 = 4, word 0x904B80 = 0x60, jmp 0x44C040 (R3B's kind-4 damage: result +4 = Effect_SkillDamage(actor, target, the ability's power byte, 0)); eax that callee's. No PSX twin in pairs_propagated.json. The name is the code's shape, not a traced ability or item. docs/rest_3c.md."
+evidence = "disasm 2026-10-04 (round fourteen group R3C), 0x44D000..0x44D014 (0x15 bytes): Effect_Handlers slot 50 (0x64E804), called by Effect_ApplyResult with no argument. 0x904B35 = 4, word 0x904B80 = 0x60, jmp 0x44C040 (R3B's kind-4 damage: result +4 = Effect_AbilityDamage(actor, target, the ability's power byte, 0)); eax that callee's. No PSX twin in pairs_propagated.json. The name is the code's shape, not a traced ability or item. docs/rest_3c.md."
 
 [[func]]
 pc = 0x44D020
@@ -126012,7 +126024,7 @@ ret = "void"
 params = "void"
 impl = "src/game/effect/effect.cpp"
 status = "hypothesis"
-evidence = "disasm 2026-10-04 (round fourteen group R3C), 0x44D630..0x44D67E (0x4F bytes): Effect_Handlers slot 82 (0x64E884), called by Effect_ApplyResult with no argument. movzx ax, byte 0x65CE6B (NameTable_Abilities + 0x66 x 24 + 3, the power byte); 0x904B35 = 4, 0x904B80 = 0x66; result +4 = Effect_SkillDamage(actor, target, that, 0); then (s16) result +4 / 2 (cdq; sub; sar 1: truncated) through 0x904B60 read again. No PSX twin in pairs_propagated.json. The name is the code's shape, not a traced ability or item. docs/rest_3c.md."
+evidence = "disasm 2026-10-04 (round fourteen group R3C), 0x44D630..0x44D67E (0x4F bytes): Effect_Handlers slot 82 (0x64E884), called by Effect_ApplyResult with no argument. movzx ax, byte 0x65CE6B (NameTable_Abilities + 0x66 x 24 + 3, the power byte); 0x904B35 = 4, 0x904B80 = 0x66; result +4 = Effect_AbilityDamage(actor, target, that, 0); then (s16) result +4 / 2 (cdq; sub; sar 1: truncated) through 0x904B60 read again. No PSX twin in pairs_propagated.json. The name is the code's shape, not a traced ability or item. docs/rest_3c.md."
 
 [[func]]
 pc = 0x44D680
@@ -126240,12 +126252,13 @@ evidence = "disasm 2026-10-04 (round fourteen group R3C), 0x44DE20..0x44DEE9 (0x
 
 [[func]]
 pc = 0x44DEF0
-name = "Effect_SkillDamageLessDef"
+name = "Effect_AbilityDamageLessDef"
 ret = "void"
 params = "void"
 impl = "src/game/effect/effect.cpp"
 status = "hypothesis"
-evidence = "disasm 2026-10-04 (round fourteen group R3C), 0x44DEF0..0x44DF7B (0x8C bytes): Effect_Handlers slot 104 (0x64E8DC), called by Effect_ApplyResult with no argument. result +4 = Effect_SkillDamage(actor, target, the power byte NameTable_Abilities + 24 x (0x904B80 & 0xFFFF) + 3, 0) - 0x44C040's body; then less the target's +0xA6 (a member) / +0xB6 (an enemy), and 0 when below 0 (signed word). No PSX twin in pairs_propagated.json. The name is the code's shape, not a traced ability or item. docs/rest_3c.md."
+evidence = "disasm 2026-10-04 (round fourteen group R3C), 0x44DEF0..0x44DF7B (0x8C bytes): Effect_Handlers slot 104 (0x64E8DC), called by Effect_ApplyResult with no argument. result +4 = Effect_AbilityDamage(actor, target, the power byte NameTable_Abilities + 24 x (0x904B80 & 0xFFFF) + 3, 0) - 0x44C040's body; then less the target's +0xA6 (a member) / +0xB6 (an enemy), and 0 when below 0 (signed word). No PSX twin in pairs_propagated.json. The name is the code's shape, not a traced ability or item. docs/rest_3c.md."
+note = "was Effect_SkillDamageLessDef (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x44DF80
@@ -127251,16 +127264,17 @@ ret = "void"
 params = "void"
 impl = "src/game/effect/effect.cpp"
 status = "evidence"
-evidence = "disasm 2026-10-04 (round fourteen group R3D, capstone to the last instruction), 0x44E530..0x44E572 (0x42 bytes): Effect_Handlers slot 113: Effect_NoHitReaction, then the actor's (0x904B34) flag word +0x130 (enemy +0x110) |= 0x10000 (the flag Battle_CalcDamage and Effect_SkillDamage answer 0 for). No PSX twin paired. docs/rest_3d.md."
+evidence = "disasm 2026-10-04 (round fourteen group R3D, capstone to the last instruction), 0x44E530..0x44E572 (0x42 bytes): Effect_Handlers slot 113: Effect_NoHitReaction, then the actor's (0x904B34) flag word +0x130 (enemy +0x110) |= 0x10000 (the flag Battle_CalcDamage and Effect_AbilityDamage answer 0 for). No PSX twin paired. docs/rest_3d.md."
 
 [[func]]
 pc = 0x44E580
-name = "Effect114_SkillApDamage"
+name = "Effect114_AbilityApDamage"
 ret = "void"
 params = "void"
 impl = "src/game/effect/effect.cpp"
 status = "evidence"
-evidence = "disasm 2026-10-04 (round fourteen group R3D, capstone to the last instruction), 0x44E580..0x44E5C2 (0x42 bytes): Effect_Handlers slot 114: result +8 = 2; result +6 (the AP delta, the result read again after the call) = Effect_SkillDamage(actor, target, NameTable_Abilities +3 of the ability 0x904B80 (movzx into dx: its upper half the entry's edx, which the callee does not read), 1). No PSX twin paired. docs/rest_3d.md."
+evidence = "disasm 2026-10-04 (round fourteen group R3D, capstone to the last instruction), 0x44E580..0x44E5C2 (0x42 bytes): Effect_Handlers slot 114: result +8 = 2; result +6 (the AP delta, the result read again after the call) = Effect_AbilityDamage(actor, target, NameTable_Abilities +3 of the ability 0x904B80 (movzx into dx: its upper half the entry's edx, which the callee does not read), 1). No PSX twin paired. docs/rest_3d.md."
+note = "was Effect114_SkillApDamage (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x44E5D0
@@ -127614,7 +127628,7 @@ name = "Battle_PsiAffinityRates"
 ctype = "short"
 count = 8
 status = "evidence"
-evidence = "read 2026-10-04 (round fourteen group R3D): s16 by a class byte (unbounded): Battle_PsiStatusDeathAffinity 0x44F030 under mask bits 0x40 / 0x80 / 0x100, Effect_SkillDamage's psi branch. Eight by the spacing to Battle_HolyResistRates; the PSX's 0x800B189C (BATTLE_RAM.md, the table 0x8009FE88 reads). docs/rest_3d.md."
+evidence = "read 2026-10-04 (round fourteen group R3D): s16 by a class byte (unbounded): Battle_PsiStatusDeathAffinity 0x44F030 under mask bits 0x40 / 0x80 / 0x100, Effect_AbilityDamage's psi branch. Eight by the spacing to Battle_HolyResistRates; the PSX's 0x800B189C (BATTLE_RAM.md, the table 0x8009FE88 reads). docs/rest_3d.md."
 
 [[data]]
 pc = 0x64E98C
@@ -127622,7 +127636,7 @@ name = "Battle_HolyResistRates"
 ctype = "short"
 count = 8
 status = "evidence"
-evidence = "read 2026-10-04 (round fourteen group R3D): s16 by the class byte +0xB4 / +0xC4 (unbounded): Battle_HolyResistRate 0x44FA10 under mask bit 0x20. Eight by the spacing to Skill_HealByHoly 0x64E99C. docs/rest_3d.md."
+evidence = "read 2026-10-04 (round fourteen group R3D): s16 by the class byte +0xB4 / +0xC4 (unbounded): Battle_HolyResistRate 0x44FA10 under mask bit 0x20. Eight by the spacing to Ability_HealByHoly 0x64E99C. docs/rest_3d.md."
 note = "was Battle_StatusResistRates20 (naming scan, 2026-12-30)"
 
 [[data]]
@@ -128506,12 +128520,13 @@ evidence = "disasm 2026-10-04 (round fourteen group R3B, capstone to the last in
 
 [[func]]
 pc = 0x44C040
-name = "EffectSlot04_SkillPower"
+name = "EffectSlot04_AbilityPower"
 ret = "void"
 params = "void"
 impl = "src/game/effect/effect.cpp"
 status = "evidence"
-evidence = "disasm 2026-10-04 (round fourteen group R3B, capstone to the last instruction), 0x44C040..0x44C078 (0x39 bytes): not in the cut. The HP delta Effect_SkillDamage(actor, target, the ability's power byte NameTable_Abilities +3, 0). Also the tail of slots 44, 45, 46, 49 and of R3C's 0x44D000, 0x44D020, 0x44D040, 0x44D0A0, 0x44D0C0, 0x44D100, 0x44D140, 0x44D680 (their jmp). Effect_Handlers[4] (0x64E74C), called by Effect_ApplyResult with no argument, eax not read. docs/rest_3b.md."
+evidence = "disasm 2026-10-04 (round fourteen group R3B, capstone to the last instruction), 0x44C040..0x44C078 (0x39 bytes): not in the cut. The HP delta Effect_AbilityDamage(actor, target, the ability's power byte NameTable_Abilities +3, 0). Also the tail of slots 44, 45, 46, 49 and of R3C's 0x44D000, 0x44D020, 0x44D040, 0x44D0A0, 0x44D0C0, 0x44D100, 0x44D140, 0x44D680 (their jmp). Effect_Handlers[4] (0x64E74C), called by Effect_ApplyResult with no argument, eax not read. docs/rest_3b.md."
+note = "was EffectSlot04_SkillPower (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x44C080
@@ -128826,7 +128841,7 @@ evidence = "disasm 2026-10-04 (round fourteen group R3B, capstone to the last in
 
 [[func]]
 pc = 0x44CC60
-name = "EffectSlot36_Skill20"
+name = "EffectSlot36_AbilityPower20"
 psx = 0x8009BE84
 psx_overlay = "BATTLE.EMI#15"
 psx_status = "hypothesis"
@@ -128835,7 +128850,8 @@ ret = "void"
 params = "void"
 impl = "src/game/effect/effect.cpp"
 status = "evidence"
-evidence = "disasm 2026-10-04 (round fourteen group R3B, capstone to the last instruction), 0x44CC60..0x44CC83 (0x24 bytes): the HP delta Effect_SkillDamage(actor, target, 0x14, 0). Effect_Handlers[36] (0x64E7CC), called by Effect_ApplyResult with no argument, eax not read. docs/rest_3b.md."
+evidence = "disasm 2026-10-04 (round fourteen group R3B, capstone to the last instruction), 0x44CC60..0x44CC83 (0x24 bytes): the HP delta Effect_AbilityDamage(actor, target, 0x14, 0). Effect_Handlers[36] (0x64E7CC), called by Effect_ApplyResult with no argument, eax not read. docs/rest_3b.md."
+note = "was EffectSlot36_Skill20 (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x44CC90
@@ -128905,7 +128921,7 @@ evidence = "disasm 2026-10-04 (round fourteen group R3B, capstone to the last in
 
 [[func]]
 pc = 0x44CF00
-name = "EffectSlot44_Skill66"
+name = "EffectSlot44_AsAbility66"
 psx = 0x8009C228
 psx_overlay = "BATTLE.EMI#15"
 psx_status = "hypothesis"
@@ -128915,10 +128931,11 @@ params = "void"
 impl = "src/game/effect/effect.cpp"
 status = "evidence"
 evidence = "disasm 2026-10-04 (round fourteen group R3B, capstone to the last instruction), 0x44CF00..0x44CF14 (0x15 bytes): 0x904B35 = 4, the ability word 0x904B80 = 0x66, tail jmp slot 4. Effect_Handlers[44] (0x64E7EC), called by Effect_ApplyResult with no argument, eax not read. docs/rest_3b.md."
+note = "was EffectSlot44_Skill66 (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x44CF20
-name = "EffectSlot45_Skill65"
+name = "EffectSlot45_AsAbility65"
 psx = 0x8009C260
 psx_overlay = "BATTLE.EMI#15"
 psx_status = "hypothesis"
@@ -128928,10 +128945,11 @@ params = "void"
 impl = "src/game/effect/effect.cpp"
 status = "evidence"
 evidence = "disasm 2026-10-04 (round fourteen group R3B, capstone to the last instruction), 0x44CF20..0x44CF34 (0x15 bytes): ... the ability 0x65, tail jmp slot 4. Effect_Handlers[45] (0x64E7F0), called by Effect_ApplyResult with no argument, eax not read. docs/rest_3b.md."
+note = "was EffectSlot45_Skill65 (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x44CF40
-name = "EffectSlot46_Skill62"
+name = "EffectSlot46_AsAbility62"
 psx = 0x8009C298
 psx_overlay = "BATTLE.EMI#15"
 psx_status = "hypothesis"
@@ -128941,6 +128959,7 @@ params = "void"
 impl = "src/game/effect/effect.cpp"
 status = "evidence"
 evidence = "disasm 2026-10-04 (round fourteen group R3B, capstone to the last instruction), 0x44CF40..0x44CF54 (0x15 bytes): ... the ability 0x62, tail jmp slot 4. Effect_Handlers[46] (0x64E7F4), called by Effect_ApplyResult with no argument, eax not read. docs/rest_3b.md."
+note = "was EffectSlot46_Skill62 (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x44CF60
@@ -128953,7 +128972,7 @@ evidence = "disasm 2026-10-04 (round fourteen group R3B, capstone to the last in
 
 [[func]]
 pc = 0x44CFC0
-name = "EffectSlot48_StatMod0Skill55"
+name = "EffectSlot48_StatMod0Ability55"
 psx = 0x8009C38C
 psx_overlay = "BATTLE.EMI#15"
 psx_status = "hypothesis"
@@ -128963,10 +128982,11 @@ params = "void"
 impl = "src/game/effect/effect.cpp"
 status = "evidence"
 evidence = "disasm 2026-10-04 (round fourteen group R3B, capstone to the last instruction), 0x44CFC0..0x44CFD8 (0x19 bytes): 0x904B35 = 4, the ability 0x55, 0x44FBB0(0). Effect_Handlers[48] (0x64E7FC), called by Effect_ApplyResult with no argument, eax not read. docs/rest_3b.md."
+note = "was EffectSlot48_StatMod0Skill55 (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x44CFE0
-name = "EffectSlot49_Skill5D"
+name = "EffectSlot49_AsAbility5D"
 psx = 0x8009C3C4
 psx_overlay = "BATTLE.EMI#15"
 psx_status = "hypothesis"
@@ -128976,6 +128996,7 @@ params = "void"
 impl = "src/game/effect/effect.cpp"
 status = "evidence"
 evidence = "disasm 2026-10-04 (round fourteen group R3B, capstone to the last instruction), 0x44CFE0..0x44CFF4 (0x15 bytes): 0x904B35 = 4, the ability 0x5D, tail jmp slot 4. Effect_Handlers[49] (0x64E800), called by Effect_ApplyResult with no argument, eax not read. docs/rest_3b.md."
+note = "was EffectSlot49_Skill5D (naming scan, 2026-12-30)"
 
 [[data]]
 pc = 0x64E43C

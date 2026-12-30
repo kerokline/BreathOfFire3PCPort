@@ -155,7 +155,7 @@ const void* StubFor(U target) {
     case bof3::addr::Shop_DrawSellDetail: return f(&StubWindow<12>);
     case bof3::addr::Menu_DrawHand: return f(&StubHand);
     case bof3::addr::BattleMenu_DrawItemList: return f(&StubWindow<14>);
-    case bof3::addr::BattleMenu_DrawSkillList: return f(&StubWindow<15>);
+    case bof3::addr::BattleMenu_DrawAbilityList: return f(&StubWindow<15>);
     default: bof3::Fatal("menu_draw_helpers: no stand-in for a call to 0x%X", static_cast<unsigned>(target)); return nullptr;
     }
 }
@@ -186,7 +186,7 @@ const Table kTables[] = {
     {ShopWin_ItemListSteps_addr, 3, {kRet, 0x59A5E0, 0x59BB80}},
     {Window_Handler8KindTable_addr, 6, {0x59CB20, 0x59CB40, 0x59CBC0, bof3::addr::BattleMenuWin_EquipRun, bof3::addr::BattleMenuWin_EquipItemsRun, bof3::addr::BattleMenuWin_VerbPairRun}},
     {BattleMenuWin_ItemListSteps_addr, 5, {kRet, 0x59A580, 0x59CB60, bof3::addr::BattleMenuWin_ItemListSlideLeft, 0x59A5E0}},
-    {BattleMenuWin_SkillListSteps_addr, 3, {kRet, 0x59A5E0, 0x59CBE0}},
+    {BattleMenuWin_AbilityListSteps_addr, 3, {kRet, 0x59A5E0, 0x59CBE0}},
 };
 constexpr unsigned kTableCount = sizeof kTables / sizeof kTables[0];
 
@@ -241,7 +241,7 @@ constexpr Call kItemListCalls[] = {{0x19, bof3::addr::Menu_DrawItemList}};
 constexpr Call kSellCalls[] = {{0x6, bof3::addr::Shop_DrawSellDetail}};
 constexpr Call kHandCalls[] = {{0x11, bof3::addr::Menu_DrawHand}};
 constexpr Call kBattleItemCalls[] = {{0x19, bof3::addr::BattleMenu_DrawItemList}};
-constexpr Call kBattleSkillCalls[] = {{0x19, bof3::addr::BattleMenu_DrawSkillList}};
+constexpr Call kBattleSkillCalls[] = {{0x19, bof3::addr::BattleMenu_DrawAbilityList}};
 
 const void* V(void (__cdecl* f)()) { return reinterpret_cast<const void*>(f); }
 
@@ -279,8 +279,8 @@ const Clone kClones[kCount] = {
     DI_C("MenuWin_Hand", 0x59CB20, 0x1A, kHandCalls, MenuWin_Hand),
     DI_C("BattleMenuWin_ItemListRun", 0x59CB40, 0x20, kBattleItemCalls, BattleMenuWin_ItemListRun),
     DI_P("BattleMenuWin_ItemListSlideRight", 0x59CB60, 0x26, BattleMenuWin_ItemListSlideRight),
-    DI_C("BattleMenuWin_SkillListRun", 0x59CBC0, 0x20, kBattleSkillCalls, BattleMenuWin_SkillListRun),
-    DI_P("BattleMenuWin_SkillListSlideIn", 0x59CBE0, 0x28, BattleMenuWin_SkillListSlideIn),
+    DI_C("BattleMenuWin_AbilityListRun", 0x59CBC0, 0x20, kBattleSkillCalls, BattleMenuWin_AbilityListRun),
+    DI_P("BattleMenuWin_AbilityListSlideIn", 0x59CBE0, 0x28, BattleMenuWin_AbilityListSlideIn),
 };
 #undef DI_C
 #undef DI_P

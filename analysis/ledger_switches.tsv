@@ -2035,7 +2035,7 @@ switch	BattleMagicRow_Run	detour	costly		src/game/battle/battle.cpp:155	BOF3_INJ
 switch	BattleMenu_CommandSelect	detour	costly		src/game/battle/battle_action.cpp:2312	BOF3_INJECT
 switch	BattleMenu_ConfirmDispatch	detour	costly		src/game/battle/battle_action.cpp:2317	BOF3_INJECT
 switch	BattleMenu_DrawItemList	detour	costly		src/game/battle/battle_menu_win.cpp:1324	BOF3_INJECT
-switch	BattleMenu_DrawSkillList	detour	costly		src/game/battle/battle_menu_win.cpp:1325	BOF3_INJECT
+switch	BattleMenu_DrawAbilityList	detour	costly		src/game/battle/battle_menu_win.cpp:1325	BOF3_INJECT
 switch	BattleMenuWin_EquipItemsRun	detour	costly		src/game/battle/battle_menu_win.cpp:1321	BOF3_INJECT
 switch	BattleMenuWin_EquipItemsSlideTo98	detour	costly		src/game/battle/battle_menu_win.cpp:1322	BOF3_INJECT
 switch	BattleMenuWin_EquipRun	detour	costly		src/game/battle/battle_menu_win.cpp:1319	BOF3_INJECT
@@ -2043,8 +2043,8 @@ switch	BattleMenuWin_EquipSlideTo62	detour	costly		src/game/battle/battle_menu_w
 switch	BattleMenuWin_ItemListRun	detour	costly		src/game/battle/battle_menu_win.cpp:1314	BOF3_INJECT
 switch	BattleMenuWin_ItemListSlideLeft	detour	costly		src/game/battle/battle_menu_win.cpp:1316	BOF3_INJECT
 switch	BattleMenuWin_ItemListSlideRight	detour	costly		src/game/battle/battle_menu_win.cpp:1315	BOF3_INJECT
-switch	BattleMenuWin_SkillListRun	detour	costly		src/game/battle/battle_menu_win.cpp:1317	BOF3_INJECT
-switch	BattleMenuWin_SkillListSlideIn	detour	costly		src/game/battle/battle_menu_win.cpp:1318	BOF3_INJECT
+switch	BattleMenuWin_AbilityListRun	detour	costly		src/game/battle/battle_menu_win.cpp:1317	BOF3_INJECT
+switch	BattleMenuWin_AbilityListSlideIn	detour	costly		src/game/battle/battle_menu_win.cpp:1318	BOF3_INJECT
 switch	BattleMenuWin_VerbPairRun	detour	costly		src/game/battle/battle_menu_win.cpp:1323	BOF3_INJECT
 switch	BattleMsg_Advance	detour	costly		src/game/menu/menu_list.cpp:2903	BOF3_INJECT
 switch	BattleObj_AttackStart	detour	costly		src/game/battle/battle_obj.cpp:1459	BOF3_INJECT
@@ -3616,7 +3616,7 @@ switch	EbonfireRing_Task	detour	costly		src/game/magic/ebonfire_ring.cpp:496	BOF
 switch	EdgeNoArea	code	yes		src/game/field/field_4.cpp:2267 src/game/field/fishing_panel.cpp:3599	PatchBytes
 switch	Effect112_HpToOne	detour	costly		src/game/effect/effect.cpp:2603	BOF3_INJECT
 switch	Effect113_ActorNullDamage	detour	costly		src/game/effect/effect.cpp:2604	BOF3_INJECT
-switch	Effect114_SkillApDamage	detour	costly		src/game/effect/effect.cpp:2605	BOF3_INJECT
+switch	Effect114_AbilityApDamage	detour	costly		src/game/effect/effect.cpp:2605	BOF3_INJECT
 switch	Effect115_HpToZero	detour	costly		src/game/effect/effect.cpp:2606	BOF3_INJECT
 switch	Effect116_HpLessDefence	detour	costly		src/game/effect/effect.cpp:2607	BOF3_INJECT
 switch	Effect117_PartyFlag400Others	detour	costly		src/game/effect/effect.cpp:2608	BOF3_INJECT
@@ -3712,8 +3712,8 @@ switch	Effect_RollInflictQuiet	detour	costly		src/game/battle/dragon_cmd.cpp:307
 switch	Effect_RollStatStep	detour	costly		src/game/battle/dragon_cmd.cpp:3070	BOF3_INJECT
 switch	Effect_RollStatStepQuiet	detour	costly		src/game/battle/dragon_cmd.cpp:3069	BOF3_INJECT
 switch	Effect_RunObjects	detour	costly		src/game/effect/effect_gte.cpp:230	BOF3_INJECT
-switch	Effect_SkillDamage	detour	costly		src/game/effect/effect.cpp:2621	BOF3_INJECT
-switch	Effect_SkillDamageLessDef	detour	costly		src/game/effect/effect.cpp:2595	BOF3_INJECT
+switch	Effect_AbilityDamage	detour	costly		src/game/effect/effect.cpp:2621	BOF3_INJECT
+switch	Effect_AbilityDamageLessDef	detour	costly		src/game/effect/effect.cpp:2595	BOF3_INJECT
 switch	Effect_Spawn	detour	costly		src/game/field/event_cond.cpp:1281	BOF3_INJECT
 switch	Effect_SpawnAt	detour	costly		src/game/field/event_cond.cpp:1282	BOF3_INJECT
 switch	Effect_SpawnAtCell	detour	costly		src/game/field/party_action.cpp:3987	BOF3_INJECT
@@ -5617,7 +5617,7 @@ switch	EffectSlot00_Miss	detour	costly		src/game/effect/effect.cpp:2491	BOF3_INJ
 switch	EffectSlot01_VariedHit	detour	costly		src/game/effect/effect.cpp:2492	BOF3_INJECT
 switch	EffectSlot02_HitInflict4	detour	costly		src/game/effect/effect.cpp:2493	BOF3_INJECT
 switch	EffectSlot03_HalfHitInflict20	detour	costly		src/game/effect/effect.cpp:2494	BOF3_INJECT
-switch	EffectSlot04_SkillPower	detour	costly		src/game/effect/effect.cpp:2495	BOF3_INJECT
+switch	EffectSlot04_AbilityPower	detour	costly		src/game/effect/effect.cpp:2495	BOF3_INJECT
 switch	EffectSlot05_Clear80	detour	costly		src/game/effect/effect.cpp:2496	BOF3_INJECT
 switch	EffectSlot06_HpThirdHit	detour	costly		src/game/effect/effect.cpp:2497	BOF3_INJECT
 switch	EffectSlot07_Heal	detour	costly		src/game/effect/effect.cpp:2498	BOF3_INJECT
@@ -5645,19 +5645,19 @@ switch	EffectSlot32_HalfHitPlus1	detour	costly		src/game/effect/effect.cpp:2523	
 switch	EffectSlot33_HitDropTurn	detour	costly		src/game/effect/effect.cpp:2524	BOF3_INJECT
 switch	EffectSlot34_HitIgnore8	detour	costly		src/game/effect/effect.cpp:2525	BOF3_INJECT
 switch	EffectSlot35_StatSumHit	detour	costly		src/game/effect/effect.cpp:2526	BOF3_INJECT
-switch	EffectSlot36_Skill20	detour	costly		src/game/effect/effect.cpp:2527	BOF3_INJECT
+switch	EffectSlot36_AbilityPower20	detour	costly		src/game/effect/effect.cpp:2527	BOF3_INJECT
 switch	EffectSlot37_StatMod3	detour	costly		src/game/effect/effect.cpp:2528	BOF3_INJECT
 switch	EffectSlot39_ElementHit	detour	costly		src/game/effect/effect.cpp:2530	BOF3_INJECT
 switch	EffectSlot40_StatAAHit	detour	costly		src/game/effect/effect.cpp:2531	BOF3_INJECT
 switch	EffectSlot41_StatSumHit2	detour	costly		src/game/effect/effect.cpp:2532	BOF3_INJECT
 switch	EffectSlot42_DoubleHit20	detour	costly		src/game/effect/effect.cpp:2533	BOF3_INJECT
 switch	EffectSlot43_Inflict10	detour	costly		src/game/effect/effect.cpp:2534	BOF3_INJECT
-switch	EffectSlot44_Skill66	detour	costly		src/game/effect/effect.cpp:2535	BOF3_INJECT
-switch	EffectSlot45_Skill65	detour	costly		src/game/effect/effect.cpp:2536	BOF3_INJECT
-switch	EffectSlot46_Skill62	detour	costly		src/game/effect/effect.cpp:2537	BOF3_INJECT
+switch	EffectSlot44_AsAbility66	detour	costly		src/game/effect/effect.cpp:2535	BOF3_INJECT
+switch	EffectSlot45_AsAbility65	detour	costly		src/game/effect/effect.cpp:2536	BOF3_INJECT
+switch	EffectSlot46_AsAbility62	detour	costly		src/game/effect/effect.cpp:2537	BOF3_INJECT
 switch	EffectSlot47_MissMark200	detour	costly		src/game/effect/effect.cpp:2538	BOF3_INJECT
-switch	EffectSlot48_StatMod0Skill55	detour	costly		src/game/effect/effect.cpp:2539	BOF3_INJECT
-switch	EffectSlot49_Skill5D	detour	costly		src/game/effect/effect.cpp:2540	BOF3_INJECT
+switch	EffectSlot48_StatMod0Ability55	detour	costly		src/game/effect/effect.cpp:2539	BOF3_INJECT
+switch	EffectSlot49_AsAbility5D	detour	costly		src/game/effect/effect.cpp:2540	BOF3_INJECT
 switch	EffectSpark_FindFree	detour	costly		src/game/effect/effect_kind_51.cpp:1111	BOF3_INJECT
 switch	EffectSpark_Wait	detour	costly		src/game/effect/effect_kind_51.cpp:1114	BOF3_INJECT
 switch	EffectSparks_Clear	detour	costly		src/game/effect/effect_kind_2e.cpp:310	BOF3_INJECT
@@ -7739,7 +7739,7 @@ switch	Menu_DrawPieces	detour	costly		src/game/menu/menu_2.cpp:780	BOF3_INJECT
 switch	Menu_DrawPlayTime	detour	costly		src/game/menu/menu.cpp:1542	BOF3_INJECT
 switch	Menu_DrawSaveSlot	detour	costly		src/game/menu/menu.cpp:1556	BOF3_INJECT
 switch	Menu_DrawScrollBar	detour	costly		src/game/menu/menu_2.cpp:785	BOF3_INJECT
-switch	Menu_DrawSkillRow	detour	costly		src/game/menu/menu_2.cpp:784	BOF3_INJECT
+switch	Menu_DrawAbilityRow	detour	costly		src/game/menu/menu_2.cpp:784	BOF3_INJECT
 switch	Menu_DrawStatsPanel	detour	costly		src/game/menu/menu.cpp:1531	BOF3_INJECT
 switch	Menu_DrawTile16	detour	costly		src/game/menu/menu.cpp:1538	BOF3_INJECT
 switch	Menu_DrawTitleBox	detour	costly		src/game/menu/menu.cpp:1547	BOF3_INJECT
@@ -9512,9 +9512,9 @@ switch	SimoonFan_Grow	detour	costly		src/game/magic/simoon_dust.cpp:555	BOF3_INJ
 switch	SimoonFan_Start	detour	costly		src/game/magic/simoon_dust.cpp:554	BOF3_INJECT
 switch	SimoonFan_Task	detour	costly		src/game/magic/simoon_dust.cpp:553	BOF3_INJECT
 switch	SimoonFx_Dispatch	detour	costly		src/game/magic/simoon_dust.cpp:541	BOF3_INJECT
-switch	Skill_ApCost	detour	costly		src/game/menu/char.cpp:1166	BOF3_INJECT
-switch	Skill_CanUse	detour	costly		src/game/menu/menu_2.cpp:782	BOF3_INJECT
-switch	Skill_FlagIndex	detour	costly		src/game/menu/char.cpp:1153	BOF3_INJECT
+switch	Ability_ApCost	detour	costly		src/game/menu/char.cpp:1166	BOF3_INJECT
+switch	Ability_CanUse	detour	costly		src/game/menu/menu_2.cpp:782	BOF3_INJECT
+switch	Ability_FlagIndex	detour	costly		src/game/menu/char.cpp:1153	BOF3_INJECT
 switch	Steal_Roll	detour	costly		src/game/magic/steal.cpp:153	BOF3_INJECT
 switch	Steal_Start	detour	costly		src/game/magic/steal.cpp:152	BOF3_INJECT
 switch	Steal_Task	detour	costly		src/game/magic/steal.cpp:151	BOF3_INJECT

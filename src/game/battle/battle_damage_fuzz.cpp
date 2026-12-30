@@ -389,7 +389,7 @@ const Clone kClones[] = {
     BD_C(EnemyAI_ChooseActions, 0x44AE90, 0x3A4, kAi, (move_script::Table{0x86, 0x330, 29}), 0),
     BD_P(EnemyAI_RowDone, 0x44B2C0, 0x13, kNoTable, 1),
     BD_P(Effect_ApplyResult, 0x44B9F0, 0x4D6, kNoTable, 0),
-    BD_C(Effect_SkillDamage, 0x44ED10, 0x166, kSkill, kNoTable, 4),
+    BD_C(Effect_AbilityDamage, 0x44ED10, 0x166, kSkill, kNoTable, 4),
     BD_P(Battle_ElementAffinity, 0x44EE80, 0x1AF, kNoTable, 4),
     BD_P(Effect_HealAmount, 0x44F130, 0x9A, kNoTable, 4),
 };

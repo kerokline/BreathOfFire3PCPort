@@ -243,7 +243,7 @@ a generated `symbols.gen.h`, was clean.
       (`rest_3c.cpp:120,128`) and writes on into the window records in R3D
       (`rest_3d.cpp:461`, `:486-501`). One policy, or both docs say why.
     - R3C's slots 60.. are said to answer the callee's eax, but R3B's
-      `EffectSlot04_SkillPower`, `_07_Heal` and `_11_HealFull` are `void`
+      `EffectSlot04_AbilityPower`, `_07_Heal` and `_11_HealFull` are `void`
       (R3D's matching tail is `void`). Harmless today; the signatures
       disagree.
     - R3E describes `0x480300` as `(point, size, dy, word)`

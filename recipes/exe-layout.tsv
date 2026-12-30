@@ -10460,7 +10460,7 @@ pc	kind	target
 0x64E740	code	EffectSlot01_VariedHit
 0x64E744	code	EffectSlot02_HitInflict4
 0x64E748	code	EffectSlot03_HalfHitInflict20
-0x64E74C	code	EffectSlot04_SkillPower
+0x64E74C	code	EffectSlot04_AbilityPower
 0x64E750	code	EffectSlot05_Clear80
 0x64E754	code	EffectSlot06_HpThirdHit
 0x64E758	code	EffectSlot07_Heal
@@ -10492,7 +10492,7 @@ pc	kind	target
 0x64E7C0	code	EffectSlot33_HitDropTurn
 0x64E7C4	code	EffectSlot34_HitIgnore8
 0x64E7C8	code	EffectSlot35_StatSumHit
-0x64E7CC	code	EffectSlot36_Skill20
+0x64E7CC	code	EffectSlot36_AbilityPower20
 0x64E7D0	code	EffectSlot37_StatMod3
 0x64E7D4	code	Effect_CriticalQuarterChance
 0x64E7D8	code	EffectSlot39_ElementHit
@@ -10500,12 +10500,12 @@ pc	kind	target
 0x64E7E0	code	EffectSlot41_StatSumHit2
 0x64E7E4	code	EffectSlot42_DoubleHit20
 0x64E7E8	code	EffectSlot43_Inflict10
-0x64E7EC	code	EffectSlot44_Skill66
-0x64E7F0	code	EffectSlot45_Skill65
-0x64E7F4	code	EffectSlot46_Skill62
+0x64E7EC	code	EffectSlot44_AsAbility66
+0x64E7F0	code	EffectSlot45_AsAbility65
+0x64E7F4	code	EffectSlot46_AsAbility62
 0x64E7F8	code	EffectSlot47_MissMark200
-0x64E7FC	code	EffectSlot48_StatMod0Skill55
-0x64E800	code	EffectSlot49_Skill5D
+0x64E7FC	code	EffectSlot48_StatMod0Ability55
+0x64E800	code	EffectSlot49_AsAbility5D
 0x64E804	code	Effect_AsAbility60
 0x64E808	code	Effect_AsAbility68
 0x64E80C	code	Effect_AsAbility5B
@@ -10560,7 +10560,7 @@ pc	kind	target
 0x64E8D0	code	Effect_HealAndCureBFC
 0x64E8D4	code	Effect_RestoreAp10
 0x64E8D8	code	Effect_MultiHit
-0x64E8DC	code	Effect_SkillDamageLessDef
+0x64E8DC	code	Effect_AbilityDamageLessDef
 0x64E8E0	code	Effect_HalfDamageInflict20
 0x64E8E4	code	Effect_ActorStepThenHpToOne
 0x64E8E8	code	Effect_ActorFlag8000
@@ -10570,7 +10570,7 @@ pc	kind	target
 0x64E8F8	code	Effect_TargetClearBuffs
 0x64E8FC	code	Effect112_HpToOne
 0x64E900	code	Effect113_ActorNullDamage
-0x64E904	code	Effect114_SkillApDamage
+0x64E904	code	Effect114_AbilityApDamage
 0x64E908	code	Effect115_HpToZero
 0x64E90C	code	Effect116_HpLessDefence
 0x64E910	code	Effect117_PartyFlag400Others
@@ -18854,7 +18854,7 @@ pc	kind	target
 0x66B464	data	0x66B420
 0x66B534	code	MenuWin_Hand
 0x66B538	code	BattleMenuWin_ItemListRun
-0x66B53C	code	BattleMenuWin_SkillListRun
+0x66B53C	code	BattleMenuWin_AbilityListRun
 0x66B540	code	BattleMenuWin_EquipRun
 0x66B544	code	BattleMenuWin_EquipItemsRun
 0x66B548	code	BattleMenuWin_VerbPairRun
@@ -18865,7 +18865,7 @@ pc	kind	target
 0x66B55C	code	MenuSlide_RightOff
 0x66B560	code	BareRet
 0x66B564	code	MenuSlide_RightOff
-0x66B568	code	BattleMenuWin_SkillListSlideIn
+0x66B568	code	BattleMenuWin_AbilityListSlideIn
 0x66B56C	code	BareRet
 0x66B570	code	MenuSlide_LeftOff170
 0x66B574	code	MenuSlide_RightTo17

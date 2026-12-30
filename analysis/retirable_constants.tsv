@@ -49,10 +49,10 @@ address	header	constant	data
 0x64E540	src/game/battle_damage_callees.h	kSkillHandler	Ability_EffectIndex
 0x64E72C	src/game/battle_damage_callees.h	kItemHandlers	Item_EffectIndexTables
 0x64E73C	src/game/battle_odds_callees.h	kHandlerTable	Effect_Handlers
-0x64E94C	src/game/battle_damage_callees.h	kPowerVariance	Skill_PowerVariance
+0x64E94C	src/game/battle_damage_callees.h	kPowerVariance	Ability_PowerVariance
 0x64E95C	src/game/battle_damage_callees.h	kElementTable	Battle_ElementTable
 0x64E98C	src/game/rest_3d_callees.h	kResistRates20	Battle_HolyResistRates
-0x64E99C	src/game/battle_damage_callees.h	kHealTable	Skill_HealByHoly
+0x64E99C	src/game/battle_damage_callees.h	kHealTable	Ability_HealByHoly
 0x64E9AC	src/game/rest_3d_callees.h	kHpVariance	Effect_HpDamageVariance
 0x64ECCC	src/game/battle_e5_callees.h	kPartTable	DragonCmd_Parts
 0x64ED50	src/game/battle_e6_callees.h	kHistorySteps	DragonCmd_StoreSteps
@@ -144,7 +144,7 @@ address	header	constant	data
 0x6637E4	src/game/menu_windows_callees.h	kVerbPointers	Menu_VerbPointers
 0x663B04	src/game/field_o_callees.h	kOp87States	MoveCmd_Op87States
 0x663D60	src/game/menu_windows_callees.h	kRowIcons	Item_KindIcons
-0x663D70	src/game/battle_window_draw_callees.h	kSkillIcons	Skill_KindIcons
+0x663D70	src/game/battle_window_draw_callees.h	kSkillIcons	Ability_KindIcons
 0x663D7C	src/game/rest_2c_callees.h	kScaleTable	Shisu_ModelScales
 0x663E28	src/game/rest_2c_callees.h	kFigureStates	Shisu_ModelAStates
 0x663FB8	src/game/shop_states_callees.h	kTablesEnd	Rest_States

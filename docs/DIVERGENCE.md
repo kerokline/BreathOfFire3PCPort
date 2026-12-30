@@ -4790,7 +4790,7 @@ designed in rather than bolted on.
 - **ID:** DIV-0059
 - **Date:** 2026-09-27
 - **Subsystem:** menu and battle (only with a Latin language overlay;
-  `BattleMenu_DrawItemList` `0x59CD00`, `BattleMenu_DrawSkillList`
+  `BattleMenu_DrawItemList` `0x59CD00`, `BattleMenu_DrawAbilityList`
   `0x59D200`, `src/game/battle_draw.cpp`)
 - **Tier:** Sensible
 - **Original behaviour:** both list windows draw a title in the `0x99`-wide
@@ -16921,7 +16921,7 @@ designed in rather than bolted on.
 - **Tier:** Extension - a romhack's rule change, carried for its mod
 - **Original behaviour:** a member's plain attack (command kind 1) runs as an
   attack whatever the weapon. Ability 0x77 costs its record's AP
-  (`Skill_ApCost`) for anyone.
+  (`Ability_ApCost`) for anyone.
 - **New behaviour:** with the behaviour on, both hooks of TheGreatBen's
   Definitive Edition (used with permission), mirrored as the patched US disc
   has them. The shared test: the actor byte `0x904B34` is below 3 and that
@@ -16931,7 +16931,7 @@ designed in rather than bolted on.
   kind byte becomes 4, the acting block's action record (the pointer at
   `0x904B40`) gets action id 0x77, and 4 goes to `0x904AA2`: the attack runs
   the ability steps as ability 0x77. (2) In `BattleAction_AbilityCheck`, where
-  the cost is stored (`0x904B88`, after both the `Skill_ApCost` path and the
+  the cost is stored (`0x904B88`, after both the `Ability_ApCost` path and the
   0x97 path): when the id word `0x904B80` is 0x77 and the test holds, the cost
   is 0. The status test before it and the AP test after it are unchanged. Off,
   both functions are today's, step for step.
@@ -17241,7 +17241,7 @@ designed in rather than bolted on.
 - **Subsystem:** the play clock - `CountDown`, called by `Game_ClockTick`
   `0x496870` (ours, `src/game/core/transition.cpp`) for the two countdowns
   `ModeFlow_CountdownA` `0x90465C` and `Rest3c_Byte660` `0x904660`; their
-  reader `Skill_CanUse` (`src/game/menu/menu_2.cpp`); the behaviour
+  reader `Ability_CanUse` (`src/game/menu/menu_2.cpp`); the behaviour
   `ShortSkillLockout` ([`mods.md`](mods.md) 11);
   [`disc-patch-round.md`](disc-patch-round.md) 6b
 - **Tier:** Extension - another person's balance choice, played only when a
@@ -17251,7 +17251,7 @@ designed in rather than bolted on.
   29..0, a reload of 0x1D, so a countdown second is 30 frames, as the play
   clock's). Two writers start them at 5 hours: `Celerity_End` `0x4B2040`
   (`ModeFlow_CountdownA`) and `Effect_DoubleDamage` `0x44D180` (effect slot
-  62, `Rest3c_Byte660`). `Skill_CanUse` refuses ability `0x3E` in battle
+  62, `Rest3c_Byte660`). `Ability_CanUse` refuses ability `0x3E` in battle
   while `ModeFlow_CountdownA` is not all zero, and ability `0x15` while
   `Rest3c_Byte660` is not. In `src/` (the fuzz files aside) nothing else
   names either countdown (the save block's copies aside); `symbols.toml` records four absolute
@@ -20975,7 +20975,7 @@ designed in rather than bolted on.
 
 - **ID:** DIV-0274
 - **Date:** 2026-12-22
-- **Subsystem:** the cost of an ability, `Skill_ApCost` (`src/game/menu/char.cpp`),
+- **Subsystem:** the cost of an ability, `Ability_ApCost` (`src/game/menu/char.cpp`),
   of a dragon form's genes, `DragonGenes_SumCost`
   (`src/game/battle/dragon_cmd.cpp`), and the AP a member loses to an effect,
   `Effect_ApplyResult` (all ours); the switch in

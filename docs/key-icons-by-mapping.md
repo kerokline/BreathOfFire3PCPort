@@ -148,7 +148,7 @@ tools, run from the worktree (copies in `analysis/shots/keyicons-1013/tools/`):
   `07_ui_page_pc_pspeu.png`). `callargs.py`: `0x18` and `0x33` are drawn with flag 1 by ten
   list draws - `Menu_DrawItemList`, `Menu_DrawItemPanel`, `SharedList_DrawList`,
   `Win2_DrawItemList`, `GeneWin_DrawListFrame`, `MenuList_GeneWinDraw`,
-  `MasterWin_DrawList`, `BattleMenu_DrawItemList`, `BattleMenu_DrawSkillList`,
+  `MasterWin_DrawList`, `BattleMenu_DrawItemList`, `BattleMenu_DrawAbilityList`,
   `BattleEquipWin_DrawItems`; `0x15` through the piece lists `0x663490`, `0x6641F0`,
   `0x66AEA4`, `0x66AF58`, `0x66B1E4`, `0x66B3C4`, `0x66B4BC` (`piece_users.py`).
 - **What decides it:** baked art. The lists' page and category keys are hard-coded

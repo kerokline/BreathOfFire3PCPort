@@ -751,7 +751,7 @@ byte's reload 0x1D -> 3 (GAME section 0, `0x80198DD4` and `0x80198E90`, one
 in each countdown's inlined copy), so a countdown second is 4 frames, not
 30. The reading holds. The counters are `ModeFlow_CountdownA` and
 `Rest3c_Byte660`, set to 5 hours by `Celerity_End` and
-`Effect_DoubleDamage` and read by `Skill_CanUse` for abilities `0x3E` and
+`Effect_DoubleDamage` and read by `Ability_CanUse` for abilities `0x3E` and
 `0x15`: the name fits and is kept. Not the readme's faster faerie village:
 `src/game/community/` times the village by `Game_BattleCount` and names
 neither countdown. `Game_ClockTick`'s `// original` marker, lost in the

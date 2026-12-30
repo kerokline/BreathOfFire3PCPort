@@ -142,7 +142,7 @@ the order of reads and stores in full):
     +1 = 2, +2 = 0, the next actor). Else the name banner (unless the id is
     0x97), then two refusals as a system banner: message 0x37 when the actor's
     status has bit 4 and the record's +0x15 bit 2; message 0x36 when the cost
-    (`Skill_ApCost(object +5, id, 1)`, or `0x904B78` for 0x97; kept in
+    (`Ability_ApCost(object +5, id, 1)`, or `0x904B78` for 0x97; kept in
     `0x904B88`) is above the actor's AP (a member's +0x9A, an enemy's +0xA6).
     Else `0x904AA5` = 0, round-flag bit 5 when `Battle_PickFlag8Member`
     answers 0, and on.
@@ -187,7 +187,7 @@ the order of reads and stores in full):
 register whose low byte is the argument and whose upper bits are stale:
 `Battle_MemberAutoTarget`'s is the `push ecx` slot of `0x42F260` (the
 caller's `ecx`), `Battle_SetActorBit`'s, `Battle_RemoveFromTurnOrder`'s,
-`Skill_ApCost`'s, `Item_NamePtr`'s, `Magic_LoadForAbility`'s and
+`Ability_ApCost`'s, `Item_NamePtr`'s, `Magic_LoadForAbility`'s and
 `Magic_LoadForItem`'s carry whatever the register held, and
 `Msg_SystemPtr`'s in `EnemyMessages` the upper half of the enemy record's
 second dword. Ours passes the clean byte or word. Every one of those callees

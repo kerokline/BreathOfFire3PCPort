@@ -568,7 +568,7 @@ extern "C" unsigned char __cdecl Item_CanUse(unsigned mode, unsigned member, uns
 // original 0x57DA70 (GAME.EMI 0x801B05B0): whether member `member` may use
 // ability `id` in list mode `mode`. Id 0: no. Mode 1 (the field's lists):
 // the member's record through the party list 0x904062 and 0x66972C; no when
-// its AP (+0x1A) is below Skill_ApCost or the ability's b0 lacks bit 0. Mode
+// its AP (+0x1A) is below Ability_ApCost or the ability's b0 lacks bit 0. Mode
 // 2 (battle): the working record 0x802DC0 + member * 0x14C; no when its AP
 // is below the cost, b0 lacks bit 1, or the member's +0x10 has bit 4 while
 // the ability's u16_4 has 0x400; then five abilities have tests of their own
@@ -580,7 +580,7 @@ extern "C" unsigned char __cdecl Item_CanUse(unsigned mode, unsigned member, uns
 // the rest after it; in mode 1 the record is pushed as the member dword with
 // its low byte replaced (the argument's own stack slot), and the AP is read
 // after the call. The PSX tests the four bytes as one word each.
-extern "C" unsigned char __cdecl Skill_CanUse(unsigned mode, unsigned member, unsigned id) {
+extern "C" unsigned char __cdecl Ability_CanUse(unsigned mode, unsigned member, unsigned id) {
     const unsigned ability = id & 0xFF;
     if (ability == 0) return 0;
     const unsigned char* const rec = At(::bof3::Img(battle_window_draw::at::kAbilities.v) + ability * battle_window_draw::at::kAbilityStride);
@@ -637,9 +637,9 @@ extern "C" void __cdecl Menu_DrawItemRow(int x, int y, int colour, unsigned cate
 // kind's 8 x 8 icon (table 0x663D70) at (x, y + 2), the name at (x + 10, y)
 // for Text_CharCount characters, "%2d" of the cost's low byte in the 8 px font
 // at (x + 0x6D, y + 2). The battle's skill list 0x59D200 hands it the ability
-// record itself as the name (its 16-byte GBK name field), Skill_FlagIndex as
-// the kind and Skill_ApCost as the cost.
-extern "C" void __cdecl Menu_DrawSkillRow(int x, int y, int colour, unsigned kind, const unsigned char* name,
+// record itself as the name (its 16-byte GBK name field), Ability_FlagIndex as
+// the kind and Ability_ApCost as the cost.
+extern "C" void __cdecl Menu_DrawAbilityRow(int x, int y, int colour, unsigned kind, const unsigned char* name,
                                           unsigned cost, int dim) {
     const unsigned char icon = At(::bof3::Img(battle_window_draw::at::kSkillIcons.v) + (kind & 0xFF))[0];
     battle_window_draw::g.icon8(x, y + 2, icon, dim);
@@ -779,9 +779,9 @@ void Menu2_Inject() {
     BOF3_INJECT(Menu_DrawPiece);
     BOF3_INJECT(Menu_DrawPieces);
     BOF3_INJECT(Item_CanUse);
-    BOF3_INJECT(Skill_CanUse);
+    BOF3_INJECT(Ability_CanUse);
     BOF3_INJECT(Menu_DrawItemRow);
-    BOF3_INJECT(Menu_DrawSkillRow);
+    BOF3_INJECT(Menu_DrawAbilityRow);
     BOF3_INJECT(Menu_DrawScrollBar);
     BOF3_INJECT(Menu_ListScroll);
 }

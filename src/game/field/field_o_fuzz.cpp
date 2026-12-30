@@ -241,20 +241,20 @@ const sh::Callee kCallees[] = {
     {FO_OURS(Menu_DrawExpBar), 5, {kU16, kU16, kU8, kU8, kAll}, kG, 0, 0},
     // Menu_DrawItemRow: x, y through the S16 draws; colour, category, id, count and dim bytes
     {FO_OURS(Menu_DrawItemRow), 7, {kU16, kU16, kU8, kU8, kU8, kU8, kU8}, kG, 0, 0},
-    // battle_window_draw.cpp Menu_DrawSkillRow: x, y through the S16 draws; colour, kind, cost, dim bytes; the name hashed
-    {FO_OURS(Menu_DrawSkillRow), 7, {kU16, kU16, kU8, kU8, 0, kU8, kU8}, kG, 0, 0, {0, 0, 0, 0, 16, 0, 0}, nullptr, nullptr, true},
+    // battle_window_draw.cpp Menu_DrawAbilityRow: x, y through the S16 draws; colour, kind, cost, dim bytes; the name hashed
+    {FO_OURS(Menu_DrawAbilityRow), 7, {kU16, kU16, kU8, kU8, 0, kU8, kU8}, kG, 0, 0, {0, 0, 0, 0, 16, 0, 0}, nullptr, nullptr, true},
     // msg_pool.cpp Msg_SystemPtr: id & 0xFFFF; answers into the text buffer
     {FO_OURS(Msg_SystemPtr), 1, {kU16}, kG, 0, 0, {}, &TextAnswer},
     // char_stats.cpp TextRecord_Set: slot and length bytes, the text hashed
     {FO_OURS(TextRecord_Set), 3, {kU8, kU8, 0}, kG, 0, 0, {0, 0, 16}, nullptr, nullptr, true},
     // menu_windows.cpp Char_ExpForLevel: member & 0xFF, the level a byte; -1 a third of the time
     {FO_OURS(Char_ExpForLevel), 2, {kU8, kU8}, kG, 0, 0, {}, &ExpAnswer},
-    // battle_window_draw.cpp: Char_AbilityList's three bytes (answers into the text buffer), Skill_CanUse's,
-    // Skill_FlagIndex's, Skill_ApCost's
+    // battle_window_draw.cpp: Char_AbilityList's three bytes (answers into the text buffer), Ability_CanUse's,
+    // Ability_FlagIndex's, Ability_ApCost's
     {FO_OURS(Char_AbilityList), 3, {kU8, kU8, kU8}, kG, 0, 0, {}, &TextAnswer},
-    {FO_OURS(Skill_CanUse), 3, {kU8, kU8, kU8}, sh::Answer::kFlag, 0, 0},
-    {FO_OURS(Skill_FlagIndex), 1, {kU8}, sh::Answer::kFlag, 0, 0},
-    {FO_OURS(Skill_ApCost), 3, {kU8, kU8, kU8}, sh::Answer::kFlag, 0, 0},
+    {FO_OURS(Ability_CanUse), 3, {kU8, kU8, kU8}, sh::Answer::kFlag, 0, 0},
+    {FO_OURS(Ability_FlagIndex), 1, {kU8}, sh::Answer::kFlag, 0, 0},
+    {FO_OURS(Ability_ApCost), 3, {kU8, kU8, kU8}, sh::Answer::kFlag, 0, 0},
     // menu_windows.cpp Item_CanUse: all four bytes; char_stats.cpp Item_IconKind: bytes, a kind 2..7
     {FO_OURS(Item_CanUse), 4, {kU8, kU8, kU8, kU8}, sh::Answer::kFlag, 0, 0},
     {FO_OURS(Item_IconKind), 2, {kU8, kU8}, sh::Answer::kByte, 2, 7},

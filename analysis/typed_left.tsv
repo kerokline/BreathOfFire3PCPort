@@ -6144,7 +6144,7 @@ src/game/battle/battle_menu_win.cpp	Slide	record	SetWord	w + at_word	0	-	via=Rec
 src/game/battle/battle_menu_win.cpp	Slide	record	SetWord	w + at_word	1	-	via=RecRest2h	computed	via=Rec (SetWord(w + at_word))	b1-rest
 src/game/battle/battle_menu_win.cpp	RecordOf	global	BRest2h	rest_2h::at::kMemberMap	0	0x66972c	-	gate	at::kMemberMap 0x66972c Character_IndexById	b0
 src/game/battle/battle_menu_win.cpp	RecordOf	global	AtRest2h	rest_2h::at::kPrintBuf	0	0x904ba0	-	no-entry	at::kPrintBuf 0x904ba0 -	b0
-src/game/battle/battle_menu_win.cpp	BattleMenuWin_SkillListSlideIn	global	BRest2h	rest_2h::at::kBattleParty	0	0x904065	-	gate	at::kBattleParty 0x904065 Cond_Flags+0xd5	b0
+src/game/battle/battle_menu_win.cpp	BattleMenuWin_AbilityListSlideIn	global	BRest2h	rest_2h::at::kBattleParty	0	0x904065	-	gate	at::kBattleParty 0x904065 Cond_Flags+0xd5	b0
 src/game/battle/battle_menu_win.cpp	BattleMenu_DrawItemList	global	Byte	kBattleParty	0	0x904065	-	gate	kBattleParty 0x904065 Cond_Flags+0xd5	b0
 src/game/battle/battle_menu_win.cpp	BattleMenu_DrawItemList	global	Byte	kMemberRecord	0	0x66972c	-	gate	kMemberRecord 0x66972c Character_IndexById	b0
 src/game/battle/battle_menu_win.cpp	BattleMenu_DrawItemList	record	PutWord	w + 0x10	0	-	param	union	WindowRecord +0x10 w2	b1-battle
@@ -6821,7 +6821,7 @@ src/game/battle/battle_window_draw_fuzz.cpp	static_assert	global	-	at::kPrintBuf
 src/game/battle/battle_window_draw_fuzz.cpp	static_assert	global	-	at::kAbilities	0	0x65c4c8	-	untyped-entry	at::kAbilities 0x65c4c8 Ability_Records	b0
 src/game/battle/battle_window_draw_fuzz.cpp	static_assert	global	-	at::kQuadShapes	0	0x64e148	-	no-entry	at::kQuadShapes 0x64e148 -	b0
 src/game/battle/battle_window_draw_fuzz.cpp	static_assert	global	-	at::kFmtNone	0	0x64e320	-	no-entry	at::kFmtNone 0x64e320 -	b0
-src/game/battle/battle_window_draw_fuzz.cpp	static_assert	global	-	at::kSkillIcons	0	0x663d70	-	untyped-entry	at::kSkillIcons 0x663d70 Skill_KindIcons	b0
+src/game/battle/battle_window_draw_fuzz.cpp	static_assert	global	-	at::kSkillIcons	0	0x663d70	-	untyped-entry	at::kSkillIcons 0x663d70 Ability_KindIcons	b0
 src/game/battle/battle_window_draw_fuzz.cpp	Window	global	At	WindowRecords_addr + slot * at::kWindowStride	0	0x803160	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (WindowRecords_addr - -)	c4-tc
 src/game/battle/battle_window_draw_fuzz.cpp	Window	global	At	at::kAbilities	0	0x65c4c8	-	untyped-entry	at::kAbilities 0x65c4c8 Ability_Records	b0
 src/game/battle/battle_window_draw_fuzz.cpp	Window	global	At	Battle_Enemies_addr + 0x80 + static_cast<std::uint32_t>(inde	0	0x93b960	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (Battle_Enemies_addr - -)	c4-tc
@@ -9654,10 +9654,10 @@ src/game/effect/effect.cpp	EffectSlot41_StatSumHit2	global	L	rest_3b::at::kActor
 src/game/effect/effect.cpp	EffectSlot41_StatSumHit2	global	At	rest_3b::at::kPower	0	0x939fe4	-	no-entry	at::kPower 0x939fe4 -	b0
 src/game/effect/effect.cpp	EffectSlot43_Inflict10	global	B	rest_3b::at::kActor	0	0x904b34	-	no-entry	at::kActor 0x904b34 -	b0
 src/game/effect/effect.cpp	EffectSlot43_Inflict10	global	L	rest_3b::at::kTarget	0	0x904b54	-	no-entry	at::kTarget 0x904b44 -	b0
-src/game/effect/effect.cpp	EffectSlot48_StatMod0Skill55	global	B	rest_3b::at::kActingKind	0	0x904b35	-	no-entry	at::kActingKind 0x904b35 -	b0
-src/game/effect/effect.cpp	EffectSlot48_StatMod0Skill55	global	At	rest_3b::at::kAbility	0	0x904b80	-	no-entry	at::kAbility 0x904b80 -	b0
-src/game/effect/effect.cpp	EffectSlot49_Skill5D	global	B	rest_3c::at::kActingKind	0	0x904b35	-	no-entry	at::kActingKind 0x904b35 -	b0
-src/game/effect/effect.cpp	EffectSlot49_Skill5D	global	SetW	rest_3c::at::kAbility	0	0x904b80	-	no-entry	at::kAbility 0x904b80 -	b0
+src/game/effect/effect.cpp	EffectSlot48_StatMod0Ability55	global	B	rest_3b::at::kActingKind	0	0x904b35	-	no-entry	at::kActingKind 0x904b35 -	b0
+src/game/effect/effect.cpp	EffectSlot48_StatMod0Ability55	global	At	rest_3b::at::kAbility	0	0x904b80	-	no-entry	at::kAbility 0x904b80 -	b0
+src/game/effect/effect.cpp	EffectSlot49_AsAbility5D	global	B	rest_3c::at::kActingKind	0	0x904b35	-	no-entry	at::kActingKind 0x904b35 -	b0
+src/game/effect/effect.cpp	EffectSlot49_AsAbility5D	global	SetW	rest_3c::at::kAbility	0	0x904b80	-	no-entry	at::kAbility 0x904b80 -	b0
 src/game/effect/effect.cpp	Effect_AsAbility5ARaiseStat1	global	B	rest_3c::at::kActingKind	0	0x904b35	-	no-entry	at::kActingKind 0x904b35 -	b0
 src/game/effect/effect.cpp	Effect_AsAbility5ARaiseStat1	global	SetW	rest_3c::at::kAbility	0	0x904b80	-	no-entry	at::kAbility 0x904b80 -	b0
 src/game/effect/effect.cpp	Effect_AsAbility5C	global	B	rest_3c::at::kActingKind	0	0x904b35	-	no-entry	at::kActingKind 0x904b35 -	b0
@@ -9732,11 +9732,11 @@ src/game/effect/effect.cpp	Effect_HealAndCureBFC	global	B	rest_3c::at::kTarget	1
 src/game/effect/effect.cpp	Effect_MultiHit	global	B	rest_3c::at::kHitScale	0	0x64e944	-	no-entry	at::kHitScale 0x64e944 -	b0
 src/game/effect/effect.cpp	Effect_MultiHit	global	B	rest_3c::at::kTarget	0	0x904b54	-	no-entry	at::kTarget 0x904b54 -	b0
 src/game/effect/effect.cpp	Effect_MultiHit	global	B	rest_3c::at::kActor	0	0x904b34	-	no-entry	at::kActor 0x904b34 -	b0
-src/game/effect/effect.cpp	Effect_SkillDamageLessDef	global	L	rest_3c::at::kAbility	0	0x904b80	-	no-entry	at::kAbility 0x904b80 -	b0
-src/game/effect/effect.cpp	Effect_SkillDamageLessDef	global	B	rest_3c::at::kTarget	0	0x904b54	-	no-entry	at::kTarget 0x904b54 -	b0
-src/game/effect/effect.cpp	Effect_SkillDamageLessDef	record	B	bof3::addr::NameTable_Abilities + ability * rest_3c::at::kAb	0	-	base=NameTable_Abilities	no-struct	B(bof3::addr::NameTable_Abilities + ability * at::kAbilityStri): base=NameTable_Abilities, not one of records.h's nine families (a .data table, a character or community record, a packet or an effect sub-pool)	b1-rest
-src/game/effect/effect.cpp	Effect_SkillDamageLessDef	global	B	rest_3c::at::kActor	0	0x904b34	-	no-entry	at::kActor 0x904b34 -	b0
-src/game/effect/effect.cpp	Effect_SkillDamageLessDef	global	B	rest_3c::at::kTarget	1	0x904b54	-	no-entry	at::kTarget 0x904b54 -	b0
+src/game/effect/effect.cpp	Effect_AbilityDamageLessDef	global	L	rest_3c::at::kAbility	0	0x904b80	-	no-entry	at::kAbility 0x904b80 -	b0
+src/game/effect/effect.cpp	Effect_AbilityDamageLessDef	global	B	rest_3c::at::kTarget	0	0x904b54	-	no-entry	at::kTarget 0x904b54 -	b0
+src/game/effect/effect.cpp	Effect_AbilityDamageLessDef	record	B	bof3::addr::NameTable_Abilities + ability * rest_3c::at::kAb	0	-	base=NameTable_Abilities	no-struct	B(bof3::addr::NameTable_Abilities + ability * at::kAbilityStri): base=NameTable_Abilities, not one of records.h's nine families (a .data table, a character or community record, a packet or an effect sub-pool)	b1-rest
+src/game/effect/effect.cpp	Effect_AbilityDamageLessDef	global	B	rest_3c::at::kActor	0	0x904b34	-	no-entry	at::kActor 0x904b34 -	b0
+src/game/effect/effect.cpp	Effect_AbilityDamageLessDef	global	B	rest_3c::at::kTarget	1	0x904b54	-	no-entry	at::kTarget 0x904b54 -	b0
 src/game/effect/effect.cpp	Effect_HalfDamageInflict20	global	B	rest_3c::at::kTarget	0	0x904b54	-	no-entry	at::kTarget 0x904b54 -	b0
 src/game/effect/effect.cpp	Effect_HalfDamageInflict20	global	B	rest_3c::at::kActor	0	0x904b34	-	no-entry	at::kActor 0x904b34 -	b0
 src/game/effect/effect.cpp	Effect_ActorStepThenHpToOne	global	B	rest_3c::at::kActor	0	0x904b34	-	no-entry	at::kActor 0x904b34 -	b0
@@ -9764,14 +9764,14 @@ src/game/effect/effect.cpp	Effect123_Ability6A	global	B	rest_3d::at::kActingKind
 src/game/effect/effect.cpp	Effect123_Ability6A	global	At	rest_3d::at::kAbility	0	0x904b80	-	no-entry	at::kAbility 0x904b80 -	b0
 src/game/effect/effect.cpp	Effect126_Ability4EDrainAp	global	B	rest_3d::at::kActingKind	0	0x904b35	-	no-entry	at::kActingKind 0x904b35 -	b0
 src/game/effect/effect.cpp	Effect126_Ability4EDrainAp	global	At	rest_3d::at::kAbility	0	0x904b80	-	no-entry	at::kAbility 0x904b80 -	b0
-src/game/effect/effect.cpp	Effect_SkillDamage	global	At	battle_damage::at::kAbility	0	0x904b80	-	no-entry	at::kAbility 0x904b80 -	b0
-src/game/effect/effect.cpp	Effect_SkillDamage	record	At	bof3::addr::NameTable_Abilities + (U32(Long(At(battle_damage	0	-	base=NameTable_Abilities	not-record	not one of the nine records.h families (base=NameTable_Abilities)	stage-b (carried by hand from Effect_SkillDamage's row after the moves)
-src/game/effect/effect.cpp	Effect_SkillDamage	global	At	battle_damage::at::kPowerVariance	0	0x64e94c	-	untyped-entry	at::kPowerVariance 0x64e94c Skill_PowerVariance	b0
-src/game/effect/effect.cpp	Effect_SkillDamage	global	Byte	battle_damage::at::kTarget	0	0x904b54	-	no-entry	at::kTarget 0x904b54 -	b0
+src/game/effect/effect.cpp	Effect_AbilityDamage	global	At	battle_damage::at::kAbility	0	0x904b80	-	no-entry	at::kAbility 0x904b80 -	b0
+src/game/effect/effect.cpp	Effect_AbilityDamage	record	At	bof3::addr::NameTable_Abilities + (U32(Long(At(battle_damage	0	-	base=NameTable_Abilities	not-record	not one of the nine records.h families (base=NameTable_Abilities)	stage-b (carried by hand from Effect_AbilityDamage's row after the moves)
+src/game/effect/effect.cpp	Effect_AbilityDamage	global	At	battle_damage::at::kPowerVariance	0	0x64e94c	-	untyped-entry	at::kPowerVariance 0x64e94c Ability_PowerVariance	b0
+src/game/effect/effect.cpp	Effect_AbilityDamage	global	Byte	battle_damage::at::kTarget	0	0x904b54	-	no-entry	at::kTarget 0x904b54 -	b0
 src/game/effect/effect.cpp	Battle_ElementAffinity	global	At	battle_damage::at::kElementTable	0	0x64e95c	-	untyped-entry	at::kElementTable 0x64e95c Battle_ElementTable	b0
 src/game/effect/effect.cpp	Effect_HealAmount	global	At	battle_damage::at::kAbility	0	0x904b80	-	no-entry	at::kAbility 0x904b80 -	b0
 src/game/effect/effect.cpp	Effect_HealAmount	record	Byte	bof3::addr::NameTable_Abilities + id * battle_damage::at::kA	0	-	base=NameTable_Abilities	not-record	not one of the nine records.h families (base=NameTable_Abilities)	b1-battle
-src/game/effect/effect.cpp	Effect_HealAmount	global	At	battle_damage::at::kHealTable	0	0x64e99c	-	untyped-entry	at::kHealTable 0x64e99c Skill_HealByHoly	b0
+src/game/effect/effect.cpp	Effect_HealAmount	global	At	battle_damage::at::kHealTable	0	0x64e99c	-	untyped-entry	at::kHealTable 0x64e99c Ability_HealByHoly	b0
 src/game/effect/effect.cpp	Battle_InflictStatus	global	B	rest_3d::at::kNewStatus	0	0x904b98	-	no-entry	at::kNewStatus 0x904b98 -	b0
 src/game/effect/effect.cpp	Battle_InflictStatus	global	B	rest_3d::at::kNewStatus	1	0x904b98	-	no-entry	at::kNewStatus 0x904b98 -	b0
 src/game/effect/effect.cpp	Battle_InflictStatus	global	B	rest_3d::at::kActorTaskByte	0	0x93a009	-	no-entry	at::kActorTaskByte 0x93a009 -	b0
@@ -22486,7 +22486,7 @@ src/game/menu/char.cpp	Item_UseFlags	global	At	game_last::at::kWeaponFlags	0	0x6
 src/game/menu/char.cpp	Item_UseFlags	global	At	game_last::at::kArmourFlags	0	0x657d79	-	no-entry	at::kArmourFlags 0x657d79 -	b0
 src/game/menu/char.cpp	Item_UseFlags	global	At	game_last::at::kAccessoryFlags	0	0x658461	-	no-entry	at::kAccessoryFlags 0x658461 -	b0
 src/game/menu/char.cpp	Item_UseFlags	global	At	game_last::at::kConsumableFlags	0	0x656b38	-	no-entry	at::kConsumableFlags 0x656b38 -	b0
-src/game/menu/char.cpp	Skill_FlagIndex	global	At	battle_window_draw::at::kAbilities	0	0x65c4c8	-	untyped-entry	at::kAbilities 0x65c4c8 Ability_Records	b0
+src/game/menu/char.cpp	Ability_FlagIndex	global	At	battle_window_draw::at::kAbilities	0	0x65c4c8	-	untyped-entry	at::kAbilities 0x65c4c8 Ability_Records	b0
 src/game/menu/char.cpp	KeyItem_Has	global	At	char_stats::at::kKeyItems	0	0x904554	-	no-entry	at::kKeyItems 0x904554 -	b0
 src/game/menu/char.cpp	KeyItem_Add	global	At	scena_sx::at::kKeyItems	0	0x904554	-	no-entry	at::kKeyItems 0x904554 -	b0
 src/game/menu/char.cpp	KeyItem_Remove	global	AtScenaSx2	scena_sx2::at::kKeyItems	0	0x904554	-	no-entry	at::kKeyItems 0x904554 -	b0
@@ -22503,9 +22503,9 @@ src/game/menu/char.cpp	Item_HelpMessage	global	At	char_stats::at::kAccessories	0
 src/game/menu/char.cpp	Item_HelpMessage	global	At	char_stats::at::kKeyItemTable	0	0x657310	-	untyped-entry	at::kKeyItemTable 0x657310 NameTable_KeyItems	b0
 src/game/menu/char.cpp	Item_HelpMessage	global	At	char_stats::at::kConsumables	0	0x656b28	-	untyped-entry	at::kConsumables 0x656b28 NameTable_Consumables	b0
 src/game/menu/char.cpp	Party_AddToLists	global	At	Cond_Flags_addr + 0xd2	0	0x904062	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Cond_Flags_addr - -)	c4-tc
-src/game/menu/char.cpp	Skill_ApCost	global	At	CharacterRecords_addr + m * battle_window_draw::at::kCharStr	0	0x903a70	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (CharacterRecords_addr - -)	stage-b (carried by hand from Skill_ApCost's row after the moves)
-src/game/menu/char.cpp	Skill_ApCost	global	At	battle_window_draw::at::kWorking	0	0x802dc0	-	untyped-entry	at::kWorking 0x802dc0 Text_CurrentName	b0
-src/game/menu/char.cpp	Skill_ApCost	global	At	battle_window_draw::at::kAbilities	0	0x65c4c8	-	untyped-entry	at::kAbilities 0x65c4c8 Ability_Records	b0
+src/game/menu/char.cpp	Ability_ApCost	global	At	CharacterRecords_addr + m * battle_window_draw::at::kCharStr	0	0x903a70	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (CharacterRecords_addr - -)	stage-b (carried by hand from Ability_ApCost's row after the moves)
+src/game/menu/char.cpp	Ability_ApCost	global	At	battle_window_draw::at::kWorking	0	0x802dc0	-	untyped-entry	at::kWorking 0x802dc0 Text_CurrentName	b0
+src/game/menu/char.cpp	Ability_ApCost	global	At	battle_window_draw::at::kAbilities	0	0x65c4c8	-	untyped-entry	at::kAbilities 0x65c4c8 Ability_Records	b0
 src/game/menu/char.cpp	Char_AbilityList	global	At	Cond_Flags_addr + 0xd2 + (member & 0xFF)	0	0x903f90	-	addr-form	an <Name>_addr spelling typed_convert left (a pointer form, a computed index, or a gated refusal)	c4-rule
 src/game/menu/char.cpp	Char_AbilityList	global	At	CharacterRecords_addr + move_script::At(Character_IndexById_	0	0x903a70	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (CharacterRecords_addr - -)	c4-tc
 src/game/menu/char.cpp	Char_AbilityList	global	At	Character_IndexById_addr + character	0	0x66972c	-	addr-form	an <Name>_addr spelling typed_convert left (a pointer form, a computed index, or a gated refusal)	c4-rule
@@ -22887,17 +22887,17 @@ src/game/menu/menu_2.cpp	Menu_DrawOutlineNotched	global	At	Gfx_ClutStripSource_a
 src/game/menu/menu_2.cpp	Menu_PieceRect	global	-	menu_windows::at::kPieceRects	0	0x663b94	-	no-entry	at::kPieceRects 0x663b94 -	b0
 src/game/menu/menu_2.cpp	Menu_PieceRect	global	-	menu_windows::at::kPieceRectsAlt	0	0x663c8c	-	no-entry	at::kPieceRectsAlt 0x663c8c -	b0
 src/game/menu/menu_2.cpp	Item_CanUse	global	At	menu_windows::at::kItemFlags	0	0x656b38	-	no-entry	at::kItemFlags 0x656b38 -	b0
-src/game/menu/menu_2.cpp	Skill_CanUse	global	At	battle_window_draw::at::kAbilities	0	0x65c4c8	-	untyped-entry	at::kAbilities 0x65c4c8 Ability_Records	b0
-src/game/menu/menu_2.cpp	Skill_CanUse	global	At	Cond_Flags_addr + 0xd2 + (member & 0xFF)	0	0x903f90	-	addr-form	an <Name>_addr spelling typed_convert left (a pointer form, a computed index, or a gated refusal)	c4-rule
-src/game/menu/menu_2.cpp	Skill_CanUse	global	At	Character_IndexById_addr + character	0	0x66972c	-	addr-form	an <Name>_addr spelling typed_convert left (a pointer form, a computed index, or a gated refusal)	c4-rule
-src/game/menu/menu_2.cpp	Skill_CanUse	global	At	CharacterRecords_addr + record * battle_window_draw::at::kCh	0	0x903a70	-	addr-form	an <Name>_addr spelling typed_convert left (a pointer form, a computed index, or a gated refusal)	stage-b (carried by hand from Skill_CanUse's row after the moves)
-src/game/menu/menu_2.cpp	Skill_CanUse	global	At	battle_window_draw::at::kWorking	0	0x802dc0	-	untyped-entry	at::kWorking 0x802dc0 Text_CurrentName	b0
-src/game/menu/menu_2.cpp	Skill_CanUse	record	Word	w + 0x1A	0	-	table=0x802dc0;stride=0x14c	family	no record family established for this pointer here (table=0x802dc0;stride=0x14c)	b1-battle
-src/game/menu/menu_2.cpp	Skill_CanUse	global	At	Rest3c_Byte660_addr	0	0x904660	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Rest3c_Byte660_addr - -)	c4-tc
-src/game/menu/menu_2.cpp	Skill_CanUse	global	At	ModeFlow_CountdownA_addr	0	0x90465c	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (ModeFlow_CountdownA_addr - -)	c4-tc
+src/game/menu/menu_2.cpp	Ability_CanUse	global	At	battle_window_draw::at::kAbilities	0	0x65c4c8	-	untyped-entry	at::kAbilities 0x65c4c8 Ability_Records	b0
+src/game/menu/menu_2.cpp	Ability_CanUse	global	At	Cond_Flags_addr + 0xd2 + (member & 0xFF)	0	0x903f90	-	addr-form	an <Name>_addr spelling typed_convert left (a pointer form, a computed index, or a gated refusal)	c4-rule
+src/game/menu/menu_2.cpp	Ability_CanUse	global	At	Character_IndexById_addr + character	0	0x66972c	-	addr-form	an <Name>_addr spelling typed_convert left (a pointer form, a computed index, or a gated refusal)	c4-rule
+src/game/menu/menu_2.cpp	Ability_CanUse	global	At	CharacterRecords_addr + record * battle_window_draw::at::kCh	0	0x903a70	-	addr-form	an <Name>_addr spelling typed_convert left (a pointer form, a computed index, or a gated refusal)	stage-b (carried by hand from Ability_CanUse's row after the moves)
+src/game/menu/menu_2.cpp	Ability_CanUse	global	At	battle_window_draw::at::kWorking	0	0x802dc0	-	untyped-entry	at::kWorking 0x802dc0 Text_CurrentName	b0
+src/game/menu/menu_2.cpp	Ability_CanUse	record	Word	w + 0x1A	0	-	table=0x802dc0;stride=0x14c	family	no record family established for this pointer here (table=0x802dc0;stride=0x14c)	b1-battle
+src/game/menu/menu_2.cpp	Ability_CanUse	global	At	Rest3c_Byte660_addr	0	0x904660	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Rest3c_Byte660_addr - -)	c4-tc
+src/game/menu/menu_2.cpp	Ability_CanUse	global	At	ModeFlow_CountdownA_addr	0	0x90465c	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (ModeFlow_CountdownA_addr - -)	c4-tc
 src/game/menu/menu_2.cpp	Menu_DrawItemRow	global	At	menu_windows::at::kRowIcons	0	0x663d60	-	untyped-entry	at::kRowIcons 0x663d60 Item_KindIcons	b0
 src/game/menu/menu_2.cpp	Menu_DrawItemRow	global	FormatMenuWindows	menu_windows::at::kFmtCount	0	0x653ec0	-	no-entry	at::kFmtCount 0x653ec0 -	b0
-src/game/menu/menu_2.cpp	Menu_DrawSkillRow	global	At	battle_window_draw::at::kSkillIcons	0	0x663d70	-	untyped-entry	at::kSkillIcons 0x663d70 Skill_KindIcons	b0
+src/game/menu/menu_2.cpp	Menu_DrawAbilityRow	global	At	battle_window_draw::at::kSkillIcons	0	0x663d70	-	untyped-entry	at::kSkillIcons 0x663d70 Ability_KindIcons	b0
 src/game/menu/menu_list.cpp	Str	global	At	Gfx_ClutStripSource_addr + 0x228 + static_cast<U>(row * 64)	0	0x80b580	-	layout-copy	a copy of a file-local helper the source-layout round's mover made (its readers moved to several files); the original's rows give: harness, ptr	stage-b
 src/game/menu/menu_list.cpp	unsigned	global	At	BattleTask_Slots_addr + slot * battle_e7::at::kTaskStride	0	0x93a000	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (BattleTask_Slots_addr - -)	c4-tc
 src/game/menu/menu_list.cpp	OpenTasks	record	SetWord	Win() + 0x14	0	-	via=Win	union	WindowRecord +0x14 w2	b1-battle

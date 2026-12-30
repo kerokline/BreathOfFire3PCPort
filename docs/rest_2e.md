@@ -80,7 +80,7 @@ answer `+0xB`) and `WindowRecords` `0x803160` (22 of `0x24`) are the cells.
 | `FieldAbility_Open` | `0x58D7D0` | 0x44 | `FieldAbility_States[0]` | R2F's `0x58ED40`, sound 0x102, timer 5, `0x929F06` = `0x905BA1`, cursor `0x6BDFB7` 0 |
 | `FieldAbility_TopMenu` | `0x58D820` | 0x198 | [2] | four entries (`FieldAbility_TopHelp`); confirm 1: state + 5 (the arrange), 3: state + 7 (the view), 0 / 2: state up (2: type 3) |
 | `FieldAbility_PickMember` | `0x58D9C0` | 0x27A | [3] | the member `0x8033AA` and (not cursor 2) the list type `0x8033AB`; confirm: the kept cursor from `0x9398C0`, state up |
-| `FieldAbility_PickAbility` | `0x58DC40` | 0x42A | [4] | the cursor 0..9 over `Char_AbilityList`; confirm (cursor 0): `Skill_CanUse`, then flag 0x10 uses it on the member at once (R2D's `0x58A3C0`) or opens the target windows; other cursors: state + 2 |
+| `FieldAbility_PickAbility` | `0x58DC40` | 0x42A | [4] | the cursor 0..9 over `Char_AbilityList`; confirm (cursor 0): `Ability_CanUse`, then flag 0x10 uses it on the member at once (R2D's `0x58A3C0`) or opens the target windows; other cursors: state + 2 |
 | `FieldAbility_PickTarget` | `0x58E070` | 0x24C | [5] | the target `0x929F08`; confirm: R2D's `0x58A3C0(user, target, ability, 0)`, sound 0x109 on 1 / 5, else 0x107 |
 | `FieldAbility_ShareConfirm` | `0x58E2C0` | 0x144 | [6] | yes: `AbilityList_Add(ability, 0, 1, 0)` and the entry cleared; state - 2 |
 | `FieldAbility_ArrangeRun` | `0x58E410` | 0xE | [7] | jmp through `FieldAbility_ArrangeSteps` by `0x929F02` (3) |
@@ -132,9 +132,9 @@ handlers), and no full-frame fill (nothing for DIV-0041).
   `FieldEquip_RemoveSlot` get bytes over register leftovers and a fourth
   pushed 0 (they read three bytes); `ItemUse_Dispatch`'s id is the record byte
   over the caller's `edx` (the handlers and `Char_HealHp` read `id & 0xFF`).
-  **R2D's `0x58A3C0`** gets the user's record byte over `Skill_CanUse`'s or
+  **R2D's `0x58A3C0`** gets the user's record byte over `Ability_CanUse`'s or
   `Char_AbilityList`'s leftover `edx`, and passes its first argument whole to
-  `Skill_ApCost` and the `0x6672EC` handlers: R2D's to read (section 8); the
+  `Ability_ApCost` and the `0x6672EC` handlers: R2D's to read (section 8); the
   fuzz compares the low bytes. Its fourth argument (0, "not in battle") is the
   extra `push 0` left on the stack by the `Char_AbilityList` call before it.
 - The window coordinates are 16-bit stores of 32-bit arithmetic whose upper

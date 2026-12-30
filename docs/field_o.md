@@ -64,7 +64,7 @@ Every function's comment in `field_o.cpp` is the full read; in short:
   `+0x12..+0x17`) with their icons, the panel's `+0xB` slot raised in colours 7
   / 2, its `+0xA` slot in 7 / 0; the frame.
 - **`Menu_DrawAbilityPanel` `0x575F50` (panel)**: `Char_AbilityList`'s ten
-  ids through `Menu_DrawSkillRow` (dimmed to colour 7 when `Skill_CanUse`
+  ids through `Menu_DrawAbilityRow` (dimmed to colour 7 when `Ability_CanUse`
   refuses, colour 2 on row `+0xD`, rows `+0xC` / `+0xD` raised), the title
   `0x663984[+0xB]` centred, the arrows (panel `+9` bits 0 / 1, its high nibble
   a countdown stepped here), the frame.
@@ -182,7 +182,7 @@ reads, each cited in `field_o_fuzz.cpp`: `Menu_DrawBox`, `Menu_DrawPiece(s)`,
 `Menu_DrawIcon8`, `Text_DrawAt` / `DrawSmall` / `DrawFont8` / `DrawFont12`,
 `Menu_DrawScrollBar` (as `battle_e7_fuzz.cpp` has them), `Menu_DrawCell8`,
 `Menu_DrawBigIcon`, `Menu_DrawExpBar`, `Menu_DrawItemRow`,
-`Menu_DrawSkillRow`, `Msg_SystemPtr`, `TextRecord_Set`, `Char_ExpForLevel`,
+`Menu_DrawAbilityRow`, `Msg_SystemPtr`, `TextRecord_Set`, `Char_ExpForLevel`,
 `Char_AbilityList`, `Skill_*`, `Item_CanUse` / `IconKind`,
 `Field_MemberSprite`, `KeyItem_Has`, `AreaMap_SetByte`, `MapView_SetElevation`,
 `Sprite_EnsureAnimation`. Every mask is what the callee (ours) reads: for the

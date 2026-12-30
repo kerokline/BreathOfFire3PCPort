@@ -778,7 +778,7 @@ extern "C" void __cdecl SharedList_Setup(void) {
 // scroll step Menu_ListScroll(+0xA, &offset, &moving, +0xD); from the entry at
 // the answered top, rows while row < moving + 9 at y + offset + 0x1A + 13 row:
 // a non-empty entry's row (its Ability_Records record as name, cost +0x12,
-// kind Skill_FlagIndex) - the rows +0xB and +0xC (each + the moving, 0 while
+// kind Ability_FlagIndex) - the rows +0xB and +0xC (each + the moving, 0 while
 // the list scrolls up) drawn lit twice (colour 7 dim 1, then two up in
 // colour 2 for +0xC's, else 0), the others plain; the title and count boxes
 // (x + 3, y + 3, 0x99, 0x14) and (x + 3, y + 0x92, 0x99, 8) in the record's +9;
@@ -790,7 +790,7 @@ extern "C" void __cdecl SharedList_Setup(void) {
 // As the original has it: Menu_ListScroll's offset lands in the low byte of
 // the window argument's stack slot; the kinds go out as the flag index over
 // a stack dword's upper bytes, the second lit row's colour likewise
-// (Menu_DrawSkillRow reads the byte, six bits of the colour); an extra 0x80
+// (Menu_DrawAbilityRow reads the byte, six bits of the colour); an extra 0x80
 // is pushed before 0x591AC0's three and popped with the next calls'. That
 // 0x80 is Crt_sprintf's argument after the count: the format 0x6639C8 is
 // "%3d/%3d", and its second number reads it - "n/128". Ours passes it
@@ -812,17 +812,17 @@ extern "C" void __cdecl SharedList_DrawList(unsigned char* window) {
         if (id == 0) continue;
         const unsigned char adjust = (window[0xD] & 0xF0) != 0xF0 ? moving : 0;
         const U record = ::bof3::Img(field_s::at::kAbilityRecords) + 24u * id;
-        const unsigned char kind = SH_CALL(Skill_FlagIndex)(id);
+        const unsigned char kind = SH_CALL(Ability_FlagIndex)(id);
         const U cursor = static_cast<U>(window[0xC]) + adjust;
         const U at_row = row + window[0xA];
         const int colour = at_row == cursor ? 2 : 0;
         const U picked = static_cast<U>(window[0xB]) + adjust;
         const int x = w->x + 7;
         if (at_row == picked || at_row == cursor) {
-            SH_CALL(Menu_DrawSkillRow)(x, y, 7, kind, At(record), B(record + 0x12), 1);
-            SH_CALL(Menu_DrawSkillRow)(w->x + 7, y - 2, colour, kind, At(record), B(record + 0x12), 0);
+            SH_CALL(Menu_DrawAbilityRow)(x, y, 7, kind, At(record), B(record + 0x12), 1);
+            SH_CALL(Menu_DrawAbilityRow)(w->x + 7, y - 2, colour, kind, At(record), B(record + 0x12), 0);
         } else {
-            SH_CALL(Menu_DrawSkillRow)(x, y, 0, kind, At(record), B(record + 0x12), 0);
+            SH_CALL(Menu_DrawAbilityRow)(x, y, 0, kind, At(record), B(record + 0x12), 0);
         }
     }
     SH_CALL(Menu_DrawBox)(w->x + 3, w->y + 3, 0x99, 0x14, window[9], static_cast<unsigned char>(Config_WindowColour));
@@ -860,7 +860,7 @@ extern "C" void __cdecl SharedList_DrawList(unsigned char* window) {
 //
 // As the original has it: the kind goes out in the window argument's stack
 // slot with its low byte the flag index (the record pointer's upper bytes
-// above it); the lit row's colour over the stack's; Menu_DrawSkillRow reads
+// above it); the lit row's colour over the stack's; Menu_DrawAbilityRow reads
 // the kind's byte and six bits of the colour.
 extern "C" void __cdecl SharedList_DrawMember(unsigned char* window) {
     auto* const w = rv::As<records::WindowRecord>(window);
@@ -869,15 +869,15 @@ extern "C" void __cdecl SharedList_DrawMember(unsigned char* window) {
     U slot = RecAddr(window[0xA]) + 0x7E;
     for (unsigned char k = 0; k < 0xA; ++k, y += 0xD, ++slot) {
         if (B(slot) == 0) continue;
-        const unsigned char kind = SH_CALL(Skill_FlagIndex)(B(slot));
+        const unsigned char kind = SH_CALL(Ability_FlagIndex)(B(slot));
         const U record = ::bof3::Img(field_s::at::kAbilityRecords) + 24u * B(slot);
         const int colour = k != window[0xC] ? 0 : 2;
         const int x = w->x + 7;
         if (k == window[0xB] || k == window[0xC]) {
-            SH_CALL(Menu_DrawSkillRow)(x, y, 7, kind, At(record), B(record + 0x12), 1);
-            SH_CALL(Menu_DrawSkillRow)(w->x + 7, y - 2, colour, kind, At(record), B(record + 0x12), 0);
+            SH_CALL(Menu_DrawAbilityRow)(x, y, 7, kind, At(record), B(record + 0x12), 1);
+            SH_CALL(Menu_DrawAbilityRow)(w->x + 7, y - 2, colour, kind, At(record), B(record + 0x12), 0);
         } else {
-            SH_CALL(Menu_DrawSkillRow)(x, y, 0, kind, At(record), B(record + 0x12), 0);
+            SH_CALL(Menu_DrawAbilityRow)(x, y, 0, kind, At(record), B(record + 0x12), 0);
         }
     }
     const unsigned char* const name = Rec(window[0xA]);
@@ -918,7 +918,7 @@ extern "C" void __cdecl SharedList_Compact(void) {
 }
 
 // original 0x585840: SharedList_Sorts[1]: compacted, then bubble-sorted by
-// the abilities' byte +0x12 (the cost Menu_DrawSkillRow shows), the largest
+// the abilities' byte +0x12 (the cost Menu_DrawAbilityRow shows), the largest
 // first: a swap when the first's is below the next's (the original's jae).
 extern "C" void __cdecl SharedList_SortCostDown(void) {
     SH_CALL(SharedList_Compact)();

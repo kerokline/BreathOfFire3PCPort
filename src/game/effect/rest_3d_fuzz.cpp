@@ -98,7 +98,7 @@ const bh::Clone kAll36[] = {
     // Effect_Handlers slots 112..129
     C("Effect112_HpToOne", 0x44E4B0, 0x71, kCalls44E4B0, BH_N(kCalls44E4B0), BH_FN(Effect112_HpToOne), S::kStep),
     C("Effect113_ActorNullDamage", 0x44E530, 0x42, kCalls44E530, BH_N(kCalls44E530), BH_FN(Effect113_ActorNullDamage), S::kStep),
-    C("Effect114_SkillApDamage", 0x44E580, 0x42, kCalls44E580, BH_N(kCalls44E580), BH_FN(Effect114_SkillApDamage), S::kStep),
+    C("Effect114_AbilityApDamage", 0x44E580, 0x42, kCalls44E580, BH_N(kCalls44E580), BH_FN(Effect114_AbilityApDamage), S::kStep),
     C("Effect115_HpToZero", 0x44E5D0, 0x64, kCalls44E5D0, BH_N(kCalls44E5D0), BH_FN(Effect115_HpToZero), S::kStep),
     C("Effect116_HpLessDefence", 0x44E640, 0x76, kCalls44E640, BH_N(kCalls44E640), BH_FN(Effect116_HpLessDefence), S::kStep),
     C("Effect117_PartyFlag400Others", 0x44E6C0, 0x60, kCalls44E6C0, BH_N(kCalls44E6C0), BH_FN(Effect117_PartyFlag400Others),
@@ -217,8 +217,8 @@ const bh::Callee kCallees[] = {
     {"Battle_CalcDamage", bof3::addr::Battle_CalcDamage, KeyOf(&::Battle_CalcDamage), 3, {kU8, kU8, kU16}, bh::Answer::kGarbage,
      0, 0, {}, &CalcDamageEffect},
     // ours already, not in the engine set
-    // Effect_SkillDamage: the caster unread, the target's byte, the power's low word, the psi word's byte
-    {"Effect_SkillDamage", bof3::addr::Effect_SkillDamage, KeyOf(&::Effect_SkillDamage), 4, {0, kU8, kU16, kU8},
+    // Effect_AbilityDamage: the caster unread, the target's byte, the power's low word, the psi word's byte
+    {"Effect_AbilityDamage", bof3::addr::Effect_AbilityDamage, KeyOf(&::Effect_AbilityDamage), 4, {0, kU8, kU16, kU8},
      bh::Answer::kGarbage, 0, 0},
     // Battle_ElementAffinity: the target's byte, the mask's five element bits
     {"Battle_ElementAffinity", bof3::addr::Battle_ElementAffinity, KeyOf(&::Battle_ElementAffinity), 2, {kU8, 0x1F},

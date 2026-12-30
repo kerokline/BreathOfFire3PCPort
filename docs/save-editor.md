@@ -150,7 +150,7 @@ comes from. A row can be edited or added by hand.
 
 The two countdowns are labelled by the names of abilities `0x3E` and `0x15`
 from the install's ability names (Celerity and Bonebreak on the US text):
-`Skill_CanUse` refuses each while its countdown runs.
+`Ability_CanUse` refuses each while its countdown runs.
 
 Six cited area names do not appear in the US text and may not be the game's
 words: Magus's Grove (61), Eygnock Road (69), Mt. Levett (70), Boumou Mountain

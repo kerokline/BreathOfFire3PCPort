@@ -2284,7 +2284,7 @@ extern "C" void __cdecl FieldAbility_PickAbility(void) {
         if (Rest2e_AbilityCursor != 0) {
             const UC mode = BRest2e(::bof3::Img(0x8033A8));
             const UC user = Window16_Owner;
-            const UC can = SH_CALL(Skill_CanUse)(mode, user, ability);
+            const UC can = SH_CALL(Ability_CanUse)(mode, user, ability);
             if (can == 0) {
                 Sound(0x107);
                 return;
@@ -2299,7 +2299,7 @@ extern "C" void __cdecl FieldAbility_PickAbility(void) {
         {
             const UC mode = BRest2e(::bof3::Img(0x8033A8));
             const UC user = Window16_Owner;
-            const UC can = SH_CALL(Skill_CanUse)(mode, user, ability);
+            const UC can = SH_CALL(Ability_CanUse)(mode, user, ability);
             if (can == 0) {
                 Sound(0x107);
                 return;

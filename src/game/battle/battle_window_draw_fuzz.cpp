@@ -266,7 +266,7 @@ void __cdecl StubFont8(int x, int y, int colour, const unsigned char* text) {
 }
 // The cost: around the AP the seeds put in the records (0..20), sometimes far.
 // One call in three it also moves the AP of the record it was handed - the
-// cell Skill_CanUse reads before the call in battle and after it in the field.
+// cell Ability_CanUse reads before the call in battle and after it in the field.
 unsigned char __cdecl StubApCost(unsigned member, unsigned id, unsigned battle) {
     Record(17, member & 0xFF, id & 0xFF, battle & 0xFF);
     Disturb();
@@ -358,10 +358,10 @@ const Clone kClones[] = {
     BD_C(BattleWin_DrawLineHalf, 0x444D50, 0xAB, k444D50, 0),
     BD_C(BattleWin_DrawLineAdd, 0x444E00, 0xAB, k444E00, 0),
     BD_P(BattleWin_FirstOfKind, 0x444EB0, 0x84, 1),
-    BD_C(Skill_CanUse, 0x57DA70, 0x176, k57DA70, 1),
-    BD_C(Menu_DrawSkillRow, 0x57DC90, 0x7F, k57DC90, 0),
-    BD_P(Skill_FlagIndex, 0x5918A0, 0x3A, 1),
-    BD_P(Skill_ApCost, 0x591DB0, 0x9D, 1),
+    BD_C(Ability_CanUse, 0x57DA70, 0x176, k57DA70, 1),
+    BD_C(Menu_DrawAbilityRow, 0x57DC90, 0x7F, k57DC90, 0),
+    BD_P(Ability_FlagIndex, 0x5918A0, 0x3A, 1),
+    BD_P(Ability_ApCost, 0x591DB0, 0x9D, 1),
     BD_P(Char_AbilityList, 0x591E50, 0x67, 4),
 };
 #undef BD_C
@@ -613,7 +613,7 @@ void Cover(unsigned k, const State& in, const State& out, std::uint32_t result, 
     (void)in;
 }
 
-// Which of Skill_ApCost's three answers the input asks for, read from the
+// Which of Ability_ApCost's three answers the input asks for, read from the
 // live input before the passes run.
 void CoverApCost(const Args& args) {
     const unsigned m = args.a[0] & 0xFF;
