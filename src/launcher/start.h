@@ -69,10 +69,23 @@ bool StartWaitsForGame();
 // Any other value is said on stderr (StartRecompSay) and is read as desktop.
 enum class RecompMode {
     kNone,         // RecompLauncher did not start us (or Android): nothing changes
-    kDesktop,      // `desktop`, unset, or a value we do not know: nothing changes
+    kDesktop,      // `desktop`, unset, or a value we do not know: recomplauncher_window= decides the window (DIV-0277)
     kBigPicture,   // `bigpicture`: no window of ours when the install is ready, and full screen for this run
 };
 RecompMode StartRecompMode();
+
+// Whether the settings window opens at a start with neither --config nor
+// --no-config, the install ready: `show_launcher` (show_launcher=), or under
+// RecompLauncher `recomplauncher_window` (recomplauncher_window=, DIV-0277);
+// never in its Big Picture (DIV-0261).
+inline bool StartWindowWanted(RecompMode mode, bool show_launcher, bool recomplauncher_window) {
+    switch (mode) {
+    case RecompMode::kNone: return show_launcher;
+    case RecompMode::kDesktop: return recomplauncher_window;
+    case RecompMode::kBigPicture: return false;
+    }
+    return show_launcher;
+}
 
 // One line on stderr, once a run, under RecompLauncher: the mode and the pad
 // (RECOMPLAUNCHER_PAD, `xbox` or `playstation`) as given, and what the mode

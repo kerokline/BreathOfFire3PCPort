@@ -9,7 +9,9 @@ Windows checks are still open. 2026-12-14, wave L1 of
 [`recomplauncher-round.md`](recomplauncher-round.md): `system`,
 `retroachievements` and `looks` added, `saves` narrowed to the saves, the
 32-bit zip renamed; the file is held to RecompLauncher's own schema in CI;
-not loaded in RecompLauncher since.)
+not loaded in RecompLauncher since. 2026-12-30:
+`start.opens` added, and the Settings window row has a key of its own,
+DIV-0277; not loaded in RecompLauncher since.)
 
 [RecompLauncher](https://recomplauncher.com) installs games from their
 developers' GitHub releases. The port is listed there
@@ -33,6 +35,7 @@ allowed: the launcher unwraps a single top folder.
 | Part | Value | Why |
 |---|---|---|
 | `start.program` | `bof3x-launcher.exe`, then `bof3x-launcher` | Play opens our own launcher, which does the install from the player's copy (the Sources page) and starts the game. The first name that exists runs: the Windows zip has the first, the Linux tarball the second |
+| `start.opens` | `game` | Play goes to the game with no second press ("Straight to Game" on the game's page, one of the four rows of Full Support; RecompLauncher 0.95 Beta 3 reads it, and tests nothing). True because our settings window stays closed under RecompLauncher by default (DIV-0277) |
 | `inputs` | one, `game`: a `.cue`, `.iso`, `.chd` (since 2026-12-14, [`install-sources.md`](install-sources.md) 4.3) or `.zip` file, or a folder; `check.ids` the seven disc releases' serials | RecompLauncher's setup screen asks for the copy (Easy Setup). Any one of our sources (the owner's call 3, 2026-12-13); more are added later on our Sources page. The label names `.cue` and `.zip`, or RecompLauncher passes a disc's `.bin` and refuses a `.zip` ([`recomplauncher-round.md`](recomplauncher-round.md) "L0-i as run" and "L2-p as run"). No `dumps`: RecompLauncher would read the `.cue` sheet whole, not the disc |
 | `prepare` | `bof3x-launcher --prepare --copy={input:game}`; `done`: `{install}/cache/manifest.toml` | The setup step with no window ([`launcher-settings.md`](launcher-settings.md) 4): it adds the copy to `sources.toml`, says "Already built" for a current install, else builds it with the importer. No `keeps_copy`: a new build reads the copies again |
 | `system` | Windows `10`, graphics `d3d11` `10_0`; Linux glibc `2.38`, graphics `vulkan` `1.3` | What a PC needs. RecompLauncher checks the Windows version and the glibc, warns an older PC and still starts the game; it only shows the graphics line. Each value is measured or read ([`recomplauncher-round.md`](recomplauncher-round.md) "L1 as run") |
@@ -144,15 +147,17 @@ suites, `off=` and `on=`) stays in our launcher's window.
 | Picture | Look | Smooth, Sharp, CRT | `filter` and `screen` |
 | Picture | Smooth motion | Off, On | `interp` |
 | Game | Language | the five disc languages, then Chinese (PC version) | `language` |
-| Game | Settings window | Open before the game, Do not open | `show_launcher` |
+| Game | Settings window | Open before the game, Do not open (the default) | `recomplauncher_window` |
 
 - **Graphics API** needs no check on RecompLauncher's side: when the computer
   cannot start the API in the file, our launcher sends the default API
   (`ConfigApiPlayed`).
 - **Settings window** lets a player who uses these rows start the game with
-  no window of ours. With `show_launcher=0` the Sources page's first run and
-  the stale-install question still come first (`src/launcher/ui/main.cpp`,
-  the comment at its top).
+  no window of ours, the default since 2026-12-30 (DIV-0277). Until then the
+  row's key was `show_launcher`, open by default; that line is now read only
+  at a start outside RecompLauncher. The Sources page's first run and the
+  stale-install question still come first (`src/launcher/ui/main.cpp`, the
+  comment at its top).
 - **Language cannot be gray.** The owner's rule is that a choice the install
   cannot play is shown gray with its reason. A RecompLauncher row is gray
   only by another key's value (`when`), not by what the install holds, so

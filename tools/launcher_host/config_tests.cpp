@@ -1691,6 +1691,17 @@ void TestInstallKind() {
 void TestStartSetUp() {
     using bof3x::StartSetUp;
     using bof3x::StartSetUpFor;
+    // DIV-0261, DIV-0277: which line of bof3x.ini opens the settings window.
+    for (const bool show : {false, true})
+        for (const bool recomp : {false, true}) {
+            const std::string at = std::string(" (show_launcher=") + (show ? "1" : "0") + ", recomplauncher_window=" + (recomp ? "1)" : "0)");
+            Check(bof3x::StartWindowWanted(bof3x::RecompMode::kNone, show, recomp) == show,
+                  ("no RecompLauncher: show_launcher decides" + at).c_str());
+            Check(bof3x::StartWindowWanted(bof3x::RecompMode::kDesktop, show, recomp) == recomp,
+                  ("RecompLauncher's desktop: recomplauncher_window decides" + at).c_str());
+            Check(!bof3x::StartWindowWanted(bof3x::RecompMode::kBigPicture, show, recomp),
+                  ("RecompLauncher's Big Picture: no window" + at).c_str());
+        }
     bof3x::StartSetUpAsk none;            // a player's start with the dialog, nothing there
     Check(StartSetUpFor(none) == StartSetUp::kFirstRun, "no game folder, no cache, not named: the first run, as before");
     bof3x::StartSetUpAsk pc = none;       // a PC folder used in place, no cache (the working folder)
@@ -3435,6 +3446,22 @@ void TestAchievements() {
     Check(bof3x::ConfigSetLine(set_unchosen, "achievements", "none", why) && set_unchosen.achievements_chosen &&
               set_unchosen.achievements == Achievements::kNone,
           "--set achievements=none on a Config with no choice", why);
+
+    // recomplauncher_window= (DIV-0277): 0 without a line, whatever
+    // show_launcher= says (every save of an older release wrote that); each
+    // value read and written, and show_launcher= left as it was.
+    WriteAll(a, "[bof3x]\r\nshow_launcher=1\r\n");
+    bof3x::Config older;
+    Check(bof3x::ConfigLoad(a, older, err) && older.show_launcher && !older.recomplauncher_window,
+          "an older bof3x.ini with show_launcher=1: recomplauncher_window is 0");
+    for (const char* v : {"0", "1"}) {
+        bof3x::Config c;
+        Check(bof3x::ConfigSetLine(c, "recomplauncher_window", v, why) && c.recomplauncher_window == (v[0] == '1') && c.show_launcher,
+              (std::string("--set recomplauncher_window=") + v).c_str(), why);
+        bof3x::Config again;
+        Check(bof3x::ConfigSave(a, c) && bof3x::ConfigLoad(a, again, err) && again.recomplauncher_window == c.recomplauncher_window,
+              (std::string("recomplauncher_window=") + v + " written and read").c_str());
+    }
 
     // ranked=: parse and write.
     for (const char* v : {"0", "1"}) {

@@ -2201,3 +2201,15 @@ refusal under Big Picture (the same code path).
   (PRs #361, #364). A RecompLauncher line elsewhere in either may add to
   this.
 - The sizes of the waves.
+
+## The schema's pin moved, 2026-12-30
+
+`tools/recomplauncher_check.py` is pinned to the tag `v0.95.0-beta.3`
+(`a94be901`, 2026-12-27; SHA-256 `86898398...`), from `87a64313` (2026-12-13).
+The old schema refuses `start.opens` ("Additional properties are not
+allowed"); the new one is the first released one that has it. A diff of the
+two was read: what else changed (mod stores, `system`'s minimum and
+recommended, `handles_discord_presence`, `check.mac_bundle_ids`) is optional
+or not used by our file. The tag, and not `main`, because it is what players
+run and `main`'s schema changes almost daily. The reason for the line is
+DIV-0277.

@@ -3,7 +3,8 @@
   "format": 1,
   "name": "Breath of Fire III PC Port",
   "start": {
-    "program": ["bof3x-launcher.exe", "bof3x-launcher"]
+    "program": ["bof3x-launcher.exe", "bof3x-launcher"],
+    "opens": "game"
   },
   "inputs": [
     {
@@ -100,10 +101,10 @@
       "id": "window", "label": "Settings window", "group": "Game",
       "help": "The game's own settings window has more options. It can open each time you press Play.",
       "choices": [
-        { "label": "Open before the game", "set": { "bof3x/show_launcher": "1" } },
-        { "label": "Do not open", "set": { "bof3x/show_launcher": "0" } }
+        { "label": "Open before the game", "set": { "bof3x/recomplauncher_window": "1" } },
+        { "label": "Do not open", "set": { "bof3x/recomplauncher_window": "0" } }
       ],
-      "defaults": { "bof3x/show_launcher": "1" }
+      "defaults": { "bof3x/recomplauncher_window": "0" }
     }
   ],
   "looks": {

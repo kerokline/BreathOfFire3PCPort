@@ -8,6 +8,8 @@ true today. When they disagree, this one is right and `PLAN.md` needs updating.
 
 ## Where we are
 
+**Play in RecompLauncher goes straight to the game, 2026-12-30 (branch `feat/recomplauncher-straight-to-game`, not merged; DIV-0277).** `recomplauncher.json` says `start.opens` = `game`, and under RecompLauncher our settings window opens only with the new `recomplauncher_window=1`, which its Settings window row sets. Nine starts checked on Windows with a stand-in for the game; not yet tried from RecompLauncher itself.
+
 **The naming scan, 2026-12-30 (branch `refactor/naming-scan-high`, not in `main` yet; [`naming-scan-2026-12.md`](naming-scan-2026-12.md)).** The names and docs read against what is known of the game now: 290 candidates ranked, the 100 of high certainty renamed and the stale docs corrected. The 32-bit game's code is the same but in two places that the scan's doc names. The save editor's faerie village fields say Food, Jobs unlocked, Culture level, Clear power and Build power. The game was not run.
 
 **Raúl Correia's stack, 2026-12-28..29 (merged as PRs #432, #433 and #434).** Bug fixes, speed-ups (a texture the GPU still holds is not uploaded again; fills and copies by the row) and a cleanup of about 1,400 unused lines, ported onto `main` with him as the commits' author. No release holds them yet.

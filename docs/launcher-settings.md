@@ -736,6 +736,7 @@ key.Z=triangle
 pad.layout=positional      # positional | nintendo | auto
 pad.south=cross            # ... eighteen pad.* lines
 show_launcher=1            # 0 starts the game straight away
+recomplauncher_window=0    # the same when RecompLauncher starts the launcher: 1 shows the window first (DIV-0277)
 ```
 
 Since 2026-10-28 the file also has `off=` (section 3.2) and
@@ -760,7 +761,10 @@ line 1 is `1`), whatever `display=` or the preset says. `bof3x.ini` keeps
 both lines as the player set them. `--config` still opens the window. No
 install, or an install an older release built, opens the Sources page or
 the rebuild question first, as before; the game then starts with no window.
-`desktop`, no mode and a mode that is not known change nothing.
+`desktop`, no mode and a mode that is not known: `recomplauncher_window=`
+decides the window in `show_launcher`'s place (2026-12-30, DIV-0277), `0` by
+default, and nothing else changes. The "Show this window at start" box sets
+the line that decides the start it was opened by.
 `RECOMPLAUNCHER_PAD` is read and said on stderr in the line
 `RecompLauncher started this launcher: mode ..., pad ...`; it changes
 nothing, since the game's prompts are its own text. **What a pad cannot
