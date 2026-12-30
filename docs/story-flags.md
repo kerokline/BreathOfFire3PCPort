@@ -414,8 +414,8 @@ player's exe when they are wanted.
 - **More small banks:** `0x904654`, block `+0xC74`, written by
   `Area98_ChoiceFlag9`; and bits of `0x904061`, block `+0x681`, where three
   masters keep their one-time grant. The save editor spec lists those two places
-  under Red Herring's names (masters, unlocked formations), so those names need a
-  second look.
+  under Red Herring's names (masters, unlocked formations), and the save-block
+  pass later settled both: masters met and open, and the unlocked formation cells.
 - **`Area_ZoneId`**, the byte many area set-ups switch on, is the id of the zone the party came
   in by ([`mode-flow.md`](mode-flow.md)). Event condition 8 compares it with an operand.
 - **The path into chapter 8's run 3**, read more closely by the area pass

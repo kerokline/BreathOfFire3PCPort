@@ -1,6 +1,6 @@
 # Recomp Achievements: the game's side
 
-**Status:** DRAFT (2026-12-08; IDEAS I76. Built: the library in the build,
+**Status:** BUILT (released in `v0.4.0-beta.4`; sections 3a to 3f say what was seen. As written on 2026-12-08, IDEAS I76. Built: the library in the build,
 the launcher's hand-over, the start, the frame, the loads and the first
 event. The config tests passed (5,504 checks); the game with the library
 was not built or run when this was written: see section 6.)

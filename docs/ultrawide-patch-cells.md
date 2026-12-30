@@ -79,7 +79,7 @@ output holds positions, kinds, counts and condition codes only:
 - `+0x24` is `AreaMap_CellBase` (low word), the first cell run's dword;
 - `+0x28` is `AreaMap_PatchBase`, the patch list's dword.
 
-The cell runs are read as `AreaMap_FillRing` `0x571FF0` reads them
+The cell runs are read as `MapView_PlaceRuns` `0x571FF0` reads them
 (`symbols.toml`):
 
 - each run is headed by a dword: map y in byte 0, map x in byte 1, its
@@ -283,11 +283,11 @@ At 21:9 the band is the whole ring past 7.5 columns, so "depends" means
 
 | Area | Name | Map | Cells | Records | Patch records by class | Conditions |
 |---|---|---|--:|--:|---|---|
-| 0 | MacNeil Village - Spring | 100 x 80 | 12 | 12 | texture 24 | switch (FB on / FC off) 12 |
-| 1 | Dauna Mines - Outside Entrance | 90 x 70 | 6 | 6 | texture 12 | switch (FB on / FC off) 6 |
+| 0 | McNeil Village - Spring | 100 x 80 | 12 | 12 | texture 24 | switch (FB on / FC off) 12 |
+| 1 | Dauna Mine - Outside Entrance | 90 x 70 | 6 | 6 | texture 12 | switch (FB on / FC off) 6 |
 | 3 | Cedar Woods Pond - Spring | 90 x 65 | 2 | 2 | texture 4 | switch (FB on / FC off) 2 |
 | 5 | Cedar Woods Treehouse - Spring | 120 x 50 | 5 | 5 | texture 9 | switch (FB on / FC off) 5 |
-| 7 | MacNeil Village - Fall | 100 x 80 | 12 | 12 | texture 24 | switch (FB on / FC off) 12 |
+| 7 | McNeil Village - Fall | 100 x 80 | 12 | 12 | texture 24 | switch (FB on / FC off) 12 |
 | 8 | Cedar Woods Pond - Fall | 90 x 65 | 2 | 2 | texture 4 | switch (FB on / FC off) 2 |
 | 10 | Cedar Woods Treehouse - Fall | 120 x 50 | 5 | 5 | texture 9 | switch (FB on / FC off) 5 |
 | 15 | Farm (Outside Manor) - Night | 80 x 85 | 2 | 2 | texture 6 | switch (FB on / FC off) 2 |
@@ -310,12 +310,12 @@ At 21:9 the band is the whole ring past 7.5 columns, so "depends" means
 | 48 | Tower Top | 160 x 50 | 5 | 5 | texture 13 | switch (FB on / FC off) 5 |
 | 49 | Research Plant | 82 x 97 | 6 | 6 | texture 12 | switch (FB on / FC off) 6 |
 | 56 | Wyndia - Tomb Exit | 160 x 60 | 58 | 58 | item 248 | always c = 0 (0x40) 58 |
-| 57 | Rapala | 94 x 85 | 10 | 10 | texture 20 | switch (FB on / FC off) 10 |
+| 57 | Rhapala | 94 x 85 | 10 | 10 | texture 20 | switch (FB on / FC off) 10 |
 | 58 | Junk Town | 145 x 55 | 20 | 20 | texture 40 | switch (FB on / FC off) 20 |
 | 65 | World Map - Wyndia East | 80 x 80 | 1 | 1 | item 1 | always c = 0 (0x40) 1 |
 | 67 | Maekyss Gorge | 65 x 100 | 2 | 2 | texture 4 | switch (FB on / FC off) 2 |
 | 68 | Tea Shop | 80 x 100 | 2 | 2 | texture 4 | switch (FB on / FC off) 2 |
-| 69 | Eggnog Highway | 100 x 80 | 2 | 2 | texture 4 | switch (FB on / FC off) 2 |
+| 69 | Eygnock Road | 100 x 80 | 2 | 2 | texture 4 | switch (FB on / FC off) 2 |
 | 70 | unnamed | 100 x 80 | 6 | 6 | item 72 | always c = 0 (0x40) 6 |
 | 76 | unnamed | 80 x 100 | 4 | 4 | texture 8 | switch (FB on / FC off) 4 |
 | 78 | unnamed | 44 x 181 | 2 | 2 | texture 4 | switch (FB on / FC off) 2 |
@@ -325,7 +325,7 @@ At 21:9 the band is the whole ring past 7.5 columns, so "depends" means
 | 84 | unnamed | 80 x 100 | 1 | 2 | byte 2, texture 2 | story flag 0x31 set 1, story flag 0x31 clear 1 |
 | 86 | Container Ship | 70 x 75 | 2 | 2 | texture 4 | switch (FB on / FC off) 2 |
 | 92 | unnamed | 94 x 85 | 10 | 10 | texture 20 | switch (FB on / FC off) 10 |
-| 94 | Rapala Docks | 100 x 80 | 2 | 2 | texture 4 | switch (FB on / FC off) 2 |
+| 94 | Rhapala - docks | 100 x 80 | 2 | 2 | texture 4 | switch (FB on / FC off) 2 |
 | 99 | Boumou Mountain | 53 x 181 | 5 | 5 | texture 9 | switch (FB on / FC off) 4, always c = 1 (0x40) 1 |
 | 100 | Relay Point B | 80 x 60 | 5 | 6 | item 2, texture 10 | switch (FB on / FC off) 4, story flag 0x40 set 1, always c = 0 (0x40) 1 |
 | 101 | unnamed | 80 x 60 | 2 | 2 | texture 4 | switch (FB on / FC off) 2 |
@@ -353,7 +353,7 @@ At 21:9 the band is the whole ring past 7.5 columns, so "depends" means
 | 139 | unnamed | 100 x 80 | 1 | 2 | byte 2, texture 2 | story flag 0x4d set 1, story flag 0x4d clear 1 |
 | 140 | unnamed | 100 x 80 | 23 | 25 | byte 129, height 12, texture 18 | switch (FB on / FC off) 11, story flag 0x54 set 2, story flag 0x54 clear 1, story flag 0x62 set 1, story flag 0x65 set 1, story flag 0x64 set 1, story flag 0x62 clear 1, story flag 0x63 set 1, story flag 0x61 set 1, story flag 0x60 set 1, story flag 0x5f set 1, story flag 0x5e set 1, story flag 0x5e clear 1, story flag 0x5f clear 1 |
 | 141 | Ryu's Dream 1 | 107 x 74 | 16 | 16 | item 128 | always c = 0 (0x40) 16 |
-| 143 | Dragonier | 70 x 114 | 1 | 1 | texture 2 | Cond_ByteFE == 0x1 1 |
+| 143 | Dragnier | 70 x 114 | 1 | 1 | texture 2 | Cond_ByteFE == 0x1 1 |
 | 145 | Colony | 72 x 110 | 1 | 1 | texture 2 | bit 0xa of Cond_Flags + 0x68 set 1 |
 | 150 | Oasis | 80 x 100 | 8 | 8 | texture 16 | switch (FB on / FC off) 8 |
 | 155 | Kombinat | 100 x 80 | 4 | 4 | texture 8 | switch (FB on / FC off) 4 |
@@ -362,7 +362,7 @@ At 21:9 the band is the whole ring past 7.5 columns, so "depends" means
 | 170 | unnamed | 50 x 160 | 14 | 14 | byte 2, texture 77 | switch (FB on / FC off) 12, story flag 0x67 clear 1, always c = 1 (0x40) 1 |
 | 171 | Station Myria - Garden | 65 x 120 | 8 | 9 | byte 2, texture 16 | switch (FB on / FC off) 6, Cond_ByteFE == 0x1 2, Cond_ByteFE == 0x0 1 |
 | 173 | unnamed | 60 x 130 | 1 | 1 | byte 6 | story flag 0x81 clear 1 |
-| 175 | Fairy Village | 80 x 100 | 2 | 2 | texture 4 | switch (FB on / FC off) 2 |
+| 175 | Faerie Village | 80 x 100 | 2 | 2 | texture 4 | switch (FB on / FC off) 2 |
 | 176 | unnamed | 80 x 100 | 2 | 2 | texture 4 | switch (FB on / FC off) 2 |
 | 177 | unnamed | 80 x 100 | 4 | 4 | texture 8 | switch (FB on / FC off) 4 |
 | 178 | unnamed | 80 x 100 | 4 | 4 | texture 8 | switch (FB on / FC off) 4 |
@@ -433,7 +433,7 @@ At 21:9 the band is the whole ring past 7.5 columns, so "depends" means
 | 140 | unnamed | (79, 30) | byte 4 | logic | switch (FB on / FC off) | none at a fixed cell | trigger not identified |
 | 140 | unnamed | (83, 31) | byte 3 | logic | story flag 0x5e clear | FB `Area140_CellHook` | never (party at or beside the cell; inferred) |
 | 140 | unnamed | (74, 34) | byte 13 | logic | story flag 0x5f clear | FB `Area140_CellHook` | never (party at or beside the cell; inferred) |
-| 143 | Dragonier | (11, 34) | texture 2 | picture | Cond_ByteFE == 0x1 | FB `EffectKind18Sub45_Spread` | picture only |
+| 143 | Dragnier | (11, 34) | texture 2 | picture | Cond_ByteFE == 0x1 | FB `EffectKind18Sub45_Spread` | picture only |
 | 145 | Colony | (64, 107) | texture 2 | picture | bit 0xa of Cond_Flags + 0x68 set | FB `Scena13_ArriveHook` | picture only |
 | 150 | Oasis | (19, 37) | texture 2 | picture | switch (FB on / FC off) | FB `EffectKind18Sub41_Hold` | picture only |
 | 170 | unnamed | (9, 15) | byte 2 | logic | story flag 0x67 clear | FB `EffectKind18Sub3C_Rise` | depends on where the party stands |

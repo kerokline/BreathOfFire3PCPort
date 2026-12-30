@@ -302,7 +302,7 @@ based ELF, linked PIE; OFF is refused there too
 [`x64-build-design.md`](x64-build-design.md)) and the `x86_64-based` and
 `linux-x86_64-based` presets are gone (the owner's call 5).
 
-**The presets as of 2026-12-06** (`CMakePresets.json`; every one builds
+**The presets as of 2026-12-30** (`CMakePresets.json`; every one builds
 `RelWithDebInfo`):
 
 | Preset | Build folder | What |
@@ -310,12 +310,15 @@ based ELF, linked PIE; OFF is refused there too
 | `i686` | `build` | the player's Windows build, above |
 | `x86_64` | `build-x86_64` | the 64-bit Windows exe host, above: the based image |
 | `linux-x86_64` | `build-linux-x86_64` | the native Linux build, on Linux with the system's clang: the based ELF ([`linux-round.md`](linux-round.md); the release's tarball, [`releases/README.md`](releases/README.md) "The Linux tarball") |
-| `linux-aarch64` | `build-linux-aarch64` | the same ELF for ARM64 ([`arm64-linux-round.md`](arm64-linux-round.md), A0-b): native on an ARM64 Linux machine (the Pi), or a cross build elsewhere with `BOF3X_LINUX_SYSROOT` set to a root `cmake/linux_sysroot.sh` made on the ARM64 machine (`cmake/aarch64-linux.cmake`). It does not compile yet: the seams of the round doc's 1.3 stop it |
+| `linux-aarch64` | `build-linux-aarch64` | the same ELF for ARM64 ([`arm64-linux-round.md`](arm64-linux-round.md), A0-b): native on an ARM64 Linux machine (the Pi), or a cross build elsewhere with `BOF3X_LINUX_SYSROOT` set to a root `cmake/linux_sysroot.sh` made on the ARM64 machine (`cmake/aarch64-linux.cmake`). CI builds it natively and every release since `v0.3.0-beta.3` carries it |
+| `macos-arm64` | `build-macos-arm64` | the native macOS build, on a Mac ([`macos-round.md`](macos-round.md)) |
+| `android-arm64-v8a`, `android-x86_64` | see `android/build.sh` | the game's library for the Android app ([`android-round.md`](android-round.md)) |
 
-`.github/workflows/build.yml` has three jobs: `i686`, `x86_64` (it checks
+`.github/workflows/build.yml` has six jobs: `i686`, `x86_64` (it checks
 the based `bof3x.exe` with `make_exe.py --verify-only --based` and ends with
-`tools/ast_cast_census.py` on `build-x86_64`) and `linux-x86_64` (built, its
-shape checked, and started to its first read of game data).
+`tools/ast_cast_census.py` on `build-x86_64`), `linux-x86_64` (built, its
+shape checked, and started to its first read of game data), `linux-aarch64`,
+`macos` and `android`.
 `.github/workflows/probes.yml` runs the platform probes by hand or
 when they change ([`platform-probes.md`](platform-probes.md)). Read the
 workflow files' header comments for the current shape; this section does not

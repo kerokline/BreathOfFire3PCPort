@@ -6,8 +6,8 @@ core, the page, the advanced fields, and since 2026-11-11 PlayStation memory
 card files and conversion between a card and the PC port's save files (section
 7). Creation and story points (stages 5, 6) are not built. The format tests
 pass on 113 real PC saves and on 46 saves of 45 real card files (section 5).
-**Nobody has loaded an edited save in the game yet, and nobody has loaded a
-save from the PC game on a PlayStation or an emulator** (section 6).
+**The owner has played an edited save and used the converter (2026-11-11). Nobody
+has loaded a save from the PC game on a PlayStation or an emulator** (section 6).
 
 The spec says why each thing is as it is; [`save-block.md`](save-block.md) and
 its range files hold the evidence for each byte. This page says what was built

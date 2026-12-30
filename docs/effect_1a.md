@@ -560,7 +560,8 @@ The catalog's reach columns (`analysis/remaining_catalog.tsv`: attract, shop,
 world map, combat) are empty for all 106 starts in `0x462B00..0x4672F0`, and
 neither first-call trace (`analysis/calltrace/reach_dragon`, `reach_whelp`)
 names any of the 70. **Fuzz only.** No live run was made (the brief). Which
-scene shows which kind is the owner's to say; a recorded walk through one
+scene shows which kind is the owner's to say, but for
+those in [`effect-kinds-in-play.md`](effect-kinds-in-play.md); a recorded walk through one
 would let the coordinator's frame-hash A/B cover it.
 
 ## 10. For the coordinator

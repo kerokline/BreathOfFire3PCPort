@@ -24,9 +24,9 @@ dispatches by the state byte `+2`, and some states by a step byte `+3`. The
 names follow round eight's for set 5 (`PartyAction5_ByMember`,
 `PartyAction5_Members`, `PartyAction5_Member0States`, `field_hidden.cpp`):
 `PartyActionN_*` on the `Field_ActionBySet` path, `PartyIdleActionN_*` on the
-`Field_IdleActions` path. What a member or a state is in play (which character,
-which field skill) is not read here; the names say where the code sits and
-what it tests.
+`Field_IdleActions` path. A member is the column of the party set, so the
+character ([`solo-character-reads.md`](solo-character-reads.md) lists the ids);
+what a state is in play (which field skill) is not read here.
 
 | Kind | Functions | Bytes read |
 |---|--:|--:|

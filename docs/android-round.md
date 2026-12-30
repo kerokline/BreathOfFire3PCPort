@@ -1,7 +1,7 @@
 # The Android build: the round outline
 
-**Status:** IN PROGRESS (2026-12-08, a truth pass at the round's tip `f50ad5cb`: branch `android/round`, PR #335, open
-and not merged; `main` is `8850851a` (`git ls-remote origin`, `gh pr view 335`, 2026-12-08). Waves N0, N1 and N2 are
+**Status:** IN PROGRESS (2026-12-08, a truth pass at the round's tip `f50ad5cb`: branch `android/round`, merged
+as PR #335 the same day, before the owner's play. Waves N0, N1 and N2 are
 done (sections 9 to 11): the game links for Android and runs on the owner's Switch (LineageOS, Android 15, arm64) and in
 the emulator. Wave N3: proof 1 has passed on the Switch on the terms the owner accepted (12), proof 2 has passed (13),
 proofs 3 and 4 are shown in part (15.1). **Proof 5, the owner's play on the Switch, is not done, so the round is not

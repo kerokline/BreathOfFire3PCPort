@@ -63,7 +63,9 @@ compared with `Game_BattleCount` `0x904134` = block **`+0x754`**
 | `+0x103C` | `0x904A1C` | 4 | No access found | none | none | UNKNOWN | - |
 | `+0x1040` | `0x904A20` | 1 | `MountainPasses_Bits` (**ours**, DIV-0191): bit 0 = the party has crossed Mt. Levett (area 70) once; under the switch `MountainPasses` only | `MountainPasses_AfterPlacement` `event_script.cpp:393-394` | `event_script.cpp:393,399` | READ | high |
 | `+0x1041` | `0x904A21` | 1 | `Solo_ChampionMark` (**ours**, DIV-0228, added 2026-11-12): 0 = no solo run, else the champion's character record + 1; under the switch `SoloCharacter` only | `Solo_Stamp`, `Solo_StampNewGame` `src/game/solo/solo.cpp` | `src/game/solo/solo.cpp` | READ | high |
-| `+0x1042` | `0x904A22` | 110 | No access found (to `+0x10AF`; `0x904A90` is outside the block: `Commu_BornCount`, the spawn count, not saved) | none | none | UNKNOWN | - |
+| `+0x1042` | `0x904A22` | 13 | **Ours** (DIV-0255, added since this pass): the ranked mark, frame count and tag | `achievements.cpp` | `achievements.cpp` | READ | high |
+| `+0x104F` | `0x904A2F` | 93 | No access found (to `+0x10AB`; `0x904A90` is outside the block: `Commu_BornCount`, the spawn count, not saved) | none | none | UNKNOWN | - |
+| `+0x10AC` | `0x904A8C` | 4 | `TownWarp_Visited` (**ours**, DIV-0225, added since this pass), written only with `TownWarp` on | [`town-warp.md`](../town-warp.md) 5 | the same | READ | high |
 
 ### 1.1 The 60 records at `+0xCF0` (stride 8; record `i` at `+0xCF0 + 8i`)
 
@@ -175,7 +177,8 @@ Editable with constraints:
   to our build with `SoloCharacter`; any other value is a Fatal there. The
   original ignores it. Preserve the rest of the tail.
 
-Preserve: `+0xCCE..+0xCCF`, `+0x103C..+0x103F`, `+0x1041..+0x10AF`.
+Preserve: `+0xCCE..+0xCCF`, `+0x103C..+0x103F`, `+0x1041..+0x10AF`
+(of which `+0x1041..+0x104E` and `+0x10AC..+0x10AF` are this project's own now).
 
 ## 4. Open questions and possible defects
 

@@ -1,4 +1,4 @@
-# Group S34: Charm, (no label), Timed Blow, Transfer and Monopolize (MAGIC158, 159, 161, 162, 166)
+# Group S34: Charm, Gloom, Timed Blow, Transfer and Monopolize (MAGIC158, 159, 161, 162, 166)
 
 **Status:** STABLE (2026-09-27; merged as PR #27, 2026-09-27). All 47 functions are ours
 (`src/game/magic_s34.cpp`, shadow name `magic_s34`), fuzzed headless through
@@ -14,7 +14,7 @@ Round nine, fifth spell wave, group S34
 | Row | File | Overlay | Ability id | Read one id down | Extent | Functions |
 |--:|---|---|---|---|---|--:|
 | 89 | 0x2A2 | MAGIC158 | 0x9E | Charm | `0x4ED670..0x4EDDC6` | 10 |
-| 120 | 0x2A3 | MAGIC159 | 0x9F | (no label) | `0x4EDDD0..0x4EE2D7` | 9 |
+| 120 | 0x2A3 | MAGIC159 | 0x9F | Gloom | `0x4EDDD0..0x4EE2D7` | 9 |
 | 111 | 0x2A4 | MAGIC161 | 0xA1 | Timed Blow | `0x4EE2E0..0x4EE6BC` | 9 |
 | 116 | 0x2A5 | MAGIC162 | 0xA2 | Transfer | `0x4EE6C0..0x4EF20E` | 12 |
 | 90 | 0x2A6 | MAGIC166 | 0xA6 | Monopolize | `0x4EF210..0x4EF616` | 7 |
@@ -65,7 +65,7 @@ What each spell looks like in play has not been measured.
     the fall into the speed) and frees it when +0xA runs out. Monopolize
     launches at the owner's height and `_Fall` grows +9 to 0x10 before
     counting +0xA down.
-- **MAGIC159** (no label one id down): `Gloom_Start` puts the task at the
+- **MAGIC159** (Gloom): `Gloom_Start` puts the task at the
   source sprite, makes one child (kind 1, 0x58, +9 8), restores CLUT row 26
   with its STP bits, flags the target 0x10 and plays 0x100. The child
   (`GloomChild_*`) waits +9 frames, moves to the owner, then grows (+0xA

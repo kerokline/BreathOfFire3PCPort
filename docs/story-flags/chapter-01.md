@@ -150,11 +150,10 @@ None. No chapter 1 function (`scena_sc1.cpp`, `Scena01_EnterArea`,
 `Cond_Flags + 0xA0`.
 
 One test reads another bank. `Scena01_Scene06` step 0 (`sc1:508`) tests bit 4 of
-`0x90410C` (`at::kStoryFlags`, `scena_sc1_callees.h:29`). That address is
+`0x90410C` (`at::kPassageFinds`, `scena_sc1_callees.h:29`). That address is
 `Cond_Flags + 0x17C`, block `+0x72C`: the second find bank in
-[`../story-flags.md`](../story-flags.md) section 1 (`Field_PassageSteps`). The
-callee header calls it "story flag bits". The name is wrong for what the address
-holds (reading, not checked).
+[`../story-flags.md`](../story-flags.md) section 1 (`Field_PassageSteps`).
+The callee header called it "story flag bits" until 2026-12-30.
 
 Event flags 32 and 119 first appear in the saves during chapter 1 (saves 7 and
 9). Code outside the chapter sets them: event 32 by `Area95_SpawnEffect37`
@@ -185,7 +184,7 @@ Event flags 32 and 119 first appear in the saves during chapter 1 (saves 7 and
   `sc1:1353`), and so which answer is 60 and which is 61. Counter 3 is not
   written for this purpose in the code read. It is probably a field script.
 - **Flag 4's other branch.** Run 5 sets flag 4 only when the leader's +0x89 is 4
-  (`sc1:443`). What +0x89 holds is not read here.
+  (`sc1:443`). +0x89 is the leader's character id, and 4 is Rei.
 - **Flag 16 kept set.** `Scena01_Scene0A` step 2 skips the clear when counter 0
   is 0x14 (`sc1:1086`). No save has 16 set, so the clear is the path seen.
 - **`Scenario_CallA(0)`, `Scenario_CallA(1)`, `Scenario_CallA(2)` and

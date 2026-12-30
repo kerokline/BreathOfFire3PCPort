@@ -168,9 +168,9 @@ decrementing the owner's count. `0x4ACFE0` is the same effect in a second
 overlay (rings of parameter 0x34 through `0x4AD1C0` and `0x65AA28`, drawn by
 `0x4AD350`, the sound before the flags); the linker folded their identical
 phases into one body, so `FxDiscFan_Grow` / `_Fade` and the three ring
-phases are shared - taking them here takes them for the twin too. Which
-spell row 21 is was not identified: the draws are the ones round seven
-matched to Sacrifice's overlay (MAGIC055), but other overlays share them.
+phases are shared - taking them here takes them for the twin too. Row 21
+is Flare (MAGIC091, ability 91). Round seven matched the draws to MAGIC055,
+which is Ebonfire (Sacrifice is MAGIC056); other overlays share them.
 
 **The steal** (row 70) - **Pilfer's copy of the routine**, by
 [`cheats.md`](cheats.md) (the PSX's `MAGIC065.EMI`; Steal's copy is

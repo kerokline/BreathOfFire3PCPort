@@ -51,7 +51,7 @@ all-original trace of `tools/recipes/combat.txt`
 | `0x4532A0` | 0x5B | `0x800A6A9C` | `Battle_ItemSuitsTarget` | 1 | the same for an item |
 | `0x4537A0` | 0x16C | - | `Battle_PickLearner` | 3 | pick a party member (flag 8, state 0xA) |
 | `0x453A10` | 0x73 | `0x800A76E0` | `Battle_CannotLearnRoll` | 9 | that member's test and a Rand coin |
-| `0x453B10` | 0xE1 | `0x800A783C` | `Battle_LearnSkill` | 8 | flag-8 members hand the action's item to `0x590C90` |
+| `0x453B10` | 0xE1 | `0x800A783C` | `Battle_LearnSkill` | 8 | flag-8 members file the action's skill in their ability list (`AbilityList_Add` `0x590C90`) |
 | `0x453C00` | 0x19C | `0x800A79AC` | `Formation_ApplyStatMods` | 1 | the formation's stat changes (PSX name) |
 | `0x453DA0` | 0x103 | `0x800A7BC0` | `Battle_SetDamagePopup` | 8 | an amount's pop-up record |
 | `0x453FA0` | 0x27C | `0x800A7FF0` | `Battle_MemberAutoTarget` | 10 | a party member's automatic target |

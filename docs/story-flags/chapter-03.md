@@ -12,7 +12,7 @@ Other files reach the row at its fixed address (`Cond_Flags + 0x18`): `area_w1d.
 (area 56), `area_w2d.cpp` (area 99) and `effect_5a.cpp` (effect kind 0x18, sub-kind 8).
 Area 99 also toggles a flag of the current row.
 
-Areas below are decimal, hex in brackets as the code writes them. "Entrance" is
+Areas below are decimal, hex in brackets as the code writes them. "Zone" is
 `Area_ZoneId`, as in chapter 0's section.
 
 ## Start
@@ -154,4 +154,4 @@ other chapters, so the uses are listed here for context only:
   not known.
 - **The door effect** (`effect_5a.cpp:777-830`): its area is not named in the code read.
 - **Area 69's entrance 0 with entry zone 1** (`:227`): "entry zone" is
-  `Area_PreviousZone`, the entrance of the area left. That reading is not checked.
+  `Area_PreviousZone`, the zone of the area left. That reading is not checked.

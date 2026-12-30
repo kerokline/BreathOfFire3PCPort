@@ -155,9 +155,9 @@ the byte `0x929F01` (the menu state block, [`menu-screens.md`](menu-screens.md))
 `0xFE`, .. `0xF6` that `Flags_Test(0x904030, f)` finds clear before the
 first set one - `0xAF` when all ten are clear; then the leader's x and z
 (`0x802D74`, `0x802D78`) and `Game_AreaNumber` copied to `0x904148`..`0x904151`.
-What reads `0x905B61` and the copied position is not read here; by the
-shape (a destination chosen by story progress, a return point kept) it is a
-warp, but that is a hypothesis. A stack of 99 loses one per use (D23).
+It is a warp: when the menu closes, `GameMode3_Leave` sends the party to the
+area in `0x905B61` ([`mode-rest.md`](mode-rest.md)), and `0xAF`..`0xB9` are
+areas 175..185, the faerie village. The copied position is the way back. A stack of 99 loses one per use (D23).
 
 ## 4. The helpers
 
@@ -181,7 +181,8 @@ none of its 38 call sites (E8 scan) reads above it, so ours answers a
 `Char_ClearStatus(id, mask, battle)`: if the status word shares a bit with
 the mask's low word, clear them and answer 1, else 0.
 
-**Left Capcom's, with recording stand-ins in the fuzz:**
+**Left Capcom's at the time, with recording stand-ins in the fuzz** (the first two
+and their callees are ours since, [`char-stats.md`](char-stats.md)):
 
 - `Char_RecalcStats` `0x590660` (0x1A0 bytes, the sibling's
   `Char_RecalcStats`): five unowned callees below it (`0x590FC0`,

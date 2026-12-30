@@ -60,8 +60,8 @@ the reading was a guess), the recorded shop route reaches all three steps
 and nothing else reaches them, and step 1 runs the shop overlay's dispatch
 `0x57F500` (group DF's). The look-around reading of mode 6 is the code's:
 while a button of the map word `0x903586` is held the pad turns the camera,
-and on release it swings back (the two words' names corrected 2026-11-08: up and down step `vx`, the pitch; left and right step `vz`, the yaw; the US twin `func_80198F1C`) to pitch `0xFD56`, yaw `0x200`. Which button
-that is was not measured.
+and on release it swings back (the two words' names corrected 2026-11-08: up and down step `vx`, the pitch; left and right step `vz`, the yaw; the US twin `func_80198F1C`) to pitch `0xFD56`, yaw `0x200`. The
+button is View, word 3 of the map ([`controls.md`](controls.md) section 2).
 
 ### 1.1 The modes (6, 7 and the menu's wait)
 

@@ -133,7 +133,7 @@ One run, 2026-09-19 (`analysis/calltrace/all_a/`), 300 s, `BOF3X_ORIGINAL=*`:
   Mean 6,438 calls per frame, peak 29,657. 524 functions, 1,178 edges; 62
   functions are called exactly once.
 - **Game logic does not notice.** By the in-process frame counter, `Rand` is
-  first called on frame 1,313, `Window_Task` on 1,310, `Msg_OpenScript` on
+  first called on frame 1,313, `Area_ZoneAtIn` (then called `Window_Task`) on 1,310, `Msg_OpenScript` on
   1,552 — the same frames as the full-speed traces. Logic is a function of the
   frame count, not of time, under a 2x slowdown too.
 - **The external sampler does notice, and is wrong.** `attract_diff.py` reports

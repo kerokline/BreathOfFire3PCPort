@@ -5,8 +5,8 @@
 functions of `0x43ECC0..0x43F79B` ours (`src/game/boss_si.cpp`, shadow
 `boss_si`), each read to its last instruction with capstone and fuzzed
 through the boss harness ([`boss_harness.md`](boss_harness.md)) without
-edits to it: twenty `Run`s, 0 mismatches; 138 controls planted, 135 refused by a count, 3 equivalent with their near variants refused (section 4). Fuzz only: no
-recorded route reaches a boss fight.
+edits to it: twenty `Run`s, 0 mismatches; 138 controls planted, 135 refused by a count, 3 equivalent with their near variants refused (section 4). Fuzz only when taken;
+the fights were played since ([`boss-sweep.md`](boss-sweep.md)).
 
 **Source layout (2026-11-09):** the 50 functions this group took live in the files of their translation units now: `src/game/boss/boss_sample_4.cpp`, `src/game/boss/boss_arwan.cpp`, `src/game/boss/boss_ammonite.cpp` and 6 more ([`source-layout.md`](source-layout.md)). `src/game/boss_si.cpp` itself is retired. A `src/game/boss_si.cpp` path or line below is as it was written; `python tools/cite_lookup.py src/game/boss_si.cpp:LINE` answers it.
 

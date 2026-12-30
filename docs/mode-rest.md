@@ -438,8 +438,8 @@ by the code, and the reach of callees whose only caller is here says which
 | `Sound_MusicPlaying` | **none recorded** | the read pass armed `0x587C20` over all eleven runs: not entered, so the word `0x7E0678` was never 0x6E at a menu's entry or exit on any route |
 
 The two-way trip of `GameMode3_Leave` and the area asked by number are not
-known to be on any route (which menu choice sets `0x905B60` / `0x905B61` is
-not read here). The coordinator's state hash after the merge compares
+known to be on any route (the Faerie Tiara sets `0x905B61`,
+[`item-use.md`](item-use.md) section 3; what sets `0x905B60` is not read here). The coordinator's state hash after the merge compares
 `.data` frame for frame on every route above.
 
 ## 9. For `analysis/calltrace/entries_logic.txt`

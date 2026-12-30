@@ -1,9 +1,9 @@
 # The install made on the device (Android): the round outline
 
-**Status:** DRAFT (2026-12-14; staged at the owner's word, "lets go ahead and
-stage the round"). **Wave I0 ran on 2026-12-14 (the desktop and the three
+**Status:** IN PROGRESS (waves I0 to I2 run and merged as PR #375, 2026-12-15; sections 9 and 10; wave I3 is left.
+Staged 2026-12-14 at the owner's word, "lets go ahead and stage the round"). **Wave I0 ran on 2026-12-14 (the desktop and the three
 emulator devices): section 8 holds what it found, and it corrects sections 1
-to 7 where a line in italics says "I0".** Nothing is built in the tree. Sections
+to 7 where a line in italics says "I0".** Sections
 1 to 7 were written before any run on Android. A CHD is in the round's scope since 2026-12-14 (the owner's word,
 "update the round doc to include CHD in scope"; call 5). IDEAS I81. Section 1.2 is measured on the Windows desktop on
 2026-12-14 at `main` `017817a6`; every line that names the source was read at

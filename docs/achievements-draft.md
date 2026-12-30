@@ -1,7 +1,7 @@
 # The port's own achievement list: first draft
 
-**Status:** DRAFT (2026-12-02; for the owner to cut, add to and rename. Nothing
-built. Trigger sources cited from `main` `c06ca0a5`.)
+**Status:** DRAFT (2026-12-02; for the owner to cut, add to and rename. Built
+since: `tools/achievements/list.json` is the list, [`achievements-round.md`](achievements-round.md). Trigger sources cited from `main` `c06ca0a5`.)
 
 The first list for Recomp Achievements (IDEAS I76;
 [`retroachievements-feasibility.md`](retroachievements-feasibility.md) 5 and

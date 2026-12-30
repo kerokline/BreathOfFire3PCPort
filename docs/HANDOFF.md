@@ -1,14 +1,8 @@
 # Handoff — next session
 
-**Status:** IN PROGRESS (2026-12-14: a truth pass written at the branch `recomplauncher/round` `64ad7221`; **since then that branch merged
-as PR #368 and `macos/m0-work` as PR #369, so `main` is `017817a6`** (`git ls-remote origin main`, the same day): the
-RecompLauncher round's waves L0 to L2 and the macOS round's wave M0 are in `main`, not released; the lines below
-that name the two branches were corrected after the merges; no pull request is open (`gh pr list`, 2026-12-14); the last published release
-is `v0.4.0-beta.4`, 2026-12-13 (`gh release list`). Rewritten on 2026-12-06; on 2026-12-14 this header, the
-paragraph, item 0 (new), item 5, item 7's achievements entry, "How to run things"' build line, "In flight" and
-"Waiting on someone else" were brought to `64ad7221`; items 1 to 4, 6 and 8 onward are as on 2026-12-08 but for
-lines found false. On 2026-12-17 item 5, item 6's S5 lines and the branch list under "In flight" were brought to
-wave M1 of the macOS round, on the branch `macos/m1-docs`.)
+**Status:** IN PROGRESS (2026-12-30: a truth pass at `main` `a4508d35`, PR #434. This header, the paragraph, the release
+items, items 0 and 5 and "In flight" were brought up to date; the other items are as on 2026-12-14 but for lines found
+false.)
 [`STATUS.md`](STATUS.md) says where the project stands. This file is what to
 pick up, how, and the traps already paid for. It **points at evidence rather
 than restating it**.
@@ -22,61 +16,27 @@ the investigation docs; anything durable moves to `STATUS.md`.
 ## Where things stand in one paragraph
 
 **10,088 functions are ours in the exe host, 10,087 in a hosted run** (the game's own code is all ours since PR #43;
-last recorded at `a7c7a9e5`, [`STATUS.md`](STATUS.md) "Where we are"; not measured since). **`main` is `017817a6`**
-(PR #369, merged 2026-12-14); no pull request is open. **The RecompLauncher round's waves L0 to L2 are in `main`**
-(PR #368, merged 2026-12-14, the branch `recomplauncher/round` at `64ad7221` with its gate and docs on top), and
-so is the macOS round's wave M0 (PR #369); neither is released (items 0 and 5). **Since the last pass (`main` `7c8a2348`, PR #355, 2026-12-11) `main` took**
-achievements' stage D, the notices on the window with their badges, their sound and their corner setting (PRs #359,
-#361, and #362 and #363 by way of #364; DIV-0256, DIV-0257; item 7); the Config screen's QoL and Cheat pages and
-seven settings rows on RecompLauncher's page (PR #360; DIV-0258); a fix of the music tick trace and SDL built
-without warnings (PR #357); and docs: stage D's plan (PR #356), the session notes moved out of one machine's memory
-into [`session-practice.md`](session-practice.md) and fourteen docs (PR #358), ROM Editor 2.2a and the data-map
-proposal (PR #365, IDEAS I80), the macOS round staged (PR #366) and the RecompLauncher round staged (PR #367)
-(`gh pr view`, 2026-12-14). [`STATUS.md`](STATUS.md) has a line for each. **Releases**, all pre-releases:
-`v0.1.0-beta.1` (2026-11-09), `v0.1.0-beta.2` (2026-11-24), `v0.1.1-beta.2` (2026-11-28), `v0.3.0-beta.3` (tagged at
-`402ee11e`; release run 48455381930 proved R3, item 1), `v0.3.1-beta.3` (PR #354, a fix release), both 2026-12-10,
-and **`v0.4.0-beta.4`** (2026-12-13, tagged at `f9cb20c3`, the PR #364 merge; release run 49075898884 passed every
-job). `v0.5.0-beta.5` was published on 2026-12-16 (`gh release list`); `v0.5.1-beta.5`, a fix release
-with Auto Text (DIV-0265, issue 378), the same day; `v0.6.0-beta.6`, with the first macOS app, on 2026-12-21; `v0.6.1-beta.6` on 2026-12-22; `v0.6.2-beta.6` on 2026-12-23; `v0.6.3-beta.6` on 2026-12-24; **`v0.6.4-beta.6` is next (below).**
-`v0.1.2-beta.2` was never tagged; its fixes went out in beta.3. **What is scheduled** (the owner's call 14 of
-the RecompLauncher round, 2026-12-13): that round was for a 0.4.1 release; it goes out in **`v0.5.0-beta.5`** instead (the owner, 2026-12-15; notes and version in PR #384, the tag after its merge); **the native macOS build
-was to wait for 1.0 and goes in `v0.6.0-beta.6`** (the owner, 2026-12-20; item 5). Achievements' stage D is merged and released (item 7). **The order of 2026-12-04 is
-spent:** stage D, the x87 rewrite and the ARM64 Linux round are done (items 1, 3, 4), and beta.3 shipped Android
-without macOS, as the owner decided on 2026-12-07. The open issues are #109 (a randomizer) and #292 (Android); #313
-(achievements) closed on 2026-12-13 (`gh issue list`, 2026-12-14). Owed throughout: the owner's play, eye and ear
+last recorded at `a7c7a9e5`, [`STATUS.md`](STATUS.md) "Where we are"; not measured since). **`main` is `a4508d35`**
+(PR #434, merged 2026-12-29). The last release is **`v0.6.4-beta.6`** (2026-12-25); PRs #415, #416 and #432 to #434 are
+in no release yet. The rounds are done but for their proofs: RecompLauncher (item 0), Android and macOS (item 5).
+**What is next** (the owner, 2026-12-20): the backlog, then 1.0. The open issues are #109 (a randomizer) and #398 (a
+crash, exit code 1 after 139 s) (`gh issue list`, 2026-12-30). Owed throughout: the owner's play, eye and ear
 ([`owner-review.md`](owner-review.md)); 1.0 needs that backlog worked through.
 
 ## Pick up here
 
-- **`v0.6.4-beta.6`, a fix release for Android** (the owner, 2026-12-25): integer scaling is off by default in the app, so the picture
-  fills the screen (issue 412; DIV-0042 as amended). Notes and version are in PR #414; the tag goes on its merge
-  ([`releases/README.md`](releases/README.md)). Before the draft is published, look that the APK and the macOS zip are on it.
-  Owed: the answer of the player in issue 412. **Open:** 1 start of 14 in the emulator drew the picture squashed, for an
-  upright surface stretched over the sideways screen; its cause is not known (DIV-0042's amendment of 2026-12-25). SDL
-  3.4.16 ignores `VK_SUBOPTIMAL_KHR` on Android (`SDL_gpu_vulkan.c`), the first thing to look at.
-
-- **`v0.6.3-beta.6`, a small release** (published 2026-12-24; the owner, 2026-12-24): the picture's shape changes during play ([`live-picture-shape.md`](live-picture-shape.md)), and every connected controller is read as one
-  (DIV-0050 as amended), for a player whose Steam Controller did nothing in the game on a docked Steam Deck. Notes and
-  version are in PR #410; the tag goes on its merge ([`releases/README.md`](releases/README.md)). Before the draft is
-  published, look that the APK and the macOS zip are on it. Owed: that player's answer (woodyc87, Reddit).
-
-- **`v0.6.2-beta.6`, a fix release for Android** (published 2026-12-23; the owner, 2026-12-23, so that players on RecompLauncher get it as a
-  regular update): issue 407, a Mali-G57 refused for a feature the game does not use ([`android-round.md`](android-round.md)
-  16). Notes and version are in PR #408; the tag goes on its merge ([`releases/README.md`](releases/README.md)). Before
-  the draft is published, look that the APK and the macOS zip are on it. Owed: the reporter's answer on issue 407.
-
-- **`v0.6.1-beta.6`, a small release with issue 404's cheats** (published 2026-12-22; the owner, 2026-12-22): notes and version are on the
-  branch `release/v0.6.1-beta.6`; the tag goes on its merge ([`releases/README.md`](releases/README.md)). Before the
-  draft is published, look that the macOS zip and the APK are on it.
-
-- **`v0.6.0-beta.6`, the first beta with the macOS app** (published 2026-12-21; the owner, 2026-12-20; it replaces item 5's "for 1.0" for
-  the Mac): notes, version and wave M3's package are on the branch `release/v0.6.0-beta.6`
-  ([`macos-round.md`](macos-round.md) "Wave M3 as run"); the tag goes on its merge
-  ([`releases/README.md`](releases/README.md)). Before the draft is published, on the owner's Mac: download the zip
-  with a browser, open the app by its README's steps, set up from a disc and play; then the same through
-  RecompLauncher. Its page of the game named Windows, Linux and Android alone on 2026-12-20; it takes up a new
-  system's build by itself once a release has one, as it did for Linux and Android (the owner, the same day).
-  **RecompLauncher on a Mac is confirmed (the owner, 2026-12-22):** the install, and a cloud save downloaded and loaded.
+- **The naming scan** ([`naming-scan-2026-12.md`](naming-scan-2026-12.md), branch `refactor/naming-scan-high`): its H, P
+  and D rows are done. The M rows (less certain) wait for the owner's review.
+- **What the beta.6 releases still owe** (`v0.6.0` to `v0.6.4`, published 2026-12-21 to 2026-12-25):
+  - **The macOS zip of `v0.6.2`, `v0.6.3` and `v0.6.4`.** GitHub cancelled the Mac job of each release run; `v0.6.4`'s was
+    run again on 2026-12-30 and cancelled after 15 minutes without a runner. The owner wants `v0.6.4` alone brought up
+    to date. A tag's Mac job and `main`'s ask for a runner at the same moment, which may be the cause (not proved).
+  - **Players' answers:** issue 412 (the picture fills the screen on an Odin 2 Portal), issue 407 (a Mali-G57), and
+    woodyc87 on Reddit (a Steam Controller on a docked Steam Deck).
+  - **Open:** 1 start of 14 in the Android emulator drew the picture squashed, for an upright surface stretched over the
+    sideways screen; its cause is not known (DIV-0042's amendment of 2026-12-25). SDL 3.4.16 ignores
+    `VK_SUBOPTIMAL_KHR` on Android (`SDL_gpu_vulkan.c`), the first thing to look at.
+  - **RecompLauncher on a Mac is confirmed** (the owner, 2026-12-22): the install, and a cloud save downloaded and loaded.
 
 - **The PlayStation's sound levels are built (DIV-0264, D450; 2026-12-15, branch `sound/psx-levels`, on top of
   PR 382's):** effects 8.5 dB down, songs at sequence volume 97, MP3s and voice lines to match, switch
@@ -108,7 +68,7 @@ without macOS, as the owner decided on 2026-12-07. The open issues are #109 (a r
   by the pump's timing whatever the build, so the dump proves nothing about the music's samples.
 
 0. **The RecompLauncher round: waves L0 to L2 are in `main` (PR #368, merged 2026-12-14; the branch
-   `recomplauncher/round`); not released. It goes out in `v0.5.0-beta.5` (notes in PR #384), which took the place of the planned 0.4.1.** The outline and
+   `recomplauncher/round`) and released in `v0.5.0-beta.5`; its proofs on the owner's machines are left.** The outline and
    each lane's record are [`recomplauncher-round.md`](recomplauncher-round.md) ("L0-n as run" to "L2-m and L2-a as
    run"); the file is [`recomplauncher.md`](recomplauncher.md); the door is
    [`android-save-door.md`](android-save-door.md); the ledger entries are DIV-0259 to DIV-0263. **A gate ran on the merged tip** (the round doc, "The gate on the
@@ -126,8 +86,7 @@ without macOS, as the owner decided on 2026-12-07. The open issues are #109 (a r
    emulators at API 35, 29 and 26 with a test caller of ours, **not yet met by the real RecompLauncher**. The home's
    move to `{data}` (L2-h) is dropped from this round to the macOS round (L0-w, W.3 item 7).
    **Next:** wave L3 (the round doc, section 3): the proofs on the
-   owner's machines (L3-p), the `v0.5.0-beta.5` release and its notes (L3-r: the notes say the rename to players,
-   [`releases/README.md`](releases/README.md) step 1), the docs (L3-d), the owner's page (L3-o). The owner's rows
+   owner's machines (L3-p), the docs (L3-d), the owner's page (L3-o). The owner's rows
    are in [`owner-review.md`](owner-review.md), "2026-12-14".
    **The owner's open calls** (each points at its section):
    - **Shared saves between the phone and a PC** (call 7, `android_saves_shared`): the door is built for layout A,
@@ -209,8 +168,8 @@ without macOS, as the owner decided on 2026-12-07. The open issues are #109 (a r
    ends in the crash reporter is DIV-0252. **Trap: a headless run on the Pi stops at the swap chain; name llvmpipe
    with `VK_DRIVER_FILES`** (round doc 3). **Left open** (round doc 3's last passage and section 7): the Myria
    fight's recipe under the guard; MP3 music on the Pi; the short launcher reasons on the Pi; a watch on `mprotect`
-   with `PROT_EXEC` in a based run; the cause of the Pi's single differing pixels; no aarch64 release artefact is
-   made (the owner's call, wave A3). The worktrees under `D:\bof3x-runs\arm64\` are on a merged branch now.
+   with `PROT_EXEC` in a based run; the cause of the Pi's single differing pixels. (Every
+   release from `v0.3.0-beta.3` on carries an aarch64 tarball). The worktrees under `D:\bof3x-runs\arm64\` are on a merged branch now.
 
 5. **The Android round (IDEAS I75 steps 4 and 5): merged as PR #335 (2026-12-08) before the owner's play, at the
    owner's word ("Lets merge the PR pre live testing", [`android-round.md`](android-round.md) 15); the round stays IN
@@ -235,7 +194,7 @@ without macOS, as the owner decided on 2026-12-07. The open issues are #109 (a r
    play of 2026-12-09 covers it; **(b)** without the owner: the ten routes under `BOF3X_D3D11=OFF` on Linux against
    the Linux references (N0-d); a CI step for `BOF3X_D3D11=OFF` and one for the Android list's `--check`; an Android
    host for `tools/input_run.py`; the routes and takes again on an APK of the tip; **(e)** the install made on the device: staged 2026-12-14 as
-   [`android-install-round.md`](android-install-round.md) (IDEAS I81); **waves I1 and I2 ran on 2026-12-15 on the unpushed branch `android-install/round`** (its sections 9 and 10: the app makes the install from one picked PlayStation disc file, on the Switch in 13 min from a `.bin` and 25 from a `.chd`, every data file as the desktop's, and the ten routes hold on it; open: the bar's weights, a `Sound_Tick` hitch on the Switch, the swap window, calls 6 and 10); **its wave I0 ran on 2026-12-14** (its section 8: python.org's CPython 3.14 in a probe app made the US install in the emulator, every data file as the desktop's; one process gives the same install on the desktop; the picked file must be copied into the home), units I0-a (the Pi) and I0-r (the Switch, the owner's) not run, calls 1, 9 and 10 with the owner, wave I1 next; **(c)** the player's page, not
+   [`android-install-round.md`](android-install-round.md) (IDEAS I81); **waves I1 and I2 ran on 2026-12-15 and merged as PR #375 the same day; wave I3 is left** (its sections 9 and 10: the app makes the install from one picked PlayStation disc file, on the Switch in 13 min from a `.bin` and 25 from a `.chd`, every data file as the desktop's, and the ten routes hold on it; open: the bar's weights, a `Sound_Tick` hitch on the Switch, the swap window, calls 6 and 10); **its wave I0 ran on 2026-12-14** (its section 8: python.org's CPython 3.14 in a probe app made the US install in the emulator, every data file as the desktop's; one process gives the same install on the desktop; the picked file must be copied into the home), units I0-a (the Pi) and I0-r (the Switch, the owner's) not run, calls 1, 9 and 10 with the owner, wave I1 next; **(c)** the player's page, not
    written (3, wave N3); **(d)** Android cloud saves (IDEAS I78): our own save door is built and in `main`
    (PR #368; DIV-0259, item 0), from a description of RecompLauncher's client
    ([`android-save-door.md`](android-save-door.md)), **never from their GPL-3.0 `RecompSaveDoor.java`** (I78 "Not
@@ -245,8 +204,8 @@ without macOS, as the owner decided on 2026-12-07. The open issues are #109 (a r
    **Calls that stand:** handhelds with physical controls first, no touch layer; phone apps after 1.0 (PR #320, call
    5); the engine as a `.so` in SDL's Android project, a sideloaded APK; API 26 the least version, Android 10 the
    supported floor ([`android-round.md`](android-round.md) section 6).
-   **Then native macOS ARM64 (IDEAS I73), for 1.0** (the owner, 2026-12-13: the RecompLauncher round's 0.4.1 goes
-   first, "and then macOS waits for 1.0"; [`recomplauncher-round.md`](recomplauncher-round.md) 6, call 14). ARM64
+   **Native macOS ARM64 (IDEAS I73) is out since `v0.6.0-beta.6`** (the owner, 2026-12-20, in place of waiting for 1.0);
+   proofs 1, 3, 4 and 7 are owed. ARM64
    macOS refuses a `__PAGEZERO` below 4 GB, so it needs the based image ([`platform-probes.md`](platform-probes.md)),
    which every 64-bit build now is (item 1); the window probe passes there (stage A). The outline is
    [`macos-round.md`](macos-round.md) (PR #366, staged 2026-12-13): ARM64 only, Metal by SDL's GPU API, macOS 15 the
@@ -267,8 +226,7 @@ without macOS, as the owner decided on 2026-12-07. The open issues are #109 (a r
    `macos/m2-tail`): the route shots of the Mac, the laptop and the Pi compared; the narrowing result rows; the WSLg
    frame-1 stop (a focus that never came; DIV-0033 amended for Linux); `launcher_host`'s Mac arms. Left for a
    session on the Mac: `config_tests` at the branch's tip; F8 both ways with `BOF3X_TASKGUARD=1`;
-   the choice of MSL form; `WindowedRect` on the 2x display. **Next: wave M3** (the proofs, `bof3x.app`, the CI job,
-   the player's page). **macOS betas ship ad-hoc signed, not notarised** (stage D doc 7, call
+   the choice of MSL form; `WindowedRect` on the 2x display. **Wave M3 ran since** (PR #400: `bof3x.app`, the CI job, the player's page). **macOS betas ship ad-hoc signed, not notarised** (stage D doc 7, call
    6); whether the window needs a hardened-runtime entitlement is not checked. The owner has a Mac to test on
    ([`sdl-gpu-s4-s5-round.md`](sdl-gpu-s4-s5-round.md) section 6, call 8). The release routine is
    [`releases/README.md`](releases/README.md). **What 1.0 holds** (stage D doc 7, call 6): the
@@ -290,7 +248,7 @@ without macOS, as the owner decided on 2026-12-07. The open issues are #109 (a r
    corrected 2026-12-17); 5D and 5E, the MSL row (`src/render/shaders_msl.h`) and the GPU
    probe (`tools/platform_probe/gpu_probe.cpp`), are the macOS round's M0-g (PR #369). Of S5b, the first picture on
    each system, the Pi's is in the ARM64 round (item 4) and Android's in the Android round (item 5); the Mac's is the
-   macOS round's wave M2, not launched (wave M1 put the MSL row in the game; nothing drawn). The S4 and S5 round doc's own status line still says "staged and not
+   macOS round's wave M2 (item 5). The S4 and S5 round doc's own status line still says "staged and not
    launched"; which of S5's twelve calls the later rounds answered is not checked. Found 2026-12-01 and not re-measured since:
    `quicksave_census.py check` had 783 objects with no rule (not in CI; its rules are behind the tree).
 
@@ -652,29 +610,15 @@ _Verified 2026-09-24; the disc-only, A/B/C, state-hash, WAV and save lines 2026-
 
 ## In flight / uncommitted
 
-- **Open pull requests (2026-12-14, `gh pr list`):** none.
-- **Branches with patches not in `main`** (`git cherry origin/main <branch>` over every local branch and every branch
-  on `origin`, 2026-12-14; the DCO rewrite makes an ancestry check useless, Traps): `recomplauncher/round` with its lanes (`rl/*`) and `macos/m0-work` were in this list when it was written; both
-  merged the same day as PRs #368 and #369 (the list was not run again after the merges); on `origin`, `arm64/pi-taskstack` (one commit, the Pi's own task-switch
-  probe; not merged: the round kept A1-t's rewrite of the same file); local only: `gameplay/angel-tower-skip` (one
-  commit, 2026-10-27, the Angel Tower skip measured and unexplained, IDEAS I32 P1; held, not for merge),
-  `macos/m1` (on `origin`; wave M1 of the macOS round, 2026-12-17) with its unit branches `macos/m1-o`, `-c`, `-a`,
-  `-h`, `-r`, `-l` (local, all merged into `macos/m1`), `macos/m1-gates` (the gate's, local) and `macos/m1-docs` (the wave's docs,
-  local);
-  `docs/linux-laptop-catalog` (one commit, 2026-11-26, what only the Linux laptop can run; unpushed on purpose,
-  offered when Linux checks come up), `render/vulkan-toggle-v0` (one commit, 2026-11-18, the V0 probe of DXVK
-  against Microsoft's Direct3D 11 on Windows). Every other branch has nothing outside `main`, the branches of PRs
-  #356 to #367 included. `docs/idea-android` and `docs/idea-android-switch` were deleted from `origin` on 2026-12-06
-  at the owner's word; IDEAS I75's device note keeps what they said. Branches that live only on the Linux laptop or
-  the Pi are not verified from the desktop.
-- **Worktrees:** `git worktree list` holds 20 on 2026-12-14, the main checkout included (120 on 2026-12-11; the
-  merged rounds' worktrees are gone, and when is not recorded here). Beside the main checkout: the RecompLauncher
-  round's lanes, its gate and this pass under `.claude\worktrees\rl-*`, with `D:\bof3x-runs\rl0\gate\base` and
-  `D:\bof3x-runs\rl0\l2p\base` (detached at `726dc3fa` and `1266f191`); `.claude\worktrees\ach-round`,
-  `memory-sort`, `notice-setting` and `rl-settings` on branches merged since; `D:\bof3x-runs\macos\m0` on
-  `macos/m0-work`; `D:\bof3x-runs\lxcat` on `docs/linux-laptop-catalog`. The scratch roots under `D:\bof3x-runs\`
-  and `C:\Users\kerok\bof3x-runs\` are game-derived and the owner's to delete; `D:\bof3x-runs\discs` (the seven
-  discs extracted), `i130`, `orig6` and `frost` are kept.
+- **Pull requests and branches (2026-12-30).** None was open before the naming scan's. Branches kept on purpose, not for
+  merge: `gameplay/angel-tower-skip` (local; the Angel Tower skip measured and unexplained, IDEAS I32 P1),
+  `docs/linux-laptop-catalog` (local; what only the Linux laptop can run, offered when Linux checks come up),
+  `render/vulkan-toggle-v0` (local; DXVK against Microsoft's Direct3D 11) and `arm64/pi-taskstack` (on `origin`; the Pi's
+  own task-switch probe). `git cherry origin/main <branch>` tells whether another holds something: the DCO rewrite makes
+  an ancestry check useless (Traps).
+- **Worktrees** (`git worktree list`, 2026-12-30): eight with the main checkout. Under `.claude\worktrees\`: `doc-notes` (the
+  naming scan), and `frost-cleanup`, `frost-fixes`, `frost-perf`, `levett` and `live-shape`, all on merged branches; and
+  `D:\bof3x-runs\lxcat` on `docs/linux-laptop-catalog`.
 - **The run folders were cleaned up on 2026-12-28.** `C:\b3g` and `C:\b3p` are gone, with no file kept. What was worth keeping of `C:\Users\kerok\bof3x-runs`
   and `D:\bof3x-runs` (6,089 files: scripts and notes not in git, saves, memory cards, the sound references, crash and
   device evidence, comparison sheets) is on the desktop only, in the main checkout's `archive\run-folders-2026-12-28\`,

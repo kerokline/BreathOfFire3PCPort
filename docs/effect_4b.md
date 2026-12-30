@@ -551,7 +551,8 @@ their dispatchers only.
 combat) are empty for every row of the band, and no first-call trace under
 `analysis/calltrace` names any of the 66 addresses (a grep of every file but
 the entries lists). **Fuzz only.** No live run was made (the brief). Which
-scene shows which kind is the owner's to say; recorded walks through areas
+scene shows which kind is the owner's to say, but for
+those in [`effect-kinds-in-play.md`](effect-kinds-in-play.md); recorded walks through areas
 173 / 174 (kind 0x9D), chapter 11's press count (0x8B, 0x8C) or chapter 15's
 scenes (0x88, 0x89, 0x9F, 0xA4) would let the coordinator's frame-hash A/B
 cover them.

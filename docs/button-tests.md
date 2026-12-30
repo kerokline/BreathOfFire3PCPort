@@ -222,8 +222,9 @@ frames, or the confirm button, takes that command into `0x904AA2`.
 | 5 | **R1 `0x08`** | 6 | `0x44A000`, the escape: a jump through `0x64E4FC` to `Escape_Roll`, `Escape_FailDispatch`, `Escape_WinDispatch` (round twelve BE4, [`battle_e4.md`](battle_e4.md)) |
 
 So **R1 is the escape**, the Run the owner names, and **L1 is the auto
-battle**. The two dispatcher names in rows 1 and 2 are the catalog's; their
-in-game command names were not checked here.
+battle**. The labels, measured since (`Battle_CommandLabels`), name the
+commands: up Ability, down Item, left Examine, right Defend, L1 Charge (the
+auto battle), R1 Escape.
 
 Ours asks `held & Sigma(0xF00C)` and `Sigma(mask)` for each entry. The table
 is read as it is and never written, so its bytes stay Capcom's. That is the

@@ -123,10 +123,9 @@ timers, `+0x148` the actor index, `+0x89` the member. The actor record is
   `0x534DB0(1)` (a flash of the leader's CLUT and sound `0x108`), then
   `0x537480(1, member)` - one HP, bounded below - for each such member (or for
   `+0x89`), and if any answered non-zero in `ax`, an `Effect_FindFree` object
-  with kind `0x41` at the leader's `+0x2E` / `+0x30`. *A guess, not
-  checked in game: bit 0x80 is poison, taking a point of HP every ten
-  frames.* `Field_MemberTimers` (ours) sets the same 10 from the same bit.
-- **`Field_ConfusionTick`**: bit 0x20 and `+0x125`, which `Field_MemberTimers`
+  with kind `0x41` at the leader's `+0x2E` / `+0x30`. Bit 0x80 is poison,
+  taking a point of HP every ten frames. `Field_MemberTimers` (ours) sets the same 10 from the same bit.
+- **`Field_ConfusionTick`**: bit 0x20 (confusion) and `+0x125`, which `Field_MemberTimers`
   sets to 0x28; at 0 the bit is cleared. `0x534C20` (the floor damage, by
   kind from a stack table) ORs a flags byte into the leader's state and sets
   `+0x124` = 10 for its bit 0x80, `+0x125` = 0x28 for 0x20 - read, not taken.

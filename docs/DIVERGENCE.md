@@ -2771,8 +2771,8 @@ designed in rather than bolted on.
   screenshots showed them hanging in the bands; recaptured clean.
   **The sky gradient, 2026-09-23 night** (the owner's screenshot of the hill
   area before the world map: the gradient over the middle 320 columns,
-  the bands black): the area's backdrop is `AreaMap_EntryKind1` `0x571BE0`
-  - now `AreaMap_DrawBackdrop`, ours in `src/game/area_backdrop.cpp`
+  the bands black): the area's backdrop is `AreaMap_DrawBackdrop` `0x571BE0`
+  - then `AreaMap_EntryKind1`, now ours in `src/game/area_backdrop.cpp`
   ([`area-backdrop.md`](area-backdrop.md)) - one POLY_G4 whose left x was a
   zeroed register, so no byte patch. Under `Widescreen_Live()` its corners
   are `(-53, 0)`, `(373, 0)`, `(-53, 240)`, `(373, 240)` in the game's
@@ -7809,7 +7809,7 @@ designed in rather than bolted on.
 - **Subsystem:** the field's music (`GameMode5_Leave` `0x496150`,
   `src/game/mode_rest.cpp`; `GameMode_Start` `0x495840`,
   `src/game/mode_flow.cpp`; the area's track byte `0x904CD0`, written by
-  `Area_TrackFor` `0x5953B0` from the area's zone on every
+  `Area_PickMusic` `0x5953B0` from the area's zone on every
   `Field_ChangeArea`)
 - **Tier:** Sensible - the PlayStation's behaviour where the port left
   silence.
@@ -16559,7 +16559,7 @@ designed in rather than bolted on.
   edit, the battle count); the window driven in a scratch copy of an install
   (an out-of-range value refused; zenny and a weapon set and saved: the file
   differs in those bytes and the checksum, and the backup is the file from
-  before). **Not done:** no edited save has been loaded in the game.
+  before). The owner has played an edited save since (2026-11-11).
   Amended 2026-11-10: names for masters, genes, formations, fish, chapters
   and areas from `data/save-names.tsv` beside the launcher; one Position
   field with the area's entrances, read from the install's `BOF3.exe`
@@ -17156,9 +17156,9 @@ designed in rather than bolted on.
   taken; measured on the US boot EXE). The hack therefore calls
   `ScriptFlags_Set40` twice on that path; it ORs the same two bits, so ours
   calls it once and leaves the same state. **Unconfirmed:** the readme names
-  this feature for two masters, D'Lonzo (the weapons) and Merryleep (the
+  this feature for two masters, D'Lonzo (the weapons) and Meryleep (the
   faerie village); that area 68's handler is D'Lonzo's test and area 91's
-  Merryleep's is the reader's inference from the weapon count and the
+  Meryleep's is the reader's inference from the weapon count and the
   tiara, for the owner to confirm.
 - **Rationale:** the owner's romhack integration (issue 216,
   [`romhack-mods.md`](romhack-mods.md)): each code change of the hack is a

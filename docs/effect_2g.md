@@ -465,7 +465,8 @@ our states: **kind 0x42's `0x65449C[0]`** (E2C's dispatcher `0x475CA0`) is
 combat) are empty for all 57 rows of the band it lists, and neither first-call
 trace (`analysis/calltrace/reach_dragon`, `reach_whelp`: a grep of every
 file for the 58 addresses) names any. **Fuzz only.** No live run was made (the
-brief). Which scene shows which kind is the owner's to say; a recorded walk
+brief). Which scene shows which kind is the owner's to say, but for
+those in [`effect-kinds-in-play.md`](effect-kinds-in-play.md); a recorded walk
 through area 8, 75 or 135 (or chapter 3's first scene, area 145) would let the
 coordinator's frame-hash A/B cover these kinds.
 

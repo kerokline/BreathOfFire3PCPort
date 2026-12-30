@@ -15,7 +15,7 @@ are run 15's (`scena_sc9a.cpp:1400`), `StepHook9` is `Scena09_StepHook`'s body
 (`scena_sc9b.cpp:1027`), `CellLeader` and `CellRun8` are cells 1, 2 and 6..10
 (`scena_sc9b.cpp:1050-1101`).
 
-"Entrance" below is `Area_ZoneId`, as in chapter 0's table. "Leader kind" is
+"Zone" below is `Area_ZoneId`, as in chapter 0's table. "Leader kind" is
 `Party_Members[0].char_id`. Event battle names are those of
 [`../boss-fights.md`](../boss-fights.md).
 

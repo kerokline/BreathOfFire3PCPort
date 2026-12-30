@@ -45,7 +45,7 @@ them.
 | `0x4469F0` | `Battle_WrapIndex` | `0x1A` | none paired | 4 | wrap-around index: below `low` gives `high`, above `high` gives `low`; signed dwords |
 | `0x446A10` | `Battle_PulseStep` | `0x34` | `0x801DD7C8` | 619 | the menu cursor's pulse: byte `0x904AC8` +/- 2 between 0 and `0x1F`, direction `0x904AC4` |
 | `0x446A50` | `Battle_PlayActorCue` | `0x2C` | `0x801DD820` `Battle_PlayActorCue` | 11 | `Sound_PlayEffect(0x64E3BC[kind + cue * 3])`, kind the word `+0x2C` of `*Field_State` |
-| `0x446BB0` | `Battle_PoisonTint` | `0x1E` | `0x801DDA7C` | 4 | status bit 7: `Sprite_SetTint(Sprite_Current, -6, -10, 0, 0)`; else a bare `ret` |
+| `0x446BB0` | `Battle_PoisonTint` | `0x1E` | `0x801DDA7C` | 4 | status bit 7 (poison): `Sprite_SetTint(Sprite_Current, -6, -10, 0, 0)`; else a bare `ret` |
 | `0x446BD0` | `Battle_InitActorContext` | `0x54` | `0x801DDAB8` | 4 | a context (`0x93A000 + slot * 0x84`) for `Sprite_Current` |
 | `0x446C30` | `Battle_InitActorContexts` | `0x73` | `0x801DDB44` | 1 | every actor's context, in actor order |
 | `0x446E40` | `Battle_LoadSoundByKey` | `0x59` | none paired | 3 | a SND file through a per-set key list (`0x6565BC`) |
@@ -570,8 +570,8 @@ No DIV entry; no behaviour change.
   - `0x44B2C0` (BE) is the sibling's `EnemyAI_RowDone`, bit `row` of the
     enemy's `+0xF1`. (Its `+0xE1` is on the PSX: the enemy's `+0x10`
     prepend.) `0x44B2E0` is `EnemyAI_SetRowDone`, `0x44B320`
-    `EnemyAI_CondPartyFlag` and `0x44B3A0` `EnemyAI_ApplyAction` (all three
-    taken by round twelve's BE5, the second as `EnemyAI_CondElement`:
+    `EnemyAI_CondElement` and `0x44B3A0` `EnemyAI_ApplyAction` (all three
+    taken by round twelve's BE5:
     [`battle_e5.md`](battle_e5.md)).
 - **`analysis/pairs_propagated.json`** puts five overlay functions in `boot`
   as well (section 1).

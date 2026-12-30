@@ -167,6 +167,8 @@ see section 8.
 
 ## 5. Controls
 
+In the table `Rock_*` is short for `HeadCrackerRock_*`.
+
 Planted one at a time in `magic_engine.cpp` by a script that plants
 (anchored on a string that must occur exactly once), rebuilds, runs the
 self-test, restores and rebuilds; the baseline passed after the last
@@ -370,8 +372,8 @@ Three waits, none bounded:
 
    So **by reading, the reaction wait ends** for a state-0 enemy and for a
    member. It does not for: an enemy in another state (`+0x100` not 0: the
-   boss and event tables `EnemyOp_StepsB..F` and the hooks `0x437CC0`
-   installs - B and C reuse the same hit sequence, D..F were not read); or
+   boss and event tables `BossGary_Steps`, `BossMogu_Steps`, `BossNue_Steps`, `BossNue2_Steps`, `BossSample1_Steps` and the hooks `0x437CC0`
+   installs - the first two reuse the same hit sequence, the others were not read); or
    a target byte with a side bit (`0x40` / `0x80`), which
    `HeadCracker_WaitTarget` and `Battle_ActorIsOut` index as an enemy past
    the eight records (`0x93B961 + 0x128 × 0x3D` for `0x40`, past the
@@ -400,11 +402,12 @@ caster's and target's +1, and the task's +1 / +0xA.
 
 ## 7. What nothing reached
 
-No recorded route casts any of these rows (the queue's §5); nothing here
-has run in the game under ours. The live checks are the owner's: Assault
-(row 126) and Restore Form (108) with a save that has them or DIV-0045's
-cheat; Paralyzer and Head Cracker only with the cheat, and Paralyzer
-**crashes the original** by the reading above - ours reproduces it. The
+When this was written no recorded route cast any of these rows (the queue's
+§5). Since then the sweeps have cast Paralyzer ([`spell-sweep.md`](spell-sweep.md)
+section 10) and Head Cracker ([`boss-sweep.md`](boss-sweep.md)) under ours.
+Paralyzer crashes the original by the reading above; ours no longer does
+(DIV-0183). Assault (row 126) and Restore Form (108) are the owner's to check,
+with a save that has them or DIV-0045's cheat. The
 fuzz never feeds a null cue pointer or a side-bit target (both fault on
 both sides alike).
 

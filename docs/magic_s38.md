@@ -1,4 +1,4 @@
-# Group S38: Tempest / Hurricane, an unlabelled id and MeteorStrike (MAGIC223, 225, 226/227)
+# Group S38: Tempest / Hurricane, Temptation and MeteorStrike (MAGIC223, 225, 226/227)
 
 **Status:** STABLE (2026-09-27; merged as PR #27, 2026-09-27). All 54 functions are ours
 (`src/game/magic_s38.cpp`, shadow name `magic_s38`), fuzzed headless through
@@ -14,7 +14,7 @@ Round nine, fifth spell wave, group S38
 | Row | File | Overlay | Ability id | Read one id down | Extent | Functions |
 |--:|---|---|---|---|---|--:|
 | 137 | 0x2B3 | MAGIC223 | 0xDF, 0xE0 | Tempest, Hurricane | `0x4F8640..0x4F8F36` | 13 |
-| 140 | 0x2B4 | MAGIC225 | 0xE1 | (no label) | `0x4F8F40..0x4F9DD6` | 18 |
+| 140 | 0x2B4 | MAGIC225 | 0xE1 | Temptation | `0x4F8F40..0x4F9DD6` | 18 |
 | 135 | 0x2B5 | MAGIC226 | 0xE2 | MeteorStrike | `0x4F9DE0..0x4FAFE6` | 23 |
 | 147 | 0x2B6 | MAGIC227 | 0xE3 | (one past the list) | the same code | - |
 
@@ -66,7 +66,7 @@ has not been measured.
   - **The one difference between the two ids**: `TempestGust_Launch` sets the
     gust's CLUT row +0xB to 0 when the acting ability (the word `0x904B80`)
     is 0xDF, else 0x10. Nothing else in the overlay reads the id.
-- **The unlabelled id (MAGIC225).**
+- **Temptation (MAGIC225).**
   - `Magic225_Task`: `Magic225_Start`, `_Spawn`, `_Apply`, `BattleFx_Finish`,
     then its pool `Magic225_ShardPool` (32 at `0x6B9CE0`) walked.
   - `Magic225_Start` clears the pool, centres the task on the side, makes the
@@ -659,7 +659,7 @@ to look for, by reading:
 - Tempest / Hurricane: a screen flash from the caster's side and 48 gusts
   sweeping off at an angle by the caster's direction; the two ids differ
   only in the gusts' CLUT row.
-- The unlabelled id: the screen shaded, four coloured bursts at the screen's
+- Temptation: the screen shaded, four coloured bursts at the screen's
   corners, sixteen shards flying from the caster to the side's centre, then
   three stat popups over each live actor of the side.
 - MeteorStrike: a rock coming down over the target side with a trail,

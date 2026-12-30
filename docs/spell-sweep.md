@@ -105,8 +105,8 @@ eight frames chooses the command the cross points at,
 `BattleMenu_CommandSelect`'s tap rule), one seek for however many crosses
 the round has, since a cast's status takes members out of the next round's
 cross; and after the shots each member's low status byte (`+0x90`) is poked
-to 0, so a sleep (0x20, Howling's and Bone Dance's) does not leave the fight
-running by itself through the wake rolls - the high byte keeps Ovum's egg
+to 0, so a confusion (0x20, Howling's and Bone Dance's) does not leave the fight
+running by itself through its end rolls - the high byte keeps Ovum's egg
 (0x800), which has its own five rounds. This is how the 30 enemy-only abilities are reached: a member casting
 one hits a path Capcom's code never took - Nue Stomp (id 1) from a member
 calls `BattleEnemy_SetAnimationOf` with the member's actor, which the
@@ -398,12 +398,12 @@ recipe with a peek set after every step (`C:/Users/kerok/bof3x-runs/ss1026/howl/
    phase never ends after the three Defends", 900 frames. The sound banks
    "loading during the Defends" were the commit's `BATL_SE.DAT`
    (`Battle_CommitRound`'s `load_dat(0xD1)`) one Defend early.
-3. **Howling itself puts Ryu and Teepo to sleep** (status `+0x90` 0x20, the
+3. **Howling itself confuses Ryu and Teepo** (status `+0x90` 0x20, the
    bit `BattleInput_NextMember` skips; Bone Dance sets the same), so once it
    is really cast the party has no cross until `BattleStep_PartyConfusionEnd`'s
    roll clears it - 750 frames on the probe, four rounds of Gooey casting
    Howling again, longer than the 480-frame wait after the shots. The PC's
-   second run woke them the next round.
+   second run cleared it the next round.
 
 The fix is the harness's (section 1.2): the EX-round byte cleared at the
 cross, one `seek right` Defend for however many crosses the round has, the

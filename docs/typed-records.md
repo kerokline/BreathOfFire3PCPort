@@ -779,7 +779,7 @@ No members of its own: every byte is `SpriteHead`'s.
 | `+0xB4` | u16 | `atk` | the stat copy's +4 (battle_damage kAttackerAtk; rest_3b.cpp ActorWord(actor, 0xA4, 0xB4)) |
 | `+0xB6` | u16 | `def` | the stat copy's +6 (battle_damage kTargetDef; rest_3b.cpp:464; rest_3b.md) |
 | `+0xB8` | u16 | `agi` | (battle_setup kEAgi) |
-| `+0xBA` | u16 | `intel` | the stat copy's +0xA (battle_damage kAttackerInt / kTargetInt); BattleEnemy_PickAction tests it <= 1 (battle_e2.md). magic_steal.md R22 calls +0xBA the speed, but Steal_Roll reads +0xB8 (magic_steal.cpp): a doc conflict |
+| `+0xBA` | u16 | `intel` | the stat copy's +0xA (battle_damage kAttackerInt / kTargetInt); BattleEnemy_PickAction tests it <= 1 (battle_e2.md) |
 | `+0xBF` | u8[5] | `elements` | (battle_damage kEElements) |
 | `+0xC4` | u8 | `holy` | (battle_damage kEHoly) |
 | `+0xD0` | u16 | `base_max_hp` | the stat block's base copy, +0x20 after the working one as the character record's +0x40 after +0x20 (char-stats.md 2): EnemyAI_ScaleStat caps HP +0xA4 at it (battle_e5.md) |

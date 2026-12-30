@@ -114,7 +114,7 @@ this group's to change.
 | `0x496660` | `GameMode9_Leave` | (modes 9's and 10's step 2) two sleeps; the sound bank as above, not waited for; `Transition_Start(3)` and its wait; `Game_Mode` 2, `Game_Step` 0, `Field_Request` 0; a tail jump to `Field_Frame` |
 | `0x496790` | `GameMode11_Frame` | `Mode11_ObjectFrame`, `Mode11_FieldFrame`; with `Field_Request` 0, `Game_Mode` 2 |
 | `0x4967B0` | `GameMode11_Look` | `Look_PadControl`; a tail jump to `Mode11_FieldFrame` |
-| `0x4967C0` | `GameMode11_LookEnd` | `Look_Return`, `Mode11_FieldFrame`; with the yaw word `0x929EC8` 0xFD56 and the pitch word `0x929ECC` 0x200, `Game_Step` 0 |
+| `0x4967C0` | `GameMode11_LookEnd` | `Look_Return`, `Mode11_FieldFrame`; with the pitch word `0x929EC8` 0xFD56 and the yaw word `0x929ECC` 0x200, `Game_Step` 0 |
 
 The dispatchers: `GameMode8_Run` `0x496430`, `GameMode9_Run` `0x4965C0`,
 `GameMode10_Run` `0x4966E0`, `GameMode11_Run` `0x496780`. All twelve are

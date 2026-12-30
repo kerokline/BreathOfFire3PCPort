@@ -5,8 +5,8 @@
 B. 49 functions ours (`src/game/boss_sa.cpp`, shadow `boss_sa`), each read
 to its last instruction with capstone and fuzzed through the boss harness
 ([`boss_harness.md`](boss_harness.md)) without edits to it: ten `Run`s,
-0 mismatches; 139 controls planted, 139 refused, every one by a count (section 4). Fuzz only: no recorded route
-reaches a boss fight.
+0 mismatches; 139 controls planted, 139 refused, every one by a count (section 4). Fuzz only when taken;
+the fights were played since ([`boss-sweep.md`](boss-sweep.md)).
 
 **Source layout (2026-11-09):** the 49 functions this group took live in the files of their translation units now: `src/game/boss/boss_nue.cpp`, `src/game/boss/boss_gary.cpp`, `src/game/boss/boss_weretigr.cpp` and 2 more ([`source-layout.md`](source-layout.md)). `src/game/boss_sa.cpp` itself is retired. A `src/game/boss_sa.cpp` path or line below is as it was written; `python tools/cite_lookup.py src/game/boss_sa.cpp:LINE` answers it.
 

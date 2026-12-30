@@ -10,8 +10,9 @@ headless against a copy of Capcom's with every call re-aimed at a recorder;
 Group BH of the seventh round ([`takeover-queue-round7.md`](takeover-queue-round7.md)).
 The queue called it "the battle item menu"; read, none of it is a menu. It is
 the **effect side of using an item in battle**: the Healing Herb's sparkles
-(the PSX's `MAGIC070.EMI`, "Battle FX: Healing Herb, Rejuvenate" in the
-sibling's `names/overlays.toml`), three effect draws that several `BMAGIC`
+(the PSX's `MAGIC070.EMI`, which the consumable loads; its abilities are
+Absorb and Heal. The sibling's `names/overlays.toml` labels it "Healing Herb,
+Rejuvenate", the names of MAGIC071), three effect draws that several `BMAGIC`
 overlays share, the matrix they are drawn under, the battle actor's small
 helpers from `BATTLE.EMI` section 15, the four libgpu setters those draws
 use, and the one-shot `SND` stream's play and stop. The file keeps the
@@ -79,6 +80,9 @@ spawner `0x4B8E00` and the end step `0x4B8F50` - MAGIC070's entry points.
 | `BattleActor_FxSize` | `0x4FC1F0` | 0x6B | unpaired | the effect size callers store to +9 |
 | `SndStream_Play` | `0x5A7140` | 0x7C | none (the PSX streams from CD) | play a WAV image once |
 | `SndStream_Stop` | `0x5A71C0` | 0x3E | none | stop and release it |
+
+The overlay names here are the sibling's labels, one file off: its "Sacrifice"
+is MAGIC055, which is Ebonfire ([`magic_s10.md`](magic_s10.md)).
 
 `symbols.toml` has each one's evidence. Twins: the setters by the sibling's
 Psy-Q signature matches and the code byte; `MAGIC070`'s five by the call

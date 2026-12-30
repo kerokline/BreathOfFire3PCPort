@@ -11,7 +11,7 @@ has no `Flags_Clear` for this row.
 Other files reach the row. Area 40's code (`area_w1a.cpp`) writes the fixed row
 `Cond_Flags + 0x20` and the current row.
 
-Areas below are decimal, hex in brackets as the code writes them. "Entrance" is
+Areas below are decimal, hex in brackets as the code writes them. "Zone" is
 `Area_ZoneId`.
 
 ## Start

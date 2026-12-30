@@ -1,7 +1,7 @@
 # Naming scan: where names and docs no longer match what we know
 
 **Status:** DRAFT (2026-12-30, read at `main` `a4508d35`) - a list for the owner to review. H1 to H41,
-P1 to P59, M29 and M54 are renamed and the run-folder rows are done; nothing else in it has been renamed or corrected.
+P1 to P59, M29 and M54 are renamed and D1 to D68 are corrected; the other M rows and the L rows wait for the owner.
 
 Eight readers each took one part of the code (battle; field and core; menus, shop and faerie village; spells and
 bosses; effect objects; areas and scenarios; the game-state records; the docs) and looked for names that say the
@@ -35,10 +35,15 @@ were proposed. Where the work differed from the row:
   `Effect125_InflictBlindRollPoison`: it inflicts blindness on a roll against the poison resistance.
 - **P33:** `Rest4a_ClockA` was already `Commu_ClearBuildBattles` (H33) and stays so. The local constants follow too.
 - **P48 to P59:** thirteen files moved with their names. `sparkle.cpp` keeps its name: four units share it.
-- **D31** is done with them (`docs/rest_4a.md` section 1), and D18's `docs/story-flags.md`; the chapter files still say
-  "Entrance".
-- **Left for later:** the launcher's save editor still shows "Mood", "Lit level" and "Dark level" for food, culture and
-  jobs unlocked (`src/launcher/save/block.cpp:268`). Players read those, so they are not a rename.
+- **D1 to D68** are corrected. Where the work differed from the row:
+  - **D18:** the chapter files define the word as "Zone" now; their tables still say "entrance N" for zone N.
+  - **D21:** the two symbols are gone; the fuzz uses the character record.
+  - **D32:** one list, [`effect-kinds-in-play.md`](effect-kinds-in-play.md), instead of a line in each doc. It has five
+    kinds: `0x0F` is the fishing's own state machine, and the scene of `0x9D` rests on no play yet.
+  - **D38:** every index row whose doc says STABLE or MEASURED, 168 of them, not only the 47.
+  - **D66:** the owner-review rows stay; its introduction names the folders that are gone.
+- **The save editor's labels**, which players read: Food, Jobs unlocked, Culture level, Clear power and Build power in
+  place of Mood, Dark level, Lit level and Bias 1 and 2.
 
 ## Decided by the owner (2026-12-30)
 

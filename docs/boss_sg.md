@@ -5,8 +5,8 @@ wave two. 53 functions of `0x43CDE0..0x43E535` ours (`src/game/boss_sg.cpp`,
 shadow `boss_sg`), each read to its last instruction with capstone and fuzzed
 through the boss harness ([`boss_harness.md`](boss_harness.md)), eleven
 `Run`s, 0 mismatches; 148 controls planted, 145 refused by a count, 1 refused by a fault with its near variant refused by a count, 2 equivalent with their near variants refused (section 4). The first user of the
-harness's `kTask` shape (F6). Fuzz only: no recorded route reaches a boss
-fight.
+harness's `kTask` shape (F6). Fuzz only when taken;
+the fights were played since ([`boss-sweep.md`](boss-sweep.md)).
 
 **Source layout (2026-11-09):** the 53 functions this group took live in the files of their translation units now: `src/game/boss/boss_weretigr_fx.cpp`, `src/game/boss/boss_mikba.cpp`, `src/game/boss/boss_gisshan.cpp` and 6 more ([`source-layout.md`](source-layout.md)). What `src/game/boss_sg.cpp` still held of ours is `src/game/boss/boss_sg.cpp` now. A `src/game/boss_sg.cpp` path or line below is as it was written; `python tools/cite_lookup.py src/game/boss_sg.cpp:LINE` answers it.
 

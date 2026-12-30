@@ -23,7 +23,7 @@ precedent ([`magic_fx_reached.md`](magic_fx_reached.md) §3).
 | Row | File | Extent | Loaded by ids | Name read one id down |
 |--:|---|---|---|---|
 | 94 | MAGIC083 | `0x4C1470..0x4C27E6`, 19 functions | 0x53, 0xB9 | Shield |
-| 28 | MAGIC086 | `0x4C27F0..0x4C3487`, 24 functions | 0x56, 0xBC | (no English label) |
+| 28 | MAGIC086 | `0x4C27F0..0x4C3487`, 24 functions | 0x56, 0xBC | Barrier |
 
 The queue lists this group's rows as "28, 94" and its names as "Shield,
 (no label)". The rows and the names are in opposite orders: row **94** is
@@ -86,7 +86,7 @@ shape at `0x68FA78`, which the effect task steps itself every frame.
 `Shield_Task`'s entry 1, `0x4E5200` (MAGIC131), sets the done flag and
 frees once `+0xB`, the auras, is 0.
 
-## 3. MAGIC086 (row 28): the unlabelled effect (Barrier?)
+## 3. MAGIC086 (row 28): Barrier
 
 An effect task with a six-entry stack table, and **parts** (kind 1,
 parameter 0x1D) of three types by `+1`.

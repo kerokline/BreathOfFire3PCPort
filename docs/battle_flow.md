@@ -99,8 +99,9 @@ version:
   `+0xFC`, one on for modes 2 and 3. It passes that byte to
   `Sprite_EnsureAnimation` and sets the flip byte `+0x2A` from its bit 7.
 - **`BattleEnemy_Chance70`** has five gates, then bit 15 of `+0x110`, then
-  `Rand() % 100 < 70`. What its callers decide with it is unread; the name
-  is a hypothesis.
+  `Rand() % 100 < 70`. On a 1
+  its two callers set round flag 0x40, and `BattleAction_End` then swaps the
+  actor and the target for a strike back, with a Counter or Reprisal banner.
 - **The magic pair.** `Magic_LoadFor*` load the magic file of the item or
   ability's row and set `0x904AA9 |= 4`. `Battle_Start*Magic` start a kind-2
   task with that row, owned by the argument. When the ability record's
@@ -420,5 +421,4 @@ includes the enemy state handlers from `0x4360F0` on and the phases from
 - What the six battle phases, the four task kinds, the enemy states and the
   event hooks (stored by `0x437CC0`) do.
 - What `0x904AAA`'s values mean.
-- What `BattleEnemy_Chance70` decides.
 - What the result screen does with an item-0 entry (section 5).

@@ -61,7 +61,7 @@ means the function is pointer-less and not in the trace list.
 | `0x530800` | `Field_LeaderActionTest` | `FUN_801B6EB4` | 0x5C | 318 | button 0x90358C |
 | `0x530860` | `Field_LeaderEffectTest` | `FUN_801B6F60` | 0x68 | 148 | an effect ahead while running |
 | `0x5308D0` | `Field_LeaderPushCount` | `FUN_801B703C` | 0x4D | 48 | pushing on, sixteen frames |
-| `0x530920` | `Field_LeaderTalkTest` | `FUN_801B7250` | 0x12E | 322 | the confirm button |
+| `0x530920` | `Field_LeaderTalkTest` | `FUN_801B7250` | 0x12E | 322 | the Speak button |
 | `0x530A50` | `Field_FacingObject` | `FUN_801B5148` | 0x19B | 11 | the object faced |
 | `0x530BF0` | `Field_ObjectInPath` | `FUN_801B53C8` | 0x98 | 11 | the object at a point, if reachable |
 | `0x530C90` | `Field_CellAround` | `FUN_801B548C` | 0x28 | 24 | a cell next to the leader |
@@ -115,7 +115,7 @@ round could bind one twice:
 | `0x9040CC` | the bits `EventOp_9x` tests by sprite +5 (PSX `0x80144FC0`) |
 | `0x904062` | the two 3-byte party lists; `0x66972C` a member id's actor record, `0x669738` its slot byte |
 | `0x903A70` | the actor records, `0xA4` apart |
-| `0x903580`..`0x90358C` | the field's buttons: confirm, run, menu (`Field_MenuButton`), held (request 4), swap, check ([`input-script.md`](input-script.md) section 4 for which is which per save) |
+| `0x903580`..`0x90358C` | the field's buttons: Speak, Move, Menu (`Field_MenuButton`), View (request 4), Change, select, Action ([`controls.md`](controls.md) section 2) |
 | `0x903A5E` | the byte "the run button is held" is compared with |
 | `0x905B82` | a byte that blocks the confirm test (`Field_LeaderFrame` counts it down) |
 | `0x9039F3`, `0x9045FA` | set by the cell event: 0x37 / 0x1B; a 0..2 cycle |

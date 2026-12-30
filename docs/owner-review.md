@@ -47,10 +47,11 @@ hand, so they are approximate.
   play rows below then close without a session. The sheet does not cover rows added after 2026-11-08.
 - **Many rows need an install that `game\` does not have:** a disc-only, PSP-only or European install. Those
   rows are the "Installs" row of the table. One session on each kind of install closes most of them.
-- **Some harness roots were deleted** (`b_rc`, `abj`, `abu`, `g_d321`: the rows say so). Those sheets must be
+- **Some harness roots were deleted** (`b_rc`, `abj`, `abu`, `g_d321`, `lfd1028`, `rr_audit`, `rr_rr`, `rr_nr`, `rr_os`, `r_ruby`, `c_typed`,
+  `away1027`: none is in the archive either). Those sheets must be
   made again before you can look at them, or the row can be retired by a look in play.
 
-## 2026-12-14, the RecompLauncher round and the Android round (branch `recomplauncher/round`, not in `main` yet)
+## 2026-12-14, the RecompLauncher round and the Android round (in `main` as PR #368, released in `v0.5.0-beta.5`)
 
 What the RecompLauncher round left to the owner's hands and eyes
 ([`recomplauncher-round.md`](recomplauncher-round.md), its proofs in section 2 and each lane's "Not verified"), and
@@ -58,7 +59,7 @@ the Android round's last proof. RecompLauncher runs on the owner's machines alon
 owner's open calls on the round are in [`HANDOFF.md`](HANDOFF.md) item 0.
 
 - **RecompLauncher on Windows** (Play and Eye; [`recomplauncher.md`](recomplauncher.md) 5.7, the round doc "L2-p as
-  run" 8): in Settings > Developers, "Add a build" on an unzipped release folder made from the branch. Look for: no
+  run" 8): in Settings > Developers, "Add a build" on an unzipped release. Look for: no
   red line in the file's check; the seven settings rows (change one, then read `bof3x.ini`: only that row's keys
   change); Play waits for the game and ends with its code, 1 for a close and 3 for a `Fatal` made on purpose; Easy
   Setup with a disc's `.cue` (the step's lines on RecompLauncher's screen, then "Ready to play"); and on a
@@ -67,7 +68,7 @@ owner's open calls on the round are in [`HANDOFF.md`](HANDOFF.md) item 0.
   before that is reversed (call 10). Also Play from RecompLauncher's Big Picture on a ready install: no window of
   ours and the game full screen (DIV-0261); and the "now playing" line on your profile (DIV-0262).
 - **The save door with the real RecompLauncher, on the Switch** (Play; [`android-save-door.md`](android-save-door.md)
-  5.3, the RecompLauncher round's proof 5): our APK of the branch beside RecompLauncher's Android build. RecompLauncher backs up a
+  5.3, the RecompLauncher round's proof 5): our release APK beside RecompLauncher's Android build. RecompLauncher backs up a
   save, the save is deleted, RecompLauncher puts it back. Look for what RecompLauncher shows when the door refuses
   (the game open beside it in split screen). The door was tested only on emulators with a test caller of ours.
 - **The `latest` release's two old file names** (Check; [`releases/README.md`](releases/README.md) "The latest

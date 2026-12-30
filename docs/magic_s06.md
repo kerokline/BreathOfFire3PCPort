@@ -13,7 +13,7 @@ Round nine, third spell wave, group S06
 
 | Row | File | Overlay | Ability ids (read one id down, hypotheses) | Extent | Functions |
 |--:|---|---|---|---|--:|
-| 42 | 0x230 | MAGIC008 | 0x2 Gambit, 0x7 Mind Flay, 0x8 Blind, 0x1C Devour, 0x3D (no label), 0x8E Syphon, 0xA4 Feign Swing, 0xA5 Backhand, 0xAA Risky Blow | `0x4A2190..0x4A3140` | 35 |
+| 42 | 0x230 | MAGIC008 | 0x2 Gambit, 0x7 Mind Flay, 0x8 Blind, 0x1C Devour, 0x3D Target, 0x8E Syphon, 0xA4 Feign Swing, 0xA5 Backhand, 0xAA Risky Blow | `0x4A2190..0x4A3140` | 35 |
 | 8 | 0x23A | MAGIC020 | 0x14 Disembowel | `0x4A3150..0x4A3B18` | 21 |
 
 The extents are `tools/magic_rows.py --unit MAGIC008 / MAGIC020 --clones`

@@ -71,7 +71,7 @@ PSX twins are the catalogue's pairs, not read here.
 | `EnemyOp_HitPose` | `0x437420` | 0x28 | `0x801E51C8` | `EnemyOp_Steps` 11 |
 
 Most of these ops also sit in the boss and event tables of section 2
-(`EnemyOp_StepsB`..`F`), so the same code runs for those enemies too.
+(`BossGary_Steps` and the others of [`boss_h.md`](boss_h.md) section 7), so the same code runs for those enemies too.
 
 Every name except the dispatchers', `EnemyOp_ActBegin`'s and
 `EnemyOp_WaitAnimOnce`'s is a hypothesis about the role (`status =
@@ -149,7 +149,7 @@ The short version. The full account is above each function in
   - Then, while the status `+0x92` has 0x20, a bob: a counter steps between
     -12 and 12, its direction in bit 11 of `+0x110`. The sprite's `+0x38`
     (or `+0x34` for modes 1 and 3) becomes a base plus the counter << 9.
-    Status 0x20 is presumably a floating enemy (a guess from the motion).
+    Status 0x20 is confusion, so this is the motion of a confused enemy.
   - Last, the animation tick, unless bit 12 of `+0x110` is set.
 - **The hit taken** (step 6, `+2` = 1): `EnemyOp_ReceiveAction`, then
   `EnemyOp_WaitAnimOnce` until the animation ends, then `EnemyOp_HitEnd`.
@@ -177,8 +177,8 @@ The short version. The full account is above each function in
   `EnemyOp_DeathDispatch`. Otherwise it handles round flag 0x40. A set flag
   becomes 0x1000; a clear one may be set by `BattleEnemy_Chance70`, for an
   attack or for an ability whose record allows it.
-  - These are `Chance70`'s only two callers. What 0x40 / 0x1000 mean is
-    not read here. The steal the sibling's `STEAL.md` rules out used the
+  - These are `Chance70`'s only two callers. 0x40 is the strike
+    back: `BattleAction_End` swaps the actor and the target for it. The steal the sibling's `STEAL.md` rules out used the
     same test.
   - Then the actor's turn bit is cleared and the steps become 2, 0, 0 (the
     idle loop again).
@@ -508,9 +508,8 @@ None of the group's 22.
 
 ## 8. Open
 
-- What `0x904AAF`, round flags 0x40 / 0x1000 and status 0x20 mean. The
-  readings here (the targeting, a follow-up of some kind, a floating enemy)
-  are guesses from use.
+- What `0x904AAF` and round flag 0x1000 mean. The readings here (the
+  targeting, the end of a strike back) are guesses from use.
 - The ability record's byte `+8` bits 2 and 4 and byte `+0xD` bit 3.
   Here they gate the hit animation, the 0x40 roll and the hit sound.
 - The PSX twins were not read. The pairs are the catalogue's.

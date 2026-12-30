@@ -1,7 +1,7 @@
 # What is left with RecompLauncher: the round outline
 
 **Status:** IN PROGRESS (2026-12-14: **waves L0, L1 and L2 ran, and a gate on
-the merged tip**, on the branch `recomplauncher/round`; wave L3, the owner's
+the merged tip**, on the branch `recomplauncher/round`, merged as PR #368 and released in `v0.5.0-beta.5`; wave L3, the owner's
 proofs and the 0.4.1 release, is left. Each lane's record is a section "as
 run" below, from "L0-n as run" to "The silent refusal, as fixed"; where one
 differs from sections 1 to 5, the record is right and the outline is the plan

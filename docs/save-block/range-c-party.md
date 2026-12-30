@@ -166,8 +166,8 @@ Preserve byte for byte: `+0x670..+0x677`, `+0x752..+0x753`.
    (`field_e1.cpp:509-513`), so repeatable zenny objects inflate the counter.
 5. **"Story flag `0x365`"** (`area_w1f.cpp:363`, `area_w1f_callees.h:50`): flag
    numbers above 255 cannot exist in the event bank (8-bit mask). The byte
-   `0x90409C` is bit `0xA5` of the ability set `+0x6A8`; the source comment should
-   be relabelled. What ability `0xA5` is was not read.
+   `0x90409C` is bit `0xA5` of the ability set `+0x6A8`; the source comment and
+   the evidence line say so now. What ability `0xA5` is was not read.
 6. **Data scripts and map codes** can in principle test any bit of `+0x670..+0x6C7`
    (`Area_TestCondition` rows 24..31) or beyond (`EventCond_Flag` after `F9`).
    Whether the game data does so cannot be decided from the source; the flag-table

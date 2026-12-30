@@ -114,10 +114,10 @@ The names are hypotheses from what the code does. The short version:
   scroll and cursor for the actor `0x8033AA` names (`0x9045FC` + 3n) and
   closes the window (`0x8033A3` = 1). A confirm that
   `BattleAbilityMenu_CanUseSelected` answers 1 plays cue `0x107` and stays open.
-- **Item `0x97`** is special-cased on the confirm: the acting actor becomes
+- **Ability `0x97`** is special-cased on the confirm: the acting actor becomes
   its own target, window record 4's byte `+3` (`0x8031F3`) is set to 2, and
-  `0x904AA2` = 7 with step 0 - it skips the target choice. Which item `0x97`
-  is was not looked up.
+  `0x904AA2` = 7 with step 0 - it skips the target choice and goes to the
+  Dragon command (`Battle_MenuSteps` entry 7, `DragonCmd_PartDispatch`).
 - **`BattleAbilityCmd_Choose`** reads the item record's flags byte (`0x65C4D8` + 24
   n): `0x40` a choice (step 4, or step 5 with `0x10`); `0x80` everyone
   (`0xC0`); `0x10` one side whole (`0x40` with `0x20`, else `0x80`); none the
@@ -154,7 +154,7 @@ copy and from ours alike, and put back afterwards.
 
 - the phase bytes `0x904AA0..0x904ADF`;
 - `Input_Pressed`, the two button masks, the repeat latch;
-- the item window record 16 and its cursor fields `0x8033A0..0x80341F`,
+- the ability window record 16 and its cursor fields `0x8033A0..0x80341F`,
   window record 4's first bytes, `0x929F06`;
 - the message queue `0x93C2A0..0x93C33F`;
 - the kept pages `0x9045FC` (3 bytes for each of 256 owners);
@@ -193,7 +193,7 @@ Result (2026-09-25), `BOF3X_SELFTEST_ONLY=1`:
 
     battle_actor_copies self-test: 16000 rounds over 16 functions (1000 each), 21769 calls to the stand-ins, 0 MISMATCHES
     coverage: table entries 20 of 20; paths per function 2 1 5 1 6 1 6 2 1 17 1 5 3 6 10 1; browse: cancelled 252,
-      used 97, refused 95, item 0x97 27, page wrapped 47; calls: prompt 1000, default target 2371, previous target 191,
+      used 97, refused 95, ability 0x97 27, page wrapped 47; calls: prompt 1000, default target 2371, previous target 191,
       wrap 495, repeat 1982, cues 4250, list 2703, message 887, can use 192, return true 698, free 1000
 
 The same build with `BOF3X_SHADOW='*'` exited 0 with `inject: 1040 ours` and
@@ -262,7 +262,7 @@ table gives the rounds that refused each one, of 1,000 per function.
 | W25 | Browse: can-use tested on the whole eax | 97 |
 | W26 | Browse: the actor read before the cue | 14 |
 | W27 | Browse: item `0x96` | 27 |
-| W28 | Browse: item `0x97`, `0x904AA2` = 6 | 27 |
+| W28 | Browse: ability `0x97`, `0x904AA2` = 6 | 27 |
 | W29 | Browse: an item chosen goes to step 2 | 70 |
 | W30 | Browse: window record 4 left at 1 | 27 |
 | W31 | Browse: the cursor for the second list read before the call | 47 |
@@ -328,7 +328,7 @@ the cursor was seeded relative to the scroll.
 - **Seven more functions are in these tables** and in no group of the round:
   `0x447290`, `0x4473E0`, `0x447880`, `0x447D30`, `0x447D70`, `0x447D90`,
   `0x447DD0`. The combat route does not reach them: the party's side of a
-  plain target choice, the three cancels, the item window's closing step, and
+  plain target choice, the three cancels, the ability window's closing step, and
   step 5 (an item whose flags have `0x40` and `0x10`) with its table
   `0x64E43C`. Each is as small as its neighbours here and reads the same
   globals. They are left Capcom's; they are the next route's (a cancel, an
@@ -351,8 +351,8 @@ the cursor was seeded relative to the scroll.
   `Battle_DefaultTarget` / `0x4457F0` branches run only when it answers 0,
   which it never does. The fuzz reaches them anyway.
 - **`0x8031F3`** is window record 4's byte `+3` (`0x803160` + 4 × `0x24` + 3),
-  the same field as the item window's `0x8033A3`. `battle_damage_callees.h`
-  names it `kInstantKill` ("set with the flag-0x100 kill"). Item `0x97` sets
+  the same field as the ability window's `0x8033A3`. `battle_damage_callees.h`
+  names it `kInstantKill` ("set with the flag-0x100 kill"). Ability `0x97` sets
   it to 2 here. One of the two readings is off; not looked into.
 - **`BattleAbilityCmd_Browse` places the cursor before it moves it**, so the
   cursor's screen position lags its index by one frame. That is how the

@@ -2653,7 +2653,7 @@ unbounded waits:
 3. `HeadCracker_WaitTarget` for the reaction, while the target's `+1` is 6:
    by reading it ends for a state-0 enemy (`EnemyOp_HitEnd`) and for a
    member (`0x441D80`). It does not for an enemy in another state (the boss
-   and event tables `EnemyOp_StepsB..F`; D..F not read), or for a target
+   and event tables, `BossGary_Steps` to `BossSample1_Steps`; the last three not read), or for a target
    byte with a side bit (`0x40` / `0x80`), which `HeadCracker_WaitTarget`,
    `HeadCrackerRock_Start` `0x43FF00` and `Battle_ActorIsOut` index as an
    enemy past the eight records (past the image for `0x40`).
@@ -10329,7 +10329,7 @@ none of the game's.
    the next round's first cross and then waited for the input phase to end
    while the game waited at the second cross. The sound banks "loading
    during the Defends" were the commit's `BATL_SE.DAT` one Defend early.
-3. Howling puts the other members to sleep (status `+0x90` 0x20, the bit
+3. Howling confuses the other members (status `+0x90` 0x20, the bit
    `BattleInput_NextMember` skips; Bone Dance the same) for as many rounds
    as `BattleStep_PartyConfusionEnd`'s roll takes - 750 frames on the probe, four
    rounds of the fight running by itself - longer than the sweep's wait.
@@ -10341,7 +10341,7 @@ party's low status byte cleared after the shots, and each cast confirmed by
 waiting for the enemy's command kind to read 4 before the shots. Ovum,
 Howling and Bone Dance then cast in one chunk on both installs; the whole
 enemy side re-run on both ([`spell-sweep.md`](spell-sweep.md) 6.3). The
-game's behaviour - the EX round, the egg, the sleep and its roll - is
+game's behaviour - the EX round, the egg, the confusion and its roll - is
 Capcom's as read in `battle_damage.cpp`, `battle_setup.md` and
 `battle_phases.cpp`, and nothing of it is changed.
 ## D393 — Super Combo's prompt text is blank on a disc-built install (ours, the language build; fixed by DIV-0064's 2026-10-26 amendment, label group 24)

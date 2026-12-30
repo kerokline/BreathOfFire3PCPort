@@ -45,7 +45,7 @@ handles them.
   (`0x44F12D..0x44F130` and `0x44F451..0x44F460` among them) or functions
   already ours (`Effect_AbilityDamage`, `Battle_ElementAffinity`,
   `Effect_HealAmount`, `Battle_ClearStatus`, `BattleForm_ApplyStats`).
-- **BE5's doc calls `0x44EB50` slot 124**: its cell is `0x64E934`, slot
+- **BE5's doc called `0x44EB50` slot 124** (corrected 2026-12-30): its cell is `0x64E934`, slot
   126. Slot 124 is `0x44EA90`.
 
 ## 1. What each function does
