@@ -60,7 +60,7 @@ of [`observed-rows.md`](../observed-rows.md).
 | 7 | test | EffectKind18Sub1F_Wait | effect_5a.cpp:537 | Sub-kind 0x1F, state 1. Once set: brighten (state 2), then the cycle. |
 | var | test | EffectKind18Sub06_Wait | effect_5a.cpp:584 | Kind 0x18 sub-kind 6, state 1. Flag is +0x34, written in state 0 (`EffectKind18Sub06_Start`, 573) from byte table 0x65DB84 (`kFlags6`) by the set index +0x36 (0..2). Once set: sounds 0x202 and 0x201, state 2 (turn). |
 | var | clear | EffectKind18Sub06_Turn | effect_5a.cpp:603 | Sub-kind 6, state 2: after 0x10 frames the level +0x3A steps to (+0x3A + 1) & 3, the flag +0x34 is cleared and it waits again. The flag is a one-shot "turn once" request. |
-| 13 | test | EffectKind18Sub0D_Start | effect_5b.cpp:306 | Kind 0x18 sub-kind 0x0D, state 0. Column 0 (+0x36 = 0) with the flag set: frame 3, state 3 (lit). Other columns use `AreaW1c_Count48`, not a flag. |
+| 13 | test | EffectKind18Sub0D_Start | effect_5b.cpp:306 | Kind 0x18 sub-kind 0x0D, state 0. Column 0 (+0x36 = 0) with the flag set: frame 3, state 3 (lit). Other columns use `Area48_Count`, not a flag. |
 | 13 | test | EffectKind18Sub0D_Wait | effect_5b.cpp:319 | Sub-kind 0x0D, state 1. Column 0 with the flag set: sound 0x20D, opens. |
 | 13 | test | EffectKind18Sub0D_Idle | effect_5b.cpp:343 | Sub-kind 0x0D, state 3. Column 0: the light stays while the flag is set, closes when clear. |
 | 17 | test | EffectKind18Sub0B_Start | effect_5b.cpp:494 | Kind 0x18 sub-kind 0x0B, state 0. Waits until set; then sound 0x202, 18 tiles rise and fade, and the effect releases. |

@@ -365,7 +365,7 @@ ah::Region g_regions[] = {
     {MoveScript_Object_addr, 4},
     {AreaW1a_FocusObject_addr, 4},
     {Rest4b_BoardFlag_addr, at::kFacilityBytes},
-    {AreaW4d_HookArmed_addr, 1},
+    {Area185_ExitArmed_addr, 1},
     {Prim_VertexScratch_addr, 6},
     {MapView_ScreenXY_addr, 8},
     {Gfx_PacketNext_addr, 4},
@@ -398,7 +398,7 @@ void Disturb(U h) {
     case 4: ah::SetPointer(MoveScript_Object_addr, ScriptRecord(h >> 16)); break;
     case 5: ah::SetPointer(AreaW1a_FocusObject_addr, FocusRecord(h >> 16)); break;
     case 6: B(Rest4b_BoardFlag_addr + (h >> 12) % at::kFacilityBytes) = v; break;
-    case 7: B(AreaW4d_HookArmed_addr) = static_cast<unsigned char>(h & 0x100 ? v & 1 : v); break;
+    case 7: B(Area185_ExitArmed_addr) = static_cast<unsigned char>(h & 0x100 ? v & 1 : v); break;
     case 8: {
         static const U kFocus[] = {0x4400, 0x6C00, 0x6200, 0x4E00};
         move_script::SetLong(ah::Mem(MapView_FocusZ_addr), static_cast<std::int32_t>(h & 0x100 ? kFocus[(h >> 12) % 4] : h >> 12));
@@ -513,7 +513,7 @@ void Seed185(unsigned k) {
     switch (k) {
     case k185Choice27: case k185Facility: SeedAnswer(); break;
     case k185Step:
-        if (ah::Often()) B(AreaW4d_HookArmed_addr) = static_cast<unsigned char>(AH_PICK(0, 1, 1, 0x80, 2));
+        if (ah::Often()) B(Area185_ExitArmed_addr) = static_cast<unsigned char>(AH_PICK(0, 1, 1, 0x80, 2));
         break;
     case k185Draw:
         Sprite_Current = EffectRecord(ah::Next() % 4);

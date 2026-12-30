@@ -91,16 +91,16 @@ constexpr sh::CallSite kCalls533900[] = {{0x0, 0x5339A0}, {0x1E, 0x589330}, {0x3
 #define FE1_LEAF(name, base, size) #name, base, size, nullptr, 0, nullptr, 0, nullptr, 0, FE1_FN(name)
 constexpr sh::Shape kSp = sh::Shape::kSprite, kCa = sh::Shape::kCall, kSt = sh::Shape::kState;
 const sh::Clone kClones[] = {
-    {FE1_ROW(FieldPanel_DrawHeader, 0x52D080, 0x38, kCalls52D080), 0, false, kCa},
-    {FE1_ROW(FieldPanel_DrawKindIcon, 0x52D0C0, 0x7B, kCalls52D0C0), 0, false, kCa},
-    {FE1_ROW(FieldPanel_DrawKindRow, 0x52D140, 0x1DD, kCalls52D140), 0, false, kCa},
-    {FE1_ROW(FieldPanel_DrawTotal, 0x52D320, 0x23D, kCalls52D320), 0, false, kCa},
-    {FE1_ROW(FieldPanel_DrawMessage, 0x52D560, 0x5B, kCalls52D560), 0, false, kCa},
-    {FE1_ROW(FieldPanel_DrawShade, 0x52D5C0, 0x4D, kCalls52D5C0), 0, false, kSt},
-    {FE1_ROW(FieldPanel_DrawBox3, 0x52D610, 0x13B, kCalls52D610), 0, false, kCa},
-    {FE1_ROW(FieldPanel_DrawBox2, 0x52D750, 0x126, kCalls52D750), 0, false, kCa},
+    {FE1_ROW(FishingPanel_DrawHeader, 0x52D080, 0x38, kCalls52D080), 0, false, kCa},
+    {FE1_ROW(FishingPanel_DrawKindIcon, 0x52D0C0, 0x7B, kCalls52D0C0), 0, false, kCa},
+    {FE1_ROW(FishingPanel_DrawKindRow, 0x52D140, 0x1DD, kCalls52D140), 0, false, kCa},
+    {FE1_ROW(FishingPanel_DrawTotal, 0x52D320, 0x23D, kCalls52D320), 0, false, kCa},
+    {FE1_ROW(FishingPanel_DrawMessage, 0x52D560, 0x5B, kCalls52D560), 0, false, kCa},
+    {FE1_ROW(FishingPanel_DrawShade, 0x52D5C0, 0x4D, kCalls52D5C0), 0, false, kSt},
+    {FE1_ROW(FishingPanel_DrawBox3, 0x52D610, 0x13B, kCalls52D610), 0, false, kCa},
+    {FE1_ROW(FishingPanel_DrawBox2, 0x52D750, 0x126, kCalls52D750), 0, false, kCa},
     {FE1_LEAF(Inventory_Holds38To4DAt99, 0x52D880, 0x39), 0xFF, false, kCa},
-    {FE1_ROW(FieldPanel_DrawBlink, 0x52D8C0, 0x2C, kCalls52D8C0), 0, false, kSt},
+    {FE1_ROW(FishingPanel_DrawBlink, 0x52D8C0, 0x2C, kCalls52D8C0), 0, false, kSt},
     {FE1_ROW(Field_PathClear, 0x52EC20, 0x15D, kCalls52EC20), 0xFF, false, kCa},
     {FE1_ROW(Field_IdleActionState, 0x52F4F0, 0x73, kCalls52F4F0), 0, false, kSp},
     {FE1_ROW(PartyAction_ScriptEnd, 0x52F5C0, 0x16, kCalls52F5C0), 0, false, kSp},
@@ -140,7 +140,7 @@ const sh::Clone kClones[] = {
 #undef FE1_ROW
 #undef FE1_LEAF
 enum : unsigned {
-    kHeader, kKindIcon, kKindRow, kTotal, kMessage, kShade, kBox3, kBox2, kHolds, Effect1e_Blink_addr, kPath, kIdleAction, kScriptEnd,
+    kHeader, kKindIcon, kKindRow, kTotal, kMessage, kShade, kBox3, kBox2, kHolds, FishingPanel_Blink_addr, kPath, kIdleAction, kScriptEnd,
     kPassage, kJumpState, kJumpBegin, kJumpOut, kJumpOut0, kJumpOut1, kJumpOut2, kJumpOut3, kJumpOut4, kJumpAir, kJumpIn,
     kJumpIn0, kJumpIn1, kJumpIn2, kJumpIn3, kContentState, kContentTake, kContentEnd, kAreaRun, kGiveZenny, kAroundLarge,
     kAroundSide, kGateway, kPlaceSlots, kScriptTicks, kPlacesByList, kPlaceOffset, kPendingTurn, kPendingKind4, kPendingDrop,
@@ -167,7 +167,7 @@ U FxSprite(const U*, U) {
     if (p >= sh::Packets() && p + 0x1C + 0x40 <= sh::Packets() + 0x800) sh::SetPointer(Gfx_PacketNext_addr, p + 0x1C);
     return Key(p);
 }
-// 0x52CED0: the total, drawn near the thresholds FieldPanel_DrawTotal
+// 0x52CED0: the total, drawn near the thresholds FishingPanel_DrawTotal
 // compares (never 0xFFFF: there the original walks its stack, section 7).
 U FxTotal(const U*, U answer) {
     static const std::uint16_t kT[] = {100, 300, 500, 1000, 1500, 2000, 3000, 4000, 5000, 7000, 9000, 9500};
@@ -352,7 +352,7 @@ void Seed(unsigned k) {
         }
         break;
     }
-    case Effect1e_Blink_addr:
+    case FishingPanel_Blink_addr:
         B(at::kBlink) = static_cast<unsigned char>(sh::Half() ? 0 : sh::Next());
         break;
     case kPath:

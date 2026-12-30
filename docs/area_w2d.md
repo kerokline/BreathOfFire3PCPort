@@ -149,8 +149,8 @@ state 1), its state 1 `Area100_EffectB7Ring`.
 |---|---|--:|---|---|---|
 | `0x4144E0` | `Area103_TalkByMember` | `0x51` | handler 0 (PSX `0x801F560C`) | kHandler | the script object's word `+8` = `Area103_FirstListedMember` + 2, `Field_ObjectTalk` on it, its bit `0x10` cleared, bit `0x20` by the running object's `+7` bit 4 |
 | `0x414540` | `Area103_FirstListedMember` | `0x70` | called by handler 0 | kCallee | the first of `Area103_MemberKeys`' three that some member's `+0x89` holds, or `0xFF` |
-| `0x4145B0` | `Area103_SkipIfLeader89` | `0x1A` | handler 1 (PSX `0x801F5738`) | kHandler | the leader's `+0x89` not 0: the script position + `0x17` |
-| `0x4145D0` | `Area103_CountIfLeader89Zero` | `0x16` | handler 2 (PSX `0x801F5778`) | kHandler | the leader's `+0x89` 0: counter 0 + 1 |
+| `0x4145B0` | `Area103_SkipUnlessLeaderRyu` | `0x1A` | handler 1 (PSX `0x801F5738`) | kHandler | the leader's `+0x89` not 0: the script position + `0x17` |
+| `0x4145D0` | `Area103_CountIfLeaderRyu` | `0x16` | handler 2 (PSX `0x801F5778`) | kHandler | the leader's `+0x89` 0: counter 0 + 1 |
 | `0x4145F0` | `Area103_ShakeElevation` | `0x25` | handler 3 (PSX `0x801F57B4`) | kHandler | `MapView_Elevation` moved by `Area103_Shake[Frame_Counter & 3]` x 8, redraw |
 | `0x414620` | `Area103_Ground` | `0x20` | handler 4 (PSX `0x801F57FC`) | kHandler | the running object's height = the ground at it |
 | `0x414640` | `Area103_SpawnEffect4D` | `0x58` | handler 5 (PSX `0x801F5834`) | kHandler | an effect of kind `0x4D` at the running object; none: the script back 2 |
@@ -504,10 +504,10 @@ Planted one at a time in `area_w2d.cpp` by a script (the scratch `controls.py`, 
 | F9 | `Area103_FirstListedMember` | answers the member | Area103_FirstListedMember 2524 |
 | F10 | `Area103_FirstListedMember` | none 0xFE | Area103_FirstListedMember 2461 |
 | F11 | `Area103_FirstListedMember` | byte +0x88 | Area103_FirstListedMember 3562 |
-| F12 | `Area103_SkipIfLeader89` | skip 0x18 | Area103_SkipIfLeader89 3032 |
-| F13 | `Area103_SkipIfLeader89` | byte +0x88 | Area103_SkipIfLeader89 2962 |
-| F14 | `Area103_CountIfLeader89Zero` | + 2 | Area103_CountIfLeader89Zero 3093 |
-| F15 | `Area103_CountIfLeader89Zero` | at 1 | Area103_CountIfLeader89Zero 3111 |
+| F12 | `Area103_SkipUnlessLeaderRyu` | skip 0x18 | Area103_SkipUnlessLeaderRyu 3032 |
+| F13 | `Area103_SkipUnlessLeaderRyu` | byte +0x88 | Area103_SkipUnlessLeaderRyu 2962 |
+| F14 | `Area103_CountIfLeaderRyu` | + 2 | Area103_CountIfLeaderRyu 3093 |
+| F15 | `Area103_CountIfLeaderRyu` | at 1 | Area103_CountIfLeaderRyu 3111 |
 | F17 | `Area103_ShakeElevation` | times 4 | Area103_ShakeElevation 3026 |
 | F18 | `Area103_ShakeElevation` | redraw 3 | Area103_ShakeElevation 6000 |
 | F19 | `Area103_ShakeElevation` | table unsigned | Area103_ShakeElevation 1482 |

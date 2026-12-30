@@ -359,7 +359,7 @@ extern "C" void __cdecl EffectKind18Sub0D_Start(void) {
 extern "C" void __cdecl EffectKind18Sub0D_Wait(void) {
     // +0x36 read again after the test, as the original reads Sprite_Current again
     const bool lit = (rv::As<records::EffectObject>(S())->x_whole == 0 && SH_CALL(Flags_Test)(Flags(), 0xD) != 0) ||
-                     (rv::As<records::EffectObject>(S())->x_whole != 0 && AreaW1c_Count48 != 0);
+                     (rv::As<records::EffectObject>(S())->x_whole != 0 && Area48_Count != 0);
     if (!lit) return;
     SH_CALL(Sound_PlayEffect)(0x20D);
     S()[9] = 0;
@@ -385,9 +385,9 @@ extern "C" void __cdecl EffectKind18Sub0D_Idle(void) {
         const unsigned char set = SH_CALL(Flags_Test)(Flags(), 0xD);
         if (set == 0) off = true;
         else if (rv::As<records::EffectObject>(S())->x_whole == 0) off = false;
-        else off = AreaW1c_Count48 == 0;
+        else off = Area48_Count == 0;
     } else {
-        off = AreaW1c_Count48 == 0;
+        off = Area48_Count == 0;
     }
     if (off) {
         S()[9] = 0;
@@ -504,10 +504,10 @@ extern "C" void __cdecl EffectKind18Sub0D_DrawGlow(int column) {
         StoreFloat(prim + 0x1C, VS(from, 1));
         StoreFloat(prim + 0x28, VS(to, 0));
         StoreFloat(prim + 0x2C, VS(to, 1));
-        const auto green = static_cast<unsigned char>(static_cast<unsigned char>(static_cast<unsigned char>(AreaW1c_Count48 + 1) * static_cast<unsigned char>(i)) << 4);
+        const auto green = static_cast<unsigned char>(static_cast<unsigned char>(static_cast<unsigned char>(Area48_Count + 1) * static_cast<unsigned char>(i)) << 4);
         prim[4] = static_cast<unsigned char>(green | centre);
         prim[6] = centre;
-        prim[5] = static_cast<unsigned char>(static_cast<unsigned char>(static_cast<unsigned char>(AreaW1c_Count48 + 1) * static_cast<unsigned char>(i)) << 4);
+        prim[5] = static_cast<unsigned char>(static_cast<unsigned char>(static_cast<unsigned char>(Area48_Count + 1) * static_cast<unsigned char>(i)) << 4);
         prim[0x26] = 0;
         prim[0x25] = 0;
         prim[0x24] = 0;

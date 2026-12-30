@@ -72,7 +72,7 @@ the question, 16 spaces, `Yes No`; Manillo's 10 spaces; system message `0xF`
 4. **Manillo's "Want to buy anything?"** - `FishingPanel_S4Again` `0x529FA0`
    (ours, E1E's, `effect_1e.cpp`; stage 4 of the leader's state 9, which the
    panel's messages `0x43` / `0x44` now identify as Manillo's shop entry):
-   `FieldPanel_DrawMessage(8, 0x94, 0x44)` puts the text at (0x12, 0x9C),
+   `FishingPanel_DrawMessage(8, 0x94, 0x44)` puts the text at (0x12, 0x9C),
    rows 12 apart, and the hand at `(0x20, 0xAA + 12 * Sprite_Current +6)` -
    the row-1 answer of a one-row question. The English question wraps to two
    rows, so the hand points at its second. The x was already right: the

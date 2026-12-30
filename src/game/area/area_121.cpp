@@ -739,7 +739,7 @@ extern "C" void __cdecl Area121_LeaderRun(void) {
 // Field_InputHeld, Field_State +0x136 = 0 unless the actor record
 // Field_State +0x148 (Field_ActorStates, 0xA4 each, unchecked) has bit 5.
 // Then nothing while Field_LeaderCellEvent, Area121_MenuButton,
-// Field_LeaderTalkTest or Area121_Request4Button answers. The facing before
+// Field_LeaderTalkTest or Area121_LookButton answers. The facing before
 // (old) and Area121_TurnInput: with neither a turn nor the push button (the
 // button word 0x903582 against Input_Held), or with +0xB at 0x40, the leader
 // halts (+8 = old, Field_State +0x137 = 0, 0x415640, +9 = +2 = 0). Else the
@@ -921,13 +921,13 @@ extern "C" unsigned char __cdecl Area121_StepOffObject(void) {
 
 // original 0x41BF40 (Area121_LeaderStates 1): Field_State +0x137 = 1. While +9
 // is not 0: +9 - 1 and a tail jump to Field_LeaderStepTick. At 0:
-// Field_Bit20Tick, Field_FloorDamage; with Field_InputFlags bit 0, the cell
+// Field_ConfusionTick, Field_FloorDamage; with Field_InputFlags bit 0, the cell
 // under the leader (the words +0x36 / +0x3A) by AreaMap_ByteAt: 0xAF -
 // Field_ChangeArea(the place 0x937F82, the pending x 0x903860, z 0x90384C,
 // flags 0x905B88), 0x904EE0 = 0, 0x937F98 = 0xC, done; 0xC0 (asked again) -
 // Area_LinkAt(x, z). Then Field_StepCount (a word) + 1, + 1 more for the
 // facings 2 and 6; 0x415640 (the halt); Scenario_ArriveHook(+0x34, +0x38)
-// answering (all of eax): +2 = 0, done. Else Field_Bit80Tick; unless
+// answering (all of eax): +2 = 0, done. Else Field_PoisonTick; unless
 // Field_ScriptFlags bit 8 or Field_ScriptFlags2 bit 6, Field_InputHeld with a
 // bit of button words 0 / 1 or of 0xF000 goes on at once: a tail jump to
 // Area121_LeaderControl. Else Field_State +0x137 = +2 = 0.
@@ -939,7 +939,7 @@ extern "C" void __cdecl Area121_LeaderStep(void) {
         AH_CALL(Field_LeaderStepTick)();
         return;
     }
-    AH_CALL(Field_Bit20Tick)();
+    AH_CALL(Field_ConfusionTick)();
     AH_CALL(Field_FloorDamage)();
     if ((Field_InputFlags & 1) != 0) {
         o = Cur();
@@ -964,7 +964,7 @@ extern "C" void __cdecl Area121_LeaderStep(void) {
         Cur()[2] = 0;
         return;
     }
-    AH_CALL(Field_Bit80Tick)();
+    AH_CALL(Field_PoisonTick)();
     if ((Field_ScriptFlags & 0x100) == 0 && (Field_ScriptFlags2 & 0x40) == 0) {
         const unsigned buttons = Word(At(::bof3::Img(Gfx_UnpackScratch_addr) + 0x1f002)) | Word(At(::bof3::Img(Gfx_UnpackScratch_addr) + 0x1f000)) | 0xF000u;
         if ((Field_InputHeld & buttons) != 0) {
@@ -992,7 +992,7 @@ extern "C" unsigned char __cdecl Area121_MenuButton(void) {
 // original 0x41C0E0 (called by Area121_LeaderControl, and by area 104's code at
 // 0x4150DE): outside Field_ScriptFlags bit 13, the button word 0x903586 held
 // (Field_InputHeld): Field_Request = 4, +2 = 0, al 1. Else al 0.
-extern "C" unsigned char __cdecl Area121_Request4Button(void) {
+extern "C" unsigned char __cdecl Area121_LookButton(void) {
     if ((Field_ScriptFlags & 0x2000) != 0) return 0;
     if ((Word(At(::bof3::Img(Gfx_UnpackScratch_addr) + 0x1f006)) & Field_InputHeld) == 0) return 0;
     Field_Request = 4;
@@ -1343,7 +1343,7 @@ void Area121_Inject() {
     BOF3_INJECT(Area121_StepOffObject);
     BOF3_INJECT(Area121_LeaderStep);
     BOF3_INJECT(Area121_MenuButton);
-    BOF3_INJECT(Area121_Request4Button);
+    BOF3_INJECT(Area121_LookButton);
     BOF3_INJECT(Area121_TurnInput);
     BOF3_INJECT(Area121_BoatRun);
     BOF3_INJECT(Area121_BoatStart);

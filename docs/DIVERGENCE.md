@@ -2817,7 +2817,7 @@ designed in rather than bolted on.
   compares the original's (0, 0) 320 x 240 and the per-module flag above
   is gone. Widened: `EffectKind38_DrawTint` `0x473F10` (the tint),
   `EffectKind46_DrawFlash` `0x477D20` (the flash), `EffectKind11_DrawShade`
-  `0x46A450` (the POLY_G4 shade), `FieldPanel_DrawShade` `0x52D5C0`,
+  `0x46A450` (the POLY_G4 shade), `FishingPanel_DrawShade` `0x52D5C0`,
   `Area145_DrawGradient` `0x421F10`, `Magic020_DrawFade` `0x4A3A70`,
   `IdentifyDim_Draw` `0x4B1770`, `Scena17_DrawFade` `0x56CBA0` (its tile;
   the frame copy's two sprites stay 320, being a copy of the 320 view),
@@ -16451,7 +16451,7 @@ designed in rather than bolted on.
 - **Date:** 2026-11-10
 - **Subsystem:** fishing, the catch panel - `FishingPanel_S4Count` `0x529AE0`,
   `FishingPanel_S4Best` `0x5298F0`, the panel's head and its way out, and
-  `FieldPanel_DrawKindRow` `0x52D140` (all ours,
+  `FishingPanel_DrawKindRow` `0x52D140` (all ours,
   `src/game/field/fishing_panel.cpp`); known-defects D208, its fishing case
 - **Tier:** Intent - Capcom's bug; the count plainly means to reach the size
 - **Original behaviour:** a fish's size is a word. `Fish_Spawn` lets a fish at

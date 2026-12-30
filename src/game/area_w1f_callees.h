@@ -149,21 +149,21 @@ constexpr unsigned kArea75ListCount = 3;
 // two effect slots (the partner's, the player's), the two object indexes (A the
 // partner's; B the one animated by the move), the list and its position.
 constexpr ::bof3::image::Va kPhase{0x93C340};
-// kMove: now AreaW1f_Move (symbols.toml).
-// kMoveFrames: now AreaW1f_MoveFrames (symbols.toml). u16
-// kPressFlags: now AreaW1f_PressFlags (symbols.toml).
-// kEarlyPresses: now AreaW1f_EarlyPresses (symbols.toml).
-// kIdleFrames: now AreaW1f_IdleFrames (symbols.toml).
-// kRow: now AreaW1f_Row (symbols.toml).
-// kPlayerCounter: now AreaW1f_PlayerCounter (symbols.toml). u16
-// kPartnerCounter: now AreaW1f_PartnerCounter (symbols.toml). u16
+// kMove: now Area75_Move (symbols.toml).
+// kMoveFrames: now Area75_MoveFrames (symbols.toml). u16
+// kPressFlags: now Area75_PressFlags (symbols.toml).
+// kEarlyPresses: now Area75_EarlyPresses (symbols.toml).
+// kIdleFrames: now Area75_IdleFrames (symbols.toml).
+// kRow: now Area75_Row (symbols.toml).
+// kPlayerCounter: now Area75_PlayerCounter (symbols.toml). u16
+// kPartnerCounter: now Area75_PartnerCounter (symbols.toml). u16
 constexpr ::bof3::image::Va kPartnerEffect{0x93C34E};
 constexpr ::bof3::image::Va kPlayerEffect{0x93C34F};
 constexpr ::bof3::image::Va kObjectA{0x93C350};
-// kObjectB: now AreaW1f_ObjectB (symbols.toml).
-// kList: now AreaW1f_List (symbols.toml).
-// kListPos: now AreaW1f_ListPos (symbols.toml).
-// kArea75Cells: now AreaW1f_Phase (symbols.toml).
+// kObjectB: now Area75_ObjectB (symbols.toml).
+// kList: now Area75_List (symbols.toml).
+// kListPos: now Area75_ListPos (symbols.toml).
+// kArea75Cells: now Area75_Phase (symbols.toml).
 constexpr unsigned kArea75CellBytes = 0x14;
 
 // Area 42's window draw (0x40E750, taken here as Area75_DrawWindow): the three

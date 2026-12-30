@@ -198,7 +198,7 @@ const Callees kOriginals = {
     Fn<unsigned char (__cdecl*)()>(::bof3::Code(bof3::addr::Field_LeaderPushObjects)), Fn<void (__cdecl*)()>(::bof3::Code(bof3::addr::Field_JumpSetUp)), Fn<void (__cdecl*)()>(::bof3::Code(bof3::addr::Field_JumpCheckHeight)),
     Fn<void (__cdecl*)()>(::bof3::Code(bof3::addr::Field_LeaderStepTick)),
     Member_WalkEnd,
-    Fn<void (__cdecl*)()>(::bof3::Code(bof3::addr::Field_EquipTick)), Fn<void (__cdecl*)()>(::bof3::Code(bof3::addr::Field_Bit20Tick)), Fn<void (__cdecl*)()>(::bof3::Code(bof3::addr::Field_Bit80Tick)),
+    Fn<void (__cdecl*)()>(::bof3::Code(bof3::addr::Field_EquipTick)), Fn<void (__cdecl*)()>(::bof3::Code(bof3::addr::Field_ConfusionTick)), Fn<void (__cdecl*)()>(::bof3::Code(bof3::addr::Field_PoisonTick)),
     Fn<void (__cdecl*)()>(::bof3::Code(bof3::addr::Field_FloorDamage)), Fn<unsigned char (__cdecl*)()>(::bof3::Code(bof3::addr::Field_TileD0)),
     Member_Follow,
     Member_CatchUp, Field_DirectionTo, Member_StepAhead,

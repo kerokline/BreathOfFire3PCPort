@@ -46,9 +46,9 @@ The Op column also uses `toggle` for `Flags_Toggle`, which inverts the bit.
 | 12 | set | Area135_Tail18 | area_w3d.cpp:622 | Area 135, tail kind 18, state 0xA: flag 0xC clear: message 0x83 and flag 0xC set. |
 | 12 | clear | PlaceMarker | area_w3d.cpp:769 | Area 135 init (`Area135_Init`, area_w3d.cpp:779): in zone 4 entered from zone 1, the marker placed by `EventOp_Bx`, flag 0xC cleared, sub byte 0. Also reached from area_w3d.cpp:785 under DIV-0180 when the marker was never placed. |
 | 41 | toggle | Area136_Tail19 | area_w3e.cpp:268 | Area 136, tail kind 19, state 10 (reached when `KeyItem_Has(6)`): message 0x82, flag 0x29 toggled; the next states drop in and change to area 0x88 (136). Paired with the current chapter row's flag 0x2E, set at area_w3e.cpp:264 and cleared at :291. |
-| 77 | set | Area139_FlagIfLeader89Is5 | area_w3e.cpp:321 | Area 139: when the leader's byte `+0x89` is 5, flag 0x4D set, `MoveCmd_TestFB(4, 0xD)`. |
+| 77 | set | Area139_FlagIfLeaderMomo | area_w3e.cpp:321 | Area 139: when the leader's byte `+0x89` is 5, flag 0x4D set, `MoveCmd_TestFB(4, 0xD)`. |
 | var | toggle | Area139_CellHook | area_w3e.cpp:332 | Area 139 cell hook: the matched entry of `Area139_CellEntries` gives the flag number in its byte `+3`; that flag toggled, sound 0x204. |
-| 84 | set | Area140_FlagIfLeader89Is567 | area_w3e.cpp:364 | Area 140: when the leader's byte `+0x89` is 5, 6 or 7, flag 0x54 set, `MoveCmd_TestFB(2, 7)`. |
+| 84 | set | Area140_FlagIfLeaderMomoPecoRyu | area_w3e.cpp:364 | Area 140: when the leader's byte `+0x89` is 5, 6 or 7, flag 0x54 set, `MoveCmd_TestFB(2, 7)`. |
 | 102 | test | Area140_FollowAndAct | area_w3e.cpp:383 | Area 140 handler: flag 0x66 clear skips the handler (script position + 4); set, the running object follows the leader and the action button runs `Area140_CellHook`. |
 | 102 | set | Area140_Tail41 | area_w3e.cpp:447 | Area 140, tail kind 41, state 0: `Party_DropIn(0)`, `Field_ScriptFlags | 0x1270`, leader `+0x48` = 1, flag 0x66 set. Armed by choice answer 1 (`Area140_ChoiceArmTail41`). |
 | 102 | clear | Area140_Tail41 | area_w3e.cpp:483 | Area 140, tail kind 41, state 7: `Field_ScriptFlags & 0xED8F`, leader `+0x48` = 0, flag 0x66 cleared, encounter roll reset, tail disarmed. |

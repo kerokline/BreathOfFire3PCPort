@@ -258,7 +258,7 @@ extern "C" void __cdecl Area143_MessageByMember(void) { MessageByMember(::bof3::
 
 // original 0x4209F0 (area 143 +0x3C[3] = +0x34[12]; also area 197 +0x3C[9];
 // PSX 0x801F3D38): the leader's +0x89 7, the script position + 3.
-extern "C" void __cdecl Area143_SkipIfLeader89Is7(void) {
+extern "C" void __cdecl Area143_SkipIfLeaderAdultRyu(void) {
     if (Field_State[0x89] == 7) ScriptStep(3);
 }
 
@@ -333,7 +333,7 @@ void Area143_Inject() {
     BOF3_INJECT(Area143_ChoiceRun8);
     BOF3_INJECT(Area143_ChangeArea70);
     BOF3_INJECT(Area143_MessageByMember);
-    BOF3_INJECT(Area143_SkipIfLeader89Is7);
+    BOF3_INJECT(Area143_SkipIfLeaderAdultRyu);
     BOF3_INJECT(Area143_StepHook);
     BOF3_INJECT(Area143_Trigger50);
     BOF3_INJECT(Area143_ClutShiftRight);

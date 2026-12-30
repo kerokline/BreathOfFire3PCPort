@@ -95,7 +95,7 @@ capstone over `.text`): `EffectKind34_V0Burst`, `_V2Spawn`,
 ### 1.4 Kind 0x41 (`Effect_KindHandlers[0x41]`)
 
 `EffectKind41_Run` `0x46D400` by `+1` through `EffectKind41_States`
-`0x65405C` (four). Made by `Field_Bit80Tick` (`0x535072`). The number is
+`0x65405C` (four). Made by `Field_PoisonTick` (`0x535072`). The number is
 `+6`, printed and drawn by `0x46D5F0` over party member `+0xB`'s screen
 position (its `+0x2E` / `+0x30`), the offset `+0x38`'s high word added to y,
 the colour row `+0x27`:

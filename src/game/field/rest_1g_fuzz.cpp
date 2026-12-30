@@ -156,22 +156,22 @@ unsigned char* Sc() { return Sprite_Current; }
 // kEff6Shown: now Effect_Objects_addr + 0x33e (symbols.toml).
 // kLeaderStage: now Party_Members[0].step (symbols.toml).
 // kLeaderStep: now Party_Members[0].state3 (symbols.toml).
-// kSpriteIndex: now Effect1a_PanelObject (symbols.toml).
-// kRecordA: now Effect1a_PanelScript (symbols.toml).
-// kRecordB: now Effect1a_PanelSet (symbols.toml).
-// kItemB: now CharStats_ExtraItem (symbols.toml).
-// kWarned: now Effect1e_Choice (symbols.toml).
-// kPoseWas: now Effect1e_PoseWas (symbols.toml).
-// kPose: now Effect1e_Pose (symbols.toml).
+// kSpriteIndex: now FishingPanel_Object (symbols.toml).
+// kRecordA: now FishingPanel_Script (symbols.toml).
+// kRecordB: now FishingPanel_Set (symbols.toml).
+// kItemB: now Fishing_Lure (symbols.toml).
+// kWarned: now FishingPanel_Choice (symbols.toml).
+// kPoseWas: now FishingPanel_PoseWas (symbols.toml).
+// kPose: now FishingPanel_Pose (symbols.toml).
 // kSpot: now AreaEntry_PendingFlags (symbols.toml).
 // kActive: now Field_ActiveMember (symbols.toml).
-// kPressNow: now Effect1e_PressNow (symbols.toml).
+// kPressNow: now FishingPanel_PressNow (symbols.toml).
 // kBiteHeld: now Fish_Nibbling (symbols.toml).
 constexpr U kItemA = 0x904130, kComboStep = 0x6BC70C, kComboTimer = 0x6BC710, kSpotCounts = 0x66A9CC;
 
 unsigned char* Active() { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(Field_ActiveMember_addr))))); }
-unsigned char* RecordA() { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(Effect1a_PanelScript_addr))))); }
-unsigned char* RecordB() { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(Effect1a_PanelSet_addr))))); }
+unsigned char* RecordA() { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(FishingPanel_Script_addr))))); }
+unsigned char* RecordB() { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(FishingPanel_Set_addr))))); }
 
 // --- the stand-ins' effects (Noise() and the state only: both passes the same) -----
 
@@ -200,7 +200,7 @@ U HeadingEffect(const U*, U answer) {
 }
 // FishingPanel_PressLatch: 0x6BC717, which FishingPanel_EffectsStep reads after it.
 U PressLatchEffect(const U*, U answer) {
-    Mem(Effect1e_PressNow_addr)[0] = static_cast<unsigned char>(sh::Noise() % 3);
+    Mem(FishingPanel_PressNow_addr)[0] = static_cast<unsigned char>(sh::Noise() % 3);
     return answer;
 }
 // Louder on Fish_Hooked's and Fish_Swim's paths (2026-10-05, debt 18): their
@@ -238,8 +238,8 @@ U LureInReachEffect(const U*, U answer) {
     return answer;
 }
 // The same for the other re-reads the 6,000 rounds left in single figures:
-// Sprite_Current's +9 (0..2, the group's case 0) by FieldPanel_DrawBox3 and
-// FieldPanel_DrawShade (D05, D06), its kind +6 (below 23, case 15) by
+// Sprite_Current's +9 (0..2, the group's case 0) by FishingPanel_DrawBox3 and
+// FishingPanel_DrawShade (D05, D06), its kind +6 (below 23, case 15) by
 // Sprite_ScriptTick and Fish_LureClose (D15, D16), a quarter of the time.
 U NineEffect(const U*, U answer) {
     const U n = sh::Noise();
@@ -279,8 +279,8 @@ const sh::Callee kCallees[] = {
     // ours, with the width each reads
     {G_OURS(Sound_PlayEffect), 1, {0xFFFF}, kG, 0, 0},
     {G_OURS(Sprite_ScriptTick), 0, {}, kF, 0, 0, {}, &KindEffect},                 // two callers test al
-    {G_OURS(FieldPanel_DrawShade), 0, {}, kG, 0, 0, {}, &NineEffect},
-    {G_OURS(FieldPanel_DrawBox3), 2, {kAll, kAll}, kG, 0, 0, {}, &NineEffect},
+    {G_OURS(FishingPanel_DrawShade), 0, {}, kG, 0, 0, {}, &NineEffect},
+    {G_OURS(FishingPanel_DrawBox3), 2, {kAll, kAll}, kG, 0, 0, {}, &NineEffect},
     {G_OURS(Panel_DrawWindow), 5, {0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFF}, kG, 0, 0},   // 0x469790 / 0x469960 read & 0xFFFF (E1E)
     {G_OURS(Text_DrawAt), 5, {0xFFFF, 0xFFFF, 0xFF, kAll, kAll}, kG, 0, 0},      // x, y words, colour & 0xFF (E1E)
     {G_OURS(Sprite_SetAnimationBank), 1, {0xFFFF}, kG, 0, 0},                      // unsigned short: the callers push cx / ax over leftovers
@@ -435,7 +435,7 @@ void SeedFor(unsigned k, unsigned char* s) {
     case kClose: {
         s[9] = 0;
         Mem(Effect_Objects_addr + 0x1)[0] = 4;
-        Mem(Effect1a_PanelObject_addr)[0] = 0xFF;
+        Mem(FishingPanel_Object_addr)[0] = 0xFF;
         Mem(Effect_Objects_addr + 0x201)[0] = 0;
         Mem(Party_Members_addr + 0x2)[0] = 3;
         // the lure's level against the kind's: -2..4 around it
@@ -489,10 +489,10 @@ void Seed(unsigned k) {
         Mem(Party_Members_addr + 0x2)[0] = static_cast<unsigned char>(PickOf(3, 3, 3, 4, 6, 7, sh::Next()));
         Mem(Party_Members_addr + 0x3)[0] = static_cast<unsigned char>(PickOf(0, 9, 10, 0xA, sh::Next()));
     }
-    Mem(Effect1a_PanelObject_addr)[0] = static_cast<unsigned char>(PickOf(0xFF, 0xFF, 0xFF, sh::Next() % 30, sh::Next()));
+    Mem(FishingPanel_Object_addr)[0] = static_cast<unsigned char>(PickOf(0xFF, 0xFF, 0xFF, sh::Next() % 30, sh::Next()));
     // the record pointers into the scratch buffers (random bytes, compared)
-    sh::SetPointer(Effect1a_PanelScript_addr, sh::Scratch(0) + sh::Next() % 0x30);
-    sh::SetPointer(Effect1a_PanelSet_addr, sh::Scratch(1) + sh::Next() % 0x28);
+    sh::SetPointer(FishingPanel_Script_addr, sh::Scratch(0) + sh::Next() % 0x30);
+    sh::SetPointer(FishingPanel_Set_addr, sh::Scratch(1) + sh::Next() % 0x28);
     unsigned char* const a = RecordA();
     unsigned char* const b = RecordB();
     a[3] = static_cast<unsigned char>(PickOf(0, 1, 2, 3, sh::Next()));
@@ -501,16 +501,16 @@ void Seed(unsigned k) {
     b[0xE] = static_cast<unsigned char>(PickOf(4, 0x84, 0x80, sh::Next() % 16, sh::Next()));
     b[0xF] = static_cast<unsigned char>(PickOf(0, 1, 0xFF, 2, 0xFE, sh::Next()));
     // the item bytes, the warning, the press latch and the sequences, the poses
-    Mem(CharStats_ExtraItem_addr)[0] = static_cast<unsigned char>(PickOf(0, 0x1C, 0x1D, 0x20, sh::Next()));
+    Mem(Fishing_Lure_addr)[0] = static_cast<unsigned char>(PickOf(0, 0x1C, 0x1D, 0x20, sh::Next()));
     Mem(kItemA)[0] = static_cast<unsigned char>(PickOf(0, 0x2E, 0x2F, 0x31, sh::Next()));
-    Mem(Effect1e_Choice_addr)[0] = static_cast<unsigned char>(PickOf(0, 1, sh::Next()));
-    Mem(Effect1e_PressNow_addr)[0] = static_cast<unsigned char>(PickOf(0, 1, 2, sh::Next()));
+    Mem(FishingPanel_Choice_addr)[0] = static_cast<unsigned char>(PickOf(0, 1, sh::Next()));
+    Mem(FishingPanel_PressNow_addr)[0] = static_cast<unsigned char>(PickOf(0, 1, 2, sh::Next()));
     for (unsigned i = 0; i < 4; ++i) {
         Mem(kComboStep + i)[0] = static_cast<unsigned char>(PickOf(0, 0, 1, 2, 3, sh::Next() % 8));
         Mem(kComboTimer + i)[0] = static_cast<unsigned char>(PickOf(0, 0, 1, 3, 4, 5, 0xC, sh::Next()));
     }
-    Mem(Effect1e_PoseWas_addr)[0] = static_cast<unsigned char>(PickOf(0, 1, 2, 3, sh::Next()));
-    Mem(Effect1e_Pose_addr)[0] = static_cast<unsigned char>(sh::Half() ? Mem(Effect1e_PoseWas_addr)[0] : PickOf(0, 1, 2, 3, sh::Next()));
+    Mem(FishingPanel_PoseWas_addr)[0] = static_cast<unsigned char>(PickOf(0, 1, 2, 3, sh::Next()));
+    Mem(FishingPanel_Pose_addr)[0] = static_cast<unsigned char>(sh::Half() ? Mem(FishingPanel_PoseWas_addr)[0] : PickOf(0, 1, 2, 3, sh::Next()));
     Mem(Fish_Nibbling_addr)[0] = static_cast<unsigned char>(PickOf(0, 0, 1, sh::Next()));
     // the effect records' cells, at their boundaries; record 0 near the fish
     Mem(Effect_Objects_addr)[0] = static_cast<unsigned char>(sh::Next());
@@ -577,10 +577,10 @@ void Disturb(U h) {
     case 5: if (sc) SetLong(s + 0x10, static_cast<std::int32_t>(b % 8) - 1); break;
     case 6: if (sh::InRegions(am + 0x98, 4)) SetWord(am + (b & 1 ? 0x98 : 0x9A), v & 0x1FF); break;
     case 7: Mem(Effect_Objects_addr + 0x1)[0] = static_cast<unsigned char>(b & 1 ? 4 : b); break;
-    case 8: Mem(Effect1a_PanelObject_addr)[0] = static_cast<unsigned char>(b & 1 ? 0xFF : b % 30); break;
+    case 8: Mem(FishingPanel_Object_addr)[0] = static_cast<unsigned char>(b & 1 ? 0xFF : b % 30); break;
     case 9: Mem(Party_Members_addr + 0x2)[0] = static_cast<unsigned char>(b & 1 ? 3 : b % 8); break;
     case 10: Mem(Fish_Nibbling_addr)[0] = static_cast<unsigned char>(b & 1); break;
-    case 11: Mem(Effect1e_PressNow_addr)[0] = static_cast<unsigned char>(b % 3); break;
+    case 11: Mem(FishingPanel_PressNow_addr)[0] = static_cast<unsigned char>(b % 3); break;
     case 12: SetLong(Mem(Effect_Objects_addr + 0x290), b & 1 ? -7 : static_cast<std::int32_t>(b >> 1)); break;
     case 13: Mem(Effect_Objects_addr + 0x201)[0] = static_cast<unsigned char>(b & 1 ? 0 : b); break;
     case 14: Field_Kind2Hold = static_cast<unsigned char>(b & 1 ? 0 : b); break;

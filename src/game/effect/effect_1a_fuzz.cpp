@@ -272,14 +272,14 @@ const sh::Callee kCallees[] = {
     {"0x468A40 (E1B)", at::kPanelTitle.v, at::kPanelTitle.v, 0, {}, kG, 0, 0},
     // standard entries re-listed: the widths the callees read (msgbox.cpp
     // Text_DrawAt: x and y to shorts, text_draw.cpp: the colour's and the
-    // count's low bytes; field_e1.cpp FieldPanel_*: x and y to 0x52CFE0 as s16,
+    // count's low bytes; field_e1.cpp FishingPanel_*: x and y to 0x52CFE0 as s16,
     // the kind, count and row bytes, the message id a word)
     {E1A_OURS(Text_DrawAt), 5, {k16, k16, k8, k8, kW}, kG, 0, 0, {0, 0, 0, 0, sh::kDerefString}, nullptr, nullptr, true},
-    {E1A_OURS(FieldPanel_DrawHeader), 2, {k16, k16}, kG, 0, 0},
-    {E1A_OURS(FieldPanel_DrawKindIcon), 3, {k16, k16, k8}, kG, 0, 0},
-    {E1A_OURS(FieldPanel_DrawKindRow), 3, {k8, k8, k8}, kG, 0, 0},
-    {E1A_OURS(FieldPanel_DrawTotal), 2, {k16, k16}, kG, 0, 0},
-    {E1A_OURS(FieldPanel_DrawMessage), 3, {k16, k16, k16}, kG, 0, 0},
+    {E1A_OURS(FishingPanel_DrawHeader), 2, {k16, k16}, kG, 0, 0},
+    {E1A_OURS(FishingPanel_DrawKindIcon), 3, {k16, k16, k8}, kG, 0, 0},
+    {E1A_OURS(FishingPanel_DrawKindRow), 3, {k8, k8, k8}, kG, 0, 0},
+    {E1A_OURS(FishingPanel_DrawTotal), 2, {k16, k16}, kG, 0, 0},
+    {E1A_OURS(FishingPanel_DrawMessage), 3, {k16, k16, k16}, kG, 0, 0},
     // the vertex and the depth cue are the callers' stack (their addresses not
     // compared); the vertex's x, y and z hashed, not its fourth word (DIV-0023:
     // the original's is stale stack, ours 0) - as field_e2_fuzz.cpp re-lists it
@@ -349,11 +349,11 @@ void Seed(unsigned k) {
     unsigned char* const s = static_cast<unsigned char*>(Sprite_Current);
     unsigned char* const r0 = Mem(Effect_Objects_addr);
     // the parameter blocks
-    sh::SetPointer(Effect1a_PanelScript_addr, g_script);
-    sh::SetPointer(Effect1a_PanelSet_addr, g_script + 0x20);
+    sh::SetPointer(FishingPanel_Script_addr, g_script);
+    sh::SetPointer(FishingPanel_Set_addr, g_script + 0x20);
     g_script[1] = static_cast<unsigned char>(PickOf(0, 1, 2, 3, sh::Next()));
     g_script[3] = static_cast<unsigned char>(PickOf(0, 1, 2, 3, 4, sh::Next()));
-    Mem(Effect1a_PanelObject_addr)[0] = static_cast<unsigned char>(sh::Half() ? sh::Next() % 4 : sh::Next() % at::kObjectCount);
+    Mem(FishingPanel_Object_addr)[0] = static_cast<unsigned char>(sh::Half() ? sh::Next() % 4 : sh::Next() % at::kObjectCount);
     // the shared cells: record 0's state and height, record 3's state, the
     // leader's bytes, the kind-2 hold, the area
     r0[1] = static_cast<unsigned char>(PickOf(0, 4, 1, sh::Next()));
@@ -406,7 +406,7 @@ void Seed(unsigned k) {
     case k0AFollow: r0[1] = static_cast<unsigned char>(PickOf(0, 1, sh::Next())); break;
     case k0CAim: {
         SetLong(s + 0x10, static_cast<std::int32_t>(PickOf(0, 0, 1, 0xFFFFFFFFu, sh::Next())));
-        unsigned char* const o = Mem(Sprite_Objects_addr + Mem(Effect1a_PanelObject_addr)[0] * at::kObjectStride);
+        unsigned char* const o = Mem(Sprite_Objects_addr + Mem(FishingPanel_Object_addr)[0] * at::kObjectStride);
         SetWord(s + 0x30, sh::Next() % 0x40 - 0x20);
         const unsigned margin = g_script[3] * 4u + 0xC;
         o[0xA] = static_cast<unsigned char>(Word(s + 0x30) + PickOf(0, margin, margin + 1, 0u - margin, 0u - margin - 1, sh::Next()));
@@ -487,7 +487,7 @@ void Disturb(U h) {
         if (s != Mem(Effect_Objects_addr)) Mem(Effect_Objects_addr + 1)[0] = static_cast<unsigned char>(v);
         break;
     case 5: Mem(Party_Members_addr + 2 + (v & 1))[0] = static_cast<unsigned char>(v >> 1); break;
-    case 6: Mem(Effect1a_PanelObject_addr)[0] = static_cast<unsigned char>(v % at::kObjectCount); break;
+    case 6: Mem(FishingPanel_Object_addr)[0] = static_cast<unsigned char>(v % at::kObjectCount); break;
     case 7:
         if (s != Mem(Effect_Objects_addr + 0x180)) Mem(Effect_Objects_addr + 0x180 + 1)[0] = static_cast<unsigned char>(v);
         break;

@@ -242,7 +242,7 @@ stage 0 and the state's own dispatcher are here, stage 1 is R1G's.
 
 - **`FishingPanel_S0Begin` `0x5288C0`** - `Fish_Nibbling` `0x6BC716` (read only by the fishing's
   `Fish_Swim`; once called the pose byte), the count
-  `0x6BC709` and `FieldPanel_DrawBlink`'s switch `0x939A28` cleared; `+0x29 =
+  `0x6BC709` and `FishingPanel_DrawBlink`'s switch `0x939A28` cleared; `+0x29 =
   5`; the height word = `AreaMap_Elevation(+0x34, +0x38)`; `Field_State
   +0x89` 0: `Sprite_SetAnimationAt(0xA, 2)`, else `Sprite_SetAnimation(0xB)`;
   `+3` one on.

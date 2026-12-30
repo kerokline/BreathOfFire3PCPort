@@ -101,7 +101,7 @@ const ah::Clone kClones193[] = {
     {"Area193_ChoiceFill5B", 0x42C3E0, 0x44, kCalls42C3E0, AH_N(kCalls42C3E0), nullptr, 0, nullptr, 0, OURS(Area193_ChoiceFill5B), 0, false, S::kChoice},
     {"Area193_ChoiceFocusPair", 0x42C430, 0x3C, nullptr, 0, nullptr, 0, nullptr, 0, OURS(Area193_ChoiceFocusPair), 0, false, S::kChoice},
     {"Area193_ChoiceMessageState", 0x42C470, 0x51, nullptr, 0, nullptr, 0, nullptr, 0, OURS(Area193_ChoiceMessageState), 0, false, S::kChoice},
-    {"Area193_MemberBit0Leader7", 0x42C4D0, 0x2F, kCalls42C4D0, AH_N(kCalls42C4D0), nullptr, 0, nullptr, 0, OURS(Area193_MemberBit0Leader7), 0, false, S::kChoice},
+    {"Area193_ReleaseIfLeaderAdultRyu", 0x42C4D0, 0x2F, kCalls42C4D0, AH_N(kCalls42C4D0), nullptr, 0, nullptr, 0, OURS(Area193_ReleaseIfLeaderAdultRyu), 0, false, S::kChoice},
     {"Area193_Tail57", 0x42C500, 0x200, kCalls42C500, AH_N(kCalls42C500), nullptr, 0, kTables42C500, AH_N(kTables42C500), OURS(Area193_Tail57), 0, false, S::kTail},
     {"Area193_StepHook", 0x42C700, 0x3F, kCalls42C700, AH_N(kCalls42C700), nullptr, 0, nullptr, 0, OURS(Area193_StepHook), 0xFF, false, S::kHook},
     {"Area193_Init", 0x42C740, 0x34, kCalls42C740, AH_N(kCalls42C740), nullptr, 0, nullptr, 0, OURS(Area193_Init), 0, false, S::kInit},

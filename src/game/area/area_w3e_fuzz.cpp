@@ -109,13 +109,13 @@ enum : unsigned {
     k136Spawn1K3, k136SpawnLK1, k136Camera, k136Tail19, k136Init
 };
 const ah::Clone kClones139[] = {
-    {"Area139_FlagIfLeader89Is5", 0x41F510, 0x3E, kCalls41F510, AH_N(kCalls41F510), nullptr, 0, nullptr, 0, OURS(Area139_FlagIfLeader89Is5), 0, false, S::kHandler},
+    {"Area139_FlagIfLeaderMomo", 0x41F510, 0x3E, kCalls41F510, AH_N(kCalls41F510), nullptr, 0, nullptr, 0, OURS(Area139_FlagIfLeaderMomo), 0, false, S::kHandler},
     {"Area139_CellHook", 0x41F550, 0x63, kCalls41F550, AH_N(kCalls41F550), nullptr, 0, nullptr, 0, OURS(Area139_CellHook), 0xFF, false, S::kHook},
 };
 enum : unsigned { k139Flag, k139Cell };
 const ah::Clone kClones140[] = {
     {"Area140_ChoiceArmTail41", 0x41F5C0, 0x34, kCalls41F5C0, AH_N(kCalls41F5C0), nullptr, 0, nullptr, 0, OURS(Area140_ChoiceArmTail41), 0, false, S::kChoice},
-    {"Area140_FlagIfLeader89Is567", 0x41F600, 0x46, kCalls41F600, AH_N(kCalls41F600), nullptr, 0, nullptr, 0, OURS(Area140_FlagIfLeader89Is567), 0, false, S::kHandler},
+    {"Area140_FlagIfLeaderMomoPecoRyu", 0x41F600, 0x46, kCalls41F600, AH_N(kCalls41F600), nullptr, 0, nullptr, 0, OURS(Area140_FlagIfLeaderMomoPecoRyu), 0, false, S::kHandler},
     {"Area140_FollowAndAct", 0x41F650, 0x132, kCalls41F650, AH_N(kCalls41F650), nullptr, 0, nullptr, 0, OURS(Area140_FollowAndAct), 0, false, S::kHandler},
     {"Area140_BlockedAhead", 0x41F790, 0x2E, kCalls41F790, AH_N(kCalls41F790), nullptr, 0, nullptr, 0, OURS(Area140_BlockedAhead), 0xFF, false, S::kCallee},
     {"Area140_Tail41", 0x41F7C0, 0x1A0, kCalls41F7C0, AH_N(kCalls41F7C0), nullptr, 0, kTables41F7C0, AH_N(kTables41F7C0), OURS(Area140_Tail41), 0, false, S::kTail},

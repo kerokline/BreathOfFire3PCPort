@@ -131,7 +131,7 @@ constexpr ah::CallSite kCalls401940[] = {{0x45, kMove}};
 const ah::Clone kArea13[] = {
     {"Area13_ChoiceMessageVar3", 0x401860, 0x2E, nullptr, 0, nullptr, 0, nullptr, 0, Ours(&::Area13_ChoiceMessageVar3), 0, false, Shape::kChoice},
     {"Area13_ClearCells", 0x401890, 0x30, kCalls401890, 4, nullptr, 0, nullptr, 0, Ours(&::Area13_ClearCells), 0, false, Shape::kHandler},
-    {"Area13_SkipUnlessLeader8", 0x4018C0, 0x19, nullptr, 0, nullptr, 0, nullptr, 0, Ours(&::Area13_SkipUnlessLeader8), 0, false, Shape::kHandler},
+    {"Area13_SkipUnlessLeaderAdultNina", 0x4018C0, 0x19, nullptr, 0, nullptr, 0, nullptr, 0, Ours(&::Area13_SkipUnlessLeaderAdultNina), 0, false, Shape::kHandler},
     {"Area13_WalkToX", 0x4018E0, 0x54, kCalls4018E0, 1, nullptr, 0, nullptr, 0, Ours(&::Area13_WalkToX), 0, false, Shape::kHandler},
     {"Area13_WalkToZ", 0x401940, 0x4E, kCalls401940, 1, nullptr, 0, nullptr, 0, Ours(&::Area13_WalkToZ), 0, false, Shape::kHandler},
     {"Area13_TurnDirection", 0x401990, 0x11, nullptr, 0, nullptr, 0, nullptr, 0, Ours(&::Area13_TurnDirection), 0, false, Shape::kHandler},

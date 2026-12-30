@@ -159,7 +159,7 @@ const WorldMapTables kWm104 = {
 // The unowned callees (above).
 constexpr ::bof3::image::CodeVa kTurnToward121{bof3::addr::Area121_DirectionTo};
 constexpr ::bof3::image::CodeVa kMenuButton121{bof3::addr::Area121_MenuButton};
-constexpr ::bof3::image::CodeVa kHoldButton121{bof3::addr::Area121_Request4Button};
+constexpr ::bof3::image::CodeVa kHoldButton121{bof3::addr::Area121_LookButton};
 constexpr ::bof3::image::CodeVa kTurnKeys121{bof3::addr::Area121_TurnInput};
 constexpr ::bof3::image::CodeVa kGaugeFrame121{bof3::addr::Area121_DrawEnginePlate};
 constexpr ::bof3::image::CodeVa kSteamRise{bof3::addr::Area121_SteamRise};

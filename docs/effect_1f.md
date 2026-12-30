@@ -23,8 +23,8 @@ recorded route enters any of them (section 9). No divergence.
 | `Sprite_UpdateScreenScaled` | `0x52CD50` | 0x9A | calls from `Sprite_UpdateAllScaled`, E1A's `0x4656C0`; a tail `jmp` from E1A's `0x465840` | `0x801E08A4` |
 | `Sprite_UpdateAllScaled` | `0x52CDF0` | 0x26 | calls from `GameMode8_Frame`, `GameMode8_WaitFrame` | `0x801E0A0C` |
 | `Effect_ResetFirstSeven` | `0x52CE20` | 0x3C | a call from E1E's `0x52A370` | `0x801E0A88` |
-| `FieldPanel_KindPoints` | `0x52CE60` | 0x63 | calls from `FieldPanel_KindTotal`, FE1's `FieldPanel_DrawKindRow` | `0x801E0B14` |
-| `FieldPanel_KindTotal` | `0x52CED0` | 0x2C | a call from FE1's `FieldPanel_DrawTotal` | `0x801E0BC4` |
+| `FishingPanel_KindPoints` | `0x52CE60` | 0x63 | calls from `FishingPanel_KindTotal`, FE1's `FishingPanel_DrawKindRow` | `0x801E0B14` |
+| `FishingPanel_KindTotal` | `0x52CED0` | 0x2C | a call from FE1's `FishingPanel_DrawTotal` | `0x801E0BC4` |
 | `GameMode8_Frame` | `0x52CF00` | 0x23 | game mode 8's step table `0x656AB8` entry 1; a call from its entry 0 `0x496440` | `0x801E0C28` |
 | `GameMode8_TradeStep` | `0x52CF30` | 0x5 | `0x656AB8` entry 3 | `0x801E0C78` |
 | `GameMode8_WaitFrame` | `0x52CF40` | 0x19 | two calls from mode 8's step 2 `0x4964E0` | `0x801E0C98` |
@@ -39,7 +39,7 @@ no Breath of Fire III gameplay fact is stated here from memory.
 
 **Not all of this is effect code** (the brief's addendum asks for it to be
 said): `GameMode8_Frame`, `_TradeStep` and `_WaitFrame` are a game mode's
-steps; `FieldPanel_KindPoints` / `_KindTotal` are FE1's panel arithmetic;
+steps; `FishingPanel_KindPoints` / `_KindTotal` are FE1's panel arithmetic;
 `Sprite_UpdateAllScaled` walks the `Sprite_Objects` pool. They are part-5
 rows the coordinator cut into this group, not `hypothesis` rows of the
 labelling pass, and all fifteen are taken; the coordinator may move the
@@ -135,7 +135,7 @@ to 3, which is `ChoiceMenu_Run`.
 
 ### The kind points (`0x52CE60`, `0x52CED0`)
 
-- **`FieldPanel_KindPoints(kind, count)`**: the 36-byte record `kind & 0xFF`
+- **`FishingPanel_KindPoints(kind, count)`**: the 36-byte record `kind & 0xFF`
   at `0x66A6A0` (FE1 counted from `0x66A6AC`, the same fields at `+3` / `+6`):
   the count's low word at or above the threshold byte `+0xF` answers the
   points word `+0x12` - with the count's high word above it in eax, as the
@@ -143,7 +143,7 @@ to 3, which is `ChoiceMenu_Run`.
   threshold) * points / 10` (the last by the `0x66666667` multiply; every
   value is small and not negative, so it is the plain quotient). No divide
   by 0: below a threshold of 0 cannot happen.
-- **`FieldPanel_KindTotal`**: the sum over the 32 record-size bytes `Fish_RecordSizes` (`0x9040EC`)
+- **`FishingPanel_KindTotal`**: the sum over the 32 record-size bytes `Fish_RecordSizes` (`0x9040EC`)
   that are not 0; `ax` the sum's low word.
 
 ### Game mode 8's steps (`0x52CF00`, `0x52CF30`, `0x52CF40`)
@@ -175,7 +175,7 @@ loads `0x2C2 + set` and draws `GameMode8_WaitFrame` while two loads finish.
   `0x660438`: the CLUT word `+0x16` = `(word +4 << 6) | ((dword +0 sar 4) &
   0x3F)`, the size words `+0x18` / `+0x1A` from `+8` / `+0xA`, u, v `+0x14` /
   `+0x15` from `+0xC` / `+0xD`; `Gfx_CommitPrim(slot, 0x1C)`. Answers the
-  primitive (callers write through it: FE1's `FieldPanel_DrawKindIcon`).
+  primitive (callers write through it: FE1's `FishingPanel_DrawKindIcon`).
 
 ## 2. Calling convention, arguments, answers
 
@@ -184,13 +184,13 @@ steps take nothing. The helpers are cdecl:
 
 | Function | Reads of its arguments | Answer (compared) |
 |---|---|---|
-| `FieldPanel_KindPoints` | the kind's byte (`and eax, 0xFF`), the count's word (`cmp ax`, `and 0xFFFF`) - and its high word into the answer on one path | eax whole (`ret_mask` 0xFFFFFFFF) |
-| `FieldPanel_KindTotal` | - | ax (0xFFFF: above it the last callee's eax) |
+| `FishingPanel_KindPoints` | the kind's byte (`and eax, 0xFF`), the count's word (`cmp ax`, `and 0xFFFF`) - and its high word into the answer on one path | eax whole (`ret_mask` 0xFFFFFFFF) |
+| `FishingPanel_KindTotal` | - | ax (0xFFFF: above it the last callee's eax) |
 | `UiSprite_SetMode` | the index's byte; the slot whole (to `Gfx_CommitPrim`) | none (eax the commit's; no caller reads it) |
 | `UiSprite_Draw` | the sprite's byte; the slot whole; x, y as s16 (`movsx`) | eax whole |
 | `Sprite_UpdateScreenScaled` | - | eax whole (defined on every path; its callers drop it) |
 
-**Pushed with leftovers**: `FieldPanel_KindTotal` pushes the count from
+**Pushed with leftovers**: `FishingPanel_KindTotal` pushes the count from
 `movzx ax, al` (eax's high word left) and `ExtraSlots_PickItem` pushes the
 item for `Inventory_Remove` / `Inventory_Add` as `ebx` / `eax` over a byte
 load. Ours passes the byte; the fuzz compares those arguments at the width
@@ -212,7 +212,7 @@ clones whose name contains it.
   (about 2,000 each).
 - **Callees re-listed**: `Sprite_UpdateScreenScaled`,
   `Sprite_UpdateAllScaled` (`kPhase`: their recorders log `Sprite_Current`);
-  `FieldPanel_KindPoints` (byte, word); `Inventory_Remove` / `_Add` (three
+  `FishingPanel_KindPoints` (byte, word); `Inventory_Remove` / `_Add` (three
   bytes, `kFlag`, and half the time a byte of the id list moved - the real
   ones rewrite it, and `PickItem` counts it after them); `Gfx_CommitPrim` (the
   primitive at the cursor noted as it stands when committed, then the cursor
@@ -246,7 +246,7 @@ clones whose name contains it.
   mask, a slot byte, a list byte, a count byte, `Sprite_Current +3` / `+4`,
   `+0x3C` / `+0x60`.
 
-**Result, in this worktree**: `BOF3X_SHADOW=effect_1f` headless, exit 0: **120,000 rounds over 15 functions (8,000 each), 571,167 calls to the stand-ins, 0 mismatches**; 24,884 bytes of state in 46 regions. Coverage: every table entry reached (2,589..2,745 each), `Inventory_Remove` 356, `Inventory_Add` 197, `Sprite_UpdateScreenScaled` 120,135 (as a recorder), `FieldPanel_KindPoints` 128,018, `Effect_ReleaseAt` 104,000. `BOF3X_SHADOW='*'`: exit 0, 680 self-test lines, every one 0 mismatches, `inject: 6910 ours, 0 left original`; the same with `BOF3X_WIDE=1`: exit 3 at `battle_e7` (`GeneWin_ListSlideOut` 503 rounds, 1,832 in all: its slide bound reads DIV-0041's widened operand; not this group's code, and the main checkout holds another session's uncommitted `battle_e7` / `widescreen.h` edits), before `effect_1f` runs - `BOF3X_SHADOW=effect_1f BOF3X_WIDE=1` alone: exit 0, the same 571,167 calls, 0 mismatches (none of the fifteen has a widened operand).
+**Result, in this worktree**: `BOF3X_SHADOW=effect_1f` headless, exit 0: **120,000 rounds over 15 functions (8,000 each), 571,167 calls to the stand-ins, 0 mismatches**; 24,884 bytes of state in 46 regions. Coverage: every table entry reached (2,589..2,745 each), `Inventory_Remove` 356, `Inventory_Add` 197, `Sprite_UpdateScreenScaled` 120,135 (as a recorder), `FishingPanel_KindPoints` 128,018, `Effect_ReleaseAt` 104,000. `BOF3X_SHADOW='*'`: exit 0, 680 self-test lines, every one 0 mismatches, `inject: 6910 ours, 0 left original`; the same with `BOF3X_WIDE=1`: exit 3 at `battle_e7` (`GeneWin_ListSlideOut` 503 rounds, 1,832 in all: its slide bound reads DIV-0041's widened operand; not this group's code, and the main checkout holds another session's uncommitted `battle_e7` / `widescreen.h` edits), before `effect_1f` runs - `BOF3X_SHADOW=effect_1f BOF3X_WIDE=1` alone: exit 0, the same 571,167 calls, 0 mismatches (none of the fifteen has a widened operand).
 
 ## 4. Divergence
 
@@ -296,8 +296,8 @@ bytes in place (section 6).
 - **L3 Reads by unchecked indexes, no fault** (D200): `UiSprite_SetMode` by a byte
   into ten records (`UiSprite_Sheet` follows at `+0xA4`), `UiSprite_Draw`
   into 74 (`0x6608D8`'s bytes follow) - every constant index at the 131
-  call sites is inside (0..9 and 0..0x48); `FieldPanel_KindPoints` by a byte
-  into the kinds' records (32 counted by `FieldPanel_KindTotal`);
+  call sites is inside (0..9 and 0..0x48); `FishingPanel_KindPoints` by a byte
+  into the kinds' records (32 counted by `FishingPanel_KindTotal`);
   `ExtraSlots_PickItem` by the s16 words `+0x36` / `+0x3A` into the 128-byte
   id list, and by an id into `NameTable_Accessories`. All read the image or
   the save block in place, the same on both sides.
@@ -326,8 +326,8 @@ fuzz (8,000 rounds); the count is the mismatching rounds.
 | `Sprite_UpdateScreenScaled` | C54 +0x3C held at 1, C55 put back + 1, C56 mask, C57 lift << 2, C58 `far > 1`, C59 eax at 0, C60 put back on the record before the call | 7,982; 8,000; 2,914; 2,088; 730; 533; 303 |
 | `Sprite_UpdateAllScaled` | C61 in-use byte +1, C62 29 records | 8,000; 3,990 |
 | `Effect_ResetFirstSeven` | C63 six records, C64 +5 for +4, C65 from 8, C66 state 3 | 8,000 each |
-| `FieldPanel_KindPoints` | C67 threshold +0xE, C68 `>`, C68b `low + 1 >=`, C69 high word dropped, C70 `* 9`, C71 `/ 9` | 2,369; a fault; 630; 5,930; 678; 778 |
-| `FieldPanel_KindTotal` | C72 31 kinds, C73 kind + 1 | 4,000; 8,000 |
+| `FishingPanel_KindPoints` | C67 threshold +0xE, C68 `>`, C68b `low + 1 >=`, C69 high word dropped, C70 `* 9`, C71 `/ 9` | 2,369; a fault; 630; 5,930; 678; 778 |
+| `FishingPanel_KindTotal` | C72 31 kinds, C73 kind + 1 | 4,000; 8,000 |
 | `GameMode8_*` | C74 first two calls swapped, C75 the sprite pass dropped, C76 the other raw callee | 8,000 each |
 | `UiSprite_SetMode` | C77 `d0 & 7`, C78 `dC & 0x300`, C79 `& 0x70`, C80 dfe 1, C81 size 0xD | 277; 3,929; 5,139; 8,000; 8,000 |
 | `UiSprite_Draw` | C82 colour, C83 x for y, C84 `& 0x1F`, C85 height from +8, C86 v from +0xC, C87 `Gpu_SetSprt` after the colour, C88 commit before the last byte, C89 x not narrowed to s16, C90 answer + 1 | 8,000; 8,000; 754; 5,306; 7,678; 7,957; 7,317; 8,000; 8,000 |
@@ -397,7 +397,7 @@ calls no cut row but its own). `0x52B6C0` and `0x593950` are called raw
 | `Effect_ResetFirstSeven` | E1E `0x52A370` |
 | `ChoiceMenu_Run` | E1E `0x52A420`'s table `0x6602E0` (cell, no rebinding) |
 | `ExtraSlots_Step` | `ChoiceMenu_Choices` (ours); `Field_IdleActions[13]` `0x522B40`'s cell by word 0x100 (Capcom's, cell) |
-| `FieldPanel_KindPoints`, `_KindTotal` | FE1's `FieldPanel_DrawKindRow`, `FieldPanel_DrawTotal` (ours, rebound) |
+| `FishingPanel_KindPoints`, `_KindTotal` | FE1's `FishingPanel_DrawKindRow`, `FishingPanel_DrawTotal` (ours, rebound) |
 | `GameMode8_*` | mode 8's table `0x656AB8` and `0x496440`, `0x4964E0` (Capcom's) |
 
 ## 8. The rebinding
@@ -408,8 +408,8 @@ fifteen, in three files.
 - **Rebound** (the value unchanged, one line each): `field_e1_callees.h`'s
   `kDrawMode` = `bof3::addr::UiSprite_SetMode`, `kDrawSprite` =
   `bof3::addr::UiSprite_Draw`, `kKindPoints` =
-  `bof3::addr::FieldPanel_KindPoints`, `kKindTotal` =
-  `bof3::addr::FieldPanel_KindTotal`, and the `#include "bof3/symbols.gen.h"`
+  `bof3::addr::FishingPanel_KindPoints`, `kKindTotal` =
+  `bof3::addr::FishingPanel_KindTotal`, and the `#include "bof3/symbols.gen.h"`
   it lacked. `field_e1.cpp` still calls through `SH_AT` with them, so FE1's
   fuzz keys stand.
 - **Left raw, on purpose**: `field_e1_fuzz.cpp`'s `CallSite` tables (the

@@ -708,7 +708,7 @@ extern "C" void __cdecl Char_GainHp(unsigned amount, unsigned member) {
 // too). Then the record Field_State +0x148 names (not the member's): with HP
 // at most a quarter of +0x20 (>> 2), its state word +0x10 and Field_State's
 // word +0x90 |= 0x2000. Answers what it took: the first argument whole, or
-// HP - 1 (0xFFFFFFFF at HP 0); Field_Bit80Tick reads ax. PSX twin 0x80168AB4
+// HP - 1 (0xFFFFFFFF at HP 0); Field_PoisonTick reads ax. PSX twin 0x80168AB4
 // (pairs_propagated "call").
 extern "C" std::uint32_t __cdecl Char_LoseHp(std::uint32_t amount, unsigned member_arg) {
     unsigned char* const rec = MemberRecord(static_cast<unsigned char>(member_arg));

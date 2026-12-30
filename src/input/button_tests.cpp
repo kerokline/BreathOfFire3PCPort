@@ -255,20 +255,20 @@ U RunS1(U16 press) {
     Sprite_Current = g_scratch;
     Effect_Objects[1].state = 0x55;
     Effect_Objects[3].state = 0x66;
-    CharStats_ExtraItem = 0;
+    Fishing_Lure = 0;
     B(::bof3::Img(0x904130)) = 1;
-    Effect1e_Choice = 0;
+    FishingPanel_Choice = 0;
     Input_Pressed = press;
     ::FishingPanel_S1Buttons();
     return static_cast<U>(g_scratch[2]) | static_cast<U>(g_scratch[3]) << 8 | static_cast<std::uint32_t>(Effect_Objects[1].state) << 16 |
            static_cast<std::uint32_t>(Effect_Objects[3].state) << 24;
 }
 U RunLatch(U16 press) {
-    Effect1e_PressNow = 0x5A;
-    Effect1e_PressWas = 0;
+    FishingPanel_PressNow = 0x5A;
+    FishingPanel_PressWas = 0;
     Input_Pressed = press;
     ::FishingPanel_PressLatch();
-    return static_cast<std::uint32_t>(Effect1e_PressWas) | static_cast<std::uint32_t>(Effect1e_PressNow) << 8;
+    return static_cast<std::uint32_t>(FishingPanel_PressWas) | static_cast<std::uint32_t>(FishingPanel_PressNow) << 8;
 }
 U RunReady(U16 press) {
     std::memset(g_scratch, 0, sizeof g_scratch);

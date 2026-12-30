@@ -127,7 +127,7 @@ const ah::Clone kClones170[] = {
 enum : unsigned { k170Arm5, k170Arm15, k170Arm25, k170State, k170Set, k170Clear, k170Init, k170Tail, k170Step, k170Trig19, k170Trig20, k170Trig56 };
 const ah::Clone kClones171[] = {
     {"Area171_ChoiceArmTail10", 0x427540, 0x2D, kCalls427540, AH_N(kCalls427540), nullptr, 0, nullptr, 0, OURS(Area171_ChoiceArmTail10), 0, false, S::kChoice},
-    {"Area171_Leader89Gate", 0x427570, 0x90, kCalls427570, AH_N(kCalls427570), nullptr, 0, nullptr, 0, OURS(Area171_Leader89Gate), 0, false, S::kHandler},
+    {"Area171_LeaderMomoGate", 0x427570, 0x90, kCalls427570, AH_N(kCalls427570), nullptr, 0, nullptr, 0, OURS(Area171_LeaderMomoGate), 0, false, S::kHandler},
     {"Area171_SpawnEffect92", 0x427600, 0xA1, kCalls427600, AH_N(kCalls427600), nullptr, 0, nullptr, 0, OURS(Area171_SpawnEffect92), 0, false, S::kHandler},
     {"Area171_InitClearFlag74", 0x4276B0, 0x19, kCalls4276B0, AH_N(kCalls4276B0), nullptr, 0, nullptr, 0, OURS(Area171_InitClearFlag74), 0, false, S::kInit},
     {"Area171_MembersFrame", 0x4276D0, 0x1D7, kCalls4276D0, AH_N(kCalls4276D0), nullptr, 0, nullptr, 0, OURS(Area171_MembersFrame), 0, false, S::kCallee},
@@ -140,7 +140,7 @@ const ah::Clone kClones171[] = {
 enum : unsigned { k171Choice, k171Gate, k171Spawn, k171Init, k171Frame, k171Rect, k171Tail, k171Step, k171Arrive, k171Trig55 };
 const ah::Clone kClones172[] = {
     {"Area172_ClearFlag4E", 0x427BB0, 0x10, kCalls427BB0, AH_N(kCalls427BB0), nullptr, 0, nullptr, 0, OURS(Area172_ClearFlag4E), 0, false, S::kHandler},
-    {"Area172_SkipIfMember89Is4", 0x427BC0, 0x48, nullptr, 0, nullptr, 0, nullptr, 0, OURS(Area172_SkipIfMember89Is4), 0, false, S::kHandler},
+    {"Area172_SkipIfMemberRei", 0x427BC0, 0x48, nullptr, 0, nullptr, 0, nullptr, 0, OURS(Area172_SkipIfMemberRei), 0, false, S::kHandler},
     {"Area172_RunFall", 0x427C10, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, OURS(Area172_RunFall), 0, false, S::kHandler},
     {"Area172_FallStart", 0x427C30, 0x7D, nullptr, 0, nullptr, 0, nullptr, 0, OURS(Area172_FallStart), 0, false, S::kState},
     {"Area172_FallStep", 0x427CB0, 0x139, kCalls427CB0, AH_N(kCalls427CB0), nullptr, 0, nullptr, 0, OURS(Area172_FallStep), 0, false, S::kState},

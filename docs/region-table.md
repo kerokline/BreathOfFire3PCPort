@@ -131,7 +131,7 @@ add up to its frame (1,924,181 + 1,630,375 = 3,554,556, 772 short of
 frame, not in the names. The round base merged `main`, which renamed three
 members since 2.3's commit `65b7810f` (`Area111_Grid` and
 `Area111_GridStart` to `Area111_SlidingPlatforms` and `..Start`,
-`AreaW1f_OtherCounter` to `AreaW1f_PartnerCounter`, commit `43c7a629`) and
+`AreaW1f_OtherCounter` to `Area75_PartnerCounter`, commit `43c7a629`) and
 moved no extent: the same count measured on `65b7810f`'s `symbols.toml`
 gives the same members and bytes.
 

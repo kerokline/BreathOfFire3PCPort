@@ -204,7 +204,7 @@ address	header	constant	data
 0x685D90	src/game/magic_fx_reached_callees.h	kSparkleCurrent	BattleItems_SparkleCurrent
 0x695C38	src/game/magic_s24_callees.h	kMotePool	Fx105_MotePool
 0x69FC30	src/game/magic_s29_callees.h	kMotePool	DivineMote_Pool
-0x6BC709	src/game/effect_1e_callees.h	kChoice	Effect1e_Choice
+0x6BC709	src/game/effect_1e_callees.h	kChoice	FishingPanel_Choice
 0x6BC880	src/game/shop_states_callees.h	kSaveBack	Rest2c_SaveBack
 0x6BC8AB	src/game/shop_states2_callees.h	kChoice	ShopStates2_Choice
 0x6BC8AC	src/game/shop_states2_callees.h	kCount	ShopStates2_Count
@@ -584,10 +584,10 @@ address	header	constant	data
 0x93985E	src/game/field_e2_callees.h	kTradeStep	Effect1g_TradeStep
 0x9398CF	src/game/rest_2d_callees.h	kState	AreaW0c_AnswerMark
 0x93993D	src/game/rest_2c_callees.h	kFigureRgb	Shisu_ModelARgb
-0x939A1C	src/game/effect_1e_callees.h	kSpriteIndex	Effect1a_PanelObject
-0x939A20	src/game/effect_1a_callees.h	kPanelScript	Effect1a_PanelScript
-0x939A24	src/game/effect_1a_callees.h	kPanelSet	Effect1a_PanelSet
-0x939A28	src/game/field_e1_callees.h	kBlink	Effect1e_Blink
+0x939A1C	src/game/effect_1e_callees.h	kSpriteIndex	FishingPanel_Object
+0x939A20	src/game/effect_1a_callees.h	kPanelScript	FishingPanel_Script
+0x939A24	src/game/effect_1a_callees.h	kPanelSet	FishingPanel_Set
+0x939A28	src/game/field_e1_callees.h	kBlink	FishingPanel_Blink
 0x939A3D	src/game/rest_4b_callees.h	kBoardTrack	Rest4d_Again
 0x939A3E	src/game/area_w4c_callees.h	kChoiceByte3E	Rest4b_BoardState
 0x939A3E	src/game/rest_4d_callees.h	kState	Rest4b_BoardState
@@ -679,5 +679,5 @@ address	header	constant	data
 0x93C2A0	src/game/battle_phases_callees.h	kC2A0	BattleWindows_MsgHead
 0x93C2A1	src/game/battle_e5_callees.h	kMsgCount	BattleActorCopies_QueueWrite
 0x93C2A1	src/game/battle_misc_callees.h	kQueueWrite	BattleActorCopies_QueueWrite
-0x93C340	src/game/area_w1f_callees.h	kPhase	AreaW1f_Phase
-0x93C34F	src/game/area_w1f_callees.h	kPlayerEffect	AreaW1f_PlayerEffect
+0x93C340	src/game/area_w1f_callees.h	kPhase	Area75_Phase
+0x93C34F	src/game/area_w1f_callees.h	kPlayerEffect	Area75_PlayerEffect

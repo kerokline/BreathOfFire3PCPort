@@ -134,11 +134,11 @@ extern "C" void __cdecl Area144_WalkToZ1D8(void) {
 
 // original 0x421000 (area 144 +0x3C[2]; PSX 0x801F3AB4): the third party
 // record's +0x89 4, the script position + 3.
-extern "C" void __cdecl Area144_SkipIfMember3Is4(void) { SkipIf(::bof3::Img(Party_Members_addr) + 0x321, 4); }
+extern "C" void __cdecl Area144_SkipIfThirdIsRei(void) { SkipIf(::bof3::Img(Party_Members_addr) + 0x321, 4); }
 
 // original 0x421020 (area 144 +0x3C[3]; PSX 0x801F3AEC): the third record's
 // +0x89 2, the script position + 3.
-extern "C" void __cdecl Area144_SkipIfMember3Is2(void) { SkipIf(::bof3::Img(Party_Members_addr) + 0x321, 2); }
+extern "C" void __cdecl Area144_SkipIfThirdIsGarr(void) { SkipIf(::bof3::Img(Party_Members_addr) + 0x321, 2); }
 
 // original 0x421040 (area 144 +0x3C[4]; PSX 0x801F3B24): d = (0x1C0000 -
 // the running object's z) >> 15; not 0: the running object's direction 1,
@@ -215,8 +215,8 @@ extern "C" void __cdecl Area144_ChoiceDropIn(void) {
 void Area144_Inject() {
     BOF3_INJECT(Area144_SceneByRowFlags);
     BOF3_INJECT(Area144_WalkToZ1D8);
-    BOF3_INJECT(Area144_SkipIfMember3Is4);
-    BOF3_INJECT(Area144_SkipIfMember3Is2);
+    BOF3_INJECT(Area144_SkipIfThirdIsRei);
+    BOF3_INJECT(Area144_SkipIfThirdIsGarr);
     BOF3_INJECT(Area144_WalkToZ1C0);
     BOF3_INJECT(Area144_SpawnEffect85);
     BOF3_INJECT(Area144_MoveKind2Here);

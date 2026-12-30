@@ -54,7 +54,7 @@ extern "C" void __cdecl Area179_ChoiceMessageByAnswer(void) { ChoiceMessageByAns
 extern "C" void __cdecl Area179_Init(void) {
     if (Scenario_Chapter > 7) AH_AT(void (__cdecl*)(void), at::kFieldReset.v)();
     const unsigned char fd = Area_ZoneId;
-    B(::bof3::Img(AreaW4d_HookArmed_addr)) = 0;
+    B(::bof3::Img(Area185_ExitArmed_addr)) = 0;
     if (fd != 0) AH_CALL(Sound_PlayEffect)(0x20C);
 }
 

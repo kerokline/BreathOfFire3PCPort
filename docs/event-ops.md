@@ -53,7 +53,7 @@ means the function is pointer-less and not in the trace list.
 | `0x5302C0` | `Field_LeaderSwapTest` | `FUN_801B667C` | 0x5E | 318 | the swap button |
 | `0x530320` | `Party_CanSwap` | - | 0x5D | - | whether the party may swap (found here) |
 | `0x530380` | `Field_LeaderMenuTest` | `FUN_801B6750` | 0x54 | 318 | the menu button |
-| `0x5303E0` | `Field_LeaderRequest4Test` | `FUN_801B687C` | 0x4B | 318 | button 0x903586 held: request 4 |
+| `0x5303E0` | `Field_LeaderLookTest` | `FUN_801B687C` | 0x4B | 318 | button 0x903586 held: request 4 |
 | `0x530430` | `Field_LeaderRequest9Test` | `FUN_801B6908` | 0x4E | 318 | the pad's 0x800: request 9 |
 | `0x530480` | `Field_LeaderDirection` | `FUN_801B69AC` | 0xAE | 180 | the direction held |
 | `0x530530` | `Field_EffectAhead` | - | 0x73 | - | the effect ahead (found here) |

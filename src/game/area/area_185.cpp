@@ -100,11 +100,11 @@ extern "C" void __cdecl Area185_ChoiceSetFacility0(void) {
 // point with flags 4; off the square the byte set. al 0 always.
 extern "C" unsigned char __cdecl Area185_StepHook(std::int32_t x, std::int32_t z) {
     if (static_cast<std::uint16_t>(High(x) - 0x41) > 3 || static_cast<std::uint16_t>(High(z) - 0x14) > 3) {
-        B(::bof3::Img(AreaW4d_HookArmed_addr)) = 1;
+        B(::bof3::Img(Area185_ExitArmed_addr)) = 1;
         return 0;
     }
-    if (B(::bof3::Img(AreaW4d_HookArmed_addr)) == 0) return 0;
-    B(::bof3::Img(AreaW4d_HookArmed_addr)) = 0;
+    if (B(::bof3::Img(Area185_ExitArmed_addr)) == 0) return 0;
+    B(::bof3::Img(Area185_ExitArmed_addr)) = 0;
     AH_CALL(Sound_PlayEffect)(0x20C);
     ChangeToReturnPoint();
     return 0;

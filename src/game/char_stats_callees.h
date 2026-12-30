@@ -42,7 +42,7 @@ constexpr ::bof3::image::Va kInvIds{0x656B00};        // id list pointer per cat
 constexpr ::bof3::image::Va kInvCounts{0x656B14};     // count list pointer per category (the fifth is 0)
 constexpr ::bof3::image::Va kKeyItems{0x904554};      // 32 id bytes (the PSX 0x80145448)
 constexpr ::bof3::image::Va kExtraAccessory{0x904130};   // u8: Inventory_Count's category-3 extras
-// kExtraItem: now CharStats_ExtraItem (symbols.toml). u8, with its count at 0x90412F
+// kExtraItem: now Fishing_Lure (symbols.toml). u8, with its count at 0x90412F
 // kExtraCount: now CharStats_ExtraCount (symbols.toml).
 constexpr ::bof3::image::Va kTextRecords{0x904CE0};   // Text_Records, 32 bytes each
 // The item tables (symbols.toml's NameTable_*), their strides and the fields

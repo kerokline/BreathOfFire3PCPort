@@ -17,7 +17,7 @@
 //   Party_HealJoined        none
 //   Party_Remove            1 word (a byte used)
 //   Sprite_FlashClut        1 word (a byte used, below 4)
-//   Char_LoseHp             2 words, answers in eax (Field_Bit80Tick reads ax)
+//   Char_LoseHp             2 words, answers in eax (Field_PoisonTick reads ax)
 //   Field_SetStatus80       none
 //   Field_CellTriggerAt     4 words: the table, the count, x, z; answers in eax
 //   MapView_FillCells       none

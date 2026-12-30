@@ -272,7 +272,7 @@ const std::uint32_t kArriveHandlers[kArriveCases] = {
 };
 const Callees kOriginals = {
     Field_LeaderTalkTest, Field_LeaderSwapTest, Field_LeaderMenuTest, Field_LeaderActionTest,
-    Field_LeaderRequest4Test, Field_LeaderRequest9Test,
+    Field_LeaderLookTest, Field_LeaderRequest9Test,
     Field_LeaderDirection, Field_LeaderStepTarget, Field_LeaderPushObjects, Field_LeaderPushCount,
     Field_LeaderSetPace, Field_EncounterDue, Field_LeaderStepTick, Field_LeaderEffectTest, Field_LeaderStepCell,
     Party_CanSwap, Field_EffectAhead, Area_PassageAhead, Field_FacingObject, Field_ObjectInPath, Field_CellAround,
@@ -329,10 +329,10 @@ template <typename T> T Fn(std::uint32_t address) { return CodeFn(T, address); }
 
 const Callees kOriginals = {
     Field_LeaderStepLands, Field_SpotFree, Field_WayBlocked4, Field_CellsBlock, Field_WayBlocked,
-    Field_LeaderStepTick, Field_EquipTick, Field_Bit20Tick, Field_FloorDamage, Field_Tile89, Field_Tile8A,
+    Field_LeaderStepTick, Field_EquipTick, Field_ConfusionTick, Field_FloorDamage, Field_Tile89, Field_Tile8A,
     Field_TileD0, Field_TileA4, MoveCmd_TestFB, AreaMap_ByteAt, Field_LeaderAnimation, Field_ChangeArea,
     Area_LinkAt, AreaMap_CellsAll, AreaMap_CellsNone, Sprite_EnsureAnimation, Field_JumpStart, Sprite_ClearSteps,
-    Field_EncounterDue, Field_LeaderEffectTest, Scenario_ArriveHook, Field_Bit80Tick, Field_LeaderWalk,
+    Field_EncounterDue, Field_LeaderEffectTest, Scenario_ArriveHook, Field_PoisonTick, Field_LeaderWalk,
     Member_ClearState, Sprite_ShadeFadeBegin, MapView_GroundAt, Sprite_SetAnimation, Party_Members_SwapFields,
     Field_MemberSprite, Sprite_LoadPalette, MapView_SetElevation, Encounter_RollInitiative, Sprite_ScriptTick,
     Area_PassageAhead, EventScript_Run, Msg_OpenScript, Msg_OpenSystem, Flags_Test, Flags_Set, Sound_PlayEffect,
@@ -840,7 +840,7 @@ std::uint32_t g_edge_no_area = 0;
 // Field_ScriptFlags2 bit 5 a jump; else Field_StepCount counted (twice on a
 // diagonal), the steps cleared, the encounter test (Field_ScriptFlags2 bit 12,
 // state 5), the effect test with the pace from before, the chapter's arrive
-// hook (a stop), Field_Bit80Tick, and while a direction or the confirm button
+// hook (a stop), Field_PoisonTick, and while a direction or the confirm button
 // is held, Field_LeaderWalk again; else standing.
 // As the original has it: the pace the effect test gets is the one read
 // before the ticks, though Field_State +0x128 is set to 3 just before it.
@@ -1938,7 +1938,7 @@ extern "C" unsigned char __cdecl Field_LeaderMenuTest(void) {
 
 // original 0x5303E0 (PSX FUN_801B687C): the button 0x903586 held and bit 13
 // of Field_ScriptFlags clear - Field_Request 4, the pose, state 1 sub-state 0.
-extern "C" unsigned char __cdecl Field_LeaderRequest4Test(void) {
+extern "C" unsigned char __cdecl Field_LeaderLookTest(void) {
     if (Byte(::bof3::Img(kFlagsHi)) & 0x20) return 0;
     if (!(Field_InputHeld & event_ops::Word(event_ops::At(::bof3::Img(Gfx_UnpackScratch_addr) + 0x1f006)))) return 0;
     Field_Request = 4;
@@ -2247,7 +2247,7 @@ void Field4_Inject() {
     BOF3_INJECT(Field_LeaderSwapTest);
     BOF3_INJECT(Party_CanSwap);
     BOF3_INJECT(Field_LeaderMenuTest);
-    BOF3_INJECT(Field_LeaderRequest4Test);
+    BOF3_INJECT(Field_LeaderLookTest);
     BOF3_INJECT(Field_LeaderRequest9Test);
     BOF3_INJECT(Field_LeaderDirection);
     BOF3_INJECT(Field_EffectAhead);

@@ -111,7 +111,7 @@ the reading of each PC twin says which).
 |---|---|---|---|
 | boot `0x8014f5c0` | `6d64` / `76d8` | `Transition_DrawTile` `0x495750` ours, *by reading*: the PSX tile 320 x 240, colour `level >> 7`, `level += step`, the sign returned - the PC's evidence line term for term | **same** (`mode_flow.cpp`) |
 | boot `0x80159108` | `115ec` / `11480` | `AreaMap_DrawBackdrop` `0x571BE0` ours | **same** |
-| AREA030 `0x801e1734` | `e3cc0` / `e39d0` | `FieldPanel_DrawShade` `0x52D5C0` ours | **same** |
+| AREA030 `0x801e1734` | `e3cc0` / `e39d0` | `FishingPanel_DrawShade` `0x52D5C0` ours | **same** |
 | SHOP `0x801df800`, `0x801d6ea4` (one PSP function) | `1f370c` / `1f33f8` | `Menu_DrawBlackScreen` `0x580970` ours | **same** |
 | AREA082 `0x801f52d8` | `6e5d8` / `6e30c` | `EffectKind18Sub3F_WhiteOut` `0x507BC0` ours | **same** |
 | SCENA17 `0x801f8914` | `2b8214` / `2b8064` | `Scena17_DrawFade` `0x56CBA0` ours | **same** |

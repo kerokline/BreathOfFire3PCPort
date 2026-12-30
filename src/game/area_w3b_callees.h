@@ -143,7 +143,7 @@ constexpr ::bof3::image::CodeVa kDirectionTo{bof3::addr::Area121_DirectionTo};
 constexpr ::bof3::image::CodeVa kStepOffObject{bof3::addr::Area121_StepOffObject};
 constexpr ::bof3::image::CodeVa kLeaderControl{bof3::addr::Area121_LeaderControl};
 constexpr ::bof3::image::CodeVa kMenuButton{bof3::addr::Area121_MenuButton};
-constexpr ::bof3::image::CodeVa kRequest4Button{bof3::addr::Area121_Request4Button};
+constexpr ::bof3::image::CodeVa kRequest4Button{bof3::addr::Area121_LookButton};
 constexpr ::bof3::image::CodeVa kTurnInput{bof3::addr::Area121_TurnInput};
 constexpr ::bof3::image::CodeVa kBoatFollow{bof3::addr::Area121_BoatFollow};
 constexpr ::bof3::image::CodeVa kEnginePlate{bof3::addr::Area121_DrawEnginePlate};

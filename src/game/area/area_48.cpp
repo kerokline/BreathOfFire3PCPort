@@ -44,7 +44,7 @@ void FlagsToggle(unsigned char* bits, unsigned index) {
 // MoveScript_Object read again after every call.
 void MoveScriptObject(unsigned char dir) {
     Sprite_Current[8] = dir;
-    MoveScript_Object[7] = static_cast<unsigned char>(B(::bof3::Img(AreaW1c_Count48_addr)) << 2);
+    MoveScript_Object[7] = static_cast<unsigned char>(B(::bof3::Img(Area48_Count_addr)) << 2);
     if (MoveScript_Object[7] != 0) {
         if (AH_CALL(MoveScript_ObjectKind)() == 2) {
             AH_CALL(MoveCmd_MoveKind2)(Sprite_Current[8]);
@@ -63,7 +63,7 @@ void MoveScriptObject(unsigned char dir) {
 
 // The count 0x92BEE7 as area 48 reads it: 2, 6, 8, or any other.
 unsigned char ByCount(unsigned char two, unsigned char six, unsigned char eight, unsigned char other) {
-    switch (B(::bof3::Img(AreaW1c_Count48_addr))) {
+    switch (B(::bof3::Img(Area48_Count_addr))) {
     case 2: return two;
     case 6: return six;
     case 8: return eight;
@@ -113,8 +113,8 @@ extern "C" void __cdecl Area48_ToggleFlagD(void) {
 extern "C" void __cdecl Area48_BumpCount(void) {
     Field_ActiveMember[0x80] = static_cast<unsigned char>(Field_ActiveMember[0x80] & 0xFE);
     if (B(::bof3::Img(Character_IndexById_addr) + B(::bof3::Img(Party_Members_addr) + 0x89)) != 1) return;
-    const unsigned char count = B(::bof3::Img(AreaW1c_Count48_addr));
-    if (count < 8) B(::bof3::Img(AreaW1c_Count48_addr)) = static_cast<unsigned char>(count + 1);
+    const unsigned char count = B(::bof3::Img(Area48_Count_addr));
+    if (count < 8) B(::bof3::Img(Area48_Count_addr)) = static_cast<unsigned char>(count + 1);
     AH_CALL(Sound_PlayEffect)(0x20D);
 }
 
@@ -138,7 +138,7 @@ extern "C" void __cdecl Area48_PoseByCount(void) {
 // the count 0 and the byte 0x803490's bit 0 set.
 extern "C" void __cdecl Area48_ResetCount(void) {
     const unsigned char byte = B(::bof3::Img(MoveScript_PartyRecords_addr) + 0x10);
-    B(::bof3::Img(AreaW1c_Count48_addr)) = 0;
+    B(::bof3::Img(Area48_Count_addr)) = 0;
     B(::bof3::Img(MoveScript_PartyRecords_addr) + 0x10) = static_cast<unsigned char>(byte | 1);
 }
 

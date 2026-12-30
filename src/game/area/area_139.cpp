@@ -46,7 +46,7 @@ unsigned FindCell(U table, unsigned count, unsigned stride, std::int32_t x, std:
 // original 0x41F510 (area 139 +0x3C[0]; PSX 0x801F42F4): the active member's
 // +0x80 bit 0 cleared; the leader's +0x89 at 5: story flag 0x4D,
 // MoveCmd_TestFB(4, 0xD), Sprite_Current's +0 = 0 (read after the calls).
-extern "C" void __cdecl Area139_FlagIfLeader89Is5(void) {
+extern "C" void __cdecl Area139_FlagIfLeaderMomo(void) {
     unsigned char* const member = Field_ActiveMember;
     member[0x80] = static_cast<unsigned char>(member[0x80] & 0xFE);
     if (B(::bof3::Img(Party_Members_addr) + 0x89) != 5) return;
@@ -67,6 +67,6 @@ extern "C" unsigned char __cdecl Area139_CellHook(std::int32_t x, std::int32_t z
 }
 
 void Area139_Inject() {
-    BOF3_INJECT(Area139_FlagIfLeader89Is5);
+    BOF3_INJECT(Area139_FlagIfLeaderMomo);
     BOF3_INJECT(Area139_CellHook);
 }

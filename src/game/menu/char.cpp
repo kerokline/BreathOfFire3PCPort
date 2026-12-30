@@ -917,7 +917,7 @@ extern "C" unsigned short __cdecl Inventory_Count(unsigned category, unsigned it
     }
     if (cat == 3) {
         if (char_stats::At(::bof3::Img(char_stats::at::kExtraAccessory.v))[0] == id) ++n;
-        if (CharStats_ExtraItem == id) n = static_cast<unsigned char>(n + CharStats_ExtraCount);
+        if (Fishing_Lure == id) n = static_cast<unsigned char>(n + CharStats_ExtraCount);
     }
     return n;
 }

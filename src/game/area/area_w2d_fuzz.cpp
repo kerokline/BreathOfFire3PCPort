@@ -147,8 +147,8 @@ enum : unsigned {
 const ah::Clone kClones103[] = {
     {"Area103_TalkByMember", 0x4144E0, 0x51, kCalls4144E0, AH_N(kCalls4144E0), nullptr, 0, nullptr, 0, OURS(Area103_TalkByMember), 0, false, S::kHandler},
     {"Area103_FirstListedMember", 0x414540, 0x70, nullptr, 0, nullptr, 0, nullptr, 0, OURS(Area103_FirstListedMember), 0xFF, false, S::kCallee},
-    {"Area103_SkipIfLeader89", 0x4145B0, 0x1A, nullptr, 0, nullptr, 0, nullptr, 0, OURS(Area103_SkipIfLeader89), 0, false, S::kHandler},
-    {"Area103_CountIfLeader89Zero", 0x4145D0, 0x16, nullptr, 0, nullptr, 0, nullptr, 0, OURS(Area103_CountIfLeader89Zero), 0, false, S::kHandler},
+    {"Area103_SkipUnlessLeaderRyu", 0x4145B0, 0x1A, nullptr, 0, nullptr, 0, nullptr, 0, OURS(Area103_SkipUnlessLeaderRyu), 0, false, S::kHandler},
+    {"Area103_CountIfLeaderRyu", 0x4145D0, 0x16, nullptr, 0, nullptr, 0, nullptr, 0, OURS(Area103_CountIfLeaderRyu), 0, false, S::kHandler},
     {"Area103_ShakeElevation", 0x4145F0, 0x25, nullptr, 0, nullptr, 0, nullptr, 0, OURS(Area103_ShakeElevation), 0, false, S::kHandler},
     {"Area103_Ground", 0x414620, 0x20, kCalls414620, AH_N(kCalls414620), nullptr, 0, nullptr, 0, OURS(Area103_Ground), 0, false, S::kHandler},
     {"Area103_SpawnEffect4D", 0x414640, 0x58, kCalls414640, AH_N(kCalls414640), nullptr, 0, nullptr, 0, OURS(Area103_SpawnEffect4D), 0, false, S::kHandler},

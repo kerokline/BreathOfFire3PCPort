@@ -13,7 +13,7 @@ namespace effect_5b::at {
 // --- the flag rows, cells and the leader --------------------------------------
 // kStoryFlags: now Cond_Flags[0xa0] (symbols.toml). Cond_Flags + 0xA0: the story flags (Flags_Test's bank)
 // kCondRow9: now Cond_Flags[0x48] (symbols.toml). Cond_Flags + 8 * 9: the row sub-kinds 0x0E, 0x0F, 0x13, 0x4F test
-// kCount48: now AreaW1c_Count48 (symbols.toml). u8: area 48's count (area_w1c_callees.h kCount48)
+// kCount48: now Area48_Count (symbols.toml). u8: area 48's count (area_w1c_callees.h kCount48)
 // kTailState: now FieldTail_State (symbols.toml). s8: the field hook's / armed tail's state (area_w1a_callees.h)
 // kLeaderX: now Party_Members[0].x (symbols.toml). Party_Members + 0x34: the leader's x (16.16)
 // kLeaderZ: now Party_Members[0].z (symbols.toml). Party_Members + 0x38: the leader's z (16.16)

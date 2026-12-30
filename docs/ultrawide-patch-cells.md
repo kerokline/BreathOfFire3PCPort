@@ -414,11 +414,11 @@ At 21:9 the band is the whole ring past 7.5 columns, so "depends" means
 | 127 | unnamed | (78, 51) | byte 2 | logic | story flag 0x32 clear | FB `Area127_FlagIfLeaderMomo` | never (party at or beside the cell; inferred) |
 | 132 | unnamed | (83, 27) | texture 90 | picture | switch (FB on / FC off) | FB `Scena11_Scene8` | picture only |
 | 135 | unnamed | (39, 47) | byte 4 | logic | story flag 0x2a clear | FB `EffectKind18Sub20_Lower`, FB `EffectKind18Sub20_WaitClear` | depends on where the party stands |
-| 139 | unnamed | (4, 13) | texture 2 | picture | story flag 0x4d set | FB `Area139_FlagIfLeader89Is5` | picture only |
-| 139 | unnamed | (4, 13) | byte 2 | logic | story flag 0x4d clear | FB `Area139_FlagIfLeader89Is5` | never (party at or beside the cell; inferred) |
-| 140 | unnamed | (2, 7) | texture 1 | picture | story flag 0x54 set | FB `Area140_FlagIfLeader89Is567` | picture only |
-| 140 | unnamed | (2, 7) | byte 2 | logic | story flag 0x54 clear | FB `Area140_FlagIfLeader89Is567` | never (party at or beside the cell; inferred) |
-| 140 | unnamed | (2, 7) | texture 1 | picture | story flag 0x54 set | FB `Area140_FlagIfLeader89Is567` | picture only |
+| 139 | unnamed | (4, 13) | texture 2 | picture | story flag 0x4d set | FB `Area139_FlagIfLeaderMomo` | picture only |
+| 139 | unnamed | (4, 13) | byte 2 | logic | story flag 0x4d clear | FB `Area139_FlagIfLeaderMomo` | never (party at or beside the cell; inferred) |
+| 140 | unnamed | (2, 7) | texture 1 | picture | story flag 0x54 set | FB `Area140_FlagIfLeaderMomoPecoRyu` | picture only |
+| 140 | unnamed | (2, 7) | byte 2 | logic | story flag 0x54 clear | FB `Area140_FlagIfLeaderMomoPecoRyu` | never (party at or beside the cell; inferred) |
+| 140 | unnamed | (2, 7) | texture 1 | picture | story flag 0x54 set | FB `Area140_FlagIfLeaderMomoPecoRyu` | picture only |
 | 140 | unnamed | (85, 7) | byte 17 | logic | story flag 0x62 set | FB `Area140_CellHook` | never (party at or beside the cell; inferred) |
 | 140 | unnamed | (70, 8) | byte 11 | logic | story flag 0x65 set | FB `Area140_CellHook` | never (party at or beside the cell; inferred) |
 | 140 | unnamed | (70, 10) | byte 22 | logic | story flag 0x64 set | FB `Area140_CellHook` | never (party at or beside the cell; inferred) |

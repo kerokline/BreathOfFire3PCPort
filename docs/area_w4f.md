@@ -131,7 +131,7 @@ Six choices (`0x6488F0`) and one handler (`0x648904`, choice 5).
 | `0x42C3E0` | `Area193_ChoiceFill5B` | `0x44` | choice 2 | kChoice | the message `Area193_Messages2[s8 answer]`; the answer 1: `Inventory_Add(0, 0x5B, 0x10 - Inventory_Count(0, 0x5B, 0))` (the difference a byte; a fourth word 0 pushed, never read), `Sound_PlayEffect(0x106)` |
 | `0x42C430` | `Area193_ChoiceFocusPair` | `0x3C` | choice 3 | kChoice | `Area192_ChoiceFocusPair`'s body over `Area193_FocusPairs` |
 | `0x42C470` | `Area193_ChoiceMessageState` | `0x51` | choice 4 | kChoice | a three-row table built on the stack by the s8 answer: 0 message `0x1D` and tail state `0xC`, 1 `0x1E` / `0xE`, 2 `0xFFFF` / `0x10` |
-| `0x42C4D0` | `Area193_MemberBit0Leader7` | `0x2F` | choice 5 = handler 0 (PSX `0x801F2E38`) | kChoice | `Field_ActiveMember`'s `+0x80` bit 0 cleared; the leader's `+0x89` 7: `ScriptFlags_Set40` and `Field_ActiveMember`'s (read again) word `+0x8A` + 1 |
+| `0x42C4D0` | `Area193_ReleaseIfLeaderAdultRyu` | `0x2F` | choice 5 = handler 0 (PSX `0x801F2E38`) | kChoice | `Field_ActiveMember`'s `+0x80` bit 0 cleared; the leader's `+0x89` 7: `ScriptFlags_Set40` and `Field_ActiveMember`'s (read again) word `+0x8A` + 1 |
 | `0x42C500` | `Area193_Tail57` | `0x200` | tail kind 57 | kTail | the area's sequence (below) |
 | `0x42C700` | `Area193_StepHook` | `0x3F` | `Area_StepHook`'s case for area `0xC1` | kHook | x or z exactly `0x18000`, or either exactly `0x338000` (whole dwords): `ScriptFlags_Set40`, tail kind `0x39` at state `0xA`, al 1; else al 0 |
 | `0x42C740` | `Area193_Init` | `0x34` | init (PSX `0x801F31C0`) | kInit | story flag `0x8A`: `Draw_PassFlags` 0, tail kind `0x39` at state `0x14`; else the byte `0x937F98` 1 |
@@ -182,7 +182,7 @@ bytes after them. Ours is one body (`MessageByMember`) behind the nine names.
 ### Area 197 (descriptor `0x649780`; PSX `0x801F49E4`)
 
 Ten handlers (`0x649754`), no choices, no init. Handler 9 is
-`Area143_SkipIfLeader89Is7` (`0x4209F0`, AR3F's).
+`Area143_SkipIfLeaderAdultRyu` (`0x4209F0`, AR3F's).
 
 | PC | Name | Size | Root | Shape | What |
 |---|---|--:|---|---|---|
@@ -509,10 +509,10 @@ Planted one at a time in `area_w4f.cpp` by a script (the scratch `controls.py`, 
 | B17 | `Area193_ChoiceMessageState` | row 2 state 0x11 | Area193_ChoiceMessageState 2011 |
 | B18 | `Area193_ChoiceMessageState` | row 0 state 0xD | Area193_ChoiceMessageState 2026 |
 | B19 | `Area193_ChoiceMessageState` | row 2 message 0xFFFE | Area193_ChoiceMessageState 2011 |
-| B20 | `Area193_MemberBit0Leader7` | bits 0..1 cleared | Area193_MemberBit0Leader7 2922 |
-| B21 | `Area193_MemberBit0Leader7` | leader 6 | Area193_MemberBit0Leader7 2365 |
-| B22 | `Area193_MemberBit0Leader7` | script + 2 | Area193_MemberBit0Leader7 1546 |
-| B23 | `Area193_MemberBit0Leader7` | member not read again | Area193_MemberBit0Leader7 713 |
+| B20 | `Area193_ReleaseIfLeaderAdultRyu` | bits 0..1 cleared | Area193_ReleaseIfLeaderAdultRyu 2922 |
+| B21 | `Area193_ReleaseIfLeaderAdultRyu` | leader 6 | Area193_ReleaseIfLeaderAdultRyu 2365 |
+| B22 | `Area193_ReleaseIfLeaderAdultRyu` | script + 2 | Area193_ReleaseIfLeaderAdultRyu 1546 |
+| B23 | `Area193_ReleaseIfLeaderAdultRyu` | member not read again | Area193_ReleaseIfLeaderAdultRyu 713 |
 | B24 | `Area193_Tail57` | message 0x1D | Area193_Tail57 403 |
 | B25 | `Area193_Tail57` | state 0xC | Area193_Tail57 403 |
 | B26 | `Area193_Tail57` | flags 3 | Area193_Tail57 320 |
@@ -843,7 +843,7 @@ the defects above are D133 (the dispatchers), D134 (tables back to back), D136
   `Inventory_Count`, `Inventory_Add`, `Sprite_SetAnimation`,
   `Sprite_SetAnimationAt`, `Sprite_SetAnimationBank`, `Sprite_ScriptTick`,
   `Sprite_QueueOverlay`. No harness edit; no `AH_THEIRS` moved.
-- **Table entries of other groups', read in place:** `Area143_SkipIfLeader89Is7`
+- **Table entries of other groups', read in place:** `Area143_SkipIfLeaderAdultRyu`
   (AR3F) is area 197's handler 9; `Area85_ReleaseSlots` (AR2B) area 198's
   handler 3; `0x428AB0` / `0x428B10` (AR4C's band) area 198's handlers 1 and
   2; `0x42B550`, `0x42BD30`, `0x42B5B0`, `0x42B610` (AR4E's band) area 192's

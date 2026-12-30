@@ -117,7 +117,7 @@ constexpr ::bof3::image::Va kMessageFormat{0x5E10C0};   // Area08_MessageFormat 
 
 // A byte of the struct the descriptor's +8 points at (0x62D880 + 3): the tail
 // sets and clears its bit 4.
-// kArea135MapFlags: now AreaW3d_Area135MapFlags (symbols.toml).
+// kArea135MapFlags: now Area135_MapFlags (symbols.toml).
 // The exits handler 3 leaves by: (x, z) byte pairs by the running script
 // object's +3 less 6, the first table in zone 4, the second otherwise.
 // kArea135ExitsZone4: now Area135_ExitsZone4 (symbols.toml). Area135_ExitsZone4

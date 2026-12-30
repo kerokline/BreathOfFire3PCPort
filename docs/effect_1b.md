@@ -34,7 +34,7 @@ What reaches each (`band_rows.py --group E1B`, then read by hand):
 | the sub-kinds' steps | their step tables (`+3`), section 3; `0x467540..0x467760` are also kind 0xF's entries 36..40 |
 | `0x468040` | `EffectKind0F_Child4Steps[0]` and a call from `EffectKind0F_Child5Start` |
 | `0x468210` | calls from `_Child4Move`, `_Child5Move` |
-| `0x468560..0x469AD0` | calls: this group's states and E1A's (`0x4660D0..0x4670C0`), FE1's `FieldPanel_DrawBox3` / `_DrawBox2` (`0x468950`), FE2's `ItemTrade_*` states (`0x469750`) |
+| `0x468560..0x469AD0` | calls: this group's states and E1A's (`0x4660D0..0x4670C0`), FE1's `FishingPanel_DrawBox3` / `_DrawBox2` (`0x468950`), FE2's `ItemTrade_*` states (`0x469750`) |
 | `0x46A3E0`, `0x46A450`, `0x46A500`, `0x46A5E0` | `Effect_KindHandlers[0x92]`, `[0x11]`, `[0x12]`, `[0x14]` |
 
 **Not every row is effect code in the narrow sense**: the helpers
@@ -238,7 +238,7 @@ kinds; the coordinator's frame-hash A/B covers it then.
 **Inbound from outside the group**: E1A's kind-0xF states call
 `Panel_DrawWindow`, `_DrawToggles`, `_DrawItemsB`, `_DrawItemsA`,
 `_DrawEquipped`, `_DrawCountHeader`, `_DrawGlyph` (by `E8`; raw in their
-clones until the rebinding); ours `FieldPanel_DrawBox3` / `_DrawBox2` (FE1)
+clones until the rebinding); ours `FishingPanel_DrawBox3` / `_DrawBox2` (FE1)
 call `Panel_DrawEdgeQuad`, ours FE2 `ItemTrade_*` states `Panel_DrawWindow`;
 `Effect_KindHandlers[0x11]`, `[0x12]`, `[0x14]`, `[0x92]` and kind 0xF's table
 `0x653C28` (E1A's dispatcher) hold the rest, read in place.

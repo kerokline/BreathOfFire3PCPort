@@ -81,7 +81,7 @@ void Run(const char* who, const std::uint32_t* table, unsigned entries) {
 // The Sprite_Objects record 0x939A1C names (0x7DEE80 + 0xA4 * n), unchecked in
 // the original: past the 30 records ours aborts (docs/effect_1e.md section 6).
 unsigned char* Picked(const char* who) {
-    const unsigned n = Effect1a_PanelObject;
+    const unsigned n = FishingPanel_Object;
     if (n >= at::kSpriteCount)
         bof3::Fatal("%s: the sprite index 0x939A1C is %u, past the %u Sprite_Objects records - the original reads 0x%X "
                     "(docs/effect_1e.md section 6)",
@@ -93,9 +93,9 @@ unsigned char PickedKind(const char* who) { return Picked(who)[6]; }
 
 // The two record pointers the stages read through (0x52B250 sets them to image
 // tables; read as they are).
-unsigned char* RecordA() { return Wide(unsigned char*, Effect1a_PanelScript); }
+unsigned char* RecordA() { return Wide(unsigned char*, FishingPanel_Script); }
 
-unsigned char* RecordB() { return Wide(unsigned char*, Effect1a_PanelSet); }
+unsigned char* RecordB() { return Wide(unsigned char*, FishingPanel_Set); }
 
 // A message of the script pools: MessagePools + the u16 at `cell`.
 const unsigned char* Pool(U cell) { return At(::bof3::Img(effect_1e::at::kPools.v) + Word(At(cell))); }
@@ -107,13 +107,13 @@ void Animate(unsigned animation) { SH_CALL(Sprite_EnsureAnimation)(static_cast<u
 
 void Tick() { SH_CALL(Sprite_ScriptTick)(); }
 
-void Shade() { SH_CALL(FieldPanel_DrawShade)(); }
+void Shade() { SH_CALL(FishingPanel_DrawShade)(); }
 
-void Header(U x) { SH_CALL(FieldPanel_DrawHeader)(static_cast<int>(x), 0x4E); }
+void Header(U x) { SH_CALL(FishingPanel_DrawHeader)(static_cast<int>(x), 0x4E); }
 
-void Icon(U x, unsigned kind) { SH_CALL(FieldPanel_DrawKindIcon)(static_cast<int>(x), 0x5B, kind); }
+void Icon(U x, unsigned kind) { SH_CALL(FishingPanel_DrawKindIcon)(static_cast<int>(x), 0x5B, kind); }
 
-void KindRow(unsigned kind, unsigned count, unsigned row) { SH_CALL(FieldPanel_DrawKindRow)(kind, count, row); }
+void KindRow(unsigned kind, unsigned count, unsigned row) { SH_CALL(FishingPanel_DrawKindRow)(kind, count, row); }
 
 // DIVERGENCE DIV-0209: 1 (PatchBytes "FishCountWord", after the self-test,
 // which compares Capcom's byte count). A catch's size is a word and can pass
@@ -132,7 +132,7 @@ unsigned g_fish_count_high = 0;
 // instead: the press does nothing.
 unsigned char g_fish_leave_hold = 0;
 bool LeaveHeld() { return g_fish_leave_hold && Area_Previous == 0xFFFF; }
-// The number FieldPanel_DrawKindRow prints in place of its byte, or -1.
+// The number FishingPanel_DrawKindRow prints in place of its byte, or -1.
 int g_fish_row_number = -1;
 
 // A row for a size word: past 255 under DIV-0209 the word is printed, and the
@@ -147,9 +147,9 @@ void SizeRow(unsigned kind, unsigned size, unsigned row) {
     KindRow(kind, size & 0xFF, row);
 }
 
-void Total(U y) { SH_CALL(FieldPanel_DrawTotal)(0xB0, static_cast<int>(y)); }
+void Total(U y) { SH_CALL(FishingPanel_DrawTotal)(0xB0, static_cast<int>(y)); }
 
-void Message(U y, unsigned id) { SH_CALL(FieldPanel_DrawMessage)(8, static_cast<int>(y), id); }
+void Message(U y, unsigned id) { SH_CALL(FishingPanel_DrawMessage)(8, static_cast<int>(y), id); }
 
 void Hand(U x, U y) { SH_CALL(Menu_DrawHand)(static_cast<int>(x), static_cast<int>(y), 0); }
 
@@ -377,21 +377,21 @@ inline auto& kEff6Shown = rv::As<records::EffectWork>(rv::Bytes(&Effect_Objects[
 
 // kLeaderStage: now Party_Members[0].step (symbols.toml). Party_Members record 0 +2 (the leader's stage)
 // kLeaderStep: now Party_Members[0].state3 (symbols.toml). Party_Members record 0 +3
-// kSpriteIndex: now Effect1a_PanelObject (symbols.toml). u8: 0xFF none (E1E's kSpriteIndex)
-// kRecordA: now Effect1a_PanelScript (symbols.toml). pointer: a 10-byte record (the rod's: 0x66A4E8 + 10 * (0x904130 - 0x2E))
-// kRecordB: now Effect1a_PanelSet (symbols.toml). pointer: a 20-byte record (the lure's: 0x66A528 + 20 * (0x90412E - 0x1C))
-// kItemB: now CharStats_ExtraItem (symbols.toml). u8 (save data)
+// kSpriteIndex: now FishingPanel_Object (symbols.toml). u8: 0xFF none (E1E's kSpriteIndex)
+// kRecordA: now FishingPanel_Script (symbols.toml). pointer: a 10-byte record (the rod's: 0x66A4E8 + 10 * (0x904130 - 0x2E))
+// kRecordB: now FishingPanel_Set (symbols.toml). pointer: a 20-byte record (the lure's: 0x66A528 + 20 * (0x90412E - 0x1C))
+// kItemB: now Fishing_Lure (symbols.toml). u8 (save data)
 constexpr ::bof3::image::Va kItemA{0x904130};         // u8 (save data)
 
-// kWarned: now Effect1e_Choice (symbols.toml). u8: set once by FishingPanel_S1Buttons
-// kPressNow: now Effect1e_PressNow (symbols.toml). u8: Input_Pressed & 0xE020 non-zero (FishingPanel_PressLatch)
-// kPressWas: now Effect1e_PressWas (symbols.toml). u8: Effect1e_PressNow's previous value
+// kWarned: now FishingPanel_Choice (symbols.toml). u8: set once by FishingPanel_S1Buttons
+// kPressNow: now FishingPanel_PressNow (symbols.toml). u8: Input_Pressed & 0xE020 non-zero (FishingPanel_PressLatch)
+// kPressWas: now FishingPanel_PressWas (symbols.toml). u8: FishingPanel_PressNow's previous value
 constexpr ::bof3::image::Va kComboStep{0x6BC70C};     // u8 x 4: each sequence's position
 
 constexpr ::bof3::image::Va kComboTimer{0x6BC710};    // u8 x 4: each sequence's frames left
 
-// kPoseWas: now Effect1e_PoseWas (symbols.toml). u8 (E1E's)
-// kPose: now Effect1e_Pose (symbols.toml). u8 (E1E's)
+// kPoseWas: now FishingPanel_PoseWas (symbols.toml). u8 (E1E's)
+// kPose: now FishingPanel_Pose (symbols.toml). u8 (E1E's)
 // kBiteHeld: now Fish_Nibbling (symbols.toml). u8: a fish is nibbling (Fish_Swim sets, Fish_Settle clears)
 inline auto& kHoldFlag = SharedScratch.b_00;  // u8 (E1E reads it after FishingPanel_HoldTest)
 
@@ -450,9 +450,9 @@ void SetLRest1g(unsigned char* p, unsigned at, U v) { SetLong(p + at, static_cas
 
 short Sh(const unsigned char* p, unsigned at) { return static_cast<short>(Word(p + at)); }
 
-unsigned char* RecordARest1g() { return At(Effect1a_PanelScript); }
+unsigned char* RecordARest1g() { return At(FishingPanel_Script); }
 
-unsigned char* RecordBRest1g() { return At(Effect1a_PanelSet); }
+unsigned char* RecordBRest1g() { return At(FishingPanel_Set); }
 
 // A byte of the kind table: the kind's 36-byte row at `at`, read in place with
 // the kind unbounded (the originals' `lea edx, [eax + eax*8]` on the byte).
@@ -527,8 +527,8 @@ extern "C" void __cdecl FishingPanel_S0(void) {
 // Sprite_SetAnimation(0xB); +3 one on.
 extern "C" void __cdecl FishingPanel_S0Begin(void) {
     Fish_Nibbling = 0;
-    Effect1e_Choice = 0;
-    Effect1e_Blink = 0;
+    FishingPanel_Choice = 0;
+    FishingPanel_Blink = 0;
     Sc()[0x29] = 5;
     const unsigned char* const s = Sc();
     const std::int32_t height = SH_CALL(AreaMap_Elevation)(rv::As<records::PartyMember>(s)->x, rv::As<records::PartyMember>(s)->z);
@@ -573,10 +573,10 @@ extern "C" void __cdecl FishingPanel_S1(void) {
 // 0xA from frame 2, else 0xB); +3 up.
 extern "C" void __cdecl FishingPanel_S1Begin(void) {
     SH_CALL(FishingPanel_SetRecords)();
-    Effect1a_PanelObject = 0xFF;
+    FishingPanel_Object = 0xFF;
     for (unsigned at = 0xC; at <= 0x20; at += 4) SetLRest1g(S(), at, 0);
     S()[9] = 0;
-    const unsigned mode = CharStats_ExtraItem != 0 && B(::bof3::Img(kItemA.v)) != 0 ? 0u : 6u;
+    const unsigned mode = Fishing_Lure != 0 && B(::bof3::Img(kItemA.v)) != 0 ? 0u : 6u;
     SH_CALL(FishingPanel_Effect3Mode)(mode);
     if (Field_State[0x89] == 0) SH_CALL(Sprite_SetAnimationAt)(0xA, 2);
     else Animation(0xB);
@@ -617,7 +617,7 @@ extern "C" void __cdecl FishingPanel_S1Buttons(void) {
         return;
     }
     case 0x20: {
-        const unsigned char item = CharStats_ExtraItem;
+        const unsigned char item = Fishing_Lure;
         Effect_Objects[3].state = 7;
         if (item == 0 || B(::bof3::Img(kItemA.v)) == 0) {
             unsigned char* const s = S();
@@ -628,10 +628,10 @@ extern "C" void __cdecl FishingPanel_S1Buttons(void) {
         }
         const unsigned char holds = SH_CALL(Inventory_Holds38To4DAt99)();
         if (holds == 0) {
-            Effect1e_Choice = 0;
-        } else if (Effect1e_Choice == 0) {
+            FishingPanel_Choice = 0;
+        } else if (FishingPanel_Choice == 0) {
             unsigned char* const s = S();
-            Effect1e_Choice = 1;
+            FishingPanel_Choice = 1;
             Effect_Objects[1].state = 4;
             s[3] = 7;
             return;
@@ -653,7 +653,7 @@ extern "C" void __cdecl FishingPanel_S1Buttons(void) {
 
 // original 0x528BE0: FishingPanel_Stage1Steps[3] and [7] - record 3 idle and
 // record 1 at 1: +9 = 4, sound 0x102, +3 up; then (a tail jmp)
-// FieldPanel_DrawShade.
+// FishingPanel_DrawShade.
 extern "C" void __cdecl FishingPanel_S1Idle(void) {
     if (Effect_Objects[3].state == 0 && Effect_Objects[1].state == 1) {
         S()[9] = 4;
@@ -668,12 +668,12 @@ extern "C" void __cdecl FishingPanel_S1Idle(void) {
 // 0x50 * +9, 0x56) - the x from the pointer's upper half above the byte, as the
 // original's `movzx ax`; at 0, +6 = 1 and +3 up; the shade; the prompt box at y
 // 0x12 - 8 * +9 and its message (MessagePools + the word 0x803600) at 0x15 - 8
-// * +9 (FieldPanel_DrawWindow and Text_DrawAt read the low words).
+// * +9 (FishingPanel_DrawWindow and Text_DrawAt read the low words).
 extern "C" void __cdecl FishingPanel_S1Box3In(void) {
     unsigned char* s = S();
     s[9] = static_cast<unsigned char>(s[9] - 1);
     s = S();
-    SH_CALL(FieldPanel_DrawBox3)(static_cast<int>(0x50u * (PtrHi(s) | s[9]) + 0x6Cu), 0x56);
+    SH_CALL(FishingPanel_DrawBox3)(static_cast<int>(0x50u * (PtrHi(s) | s[9]) + 0x6Cu), 0x56);
     s = S();
     if (s[9] == 0) {
         s[6] = 1;
@@ -691,7 +691,7 @@ extern "C" void __cdecl FishingPanel_S1Box3In(void) {
 // pressed: 0x40 sets +6 (sound 0x106), else sound 0x103, +3 up; the hand by
 // +6, the shade, the prompt box and its message.
 extern "C" void __cdecl FishingPanel_S1Choose(void) {
-    SH_CALL(FieldPanel_DrawBox3)(0x6C, 0x56);
+    SH_CALL(FishingPanel_DrawBox3)(0x6C, 0x56);
     unsigned pressed = Input_Pressed;
     if (pressed & 0x5000) {
         Sound(0x100);
@@ -729,7 +729,7 @@ extern "C" void __cdecl FishingPanel_S1Out(void) {
     unsigned char* s = S();
     s[9] = static_cast<unsigned char>(s[9] + 1);
     s = S();
-    SH_CALL(FieldPanel_DrawBox3)(static_cast<int>(0x6Cu - 0x50u * (PtrHi(s) | s[9])), 0x56);
+    SH_CALL(FishingPanel_DrawBox3)(static_cast<int>(0x6Cu - 0x50u * (PtrHi(s) | s[9])), 0x56);
     s = S();
     if (s[9] == 5) {
         s[9] = 0;
@@ -754,7 +754,7 @@ extern "C" void __cdecl FishingPanel_S1Box2In(void) {
     unsigned char* s = S();
     s[9] = static_cast<unsigned char>(s[9] - 1);
     s = S();
-    SH_CALL(FieldPanel_DrawBox2)(static_cast<int>(0x50u * (PtrHi(s) | s[9]) + 0x44u), 0x4E);
+    SH_CALL(FishingPanel_DrawBox2)(static_cast<int>(0x50u * (PtrHi(s) | s[9]) + 0x44u), 0x4E);
     s = S();
     if (s[9] == 0) {
         s[6] = 1;
@@ -767,7 +767,7 @@ extern "C" void __cdecl FishingPanel_S1Box2In(void) {
 // original 0x528EC0: FishingPanel_Stage1Steps[9] - box 2 at (0x44, 0x4E); a
 // confirm or cancel button pressed: +3 up; the shade.
 extern "C" void __cdecl FishingPanel_S1Box2Wait(void) {
-    SH_CALL(FieldPanel_DrawBox2)(0x44, 0x4E);
+    SH_CALL(FishingPanel_DrawBox2)(0x44, 0x4E);
     if (Input_Pressed & (Field_CancelButtons | Field_ConfirmButtons)) {
         unsigned char* const s = S();
         s[3] = static_cast<unsigned char>(s[3] + 1);
@@ -781,7 +781,7 @@ extern "C" void __cdecl FishingPanel_S1Box2Out(void) {
     unsigned char* s = S();
     s[9] = static_cast<unsigned char>(s[9] + 1);
     s = S();
-    SH_CALL(FieldPanel_DrawBox2)(static_cast<int>(0x44u - 0x50u * (PtrHi(s) | s[9])), 0x4E);
+    SH_CALL(FishingPanel_DrawBox2)(static_cast<int>(0x44u - 0x50u * (PtrHi(s) | s[9])), 0x4E);
     if (S()[9] == 4) {
         Sound(0x102);
         S()[6] = 1;
@@ -812,8 +812,8 @@ extern "C" void __cdecl FishingPanel_S2Wait(void) {
     if (Field_ConfirmButtons & pressed) {
         rv::Store<std::uint32_t>(Effect_Objects[2].work_18, 0);
         Sound(0x200);
-        Effect1e_PoseWas = 0xFF;
-        Effect1e_Pose = 0xFF;
+        FishingPanel_PoseWas = 0xFF;
+        FishingPanel_Pose = 0xFF;
         Animate(2);
         rv::Current<records::PartyMember>()->z = 0x410000;
         S()[9] = 0;
@@ -957,20 +957,20 @@ extern "C" void __cdecl FishingPanel_S3Run(void) {
     }
     SH_AT(void (__cdecl*)(), at::kHoldTest.v)();
     SH_AT(void (__cdecl*)(), at::kEffectsStep.v)();
-    Effect1e_PoseWas = Effect1e_Pose;
+    FishingPanel_PoseWas = FishingPanel_Pose;
     if (rv::Bytes(Effect_Objects)[0xb] != 0) pose = false;
     if (pose) {
         const unsigned held = Input_Held;
         unsigned animation;
         if (held & 0x8000) {
             unsigned char* const r = RecordB();
-            Effect1e_Pose = 1;
+            FishingPanel_Pose = 1;
             SetL(::bof3::Img(at::kEff0StepX.v), 0xFFFFF000u);
             SetL(::bof3::Img(at::kEff0StepY.v), 0x1000);
             rv::Store<std::uint32_t>(Effect_Objects[0].step_y, static_cast<U>(Long(r + 8)));
             animation = 6;
         } else if (held & 0x2000) {
-            Effect1e_Pose = 1;
+            FishingPanel_Pose = 1;
             SetL(::bof3::Img(at::kEff0StepX.v), 0x1000);
             SetL(::bof3::Img(at::kEff0StepY.v), 0x1000);
             rv::Store<std::uint32_t>(Effect_Objects[0].step_y, static_cast<U>(Long(RecordB() + 8)));
@@ -980,27 +980,27 @@ extern "C" void __cdecl FishingPanel_S3Run(void) {
             SetL(::bof3::Img(at::kEff0StepX.v), 0);
             if (sloped != 0) {
                 unsigned char* const r = RecordB();
-                Effect1e_Pose = 2;
+                FishingPanel_Pose = 2;
                 SetL(::bof3::Img(at::kEff0StepY.v), 0x2000);
                 rv::Store<std::uint32_t>(Effect_Objects[0].step_y, static_cast<U>(Long(r + 8)));
                 animation = 4;
             } else {
                 unsigned char* const r = RecordB();
-                Effect1e_Pose = 1;
+                FishingPanel_Pose = 1;
                 SetL(::bof3::Img(at::kEff0StepY.v), 0x1000);
                 rv::Store<std::uint32_t>(Effect_Objects[0].step_y, static_cast<U>(Long(r + 4)));
                 animation = 3;
             }
         } else if (B(::bof3::Img(0x903850)) != 0) {
             unsigned char* const r = RecordB();
-            Effect1e_Pose = 2;
+            FishingPanel_Pose = 2;
             SetL(::bof3::Img(at::kEff0StepX.v), 0);
             SetL(::bof3::Img(at::kEff0StepY.v), 0x1000);
             rv::Store<std::uint32_t>(Effect_Objects[0].step_y, static_cast<U>(Long(r + 8)));
             animation = 4;
         } else {
             unsigned char* const r = RecordB();
-            Effect1e_Pose = 0;
+            FishingPanel_Pose = 0;
             SetL(::bof3::Img(at::kEff0StepX.v), 0);
             SetL(::bof3::Img(at::kEff0StepY.v), 0);
             rv::Store<std::uint32_t>(Effect_Objects[0].step_y, static_cast<U>(Long(r)));
@@ -1093,7 +1093,7 @@ extern "C" void __cdecl FishingPanel_S4Music(void) {
 // to the shore as the reeling ends with it. A fish in its jump (+4 = 3) lands
 // first: the ask waits for it.
 extern "C" void __cdecl FishingPanel_S4Run(void) {
-    Effect1e_PoseWas = Effect1e_Pose;
+    FishingPanel_PoseWas = FishingPanel_Pose;
     bool landed = false;
     if (Cheats_FishAsked()) {
         if (Picked("FishingPanel_S4Run")[4] == 3) {
@@ -1125,7 +1125,7 @@ extern "C" void __cdecl FishingPanel_S4Run(void) {
     if (held & 0xC000) {
         if (Input_Pressed & 0xC000) {
             unsigned char* const s = S();
-            Effect1e_Pose = 2;
+            FishingPanel_Pose = 2;
             s[9] = 8;
             SetL(::bof3::Img(at::kEff5Frame.v), static_cast<U>(static_cast<std::int32_t>(static_cast<signed char>(RecordA()[5]))));
             Animate(8);
@@ -1138,7 +1138,7 @@ extern "C" void __cdecl FishingPanel_S4Run(void) {
                 rv::Bytes(&Effect_Objects[5])[0xa] = static_cast<unsigned char>(rv::Bytes(&Effect_Objects[5])[0xa] + 1);
             } else {
                 SetL(::bof3::Img(at::kEff5Frame.v), 0);
-                Effect1e_Pose = 0;
+                FishingPanel_Pose = 0;
                 Animate(7);
             }
         }
@@ -1161,7 +1161,7 @@ extern "C" void __cdecl FishingPanel_S4Run(void) {
     }
     if (held & 0x3000) {
         unsigned char* const a = RecordA();
-        Effect1e_Pose = 0;
+        FishingPanel_Pose = 0;
         SetL(::bof3::Img(at::kEff5Frame.v), static_cast<U>(static_cast<std::int32_t>(static_cast<signed char>(a[6]))));
         Picked("FishingPanel_S4Run")[0x1C] = 0;
         Animate(0);
@@ -1174,7 +1174,7 @@ extern "C" void __cdecl FishingPanel_S4Run(void) {
             Pull("FishingPanel_S4Run");
         else
             SH_CALL(FishingPanel_S4Blink)();
-        Effect1e_Pose = 1;
+        FishingPanel_Pose = 1;
         SetL(::bof3::Img(at::kEff5Frame.v), static_cast<U>(static_cast<std::int32_t>(static_cast<signed char>(RecordA()[4]))));
         Animate(7);
         Tick();
@@ -1183,7 +1183,7 @@ extern "C" void __cdecl FishingPanel_S4Run(void) {
         return;
     }
     unsigned char* const p = Picked("FishingPanel_S4Run");
-    Effect1e_Pose = 0;
+    FishingPanel_Pose = 0;
     SetL(::bof3::Img(at::kEff5Frame.v), 0);
     p[0x1C] = 0;
     Animate(7);
@@ -1195,11 +1195,11 @@ extern "C" void __cdecl FishingPanel_S4Run(void) {
 extern "C" void __cdecl FishingPanel_S4Pose(void) {
     if (S()[9] != 0) {
         unsigned char* const a = RecordA();
-        Effect1e_Pose = 2;
+        FishingPanel_Pose = 2;
         SetL(::bof3::Img(at::kEff5Frame.v), static_cast<U>(static_cast<std::int32_t>(static_cast<signed char>(a[7]))));
     } else {
         unsigned char* const a = RecordA();
-        Effect1e_Pose = 1;
+        FishingPanel_Pose = 1;
         SetL(::bof3::Img(at::kEff5Frame.v), static_cast<U>(static_cast<std::int32_t>(static_cast<signed char>(a[4]))));
     }
 }
@@ -1222,7 +1222,7 @@ extern "C" void __cdecl FishingPanel_S4Best(void) {
         auto* const po = rv::As<records::SpriteObject>(p);
         unsigned char& best = B(::bof3::Img(at::kBestCounts.v) + p[6]);
         if (po->counter > best) {
-            Effect1e_Blink = 1;
+            FishingPanel_Blink = 1;
             // DIV-0209: a size past 255 keeps 255, not its low byte.
             best = g_fish_count_word != 0 && po->counter > 0xFF ? 0xFF : p[0x9C];
         }
@@ -1312,7 +1312,7 @@ extern "C" void __cdecl FishingPanel_S4Count(void) {
     unsigned char* const p = Picked("FishingPanel_S4Count");
     unsigned char* const s = S();   // read again after the draws, as the original does
     if (static_cast<std::uint16_t>((g_fish_count_high << 8) | s[9]) == Word(p + 0x9C)) {
-        if (Effect1e_Blink != 0) Sound(0x20D);
+        if (FishingPanel_Blink != 0) Sound(0x20D);
         Sound(0x102);
         S()[9] = 4;
         unsigned char* const t = S();
@@ -1330,7 +1330,7 @@ extern "C" void __cdecl FishingPanel_S4TotalIn(void) {
     s[9] = static_cast<unsigned char>(s[9] - 1);
     PanelHead("FishingPanel_S4TotalIn");
     Total(30u * S()[9] + 0x9Cu);
-    SH_CALL(FieldPanel_DrawBlink)();
+    SH_CALL(FishingPanel_DrawBlink)();
     s = S();
     if (s[9] == 0) s[3] = static_cast<unsigned char>(s[3] + 1);
     Tick();
@@ -1344,10 +1344,10 @@ extern "C" void __cdecl FishingPanel_S4TotalIn(void) {
 extern "C" void __cdecl FishingPanel_S4Take(void) {
     PanelHead("FishingPanel_S4Take");
     Total(0x9C);
-    SH_CALL(FieldPanel_DrawBlink)();
+    SH_CALL(FishingPanel_DrawBlink)();
     if (Input_Pressed & Sigma(0x60)) {
         unsigned char* const s = S();
-        Effect1e_Blink = 0;
+        FishingPanel_Blink = 0;
         s[0xB] = 0;
         const unsigned char kind = PickedKind("FishingPanel_S4Take");
         if (kind == 0x16) {
@@ -1429,7 +1429,7 @@ extern "C" void __cdecl FishingPanel_S4AnyKey(void) {
 //
 // DIVERGENCE DIV-0027 (amended 2026-10-03, group YN): the hand's row. Message
 // 0x44 (in area 30's pool: Manillo's "want to buy anything?", the answers on
-// its last two rows) is drawn by FieldPanel_DrawMessage at y 0x94, its first
+// its last two rows) is drawn by FishingPanel_DrawMessage at y 0x94, its first
 // row at 0x9C, rows 12 apart; the original's hand at 0xAA + 12 * the answer
 // is the row-1 answer of a one-row question - the Chinese line's shape. The
 // English question takes two rows, so the hand pointed at the question's
@@ -1519,8 +1519,8 @@ extern "C" void __cdecl FishingPanel_S5(void) {
 // FishingPanel_Stage6Steps[0] - Inventory_Remove(3, 0x90412E, 1); refused: the
 // two bytes 0x90412E / F cleared; then 0x52B200 (a tail jmp).
 extern "C" void __cdecl FishingPanel_UseItem(void) {
-    if (SH_CALL(Inventory_Remove)(3, CharStats_ExtraItem, 1) == 0) {
-        CharStats_ExtraItem = 0;
+    if (SH_CALL(Inventory_Remove)(3, Fishing_Lure, 1) == 0) {
+        Fishing_Lure = 0;
         CharStats_ExtraCount = 0;
     }
     SH_AT(void (__cdecl*)(), at::kUseItemEnd.v)();
@@ -1781,7 +1781,7 @@ extern "C" void __cdecl ExtraSlots_PickSlot(void) {
     Label((R6(7) & 1) ? ::bof3::Img(at::kLabelB.v) : ::bof3::Img(at::kLabelA.v));
     const unsigned char b = R6(7);
     if (!(b & 0x80)) {
-        const unsigned char held = (b & 1) ? CharStats_ExtraItem : BEffect1f(::bof3::Img(at::kExtraAccessory.v));
+        const unsigned char held = (b & 1) ? Fishing_Lure : BEffect1f(::bof3::Img(at::kExtraAccessory.v));
         SetWord(R6Address(0x2C), held ? held + 4u : 0xFFFFu);
     }
     HandEffect1f(0x1C, static_cast<int>(((b & 1u) << 4) + 0x58));
@@ -1853,11 +1853,11 @@ extern "C" void __cdecl ExtraSlots_PickItem(void) {
         const unsigned short pressed = Input_Pressed;
         if (Field_ConfirmButtons & pressed) {
             const unsigned char id = IdAt(R6Address(0x3A));
-            if (KindOf(id) == 0xA && CharStats_ExtraItem != id) {
+            if (KindOf(id) == 0xA && Fishing_Lure != id) {
                 SH_CALL(Inventory_Remove)(3, id, 1);
-                const unsigned char old = CharStats_ExtraItem;
+                const unsigned char old = Fishing_Lure;
                 if (old) SH_CALL(Inventory_Add)(3, old, 1);
-                CharStats_ExtraItem = id;
+                Fishing_Lure = id;
                 CharStats_ExtraCount = 1;
                 SEffect1f count = 0;
                 for (U i = 0; i < 0x80; ++i)
@@ -2124,8 +2124,8 @@ extern "C" void __cdecl FishingPanel_S11End(void) {
 // original 0x52B1B0: the pose 0x6BC71D other than 0x6BC71C: sound 0x203, 0x202
 // or 0x205 for pose 0, 1, 2 (none for any other). Neither byte is written.
 extern "C" void __cdecl FishingPanel_PoseSound(void) {
-    const unsigned char pose = Effect1e_Pose;
-    if (pose == Effect1e_PoseWas) return;
+    const unsigned char pose = FishingPanel_Pose;
+    if (pose == FishingPanel_PoseWas) return;
     switch (pose) {
     case 0: Sound(0x203); break;
     case 1: Sound(0x202); break;
@@ -2155,10 +2155,10 @@ extern "C" void __cdecl FishingPanel_UseItemEnd(void) {
 // 0x2E). An item byte below its base gives a pointer before the table (32-bit,
 // as the original computes it; nothing is read here).
 extern "C" void __cdecl FishingPanel_SetRecords(void) {
-    const unsigned b = CharStats_ExtraItem;
-    if (b != 0) Effect1a_PanelSet = ::bof3::Img(kRecordsB.v) + 20u * (b - 0x1Cu);
+    const unsigned b = Fishing_Lure;
+    if (b != 0) FishingPanel_Set = ::bof3::Img(kRecordsB.v) + 20u * (b - 0x1Cu);
     const unsigned a = B(::bof3::Img(kItemA.v));
-    if (a != 0) Effect1a_PanelScript = ::bof3::Img(kRecordsA.v) + 10u * (a - 0x2Eu);
+    if (a != 0) FishingPanel_Script = ::bof3::Img(kRecordsA.v) + 10u * (a - 0x2Eu);
 }
 
 // original 0x52B2A0: record 3's mode = `mode`'s byte; when its +1 is 0, 4 or 6,
@@ -2214,7 +2214,7 @@ extern "C" unsigned char __cdecl FishingPanel_LeaveOnPress(unsigned buttons) {
 // are (bar the count-down).
 extern "C" void __cdecl FishingPanel_EffectsStep(void) {
     SH_CALL(FishingPanel_PressLatch)();
-    unsigned char now = Effect1e_PressNow;
+    unsigned char now = FishingPanel_PressNow;
     unsigned char depth = rv::Bytes(Effect_Objects)[0x7];
     for (unsigned i = 0; i < 4; ++i) {
         const U row = ::bof3::Img(kComboTable.v) + 8 * i;
@@ -2255,7 +2255,7 @@ extern "C" void __cdecl FishingPanel_EffectsStep(void) {
             rv::Bytes(Effect_Objects)[0x7] = depth;
             rv::Bytes(Effect_Objects)[0xa] = RecordBRest1g()[0x10];
         }
-        now = Effect1e_PressNow;
+        now = FishingPanel_PressNow;
         B(::bof3::Img(kComboStep.v) + i) = 0;
         B(::bof3::Img(kComboTimer.v) + i) = 0;
     }
@@ -2264,8 +2264,8 @@ extern "C" void __cdecl FishingPanel_EffectsStep(void) {
 // original 0x52B460: 0x6BC708 = 0x6BC717; 0x6BC717 = 1 when Input_Pressed has
 // any of 0xE020, else 0.
 extern "C" void __cdecl FishingPanel_PressLatch(void) {
-    Effect1e_PressWas = Effect1e_PressNow;
-    Effect1e_PressNow = (Input_Pressed & Sigma(0xE020)) != 0 ? 1 : 0;
+    FishingPanel_PressWas = FishingPanel_PressNow;
+    FishingPanel_PressNow = (Input_Pressed & Sigma(0xE020)) != 0 ? 1 : 0;
 }
 
 // original 0x52B480 (PSX twin 0x801DE218): for each of the 23 kinds k, the
@@ -2594,7 +2594,7 @@ extern "C" void __cdecl Fish_Approach(void) {
                 unsigned char* const f = S();
                 const unsigned char index = f[5];
                 Party_Members[0].step = 4;
-                Effect1a_PanelObject = index;
+                FishingPanel_Object = index;
                 Party_Members[0].state3 = 0;
                 Effect_Objects[0].state = 5;
                 SetLRest1g(::bof3::Img(kEff0StepX.v), 0);
@@ -3081,7 +3081,7 @@ extern "C" void __cdecl Fish_Heading(void) {
 // or Sprite_PointInReach(the fish's x, z, height, margin record 0's +7 - the
 // record's +0xF + 3, record 0): al 1. Otherwise +1 = 1 and al 0.
 extern "C" unsigned char __cdecl Fish_LureInReach(void) {
-    if (Effect_Objects[0].state == 4 && Effect1a_PanelObject == 0xFF && Party_Members[0].step == 3) {
+    if (Effect_Objects[0].state == 4 && FishingPanel_Object == 0xFF && Party_Members[0].step == 3) {
         unsigned char* const s = S();
         const unsigned char* const rb = RecordBRest1g();
         if (s[6] == 0x16 && (rb[0xE] & 0xF) == 4) return 1;
@@ -3096,7 +3096,7 @@ extern "C" unsigned char __cdecl Fish_LureInReach(void) {
 // idle, the leader at stage 3, and the fish within 0x8000 of record 0 in x and
 // in z (absolute 32-bit differences) and 0x400 in height (s16): al 1, else 0.
 extern "C" unsigned char __cdecl Fish_LureClose(void) {
-    if (Effect_Objects[0].state != 4 || Effect1a_PanelObject != 0xFF || Effect_Objects[4].state != 0 || Party_Members[0].step != 3) return 0;
+    if (Effect_Objects[0].state != 4 || FishingPanel_Object != 0xFF || Effect_Objects[4].state != 0 || Party_Members[0].step != 3) return 0;
     const unsigned char* const s = S();
     if (Abs32(static_cast<U>(LRest1g(s, 0x34)) - static_cast<std::uint32_t>(Effect_Objects[0].x)) >= 0x8000) return 0;
     if (Abs32(static_cast<U>(LRest1g(s, 0x38)) - static_cast<std::uint32_t>(Effect_Objects[0].z)) >= 0x8000) return 0;
@@ -3183,7 +3183,7 @@ extern "C" void __cdecl Effect_ResetFirstSeven(void) {
 // the word into ax); below it (so the threshold is at least 1): (count16 * 10
 // idiv threshold) * points, divided by 10 (signed; every value is small and
 // not negative), in eax whole.
-extern "C" std::uint32_t __cdecl FieldPanel_KindPoints(unsigned kind, unsigned count) {
+extern "C" std::uint32_t __cdecl FishingPanel_KindPoints(unsigned kind, unsigned count) {
     const U record = ::bof3::Img(Fish_Kinds_addr) + 0x10 + 36u * (kind & 0xFF);
     const unsigned threshold = BEffect1f(record + 0xF);
     const unsigned low = count & 0xFFFF;
@@ -3193,13 +3193,13 @@ extern "C" std::uint32_t __cdecl FieldPanel_KindPoints(unsigned kind, unsigned c
     return static_cast<U>(product / 10);
 }
 
-// original 0x52CED0: FieldPanel_KindPoints(i, count) summed over the 32 count
+// original 0x52CED0: FishingPanel_KindPoints(i, count) summed over the 32 count
 // bytes 0x9040EC that are not 0 (each byte read in its turn); ax the sum.
-extern "C" unsigned short __cdecl FieldPanel_KindTotal(void) {
+extern "C" unsigned short __cdecl FishingPanel_KindTotal(void) {
     U sum = 0;
     for (U i = 0; i < 0x20; ++i) {
         const unsigned char count = BEffect1f(::bof3::Img(effect_1f::at::kKindCounts.v) + i);
-        if (count) sum += SH_CALL(FieldPanel_KindPoints)(i, count);
+        if (count) sum += SH_CALL(FishingPanel_KindPoints)(i, count);
     }
     return static_cast<unsigned short>(sum);
 }
@@ -3286,7 +3286,7 @@ extern "C" unsigned char* __cdecl UiSprite_Draw(unsigned sprite, unsigned slot, 
 
 // original 0x52D080 (PSX 0x801E0F28): the draw mode (0, 1); panel sprites 0 at (x + 8, y) and
 // 1 at (x + 0x108, y).
-extern "C" void __cdecl FieldPanel_DrawHeader(int x, int y) {
+extern "C" void __cdecl FishingPanel_DrawHeader(int x, int y) {
     DrawMode(0, 1);
     DrawSprite(0, 1, x + 8, y);
     DrawSprite(1, 1, x + 0x108, y);
@@ -3296,7 +3296,7 @@ extern "C" void __cdecl FieldPanel_DrawHeader(int x, int y) {
 // the kind is 0xFF, the primitive's CLUT word +0x16 = ((kind >> 4) + 0x1EB) <<
 // 6 | (kind & 0xF), u +0x14 = (kind & 3) << 6, v +0x15 = (kind >> 2) * 0x28
 // (a byte).
-extern "C" void __cdecl FieldPanel_DrawKindIcon(int x, int y, unsigned kind) {
+extern "C" void __cdecl FishingPanel_DrawKindIcon(int x, int y, unsigned kind) {
     DrawMode(1, 1);
     unsigned char* const p = DrawSprite(2, 1, x, y);
     const auto k = static_cast<unsigned char>(kind);
@@ -3313,7 +3313,7 @@ extern "C" void __cdecl FieldPanel_DrawKindIcon(int x, int y, unsigned kind) {
 // drawn at (0x70, 0x45 - row * 20); unless 0xFF, the count and the kind's
 // points for it (0x52CE60) printed and drawn at (0x27 - row * 25, 0x73) and
 // (0xE7 + row * 25, 0x73).
-extern "C" void __cdecl FieldPanel_DrawKindRow(unsigned kind, unsigned count, unsigned row) {
+extern "C" void __cdecl FishingPanel_DrawKindRow(unsigned kind, unsigned count, unsigned row) {
     const auto k = static_cast<unsigned char>(kind);
     const int r = static_cast<unsigned char>(row);
     DrawMode(0, 1);
@@ -3351,7 +3351,7 @@ extern "C" void __cdecl FieldPanel_DrawKindRow(unsigned kind, unsigned count, un
 // As the original has it: the last threshold is 0xFFFF and the compare is
 // "below", so a total of 0xFFFF walks on past the thresholds into the frame;
 // ours aborts there.
-extern "C" void __cdecl FieldPanel_DrawTotal(int x, int y) {
+extern "C" void __cdecl FishingPanel_DrawTotal(int x, int y) {
     static const std::uint16_t kThresholds[13] = {100, 300, 500, 1000, 1500, 2000, 3000, 4000, 5000, 7000, 9000, 9500, 0xFFFF};
     static const unsigned char kRanks[13][4] = {
         {8, 0x38, 0, 0},   {8, 0x38, 1, 0},   {8, 0x38, 1, 1},   {9, 0x3A, 0, 0}, {9, 0x3A, 1, 0},
@@ -3365,7 +3365,7 @@ extern "C" void __cdecl FieldPanel_DrawTotal(int x, int y) {
     unsigned rank = 0;
     while (total >= kThresholds[rank]) {
         if (++rank == 13)
-            bof3::Fatal("FieldPanel_DrawTotal: a total of 0x%X is at or above every threshold (the original walks its stack past them)",
+            bof3::Fatal("FishingPanel_DrawTotal: a total of 0x%X is at or above every threshold (the original walks its stack past them)",
                         (unsigned)total);
     }
     Fishing_Rank = static_cast<unsigned char>(rank);
@@ -3384,7 +3384,7 @@ extern "C" void __cdecl FieldPanel_DrawTotal(int x, int y) {
 
 // original 0x52D560 (PSX 0x801E1684): the draw mode (3, 1), sprite 0xC at (x, y); unless the
 // id's word is 0xFFFF, the script pool's message `id` at (x + 0xA, y + 8).
-extern "C" void __cdecl FieldPanel_DrawMessage(int x, int y, unsigned id) {
+extern "C" void __cdecl FishingPanel_DrawMessage(int x, int y, unsigned id) {
     DrawMode(3, 1);
     DrawSprite(0xC, 1, x, y);
     const auto message = static_cast<std::uint16_t>(id);
@@ -3395,7 +3395,7 @@ extern "C" void __cdecl FieldPanel_DrawMessage(int x, int y, unsigned id) {
 // original 0x52D5C0 (PSX 0x801E1734): the draw mode (4, 2); a tile at the packet cursor - its
 // colour 0x20 0x20 0x20, (0, 0), 320.0 x 240.0 (floats) -, half-transparent
 // (mode 1), committed to slot 2 (0x1C bytes).
-extern "C" void __cdecl FieldPanel_DrawShade(void) {
+extern "C" void __cdecl FishingPanel_DrawShade(void) {
     DrawMode(4, 2);
     unsigned char* const p = Gfx_PacketNext;
     SH_CALL(Gpu_SetTile)(p);
@@ -3414,7 +3414,7 @@ extern "C" void __cdecl FieldPanel_DrawShade(void) {
 // 0x903A5A); the frame (8 across, the sides 0x20 high, the bottom at + 0x38);
 // the script pool's messages by the words 0x8035FA at (x + 0x28, y + 6),
 // 0x8035FC at (x + 6, y + 0x19) and 0x8035FE at (x + 6, y + 0x29).
-extern "C" void __cdecl FieldPanel_DrawBox3(int x, int y) {
+extern "C" void __cdecl FishingPanel_DrawBox3(int x, int y) {
     SH_CALL(Menu_DrawBox)(x, y + 1, 0x64, 0x38, 0x80, static_cast<unsigned char>(Config_WindowColour));
     Frame(x, y, 8, 0x48, 0x60, 0x20, 0x38, 0xB);
     TextFieldE1(x + 0x28, y + 6, 0, 0xFF, PoolText(::bof3::Img(field_e1::at::kPools) + 0x7A));
@@ -3425,7 +3425,7 @@ extern "C" void __cdecl FieldPanel_DrawBox3(int x, int y) {
 // original 0x52D750: Menu_DrawBox(x, y + 1, 0xB3, 0x42, 0x80, the style); the
 // frame (15 across, the sides 0x28 high, the bottom at + 0x40); the messages
 // by 0x8035F8 at (x + 0x32, y + 6) and 0x803602 at (x + 6, y + 0x19).
-extern "C" void __cdecl FieldPanel_DrawBox2(int x, int y) {
+extern "C" void __cdecl FishingPanel_DrawBox2(int x, int y) {
     SH_CALL(Menu_DrawBox)(x, y + 1, 0xB3, 0x42, 0x80, static_cast<unsigned char>(Config_WindowColour));
     Frame(x, y, 0xF, 0x98, 0xB0, 0x28, 0x40, 0x15);
     TextFieldE1(x + 0x32, y + 6, 0, 0xFF, PoolText(::bof3::Img(field_e1::at::kPools) + 0x78));
@@ -3445,8 +3445,8 @@ extern "C" unsigned char __cdecl Inventory_Holds38To4DAt99(void) {
 
 // original 0x52D8C0: while 0x939A28 and Frame_Counter bit 3, the draw mode
 // (3, 1) and sprite 0x47 at (0x1A, 0x5C).
-extern "C" void __cdecl FieldPanel_DrawBlink(void) {
-    if (Effect1e_Blink == 0 || (Frame_Counter & 8) == 0) return;
+extern "C" void __cdecl FishingPanel_DrawBlink(void) {
+    if (FishingPanel_Blink == 0 || (Frame_Counter & 8) == 0) return;
     DrawMode(3, 1);
     DrawSprite(0x47, 1, 0x1A, 0x5C);
 }
@@ -3558,23 +3558,23 @@ void FishingPanel_Inject() {
     BOF3_INJECT(Sprite_UpdateScreenScaled);
     BOF3_INJECT(Sprite_UpdateAllScaled);
     BOF3_INJECT(Effect_ResetFirstSeven);
-    BOF3_INJECT(FieldPanel_KindPoints);
-    BOF3_INJECT(FieldPanel_KindTotal);
+    BOF3_INJECT(FishingPanel_KindPoints);
+    BOF3_INJECT(FishingPanel_KindTotal);
     BOF3_INJECT(GameMode8_Frame);
     BOF3_INJECT(GameMode8_TradeStep);
     BOF3_INJECT(GameMode8_WaitFrame);
     BOF3_INJECT(UiSprite_SetMode);
     BOF3_INJECT(UiSprite_Draw);
-    BOF3_INJECT(FieldPanel_DrawHeader);
-    BOF3_INJECT(FieldPanel_DrawKindIcon);
-    BOF3_INJECT(FieldPanel_DrawKindRow);
-    BOF3_INJECT(FieldPanel_DrawTotal);
-    BOF3_INJECT(FieldPanel_DrawMessage);
-    BOF3_INJECT(FieldPanel_DrawShade);
-    BOF3_INJECT(FieldPanel_DrawBox3);
-    BOF3_INJECT(FieldPanel_DrawBox2);
+    BOF3_INJECT(FishingPanel_DrawHeader);
+    BOF3_INJECT(FishingPanel_DrawKindIcon);
+    BOF3_INJECT(FishingPanel_DrawKindRow);
+    BOF3_INJECT(FishingPanel_DrawTotal);
+    BOF3_INJECT(FishingPanel_DrawMessage);
+    BOF3_INJECT(FishingPanel_DrawShade);
+    BOF3_INJECT(FishingPanel_DrawBox3);
+    BOF3_INJECT(FishingPanel_DrawBox2);
     BOF3_INJECT(Inventory_Holds38To4DAt99);
-    BOF3_INJECT(FieldPanel_DrawBlink);
+    BOF3_INJECT(FishingPanel_DrawBlink);
 }
 
 void FishingPanelFromEffect1e_Inject() {

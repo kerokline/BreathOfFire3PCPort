@@ -427,7 +427,7 @@ the PlayStation having no such box; its neighbour 师匠 at `0x66A1F0` is kind 1
 2026-10-07, with the master list's star mark `0x66A2D8` - DIV-0064's sixth
 group, from `SHOP.EMI`), and the battle's 巴比 / 贝特 at
 `0x669CE0` / `0x669CE8` (`BattleExtra_EquipOpen` / `_EquipLeave`,
-`FieldPanel_DrawKindRow`). Converted 2026-10-07 from the owner's
+`FishingPanel_DrawKindRow`). Converted 2026-10-07 from the owner's
 `sortScreens.txt` (DIV-0064's groups 7..11): the sort menus
 `0x66A170..0x66A1DC` behind `0x66B12C`, the Skill Notes sort `0x66A1DC` /
 `0x66A1E4`, the Skill Ink label `0x66A118` (`SHOP.EMI` has `Ink` after all),

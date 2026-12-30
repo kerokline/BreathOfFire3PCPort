@@ -98,7 +98,7 @@ struct Callees {
     // other files' functions
     unsigned char (__cdecl* step_tick)();                               // Field_LeaderStepTick
     void (__cdecl* equip_tick)();                                       // Field_EquipTick
-    void (__cdecl* bit20_tick)();                                       // Field_Bit20Tick
+    void (__cdecl* bit20_tick)();                                       // Field_ConfusionTick
     void (__cdecl* floor_damage)();                                     // Field_FloorDamage
     unsigned char (__cdecl* tile89)(unsigned);                          // Field_Tile89
     unsigned char (__cdecl* tile8a)(unsigned);                          // Field_Tile8A
@@ -117,7 +117,7 @@ struct Callees {
     unsigned char (__cdecl* encounter_due)();                           // Field_EncounterDue
     unsigned char (__cdecl* effect_test)(unsigned);                     // Field_LeaderEffectTest
     int (__cdecl* arrive_hook)(std::int32_t, std::int32_t);                             // Scenario_ArriveHook
-    void (__cdecl* bit80_tick)();                                       // Field_Bit80Tick
+    void (__cdecl* bit80_tick)();                                       // Field_PoisonTick
     void (__cdecl* leader_walk)();                                      // Field_LeaderWalk
     void (__cdecl* clear_state)(unsigned);                              // Member_ClearState
     void (__cdecl* shade_begin)();                                      // Sprite_ShadeFadeBegin

@@ -2772,7 +2772,7 @@ extern "C" void __cdecl Field_MemberTimers(void) {
 // each such member (or from Field_State +0x89's), and an effect object of
 // kind 0x41 at the leader if any HP was taken. Field_State is held from after
 // Party_Count until the countdown, as the original's esi; read afresh after.
-extern "C" void __cdecl Field_Bit80Tick(void) {
+extern "C" void __cdecl Field_PoisonTick(void) {
     const auto count = static_cast<unsigned char>(event_objs::g.party_count(0));
     unsigned char* const f = Field_State;
     unsigned char hit = 0;
@@ -2813,7 +2813,7 @@ extern "C" void __cdecl Field_Bit80Tick(void) {
 
 // original 0x5350C0 (PSX 0x801C4590): while the leader's actor state has bit
 // 0x20, Field_State +0x125 counts down, and at 0 the bit goes.
-extern "C" void __cdecl Field_Bit20Tick(void) {
+extern "C" void __cdecl Field_ConfusionTick(void) {
     unsigned char* const f = Field_State;
     if (!(ActorState(f[0x148]) & 0x20)) return;
     f[0x125] = static_cast<unsigned char>(f[0x125] - 1);
@@ -3417,8 +3417,8 @@ void Field6_Inject() {
     BOF3_INJECT(Sprite_FlashClut);
     BOF3_INJECT(Sprite_RestoreClut);
     BOF3_INJECT(Field_MemberTimers);
-    BOF3_INJECT(Field_Bit80Tick);
-    BOF3_INJECT(Field_Bit20Tick);
+    BOF3_INJECT(Field_PoisonTick);
+    BOF3_INJECT(Field_ConfusionTick);
     BOF3_INJECT(Field_Tile89);
     BOF3_INJECT(Field_TileTurn);
     BOF3_INJECT(Field_Tile8A);

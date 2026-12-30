@@ -244,7 +244,7 @@ extern "C" void __cdecl Area171_ChoiceArmTail10(void) {
 // record's weapon, the byte 0x903DB6, is 0x4B, nothing more; else story flag 0x73, map cells (2, 0x21),
 // (2, 0x22) 0xC0 and (3, 0x21), (3, 0x22) 0, the active member's word +0x8A +
 // 1. Then the leader's +0x89 (read again) 7: tail kind 48 armed at 10.
-extern "C" void __cdecl Area171_Leader89Gate(void) {
+extern "C" void __cdecl Area171_LeaderMomoGate(void) {
     unsigned char* const member = Field_ActiveMember;
     member[0x80] = static_cast<unsigned char>(member[0x80] & 0xFE);
     if (B(::bof3::Img(Party_Members_addr) + 0x89) == 5) {
@@ -363,7 +363,7 @@ extern "C" unsigned char __cdecl Area171_Trigger55(unsigned char*, unsigned char
 
 void Area171_Inject() {
     BOF3_INJECT(Area171_ChoiceArmTail10);
-    BOF3_INJECT(Area171_Leader89Gate);
+    BOF3_INJECT(Area171_LeaderMomoGate);
     BOF3_INJECT(Area171_SpawnEffect92);
     BOF3_INJECT(Area171_InitClearFlag74);
     BOF3_INJECT(Area171_MembersFrame);

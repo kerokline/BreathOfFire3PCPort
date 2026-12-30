@@ -94,7 +94,7 @@ extern "C" void __cdecl Area140_ChoiceArmTail41(void) {
 // original 0x41F600 (area 140 +0x3C[0]; PSX 0x801F3DAC): the active member's
 // +0x80 bit 0 cleared; the leader's +0x89 at 5, 6 or 7: story flag 0x54,
 // MoveCmd_TestFB(2, 7), Sprite_Current's +0 = 0.
-extern "C" void __cdecl Area140_FlagIfLeader89Is567(void) {
+extern "C" void __cdecl Area140_FlagIfLeaderMomoPecoRyu(void) {
     unsigned char* const member = Field_ActiveMember;
     member[0x80] = static_cast<unsigned char>(member[0x80] & 0xFE);
     const unsigned char v = B(::bof3::Img(Party_Members_addr) + 0x89);
@@ -343,7 +343,7 @@ extern "C" void __cdecl Area140_Effect71End(void) {
 
 void Area140_Inject() {
     BOF3_INJECT(Area140_ChoiceArmTail41);
-    BOF3_INJECT(Area140_FlagIfLeader89Is567);
+    BOF3_INJECT(Area140_FlagIfLeaderMomoPecoRyu);
     BOF3_INJECT(Area140_FollowAndAct);
     BOF3_INJECT(Area140_BlockedAhead);
     BOF3_INJECT(Area140_Tail41);

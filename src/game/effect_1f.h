@@ -21,11 +21,11 @@ std::uint32_t __cdecl Sprite_UpdateScreenScaled(void);
 // record's word +0x12 at or above its threshold byte +0xF (36-byte records
 // from 0x66A6A0), else (count * 10 / threshold) * points / 10. eax: the
 // count's high word and the points, or the scaled value (callers read ax).
-std::uint32_t __cdecl FieldPanel_KindPoints(unsigned kind, unsigned count);
+std::uint32_t __cdecl FishingPanel_KindPoints(unsigned kind, unsigned count);
 
-// original 0x52CED0 (PSX twin 0x801E0BC4): FieldPanel_KindPoints summed over
+// original 0x52CED0 (PSX twin 0x801E0BC4): FishingPanel_KindPoints summed over
 // the 32 count bytes 0x9040EC that are not 0.
-unsigned short __cdecl FieldPanel_KindTotal(void);
+unsigned short __cdecl FishingPanel_KindTotal(void);
 
 // original 0x52CF60 (PSX twin 0x801E0CD8): a draw mode of 0xC at the packet
 // cursor from UiSprite_Modes[index], committed to `slot`.

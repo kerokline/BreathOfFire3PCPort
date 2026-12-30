@@ -3877,7 +3877,7 @@ count was not surveyed.
 
 **Established:** `Char_LoseHp` `0x537480` hurts the member its argument
 names but sets the `0x2000` state bit from the HP of the record `Field_State
-+0x148` names, and marks `Field_State +0x90`. When `Field_Bit80Tick` hurts a
++0x148` names, and marks `Field_State +0x90`. When `Field_PoisonTick` hurts a
 member other than the one `Field_State` is (its bit-0x80 walk over the party
 list), the leader's HP decides. Reproduced; whether it shows is the owner's
 to see (poison or floor damage on a party member who is not the leader).
@@ -4721,7 +4721,7 @@ enemy hold at that moment) was not read.
 
 **Status:** latent, faithful.
 
-## D186 — `FieldPanel_DrawTotal` walks the stack for a total of 0xFFFF (latent; ours aborts)
+## D186 — `FishingPanel_DrawTotal` walks the stack for a total of 0xFFFF (latent; ours aborts)
 
 **Seen:** not seen in play; found by reading the code while taking it over,
 2026-09-29, group FE1 ([`field_e1.md`](field_e1.md) §7, L1).
@@ -5288,7 +5288,7 @@ bound (the original reads, or writes, what follows):
   original).
 - E1F (§6 L3, reads): `UiSprite_SetMode` `0x52CF60` into ten records,
   `UiSprite_Draw` `0x52CFE0` into 74 (every constant index at the 131 call
-  sites is inside), `FieldPanel_KindPoints` `0x52CE60` by a kind byte,
+  sites is inside), `FishingPanel_KindPoints` `0x52CE60` by a kind byte,
   `ExtraSlots_PickItem` `0x52A8F0` by `+0x36` / `+0x3A` and by an id - in place
   in the image or the save block, the same on both sides.
 - E1G (§6 L3, reads): the record numbers at `0x66AD10 + 10 * row + k` and the
@@ -5970,7 +5970,7 @@ E5A, E5C, E5E, E5G, E6B, E6C and E6D. D101's kind.
   ours reads it).
 - Stale upper bytes: E1A's coordinates pushed with `Sprite_Current`'s or a
   callee's high half for `0x469750`, `0x468AC0`, `0x469210`, `0x468C50`,
-  `0x468F00`, `FieldPanel_*` and `Text_DrawAt`, and kind 0xC's `flip` a stale
+  `0x468F00`, `FishingPanel_*` and `Text_DrawAt`, and kind 0xC's `flip` a stale
   stack word (§6 item 4; E1B §2 reads the callees: they take the low bits);
   `EffectKind52_TrailDraw` `0x47D220`'s shade dword (E2F);
   `EffectKind18Sub0A_DrawDoor`'s dy (`mov dl` over `Prim_SetTexture`'s `edx`,
@@ -9665,7 +9665,7 @@ first-round pairs are two wrong and two right - `0x433810` and `0x435CF0`
 are retired (`0x433810` cites `0x801E722C` now); `0x45BFA0` and `0x52D140`
 were read against BATTLE section 3's function at the same address, not their
 own overlay (COMMU02, AREA030), and against those they are
-`CommuHitBlow_Lost` and `FieldPanel_DrawKindRow` exactly. Seven of the
+`CommuHitBlow_Lost` and `FishingPanel_DrawKindRow` exactly. Seven of the
 second-round "unrelated bodies" (`0x42EF50`, `0x42FAF0`, `0x4363E0`,
 `0x441550`, `0x442080`, `0x445640`, `0x581ED0`) are the same artefact and
 stand; the check retires the rest it can reach (38 pairs in all; 3,292

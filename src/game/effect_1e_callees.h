@@ -25,15 +25,15 @@ constexpr ::bof3::image::CodeVa kLeaveOnPress{bof3::addr::FishingPanel_LeaveOnPr
 
 // Data: the state machine's cells (docs/effect_1e.md section 2).
 constexpr ::bof3::image::Va kSpriteIndex{0x939A1C};    // u8: the Sprite_Objects record the stages read (0xFF: none; 0x5289C0 writes it)
-// kRecordA: now Effect1a_PanelScript (symbols.toml). pointer: a 10-byte record (0x66A4E8 + 10 * (0x904130 - 0x2E), 0x52B250)
-// kRecordB: now Effect1a_PanelSet (symbols.toml). pointer: a 20-byte record (0x66A528 + 20 * (0x90412E - 0x1C), 0x52B250)
-// kBlink: now Effect1e_Blink (symbols.toml). u8: FieldPanel_DrawBlink's switch
+// kRecordA: now FishingPanel_Script (symbols.toml). pointer: a 10-byte record (0x66A4E8 + 10 * (0x904130 - 0x2E), 0x52B250)
+// kRecordB: now FishingPanel_Set (symbols.toml). pointer: a 20-byte record (0x66A528 + 20 * (0x90412E - 0x1C), 0x52B250)
+// kBlink: now FishingPanel_Blink (symbols.toml). u8: FishingPanel_DrawBlink's switch
 constexpr ::bof3::image::Va kChoice{0x6BC709};         // u8 (0x528A90's, not ours)
 constexpr ::bof3::image::Va kCounter{0x6BC70C};        // u32: cleared by stage 3's start
-// kPoseWas: now Effect1e_PoseWas (symbols.toml). u8: the pose 0x52B1B0 compares with
-// kPose: now Effect1e_Pose (symbols.toml). u8: 0, 1 or 2
+// kPoseWas: now FishingPanel_PoseWas (symbols.toml). u8: the pose 0x52B1B0 compares with
+// kPose: now FishingPanel_Pose (symbols.toml). u8: 0, 1 or 2
 constexpr ::bof3::image::Va kBestCounts{0x9040EC};     // u8 by Sprite_Objects +6: the best of each kind (save data)
-// kItemA: now CharStats_ExtraItem (symbols.toml). u8 and the next: cleared when Inventory_Remove fails
+// kItemA: now Fishing_Lure (symbols.toml). u8 and the next: cleared when Inventory_Remove fails
 // kItemA2: now CharStats_ExtraCount (symbols.toml).
 constexpr ::bof3::image::Va kKindSounds{0x66A6AD};     // u8 by 36 * kind: 2 or more picks sound 0x20C over 0x20B (image table, read-only)
 constexpr ::bof3::image::Va kPools{0x803580};          // MessagePools: the base the offset words below are added to

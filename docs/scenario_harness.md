@@ -817,7 +817,7 @@ takes it. The most called: `Gfx_CommitPrim` 327, `Math_Sin` 269, `Math_Cos`
 **`kEffectStd`** (109): the 64 ours typed from `symbols.toml` as FH typed
 `kField` (the draw primitives' `prim` hashed, `Gte_*` outs not logged and
 filled - `Gte_StoreDepthF` / `F3` as floats, `Gte_RotMatrixX` / `Y` / `Z` fill
-and answer their matrix -, `FieldPanel_*` FE1's panels, `Member_SetState2_8`
+and answer their matrix -, `FishingPanel_*` FE1's panels, `Member_SetState2_8`
 writing what the real one writes, `Flags_Toggle` toggling, `Gpu_LinkPrim`
 linking, `Effect_ReleaseAt` clearing, `MapView_ItemAt` answering 0 or a small
 item, `MapView_ItemHalfAt` 0 or the harness's buffer, `WorldMap_RecordIndex`

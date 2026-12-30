@@ -82,7 +82,7 @@ constexpr ::bof3::image::Va kGridText{0x66A32C};       // 3 pointers to strings 
 constexpr ::bof3::image::Va kItemIds{0x9042D4};        // the accessories' inventory ids, 0x80 bytes (docs/menu-windows.md)
 constexpr ::bof3::image::Va kItemCounts{0x9044D4};     // their counts, 0x80 bytes
 constexpr ::bof3::image::Va kEquipA{0x904130};         // two accessory ids the equipped panel prints
-// kEquipB: now CharStats_ExtraItem (symbols.toml).
+// kEquipB: now Fishing_Lure (symbols.toml).
 constexpr ::bof3::image::Va kPrint{0x904BA0};          // the print buffer
 constexpr ::bof3::image::Va kPools{0x803580};          // MessagePools: u16 offsets from its own start
 constexpr ::bof3::image::Va kAccessoryCategory{0x658462};   // NameTable_Accessories + 0x12, 24 bytes a record

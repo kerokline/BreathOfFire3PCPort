@@ -735,13 +735,13 @@ extern "C" unsigned char __cdecl Area104_StartOnObject121(void) {
 
 // original 0x4154E0 (Area104_LeaderStates 1): a step. Field_State +0x137 = 1.
 // While +9 is not 0: +9 - 1 and a tail jump to Field_LeaderStepTick. At 0:
-// Field_Bit20Tick, Field_FloorDamage; with Field_InputFlags bit 0, the cell
+// Field_ConfusionTick, Field_FloorDamage; with Field_InputFlags bit 0, the cell
 // under the word +0x36 / +0x3A: 0xAF - Field_ChangeArea(the pending area word,
 // 0x903860, 0x90384C, 0x905B88) (the area and flag dwords pushed with stale
 // bits above the word and byte Field_ChangeArea reads), 0x904EE0 = 0,
 // 0x937F98 = 0xC, done; 0xC0 (asked again) - Area_LinkAt(x, z). Then
 // Field_StepCount + 1, and + 1 more facing 2 or 6; Area104_StopMotion;
-// Scenario_ArriveHook(+0x34, +0x38) not 0: +2 = 0, done. Field_Bit80Tick.
+// Scenario_ArriveHook(+0x34, +0x38) not 0: +2 = 0, done. Field_PoisonTick.
 // Unless Field_ScriptFlags bit 8 or Field_ScriptFlags2 bit 6, a held button
 // of (word 0x903582 | word 0x903580 | 0xF000) in Field_InputHeld is a tail
 // jump to Area104_LeaderIdle. Else Field_State +0x137 = 0, +2 = 0.
@@ -753,7 +753,7 @@ extern "C" void __cdecl Area104_LeaderStep(void) {
         AH_CALL(Field_LeaderStepTick)();
         return;
     }
-    AH_CALL(Field_Bit20Tick)();
+    AH_CALL(Field_ConfusionTick)();
     AH_CALL(Field_FloorDamage)();
     if ((Field_InputFlags & 1) != 0) {
         const auto cell = [] { return AH_CALL(AreaMap_ByteAt)(static_cast<short>(rv::Current<records::SpriteHead>()->x_whole), static_cast<short>(rv::Current<records::SpriteHead>()->z_whole)); };
@@ -773,7 +773,7 @@ extern "C" void __cdecl Area104_LeaderStep(void) {
         Cur()[2] = 0;
         return;
     }
-    AH_CALL(Field_Bit80Tick)();
+    AH_CALL(Field_PoisonTick)();
     if ((Field_ScriptFlags & 0x100) == 0 && (B(::bof3::Img(area_w2e::at::kScriptFlags2.v)) & 0x40) == 0) {
         const U keys = (Word(At(::bof3::Img(Gfx_UnpackScratch_addr) + 0x1f002)) | Word(At(::bof3::Img(Gfx_UnpackScratch_addr) + 0x1f000)) | 0xF000u) & 0xFFFF;
         if ((Field_InputHeld & keys) != 0) {

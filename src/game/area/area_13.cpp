@@ -77,7 +77,7 @@ extern "C" void __cdecl Area13_ClearCells(void) {
 
 // original 0x4018C0 (area 13's handler 1 and choice 2; PSX 0x801F2CAC):
 // unless the leader's byte +0x89 is 8, the script position 0xC on.
-extern "C" void __cdecl Area13_SkipUnlessLeader8(void) {
+extern "C" void __cdecl Area13_SkipUnlessLeaderAdultNina(void) {
     if (Field_State[0x89] == 8) return;
     MoveScriptPos(0xC);
 }
@@ -120,7 +120,7 @@ extern "C" void __cdecl Area13_TurnDirection(void) {
 void Area13_Inject() {
     BOF3_INJECT(Area13_ChoiceMessageVar3);
     BOF3_INJECT(Area13_ClearCells);
-    BOF3_INJECT(Area13_SkipUnlessLeader8);
+    BOF3_INJECT(Area13_SkipUnlessLeaderAdultNina);
     BOF3_INJECT(Area13_WalkToX);
     BOF3_INJECT(Area13_WalkToZ);
     BOF3_INJECT(Area13_TurnDirection);

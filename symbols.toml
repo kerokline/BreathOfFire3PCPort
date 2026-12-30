@@ -9719,7 +9719,7 @@ evidence = "disasm 2026-09-23, 0x534A00..0x534C1F (0x220 bytes): nothing if Fiel
 
 [[func]]
 pc = 0x534F10
-name = "Field_Bit80Tick"
+name = "Field_PoisonTick"
 psx = 0x801C4294
 psx_overlay = "GAME.EMI#0"
 ret = "void"
@@ -9727,10 +9727,11 @@ params = "void"
 impl = "src/game/field/field_6.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-23, 0x534F10..0x5350B3 (0x1A4 bytes): with Field_InputFlags bit 0, any of the Party_Count(0) members of the list at 0x904062 whose actor record (by Character_IndexById) has bit 0x80 at +0x10; else the leader's record (Field_State +0x148). Then Field_State +0x124 counts down; at 0 it is 10 again, 0x534DB0(1), and 0x537480(1, member) for each such member (or for Field_State +0x89); if any took HP, an Effect_FindFree object gets kind 0x41 at the leader's +0x2E / +0x30. PSX 0x801C4294 the same. Callers 0x51AFEA, 0x52E967. Shop route 178 calls."
+note = "was Field_Bit80Tick (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x5350C0
-name = "Field_Bit20Tick"
+name = "Field_ConfusionTick"
 psx = 0x801C4590
 psx_overlay = "GAME.EMI#0"
 ret = "void"
@@ -9738,6 +9739,7 @@ params = "void"
 impl = "src/game/field/field_6.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-23, 0x5350C0..0x535115 (0x56 bytes), no calls: if the leader's actor record (Field_State +0x148) has bit 0x20 at +0x10, Field_State +0x125 counts down, and at 0 the bit is cleared (and word 0xFFDF). The PSX 0x801C4590 the same (psx_pair did not pair it; the body did). Callers 0x51AFE5, 0x52E5C9. Shop route 181 calls."
+note = "was Field_Bit20Tick (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x535120
@@ -11033,13 +11035,14 @@ evidence = "disasm 2026-09-23, 0x530380..0x5303D3 (0x54 bytes): Field_MenuButton
 
 [[func]]
 pc = 0x5303E0
-name = "Field_LeaderRequest4Test"
+name = "Field_LeaderLookTest"
 psx = 0x801B687C
 ret = "unsigned char"
 params = "void"
 impl = "src/game/field/field_4.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-23, 0x5303E0..0x53042A (0x4B bytes): button 0x903586 held, Field_ScriptFlags bit 13 clear - Field_Request 4, the pose, state 1 sub-state 0. Shop route: 318 calls."
+note = "was Field_LeaderRequest4Test (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x530430
@@ -19347,7 +19350,7 @@ ret = "void"
 params = "void"
 impl = "src/game/field/field_4.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-25, 0x52E580..0x52E9C4 (0x445 bytes, recursive descent, every jump internal), cdecl, no arguments; reached only by 0x52E129's jmp. +7 run counter (pace 4: up to 0x11; else 0); pace saved; Field_EquipTick unless Field_InputFlags bit 0; Field_Bit20Tick, Field_FloorDamage; Field_Tile89(0) / Field_Tile8A(0) / Field_TileD0 / Field_TileA4 (the last with MoveCmd_TestFB) end it; on foot: cell 0xAF -> Field_LeaderAnimation, Field_ChangeArea(0x937F82, 0x903860, 0x90384C, 0x905B88), 0x904EE0 = 0, 0x937F98 = 0xC; Field_ScriptFlags2 bit 13 -> Field_ScriptFlags |= 0x100 and stop; cell 0xC0 -> Area_LinkAt; input bit 1: the edge test (Field_DirectionSteps * +0x70 + position against 0x20000 and (AreaMap_Header[0/1] - 3) << 16) -> Sprite_EnsureAnimation, Field_ChangeArea(0x802290, 0x7E091C, 0x7E0920, 4); then AreaMap_CellsAll(.., 0xA7, 0) -> Area_LinkAt, Field_Request 5; AreaMap_CellsNone(.., 0xA6, 0) zero -> the return point 0x904148 (0x904152 = 0); Field_ScriptFlags2 bit 5 -> xor, Field_JumpStart, +9 - 1, Field_LeaderStepTick, +2 = 2; else Field_StepCount + 1 (+2 on directions 2 / 6), Sprite_ClearSteps, F3Divisor / FAWord 0, Field_EncounterDue (unless input bit 0 or flags2 & 0x60) -> state 5 and flags2 bit 12; pace 3, Field_LeaderEffectTest(saved pace), Scenario_ArriveHook (non-zero: stop), Field_Bit80Tick, Field_LeaderWalk while (Field_InputHeld & (0x903580 | 0xF000)) and flags bit 8 / flags2 bit 6 clear; else standing (+0x137 = 0, +2 = 1). Queue: shop, worldmap, combat."
+evidence = "disasm 2026-09-25, 0x52E580..0x52E9C4 (0x445 bytes, recursive descent, every jump internal), cdecl, no arguments; reached only by 0x52E129's jmp. +7 run counter (pace 4: up to 0x11; else 0); pace saved; Field_EquipTick unless Field_InputFlags bit 0; Field_ConfusionTick, Field_FloorDamage; Field_Tile89(0) / Field_Tile8A(0) / Field_TileD0 / Field_TileA4 (the last with MoveCmd_TestFB) end it; on foot: cell 0xAF -> Field_LeaderAnimation, Field_ChangeArea(0x937F82, 0x903860, 0x90384C, 0x905B88), 0x904EE0 = 0, 0x937F98 = 0xC; Field_ScriptFlags2 bit 13 -> Field_ScriptFlags |= 0x100 and stop; cell 0xC0 -> Area_LinkAt; input bit 1: the edge test (Field_DirectionSteps * +0x70 + position against 0x20000 and (AreaMap_Header[0/1] - 3) << 16) -> Sprite_EnsureAnimation, Field_ChangeArea(0x802290, 0x7E091C, 0x7E0920, 4); then AreaMap_CellsAll(.., 0xA7, 0) -> Area_LinkAt, Field_Request 5; AreaMap_CellsNone(.., 0xA6, 0) zero -> the return point 0x904148 (0x904152 = 0); Field_ScriptFlags2 bit 5 -> xor, Field_JumpStart, +9 - 1, Field_LeaderStepTick, +2 = 2; else Field_StepCount + 1 (+2 on directions 2 / 6), Sprite_ClearSteps, F3Divisor / FAWord 0, Field_EncounterDue (unless input bit 0 or flags2 & 0x60) -> state 5 and flags2 bit 12; pace 3, Field_LeaderEffectTest(saved pace), Scenario_ArriveHook (non-zero: stop), Field_PoisonTick, Field_LeaderWalk while (Field_InputHeld & (0x903580 | 0xF000)) and flags bit 8 / flags2 bit 6 clear; else standing (+0x137 = 0, +2 = 1). Queue: shop, worldmap, combat."
 
 [[func]]
 pc = 0x52E9D0
@@ -53695,7 +53698,7 @@ evidence = "disasm 2026-09-27 (round ten group AR0A, capstone to the last instru
 
 [[func]]
 pc = 0x4018C0
-name = "Area13_SkipUnlessLeader8"
+name = "Area13_SkipUnlessLeaderAdultNina"
 psx = 0x801F2CAC
 psx_overlay = "AREA013.EMI#13"
 ret = "void"
@@ -53703,6 +53706,7 @@ params = "void"
 impl = "src/game/area/area_13.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-27 (round ten group AR0A, capstone to the last instruction; extent agrees with tools/area_rows.py --unit AREA013), 0x4018C0..0x4018D8 (0x19 bytes), cdecl: area 13's handler 1 and choice 2. Field_State[0x89] not 8: MoveScript_Object +0xA += 0xC (16-bit). PSX twin: area 13 handler[1]. docs/area_w0a.md."
+note = "was Area13_SkipUnlessLeader8 (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x4018E0
@@ -56983,7 +56987,7 @@ ret = "void"
 params = "unsigned colour"
 status = "evidence"
 impl = "src/game/field/field_6.cpp"
-evidence = "disasm 2026-09-28, group SX, 0x534DB0..0x534E45 (0x96 bytes), cdecl, every jump internal: four words 0x0010, 0x4010, 0x0210, 0x4000 built on its stack and indexed by the argument's low byte (4 and above read its own frame: ours aborts); words 1..31 of Gfx_ClutStrip row Sprite_Current +0x27 (read once) = that colour, Gfx_ClutStripDirty = 1, Sound_PlayEffect(0x108), Field_State +0x138 |= 8 (read after the call). 13 E8 sites: the nine field-action copies (push 0), Field_FloorDamage, Field_Bit80Tick (push 1), 0x505480 (push 2), SC11. PSX 0x801C4084 (pairs_propagated call-anchored)."
+evidence = "disasm 2026-09-28, group SX, 0x534DB0..0x534E45 (0x96 bytes), cdecl, every jump internal: four words 0x0010, 0x4010, 0x0210, 0x4000 built on its stack and indexed by the argument's low byte (4 and above read its own frame: ours aborts); words 1..31 of Gfx_ClutStrip row Sprite_Current +0x27 (read once) = that colour, Gfx_ClutStripDirty = 1, Sound_PlayEffect(0x108), Field_State +0x138 |= 8 (read after the call). 13 E8 sites: the nine field-action copies (push 0), Field_FloorDamage, Field_PoisonTick (push 1), 0x505480 (push 2), SC11. PSX 0x801C4084 (pairs_propagated call-anchored)."
 
 [[func]]
 pc = 0x537480
@@ -56993,7 +56997,7 @@ ret = "unsigned"
 params = "unsigned amount, unsigned member"
 status = "evidence"
 impl = "src/game/field/mode_11.cpp"
-evidence = "disasm 2026-09-28, group SX, 0x537480..0x5374F7 (0x78 bytes), cdecl, no calls: the member byte's record (Character_IndexById, unchecked) HP +0x18 minus the amount when HP is above its word (16-bit, unsigned), else HP 1; eax the amount taken (the argument whole, or HP - 1). Then the record Field_State +0x148 names: HP at most (+0x20 >> 2) sets bit 0x2000 of its word +0x10 (Field_ActorStates) and of Field_State word +0x90. 14 E8 sites: the nine field-action copies, 0x534C20, Field_Bit80Tick (twice; reads ax), SC11 twice. PSX 0x80168AB4 (pairs_propagated call)."
+evidence = "disasm 2026-09-28, group SX, 0x537480..0x5374F7 (0x78 bytes), cdecl, no calls: the member byte's record (Character_IndexById, unchecked) HP +0x18 minus the amount when HP is above its word (16-bit, unsigned), else HP 1; eax the amount taken (the argument whole, or HP - 1). Then the record Field_State +0x148 names: HP at most (+0x20 >> 2) sets bit 0x2000 of its word +0x10 (Field_ActorStates) and of Field_State word +0x90. 14 E8 sites: the nine field-action copies, 0x534C20, Field_PoisonTick (twice; reads ax), SC11 twice. PSX 0x80168AB4 (pairs_propagated call)."
 
 [[func]]
 pc = 0x56D6F0
@@ -65751,24 +65755,26 @@ evidence = "disasm 2026-09-28 (round ten group AR2D), 0x414540..0x4145AF (0x70 b
 [[func]]
 pc = 0x4145B0
 psx = 0x801F5738
-name = "Area103_SkipIfLeader89"
+name = "Area103_SkipUnlessLeaderRyu"
 psx_overlay = "AREA103.EMI#13"
 ret = "void"
 params = "void"
 status = "evidence"
 impl = "src/game/area/area_103.cpp"
 evidence = "disasm 2026-09-28 (round ten group AR2D), 0x4145B0..0x4145C9 (0x1A bytes), cdecl: area 103 +0x3C[1]: Field_State +0x89 not 0: MoveScript_Object word +0xA + 0x17. PSX twin: names/area_records.toml. docs/area_w2d.md."
+note = "was Area103_SkipIfLeader89 (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x4145D0
 psx = 0x801F5778
-name = "Area103_CountIfLeader89Zero"
+name = "Area103_CountIfLeaderRyu"
 psx_overlay = "AREA103.EMI#13"
 ret = "void"
 params = "void"
 status = "evidence"
 impl = "src/game/area/area_103.cpp"
 evidence = "disasm 2026-09-28 (round ten group AR2D), 0x4145D0..0x4145E5 (0x16 bytes), cdecl: area 103 +0x3C[2]: Field_State +0x89 0: counter 0 + 1. PSX twin: names/area_records.toml. docs/area_w2d.md."
+note = "was Area103_CountIfLeader89Zero (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x4145F0
@@ -69585,7 +69591,7 @@ ret = "void"
 params = "void"
 impl = "src/game/area/area_121.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-28, 0x41B9F0..0x41BC5A (0x26B), cdecl, capstone to the last instruction, group AR3B. Area121_LeaderStates 0, and Area121_LeaderStep's tail. Returns early on Area121_StepOffObject, Field_ScriptFlags bit 8, Field_ScriptFlags2 bit 6, Field_Request, Sprite_Current +0xA; Field_State +0x136 = 0 with any Field_InputHeld unless Field_ActorStates[Field_State +0x148] (0xA4 each, unchecked) bit 5; early again on Field_LeaderCellEvent, Area121_MenuButton, Field_LeaderTalkTest, Area121_Request4Button. Area121_TurnInput and the push button (word 0x903582 & Input_Held): neither, or +0xB 0x40, halts (+8 back, +0x137 = 0, 0x415640, +9 = +2 = 0); the button keeps the old facing; a new facing turns one step toward it (signed compares, +8 around the wrap), +8 &= 7. Field_LeaderStepTarget 1 / 0xFF blocks (+0x128 = 3); 0: Field_LeaderPushObjects then Area121_PushObject, else 0x415680 (the pace) and at pace 4 a facing change is undone; else Field_JumpStart, Field_JumpCheckHeight, +9 - 1, Field_LeaderStepTick, +0x137 = +2 = 1. docs/area_w3b.md."
+evidence = "disasm 2026-09-28, 0x41B9F0..0x41BC5A (0x26B), cdecl, capstone to the last instruction, group AR3B. Area121_LeaderStates 0, and Area121_LeaderStep's tail. Returns early on Area121_StepOffObject, Field_ScriptFlags bit 8, Field_ScriptFlags2 bit 6, Field_Request, Sprite_Current +0xA; Field_State +0x136 = 0 with any Field_InputHeld unless Field_ActorStates[Field_State +0x148] (0xA4 each, unchecked) bit 5; early again on Field_LeaderCellEvent, Area121_MenuButton, Field_LeaderTalkTest, Area121_LookButton. Area121_TurnInput and the push button (word 0x903582 & Input_Held): neither, or +0xB 0x40, halts (+8 back, +0x137 = 0, 0x415640, +9 = +2 = 0); the button keeps the old facing; a new facing turns one step toward it (signed compares, +8 around the wrap), +8 &= 7. Field_LeaderStepTarget 1 / 0xFF blocks (+0x128 = 3); 0: Field_LeaderPushObjects then Area121_PushObject, else 0x415680 (the pace) and at pace 4 a facing change is undone; else Field_JumpStart, Field_JumpCheckHeight, +9 - 1, Field_LeaderStepTick, +0x137 = +2 = 1. docs/area_w3b.md."
 
 [[func]]
 pc = 0x41BC60
@@ -69638,7 +69644,7 @@ ret = "void"
 params = "void"
 impl = "src/game/area/area_121.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-28, 0x41BF40..0x41C096 (0x157), cdecl, capstone to the last instruction, group AR3B. Area121_LeaderStates 1. Field_State +0x137 = 1; +9 counts down through Field_LeaderStepTick (a tail jump). At 0: Field_Bit20Tick, Field_FloorDamage; with Field_InputFlags bit 0 the cell (words +0x36, +0x3A) by AreaMap_ByteAt: 0xAF Field_ChangeArea(word 0x937F82, dword 0x903860, dword 0x90384C, byte 0x905B88), 0x904EE0 = 0, 0x937F98 = 0xC; 0xC0 Area_LinkAt. Field_StepCount + 1 (+ 2 for facings 2, 6); 0x415640; Scenario_ArriveHook(+0x34, +0x38) not 0: +2 = 0. Else Field_Bit80Tick; outside Field_ScriptFlags bit 8 / Field_ScriptFlags2 bit 6, Field_InputHeld & (word 0x903582 | word 0x903580 | 0xF000): a tail jump to Area121_LeaderControl; else +0x137 = +2 = 0. docs/area_w3b.md."
+evidence = "disasm 2026-09-28, 0x41BF40..0x41C096 (0x157), cdecl, capstone to the last instruction, group AR3B. Area121_LeaderStates 1. Field_State +0x137 = 1; +9 counts down through Field_LeaderStepTick (a tail jump). At 0: Field_ConfusionTick, Field_FloorDamage; with Field_InputFlags bit 0 the cell (words +0x36, +0x3A) by AreaMap_ByteAt: 0xAF Field_ChangeArea(word 0x937F82, dword 0x903860, dword 0x90384C, byte 0x905B88), 0x904EE0 = 0, 0x937F98 = 0xC; 0xC0 Area_LinkAt. Field_StepCount + 1 (+ 2 for facings 2, 6); 0x415640; Scenario_ArriveHook(+0x34, +0x38) not 0: +2 = 0. Else Field_PoisonTick; outside Field_ScriptFlags bit 8 / Field_ScriptFlags2 bit 6, Field_InputHeld & (word 0x903582 | word 0x903580 | 0xF000): a tail jump to Area121_LeaderControl; else +0x137 = +2 = 0. docs/area_w3b.md."
 
 [[func]]
 pc = 0x41C0A0
@@ -69655,12 +69661,13 @@ evidence = "disasm 2026-09-28, 0x41C0A0..0x41C0D9 (0x3A), cdecl, capstone to the
 
 [[func]]
 pc = 0x41C0E0
-name = "Area121_Request4Button"
+name = "Area121_LookButton"
 ret = "unsigned char"
 params = "void"
 impl = "src/game/area/area_121.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-28, 0x41C0E0..0x41C10F (0x30), cdecl, capstone to the last instruction, group AR3B. Called by Area121_LeaderControl and by area 104's code at 0x4150DE. Outside Field_ScriptFlags bit 13, word 0x903586 & Field_InputHeld: Field_Request = 4, +2 = 0, al 1; else al 0. docs/area_w3b.md."
+note = "was Area121_Request4Button (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x41C110
@@ -70244,7 +70251,7 @@ ret = "void"
 params = "void"
 impl = "src/game/area/area_104.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-28, 0x4154E0..0x415636 (0x157), cdecl, capstone to the last instruction, group AR2E. Area104_LeaderStates 1: Field_State +0x137 = 1; +9 counts the step out through Field_LeaderStepTick; then the tick functions, the exit cell 0xAF (Field_ChangeArea to the pending area) and link cell 0xC0 (Area_LinkAt), Field_StepCount, Area104_StopMotion, Scenario_ArriveHook, Field_Bit80Tick, and a held key a tail jump to Area104_LeaderIdle. docs/area_w2e.md."
+evidence = "disasm 2026-09-28, 0x4154E0..0x415636 (0x157), cdecl, capstone to the last instruction, group AR2E. Area104_LeaderStates 1: Field_State +0x137 = 1; +9 counts the step out through Field_LeaderStepTick; then the tick functions, the exit cell 0xAF (Field_ChangeArea to the pending area) and link cell 0xC0 (Area_LinkAt), Field_StepCount, Area104_StopMotion, Scenario_ArriveHook, Field_PoisonTick, and a held key a tail jump to Area104_LeaderIdle. docs/area_w2e.md."
 
 [[func]]
 pc = 0x415640
@@ -70750,13 +70757,14 @@ evidence = "disasm 2026-09-28 (round ten group AR3F, capstone to the last instru
 [[func]]
 pc = 0x4209F0
 psx = 0x801F3D38
-name = "Area143_SkipIfLeader89Is7"
+name = "Area143_SkipIfLeaderAdultRyu"
 psx_overlay = "AREA143.EMI#13"
 ret = "void"
 params = "void"
 status = "evidence"
 impl = "src/game/area/area_143.cpp"
 evidence = "disasm 2026-09-28 (round ten group AR3F, capstone to the last instruction; extent agrees with tools/area_rows.py --unit AREA143), 0x4209F0..0x420A08 (0x19 bytes), cdecl: area 143 +0x3C[3] = +0x34[12], also area 197 +0x3C[9] (PSX 0x801F3D38): Field_State +0x89 equal to 7: MoveScript_Object word +0xA (the script position) + 3. docs/area_w3f.md."
+note = "was Area143_SkipIfLeader89Is7 (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x420A10
@@ -70845,23 +70853,25 @@ evidence = "disasm 2026-09-28 (round ten group AR3F, capstone to the last instru
 [[func]]
 pc = 0x421000
 psx = 0x801F3AB4
-name = "Area144_SkipIfMember3Is4"
+name = "Area144_SkipIfThirdIsRei"
 ret = "void"
 params = "void"
 status = "evidence"
 impl = "src/game/area/area_144.cpp"
 evidence = "disasm 2026-09-28 (round ten group AR3F, capstone to the last instruction; extent agrees with tools/area_rows.py --unit AREA144), 0x421000..0x421013 (0x14 bytes), cdecl: area 144 +0x3C[2] (PSX 0x801F3AB4): the third party record's +0x89 (0x803061) 4: the script position + 3. docs/area_w3f.md."
+note = "was Area144_SkipIfMember3Is4 (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x421020
 psx = 0x801F3AEC
-name = "Area144_SkipIfMember3Is2"
+name = "Area144_SkipIfThirdIsGarr"
 psx_overlay = "AREA144.EMI#13"
 ret = "void"
 params = "void"
 status = "evidence"
 impl = "src/game/area/area_144.cpp"
 evidence = "disasm 2026-09-28 (round ten group AR3F, capstone to the last instruction; extent agrees with tools/area_rows.py --unit AREA144), 0x421020..0x421033 (0x14 bytes), cdecl: area 144 +0x3C[3] (PSX 0x801F3AEC): 0x803061 equal to 2: the script position + 3. docs/area_w3f.md."
+note = "was Area144_SkipIfMember3Is2 (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x421040
@@ -71266,7 +71276,7 @@ name = "Area143_Handlers"
 ctype = "unsigned long"
 count = 4
 status = "evidence"
-evidence = "read 2026-09-28 (round ten group AR3F): area 143 descriptor +0x3C: Area143_ChangeArea70, Area145_ClearTint, Area143_MessageByMember, Area143_SkipIfLeader89Is7 (PSX 0x801F3C10, 0x801F3C40, 0x801F3C74, 0x801F3D38). docs/area_w3f.md."
+evidence = "read 2026-09-28 (round ten group AR3F): area 143 descriptor +0x3C: Area143_ChangeArea70, Area145_ClearTint, Area143_MessageByMember, Area143_SkipIfLeaderAdultRyu (PSX 0x801F3C10, 0x801F3C40, 0x801F3C74, 0x801F3D38). docs/area_w3f.md."
 
 [[data]]
 pc = 0x630CC4
@@ -71608,13 +71618,14 @@ evidence = "disasm 2026-09-28 (round ten group AR3E), 0x41F4E0..0x41F50E (0x2F b
 [[func]]
 pc = 0x41F510
 psx = 0x801F42F4
-name = "Area139_FlagIfLeader89Is5"
+name = "Area139_FlagIfLeaderMomo"
 psx_overlay = "AREA139.EMI#13"
 ret = "void"
 params = "void"
 status = "evidence"
 impl = "src/game/area/area_139.cpp"
 evidence = "disasm 2026-09-28 (round ten group AR3E), 0x41F510..0x41F54D (0x3E bytes), cdecl: area 139 +0x3C[0]: Field_ActiveMember +0x80 bit 0 cleared; leader +0x89 5: story flag 0x4D, MoveCmd_TestFB(4, 0xD), Sprite_Current +0 = 0. PSX twin: names/area_records.toml. docs/area_w3e.md."
+note = "was Area139_FlagIfLeader89Is5 (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x41F550
@@ -71643,13 +71654,14 @@ evidence = "disasm 2026-09-28 (round ten group AR3E), 0x41F5C0..0x41F5F3 (0x34 b
 [[func]]
 pc = 0x41F600
 psx = 0x801F3DAC
-name = "Area140_FlagIfLeader89Is567"
+name = "Area140_FlagIfLeaderMomoPecoRyu"
 psx_overlay = "AREA140.EMI#13"
 ret = "void"
 params = "void"
 status = "evidence"
 impl = "src/game/area/area_140.cpp"
 evidence = "disasm 2026-09-28 (round ten group AR3E), 0x41F600..0x41F645 (0x46 bytes), cdecl: area 140 +0x3C[0]: Field_ActiveMember +0x80 bit 0 cleared; leader +0x89 5, 6 or 7: story flag 0x54, MoveCmd_TestFB(2, 7), Sprite_Current +0 = 0. PSX twin: names/area_records.toml. docs/area_w3e.md."
+note = "was Area140_FlagIfLeader89Is567 (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x41F650
@@ -76559,7 +76571,7 @@ evidence = "disasm 2026-09-28 (round ten group AR4B, capstone to the last instru
 
 [[func]]
 pc = 0x427570
-name = "Area171_Leader89Gate"
+name = "Area171_LeaderMomoGate"
 psx = 0x801F3558
 psx_overlay = "AREA171.EMI#13"
 psx_status = "hypothesis"
@@ -76569,6 +76581,7 @@ params = "void"
 status = "evidence"
 impl = "src/game/area/area_171.cpp"
 evidence = "disasm 2026-09-28 (round ten group AR4B, capstone to the last instruction; extent agrees with tools/area_rows.py --unit AREA171), 0x427570..0x4275FF (0x90 bytes), cdecl: area 171 +0x3C[0] = +0x34[1] (PSX 0x801F3558): the active member +0x80 bit 0 cleared; the leader +0x89 5 and the byte 0x903DB6 0x4B - story flag 0x73, map cells (2, 0x21..0x22) 0xC0 and (3, 0x21..0x22) 0, the active member word +0x8A + 1 (0x903DB6 not 0x4B returns); the leader +0x89 read again 7 - tail kind 48 at 10. docs/area_w4b.md."
+note = "was Area171_Leader89Gate (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x427600
@@ -76681,7 +76694,7 @@ evidence = "disasm 2026-09-28 (round ten group AR4B, capstone to the last instru
 
 [[func]]
 pc = 0x427BC0
-name = "Area172_SkipIfMember89Is4"
+name = "Area172_SkipIfMemberRei"
 psx = 0x801F434C
 psx_overlay = "AREA172.EMI#13"
 psx_status = "hypothesis"
@@ -76691,6 +76704,7 @@ params = "void"
 status = "evidence"
 impl = "src/game/area/area_172.cpp"
 evidence = "disasm 2026-09-28 (round ten group AR4B, capstone to the last instruction; extent agrees with tools/area_rows.py --unit AREA172), 0x427BC0..0x427C07 (0x48 bytes), cdecl: area 172 +0x3C[1] = +0x34[2] (PSX 0x801F434C): a member below Field_MemberCount (read once) with +0x89 of 4 - the script position + 3. docs/area_w4b.md."
+note = "was Area172_SkipIfMember89Is4 (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x427C10
@@ -77002,7 +77016,7 @@ name = "Area171_Handlers"
 ctype = "unsigned long"
 count = 2
 status = "evidence"
-evidence = "read 2026-09-28 (round ten group AR4B): area 171 descriptor +0x3C: Area171_Leader89Gate, Area171_SpawnEffect92. docs/area_w4b.md."
+evidence = "read 2026-09-28 (round ten group AR4B): area 171 descriptor +0x3C: Area171_LeaderMomoGate, Area171_SpawnEffect92. docs/area_w4b.md."
 
 [[data]]
 pc = 0x63D84C
@@ -78042,7 +78056,7 @@ evidence = "disasm 2026-09-28 (round ten group AR4F, capstone to the last instru
 
 [[func]]
 pc = 0x42C4D0
-name = "Area193_MemberBit0Leader7"
+name = "Area193_ReleaseIfLeaderAdultRyu"
 psx = 0x801F2E38
 psx_overlay = "AREA193.EMI#13"
 ret = "void"
@@ -78050,6 +78064,7 @@ params = "void"
 status = "evidence"
 impl = "src/game/area/area_193.cpp"
 evidence = "disasm 2026-09-28 (round ten group AR4F, capstone to the last instruction); extent agrees with tools/area_rows.py --unit AREA193), 0x42C4D0..0x42C4FE (0x2F bytes), cdecl: area 193 +0x34[5] = +0x3C[0]: Field_ActiveMember's +0x80 bit 0 cleared; the leader's +0x89 (0x802DC9) 7: ScriptFlags_Set40, Field_ActiveMember's (read again) word +0x8A + 1. docs/area_w4f.md."
+note = "was Area193_MemberBit0Leader7 (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x42C500
@@ -91717,27 +91732,29 @@ evidence = "read 2026-09-29 (round twelve group FC3): FieldCore_Recoil jmp by Sp
 
 [[func]]
 pc = 0x52D080
-name = "FieldPanel_DrawHeader"
+name = "FishingPanel_DrawHeader"
 psx = 0x801E0F28
 ret = "void"
 params = "int x, int y"
 impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-29, round twelve group FE1, 0x52D080..0x52D0B7 (0x38 bytes): cdecl: 0x52CF60(0, 1); 0x52CFE0 panel sprites 0 at (x + 8, y) and 1 at (x + 0x108, y), slot 1. 16 E8 sites, all Capcom's (the panel states 0x466BE0..0x4670C0, 0x529960..0x52A0A0). The pair is the catalog's (pairs_propagated call), not a sibling name. PSX twin 0x801E0F28 (pairs_propagated; a hypothesis, the sibling names none but 0x801B6E50). docs/field_e1.md."
+note = "was FieldPanel_DrawHeader (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x52D0C0
-name = "FieldPanel_DrawKindIcon"
+name = "FishingPanel_DrawKindIcon"
 psx = 0x801E0FA4
 ret = "void"
 params = "int x, int y, unsigned kind"
 impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-29, round twelve group FE1, 0x52D0C0..0x52D13A (0x7B bytes): cdecl: 0x52CF60(1, 1); panel sprite 2 at (x, y); unless the kind byte is 0xFF the primitive's +0x16 = ((kind >> 4) + 0x1EB) << 6 | kind & 0xF, +0x14 = (kind & 3) << 6, +0x15 = (kind >> 2) * 0x28 as a byte. eax is left as the path leaves it; each of its 18 Capcom call sites writes eax before reading it. PSX twin 0x801E0FA4 (pairs_propagated; a hypothesis, the sibling names none but 0x801B6E50). docs/field_e1.md."
+note = "was FieldPanel_DrawKindIcon (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x52D140
-name = "FieldPanel_DrawKindRow"
+name = "FishingPanel_DrawKindRow"
 psx = 0x801E105C
 psx_overlay = "AREA030.EMI#4"
 ret = "void"
@@ -91745,10 +91762,11 @@ params = "unsigned kind, unsigned count, unsigned row"
 impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-29, round twelve group FE1, 0x52D140..0x52D31C (0x1DD bytes): cdecl, every argument read as a byte: sprites 3, 4, 5 at positions by the row (six bytes the code stores on its stack); the kind's 16-byte name into the text scratch 0x904BA0 (0x16 from 0x669CD8, 0xFF eight question marks and a NUL, else the 22-byte record 0x656FF8 + kind * 22) drawn at (0x70, 0x45 - row * 20); unless 0xFF, the count and 0x52CE60(kind, count) printed by the format 0x64E324 and drawn at (0x27 - row * 25, 0x73), (0xE7 + row * 25, 0x73). 15 Capcom call sites. PSX twin 0x801E105C (pairs_propagated; a hypothesis, the sibling names none but 0x801B6E50). docs/field_e1.md."
+note = "was FieldPanel_DrawKindRow (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x52D320
-name = "FieldPanel_DrawTotal"
+name = "FishingPanel_DrawTotal"
 psx = 0x801E1378
 psx_overlay = "AREA030.EMI#4"
 ret = "void"
@@ -91756,10 +91774,11 @@ params = "int x, int y"
 impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-29, round twelve group FE1, 0x52D320..0x52D55C (0x23D bytes): cdecl: 0x52CF60(3, 1), sprites 6 and 7; the total 0x52CED0 against 13 thresholds built on the stack (the first it is below is the rank, to 0x9045F4); the rank's 4-byte record (also stack-built): its sprite at (x + 0x1D, y + 0x1D), sprite 0x48 once or twice after; the total printed by 0x64ADD8 at (x + 0x3D, y + 9). The last threshold is 0xFFFF against a below-compare: a total of 0xFFFF walks the stack past the table (ours aborts). 12 Capcom call sites. PSX twin 0x801E1378 (pairs_propagated; a hypothesis, the sibling names none but 0x801B6E50). docs/field_e1.md."
+note = "was FieldPanel_DrawTotal (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x52D560
-name = "FieldPanel_DrawMessage"
+name = "FishingPanel_DrawMessage"
 psx = 0x801E1684
 psx_overlay = "AREA030.EMI#4"
 ret = "void"
@@ -91767,20 +91786,22 @@ params = "int x, int y, unsigned id"
 impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-29, round twelve group FE1, 0x52D560..0x52D5BA (0x5B bytes): cdecl: 0x52CF60(3, 1), sprite 0xC at (x, y); unless the id's word is 0xFFFF Text_DrawAt(x + 0xA, y + 8, 0, 0xFF, MessagePools + u16[MessagePools + id * 2]). 10 Capcom call sites. PSX twin 0x801E1684 (pairs_propagated; a hypothesis, the sibling names none but 0x801B6E50). docs/field_e1.md."
+note = "was FieldPanel_DrawMessage (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x52D5C0
-name = "FieldPanel_DrawShade"
+name = "FishingPanel_DrawShade"
 psx = 0x801E1734
 ret = "void"
 params = "void"
 impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-29, round twelve group FE1, 0x52D5C0..0x52D60C (0x4D bytes): 0x52CF60(4, 2); Gpu_SetTile at Gfx_PacketNext, colour 0x20 0x20 0x20, (0, 0), 320.0 x 240.0 floats, Gpu_SetSemiTrans(p, 1), Gfx_CommitPrim(2, 0x1C). 18 Capcom sites, 8 of them tail jumps. PSX twin 0x801E1734 (pairs_propagated; a hypothesis, the sibling names none but 0x801B6E50). docs/field_e1.md."
+note = "was FieldPanel_DrawShade (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x52D610
-name = "FieldPanel_DrawBox3"
+name = "FishingPanel_DrawBox3"
 psx = 0x801E17B0
 psx_overlay = "AREA030.EMI#4"
 ret = "void"
@@ -91788,10 +91809,11 @@ params = "int x, int y"
 impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-29, round twelve group FE1, 0x52D610..0x52D74A (0x13B bytes): cdecl: Menu_DrawBox(x, y + 1, 0x64, 0x38, 0x80, the style byte 0x903A5A pushed as eax); 0x52CF60(9, 1); the frame of sprites 0x25..0x28, 0x30..0x32 and two 0x468950 sides; three script-pool messages by the words 0x8035FA / 0x8035FC / 0x8035FE. Called by 0x528C20, 0x528CD0, 0x528DA0 (Capcom's). PSX twin 0x801E17B0 (pairs_propagated; a hypothesis, the sibling names none but 0x801B6E50). docs/field_e1.md."
+note = "was FieldPanel_DrawBox3 (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x52D750
-name = "FieldPanel_DrawBox2"
+name = "FishingPanel_DrawBox2"
 psx = 0x801E1A24
 psx_overlay = "AREA030.EMI#4"
 psx_status = "hypothesis"
@@ -91800,7 +91822,8 @@ ret = "void"
 params = "int x, int y"
 impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29, round twelve group FE1, 0x52D750..0x52D875 (0x126 bytes): cdecl: FieldPanel_DrawBox3's shape wider (0xB3 x 0x42, 15 top pieces, 21 bottom), two messages by 0x8035F8 / 0x803602. Called by 0x528E70, 0x528EC0, 0x528EF0 (Capcom's). docs/field_e1.md."
+evidence = "disasm 2026-09-29, round twelve group FE1, 0x52D750..0x52D875 (0x126 bytes): cdecl: FishingPanel_DrawBox3's shape wider (0xB3 x 0x42, 15 top pieces, 21 bottom), two messages by 0x8035F8 / 0x803602. Called by 0x528E70, 0x528EC0, 0x528EF0 (Capcom's). docs/field_e1.md."
+note = "was FieldPanel_DrawBox2 (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x52D880
@@ -91817,7 +91840,7 @@ evidence = "disasm 2026-09-29, round twelve group FE1, 0x52D880..0x52D8B8 (0x39 
 
 [[func]]
 pc = 0x52D8C0
-name = "FieldPanel_DrawBlink"
+name = "FishingPanel_DrawBlink"
 psx = 0x801E1CD4
 psx_overlay = "AREA030.EMI#4"
 psx_status = "hypothesis"
@@ -91827,6 +91850,7 @@ params = "void"
 impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-29, round twelve group FE1, 0x52D8C0..0x52D8EB (0x2C bytes): while the byte 0x939A28 and Frame_Counter bit 3: 0x52CF60(3, 1), sprite 0x47 at (0x1A, 0x5C). Two Capcom sites (0x529C4D, 0x529CD1). docs/field_e1.md."
+note = "was FieldPanel_DrawBlink (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x52EC20
@@ -93234,21 +93258,23 @@ evidence = "disasm 2026-09-29 (round thirteen group E1F, capstone to the last in
 
 [[func]]
 pc = 0x52CE60
-name = "FieldPanel_KindPoints"
+name = "FishingPanel_KindPoints"
 ret = "unsigned long"
 params = "unsigned kind, unsigned count"
 impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1F, capstone to the last instruction), 0x52CE60..0x52CEC2 (0x63 bytes), cdecl: the 36-byte record kind & 0xFF from 0x66A6A0 (byte +0xF a threshold, word +0x12 the points); count's low word at or above the threshold: eax = count's high word and the points; below: (count16 * 10 idiv threshold) * points / 10 (signed, by the 0x66666667 multiply). Unchecked kind (a read of the image past the kinds, no fault). Called by FieldPanel_KindTotal and FieldPanel_DrawKindRow (FE1). PSX twin 0x801E0B14 (call-anchored). docs/effect_1f.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1F, capstone to the last instruction), 0x52CE60..0x52CEC2 (0x63 bytes), cdecl: the 36-byte record kind & 0xFF from 0x66A6A0 (byte +0xF a threshold, word +0x12 the points); count's low word at or above the threshold: eax = count's high word and the points; below: (count16 * 10 idiv threshold) * points / 10 (signed, by the 0x66666667 multiply). Unchecked kind (a read of the image past the kinds, no fault). Called by FishingPanel_KindTotal and FishingPanel_DrawKindRow (FE1). PSX twin 0x801E0B14 (call-anchored). docs/effect_1f.md."
+note = "was FieldPanel_KindPoints (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x52CED0
-name = "FieldPanel_KindTotal"
+name = "FishingPanel_KindTotal"
 ret = "unsigned short"
 params = "void"
 impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1F, capstone to the last instruction), 0x52CED0..0x52CEFB (0x2C bytes): the sum of FieldPanel_KindPoints(i, count) over the 32 record-size bytes Fish_RecordSizes 0x9040EC that are not 0; ax the sum's low word. Called by FieldPanel_DrawTotal (FE1). PSX twin 0x801E0BC4 (call-anchored). docs/effect_1f.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1F, capstone to the last instruction), 0x52CED0..0x52CEFB (0x2C bytes): the sum of FishingPanel_KindPoints(i, count) over the 32 record-size bytes Fish_RecordSizes 0x9040EC that are not 0; ax the sum's low word. Called by FishingPanel_DrawTotal (FE1). PSX twin 0x801E0BC4 (call-anchored). docs/effect_1f.md."
+note = "was FieldPanel_KindTotal (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x52CF00
@@ -93656,7 +93682,7 @@ ret = "void"
 params = "int x, int y, unsigned height, unsigned which"
 impl = "src/game/effect/effect_kind_0f.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1B, capstone to the last instruction), 0x468950..0x468A32 (0xE3 bytes): cdecl (x, y, height, which): a POLY_FT4 at Gfx_PacketNext (read once, before Gpu_SetPolyFT4): +0x16 0x7887, +0x26 ((c & 0x3C0) | 0x400) >> 6 of the record's CLUT word, corners (x, y) .. (x + w, y + height) as floats (x, y s16, height a byte), u / v from the record, shade 0x80; Gfx_CommitPrim(1, 0x48). The records 0x653E6C, 5 of 10 bytes, by the low byte of `which` (ours aborts past). Called by EffectKind0F_DrawListFrame, _DrawTwinFrame, _DrawItemFrame and ours FieldPanel_DrawBox3 / _DrawBox2 (FE1). PSX twin 0x801D79E4 (analysis/pairs_propagated.json; an AREA overlay copy, unnamed in the sibling, a hypothesis). docs/effect_1b.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1B, capstone to the last instruction), 0x468950..0x468A32 (0xE3 bytes): cdecl (x, y, height, which): a POLY_FT4 at Gfx_PacketNext (read once, before Gpu_SetPolyFT4): +0x16 0x7887, +0x26 ((c & 0x3C0) | 0x400) >> 6 of the record's CLUT word, corners (x, y) .. (x + w, y + height) as floats (x, y s16, height a byte), u / v from the record, shade 0x80; Gfx_CommitPrim(1, 0x48). The records 0x653E6C, 5 of 10 bytes, by the low byte of `which` (ours aborts past). Called by EffectKind0F_DrawListFrame, _DrawTwinFrame, _DrawItemFrame and ours FishingPanel_DrawBox3 / _DrawBox2 (FE1). PSX twin 0x801D79E4 (analysis/pairs_propagated.json; an AREA overlay copy, unnamed in the sibling, a hypothesis). docs/effect_1b.md."
 
 [[func]]
 pc = 0x468A40
@@ -94538,7 +94564,7 @@ ret = "void"
 params = "void"
 impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x528CD0..0x528D97 (0xC8 bytes): FishingPanel_Stage1Steps[5] (0x66022C, dispatched by 0x5289A0, not in the cut); FieldPanel_DrawBox3(0x6C, 0x56); Input_Pressed 0x5000 toggles +6 (Sound_PlayEffect 0x100), 0x60 moves +3 up (0x40 sets +6, sound 0x106, else 0x103); Menu_DrawHand(0x70, 0x82 - 16 * +6), FieldPanel_DrawShade, 0x469750(0x14, 0x12, 0x118, 0x13, 0), Text_DrawAt(0x1D, 0x15) of MessagePools + the word 0x803600. PSX twin 0x801DA1E8 (AREA030.EMI#4; the US disc's 0x801DA168): read beside ours 2026-10-23 (tools/twin_bundles.py, docs/twin-pairs-check.md) - the same calls, sounds and box; 0x801DA068, the hypothesis before, is the function ahead of it. docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x528CD0..0x528D97 (0xC8 bytes): FishingPanel_Stage1Steps[5] (0x66022C, dispatched by 0x5289A0, not in the cut); FishingPanel_DrawBox3(0x6C, 0x56); Input_Pressed 0x5000 toggles +6 (Sound_PlayEffect 0x100), 0x60 moves +3 up (0x40 sets +6, sound 0x106, else 0x103); Menu_DrawHand(0x70, 0x82 - 16 * +6), FishingPanel_DrawShade, 0x469750(0x14, 0x12, 0x118, 0x13, 0), Text_DrawAt(0x1D, 0x15) of MessagePools + the word 0x803600. PSX twin 0x801DA1E8 (AREA030.EMI#4; the US disc's 0x801DA168): read beside ours 2026-10-23 (tools/twin_bundles.py, docs/twin-pairs-check.md) - the same calls, sounds and box; 0x801DA068, the hypothesis before, is the function ahead of it. docs/effect_1e.md."
 note = "was LeaderPanel_S1Choose (fishing naming, 2026-12-03)."
 
 [[func]]
@@ -94562,7 +94588,7 @@ ret = "void"
 params = "void"
 impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x528E70..0x528EB7 (0x48 bytes): FishingPanel_Stage1Steps[8]; +9 down, FieldPanel_DrawBox2 at 0x44 + 0x50 a count; at 0 +6 = 1, +3 up; tail jmp FieldPanel_DrawShade. docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x528E70..0x528EB7 (0x48 bytes): FishingPanel_Stage1Steps[8]; +9 down, FishingPanel_DrawBox2 at 0x44 + 0x50 a count; at 0 +6 = 1, +3 up; tail jmp FishingPanel_DrawShade. docs/effect_1e.md."
 note = "was LeaderPanel_S1Box2In (fishing naming, 2026-12-03)."
 
 [[func]]
@@ -94576,7 +94602,7 @@ ret = "void"
 params = "void"
 impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x528EC0..0x528EEE (0x2F bytes): FishingPanel_Stage1Steps[9]; FieldPanel_DrawBox2(0x44, 0x4E); Input_Pressed & (Field_CancelButtons | Field_ConfirmButtons): +3 up; tail jmp FieldPanel_DrawShade. docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x528EC0..0x528EEE (0x2F bytes): FishingPanel_Stage1Steps[9]; FishingPanel_DrawBox2(0x44, 0x4E); Input_Pressed & (Field_CancelButtons | Field_ConfirmButtons): +3 up; tail jmp FishingPanel_DrawShade. docs/effect_1e.md."
 note = "was LeaderPanel_S1Box2Wait (fishing naming, 2026-12-03)."
 
 [[func]]
@@ -94590,7 +94616,7 @@ ret = "void"
 params = "void"
 impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x528EF0..0x528F4F (0x60 bytes): FishingPanel_Stage1Steps[10]; +9 up, box 2 at 0x44 - 0x50 a count; at 4 sound 0x102, +6 = 1, +3 = 4; tail jmp FieldPanel_DrawShade. docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x528EF0..0x528F4F (0x60 bytes): FishingPanel_Stage1Steps[10]; +9 up, box 2 at 0x44 - 0x50 a count; at 4 sound 0x102, +6 = 1, +3 = 4; tail jmp FishingPanel_DrawShade. docs/effect_1e.md."
 note = "was LeaderPanel_S1Box2Out (fishing naming, 2026-12-03)."
 
 [[func]]
@@ -94824,7 +94850,7 @@ ret = "void"
 params = "void"
 impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x529960..0x5299ED (0x8E bytes): FishingPanel_Stage4Steps[4]; +9 down, FieldPanel_DrawHeader(-40 * (Sprite_Current high half | +9), 0x4E); at 0: sound 0x20C when the image byte 0x66A6AD + 36 * kind is 2 or more, else 0x20B, +9 = 4, +3 up; Sprite_ScriptTick, tail jmp FieldPanel_DrawShade. docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x529960..0x5299ED (0x8E bytes): FishingPanel_Stage4Steps[4]; +9 down, FishingPanel_DrawHeader(-40 * (Sprite_Current high half | +9), 0x4E); at 0: sound 0x20C when the image byte 0x66A6AD + 36 * kind is 2 or more, else 0x20B, +9 = 4, +3 up; Sprite_ScriptTick, tail jmp FishingPanel_DrawShade. docs/effect_1e.md."
 note = "was LeaderPanel_S4HeaderIn (fishing naming, 2026-12-03)."
 
 [[func]]
@@ -94838,7 +94864,7 @@ ret = "void"
 params = "void"
 impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x5299F0..0x529A59 (0x6A bytes): FishingPanel_Stage4Steps[5]; +9 down, the header at 0, FieldPanel_DrawKindIcon(0x80 + 48 * +9, 0x5B, kind); at 0 +9 = 4, +3 up; Sprite_ScriptTick, the shade. docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x5299F0..0x529A59 (0x6A bytes): FishingPanel_Stage4Steps[5]; +9 down, the header at 0, FishingPanel_DrawKindIcon(0x80 + 48 * +9, 0x5B, kind); at 0 +9 = 4, +3 up; Sprite_ScriptTick, the shade. docs/effect_1e.md."
 note = "was LeaderPanel_S4IconIn (fishing naming, 2026-12-03)."
 
 [[func]]
@@ -94852,7 +94878,7 @@ ret = "void"
 params = "void"
 impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x529A60..0x529AD3 (0x74 bytes): FishingPanel_Stage4Steps[6]; +9 down, header, icon at 0x80, FieldPanel_DrawKindRow(kind, 0, +9); at 0 +3 up; Sprite_ScriptTick, the shade. docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x529A60..0x529AD3 (0x74 bytes): FishingPanel_Stage4Steps[6]; +9 down, header, icon at 0x80, FishingPanel_DrawKindRow(kind, 0, +9); at 0 +3 up; Sprite_ScriptTick, the shade. docs/effect_1e.md."
 note = "was LeaderPanel_S4RowIn (fishing naming, 2026-12-03)."
 
 [[func]]
@@ -94880,7 +94906,7 @@ ret = "void"
 params = "void"
 impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x529BD0..0x529C6A (0x9B bytes): FishingPanel_Stage4Steps[8]; +9 down; header, icon, row (kind, +0x9C, 0), FieldPanel_DrawTotal(0xB0, 0x9C + 30 * +9), FieldPanel_DrawBlink; at 0 +3 up; Sprite_ScriptTick, the shade. docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x529BD0..0x529C6A (0x9B bytes): FishingPanel_Stage4Steps[8]; +9 down; header, icon, row (kind, +0x9C, 0), FishingPanel_DrawTotal(0xB0, 0x9C + 30 * +9), FishingPanel_DrawBlink; at 0 +3 up; Sprite_ScriptTick, the shade. docs/effect_1e.md."
 note = "was LeaderPanel_S4TotalIn (fishing naming, 2026-12-03)."
 
 [[func]]
@@ -94904,7 +94930,7 @@ ret = "void"
 params = "void"
 impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x529D80..0x529E66 (0xE7 bytes): FishingPanel_Stage4Steps[10]; +9 down; the panel; +0xB 1 / 2: FieldPanel_DrawMessage(8, 0x94 + 30 * +9, 0x43 / 0x42); at 0: +0xB 1 +6 = 0 and +3 = 0xC, 2 +3 up; Sprite_ScriptTick, the shade. PSX twin 0x801DBDEC (analysis/pairs_propagated.json, gap44; an AREA overlay's copy, unnamed in the sibling), a hypothesis, not read. docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x529D80..0x529E66 (0xE7 bytes): FishingPanel_Stage4Steps[10]; +9 down; the panel; +0xB 1 / 2: FishingPanel_DrawMessage(8, 0x94 + 30 * +9, 0x43 / 0x42); at 0: +0xB 1 +6 = 0 and +3 = 0xC, 2 +3 up; Sprite_ScriptTick, the shade. PSX twin 0x801DBDEC (analysis/pairs_propagated.json, gap44; an AREA overlay's copy, unnamed in the sibling), a hypothesis, not read. docs/effect_1e.md."
 note = "was LeaderPanel_S4Result (fishing naming, 2026-12-03)."
 
 [[func]]
@@ -95094,7 +95120,7 @@ ret = "void"
 params = "void"
 impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x52A420..0x52A436 (0x17 bytes): FishingPanel_Stages[9]; FieldPanel_DrawShade, then jmp through FishingPanel_Stage9Steps by +3 read after it, unchecked (ours aborts past its 5). PSX twin 0x801DC8B8 (analysis/pairs_propagated.json, gap44; an AREA overlay's copy, unnamed in the sibling), a hypothesis, not read. docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x52A420..0x52A436 (0x17 bytes): FishingPanel_Stages[9]; FishingPanel_DrawShade, then jmp through FishingPanel_Stage9Steps by +3 read after it, unchecked (ours aborts past its 5). PSX twin 0x801DC8B8 (analysis/pairs_propagated.json, gap44; an AREA overlay's copy, unnamed in the sibling), a hypothesis, not read. docs/effect_1e.md."
 note = "was LeaderPanel_S9 (fishing naming, 2026-12-03)."
 
 [[func]]
@@ -96004,7 +96030,7 @@ ret = "void"
 params = "void"
 impl = "src/game/effect/effect_kind_0f.cpp"
 status = "hypothesis"
-evidence = "disasm 2026-09-29 (round thirteen group E1A, capstone to the last instruction), 0x466BE0..0x466D22 (0x143 bytes), cdecl: +9 down; FieldPanel_DrawHeader(-80 * +9, 0x4E); FieldPanel_DrawKindIcon(48 * +9 + 0x80, 0x5B, +0x3E or 0xFF by Fish_RecordSizes) and FieldPanel_DrawKindRow(the kind, its count, +9) or (0xFF, 0, +9); FieldPanel_DrawTotal(0xB0, 30 * +9 + 0x9C); FieldPanel_DrawMessage(8, 30 * +9 + 0x94, 0xFFFF); 0x469750 at 0x12, 0x468AC0; +1 up at +9 0. Reached by EffectKind1A_States[7]. PSX twin 0x801D49A0 table-anchored (analysis/pairs_propagated.json; an AREA overlay copy, no name in the sibling: the name is ours, from the code). Fuzz only: no recorded route enters it (catalog reach columns empty, reach_dragon / reach_whelp traces). docs/effect_1a.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1A, capstone to the last instruction), 0x466BE0..0x466D22 (0x143 bytes), cdecl: +9 down; FishingPanel_DrawHeader(-80 * +9, 0x4E); FishingPanel_DrawKindIcon(48 * +9 + 0x80, 0x5B, +0x3E or 0xFF by Fish_RecordSizes) and FishingPanel_DrawKindRow(the kind, its count, +9) or (0xFF, 0, +9); FishingPanel_DrawTotal(0xB0, 30 * +9 + 0x9C); FishingPanel_DrawMessage(8, 30 * +9 + 0x94, 0xFFFF); 0x469750 at 0x12, 0x468AC0; +1 up at +9 0. Reached by EffectKind1A_States[7]. PSX twin 0x801D49A0 table-anchored (analysis/pairs_propagated.json; an AREA overlay copy, no name in the sibling: the name is ours, from the code). Fuzz only: no recorded route enters it (catalog reach columns empty, reach_dragon / reach_whelp traces). docs/effect_1a.md."
 
 [[func]]
 pc = 0x466D30
@@ -96017,7 +96043,7 @@ ret = "void"
 params = "void"
 impl = "src/game/effect/effect_kind_0f.cpp"
 status = "hypothesis"
-evidence = "disasm 2026-09-29 (round thirteen group E1A, capstone to the last instruction), 0x466D30..0x466E0F (0xE0 bytes), cdecl: FieldPanel_DrawHeader(0, 0x4E); with a count: FieldPanel_DrawKindRow(+0x3E, the count, 0), FieldPanel_DrawKindIcon(0x80, 0x5B, +0x3E), FieldPanel_DrawMessage(8, 0x94, word +0x3E); without: (0xFF, 0, 0), (.., 0xFF), (.., 0xFFFF); FieldPanel_DrawTotal(0xB0, 0x9C); 0x468A40; 0x469750 at 0x12; 0x468AC0. Reached by EffectKind1A_States[8]. PSX twin 0x801D4B7C table-anchored (analysis/pairs_propagated.json; an AREA overlay copy, no name in the sibling: the name is ours, from the code). Fuzz only: no recorded route enters it (catalog reach columns empty, reach_dragon / reach_whelp traces). docs/effect_1a.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1A, capstone to the last instruction), 0x466D30..0x466E0F (0xE0 bytes), cdecl: FishingPanel_DrawHeader(0, 0x4E); with a count: FishingPanel_DrawKindRow(+0x3E, the count, 0), FishingPanel_DrawKindIcon(0x80, 0x5B, +0x3E), FishingPanel_DrawMessage(8, 0x94, word +0x3E); without: (0xFF, 0, 0), (.., 0xFF), (.., 0xFFFF); FishingPanel_DrawTotal(0xB0, 0x9C); 0x468A40; 0x469750 at 0x12; 0x468AC0. Reached by EffectKind1A_States[8]. PSX twin 0x801D4B7C table-anchored (analysis/pairs_propagated.json; an AREA overlay copy, no name in the sibling: the name is ours, from the code). Fuzz only: no recorded route enters it (catalog reach columns empty, reach_dragon / reach_whelp traces). docs/effect_1a.md."
 
 [[func]]
 pc = 0x466E10
@@ -96030,7 +96056,7 @@ ret = "void"
 params = "void"
 impl = "src/game/effect/effect_kind_0f.cpp"
 status = "hypothesis"
-evidence = "disasm 2026-09-29 (round thirteen group E1A, capstone to the last instruction), 0x466E10..0x466F68 (0x159 bytes), cdecl: +9 up; FieldPanel_DrawHeader(0, 0x4E), the row at 0; the icon at 0x80 - 48 * +9 (+8 clear) or 0x80 + 48 * +9; FieldPanel_DrawTotal(0xB0, 0x9C), FieldPanel_DrawMessage(8, 0x94, 0xFFFF), 0x468A40, 0x469750 at 0x12, 0x468AC0; at +9 4 word +0x3E = +0x3C, +1 up. Reached by EffectKind1A_States[9]. PSX twin 0x801D4CA0 table-anchored (analysis/pairs_propagated.json; an AREA overlay copy, no name in the sibling: the name is ours, from the code). Fuzz only: no recorded route enters it (catalog reach columns empty, reach_dragon / reach_whelp traces). docs/effect_1a.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1A, capstone to the last instruction), 0x466E10..0x466F68 (0x159 bytes), cdecl: +9 up; FishingPanel_DrawHeader(0, 0x4E), the row at 0; the icon at 0x80 - 48 * +9 (+8 clear) or 0x80 + 48 * +9; FishingPanel_DrawTotal(0xB0, 0x9C), FishingPanel_DrawMessage(8, 0x94, 0xFFFF), 0x468A40, 0x469750 at 0x12, 0x468AC0; at +9 4 word +0x3E = +0x3C, +1 up. Reached by EffectKind1A_States[9]. PSX twin 0x801D4CA0 table-anchored (analysis/pairs_propagated.json; an AREA overlay copy, no name in the sibling: the name is ours, from the code). Fuzz only: no recorded route enters it (catalog reach columns empty, reach_dragon / reach_whelp traces). docs/effect_1a.md."
 
 [[func]]
 pc = 0x466F70
@@ -119138,7 +119164,7 @@ ret = "void"
 params = "void"
 impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x528BE0..0x528C14 (0x35 bytes): not in the cut (band_rows' code no list has, in 0x528A90's span): FishingPanel_Stage1Steps[3] and [7]; records 3 idle and 1 at 1: +9 = 4, Sound_PlayEffect(0x102), +3 up; tail jmp FieldPanel_DrawShade. docs/rest_1g.md."
+evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x528BE0..0x528C14 (0x35 bytes): not in the cut (band_rows' code no list has, in 0x528A90's span): FishingPanel_Stage1Steps[3] and [7]; records 3 idle and 1 at 1: +9 = 4, Sound_PlayEffect(0x102), +3 up; tail jmp FishingPanel_DrawShade. docs/rest_1g.md."
 note = "was LeaderPanel_S1Idle (fishing naming, 2026-12-03)."
 
 [[func]]
@@ -119152,7 +119178,7 @@ ret = "void"
 params = "void"
 impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x528C20..0x528CC7 (0xA8 bytes): FishingPanel_Stage1Steps[4]: +9 down; FieldPanel_DrawBox3(0x6C + 0x50 * (Sprite_Current's upper half | +9), 0x56); at 0 +6 = 1 and +3 up; FieldPanel_DrawShade; Panel_DrawWindow(0x14, 0x12 - 8 * +9, 0x118, 0x13, 0); Text_DrawAt(0x1D, 0x15 - 8 * +9, 0, 0xFF, MessagePools + the word 0x803600). docs/rest_1g.md."
+evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x528C20..0x528CC7 (0xA8 bytes): FishingPanel_Stage1Steps[4]: +9 down; FishingPanel_DrawBox3(0x6C + 0x50 * (Sprite_Current's upper half | +9), 0x56); at 0 +6 = 1 and +3 up; FishingPanel_DrawShade; Panel_DrawWindow(0x14, 0x12 - 8 * +9, 0x118, 0x13, 0); Text_DrawAt(0x1D, 0x15 - 8 * +9, 0, 0xFF, MessagePools + the word 0x803600). docs/rest_1g.md."
 note = "was LeaderPanel_S1Box3In (fishing naming, 2026-12-03)."
 
 [[func]]
@@ -119673,7 +119699,7 @@ name = "Fish_RecordSizes"
 ctype = "unsigned char"
 count = 32
 status = "evidence"
-evidence = "disasm 2026-11-06, FishingPanel_S4Best 0x5298F0..0x529958: with the hooked fish's Sprite_Objects record (index 0x939A1C, stride 0xA4), movzx dx, byte [kind + 0x9040EC] (kind the record's +6, 0x7DEE86) against the size word +0x9C (0x7DEF1C, Fish_Spawn's size); when the size is greater its low byte is stored at 0x9040EC + kind and 0x939A28 = 1 (FieldPanel_DrawBlink). Readers: the fishing screen's kind panels (0x466B30 family, effect_1a), FieldPanel_KindTotal 0x52CED0 (the sum over the non-zero bytes), the world-map fishing-spot signs (0x401B80 and the area_w* hooks: 0 shows '????????', else the name of item kind + 0x38), and Shisu_ScaleIndex 0x57EAE0 by its fixed entry 0x15 (0x904101, Rest2b_SavedScaleIndex)."
+evidence = "disasm 2026-11-06, FishingPanel_S4Best 0x5298F0..0x529958: with the hooked fish's Sprite_Objects record (index 0x939A1C, stride 0xA4), movzx dx, byte [kind + 0x9040EC] (kind the record's +6, 0x7DEE86) against the size word +0x9C (0x7DEF1C, Fish_Spawn's size); when the size is greater its low byte is stored at 0x9040EC + kind and 0x939A28 = 1 (FishingPanel_DrawBlink). Readers: the fishing screen's kind panels (0x466B30 family, effect_1a), FishingPanel_KindTotal 0x52CED0 (the sum over the non-zero bytes), the world-map fishing-spot signs (0x401B80 and the area_w* hooks: 0 shows '????????', else the name of item kind + 0x38), and Shisu_ScaleIndex 0x57EAE0 by its fixed entry 0x15 (0x904101, Rest2b_SavedScaleIndex)."
 note = "One byte per fish kind (23 used of 32): the largest size caught, 0 never caught. Save data. Formerly described as count bytes in docs/effect_1a.md, effect_1e.md, effect_1f.md."
 
 # --- round fourteen group R1F (docs/rest_1f.md) ---
@@ -133006,10 +133032,11 @@ evidence = "measured 2026-10-19 (typed-data round group SG) with tools/data_widt
 
 [[data]]
 pc = 0x62D883
-name = "AreaW3d_Area135MapFlags"
+name = "Area135_MapFlags"
 ctype = "unsigned char"
 status = "evidence"
 evidence = "measured 2026-10-19 (typed-data round group SG) with tools/data_widths.py: 4 absolute operand(s) at this address in the 3,004 functions of pc_funcs.json and 0x401000..0x4020B0, every one 1-byte: mov al, byte ptr [0x62d883] at 0x41e9c5; mov byte ptr [0x62d883], al at 0x41e9d4; mov dl, byte ptr [0x62d883] at 0x41e9f3 and 1 more. No indexed access with this displacement and no wider store over it, so a scalar. Module names: area_w3d::kArea135MapFlags."
+note = "was AreaW3d_Area135MapFlags (naming scan, 2026-12-30)"
 
 [[data]]
 pc = 0x64E2BE
@@ -133794,24 +133821,27 @@ evidence = "measured 2026-10-19 (typed-data round group SG) with tools/data_widt
 
 [[data]]
 pc = 0x6BC709
-name = "Effect1e_Choice"
+name = "FishingPanel_Choice"
 ctype = "unsigned char"
 status = "evidence"
 evidence = "measured 2026-10-19 (typed-data round group SG) with tools/data_widths.py: 4 absolute operand(s) at this address in the 3,004 functions of pc_funcs.json and 0x401000..0x4020B0, every one 1-byte: mov byte ptr [0x6bc709], 0 at 0x5288cc; mov al, byte ptr [0x6bc709] at 0x528b0e; mov byte ptr [0x6bc709], 1 at 0x528b1d and 1 more. No indexed access with this displacement and no wider store over it, so a scalar. Module names: effect_1e::kChoice."
+note = "was Effect1e_Choice (naming scan, 2026-12-30)"
 
 [[data]]
 pc = 0x6BC71C
-name = "Effect1e_PoseWas"
+name = "FishingPanel_PoseWas"
 ctype = "unsigned char"
 status = "evidence"
 evidence = "measured 2026-10-19 (typed-data round group SG) with tools/data_widths.py: 4 absolute operand(s) at this address in the 3,004 functions of pc_funcs.json and 0x401000..0x4020B0, every one 1-byte: mov byte ptr [0x6bc71c], al at 0x528fc7; mov byte ptr [0x6bc71c], al at 0x52930f; mov byte ptr [0x6bc71c], al at 0x5295f5 and 1 more. No indexed access with this displacement and no wider store over it, so a scalar. Module names: effect_1e::kPoseWas."
+note = "was Effect1e_PoseWas (naming scan, 2026-12-30)"
 
 [[data]]
 pc = 0x6BC71D
-name = "Effect1e_Pose"
+name = "FishingPanel_Pose"
 ctype = "unsigned char"
 status = "evidence"
 evidence = "measured 2026-10-19 (typed-data round group SG) with tools/data_widths.py: 17 absolute operand(s) at this address in the 3,004 functions of pc_funcs.json and 0x401000..0x4020B0, every one 1-byte: mov byte ptr [0x6bc71d], al at 0x528fcc; mov al, byte ptr [0x6bc71d] at 0x52930a; mov byte ptr [0x6bc71d], 1 at 0x529331 and 14 more. No indexed access with this displacement and no wider store over it, so a scalar. Module names: effect_1e::kPose."
+note = "was Effect1e_Pose (naming scan, 2026-12-30)"
 
 [[data]]
 pc = 0x6BC880
@@ -134985,10 +135015,11 @@ evidence = "measured 2026-10-19 (typed-data round group SG) with tools/data_widt
 
 [[data]]
 pc = 0x90412E
-name = "CharStats_ExtraItem"
+name = "Fishing_Lure"
 ctype = "unsigned char"
 status = "evidence"
 evidence = "measured 2026-10-19 (typed-data round group SG) with tools/data_widths.py: 19 absolute operand(s) at this address in the 3,004 functions of pc_funcs.json and 0x401000..0x4020B0, every one 1-byte: mov al, byte ptr [0x90412e] at 0x465253; mov dl, byte ptr [0x90412e] at 0x46928a; mov al, byte ptr [0x90412e] at 0x4692a1 and 16 more. No indexed access with this displacement and no wider store over it, so a scalar. Module names: char_stats::kExtraItem, effect_1a::kAccessoryB, effect_1b::kEquipB, effect_1e::kItemA, effect_1f::kExtraItem."
+note = "was CharStats_ExtraItem (naming scan, 2026-12-30)"
 
 [[data]]
 pc = 0x90412F
@@ -135245,10 +135276,11 @@ evidence = "measured 2026-10-19 (typed-data round group SG) with tools/data_widt
 
 [[data]]
 pc = 0x9046CF
-name = "AreaW4d_HookArmed"
+name = "Area185_ExitArmed"
 ctype = "unsigned char"
 status = "evidence"
 evidence = "measured 2026-10-19 (typed-data round group SG) with tools/data_widths.py: 4 absolute operand(s) at this address in the 3,004 functions of pc_funcs.json and 0x401000..0x4020B0, every one 1-byte: mov byte ptr [0x9046cf], 0 at 0x4298b3; mov al, byte ptr [0x9046cf] at 0x429dda; mov byte ptr [0x9046cf], 0 at 0x429de8 and 1 more. No indexed access with this displacement and no wider store over it, so a scalar. Module names: area_w4d::kHookArmed."
+note = "was AreaW4d_HookArmed (naming scan, 2026-12-30)"
 
 [[data]]
 pc = 0x904A90
@@ -135884,10 +135916,11 @@ evidence = "measured 2026-10-19 (typed-data round group SG) with tools/data_widt
 
 [[data]]
 pc = 0x92BEE7
-name = "AreaW1c_Count48"
+name = "Area48_Count"
 ctype = "unsigned char"
 status = "evidence"
 evidence = "measured 2026-10-19 (typed-data round group SG) with tools/data_widths.py: 11 absolute operand(s) at this address in the 3,004 functions of pc_funcs.json and 0x401000..0x4020B0, every one 1-byte: mov al, byte ptr [0x92bee7] at 0x4090a4; mov byte ptr [0x92bee7], al at 0x4090af; mov cl, byte ptr [0x92bee7] at 0x4090cc and 8 more. No indexed access with this displacement and no wider store over it, so a scalar. Module names: area_w1c::kCount48, effect_5b::kCount48."
+note = "was AreaW1c_Count48 (naming scan, 2026-12-30)"
 
 [[data]]
 pc = 0x92BF10
@@ -136160,31 +136193,35 @@ evidence = "measured 2026-10-19 (typed-data round group SG) with tools/data_widt
 
 [[data]]
 pc = 0x939A1C
-name = "Effect1a_PanelObject"
+name = "FishingPanel_Object"
 ctype = "unsigned char"
 status = "evidence"
 evidence = "measured 2026-10-19 (typed-data round group SG) with tools/data_widths.py: 45 absolute operand(s) at this address in the 3,004 functions of pc_funcs.json and 0x401000..0x4020B0, every one 1-byte: mov al, byte ptr [0x939a1c] at 0x465859; mov al, byte ptr [0x939a1c] at 0x465876; mov al, byte ptr [0x939a1c] at 0x465893 and 42 more. No indexed access with this displacement and no wider store over it, so a scalar. Module names: effect_1a::kPanelObject, effect_1e::kSpriteIndex."
+note = "was Effect1a_PanelObject (naming scan, 2026-12-30)"
 
 [[data]]
 pc = 0x939A20
-name = "Effect1a_PanelScript"
+name = "FishingPanel_Script"
 ctype = "unsigned long"
 status = "evidence"
 evidence = "measured 2026-10-19 (typed-data round group SG) with tools/data_widths.py: 19 absolute operand(s) at this address in the 3,004 functions of pc_funcs.json and 0x401000..0x4020B0, every one 4-byte: mov ecx, dword ptr [0x939a20] at 0x464f40; mov esi, dword ptr [0x939a20] at 0x464f94; mov edx, dword ptr [0x939a20] at 0x465378 and 16 more. No indexed access with this displacement and no wider store over it, so a scalar. Module names: effect_1a::kPanelScript, effect_1e::kRecordA."
+note = "was Effect1a_PanelScript (naming scan, 2026-12-30)"
 
 [[data]]
 pc = 0x939A24
-name = "Effect1a_PanelSet"
+name = "FishingPanel_Set"
 ctype = "unsigned long"
 status = "evidence"
 evidence = "measured 2026-10-19 (typed-data round group SG) with tools/data_widths.py: 17 absolute operand(s) at this address in the 3,004 functions of pc_funcs.json and 0x401000..0x4020B0, every one 4-byte: mov ecx, dword ptr [0x939a24] at 0x465276; mov ecx, dword ptr [0x939a24] at 0x4654d5; mov eax, dword ptr [0x939a24] at 0x465516 and 14 more. No indexed access with this displacement and no wider store over it, so a scalar. Module names: effect_1a::kPanelSet, effect_1e::kRecordB."
+note = "was Effect1a_PanelSet (naming scan, 2026-12-30)"
 
 [[data]]
 pc = 0x939A28
-name = "Effect1e_Blink"
+name = "FishingPanel_Blink"
 ctype = "unsigned char"
 status = "evidence"
 evidence = "measured 2026-10-19 (typed-data round group SG) with tools/data_widths.py: 5 absolute operand(s) at this address in the 3,004 functions of pc_funcs.json and 0x401000..0x4020B0, every one 1-byte: mov byte ptr [0x939a28], 0 at 0x5288d3; mov byte ptr [0x939a28], 1 at 0x529928; mov al, byte ptr [0x939a28] at 0x529b84 and 2 more. No indexed access with this displacement and no wider store over it, so a scalar. Module names: effect_1e::kBlink, field_e1::kBlink."
+note = "was Effect1e_Blink (naming scan, 2026-12-30)"
 
 [[data]]
 pc = 0x939A38
@@ -136416,94 +136453,107 @@ evidence = "measured 2026-10-19 (typed-data round group SG) with tools/data_widt
 
 [[data]]
 pc = 0x93C340
-name = "AreaW1f_Phase"
+name = "Area75_Phase"
 ctype = "unsigned char"
 status = "evidence"
 evidence = "measured 2026-10-19 (typed-data round group SG) with tools/data_widths.py: 13 absolute operand(s) at this address in the 3,004 functions of pc_funcs.json and 0x401000..0x4020B0, every one 1-byte: mov byte ptr [0x93c340], 2 at 0x40dcbc; mov byte ptr [0x93c340], 0 at 0x40dd15; mov byte ptr [0x93c340], 2 at 0x40dd3b and 10 more. 1 of them dword loads narrowed before use (and 0xff x1, e.g. at 0x40e1c0). No indexed access with this displacement and no wider store over it, so a scalar. Module names: area_w1f::kArea75Cells, area_w1f::kPhase."
+note = "was AreaW1f_Phase (naming scan, 2026-12-30)"
 
 [[data]]
 pc = 0x93C343
-name = "AreaW1f_Move"
+name = "Area75_Move"
 ctype = "unsigned char"
 status = "evidence"
 evidence = "measured 2026-10-19 (typed-data round group SG) with tools/data_widths.py: 7 absolute operand(s) at this address in the 3,004 functions of pc_funcs.json and 0x401000..0x4020B0, every one 1-byte: mov byte ptr [0x93c343], bl at 0x40dcc3; mov byte ptr [0x93c343], 1 at 0x40dd42; mov byte ptr [0x93c343], bl at 0x40dddc and 4 more. No indexed access with this displacement and no wider store over it, so a scalar. Module names: area_w1f::kMove."
+note = "was AreaW1f_Move (naming scan, 2026-12-30)"
 
 [[data]]
 pc = 0x93C344
-name = "AreaW1f_MoveFrames"
+name = "Area75_MoveFrames"
 ctype = "unsigned short"
 status = "evidence"
 evidence = "measured 2026-10-19 (typed-data round group SG) with tools/data_widths.py: 5 absolute operand(s) at this address in the 3,004 functions of pc_funcs.json and 0x401000..0x4020B0, every one 2-byte: mov word ptr [0x93c344], 0x78 at 0x40def1; mov word ptr [0x93c344], cx at 0x40e2d3; dec word ptr [0x93c344] at 0x40e358 and 2 more. 1 of them dword loads narrowed before use (and 0xffff x1, e.g. at 0x40e480). Its address is also an immediate 1 time(s) (cmp esi, 0x93c344 at 0x4b7646). No indexed access with this displacement and no wider store over it, so a scalar. Module names: area_w1f::kMoveFrames."
+note = "was AreaW1f_MoveFrames (naming scan, 2026-12-30)"
 
 [[data]]
 pc = 0x93C346
-name = "AreaW1f_PressFlags"
+name = "Area75_PressFlags"
 ctype = "unsigned char"
 status = "evidence"
 evidence = "measured 2026-10-19 (typed-data round group SG) with tools/data_widths.py: 9 absolute operand(s) at this address in the 3,004 functions of pc_funcs.json and 0x401000..0x4020B0, every one 1-byte: mov bl, byte ptr [0x93c346] at 0x40dca1; mov byte ptr [0x93c346], bl at 0x40dcaf; mov al, byte ptr [0x93c346] at 0x40dd97 and 6 more. No indexed access with this displacement and no wider store over it, so a scalar. Module names: area_w1f::kPressFlags."
+note = "was AreaW1f_PressFlags (naming scan, 2026-12-30)"
 
 [[data]]
 pc = 0x93C347
-name = "AreaW1f_EarlyPresses"
+name = "Area75_EarlyPresses"
 ctype = "unsigned char"
 status = "evidence"
 evidence = "measured 2026-10-19 (typed-data round group SG) with tools/data_widths.py: 4 absolute operand(s) at this address in the 3,004 functions of pc_funcs.json and 0x401000..0x4020B0, every one 1-byte: mov byte ptr [0x93c347], al at 0x40e18c; mov byte ptr [0x93c347], 0 at 0x40e24c; mov al, byte ptr [0x93c347] at 0x40e380 and 1 more. No indexed access with this displacement and no wider store over it, so a scalar. Module names: area_w1f::kEarlyPresses."
+note = "was AreaW1f_EarlyPresses (naming scan, 2026-12-30)"
 
 [[data]]
 pc = 0x93C348
-name = "AreaW1f_IdleFrames"
+name = "Area75_IdleFrames"
 ctype = "unsigned char"
 status = "evidence"
 evidence = "measured 2026-10-19 (typed-data round group SG) with tools/data_widths.py: 5 absolute operand(s) at this address in the 3,004 functions of pc_funcs.json and 0x401000..0x4020B0, every one 1-byte: mov byte ptr [0x93c348], al at 0x40e191; mov byte ptr [0x93c348], 0 at 0x40e253; cmp byte ptr [0x93c348], 0x1e at 0x40e38b and 2 more. No indexed access with this displacement and no wider store over it, so a scalar. Module names: area_w1f::kIdleFrames."
+note = "was AreaW1f_IdleFrames (naming scan, 2026-12-30)"
 
 [[data]]
 pc = 0x93C349
-name = "AreaW1f_Row"
+name = "Area75_Row"
 ctype = "unsigned char"
 status = "evidence"
 evidence = "measured 2026-10-19 (typed-data round group SG) with tools/data_widths.py: 4 absolute operand(s) at this address in the 3,004 functions of pc_funcs.json and 0x401000..0x4020B0, every one 1-byte: mov byte ptr [0x93c349], bl at 0x40dccc; mov byte ptr [0x93c349], bl at 0x40dde5; mov byte ptr [0x93c349], cl at 0x40e26f and 1 more. No indexed access with this displacement and no wider store over it, so a scalar. Module names: area_w1f::kRow."
+note = "was AreaW1f_Row (naming scan, 2026-12-30)"
 
 [[data]]
 pc = 0x93C34A
-name = "AreaW1f_PlayerCounter"
+name = "Area75_PlayerCounter"
 ctype = "unsigned short"
 status = "evidence"
 evidence = "measured 2026-10-19 (typed-data round group SG) with tools/data_widths.py: 7 absolute operand(s) at this address in the 3,004 functions of pc_funcs.json and 0x401000..0x4020B0, every one 2-byte: cmp word ptr [0x93c34a], 0x578 at 0x40dd54; mov ax, word ptr [0x93c34a] at 0x40de22; mov word ptr [0x93c34a], ax at 0x40e1ab and 4 more. No indexed access with this displacement and no wider store over it, so a scalar. Module names: area_w1f::kPlayerCounter."
+note = "was AreaW1f_PlayerCounter (naming scan, 2026-12-30)"
 
 [[data]]
 pc = 0x93C34C
-name = "AreaW1f_PartnerCounter"
+name = "Area75_PartnerCounter"
 ctype = "unsigned short"
 status = "evidence"
 evidence = "measured 2026-10-19 (typed-data round group SG) with tools/data_widths.py: 8 absolute operand(s) at this address in the 3,004 functions of pc_funcs.json and 0x401000..0x4020B0, every one 2-byte: cmp word ptr [0x93c34c], 0x578 at 0x40dcfd; mov edx, dword ptr [0x93c34c] at 0x40de1a; cmp word ptr [0x93c34c], 0x47e at 0x40de59 and 5 more. 4 of them dword loads narrowed before use (and 0xffff x4, e.g. at 0x40de1a). No indexed access with this displacement and no wider store over it, so a scalar. Module names: area_w1f::kOtherCounter."
+note = "was AreaW1f_PartnerCounter (naming scan, 2026-12-30)"
 
 [[data]]
 pc = 0x93C34F
-name = "AreaW1f_PlayerEffect"
+name = "Area75_PlayerEffect"
 ctype = "unsigned char"
 status = "evidence"
 evidence = "measured 2026-10-19 (typed-data round group SG) with tools/data_widths.py: 4 absolute operand(s) at this address in the 3,004 functions of pc_funcs.json and 0x401000..0x4020B0, every one 1-byte: mov dl, byte ptr [0x93c34f] at 0x40d859; mov dl, byte ptr [0x93c34f] at 0x40da25; mov dl, byte ptr [0x93c34f] at 0x40e54e and 1 more. No indexed access with this displacement and no wider store over it, so a scalar. Module names: area_w1f::kPlayerEffect."
+note = "was AreaW1f_PlayerEffect (naming scan, 2026-12-30)"
 
 [[data]]
 pc = 0x93C351
-name = "AreaW1f_ObjectB"
+name = "Area75_ObjectB"
 ctype = "unsigned char"
 status = "evidence"
 evidence = "measured 2026-10-19 (typed-data round group SG) with tools/data_widths.py: 4 absolute operand(s) at this address in the 3,004 functions of pc_funcs.json and 0x401000..0x4020B0, every one 1-byte: mov byte ptr [0x93c351], dl at 0x40d80d; mov al, byte ptr [0x93c351] at 0x40df1c; mov al, byte ptr [0x93c351] at 0x40e21a and 1 more. No indexed access with this displacement and no wider store over it, so a scalar. Module names: area_w1f::kObjectB."
+note = "was AreaW1f_ObjectB (naming scan, 2026-12-30)"
 
 [[data]]
 pc = 0x93C352
-name = "AreaW1f_List"
+name = "Area75_List"
 ctype = "unsigned char"
 status = "evidence"
 evidence = "measured 2026-10-19 (typed-data round group SG) with tools/data_widths.py: 3 absolute operand(s) at this address in the 3,004 functions of pc_funcs.json and 0x401000..0x4020B0, every one 1-byte: mov byte ptr [0x93c352], al at 0x40e196; mov cl, byte ptr [0x93c352] at 0x40e275; mov byte ptr [0x93c352], cl at 0x40e29d. No indexed access with this displacement and no wider store over it, so a scalar. Module names: area_w1f::kList."
+note = "was AreaW1f_List (naming scan, 2026-12-30)"
 
 [[data]]
 pc = 0x93C353
-name = "AreaW1f_ListPos"
+name = "Area75_ListPos"
 ctype = "unsigned char"
 status = "evidence"
 evidence = "measured 2026-10-19 (typed-data round group SG) with tools/data_widths.py: 4 absolute operand(s) at this address in the 3,004 functions of pc_funcs.json and 0x401000..0x4020B0, every one 1-byte: mov byte ptr [0x93c353], al at 0x40e19b; mov al, byte ptr [0x93c353] at 0x40e26a; mov byte ptr [0x93c353], al at 0x40e27f and 1 more. No indexed access with this displacement and no wider store over it, so a scalar. Module names: area_w1f::kListPos."
+note = "was AreaW1f_ListPos (naming scan, 2026-12-30)"
 
 # ---------------------------------------------------------------------------
 # Typed globals reached only through module constants (typed-data round,
@@ -136767,11 +136817,11 @@ note = "rest_4e.cpp: the page shown, over the three ranked lists."
 
 [[data]]
 pc = 0x6BC708
-name = "Effect1e_PressWas"
+name = "FishingPanel_PressWas"
 ctype = "unsigned char"
 status = "evidence"
 evidence = "measured 2026-10-19 (typed-data round stage C3) with tools/data_widths.py --census: 1 absolute operand(s) at this address in the 3,004 functions of pc_funcs.json and 0x401000..0x4020B0, every one 1-byte: mov byte ptr [0x6bc708], al at 0x52b465. No indexed access with this displacement and no wider store over it. So a scalar. C++ readers: 1 1-byte site(s) typed at this width by tools/typed_convert.py --dry-run. Module names: rest_1g::kPressWas."
-note = "rest_1g.cpp: the previous value of Effect1e_PressNow."
+note = "rest_1g.cpp: the previous value of FishingPanel_PressNow. was Effect1e_PressWas (naming scan, 2026-12-30)"
 
 [[data]]
 pc = 0x6BC716
@@ -136783,11 +136833,11 @@ note = "rest_1g.cpp kBiteHeld: a fish is nibbling (Fish_Swim sets, Fish_Settle c
 
 [[data]]
 pc = 0x6BC717
-name = "Effect1e_PressNow"
+name = "FishingPanel_PressNow"
 ctype = "unsigned char"
 status = "evidence"
 evidence = "measured 2026-10-19 (typed-data round stage C3) with tools/data_widths.py --census: 4 absolute operand(s) at this address in the 3,004 functions of pc_funcs.json and 0x401000..0x4020B0, every one 1-byte: mov bl, byte ptr [0x6bc717] at 0x52b379; mov bl, byte ptr [0x6bc717] at 0x52b42b; mov al, byte ptr [0x6bc717] at 0x52b460 and 1 more. No indexed access with this displacement and no wider store over it. So a scalar. C++ readers: 4 1-byte site(s) typed at this width by tools/typed_convert.py --dry-run; 3 address form (seam). Module names: rest_1g::kPressNow."
-note = "rest_1g.cpp: Input_Pressed & 0xE020 non-zero (FishingPanel_PressLatch)."
+note = "rest_1g.cpp: Input_Pressed & 0xE020 non-zero (FishingPanel_PressLatch). was Effect1e_PressNow (naming scan, 2026-12-30)"
 
 [[data]]
 pc = 0x6BDFAF

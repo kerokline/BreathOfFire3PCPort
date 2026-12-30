@@ -508,7 +508,7 @@ const ah::Clone kClonesLeader[] = {
     W3B_A(Area121_StepOffObject, 0x41BEC0, 0x71, kCalls41BEC0, S::kCallee),
     W3B_C(Area121_LeaderStep, 0x41BF40, 0x157, kCalls41BF40, S::kState),
     W3B_A(Area121_MenuButton, 0x41C0A0, 0x3A, kCalls41C0A0, S::kCallee),
-    W3B_AP(Area121_Request4Button, 0x41C0E0, 0x30, S::kCallee),
+    W3B_AP(Area121_LookButton, 0x41C0E0, 0x30, S::kCallee),
     W3B_AP(Area121_TurnInput, 0x41C110, 0x72, S::kCallee),
 };
 enum : unsigned { kLRun, kLControl, kLPush, kLStepAround, kLDirection, kLStepOff, kLStep, kLMenu, kLRequest4, kLTurn };
@@ -592,7 +592,7 @@ const ah::Callee kCalleesLeader[] = {
     {"Area121_DirectionTo", kDirectionTo.v, kDirectionTo.v, 3, {kAll, kAll, kU8}, ah::Answer::kByte, 0, 7},
     {"Area121_StepOffObject", kStepOffObject.v, kStepOffObject.v, 0, {}, ah::Answer::kGarbage, 0, 0, {}, &StepOffAnswer, nullptr},
     {"Area121_MenuButton", kMenuButton.v, kMenuButton.v, 0, {}, ah::Answer::kGarbage, 0, 0, {}, &MenuAnswer, nullptr},
-    {"Area121_Request4Button", kRequest4Button.v, kRequest4Button.v, 0, {}, ah::Answer::kGarbage, 0, 0, {}, &Request4Answer, nullptr},
+    {"Area121_LookButton", kRequest4Button.v, kRequest4Button.v, 0, {}, ah::Answer::kGarbage, 0, 0, {}, &Request4Answer, nullptr},
     {"Area121_TurnInput", kTurnInput.v, kTurnInput.v, 0, {}, ah::Answer::kGarbage, 0, 0, {}, &TurnEffect, nullptr},
     {"Field_LeaderCellEvent", bof3::addr::Field_LeaderCellEvent, KeyOf(&::Field_LeaderCellEvent), 0, {}, ah::Answer::kGarbage, 0, 0, {}, &CellEventAnswer, nullptr},
     {"Field_LeaderTalkTest", bof3::addr::Field_LeaderTalkTest, KeyOf(&::Field_LeaderTalkTest), 0, {}, ah::Answer::kGarbage, 0, 0, {}, &TalkAnswer, nullptr},

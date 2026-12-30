@@ -87,7 +87,7 @@ lists.
 | `Party_HealJoined` | `0x533E50` | none | nothing read |
 | `Party_Remove` | `0x534030` | the member id (a byte) | nothing read |
 | `Sprite_FlashClut` | `0x534DB0` | the colour (a byte, 0..3) | nothing read |
-| `Char_LoseHp` | `0x537480` | the amount (its word compared), the member id | eax: what it took (`Field_Bit80Tick` reads `ax`) |
+| `Char_LoseHp` | `0x537480` | the amount (its word compared), the member id | eax: what it took (`Field_PoisonTick` reads `ax`) |
 | `Field_SetStatus80` | `0x56D6F0` | none | nothing |
 | `Field_CellTriggerAt` | `0x56D800` | the table, a count, x, z (bytes) | eax: the record's index, or 0xFF |
 | `MapView_FillCells` | `0x56FCA0` | none | nothing read |
@@ -138,7 +138,7 @@ What each does (the `evidence` fields have the addresses):
 - **`Sprite_FlashClut(c)`**: words 1..31 of `Sprite_Current`'s CLUT row
   (`+0x27`) in `Gfx_ClutStrip` one of four colours, the strip dirty, sound
   `0x108`, `Field_State +0x138 |= 8`. The field actions call it with 0,
-  `Field_Bit80Tick` with 1, `0x505480` with 2.
+  `Field_PoisonTick` with 1, `0x505480` with 2.
 - **`Char_LoseHp(amount, id)`**: HP down by the amount's word while HP is
   more, else HP 1; then the record `Field_State +0x148` names (not
   necessarily the member's) gets bit 0x2000 in its state word, and
@@ -182,8 +182,8 @@ address, so the raw calls stay correct until the rebinding pass names them.
 | `Party_ReloadPalettes` `0x533E00` | CALLS 63 (53 tail jmps; `scena_calls_callees.h`); SE's `Scena08_PartyJoin784` (`scena_se_callees.h` `kPartyPalettes`) |
 | `Party_HealJoined` `0x533E50` | SC1 7 (`0x53B436`, `0x53C54A`, `0x53CBF2`, `0x53CD47`, `0x53CE71`, `0x53D174`, `0x53D2B9`); SC2 7 (`0x53E762`, `0x53F53D`, `0x53FC74`, `0x53FDB4`, `0x54045B`, `0x540927`, `0x541283`); SC3 4 (`0x54315F`, `0x54337B`, `0x543CA8`, `0x54564A`); SC5 2 (`0x547132`, `0x549DCC`); SC6 10 (`0x54B643`, `0x54BA32`, `0x54C274`, `0x54C4A9`, `0x54C5D1`, `0x54C757`, `0x54C827`, `0x54CA80`, `0x54CB36`, `0x54CBCD`); SC7 4 (`0x54FA54`, `0x55107D`, `0x55204D`, `0x5524B7`); SC9a 3 (`0x5553ED`, `0x555E8C`, `0x556928`); SC12 3 (`0x55EE51`, `0x5606BA`, `0x5609BD`); SC13 3 (`0x561DCC`, `0x56265C`, `0x565AF9`); SC17 block 1 (`0x56D40C`); areas 141, 149, 169, 171, 192 (`0x4203F5`, `0x423871`, `0x426A9D`, `0x427978`, `0x42C660`); engine: `Field_ModeTailRun` 2 (`0x56DBCD`, `0x56DD04`) |
 | `Party_Remove` `0x534030` | CALLS 41 (`scena_calls_callees.h`) |
-| `Sprite_FlashClut` `0x534DB0` | SC11 1 (`0x55CA7C`); engine: `Field_FloorDamage` (`0x534C12`), `Field_Bit80Tick` (`0x534FAA`) - both `event_objs_callees.h`; nobody's: `0x505480` (`0x505723`) and the nine field-action copies `0x51D4E0`, `0x51E6C0`, `0x51EF30`, `0x51F880`, `0x520C80`, `0x522320`, `0x522E20`, `0x523D20`, `0x524BB0` |
-| `Char_LoseHp` `0x537480` | SC11 2 (`0x55CA85`, `0x55D4FC`); engine: `Field_Bit80Tick` 2 (`0x534FF3`, `0x535039`); nobody's: `0x534C20` (`0x534CBC`) and the same nine field-action copies |
+| `Sprite_FlashClut` `0x534DB0` | SC11 1 (`0x55CA7C`); engine: `Field_FloorDamage` (`0x534C12`), `Field_PoisonTick` (`0x534FAA`) - both `event_objs_callees.h`; nobody's: `0x505480` (`0x505723`) and the nine field-action copies `0x51D4E0`, `0x51E6C0`, `0x51EF30`, `0x51F880`, `0x520C80`, `0x522320`, `0x522E20`, `0x523D20`, `0x524BB0` |
+| `Char_LoseHp` `0x537480` | SC11 2 (`0x55CA85`, `0x55D4FC`); engine: `Field_PoisonTick` 2 (`0x534FF3`, `0x535039`); nobody's: `0x534C20` (`0x534CBC`) and the same nine field-action copies |
 | `Field_SetStatus80` `0x56D6F0` | SC0 1 (`0x539921`); SC1 1 (`0x53CB7F`, a tail jmp); SC2 1 (`0x5409FF`); SC3 2 (`0x5447C3` a tail jmp, `0x54607F`); SC5 1 (`0x5463E4`); SC6 1 (`0x54ABC8`); SC7 2 (`0x550797`, `0x55354C`); SC9a 1 (`0x557027`); SC9b 1 (`0x55AE99`); SC11 1 (`0x55E114`); SC12 1 (`0x5617C0`); SC13 2 (`0x5640E9`, `0x5676FA`); SC15 1 (`0x56AC82`); the harness's standard set by address |
 | `Field_CellTriggerAt` `0x56D800` | SC1 1 (`0x53DD31`); SC3 2 (`0x544FC1`, `0x546351`); SC5 1 (`0x54A811`); SC6 1 (`0x54EEE1`); SC7 1 (`0x550FE1`); SC9b 1 (`0x557A31`); SC12 1 (`0x561CF1`) |
 | `MapView_FillCells` `0x56FCA0` | SC0 2 (`0x53880C` a tail jmp, `0x53964C`); SC13 1 (`0x566058`); SC16 1 (`0x56BC84`, a tail jmp; `field_modes_callees.h` `kViewShift`); areas 149 3 (`0x4233E1`, `0x4234C7`, `0x42358E`), 185 2 (`0x42A06C`, `0x42A104`); the harness's standard set by address |
@@ -389,7 +389,7 @@ A group whose `args` writes memory has the same trap.
 - **`Char_LoseHp` tests the wrong record for low HP**: it hurts the member
   its argument names but sets the 0x2000 state bit from the HP of the
   record `Field_State +0x148` names, and marks `Field_State +0x90`. When
-  `Field_Bit80Tick` hurts a member other than the one `Field_State` is
+  `Field_PoisonTick` hurts a member other than the one `Field_State` is
   (its bit-0x80 walk over the party list), the leader's HP decides.
   Reproduced; whether it shows is the owner's to see.
 - **`Party_Remove` of an id not in a list** writes 0xFF at the list's slot

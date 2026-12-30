@@ -856,7 +856,7 @@ void ReadInstall(State& s, const std::wstring& cache, const std::string& languag
     save::LoadReferenceNames(beside + StartSep(L"\\save-names.tsv"), s.names);
 #endif
     // A kind of fish is an item of the install (item 0x38 + kind, which the
-    // fishing panel's row reads: FieldPanel_DrawKindRow), so where the install
+    // fishing panel's row reads: FishingPanel_DrawKindRow), so where the install
     // gives item names the fish take them, in the install's language.
     for (unsigned k = 0; k < 22; ++k)
         if (0x38 + k < s.names.item[0].size() && !s.names.item[0][0x38 + k].empty())

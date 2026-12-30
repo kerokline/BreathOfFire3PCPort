@@ -58,7 +58,7 @@ constexpr unsigned kFacilityBytes = 6;
 // Area 179's init clears it and area 185's step hook (shared by areas
 // 175..185) arms on it: set while the leader is off the hook's square,
 // cleared when the hook fires. No other reader (pe_xref, 2026-09-28).
-// kHookArmed: now AreaW4d_HookArmed (symbols.toml).
+// kHookArmed: now Area185_ExitArmed (symbols.toml).
 // The engine's Sprite_ObjectsExtra record 0 (the kind-2 object's twin):
 // x +0x34, z +0x38, +0x83.
 // kExtra0: now Sprite_ObjectsExtra (symbols.toml).

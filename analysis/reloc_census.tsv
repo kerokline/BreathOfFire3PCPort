@@ -123,7 +123,7 @@ site	src/game/area/area_104.cpp	585	abs_call	via=AH_AT	kStartOnObject121	0x41546
 site	src/game/area/area_104.cpp	587	at_global	-	area_w2e::at::kScriptFlags2	0x905ba4	data	game	area	base_helper	Field_ScriptFlags2	-	if ((B(::bof3::Img(area_w2e::at::kScriptFlags2.v)) & 0x40) != 0) return;
 site	src/game/area/area_104.cpp	593	at_global	-	area_w2e::at::kActorStates	0x903a80	data	game	area	base_helper	Field_ActorStates	-	if ((B(::bof3::Img(area_w2e::at::kActorStates.v) + actor * area_w2e::at::kActorStride) & 0x20) == 0) state[0x136] = 0;
 site	src/game/area/area_104.cpp	596	abs_call	via=AH_AT	area_w2e::kMenuButton121	0x41c0a0	code	game	area	call	Area121_MenuButton	include	if (AH_AT(AnswerFn, area_w2e::kMenuButton121.v)() != 0) return;
-site	src/game/area/area_104.cpp	598	abs_call	via=AH_AT	area_w2e::kHoldButton121	0x41c0e0	code	game	area	call	Area121_Request4Button	include	if (AH_AT(AnswerFn, area_w2e::kHoldButton121.v)() != 0) return;
+site	src/game/area/area_104.cpp	598	abs_call	via=AH_AT	area_w2e::kHoldButton121	0x41c0e0	code	game	area	call	Area121_LookButton	include	if (AH_AT(AnswerFn, area_w2e::kHoldButton121.v)() != 0) return;
 site	src/game/area/area_104.cpp	600	abs_call	via=AH_AT	area_w2e::kTurnKeys121	0x41c110	code	game	area	call	Area121_TurnInput	include	const unsigned char turned = AH_AT(AnswerFn, area_w2e::kTurnKeys121.v)();
 site	src/game/area/area_104.cpp	608	abs_call	via=Phase	kStopMotion	0x415640	code	game	area	call	Area104_StopMotion	file	area_harness::Phase(kStopMotion.v)();
 site	src/game/area/area_104.cpp	647	abs_call	via=Phase	kObjectAhead121	0x4152b0	code	game	area	call	Area104_ObjectAhead121	file	area_harness::Phase(kObjectAhead121.v)();
@@ -257,7 +257,7 @@ site	src/game/area/area_121.cpp	611	at_global	-	at::kScriptVar6	0x90384b	data	ga
 site	src/game/area/area_121.cpp	733	abs_call	via=AH_AT	area_w3b::kEngineStamina104	0x4156c0	code	game	area	call	Area104_EngineStamina	include	AH_AT(Handler, area_w3b::kEngineStamina104.v)();
 site	src/game/area/area_121.cpp	755	abs_call	via=AH_AT	area_w3b::kStepOffObject	0x41bec0	code	game	area	call	Area121_StepOffObject	include	if (AH_AT(ByteFn, area_w3b::kStepOffObject.v)() != 0) return;
 site	src/game/area/area_121.cpp	765	abs_call	via=AH_AT	area_w3b::kMenuButton	0x41c0a0	code	game	area	call	Area121_MenuButton	include	if (AH_AT(ByteFn, area_w3b::kMenuButton.v)() != 0) return;
-site	src/game/area/area_121.cpp	767	abs_call	via=AH_AT	area_w3b::kRequest4Button	0x41c0e0	code	game	area	call	Area121_Request4Button	include	if (AH_AT(ByteFn, area_w3b::kRequest4Button.v)() != 0) return;
+site	src/game/area/area_121.cpp	767	abs_call	via=AH_AT	area_w3b::kRequest4Button	0x41c0e0	code	game	area	call	Area121_LookButton	include	if (AH_AT(ByteFn, area_w3b::kRequest4Button.v)() != 0) return;
 site	src/game/area/area_121.cpp	769	abs_call	via=AH_AT	area_w3b::kTurnInput	0x41c110	code	game	area	call	Area121_TurnInput	include	const unsigned char turned = AH_AT(ByteFn, area_w3b::kTurnInput.v)();
 site	src/game/area/area_121.cpp	775	abs_call	via=AH_AT	area_w3b::kLeaderHalt104	0x415640	code	game	area	call	Area104_StopMotion	include	AH_AT(Handler, area_w3b::kLeaderHalt104.v)();
 site	src/game/area/area_121.cpp	821	abs_call	via=AH_AT	area_w3b::kPushObject	0x41bc60	code	game	area	call	Area121_PushObject	include	AH_AT(Handler, area_w3b::kPushObject.v)();
@@ -1249,9 +1249,9 @@ site	src/game/area_w1f_callees.h	66	const_def	literal	at::kLeaderZone	0x802e74	d
 site	src/game/area_w1f_callees.h	82	const_def	literal	at::kKind2Z	0x905e60	data	game	area	at	Field_Kind2Z	-	constexpr ::bof3::image::Va kKind2Z{0x905E60};
 site	src/game/area_w1f_callees.h	85	const_def	literal	at::kCondByteFA	0x8034e0	data	game	area	at	Scenario_Chapter	-	constexpr ::bof3::image::Va kCondByteFA{0x8034E0};
 site	src/game/area_w1f_callees.h	88	const_def	literal	at::kTextBuffer	0x904ba0	data	game	area	at	-	-	constexpr ::bof3::image::Va kTextBuffer{0x904BA0};
-site	src/game/area_w1f_callees.h	151	const_def	literal	at::kPhase	0x93c340	data	game	area	at	AreaW1f_Phase	-	constexpr ::bof3::image::Va kPhase{0x93C340};
+site	src/game/area_w1f_callees.h	151	const_def	literal	at::kPhase	0x93c340	data	game	area	at	Area75_Phase	-	constexpr ::bof3::image::Va kPhase{0x93C340};
 site	src/game/area_w1f_callees.h	160	const_def	literal	at::kPartnerEffect	0x93c34e	data	game	area	at	-	-	constexpr ::bof3::image::Va kPartnerEffect{0x93C34E};
-site	src/game/area_w1f_callees.h	161	const_def	literal	at::kPlayerEffect	0x93c34f	data	game	area	at	AreaW1f_PlayerEffect	-	constexpr ::bof3::image::Va kPlayerEffect{0x93C34F};
+site	src/game/area_w1f_callees.h	161	const_def	literal	at::kPlayerEffect	0x93c34f	data	game	area	at	Area75_PlayerEffect	-	constexpr ::bof3::image::Va kPlayerEffect{0x93C34F};
 site	src/game/area_w1f_callees.h	162	const_def	literal	at::kObjectA	0x93c350	data	game	area	at	-	-	constexpr ::bof3::image::Va kObjectA{0x93C350};
 site	src/game/area_w1f_callees.h	171	const_def	literal	at::kFloatOne	0x5c41b8	data	game	area	at	-	-	constexpr rdata::Const kFloatOne{0x5C41B8};
 site	src/game/area_w1f_callees.h	172	const_def	literal	at::kFloatThree	0x5c41bc	data	game	area	at	-	-	constexpr rdata::Const kFloatThree{0x5C41BC};
@@ -1397,7 +1397,7 @@ site	src/game/area_w2e_callees.h	154	code_const	gen_func	bof3::addr::Area104_Dra
 site	src/game/area_w2e_callees.h	154	code_const	gen_func	bof3::addr::Area104_DrawSprite	0x414f00	code	game	area	init	Area104_DrawSprite	-	bof3::addr::Area104_DrawFrame, bof3::addr::Area104_DrawSprite, bof3::addr::Area104_DrawHud,
 site	src/game/area_w2e_callees.h	160	const_def	derived	kTurnToward121	0x41be10	code	game	area	module	Area121_DirectionTo	-	constexpr ::bof3::image::CodeVa kTurnToward121{bof3::addr::Area121_DirectionTo};
 site	src/game/area_w2e_callees.h	161	const_def	derived	kMenuButton121	0x41c0a0	code	game	area	module	Area121_MenuButton	-	constexpr ::bof3::image::CodeVa kMenuButton121{bof3::addr::Area121_MenuButton};
-site	src/game/area_w2e_callees.h	162	const_def	derived	kHoldButton121	0x41c0e0	code	game	area	module	Area121_Request4Button	-	constexpr ::bof3::image::CodeVa kHoldButton121{bof3::addr::Area121_Request4Button};
+site	src/game/area_w2e_callees.h	162	const_def	derived	kHoldButton121	0x41c0e0	code	game	area	module	Area121_LookButton	-	constexpr ::bof3::image::CodeVa kHoldButton121{bof3::addr::Area121_LookButton};
 site	src/game/area_w2e_callees.h	163	const_def	derived	kTurnKeys121	0x41c110	code	game	area	module	Area121_TurnInput	-	constexpr ::bof3::image::CodeVa kTurnKeys121{bof3::addr::Area121_TurnInput};
 site	src/game/area_w2e_callees.h	164	const_def	derived	kGaugeFrame121	0x41c350	code	game	area	module	Area121_DrawEnginePlate	-	constexpr ::bof3::image::CodeVa kGaugeFrame121{bof3::addr::Area121_DrawEnginePlate};
 site	src/game/area_w2e_callees.h	165	const_def	derived	kSteamRise	0x41c5b0	code	game	area	module	Area121_SteamRise	-	constexpr ::bof3::image::CodeVa kSteamRise{bof3::addr::Area121_SteamRise};
@@ -1514,7 +1514,7 @@ site	src/game/area_w3b_callees.h	142	const_def	derived	kDirectionTo	0x41be10	cod
 site	src/game/area_w3b_callees.h	143	const_def	derived	kStepOffObject	0x41bec0	code	game	area	module	Area121_StepOffObject	-	constexpr ::bof3::image::CodeVa kStepOffObject{bof3::addr::Area121_StepOffObject};
 site	src/game/area_w3b_callees.h	144	const_def	derived	kLeaderControl	0x41b9f0	code	game	area	module	Area121_LeaderControl	-	constexpr ::bof3::image::CodeVa kLeaderControl{bof3::addr::Area121_LeaderControl};
 site	src/game/area_w3b_callees.h	145	const_def	derived	kMenuButton	0x41c0a0	code	game	area	module	Area121_MenuButton	-	constexpr ::bof3::image::CodeVa kMenuButton{bof3::addr::Area121_MenuButton};
-site	src/game/area_w3b_callees.h	146	const_def	derived	kRequest4Button	0x41c0e0	code	game	area	module	Area121_Request4Button	-	constexpr ::bof3::image::CodeVa kRequest4Button{bof3::addr::Area121_Request4Button};
+site	src/game/area_w3b_callees.h	146	const_def	derived	kRequest4Button	0x41c0e0	code	game	area	module	Area121_LookButton	-	constexpr ::bof3::image::CodeVa kRequest4Button{bof3::addr::Area121_LookButton};
 site	src/game/area_w3b_callees.h	147	const_def	derived	kTurnInput	0x41c110	code	game	area	module	Area121_TurnInput	-	constexpr ::bof3::image::CodeVa kTurnInput{bof3::addr::Area121_TurnInput};
 site	src/game/area_w3b_callees.h	148	const_def	derived	kBoatFollow	0x41c270	code	game	area	module	Area121_BoatFollow	-	constexpr ::bof3::image::CodeVa kBoatFollow{bof3::addr::Area121_BoatFollow};
 site	src/game/area_w3b_callees.h	149	const_def	derived	kEnginePlate	0x41c350	code	game	area	module	Area121_DrawEnginePlate	-	constexpr ::bof3::image::CodeVa kEnginePlate{bof3::addr::Area121_DrawEnginePlate};
@@ -6250,7 +6250,7 @@ site	src/game/effect/effect_kind_0f.cpp	173	abs_call	via=SH_AT	at::kItemListB	0x
 site	src/game/effect/effect_kind_0f.cpp	175	abs_call	via=SH_AT	at::kPanelTitle	0x468a40	code	game	effect	call	EffectKind0F_DrawCountHeader	-	void PanelTitle() { SH_AT(void (__cdecl*)(), at::kPanelTitle.v)(); }
 site	src/game/effect/effect_kind_0f.cpp	177	abs_call	via=SH_AT	at::kStringCount	0x5171e0	code	game	effect	call	EffectKind0F_CharCount	-	U StringCount(U text) { return SH_AT(U (__cdecl*)(const unsigned char*), at::kStringCount.v)(At(text)); }
 site	src/game/effect/effect_kind_0f.cpp	255	at_global	-	at::kKindCounts	0x9040ec	data	game	effect	base_helper	Fish_RecordSizes	-	const unsigned char count = B(::bof3::Img(at::kKindCounts.v) + static_cast<U>(static_cast<std::int32_t>(static_cast<std::int16_t>(rv::As<records::EffectObject>(
-site	src/game/effect/effect_kind_0f.cpp	260	at_global	-	at::kKindCounts	0x9040ec	data	game	effect	base_helper	Fish_RecordSizes	-	SH_CALL(FieldPanel_DrawKindRow)(a[0x3E], B(::bof3::Img(at::kKindCounts.v) + static_cast<U>(static_cast<std::int32_t>(static_cast<std::int16_t>(rv::As<records::E
+site	src/game/effect/effect_kind_0f.cpp	260	at_global	-	at::kKindCounts	0x9040ec	data	game	effect	base_helper	Fish_RecordSizes	-	SH_CALL(FishingPanel_DrawKindRow)(a[0x3E], B(::bof3::Img(at::kKindCounts.v) + static_cast<U>(static_cast<std::int32_t>(static_cast<std::int16_t>(rv::As<records::E
 site	src/game/effect/effect_kind_0f.cpp	273	at_global	-	at::kKindCounts	0x9040ec	data	game	effect	base_helper	Fish_RecordSizes	-	const unsigned char count = B(::bof3::Img(at::kKindCounts.v) + static_cast<U>(static_cast<std::int32_t>(static_cast<std::int16_t>(rv::As<records::EffectObject>(
 site	src/game/effect/effect_kind_0f.cpp	301	at_global	-	at::kKindCounts	0x9040ec	data	game	effect	base_helper	Fish_RecordSizes	-	if (B(::bof3::Img(at::kKindCounts.v) + static_cast<U>(static_cast<std::int32_t>(static_cast<std::int16_t>(rv::As<records::EffectObject>(a)->height_whole)))) != 
 site	src/game/effect/effect_kind_0f.cpp	326	at_global	-	at::kPrint	0x904ba0	data	game	effect	base_helper	-	-	char* Print() { return reinterpret_cast<char*>(At(::bof3::Img(at::kPrint.v))); }
@@ -6269,32 +6269,32 @@ site	src/game/effect/effect_kind_0f.cpp	797	at_global	-	at::kQuadSixteen	0x5c41d
 site	src/game/effect/effect_kind_0f.cpp	802	at_global	-	at::kQuadThirtyTwo	0x5c41d4	data	game	effect	accessor	-	-	FildAdd(ys, At(at::kQuadThirtyTwo), p + 0x2C);
 site	src/game/effect/effect_kind_0f.cpp	803	at_global	-	at::kQuadThirtyTwo	0x5c41d4	data	game	effect	accessor	-	-	FildAdd(ys, At(at::kQuadThirtyTwo), p + 0x3C);
 site	src/game/effect/effect_kind_0f.cpp	834	at_global	-	at::kMarkerShades	0x653af8	data	game	effect	base_helper	-	-	p[0x14] = B(::bof3::Img(at::kMarkerShades.v) + ((Frame_Counter >> 3) & 3));
-site	src/game/effect/effect_kind_0f.cpp	861	at_global	-	at::kPanelScript	0x939a20	data	game	effect	base_helper	Effect1a_PanelScript	-	const unsigned char* const script = PtrAt(::bof3::Img(at::kPanelScript.v));
-site	src/game/effect/effect_kind_0f.cpp	881	at_global	-	at::kPanelScript	0x939a20	data	game	effect	base_helper	Effect1a_PanelScript	-	const unsigned mode = PtrAt(::bof3::Img(at::kPanelScript.v))[1];
+site	src/game/effect/effect_kind_0f.cpp	861	at_global	-	at::kPanelScript	0x939a20	data	game	effect	base_helper	FishingPanel_Script	-	const unsigned char* const script = PtrAt(::bof3::Img(at::kPanelScript.v));
+site	src/game/effect/effect_kind_0f.cpp	881	at_global	-	at::kPanelScript	0x939a20	data	game	effect	base_helper	FishingPanel_Script	-	const unsigned mode = PtrAt(::bof3::Img(at::kPanelScript.v))[1];
 site	src/game/effect/effect_kind_0f.cpp	954	at_global	-	at::kQuadHalf	0x5c41c8	data	game	effect	accessor	-	-	FildAdd(ys, At(at::kQuadHalf), p + 0x2C);
 site	src/game/effect/effect_kind_0f.cpp	955	at_global	-	at::kQuadHalf	0x5c41c8	data	game	effect	accessor	-	-	FildAdd(ys, At(at::kQuadHalf), p + 0x3C);
 site	src/game/effect/effect_kind_0f.cpp	968	at_global	-	at::kQuadHalf	0x5c41c8	data	game	effect	accessor	-	-	FildAdd(ys + 4, At(at::kQuadHalf), p + 0x2C);
 site	src/game/effect/effect_kind_0f.cpp	969	at_global	-	at::kQuadHalf	0x5c41c8	data	game	effect	accessor	-	-	FildAdd(ys + 4, At(at::kQuadHalf), p + 0x3C);
 site	src/game/effect/effect_kind_0f.cpp	983	at_global	-	at::kAccessoryA	0x904130	data	game	effect	base_helper	-	-	const U name = (Frame_Counter & 0x40) != 0 ? ::bof3::Img(at::kAccessoryNames) + (L(::bof3::Img(at::kAccessoryA.v)) & 0xFF) * 0x18u
 site	src/game/effect/effect_kind_0f.cpp	983	at_global	-	at::kAccessoryNames	0x658450	data	game	effect	base_helper	NameTable_Accessories	-	const U name = (Frame_Counter & 0x40) != 0 ? ::bof3::Img(at::kAccessoryNames) + (L(::bof3::Img(at::kAccessoryA.v)) & 0xFF) * 0x18u
-site	src/game/effect/effect_kind_0f.cpp	984	at_global	-	at::kAccessoryNames	0x658450	data	game	effect	base_helper	NameTable_Accessories	-	: ::bof3::Img(at::kAccessoryNames) + CharStats_ExtraItem * 0x18u;
-site	src/game/effect/effect_kind_0f.cpp	986	at_global	-	at::kPanelSet	0x939a24	data	game	effect	base_helper	Effect1a_PanelSet	-	const unsigned char* const set = PtrAt(::bof3::Img(at::kPanelSet.v));
+site	src/game/effect/effect_kind_0f.cpp	984	at_global	-	at::kAccessoryNames	0x658450	data	game	effect	base_helper	NameTable_Accessories	-	: ::bof3::Img(at::kAccessoryNames) + Fishing_Lure * 0x18u;
+site	src/game/effect/effect_kind_0f.cpp	986	at_global	-	at::kPanelSet	0x939a24	data	game	effect	base_helper	FishingPanel_Set	-	const unsigned char* const set = PtrAt(::bof3::Img(at::kPanelSet.v));
 site	src/game/effect/effect_kind_0f.cpp	996	at_global	-	at::kRecord0	0x7e11e0	data	game	effect	base_helper	Effect_Objects	-	const U x = Hi(Key(set)) | ((W(::bof3::Img(at::kRecord0.v) + 0x2E) + 0xA) & 0xFFFF);
 site	src/game/effect/effect_kind_0f.cpp	997	at_global	-	at::kRecord0	0x7e11e0	data	game	effect	base_helper	Effect_Objects	-	SH_CALL(EffectHud_DrawCount)(static_cast<int>(x), static_cast<int>(L(::bof3::Img(at::kRecord0.v) + 0x30) - 0x18), 2, n);
-site	src/game/effect/effect_kind_0f.cpp	1028	at_global	-	at::kPanelScript	0x939a20	data	game	effect	base_helper	Effect1a_PanelScript	-	const unsigned char* const script = PtrAt(::bof3::Img(at::kPanelScript.v));
+site	src/game/effect/effect_kind_0f.cpp	1028	at_global	-	at::kPanelScript	0x939a20	data	game	effect	base_helper	FishingPanel_Script	-	const unsigned char* const script = PtrAt(::bof3::Img(at::kPanelScript.v));
 site	src/game/effect/effect_kind_0f.cpp	1029	at_global	-	at::kRecord2	0x7e12e0	data	game	effect	base_helper	Effect_Objects+0x100	-	const auto product = static_cast<std::int32_t>(script[2] * L(::bof3::Img(at::kRecord2.v) + 0xC));
 site	src/game/effect/effect_kind_0f.cpp	1043	at_global	-	at::kKind05Rise	0x653b24	data	game	effect	base_helper	-	-	rv::Store<std::uint32_t>(rv::As<records::EffectObject>(S())->step_y, L(::bof3::Img(at::kKind05Rise.v) + S()[6] * 8u));
 site	src/game/effect/effect_kind_0f.cpp	1044	at_global	-	at::kKind05Rise	0x653b24	data	game	effect	base_helper	-	-	rv::Store<std::uint32_t>(rv::As<records::EffectObject>(S())->work_20, L(::bof3::Img(at::kKind05Rise.v) + 4 + S()[6] * 8u));
-site	src/game/effect/effect_kind_0f.cpp	1059	at_global	-	at::kPanelSet	0x939a24	data	game	effect	base_helper	Effect1a_PanelSet	-	SH_CALL(Sprite_SetAnimationBank)(static_cast<unsigned short>(W(PtrAt(::bof3::Img(at::kPanelSet.v)) + 0xC)));
-site	src/game/effect/effect_kind_0f.cpp	1067	at_global	-	at::kPanelSet	0x939a24	data	game	effect	base_helper	Effect1a_PanelSet	-	S()[7] = PtrAt(::bof3::Img(at::kPanelSet.v))[0xF];
+site	src/game/effect/effect_kind_0f.cpp	1059	at_global	-	at::kPanelSet	0x939a24	data	game	effect	base_helper	FishingPanel_Set	-	SH_CALL(Sprite_SetAnimationBank)(static_cast<unsigned short>(W(PtrAt(::bof3::Img(at::kPanelSet.v)) + 0xC)));
+site	src/game/effect/effect_kind_0f.cpp	1067	at_global	-	at::kPanelSet	0x939a24	data	game	effect	base_helper	FishingPanel_Set	-	S()[7] = PtrAt(::bof3::Img(at::kPanelSet.v))[0xF];
 site	src/game/effect/effect_kind_0f.cpp	1103	at_global	-	at::kKind05Bounce	0x653b44	data	game	effect	base_helper	-	-	if (z == L(::bof3::Img(at::kKind05Bounce.v) + row) + target) {
 site	src/game/effect/effect_kind_0f.cpp	1104	at_global	-	at::kKind05Bounce	0x653b44	data	game	effect	base_helper	-	-	rv::Store<std::uint32_t>(rv::As<records::EffectObject>(a)->work_20, L(::bof3::Img(at::kKind05Bounce.v) + 4 + row));
 site	src/game/effect/effect_kind_0f.cpp	1110	at_global	-	at::kKind05Bounce	0x653b44	data	game	effect	base_helper	-	-	if (rv::As<records::EffectObject>(a)->z > static_cast<std::int32_t>(L(::bof3::Img(at::kKind05Bounce.v) + row2) + rv::As<records::EffectWork>(a)->work_10) && SL(
-site	src/game/effect/effect_kind_0f.cpp	1153	at_global	-	at::kPanelSet	0x939a24	data	game	effect	base_helper	Effect1a_PanelSet	-	const unsigned char* const set = PtrAt(::bof3::Img(at::kPanelSet.v));
+site	src/game/effect/effect_kind_0f.cpp	1153	at_global	-	at::kPanelSet	0x939a24	data	game	effect	base_helper	FishingPanel_Set	-	const unsigned char* const set = PtrAt(::bof3::Img(at::kPanelSet.v));
 site	src/game/effect/effect_kind_0f.cpp	1235	at_global	-	at::kRecord0	0x7e11e0	data	game	effect	base_helper	Effect_Objects	-	for (U i = 0x24; i <= 0x28; ++i) S()[i] = B(::bof3::Img(at::kRecord0.v) + i);
-site	src/game/effect/effect_kind_0f.cpp	1306	at_global	-	at::kPanelScript	0x939a20	data	game	effect	base_helper	Effect1a_PanelScript	-	const unsigned margin = PtrAt(::bof3::Img(at::kPanelScript.v))[3] * 4u + 0xC;
-site	src/game/effect/effect_kind_0f.cpp	1330	at_global	-	at::kPanelScript	0x939a20	data	game	effect	base_helper	Effect1a_PanelScript	-	const unsigned b3 = PtrAt(::bof3::Img(at::kPanelScript.v))[3];
-site	src/game/effect/effect_kind_0f.cpp	1352	at_global	-	at::kPanelScript	0x939a20	data	game	effect	base_helper	Effect1a_PanelScript	-	const unsigned b3b = PtrAt(::bof3::Img(at::kPanelScript.v))[3];
+site	src/game/effect/effect_kind_0f.cpp	1306	at_global	-	at::kPanelScript	0x939a20	data	game	effect	base_helper	FishingPanel_Script	-	const unsigned margin = PtrAt(::bof3::Img(at::kPanelScript.v))[3] * 4u + 0xC;
+site	src/game/effect/effect_kind_0f.cpp	1330	at_global	-	at::kPanelScript	0x939a20	data	game	effect	base_helper	FishingPanel_Script	-	const unsigned b3 = PtrAt(::bof3::Img(at::kPanelScript.v))[3];
+site	src/game/effect/effect_kind_0f.cpp	1352	at_global	-	at::kPanelScript	0x939a20	data	game	effect	base_helper	FishingPanel_Script	-	const unsigned b3b = PtrAt(::bof3::Img(at::kPanelScript.v))[3];
 site	src/game/effect/effect_kind_0f.cpp	1405	at_global	-	at::kQuadEight	0x5c41cc	data	game	effect	accessor	-	-	FildAdd(ys, At(at::kQuadEight), p + 0x2C);
 site	src/game/effect/effect_kind_0f.cpp	1406	at_global	-	at::kQuadEight	0x5c41cc	data	game	effect	accessor	-	-	FildAdd(ys, At(at::kQuadEight), p + 0x3C);
 site	src/game/effect/effect_kind_0f.cpp	1473	at_global	-	at::kKind0DSounds	0x653b8c	data	game	effect	base_helper	-	-	const U id = W(::bof3::Img(at::kKind0DSounds.v) + 2 * v);
@@ -7582,8 +7582,8 @@ site	src/game/effect_1a_callees.h	96	const_def	literal	at::kTextBuffer	0x904ba0	
 site	src/game/effect_1a_callees.h	97	const_def	literal	at::kCounterByte	0x903848	data	game	effect	at	-	-	constexpr ::bof3::image::Va kCounterByte{0x903848};
 site	src/game/effect_1a_callees.h	98	const_def	literal	at::kAccessoryA	0x904130	data	game	effect	at	-	-	constexpr ::bof3::image::Va kAccessoryA{0x904130};
 site	src/game/effect_1a_callees.h	100	const_def	literal	at::kKindCounts	0x9040ec	data	game	effect	at	Fish_RecordSizes	-	constexpr ::bof3::image::Va kKindCounts{0x9040EC};
-site	src/game/effect_1a_callees.h	102	const_def	literal	at::kPanelScript	0x939a20	data	game	effect	at	Effect1a_PanelScript	-	constexpr ::bof3::image::Va kPanelScript{0x939A20};
-site	src/game/effect_1a_callees.h	103	const_def	literal	at::kPanelSet	0x939a24	data	game	effect	at	Effect1a_PanelSet	-	constexpr ::bof3::image::Va kPanelSet{0x939A24};
+site	src/game/effect_1a_callees.h	102	const_def	literal	at::kPanelScript	0x939a20	data	game	effect	at	FishingPanel_Script	-	constexpr ::bof3::image::Va kPanelScript{0x939A20};
+site	src/game/effect_1a_callees.h	103	const_def	literal	at::kPanelSet	0x939a24	data	game	effect	at	FishingPanel_Set	-	constexpr ::bof3::image::Va kPanelSet{0x939A24};
 site	src/game/effect_1b_callees.h	12	const_def	derived	at::kDrawMode	0x52cf60	code	game	effect	at	UiSprite_SetMode	-	constexpr ::bof3::image::CodeVa kDrawMode{bof3::addr::UiSprite_SetMode};
 site	src/game/effect_1b_callees.h	13	const_def	derived	at::kDrawSprite	0x52cfe0	code	game	effect	at	UiSprite_Draw	-	constexpr ::bof3::image::CodeVa kDrawSprite{bof3::addr::UiSprite_Draw};
 site	src/game/effect_1b_callees.h	18	const_def	derived	at::kE1aBarG4	0x465120	code	game	effect	at	EffectHud_TwoBars	-	constexpr ::bof3::image::CodeVa kE1aBarG4{bof3::addr::EffectHud_TwoBars};
@@ -7637,8 +7637,8 @@ site	src/game/effect_1e_callees.h	21	const_def	derived	at::kEffect3Mode	0x52b2a0
 site	src/game/effect_1e_callees.h	22	const_def	derived	at::kHoldTest	0x52b2e0	code	game	effect	at	FishingPanel_HoldTest	-	constexpr ::bof3::image::CodeVa kHoldTest{bof3::addr::FishingPanel_HoldTest};
 site	src/game/effect_1e_callees.h	23	const_def	derived	at::kEffectsStep	0x52b370	code	game	effect	at	FishingPanel_EffectsStep	-	constexpr ::bof3::image::CodeVa kEffectsStep{bof3::addr::FishingPanel_EffectsStep};
 site	src/game/effect_1e_callees.h	24	const_def	derived	at::kLeaveOnPress	0x52b330	code	game	effect	at	FishingPanel_LeaveOnPress	-	constexpr ::bof3::image::CodeVa kLeaveOnPress{bof3::addr::FishingPanel_LeaveOnPress};
-site	src/game/effect_1e_callees.h	27	const_def	literal	at::kSpriteIndex	0x939a1c	data	game	effect	at	Effect1a_PanelObject	-	constexpr ::bof3::image::Va kSpriteIndex{0x939A1C};
-site	src/game/effect_1e_callees.h	31	const_def	literal	at::kChoice	0x6bc709	data	game	effect	at	Effect1e_Choice	-	constexpr ::bof3::image::Va kChoice{0x6BC709};
+site	src/game/effect_1e_callees.h	27	const_def	literal	at::kSpriteIndex	0x939a1c	data	game	effect	at	FishingPanel_Object	-	constexpr ::bof3::image::Va kSpriteIndex{0x939A1C};
+site	src/game/effect_1e_callees.h	31	const_def	literal	at::kChoice	0x6bc709	data	game	effect	at	FishingPanel_Choice	-	constexpr ::bof3::image::Va kChoice{0x6BC709};
 site	src/game/effect_1e_callees.h	32	const_def	literal	at::kCounter	0x6bc70c	data	game	effect	at	-	-	constexpr ::bof3::image::Va kCounter{0x6BC70C};
 site	src/game/effect_1e_callees.h	35	const_def	literal	at::kBestCounts	0x9040ec	data	game	effect	at	Fish_RecordSizes	-	constexpr ::bof3::image::Va kBestCounts{0x9040EC};
 site	src/game/effect_1e_callees.h	38	const_def	literal	at::kKindSounds	0x66a6ad	data	game	effect	at	Fish_Kinds+0x1d	-	constexpr ::bof3::image::Va kKindSounds{0x66A6AD};
@@ -8358,7 +8358,7 @@ site	src/game/field/field_2.cpp	187	code_const	gen_func	bof3::addr::Field_Leader
 site	src/game/field/field_2.cpp	188	code_const	gen_func	bof3::addr::Field_LeaderMenuTest	0x530380	code	game	field	base_helper	Field_LeaderMenuTest	-	Fn<unsigned char (__cdecl*)()>(::bof3::Code(bof3::addr::Field_LeaderSwapTest)), Fn<unsigned char (__cdecl*)()>(::bof3::Code(bof3::addr::Field_LeaderMenuTest)),
 site	src/game/field/field_2.cpp	188	code_const	gen_func	bof3::addr::Field_LeaderSwapTest	0x5302c0	code	game	field	base_helper	Field_LeaderSwapTest	-	Fn<unsigned char (__cdecl*)()>(::bof3::Code(bof3::addr::Field_LeaderSwapTest)), Fn<unsigned char (__cdecl*)()>(::bof3::Code(bof3::addr::Field_LeaderMenuTest)),
 site	src/game/field/field_2.cpp	189	code_const	gen_func	bof3::addr::Field_LeaderActionTest	0x530800	code	game	field	base_helper	Field_LeaderActionTest	-	Fn<unsigned char (__cdecl*)()>(::bof3::Code(bof3::addr::Field_LeaderActionTest)), Fn<unsigned char (__cdecl*)()>(::bof3::Code(bof3::addr::Field_LeaderRequest4Te
-site	src/game/field/field_2.cpp	189	code_const	gen_func	bof3::addr::Field_LeaderRequest4Test	0x5303e0	code	game	field	base_helper	Field_LeaderRequest4Test	-	Fn<unsigned char (__cdecl*)()>(::bof3::Code(bof3::addr::Field_LeaderActionTest)), Fn<unsigned char (__cdecl*)()>(::bof3::Code(bof3::addr::Field_LeaderRequest4Te
+site	src/game/field/field_2.cpp	189	code_const	gen_func	bof3::addr::Field_LeaderLookTest	0x5303e0	code	game	field	base_helper	Field_LeaderLookTest	-	Fn<unsigned char (__cdecl*)()>(::bof3::Code(bof3::addr::Field_LeaderActionTest)), Fn<unsigned char (__cdecl*)()>(::bof3::Code(bof3::addr::Field_LeaderRequest4Te
 site	src/game/field/field_2.cpp	190	code_const	gen_func	bof3::addr::Field_LeaderRequest9Test	0x530430	code	game	field	base_helper	Field_LeaderRequest9Test	-	Fn<unsigned char (__cdecl*)()>(::bof3::Code(bof3::addr::Field_LeaderRequest9Test))},
 site	src/game/field/field_2.cpp	191	code_const	gen_func	bof3::addr::Field_LeaderDirection	0x530480	code	game	field	base_helper	Field_LeaderDirection	-	Fn<void (__cdecl*)()>(::bof3::Code(bof3::addr::Field_LeaderDirection)),
 site	src/game/field/field_2.cpp	192	code_const	gen_func	bof3::addr::Actor_EquipCount	0x535310	code	game	field	base_helper	Actor_EquipCount	-	Area_ZoneAt, Rand, Party_Count, Fn<unsigned char (__cdecl*)(unsigned, unsigned, unsigned)>(::bof3::Code(bof3::addr::Actor_EquipCount)),
@@ -9865,8 +9865,8 @@ site	src/game/field/fishing_panel.cpp	268	at_global	-	at::kAccessoryIds	0x9042d4
 site	src/game/field/fishing_panel.cpp	271	at_global	-	at::kAccessoryKind	0x658462	data	game	ui	base_helper	-	-	unsigned char KindOf(unsigned char id) { return BEffect1f(::bof3::Img(at::kAccessoryKind.v) + 24u * id); }
 site	src/game/field/fishing_panel.cpp	288	abs_call	via=SH_AT	at::kDrawMode	0x52cf60	code	game	ui	call	UiSprite_SetMode	-	void DrawMode(unsigned index, unsigned slot) { SH_AT(void (__cdecl*)(unsigned, unsigned), at::kDrawMode.v)(index, slot); }
 site	src/game/field/fishing_panel.cpp	291	abs_call	via=SH_AT	at::kDrawSprite	0x52cfe0	code	game	ui	call	UiSprite_Draw	-	return SH_AT(unsigned char* (__cdecl*)(unsigned, unsigned, int, int), at::kDrawSprite.v)(sprite, slot, x, y);
-site	src/game/field/fishing_panel.cpp	294	abs_call	via=SH_AT	at::kKindPoints	0x52ce60	code	game	ui	call	FieldPanel_KindPoints	-	unsigned KindPoints(unsigned kind, unsigned count) { return SH_AT(unsigned (__cdecl*)(unsigned, unsigned), at::kKindPoints.v)(kind, count); }
-site	src/game/field/fishing_panel.cpp	296	abs_call	via=SH_AT	at::kKindTotal	0x52ced0	code	game	ui	call	FieldPanel_KindTotal	-	unsigned KindTotal() { return SH_AT(unsigned (__cdecl*)(), at::kKindTotal.v)(); }
+site	src/game/field/fishing_panel.cpp	294	abs_call	via=SH_AT	at::kKindPoints	0x52ce60	code	game	ui	call	FishingPanel_KindPoints	-	unsigned KindPoints(unsigned kind, unsigned count) { return SH_AT(unsigned (__cdecl*)(unsigned, unsigned), at::kKindPoints.v)(kind, count); }
+site	src/game/field/fishing_panel.cpp	296	abs_call	via=SH_AT	at::kKindTotal	0x52ced0	code	game	ui	call	FishingPanel_KindTotal	-	unsigned KindTotal() { return SH_AT(unsigned (__cdecl*)(), at::kKindTotal.v)(); }
 site	src/game/field/fishing_panel.cpp	299	abs_call	via=SH_AT	at::kDrawQuad	0x468950	code	game	ui	call	Panel_DrawEdgeQuad	-	SH_AT(void (__cdecl*)(int, int, unsigned, unsigned), at::kDrawQuad.v)(x, y, height, which);
 site	src/game/field/fishing_panel.cpp	307	at_global	-	field_e1::at::kPools	0x803580	data	game	ui	base_helper	-	-	std::uint32_t PoolText(std::uint32_t offset_cell) { return ::bof3::Img(field_e1::at::kPools) + W(offset_cell); }
 site	src/game/field/fishing_panel.cpp	357	const_def	literal	kEff0StepX	0x7e11ec	data	game	ui	module	Effect_Objects+0xc	-	constexpr ::bof3::image::Va kEff0StepX{0x7E11EC};
@@ -9890,7 +9890,7 @@ site	src/game/field/fishing_panel.cpp	421	const_def	literal	kS6Frames	0x660364	d
 site	src/game/field/fishing_panel.cpp	424	const_def	literal	kF9StepsEnd	0x669720	data	game	ui	module	-	-	constexpr U kF9StepsEnd = 0x669720;
 site	src/game/field/fishing_panel.cpp	463	module_const	-	kDirAnims	0x660340	data	game	ui	base_helper	-	file	unsigned char DirAnim(unsigned d) { return At(::bof3::Img(kDirAnims.v) + 2 * d)[0]; }
 site	src/game/field/fishing_panel.cpp	465	module_const	-	kDirAnims	0x660340	data	game	ui	base_helper	-	file	unsigned char DirByte(unsigned d) { return At(::bof3::Img(kDirAnims.v) + 2 * d + 1)[0]; }
-site	src/game/field/fishing_panel.cpp	579	module_const	-	kItemA	0x904130	data	game	ui	base_helper	-	file	const unsigned mode = CharStats_ExtraItem != 0 && B(::bof3::Img(kItemA.v)) != 0 ? 0u : 6u;
+site	src/game/field/fishing_panel.cpp	579	module_const	-	kItemA	0x904130	data	game	ui	base_helper	-	file	const unsigned mode = Fishing_Lure != 0 && B(::bof3::Img(kItemA.v)) != 0 ? 0u : 6u;
 site	src/game/field/fishing_panel.cpp	622	module_const	-	kItemA	0x904130	data	game	ui	base_helper	-	file	if (item == 0 || B(::bof3::Img(kItemA.v)) == 0) {
 site	src/game/field/fishing_panel.cpp	685	module_const	-	kPoolWordStage1	0x803600	data	game	ui	base_helper	-	file	const U pool = static_cast<U>(LRest1g(::bof3::Img(kPoolWordStage1.v))) & 0xFFFF;
 site	src/game/field/fishing_panel.cpp	686	module_const	-	kPools	0x803580	data	game	ui	base_helper	-	file	Text(0x1D, static_cast<int>(0x15u - (static_cast<U>(S()[9]) << 3)), At(::bof3::Img(kPools.v) + pool));
@@ -9947,7 +9947,7 @@ site	src/game/field/fishing_panel.cpp	1741	at_global	-	at::kLabelA	0x803622	data
 site	src/game/field/fishing_panel.cpp	1741	at_global	-	at::kLabelB	0x803624	data	game	ui	base_helper	-	-	Label((R6(7) & 1) ? ::bof3::Img(at::kLabelB.v) : ::bof3::Img(at::kLabelA.v));
 site	src/game/field/fishing_panel.cpp	1781	at_global	-	at::kLabelA	0x803622	data	game	ui	base_helper	-	-	Label((R6(7) & 1) ? ::bof3::Img(at::kLabelB.v) : ::bof3::Img(at::kLabelA.v));
 site	src/game/field/fishing_panel.cpp	1781	at_global	-	at::kLabelB	0x803624	data	game	ui	base_helper	-	-	Label((R6(7) & 1) ? ::bof3::Img(at::kLabelB.v) : ::bof3::Img(at::kLabelA.v));
-site	src/game/field/fishing_panel.cpp	1784	at_global	-	at::kExtraAccessory	0x904130	data	game	ui	base_helper	-	-	const unsigned char held = (b & 1) ? CharStats_ExtraItem : BEffect1f(::bof3::Img(at::kExtraAccessory.v));
+site	src/game/field/fishing_panel.cpp	1784	at_global	-	at::kExtraAccessory	0x904130	data	game	ui	base_helper	-	-	const unsigned char held = (b & 1) ? Fishing_Lure : BEffect1f(::bof3::Img(at::kExtraAccessory.v));
 site	src/game/field/fishing_panel.cpp	1821	at_global	-	at::kListLabelA	0x803626	data	game	ui	base_helper	-	-	Label(::bof3::Img(at::kListLabelA.v));
 site	src/game/field/fishing_panel.cpp	1826	at_global	-	at::kExtraAccessory	0x904130	data	game	ui	base_helper	-	-	const unsigned char old = BEffect1f(::bof3::Img(at::kExtraAccessory.v));
 site	src/game/field/fishing_panel.cpp	1828	at_global	-	at::kExtraAccessory	0x904130	data	game	ui	base_helper	-	-	BEffect1f(::bof3::Img(at::kExtraAccessory.v)) = id;
@@ -9960,9 +9960,9 @@ site	src/game/field/fishing_panel.cpp	1984	module_const	-	kPools	0x803580	data	g
 site	src/game/field/fishing_panel.cpp	2097	module_const	-	kDrawMode	0x93985c	data	game	ui	base_helper	Effect1g_TradeState	file	B(::bof3::Img(kDrawMode.v) + 2) = 0;
 site	src/game/field/fishing_panel.cpp	2098	module_const	-	kDrawMode	0x93985c	data	game	ui	base_helper	Effect1g_TradeState	file	B(::bof3::Img(kDrawMode.v) + 1) = 0;
 site	src/game/field/fishing_panel.cpp	2099	module_const	-	kDrawMode	0x93985c	data	game	ui	base_helper	Effect1g_TradeState	file	B(::bof3::Img(kDrawMode.v) + 3) = 0;
-site	src/game/field/fishing_panel.cpp	2159	module_const	-	kRecordsB	0x66a528	data	game	ui	base_helper	-	file	if (b != 0) Effect1a_PanelSet = ::bof3::Img(kRecordsB.v) + 20u * (b - 0x1Cu);
+site	src/game/field/fishing_panel.cpp	2159	module_const	-	kRecordsB	0x66a528	data	game	ui	base_helper	-	file	if (b != 0) FishingPanel_Set = ::bof3::Img(kRecordsB.v) + 20u * (b - 0x1Cu);
 site	src/game/field/fishing_panel.cpp	2160	module_const	-	kItemA	0x904130	data	game	ui	base_helper	-	file	const unsigned a = B(::bof3::Img(kItemA.v));
-site	src/game/field/fishing_panel.cpp	2161	module_const	-	kRecordsA	0x66a4e8	data	game	ui	base_helper	-	file	if (a != 0) Effect1a_PanelScript = ::bof3::Img(kRecordsA.v) + 10u * (a - 0x2Eu);
+site	src/game/field/fishing_panel.cpp	2161	module_const	-	kRecordsA	0x66a4e8	data	game	ui	base_helper	-	file	if (a != 0) FishingPanel_Script = ::bof3::Img(kRecordsA.v) + 10u * (a - 0x2Eu);
 site	src/game/field/fishing_panel.cpp	2220	module_const	-	kComboTable	0x66a4c8	data	game	ui	base_helper	-	file	const U row = ::bof3::Img(kComboTable.v) + 8 * i;
 site	src/game/field/fishing_panel.cpp	2221	module_const	-	kComboStep	0x6bc70c	data	game	ui	base_helper	-	file	const unsigned char step = B(::bof3::Img(kComboStep.v) + i);
 site	src/game/field/fishing_panel.cpp	2224	module_const	-	kComboTimer	0x6bc710	data	game	ui	base_helper	-	file	if (step != 0) B(::bof3::Img(kComboTimer.v) + i) = static_cast<unsigned char>(B(::bof3::Img(kComboTimer.v) + i) - 1);
@@ -10122,9 +10122,9 @@ site	src/game/field/member.cpp	198	code_const	gen_func	bof3::addr::Field_JumpChe
 site	src/game/field/member.cpp	198	code_const	gen_func	bof3::addr::Field_JumpSetUp	0x534610	code	game	ui	base_helper	Field_JumpSetUp	-	Fn<unsigned char (__cdecl*)()>(::bof3::Code(bof3::addr::Field_LeaderPushObjects)), Fn<void (__cdecl*)()>(::bof3::Code(bof3::addr::Field_JumpSetUp)), Fn<void (__
 site	src/game/field/member.cpp	198	code_const	gen_func	bof3::addr::Field_LeaderPushObjects	0x531df0	code	game	ui	base_helper	Field_LeaderPushObjects	-	Fn<unsigned char (__cdecl*)()>(::bof3::Code(bof3::addr::Field_LeaderPushObjects)), Fn<void (__cdecl*)()>(::bof3::Code(bof3::addr::Field_JumpSetUp)), Fn<void (__
 site	src/game/field/member.cpp	199	code_const	gen_func	bof3::addr::Field_LeaderStepTick	0x52e140	code	game	ui	base_helper	Field_LeaderStepTick	-	Fn<void (__cdecl*)()>(::bof3::Code(bof3::addr::Field_LeaderStepTick)),
-site	src/game/field/member.cpp	201	code_const	gen_func	bof3::addr::Field_Bit20Tick	0x5350c0	code	game	ui	base_helper	Field_Bit20Tick	-	Fn<void (__cdecl*)()>(::bof3::Code(bof3::addr::Field_EquipTick)), Fn<void (__cdecl*)()>(::bof3::Code(bof3::addr::Field_Bit20Tick)), Fn<void (__cdecl*)()>(::bof3
-site	src/game/field/member.cpp	201	code_const	gen_func	bof3::addr::Field_Bit80Tick	0x534f10	code	game	ui	base_helper	Field_Bit80Tick	-	Fn<void (__cdecl*)()>(::bof3::Code(bof3::addr::Field_EquipTick)), Fn<void (__cdecl*)()>(::bof3::Code(bof3::addr::Field_Bit20Tick)), Fn<void (__cdecl*)()>(::bof3
-site	src/game/field/member.cpp	201	code_const	gen_func	bof3::addr::Field_EquipTick	0x535270	code	game	ui	base_helper	Field_EquipTick	-	Fn<void (__cdecl*)()>(::bof3::Code(bof3::addr::Field_EquipTick)), Fn<void (__cdecl*)()>(::bof3::Code(bof3::addr::Field_Bit20Tick)), Fn<void (__cdecl*)()>(::bof3
+site	src/game/field/member.cpp	201	code_const	gen_func	bof3::addr::Field_ConfusionTick	0x5350c0	code	game	ui	base_helper	Field_ConfusionTick	-	Fn<void (__cdecl*)()>(::bof3::Code(bof3::addr::Field_EquipTick)), Fn<void (__cdecl*)()>(::bof3::Code(bof3::addr::Field_ConfusionTick)), Fn<void (__cdecl*)()>(::bof3
+site	src/game/field/member.cpp	201	code_const	gen_func	bof3::addr::Field_PoisonTick	0x534f10	code	game	ui	base_helper	Field_PoisonTick	-	Fn<void (__cdecl*)()>(::bof3::Code(bof3::addr::Field_EquipTick)), Fn<void (__cdecl*)()>(::bof3::Code(bof3::addr::Field_ConfusionTick)), Fn<void (__cdecl*)()>(::bof3
+site	src/game/field/member.cpp	201	code_const	gen_func	bof3::addr::Field_EquipTick	0x535270	code	game	ui	base_helper	Field_EquipTick	-	Fn<void (__cdecl*)()>(::bof3::Code(bof3::addr::Field_EquipTick)), Fn<void (__cdecl*)()>(::bof3::Code(bof3::addr::Field_ConfusionTick)), Fn<void (__cdecl*)()>(::bof3
 site	src/game/field/member.cpp	202	code_const	gen_func	bof3::addr::Field_FloorDamage	0x534a00	code	game	ui	base_helper	Field_FloorDamage	-	Fn<void (__cdecl*)()>(::bof3::Code(bof3::addr::Field_FloorDamage)), Fn<unsigned char (__cdecl*)()>(::bof3::Code(bof3::addr::Field_TileD0)),
 site	src/game/field/member.cpp	202	code_const	gen_func	bof3::addr::Field_TileD0	0x534920	code	game	ui	base_helper	Field_TileD0	-	Fn<void (__cdecl*)()>(::bof3::Code(bof3::addr::Field_FloorDamage)), Fn<unsigned char (__cdecl*)()>(::bof3::Code(bof3::addr::Field_TileD0)),
 site	src/game/field/member.cpp	205	code_const	gen_func	bof3::addr::Field_WayBlocked	0x535610	code	game	ui	base_helper	Field_WayBlocked	-	Fn<unsigned char (__cdecl*)(std::int32_t, std::int32_t, unsigned, std::int32_t)>(::bof3::Code(bof3::addr::Field_WayBlocked)),
@@ -10577,8 +10577,8 @@ site	src/game/field_c3_callees.h	46	const_def	derived	at::kSloped_addr	0x903850	
 site	src/game/field_c3_callees.h	47	const_def	literal	at::kScriptFlags2High	0x905ba5	data	game	field	at	Field_ScriptFlags2+0x1	-	constexpr std::uint32_t kScriptFlags2High = 0x905BA5;
 site	src/game/field_e1_callees.h	13	const_def	derived	at::kDrawMode	0x52cf60	code	game	field	at	UiSprite_SetMode	-	constexpr ::bof3::image::CodeVa kDrawMode{bof3::addr::UiSprite_SetMode};
 site	src/game/field_e1_callees.h	15	const_def	derived	at::kDrawSprite	0x52cfe0	code	game	field	at	UiSprite_Draw	-	constexpr ::bof3::image::CodeVa kDrawSprite{bof3::addr::UiSprite_Draw};
-site	src/game/field_e1_callees.h	18	const_def	derived	at::kKindPoints	0x52ce60	code	game	field	at	FieldPanel_KindPoints	-	constexpr ::bof3::image::CodeVa kKindPoints{bof3::addr::FieldPanel_KindPoints};
-site	src/game/field_e1_callees.h	20	const_def	derived	at::kKindTotal	0x52ced0	code	game	field	at	FieldPanel_KindTotal	-	constexpr ::bof3::image::CodeVa kKindTotal{bof3::addr::FieldPanel_KindTotal};
+site	src/game/field_e1_callees.h	18	const_def	derived	at::kKindPoints	0x52ce60	code	game	field	at	FishingPanel_KindPoints	-	constexpr ::bof3::image::CodeVa kKindPoints{bof3::addr::FishingPanel_KindPoints};
+site	src/game/field_e1_callees.h	20	const_def	derived	at::kKindTotal	0x52ced0	code	game	field	at	FishingPanel_KindTotal	-	constexpr ::bof3::image::CodeVa kKindTotal{bof3::addr::FishingPanel_KindTotal};
 site	src/game/field_e1_callees.h	21	const_def	derived	at::kDrawQuad	0x468950	code	game	field	at	Panel_DrawEdgeQuad	-	constexpr ::bof3::image::CodeVa kDrawQuad{::bof3::addr::Panel_DrawEdgeQuad};
 site	src/game/field_e1_callees.h	24	const_def	derived	at::kObjectTrigger	0x56d6b0	code	game	field	at	Field_ObjectTrigger	-	constexpr ::bof3::image::CodeVa kObjectTrigger{bof3::addr::Field_ObjectTrigger};
 site	src/game/field_e1_callees.h	25	const_def	derived	at::kJumpPose	0x535fc0	code	game	field	at	Leader_Pose3C	-	constexpr ::bof3::image::CodeVa kJumpPose{bof3::addr::Leader_Pose3C};
@@ -10606,7 +10606,7 @@ site	src/game/field_e1_callees.h	58	const_def	literal	at::kGateway189	0x660b08	d
 site	src/game/field_e1_callees.h	59	const_def	literal	at::kPendingStates	0x660b70	data	game	field	at	Field_PendingStates	-	constexpr std::uint32_t kPendingStates = 0x660B70;
 site	src/game/field_e1_callees.h	60	const_def	literal	at::kFormationAnims	0x660b3c	data	game	field	at	BattleFormation_Anims	-	constexpr std::uint32_t kFormationAnims = 0x660B3C;
 site	src/game/field_e1_callees.h	63	const_def	literal	at::kKindCounts	0x9040ec	data	game	field	at	Fish_RecordSizes	-	constexpr std::uint32_t kKindCounts = 0x9040EC;
-site	src/game/field_e1_callees.h	65	const_def	literal	at::kBlink	0x939a28	data	game	field	at	Effect1e_Blink	-	constexpr std::uint32_t kBlink = 0x939A28;
+site	src/game/field_e1_callees.h	65	const_def	literal	at::kBlink	0x939a28	data	game	field	at	FishingPanel_Blink	-	constexpr std::uint32_t kBlink = 0x939A28;
 site	src/game/field_e1_callees.h	66	const_def	literal	at::kItemIds	0x904154	data	game	field	at	-	-	constexpr std::uint32_t kItemIds = 0x904154;
 site	src/game/field_e1_callees.h	67	const_def	literal	at::kItemCounts	0x904354	data	game	field	at	-	-	constexpr std::uint32_t kItemCounts = 0x904354;
 site	src/game/field_e1_callees.h	68	const_def	literal	at::kObjectFlags	0x9040cc	data	game	field	at	-	-	constexpr std::uint32_t kObjectFlags = 0x9040CC;
@@ -19620,10 +19620,10 @@ site	src/input/button_tests.cpp	214	base_offset	-	0x7E1BEC	0x7e1bec	data	platfor
 site	src/input/button_tests.cpp	215	base_offset	-	0x937F88	0x937f88	data	platform	input	base_helper	Sprite_Current	-	{::bof3::Img(0x937F88), 4},
 site	src/input/button_tests.cpp	216	base_offset	-	0x7E1261	0x7e1261	data	platform	input	base_helper	Effect_Objects+0x81	-	{::bof3::Img(0x7E1261), 1},
 site	src/input/button_tests.cpp	217	base_offset	-	0x7E1361	0x7e1361	data	platform	input	base_helper	Effect_Objects+0x181	-	{::bof3::Img(0x7E1361), 1},
-site	src/input/button_tests.cpp	218	base_offset	-	0x90412E	0x90412e	data	platform	input	base_helper	CharStats_ExtraItem	-	{::bof3::Img(0x90412E), 1},
+site	src/input/button_tests.cpp	218	base_offset	-	0x90412E	0x90412e	data	platform	input	base_helper	Fishing_Lure	-	{::bof3::Img(0x90412E), 1},
 site	src/input/button_tests.cpp	219	base_offset	-	0x904130	0x904130	data	platform	input	base_helper	-	-	{::bof3::Img(0x904130), 1},
-site	src/input/button_tests.cpp	220	base_offset	-	0x6BC708	0x6bc708	data	platform	input	base_helper	Effect1e_PressWas	-	{::bof3::Img(0x6BC708), 2},
-site	src/input/button_tests.cpp	221	base_offset	-	0x6BC717	0x6bc717	data	platform	input	base_helper	Effect1e_PressNow	-	{::bof3::Img(0x6BC717), 1},
+site	src/input/button_tests.cpp	220	base_offset	-	0x6BC708	0x6bc708	data	platform	input	base_helper	FishingPanel_PressWas	-	{::bof3::Img(0x6BC708), 2},
+site	src/input/button_tests.cpp	221	base_offset	-	0x6BC717	0x6bc717	data	platform	input	base_helper	FishingPanel_PressNow	-	{::bof3::Img(0x6BC717), 1},
 site	src/input/button_tests.cpp	222	base_offset	-	0x676284	0x676284	data	platform	input	base_helper	Effect4b_Presses	-	{::bof3::Img(0x676284), 1},
 site	src/input/button_tests.cpp	223	base_offset	-	0x67628C	0x67628c	data	platform	input	base_helper	Effect4b_Count	-	{::bof3::Img(0x67628C), 2},
 site	src/input/button_tests.cpp	224	base_offset	-	0x7E1BE8	0x7e1be8	data	platform	input	base_helper	Input_Held	-	{::bof3::Img(0x7E1BE8), 2},
@@ -20889,7 +20889,7 @@ range	src/game/field/field_blocked.cpp	225	addr_eq	case	0x5720C0	0x5720c0	code	h
 range	src/game/field/field_blocked.cpp	226	addr_eq	case	0x531C70	0x531c70	code	hosted	case 0x531C70: return f(&StubReach);
 range	src/game/field/field_e1_fuzz.cpp	194	range_cmp	>=	0x401000u	0x401000	code	fuzz	if (sh::InRegions(p, 16) || (a[4] >= 0x401000u && a[4] + 16 <= 0x93F000u)) sh::NoteBytes(p, 16);
 range	src/game/field/field_e1_fuzz.cpp	194	range_cmp	<=	0x93F000u	0x93f000	end	fuzz	if (sh::InRegions(p, 16) || (a[4] >= 0x401000u && a[4] + 16 <= 0x93F000u)) sh::NoteBytes(p, 16);
-range	src/game/field/field_e1_fuzz.cpp	355	addr_eq	case	Effect1e_Blink_addr	0x939a28	data	fuzz	case Effect1e_Blink_addr:
+range	src/game/field/field_e1_fuzz.cpp	355	addr_eq	case	FishingPanel_Blink_addr	0x939a28	data	fuzz	case FishingPanel_Blink_addr:
 range	src/game/field/field_e1_fuzz.cpp	374	addr_eq	case	kJumpIn2	0x5363c0	code	fuzz	case kJumpIn2:
 range	src/game/field/field_e2_fuzz.cpp	804	addr_eq	case	kTradePick	0x6be08c	data	fuzz	case kTradePick:
 range	src/game/field/field_e2_fuzz.cpp	805	addr_eq	case	kTradeCount	0x594ad0	code	fuzz	case kTradeCount:

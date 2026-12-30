@@ -126,7 +126,7 @@ extern "C" void __cdecl Area172_ClearFlag4E(void) { AH_CALL(Flags_Clear)(Story()
 // original 0x427BC0 (area 172 +0x3C[1] = +0x34[2]; PSX 0x801F434C): the first
 // member (below Field_MemberCount, read once) whose +0x89 is 4: the script
 // position + 3.
-extern "C" void __cdecl Area172_SkipIfMember89Is4(void) {
+extern "C" void __cdecl Area172_SkipIfMemberRei(void) {
     const unsigned count = Field_MemberCount;
     for (unsigned m = 0; m < count; m = (m + 1) & 0xFF) {
         if (PartyRecord(m)[0x89] == 4) {
@@ -487,7 +487,7 @@ extern "C" void __cdecl Area172_DrawShade(int x, int y) {
 
 void Area172_Inject() {
     BOF3_INJECT(Area172_ClearFlag4E);
-    BOF3_INJECT(Area172_SkipIfMember89Is4);
+    BOF3_INJECT(Area172_SkipIfMemberRei);
     BOF3_INJECT(Area172_RunFall);
     BOF3_INJECT(Area172_FallStart);
     BOF3_INJECT(Area172_FallStep);

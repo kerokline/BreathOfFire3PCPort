@@ -499,7 +499,7 @@ Args Seed(unsigned k) {
             }
             break;
         case 1:
-            x.a[1] = Byte(Half() ? At(::bof3::Img(at::kExtraAccessory.v))[0] : At(CharStats_ExtraItem_addr)[0]);
+            x.a[1] = Byte(Half() ? At(::bof3::Img(at::kExtraAccessory.v))[0] : At(Fishing_Lure_addr)[0]);
             break;
         default: break;
         }

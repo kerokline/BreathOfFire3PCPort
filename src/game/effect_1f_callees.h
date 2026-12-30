@@ -22,8 +22,8 @@ constexpr ::bof3::image::Va kLabelA{0x803622};        // MessagePools' word: the
 constexpr ::bof3::image::Va kLabelB{0x803624};        // the second slot's label
 constexpr ::bof3::image::Va kListLabelA{0x803626};    // the kind-0xB list's label
 constexpr ::bof3::image::Va kListLabelB{0x803628};    // the kind-0xA list's label
-constexpr ::bof3::image::Va kKindCounts{0x9040EC};    // 32 count bytes, one a kind (FieldPanel_KindTotal's)
-// kExtraItem: now CharStats_ExtraItem (symbols.toml). the extra item slot (char_stats.cpp's name), its count 0x90412F
+constexpr ::bof3::image::Va kKindCounts{0x9040EC};    // 32 count bytes, one a kind (FishingPanel_KindTotal's)
+// kExtraItem: now Fishing_Lure (symbols.toml). the extra item slot (char_stats.cpp's name), its count 0x90412F
 // kExtraCount: now CharStats_ExtraCount (symbols.toml).
 constexpr ::bof3::image::Va kExtraAccessory{0x904130};// the extra accessory slot
 constexpr ::bof3::image::Va kAccessoryIds{0x9042D4};  // category 3's 128 inventory ids (Inventory_IdLists[3])

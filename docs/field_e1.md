@@ -31,9 +31,9 @@ Every name is a hypothesis from what the code does (`symbols.toml` status
 "jump", "content", "gateway" name the code's shape, not a play-tested fact.
 No Breath of Fire III gameplay fact is stated here from memory. One that
 touches this band is on record: the owner identified the 16-byte name
-`FieldPanel_DrawKindRow` copies for kind 0x16 (`0x669CD8`) as Manillo's, the
+`FishingPanel_DrawKindRow` copies for kind 0x16 (`0x669CD8`) as Manillo's, the
 fish merchant ([`DIVERGENCE.md`](DIVERGENCE.md), the name overlay entry, which
-cites `0x52D1EC` - an instruction of `FieldPanel_DrawKindRow`, `0x52D140 +
+cites `0x52D1EC` - an instruction of `FishingPanel_DrawKindRow`, `0x52D140 +
 0xAC`). Ours reads that slot in place, so the overlay's patch of it holds.
 
 ## 1. What each function does
@@ -52,19 +52,19 @@ The draw helpers are the engine's `0x52CF60` (a draw-mode primitive from the
 
 | Function | Entry | Bytes | What |
 |---|---|--:|---|
-| `FieldPanel_DrawHeader` | `0x52D080` | 0x38 | mode (0, 1); sprites 0 at (x + 8, y), 1 at (x + 0x108, y) |
-| `FieldPanel_DrawKindIcon` | `0x52D0C0` | 0x7B | mode (1, 1); sprite 2 at (x, y); unless the kind is 0xFF its CLUT word, u and v from the kind |
-| `FieldPanel_DrawKindRow` | `0x52D140` | 0x1DD | a row: sprites 3, 4, 5 by the row; the kind's name to the text scratch `0x904BA0` (0x16: `0x669CD8`; 0xFF: eight '?'; else the 22-byte records `0x656FF8`); the count and `0x52CE60(kind, count)` printed |
-| `FieldPanel_DrawTotal` | `0x52D320` | 0x23D | the total `0x52CED0` against 13 thresholds the code builds on its stack; the rank to `0x9045F4`; the rank's sprite and one or two sprites 0x48; the total printed |
-| `FieldPanel_DrawMessage` | `0x52D560` | 0x5B | sprite 0xC; the script pool's message `id` unless 0xFFFF |
-| `FieldPanel_DrawShade` | `0x52D5C0` | 0x4D | a half-transparent 320 x 240 tile, colour 0x20 |
-| `FieldPanel_DrawBox3` | `0x52D610` | 0x13B | `Menu_DrawBox` (0x64 x 0x38, the style `0x903A5A`), the sprite frame, three pool messages by `0x8035FA` / `FC` / `FE` |
-| `FieldPanel_DrawBox2` | `0x52D750` | 0x126 | the same wider (0xB3 x 0x42), two messages by `0x8035F8` / `0x803602` |
+| `FishingPanel_DrawHeader` | `0x52D080` | 0x38 | mode (0, 1); sprites 0 at (x + 8, y), 1 at (x + 0x108, y) |
+| `FishingPanel_DrawKindIcon` | `0x52D0C0` | 0x7B | mode (1, 1); sprite 2 at (x, y); unless the kind is 0xFF its CLUT word, u and v from the kind |
+| `FishingPanel_DrawKindRow` | `0x52D140` | 0x1DD | a row: sprites 3, 4, 5 by the row; the kind's name to the text scratch `0x904BA0` (0x16: `0x669CD8`; 0xFF: eight '?'; else the 22-byte records `0x656FF8`); the count and `0x52CE60(kind, count)` printed |
+| `FishingPanel_DrawTotal` | `0x52D320` | 0x23D | the total `0x52CED0` against 13 thresholds the code builds on its stack; the rank to `0x9045F4`; the rank's sprite and one or two sprites 0x48; the total printed |
+| `FishingPanel_DrawMessage` | `0x52D560` | 0x5B | sprite 0xC; the script pool's message `id` unless 0xFFFF |
+| `FishingPanel_DrawShade` | `0x52D5C0` | 0x4D | a half-transparent 320 x 240 tile, colour 0x20 |
+| `FishingPanel_DrawBox3` | `0x52D610` | 0x13B | `Menu_DrawBox` (0x64 x 0x38, the style `0x903A5A`), the sprite frame, three pool messages by `0x8035FA` / `FC` / `FE` |
+| `FishingPanel_DrawBox2` | `0x52D750` | 0x126 | the same wider (0xB3 x 0x42), two messages by `0x8035F8` / `0x803602` |
 | `Inventory_Holds38To4DAt99` | `0x52D880` | 0x39 | al 1 when 22 or more slots of the consumables' list hold one of 0x38..0x4D at 99 |
-| `FieldPanel_DrawBlink` | `0x52D8C0` | 0x2C | while `0x939A28` and `Frame_Counter` bit 3, sprite 0x47 at (0x1A, 0x5C) |
+| `FishingPanel_DrawBlink` | `0x52D8C0` | 0x2C | while `0x939A28` and `Frame_Counter` bit 3, sprite 0x47 at (0x1A, 0x5C) |
 
 The rank thresholds and the rank records are immediates of
-`FieldPanel_DrawTotal`'s code (stored byte by byte into its frame), so ours
+`FishingPanel_DrawTotal`'s code (stored byte by byte into its frame), so ours
 holds them as its own constants; no `.data` table is copied.
 
 ### 1.2 The way and the leader's states
@@ -131,7 +131,7 @@ lists the callee with the width its code reads (each read, capstone
 
 | Callee | Masks | The read |
 |---|---|---|
-| `0x52CFE0` | byte, whole, word, word | `+0x34` `and eax, 0xFF`; the slot handed whole to `Gfx_CommitPrim`; `+0x1F` / `+0x11` `movsx` of x and y. Pushed from `movzx cx, byte` / `lea` over the caller's `esi` (`FieldPanel_DrawKindRow`, `FieldPanel_DrawTotal`) |
+| `0x52CFE0` | byte, whole, word, word | `+0x34` `and eax, 0xFF`; the slot handed whole to `Gfx_CommitPrim`; `+0x1F` / `+0x11` `movsx` of x and y. Pushed from `movzx cx, byte` / `lea` over the caller's `esi` (`FishingPanel_DrawKindRow`, `FishingPanel_DrawTotal`) |
 | `Text_DrawAt` | word, word, byte, byte, the text pointer whole and its first 16 bytes noted | the pen words; `0x516B70`'s colour and count bytes (BE7's reading) |
 | `Menu_DrawBox` | the colour a byte | `colour & 0xFF`; the style byte pushed as `eax` over the entry's `eax` |
 | `Sprite_EnsureAnimation` | byte | `Sprite_SetAnimationAt` reads `dl` (the precedent: `area_w1f`, `boss_sf`, `magic_s14`) |
@@ -161,7 +161,7 @@ when it answers, as the real one does - and `Field_PendingRelease`); FE2's
 fourteen by raw address (section 8). Louder stand-ins where the caller reads
 back or a branch needs it: `0x52CFE0` answers the packet cursor and moves it
 0x1C on (the real one commits); `0x52CED0` answers near the thresholds
-`FieldPanel_DrawTotal` compares, never 0xFFFF (section 7, L1);
+`FishingPanel_DrawTotal` compares, never 0xFFFF (section 7, L1);
 `MapView_GroundAt` answers within 0x48 of the leader's height two times in
 three and `Field_WayBlocked` open seven in eight, so `Field_PathClear` walks
 its steps; `AreaMap_ByteAt` answers the searched code a third of the time;
@@ -262,42 +262,42 @@ every one a `Fatal` naming only the planted function (C29 and C89 plant in a hel
 
 | # | Function | Planted | Result |
 |---|---|---|---|
-| C1 | `FieldPanel_DrawHeader` | `0x108,` -> `0x107,` | refused, 6,000 of 6,000 rounds |
-| C2 | `FieldPanel_DrawHeader` | `y)` -> `y + 1)` | refused, 6,000 of 6,000 rounds |
-| C3 | `FieldPanel_DrawKindIcon` | `0xFF)` -> `0xFE)` | refused, 1,497 of 6,000 rounds |
-| C4 | `FieldPanel_DrawKindIcon` | `3u)` -> `7u)` | passed: equivalent (below) |
-| C4b | `FieldPanel_DrawKindIcon` | `6` -> `5` | refused, 3,751 of 6,000 rounds |
-| C5 | `FieldPanel_DrawKindIcon` | `0x1EB)` -> `0x1EA)` | refused, 4,507 of 6,000 rounds |
-| C6 | `FieldPanel_DrawKindIcon` | `2)` -> `3)` | refused, 4,365 of 6,000 rounds |
-| C7 | `FieldPanel_DrawKindRow` | `25,` -> `24,` | refused, 4,971 of 6,000 rounds |
-| C8 | `FieldPanel_DrawKindRow` | `8);` -> `7);` | refused, 1,559 of 6,000 rounds |
-| C9 | `FieldPanel_DrawKindRow` | `0x16)` -> `0x17)` | refused, 1,564 of 6,000 rounds |
-| C10 | `FieldPanel_DrawKindRow` | `3,` -> `4,` | refused, 4,437 of 6,000 rounds |
-| C11 | `FieldPanel_DrawKindRow` | `0xFFFFu;` -> `0xFFu;` | refused, 4,421 of 6,000 rounds |
-| C12 | `FieldPanel_DrawKindRow` | `0xE7` -> `0xE6` | refused, 4,437 of 6,000 rounds |
-| C13 | `FieldPanel_DrawTotal` | `>=` -> `>` | refused, 1,343 of 6,000 rounds |
-| C14 | `FieldPanel_DrawTotal` | `1},` -> `0},` | refused, 356 of 6,000 rounds |
-| C15 | `FieldPanel_DrawTotal` | `(r[3]` -> `(r[2]` | refused, 1,336 of 6,000 rounds |
-| C16 | `FieldPanel_DrawTotal` | `char>(rank);` -> `char>(rank + 1);` | refused, 6,000 of 6,000 rounds |
-| C17 | `FieldPanel_DrawTotal` | `5` -> `6` | refused, 6,000 of 6,000 rounds |
-| C18 | `FieldPanel_DrawMessage` | `0xFFFF)` -> `0xFFFE)` | refused, 2,981 of 6,000 rounds |
-| C19 | `FieldPanel_DrawMessage` | `8` -> `9` | refused, 3,019 of 6,000 rounds |
-| C20 | `FieldPanel_DrawShade` | `0x43700000);` -> `0x43700001);` | refused, 6,000 of 6,000 rounds |
-| C21 | `FieldPanel_DrawShade` | `1);` -> `0);` | refused, 6,000 of 6,000 rounds |
-| C22 | `FieldPanel_DrawShade` | `2);` -> `1);` | refused, 6,000 of 6,000 rounds |
-| C23 | `FieldPanel_DrawBox3` | `1,` -> `2,` | refused, 6,000 of 6,000 rounds |
-| C24 | `FieldPanel_DrawBox3` | `0xB);` -> `0xA);` | refused, 6,000 of 6,000 rounds |
-| C25 | `FieldPanel_DrawBox3` | `0x29` -> `0x28` | refused, 6,000 of 6,000 rounds |
-| C26 | `FieldPanel_DrawBox3` | `0x7C)` -> `0x7E)` | refused, 5,999 of 6,000 rounds |
-| C27 | `FieldPanel_DrawBox2` | `0x15);` -> `0x16);` | refused, 6,000 of 6,000 rounds |
-| C28 | `FieldPanel_DrawBox2` | `0x82)` -> `0x80)` | refused, 6,000 of 6,000 rounds |
-| C29 | `FieldPanel_DrawBox3/2` | `1);` -> `0);` | refused, 12,000 of 6,000 rounds |
-| C30 | `FieldPanel_DrawBox2` | `0x80,` -> `0x81,` | refused, 6,000 of 6,000 rounds |
+| C1 | `FishingPanel_DrawHeader` | `0x108,` -> `0x107,` | refused, 6,000 of 6,000 rounds |
+| C2 | `FishingPanel_DrawHeader` | `y)` -> `y + 1)` | refused, 6,000 of 6,000 rounds |
+| C3 | `FishingPanel_DrawKindIcon` | `0xFF)` -> `0xFE)` | refused, 1,497 of 6,000 rounds |
+| C4 | `FishingPanel_DrawKindIcon` | `3u)` -> `7u)` | passed: equivalent (below) |
+| C4b | `FishingPanel_DrawKindIcon` | `6` -> `5` | refused, 3,751 of 6,000 rounds |
+| C5 | `FishingPanel_DrawKindIcon` | `0x1EB)` -> `0x1EA)` | refused, 4,507 of 6,000 rounds |
+| C6 | `FishingPanel_DrawKindIcon` | `2)` -> `3)` | refused, 4,365 of 6,000 rounds |
+| C7 | `FishingPanel_DrawKindRow` | `25,` -> `24,` | refused, 4,971 of 6,000 rounds |
+| C8 | `FishingPanel_DrawKindRow` | `8);` -> `7);` | refused, 1,559 of 6,000 rounds |
+| C9 | `FishingPanel_DrawKindRow` | `0x16)` -> `0x17)` | refused, 1,564 of 6,000 rounds |
+| C10 | `FishingPanel_DrawKindRow` | `3,` -> `4,` | refused, 4,437 of 6,000 rounds |
+| C11 | `FishingPanel_DrawKindRow` | `0xFFFFu;` -> `0xFFu;` | refused, 4,421 of 6,000 rounds |
+| C12 | `FishingPanel_DrawKindRow` | `0xE7` -> `0xE6` | refused, 4,437 of 6,000 rounds |
+| C13 | `FishingPanel_DrawTotal` | `>=` -> `>` | refused, 1,343 of 6,000 rounds |
+| C14 | `FishingPanel_DrawTotal` | `1},` -> `0},` | refused, 356 of 6,000 rounds |
+| C15 | `FishingPanel_DrawTotal` | `(r[3]` -> `(r[2]` | refused, 1,336 of 6,000 rounds |
+| C16 | `FishingPanel_DrawTotal` | `char>(rank);` -> `char>(rank + 1);` | refused, 6,000 of 6,000 rounds |
+| C17 | `FishingPanel_DrawTotal` | `5` -> `6` | refused, 6,000 of 6,000 rounds |
+| C18 | `FishingPanel_DrawMessage` | `0xFFFF)` -> `0xFFFE)` | refused, 2,981 of 6,000 rounds |
+| C19 | `FishingPanel_DrawMessage` | `8` -> `9` | refused, 3,019 of 6,000 rounds |
+| C20 | `FishingPanel_DrawShade` | `0x43700000);` -> `0x43700001);` | refused, 6,000 of 6,000 rounds |
+| C21 | `FishingPanel_DrawShade` | `1);` -> `0);` | refused, 6,000 of 6,000 rounds |
+| C22 | `FishingPanel_DrawShade` | `2);` -> `1);` | refused, 6,000 of 6,000 rounds |
+| C23 | `FishingPanel_DrawBox3` | `1,` -> `2,` | refused, 6,000 of 6,000 rounds |
+| C24 | `FishingPanel_DrawBox3` | `0xB);` -> `0xA);` | refused, 6,000 of 6,000 rounds |
+| C25 | `FishingPanel_DrawBox3` | `0x29` -> `0x28` | refused, 6,000 of 6,000 rounds |
+| C26 | `FishingPanel_DrawBox3` | `0x7C)` -> `0x7E)` | refused, 5,999 of 6,000 rounds |
+| C27 | `FishingPanel_DrawBox2` | `0x15);` -> `0x16);` | refused, 6,000 of 6,000 rounds |
+| C28 | `FishingPanel_DrawBox2` | `0x82)` -> `0x80)` | refused, 6,000 of 6,000 rounds |
+| C29 | `FishingPanel_DrawBox3/2` | `1);` -> `0);` | refused, 12,000 of 6,000 rounds |
+| C30 | `FishingPanel_DrawBox2` | `0x80,` -> `0x81,` | refused, 6,000 of 6,000 rounds |
 | C31 | `Inventory_Holds38To4DAt99` | `0x16` -> `0x15` | refused, 1,464 of 6,000 rounds |
 | C32 | `Inventory_Holds38To4DAt99` | `0x63` -> `0x62` | refused, 1,023 of 6,000 rounds |
 | C33 | `Inventory_Holds38To4DAt99` | `0x4E;` -> `0x4D;` | refused, 960 of 6,000 rounds |
-| C34 | `FieldPanel_DrawBlink` | `8)` -> `4)` | refused, 1,498 of 6,000 rounds |
-| C35 | `FieldPanel_DrawBlink` | `0x1A,` -> `0x1B,` | refused, 1,455 of 6,000 rounds |
+| C34 | `FishingPanel_DrawBlink` | `8)` -> `4)` | refused, 1,498 of 6,000 rounds |
+| C35 | `FishingPanel_DrawBlink` | `0x1A,` -> `0x1B,` | refused, 1,455 of 6,000 rounds |
 | C36 | `Field_PathClear` | `>` -> `>=` | refused, 75 of 6,000 rounds |
 | C37 | `Field_PathClear` | `> lxh ? 1 : xh == lxh ? 0` -> `>= lxh ? 1` | refused, 432 of 6,000 rounds |
 | C38 | `Field_PathClear` | `15;` -> `16;` | refused, 434 of 6,000 rounds |
@@ -405,16 +405,16 @@ every one a `Fatal` naming only the planted function (C29 and C89 plant in a hel
 | C140 | `Field_PendingRelease` | `==` -> `>=` | refused, 1,352 of 6,000 rounds |
 | C141 | `Field_PendingRelease` | `2;` -> `3;` | refused, 2,288 of 6,000 rounds |
 | C142 | `Field_PendingRelease` | `!(flags & bit(n - 1u)) &&` -> `(nothing)` | refused, 208 of 6,000 rounds |
-| C143 | `FieldPanel_DrawShade` | `0x1C);` -> `0x1B);` | refused, 6,000 of 6,000 rounds |
-| C144 | `FieldPanel_DrawTotal` | `0x58,` -> `0x59,` | refused, 6,000 of 6,000 rounds |
-| C145 | `FieldPanel_DrawKindRow` | `22u),` -> `21u),` | refused, 2,882 of 6,000 rounds |
+| C143 | `FishingPanel_DrawShade` | `0x1C);` -> `0x1B);` | refused, 6,000 of 6,000 rounds |
+| C144 | `FishingPanel_DrawTotal` | `0x58,` -> `0x59,` | refused, 6,000 of 6,000 rounds |
+| C145 | `FishingPanel_DrawKindRow` | `22u),` -> `21u),` | refused, 2,882 of 6,000 rounds |
 | C146 | `Field_ContentEnd` | `SH_CALL(Sprite_SetAnimation)(0);` -> `SH_CALL(Sprite_SetAnimation)(1);` | refused, 1,132 of 6,000 rounds |
 | C147 | `Field_PassageTrigger` | `fs[0x12A];` -> `fs[0x12B];` | refused, 3,545 of 6,000 rounds |
 | C148 | `Field_JumpAir` | `0x4000)` -> `0x8000)` | refused, 1,405 of 6,000 rounds |
 
 ## 7. Latent defects (Capcom's, described, not fixed)
 
-- **L1 `FieldPanel_DrawTotal`: a total of 0xFFFF walks the stack.** The last
+- **L1 `FishingPanel_DrawTotal`: a total of 0xFFFF walks the stack.** The last
   threshold is 0xFFFF and the loop continues while the total is at or above
   the threshold, so a total of 0xFFFF passes all thirteen and goes on
   comparing the frame's bytes as words (none can exceed it) until it leaves

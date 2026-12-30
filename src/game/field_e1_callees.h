@@ -15,9 +15,9 @@ constexpr ::bof3::image::CodeVa kDrawMode{bof3::addr::UiSprite_SetMode};   // (i
 constexpr ::bof3::image::CodeVa kDrawSprite{bof3::addr::UiSprite_Draw};   // (sprite, slot, x, y) -> unsigned char *: a sprite primitive
                                                   // from the 16-byte records 0x660438 at (x, y) (words), committed;
                                                   // eax the primitive
-constexpr ::bof3::image::CodeVa kKindPoints{bof3::addr::FieldPanel_KindPoints};   // (kind, count) -> u16: a kind's points for a count, from the
+constexpr ::bof3::image::CodeVa kKindPoints{bof3::addr::FishingPanel_KindPoints};   // (kind, count) -> u16: a kind's points for a count, from the
                                                   // 36-byte records 0x66A6AC (count at or above +3: the word +6)
-constexpr ::bof3::image::CodeVa kKindTotal{bof3::addr::FieldPanel_KindTotal};   // () -> u16: kKindPoints summed over the 32 bytes 0x9040EC
+constexpr ::bof3::image::CodeVa kKindTotal{bof3::addr::FishingPanel_KindTotal};   // () -> u16: kKindPoints summed over the 32 bytes 0x9040EC
 constexpr ::bof3::image::CodeVa kDrawQuad{::bof3::addr::Panel_DrawEdgeQuad};   // 0x468950 (E1B's): (x, y, height, which): a textured quad, committed
 
 // --- callees round twelve's FE2 owns (docs/scenario_harness.md 7.6), raw until it merges ---
@@ -61,8 +61,8 @@ constexpr std::uint32_t kFormationAnims = 0x660B3C;   // BattleFormation_Anims: 
 // Cells.
 // kStyle: now Config_WindowColour (symbols.toml). u8: the window style Menu_DrawBox is given
 constexpr std::uint32_t kKindCounts = 0x9040EC;       // 32 bytes: a count by kind (kKindTotal's)
-// kRank: now Fishing_Rank (symbols.toml). u8: the total's rank (0..12), written by FieldPanel_DrawTotal
-constexpr std::uint32_t kBlink = 0x939A28;            // u8: FieldPanel_DrawBlink draws while it is not 0
+// kRank: now Fishing_Rank (symbols.toml). u8: the total's rank (0..12), written by FishingPanel_DrawTotal
+constexpr std::uint32_t kBlink = 0x939A28;            // u8: FishingPanel_DrawBlink draws while it is not 0
 constexpr std::uint32_t kItemIds = 0x904154;          // Inventory_IdLists[0]: 128 ids
 constexpr std::uint32_t kItemCounts = 0x904354;       // Inventory_CountLists[0]: 128 counts
 constexpr std::uint32_t kObjectFlags = 0x9040CC;      // the flag bank of the field objects' +5 (event-ops.md)

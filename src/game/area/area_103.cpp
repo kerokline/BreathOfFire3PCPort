@@ -77,13 +77,13 @@ extern "C" unsigned char __cdecl Area103_FirstListedMember(void) {
 
 // original 0x4145B0 (area 103 +0x3C[1]; PSX 0x801F5738): Field_State +0x89
 // not 0: the script position + 0x17.
-extern "C" void __cdecl Area103_SkipIfLeader89(void) {
+extern "C" void __cdecl Area103_SkipUnlessLeaderRyu(void) {
     if (Field_State[0x89] != 0) ScriptStep(0x17);
 }
 
 // original 0x4145D0 (area 103 +0x3C[2]; PSX 0x801F5778): Field_State +0x89
 // 0: counter 0 + 1.
-extern "C" void __cdecl Area103_CountIfLeader89Zero(void) {
+extern "C" void __cdecl Area103_CountIfLeaderRyu(void) {
     if (Field_State[0x89] == 0) B(::bof3::Img(at::kCounter0.v)) = static_cast<unsigned char>(B(::bof3::Img(at::kCounter0.v)) + 1);
 }
 
@@ -137,8 +137,8 @@ extern "C" unsigned char __cdecl Area103_Trigger35(unsigned char*, unsigned char
 void Area103_Inject() {
     BOF3_INJECT(Area103_TalkByMember);
     BOF3_INJECT(Area103_FirstListedMember);
-    BOF3_INJECT(Area103_SkipIfLeader89);
-    BOF3_INJECT(Area103_CountIfLeader89Zero);
+    BOF3_INJECT(Area103_SkipUnlessLeaderRyu);
+    BOF3_INJECT(Area103_CountIfLeaderRyu);
     BOF3_INJECT(Area103_ShakeElevation);
     BOF3_INJECT(Area103_Ground);
     BOF3_INJECT(Area103_SpawnEffect4D);

@@ -133,7 +133,7 @@ extern "C" void __cdecl Area193_ChoiceMessageState(void) {
 // original 0x42C4D0 (area 193 +0x34[5] = +0x3C[0]; PSX 0x801F2E38):
 // Field_ActiveMember's +0x80 bit 0 cleared; the leader's +0x89 7:
 // ScriptFlags_Set40 and Field_ActiveMember's (read again) word +0x8A + 1.
-extern "C" void __cdecl Area193_MemberBit0Leader7(void) {
+extern "C" void __cdecl Area193_ReleaseIfLeaderAdultRyu(void) {
     unsigned char* const member = Field_ActiveMember;
     member[0x80] = static_cast<unsigned char>(member[0x80] & 0xFE);
     if (B(::bof3::Img(Party_Members_addr) + 0x89) != 7) return;
@@ -253,7 +253,7 @@ void Area193_Inject() {
     BOF3_INJECT(Area193_ChoiceFill5B);
     BOF3_INJECT(Area193_ChoiceFocusPair);
     BOF3_INJECT(Area193_ChoiceMessageState);
-    BOF3_INJECT(Area193_MemberBit0Leader7);
+    BOF3_INJECT(Area193_ReleaseIfLeaderAdultRyu);
     BOF3_INJECT(Area193_Tail57);
     BOF3_INJECT(Area193_StepHook);
     BOF3_INJECT(Area193_Init);

@@ -651,17 +651,17 @@ extern "C" void __cdecl Area135_Tail18(void) {
     case 0x1C:   // counter 3 at 0x11: the map flags' bit 4 set
         if (B(::bof3::Img(at::kCounter3.v)) != 0x11) return;
         B(::bof3::Img(FieldTail_State_addr)) = 0x1D;
-        B(::bof3::Img(AreaW3d_Area135MapFlags_addr)) = static_cast<unsigned char>(B(::bof3::Img(AreaW3d_Area135MapFlags_addr)) | 0x10);
+        B(::bof3::Img(Area135_MapFlags_addr)) = static_cast<unsigned char>(B(::bof3::Img(Area135_MapFlags_addr)) | 0x10);
         return;
     case 0x1D: {   // counter 3 at 0x12: the object stopped, the map flags' bit 4 cleared, message 0x8F
         AH_CALL(Area135_Kind2ToObject0)(0);
         if (B(::bof3::Img(at::kCounter3.v)) != 0x12) return;
-        const unsigned char flags = B(::bof3::Img(AreaW3d_Area135MapFlags_addr));
+        const unsigned char flags = B(::bof3::Img(Area135_MapFlags_addr));
         unsigned char* const o = ObjectAt(kWho, B(::bof3::Img(FieldTail_Arg_addr)));
         o[1] = 4;
         o[0x24] = static_cast<unsigned char>(o[0x24] & 0xDF);
         AddWord(o + 0x8A, 1);
-        B(::bof3::Img(AreaW3d_Area135MapFlags_addr)) = static_cast<unsigned char>(flags & 0xEF);
+        B(::bof3::Img(Area135_MapFlags_addr)) = static_cast<unsigned char>(flags & 0xEF);
         AH_CALL(Area135_OpenMessage)(0x8F);
         B(::bof3::Img(FieldTail_State_addr)) = 0x1E;
         return;

@@ -289,7 +289,7 @@ const ah::Region kRegions[] = {
     {MoveScript_Object_addr, 4},
     {Chapter_FlagRow_addr, 4},
     {AreaW0c_AnswerMark_addr, 1},
-    {AreaW1c_Count48_addr, 1},
+    {Area48_Count_addr, 1},
     {(MoveScript_PartyRecords_addr + 0x10), 1},
     {Master4_BattleCount_addr, 1},
     {Camera_ShiftY_addr, 2},
@@ -318,7 +318,7 @@ void Disturb(std::uint32_t h) {
     }
     case 3: ah::SetPointer(Field_ActiveMember_addr, MemberRecord(h >> 16)); break;
     case 4: ah::SetPointer(MoveScript_Object_addr, ScriptRecord(h >> 16)); break;
-    case 5: B(AreaW1c_Count48_addr) = static_cast<unsigned char>(v % 10); break;
+    case 5: B(Area48_Count_addr) = static_cast<unsigned char>(v % 10); break;
     case 6: move_script::SetWord(ah::Mem(::bof3::Img(at::kTailTimer.v)), h & 0x100 ? v % 6 : v); break;
     default: B(AreaW0c_ChoiceAnswer_addr) = static_cast<unsigned char>(v % 4); break;
     }
@@ -331,7 +331,7 @@ void SeedAnswer() {
 }
 // Area 48's count: each value a switch tests, the byte edges, anything.
 void SeedCount() {
-    if (ah::Often()) B(AreaW1c_Count48_addr) = static_cast<unsigned char>(AH_PICK(2, 6, 8, 0, 1, 3, 5, 7, 9, 0xFF, 0x40, 0x3F, 0x41, 0xC0));
+    if (ah::Often()) B(Area48_Count_addr) = static_cast<unsigned char>(AH_PICK(2, 6, 8, 0, 1, 3, 5, 7, 9, 0xFF, 0x40, 0x3F, 0x41, 0xC0));
 }
 // A 16.16 word with the high word `high` and any low word.
 std::uint32_t At16(std::uint32_t high, std::uint32_t low) { return (high & 0xFFFF) << 16 | (low & 0xFFFF); }

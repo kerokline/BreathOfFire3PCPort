@@ -669,7 +669,7 @@ pc	kind	target
 0x5E3F9C	data	0x5E39F4
 0x5E3FA0	code	Area13_ChoiceMessageVar3
 0x5E3FA4	code	Area13_ClearCells
-0x5E3FA8	code	Area13_SkipUnlessLeader8
+0x5E3FA8	code	Area13_SkipUnlessLeaderAdultNina
 0x5E3FAC	code	Area13_WalkToX
 0x5E3FB0	code	Area13_WalkToZ
 0x5E3FB4	code	Area13_TurnDirection
@@ -5031,8 +5031,8 @@ pc	kind	target
 0x61B460	data	0x61B430
 0x61B484	data	0x61B464
 0x61B488	code	Area103_TalkByMember
-0x61B48C	code	Area103_SkipIfLeader89
-0x61B490	code	Area103_CountIfLeader89Zero
+0x61B48C	code	Area103_SkipUnlessLeaderRyu
+0x61B490	code	Area103_CountIfLeaderRyu
 0x61B494	code	Area103_ShakeElevation
 0x61B498	code	Area103_Ground
 0x61B49C	code	Area103_SpawnEffect4D
@@ -6369,7 +6369,7 @@ pc	kind	target
 0x62EC08	data	0x62EBF4
 0x62EC18	data	0x62EB98
 0x62ED70	data	0x62ED68
-0x62ED74	code	Area139_FlagIfLeader89Is5
+0x62ED74	code	Area139_FlagIfLeaderMomo
 0x62ED78	data	0x62ED00
 0x62ED80	data	0x675CE8
 0x62ED88	data	0x62ED70
@@ -6383,7 +6383,7 @@ pc	kind	target
 0x62EF54	data	0x62EF3C
 0x62EF84	data	0x62EF58
 0x62EF88	data	0x62EF74
-0x62EF8C	code	Area140_FlagIfLeader89Is567
+0x62EF8C	code	Area140_FlagIfLeaderMomoPecoRyu
 0x62EF90	code	Area140_FollowAndAct
 0x62EF94	code	Area140_ChoiceArmTail41
 0x62EF98	data	0x62EE80
@@ -6548,7 +6548,7 @@ pc	kind	target
 0x630C6C	code	Area143_ChangeArea70
 0x630C70	code	Area145_ClearTint
 0x630C74	code	Area143_MessageByMember
-0x630C78	code	Area143_SkipIfLeader89Is7
+0x630C78	code	Area143_SkipIfLeaderAdultRyu
 0x630C80	data	0x62FD98
 0x630C84	data	0x630C40
 0x630C88	data	0x675D08
@@ -6612,8 +6612,8 @@ pc	kind	target
 0x631744	data	0x631724
 0x631748	code	Area144_SceneByRowFlags
 0x63174C	code	Area144_WalkToZ1D8
-0x631750	code	Area144_SkipIfMember3Is4
-0x631754	code	Area144_SkipIfMember3Is2
+0x631750	code	Area144_SkipIfThirdIsRei
+0x631754	code	Area144_SkipIfThirdIsGarr
 0x631758	code	Area144_WalkToZ1C0
 0x63175C	code	Area144_SpawnEffect85
 0x631760	code	Area144_MoveKind2Here
@@ -7307,7 +7307,7 @@ pc	kind	target
 0x63D7E0	data	0x63D7D4
 0x63D7F8	data	0x63D7E4
 0x63D7FC	code	Area171_ChoiceArmTail10
-0x63D800	code	Area171_Leader89Gate
+0x63D800	code	Area171_LeaderMomoGate
 0x63D804	code	Area171_SpawnEffect92
 0x63D808	data	0x63D730
 0x63D80C	data	0x63D7F8
@@ -7390,7 +7390,7 @@ pc	kind	target
 0x63EE94	data	0x63E3A0
 0x63EEAC	code	Area172_ChoiceFlag12
 0x63EEB0	code	Area172_ClearFlag4E
-0x63EEB4	code	Area172_SkipIfMember89Is4
+0x63EEB4	code	Area172_SkipIfMemberRei
 0x63EEB8	code	Area172_RunFall
 0x63EEBC	code	Area172_RunSlide
 0x63EEC0	code	Area172_Drift
@@ -8576,7 +8576,7 @@ pc	kind	target
 0x6488F8	code	Area193_ChoiceFill5B
 0x6488FC	code	Area193_ChoiceFocusPair
 0x648900	code	Area193_ChoiceMessageState
-0x648904	code	Area193_MemberBit0Leader7
+0x648904	code	Area193_ReleaseIfLeaderAdultRyu
 0x648908	data	0x648180
 0x648910	data	0x6488E0
 0x648918	data	0x64829C
@@ -8684,7 +8684,7 @@ pc	kind	target
 0x64976C	code	Area197_MessageByMember6
 0x649770	code	Area197_RunShake
 0x649774	code	Area197_SpawnEffect92
-0x649778	code	Area143_SkipIfLeader89Is7
+0x649778	code	Area143_SkipIfLeaderAdultRyu
 0x649780	data	0x649130
 0x649784	data	0x6494D4
 0x649788	data	0x649738

@@ -40,8 +40,8 @@ padding; every jump internal); all 22 sizes agree with the catalogue's.
 | `0x534920` | `Field_TileD0` | `0x62` | `0x801C3AA4` | 181 | footprint all of cell code `0xD0`: state `+1` = 2, `+2` = 6 |
 | `0x534990` | `Field_TileA4` | `0x62` | `0x801C3B44` | 103 | the same for `0xA4`, `+2` = 7 |
 | `0x534A00` | `Field_FloorDamage` | `0x220` | `0x801C3BE4` | 181 | the first code `0x80..0x88` the footprint is all of: `0x534C20(n)`, `0x534DB0(kind[n])` |
-| `0x534F10` | `Field_Bit80Tick` | `0x1A4` | `0x801C4294` | 178 | while an actor has state bit 0x80: a countdown, then the flash, 1 HP off, an effect object (section 3) |
-| `0x5350C0` | `Field_Bit20Tick` | `0x56` | `0x801C4590` | 181 | while the leader's actor has bit 0x20: `Field_State +0x125` counts down, the bit cleared at 0 |
+| `0x534F10` | `Field_PoisonTick` | `0x1A4` | `0x801C4294` | 178 | while an actor has state bit 0x80: a countdown, then the flash, 1 HP off, an effect object (section 3) |
+| `0x5350C0` | `Field_ConfusionTick` | `0x56` | `0x801C4590` | 181 | while the leader's actor has bit 0x20: `Field_State +0x125` counts down, the bit cleared at 0 |
 | `0x535120` | `Field_Tile89` | `0x27` | `0x801C4788` | 1,816 | `Field_TileTurn(0x89, 2, turn) != 0`, unless `Field_ScriptFlags` bit 10 |
 | `0x535150` | `Field_TileTurn` | `0xE7` | `0x801C4644` | 3,632 | on a cell of the code: optionally turn to a free direction, then state 2 / 8, `+0xB` = value |
 | `0x535240` | `Field_Tile8A` | `0x27` | `0x801C47D4` | 1,816 | `Field_TileTurn(0x8A, 1, turn) != 0` |
@@ -116,7 +116,7 @@ Both platforms; kept.
 timers, `+0x148` the actor index, `+0x89` the member. The actor record is
 `0x903A70 + n * 0xA4`, its state word `+0x10` (`Field_ActorStates`).
 
-- **`Field_Bit80Tick`**: with `Field_InputFlags` bit 0, the party list at
+- **`Field_PoisonTick`**: with `Field_InputFlags` bit 0, the party list at
   `0x904062` (`Party_Count(0)` long, each member's record through
   `Character_IndexById`) is searched for bit 0x80; without it, only the
   leader's. If found, `+0x124` counts down; at 0 it is 10 again,
@@ -126,7 +126,7 @@ timers, `+0x148` the actor index, `+0x89` the member. The actor record is
   with kind `0x41` at the leader's `+0x2E` / `+0x30`. *A guess, not
   checked in game: bit 0x80 is poison, taking a point of HP every ten
   frames.* `Field_MemberTimers` (ours) sets the same 10 from the same bit.
-- **`Field_Bit20Tick`**: bit 0x20 and `+0x125`, which `Field_MemberTimers`
+- **`Field_ConfusionTick`**: bit 0x20 and `+0x125`, which `Field_MemberTimers`
   sets to 0x28; at 0 the bit is cleared. `0x534C20` (the floor damage, by
   kind from a stack table) ORs a flags byte into the leader's state and sets
   `+0x124` = 10 for its bit 0x80, `+0x125` = 0x28 for 0x20 - read, not taken.
@@ -173,7 +173,7 @@ Each is said in a comment where it is implemented.
   `AreaMap_CellsAll` / `None` pass their callee's `eax` on whole.
 - **Nothing bounds an index.** `Sprite_ShadeFadeBegin` writes CLUT `+5` of
   row 15 for any byte - a row holds eight 32-word CLUTs, so `+5` of 8 or more
-  writes into rows 16 and down, and 136 or more past `Gfx_ClutStrip`'s end; `Field_Bit80Tick` writes effect object `n` for any
+  writes into rows 16 and down, and 136 or more past `Gfx_ClutStrip`'s end; `Field_PoisonTick` writes effect object `n` for any
   byte `Effect_FindFree` answers (it answers `0xFF` or below 20); the actor
   records are indexed by any byte.
 - **`Sprite_ShadeRaise` only ever ends at `0xC0`**: a shade byte above -64
@@ -185,7 +185,7 @@ Each is said in a comment where it is implemented.
 - **The re-reads.** Where the original reads `Sprite_Current` or
   `Field_State` again after a call, ours does; where it holds one in a
   register (`Field_JumpCamera`, `Sprite_ShadeFadeBegin`'s loop,
-  `Field_Bit80Tick` up to the countdown), ours holds it too.
+  `Field_PoisonTick` up to the countdown), ours holds it too.
 
 ## 6. The fuzz
 
@@ -303,7 +303,7 @@ in the fuzz, now seeded: 35 (2 rounds - fractions were whole random words,
 so a low byte alone was rare; the fractions now draw 0, 1, 0x80, 0xFF in
 either byte), 42 and 43 (9 rounds each - the flash's stand-in now swaps
 `Field_State` and flips `Field_InputFlags` bit 0, the two things
-`Field_Bit80Tick` reads again after it) and 39 (62 - the countdown now ends
+`Field_PoisonTick` reads again after it) and 39 (62 - the countdown now ends
 from 1 in half the rounds). The numbers above for them are the reruns'.
 
 ## 8. What reaches them, and what nothing reached

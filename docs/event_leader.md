@@ -96,7 +96,7 @@ The long ones in full, as ours has them (each `evidence` field in
 
 - **`Field_LeaderStepLands`**: the run counter `+7` (while running up to
   0x11, else 0); the pace saved; `Field_EquipTick` unless on foot;
-  `Field_Bit20Tick`, `Field_FloorDamage`; `Field_Tile89(0)`, `Field_Tile8A(0)`,
+  `Field_ConfusionTick`, `Field_FloorDamage`; `Field_Tile89(0)`, `Field_Tile8A(0)`,
   `Field_TileD0`, `Field_TileA4` (the last with `MoveCmd_TestFB`), any one
   ending it. On foot: cell `0xAF` is the stored exit (`Field_ChangeArea` of
   `0x937F82`, `0x903860`, `0x90384C`, `0x905B88`; `0x904EE0` = 0, `0x937F98` =
@@ -112,7 +112,7 @@ The long ones in full, as ours has them (each `evidence` field in
   the encounter (unless on foot or `Field_ScriptFlags2 & 0x60`: pace 3,
   bit 12, state 5); pace 3; `Field_LeaderEffectTest` **with the pace saved
   at the start**; `Scenario_ArriveHook` (its whole dword; non-zero stops);
-  `Field_Bit80Tick`; `Field_LeaderWalk` again while `Field_InputHeld &
+  `Field_PoisonTick`; `Field_LeaderWalk` again while `Field_InputHeld &
   (0x903580 | 0xF000)` and neither flag bit; else standing.
 - **`Field_SwapGather`**: slot `i - 1`, the leader's the member count less
   one (the count byte decremented in place). The leader, and every member

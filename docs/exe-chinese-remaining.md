@@ -119,7 +119,7 @@ Config and kind 15 by its own reader):
 
 | Key | Strings | Languages |
 |---|---:|---|
-| kind 5 item / ability names (DIV-0008) - `0x656FF8` is consumable 56's name field, read by `FieldPanel_DrawKindRow`; `0x65D008` an ability's, read by `Boss07_Event` for its banner | 2 | all |
+| kind 5 item / ability names (DIV-0008) - `0x656FF8` is consumable 56's name field, read by `FishingPanel_DrawKindRow`; `0x65D008` an ability's, read by `Boss07_Event` for its banner | 2 | all |
 | kind 7 Config: row labels, controller names (DIV-0015, DIV-0026) | 12 | Latin |
 | kind 8 menu verbs (DIV-0018) | 22 | Latin |
 | kind 9 battle commands (DIV-0019) | 7 | Latin |

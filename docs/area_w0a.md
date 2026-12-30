@@ -117,7 +117,7 @@ word `0x7DEE48` = `0xFFFF` ([`item-use.md`](item-use.md) §5).
 | `0x401840` | `Area12_WaitFlagE` | 12 handler 0 | until flag `0xE` of the bank at `[0x929ED0]`, the script position 2 back (the op runs again) |
 | `0x401860` | `Area13_ChoiceMessageVar3` | 13 choice 0 | the message `Area13_ChoiceMessages[row]`; row 0 / 1: variable 3 `0xA` / `0x14` |
 | `0x401890` | `Area13_ClearCells` | 13 handler 0 | four map cells to 0 |
-| `0x4018C0` | `Area13_SkipUnlessLeader8` | 13 handler 1 | the leader's `+0x89` not 8: the script position `0xC` on |
+| `0x4018C0` | `Area13_SkipUnlessLeaderAdultNina` | 13 handler 1 | the leader's `+0x89` not 8: the script position `0xC` on |
 | `0x4018E0` | `Area13_WalkToX` | 13 handler 2 | direction 3 or 7 toward x `0x1C8000` (by the sign of the 32-bit difference), steps \|d\| / `0x8000` to `+7`, `MoveCmd_Move` when any |
 | `0x401940` | `Area13_WalkToZ` | 13 handler 3 | direction 1, steps \|`0x20000` - z\| / `0x8000`, `MoveCmd_Move` when any |
 | `0x401990` | `Area13_TurnDirection` | 13 handler 4 | `Sprite_Current[8]` one on, of eight |
@@ -270,8 +270,8 @@ Planted one at a time in `area_w0a.cpp` by a script (the scratch `controls.py`, 
 | C66 | Area12_WaitFlagE: MoveScript_Object read before the call | Area12_WaitFlagE 12 |
 | C67 | Area13_ChoiceMessageVar3: row 1 sets 0x15 | Area13_ChoiceMessageVar3 891 |
 | C68 | Area13_ClearCells: the last cell z 1 | Area13_ClearCells 6000 |
-| C69 | Area13_SkipUnlessLeader8: >= 8 | Area13_SkipUnlessLeader8 4065 |
-| C70 | Area13_SkipUnlessLeader8: 0xB on | Area13_SkipUnlessLeader8 4768 |
+| C69 | Area13_SkipUnlessLeaderAdultNina: >= 8 | Area13_SkipUnlessLeaderAdultNina 4065 |
+| C70 | Area13_SkipUnlessLeaderAdultNina: 0xB on | Area13_SkipUnlessLeaderAdultNina 4768 |
 | C71 | Area13_WalkToX: direction 3 only above 0 | Area13_WalkToX 252 |
 | C72 | Area13_WalkToX: to 0x1C8001 | Area13_WalkToX 1458 |
 | C73 | Steps: no absolute value | Area13_WalkToX 1984, Area13_WalkToZ 2044 |

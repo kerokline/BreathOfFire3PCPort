@@ -400,7 +400,7 @@ groups' docs carry the detail):
 |---|---|--:|--:|---|
 | `rest_4d` | D33 / B12 / N47 / N07 | 4 / 7 / 5 / 7 of 4,000 | 1,353 / 733 / 557 / 1,215 | `Music_FadeOutStop`, `Sound_PlayEffect`, R4C's cell, R4E's entry box each move the byte their caller reads again, under that caller's clone; `SlotEntryOut`'s count seeded to 3 |
 | `rest_4a` | C16 | 9 | 348 | `ClockEffect` moves the area too |
-| `effect_1e` | C58 / C61 | 3 / 2 of 3,000 | 62 / 791 | the seed at choice 2 on state 0xE, and the slide at 4; `FieldPanel_DrawBox3` turns `+6` over under `S1Out` |
+| `effect_1e` | C58 / C61 | 3 / 2 of 3,000 | 62 / 791 | the seed at choice 2 on state 0xE, and the slide at 4; `FishingPanel_DrawBox3` turns `+6` over under `S1Out` |
 | `field_e2` | IT7 / DS9 | 3 / 1 of 3,000 | 67 / 44 | `Inventory_Count` answers the worn count to meet 99, and moves the trade's pick |
 
 Re-run beside them and still refused: rest_4d N70 (618), rest_4a C3 / C21 /

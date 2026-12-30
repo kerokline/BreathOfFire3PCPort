@@ -121,7 +121,7 @@ Saves: 13..17 19..20 22 29..37 39.
 | test | EffectKind2A_Start | effect_2a.cpp:623 | Kind 0x2A, state 0. Clear: state 2 (two beams); set: state 1 (one beam). |
 | test | EffectKind2A_Beam | effect_2a.cpp:635 | Kind 0x2A, state 1: one beam at z 0x118000, its row pushed. Once clear, state 2. |
 | test | EffectKind2A_Beams | effect_2a.cpp:648 | Kind 0x2A, state 2: two beams at z 0xD8000 and 0x158000, rows pushed. Once set, state 1. The flag picks which beams stand. |
-| test | EffectKind18Sub0D_Start | effect_5b.cpp:306 | Kind 0x18 sub-kind 0x0D, state 0. Column 0 (+0x36 = 0) with the flag set: frame 3, state 3 (lit). Other columns use `AreaW1c_Count48`, not a flag. |
+| test | EffectKind18Sub0D_Start | effect_5b.cpp:306 | Kind 0x18 sub-kind 0x0D, state 0. Column 0 (+0x36 = 0) with the flag set: frame 3, state 3 (lit). Other columns use `Area48_Count`, not a flag. |
 | test | EffectKind18Sub0D_Wait | effect_5b.cpp:319 | Sub-kind 0x0D, state 1. Column 0 with the flag set: sound 0x20D, opens. |
 | test | EffectKind18Sub0D_Idle | effect_5b.cpp:343 | Sub-kind 0x0D, state 3. Column 0: the light stays while the flag is set, closes when clear. |
 | toggle | Area48_ToggleFlagD | area_w1c.cpp:290 | Area 48, choice 1 (handler 0): with the leader's character index 1, toggles flag 13. |
@@ -757,7 +757,7 @@ Saves: 20 22 35..37.
 
 | Op | Function | File:line | Context |
 |---|---|---|---|
-| set | Area139_FlagIfLeader89Is5 | area_w3e.cpp:321 | Area 139: when the leader's byte `+0x89` is 5, flag 0x4D set, `MoveCmd_TestFB(4, 0xD)`. |
+| set | Area139_FlagIfLeaderMomo | area_w3e.cpp:321 | Area 139: when the leader's byte `+0x89` is 5, flag 0x4D set, `MoveCmd_TestFB(4, 0xD)`. |
 
 ## Flag 78 (0x4E)
 
@@ -840,7 +840,7 @@ Saves: 20 22 35..37.
 
 | Op | Function | File:line | Context |
 |---|---|---|---|
-| set | Area140_FlagIfLeader89Is567 | area_w3e.cpp:364 | Area 140: when the leader's byte `+0x89` is 5, 6 or 7, flag 0x54 set, `MoveCmd_TestFB(2, 7)`. |
+| set | Area140_FlagIfLeaderMomoPecoRyu | area_w3e.cpp:364 | Area 140: when the leader's byte `+0x89` is 5, 6 or 7, flag 0x54 set, `MoveCmd_TestFB(2, 7)`. |
 | test | EffectKind18Sub28_Start | effect_5f.cpp:357 | Kind 0x18 sub-kind 0x28 (a gate), state 0. Clear: state 5 (wait for the flag). Set: the gate works by the leader's distance (opens when near, closes when far). |
 | test | EffectKind18Sub28_WaitFlag | effect_5f.cpp:403 | Sub-kind 0x28, state 5. Once set: sound 0x200, state 2 (opening). |
 
@@ -1104,7 +1104,7 @@ Saves: 20 22 36..37.
 
 | Op | Function | File:line | Context |
 |---|---|---|---|
-| set | Area171_Leader89Gate | area_w4b.cpp:715 | Area 171 handler 0: leader's +0x89 is 5 and Momo's weapon `CharacterRecords[5]` +0x12 (0x903DB6) is 0x4B: flag 0x73 set, map cells (2..3, 0x21..0x22) rewritten (0xC0 / 0). |
+| set | Area171_LeaderMomoGate | area_w4b.cpp:715 | Area 171 handler 0: leader's +0x89 is 5 and Momo's weapon `CharacterRecords[5]` +0x12 (0x903DB6) is 0x4B: flag 0x73 set, map cells (2..3, 0x21..0x22) rewritten (0xC0 / 0). |
 | test | Area171_StepHook | area_w4b.cpp:793 | Area 171 step hook, `Area_ZoneId` 2: flag 0x73 clear lets a step onto map byte 0x89 arm tail kind 48 at 20 (message 2); set disables it. |
 
 ## Flag 116 (0x74)

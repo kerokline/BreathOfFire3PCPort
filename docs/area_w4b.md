@@ -155,7 +155,7 @@ instruction for instruction; the tail with more states).
 | PC | Name | Size | Root | Shape | What |
 |---|---|--:|---|---|---|
 | `0x427540` | `Area171_ChoiceArmTail10` | `0x2D` | choice 0 | kChoice | message `0xFFFF`; answer 0 arms engine tail kind 10 at 5, sub-kind `0xFF` |
-| `0x427570` | `Area171_Leader89Gate` | `0x90` | handler 0 = choice 1 (PSX `0x801F3558`) | kHandler | the active member's `+0x80` bit 0 cleared; the leader's `+0x89` 5: unless the byte `0x903DB6` is `0x4B` nothing more, else story flag `0x73`, map cells (2, `0x21..0x22`) `0xC0` and (3, `0x21..0x22`) 0, the active member's word `+0x8A` + 1; then the leader's `+0x89` (read again) 7: tail kind 48 armed at 10 |
+| `0x427570` | `Area171_LeaderMomoGate` | `0x90` | handler 0 = choice 1 (PSX `0x801F3558`) | kHandler | the active member's `+0x80` bit 0 cleared; the leader's `+0x89` 5: unless the byte `0x903DB6` is `0x4B` nothing more, else story flag `0x73`, map cells (2, `0x21..0x22`) `0xC0` and (3, `0x21..0x22`) 0, the active member's word `+0x8A` + 1; then the leader's `+0x89` (read again) 7: tail kind 48 armed at 10 |
 | `0x427600` | `Area171_SpawnEffect92` | `0xA1` | handler 1 = choice 2 (PSX `0x801F3650`) | kHandler | an effect of kind `0x92` (`+0x30` `0xFFE2`, `+0x29` 6, `+0xB` the active member's index among `Sprite_Objects`); then the four cells of handler 0 set to `0x89` |
 | `0x4276B0` | `Area171_InitClearFlag74` | `0x19` | init (PSX `0x801F3764`) | kInit | `Area_ZoneId` not 3: story flag `0x74` cleared |
 | `0x4276D0` | `Area171_MembersFrame` | `0x1D7` | called by `0x46D7D0` (a gap) | kCallee | area 169's frame over `Area171_Rects` |
@@ -179,7 +179,7 @@ effect kind `0xA5`'s states sit in `.data` right after the descriptor
 | PC | Name | Size | Root | Shape | What |
 |---|---|--:|---|---|---|
 | `0x427BB0` | `Area172_ClearFlag4E` | `0x10` | handler 0 = choice 1 (PSX `0x801F4324`) | kHandler | story flag `0x4E` cleared |
-| `0x427BC0` | `Area172_SkipIfMember89Is4` | `0x48` | handler 1 = choice 2 (PSX `0x801F434C`) | kHandler | a member below `Field_MemberCount` (read once) whose `+0x89` is 4: the script position + 3 |
+| `0x427BC0` | `Area172_SkipIfMemberRei` | `0x48` | handler 1 = choice 2 (PSX `0x801F434C`) | kHandler | a member below `Field_MemberCount` (read once) whose `+0x89` is 4: the script position + 3 |
 | `0x427C10` | `Area172_RunFall` | `0x12` | handler 2 = choice 3 (PSX `0x801F43C8`) | kHandler | `Area172_FallStates` by `Sprite_Current[4]` (section 6) |
 | `0x427C30` | `Area172_FallStart` | `0x7D` | `Area172_FallStates[0]` | kState | `+0` bit `0x40` cleared, `0x20` set; the tint `+0x5C` 1, `+0x5D..+0x5F` `0x80`; `+0xC`, `+0x10`, `+0x14` 0, `+0x20` -8; state 1; the script position - 2 |
 | `0x427CB0` | `Area172_FallStep` | `0x139` | `Area172_FallStates[1]` | kState | `+0x14 += +0x20`, `Field_LeaderStepTick`; the ground (`MapView_GroundAt`) above the height word `+0x3E` (signed): landed - bit `0x20` and the tint cleared, the height the ground, `+0x14` / `+0x20` 0, state 2, `Sprite_SetAnimation(0x39)`, the script object's `+1` = 4; else the script position - 2. Then the field record's tint record (`MoveScript_TintRecords[Field_State[0x149]]`) bytes `+2..+4` - 2; `+0x5D` not `0x40`: `+0x5D..+0x5F` + 4; `Sprite_Kind2 + 0x3C` = the object's `+0x3C`, `MapView_SetElevation(+0x3E)` |
@@ -339,7 +339,7 @@ can tell them apart:
   in the scratch byte rather than by the byte read back; no call lies
   between the store and the read. Its near variant C49b (the byte stored as
   slot + 1) refused.
-- D13: on a key-byte mismatch `Area171_Leader89Gate` goes on to the
+- D13: on a key-byte mismatch `Area171_LeaderMomoGate` goes on to the
   `+0x89 == 7` test instead of returning; the byte is 5 there and no call
   lies between, so the test always fails. Its near variant D13b (a mismatch
   arms the tail) refused.
@@ -543,18 +543,18 @@ the run that decided each control.
 | C103 | `Area170_Trigger56` | Field_Request 3 | Area170_Trigger56 6000 |
 | C104 | `Area170_Trigger56` | flag 0x7A set | Area170_Trigger56 1329 |
 | D1 | `Area171_ChoiceArmTail10` | answer 1 | Area171_ChoiceArmTail10 1102 |
-| D2 | `Area171_Leader89Gate` | +0x80 & 0xFC | Area171_Leader89Gate 2988 |
-| D3 | `Area171_Leader89Gate` | +0x89 4 | Area171_Leader89Gate 474 |
-| D4 | `Area171_Leader89Gate` | key 0x4A | Area171_Leader89Gate 500 |
-| D5 | `Area171_Leader89Gate` | flag 0x72 | Area171_Leader89Gate 322 |
-| D6 | `Area171_Leader89Gate` | cell 0xC1 | Area171_Leader89Gate 322 |
-| D7 | `Area171_Leader89Gate` | cell (3, 0x20) | Area171_Leader89Gate 322 |
-| D8 | `Area171_Leader89Gate` | word + 2 | Area171_Leader89Gate 322 |
-| D9 | `Area171_Leader89Gate` | the member not read again | Area171_Leader89Gate 270 |
-| D10 | `Area171_Leader89Gate` | +0x89 6 arms | Area171_Leader89Gate 1908 |
-| D11 | `Area171_Leader89Gate` | state 11 | Area171_Leader89Gate 1287 |
-| D12 | `Area171_Leader89Gate` | +0x89 read once | Area171_Leader89Gate 125 |
-| D13 | `Area171_Leader89Gate` | the key mismatch goes on to the 7 test | STANDS  |
+| D2 | `Area171_LeaderMomoGate` | +0x80 & 0xFC | Area171_LeaderMomoGate 2988 |
+| D3 | `Area171_LeaderMomoGate` | +0x89 4 | Area171_LeaderMomoGate 474 |
+| D4 | `Area171_LeaderMomoGate` | key 0x4A | Area171_LeaderMomoGate 500 |
+| D5 | `Area171_LeaderMomoGate` | flag 0x72 | Area171_LeaderMomoGate 322 |
+| D6 | `Area171_LeaderMomoGate` | cell 0xC1 | Area171_LeaderMomoGate 322 |
+| D7 | `Area171_LeaderMomoGate` | cell (3, 0x20) | Area171_LeaderMomoGate 322 |
+| D8 | `Area171_LeaderMomoGate` | word + 2 | Area171_LeaderMomoGate 322 |
+| D9 | `Area171_LeaderMomoGate` | the member not read again | Area171_LeaderMomoGate 270 |
+| D10 | `Area171_LeaderMomoGate` | +0x89 6 arms | Area171_LeaderMomoGate 1908 |
+| D11 | `Area171_LeaderMomoGate` | state 11 | Area171_LeaderMomoGate 1287 |
+| D12 | `Area171_LeaderMomoGate` | +0x89 read once | Area171_LeaderMomoGate 125 |
+| D13 | `Area171_LeaderMomoGate` | the key mismatch goes on to the 7 test | STANDS  |
 | D14 | `Area171_SpawnEffect92` | +0x30 0xFFE3 | Area171_SpawnEffect92 4823 |
 | D15 | `Area171_SpawnEffect92` | +0x29 7 | Area171_SpawnEffect92 4823 |
 | D16 | `Area171_SpawnEffect92` | cell 0x88 | Area171_SpawnEffect92 6000 |
@@ -596,9 +596,9 @@ the run that decided each control.
 | D52 | `Area171_Trigger55` | sound 0x108 | Area171_Trigger55 6000 |
 | D53 | `Area171_Trigger55` | answers 1 | Area171_Trigger55 6000 |
 | E1 | `Area172_ClearFlag4E` | flag 0x4F | Area172_ClearFlag4E 6000 |
-| E2 | `Area172_SkipIfMember89Is4` | +0x89 3 | Area172_SkipIfMember89Is4 2270 |
-| E3 | `Area172_SkipIfMember89Is4` | position + 4 | Area172_SkipIfMember89Is4 1758 |
-| E4 | `Area172_SkipIfMember89Is4` | one member fewer | Area172_SkipIfMember89Is4 827 |
+| E2 | `Area172_SkipIfMemberRei` | +0x89 3 | Area172_SkipIfMemberRei 2270 |
+| E3 | `Area172_SkipIfMemberRei` | position + 4 | Area172_SkipIfMemberRei 1758 |
+| E4 | `Area172_SkipIfMemberRei` | one member fewer | Area172_SkipIfMemberRei 827 |
 | E5 | `Area172_RunFall` | the state xor 1 | Area172_RunFall 6000 |
 | E6 | `Area172_RunSlide` | the state xor 1 | Area172_RunSlide 6000 |
 | E7 | `Area172_EffectA5Run` | the state & 1 | Area172_EffectA5Run 2035 |
@@ -724,7 +724,7 @@ the run that decided each control.
 | E126 | `Area172_DrawShade` | y zero-extended | Area172_DrawShade 3007 |
 | E127 | `Area172_DrawShade` | dtd 0 | Area172_DrawShade 6000 |
 | C49b | `Area170_Tail37` | SpawnEffect13: the scratch byte stored as slot + 1 (read back) | Area170_Tail37 133 |
-| D13b | `Area171_Leader89Gate` | a key mismatch arms tail 48 at 10 | Area171_Leader89Gate 883 |
+| D13b | `Area171_LeaderMomoGate` | a key mismatch arms tail 48 at 10 | Area171_LeaderMomoGate 883 |
 
 ## 5. The tables named
 

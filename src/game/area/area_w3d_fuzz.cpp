@@ -299,7 +299,7 @@ const ah::Region kRegions[] = {
     {MapView_HeightScale_addr, 1},
     {Field_Kind2Hold_addr, 1},
     {Field_MoveSpeeds_addr + 0x3, 1},
-    {AreaW3d_Area135MapFlags_addr, 1},
+    {Area135_MapFlags_addr, 1},
     {MoveScript_PartyRecords_addr + 0x30, 1},
     {WindowRecords_addr + 0x4, 4},
     {Area135_Routes_addr, at::kArea135RouteCount * at::kArea135RouteStride},

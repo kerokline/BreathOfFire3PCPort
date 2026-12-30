@@ -193,8 +193,8 @@ site	src/game/area/area_75.cpp	342	slot_store	image	image	-	Sprite_Current = Obj
 site	src/game/area/area_75.cpp	420	slot_store	image	image	-	Sprite_Current = ObjectAt(a)	-	Sprite_Current = ObjectAt(a);
 site	src/game/area/area_75.cpp	424	slot_store	image	image	-	Sprite_Current = ObjectAt(b)	-	Sprite_Current = ObjectAt(b);
 site	src/game/area/area_75.cpp	538	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(area_harness::Handler, static_cast<std::uint32_t>(Long(Mem(::bof3::Img(Area75_Phases_addr) + phase * 4))))();
-site	src/game/area/area_75.cpp	559	slot_store	image	image	-	Sprite_Current = ObjectAt(B(::bof3::Img(AreaW1f_ObjectB_addr)))	-	Sprite_Current = ObjectAt(B(::bof3::Img(AreaW1f_ObjectB_addr)));
-site	src/game/area/area_75.cpp	589	slot_store	image	image	-	Sprite_Current = ObjectAt(B(::bof3::Img(AreaW1f_ObjectB_addr)))	-	Sprite_Current = ObjectAt(B(::bof3::Img(AreaW1f_ObjectB_addr)));
+site	src/game/area/area_75.cpp	559	slot_store	image	image	-	Sprite_Current = ObjectAt(B(::bof3::Img(Area75_ObjectB_addr)))	-	Sprite_Current = ObjectAt(B(::bof3::Img(Area75_ObjectB_addr)));
+site	src/game/area/area_75.cpp	589	slot_store	image	image	-	Sprite_Current = ObjectAt(B(::bof3::Img(Area75_ObjectB_addr)))	-	Sprite_Current = ObjectAt(B(::bof3::Img(Area75_ObjectB_addr)));
 site	src/game/area/area_75.cpp	678	slot_store	image	image	-	Sprite_Current = ObjectAt(B(::bof3::Img(at::kObjectA.v)))	-	Sprite_Current = ObjectAt(B(::bof3::Img(at::kObjectA.v)));
 site	src/game/area/area_75.cpp	697	slot_store	image	image	-	Sprite_Current = Mem(::bof3::Img(Party_Members_addr))	-	Sprite_Current = Mem(::bof3::Img(Party_Members_addr));
 site	src/game/area/area_75.cpp	711	slot_store	image	image	-	Sprite_Current = Mem(::bof3::Img(Party_Members_addr))	-	Sprite_Current = Mem(::bof3::Img(Party_Members_addr));
@@ -2009,8 +2009,8 @@ site	src/game/field/fishing_panel.cpp	66	narrow_call	image_local	image	-	p	Key	U
 site	src/game/field/fishing_panel.cpp	77	narrow_call	image_local	image	-	table	Key	who, step, entries, (unsigned)Key(table));
 site	src/game/field/fishing_panel.cpp	78	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(Handler, table[step])();
 site	src/game/field/fishing_panel.cpp	88	narrow_call	image_local	image	-	rv::Bytes(Sprite_Objects)	Key	who, n, at::kSpriteCount, (unsigned)(Key(rv::Bytes(Sprite_Objects)) + n * effect_1e::at::kSpriteStride));
-site	src/game/field/fishing_panel.cpp	96	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* RecordA() { return Wide(unsigned char*, Effect1a_PanelScript); }
-site	src/game/field/fishing_panel.cpp	98	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* RecordB() { return Wide(unsigned char*, Effect1a_PanelSet); }
+site	src/game/field/fishing_panel.cpp	96	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* RecordA() { return Wide(unsigned char*, FishingPanel_Script); }
+site	src/game/field/fishing_panel.cpp	98	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* RecordB() { return Wide(unsigned char*, FishingPanel_Set); }
 site	src/game/field/fishing_panel.cpp	216	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* AtEffect1f(U a) { return Wide(unsigned char*, a); }
 site	src/game/field/fishing_panel.cpp	251	narrow_call	image_local	image	-	table	Key	who, by, index, entries, Key(table));
 site	src/game/field/fishing_panel.cpp	252	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(Handler, table[index])();
