@@ -90,7 +90,7 @@ struct SpriteHead {
     std::uint8_t ot_slot;  // +0x29 the draw slot Gfx_CommitPrim takes (sprite-draw-order 14; area_backdrop.cpp kTrioSlot; member-sprites 2); 4 for an enemy (Battle_SetupEnemy)
     std::uint8_t flip;  // +0x2A the draw's flip: non-zero ORs 0x400 into the mode word (sprite-draw-order 14), set from bit 7 by BattleEnemy_SetAnimation (battle_flow.md "the flip byte"); written as a pose byte's 0 / 1 by sprite-pose 3's readers. Was SpriteObject::pose
     std::uint8_t key_class;  // +0x2B row of Sprite_KeyAdjust (sprite_screen.cpp 0x588F20)
-    std::uint16_t column;  // +0x2C frame-offset table column (sprite-pose 3; area_entry_callees.h kRecColumn); dispatched as "the form word" by rest_1b.cpp ByForm; on a task the copied owner's (battle_fx_tasks.md: indexed by the owner's +0x2C)
+    std::uint16_t column;  // +0x2C frame-offset table column (sprite-pose 3; area_entry_callees.h kRecColumn); dispatched as "the form word" by rest_1b.cpp ByMember; on a task the copied owner's (battle_fx_tasks.md: indexed by the owner's +0x2C)
     std::int16_t screen_x;  // +0x2E the truncated screen point (movement-script 1c; sprite-draw-order 14; battle_actions.cpp SetMemberBlock / SetEnemyBlock; area_011.cpp); Effect_Spawn's word arguments (symbols.toml). Per effect kind a word of its own (EffectWork's work_2e)
     std::int16_t screen_y;  // +0x30 as +0x2E; EffectWork's work_30 per kind
     union {

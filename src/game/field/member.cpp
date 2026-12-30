@@ -702,19 +702,19 @@ extern "C" void __cdecl Member_ResumeUnlessHeld800(void) {
     if ((Field_ScriptFlags2 & 0x800) == 0) Sc()[1] = 1;
 }
 
-// original 0x51BAA0 (0x125 bytes), state 6, the member's form action: it
+// original 0x51BAA0 (0x125 bytes), state 6, the member's idle action: it
 // stops (Field_State +0x137 = 0) when the leader (ObjTrio +0x89) is of kind 3
 // or 6 in its state 0xA step 1, when Field_Request is set, when the member is
 // more than a reach from the point the member it follows (+6) will be at -
 // that record's +0x34 / +0x38 plus its +0xC / +0x10 times its +9; the reach
 // 0x20000 when its +0x70 byte is set, else 0x18000 (each axis, |d| signed with
 // the original's wrap) -, or when Field_ScriptFlags2 has a bit of 0x1C00; else
-// the handler of Field_FormActions for the loaded party set (0x90412C & 0x7F,
+// the handler of Field_IdleActions for the loaded party set (0x90412C & 0x7F,
 // 19 entries, unchecked). Then, once Field_State +0x137 is 0: the pose +8, +9
 // = 0, the member +5 cleared (Member_ClearState), +1 = 1, +0xB = 0 and
-// Member_Follow (a tail jump). FE1's Field_FormActionState 0x52F4F0 is the
+// Member_Follow (a tail jump). FE1's Field_IdleActionState 0x52F4F0 is the
 // leader's. As the original has it: +6 indexes ObjTrio unchecked.
-extern "C" void __cdecl Member_FormActionState(void) {
+extern "C" void __cdecl Member_IdleActionState(void) {
     unsigned char stop = 0;
     const unsigned char kind = ObjTrio[0].char_id;
     if ((kind == 3 || kind == 6) && ObjTrio[0].state == 0xA && ObjTrio[0].step == 1) stop = 1;
@@ -729,7 +729,7 @@ extern "C" void __cdecl Member_FormActionState(void) {
         Abs32(static_cast<std::int32_t>(static_cast<URest1a>(rv::As<records::PartyMember>(s)->z) - az)) > reach)
         stop = 1;
     if ((Field_ScriptFlags2 & 0x1C00) == 0 && stop == 0)
-        CodeAt(::bof3::Img(Field_FormActions_addr), Field_FormActions_count, AreaW0b_PartySet & 0x7Fu, "Member_FormActionState (0x51BAA0)")();
+        CodeAt(::bof3::Img(Field_IdleActions_addr), Field_IdleActions_count, AreaW0b_PartySet & 0x7Fu, "Member_IdleActionState (0x51BAA0)")();
     else
         Fs()[0x137] = 0;
     if (Fs()[0x137] != 0) return;
@@ -861,7 +861,7 @@ void Member_Inject() {
     BOF3_INJECT(Field_DirectionTo);
     BOF3_INJECT(Member_ResumeUnlessHeld);
     BOF3_INJECT(Member_ResumeUnlessHeld800);
-    BOF3_INJECT(Member_FormActionState);
+    BOF3_INJECT(Member_IdleActionState);
     BOF3_INJECT(Member_EffectState);
     BOF3_INJECT(Member_JumpState);
     BOF3_INJECT(Member_JumpAir);

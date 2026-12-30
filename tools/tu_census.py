@@ -433,7 +433,7 @@ def coarse(name):
 
 
 def head(name):
-    """The first word of the prefix: PartyFormAction8 -> Party."""
+    """The first word of the prefix: PartyIdleAction8 -> Party."""
     m = re.match(r'[A-Z]?[a-z]+|[A-Z]+(?![a-z])', prefix(name))
     return m.group(0) if m else prefix(name)
 

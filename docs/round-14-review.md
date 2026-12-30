@@ -298,10 +298,10 @@ a generated `symbols.gen.h`, was clean.
   `kItemsReset`; R2E's `kAbilityUse`; R1C's 34 dispatcher table addresses
   (`rest_1c.cpp:434-489`). Presumably the round-end rebinding's.
 - **Wave one's names:** set 16's form-action dispatchers are
-  `PartyFormAction16_Form0` / `_Form1` in R1E and
-  `PartyAction16_FormAction2` / `_FormAction` in R1F; sets 16..18's tables
-  break the `PartyFormActionN_FormKStates` pattern; `PartyAction_TurnToSide`
-  and `PartyFormAction_TurnToSide` suggest the opposite roles.
+  `PartyIdleAction16_Member0` / `_Member1` in R1E and
+  `PartyAction16_IdleAction2` / `_IdleAction` in R1F; sets 16..18's tables
+  break the `PartyIdleActionN_MemberKStates` pattern; `PartyAction_TurnToSide`
+  and `PartyIdleAction_TurnToSide` suggest the opposite roles.
 - **Wave one's comments:** `field_hidden.cpp:204-205` holds one line twice,
   each half rebound (a keep-both merge); `rest_1a_callees.h:57` and
   `rest_1a.cpp:510` call `0x9039A3` "Field_ScriptFlags + 3" (it is +1, the

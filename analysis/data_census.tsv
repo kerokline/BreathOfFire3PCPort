@@ -15837,12 +15837,12 @@ site	src/game/field/field_hidden_fuzz.cpp	538	global	At	Encounter_Slots_addr + e
 site	src/game/field/field_hidden_fuzz.cpp	543	global	At	Encounter_Rows_addr + 8 + r * 9	0x8c5580	-	exact	Encounter_Rows	unsigned char	1
 site	src/game/field/field_hidden_fuzz.cpp	546	global	At	Encounter_Rows_addr + (Next() % 8) * 9	0x8c5580	-	exact	Encounter_Rows	unsigned char	1
 site	src/game/field/field_hidden_fuzz.cpp	550	global	At	Encounter_SlotChance_addr + i	0x669cb0	-	exact	Encounter_SlotChance	unsigned char	1
-site	src/game/field/field_hidden_fuzz.cpp	649	global	At	PartyAction5_Form0States_addr	0x65fbc0	-	exact	PartyAction5_Form0States	unsigned long	1
-site	src/game/field/field_hidden_fuzz.cpp	650	global	At	PartyAction5_Forms_addr	0x65fc18	-	exact	PartyAction5_Forms	unsigned long	1
-site	src/game/field/field_hidden_fuzz.cpp	654	global	At	PartyAction5_Form0States_addr + 4 * i	0x65fbc0	-	exact	PartyAction5_Form0States	unsigned long	1
-site	src/game/field/field_hidden_fuzz.cpp	655	global	At	PartyAction5_Forms_addr + 4 * i	0x65fc18	-	exact	PartyAction5_Forms	unsigned long	1
-site	src/game/field/field_hidden_fuzz.cpp	704	global	At	PartyAction5_Form0States_addr	0x65fbc0	-	exact	PartyAction5_Form0States	unsigned long	1
-site	src/game/field/field_hidden_fuzz.cpp	705	global	At	PartyAction5_Forms_addr	0x65fc18	-	exact	PartyAction5_Forms	unsigned long	1
+site	src/game/field/field_hidden_fuzz.cpp	649	global	At	PartyAction5_Member0States_addr	0x65fbc0	-	exact	PartyAction5_Member0States	unsigned long	1
+site	src/game/field/field_hidden_fuzz.cpp	650	global	At	PartyAction5_Members_addr	0x65fc18	-	exact	PartyAction5_Members	unsigned long	1
+site	src/game/field/field_hidden_fuzz.cpp	654	global	At	PartyAction5_Member0States_addr + 4 * i	0x65fbc0	-	exact	PartyAction5_Member0States	unsigned long	1
+site	src/game/field/field_hidden_fuzz.cpp	655	global	At	PartyAction5_Members_addr + 4 * i	0x65fc18	-	exact	PartyAction5_Members	unsigned long	1
+site	src/game/field/field_hidden_fuzz.cpp	704	global	At	PartyAction5_Member0States_addr	0x65fbc0	-	exact	PartyAction5_Member0States	unsigned long	1
+site	src/game/field/field_hidden_fuzz.cpp	705	global	At	PartyAction5_Members_addr	0x65fc18	-	exact	PartyAction5_Members	unsigned long	1
 site	src/game/field/field_menu.cpp	50	record	At	table + index * 4	-	param	-	-	-	0
 site	src/game/field/field_menu.cpp	137	raw	Byte	0x7E0675	0x7e0675	-	none	-	-	0
 site	src/game/field/field_menu.cpp	138	raw	Byte	0x7E0674	0x7e0674	-	none	-	-	0
@@ -27487,7 +27487,7 @@ const	kSub0BTileCount	0x12	value	1	src/game/effect_5b_callees.h:40(effect_5b::at
 const	kWeapon	0x12	value	1	src/game/char_stats_callees.h:24(char_stats::at)	-	-	-	-	at
 const	kActionCount	0x13	value	1	src/game/event_leader_callees.h:28(event_leader::at)	-	-	-	-	at
 const	kArmour	0x13	value	1	src/game/char_stats_callees.h:25(char_stats::at)	-	-	-	-	at
-const	kFormActionCount	0x13	value	2	src/game/field_e1_callees.h:47(field_e1::at);src/game/rest_1a_callees.h:50(rest_1a::at)	-	-	-	-	at
+const	kIdleActionCount	0x13	value	2	src/game/field_e1_callees.h:47(field_e1::at);src/game/rest_1a_callees.h:50(rest_1a::at)	-	-	-	-	at
 const	kInitFlagOn	0x13	value	1	src/game/area_011_callees.h:19(area_011::at)	-	-	-	-	at
 const	kWeaponElement	0x13	value	1	src/game/battle_damage_callees.h:112(battle_damage::at)	-	-	-	-	at
 const	kArea75CellBytes	0x14	value	1	src/game/area_w1f_callees.h:167(area_w1f::at)	-	-	-	-	at

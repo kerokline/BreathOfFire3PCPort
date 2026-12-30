@@ -35,10 +35,10 @@ This group has set 5's handler and one of its forms:
 
 | Level | Address | What it is |
 |---|---|---|
-| Set 5 (entry 5 of `0x6609D0`) | `0x51F1B0` | `PartyAction5_ByForm`: jumps through **`PartyAction5_Forms`** `0x65FC18` (3 entries: `0x51E910`, `0x51ED10`, `0x5226D0`) |
-| Form 0 | `0x51E910` | `PartyAction5_Form0`: jumps through **`PartyAction5_Form0States`** `0x65FBC0` (3 entries) |
-| State 0 | `0x51E930` | `PartyAction5_Form0Begin` |
-| State 1 | `0x51EAF0` | `PartyAction5_Form0Resolve` |
+| Set 5 (entry 5 of `0x6609D0`) | `0x51F1B0` | `PartyAction5_ByMember`: jumps through **`PartyAction5_Members`** `0x65FC18` (3 entries: `0x51E910`, `0x51ED10`, `0x5226D0`) |
+| Form 0 | `0x51E910` | `PartyAction5_Member0`: jumps through **`PartyAction5_Member0States`** `0x65FBC0` (3 entries) |
+| State 0 | `0x51E930` | `PartyAction5_Member0Begin` |
+| State 1 | `0x51EAF0` | `PartyAction5_Member0Resolve` |
 | State 2 | `0x51DA30` | `PartyAction_Finish`, shared |
 | Called by state 1 | `0x51EBD0` | `Field_CellPickup` |
 
@@ -47,9 +47,9 @@ Sets 0, 1 and 2 have the same shape. Their dispatchers are `0x51C760`,
 `0x65FAD4`. Their form-0 state tables are named here as well, because
 `PartyAction_Finish` is reached through them:
 
-- **`PartyAction0_Form0States`** `0x65F9C0`;
-- **`PartyAction1_Form0States`** `0x65FA18`;
-- **`PartyAction2_Form0States`** `0x65FA74`.
+- **`PartyAction0_Member0States`** `0x65F9C0`;
+- **`PartyAction1_Member0States`** `0x65FA18`;
+- **`PartyAction2_Member0States`** `0x65FA74`.
 
 A scan of `.data` finds `0x51DA30` in 18 dwords. In the four tables named
 here it is entry 2; the other 14 tables were not read.
@@ -78,11 +78,11 @@ and round seven's placement functions. Two tables are named for it:
 | `Member_ResumeUnlessHeld` | `0x51BA60` | 0x14 | `+1 = 1` unless bit 10 of `Field_ScriptFlags2` |
 | `Member_EffectState` | `0x51BBD0` | 0x115 | By `+2`: 0 waits for the leader's `+0x137` to leave 8, then back to state 1; 1 starts an effect object (kind 6, the member's `+0x2E` / `+0x30`, `MoveScript_EffectArg[Field_State +0x89]`); 2 waits for it to end. `Sprite_ScriptTick` every frame |
 | `PartyAction_Finish` | `0x51DA30` | 0x66 | By `+0xB`: tick once, or tick once then `Sprite_SetAnimation(+8)`, or tick until `Field_Request` clears; then `+0x2B = 0`, `Field_State +0x137 = 0` |
-| `PartyAction5_Form0` | `0x51E910` | 0x12 | `jmp [0x65FBC0 + +2 * 4]` |
-| `PartyAction5_Form0Begin` | `0x51E930` | 0x1B1 | An even facing turned one eighth back; with nothing there (`0x51C390`), one eighth on instead; with nothing there either, back again - so it ends on a diagonal with something ahead, the one turned back tried first (and kept when neither has); a steep slope ahead gives animation `(d-1)/2 + 0x46` and goes straight to state 2; else `+0x2B = 1`, the two side probes, sound `0x100 + form`, animation `(d-1)/2 + 0x42`, `+0xA = 5` |
-| `PartyAction5_Form0Resolve` | `0x51EAF0` | 0xDB | After 5 frames: the object two steps ahead gets `+0x80` bit 0; `Field_CellPickup` on that cell, else on the next cell in x, then in z (only across a fraction); state 2 |
+| `PartyAction5_Member0` | `0x51E910` | 0x12 | `jmp [0x65FBC0 + +2 * 4]` |
+| `PartyAction5_Member0Begin` | `0x51E930` | 0x1B1 | An even facing turned one eighth back; with nothing there (`0x51C390`), one eighth on instead; with nothing there either, back again - so it ends on a diagonal with something ahead, the one turned back tried first (and kept when neither has); a steep slope ahead gives animation `(d-1)/2 + 0x46` and goes straight to state 2; else `+0x2B = 1`, the two side probes, sound `0x100 + form`, animation `(d-1)/2 + 0x42`, `+0xA = 5` |
+| `PartyAction5_Member0Resolve` | `0x51EAF0` | 0xDB | After 5 frames: the object two steps ahead gets `+0x80` bit 0; `Field_CellPickup` on that cell, else on the next cell in x, then in z (only across a fraction); state 2 |
 | `Field_CellPickup` | `0x51EBD0` | 0x11F | Cell `0xF2`: an effect, 3 in 16 zenny (2, or 5; ×10 under `Field_InputFlags & 6` one time in four). Cell `0xF8`: item `0x56` of category 0 into the inventory with its message. Both clear the cell and answer 1 |
-| `PartyAction5_ByForm` | `0x51F1B0` | 0x13 | `jmp [0x65FC18 + u16 +0x2C * 4]` |
+| `PartyAction5_ByMember` | `0x51F1B0` | 0x13 | `jmp [0x65FC18 + u16 +0x2C * 4]` |
 | `Sprite_PoseFromSet` | `0x589110` | 0x45 | Copy the frames; the same animation restarts its script at `+0x58 - 2`, another starts it at 0 |
 | `Sprite_CopyFrames` | `0x589160` | 0x59 | `Sprite_SetFrameQueueUpload`, then `size & 0xFFFF` bytes from `+0x50` to `buffer + +5 * size`, and `+0x50` pointed there |
 | `Sprite_AnimFromSet` | `0x5891C0` | 0x2D | Copy the frames, `+0x4B` = the animation, `Sprite_ScriptStart(position)` |
@@ -107,7 +107,7 @@ on, and it was never a value there.
 
 ## 3. Found on the way
 
-- **`PartyAction5_Form0Resolve` passes the cells with uninitialised upper
+- **`PartyAction5_Member0Resolve` passes the cells with uninitialised upper
   halves.** It writes the point's two dwords into its locals and reads the
   cell back from `+0xA` and `+2`, so the upper 16 bits of each argument
   come from its own uninitialised stack. Every callee reads only the low
@@ -124,9 +124,9 @@ on, and it was never a value there.
   slot. `Field_CellPickup` likewise keeps the zenny amount in its `z` slot.
   No caller reads any of these slots again. Ours passes the same dword
   (`facing & 0xFFFFFF00 | wide`); `Encounter_OnScreen` reads the byte.
-- **An odd facing is not masked.** In `PartyAction5_Form0Begin`, an odd
+- **An odd facing is not masked.** In `PartyAction5_Member0Begin`, an odd
   `+8` is kept as it is and indexes `Field_DirectionSteps` unchecked. `+8`
-  of 8 or more reads past the 8 rows. `PartyAction5_Form0Resolve` indexes
+  of 8 or more reads past the 8 rows. `PartyAction5_Member0Resolve` indexes
   it the same way (known-defects.md D64).
 - **`Inventory_Add` is pushed a fourth dword, 0**, by `Field_CellPickup`'s
   `0xF8` path. It reads three.
@@ -143,7 +143,7 @@ The fuzz runs at start-up under `BOF3X_SHADOW=field_hidden`
 
 - Every call out is re-aimed at a recorder, using `CloneCall` with
   `expected`.
-- Both tables, `PartyAction5_Form0States` and `PartyAction5_Forms`, have
+- Both tables, `PartyAction5_Member0States` and `PartyAction5_Members`, have
   their three entries swapped for recorders, and are put back afterwards.
 
 **Each round** starts from random bytes over these regions (about 17 KB):
@@ -248,7 +248,7 @@ the rounds that refused each one, of 2,000.
 | F3 | Finish: the request test inverted | 994 |
 | F4 | Finish: +0x137 of Sprite_Current, not Field_State | 489 |
 | F5 | Finish: sub-state 1 goes to 3 | 247 |
-| B1 | ByForm: form 2 read as 0 | 632 |
+| B1 | ByMember: form 2 read as 0 | 632 |
 | G1 | Form0: state 2 read as 0 | 649 |
 | N1 | Begin: an odd direction turned | 2000 |
 | N2 | Begin: the first turn forward | 979 |

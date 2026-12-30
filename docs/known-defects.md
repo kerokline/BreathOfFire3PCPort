@@ -1532,7 +1532,7 @@ game's own values.
     `0x660954` and each state's own table, a whole byte each
     ([`event_leader.md`](event_leader.md) §1, §3); `Field_ActionBySet`
     `0x6609D0` by `0x90412C & 0x7F` ([`field_hidden.md`](field_hidden.md) §9).
-  - DE: `PartyAction5_Form0States` `0x65FBC0` and `PartyAction5_ByForm`
+  - DE: `PartyAction5_Member0States` `0x65FBC0` and `PartyAction5_ByMember`
     `0x51F1B0`'s `0x65FC18` ([`field_hidden.md`](field_hidden.md) §2).
   - DG: `ShopTrade_States` `0x664118` .. `ShopSell_SellSteps` `0x66417C` and
     `TitleTask_Modes` `0x667294` ([`shop_states2.md`](shop_states2.md) §2, §5).
@@ -1703,9 +1703,9 @@ seen out of range.
   `Cond_ByteFA`; `WorldMap33_DrawDrift` `0x4048E0` has rows of
   `WorldMap33_DriftUV` for `b` 2 and 3 only, so `b` 0, 1 and 4 read the
   bytes either side.
-- DE ([`field_hidden.md`](field_hidden.md) §2): `PartyAction5_Form0Begin`
+- DE ([`field_hidden.md`](field_hidden.md) §2): `PartyAction5_Member0Begin`
   `0x51E930` keeps an odd facing `+8` and indexes `Field_DirectionSteps`
-  with it; `+8` of 8 or more reads past the 8 rows. `PartyAction5_Form0Resolve`
+  with it; `+8` of 8 or more reads past the 8 rows. `PartyAction5_Member0Resolve`
   `0x51EAF0` the same.
 - DH ([`menu_lists.md`](menu_lists.md) §9): `FieldMenu_TopBarInput`
   `0x589B70` indexes the title ids by the cursor as a signed byte; a cursor
@@ -4443,7 +4443,7 @@ or five entries the caller's frame); FC1's five and the catalogue's five;
 FC2's eight (past `EffectKind34_V0States` the area bytes `0x65401C`); FC3's
 ten and `Field_ObjectHandlers` by op E7's operand
 (`FieldCore_VerticalSteps`' third word is `FieldCore_UpSteps`' first); FE1's
-`Field_FormActions` by `0x90412C & 0x7F` (19 entries, then
+`Field_IdleActions` by `0x90412C & 0x7F` (19 entries, then
 `Field_EncounterAreas`; the same index reaches `Field_ActionBySet`, D59)
 and the jump and content states' bytes (on into the next tables' code to
 `0x660A24`, then data); FE2's `Mode11_ObjectFrame` past state 3 and

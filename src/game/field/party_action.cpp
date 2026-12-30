@@ -73,7 +73,7 @@ unsigned char HalfTurn(unsigned char d) { return static_cast<unsigned char>((sta
 
 namespace {
 
-// PartyAction5_Form0Begin's side probe: the point one step in direction `d`
+// PartyAction5_Member0Begin's side probe: the point one step in direction `d`
 // (3 or 5) from the sprite. When the slope there (MapView_SlopeAt, the
 // scratch flag set and more than 0x40 as a short) is steep and the ground
 // there (MapView_GroundAt) is above the sprite's +0x3E, +0x2B = 0.
@@ -243,7 +243,7 @@ void SideProbeRest1a(URest1a row, unsigned d) {
     if (static_cast<short>(rv::As<records::PartyMember>(c)->height_whole) < static_cast<short>(ground)) c[0x2B] = 0;
 }
 
-void Form0Begin() {
+void Member0Begin() {
     if ((Sc()[8] & 1) == 0) {
         Sc()[8] = static_cast<unsigned char>((Sc()[8] - 1) & 7);
         if (SH_CALL(PartyAction_TargetAhead)() == 0) {
@@ -280,7 +280,7 @@ void Form0Begin() {
 // Sprite_ScriptTickOnce every time. The cells are the point's high words; the
 // original passes them as dwords whose upper halves are its own stack (the
 // pickup reads only the low word: docs/rest_1a.md section 3).
-void Form0Resolve(CellFn pickup, const char* who) {
+void Member0Resolve(CellFn pickup, const char* who) {
     --Sc()[0xA];
     if (Sc()[0xA] == 0) {
         const unsigned char* const s = Sc();
@@ -396,7 +396,7 @@ Handler CodeAtRest1b(U table, unsigned count, unsigned index, const char* who) {
     return CodeFn(Handler, static_cast<U>(Long(At(cell))));
 }
 
-void ByForm(U table, unsigned count, const char* who) { CodeAtRest1b(table, count, rv::As<records::PartyMember>(S())->column, who)(); }
+void ByMember(U table, unsigned count, const char* who) { CodeAtRest1b(table, count, rv::As<records::PartyMember>(S())->column, who)(); }
 
 void ByState(U table, unsigned count, const char* who) { CodeAtRest1b(table, count, S()[2], who)(); }
 
@@ -409,7 +409,7 @@ U StepXRest1b(unsigned d) { return static_cast<U>(Long(At(::bof3::Img(Field_Dire
 
 U StepZRest1b(unsigned d) { return static_cast<U>(Long(At(::bof3::Img(Field_DirectionSteps_addr) + d * 8 + 4))); }
 
-// The sound of the leader's form: u16 +0x2C + 0x100.
+// The sound of the leader's member: u16 +0x2C + 0x100.
 void FormSound(const unsigned char* s) { SH_CALL(Sound_PlayEffect)(static_cast<unsigned short>(Word(s + 0x2C) + 0x100)); }
 
 // An Effect_Objects record by an index the original uses unchecked: ours aborts
@@ -450,7 +450,7 @@ template <typename P> void TurnUntil(P probe) {
     S()[8] = static_cast<unsigned char>((S()[8] - 2) & 7);
 }
 
-// PartyAction5_Form0Begin's side probe (inline in the copies): the point one
+// PartyAction5_Member0Begin's side probe (inline in the copies): the point one
 // step in direction d (3 or 5; rows read by address, the direction pushed as
 // an immediate); a steep slope there (the scratch flag set, the low word above
 // 0x40 signed) and the ground above the sprite's height word: +0x2B = 0.
@@ -465,7 +465,7 @@ void ProbeSideRest1b(unsigned d) {
     if (static_cast<short>(rv::As<records::PartyMember>(s)->height_whole) < static_cast<short>(ground)) S()[0x2B] = 0;
 }
 
-// 0x51D790 / 0x51DF10 (PartyAction5_Form0Begin's code).
+// 0x51D790 / 0x51DF10 (PartyAction5_Member0Begin's code).
 void Begin() {
     TurnUntil([] { return SH_CALL(PartyAction_TargetAhead)(); });
     const unsigned char* const s = S();
@@ -511,7 +511,7 @@ template <typename C> void Cells(const Ahead& p, C cell) {
     if ((p.z & 0xFFFF) != 0) cell(cx, cz + 1);
 }
 
-// 0x51D950 / 0x51E0D0 (PartyAction5_Form0Resolve's code).
+// 0x51D950 / 0x51E0D0 (PartyAction5_Member0Resolve's code).
 template <typename C> void Resolve(C cell, const char* who) {
     --S()[0xA];
     if (S()[0xA] == 0) {
@@ -565,7 +565,7 @@ unsigned char CellPickupRest1b(unsigned x, unsigned z) {
 }
 
 // 0x51DC00 / 0x51E310.
-void Form1Begin(const char* who) {
+void Member1Begin(const char* who) {
     const unsigned char k = SH_CALL(PartyAction_Kind30Ahead)();
     if (k != 0xFF) {
         if (SH_CALL(PartyAction_MemberOnEffect)(k) != 0 || SH_CALL(PartyAction_MemberBeyondEffect)(k) != 0) {
@@ -593,7 +593,7 @@ void Form1Begin(const char* who) {
     Field_State[0x137] = 0;
 }
 
-// 0x51E570 / 0x51EDF0. `sounds_first`: set 4's makes the form's sound before
+// 0x51E570 / 0x51EDF0. `sounds_first`: set 4's makes the member's sound before
 // Field_EffectAhead and its 0x10B before it marks the effect object; set 5's
 // neither first.
 template <typename C> void Hit(C cell, bool sounds_first, const char* who) {
@@ -690,16 +690,16 @@ struct TableCount { const std::uint32_t* table; unsigned count; };
 unsigned CountOf(U table, const char* who) {
 #define R1C_T(t) {t, t##_count}
     static const TableCount kCounts[] = {
-        R1C_T(PartyFormAction6_Form1States), R1C_T(PartyAction6_Form1States), R1C_T(PartyFormAction6_Form2States),
-        R1C_T(PartyAction6_Form2States), R1C_T(PartyAction6_Form2State0Steps), R1C_T(PartyAction6_Form2State1Steps),
-        R1C_T(PartyFormAction6_Forms), R1C_T(PartyAction6_Forms), R1C_T(PartyFormAction7_Form0States),
-        R1C_T(PartyAction7_Form0States), R1C_T(PartyFormAction7_Form1States), R1C_T(PartyFormAction7_Form2States),
-        R1C_T(PartyAction7_Form2States), R1C_T(PartyFormAction7_Forms), R1C_T(PartyAction7_Forms),
-        R1C_T(PartyFormAction8_Form0States), R1C_T(PartyAction8_Form0States), R1C_T(PartyFormAction8_Form1States),
-        R1C_T(PartyAction8_Form1States), R1C_T(PartyFormAction8_Form2States), R1C_T(PartyAction8_Form2States),
-        R1C_T(PartyFormAction8_Forms), R1C_T(PartyAction8_Forms), R1C_T(PartyFormAction9_Form0States),
-        R1C_T(PartyAction9_Form0States), R1C_T(PartyFormAction9_Form1States), R1C_T(PartyAction9_Form1States),
-        R1C_T(PartyAction9_Form1State0Steps),
+        R1C_T(PartyIdleAction6_Member1States), R1C_T(PartyAction6_Member1States), R1C_T(PartyIdleAction6_Member2States),
+        R1C_T(PartyAction6_Member2States), R1C_T(PartyAction6_Member2State0Steps), R1C_T(PartyAction6_Member2State1Steps),
+        R1C_T(PartyIdleAction6_Members), R1C_T(PartyAction6_Members), R1C_T(PartyIdleAction7_Member0States),
+        R1C_T(PartyAction7_Member0States), R1C_T(PartyIdleAction7_Member1States), R1C_T(PartyIdleAction7_Member2States),
+        R1C_T(PartyAction7_Member2States), R1C_T(PartyIdleAction7_Members), R1C_T(PartyAction7_Members),
+        R1C_T(PartyIdleAction8_Member0States), R1C_T(PartyAction8_Member0States), R1C_T(PartyIdleAction8_Member1States),
+        R1C_T(PartyAction8_Member1States), R1C_T(PartyIdleAction8_Member2States), R1C_T(PartyAction8_Member2States),
+        R1C_T(PartyIdleAction8_Members), R1C_T(PartyAction8_Members), R1C_T(PartyIdleAction9_Member0States),
+        R1C_T(PartyAction9_Member0States), R1C_T(PartyIdleAction9_Member1States), R1C_T(PartyAction9_Member1States),
+        R1C_T(PartyAction9_Member1State0Steps),
     };
 #undef R1C_T
     for (const TableCount& t : kCounts)
@@ -721,7 +721,7 @@ Handler EntryRest1c(U table, unsigned index, const char* who) {
     return CodeFn(Handler, static_cast<U>(Long(At(at))));
 }
 
-void ByFormRest1c(U table, const char* who) { EntryRest1c(table, rv::Current<records::PartyMember>()->column, who)(); }
+void ByMemberRest1c(U table, const char* who) { EntryRest1c(table, rv::Current<records::PartyMember>()->column, who)(); }
 
 void ByStateRest1c(U table, const char* who) { EntryRest1c(table, Sprite_Current[2], who)(); }
 
@@ -747,7 +747,7 @@ unsigned char Sloped() { return kSloped; }
 
 // Bit 0 of +0x80 of the object Sprite_ObjectAt found: Sprite_Objects 0..0x1D,
 // Sprite_ObjectsExtra 0x1E..0x21 (Sprite_ObjectAt answers those or 0xFF). The
-// originals index unchecked (0x51F700 / Form0Resolve the byte signed, 0x51FAF0
+// originals index unchecked (0x51F700 / Member0Resolve the byte signed, 0x51FAF0
 // unsigned); ours aborts on any other byte.
 void MarkObjectRest1c(unsigned char found, const char* who) {
     if (found > 0x21)
@@ -767,12 +767,12 @@ unsigned char* EffectToWrite(int index, const char* who) {
     return rv::Bytes(&Effect_Objects[index]);
 }
 
-// The side probe the Form0Begin shape makes inline in directions 3 and 5 (the
+// The side probe the Member0Begin shape makes inline in directions 3 and 5 (the
 // rows read by address, the direction pushed as an immediate): the point one
 // step that way from Sprite_Current (re-read); the slope there steep (the
 // sloped flag set, its low word above 0x40 signed) and the ground there above
 // the sprite's height word (both s16): +0x2B = 0. PartyAction_SideProbes'
-// probe, and PartyAction5_Form0Begin's ProbeSideRest1c.
+// probe, and PartyAction5_Member0Begin's ProbeSideRest1c.
 void ProbeSideRest1c(U row, unsigned d) {
     const unsigned char* s = Sprite_Current;
     const U x = static_cast<U>(rv::As<records::PartyMember>(s)->x) + static_cast<U>(Long(At(row)));
@@ -824,10 +824,10 @@ void BeginEnd() {
     ++Sprite_Current[2];
 }
 
-// PartyAction5_Form0Begin's code (0x51F210 is a copy of 0x51E930 instruction
+// PartyAction5_Member0Begin's code (0x51F210 is a copy of 0x51E930 instruction
 // for instruction): the first turn by PartyAction_TargetAhead, then the slope
 // one step ahead in +8 (MapView_SlopeAt with the direction byte) decides.
-void Form0BeginRest1c() {
+void Member0BeginRest1c() {
     FirstTurn(&TargetAhead);
     const unsigned char* const s = Sprite_Current;
     const unsigned d = s[8];
@@ -844,7 +844,7 @@ void Form0BeginRest1c() {
 // 0x40 (s16) with the sloped flag set; MapView_SlopeAt is called after the
 // ground, with the direction re-read, for its flag alone (its answer is
 // dropped). Sprite_Current is re-read after the ground call.
-void Form2Begin() {
+void Member2Begin() {
     FirstTurn(&TargetAhead);
     const unsigned char* s = Sprite_Current;
     const unsigned d = s[8];
@@ -859,14 +859,14 @@ void Form2Begin() {
     BeginEnd();
 }
 
-// PartyAction5_Form0Resolve's code (0x51F3D0, 0x51FF20, 0x5205E0 differ from
+// PartyAction5_Member0Resolve's code (0x51F3D0, 0x51FF20, 0x5205E0 differ from
 // 0x51EAF0 only in the pickup they call): +0xA counted down; at 0 the point two
 // steps ahead; the object there marked; the pickup on the point's cell, then
 // on the cell one on in x (x with a fraction), then in z (z with one), each
 // only while none found; +2 one on. Sprite_ScriptTickOnce every time. The
 // originals pass the cells as dwords over their own uninitialised stack; each
 // pickup reads 16 bits of them (docs/field_hidden.md section 3).
-void Form0ResolveRest1c(CellFn pickup, const char* who) {
+void Member0ResolveRest1c(CellFn pickup, const char* who) {
     --Sprite_Current[0xA];
     if (Sprite_Current[0xA] == 0) {
         const unsigned char* const s = Sprite_Current;
@@ -948,7 +948,7 @@ void BlockedBegin() {
 // 0x10B), its +8 = the direction, its +0xA = 1, the sprite's +6 = its index
 // and +3 one on; with none, the point two steps ahead: the object there marked
 // (with Sound_PlayEffect(0x10B)), then the cell hit on the point's cell and
-// the cells one on in x / z across a fraction, as Form0Resolve's pickup. Then
+// the cells one on in x / z across a fraction, as Member0Resolve's pickup. Then
 // +3 one on (so an effect object found moves it by two). Sprite_ScriptTickOnce
 // every time.
 void BlockedResolve(CellFn hit, const char* who) {
@@ -1178,7 +1178,7 @@ void SideProbeRest1d(unsigned d) {
 // above 0x40 - the pose (+8 - 1) / 2 + 0x46 and +2 one on. Otherwise +0x2B = 1,
 // the side probes in directions 3 and 5, Sound_PlayEffect(+0x2C + 0x100), the
 // pose + 0x42 and +0xA = 5. Then +0xB = 0 and +2 one on. The slope's answer
-// itself is not read; the rise is the ground's, unlike PartyAction5_Form0Begin.
+// itself is not read; the rise is the ground's, unlike PartyAction5_Member0Begin.
 void FormBegin() {
     {
         unsigned char* const s = Sprite_Current;
@@ -1213,7 +1213,7 @@ void FormBegin() {
     ++Sprite_Current[2];
 }
 
-// 0x521120 / 0x5217E0 / 0x521EA0: PartyAction5_Form0Resolve's code (instruction
+// 0x521120 / 0x5217E0 / 0x521EA0: PartyAction5_Member0Resolve's code (instruction
 // for instruction but the pickup it calls). +0xA one down; at 0: the point two
 // steps ahead; the object Sprite_ObjectAt(point, 0) finds gets +0x80 bit 0 (the
 // byte compared signed); the cells tried with the set's pickup; +2 one on.
@@ -1342,7 +1342,7 @@ void ByState2(const char* who, U table, unsigned entries) { Dispatch(who, "the s
 
 void ByState3(const char* who, U table, unsigned entries) { Dispatch(who, "the state byte +3", table, S()[3], entries); }
 
-void ByFormRest1e(const char* who, U table) { Dispatch(who, "the form word +0x2C", table, rv::As<records::PartyMember>(S())->column, 3); }
+void ByMemberRest1e(const char* who, U table) { Dispatch(who, "the member column +0x2C", table, rv::As<records::PartyMember>(S())->column, 3); }
 
 // Field_DirectionSteps' row for a direction, read in place with the direction
 // unmasked, as the originals index it.
@@ -1440,7 +1440,7 @@ void CellsAhead(CellHelper helper, U x, U z) {
 }
 
 // 0x522760 / 0x5230D0 / 0x523550.
-void Form2BeginRest1e() {
+void Member2BeginRest1e() {
     TurnWhileClear(&PartyAction_TargetAhead);
     const unsigned char* s = S();
     const unsigned d = s[8];
@@ -1470,9 +1470,9 @@ void Form2BeginRest1e() {
     ++S()[2];
 }
 
-// 0x522940 / 0x5232B0 / 0x523730: PartyAction5_Form0Resolve's code calling the
+// 0x522940 / 0x5232B0 / 0x523730: PartyAction5_Member0Resolve's code calling the
 // set's own cell pickup.
-void Form2Resolve(const char* who, CellHelper pickup) {
+void Member2Resolve(const char* who, CellHelper pickup) {
     --S()[0xA];
     if (S()[0xA] == 0) {
         U x, z;
@@ -1637,7 +1637,7 @@ void ByStepRest1f(const char* who, const std::uint32_t* table, unsigned count) {
     DispatchRest1f(who, "Sprite_Current +3", table, count, Sc()[3]);
 }
 
-void ByFormRest1f(const char* who, const std::uint32_t* table, unsigned count) {
+void ByMemberRest1f(const char* who, const std::uint32_t* table, unsigned count) {
     DispatchRest1f(who, "Sprite_Current's word +0x2C", table, count, rv::As<records::PartyMember>(Sc())->column);
 }
 
@@ -1692,7 +1692,7 @@ void SideProbeRest1f(unsigned d) {
     if (static_cast<short>(rv::As<records::PartyMember>(Sc())->height_whole) < static_cast<short>(ground)) Sc()[0x2B] = 0;
 }
 
-// 0x523FF0 / 0x524490 / 0x524E90 (byte-identical): a form's state 0.
+// 0x523FF0 / 0x524490 / 0x524E90 (byte-identical): a member's state 0.
 void BeginShape() {
     unsigned char* s = Sc();
     const unsigned char d0 = s[8];
@@ -1726,7 +1726,7 @@ void BeginShape() {
 }
 
 // 0x5241D0 / 0x524670 / 0x525070 (byte-identical but for the pickup they
-// call): a form's state 1, PartyAction5_Form0Resolve's code with its own
+// call): a member's state 1, PartyAction5_Member0Resolve's code with its own
 // pickup.
 void ResolveShape(Pickup pickup, const char* who) {
     --Sc()[0xA];
@@ -1795,17 +1795,17 @@ void ProbeStartShape() {
 
 }  // namespace
 
-// original 0x51BE90: 0x65F9B4 by +2 (PartyFormAction_Form0Begin, PartyFormAction_Form0Turn, PartyAction_ScriptEnd).
-extern "C" void __cdecl PartyFormAction0_Form0(void) { CodeAt(::bof3::Img(PartyFormAction0_Form0States_addr), PartyFormAction0_Form0States_count, Sc()[2], "PartyFormAction0_Form0 (0x51BE90)")(); }
+// original 0x51BE90: 0x65F9B4 by +2 (PartyIdleAction_Member0Begin, PartyIdleAction_Member0Turn, PartyAction_ScriptEnd).
+extern "C" void __cdecl PartyIdleAction0_Member0(void) { CodeAt(::bof3::Img(PartyIdleAction0_Member0States_addr), PartyIdleAction0_Member0States_count, Sc()[2], "PartyIdleAction0_Member0 (0x51BE90)")(); }
 
-// original 0x51BEB0 (0xFC bytes): the form-0 tables' state 0 (seven cells,
+// original 0x51BEB0 (0xFC bytes): the member-0 tables' state 0 (seven cells,
 // sets 0, 1, 2, 3 and 5). The pose +4: 0x41 unless bit 0x16 of Cond_Flags'
 // row 1 (Flags_Test(0x903F98, 0x16)); with it, 0x50 when Party_Count(0) is 1
 // and Field_InputFlags has no 0x40, else 0x40. Then by that pose: 0x40 -
 // facing 3; 0x41 - facing 5; 0x50 - facing 3 when +8 is farther from 5 than
 // from 3 (|d - 5| > |d - 3|), else facing 5 and the pose 0x52. A facing f:
 // +0xB = Sprite_TurnSense(f), +3 = f. Then +9 = 2 and +2 one on.
-extern "C" void __cdecl PartyFormAction_Form0Begin(void) {
+extern "C" void __cdecl PartyIdleAction_Member0Begin(void) {
     if (SH_CALL(Flags_Test)(At(::bof3::Img(Cond_Flags_addr) + 0x8), 0x16) != 0) {
         if (static_cast<unsigned char>(SH_CALL(Party_Count)(0)) == 1 && (Field_InputFlags & 0x40) == 0) Sc()[4] = 0x50;
         else Sc()[4] = 0x40;
@@ -1839,18 +1839,18 @@ extern "C" void __cdecl PartyFormAction_Form0Begin(void) {
     ++Sc()[2];
 }
 
-// original 0x51BFB0: PartyAction0_Form0States 0x65F9C0 by +2.
-extern "C" void __cdecl PartyAction0_Form0(void) { CodeAt(::bof3::Img(PartyAction0_Form0States_addr), PartyAction0_Form0States_count, Sc()[2], "PartyAction0_Form0 (0x51BFB0)")(); }
+// original 0x51BFB0: PartyAction0_Member0States 0x65F9C0 by +2.
+extern "C" void __cdecl PartyAction0_Member0(void) { CodeAt(::bof3::Img(PartyAction0_Member0States_addr), PartyAction0_Member0States_count, Sc()[2], "PartyAction0_Member0 (0x51BFB0)")(); }
 
 // originals 0x51BFD0 / 0x51C7C0 / 0x51CD10 (0x1B1 bytes each): sets 0, 1 and
-// 2's form-0 state 0 (Form0Begin above).
-extern "C" void __cdecl PartyAction0_Form0Begin(void) { Form0Begin(); }
+// 2's member-0 state 0 (Member0Begin above).
+extern "C" void __cdecl PartyAction0_Member0Begin(void) { Member0Begin(); }
 
 // originals 0x51C190 / 0x51C980 / 0x51CED0 (0xDB bytes each): sets 0, 1 and
-// 2's form-0 state 1 (Form0Resolve above), each with its own set's pickup.
-extern "C" void __cdecl PartyAction0_Form0Resolve(void) {
-    Form0Resolve([](unsigned x, unsigned z) __cdecl -> unsigned char { return SH_CALL(PartyAction0_CellPickup)(x, z); },
-                 "PartyAction0_Form0Resolve (0x51C190)");
+// 2's member-0 state 1 (Member0Resolve above), each with its own set's pickup.
+extern "C" void __cdecl PartyAction0_Member0Resolve(void) {
+    Member0Resolve([](unsigned x, unsigned z) __cdecl -> unsigned char { return SH_CALL(PartyAction0_CellPickup)(x, z); },
+                 "PartyAction0_Member0Resolve (0x51C190)");
 }
 
 // originals 0x51C270 / 0x51CA60 / 0x51CFB0 (0x11F bytes each): sets 0, 1 and
@@ -1874,24 +1874,24 @@ extern "C" unsigned char __cdecl PartyAction_TargetAhead(void) {
     return found;
 }
 
-// original 0x51C430: 0x65F9CC by +2 (PartyFormAction_Form1Begin, PartyFormAction_Form1Turn, PartyAction_ScriptEnd).
-extern "C" void __cdecl PartyFormAction0_Form1(void) { CodeAt(::bof3::Img(PartyFormAction0_Form1States_addr), PartyFormAction0_Form1States_count, Sc()[2], "PartyFormAction0_Form1 (0x51C430)")(); }
+// original 0x51C430: 0x65F9CC by +2 (PartyIdleAction_Member1Begin, PartyIdleAction_Member1Turn, PartyAction_ScriptEnd).
+extern "C" void __cdecl PartyIdleAction0_Member1(void) { CodeAt(::bof3::Img(PartyIdleAction0_Member1States_addr), PartyIdleAction0_Member1States_count, Sc()[2], "PartyIdleAction0_Member1 (0x51C430)")(); }
 
 // original 0x51C450: 0x65F9D8 by +2 (0x5252B0, 0x521A20).
-extern "C" void __cdecl PartyAction0_Form1(void) { CodeAt(::bof3::Img(PartyAction0_Form1States_addr), PartyAction0_Form1States_count, Sc()[2], "PartyAction0_Form1 (0x51C450)")(); }
+extern "C" void __cdecl PartyAction0_Member1(void) { CodeAt(::bof3::Img(PartyAction0_Member1States_addr), PartyAction0_Member1States_count, Sc()[2], "PartyAction0_Member1 (0x51C450)")(); }
 
-// original 0x51C470: 0x65F9E0 by +2 (0x520840, PartyFormAction_Form2Turn, PartyAction_ScriptEnd).
-extern "C" void __cdecl PartyFormAction0_Form2(void) { CodeAt(::bof3::Img(PartyFormAction0_Form2States_addr), PartyFormAction0_Form2States_count, Sc()[2], "PartyFormAction0_Form2 (0x51C470)")(); }
+// original 0x51C470: 0x65F9E0 by +2 (0x520840, PartyIdleAction_Member2Turn, PartyAction_ScriptEnd).
+extern "C" void __cdecl PartyIdleAction0_Member2(void) { CodeAt(::bof3::Img(PartyIdleAction0_Member2States_addr), PartyIdleAction0_Member2States_count, Sc()[2], "PartyIdleAction0_Member2 (0x51C470)")(); }
 
-// original 0x51C490 (0x7E bytes): state 1 of set 0's form-2 form action and of
+// original 0x51C490 (0x7E bytes): state 1 of set 0's member-2 idle action and of
 // 13 more cells (sets 2 and 5) - TurnToward with facing 3 posing 0x41 and
 // facing 5 posing 0x40.
-extern "C" void __cdecl PartyFormAction_Form2Turn(void) { TurnToward(3, 0x41, 5, 0x40); }
+extern "C" void __cdecl PartyIdleAction_Member2Turn(void) { TurnToward(3, 0x41, 5, 0x40); }
 
-// original 0x51C510: 0x65F9EC by +2 (PartyAction0_Form2Begin, 0x521C40).
-extern "C" void __cdecl PartyAction0_Form2(void) { CodeAt(::bof3::Img(PartyAction0_Form2States_addr), PartyAction0_Form2States_count, Sc()[2], "PartyAction0_Form2 (0x51C510)")(); }
+// original 0x51C510: 0x65F9EC by +2 (PartyAction0_Member2Begin, 0x521C40).
+extern "C" void __cdecl PartyAction0_Member2(void) { CodeAt(::bof3::Img(PartyAction0_Member2States_addr), PartyAction0_Member2States_count, Sc()[2], "PartyAction0_Member2 (0x51C510)")(); }
 
-// original 0x51C530 (0x166 bytes): set 0's form-2 state 0. With an effect
+// original 0x51C530 (0x166 bytes): set 0's member-2 state 0. With an effect
 // object of kind 0x30 lined up ahead (PartyAction_Kind30Ahead, not 0xFF):
 // when a member stands on it (PartyAction_MemberOnEffect) or beyond it
 // (PartyAction_MemberBeyondEffect), Field_State +0x137 = 0 and nothing more;
@@ -1901,14 +1901,14 @@ extern "C" void __cdecl PartyAction0_Form2(void) { CodeAt(::bof3::Img(PartyActio
 // none: the point two steps ahead (computed first); unless Field_State +0x138
 // bit 0, the object Sprite_ObjectAt(point, margin 1) finds is marked (the
 // index compared unsigned); Field_State +0x137 = 0.
-extern "C" void __cdecl PartyAction0_Form2Begin(void) {
+extern "C" void __cdecl PartyAction0_Member2Begin(void) {
     const unsigned char k = SH_CALL(PartyAction_Kind30Ahead)();
     if (k != 0xFF) {
         if (SH_CALL(PartyAction_MemberOnEffect)(k) != 0 || SH_CALL(PartyAction_MemberBeyondEffect)(k) != 0) {
             Fs()[0x137] = 0;
             return;
         }
-        EffectByAnswer(k, "PartyAction0_Form2Begin (0x51C530)")[0xB] = 1;
+        EffectByAnswer(k, "PartyAction0_Member2Begin (0x51C530)")[0xB] = 1;
         SH_CALL(Sound_PlayEffect)(static_cast<unsigned short>(Word(Sc() + 0x2C) + 0x100));
         SH_CALL(Sprite_EnsureAnimation)(static_cast<unsigned char>(Sc()[8] + 8));
         Fs()[0x128] = 2;
@@ -1926,7 +1926,7 @@ extern "C" void __cdecl PartyAction0_Form2Begin(void) {
     const URest1a z = static_cast<URest1a>(rv::As<records::PartyMember>(s)->z) + 2u * StepZRest1a(d);
     if ((Fs()[0x138] & 1) == 0) {
         const unsigned char found = SH_CALL(Sprite_ObjectAt)(static_cast<std::int32_t>(x), static_cast<std::int32_t>(z), 1);
-        if (found != 0xFF) MarkObject(found, "PartyAction0_Form2Begin (0x51C530)");
+        if (found != 0xFF) MarkObject(found, "PartyAction0_Member2Begin (0x51C530)");
     }
     Fs()[0x137] = 0;
 }
@@ -1948,53 +1948,53 @@ extern "C" unsigned char __cdecl PartyAction_MemberBeyondEffect(unsigned index) 
     return 0;
 }
 
-// original 0x51C740: Field_FormActions[0] - PartyFormAction0_Forms 0x65F9F4 by u16 +0x2C.
-extern "C" void __cdecl PartyFormAction0_ByForm(void) { CodeAt(::bof3::Img(PartyFormAction0_Forms_addr), PartyFormAction0_Forms_count, rv::As<records::PartyMember>(Sc())->column, "PartyFormAction0_ByForm (0x51C740)")(); }
+// original 0x51C740: Field_IdleActions[0] - PartyIdleAction0_Members 0x65F9F4 by u16 +0x2C.
+extern "C" void __cdecl PartyIdleAction0_ByMember(void) { CodeAt(::bof3::Img(PartyIdleAction0_Members_addr), PartyIdleAction0_Members_count, rv::As<records::PartyMember>(Sc())->column, "PartyIdleAction0_ByMember (0x51C740)")(); }
 
-// original 0x51C760: Field_ActionBySet[0] - PartyAction0_Forms 0x65FA00 by u16 +0x2C.
-extern "C" void __cdecl PartyAction0_ByForm(void) { CodeAt(::bof3::Img(PartyAction0_Forms_addr), PartyAction0_Forms_count, rv::As<records::PartyMember>(Sc())->column, "PartyAction0_ByForm (0x51C760)")(); }
+// original 0x51C760: Field_ActionBySet[0] - PartyAction0_Members 0x65FA00 by u16 +0x2C.
+extern "C" void __cdecl PartyAction0_ByMember(void) { CodeAt(::bof3::Img(PartyAction0_Members_addr), PartyAction0_Members_count, rv::As<records::PartyMember>(Sc())->column, "PartyAction0_ByMember (0x51C760)")(); }
 
-// original 0x51C780: 0x65FA0C by +2 (PartyFormAction_Form0Begin, PartyFormAction_Form0Turn, PartyAction_ScriptEnd).
-extern "C" void __cdecl PartyFormAction1_Form0(void) { CodeAt(::bof3::Img(PartyFormAction1_Form0States_addr), PartyFormAction1_Form0States_count, Sc()[2], "PartyFormAction1_Form0 (0x51C780)")(); }
+// original 0x51C780: 0x65FA0C by +2 (PartyIdleAction_Member0Begin, PartyIdleAction_Member0Turn, PartyAction_ScriptEnd).
+extern "C" void __cdecl PartyIdleAction1_Member0(void) { CodeAt(::bof3::Img(PartyIdleAction1_Member0States_addr), PartyIdleAction1_Member0States_count, Sc()[2], "PartyIdleAction1_Member0 (0x51C780)")(); }
 
-// original 0x51C7A0: PartyAction1_Form0States 0x65FA18 by +2.
-extern "C" void __cdecl PartyAction1_Form0(void) { CodeAt(::bof3::Img(PartyAction1_Form0States_addr), PartyAction1_Form0States_count, Sc()[2], "PartyAction1_Form0 (0x51C7A0)")(); }
+// original 0x51C7A0: PartyAction1_Member0States 0x65FA18 by +2.
+extern "C" void __cdecl PartyAction1_Member0(void) { CodeAt(::bof3::Img(PartyAction1_Member0States_addr), PartyAction1_Member0States_count, Sc()[2], "PartyAction1_Member0 (0x51C7A0)")(); }
 
-extern "C" void __cdecl PartyAction1_Form0Begin(void) { Form0Begin(); }
+extern "C" void __cdecl PartyAction1_Member0Begin(void) { Member0Begin(); }
 
-extern "C" void __cdecl PartyAction1_Form0Resolve(void) {
-    Form0Resolve([](unsigned x, unsigned z) __cdecl -> unsigned char { return SH_CALL(PartyAction1_CellPickup)(x, z); },
-                 "PartyAction1_Form0Resolve (0x51C980)");
+extern "C" void __cdecl PartyAction1_Member0Resolve(void) {
+    Member0Resolve([](unsigned x, unsigned z) __cdecl -> unsigned char { return SH_CALL(PartyAction1_CellPickup)(x, z); },
+                 "PartyAction1_Member0Resolve (0x51C980)");
 }
 
 extern "C" unsigned char __cdecl PartyAction1_CellPickup(unsigned x, unsigned z) { return CellPickup(x, z); }
 
-// original 0x51CB80: 0x65FA24 by +2 (PartyFormAction_Form1Begin, PartyFormAction_Form1Turn, PartyAction_ScriptEnd).
-extern "C" void __cdecl PartyFormAction1_Form1(void) { CodeAt(::bof3::Img(PartyFormAction1_Form1States_addr), PartyFormAction1_Form1States_count, Sc()[2], "PartyFormAction1_Form1 (0x51CB80)")(); }
+// original 0x51CB80: 0x65FA24 by +2 (PartyIdleAction_Member1Begin, PartyIdleAction_Member1Turn, PartyAction_ScriptEnd).
+extern "C" void __cdecl PartyIdleAction1_Member1(void) { CodeAt(::bof3::Img(PartyIdleAction1_Member1States_addr), PartyIdleAction1_Member1States_count, Sc()[2], "PartyIdleAction1_Member1 (0x51CB80)")(); }
 
 // original 0x51CBA0: 0x65FA30 by +2 (0x5252B0, 0x521A20).
-extern "C" void __cdecl PartyAction1_Form1(void) { CodeAt(::bof3::Img(PartyAction1_Form1States_addr), PartyAction1_Form1States_count, Sc()[2], "PartyAction1_Form1 (0x51CBA0)")(); }
+extern "C" void __cdecl PartyAction1_Member1(void) { CodeAt(::bof3::Img(PartyAction1_Member1States_addr), PartyAction1_Member1States_count, Sc()[2], "PartyAction1_Member1 (0x51CBA0)")(); }
 
 // original 0x51CBC0: 0x65FA38 by +2 (0x520840, 0x51FC80, PartyAction_ScriptEnd).
-extern "C" void __cdecl PartyFormAction1_Form2(void) { CodeAt(::bof3::Img(PartyFormAction1_Form2States_addr), PartyFormAction1_Form2States_count, Sc()[2], "PartyFormAction1_Form2 (0x51CBC0)")(); }
+extern "C" void __cdecl PartyIdleAction1_Member2(void) { CodeAt(::bof3::Img(PartyIdleAction1_Member2States_addr), PartyIdleAction1_Member2States_count, Sc()[2], "PartyIdleAction1_Member2 (0x51CBC0)")(); }
 
 // original 0x51CBE0: 0x65FA44 by +2 (0x5239F0, 0x51DE20, 0x520350).
-extern "C" void __cdecl PartyAction1_Form2(void) { CodeAt(::bof3::Img(PartyAction1_Form2States_addr), PartyAction1_Form2States_count, Sc()[2], "PartyAction1_Form2 (0x51CBE0)")(); }
+extern "C" void __cdecl PartyAction1_Member2(void) { CodeAt(::bof3::Img(PartyAction1_Member2States_addr), PartyAction1_Member2States_count, Sc()[2], "PartyAction1_Member2 (0x51CBE0)")(); }
 
-// original 0x51CC00: Field_FormActions[1] - 0x65FA50 by u16 +0x2C.
-extern "C" void __cdecl PartyFormAction1_ByForm(void) { CodeAt(::bof3::Img(PartyFormAction1_Forms_addr), PartyFormAction1_Forms_count, rv::As<records::PartyMember>(Sc())->column, "PartyFormAction1_ByForm (0x51CC00)")(); }
+// original 0x51CC00: Field_IdleActions[1] - 0x65FA50 by u16 +0x2C.
+extern "C" void __cdecl PartyIdleAction1_ByMember(void) { CodeAt(::bof3::Img(PartyIdleAction1_Members_addr), PartyIdleAction1_Members_count, rv::As<records::PartyMember>(Sc())->column, "PartyIdleAction1_ByMember (0x51CC00)")(); }
 
 // original 0x51CC20: Field_ActionBySet[1] - 0x65FA5C by u16 +0x2C.
-extern "C" void __cdecl PartyAction1_ByForm(void) { CodeAt(::bof3::Img(PartyAction1_Forms_addr), PartyAction1_Forms_count, rv::As<records::PartyMember>(Sc())->column, "PartyAction1_ByForm (0x51CC20)")(); }
+extern "C" void __cdecl PartyAction1_ByMember(void) { CodeAt(::bof3::Img(PartyAction1_Members_addr), PartyAction1_Members_count, rv::As<records::PartyMember>(Sc())->column, "PartyAction1_ByMember (0x51CC20)")(); }
 
-// original 0x51CC40: 0x65FA68 by +2 (PartyFormAction_Form0Begin, PartyFormAction_Form0Turn, PartyAction_ScriptEnd).
-extern "C" void __cdecl PartyFormAction2_Form0(void) { CodeAt(::bof3::Img(PartyFormAction2_Form0States_addr), PartyFormAction2_Form0States_count, Sc()[2], "PartyFormAction2_Form0 (0x51CC40)")(); }
+// original 0x51CC40: 0x65FA68 by +2 (PartyIdleAction_Member0Begin, PartyIdleAction_Member0Turn, PartyAction_ScriptEnd).
+extern "C" void __cdecl PartyIdleAction2_Member0(void) { CodeAt(::bof3::Img(PartyIdleAction2_Member0States_addr), PartyIdleAction2_Member0States_count, Sc()[2], "PartyIdleAction2_Member0 (0x51CC40)")(); }
 
-// original 0x51CC60 (0x83 bytes): the form-0 tables' state 1. When +8 has come
+// original 0x51CC60 (0x83 bytes): the member-0 tables' state 1. When +8 has come
 // round to +3: the pose +4 - Sprite_SetAnimationAt(0x50, 2) for 0x50, else
 // Sprite_SetAnimation(+4) - and +2 one on. Else +9 counted down and, at 0, +9 =
 // 2, +8 += +0xB, & 7, and the pose +8 (Sprite_EnsureAnimation).
-extern "C" void __cdecl PartyFormAction_Form0Turn(void) {
+extern "C" void __cdecl PartyIdleAction_Member0Turn(void) {
     unsigned char* const s = Sc();
     if (s[8] == s[3]) {
         const unsigned char pose = s[4];
@@ -2011,25 +2011,25 @@ extern "C" void __cdecl PartyFormAction_Form0Turn(void) {
     SH_CALL(Sprite_EnsureAnimation)(Sc()[8]);
 }
 
-// original 0x51CCF0: PartyAction2_Form0States 0x65FA74 by +2.
-extern "C" void __cdecl PartyAction2_Form0(void) { CodeAt(::bof3::Img(PartyAction2_Form0States_addr), PartyAction2_Form0States_count, Sc()[2], "PartyAction2_Form0 (0x51CCF0)")(); }
+// original 0x51CCF0: PartyAction2_Member0States 0x65FA74 by +2.
+extern "C" void __cdecl PartyAction2_Member0(void) { CodeAt(::bof3::Img(PartyAction2_Member0States_addr), PartyAction2_Member0States_count, Sc()[2], "PartyAction2_Member0 (0x51CCF0)")(); }
 
-extern "C" void __cdecl PartyAction2_Form0Begin(void) { Form0Begin(); }
+extern "C" void __cdecl PartyAction2_Member0Begin(void) { Member0Begin(); }
 
-extern "C" void __cdecl PartyAction2_Form0Resolve(void) {
-    Form0Resolve([](unsigned x, unsigned z) __cdecl -> unsigned char { return SH_CALL(PartyAction2_CellPickup)(x, z); },
-                 "PartyAction2_Form0Resolve (0x51CED0)");
+extern "C" void __cdecl PartyAction2_Member0Resolve(void) {
+    Member0Resolve([](unsigned x, unsigned z) __cdecl -> unsigned char { return SH_CALL(PartyAction2_CellPickup)(x, z); },
+                 "PartyAction2_Member0Resolve (0x51CED0)");
 }
 
 extern "C" unsigned char __cdecl PartyAction2_CellPickup(unsigned x, unsigned z) { return CellPickup(x, z); }
 
-// original 0x51D0D0: 0x65FA80 by +2 (PartyFormAction_Form1Begin, PartyFormAction_Form1Turn, PartyAction_ScriptEnd).
-extern "C" void __cdecl PartyFormAction2_Form1(void) { CodeAt(::bof3::Img(PartyFormAction2_Form1States_addr), PartyFormAction2_Form1States_count, Sc()[2], "PartyFormAction2_Form1 (0x51D0D0)")(); }
+// original 0x51D0D0: 0x65FA80 by +2 (PartyIdleAction_Member1Begin, PartyIdleAction_Member1Turn, PartyAction_ScriptEnd).
+extern "C" void __cdecl PartyIdleAction2_Member1(void) { CodeAt(::bof3::Img(PartyIdleAction2_Member1States_addr), PartyIdleAction2_Member1States_count, Sc()[2], "PartyIdleAction2_Member1 (0x51D0D0)")(); }
 
-// original 0x51D0F0 (0x70 bytes): the form-1 tables' state 0 (sets 0, 1, 2):
+// original 0x51D0F0 (0x70 bytes): the member-1 tables' state 0 (sets 0, 1, 2):
 // facing 7 when +8 is farther from 1 than from 7 (|d - 1| > |d - 7|), else
 // facing 1: +0xB = Sprite_TurnSense(facing), +3 = facing; +9 = 2, +2 one on.
-extern "C" void __cdecl PartyFormAction_Form1Begin(void) {
+extern "C" void __cdecl PartyIdleAction_Member1Begin(void) {
     const int d = Sc()[8];
     const unsigned facing = Abs32(d - 1) > Abs32(d - 7) ? 7 : 1;
     const unsigned char sense = SH_CALL(Sprite_TurnSense)(facing);
@@ -2039,29 +2039,29 @@ extern "C" void __cdecl PartyFormAction_Form1Begin(void) {
     ++Sc()[2];
 }
 
-// original 0x51D160 (0x7C bytes): the form-1 tables' state 1 - TurnToward
+// original 0x51D160 (0x7C bytes): the member-1 tables' state 1 - TurnToward
 // with facing 1 posing 0x40 and facing 7 posing 0x41.
-extern "C" void __cdecl PartyFormAction_Form1Turn(void) { TurnToward(1, 0x40, 7, 0x41); }
+extern "C" void __cdecl PartyIdleAction_Member1Turn(void) { TurnToward(1, 0x40, 7, 0x41); }
 
 // original 0x51D1E0: 0x65FA8C by +2 (0x5252B0, 0x521A20).
-extern "C" void __cdecl PartyAction2_Form1(void) { CodeAt(::bof3::Img(PartyAction2_Form1States_addr), PartyAction2_Form1States_count, Sc()[2], "PartyAction2_Form1 (0x51D1E0)")(); }
+extern "C" void __cdecl PartyAction2_Member1(void) { CodeAt(::bof3::Img(PartyAction2_Member1States_addr), PartyAction2_Member1States_count, Sc()[2], "PartyAction2_Member1 (0x51D1E0)")(); }
 
 // original 0x51D200: 0x65FA94 by +2 (0x520840, 0x51FC80, BossOp_ScriptTick).
-extern "C" void __cdecl PartyFormAction2_Form2(void) { CodeAt(::bof3::Img(PartyFormAction2_Form2States_addr), PartyFormAction2_Form2States_count, Sc()[2], "PartyFormAction2_Form2 (0x51D200)")(); }
+extern "C" void __cdecl PartyIdleAction2_Member2(void) { CodeAt(::bof3::Img(PartyIdleAction2_Member2States_addr), PartyIdleAction2_Member2States_count, Sc()[2], "PartyIdleAction2_Member2 (0x51D200)")(); }
 
-// original 0x51D220: 0x65FAA0 by +2 (PartyAction2_Form2State0, PartyAction2_Form2State1).
-extern "C" void __cdecl PartyAction2_Form2(void) { CodeAt(::bof3::Img(PartyAction2_Form2States_addr), PartyAction2_Form2States_count, Sc()[2], "PartyAction2_Form2 (0x51D220)")(); }
+// original 0x51D220: 0x65FAA0 by +2 (PartyAction2_Member2State0, PartyAction2_Member2State1).
+extern "C" void __cdecl PartyAction2_Member2(void) { CodeAt(::bof3::Img(PartyAction2_Member2States_addr), PartyAction2_Member2States_count, Sc()[2], "PartyAction2_Member2 (0x51D220)")(); }
 
-// original 0x51D240: 0x65FAA8 by +3 (PartyAction2_Form2Aim, PartyAction2_Form2Strike,
+// original 0x51D240: 0x65FAA8 by +3 (PartyAction2_Member2Aim, PartyAction2_Member2Strike,
 // PartyAction_FinishPalette, 0x51F850, 0x522DE0).
-extern "C" void __cdecl PartyAction2_Form2State0(void) { CodeAt(::bof3::Img(PartyAction2_Form2State0Steps_addr), PartyAction2_Form2State0Steps_count, Sc()[3], "PartyAction2_Form2State0 (0x51D240)")(); }
+extern "C" void __cdecl PartyAction2_Member2State0(void) { CodeAt(::bof3::Img(PartyAction2_Member2State0Steps_addr), PartyAction2_Member2State0Steps_count, Sc()[3], "PartyAction2_Member2State0 (0x51D240)")(); }
 
-// original 0x51D260 (0x87 bytes): set 2's form-2 step 0 (+3). An even
+// original 0x51D260 (0x87 bytes): set 2's member-2 step 0 (+3). An even
 // direction +8 is turned one eighth back (-1, & 7); when
 // PartyAction_BlockedAhead finds that way open, two on (+2), and when that is
 // open too, back to the first turn (-2). Then PartyAction_SideProbes, the pose
 // (+8 - 1) / 2 + 0x42, +0xB = 0, +0xA = 0xB, +3 = 1.
-extern "C" void __cdecl PartyAction2_Form2Aim(void) {
+extern "C" void __cdecl PartyAction2_Member2Aim(void) {
     if ((Sc()[8] & 1) == 0) {
         Sc()[8] = static_cast<unsigned char>((Sc()[8] - 1) & 7);
         if (SH_CALL(PartyAction_BlockedAhead)() == 0) {
@@ -2076,7 +2076,7 @@ extern "C" void __cdecl PartyAction2_Form2Aim(void) {
     Sc()[3] = 1;
 }
 
-// original 0x51D2F0 (0x14C bytes): set 2's form-2 step 1 (+3). With +0xA not
+// original 0x51D2F0 (0x14C bytes): set 2's member-2 step 1 (+3). With +0xA not
 // 0, it is counted down; reaching 0: Sound_PlayEffect(u16 +0x2C + 0x100); the
 // effect object ahead (Field_EffectAhead): with one, Sound_PlayEffect(0x10B),
 // its +8 = the sprite's +8 and +0xA = 1, the sprite's +6 = its index, and +3
@@ -2084,9 +2084,9 @@ extern "C" void __cdecl PartyAction2_Form2Aim(void) {
 // finds is marked (signed) with Sound_PlayEffect(0x10B), then
 // PartyAction2_CellStrike on the point's cell, the cell one on in x (x with a
 // fraction) and one on in z (z with one), each only while the earlier
-// answered 0 - as the form-0 resolve. Then +3 one on (so two with an effect
+// answered 0 - as the member-0 resolve. Then +3 one on (so two with an effect
 // object ahead). Sprite_ScriptTickOnce every time.
-extern "C" void __cdecl PartyAction2_Form2Strike(void) {
+extern "C" void __cdecl PartyAction2_Member2Strike(void) {
     const unsigned char t = Sc()[0xA];
     if (t != 0) {
         Sc()[0xA] = static_cast<unsigned char>(t - 1);
@@ -2096,7 +2096,7 @@ extern "C" void __cdecl PartyAction2_Form2Strike(void) {
             if (e != 0xFF) {
                 SH_CALL(Sound_PlayEffect)(0x10B);
                 unsigned char* const s = Sc();
-                unsigned char* const rec = EffectByAnswer(e, "PartyAction2_Form2Strike (0x51D2F0)");
+                unsigned char* const rec = EffectByAnswer(e, "PartyAction2_Member2Strike (0x51D2F0)");
                 rec[8] = s[8];
                 rec[0xA] = 1;
                 s[6] = e;
@@ -2108,7 +2108,7 @@ extern "C" void __cdecl PartyAction2_Form2Strike(void) {
                 const URest1a z = static_cast<URest1a>(Long(s + 0x38)) + 2u * StepZRest1a(d);
                 const unsigned char found = SH_CALL(Sprite_ObjectAt)(static_cast<std::int32_t>(x), static_cast<std::int32_t>(z), 0);
                 if (found != 0xFF) {
-                    MarkObject(found, "PartyAction2_Form2Strike (0x51D2F0)");
+                    MarkObject(found, "PartyAction2_Member2Strike (0x51D2F0)");
                     SH_CALL(Sound_PlayEffect)(0x10B);
                 }
                 const unsigned cx = x >> 16, cz = z >> 16;
@@ -2206,13 +2206,13 @@ extern "C" unsigned char __cdecl PartyAction2_CellStrike(unsigned x, unsigned z)
     return 1;
 }
 
-// original 0x51D670: 0x65FABC by +3 (PartyAction2_Form2Reaim, 0x523F10, PartyAction_WaitEffect).
-extern "C" void __cdecl PartyAction2_Form2State1(void) { CodeAt(::bof3::Img(PartyAction2_Form2State1Steps_addr), PartyAction2_Form2State1Steps_count, Sc()[3], "PartyAction2_Form2State1 (0x51D670)")(); }
+// original 0x51D670: 0x65FABC by +3 (PartyAction2_Member2Reaim, 0x523F10, PartyAction_WaitEffect).
+extern "C" void __cdecl PartyAction2_Member2State1(void) { CodeAt(::bof3::Img(PartyAction2_Member2State1Steps_addr), PartyAction2_Member2State1Steps_count, Sc()[3], "PartyAction2_Member2State1 (0x51D670)")(); }
 
-// original 0x51D690 (0x35 bytes): set 2's form-2 state 1, step 0:
+// original 0x51D690 (0x35 bytes): set 2's member-2 state 1, step 0:
 // PartyAction_SideProbes, the pose (+8 - 1) / 2 + 0x42, +0xA = 0xB, +3 = 1
-// (PartyAction2_Form2Aim without the turn and +0xB).
-extern "C" void __cdecl PartyAction2_Form2Reaim(void) {
+// (PartyAction2_Member2Aim without the turn and +0xB).
+extern "C" void __cdecl PartyAction2_Member2Reaim(void) {
     SH_CALL(PartyAction_SideProbes)();
     SH_CALL(Sprite_EnsureAnimation)(static_cast<unsigned char>(HalfTurn(Sc()[8]) + 0x42));
     Sc()[0xA] = 0xB;
@@ -2220,7 +2220,7 @@ extern "C" void __cdecl PartyAction2_Form2Reaim(void) {
 }
 
 // original 0x51D6D0 (0x3D bytes): a state of seven cells (sets 2 and 5, set
-// 2's form-2 state 1 step 2): the effect object +0xB names - when it is free
+// 2's member-2 state 1 step 2): the effect object +0xB names - when it is free
 // (+0) or in its state 1 (+1), and Field_Kind2Hold is 0, +0x2B = 0 and
 // Field_State +0x137 = 0. Sprite_ScriptTick every time. As the original has
 // it: +0xB indexes Effect_Objects unchecked (a read; docs/rest_1a.md section 5).
@@ -2234,24 +2234,24 @@ extern "C" void __cdecl PartyAction_WaitEffect(void) {
     SH_CALL(Sprite_ScriptTick)();
 }
 
-extern "C" void __cdecl PartyFormAction2_ByForm(void) { ByForm(R1B_TABLE(PartyFormAction2_Forms), "PartyFormAction2_ByForm (0x51D710)"); }
+extern "C" void __cdecl PartyIdleAction2_ByMember(void) { ByMember(R1B_TABLE(PartyIdleAction2_Members), "PartyIdleAction2_ByMember (0x51D710)"); }
 
-extern "C" void __cdecl PartyAction2_ByForm(void) { ByForm(R1B_TABLE(PartyAction2_Forms), "PartyAction2_ByForm (0x51D730)"); }
+extern "C" void __cdecl PartyAction2_ByMember(void) { ByMember(R1B_TABLE(PartyAction2_Members), "PartyAction2_ByMember (0x51D730)"); }
 
-extern "C" void __cdecl PartyFormAction3_Form0(void) { ByState(R1B_TABLE(PartyFormAction3_Form0States), "PartyFormAction3_Form0 (0x51D750)"); }
+extern "C" void __cdecl PartyIdleAction3_Member0(void) { ByState(R1B_TABLE(PartyIdleAction3_Member0States), "PartyIdleAction3_Member0 (0x51D750)"); }
 
-extern "C" void __cdecl PartyAction3_Form0(void) { ByState(R1B_TABLE(PartyAction3_Form0States), "PartyAction3_Form0 (0x51D770)"); }
+extern "C" void __cdecl PartyAction3_Member0(void) { ByState(R1B_TABLE(PartyAction3_Member0States), "PartyAction3_Member0 (0x51D770)"); }
 
-// original 0x51D790 (0x1B1 bytes), set 3's form 0, state 0.
-extern "C" void __cdecl PartyAction3_Form0Begin(void) { Begin(); }
+// original 0x51D790 (0x1B1 bytes), set 3's member 0, state 0.
+extern "C" void __cdecl PartyAction3_Member0Begin(void) { Begin(); }
 
-// original 0x51D950 (0xDB bytes), set 3's form 0, state 1: its cell handler 0x51DAA0.
-extern "C" void __cdecl PartyAction3_Form0Resolve(void) {
-    Resolve([](unsigned x, unsigned z) { return SH_CALL(PartyAction3_CellPickup)(x, z); }, "PartyAction3_Form0Resolve (0x51D950)");
+// original 0x51D950 (0xDB bytes), set 3's member 0, state 1: its cell handler 0x51DAA0.
+extern "C" void __cdecl PartyAction3_Member0Resolve(void) {
+    Resolve([](unsigned x, unsigned z) { return SH_CALL(PartyAction3_CellPickup)(x, z); }, "PartyAction3_Member0Resolve (0x51D950)");
 }
 
 // original 0x51DA30: entry 2 of the party sets' state tables - 18 .data
-// dwords hold it, PartyAction0/1/2/5_Form0States among them - by +0xB:
+// dwords hold it, PartyAction0/1/2/5_Member0States among them - by +0xB:
 //   0 - Sprite_ScriptTickOnce; when it answers non-zero, the end;
 //   1 - Sprite_ScriptTickOnce; when it answers non-zero,
 //       Sprite_SetAnimation(+8) and +0xB = 2;
@@ -2277,15 +2277,15 @@ FH_EXPORT void __cdecl PartyAction_Finish(void) {
 // original 0x51DAA0 (0x11F bytes) / 0x51E1B0 (0x11F bytes).
 extern "C" unsigned char __cdecl PartyAction3_CellPickup(unsigned x, unsigned z) { return CellPickupRest1b(x, z); }
 
-extern "C" void __cdecl PartyFormAction3_Form1(void) { ByState(R1B_TABLE(PartyFormAction3_Form1States), "PartyFormAction3_Form1 (0x51DBC0)"); }
+extern "C" void __cdecl PartyIdleAction3_Member1(void) { ByState(R1B_TABLE(PartyIdleAction3_Member1States), "PartyIdleAction3_Member1 (0x51DBC0)"); }
 
-extern "C" void __cdecl PartyAction3_Form1(void) { ByState(R1B_TABLE(PartyAction3_Form1States), "PartyAction3_Form1 (0x51DBE0)"); }
+extern "C" void __cdecl PartyAction3_Member1(void) { ByState(R1B_TABLE(PartyAction3_Member1States), "PartyAction3_Member1 (0x51DBE0)"); }
 
-// original 0x51DC00 (0x166 bytes), set 3's form 1, state 0; 0x51E310 (0x166
+// original 0x51DC00 (0x166 bytes), set 3's member 1, state 0; 0x51E310 (0x166
 // bytes), set 4's. PartyAction_Kind30Ahead's index (0..19, or 0xFF) handed to
 // PartyAction_MemberOnEffect and PartyAction_MemberBeyondEffect (the dword the
 // original pushes holds it in its low byte over its own ecx).
-extern "C" void __cdecl PartyAction3_Form1Begin(void) { Form1Begin("PartyAction3_Form1Begin (0x51DC00)"); }
+extern "C" void __cdecl PartyAction3_Member1Begin(void) { Member1Begin("PartyAction3_Member1Begin (0x51DC00)"); }
 
 // original 0x51DD70 (0x6A bytes): effect object `index`'s own position and its
 // height word + 0x200 (a 16-bit add), all re-read for each member, against the
@@ -2299,14 +2299,14 @@ extern "C" unsigned char __cdecl PartyAction_MemberOnEffect(unsigned index) {
     return 0;
 }
 
-extern "C" void __cdecl PartyFormAction3_Form2(void) { ByState(R1B_TABLE(PartyFormAction3_Form2States), "PartyFormAction3_Form2 (0x51DDE0)"); }
+extern "C" void __cdecl PartyIdleAction3_Member2(void) { ByState(R1B_TABLE(PartyIdleAction3_Member2States), "PartyIdleAction3_Member2 (0x51DDE0)"); }
 
-extern "C" void __cdecl PartyAction3_Form2(void) { ByState(R1B_TABLE(PartyAction3_Form2States), "PartyAction3_Form2 (0x51DE00)"); }
+extern "C" void __cdecl PartyAction3_Member2(void) { ByState(R1B_TABLE(PartyAction3_Member2States), "PartyAction3_Member2 (0x51DE00)"); }
 
 // original 0x51DE20 (0x6E bytes): Sprite_ScriptTick; unless the script position
 // word +0x58 is then 0xA, nothing more. Else +0xB = Effect_FindFree, read back
 // from the record; not 0xFF: that effect object's +0 = 1 and kind +5 = 0x3A
-// (+0xB read again for each). The form's sound either way, then +7 = 0 and +2
+// (+0xB read again for each). The member's sound either way, then +7 = 0 and +2
 // one on, Sprite_Current re-read after the sound.
 extern "C" void __cdecl PartyAction_SpawnKind3A(void) {
     SH_CALL(Sprite_ScriptTick)();
@@ -2323,41 +2323,41 @@ extern "C" void __cdecl PartyAction_SpawnKind3A(void) {
     ++S()[2];
 }
 
-extern "C" void __cdecl PartyFormAction3_ByForm(void) { ByForm(R1B_TABLE(PartyFormAction3_Forms), "PartyFormAction3_ByForm (0x51DE90)"); }
+extern "C" void __cdecl PartyIdleAction3_ByMember(void) { ByMember(R1B_TABLE(PartyIdleAction3_Members), "PartyIdleAction3_ByMember (0x51DE90)"); }
 
-extern "C" void __cdecl PartyAction3_ByForm(void) { ByForm(R1B_TABLE(PartyAction3_Forms), "PartyAction3_ByForm (0x51DEB0)"); }
+extern "C" void __cdecl PartyAction3_ByMember(void) { ByMember(R1B_TABLE(PartyAction3_Members), "PartyAction3_ByMember (0x51DEB0)"); }
 
-extern "C" void __cdecl PartyFormAction4_Form0(void) { ByState(R1B_TABLE(PartyFormAction4_Form0States), "PartyFormAction4_Form0 (0x51DED0)"); }
+extern "C" void __cdecl PartyIdleAction4_Member0(void) { ByState(R1B_TABLE(PartyIdleAction4_Member0States), "PartyIdleAction4_Member0 (0x51DED0)"); }
 
-extern "C" void __cdecl PartyAction4_Form0(void) { ByState(R1B_TABLE(PartyAction4_Form0States), "PartyAction4_Form0 (0x51DEF0)"); }
+extern "C" void __cdecl PartyAction4_Member0(void) { ByState(R1B_TABLE(PartyAction4_Member0States), "PartyAction4_Member0 (0x51DEF0)"); }
 
-// original 0x51DF10 (0x1B1 bytes), set 4's form 0, state 0.
-extern "C" void __cdecl PartyAction4_Form0Begin(void) { Begin(); }
+// original 0x51DF10 (0x1B1 bytes), set 4's member 0, state 0.
+extern "C" void __cdecl PartyAction4_Member0Begin(void) { Begin(); }
 
-// original 0x51E0D0 (0xDB bytes), set 4's form 0, state 1: its cell handler 0x51E1B0.
-extern "C" void __cdecl PartyAction4_Form0Resolve(void) {
-    Resolve([](unsigned x, unsigned z) { return SH_CALL(PartyAction4_CellPickup)(x, z); }, "PartyAction4_Form0Resolve (0x51E0D0)");
+// original 0x51E0D0 (0xDB bytes), set 4's member 0, state 1: its cell handler 0x51E1B0.
+extern "C" void __cdecl PartyAction4_Member0Resolve(void) {
+    Resolve([](unsigned x, unsigned z) { return SH_CALL(PartyAction4_CellPickup)(x, z); }, "PartyAction4_Member0Resolve (0x51E0D0)");
 }
 
 extern "C" unsigned char __cdecl PartyAction4_CellPickup(unsigned x, unsigned z) { return CellPickupRest1b(x, z); }
 
-extern "C" void __cdecl PartyFormAction4_Form1(void) { ByState(R1B_TABLE(PartyFormAction4_Form1States), "PartyFormAction4_Form1 (0x51E2D0)"); }
+extern "C" void __cdecl PartyIdleAction4_Member1(void) { ByState(R1B_TABLE(PartyIdleAction4_Member1States), "PartyIdleAction4_Member1 (0x51E2D0)"); }
 
-extern "C" void __cdecl PartyAction4_Form1(void) { ByState(R1B_TABLE(PartyAction4_Form1States), "PartyAction4_Form1 (0x51E2F0)"); }
+extern "C" void __cdecl PartyAction4_Member1(void) { ByState(R1B_TABLE(PartyAction4_Member1States), "PartyAction4_Member1 (0x51E2F0)"); }
 
-extern "C" void __cdecl PartyAction4_Form1Begin(void) { Form1Begin("PartyAction4_Form1Begin (0x51E310)"); }
+extern "C" void __cdecl PartyAction4_Member1Begin(void) { Member1Begin("PartyAction4_Member1Begin (0x51E310)"); }
 
-extern "C" void __cdecl PartyFormAction4_Form2(void) { ByState(R1B_TABLE(PartyFormAction4_Form2States), "PartyFormAction4_Form2 (0x51E480)"); }
+extern "C" void __cdecl PartyIdleAction4_Member2(void) { ByState(R1B_TABLE(PartyIdleAction4_Member2States), "PartyIdleAction4_Member2 (0x51E480)"); }
 
-extern "C" void __cdecl PartyAction4_Form2(void) { ByState(R1B_TABLE(PartyAction4_Form2States), "PartyAction4_Form2 (0x51E4A0)"); }
+extern "C" void __cdecl PartyAction4_Member2(void) { ByState(R1B_TABLE(PartyAction4_Member2States), "PartyAction4_Member2 (0x51E4A0)"); }
 
-extern "C" void __cdecl PartyAction4_Form2State0(void) { ByStep(R1B_TABLE(PartyAction4_Form2State0Steps), "PartyAction4_Form2State0 (0x51E4C0)"); }
+extern "C" void __cdecl PartyAction4_Member2State0(void) { ByStep(R1B_TABLE(PartyAction4_Member2State0Steps), "PartyAction4_Member2State0 (0x51E4C0)"); }
 
-// original 0x51E4E0 (0x87 bytes), set 4's form 2, state 0 step 0: an even
+// original 0x51E4E0 (0x87 bytes), set 4's member 2, state 0 step 0: an even
 // direction turned toward a blocked cell (PartyAction_BlockedAhead answering 1
 // keeps the turn); PartyAction_SideProbes; the pose (+8 - 1) / 2 + 0x42; +0xB
 // = 0, +0xA = 0xB, +3 = 1.
-extern "C" void __cdecl PartyAction4_Form2Aim(void) {
+extern "C" void __cdecl PartyAction4_Member2Aim(void) {
     TurnUntil([] { return SH_CALL(PartyAction_BlockedAhead)(); });
     SH_CALL(PartyAction_SideProbes)();
     SH_CALL(Sprite_EnsureAnimation)(static_cast<unsigned char>(HalfTurn(S()[8]) + 0x42));
@@ -2366,9 +2366,9 @@ extern "C" void __cdecl PartyAction4_Form2Aim(void) {
     S()[3] = 1;
 }
 
-// original 0x51E570 (0x14C bytes), set 4's form 2, state 0 step 1: its cell handler 0x51E6C0.
-extern "C" void __cdecl PartyAction4_Form2Hit(void) {
-    Hit([](unsigned x, unsigned z) { return SH_CALL(PartyAction4_CellHit)(x, z); }, true, "PartyAction4_Form2Hit (0x51E570)");
+// original 0x51E570 (0x14C bytes), set 4's member 2, state 0 step 1: its cell handler 0x51E6C0.
+extern "C" void __cdecl PartyAction4_Member2Hit(void) {
+    Hit([](unsigned x, unsigned z) { return SH_CALL(PartyAction4_CellHit)(x, z); }, true, "PartyAction4_Member2Hit (0x51E570)");
 }
 
 // original 0x51E6C0 (0x188 bytes) / 0x51EF30 (0x188 bytes). The original also
@@ -2376,29 +2376,29 @@ extern "C" void __cdecl PartyAction4_Form2Hit(void) {
 // pushes that dword as a fourth argument Effect_SpawnAtCellHigh never reads.
 extern "C" unsigned char __cdecl PartyAction4_CellHit(unsigned x, unsigned z) { return CellHit(x, z); }
 
-extern "C" void __cdecl PartyAction4_Form2State1(void) { ByStep(R1B_TABLE(PartyAction4_Form2State1Steps), "PartyAction4_Form2State1 (0x51E850)"); }
+extern "C" void __cdecl PartyAction4_Member2State1(void) { ByStep(R1B_TABLE(PartyAction4_Member2State1Steps), "PartyAction4_Member2State1 (0x51E850)"); }
 
-// original 0x51E870 (0x35 bytes), set 4's form 2, state 1 step 0:
+// original 0x51E870 (0x35 bytes), set 4's member 2, state 1 step 0:
 // PartyAction_SideProbes, the pose (+8 - 1) / 2 + 0x42, +0xA = 0xB, +3 = 1.
-extern "C" void __cdecl PartyAction4_Form2Again(void) {
+extern "C" void __cdecl PartyAction4_Member2Again(void) {
     SH_CALL(PartyAction_SideProbes)();
     SH_CALL(Sprite_EnsureAnimation)(static_cast<unsigned char>(HalfTurn(S()[8]) + 0x42));
     S()[0xA] = 0xB;
     S()[3] = 1;
 }
 
-extern "C" void __cdecl PartyFormAction4_ByForm(void) { ByForm(R1B_TABLE(PartyFormAction4_Forms), "PartyFormAction4_ByForm (0x51E8B0)"); }
+extern "C" void __cdecl PartyIdleAction4_ByMember(void) { ByMember(R1B_TABLE(PartyIdleAction4_Members), "PartyIdleAction4_ByMember (0x51E8B0)"); }
 
-extern "C" void __cdecl PartyAction4_ByForm(void) { ByForm(R1B_TABLE(PartyAction4_Forms), "PartyAction4_ByForm (0x51E8D0)"); }
+extern "C" void __cdecl PartyAction4_ByMember(void) { ByMember(R1B_TABLE(PartyAction4_Members), "PartyAction4_ByMember (0x51E8D0)"); }
 
-extern "C" void __cdecl PartyFormAction5_Form0(void) { ByState(R1B_TABLE(PartyFormAction5_Form0States), "PartyFormAction5_Form0 (0x51E8F0)"); }
+extern "C" void __cdecl PartyIdleAction5_Member0(void) { ByState(R1B_TABLE(PartyIdleAction5_Member0States), "PartyIdleAction5_Member0 (0x51E8F0)"); }
 
-// original 0x51E910: party set 5's form 0 - the entry of
-// PartyAction5_Form0States 0x65FBC0 that +2 picks (0x51E930, 0x51EAF0,
+// original 0x51E910: party set 5's member 0 - the entry of
+// PartyAction5_Member0States 0x65FBC0 that +2 picks (0x51E930, 0x51EAF0,
 // 0x51DA30), jumped to, the index unchecked.
-FH_EXPORT void __cdecl PartyAction5_Form0(void) { Entry(::bof3::Img(PartyAction5_Form0States_addr), rv::Current<records::PartyMember>()->step)(); }
+FH_EXPORT void __cdecl PartyAction5_Member0(void) { Entry(::bof3::Img(PartyAction5_Member0States_addr), rv::Current<records::PartyMember>()->step)(); }
 
-// original 0x51E930, form 0's state 0. An even direction +8 is turned one
+// original 0x51E930, member 0's state 0. An even direction +8 is turned one
 // eighth back (-1, & 7); when 0x51C390 finds nothing ahead that way (no
 // object two steps on, no 0xF2 cell), two on (+2), and when it finds nothing
 // there either, back to the first turn (-2). Then the slope one
@@ -2411,7 +2411,7 @@ FH_EXPORT void __cdecl PartyAction5_Form0(void) { Entry(::bof3::Img(PartyAction5
 //
 // As the original has it: an odd +8 is kept and not masked, and the steps
 // table is read with it unchecked; Sprite_Current is re-read after each call.
-FH_EXPORT void __cdecl PartyAction5_Form0Begin(void) {
+FH_EXPORT void __cdecl PartyAction5_Member0Begin(void) {
     const records::PartyMember* s = rv::Current<records::PartyMember>();
     if ((s->direction & 1) == 0) {
         rv::Current<records::PartyMember>()->direction = static_cast<unsigned char>((s->direction - 1) & 7);
@@ -2440,7 +2440,7 @@ FH_EXPORT void __cdecl PartyAction5_Form0Begin(void) {
     ++rv::Current<records::PartyMember>()->step;
 }
 
-// original 0x51EAF0, form 0's state 1. +0xA counted down; at 0: the point two
+// original 0x51EAF0, member 0's state 1. +0xA counted down; at 0: the point two
 // steps ahead in +8 (unchecked). The object Sprite_ObjectAt(point, 0) finds
 // there gets bit 0 of its +0x80 (0..0x1D Sprite_Objects, above that
 // Sprite_ObjectsExtra, the index a signed byte); then Field_CellPickup on
@@ -2451,7 +2451,7 @@ FH_EXPORT void __cdecl PartyAction5_Form0Begin(void) {
 // As the original has it: the cells are the high words of the point, and
 // the original passes them as dwords whose upper halves are its own
 // uninitialised stack; every callee reads only the low word (docs section 3).
-FH_EXPORT void __cdecl PartyAction5_Form0Resolve(void) {
+FH_EXPORT void __cdecl PartyAction5_Member0Resolve(void) {
     --Sprite_Current[0xA];
     if (Sprite_Current[0xA] == 0) {
         const records::PartyMember* const s = rv::Current<records::PartyMember>();
@@ -2527,16 +2527,16 @@ FH_EXPORT unsigned char __cdecl Field_CellPickup(unsigned x, unsigned z) {
     return 1;
 }
 
-extern "C" void __cdecl PartyFormAction5_Form1(void) { ByState(R1B_TABLE(PartyFormAction5_Form1States), "PartyFormAction5_Form1 (0x51ECF0)"); }
+extern "C" void __cdecl PartyIdleAction5_Member1(void) { ByState(R1B_TABLE(PartyIdleAction5_Member1States), "PartyIdleAction5_Member1 (0x51ECF0)"); }
 
-extern "C" void __cdecl PartyAction5_Form1(void) { ByState(R1B_TABLE(PartyAction5_Form1States), "PartyAction5_Form1 (0x51ED10)"); }
+extern "C" void __cdecl PartyAction5_Member1(void) { ByState(R1B_TABLE(PartyAction5_Member1States), "PartyAction5_Member1 (0x51ED10)"); }
 
-extern "C" void __cdecl PartyAction5_Form1State0(void) { ByStep(R1B_TABLE(PartyAction5_Form1State0Steps), "PartyAction5_Form1State0 (0x51ED30)"); }
+extern "C" void __cdecl PartyAction5_Member1State0(void) { ByStep(R1B_TABLE(PartyAction5_Member1State0Steps), "PartyAction5_Member1State0 (0x51ED30)"); }
 
-// original 0x51ED50 (0xA0 bytes), set 5's form 1, state 0 step 0: the same
-// turn; the form's sound; the pose (+8 - 1) / 2 + 0x42; +0xB = 0, +6 = 0, +0xA
+// original 0x51ED50 (0xA0 bytes), set 5's member 1, state 0 step 0: the same
+// turn; the member's sound; the pose (+8 - 1) / 2 + 0x42; +0xB = 0, +6 = 0, +0xA
 // = 8, +3 = 1.
-extern "C" void __cdecl PartyAction5_Form1Aim(void) {
+extern "C" void __cdecl PartyAction5_Member1Aim(void) {
     TurnUntil([] { return SH_CALL(PartyAction_BlockedAhead)(); });
     FormSound(S());
     SH_CALL(Sprite_EnsureAnimation)(static_cast<unsigned char>(HalfTurn(S()[8]) + 0x42));
@@ -2546,86 +2546,86 @@ extern "C" void __cdecl PartyAction5_Form1Aim(void) {
     S()[3] = 1;
 }
 
-// original 0x51EDF0 (0x140 bytes), set 5's form 1, state 0 step 1: its cell handler 0x51EF30.
-extern "C" void __cdecl PartyAction5_Form1Hit(void) {
-    Hit([](unsigned x, unsigned z) { return SH_CALL(PartyAction5_CellHit)(x, z); }, false, "PartyAction5_Form1Hit (0x51EDF0)");
+// original 0x51EDF0 (0x140 bytes), set 5's member 1, state 0 step 1: its cell handler 0x51EF30.
+extern "C" void __cdecl PartyAction5_Member1Hit(void) {
+    Hit([](unsigned x, unsigned z) { return SH_CALL(PartyAction5_CellHit)(x, z); }, false, "PartyAction5_Member1Hit (0x51EDF0)");
 }
 
 extern "C" unsigned char __cdecl PartyAction5_CellHit(unsigned x, unsigned z) { return CellHit(x, z); }
 
-extern "C" void __cdecl PartyAction5_Form1State1(void) { ByStep(R1B_TABLE(PartyAction5_Form1State1Steps), "PartyAction5_Form1State1 (0x51F0C0)"); }
+extern "C" void __cdecl PartyAction5_Member1State1(void) { ByStep(R1B_TABLE(PartyAction5_Member1State1Steps), "PartyAction5_Member1State1 (0x51F0C0)"); }
 
-// original 0x51F0E0 (0x46 bytes), set 5's form 1, state 1 step 0 (and a cell
-// of another set's table, 0x65FE88): the form's sound, the pose (+8 - 1) / 2 +
+// original 0x51F0E0 (0x46 bytes), set 5's member 1, state 1 step 0 (and a cell
+// of another set's table, 0x65FE88): the member's sound, the pose (+8 - 1) / 2 +
 // 0x42, +0xA = 8, +3 = 1.
-extern "C" void __cdecl PartyAction5_Form1Again(void) {
+extern "C" void __cdecl PartyAction5_Member1Again(void) {
     FormSound(S());
     SH_CALL(Sprite_EnsureAnimation)(static_cast<unsigned char>(HalfTurn(S()[8]) + 0x42));
     S()[0xA] = 8;
     S()[3] = 1;
 }
 
-// original 0x51F130 (0x3C bytes), set 5's form 1, state 1 step 2 (and
+// original 0x51F130 (0x3C bytes), set 5's member 1, state 1 step 2 (and
 // 0x65FE90): the effect object +0xB names free (+0) or in state 1 (+1), and
 // Field_Kind2Hold 0: Field_State +0x137 = 0. Then Sprite_ScriptTick (a tail
 // jump in the original; its answer is no caller's).
-extern "C" void __cdecl PartyAction5_Form1Wait(void) {
-    const unsigned char* const e = EffectAt(S()[0xB], "PartyAction5_Form1Wait (0x51F130)");
+extern "C" void __cdecl PartyAction5_Member1Wait(void) {
+    const unsigned char* const e = EffectAt(S()[0xB], "PartyAction5_Member1Wait (0x51F130)");
     if ((e[0] == 0 || e[1] == 1) && Field_Kind2Hold == 0) Field_State[0x137] = 0;
     SH_CALL(Sprite_ScriptTick)();
 }
 
-extern "C" void __cdecl PartyFormAction5_Form2(void) { ByState(R1B_TABLE(PartyFormAction5_Form2States), "PartyFormAction5_Form2 (0x51F170)"); }
+extern "C" void __cdecl PartyIdleAction5_Member2(void) { ByState(R1B_TABLE(PartyIdleAction5_Member2States), "PartyIdleAction5_Member2 (0x51F170)"); }
 
-extern "C" void __cdecl PartyFormAction5_ByForm(void) { ByForm(R1B_TABLE(PartyFormAction5_Forms), "PartyFormAction5_ByForm (0x51F190)"); }
+extern "C" void __cdecl PartyIdleAction5_ByMember(void) { ByMember(R1B_TABLE(PartyIdleAction5_Members), "PartyIdleAction5_ByMember (0x51F190)"); }
 
-// original 0x51F1B0: party set 5's action - the entry of PartyAction5_Forms
-// 0x65FC18 that the u16 +0x2C picks (0x51E910, PartyAction5_Form1, PartyAction_NoAction), jumped
+// original 0x51F1B0: party set 5's action - the entry of PartyAction5_Members
+// 0x65FC18 that the u16 +0x2C picks (0x51E910, PartyAction5_Member1, PartyAction_NoAction), jumped
 // to, the index unchecked.
-FH_EXPORT void __cdecl PartyAction5_ByForm(void) { Entry(::bof3::Img(PartyAction5_Forms_addr), rv::Current<records::PartyMember>()->column)(); }
+FH_EXPORT void __cdecl PartyAction5_ByMember(void) { Entry(::bof3::Img(PartyAction5_Members_addr), rv::Current<records::PartyMember>()->column)(); }
 
-extern "C" void __cdecl PartyFormAction6_Form0(void) { ByState(R1B_TABLE(PartyFormAction6_Form0States), "PartyFormAction6_Form0 (0x51F1D0)"); }
+extern "C" void __cdecl PartyIdleAction6_Member0(void) { ByState(R1B_TABLE(PartyIdleAction6_Member0States), "PartyIdleAction6_Member0 (0x51F1D0)"); }
 
-extern "C" void __cdecl PartyAction6_Form0(void) { ByState(R1B_TABLE(PartyAction6_Form0States), "PartyAction6_Form0 (0x51F1F0)"); }
+extern "C" void __cdecl PartyAction6_Member0(void) { ByState(R1B_TABLE(PartyAction6_Member0States), "PartyAction6_Member0 (0x51F1F0)"); }
 
-// original 0x51F210: set 6's action, form 0, state 0 (PartyAction5_Form0Begin's
+// original 0x51F210: set 6's action, member 0, state 0 (PartyAction5_Member0Begin's
 // code): the first turn by PartyAction_TargetAhead; the slope one step ahead
 // steep - Sprite_EnsureAnimation(the turn + 0x46), +2 one on - or not: +0x2B =
 // 1, the side probes 3 and 5, Sound_PlayEffect(u16 +0x2C + 0x100),
 // Sprite_EnsureAnimation(the turn + 0x42), +0xA = 5. Then +0xB = 0, +2 one on.
-R1C_EXPORT void __cdecl PartyAction6_Form0Begin(void) { Form0BeginRest1c(); }
+R1C_EXPORT void __cdecl PartyAction6_Member0Begin(void) { Member0BeginRest1c(); }
 
-// original 0x51F3D0: set 6's action, form 0, state 1 (PartyAction5_Form0Resolve's
+// original 0x51F3D0: set 6's action, member 0, state 1 (PartyAction5_Member0Resolve's
 // code) with set 6's pickup.
-R1C_EXPORT void __cdecl PartyAction6_Form0Resolve(void) {
-    Form0ResolveRest1c(SH_CALL(PartyAction6_CellPickup), "PartyAction6_Form0Resolve (0x51F3D0)");
+R1C_EXPORT void __cdecl PartyAction6_Member0Resolve(void) {
+    Member0ResolveRest1c(SH_CALL(PartyAction6_CellPickup), "PartyAction6_Member0Resolve (0x51F3D0)");
 }
 
 // original 0x51F4B0: set 6's cell pickup (Field_CellPickup's code; the zenny's
-// tenfold), called by PartyAction6_Form0Resolve.
+// tenfold), called by PartyAction6_Member0Resolve.
 R1C_EXPORT unsigned char __cdecl PartyAction6_CellPickup(unsigned x, unsigned z) { return CellPickupRest1c(x, z, 10); }
 
-// original 0x51F5D0: set 6's form action, form 1 - PartyFormAction6_Form1States 0x65FC3C by +2.
-R1C_EXPORT void __cdecl PartyFormAction6_Form1(void) { ByStateRest1c(::bof3::Img(PartyFormAction6_Form1States_addr), "PartyFormAction6_Form1 (0x51F5D0)"); }
+// original 0x51F5D0: set 6's idle action, member 1 - PartyIdleAction6_Member1States 0x65FC3C by +2.
+R1C_EXPORT void __cdecl PartyIdleAction6_Member1(void) { ByStateRest1c(::bof3::Img(PartyIdleAction6_Member1States_addr), "PartyIdleAction6_Member1 (0x51F5D0)"); }
 
-// original 0x51F5F0: set 6's action, form 1 - PartyAction6_Form1States 0x65FC48 by +2.
-R1C_EXPORT void __cdecl PartyAction6_Form1(void) { ByStateRest1c(::bof3::Img(PartyAction6_Form1States_addr), "PartyAction6_Form1 (0x51F5F0)"); }
+// original 0x51F5F0: set 6's action, member 1 - PartyAction6_Member1States 0x65FC48 by +2.
+R1C_EXPORT void __cdecl PartyAction6_Member1(void) { ByStateRest1c(::bof3::Img(PartyAction6_Member1States_addr), "PartyAction6_Member1 (0x51F5F0)"); }
 
-// original 0x51F610: set 6's form action, form 2 - PartyFormAction6_Form2States 0x65FC54 by +2.
-R1C_EXPORT void __cdecl PartyFormAction6_Form2(void) { ByStateRest1c(::bof3::Img(PartyFormAction6_Form2States_addr), "PartyFormAction6_Form2 (0x51F610)"); }
+// original 0x51F610: set 6's idle action, member 2 - PartyIdleAction6_Member2States 0x65FC54 by +2.
+R1C_EXPORT void __cdecl PartyIdleAction6_Member2(void) { ByStateRest1c(::bof3::Img(PartyIdleAction6_Member2States_addr), "PartyIdleAction6_Member2 (0x51F610)"); }
 
-// original 0x51F630: set 6's action, form 2 - PartyAction6_Form2States 0x65FC60 by +2.
-R1C_EXPORT void __cdecl PartyAction6_Form2(void) { ByStateRest1c(::bof3::Img(PartyAction6_Form2States_addr), "PartyAction6_Form2 (0x51F630)"); }
+// original 0x51F630: set 6's action, member 2 - PartyAction6_Member2States 0x65FC60 by +2.
+R1C_EXPORT void __cdecl PartyAction6_Member2(void) { ByStateRest1c(::bof3::Img(PartyAction6_Member2States_addr), "PartyAction6_Member2 (0x51F630)"); }
 
-// original 0x51F650: its state 0 - PartyAction6_Form2State0Steps 0x65FC68 by +3.
-R1C_EXPORT void __cdecl PartyAction6_Form2State0(void) { ByStepRest1c(::bof3::Img(PartyAction6_Form2State0Steps_addr), "PartyAction6_Form2State0 (0x51F650)"); }
+// original 0x51F650: its state 0 - PartyAction6_Member2State0Steps 0x65FC68 by +3.
+R1C_EXPORT void __cdecl PartyAction6_Member2State0(void) { ByStepRest1c(::bof3::Img(PartyAction6_Member2State0Steps_addr), "PartyAction6_Member2State0 (0x51F650)"); }
 
-// original 0x51F670: set 6's action, form 2, state 0, step 0 - BlockedBegin above.
-R1C_EXPORT void __cdecl PartyAction6_Form2Begin(void) { BlockedBegin(); }
+// original 0x51F670: set 6's action, member 2, state 0, step 0 - BlockedBegin above.
+R1C_EXPORT void __cdecl PartyAction6_Member2Begin(void) { BlockedBegin(); }
 
-// original 0x51F700: set 6's action, form 2, state 0, step 1, with set 6's cell hit.
-R1C_EXPORT void __cdecl PartyAction6_Form2Resolve(void) {
-    BlockedResolve(SH_CALL(PartyAction6_CellHit), "PartyAction6_Form2Resolve (0x51F700)");
+// original 0x51F700: set 6's action, member 2, state 0, step 1, with set 6's cell hit.
+R1C_EXPORT void __cdecl PartyAction6_Member2Resolve(void) {
+    BlockedResolve(SH_CALL(PartyAction6_CellHit), "PartyAction6_Member2Resolve (0x51F700)");
 }
 
 // original 0x51F850 (nine .data cells, the step tables of sets 2, 5, 6, 9 and
@@ -2638,41 +2638,41 @@ R1C_EXPORT void __cdecl PartyAction_TickThenFace(void) {
 }
 
 // original 0x51F880: set 6's cell hit (CellHitRest1c above), called by
-// PartyAction6_Form2Resolve.
+// PartyAction6_Member2Resolve.
 R1C_EXPORT unsigned char __cdecl PartyAction6_CellHit(unsigned x, unsigned z) { return CellHitRest1c(x, z); }
 
-// original 0x51FA10: its state 1 - PartyAction6_Form2State1Steps 0x65FC7C by +3.
-R1C_EXPORT void __cdecl PartyAction6_Form2State1(void) { ByStepRest1c(::bof3::Img(PartyAction6_Form2State1Steps_addr), "PartyAction6_Form2State1 (0x51FA10)"); }
+// original 0x51FA10: its state 1 - PartyAction6_Member2State1Steps 0x65FC7C by +3.
+R1C_EXPORT void __cdecl PartyAction6_Member2State1(void) { ByStepRest1c(::bof3::Img(PartyAction6_Member2State1Steps_addr), "PartyAction6_Member2State1 (0x51FA10)"); }
 
-// original 0x51FA30 (code in no list): set 6's action, form 2, state 1, step 0 -
+// original 0x51FA30 (code in no list): set 6's action, member 2, state 1, step 0 -
 // PartyAction_SideProbes, Sprite_EnsureAnimation(the turn + 0x42), +0xA = 0xB,
 // +3 = 1.
-R1C_EXPORT void __cdecl PartyAction6_Form2Probe(void) {
+R1C_EXPORT void __cdecl PartyAction6_Member2Probe(void) {
     SH_CALL(PartyAction_SideProbes)();
     SH_CALL(Sprite_EnsureAnimation)(Turned(Sprite_Current[8], 0x42));
     Sprite_Current[0xA] = 0xB;
     Sprite_Current[3] = 1;
 }
 
-// original 0x51FA70: Field_FormActions[6] - PartyFormAction6_Forms 0x65FC88 by u16 +0x2C.
-R1C_EXPORT void __cdecl PartyFormAction6_ByForm(void) { ByFormRest1c(::bof3::Img(PartyFormAction6_Forms_addr), "PartyFormAction6_ByForm (0x51FA70)"); }
+// original 0x51FA70: Field_IdleActions[6] - PartyIdleAction6_Members 0x65FC88 by u16 +0x2C.
+R1C_EXPORT void __cdecl PartyIdleAction6_ByMember(void) { ByMemberRest1c(::bof3::Img(PartyIdleAction6_Members_addr), "PartyIdleAction6_ByMember (0x51FA70)"); }
 
-// original 0x51FA90: Field_ActionBySet[6] - PartyAction6_Forms 0x65FC94 by u16 +0x2C.
-R1C_EXPORT void __cdecl PartyAction6_ByForm(void) { ByFormRest1c(::bof3::Img(PartyAction6_Forms_addr), "PartyAction6_ByForm (0x51FA90)"); }
+// original 0x51FA90: Field_ActionBySet[6] - PartyAction6_Members 0x65FC94 by u16 +0x2C.
+R1C_EXPORT void __cdecl PartyAction6_ByMember(void) { ByMemberRest1c(::bof3::Img(PartyAction6_Members_addr), "PartyAction6_ByMember (0x51FA90)"); }
 
-// original 0x51FAB0: set 7's form action, form 0 - 0x65FCA0 by +2.
-R1C_EXPORT void __cdecl PartyFormAction7_Form0(void) { ByStateRest1c(::bof3::Img(PartyFormAction7_Form0States_addr), "PartyFormAction7_Form0 (0x51FAB0)"); }
+// original 0x51FAB0: set 7's idle action, member 0 - 0x65FCA0 by +2.
+R1C_EXPORT void __cdecl PartyIdleAction7_Member0(void) { ByStateRest1c(::bof3::Img(PartyIdleAction7_Member0States_addr), "PartyIdleAction7_Member0 (0x51FAB0)"); }
 
-// original 0x51FAD0: set 7's action, form 0 - 0x65FCAC by +2.
-R1C_EXPORT void __cdecl PartyAction7_Form0(void) { ByStateRest1c(::bof3::Img(PartyAction7_Form0States_addr), "PartyAction7_Form0 (0x51FAD0)"); }
+// original 0x51FAD0: set 7's action, member 0 - 0x65FCAC by +2.
+R1C_EXPORT void __cdecl PartyAction7_Member0(void) { ByStateRest1c(::bof3::Img(PartyAction7_Member0States_addr), "PartyAction7_Member0 (0x51FAD0)"); }
 
-// original 0x51FAF0: set 7's action, form 0, state 0 - Kind30Begin above.
-R1C_EXPORT void __cdecl PartyAction7_Form0Begin(void) { Kind30Begin("PartyAction7_Form0Begin (0x51FAF0)"); }
+// original 0x51FAF0: set 7's action, member 0, state 0 - Kind30Begin above.
+R1C_EXPORT void __cdecl PartyAction7_Member0Begin(void) { Kind30Begin("PartyAction7_Member0Begin (0x51FAF0)"); }
 
-// original 0x51FC60: set 7's form action, form 1 - 0x65FCB4 by +2.
-R1C_EXPORT void __cdecl PartyFormAction7_Form1(void) { ByStateRest1c(::bof3::Img(PartyFormAction7_Form1States_addr), "PartyFormAction7_Form1 (0x51FC60)"); }
+// original 0x51FC60: set 7's idle action, member 1 - 0x65FCB4 by +2.
+R1C_EXPORT void __cdecl PartyIdleAction7_Member1(void) { ByStateRest1c(::bof3::Img(PartyIdleAction7_Member1States_addr), "PartyIdleAction7_Member1 (0x51FC60)"); }
 
-// original 0x51FC80 (31 .data cells: state 1 of most form actions): at the side
+// original 0x51FC80 (31 .data cells: state 1 of most idle actions): at the side
 // (+8 equal to +3): Sprite_EnsureAnimation(0x40) at 3, (0x41) at 5, then +2 one
 // on; else +9 one down, and at 0: +9 = 2, +8 = (+8 + the sense +0xB) & 7,
 // Sprite_EnsureAnimation(+8).
@@ -2695,46 +2695,46 @@ R1C_EXPORT void __cdecl PartyAction_TurnStep(void) {
     SH_CALL(Sprite_EnsureAnimation)(Sprite_Current[8]);
 }
 
-// original 0x51FD00: set 7's form action, form 2 - 0x65FCC0 by +2.
-R1C_EXPORT void __cdecl PartyFormAction7_Form2(void) { ByStateRest1c(::bof3::Img(PartyFormAction7_Form2States_addr), "PartyFormAction7_Form2 (0x51FD00)"); }
+// original 0x51FD00: set 7's idle action, member 2 - 0x65FCC0 by +2.
+R1C_EXPORT void __cdecl PartyIdleAction7_Member2(void) { ByStateRest1c(::bof3::Img(PartyIdleAction7_Member2States_addr), "PartyIdleAction7_Member2 (0x51FD00)"); }
 
-// original 0x51FD20: set 7's action, form 2 - 0x65FCCC by +2.
-R1C_EXPORT void __cdecl PartyAction7_Form2(void) { ByStateRest1c(::bof3::Img(PartyAction7_Form2States_addr), "PartyAction7_Form2 (0x51FD20)"); }
+// original 0x51FD20: set 7's action, member 2 - 0x65FCCC by +2.
+R1C_EXPORT void __cdecl PartyAction7_Member2(void) { ByStateRest1c(::bof3::Img(PartyAction7_Member2States_addr), "PartyAction7_Member2 (0x51FD20)"); }
 
-// original 0x51FD40: set 7's action, form 2, state 0 - the steep test on the
-// ground's rise one step ahead (Form2Begin above).
-R1C_EXPORT void __cdecl PartyAction7_Form2Begin(void) { Form2Begin(); }
+// original 0x51FD40: set 7's action, member 2, state 0 - the steep test on the
+// ground's rise one step ahead (Member2Begin above).
+R1C_EXPORT void __cdecl PartyAction7_Member2Begin(void) { Member2Begin(); }
 
-// original 0x51FF20: set 7's action, form 2, state 1, with set 7's pickup.
-R1C_EXPORT void __cdecl PartyAction7_Form2Resolve(void) {
-    Form0ResolveRest1c(SH_CALL(PartyAction7_CellPickup), "PartyAction7_Form2Resolve (0x51FF20)");
+// original 0x51FF20: set 7's action, member 2, state 1, with set 7's pickup.
+R1C_EXPORT void __cdecl PartyAction7_Member2Resolve(void) {
+    Member0ResolveRest1c(SH_CALL(PartyAction7_CellPickup), "PartyAction7_Member2Resolve (0x51FF20)");
 }
 
 // original 0x520000: set 7's - the zenny's twentyfold.
 R1C_EXPORT unsigned char __cdecl PartyAction7_CellPickup(unsigned x, unsigned z) { return CellPickupRest1c(x, z, 20); }
 
-// original 0x520120: Field_FormActions[7] - PartyFormAction7_Forms 0x65FCD8.
-R1C_EXPORT void __cdecl PartyFormAction7_ByForm(void) { ByFormRest1c(::bof3::Img(PartyFormAction7_Forms_addr), "PartyFormAction7_ByForm (0x520120)"); }
+// original 0x520120: Field_IdleActions[7] - PartyIdleAction7_Members 0x65FCD8.
+R1C_EXPORT void __cdecl PartyIdleAction7_ByMember(void) { ByMemberRest1c(::bof3::Img(PartyIdleAction7_Members_addr), "PartyIdleAction7_ByMember (0x520120)"); }
 
-// original 0x520140: Field_ActionBySet[7] - PartyAction7_Forms 0x65FCE4.
-R1C_EXPORT void __cdecl PartyAction7_ByForm(void) { ByFormRest1c(::bof3::Img(PartyAction7_Forms_addr), "PartyAction7_ByForm (0x520140)"); }
+// original 0x520140: Field_ActionBySet[7] - PartyAction7_Members 0x65FCE4.
+R1C_EXPORT void __cdecl PartyAction7_ByMember(void) { ByMemberRest1c(::bof3::Img(PartyAction7_Members_addr), "PartyAction7_ByMember (0x520140)"); }
 
-// original 0x520160: set 8's form action, form 0 - 0x65FCF0 by +2.
-R1C_EXPORT void __cdecl PartyFormAction8_Form0(void) { ByStateRest1c(::bof3::Img(PartyFormAction8_Form0States_addr), "PartyFormAction8_Form0 (0x520160)"); }
+// original 0x520160: set 8's idle action, member 0 - 0x65FCF0 by +2.
+R1C_EXPORT void __cdecl PartyIdleAction8_Member0(void) { ByStateRest1c(::bof3::Img(PartyIdleAction8_Member0States_addr), "PartyIdleAction8_Member0 (0x520160)"); }
 
-// original 0x520180: set 8's action, form 0 - 0x65FCFC by +2.
-R1C_EXPORT void __cdecl PartyAction8_Form0(void) { ByStateRest1c(::bof3::Img(PartyAction8_Form0States_addr), "PartyAction8_Form0 (0x520180)"); }
+// original 0x520180: set 8's action, member 0 - 0x65FCFC by +2.
+R1C_EXPORT void __cdecl PartyAction8_Member0(void) { ByStateRest1c(::bof3::Img(PartyAction8_Member0States_addr), "PartyAction8_Member0 (0x520180)"); }
 
 // original 0x5201A0: set 8's - 0x51FAF0's code.
-R1C_EXPORT void __cdecl PartyAction8_Form0Begin(void) { Kind30Begin("PartyAction8_Form0Begin (0x5201A0)"); }
+R1C_EXPORT void __cdecl PartyAction8_Member0Begin(void) { Kind30Begin("PartyAction8_Member0Begin (0x5201A0)"); }
 
-// original 0x520310: set 8's form action, form 1 - 0x65FD04 by +2.
-R1C_EXPORT void __cdecl PartyFormAction8_Form1(void) { ByStateRest1c(::bof3::Img(PartyFormAction8_Form1States_addr), "PartyFormAction8_Form1 (0x520310)"); }
+// original 0x520310: set 8's idle action, member 1 - 0x65FD04 by +2.
+R1C_EXPORT void __cdecl PartyIdleAction8_Member1(void) { ByStateRest1c(::bof3::Img(PartyIdleAction8_Member1States_addr), "PartyIdleAction8_Member1 (0x520310)"); }
 
-// original 0x520330: set 8's action, form 1 - 0x65FD10 by +2.
-R1C_EXPORT void __cdecl PartyAction8_Form1(void) { ByStateRest1c(::bof3::Img(PartyAction8_Form1States_addr), "PartyAction8_Form1 (0x520330)"); }
+// original 0x520330: set 8's action, member 1 - 0x65FD10 by +2.
+R1C_EXPORT void __cdecl PartyAction8_Member1(void) { ByStateRest1c(::bof3::Img(PartyAction8_Member1States_addr), "PartyAction8_Member1 (0x520330)"); }
 
-// original 0x520350 (seven .data cells: state 2 of form 1 in sets 1, 2, 5 and
+// original 0x520350 (seven .data cells: state 2 of member 1 in sets 1, 2, 5 and
 // 8 and more): with +7 set, Sprite_ScriptTickOnce and, when it answers
 // non-zero, Sprite_EnsureAnimation(+8), +7 = 0; else Sprite_ScriptTickOnce and,
 // when it answers non-zero and effect object +0xB is no longer in use (+0 0),
@@ -2759,33 +2759,33 @@ R1C_EXPORT void __cdecl PartyAction_WaitEffectEnd(void) {
     Field_State[0x137] = 0;
 }
 
-// original 0x5203C0: set 8's form action, form 2 - 0x65FD1C by +2.
-R1C_EXPORT void __cdecl PartyFormAction8_Form2(void) { ByStateRest1c(::bof3::Img(PartyFormAction8_Form2States_addr), "PartyFormAction8_Form2 (0x5203C0)"); }
+// original 0x5203C0: set 8's idle action, member 2 - 0x65FD1C by +2.
+R1C_EXPORT void __cdecl PartyIdleAction8_Member2(void) { ByStateRest1c(::bof3::Img(PartyIdleAction8_Member2States_addr), "PartyIdleAction8_Member2 (0x5203C0)"); }
 
-// original 0x5203E0: set 8's action, form 2 - 0x65FD28 by +2.
-R1C_EXPORT void __cdecl PartyAction8_Form2(void) { ByStateRest1c(::bof3::Img(PartyAction8_Form2States_addr), "PartyAction8_Form2 (0x5203E0)"); }
+// original 0x5203E0: set 8's action, member 2 - 0x65FD28 by +2.
+R1C_EXPORT void __cdecl PartyAction8_Member2(void) { ByStateRest1c(::bof3::Img(PartyAction8_Member2States_addr), "PartyAction8_Member2 (0x5203E0)"); }
 
-// original 0x520400: set 8's action, form 2, state 0 - 0x51FD40's code.
-R1C_EXPORT void __cdecl PartyAction8_Form2Begin(void) { Form2Begin(); }
+// original 0x520400: set 8's action, member 2, state 0 - 0x51FD40's code.
+R1C_EXPORT void __cdecl PartyAction8_Member2Begin(void) { Member2Begin(); }
 
-// original 0x5205E0: set 8's action, form 2, state 1, with set 8's pickup.
-R1C_EXPORT void __cdecl PartyAction8_Form2Resolve(void) {
-    Form0ResolveRest1c(SH_CALL(PartyAction8_CellPickup), "PartyAction8_Form2Resolve (0x5205E0)");
+// original 0x5205E0: set 8's action, member 2, state 1, with set 8's pickup.
+R1C_EXPORT void __cdecl PartyAction8_Member2Resolve(void) {
+    Member0ResolveRest1c(SH_CALL(PartyAction8_CellPickup), "PartyAction8_Member2Resolve (0x5205E0)");
 }
 
 // original 0x5206C0: set 8's - the zenny's twentyfold.
 R1C_EXPORT unsigned char __cdecl PartyAction8_CellPickup(unsigned x, unsigned z) { return CellPickupRest1c(x, z, 20); }
 
-// original 0x5207E0: Field_FormActions[8] - PartyFormAction8_Forms 0x65FD34.
-R1C_EXPORT void __cdecl PartyFormAction8_ByForm(void) { ByFormRest1c(::bof3::Img(PartyFormAction8_Forms_addr), "PartyFormAction8_ByForm (0x5207E0)"); }
+// original 0x5207E0: Field_IdleActions[8] - PartyIdleAction8_Members 0x65FD34.
+R1C_EXPORT void __cdecl PartyIdleAction8_ByMember(void) { ByMemberRest1c(::bof3::Img(PartyIdleAction8_Members_addr), "PartyIdleAction8_ByMember (0x5207E0)"); }
 
-// original 0x520800: Field_ActionBySet[8] - PartyAction8_Forms 0x65FD40.
-R1C_EXPORT void __cdecl PartyAction8_ByForm(void) { ByFormRest1c(::bof3::Img(PartyAction8_Forms_addr), "PartyAction8_ByForm (0x520800)"); }
+// original 0x520800: Field_ActionBySet[8] - PartyAction8_Members 0x65FD40.
+R1C_EXPORT void __cdecl PartyAction8_ByMember(void) { ByMemberRest1c(::bof3::Img(PartyAction8_Members_addr), "PartyAction8_ByMember (0x520800)"); }
 
-// original 0x520820: set 9's form action, form 0 (R1D's 0x521320 by +0x2C) - 0x65FD4C by +2.
-R1C_EXPORT void __cdecl PartyFormAction9_Form0(void) { ByStateRest1c(::bof3::Img(PartyFormAction9_Form0States_addr), "PartyFormAction9_Form0 (0x520820)"); }
+// original 0x520820: set 9's idle action, member 0 (R1D's 0x521320 by +0x2C) - 0x65FD4C by +2.
+R1C_EXPORT void __cdecl PartyIdleAction9_Member0(void) { ByStateRest1c(::bof3::Img(PartyIdleAction9_Member0States_addr), "PartyIdleAction9_Member0 (0x520820)"); }
 
-// original 0x520840 (34 .data cells: state 0 of most form actions): the side
+// original 0x520840 (34 .data cells: state 0 of most idle actions): the side
 // the direction +8 is nearer, 3 or 5 (|d - 3| against |d - 5| as ints; a tie
 // is 3): +0xB = Sprite_TurnSense(that side), +3 = it; then +9 = 2, +2 one on.
 R1C_EXPORT void __cdecl PartyAction_TurnToSide(void) {
@@ -2800,55 +2800,55 @@ R1C_EXPORT void __cdecl PartyAction_TurnToSide(void) {
     ++Sprite_Current[2];
 }
 
-// original 0x5208B0: set 9's action, form 0 (R1D's 0x521340) - 0x65FD58 by +2.
-R1C_EXPORT void __cdecl PartyAction9_Form0(void) { ByStateRest1c(::bof3::Img(PartyAction9_Form0States_addr), "PartyAction9_Form0 (0x5208B0)"); }
+// original 0x5208B0: set 9's action, member 0 (R1D's 0x521340) - 0x65FD58 by +2.
+R1C_EXPORT void __cdecl PartyAction9_Member0(void) { ByStateRest1c(::bof3::Img(PartyAction9_Member0States_addr), "PartyAction9_Member0 (0x5208B0)"); }
 
 // original 0x5208D0: set 9's - 0x51FAF0's code.
-R1C_EXPORT void __cdecl PartyAction9_Form0Begin(void) { Kind30Begin("PartyAction9_Form0Begin (0x5208D0)"); }
+R1C_EXPORT void __cdecl PartyAction9_Member0Begin(void) { Kind30Begin("PartyAction9_Member0Begin (0x5208D0)"); }
 
-// original 0x520A40: set 9's form action, form 1 - 0x65FD60 by +2.
-R1C_EXPORT void __cdecl PartyFormAction9_Form1(void) { ByStateRest1c(::bof3::Img(PartyFormAction9_Form1States_addr), "PartyFormAction9_Form1 (0x520A40)"); }
+// original 0x520A40: set 9's idle action, member 1 - 0x65FD60 by +2.
+R1C_EXPORT void __cdecl PartyIdleAction9_Member1(void) { ByStateRest1c(::bof3::Img(PartyIdleAction9_Member1States_addr), "PartyIdleAction9_Member1 (0x520A40)"); }
 
-// original 0x520A60: set 9's action, form 1 - 0x65FD6C by +2.
-R1C_EXPORT void __cdecl PartyAction9_Form1(void) { ByStateRest1c(::bof3::Img(PartyAction9_Form1States_addr), "PartyAction9_Form1 (0x520A60)"); }
+// original 0x520A60: set 9's action, member 1 - 0x65FD6C by +2.
+R1C_EXPORT void __cdecl PartyAction9_Member1(void) { ByStateRest1c(::bof3::Img(PartyAction9_Member1States_addr), "PartyAction9_Member1 (0x520A60)"); }
 
-// original 0x520A80: its state 0 - PartyAction9_Form1State0Steps 0x65FD74 by +3.
-R1C_EXPORT void __cdecl PartyAction9_Form1State0(void) { ByStepRest1c(::bof3::Img(PartyAction9_Form1State0Steps_addr), "PartyAction9_Form1State0 (0x520A80)"); }
+// original 0x520A80: its state 0 - PartyAction9_Member1State0Steps 0x65FD74 by +3.
+R1C_EXPORT void __cdecl PartyAction9_Member1State0(void) { ByStepRest1c(::bof3::Img(PartyAction9_Member1State0Steps_addr), "PartyAction9_Member1State0 (0x520A80)"); }
 
-// original 0x520AA0: set 9's action, form 1, state 0, step 0 - 0x51F670's code.
-R1C_EXPORT void __cdecl PartyAction9_Form1Begin(void) { BlockedBegin(); }
+// original 0x520AA0: set 9's action, member 1, state 0, step 0 - 0x51F670's code.
+R1C_EXPORT void __cdecl PartyAction9_Member1Begin(void) { BlockedBegin(); }
 
-// original 0x520B30: set 9's action, form 1, state 0, step 1, with set 9's cell hit.
-R1C_EXPORT void __cdecl PartyAction9_Form1Resolve(void) {
-    BlockedResolve(SH_CALL(PartyAction9_CellHit), "PartyAction9_Form1Resolve (0x520B30)");
+// original 0x520B30: set 9's action, member 1, state 0, step 1, with set 9's cell hit.
+R1C_EXPORT void __cdecl PartyAction9_Member1Resolve(void) {
+    BlockedResolve(SH_CALL(PartyAction9_CellHit), "PartyAction9_Member1Resolve (0x520B30)");
 }
 
 // original 0x520C80: set 9's - 0x51F880's code.
 R1C_EXPORT unsigned char __cdecl PartyAction9_CellHit(unsigned x, unsigned z) { return CellHitRest1c(x, z); }
 
 // The states with steps: by the byte +3.
-extern "C" void __cdecl PartyAction9_Form1State1(void) {
-    Jump(::bof3::Img(PartyAction9_Form1State1Steps_addr), 3, Sprite_Current[3], "PartyAction9_Form1State1 (0x520E10)");
+extern "C" void __cdecl PartyAction9_Member1State1(void) {
+    Jump(::bof3::Img(PartyAction9_Member1State1Steps_addr), 3, Sprite_Current[3], "PartyAction9_Member1State1 (0x520E10)");
 }
 
-// original 0x520E30 (0x35 bytes), PartyAction9_Form1State1Steps[0]:
+// original 0x520E30 (0x35 bytes), PartyAction9_Member1State1Steps[0]:
 // PartyAction_SideProbes, Sprite_EnsureAnimation((+8 - 1) / 2 + 0x42), +0xA =
 // 0xB, +3 = 1.
-extern "C" void __cdecl PartyAction9_Form1Start(void) {
+extern "C" void __cdecl PartyAction9_Member1Start(void) {
     SH_CALL(PartyAction_SideProbes)();
     SH_CALL(Sprite_EnsureAnimation)(Pose(Sprite_Current[8], 0x42));
     Sprite_Current[0xA] = 0xB;
     Sprite_Current[3] = 1;
 }
 
-// The forms: by the state byte +2.
-extern "C" void __cdecl PartyFormAction9_Form2(void) { Jump(::bof3::Img(PartyFormAction9_Form2States_addr), 3, Sprite_Current[2], "PartyFormAction9_Form2 (0x520E70)"); }
+// The members: by the state byte +2.
+extern "C" void __cdecl PartyIdleAction9_Member2(void) { Jump(::bof3::Img(PartyIdleAction9_Member2States_addr), 3, Sprite_Current[2], "PartyIdleAction9_Member2 (0x520E70)"); }
 
 // original 0x520E90 (0x87 bytes), entry 0 of eleven state tables: Cond_ByteFA
 // 0xF - Field_State +0x137 = 0 and nothing else. Otherwise, d = +8: the target
 // side is 5 when |d - 3| > |d - 5| (signed, cdq), else 3; +0xB =
 // Sprite_TurnSense(target), +3 = target, +9 = 2, +2 one on.
-extern "C" void __cdecl PartyFormAction_TurnToSide(void) {
+extern "C" void __cdecl PartyIdleAction_TurnToSide(void) {
     if (static_cast<unsigned char>(Cond_ByteFA) == 0xF) {
         Field_State[0x137] = 0;
         return;
@@ -2862,35 +2862,35 @@ extern "C" void __cdecl PartyFormAction_TurnToSide(void) {
     ++Sprite_Current[2];
 }
 
-extern "C" void __cdecl PartyAction9_Form2(void) { Jump(::bof3::Img(PartyAction9_Form2States_addr), 3, Sprite_Current[2], "PartyAction9_Form2 (0x520F20)"); }
+extern "C" void __cdecl PartyAction9_Member2(void) { Jump(::bof3::Img(PartyAction9_Member2States_addr), 3, Sprite_Current[2], "PartyAction9_Member2 (0x520F20)"); }
 
 // originals 0x520F40 / 0x521600 / 0x521CC0 (0x1D4 bytes each, the same
 // instructions): FormBegin above.
-extern "C" void __cdecl PartyAction9_Form2Begin(void) { FormBegin(); }
+extern "C" void __cdecl PartyAction9_Member2Begin(void) { FormBegin(); }
 
 // originals 0x521120 / 0x5217E0 / 0x521EA0 (0xDB bytes each): FormResolve,
 // each calling its own set's pickup (its E8 sites at +0x8F, +0xA5, +0xB9).
-extern "C" void __cdecl PartyAction9_Form2Resolve(void) {
-    FormResolve(SH_CALL(PartyAction9_CellPickup), "PartyAction9_Form2Resolve (0x521120)");
+extern "C" void __cdecl PartyAction9_Member2Resolve(void) {
+    FormResolve(SH_CALL(PartyAction9_CellPickup), "PartyAction9_Member2Resolve (0x521120)");
 }
 
 // originals 0x521200 / 0x5218C0 / 0x521F80 (0x11F bytes each): CellPickupRest1d.
 extern "C" unsigned char __cdecl PartyAction9_CellPickup(unsigned x, unsigned z) { return CellPickupRest1d(x, z); }
 
-extern "C" void __cdecl PartyFormAction9_ByForm(void) {
-    Jump(::bof3::Img(PartyFormAction9_Forms_addr), 3, rv::Current<records::PartyMember>()->column, "PartyFormAction9_ByForm (0x521320)");
+extern "C" void __cdecl PartyIdleAction9_ByMember(void) {
+    Jump(::bof3::Img(PartyIdleAction9_Members_addr), 3, rv::Current<records::PartyMember>()->column, "PartyIdleAction9_ByMember (0x521320)");
 }
 
-// Field_ActionBySet's and Field_FormActions' entries for sets 9..12: by the u16
-// form word +0x2C.
-extern "C" void __cdecl PartyAction9_ByForm(void) { Jump(::bof3::Img(PartyAction9_Forms_addr), 3, rv::Current<records::PartyMember>()->column, "PartyAction9_ByForm (0x521340)"); }
+// Field_ActionBySet's and Field_IdleActions' entries for sets 9..12: by the u16
+// member word +0x2C.
+extern "C" void __cdecl PartyAction9_ByMember(void) { Jump(::bof3::Img(PartyAction9_Members_addr), 3, rv::Current<records::PartyMember>()->column, "PartyAction9_ByMember (0x521340)"); }
 
-extern "C" void __cdecl PartyFormAction10_Form0(void) { Jump(::bof3::Img(PartyFormAction10_Form0States_addr), 3, Sprite_Current[2], "PartyFormAction10_Form0 (0x521360)"); }
+extern "C" void __cdecl PartyIdleAction10_Member0(void) { Jump(::bof3::Img(PartyIdleAction10_Member0States_addr), 3, Sprite_Current[2], "PartyIdleAction10_Member0 (0x521360)"); }
 
-extern "C" void __cdecl PartyAction10_Form0(void) { Jump(::bof3::Img(PartyAction10_Form0States_addr), 2, Sprite_Current[2], "PartyAction10_Form0 (0x521380)"); }
+extern "C" void __cdecl PartyAction10_Member0(void) { Jump(::bof3::Img(PartyAction10_Member0States_addr), 2, Sprite_Current[2], "PartyAction10_Member0 (0x521380)"); }
 
 // originals 0x5213A0 / 0x521AD0 (0x166 bytes each): Kind30BeginRest1d.
-extern "C" void __cdecl PartyAction10_Form0Begin(void) { Kind30BeginRest1d("PartyAction10_Form0Begin (0x5213A0)"); }
+extern "C" void __cdecl PartyAction10_Member0Begin(void) { Kind30BeginRest1d("PartyAction10_Member0Begin (0x5213A0)"); }
 
 // original 0x521510 (0xAA bytes): 0xFF unless Field_State +0x89 is 2 and its
 // +0x138 bit 0 clear. The point one step ahead of Sprite_Current, read once;
@@ -2918,21 +2918,21 @@ extern "C" unsigned char __cdecl PartyAction_Kind30Ahead(void) {
     return 0xFF;
 }
 
-extern "C" void __cdecl PartyFormAction10_Form1(void) { Jump(::bof3::Img(PartyFormAction10_Form1States_addr), 3, Sprite_Current[2], "PartyFormAction10_Form1 (0x5215C0)"); }
+extern "C" void __cdecl PartyIdleAction10_Member1(void) { Jump(::bof3::Img(PartyIdleAction10_Member1States_addr), 3, Sprite_Current[2], "PartyIdleAction10_Member1 (0x5215C0)"); }
 
-extern "C" void __cdecl PartyAction10_Form1(void) { Jump(::bof3::Img(PartyAction10_Form1States_addr), 3, Sprite_Current[2], "PartyAction10_Form1 (0x5215E0)"); }
+extern "C" void __cdecl PartyAction10_Member1(void) { Jump(::bof3::Img(PartyAction10_Member1States_addr), 3, Sprite_Current[2], "PartyAction10_Member1 (0x5215E0)"); }
 
-extern "C" void __cdecl PartyAction10_Form1Begin(void) { FormBegin(); }
+extern "C" void __cdecl PartyAction10_Member1Begin(void) { FormBegin(); }
 
-extern "C" void __cdecl PartyAction10_Form1Resolve(void) {
-    FormResolve(SH_CALL(PartyAction10_CellPickup), "PartyAction10_Form1Resolve (0x5217E0)");
+extern "C" void __cdecl PartyAction10_Member1Resolve(void) {
+    FormResolve(SH_CALL(PartyAction10_CellPickup), "PartyAction10_Member1Resolve (0x5217E0)");
 }
 
 extern "C" unsigned char __cdecl PartyAction10_CellPickup(unsigned x, unsigned z) { return CellPickupRest1d(x, z); }
 
-extern "C" void __cdecl PartyFormAction10_Form2(void) { Jump(::bof3::Img(PartyFormAction10_Form2States_addr), 3, Sprite_Current[2], "PartyFormAction10_Form2 (0x5219E0)"); }
+extern "C" void __cdecl PartyIdleAction10_Member2(void) { Jump(::bof3::Img(PartyIdleAction10_Member2States_addr), 3, Sprite_Current[2], "PartyIdleAction10_Member2 (0x5219E0)"); }
 
-extern "C" void __cdecl PartyAction10_Form2(void) { Jump(::bof3::Img(PartyAction10_Form2States_addr), 2, Sprite_Current[2], "PartyAction10_Form2 (0x521A00)"); }
+extern "C" void __cdecl PartyAction10_Member2(void) { Jump(::bof3::Img(PartyAction10_Member2States_addr), 2, Sprite_Current[2], "PartyAction10_Member2 (0x521A00)"); }
 
 // original 0x521A20 (0x2A bytes), entry 1 after 0x5252B0 in seven tables:
 // Field_State +0x137 = 0 when effect object +0xB's in-use byte is 0; then a
@@ -2946,19 +2946,19 @@ extern "C" void __cdecl PartyAction_WaitEffectDone(void) {
     SH_CALL(Sprite_ScriptTick)();
 }
 
-extern "C" void __cdecl PartyFormAction10_ByForm(void) {
-    Jump(::bof3::Img(PartyFormAction10_Forms_addr), 3, rv::Current<records::PartyMember>()->column, "PartyFormAction10_ByForm (0x521A50)");
+extern "C" void __cdecl PartyIdleAction10_ByMember(void) {
+    Jump(::bof3::Img(PartyIdleAction10_Members_addr), 3, rv::Current<records::PartyMember>()->column, "PartyIdleAction10_ByMember (0x521A50)");
 }
 
-extern "C" void __cdecl PartyAction10_ByForm(void) {
-    Jump(::bof3::Img(PartyAction10_Forms_addr), 3, rv::Current<records::PartyMember>()->column, "PartyAction10_ByForm (0x521A70)");
+extern "C" void __cdecl PartyAction10_ByMember(void) {
+    Jump(::bof3::Img(PartyAction10_Members_addr), 3, rv::Current<records::PartyMember>()->column, "PartyAction10_ByMember (0x521A70)");
 }
 
-extern "C" void __cdecl PartyFormAction11_Form0(void) { Jump(::bof3::Img(PartyFormAction11_Form0States_addr), 3, Sprite_Current[2], "PartyFormAction11_Form0 (0x521A90)"); }
+extern "C" void __cdecl PartyIdleAction11_Member0(void) { Jump(::bof3::Img(PartyIdleAction11_Member0States_addr), 3, Sprite_Current[2], "PartyIdleAction11_Member0 (0x521A90)"); }
 
-extern "C" void __cdecl PartyAction11_Form0(void) { Jump(::bof3::Img(PartyAction11_Form0States_addr), 2, Sprite_Current[2], "PartyAction11_Form0 (0x521AB0)"); }
+extern "C" void __cdecl PartyAction11_Member0(void) { Jump(::bof3::Img(PartyAction11_Member0States_addr), 2, Sprite_Current[2], "PartyAction11_Member0 (0x521AB0)"); }
 
-extern "C" void __cdecl PartyAction11_Form0Begin(void) { Kind30BeginRest1d("PartyAction11_Form0Begin (0x521AD0)"); }
+extern "C" void __cdecl PartyAction11_Member0Begin(void) { Kind30BeginRest1d("PartyAction11_Member0Begin (0x521AD0)"); }
 
 // original 0x521C40 (0x33 bytes), eight tables: +9 at 0 - Field_State +0x137 =
 // 0 and Field_ScriptFlags &= 0xEFFF; else +9 one down and Field_LeaderStepTick.
@@ -2976,40 +2976,40 @@ extern "C" void __cdecl PartyAction_StepCountdown(void) {
     SH_CALL(Sprite_ScriptTick)();
 }
 
-extern "C" void __cdecl PartyFormAction11_Form1(void) { Jump(::bof3::Img(PartyFormAction11_Form1States_addr), 3, Sprite_Current[2], "PartyFormAction11_Form1 (0x521C80)"); }
+extern "C" void __cdecl PartyIdleAction11_Member1(void) { Jump(::bof3::Img(PartyIdleAction11_Member1States_addr), 3, Sprite_Current[2], "PartyIdleAction11_Member1 (0x521C80)"); }
 
-extern "C" void __cdecl PartyAction11_Form1(void) { Jump(::bof3::Img(PartyAction11_Form1States_addr), 3, Sprite_Current[2], "PartyAction11_Form1 (0x521CA0)"); }
+extern "C" void __cdecl PartyAction11_Member1(void) { Jump(::bof3::Img(PartyAction11_Member1States_addr), 3, Sprite_Current[2], "PartyAction11_Member1 (0x521CA0)"); }
 
-extern "C" void __cdecl PartyAction11_Form1Begin(void) { FormBegin(); }
+extern "C" void __cdecl PartyAction11_Member1Begin(void) { FormBegin(); }
 
-extern "C" void __cdecl PartyAction11_Form1Resolve(void) {
-    FormResolve(SH_CALL(PartyAction11_CellPickup), "PartyAction11_Form1Resolve (0x521EA0)");
+extern "C" void __cdecl PartyAction11_Member1Resolve(void) {
+    FormResolve(SH_CALL(PartyAction11_CellPickup), "PartyAction11_Member1Resolve (0x521EA0)");
 }
 
 extern "C" unsigned char __cdecl PartyAction11_CellPickup(unsigned x, unsigned z) { return CellPickupRest1d(x, z); }
 
-extern "C" void __cdecl PartyFormAction11_ByForm(void) {
-    Jump(::bof3::Img(PartyFormAction11_Forms_addr), 3, rv::Current<records::PartyMember>()->column, "PartyFormAction11_ByForm (0x5220A0)");
+extern "C" void __cdecl PartyIdleAction11_ByMember(void) {
+    Jump(::bof3::Img(PartyIdleAction11_Members_addr), 3, rv::Current<records::PartyMember>()->column, "PartyIdleAction11_ByMember (0x5220A0)");
 }
 
-extern "C" void __cdecl PartyAction11_ByForm(void) {
-    Jump(::bof3::Img(PartyAction11_Forms_addr), 3, rv::Current<records::PartyMember>()->column, "PartyAction11_ByForm (0x5220C0)");
+extern "C" void __cdecl PartyAction11_ByMember(void) {
+    Jump(::bof3::Img(PartyAction11_Members_addr), 3, rv::Current<records::PartyMember>()->column, "PartyAction11_ByMember (0x5220C0)");
 }
 
-extern "C" void __cdecl PartyFormAction12_Form0(void) { Jump(::bof3::Img(PartyFormAction12_Form0States_addr), 3, Sprite_Current[2], "PartyFormAction12_Form0 (0x5220E0)"); }
+extern "C" void __cdecl PartyIdleAction12_Member0(void) { Jump(::bof3::Img(PartyIdleAction12_Member0States_addr), 3, Sprite_Current[2], "PartyIdleAction12_Member0 (0x5220E0)"); }
 
-extern "C" void __cdecl PartyAction12_Form0(void) { Jump(::bof3::Img(PartyAction12_Form0States_addr), 2, Sprite_Current[2], "PartyAction12_Form0 (0x522100)"); }
+extern "C" void __cdecl PartyAction12_Member0(void) { Jump(::bof3::Img(PartyAction12_Member0States_addr), 2, Sprite_Current[2], "PartyAction12_Member0 (0x522100)"); }
 
-extern "C" void __cdecl PartyAction12_Form0State0(void) {
-    Jump(::bof3::Img(PartyAction12_Form0State0Steps_addr), 5, Sprite_Current[3], "PartyAction12_Form0State0 (0x522120)");
+extern "C" void __cdecl PartyAction12_Member0State0(void) {
+    Jump(::bof3::Img(PartyAction12_Member0State0Steps_addr), 5, Sprite_Current[3], "PartyAction12_Member0State0 (0x522120)");
 }
 
-// original 0x522140 (0xA0 bytes), PartyAction12_Form0State0Steps[0]: an even
+// original 0x522140 (0xA0 bytes), PartyAction12_Member0State0Steps[0]: an even
 // direction turned one eighth back; when PartyAction_BlockedAhead answers 0
 // that way, two on, and when it answers 0 there too, back to the first turn.
 // Sound_PlayEffect(+0x2C + 0x100), the pose (+8 - 1) / 2 + 0x42, then +0xB =
 // 0, +6 = 0, +0xA = 8, +3 = 1.
-extern "C" void __cdecl PartyAction12_Form0Begin(void) {
+extern "C" void __cdecl PartyAction12_Member0Begin(void) {
     unsigned char* const s = Sprite_Current;
     if ((s[8] & 1) == 0) {
         s[8] = static_cast<unsigned char>((s[8] - 1) & 7);
@@ -3026,7 +3026,7 @@ extern "C" void __cdecl PartyAction12_Form0Begin(void) {
     Sprite_Current[3] = 1;
 }
 
-// original 0x5221E0 (0x140 bytes), PartyAction12_Form0State0Steps[1]: with +0xA
+// original 0x5221E0 (0x140 bytes), PartyAction12_Member0State0Steps[1]: with +0xA
 // not 0, one down; when that reaches 0: Field_EffectAhead's object (the byte
 // signed: movsx) gets +8 = the direction and +0xA = 1,
 // Sound_PlayEffect(0x10B), +6 = its index and +3 one on - and one on again
@@ -3034,7 +3034,7 @@ extern "C" void __cdecl PartyAction12_Form0Begin(void) {
 // 0) finds gets +0x80 bit 0 (signed) and Sound_PlayEffect(0x10B), then the cells
 // tried with PartyAction12_CellHit; +3 one on. Sprite_ScriptTickOnce every
 // time.
-extern "C" void __cdecl PartyAction12_Form0Resolve(void) {
+extern "C" void __cdecl PartyAction12_Member0Resolve(void) {
     unsigned char* const s = Sprite_Current;
     const unsigned char count = s[0xA];
     if (count != 0) {
@@ -3043,7 +3043,7 @@ extern "C" void __cdecl PartyAction12_Form0Resolve(void) {
             const unsigned char e = SH_CALL(Field_EffectAhead)();
             if (e != 0xFF) {
                 unsigned char* const r = EffectChecked(static_cast<unsigned>(static_cast<int>(static_cast<signed char>(e))),
-                                                       "PartyAction12_Form0Resolve (0x5221E0)");
+                                                       "PartyAction12_Member0Resolve (0x5221E0)");
                 r[8] = Sprite_Current[8];
                 r[0xA] = 1;
                 SH_CALL(Sound_PlayEffect)(0x10B);
@@ -3054,7 +3054,7 @@ extern "C" void __cdecl PartyAction12_Form0Resolve(void) {
                 TwoAheadRest1d(x, z);
                 const unsigned char found = SH_CALL(Sprite_ObjectAt)(static_cast<std::int32_t>(x), static_cast<std::int32_t>(z), 0);
                 if (found != 0xFF) {
-                    MarkObjectRest1d(found, true, "PartyAction12_Form0Resolve (0x5221E0)");
+                    MarkObjectRest1d(found, true, "PartyAction12_Member0Resolve (0x5221E0)");
                     SH_CALL(Sound_PlayEffect)(0x10B);
                 }
                 TryCells(SH_CALL(PartyAction12_CellHit), x, z);
@@ -3114,17 +3114,17 @@ extern "C" unsigned char __cdecl PartyAction12_CellHit(unsigned x, unsigned z) {
     return 1;
 }
 
-extern "C" void __cdecl PartyAction12_Form0State1(void) {
-    Jump(::bof3::Img(PartyAction12_Form0State1Steps_addr), 3, Sprite_Current[3], "PartyAction12_Form0State1 (0x5224B0)");
+extern "C" void __cdecl PartyAction12_Member0State1(void) {
+    Jump(::bof3::Img(PartyAction12_Member0State1Steps_addr), 3, Sprite_Current[3], "PartyAction12_Member0State1 (0x5224B0)");
 }
 
-// original 0x5224D0 (0x81 bytes), PartyAction12_Form0State1Steps[1] (and
+// original 0x5224D0 (0x81 bytes), PartyAction12_Member0State1Steps[1] (and
 // 0x65FBF8's): Sprite_ScriptTickOnce answering not 0 - Sprite_EnsureAnimation(+8)
 // and +3 = 2. Else with +0xA not 0, one down; reaching 0: effect object +0xB
 // gets +8 = the direction; +7 = 1 when it is 0; the object (+0xB read again)
 // gets +0xA = +7; Sound_PlayEffect(0x10B). +0xB is read unchecked; ours aborts
 // at 20 and above (section 5, L2).
-extern "C" void __cdecl PartyAction12_Form0EffectSet(void) {
+extern "C" void __cdecl PartyAction12_Member0EffectSet(void) {
     if (SH_CALL(Sprite_ScriptTickOnce)() != 0) {
         SH_CALL(Sprite_EnsureAnimation)(Sprite_Current[8]);
         Sprite_Current[3] = 2;
@@ -3136,7 +3136,7 @@ extern "C" void __cdecl PartyAction12_Form0EffectSet(void) {
     s[0xA] = static_cast<unsigned char>(count - 1);
     unsigned char* const c = Sprite_Current;
     if (c[0xA] != 0) return;
-    const char* const who = "PartyAction12_Form0EffectSet (0x5224D0)";
+    const char* const who = "PartyAction12_Member0EffectSet (0x5224D0)";
     const unsigned char direction = c[8];
     EffectChecked(c[0xB], who)[8] = direction;
     if (c[7] == 0) c[7] = 1;
@@ -3163,35 +3163,35 @@ extern "C" unsigned char __cdecl PartyAction_BlockedAhead(void) {
     return blocked;
 }
 
-extern "C" void __cdecl PartyFormAction12_Form1(void) { Jump(::bof3::Img(PartyFormAction12_Form1States_addr), 3, Sprite_Current[2], "PartyFormAction12_Form1 (0x522650)"); }
+extern "C" void __cdecl PartyIdleAction12_Member1(void) { Jump(::bof3::Img(PartyIdleAction12_Member1States_addr), 3, Sprite_Current[2], "PartyIdleAction12_Member1 (0x522650)"); }
 
-extern "C" void __cdecl PartyFormAction12_ByForm(void) {
-    Jump(::bof3::Img(PartyFormAction12_Forms_addr), 3, rv::Current<records::PartyMember>()->column, "PartyFormAction12_ByForm (0x522670)");
+extern "C" void __cdecl PartyIdleAction12_ByMember(void) {
+    Jump(::bof3::Img(PartyIdleAction12_Members_addr), 3, rv::Current<records::PartyMember>()->column, "PartyIdleAction12_ByMember (0x522670)");
 }
 
-extern "C" void __cdecl PartyAction12_ByForm(void) {
-    Jump(::bof3::Img(PartyAction12_Forms_addr), 3, rv::Current<records::PartyMember>()->column, "PartyAction12_ByForm (0x522690)");
+extern "C" void __cdecl PartyAction12_ByMember(void) {
+    Jump(::bof3::Img(PartyAction12_Members_addr), 3, rv::Current<records::PartyMember>()->column, "PartyAction12_ByMember (0x522690)");
 }
 
-extern "C" void __cdecl PartyFormAction13_Form0(void) { Jump(::bof3::Img(PartyFormAction13_Form0States_addr), 3, Sprite_Current[2], "PartyFormAction13_Form0 (0x5226B0)"); }
+extern "C" void __cdecl PartyIdleAction13_Member0(void) { Jump(::bof3::Img(PartyIdleAction13_Member0States_addr), 3, Sprite_Current[2], "PartyIdleAction13_Member0 (0x5226B0)"); }
 
 // original 0x5226D0 (0xD bytes): Field_State +0x137 = 0.
 extern "C" void __cdecl PartyAction_NoAction(void) { Field_State[0x137] = 0; }
 
-extern "C" void __cdecl PartyFormAction13_Form1(void) { ByState2("PartyFormAction13_Form1 (0x5226E0)", Table(PartyFormAction13_Form1States), 3); }
+extern "C" void __cdecl PartyIdleAction13_Member1(void) { ByState2("PartyIdleAction13_Member1 (0x5226E0)", Table(PartyIdleAction13_Member1States), 3); }
 
-extern "C" void __cdecl PartyAction13_Form1(void) { ByState2("PartyAction13_Form1 (0x522700)", Table(PartyAction13_Form1States), 3); }
+extern "C" void __cdecl PartyAction13_Member1(void) { ByState2("PartyAction13_Member1 (0x522700)", Table(PartyAction13_Member1States), 3); }
 
-extern "C" void __cdecl PartyFormAction13_Form2(void) { ByState2("PartyFormAction13_Form2 (0x522720)", Table(PartyFormAction13_Form2States), 3); }
+extern "C" void __cdecl PartyIdleAction13_Member2(void) { ByState2("PartyIdleAction13_Member2 (0x522720)", Table(PartyIdleAction13_Member2States), 3); }
 
-extern "C" void __cdecl PartyAction13_Form2(void) { ByState2("PartyAction13_Form2 (0x522740)", Table(PartyAction13_Form2States), 3); }
+extern "C" void __cdecl PartyAction13_Member2(void) { ByState2("PartyAction13_Member2 (0x522740)", Table(PartyAction13_Member2States), 3); }
 
 // originals 0x522760, 0x5230D0, 0x523550 (0x1D4 bytes each).
-extern "C" void __cdecl PartyAction13_Form2Begin(void) { Form2BeginRest1e(); }
+extern "C" void __cdecl PartyAction13_Member2Begin(void) { Member2BeginRest1e(); }
 
 // originals 0x522940, 0x5232B0, 0x523730 (0xDB bytes each).
-extern "C" void __cdecl PartyAction13_Form2Resolve(void) {
-    Form2Resolve("PartyAction13_Form2Resolve (0x522940)", &PartyAction13_CellPickup);
+extern "C" void __cdecl PartyAction13_Member2Resolve(void) {
+    Member2Resolve("PartyAction13_Member2Resolve (0x522940)", &PartyAction13_CellPickup);
 }
 
 // originals 0x522A20, 0x523390, 0x523810 (0x11F bytes each). The original also
@@ -3199,17 +3199,17 @@ extern "C" void __cdecl PartyAction13_Form2Resolve(void) {
 // stack, which no caller reads again).
 extern "C" unsigned char __cdecl PartyAction13_CellPickup(unsigned x, unsigned z) { return CellPickupRest1e(x, z); }
 
-extern "C" void __cdecl PartyFormAction13_ByForm(void) { ByFormRest1e("PartyFormAction13_ByForm (0x522B40)", Table(PartyFormAction13_Forms)); }
+extern "C" void __cdecl PartyIdleAction13_ByMember(void) { ByMemberRest1e("PartyIdleAction13_ByMember (0x522B40)", Table(PartyIdleAction13_Members)); }
 
-extern "C" void __cdecl PartyAction13_ByForm(void) { ByFormRest1e("PartyAction13_ByForm (0x522B60)", Table(PartyAction13_Forms)); }
+extern "C" void __cdecl PartyAction13_ByMember(void) { ByMemberRest1e("PartyAction13_ByMember (0x522B60)", Table(PartyAction13_Members)); }
 
-extern "C" void __cdecl PartyFormAction14_Form0(void) { ByState2("PartyFormAction14_Form0 (0x522B80)", Table(PartyFormAction14_Form0States), 3); }
+extern "C" void __cdecl PartyIdleAction14_Member0(void) { ByState2("PartyIdleAction14_Member0 (0x522B80)", Table(PartyIdleAction14_Member0States), 3); }
 
-extern "C" void __cdecl PartyFormAction14_Form1(void) { ByState2("PartyFormAction14_Form1 (0x522BA0)", Table(PartyFormAction14_Form1States), 3); }
+extern "C" void __cdecl PartyIdleAction14_Member1(void) { ByState2("PartyIdleAction14_Member1 (0x522BA0)", Table(PartyIdleAction14_Member1States), 3); }
 
-extern "C" void __cdecl PartyAction14_Form1(void) { ByState2("PartyAction14_Form1 (0x522BC0)", Table(PartyAction14_Form1Modes), 2); }
+extern "C" void __cdecl PartyAction14_Member1(void) { ByState2("PartyAction14_Member1 (0x522BC0)", Table(PartyAction14_Member1Modes), 2); }
 
-extern "C" void __cdecl PartyAction14_Form1Mode0(void) { ByState3("PartyAction14_Form1Mode0 (0x522BE0)", Table(PartyAction14_Mode0States), 5); }
+extern "C" void __cdecl PartyAction14_Member1Mode0(void) { ByState3("PartyAction14_Member1Mode0 (0x522BE0)", Table(PartyAction14_Mode0States), 5); }
 
 // originals 0x522C00, 0x523B40 (0x87 bytes each).
 extern "C" void __cdecl PartyAction14_StrikeBegin(void) { StrikeBegin(); }
@@ -3254,7 +3254,7 @@ extern "C" void __cdecl Effect_SpawnAtCellHigh(unsigned state, unsigned x, unsig
     e[0xB] = 1;
 }
 
-extern "C" void __cdecl PartyAction14_Form1Mode1(void) { ByState3("PartyAction14_Form1Mode1 (0x523030)", Table(PartyAction14_Mode1States), 3); }
+extern "C" void __cdecl PartyAction14_Member1Mode1(void) { ByState3("PartyAction14_Member1Mode1 (0x523030)", Table(PartyAction14_Mode1States), 3); }
 
 // original 0x523050 (0x35 bytes).
 extern "C" void __cdecl PartyAction14_Mode1Begin(void) {
@@ -3264,47 +3264,47 @@ extern "C" void __cdecl PartyAction14_Mode1Begin(void) {
     S()[3] = 1;
 }
 
-extern "C" void __cdecl PartyFormAction14_Form2(void) { ByState2("PartyFormAction14_Form2 (0x523090)", Table(PartyFormAction14_Form2States), 3); }
+extern "C" void __cdecl PartyIdleAction14_Member2(void) { ByState2("PartyIdleAction14_Member2 (0x523090)", Table(PartyIdleAction14_Member2States), 3); }
 
-extern "C" void __cdecl PartyAction14_Form2(void) { ByState2("PartyAction14_Form2 (0x5230B0)", Table(PartyAction14_Form2States), 3); }
+extern "C" void __cdecl PartyAction14_Member2(void) { ByState2("PartyAction14_Member2 (0x5230B0)", Table(PartyAction14_Member2States), 3); }
 
-extern "C" void __cdecl PartyAction14_Form2Begin(void) { Form2BeginRest1e(); }
+extern "C" void __cdecl PartyAction14_Member2Begin(void) { Member2BeginRest1e(); }
 
-extern "C" void __cdecl PartyAction14_Form2Resolve(void) {
-    Form2Resolve("PartyAction14_Form2Resolve (0x5232B0)", &PartyAction14_CellPickup);
+extern "C" void __cdecl PartyAction14_Member2Resolve(void) {
+    Member2Resolve("PartyAction14_Member2Resolve (0x5232B0)", &PartyAction14_CellPickup);
 }
 
 extern "C" unsigned char __cdecl PartyAction14_CellPickup(unsigned x, unsigned z) { return CellPickupRest1e(x, z); }
 
-extern "C" void __cdecl PartyFormAction14_ByForm(void) { ByFormRest1e("PartyFormAction14_ByForm (0x5234B0)", Table(PartyFormAction14_Forms)); }
+extern "C" void __cdecl PartyIdleAction14_ByMember(void) { ByMemberRest1e("PartyIdleAction14_ByMember (0x5234B0)", Table(PartyIdleAction14_Members)); }
 
-extern "C" void __cdecl PartyAction14_ByForm(void) { ByFormRest1e("PartyAction14_ByForm (0x5234D0)", Table(PartyAction14_Forms)); }
+extern "C" void __cdecl PartyAction14_ByMember(void) { ByMemberRest1e("PartyAction14_ByMember (0x5234D0)", Table(PartyAction14_Members)); }
 
-extern "C" void __cdecl PartyFormAction15_Form0(void) { ByState2("PartyFormAction15_Form0 (0x5234F0)", Table(PartyFormAction15_Form0States), 3); }
+extern "C" void __cdecl PartyIdleAction15_Member0(void) { ByState2("PartyIdleAction15_Member0 (0x5234F0)", Table(PartyIdleAction15_Member0States), 3); }
 
-extern "C" void __cdecl PartyFormAction15_Form1(void) { ByState2("PartyFormAction15_Form1 (0x523510)", Table(PartyFormAction15_Form1States), 3); }
+extern "C" void __cdecl PartyIdleAction15_Member1(void) { ByState2("PartyIdleAction15_Member1 (0x523510)", Table(PartyIdleAction15_Member1States), 3); }
 
-extern "C" void __cdecl PartyAction15_Form1(void) { ByState2("PartyAction15_Form1 (0x523530)", Table(PartyAction15_Form1States), 3); }
+extern "C" void __cdecl PartyAction15_Member1(void) { ByState2("PartyAction15_Member1 (0x523530)", Table(PartyAction15_Member1States), 3); }
 
-extern "C" void __cdecl PartyAction15_Form1Begin(void) { Form2BeginRest1e(); }
+extern "C" void __cdecl PartyAction15_Member1Begin(void) { Member2BeginRest1e(); }
 
-extern "C" void __cdecl PartyAction15_Form1Resolve(void) {
-    Form2Resolve("PartyAction15_Form1Resolve (0x523730)", &PartyAction15_CellPickup);
+extern "C" void __cdecl PartyAction15_Member1Resolve(void) {
+    Member2Resolve("PartyAction15_Member1Resolve (0x523730)", &PartyAction15_CellPickup);
 }
 
 extern "C" unsigned char __cdecl PartyAction15_CellPickup(unsigned x, unsigned z) { return CellPickupRest1e(x, z); }
 
-extern "C" void __cdecl PartyFormAction15_Form2(void) { ByState2("PartyFormAction15_Form2 (0x523930)", Table(PartyFormAction15_Form2States), 3); }
+extern "C" void __cdecl PartyIdleAction15_Member2(void) { ByState2("PartyIdleAction15_Member2 (0x523930)", Table(PartyIdleAction15_Member2States), 3); }
 
-extern "C" void __cdecl PartyAction15_Form2(void) { ByState2("PartyAction15_Form2 (0x523950)", Table(PartyAction15_Form2States), 2); }
+extern "C" void __cdecl PartyAction15_Member2(void) { ByState2("PartyAction15_Member2 (0x523950)", Table(PartyAction15_Member2States), 2); }
 
-extern "C" void __cdecl PartyFormAction15_ByForm(void) { ByFormRest1e("PartyFormAction15_ByForm (0x523970)", Table(PartyFormAction15_Forms)); }
+extern "C" void __cdecl PartyIdleAction15_ByMember(void) { ByMemberRest1e("PartyIdleAction15_ByMember (0x523970)", Table(PartyIdleAction15_Members)); }
 
-extern "C" void __cdecl PartyAction15_ByForm(void) { ByFormRest1e("PartyAction15_ByForm (0x523990)", Table(PartyAction15_Forms)); }
+extern "C" void __cdecl PartyAction15_ByMember(void) { ByMemberRest1e("PartyAction15_ByMember (0x523990)", Table(PartyAction15_Members)); }
 
-extern "C" void __cdecl PartyFormAction16_Form0(void) { ByState2("PartyFormAction16_Form0 (0x5239B0)", Table(PartyFormAction16_Form0States), 3); }
+extern "C" void __cdecl PartyIdleAction16_Member0(void) { ByState2("PartyIdleAction16_Member0 (0x5239B0)", Table(PartyIdleAction16_Member0States), 3); }
 
-extern "C" void __cdecl PartyAction16_Form0(void) { ByState2("PartyAction16_Form0 (0x5239D0)", Table(PartyAction16_Form0States), 3); }
+extern "C" void __cdecl PartyAction16_Member0(void) { ByState2("PartyAction16_Member0 (0x5239D0)", Table(PartyAction16_Member0States), 3); }
 
 // original 0x5239F0 (0xE7 bytes): an even +8 turned one eighth back (& 7, an
 // odd one kept unmasked); +0x2B = 1 and the side probes in directions 3 and 5;
@@ -3319,11 +3319,11 @@ extern "C" void __cdecl PartyAction_ProbeBegin(void) {
     ++S()[2];
 }
 
-extern "C" void __cdecl PartyFormAction16_Form1(void) { ByState2("PartyFormAction16_Form1 (0x523AE0)", Table(PartyFormAction16_Form1States), 3); }
+extern "C" void __cdecl PartyIdleAction16_Member1(void) { ByState2("PartyIdleAction16_Member1 (0x523AE0)", Table(PartyIdleAction16_Member1States), 3); }
 
-extern "C" void __cdecl PartyAction16_Form1(void) { ByState2("PartyAction16_Form1 (0x523B00)", Table(PartyAction16_Form1Modes), 2); }
+extern "C" void __cdecl PartyAction16_Member1(void) { ByState2("PartyAction16_Member1 (0x523B00)", Table(PartyAction16_Member1Modes), 2); }
 
-extern "C" void __cdecl PartyAction16_Form1Mode0(void) { ByState3("PartyAction16_Form1Mode0 (0x523B20)", Table(PartyAction16_Mode0States), 5); }
+extern "C" void __cdecl PartyAction16_Member1Mode0(void) { ByState3("PartyAction16_Member1Mode0 (0x523B20)", Table(PartyAction16_Mode0States), 5); }
 
 extern "C" void __cdecl PartyAction16_StrikeBegin(void) { StrikeBegin(); }
 
@@ -3331,7 +3331,7 @@ extern "C" void __cdecl PartyAction16_Strike(void) { Strike("PartyAction16_Strik
 
 extern "C" unsigned char __cdecl PartyAction16_StrikeCell(unsigned x, unsigned z) { return StrikeCell(x, z); }
 
-extern "C" void __cdecl PartyAction16_Form1Mode1(void) { ByState3("PartyAction16_Form1Mode1 (0x523EB0)", Table(PartyAction16_Mode1States), 3); }
+extern "C" void __cdecl PartyAction16_Member1Mode1(void) { ByState3("PartyAction16_Member1Mode1 (0x523EB0)", Table(PartyAction16_Mode1States), 3); }
 
 // original 0x523ED0 (0x35 bytes), and 0x524D60 the same bytes:
 // PartyAction_SideProbes, the pose (+8 - 1) / 2 + 0x42, +0xA = 0xB, +3 = 1.
@@ -3363,18 +3363,18 @@ extern "C" void __cdecl PartyAction_EffectCountdown(void) {
     SH_CALL(Sound_PlayEffect)(0x10B);
 }
 
-// original 0x523FB0 (0x12 bytes): PartyFormAction16_Forms[2] - PartyFormAction16_Form2States by +2.
-extern "C" void __cdecl PartyFormAction16_Form2(void) {
-    ByStateRest1f("PartyFormAction16_Form2 (0x523FB0)", PartyFormAction16_Form2States, PartyFormAction16_Form2States_count);
+// original 0x523FB0 (0x12 bytes): PartyIdleAction16_Members[2] - PartyIdleAction16_Member2States by +2.
+extern "C" void __cdecl PartyIdleAction16_Member2(void) {
+    ByStateRest1f("PartyIdleAction16_Member2 (0x523FB0)", PartyIdleAction16_Member2States, PartyIdleAction16_Member2States_count);
 }
 
-// original 0x523FD0 (0x12 bytes): PartyAction16_Forms[2] - PartyAction16_Form2States by +2.
-extern "C" void __cdecl PartyAction16_Form2(void) {
-    ByStateRest1f("PartyAction16_Form2 (0x523FD0)", PartyAction16_Form2States, PartyAction16_Form2States_count);
+// original 0x523FD0 (0x12 bytes): PartyAction16_Members[2] - PartyAction16_Member2States by +2.
+extern "C" void __cdecl PartyAction16_Member2(void) {
+    ByStateRest1f("PartyAction16_Member2 (0x523FD0)", PartyAction16_Member2States, PartyAction16_Member2States_count);
 }
 
-// original 0x523FF0 (0x1D4 bytes), PartyAction16_Form2States[0]; 0x524490
-// (PartyAction17_Form1States[0]) and 0x524E90 (PartyAction18_Form1States[0])
+// original 0x523FF0 (0x1D4 bytes), PartyAction16_Member2States[0]; 0x524490
+// (PartyAction17_Member1States[0]) and 0x524E90 (PartyAction18_Member1States[0])
 // are the same bytes. An even direction +8 is turned one eighth back (-1, &
 // 7); when PartyAction_TargetAhead finds nothing that way, two on (+2), and
 // when it finds nothing there either, back (-2). Then the point one step
@@ -3384,9 +3384,9 @@ extern "C" void __cdecl PartyAction16_Form2(void) {
 // 0x46 and +2 one on. Otherwise +0x2B = 1, the side probes in directions 3
 // and 5 (inline), Sound_PlayEffect(u16 +0x2C + 0x100), the pose (+8 - 1) / 2
 // + 0x42 and +0xA = 5. Then +0xB = 0 and +2 one on.
-extern "C" void __cdecl PartyAction16_Form2Begin(void) { BeginShape(); }
+extern "C" void __cdecl PartyAction16_Member2Begin(void) { BeginShape(); }
 
-// original 0x5241D0 (0xDB bytes), PartyAction16_Form2States[1]; 0x524670 and
+// original 0x5241D0 (0xDB bytes), PartyAction16_Member2States[1]; 0x524670 and
 // 0x525070 the same with their own pickups. +0xA counted down; at 0: the
 // point two steps ahead in +8 (unchecked); the object Sprite_ObjectAt(point,
 // 0) finds gets bit 0 of its +0x80; then the pickup on the point's cell, and
@@ -3395,8 +3395,8 @@ extern "C" void __cdecl PartyAction16_Form2Begin(void) { BeginShape(); }
 // Sprite_ScriptTickOnce every time. The cells are the point's high words; the
 // original passes them as dwords whose upper halves are its own uninitialised
 // stack, and each pickup reads their low words only.
-extern "C" void __cdecl PartyAction16_Form2Resolve(void) {
-    ResolveShape(&PartyAction16_CellPickup, "PartyAction16_Form2Resolve (0x5241D0)");
+extern "C" void __cdecl PartyAction16_Member2Resolve(void) {
+    ResolveShape(&PartyAction16_CellPickup, "PartyAction16_Member2Resolve (0x5241D0)");
 }
 
 // original 0x5242B0 (0x11F bytes); 0x524750 and 0x525150 are the same bytes.
@@ -3414,40 +3414,40 @@ extern "C" void __cdecl PartyAction16_Form2Resolve(void) {
 // Field_CellPickup 0x51EBD0 is the same code with ten times, not twenty.
 extern "C" unsigned char __cdecl PartyAction16_CellPickup(unsigned x, unsigned z) { return PickupShape(x, z); }
 
-// original 0x5243D0 (0x13 bytes): Field_FormActions[16] - PartyFormAction16_Forms by the word +0x2C.
-extern "C" void __cdecl PartyFormAction16_ByForm(void) {
-    ByFormRest1f("PartyFormAction16_ByForm (0x5243D0)", PartyFormAction16_Forms, PartyFormAction16_Forms_count);
+// original 0x5243D0 (0x13 bytes): Field_IdleActions[16] - PartyIdleAction16_Members by the word +0x2C.
+extern "C" void __cdecl PartyIdleAction16_ByMember(void) {
+    ByMemberRest1f("PartyIdleAction16_ByMember (0x5243D0)", PartyIdleAction16_Members, PartyIdleAction16_Members_count);
 }
 
-// original 0x5243F0 (0x13 bytes): Field_ActionBySet[16] - PartyAction16_Forms by the word +0x2C.
-extern "C" void __cdecl PartyAction16_ByForm(void) {
-    ByFormRest1f("PartyAction16_ByForm (0x5243F0)", PartyAction16_Forms, PartyAction16_Forms_count);
+// original 0x5243F0 (0x13 bytes): Field_ActionBySet[16] - PartyAction16_Members by the word +0x2C.
+extern "C" void __cdecl PartyAction16_ByMember(void) {
+    ByMemberRest1f("PartyAction16_ByMember (0x5243F0)", PartyAction16_Members, PartyAction16_Members_count);
 }
 
-// original 0x524410 (0x12 bytes): PartyFormAction17_Forms[0] - PartyFormAction17_Form0States by +2.
-extern "C" void __cdecl PartyFormAction17_Form0(void) {
-    ByStateRest1f("PartyFormAction17_Form0 (0x524410)", PartyFormAction17_Form0States, PartyFormAction17_Form0States_count);
+// original 0x524410 (0x12 bytes): PartyIdleAction17_Members[0] - PartyIdleAction17_Member0States by +2.
+extern "C" void __cdecl PartyIdleAction17_Member0(void) {
+    ByStateRest1f("PartyIdleAction17_Member0 (0x524410)", PartyIdleAction17_Member0States, PartyIdleAction17_Member0States_count);
 }
 
-// original 0x524430 (0x12 bytes): PartyAction17_Forms[0] - PartyAction17_Form0States by +2.
-extern "C" void __cdecl PartyAction17_Form0(void) {
-    ByStateRest1f("PartyAction17_Form0 (0x524430)", PartyAction17_Form0States, PartyAction17_Form0States_count);
+// original 0x524430 (0x12 bytes): PartyAction17_Members[0] - PartyAction17_Member0States by +2.
+extern "C" void __cdecl PartyAction17_Member0(void) {
+    ByStateRest1f("PartyAction17_Member0 (0x524430)", PartyAction17_Member0States, PartyAction17_Member0States_count);
 }
 
-// original 0x524450 (0x12 bytes): PartyFormAction17_Forms[1] - PartyFormAction17_Form1States by +2.
-extern "C" void __cdecl PartyFormAction17_Form1(void) {
-    ByStateRest1f("PartyFormAction17_Form1 (0x524450)", PartyFormAction17_Form1States, PartyFormAction17_Form1States_count);
+// original 0x524450 (0x12 bytes): PartyIdleAction17_Members[1] - PartyIdleAction17_Member1States by +2.
+extern "C" void __cdecl PartyIdleAction17_Member1(void) {
+    ByStateRest1f("PartyIdleAction17_Member1 (0x524450)", PartyIdleAction17_Member1States, PartyIdleAction17_Member1States_count);
 }
 
-// original 0x524470 (0x12 bytes): PartyAction17_Forms[1] - PartyAction17_Form1States by +2.
-extern "C" void __cdecl PartyAction17_Form1(void) {
-    ByStateRest1f("PartyAction17_Form1 (0x524470)", PartyAction17_Form1States, PartyAction17_Form1States_count);
+// original 0x524470 (0x12 bytes): PartyAction17_Members[1] - PartyAction17_Member1States by +2.
+extern "C" void __cdecl PartyAction17_Member1(void) {
+    ByStateRest1f("PartyAction17_Member1 (0x524470)", PartyAction17_Member1States, PartyAction17_Member1States_count);
 }
 
-extern "C" void __cdecl PartyAction17_Form1Begin(void) { BeginShape(); }
+extern "C" void __cdecl PartyAction17_Member1Begin(void) { BeginShape(); }
 
-extern "C" void __cdecl PartyAction17_Form1Resolve(void) {
-    ResolveShape(&PartyAction17_CellPickup, "PartyAction17_Form1Resolve (0x524670)");
+extern "C" void __cdecl PartyAction17_Member1Resolve(void) {
+    ResolveShape(&PartyAction17_CellPickup, "PartyAction17_Member1Resolve (0x524670)");
 }
 
 extern "C" unsigned char __cdecl PartyAction17_CellPickup(unsigned x, unsigned z) { return PickupShape(x, z); }
@@ -3474,46 +3474,46 @@ extern "C" void __cdecl Effect_SpawnAtCell(unsigned state, unsigned x, unsigned 
     e[0xB] = 0;
 }
 
-// original 0x5248F0 (0x12 bytes): PartyFormAction17_Forms[2] - PartyFormAction17_Form2States by +2.
-extern "C" void __cdecl PartyFormAction17_Form2(void) {
-    ByStateRest1f("PartyFormAction17_Form2 (0x5248F0)", PartyFormAction17_Form2States, PartyFormAction17_Form2States_count);
+// original 0x5248F0 (0x12 bytes): PartyIdleAction17_Members[2] - PartyIdleAction17_Member2States by +2.
+extern "C" void __cdecl PartyIdleAction17_Member2(void) {
+    ByStateRest1f("PartyIdleAction17_Member2 (0x5248F0)", PartyIdleAction17_Member2States, PartyIdleAction17_Member2States_count);
 }
 
-// original 0x524910 (0x12 bytes): PartyAction17_Forms[2] - PartyAction17_Form2States by +2.
-extern "C" void __cdecl PartyAction17_Form2(void) {
-    ByStateRest1f("PartyAction17_Form2 (0x524910)", PartyAction17_Form2States, PartyAction17_Form2States_count);
+// original 0x524910 (0x12 bytes): PartyAction17_Members[2] - PartyAction17_Member2States by +2.
+extern "C" void __cdecl PartyAction17_Member2(void) {
+    ByStateRest1f("PartyAction17_Member2 (0x524910)", PartyAction17_Member2States, PartyAction17_Member2States_count);
 }
 
-// original 0x524930 (0x13 bytes): Field_FormActions[17] - PartyFormAction17_Forms by the word +0x2C.
-extern "C" void __cdecl PartyFormAction17_ByForm(void) {
-    ByFormRest1f("PartyFormAction17_ByForm (0x524930)", PartyFormAction17_Forms, PartyFormAction17_Forms_count);
+// original 0x524930 (0x13 bytes): Field_IdleActions[17] - PartyIdleAction17_Members by the word +0x2C.
+extern "C" void __cdecl PartyIdleAction17_ByMember(void) {
+    ByMemberRest1f("PartyIdleAction17_ByMember (0x524930)", PartyIdleAction17_Members, PartyIdleAction17_Members_count);
 }
 
-// original 0x524950 (0x13 bytes): Field_ActionBySet[17] - PartyAction17_Forms by the word +0x2C.
-extern "C" void __cdecl PartyAction17_ByForm(void) {
-    ByFormRest1f("PartyAction17_ByForm (0x524950)", PartyAction17_Forms, PartyAction17_Forms_count);
+// original 0x524950 (0x13 bytes): Field_ActionBySet[17] - PartyAction17_Members by the word +0x2C.
+extern "C" void __cdecl PartyAction17_ByMember(void) {
+    ByMemberRest1f("PartyAction17_ByMember (0x524950)", PartyAction17_Members, PartyAction17_Members_count);
 }
 
-// original 0x524970 (0x12 bytes): PartyFormAction18_Forms[0] - PartyFormAction18_Form0States by +2.
-extern "C" void __cdecl PartyFormAction18_Form0(void) {
-    ByStateRest1f("PartyFormAction18_Form0 (0x524970)", PartyFormAction18_Form0States, PartyFormAction18_Form0States_count);
+// original 0x524970 (0x12 bytes): PartyIdleAction18_Members[0] - PartyIdleAction18_Member0States by +2.
+extern "C" void __cdecl PartyIdleAction18_Member0(void) {
+    ByStateRest1f("PartyIdleAction18_Member0 (0x524970)", PartyIdleAction18_Member0States, PartyIdleAction18_Member0States_count);
 }
 
-// original 0x524990 (0x12 bytes): PartyAction18_Forms[0] - PartyAction18_Form0Subs by +2.
-extern "C" void __cdecl PartyAction18_Form0(void) {
-    ByStateRest1f("PartyAction18_Form0 (0x524990)", PartyAction18_Form0Subs, PartyAction18_Form0Subs_count);
+// original 0x524990 (0x12 bytes): PartyAction18_Members[0] - PartyAction18_Member0Subs by +2.
+extern "C" void __cdecl PartyAction18_Member0(void) {
+    ByStateRest1f("PartyAction18_Member0 (0x524990)", PartyAction18_Member0Subs, PartyAction18_Member0Subs_count);
 }
 
-// original 0x5249B0 (0x12 bytes): PartyAction18_Form0Subs[0] - PartyAction18_Form0Sub0Steps by +3.
-extern "C" void __cdecl PartyAction18_Form0Sub0(void) {
-    ByStepRest1f("PartyAction18_Form0Sub0 (0x5249B0)", PartyAction18_Form0Sub0Steps, PartyAction18_Form0Sub0Steps_count);
+// original 0x5249B0 (0x12 bytes): PartyAction18_Member0Subs[0] - PartyAction18_Member0Sub0Steps by +3.
+extern "C" void __cdecl PartyAction18_Member0Sub0(void) {
+    ByStepRest1f("PartyAction18_Member0Sub0 (0x5249B0)", PartyAction18_Member0Sub0Steps, PartyAction18_Member0Sub0Steps_count);
 }
 
-// original 0x5249D0 (0x87 bytes), PartyAction18_Form0Sub0Steps[0]: an even
+// original 0x5249D0 (0x87 bytes), PartyAction18_Member0Sub0Steps[0]: an even
 // direction turned one eighth back; when PartyAction_BlockedAhead finds the
 // way open, two on; open there too, back. Then PartyAction_SideProbes, the
 // pose (+8 - 1) / 2 + 0x42, +0xB = 0, +0xA = 0xB, +3 = 1.
-extern "C" void __cdecl PartyAction18_Form0Sub0Begin(void) {
+extern "C" void __cdecl PartyAction18_Member0Sub0Begin(void) {
     unsigned char* const s = Sc();
     const unsigned char d0 = s[8];
     if ((d0 & 1) == 0) {
@@ -3530,7 +3530,7 @@ extern "C" void __cdecl PartyAction18_Form0Sub0Begin(void) {
     Sc()[3] = 1;
 }
 
-// original 0x524A60 (0x14C bytes), PartyAction18_Form0Sub0Steps[1]: +0xA,
+// original 0x524A60 (0x14C bytes), PartyAction18_Member0Sub0Steps[1]: +0xA,
 // when not 0, counted down; reaching 0: Sound_PlayEffect(u16 +0x2C + 0x100);
 // Field_EffectAhead - an effect object ahead: Sound_PlayEffect(0x10B), its +8
 // = Sprite_Current's +8, its +0xA = 1, Sprite_Current +6 = its index, +3 one
@@ -3541,8 +3541,8 @@ extern "C" void __cdecl PartyAction18_Form0Sub0Begin(void) {
 // only while the earlier found nothing; then +3 one on. Sprite_ScriptTickOnce
 // every time. The effect index (a signed byte, 0..19 or 0xFF from
 // Field_EffectAhead) and the object index are not checked by the original.
-extern "C" void __cdecl PartyAction18_Form0Sub0Strike(void) {
-    const char* const who = "PartyAction18_Form0Sub0Strike (0x524A60)";
+extern "C" void __cdecl PartyAction18_Member0Sub0Strike(void) {
+    const char* const who = "PartyAction18_Member0Sub0Strike (0x524A60)";
     unsigned char* const s = Sc();
     if (s[0xA] != 0) {
         --s[0xA];
@@ -3635,9 +3635,9 @@ extern "C" unsigned char __cdecl PartyAction18_CellStrike(unsigned x, unsigned z
     return 1;
 }
 
-// original 0x524D40 (0x12 bytes): PartyAction18_Form0Subs[1] - PartyAction18_Form0Sub1Steps by +3.
-extern "C" void __cdecl PartyAction18_Form0Sub1(void) {
-    ByStepRest1f("PartyAction18_Form0Sub1 (0x524D40)", PartyAction18_Form0Sub1Steps, PartyAction18_Form0Sub1Steps_count);
+// original 0x524D40 (0x12 bytes): PartyAction18_Member0Subs[1] - PartyAction18_Member0Sub1Steps by +3.
+extern "C" void __cdecl PartyAction18_Member0Sub1(void) {
+    ByStepRest1f("PartyAction18_Member0Sub1 (0x524D40)", PartyAction18_Member0Sub1Steps, PartyAction18_Member0Sub1Steps_count);
 }
 
 extern "C" void __cdecl PartyAction18_ProbeStart(void) { ProbeStartShape(); }
@@ -3653,32 +3653,32 @@ extern "C" void __cdecl PartyAction_SideProbes(void) {
     SideProbe(5);
 }
 
-// original 0x524E50 (0x12 bytes): PartyFormAction18_Forms[1] - PartyFormAction18_Form1States by +2.
-extern "C" void __cdecl PartyFormAction18_Form1(void) {
-    ByStateRest1f("PartyFormAction18_Form1 (0x524E50)", PartyFormAction18_Form1States, PartyFormAction18_Form1States_count);
+// original 0x524E50 (0x12 bytes): PartyIdleAction18_Members[1] - PartyIdleAction18_Member1States by +2.
+extern "C" void __cdecl PartyIdleAction18_Member1(void) {
+    ByStateRest1f("PartyIdleAction18_Member1 (0x524E50)", PartyIdleAction18_Member1States, PartyIdleAction18_Member1States_count);
 }
 
-// original 0x524E70 (0x12 bytes): PartyAction18_Forms[1] - PartyAction18_Form1States by +2.
-extern "C" void __cdecl PartyAction18_Form1(void) {
-    ByStateRest1f("PartyAction18_Form1 (0x524E70)", PartyAction18_Form1States, PartyAction18_Form1States_count);
+// original 0x524E70 (0x12 bytes): PartyAction18_Members[1] - PartyAction18_Member1States by +2.
+extern "C" void __cdecl PartyAction18_Member1(void) {
+    ByStateRest1f("PartyAction18_Member1 (0x524E70)", PartyAction18_Member1States, PartyAction18_Member1States_count);
 }
 
-extern "C" void __cdecl PartyAction18_Form1Begin(void) { BeginShape(); }
+extern "C" void __cdecl PartyAction18_Member1Begin(void) { BeginShape(); }
 
-extern "C" void __cdecl PartyAction18_Form1Resolve(void) {
-    ResolveShape(&PartyAction18_CellPickup, "PartyAction18_Form1Resolve (0x525070)");
+extern "C" void __cdecl PartyAction18_Member1Resolve(void) {
+    ResolveShape(&PartyAction18_CellPickup, "PartyAction18_Member1Resolve (0x525070)");
 }
 
 extern "C" unsigned char __cdecl PartyAction18_CellPickup(unsigned x, unsigned z) { return PickupShape(x, z); }
 
-// original 0x525270 (0x12 bytes): PartyFormAction18_Forms[2] - PartyFormAction18_Form2States by +2.
-extern "C" void __cdecl PartyFormAction18_Form2(void) {
-    ByStateRest1f("PartyFormAction18_Form2 (0x525270)", PartyFormAction18_Form2States, PartyFormAction18_Form2States_count);
+// original 0x525270 (0x12 bytes): PartyIdleAction18_Members[2] - PartyIdleAction18_Member2States by +2.
+extern "C" void __cdecl PartyIdleAction18_Member2(void) {
+    ByStateRest1f("PartyIdleAction18_Member2 (0x525270)", PartyIdleAction18_Member2States, PartyIdleAction18_Member2States_count);
 }
 
-// original 0x525290 (0x12 bytes): PartyAction18_Forms[2] - PartyAction18_Form2States by +2.
-extern "C" void __cdecl PartyAction18_Form2(void) {
-    ByStateRest1f("PartyAction18_Form2 (0x525290)", PartyAction18_Form2States, PartyAction18_Form2States_count);
+// original 0x525290 (0x12 bytes): PartyAction18_Members[2] - PartyAction18_Member2States by +2.
+extern "C" void __cdecl PartyAction18_Member2(void) {
+    ByStateRest1f("PartyAction18_Member2 (0x525290)", PartyAction18_Member2States, PartyAction18_Member2States_count);
 }
 
 // original 0x5252B0 (0x7B bytes), a state in seven tables: an even direction
@@ -3709,303 +3709,303 @@ extern "C" void __cdecl PartyAction_SpawnKind1B(void) {
     ++Sc()[2];
 }
 
-// original 0x525330 (0x13 bytes): Field_FormActions[18] - PartyFormAction18_Forms by the word +0x2C.
-extern "C" void __cdecl PartyFormAction18_ByForm(void) {
-    ByFormRest1f("PartyFormAction18_ByForm (0x525330)", PartyFormAction18_Forms, PartyFormAction18_Forms_count);
+// original 0x525330 (0x13 bytes): Field_IdleActions[18] - PartyIdleAction18_Members by the word +0x2C.
+extern "C" void __cdecl PartyIdleAction18_ByMember(void) {
+    ByMemberRest1f("PartyIdleAction18_ByMember (0x525330)", PartyIdleAction18_Members, PartyIdleAction18_Members_count);
 }
 
-// original 0x525350 (0x13 bytes): Field_ActionBySet[18] - PartyAction18_Forms by the word +0x2C.
-extern "C" void __cdecl PartyAction18_ByForm(void) {
-    ByFormRest1f("PartyAction18_ByForm (0x525350)", PartyAction18_Forms, PartyAction18_Forms_count);
+// original 0x525350 (0x13 bytes): Field_ActionBySet[18] - PartyAction18_Members by the word +0x2C.
+extern "C" void __cdecl PartyAction18_ByMember(void) {
+    ByMemberRest1f("PartyAction18_ByMember (0x525350)", PartyAction18_Members, PartyAction18_Members_count);
 }
 
 void PartyAction_Inject() {
-    BOF3_INJECT(PartyFormAction0_Form0);
-    BOF3_INJECT(PartyFormAction_Form0Begin);
-    BOF3_INJECT(PartyAction0_Form0);
-    BOF3_INJECT(PartyAction0_Form0Begin);
-    BOF3_INJECT(PartyAction0_Form0Resolve);
+    BOF3_INJECT(PartyIdleAction0_Member0);
+    BOF3_INJECT(PartyIdleAction_Member0Begin);
+    BOF3_INJECT(PartyAction0_Member0);
+    BOF3_INJECT(PartyAction0_Member0Begin);
+    BOF3_INJECT(PartyAction0_Member0Resolve);
     BOF3_INJECT(PartyAction0_CellPickup);
     BOF3_INJECT(PartyAction_TargetAhead);
-    BOF3_INJECT(PartyFormAction0_Form1);
-    BOF3_INJECT(PartyAction0_Form1);
-    BOF3_INJECT(PartyFormAction0_Form2);
-    BOF3_INJECT(PartyFormAction_Form2Turn);
-    BOF3_INJECT(PartyAction0_Form2);
-    BOF3_INJECT(PartyAction0_Form2Begin);
+    BOF3_INJECT(PartyIdleAction0_Member1);
+    BOF3_INJECT(PartyAction0_Member1);
+    BOF3_INJECT(PartyIdleAction0_Member2);
+    BOF3_INJECT(PartyIdleAction_Member2Turn);
+    BOF3_INJECT(PartyAction0_Member2);
+    BOF3_INJECT(PartyAction0_Member2Begin);
     BOF3_INJECT(PartyAction_MemberBeyondEffect);
-    BOF3_INJECT(PartyFormAction0_ByForm);
-    BOF3_INJECT(PartyAction0_ByForm);
-    BOF3_INJECT(PartyFormAction1_Form0);
-    BOF3_INJECT(PartyAction1_Form0);
-    BOF3_INJECT(PartyAction1_Form0Begin);
-    BOF3_INJECT(PartyAction1_Form0Resolve);
+    BOF3_INJECT(PartyIdleAction0_ByMember);
+    BOF3_INJECT(PartyAction0_ByMember);
+    BOF3_INJECT(PartyIdleAction1_Member0);
+    BOF3_INJECT(PartyAction1_Member0);
+    BOF3_INJECT(PartyAction1_Member0Begin);
+    BOF3_INJECT(PartyAction1_Member0Resolve);
     BOF3_INJECT(PartyAction1_CellPickup);
-    BOF3_INJECT(PartyFormAction1_Form1);
-    BOF3_INJECT(PartyAction1_Form1);
-    BOF3_INJECT(PartyFormAction1_Form2);
-    BOF3_INJECT(PartyAction1_Form2);
-    BOF3_INJECT(PartyFormAction1_ByForm);
-    BOF3_INJECT(PartyAction1_ByForm);
-    BOF3_INJECT(PartyFormAction2_Form0);
-    BOF3_INJECT(PartyFormAction_Form0Turn);
-    BOF3_INJECT(PartyAction2_Form0);
-    BOF3_INJECT(PartyAction2_Form0Begin);
-    BOF3_INJECT(PartyAction2_Form0Resolve);
+    BOF3_INJECT(PartyIdleAction1_Member1);
+    BOF3_INJECT(PartyAction1_Member1);
+    BOF3_INJECT(PartyIdleAction1_Member2);
+    BOF3_INJECT(PartyAction1_Member2);
+    BOF3_INJECT(PartyIdleAction1_ByMember);
+    BOF3_INJECT(PartyAction1_ByMember);
+    BOF3_INJECT(PartyIdleAction2_Member0);
+    BOF3_INJECT(PartyIdleAction_Member0Turn);
+    BOF3_INJECT(PartyAction2_Member0);
+    BOF3_INJECT(PartyAction2_Member0Begin);
+    BOF3_INJECT(PartyAction2_Member0Resolve);
     BOF3_INJECT(PartyAction2_CellPickup);
-    BOF3_INJECT(PartyFormAction2_Form1);
-    BOF3_INJECT(PartyFormAction_Form1Begin);
-    BOF3_INJECT(PartyFormAction_Form1Turn);
-    BOF3_INJECT(PartyAction2_Form1);
-    BOF3_INJECT(PartyFormAction2_Form2);
-    BOF3_INJECT(PartyAction2_Form2);
-    BOF3_INJECT(PartyAction2_Form2State0);
-    BOF3_INJECT(PartyAction2_Form2Aim);
-    BOF3_INJECT(PartyAction2_Form2Strike);
+    BOF3_INJECT(PartyIdleAction2_Member1);
+    BOF3_INJECT(PartyIdleAction_Member1Begin);
+    BOF3_INJECT(PartyIdleAction_Member1Turn);
+    BOF3_INJECT(PartyAction2_Member1);
+    BOF3_INJECT(PartyIdleAction2_Member2);
+    BOF3_INJECT(PartyAction2_Member2);
+    BOF3_INJECT(PartyAction2_Member2State0);
+    BOF3_INJECT(PartyAction2_Member2Aim);
+    BOF3_INJECT(PartyAction2_Member2Strike);
     BOF3_INJECT(PartyAction_FinishPalette);
     BOF3_INJECT(PartyAction2_CellStrike);
-    BOF3_INJECT(PartyAction2_Form2State1);
-    BOF3_INJECT(PartyAction2_Form2Reaim);
+    BOF3_INJECT(PartyAction2_Member2State1);
+    BOF3_INJECT(PartyAction2_Member2Reaim);
     BOF3_INJECT(PartyAction_WaitEffect);
-    BOF3_INJECT(PartyFormAction2_ByForm);
-    BOF3_INJECT(PartyAction2_ByForm);
-    BOF3_INJECT(PartyFormAction3_Form0);
-    BOF3_INJECT(PartyAction3_Form0);
-    BOF3_INJECT(PartyAction3_Form0Begin);
-    BOF3_INJECT(PartyAction3_Form0Resolve);
+    BOF3_INJECT(PartyIdleAction2_ByMember);
+    BOF3_INJECT(PartyAction2_ByMember);
+    BOF3_INJECT(PartyIdleAction3_Member0);
+    BOF3_INJECT(PartyAction3_Member0);
+    BOF3_INJECT(PartyAction3_Member0Begin);
+    BOF3_INJECT(PartyAction3_Member0Resolve);
     BOF3_INJECT(PartyAction_Finish);
     BOF3_INJECT(PartyAction3_CellPickup);
-    BOF3_INJECT(PartyFormAction3_Form1);
-    BOF3_INJECT(PartyAction3_Form1);
-    BOF3_INJECT(PartyAction3_Form1Begin);
+    BOF3_INJECT(PartyIdleAction3_Member1);
+    BOF3_INJECT(PartyAction3_Member1);
+    BOF3_INJECT(PartyAction3_Member1Begin);
     BOF3_INJECT(PartyAction_MemberOnEffect);
-    BOF3_INJECT(PartyFormAction3_Form2);
-    BOF3_INJECT(PartyAction3_Form2);
+    BOF3_INJECT(PartyIdleAction3_Member2);
+    BOF3_INJECT(PartyAction3_Member2);
     BOF3_INJECT(PartyAction_SpawnKind3A);
-    BOF3_INJECT(PartyFormAction3_ByForm);
-    BOF3_INJECT(PartyAction3_ByForm);
-    BOF3_INJECT(PartyFormAction4_Form0);
-    BOF3_INJECT(PartyAction4_Form0);
-    BOF3_INJECT(PartyAction4_Form0Begin);
-    BOF3_INJECT(PartyAction4_Form0Resolve);
+    BOF3_INJECT(PartyIdleAction3_ByMember);
+    BOF3_INJECT(PartyAction3_ByMember);
+    BOF3_INJECT(PartyIdleAction4_Member0);
+    BOF3_INJECT(PartyAction4_Member0);
+    BOF3_INJECT(PartyAction4_Member0Begin);
+    BOF3_INJECT(PartyAction4_Member0Resolve);
     BOF3_INJECT(PartyAction4_CellPickup);
-    BOF3_INJECT(PartyFormAction4_Form1);
-    BOF3_INJECT(PartyAction4_Form1);
-    BOF3_INJECT(PartyAction4_Form1Begin);
-    BOF3_INJECT(PartyFormAction4_Form2);
-    BOF3_INJECT(PartyAction4_Form2);
-    BOF3_INJECT(PartyAction4_Form2State0);
-    BOF3_INJECT(PartyAction4_Form2Aim);
-    BOF3_INJECT(PartyAction4_Form2Hit);
+    BOF3_INJECT(PartyIdleAction4_Member1);
+    BOF3_INJECT(PartyAction4_Member1);
+    BOF3_INJECT(PartyAction4_Member1Begin);
+    BOF3_INJECT(PartyIdleAction4_Member2);
+    BOF3_INJECT(PartyAction4_Member2);
+    BOF3_INJECT(PartyAction4_Member2State0);
+    BOF3_INJECT(PartyAction4_Member2Aim);
+    BOF3_INJECT(PartyAction4_Member2Hit);
     BOF3_INJECT(PartyAction4_CellHit);
-    BOF3_INJECT(PartyAction4_Form2State1);
-    BOF3_INJECT(PartyAction4_Form2Again);
-    BOF3_INJECT(PartyFormAction4_ByForm);
-    BOF3_INJECT(PartyAction4_ByForm);
-    BOF3_INJECT(PartyFormAction5_Form0);
-    BOF3_INJECT(PartyAction5_Form0);
-    BOF3_INJECT(PartyAction5_Form0Begin);
-    BOF3_INJECT(PartyAction5_Form0Resolve);
+    BOF3_INJECT(PartyAction4_Member2State1);
+    BOF3_INJECT(PartyAction4_Member2Again);
+    BOF3_INJECT(PartyIdleAction4_ByMember);
+    BOF3_INJECT(PartyAction4_ByMember);
+    BOF3_INJECT(PartyIdleAction5_Member0);
+    BOF3_INJECT(PartyAction5_Member0);
+    BOF3_INJECT(PartyAction5_Member0Begin);
+    BOF3_INJECT(PartyAction5_Member0Resolve);
     BOF3_INJECT(Field_CellPickup);
-    BOF3_INJECT(PartyFormAction5_Form1);
-    BOF3_INJECT(PartyAction5_Form1);
-    BOF3_INJECT(PartyAction5_Form1State0);
-    BOF3_INJECT(PartyAction5_Form1Aim);
-    BOF3_INJECT(PartyAction5_Form1Hit);
+    BOF3_INJECT(PartyIdleAction5_Member1);
+    BOF3_INJECT(PartyAction5_Member1);
+    BOF3_INJECT(PartyAction5_Member1State0);
+    BOF3_INJECT(PartyAction5_Member1Aim);
+    BOF3_INJECT(PartyAction5_Member1Hit);
     BOF3_INJECT(PartyAction5_CellHit);
-    BOF3_INJECT(PartyAction5_Form1State1);
-    BOF3_INJECT(PartyAction5_Form1Again);
-    BOF3_INJECT(PartyAction5_Form1Wait);
-    BOF3_INJECT(PartyFormAction5_Form2);
-    BOF3_INJECT(PartyFormAction5_ByForm);
-    BOF3_INJECT(PartyAction5_ByForm);
-    BOF3_INJECT(PartyFormAction6_Form0);
-    BOF3_INJECT(PartyAction6_Form0);
-    BOF3_INJECT(PartyAction6_Form0Begin);
-    BOF3_INJECT(PartyAction6_Form0Resolve);
+    BOF3_INJECT(PartyAction5_Member1State1);
+    BOF3_INJECT(PartyAction5_Member1Again);
+    BOF3_INJECT(PartyAction5_Member1Wait);
+    BOF3_INJECT(PartyIdleAction5_Member2);
+    BOF3_INJECT(PartyIdleAction5_ByMember);
+    BOF3_INJECT(PartyAction5_ByMember);
+    BOF3_INJECT(PartyIdleAction6_Member0);
+    BOF3_INJECT(PartyAction6_Member0);
+    BOF3_INJECT(PartyAction6_Member0Begin);
+    BOF3_INJECT(PartyAction6_Member0Resolve);
     BOF3_INJECT(PartyAction6_CellPickup);
-    BOF3_INJECT(PartyFormAction6_Form1);
-    BOF3_INJECT(PartyAction6_Form1);
-    BOF3_INJECT(PartyFormAction6_Form2);
-    BOF3_INJECT(PartyAction6_Form2);
-    BOF3_INJECT(PartyAction6_Form2State0);
-    BOF3_INJECT(PartyAction6_Form2Begin);
-    BOF3_INJECT(PartyAction6_Form2Resolve);
+    BOF3_INJECT(PartyIdleAction6_Member1);
+    BOF3_INJECT(PartyAction6_Member1);
+    BOF3_INJECT(PartyIdleAction6_Member2);
+    BOF3_INJECT(PartyAction6_Member2);
+    BOF3_INJECT(PartyAction6_Member2State0);
+    BOF3_INJECT(PartyAction6_Member2Begin);
+    BOF3_INJECT(PartyAction6_Member2Resolve);
     BOF3_INJECT(PartyAction_TickThenFace);
     BOF3_INJECT(PartyAction6_CellHit);
-    BOF3_INJECT(PartyAction6_Form2State1);
-    BOF3_INJECT(PartyAction6_Form2Probe);
-    BOF3_INJECT(PartyFormAction6_ByForm);
-    BOF3_INJECT(PartyAction6_ByForm);
-    BOF3_INJECT(PartyFormAction7_Form0);
-    BOF3_INJECT(PartyAction7_Form0);
-    BOF3_INJECT(PartyAction7_Form0Begin);
-    BOF3_INJECT(PartyFormAction7_Form1);
+    BOF3_INJECT(PartyAction6_Member2State1);
+    BOF3_INJECT(PartyAction6_Member2Probe);
+    BOF3_INJECT(PartyIdleAction6_ByMember);
+    BOF3_INJECT(PartyAction6_ByMember);
+    BOF3_INJECT(PartyIdleAction7_Member0);
+    BOF3_INJECT(PartyAction7_Member0);
+    BOF3_INJECT(PartyAction7_Member0Begin);
+    BOF3_INJECT(PartyIdleAction7_Member1);
     BOF3_INJECT(PartyAction_TurnStep);
-    BOF3_INJECT(PartyFormAction7_Form2);
-    BOF3_INJECT(PartyAction7_Form2);
-    BOF3_INJECT(PartyAction7_Form2Begin);
-    BOF3_INJECT(PartyAction7_Form2Resolve);
+    BOF3_INJECT(PartyIdleAction7_Member2);
+    BOF3_INJECT(PartyAction7_Member2);
+    BOF3_INJECT(PartyAction7_Member2Begin);
+    BOF3_INJECT(PartyAction7_Member2Resolve);
     BOF3_INJECT(PartyAction7_CellPickup);
-    BOF3_INJECT(PartyFormAction7_ByForm);
-    BOF3_INJECT(PartyAction7_ByForm);
-    BOF3_INJECT(PartyFormAction8_Form0);
-    BOF3_INJECT(PartyAction8_Form0);
-    BOF3_INJECT(PartyAction8_Form0Begin);
-    BOF3_INJECT(PartyFormAction8_Form1);
-    BOF3_INJECT(PartyAction8_Form1);
+    BOF3_INJECT(PartyIdleAction7_ByMember);
+    BOF3_INJECT(PartyAction7_ByMember);
+    BOF3_INJECT(PartyIdleAction8_Member0);
+    BOF3_INJECT(PartyAction8_Member0);
+    BOF3_INJECT(PartyAction8_Member0Begin);
+    BOF3_INJECT(PartyIdleAction8_Member1);
+    BOF3_INJECT(PartyAction8_Member1);
     BOF3_INJECT(PartyAction_WaitEffectEnd);
-    BOF3_INJECT(PartyFormAction8_Form2);
-    BOF3_INJECT(PartyAction8_Form2);
-    BOF3_INJECT(PartyAction8_Form2Begin);
-    BOF3_INJECT(PartyAction8_Form2Resolve);
+    BOF3_INJECT(PartyIdleAction8_Member2);
+    BOF3_INJECT(PartyAction8_Member2);
+    BOF3_INJECT(PartyAction8_Member2Begin);
+    BOF3_INJECT(PartyAction8_Member2Resolve);
     BOF3_INJECT(PartyAction8_CellPickup);
-    BOF3_INJECT(PartyFormAction8_ByForm);
-    BOF3_INJECT(PartyAction8_ByForm);
-    BOF3_INJECT(PartyFormAction9_Form0);
+    BOF3_INJECT(PartyIdleAction8_ByMember);
+    BOF3_INJECT(PartyAction8_ByMember);
+    BOF3_INJECT(PartyIdleAction9_Member0);
     BOF3_INJECT(PartyAction_TurnToSide);
-    BOF3_INJECT(PartyAction9_Form0);
-    BOF3_INJECT(PartyAction9_Form0Begin);
-    BOF3_INJECT(PartyFormAction9_Form1);
-    BOF3_INJECT(PartyAction9_Form1);
-    BOF3_INJECT(PartyAction9_Form1State0);
-    BOF3_INJECT(PartyAction9_Form1Begin);
-    BOF3_INJECT(PartyAction9_Form1Resolve);
+    BOF3_INJECT(PartyAction9_Member0);
+    BOF3_INJECT(PartyAction9_Member0Begin);
+    BOF3_INJECT(PartyIdleAction9_Member1);
+    BOF3_INJECT(PartyAction9_Member1);
+    BOF3_INJECT(PartyAction9_Member1State0);
+    BOF3_INJECT(PartyAction9_Member1Begin);
+    BOF3_INJECT(PartyAction9_Member1Resolve);
     BOF3_INJECT(PartyAction9_CellHit);
-    BOF3_INJECT(PartyAction9_Form1State1);
-    BOF3_INJECT(PartyAction9_Form1Start);
-    BOF3_INJECT(PartyFormAction9_Form2);
-    BOF3_INJECT(PartyFormAction_TurnToSide);
-    BOF3_INJECT(PartyAction9_Form2);
-    BOF3_INJECT(PartyAction9_Form2Begin);
-    BOF3_INJECT(PartyAction9_Form2Resolve);
+    BOF3_INJECT(PartyAction9_Member1State1);
+    BOF3_INJECT(PartyAction9_Member1Start);
+    BOF3_INJECT(PartyIdleAction9_Member2);
+    BOF3_INJECT(PartyIdleAction_TurnToSide);
+    BOF3_INJECT(PartyAction9_Member2);
+    BOF3_INJECT(PartyAction9_Member2Begin);
+    BOF3_INJECT(PartyAction9_Member2Resolve);
     BOF3_INJECT(PartyAction9_CellPickup);
-    BOF3_INJECT(PartyFormAction9_ByForm);
-    BOF3_INJECT(PartyAction9_ByForm);
-    BOF3_INJECT(PartyFormAction10_Form0);
-    BOF3_INJECT(PartyAction10_Form0);
-    BOF3_INJECT(PartyAction10_Form0Begin);
+    BOF3_INJECT(PartyIdleAction9_ByMember);
+    BOF3_INJECT(PartyAction9_ByMember);
+    BOF3_INJECT(PartyIdleAction10_Member0);
+    BOF3_INJECT(PartyAction10_Member0);
+    BOF3_INJECT(PartyAction10_Member0Begin);
     BOF3_INJECT(PartyAction_Kind30Ahead);
-    BOF3_INJECT(PartyFormAction10_Form1);
-    BOF3_INJECT(PartyAction10_Form1);
-    BOF3_INJECT(PartyAction10_Form1Begin);
-    BOF3_INJECT(PartyAction10_Form1Resolve);
+    BOF3_INJECT(PartyIdleAction10_Member1);
+    BOF3_INJECT(PartyAction10_Member1);
+    BOF3_INJECT(PartyAction10_Member1Begin);
+    BOF3_INJECT(PartyAction10_Member1Resolve);
     BOF3_INJECT(PartyAction10_CellPickup);
-    BOF3_INJECT(PartyFormAction10_Form2);
-    BOF3_INJECT(PartyAction10_Form2);
+    BOF3_INJECT(PartyIdleAction10_Member2);
+    BOF3_INJECT(PartyAction10_Member2);
     BOF3_INJECT(PartyAction_WaitEffectDone);
-    BOF3_INJECT(PartyFormAction10_ByForm);
-    BOF3_INJECT(PartyAction10_ByForm);
-    BOF3_INJECT(PartyFormAction11_Form0);
-    BOF3_INJECT(PartyAction11_Form0);
-    BOF3_INJECT(PartyAction11_Form0Begin);
+    BOF3_INJECT(PartyIdleAction10_ByMember);
+    BOF3_INJECT(PartyAction10_ByMember);
+    BOF3_INJECT(PartyIdleAction11_Member0);
+    BOF3_INJECT(PartyAction11_Member0);
+    BOF3_INJECT(PartyAction11_Member0Begin);
     BOF3_INJECT(PartyAction_StepCountdown);
-    BOF3_INJECT(PartyFormAction11_Form1);
-    BOF3_INJECT(PartyAction11_Form1);
-    BOF3_INJECT(PartyAction11_Form1Begin);
-    BOF3_INJECT(PartyAction11_Form1Resolve);
+    BOF3_INJECT(PartyIdleAction11_Member1);
+    BOF3_INJECT(PartyAction11_Member1);
+    BOF3_INJECT(PartyAction11_Member1Begin);
+    BOF3_INJECT(PartyAction11_Member1Resolve);
     BOF3_INJECT(PartyAction11_CellPickup);
-    BOF3_INJECT(PartyFormAction11_ByForm);
-    BOF3_INJECT(PartyAction11_ByForm);
-    BOF3_INJECT(PartyFormAction12_Form0);
-    BOF3_INJECT(PartyAction12_Form0);
-    BOF3_INJECT(PartyAction12_Form0State0);
-    BOF3_INJECT(PartyAction12_Form0Begin);
-    BOF3_INJECT(PartyAction12_Form0Resolve);
+    BOF3_INJECT(PartyIdleAction11_ByMember);
+    BOF3_INJECT(PartyAction11_ByMember);
+    BOF3_INJECT(PartyIdleAction12_Member0);
+    BOF3_INJECT(PartyAction12_Member0);
+    BOF3_INJECT(PartyAction12_Member0State0);
+    BOF3_INJECT(PartyAction12_Member0Begin);
+    BOF3_INJECT(PartyAction12_Member0Resolve);
     BOF3_INJECT(PartyAction12_CellHit);
-    BOF3_INJECT(PartyAction12_Form0State1);
-    BOF3_INJECT(PartyAction12_Form0EffectSet);
+    BOF3_INJECT(PartyAction12_Member0State1);
+    BOF3_INJECT(PartyAction12_Member0EffectSet);
     BOF3_INJECT(PartyAction_BlockedAhead);
-    BOF3_INJECT(PartyFormAction12_Form1);
-    BOF3_INJECT(PartyFormAction12_ByForm);
-    BOF3_INJECT(PartyAction12_ByForm);
-    BOF3_INJECT(PartyFormAction13_Form0);
+    BOF3_INJECT(PartyIdleAction12_Member1);
+    BOF3_INJECT(PartyIdleAction12_ByMember);
+    BOF3_INJECT(PartyAction12_ByMember);
+    BOF3_INJECT(PartyIdleAction13_Member0);
     BOF3_INJECT(PartyAction_NoAction);
-    BOF3_INJECT(PartyFormAction13_Form1);
-    BOF3_INJECT(PartyAction13_Form1);
-    BOF3_INJECT(PartyFormAction13_Form2);
-    BOF3_INJECT(PartyAction13_Form2);
-    BOF3_INJECT(PartyAction13_Form2Begin);
-    BOF3_INJECT(PartyAction13_Form2Resolve);
+    BOF3_INJECT(PartyIdleAction13_Member1);
+    BOF3_INJECT(PartyAction13_Member1);
+    BOF3_INJECT(PartyIdleAction13_Member2);
+    BOF3_INJECT(PartyAction13_Member2);
+    BOF3_INJECT(PartyAction13_Member2Begin);
+    BOF3_INJECT(PartyAction13_Member2Resolve);
     BOF3_INJECT(PartyAction13_CellPickup);
-    BOF3_INJECT(PartyFormAction13_ByForm);
-    BOF3_INJECT(PartyAction13_ByForm);
-    BOF3_INJECT(PartyFormAction14_Form0);
-    BOF3_INJECT(PartyFormAction14_Form1);
-    BOF3_INJECT(PartyAction14_Form1);
-    BOF3_INJECT(PartyAction14_Form1Mode0);
+    BOF3_INJECT(PartyIdleAction13_ByMember);
+    BOF3_INJECT(PartyAction13_ByMember);
+    BOF3_INJECT(PartyIdleAction14_Member0);
+    BOF3_INJECT(PartyIdleAction14_Member1);
+    BOF3_INJECT(PartyAction14_Member1);
+    BOF3_INJECT(PartyAction14_Member1Mode0);
     BOF3_INJECT(PartyAction14_StrikeBegin);
     BOF3_INJECT(PartyAction14_Strike);
     BOF3_INJECT(PartyAction_StrikeWait);
     BOF3_INJECT(PartyAction14_StrikeCell);
     BOF3_INJECT(Effect_SpawnAtCellHigh);
-    BOF3_INJECT(PartyAction14_Form1Mode1);
+    BOF3_INJECT(PartyAction14_Member1Mode1);
     BOF3_INJECT(PartyAction14_Mode1Begin);
-    BOF3_INJECT(PartyFormAction14_Form2);
-    BOF3_INJECT(PartyAction14_Form2);
-    BOF3_INJECT(PartyAction14_Form2Begin);
-    BOF3_INJECT(PartyAction14_Form2Resolve);
+    BOF3_INJECT(PartyIdleAction14_Member2);
+    BOF3_INJECT(PartyAction14_Member2);
+    BOF3_INJECT(PartyAction14_Member2Begin);
+    BOF3_INJECT(PartyAction14_Member2Resolve);
     BOF3_INJECT(PartyAction14_CellPickup);
-    BOF3_INJECT(PartyFormAction14_ByForm);
-    BOF3_INJECT(PartyAction14_ByForm);
-    BOF3_INJECT(PartyFormAction15_Form0);
-    BOF3_INJECT(PartyFormAction15_Form1);
-    BOF3_INJECT(PartyAction15_Form1);
-    BOF3_INJECT(PartyAction15_Form1Begin);
-    BOF3_INJECT(PartyAction15_Form1Resolve);
+    BOF3_INJECT(PartyIdleAction14_ByMember);
+    BOF3_INJECT(PartyAction14_ByMember);
+    BOF3_INJECT(PartyIdleAction15_Member0);
+    BOF3_INJECT(PartyIdleAction15_Member1);
+    BOF3_INJECT(PartyAction15_Member1);
+    BOF3_INJECT(PartyAction15_Member1Begin);
+    BOF3_INJECT(PartyAction15_Member1Resolve);
     BOF3_INJECT(PartyAction15_CellPickup);
-    BOF3_INJECT(PartyFormAction15_Form2);
-    BOF3_INJECT(PartyAction15_Form2);
-    BOF3_INJECT(PartyFormAction15_ByForm);
-    BOF3_INJECT(PartyAction15_ByForm);
-    BOF3_INJECT(PartyFormAction16_Form0);
-    BOF3_INJECT(PartyAction16_Form0);
+    BOF3_INJECT(PartyIdleAction15_Member2);
+    BOF3_INJECT(PartyAction15_Member2);
+    BOF3_INJECT(PartyIdleAction15_ByMember);
+    BOF3_INJECT(PartyAction15_ByMember);
+    BOF3_INJECT(PartyIdleAction16_Member0);
+    BOF3_INJECT(PartyAction16_Member0);
     BOF3_INJECT(PartyAction_ProbeBegin);
-    BOF3_INJECT(PartyFormAction16_Form1);
-    BOF3_INJECT(PartyAction16_Form1);
-    BOF3_INJECT(PartyAction16_Form1Mode0);
+    BOF3_INJECT(PartyIdleAction16_Member1);
+    BOF3_INJECT(PartyAction16_Member1);
+    BOF3_INJECT(PartyAction16_Member1Mode0);
     BOF3_INJECT(PartyAction16_StrikeBegin);
     BOF3_INJECT(PartyAction16_Strike);
     BOF3_INJECT(PartyAction16_StrikeCell);
-    BOF3_INJECT(PartyAction16_Form1Mode1);
+    BOF3_INJECT(PartyAction16_Member1Mode1);
     BOF3_INJECT(PartyAction_ProbeStart);
     BOF3_INJECT(PartyAction_EffectCountdown);
-    BOF3_INJECT(PartyFormAction16_Form2);
-    BOF3_INJECT(PartyAction16_Form2);
-    BOF3_INJECT(PartyAction16_Form2Begin);
-    BOF3_INJECT(PartyAction16_Form2Resolve);
+    BOF3_INJECT(PartyIdleAction16_Member2);
+    BOF3_INJECT(PartyAction16_Member2);
+    BOF3_INJECT(PartyAction16_Member2Begin);
+    BOF3_INJECT(PartyAction16_Member2Resolve);
     BOF3_INJECT(PartyAction16_CellPickup);
-    BOF3_INJECT(PartyFormAction16_ByForm);
-    BOF3_INJECT(PartyAction16_ByForm);
-    BOF3_INJECT(PartyFormAction17_Form0);
-    BOF3_INJECT(PartyAction17_Form0);
-    BOF3_INJECT(PartyFormAction17_Form1);
-    BOF3_INJECT(PartyAction17_Form1);
-    BOF3_INJECT(PartyAction17_Form1Begin);
-    BOF3_INJECT(PartyAction17_Form1Resolve);
+    BOF3_INJECT(PartyIdleAction16_ByMember);
+    BOF3_INJECT(PartyAction16_ByMember);
+    BOF3_INJECT(PartyIdleAction17_Member0);
+    BOF3_INJECT(PartyAction17_Member0);
+    BOF3_INJECT(PartyIdleAction17_Member1);
+    BOF3_INJECT(PartyAction17_Member1);
+    BOF3_INJECT(PartyAction17_Member1Begin);
+    BOF3_INJECT(PartyAction17_Member1Resolve);
     BOF3_INJECT(PartyAction17_CellPickup);
     BOF3_INJECT(Effect_SpawnAtCell);
-    BOF3_INJECT(PartyFormAction17_Form2);
-    BOF3_INJECT(PartyAction17_Form2);
-    BOF3_INJECT(PartyFormAction17_ByForm);
-    BOF3_INJECT(PartyAction17_ByForm);
-    BOF3_INJECT(PartyFormAction18_Form0);
-    BOF3_INJECT(PartyAction18_Form0);
-    BOF3_INJECT(PartyAction18_Form0Sub0);
-    BOF3_INJECT(PartyAction18_Form0Sub0Begin);
-    BOF3_INJECT(PartyAction18_Form0Sub0Strike);
+    BOF3_INJECT(PartyIdleAction17_Member2);
+    BOF3_INJECT(PartyAction17_Member2);
+    BOF3_INJECT(PartyIdleAction17_ByMember);
+    BOF3_INJECT(PartyAction17_ByMember);
+    BOF3_INJECT(PartyIdleAction18_Member0);
+    BOF3_INJECT(PartyAction18_Member0);
+    BOF3_INJECT(PartyAction18_Member0Sub0);
+    BOF3_INJECT(PartyAction18_Member0Sub0Begin);
+    BOF3_INJECT(PartyAction18_Member0Sub0Strike);
     BOF3_INJECT(PartyAction18_CellStrike);
-    BOF3_INJECT(PartyAction18_Form0Sub1);
+    BOF3_INJECT(PartyAction18_Member0Sub1);
     BOF3_INJECT(PartyAction18_ProbeStart);
     BOF3_INJECT(PartyAction_SideProbes);
-    BOF3_INJECT(PartyFormAction18_Form1);
-    BOF3_INJECT(PartyAction18_Form1);
-    BOF3_INJECT(PartyAction18_Form1Begin);
-    BOF3_INJECT(PartyAction18_Form1Resolve);
+    BOF3_INJECT(PartyIdleAction18_Member1);
+    BOF3_INJECT(PartyAction18_Member1);
+    BOF3_INJECT(PartyAction18_Member1Begin);
+    BOF3_INJECT(PartyAction18_Member1Resolve);
     BOF3_INJECT(PartyAction18_CellPickup);
-    BOF3_INJECT(PartyFormAction18_Form2);
-    BOF3_INJECT(PartyAction18_Form2);
+    BOF3_INJECT(PartyIdleAction18_Member2);
+    BOF3_INJECT(PartyAction18_Member2);
     BOF3_INJECT(PartyAction_SpawnKind1B);
-    BOF3_INJECT(PartyFormAction18_ByForm);
-    BOF3_INJECT(PartyAction18_ByForm);
+    BOF3_INJECT(PartyIdleAction18_ByMember);
+    BOF3_INJECT(PartyAction18_ByMember);
 }

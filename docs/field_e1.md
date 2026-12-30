@@ -72,7 +72,7 @@ holds them as its own constants; no `.data` table is copied.
 | Function | Entry | Bytes | What |
 |---|---|--:|---|
 | `Field_PathClear` | `0x52EC20` | 0x15D | al: from the leader's x toward x in half units at z, then from its z toward z at x; each step's ground within 0x40 of the leader's height and not `Field_WayBlocked` |
-| `Field_FormActionState` | `0x52F4F0` | 0x73 | state 6: input held ends it; else `Field_FormActions[0x90412C & 0x7F]`; once FS `+0x137` is 0, the pose, member 0 cleared, state 1, `Field_LeaderStand` |
+| `Field_IdleActionState` | `0x52F4F0` | 0x73 | state 6: input held ends it; else `Field_IdleActions[0x90412C & 0x7F]`; once FS `+0x137` is 0, the pose, member 0 cleared, state 1, `Field_LeaderStand` |
 | `PartyAction_ScriptEnd` | `0x52F5C0` | 0x16 | `Sprite_ScriptTickOnce`; at its end FS `+0x137` = 0 |
 | `Field_PassageTrigger` | `0x52F8F0` | 0x53 | passage step 3: a stack record (`+0x86`, `+0x88` from FS `+0x12A` / `+0x12C`) to `Field_ObjectTrigger` unless 0xFF; step 2 |
 | `Field_JumpState` | `0x52F950` | 0x12 | state 8: `jmp Field_JumpSteps[+2]` |
@@ -107,7 +107,7 @@ holds them as its own constants; no `.data` table is copied.
 
 **Tables named** (`[[data]]`, counts to the next table): `Field_JumpSteps`
 `0x66099C` (4), `Field_JumpOutSteps` `0x6609AC` (5), `Field_JumpInSteps`
-`0x6609C0` (4), `Field_ContentSteps` `0x660A1C` (2), `Field_FormActions`
+`0x6609C0` (4), `Field_ContentSteps` `0x660A1C` (2), `Field_IdleActions`
 `0x660A44` (19), `Field_GatewayExits` `0x660AB8` (10 records),
 `Field_GatewayExits189` `0x660B08` (2), `Field_PlaceOffsets` `0x660B40` (4
 pairs), `Field_PendingStates` `0x660B70` (5 records).
@@ -207,7 +207,7 @@ BOF3X_SHADOW=field_e1`, exit 0:
     field_e1 self-test: 270000 rounds over 45 functions (6000 each), 933960 calls to the stand-ins, 0 MISMATCHES; 24544 bytes of state (48 regions) and the stand-ins' log compared
 
 Every recorder was called and every table entry reached (the coverage lines;
-`Field_FormActions`' nineteen 140..182 times each).
+`Field_IdleActions`' nineteen 140..182 times each).
 
 `BOF3X_SHADOW='*'` at the final code (this worktree, 2026-09-29): exit 0,
 672 self-test lines, every one `0 MISMATCHES`, no Fatal, `inject: 6598 ours,
@@ -303,10 +303,10 @@ every one a `Fatal` naming only the planted function (C29 and C89 plant in a hel
 | C38 | `Field_PathClear` | `15;` -> `16;` | refused, 434 of 6,000 rounds |
 | C39 | `Field_PathClear` | `raised,` -> `0,` | refused, 967 of 6,000 rounds |
 | C40 | `Field_PathClear` | `<=` -> `<` | refused, 3,192 of 6,000 rounds |
-| C41 | `Field_FormActionState` | `!= 0)` -> `> 1)` | refused, 781 of 6,000 rounds |
-| C42 | `Field_FormActionState` | `0;` -> `1;` | refused, 4,527 of 6,000 rounds |
-| C43 | `Field_FormActionState` | `!= 0)` -> `> 1)` | refused, 1,465 of 6,000 rounds |
-| C44 | `Field_FormActionState` | `SH_CALL(Member_ClearState)(0);` -> `SH_CALL(Member_ClearState)(1);` | refused, 4,527 of 6,000 rounds |
+| C41 | `Field_IdleActionState` | `!= 0)` -> `> 1)` | refused, 781 of 6,000 rounds |
+| C42 | `Field_IdleActionState` | `0;` -> `1;` | refused, 4,527 of 6,000 rounds |
+| C43 | `Field_IdleActionState` | `!= 0)` -> `> 1)` | refused, 1,465 of 6,000 rounds |
+| C44 | `Field_IdleActionState` | `SH_CALL(Member_ClearState)(0);` -> `SH_CALL(Member_ClearState)(1);` | refused, 4,527 of 6,000 rounds |
 | C45 | `PartyAction_ScriptEnd` | `0;` -> `1;` | refused, 3,997 of 6,000 rounds |
 | C46 | `Field_PassageTrigger` | `2)` -> `1)` | refused, 3,676 of 6,000 rounds |
 | C47 | `Field_PassageTrigger` | `0x12C));` -> `0x12E));` | refused, 1,724 of 6,000 rounds |
@@ -422,7 +422,7 @@ every one a `Fatal` naming only the planted function (C29 and C89 plant in a hel
   (`0x52CE60`: a record's word when the count reaches its byte `+3`, else a
   share of it) - whether ordinary play can reach 0xFFFF depends on the
   records' words, not read here. Ours aborts with a message.
-- **L2 `Field_FormActionState`: `Field_FormActions` indexed unchecked** by
+- **L2 `Field_IdleActionState`: `Field_IdleActions` indexed unchecked** by
   `0x90412C & 0x7F`: the table has 19 entries and `Field_EncounterAreas`
   (data) follows, so a set 19..127 jumps into data. Ours aborts. The same
   index reaches `Field_ActionBySet` (event_leader.md D59's class).

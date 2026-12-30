@@ -76,7 +76,7 @@ calls `EffectKind30_ClaimCells`. Then:
 
 The spawners in our code (an immediate `0x34` stored to a record's `+5`,
 capstone over `.text`): `EffectKind34_V0Burst`, `_V2Spawn`,
-`EffectKind3A_Hit`, and outside the band `PartyAction5_ByForm` (`0x522FDF`),
+`EffectKind3A_Hit`, and outside the band `PartyAction5_ByMember` (`0x522FDF`),
 `Effect_SpawnAtCell` (`0x52489F`), `Scena11_Scene4` (`0x55C9D5`).
 
 ### 1.3 Kind 0x3A (`Effect_KindHandlers[0x3A]`)

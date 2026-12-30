@@ -30,7 +30,7 @@
 //
 // The dispatches that are not calls to a named function: two .data tables
 // read in place, the index unchecked as the originals read them -
-// PartyAction5_Form0States 0x65FBC0 (by byte +2) and PartyAction5_Forms
+// PartyAction5_Member0States 0x65FBC0 (by byte +2) and PartyAction5_Members
 // 0x65FC18 (by word +0x2C). The fuzz swaps their entries.
 #pragma once
 
@@ -43,8 +43,8 @@ namespace field_hidden {
 namespace at {
 
 // .data
-// kForm0States: now PartyAction5_Form0States (symbols.toml). PartyAction5_Form0States: 3 entries by +2
-// kForms: now PartyAction5_Forms (symbols.toml). PartyAction5_Forms: 3 entries by u16 +0x2C
+// kMember0States: now PartyAction5_Member0States (symbols.toml). PartyAction5_Member0States: 3 entries by +2
+// kForms: now PartyAction5_Members (symbols.toml). PartyAction5_Members: 3 entries by u16 +0x2C
 constexpr std::uint32_t kSlotChance = 0x669CB0;     // Encounter_SlotChance: u8 x 8
 // kDirSteps: now Field_DirectionSteps (symbols.toml). Field_DirectionSteps: two longs a direction, 8 rows, read unchecked
 // ObjTrio's first member, +0x137 (the leader's); Member_EffectState waits while it is 8.

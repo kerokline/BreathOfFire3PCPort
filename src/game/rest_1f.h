@@ -3,7 +3,7 @@
 // parts:
 //
 //   - party sets 16, 17 and 18's field actions: the entries of
-//     Field_FormActions / Field_ActionBySet for the three sets, their forms'
+//     Field_IdleActions / Field_ActionBySet for the three sets, their members'
 //     and states' dispatchers (each `jmp [table + index * 4]` through a .data
 //     table by the word +0x2C, the byte +2 or the byte +3 of Sprite_Current),
 //     the state handlers, the three cell pickups and set 18's cell strike, and
@@ -24,45 +24,45 @@
 extern "C" {
 
 // --- party set 16 ---------------------------------------------------------------------
-void __cdecl PartyFormAction16_ByForm(void);     // 0x5243D0: Field_FormActions[16], by +0x2C
-void __cdecl PartyAction16_ByForm(void);         // 0x5243F0: Field_ActionBySet[16], by +0x2C
-void __cdecl PartyFormAction16_Form2(void);    // 0x523FB0: by +2
-void __cdecl PartyAction16_Form2(void);          // 0x523FD0: by +2
-void __cdecl PartyAction16_Form2Begin(void);     // 0x523FF0
-void __cdecl PartyAction16_Form2Resolve(void);   // 0x5241D0
+void __cdecl PartyIdleAction16_ByMember(void);     // 0x5243D0: Field_IdleActions[16], by +0x2C
+void __cdecl PartyAction16_ByMember(void);         // 0x5243F0: Field_ActionBySet[16], by +0x2C
+void __cdecl PartyIdleAction16_Member2(void);    // 0x523FB0: by +2
+void __cdecl PartyAction16_Member2(void);          // 0x523FD0: by +2
+void __cdecl PartyAction16_Member2Begin(void);     // 0x523FF0
+void __cdecl PartyAction16_Member2Resolve(void);   // 0x5241D0
 unsigned char __cdecl PartyAction16_CellPickup(unsigned x, unsigned z);   // 0x5242B0
 
 // --- party set 17 ---------------------------------------------------------------------
-void __cdecl PartyFormAction17_ByForm(void);     // 0x524930: Field_FormActions[17]
-void __cdecl PartyAction17_ByForm(void);         // 0x524950: Field_ActionBySet[17]
-void __cdecl PartyFormAction17_Form0(void);    // 0x524410
-void __cdecl PartyFormAction17_Form1(void);    // 0x524450
-void __cdecl PartyFormAction17_Form2(void);    // 0x5248F0
-void __cdecl PartyAction17_Form0(void);          // 0x524430
-void __cdecl PartyAction17_Form1(void);          // 0x524470
-void __cdecl PartyAction17_Form2(void);          // 0x524910
-void __cdecl PartyAction17_Form1Begin(void);     // 0x524490
-void __cdecl PartyAction17_Form1Resolve(void);   // 0x524670
+void __cdecl PartyIdleAction17_ByMember(void);     // 0x524930: Field_IdleActions[17]
+void __cdecl PartyAction17_ByMember(void);         // 0x524950: Field_ActionBySet[17]
+void __cdecl PartyIdleAction17_Member0(void);    // 0x524410
+void __cdecl PartyIdleAction17_Member1(void);    // 0x524450
+void __cdecl PartyIdleAction17_Member2(void);    // 0x5248F0
+void __cdecl PartyAction17_Member0(void);          // 0x524430
+void __cdecl PartyAction17_Member1(void);          // 0x524470
+void __cdecl PartyAction17_Member2(void);          // 0x524910
+void __cdecl PartyAction17_Member1Begin(void);     // 0x524490
+void __cdecl PartyAction17_Member1Resolve(void);   // 0x524670
 unsigned char __cdecl PartyAction17_CellPickup(unsigned x, unsigned z);   // 0x524750
 
 // --- party set 18 ---------------------------------------------------------------------
-void __cdecl PartyFormAction18_ByForm(void);     // 0x525330: Field_FormActions[18]
-void __cdecl PartyAction18_ByForm(void);         // 0x525350: Field_ActionBySet[18]
-void __cdecl PartyFormAction18_Form0(void);    // 0x524970
-void __cdecl PartyFormAction18_Form1(void);    // 0x524E50
-void __cdecl PartyFormAction18_Form2(void);    // 0x525270
-void __cdecl PartyAction18_Form0(void);          // 0x524990: by +2
-void __cdecl PartyAction18_Form0Sub0(void);      // 0x5249B0: by +3
-void __cdecl PartyAction18_Form0Sub1(void);      // 0x524D40: by +3
-void __cdecl PartyAction18_Form0Sub0Begin(void); // 0x5249D0
-void __cdecl PartyAction18_Form0Sub0Strike(void);   // 0x524A60
+void __cdecl PartyIdleAction18_ByMember(void);     // 0x525330: Field_IdleActions[18]
+void __cdecl PartyAction18_ByMember(void);         // 0x525350: Field_ActionBySet[18]
+void __cdecl PartyIdleAction18_Member0(void);    // 0x524970
+void __cdecl PartyIdleAction18_Member1(void);    // 0x524E50
+void __cdecl PartyIdleAction18_Member2(void);    // 0x525270
+void __cdecl PartyAction18_Member0(void);          // 0x524990: by +2
+void __cdecl PartyAction18_Member0Sub0(void);      // 0x5249B0: by +3
+void __cdecl PartyAction18_Member0Sub1(void);      // 0x524D40: by +3
+void __cdecl PartyAction18_Member0Sub0Begin(void); // 0x5249D0
+void __cdecl PartyAction18_Member0Sub0Strike(void);   // 0x524A60
 unsigned char __cdecl PartyAction18_CellStrike(unsigned x, unsigned z);   // 0x524BB0
 void __cdecl PartyAction18_ProbeStart(void);     // 0x524D60
-void __cdecl PartyAction18_Form1(void);          // 0x524E70
-void __cdecl PartyAction18_Form1Begin(void);     // 0x524E90
-void __cdecl PartyAction18_Form1Resolve(void);   // 0x525070
+void __cdecl PartyAction18_Member1(void);          // 0x524E70
+void __cdecl PartyAction18_Member1Begin(void);     // 0x524E90
+void __cdecl PartyAction18_Member1Resolve(void);   // 0x525070
 unsigned char __cdecl PartyAction18_CellPickup(unsigned x, unsigned z);   // 0x525150
-void __cdecl PartyAction18_Form2(void);          // 0x525290
+void __cdecl PartyAction18_Member2(void);          // 0x525290
 
 // --- state handlers other sets' tables share ------------------------------------------
 void __cdecl PartyAction_ProbeStart(void);       // 0x523ED0

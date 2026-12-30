@@ -25,7 +25,7 @@ a time: 52 refused, 1 equivalent mutant not refused, its near variant refused
 | `PartyAction_SideProbes` | `0x524DA0` | 0xAF | nothing any caller reads | 14 |
 
 All 137 sites but two lie in wave one's groups R1A..R1F; the other two are
-ours already (`PartyAction5_Form0Begin` `0x51E930` calls `0x51C390` twice,
+ours already (`PartyAction5_Member0Begin` `0x51E930` calls `0x51C390` twice,
 through `field_hidden`'s pointer table). No PSX twin is paired for any of the
 seven (the cut's name column is empty, `how` none or neighbour), so every
 name is from what the PC code does. The cut's classes ("field core", one
@@ -84,7 +84,7 @@ leader, record 0, is never tested), the count re-read for each.
   from Sprite_Current (re-read); when `MapView_SlopeAt` there is steep
   (`SharedScratch`'s flag byte set and the slope's low word, signed, above
   0x40) and `MapView_GroundAt` there is above the sprite's height word (s16
-  against s16), `+0x2B` = 0. It is the probe `PartyAction5_Form0Begin` makes
+  against s16), `+0x2B` = 0. It is the probe `PartyAction5_Member0Begin` makes
   inline (`field_hidden.cpp`, `ProbeSide`).
 
 What the cell codes, kind 0x30 and kind 0x34 are in play is not read here;
@@ -224,7 +224,7 @@ choice of behaviour).
   7 reads `Field_DirectionSteps` past its 8 rows, into the `.data` after it.
   Reproduced (read in place), not aborted: the read does not fault, and whether
   play ever holds such a byte in `+8` is not established - the same choice
-  `Field_EffectAhead` and `PartyAction5_Form0Begin` made before. The seeds
+  `Field_EffectAhead` and `PartyAction5_Member0Begin` made before. The seeds
   cover it.
 - **The member loop is bounded only by `Field_MemberCount`**: a count above 3
   hands `Sprite_PointInReach` addresses past `ObjTrio`'s three records.
@@ -312,7 +312,7 @@ between two of its calls.
 Every caller in the cut calls these by name from now on. `band_rows.py
 --byte-tables --group R0A` (through the scratch `band14.py`; the tool itself
 stops with `settle: no fixpoint in 8 rounds` on this cut, as the round doc
-says) lists who reaches them: R1A..R1F and ours `PartyAction5_Form0Begin`.
+says) lists who reaches them: R1A..R1F and ours `PartyAction5_Member0Begin`.
 For wave one's groups:
 
 - **Include `game/rest_0a.h`** and call `SH_CALL(PartyAction_...)` /

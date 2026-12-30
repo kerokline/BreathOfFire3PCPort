@@ -2500,7 +2500,7 @@ void InjectAll() {
                                 // shared helpers - the probes two steps ahead, the kind-0x30 effect object ahead and
                                 // the members in reach of it, an effect object of kind 0x34 on a cell, the side
                                 // probes): its clones' calls re-aimed at the scenario harness's recorders; after
-                                // every harness's inject; every caller that is ours (PartyAction5_Form0Begin) calls
+                                // every harness's inject; every caller that is ours (PartyAction5_Member0Begin) calls
                                 // it by the address it had, so order does not matter; no module patches bytes inside
                                 // its seven (DIVERGENCE.md, cheats.cpp)
     if (bof3::WantsShadow("rest_1b")) rest_1b::SelfTest();            // round 14 wave-one group R1B (0x51D710..0x51F202: party sets 2..6's field actions -

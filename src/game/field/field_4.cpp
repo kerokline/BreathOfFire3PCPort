@@ -1379,12 +1379,12 @@ extern "C" void __cdecl Field_EncounterWait(void) {
 // +0x137 = 0; else the handler of 0x660A44 for the loaded party set (0x90412C
 // & 0x7F; 19 entries, unchecked). Then, once +0x137 is 0: the pose +8, +9 =
 // 0, member 0 cleared, state 1, +0xB = 0, Field_LeaderStand (a tail jump).
-extern "C" void __cdecl Field_FormActionState(void) {
+extern "C" void __cdecl Field_IdleActionState(void) {
     if (Field_InputHeld != 0) {
         Fs()[0x137] = 0;
     } else {
         const unsigned set = AreaW0b_PartySet & 0x7Fu;
-        CodeAt(::bof3::Img(Field_FormActions_addr), set, "Field_FormActionState")();
+        CodeAt(::bof3::Img(Field_IdleActions_addr), set, "Field_IdleActionState")();
     }
     if (Fs()[0x137] != 0) return;
     SH_CALL(Sprite_EnsureAnimation)(rv::As<records::PartyMember>(Sc())->direction);
@@ -2212,7 +2212,7 @@ void Field4_Inject() {
     BOF3_INJECT(Field_EncounterState);
     BOF3_INJECT(Field_EncounterStart);
     BOF3_INJECT(Field_EncounterWait);
-    BOF3_INJECT(Field_FormActionState);
+    BOF3_INJECT(Field_IdleActionState);
     BOF3_INJECT(Sprite_TurnSense);
     BOF3_INJECT(PartyAction_ScriptEnd);
     BOF3_INJECT(Field_PassageState);

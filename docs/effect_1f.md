@@ -68,7 +68,7 @@ to 3, which is `ChoiceMenu_Run`.
   no cut). Unchecked; ours aborts past the three.
 - **`ExtraSlots_Step` `0x52A6D0`**: `jmp [ExtraSlots_Steps + 4 *
   Sprite_Current +4]` - the three steps below. Unchecked; ours aborts past
-  them. The cell `0x6602F4` is also what `Field_FormActions[13]` `0x522B40`
+  them. The cell `0x6602F4` is also what `Field_IdleActions[13]` `0x522B40`
   (`jmp [0x65FEF4 + 4 * word +0x2C]`) reaches with a word of 0x100: whether
   anything sets that word to 0x100 is not measured.
 - **`ExtraSlots_Enter` `0x52A6F0`**: when record 6 `+1` is 3 or 4 (the two
@@ -396,7 +396,7 @@ calls no cut row but its own). `0x52B6C0` and `0x593950` are called raw
 | `Sprite_UpdateScreenScaled` | E1A `0x4656C0` (call), `0x465840` (tail `jmp`) |
 | `Effect_ResetFirstSeven` | E1E `0x52A370` |
 | `ChoiceMenu_Run` | E1E `0x52A420`'s table `0x6602E0` (cell, no rebinding) |
-| `ExtraSlots_Step` | `ChoiceMenu_Choices` (ours); `Field_FormActions[13]` `0x522B40`'s cell by word 0x100 (Capcom's, cell) |
+| `ExtraSlots_Step` | `ChoiceMenu_Choices` (ours); `Field_IdleActions[13]` `0x522B40`'s cell by word 0x100 (Capcom's, cell) |
 | `FieldPanel_KindPoints`, `_KindTotal` | FE1's `FieldPanel_DrawKindRow`, `FieldPanel_DrawTotal` (ours, rebound) |
 | `GameMode8_*` | mode 8's table `0x656AB8` and `0x496440`, `0x4964E0` (Capcom's) |
 

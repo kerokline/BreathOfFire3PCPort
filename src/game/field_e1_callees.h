@@ -43,8 +43,8 @@ constexpr ::bof3::image::CodeVa kJumpIn3{bof3::addr::Leader_HopFall};         //
 // kJumpOutSteps: now Field_JumpOutSteps (symbols.toml). 5: by +3 (Field_JumpOut)
 // kJumpInSteps: now Field_JumpInSteps (symbols.toml). 4: by +3 (Field_JumpIn)
 // kContentSteps: now Field_ContentSteps (symbols.toml). 2: by +2 (Field_ContentState)
-// kFormActions: now Field_FormActions (symbols.toml). 19: by the party set 0x90412C & 0x7F (Field_FormActionState)
-constexpr unsigned kFormActionCount = 19;             // Field_EncounterAreas 0x660A90 follows: data, not code
+// kIdleActions: now Field_IdleActions (symbols.toml). 19: by the party set 0x90412C & 0x7F (Field_IdleActionState)
+constexpr unsigned kIdleActionCount = 19;             // Field_EncounterAreas 0x660A90 follows: data, not code
 // Constant tables read in place.
 constexpr std::uint32_t kKindNames = 0x656FF8;        // 22-byte records by kind: the 16-byte name first
 // kKindName16: now AreaW0b_ItemNameKey (symbols.toml). the 16-byte name of kind 0x16

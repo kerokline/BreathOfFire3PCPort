@@ -102,7 +102,7 @@ const sh::Clone kClones[] = {
     {FE1_LEAF(Inventory_Holds38To4DAt99, 0x52D880, 0x39), 0xFF, false, kCa},
     {FE1_ROW(FieldPanel_DrawBlink, 0x52D8C0, 0x2C, kCalls52D8C0), 0, false, kSt},
     {FE1_ROW(Field_PathClear, 0x52EC20, 0x15D, kCalls52EC20), 0xFF, false, kCa},
-    {FE1_ROW(Field_FormActionState, 0x52F4F0, 0x73, kCalls52F4F0), 0, false, kSp},
+    {FE1_ROW(Field_IdleActionState, 0x52F4F0, 0x73, kCalls52F4F0), 0, false, kSp},
     {FE1_ROW(PartyAction_ScriptEnd, 0x52F5C0, 0x16, kCalls52F5C0), 0, false, kSp},
     {FE1_ROW(Field_PassageTrigger, 0x52F8F0, 0x53, kCalls52F8F0), 0, false, kSp},
     {FE1_LEAF(Field_JumpState, 0x52F950, 0x12), 0, false, kSp},
@@ -140,7 +140,7 @@ const sh::Clone kClones[] = {
 #undef FE1_ROW
 #undef FE1_LEAF
 enum : unsigned {
-    kHeader, kKindIcon, kKindRow, kTotal, kMessage, kShade, kBox3, kBox2, kHolds, Effect1e_Blink_addr, kPath, kFormAction, kScriptEnd,
+    kHeader, kKindIcon, kKindRow, kTotal, kMessage, kShade, kBox3, kBox2, kHolds, Effect1e_Blink_addr, kPath, kIdleAction, kScriptEnd,
     kPassage, kJumpState, kJumpBegin, kJumpOut, kJumpOut0, kJumpOut1, kJumpOut2, kJumpOut3, kJumpOut4, kJumpAir, kJumpIn,
     kJumpIn0, kJumpIn1, kJumpIn2, kJumpIn3, kContentState, kContentTake, kContentEnd, kAreaRun, kGiveZenny, kAroundLarge,
     kAroundSide, kGateway, kPlaceSlots, kScriptTicks, kPlacesByList, kPlaceOffset, kPendingTurn, kPendingKind4, kPendingDrop,
@@ -150,7 +150,7 @@ static_assert(kCount == sizeof kClones / sizeof kClones[0], "one enum entry a cl
 
 // The .data tables the dispatchers read in place: to the next table's start.
 const sh::DataTable kTables[] = {
-    {Field_JumpSteps_addr, 4}, {Field_JumpOutSteps_addr, 5}, {Field_JumpInSteps_addr, 4}, {Field_ContentSteps_addr, 2}, {Field_FormActions_addr, 19},
+    {Field_JumpSteps_addr, 4}, {Field_JumpOutSteps_addr, 5}, {Field_JumpInSteps_addr, 4}, {Field_ContentSteps_addr, 2}, {Field_IdleActions_addr, 19},
 };
 
 // --- the stand-ins ------------------------------------------------------------------
@@ -316,7 +316,7 @@ void Disturb(U h) {
 // --- the seed -----------------------------------------------------------------------
 
 bool IsLeaderState(unsigned k) {
-    return k == kFormAction || k == kScriptEnd || k == kPassage || (k >= kJumpState && k <= kAreaRun) || k == kPendingDrop;
+    return k == kIdleAction || k == kScriptEnd || k == kPassage || (k >= kJumpState && k <= kAreaRun) || k == kPendingDrop;
 }
 
 void Seed(unsigned k) {
@@ -358,7 +358,7 @@ void Seed(unsigned k) {
     case kPath:
         SetWord(rv::Bytes(ObjTrio) + 0x3E, sh::Next() % 0x400);
         break;
-    case kFormAction:
+    case kIdleAction:
         Field_InputHeld = static_cast<unsigned short>(sh::Half() ? 0 : PickOf(1, 2, 0x8000, sh::Next()));
         fs[0x137] = static_cast<unsigned char>(sh::Next() & 1);
         break;

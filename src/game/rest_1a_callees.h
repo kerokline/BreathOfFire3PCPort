@@ -18,36 +18,36 @@ namespace rest_1a::at {
 // Member_States 0x65F960's entry 8 (Member_JumpState) jumps through this by +2:
 // Field_JumpBegin, Field_JumpOut, Member_JumpAir, Field_JumpIn.
 // kMemberJumpSteps: now Member_JumpSteps (symbols.toml). 4
-// Party set 0 (Field_FormActions[0], Field_ActionBySet[0]).
-// kFormAction0Form0States: now PartyFormAction0_Form0States (symbols.toml). 3, by +2
-// kAction0Form0States: now PartyAction0_Form0States (symbols.toml). 3, by +2 (PartyAction0_Form0States)
-// kFormAction0Form1States: now PartyFormAction0_Form1States (symbols.toml). 3, by +2
-// kAction0Form1States: now PartyAction0_Form1States (symbols.toml). 2, by +2
-// kFormAction0Form2States: now PartyFormAction0_Form2States (symbols.toml). 3, by +2
-// kAction0Form2States: now PartyAction0_Form2States (symbols.toml). 2, by +2
-// kFormAction0Forms: now PartyFormAction0_Forms (symbols.toml). 3, by u16 +0x2C
-// kAction0Forms: now PartyAction0_Forms (symbols.toml). 3, by u16 +0x2C
+// Party set 0 (Field_IdleActions[0], Field_ActionBySet[0]).
+// kIdleAction0Member0States: now PartyIdleAction0_Member0States (symbols.toml). 3, by +2
+// kAction0Member0States: now PartyAction0_Member0States (symbols.toml). 3, by +2 (PartyAction0_Member0States)
+// kIdleAction0Member1States: now PartyIdleAction0_Member1States (symbols.toml). 3, by +2
+// kAction0Member1States: now PartyAction0_Member1States (symbols.toml). 2, by +2
+// kIdleAction0Member2States: now PartyIdleAction0_Member2States (symbols.toml). 3, by +2
+// kAction0Member2States: now PartyAction0_Member2States (symbols.toml). 2, by +2
+// kIdleAction0Members: now PartyIdleAction0_Members (symbols.toml). 3, by u16 +0x2C
+// kAction0Members: now PartyAction0_Members (symbols.toml). 3, by u16 +0x2C
 // Party set 1.
-// kFormAction1Form0States: now PartyFormAction1_Form0States (symbols.toml). 3
-// kAction1Form0States: now PartyAction1_Form0States (symbols.toml). 3 (PartyAction1_Form0States)
-// kFormAction1Form1States: now PartyFormAction1_Form1States (symbols.toml). 3
-// kAction1Form1States: now PartyAction1_Form1States (symbols.toml). 2
-// kFormAction1Form2States: now PartyFormAction1_Form2States (symbols.toml). 3
-// kAction1Form2States: now PartyAction1_Form2States (symbols.toml). 3
-// kFormAction1Forms: now PartyFormAction1_Forms (symbols.toml). 3, by u16 +0x2C
-// kAction1Forms: now PartyAction1_Forms (symbols.toml). 3, by u16 +0x2C
-// Party set 2 (its two by-form dispatchers, 0x51D710 and 0x51D730, are R1B's).
-// kFormAction2Form0States: now PartyFormAction2_Form0States (symbols.toml). 3
-// kAction2Form0States: now PartyAction2_Form0States (symbols.toml). 3 (PartyAction2_Form0States)
-// kFormAction2Form1States: now PartyFormAction2_Form1States (symbols.toml). 3
-// kAction2Form1States: now PartyAction2_Form1States (symbols.toml). 2
-// kFormAction2Form2States: now PartyFormAction2_Form2States (symbols.toml). 3
-// kAction2Form2States: now PartyAction2_Form2States (symbols.toml). 2
-// kAction2Form2State0Steps: now PartyAction2_Form2State0Steps (symbols.toml). 5, by +3
-// kAction2Form2State1Steps: now PartyAction2_Form2State1Steps (symbols.toml). 3, by +3
-// Field_FormActions: 19 entries by the party set 0x90412C & 0x7F (Member_FormActionState's call).
-// kFormActions: now Field_FormActions (symbols.toml).
-constexpr unsigned kFormActionCount = 19;
+// kIdleAction1Member0States: now PartyIdleAction1_Member0States (symbols.toml). 3
+// kAction1Member0States: now PartyAction1_Member0States (symbols.toml). 3 (PartyAction1_Member0States)
+// kIdleAction1Member1States: now PartyIdleAction1_Member1States (symbols.toml). 3
+// kAction1Member1States: now PartyAction1_Member1States (symbols.toml). 2
+// kIdleAction1Member2States: now PartyIdleAction1_Member2States (symbols.toml). 3
+// kAction1Member2States: now PartyAction1_Member2States (symbols.toml). 3
+// kIdleAction1Members: now PartyIdleAction1_Members (symbols.toml). 3, by u16 +0x2C
+// kAction1Members: now PartyAction1_Members (symbols.toml). 3, by u16 +0x2C
+// Party set 2 (its two by-member dispatchers, 0x51D710 and 0x51D730, are R1B's).
+// kIdleAction2Member0States: now PartyIdleAction2_Member0States (symbols.toml). 3
+// kAction2Member0States: now PartyAction2_Member0States (symbols.toml). 3 (PartyAction2_Member0States)
+// kIdleAction2Member1States: now PartyIdleAction2_Member1States (symbols.toml). 3
+// kAction2Member1States: now PartyAction2_Member1States (symbols.toml). 2
+// kIdleAction2Member2States: now PartyIdleAction2_Member2States (symbols.toml). 3
+// kAction2Member2States: now PartyAction2_Member2States (symbols.toml). 2
+// kAction2Member2State0Steps: now PartyAction2_Member2State0Steps (symbols.toml). 5, by +3
+// kAction2Member2State1Steps: now PartyAction2_Member2State1Steps (symbols.toml). 3, by +3
+// Field_IdleActions: 19 entries by the party set 0x90412C & 0x7F (Member_IdleActionState's call).
+// kIdleActions: now Field_IdleActions (symbols.toml).
+constexpr unsigned kIdleActionCount = 19;
 
 // Cells read by address.
 // kPartySet: now AreaW0b_PartySet (symbols.toml). the loaded party set (& 0x7F)

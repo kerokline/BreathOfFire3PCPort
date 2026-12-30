@@ -15837,12 +15837,12 @@ src/game/field/field_hidden_fuzz.cpp	Seed	global	At	Encounter_Slots_addr + e * a
 src/game/field/field_hidden_fuzz.cpp	Seed	global	At	Encounter_Rows_addr + 8 + r * 9	0	0x8c5580	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (Encounter_Rows_addr - -)	c4-tc
 src/game/field/field_hidden_fuzz.cpp	Seed	global	At	Encounter_Rows_addr + (Next() % 8) * 9	0	0x8c5580	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (Encounter_Rows_addr - -)	c4-tc
 src/game/field/field_hidden_fuzz.cpp	Seed	global	At	Encounter_SlotChance_addr + i	0	0x669cb0	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (Encounter_SlotChance_addr - -)	c4-tc
-src/game/field/field_hidden_fuzz.cpp	SelfTest	global	At	PartyAction5_Form0States_addr	0	0x65fbc0	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (PartyAction5_Form0States_addr - -)	c4-tc
-src/game/field/field_hidden_fuzz.cpp	SelfTest	global	At	PartyAction5_Forms_addr	0	0x65fc18	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (PartyAction5_Forms_addr - -)	c4-tc
-src/game/field/field_hidden_fuzz.cpp	SelfTest	global	At	PartyAction5_Form0States_addr + 4 * i	0	0x65fbc0	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (PartyAction5_Form0States_addr - -)	c4-tc
-src/game/field/field_hidden_fuzz.cpp	SelfTest	global	At	PartyAction5_Forms_addr + 4 * i	0	0x65fc18	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (PartyAction5_Forms_addr - -)	c4-tc
-src/game/field/field_hidden_fuzz.cpp	SelfTest	global	At	PartyAction5_Form0States_addr	1	0x65fbc0	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (PartyAction5_Form0States_addr - -)	c4-tc
-src/game/field/field_hidden_fuzz.cpp	SelfTest	global	At	PartyAction5_Forms_addr	1	0x65fc18	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (PartyAction5_Forms_addr - -)	c4-tc
+src/game/field/field_hidden_fuzz.cpp	SelfTest	global	At	PartyAction5_Member0States_addr	0	0x65fbc0	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (PartyAction5_Member0States_addr - -)	c4-tc
+src/game/field/field_hidden_fuzz.cpp	SelfTest	global	At	PartyAction5_Members_addr	0	0x65fc18	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (PartyAction5_Members_addr - -)	c4-tc
+src/game/field/field_hidden_fuzz.cpp	SelfTest	global	At	PartyAction5_Member0States_addr + 4 * i	0	0x65fbc0	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (PartyAction5_Member0States_addr - -)	c4-tc
+src/game/field/field_hidden_fuzz.cpp	SelfTest	global	At	PartyAction5_Members_addr + 4 * i	0	0x65fc18	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (PartyAction5_Members_addr - -)	c4-tc
+src/game/field/field_hidden_fuzz.cpp	SelfTest	global	At	PartyAction5_Member0States_addr	1	0x65fbc0	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (PartyAction5_Member0States_addr - -)	c4-tc
+src/game/field/field_hidden_fuzz.cpp	SelfTest	global	At	PartyAction5_Members_addr	1	0x65fc18	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (PartyAction5_Members_addr - -)	c4-tc
 src/game/field/field_menu.cpp	void	record	At	table + index * 4	0	-	param	computed	computed offset or index (param)	b1-scen_ui
 src/game/field/field_menu.cpp	FieldMenu_Open	raw	Byte	0x7E0675	0	0x7e0675	-	inside-entry	bytes inside wider entries or with no entry (typed_convert left them)	c2-scen_ui
 src/game/field/field_menu.cpp	FieldMenu_Open	raw	Byte	0x7E0674	0	0x7e0674	-	inside-entry	bytes inside wider entries or with no entry (typed_convert left them)	c2-scen_ui
@@ -16469,26 +16469,26 @@ src/game/field/party_action.cpp	B	global	L	rest_1a::at::kSteps	1	0x6697b0	-	inde
 src/game/field/party_action.cpp	MarkObject	global	B	rest_1a::at::kObjectFlags	0	0x7def00	-	index	at::kObjectFlags 0x7def00 Sprite_Objects+0x80	b0
 src/game/field/party_action.cpp	MarkObject	global	B	rest_1a::at::kExtraFlags	0	0x802080	-	index	at::kExtraFlags 0x802080 Sprite_ObjectsExtra+0x80	b0
 src/game/field/party_action.cpp	char	record	L	row + 4	0	-	-	no-struct	L(row + 4): a local, not one of records.h's nine families (a .data table, a character or community record, a packet or an effect sub-pool)	b1-rest
-src/game/field/party_action.cpp	Form0Begin	record	Word	Sc() + 0x2C	0	-	via=Sc	gate	compiled differently when typed (bisected per site)	b1-rest
-src/game/field/party_action.cpp	Form0Resolve	record	Long	s + 0x38	0	-	via=Sc	gate	compiled differently when typed (bisected per site)	b1-rest
+src/game/field/party_action.cpp	Member0Begin	record	Word	Sc() + 0x2C	0	-	via=Sc	gate	compiled differently when typed (bisected per site)	b1-rest
+src/game/field/party_action.cpp	Member0Resolve	record	Long	s + 0x38	0	-	via=Sc	gate	compiled differently when typed (bisected per site)	b1-rest
 src/game/field/party_action.cpp	CellPickup	record	At	bof3::addr::Text_Records + k	0	-	base=Text_Records	computed	base=Text_Records (At(bof3::addr::Text_Records + k))	b1-rest
 src/game/field/party_action.cpp	CellPickup	record	Long	name + k	0	-	via=SH_CALL	computed	via=SH_CALL (Long(name + k))	b1-rest
-src/game/field/party_action.cpp	ByForm	global	At	Field_DirectionSteps_addr + d * 8	0	0x6697b0	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Field_DirectionSteps_addr - -)	c4-tc
-src/game/field/party_action.cpp	ByForm	global	At	Field_DirectionSteps_addr + d * 8 + 4	0	0x6697b0	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Field_DirectionSteps_addr - -)	c4-tc
-src/game/field/party_action.cpp	ByForm	record	Word	s + 0x2C	0	-	-	gate	compiled differently when typed (bisected per site)	b1-rest
+src/game/field/party_action.cpp	ByMember	global	At	Field_DirectionSteps_addr + d * 8	0	0x6697b0	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Field_DirectionSteps_addr - -)	c4-tc
+src/game/field/party_action.cpp	ByMember	global	At	Field_DirectionSteps_addr + d * 8 + 4	0	0x6697b0	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Field_DirectionSteps_addr - -)	c4-tc
+src/game/field/party_action.cpp	ByMember	record	Word	s + 0x2C	0	-	-	gate	compiled differently when typed (bisected per site)	b1-rest
 src/game/field/party_action.cpp	CellPickupRest1b	record	At	bof3::addr::Text_Records + k	0	-	base=Text_Records	computed	base=Text_Records (At(bof3::addr::Text_Records + k))	b1-rest
 src/game/field/party_action.cpp	CellPickupRest1b	record	Long	name + k	0	-	via=SH_CALL	computed	via=SH_CALL (Long(name + k))	b1-rest
-src/game/field/party_action.cpp	Form1Begin	global	At	kScriptFlagsHigh	0	0x9039a3	-	inside-entry	kScriptFlagsHigh 0x9039a3 Field_ScriptFlags+0x1	b0
+src/game/field/party_action.cpp	Member1Begin	global	At	kScriptFlagsHigh	0	0x9039a3	-	inside-entry	kScriptFlagsHigh 0x9039a3 Field_ScriptFlags+0x1	b0
 src/game/field/party_action.cpp	CellHit	record	At	bof3::addr::Text_Records + k	0	-	base=Text_Records	computed	base=Text_Records (At(bof3::addr::Text_Records + k))	b1-rest
 src/game/field/party_action.cpp	CellHit	record	Long	name + k	0	-	via=SH_CALL	computed	via=SH_CALL (Long(name + k))	b1-rest
-src/game/field/party_action.cpp	ByFormRest1c	global	At	Field_DirectionSteps_addr + d * 8	0	0x6697b0	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Field_DirectionSteps_addr - -)	c4-tc
-src/game/field/party_action.cpp	ByFormRest1c	global	At	Field_DirectionSteps_addr + d * 8 + 4	0	0x6697b0	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Field_DirectionSteps_addr - -)	c4-tc
+src/game/field/party_action.cpp	ByMemberRest1c	global	At	Field_DirectionSteps_addr + d * 8	0	0x6697b0	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Field_DirectionSteps_addr - -)	c4-tc
+src/game/field/party_action.cpp	ByMemberRest1c	global	At	Field_DirectionSteps_addr + d * 8 + 4	0	0x6697b0	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Field_DirectionSteps_addr - -)	c4-tc
 src/game/field/party_action.cpp	Turn	global	At	Sprite_Objects_addr + 0x80 + found * kObjectStride	0	0x7dee80	-	addr-form	an <Name>_addr spelling typed_convert left (a pointer form, a computed index, or a gated refusal)	c4-rule
 src/game/field/party_action.cpp	Turn	global	At	Sprite_ObjectsExtra_addr + 0x80 + (found - 0x1E) * kObjectSt	0	0x802000	-	addr-form	an <Name>_addr spelling typed_convert left (a pointer form, a computed index, or a gated refusal)	c4-rule
 src/game/field/party_action.cpp	ProbeSideRest1c	record	At	row + 4	0	-	-	no-struct	At(row + 4): a local, not one of records.h's nine families (a .data table, a character or community record, a packet or an effect sub-pool)	b1-rest
 src/game/field/party_action.cpp	TargetAhead	record	Word	Sprite_Current + 0x2C	0	-	base=Sprite_Current	gate	compiled differently when typed (bisected per site)	b1-rest
-src/game/field/party_action.cpp	Form2Begin	record	Word	s + 0x3E	0	-	base=Sprite_Current	width	PartyMember +0x3e w2 (Word(s + 0x3E))	b1-rest
-src/game/field/party_action.cpp	Form0ResolveRest1c	record	Long	s + 0x38	0	-	base=Sprite_Current	gate	compiled differently when typed (bisected per site)	b1-rest
+src/game/field/party_action.cpp	Member2Begin	record	Word	s + 0x3E	0	-	base=Sprite_Current	width	PartyMember +0x3e w2 (Word(s + 0x3E))	b1-rest
+src/game/field/party_action.cpp	Member0ResolveRest1c	record	Long	s + 0x38	0	-	base=Sprite_Current	gate	compiled differently when typed (bisected per site)	b1-rest
 src/game/field/party_action.cpp	CellPickupRest1c	record	At	bof3::addr::Text_Records + k	0	-	base=Text_Records	computed	base=Text_Records (At(bof3::addr::Text_Records + k))	b1-rest
 src/game/field/party_action.cpp	CellPickupRest1c	record	Long	name + k	0	-	via=SH_CALL	computed	via=SH_CALL (Long(name + k))	b1-rest
 src/game/field/party_action.cpp	BlockedResolve	record	Word	Sprite_Current + 0x2C	0	-	base=Sprite_Current	gate	compiled differently when typed (bisected per site)	b1-rest
@@ -16513,8 +16513,8 @@ src/game/field/party_action.cpp	Table	global	At	Field_DirectionSteps_addr + d * 
 src/game/field/party_action.cpp	SideProbeRest1e	record	At	row + 4	0	-	-	no-struct	At(row + 4): a local, not one of records.h's nine families (a .data table, a character or community record, a packet or an effect sub-pool)	b1-rest
 src/game/field/party_action.cpp	FlagObject	global	At	Sprite_Objects_addr + 0x80 + static_cast<U>(i) * rest_1e::at	0	0x7dee80	-	addr-form	an <Name>_addr spelling typed_convert left (a pointer form, a computed index, or a gated refusal)	c4-rule
 src/game/field/party_action.cpp	FlagObject	global	At	Sprite_ObjectsExtra_addr + 0x80 + static_cast<U>(i - static_	0	0x802000	-	addr-form	an <Name>_addr spelling typed_convert left (a pointer form, a computed index, or a gated refusal)	c4-rule
-src/game/field/party_action.cpp	Form2BeginRest1e	record	Word	s + 0x3E	0	-	via=S	width	PartyMember +0x3e w2 (Word(s + 0x3E))	b1-rest
-src/game/field/party_action.cpp	Form2BeginRest1e	record	Word	S() + 0x2C	0	-	via=S	gate	compiled differently when typed (bisected per site)	b1-rest
+src/game/field/party_action.cpp	Member2BeginRest1e	record	Word	s + 0x3E	0	-	via=S	width	PartyMember +0x3e w2 (Word(s + 0x3E))	b1-rest
+src/game/field/party_action.cpp	Member2BeginRest1e	record	Word	S() + 0x2C	0	-	via=S	gate	compiled differently when typed (bisected per site)	b1-rest
 src/game/field/party_action.cpp	CellPickupRest1e	record	At	bof3::addr::Text_Records + k	0	-	base=Text_Records	computed	base=Text_Records (At(bof3::addr::Text_Records + k))	b1-rest
 src/game/field/party_action.cpp	CellPickupRest1e	record	Long	name + k	0	-	via=SH_CALL	computed	via=SH_CALL (Long(name + k))	b1-rest
 src/game/field/party_action.cpp	Strike	record	Word	S() + 0x2C	0	-	via=S	gate	compiled differently when typed (bisected per site)	b1-rest
@@ -16527,25 +16527,25 @@ src/game/field/party_action.cpp	CopyName	record	Long	name + k	0	-	param	computed
 src/game/field/party_action.cpp	BeginShape	record	Word	Sc() + 0x3E	0	-	via=Sc	width	PartyMember +0x3e w2 (Word(Sc() + 0x3E))	b1-rest
 src/game/field/party_action.cpp	BeginShape	record	Word	Sc() + 0x2C	0	-	via=Sc	gate	compiled differently when typed (bisected per site)	b1-rest
 src/game/field/party_action.cpp	ResolveShape	record	Long	s + 0x38	0	-	via=Sc	gate	compiled differently when typed (bisected per site)	b1-rest
-src/game/field/party_action.cpp	PartyFormAction0_Form0	global	At	Cond_Flags_addr + 0x8	0	0x903f98	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Cond_Flags_addr - -)	c4-tc
-src/game/field/party_action.cpp	PartyFormAction0_Form1	record	Word	Sc() + 0x2C	0	-	via=Sc	layout-copy	a copy of a file-local helper the source-layout round's mover made (its readers moved to several files); the original's rows give: gate, harness	stage-b
-src/game/field/party_action.cpp	PartyFormAction0_Form1	global	B	rest_1a::at::kScriptFlags3	0	0x9039a3	-	inside-entry	at::kScriptFlags3 0x9039a3 Field_ScriptFlags+0x1	b0
-src/game/field/party_action.cpp	PartyFormAction0_Form1	global	B	rest_1a::at::kScriptFlags3	1	0x9039a3	-	inside-entry	at::kScriptFlags3 0x9039a3 Field_ScriptFlags+0x1	b0
-src/game/field/party_action.cpp	PartyAction2_Form2Strike	record	Word	Sc() + 0x2C	0	-	via=Sc	gate	compiled differently when typed (bisected per site)	b1-rest
-src/game/field/party_action.cpp	PartyAction2_Form2Strike	record	Long	s + 0x38	0	-	via=Sc	gate	compiled differently when typed (bisected per site)	b1-rest
+src/game/field/party_action.cpp	PartyIdleAction0_Member0	global	At	Cond_Flags_addr + 0x8	0	0x903f98	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Cond_Flags_addr - -)	c4-tc
+src/game/field/party_action.cpp	PartyIdleAction0_Member1	record	Word	Sc() + 0x2C	0	-	via=Sc	layout-copy	a copy of a file-local helper the source-layout round's mover made (its readers moved to several files); the original's rows give: gate, harness	stage-b
+src/game/field/party_action.cpp	PartyIdleAction0_Member1	global	B	rest_1a::at::kScriptFlags3	0	0x9039a3	-	inside-entry	at::kScriptFlags3 0x9039a3 Field_ScriptFlags+0x1	b0
+src/game/field/party_action.cpp	PartyIdleAction0_Member1	global	B	rest_1a::at::kScriptFlags3	1	0x9039a3	-	inside-entry	at::kScriptFlags3 0x9039a3 Field_ScriptFlags+0x1	b0
+src/game/field/party_action.cpp	PartyAction2_Member2Strike	record	Word	Sc() + 0x2C	0	-	via=Sc	gate	compiled differently when typed (bisected per site)	b1-rest
+src/game/field/party_action.cpp	PartyAction2_Member2Strike	record	Long	s + 0x38	0	-	via=Sc	gate	compiled differently when typed (bisected per site)	b1-rest
 src/game/field/party_action.cpp	PartyAction2_CellStrike	record	At	bof3::addr::Text_Records + k	0	-	base=Text_Records	computed	base=Text_Records (At(bof3::addr::Text_Records + k))	b1-rest
 src/game/field/party_action.cpp	PartyAction2_CellStrike	record	Long	name + k	0	-	via=SH_CALL	computed	via=SH_CALL (Long(name + k))	b1-rest
-src/game/field/party_action.cpp	PartyFormAction4_ByForm	record	Word	Sprite_Current + 0x2C	0	-	base=Sprite_Current	gate	PartyMember->column: the typed read changed the object code	b1-field
-src/game/field/party_action.cpp	PartyAction5_Form0Resolve	global	At	Sprite_Objects_addr + 0x80 + static_cast<std::uint32_t>(i *	0	0x7dee80	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Sprite_Objects_addr - -)	c4-tc
-src/game/field/party_action.cpp	PartyAction5_Form0Resolve	global	At	Sprite_ObjectsExtra_addr + 0x80 + static_cast<std::uint32_t>	0	0x802000	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Sprite_ObjectsExtra_addr - -)	c4-tc
+src/game/field/party_action.cpp	PartyIdleAction4_ByMember	record	Word	Sprite_Current + 0x2C	0	-	base=Sprite_Current	gate	PartyMember->column: the typed read changed the object code	b1-field
+src/game/field/party_action.cpp	PartyAction5_Member0Resolve	global	At	Sprite_Objects_addr + 0x80 + static_cast<std::uint32_t>(i *	0	0x7dee80	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Sprite_Objects_addr - -)	c4-tc
+src/game/field/party_action.cpp	PartyAction5_Member0Resolve	global	At	Sprite_ObjectsExtra_addr + 0x80 + static_cast<std::uint32_t>	0	0x802000	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Sprite_ObjectsExtra_addr - -)	c4-tc
 src/game/field/party_action.cpp	Field_CellPickup	record	At	bof3::addr::Text_Records + k	0	-	base=Text_Records	computed	offset computed at run time: bof3::addr::Text_Records + k	b1-field
 src/game/field/party_action.cpp	Field_CellPickup	record	Long	name + k	0	-	-	computed	offset computed at run time: name + k	b1-field
 src/game/field/party_action.cpp	PartyAction10_CellPickup	global	At	Effect_Objects_addr + index * kEffectStride	0	0x7e11e0	-	addr-form	an <Name>_addr spelling typed_convert left (a pointer form, a computed index, or a gated refusal)	c4-rule
 src/game/field/party_action.cpp	PartyAction12_CellHit	record	At	bof3::addr::Text_Records + k	0	-	base=Text_Records	computed	base=Text_Records (At(bof3::addr::Text_Records + k))	b1-rest
 src/game/field/party_action.cpp	PartyAction12_CellHit	record	Long	name + k	0	-	via=SH_CALL	computed	via=SH_CALL (Long(name + k))	b1-rest
-src/game/field/party_action.cpp	PartyFormAction16_Form1	record	Word	s + 0x2C	0	-	via=Sc	gate	compiled differently when typed (bisected per site)	b1-rest
-src/game/field/party_action.cpp	PartyAction18_Form0Sub0Strike	record	Word	s + 0x2C	0	-	via=Sc	gate	compiled differently when typed (bisected per site)	b1-rest
-src/game/field/party_action.cpp	PartyAction18_Form0Sub0Strike	record	Long	c + 0x38	0	-	via=Sc	gate	compiled differently when typed (bisected per site)	b1-rest
+src/game/field/party_action.cpp	PartyIdleAction16_Member1	record	Word	s + 0x2C	0	-	via=Sc	gate	compiled differently when typed (bisected per site)	b1-rest
+src/game/field/party_action.cpp	PartyAction18_Member0Sub0Strike	record	Word	s + 0x2C	0	-	via=Sc	gate	compiled differently when typed (bisected per site)	b1-rest
+src/game/field/party_action.cpp	PartyAction18_Member0Sub0Strike	record	Long	c + 0x38	0	-	via=Sc	gate	compiled differently when typed (bisected per site)	b1-rest
 src/game/field/party_action.cpp	PartyAction_SpawnKind1B	record	Word	Sc() + 0x2C	0	-	via=Sc	gate	compiled differently when typed (bisected per site)	b1-rest
 src/game/field/party_form.cpp	At	global	At	CharacterRecords_addr + n * field_s::at::kRecordStride	0	0x903a70	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (CharacterRecords_addr - -)	c4-tc
 src/game/field/party_form.cpp	At	global	At	field_s::at::kPrintBuf	0	0x904ba0	-	no-entry	at::kPrintBuf 0x904ba0 -	b0
@@ -16709,10 +16709,10 @@ src/game/field/rest_1a_fuzz.cpp	Direction	record	SetLong	s + 0x34	0	-	via=Sc	sea
 src/game/field/rest_1a_fuzz.cpp	Direction	record	SetLong	s + 0x38	0	-	via=Sc	seam	harness file: the harness stands Sprite_Current on a Sprite_Objects record (scenario_harness.cpp:1304, :188) where the module under test reads a party record; the seed's family is the harness's, not the game's	b1-rest
 src/game/field/rest_1a_fuzz.cpp	SeedPointWhole	record	SetLong	s + 0x34	0	-	via=Sc	seam	harness file: the harness stands Sprite_Current on a Sprite_Objects record (scenario_harness.cpp:1304, :188) where the module under test reads a party record; the seed's family is the harness's, not the game's	b1-rest
 src/game/field/rest_1a_fuzz.cpp	SeedPointWhole	record	SetLong	s + 0x38	0	-	via=Sc	seam	harness file: the harness stands Sprite_Current on a Sprite_Objects record (scenario_harness.cpp:1304, :188) where the module under test reads a party record; the seed's family is the harness's, not the game's	b1-rest
-src/game/field/rest_1a_fuzz.cpp	SeedFormAction	global	Mem	ObjTrio_addr + 0x89	0	0x802dc9	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (ObjTrio_addr - -)	c4-tc
-src/game/field/rest_1a_fuzz.cpp	SeedFormAction	global	Mem	ObjTrio_addr + 0x1	0	0x802d41	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (ObjTrio_addr - -)	c4-tc
-src/game/field/rest_1a_fuzz.cpp	SeedFormAction	global	Mem	ObjTrio_addr + 0x2	0	0x802d42	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (ObjTrio_addr - -)	c4-tc
-src/game/field/rest_1a_fuzz.cpp	SeedFormAction	global	Mem	AreaW0b_PartySet_addr	0	0x90412c	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (AreaW0b_PartySet_addr - -)	c4-tc
+src/game/field/rest_1a_fuzz.cpp	SeedIdleAction	global	Mem	ObjTrio_addr + 0x89	0	0x802dc9	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (ObjTrio_addr - -)	c4-tc
+src/game/field/rest_1a_fuzz.cpp	SeedIdleAction	global	Mem	ObjTrio_addr + 0x1	0	0x802d41	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (ObjTrio_addr - -)	c4-tc
+src/game/field/rest_1a_fuzz.cpp	SeedIdleAction	global	Mem	ObjTrio_addr + 0x2	0	0x802d42	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (ObjTrio_addr - -)	c4-tc
+src/game/field/rest_1a_fuzz.cpp	SeedIdleAction	global	Mem	AreaW0b_PartySet_addr	0	0x90412c	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (AreaW0b_PartySet_addr - -)	c4-tc
 src/game/field/rest_1a_fuzz.cpp	Seed	record	SetWord	s + 0x2C	0	-	via=Sc	seam	harness file: the harness stands Sprite_Current on a Sprite_Objects record (scenario_harness.cpp:1304, :188) where the module under test reads a party record; the seed's family is the harness's, not the game's	b1-rest
 src/game/field/rest_1a_fuzz.cpp	Disturb	record	SetLong	s + (v & 1 ? 0x34 : 0x38)	0	-	via=Sc	computed	via=Sc (SetLong(s + (v & 1 ? 0x34 : 0x38)))	b1-rest
 src/game/field/rest_1a_fuzz.cpp	Disturb	record	SetWord	s + 0x3E	0	-	via=Sc	seam	harness file: the harness stands Sprite_Current on a Sprite_Objects record (scenario_harness.cpp:1304, :188) where the module under test reads a party record; the seed's family is the harness's, not the game's	b1-rest
