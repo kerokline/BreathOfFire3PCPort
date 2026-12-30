@@ -142,7 +142,7 @@
 #include "game/shop_states2.h"
 #include "game/map_field_objects.h"
 #include "game/core/task.h"
-#include "game/magic/skill_steal.h"
+#include "game/magic/steal.h"
 #include "game/magic/magic_fx_4.h"
 #include "game/magic/drain_orb_a.h"
 #include "game/magic/buff_spike.h"
@@ -249,7 +249,7 @@
 #include "game/magic/celerity_spark.h"
 #include "game/magic/weretiger.h"
 #include "game/magic/tsunami_wave.h"
-#include "game/magic/steal.h"
+#include "game/magic/pilfer.h"
 #include "game/magic/sparkle.h"
 #include "game/magic/influence_right.h"
 #include "game/magic/foretell.h"
@@ -1270,7 +1270,7 @@ void InjectAll() {
                                 // re-aimed at the shared harness's recorders; after Cheats_Inject, whose DIV-0046
                                 // patch inside 0x4F5140 ours reads back and the copy carries: otherwise order
                                 // does not matter
-    SkillSteal_Inject();
+    Steal_Inject();
     if (bof3::WantsShadow("magic_lib")) magic_lib::SelfTest();          // round 9 group L (the effect library): its clones' calls and the popup tasks'
                                 // stack-table immediates re-aimed at the shared harness's recorders; no module
                                 // patches bytes inside its 25: order does not matter
@@ -1502,7 +1502,7 @@ void InjectAll() {
                                 // cheats.cpp: DIV-0046 patches Pilfer's 0x4B5691, not ours): order does not matter
     Weretiger_Inject();
     TsunamiWave_Inject();
-    Steal_Inject();
+    Pilfer_Inject();
     if (bof3::WantsShadow("magic_s15")) magic_s15::SelfTest();          // round 9 group S15 (MAGIC067, 068, 069: Chill, Foretell, Influence): its clones'
                                 // calls, stack-table immediates and jump table re-aimed or moved, its ten .data
                                 // tables swapped for the fuzz only; no module patches bytes inside its 52

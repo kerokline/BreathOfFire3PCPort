@@ -7,7 +7,7 @@
 // Four of the fifteen are one-line dispatches through .data tables, which ours
 // reads where the original does (so the fuzz swaps the tables' entries, and an
 // index past a table reads the next one's, as the original's does):
-//   0x447FD0  byte 0x904AA3 through 0x64E44C (BattleAttackCmd_States, 4)
+//   0x447FD0  byte 0x904AA3 through 0x64E44C (BattleExamineCmd_States, 4)
 //   0x448180  byte 0x904AA3 through 0x64E45C (BattleItemCmd_States, 10)
 //   0x448190  byte 0x904AA4 through 0x64E484 (BattleItemCmd_OpenSteps, 2)
 //   0x4486C0  byte 0x904AA4 through 0x64E48C (BattleItemCmd_TargetSteps, 5)
@@ -76,7 +76,7 @@ constexpr ::bof3::image::Va kInventoryCounts{0x656B14};
 constexpr ::bof3::image::Va kQueue{0x93C2C0};
 // kQueueWrite: now BattleActorCopies_QueueWrite (symbols.toml).
 // The four dispatch tables (.data).
-// kAttackStates: now BattleAttackCmd_States (symbols.toml).
+// kAttackStates: now BattleExamineCmd_States (symbols.toml).
 // kItemStates: now BattleItemCmd_States (symbols.toml).
 // kItemOpenSteps: now BattleItemCmd_OpenSteps (symbols.toml).
 // kItemTargetSteps: now BattleItemCmd_TargetSteps (symbols.toml).

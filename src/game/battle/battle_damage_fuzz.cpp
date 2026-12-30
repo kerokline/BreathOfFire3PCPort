@@ -543,7 +543,7 @@ Args Seed(unsigned k) {
     }
     case kRemoveK: {
         x.a[0] = ActorArg(x.actor[0]);
-        At(BattleDamage_TurnCount_addr)[0] = static_cast<unsigned char>(Often() ? Next() % 12 : Next());
+        At(Battle_TurnCount_addr)[0] = static_cast<unsigned char>(Often() ? Next() % 12 : Next());
         for (unsigned i = 0; i < 11; ++i)
             if (Half()) At(::bof3::Img(at::kTurnOrder.v) + i)[0] = static_cast<unsigned char>(x.actor[0]);
         break;

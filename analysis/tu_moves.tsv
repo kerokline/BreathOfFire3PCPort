@@ -27236,3 +27236,5 @@ pc	name	kind	unit	old_path	old_first	old_def	old_last	new_path	base
 		file		src/game/worldmap_area_fuzz.cpp	1	1	811	src/game/area/worldmap_area_fuzz.cpp	b29e27f3
 		file		src/game/yes_no_layout.cpp	1	1	408	src/game/menu/yes_no_layout.cpp	b29e27f3
 		file		src/game/field/leader_panel.cpp	1	1	3566	src/game/field/fishing_panel.cpp	068553b6
+		file		src/game/magic/steal.cpp	1	1	297	src/game/magic/pilfer.cpp	291413dd
+		file		src/game/magic/skill_steal.cpp	1	1	154	src/game/magic/steal.cpp	291413dd

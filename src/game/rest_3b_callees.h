@@ -83,7 +83,7 @@ constexpr ::bof3::image::Va kAbilityRows{0x65C4D8};      // NameTable_Abilities:
 constexpr U kAbilityStride = 0x18;
 
 // --- the .data tables the dispatchers jump through ---
-// kItemSideSteps: now BattleItem_SideSteps (symbols.toml). 4: BattleItem_SideDispatch's (named here)
+// kItemSideSteps: now BattleAbilityCmd_SideSteps (symbols.toml). 4: BattleAbilityCmd_SideDispatch's (named here)
 // kItemCmdSideSteps: now BattleItemCmd_SideSteps (symbols.toml). 4: BattleItemCmd_SideSteps (BE4's name)
 // kItemCmdEquipSteps: now BattleItemCmd_EquipSteps (symbols.toml). 4: BattleItemCmd_EquipSteps (BE4's name)
 // kEscapeStates: now Escape_States (symbols.toml). 3: Escape_States (BE4's name)

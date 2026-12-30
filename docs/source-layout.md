@@ -520,7 +520,7 @@ One row a file: its `.text` range (the lowest unit's start to the highest unit's
 | `celerity_spark.cpp` | `0x4B1CB0..0x4B2F40` | 1 | 18 (18 / 0 / 0) | MAGIC062.EMI (11) |  |
 | `sudden_death_child.cpp` | `0x4B2F40..0x4B3F00` | 1 | 25 (25 / 0 / 0) | MAGIC063.EMI (12) |  |
 | `weretiger.cpp` | `0x4B3F00..0x4B54B0` | 1 | 38 (37 / 0 / 1) | MAGIC064.EMI (26) |  |
-| `steal.cpp` | `0x4B54B0..0x4B59A0` | 1 | 9 (8 / 0 / 1) | MAGIC065.EMI (7) |  |
+| `pilfer.cpp` | `0x4B54B0..0x4B59A0` | 1 | 9 (8 / 0 / 1) | MAGIC065.EMI (7) |  |
 | `tsunami_wave.cpp` | `0x4B59A0..0x4B6620` | 1 | 17 (17 / 0 / 0) | MAGIC066.EMI (12) |  |
 | `chill_ray.cpp` | `0x4B6620..0x4B7400` | 1 | 17 (17 / 0 / 0) | MAGIC067.EMI (8) |  |
 | `foretell.cpp` | `0x4B7400..0x4B7DE0` | 1 | 15 (14 / 0 / 1) | MAGIC068.EMI (7) |  |
@@ -597,7 +597,7 @@ One row a file: its `.text` range (the lowest unit's start to the highest unit's
 | `magic_ball.cpp` | `0x4F1E40..0x4F3540` | 1 | 18 (11 / 0 / 7) | MAGIC172.EMI (11) |  |
 | `intimidate_trail.cpp` | `0x4F3540..0x4F4A60` | 1 | 18 (18 / 0 / 0) | MAGIC173.EMI (10) |  |
 | `magic_213_mote.cpp` | `0x4F4A60..0x4F50B0` | 1 | 12 (12 / 0 / 0) | MAGIC213.EMI (5) |  |
-| `skill_steal.cpp` | `0x4F50B0..0x4F52D0` | 1 | 3 (3 / 0 / 0) | MAGIC216.EMI (2) |  |
+| `steal.cpp` | `0x4F50B0..0x4F52D0` | 1 | 3 (3 / 0 / 0) | MAGIC216.EMI (2) |  |
 | `magic_fx_3.cpp` | `0x4F52D0..0x4F52F0` | 1 | 1 (0 / 0 / 1) | MAGIC065.EMI (1) |  |
 | `aura_breath_dome.cpp` | `0x4F52F0..0x4F59D0` | 1 | 9 (8 / 0 / 1) | MAGIC218.EMI (4) |  |
 | `magma_breath_record.cpp` | `0x4F59D0..0x4F62C0` | 1 | 14 (13 / 0 / 1) | MAGIC219.EMI (8) |  |

@@ -450,10 +450,10 @@ const Callees kOriginals = {
     As<F3>(Battle_WrapIndex),
     As<F1>(Input_AutoRepeat),
     As<U (__cdecl*)(unsigned short)>(Sound_PlayEffect),
-    As<F0>(ItemMenu_SetupForActor),
+    As<F0>(BattleAbilityMenu_SetupForActor),
     Char_AbilityList,
     Msg_SystemPtr,
-    As<F0>(ItemMenu_CanUseSelected),
+    As<F0>(BattleAbilityMenu_CanUseSelected),
     As<F0>(Battle_ReturnTrue),
     As<F0>(ItemMenu_FreeWindows),
 };
@@ -1346,14 +1346,14 @@ extern "C" void __cdecl Battle_BuildTurnOrder() {
         move_script::SetWord(slot + 2, a);
         ++n;
     }
-    BattleDamage_TurnCount = static_cast<unsigned char>(n);
+    Battle_TurnCount = static_cast<unsigned char>(n);
     SortDescending(move_script::At(::bof3::Img(battle_damage::at::kTurnWork.v)), n);
     move_script::SetLong(move_script::At(::bof3::Img(battle_damage::at::kTurnOrder.v)), -1);
     move_script::SetLong(move_script::At(::bof3::Img(battle_damage::at::kTurnOrder.v) + 4), -1);
     move_script::SetWord(move_script::At(::bof3::Img(battle_damage::at::kTurnOrder.v) + 8), 0xFFFF);
     move_script::At(::bof3::Img(battle_damage::at::kTurnOrder.v) + 10)[0] = 0xFF;
-    for (unsigned k = 0; k < BattleDamage_TurnCount; ++k) move_script::At(::bof3::Img(battle_damage::at::kTurnOrder.v) + k)[0] = Byte(::bof3::Img(battle_damage::at::kTurnWork.v) + 4 * k + 2);
-    BossSe_RoundSlot = 0;
+    for (unsigned k = 0; k < Battle_TurnCount; ++k) move_script::At(::bof3::Img(battle_damage::at::kTurnOrder.v) + k)[0] = Byte(::bof3::Img(battle_damage::at::kTurnWork.v) + 4 * k + 2);
+    Battle_TurnCursor = 0;
 }
 
 // original 0x4453C0 (PSX 0x801DB020, the same): the enemies standing
@@ -1987,7 +1987,7 @@ extern "C" void __cdecl Battle_RemoveFromTurnOrder(unsigned actor) {
         er->command_kind = 0;
         er->flags_110 = S32(U32(static_cast<std::int32_t>(er->flags_110)) & ~2u);
     }
-    for (unsigned k = 0; k < BattleDamage_TurnCount; ++k)
+    for (unsigned k = 0; k < Battle_TurnCount; ++k)
         if (Byte(::bof3::Img(battle_damage::at::kTurnOrder.v) + k) == b) move_script::At(::bof3::Img(battle_damage::at::kTurnOrder.v) + k)[0] = 0xFF;
 }
 
@@ -1995,8 +1995,8 @@ extern "C" void __cdecl Battle_RemoveFromTurnOrder(unsigned actor) {
 // down one (0x904AE2 - 1, stored first) and the actor put there (0x904ACC +
 // the new front).
 extern "C" void __cdecl Battle_OrderPushFront(unsigned actor) {
-    const auto front = static_cast<unsigned char>(BossSe_RoundSlot - 1);
-    BossSe_RoundSlot = front;
+    const auto front = static_cast<unsigned char>(Battle_TurnCursor - 1);
+    Battle_TurnCursor = front;
     B(::bof3::Img(battle_e4::at::kOrder.v) + front) = static_cast<unsigned char>(actor);
 }
 
@@ -2347,8 +2347,8 @@ extern "C" unsigned char __cdecl Battle_LoadSoundByKey(unsigned key, unsigned se
 extern "C" void __cdecl Battle_ReturnQueuedItem(unsigned actor) {
     const unsigned a = actor & 0xFF;
     if (a > 2) return;
-    const unsigned to = BattleDamage_TurnCount;
-    unsigned i = static_cast<unsigned char>(BossSe_RoundSlot - 1);
+    const unsigned to = Battle_TurnCount;
+    unsigned i = static_cast<unsigned char>(Battle_TurnCursor - 1);
     for (;;) {
         if (i >= to) return;
         if (move_script::At(::bof3::Img(battle_setup::at::kItemQueue.v) + i)[0] == a) break;

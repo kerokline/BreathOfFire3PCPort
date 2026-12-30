@@ -541,7 +541,7 @@ record, moves a step byte `0x904AA1..AA4` (below `phase_span` when set), or
 repoints the result record. A group's `disturb` is still case 14.
 
 **Worked example 1: a cdecl helper**, `0x4457F0` (BE4, not hidden, 0xB1
-bytes; its callers `Battle_SpawnActorCopies`, `ItemMenu_CanUseSelected` and
+bytes; its callers `Battle_SpawnActorCopies`, `BattleAbilityMenu_CanUseSelected` and
 `0x447F40`): one word, of which it uses the low byte - an actor, searched
 downward within its side (0..2, 3..10) with `Battle_ActorIsOut` at each, the
 argument slot itself the counter and pushed whole; answers an actor in `al`,

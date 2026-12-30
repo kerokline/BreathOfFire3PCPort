@@ -125,7 +125,7 @@ void Disturb(U h) {
     case 0: B(BossSe_Script_addr) = static_cast<unsigned char>(v); break;
     case 1: B(BossSe_PartyCopyCount_addr) = static_cast<unsigned char>(v); break;
     case 2: bh::PartyOf(static_cast<unsigned char>(v % 3))[0x91] ^= 0x40; break;
-    case 3: B(BossSe_RoundSlot_addr) = static_cast<unsigned char>(v); break;
+    case 3: B(Battle_TurnCursor_addr) = static_cast<unsigned char>(v); break;
     default: B(::bof3::Img(at::kScriptVar3.v)) = static_cast<unsigned char>(v); break;
     }
 }
@@ -276,7 +276,7 @@ void SeedK30(unsigned k) {
     case 3: B(EventBattle_Id_addr) = FightByte(0x19); break;
     case 5:
         B(EventBattle_Id_addr) = FightByte(0x19);
-        B(BossSe_RoundSlot_addr) = static_cast<unsigned char>(bh::Often() ? BH_PICK(0, 1, 2, 0x80, 0xFF) : bh::Next());
+        B(Battle_TurnCursor_addr) = static_cast<unsigned char>(bh::Often() ? BH_PICK(0, 1, 2, 0x80, 0xFF) : bh::Next());
         break;
     case 6:
         B(::bof3::Img(at::kFlags.v)) = static_cast<unsigned char>(bh::Half() ? bh::Next() | 2 : bh::Next());
@@ -393,7 +393,7 @@ void SeedB25(unsigned k) {
         B(::bof3::Img(at::kPhase.v)) = static_cast<unsigned char>(bh::Often() ? (step < 2 && bh::Often() ? 1 + 2 * step : BH_PICK(1, 3, 0, 2, 5))
                                                                : bh::Next());
         B(BattleActions_Step_addr) = static_cast<unsigned char>(bh::Often() ? 0 : bh::Next());
-        B(BossSe_RoundSlot_addr) = static_cast<unsigned char>(bh::Often() ? (step == 5 || bh::Half() ? BH_PICK(4, 6, 4, 6, 5, 3) : bh::Next() % 8)
+        B(Battle_TurnCursor_addr) = static_cast<unsigned char>(bh::Often() ? (step == 5 || bh::Half() ? BH_PICK(4, 6, 4, 6, 5, 3) : bh::Next() % 8)
                                                                    : bh::Next());
         // member 0's +1 / +2: the two pairs the last step tests, their crossings, or any
         static const U kPairs[][2] = {{6, 1}, {2, 0}, {6, 1}, {2, 0}, {6, 0}, {2, 1}, {3, 0}, {6, 2}, {1, 0}};
@@ -436,7 +436,7 @@ void SeedB26(unsigned k) {
         for (unsigned m = 0; m < 3; ++m) SetWord(Mem(ObjTrio_addr + 0x128 + at::kPartyStride * m), static_cast<unsigned>(SignedWord()));
         SetWord(Mem(Battle_Enemies_addr + 0x108), static_cast<unsigned>(SignedWord()));
         B(Battle_Enemies_addr + 0x110) = static_cast<unsigned char>(bh::Half() ? B(Battle_Enemies_addr + 0x110) | 2 : B(Battle_Enemies_addr + 0x110) & ~2u);
-        B(BossSe_RoundSlot_addr) = static_cast<unsigned char>(bh::Often() ? BH_PICK(1, 1, 0, 2) : bh::Next());
+        B(Battle_TurnCursor_addr) = static_cast<unsigned char>(bh::Often() ? BH_PICK(1, 1, 0, 2) : bh::Next());
         B(Battle_Enemies_addr + 0x8e) = static_cast<unsigned char>(bh::Often() ? BH_PICK(1, 1, 0, 2, 0x81) : bh::Next());
         SetLong(Mem(::bof3::Img(at::kTurn.v)), static_cast<std::int32_t>(bh::Often() ? BH_PICK(0x15, 0x15, 0x14, 0x16, 0x115, 0x80000015u) : bh::Next()));
         B(BossSe_Script_addr) = static_cast<unsigned char>(bh::Half() ? B(BossSe_Script_addr) | 0x20 : B(BossSe_Script_addr) & ~0x20u);

@@ -62,7 +62,7 @@ scribbling over them.
   unless `BOF3X_KEYS` is set. This is PC-only platform data, on no disc.
   *Fix:* the launcher already opens `BOF3.exe` to hash it, so it can read the
   pairs from the file. Or "defaults" can mean exporting no `BOF3X_KEYS`.
-- **V2 — `src/game/magic_fx_reached_fuzz.cpp:534-536`, `kRates`.** `Steal_RateTable`
+- **V2 — `src/game/magic_fx_reached_fuzz.cpp:534-536`, `kRates`.** `Pilfer_RateTable`
   `0x65AC20`, copied as a fuzz seed. Under another build it would silently
   seed wrong values. *Fix:* snapshot the table before the fuzz runs, as
   `worldmap_area_fuzz.cpp` does. `cheats.cpp:26` quotes the same values in a
@@ -207,7 +207,7 @@ For the owner to confirm. None has been done.
   table is a rule of the engine (`input::DefaultKeys`, the owner's call of
   2026-10-11), which the launcher and the engine compare with the file's
   when it is there ([`exe-import-engine.md`](exe-import-engine.md) 2.2).
-- **V2 fixed.** The fuzz snapshots `Steal_RateTable` from the image at the
+- **V2 fixed.** The fuzz snapshots `Pilfer_RateTable` from the image at the
   start of `SelfTest`, the `worldmap_area_fuzz.cpp` pattern. The values in
   `cheats.cpp`'s comment are replaced by a reference. The table is Capcom's
   original steal chance. DIV-0046's always-steal cheat never touches it: it

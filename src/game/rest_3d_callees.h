@@ -51,7 +51,7 @@ constexpr U kCharacterStride = 0xA4;      // CharacterRecords' stride
 // --- the .data tables of s16 the rolls and the HP damage read (symbols.toml [[data]]) ---
 // kResistRates: now Battle_StatusResistRates (symbols.toml). Battle_StatusResistRates: 8, by a class byte (unbounded)
 // kPsiRates: now Battle_PsiAffinityRates (symbols.toml). Battle_PsiAffinityRates: 8, by a class byte (unbounded)
-constexpr ::bof3::image::Va kResistRates20{0x64E98C};    // Battle_StatusResistRates20: 8, by a class byte (unbounded)
+constexpr ::bof3::image::Va kResistRates20{0x64E98C};    // Battle_HolyResistRates: 8, by a class byte (unbounded)
 constexpr ::bof3::image::Va kHpVariance{0x64E9AC};       // Effect_HpDamageVariance: 8, by Rand & 7
 
 // --- the callee of R3C, ours ---

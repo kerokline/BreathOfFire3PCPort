@@ -20,7 +20,7 @@
 //     in Callees below: the index is not checked by the original - past the
 //     table it calls through its own stack - and ours aborts there;
 //   - three .data tables read in place, as the original does, the index
-//     unchecked: FxRing_Phases 0x65B5B8 (by +1), StealClone_Types 0x65AC28
+//     unchecked: FxRing_Phases 0x65B5B8 (by +1), PilferClone_Types 0x65AC28
 //     (by +1), FxDim_Phases 0x65C3A0 (by +1). The fuzz swaps their entries.
 #pragma once
 
@@ -52,13 +52,13 @@ constexpr std::uint32_t kPartyStride = 0x14C;
 // kEnemies: now Battle_Enemies (symbols.toml).
 constexpr std::uint32_t kEnemyStride = 0x128;
 constexpr unsigned kStealItem = 0xA8;               // u16 on the enemy: category << 8 | index, 0 none
-constexpr unsigned kStealRate = 0xAA;               // u8 on the enemy: row of Steal_RateTable
+constexpr unsigned kStealRate = 0xAA;               // u8 on the enemy: row of Pilfer_RateTable
 constexpr unsigned kEnemySpeed = 0xB8;              // u16 on the enemy, against the thief's +0xA8
 constexpr unsigned kThiefSpeed = 0xA8;              // u16 on the party record
 
 // .data tables.
-// kStealRates: now Steal_RateTable (symbols.toml). Steal_RateTable: s8 by the enemy's +0xAA
-// kCloneTypes: now StealClone_Types (symbols.toml). StealClone_Types: 2 entries
+// kStealRates: now Pilfer_RateTable (symbols.toml). Pilfer_RateTable: s8 by the enemy's +0xAA
+// kCloneTypes: now PilferClone_Types (symbols.toml). PilferClone_Types: 2 entries
 // kRingPhases: now FxRing_Phases (symbols.toml). FxRing_Phases: 4 entries
 // kDimPhases: now FxDim_Phases (symbols.toml). FxDim_Phases: 4 entries, then 0
 // kSparkleCounts: now Sparkle_CountByKind (symbols.toml). Sparkle_CountByKind: u8
@@ -94,8 +94,8 @@ using Handler = void (__cdecl*)();
 struct Callees {
     // The five stack tables, in the originals' order.
     Handler disc_fan[3];       // 0x4C4FC0's: FxDiscFan_Start, FxDiscFan_Grow, FxDiscFan_Fade
-    Handler steal[4];          // 0x4B54B0's: Steal_Start, Steal_Wait, Steal_Report, MagicFx_EndWhenIdle
-    Handler clone[4];          // 0x4B5830's: 0x4ED5C0, StealClone_Run, StealClone_Finish, 0x4AEE90
+    Handler steal[4];          // 0x4B54B0's: Pilfer_Start, Pilfer_Wait, Pilfer_Report, MagicFx_EndWhenIdle
+    Handler clone[4];          // 0x4B5830's: 0x4ED5C0, PilferClone_Run, PilferClone_Finish, 0x4AEE90
     Handler sparkle_task[6];   // 0x4B8D70's: Sparkle_Spawn, 0x4B1E70, 0x4B1ED0, 0x4EE8A0, Sparkle_End, 0x4F7350
     Handler sparkle[3];        // 0x4B9000's: Sparkle_Launch, Sparkle_Rise, Sparkle_Fade
     // Calls.

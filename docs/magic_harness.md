@@ -34,7 +34,7 @@ recorder standing in for it:
 |---|---|---|
 | a named callee, Capcom's or ours | `MH_CALL(Rand)()`, `MH_CALL(Inventory_Add)(c, i, 1)` | the name |
 | an unnamed one | `MH_AT(void (__cdecl*)(unsigned, unsigned), 0x4B58F0)(item, category)` | that address |
-| a phase an effect dispatches to (a stack table's immediate, a `.data` entry) | `magic_harness::Phase(bof3::addr::SkillSteal_Start)()` | the address: Capcom's code, or the `jmp` Inject put there to ours |
+| a phase an effect dispatches to (a stack table's immediate, a `.data` entry) | `magic_harness::Phase(bof3::addr::Steal_Start)()` | the address: Capcom's code, or the `jmp` Inject put there to ours |
 
 A phase is always called by its **address**, even when it is ours: the
 recorder for a handler is keyed on the address the table holds. The check
@@ -342,4 +342,4 @@ function short):
 | `magic_s29` | 1 | `ShadowSeeker_Home` |
 | `magic_s30` | 7 | `KaiserFlash_WaitLoad`, `KaiserSprite_Breathe`, `KaiserSprite_Tick`, `KaiserSprite_WaitScript`, `Kaiser_HideParty`, `Kaiser_LoadSetFile`, `Kaiser_ShowParty` |
 | `magic_s31` | 6 | `CoronaEnemy_Start`, `MainCannonBlast_Play`, `MainCannonShell_Fly`, `MainCannon_End`, `MainCannon_Fire`, `MainCannon_Start` |
-| `magic_steal` | 1 | `SkillSteal_Roll` |
+| `magic_steal` | 1 | `Steal_Roll` |

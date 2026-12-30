@@ -72,7 +72,7 @@ constexpr Site kSites[] = {
     {"EffectKind5E_Pick", 0x47F610, 0x0020},
     // the item lists: the repeat mask, then L1 / R1 on the repeat
     {"BattleExtra_EquipListInput", 0x42DE50, 0xF00C},
-    {"BattleItem_Browse", 0x4474B0, 0xF00C},
+    {"BattleAbilityCmd_Browse", 0x4474B0, 0xF00C},
     {"BattleItemCmd_List", 0x448210, 0xF00C},
     {"BattleItemCmd_EquipItemPick", 0x448FC0, 0xF00C},
     {"BattleItemCmd_EquipItemPick", 0x448FC0, 0x500C},

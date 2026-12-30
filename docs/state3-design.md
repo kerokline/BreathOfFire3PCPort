@@ -408,7 +408,7 @@ the `expected` bytes are present, so in the exe host every such site would
 
 | Mechanism | Sites into `.text` | Where |
 |---|--:|---|
-| `PatchBytes`, literal address | 19 | `cheats.cpp` 2 (`Steal_Start`, `SkillSteal_Roll`), `config_text.cpp` 10 (`Config_DrawRowLabel`, `Config_DrawRowOptions`, `Config_DrawControllerRow`, `Config_DrawControllerPanel`), `draw_pool.cpp` 1 (`AreaMapBD_BuildView`), `gfx_filter.cpp` 2 (`Display_Setup`), `yes_no_layout.cpp` 4 (`Menu_YesNo`, `Menu_DrawSaveSlot`) |
+| `PatchBytes`, literal address | 19 | `cheats.cpp` 2 (`Pilfer_Start`, `Steal_Roll`), `config_text.cpp` 10 (`Config_DrawRowLabel`, `Config_DrawRowOptions`, `Config_DrawControllerRow`, `Config_DrawControllerPanel`), `draw_pool.cpp` 1 (`AreaMapBD_BuildView`), `gfx_filter.cpp` 2 (`Display_Setup`), `yes_no_layout.cpp` 4 (`Menu_YesNo`, `Menu_DrawSaveSlot`) |
 | `PatchBytes`, table-driven | 13 + 3 + 18 + the config labels | `draw_pool.cpp` `kSites` (13, DIV-0062's pool addresses), `title_menu.cpp` `kInsnAt` (3), `widescreen.cpp` `kSites` (4) and `kSlides` (14), `config_text.cpp` `kLabelSites` |
 | `RetargetCall` | 14 | `battle_draw.cpp` 2, `config_text.cpp` 3, `menu_frame.cpp` 4, `menu_verbs.cpp` 1, `text_advance.cpp` 1, `yes_no_layout.cpp` 3 |
 | Direct read of code bytes | 1 | `yes_no_layout.cpp:368` |

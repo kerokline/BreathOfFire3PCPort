@@ -54,7 +54,7 @@ constexpr ::bof3::image::Va kPartyCount{0x904AB0};       // u8 (read as a dword'
 constexpr ::bof3::image::Va kEntryOrder{0x904AB6};       // u8[3]: the members by entry order, 0xFF past the last
 // kCommandsChosen: now BattleActorCopies_EntryCount (symbols.toml). u8: members whose command is chosen
 constexpr ::bof3::image::Va kOrder{0x904ACC};            // u8[]: the turn order
-// kOrderCursor: now BossSe_RoundSlot (symbols.toml). u8: its front (Battle_OrderPushFront moves it down one)
+// kOrderCursor: now Battle_TurnCursor (symbols.toml). u8: its front (Battle_OrderPushFront moves it down one)
 // kEscapeRun: now BattlePhases_Initiative (symbols.toml). u8: Escape_Roll's second chance when 1
 // kEscapeTries: now BattlePhases_AE6 (symbols.toml). u8: Escape_Roll counts its calls here
 // kEndHold: now BattleMisc_BannerKinds (symbols.toml). u8: Escape_End waits while it is set

@@ -37,7 +37,7 @@
 //
 //     Rand() & 0xFF  <  rate[enemy +0x1A] * agility tier
 //
-// with Steal_RateTable (0x65AC20 / 0x65C204, eight rates, the PSX's byte for
+// with Pilfer_RateTable (0x65AC20 / 0x65C204, eight rates, the PSX's byte for
 // byte; read in place, never copied - docs/exe-table-audit.md) and the tier 12 .. 4 by the attacker's agility less
 // the enemy's. The random byte's mask, `and eax, 0xFF` at 0x4B5690 and
 // 0x4F51EE, becomes `and eax, 0` - the sibling's patch - so the roll passes
@@ -46,13 +46,13 @@
 // clears the item on success, so the first attempt takes it and there is no
 // farming.
 //
-// Since round eight Pilfer's step 0x4B54F0 is ours (Steal_Start in
+// Since round eight Pilfer's step 0x4B54F0 is ours (Pilfer_Start in
 // src/game/magic_fx_reached.cpp) and never runs Capcom's patched body, so it
 // asks Cheats_PilferRollMask for the mask: the byte this patch leaves at
 // 0x4B5691, read back after it. The patch is still made, so that
-// BOF3X_ORIGINAL=Steal_Start keeps the cheat, and the shadow fuzz's copy of
+// BOF3X_ORIGINAL=Pilfer_Start keeps the cheat, and the shadow fuzz's copy of
 // the original carries it. Since round nine Steal's step 0x4F5140 is ours
-// too (SkillSteal_Roll in src/game/magic_steal.cpp) and reads its mask the
+// too (Steal_Roll in src/game/magic_steal.cpp) and reads its mask the
 // same way, from 0x4F51EF (Cheats_StealRollMask).
 //
 // DIV-0187: BOF3X_ENEMY_INFO=1. An enemy's HP gauge and Identify's stats

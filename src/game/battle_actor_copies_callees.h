@@ -33,7 +33,7 @@ namespace at {
 // on 0x904AA3, and the step handlers below them on 0x904AA4.
 // kPhase1: now BattleActions_Step (symbols.toml). u8: 0x64AE28's index
 // kPhase2: now BattleE4_Step2 (symbols.toml). u8: set to 7 by the item window on item 0x97, else 0
-constexpr ::bof3::image::Va kStep{0x904AA3};        // u8: BattleTarget_Steps' / BattleItem_Steps' index
+constexpr ::bof3::image::Va kStep{0x904AA3};        // u8: BattleTarget_Steps' / BattleAbilityCmd_Steps' index
 // kSub: now BattleE4_Step4 (symbols.toml). u8: the pick states' index (read as a dword & 0xFF by two stubs)
 // kTargetCursor: now BattleE4_Picking (symbols.toml). u8: 1 while a target is being picked, 0 on confirm / cancel (a guess)
 constexpr ::bof3::image::Va kPartyCount{0x904AB0};  // u8 (read as a dword & 0xFF): members in the party row
@@ -91,10 +91,10 @@ struct Callees {
     U (__cdecl* wrap_index)(U, U, U);        // Battle_WrapIndex 0x4469F0 (ours): the whole dword
     U (__cdecl* auto_repeat)(U);             // Input_AutoRepeat 0x461EB0 (ours)
     U (__cdecl* play_effect)(unsigned short);   // Sound_PlayEffect 0x587740 (ours), the u16 id
-    U (__cdecl* setup_for_actor)();          // ItemMenu_SetupForActor 0x447E60 (ours)
+    U (__cdecl* setup_for_actor)();          // BattleAbilityMenu_SetupForActor 0x447E60 (ours)
     unsigned char* (__cdecl* ability_list)(U, U, U);   // Char_AbilityList 0x591E50 (ours)
     const unsigned char* (__cdecl* msg_system)(U);     // Msg_SystemPtr 0x497740 (ours)
-    U (__cdecl* can_use)();                  // ItemMenu_CanUseSelected 0x447840 (ours): al
+    U (__cdecl* can_use)();                  // BattleAbilityMenu_CanUseSelected 0x447840 (ours): al
     U (__cdecl* return_true)();              // Battle_ReturnTrue 0x449E00 (ours): al
     U (__cdecl* free_windows)();             // ItemMenu_FreeWindows 0x449FE0 (ours)
 };

@@ -78,7 +78,7 @@ const mh::Clone kClones[] = {
     ML_P(SpriteClut_RestoreFxRow, 0x4FC000, 0x21, 0),
     ML_C(MagicFx_CenterOnSide, 0x4FC0E0, 0x102, kCalls4FC0E0, 0),
     ML_P(BattleActor_FxSizeB, 0x4FC260, 0x6B, 0xFF),
-    ML_P(MagicFx_FormationOffset, 0x4FC2D0, 0x52, 0),
+    ML_P(MagicFx_DragonFormOffset, 0x4FC2D0, 0x52, 0),
 };
 #undef ML_C
 #undef ML_P

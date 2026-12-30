@@ -40,7 +40,7 @@ constexpr ::bof3::image::Va kPhase{0x904AA0};
 constexpr ::bof3::image::Va kRoundFlags{0x904AA8};    // u16 (0x904AA9 its high byte)
 // kEventBattle: now EventBattle_Id (symbols.toml). u8: non-zero, the hook 0x904B6C is called (battle_flow.md)
 constexpr ::bof3::image::Va kQueue{0x904ACC};         // u8 per slot: the actors in turn order, 0xFF a spent slot
-// kQueueAt: now BossSe_RoundSlot (symbols.toml).
+// kQueueAt: now Battle_TurnCursor (symbols.toml).
 constexpr ::bof3::image::Va kQueueEnd{0x904AE3};  // u8 each
 // kBattleEnd: now Battle_EndFlags (symbols.toml). u8
 // The acting actor's block and the target's, 0x10 bytes each and the same
@@ -79,7 +79,7 @@ constexpr ::bof3::image::Va kAbilityRecords{0x65C4C8};// 24 bytes per action: +0
 constexpr ::bof3::image::Va kItemRows{0x64B274};      // 4 pointers to u8 tables (battle_flow.md)
 constexpr ::bof3::image::Va kAbilityRows{0x64C1D0};   // u8 by action id
 // kMagicFiles: now Magic_Rows (symbols.toml). 8-byte rows, the u16 DAT file first
-// kTextMiss: now BattleActions_TextMiss (symbols.toml).
+// kTextMiss: now Battle_TextReprisal (symbols.toml).
 // kTextCounter: now BattleActions_TextCounter (symbols.toml). const char* each
 
 // The seven step tables (symbols.toml [[data]]), their entry counts.

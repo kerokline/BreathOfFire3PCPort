@@ -249,7 +249,7 @@ src/game/battle/battle_phases_fuzz.cpp
 src/game/battle/battle_turn_steps.cpp
 src/game/battle/battle_turn_steps_fuzz.cpp
 src/game/magic/ebonfire_ring.cpp
-src/game/magic/steal.cpp
+src/game/magic/pilfer.cpp
 src/game/magic/fx_disc_fan.cpp
 src/game/magic/magic_fx_3.cpp
 src/game/magic/magic_fx_4.cpp
@@ -290,7 +290,7 @@ src/game/field/map_field_objects_fuzz.cpp
 src/game/core/task.cpp
 src/game/core/task_sched_fuzz.cpp
 src/game/magic_harness.cpp
-src/game/magic/skill_steal.cpp
+src/game/magic/steal.cpp
 src/game/magic/magic_steal_fuzz.cpp
 src/game/magic/magic_lib_fuzz.cpp
 src/game/magic/magic_s16_fuzz.cpp

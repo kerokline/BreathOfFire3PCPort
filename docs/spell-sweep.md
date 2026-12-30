@@ -68,11 +68,11 @@ returns by type; the window pages between the four and remembers the page
 per actor, so row 0 of whichever page it opens on is the ability). Then the
 ordinary battle menu does the rest, as in play: the cross's **up** command
 (`Battle_MenuSteps[1]`, `0x447430`, the ability window - named
-`BattleItem_*` in the source, IDEAS I51), confirmed with up held, as
+`BattleAbilityCmd_*` in the source, IDEAS I51), confirmed with up held, as
 `battle_commands.txt` does; a shot of the list (`aNNN_list`); confirm on row
 0; then `seek circle` until the command step `0x904AA1` leaves the confirm
 dispatch (4) - one more confirm when the ability asks for a target
-(`BattleItem_Choose` step 4), none when it picks its own (step 5). So the
+(`BattleAbilityCmd_Choose` step 4), none when it picks its own (step 5). So the
 target is chosen as it is in play, the default of the ability's record
 flags. The other two crosses Defend (right, confirmed with right held,
 `Cmd_ConfirmDefend`, no target).
@@ -400,7 +400,7 @@ recipe with a peek set after every step (`C:/Users/kerok/bof3x-runs/ss1026/howl/
    (`Battle_CommitRound`'s `load_dat(0xD1)`) one Defend early.
 3. **Howling itself puts Ryu and Teepo to sleep** (status `+0x90` 0x20, the
    bit `BattleInput_NextMember` skips; Bone Dance sets the same), so once it
-   is really cast the party has no cross until `BattleStep_PartyWake20`'s
+   is really cast the party has no cross until `BattleStep_PartyConfusionEnd`'s
    roll clears it - 750 frames on the probe, four rounds of Gooey casting
    Howling again, longer than the 480-frame wait after the shots. The PC's
    second run woke them the next round.

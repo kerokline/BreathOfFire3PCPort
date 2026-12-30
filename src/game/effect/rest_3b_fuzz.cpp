@@ -128,12 +128,12 @@ const bh::Clone kAll64[] = {
     // the command menus' steps and dispatchers
     ROW(BattleTarget_PickParty, 0x447290, 0xF6, kCalls447290),
     ROW(BattleTarget_Cancel, 0x4473E0, 0x42, kCalls4473E0),
-    ROW(BattleItem_CloseWait, 0x447880, 0x23, kCalls447880),
-    ROW(BattleItem_TargetCancel, 0x447D30, 0x3A, kCalls447D30),
-    Disp("BattleItem_SideDispatch", 0x447D70, 0x11, BH_FN(BattleItem_SideDispatch), BattleE4_Step4_addr, 4),
-    ROW0(BattleItem_SideBegin, 0x447D90, 0x3B),
-    ROW(BattleItem_SidePick, 0x447DD0, 0x86, kCalls447DD0),
-    ROW(BattleAttackCmd_Cancel, 0x448140, 0x3D, kCalls448140),
+    ROW(BattleAbilityCmd_CloseWait, 0x447880, 0x23, kCalls447880),
+    ROW(BattleAbilityCmd_TargetCancel, 0x447D30, 0x3A, kCalls447D30),
+    Disp("BattleAbilityCmd_SideDispatch", 0x447D70, 0x11, BH_FN(BattleAbilityCmd_SideDispatch), BattleE4_Step4_addr, 4),
+    ROW0(BattleAbilityCmd_SideBegin, 0x447D90, 0x3B),
+    ROW(BattleAbilityCmd_SidePick, 0x447DD0, 0x86, kCalls447DD0),
+    ROW(BattleExamineCmd_Cancel, 0x448140, 0x3D, kCalls448140),
     ROW(BattleItemCmd_CloseWait, 0x448600, 0x23, kCalls448600),
     ROW(BattleItemCmd_TargetCancel, 0x448B40, 0x3A, kCalls448B40),
     Disp("BattleItemCmd_SideDispatch", 0x448B80, 0x11, BH_FN(BattleItemCmd_SideDispatch), BattleE4_Step4_addr, 4),
@@ -302,13 +302,13 @@ const bh::Callee kCallees[] = {
 };
 
 const bh::DataTable kTables[] = {
-    {BattleItem_SideSteps_addr, 4}, {BattleItemCmd_SideSteps_addr, 4}, {BattleItemCmd_EquipSteps_addr, 4}, {Escape_States_addr, 3},
+    {BattleAbilityCmd_SideSteps_addr, 4}, {BattleItemCmd_SideSteps_addr, 4}, {BattleItemCmd_EquipSteps_addr, 4}, {Escape_States_addr, 3},
 };
 
 // The cells beyond the engine frame the group reads or writes.
 const bh::Region kRegions[] = {
     {0x903B24, 0x903F90 - 0x903B24},   // CharacterRecords past the engine frame's 0x903A50..0x903B24 (records 0..7)
-    {at::kRepeatLatch.v, 4},             // Input_AutoRepeat's latch (BattleItem_SideBegin zeroes it)
+    {at::kRepeatLatch.v, 4},             // Input_AutoRepeat's latch (BattleAbilityCmd_SideBegin zeroes it)
     // past the window records to the chapter bytes, and past those: a party
     // record by an actor or a target byte 3..10, as slots 6 and 47 index it
     {0x803478, 0x8034E0 - 0x803478},

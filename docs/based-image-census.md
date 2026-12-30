@@ -347,7 +347,7 @@ said).
   `Msg_SystemPtr`'s answer, through a local, in 15 rows:
   `battle_action.cpp:1426`; `battle_item_cmd.cpp:1139, 1263, 1586, 1648,
   1759, 1797, 1830`; `battle_result.cpp:150, 356`; `foretell.cpp:139`;
-  `sanctuary_mote.cpp:290`; `skill_steal.cpp:68, 143`; `steal.cpp:231`.
+  `sanctuary_mote.cpp:290`; `steal.cpp:68, 143`; `pilfer.cpp:231`.
 - **`g_dd`** (`render_shim.cpp:136`, already `move`):
   `PutPtr(kDirect3D, render::DirectDrawObject())`, `d3d.cpp:791`.
 - **`g_fakes`** (`sound_ours.cpp:1376`, already `move` as

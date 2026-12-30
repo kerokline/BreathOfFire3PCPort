@@ -51,7 +51,7 @@ address	header	constant	data
 0x64E73C	src/game/battle_odds_callees.h	kHandlerTable	Effect_Handlers
 0x64E94C	src/game/battle_damage_callees.h	kPowerVariance	Skill_PowerVariance
 0x64E95C	src/game/battle_damage_callees.h	kElementTable	Battle_ElementTable
-0x64E98C	src/game/rest_3d_callees.h	kResistRates20	Battle_StatusResistRates20
+0x64E98C	src/game/rest_3d_callees.h	kResistRates20	Battle_HolyResistRates
 0x64E99C	src/game/battle_damage_callees.h	kHealTable	Skill_HealByHoly
 0x64E9AC	src/game/rest_3d_callees.h	kHpVariance	Effect_HpDamageVariance
 0x64ECCC	src/game/battle_e5_callees.h	kPartTable	DragonCmd_Parts
@@ -439,8 +439,8 @@ address	header	constant	data
 0x904AB1	src/game/battle_e6_callees.h	kPartySize	Battle_PartyStanding
 0x904AB2	src/game/battle_sprites_callees.h	kEnemyCount	Battle_EnemyCount
 0x904AC4	src/game/battle_misc_callees.h	kPulseDown	BattleMisc_PulseDown
-0x904AE2	src/game/boss_sh_callees.h	kRoundSlot	BossSe_RoundSlot
-0x904AE3	src/game/battle_actions_callees.h	kQueueEnd	BattleDamage_TurnCount
+0x904AE2	src/game/boss_sh_callees.h	kRoundSlot	Battle_TurnCursor
+0x904AE3	src/game/battle_actions_callees.h	kQueueEnd	Battle_TurnCount
 0x904AE7	src/game/battle_flow_callees.h	kDropCount	Battle_DropCount
 0x904AE7	src/game/battle_result_callees.h	kDropCount	Battle_DropCount
 0x904AE8	src/game/battle_e1_callees.h	kBattleEnd	Battle_EndFlags

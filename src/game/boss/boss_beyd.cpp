@@ -159,7 +159,7 @@ extern "C" void __cdecl BossBeyd_Hook(unsigned word) { DispatchHook("BossBeyd_Ho
 // acting kind 0x904B35 = 1. The word is not read.
 extern "C" void __cdecl BossBeyd_HookPick(unsigned) {
     if (EventBattle_Id != 0x19) return;
-    if (BossSe_RoundSlot >= 1) {
+    if (Battle_TurnCursor >= 1) {
         auto* const enemy_rec = rv::As<records::BattleEnemy>(Enemy());
         enemy_rec->flags_110 = S(static_cast<U>(static_cast<std::int32_t>(enemy_rec->flags_110)) & 0xFFFFFFFDu);
     }

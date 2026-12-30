@@ -135,13 +135,14 @@ def moved_paths() -> dict[str, set[str]]:
     rows = list(csv.DictReader(body, delimiter="\t"))
     # a file that moved whole (a `file` row) is followed on: a target that was later renamed
     # (src/game/field/leader_panel.cpp to fishing_panel.cpp, 2026-12-03) is looked for where it is now
-    whole = {r["old_path"]: r["new_path"] for r in rows if r.get("kind") == "file" and r.get("new_path")}
+    # in the table's order, which is the moves' order: a path freed by one move may be taken by a later one
+    # (magic/steal.cpp to pilfer.cpp, then magic/skill_steal.cpp to steal.cpp, 2026-12-30)
+    whole = [(r["old_path"], r["new_path"]) for r in rows if r.get("kind") == "file" and r.get("new_path")]
 
     def now(p: str) -> str:
-        seen = set()
-        while p in whole and p not in seen:
-            seen.add(p)
-            p = whole[p]
+        for old, new in whole:
+            if p == old:
+                p = new
         return p
 
     for r in rows:

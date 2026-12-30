@@ -1528,7 +1528,7 @@ framing, D252 the equip icons and number formats, D253 the areas 16 / 45 crash),
 - **`symbols.toml` quotes table values** ([`exe-tables-by-build.md`](exe-tables-by-build.md)
   section 7, 2026-10-08): about 25 `[[data]]` evidence strings carry six or
   more of a table's numbers in a row (`Battle_DamageVarianceTable`,
-  `Steal_RateTable`, `Field_MoveSpeeds`, `WorldMap_Records`, the CLUT tables
+  `Pilfer_RateTable`, `Field_MoveSpeeds`, `WorldMap_Records`, the CLUT tables
   and others listed there), older than the step that found them. Rule 1 says
   values from the game stay out of the repository; the fix is to replace the
   quoted numbers with what they mean and how they were read. **Done

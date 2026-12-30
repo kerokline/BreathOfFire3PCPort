@@ -1353,7 +1353,7 @@ extern "C" void __cdecl EffectSlot37_StatMod3(void) { StatMod(3); }
 // quarter): the round flags |= 0x80 and the HP delta Battle_CalcDamage(actor,
 // target, 0xFFFF). Else a miss: the result's +8 = 1, Battle_SetDamagePopup(0,
 // target), then a tail jump to 0x44FB30.
-extern "C" void __cdecl Effect_QuarterAttack(void) {
+extern "C" void __cdecl Effect_CriticalQuarterChance(void) {
     if ((BH_CALL(Rand)() & 0x7F) < 0x20) {
         const unsigned target = B(::bof3::Img(battle_e5::at::kTarget.v));
         const unsigned actor = B(::bof3::Img(battle_e5::at::kActor.v));
@@ -1831,12 +1831,12 @@ extern "C" void __cdecl Effect_FlushTurnOrder(void) {
     const char* const who = "Effect_FlushTurnOrder (0x44DC10)";
     MissTailRest3c();
     const unsigned t = B(::bof3::Img(rest_3c::at::kTarget.v));
-    const unsigned first = BossSe_RoundSlot;
+    const unsigned first = Battle_TurnCursor;
     BattleFlow_AnimGate = 4;
     unsigned char* const p = PartyWrite(t, who);
     rv::As<records::PartyMember>(p)->flags_134 = static_cast<S32Rest3c>(static_cast<U>(static_cast<std::int32_t>(rv::As<records::PartyMember>(p)->flags_134)) | 0x10);
     unsigned i = static_cast<unsigned char>(first - 1);
-    if (i > BattleDamage_TurnCount) return;
+    if (i > Battle_TurnCount) return;
     do {
         if (i > 11)
             bof3::Fatal("%s: turn order slot %u past the eleven and the byte after - the original reads and writes on "
@@ -1847,7 +1847,7 @@ extern "C" void __cdecl Effect_FlushTurnOrder(void) {
             B(::bof3::Img(rest_3c::at::kTurnOrder.v) + i) = 0xFF;
         }
         i = static_cast<unsigned char>(i + 1);
-    } while (i <= BattleDamage_TurnCount);
+    } while (i <= Battle_TurnCount);
 }
 
 // original 0x44DCA0 (slot 98): 0x44FB30; 0x44F650(10, 4) - the result
@@ -2057,10 +2057,10 @@ extern "C" void __cdecl Effect114_SkillApDamage(void) {
     rv::Store<std::uint32_t>(rv::As<records::ActionRecord>(Result())->ap_change, static_cast<U>(v));
 }
 
-// original 0x44E5D0 (slot 115): the target not resisting Battle_StatusResisted20:
+// original 0x44E5D0 (slot 115): the target not resisting Battle_HolyResisted:
 // the HP delta its whole HP.
 extern "C" void __cdecl Effect115_HpToZero(void) {
-    if (BH_CALL(Battle_StatusResisted20)(ActorRest3d(), Target())) return;
+    if (BH_CALL(Battle_HolyResisted)(ActorRest3d(), Target())) return;
     rv::Store<std::uint32_t>(rv::As<records::ActionRecord>(Result())->hp_change, Word(Hp(Target())));
 }
 
@@ -2201,7 +2201,7 @@ extern "C" void __cdecl Effect126_Ability4EDrainAp(void) {
 // original 0x44EB70 (slot 127): the HP delta Battle_CalcDamage(actor, target,
 // 0xFFFF) (the target read before the call); an enemy target (that read) whose
 // object's +0x8D is 4 (the target read again) doubled (a 16-bit shift).
-extern "C" void __cdecl Effect127_AttackDoubledKind4(void) {
+extern "C" void __cdecl Effect127_AttackDoubledFamily4(void) {
     const unsigned t = Target();
     const short v = BH_CALL(Battle_CalcDamage)(ActorRest3d(), t, 0xFFFF);
     rv::Store<std::uint32_t>(rv::As<records::ActionRecord>(Result())->hp_change, static_cast<std::uint16_t>(v));
@@ -2526,7 +2526,7 @@ void Effect_Inject() {
     BOF3_INJECT(EffectSlot35_StatSumHit);
     BOF3_INJECT(EffectSlot36_Skill20);
     BOF3_INJECT(EffectSlot37_StatMod3);
-    BOF3_INJECT(Effect_QuarterAttack);
+    BOF3_INJECT(Effect_CriticalQuarterChance);
     BOF3_INJECT(EffectSlot39_ElementHit);
     BOF3_INJECT(EffectSlot40_StatAAHit);
     BOF3_INJECT(EffectSlot41_StatSumHit2);
@@ -2615,7 +2615,7 @@ void Effect_Inject() {
     BOF3_INJECT(Effect124_HalfHpLessDefence);
     BOF3_INJECT(Effect125_Inflict8Roll80);
     BOF3_INJECT(Effect126_Ability4EDrainAp);
-    BOF3_INJECT(Effect127_AttackDoubledKind4);
+    BOF3_INJECT(Effect127_AttackDoubledFamily4);
     BOF3_INJECT(Effect128_HalfAttackInflict4);
     BOF3_INJECT(Effect129_TargetSoleFlag40000);
     BOF3_INJECT(Effect_SkillDamage);

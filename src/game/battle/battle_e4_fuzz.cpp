@@ -139,7 +139,7 @@ const bh::Clone kAll56[] = {
     C("BattleEnd_EnterStep2", 0x446E00, 0x16, nullptr, 0, BH_FN(BattleEnd_EnterStep2), S::kHelper),
     C("BattleEnd_EnterStep3", 0x446E20, 0x16, nullptr, 0, BH_FN(BattleEnd_EnterStep3), S::kHelper),
     // the item command's states 5..9 and the equipment window
-    C("ItemMenu_SetupForMember", 0x447F40, 0x8C, nullptr, 0, BH_FN(ItemMenu_SetupForMember), S::kHelper),
+    C("BattleAbilityMenu_SetupForMember", 0x447F40, 0x8C, nullptr, 0, BH_FN(BattleAbilityMenu_SetupForMember), S::kHelper),
     C("BattleItemCmd_SideBegin", 0x448BA0, 0x51, kCalls448BA0, BH_N(kCalls448BA0), BH_FN(BattleItemCmd_SideBegin), S::kStep, 0, 8, BattleE4_Step4_addr),
     C("BattleItemCmd_SidePick", 0x448C00, 0x7C, kCalls448C00, BH_N(kCalls448C00), BH_FN(BattleItemCmd_SidePick), S::kStep, 0, 8, BattleE4_Step4_addr),
     C("BattleItemCmd_EquipMenu", 0x448CA0, 0x138, kCalls448CA0, BH_N(kCalls448CA0), BH_FN(BattleItemCmd_EquipMenu), S::kStep, 0, 8, BattleE4_Step4_addr),
@@ -343,7 +343,7 @@ void Seed(unsigned k) {
         for (unsigned i = 0; i < 3; ++i) M(::bof3::Img(at::kEntryOrder.v))[i] = Byte({0, 1, 2, 0xFF});
         break;
     case 0x446700:   // the front stays inside the battle bytes (0x904ACC + 0xD3 = 0x904B9F)
-        M(BossSe_RoundSlot_addr)[0] = static_cast<unsigned char>(1 + bh::Next() % 0x20);
+        M(Battle_TurnCursor_addr)[0] = static_cast<unsigned char>(1 + bh::Next() % 0x20);
         break;
     case 0x446770:
     case 0x4467C0:

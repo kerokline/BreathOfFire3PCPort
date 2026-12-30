@@ -63,8 +63,8 @@ constexpr unsigned kECount4000 = 0x122, kECount40 = 0x124, kECount80 = 0x125;   
 
 // kHpDriftMode: now Cond_Flags[0xd0] (symbols.toml). u8: at 5 every member's HP change starts at -1 (BattleStep_HpDrift)
 constexpr ::bof3::image::Va kItemQueue{0x904ACC};    // u8 per slot: the acting actors, 0x904AE2 - 1 .. 0x904AE3
-// kQueueFrom: now BossSe_RoundSlot (symbols.toml).
-// kQueueTo: now BattleDamage_TurnCount (symbols.toml).
+// kQueueFrom: now Battle_TurnCursor (symbols.toml).
+// kQueueTo: now Battle_TurnCount (symbols.toml).
 constexpr ::bof3::image::Va kActing{0x904B34};       // u32: the acting actor in its low byte, the command kind above
 // kApCost: now BattleActions_ApCost (symbols.toml). u32, its low byte the AP cost doubled
 constexpr ::bof3::image::Va kAbility{0x904B80};      // u16

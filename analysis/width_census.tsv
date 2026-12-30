@@ -593,9 +593,9 @@ site	src/game/battle/battle_actor_copies_fuzz.cpp	33	uintptr	-	fuzz	std::uintptr
 site	src/game/battle/battle_actor_copies_fuzz.cpp	42	narrow_call	image_local	fuzz	p	Address	void SetPtr(U address, const void* p) { SetLong(At(address), static_cast<std::int32_t>(Address(p))); }
 site	src/game/battle/battle_actor_copies_fuzz.cpp	233	narrow_call	image	fuzz	BattleTarget_Steps	Address	{Address(BattleTarget_Steps), BattleTarget_Steps_count, kTargetSteps},
 site	src/game/battle/battle_actor_copies_fuzz.cpp	234	narrow_call	image	fuzz	BattleTarget_Picks	Address	{Address(BattleTarget_Picks), BattleTarget_Picks_count, kTargetPicks},
-site	src/game/battle/battle_actor_copies_fuzz.cpp	235	narrow_call	image	fuzz	BattleItem_Steps	Address	{Address(BattleItem_Steps), BattleItem_Steps_count, kItemSteps},
-site	src/game/battle/battle_actor_copies_fuzz.cpp	236	narrow_call	image	fuzz	BattleItem_OpenSteps	Address	{Address(BattleItem_OpenSteps), BattleItem_OpenSteps_count, kItemOpen},
-site	src/game/battle/battle_actor_copies_fuzz.cpp	237	narrow_call	image	fuzz	BattleItem_TargetSteps	Address	{Address(BattleItem_TargetSteps), BattleItem_TargetSteps_count, kItemTargets},
+site	src/game/battle/battle_actor_copies_fuzz.cpp	235	narrow_call	image	fuzz	BattleAbilityCmd_Steps	Address	{Address(BattleAbilityCmd_Steps), BattleAbilityCmd_Steps_count, kItemSteps},
+site	src/game/battle/battle_actor_copies_fuzz.cpp	236	narrow_call	image	fuzz	BattleAbilityCmd_OpenSteps	Address	{Address(BattleAbilityCmd_OpenSteps), BattleAbilityCmd_OpenSteps_count, kItemOpen},
+site	src/game/battle/battle_actor_copies_fuzz.cpp	237	narrow_call	image	fuzz	BattleAbilityCmd_TargetSteps	Address	{Address(BattleAbilityCmd_TargetSteps), BattleAbilityCmd_TargetSteps_count, kItemTargets},
 site	src/game/battle/battle_banner.cpp	69	low32	image_local	live	p	Low32	battle_misc::U Addr(const void* p) { return Low32(p); }
 site	src/game/battle/battle_banner.cpp	199	low32	image_local	live	e	Low32	return Low32(e);
 site	src/game/battle/battle_banner.cpp	225	low32	image_local	live	e	Low32	return Low32(e);
@@ -4819,8 +4819,8 @@ site	src/game/magic/shadow_mote.cpp	59	narrow_call	image_local	live	p	AddrMagicS
 site	src/game/magic/shield_spark.cpp	135	low32	image_local	live	cur	Low32	tt->owner = static_cast<std::int32_t>(Low32(cur));
 site	src/game/magic/shield_spark.cpp	341	low32	image_local	live	aura	Low32	te->owner = static_cast<std::int32_t>(Low32(aura));
 site	src/game/magic/simoon_dust.cpp	61	low32	image_local	live	p	Low32	SetLong(cell, static_cast<std::int32_t>(Low32(p)));
-site	src/game/magic/skill_steal.cpp	68	low32	image_local	live	text	Low32	MH_CALL(BattleQueue_Push)(1, 0xFF, Low32(text));
-site	src/game/magic/skill_steal.cpp	143	low32	image_local	live	text	Low32	MH_CALL(BattleQueue_Push)(1, 0xFF, Low32(text));
+site	src/game/magic/steal.cpp	68	low32	image_local	live	text	Low32	MH_CALL(BattleQueue_Push)(1, 0xFF, Low32(text));
+site	src/game/magic/steal.cpp	143	low32	image_local	live	text	Low32	MH_CALL(BattleQueue_Push)(1, 0xFF, Low32(text));
 site	src/game/magic/snap_wave.cpp	84	low32	helper_def	live	p	Low32	std::uint32_t Addr(const void* p) { return Low32(p); }
 site	src/game/magic/snap_wave.cpp	97	narrow_call	image	live	SnapSpark_Pool	Addr	unsigned char* PoolRecord(unsigned i) { return Mem(Addr(SnapSpark_Pool) + i * kPoolStride); }
 site	src/game/magic/snap_wave.cpp	246	narrow_call	image	live	SnapWave_FacingPhase	Addr	const unsigned a = static_cast<unsigned>(Mem(Addr(SnapWave_FacingPhase) + s[8])[0]) << 7;
@@ -4842,8 +4842,8 @@ site	src/game/magic/sparkle.cpp	698	narrow_call	image_local	live	sc	PtrValueMagi
 site	src/game/magic/spell_confuse.cpp	70	low32	image_local	live	p	Low32	SetLong(cell, static_cast<std::int32_t>(Low32(p)));
 site	src/game/magic/spell_ragnarok.cpp	64	low32	image_local	live	p	Low32	SetLong(cell, static_cast<std::int32_t>(Low32(p)));
 site	src/game/magic/spell_sleep.cpp	68	low32	image_local	live	p	Low32	SetLong(cell, static_cast<std::int32_t>(Low32(p)));
-site	src/game/magic/steal.cpp	56	low32	image_local	live	p	Low32	return static_cast<std::int32_t>(Low32(p));
-site	src/game/magic/steal.cpp	231	low32	image_local	live	text	Low32	g.queue_push(1, 0x1E, Low32(text));
+site	src/game/magic/pilfer.cpp	56	low32	image_local	live	p	Low32	return static_cast<std::int32_t>(Low32(p));
+site	src/game/magic/pilfer.cpp	231	low32	image_local	live	text	Low32	g.queue_push(1, 0x1E, Low32(text));
 site	src/game/magic/sudden_death_child.cpp	74	low32	helper_def	live	p	Low32	std::uint32_t Key(const void* p) { return Low32(p); }
 site	src/game/magic/sudden_death_child.cpp	172	narrow_call	image_local	live	cur	Key	tt->owner = static_cast<std::int32_t>(Key(cur));
 site	src/game/magic/sudden_death_child.cpp	316	narrow_call	image_local	live	cur	Key	SetLong(m + 0x1C, static_cast<std::int32_t>(Key(cur)));
@@ -11928,7 +11928,7 @@ file	src/game/magic/shadow_mote.cpp	live	low32	helper_def	1
 file	src/game/magic/shadow_mote.cpp	live	narrow_call	image_local	1
 file	src/game/magic/shield_spark.cpp	live	low32	image_local	2
 file	src/game/magic/simoon_dust.cpp	live	low32	image_local	1
-file	src/game/magic/skill_steal.cpp	live	low32	image_local	2
+file	src/game/magic/steal.cpp	live	low32	image_local	2
 file	src/game/magic/snap_wave.cpp	live	low32	helper_def	1
 file	src/game/magic/snap_wave.cpp	live	narrow_call	image	7
 file	src/game/magic/snap_wave.cpp	live	narrow_call	image_local	3
@@ -11939,7 +11939,7 @@ file	src/game/magic/sparkle.cpp	live	narrow_call	image_local	3
 file	src/game/magic/spell_confuse.cpp	live	low32	image_local	1
 file	src/game/magic/spell_ragnarok.cpp	live	low32	image_local	1
 file	src/game/magic/spell_sleep.cpp	live	low32	image_local	1
-file	src/game/magic/steal.cpp	live	low32	image_local	2
+file	src/game/magic/pilfer.cpp	live	low32	image_local	2
 file	src/game/magic/sudden_death_child.cpp	live	low32	helper_def	1
 file	src/game/magic/sudden_death_child.cpp	live	narrow_call	image_local	3
 file	src/game/magic/super_combo.cpp	live	low32	helper_def	1

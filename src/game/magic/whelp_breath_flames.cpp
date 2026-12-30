@@ -192,7 +192,7 @@ namespace {
 // The beams' aim, both spells (WhelpBreathBeam_Aim, DragonBreathBeam_Aim once
 // +9 runs out): the owner's direction byte; the task to the targets' centre
 // (MagicFx_CenterOnSide) and its screen point kept in SharedScratch +0xC /
-// +0xE; MagicFx_FormationOffset; the task back at its owner, its screen point
+// +0xE; MagicFx_DragonFormOffset; the task back at its owner, its screen point
 // moved by the words +0xC / +0x10 into +8 / +0xA; +0x14 the angle
 // Math_Ratan2(kept x - x, kept y - y) from there to the centre.
 void Aim() {
@@ -201,7 +201,7 @@ void Aim() {
     MH_CALL(BattleActor_UpdateScreenXY)();
     SetSW(0xC, static_cast<std::uint16_t>(rv::Current<records::BattleTask>()->screen_x));
     SetSW(0xE, static_cast<std::uint16_t>(rv::Current<records::BattleTask>()->screen_y));
-    MH_CALL(MagicFx_FormationOffset)();
+    MH_CALL(MagicFx_DragonFormOffset)();
     AtOwner();
     MH_CALL(BattleActor_UpdateScreenXY)();
     rv::Store<unsigned>(rv::Current<records::BattleTask>()->screen_x, static_cast<std::uint16_t>(rv::Current<records::BattleTask>()->screen_x) + static_cast<std::uint16_t>(rv::Current<records::BattleTask>()->step_x));

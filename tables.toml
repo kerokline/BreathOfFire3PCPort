@@ -1192,7 +1192,7 @@ status = "unknown"
 at = 0x16
 type = "u16"
 name = "help_msg"
-meaning = "system message id of the description (BattleItem_Browse 0x4474B0 -> Msg_SystemPtr)"
+meaning = "system message id of the description (BattleAbilityCmd_Browse 0x4474B0 -> Msg_SystemPtr)"
 status = "evidence"
 cite = "battle_actor_copies.cpp:349"
 
@@ -1920,7 +1920,7 @@ index = "a class byte, unbounded (Battle_PsiStatusDeathAffinity 0x44F030)"
 count = 8
 stride = 2
 count_status = "hypothesis"
-count_cite = "symbols.toml Battle_PsiAffinityRates: eight by the spacing to Battle_StatusResistRates20"
+count_cite = "symbols.toml Battle_PsiAffinityRates: eight by the spacing to Battle_HolyResistRates"
 
 [[table.psx]]
 build = "psx-jp"
@@ -1986,14 +1986,14 @@ cite = "symbols.toml Battle_PsiAffinityRates; docs/rest_3d.md"
 
 [[table]]
 key = "status_resist_20"
-symbol = "Battle_StatusResistRates20"
+symbol = "Battle_HolyResistRates"
 group = "battle"
 what = "a status resistance rate by class, mask bit 0x20"
-index = "the class byte +0xB4 / +0xC4, unbounded (Battle_StatusResistRate20 0x44FA10)"
+index = "the class byte +0xB4 / +0xC4, unbounded (Battle_HolyResistRate 0x44FA10)"
 count = 8
 stride = 2
 count_status = "hypothesis"
-count_cite = "symbols.toml Battle_StatusResistRates20: eight by the spacing to Skill_HealByHoly 0x64E99C"
+count_cite = "symbols.toml Battle_HolyResistRates: eight by the spacing to Skill_HealByHoly 0x64E99C"
 
 [[table.psx]]
 build = "psx-jp"
@@ -2053,9 +2053,9 @@ cite = "tables.py locate 2026-10-08: exe_maps/psp-eu.tsv; 16 of 16 bytes equal"
 at = 0x0
 type = "s16"
 name = "rate"
-meaning = "the rate Battle_StatusResistRate20 compares against"
+meaning = "the rate Battle_HolyResistRate compares against"
 status = "evidence"
-cite = "symbols.toml Battle_StatusResistRates20; docs/rest_3d.md"
+cite = "symbols.toml Battle_HolyResistRates; docs/rest_3d.md"
 
 [[table]]
 key = "hp_damage_variance"
@@ -2132,7 +2132,7 @@ cite = "symbols.toml Effect_HpDamageVariance; docs/rest_3d.md"
 
 [[table]]
 key = "steal_rates"
-symbol = "Steal_RateTable"
+symbol = "Pilfer_RateTable"
 group = "battle"
 what = "a steal rate by the enemy's steal class"
 index = "the enemy's +0xAA, unbounded"
@@ -2213,13 +2213,13 @@ cite = "exe_twins.py survey 2026-10-08: two copies of the 8 bytes in the ELF; th
 at = 0x0
 type = "s8"
 name = "rate"
-meaning = "times the speed multiplier 4..12 against Rand & 0xFF (Steal_Start 0x4B54F0)"
+meaning = "times the speed multiplier 4..12 against Rand & 0xFF (Pilfer_Start 0x4B54F0)"
 status = "evidence"
-cite = "symbols.toml Steal_RateTable; magic_fx_reached.cpp:300; docs/cheats.md"
+cite = "symbols.toml Pilfer_RateTable; magic_fx_reached.cpp:300; docs/cheats.md"
 
 [[table]]
 key = "skill_steal_rates"
-symbol = "SkillSteal_RateTable"
+symbol = "Steal_RateTable"
 group = "battle"
 what = "a steal rate by the enemy's steal class, the skill's copy"
 index = "the enemy's +0xAA, unbounded"
@@ -2300,7 +2300,7 @@ cite = "exe_twins.py survey 2026-10-08: two copies of the 8 bytes in the ELF; th
 at = 0x0
 type = "s8"
 name = "rate"
-meaning = "SkillSteal_Roll's rate (the same use as steal_rates)"
+meaning = "Steal_Roll's rate (the same use as steal_rates)"
 status = "evidence"
 cite = "magic_steal.cpp:107-126"
 

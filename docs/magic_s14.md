@@ -6,7 +6,7 @@ the shared harness ([`magic_harness.md`](magic_harness.md)) without edits to
 it: 0 mismatches over 114,000 rounds. 300 of 300 negative controls refused, every one by a count (exit 3). Nothing recorded casts
 these spells, so this is fuzz only until the owner sees them cast.
 
-**Source layout (2026-11-09):** the 57 functions this group took live in the files of their translation units now: `src/game/magic/weretiger.cpp`, `src/game/magic/tsunami_wave.cpp`, `src/game/magic/steal.cpp` and 1 more ([`source-layout.md`](source-layout.md)). `src/game/magic_s14.cpp` itself is retired. A `src/game/magic_s14.cpp` path or line below is as it was written; `python tools/cite_lookup.py src/game/magic_s14.cpp:LINE` answers it.
+**Source layout (2026-11-09):** the 57 functions this group took live in the files of their translation units now: `src/game/magic/weretiger.cpp`, `src/game/magic/tsunami_wave.cpp`, `src/game/magic/pilfer.cpp` and 1 more ([`source-layout.md`](source-layout.md)). `src/game/magic_s14.cpp` itself is retired. A `src/game/magic_s14.cpp` path or line below is as it was written; `python tools/cite_lookup.py src/game/magic_s14.cpp:LINE` answers it.
 
 Round nine, fourth spell wave, group S14
 ([`takeover-queue-round9-spells.md`](takeover-queue-round9-spells.md) §4, §6b).
@@ -21,8 +21,8 @@ The extents are `tools/magic_rows.py --unit MAGIC06N --clones` (capstone
 recursive descent; no jump table, nothing `REFUSED`). All 57 functions lie in
 the units' extents; none was found inside or missing from them, and none was
 ours before. MAGIC065's other eight functions are round eight's
-(`magic_fx_reached.cpp`: `Steal_Task` .. `StealClone_*`, DIV-0046's
-`Steal_Start`); this group takes its last, `0x4B58F0`. 8,654 bytes, as the
+(`magic_fx_reached.cpp`: `Pilfer_Task` .. `PilferClone_*`, DIV-0046's
+`Pilfer_Start`); this group takes its last, `0x4B58F0`. 8,654 bytes, as the
 queue counted. As in group S31, the queue lists the rows (17, 70, 77) against
 the overlays in file order but `Magic_Rows` pairs them the other way round:
 MAGIC064 is row 77 and MAGIC066 row 17 (`analysis/magic_rows.tsv`).
@@ -101,7 +101,7 @@ like in play has not been measured.
 - **Pilfer (MAGIC065).** `Item_CopyName` (`0x4B58F0`): an item's name into
   `Text_Records` (16 bytes, `Str_CopyN`) by index and category - 1 a weapon,
   2 armour, 3 an accessory, anything else a consumable. Pilfer's success
-  (`0x4B57C0`, ours since round eight) and Steal's (`SkillSteal_Roll`
+  (`0x4B57C0`, ours since round eight) and Steal's (`Steal_Roll`
   `0x4F5140`) call it by address.
 - **Tsunami (MAGIC066).** `Tsunami_Task`: `_Start` (the owner's position,
   the wave child - kind 1, parameter 0x11, +1 0 -, CLUT row 26 and row 2's
@@ -174,7 +174,7 @@ jmp now) and can be rebound to the name.
 
 The `.data` counts are where the next table starts (the dump of
 `0x65ABE0..0x65AC70` read 2026-09-26; `0x65AC20` is Pilfer's
-`Steal_RateTable`); the loops bound the `.bss` ones.
+`Pilfer_RateTable`); the loops bound the `.bss` ones.
 
 ## 5. The fuzz
 

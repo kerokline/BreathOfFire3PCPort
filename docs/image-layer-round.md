@@ -206,13 +206,13 @@ can pass the count**, each the original's unchecked index kept as a read:
 
 | Table (count) | The index and its width | Sites (`src/game/`) |
 |---|---|---|
-| `consumables` (92), `key_items` (16), `weapons` (83), `armour` (68), `accessories` (52) | the item id's low byte, 0..255 | `menu/char.cpp:771` (`Item_UseFlags`; with id 255 the accessory row reaches `0x659C49`, inside `exp_table`: `game_last_callees.h:25`), `menu/char.cpp:720`..`724`, `core/title.cpp:676`, `magic/identify.cpp:469`, `magic/steal.cpp:279`, `community/commu_sim.cpp:419`, `menu/menu.cpp:766`; one site bounded: `effect/effect_kind_0f.cpp:383` (a Fatal past 52) |
+| `consumables` (92), `key_items` (16), `weapons` (83), `armour` (68), `accessories` (52) | the item id's low byte, 0..255 | `menu/char.cpp:771` (`Item_UseFlags`; with id 255 the accessory row reaches `0x659C49`, inside `exp_table`: `game_last_callees.h:25`), `menu/char.cpp:720`..`724`, `core/title.cpp:676`, `magic/identify.cpp:469`, `magic/pilfer.cpp:279`, `community/commu_sim.cpp:419`, `menu/menu.cpp:766`; one site bounded: `effect/effect_kind_0f.cpp:383` (a Fatal past 52) |
 | `abilities` (228) | the ability id, a u16 or its low byte | `effect/effect.cpp:240`, `effect/effect.cpp:2305`, `battle/battle_obj.cpp:70`, `menu/char.cpp:788`, `1044`, `1090`, `shop/shared_list.cpp:809`; `battle/battle_fx.cpp:797` "unchecked (kept: a read)" |
 | `ability_effect_index` (228) | `ability & 0xFFFF` | `effect/effect.cpp:913` |
 | `exp_table` (693 = 7 x 99) | the roster index's low byte x 99 (the level loop stops at 99) | `field/char.cpp:64`, `menu/menu.cpp:780`, `menu/master_talk.cpp:301` |
 | `shop_records` (50) | a shop byte; and **a write**: `FieldTrigger09` stores into the record an object's dword `+0x1C` names, unchecked - record 50's byte is the 2 bytes after the table, and from 51 it lands in `ItemUse_Handlers` (`0x658DB0`, a pointer table) | `shop/shop_mode.cpp:112`; the write `field/field_trigger_01.cpp:69` |
 | `event_battles` (56) | a byte | `field/field.cpp:41`, `field/field_6.cpp:1566` ("unchecked", `:1556`), `core/transition.cpp:946`, `battle/battle_4.cpp:211` |
-| `steal_rates`, `skill_steal_rates` (8) | the enemy's byte `+0xAA` | `magic/steal.cpp:172`, `magic/skill_steal.cpp:123` ("the row unbounded", `:104`) |
+| `steal_rates`, `skill_steal_rates` (8) | the enemy's byte `+0xAA` | `magic/pilfer.cpp:172`, `magic/steal.cpp:123` ("the row unbounded", `:104`) |
 | `status_resist`, `psi_affinity`, `status_resist_20` (8) | a class byte | `battle/dragon_cmd.cpp:532` (`ClassLookup`), `:745`; `effect/effect.cpp:2292` |
 | `holy_affinity` (8) | the holy byte (`records.h:215`, `296`) | `battle/battle_3.cpp:1926` |
 | `direction_angles` (8) | the direction byte, whole | `field/event_cond.cpp:427` ("past them: what follows in .data", `:416`), `field/field_3.cpp:206` |

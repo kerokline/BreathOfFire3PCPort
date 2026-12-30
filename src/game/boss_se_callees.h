@@ -39,8 +39,8 @@ constexpr ::bof3::image::Va kFlags{0x904AA8};            // u16: the round flags
 // kFight: now EventBattle_Id (symbols.toml). u8: the event battle (Boss_SetupTable's index)
 // kScript: now BossSe_Script (symbols.toml). u8: the fights' script bits (read and set by the hooks below)
 constexpr ::bof3::image::Va kOrder{0x904ACC};            // u8[]: the turn order (battle_damage.md)
-// kRoundSlot: now BossSe_RoundSlot (symbols.toml). u8: the turn order's cursor (battle_actions.md) - the round's count here
-// kOrderCount: now BattleDamage_TurnCount (symbols.toml). u8: the turn order's length
+// kRoundSlot: now Battle_TurnCursor (symbols.toml). u8: the turn order's cursor (battle_actions.md) - the round's count here
+// kOrderCount: now Battle_TurnCount (symbols.toml). u8: the turn order's length
 // kInitiative: now BattlePhases_Initiative (symbols.toml). u8: 1 / 2 the side that moves first (battle_phases.md), 3 here
 // kMusicFlags: now EventBattle_Flags (symbols.toml). u8: bit 0x40 keeps the battle's music
 // kBattleEnd: now Battle_EndFlags (symbols.toml). u8: bit 1 the win; bits 2 and 3 set by hooks here

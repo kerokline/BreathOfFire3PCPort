@@ -112,7 +112,7 @@ const bh::Clone kAll36[] = {
     C("Effect124_HalfHpLessDefence", 0x44EA90, 0x76, kCalls44EA90, BH_N(kCalls44EA90), BH_FN(Effect124_HalfHpLessDefence), S::kStep),
     C("Effect125_Inflict8Roll80", 0x44EB10, 0x35, kCalls44EB10, BH_N(kCalls44EB10), BH_FN(Effect125_Inflict8Roll80), S::kStep),
     C("Effect126_Ability4EDrainAp", 0x44EB50, 0x15, kCalls44EB50, BH_N(kCalls44EB50), BH_FN(Effect126_Ability4EDrainAp), S::kStep),
-    C("Effect127_AttackDoubledKind4", 0x44EB70, 0x6F, kCalls44EB70, BH_N(kCalls44EB70), BH_FN(Effect127_AttackDoubledKind4),
+    C("Effect127_AttackDoubledFamily4", 0x44EB70, 0x6F, kCalls44EB70, BH_N(kCalls44EB70), BH_FN(Effect127_AttackDoubledFamily4),
       S::kStep),
     C("Effect128_HalfAttackInflict4", 0x44EBE0, 0x5B, kCalls44EBE0, BH_N(kCalls44EBE0), BH_FN(Effect128_HalfAttackInflict4),
       S::kStep),
@@ -128,8 +128,8 @@ const bh::Clone kAll36[] = {
     C("Battle_StatusResistRate", 0x44F770, 0x101, nullptr, 0, BH_FN(Battle_StatusResistRate), S::kHelper, kAll),
     C("Battle_StatusResistedMask", 0x44F880, 0xB9, kCalls44F880, BH_N(kCalls44F880), BH_FN(Battle_StatusResistedMask), S::kHelper,
       kU8),
-    C("Battle_StatusResisted20", 0x44F940, 0xC9, kCalls44F940, BH_N(kCalls44F940), BH_FN(Battle_StatusResisted20), S::kHelper, kU8),
-    C("Battle_StatusResistRate20", 0x44FA10, 0x5B, nullptr, 0, BH_FN(Battle_StatusResistRate20), S::kHelper, kAll),
+    C("Battle_HolyResisted", 0x44F940, 0xC9, kCalls44F940, BH_N(kCalls44F940), BH_FN(Battle_HolyResisted), S::kHelper, kU8),
+    C("Battle_HolyResistRate", 0x44FA10, 0x5B, nullptr, 0, BH_FN(Battle_HolyResistRate), S::kHelper, kAll),
     C("Battle_StatusResisted80", 0x44FA70, 0xB3, kCalls44FA70, BH_N(kCalls44FA70), BH_FN(Battle_StatusResisted80), S::kHelper, kU8),
     C("Effect_NoHitReaction", 0x44FB30, 0x75, nullptr, 0, BH_FN(Effect_NoHitReaction), S::kHelper),
     C("Effect_RollStatStepQuiet", 0x44FBB0, 0x54, kCalls44FBB0, BH_N(kCalls44FBB0), BH_FN(Effect_RollStatStepQuiet), S::kHelper, kU8),
@@ -195,13 +195,13 @@ const bh::Callee kCallees[] = {
     {"Effect_NoHitReaction", 0x44FB30, KeyOf(&::Effect_NoHitReaction), 0, {}, bh::Answer::kGarbage, 0, 0},
     // 0x44F6A0 / 0x44F940 read only the second word, and hand it to the rate, which reads its byte (cmp cl, 2)
     {"Battle_StatusResisted", 0x44F6A0, KeyOf(&::Battle_StatusResisted), 2, {0, kU8}, bh::Answer::kFlag, 0, 0},
-    {"Battle_StatusResisted20", 0x44F940, KeyOf(&::Battle_StatusResisted20), 2, {0, kU8}, bh::Answer::kFlag, 0, 0},
+    {"Battle_HolyResisted", 0x44F940, KeyOf(&::Battle_HolyResisted), 2, {0, kU8}, bh::Answer::kFlag, 0, 0},
     // 0x44F880: the target's byte and the mask's nine bits (and edx, 0x1FF)
     {"Battle_StatusResistedMask", 0x44F880, KeyOf(&::Battle_StatusResistedMask), 3, {0, kU8, 0x1FF}, bh::Answer::kFlag, 0, 0},
     // the rates: the actor's byte (cmp cl, 2; and ecx, 0xFF), the mask's 0x1C0 (test dl / dh; test edx, 0x1C0) and 0x20 (dl)
     {"Battle_StatusResistRate", 0x44F770, KeyOf(&::Battle_StatusResistRate), 2, {kU8, 0x1C0}, bh::Answer::kGarbage, 0, 0, {},
      &RateEffect},
-    {"Battle_StatusResistRate20", 0x44FA10, KeyOf(&::Battle_StatusResistRate20), 2, {kU8, 0x20}, bh::Answer::kGarbage, 0, 0, {},
+    {"Battle_HolyResistRate", 0x44FA10, KeyOf(&::Battle_HolyResistRate), 2, {kU8, 0x20}, bh::Answer::kGarbage, 0, 0, {},
      &RateEffect},
     // the inflict: the target's byte (cmp bl, 2; and esi, 0xFF; every callee it hands the word on reads the byte) and
     // the status's low word (its byte; test ah, 8)

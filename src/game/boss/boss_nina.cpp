@@ -408,10 +408,10 @@ extern "C" void __cdecl BossNina_HookAct(unsigned) {
         BossSc_WaitTurns = static_cast<unsigned char>(wait - 1);
         return;
     }
-    const unsigned char count = BossSe_RoundSlot;
+    const unsigned char count = Battle_TurnCursor;
     B(::bof3::Img(at::kAction.v)) = 1;
     B(::bof3::Img(boss_sc::at::kTarget.v)) = 4;
-    BossSe_RoundSlot = static_cast<unsigned char>(count - 1);
+    Battle_TurnCursor = static_cast<unsigned char>(count - 1);
     BossSe_Script = static_cast<unsigned char>(BossSe_Script | 1);
 }
 

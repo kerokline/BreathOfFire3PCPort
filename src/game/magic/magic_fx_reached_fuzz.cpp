@@ -6,7 +6,7 @@
 // recording stand-in (bof3::CloneCall with the callee each site was read to
 // reach), the five stack tables' immediates checked and re-aimed at
 // recorders in the copies, and the three .data tables the dispatches read in
-// place (FxRing_Phases, StealClone_Types, FxDim_Phases) swapped for recorders
+// place (FxRing_Phases, PilferClone_Types, FxDim_Phases) swapped for recorders
 // and put back. One round: one function, random bytes in every region any of
 // them touches (the task slots, the owner, Sprite_Current / Frame_Counter /
 // Gfx_ClutStripDirty, the battle state bytes, the message-window byte, the
@@ -386,15 +386,15 @@ const Clone kClones[] = {
     MF_P(FxRing_Wait, 0x4AD200, 0x6A),
     MF_P(FxRing_Rise, 0x4AD270, 0x38),
     MF_C(FxRing_Fade, 0x4AD2B0, 0x43, kRingFadeCalls),
-    MF_TP(Steal_Task, 0x4B54B0, 0x36, kStealImm, kStubs.steal),
-    MF_C(Steal_Start, 0x4B54F0, 0x271, kStealStartCalls),
-    MF_C(Steal_Wait, 0x4B5770, 0x47, kStealWaitCalls),
-    MF_C(Steal_Report, 0x4B57C0, 0x4C, kReportCalls),
+    MF_TP(Pilfer_Task, 0x4B54B0, 0x36, kStealImm, kStubs.steal),
+    MF_C(Pilfer_Start, 0x4B54F0, 0x271, kStealStartCalls),
+    MF_C(Pilfer_Wait, 0x4B5770, 0x47, kStealWaitCalls),
+    MF_C(Pilfer_Report, 0x4B57C0, 0x4C, kReportCalls),
     MF_C(MagicFx_EndWhenIdle, 0x4F52D0, 0x16, kIdleCalls),
-    MF_P(StealClone_Dispatch, 0x4B5810, 0x12),
-    MF_T(StealClone_Task, 0x4B5830, 0x46, kCloneTaskCalls, kCloneImm, kStubs.clone),
-    MF_C(StealClone_Run, 0x4B5880, 0x33, kRunCalls),
-    MF_C(StealClone_Finish, 0x4B58C0, 0x2D, kFinishCalls),
+    MF_P(PilferClone_Dispatch, 0x4B5810, 0x12),
+    MF_T(PilferClone_Task, 0x4B5830, 0x46, kCloneTaskCalls, kCloneImm, kStubs.clone),
+    MF_C(PilferClone_Run, 0x4B5880, 0x33, kRunCalls),
+    MF_C(PilferClone_Finish, 0x4B58C0, 0x2D, kFinishCalls),
     MF_T(Sparkle_Task, 0x4B8D70, 0x81, kSparkleTaskCalls, kSparkleTaskImm, kStubs.sparkle_task),
     MF_C(Sparkle_Spawn, 0x4B8E00, 0x14E, kSpawnCalls),
     MF_C(Sparkle_End, 0x4B8F50, 0x85, kEndCalls),
@@ -425,7 +425,7 @@ const Handler kCloneStubs[2] = {&StubDataEntry<10>, &StubDataEntry<11>};
 const Handler kDimStubs[4] = {&StubDataEntry<20>, &StubDataEntry<21>, &StubDataEntry<22>, &StubDataEntry<23>};
 const DataTable kDataTables[] = {
     {FxRing_Phases_addr, 4, kRingStubs},
-    {StealClone_Types_addr, 2, kCloneStubs},
+    {PilferClone_Types_addr, 2, kCloneStubs},
     {FxDim_Phases_addr, 4, kDimStubs},
 };
 
@@ -441,7 +441,7 @@ Region g_regions[] = {
     {BattleE1_MessageUp_addr, 4},
     {ObjTrio_addr, 5 * at::kPartyStride},                       // actors 0..4
     {Battle_Enemies_addr, 8 * at::kEnemyStride},                // targets 3..10
-    {Steal_RateTable_addr, 8},
+    {Pilfer_RateTable_addr, 8},
     {Sparkle_CountByKind_addr, 0x10},                           // counts and delays
     {at::kSparklePool, at::kSparkles * at::kSparkleStride + 4}, // the pool and the current pointer
     {MoveScript_TintRecords_addr, 0xC00},
@@ -472,7 +472,7 @@ void Apply(const State& s) {
     g_rand_pending = g_rand_first;
 }
 
-unsigned char g_rates_exe[8];   // Steal_RateTable as the exe has it, taken before any round
+unsigned char g_rates_exe[8];   // Pilfer_RateTable as the exe has it, taken before any round
 
 // Random bytes put back inside what the functions dereference.
 void Fix() {
@@ -534,7 +534,7 @@ void Seed(unsigned k) {
         unsigned char* const e = TargetEnemy();
         if (Often()) e[at::kStealRate] = static_cast<unsigned char>(Half() ? 1 + Next() % 7 : Next() % 8);
         if (Often())   // the table as the exe has it (random bytes the rest of the time)
-            std::memcpy(At(Steal_RateTable_addr), g_rates_exe, sizeof g_rates_exe);
+            std::memcpy(At(Pilfer_RateTable_addr), g_rates_exe, sizeof g_rates_exe);
         if (Half()) SetWord(e + at::kStealItem, Half() ? 0 : Next() % 0x100);
         const int d = static_cast<int>(MF_PICK(49, 48, 29, 28, 19, 18, 9, 8, static_cast<std::uint32_t>(-10),
                                                static_cast<std::uint32_t>(-11), static_cast<std::uint32_t>(-20),
@@ -552,7 +552,7 @@ void Seed(unsigned k) {
                     static_cast<unsigned>(static_cast<int>(speed + 0x4000u) + d));
             m = d >= 49 ? 12 : d >= 29 ? 11 : d >= 19 ? 10 : d >= 9 ? 9 : d >= -10 ? 8 : d >= -20 ? 7 : d >= -30 ? 6 : d >= -50 ? 5 : 4;
         }
-        const unsigned rate = e[at::kStealRate] < 8 ? static_cast<unsigned>(static_cast<signed char>(At(Steal_RateTable_addr)[e[at::kStealRate]])) : 0;
+        const unsigned rate = e[at::kStealRate] < 8 ? static_cast<unsigned>(static_cast<signed char>(At(Pilfer_RateTable_addr)[e[at::kStealRate]])) : 0;
         g_rand_hint = rate * m;
         // Half the time the roll lands on the compare exactly, or one below.
         if (Half() && g_rand_hint <= 0xFF) g_rand_first = static_cast<int>((g_rand_hint - (Half() ? 1u : 0u)) & 0xFF);
@@ -652,7 +652,7 @@ void SelfTest() {
     for (const Region& r : g_regions) region_bytes += r.size;
     if (region_bytes != kRegionBytes)
         bof3::Fatal("magic_fx_reached: the regions are %u bytes, the state holds %u", region_bytes, kRegionBytes);
-    std::memcpy(g_rates_exe, At(Steal_RateTable_addr), sizeof g_rates_exe);
+    std::memcpy(g_rates_exe, At(Pilfer_RateTable_addr), sizeof g_rates_exe);
 
     void* clones[kCount];
     for (unsigned k = 0; k < kCount; ++k) {

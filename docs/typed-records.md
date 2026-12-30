@@ -770,8 +770,8 @@ No members of its own: every byte is `SpriteHead`'s.
 | `+0x9C` | u8[8] | `abilities` | EnemyData +0x1C (Battle_CopyEnemyData) |
 | `+0xA4` | u16 | `hp` | (battle_setup kEHp; battle_damage kEHp) |
 | `+0xA6` | u16 | `ap` | (battle_damage kEAp) |
-| `+0xA8` | u16 | `drop0_item` | drop 0's item, EnemyData +0x30 (Battle_CopyEnemyData): Battle_RollDrops 0x437580 rolls it, SkillSteal_Roll 0x4F5140 steals it, Identify_DrawEnemy hands it to Identify_DrawItem (magic_s12.cpp:448). Was item_a8 (C3 naming) |
-| `+0xAA` | u8 | `drop0_row` | drop 0's chance row: Battle_RollDrops' {0, 0, 1, 3, 7, 0x1F, 0x7F, 0xFF}[+0xAA] (battle_flow.cpp; 0x4375CA esi 0xA8 + 2), SkillSteal_RateTable[+0xAA] for the steal (magic_steal.cpp; magic_steal.md); set by AI op 5 (battle_e5.cpp:216). Was steal_row (records audit N2) |
+| `+0xA8` | u16 | `drop0_item` | drop 0's item, EnemyData +0x30 (Battle_CopyEnemyData): Battle_RollDrops 0x437580 rolls it, Steal_Roll 0x4F5140 steals it, Identify_DrawEnemy hands it to Identify_DrawItem (magic_s12.cpp:448). Was item_a8 (C3 naming) |
+| `+0xAA` | u8 | `drop0_row` | drop 0's chance row: Battle_RollDrops' {0, 0, 1, 3, 7, 0x1F, 0x7F, 0xFF}[+0xAA] (battle_flow.cpp; 0x4375CA esi 0xA8 + 2), Steal_RateTable[+0xAA] for the steal (magic_steal.cpp; magic_steal.md); set by AI op 5 (battle_e5.cpp:216). Was steal_row (records audit N2) |
 | `+0xAC` | u16 | `drop1_item` | drop 1's item, EnemyData +0x34: Battle_RollDrops' second, Identify_DrawEnemy's second item word (magic_s12.cpp:450). Was item_ac (C3 naming) |
 | `+0xAE` | u8 | `drop1_row` | drop 1's chance row: Battle_RollDrops' class byte for +0xAC (0x4375CA, the second pass esi 0xAC + 2); set by AI op 5 (battle_e5.cpp:217); raised with +0xAA once by the marker bit of +0xAF (rest_3c.md Effect_EnemyRaiseAAAE) (records audit N2) |
 | `+0xB0` | u16 | `max_hp` | (battle_setup kEMaxHp) |
@@ -779,7 +779,7 @@ No members of its own: every byte is `SpriteHead`'s.
 | `+0xB4` | u16 | `atk` | the stat copy's +4 (battle_damage kAttackerAtk; rest_3b.cpp ActorWord(actor, 0xA4, 0xB4)) |
 | `+0xB6` | u16 | `def` | the stat copy's +6 (battle_damage kTargetDef; rest_3b.cpp:464; rest_3b.md) |
 | `+0xB8` | u16 | `agi` | (battle_setup kEAgi) |
-| `+0xBA` | u16 | `intel` | the stat copy's +0xA (battle_damage kAttackerInt / kTargetInt); BattleEnemy_PickAction tests it <= 1 (battle_e2.md). magic_steal.md R22 calls +0xBA the speed, but SkillSteal_Roll reads +0xB8 (magic_steal.cpp): a doc conflict |
+| `+0xBA` | u16 | `intel` | the stat copy's +0xA (battle_damage kAttackerInt / kTargetInt); BattleEnemy_PickAction tests it <= 1 (battle_e2.md). magic_steal.md R22 calls +0xBA the speed, but Steal_Roll reads +0xB8 (magic_steal.cpp): a doc conflict |
 | `+0xBF` | u8[5] | `elements` | (battle_damage kEElements) |
 | `+0xC4` | u8 | `holy` | (battle_damage kEHoly) |
 | `+0xD0` | u16 | `base_max_hp` | the stat block's base copy, +0x20 after the working one as the character record's +0x40 after +0x20 (char-stats.md 2): EnemyAI_ScaleStat caps HP +0xA4 at it (battle_e5.md) |

@@ -311,7 +311,7 @@ const Callee kStandard[] = {
     {MH_OURS(SpriteClut_RestoreFxRow), 0, {}, Answer::kGarbage, 0, 0},
     {MH_OURS(MagicFx_CenterOnSide), 0, {}, Answer::kGarbage, 0, 0},
     {MH_OURS(BattleActor_FxSizeB), 0, {}, Answer::kGarbage, 0, 0},
-    {MH_OURS(MagicFx_FormationOffset), 0, {}, Answer::kGarbage, 0, 0},
+    {MH_OURS(MagicFx_DragonFormOffset), 0, {}, Answer::kGarbage, 0, 0},
 };
 #undef MH_OURS
 #undef MH_THEIRS

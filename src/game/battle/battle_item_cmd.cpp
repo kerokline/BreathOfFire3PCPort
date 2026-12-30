@@ -134,10 +134,10 @@ void PickAmongEnemies(battle_actor_copies::U held) {
     }
 }
 
-// The item under the item window's cursor: Char_AbilityList(the window's
-// actor, its page, 1) - the actor's inventory page - read at the cursor.
+// The ability under the ability window's cursor: Char_AbilityList(the window's
+// actor, its page, 1) - the actor's list of that page - read at the cursor.
 // The actor and the page are read before the call, the cursor after.
-unsigned ItemUnderCursor() {
+unsigned AbilityUnderCursor() {
     const unsigned page = Window16_Page;
     const unsigned actor = static_cast<unsigned char>(BattleActorCopies_ItemActor);
     const unsigned char* const list = battle_actor_copies::g.ability_list(actor, page, 1);
@@ -462,7 +462,7 @@ void CancelHead(bool windows) {
     BattleE4_Picking = 0;
 }
 
-// The closing waits (BattleItem_Steps' 2 and BattleItemCmd_States' 2): once
+// The closing waits (BattleAbilityCmd_Steps' 2 and BattleItemCmd_States' 2): once
 // record 16's +3 is 0, step 1, the command and step 0, and a tail jump to
 // ItemMenu_FreeWindows.
 void CloseWait() {
@@ -614,19 +614,19 @@ extern "C" void __cdecl BattleTarget_Cancel(void) {
 }
 
 // original 0x447430 (the catalogue pairs it with PSX 0x80093F00, not read):
-// entry 0x904AA3 of BattleItem_Steps 0x64E408 - 0x447440, 0x4474B0, 0x447880
-// (the closing window, R3B's BattleItem_CloseWait), 0x4478B0, 0x447940, 0x447D70 (R3B's BattleItem_SideDispatch).
-extern "C" void __cdecl BattleItem_Dispatch(void) { Dispatch(BattleItem_Steps, BattleE4_Step3); }
+// entry 0x904AA3 of BattleAbilityCmd_Steps 0x64E408 - 0x447440, 0x4474B0, 0x447880
+// (the closing window, R3B's BattleAbilityCmd_CloseWait), 0x4478B0, 0x447940, 0x447D70 (R3B's BattleAbilityCmd_SideDispatch).
+extern "C" void __cdecl BattleAbilityCmd_Dispatch(void) { Dispatch(BattleAbilityCmd_Steps, BattleE4_Step3); }
 
-// original 0x447440: entry (dword 0x904AA4 & 0xFF) of BattleItem_OpenSteps
+// original 0x447440: entry (dword 0x904AA4 & 0xFF) of BattleAbilityCmd_OpenSteps
 // 0x64E420 - 0x4481B0 (group CI's: a queued system message 0x4000), 0x447460.
-extern "C" void __cdecl BattleItem_OpenDispatch(void) { Dispatch(BattleItem_OpenSteps, BattleE4_Step4); }
+extern "C" void __cdecl BattleAbilityCmd_OpenDispatch(void) { Dispatch(BattleAbilityCmd_OpenSteps, BattleE4_Step4); }
 
-// original 0x447460: the command's +1 = 4, then ItemMenu_SetupForActor; with
+// original 0x447460: the command's +1 = 4, then BattleAbilityMenu_SetupForActor; with
 // the command's flags (+0x10, the pointer read after the call) bit 1 and not
 // bit 17 the page is 2; then the acting actor (its context's +5) to 0x929F06,
 // sub = 0 and the step counted on.
-extern "C" void __cdecl BattleItem_OpenWindow(void) {
+extern "C" void __cdecl BattleAbilityCmd_OpenWindow(void) {
     Command()[1] = 4;
     battle_actor_copies::g.setup_for_actor();
     const battle_actor_copies::U flags = static_cast<battle_actor_copies::U>(rv::As<records::ActionRecord>(Command())->flags2);
@@ -637,7 +637,7 @@ extern "C" void __cdecl BattleItem_OpenWindow(void) {
     BattleE4_Step3 = static_cast<unsigned char>(BattleE4_Step3 + 1);
 }
 
-// original 0x4474B0: the item window's frame, until 0x8033A3 is set.
+// original 0x4474B0: the ability window's frame, until 0x8033A3 is set.
 //   1. The cursor's place: x = the window's x + 7, y = (cursor - scroll + 2)
 //      * 13 + the window's y (16 bits each), 0x80340C = 1.
 //   2. Input_AutoRepeat(Input_Pressed & 0xF00C). Unless the command's flags
@@ -648,17 +648,17 @@ extern "C" void __cdecl BattleItem_OpenWindow(void) {
 //      motion 0xF0), 0x4000 down (stops at 9; at scroll + 7 or past, 0x10),
 //      4 a page of rows up, 8 a page of rows down (the scroll at 3 at most).
 //      Cue 0x100 when the cursor moved.
-//   4. The description of the item under the cursor (its record's u16 +6
+//   4. The description of the ability under the cursor (its record's u16 +6
 //      through Msg_SystemPtr) into the message queue entry before the write
 //      index; the queue index is read before the list call.
 //   5. While the list is not scrolling: cancel keeps the page, scroll and
 //      cursor for 0x8033AA, closes the window (0x8033A3 = 1, 0x80340C = 0,
 //      the queue entry's +1 = 1), cue 0x106, step + 1 (0x447880 frees it);
-//      confirm, when ItemMenu_CanUseSelected answers 1, only cue 0x107, else
-//      cue 0x103, the page kept, the item to the command's +2, the window
-//      closed, and step 3 - or for item 0x97 the acting actor as the target,
+//      confirm, when BattleAbilityMenu_CanUseSelected answers 1, only cue 0x107, else
+//      cue 0x103, the page kept, the ability to the command's +2, the window
+//      closed, and step 3 - or for ability 0x97 the acting actor as the target,
 //      window record 4's +3 = 2, phase 2 = 7 and step 0.
-extern "C" void __cdecl BattleItem_Browse(void) {
+extern "C" void __cdecl BattleAbilityCmd_Browse(void) {
     if (WindowRecords[16].state != 0) return;
     WindowRecords[0x13].x = static_cast<unsigned>(battle_actor_copies::Long(battle_actor_copies::At(::bof3::Img(WindowRecords_addr) + 0x244))) + 7;
     WindowRecords[19].in_use = 1;
@@ -728,7 +728,7 @@ extern "C" void __cdecl BattleItem_Browse(void) {
     if (was != cursor) battle_actor_copies::g.play_effect(0x100);
 
     const battle_actor_copies::U entry = ((static_cast<std::uint32_t>(BattleActorCopies_QueueWrite) - 1) & 0xF) * 8;
-    const unsigned id = ItemUnderCursor();
+    const unsigned id = AbilityUnderCursor();
     const unsigned char* const text = battle_actor_copies::g.msg_system(battle_actor_copies::Word(battle_actor_copies::At(::bof3::Img(battle_actor_copies::at::kItemRecords.v) + id * battle_actor_copies::at::kItemRecordSize + 6)));
     const bool scrolling = Window16_Scroll != 0;
     battle_actor_copies::SetLong(battle_actor_copies::At(::bof3::Img(battle_actor_copies::at::kQueueText.v) + entry), static_cast<std::int32_t>(Low32(text)));
@@ -774,7 +774,7 @@ extern "C" void __cdecl BattleItem_Browse(void) {
     BBattleActorCopies(::bof3::Img(battle_actor_copies::at::kStep.v)) = 3;
 }
 
-// original 0x447840 (no PSX twin paired): whether the item under the item
+// original 0x447840 (no PSX twin paired): whether the ability under the ability
 // window's cursor can be used. list = 0x591E50(kItemActor, kItemWindowPage, 1)
 // - the actor's inventory page - then 0x57DA70(2, actor, the list's byte at
 // kItemWindowCursor), the actor byte read again after the first call; al 1 when
@@ -782,7 +782,7 @@ extern "C" void __cdecl BattleItem_Browse(void) {
 // upper half above their bytes, as the original's registers do (movzx ax, then
 // mov al); the first call's carry the entry's stale eax and ecx, which
 // 0x591E50 masks off. The one caller (0x447776) tests al.
-extern "C" unsigned char __cdecl ItemMenu_CanUseSelected(void) {
+extern "C" unsigned char __cdecl BattleAbilityMenu_CanUseSelected(void) {
     unsigned char* const list = battle_misc::g.item_list(static_cast<unsigned char>(BattleActorCopies_ItemActor), Window16_Page, 1);
     const battle_misc::U item = list[AtBattleMisc(::bof3::Img(WindowRecords_addr) + 0x24c)[0]];
     const battle_misc::U high = Low32(list) & 0xFFFF0000u;
@@ -790,15 +790,15 @@ extern "C" unsigned char __cdecl ItemMenu_CanUseSelected(void) {
     return (usable & 0xFF) == 0;
 }
 
-// original 0x447880 (BattleItem_Steps entry 2).
-extern "C" void __cdecl BattleItem_CloseWait(void) { CloseWait(); }
+// original 0x447880 (BattleAbilityCmd_Steps entry 2).
+extern "C" void __cdecl BattleAbilityCmd_CloseWait(void) { CloseWait(); }
 
-// original 0x4478B0: the chosen item's target, by its record's flags: 0x40 a
+// original 0x4478B0: the chosen ability's target, by its record's flags: 0x40 a
 // choice - step 4 (0x447940) or, with 0x10, step 5 (0x447D70); else the target
 // is set and the confirm (step 4, sub 3) follows - 0x80 all (0xC0), 0x10 one
 // side whole (0x40 with 0x20, else 0x80), none the acting actor itself.
-extern "C" void __cdecl BattleItem_Choose(void) {
-    const unsigned char f = ItemFlags(ItemUnderCursor());
+extern "C" void __cdecl BattleAbilityCmd_Choose(void) {
+    const unsigned char f = ItemFlags(AbilityUnderCursor());
     if (f & 0x40) {
         BattleE4_Step3 = static_cast<unsigned char>(((f & 0x10) | 0x40) >> 4);
         return;
@@ -815,17 +815,17 @@ extern "C" void __cdecl BattleItem_Choose(void) {
     BattleE4_Step4 = 3;
 }
 
-// original 0x447940: entry (dword 0x904AA4 & 0xFF) of BattleItem_TargetSteps
+// original 0x447940: entry (dword 0x904AA4 & 0xFF) of BattleAbilityCmd_TargetSteps
 // 0x64E428 - 0x447960, 0x4479E0, 0x447B10, 0x447CC0, 0x447D30 (the cancel,
-// R3B's BattleItem_TargetCancel).
-extern "C" void __cdecl BattleItem_TargetDispatch(void) { Dispatch(BattleItem_TargetSteps, BattleE4_Step4); }
+// R3B's BattleAbilityCmd_TargetCancel).
+extern "C" void __cdecl BattleAbilityCmd_TargetDispatch(void) { Dispatch(BattleAbilityCmd_TargetSteps, BattleE4_Step4); }
 
-// original 0x447960: the item's target starts. The record of the command's
-// item (+2) has 0x20: Battle_DefaultTarget(3) and sub 1 (the enemies); else
+// original 0x447960: the ability's target starts. The record of the command's
+// ability (+2) has 0x20: Battle_DefaultTarget(3) and sub 1 (the enemies); else
 // the party: target 0 when Battle_ReturnTrue answers al non-zero (it always
 // does), else Battle_DefaultTarget(0), and sub 2. Then the repeat latch
 // 0x7E01B8 = 0 and 0x904AAF = 1.
-extern "C" void __cdecl BattleItem_TargetBegin(void) {
+extern "C" void __cdecl BattleAbilityCmd_TargetBegin(void) {
     const unsigned id = rv::As<records::ActionRecord>(Command())->action_id;
     if (ItemFlags(id) & 0x20) {
         const unsigned char t = Low(battle_actor_copies::g.default_target(3));
@@ -846,14 +846,14 @@ extern "C" void __cdecl BattleItem_TargetBegin(void) {
     BattleE4_Picking = 1;
 }
 
-// original 0x4479E0: the item's pick among the enemies. The common head;
-// then, for an item whose record (the item under the window's cursor, read
+// original 0x4479E0: the ability's pick among the enemies. The common head;
+// then, for an ability whose record (the ability under the window's cursor, read
 // again) has 0x80, 0x5000 moves to the party - Battle_DefaultTarget(0), sub
 // counted on, cue 0x101 - and ends; else as BattleTarget_PickEnemy's steps.
-extern "C" void __cdecl BattleItem_PickEnemy(void) {
+extern "C" void __cdecl BattleAbilityCmd_PickEnemy(void) {
     battle_actor_copies::U held;
     if (!PickHead(held)) return;
-    const unsigned char f = ItemFlags(ItemUnderCursor());
+    const unsigned char f = ItemFlags(AbilityUnderCursor());
     if ((f & 0x80) && (held & 0x5000)) {
         const unsigned char t = Low(battle_actor_copies::g.default_target(0));
         Command()[0] = t;
@@ -864,17 +864,17 @@ extern "C" void __cdecl BattleItem_PickEnemy(void) {
     PickAmongEnemies(held);
 }
 
-// original 0x447B10: the item's pick among the party. The common head; then
+// original 0x447B10: the ability's pick among the party. The common head; then
 // with the record's 0x80, 0x5000 moves to the enemies - Battle_DefaultTarget(3),
 // sub counted back, cue 0x101 - and ends. Else 0x2000 the next member up and
 // 0x8000 the next down, wrapped by Battle_WrapIndex inside 0 .. party count
 // - 1: while Battle_ReturnTrue answers al non-zero the wrapped index's low
 // byte itself (and after 0x8000 the function ends), else through
 // Battle_DefaultTarget / 0x4457F0 - each with cue 0x101.
-extern "C" void __cdecl BattleItem_PickParty(void) {
+extern "C" void __cdecl BattleAbilityCmd_PickParty(void) {
     battle_actor_copies::U held;
     if (!PickHead(held)) return;
-    const unsigned char f = ItemFlags(ItemUnderCursor());
+    const unsigned char f = ItemFlags(AbilityUnderCursor());
     if ((f & 0x80) && (held & 0x5000)) {
         const unsigned char t = Low(battle_actor_copies::g.default_target(3));
         Command()[0] = t;
@@ -909,12 +909,12 @@ extern "C" void __cdecl BattleItem_PickParty(void) {
     }
 }
 
-// original 0x447CC0: the item's target confirmed. Cue 0x104; 0x904AAF = 0;
+// original 0x447CC0: the ability's target confirmed. Cue 0x104; 0x904AAF = 0;
 // the command's +1 = 4 (the pointer read after the cue); the acting context's
 // +1 = 2; 0x904AC3 counted on; the message queue entry before the write index
 // gets +1 = 1; ItemMenu_FreeWindows; then 0x904AA2..0x904AA4 = 0 and phase 1
 // = 1.
-extern "C" void __cdecl BattleItem_Confirm(void) {
+extern "C" void __cdecl BattleAbilityCmd_Confirm(void) {
     battle_actor_copies::g.play_effect(0x104);
     unsigned char* const c = Command();
     BattleE4_Picking = 0;
@@ -930,11 +930,11 @@ extern "C" void __cdecl BattleItem_Confirm(void) {
     BattleActions_Step = 1;
 }
 
-// original 0x447D30 (BattleItem_TargetSteps entry 4, and 0x64E43C's entry
+// original 0x447D30 (BattleAbilityCmd_TargetSteps entry 4, and 0x64E43C's entry
 // 3): the ability's pick cancelled - back to the list: cue 0x106, the
 // actor's name, the pick flag cleared, step 4, the command 1, step 0,
 // sub-state 1.
-extern "C" void __cdecl BattleItem_TargetCancel(void) {
+extern "C" void __cdecl BattleAbilityCmd_TargetCancel(void) {
     CancelHead(false);
     BattleActions_Step = 4;
     BattleE4_Step2 = 1;
@@ -942,17 +942,17 @@ extern "C" void __cdecl BattleItem_TargetCancel(void) {
     BattleE4_Step4 = 1;
 }
 
-// original 0x447D70 (BattleItem_Steps entry 5): jmp [0x64E43C + 4 * (dword
-// 0x904AA4 & 0xFF)] - BattleItem_SideSteps' four.
-extern "C" void __cdecl BattleItem_SideDispatch(void) {
-    DispatchRest3b("BattleItem_SideDispatch", ::bof3::Img(BattleE4_Step4_addr), ::bof3::Img(BattleItem_SideSteps_addr), 4);
+// original 0x447D70 (BattleAbilityCmd_Steps entry 5): jmp [0x64E43C + 4 * (dword
+// 0x904AA4 & 0xFF)] - BattleAbilityCmd_SideSteps' four.
+extern "C" void __cdecl BattleAbilityCmd_SideDispatch(void) {
+    DispatchRest3b("BattleAbilityCmd_SideDispatch", ::bof3::Img(BattleE4_Step4_addr), ::bof3::Img(BattleAbilityCmd_SideSteps_addr), 4);
 }
 
-// original 0x447D90 (BattleItem_SideSteps entry 0): a whole side as the
+// original 0x447D90 (BattleAbilityCmd_SideSteps entry 0): a whole side as the
 // target, by byte +0 of the command's word +2's NameTable_Abilities row: bit
 // 0x20 the enemies (0x40), else the party (0x80); sub-state 1, the repeat
 // latch 0, the pick flag set. BattleItemCmd_SideBegin's twin.
-extern "C" void __cdecl BattleItem_SideBegin(void) {
+extern "C" void __cdecl BattleAbilityCmd_SideBegin(void) {
     unsigned char* const c = PtrRest3b(::bof3::Img(rest_3b::at::kCommand.v));
     const unsigned char flags = AbilityRow(move_script::Word(c + 2))[0];
     c[0] = static_cast<unsigned char>((flags & 0x20) ? 0x40 : 0x80);
@@ -961,13 +961,13 @@ extern "C" void __cdecl BattleItem_SideBegin(void) {
     BattleE4_Picking = 1;
 }
 
-// original 0x447DD0 (BattleItem_SideSteps entry 1): the side pick. Cancel ->
+// original 0x447DD0 (BattleAbilityCmd_SideSteps entry 1): the side pick. Cancel ->
 // sub-state 3, confirm -> 2. Else a direction Input_AutoRepeat(Input_Pressed
 // & 0xF000) lets through (0xF000), with byte +0 bit 0x80 of the ability
 // under the window's cursor - Char_AbilityList(byte 0x929F06, record 16's
 // +0xB, 1)[record 16's dword +0xC & 0xFF] - flips the side (the command's +0
 // ^= 0xC0) with cue 0x101. BattleItemCmd_SidePick's twin.
-extern "C" void __cdecl BattleItem_SidePick(void) {
+extern "C" void __cdecl BattleAbilityCmd_SidePick(void) {
     const unsigned pressed = Input_Pressed;
     if (Field_CancelButtons & pressed) {
         BattleE4_Step4 = 3;
@@ -995,7 +995,7 @@ extern "C" void __cdecl BattleItem_SidePick(void) {
 // points at has bit 1 and not bit 17, else 0; word +4 = 0x140, word +6 = 0x3F;
 // then 0x80340C = 0, 0x80340E = 0, kItemActor = the actor byte read again,
 // 0x80340D = 8. In that order. The one caller (0x447469) reloads eax.
-extern "C" void __cdecl ItemMenu_SetupForActor(void) {
+extern "C" void __cdecl BattleAbilityMenu_SetupForActor(void) {
     const battle_misc::U acting = Low32(BattleE4_MenuActor.Native());
     unsigned char* const w = AtBattleMisc(::bof3::Img(Window16_addr));
     auto* const window_rec = rv::As<records::WindowRecord>(w);
@@ -1028,7 +1028,7 @@ extern "C" void __cdecl ItemMenu_SetupForActor(void) {
 // +0xD 0xFF, +8 2, +9 0, word +4 0x140, word +6 0x3F, word +0x14 the command
 // record's +0x10 & 2; 0x929F06 the member's +5 again; the hand (record 19)
 // off, kind 8. BE5's four Dragon-run steps call it.
-extern "C" void __cdecl ItemMenu_SetupForMember(void) {
+extern "C" void __cdecl BattleAbilityMenu_SetupForMember(void) {
     unsigned char* const actor = MenuActor();
     WindowRecords[16].in_use = 1;
     B(::bof3::Img(battle_e4::at::kList.v) + 1) = 8;
@@ -1051,16 +1051,16 @@ extern "C" void __cdecl ItemMenu_SetupForMember(void) {
 }
 
 // original 0x447FD0 (PSX 0x80095070 by the catalogue's pairing; not read):
-// the command's state byte 0x904AA3 through BattleAttackCmd_States 0x64E44C -
+// the command's state byte 0x904AA3 through BattleExamineCmd_States 0x64E44C -
 // 0x447FE0, 0x448020, 0x4480E0, 0x448140 (the cancel, never reached on the
 // route and left Capcom's). The index is not checked, as the original has it.
-extern "C" void __cdecl BattleAttackCmd_Dispatch(void) { Entry(::bof3::Img(BattleAttackCmd_States_addr), BattleE4_Step3)(); }
+extern "C" void __cdecl BattleExamineCmd_Dispatch(void) { Entry(::bof3::Img(BattleExamineCmd_States_addr), BattleE4_Step3)(); }
 
 // original 0x447FE0: state 0. The target is Battle_DefaultTarget(3) - the
 // first enemy not out - the banner is message 2 (BattleBanner_SetMessage(2,
 // 0)), the pick flag 0x904AAF is set and the auto-repeat latch zeroed, and
 // the state moves on. The state byte is read after the banner call.
-extern "C" void __cdecl BattleAttackCmd_Begin(void) {
+extern "C" void __cdecl BattleExamineCmd_Begin(void) {
     const unsigned char target = battle_menu_states::g.default_target(3);
     CommandBattleMenuStates()[0] = target;
     battle_menu_states::g.banner_message(2, 0);
@@ -1075,7 +1075,7 @@ extern "C" void __cdecl BattleAttackCmd_Begin(void) {
 // word's 16 bits); otherwise the pressed directions go to Input_AutoRepeat
 // and its right (0x2000) and left (0x8000) move the target (StepEnemyTargetBattleMenuStates),
 // right first, each with cue 0x101.
-extern "C" void __cdecl BattleAttackCmd_PickEnemy(void) {
+extern "C" void __cdecl BattleExamineCmd_PickEnemy(void) {
     const unsigned pad = Input_Pressed;
     if (Field_CancelButtons & pad) {
         BattleE4_Step3 = 3;
@@ -1092,7 +1092,7 @@ extern "C" void __cdecl BattleAttackCmd_PickEnemy(void) {
 // the command's action kind +1 = 0 and its dword +0xC |= 1; the acting
 // member's state +1 = 2; one more command chosen (0x904AC3); back to the
 // command step 1 with the command and its state 0.
-extern "C" void __cdecl BattleAttackCmd_Confirm(void) {
+extern "C" void __cdecl BattleExamineCmd_Confirm(void) {
     battle_menu_states::g.sound(0x104);
     unsigned char* command = CommandBattleMenuStates();
     BattleE4_Picking = 0;
@@ -1107,9 +1107,9 @@ extern "C" void __cdecl BattleAttackCmd_Confirm(void) {
     BattleE4_Step3 = 0;
 }
 
-// original 0x448140 (BattleAttackCmd_States entry 3): the attack's pick
+// original 0x448140 (BattleExamineCmd_States entry 3): Examine's pick
 // cancelled - as BattleTarget_Cancel, the sub-state left as it is.
-extern "C" void __cdecl BattleAttackCmd_Cancel(void) {
+extern "C" void __cdecl BattleExamineCmd_Cancel(void) {
     CancelHead(true);
     BattleActions_Step = 2;
     BattleE4_Step2 = 0;
@@ -2481,29 +2481,29 @@ void BattleItemCmd_Inject() {
     BOF3_INJECT(BattleTarget_PickParty);
     BOF3_INJECT(BattleTarget_Confirm);
     BOF3_INJECT(BattleTarget_Cancel);
-    BOF3_INJECT(BattleItem_Dispatch);
-    BOF3_INJECT(BattleItem_OpenDispatch);
-    BOF3_INJECT(BattleItem_OpenWindow);
-    BOF3_INJECT(BattleItem_Browse);
-    BOF3_INJECT(ItemMenu_CanUseSelected);
-    BOF3_INJECT(BattleItem_CloseWait);
-    BOF3_INJECT(BattleItem_Choose);
-    BOF3_INJECT(BattleItem_TargetDispatch);
-    BOF3_INJECT(BattleItem_TargetBegin);
-    BOF3_INJECT(BattleItem_PickEnemy);
-    BOF3_INJECT(BattleItem_PickParty);
-    BOF3_INJECT(BattleItem_Confirm);
-    BOF3_INJECT(BattleItem_TargetCancel);
-    BOF3_INJECT(BattleItem_SideDispatch);
-    BOF3_INJECT(BattleItem_SideBegin);
-    BOF3_INJECT(BattleItem_SidePick);
-    BOF3_INJECT(ItemMenu_SetupForActor);
-    BOF3_INJECT(ItemMenu_SetupForMember);
-    BOF3_INJECT(BattleAttackCmd_Dispatch);
-    BOF3_INJECT(BattleAttackCmd_Begin);
-    BOF3_INJECT(BattleAttackCmd_PickEnemy);
-    BOF3_INJECT(BattleAttackCmd_Confirm);
-    BOF3_INJECT(BattleAttackCmd_Cancel);
+    BOF3_INJECT(BattleAbilityCmd_Dispatch);
+    BOF3_INJECT(BattleAbilityCmd_OpenDispatch);
+    BOF3_INJECT(BattleAbilityCmd_OpenWindow);
+    BOF3_INJECT(BattleAbilityCmd_Browse);
+    BOF3_INJECT(BattleAbilityMenu_CanUseSelected);
+    BOF3_INJECT(BattleAbilityCmd_CloseWait);
+    BOF3_INJECT(BattleAbilityCmd_Choose);
+    BOF3_INJECT(BattleAbilityCmd_TargetDispatch);
+    BOF3_INJECT(BattleAbilityCmd_TargetBegin);
+    BOF3_INJECT(BattleAbilityCmd_PickEnemy);
+    BOF3_INJECT(BattleAbilityCmd_PickParty);
+    BOF3_INJECT(BattleAbilityCmd_Confirm);
+    BOF3_INJECT(BattleAbilityCmd_TargetCancel);
+    BOF3_INJECT(BattleAbilityCmd_SideDispatch);
+    BOF3_INJECT(BattleAbilityCmd_SideBegin);
+    BOF3_INJECT(BattleAbilityCmd_SidePick);
+    BOF3_INJECT(BattleAbilityMenu_SetupForActor);
+    BOF3_INJECT(BattleAbilityMenu_SetupForMember);
+    BOF3_INJECT(BattleExamineCmd_Dispatch);
+    BOF3_INJECT(BattleExamineCmd_Begin);
+    BOF3_INJECT(BattleExamineCmd_PickEnemy);
+    BOF3_INJECT(BattleExamineCmd_Confirm);
+    BOF3_INJECT(BattleExamineCmd_Cancel);
     BOF3_INJECT(BattleItemCmd_Dispatch);
     BOF3_INJECT(BattleItemCmd_OpenDispatch);
     BOF3_INJECT(BattleItemCmd_QueuePrompt);

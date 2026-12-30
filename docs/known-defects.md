@@ -1490,8 +1490,8 @@ game's own values.
     and 1 entries), `BattleFx_Dispatch` `0x4352A0`'s 19 and
     `BattleMagicFx_Dispatch` `0x435350`'s 110 among them
     ([`battle_fx_tasks.md`](battle_fx_tasks.md) §3).
-  - CJ: `FxDiscFan_Task` `0x4C4FC0`, `Steal_Task` `0x4B54B0`,
-    `StealClone_Task` `0x4B5830`, `Sparkle_Task` `0x4B8D70` and
+  - CJ: `FxDiscFan_Task` `0x4C4FC0`, `Pilfer_Task` `0x4B54B0`,
+    `PilferClone_Task` `0x4B5830`, `Sparkle_Task` `0x4B8D70` and
     `Sparkle_Update` `0x4B9000` (D52's, now taken with the abort)
     ([`magic_fx_reached.md`](magic_fx_reached.md) §3, §8).
   - CL: `BattleWin_Run` `0x596FA0`'s eight kinds and its kinds' state
@@ -1523,10 +1523,10 @@ game's own values.
     (the group counts it no defect of its own;
     [`battle_obj_states.md`](battle_obj_states.md) §1).
   - CH: the five stubs over `BattleTarget_Steps` `0x64E3EC` ..
-    `BattleItem_TargetSteps` `0x64E428` ([`battle_actor_copies.md`](battle_actor_copies.md) §1).
-  - CI: `BattleAttackCmd_Dispatch` `0x447FD0`, `BattleItemCmd_Dispatch` and
+    `BattleAbilityCmd_TargetSteps` `0x64E428` ([`battle_actor_copies.md`](battle_actor_copies.md) §1).
+  - CI: `BattleExamineCmd_Dispatch` `0x447FD0`, `BattleItemCmd_Dispatch` and
     their state tables `0x64E44C` .. `0x64E48C` ([`battle_menu_states.md`](battle_menu_states.md) §5).
-  - CJ: `FxRing_Phases` `0x65B5B8`, `StealClone_Types` `0x65AC28`,
+  - CJ: `FxRing_Phases` `0x65B5B8`, `PilferClone_Types` `0x65AC28`,
     `FxDim_Phases` `0x65C3A0` (the last's fifth dword is 0: D66).
   - DC: `Field_LeaderStates` `0x660918`, `Field_LeaderControlSteps`
     `0x660954` and each state's own table, a whole byte each
@@ -1569,7 +1569,7 @@ original survives an index one past, landing on a real but wrong handler).
   `0x9423FC`, past the image's end `0x93F000`. At start-up (the self-test's
   `VirtualQuery`, 2026-09-25) `0x940000..` is reserved but not committed, so
   the store would fault unless something commits that range first.
-- `FxDiscFan_Start` `0x4C5020` (six creates) and `Steal_Start` `0x4B54F0`
+- `FxDiscFan_Start` `0x4C5020` (six creates) and `Pilfer_Start` `0x4B54F0`
   likewise: the owner goes to `0x9423FC` and, for the steal, a 0x80-byte
   copy to `0x94237C`.
 - `EnemyOp_HighlightOn` stores `Sprite_SetTint`'s `0xFF` (all 32 records
@@ -1695,9 +1695,9 @@ seen out of range.
   category is not checked before `0x656B00[category]`; left and right keep
   it in 0..3, and at 4 the commit would write through `0x656B14[4]`, which
   is 0.
-- CJ ([`magic_fx_reached.md`](magic_fx_reached.md) §8): `Steal_RateTable`
+- CJ ([`magic_fx_reached.md`](magic_fx_reached.md) §8): `Pilfer_RateTable`
   `0x65AC20`'s row is the enemy's `+0xAA`, unbounded (8 rows); a row past 7
-  reads `StealClone_Types`' dwords as rates.
+  reads `PilferClone_Types`' dwords as rates.
 - DA ([`worldmap_area.md`](worldmap_area.md) §1, §4):
   `WorldMap33_PlaceMessage` checks neither its row nor the s8
   `Cond_ByteFA`; `WorldMap33_DrawDrift` `0x4048E0` has rows of
@@ -2206,7 +2206,7 @@ Creators per group, with the docs' call counts:
   `Magic092_Start`. S23: the four starts. S26: `Magic114_Launch`,
   `_TrailSpawn` (2), `Magic115_Start`, `Magic115_Orbit`. S27: `Burn_Start`,
   `WhelpBreath_Start`, `WhelpBreath_WaitBeam`, `DragonBreath_Start`. S28:
-  `Firebreath_Start` `0x4DD8E0`. S29: `DivineBreath_Start`,
+  `FlameBreath_Start` `0x4DD8E0`. S29: `DivineBreath_Start`,
   `ShadowBreath_Start`, `ShadowSeeker_Burst` `0x4E28C0`.
 - S31: `DoomBreath_Start`, `Corona_Start` (3), `MainCannonShell_Fly`,
   `ThunderClap_Start` (only `MainCannon_Fire` tests it). S32:
@@ -2325,7 +2325,7 @@ there. Ours writes the same bytes.
 - S24: `Fx106_Start` `0x4D24C0` with `Fx106_SparkAlloc`: `0x1FE0` bytes past
   the pool's start, beyond its `0xC00`; the start empties the pool and takes
   exactly 96.
-- S28: `Icebreath_Start` `0x4DE980` (90 of 90) and `Thunderbreath_Start`
+- S28: `FrostBreath_Start` `0x4DE980` (90 of 90) and `Thunderbreath_Start`
   `0x4DF580` (32 of 64): cannot fail as used (the other side is D113).
 - S29: `DivineBurst_Shrink` `0x4E1110` and `ShadowSeeker_Burst` `0x4E28C0`:
   `0x6A7FAC` and `0x6A3D10`; one cast fills 64 once.
@@ -2442,7 +2442,7 @@ reads the next table's bytes as values - a wrong value, not a fault. Ours
 reads the same bytes (where a group aborts instead, it is said).
 
 - L: `BuffPopup_Draw`'s icon (9 cells, by the caller's whole kind byte),
-  `MagicFx_FormationOffset`'s two indices.
+  `MagicFx_DragonFormOffset`'s two indices.
 - C1: `PentagramRing_Radii[+0xB]`, the puffs' offset rows `[+0xB]`.
 - S03: `ChlorineCloud_Start`'s offsets by +0xB (**ours aborts past 2**).
 - S04: `SnapWave_FacingPhase` by the facing, `AirRaidImage_ShadeSteps` by
@@ -2817,7 +2817,7 @@ them was not measured (D84's shape). Ours keeps it.
 
 **Established:** each overlay's record pool is cleared by its own start
 (`Tempest_Start` `0x4F86C0`, `Magic225_Start` `0x4F8FD0`,
-`MeteorStrike_Start` `0x4F9E60`; `Icebreath_Start` `0x4DE980`,
+`MeteorStrike_Start` `0x4F9E60`; `FrostBreath_Start` `0x4DE980`,
 `Thunderbreath_Start` `0x4DF580`), and the casts share one pool. A second
 cast while the first still runs clears the first's records, whose owner
 then never sees its count reach 0 - a wait without end (S38). Whether two
@@ -10331,7 +10331,7 @@ none of the game's.
    during the Defends" were the commit's `BATL_SE.DAT` one Defend early.
 3. Howling puts the other members to sleep (status `+0x90` 0x20, the bit
    `BattleInput_NextMember` skips; Bone Dance the same) for as many rounds
-   as `BattleStep_PartyWake20`'s roll takes - 750 frames on the probe, four
+   as `BattleStep_PartyConfusionEnd`'s roll takes - 750 frames on the probe, four
    rounds of the fight running by itself - longer than the sweep's wait.
 
 **Status:** harness; fixed in `tools/spell_sweep.py` the same evening: the

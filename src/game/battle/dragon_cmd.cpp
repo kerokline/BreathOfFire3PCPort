@@ -728,19 +728,19 @@ extern "C" unsigned char __cdecl Battle_StatusResistedMask(unsigned actor, unsig
     return Roll(a, d, rate);
 }
 
-// original 0x44F940: the roll on Battle_StatusResistRate20 (the ability's mask).
-extern "C" unsigned char __cdecl Battle_StatusResisted20(unsigned actor, unsigned target) {
+// original 0x44F940: the roll on Battle_HolyResistRate (the ability's mask).
+extern "C" unsigned char __cdecl Battle_HolyResisted(unsigned actor, unsigned target) {
     (void)actor;
     const S32Rest3d a = RollAttack();
     const S32Rest3d d = RollDefence();
-    const U rate = static_cast<U>(BH_CALL(Battle_StatusResistRate20)(target, AbilityMask()));
+    const U rate = static_cast<U>(BH_CALL(Battle_HolyResistRate)(target, AbilityMask()));
     return Roll(a, d, rate);
 }
 
 // original 0x44FA10: the other rate - the s16 of 0x64E98C by the class byte
 // +0xB4 (enemy +0xC4) when the mask's byte has 0x20, else 0 (so its roll is
 // never "cannot be resisted").
-extern "C" int __cdecl Battle_StatusResistRate20(unsigned actor, unsigned mask) {
+extern "C" int __cdecl Battle_HolyResistRate(unsigned actor, unsigned mask) {
     if ((mask & 0x20) == 0) return 0;
     const unsigned char c = IsMember(actor) ? PartyRest3d(actor)[0xB4] : EnemyRest3d(actor)[0xC4];
     return S16Rest3d(W(::bof3::Img(rest_3d::at::kResistRates20.v) + 2u * c));
@@ -756,7 +756,7 @@ extern "C" unsigned char __cdecl Battle_StatusResisted80(unsigned attacker, unsi
     return Roll(a, d, rate);
 }
 
-// original 0x44FB30 (23 sites in R3B and R3C, ten here, Effect_QuarterAttack's
+// original 0x44FB30 (23 sites in R3B and R3C, ten here, Effect_CriticalQuarterChance's
 // tail): the round flags' 0x2000 (0x904AA9 bit 5: no hit sound or pop-up), and
 // the target's +0x130 bit 9 set (no hit pose) and +0x12C bit 0 cleared (the
 // damage pop-up's flag; an enemy's +0x110 and +0x10C).
@@ -3062,8 +3062,8 @@ void DragonCmdFromBattleE5_Inject() {
 void DragonCmd_Inject() {
     BOF3_INJECT(Battle_StatusResistRate);
     BOF3_INJECT(Battle_StatusResistedMask);
-    BOF3_INJECT(Battle_StatusResisted20);
-    BOF3_INJECT(Battle_StatusResistRate20);
+    BOF3_INJECT(Battle_HolyResisted);
+    BOF3_INJECT(Battle_HolyResistRate);
     BOF3_INJECT(Battle_StatusResisted80);
     BOF3_INJECT(Effect_NoHitReaction);
     BOF3_INJECT(Effect_RollStatStepQuiet);

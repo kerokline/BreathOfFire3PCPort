@@ -32,7 +32,7 @@ using U = std::uint32_t;
 constexpr ::bof3::image::Va kRoundFlagsHi{0x904AA9};     // u8: the round flags' high byte (0x904AA8 + 1); Amalgam's death sets bit 2
 // kFight: now EventBattle_Id (symbols.toml). u8: the event battle
 // kFightFlags: now BossSe_Script (symbols.toml). u8: the fight's own progress bits (fights 13 / 16: which lines were shown)
-// kCount4AE2: now BossSe_RoundSlot (symbols.toml). u8: Nina's action hook decrements it once (what it counts was not read)
+// kCount4AE2: now Battle_TurnCursor (symbols.toml). u8: Nina's action hook decrements it once (what it counts was not read)
 // kBattleEnd: now Battle_EndFlags (symbols.toml). u8: bit 1 the win
 // kBattleExp: now Battle_ExpTotal (symbols.toml). u32: the battle's experience sum (Battle_EnemyDefeated adds +0x96)
 constexpr ::bof3::image::Va kActor{0x904B34};            // u8: the acting actor

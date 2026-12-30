@@ -277,8 +277,8 @@ const Clone kClones[] = {
     BA_C(BattleStep_Restore800, 0x430790, 0xF9, kRestore, 1),
     BA_C(BattleStep_PartyWake40, 0x430890, 0xD8, kPartyWake, 1),
     BA_C(BattleStep_EnemyWake40, 0x430970, 0xD2, kEnemyWake, 1),
-    BA_C(BattleStep_PartyWake20, 0x430A50, 0xD8, kPartyWake, 1),
-    BA_C(BattleStep_EnemyWake20, 0x430B30, 0xD2, kEnemyWake, 1),
+    BA_C(BattleStep_PartyConfusionEnd, 0x430A50, 0xD8, kPartyWake, 1),
+    BA_C(BattleStep_EnemyConfusionEnd, 0x430B30, 0xD2, kEnemyWake, 1),
     BA_C(BattleStep_Status80, 0x430C10, 0x127, kStatus80, 1),
     BA_C(BattleStep_HpDrift, 0x430D40, 0x1F5, kHpDrift, 1),
     BA_C(BattleStep_ApUpkeep, 0x430F40, 0xEB, kApUpkeep, 1),
@@ -296,7 +296,7 @@ const Clone kClones[] = {
 constexpr unsigned kCount = sizeof kClones / sizeof kClones[0];
 
 enum : unsigned {
-    kActingK, kTickK, kExpireK, kRestoreK, kPWake40K, kEWake40K, kPWake20K, kEWake20K, kStatus80K, kHpDriftK, kApK,
+    kActingK, kTickK, kExpireK, kRestoreK, kPWake40K, kEWake40K, kPConfusionEndK, kEConfusionEndK, kStatus80K, kHpDriftK, kApK,
     kSkippedK, kFasterK, kStandingK, kOutpacesK, kWindowK, kReturnK, kOpeningK, kClearK,
 };
 static_assert(kClearK + 1 == kCount, "the index enum follows kClones");
@@ -439,8 +439,8 @@ Args Seed(unsigned k) {
         break;
     case kPWake40K:
     case kEWake40K:
-    case kPWake20K:
-    case kEWake20K:
+    case kPConfusionEndK:
+    case kEConfusionEndK:
     case kStatus80K: {
         const unsigned bit = k == kStatus80K ? 0x80 : (k == kPWake40K || k == kEWake40K) ? 0x40 : 0x20;
         for (unsigned i = 0; i <= 10; ++i) {
@@ -493,9 +493,9 @@ Args Seed(unsigned k) {
         x.a[0] = Byte(actor);
         static const unsigned kFrom[] = {0, 1, 1, 2, 3, 8, 0x10, 0xFF};
         static const unsigned kTo[] = {0, 1, 2, 3, 4, 8, 9, 0x10, 0xFF};
-        if (Often()) At(BossSe_RoundSlot_addr)[0] = static_cast<unsigned char>(Pick(kFrom, 8));
-        if (Often()) At(BattleDamage_TurnCount_addr)[0] = static_cast<unsigned char>(Pick(kTo, 9));
-        const unsigned from = static_cast<unsigned char>(At(BossSe_RoundSlot_addr)[0] - 1), to = At(BattleDamage_TurnCount_addr)[0];
+        if (Often()) At(Battle_TurnCursor_addr)[0] = static_cast<unsigned char>(Pick(kFrom, 8));
+        if (Often()) At(Battle_TurnCount_addr)[0] = static_cast<unsigned char>(Pick(kTo, 9));
+        const unsigned from = static_cast<unsigned char>(At(Battle_TurnCursor_addr)[0] - 1), to = At(Battle_TurnCount_addr)[0];
         if (from < to && Often()) {
             // in the range: at its first, its last, or anywhere in it
             const unsigned r = Next() % 3;
@@ -634,8 +634,8 @@ void SelfTest() {
               c.logged[17], c.logged[1], c.logged[3], c.logged[9], c.logged[10], c.logged[19], c.logged[20], c.logged[21],
               c.logged[11], c.logged[2], c.logged[18], c.logged[4] + c.logged[5], c.single_lines, c.many_lines, c.logged[7],
               c.logged[8], c.logged[13], c.logged[6], c.queue_found, c.logged[16], c.answers[kExpireK][1],
-              c.answers[kRestoreK][1], c.answers[kPWake40K][1], c.answers[kEWake40K][1], c.answers[kPWake20K][1],
-              c.answers[kEWake20K][1], c.answers[kStatus80K][1], c.answers[kHpDriftK][1], c.answers[kApK][1],
+              c.answers[kRestoreK][1], c.answers[kPWake40K][1], c.answers[kEWake40K][1], c.answers[kPConfusionEndK][1],
+              c.answers[kEConfusionEndK][1], c.answers[kStatus80K][1], c.answers[kHpDriftK][1], c.answers[kApK][1],
               c.answers[kFasterK][1], c.answers[kStandingK][1], c.answers[kOutpacesK][1], c.drift_marks);
     if (bad) bof3::Fatal("the battle set-up functions differ from the original in %u self-test rounds", bad);
 }

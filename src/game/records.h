@@ -279,8 +279,8 @@ struct BattleEnemy : SpriteHead {
     std::uint8_t abilities[8];  // +0x9C EnemyData +0x1C (Battle_CopyEnemyData)
     std::uint16_t hp;  // +0xA4 (battle_setup kEHp; battle_damage kEHp)
     std::uint16_t ap;  // +0xA6 (battle_damage kEAp)
-    std::uint16_t drop0_item;  // +0xA8 drop 0's item, EnemyData +0x30 (Battle_CopyEnemyData): Battle_RollDrops 0x437580 rolls it, SkillSteal_Roll 0x4F5140 steals it, Identify_DrawEnemy hands it to Identify_DrawItem (magic_s12.cpp:448). Was item_a8 (C3 naming)
-    std::uint8_t drop0_row;  // +0xAA drop 0's chance row: Battle_RollDrops' {0, 0, 1, 3, 7, 0x1F, 0x7F, 0xFF}[+0xAA] (battle_flow.cpp; 0x4375CA esi 0xA8 + 2), SkillSteal_RateTable[+0xAA] for the steal (magic_steal.cpp; magic_steal.md); set by AI op 5 (battle_e5.cpp:216). Was steal_row (records audit N2)
+    std::uint16_t drop0_item;  // +0xA8 drop 0's item, EnemyData +0x30 (Battle_CopyEnemyData): Battle_RollDrops 0x437580 rolls it, Steal_Roll 0x4F5140 steals it, Identify_DrawEnemy hands it to Identify_DrawItem (magic_s12.cpp:448). Was item_a8 (C3 naming)
+    std::uint8_t drop0_row;  // +0xAA drop 0's chance row: Battle_RollDrops' {0, 0, 1, 3, 7, 0x1F, 0x7F, 0xFF}[+0xAA] (battle_flow.cpp; 0x4375CA esi 0xA8 + 2), Steal_RateTable[+0xAA] for the steal (magic_steal.cpp; magic_steal.md); set by AI op 5 (battle_e5.cpp:216). Was steal_row (records audit N2)
     unsigned char pad_AB[0x1];  // +0xAB: the rest of the EnemyData +0x30 dword; its marker bit raises +0xAA once (rest_3c.md Effect_EnemyRaiseAAAE); not named
     std::uint16_t drop1_item;  // +0xAC drop 1's item, EnemyData +0x34: Battle_RollDrops' second, Identify_DrawEnemy's second item word (magic_s12.cpp:450). Was item_ac (C3 naming)
     std::uint8_t drop1_row;  // +0xAE drop 1's chance row: Battle_RollDrops' class byte for +0xAC (0x4375CA, the second pass esi 0xAC + 2); set by AI op 5 (battle_e5.cpp:217); raised with +0xAA once by the marker bit of +0xAF (rest_3c.md Effect_EnemyRaiseAAAE) (records audit N2)
@@ -290,7 +290,7 @@ struct BattleEnemy : SpriteHead {
     std::uint16_t atk;  // +0xB4 the stat copy's +4 (battle_damage kAttackerAtk; rest_3b.cpp ActorWord(actor, 0xA4, 0xB4))
     std::uint16_t def;  // +0xB6 the stat copy's +6 (battle_damage kTargetDef; rest_3b.cpp:464; rest_3b.md)
     std::uint16_t agi;  // +0xB8 (battle_setup kEAgi)
-    std::uint16_t intel;  // +0xBA the stat copy's +0xA (battle_damage kAttackerInt / kTargetInt); BattleEnemy_PickAction tests it <= 1 (battle_e2.md), Battle_AutoTargetCheck > 1 (rest_4a kEnemyIntel, named kEnemyHp until 2026-10-20: IDEAS I49). magic_steal.md R22 calls +0xBA the speed, but SkillSteal_Roll reads +0xB8 (magic_steal.cpp): a doc conflict
+    std::uint16_t intel;  // +0xBA the stat copy's +0xA (battle_damage kAttackerInt / kTargetInt); BattleEnemy_PickAction tests it <= 1 (battle_e2.md), Battle_AutoTargetCheck > 1 (rest_4a kEnemyIntel, named kEnemyHp until 2026-10-20: IDEAS I49). magic_steal.md R22 calls +0xBA the speed, but Steal_Roll reads +0xB8 (magic_steal.cpp): a doc conflict
     unsigned char pad_BC[0x3];  // +0xBC..+0xBE: the stat copy's +0xC..+0xE; not named
     std::uint8_t elements[5];  // +0xBF (battle_damage kEElements)
     std::uint8_t holy;  // +0xC4 (battle_damage kEHoly)

@@ -518,7 +518,7 @@ Still owed:
 - **`symbols.toml` quotes table values** in the evidence strings of about 25
   `[[data]]` entries (a regex for six or more numbers in a row, function
   address lists excluded): `Battle_DamageVarianceTable`,
-  `Battle_HolyAffinityTable`, `Steal_RateTable`, `Encounter_SlotChance`,
+  `Battle_HolyAffinityTable`, `Pilfer_RateTable`, `Encounter_SlotChance`,
   `Field_MoveSpeeds`, `EventScript_OpLengths`, `Sprite_DirectionAngles`,
   `Clut_Sixteens` / `_PerRow` / `_Stride`, `Gte_IdentityRotation`,
   `Sparkle_CountByKind` / `_DelayByKind`, `FieldMenu_TitleIds` / `_IconIds`,

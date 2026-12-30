@@ -14032,23 +14032,25 @@ evidence = "disasm 2026-09-23, 0x430970..0x430A42 (0xD2 bytes), cdecl. Step 4: 0
 
 [[func]]
 pc = 0x430A50
-name = "BattleStep_PartyWake20"
+name = "BattleStep_PartyConfusionEnd"
 psx = 0x801D58DC
 ret = "unsigned"
 params = "void"
 impl = "src/game/battle/battle_action.cpp"
 status = "hypothesis"
 evidence = "disasm 2026-09-23, 0x430A50..0x430B28 (0xD8 bytes), cdecl. Step 5: 0x430890 with status bit 0x20, lines 0x28 / 0x29. PSX 0x801D58DC (gap pair)."
+note = "was BattleStep_PartyWake20 (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x430B30
-name = "BattleStep_EnemyWake20"
+name = "BattleStep_EnemyConfusionEnd"
 psx = 0x801D5A30
 ret = "unsigned"
 params = "void"
 impl = "src/game/battle/battle_action.cpp"
 status = "hypothesis"
 evidence = "disasm 2026-09-23, 0x430B30..0x430C02 (0xD2 bytes), cdecl. Step 6: 0x430970 with status bit 0x20, lines 0x28 / 0x2A. PSX 0x801D5A30 (gap pair)."
+note = "was BattleStep_EnemyWake20 (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x430C10
@@ -14288,7 +14290,7 @@ evidence = "disasm 2026-09-23, 0x446FF0..0x44710C (0x11D bytes): actors 0..10; p
 
 [[func]]
 pc = 0x447840
-name = "ItemMenu_CanUseSelected"
+name = "BattleAbilityMenu_CanUseSelected"
 psx = 0x8009456C
 psx_overlay = "BATTLE.EMI#15"
 psx_status = "hypothesis"
@@ -14298,10 +14300,11 @@ params = "void"
 impl = "src/game/battle/battle_item_cmd.cpp"
 status = "hypothesis"
 evidence = "disasm 2026-09-23, 0x447840..0x44787B (0x3C bytes): list = 0x591E50(byte 0x929F06, byte 0x8033AB, 1) - the actor's inventory page (0x591E50 returns a party record +0x6A / +0x74 / +0x7E / +0x60 by page) - then 0x57DA70(2, actor, the list byte at the cursor 0x8033AC), the actor read again, both dwords carrying the list pointer's upper half; al 1 when that returns al 0. Only caller 0x447776, which plays cue 0x107 when al is 1. Hypothesis in the name: that 0x57DA70 mode 2 is the usable test. No PSX twin paired. Combat route: 3 calls."
+note = "was ItemMenu_CanUseSelected (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x447E60
-name = "ItemMenu_SetupForActor"
+name = "BattleAbilityMenu_SetupForActor"
 psx = 0x80094E88
 psx_overlay = "BATTLE.EMI#15"
 psx_status = "hypothesis"
@@ -14311,6 +14314,7 @@ params = "void"
 impl = "src/game/battle/battle_item_cmd.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-23, 0x447E60..0x447F33 (0xD4 bytes), no calls: window record 16 (0x8033A0) for the actor at byte +5 of the context 0x939EC4 points at: +0 1, +1 8, +2 2, +3 2, +0xA the actor, +0xD 0xFF, +8 2, +0xB / word +0x10 / +0xC the actor's three bytes at 0x9045FC + actor * 3, +9 0, word +0x14 2 when the dword +0x10 of what 0x939FA0 points at has bit 1 and not bit 17 else 0, word +4 0x140, word +6 0x3F; then 0x80340C 0, 0x80340E 0, 0x929F06 the actor read again, 0x80340D 8. Only caller 0x447469. No PSX twin paired. Combat route: 3 calls."
+note = "was ItemMenu_SetupForActor (naming scan, 2026-12-30)"
 
 # Round 8 group CI (2026-09-25, docs/battle_menu_states.md): the battle menu
 # states, pointer-reached from the command step 0x42EED0 (through 0x64AE54 by
@@ -14319,11 +14323,12 @@ evidence = "disasm 2026-09-23, 0x447E60..0x447F33 (0xD4 bytes), no calls: window
 
 [[data]]
 pc = 0x64E44C
-name = "BattleAttackCmd_States"
+name = "BattleExamineCmd_States"
 ctype = "unsigned long"
 count = 4
 status = "evidence"
-evidence = "disasm 2026-09-25: BattleAttackCmd_Dispatch 0x447FD0 is xor eax, eax; mov al, [0x904AA3]; jmp [eax*4 + 0x64E44C], no bound. Holds 0x447FE0, 0x448020, 0x4480E0, 0x448140 (the states set 0..3: 0x448020 sets 2 and 3, 0x447FE0 counts up from 0). The one reference is 0x447FDA (a byte scan of the image for the dword). BattleItemCmd_States follows at once."
+evidence = "disasm 2026-09-25: BattleExamineCmd_Dispatch 0x447FD0 is xor eax, eax; mov al, [0x904AA3]; jmp [eax*4 + 0x64E44C], no bound. Holds 0x447FE0, 0x448020, 0x4480E0, 0x448140 (the states set 0..3: 0x448020 sets 2 and 3, 0x447FE0 counts up from 0). The one reference is 0x447FDA (a byte scan of the image for the dword). BattleItemCmd_States follows at once."
+note = "was BattleAttackCmd_States (naming scan, 2026-12-30)"
 
 [[data]]
 pc = 0x64E45C
@@ -14351,7 +14356,7 @@ evidence = "disasm 2026-09-25: BattleItemCmd_TargetDispatch 0x4486C0 is mov eax,
 
 [[func]]
 pc = 0x447FD0
-name = "BattleAttackCmd_Dispatch"
+name = "BattleExamineCmd_Dispatch"
 psx = 0x80095070
 psx_overlay = "BATTLE.EMI#15"
 psx_status = "hypothesis"
@@ -14360,11 +14365,12 @@ ret = "void"
 params = "void"
 impl = "src/game/battle/battle_item_cmd.cpp"
 status = "hypothesis"
-evidence = "disasm 2026-09-25, 0x447FD0..0x447FDD (0xE bytes): the state byte 0x904AA3 through BattleAttackCmd_States 0x64E44C, a tail jump, no bound. Entry 3 of 0x64AE54 (at 0x64AE60), which 0x42EED0 tail-jumps through by the command byte 0x904AA2 - so reached from Battle_PhaseDispatch with nothing on the stack but its return. Hypothesis in the name: command 3 picks an enemy and commits action kind 0 (BattleAttackCmd_Confirm), taken to be the attack; not checked in game. PSX 0x80095070 by the catalogue's pairing, not read. Combat route: reached (first-call trace 2026-09-25)."
+evidence = "disasm 2026-09-25, 0x447FD0..0x447FDD (0xE bytes): the state byte 0x904AA3 through BattleExamineCmd_States 0x64E44C, a tail jump, no bound. Entry 3 of 0x64AE54 (at 0x64AE60), which 0x42EED0 tail-jumps through by the command byte 0x904AA2 - so reached from Battle_PhaseDispatch with nothing on the stack but its return. Hypothesis in the name: command 3 picks an enemy and commits action kind 0 (BattleExamineCmd_Confirm), taken to be the attack; not checked in game. PSX 0x80095070 by the catalogue's pairing, not read. Combat route: reached (first-call trace 2026-09-25)."
+note = "was BattleAttackCmd_Dispatch (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x447FE0
-name = "BattleAttackCmd_Begin"
+name = "BattleExamineCmd_Begin"
 psx = 0x800950AC
 psx_overlay = "BATTLE.EMI#15"
 psx_status = "hypothesis"
@@ -14373,11 +14379,12 @@ ret = "void"
 params = "void"
 impl = "src/game/battle/battle_item_cmd.cpp"
 status = "hypothesis"
-evidence = "disasm 2026-09-25, 0x447FE0..0x448017 (0x38 bytes): the command's target byte (*0x939FA0 + 0, the pointer read after the call) = Battle_DefaultTarget(3); BattleBanner_SetMessage(2, 0); then 0x904AA3 read and one up, 0x904AAF = 1, the auto-repeat latch word 0x7E01B8 = 0. State 0 of 0x64E44C. The attack in the name as BattleAttackCmd_Dispatch's."
+evidence = "disasm 2026-09-25, 0x447FE0..0x448017 (0x38 bytes): the command's target byte (*0x939FA0 + 0, the pointer read after the call) = Battle_DefaultTarget(3); BattleBanner_SetMessage(2, 0); then 0x904AA3 read and one up, 0x904AAF = 1, the auto-repeat latch word 0x7E01B8 = 0. State 0 of 0x64E44C. The attack in the name as BattleExamineCmd_Dispatch's."
+note = "was BattleAttackCmd_Begin (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x448020
-name = "BattleAttackCmd_PickEnemy"
+name = "BattleExamineCmd_PickEnemy"
 psx = 0x8009510C
 psx_overlay = "BATTLE.EMI#15"
 psx_status = "hypothesis"
@@ -14387,10 +14394,11 @@ params = "void"
 impl = "src/game/battle/battle_item_cmd.cpp"
 status = "hypothesis"
 evidence = "disasm 2026-09-25, 0x448020..0x4480DB (0xBC bytes): Input_Pressed against Field_CancelButtons (state 3) then Field_ConfirmButtons (state 2), 16-bit tests; else Input_AutoRepeat(pressed & 0xF000): bit 0x2000 - target = Battle_DefaultTarget(Battle_WrapIndex(0x904AB2 + 2, 3, s8 target + 1)), cue 0x101; then bit 0x8000 - the same with - 1 and 0x4457F0 (the downward picker), cue 0x101. WrapIndex's eax is pushed whole; the command pointer and 0x904AB2 are read after the auto-repeat. State 1 of 0x64E44C."
+note = "was BattleAttackCmd_PickEnemy (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x4480E0
-name = "BattleAttackCmd_Confirm"
+name = "BattleExamineCmd_Confirm"
 psx = 0x8009521C
 psx_overlay = "BATTLE.EMI#15"
 psx_status = "hypothesis"
@@ -14400,6 +14408,7 @@ params = "void"
 impl = "src/game/battle/battle_item_cmd.cpp"
 status = "hypothesis"
 evidence = "disasm 2026-09-25, 0x4480E0..0x448138 (0x59 bytes): cue 0x104; 0x904AAF = 0; the command's +1 = 0 and dword +0xC |= 1 (the pointer 0x939FA0 read twice); the acting member's (*0x939EC4) +1 = 2; 0x904AC3 one up; 0x904AA1 = 1, 0x904AA2 = 0, 0x904AA3 = 0. State 2 of 0x64E44C."
+note = "was BattleAttackCmd_Confirm (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x448180
@@ -14512,7 +14521,7 @@ ret = "void"
 params = "void"
 impl = "src/game/battle/battle_item_cmd.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-25, 0x448780..0x4488B4 (0x135 bytes): cancel sub-state 4, confirm 3; Input_AutoRepeat(pressed & 0xF000): 0x5000 with flag bit 0x80 - target 0 (Battle_ReturnTrue) or Battle_DefaultTarget(0), sub-state one up, cue 0x101, done; then 0x2000 / 0x8000 as BattleAttackCmd_PickEnemy's (Battle_WrapIndex(0x904AB2 + 2, 3, ..), Battle_DefaultTarget / 0x4457F0, cue 0x101). Sub-state 1 of 0x64E48C."
+evidence = "disasm 2026-09-25, 0x448780..0x4488B4 (0x135 bytes): cancel sub-state 4, confirm 3; Input_AutoRepeat(pressed & 0xF000): 0x5000 with flag bit 0x80 - target 0 (Battle_ReturnTrue) or Battle_DefaultTarget(0), sub-state one up, cue 0x101, done; then 0x2000 / 0x8000 as BattleExamineCmd_PickEnemy's (Battle_WrapIndex(0x904AB2 + 2, 3, ..), Battle_DefaultTarget / 0x4457F0, cue 0x101). Sub-state 1 of 0x64E48C."
 
 [[func]]
 pc = 0x4488C0
@@ -16829,31 +16838,34 @@ name = "BattleTarget_Picks"
 ctype = "unsigned long"
 count = 5
 status = "evidence"
-evidence = "pe_data 2026-09-25: 0x447160, 0x447190, 0x447290, 0x447390, 0x4473E0 - dispatched by BattleTarget_PickDispatch 0x447140 (jmp [eax*4 + 0x64E3F4], eax the dword 0x904AA4 and 0xFF). 0x447190 and 0x447290 set the index to 3 (confirm) or 4 (cancel), so five entries; 0x64E408 starts BattleItem_Steps. 0x447290 (the party's side of the pick) and 0x4473E0 (the cancel) are not reached by the combat route and are Capcom's."
+evidence = "pe_data 2026-09-25: 0x447160, 0x447190, 0x447290, 0x447390, 0x4473E0 - dispatched by BattleTarget_PickDispatch 0x447140 (jmp [eax*4 + 0x64E3F4], eax the dword 0x904AA4 and 0xFF). 0x447190 and 0x447290 set the index to 3 (confirm) or 4 (cancel), so five entries; 0x64E408 starts BattleAbilityCmd_Steps. 0x447290 (the party's side of the pick) and 0x4473E0 (the cancel) are not reached by the combat route and are Capcom's."
 
 [[data]]
 pc = 0x64E408
-name = "BattleItem_Steps"
+name = "BattleAbilityCmd_Steps"
 ctype = "unsigned long"
 count = 6
 status = "evidence"
-evidence = "pe_data 2026-09-25: 0x447440, 0x4474B0, 0x447880, 0x4478B0, 0x447940, 0x447D70 - dispatched by BattleItem_Dispatch 0x447430 (jmp [eax*4 + 0x64E408], eax the byte 0x904AA3). BattleItem_Choose sets the index to 4 or 5 ((flags and 0x10 or 0x40) >> 4), so six entries; 0x64E420 starts BattleItem_OpenSteps. 0x447880 and 0x447D70 are not reached by the combat route and are Capcom's."
+evidence = "pe_data 2026-09-25: 0x447440, 0x4474B0, 0x447880, 0x4478B0, 0x447940, 0x447D70 - dispatched by BattleAbilityCmd_Dispatch 0x447430 (jmp [eax*4 + 0x64E408], eax the byte 0x904AA3). BattleAbilityCmd_Choose sets the index to 4 or 5 ((flags and 0x10 or 0x40) >> 4), so six entries; 0x64E420 starts BattleAbilityCmd_OpenSteps. 0x447880 and 0x447D70 are not reached by the combat route and are Capcom's."
+note = "was BattleItem_Steps (naming scan, 2026-12-30)"
 
 [[data]]
 pc = 0x64E420
-name = "BattleItem_OpenSteps"
+name = "BattleAbilityCmd_OpenSteps"
 ctype = "unsigned long"
 count = 2
 status = "evidence"
-evidence = "pe_data 2026-09-25: 0x4481B0 (group CI's: Msg_SystemPtr(0x4000) to BattleQueue_Push(2, 0xFF, it), 0x904AA4 + 1), 0x447460 - dispatched by BattleItem_OpenDispatch 0x447440 (jmp [eax*4 + 0x64E420], eax the dword 0x904AA4 and 0xFF). 0x64E428 starts BattleItem_TargetSteps."
+evidence = "pe_data 2026-09-25: 0x4481B0 (group CI's: Msg_SystemPtr(0x4000) to BattleQueue_Push(2, 0xFF, it), 0x904AA4 + 1), 0x447460 - dispatched by BattleAbilityCmd_OpenDispatch 0x447440 (jmp [eax*4 + 0x64E420], eax the dword 0x904AA4 and 0xFF). 0x64E428 starts BattleAbilityCmd_TargetSteps."
+note = "was BattleItem_OpenSteps (naming scan, 2026-12-30)"
 
 [[data]]
 pc = 0x64E428
-name = "BattleItem_TargetSteps"
+name = "BattleAbilityCmd_TargetSteps"
 ctype = "unsigned long"
 count = 5
 status = "evidence"
-evidence = "pe_data 2026-09-25: 0x447960, 0x4479E0, 0x447B10, 0x447CC0, 0x447D30 - dispatched by BattleItem_TargetDispatch 0x447940 (jmp [eax*4 + 0x64E428], eax the dword 0x904AA4 and 0xFF); the picks set 3 (confirm) and 4 (cancel). 0x64E43C starts the table of 0x447D70 (0x447D90, 0x447DD0, 0x447CC0, 0x447D30; not named here: 0x447D70 is in no group). 0x447D30 is not reached by the combat route and is Capcom's."
+evidence = "pe_data 2026-09-25: 0x447960, 0x4479E0, 0x447B10, 0x447CC0, 0x447D30 - dispatched by BattleAbilityCmd_TargetDispatch 0x447940 (jmp [eax*4 + 0x64E428], eax the dword 0x904AA4 and 0xFF); the picks set 3 (confirm) and 4 (cancel). 0x64E43C starts the table of 0x447D70 (0x447D90, 0x447DD0, 0x447CC0, 0x447D30; not named here: 0x447D70 is in no group). 0x447D30 is not reached by the combat route and is Capcom's."
+note = "was BattleItem_TargetSteps (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x447110
@@ -16927,7 +16939,7 @@ evidence = "disasm 2026-09-25, 0x447390..0x4473DC (0x4D bytes): Sound_PlayEffect
 
 [[func]]
 pc = 0x447430
-name = "BattleItem_Dispatch"
+name = "BattleAbilityCmd_Dispatch"
 psx = 0x80093F00
 psx_overlay = "BATTLE.EMI#15"
 psx_status = "hypothesis"
@@ -16936,20 +16948,22 @@ ret = "void"
 params = "void"
 impl = "src/game/battle/battle_item_cmd.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-25, 0x447430..0x44743D (0xE bytes): xor eax, eax; mov al, [0x904AA3]; jmp [eax*4 + 0x64E408] (BattleItem_Steps). Entry 12 of the phase-1 table 0x64AE28 (0x64AE58), tail-jumped to from 0x42E990 as BattleTarget_Dispatch is: void (void); the index is not checked. The catalogue pairs it with PSX 0x80093F00 (not read; the sibling's XREF places it at Cmd_ConfirmAttack + 0xEC, span unknown). Combat route: reached."
+evidence = "disasm 2026-09-25, 0x447430..0x44743D (0xE bytes): xor eax, eax; mov al, [0x904AA3]; jmp [eax*4 + 0x64E408] (BattleAbilityCmd_Steps). Entry 12 of the phase-1 table 0x64AE28 (0x64AE58), tail-jumped to from 0x42E990 as BattleTarget_Dispatch is: void (void); the index is not checked. The catalogue pairs it with PSX 0x80093F00 (not read; the sibling's XREF places it at Cmd_ConfirmAttack + 0xEC, span unknown). Combat route: reached."
+note = "was BattleItem_Dispatch (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x447440
-name = "BattleItem_OpenDispatch"
+name = "BattleAbilityCmd_OpenDispatch"
 ret = "void"
 params = "void"
 impl = "src/game/battle/battle_item_cmd.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-25, 0x447440..0x447450 (0x11 bytes): mov eax, [0x904AA4]; and eax, 0xFF; jmp [eax*4 + 0x64E420] (BattleItem_OpenSteps). BattleItem_Steps entry 0; void (void); the index is not checked. Combat route: reached."
+evidence = "disasm 2026-09-25, 0x447440..0x447450 (0x11 bytes): mov eax, [0x904AA4]; and eax, 0xFF; jmp [eax*4 + 0x64E420] (BattleAbilityCmd_OpenSteps). BattleAbilityCmd_Steps entry 0; void (void); the index is not checked. Combat route: reached."
+note = "was BattleItem_OpenDispatch (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x447460
-name = "BattleItem_OpenWindow"
+name = "BattleAbilityCmd_OpenWindow"
 psx = 0x80093FBC
 psx_overlay = "BATTLE.EMI#15"
 psx_status = "hypothesis"
@@ -16958,11 +16972,12 @@ ret = "void"
 params = "void"
 impl = "src/game/battle/battle_item_cmd.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-25, 0x447460..0x4474AA (0x4B bytes): byte +1 of 0x939FA0's pointer = 4; ItemMenu_SetupForActor (E8 at +9); the pointer re-read, its dword +0x10 with bit 1 and not bit 17 sets the page byte 0x8033AB = 2; then 0x939EC4's +5 read, 0x904AA4 = 0, 0x929F06 = that byte, 0x904AA3 + 1. BattleItem_OpenSteps entry 1; void (void). Combat route: reached."
+evidence = "disasm 2026-09-25, 0x447460..0x4474AA (0x4B bytes): byte +1 of 0x939FA0's pointer = 4; BattleAbilityMenu_SetupForActor (E8 at +9); the pointer re-read, its dword +0x10 with bit 1 and not bit 17 sets the page byte 0x8033AB = 2; then 0x939EC4's +5 read, 0x904AA4 = 0, 0x929F06 = that byte, 0x904AA3 + 1. BattleAbilityCmd_OpenSteps entry 1; void (void). Combat route: reached."
+note = "was BattleItem_OpenWindow (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x4474B0
-name = "BattleItem_Browse"
+name = "BattleAbilityCmd_Browse"
 psx = 0x8009404C
 psx_overlay = "BATTLE.EMI#15"
 psx_status = "hypothesis"
@@ -16971,11 +16986,12 @@ ret = "void"
 params = "void"
 impl = "src/game/battle/battle_item_cmd.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-25, 0x4474B0..0x447836 (0x387 bytes), eleven calls, two internal E9 jumps: nothing while 0x8033A3 is set. Else u16 0x803410 = dword 0x8033A4 + 7, 0x80340C = 1, u16 0x803412 = (cursor 0x8033AC - dword 0x8033B0 + 2) * 13 + u16 0x8033A6; ebx = Input_AutoRepeat(Input_Pressed and 0xF00C). Unless 0x939FA0's +0x10 has bit 1 and not bit 17: 0x8000 cue 0x101, page 0x8033AB - 1 (jns, else 3), 0x8033A9 = 0x32; else 0x2000 cue 0x101, page + 1 (jbe 3, else 0), 0x8033A9 = 0x31. Then one of 0x1000 (cursor - 1 unless 0; below the s16 scroll 0x8033B0 the u16 0x8033B2 = 0xF0), 0x4000 (cursor + 1 below 9; at scroll + 7 or more, 0x10), 4 (scroll 0: cursor 0; scroll below 7: cursor - scroll byte, scroll 0; else both - 7), 8 (scroll 3: cursor 9; above -4: cursor + 3 - scroll byte, scroll 3; else both + 7); cue 0x100 when the cursor byte changed. Then Msg_SystemPtr(u16 +6 of the 24-byte record 0x65C4D8 of Char_AbilityList(0x929F06, page, 1)[cursor]) to dword 0x93C2C4 + ((0x93C2A1 - 1) and 0xF) * 8, the index read before the list call; nothing more while 0x8033B2 is not 0. Input_Pressed again: cancel - page, scroll, cursor kept at 0x9045FC + 0x8033AA * 3, 0x8033A3 = 1, 0x80340C = 0, the queue entry's +1 = 1, cue 0x106, 0x904AA3 + 1; confirm - ItemMenu_CanUseSelected al non-zero: cue 0x107 only; else cue 0x103, the three kept, Char_AbilityList(0x929F06, page, 1)[cursor] to 0x939FA0's u16 +2, 0x8033A3 = 1, 0x80340C = 0, and 0x904AA3 = 3 - or for item 0x97 0x8031F3 = 2, target = 0x939EC4's +5, 0x904AA2 = 7, 0x904AA3 = 0. BattleItem_Steps entry 1; void (void). Combat route: reached."
+evidence = "disasm 2026-09-25, 0x4474B0..0x447836 (0x387 bytes), eleven calls, two internal E9 jumps: nothing while 0x8033A3 is set. Else u16 0x803410 = dword 0x8033A4 + 7, 0x80340C = 1, u16 0x803412 = (cursor 0x8033AC - dword 0x8033B0 + 2) * 13 + u16 0x8033A6; ebx = Input_AutoRepeat(Input_Pressed and 0xF00C). Unless 0x939FA0's +0x10 has bit 1 and not bit 17: 0x8000 cue 0x101, page 0x8033AB - 1 (jns, else 3), 0x8033A9 = 0x32; else 0x2000 cue 0x101, page + 1 (jbe 3, else 0), 0x8033A9 = 0x31. Then one of 0x1000 (cursor - 1 unless 0; below the s16 scroll 0x8033B0 the u16 0x8033B2 = 0xF0), 0x4000 (cursor + 1 below 9; at scroll + 7 or more, 0x10), 4 (scroll 0: cursor 0; scroll below 7: cursor - scroll byte, scroll 0; else both - 7), 8 (scroll 3: cursor 9; above -4: cursor + 3 - scroll byte, scroll 3; else both + 7); cue 0x100 when the cursor byte changed. Then Msg_SystemPtr(u16 +6 of the 24-byte record 0x65C4D8 of Char_AbilityList(0x929F06, page, 1)[cursor]) to dword 0x93C2C4 + ((0x93C2A1 - 1) and 0xF) * 8, the index read before the list call; nothing more while 0x8033B2 is not 0. Input_Pressed again: cancel - page, scroll, cursor kept at 0x9045FC + 0x8033AA * 3, 0x8033A3 = 1, 0x80340C = 0, the queue entry's +1 = 1, cue 0x106, 0x904AA3 + 1; confirm - BattleAbilityMenu_CanUseSelected al non-zero: cue 0x107 only; else cue 0x103, the three kept, Char_AbilityList(0x929F06, page, 1)[cursor] to 0x939FA0's u16 +2, 0x8033A3 = 1, 0x80340C = 0, and 0x904AA3 = 3 - or for item 0x97 0x8031F3 = 2, target = 0x939EC4's +5, 0x904AA2 = 7, 0x904AA3 = 0. BattleAbilityCmd_Steps entry 1; void (void). Combat route: reached."
+note = "was BattleItem_Browse (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x4478B0
-name = "BattleItem_Choose"
+name = "BattleAbilityCmd_Choose"
 psx = 0x80094614
 psx_overlay = "BATTLE.EMI#15"
 psx_status = "hypothesis"
@@ -16984,11 +17000,12 @@ ret = "void"
 params = "void"
 impl = "src/game/battle/battle_item_cmd.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-25, 0x4478B0..0x44793F (0x90 bytes), one call: the flags byte of the 24-byte record 0x65C4D8 of Char_AbilityList(0x929F06, 0x8033AB, 1)[cursor 0x8033AC] (the cursor read after the call). 0x40: 0x904AA3 = ((flags and 0x10) or 0x40) >> 4 (4 or 5); else target (0x939FA0's +0) = 0xC0 for 0x80, 0x40 / 0x80 for 0x10 with / without 0x20 (neg; sbb; and 0xC0; add 0x80), else 0x939EC4's +5; then 0x904AA3 = 4, 0x904AA4 = 3. BattleItem_Steps entry 3; void (void). Combat route: reached."
+evidence = "disasm 2026-09-25, 0x4478B0..0x44793F (0x90 bytes), one call: the flags byte of the 24-byte record 0x65C4D8 of Char_AbilityList(0x929F06, 0x8033AB, 1)[cursor 0x8033AC] (the cursor read after the call). 0x40: 0x904AA3 = ((flags and 0x10) or 0x40) >> 4 (4 or 5); else target (0x939FA0's +0) = 0xC0 for 0x80, 0x40 / 0x80 for 0x10 with / without 0x20 (neg; sbb; and 0xC0; add 0x80), else 0x939EC4's +5; then 0x904AA3 = 4, 0x904AA4 = 3. BattleAbilityCmd_Steps entry 3; void (void). Combat route: reached."
+note = "was BattleItem_Choose (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x447940
-name = "BattleItem_TargetDispatch"
+name = "BattleAbilityCmd_TargetDispatch"
 psx = 0x8009472C
 psx_overlay = "BATTLE.EMI#15"
 psx_status = "hypothesis"
@@ -16997,11 +17014,12 @@ ret = "void"
 params = "void"
 impl = "src/game/battle/battle_item_cmd.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-25, 0x447940..0x447950 (0x11 bytes): mov eax, [0x904AA4]; and eax, 0xFF; jmp [eax*4 + 0x64E428] (BattleItem_TargetSteps). BattleItem_Steps entry 4; void (void); the index is not checked. Combat route: reached."
+evidence = "disasm 2026-09-25, 0x447940..0x447950 (0x11 bytes): mov eax, [0x904AA4]; and eax, 0xFF; jmp [eax*4 + 0x64E428] (BattleAbilityCmd_TargetSteps). BattleAbilityCmd_Steps entry 4; void (void); the index is not checked. Combat route: reached."
+note = "was BattleItem_TargetDispatch (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x447960
-name = "BattleItem_TargetBegin"
+name = "BattleAbilityCmd_TargetBegin"
 psx = 0x80094768
 psx_overlay = "BATTLE.EMI#15"
 psx_status = "hypothesis"
@@ -17010,11 +17028,12 @@ ret = "void"
 params = "void"
 impl = "src/game/battle/battle_item_cmd.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-25, 0x447960..0x4479DE (0x7F bytes), three calls: the record 0x65C4D8 + 24 * (0x939FA0's u16 +2) flags byte and 0x20: target = Battle_DefaultTarget(3), 0x904AA4 = 1; else target = 0 when Battle_ReturnTrue's al is non-zero, else Battle_DefaultTarget(0), and 0x904AA4 = 2; then the u16 0x7E01B8 = 0 and 0x904AAF = 1. The pointer is re-read after each call. BattleItem_TargetSteps entry 0; void (void). Combat route: reached."
+evidence = "disasm 2026-09-25, 0x447960..0x4479DE (0x7F bytes), three calls: the record 0x65C4D8 + 24 * (0x939FA0's u16 +2) flags byte and 0x20: target = Battle_DefaultTarget(3), 0x904AA4 = 1; else target = 0 when Battle_ReturnTrue's al is non-zero, else Battle_DefaultTarget(0), and 0x904AA4 = 2; then the u16 0x7E01B8 = 0 and 0x904AAF = 1. The pointer is re-read after each call. BattleAbilityCmd_TargetSteps entry 0; void (void). Combat route: reached."
+note = "was BattleItem_TargetBegin (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x4479E0
-name = "BattleItem_PickEnemy"
+name = "BattleAbilityCmd_PickEnemy"
 psx = 0x8009482C
 psx_overlay = "BATTLE.EMI#15"
 psx_status = "hypothesis"
@@ -17023,11 +17042,12 @@ ret = "void"
 params = "void"
 impl = "src/game/battle/battle_item_cmd.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-25, 0x4479E0..0x447B05 (0x126 bytes), ten calls: BattleTarget_PickEnemy's head (cancel 4, confirm 3, else Input_AutoRepeat(Input_Pressed and 0xF000)); then the flags of the item under the window's cursor (Char_AbilityList(0x929F06, 0x8033AB, 1)[0x8033AC], read after the input call) and 0x80 with 0x5000: Battle_DefaultTarget(0), 0x904AA4 + 1, cue 0x101, return; else its 0x2000 / 0x8000 steps among actors 3 .. 0x904AB2 + 2, term for term. BattleItem_TargetSteps entry 1; void (void). Combat route: reached."
+evidence = "disasm 2026-09-25, 0x4479E0..0x447B05 (0x126 bytes), ten calls: BattleTarget_PickEnemy's head (cancel 4, confirm 3, else Input_AutoRepeat(Input_Pressed and 0xF000)); then the flags of the item under the window's cursor (Char_AbilityList(0x929F06, 0x8033AB, 1)[0x8033AC], read after the input call) and 0x80 with 0x5000: Battle_DefaultTarget(0), 0x904AA4 + 1, cue 0x101, return; else its 0x2000 / 0x8000 steps among actors 3 .. 0x904AB2 + 2, term for term. BattleAbilityCmd_TargetSteps entry 1; void (void). Combat route: reached."
+note = "was BattleItem_PickEnemy (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x447B10
-name = "BattleItem_PickParty"
+name = "BattleAbilityCmd_PickParty"
 psx = 0x800949C4
 psx_overlay = "BATTLE.EMI#15"
 psx_status = "hypothesis"
@@ -17036,11 +17056,12 @@ ret = "void"
 params = "void"
 impl = "src/game/battle/battle_item_cmd.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-25, 0x447B10..0x447CBB (0x1AC bytes), fifteen calls: the same head and item flags; 0x80 with 0x5000: Battle_DefaultTarget(3), 0x904AA4 - 1, cue 0x101, return. 0x2000: Battle_WrapIndex(byte 0x904AB0 - 1, 0, movsx target + 1) - its al the target when Battle_ReturnTrue's al is non-zero, else through Battle_DefaultTarget - then cue 0x101; 0x8000: the same with - 1 and 0x4457F0, cue 0x101, and on the Battle_ReturnTrue path a return (the end either way). BattleItem_TargetSteps entry 2; void (void). Combat route: reached."
+evidence = "disasm 2026-09-25, 0x447B10..0x447CBB (0x1AC bytes), fifteen calls: the same head and item flags; 0x80 with 0x5000: Battle_DefaultTarget(3), 0x904AA4 - 1, cue 0x101, return. 0x2000: Battle_WrapIndex(byte 0x904AB0 - 1, 0, movsx target + 1) - its al the target when Battle_ReturnTrue's al is non-zero, else through Battle_DefaultTarget - then cue 0x101; 0x8000: the same with - 1 and 0x4457F0, cue 0x101, and on the Battle_ReturnTrue path a return (the end either way). BattleAbilityCmd_TargetSteps entry 2; void (void). Combat route: reached."
+note = "was BattleItem_PickParty (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x447CC0
-name = "BattleItem_Confirm"
+name = "BattleAbilityCmd_Confirm"
 psx = 0x80094BE4
 psx_overlay = "BATTLE.EMI#15"
 psx_status = "hypothesis"
@@ -17049,7 +17070,8 @@ ret = "void"
 params = "void"
 impl = "src/game/battle/battle_item_cmd.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-25, 0x447CC0..0x447D28 (0x69 bytes), two calls: Sound_PlayEffect(0x104); 0x904AAF = 0; 0x939FA0's +1 = 4 (the pointer read after the call); 0x939EC4's +1 = 2; 0x904AC3 + 1; byte 0x93C2C1 + ((0x93C2A1 - 1) and 0xF) * 8 = 1; ItemMenu_FreeWindows; 0x904AA2 = 0x904AA3 = 0x904AA4 = 0, 0x904AA1 = 1. BattleItem_TargetSteps entry 3 and entry 2 of 0x447D70's table 0x64E43C; void (void). Combat route: reached."
+evidence = "disasm 2026-09-25, 0x447CC0..0x447D28 (0x69 bytes), two calls: Sound_PlayEffect(0x104); 0x904AAF = 0; 0x939FA0's +1 = 4 (the pointer read after the call); 0x939EC4's +1 = 2; 0x904AC3 + 1; byte 0x93C2C1 + ((0x93C2A1 - 1) and 0xF) * 8 = 1; ItemMenu_FreeWindows; 0x904AA2 = 0x904AA3 = 0x904AA4 = 0, 0x904AA1 = 1. BattleAbilityCmd_TargetSteps entry 3 and entry 2 of 0x447D70's table 0x64E43C; void (void). Combat route: reached."
+note = "was BattleItem_Confirm (naming scan, 2026-12-30)"
 # --- Group CC of the eighth round (2026-09-25): the per-turn steps, phases 4 and 5 (src/game/battle_turn_steps.cpp, docs/battle_turn_steps.md) ---
 
 [[data]]
@@ -17152,7 +17174,7 @@ ret = "void"
 params = "void"
 impl = "src/game/battle/battle_action.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-25, 0x430510..0x430633 (0xEC bytes of code and a 14-entry jump table at 0x4305FC), cdecl. By the byte 0x904AA2 (above 13 nothing): each state increments 0x904AA2 in memory and calls the next BattleStep (Expire4000, Restore800, PartyWake40, EnemyWake40, PartyWake20, EnemyWake20, Status80, HpDrift, ApUpkeep), returning on al != 0, falling through otherwise; states 1, 8, 10, 12 (after Expire4000, Status80, HpDrift, ApUpkeep) wait for the word 0x904B82 to be 0, then clear 0x904AA8 bit 2 and step on; the other steps' next state is the next step's; state 13 zeroes 0x904AA2 and steps 0x904AA1 on. Entry 1 of BattleRoundEnd_Steps. The nine steps' callers per battle_setup.md."
+evidence = "disasm 2026-09-25, 0x430510..0x430633 (0xEC bytes of code and a 14-entry jump table at 0x4305FC), cdecl. By the byte 0x904AA2 (above 13 nothing): each state increments 0x904AA2 in memory and calls the next BattleStep (Expire4000, Restore800, PartyWake40, EnemyWake40, PartyConfusionEnd, EnemyConfusionEnd, Status80, HpDrift, ApUpkeep), returning on al != 0, falling through otherwise; states 1, 8, 10, 12 (after Expire4000, Status80, HpDrift, ApUpkeep) wait for the word 0x904B82 to be 0, then clear 0x904AA8 bit 2 and step on; the other steps' next state is the next step's; state 13 zeroes 0x904AA2 and steps 0x904AA1 on. Entry 1 of BattleRoundEnd_Steps. The nine steps' callers per battle_setup.md."
 
 [[func]]
 pc = 0x431090
@@ -17396,55 +17418,59 @@ evidence = "disasm 2026-09-25, 0x4AD2B0..0x4AD2F2 (0x43 bytes): +0xB += 1, +0xA 
 
 [[func]]
 pc = 0x4B54B0
-name = "Steal_Task"
+name = "Pilfer_Task"
 psx = 0x801EEC24
 psx_overlay = "MAGIC065.EMI#0"
 psx_status = "hypothesis"
 psx_evidence = "exe_imm.py pair 2026-10-18, magic: Magic_Rows row 70: BMAGIC/MAGIC065.EMI (docs/install-gap-pairs.md)"
 ret = "void"
 params = "void"
-impl = "src/game/magic/steal.cpp"
+impl = "src/game/magic/pilfer.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-25, 0x4B54B0..0x4B54E5 (0x36 bytes): a four-entry stack table (0x4B54F0 0x4B5770 0x4B57C0 0x4F52D0) called by +1, unchecked. Entered by 0x4378B0's jmp through 0x64C4EC (row 69 of 0x64C2BC). The steal by its start's reading (Inventory_Add of the enemy's +0xA8); the sibling's MAGIC115 is 'UtmostAttack, Steal'. Combat route."
+note = "was Steal_Task (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x4B54F0
-name = "Steal_Start"
+name = "Pilfer_Start"
 psx = 0x801EEC90
 psx_overlay = "MAGIC065.EMI#0"
 psx_status = "hypothesis"
 psx_evidence = "exe_imm.py pair 2026-10-18, tables: state 0 of 0x4B54B0's table stack (docs/install-gap-pairs.md)"
 ret = "void"
 params = "void"
-impl = "src/game/magic/steal.cpp"
+impl = "src/game/magic/pilfer.cpp"
 status = "evidence"
 evidence = "Pilfer's copy of the steal routine (MAGIC065.EMI; Steal's is 0x4F5140, docs/cheats.md); DIV-0046's roll mask via Cheats_PilferRollMask (the byte at 0x4B5691). disasm 2026-09-25, 0x4B54F0..0x4B5760 (0x271 bytes), four calls: the owner's +8/+0x34/+0x38/+0x3C, +0xB 0, +9 0x1E, +1 += 1; BattleActor_SetAnimation(0xC, 2); slot = BattleTask_Create(1, 0x45) (untested): +0x80 = Sprite_Current, rep movsd 0x20 dwords from ObjTrio + 0x14C * byte 0x904B34, +1 +2 0, +6 1, +5 0x45; +0xB += 1; the owner's +0 |= 0x40. Enemy e = 0x93B960 + 0x128 * (byte 0x904B44 - 3): d = party +0xA8 word - e +0xB8 word, m = 12..4 at 49/29/19/9/-10/-20/-30/-50 (jge chain); edi = movsx byte 0x65AC20[e +0xAA] * m; Rand & 0xFF < edi (signed): e' (0x904B44 re-read) +0xA8 word 0 gives +0xA 0x3A, else Inventory_Add(item >> 8, item, 1, 0) al: +0xA 0x38, word +0x2C = item, e'' +0xAA and +0xA8 0 - or 0x39; failed roll: 0x39, 0x3A when e' +0xAA is 0. Queue's PSX twin 801EEC90. Combat route."
+note = "was Steal_Start (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x4B5770
-name = "Steal_Wait"
+name = "Pilfer_Wait"
 psx = 0x801EF08C
 psx_overlay = "MAGIC065.EMI#0"
 psx_status = "hypothesis"
 psx_evidence = "exe_imm.py pair 2026-10-18, tables: state 1 of 0x4B54B0's table stack (docs/install-gap-pairs.md)"
 ret = "void"
 params = "void"
-impl = "src/game/magic/steal.cpp"
+impl = "src/game/magic/pilfer.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-25, 0x4B5770..0x4B57B6 (0x47 bytes), one call: nothing while +0xB is not 0; +9 == 0x1E: BattleActor_SetAnimation(4, 0), the owner's +0 &= 0xBF; +9 down, at 0 +1 += 1. Steal_Task's entry 1. Combat route."
+evidence = "disasm 2026-09-25, 0x4B5770..0x4B57B6 (0x47 bytes), one call: nothing while +0xB is not 0; +9 == 0x1E: BattleActor_SetAnimation(4, 0), the owner's +0 &= 0xBF; +9 down, at 0 +1 += 1. Pilfer_Task's entry 1. Combat route."
+note = "was Steal_Wait (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x4B57C0
-name = "Steal_Report"
+name = "Pilfer_Report"
 psx = 0x801EF134
 psx_overlay = "MAGIC065.EMI#0"
 psx_status = "hypothesis"
 psx_evidence = "exe_imm.py pair 2026-10-18, tables: state 2 of 0x4B54B0's table stack (docs/install-gap-pairs.md)"
 ret = "void"
 params = "void"
-impl = "src/game/magic/steal.cpp"
+impl = "src/game/magic/pilfer.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-25, 0x4B57C0..0x4B580B (0x4C bytes), three calls: nothing while byte 0x939F60 (the battle message window, set by 0x597D90) is set; +0xA == 0x38: 0x4B58F0(+0x2C, +0x2D) (an item name into Text_Records by index and category); BattleQueue_Push(1, 0x1E, Msg_SystemPtr(+0xA as the low word of a dword whose high word is Sprite_Current's)); +1 += 1. Steal_Task's entry 2. Combat route."
+evidence = "disasm 2026-09-25, 0x4B57C0..0x4B580B (0x4C bytes), three calls: nothing while byte 0x939F60 (the battle message window, set by 0x597D90) is set; +0xA == 0x38: 0x4B58F0(+0x2C, +0x2D) (an item name into Text_Records by index and category); BattleQueue_Push(1, 0x1E, Msg_SystemPtr(+0xA as the low word of a dword whose high word is Sprite_Current's)); +1 += 1. Pilfer_Task's entry 2. Combat route."
+note = "was Steal_Report (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x4F52D0
@@ -17457,55 +17483,59 @@ ret = "void"
 params = "void"
 impl = "src/game/magic/magic_fx_3.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-25, 0x4F52D0..0x4F52E5 (0x16 bytes): when byte 0x939F60 is 0, byte 0x904AA8 |= 4 and jmp BattleTask_FreeCurrent. Entry 3 of Steal_Task's table (.text 0x4B54DA) and entry 2 of 0x4F50B0's (.text 0x4F50D2). Combat route."
+evidence = "disasm 2026-09-25, 0x4F52D0..0x4F52E5 (0x16 bytes): when byte 0x939F60 is 0, byte 0x904AA8 |= 4 and jmp BattleTask_FreeCurrent. Entry 3 of Pilfer_Task's table (.text 0x4B54DA) and entry 2 of 0x4F50B0's (.text 0x4F50D2). Combat route."
 
 [[func]]
 pc = 0x4B5810
-name = "StealClone_Dispatch"
+name = "PilferClone_Dispatch"
 ret = "void"
 params = "void"
-impl = "src/game/magic/steal.cpp"
+impl = "src/game/magic/pilfer.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-25, 0x4B5810..0x4B5821 (0x12 bytes): jmp [0x65AC28 + 4 * byte +1] (StealClone_Types, unchecked). Entry 69 (0x45) of 0x435350's stack table (.text 0x4355F4): the task Steal_Start makes, whose +1 it clears. Combat route."
+evidence = "disasm 2026-09-25, 0x4B5810..0x4B5821 (0x12 bytes): jmp [0x65AC28 + 4 * byte +1] (PilferClone_Types, unchecked). Entry 69 (0x45) of 0x435350's stack table (.text 0x4355F4): the task Pilfer_Start makes, whose +1 it clears. Combat route."
+note = "was StealClone_Dispatch (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x4B5830
-name = "StealClone_Task"
+name = "PilferClone_Task"
 psx = 0x801EF250
 psx_overlay = "MAGIC065.EMI#0"
 psx_status = "hypothesis"
 psx_evidence = "exe_imm.py pair 2026-10-18, order-align: between 0x4B57C0 and 0x4B59A0, the one gate pass by order (docs/install-gap-pairs.md)"
 ret = "void"
 params = "void"
-impl = "src/game/magic/steal.cpp"
+impl = "src/game/magic/pilfer.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-25, 0x4B5830..0x4B5875 (0x46 bytes), one call: a four-entry stack table (0x4ED5C0 0x4B5880 0x4B58C0 0x4AEE90) called by byte +2, unchecked; then Sprite_UpdateScreen when +0 is not 0. StealClone_Types entry 0. Combat route."
+evidence = "disasm 2026-09-25, 0x4B5830..0x4B5875 (0x46 bytes), one call: a four-entry stack table (0x4ED5C0 0x4B5880 0x4B58C0 0x4AEE90) called by byte +2, unchecked; then Sprite_UpdateScreen when +0 is not 0. PilferClone_Types entry 0. Combat route."
+note = "was StealClone_Task (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x4B5880
-name = "StealClone_Run"
+name = "PilferClone_Run"
 psx = 0x801EF328
 psx_overlay = "MAGIC065.EMI#0"
 psx_status = "hypothesis"
 psx_evidence = "exe_imm.py pair 2026-10-18, order-align: between 0x4B57C0 and 0x4B59A0, the one gate pass by order (docs/install-gap-pairs.md)"
 ret = "void"
 params = "void"
-impl = "src/game/magic/steal.cpp"
+impl = "src/game/magic/pilfer.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-25, 0x4B5880..0x4B58B2 (0x33 bytes), two calls: Sprite_ScriptTickOnce (answer unused); +9 down; at 0 BattleActor_PlaySound(0, 4) and +2 += 1. StealClone_Task's entry 1. Combat route."
+evidence = "disasm 2026-09-25, 0x4B5880..0x4B58B2 (0x33 bytes), two calls: Sprite_ScriptTickOnce (answer unused); +9 down; at 0 BattleActor_PlaySound(0, 4) and +2 += 1. PilferClone_Task's entry 1. Combat route."
+note = "was StealClone_Run (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x4B58C0
-name = "StealClone_Finish"
+name = "PilferClone_Finish"
 psx = 0x801EF394
 psx_overlay = "MAGIC065.EMI#0"
 psx_status = "hypothesis"
 psx_evidence = "exe_imm.py pair 2026-10-18, tables: state 2 of 0x4B5830's table stack (docs/install-gap-pairs.md)"
 ret = "void"
 params = "void"
-impl = "src/game/magic/steal.cpp"
+impl = "src/game/magic/pilfer.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-25, 0x4B58C0..0x4B58EC (0x2D bytes), two calls: when Sprite_ScriptTickOnce answers al not 0: Battle_SetTargetFlag40(byte 0x904B44), the owner's +0xB down, +2 += 1. StealClone_Task's entry 2. Combat route."
+evidence = "disasm 2026-09-25, 0x4B58C0..0x4B58EC (0x2D bytes), two calls: when Sprite_ScriptTickOnce answers al not 0: Battle_SetTargetFlag40(byte 0x904B44), the owner's +0xB down, +2 += 1. PilferClone_Task's entry 2. Combat route."
+note = "was StealClone_Finish (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x4B8D70
@@ -17625,11 +17655,12 @@ evidence = "read 2026-09-25: the same four entries as FxRing_Phases, called by 0
 
 [[data]]
 pc = 0x65AC28
-name = "StealClone_Types"
+name = "PilferClone_Types"
 ctype = "unsigned long"
 count = 2
 status = "evidence"
-evidence = "read 2026-09-25: 0x4B5830 0x4B5B30, jumped through by StealClone_Dispatch 0x4B5810 by byte +1, unchecked; Steal_Start sets +1 to 0 and nothing steps it, so 0x4B5B30 is not reached from there."
+evidence = "read 2026-09-25: 0x4B5830 0x4B5B30, jumped through by PilferClone_Dispatch 0x4B5810 by byte +1, unchecked; Pilfer_Start sets +1 to 0 and nothing steps it, so 0x4B5B30 is not reached from there."
+note = "was StealClone_Types (naming scan, 2026-12-30)"
 
 [[data]]
 pc = 0x65C3A0
@@ -17641,11 +17672,12 @@ evidence = "read 2026-09-25: 0x4332E0 (group CE's) 0x4FB010 0x4FB050 0x4FB070, t
 
 [[data]]
 pc = 0x65AC20
-name = "Steal_RateTable"
+name = "Pilfer_RateTable"
 ctype = "signed char"
 count = 8
 status = "evidence"
-evidence = "read 2026-09-25: eight signed bytes, a rate rising with the enemy's tier, read by Steal_Start 0x4B54F0 as movsx byte [0x65AC20 + the enemy's +0xAA], the index unbounded; times the speed multiplier 4..12 against Rand & 0xFF."
+evidence = "read 2026-09-25: eight signed bytes, a rate rising with the enemy's tier, read by Pilfer_Start 0x4B54F0 as movsx byte [0x65AC20 + the enemy's +0xAA], the index unbounded; times the speed multiplier 4..12 against Rand & 0xFF."
+note = "was Steal_RateTable (naming scan, 2026-12-30)"
 
 [[data]]
 pc = 0x65AE10
@@ -20403,46 +20435,50 @@ evidence = "read 2026-09-25: Menu_DrawPlayTime's three Menu_DrawPieces lists - 0
 
 [[func]]
 pc = 0x4F50B0
-name = "SkillSteal_Task"
+name = "Steal_Task"
 psx = 0x801EEC10
 psx_overlay = "MAGIC216.EMI#0"
 psx_status = "hypothesis"
 psx_evidence = "exe_imm.py pair 2026-10-18, magic: Magic_Rows row 87: BMAGIC/MAGIC216.EMI (docs/install-gap-pairs.md)"
 ret = "void"
 params = "void"
-impl = "src/game/magic/skill_steal.cpp"
+impl = "src/game/magic/steal.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-25, 0x4F50B0..0x4F50DD (0x2E bytes), cdecl, void: a three-entry stack table (mov [esp + 0/4/8], imm32 0x4F50E0 0x4F5140 0x4F52D0) called by byte +1 of Sprite_Current, unchecked. Magic_Rows row 87 (its code pointer at .data 0x64C574), file 0x2AD = MAGIC216.EMI; the ability id 0xD8, Steal read one id down (docs/cut-content.md section 2). The first function of MAGIC216's extent 0x4F50B0..0x4F52E5 (tools/magic_rows.py). Fuzz only: no recorded route casts it."
+note = "was SkillSteal_Task (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x4F50E0
-name = "SkillSteal_Start"
+name = "Steal_Start"
 ret = "void"
 params = "void"
-impl = "src/game/magic/skill_steal.cpp"
+impl = "src/game/magic/steal.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-25, 0x4F50E0..0x4F5135 (0x56 bytes), no calls: byte +8 and dwords +0x34 / +0x38 / +0x3C of the owner (dword 0x93B940) to Sprite_Current, both pointers read again for each; +0xB 0; +1 += 1. Entry 0 of SkillSteal_Task's table. Pilfer's start (Steal_Start 0x4B54F0) does the same and more."
+evidence = "disasm 2026-09-25, 0x4F50E0..0x4F5135 (0x56 bytes), no calls: byte +8 and dwords +0x34 / +0x38 / +0x3C of the owner (dword 0x93B940) to Sprite_Current, both pointers read again for each; +0xB 0; +1 += 1. Entry 0 of Steal_Task's table. Pilfer's start (Pilfer_Start 0x4B54F0) does the same and more."
+note = "was SkillSteal_Start (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x4F5140
-name = "SkillSteal_Roll"
+name = "Steal_Roll"
 psx = 0x801EECDC
 psx_overlay = "MAGIC216.EMI#0"
 psx_status = "hypothesis"
 psx_evidence = "exe_imm.py pair 2026-10-18, tables: state 1 of 0x4F50B0's table stack (docs/install-gap-pairs.md)"
 ret = "void"
 params = "void"
-impl = "src/game/magic/skill_steal.cpp"
+impl = "src/game/magic/steal.cpp"
 status = "evidence"
-evidence = "Steal's copy of the steal routine (MAGIC216.EMI; Pilfer's is Steal_Start 0x4B54F0); DIV-0046 patches its mask at 0x4F51EF, read back by Cheats_StealRollMask. disasm 2026-09-25, 0x4F5140..0x4F52C9 (0x18A bytes), seven calls: enemy e = 0x93B960 + 0x128 * (byte 0x904B44 - 3); d = party word +0xA8 (by byte 0x904B34) - e word +0xB8; tier 12, then 11 10 9 8 7 6 5 4 below 49 29 19 9 -10 -20 -30 -50 (a jge chain); esi = movsx byte SkillSteal_RateTable[e +0xAA] * tier; Rand() and 0xFF against esi (signed jge); e2 from 0x904B44 read again. Failed: Msg_SystemPtr(0x39, or 0x3A when e2 +0xAA is 0). Else e2 word +0xA8 0: 0x3A; else Inventory_Add(item sar 8, item, 1, 0) al 0: 0x39; else 0x4B58F0(item, category), Msg_SystemPtr(0x38), BattleQueue_Push(1, 0xFF, text), e3 (0x904B44 again) +0xAA and word +0xA8 0. Every end: BattleQueue_Push(1, 0xFF, text), Sprite_Current +1 += 1. Entry 1 of SkillSteal_Task's table."
+evidence = "Steal's copy of the steal routine (MAGIC216.EMI; Pilfer's is Pilfer_Start 0x4B54F0); DIV-0046 patches its mask at 0x4F51EF, read back by Cheats_StealRollMask. disasm 2026-09-25, 0x4F5140..0x4F52C9 (0x18A bytes), seven calls: enemy e = 0x93B960 + 0x128 * (byte 0x904B44 - 3); d = party word +0xA8 (by byte 0x904B34) - e word +0xB8; tier 12, then 11 10 9 8 7 6 5 4 below 49 29 19 9 -10 -20 -30 -50 (a jge chain); esi = movsx byte Steal_RateTable[e +0xAA] * tier; Rand() and 0xFF against esi (signed jge); e2 from 0x904B44 read again. Failed: Msg_SystemPtr(0x39, or 0x3A when e2 +0xAA is 0). Else e2 word +0xA8 0: 0x3A; else Inventory_Add(item sar 8, item, 1, 0) al 0: 0x39; else 0x4B58F0(item, category), Msg_SystemPtr(0x38), BattleQueue_Push(1, 0xFF, text), e3 (0x904B44 again) +0xAA and word +0xA8 0. Every end: BattleQueue_Push(1, 0xFF, text), Sprite_Current +1 += 1. Entry 1 of Steal_Task's table."
+note = "was SkillSteal_Roll (naming scan, 2026-12-30)"
 
 [[data]]
 pc = 0x65C204
-name = "SkillSteal_RateTable"
+name = "Steal_RateTable"
 ctype = "signed char"
 count = 8
 status = "evidence"
-evidence = "read 2026-09-25: SkillSteal_Roll's movsx byte [0x65C204 + the enemy's +0xAA], the index unbounded; the same eight values as Steal_RateTable 0x65AC20 (docs/cheats.md: the PSX's byte for byte)."
+evidence = "read 2026-09-25: Steal_Roll's movsx byte [0x65C204 + the enemy's +0xAA], the index unbounded; the same eight values as Pilfer_RateTable 0x65AC20 (docs/cheats.md: the PSX's byte for byte)."
+note = "was SkillSteal_RateTable (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x4FB0A0
@@ -20706,12 +20742,13 @@ evidence = "disasm 2026-09-25, 0x4FC260..0x4FC2CA (0x6B bytes), no calls: Battle
 
 [[func]]
 pc = 0x4FC2D0
-name = "MagicFx_FormationOffset"
+name = "MagicFx_DragonFormOffset"
 ret = "void"
 params = "void"
 impl = "src/game/magic/magic_fx_4.cpp"
 status = "hypothesis"
-evidence = "disasm 2026-09-25, 0x4FC2D0..0x4FC321 (0x52 bytes), no calls: r = MagicFx_FormationRows[byte 0x904B89]; Sprite_Current dword +0xC = s16 MagicFx_FormationOffsets[(r * 4 + (+8 & 3)) * 2], +0x10 = the next short; both indices unchecked. 5 call sites (MAGIC120..124). 0x904B89 is the byte FxSize's second table is indexed by; 'formation' is a guess."
+evidence = "disasm 2026-09-25, 0x4FC2D0..0x4FC321 (0x52 bytes), no calls: r = MagicFx_DragonFormRows[byte 0x904B89]; Sprite_Current dword +0xC = s16 MagicFx_DragonFormOffsets[(r * 4 + (+8 & 3)) * 2], +0x10 = the next short; both indices unchecked. 5 call sites (MAGIC120..124). 0x904B89 is the byte FxSize's second table is indexed by; 'formation' is a guess."
+note = "was MagicFx_FormationOffset (naming scan, 2026-12-30)"
 
 [[data]]
 pc = 0x65C39C
@@ -20767,23 +20804,25 @@ name = "FxSizeB_AltTable"
 ctype = "unsigned char"
 count = 28
 status = "evidence"
-evidence = "read 2026-09-25: BattleActor_FxSizeB by byte 0x904B89 when the member's +0x134 has bit 1 (FxSize's is 0x65C3F8); length to MagicFx_FormationOffsets; unchecked."
+evidence = "read 2026-09-25: BattleActor_FxSizeB by byte 0x904B89 when the member's +0x134 has bit 1 (FxSize's is 0x65C3F8); length to MagicFx_DragonFormOffsets; unchecked."
 
 [[data]]
 pc = 0x65C43C
-name = "MagicFx_FormationOffsets"
+name = "MagicFx_DragonFormOffsets"
 ctype = "short"
 count = 56
 status = "evidence"
-evidence = "read 2026-09-25: MagicFx_FormationOffset's pairs of shorts, four per row (by an actor's +8 & 3), seven rows to MagicFx_FormationRows."
+evidence = "read 2026-09-25: MagicFx_DragonFormOffset's pairs of shorts, four per row (by an actor's +8 & 3), seven rows to MagicFx_DragonFormRows."
+note = "was MagicFx_FormationOffsets (naming scan, 2026-12-30)"
 
 [[data]]
 pc = 0x65C4AC
-name = "MagicFx_FormationRows"
+name = "MagicFx_DragonFormRows"
 ctype = "unsigned char"
 count = 28
 status = "evidence"
-evidence = "read 2026-09-25: MagicFx_FormationOffset's row by byte 0x904B89 (values 0..6 in the first 28 bytes); the length is FxSizeB_AltTable's, which the same byte indexes - a guess, the index is unchecked."
+evidence = "read 2026-09-25: MagicFx_DragonFormOffset's row by byte 0x904B89 (values 0..6 in the first 28 bytes); the length is FxSizeB_AltTable's, which the same byte indexes - a guess, the index is unchecked."
+note = "was MagicFx_FormationRows (naming scan, 2026-12-30)"
 
 # --- Round nine, group S16: MAGIC071..074, rows 45, 113, 47, 114 (docs/magic_s16.md) ---
 
@@ -29267,7 +29306,7 @@ evidence = "read 2026-09-26, group S31: ThunderClapBolt_Run's call [0x65BDB4 + 4
 
 [[func]]
 pc = 0x4DD8B0
-name = "Firebreath_Task"
+name = "FlameBreath_Task"
 psx = 0x801EEC04
 psx_overlay = "MAGIC122.EMI#3"
 psx_status = "hypothesis"
@@ -29276,11 +29315,12 @@ ret = "void"
 params = "void"
 impl = "src/game/magic/breath_beam.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-26, 0x4DD8B0..0x4DD8D5 (0x26 bytes), group S28: kind-2 task of Magic_Rows row 74 (MAGIC122; Firebreath read one id down): a two-entry stack table by +1, Firebreath_Start and Leech_WaitOrbs. Fuzz only: no recorded route casts it (docs/magic_s28.md)."
+evidence = "disasm 2026-09-26, 0x4DD8B0..0x4DD8D5 (0x26 bytes), group S28: kind-2 task of Magic_Rows row 74 (MAGIC122; Firebreath read one id down): a two-entry stack table by +1, FlameBreath_Start and Leech_WaitOrbs. Fuzz only: no recorded route casts it (docs/magic_s28.md)."
+note = "was Firebreath_Task (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x4DD8E0
-name = "Firebreath_Start"
+name = "FlameBreath_Start"
 psx = 0x801EEC5C
 psx_overlay = "MAGIC122.EMI#3"
 psx_status = "hypothesis"
@@ -29289,7 +29329,8 @@ ret = "void"
 params = "void"
 impl = "src/game/magic/breath_beam.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-26, 0x4DD8E0..0x4DD9E2 (0x103 bytes), group S28: +8 and +0x34/+0x38/+0x3C from the owner; BattleTask_Create(1, 0x38) (answer unchecked): +0x80 the task, +1 0, +9 4; CLUT row 26 (0x812980) from its buffer 0x4000 below, words 1..0xF and 0x21..0x2F with bit 15, 0x11..0x1F as they are, words 0, 0x10, 0x20 zero; Gfx_ClutStripDirty 1; +0xB 0, +9 0, +1 += 1. Entry 0 of Firebreath_Task. Fuzz only: no recorded route casts it (docs/magic_s28.md)."
+evidence = "disasm 2026-09-26, 0x4DD8E0..0x4DD9E2 (0x103 bytes), group S28: +8 and +0x34/+0x38/+0x3C from the owner; BattleTask_Create(1, 0x38) (answer unchecked): +0x80 the task, +1 0, +9 4; CLUT row 26 (0x812980) from its buffer 0x4000 below, words 1..0xF and 0x21..0x2F with bit 15, 0x11..0x1F as they are, words 0, 0x10, 0x20 zero; Gfx_ClutStripDirty 1; +0xB 0, +9 0, +1 += 1. Entry 0 of FlameBreath_Task. Fuzz only: no recorded route casts it (docs/magic_s28.md)."
+note = "was Firebreath_Start (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x4DD9F0
@@ -29324,7 +29365,7 @@ ret = "void"
 params = "void"
 impl = "src/game/magic/breath_beam.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-26, 0x4DDA50..0x4DDBF7 (0x1A8 bytes), group S28: +9 -= 1; at 0: +8 from the owner; MagicFx_CenterOnSide, BattleActor_UpdateScreenXY, the centre screen point into SharedScratch +0xC/+0xE; the owner position, UpdateScreenXY again; a party actor (byte 0x904B34 < 3) MagicFx_FormationOffset, else +0xC/+0x10 by +8 (0: 0x29,-13; 1: -41,-13; 2: -38,-38; else 0x26,-38); +0x2E/+0x30 += them, into scratch +8/+0xA; +0x14 = Math_Ratan2(float(cx - x), float(cy - y)); +4 0x10, +0xB 0x11, +9 0, +0xA 1, +2 += 1; Sound_PlayById(0x100). Fuzz only: no recorded route casts it (docs/magic_s28.md)."
+evidence = "disasm 2026-09-26, 0x4DDA50..0x4DDBF7 (0x1A8 bytes), group S28: +9 -= 1; at 0: +8 from the owner; MagicFx_CenterOnSide, BattleActor_UpdateScreenXY, the centre screen point into SharedScratch +0xC/+0xE; the owner position, UpdateScreenXY again; a party actor (byte 0x904B34 < 3) MagicFx_DragonFormOffset, else +0xC/+0x10 by +8 (0: 0x29,-13; 1: -41,-13; 2: -38,-38; else 0x26,-38); +0x2E/+0x30 += them, into scratch +8/+0xA; +0x14 = Math_Ratan2(float(cx - x), float(cy - y)); +4 0x10, +0xB 0x11, +9 0, +0xA 1, +2 += 1; Sound_PlayById(0x100). Fuzz only: no recorded route casts it (docs/magic_s28.md)."
 
 [[func]]
 pc = 0x4DDC00
@@ -29402,7 +29443,7 @@ evidence = "disasm 2026-09-26, 0x4DE370..0x4DE8BD (0x54E bytes), group S28: as B
 
 [[func]]
 pc = 0x4DE8C0
-name = "Icebreath_Task"
+name = "FrostBreath_Task"
 psx = 0x801EEC04
 psx_overlay = "MAGIC123.EMI#3"
 psx_status = "hypothesis"
@@ -29411,11 +29452,12 @@ ret = "void"
 params = "void"
 impl = "src/game/magic/breath_mote.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-26, 0x4DE8C0..0x4DE973 (0xB4 bytes), group S28: kind-2 task of Magic_Rows row 76 (MAGIC123; Icebreath read one id down): a two-entry stack table by +1 (Icebreath_Start, BattleFx_Finish); draw mode 0x35; each of the 90 BreathMote_Pool records with bit 0 run through IcePool_Dispatch as Sprite_Current with its +0x80 as 0x93B940, both restored; draw mode 0x15. Fuzz only: no recorded route casts it (docs/magic_s28.md)."
+evidence = "disasm 2026-09-26, 0x4DE8C0..0x4DE973 (0xB4 bytes), group S28: kind-2 task of Magic_Rows row 76 (MAGIC123; Icebreath read one id down): a two-entry stack table by +1 (FrostBreath_Start, BattleFx_Finish); draw mode 0x35; each of the 90 BreathMote_Pool records with bit 0 run through IcePool_Dispatch as Sprite_Current with its +0x80 as 0x93B940, both restored; draw mode 0x15. Fuzz only: no recorded route casts it (docs/magic_s28.md)."
+note = "was Icebreath_Task (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x4DE980
-name = "Icebreath_Start"
+name = "FrostBreath_Start"
 psx = 0x801EEDAC
 psx_overlay = "MAGIC123.EMI#3"
 psx_status = "hypothesis"
@@ -29425,6 +29467,7 @@ params = "void"
 impl = "src/game/magic/breath_mote.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-26, 0x4DE980..0x4DEB78 (0x1F9 bytes), group S28: bytes +0..+2 of the 90 pool records cleared; +8 from the owner; CenterOnSide, UpdateScreenXY, the centre into scratch +0xA/+0xC; the owner position, UpdateScreenXY; the offset as BreathBeam_Aim; +0x2E/+0x30 into scratch +6/+8; +0x14 Math_Ratan2; +0xB 0; 90 x IcePool_Alloc (answer unchecked): +0x80 the task, +1 i and 1, +9 (i shr 2) x 3 + 1, +0xB += 1; Sound_PlayById(0x102); Battle_SetTargetFlags(target, 0x10); +9 0, +1 += 1. Fuzz only: no recorded route casts it (docs/magic_s28.md)."
+note = "was Icebreath_Start (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x4DEB80
@@ -29564,7 +29607,7 @@ ret = "void"
 params = "void"
 impl = "src/game/magic/breath_mote.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-26, 0x4DF580..0x4DF690 (0x111 bytes), group S28: bytes +0..+2 of the 64 records cleared; +8 and the position from the owner; UpdateScreenXY, MagicFx_FormationOffset (no actor test); +0x2E/+0x30 += +0xC/+0x10; +0xB 0, +9 8, +0xA 0x10, +1 += 1; 32 x ThunderPool_Alloc (answer unchecked): +0x80 the task, +1 0, +4 i, +0xB 0, +9 (i shl 2) + 1, +0xB += 1; Sound_PlayById(0x100). Fuzz only: no recorded route casts it (docs/magic_s28.md)."
+evidence = "disasm 2026-09-26, 0x4DF580..0x4DF690 (0x111 bytes), group S28: bytes +0..+2 of the 64 records cleared; +8 and the position from the owner; UpdateScreenXY, MagicFx_DragonFormOffset (no actor test); +0x2E/+0x30 += +0xC/+0x10; +0xB 0, +9 8, +0xA 0x10, +1 += 1; 32 x ThunderPool_Alloc (answer unchecked): +0x80 the task, +1 0, +4 i, +0xB 0, +9 (i shl 2) + 1, +0xB += 1; Sound_PlayById(0x100). Fuzz only: no recorded route casts it (docs/magic_s28.md)."
 
 [[func]]
 pc = 0x4DF6A0
@@ -29820,7 +29863,7 @@ name = "BreathMote_Pool"
 ctype = "unsigned char"
 count = 11880
 status = "evidence"
-evidence = "disasm 2026-09-26: 90 records of 0x84 (0x69ACC8..0x69DB2F) Icebreath_Task runs itself: +0 bit 0 in use, +1 the kind, +0x80 the owner; IcePool_Alloc hands them out."
+evidence = "disasm 2026-09-26: 90 records of 0x84 (0x69ACC8..0x69DB2F) FrostBreath_Task runs itself: +0 bit 0 in use, +1 the kind, +0x80 the owner; IcePool_Alloc hands them out."
 
 [[data]]
 pc = 0x69DB30
@@ -30029,7 +30072,7 @@ ret = "void"
 params = "void"
 impl = "src/game/magic/whelp_breath_flames.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-26, 0x4DAF50..0x4DB08A (0x13B bytes), group S27, cdecl: +9 down; at 0: +8 from the owner; MagicFx_CenterOnSide, BattleActor_UpdateScreenXY, words +0x2E / +0x30 kept in SharedScratch +0xC / +0xE; MagicFx_FormationOffset; the position from the owner; BattleActor_UpdateScreenXY; +0x2E += word +0xC, +0x30 += word +0x10, copied to SharedScratch +8 / +0xA; dword +0x14 = Math_Ratan2((float)(kept x - x), (float)(kept y - y)); +0xB 0x11, +9 0, +0xA 1, +4 0x10, +2 on; Sound_PlayById(0x100). MAGIC120 (row 16, file 0x288, ability id 0x78; Whelp Breath read one id down, a hypothesis), extent 0x4DACD0..0x4DC109. Fuzz only: no recorded route casts it (docs/magic_s27.md)."
+evidence = "disasm 2026-09-26, 0x4DAF50..0x4DB08A (0x13B bytes), group S27, cdecl: +9 down; at 0: +8 from the owner; MagicFx_CenterOnSide, BattleActor_UpdateScreenXY, words +0x2E / +0x30 kept in SharedScratch +0xC / +0xE; MagicFx_DragonFormOffset; the position from the owner; BattleActor_UpdateScreenXY; +0x2E += word +0xC, +0x30 += word +0x10, copied to SharedScratch +8 / +0xA; dword +0x14 = Math_Ratan2((float)(kept x - x), (float)(kept y - y)); +0xB 0x11, +9 0, +0xA 1, +4 0x10, +2 on; Sound_PlayById(0x100). MAGIC120 (row 16, file 0x288, ability id 0x78; Whelp Breath read one id down, a hypothesis), extent 0x4DACD0..0x4DC109. Fuzz only: no recorded route casts it (docs/magic_s27.md)."
 
 [[func]]
 pc = 0x4DB090
@@ -41625,7 +41668,7 @@ pc = 0x4B58F0
 name = "Item_CopyName"
 ret = "char *"
 params = "unsigned index, unsigned category"
-impl = "src/game/magic/steal.cpp"
+impl = "src/game/magic/pilfer.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-26, 0x4B58F0..0x4B5997 (0xA8 bytes), group S14: cdecl, both args read as bytes: Str_CopyN(Text_Records, name, 0x10) with name NameTable_Weapons + 0x1C i for category 1, NameTable_Armour + 0x1A i for 2, NameTable_Accessories + 0x18 i for 3, NameTable_Consumables + 0x16 i for any other; eax is Str_CopyN answer. The last function of MAGIC065 (Pilfer read one id down) not ours before; called by Pilfer (0x4B57C0) and Steal (0x4F5140) on a theft. Magic_Rows row 70. Fuzz only: no recorded route casts it (docs/magic_s14.md)."
 
@@ -41884,7 +41927,7 @@ name = "WeretigerImage_UV"
 ctype = "unsigned char"
 count = 0x10
 status = "evidence"
-evidence = "read 2026-09-26, group S14: four 4-byte entries by image: u at +0, v at +2, read by Weretiger_DrawSprite; Steal_RateTable follows at 0x65AC20."
+evidence = "read 2026-09-26, group S14: four 4-byte entries by image: u at +0, v at +2, read by Weretiger_DrawSprite; Pilfer_RateTable follows at 0x65AC20."
 
 [[data]]
 pc = 0x65AC2C
@@ -86377,7 +86420,7 @@ evidence = "disasm 2026-09-29 (round twelve group BE5), 0x44C5C0..0x44C7B7 (0x1F
 
 [[func]]
 pc = 0x44CCA0
-name = "Effect_QuarterAttack"
+name = "Effect_CriticalQuarterChance"
 psx = 0x8009BEE0
 psx_overlay = "BATTLE.EMI#15"
 psx_status = "hypothesis"
@@ -86387,6 +86430,7 @@ params = "void"
 impl = "src/game/effect/effect.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-29 (round twelve group BE5), 0x44CCA0..0x44CCF6 (0x57 bytes): Effect_Handlers slot 38: (Rand & 0x7F) < 0x20: 0x904AA8 |= 0x80, result +4 = Battle_CalcDamage(actor, target, 0xFFFF); else result +8 = 1, Battle_SetDamagePopup(0, target), jmp 0x44FB30. PSX twin 0x8009BEE0 (pairs_propagated.json, a hypothesis; the sibling names nothing there), not read. docs/battle_e5.md."
+note = "was Effect_QuarterAttack (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x44FDE0
@@ -87653,13 +87697,14 @@ evidence = "disasm 2026-09-29 (round twelve group BE4), 0x446E20..0x446E35 (0x16
 
 [[func]]
 pc = 0x447F40
-name = "ItemMenu_SetupForMember"
+name = "BattleAbilityMenu_SetupForMember"
 psx = 0x80094FB0
 ret = "void"
 params = "void"
 impl = "src/game/battle/battle_item_cmd.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-29 (round twelve group BE4), 0x447F40..0x447FCB (0x8C bytes): window record 16 (0x8033A0) as a list for the menu actor: +0..+3 1, 8, 2, 2; +0xA the actor's +5, +0xB 2, +0xD 0xFF, +8 2, +9 0, words +4 0x140, +6 0x3F, +0x14 the command record's +0x10 & 2; 0x929F06 the actor's +5; the hand record 19 +0 0, +1 8, +2 0. BE5's four Dragon-run steps call it (0x450200, 0x450680, 0x450A70, 0x450EF0). PSX 0x80094FB0 (call-anchored). docs/battle_e4.md."
+note = "was ItemMenu_SetupForMember (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x448BA0
@@ -126697,7 +126742,7 @@ ret = "void"
 params = "void"
 impl = "src/game/effect/effect.cpp"
 status = "evidence"
-evidence = "disasm 2026-10-04 (round fourteen group R3D, capstone to the last instruction), 0x44E5D0..0x44E634 (0x64 bytes): Effect_Handlers slot 115: Battle_StatusResisted20(actor, target) answering 0: result +4 = the target's whole HP. No PSX twin paired. docs/rest_3d.md."
+evidence = "disasm 2026-10-04 (round fourteen group R3D, capstone to the last instruction), 0x44E5D0..0x44E634 (0x64 bytes): Effect_Handlers slot 115: Battle_HolyResisted(actor, target) answering 0: result +4 = the target's whole HP. No PSX twin paired. docs/rest_3d.md."
 
 [[func]]
 pc = 0x44E640
@@ -126820,12 +126865,13 @@ evidence = "disasm 2026-10-04 (round fourteen group R3D, capstone to the last in
 
 [[func]]
 pc = 0x44EB70
-name = "Effect127_AttackDoubledKind4"
+name = "Effect127_AttackDoubledFamily4"
 ret = "void"
 params = "void"
 impl = "src/game/effect/effect.cpp"
 status = "evidence"
 evidence = "disasm 2026-10-04 (round fourteen group R3D, capstone to the last instruction), 0x44EB70..0x44EBDF (0x6F bytes): Effect_Handlers slot 127: result +4 = Battle_CalcDamage(actor, target, 0xFFFF) (the target read before the call); for an enemy target, its object's (the target read again) +0x8D equal to 4 doubles the word (shl). No PSX twin paired. docs/rest_3d.md."
+note = "was Effect127_AttackDoubledKind4 (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x44EBE0
@@ -126928,21 +126974,23 @@ evidence = "disasm 2026-10-04 (round fourteen group R3D, capstone to the last in
 
 [[func]]
 pc = 0x44F940
-name = "Battle_StatusResisted20"
+name = "Battle_HolyResisted"
 ret = "unsigned char"
 params = "unsigned actor, unsigned target"
 impl = "src/game/battle/dragon_cmd.cpp"
 status = "evidence"
-evidence = "disasm 2026-10-04 (round fourteen group R3D, capstone to the last instruction), 0x44F940..0x44FA09 (0xC9 bytes): cdecl, al: Battle_StatusResisted's roll on Battle_StatusResistRate20 (the ability's mask). Slot 115's. docs/rest_3d.md."
+evidence = "disasm 2026-10-04 (round fourteen group R3D, capstone to the last instruction), 0x44F940..0x44FA09 (0xC9 bytes): cdecl, al: Battle_StatusResisted's roll on Battle_HolyResistRate (the ability's mask). Slot 115's. docs/rest_3d.md."
+note = "was Battle_StatusResisted20 (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x44FA10
-name = "Battle_StatusResistRate20"
+name = "Battle_HolyResistRate"
 ret = "int"
 params = "unsigned actor, unsigned mask"
 impl = "src/game/battle/dragon_cmd.cpp"
 status = "evidence"
-evidence = "disasm 2026-10-04 (round fourteen group R3D, capstone to the last instruction), 0x44FA10..0x44FA6B (0x5B bytes): cdecl, eax: with the mask's byte & 0x20, the s16 of Battle_StatusResistRates20 0x64E98C by the class byte +0xB4 (enemy +0xC4; unbounded); else 0 (so its roll never answers 'cannot resist'). The sibling's BATTLE_RAM.md has the PSX record's +0x34 class indexed under mask bit 0x20. docs/rest_3d.md."
+evidence = "disasm 2026-10-04 (round fourteen group R3D, capstone to the last instruction), 0x44FA10..0x44FA6B (0x5B bytes): cdecl, eax: with the mask's byte & 0x20, the s16 of Battle_HolyResistRates 0x64E98C by the class byte +0xB4 (enemy +0xC4; unbounded); else 0 (so its roll never answers 'cannot resist'). The sibling's BATTLE_RAM.md has the PSX record's +0x34 class indexed under mask bit 0x20. docs/rest_3d.md."
+note = "was Battle_StatusResistRate20 (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x44FA70
@@ -126964,7 +127012,7 @@ ret = "void"
 params = "void"
 impl = "src/game/battle/dragon_cmd.cpp"
 status = "evidence"
-evidence = "disasm 2026-10-04 (round fourteen group R3D, capstone to the last instruction), 0x44FB30..0x44FBA5 (0x75 bytes): cdecl: 0x904AA9 |= 0x20 (the round flags' 0x2000: no hit sound or pop-up, EnemyOp_ReceiveAction's test); the target's (0x904B54) +0x130 |= 0x200 (no hit pose) and +0x12C &= ~1 (enemy +0x110, +0x10C; bit 0 the damage pop-up's flag the receivers test). 23 call or tail-jump sites in R3B and R3C (nine by jmp), ten in this group, Effect_QuarterAttack's tail. docs/rest_3d.md."
+evidence = "disasm 2026-10-04 (round fourteen group R3D, capstone to the last instruction), 0x44FB30..0x44FBA5 (0x75 bytes): cdecl: 0x904AA9 |= 0x20 (the round flags' 0x2000: no hit sound or pop-up, EnemyOp_ReceiveAction's test); the target's (0x904B54) +0x130 |= 0x200 (no hit pose) and +0x12C &= ~1 (enemy +0x110, +0x10C; bit 0 the damage pop-up's flag the receivers test). 23 call or tail-jump sites in R3B and R3C (nine by jmp), ten in this group, Effect_CriticalQuarterChance's tail. docs/rest_3d.md."
 
 [[func]]
 pc = 0x44FBB0
@@ -127039,15 +127087,16 @@ name = "Battle_PsiAffinityRates"
 ctype = "short"
 count = 8
 status = "evidence"
-evidence = "read 2026-10-04 (round fourteen group R3D): s16 by a class byte (unbounded): Battle_PsiStatusDeathAffinity 0x44F030 under mask bits 0x40 / 0x80 / 0x100, Effect_SkillDamage's psi branch. Eight by the spacing to Battle_StatusResistRates20; the PSX's 0x800B189C (BATTLE_RAM.md, the table 0x8009FE88 reads). docs/rest_3d.md."
+evidence = "read 2026-10-04 (round fourteen group R3D): s16 by a class byte (unbounded): Battle_PsiStatusDeathAffinity 0x44F030 under mask bits 0x40 / 0x80 / 0x100, Effect_SkillDamage's psi branch. Eight by the spacing to Battle_HolyResistRates; the PSX's 0x800B189C (BATTLE_RAM.md, the table 0x8009FE88 reads). docs/rest_3d.md."
 
 [[data]]
 pc = 0x64E98C
-name = "Battle_StatusResistRates20"
+name = "Battle_HolyResistRates"
 ctype = "short"
 count = 8
 status = "evidence"
-evidence = "read 2026-10-04 (round fourteen group R3D): s16 by the class byte +0xB4 / +0xC4 (unbounded): Battle_StatusResistRate20 0x44FA10 under mask bit 0x20. Eight by the spacing to Skill_HealByHoly 0x64E99C. docs/rest_3d.md."
+evidence = "read 2026-10-04 (round fourteen group R3D): s16 by the class byte +0xB4 / +0xC4 (unbounded): Battle_HolyResistRate 0x44FA10 under mask bit 0x20. Eight by the spacing to Skill_HealByHoly 0x64E99C. docs/rest_3d.md."
+note = "was Battle_StatusResistRates20 (naming scan, 2026-12-30)"
 
 [[data]]
 pc = 0x64E9AC
@@ -127749,16 +127798,17 @@ evidence = "disasm 2026-10-04 (round fourteen group R3B, capstone to the last in
 
 [[func]]
 pc = 0x447880
-name = "BattleItem_CloseWait"
+name = "BattleAbilityCmd_CloseWait"
 ret = "void"
 params = "void"
 impl = "src/game/battle/battle_item_cmd.cpp"
 status = "evidence"
-evidence = "disasm 2026-10-04 (round fourteen group R3B, capstone to the last instruction), 0x447880..0x4478A2 (0x23 bytes): once window record 16's +3 (0x8033A3) is 0: 0x904AA1 = 1, 0x904AA2 = 0x904AA3 = 0, tail jmp ItemMenu_FreeWindows. BattleItem_Steps[2] (0x64E410). docs/rest_3b.md."
+evidence = "disasm 2026-10-04 (round fourteen group R3B, capstone to the last instruction), 0x447880..0x4478A2 (0x23 bytes): once window record 16's +3 (0x8033A3) is 0: 0x904AA1 = 1, 0x904AA2 = 0x904AA3 = 0, tail jmp ItemMenu_FreeWindows. BattleAbilityCmd_Steps[2] (0x64E410). docs/rest_3b.md."
+note = "was BattleItem_CloseWait (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x447D30
-name = "BattleItem_TargetCancel"
+name = "BattleAbilityCmd_TargetCancel"
 psx = 0x80094C94
 psx_overlay = "BATTLE.EMI#15"
 psx_status = "hypothesis"
@@ -127767,11 +127817,12 @@ ret = "void"
 params = "void"
 impl = "src/game/battle/battle_item_cmd.cpp"
 status = "evidence"
-evidence = "disasm 2026-10-04 (round fourteen group R3B, capstone to the last instruction), 0x447D30..0x447D69 (0x3A bytes): cue 0x106, BattleBanner_ShowName(the menu actor), 0x904AAF = 0, 0x904AA1 = 4, AA2 = 1, AA3 = 0, AA4 = 1. BattleItem_TargetSteps[4] (0x64E438) and BattleItem_SideSteps[3] (0x64E448). docs/rest_3b.md."
+evidence = "disasm 2026-10-04 (round fourteen group R3B, capstone to the last instruction), 0x447D30..0x447D69 (0x3A bytes): cue 0x106, BattleBanner_ShowName(the menu actor), 0x904AAF = 0, 0x904AA1 = 4, AA2 = 1, AA3 = 0, AA4 = 1. BattleAbilityCmd_TargetSteps[4] (0x64E438) and BattleAbilityCmd_SideSteps[3] (0x64E448). docs/rest_3b.md."
+note = "was BattleItem_TargetCancel (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x447D70
-name = "BattleItem_SideDispatch"
+name = "BattleAbilityCmd_SideDispatch"
 psx = 0x80094CF4
 psx_overlay = "BATTLE.EMI#15"
 psx_status = "hypothesis"
@@ -127780,11 +127831,12 @@ ret = "void"
 params = "void"
 impl = "src/game/battle/battle_item_cmd.cpp"
 status = "evidence"
-evidence = "disasm 2026-10-04 (round fourteen group R3B, capstone to the last instruction), 0x447D70..0x447D80 (0x11 bytes): jmp [0x64E43C + 4 * (dword 0x904AA4 & 0xFF)] - BattleItem_SideSteps, unchecked (ours aborts past its 4). BattleItem_Steps[5] (0x64E41C). docs/rest_3b.md."
+evidence = "disasm 2026-10-04 (round fourteen group R3B, capstone to the last instruction), 0x447D70..0x447D80 (0x11 bytes): jmp [0x64E43C + 4 * (dword 0x904AA4 & 0xFF)] - BattleAbilityCmd_SideSteps, unchecked (ours aborts past its 4). BattleAbilityCmd_Steps[5] (0x64E41C). docs/rest_3b.md."
+note = "was BattleItem_SideDispatch (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x447D90
-name = "BattleItem_SideBegin"
+name = "BattleAbilityCmd_SideBegin"
 psx = 0x80094D30
 psx_overlay = "BATTLE.EMI#15"
 psx_status = "hypothesis"
@@ -127793,11 +127845,12 @@ ret = "void"
 params = "void"
 impl = "src/game/battle/battle_item_cmd.cpp"
 status = "evidence"
-evidence = "disasm 2026-10-04 (round fourteen group R3B, capstone to the last instruction), 0x447D90..0x447DCA (0x3B bytes): the command's +0 = 0x40 when byte +0 of the command word +2's NameTable_Abilities row has 0x20, else 0x80; 0x904AA4 = 1, the u16 0x7E01B8 = 0, 0x904AAF = 1 (BattleItemCmd_SideBegin's twin). BattleItem_SideSteps[0] (0x64E43C). docs/rest_3b.md."
+evidence = "disasm 2026-10-04 (round fourteen group R3B, capstone to the last instruction), 0x447D90..0x447DCA (0x3B bytes): the command's +0 = 0x40 when byte +0 of the command word +2's NameTable_Abilities row has 0x20, else 0x80; 0x904AA4 = 1, the u16 0x7E01B8 = 0, 0x904AAF = 1 (BattleItemCmd_SideBegin's twin). BattleAbilityCmd_SideSteps[0] (0x64E43C). docs/rest_3b.md."
+note = "was BattleItem_SideBegin (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x447DD0
-name = "BattleItem_SidePick"
+name = "BattleAbilityCmd_SidePick"
 psx = 0x80094D90
 psx_overlay = "BATTLE.EMI#15"
 psx_status = "hypothesis"
@@ -127806,11 +127859,12 @@ ret = "void"
 params = "void"
 impl = "src/game/battle/battle_item_cmd.cpp"
 status = "evidence"
-evidence = "disasm 2026-10-04 (round fourteen group R3B, capstone to the last instruction), 0x447DD0..0x447E55 (0x86 bytes): cancel sub-state 3, confirm 2; else a direction Input_AutoRepeat lets through (0xF000) with bit 0x80 of byte +0 of the NameTable_Abilities row of Char_AbilityList(byte 0x929F06, byte 0x8033AB, 1)[dword 0x8033AC & 0xFF]: the command's +0 ^= 0xC0, cue 0x101 (BattleItemCmd_SidePick's twin). BattleItem_SideSteps[1] (0x64E440). docs/rest_3b.md."
+evidence = "disasm 2026-10-04 (round fourteen group R3B, capstone to the last instruction), 0x447DD0..0x447E55 (0x86 bytes): cancel sub-state 3, confirm 2; else a direction Input_AutoRepeat lets through (0xF000) with bit 0x80 of byte +0 of the NameTable_Abilities row of Char_AbilityList(byte 0x929F06, byte 0x8033AB, 1)[dword 0x8033AC & 0xFF]: the command's +0 ^= 0xC0, cue 0x101 (BattleItemCmd_SidePick's twin). BattleAbilityCmd_SideSteps[1] (0x64E440). docs/rest_3b.md."
+note = "was BattleItem_SidePick (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x448140
-name = "BattleAttackCmd_Cancel"
+name = "BattleExamineCmd_Cancel"
 psx = 0x800952AC
 psx_overlay = "BATTLE.EMI#15"
 psx_status = "hypothesis"
@@ -127819,7 +127873,8 @@ ret = "void"
 params = "void"
 impl = "src/game/battle/battle_item_cmd.cpp"
 status = "evidence"
-evidence = "disasm 2026-10-04 (round fourteen group R3B, capstone to the last instruction), 0x448140..0x44817C (0x3D bytes): cue 0x106, window records 3's and 2's +3 = 1, BattleBanner_ShowName(the menu actor), 0x904AAF = 0, 0x904AA1 = 2, AA2 = AA3 = 0 (0x904AA4 left). BattleAttackCmd_States[3] (0x64E458). docs/rest_3b.md."
+evidence = "disasm 2026-10-04 (round fourteen group R3B, capstone to the last instruction), 0x448140..0x44817C (0x3D bytes): cue 0x106, window records 3's and 2's +3 = 1, BattleBanner_ShowName(the menu actor), 0x904AAF = 0, 0x904AA1 = 2, AA2 = AA3 = 0 (0x904AA4 left). BattleExamineCmd_States[3] (0x64E458). docs/rest_3b.md."
+note = "was BattleAttackCmd_Cancel (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x448600
@@ -127828,7 +127883,7 @@ ret = "void"
 params = "void"
 impl = "src/game/battle/battle_item_cmd.cpp"
 status = "evidence"
-evidence = "disasm 2026-10-04 (round fourteen group R3B, capstone to the last instruction), 0x448600..0x448622 (0x23 bytes): as BattleItem_CloseWait (the same bytes). BattleItemCmd_States[2] (0x64E464). docs/rest_3b.md."
+evidence = "disasm 2026-10-04 (round fourteen group R3B, capstone to the last instruction), 0x448600..0x448622 (0x23 bytes): as BattleAbilityCmd_CloseWait (the same bytes). BattleItemCmd_States[2] (0x64E464). docs/rest_3b.md."
 
 [[func]]
 pc = 0x448B40
@@ -128397,11 +128452,12 @@ evidence = "disasm 2026-10-04 (round fourteen group R3B, capstone to the last in
 
 [[data]]
 pc = 0x64E43C
-name = "BattleItem_SideSteps"
+name = "BattleAbilityCmd_SideSteps"
 ctype = "unsigned long"
 count = 4
 status = "evidence"
-evidence = "read 2026-10-04 (round fourteen group R3B): BattleItem_SideBegin, BattleItem_SidePick, BattleItem_Confirm 0x447CC0, BattleItem_TargetCancel; jumped through by BattleItem_SideDispatch 0x447D70 by the dword 0x904AA4 & 0xFF, unchecked; the entries set 1..3 (SideBegin 1, SidePick 2 / 3) and TargetCancel 1 with the step moved; BattleAttackCmd_States starts at 0x64E44C. The twin of BattleItemCmd_SideSteps. docs/rest_3b.md."
+evidence = "read 2026-10-04 (round fourteen group R3B): BattleAbilityCmd_SideBegin, BattleAbilityCmd_SidePick, BattleAbilityCmd_Confirm 0x447CC0, BattleAbilityCmd_TargetCancel; jumped through by BattleAbilityCmd_SideDispatch 0x447D70 by the dword 0x904AA4 & 0xFF, unchecked; the entries set 1..3 (SideBegin 1, SidePick 2 / 3) and TargetCancel 1 with the step moved; BattleExamineCmd_States starts at 0x64E44C. The twin of BattleItemCmd_SideSteps. docs/rest_3b.md."
+note = "was BattleItem_SideSteps (naming scan, 2026-12-30)"
 
 [[func]]
 pc = 0x460CB0
@@ -132465,10 +132521,11 @@ evidence = "measured 2026-10-19 (typed-data round group SG) with tools/data_widt
 
 [[data]]
 pc = 0x669DF8
-name = "BattleActions_TextMiss"
+name = "Battle_TextReprisal"
 ctype = "unsigned long"
 status = "evidence"
 evidence = "measured 2026-10-19 (typed-data round group SG) with tools/data_widths.py: 1 absolute operand(s) at this address in the 3,004 functions of pc_funcs.json and 0x401000..0x4020B0, every one 4-byte: mov eax, dword ptr [0x669df8] at 0x430167. No indexed access with this displacement and no wider store over it, so a scalar. Module names: battle_actions::kTextMiss."
+note = "was BattleActions_TextMiss (naming scan, 2026-12-30)"
 
 [[data]]
 pc = 0x669DFC
@@ -134697,17 +134754,19 @@ evidence = "measured 2026-10-19 (typed-data round group SG) with tools/data_widt
 
 [[data]]
 pc = 0x904AE2
-name = "BossSe_RoundSlot"
+name = "Battle_TurnCursor"
 ctype = "unsigned char"
 status = "evidence"
 evidence = "measured 2026-10-19 (typed-data round group SG) with tools/data_widths.py: 16 absolute operand(s) at this address in the 3,004 functions of pc_funcs.json and 0x401000..0x4020B0, every one 1-byte: mov al, byte ptr [0x904ae2] at 0x42f261; mov byte ptr [0x904ae2], al at 0x42f282; mov al, byte ptr [0x904ae2] at 0x42f4a0 and 13 more. No indexed access with this displacement and no wider store over it, so a scalar. Module names: battle_actions::kQueueAt, battle_damage::kTurnCursor, battle_e4::kOrderCursor, battle_setup::kQueueFrom, boss_sc::kCount4AE2, boss_se::kRoundSlot, boss_sf::kCursor, boss_sh::kRoundSlot, rest_3c::kTurnCursor."
+note = "was BossSe_RoundSlot (naming scan, 2026-12-30)"
 
 [[data]]
 pc = 0x904AE3
-name = "BattleDamage_TurnCount"
+name = "Battle_TurnCount"
 ctype = "unsigned char"
 status = "evidence"
 evidence = "measured 2026-10-19 (typed-data round group SG) with tools/data_widths.py: 10 absolute operand(s) at this address in the 3,004 functions of pc_funcs.json and 0x401000..0x4020B0, every one 1-byte: mov cl, byte ptr [0x904ae3] at 0x42f266; mov byte ptr [0x904ae3], 7 at 0x43bf92; mov byte ptr [0x904ae3], al at 0x4452e5 and 7 more. No indexed access with this displacement and no wider store over it, so a scalar. Module names: battle_actions::kQueueEnd, battle_damage::kTurnCount, battle_setup::kQueueTo, boss_se::kOrderCount, rest_3c::kTurnCount."
+note = "was BattleDamage_TurnCount (naming scan, 2026-12-30)"
 
 [[data]]
 pc = 0x904AE4

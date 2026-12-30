@@ -67,8 +67,8 @@ constexpr mh::CallSite kCalls4E0550[] = {{0x51, 0x5A75F0}, {0x59, 0x5A7780}, {0x
 constexpr mh::CallSite kCalls4E06C0[] = {{0x56, 0x5A7610}, {0x5E, 0x5A7780}, {0x64, 0x5A7A00}, {0x87, 0x5A7A50}, {0xB0, 0x5A7A00}, {0xD3, 0x5A7A50}, {0xF6, 0x5A7A00}, {0x11B, 0x5A7A50}, {0x142, 0x5A7A00}, {0x165, 0x5A7A50}, {0x1C1, 0x461E50}};
 #define MH_N(a) static_cast<int>(sizeof a / sizeof a[0])
 const mh::Clone kClones[] = {
-    {"Firebreath_Task", 0x4DD8B0, 0x26, nullptr, 0, kImms4DD8B0, MH_N(kImms4DD8B0), nullptr, 0, reinterpret_cast<const void*>(&::Firebreath_Task)},
-    {"Firebreath_Start", 0x4DD8E0, 0x103, kCalls4DD8E0, MH_N(kCalls4DD8E0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Firebreath_Start)},
+    {"FlameBreath_Task", 0x4DD8B0, 0x26, nullptr, 0, kImms4DD8B0, MH_N(kImms4DD8B0), nullptr, 0, reinterpret_cast<const void*>(&::FlameBreath_Task)},
+    {"FlameBreath_Start", 0x4DD8E0, 0x103, kCalls4DD8E0, MH_N(kCalls4DD8E0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::FlameBreath_Start)},
     {"BreathBeam_Task", 0x4DD9F0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::BreathBeam_Task)},
     {"BreathBeam_Run", 0x4DDA10, 0x35, kCalls4DDA10, MH_N(kCalls4DDA10), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::BreathBeam_Run)},
     {"BreathBeam_Aim", 0x4DDA50, 0x1A8, kCalls4DDA50, MH_N(kCalls4DDA50), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::BreathBeam_Aim)},
@@ -78,8 +78,8 @@ const mh::Clone kClones[] = {
     {"BreathBeam_Fade", 0x4DDC90, 0x42, kCalls4DDC90, MH_N(kCalls4DDC90), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::BreathBeam_Fade)},
     {"BreathBeam_DrawTextured", 0x4DDCE0, 0x682, kCalls4DDCE0, MH_N(kCalls4DDCE0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::BreathBeam_DrawTextured)},
     {"BreathBeam_DrawGlow", 0x4DE370, 0x54E, kCalls4DE370, MH_N(kCalls4DE370), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::BreathBeam_DrawGlow)},
-    {"Icebreath_Task", 0x4DE8C0, 0xB4, kCalls4DE8C0, MH_N(kCalls4DE8C0), kImms4DE8C0, MH_N(kImms4DE8C0), nullptr, 0, reinterpret_cast<const void*>(&::Icebreath_Task)},
-    {"Icebreath_Start", 0x4DE980, 0x1F9, kCalls4DE980, MH_N(kCalls4DE980), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Icebreath_Start)},
+    {"FrostBreath_Task", 0x4DE8C0, 0xB4, kCalls4DE8C0, MH_N(kCalls4DE8C0), kImms4DE8C0, MH_N(kImms4DE8C0), nullptr, 0, reinterpret_cast<const void*>(&::FrostBreath_Task)},
+    {"FrostBreath_Start", 0x4DE980, 0x1F9, kCalls4DE980, MH_N(kCalls4DE980), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::FrostBreath_Start)},
     {"IcePool_Dispatch", 0x4DEB80, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::IcePool_Dispatch)},
     {"BreathMote_Task", 0x4DEBA0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::BreathMote_Task)},
     {"BreathMote_Launch", 0x4DEBC0, 0xDA, kCalls4DEBC0, MH_N(kCalls4DEBC0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::BreathMote_Launch)},
@@ -113,9 +113,9 @@ const mh::Clone kClones[] = {
 #undef MH_N
 
 enum : unsigned {
-    kFirebreath_Task, kFirebreath_Start, kBreathBeam_Task, kBreathBeam_Run, kBreathBeam_Aim, kBreathBeam_Widen,
+    kFlameBreath_Task, kFlameBreath_Start, kBreathBeam_Task, kBreathBeam_Run, kBreathBeam_Aim, kBreathBeam_Widen,
     kBreathBeam_Hit, kBreathBeam_Hold, kBreathBeam_Fade, kBreathBeam_DrawTextured, kBreathBeam_DrawGlow,
-    kIcebreath_Task, kIcebreath_Start, kIcePool_Dispatch, kBreathMote_Task, kBreathMote_Launch, kBreathMote_Fly,
+    kFrostBreath_Task, kFrostBreath_Start, kIcePool_Dispatch, kBreathMote_Task, kBreathMote_Launch, kBreathMote_Fly,
     kBreathMote_Burst, kBreathMote_Free, kBreathMote_DrawHex, kBreathMote_DrawRing, kBreathMote_DrawBurst,
     kIcePool_Alloc, kThunderbreath_Task, kThunderbreath_Start, kThunderbreath_Wait, kThunderbreath_DrawOrb,
     kPort_DroppedCall, kThunderPool_Dispatch, kThunderBolt_Task, kThunderBolt_Aim, kThunderBolt_Grow,
@@ -287,7 +287,7 @@ void Seed(unsigned k) {
     SeedPool(ThunderPool_addr, kBolts);
     switch (k) {
     // the dispatchers: an index inside the table (a phase past it aborts ours)
-    case kFirebreath_Task: case kIcebreath_Task: case kIcePool_Dispatch: case kThunderPool_Dispatch:
+    case kFlameBreath_Task: case kFrostBreath_Task: case kIcePool_Dispatch: case kThunderPool_Dispatch:
         sc[1] = static_cast<unsigned char>(mh::Next() % 2);
         break;
     case kThunderbreath_Task: sc[1] = static_cast<unsigned char>(mh::Next() % 4); break;
@@ -316,7 +316,7 @@ void Seed(unsigned k) {
         // the aims take the direction from the owner's +8: every case of the switch
         Owner()[8] = static_cast<unsigned char>(mh::Next() % 5);
         break;
-    case kIcebreath_Start: Owner()[8] = static_cast<unsigned char>(mh::Next() % 5); break;
+    case kFrostBreath_Start: Owner()[8] = static_cast<unsigned char>(mh::Next() % 5); break;
     case kBreathBeam_Widen: sc[9] = Near(7); break;
     case kBreathBeam_Hit: sc[9] = Near(0x17); break;
     case kBreathBeam_Hold: sc[9] = Near(0x77); break;

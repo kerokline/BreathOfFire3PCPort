@@ -106,7 +106,7 @@ same kind of test (`0xA000`, `0x5000`). None of them changes.
 |---|---|---|---|---|
 | the dock's parts menu (area 128) | `0x47F610` | `EffectKind5E_Pick`: triangle, cross, circle | `0x10`, `0x40`, `0x20` | `rest_3e.cpp:1004`, `:1010`, `:1015` |
 | the item lists | `0x42DE50` | `BattleExtra_EquipListInput` | `0xF00C`, `4`, `8` | `battle_e1.cpp:432`, `:444`, `:459` |
-| | `0x4474B0` | `BattleItem_Browse` | `0xF00C`, `4`, `8` | `battle_actor_copies.cpp:291`, `:319`, `:334` |
+| | `0x4474B0` | `BattleAbilityCmd_Browse` | `0xF00C`, `4`, `8` | `battle_actor_copies.cpp:291`, `:319`, `:334` |
 | | `0x448210` | `BattleItemCmd_List` | `0xF00C`, `4`, `8` | `battle_menu_states.cpp:264`, `:297`, `:312` |
 | | `0x448FC0` | `BattleItemCmd_EquipItemPick` | `0xF00C`, `0x500C`, `4`, `8` | `battle_e4.cpp:799`, `:800`, `:815`, `:829` |
 | | `0x450340` | `DragonCmd_SlotsCursor` | `0x500C`, `0x10` | `battle_e5.cpp:752`, `:768` |
@@ -214,9 +214,9 @@ frames, or the confirm button, takes that command into `0x904AA2`.
 
 | Entry | Button (Japan's) | Command | `Battle_MenuSteps` entry |
 |---|---|---|---|
-| 0 | up `0x1000` | 1 | `0x447430` `BattleItem_Dispatch` |
+| 0 | up `0x1000` | 1 | `0x447430` `BattleAbilityCmd_Dispatch` |
 | 1 | down `0x4000` | 2 (greyed by the record's `+0x10` bit 1) | `0x448180` `BattleItemCmd_Dispatch` |
-| 2 | left `0x8000` | 3 (greyed the same way) | `0x447FD0` `BattleAttackCmd_Dispatch` |
+| 2 | left `0x8000` | 3 (greyed the same way) | `0x447FD0` `BattleExamineCmd_Dispatch` |
 | 3 | right `0x2000` | 4 | `0x42EEF0` `Cmd_ConfirmDefend` |
 | 4 | **L1 `0x04`** | 5 | `0x42EF50` `Cmd_AutoBattle`: round flags `0x904AA8 |= 0x10`, every member to state 2 (`symbols.toml`, round twelve BE1) |
 | 5 | **R1 `0x08`** | 6 | `0x44A000`, the escape: a jump through `0x64E4FC` to `Escape_Roll`, `Escape_FailDispatch`, `Escape_WinDispatch` (round twelve BE4, [`battle_e4.md`](battle_e4.md)) |

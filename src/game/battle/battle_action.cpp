@@ -457,7 +457,7 @@ const Callees kOriginals = {
     Fn<void (__cdecl*)()>(::bof3::Code(bof3::addr::Battle_TickCounters)),
     {Fn<unsigned (__cdecl*)()>(::bof3::Code(bof3::addr::BattleStep_Expire4000)), Fn<unsigned (__cdecl*)()>(::bof3::Code(bof3::addr::BattleStep_Restore800)),
      Fn<unsigned (__cdecl*)()>(::bof3::Code(bof3::addr::BattleStep_PartyWake40)), Fn<unsigned (__cdecl*)()>(::bof3::Code(bof3::addr::BattleStep_EnemyWake40)),
-     Fn<unsigned (__cdecl*)()>(::bof3::Code(bof3::addr::BattleStep_PartyWake20)), Fn<unsigned (__cdecl*)()>(::bof3::Code(bof3::addr::BattleStep_EnemyWake20)),
+     Fn<unsigned (__cdecl*)()>(::bof3::Code(bof3::addr::BattleStep_PartyConfusionEnd)), Fn<unsigned (__cdecl*)()>(::bof3::Code(bof3::addr::BattleStep_EnemyConfusionEnd)),
      Fn<unsigned (__cdecl*)()>(::bof3::Code(bof3::addr::BattleStep_Status80)), Fn<unsigned (__cdecl*)()>(::bof3::Code(bof3::addr::BattleStep_HpDrift)),
      Fn<unsigned (__cdecl*)()>(::bof3::Code(bof3::addr::BattleStep_ApUpkeep))},
     Fn<void (__cdecl*)(int)>(::bof3::Code(bof3::addr::LoadDatFile)),
@@ -906,8 +906,8 @@ extern "C" void __cdecl BattleAction_BeginStep(void) { StepBattleActions(::bof3:
 // `push ecx` slot; ours passes the byte (0x453FA0 and each of its callees
 // read the low byte - their disassembly, 2026-09-25).
 extern "C" void __cdecl Battle_BeginAction(void) {
-    unsigned char i = BossSe_RoundSlot;
-    const unsigned char end = BattleDamage_TurnCount;
+    unsigned char i = Battle_TurnCursor;
+    const unsigned char end = Battle_TurnCount;
     for (;;) {
         if (i >= end) {
             SetB(::bof3::Img(battle_actions::at::kPhase.v), 4);
@@ -916,7 +916,7 @@ extern "C" void __cdecl Battle_BeginAction(void) {
         }
         if (B(::bof3::Img(battle_actions::at::kQueue.v) + i) != 0xFF) break;
         ++i;
-        BossSe_RoundSlot = i;
+        Battle_TurnCursor = i;
     }
     const unsigned actor = B(::bof3::Img(battle_actions::at::kQueue.v) + i);
     if (actor < 3) battle_actions::g.member_auto_target(actor);
@@ -929,7 +929,7 @@ extern "C" void __cdecl Battle_BeginAction(void) {
     if (target < 3) SetMemberBlock(::bof3::Img(battle_actions::at::kTarget.v), target);
     else if (target <= 10) SetEnemyBlock(::bof3::Img(battle_actions::at::kTarget.v), target);
     BattleE4_Step2 = BattleE4_Step2 + 1;
-    BossSe_RoundSlot = BossSe_RoundSlot + 1;
+    Battle_TurnCursor = Battle_TurnCursor + 1;
 }
 
 // original 0x42F4C0 (PSX 0x801D2FB8): step 0's second part. In an event
@@ -1472,7 +1472,7 @@ extern "C" void __cdecl BattleAction_End(void) {
         const unsigned a = B(::bof3::Img(battle_actions::at::kActor.v));
         const std::uint32_t flags = static_cast<std::uint32_t>(battle_actions::Long(a <= 2 ? Party(a) + 0x130 : Enemy(a) + 0x110));
         CopyStats(a);
-        const std::uint32_t text = static_cast<std::uint32_t>(L((flags & 0x8000) != 0 ? ::bof3::Img(BattleActions_TextCounter_addr) : ::bof3::Img(BattleActions_TextMiss_addr)));
+        const std::uint32_t text = static_cast<std::uint32_t>(L((flags & 0x8000) != 0 ? ::bof3::Img(BattleActions_TextCounter_addr) : ::bof3::Img(Battle_TextReprisal_addr)));
         battle_actions::g.banner_add(1, 0, 0, 0xF, Wide(const char*, text));
         WindowRecords[4].state = 1;
         BattleActions_Step = 0;
@@ -1759,11 +1759,11 @@ extern "C" unsigned __cdecl BattleStep_EnemyWake40() { return WakeStep(false, 0x
 
 // original 0x430A50 (PSX 0x801D58DC, the same): the members' status 0x20,
 // lines 0x28 / 0x29.
-extern "C" unsigned __cdecl BattleStep_PartyWake20() { return WakeStep(true, 0x20, 0x28, 0x29); }
+extern "C" unsigned __cdecl BattleStep_PartyConfusionEnd() { return WakeStep(true, 0x20, 0x28, 0x29); }
 
 // original 0x430B30 (PSX 0x801D5A30, the same): the enemies' status 0x20,
 // lines 0x28 / 0x2A.
-extern "C" unsigned __cdecl BattleStep_EnemyWake20() { return WakeStep(false, 0x20, 0x28, 0x2A); }
+extern "C" unsigned __cdecl BattleStep_EnemyConfusionEnd() { return WakeStep(false, 0x20, 0x28, 0x2A); }
 
 // original 0x430C10 (PSX 0x801D5B90, the same): each actor the chain does not
 // skip with status 0x80: both change words zeroed (party +0x12A then +0x128,
@@ -2362,8 +2362,8 @@ void BattleAction_Inject() {
     BOF3_INJECT(BattleStep_Restore800);
     BOF3_INJECT(BattleStep_PartyWake40);
     BOF3_INJECT(BattleStep_EnemyWake40);
-    BOF3_INJECT(BattleStep_PartyWake20);
-    BOF3_INJECT(BattleStep_EnemyWake20);
+    BOF3_INJECT(BattleStep_PartyConfusionEnd);
+    BOF3_INJECT(BattleStep_EnemyConfusionEnd);
     BOF3_INJECT(BattleStep_Status80);
     BOF3_INJECT(BattleStep_HpDrift);
     BOF3_INJECT(BattleStep_ApUpkeep);

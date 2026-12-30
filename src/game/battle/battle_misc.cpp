@@ -14,8 +14,8 @@
 //   Battle_SetActorBit          0x446FB0..0x446FC2 (0x13)   PSX 0x801DE158
 //   Battle_ClearActorBit        0x446FD0..0x446FE4 (0x15)   PSX 0x801DE178 Battle_ClearActorBit
 //   Battle_SpawnActorCopies     0x446FF0..0x44710C (0x11D)  PSX 0x801DE19C
-//   ItemMenu_CanUseSelected     0x447840..0x44787B (0x3C)   -
-//   ItemMenu_SetupForActor      0x447E60..0x447F33 (0xD4)   -
+//   BattleAbilityMenu_CanUseSelected     0x447840..0x44787B (0x3C)   -
+//   BattleAbilityMenu_SetupForActor      0x447E60..0x447F33 (0xD4)   -
 //   Battle_ReturnTrue           0x449E00..0x449E02 (0x3)    PSX 0x80097F44
 //   ItemMenu_SetupForParty      0x449E10..0x449E8A (0x7B)   PSX 0x80097F4C
 //   ItemMenu_FreeWindows        0x449FE0..0x449FFF (0x20)   PSX 0x800981D4

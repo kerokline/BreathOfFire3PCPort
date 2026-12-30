@@ -109,7 +109,7 @@ extern "C" void __cdecl Boss25_Setup(void) {
 extern "C" unsigned char __cdecl Boss25_Event(unsigned code) {
     const unsigned char c = static_cast<unsigned char>(code);
     if (c == 0) {
-        const unsigned char round = BossSe_RoundSlot;
+        const unsigned char round = Battle_TurnCursor;
         SetLong(At(::bof3::Img(boss_se::at::kTurn.v)), S((static_cast<U>(round) >> 1) + 1));
         switch (round) {
         case 1: Message(0x1B); break;
@@ -152,7 +152,7 @@ extern "C" unsigned char __cdecl Boss25_Event(unsigned code) {
         Battle_Enemies[0].command = 0;
         Battle_Enemies[0].flags_110 = S(flags);
         Battle_Enemies[0].command_kind = 2;
-        BattleDamage_TurnCount = 7;
+        Battle_TurnCount = 7;
         static constexpr unsigned char kOrder[7] = {0, 3, 0, 3, 0, 3, 0};
         for (unsigned i = 0; i < 7; ++i) B(::bof3::Img(at::kOrder.v) + i) = kOrder[i];
         script = static_cast<unsigned char>(script | 0x10);
@@ -174,7 +174,7 @@ extern "C" unsigned char __cdecl Boss25_Event(unsigned code) {
         BossSe_Script |= 4;
         return 0;
     }
-    const unsigned char round = BossSe_RoundSlot;
+    const unsigned char round = Battle_TurnCursor;
     unsigned char member;
     if (round == 4) {
         member = ObjTrio[0].state;
@@ -265,7 +265,7 @@ extern "C" unsigned char __cdecl Boss26_Event(unsigned code) {
         return 0;
     }
     case 1:
-        if (BossSe_RoundSlot == 1 && Battle_Enemies[0].odds_index == 1) {
+        if (Battle_TurnCursor == 1 && Battle_Enemies[0].odds_index == 1) {
             const U flags = Battle_Enemies[0].flags_110 | 2;
             Battle_Enemies[0].state = 2;
             Battle_Enemies[0].flags_110 = S(flags);
@@ -346,7 +346,7 @@ extern "C" unsigned char __cdecl Boss27_Event(unsigned code) {
         // enemy or not. That mark is ours (achievements.cpp); the fight does not
         // see it.
         if (Battle_EndFlags == 0) {
-            const unsigned char who = B(::bof3::Img(at::kOrderBefore.v) + BossSe_RoundSlot);
+            const unsigned char who = B(::bof3::Img(at::kOrderBefore.v) + Battle_TurnCursor);
             if (who <= 2 && (At(::bof3::Img(ObjTrio_addr) + who * boss_sf::at::kPartyStride)[0x130] & 3) == 0) {
                 bof3::Achievements_Fight27(bof3::Fight27::MemberActed);
                 if ((BossSe_Script & 8) == 0) {

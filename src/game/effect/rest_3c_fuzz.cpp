@@ -334,8 +334,8 @@ void Seed(unsigned k) {
     }
     // the multi-hit count, the turn order's cursor, end and slots
     Mem(Rest3c_Hits_addr)[0] = static_cast<unsigned char>(bh::Often() ? bh::Next() % 10 : bh::Next() % 21);
-    Mem(BossSe_RoundSlot_addr)[0] = static_cast<unsigned char>(bh::Next() % 13);
-    Mem(BattleDamage_TurnCount_addr)[0] = static_cast<unsigned char>(bh::Next() % 12);
+    Mem(Battle_TurnCursor_addr)[0] = static_cast<unsigned char>(bh::Next() % 13);
+    Mem(Battle_TurnCount_addr)[0] = static_cast<unsigned char>(bh::Next() % 12);
     for (unsigned i = 0; i < 12; ++i)
         Mem(::bof3::Img(at::kTurnOrder.v) + i)[0] = static_cast<unsigned char>(bh::Half() ? 0xFF : bh::Next() % 11);
 }
@@ -350,7 +350,7 @@ void Disturb(U h) {
     case 0: Mem(::bof3::Img(at::kTarget.v))[0] = TargetFor(g_base, v); break;
     case 1: Mem(::bof3::Img(at::kActor.v))[0] = static_cast<unsigned char>(v % 11); break;
     case 2: Mem(::bof3::Img(at::kPartyCount.v))[0] = static_cast<unsigned char>(v % 4); break;
-    case 3: Mem(BattleDamage_TurnCount_addr)[0] = static_cast<unsigned char>(v % 12); break;
+    case 3: Mem(Battle_TurnCount_addr)[0] = static_cast<unsigned char>(v % 12); break;
     case 4: Mem(::bof3::Img(at::kTurnOrder.v) + v % 12)[0] = static_cast<unsigned char>(v & 0x100 ? 0xFF : (v >> 4) % 11); break;
     case 5: Mem(Rest3c_Hits_addr)[0] = static_cast<unsigned char>(v % 10); break;
     case 6: rv::Store<std::uint32_t>(rv::As<records::PartyMember>(Member(v))->hp, v >> 2); break;

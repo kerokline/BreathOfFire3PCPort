@@ -40,7 +40,7 @@ constexpr ::bof3::image::Va kStep3{0x904AA3};            // u8: the Dragon comma
 // kPick: now BossSb_Countdown (symbols.toml). u8: the Dragon menu's line 0..2; bit 7 while a list is up
 // kGeneRow: now BattleE5_GeneRow (symbols.toml). u8: the gene grid's row 0..2, 0xFF the "done" line
 // kGeneCol: now BattleE1_Roster (symbols.toml). u8: the gene grid's column 0..5
-constexpr ::bof3::image::Va kFlags{0x904AA8};            // u8: the round flags' low byte (bit 7 set by Effect_QuarterAttack)
+constexpr ::bof3::image::Va kFlags{0x904AA8};            // u8: the round flags' low byte (bit 7 set by Effect_CriticalQuarterChance)
 // kCommitClear: now BattleE4_Picking (symbols.toml). u8: zeroed by the commit
 // kCommitCount: now BattleActorCopies_EntryCount (symbols.toml). u8: counted up by the commit
 constexpr ::bof3::image::Va kActor{0x904B34};            // u8: the acting actor
@@ -111,7 +111,7 @@ constexpr ::bof3::image::Va kPartTable{0x64ECCC};        // 7: the seven parts (
 // kStoreSteps: now DragonCmd_StoreSteps (symbols.toml). 7 (the last BE6's 0x451480)
 
 // --- the callees nobody owns yet ---
-constexpr ::bof3::image::CodeVa kTargetPrompt{bof3::addr::ItemMenu_SetupForMember};     // BE4's
+constexpr ::bof3::image::CodeVa kTargetPrompt{bof3::addr::BattleAbilityMenu_SetupForMember};     // BE4's
 constexpr ::bof3::image::CodeVa kDragonTask{bof3::addr::DragonGenes_SumCost};       // BE6's
 constexpr ::bof3::image::CodeVa kStatusPick{bof3::addr::Battle_RecalcStats};       // BE6's
 constexpr ::bof3::image::CodeVa kApPopup{bof3::addr::Battle_SetApPopup};          // BE6's

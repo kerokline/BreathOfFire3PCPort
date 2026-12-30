@@ -60,14 +60,14 @@ record (`+0` the target, `+2` the word).
 |---|---|---|---|
 | `0x447290` | `BattleTarget_PickParty` | `BattleTarget_Picks[2]` | `BattleTarget_PickEnemy`'s twin on the party: cancel sub-state 4, confirm 3; else `Input_AutoRepeat(Input_Pressed & 0xF000)`: `0x5000` back to the enemies (`Battle_DefaultTarget(3)` to `+0`, sub-state one down, cue 0x101) and done; else `0x2000` `Battle_DefaultTarget(Battle_WrapIndex(0x904AB0 - 1, 0, target + 1))` and `0x8000` `Battle_PrevTarget(Battle_WrapIndex(.., target - 1))`, each into `+0` (the record read again) with cue 0x101; both may run |
 | `0x4473E0` | `BattleTarget_Cancel` | `BattleTarget_Picks[4]` | cue 0x106, window records 3's and 2's `+3` = 1, `BattleBanner_ShowName(the menu actor)`, the pick flag 0, step 2, `AA2..AA4` 0 |
-| `0x448140` | `BattleAttackCmd_Cancel` | `BattleAttackCmd_States[3]` | the same, `AA4` left as it is |
-| `0x447880` | `BattleItem_CloseWait` | `BattleItem_Steps[2]` | once window record 16's `+3` (`0x8033A3`) is 0: step 1, `AA2` = `AA3` = 0, tail `jmp ItemMenu_FreeWindows` |
+| `0x448140` | `BattleExamineCmd_Cancel` | `BattleExamineCmd_States[3]` | the same, `AA4` left as it is |
+| `0x447880` | `BattleAbilityCmd_CloseWait` | `BattleAbilityCmd_Steps[2]` | once window record 16's `+3` (`0x8033A3`) is 0: step 1, `AA2` = `AA3` = 0, tail `jmp ItemMenu_FreeWindows` |
 | `0x448600` | `BattleItemCmd_CloseWait` | `BattleItemCmd_States[2]` | the same bytes |
-| `0x447D30` | `BattleItem_TargetCancel` | `BattleItem_TargetSteps[4]`, `BattleItem_SideSteps[3]` | cue 0x106, the actor's name, the pick flag 0, step 4, `AA2` 1, `AA3` 0, `AA4` 1 |
+| `0x447D30` | `BattleAbilityCmd_TargetCancel` | `BattleAbilityCmd_TargetSteps[4]`, `BattleAbilityCmd_SideSteps[3]` | cue 0x106, the actor's name, the pick flag 0, step 4, `AA2` 1, `AA3` 0, `AA4` 1 |
 | `0x448B40` | `BattleItemCmd_TargetCancel` | `BattleItemCmd_TargetSteps[4]`, `BattleItemCmd_SideSteps[3]` | the same with `AA2` 2 |
-| `0x447D70` | `BattleItem_SideDispatch` | `BattleItem_Steps[5]` | `jmp [0x64E43C + 4 * (dword 0x904AA4 & 0xFF)]` - `BattleItem_SideSteps` (named here, 4) |
-| `0x447D90` | `BattleItem_SideBegin` | `BattleItem_SideSteps[0]` | `+0` = 0x40 when byte `+0` of the command word `+2`'s `NameTable_Abilities` row has 0x20, else 0x80; `AA4` 1, the repeat latch `0x7E01B8` 0, the pick flag 1 (`BattleItemCmd_SideBegin`'s twin, on the ability rows) |
-| `0x447DD0` | `BattleItem_SidePick` | `BattleItem_SideSteps[1]` | cancel 3, confirm 2; else a direction `Input_AutoRepeat` lets through (`0xF000`), with bit 0x80 of byte `+0` of the row of `Char_AbilityList(byte 0x929F06, byte 0x8033AB, 1)[dword 0x8033AC & 0xFF]`: `+0 ^= 0xC0`, cue 0x101 |
+| `0x447D70` | `BattleAbilityCmd_SideDispatch` | `BattleAbilityCmd_Steps[5]` | `jmp [0x64E43C + 4 * (dword 0x904AA4 & 0xFF)]` - `BattleAbilityCmd_SideSteps` (named here, 4) |
+| `0x447D90` | `BattleAbilityCmd_SideBegin` | `BattleAbilityCmd_SideSteps[0]` | `+0` = 0x40 when byte `+0` of the command word `+2`'s `NameTable_Abilities` row has 0x20, else 0x80; `AA4` 1, the repeat latch `0x7E01B8` 0, the pick flag 1 (`BattleItemCmd_SideBegin`'s twin, on the ability rows) |
+| `0x447DD0` | `BattleAbilityCmd_SidePick` | `BattleAbilityCmd_SideSteps[1]` | cancel 3, confirm 2; else a direction `Input_AutoRepeat` lets through (`0xF000`), with bit 0x80 of byte `+0` of the row of `Char_AbilityList(byte 0x929F06, byte 0x8033AB, 1)[dword 0x8033AC & 0xFF]`: `+0 ^= 0xC0`, cue 0x101 |
 | `0x448B80` | `BattleItemCmd_SideDispatch` | `BattleItemCmd_States[5]` | through `BattleItemCmd_SideSteps` (BE4's, 4) by `AA4` |
 | `0x448C80` | `BattleItemCmd_EquipDispatch` | `BattleItemCmd_States[6]` | through `BattleItemCmd_EquipSteps` (BE4's, 4) by `AA4` |
 | `0x44A000` | `Escape_Dispatch` | `Battle_MenuSteps[6]` (`0x64AE6C`) | through `Escape_States` (BE4's, 3) by the byte `AA3`. PSX twin `0x8009823C` (unnamed there) |
@@ -137,8 +137,8 @@ status `s` unless resisted; `0x44FCE0(d)` a share of the actor's HP.
 - **No start dropped**: every one of the 60 is a function ending in its own
   `ret` or tail `jmp`, reached by a `.data` cell or a call (section 1).
 - **The hidden starts' hosts are ours and do not contain them**:
-  `Battle_SpawnActorCopies`, `ItemMenu_CanUseSelected`,
-  `ItemMenu_SetupForMember`, `ItemMenu_FreeWindows` and `Effect_ApplyResult`
+  `Battle_SpawnActorCopies`, `BattleAbilityMenu_CanUseSelected`,
+  `BattleAbilityMenu_SetupForMember`, `ItemMenu_FreeWindows` and `Effect_ApplyResult`
   each end before (their sources dispatch through the tables), so each start
   is a function of its own, reached by its table cell.
 - **The cut's sizes are the catalogue's**; 51 differ from the code, 47 by
@@ -257,21 +257,21 @@ answer never 1); all five are refused now.
 | 18 | `BattleTarget_PickParty` | PickParty: confirm before cancel | 1,064 of 6,000 |
 | 19 | `BattleTarget_Cancel` | Cancel: the sub-state 1 | 6,000 of 6,000 |
 | 20 | `BattleTarget_Cancel` | CancelHead: record 3's +3 = 2 | 6,000 of 6,000 |
-| 21 | `BattleAttackCmd_Cancel` | AttackCmd_Cancel: the sub-state zeroed too | 5,977 of 6,000 |
-| 22 | `BattleItem_CloseWait` | CloseWait: waits only past 1 | 1,271 of 6,000 |
+| 21 | `BattleExamineCmd_Cancel` | AttackCmd_Cancel: the sub-state zeroed too | 5,977 of 6,000 |
+| 22 | `BattleAbilityCmd_CloseWait` | CloseWait: waits only past 1 | 1,271 of 6,000 |
 | 23 | `BattleItemCmd_CloseWait` | CloseWait: step 2 | 2,774 of 6,000 |
-| 24 | `BattleItem_TargetCancel` | Item TargetCancel: the command 2 | 6,000 of 6,000 |
+| 24 | `BattleAbilityCmd_TargetCancel` | Item TargetCancel: the command 2 | 6,000 of 6,000 |
 | 25 | `BattleItemCmd_TargetCancel` | ItemCmd TargetCancel: the command 1 | 6,000 of 6,000 |
-| 26 | `BattleItem_SideDispatch` | SideDispatch: through BattleItemCmd_SideSteps | 6,000 of 6,000 |
+| 26 | `BattleAbilityCmd_SideDispatch` | SideDispatch: through BattleItemCmd_SideSteps | 6,000 of 6,000 |
 | 27 | `BattleItemCmd_EquipDispatch` | EquipDispatch: through the side steps | 6,000 of 6,000 |
 | 28 | `Escape_Dispatch` | Escape_Dispatch: through the equip steps | 6,000 of 6,000 |
 | 29 | `BattleItemCmd_SideDispatch` | ItemCmd SideDispatch: by 0x904AA3 | a Fatal, not a count (section 4) |
-| 30 | `BattleItem_SideBegin` | SideBegin: bit 0x40 picks the enemies | 1,528 of 6,000 |
-| 31 | `BattleItem_SideBegin` | SideBegin: the latch 1 | 6,000 of 6,000 |
-| 32 | `BattleItem_SidePick` | SidePick: bit 0x40 flips | 756 of 6,000 |
-| 33 | `BattleItem_SidePick` | SidePick: directions 0x7000 | 192 of 6,000 |
-| 34 | `BattleItem_SidePick` | SidePick: the row & 0x7F | 581 of 6,000 |
-| 35 | `BattleItem_SidePick` | SidePick: flips 0x80 only | 838 of 6,000 |
+| 30 | `BattleAbilityCmd_SideBegin` | SideBegin: bit 0x40 picks the enemies | 1,528 of 6,000 |
+| 31 | `BattleAbilityCmd_SideBegin` | SideBegin: the latch 1 | 6,000 of 6,000 |
+| 32 | `BattleAbilityCmd_SidePick` | SidePick: bit 0x40 flips | 756 of 6,000 |
+| 33 | `BattleAbilityCmd_SidePick` | SidePick: directions 0x7000 | 192 of 6,000 |
+| 34 | `BattleAbilityCmd_SidePick` | SidePick: the row & 0x7F | 581 of 6,000 |
+| 35 | `BattleAbilityCmd_SidePick` | SidePick: flips 0x80 only | 838 of 6,000 |
 | 36 | `EffectSlot00_Miss` | Slot 0: 0x44FBB0(0) for the miss tail | 6,000 of 6,000 |
 | 37 | `EffectSlot01_VariedHit` | Slot 1: roll 2 adds the half | 2,519 of 6,000 |
 | 38 | `EffectSlot01_VariedHit` | Slot 1: a quarter added | 1,511 of 6,000 |
@@ -351,7 +351,7 @@ answer never 1); all five are refused now.
 | 112 | `EffectSlot37_StatMod3` | Slot 37: 0x44FBB0(2) | 6,000 of 6,000 |
 | 113 | `EffectSlot45_Skill65` | Slot 45: ability 0x64 | 6,000 of 6,000 |
 | 114 | `BattleResult_MemberTakesExp` | MemberTakesExp: answers 1 for a member out (near variant of 7) | 4,045 of 6,000 |
-| 115 | `BattleItemCmd_SideDispatch` | ItemCmd SideDispatch: through BattleItem_SideSteps (for 29) | 6,000 of 6,000 |
+| 115 | `BattleItemCmd_SideDispatch` | ItemCmd SideDispatch: through BattleAbilityCmd_SideSteps (for 29) | 6,000 of 6,000 |
 | 116 | `EffectSlot35_StatSumHit` | StatSumHit: capped above 0x65 (> 0x65; near variant of 89) | 573 of 6,000 |
 
 
@@ -413,10 +413,10 @@ Into this group from outside it (inbound, for the rebinding pass):
 
 ## 7. Named data, and the rebinding
 
-**Named** (`symbols.toml` `[[data]]`): `BattleItem_SideSteps` `0x64E43C`
-(4: `BattleItem_SideBegin`, `_SidePick`, `BattleItem_Confirm` `0x447CC0`,
-`BattleItem_TargetCancel`; read by `BattleItem_SideDispatch`, the entries set
-1..3; `BattleAttackCmd_States` starts at `0x64E44C`). The other three tables
+**Named** (`symbols.toml` `[[data]]`): `BattleAbilityCmd_SideSteps` `0x64E43C`
+(4: `BattleAbilityCmd_SideBegin`, `_SidePick`, `BattleAbilityCmd_Confirm` `0x447CC0`,
+`BattleAbilityCmd_TargetCancel`; read by `BattleAbilityCmd_SideDispatch`, the entries set
+1..3; `BattleExamineCmd_States` starts at `0x64E44C`). The other three tables
 my dispatchers read (`BattleItemCmd_SideSteps`, `BattleItemCmd_EquipSteps`,
 `Escape_States`) were named by BE4 and are left as they are.
 
@@ -471,5 +471,5 @@ Headless, this worktree, 2026-10-04 (counts depend on the build directory):
 `analysis/calltrace/entries_logic.txt` (the main checkout's): 58 lines
 appended with the code's extents; six were there with the same extents. The
 host lines that cover functions of this group, left for the coordinator's
-split: `00447840 70` (`ItemMenu_CanUseSelected`, over `BattleItem_CloseWait`)
+split: `00447840 70` (`BattleAbilityMenu_CanUseSelected`, over `BattleAbilityCmd_CloseWait`)
 and `0044B9F0 750` (`Effect_ApplyResult`, over slots 0..7).

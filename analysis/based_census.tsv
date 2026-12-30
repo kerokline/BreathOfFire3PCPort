@@ -2705,8 +2705,8 @@ site	src/game/magic/shield_spark.cpp	237	slot_store	image	image	-	Sprite_Current
 site	src/game/magic/shield_spark.cpp	341	low32	image_local	image	-	aura	Low32	te->owner = static_cast<std::int32_t>(Low32(aura));
 site	src/game/magic/simoon_dust.cpp	61	low32	image_local	image	-	p	Low32	SetLong(cell, static_cast<std::int32_t>(Low32(p)));
 site	src/game/magic/simoon_dust.cpp	115	widen_use	CodeFn	code	-	src/common/code_word.h	-	return CodeFn(Handler, static_cast<std::uint32_t>(Long(Mem(table + 4 * index))));
-site	src/game/magic/skill_steal.cpp	68	low32	image_local	image	move	text	Low32	MH_CALL(BattleQueue_Push)(1, 0xFF, Low32(text));
-site	src/game/magic/skill_steal.cpp	143	low32	image_local	image	move	text	Low32	MH_CALL(BattleQueue_Push)(1, 0xFF, Low32(text));
+site	src/game/magic/steal.cpp	68	low32	image_local	image	move	text	Low32	MH_CALL(BattleQueue_Push)(1, 0xFF, Low32(text));
+site	src/game/magic/steal.cpp	143	low32	image_local	image	move	text	Low32	MH_CALL(BattleQueue_Push)(1, 0xFF, Low32(text));
 site	src/game/magic/snap_wave.cpp	97	narrow_call	image	image	-	SnapSpark_Pool	Addr	unsigned char* PoolRecord(unsigned i) { return Mem(Addr(SnapSpark_Pool) + i * kPoolStride); }
 site	src/game/magic/snap_wave.cpp	145	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(magic_harness::Handler, static_cast<std::uint32_t>(Long(Mem(table + 4 * phase))))();
 site	src/game/magic/snap_wave.cpp	225	slot_store	image	image	-	Sprite_Current = rec	-	Sprite_Current = rec;
@@ -2735,10 +2735,10 @@ site	src/game/magic/spell_ragnarok.cpp	64	low32	image_local	image	-	p	Low32	SetL
 site	src/game/magic/spell_ragnarok.cpp	95	widen_use	CodeFn	code	-	src/common/code_word.h	-	return CodeFn(Handler, static_cast<std::uint32_t>(Long(Mem(table + 4 * phase))));
 site	src/game/magic/spell_sleep.cpp	68	low32	image_local	image	-	p	Low32	SetLong(cell, static_cast<std::int32_t>(Low32(p)));
 site	src/game/magic/spell_sleep.cpp	140	widen_use	CodeFn	code	-	src/common/code_word.h	-	return CodeFn(Handler, static_cast<std::uint32_t>(Long(Mem(table + 4 * phase))));
-site	src/game/magic/steal.cpp	52	widen_use	Wide	word	-	src/common/image_base.h	-	return Wide(unsigned char*, static_cast<std::uint32_t>(magic_fx_reached::Long(magic_fx_reached::At(cell))));
-site	src/game/magic/steal.cpp	56	low32	image_local	image	-	p	Low32	return static_cast<std::int32_t>(Low32(p));
-site	src/game/magic/steal.cpp	74	widen_use	CodeFn	code	-	src/common/code_word.h	-	return CodeFn(Handler, static_cast<std::uint32_t>(magic_fx_reached::Long(magic_fx_reached::At(table + 4 * index))));
-site	src/game/magic/steal.cpp	231	low32	image_local	image	move	text	Low32	g.queue_push(1, 0x1E, Low32(text));
+site	src/game/magic/pilfer.cpp	52	widen_use	Wide	word	-	src/common/image_base.h	-	return Wide(unsigned char*, static_cast<std::uint32_t>(magic_fx_reached::Long(magic_fx_reached::At(cell))));
+site	src/game/magic/pilfer.cpp	56	low32	image_local	image	-	p	Low32	return static_cast<std::int32_t>(Low32(p));
+site	src/game/magic/pilfer.cpp	74	widen_use	CodeFn	code	-	src/common/code_word.h	-	return CodeFn(Handler, static_cast<std::uint32_t>(magic_fx_reached::Long(magic_fx_reached::At(table + 4 * index))));
+site	src/game/magic/pilfer.cpp	231	low32	image_local	image	move	text	Low32	g.queue_push(1, 0x1E, Low32(text));
 site	src/game/magic/sudden_death_child.cpp	172	narrow_call	image_local	image	-	cur	Key	tt->owner = static_cast<std::int32_t>(Key(cur));
 site	src/game/magic/sudden_death_child.cpp	250	slot_store	image	image	-	SuddenDeath_CurrentMote = m	-	SuddenDeath_CurrentMote = m;
 site	src/game/magic/sudden_death_child.cpp	316	narrow_call	image_local	image	-	cur	Key	SetLong(m + 0x1C, static_cast<std::int32_t>(Key(cur)));

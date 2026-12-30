@@ -766,7 +766,7 @@ void FuzzCanUse(Tally& t, const void* clone, unsigned rounds) {
         FillRandom(Addr(g_items), sizeof g_items);
         At(BattleActorCopies_ItemActor_addr)[0] = static_cast<unsigned char>(Next() % 2 ? Next() % 3 : Next());
         At(WindowRecords_addr + 0x24c)[0] = static_cast<unsigned char>(Next() % 2 ? Next() % 0x40 : Next());
-        Pass(t, regions, 2, 0xFF, clone, As<const void*>(&ItemMenu_CanUseSelected), RandomEntry());
+        Pass(t, regions, 2, 0xFF, clone, As<const void*>(&BattleAbilityMenu_CanUseSelected), RandomEntry());
     }
     g_test = kTestNone;
 }
@@ -788,7 +788,7 @@ void FuzzSetupActor(Tally& t, const void* clone, unsigned rounds) {
         const U source = Addr(g_record) + 0x40;
         PutLong(At(BattleActorCopies_Command_addr), source);
         PutLong(At(source + 0x10), Next() % 2 ? Pick({0, 2, 0x20000, 0x20002, 0xFFFFFFFFu, 0xFFFDFFFFu, 1}) : Next());
-        Pass(t, regions, 3, 0, clone, As<const void*>(&ItemMenu_SetupForActor), RandomEntry());
+        Pass(t, regions, 3, 0, clone, As<const void*>(&BattleAbilityMenu_SetupForActor), RandomEntry());
     }
 }
 
@@ -1068,8 +1068,8 @@ void SelfTest() {
     const void* set_bit = Clone("Battle_SetActorBit", 0x446FB0, 0x13, nullptr, 0);
     const void* clear_bit = Clone("Battle_ClearActorBit", 0x446FD0, 0x15, nullptr, 0);
     const void* copies = Clone("Battle_SpawnActorCopies", 0x446FF0, 0x11D, kCopiesSites);
-    const void* can_use = Clone("ItemMenu_CanUseSelected", 0x447840, 0x3C, kCanUseSites);
-    const void* setup_actor = Clone("ItemMenu_SetupForActor", 0x447E60, 0xD4, nullptr, 0);
+    const void* can_use = Clone("BattleAbilityMenu_CanUseSelected", 0x447840, 0x3C, kCanUseSites);
+    const void* setup_actor = Clone("BattleAbilityMenu_SetupForActor", 0x447E60, 0xD4, nullptr, 0);
     const void* is_true = Clone("Battle_ReturnTrue", 0x449E00, 0x3, nullptr, 0);
     const void* setup_party = Clone("ItemMenu_SetupForParty", 0x449E10, 0x7B, nullptr, 0);
     const void* free_windows = Clone("ItemMenu_FreeWindows", 0x449FE0, 0x20, kFreeSites);
@@ -1108,7 +1108,7 @@ void SelfTest() {
         {"Battle_InitActorContext", 0, 0, 0, 0}, {"Battle_InitActorContexts", 0, 0, 0, 0},
         {"Battle_LoadSoundByKey", 0, 0, 0, 0},   {"Battle_SetActorBit", 0, 0, 0, 0},
         {"Battle_ClearActorBit", 0, 0, 0, 0},    {"Battle_SpawnActorCopies", 0, 0, 0, 0},
-        {"ItemMenu_CanUseSelected", 0, 0, 0, 0}, {"ItemMenu_SetupForActor", 0, 0, 0, 0},
+        {"BattleAbilityMenu_CanUseSelected", 0, 0, 0, 0}, {"BattleAbilityMenu_SetupForActor", 0, 0, 0, 0},
         {"Battle_ReturnTrue", 0, 0, 0, 0},       {"ItemMenu_SetupForParty", 0, 0, 0, 0},
         {"ItemMenu_FreeWindows", 0, 0, 0, 0},    {"BattleBanner_Dispatch", 0, 0, 0, 0},
         {"BattleBanner_Add", 0, 0, 0, 0},        {"BattleBanner_Set", 0, 0, 0, 0},

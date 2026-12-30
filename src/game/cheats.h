@@ -141,14 +141,14 @@ bool Cheats_EnemyInfoShown();
 std::uint32_t Cheats_ExpMultiplier();
 std::uint32_t Cheats_ZennyMultiplier();
 
-// DIV-0046 on Pilfer's roll, which is ours since round eight (Steal_Start,
+// DIV-0046 on Pilfer's roll, which is ours since round eight (Pilfer_Start,
 // src/game/magic_fx_reached.cpp): the mask the random byte takes - 0xFF, or
 // 0 when the cheat's patch is in Capcom's body at 0x4B5691 (BOF3X_STEAL=1 and
 // not BOF3X_ORIGINAL=Cheat_StealAlways). Read from those bytes after the
 // patch, so ours rolls exactly as the patched original would.
 std::uint32_t Cheats_PilferRollMask();
 
-// The same for Steal's roll, ours since round nine (SkillSteal_Roll,
+// The same for Steal's roll, ours since round nine (Steal_Roll,
 // src/game/magic_steal.cpp): the byte at 0x4F51EF after the patch.
 std::uint32_t Cheats_StealRollMask();
 

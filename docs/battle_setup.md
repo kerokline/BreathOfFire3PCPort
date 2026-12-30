@@ -33,8 +33,8 @@ unless noted, all in `BATTLE.EMI#3` (md5 `8a80230e`, load `0x801D0C00`) but
 | `BattleStep_Restore800` | `0x430790` | 0xF9 | `0x801D54C8` | section 2 |
 | `BattleStep_PartyWake40` | `0x430890` | 0xD8 | `0x801D5628` | section 2 |
 | `BattleStep_EnemyWake40` | `0x430970` | 0xD2 | `0x801D577C` | section 2 |
-| `BattleStep_PartyWake20` | `0x430A50` | 0xD8 | `0x801D58DC` | section 2 |
-| `BattleStep_EnemyWake20` | `0x430B30` | 0xD2 | `0x801D5A30` | section 2 |
+| `BattleStep_PartyConfusionEnd` | `0x430A50` | 0xD8 | `0x801D58DC` | section 2 |
+| `BattleStep_EnemyConfusionEnd` | `0x430B30` | 0xD2 | `0x801D5A30` | section 2 |
 | `BattleStep_Status80` | `0x430C10` | 0x127 | `0x801D5B90` | section 2 |
 | `BattleStep_HpDrift` | `0x430D40` | 0x1F5 | `0x801D5D9C` | section 2 |
 | `BattleStep_ApUpkeep` | `0x430F40` | 0xEB | `0x801D62A8` | section 2 |
@@ -89,8 +89,8 @@ actors 3..10 the enemies, `0x93B960` stride 0x128 indexed by the actor less 3
   `Battle_ClearStatus(member, 0x8FF)`; one member: its name (`0x44A910`) and
   line 0x2B, more: 0x2C.
 - The four wake steps are one template: `_PartyWake40` (status 0x40, lines
-  0x25 / 0x26), `_EnemyWake40` (0x40, 0x25 / 0x27), `_PartyWake20` (0x20,
-  0x28 / 0x29), `_EnemyWake20` (0x20, 0x28 / 0x2A). Each actor with the bit
+  0x25 / 0x26), `_EnemyWake40` (0x40, 0x25 / 0x27), `_PartyConfusionEnd` (0x20,
+  0x28 / 0x29), `_EnemyConfusionEnd` (0x20, 0x28 / 0x2A). Each actor with the bit
   rolls `0x446CB0`, which reads the counter +0x12D / +0x10D: a hit zeroes the
   counter and clears the bit, a miss counts it up; one woken: its name
   (`0x44A910` / `0x44A960`) and the first line, more: the second.
@@ -294,8 +294,8 @@ instead and is refused.
 | K3 | Wake: counter up before the roll | 1,464 / 1,951 / 1,489 / 1,937 |
 | K4 | PartyWake40: many-line 0x27 | 146 |
 | K5 | EnemyWake40: bits 0x60 | 1,749 |
-| K6 | PartyWake20: one-actor line 0x29 | 729 |
-| K7 | EnemyWake20: the party side | 2,000 |
+| K6 | PartyConfusionEnd: one-actor line 0x29 | 729 |
+| K7 | EnemyConfusionEnd: the party side | 2,000 |
 | X1 | Status80: HP change zeroed after 0x446540 | 1,981 |
 | X2 | Status80: bit 0x40 | 1,987 |
 | X3 | Status80: line 0x19 | 1,981 |

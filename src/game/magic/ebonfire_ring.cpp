@@ -228,8 +228,8 @@ namespace magic_fx_reached {
 
 const Callees kOriginals = {
     {FxDiscFan_Start, FxDiscFan_Grow, FxDiscFan_Fade},
-    {Steal_Start, Steal_Wait, Steal_Report, MagicFx_EndWhenIdle},
-    {Fn<Handler>(::bof3::Code(kCloneSize)), StealClone_Run, StealClone_Finish, Fn<Handler>(::bof3::Code(kCloneFree))},
+    {Pilfer_Start, Pilfer_Wait, Pilfer_Report, MagicFx_EndWhenIdle},
+    {Fn<Handler>(::bof3::Code(kCloneSize)), PilferClone_Run, PilferClone_Finish, Fn<Handler>(::bof3::Code(kCloneFree))},
     {Sparkle_Spawn, Fn<Handler>(::bof3::Code(kSparkleTint)), Fn<Handler>(::bof3::Code(kSparkleBrighten)), Fn<Handler>(::bof3::Code(kSparkleThin)), Sparkle_End,
      Fn<Handler>(::bof3::Code(kSparkleDone))},
     {Sparkle_Launch, Sparkle_Rise, Sparkle_Fade},

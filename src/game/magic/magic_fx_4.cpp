@@ -718,12 +718,12 @@ MLIB_EXPORT unsigned char __cdecl BattleActor_FxSizeB(void) {
 }
 
 // original 0x4FC2D0: Sprite_Current's +0xC and +0x10 (dwords) from the pair
-// of shorts MagicFx_FormationOffsets[(MagicFx_FormationRows[byte 0x904B89] *
+// of shorts MagicFx_DragonFormOffsets[(MagicFx_DragonFormRows[byte 0x904B89] *
 // 4 + (+8 & 3)) * 2 ..], both indices unchecked.
-MLIB_EXPORT void __cdecl MagicFx_FormationOffset(void) {
-    const unsigned row = MagicFx_FormationRows[Mem(::bof3::Img(BattlePhases_B89_addr))[0]] * 4u;
-    rv::Store(rv::Current<records::BattleTask>()->step_x, MagicFx_FormationOffsets[(row + (Sprite_Current[8] & 3u)) * 2]);
-    rv::Store(rv::Current<records::BattleTask>()->step_z, MagicFx_FormationOffsets[(row + (Sprite_Current[8] & 3u)) * 2 + 1]);
+MLIB_EXPORT void __cdecl MagicFx_DragonFormOffset(void) {
+    const unsigned row = MagicFx_DragonFormRows[Mem(::bof3::Img(BattlePhases_B89_addr))[0]] * 4u;
+    rv::Store(rv::Current<records::BattleTask>()->step_x, MagicFx_DragonFormOffsets[(row + (Sprite_Current[8] & 3u)) * 2]);
+    rv::Store(rv::Current<records::BattleTask>()->step_z, MagicFx_DragonFormOffsets[(row + (Sprite_Current[8] & 3u)) * 2 + 1]);
 }
 
 void MagicFx4_Inject() {
@@ -760,5 +760,5 @@ void MagicFx4_Inject() {
     BOF3_INJECT(MagicFx_CenterOnSide);
     BOF3_INJECT(BattleActor_FxSize);
     BOF3_INJECT(BattleActor_FxSizeB);
-    BOF3_INJECT(MagicFx_FormationOffset);
+    BOF3_INJECT(MagicFx_DragonFormOffset);
 }
