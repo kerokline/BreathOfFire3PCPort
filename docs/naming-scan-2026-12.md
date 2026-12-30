@@ -1,7 +1,7 @@
 # Naming scan: where names and docs no longer match what we know
 
-**Status:** DRAFT (2026-12-30, read at `main` `a4508d35`) - a list for the owner to review. Nothing in it has been
-renamed or corrected, but for the run-folder rows marked as done.
+**Status:** DRAFT (2026-12-30, read at `main` `a4508d35`) - a list for the owner to review. H1 to H41,
+M29 and M54 are renamed and the run-folder rows are done; nothing else in it has been renamed or corrected.
 
 Eight readers each took one part of the code (battle; field and core; menus, shop and faerie village; spells and
 bosses; effect objects; areas and scenarios; the game-state records; the docs) and looked for names that say the
@@ -16,6 +16,18 @@ every one of the 10,100 bodies was read: readers worked from names, dispatch tab
 
 **Size** is the reader's count of matching lines. Readers counted in different ways (some include docs, fuzz files and
 `analysis/`), so use it only to tell small from large.
+
+## Done (2026-12-30, branch `refactor/naming-scan-high`)
+
+H1 to H41, M29 and M54 are renamed; the old name is in each `symbols.toml` note. The rows below keep both names as they
+were proposed. Where the work differed from the row:
+
+- **H22, H28:** two symbols are gone, not renamed: `AreaW4b_GateKey` is `CharacterRecords[5].weapon`, and
+  `Rest2c_FigureFade` is `Rest2b_Given[3]`.
+- **H31:** the variants' step tables are `EffectKind49_V5States` to `V9States`, as variants 0 to 4 already spell theirs.
+- **M29:** the block `PartyWorkingRecords` stays (it is the PSX pairing).
+- **H38, H39:** the table keys `steal_rates` and `skill_steal_rates` stay, because mods use them.
+- **M23:** the code keeps `Commu*`, so nothing was renamed for it.
 
 ## Decided by the owner (2026-12-30)
 
