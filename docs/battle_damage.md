@@ -41,7 +41,7 @@ recursive descent, 2026-09-23) - the figure for
 | `EnemyAI_ChooseActions` | `0x44AE90` | 0x3A4 | `EnemyAI_ChooseActions` `0x80098F8C` (EMI#15) | 4 | 5 |
 | `EnemyAI_RowDone` | `0x44B2C0` | 0x13 | `EnemyAI_RowDone` `0x80099830` | 4 | 5 |
 | `Effect_ApplyResult` | `0x44B9F0` | 0x4D6 | `Effect_ApplyResult` `0x8009A160` | 4 | 3 |
-| `Effect_SkillDamage` | `0x44ED10` | 0x166 | `0x8009F820` | 1 | 3 |
+| `Effect_AbilityDamage` | `0x44ED10` | 0x166 | `0x8009F820` | 1 | 3 |
 | `Battle_ElementAffinity` | `0x44EE80` | 0x1AF | `Battle_ElementAffinity` `0x8009FA78` | 1 | 2 |
 | `Effect_HealAmount` | `0x44F130` | 0x9A | `0x800A0080` | 1 | 3 |
 
@@ -154,7 +154,7 @@ are the owner's).
 
 Two amounts the handlers call:
 
-- `Effect_SkillDamage(caster, target, power, psi)`: `(INT + 100) x power`
+- `Effect_AbilityDamage(caster, target, power, psi)`: `(INT + 100) x power`
   (INT the caster's `0x939FEA`), x `(100 - the target's INT / 5, at least 50)
   / 100`, x the element affinity / 100 when the ability has an element mask
   (`NameTable_Abilities` `+4`, nine bits) - `Battle_ElementAffinity`, or
@@ -306,7 +306,7 @@ toggled the scratch's holy bit.
 
 The combat route enters all eighteen (the counts in section 1): a round's
 entry and turn order, the enemies' AI, attacks (`Battle_ApplyDamage` 4) and
-abilities (`Effect_ApplyResult` 4, one `Effect_SkillDamage`, one
+abilities (`Effect_ApplyResult` 4, one `Effect_AbilityDamage`, one
 `Effect_HealAmount`, one `Battle_ElementAffinity`). Which branches ran is not
 measured - the charge, the instant kill, the weapon element rolls, the
 family doublings, the AP paths, most AI conditions and the level-99 class
@@ -316,7 +316,7 @@ are fuzz only as far as the route says. For the batch: all eighteen on the
 ## 9. Found on the way
 
 - **`Battle_PsiStatusDeathAffinity` `0x44F030` is the twin of `0x8009FE88`,
-  not `0x8009FD08`.** `Effect_SkillDamage`'s PSX twin `0x8009F820` calls
+  not `0x8009FD08`.** `Effect_AbilityDamage`'s PSX twin `0x8009F820` calls
   `0x8009FE88` where the PC calls `0x44F030`, and `0x44F030` indexes
   `0x64E97C` - `0x30` past the variance table `0x64E94C`, as `0x8009FE88`'s
   `0x800B189C` is past `0x800B186C`. The near-duplicate `0x44F770` indexes

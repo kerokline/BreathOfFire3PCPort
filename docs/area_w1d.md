@@ -123,7 +123,7 @@ once, here, keyed by address. On the PSX each area has its own
 | `0x40B330` | `Area59_ChoiceMessage2or4` | `0x24` | choice 0 | kChoice | answer 0: message 2; else message 4 and the mark |
 | `0x40B360` | `Area59_ClearCells` | `0x46` | handler 2 (PSX `0x801F2D90`) | kHandler | `AreaMap_SetByte` cells x `0x47..0x49` of rows 8 and 9 to 0 |
 | `0x40B3B0` | `Area59_SetCells` | `0x58` | handler 3 (PSX `0x801F2E08`) | kHandler | the same cells, row 8 `0xC0`, row 9 `0xA1` |
-| `0x40B410` | `Area59_StepHook` | `0x5E` | `Area_StepHook`'s case for area 59 | kHook | `Cond_ByteFD` 2, story flag `0x33`, the step's high words x `0x46..0x48`, z `0x29..0x2B`, the leader's pose 0, 7 or 6: counter 0 = 0, `Party_DropIn(0)`, al 1; else al 0 - `Area36_StepHook` with z `0x29` for `0x23` |
+| `0x40B410` | `Area59_StepHook` | `0x5E` | `Area_StepHook`'s case for area 59 | kHook | `Area_ZoneId` 2, story flag `0x33`, the step's high words x `0x46..0x48`, z `0x29..0x2B`, the leader's pose 0, 7 or 6: counter 0 = 0, `Party_DropIn(0)`, al 1; else al 0 - `Area36_StepHook` with z `0x29` for `0x23` |
 | `0x40B470` | `Area59_Trigger24` | `0x5D` | object trigger 24 | kCallee | `ScriptFlags_Set40`; the focus object (read afresh each time) `+1 = 4`, `+0x83 = 0`, word `+0x8A = 0`; tail kind 4 with sub-kind 5 and counter 3 = the focus object's index `(pointer - Sprite_Objects) / 0xA4` (signed, truncated toward 0; the low byte); al 0 |
 | `0x40B4D0` | `Area59_EffectRun` | `0x12` | `Effect_KindHandlers` entry `0xB6` (the dword `0x655628`; in 59's block) | kState | `jmp [Sprite_Current[1] * 4 + Area59_EffectStates]` |
 | `0x40B4F0` | `Area59_EffectGround` | `0x2D` | `Area59_EffectStates[0]`; also entry 0 of areas 36, 100, 112, 116, 143, 146's effect tables | kState | `+0x3C` = `(s16)AreaMap_Elevation(x, z) << 16`; `+1` one on (`Sprite_Current` read again after the call) |
@@ -231,7 +231,7 @@ recorders while the fuzz runs) and areas 63 / 64's weights (regions).
   one clear, or any; the fall's state index 0..2 (always: an index past 2
   aborts ours and jumps to data in the clone), its height at the signed
   word's edges, `+5` 0 and the two flag words' bit 3 clear half the time;
-  area 57's list byte 0..7; the step hook as area 36's (`Cond_ByteFD`,
+  area 57's list byte 0..7; the step hook as area 36's (`Area_ZoneId`,
   pose, flag `0x33`, each failing alone; the high words on and one off each
   edge of x `0x46..0x48`, z `0x29..0x2B`, with a high byte); the effect
   index 0..1; area 62's `+0x89` at 6 and beside; the tail's state at 0, 1,
@@ -335,7 +335,7 @@ Planted one at a time in `area_w1d.cpp` by a script (the scratch `controls.py`, 
 | E7 | `Area59_StepHook` | z from 0x2A | 184 |
 | E8 | `Area59_StepHook` | x span 4 | 80 |
 | E9 | `Area59_StepHook` | pose 5 for 6 | 163 |
-| E10 | `Area59_StepHook` | Cond_ByteFD 3 | 3492 |
+| E10 | `Area59_StepHook` | Area_ZoneId 3 | 3492 |
 | E11 | `Area59_StepHook` | flag 0x34 | 2724 |
 | E12 | `Area59_StepHook` | answers 2 | 369 |
 | E13 | `Area59_StepHook` | x high word as a byte | 40 |

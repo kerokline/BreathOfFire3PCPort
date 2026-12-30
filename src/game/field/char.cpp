@@ -27,7 +27,7 @@ namespace {
 // sprite-family pointer; it is used below +0x80 only (the sprite head every
 // family shares) unless the pointer is a Sprite_Objects / Sprite_ObjectsExtra /
 // Sprite_Kind2 record. rv::As<records::PartyMember>(p) is given party members
-// (ObjTrio, Field_State).
+// (Party_Members, Field_State).
 using move_script::SetWord;
 
 using move_script::Word;

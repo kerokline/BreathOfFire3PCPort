@@ -51,7 +51,7 @@ a `.data` cell (a kind's table) unless said otherwise.
 | 3 | `EffectKind63_Shrink` `0x482550` | the disc, E4D's tint `0x48CA90`, the sprites refreshed; radius down 10, rim down 2; at 0 or below the counter `0x903848` up, `+1` up |
 | 4 | `EffectKind63_WaitCue` `0x4825D0` | the counter at 0x2B: `+9` = 0x10, `+1` = 5; the tint, the sprites (a tail `jmp`) |
 | 5 | `EffectKind63_FadeOut` `0x482600` | `+9` down; not 0: the tint's three bytes down 6; 0: `+1` = 6; the tint, the sprites |
-| 6 | `EffectKind63_End` `0x482650` | each member below `Field_MemberCount`: `ObjTrio` record `+0x29` = 6; `Effect_Release` |
+| 6 | `EffectKind63_End` `0x482650` | each member below `Field_MemberCount`: `Party_Members` record `+0x29` = 6; `Effect_Release` |
 
 `EffectKind63_RefreshSprites` `0x4826B0` (called by state 3, tail-jumped to by
 4 and 5): with `Sprite_Current` each of the thirty `Sprite_Objects` records
@@ -184,7 +184,7 @@ among the sites not yet moved). Where the original indexes past a table or a
 pool ours aborts with a `Fatal` naming the function (the round-nine rule;
 nothing in the fuzz reaches it): the dispatchers past their tables (kind 0x69's
 past its stack table of three), the parts past their four steps, a spark past
-its two states, a member index past `ObjTrio`'s three records, and a spawned
+its two states, a member index past `Party_Members`'s three records, and a spawned
 record past the twenty (section 7).
 
 ## 3. The tables and the arguments pushed with leftovers
@@ -238,7 +238,7 @@ The nine `.data` state tables are `DataTable`s and kind 0x69's three stack
 immediates `Imm`s, swapped for recorders on both sides. **Regions** beyond
 effect mode's standard ones: `EffectKind69_Parent` and the spark cursor
 (`0x676268`, 8). Everything else the band touches is standard: the records,
-`Sprite_Current`, `Sprite_Objects`, `ObjTrio`, `Field_MemberCount`,
+`Sprite_Current`, `Sprite_Objects`, `Party_Members`, `Field_MemberCount`,
 `Field_Request`, `Input_Held`, the counter `0x903848` and the scratch
 `0x903850..0x90385F` (in `0x903840..`), `Prim_VertexScratch`,
 `Camera_ShiftY`, `MapView_Redraw`, `Camera_Angles`, the save block's
@@ -484,7 +484,7 @@ dword) by a count. No equivalent mutant was found.
    the pool is full, then one whenever a record frees). Faithful; whether that
    is meant is the owner's question, not a fault ours fixes.
 4. **The member loops are unchecked.** (D200) `EffectKind63_End` and
-   `_RefreshSprites` walk `ObjTrio` by `Field_MemberCount` (a byte): a count
+   `_RefreshSprites` walk `Party_Members` by `Field_MemberCount` (a byte): a count
    past 3 writes and updates past the three records. Ours aborts past three;
    the count is at most three in play (the party's field objects).
 5. **The dispatchers are unbounded** (D200) (every kind here, kind 0x69's three

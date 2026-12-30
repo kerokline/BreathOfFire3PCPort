@@ -601,8 +601,8 @@ def cmd_run(a):
 # ---------------------------------------------------------------- tier 0
 
 # Peeked once the game is up (docs/state-by-name-tier0.md 5): u16 Game_AreaNumber;
-# the leader's x and z (ObjTrio +0x34, +0x38, what Save_BuildBlock saves);
-# the came-from place (AreaW2c_LastArea, 0x7E091C, 0x7E0920); the play clock.
+# the leader's x and z (Party_Members +0x34, +0x38, what Save_BuildBlock saves);
+# the came-from place (Area_Previous, 0x7E091C, 0x7E0920); the play clock.
 TIER0_PEEKS = [('0x904EFC', 'u16', 'area'), ('0x802D74', 'u32', 'x'), ('0x802D78', 'u32', 'z'),
                ('0x802290', 'u16', 'came_from'), ('0x7E091C', 'u32', 'came_x'), ('0x7E0920', 'u32', 'came_z'),
                ('0x6BC63C', 'u8', 'restart_flag')]

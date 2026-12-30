@@ -150,7 +150,7 @@ owner's route held right for 84 frames from recipe frame 2214. Three variants
 (`mash1.txt`, `mash2.txt`, `mash3.txt` in the run root) keep the route up to
 that frame, then tap right for 400 frames: 1 frame on and 1 off, 2 and 2,
 3 and 3 (30, 15 and 10 presses a second). The third member's x
-(`0x80300C`, ObjTrio 2's +0x34) and the counters were watched every frame.
+(`0x80300C`, Party_Members 2's +0x34) and the counters were watched every frame.
 
 | Taps | Highest held count | Line reached (step 0x14) | Then | The fight starts from |
 |---|---|---|---|---|

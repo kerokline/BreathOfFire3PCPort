@@ -91,12 +91,12 @@ extern "C" void __cdecl EffectKind81_Run(void) {
     Dispatch("EffectKind81_Run", AddressOf(EffectKind81_States), EffectKind81_States_count, 1);
 }
 
-// original 0x4878B0 (state 0): the record's point the leader's (ObjTrio +0x34,
+// original 0x4878B0 (state 0): the record's point the leader's (Party_Members +0x34,
 // +0x38, +0x3C); the drops cleared, the sources placed; +1 up.
 extern "C" void __cdecl EffectKind81_Start(void) {
-    rv::Store<U>(rv::Current<records::EffectObject>()->x, static_cast<std::uint32_t>(ObjTrio[0].x));
-    rv::Store<U>(rv::Current<records::EffectObject>()->z, static_cast<std::uint32_t>(ObjTrio[0].z));
-    rv::Store<U>(rv::Current<records::EffectObject>()->height, static_cast<std::uint32_t>(ObjTrio[0].height));
+    rv::Store<U>(rv::Current<records::EffectObject>()->x, static_cast<std::uint32_t>(Party_Members[0].x));
+    rv::Store<U>(rv::Current<records::EffectObject>()->z, static_cast<std::uint32_t>(Party_Members[0].z));
+    rv::Store<U>(rv::Current<records::EffectObject>()->height, static_cast<std::uint32_t>(Party_Members[0].height));
     SH_CALL(EffectKind81_ClearDrops)();
     SH_CALL(EffectKind81_PlaceSources)();
     NextState();

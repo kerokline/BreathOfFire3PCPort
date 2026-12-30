@@ -103,7 +103,7 @@ addresses the pool by displacement. The rest were read:
 - Not sprite byte 0: text lead bytes (`Text_*`, `MsgBox_Step`, `Commu*`,
   `EffectKind0F_*`), `BattleObj_IdleTint*` (`[0x939FA0]`'s byte),
   `BattleWin_MemberGaugeWait` (a target byte), `EffectKind7D_Input`
-  (`[+0x4C]`'s byte), `FishingPanel_EffectsStep`, and `Fx105_MoteDraw`
+  (`[+0x4C]`'s byte), `FishingPanel_EffectsStep`, and `Kyrie_MoteDraw`
   (a frame piece's flag).
 - `Field_ObjectUpdate` `0x517D47` reads the object's `+0x80` context byte.
   `MoveCmd_Move` `0x578CB1` reads the move-script object `MoveScript_Object`
@@ -111,7 +111,7 @@ addresses the pool by displacement. The rest were read:
 
 `uw_uc2/scan_bit7_pool.py` covers any byte operand whose displacement is
 byte 0 of a record of `Sprite_Objects` (`0x7DEE80`, 30 x `0xA4`),
-`Sprite_ObjectsExtra`, `Sprite_Kind2` or `ObjTrio`. It found
+`Sprite_ObjectsExtra`, `Sprite_Kind2` or `Party_Members`. It found
 `Scena08_Scene4`, and also `Sprite_FindFree` `0x57CD90`
 (`mov dl, [ecx*4 + 0x7DEE80]; test dl, dl`): the first record whose whole
 byte 0 is 0. `Effect_FindFree` `0x589810` does the same over the 20
@@ -170,7 +170,7 @@ among themselves. Every original `Sprite_Draw` call happens as before.
 
 - 4,000 rounds of `Sprite_ProjectA` with the band armed at the build's
   columns, against Capcom's clone with the same stand-ins. The whole
-  field-frame state is compared: 30 objects, 4 extra, `ObjTrio`, both
+  field-frame state is compared: 30 objects, 4 extra, `Party_Members`, both
   lists and counts, and the stand-ins' log. Any sprite in the band must
   change nothing but the side list. The run also counts the sprites noted.
 - A fixed case for the append: 38 entries, then six notes covering each
@@ -211,8 +211,8 @@ already moved (UC's rows 1..7), none of their functions calls `Rand`
 (`grep Rand` over their files: none in `map_field_objects.cpp`,
 `map_layers.cpp`, `rest_3g.cpp` or `sprite_draw.cpp`. In `map_cells.cpp`
 the calls are `MapCell_DrawRising`'s, not `MapCell_DrawQuads`'s. In
-`magic_s24.cpp` they are `Fx105_MoteStart`'s and `Fx106_*`'s, not
-`Fx105_MoteDraw`'s).
+`magic_s24.cpp` they are `Kyrie_MoteStart`'s and `SpellDeath_*`'s, not
+`Kyrie_MoteDraw`'s).
 
 **The two sweeps** (`EffectKind0D`, `Area172_EffectA5Grow`) are ST's and were
 not touched.

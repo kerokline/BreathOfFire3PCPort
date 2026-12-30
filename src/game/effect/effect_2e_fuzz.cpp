@@ -95,29 +95,29 @@ constexpr sh::Shape kEf = sh::Shape::kEffect;
 constexpr sh::Shape kCa = sh::Shape::kCall;
 // {name, base, size, calls, imms, tables, ours, ret_mask, calm, shape, pointers, state_span, sub_span, kind}
 const sh::Clone kAll[] = {
-    {"EffectKind48_State7_Start", 0x4789D0, 0x6F, E2E_CALLS(kCalls4789D0), nullptr, 0, nullptr, 0, E2E_FN(EffectKind48_State7_Start), 0, false, kEf, 0, 0, 0, 0x48},
-    {"EffectKind48_State7_Swell", 0x478A40, 0x6F, E2E_CALLS(kCalls478A40), nullptr, 0, nullptr, 0, E2E_FN(EffectKind48_State7_Swell), 0, false, kEf, 0, 0, 0, 0x48},
-    {"EffectKind48_State7_Widen", 0x478AB0, 0x34, E2E_CALLS(kCalls478AB0), nullptr, 0, nullptr, 0, E2E_FN(EffectKind48_State7_Widen), 0, false, kEf, 0, 0, 0, 0x48},
-    {"EffectKind48_State7_Lift", 0x478AF0, 0x34, E2E_CALLS(kCalls478AF0), nullptr, 0, nullptr, 0, E2E_FN(EffectKind48_State7_Lift), 0, false, kEf, 0, 0, 0, 0x48},
-    {"EffectKind48_State8_Run", 0x478B30, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, E2E_FN(EffectKind48_State8_Run), 0, false, kEf, 0, 0, 2, 0x48},
-    {"EffectKind48_State8_Start", 0x478B50, 0x86, E2E_CALLS(kCalls478B50), nullptr, 0, nullptr, 0, E2E_FN(EffectKind48_State8_Start), 0, false, kEf, 0, 0, 0, 0x48},
-    {"EffectKind48_State8_Turn", 0x478BE0, 0x45, E2E_CALLS(kCalls478BE0), nullptr, 0, nullptr, 0, E2E_FN(EffectKind48_State8_Turn), 0, false, kEf, 0, 0, 0, 0x48},
-    {"EffectKind48_State9_Run", 0x478C30, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, E2E_FN(EffectKind48_State9_Run), 0, false, kEf, 0, 0, 3, 0x48},
-    {"EffectKind48_State9_Start", 0x478C50, 0x64, E2E_CALLS(kCalls478C50), nullptr, 0, nullptr, 0, E2E_FN(EffectKind48_State9_Start), 0, false, kEf, 0, 0, 0, 0x48},
-    {"EffectKind48_State9_Emit", 0x478CC0, 0x59, E2E_CALLS(kCalls478CC0), nullptr, 0, nullptr, 0, E2E_FN(EffectKind48_State9_Emit), 0, false, kEf, 0, 0, 0, 0x48},
-    {"EffectKind48_State9_Drain", 0x478D20, 0xF, E2E_CALLS(kCalls478D20), nullptr, 0, nullptr, 0, E2E_FN(EffectKind48_State9_Drain), 0, false, kEf, 0, 0, 0, 0x48},
-    {"EffectKind48_State10_Run", 0x478D30, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, E2E_FN(EffectKind48_State10_Run), 0, false, kEf, 0, 0, 2, 0x48},
-    {"EffectKind48_State10_Start", 0x478D50, 0x98, E2E_CALLS(kCalls478D50), nullptr, 0, nullptr, 0, E2E_FN(EffectKind48_State10_Start), 0, false, kEf, 0, 0, 0, 0x48},
-    {"EffectKind48_State10_Turn", 0x478DF0, 0x46, E2E_CALLS(kCalls478DF0), nullptr, 0, nullptr, 0, E2E_FN(EffectKind48_State10_Turn), 0, false, kEf, 0, 0, 0, 0x48},
-    {"EffectKind48_State11_Run", 0x478E40, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, E2E_FN(EffectKind48_State11_Run), 0, false, kEf, 0, 0, 2, 0x48},
-    {"EffectKind48_State11_Start", 0x478E60, 0x5B, E2E_CALLS(kCalls478E60), nullptr, 0, nullptr, 0, E2E_FN(EffectKind48_State11_Start), 0, false, kEf, 0, 0, 0, 0x48},
-    {"EffectKind48_State11_Draw", 0x478EC0, 0x23, E2E_CALLS(kCalls478EC0), nullptr, 0, nullptr, 0, E2E_FN(EffectKind48_State11_Draw), 0, false, kEf, 0, 0, 0, 0x48},
-    {"EffectKind48_State12_Run", 0x478EF0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, E2E_FN(EffectKind48_State12_Run), 0, false, kEf, 0, 0, 8, 0x48},
-    {"EffectKind48_State12_Start", 0x478F10, 0x42, E2E_CALLS(kCalls478F10), nullptr, 0, nullptr, 0, E2E_FN(EffectKind48_State12_Start), 0, false, kEf, 0, 0, 0, 0x48},
-    {"EffectKind48_State12_Travel", 0x478F60, 0x6D, E2E_CALLS(kCalls478F60), nullptr, 0, nullptr, 0, E2E_FN(EffectKind48_State12_Travel), 0, false, kEf, 0, 0, 0, 0x48},
-    {"EffectKind48_State12_Hold", 0x478FD0, 0x5B, E2E_CALLS(kCalls478FD0), nullptr, 0, nullptr, 0, E2E_FN(EffectKind48_State12_Hold), 0, false, kEf, 0, 0, 0, 0x48},
-    {"EffectKind48_State12_Grow", 0x479030, 0x45, E2E_CALLS(kCalls479030), nullptr, 0, nullptr, 0, E2E_FN(EffectKind48_State12_Grow), 0, false, kEf, 0, 0, 0, 0x48},
-    {"EffectKind48_State12_Shrink", 0x479080, 0x3C, E2E_CALLS(kCalls479080), nullptr, 0, nullptr, 0, E2E_FN(EffectKind48_State12_Shrink), 0, false, kEf, 0, 0, 0, 0x48},
+    {"EffectKind49_V4Start", 0x4789D0, 0x6F, E2E_CALLS(kCalls4789D0), nullptr, 0, nullptr, 0, E2E_FN(EffectKind49_V4Start), 0, false, kEf, 0, 0, 0, 0x48},
+    {"EffectKind49_V4Swell", 0x478A40, 0x6F, E2E_CALLS(kCalls478A40), nullptr, 0, nullptr, 0, E2E_FN(EffectKind49_V4Swell), 0, false, kEf, 0, 0, 0, 0x48},
+    {"EffectKind49_V4Widen", 0x478AB0, 0x34, E2E_CALLS(kCalls478AB0), nullptr, 0, nullptr, 0, E2E_FN(EffectKind49_V4Widen), 0, false, kEf, 0, 0, 0, 0x48},
+    {"EffectKind49_V4Lift", 0x478AF0, 0x34, E2E_CALLS(kCalls478AF0), nullptr, 0, nullptr, 0, E2E_FN(EffectKind49_V4Lift), 0, false, kEf, 0, 0, 0, 0x48},
+    {"EffectKind49_V5Run", 0x478B30, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, E2E_FN(EffectKind49_V5Run), 0, false, kEf, 0, 0, 2, 0x48},
+    {"EffectKind49_V5Start", 0x478B50, 0x86, E2E_CALLS(kCalls478B50), nullptr, 0, nullptr, 0, E2E_FN(EffectKind49_V5Start), 0, false, kEf, 0, 0, 0, 0x48},
+    {"EffectKind49_V5Turn", 0x478BE0, 0x45, E2E_CALLS(kCalls478BE0), nullptr, 0, nullptr, 0, E2E_FN(EffectKind49_V5Turn), 0, false, kEf, 0, 0, 0, 0x48},
+    {"EffectKind49_V6Run", 0x478C30, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, E2E_FN(EffectKind49_V6Run), 0, false, kEf, 0, 0, 3, 0x48},
+    {"EffectKind49_V6Start", 0x478C50, 0x64, E2E_CALLS(kCalls478C50), nullptr, 0, nullptr, 0, E2E_FN(EffectKind49_V6Start), 0, false, kEf, 0, 0, 0, 0x48},
+    {"EffectKind49_V6Emit", 0x478CC0, 0x59, E2E_CALLS(kCalls478CC0), nullptr, 0, nullptr, 0, E2E_FN(EffectKind49_V6Emit), 0, false, kEf, 0, 0, 0, 0x48},
+    {"EffectKind49_V6Drain", 0x478D20, 0xF, E2E_CALLS(kCalls478D20), nullptr, 0, nullptr, 0, E2E_FN(EffectKind49_V6Drain), 0, false, kEf, 0, 0, 0, 0x48},
+    {"EffectKind49_V7Run", 0x478D30, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, E2E_FN(EffectKind49_V7Run), 0, false, kEf, 0, 0, 2, 0x48},
+    {"EffectKind49_V7Start", 0x478D50, 0x98, E2E_CALLS(kCalls478D50), nullptr, 0, nullptr, 0, E2E_FN(EffectKind49_V7Start), 0, false, kEf, 0, 0, 0, 0x48},
+    {"EffectKind49_V7Turn", 0x478DF0, 0x46, E2E_CALLS(kCalls478DF0), nullptr, 0, nullptr, 0, E2E_FN(EffectKind49_V7Turn), 0, false, kEf, 0, 0, 0, 0x48},
+    {"EffectKind49_V8Run", 0x478E40, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, E2E_FN(EffectKind49_V8Run), 0, false, kEf, 0, 0, 2, 0x48},
+    {"EffectKind49_V8Start", 0x478E60, 0x5B, E2E_CALLS(kCalls478E60), nullptr, 0, nullptr, 0, E2E_FN(EffectKind49_V8Start), 0, false, kEf, 0, 0, 0, 0x48},
+    {"EffectKind49_V8Draw", 0x478EC0, 0x23, E2E_CALLS(kCalls478EC0), nullptr, 0, nullptr, 0, E2E_FN(EffectKind49_V8Draw), 0, false, kEf, 0, 0, 0, 0x48},
+    {"EffectKind49_V9Run", 0x478EF0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, E2E_FN(EffectKind49_V9Run), 0, false, kEf, 0, 0, 8, 0x48},
+    {"EffectKind49_V9Start", 0x478F10, 0x42, E2E_CALLS(kCalls478F10), nullptr, 0, nullptr, 0, E2E_FN(EffectKind49_V9Start), 0, false, kEf, 0, 0, 0, 0x48},
+    {"EffectKind49_V9Travel", 0x478F60, 0x6D, E2E_CALLS(kCalls478F60), nullptr, 0, nullptr, 0, E2E_FN(EffectKind49_V9Travel), 0, false, kEf, 0, 0, 0, 0x48},
+    {"EffectKind49_V9Hold", 0x478FD0, 0x5B, E2E_CALLS(kCalls478FD0), nullptr, 0, nullptr, 0, E2E_FN(EffectKind49_V9Hold), 0, false, kEf, 0, 0, 0, 0x48},
+    {"EffectKind49_V9Grow", 0x479030, 0x45, E2E_CALLS(kCalls479030), nullptr, 0, nullptr, 0, E2E_FN(EffectKind49_V9Grow), 0, false, kEf, 0, 0, 0, 0x48},
+    {"EffectKind49_V9Shrink", 0x479080, 0x3C, E2E_CALLS(kCalls479080), nullptr, 0, nullptr, 0, E2E_FN(EffectKind49_V9Shrink), 0, false, kEf, 0, 0, 0, 0x48},
     {"EffectAngle_Mean", 0x479970, 0x44, nullptr, 0, nullptr, 0, nullptr, 0, E2E_FN(EffectAngle_Mean), 0xFFFFFFFFu, false, kCa, 0, 0, 0, -1},
     {"EffectSphere_Build", 0x47A560, 0x211, E2E_CALLS(kCalls47A560), nullptr, 0, nullptr, 0, E2E_FN(EffectSphere_Build), 0xFF, false, kCa, 0, 0, 0, 0x48},
     {"EffectSphere_Draw", 0x47A780, 0x1CE, E2E_CALLS(kCalls47A780), nullptr, 0, nullptr, 0, E2E_FN(EffectSphere_Draw), 0xFF, false, kCa, 0, 0, 0, 0x48},
@@ -130,8 +130,8 @@ const sh::Clone kAll[] = {
     {"EffectKind4A_DrawGlow", 0x47AF10, 0x15F, E2E_CALLS(kCalls47AF10), nullptr, 0, nullptr, 0, E2E_FN(EffectKind4A_DrawGlow), 0, false, kCa, 0, 0, 0, 0x4A},
     {"EffectKind4B_Run", 0x47AA50, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, E2E_FN(EffectKind4B_Run), 0, false, kEf, 0, 2, 0, 0x4B},
     {"EffectKind4B_Start", 0x47AA70, 0x7F, E2E_CALLS(kCalls47AA70), nullptr, 0, nullptr, 0, E2E_FN(EffectKind4B_Start), 0, false, kEf, 0, 0, 0, 0x4B},
-    {"EffectKind4B_Scatter", 0x47AAF0, 0xA3, E2E_CALLS(kCalls47AAF0), nullptr, 0, nullptr, 0, E2E_FN(EffectKind4B_Scatter), 0, false, kEf, 0, 0, 0, 0x4B},
-    {"EffectKind4B_DebrisInit", 0x47B070, 0x10A, E2E_CALLS(kCalls47B070), nullptr, 0, nullptr, 0, E2E_FN(EffectKind4B_DebrisInit), 0, false, kCa, 0, 0, 0, 0x4B},
+    {"EffectKind4B_TurnRays", 0x47AAF0, 0xA3, E2E_CALLS(kCalls47AAF0), nullptr, 0, nullptr, 0, E2E_FN(EffectKind4B_TurnRays), 0, false, kEf, 0, 0, 0, 0x4B},
+    {"EffectKind4B_RayInit", 0x47B070, 0x10A, E2E_CALLS(kCalls47B070), nullptr, 0, nullptr, 0, E2E_FN(EffectKind4B_RayInit), 0, false, kCa, 0, 0, 0, 0x4B},
     {"EffectKind4C_Run", 0x47ABA0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, E2E_FN(EffectKind4C_Run), 0, false, kEf, 0, 2, 0, 0x4C},
     {"EffectKind4C_Start", 0x47ABC0, 0x52, E2E_CALLS(kCalls47ABC0), nullptr, 0, nullptr, 0, E2E_FN(EffectKind4C_Start), 0, false, kEf, 0, 0, 0, 0x4C},
     {"EffectKind4C_Crackle", 0x47AC20, 0x5E, E2E_CALLS(kCalls47AC20), nullptr, 0, nullptr, 0, E2E_FN(EffectKind4C_Crackle), 0, false, kEf, 0, 0, 0, 0x4C},
@@ -266,7 +266,7 @@ const sh::Callee kCallees[] = {
     {E2E_OURS(EffectKind4A_TrailDraw), 0, {}, kPh, 0, 0},
     // point, size (its low word: cx), centre and rim (bl, the byte after it)
     {E2E_OURS(EffectKind4A_DrawGlow), 4, {kW, k16, k8, k8}, kG, 0, 0},
-    {E2E_OURS(EffectKind4B_DebrisInit), 1, {kW}, kG, 0, 0},
+    {E2E_OURS(EffectKind4B_RayInit), 1, {kW}, kG, 0, 0},
     {E2E_OURS(EffectKind4C_DrawSpark), 0, {}, kPh, 0, 0},
     {E2E_OURS(EffectKind4D_DrawColumn), 0, {}, kPh, 0, 0},
     // other groups' of round thirteen, by address (docs/effect_2e.md section 6):
@@ -297,11 +297,11 @@ const sh::Callee kCallees[] = {
 // The ten state tables the dispatchers jump through, read in place; each
 // table's own length to the next a dispatcher names (none bounded by a compare).
 const sh::DataTable kTables[] = {
-    {0x65461C, 2},   // EffectKind48_State8_Steps
-    {0x654624, 3},   // EffectKind48_State9_Steps
-    {0x654630, 2},   // EffectKind48_State10_Steps
-    {0x654638, 2},   // EffectKind48_State11_Steps
-    {0x654640, 8},   // EffectKind48_State12_Steps
+    {0x65461C, 2},   // EffectKind49_V5States
+    {0x654624, 3},   // EffectKind49_V6States
+    {0x654630, 2},   // EffectKind49_V7States
+    {0x654638, 2},   // EffectKind49_V8States
+    {0x654640, 8},   // EffectKind49_V9States
     {0x65466C, 2},   // EffectKind4A_States
     {0x654674, 2},   // EffectKind4B_States
     {0x65467C, 2},   // EffectKind4C_States

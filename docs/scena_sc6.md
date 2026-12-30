@@ -107,13 +107,13 @@ stack (the leap's seven, LeaderEffect's one).
 | `0x54A930` | Scena06_EnterArea | 0x4A0 | state 1 | by the area (0x27, 0x2E, 0x35, 0x4C, 0x57, 0x5C, 0x5E, each read afresh) and counter 2: members' record bits, call-table entries by the selector, run 0x11 / 6, Scena06_PartyCalls, `0x56D6F0`, `0x532ED0`, the camera distance, pass flags; areas 0x2D / 0x41 / 0x57 / 0x10 clear the counters; state 2 on every exit |
 | `0x54ADD0` | Scena06_Run | 0xE | state 2 | the run's handler through `Scena06_Runs` (tail jump) |
 | `0x54ADE0` | Scena06_Run01 | 0x1A4 | run 1 | 7 cases: into area 0x27 twice, a 0xB4-frame count-down on the word `0x8034E6`, flags 3 / 0x3E |
-| `0x54AF90` | Scena06_Run02 | 0x2C0 | run 2 | 11 cases: drop-ins by ObjTrio +8, message 0x42, two effects of kind 0x13, flags 4 / 5 / 7 |
+| `0x54AF90` | Scena06_Run02 | 0x2C0 | run 2 | 11 cases: drop-ins by Party_Members +8, message 0x42, two effects of kind 0x13, flags 4 / 5 / 7 |
 | `0x54B250` | Scena06_Run03 | 0x468 | run 3 | 14 cases: areas 0x2F, 0x35, 0x2D, effects of kind 0x31 / 0x13, music 0x27 / 0x24, sounds, flags 9..0xB, `0x591900(4)`, two members' record bits, `0x533E50` |
 | `0x54B6C0` | Scena06_Run04 | 0x2F4 | run 4 | 16 cases: messages 0xD / 0x1A / 0x29 / 0x13, the kind-2 focus, area 0x5E, flags 0xD..0x10 |
 | `0x54B9C0` | Scena06_Run05 | 0x120 | run 5 | 6 cases: areas 0x35 / 0x57, a stream waited on, flag 0x11 |
 | `0x54BAE0` | Scena06_Run06 | 0x440 | run 6 | 19 cases: area 0x5E three times, message 0x38, a camera pull (Camera_Distance -0x40 a frame for 0x12 frames), effects, zenny `0x591BE0(0x3E8, 0)`, flags 0x10, 0x12..0x14 |
 | `0x54BF20` | Scena06_Run07 | 0x55F | run 7 | 34 steps (29 handlers): areas 0x5C / 0x57, the request 7 with the byte `0x904C9F`, character record 7's two equipment bytes tested, zenny, flags 0x15, 0x17, 0x1A, 0x1B |
-| `0x54C480` | Scena06_Run08 | 0x482 | run 8 | 22 steps (19 handlers): step 0 sorts the three ObjTrio records by +0x89 and resets the second party list; two event battles (`0x532ED0` + `Field_StartEventBattle` 0x19 / 0x1A), areas, requests 6 / 7, flag 0x1C |
+| `0x54C480` | Scena06_Run08 | 0x482 | run 8 | 22 steps (19 handlers): step 0 sorts the three Party_Members records by +0x89 and resets the second party list; two event battles (`0x532ED0` + `Field_StartEventBattle` 0x19 / 0x1A), areas, requests 6 / 7, flag 0x1C |
 | `0x54C910` | Scena06_Run09 | 0x364 | run 9 | 15 cases: area 0x5C and back, event battle 0x1B, flags 0x1D / 0x1F / 0x20, messages 0x2B / 0x29 |
 | `0x54CC80` | Scena06_Run10 | 0x100 | run 10 | 6 cases: drop-ins 7 / 8, `0x587B80`, a stream, `Sound_ResumeAll`, flag 0x24 |
 | `0x54CD80` | Scena06_Run11 | 0x178 | run 11 | 7 cases: messages 8 / 9 / 0xA by flags 0x27 / 0x25, flag 0x25 |
@@ -234,7 +234,7 @@ argument slots (Scena06_Leap's copies, unread by anyone). Where the original pus
   run 6's pull), an effect's in-use byte, the request 0 / 2 / 7 / 6, the
   wait word 0, the hold and the load bytes 0, the selector 0..7 (bit 7
   half the time), the party bytes 0 / 1 / 2 / 5 / other, record 7's two
-  equipment bytes 0 / 1 / 0xFF, ObjTrio +8 2..5, the timer 0..2; per role:
+  equipment bytes 0 / 1 / 0xFF, Party_Members +8 2..5, the timer 0..2; per role:
   the state 0..2, the run 0..17, EnterArea's areas with counter 2's cases,
   the object's +0x86 0..13, each run's case steps and one or two past (any
   step one time in eight), run 7's equipment bytes both set or not, run 8's
@@ -300,7 +300,7 @@ a count in the final pass (the fuzz as committed); the rounds are of 6,000.
 | A7 | Run01 | step 3: timer 0xB5 | refused (415 rounds) |
 | A8 | Run02 | step 0x10: effect life 0x3D | refused (240 rounds) |
 | A9 | Run03 | step 3: effect +0xC 0x701 | refused (197 rounds) |
-| A10 | Run04 | step 2: MoveScript_F3Divisor 0x21 | refused (194 rounds) |
+| A10 | Run04 | step 2: MapView_FollowStep 0x21 | refused (194 rounds) |
 | A11 | Run05 | step 3: stream 1 | refused (355 rounds) |
 | A12 | Run06 | step 6: 0x11 frames | refused (36 rounds) |
 | A13 | Run07 | step 6: the equipment test inverted | refused (137 rounds) |

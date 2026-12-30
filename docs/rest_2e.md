@@ -19,7 +19,7 @@ jumps by the state `0x929F01`, a few states by the step `0x929F02`):
 
 - **The Items screen** (`FieldMenu_States[2]`): its dispatcher `0x58AAE0` and
   table `0x667328` are R2D's. Here: the three arrange steps R2D's `0x58B1C0`
-  (state 5) jumps to through `FieldMenuItems_State5Steps`, states 6 (the discard
+  (state 5) jumps to through `FieldItems_State5Steps`, states 6 (the discard
   prompt), 7 (a consumable used on a member) and 9 (a 32-entry list view), two
   window helpers R2D's states call, and `FieldItems_Sort` with its seven sorts.
   **One divergence** (2026-10-30, DIV-0189): the two consumable sorts
@@ -30,7 +30,7 @@ jumps by the state `0x929F01`, a few states by the step `0x929F02`):
   sort ids), read 2026-10-30: consumables 0, 1, 2; weapons 0, 3; armour
   0, 4, 5; accessories 0, 5 - sort 6 in no row, 0 the hand-arrange step.
 - **The Equipment screen** (`FieldMenu_States[4]`): `FieldEquip_Run` and its
-  states but FS's two choosers (`Equip_ChooseSlot`, `Equip_ChooseItem`, round
+  states but FS's two choosers (`FieldEquip_PickSlot`, `FieldEquip_PickItem`, round
   twelve, [`field_s.md`](field_s.md)), the two "best equipment" previews and
   their apply, the preview helpers FS called by address.
 - **The Ability screen** (`FieldMenu_States[3]`): `FieldAbility_Run`, its ten
@@ -44,7 +44,7 @@ answer `+0xB`) and `WindowRecords` `0x803160` (22 of `0x24`) are the cells.
 
 | Function | Entry | Bytes | Reached by | What |
 |---|---|--:|---|---|
-| `FieldItems_ArrangeCategory` | `0x58B1D0` | 0x15F | `FieldMenuItems_State5Steps[0]` | the category `0x80333E` turned through 0..3 by 0x8000 / 0x2000 (sound 0x101), the top from `0x9398B8`; confirm opens the sort window `0x803358`, step up; cancel state - 3 |
+| `FieldItems_ArrangeCategory` | `0x58B1D0` | 0x15F | `FieldItems_State5Steps[0]` | the category `0x80333E` turned through 0..3 by 0x8000 / 0x2000 (sound 0x101), the top from `0x9398B8`; confirm opens the sort window `0x803358`, step up; cancel state - 3 |
 | `FieldItems_ArrangeHow` | `0x58B330` | 0x17B | [1] | the row `0x803363` over the category's `FieldItems_ArrangeRows` count; confirm: the row's sort id through `FieldItems_Sort`, or 0: the hand-arranged list (step up); cancel step down |
 | `FieldItems_ArrangeMove` | `0x58B4B0` | 0x298 | [2] | the list scroll (section 1.1); confirm picks an entry (`0x803341`) or swaps the pick with the cursor's entry in the id and count lists |
 | `FieldItems_DiscardConfirm` | `0x58B750` | 0x144 | Items state 6 (`0x667340`) | the item's name to text record 0; the yes / no hand by s8 `0x929F0B`, flipped by 0x2000 / 0x8000; yes clears the id and count; state - 3 |
@@ -66,21 +66,21 @@ answer `+0xB`) and `WindowRecords` `0x803160` (22 of `0x24`) are the cells.
 | `FieldMenu_CountdownState` | `0x58C310` | 0x23 | `FieldEquip_States[1]`, [4], `FieldAbility_States[1]` | the timer down, at 0 the state up |
 | `FieldEquip_TopMenu` | `0x58C340` | 0x152 | [2] | four entries (`FieldEquip_TopHelp`), 0x8000 then 0x2000 both tested; confirm state up, cancel state + 5 |
 | `FieldEquip_PickMember` | `0x58C4A0` | 0x2F7 | [3] | the member `0x803340`; cursor 1 / 2 preview the best equipment every frame; confirm: 0 the slot window (state up), 3 state + 5, 1 / 2 `FieldEquip_ApplyPreview` |
-| `Equip_ChooseSlot`, `Equip_ChooseItem` | `0x58C7A0`, `0x58CAE0` | | [5], [6] | FS's (round twelve) |
+| `FieldEquip_PickSlot`, `FieldEquip_PickItem` | `0x58C7A0`, `0x58CAE0` | | [5], [6] | FS's (round twelve) |
 | `FieldEquip_Close` | `0x58CD40` | 0x8D | [7] | the timer up to 4: the windows closed, mode 1, state 0 |
 | `FieldEquip_RemoveSlot` | `0x58CDD0` | 0x1EC | [8] | the slot `0x80333E` 1..5 (a five-case jump table at `+0x1D8`); `FieldEquip_PreviewRemove`; confirm takes the item off (`Inventory_Add`, `Char_RecalcStats`, apply); cancel state - 5 |
 | `FieldEquip_InitWindows` | `0x58CFC0` | 0xF4 | E8 from `FieldEquip_Open` | the screen's window records; `0x803354` = `0x6BDFA8` (the preview) |
 | `FieldEquip_BestByPower` | `0x58D0C0` | 0x220 | E8 (`FieldEquip_PickMember`) | the preview: the weapon with the highest `+0x16` and per armour slot the armour of type 2 + slot with the highest `+0x14` the member can equip |
 | `FieldEquip_BestByOrder` | `0x58D2E0` | 0x290 | E8 | the lowest `+0x14` / `+0x13` first, then the highest `+0x16` / `+0x14` (section 7) |
-| `FieldEquip_ApplyPreview` | `0x58D570` | 0xC6 | E8 (PickMember, RemoveSlot, FS's `Equip_ChooseItem`) | each changed slot through `Inventory_Remove` / `Inventory_Add` by `FieldEquip_SlotCategories`; `Char_RecalcStats` |
-| `FieldEquip_PreviewItem` | `0x58D640` | 0xBD | E8 (FS's `Equip_ChooseItem`) | `0x803341` = whether the chosen item lacks the member's bit; the preview with it in the slot |
+| `FieldEquip_ApplyPreview` | `0x58D570` | 0xC6 | E8 (PickMember, RemoveSlot, FS's `FieldEquip_PickItem`) | each changed slot through `Inventory_Remove` / `Inventory_Add` by `FieldEquip_SlotCategories`; `Char_RecalcStats` |
+| `FieldEquip_PreviewItem` | `0x58D640` | 0xBD | E8 (FS's `FieldEquip_PickItem`) | `0x803341` = whether the chosen item lacks the member's bit; the preview with it in the slot |
 | `FieldEquip_PreviewRemove` | `0x58D700` | 0xA2 | E8 (`FieldEquip_RemoveSlot`) | the preview without the slot's item; al 1 when there was one |
 | `FieldEquip_CloseWindows` | `0x58D7B0` | 0xD | E8 (`FieldEquip_Close`) | two window records cleared |
 | `FieldAbility_Run` | `0x58D7C0` | 0xE | `FieldMenu_States[3]` | jmp through `FieldAbility_States` by `0x929F01` (10) |
 | `FieldAbility_Open` | `0x58D7D0` | 0x44 | `FieldAbility_States[0]` | R2F's `0x58ED40`, sound 0x102, timer 5, `0x929F06` = `0x905BA1`, cursor `0x6BDFB7` 0 |
 | `FieldAbility_TopMenu` | `0x58D820` | 0x198 | [2] | four entries (`FieldAbility_TopHelp`); confirm 1: state + 5 (the arrange), 3: state + 7 (the view), 0 / 2: state up (2: type 3) |
 | `FieldAbility_PickMember` | `0x58D9C0` | 0x27A | [3] | the member `0x8033AA` and (not cursor 2) the list type `0x8033AB`; confirm: the kept cursor from `0x9398C0`, state up |
-| `FieldAbility_PickAbility` | `0x58DC40` | 0x42A | [4] | the cursor 0..9 over `Char_AbilityList`; confirm (cursor 0): `Skill_CanUse`, then flag 0x10 uses it on the member at once (R2D's `0x58A3C0`) or opens the target windows; other cursors: state + 2 |
+| `FieldAbility_PickAbility` | `0x58DC40` | 0x42A | [4] | the cursor 0..9 over `Char_AbilityList`; confirm (cursor 0): `Ability_CanUse`, then flag 0x10 uses it on the member at once (R2D's `0x58A3C0`) or opens the target windows; other cursors: state + 2 |
 | `FieldAbility_PickTarget` | `0x58E070` | 0x24C | [5] | the target `0x929F08`; confirm: R2D's `0x58A3C0(user, target, ability, 0)`, sound 0x109 on 1 / 5, else 0x107 |
 | `FieldAbility_ShareConfirm` | `0x58E2C0` | 0x144 | [6] | yes: `AbilityList_Add(ability, 0, 1, 0)` and the entry cleared; state - 2 |
 | `FieldAbility_ArrangeRun` | `0x58E410` | 0xE | [7] | jmp through `FieldAbility_ArrangeSteps` by `0x929F02` (3) |
@@ -98,7 +98,7 @@ answer `+0xB`) and `WindowRecords` `0x803160` (22 of `0x24`) are the cells.
 ### 1.1 The list scroll
 
 `FieldItems_ArrangeMove`, `FieldItems_ViewList32` and `FieldAbility_ViewBrowse`
-share one shape (FS's `Equip_ChooseItem` and `SharedList_PickShared` have its
+share one shape (FS's `FieldEquip_PickItem` and `SkillNotes_PickShared` have its
 siblings): 0x1000 up a row (cursor above 0; the scroll cell 0xF0 when it goes
 above the top), 0x4000 down below the last entry (0x10 at the top + 9), 4 a page
 up (top 0: cursor 0; top below 9: both less the top; else both less 9), 8 a page
@@ -132,9 +132,9 @@ handlers), and no full-frame fill (nothing for DIV-0041).
   `FieldEquip_RemoveSlot` get bytes over register leftovers and a fourth
   pushed 0 (they read three bytes); `ItemUse_Dispatch`'s id is the record byte
   over the caller's `edx` (the handlers and `Char_HealHp` read `id & 0xFF`).
-  **R2D's `0x58A3C0`** gets the user's record byte over `Skill_CanUse`'s or
+  **R2D's `0x58A3C0`** gets the user's record byte over `Ability_CanUse`'s or
   `Char_AbilityList`'s leftover `edx`, and passes its first argument whole to
-  `Skill_ApCost` and the `0x6672EC` handlers: R2D's to read (section 8); the
+  `Ability_ApCost` and the `0x6672EC` handlers: R2D's to read (section 8); the
   fuzz compares the low bytes. Its fourth argument (0, "not in battle") is the
   extra `push 0` left on the stack by the `Char_AbilityList` call before it.
 - The window coordinates are 16-bit stores of 32-bit arithmetic whose upper
@@ -193,8 +193,8 @@ byte, a party id (from the hash, one whose record is one of the eight).
 
 **Result** (this worktree, `BOF3X_SELFTEST_ONLY=1 BOF3X_SHADOW=rest_2e`, exit
 0): 294,000 rounds, 33,531,669 calls to the stand-ins, **0 mismatches**. Every
-table entry reached (handler recorders 562..2,091 calls each; `Equip_ChooseSlot`
-and `Equip_ChooseItem` among them through `FieldEquip_States`); the thinnest
+table entry reached (handler recorders 562..2,091 calls each; `FieldEquip_PickSlot`
+and `FieldEquip_PickItem` among them through `FieldEquip_States`); the thinnest
 callees `FieldItems_Sort` 1,686, `FieldEquip_BestByPower` 1,231, `0x58F050`
 1,466 calls. The first run failed every round of the party list: the
 disturbance had drawn a member id from the harness's `Next()` (round ten's rule:
@@ -223,7 +223,7 @@ from the hash only) - fixed before anything else.
   remove preview - the menu's code, not "field core".
 - **The tables**: `0x667328` (the Items states, 11) is R2D's dispatcher's and
   left to R2D; `0x667354` holds three entries, all R2E's, read by R2D's
-  `0x58B1C0` - named `FieldMenuItems_State5Steps` by R2D, whose entry in `symbols.toml` stands (this group's own entry for it was removed at the merge: for
+  `0x58B1C0` - named `FieldItems_State5Steps` by R2D, whose entry in `symbols.toml` stands (this group's own entry for it was removed at the merge: for
   the coordinator). Counts by hand: `FieldItems_Sorts` 7 (`0x66739C` follows),
   `FieldEquip_States` 9 (data follows), `FieldAbility_States` 10, its arrange
   steps 3 (the 12-byte rows follow), view steps 5 (R2F's `0x667444` sort table
@@ -387,7 +387,7 @@ the filter, restores and rebuilds. **121 planted, 119 refused** (every one exit 
   (`FieldEquip_PreviewRemove`) after; a turn and a confirm in one frame remove
   the previous slot's item. Reproduced.
 - **`FieldEquip_PreviewItem` writes `0x6BDFA8[slot]`** with the slot byte
-  unbounded (0..5 while FS's `Equip_ChooseItem` runs).
+  unbounded (0..5 while FS's `FieldEquip_PickItem` runs).
 - **`FieldEquip_PickMember`'s sound** compares the old member as signed against
   the new as unsigned: a cursor at 0x80..0xFF sounds unmoved. Harmless.
 - **`FieldItemSort_EquipableFirst` is unreachable** from `FieldItems_ArrangeRows`
@@ -418,12 +418,12 @@ names):
 |---|---|---|---|
 | `FieldMenu_Run` | ours | `FieldAbility_Run`, `FieldEquip_Run` | `FieldMenu_States[3]`, `[4]` |
 | `0x58AAE0` | R2D | `FieldItems_DiscardConfirm`, `_UseOnMember`, `_ViewList32` | table `0x667328` [6], [7], [9] |
-| `0x58B1C0` | R2D | the three arrange steps | `FieldMenuItems_State5Steps` |
+| `0x58B1C0` | R2D | the three arrange steps | `FieldItems_State5Steps` |
 | `0x58AAF0` | R2D | `FieldItems_InitWindows` | E8 |
 | `0x58B130` | R2D | `FieldItems_CloseWindows` | E8 |
 | `0x58EE50`, `0x58EEC0`, `0x58EF60`, `0x58F370`, `0x590020` (2) | R2F | `FieldMenu_SwapBytes` | E8 |
-| `PartyForm_Swap` (2), `SharedList_Compact`, `_SortCostDown`, `_SortCostUp` | FS (ours) | `FieldMenu_SwapBytes` | `SH_AT(at::kSwapBytes)`, rebound |
-| `Equip_ChooseItem` | FS (ours) | `FieldEquip_PreviewItem`, `FieldEquip_ApplyPreview` | `SH_AT(at::kEquipPreview / kEquipApply)`, rebound |
+| `PartyForm_Swap` (2), `SkillNotes_Compact`, `_SortCostDown`, `_SortCostUp` | FS (ours) | `FieldMenu_SwapBytes` | `SH_AT(at::kSwapBytes)`, rebound |
+| `FieldEquip_PickItem` | FS (ours) | `FieldEquip_PreviewItem`, `FieldEquip_ApplyPreview` | `SH_AT(at::kEquipPreview / kEquipApply)`, rebound |
 
 **Harness rows that list a function of this group**: `scenario_harness.cpp`'s
 standard field row `"0x58BD50"` (`FxSwap`, two whole pointers, garbage answer)

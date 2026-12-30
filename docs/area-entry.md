@@ -31,7 +31,7 @@ mattered (below) in the MIPS itself.
 | `0x531F90` | `Party_DropIn` | `0x227` | `FUN_801BF1A8` (call-anchored) | 393 | the party placed from an entry of the area's placement table |
 | `0x5321C0` | `Party_SetUpMembers` | `0xE6` | `FUN_801BF56C` (callers) | 1 | the first `count` party records set up for the area |
 | `0x5322D0` | `Party_SwapMembers` | `0x10C` | `FUN_801BF730` (call-anchored) | 1 | two party records trade places |
-| `0x5323E0` | `ObjTrio_SwapFields` | `0x16A` | `FUN_801BF918` (call-anchored) | 3 | the fields that go with the member, exchanged |
+| `0x5323E0` | `Party_Members_SwapFields` | `0x16A` | `FUN_801BF918` (call-anchored) | 3 | the fields that go with the member, exchanged |
 
 `0x5323E0` was not in the queue: it is `Party_SwapMembers`' one unowned
 callee, call-free and fully fuzzable, so it was taken rather than stood in
@@ -111,7 +111,7 @@ both "place the kind-2 object after", and a kind in bits 6-7:
 - **0** - exactly N members, else 1. N wanted members follow, each a member
   number or `0x80` for "any record not yet taken". The party list
   `0x904062` is copied to a scratch "free" list; for each wanted member the
-  lowest record (`ObjTrio + 0x14C * j`, j below `Field_MemberCount`) holding it
+  lowest record (`Party_Members + 0x14C * j`, j below `Field_MemberCount`) holding it
   at `+0x89`, or for `0x80` the first record not struck out, is taken: its
   `+0x2C` byte, its slot, and the free list struck (`0xFF`). A wanted member
   nobody holds is 1; a wildcard with nothing free takes nothing. The party
@@ -133,7 +133,7 @@ Kept as the original has it:
 - The three scratch lists are the PSX scratchpad's `+0`, `+4`, `+8` (PC
   `0x903850`, `0x903854`, `0x903858`): four bytes apart, and N is not limited,
   so a kind-0 entry with N above 4 overruns one list with the next, as on the
-  PSX. Kind 0 needs N equal to the member count, and `ObjTrio` holds three
+  PSX. Kind 0 needs N equal to the member count, and `Party_Members` holds three
   records, so getting there would take a count the records cannot hold.
 - The first byte is written over the argument's low byte. **No caller reads
   that slot afterwards**: a scan of all 393 call sites tracking `esp` from the
@@ -165,11 +165,11 @@ loaded into `0x80D380 + +5 * 64` (`Sprite_LoadPalette(.., 0)`). Then the low
 three bits of `Field_ScriptFlags2` cleared. The record pointer is kept across
 the calls but `Sprite_Current` is re-read after `Member_ClearState` and after
 `ScriptContext_Reset`, and the descriptor looked up afresh for each record,
-as the original. The count is not limited to `ObjTrio`'s three records.
+as the original. The count is not limited to `Party_Members`'s three records.
 
 ### `Party_SwapMembers(a, b, keep)` - `0x5322D0`
 
-`ObjTrio_SwapFields(a, b, keep)`; then for record a and then b: made
+`Party_Members_SwapFields(a, b, keep)`; then for record a and then b: made
 `Field_State` and `Sprite_Current`; `Field_MemberSprite(+0x89, slot)`; its
 `+0x80` (0xA4 bytes) copied from the character record
 `0x903A70 + Character_IndexById[+0x89] * 0xA4`; `+0x148` set to
@@ -184,7 +184,7 @@ index: its first 24 bytes are `0..7`, and eight records of `0xA4` from
 `0x903A70` end exactly at `Cond_Flags` (`0x903F90`). The name was given by an
 op that indexes it the same way; a rename is left to whoever owns that entry.
 
-### `ObjTrio_SwapFields(a, b, keep)` - `0x5323E0`
+### `Party_Members_SwapFields(a, b, keep)` - `0x5323E0`
 
 Records `a & 0xFF` and `b & 0xFF` exchange the member `+0x89`; unless `keep`'s
 low byte is set, also `+0x08`, `+0x29`, `+0x138` and the position dwords
@@ -209,7 +209,7 @@ callees too, so each function is tested alone). `Area_Descriptors[0..3]` point
 at four descriptors of the fuzz's own for the duration - one shared link list
 of 17, sixteen placement entries, sixteen alternative lists, and a script
 table per descriptor, so that a descriptor looked up once where the original
-looks it up afresh shows. Compared: `ObjTrio` and three records past it,
+looks it up afresh shows. Compared: `Party_Members` and three records past it,
 `0x903840..0x90387F` (the pending x / z and the scratch lists),
 `0x904060..0x90407F`, the eight character records, the pending area and
 flags, both script-flag words, `Sprite_Current`, `Field_State`, the member
@@ -229,7 +229,7 @@ them (Traps): `Area_ClassifyPending`'s moves the pending cells,
 `Member_ClearState`'s and `ScriptContext_Reset`'s move `Sprite_Current`, its
 palette byte and the area number, `Field_MemberSprite`'s moves `Field_State`
 and the member byte, `Party_SwapMembers`' rewrites the slot list and the member
-count, `ObjTrio_SwapFields`' the member bytes; `Flags_Test`'s returns `0x100`
+count, `Party_Members_SwapFields`' the member bytes; `Flags_Test`'s returns `0x100`
 for "false" to check that only `al` is tested.
 
 **Result:** 40,000 rounds (8,000 per function), 101,441 calls to the

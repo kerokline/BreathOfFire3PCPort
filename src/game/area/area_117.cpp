@@ -34,7 +34,7 @@ using move_script::Word;
 
 unsigned char* Bank() { return At(::bof3::Img(Cond_Flags_addr) + 0xa0); }
 
-unsigned char* PartyRecord(U index) { return At(::bof3::Img(ObjTrio_addr) + index * at::kPartyStride); }
+unsigned char* PartyRecord(U index) { return At(::bof3::Img(Party_Members_addr) + index * at::kPartyStride); }
 
 void SetMessage(unsigned id) { SetWord(At(::bof3::Img(at::kMessage.v)), id); }
 
@@ -168,7 +168,7 @@ void MembersFrame(const TwinTables& t) {
 unsigned char SwitchHook(const TwinTables& t, unsigned x, unsigned z) {
     const auto cx = static_cast<unsigned char>(x);
     const auto cz = static_cast<unsigned char>(z);
-    const unsigned char facing = ObjTrio[0].direction;
+    const unsigned char facing = Party_Members[0].direction;
     unsigned index = 0;
     for (U r = t.switches; r < t.switches_end; r += 4, ++index) {
         const unsigned char* const e = At(r);
@@ -200,9 +200,9 @@ extern "C" void __cdecl Area117_Spawn2AtMember2(void) { SpawnAtMember(2, ::bof3:
 // 0x56DE50) armed, state 0, sub-kind 5. al 0.
 extern "C" unsigned char __cdecl Area117_Trigger33(unsigned char*, unsigned char*) {
     AH_CALL(ScriptFlags_Set40)();
-    AreaW0a_TailKind = 0x2C;
-    AreaW0c_TailState = 0;
-    AreaW0c_TailSub = 5;
+    FieldTail_Kind = 0x2C;
+    FieldTail_State = 0;
+    FieldTail_Arg = 5;
     return 0;
 }
 
@@ -212,9 +212,9 @@ extern "C" void __cdecl Area117_ChoiceArmTailA(void) {
     const unsigned char cursor = static_cast<unsigned char>(AreaW0c_ChoiceAnswer);
     SetMessage(0xFFFF);
     if (cursor != 0) return;
-    AreaW0a_TailKind = 0xA;
-    AreaW0c_TailState = 0;
-    AreaW0c_TailSub = 0x1C;
+    FieldTail_Kind = 0xA;
+    FieldTail_State = 0;
+    FieldTail_Arg = 0x1C;
 }
 
 // original 0x41A000 (choice 1 and handler 5; PSX 0x801F3FF0): the message

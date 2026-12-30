@@ -79,10 +79,10 @@ constexpr unsigned kSourceStride = 0x14;
 constexpr ::bof3::image::Va kSourceCells{0x654C3C};   // 16 pairs of s8: a source's cell (x, z)
 // kDropsMoving: now Effect3d_DropsMoving (symbols.toml). u16: how many drops moved this frame
 constexpr rdata::Const kOne{0x5C41B8};           // float 1.0 (effect_2c_callees.h kOne)
-// kLeaderPoint: now ObjTrio[0].x (symbols.toml). ObjTrio + 0x34: the leader's x, z, height
+// kLeaderPoint: now Party_Members[0].x (symbols.toml). Party_Members + 0x34: the leader's x, z, height
 
 // --- kind 0x82: Sprite_Objects record 0 pushed --------------------------------
 // kObject0X: now Sprite_Objects[0].x (symbols.toml). Sprite_Objects + 0x34
-// kLeaderX: now ObjTrio[0].x (symbols.toml). ObjTrio + 0x34
+// kLeaderX: now Party_Members[0].x (symbols.toml). Party_Members + 0x34
 
 }  // namespace effect_3d::at

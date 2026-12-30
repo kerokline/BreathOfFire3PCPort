@@ -395,7 +395,7 @@ const Region kRegions[] = {
     {0x937F88, 4},               // Sprite_Current
     {BattleE3_CurrentEnemy_addr, 4},
     {at::kPhase.v, 0x260},         // the battle's globals, the drop list, the event hook, the text; to 0x904D00
-    {ObjTrio_addr, 0x3E4},       // ObjTrio
+    {Party_Members_addr, 0x3E4},       // Party_Members
     {0x64B284, 0x1C0},           // constant data from here on - random here, put back after: the item rows 0..2
     {0x675ED8, 0x100},           // the item rows 3
     {at::kAbilityRows.v, 0x8E8},   // the ability rows and the magic files
@@ -525,7 +525,7 @@ Args Seed(unsigned k) {
         if (Half()) e[0x114] = static_cast<unsigned char>(e[0x114] | 0x10);
         static const unsigned char kTurn[] = {0, 1, 2, 3, 4, 0xFF};
         At(::bof3::Img(at::kTurnGate.v))[0] = kTurn[Next() % 6];
-        if (Half()) At(::bof3::Img(at::kFormation.v))[0] = 4;
+        if (Half()) At(::bof3::Img(at::kActKind.v))[0] = 4;
         if (Half()) SetWord(At(::bof3::Img(at::kMagicId.v)), Half() ? 0xA1 : 0x1A1);
         if (Often()) e[0x90] = static_cast<unsigned char>(e[0x90] | 2);
         if (Half()) e[0x111] = static_cast<unsigned char>(e[0x111] & 0x7F);
@@ -535,7 +535,7 @@ Args Seed(unsigned k) {
             e[0x92] = static_cast<unsigned char>(e[0x92] & ~0x64u);
             e[0x93] = static_cast<unsigned char>(e[0x93] & ~0x40u);
             At(::bof3::Img(at::kTurnGate.v))[0] = static_cast<unsigned char>(Next() % 3);
-            if (At(::bof3::Img(at::kFormation.v))[0] == 4 && Half()) At(::bof3::Img(at::kFormation.v))[0] = 5;
+            if (At(::bof3::Img(at::kActKind.v))[0] == 4 && Half()) At(::bof3::Img(at::kActKind.v))[0] = 5;
             else SetWord(At(::bof3::Img(at::kMagicId.v)), Half() ? 0xA0 : 0x1A1);
             if (Half()) At(BattleFlow_AnimGate_addr)[0] = 0;
             else e[0x114] = static_cast<unsigned char>(e[0x114] | 0x10);
@@ -546,7 +546,7 @@ Args Seed(unsigned k) {
             case 6: e[0x92] = static_cast<unsigned char>(e[0x92] | 4); break;
             case 1: e[0x93] = static_cast<unsigned char>(e[0x93] | 0x40); break;
             case 2: At(::bof3::Img(at::kTurnGate.v))[0] = 3; break;
-            case 3: At(::bof3::Img(at::kFormation.v))[0] = 4; SetWord(At(::bof3::Img(at::kMagicId.v)), 0xA1); break;
+            case 3: At(::bof3::Img(at::kActKind.v))[0] = 4; SetWord(At(::bof3::Img(at::kMagicId.v)), 0xA1); break;
             case 4: At(BattleFlow_AnimGate_addr)[0] = 1; e[0x114] = static_cast<unsigned char>(e[0x114] & ~0x10u); break;
             case 5: e[0x90] = static_cast<unsigned char>(e[0x90] & ~2u); break;
             default: break;
@@ -605,7 +605,7 @@ Args Seed(unsigned k) {
     case kActorIsOut: {
         args.a[0] = Garbage(0xFF, Next() % 11);
         const unsigned a = args.a[0] & 0xFF;
-        unsigned char* const r = a < 3 ? At(ObjTrio_addr + a * at::kMemberSize) : EnemyObj(a - 3);
+        unsigned char* const r = a < 3 ? At(Party_Members_addr + a * at::kMemberSize) : EnemyObj(a - 3);
         if (Often()) r[0] = static_cast<unsigned char>(r[0] | 1);
         if (Half()) r[a < 3 ? 0x91 : 0x93] = static_cast<unsigned char>(r[a < 3 ? 0x91 : 0x93] & ~0x40u);
         break;

@@ -256,12 +256,12 @@ extern "C" unsigned char __cdecl Area175_Trigger64(unsigned char* object, unsign
 extern "C" void __cdecl Area175_ChoiceAskZenny6F(void) {
     if (Answer() == 0) {
         SetMessage(0x6F);
-        B(::bof3::Img(AreaW0c_TailSub_addr)) = 0;
+        B(::bof3::Img(FieldTail_Arg_addr)) = 0;
         return;
     }
     if (HasZenny500()) {
         SetMessage(0x7D);
-        B(::bof3::Img(AreaW0c_TailSub_addr)) = 1;
+        B(::bof3::Img(FieldTail_Arg_addr)) = 1;
         return;
     }
     DropFocusTrigger(0x7C);

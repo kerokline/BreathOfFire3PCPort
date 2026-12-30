@@ -18,7 +18,7 @@
 // that gives an item, and the choice seven areas share (arm tail kind 10).
 // Area 166: a pair choice that also arms tail kind 10. Area 167: four choices
 // that arm its tail kind 32, eleven handlers (heights and flags 0x48..0x4C by
-// Cond_ByteFD), the tail kind itself (party drop-ins, area changes, two
+// Area_ZoneId), the tail kind itself (party drop-ins, area changes, two
 // countdowns), an arrive hook, a one-switch cell hook, an init.
 //
 // Every one is a faithful replacement: no DIVERGENCE.md entry is owed. The
@@ -95,9 +95,9 @@ using move_script::Word;
 //   6: the countdown - 1; at 0 ScriptFlags_Clear40, kind and state 0.
 //   0xA: variable 6 0x64: Party_DropIn(5), state 0xB.
 //   0xB: variable 6 0x74: Field_ChangeArea(0xA7, 0x130000, 0x9A0000, 0x87)
-//      with Cond_ByteFD 2, else (0xA7, 0xA0000, 0x1E0000, 0x86); flag 0x4B
+//      with Area_ZoneId 2, else (0xA7, 0xA0000, 0x1E0000, 0x86); flag 0x4B
 //      toggled, 0x4C set, state 0xC.
-//   0xC: variable 6 0: Sound_PlayEffect(0x206) with Cond_ByteFD 0; variable 5
+//   0xC: variable 6 0: Sound_PlayEffect(0x206) with Area_ZoneId 0; variable 5
 //      = 0, kind and state 0.
 //   0x14: variable 6 0x44: Party_DropIn(2), state 0x18.
 //   0x15: Party_DropIn(8), state 0x18.
@@ -105,7 +105,7 @@ using move_script::Word;
 //      ScriptFlags_Clear40, Field_ChangeArea(0xA7, 0x1A8000, 0x560000, 5),
 //      flags 0x48 and 0x49 cleared; 1: (0xA7, 0x200000, 0xF0000, 0x83), 0x48
 //      set, 0x49 cleared; 2: (0xA7, 0x290000, 0x8B0000, 0x84), 0x48 cleared,
-//      0x49 set. Then Sound_PlayEffect(0x205) with Cond_ByteFD 0, flag 0x4A
+//      0x49 set. Then Sound_PlayEffect(0x205) with Area_ZoneId 0, flag 0x4A
 //      set, state 0xC.
 //   0x1E: state 0x1F.
 //   0x1F: Transition_Busy 0: Cond_ByteFE = 0x20, the countdown 0x1E,

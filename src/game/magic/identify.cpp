@@ -84,7 +84,7 @@ void Drop(unsigned char& b) { b = static_cast<unsigned char>(b - 1); }
 // The records as the originals index them, unchecked: a member by its index
 // (stride 0x14C), an enemy by its index (stride 0x128) - the battle index
 // less 3, which a party index sends below the enemy records.
-unsigned char* PartyRec(unsigned i) { return Mem(::bof3::Img(ObjTrio_addr) + i * at::kPartyStride); }
+unsigned char* PartyRec(unsigned i) { return Mem(::bof3::Img(Party_Members_addr) + i * at::kPartyStride); }
 
 unsigned char* EnemyRec(int i) { return Mem(::bof3::Img(Battle_Enemies_addr) + static_cast<std::uint32_t>(i) * at::kEnemyStride); }
 

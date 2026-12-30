@@ -126,11 +126,11 @@ void Disturb() {
     case 8: Transition_Busy = static_cast<std::uint16_t>(v % 2 ? 0 : v); break;
     case 9: Camera_Distance = static_cast<short>(v % 2 ? 0x5DC - 0x32 : static_cast<int>(h >> 16)); break;
     case 10: SetWord(At(0x929ECC), h >> 16); break;
-    case 11: Cond_ByteFA = static_cast<signed char>(v % 2 ? 0xE + v % 4 : v); break;
+    case 11: Scenario_Chapter = static_cast<signed char>(v % 2 ? 0xE + v % 4 : v); break;
     case 12: Field_StatusBits = static_cast<unsigned char>(v); break;
     case 13: At(at::kKind2XHigh)[0] = static_cast<unsigned char>(v); break;
     case 14: At(FieldModes_Pending_addr + (v % 12))[0] = static_cast<unsigned char>(h >> 20); break;
-    case 15: At(AreaW1f_MusicCurrent_addr)[0] = static_cast<unsigned char>(v % 3 == 0 ? 0xFF : h >> 20); break;
+    case 15: At(Area_MusicTrack_addr)[0] = static_cast<unsigned char>(v % 3 == 0 ? 0xFF : h >> 20); break;
     case 16: At(Music_Track_addr)[0] = static_cast<unsigned char>(v % 3 == 0 ? 0xFF : h >> 20); break;
     case 17: At(Area_EnterTransition_addr)[0] = static_cast<unsigned char>(v % 3 == 0 ? 0xFE : v % 3 == 1 ? 0xFF : h >> 20); break;
     case 18: At(at::kClock + v % 4)[0] = static_cast<unsigned char>(v % 2 ? 0 : h >> 20); break;
@@ -497,7 +497,7 @@ const Region kRegions[] = {
     {at::kBootClear, at::kBootClearBytes},   // the game state Boot_Task zeroes: the start position, the config bytes,
                                              // Cond_Flags, the clock, the party byte, the track, the countdowns
     {0x904A90, 0x70},          // 0x904AAA, 0x904AE5
-    {AreaW1f_MusicCurrent_addr, 1},
+    {Area_MusicTrack_addr, 1},
     {ModeFlow_AreaTransition_addr, 0x1E}, // the kind, the entry walk, Game_AreaNumber
     {0x903580, 0xC0},          // the buttons, Light_Angles, Field_Slots
     {0x9036D0, 1},
@@ -510,9 +510,9 @@ const Region kRegions[] = {
     {at::kTintMarks, 0x1E4},   // the -1 marks, MoveScript_TintRecords, the pool pointer 0x7E0880
     {0x7E0918, 0xC},           // Draw_PassFlags, the last Kind2 X / Z
     {0x7E0940, 4},             // Sprite_Kind2 + 1..3
-    {AreaW2c_LastArea_addr, 2},
+    {Area_Previous_addr, 2},
     {BossSa_WindowPass_addr, 0x760}, // the pass byte, the members' walk bytes, the 22 window records
-    {0x8034E0, 0x12},          // Cond_ByteFA, Field_StatusBits and the byte after, Cond_ByteFD
+    {0x8034E0, 0x12},          // Scenario_Chapter, Field_StatusBits and the byte after, Area_ZoneId
     {at::kWalkPoses, 4},       // constant data, read by Area_EntryWalk: random here, put back after
     {ModeFlow_ButtonDefaults_addr, 0x12},
     {ModeFlow_DefaultLight_addr, 8},
@@ -674,10 +674,10 @@ Args Seed(unsigned k) {
         args.a[0] = Garbage(0xFFFF, Next() % kAreas);
         args.a[3] = Half() ? (Next() | 0x80) : (Next() & ~0x80u);
         if (Half()) Field_Request = 5;
-        if (Half()) At(AreaW1f_MusicCurrent_addr)[0] = 0xFF;
+        if (Half()) At(Area_MusicTrack_addr)[0] = 0xFF;
         if (Half()) At(0x905BA5)[0] = static_cast<unsigned char>(Half() ? 0x80 : 0);
         if (Half()) At(0x9039A3)[0] = static_cast<unsigned char>(Half() ? 8 : 0);
-        if (Half()) Cond_ByteFA = static_cast<signed char>(0xE + Next() % 4);
+        if (Half()) Scenario_Chapter = static_cast<signed char>(0xE + Next() % 4);
         break;
     case EventLeader_PendingFlag_addr:
         args.a[0] = Half() ? Next() % 4 : Garbage(0xFF, Next() % 4);

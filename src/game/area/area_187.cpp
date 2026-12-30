@@ -45,7 +45,7 @@ unsigned char* StoryFlags() { return Mem(::bof3::Img(Cond_Flags_addr) + 0xa0); }
 
 // Field_ChangeArea to the return point (its area word, x, z) with flags 4.
 void ChangeToReturnPoint() {
-    AH_CALL(Field_ChangeArea)(Word(Mem(::bof3::Img(AreaW4d_ReturnArea_addr))), Long(Mem(::bof3::Img(AreaW2d_ReturnPoint_addr))), Long(Mem(::bof3::Img(AreaW4d_ReturnZ_addr))), 4);
+    AH_CALL(Field_ChangeArea)(Word(Mem(::bof3::Img(ReturnPoint_Area_addr))), Long(Mem(::bof3::Img(ReturnPoint_X_addr))), Long(Mem(::bof3::Img(ReturnPoint_Z_addr))), 4);
 }
 
 }  // namespace
@@ -68,7 +68,7 @@ extern "C" void __cdecl Area187_ChoiceFocusPair(void) {
 // original 0x42A280 (Field_ObjectTriggers id 14; a gap of the tool): tail
 // kind 0x1D; al 0.
 extern "C" unsigned char __cdecl Area187_Trigger14(unsigned char*, unsigned char*) {
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 0x1D;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 0x1D;
     return 0;
 }
 
@@ -79,13 +79,13 @@ extern "C" unsigned char __cdecl Area187_Trigger14(unsigned char*, unsigned char
 // Area131_DisarmTail, the byte 0x904152 cleared, story flag 0x77 cleared,
 // Field_ChangeArea to the return point with flags 4.
 extern "C" void __cdecl Area187_TailMessage2(void) {
-    switch (static_cast<signed char>(B(::bof3::Img(AreaW0c_TailState_addr)))) {
+    switch (static_cast<signed char>(B(::bof3::Img(FieldTail_State_addr)))) {
     case 0: {
         AH_CALL(ScriptFlags_Set40)();
         AH_CALL(Msg_OpenScript)(2);
-        const unsigned char state = B(::bof3::Img(AreaW0c_TailState_addr));
+        const unsigned char state = B(::bof3::Img(FieldTail_State_addr));
         Field_Request = 2;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = static_cast<unsigned char>(state + 1);
+        B(::bof3::Img(FieldTail_State_addr)) = static_cast<unsigned char>(state + 1);
         break;
     }
     case 1:
@@ -94,7 +94,7 @@ extern "C" void __cdecl Area187_TailMessage2(void) {
     case 2:
         if (Field_Request == 2) break;
         AH_CALL(Area131_DisarmTail)();
-        B(::bof3::Img(AreaW3c_CampFlag_addr)) = 0;
+        B(::bof3::Img(ReturnPoint_Away_addr)) = 0;
         AH_CALL(Flags_Clear)(StoryFlags(), 0x77);
         ChangeToReturnPoint();
         break;

@@ -35,7 +35,7 @@ namespace solo {
 // or hosted BOF3X_SHADOW=solo. A second call is a Fatal.
 void Solo_Read();
 
-// SoloCharacter on, the live chapter byte Cond_ByteFA (0x8034E0) neither 0
+// SoloCharacter on, the live chapter byte Scenario_Chapter (0x8034E0) neither 0
 // (the intro, the owner's 6a item 3) nor 16 (the attract demo's own chapter,
 // which Area_Enter skips in play), and a champion in the save's mark.
 bool Solo_Active();

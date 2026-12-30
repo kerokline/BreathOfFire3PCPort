@@ -490,7 +490,7 @@ a disc-built or PSP-only install.
 | `0x8015E908` | `Sound_PlayEffect` `0x587740` | by position |
 | `0x8014B848` | `Task_Restart` `0x5A9976` | both EnterGames |
 
-**The actor is `ObjTrio` record 0** (PC `0x802D40`), set up by Begin as
+**The actor is `Party_Members` record 0** (PC `0x802D40`), set up by Begin as
 party member 0's field sprite in slot 0 (`Field_MemberSprite(0, 0)`), with
 the same stores on both sides. Every 10 frames the draw-all steps its facing
 through 0..7 and sets animation 8..15; every frame it queues and ticks it;

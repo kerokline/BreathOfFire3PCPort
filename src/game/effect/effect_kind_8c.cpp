@@ -74,9 +74,9 @@ void CountUp() { Effect4b_Count = Effect4b_Count + 1u; }
 // The leader's x (+0x34) or z (+0x38) moved by `d`, Field_State the leader
 // (made so before the store, as the original).
 void Nudge(unsigned off, U d) {
-    const U v = UL(rv::Bytes(ObjTrio) + off);
-    Field_State = rv::Bytes(ObjTrio);
-    SetUL(rv::Bytes(ObjTrio) + off, v + d);
+    const U v = UL(rv::Bytes(Party_Members) + off);
+    Field_State = rv::Bytes(Party_Members);
+    SetUL(rv::Bytes(Party_Members) + off, v + d);
 }
 
 // States 1 and 4: the first count-down down - at 0, `sound`, the count kept
@@ -128,19 +128,19 @@ extern "C" void __cdecl EffectKind8B_Start(void) {
 }
 
 // original 0x48AB70 (state 1): the counter 0x903849 at 1 or more - the leader
-// (ObjTrio, made Field_State and Sprite_Current) its +0x124 bit 6 set and
+// (Party_Members, made Field_State and Sprite_Current) its +0x124 bit 6 set and
 // animation 0x6F, its +7 kept to bits 0x11; Sprite_Current put back; +1 = 2.
 extern "C" void __cdecl EffectKind8B_Wait(void) {
     const unsigned char n = Byte(::bof3::Img(at::kCounter2.v));
     unsigned char* const saved = Sprite_Current;
     if (n < 1) return;
-    Field_State = rv::Bytes(ObjTrio);
-    Sprite_Current = rv::Bytes(ObjTrio);
-    rv::Bytes(ObjTrio)[0x124] = static_cast<unsigned char>(rv::Bytes(ObjTrio)[0x124] | 0x40);
+    Field_State = rv::Bytes(Party_Members);
+    Sprite_Current = rv::Bytes(Party_Members);
+    rv::Bytes(Party_Members)[0x124] = static_cast<unsigned char>(rv::Bytes(Party_Members)[0x124] | 0x40);
     SH_CALL(Sprite_SetAnimation)(0x6F);
-    const unsigned char b = static_cast<unsigned char>(rv::Bytes(ObjTrio)[0x7] & 0x11);
+    const unsigned char b = static_cast<unsigned char>(rv::Bytes(Party_Members)[0x7] & 0x11);
     Sprite_Current = saved;
-    rv::Bytes(ObjTrio)[0x7] = b;
+    rv::Bytes(Party_Members)[0x7] = b;
     saved[1] = 2;
 }
 
@@ -149,15 +149,15 @@ extern "C" void __cdecl EffectKind8B_Wait(void) {
 // 0x6E, its +7 kept to bits 0x11, Sprite_Current put back and +1 = 3. Else
 // Sprite_Current is left on the leader (section 7).
 extern "C" void __cdecl EffectKind8B_Pose(void) {
-    const bool word = Word(rv::Bytes(ObjTrio) + 0x58) == 0xC;
+    const bool word = Word(rv::Bytes(Party_Members) + 0x58) == 0xC;
     unsigned char* const saved = Sprite_Current;
-    Field_State = rv::Bytes(ObjTrio);
-    Sprite_Current = rv::Bytes(ObjTrio);
-    if (!word || ObjTrio[0].script_hold != 1) return;
+    Field_State = rv::Bytes(Party_Members);
+    Sprite_Current = rv::Bytes(Party_Members);
+    if (!word || Party_Members[0].script_hold != 1) return;
     SH_CALL(Sprite_SetAnimation)(0x6E);
-    const unsigned char b = static_cast<unsigned char>(rv::Bytes(ObjTrio)[0x7] & 0x11);
+    const unsigned char b = static_cast<unsigned char>(rv::Bytes(Party_Members)[0x7] & 0x11);
     Sprite_Current = saved;
-    rv::Bytes(ObjTrio)[0x7] = b;
+    rv::Bytes(Party_Members)[0x7] = b;
     saved[1] = 3;
 }
 
@@ -254,12 +254,12 @@ extern "C" void __cdecl EffectKind8C_SteerBack(void) {
     const unsigned char n = static_cast<unsigned char>(Effect4b_Steps + 1);
     Effect4b_Steps = n;
     if (n >= 8) {
-        const U z = UL(rv::Bytes(ObjTrio) + 0x38) & 0xFFFFF000u;
-        Field_State = rv::Bytes(ObjTrio);
-        SetUL(rv::Bytes(ObjTrio) + 0x38, z);
-        const U x = UL(rv::Bytes(ObjTrio) + 0x34) & 0xFFFFF000u;
+        const U z = UL(rv::Bytes(Party_Members) + 0x38) & 0xFFFFF000u;
+        Field_State = rv::Bytes(Party_Members);
+        SetUL(rv::Bytes(Party_Members) + 0x38, z);
+        const U x = UL(rv::Bytes(Party_Members) + 0x34) & 0xFFFFF000u;
         unsigned char* const s = S();
-        SetUL(rv::Bytes(ObjTrio) + 0x34, x);
+        SetUL(rv::Bytes(Party_Members) + 0x34, x);
         s[1] = 0xF;
         Effect4b_Count = 0;
         Effect4b_Steps = 0;

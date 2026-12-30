@@ -332,5 +332,5 @@ earlier waves' shared functions called by name.
   worktree (the defaults are the repo's own `bof3/` and `analysis/`).
 - Round eight CJ's doc numbers its rows one low in three places:
   `Sparkle_Task` is row **44** (not 43; its pointer at `0x64C41C` is
-  right), `Steal_Task` row **70** (not 69; `0x64C4EC` right). Row 21 is
+  right), `Pilfer_Task` row **70** (not 69; `0x64C4EC` right). Row 21 is
   right.

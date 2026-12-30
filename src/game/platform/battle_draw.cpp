@@ -7,7 +7,7 @@
 //   D3d_DrawLineG2            0x5A18B0..0x5A19FC (0x14D)  code 0x50   -
 //   D3d_DrawLineG3            0x5A1B50..0x5A1D0D (0x1BE)  code 0x58   -
 //   BattleMenu_DrawItemList   0x59CD00..0x59D1F1 (0x4F2)              - (no pair)
-//   BattleMenu_DrawSkillList  0x59D200..0x59D635 (0x436)              - (no pair)
+//   BattleMenu_DrawAbilityList  0x59D200..0x59D635 (0x436)              - (no pair)
 //   AreaMap_TintClut          0x573050..0x573077 (0x28)               PSX 0x801565B4
 //
 // Every call goes through battle_draw::g (battle_draw_callees.h), so that the

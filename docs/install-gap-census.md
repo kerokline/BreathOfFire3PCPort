@@ -211,13 +211,13 @@ Columns:
 | `ChlorineCloud_Offsets` | `0x65A608..0x65A62C` | game-value | all 7 | 1 / 6 | `ChlorineCloud_Start` | cloud at offset 0 | **NEEDS FIX** - P3, owning-function (the PSX twin's immediates, exe-import-engine.md 3.3) |
 | `SnapWave_FacingPhase` | `0x65A678..0x65A67C` | game-value | all 7 | 1 / 3 | magic S04 | phase 0 | **NEEDS FIX** - P3, owning-function (the PSX twin's immediates, exe-import-engine.md 3.3) |
 | `AirRaidImage_ShadeSteps` | `0x65A698..0x65A69C` | game-value | PSX (5) | 1 / 4 | magic S04 | shade 0 | **NEEDS FIX** - P3, owning-function (the PSX twin's immediates, exe-import-engine.md 3.3) |
-| `Magic020Slash_Animations` | `0x65A6DC..0x65A6E8` | game-value | all 7 | 1 / 8 | magic S06 | slash animation 0 | **NEEDS FIX** - P3, owning-function (the PSX twin's immediates, exe-import-engine.md 3.3) |
+| `DisembowelSlash_Animations` | `0x65A6DC..0x65A6E8` | game-value | all 7 | 1 / 8 | magic S06 | slash animation 0 | **NEEDS FIX** - P3, owning-function (the PSX twin's immediates, exe-import-engine.md 3.3) |
 | `WardMote_Tilts` | `0x65A918..0x65A924` | game-value | all 7 | 1 / 5 | `WardMote_PushMatrix` | tilt 0 | **NEEDS FIX** - P3, owning-function (the PSX twin's immediates, exe-import-engine.md 3.3) |
 | `BoneDanceShake_Counts` | `0x65AA64..0x65AA68` | game-value | all 7 | 1 / 3 | magic C2 | shake count 0: **the D.Zombie's Bone Dance never ends on a disc-built install** (issue #149, seen 2026-10-25) | **PLACED 2026-10-25** - an `immref` row on all 7 (`MAGIC057.EMI#3`, the whole-region floor of exe-immediate-places.md 3) |
 | `TornadoMote_Phases` | `0x65AAA8..0x65AAD0` | game-value | all 7 | 1 / 25 | **`Identify_DrawEnemy` / `_DrawMember` / `_DrawItem`** (0x65AAC4.. the question marks); `TornadoMote_Task` below | **the Identify panel's `?` marks blank** (D278, captured 2026-10-13); JP and PSP too by this table | **NEEDS FIX** - **P1**: D278's two `twin` rows (US `0x801F0B88` 4 bytes, `0x801F0B8C` 8), found, not built; the rest P3, owning-function (the PSX twin's immediates, exe-import-engine.md 3.3) |
 | `ReviveHalo_MoteCounts` | `0x65B1D4..0x65B1D8` | game-value | all 7 | 1 / 2 | magic S17 | 0 motes: **the revive halo without its motes on a PSP-only install** (D394, the spell sweep 2026-10-26) | **PLACED** - an `immref` row from `MAGIC077.EMI#3` on the PSX 5 (2026-10-26, exe-immediate-places.md 7.3) and on the PSPs (2026-10-26 night, 7.6: the floor counts the symbol's bytes the `BOOT.BIN` map already holds) |
-| `Magic087_RisePhases` | `0x65B528..0x65B52C` | game-value | all 7 | 1 / 4 | `Magic087_RiseRun` | phase 0 | **NEEDS FIX** - P3, owning-function (the PSX twin's immediates, exe-import-engine.md 3.3) |
-| `Fx106_ShardTables` | `0x65B8F4..0x65B918` | disc-unplaced | PSX (5) | 1 / 18 | `Fx106_DrawSpark` | shards from a zero table | **NEEDS FIX** - P2, `twin` by byte search (windows on the disc): 3 of 3 |
+| `Silence_RisePhases` | `0x65B528..0x65B52C` | game-value | all 7 | 1 / 4 | `Silence_RiseRun` | phase 0 | **NEEDS FIX** - P3, owning-function (the PSX twin's immediates, exe-import-engine.md 3.3) |
+| `SpellDeath_ShardTables` | `0x65B8F4..0x65B918` | disc-unplaced | PSX (5) | 1 / 18 | `SpellDeath_DrawSpark` | shards from a zero table | **NEEDS FIX** - P2, `twin` by byte search (windows on the disc): 3 of 3 |
 | `WhelpBreath_GlowAngles` | `0x65BB24..0x65BB28` | game-value | all 7 | 1 / 3 | magic S27 | angle 0 | **NEEDS FIX** - P3, owning-function (the PSX twin's immediates, exe-import-engine.md 3.3) |
 | `InkPuff_Offsets` | `0x65BE21..0x65BE34` | game-value | all 7 | 1 / 6 | `InkPuff_Start` | offset 0 | **NEEDS FIX** - P3, owning-function (the PSX twin's immediates, exe-import-engine.md 3.3) |
 | `InkInkPuff_Offsets` | `0x65BE50..0x65BE74` | game-value | all 7 | 1 / 6 | `InkInkPuff_Start` | offset 0 | **NEEDS FIX** - P3, owning-function (the PSX twin's immediates, exe-import-engine.md 3.3) |
@@ -225,7 +225,7 @@ Columns:
 | `AuraBreathDome_V` | `0x65C21C..0x65C224` | disc-unplaced | all 7 | 1 / 6 | magic S36 | v 0 | **NEEDS FIX** - P2, `twin` by byte search (windows on the disc): 1 of 1 |
 | `AuraBreathDome_Height` | `0x65C224..0x65C22C` | game-value | all 7 | 1 / 8 | magic S36 | height 0 | **NEEDS FIX** - P3, owning-function (the PSX twin's immediates, exe-import-engine.md 3.3) |
 | `MeteorStrikeChip_Lifts` | `0x65C374..0x65C37F` | game-value | all 7 | 1 / 3 | `MeteorStrikeChip_Launch` / `_Rise` | the four lifts 0 (D267; with the segment's overreach at +0xE) | **NEEDS FIX** - **P2**: D267, a `twin` from `MAGIC226.EMI#3` (whole on JP) with the `BATTLE.EMI#15` segment trimmed |
-| `EffectKind18_08_States` | `0x65DE5E..0x65DE78` | disc-unplaced | JP, US, FR, DE | 1 / 13 | `EffectKind18_09_Pattern`, `_08_DrawFallen` | pattern 0 | **NEEDS FIX** - P2, `twin` by byte search (windows on the disc) (1-2 of 2) |
+| `EffectKind18Sub08_States` | `0x65DE5E..0x65DE78` | disc-unplaced | JP, US, FR, DE | 1 / 13 | `EffectKind18Sub09_Pattern`, `_08_DrawFallen` | pattern 0 | **NEEDS FIX** - P2, `twin` by byte search (windows on the disc) (1-2 of 2) |
 | `EffectKind18Sub1C_States` | `0x65E2DC..0x65E2E0` | game-value | all 7 | 1 / 4 | `_Run` | state numbers 0 | **NEEDS FIX** - P3; PSP: `BOOT.BIN` + one overlay (exe-image-twins-1013.md 6); else P3, owning-function (the PSX twin's immediates, exe-import-engine.md 3.3) |
 | `EffectKind18Sub1D_States` | `0x65E2F4..0x65E2F8` | game-value | all 7 | 1 / 4 | `_Run` | as above | **NEEDS FIX** - as above |
 | `EffectKind18Sub21_States` | `0x65E330..0x65E333` | game-value | all 7 | 1 / 3 | `_Run` | as above | **NEEDS FIX** - P3, owning-function (the PSX twin's immediates, exe-import-engine.md 3.3) |
@@ -268,7 +268,7 @@ Columns:
 | `CommuMusic_CloseSteps` | `0x653104..0x653150` | disc-unplaced | FR, DE | 1 / 52 | `CommuMusic_DrawList`, `CommuMusic_CloseDispatch` | FR/DE: the music list's glyphs and steps zero | **NEEDS FIX** - P2, `twin` by byte search (windows on the disc) (1 of 8) |
 | `EffectKind0F_PanelTitles` | `0x653EA0..0x653EB4` | game-value | FR, DE | 1 / 17 | `EffectKind0F_DrawEquipped` / `_DrawItemsA` / `_B` | the fishing equip screen's headings blank on FR / DE (D286) | **NEEDS FIX** - D286: the module's widths in ours (DIV-0069's way) |
 | `Equip_SlotIcons labels` | `0x663660..0x663678` | game-value | FR, DE | 1 / 17 | `menu_windows` `kEquipLabel` 0x663668, `field_o` `kExpLabel` 0x663670 | the field panel's EQUIP / EXP labels blank on FR (EXP) and DE (both) - not measured; whether a layer writes them not checked | **NEEDS FIX** - P3; the FR/DE discs re-lay the words (as D286); a layer entry or the module's widths |
-| `SharedList_SortSteps` | `0x664288..0x664298` | game-value | FR, DE | 1 / 9 | `SharedList_DrawList`, `_SortStep` (the `SKILL` slot 0x664290) | a sort label blank on FR / DE (not measured) | **NEEDS FIX** - P3; FR/DE re-lay; a layer entry |
+| `SkillNotes_SortSteps` | `0x664288..0x664298` | game-value | FR, DE | 1 / 9 | `SkillNotes_DrawList`, `_SortStep` (the `SKILL` slot 0x664290) | a sort label blank on FR / DE (not measured) | **NEEDS FIX** - P3; FR/DE re-lay; a layer entry |
 | `MenuList_GeneWinSteps` | `0x66B1F1..0x66B1F8` | game-value | FR, DE | 1 / 3 | `MenuList_GeneWinDraw` | gene window bytes on FR / DE (the AP label is D263, fixed) | **NEEDS FIX** - P3; P3, owning-function (the PSX twin's immediates, exe-import-engine.md 3.3) |
 | `EffectKind86_States` | `0x654D84..0x654D9C` | disc-unplaced | DE | 1 / 13 | `EffectKind86_Spawn` | DE: as the game-value row | **NEEDS FIX** - P2, `twin` by byte search (windows on the disc) (1 of 2) |
 | `EventScript_OpLengths+0x10 (0x663B20 light pair)` | `0x663B1C..0x663B28` | game-value | pJP, pEU | 1 / 2 | `Area_Enter` (`mode_flow` `kDefaultLight` 0x663B20, two dwords for `Light_Angles`) | PSP: the default light angles 0 at every area entry (not measured) | **NEEDS FIX** - **P2** (PSP); `BOOT.BIN` and `MAGIC095` hold the 12 bytes (exe-image-twins-1013.md 6): a `twin` from `BOOT.BIN` |
@@ -669,7 +669,7 @@ before I43 step 4.
 11. The disc-unplaced rows with windows found (TW, twins 1 to 3):
     - **FIXED:**
       - `Area115_Sprites` / `_Buttons`, world map 115's legend frame (all 7);
-      - `EffectKind99_States`, `Fx106_ShardTables` (PSX 5);
+      - `EffectKind99_States`, `SpellDeath_ShardTables` (PSX 5);
       - `EffectKind33_SignX` / `_SignZ` (AREA026, chosen by kind 0x33's handler);
       - `EffectKindA0_States`, `AuraBreathDome_V`;
       - `MagicBallOrb_Shades`, pairs 0..7;
@@ -677,7 +677,7 @@ before I43 step 4.
       - `Area121_Cells` (PSX 5);
       - both `Area146_EffectStates` rows (area 148's attach vectors, RD 4);
       - `EffectKind3C_Op` (US, EU, FR);
-      - `EffectKind18_08` / `Sub5D`;
+      - `EffectKind18Sub08` / `Sub5D`;
       - `EffectKind86_States`, whole on all 7 (an EventOp operand);
       - `Fish_Kinds+0x72A` (JP).
     - **HARMLESS (unread):** `MagicBallOrb_Shades+0x10`, pairs 8 and 9. Only
@@ -737,7 +737,7 @@ Added by the round:
     `EffectKind65_ShakeSteps`, `EffectKind6D_States+0x48` (PSX 5),
     `EffectKind9A_Branches` (PSX 5);
   - `ChlorineCloud_Offsets`, `SnapWave_FacingPhase`,
-    `Magic020Slash_Animations`, `Magic087_RisePhases+0x8`,
+    `DisembowelSlash_Animations`, `Silence_RisePhases+0x8`,
     `WhelpBreath_GlowAngles`, `InkPuff_Offsets+0x11`, `InkInkPuff_Offsets`;
   - `BreathMote_Angles` (US, EU, DE; the zero-tail end);
   - `EffectKind18Sub1C`, `1D`, `33`, `64` (PSX 5; PB's twins on the PSPs);
@@ -746,7 +746,7 @@ Added by the round:
 - **The FR / DE language rows** (LA, under the layer):
   - D286's headings (DIV-0069);
   - `Equip_SlotIcons` labels (group 21);
-  - `SharedList_SortSteps+0xC` (group 22);
+  - `SkillNotes_SortSteps+0xC` (group 22);
   - `MenuList_GeneWinSteps+0x25` / `+0x27` (group 23).
 - **D289**, the faerie names (group 16's slots; DIV-0064, the owner's
   confirmation pending).
@@ -756,7 +756,7 @@ Added by the round:
   (group 24, 2026-10-26, D393: `MAGIC003.EMI`'s records, `BOOT.BIN`'s on the
   PSPs; the JP builds' words are the same English, drawn by their own page).
 
-**HARMLESS (unread):** `SharedList_SortSteps+0xC`'s `SKILL` slot `0x664290`, which
+**HARMLESS (unread):** `SkillNotes_SortSteps+0xC`'s `SKILL` slot `0x664290`, which
 nothing in `BOF3.exe` reads (LA 2.3).
 
 **OWNER CALL:**

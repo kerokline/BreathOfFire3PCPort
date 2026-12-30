@@ -39,7 +39,7 @@ CodePlace( / VaOf( and outside a static_assert:
             parameter is an integer address cast straight to a pointer:
             discovered in the scope, plus reinterpret_cast<T*>(...) itself).
             Stage C1's shell.cpp:237 `At(kBlocks)` and magic_harness's
-            `Mem(ObjTrio_addr + ...)` were this shape (c1 sweep3 / sweep6).
+            `Mem(Party_Members_addr + ...)` were this shape (c1 sweep3 / sweep6).
   fncast    a cast to a function-pointer type (Fn<>, Raw<>, As<>, H<>, a
             template argument or reinterpret_cast<> naming a function-pointer
             type or an alias of one) whose argument begins with a code VA

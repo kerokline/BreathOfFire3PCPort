@@ -39,8 +39,8 @@ void AddWord(unsigned char* p, int v) { SetWord(p, static_cast<unsigned>(Word(p)
 // originals' `shl 7`).
 unsigned char* EffectAt(unsigned slot) { return rv::Bytes(&Effect_Objects[slot]); }
 
-// ObjTrio record `m` (0x14C bytes; not checked, as the originals' index).
-unsigned char* PartyRecord(unsigned m) { return Mem(::bof3::Img(ObjTrio_addr) + m * at::kPartyStride); }
+// Party_Members record `m` (0x14C bytes; not checked, as the originals' index).
+unsigned char* PartyRecord(unsigned m) { return Mem(::bof3::Img(Party_Members_addr) + m * at::kPartyStride); }
 
 // The high word of a 16.16 position, as the hooks read it (a word at +2).
 std::uint16_t High(std::int32_t v) { return static_cast<std::uint16_t>(static_cast<U>(v) >> 16); }
@@ -54,14 +54,14 @@ unsigned char Answer() { return B(::bof3::Img(AreaW0c_ChoiceAnswer_addr)); }
 // The tail armed: ScriptFlags_Set40, then kind and state.
 void ArmTail(unsigned char kind, unsigned char state) {
     AH_CALL(ScriptFlags_Set40)();
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = kind;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = state;
+    B(::bof3::Img(FieldTail_Kind_addr)) = kind;
+    B(::bof3::Img(FieldTail_State_addr)) = state;
 }
 
 // The tail ended: kind and state 0.
 void EndTail() {
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 0;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 0;
+    B(::bof3::Img(FieldTail_State_addr)) = 0;
 }
 
 // The tail disarmed: ScriptFlags_Clear40, kind and state 0.
@@ -77,7 +77,7 @@ void SetByte(unsigned x, unsigned z, unsigned value) { AH_CALL(AreaMap_SetByte)(
 // 1 on answer 3, area 171's choice 0 on answer 0).
 void ArmTail10() {
     ArmTail(0xA, 5);
-    B(::bof3::Img(AreaW0c_TailSub_addr)) = 0xFF;
+    B(::bof3::Img(FieldTail_Arg_addr)) = 0xFF;
 }
 
 // Areas 169 and 171's rectangle search (0x4269F0, 0x4278B0; one body over a
@@ -192,13 +192,13 @@ void HealStates(signed char state) {
         AH_CALL(Sound_PlayEffect)(0x202);
         AH_CALL(Party_HealJoined)();
         AH_CALL(Transition_Start)(9);
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 2;
+        B(::bof3::Img(FieldTail_State_addr)) = 2;
         return;
     case 2:
         if (Transition_Busy != 0) return;
         AH_CALL(Msg_OpenScript)(1);
         Field_Request = 2;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 3;
+        B(::bof3::Img(FieldTail_State_addr)) = 3;
         return;
     case 3:
         if (Field_Request == 2) return;
@@ -240,15 +240,15 @@ extern "C" void __cdecl Area171_ChoiceArmTail10(void) {
 }
 
 // original 0x427570 (area 171 +0x3C[0] = +0x34[1]; PSX 0x801F3558): the
-// active member's +0x80 bit 0 cleared. The leader's +0x89 5: unless the byte
-// 0x903DB6 is 0x4B, nothing more; else story flag 0x73, map cells (2, 0x21),
+// active member's +0x80 bit 0 cleared. The leader's +0x89 5 (Momo): unless her
+// record's weapon, the byte 0x903DB6, is 0x4B, nothing more; else story flag 0x73, map cells (2, 0x21),
 // (2, 0x22) 0xC0 and (3, 0x21), (3, 0x22) 0, the active member's word +0x8A +
 // 1. Then the leader's +0x89 (read again) 7: tail kind 48 armed at 10.
-extern "C" void __cdecl Area171_Leader89Gate(void) {
+extern "C" void __cdecl Area171_LeaderMomoGate(void) {
     unsigned char* const member = Field_ActiveMember;
     member[0x80] = static_cast<unsigned char>(member[0x80] & 0xFE);
-    if (B(::bof3::Img(ObjTrio_addr) + 0x89) == 5) {
-        if (B(::bof3::Img(AreaW4b_GateKey_addr)) != 0x4B) return;
+    if (B(::bof3::Img(Party_Members_addr) + 0x89) == 5) {
+        if (CharacterRecords[5].weapon != 0x4B) return;
         AH_CALL(Flags_Set)(Story(), 0x73);
         SetByte(2, 0x21, 0xC0);
         SetByte(2, 0x22, 0xC0);
@@ -256,7 +256,7 @@ extern "C" void __cdecl Area171_Leader89Gate(void) {
         SetByte(3, 0x22, 0);
         AddWord(Field_ActiveMember + 0x8A, 1);
     }
-    if (B(::bof3::Img(ObjTrio_addr) + 0x89) == 7) ArmTail(0x30, 0xA);
+    if (B(::bof3::Img(Party_Members_addr) + 0x89) == 7) ArmTail(0x30, 0xA);
 }
 
 // original 0x427600 (area 171 +0x3C[1] = +0x34[2]; PSX 0x801F3650): an effect
@@ -270,10 +270,10 @@ extern "C" void __cdecl Area171_SpawnEffect92(void) {
     SetByte(3, 0x22, 0x89);
 }
 
-// original 0x4276B0 (area 171 +0x40; PSX 0x801F3764): Cond_ByteFD not 3:
+// original 0x4276B0 (area 171 +0x40; PSX 0x801F3764): Area_ZoneId not 3:
 // story flag 0x74 cleared.
 extern "C" void __cdecl Area171_InitClearFlag74(void) {
-    if (Cond_ByteFD != 3) AH_CALL(Flags_Clear)(Story(), 0x74);
+    if (Area_ZoneId != 3) AH_CALL(Flags_Clear)(Story(), 0x74);
 }
 
 // original 0x4276D0 (called by 0x46D7D0, EffectKind70_Run's case for area 171; a gap
@@ -284,24 +284,24 @@ extern "C" void __cdecl Area171_MembersFrame(void) { MembersFrame(at::kRects171)
 // 0x63D84C.
 extern "C" unsigned char __cdecl Area171_MemberRect(unsigned member) { return MemberRect(at::kRects171, member); }
 
-// original 0x427920 (tail kind 48): state 0: Cond_ByteFD 3 -
+// original 0x427920 (tail kind 48): state 0: Area_ZoneId 3 -
 // Transition_Start(8), state 1; else disarmed. 1..3: HealStates. 10: the
 // leader's +0x137 0 - ScriptFlags_Clear40, Party_DropIn(0), the tail ended.
 // 20: message 2, Field_Request 2, state 21. 21: Field_Request not 2 -
 // disarmed. Any other state: nothing.
 extern "C" void __cdecl Area171_TailHealParty(void) {
-    const auto state = static_cast<signed char>(B(::bof3::Img(AreaW0c_TailState_addr)));
+    const auto state = static_cast<signed char>(B(::bof3::Img(FieldTail_State_addr)));
     switch (state) {
     case 0:
-        if (Cond_ByteFD != 3) {
+        if (Area_ZoneId != 3) {
             Disarm();
             return;
         }
         AH_CALL(Transition_Start)(8);
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 1;
+        B(::bof3::Img(FieldTail_State_addr)) = 1;
         return;
     case 10:
-        if (B(::bof3::Img(ObjTrio_addr) + 0x137) != 0) return;
+        if (B(::bof3::Img(Party_Members_addr) + 0x137) != 0) return;
         AH_CALL(ScriptFlags_Clear40)();
         AH_CALL(Party_DropIn)(0);
         EndTail();
@@ -309,7 +309,7 @@ extern "C" void __cdecl Area171_TailHealParty(void) {
     case 20:
         AH_CALL(Msg_OpenScript)(2);
         Field_Request = 2;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0x15;
+        B(::bof3::Img(FieldTail_State_addr)) = 0x15;
         return;
     case 21:
         if (Field_Request == 2) return;
@@ -320,13 +320,13 @@ extern "C" void __cdecl Area171_TailHealParty(void) {
 }
 
 // original 0x427A80 (Area_StepHook's case for area 171, 0x56E1D2):
-// Cond_ByteFD 2 and story flag 0x73 clear: the scratch byte = the flag's
+// Area_ZoneId 2 and story flag 0x73 clear: the scratch byte = the flag's
 // answer (0), then + 1 for each map byte 0x89 at the cell (x, z) (high
 // words), at (x + 1, z) when x has a fraction, at (x, z + 1) when z has one,
 // at (x + 1, z + 1) when both; any counted: tail kind 48 armed at 20. al 0
 // always.
 extern "C" unsigned char __cdecl Area171_StepHook(std::int32_t x, std::int32_t z) {
-    if (Cond_ByteFD != 2) return 0;
+    if (Area_ZoneId != 2) return 0;
     const unsigned char flag = AH_CALL(Flags_Test)(Story(), 0x73);
     if (flag != 0) return 0;
     B(::bof3::Img(at::kScratch.v)) = flag;
@@ -343,10 +343,10 @@ extern "C" unsigned char __cdecl Area171_StepHook(std::int32_t x, std::int32_t z
 }
 
 // original 0x427B50 (Area_ArriveHook's case for area 171, 0x56E593):
-// Cond_ByteFD 3 and story flag 0x74 clear: tail kind 48 armed at 0, al 1;
+// Area_ZoneId 3 and story flag 0x74 clear: tail kind 48 armed at 0, al 1;
 // else al 0.
 extern "C" unsigned char __cdecl Area171_ArriveHook(std::int32_t, std::int32_t) {
-    if (Cond_ByteFD != 3) return 0;
+    if (Area_ZoneId != 3) return 0;
     if (AH_CALL(Flags_Test)(Story(), 0x74) != 0) return 0;
     ArmTail(0x30, 0);
     return 1;
@@ -363,7 +363,7 @@ extern "C" unsigned char __cdecl Area171_Trigger55(unsigned char*, unsigned char
 
 void Area171_Inject() {
     BOF3_INJECT(Area171_ChoiceArmTail10);
-    BOF3_INJECT(Area171_Leader89Gate);
+    BOF3_INJECT(Area171_LeaderMomoGate);
     BOF3_INJECT(Area171_SpawnEffect92);
     BOF3_INJECT(Area171_InitClearFlag74);
     BOF3_INJECT(Area171_MembersFrame);

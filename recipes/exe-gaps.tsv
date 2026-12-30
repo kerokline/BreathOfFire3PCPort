@@ -789,7 +789,7 @@ psx-fr	0x663758	0x663768	gap	game-value	Equip_SlotIcons+0xF8
 psx-fr	0x663774	0x663784	gap	game-value	Equip_SlotIcons+0x114
 psx-fr	0x663790	0x6637A0	gap	game-value	Equip_SlotIcons+0x130
 psx-fr	0x6637AC	0x6637BC	gap	game-value	Equip_SlotIcons+0x14C
-psx-fr	0x664288	0x66428D	language	language	SharedList_SortSteps+0xC
+psx-fr	0x664288	0x66428D	language	language	SkillNotes_SortSteps+0xC
 psx-fr	0x6671EC	0x6671F4	unread	unread	Music_LoadedTrack+0x1E30
 psx-fr	0x669CCC	0x669CD4	gap	language-zero	Encounter_SlotChance+0x1C
 psx-fr	0x669CD8	0x669CE0	language	language	AreaW0b_ItemNameKey
@@ -1028,7 +1028,7 @@ psx-de	0x663758	0x663768	gap	game-value	Equip_SlotIcons+0xF8
 psx-de	0x663774	0x663784	gap	game-value	Equip_SlotIcons+0x114
 psx-de	0x663790	0x6637A0	gap	game-value	Equip_SlotIcons+0x130
 psx-de	0x6637AC	0x6637BC	gap	game-value	Equip_SlotIcons+0x14C
-psx-de	0x664288	0x66428D	language	language	SharedList_SortSteps+0xC
+psx-de	0x664288	0x66428D	language	language	SkillNotes_SortSteps+0xC
 psx-de	0x6671EC	0x6671F4	unread	unread	Music_LoadedTrack+0x1E30
 psx-de	0x669CCC	0x669CD4	gap	language-zero	Encounter_SlotChance+0x1C
 psx-de	0x669CD8	0x669CE0	language	language	AreaW0b_ItemNameKey

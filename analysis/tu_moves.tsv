@@ -27236,3 +27236,20 @@ pc	name	kind	unit	old_path	old_first	old_def	old_last	new_path	base
 		file		src/game/worldmap_area_fuzz.cpp	1	1	811	src/game/area/worldmap_area_fuzz.cpp	b29e27f3
 		file		src/game/yes_no_layout.cpp	1	1	408	src/game/menu/yes_no_layout.cpp	b29e27f3
 		file		src/game/field/leader_panel.cpp	1	1	3566	src/game/field/fishing_panel.cpp	068553b6
+		file		src/game/magic/steal.cpp	1	1	297	src/game/magic/pilfer.cpp	291413dd
+		file		src/game/magic/skill_steal.cpp	1	1	154	src/game/magic/steal.cpp	291413dd
+		file		src/game/shop/shop_browse.cpp	1	1	345	src/game/shop/master_list.cpp	68c37334
+		file		src/game/shop/shared_list.cpp	1	1	974	src/game/shop/skill_notes.cpp	8afbf952	
+		file		src/game/magic/fx_104.cpp	1	1	744	src/game/magic/sirocco.cpp	e8e38df6	
+		file		src/game/magic/fx_105.cpp	1	1	576	src/game/magic/kyrie.cpp	e8e38df6	
+		file		src/game/magic/fx_106.cpp	1	1	436	src/game/magic/spell_death.cpp	e8e38df6	
+		file		src/game/magic/magic_018_row_5.cpp	1	1	141	src/game/magic/giant_growth.cpp	e8e38df6	
+		file		src/game/magic/magic_018_row_53.cpp	1	1	154	src/game/magic/spirit_blast.cpp	e8e38df6	
+		file		src/game/magic/magic_018_row_54.cpp	1	1	164	src/game/magic/double_blow.cpp	e8e38df6	
+		file		src/game/magic/magic_019.cpp	1	1	147	src/game/magic/aura.cpp	e8e38df6	
+		file		src/game/magic/magic_020_lead.cpp	1	1	459	src/game/magic/disembowel.cpp	e8e38df6	
+		file		src/game/magic/magic_087.cpp	1	1	651	src/game/magic/silence.cpp	e8e38df6	
+		file		src/game/magic/magic_092.cpp	1	1	1035	src/game/magic/fireblast.cpp	e8e38df6	
+		file		src/game/magic/magic_114.cpp	1	1	970	src/game/magic/fire_whip.cpp	e8e38df6	
+		file		src/game/magic/magic_115.cpp	1	1	314	src/game/magic/remedy.cpp	e8e38df6	
+		file		src/game/magic/magic_159_child.cpp	1	1	265	src/game/magic/gloom.cpp	e8e38df6	

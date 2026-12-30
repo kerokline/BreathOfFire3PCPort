@@ -20,10 +20,10 @@ constexpr ::bof3::image::CodeVa kWaveMark{bof3::addr::EffectKind18Sub41_DrawPane
                                                     // fourth state, while story flag 0x4F is set and +0xA < 0x19
 constexpr ::bof3::image::CodeVa kWaveStep{bof3::addr::EffectKind18Sub41_DrawRings};    // R3G's: (byte +0xA) - the same state
 
-// --- the leader (ObjTrio record 0) and the map cells --------------------------------
-// kLeaderX: now ObjTrio[0].x (symbols.toml). ObjTrio +0x34: the leader's x, 16.16
-// kLeaderZ: now ObjTrio[0].z (symbols.toml). ObjTrio +0x38: its z, 16.16
-// kLeaderHeight: now ObjTrio[0].height_whole (symbols.toml). ObjTrio +0x3E: the word sub-kind 0x3D sets from the ground
+// --- the leader (Party_Members record 0) and the map cells --------------------------------
+// kLeaderX: now Party_Members[0].x (symbols.toml). Party_Members +0x34: the leader's x, 16.16
+// kLeaderZ: now Party_Members[0].z (symbols.toml). Party_Members +0x38: its z, 16.16
+// kLeaderHeight: now Party_Members[0].height_whole (symbols.toml). Party_Members +0x3E: the word sub-kind 0x3D sets from the ground
 constexpr ::bof3::image::Va kLeaderCellZ{0x905E62};    // the high word of Field_Kind2Z (s16): sub-kind 0x3D's row
 constexpr ::bof3::image::Va kLeaderCellX{0x905E66};    // the high word of Field_Kind2X (s16): its column
 // kStoryFlags: now Cond_Flags[0xa0] (symbols.toml). the story flag row Flags_Test / Flags_Set are handed

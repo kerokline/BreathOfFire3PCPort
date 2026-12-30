@@ -74,7 +74,7 @@ bool Waiting() { return Transition_Busy != 0; }
 
 bool Busy() { return Request() == 2; }   // a message still open
 
-void SetMusicByte(unsigned char v) { AreaW1f_MusicCurrent = v; }
+void SetMusicByte(unsigned char v) { Area_MusicTrack = v; }
 
 void ScriptOr8() { B(::bof3::Img(scena_sc6::at::kScriptFlags)) = static_cast<unsigned char>(B(::bof3::Img(scena_sc6::at::kScriptFlags)) | 8); }       // or byte
 
@@ -312,7 +312,7 @@ unsigned char GuestEquipped(unsigned char yes, unsigned char no) {
 // The request 7 with the byte 0x904C9F `v`, the pass flags 0, a step.
 void Request7(unsigned char v, bool pass, unsigned char step) {
     SetRequest(7);
-    ScenaSc6_Byte904C9F = v;
+    BattleExtra_Request = v;
     if (pass) SetPass(0);
     SetStep(step);
 }
@@ -322,7 +322,7 @@ void Request7(unsigned char v, bool pass, unsigned char step) {
 // the second party list's Field_MemberCount bytes copied to 0x939A10, that
 // list reset to (0, 0xFF, 0xFF), the old count to 0x939A02, the count 1.
 void SortParty() {
-    unsigned char* const trio = &rv::Bytes(ObjTrio)[0];
+    unsigned char* const trio = &rv::Bytes(Party_Members)[0];
     for (unsigned i = 1; i <= 2; ++i) {
         unsigned char* const a = trio + scena_sc6::at::kObjStride * (i - 1);
         for (unsigned j = i; j < 3; ++j) {
@@ -470,7 +470,7 @@ SC6_EXPORT void __cdecl Scena06_Start(void) {
 //   then areas 0x2D, 0x41, 0x57, 0x10 clear the counters.
 SC6_EXPORT void __cdecl Scena06_EnterArea(void) {
     if (Area() == 0x27 && !Flag(3)) {
-        const unsigned selector = AreaW0b_PartySet & 0x7F;
+        const unsigned selector = PartySet_Current & 0x7F;
         SetCounter(0, 0);
         SetCounter(1, 0);
         switch (selector) {
@@ -500,7 +500,7 @@ SC6_EXPORT void __cdecl Scena06_EnterArea(void) {
         SetStep(0);
         SetRun(0x11);
         SH_CALL(Flags_Set)(bits, 0x3C);
-        switch (AreaW0b_PartySet & 0x7F) {
+        switch (PartySet_Current & 0x7F) {
         case 1: CallB(6); CallA(7); break;
         case 2: CallB(4); CallA(7); break;
         case 3: CallB(6); CallA(8); break;
@@ -678,7 +678,7 @@ SC6_EXPORT void __cdecl Scena06_Run02(void) {
         return;
     case 10: {
         if (Busy()) return;
-        const unsigned lead = ObjTrio[0].direction;
+        const unsigned lead = Party_Members[0].direction;
         SetCounter(0, 0xF);
         if (lead == 2) DropIn(4);
         else if (lead == 3) DropIn(5);
@@ -824,7 +824,7 @@ SC6_EXPORT void __cdecl Scena06_Run03(void) {
 
 // original 0x54B6C0: run 4, steps 0..7, 0xA..0xC, 0x14..0x16, 0x1E, 0x1F.
 SC6_EXPORT void __cdecl Scena06_Run04(void) {
-    auto* const member0 = ObjTrio;
+    auto* const member0 = Party_Members;
     switch (Step()) {
     case 0:
         Say(0xD);
@@ -839,7 +839,7 @@ SC6_EXPORT void __cdecl Scena06_Run04(void) {
         if (Counter(0) != 1) return;
         Field_Kind2X = 0x350000;
         Field_Kind2Z = static_cast<std::uint32_t>(member0->z);
-        MoveScript_F3Divisor = 0x20;
+        MapView_FollowStep = 0x20;
         SetStep(3);
         return;
     case 3:
@@ -958,7 +958,7 @@ SC6_EXPORT void __cdecl Scena06_Run05(void) {
 // As the original has it: step 6 moves Camera_Distance by -0x40 a frame for
 // 0x12 frames, counted in counter 3.
 SC6_EXPORT void __cdecl Scena06_Run06(void) {
-    auto* const member0 = ObjTrio;
+    auto* const member0 = Party_Members;
     switch (Step()) {
     case 0:
         DropIn(3);
@@ -1043,7 +1043,7 @@ SC6_EXPORT void __cdecl Scena06_Run06(void) {
         if (Counter(0) != 4) return;
         Field_Kind2X = static_cast<std::uint32_t>(member0->x);
         Field_Kind2Z = static_cast<std::uint32_t>(member0->z);
-        MoveScript_F3Divisor = 0x20;
+        MapView_FollowStep = 0x20;
         SetStep(0x16);
         return;
     case 22:
@@ -1582,10 +1582,10 @@ SC6_EXPORT void __cdecl Scena06_Run12(void) {
         SetStep(0xC);
         RecordB(2) &= 0xFD;
         SetRequest(1);
-        ScenaSc6_Load10 = 1;
+        FieldMenu_DirectTactics = 1;
         return;
     case 0x0C:
-        if (ScenaSc6_Load10 == 0) {
+        if (FieldMenu_DirectTactics == 0) {
             SetPass(0x1F);
             PartyPlace(0x1D0000, 0x1D0000, 0x18);
             MusicPlay(0x45);
@@ -1619,7 +1619,7 @@ SC6_EXPORT void __cdecl Scena06_Run12(void) {
         unsigned char* const bits = Bits();
         SetStep(0x12);
         SH_CALL(Flags_Set)(bits, 1);
-        switch (AreaW0b_PartySet & 0x7F) {
+        switch (PartySet_Current & 0x7F) {
         case 0:
             SetCounter(2, 0);
             ChangeArea(0x43, 0x1D0000, 0x1C0000, 0x82);
@@ -1729,7 +1729,7 @@ SC6_EXPORT void __cdecl Scena06_Run13(void) {
 
 // original 0x54D4F0: run 14, steps 0..2, 5, 0xA..0xD, 0x14..0x17, 0x1E,
 // 0x23. Step 2 gives each member whose party byte is 0 an effect of kind 6
-// (MemberEffect: ObjTrio records 0..2, +6 = 3).
+// (MemberEffect: Party_Members records 0..2, +6 = 3).
 SC6_EXPORT void __cdecl Scena06_Run14(void) {
     switch (Step()) {
     case 0x00:
@@ -1746,7 +1746,7 @@ SC6_EXPORT void __cdecl Scena06_Run14(void) {
     case 0x02:
         if (Busy()) return;
         for (unsigned k = 0; k < 3; ++k)
-            if (B(::bof3::Img(scena_sc6::at::kPartyBytes) + k) == 0) MemberEffect(::bof3::Img(ObjTrio_addr) + scena_sc6::at::kObjStride * k, 3, ::bof3::Img(scena_sc6::at::kPartyBytes) + k);
+            if (B(::bof3::Img(scena_sc6::at::kPartyBytes) + k) == 0) MemberEffect(::bof3::Img(Party_Members_addr) + scena_sc6::at::kObjStride * k, 3, ::bof3::Img(scena_sc6::at::kPartyBytes) + k);
         SetStep(5);
         SetCounter(0, 5);
         return;
@@ -2027,19 +2027,19 @@ SC6_EXPORT void __cdecl Scena06_Run17(void) {
     }
 }
 
-// original 0x54E2F0: an effect of kind 6 for the lead's field object (ObjTrio
+// original 0x54E2F0: an effect of kind 6 for the lead's field object (Party_Members
 // record 0; Sprite_Current is set to it): its +6 the low byte of `arg` +
 // 0x70, +0x10 Scena06_MemberBytes[the first party byte 0x904062]
 // (MemberEffect above). Runs 12 and 14 pass 0x91 and 0x93 (+6 = 1 and 3).
 SC6_EXPORT void __cdecl Scena06_LeaderEffect(unsigned arg) {
-    MemberEffect(::bof3::Img(ObjTrio_addr), static_cast<unsigned char>(arg + 0x70), ::bof3::Img(scena_sc6::at::kPartyBytes));
+    MemberEffect(::bof3::Img(Party_Members_addr), static_cast<unsigned char>(arg + 0x70), ::bof3::Img(scena_sc6::at::kPartyBytes));
 }
 
 // original 0x54E3B0: the call-table entries by the selector Cond_Flags
 // +0x19C & 0x7F: 0 B3 A1, 2 B4 A1, 3 B3 A2, 4 B5 A3, 6 B4 A2; 1, 5 and any
 // other value none.
 SC6_EXPORT void __cdecl Scena06_PartyCalls(void) {
-    switch (AreaW0b_PartySet & 0x7F) {
+    switch (PartySet_Current & 0x7F) {
     case 0: CallB(3); CallA(1); return;
     case 2: CallB(4); CallA(1); return;
     case 3: CallB(3); CallA(2); return;

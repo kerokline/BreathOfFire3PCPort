@@ -1,4 +1,4 @@
-# Group E2E: kind 0x48's states 7..12, effect kinds 0x4A..0x4E
+# Group E2E: kind 0x49's variants 4..9, effect kinds 0x4A..0x4E
 
 **Status:** MEASURED (2026-09-29) - round thirteen
 ([`takeover-queue-round13.md`](takeover-queue-round13.md) sections 9..12),
@@ -17,15 +17,15 @@ All 51 are effect code, the three `hypothesis` rows included (section 5).
 
 | What | Functions | Reached through |
 |---|--:|---|
-| kind 0x48's state 7: a ring record at `0x92D1C8` that swells, widens and lifts | 4 | E2D's `0x4789B0` (kind 0x48's state 7, kind 0x49's state 4) by `+2` through `0x6545FC` (4) |
-| state 8: a spiral record at `0x92C4A4`, turning up | 3 | `0x654578[8]` / `0x654584[5]`, `EffectKind48_State8_Steps` `0x65461C` (2) |
-| state 9: sparks round the leader | 4 | `[9]` / `[6]`, `EffectKind48_State9_Steps` `0x654624` (3) |
-| state 10: the spiral at the leader, turning down | 3 | `[10]` / `[7]`, `EffectKind48_State10_Steps` `0x654630` (2) |
-| state 11: a lit sphere at the leader | 3 | `[11]` / `[8]`, `EffectKind48_State11_Steps` `0x654638` (2) |
-| state 12: a burst record at `0x92C060` that travels, holds, grows, shrinks | 6 | `[12]` / `[9]`, `EffectKind48_State12_Steps` `0x654640` (8) |
+| kind 0x49's variant 4: a ring record at `0x92D1C8` that swells, widens and lifts | 4 | E2D's `0x4789B0` (kind 0x48's state 7, kind 0x49's state 4) by `+2` through `0x6545FC` (4) |
+| state 8: a spiral record at `0x92C4A4`, turning up | 3 | `0x654578[8]` / `0x654584[5]`, `EffectKind49_V5States` `0x65461C` (2) |
+| state 9: sparks round the leader | 4 | `[9]` / `[6]`, `EffectKind49_V6States` `0x654624` (3) |
+| state 10: the spiral at the leader, turning down | 3 | `[10]` / `[7]`, `EffectKind49_V7States` `0x654630` (2) |
+| state 11: a lit sphere at the leader | 3 | `[11]` / `[8]`, `EffectKind49_V8States` `0x654638` (2) |
+| state 12: a burst record at `0x92C060` that travels, holds, grows, shrinks | 6 | `[12]` / `[9]`, `EffectKind49_V9States` `0x654640` (8) |
 | helpers: `EffectAngle_Mean`, `EffectSphere_Build`, `EffectSphere_Draw` | 3 | calls |
 | kind 0x4A: a trail of 64 points after `Sprite_Objects[1]`, a glow at its head | 7 | `Effect_KindHandlers[0x4A]` (`0x655478`), `EffectKind4A_States` `0x65466C` (2) |
-| kind 0x4B: 32 debris scattering at a fixed cell | 4 | `Effect_KindHandlers[0x4B]` (`0x65547C`), `EffectKind4B_States` `0x654674` (2) |
+| kind 0x4B: the lighthouse globe's 32 light rays at a fixed cell | 4 | `Effect_KindHandlers[0x4B]` (`0x65547C`), `EffectKind4B_States` `0x654674` (2) |
 | kind 0x4C: random spark lines at a fixed cell for 300 frames | 4 | `Effect_KindHandlers[0x4C]` (`0x655480`), `EffectKind4C_States` `0x65467C` (2) |
 | kind 0x4D: a textured column rising at its point | 5 | `Effect_KindHandlers[0x4D]` (`0x655484`), `EffectKind4D_States` `0x654684` (3) |
 | kind 0x4E: a disc at the leader's screen point (E2F's `0x47B7D0` draws it) | 5 | `Effect_KindHandlers[0x4E]` (`0x655488`), `EffectKind4E_States` `0x654690` (5) |
@@ -51,7 +51,7 @@ E2D states) is E2D's code and was not traced here.
 0x80 bytes, `0x7E11E0`) `Sprite_Current` and calls `Effect_KindHandlers[+5]`.
 Each dispatcher is four instructions - `mov ecx, [Sprite_Current]; xor eax,
 eax; mov al, [ecx + 1 or 2]; jmp [eax * 4 + T]`, no compare. `+1` is the
-state, `+2` the sub-state (kind 0x48's states 7..12), `+9` a byte count, `+0xC`
+state, `+2` the sub-state (kind 0x49's variants 4..9, called kind 0x48's states 7..12 in the text below), `+9` a byte count, `+0xC`
 a dword count, `+6` a flag, `+0x34 / +0x38 / +0x3C` the point (x, z, height in
 16.16). Every function's comment in `effect_2e.cpp` is the full read; each
 `symbols.toml` evidence string the summary. "Sprite_Current read afresh"
@@ -59,7 +59,7 @@ means the original reloads the pointer before an access (after a call, the
 harness's disturbance may have moved it); ours reads it where the original
 does.
 
-### 1.1 Kind 0x48's states 7..12
+### 1.1 Kind 0x49's variants 4..9
 
 Kind 0x48's dispatcher `0x4781B0` (E2D's, `Effect_KindHandlers[0x48]`) jumps
 by `+1` through the run at `0x654578`; kind 0x49's `0x478550` (E2D's) through
@@ -69,7 +69,7 @@ by `+1` through the run at `0x654578`; kind 0x49's `0x478550` (E2D's) through
 `0x478D30`, `0x478E40`, `0x478EF0`. The records they keep are global scratch
 (the `0x92BF80..0x931174` run, section 7):
 
-- **State 7** (`0x6545FC`): `EffectKind48_State7_Start` puts the pointer
+- **State 7** (`0x6545FC`): `EffectKind49_V4Start` puts the pointer
   `0x6761D0` at the ring record `0x92D1C8` (the record's point, its word
   `+0x10` 0), `+9` 0, `+0xC` 0x5F. `_Swell`: unless `+0xC`'s low byte meets the
   byte `0x65460C[+9]`, the ring's `+0x10` up `0x654614[+9]` (two byte tables
@@ -77,7 +77,7 @@ by `+1` through the run at `0x654578`; kind 0x49's `0x478550` (E2D's) through
   16 frames; the ring drawn (`0x479EE0`, nobody's); at `+0xC` 0 it is 0x10 and
   the next step. `_Widen`: `+0x10` up 4 for 16 frames. `_Lift`: the ring's
   height `+8` up 0x1000000 a frame, released at 0x10000000.
-- **State 8**: `EffectKind48_State8_Start` puts the pointer `0x6761CC` at the
+- **State 8**: `EffectKind49_V5Start` puts the pointer `0x6761CC` at the
   spiral record `0x92C4A4` (the record's point, 0x2000000 higher; its turn word
   `+0xD10` 0), sets it up (`0x4799C0`), `+0xC` 0x28, then sound 0x209.
   `_Turn` steps and draws it (`0x479B70`) and while `+0xC` is above 8 turns it
@@ -135,8 +135,8 @@ by `+1` through the run at `0x654578`; kind 0x49's `0x478550` (E2D's) through
   `_DrawGlow(0x92BF80, 0x80, 0x80, 0)` a fan of 32 triangles round the head's
   screen point, its radius 0x80 scaled to the depth (`EffectGte_ProjectSize`).
 - **0x4B**: `_Start` at the cell (0x738000, 0xB8000), 0x80 above the ground,
-  32 debris set (`EffectKind4B_DebrisInit`: E1C's `EffectKind1E_DebrisInitOne`
-  with edges of 0x20 and a scale 1..16, no push of its own); `_Scatter` draws
+  32 rays set (`EffectKind4B_RayInit`: E1C's `EffectKind1E_DebrisInitOne`
+  with edges of 0x20 and a scale 1..16, no push of its own); `_TurnRays` draws
   each (E3C's `0x485030`), turning it 0x10 a frame, brightening 0x20 while
   `+9` is below 4 else fading 2, for 0xB9 frames.
 - **0x4C**: `_Start` at the cell (0x740000, 0x60000), `+0xC` 300; `_Crackle`
@@ -170,7 +170,7 @@ original jumps through the next table's entries - they lie back to back), and
 `EffectSphere_Draw` on a quad naming a vertex past the 0x1E2 (the original
 reads past the projected points and the shades into the next arrays;
 `EffectSphere_Build` writes only numbers below 0x1E2). The two byte tables
-`EffectKind48_State7_Swell` indexes by the whole byte `+9` are read in place
+`EffectKind49_V4Swell` indexes by the whole byte `+9` are read in place
 at any index, as the original reads them: the image's bytes are there
 (`0x65460C + 0xFF` lies inside `.data`), so no abort is needed and none is
 taken; in play `+9` stays below 6 (section 7).
@@ -298,39 +298,39 @@ Planted one at a time by scratch `controls.py` in `effect_2e.cpp` (plant anchore
 
 | # | Function | Plant | Refused |
 |--:|---|---|--:|
-| 1 | `EffectKind48_State7_Start` | the ring's word `+0x10` = 1 | 4000 |
-| 2 | `EffectKind48_State7_Start` | `+0xC` = 0x5E | 4000 |
-| 3 | `EffectKind48_State7_Swell` | reload 0x11 | 494 |
-| 4 | `EffectKind48_State7_Swell` | the add table one on | 2297 |
-| 5 | `EffectKind48_State7_Swell` | `+9` up every 8 frames | 31 |
-| 6 | `EffectKind48_State7_Widen` | widen 5 | 4000 |
-| 7 | `EffectKind48_State7_Lift` | released above 0x10000000 only | 535 |
-| 8 | `EffectKind48_State8_Run` | state 9's table | 4000 |
-| 9 | `EffectKind48_State8_Start` | turn word 1 | 4000 |
-| 10 | `EffectKind48_State8_Start` | sound 0x20A | 4000 |
-| 11 | `EffectKind48_State8_Start` | height + 0x2000001 | 4000 |
-| 12 | `EffectKind48_State8_Turn` | turn 0x41 | 2781 |
-| 13 | `EffectKind48_State8_Turn` | turns at `+0xC` = 8 too | 147 |
-| 14 | `EffectKind48_State9_Run` | state 10's table | 4000 |
-| 15 | `EffectKind48_State9_Start` | `+6` = 2 | 4000 |
-| 16 | `EffectKind48_State9_Emit` | a spark every other frame | 253 |
-| 17 | `EffectKind48_State9_Emit` | emits at `+0xC` = 8 too | 147 |
-| 18 | `EffectKind48_State9_Drain` | released unless al is 1 | 2677 |
-| 19 | `EffectKind48_State10_Run` | state 11's table | 4000 |
-| 20 | `EffectKind48_State10_Start` | turn word 0x801 | 4000 |
-| 21 | `EffectKind48_State10_Turn` | turn - 0x3F | 2781 |
-| 22 | `EffectKind48_State11_Run` | state 12's table | 4000 |
-| 23 | `EffectKind48_State11_Start` | `+0xC` = 0x77 | 4000 |
-| 24 | `EffectKind48_State11_Draw` | `+0xC` down twice | 4000 |
-| 25 | `EffectKind48_State12_Run` | state 11's table | 4000 |
-| 26 | `EffectKind48_State12_Start` | size 0xC1 | 2813 |
-| 27 | `EffectKind48_State12_Start` | 31 steps | 4000 |
-| 28 | `EffectKind48_State12_Travel` | `+9` = 0x2E | 1616 |
-| 29 | `EffectKind48_State12_Travel` | height moved by `+0x10` | 4000 |
-| 30 | `EffectKind48_State12_Hold` | `+9` = 0x21 | 98 |
-| 31 | `EffectKind48_State12_Hold` | sound 0x205 | 98 |
-| 32 | `EffectKind48_State12_Grow` | grow 7 | 4000 |
-| 33 | `EffectKind48_State12_Shrink` | shrink 0xB | 4000 |
+| 1 | `EffectKind49_V4Start` | the ring's word `+0x10` = 1 | 4000 |
+| 2 | `EffectKind49_V4Start` | `+0xC` = 0x5E | 4000 |
+| 3 | `EffectKind49_V4Swell` | reload 0x11 | 494 |
+| 4 | `EffectKind49_V4Swell` | the add table one on | 2297 |
+| 5 | `EffectKind49_V4Swell` | `+9` up every 8 frames | 31 |
+| 6 | `EffectKind49_V4Widen` | widen 5 | 4000 |
+| 7 | `EffectKind49_V4Lift` | released above 0x10000000 only | 535 |
+| 8 | `EffectKind49_V5Run` | state 9's table | 4000 |
+| 9 | `EffectKind49_V5Start` | turn word 1 | 4000 |
+| 10 | `EffectKind49_V5Start` | sound 0x20A | 4000 |
+| 11 | `EffectKind49_V5Start` | height + 0x2000001 | 4000 |
+| 12 | `EffectKind49_V5Turn` | turn 0x41 | 2781 |
+| 13 | `EffectKind49_V5Turn` | turns at `+0xC` = 8 too | 147 |
+| 14 | `EffectKind49_V6Run` | state 10's table | 4000 |
+| 15 | `EffectKind49_V6Start` | `+6` = 2 | 4000 |
+| 16 | `EffectKind49_V6Emit` | a spark every other frame | 253 |
+| 17 | `EffectKind49_V6Emit` | emits at `+0xC` = 8 too | 147 |
+| 18 | `EffectKind49_V6Drain` | released unless al is 1 | 2677 |
+| 19 | `EffectKind49_V7Run` | state 11's table | 4000 |
+| 20 | `EffectKind49_V7Start` | turn word 0x801 | 4000 |
+| 21 | `EffectKind49_V7Turn` | turn - 0x3F | 2781 |
+| 22 | `EffectKind49_V8Run` | state 12's table | 4000 |
+| 23 | `EffectKind49_V8Start` | `+0xC` = 0x77 | 4000 |
+| 24 | `EffectKind49_V8Draw` | `+0xC` down twice | 4000 |
+| 25 | `EffectKind49_V9Run` | state 11's table | 4000 |
+| 26 | `EffectKind49_V9Start` | size 0xC1 | 2813 |
+| 27 | `EffectKind49_V9Start` | 31 steps | 4000 |
+| 28 | `EffectKind49_V9Travel` | `+9` = 0x2E | 1616 |
+| 29 | `EffectKind49_V9Travel` | height moved by `+0x10` | 4000 |
+| 30 | `EffectKind49_V9Hold` | `+9` = 0x21 | 98 |
+| 31 | `EffectKind49_V9Hold` | sound 0x205 | 98 |
+| 32 | `EffectKind49_V9Grow` | grow 7 | 4000 |
+| 33 | `EffectKind49_V9Shrink` | shrink 0xB | 4000 |
 | 34 | `EffectAngle_Mean` | `<= 0x800` | 571 |
 | 35 | `EffectAngle_Mean` | b masked to 13 bits | 1830 |
 | 36 | `EffectSphere_Build` | pole z 0xF001 | 4000 |
@@ -356,11 +356,11 @@ Planted one at a time by scratch `controls.py` in `effect_2e.cpp` (plant anchore
 | 56 | `EffectKind4A_DrawGlow` | vertex 1 depth from L[1] | 4000 |
 | 57 | `EffectKind4B_Run` | kind 0x4C's table | 4000 |
 | 58 | `EffectKind4B_Start` | lift 0x81 | 4000 |
-| 59 | `EffectKind4B_Scatter` | brighten below 5 | 192 |
-| 60 | `EffectKind4B_Scatter` | released above 0xB9 | 33 |
-| 61 | `EffectKind4B_Scatter` | draw mode dtd 1 | 4000 |
-| 62 | `EffectKind4B_DebrisInit` | scale + 2 | 4000 |
-| 63 | `EffectKind4B_DebrisInit` | edge angle 0x21 | 4000 |
+| 59 | `EffectKind4B_TurnRays` | brighten below 5 | 192 |
+| 60 | `EffectKind4B_TurnRays` | released above 0xB9 | 33 |
+| 61 | `EffectKind4B_TurnRays` | draw mode dtd 1 | 4000 |
+| 62 | `EffectKind4B_RayInit` | scale + 2 | 4000 |
+| 63 | `EffectKind4B_RayInit` | edge angle 0x21 | 4000 |
 | 64 | `EffectKind4C_Run` | kind 0x4D's table | 4000 |
 | 65 | `EffectKind4C_Start` | `+0xC` = 0x12D | 4000 |
 | 66 | `EffectKind4C_Crackle` | draws 16 of 30 | 337 |
@@ -384,8 +384,8 @@ Planted one at a time by scratch `controls.py` in `effect_2e.cpp` (plant anchore
 | 84 | `EffectKind4E_Glow` | sound at 0xD8 | 445 |
 | 85 | `EffectKind4E_Glow` | flicker `& 3` | 1595 |
 | 86 | `EffectKind4E_Shrink` | ends at 0 | 198 |
-| 87 | `EffectKind48_State12_Hold` | released when `+6` is 1 | 140 |
-| 88 | `EffectKind48_State7_Lift` | lift 0x1000001 | 4000 |
+| 87 | `EffectKind49_V9Hold` | released when `+6` is 1 | 140 |
+| 88 | `EffectKind49_V4Lift` | lift 0x1000001 | 4000 |
 | 89 | `EffectSphere_Build` | clamp at 0xF7F (39's near variant) | 2999 |
 | 90 | `EffectSphere_Build` | clamp unsigned (39's near variant) | 2999 |
 | 91 | `EffectSphere_Build` | the root taken at a dot of 0 | 1004 |
@@ -399,7 +399,7 @@ Planted one at a time by scratch `controls.py` in `effect_2e.cpp` (plant anchore
 | 99 | `EffectKind4E_Glow` | 95 with the record re-read: the value from before kept only while `Sprite_Current` is the same record | 6 |
 | 100 | `EffectKind4E_Grow` | 96 with the record re-read, the same way | 17 |
 | 101 | `EffectKind4D_Rise` | `+9` read before the column, kept while `Sprite_Current` is the same record (the count down from it) | 26 |
-| 102 | `EffectKind48_State12_Hold` | `+9` read before the burst's frame, the same way | 52 |
+| 102 | `EffectKind49_V9Hold` | `+9` read before the burst's frame, the same way | 52 |
 
 **93 of 94 refused by a count.** Control 39 is an equivalent mutant: the clamp keeps the root below 0x1000 only for `sar 7`, and 0xFFE and 0xFFF both give 0x1F - no root tells the two clamps apart; its near variants 89 and 90 are refused. Controls 39 and 91 first passed against EKH's rows for the square root (garbage eax) and `Gte_VectorNormal` (noise), which never reach the clamp or a dot of 0: the fuzz's fault, fixed by re-listing both (section 4); every other control was refused on the first run.
 
@@ -435,7 +435,7 @@ byte's; 98 tests the byte, which no other function reads after a call. The fuzz 
   for the trail's head) and its second quotient, written to the stack pair's
   second word, is never read: harmless as compiled. A depth of 0 at the head
   is the callee's divide fault (EGT's latent defect, `effect_gte.md`).
-- **`EffectKind48_State7_Swell` indexes two eight-byte tables by `+9` with no
+- **`EffectKind49_V4Swell` indexes two eight-byte tables by `+9` with no
   bound** (D200); `+9` rises every 16 frames of the 0x5F, so 0..5 in play - inside.
 - **`EffectSphere_Draw` trusts the quads' vertex numbers** (D200) (u16, unchecked):
   only `EffectSphere_Build` writes them, below 0x1E2; ours aborts past it.
@@ -444,7 +444,7 @@ byte's; 98 tests the byte, which no other function reads after a call. The fuzz 
 
 | From | To | Owner | How ours calls it |
 |---|---|---|---|
-| `EffectKind4B_Scatter` | `0x485030` (a debris record drawn) | E3C (wave three) | raw, `effect_2e::at::kDebrisDraw`, `SH_AT` |
+| `EffectKind4B_TurnRays` | `0x485030` (a debris record drawn) | E3C (wave three) | raw, `effect_2e::at::kDebrisDraw`, `SH_AT` |
 | `EffectKind4E_Grow` / `_Glow` / `_Shrink` | `0x47B7D0` (the disc at the record's screen point) | E2F (this wave) | raw, `at::kDiscDraw` |
 | many | `EffectGte_LoadMapCamera`, `_ProjectPoint`, `_SetDiagonalOne`, `_ProjectSize` | EGT (ours) | by name (`game/effect_gte.h`) |
 

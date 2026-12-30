@@ -800,11 +800,11 @@ const Callee kEngineStandard[] = {
     {BH_OURS(Battle_PlayHitSound), 0, {}, Answer::kGarbage, 0, 0},
     {BH_OURS(Battle_ReturnQueuedItem), 1, {kU8}, Answer::kGarbage, 0, 0},   // battle_setup.cpp: the low byte
     {BH_OURS(Battle_ReturnTrue), 0, {}, Answer::kFlag, 0, 0},
-    {BH_OURS(Battle_RollPendingFlag), 0, {}, Answer::kFlag, 0, 0},
+    {BH_OURS(Battle_RollInstantKill), 0, {}, Answer::kFlag, 0, 0},
     {BH_OURS(Battle_SetActorBit), 1, {kU8}, Answer::kGarbage, 0, 0},
     {BH_OURS(Battle_SetDamagePopup), 2, {kU16, kU8}, Answer::kGarbage, 0, 0, {}, &PopupEffect},   // the actor's byte; the mark noted
     {BH_OURS(Battle_SetHitPopup), 0, {}, Answer::kGarbage, 0, 0},
-    {BH_OURS(Battle_StatusTint), 1, {kU8}, Answer::kGarbage, 0, 0},
+    {BH_OURS(Battle_PoisonTint), 1, {kU8}, Answer::kGarbage, 0, 0},
     {BH_OURS(Battle_WrapIndex), 3, {kAll, kAll, kAll}, Answer::kThrough, 0, 0},
     {BH_OURS(Effect_ApplyResult), 0, {}, Answer::kGarbage, 0, 0},
     {BH_OURS(EnemyAI_RowDone), 2, {kAll, kU8}, Answer::kFlag, 0, 0},
@@ -1132,7 +1132,7 @@ unsigned char* EnemyAt(unsigned k) { return Mem(Battle_Enemies_addr + (k % at::k
 unsigned char* EnemyOf(unsigned char target) {
     return Mem(Battle_Enemies_addr + static_cast<std::uint32_t>((static_cast<int>(target) - 3) * static_cast<int>(at::kEnemyStride)));
 }
-unsigned char* PartyOf(unsigned char member) { return Mem(ObjTrio_addr + (member % at::kPartyCount) * at::kPartyStride); }
+unsigned char* PartyOf(unsigned char member) { return Mem(Party_Members_addr + (member % at::kPartyCount) * at::kPartyStride); }
 unsigned char* TaskAt(unsigned k) { return Mem(BattleTask_Slots_addr + (k % 4) * at::kTaskStride); }
 unsigned char* Object(unsigned k) { return Mem(Sprite_Objects_addr + (k % at::kObjectCount) * at::kObjectStride); }
 unsigned char* SpriteRecord(unsigned k) { return g_records[k & 1]; }
@@ -1258,8 +1258,8 @@ void Run(const Group& group) {
         {0x939AD0, 0x50},                                           // the current enemy 0x939AD8 .. 0x939B1C
         {at::kBattle, at::kBattleSize},                             // the battle bytes and the three hooks
         {BattleE1_MessageUp_addr, 4},
-        {ObjTrio_addr, at::kPartyCount * at::kPartyStride},         // ObjTrio
-        {0x8034E0, 0x10},                                           // Cond_ByteFA .., the chapter's run and step
+        {Party_Members_addr, at::kPartyCount * at::kPartyStride},         // Party_Members
+        {0x8034E0, 0x10},                                           // Scenario_Chapter .., the chapter's run and step
         {Sprite_Objects_addr, at::kObjectCount * at::kObjectStride}, // Sprite_Objects: the field's actors
         {Chapter_FlagRow_addr, 4},                                  // the chapter's flag bits (a pointer)
         {Cond_Flags_addr, 0x1D0},                                   // Cond_Flags, which it points into

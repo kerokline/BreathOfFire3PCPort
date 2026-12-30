@@ -6,7 +6,8 @@ units share (`src/game/boss_h.cpp`, shadow `boss_h`) and the six spawn
 helpers every set-up calls (`src/game/boss_spawn.cpp`, shadow `boss_spawn`),
 each read to its last instruction with capstone and fuzzed through the boss
 harness BH built ([`boss_harness.md`](boss_harness.md)), 0 mismatches;
-88 controls planted, 86 refused, 2 equivalent with their near variants refused (section 4). Fuzz only: no recorded route reaches a boss fight (the
+88 controls planted, 86 refused, 2 equivalent with their near variants refused (section 4). Fuzz only when taken;
+the fights were played since ([`boss-sweep.md`](boss-sweep.md)) (the
 combat route is an ordinary encounter). Also named: `Boss_SetupTable`,
 `BossKind_Table`, the kind-3 dispatcher `BattleBossFx_Dispatch`, the three
 hooks, and the eight tables round seven called `EnemyOp_StepsB..F` /

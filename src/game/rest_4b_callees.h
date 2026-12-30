@@ -30,9 +30,9 @@ namespace at {
 // kBoardStepsB: now CommuBoard_StepsB (symbols.toml). CommuBoard_StepsB: 6 (= CommuBoard_States[8..13]), by the u8 0x939A40
 
 // --- the field tail's cells (Field_ModeTailKinds' kind, its state, its argument) ---
-// kTailKind: now AreaW0a_TailKind (symbols.toml). Field_ModeTailKinds' index (s8)
-// kTailState: now AreaW0c_TailState (symbols.toml). s8: the armed kind's state
-// kTailArg: now AreaW0c_TailSub (symbols.toml). u8: the kind's argument (a record or building index)
+// kTailKind: now FieldTail_Kind (symbols.toml). Field_ModeTailKinds' index (s8)
+// kTailState: now FieldTail_State (symbols.toml). s8: the armed kind's state
+// kTailArg: now FieldTail_Arg (symbols.toml). u8: the kind's argument (a record or building index)
 // kTailObject: now Rest4d_Pointer (symbols.toml). the field object the arming handler kept (its +0x85, +8, +0x88)
 
 // --- the board's cells -------------------------------------------------------------
@@ -58,25 +58,25 @@ constexpr ::bof3::image::Va kPick{0x675F7F};           // s8: the picked slot
 // kSavedMode: now Rest4b_SavedMode (symbols.toml).
 
 // --- the community records (the save block) ------------------------------------------
-// kCountA: now Rest4b_CountA (symbols.toml). s8, printed by the panel
+// kCountA: now Commu_Food (symbols.toml). s8, printed by the panel
 constexpr ::bof3::image::Va kListCount{0x9046CB};      // the lists' length
-// kCountC: now Rest4a_LevelLit (symbols.toml). printed by the panel
+// kCountC: now Commu_Culture (symbols.toml). printed by the panel
 constexpr ::bof3::image::Va kMembers{0x9046D0};        // 60 records of 8: +0 used, +1 slot, +2 item, +3 two nibbles, +4 a time
 constexpr std::uint32_t kMemberStride = 8;
 constexpr std::uint32_t kMembersEnd = 0x9048B0;
 constexpr ::bof3::image::Va kSlots{0x9048A8};          // by a slot 1..8: 0x9048B0 + 8 * (slot - 1); +0 kind, +1, +2, +3, +4 a time
 constexpr ::bof3::image::Va kNames{0x9048F0};          // 5 bytes a record
 // kClock: now Game_BattleCount (symbols.toml). u32: the time the records' +4 are taken from
-// kSoundBankBits: now AreaW0b_PartySet (symbols.toml). bit 7 set, the low seven pick the sound bank
+// kSoundBankBits: now PartySet_Current (symbols.toml). bit 7 set, the low seven pick the sound bank
 // kMusicTrack: now Music_Track (symbols.toml). Music_Track
 
 // --- cells read by the game's other code -----------------------------------------------
 // kRequest: now Field_Request (symbols.toml). Field_Request
 constexpr ::bof3::image::Va kMessageIndex{0x7DEE48};   // MsgBoxState's message index (u16)
-// kScriptFlags: now Rest4a_RemovedCount (symbols.toml). Field_ScriptFlags
+// kScriptFlags: now Commu_LostCount (symbols.toml). The removed records' count
 constexpr ::bof3::image::Va kScriptFlags2{0x905BA4};   // Field_ScriptFlags2 (u16)
-// kBusyA: now Rest4b_BusyA (symbols.toml).
-// kBusyB: now Rest4b_BusyB (symbols.toml).
+// kBusyA: now Commu_BornCount (symbols.toml).
+// kBusyB: now Commu_EventCount (symbols.toml).
 constexpr ::bof3::image::Va kSpriteCurrent{0x937F88};  // Sprite_Current
 // kClutDirty: now Gfx_ClutStripDirty (symbols.toml). Gfx_ClutStripDirty
 constexpr ::bof3::image::Va kFrame{0x937F94};          // Frame_Counter

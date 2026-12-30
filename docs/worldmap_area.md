@@ -94,7 +94,7 @@ descriptor numbers in `0x667590`.
   `WorldMap_FieldHooks` by `WorldMap_RecordIndex`. The function is a
   two-state machine on the s8 `0x9039F4`.
   - State 0: `ScriptFlags_Set40`. It then opens message `(row * 16 + (s8)
-    Cond_ByteFA)` of `WorldMap33_PlaceMessages`. The row is the one whose
+    Scenario_Chapter)` of `WorldMap33_PlaceMessages`. The row is the one whose
     first word is the place `0x937F82`, or 6 when no row matches. Then state
     + 1 (read again after `Msg_OpenScript`) and `Field_Request = 2`.
   - State 1: once `Field_Request` is no longer 2, `ScriptFlags_Clear40` and
@@ -107,7 +107,7 @@ descriptor numbers in `0x667590`.
 `WorldMap_Records`[i] +0. On the owner's route that is `WorldMap33_PlateRun`.
 
 1. **`WorldMap33_PlateRun`** computes the cell ahead of the leader. That is
-   the high words of `(ObjTrio +9) * (+0xC) + (+0x34)` and of the same with
+   the high words of `(Party_Members +9) * (+0xC) + (+0x34)` and of the same with
    `+0x10` / `+0x38`: the position plus a step count times a direction.
 2. It stores that cell in the object's `+0xC` / `+0x10`, then sets the kind
    `+0xB`:
@@ -320,7 +320,7 @@ inside the smallest table that reads them after a call.
 
 - area 29's first roll on each running sum and one below, and a zero table
   (none kept);
-- the message state and `Cond_ByteFA` at their sign edges;
+- the message state and `Scenario_Chapter` at their sign edges;
 - the three cell kinds and flag bit 12;
 - the plate's place planted in a random entry (the search has no bound);
 - `Game_Mode` 1, 0x101 and 2, the place word with bit 16;
@@ -332,7 +332,7 @@ inside the smallest table that reads them after a call.
 **The recorders are louder than the real callees.** Two thirds of the calls
 also move one of these: `Sprite_Current`, an object field, the mode byte,
 `Field_Request`, either flag word, the place, the message state,
-`Frame_Counter`, `Draw_PassFlags`, `Game_Mode`, `Cond_ByteFA` or the leader's
+`Frame_Counter`, `Draw_PassFlags`, `Game_Mode`, `Scenario_Chapter` or the leader's
 `+0x134`. The primitive setters overwrite every byte of the primitive, and
 the answers carry garbage above the byte that is read.
 
@@ -368,7 +368,7 @@ table gives the mismatching rounds of 2,000.
 | C2 | ClearCellsA: x 0x3B set to 1 | 2000 |
 | C3 | ClearCellsB: the third cell (0x12, 0x15) | 2000 |
 | M1 | PlaceMessage: rows 0x10 apart | 339 |
-| M2 | PlaceMessage: Cond_ByteFA zero-extended | 125 |
+| M2 | PlaceMessage: Scenario_Chapter zero-extended | 125 |
 | M3 | PlaceMessage: the state not read again after the message | 10 |
 | M4 | PlaceMessage: Field_Request 3 | 380 |
 | M5 | PlaceMessage: state 1 whatever Field_Request | 108 |

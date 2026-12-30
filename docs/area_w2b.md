@@ -59,7 +59,7 @@ code pointers. Every one of area 87's 25 is area 87's alone.
 
 | PC | Name | Size | Root | PSX twin | What |
 |---|---|--:|---|---|---|
-| `0x40F720` | `Area85_Kind2Walk` | `0x55` | handler 0 | `0x801F373C` | `MoveScript_Object[7]` = (`Sprite_Current +0x34` - `0x160000`) `sar 15` (a byte: the kind-2 object's step count); `MoveCmd_MoveKind2(7)`; then (both pointers read again) `Sprite_Current +0x14 = 0`, `MoveScript_FAWord = 0`, `MoveScript_Object +0 |= 0x40`, `Field_Kind2Z` and `Sprite_Current +0x38` = `0x3E0000` |
+| `0x40F720` | `Area85_Kind2Walk` | `0x55` | handler 0 | `0x801F373C` | `MoveScript_Object[7]` = (`Sprite_Current +0x34` - `0x160000`) `sar 15` (a byte: the kind-2 object's step count); `MoveCmd_MoveKind2(7)`; then (both pointers read again) `Sprite_Current +0x14 = 0`, `MapView_FollowRise = 0`, `MoveScript_Object +0 |= 0x40`, `Field_Kind2Z` and `Sprite_Current +0x38` = `0x3E0000` |
 | `0x40F780` | `Area85_FollowMember2` | `0xA8` | handler 1 | `0x801F37C0` | in run 6 step `0xC` (`MoveScript_Var7`, `0x8034E5`): `Sprite_Current +0` bit 6 cleared, `Field_MemberSprite(2, 2)`, `Sprite_SetAnimation(1)`. Otherwise the party record(s) whose `+0x89` is 2 give their `+0x34` / `+0x38` / `+0x3C` to `Sprite_Current`, and the script word `+0xA` - 2 (the op runs again next frame) |
 | `0x40F830` | `Area85_SetType7` | `0x17` | handler 2 | `0x801F38D0` | `Sprite_Current +6 = 7`, `Field_ActiveMember +0x9E = 0` |
 | `0x40F850` | `Area85_SpawnEffect47A` | `0x62` | handler 3 | `0x801F38F0` | `Sprite_Current +0xB` = `Effect_FindFree()`; none: the script word - 2 (it waits for a slot); else the record `+0 = 1`, kind `+5 = 0x47`, `+0xB = 1`, `Sound_PlayEffect(0x200)` |
@@ -85,7 +85,7 @@ movement script `0x611814` handed to `0x455290` is data, not described.
 |---|---|--:|---|---|
 | `0x40FA90` | `Area86_SwitchHook` | `0xDB` | cell hook | `(x, z)`: the first of `Area86_Switches`' three `(x, z, facing, flag)` records whose x, z are the cell bytes and facing the leader's `+8`; none al 0. Then for every cell of that switch's rectangle in `Area86_Rects` (`x0 <= x < x1`, `z0 <= z < z1`) `Area86_MemberNear(x, z)`: a member there (answer 0..0x7F) is al 0. Story flag `0x1C` set is al 0. Else `0x57C160` toggles the switch's story flag, `Sound_PlayEffect(0x200)`, `0x469FE0(0xF)` (an effect of kind 4, which also sets flag `0x1C`: one switch at a time), al 1 |
 | `0x40FB70` | `Area86_MemberNear` | `0x92` | called | the first party record 0 .. `Field_MemberCount` - 1 with `+0` not 0 whose position a step ahead (`+0xC * +9 + +0x34`, and `+0x10` / `+0x38`) is within `((+0x70) + 2) << 15` of the cell `(x << 16, z << 16)` in both axes (absolute values by `cdq / xor / sub`, strict): its index; none `0xFF` |
-| `0x40FC10` | `Area86_Init` | `0x23` | init (PSX `0x801F3604`) | while the s8 chapter byte `Cond_ByteFA` is below `0xD`: `AreaMap_SetByte(0xB, 9, 0x50)` and `(0xB, 0xA, 0x50)` |
+| `0x40FC10` | `Area86_Init` | `0x23` | init (PSX `0x801F3604`) | while the s8 chapter byte `Scenario_Chapter` is below `0xD`: `AreaMap_SetByte(0xB, 9, 0x50)` and `(0xB, 0xA, 0x50)` |
 | `0x40FC40` | `Area87_Init` | `0x14` | init of areas 65 and 87 (PSX `0x801F2C38`) | when the party came from area `0x3C` (the word `0x802290`, [`mode-flow.md`](mode-flow.md)): `Field_ScriptFlags` bit 13 cleared |
 
 So each switch flips its own story flag (the three are consecutive) only
@@ -193,7 +193,7 @@ group alone (the controls script's shortcut).
   hook's writes are lost), each party record planted at the reach - 1,
   the reach, + 1 on either side in each axis, with one axis sometimes far
   off, `+0x70` at 0, 1, `0xFE`, `0xFF`, `+9` 0..2 and `0xFF`, `+0` 0 or
-  not, the count 0..4 and `0x80`. Area 86's init with `Cond_ByteFA` `0xC`,
+  not, the count 0..4 and `0x80`. Area 86's init with `Scenario_Chapter` `0xC`,
   `0xD`, `0xE` and the sign's edges; `Area87_Init` with `0x802290` `0x3C`,
   its neighbours, `0x13C` and `0x803C` (a region of the group's).
 - **Areas 87 and 88** (4,000 each): area 45's group
@@ -222,7 +222,7 @@ mismatch or Fatal, `inject: 4620 ours` (all 66 of this group's injected;
 ## 6. Latent defects (described, not fixed; the fuzz keeps inside them)
 
 1. `Area85_FollowMember2` and `Area86_MemberNear` walk party records to
-   `Field_MemberCount` unchecked against the three `ObjTrio` records (a
+   `Field_MemberCount` unchecked against the three `Party_Members` records (a
    count above 3 reads the bytes after them).
 2. `Area85_SpawnEffect47A` / `B` index `Effect_Objects` by the slot they
    stored in `+0xB` unchecked (`Effect_FindFree` answers 0..19 or `0xFF`;
@@ -369,7 +369,7 @@ area 86).
 | C2 | 87 | PlaceMessage: waits on 3 | Area87_PlaceMessage 265 |
 | C3 | 87 | PlaceMessage: 0x9039F5 kept | Area87_PlaceMessage 511 |
 | C4 | 87 | PlaceMessage: 0xA0 a place | Area87_PlaceMessage 292 |
-| C5 | 87 | PlaceMessage: Cond_ByteFA zero-extended | Area87_PlaceMessage 63 |
+| C5 | 87 | PlaceMessage: Scenario_Chapter zero-extended | Area87_PlaceMessage 63 |
 | C6 | 87 | PlaceMessage: x not read again | Area87_PlaceMessage 5 |
 | C9 | 87 | PlaceMessage: 0xFE ends | Area87_PlaceMessage 194 |
 | C10 | 87 | PlaceMessage: unseen name | Area87_PlaceMessage 604 |

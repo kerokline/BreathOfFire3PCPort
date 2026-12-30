@@ -24,41 +24,41 @@ namespace mh = magic_harness;
 // tools/magic_rows.py --unit MAGIC087 / MAGIC088 / MAGIC092 --clones,
 // 2026-09-25: 22 + 16 + 13 functions; one jump table (Magic088_Variant's,
 // four entries, moved into its copy; its byte table stays read in place).
-// 0x4C3490 Magic087_Task: 0x75 bytes
+// 0x4C3490 Silence_Task: 0x75 bytes
 constexpr mh::CallSite kCalls4C3490[] = {{0x53, 0x4C3CC0}};
 constexpr mh::Imm kImms4C3490[] = {{0x16, 0x4C3510}, {0x1E, 0x4F7350}};
-// 0x4C3510 Magic087_Start: 0x1E7 bytes
+// 0x4C3510 Silence_Start: 0x1E7 bytes
 constexpr mh::CallSite kCalls4C3510[] = {{0x4A, 0x4456C0}, {0x5E, 0x435180}, {0x119, 0x4456C0}, {0x129, 0x435180}};
-// 0x4C3700 Magic087_Child: 0x12 bytes; +0xB note: jmp through .data 0x65b4e8, 16 code entries (a data_tables entry)
-// 0x4C3720 Magic087_ChildPhase: 0x12 bytes; +0xB note: jmp through .data 0x65b4ec, 15 code entries (a data_tables entry)
-// 0x4C3740 Magic087_ChildSpawn: 0xFB bytes
+// 0x4C3700 Silence_Child: 0x12 bytes; +0xB note: jmp through .data 0x65b4e8, 16 code entries (a data_tables entry)
+// 0x4C3720 Silence_ChildPhase: 0x12 bytes; +0xB note: jmp through .data 0x65b4ec, 15 code entries (a data_tables entry)
+// 0x4C3740 Silence_ChildSpawn: 0xFB bytes
 constexpr mh::CallSite kCalls4C3740[] = {{0x15, 0x4C4430}, {0x78, 0x4C4430}, {0xEF, 0x587900}};
-// 0x4C3840 Magic087_ChildWait: 0x2B bytes
-// 0x4C3870 Magic087_ChildRing: 0xEE bytes
+// 0x4C3840 Silence_ChildWait: 0x2B bytes
+// 0x4C3870 Silence_ChildRing: 0xEE bytes
 constexpr mh::CallSite kCalls4C3870[] = {{0x12, 0x587900}, {0x37, 0x4C4430}, {0x67, 0x4C4430}, {0xD7, 0x4FBD10}, {0xDE, 0x4C39C0}, {0xE5, 0x4C39C0}};
-// 0x4C3960 Magic087_ChildGrow: 0x36 bytes
+// 0x4C3960 Silence_ChildGrow: 0x36 bytes
 constexpr mh::CallSite kCalls4C3960[] = {{0x1F, 0x4FBD10}, {0x26, 0x4C39C0}, {0x2D, 0x4C39C0}};
-// 0x4C39A0 Magic087_ChildEnd: 0x19 bytes
+// 0x4C39A0 Silence_ChildEnd: 0x19 bytes
 constexpr mh::CallSite kCalls4C39A0[] = {{0x13, 0x4351F0}};
-// 0x4C39C0 Magic087_DrawColumn: 0x2FA bytes
+// 0x4C39C0 Silence_DrawColumn: 0x2FA bytes
 constexpr mh::CallSite kCalls4C39C0[] = {{0x12, 0x5A77C0}, {0x28, 0x572FA0}, {0xA0, 0x5A7630}, {0xA8, 0x5A7780}, {0xCB, 0x5A7A00}, {0x149, 0x5A7A00}, {0x230, 0x5A79A0}, {0x240, 0x5A79E0}, {0x2C1, 0x572FA0}};
-// 0x4C3CC0 Magic087_MoteRun: 0x12 bytes; +0xB note: jmp through .data 0x65b500, 10 code entries (a data_tables entry)
-// 0x4C3CE0 Magic087_OrbitRun: 0x37 bytes; +0xB note: call through .data 0x65b510, 6 code entries (a data_tables entry)
+// 0x4C3CC0 Silence_MoteRun: 0x12 bytes; +0xB note: jmp through .data 0x65b500, 10 code entries (a data_tables entry)
+// 0x4C3CE0 Silence_OrbitRun: 0x37 bytes; +0xB note: call through .data 0x65b510, 6 code entries (a data_tables entry)
 constexpr mh::CallSite kCalls4C3CE0[] = {{0x27, 0x4C4050}, {0x2C, 0x4C4110}, {0x31, 0x5A7BC0}};
-// 0x4C3D20 Magic087_OrbitStart: 0x63 bytes
-// 0x4C3D90 Magic087_OrbitSpin: 0x10F bytes
+// 0x4C3D20 Silence_OrbitStart: 0x63 bytes
+// 0x4C3D90 Silence_OrbitSpin: 0x10F bytes
 constexpr mh::CallSite kCalls4C3D90[] = {{0x4E, 0x5A7A00}, {0x77, 0x5A7A50}};
-// 0x4C3EA0 Magic087_OrbitWait: 0x14 bytes
-// 0x4C3EC0 Magic087_OrbitFade: 0x51 bytes
-// 0x4C3F20 Magic087_RiseRun: 0x33 bytes; +0xB note: call through .data 0x65b520, 2 code entries (a data_tables entry)
+// 0x4C3EA0 Silence_OrbitWait: 0x14 bytes
+// 0x4C3EC0 Silence_OrbitFade: 0x51 bytes
+// 0x4C3F20 Silence_RiseRun: 0x33 bytes; +0xB note: call through .data 0x65b520, 2 code entries (a data_tables entry)
 constexpr mh::CallSite kCalls4C3F20[] = {{0x23, 0x4C4050}, {0x28, 0x4C4110}, {0x2D, 0x5A7BC0}};
-// 0x4C3F60 Magic087_RiseStart: 0x7E bytes
-// 0x4C3FE0 Magic087_RiseStep: 0x69 bytes
-// 0x4C4050 Magic087_PushMatrix: 0xB2 bytes
+// 0x4C3F60 Silence_RiseStart: 0x7E bytes
+// 0x4C3FE0 Silence_RiseStep: 0x69 bytes
+// 0x4C4050 Silence_PushMatrix: 0xB2 bytes
 constexpr mh::CallSite kCalls4C4050[] = {{0x3, 0x5A7B90}, {0x72, 0x5A8200}, {0x81, 0x5A8060}, {0x95, 0x5A7D70}, {0x9F, 0x5A8DE0}, {0xA9, 0x5A8E00}};
-// 0x4C4110 Magic087_DrawTriangle: 0x319 bytes
+// 0x4C4110 Silence_DrawTriangle: 0x319 bytes
 constexpr mh::CallSite kCalls4C4110[] = {{0x19, 0x5A77C0}, {0x2F, 0x572FA0}, {0x3B, 0x5A76D0}, {0x42, 0x5A7780}, {0x78, 0x5A7A00}, {0x92, 0x5A7A50}, {0xB3, 0x5A7A00}, {0xCD, 0x5A7A50}, {0xEE, 0x5A7A00}, {0x108, 0x5A7A50}, {0x149, 0x5A84A0}, {0x14F, 0x5A9420}, {0x1BC, 0x572FA0}, {0x1CB, 0x5A76D0}, {0x1D2, 0x5A7780}, {0x1DC, 0x5A7A00}, {0x1F6, 0x5A7A50}, {0x217, 0x5A7A00}, {0x231, 0x5A7A50}, {0x252, 0x5A7A00}, {0x26C, 0x5A7A50}, {0x2AD, 0x5A84A0}, {0x2B6, 0x5A9420}, {0x309, 0x572FA0}};
-// 0x4C4430 Magic087_PoolAlloc: 0x57 bytes
+// 0x4C4430 Silence_PoolAlloc: 0x57 bytes
 // 0x4C4490 Magic088_Task: 0x4E bytes
 constexpr mh::Imm kImms4C4490[] = {{0xF, 0x4C44E0}, {0x17, 0x4C4650}, {0x22, 0x4C46B0}, {0x2A, 0x4EF7C0}, {0x32, 0x4C4700}, {0x3A, 0x4C4780}, {0x42, 0x4E5200}};
 // 0x4C44E0 Magic088_Start: 0x165 bytes
@@ -86,53 +86,53 @@ constexpr mh::CallSite kCalls4C4BC0[] = {{0x1A, 0x4351F0}};
 // 0x4C4BE0 Magic088_WaveStep: 0x20 bytes
 // 0x4C4C00 Magic088_DrawWave: 0x3B2 bytes
 constexpr mh::CallSite kCalls4C4C00[] = {{0x15, 0x5A77C0}, {0x2B, 0x572FA0}, {0xF5, 0x5A7A50}, {0x10F, 0x5A7A00}, {0x12F, 0x5A7A00}, {0x164, 0x5A7A50}, {0x17E, 0x5A7A00}, {0x19E, 0x5A7A00}, {0x22C, 0x5A7A50}, {0x24C, 0x5A7A00}, {0x26C, 0x5A7A00}, {0x2AB, 0x5A7A50}, {0x2CB, 0x5A7A00}, {0x2EB, 0x5A7A00}, {0x314, 0x5A75B0}, {0x31C, 0x5A7780}, {0x34F, 0x5A85F0}, {0x358, 0x5A9240}, {0x388, 0x572FA0}};
-// 0x4C5680 Magic092_Task: 0x75 bytes
+// 0x4C5680 Fireblast_Task: 0x75 bytes
 constexpr mh::CallSite kCalls4C5680[] = {{0x53, 0x4C5B10}};
 constexpr mh::Imm kImms4C5680[] = {{0x16, 0x4C5700}, {0x1E, 0x4E5200}};
-// 0x4C5700 Magic092_Start: 0x1A0 bytes
+// 0x4C5700 Fireblast_Start: 0x1A0 bytes
 constexpr mh::CallSite kCalls4C5700[] = {{0x48, 0x4456C0}, {0x58, 0x435180}, {0xDF, 0x4456C0}, {0xEF, 0x435180}};
-// 0x4C58A0 Magic092_Child: 0x12 bytes; +0xB note: jmp through .data 0x65b5c8, 35 code entries (a data_tables entry)
-// 0x4C58C0 Magic092_ChildRun: 0x33 bytes; +0xB note: call through .data 0x65b5cc, 34 code entries (a data_tables entry)
+// 0x4C58A0 Fireblast_Child: 0x12 bytes; +0xB note: jmp through .data 0x65b5c8, 35 code entries (a data_tables entry)
+// 0x4C58C0 Fireblast_ChildRun: 0x33 bytes; +0xB note: call through .data 0x65b5cc, 34 code entries (a data_tables entry)
 constexpr mh::CallSite kCalls4C58C0[] = {{0x23, 0x4B7D40}, {0x28, 0x4E9420}, {0x2D, 0x5A7BC0}};
-// 0x4C5900 Magic092_ChildSpawn: 0xA5 bytes
+// 0x4C5900 Fireblast_ChildSpawn: 0xA5 bytes
 constexpr mh::CallSite kCalls4C5900[] = {{0x25, 0x4C62A0}, {0x8D, 0x587900}};
-// 0x4C59B0 Magic092_ChildTint: 0xAF bytes
+// 0x4C59B0 Fireblast_ChildTint: 0xAF bytes
 constexpr mh::CallSite kCalls4C59B0[] = {{0x3E, 0x454DC0}, {0x4C, 0x454CC0}, {0x7A, 0x454DC0}, {0x88, 0x454CC0}, {0x98, 0x452F70}};
-// 0x4C5A60 Magic092_ChildEnd: 0xAE bytes
+// 0x4C5A60 Fireblast_ChildEnd: 0xAE bytes
 constexpr mh::CallSite kCalls4C5A60[] = {{0x3E, 0x454DC0}, {0x4F, 0x4FBDB0}, {0x7B, 0x454DC0}, {0x8A, 0x4FBDB0}, {0x98, 0x4530D0}, {0xA8, 0x4351F0}};
-// 0x4C5B10 Magic092_MoteRun: 0x12 bytes; +0xB note: jmp through .data 0x65b5dc, 30 code entries (a data_tables entry)
-// 0x4C5B30 Magic092_FlameRun: 0x2E bytes; +0xB note: call through .data 0x65b5e4, 28 code entries (a data_tables entry)
+// 0x4C5B10 Fireblast_MoteRun: 0x12 bytes; +0xB note: jmp through .data 0x65b5dc, 30 code entries (a data_tables entry)
+// 0x4C5B30 Fireblast_FlameRun: 0x2E bytes; +0xB note: call through .data 0x65b5e4, 28 code entries (a data_tables entry)
 constexpr mh::CallSite kCalls4C5B30[] = {{0x23, 0x4FBD10}, {0x28, 0x4C5BA0}};
-// 0x4C5B60 Magic092_FlameGrow: 0x3C bytes
-// 0x4C5BA0 Magic092_DrawFlame: 0x6AA bytes
+// 0x4C5B60 Fireblast_FlameGrow: 0x3C bytes
+// 0x4C5BA0 Fireblast_DrawFlame: 0x6AA bytes
 constexpr mh::CallSite kCalls4C5BA0[] = {{0x6F, 0x5A77C0}, {0x85, 0x572FA0}, {0x8E, 0x5A7A00}, {0xA7, 0x5A7A00}, {0xC0, 0x5A7A00}, {0xD8, 0x5B93D2}, {0xF9, 0x5A7A00}, {0x118, 0x5A7630}, {0x120, 0x5A7780}, {0x1E8, 0x5A79E0}, {0x1FF, 0x5A79A0}, {0x264, 0x572FA0}, {0x270, 0x5A7630}, {0x278, 0x5A7780}, {0x336, 0x5A79E0}, {0x34D, 0x5A79A0}, {0x39E, 0x572FA0}, {0x3AA, 0x5A7630}, {0x3B2, 0x5A7780}, {0x484, 0x5A79E0}, {0x49B, 0x5A79A0}, {0x513, 0x572FA0}, {0x522, 0x5A7630}, {0x52A, 0x5A7780}, {0x5FC, 0x5A79E0}, {0x613, 0x5A79A0}, {0x675, 0x572FA0}};
-// 0x4C6250 Magic092_SparkRun: 0x4F bytes; +0xB note: call through .data 0x65b5f4, 24 code entries (a data_tables entry)
+// 0x4C6250 Fireblast_SparkRun: 0x4F bytes; +0xB note: call through .data 0x65b5f4, 24 code entries (a data_tables entry)
 constexpr mh::CallSite kCalls4C6250[] = {{0x23, 0x4FBD10}, {0x49, 0x4E9850}};
-// 0x4C62A0 Magic092_PoolAlloc: 0x57 bytes
+// 0x4C62A0 Fireblast_PoolAlloc: 0x57 bytes
 #define MH_N(a) static_cast<int>(sizeof a / sizeof a[0])
 const mh::Clone kClones[] = {
-    {"Magic087_Task", 0x4C3490, 0x75, kCalls4C3490, MH_N(kCalls4C3490), kImms4C3490, MH_N(kImms4C3490), nullptr, 0, reinterpret_cast<const void*>(&::Magic087_Task)},
-    {"Magic087_Start", 0x4C3510, 0x1E7, kCalls4C3510, MH_N(kCalls4C3510), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic087_Start)},
-    {"Magic087_Child", 0x4C3700, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic087_Child)},
-    {"Magic087_ChildPhase", 0x4C3720, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic087_ChildPhase)},
-    {"Magic087_ChildSpawn", 0x4C3740, 0xFB, kCalls4C3740, MH_N(kCalls4C3740), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic087_ChildSpawn)},
-    {"Magic087_ChildWait", 0x4C3840, 0x2B, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic087_ChildWait)},
-    {"Magic087_ChildRing", 0x4C3870, 0xEE, kCalls4C3870, MH_N(kCalls4C3870), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic087_ChildRing)},
-    {"Magic087_ChildGrow", 0x4C3960, 0x36, kCalls4C3960, MH_N(kCalls4C3960), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic087_ChildGrow)},
-    {"Magic087_ChildEnd", 0x4C39A0, 0x19, kCalls4C39A0, MH_N(kCalls4C39A0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic087_ChildEnd)},
-    {"Magic087_DrawColumn", 0x4C39C0, 0x2FA, kCalls4C39C0, MH_N(kCalls4C39C0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic087_DrawColumn)},
-    {"Magic087_MoteRun", 0x4C3CC0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic087_MoteRun)},
-    {"Magic087_OrbitRun", 0x4C3CE0, 0x37, kCalls4C3CE0, MH_N(kCalls4C3CE0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic087_OrbitRun)},
-    {"Magic087_OrbitStart", 0x4C3D20, 0x63, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic087_OrbitStart)},
-    {"Magic087_OrbitSpin", 0x4C3D90, 0x10F, kCalls4C3D90, MH_N(kCalls4C3D90), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic087_OrbitSpin)},
-    {"Magic087_OrbitWait", 0x4C3EA0, 0x14, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic087_OrbitWait)},
-    {"Magic087_OrbitFade", 0x4C3EC0, 0x51, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic087_OrbitFade)},
-    {"Magic087_RiseRun", 0x4C3F20, 0x33, kCalls4C3F20, MH_N(kCalls4C3F20), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic087_RiseRun)},
-    {"Magic087_RiseStart", 0x4C3F60, 0x7E, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic087_RiseStart)},
-    {"Magic087_RiseStep", 0x4C3FE0, 0x69, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic087_RiseStep)},
-    {"Magic087_PushMatrix", 0x4C4050, 0xB2, kCalls4C4050, MH_N(kCalls4C4050), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic087_PushMatrix)},
-    {"Magic087_DrawTriangle", 0x4C4110, 0x319, kCalls4C4110, MH_N(kCalls4C4110), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic087_DrawTriangle)},
-    {"Magic087_PoolAlloc", 0x4C4430, 0x57, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic087_PoolAlloc), 0xFF},
+    {"Silence_Task", 0x4C3490, 0x75, kCalls4C3490, MH_N(kCalls4C3490), kImms4C3490, MH_N(kImms4C3490), nullptr, 0, reinterpret_cast<const void*>(&::Silence_Task)},
+    {"Silence_Start", 0x4C3510, 0x1E7, kCalls4C3510, MH_N(kCalls4C3510), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Silence_Start)},
+    {"Silence_Child", 0x4C3700, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Silence_Child)},
+    {"Silence_ChildPhase", 0x4C3720, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Silence_ChildPhase)},
+    {"Silence_ChildSpawn", 0x4C3740, 0xFB, kCalls4C3740, MH_N(kCalls4C3740), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Silence_ChildSpawn)},
+    {"Silence_ChildWait", 0x4C3840, 0x2B, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Silence_ChildWait)},
+    {"Silence_ChildRing", 0x4C3870, 0xEE, kCalls4C3870, MH_N(kCalls4C3870), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Silence_ChildRing)},
+    {"Silence_ChildGrow", 0x4C3960, 0x36, kCalls4C3960, MH_N(kCalls4C3960), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Silence_ChildGrow)},
+    {"Silence_ChildEnd", 0x4C39A0, 0x19, kCalls4C39A0, MH_N(kCalls4C39A0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Silence_ChildEnd)},
+    {"Silence_DrawColumn", 0x4C39C0, 0x2FA, kCalls4C39C0, MH_N(kCalls4C39C0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Silence_DrawColumn)},
+    {"Silence_MoteRun", 0x4C3CC0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Silence_MoteRun)},
+    {"Silence_OrbitRun", 0x4C3CE0, 0x37, kCalls4C3CE0, MH_N(kCalls4C3CE0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Silence_OrbitRun)},
+    {"Silence_OrbitStart", 0x4C3D20, 0x63, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Silence_OrbitStart)},
+    {"Silence_OrbitSpin", 0x4C3D90, 0x10F, kCalls4C3D90, MH_N(kCalls4C3D90), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Silence_OrbitSpin)},
+    {"Silence_OrbitWait", 0x4C3EA0, 0x14, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Silence_OrbitWait)},
+    {"Silence_OrbitFade", 0x4C3EC0, 0x51, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Silence_OrbitFade)},
+    {"Silence_RiseRun", 0x4C3F20, 0x33, kCalls4C3F20, MH_N(kCalls4C3F20), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Silence_RiseRun)},
+    {"Silence_RiseStart", 0x4C3F60, 0x7E, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Silence_RiseStart)},
+    {"Silence_RiseStep", 0x4C3FE0, 0x69, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Silence_RiseStep)},
+    {"Silence_PushMatrix", 0x4C4050, 0xB2, kCalls4C4050, MH_N(kCalls4C4050), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Silence_PushMatrix)},
+    {"Silence_DrawTriangle", 0x4C4110, 0x319, kCalls4C4110, MH_N(kCalls4C4110), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Silence_DrawTriangle)},
+    {"Silence_PoolAlloc", 0x4C4430, 0x57, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Silence_PoolAlloc), 0xFF},
     {"Magic088_Task", 0x4C4490, 0x4E, nullptr, 0, kImms4C4490, MH_N(kImms4C4490), nullptr, 0, reinterpret_cast<const void*>(&::Magic088_Task)},
     {"Magic088_Start", 0x4C44E0, 0x165, kCalls4C44E0, MH_N(kCalls4C44E0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic088_Start)},
     {"Magic088_TintOn", 0x4C4650, 0x58, kCalls4C4650, MH_N(kCalls4C4650), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic088_TintOn)},
@@ -149,19 +149,19 @@ const mh::Clone kClones[] = {
     {"Magic088_WaveFade", 0x4C4BC0, 0x20, kCalls4C4BC0, MH_N(kCalls4C4BC0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic088_WaveFade)},
     {"Magic088_WaveStep", 0x4C4BE0, 0x20, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic088_WaveStep)},
     {"Magic088_DrawWave", 0x4C4C00, 0x3B2, kCalls4C4C00, MH_N(kCalls4C4C00), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic088_DrawWave)},
-    {"Magic092_Task", 0x4C5680, 0x75, kCalls4C5680, MH_N(kCalls4C5680), kImms4C5680, MH_N(kImms4C5680), nullptr, 0, reinterpret_cast<const void*>(&::Magic092_Task)},
-    {"Magic092_Start", 0x4C5700, 0x1A0, kCalls4C5700, MH_N(kCalls4C5700), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic092_Start)},
-    {"Magic092_Child", 0x4C58A0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic092_Child)},
-    {"Magic092_ChildRun", 0x4C58C0, 0x33, kCalls4C58C0, MH_N(kCalls4C58C0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic092_ChildRun)},
-    {"Magic092_ChildSpawn", 0x4C5900, 0xA5, kCalls4C5900, MH_N(kCalls4C5900), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic092_ChildSpawn)},
-    {"Magic092_ChildTint", 0x4C59B0, 0xAF, kCalls4C59B0, MH_N(kCalls4C59B0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic092_ChildTint)},
-    {"Magic092_ChildEnd", 0x4C5A60, 0xAE, kCalls4C5A60, MH_N(kCalls4C5A60), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic092_ChildEnd)},
-    {"Magic092_MoteRun", 0x4C5B10, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic092_MoteRun)},
-    {"Magic092_FlameRun", 0x4C5B30, 0x2E, kCalls4C5B30, MH_N(kCalls4C5B30), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic092_FlameRun)},
-    {"Magic092_FlameGrow", 0x4C5B60, 0x3C, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic092_FlameGrow)},
-    {"Magic092_DrawFlame", 0x4C5BA0, 0x6AA, kCalls4C5BA0, MH_N(kCalls4C5BA0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic092_DrawFlame)},
-    {"Magic092_SparkRun", 0x4C6250, 0x4F, kCalls4C6250, MH_N(kCalls4C6250), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic092_SparkRun)},
-    {"Magic092_PoolAlloc", 0x4C62A0, 0x57, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic092_PoolAlloc), 0xFF},
+    {"Fireblast_Task", 0x4C5680, 0x75, kCalls4C5680, MH_N(kCalls4C5680), kImms4C5680, MH_N(kImms4C5680), nullptr, 0, reinterpret_cast<const void*>(&::Fireblast_Task)},
+    {"Fireblast_Start", 0x4C5700, 0x1A0, kCalls4C5700, MH_N(kCalls4C5700), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Fireblast_Start)},
+    {"Fireblast_Child", 0x4C58A0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Fireblast_Child)},
+    {"Fireblast_ChildRun", 0x4C58C0, 0x33, kCalls4C58C0, MH_N(kCalls4C58C0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Fireblast_ChildRun)},
+    {"Fireblast_ChildSpawn", 0x4C5900, 0xA5, kCalls4C5900, MH_N(kCalls4C5900), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Fireblast_ChildSpawn)},
+    {"Fireblast_ChildTint", 0x4C59B0, 0xAF, kCalls4C59B0, MH_N(kCalls4C59B0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Fireblast_ChildTint)},
+    {"Fireblast_ChildEnd", 0x4C5A60, 0xAE, kCalls4C5A60, MH_N(kCalls4C5A60), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Fireblast_ChildEnd)},
+    {"Fireblast_MoteRun", 0x4C5B10, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Fireblast_MoteRun)},
+    {"Fireblast_FlameRun", 0x4C5B30, 0x2E, kCalls4C5B30, MH_N(kCalls4C5B30), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Fireblast_FlameRun)},
+    {"Fireblast_FlameGrow", 0x4C5B60, 0x3C, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Fireblast_FlameGrow)},
+    {"Fireblast_DrawFlame", 0x4C5BA0, 0x6AA, kCalls4C5BA0, MH_N(kCalls4C5BA0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Fireblast_DrawFlame)},
+    {"Fireblast_SparkRun", 0x4C6250, 0x4F, kCalls4C6250, MH_N(kCalls4C6250), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Fireblast_SparkRun)},
+    {"Fireblast_PoolAlloc", 0x4C62A0, 0x57, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Fireblast_PoolAlloc), 0xFF},
 };
 #undef MH_N
 
@@ -217,18 +217,18 @@ const mh::Callee kCallees[] = {
     {S20_OURS(Gte_PrimDepths3_10C), 1, {kAll}, mh::Answer::kGarbage, 0, 0},
     {S20_OURS(Gte_PrimDepths4_0C), 1, {kAll}, mh::Answer::kGarbage, 0, 0},
     // the group's own, called directly by its others
-    {S20_OURS(Magic087_MoteRun), 0, {}, mh::Answer::kGarbage, 0, 0},
-    {S20_OURS(Magic087_PoolAlloc), 0, {}, mh::Answer::kByte, 0, 0xFF},
-    {S20_OURS(Magic087_DrawColumn), 1, {kAll}, mh::Answer::kGarbage, 0, 0},
-    {S20_OURS(Magic087_PushMatrix), 0, {}, mh::Answer::kGarbage, 0, 0},
-    {S20_OURS(Magic087_DrawTriangle), 0, {}, mh::Answer::kGarbage, 0, 0},
+    {S20_OURS(Silence_MoteRun), 0, {}, mh::Answer::kGarbage, 0, 0},
+    {S20_OURS(Silence_PoolAlloc), 0, {}, mh::Answer::kByte, 0, 0xFF},
+    {S20_OURS(Silence_DrawColumn), 1, {kAll}, mh::Answer::kGarbage, 0, 0},
+    {S20_OURS(Silence_PushMatrix), 0, {}, mh::Answer::kGarbage, 0, 0},
+    {S20_OURS(Silence_DrawTriangle), 0, {}, mh::Answer::kGarbage, 0, 0},
     {S20_OURS(Magic088_Variant), 0, {}, mh::Answer::kByte, 0, 3},
     {S20_OURS(Magic088_DrawFan), 0, {}, mh::Answer::kGarbage, 0, 0},
     {S20_OURS(Magic088_WaveStep), 0, {}, mh::Answer::kGarbage, 0, 0},
     {S20_OURS(Magic088_DrawWave), 0, {}, mh::Answer::kGarbage, 0, 0},
-    {S20_OURS(Magic092_MoteRun), 0, {}, mh::Answer::kGarbage, 0, 0},
-    {S20_OURS(Magic092_DrawFlame), 0, {}, mh::Answer::kGarbage, 0, 0},
-    {S20_OURS(Magic092_PoolAlloc), 0, {}, mh::Answer::kByte, 0, 0xFF},
+    {S20_OURS(Fireblast_MoteRun), 0, {}, mh::Answer::kGarbage, 0, 0},
+    {S20_OURS(Fireblast_DrawFlame), 0, {}, mh::Answer::kGarbage, 0, 0},
+    {S20_OURS(Fireblast_PoolAlloc), 0, {}, mh::Answer::kByte, 0, 0xFF},
     // other groups' addresses, called raw: the effect library's stat change
     // (group L) and MAGIC144's two draws
     {S20_RAW(0x4FB6F0), 2, {kU8, kU8}, mh::Answer::kFlag, 0, 0},

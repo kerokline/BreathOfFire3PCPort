@@ -23,9 +23,9 @@ namespace at {
 constexpr ::bof3::image::Va kMessage{0x7DEE48};
 // The field-frame mode bytes: the tail kind Field_ModeTailRun runs by
 // (Field_ModeTailKinds 0x662CE8), its state (s8), a sub-kind, a word timer.
-// kTailKind: now AreaW0a_TailKind (symbols.toml).
-// kTailState: now AreaW0c_TailState (symbols.toml).
-// kTailSub: now AreaW0c_TailSub (symbols.toml).
+// kTailKind: now FieldTail_Kind (symbols.toml).
+// kTailState: now FieldTail_State (symbols.toml).
+// kTailSub: now FieldTail_Arg (symbols.toml).
 constexpr ::bof3::image::Va kTailTimer{0x9039F6};
 // The movement script's counters 0 and 3 (MoveScript_CounterOps).
 constexpr ::bof3::image::Va kCounter0{0x903848};
@@ -38,17 +38,17 @@ constexpr ::bof3::image::Va kCounter3{0x90384B};
 // word at +8; event_ops_callees.h's kReturnPoint), and the byte after it
 // (0x904152) area 187's tail clears.
 constexpr ::bof3::image::Va kReturnPoint{0x904148};
-// kReturnX: now AreaW2d_ReturnPoint (symbols.toml).
-// kReturnZ: now AreaW4d_ReturnZ (symbols.toml).
-// kReturnArea: now AreaW4d_ReturnArea (symbols.toml).
-// kReturnByte: now AreaW3c_CampFlag (symbols.toml).
+// kReturnX: now ReturnPoint_X (symbols.toml).
+// kReturnZ: now ReturnPoint_Z (symbols.toml).
+// kReturnArea: now ReturnPoint_Area (symbols.toml).
+// kReturnByte: now ReturnPoint_Away (symbols.toml).
 // The focus object: the object whose talk ran last (area_w1a_callees.h's
 // kFocusObject); byte +0x86 is its trigger id.
 constexpr ::bof3::image::Va kFocusObject{0x903804};
 // Party_Zenny (a dword; two choices compare it with 500).
 // kZenny: now Party_Zenny (symbols.toml).
-// The leader's pose byte (ObjTrio +8), the cell hook's third test.
-// kLeaderPose: now ObjTrio[0].direction (symbols.toml).
+// The leader's pose byte (Party_Members +8), the cell hook's third test.
+// kLeaderPose: now Party_Members[0].direction (symbols.toml).
 // Six bytes of an engine facility's state (read and written by the engine
 // code at 0x456AF0..0x460480; the name-entry commit of
 // docs/save-interchange.md sets +2 and +4). The areas' choices set them;
@@ -58,14 +58,14 @@ constexpr unsigned kFacilityBytes = 6;
 // Area 179's init clears it and area 185's step hook (shared by areas
 // 175..185) arms on it: set while the leader is off the hook's square,
 // cleared when the hook fires. No other reader (pe_xref, 2026-09-28).
-// kHookArmed: now AreaW4d_HookArmed (symbols.toml).
+// kHookArmed: now Area185_ExitArmed (symbols.toml).
 // The engine's Sprite_ObjectsExtra record 0 (the kind-2 object's twin):
 // x +0x34, z +0x38, +0x83.
 // kExtra0: now Sprite_ObjectsExtra (symbols.toml).
 // Sprite_Kind2 +0x38 (its z), and MapView_Origin's second word.
 // kKind2Z: now Sprite_Kind2.z (symbols.toml).
 // kOriginY: now MapView_Origin[1] (symbols.toml).
-// Camera_Angles (three words; the third is Cond_AngleFB's low word) and
+// Camera_Angles (three words; the third is Camera_Yaw's low word) and
 // Camera_Distance.
 // kCameraAngles: now Camera_Angles (symbols.toml).
 // kCameraDistance: now Camera_Distance (symbols.toml).
@@ -83,7 +83,7 @@ constexpr unsigned kEffectCount = 20;
 // kFocusZ: now MapView_FocusZ (symbols.toml). MapView_FocusZ
 constexpr ::bof3::image::Va kKind2X{0x905E64};         // Field_Kind2X
 // kKind2ZField: now Field_Kind2Z (symbols.toml). Field_Kind2Z
-// kKind2Mode: now AreaW1a_EntryZone (symbols.toml). the byte after Field_Kind2X
+// kKind2Mode: now Area_PreviousZone (symbols.toml). the byte after Field_Kind2X
 // kDescriptors: now Area_Descriptors (symbols.toml). Area_Descriptors
 constexpr unsigned kDescriptorCount = 200;
 
@@ -112,7 +112,7 @@ constexpr unsigned kArea175ScriptCount = 14;
 // 0x904A90, 0x937F80, 0x9046B0..0x9046CE) through 0x45E6B0 / 0x4560D0 /
 // 0x455F40 / 0x4561A0 (read 2026-09-28 to 0x4554F8; the rest is its
 // owner's). Area 179's init (shared by areas 175..185) calls it when
-// Cond_ByteFA is above 7.
+// Scenario_Chapter is above 7.
 constexpr ::bof3::image::CodeVa kFieldReset{bof3::addr::CommuSim_AreaEnter};   // the value unchanged, the fuzz keys stand
 
 }  // namespace at

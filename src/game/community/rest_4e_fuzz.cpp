@@ -190,13 +190,13 @@ unsigned char& B(U a) { return Mem(a)[0]; }
 // kItemSlide: now CommuItem_Slide (symbols.toml).
 // kPage: now CommuList_Page (symbols.toml).
 constexpr U kEdit = 0x675F98, kPages = 0x675FD8;
-// kEntry: now AreaW0c_TailSub (symbols.toml).
+// kEntry: now FieldTail_Arg (symbols.toml).
 // kEntries: now Community_Records (symbols.toml).
 constexpr U kTrackCounts = 0x9048AB;
 // kMembers: now CharacterRecords (symbols.toml).
-// kListA: now Rest4a_RemovedCount (symbols.toml).
-// kListB: now Rest4b_BusyA (symbols.toml).
-// kListC: now Rest4b_BusyB (symbols.toml).
+// kListA: now Commu_LostCount (symbols.toml).
+// kListB: now Commu_BornCount (symbols.toml).
+// kListC: now Commu_EventCount (symbols.toml).
 constexpr U kListAEntries = 0x9039C0, kListBEntries = 0x904F00, kListCPairs = 0x904CA0;
 // kWin0: now WindowRecords (symbols.toml).
 // kTab: now Window0_ParamA (symbols.toml).
@@ -308,10 +308,10 @@ const sh::Region kRegions[] = {
     {0x903A94, 0x460},
     {0x904160, 0x400},
     {0x904700, 0x330},
-    {Rest4b_BusyA_addr, 4},
+    {Commu_BornCount_addr, 4},
     {kListCPairs, 0x140},
     {kListBEntries, 0x100},
-    {Rest4b_BusyB_addr, 8},
+    {Commu_EventCount_addr, 8},
     {0x9039A8, 0x58},
     {kPool, 0xC00},
     {0x903584, 0x10},
@@ -358,9 +358,9 @@ void Seed(unsigned k) {
     }
     // the entry (below the 60: two functions write through it), its kind and
     // that kind's track count (the 40 tracks), the row near the count
-    B(AreaW0c_TailSub_addr) = static_cast<unsigned char>(PickOf(0, 59, sh::Next() % 60, sh::Next() % 60));
+    B(FieldTail_Arg_addr) = static_cast<unsigned char>(PickOf(0, 59, sh::Next() % 60, sh::Next() % 60));
     const unsigned kind = PickOf(0, 1, 8, sh::Next() % 9, sh::Next() % 9);
-    unsigned char* const entry = Mem(Community_Records_addr + 8 * B(AreaW0c_TailSub_addr));
+    unsigned char* const entry = Mem(Community_Records_addr + 8 * B(FieldTail_Arg_addr));
     entry[1] = static_cast<unsigned char>(kind);
     entry[2] = static_cast<unsigned char>(PickOf(0, 1, sh::Next()));
     entry[3] = static_cast<unsigned char>(PickOf(0, 1, 2, 3, 0x13, 0x18, 0xF, sh::Next()));
@@ -385,9 +385,9 @@ void Seed(unsigned k) {
     if (sh::Half()) Mem(list + B(Window0_Cursor_addr))[0] = 0;
     // the three lists: counts at their page bounds, the pairs' kinds below 8 and
     // entries below 60 for the four pages the counts reach
-    B(Rest4a_RemovedCount_addr) = static_cast<unsigned char>(PickOf(0, 1, 7, 8, 14, 15, 0x20, sh::Next()));
-    B(Rest4b_BusyA_addr) = static_cast<unsigned char>(PickOf(0, 1, 20, 21, 40, 0x3C, sh::Next()));
-    B(Rest4b_BusyB_addr) = static_cast<unsigned char>(PickOf(0, 1, 8, 9, 16, 0x20, sh::Next() % 0x21));
+    B(Commu_LostCount_addr) = static_cast<unsigned char>(PickOf(0, 1, 7, 8, 14, 15, 0x20, sh::Next()));
+    B(Commu_BornCount_addr) = static_cast<unsigned char>(PickOf(0, 1, 20, 21, 40, 0x3C, sh::Next()));
+    B(Commu_EventCount_addr) = static_cast<unsigned char>(PickOf(0, 1, 8, 9, 16, 0x20, sh::Next() % 0x21));
     for (unsigned i = 0; i < 32; ++i) {
         B(kListCPairs + 2 * i) = static_cast<unsigned char>(sh::Next() % 8);
         B(kListCPairs + 2 * i + 1) = static_cast<unsigned char>(sh::Next() % 60);
@@ -454,17 +454,17 @@ void Disturb(U h) {
     case 5: B(Window0_ParamA_addr) = static_cast<unsigned char>(b % 5); break;
     case 6: B(Window0_Cursor_addr) = static_cast<unsigned char>(b & 0x7F); break;
     case 7: SetWord(Mem(WindowRecords_addr + 0x12), b & 1 ? 0 : v | 1); break;
-    case 8: B(AreaW0c_TailSub_addr) = static_cast<unsigned char>(b % 60); break;
+    case 8: B(FieldTail_Arg_addr) = static_cast<unsigned char>(b % 60); break;
     case 9: Music_Track = static_cast<unsigned char>(b & 1 ? 0xFF : b); break;
     case 10: B(kEdit + (b & 7)) = static_cast<unsigned char>(v); break;
-    case 11: B(b % 3 == 0 ? Rest4a_RemovedCount_addr : b % 3 == 1 ? Rest4b_BusyA_addr : Rest4b_BusyB_addr) = static_cast<unsigned char>(v % 0x21); break;
+    case 11: B(b % 3 == 0 ? Commu_LostCount_addr : b % 3 == 1 ? Commu_BornCount_addr : Commu_EventCount_addr) = static_cast<unsigned char>(v % 0x21); break;
     case 12:   // every row of the first list, so the row being drawn moves
         for (unsigned i = 0; i < 0x20; ++i) B(kListAEntries + i) ^= static_cast<unsigned char>(0x80 | (b & 0x7F));
         break;
     case 13: B(Config_WindowColour_addr) = static_cast<unsigned char>(b % 8); break;
     case 14: sh::Scratch(3)[b % 0x3F] = static_cast<unsigned char>(v); break;
     case 15: SetWord(Mem(CommuMusic_Track_addr), (v % 44) - 2); break;
-    case 16: B(Community_Records_addr + 8 * B(AreaW0c_TailSub_addr) + 2 + (b & 1)) = static_cast<unsigned char>(v); break;
+    case 16: B(Community_Records_addr + 8 * B(FieldTail_Arg_addr) + 2 + (b & 1)) = static_cast<unsigned char>(v); break;
     case 17: if (b & 1) B(CommuMusic_SavedTrack_addr) = static_cast<unsigned char>(v); else B(CommuList_Page_addr) = static_cast<unsigned char>(v); break;
     case 18: B(Rest4c_Count_addr) = b; break;
     default: break;

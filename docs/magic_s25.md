@@ -22,7 +22,7 @@ extents, and none is missing.
 | Overlay | Row | File | Ability ids (label read one id down) | Extent | Functions |
 |---|--:|---|---|---|--:|
 | MAGIC107 | 24 | 0x27C | 0x6B, 0xD1 ("Sleep") | `0x4D2D80..0x4D3E9A` | 15 |
-| MAGIC108 | 25 | 0x27D | 0x1B (no label), 0x6C, 0xD2 ("Confuse") | `0x4D3EA0..0x4D49D2` | 13 |
+| MAGIC108 | 25 | 0x27D | 0x1B Hypnotize, 0x6C, 0xD2 ("Confuse") | `0x4D3EA0..0x4D49D2` | 13 |
 | MAGIC109 | 12 | 0x27E | 0x6D, 0xD3 ("Depress") | `0x4D49E0..0x4D52FC` | 6 |
 | MAGIC110 | 38 | 0x27F | 0x6E, 0xD4 ("Ragnarok") | `0x4D5300..0x4D610B` | 22 |
 
@@ -157,6 +157,9 @@ as a callee of a live child. `BOF3X_SHADOW='*'` exits 0.
 build, `BOF3X_SELFTEST_ONLY=1 BOF3X_SHADOW=magic_s25`, restore. Counts are
 the rounds of 2,000 that mismatched in each function named.
 
+The names below leave out the `Spell` prefix: `Sleep_*` is `SpellSleep_*`, and
+`Confuse_*`, `Depress_*` and `Ragnarok_*` the same.
+
 One hundred and thirteen planted, 107 refused by a count (exit 3), each only in the function it touches (M2 and J1 touch shared helpers and are refused in each of their callers). The six not refused are equivalent mutants - no input tells them from the original - and each has a refused neighbour (FA1b, FA2b, DO2b, R2b, Q1c). Two plants were refused only after the fuzz was widened: V4 (the vortex's winding at +0x64 = 0 needed a seed of 0 and its neighbours) and SC1 (the sprite bank pointer is overwritten before the function returns, so it needed `Sprite_UpdateScreen`'s effect, which notes the pointer the update draws with). The thinnest are FA3 (37 rounds: a vertex word read again after the draw, shown only when a recorder moves it) and CH1 (34), CS2 (39) - re-reads and a mask shown only at a threshold.
 
 | | Planted | Refused in (rounds of 2,000) |
@@ -167,7 +170,7 @@ One hundred and thirteen planted, 107 refused by a count (exit 3), each only in 
 | S3 | Sleep_Start: child parameter 0x18 | Sleep_Start 2000 |
 | G1 | Sleep_ChildGrow: 0x21 | Sleep_ChildGrow 1018 |
 | H1 | Sleep_ChildHold: 0xBF | Sleep_ChildHold 477 |
-| M1 | Sleep_PushSway: shl 8 | Sleep_PushSwayMatrix 966 |
+| M1 | Sleep_PushSwayMatrix: shl 8 | Sleep_PushSwayMatrix 966 |
 | M2 | the actor matrix: height / 4 (all four) | Sleep_PushSwayMatrix 2000, Sleep_PushTurnMatrix 2000, Confuse_PushFacingMatrix 2000, Confuse_PushSpinMatrix 1999 |
 | ST1 | Sleep_DrawStem: 0x171 | Sleep_DrawStem 2000 |
 | FA1 | Sleep_DrawFan: below -0x30 | no: equivalent - the counter steps from 0x81 by 0x10 and never lands on -0x30 |
@@ -195,8 +198,8 @@ One hundred and thirteen planted, 107 refused by a count (exit 3), each only in 
 | CG1 | Confuse_ChildGrow: 0x88 | Confuse_ChildGrow 503 |
 | CH2 | Confuse_ChildHold: 0x61 | Confuse_ChildHold 1009 |
 | CE1 | Confuse_ChildEnd: 0x81 | Confuse_ChildEnd 993 |
-| PF1 | Confuse_PushFacing: case 1 z 0x800 | Confuse_PushFacingMatrix 477 |
-| PF2 | Confuse_PushFacing: & 0xF | Confuse_PushFacingMatrix 977 |
+| PF1 | Confuse_PushFacingMatrix: case 1 z 0x800 | Confuse_PushFacingMatrix 477 |
+| PF2 | Confuse_PushFacingMatrix: & 0xF | Confuse_PushFacingMatrix 977 |
 | R1 | Confuse_DrawRays: semi in phase 4 | Confuse_DrawRays 1265 |
 | R2 | Confuse_DrawRays: >= for > | no: equivalent - at +0xA == i both give 0 |
 | R3 | Confuse_DrawRays: angle step 0x81 | Confuse_DrawRays 1863 |
@@ -252,9 +255,9 @@ One hundred and thirteen planted, 107 refused by a count (exit 3), each only in 
 | F1 | Sleep_ChildFade: owner +0xB 0xFE | Sleep_ChildFade 502 |
 | ST2 | Sleep_DrawStem: the size 0x35 | Sleep_DrawStem 2000 |
 | FA3 | Sleep_DrawFan: 0x9037B2 not read again | Sleep_DrawFan 37 |
-| TT1 | Sleep_PushTurn: 0x401 | Sleep_PushTurnMatrix 985 |
+| TT1 | Sleep_PushTurnMatrix: 0x401 | Sleep_PushTurnMatrix 985 |
 | CC1 | Confuse_Child: spin and quads swapped | Confuse_Child 1029 |
-| PS1 | Confuse_PushSpin: 0x401 | Confuse_PushSpinMatrix 963 |
+| PS1 | Confuse_PushSpinMatrix: 0x401 | Confuse_PushSpinMatrix 963 |
 | DT1 | Depress_Task: open and hold swapped | Depress_Task 1001 |
 | DS5 | Depress_Start: no done flag | Depress_Start 181 |
 | DO5 | Depress_Open: +0xA 0x41 | Depress_Open 493 |

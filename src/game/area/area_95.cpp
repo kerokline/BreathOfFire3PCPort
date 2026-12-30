@@ -83,7 +83,7 @@ extern "C" void __cdecl Area95_WaitEffectAtCell(void) {
         ScriptStep(-2);
         return;
     }
-    if (B(::bof3::Img(ObjTrio_addr) + 0x137) != 0) {
+    if (B(::bof3::Img(Party_Members_addr) + 0x137) != 0) {
         ScriptStep(-2);
         AH_CALL(ScriptFlags_Set40)();
         return;
@@ -95,7 +95,7 @@ extern "C" void __cdecl Area95_WaitEffectAtCell(void) {
 // Effect_FindFree; none: the active member's word +0x8A - 2. A slot: kind
 // 0x37 at (0x410000, 0x3C8000, 0x2000000), +0x2C 0x58, +9 1, +6 0, +7 0x12,
 // +0x29 6; Sound_PlayEffect(0x202); then story flag 0x20 in area 0x60 (96),
-// else 0x21 below chapter 7 (Cond_ByteFA signed), else 0x22.
+// else 0x21 below chapter 7 (Scenario_Chapter signed), else 0x22.
 extern "C" void __cdecl Area95_SpawnEffect37(void) {
     const unsigned char slot = AH_CALL(Effect_FindFree)();
     if (slot == 0xFF) {
@@ -119,7 +119,7 @@ extern "C" void __cdecl Area95_SpawnEffect37(void) {
         AH_CALL(Flags_Set)(StoryFlags(), 0x20);
         return;
     }
-    AH_CALL(Flags_Set)(StoryFlags(), Cond_ByteFA < 7 ? 0x21u : 0x22u);
+    AH_CALL(Flags_Set)(StoryFlags(), Scenario_Chapter < 7 ? 0x21u : 0x22u);
 }
 
 // original 0x413750 (areas 95 and 96 +0x3C[2]; PSX 0x801F336C / 0x801F32FC):

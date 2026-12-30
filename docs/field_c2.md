@@ -76,7 +76,7 @@ calls `EffectKind30_ClaimCells`. Then:
 
 The spawners in our code (an immediate `0x34` stored to a record's `+5`,
 capstone over `.text`): `EffectKind34_V0Burst`, `_V2Spawn`,
-`EffectKind3A_Hit`, and outside the band `PartyAction5_ByForm` (`0x522FDF`),
+`EffectKind3A_Hit`, and outside the band `PartyAction5_ByMember` (`0x522FDF`),
 `Effect_SpawnAtCell` (`0x52489F`), `Scena11_Scene4` (`0x55C9D5`).
 
 ### 1.3 Kind 0x3A (`Effect_KindHandlers[0x3A]`)
@@ -95,7 +95,7 @@ capstone over `.text`): `EffectKind34_V0Burst`, `_V2Spawn`,
 ### 1.4 Kind 0x41 (`Effect_KindHandlers[0x41]`)
 
 `EffectKind41_Run` `0x46D400` by `+1` through `EffectKind41_States`
-`0x65405C` (four). Made by `Field_Bit80Tick` (`0x535072`). The number is
+`0x65405C` (four). Made by `Field_PoisonTick` (`0x535072`). The number is
 `+6`, printed and drawn by `0x46D5F0` over party member `+0xB`'s screen
 position (its `+0x2E` / `+0x30`), the offset `+0x38`'s high word added to y,
 the colour row `+0x27`:
@@ -128,7 +128,7 @@ the twenty records (it answers 0..19 or `0xFF`); `Sprite_ObjectAt`'s past the
 widens it signed, `EffectKind30_WayBlocked` unsigned - both Fatal outside the
 lists). Data reads by a byte stay unchecked, as in the rest of our field
 code: the leader's facing into the 8-row step tables, member `+0xB` into
-`ObjTrio` (section 10).
+`Party_Members` (section 10).
 
 `eax` on return: `EffectKind30_WayBlocked`, `_CellSolid` and
 `EffectKind3A_Hit` answer in `al` (the rest of eax is a callee's leftover; every
@@ -502,7 +502,7 @@ the 44; they are fuzz-only.
   s16 against no dimension): a thrown object leaving the map reads outside
   the layer - a non-zero word there keeps it flying until its 14 frames run
   out. A data read, reproduced.
-- **Kind 0x41 draws member `+0xB` of `ObjTrio` unchecked** (three members): a
+- **Kind 0x41 draws member `+0xB` of `Party_Members` unchecked** (three members): a
   byte past 2 reads another record's screen words. Reproduced.
 - **The leader's facing indexes the 8-row step tables unchecked**
   (`EffectKind30_Push`, `EffectKind3A_Start`). Reproduced.

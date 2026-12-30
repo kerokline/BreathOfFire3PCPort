@@ -142,15 +142,15 @@
 #include "game/shop_states2.h"
 #include "game/map_field_objects.h"
 #include "game/core/task.h"
-#include "game/magic/skill_steal.h"
+#include "game/magic/steal.h"
 #include "game/magic/magic_fx_4.h"
 #include "game/magic/drain_orb_a.h"
 #include "game/magic/buff_spike.h"
 #include "game/magic/iceblast.h"
 #include "game/magic/frost_ring.h"
-#include "game/magic/fx_106.h"
-#include "game/magic/fx_105.h"
-#include "game/magic/fx_104.h"
+#include "game/magic/spell_death.h"
+#include "game/magic/kyrie.h"
+#include "game/magic/sirocco.h"
 #include "game/magic/revive.h"
 #include "game/magic/purify.h"
 #include "game/magic/leech_shell.h"
@@ -170,9 +170,9 @@
 #include "game/magic/spell_depress.h"
 #include "game/magic/spell_confuse.h"
 #include "game/magic_s20.h"
-#include "game/magic/magic_092.h"
+#include "game/magic/fireblast.h"
 #include "game/magic/magic_088.h"
-#include "game/magic/magic_087.h"
+#include "game/magic/silence.h"
 #include "game/magic/paralyzer.h"
 #include "game/magic/magic_hold.h"
 #include "game/boss/head_cracker_rock.h"
@@ -190,8 +190,8 @@
 #include "game/magic/burn.h"
 #include "game/battle/dragon_breath_beam.h"
 #include "game/magic/magic_117.h"
-#include "game/magic/magic_115.h"
-#include "game/magic/magic_114.h"
+#include "game/magic/remedy.h"
+#include "game/magic/fire_whip.h"
 #include "game/magic/venom_ring.h"
 #include "game/magic/magic_fx_2.h"
 #include "game/magic/magic_fx.h"
@@ -207,14 +207,14 @@
 #include "game/magic/white_flag.h"
 #include "game/magic/nue_stomp_child.h"
 #include "game/field/jump_child.h"
-#include "game/magic/magic_020_lead.h"
+#include "game/magic/disembowel.h"
 #include "game/magic/magic_008_grow.h"
 #include "game/magic/magic_008_dash.h"
 #include "game/magic/magic_008.h"
-#include "game/magic/magic_019.h"
-#include "game/magic/magic_018_row_54.h"
-#include "game/magic/magic_018_row_53.h"
-#include "game/magic/magic_018_row_5.h"
+#include "game/magic/aura.h"
+#include "game/magic/double_blow.h"
+#include "game/magic/spirit_blast.h"
+#include "game/magic/giant_growth.h"
 #include "game/magic/magic_017_image.h"
 #include "game/magic_s02.h"
 #include "game/magic/super_combo.h"
@@ -249,7 +249,7 @@
 #include "game/magic/celerity_spark.h"
 #include "game/magic/weretiger.h"
 #include "game/magic/tsunami_wave.h"
-#include "game/magic/steal.h"
+#include "game/magic/pilfer.h"
 #include "game/magic/sparkle.h"
 #include "game/magic/influence_right.h"
 #include "game/magic/foretell.h"
@@ -266,7 +266,7 @@
 #include "game/magic/transfer_mote.h"
 #include "game/magic/timed_blow.h"
 #include "game/magic/monopolize_mote.h"
-#include "game/magic/magic_159_child.h"
+#include "game/magic/gloom.h"
 #include "game/magic/charm_mote.h"
 #include "game/magic/magic_ball.h"
 #include "game/magic/intimidate_trail.h"
@@ -723,8 +723,8 @@
 #include "game/rest_2c.h"
 #include "game/shop/shop_trade.h"
 #include "game/shop/shop_resist.h"
-#include "game/shop/shop_browse.h"
-#include "game/shop/shared_list.h"
+#include "game/shop/master_list.h"
+#include "game/shop/skill_notes.h"
 #include "game/shop/field_save.h"
 #include "game/menu/master_talk_2.h"
 #include "game/menu/master_talk.h"
@@ -1270,7 +1270,7 @@ void InjectAll() {
                                 // re-aimed at the shared harness's recorders; after Cheats_Inject, whose DIV-0046
                                 // patch inside 0x4F5140 ours reads back and the copy carries: otherwise order
                                 // does not matter
-    SkillSteal_Inject();
+    Steal_Inject();
     if (bof3::WantsShadow("magic_lib")) magic_lib::SelfTest();          // round 9 group L (the effect library): its clones' calls and the popup tasks'
                                 // stack-table immediates re-aimed at the shared harness's recorders; no module
                                 // patches bytes inside its 25: order does not matter
@@ -1292,9 +1292,9 @@ void InjectAll() {
     FrostRing_Inject();
     if (bof3::WantsShadow("magic_s24")) magic_s24::SelfTest();          // round 9 group S24 (MAGIC104..106): no patch in its band; its calls into group L
                                 // and the engine go through raw addresses re-aimed at the harness's recorders
-    Fx106_Inject();
-    Fx105_Inject();
-    Fx104_Inject();
+    SpellDeath_Inject();
+    Kyrie_Inject();
+    Sirocco_Inject();
     if (bof3::WantsShadow("magic_s17")) magic_s17::SelfTest();          // round 9 group S17 (MAGIC075 / 077 / 078): its clones' calls, stack-table
                                 // immediates and .data handler tables re-aimed at the shared harness's recorders;
                                 // no module patches bytes inside its 48: order does not matter
@@ -1333,9 +1333,9 @@ void InjectAll() {
     MagicS20_Inject();          // round 9 group S20 (MAGIC087, 088, 092): its clones' calls, stack-table immediates
                                 // and jump table re-aimed or moved, its thirteen .data tables swapped for the
                                 // fuzz only; no module patches bytes inside its 51: order does not matter
-    Magic092_Inject();
+    Fireblast_Inject();
     Magic088_Inject();
-    Magic087_Inject();
+    Silence_Inject();
     if (bof3::WantsShadow("magic_engine")) magic_engine::SelfTest();       // round 9 group E (the engine-side rows 0, 108, 123, 126, 128 and Head Cracker's
                                 // rock): its clones' calls and stack-table immediates re-aimed at the shared
                                 // harness's recorders; no module patches bytes inside its 22: order does not matter
@@ -1380,8 +1380,8 @@ void InjectAll() {
                                 // jump tables and seven .data tables re-aimed or moved for the fuzz only; no module
                                 // patches bytes inside its 48 (DIVERGENCE.md, cheats.cpp): order does not matter
     Magic117_Inject();
-    Magic115_Inject();
-    Magic114_Inject();
+    Remedy_Inject();
+    FireWhip_Inject();
     if (bof3::WantsShadow("magic_s30")) magic_s30::SelfTest();          // round 9 group S30 (MAGIC130, MAGIC131): its clones' calls, stack-table immediates and
                                 // eleven .data tables re-aimed at the shared harness's recorders; no module patches
                                 // bytes inside its 60 (DIVERGENCE.md, cheats.cpp): order does not matter
@@ -1415,7 +1415,7 @@ void InjectAll() {
     if (bof3::WantsShadow("magic_s06")) magic_s06::SelfTest();          // round 9 group S06 (MAGIC008, MAGIC020): its clones' calls, stack-table immediates
                                 // and two .data tables re-aimed at the shared harness's recorders; no module patches
                                 // bytes inside its 56 (DIVERGENCE.md, cheats.cpp): order does not matter
-    Magic020Lead_Inject();
+    DisembowelLead_Inject();
     Magic008Grow_Inject();
     Magic008Dash_Inject();
     Magic008_Inject();
@@ -1423,10 +1423,10 @@ void InjectAll() {
                                 // immediates and one .data table re-aimed at the shared harness's recorders; no
                                 // module patches bytes inside its 29 (DIVERGENCE.md, cheats.cpp): order does not
                                 // matter
-    Magic019_Inject();
-    Magic018Row54_Inject();
-    Magic018Row53_Inject();
-    Magic018Row5_Inject();
+    Aura_Inject();
+    DoubleBlow_Inject();
+    SpiritBlast_Inject();
+    GiantGrowth_Inject();
     Magic017Image_Inject();
     MagicS02_Inject();          // round 9 group S02 (MAGIC003: Super Combo; MAGIC004, the code of ten Strike and Claw
                                 // files): its clones' calls, stack-table immediates and jump table re-aimed or moved,
@@ -1502,7 +1502,7 @@ void InjectAll() {
                                 // cheats.cpp: DIV-0046 patches Pilfer's 0x4B5691, not ours): order does not matter
     Weretiger_Inject();
     TsunamiWave_Inject();
-    Steal_Inject();
+    Pilfer_Inject();
     if (bof3::WantsShadow("magic_s15")) magic_s15::SelfTest();          // round 9 group S15 (MAGIC067, 068, 069: Chill, Foretell, Influence): its clones'
                                 // calls, stack-table immediates and jump table re-aimed or moved, its ten .data
                                 // tables swapped for the fuzz only; no module patches bytes inside its 52
@@ -1534,7 +1534,7 @@ void InjectAll() {
     TransferMote_Inject();
     TimedBlow_Inject();
     MonopolizeMote_Inject();
-    Magic159Child_Inject();
+    GloomChild_Inject();
     CharmMote_Inject();
     if (bof3::WantsShadow("magic_s36")) magic_s36::SelfTest();          // round 9 group S36 (MAGIC172, 173, 218: Magic Ball, Intimidate, Aura Breath): its
                                 // clones' calls and stack-table immediates re-aimed, its eight .data tables swapped
@@ -2121,7 +2121,7 @@ void InjectAll() {
     Field6_Inject();
     if (bof3::WantsShadow("field_o")) field_o::SelfTest();            // round 12 group FO (the field engine's 0x5738A0..0x57CD89: eight menu panels, the
                                 // movement ops 87 / 88 / DB / E9 / F9 and their states, the placement ops 3x 4x 6x 7x
-                                // Ax, thirteen event conditions, EventScript_SkipIf, ObjTrio_ClearBit40): its clones'
+                                // Ax, thirteen event conditions, EventScript_SkipIf, Party_Members_ClearBit40): its clones'
                                 // calls re-aimed at the scenario harness's recorders; after ScenarioHarnessFh_Inject,
                                 // whose self-test copies 0x57C1A0, 0x57C230, 0x57C8E0 (FO's); after YesNoLayout_Inject,
                                 // whose DIV-0029 byte at 0x576A48 Menu_DrawSaveSlot reads back
@@ -2400,7 +2400,7 @@ void InjectAll() {
                                 // 0x1F - sub-state dispatchers, states and draws - and Gfx_ClutStripCopy16): its
                                 // clones' calls re-aimed at the scenario harness's recorders, its eight sub-state
                                 // tables swapped for the fuzz only; after ScenarioHarnessEkh_Inject, whose self-test
-                                // copies 0x4FD470 (EffectKind18_04_Run); no module patches bytes inside its 55
+                                // copies 0x4FD470 (EffectKind18Sub04_Run); no module patches bytes inside its 55
                                 // (DIVERGENCE.md, cheats.cpp, widescreen.cpp)
     EffectKind18_Inject();
     if (bof3::WantsShadow("effect_5b")) effect_5b::SelfTest();          // round 13 group E5B (0x4FF320..0x5014F2: kind 0x18's sub-kinds 0x0B..0x0F, 0x13 and
@@ -2500,7 +2500,7 @@ void InjectAll() {
                                 // shared helpers - the probes two steps ahead, the kind-0x30 effect object ahead and
                                 // the members in reach of it, an effect object of kind 0x34 on a cell, the side
                                 // probes): its clones' calls re-aimed at the scenario harness's recorders; after
-                                // every harness's inject; every caller that is ours (PartyAction5_Form0Begin) calls
+                                // every harness's inject; every caller that is ours (PartyAction5_Member0Begin) calls
                                 // it by the address it had, so order does not matter; no module patches bytes inside
                                 // its seven (DIVERGENCE.md, cheats.cpp)
     if (bof3::WantsShadow("rest_1b")) rest_1b::SelfTest();            // round 14 wave-one group R1B (0x51D710..0x51F202: party sets 2..6's field actions -
@@ -2593,7 +2593,7 @@ void InjectAll() {
                                 // steps, discard and use states and sorts, the Equipment and Ability screens): its
                                 // clones' calls re-aimed at the scenario harness's recorders, its five tables swapped
                                 // for the fuzz only; after every harness's inject; ours that call it (FS's
-                                // Equip_ChooseItem, PartyForm_Swap, the SharedList sorts) call it by the address it
+                                // FieldEquip_PickItem, PartyForm_Swap, the SkillNotes sorts) call it by the address it
                                 // had; no module patches bytes inside its 49 (DIVERGENCE.md, cheats.cpp,
                                 // widescreen.cpp, labels.cpp)
     FieldAbility2FromRest2e_Inject();
@@ -2631,8 +2631,8 @@ void InjectAll() {
     FieldSaveFromRest2c_Inject();
     ShopTrade_Inject();
     ShopResist_Inject();
-    ShopBrowse_Inject();
-    SharedList_Inject();
+    MasterList_Inject();
+    SkillNotes_Inject();
     FieldSave_Inject();
     Shisu_Inject();
     MasterTalk2_Inject();

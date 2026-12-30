@@ -1,6 +1,6 @@
 # RetroAchievements: can the PC port run the PlayStation set?
 
-**Status:** DRAFT (2026-12-02; measured against RA game 11269's set as RALibretro cached it that day, and `main` `c06ca0a5`'s `symbols.toml`. Nothing built, nothing run in the port. 2026-12-07: RA's policy for recomps and decomps and the owner's calls on it, section 7; it answers section 4's step 1. 2026-12-08: the class-C pairing and a correction: RA's set reads the US disc's addresses, ours were the JP disc's; section 8. `tools/ra_coverage.py` is US-keyed since. The same day, on the desktop with the cache: the tool run again, the five addresses it left paired, and where the 4-byte shift starts; section 9. **Every address the set reads now has a PC answer.** Section 2's counts are the 2026-12-02 run, kept as the record; section 9a has today's.)
+**Status:** MEASURED, and built since (the client is PR #348, 2026-12-09, [`achievements-round.md`](achievements-round.md) 4. As written on 2026-12-02: measured against RA game 11269's set as RALibretro cached it that day, and `main` `c06ca0a5`'s `symbols.toml`. Nothing built, nothing run in the port. 2026-12-07: RA's policy for recomps and decomps and the owner's calls on it, section 7; it answers section 4's step 1. 2026-12-08: the class-C pairing and a correction: RA's set reads the US disc's addresses, ours were the JP disc's; section 8. `tools/ra_coverage.py` is US-keyed since. The same day, on the desktop with the cache: the tool run again, the five addresses it left paired, and where the 4-byte shift starts; section 9. **Every address the set reads now has a PC answer.** Section 2's counts are the 2026-12-02 run, kept as the record; section 9a has today's.)
 
 The owner asked (2026-12-02) whether this port could take part in
 [RetroAchievements](https://docs.retroachievements.org/developer-docs/) (RA)
@@ -471,7 +471,7 @@ drop lists. One difference: the US set-up also clears `0x801462EF`
 |---|---|---|---|
 | `0x80143F00` | `0x904EFC` | u16 | `Game_AreaNumber` (as before) |
 | `0x80143F02` | `0x905BA2` | u8 | `Field_InputFlags`: on both, the area descriptor's byte `+0x32` (US `Area_Enter`, `GAME.EMI` `0x8019FBD0..0x8019FBF8`; PC [`mode-flow.md`](mode-flow.md) 204) |
-| `0x80143F03` | `0x8034F1` | u8 | **the zone id** (`Cond_ByteFD`), not a flag byte: US `0x8019FC30..0x8019FC3C` stores the zone lookup's result here, as the PC's step 7 does |
+| `0x80143F03` | `0x8034F1` | u8 | **the zone id** (`Area_ZoneId`), not a flag byte: US `0x8019FC30..0x8019FC3C` stores the zone lookup's result here, as the PC's step 7 does |
 | `0x80143F04` | `0x802290` | u16 | the previous area |
 | `0x80143F06` | `0x905E68` | u8 | the previous zone |
 | `0x80143BB0` | `0x66C7D8` | u8 | `Field_Request` |

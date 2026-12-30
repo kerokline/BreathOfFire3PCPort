@@ -116,9 +116,9 @@ ledger entry:
    Game_Mode == 2`), then per door: `goto` the area unless already there,
    `until Field_Request == 0`, `peek` the area, `door`, `until Field_Request
    == 0`, 60 frames, then `peek` the arrival: `Game_AreaNumber`, `Game_Mode`,
-   `Music_Track` (`0x904131`, the track playing), `AreaW1f_MusicCurrent`
+   `Music_Track` (`0x904131`, the track playing), `Area_MusicTrack`
    (`0x904CD0`, the one `Area_PickMusic` chose) and the leader's cells
-   (`ObjTrio` +0x34 / +0x38). A launch that fails (an `until` past 1,800
+   (`Party_Members` +0x34 / +0x38). A launch that fails (an `until` past 1,800
    frames, a crash) is resumed from the next door with a save crafted for
    that door's area; the door it stopped in is recorded as failed. Since
    2026-10-25 (`--confirm`, default `circle`) each `until Field_Request == 0`
@@ -140,7 +140,7 @@ ledger entry:
 **Not seen this way** (a walking sweep would): whether the cells can be
 reached on foot; the map's cell codes (`0xA7` / `0xC0`) that decide whether a
 step there asks for a link at all; the map edge's own exit
-(`Field_InputFlags` bit 1, `AreaW2c_LastArea`) and the return point (`0xA6`);
+(`Field_InputFlags` bit 1, `Area_Previous`) and the return point (`0xA6`);
 exits that are not links (scripts' own `Field_ChangeArea`); and the music a
 scene starts later than 60 frames after the arrival. A walking form was not
 built: entering at a link's arrival cell and walking off it needs each area's

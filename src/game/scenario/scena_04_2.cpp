@@ -135,12 +135,12 @@ void Scene2Exit(unsigned char al) {
 }
 
 // The effect of kind 0x13 Scena04_Scene2 places with the camera's words.
-void Effect13Cam(std::int32_t a, bool yaw, std::int32_t c, bool pitch, unsigned char b9) {
+void Effect13Cam(std::int32_t a, bool pitch, std::int32_t c, bool yaw, unsigned char b9) {
     unsigned char* const e = TakeEffect(0x13);
     if (!e) return;
-    const std::int32_t first = yaw ? Camera_Angles[0] : a;
+    const std::int32_t first = pitch ? Camera_Angles[0] : a;
     const std::int32_t y = Camera_Angles[1];
-    const std::int32_t third = pitch ? S16(::bof3::Img(scena_sc3::at::kPitch)) : c;
+    const std::int32_t third = yaw ? S16(::bof3::Img(scena_sc3::at::kYaw)) : c;
     SetLong(e + 0x64, first);
     SetLong(e + 0x68, y);
     SetLong(e + 0x6C, third);
@@ -223,7 +223,7 @@ unsigned char Scene2Body() {
         }
         PassFlags(0x1F);
         Camera_Angles[0] = 0xFCA6;
-        SetWord(At(::bof3::Img(Cond_AngleFB_addr)), 0x74);
+        SetWord(At(::bof3::Img(Camera_Yaw_addr)), 0x74);
         Camera_Distance = 0x400;
         SH_CALL(MapView_SetElevation)(0x100);
         const unsigned char c = C0();
@@ -371,7 +371,7 @@ unsigned char Scene2Body() {
 
 // The leader's +8 into the byte 0x903850; true unless it is 4, 5 or 6.
 bool LeaderFree() {
-    const unsigned char k = ObjTrio[0].direction;
+    const unsigned char k = Party_Members[0].direction;
     scena_sc3::at::kSlot.b_00 = k;
     return k != 6 && k != 5 && k != 4;
 }
@@ -394,7 +394,7 @@ extern "C" void __cdecl Scena04_Start(void) {
 // 0x36, 0x41); then state 2.
 extern "C" void __cdecl Scena04_EnterArea(void) {
     if (Area() == 0x28) {
-        if (Cond_ByteFD == 7 && !Flag(3)) {
+        if (Area_ZoneId == 7 && !Flag(3)) {
             SetFlag(3);
             ClearCounters();
             SH_CALL(Music_FadeOutStop)(8);
@@ -411,7 +411,7 @@ extern "C" void __cdecl Scena04_EnterArea(void) {
                 PassFlags(0x1F);
             } else {
                 if (c == 1) SH_CALL(Kind2_Place)(1);
-                SH_CALL(ObjTrio_SetBit40)();
+                SH_CALL(Party_Members_SetBit40)();
             }
         }
     }
@@ -423,12 +423,12 @@ extern "C" void __cdecl Scena04_EnterArea(void) {
             SH_CALL(Party_DropIn)(0);
         }
         if (Flag(3) && !Flag(4)) {
-            SH_CALL(ObjTrio_SetBit40)();
+            SH_CALL(Party_Members_SetBit40)();
             PassFlags(0x1F);
         }
     }
     if (Area() == 0x30) {
-        if (Cond_ByteFD != 3) {
+        if (Area_ZoneId != 3) {
             MoveScript_PartyRecords[0x62] = 2;
             return;
         }
@@ -458,7 +458,7 @@ extern "C" void __cdecl Scena04_EnterArea(void) {
             b = static_cast<unsigned char>(b & 0xDF);
         }
         if (unsigned char* const e = TakeEffect(0x13)) {
-            const std::int32_t y = Camera_Angles[1], z = S16(::bof3::Img(scena_sc3::at::kPitch));
+            const std::int32_t y = Camera_Angles[1], z = S16(::bof3::Img(scena_sc3::at::kYaw));
             SetLong(e + 0x64, -0xC6);
             SetLong(e + 0x68, y);
             SetLong(e + 0x6C, z);
@@ -639,7 +639,7 @@ extern "C" void __cdecl Scena04_Scene1(void) {
         }
         C0() = 0;
         ChangeArea(0x2A, 0x1E0000, 0x240000, 3);
-        AreaW1f_MusicCurrent = 0x54;
+        Area_MusicTrack = 0x54;
         ModeFlow_AreaTransition = 0xFF;
         SetStep(0x13);
         return;
@@ -709,7 +709,7 @@ extern "C" void __cdecl Scena04_Scene1(void) {
         if (Requested()) return;
         ModeStates_ShopObject = 0xFE;
         BattleE1_Mode = 0;
-        ScenaSc1_ShopByteB = 0;
+        ShopStates_ShopNumber = 0;
         Byte(::bof3::Img(scena_sc3::at::kMemberCount2)) = 1;
         Game_Mode = 7;
         SetStep(0x1D);

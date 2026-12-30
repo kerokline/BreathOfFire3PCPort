@@ -317,7 +317,7 @@ void Move(std::uint32_t n) {
     const std::uint32_t v = n >> 8;
     switch (n % 8) {
     case 0: Field_MemberCount = static_cast<unsigned char>(v % 5); break;
-    case 1: sh::Mem(ObjTrio_addr + 0x89 + (v % 3) * at::kMemberStride)[0] = Pick4(v >> 4); break;
+    case 1: sh::Mem(Party_Members_addr + 0x89 + (v % 3) * at::kMemberStride)[0] = Pick4(v >> 4); break;
     case 2: sh::Mem(at::kSaved + v % 6)[0] = Pick4(v >> 4); break;
     case 3: sh::Mem(Cond_Flags_addr + 0xd2 + v % 6)[0] = Pick4(v >> 4); break;
     case 4: Character_IndexById[v % 24] = static_cast<unsigned char>((v >> 5) % 8); break;
@@ -328,7 +328,7 @@ void Move(std::uint32_t n) {
         break;
     }
     case 6: {
-        unsigned char* const m = rv::Bytes(&ObjTrio[v % 3]);
+        unsigned char* const m = rv::Bytes(&Party_Members[v % 3]);
         m[0] = static_cast<unsigned char>(m[0] ^ 1);
         break;
     }
@@ -354,7 +354,7 @@ const sh::Callee kCallees[] = {
 // --- the state -------------------------------------------------------------------
 
 // Beyond the harness's 22 (which hold Cond_Flags with both party lists,
-// Field_MemberCount, ObjTrio, and 0x903A04..0x903A13).
+// Field_MemberCount, Party_Members, and 0x903A04..0x903A13).
 const sh::Region kRegions[] = {
     {0x903A14, 4},                                               // the saved second list's last two bytes, and two spare
     {Key(Character_IndexById), 24},                   // the id -> record map, seeded 0..7
@@ -372,7 +372,7 @@ void Seed(unsigned k) {
     // 0x51AB50's return address: those two cannot be run past 4)
     Field_MemberCount = static_cast<unsigned char>(sh::Next() % 5);
     // the ids the entries compare with 7, 2 and 4, and others
-    for (unsigned i = 0; i < 3; ++i) sh::Mem(ObjTrio_addr + 0x89 + i * at::kMemberStride)[0] = Pick4(sh::Next());
+    for (unsigned i = 0; i < 3; ++i) sh::Mem(Party_Members_addr + 0x89 + i * at::kMemberStride)[0] = Pick4(sh::Next());
     for (unsigned i = 0; i < 6; ++i) sh::Mem(at::kSaved + i)[0] = Pick4(sh::Next());
     if (sh::Half())
         for (unsigned i = 0; i < 6; ++i) sh::Mem(Cond_Flags_addr + 0xd2 + i)[0] = Pick4(sh::Next());

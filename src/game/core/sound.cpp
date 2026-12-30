@@ -836,7 +836,7 @@ extern "C" void __cdecl TitleFlow_Step(void) {
 
 // 0x587DC0, Game_Step 0 (pointer-reached, 0x6671F4[0]). The field made ready
 // for the title's backdrop: both script flag words and the party set byte
-// cleared; Field_State and Sprite_Current = ObjTrio; Field_MemberSprite(0,
+// cleared; Field_State and Sprite_Current = Party_Members; Field_MemberSprite(0,
 // 0); the sprite's +0 = 1, Field_State +0x89 = 0, +0x2E = 0x10A, +0x30 = 0x51,
 // +0x29 and +0x48 = 0, +9 = 1, +0x24 = 0x81, +6 = 4, +9 = 0 (each through
 // Sprite_Current read again), and Sprite_SetAnimation(+6 + 8). Then the party
@@ -868,9 +868,9 @@ void TitleFlow_ToSaveHalf(const unsigned char* half) {
 extern "C" void __cdecl TitleFlow_Begin(void) {
     Field_ScriptFlags = 0;
     Field_ScriptFlags2 = 0;
-    AreaW0b_PartySet = 0;
-    PutLongSaveMenu(::bof3::Img(save_menu::at::kFieldState.v), ::bof3::Img(ObjTrio_addr));
-    PutLongSaveMenu(::bof3::Img(save_menu::at::kSpriteCurrent.v), ::bof3::Img(ObjTrio_addr));
+    PartySet_Current = 0;
+    PutLongSaveMenu(::bof3::Img(save_menu::at::kFieldState.v), ::bof3::Img(Party_Members_addr));
+    PutLongSaveMenu(::bof3::Img(save_menu::at::kSpriteCurrent.v), ::bof3::Img(Party_Members_addr));
     save_menu::g.member_sprite(0, 0);
     rv::Current<records::SpriteObject>()->flags = 1;
     rv::As<records::PartyMember>(Field_State)->char_id = 0;
@@ -883,7 +883,7 @@ extern "C" void __cdecl TitleFlow_Begin(void) {
     rv::Current<records::SpriteObject>()->type = 4;
     rv::Current<records::SpriteObject>()->step_frames = 0;
     save_menu::g.set_animation(static_cast<unsigned char>(static_cast<save_menu::U>(rv::Current<records::SpriteObject>()->type) + 8));
-    AreaW0b_PartySet = 0xFF;
+    PartySet_Current = 0xFF;
     const save_menu::U any = save_menu::g.list_files() != 0 ? 1 : 0;
     Game_Step = static_cast<std::uint32_t>(Game_Step) + 1;
     SaveMenu_Flow9039D6 = 0;
@@ -1030,7 +1030,7 @@ void TitleFlow_NewGameRecords() {
 }
 
 void TitleFlow_NewGameRest(bool fade, unsigned step) {
-    SaveMenu_NewGameByte = 0;
+    Field_TailPhase = 0;
     Game_AreaNumber = 0xFFFF;
     save_menu::g.scenario_start(0);
     for (save_menu::U a = ::bof3::Img(Cond_Flags_addr); a < ::bof3::Img(save_menu::at::kCondFlagsEnd.v); a += 8) PutLongSaveMenu(a, 0);
@@ -1277,9 +1277,9 @@ extern "C" void __cdecl LoadMenu_Apply(void) {
         // until sigma::Arm, after every module's self-test.
         bof3x::input::sigma::LoadApplied(reset);
         Field_MemberCount = static_cast<save_menu::U>(save_menu::g.party_count(0));
-        save_menu::g.party_select(static_cast<std::uint32_t>(AreaW0b_PartySet) & 0x7F, 3);
+        save_menu::g.party_select(static_cast<std::uint32_t>(PartySet_Current) & 0x7F, 3);
         WaitLoad();
-        save_menu::g.party_select(static_cast<std::uint32_t>(AreaW0b_PartySet) & 0x7F, 0);
+        save_menu::g.party_select(static_cast<std::uint32_t>(PartySet_Current) & 0x7F, 0);
         WaitLoad();
         save_menu::g.party_load(0);
         const save_menu::U d8 = LongSaveMenu(::bof3::Img(save_menu::at::kGameBlock.v) + 8), d0 = LongSaveMenu(::bof3::Img(save_menu::at::kGameBlock.v)), d4 = LongSaveMenu(::bof3::Img(save_menu::at::kGameBlock.v) + 4);

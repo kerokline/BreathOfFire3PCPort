@@ -123,7 +123,7 @@ aborts, since a wrong index lands on another handler, not outside the image
 the original's behaviour, kept).
 
 **The objects.** `Sprite_Current` and `Field_State` both point at the party
-object being run (ObjTrio `0x802D40`, 0x14C each; `BattleParty_RunStates`
+object being run (Party_Members `0x802D40`, 0x14C each; `BattleParty_RunStates`
 sets both). The fields read here, beyond `battle_windows.md` section 2's:
 +2 the sub-state, +3 / +4, +5 the actor (also used as a battle-task slot
 index), +7 a tint record, +9 / +0xA / +0xB counters, +0x29, +0x2B, +0x3E the
@@ -156,7 +156,7 @@ full read, and each `evidence` field cites the instructions):
   (eleven characters): +9 and +0xA from `0x64E04C` by character (or
   `0x64E058` by `0x904B89` with +0x134 bit 1), pose +8 + 0xC, a tick, state 5.
 - **State 5, `StateSwing`:** **`SwingCue`** counts +9 down with a tick once
-  per frame; at 0 the cue - 3 when `Battle_RollPendingFlag` answers, else
+  per frame; at 0 the cue - 3 when `Battle_RollInstantKill` answers, else
   `Rand() % 100` below `Field_State +0xBA` sets `0x904AA8` bit 7 and cue 3,
   otherwise cue 2 - then cue 4. **`SwingEnd`**, after the tick finishes:
   with bit 7, `BattleTask_Create(0, 2)`; `Battle_SetTargetFlag40(0x904B44)`,
@@ -206,7 +206,7 @@ full read, and each `evidence` field cites the instructions):
 
 Every callee here is ours already (`BattleObj_PickPose`, `ScriptTick`,
 `ScriptTickOnce`, `AreaMap_Elevation`, `Sprite_EnsureAnimation`,
-`Sprite_SetTint`, `Tint_Release`, `Battle_RollPendingFlag`,
+`Sprite_SetTint`, `Tint_Release`, `Battle_RollInstantKill`,
 `Battle_PlayActorCue`, `BattleTask_Create`, `Battle_SetTargetFlag40`,
 `File_LoadDone`, `Battle_LoadSoundByKey`, `Battle_ClearActorBit`) or the CRT
 `Rand`. No eighth-round group's address is called.
@@ -243,11 +243,11 @@ The fuzz runs at start-up under `BOF3X_SHADOW=battle_obj_states`
   and the special cell the same recorder, which would have hidden control
   A3.)
 
-**Each round** starts from random bytes over ObjTrio, the battle globals
+**Each round** starts from random bytes over Party_Members, the battle globals
 `0x904AA0..0x904B9F`, the 48 battle-task slots, `Sprite_Current`,
 `Field_State`, the target pointer, `0x903780..0x903787`, 64 tint records,
 the byte tables `0x64E04C` and `0x64E0F0` (0x28 each) and 256 skill records
-(`0x65C4DC`). Then the pointers are put back inside ObjTrio (the same object
+(`0x65C4DC`). Then the pointers are put back inside Party_Members (the same object
 three rounds in four), +5 inside the task slots, +7 inside the tint
 records, the target pointer inside a buffer of ours, the skill below 256;
 and each branch's boundaries are seeded (phases 0 / 1 / 5, `0x904AA1` 0 / 1 /

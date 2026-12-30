@@ -56,7 +56,7 @@ namespace table {
 // kBuyListSteps: now ShopWin_BuyListSteps (symbols.toml). ShopWin_BuyListSteps, 4
 // kItemListSteps: now ShopWin_ItemListSteps (symbols.toml). ShopWin_ItemListSteps, 3
 // kBattleItemSteps: now BattleMenuWin_ItemListSteps (symbols.toml). BattleMenuWin_ItemListSteps, 5
-// kBattleSkillSteps: now BattleMenuWin_SkillListSteps (symbols.toml). BattleMenuWin_SkillListSteps, 3
+// kBattleSkillSteps: now BattleMenuWin_AbilityListSteps (symbols.toml). BattleMenuWin_AbilityListSteps, 3
 }  // namespace table
 
 struct Callees {
@@ -74,7 +74,7 @@ struct Callees {
     void (__cdecl* sell_detail)(unsigned char*);                             // Shop_DrawSellDetail 0x59BBC0
     void (__cdecl* hand)(int, int, int);                                     // Menu_DrawHand 0x5905D0
     void (__cdecl* battle_items)(unsigned char*);                            // BattleMenu_DrawItemList 0x59CD00
-    void (__cdecl* battle_skills)(unsigned char*);                           // BattleMenu_DrawSkillList 0x59D200
+    void (__cdecl* battle_skills)(unsigned char*);                           // BattleMenu_DrawAbilityList 0x59D200
     U slide_left_bound;   // where MenuWin_SlideOutLeft reads its bound: at::kSlideLeftBound
 };
 extern const Callees kOriginals;

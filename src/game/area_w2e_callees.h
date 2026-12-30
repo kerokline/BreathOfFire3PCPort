@@ -41,9 +41,9 @@ using U = std::uint32_t;
 
 // --- the field frame's cells -----------------------------------------------------
 // kStoryFlags: now Cond_Flags[0xa0] (symbols.toml). the flag bank every Flags_* call here is handed
-// kTailKind: now AreaW0a_TailKind (symbols.toml). Field_ModeTailKinds' index (s8)
-// kTailState: now AreaW0c_TailState (symbols.toml). s8: the armed tail kind's (or a place hook's) state
-// kTailArg: now AreaW0c_TailSub (symbols.toml).
+// kTailKind: now FieldTail_Kind (symbols.toml). Field_ModeTailKinds' index (s8)
+// kTailState: now FieldTail_State (symbols.toml). s8: the armed tail kind's (or a place hook's) state
+// kTailArg: now FieldTail_Arg (symbols.toml).
 constexpr ::bof3::image::Va kScriptFlags{0x9039A2};       // Field_ScriptFlags (u16; read as a dword where tested)
 constexpr ::bof3::image::Va kScriptFlags2{0x905BA4};      // Field_ScriptFlags2's low byte
 // kInputHeld: now Input_Held (symbols.toml). Input_Held (the code reads its low 16 bits)
@@ -54,10 +54,10 @@ constexpr ::bof3::image::Va kScriptFlags2{0x905BA4};      // Field_ScriptFlags2'
 constexpr ::bof3::image::Va kActorStates{0x903A80};       // Field_ActorStates: records of 0xA4
 constexpr U kActorStride = 0xA4;
 // kEdgeBits: now Field_StepCount (symbols.toml). Field_StepCount (u16)
-// kF3Divisor: now MoveScript_F3Divisor (symbols.toml). MoveScript_F3Divisor (u16)
-// kFAWord: now MoveScript_FAWord (symbols.toml). MoveScript_FAWord (u16)
+// kF3Divisor: now MapView_FollowStep (symbols.toml). MapView_FollowStep (u16)
+// kFAWord: now MapView_FollowRise (symbols.toml). MapView_FollowRise (u16)
 // kDirectionSteps: now Field_DirectionSteps (symbols.toml). Field_DirectionSteps: (dx, dz) dwords by facing
-// kPendingArea: now AreaW0b_Place (symbols.toml). u16: the pending area / the place (world map)
+// kPendingArea: now AreaEntry_PendingArea (symbols.toml). u16: the pending area / the place (world map)
 inline auto& kPendingX = SharedScratch.d_10;          // the pending area's cells (Field_ChangeArea's x, z)
 // kPendingZ: now AreaEntry_PendingZ (symbols.toml).
 // kPendingFlags: now AreaEntry_PendingFlags (symbols.toml).
@@ -65,22 +65,22 @@ inline auto& kPendingX = SharedScratch.d_10;          // the pending area's cell
 // kCell937F98: now Area_EnterTransition (symbols.toml).
 inline auto& kFoundX = SharedScratch.b_00;  // the scratch word the step hook of area 105 stores the facing in
 // kStatusBits: now Field_StatusBits (symbols.toml). Field_StatusBits
-// kCondFA: now Cond_ByteFA (symbols.toml). Cond_ByteFA (s8, the chapter)
-// kCondFD: now Cond_ByteFD (symbols.toml). Cond_ByteFD
+// kCondFA: now Scenario_Chapter (symbols.toml). Scenario_Chapter (s8, the chapter)
+// kCondFD: now Area_ZoneId (symbols.toml). Area_ZoneId
 // kCondFE: now Cond_ByteFE (symbols.toml). Cond_ByteFE
-// kPrevArea: now AreaW2c_LastArea (symbols.toml). u16: the area the party came from
-constexpr ::bof3::image::Va kLeader{0x802D40};            // ObjTrio + 0, the leader's record
-// kLeaderState: now ObjTrio[0].state (symbols.toml). its +1 (leader state 12: area 104's controller)
-// kLeaderDir: now ObjTrio[0].direction (symbols.toml). its +8, the facing
-// kLeaderA: now ObjTrio_addr + 0xa (symbols.toml). its +0xA (the charge's hold)
-// kLeaderB: now ObjTrio_addr + 0xb (symbols.toml). its +0xB (the charge, 0..0x40)
-// kLeaderX: now ObjTrio[0].x (symbols.toml). its +0x34 / +0x38 / +0x3C (16.16)
-// kLeaderZ: now ObjTrio[0].z (symbols.toml).
-// kLeaderY: now ObjTrio[0].height (symbols.toml).
-// kLeaderCellWordX: now ObjTrio[0].x_whole (symbols.toml). the high words of +0x34 / +0x38
-// kLeaderCellWordZ: now ObjTrio[0].z_whole (symbols.toml).
-// kLeaderHeight: now ObjTrio[0].height_whole (symbols.toml). the word +0x3E
-// kLeader89: now ObjTrio[0].char_id (symbols.toml). its +0x89
+// kPrevArea: now Area_Previous (symbols.toml). u16: the area the party came from
+constexpr ::bof3::image::Va kLeader{0x802D40};            // Party_Members + 0, the leader's record
+// kLeaderState: now Party_Members[0].state (symbols.toml). its +1 (leader state 12: area 104's controller)
+// kLeaderDir: now Party_Members[0].direction (symbols.toml). its +8, the facing
+// kLeaderA: now Party_Members_addr + 0xa (symbols.toml). its +0xA (the charge's hold)
+// kLeaderB: now Party_Members_addr + 0xb (symbols.toml). its +0xB (the charge, 0..0x40)
+// kLeaderX: now Party_Members[0].x (symbols.toml). its +0x34 / +0x38 / +0x3C (16.16)
+// kLeaderZ: now Party_Members[0].z (symbols.toml).
+// kLeaderY: now Party_Members[0].height (symbols.toml).
+// kLeaderCellWordX: now Party_Members[0].x_whole (symbols.toml). the high words of +0x34 / +0x38
+// kLeaderCellWordZ: now Party_Members[0].z_whole (symbols.toml).
+// kLeaderHeight: now Party_Members[0].height_whole (symbols.toml). the word +0x3E
+// kLeader89: now Party_Members[0].char_id (symbols.toml). its +0x89
 // kEffects: now Effect_Objects (symbols.toml). Effect_Objects: twenty records of 0x80
 constexpr U kEffectStride = 0x80;
 constexpr unsigned kEffectCount = 20;
@@ -132,15 +132,15 @@ struct WorldMapTables {
     U fn_frame_step, fn_frame_hold, fn_box_step, fn_draw_frame, fn_draw_sprite, fn_draw_hud;
 };
 constexpr ::bof3::image::Va kAreaText{0x803580};
-// kPlace: now AreaW0b_Place (symbols.toml). the place the party stands on (world map)
-// kMapMode: now AreaW0b_MapMode (symbols.toml). the world map's mode byte
+// kPlace: now AreaEntry_PendingArea (symbols.toml). the place the party stands on (world map)
+// kMapMode: now WorldMap_HudMode (symbols.toml). the world map's mode byte
 constexpr ::bof3::image::Va kLeaderCellX{0x905E66};       // the high words of Field_Kind2X / Z
 constexpr ::bof3::image::Va kLeaderCellZ{0x905E62};
 // kButtonMap6: now Gfx_UnpackScratch[0x1f00c] (symbols.toml). the field's button word 6
-// kPartySet: now AreaW0b_PartySet (symbols.toml). & 0x7F: the party set (0xC shows the third legend)
-// kLeaderSteps: now ObjTrio[0].step_frames (symbols.toml). the leader's +9
-// kLeaderDirX: now ObjTrio[0].step_x (symbols.toml). its +0xC / +0x10
-// kLeaderDirZ: now ObjTrio[0].step_z (symbols.toml).
+// kPartySet: now PartySet_Current (symbols.toml). & 0x7F: the party set (0xC shows the third legend)
+// kLeaderSteps: now Party_Members[0].step_frames (symbols.toml). the leader's +9
+// kLeaderDirX: now Party_Members[0].step_x (symbols.toml). its +0xC / +0x10
+// kLeaderDirZ: now Party_Members[0].step_z (symbols.toml).
 
 // Area 104: WorldMap_Records record 6 (0x6539B8: +0 0x414760, +0xC 0x414A90,
 // +0x10 0x41B730 - AR3B's), WorldMap_FieldHooks entry 6 (0x662E08).
@@ -159,7 +159,7 @@ const WorldMapTables kWm104 = {
 // The unowned callees (above).
 constexpr ::bof3::image::CodeVa kTurnToward121{bof3::addr::Area121_DirectionTo};
 constexpr ::bof3::image::CodeVa kMenuButton121{bof3::addr::Area121_MenuButton};
-constexpr ::bof3::image::CodeVa kHoldButton121{bof3::addr::Area121_Request4Button};
+constexpr ::bof3::image::CodeVa kHoldButton121{bof3::addr::Area121_LookButton};
 constexpr ::bof3::image::CodeVa kTurnKeys121{bof3::addr::Area121_TurnInput};
 constexpr ::bof3::image::CodeVa kGaugeFrame121{bof3::addr::Area121_DrawEnginePlate};
 constexpr ::bof3::image::CodeVa kSteamRise{bof3::addr::Area121_SteamRise};

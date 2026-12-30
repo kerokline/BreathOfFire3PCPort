@@ -60,14 +60,14 @@ the reading was a guess), the recorded shop route reaches all three steps
 and nothing else reaches them, and step 1 runs the shop overlay's dispatch
 `0x57F500` (group DF's). The look-around reading of mode 6 is the code's:
 while a button of the map word `0x903586` is held the pad turns the camera,
-and on release it swings back (the two words' names corrected 2026-11-08: up and down step `vx`, the pitch; left and right step `vz`, the yaw; the US twin `func_80198F1C`) to pitch `0xFD56`, yaw `0x200`. Which button
-that is was not measured.
+and on release it swings back (the two words' names corrected 2026-11-08: up and down step `vx`, the pitch; left and right step `vz`, the yaw; the US twin `func_80198F1C`) to pitch `0xFD56`, yaw `0x200`. The
+button is View, word 3 of the map ([`controls.md`](controls.md) section 2).
 
 ### 1.1 The modes (6, 7 and the menu's wait)
 
 - **`Look_PadControl`**: with none of the map word's buttons held in
   `Input_Held`, the look ends - the yaw word (`Camera_Angles[2]`,
-  `Cond_AngleFB`'s low half) above `0x200` sets the turn byte `0x66C7D9` 0,
+  `Camera_Yaw`'s low half) above `0x200` sets the turn byte `0x66C7D9` 0,
   below it 1, equal leaves it - and `Game_Step` + 1. Otherwise bits 14 / 12 /
   13 / 15 of the held word step the pitch by -22 while above `0xFD56`, +22
   while below `0xFE39`, the yaw +22 while below `0x355` and -22 while
@@ -303,7 +303,7 @@ state ours; the regions, the buffers, the three pointers, the result and the
 stand-ins' log compared. The stand-ins disturb what their callers read
 again after a call (the step, the mode, the wait word, `Sprite_Current`,
 `Field_State`, the camera, the area, the counters, the flag bank's dword,
-`Cond_ByteFD`, the packet cursor, the text after the cursor, the input and
+`Area_ZoneId`, the packet cursor, the text after the cursor, the input and
 script flags). The load and menu waits end after 0..3 answers.
 
 1,500 rounds of each function and of the commits, five times that for
@@ -411,7 +411,7 @@ made to bring the camera home half the time (commit `2c9c601`).
 | Y11 | enter: area 9 counter before the flag | `Scena01_EnterArea` 282 |
 | Y12 | enter: area 0xA effect kind 0x13 | `Scena01_EnterArea` 4 |
 | Y13 | enter: effect record stride 0x40 | `Scena01_EnterArea` 12 |
-| Y14 | enter: area 0xD any Cond_ByteFD | `Scena01_EnterArea` 35 |
+| Y14 | enter: area 0xD any Area_ZoneId | `Scena01_EnterArea` 35 |
 | Y15 | enter: area 0xD counter 3 cleared | `Scena01_EnterArea` 46 |
 | Y16 | enter: area 0xE distance + 0xA00 | `Scena01_EnterArea` 5 |
 | Y17 | enter: area 0x12 for 0x11 | `Scena01_EnterArea` 310 |

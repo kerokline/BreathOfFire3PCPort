@@ -53,15 +53,15 @@ means the function is pointer-less and not in the trace list.
 | `0x5302C0` | `Field_LeaderSwapTest` | `FUN_801B667C` | 0x5E | 318 | the swap button |
 | `0x530320` | `Party_CanSwap` | - | 0x5D | - | whether the party may swap (found here) |
 | `0x530380` | `Field_LeaderMenuTest` | `FUN_801B6750` | 0x54 | 318 | the menu button |
-| `0x5303E0` | `Field_LeaderRequest4Test` | `FUN_801B687C` | 0x4B | 318 | button 0x903586 held: request 4 |
+| `0x5303E0` | `Field_LeaderLookTest` | `FUN_801B687C` | 0x4B | 318 | button 0x903586 held: request 4 |
 | `0x530430` | `Field_LeaderRequest9Test` | `FUN_801B6908` | 0x4E | 318 | the pad's 0x800: request 9 |
 | `0x530480` | `Field_LeaderDirection` | `FUN_801B69AC` | 0xAE | 180 | the direction held |
 | `0x530530` | `Field_EffectAhead` | - | 0x73 | - | the effect ahead (found here) |
 | `0x530600` | `Area_PassageAhead` | `FUN_801B6C4C` | 0x1B2 | 3 | the passage entry faced |
-| `0x530800` | `Field_LeaderCheckTest` | `FUN_801B6EB4` | 0x5C | 318 | button 0x90358C |
+| `0x530800` | `Field_LeaderActionTest` | `FUN_801B6EB4` | 0x5C | 318 | button 0x90358C |
 | `0x530860` | `Field_LeaderEffectTest` | `FUN_801B6F60` | 0x68 | 148 | an effect ahead while running |
 | `0x5308D0` | `Field_LeaderPushCount` | `FUN_801B703C` | 0x4D | 48 | pushing on, sixteen frames |
-| `0x530920` | `Field_LeaderTalkTest` | `FUN_801B7250` | 0x12E | 322 | the confirm button |
+| `0x530920` | `Field_LeaderTalkTest` | `FUN_801B7250` | 0x12E | 322 | the Speak button |
 | `0x530A50` | `Field_FacingObject` | `FUN_801B5148` | 0x19B | 11 | the object faced |
 | `0x530BF0` | `Field_ObjectInPath` | `FUN_801B53C8` | 0x98 | 11 | the object at a point, if reachable |
 | `0x530C90` | `Field_CellAround` | `FUN_801B548C` | 0x28 | 24 | a cell next to the leader |
@@ -97,15 +97,15 @@ Named in `symbols.toml` and used by name: `Sprite_Current`, `Field_State`,
 `Field_ActiveMember`, `Field_ScriptFlags` / `2`, `Field_InputFlags`,
 `Field_InputHeld`, `Input_Pressed`, `Field_MenuButton`, `Field_MemberCount`,
 `Field_StepCount`, `Field_Request`, `Field_MoveSpeeds`,
-`Field_DirectionSteps`, `MoveScript_F3Divisor`, `MoveScript_FAWord`,
+`Field_DirectionSteps`, `MapView_FollowStep`, `MapView_FollowRise`,
 `Sprite_Objects`, `Sprite_ObjectsExtra`, `Effect_Objects`, `Game_AreaNumber`,
-`Area_Descriptors`, `Cond_ByteFA` (the chapter), `Cond_ByteFD`. The rest are
+`Area_Descriptors`, `Scenario_Chapter` (the chapter), `Area_ZoneId`. The rest are
 constants in `src/game/event_ops_callees.h`, so that no other group of the
 round could bind one twice:
 
 | Address | What |
 |---|---|
-| `0x802D40` | ObjTrio member 0, the leader; `Field_State` points at it. `+0x128` the pace (3 walk, 4 run, 2 after the walk's answer 3), `+0x134` the zone counter, `+0x136` the idle frame count, `+0x137` a state byte the walk sets, `+0x138` flags, `+0x139` the object talked to, `+0x148` the actor record index, `+0x89` a kind byte the tests read |
+| `0x802D40` | Party_Members member 0, the leader; `Field_State` points at it. `+0x128` the pace (3 walk, 4 run, 2 after the walk's answer 3), `+0x134` the zone counter, `+0x136` the idle frame count, `+0x137` a state byte the walk sets, `+0x138` flags, `+0x139` the object talked to, `+0x148` the actor record index, `+0x89` a kind byte the tests read |
 | `0x903850` / `0x903852` | the scratch words (PSX `0x1F800000`): a placement's count and bank; a found cell's x and z (`Field_CellAroundNear`); the byte `0x903850` is also AreaMap_Slope's "sloped" flag and `0x903851` indexes the step sounds `0x660960` |
 | `0x903854` / `0x903856` | the step target's cell (`Field_LeaderStepCell`) |
 | `0x903858` / `0x90385C` | the step target, 16.16 |
@@ -115,7 +115,7 @@ round could bind one twice:
 | `0x9040CC` | the bits `EventOp_9x` tests by sprite +5 (PSX `0x80144FC0`) |
 | `0x904062` | the two 3-byte party lists; `0x66972C` a member id's actor record, `0x669738` its slot byte |
 | `0x903A70` | the actor records, `0xA4` apart |
-| `0x903580`..`0x90358C` | the field's buttons: confirm, run, menu (`Field_MenuButton`), held (request 4), swap, check ([`input-script.md`](input-script.md) section 4 for which is which per save) |
+| `0x903580`..`0x90358C` | the field's buttons: Speak, Move, Menu (`Field_MenuButton`), View (request 4), Change, select, Action ([`controls.md`](controls.md) section 2) |
 | `0x903A5E` | the byte "the run button is held" is compared with |
 | `0x905B82` | a byte that blocks the confirm test (`Field_LeaderFrame` counts it down) |
 | `0x9039F3`, `0x9045FA` | set by the cell event: 0x37 / 0x1B; a 0..2 cycle |
@@ -124,7 +124,7 @@ round could bind one twice:
 | `0x6696DC` | the walk's unit per direction, x and z dwords |
 | `0x66971C` | the cell step per direction, two signed bytes |
 | `0x660A34`, `0x660A38` | three bytes a member's +2 may be for a swap; a byte per +0x89 choosing the facing pose |
-| `0x662C80` | the chapter records by `Cond_ByteFA`: `+8` the step hook, `+0xC` the arrive hook (and `+4`, `+0x10` read elsewhere) |
+| `0x662C80` | the chapter records by `Scenario_Chapter`: `+8` the step hook, `+0xC` the arrive hook (and `+4`, `+0x10` read elsewhere) |
 
 ## 3. What each does
 
@@ -186,7 +186,7 @@ sound from `0x660960` and pose (+8 >> 1) + 0x10, else the pose +8, then
 **The tests.** `Field_EncounterDue`: the zone the leader stands in
 (`Area_ZoneAt`) must allow encounters (+4), the zone counter be set and at
 most `Field_StepCount` - the steps taken, counted by `0x52E580` - or 7/10 of
-them while walking, `ObjTrio +0x138` bit 0 clear, and no member with bit 6;
+them while walking, `Party_Members +0x138` bit 0 clear, and no member with bit 6;
 on foot the cell +9 steps on must be 0, and otherwise (bit 0 of
 `Field_InputFlags` clear) `0x591F30(4, 0)` and every member's `0x535C50` must
 answer. `Field_LeaderIdleTest`: past 0xF0 standing frames, one Rand in two, a
@@ -229,7 +229,7 @@ answer sign-extended, and if 0 `Area_StepHook`; `Sprite_Current` put back.
 `Scenario_ArriveHook` likewise with `+0xC` and `Area_ArriveHook` - called by
 `0x52E580` when a step lands. `Area_StepHook`: `Area_ReturnGate` (1 if it
 fires), then the area's handler. `Area_ReturnGate`: outside area 0xBB, with
-`Field_InputFlags` exactly 0x40 and `Cond_ByteFD` 1, stepping onto a 0xA1 cell
+`Field_InputFlags` exactly 0x40 and `Area_ZoneId` 1, stepping onto a 0xA1 cell
 at z 0x10.8 or more while story flag 0x77 is set: the flag cleared, the return
 point's counter 0, `Field_ChangeArea` to the return point with flags 4.
 
@@ -340,7 +340,7 @@ fuzz's own (entry i is one of four numbered records, so a wrong index shows);
 the 46 per-area call sites are each re-aimed at a stand-in numbered by its
 case, and area 0x4C's is a stand-in that takes no arguments.
 
-A round: the state randomised - ObjTrio, the scratch words, both flag words,
+A round: the state randomised - Party_Members, the scratch words, both flag words,
 the input, the story flags and party lists, the chapter bytes, and per test
 the objects -4..33, the extras 0..7, the effect records, the actor records -
 then the pointers set valid (`Sprite_Current` at a member or an object,

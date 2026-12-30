@@ -137,7 +137,7 @@ projections get depth and flag pointers.
 
 They are in `src/game/magic_s27_callees.h`. Round seven's to nine's functions
 (`BattleFx_Finish`, `Leech_WaitOrbs`, `MagicFx_CenterOnSide`,
-`MagicFx_FormationOffset`, `MagicFx_PushActorMatrix`, the GTE / GPU layer,
+`MagicFx_DragonFormOffset`, `MagicFx_PushActorMatrix`, the GTE / GPU layer,
 `MapView_LinkPrimAt`, `Gfx_CommitPrim`, the `Sprite_*` functions) are called
 through their names. The cells `0x9039D8` (the sprite bank) and its two
 values are named there too.

@@ -19,7 +19,7 @@ fun, and knocking your own friends out at the start of every fight is not.
 ## 0. The shape in one paragraph
 
 Two teams where the game has one. The **map team** is the party as the field
-knows it (the first list `0x904062`, the ObjTrio records at `0x802D40`,
+knows it (the first list `0x904062`, the Party_Members records at `0x802D40`,
 `Field_MemberCount`): one walker, plus any member the game marks "must stay".
 The **combat team** is ours: the champion. Before a battle loads, in
 `GameMode5_Script` (`0x4960D0`, `src/game/core/transition.cpp`) before it
@@ -50,7 +50,7 @@ the mechanism.
 >    step 1, `GameMode5_Turn` (`PartySet_Select`). So the combat half is: the
 >    second list set to the champion and `Field_MemberCount` to 1 before
 >    step 3, the party set holding the champion before step 1, the formation
->    byte `0x904060` to 0 while one member fights. **No ObjTrio backup**: after
+>    byte `0x904060` to 0 while one member fights. **No Party_Members backup**: after
 >    the battle, step 7's `Field_PartyLoad(0)` rebuilds the walkers from the
 >    first list and `CharacterRecords`. IDEAS I56 set this shortcut aside on a
 >    premise that is false (that a member not walking has no record to fight
@@ -179,7 +179,7 @@ is not asserted here (M6).
 | M6 | The character ids: which id is which character, which ids the story uses when, and how the game records "joined" (a member in the lists or the reserve list `0x6BDFD4`, a `CharacterRecords` byte, a flag). | "Champion present" (section 3) is a test over this; the launcher's list of champions is this table's names. |
 | M7 | The "must stay" mark (`CharacterRecords +0xB` bit 1, bit 0): every writer, every clearer, and whether it survives a save. | FS keeps a marked member walking (the owner's answer 4); a mark never cleared would keep them for good. |
 | M8 | How to tell "a script changed the party" from the outside: the writers of the lists under `0x531F90` (393 call sites) and the 98 `Scenario_CallA` entries, and the first frame control returns to the player. | FS folds the map team back to the walker at that frame, not inside the script. |
-| M9 | What `Save_BuildBlock` writes of the party (the lists, the reserve, the ObjTrio records or only ids) and what a load rebuilds from it. | Section 6, open 2: what a save made in the mode holds. |
+| M9 | What `Save_BuildBlock` writes of the party (the lists, the reserve, the Party_Members records or only ids) and what a load rebuilds from it. | Section 6, open 2: what a save made in the mode holds. |
 
 M's hand-back is the findings doc and one line per question on what the
 groups below must change in their brief. A measurement that contradicts a
@@ -313,7 +313,7 @@ the switch table and the presets regenerated after.
 - *On entry to `GameMode5_Place`*: each saved byte put back **only where the
   live byte still holds what CB wrote** (`Boss25_Exit` and any other exit
   hook that restored its own party wins). Dropped at `GameMode_Start`.
-- No write-back and no ObjTrio copy (0a items 1 and 3).
+- No write-back and no Party_Members copy (0a items 1 and 3).
 - The saved bytes are a snapshot participant (0a item 5).
 - `SoloChampionAlways`, last, on the terms of section 3: with the joined bit
   clear the record is whatever the story left; CB reports what a fight from

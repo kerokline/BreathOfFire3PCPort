@@ -75,52 +75,52 @@ constexpr sh::Shape kSp = sh::Shape::kSprite, kCa = sh::Shape::kCall;
 // The two cell probes answer al (every caller `test al, al` first: 0x5211B7,
 // 0x5211CD, 0x5222DC, 0x5222F2 and their copies); everything else is void.
 const sh::Clone kAll[] = {
-    {R1D_LEAF(PartyAction9_Form1State1, 0x520E10, 0x12), 0, false, kSp},
-    {R1D_ROW(PartyAction9_Form1Start, 0x520E30, 0x35, kCalls520E30), 0, false, kSp},
-    {R1D_LEAF(PartyFormAction9_Form2, 0x520E70, 0x12), 0, false, kSp},
-    {R1D_ROW(PartyFormAction_TurnToSide, 0x520E90, 0x87, kCalls520E90), 0, false, kSp},
-    {R1D_LEAF(PartyAction9_Form2, 0x520F20, 0x12), 0, false, kSp},
-    {R1D_ROW(PartyAction9_Form2Begin, 0x520F40, 0x1D4, kCalls520F40), 0, false, kSp},
-    {R1D_ROW(PartyAction9_Form2Resolve, 0x521120, 0xDB, kCalls521120), 0, false, kSp},
+    {R1D_LEAF(PartyAction9_Member1State1, 0x520E10, 0x12), 0, false, kSp},
+    {R1D_ROW(PartyAction9_Member1Start, 0x520E30, 0x35, kCalls520E30), 0, false, kSp},
+    {R1D_LEAF(PartyIdleAction9_Member2, 0x520E70, 0x12), 0, false, kSp},
+    {R1D_ROW(PartyIdleAction_TurnToSide, 0x520E90, 0x87, kCalls520E90), 0, false, kSp},
+    {R1D_LEAF(PartyAction9_Member2, 0x520F20, 0x12), 0, false, kSp},
+    {R1D_ROW(PartyAction9_Member2Begin, 0x520F40, 0x1D4, kCalls520F40), 0, false, kSp},
+    {R1D_ROW(PartyAction9_Member2Resolve, 0x521120, 0xDB, kCalls521120), 0, false, kSp},
     {R1D_ROW(PartyAction9_CellPickup, 0x521200, 0x11F, kCalls521200), 0xFFu, false, kCa},
-    {R1D_LEAF(PartyFormAction9_ByForm, 0x521320, 0x13), 0, false, kSp},
-    {R1D_LEAF(PartyAction9_ByForm, 0x521340, 0x13), 0, false, kSp},
-    {R1D_LEAF(PartyFormAction10_Form0, 0x521360, 0x12), 0, false, kSp},
-    {R1D_LEAF(PartyAction10_Form0, 0x521380, 0x12), 0, false, kSp},
-    {R1D_ROW(PartyAction10_Form0Begin, 0x5213A0, 0x166, kCalls5213A0), 0, false, kSp},
-    {R1D_LEAF(PartyFormAction10_Form1, 0x5215C0, 0x12), 0, false, kSp},
-    {R1D_LEAF(PartyAction10_Form1, 0x5215E0, 0x12), 0, false, kSp},
-    {R1D_ROW(PartyAction10_Form1Begin, 0x521600, 0x1D4, kCalls520F40), 0, false, kSp},
-    {R1D_ROW(PartyAction10_Form1Resolve, 0x5217E0, 0xDB, kCalls5217E0), 0, false, kSp},
+    {R1D_LEAF(PartyIdleAction9_ByMember, 0x521320, 0x13), 0, false, kSp},
+    {R1D_LEAF(PartyAction9_ByMember, 0x521340, 0x13), 0, false, kSp},
+    {R1D_LEAF(PartyIdleAction10_Member0, 0x521360, 0x12), 0, false, kSp},
+    {R1D_LEAF(PartyAction10_Member0, 0x521380, 0x12), 0, false, kSp},
+    {R1D_ROW(PartyAction10_Member0Begin, 0x5213A0, 0x166, kCalls5213A0), 0, false, kSp},
+    {R1D_LEAF(PartyIdleAction10_Member1, 0x5215C0, 0x12), 0, false, kSp},
+    {R1D_LEAF(PartyAction10_Member1, 0x5215E0, 0x12), 0, false, kSp},
+    {R1D_ROW(PartyAction10_Member1Begin, 0x521600, 0x1D4, kCalls520F40), 0, false, kSp},
+    {R1D_ROW(PartyAction10_Member1Resolve, 0x5217E0, 0xDB, kCalls5217E0), 0, false, kSp},
     {R1D_ROW(PartyAction10_CellPickup, 0x5218C0, 0x11F, kCalls521200), 0xFFu, false, kCa},
-    {R1D_LEAF(PartyFormAction10_Form2, 0x5219E0, 0x12), 0, false, kSp},
-    {R1D_LEAF(PartyAction10_Form2, 0x521A00, 0x12), 0, false, kSp},
+    {R1D_LEAF(PartyIdleAction10_Member2, 0x5219E0, 0x12), 0, false, kSp},
+    {R1D_LEAF(PartyAction10_Member2, 0x521A00, 0x12), 0, false, kSp},
     {R1D_ROW(PartyAction_WaitEffectDone, 0x521A20, 0x2A, kCalls521A20), 0, false, kSp},
-    {R1D_LEAF(PartyFormAction10_ByForm, 0x521A50, 0x13), 0, false, kSp},
-    {R1D_LEAF(PartyAction10_ByForm, 0x521A70, 0x13), 0, false, kSp},
-    {R1D_LEAF(PartyFormAction11_Form0, 0x521A90, 0x12), 0, false, kSp},
-    {R1D_LEAF(PartyAction11_Form0, 0x521AB0, 0x12), 0, false, kSp},
-    {R1D_ROW(PartyAction11_Form0Begin, 0x521AD0, 0x166, kCalls5213A0), 0, false, kSp},
+    {R1D_LEAF(PartyIdleAction10_ByMember, 0x521A50, 0x13), 0, false, kSp},
+    {R1D_LEAF(PartyAction10_ByMember, 0x521A70, 0x13), 0, false, kSp},
+    {R1D_LEAF(PartyIdleAction11_Member0, 0x521A90, 0x12), 0, false, kSp},
+    {R1D_LEAF(PartyAction11_Member0, 0x521AB0, 0x12), 0, false, kSp},
+    {R1D_ROW(PartyAction11_Member0Begin, 0x521AD0, 0x166, kCalls5213A0), 0, false, kSp},
     {R1D_ROW(PartyAction_StepCountdown, 0x521C40, 0x33, kCalls521C40), 0, false, kSp},
-    {R1D_LEAF(PartyFormAction11_Form1, 0x521C80, 0x12), 0, false, kSp},
-    {R1D_LEAF(PartyAction11_Form1, 0x521CA0, 0x12), 0, false, kSp},
-    {R1D_ROW(PartyAction11_Form1Begin, 0x521CC0, 0x1D4, kCalls520F40), 0, false, kSp},
-    {R1D_ROW(PartyAction11_Form1Resolve, 0x521EA0, 0xDB, kCalls521EA0), 0, false, kSp},
+    {R1D_LEAF(PartyIdleAction11_Member1, 0x521C80, 0x12), 0, false, kSp},
+    {R1D_LEAF(PartyAction11_Member1, 0x521CA0, 0x12), 0, false, kSp},
+    {R1D_ROW(PartyAction11_Member1Begin, 0x521CC0, 0x1D4, kCalls520F40), 0, false, kSp},
+    {R1D_ROW(PartyAction11_Member1Resolve, 0x521EA0, 0xDB, kCalls521EA0), 0, false, kSp},
     {R1D_ROW(PartyAction11_CellPickup, 0x521F80, 0x11F, kCalls521200), 0xFFu, false, kCa},
-    {R1D_LEAF(PartyFormAction11_ByForm, 0x5220A0, 0x13), 0, false, kSp},
-    {R1D_LEAF(PartyAction11_ByForm, 0x5220C0, 0x13), 0, false, kSp},
-    {R1D_LEAF(PartyFormAction12_Form0, 0x5220E0, 0x12), 0, false, kSp},
-    {R1D_LEAF(PartyAction12_Form0, 0x522100, 0x12), 0, false, kSp},
-    {R1D_LEAF(PartyAction12_Form0State0, 0x522120, 0x12), 0, false, kSp},
-    {R1D_ROW(PartyAction12_Form0Begin, 0x522140, 0xA0, kCalls522140), 0, false, kSp},
-    {R1D_ROW(PartyAction12_Form0Resolve, 0x5221E0, 0x140, kCalls5221E0), 0, false, kSp},
+    {R1D_LEAF(PartyIdleAction11_ByMember, 0x5220A0, 0x13), 0, false, kSp},
+    {R1D_LEAF(PartyAction11_ByMember, 0x5220C0, 0x13), 0, false, kSp},
+    {R1D_LEAF(PartyIdleAction12_Member0, 0x5220E0, 0x12), 0, false, kSp},
+    {R1D_LEAF(PartyAction12_Member0, 0x522100, 0x12), 0, false, kSp},
+    {R1D_LEAF(PartyAction12_Member0State0, 0x522120, 0x12), 0, false, kSp},
+    {R1D_ROW(PartyAction12_Member0Begin, 0x522140, 0xA0, kCalls522140), 0, false, kSp},
+    {R1D_ROW(PartyAction12_Member0Resolve, 0x5221E0, 0x140, kCalls5221E0), 0, false, kSp},
     {R1D_ROW(PartyAction12_CellHit, 0x522320, 0x188, kCalls522320), 0xFFu, false, kCa},
-    {R1D_LEAF(PartyAction12_Form0State1, 0x5224B0, 0x12), 0, false, kSp},
-    {R1D_ROW(PartyAction12_Form0EffectSet, 0x5224D0, 0x81, kCalls5224D0), 0, false, kSp},
-    {R1D_LEAF(PartyFormAction12_Form1, 0x522650, 0x12), 0, false, kSp},
-    {R1D_LEAF(PartyFormAction12_ByForm, 0x522670, 0x13), 0, false, kSp},
-    {R1D_LEAF(PartyAction12_ByForm, 0x522690, 0x13), 0, false, kSp},
-    {R1D_LEAF(PartyFormAction13_Form0, 0x5226B0, 0x12), 0, false, kSp},
+    {R1D_LEAF(PartyAction12_Member0State1, 0x5224B0, 0x12), 0, false, kSp},
+    {R1D_ROW(PartyAction12_Member0EffectSet, 0x5224D0, 0x81, kCalls5224D0), 0, false, kSp},
+    {R1D_LEAF(PartyIdleAction12_Member1, 0x522650, 0x12), 0, false, kSp},
+    {R1D_LEAF(PartyIdleAction12_ByMember, 0x522670, 0x13), 0, false, kSp},
+    {R1D_LEAF(PartyAction12_ByMember, 0x522690, 0x13), 0, false, kSp},
+    {R1D_LEAF(PartyIdleAction13_Member0, 0x5226B0, 0x12), 0, false, kSp},
 };
 #undef R1D_ROW
 #undef R1D_LEAF
@@ -129,7 +129,7 @@ constexpr unsigned kCount = sizeof kAll / sizeof kAll[0];
 static_assert(kCount == 46, "the cut's 46 rows for R1D");
 
 // What each clone is, for its seed: a dispatcher's index byte (2, 3, or 0x2C
-// for the u16 form word) and its table's count; 0 for a handler.
+// for the u16 member word) and its table's count; 0 for a handler.
 struct Dispatch { U base; unsigned by, count; };
 const Dispatch kDispatch[] = {
     {0x520E10, 3, 3},    {0x520E70, 2, 3},    {0x520F20, 2, 3},    {0x521320, 0x2C, 3}, {0x521340, 0x2C, 3},
@@ -147,15 +147,15 @@ const Dispatch* DispatchOf(U base) {
 
 // The 27 tables, each to its reader's count (docs/rest_1d.md section 3).
 const sh::DataTable kTables[] = {
-    {PartyAction9_Form1State1Steps_addr, 3},  {PartyFormAction9_Form2States_addr, 3},  {PartyAction9_Form2States_addr, 3},
-    {PartyFormAction9_Forms_addr, 3},         {PartyAction9_Forms_addr, 3},            {PartyFormAction10_Form0States_addr, 3},
-    {PartyAction10_Form0States_addr, 2},      {PartyFormAction10_Form1States_addr, 3}, {PartyAction10_Form1States_addr, 3},
-    {PartyFormAction10_Form2States_addr, 3},  {PartyAction10_Form2States_addr, 2},     {PartyFormAction10_Forms_addr, 3},
-    {PartyAction10_Forms_addr, 3},            {PartyFormAction11_Form0States_addr, 3}, {PartyAction11_Form0States_addr, 2},
-    {PartyFormAction11_Form1States_addr, 3},  {PartyAction11_Form1States_addr, 3},     {PartyFormAction11_Forms_addr, 3},
-    {PartyAction11_Forms_addr, 3},            {PartyFormAction12_Form0States_addr, 3}, {PartyAction12_Form0States_addr, 2},
-    {PartyAction12_Form0State0Steps_addr, 5}, {PartyAction12_Form0State1Steps_addr, 3}, {PartyFormAction12_Form1States_addr, 3},
-    {PartyFormAction12_Forms_addr, 3},        {PartyAction12_Forms_addr, 3},           {PartyFormAction13_Form0States_addr, 3},
+    {PartyAction9_Member1State1Steps_addr, 3},  {PartyIdleAction9_Member2States_addr, 3},  {PartyAction9_Member2States_addr, 3},
+    {PartyIdleAction9_Members_addr, 3},         {PartyAction9_Members_addr, 3},            {PartyIdleAction10_Member0States_addr, 3},
+    {PartyAction10_Member0States_addr, 2},      {PartyIdleAction10_Member1States_addr, 3}, {PartyAction10_Member1States_addr, 3},
+    {PartyIdleAction10_Member2States_addr, 3},  {PartyAction10_Member2States_addr, 2},     {PartyIdleAction10_Members_addr, 3},
+    {PartyAction10_Members_addr, 3},            {PartyIdleAction11_Member0States_addr, 3}, {PartyAction11_Member0States_addr, 2},
+    {PartyIdleAction11_Member1States_addr, 3},  {PartyAction11_Member1States_addr, 3},     {PartyIdleAction11_Members_addr, 3},
+    {PartyAction11_Members_addr, 3},            {PartyIdleAction12_Member0States_addr, 3}, {PartyAction12_Member0States_addr, 2},
+    {PartyAction12_Member0State0Steps_addr, 5}, {PartyAction12_Member0State1Steps_addr, 3}, {PartyIdleAction12_Member1States_addr, 3},
+    {PartyIdleAction12_Members_addr, 3},        {PartyAction12_Members_addr, 3},           {PartyIdleAction13_Member0States_addr, 3},
 };
 
 // --- the stand-ins' answers (Noise() and the state only: both passes the same) ----------
@@ -313,7 +313,7 @@ unsigned g_clone;   // the round's clone's index in kAll (set by Seed, read by D
 void Seed(unsigned k) {
     g_clone = k;
     const sh::Clone& c = kAll[k];
-    // Sprite_Current one of ObjTrio's records half the time (the leader and the
+    // Sprite_Current one of Party_Members's records half the time (the leader and the
     // members run these states), else the harness's Sprite_Objects record; every
     // record the disturbance can move it to is seeded.
     if (sh::Half()) Sprite_Current = sh::ObjectOf(sh::Next());
@@ -331,8 +331,8 @@ void Seed(unsigned k) {
         return;
     }
     switch (c.base) {
-    case 0x520E90:   // PartyFormAction_TurnToSide: the chapter byte 0xF a third of the time
-        Cond_ByteFA = static_cast<signed char>(PickOf(0xF, 0xF, 0, 0xE, 0x10, 0x8F, sh::Next()));
+    case 0x520E90:   // PartyIdleAction_TurnToSide: the chapter byte 0xF a third of the time
+        Scenario_Chapter = static_cast<signed char>(PickOf(0xF, 0xF, 0, 0xE, 0x10, 0x8F, sh::Next()));
         s[8] = static_cast<unsigned char>(sh::Often() ? sh::Next() % 8 : sh::Next());
         break;
     case 0x521A20: {   // PartyAction_WaitEffectDone: the record in use or free, or 0xFF (read in place)
@@ -364,7 +364,7 @@ void Args(unsigned k, U* a) {
 
 // What the handlers read again after a call, moved by the group's case of the
 // harness's disturbance (from its hash only): Sprite_Current's direction,
-// counters, +7, +0xB (below 20), form word, position and height; Field_State
+// counters, +7, +0xB (below 20), member word, position and height; Field_State
 // +0x89 / +0x138; Field_InputFlags (read after the pickup's first Rand);
 // SharedScratch's flag; a dword of Field_DirectionSteps. The harness's own
 // moves Sprite_Current among the Sprite_Objects records and its state bytes.

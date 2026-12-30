@@ -73,7 +73,7 @@ from 10.4's list (`BOOT.BIN` holds the 64 bytes once on both PSP discs).
 | `0x65460C..0x65461C` | `EffectKind49_V4States+0x10` | `SCENARIO/SCENA07.EMI#0` | 2 | 5 / 3 | all seven, the second copy | `0x801FDD9C` / `0x801FDD80` |
 | `0x654F28..0x654F38` | `EffectKind8A_States+0x24` | `WORLD01/AREA068.EMI#13` | 1 | 2 | PSX | `0x801F3FE4` / - |
 | `0x658F08..0x658F48` | `ItemUse_HandlerIndex+0xD0` | `BOOT.BIN` | 1 | 21 (PSP-EU) | PSP | - / `0x2DEDB8` |
-| `0x65DE5F..0x65DE78` | `EffectKind18_08_States+0x8B` | `WORLD02/AREA109.EMI#13` | 1 | 4 | PSX-EU only | `0x801F2E8F` / - |
+| `0x65DE5F..0x65DE78` | `EffectKind18Sub08_States+0x8B` | `WORLD02/AREA109.EMI#13` | 1 | 4 | PSX-EU only | `0x801F2E8F` / - |
 | `0x65EC54..0x65EC64` | `EffectKind18Sub3B_States+0x14` | `WORLD04/AREA169.EMI#13` | 1 | 6 | all seven | `0x801F3AA4` / same |
 
 The choices where a file holds a run more than once (`TWINS`' sixth field):

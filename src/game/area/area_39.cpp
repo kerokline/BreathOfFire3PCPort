@@ -99,10 +99,10 @@ extern "C" void __cdecl Area38_SetCellsC0(void) {
 
 // original 0x405410 (Area38_Handlers[2]; PSX 0x801F2C94): party-list byte
 // 0x904063, party record 1.
-extern "C" void __cdecl Area38_SpawnEffectMember1(void) { SpawnForMember(::bof3::Img(Cond_Flags_addr) + 0xd3, ::bof3::Img(ObjTrio_addr) + 0x14c); }
+extern "C" void __cdecl Area38_SpawnEffectMember1(void) { SpawnForMember(::bof3::Img(Cond_Flags_addr) + 0xd3, ::bof3::Img(Party_Members_addr) + 0x14c); }
 
 // original 0x4054D0 (Area38_Handlers[3]; PSX 0x801F2E60): 0x904064, record 2.
-extern "C" void __cdecl Area38_SpawnEffectMember2(void) { SpawnForMember(::bof3::Img(Cond_Flags_addr) + 0xd4, ::bof3::Img(ObjTrio_addr) + 0x298); }
+extern "C" void __cdecl Area38_SpawnEffectMember2(void) { SpawnForMember(::bof3::Img(Cond_Flags_addr) + 0xd4, ::bof3::Img(Party_Members_addr) + 0x298); }
 
 // original 0x405590 (Area39_Handlers[0]; PSX 0x801F2C04): Area39_States by
 // Sprite_Current[4].

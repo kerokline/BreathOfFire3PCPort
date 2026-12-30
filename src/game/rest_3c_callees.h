@@ -7,7 +7,7 @@
 // each read to its arguments and its answer, capstone 2026-10-04):
 //   R3B's (this wave, 0x4468B0..0x44CFE0; none in the cut, all four between
 //   its starts - its "not listed"):
-//   0x44C040  (): kind-4 damage: result +4 = Effect_SkillDamage(actor, target,
+//   0x44C040  (): kind-4 damage: result +4 = Effect_AbilityDamage(actor, target,
 //             the ability 0x904B80's power byte, 0); eax that answer. The tail
 //             of nine of ours (each sets 0x904B35 = 4 and an ability first).
 //   0x44C120  (): result +4 = Effect_HealAmount(actor, target); eax its answer.
@@ -45,10 +45,10 @@ using U = std::uint32_t;
 
 // --- the acting cells (the battle bytes 0x904AA0..0x904BA0) ---
 constexpr ::bof3::image::Va kFlags2{0x904AA9};           // u8: the round flags' second byte (0x20, 0x40 set here)
-constexpr ::bof3::image::Va kPartyCount{0x904AB0};       // u8: the members in battle, 0..3 (ObjTrio's)
+constexpr ::bof3::image::Va kPartyCount{0x904AB0};       // u8: the members in battle, 0..3 (Party_Members's)
 constexpr ::bof3::image::Va kTurnOrder{0x904ACC};        // u8[11]: the actors in turn order, 0xFF a spent slot
-// kTurnCursor: now BossSe_RoundSlot (symbols.toml). u8: the order's front (the loops start one before it)
-// kTurnCount: now BattleDamage_TurnCount (symbols.toml). u8: how many of kTurnOrder are filled, 0..11
+// kTurnCursor: now Battle_TurnCursor (symbols.toml). u8: the order's front (the loops start one before it)
+// kTurnCount: now Battle_TurnCount (symbols.toml). u8: how many of kTurnOrder are filled, 0..11
 constexpr ::bof3::image::Va kActor{0x904B34};            // u8: the acting actor 0..10 (read as a dword where noted)
 constexpr ::bof3::image::Va kActingKind{0x904B35};       // u8: 4 an ability
 constexpr ::bof3::image::Va kOtherActor{0x904B44};       // u8: the battle's other target cell (copied by slot 74)
@@ -56,10 +56,10 @@ constexpr ::bof3::image::Va kTarget{0x904B54};           // u8: the effect's tar
 constexpr ::bof3::image::Va kResult{0x904B60};           // unsigned char *: the result record (+4 HP, +6 AP delta, +8 flags)
 constexpr ::bof3::image::Va kAbility{0x904B80};          // u16: the acting ability
 // kPairActor: now BattleFlow_ActorAt (symbols.toml). u8: slot 74 stores the actor here ...
-// kPairOther: now BattlePhases_B8B (symbols.toml). u8: ... and kOtherActor here
+// kPairOther: now Battle_ForcedTarget (symbols.toml). u8: ... and kOtherActor here
 // kGate: now BattleFlow_AnimGate (symbols.toml). u8: slot 97 stores 4
 // kHits: now Rest3c_Hits (symbols.toml). u8: slot 103's hit count
-// kByte660: now Rest3c_Byte660 (symbols.toml). u8: slot 62 stores 5 (Skill_CanUse's four bytes for ability 0x15 start here)
+// kByte660: now Rest3c_Byte660 (symbols.toml). u8: slot 62 stores 5 (Ability_CanUse's four bytes for ability 0x15 start here)
 
 // --- the damage formula's cells (battle_damage_callees.h) ---
 // kTargetDef: now BattleDamage_TargetDef (symbols.toml). u16: zeroed by slots 62 and 63 before Battle_CalcDamage
@@ -67,7 +67,7 @@ constexpr ::bof3::image::Va kAttackerAtk{0x939FE4};      // u16: the attacker's 
 // kHitPercent: now BattleE4_HitEnemy (symbols.toml). u8: slot 94 stores 100
 
 // --- the records ---
-// kParty: now ObjTrio (symbols.toml). ObjTrio, stride 0x14C
+// kParty: now Party_Members (symbols.toml). Party_Members, stride 0x14C
 constexpr U kPartyStride = 0x14C;
 constexpr unsigned kPartyMax = 3;
 // kEnemies: now Battle_Enemies (symbols.toml). the enemies' objects, stride 0x128
@@ -81,7 +81,7 @@ constexpr U kAbilityStride = 0x18;        // NameTable_Abilities: +3 the power b
 constexpr ::bof3::image::Va kHitScale{0x64E944};         // .data s8[7], Capcom's: slot 103's per-hit factor in tenths (3 past the seventh)
 
 // --- the callees of R3B and R3D, ours ---
-constexpr ::bof3::image::CodeVa kSkillByAbility{bof3::addr::EffectSlot04_SkillPower};   // R3B's
+constexpr ::bof3::image::CodeVa kSkillByAbility{bof3::addr::EffectSlot04_AbilityPower};   // R3B's
 constexpr ::bof3::image::CodeVa kHealByAbility{bof3::addr::EffectSlot07_Heal};    // R3B's
 constexpr ::bof3::image::CodeVa kHealMaxHp{bof3::addr::EffectSlot11_HealFull};        // R3B's
 constexpr ::bof3::image::CodeVa kFlag200{bof3::addr::EffectSlot47_MissMark200};          // R3B's

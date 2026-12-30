@@ -70,7 +70,7 @@ void Record(std::uint32_t what, std::uint32_t a = 0, std::uint32_t b = 0, std::u
     ++g_log_n;
 }
 
-unsigned char* PartyAt(unsigned a) { return At(ObjTrio_addr + 0x10 + (a & 0xFF) * at::kPartyStride); }
+unsigned char* PartyAt(unsigned a) { return At(Party_Members_addr + 0x10 + (a & 0xFF) * at::kPartyStride); }
 unsigned char* EnemyAt(unsigned a) { return At(Battle_Enemies_addr + 0x80 + ((a & 0xFF) - 3) * at::kEnemyStride); }
 // PartyAt / EnemyAt point +0x10 / +0x80 into their records; their typed views
 // start at the records (PartyAt(a) - 0x10, EnemyAt(a) + at::kEObject).
@@ -389,7 +389,7 @@ const Clone kClones[] = {
     BD_C(EnemyAI_ChooseActions, 0x44AE90, 0x3A4, kAi, (move_script::Table{0x86, 0x330, 29}), 0),
     BD_P(EnemyAI_RowDone, 0x44B2C0, 0x13, kNoTable, 1),
     BD_P(Effect_ApplyResult, 0x44B9F0, 0x4D6, kNoTable, 0),
-    BD_C(Effect_SkillDamage, 0x44ED10, 0x166, kSkill, kNoTable, 4),
+    BD_C(Effect_AbilityDamage, 0x44ED10, 0x166, kSkill, kNoTable, 4),
     BD_P(Battle_ElementAffinity, 0x44EE80, 0x1AF, kNoTable, 4),
     BD_P(Effect_HealAmount, 0x44F130, 0x9A, kNoTable, 4),
 };
@@ -411,7 +411,7 @@ Region g_regions[kRegionCount];
 constexpr unsigned kRegionBytes = 0x4C0 + 4 + 0xC00 + 0x580 + 0xBA0 + 0x900 + sizeof g_bufs;
 
 void MakeRegions() {
-    g_regions[0] = {ObjTrio_addr + 0x10 - 0x10, 0x4C0}; // ObjTrio: the three party objects, to 0x8031FF (0x8031F3)
+    g_regions[0] = {Party_Members_addr + 0x10 - 0x10, 0x4C0}; // Party_Members: the three party objects, to 0x8031FF (0x8031F3)
     g_regions[1] = {SharedScratch_addr, 4};
     g_regions[2] = {0x904000, 0xC00};                  // 0x904060, the battle state 0x904AA8..0x904B9B
     g_regions[3] = {::bof3::Img(at::kTurnWork.v), 0x580};             // the turn work, the damage scratch stats 0x939F86..0x939FEB
@@ -495,7 +495,7 @@ Args Seed(unsigned k) {
     if (Half()) x.actor[1] = x.actor[0] <= 2 ? 3 + Next() % 8 : Next() % 3;
     if (Half()) At(::bof3::Img(at::kBattleFlags.v))[0] = static_cast<unsigned char>(Half() ? 0x80 : 0);
     if (Half()) At(Cond_Flags_addr + 0xd0)[0] = static_cast<unsigned char>(Half() ? 2 : Next() % 4);
-    if (Half()) At(BattlePhases_B7A_addr)[0] = static_cast<unsigned char>(Half() ? 0 : 1);
+    if (Half()) At(Battle_ExtraRound_addr)[0] = static_cast<unsigned char>(Half() ? 0 : 1);
     if (Half()) At(BattleFlow_AnimGate_addr)[0] = static_cast<unsigned char>(Half() ? 0 : 1);
     if (Half()) At(BattlePhases_Initiative_addr)[0] = static_cast<unsigned char>(Next() % 5);
     switch (k) {
@@ -543,7 +543,7 @@ Args Seed(unsigned k) {
     }
     case kRemoveK: {
         x.a[0] = ActorArg(x.actor[0]);
-        At(BattleDamage_TurnCount_addr)[0] = static_cast<unsigned char>(Often() ? Next() % 12 : Next());
+        At(Battle_TurnCount_addr)[0] = static_cast<unsigned char>(Often() ? Next() % 12 : Next());
         for (unsigned i = 0; i < 11; ++i)
             if (Half()) At(::bof3::Img(at::kTurnOrder.v) + i)[0] = static_cast<unsigned char>(x.actor[0]);
         break;
@@ -609,7 +609,7 @@ Args Seed(unsigned k) {
         if (Half()) SetLong(At(::bof3::Img(at::kTurnCounter.v)), static_cast<std::int32_t>(Next() % 13 + (Half() ? 0 : (Next() % 4) << 8)));
         for (unsigned i = 0; i < 3; ++i)
             if (Half()) At(Battle_PartyStanding_addr + i)[0] = static_cast<unsigned char>(Next() % 3);
-        if (Half()) At(BattleDamage_AiByteB97_addr)[0] = static_cast<unsigned char>(Next() % 2);
+        if (Half()) At(EnemyAI_Flag_addr)[0] = static_cast<unsigned char>(Next() % 2);
         break;
     case kRowDoneK: {
         x.a[0] = Often() ? Address(EnemyAt(3 + Next() % 8) + at::kEObject) : (Battle_Enemies_addr + 0x80) - 0x80 + Next() % 0xA00;

@@ -30,7 +30,7 @@ void Join(unsigned id) { SH_CALL(Party_Join)(id); }
 
 void Leave(unsigned id) { SH_AT(void (__cdecl*)(unsigned), at::kLeave.v)(id); }
 
-unsigned char MemberId(unsigned i) { return At(::bof3::Img(ObjTrio_addr) + 0x89 + i * at::kMemberStride)[0]; }
+unsigned char MemberId(unsigned i) { return At(::bof3::Img(Party_Members_addr) + 0x89 + i * at::kMemberStride)[0]; }
 
 // The character record of Character_IndexById[k] (CharacterRecords, 0xA4
 // each; the byte found unchecked), the index read at the call.

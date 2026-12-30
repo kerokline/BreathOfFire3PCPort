@@ -64,7 +64,7 @@ constexpr ::bof3::image::Va kScratch{SharedScratch_addr}; // s16 words at +0 .. 
 
 // The battle actor's records.
 constexpr ::bof3::image::Va kActorIndex{0x904B34};       // u8: 0..2 a party member, 3.. an enemy
-// kPartyRecords: now ObjTrio (symbols.toml). ObjTrio, stride 0x14C
+// kPartyRecords: now Party_Members (symbols.toml). Party_Members, stride 0x14C
 constexpr std::uint32_t kPartyStride = 0x14C;
 // kEnemyRecords: now Battle_Enemies (symbols.toml). stride 0x128
 constexpr std::uint32_t kEnemyStride = 0x128;

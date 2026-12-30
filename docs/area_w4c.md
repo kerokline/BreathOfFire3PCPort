@@ -59,11 +59,11 @@ division (`imul 0x63E7063F`, `sar 6`, plus the sign bit), as a byte.
 | `0x428450` | `Area173_MessageByMemberA` | `0x8B` | 173 handler 1 (PSX `0x801F48C4`) | kHandler | over the four bytes of `Area173_MembersA`, the first some party member below `Field_MemberCount` has at `+0x89` (the member loop unsigned, unchecked): `Msg_OpenScript(Area173_MessagesA[i])`, `Field_Request` = 2 |
 | `0x4284E0` | `Area173_MessageByMemberB` | `0x8B` | 173 handler 2 (PSX `0x801F4988`) | kHandler | the same over `Area173_MembersB` / `_MessagesB` (the two member lists hold the same four bytes; the messages differ) |
 | `0x428570` | `Area173_PlaceObject` | `0x56` | 173 handler 3 (PSX `0x801F4A4C`) | kHandler | the running object at x `0x168000`, y `0x5000000`, z `0x7A8000` when `Field_State +0x89` is 2 else `0x7A0000`; `+8` = 1 |
-| `0x4285D0` | `Area173_ScriptOnIfMember2` | `0x18` | 173 handler 4 (PSX `0x801F4A9C`); area 128 choice 3 and handler 1 | kHandler | `Field_State +0x89` at 2: the script on 1 |
+| `0x4285D0` | `Area173_ScriptOnIfLeaderGarr` | `0x18` | 173 handler 4 (PSX `0x801F4A9C`); area 128 choice 3 and handler 1 | kHandler | `Field_State +0x89` at 2: the script on 1 |
 | `0x4285F0` | `Area173_Effect9DSub0` | `0x67` | 173 handler 5 (PSX `0x801F4ADC`) | kHandler | `Effect_FindFree`; a slot: `+0` = 1, kind `+5` = `0x9D`, `+6` = 0, `+0xB` the member index, word `+0x2E` = `0xC`, `+0x30` = `0xA5` |
 | `0x428660` | `Area173_Effect9DSub1` | `0x67` | 173 handler 6 (PSX `0x801F4BB0`) | kHandler | the same with `+6` = 1 |
 | `0x4286D0` | `Area173_Tail38` | `0x10D` | tail kind 38 | kTail | section 1.1 |
-| `0x4287E0` | `Area173_ArriveHook` | `0x54` | `Area_ArriveHook` (`0x56E5A9`) | kHook | zone 1 (`Cond_ByteFD`) with z exactly `0x460000` and x's high word `0x11..0x13`, or zone 2 with z `0x600000` and x's high word `0x30..0x32` (a 16-bit unsigned test): `ScriptFlags_Set40`, tail kind `0x26` at state 0, al 1; else al 0 |
+| `0x4287E0` | `Area173_ArriveHook` | `0x54` | `Area_ArriveHook` (`0x56E5A9`) | kHook | zone 1 (`Area_ZoneId`) with z exactly `0x460000` and x's high word `0x11..0x13`, or zone 2 with z `0x600000` and x's high word `0x30..0x32` (a 16-bit unsigned test): `ScriptFlags_Set40`, tail kind `0x26` at state 0, al 1; else al 0 |
 | `0x428840` | `Area173_Init` | `0x22` | 173 `+0x40` (PSX `0x801F4E90`) | kInit | story flag `0x58` set (`Flags_Test`, al): tail kind `0x26` at state `0xA` |
 | `0x428870` | `Area174_RestartSlotScript` | `0x31` | 174 handler 0 (PSX `0x801F3C8C`) | kHandler | `0x454A80(Sprite_Current)` (its `Field_Slots` scripts released); `0x455290(Sprite_Current` read again, `Area174_SlotScript)` (one started, the slot not read); `+0x2A` = 1; `Sprite_SetAnimation(9)` |
 | `0x4288B0` | `Area174_WaitWhileRequest5` | `0x15` | 174 handler 2 (PSX `0x801F3D40`) | kHandler | `Field_Request` 5: script back 2 |
@@ -180,10 +180,10 @@ listed under the first `Run` that refuses it.
 - **Every round:** the script object at a field object, a party record or the
   running object itself; `Field_ActiveMember` at a field object, one of the
   four extra objects or a party record.
-- **Seeds:** the party members' `+0x89` (the six records the member search can reach) at the lists' bytes or beside them, `Field_MemberCount` 0..5 a third of the time; `Field_State +0x89` at 2 and beside; `Field_ActiveMember` for the `0x9D` effects at any address half the time (a difference of either sign from `Sprite_Objects`, it is not read through); every tail state 0, 1, `0xA..0xC` and the empty or out-of-range ones (2, 5, 9, `0xD`, `0x7F`, `0x80`, `0xF4`, `0xFF`) with counter 3 at the value the state waits on two times in three and beside it otherwise (the empty states given `0x18`, `0x20` or 0), `Cond_ByteFD` 2 or not for state 1, the timer at 1, 0, 2, `0x101`, `0x8001`, `0xFFFF`; the arrive hook's zone 1, 2 or other, z exact, the other zone's, one off, a high-word off or any, x's high word at each end of its window and one past it (a low word or none); `Field_Request` 5 and beside; the effect slot in `+0xB` inside the 20; the sink's word at `0xA14` and beside and its three bytes at the signed edges (`0xBF`, `0xC0`, `0x80`, `0x7F`, ...); the script object's `+3` inside the running area's script table (37 for 174, 15 for 198) and its `+0xA` small half the time; the word `+0x58` at 2 and beside; `Field_State +0x130` pointed into the area block with the byte it reads planted and the limit byte `0x903848` one below, at, one above, or far; the turns' direction at the script's byte, one off either way or any; the pose helper's table one of the three real ones two rounds in three (else the area block) and any direction; the fade state 0 or 1, the tint index under 32 half the time and its byte at `0x1E` and beside; `+0x5D` at `0x80` and beside; the choice answers 0, 1, 2, `0xFF`, `0x80`, `0x7F`, `0x10`.
+- **Seeds:** the party members' `+0x89` (the six records the member search can reach) at the lists' bytes or beside them, `Field_MemberCount` 0..5 a third of the time; `Field_State +0x89` at 2 and beside; `Field_ActiveMember` for the `0x9D` effects at any address half the time (a difference of either sign from `Sprite_Objects`, it is not read through); every tail state 0, 1, `0xA..0xC` and the empty or out-of-range ones (2, 5, 9, `0xD`, `0x7F`, `0x80`, `0xF4`, `0xFF`) with counter 3 at the value the state waits on two times in three and beside it otherwise (the empty states given `0x18`, `0x20` or 0), `Area_ZoneId` 2 or not for state 1, the timer at 1, 0, 2, `0x101`, `0x8001`, `0xFFFF`; the arrive hook's zone 1, 2 or other, z exact, the other zone's, one off, a high-word off or any, x's high word at each end of its window and one past it (a low word or none); `Field_Request` 5 and beside; the effect slot in `+0xB` inside the 20; the sink's word at `0xA14` and beside and its three bytes at the signed edges (`0xBF`, `0xC0`, `0x80`, `0x7F`, ...); the script object's `+3` inside the running area's script table (37 for 174, 15 for 198) and its `+0xA` small half the time; the word `+0x58` at 2 and beside; `Field_State +0x130` pointed into the area block with the byte it reads planted and the limit byte `0x903848` one below, at, one above, or far; the turns' direction at the script's byte, one off either way or any; the pose helper's table one of the three real ones two rounds in three (else the area block) and any direction; the fade state 0 or 1, the tint index under 32 half the time and its byte at `0x1E` and beside; `+0x5D` at `0x80` and beside; the choice answers 0, 1, 2, `0xFF`, `0x80`, `0x7F`, `0x10`.
 - **The group's disturbance** (from the hash it is given): the tail state,
   counter 3, the script object, `Field_ActiveMember`, the word timer,
-  `Cond_ByteFD`.
+  `Area_ZoneId`.
 
 **Result (in this worktree):** area 173 54,000 rounds, 27,185 calls to the stand-ins; area 174 144,000 rounds, 102,801 calls; area 175 36,000 rounds (the choices call nothing); area 198 12,000 rounds, 7,351 calls - 246,000 rounds, 0 mismatches, 21,568 bytes of state (28 regions) and the log compared. Coverage: every callee each function can reach was called - `Party_DropIn` 328, `Field_ChangeArea` / `Flags_Set` 450, `Flags_Clear` 467, `ScriptFlags_Set40` 373 (the arrive hook's matches), `Msg_OpenScript` 7,117, `Area174_SetPose` 15,367, `0x454A80` 8,038, `0x455290` 6,000, both stack states (`0x428FC0` 3,003, `0x429080` 2,997).
 
@@ -227,9 +227,9 @@ Counts are in this worktree; the second and later passes ran on the strengthened
 | C24 | `Area173_PlaceObject` | z else 0x7A0001 | Area173_PlaceObject 3970 |
 | C25 | `Area173_PlaceObject` | z then 0x7A8001 | Area173_PlaceObject 2030 |
 | C26 | `Area173_PlaceObject` | direction 2 | Area173_PlaceObject 6000 |
-| C27 | `Area173_ScriptOnIfMember2` | the test inverted | Area173_ScriptOnIfMember2 6000 |
-| C28 | `Area173_ScriptOnIfMember2` | on 2 | Area173_ScriptOnIfMember2 2035 |
-| C29 | `Area173_ScriptOnIfMember2` | the running object's byte | Area173_ScriptOnIfMember2 1721 |
+| C27 | `Area173_ScriptOnIfLeaderGarr` | the test inverted | Area173_ScriptOnIfLeaderGarr 6000 |
+| C28 | `Area173_ScriptOnIfLeaderGarr` | on 2 | Area173_ScriptOnIfLeaderGarr 2035 |
+| C29 | `Area173_ScriptOnIfLeaderGarr` | the running object's byte | Area173_ScriptOnIfLeaderGarr 1721 |
 | C30 | `Area173_Effect9DSub0` | +6 = 1 | Area173_Effect9DSub0 4074 |
 | C31 | `Area173_Effect9DSub0` | word +0x2E 0xD | Area173_Effect9DSub0 4074 |
 | C32 | `Area173_Effect9DSub0` | none also 0xFE (equivalent-check: the stand-in never answers 0xFE) | equivalent: `Effect_FindFree` answers a slot 0..19 or `0xFF`, never `0xFE`; V5 (a slot of 0 taken as none) refused |
@@ -517,7 +517,7 @@ areas 175..185 (AR4D's band starts at `0x4292C0`, right after them).
   `Area_ArriveHook`'s case at `0x56E5A9` (`event_ops.cpp`'s
   `kArriveHandlers[7]`) into `Area173_ArriveHook`; `Field_ModeTailKinds[38]`
   (`0x662D80`) names `Area173_Tail38`; area 128's descriptor tables
-  (`0x627A80` and its choice table) name `Area173_ScriptOnIfMember2` (AR3C);
+  (`0x627A80` and its choice table) name `Area173_ScriptOnIfLeaderGarr` (AR3C);
   area 198's handler array (`0x649C94`, `0x649C98`) names
   `Area174_ScriptAnimationAt` / `_ScriptAnimationOn2` (AR4F); areas 175..185's
   choice tables (`0x6423CC..0x644610`, eleven tables) name the six

@@ -19,14 +19,14 @@ block from offset 0, the live copy at 0x9039E0):
 
 | Block | RAM | What | Read by |
 |---|---|---|---|
-| +0x00..+0x0F | 0x8034E0.. | byte 0 the chapter (`Cond_ByteFA`), 1 `Field_StatusBits`, 2 the chapter's state, 4 its run (`MoveScript_Var7`), 5 the run's step | `LoadMenu_Apply` copies the 16 bytes |
+| +0x00..+0x0F | 0x8034E0.. | byte 0 the chapter (`Scenario_Chapter`), 1 `Field_StatusBits`, 2 the chapter's state, 4 its run (`MoveScript_Var7`), 5 the run's step | `LoadMenu_Apply` copies the 16 bytes |
 | +0x20..+0x23 | 0x903A00 | the four scenario counters (`0x903848`) | `LoadMenu_Apply` |
 | +0x24, +0x27, +0x28, +0x2C | 0x903A04.. | the area to enter: u16 area, u8 entry flags, s32 x, s32 z (16.16, a cell is 0x10000) | `GameMode_Start` -> `Field_ChangeArea` |
 | +0x70 | | u16 checksum: the byte sum of +0..+0x10AF with this word zeroed | the load menu ("file is damaged" when wrong) |
 | +0x5B0 + 8 c | `Cond_Flags` + 8 c | chapter c's flag row (`Chapter_FlagRow`), bit n at byte n >> 3, bit n & 7 | `Flags_Test` |
 | +0x30..+0x35 | 0x903A10 | a saved party (`Scena13_SaveParty7` writes it; `party='saved'` copies it to +0x682) | chapter 13's call table A |
 | +0x682..+0x687 | 0x904062 | the two party lists, three member ids each (0xFF none) | the load's joins, `Party_Join`, 0x534030 |
-| +0x74C | 0x90412C | the party set (`AreaW0b_PartySet`, with its 0x80 bit): the sprite-set row the load's members must be in (`party_set=`) | `PartySet_Select`, `Field_MemberSprite` |
+| +0x74C | 0x90412C | the party set (`PartySet_Current`, with its 0x80 bit): the sprite-set row the load's members must be in (`party_set=`) | `PartySet_Select`, `Field_MemberSprite` |
 | +0x650 | `Cond_Flags` + 0xA0 | the story flags the area inits test (`Area167_Init`'s 0x8F / 0x90) | `Flags_Test` |
 
 The rest of the first 16 bytes is zeroed (as `craft.py` of group SW and
@@ -49,7 +49,7 @@ STORY = 0x650
 SAVED = 0x30    # 0x903A10: a saved party, two lists of three ids (Scena13_SaveParty7)
 KEY_ITEMS = 0xB74  # 0x904554: the key items' ids, 32 bytes
 PARTY = 0x682   # 0x904062 / 0x904065: the two party lists the load joins from
-PARTY_SET = 0x74C  # 0x90412C AreaW0b_PartySet: which members' sprites the load brings in
+PARTY_SET = 0x74C  # 0x90412C PartySet_Current: which members' sprites the load brings in
 
 # name: donor, chapter, state, run, step, area, entry flags, x, z, chapter flags
 # set / cleared, story flags set / cleared, counters; and why, with the code
@@ -113,7 +113,7 @@ CRAFTS = {
                   why="chapter 15 run 6 from step 0, as Scena15_Run5's step 0x24 leaves it in area 198"),
     'cs167': dict(donor='adult_ryu', chapter=14, state=2, run=0, step=0, area=0xA7, flags=0x0A,
                   x=0x280000, z=0x630000, sset=[0x8F], sclr=[0x90],
-                  why='Area167_Init (area_w4a.cpp): Cond_ByteFD 0, story flag 0x8F set and 0x90 clear '
+                  why='Area167_Init (area_w4a.cpp): Area_ZoneId 0, story flag 0x8F set and 0x90 clear '
                       '-> Camera_Distance 0x980'),
     'cs19s3': dict(donor='yraallRoad', chapter=1, state=2, run=0, step=0, area=0x13, flags=3,
                    x=0x1B0000, z=0x1B8000, cset=[0x1B], cclr=[2, 3],
@@ -222,7 +222,7 @@ CRAFTS = {
                  why='fight 48: area 166 at a link arrival in zone 0; the entry starts its battle (run 2)'),
     # Unit Y2b (docs/yield-site-record.md 9): a scene step that sleeps a frame below Field_ModeDispatch, each
     # crafted at that step in the run's own area, the chapter flags set so that the area entry neither restarts
-    # the run nor calls a scene in (Cond_ByteFD is 0: the craft zeroes the first 16 bytes). The step sleeps on its
+    # the run nor calls a scene in (Area_ZoneId is 0: the craft zeroes the first 16 bytes). The step sleeps on its
     # first frame in state 2 once its test passes (the transition word clear, or Field_Request not 2), so a take
     # there is a frame-list take at site 27.
     'y2b3': dict(donor='identify', chapter=10, state=2, run=4, step=0x14, area=0x80, flags=1,
@@ -292,7 +292,7 @@ def make(name, out_dir, donor_dir):
         # Rei 4; adult Ryu 7), padded with 0xFF.
         ids = (c['party'] + [0xFF] * 3)[:3]
         b[PARTY:PARTY + 6] = bytes(ids + ids)
-        # The party set (AreaW0b_PartySet 0x90412C, saved with its 0x80 bit): the row of the sprite-set
+        # The party set (PartySet_Current 0x90412C, saved with its 0x80 bit): the row of the sprite-set
         # table at MoveScript_EffectArg + 0xC the load reads member sprites from. A member not in the
         # row walks Field_MemberSprite off the bank table (fight 35's first Garr-and-Rei craft, 2026-10-29).
         b[PARTY_SET] = 0x80 | c['party_set']

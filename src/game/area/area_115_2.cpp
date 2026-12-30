@@ -66,7 +66,7 @@ using RingFn = void (__cdecl*)(const std::int32_t*);
 // The region box's leave test the HUD machine's states share: the map's mode
 // byte set while +0xB is, or Field_Request 2, or bit 8 of Field_ScriptFlags.
 bool BoxLeaves(const unsigned char* o) {
-    if (AreaW0b_MapMode != 0 && o[0xB] != 0) return true;
+    if (WorldMap_HudMode != 0 && o[0xB] != 0) return true;
     if (Field_Request == 2) return true;
     return (Field_ScriptFlags & 0x100) != 0;
 }
@@ -84,7 +84,7 @@ void FrameSlideIn(const WorldMapTables& t) {
 // +0x2E). The y pushed carries a stale high half the drawing never reads:
 // ours passes the word sign-extended.
 void FrameHold(const WorldMapTables& t) {
-    if (AreaW0b_MapMode == 2) Cur()[2] = 3;
+    if (WorldMap_HudMode == 2) Cur()[2] = 3;
     AH_WORD(DrawAt, t.fn_draw_frame)(0x10, S16(Cur() + 0x2E));
 }
 
@@ -97,7 +97,7 @@ void FrameSlideOut(const WorldMapTables& t) {
         o[2] = 0;
         o = Cur();
     }
-    if (AreaW0b_MapMode != 2) {
+    if (WorldMap_HudMode != 2) {
         o[2] = 1;
         o = Cur();
     }
@@ -151,7 +151,7 @@ void BoxSlideOut(const WorldMapTables& t) {
         o[3] = 0;
         o = Cur();
     }
-    if (AreaW0b_MapMode == 0 && Field_Request != 2 && (Field_ScriptFlags & 0x100) == 0) {
+    if (WorldMap_HudMode == 0 && Field_Request != 2 && (Field_ScriptFlags & 0x100) == 0) {
         o[3] = 1;
         o = Cur();
     }
@@ -192,7 +192,7 @@ void DrawFrame(const WorldMapTables& t, int x, int y) {
     bool third = AH_CALL(Field_CellHasEvent)(static_cast<short>(Word(At(::bof3::Img(at::kLeaderCellX.v)))),
                                             static_cast<short>(Word(At(::bof3::Img(at::kLeaderCellZ.v))))) != 0;
     if (!third) third = (Field_ScriptFlags2 & 0x1000) != 0;
-    if (!third) third = (AreaW0b_PartySet & 0x7F) == 0xC;
+    if (!third) third = (PartySet_Current & 0x7F) == 0xC;
     if (!third) third = (Field_ScriptFlags & 0x4000) != 0;
     if (third) sprite(x + 0x30, y + 0x18, 3);
     world_map_legend::Start(x + 0x30, y + 0x18, !third);
@@ -256,8 +256,8 @@ void Record8Place(const WorldMapTables& t) {
     Cur()[0x29] = 5;
     rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->step_x, dir(Cur(), 0));
     rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->step_z, dir(Cur(), 2));
-    rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->x, ObjTrio[0].x);
-    rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->z, ObjTrio[0].z);
+    rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->x, Party_Members[0].x);
+    rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->z, Party_Members[0].z);
     unsigned char* o = Cur();
     auto* tO = rv::As<records::EffectObject>(o);
     if (o[6] != 0) {
@@ -497,15 +497,15 @@ extern "C" void __cdecl Area116_ChoicePay10000(void) {
 extern "C" void __cdecl Area116_ToArea100(void) { AH_CALL(Field_ChangeArea)(0x64, 0x460000, 0x340000, 0x81); }
 
 // original 0x419DA0 (Area_StepHook's case for area 116; Area100_StepHook
-// 0x414330 with two constants moved): Cond_ByteFD 2, story flag 0x33, x's
+// 0x414330 with two constants moved): Area_ZoneId 2, story flag 0x33, x's
 // high word 0x46..0x48 and z's 0x33..0x35 (16-bit compares), the leader's pose
 // 0, 7 or 6: counter 0 = 0, Party_DropIn(0), al 1. Else al 0.
 extern "C" unsigned char __cdecl Area116_StepHook(std::int32_t x, std::int32_t z) {
-    if (Cond_ByteFD != 2) return 0;
+    if (Area_ZoneId != 2) return 0;
     if (AH_CALL(Flags_Test)(Bank(), 0x33) == 0) return 0;
     if (static_cast<std::uint16_t>(High(x) - 0x46) >= 3) return 0;
     if (static_cast<std::uint16_t>(High(z) - 0x33) >= 3) return 0;
-    const unsigned char pose = ObjTrio[0].direction;
+    const unsigned char pose = Party_Members[0].direction;
     if (pose != 0 && pose != 7 && pose != 6) return 0;
     At(::bof3::Img(at::kCounter0.v))[0] = 0;
     AH_CALL(Party_DropIn)(0);
@@ -517,8 +517,8 @@ extern "C" unsigned char __cdecl Area116_StepHook(std::int32_t x, std::int32_t z
 // byte 0x9039F4 not written). al 0.
 extern "C" unsigned char __cdecl Area116_Trigger26(unsigned char*, unsigned char*) {
     AH_CALL(ScriptFlags_Set40)();
-    AreaW0a_TailKind = 4;
-    AreaW0c_TailSub = 8;
+    FieldTail_Kind = 4;
+    FieldTail_Arg = 8;
     return 0;
 }
 

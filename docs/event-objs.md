@@ -34,14 +34,14 @@ padding; every jump internal); all 22 sizes agree with the catalogue's.
 | `0x534590` | `Sprite_ShadeFadeBegin` | `0x4C` | `0x801C3430` | 14 | bit 15 on words 0..30 of the object's CLUT in row 15 of `Gfx_ClutStrip` (`0x811380 + +5 * 64`), `+0` bit 0x20, `Gfx_ClutStripDirty`, word 31 = 0 |
 | `0x5345E0` | `Field_JumpStart` | `0x2A` | `0x801C34C8` | 100 | `Field_JumpSetUp`; then, for object 0 (`+5`) with bit 3 of neither flag word's low byte, a tail `jmp` to `Field_JumpCamera` |
 | `0x534610` | `Field_JumpSetUp` | `0xF6` | `0x801C3530` | 179 | frames `+9`, step `+0xC` / `+0x10`, rise `+0x14` (section 2) |
-| `0x534710` | `Field_JumpCamera` | `0x79` | `0x801C3708` | 100 | `MoveScript_F3Divisor`, `Field_Kind2X` / `Z` = the landing point, `MoveScript_FAWord` = the rise |
+| `0x534710` | `Field_JumpCamera` | `0x79` | `0x801C3708` | 100 | `MapView_FollowStep`, `Field_Kind2X` / `Z` = the landing point, `MapView_FollowRise` = the rise |
 | `0x534790` | `Sprite_ShadeFadeStep` | `0x67` | `0x801C37D8` | 112 | `Sprite_ShadeRaise(step)`; when done, the palette back from `0x80D380 + +5 * 64` (`Sprite_LoadPalette(.., 0)`), `+0` bit 0x20 and `+0x5C..+0x5F` cleared |
 | `0x534800` | `Sprite_ShadeRaise` | `0x7E` | `0x801C388C` | 112 | each non-zero shade byte `+0x5D..+0x5F` plus the step, made `0xC0` once above -64 signed; al 1 when all three are `0xC0` |
 | `0x534920` | `Field_TileD0` | `0x62` | `0x801C3AA4` | 181 | footprint all of cell code `0xD0`: state `+1` = 2, `+2` = 6 |
 | `0x534990` | `Field_TileA4` | `0x62` | `0x801C3B44` | 103 | the same for `0xA4`, `+2` = 7 |
 | `0x534A00` | `Field_FloorDamage` | `0x220` | `0x801C3BE4` | 181 | the first code `0x80..0x88` the footprint is all of: `0x534C20(n)`, `0x534DB0(kind[n])` |
-| `0x534F10` | `Field_Bit80Tick` | `0x1A4` | `0x801C4294` | 178 | while an actor has state bit 0x80: a countdown, then the flash, 1 HP off, an effect object (section 3) |
-| `0x5350C0` | `Field_Bit20Tick` | `0x56` | `0x801C4590` | 181 | while the leader's actor has bit 0x20: `Field_State +0x125` counts down, the bit cleared at 0 |
+| `0x534F10` | `Field_PoisonTick` | `0x1A4` | `0x801C4294` | 178 | while an actor has state bit 0x80: a countdown, then the flash, 1 HP off, an effect object (section 3) |
+| `0x5350C0` | `Field_ConfusionTick` | `0x56` | `0x801C4590` | 181 | while the leader's actor has bit 0x20: `Field_State +0x125` counts down, the bit cleared at 0 |
 | `0x535120` | `Field_Tile89` | `0x27` | `0x801C4788` | 1,816 | `Field_TileTurn(0x89, 2, turn) != 0`, unless `Field_ScriptFlags` bit 10 |
 | `0x535150` | `Field_TileTurn` | `0xE7` | `0x801C4644` | 3,632 | on a cell of the code: optionally turn to a free direction, then state 2 / 8, `+0xB` = value |
 | `0x535240` | `Field_Tile8A` | `0x27` | `0x801C47D4` | 1,816 | `Field_TileTurn(0x8A, 1, turn) != 0` |
@@ -100,7 +100,7 @@ the frames. The landing distance is `16 * step` whatever the speed (up to the
 division's rounding), so the speed sets only how many frames the jump takes.
 `Field_JumpCamera` stores the landing point where the camera follows the
 kind-2 object (`Field_Kind2X` / `Z`), and a divisor of 4 or 8 times the speed
-in `MoveScript_F3Divisor`. `Field_JumpCheckHeight` looks at the ground at the
+in `MapView_FollowStep`. `Field_JumpCheckHeight` looks at the ground at the
 same point: if `0x5725C0` says flat and the ground is `0x80` or more above
 the object, the speed index goes down by one and the jump starts again.
 `Sprite_ApplyVelocity` is the per-frame step (its caller `0x52E140`).
@@ -111,22 +111,21 @@ Both platforms; kept.
 
 ## 3. The actor timers and the equipment tick
 
-`Field_State` points at the leader's `ObjTrio` entry
+`Field_State` points at the leader's `Party_Members` entry
 ([`field-event.md`](field-event.md) section 2): `+0x124` / `+0x125` two
 timers, `+0x148` the actor index, `+0x89` the member. The actor record is
 `0x903A70 + n * 0xA4`, its state word `+0x10` (`Field_ActorStates`).
 
-- **`Field_Bit80Tick`**: with `Field_InputFlags` bit 0, the party list at
+- **`Field_PoisonTick`**: with `Field_InputFlags` bit 0, the party list at
   `0x904062` (`Party_Count(0)` long, each member's record through
   `Character_IndexById`) is searched for bit 0x80; without it, only the
   leader's. If found, `+0x124` counts down; at 0 it is 10 again,
   `0x534DB0(1)` (a flash of the leader's CLUT and sound `0x108`), then
   `0x537480(1, member)` - one HP, bounded below - for each such member (or for
   `+0x89`), and if any answered non-zero in `ax`, an `Effect_FindFree` object
-  with kind `0x41` at the leader's `+0x2E` / `+0x30`. *A guess, not
-  checked in game: bit 0x80 is poison, taking a point of HP every ten
-  frames.* `Field_MemberTimers` (ours) sets the same 10 from the same bit.
-- **`Field_Bit20Tick`**: bit 0x20 and `+0x125`, which `Field_MemberTimers`
+  with kind `0x41` at the leader's `+0x2E` / `+0x30`. Bit 0x80 is poison,
+  taking a point of HP every ten frames. `Field_MemberTimers` (ours) sets the same 10 from the same bit.
+- **`Field_ConfusionTick`**: bit 0x20 (confusion) and `+0x125`, which `Field_MemberTimers`
   sets to 0x28; at 0 the bit is cleared. `0x534C20` (the floor damage, by
   kind from a stack table) ORs a flags byte into the leader's state and sets
   `+0x124` = 10 for its bit 0x80, `+0x125` = 0x28 for 0x20 - read, not taken.
@@ -173,7 +172,7 @@ Each is said in a comment where it is implemented.
   `AreaMap_CellsAll` / `None` pass their callee's `eax` on whole.
 - **Nothing bounds an index.** `Sprite_ShadeFadeBegin` writes CLUT `+5` of
   row 15 for any byte - a row holds eight 32-word CLUTs, so `+5` of 8 or more
-  writes into rows 16 and down, and 136 or more past `Gfx_ClutStrip`'s end; `Field_Bit80Tick` writes effect object `n` for any
+  writes into rows 16 and down, and 136 or more past `Gfx_ClutStrip`'s end; `Field_PoisonTick` writes effect object `n` for any
   byte `Effect_FindFree` answers (it answers `0xFF` or below 20); the actor
   records are indexed by any byte.
 - **`Sprite_ShadeRaise` only ever ends at `0xC0`**: a shade byte above -64
@@ -185,7 +184,7 @@ Each is said in a comment where it is implemented.
 - **The re-reads.** Where the original reads `Sprite_Current` or
   `Field_State` again after a call, ours does; where it holds one in a
   register (`Field_JumpCamera`, `Sprite_ShadeFadeBegin`'s loop,
-  `Field_Bit80Tick` up to the countdown), ours holds it too.
+  `Field_PoisonTick` up to the countdown), ours holds it too.
 
 ## 6. The fuzz
 
@@ -199,9 +198,9 @@ A round: random state with each branch's boundaries seeded, the copy, the
 same state again, ours; then compared: one block from `SharedScratch`
 through the 256th actor record's equipment bytes (`0x903850..0x90DDE4`: the
 slope byte, `Field_ScriptFlags`, every record an index byte can name, the
-party list and its 256-byte reach, `MoveScript_FAWord`, `Field_InputFlags`,
+party list and its 256-byte reach, `MapView_FollowRise`, `Field_InputFlags`,
 `Field_ScriptFlags2`, the `Field_State` pointer, `Field_Kind2Z` / `X`), the
-12 bytes from `Sprite_Current` (with `MoveScript_F3Divisor` and
+12 bytes from `Sprite_Current` (with `MapView_FollowStep` and
 `Gfx_ClutStripDirty`), two sprite and two `Field_State` buffers, the
 stand-ins' log (count, hash of every entry, the first 32 kept), the answer's
 al; and, for the one function each that writes them, all 256 CLUTs of row 15
@@ -256,7 +255,7 @@ Rounds differing, of 5,000 per function:
 | 14 | `JumpSetUp`: the rise divided through the SC held before the calls | 779 |
 | 15 | `JumpSetUp`: the speed masked to seven bits | **not refused** |
 | 16 | `JumpCamera`: divisor 2, not 4 | 714 |
-| 17 | `JumpCamera`: `MoveScript_FAWord` from `+0x16` | 4,518 |
+| 17 | `JumpCamera`: `MapView_FollowRise` from `+0x16` | 4,518 |
 | 18 | `JumpCheckHeight`: the threshold 0x81 | 190 |
 | 19 | `JumpCheckHeight`: the slope test inverted | 5,000 |
 | 20 | `JumpCheckHeight`: the height from the SC held before the calls | 145 |
@@ -303,7 +302,7 @@ in the fuzz, now seeded: 35 (2 rounds - fractions were whole random words,
 so a low byte alone was rare; the fractions now draw 0, 1, 0x80, 0xFF in
 either byte), 42 and 43 (9 rounds each - the flash's stand-in now swaps
 `Field_State` and flips `Field_InputFlags` bit 0, the two things
-`Field_Bit80Tick` reads again after it) and 39 (62 - the countdown now ends
+`Field_PoisonTick` reads again after it) and 39 (62 - the countdown now ends
 from 1 in half the rounds). The numbers above for them are the reruns'.
 
 ## 8. What reaches them, and what nothing reached

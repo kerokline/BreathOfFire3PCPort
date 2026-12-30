@@ -435,7 +435,7 @@ ASM_VERDICTS = {
         ('no_instruction', 'an asm label on a declaration (BOF3_SYM gives the `_` prefix on Mach-O); no instruction'),
     ('src/game/core/mode_tasks.cpp', 'RunTask'):
         ('no_instruction', 'an empty barrier, `asm volatile("" ::: "memory")`'),
-    ('src/game/field/party_action.cpp', 'Form2BeginRest1e'):
+    ('src/game/field/party_action.cpp', 'Member2BeginRest1e'):
         ('no_instruction', 'an empty template, `asm volatile("" : "+r"(upper))`: a value kept in a register'),
     ('src/os/fp_control.h', 'Fpcr'):
         (H, '`mrs %0, fpcr`: no argument, no stack, no x18'),

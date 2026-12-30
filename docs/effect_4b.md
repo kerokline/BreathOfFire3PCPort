@@ -173,7 +173,7 @@ equal). Ours is E3C's code with those three differences.
 ### 1.7 Kind 0x8B
 
 `EffectKind8B_Run` `0x48AB30`. `_Start` `+9` 0xB4, `+1` 1. `_Wait`: once the
-counter `0x903849` is 1 or more, the leader (`ObjTrio`, made `Field_State`
+counter `0x903849` is 1 or more, the leader (`Party_Members`, made `Field_State`
 and `Sprite_Current`) gets `+0x124` bit 6 and animation 0x6F, its `+7` kept
 to bits 0x11; `Sprite_Current` put back; `+1` 2. `_Pose`: the leader made
 `Field_State` and `Sprite_Current`; at its word `+0x58` 0xC and byte `+0x4A`
@@ -263,7 +263,7 @@ mode's standard ones: the cells `0x676280` (`0x10`), kind 0x87's point rows
 `0x654DA0` (`0xE0`, in `.data`: restored after the run with every region),
 `Draw_OtSlot` `0x92BF19`. Everything else is standard: the records,
 `Sprite_Current`, `EffectKind30_Shards` (the panes, the fourteen points, the
-particles), `ObjTrio`, `Sprite_Objects`, `Sprite_ObjectsExtra`,
+particles), `Party_Members`, `Sprite_Objects`, `Sprite_ObjectsExtra`,
 `Field_MemberCount`, the flag row pointer, `Field_Request`, `Field_State`,
 `Input_Pressed`, the chapter bytes, the counters, the packet buffer.
 
@@ -377,7 +377,7 @@ code every one is kept in range, so ordinary play does not reach them:
   only caller passes 0..13);
 - `+0xB` past `Sprite_Objects`' thirty (kind 0x9D's; the spawner stores
   `Field_ActiveMember`'s index);
-- `Field_MemberCount` past three, or a member index past `ObjTrio`'s three
+- `Field_MemberCount` past three, or a member index past `Party_Members`'s three
   (kinds 0x89, 0x9F, 0xA4);
 - kind 0x8A's colour row by `+6` past one (state 1 sets `+6` 0).
 
@@ -551,7 +551,8 @@ their dispatchers only.
 combat) are empty for every row of the band, and no first-call trace under
 `analysis/calltrace` names any of the 66 addresses (a grep of every file but
 the entries lists). **Fuzz only.** No live run was made (the brief). Which
-scene shows which kind is the owner's to say; recorded walks through areas
+scene shows which kind is the owner's to say, but for
+those in [`effect-kinds-in-play.md`](effect-kinds-in-play.md); recorded walks through areas
 173 / 174 (kind 0x9D), chapter 11's press count (0x8B, 0x8C) or chapter 15's
 scenes (0x88, 0x89, 0x9F, 0xA4) would let the coordinator's frame-hash A/B
 cover them.

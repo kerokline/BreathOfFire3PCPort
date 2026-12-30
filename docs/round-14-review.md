@@ -243,7 +243,7 @@ a generated `symbols.gen.h`, was clean.
       (`rest_3c.cpp:120,128`) and writes on into the window records in R3D
       (`rest_3d.cpp:461`, `:486-501`). One policy, or both docs say why.
     - R3C's slots 60.. are said to answer the callee's eax, but R3B's
-      `EffectSlot04_SkillPower`, `_07_Heal` and `_11_HealFull` are `void`
+      `EffectSlot04_AbilityPower`, `_07_Heal` and `_11_HealFull` are `void`
       (R3D's matching tail is `void`). Harmless today; the signatures
       disagree.
     - R3E describes `0x480300` as `(point, size, dy, word)`
@@ -288,7 +288,7 @@ a generated `symbols.gen.h`, was clean.
   including `symbols.gen.h`; it compiles by include order.
 - **Stale counts and names:** `rest_2e.md:11` "Thirteen" tables (12 since
   `8e652f8`); `symbols.toml:105279` "FieldItemsStates" (R2D's is
-  `FieldMenuItems_States`); `rest_2c.md:186` "Not named, for R2D: 0x66456C"
+  `FieldItems_States`); `rest_2c.md:186` "Not named, for R2D: 0x66456C"
   (`MasterQuit_Steps`); `shop_states_callees.h:67` "0x5800D0, not ours" (R2C's
   `FieldSave_Written`); R2D's `kMemberLabel` comment against R2C's
   `MasterPanel_DrawStats`.
@@ -298,10 +298,10 @@ a generated `symbols.gen.h`, was clean.
   `kItemsReset`; R2E's `kAbilityUse`; R1C's 34 dispatcher table addresses
   (`rest_1c.cpp:434-489`). Presumably the round-end rebinding's.
 - **Wave one's names:** set 16's form-action dispatchers are
-  `PartyFormAction16_Form0` / `_Form1` in R1E and
-  `PartyAction16_FormAction2` / `_FormAction` in R1F; sets 16..18's tables
-  break the `PartyFormActionN_FormKStates` pattern; `PartyAction_TurnToSide`
-  and `PartyFormAction_TurnToSide` suggest the opposite roles.
+  `PartyIdleAction16_Member0` / `_Member1` in R1E and
+  `PartyAction16_IdleAction2` / `_IdleAction` in R1F; sets 16..18's tables
+  break the `PartyIdleActionN_MemberKStates` pattern; `PartyAction_TurnToSide`
+  and `PartyIdleAction_TurnToSide` suggest the opposite roles.
 - **Wave one's comments:** `field_hidden.cpp:204-205` holds one line twice,
   each half rebound (a keep-both merge); `rest_1a_callees.h:57` and
   `rest_1a.cpp:510` call `0x9039A3` "Field_ScriptFlags + 3" (it is +1, the
@@ -327,7 +327,7 @@ a generated `symbols.gen.h`, was clean.
 
 ## Checked and found sound
 
-- **R3D's "equivalent mutant"** (control 53): `Battle_StatusTint` tests one
+- **R3D's "equivalent mutant"** (control 53): `Battle_PoisonTint` tests one
   bit of its argument, so the offset's upper half cannot matter; its near
   variant (control 75) was refused. R3C's C101, R3B's 89 and R2B's C72 / C75
   read correctly too.

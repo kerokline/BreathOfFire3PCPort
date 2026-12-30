@@ -91,61 +91,61 @@ constexpr sh::Shape kEf = sh::Shape::kEffect, kCa = sh::Shape::kCall;
 constexpr U kScratch0 = sh::ArgAt(0, sh::Arg::kScratch);
 // {name, base, size, calls, imms, tables, ours, ret_mask, calm, shape, pointers, state_span, sub_span, kind}
 const sh::Clone kAll[] = {
-    {"EffectKind18_01_Sunset", 0x4FD2E0, 0x70, E5A_CALLS(kCalls4FD2E0), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18_01_Sunset), 0, false, kEf, 0, 0, 0, 0x18},
-    {"EffectKind18_04_Run", 0x4FD470, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, E5A_FN(EffectKind18_04_Run), 0, false, kEf, 0, 0, 4, 0x18},
-    {"EffectKind18_04_Start", 0x4FD490, 0x29, E5A_CALLS(kCalls4FD490), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18_04_Start), 0, false, kEf, 0, 0, 4, 0x18},
-    {"EffectKind18_04_Shut", 0x4FD4C0, 0xAE, E5A_CALLS(kCalls4FD4C0), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18_04_Shut), 0, false, kEf, 0, 0, 4, 0x18},
-    {"EffectKind18_04_Swing", 0x4FD570, 0xB8, E5A_CALLS(kCalls4FD570), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18_04_Swing), 0, false, kEf, 0, 0, 4, 0x18},
-    {"EffectKind18_04_Open", 0x4FD630, 0x6D, E5A_CALLS(kCalls4FD630), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18_04_Open), 0, false, kEf, 0, 0, 4, 0x18},
-    {"EffectKind18_04_DrawPanel", 0x4FD6A0, 0x131, E5A_CALLS(kCalls4FD6A0), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18_04_DrawPanel), 0, false, kCa, kScratch0, 0, 0, 0x18},
-    {"EffectKind18_05_Run", 0x4FD7E0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, E5A_FN(EffectKind18_05_Run), 0, false, kEf, 0, 0, 5, 0x18},
-    {"EffectKind18_05_Start", 0x4FD800, 0x8B, E5A_CALLS(kCalls4FD800), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18_05_Start), 0, false, kEf, 0, 0, 5, 0x18},
-    {"EffectKind18_05_Idle", 0x4FD890, 0x77, E5A_CALLS(kCalls4FD890), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18_05_Idle), 0, false, kEf, 0, 0, 5, 0x18},
-    {"EffectKind18_05_FadeIn", 0x4FD910, 0xB8, E5A_CALLS(kCalls4FD910), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18_05_FadeIn), 0, false, kEf, 0, 0, 5, 0x18},
-    {"EffectKind18_05_Pulse", 0x4FD9D0, 0xC2, E5A_CALLS(kCalls4FD9D0), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18_05_Pulse), 0, false, kEf, 0, 0, 5, 0x18},
-    {"EffectKind18_05_FadeOut", 0x4FDAA0, 0xC2, E5A_CALLS(kCalls4FDAA0), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18_05_FadeOut), 0, false, kEf, 0, 0, 5, 0x18},
+    {"EffectKind18Sub01_Sunset", 0x4FD2E0, 0x70, E5A_CALLS(kCalls4FD2E0), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18Sub01_Sunset), 0, false, kEf, 0, 0, 0, 0x18},
+    {"EffectKind18Sub04_Run", 0x4FD470, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, E5A_FN(EffectKind18Sub04_Run), 0, false, kEf, 0, 0, 4, 0x18},
+    {"EffectKind18Sub04_Start", 0x4FD490, 0x29, E5A_CALLS(kCalls4FD490), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18Sub04_Start), 0, false, kEf, 0, 0, 4, 0x18},
+    {"EffectKind18Sub04_Shut", 0x4FD4C0, 0xAE, E5A_CALLS(kCalls4FD4C0), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18Sub04_Shut), 0, false, kEf, 0, 0, 4, 0x18},
+    {"EffectKind18Sub04_Swing", 0x4FD570, 0xB8, E5A_CALLS(kCalls4FD570), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18Sub04_Swing), 0, false, kEf, 0, 0, 4, 0x18},
+    {"EffectKind18Sub04_Open", 0x4FD630, 0x6D, E5A_CALLS(kCalls4FD630), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18Sub04_Open), 0, false, kEf, 0, 0, 4, 0x18},
+    {"EffectKind18Sub04_DrawPanel", 0x4FD6A0, 0x131, E5A_CALLS(kCalls4FD6A0), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18Sub04_DrawPanel), 0, false, kCa, kScratch0, 0, 0, 0x18},
+    {"EffectKind18Sub05_Run", 0x4FD7E0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, E5A_FN(EffectKind18Sub05_Run), 0, false, kEf, 0, 0, 5, 0x18},
+    {"EffectKind18Sub05_Start", 0x4FD800, 0x8B, E5A_CALLS(kCalls4FD800), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18Sub05_Start), 0, false, kEf, 0, 0, 5, 0x18},
+    {"EffectKind18Sub05_Idle", 0x4FD890, 0x77, E5A_CALLS(kCalls4FD890), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18Sub05_Idle), 0, false, kEf, 0, 0, 5, 0x18},
+    {"EffectKind18Sub05_FadeIn", 0x4FD910, 0xB8, E5A_CALLS(kCalls4FD910), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18Sub05_FadeIn), 0, false, kEf, 0, 0, 5, 0x18},
+    {"EffectKind18Sub05_Pulse", 0x4FD9D0, 0xC2, E5A_CALLS(kCalls4FD9D0), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18Sub05_Pulse), 0, false, kEf, 0, 0, 5, 0x18},
+    {"EffectKind18Sub05_FadeOut", 0x4FDAA0, 0xC2, E5A_CALLS(kCalls4FDAA0), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18Sub05_FadeOut), 0, false, kEf, 0, 0, 5, 0x18},
     {"Gfx_ClutStripCopy16", 0x4FDB70, 0x47, nullptr, 0, nullptr, 0, nullptr, 0, E5A_FN(Gfx_ClutStripCopy16), 0, false, kCa, 0, 0, 0, 0x18},
-    {"EffectKind18_1A_Run", 0x4FDBC0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, E5A_FN(EffectKind18_1A_Run), 0, false, kEf, 0, 0, 5, 0x18},
-    {"EffectKind18_1A_Start", 0x4FDBE0, 0x18, E5A_CALLS(kCalls4FDBE0), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18_1A_Start), 0, false, kEf, 0, 0, 5, 0x18},
-    {"EffectKind18_1A_WaitOn", 0x4FDC00, 0x16, E5A_CALLS(kCalls4FDC00), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18_1A_WaitOn), 0, false, kEf, 0, 0, 5, 0x18},
-    {"EffectKind18_1A_SlideOut", 0x4FDC20, 0x31, E5A_CALLS(kCalls4FDC20), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18_1A_SlideOut), 0, false, kEf, 0, 0, 5, 0x18},
-    {"EffectKind18_1A_WaitOff", 0x4FDC60, 0x16, E5A_CALLS(kCalls4FDC60), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18_1A_WaitOff), 0, false, kEf, 0, 0, 5, 0x18},
-    {"EffectKind18_1A_SlideBack", 0x4FDC80, 0x32, E5A_CALLS(kCalls4FDC80), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18_1A_SlideBack), 0, false, kEf, 0, 0, 5, 0x18},
-    {"EffectKind18_1A_Draw", 0x4FDCC0, 0x10C, E5A_CALLS(kCalls4FDCC0), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18_1A_Draw), 0, false, kEf, 0, 0, 5, 0x18},
-    {"EffectKind18_1F_Run", 0x4FDDD0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, E5A_FN(EffectKind18_1F_Run), 0, false, kEf, 0, 0, 4, 0x18},
-    {"EffectKind18_1F_Start", 0x4FDDF0, 0x40, E5A_CALLS(kCalls4FDDF0), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18_1F_Start), 0, false, kEf, 0, 0, 4, 0x18},
-    {"EffectKind18_1F_Wait", 0x4FDE30, 0x1C, E5A_CALLS(kCalls4FDE30), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18_1F_Wait), 0, false, kEf, 0, 0, 4, 0x18},
-    {"EffectKind18_1F_Brighten", 0x4FDE50, 0x56, E5A_CALLS(kCalls4FDE50), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18_1F_Brighten), 0, false, kEf, 0, 0, 4, 0x18},
-    {"EffectKind18_1F_Cycle", 0x4FDEB0, 0x67, E5A_CALLS(kCalls4FDEB0), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18_1F_Cycle), 0, false, kEf, 0, 0, 4, 0x18},
-    {"EffectKind18_06_Run", 0x4FDF20, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, E5A_FN(EffectKind18_06_Run), 0, false, kEf, 0, 0, 3, 0x18},
-    {"EffectKind18_06_Start", 0x4FDF40, 0x3C, E5A_CALLS(kCalls4FDF40), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18_06_Start), 0, false, kEf, 0, 0, 3, 0x18},
-    {"EffectKind18_06_Wait", 0x4FDF80, 0x48, E5A_CALLS(kCalls4FDF80), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18_06_Wait), 0, false, kEf, 0, 0, 3, 0x18},
-    {"EffectKind18_06_Turn", 0x4FDFD0, 0x62, E5A_CALLS(kCalls4FDFD0), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18_06_Turn), 0, false, kEf, 0, 0, 3, 0x18},
-    {"EffectKind18_06_SetMap", 0x4FE040, 0x157, E5A_CALLS(kCalls4FE040), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18_06_SetMap), 0, false, kEf, 0, 0, 3, 0x18},
-    {"EffectKind18_06_Draw", 0x4FE1A0, 0x184, E5A_CALLS(kCalls4FE1A0), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18_06_Draw), 0, false, kEf, 0, 0, 3, 0x18},
-    {"EffectKind18_07_Run", 0x4FE330, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, E5A_FN(EffectKind18_07_Run), 0, false, kEf, 0, 0, 4, 0x18},
-    {"EffectKind18_07_Start", 0x4FE350, 0xE5, E5A_CALLS(kCalls4FE350), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18_07_Start), 0, false, kEf, 0, 0, 4, 0x18},
-    {"EffectKind18_07_Wait", 0x4FE440, 0x49, E5A_CALLS(kCalls4FE440), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18_07_Wait), 0, false, kEf, 0, 0, 4, 0x18},
-    {"EffectKind18_07_Slide", 0x4FE490, 0x71, E5A_CALLS(kCalls4FE490), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18_07_Slide), 0, false, kEf, 0, 0, 4, 0x18},
-    {"EffectKind18_07_Draw", 0x4FE510, 0x124, E5A_CALLS(kCalls4FE510), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18_07_Draw), 0, false, kEf, 0, 0, 4, 0x18},
-    {"EffectKind18_07_DrawTop", 0x4FE640, 0x10F, E5A_CALLS(kCalls4FE640), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18_07_DrawTop), 0, false, kEf, 0, 0, 4, 0x18},
-    {"EffectKind18_08_Run", 0x4FE750, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, E5A_FN(EffectKind18_08_Run), 0, false, kEf, 0, 0, 7, 0x18},
-    {"EffectKind18_08_Start", 0x4FE770, 0x62, E5A_CALLS(kCalls4FE770), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18_08_Start), 0, false, kEf, 0, 0, 7, 0x18},
-    {"EffectKind18_08_Wait", 0x4FE7E0, 0x2E, E5A_CALLS(kCalls4FE7E0), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18_08_Wait), 0, false, kEf, 0, 0, 7, 0x18},
-    {"EffectKind18_08_Shake", 0x4FE810, 0x4F, E5A_CALLS(kCalls4FE810), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18_08_Shake), 0, false, kEf, 0, 0, 7, 0x18},
-    {"EffectKind18_08_WaitPush", 0x4FE860, 0x3C, E5A_CALLS(kCalls4FE860), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18_08_WaitPush), 0, false, kEf, 0, 0, 7, 0x18},
-    {"EffectKind18_08_Topple", 0x4FE8A0, 0x71, E5A_CALLS(kCalls4FE8A0), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18_08_Topple), 0, false, kEf, 0, 0, 7, 0x18},
-    {"EffectKind18_08_Crash", 0x4FE920, 0x1C9, E5A_CALLS(kCalls4FE920), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18_08_Crash), 0, false, kEf, 0, 0, 7, 0x18},
-    {"EffectKind18_08_DrawFallen", 0x4FEAF0, 0x123, E5A_CALLS(kCalls4FEAF0), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18_08_DrawFallen), 0, false, kEf, 0, 0, 7, 0x18},
-    {"EffectKind18_08_DrawTilted", 0x4FEC20, 0x1AE, E5A_CALLS(kCalls4FEC20), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18_08_DrawTilted), 0, false, kCa, 0, 0, 0, 0x18},
-    {"EffectKind18_09_Pattern", 0x4FEDD0, 0x99, E5A_CALLS(kCalls4FEDD0), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18_09_Pattern), 0, false, kEf, 0, 0, 0, 0x18},
-    {"EffectKind18_0A_Run", 0x4FEF50, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, E5A_FN(EffectKind18_0A_Run), 0, false, kEf, 0, 0, 5, 0x18},
-    {"EffectKind18_0A_Shut", 0x4FEF70, 0x42, E5A_CALLS(kCalls4FEF70), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18_0A_Shut), 0, false, kEf, 0, 0, 5, 0x18},
-    {"EffectKind18_0A_Swing", 0x4FEFC0, 0x99, E5A_CALLS(kCalls4FEFC0), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18_0A_Swing), 0, false, kEf, 0, 0, 5, 0x18},
-    {"EffectKind18_0A_Hold", 0x4FF060, 0x4F, E5A_CALLS(kCalls4FF060), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18_0A_Hold), 0, false, kEf, 0, 0, 5, 0x18},
-    {"EffectKind18_0A_Slide", 0x4FF0B0, 0x70, E5A_CALLS(kCalls4FF0B0), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18_0A_Slide), 0, false, kEf, 0, 0, 5, 0x18},
-    {"EffectKind18_0A_Open", 0x4FF120, 0x26, E5A_CALLS(kCalls4FF120), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18_0A_Open), 0, false, kEf, 0, 0, 5, 0x18},
-    {"EffectKind18_0A_DrawDoor", 0x4FF150, 0x1C8, E5A_CALLS(kCalls4FF150), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18_0A_DrawDoor), 0, false, kCa, 0, 0, 0, 0x18},
+    {"EffectKind18Sub1A_Run", 0x4FDBC0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, E5A_FN(EffectKind18Sub1A_Run), 0, false, kEf, 0, 0, 5, 0x18},
+    {"EffectKind18Sub1A_Start", 0x4FDBE0, 0x18, E5A_CALLS(kCalls4FDBE0), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18Sub1A_Start), 0, false, kEf, 0, 0, 5, 0x18},
+    {"EffectKind18Sub1A_WaitOn", 0x4FDC00, 0x16, E5A_CALLS(kCalls4FDC00), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18Sub1A_WaitOn), 0, false, kEf, 0, 0, 5, 0x18},
+    {"EffectKind18Sub1A_SlideOut", 0x4FDC20, 0x31, E5A_CALLS(kCalls4FDC20), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18Sub1A_SlideOut), 0, false, kEf, 0, 0, 5, 0x18},
+    {"EffectKind18Sub1A_WaitOff", 0x4FDC60, 0x16, E5A_CALLS(kCalls4FDC60), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18Sub1A_WaitOff), 0, false, kEf, 0, 0, 5, 0x18},
+    {"EffectKind18Sub1A_SlideBack", 0x4FDC80, 0x32, E5A_CALLS(kCalls4FDC80), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18Sub1A_SlideBack), 0, false, kEf, 0, 0, 5, 0x18},
+    {"EffectKind18Sub1A_Draw", 0x4FDCC0, 0x10C, E5A_CALLS(kCalls4FDCC0), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18Sub1A_Draw), 0, false, kEf, 0, 0, 5, 0x18},
+    {"EffectKind18Sub1F_Run", 0x4FDDD0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, E5A_FN(EffectKind18Sub1F_Run), 0, false, kEf, 0, 0, 4, 0x18},
+    {"EffectKind18Sub1F_Start", 0x4FDDF0, 0x40, E5A_CALLS(kCalls4FDDF0), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18Sub1F_Start), 0, false, kEf, 0, 0, 4, 0x18},
+    {"EffectKind18Sub1F_Wait", 0x4FDE30, 0x1C, E5A_CALLS(kCalls4FDE30), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18Sub1F_Wait), 0, false, kEf, 0, 0, 4, 0x18},
+    {"EffectKind18Sub1F_Brighten", 0x4FDE50, 0x56, E5A_CALLS(kCalls4FDE50), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18Sub1F_Brighten), 0, false, kEf, 0, 0, 4, 0x18},
+    {"EffectKind18Sub1F_Cycle", 0x4FDEB0, 0x67, E5A_CALLS(kCalls4FDEB0), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18Sub1F_Cycle), 0, false, kEf, 0, 0, 4, 0x18},
+    {"EffectKind18Sub06_Run", 0x4FDF20, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, E5A_FN(EffectKind18Sub06_Run), 0, false, kEf, 0, 0, 3, 0x18},
+    {"EffectKind18Sub06_Start", 0x4FDF40, 0x3C, E5A_CALLS(kCalls4FDF40), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18Sub06_Start), 0, false, kEf, 0, 0, 3, 0x18},
+    {"EffectKind18Sub06_Wait", 0x4FDF80, 0x48, E5A_CALLS(kCalls4FDF80), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18Sub06_Wait), 0, false, kEf, 0, 0, 3, 0x18},
+    {"EffectKind18Sub06_Turn", 0x4FDFD0, 0x62, E5A_CALLS(kCalls4FDFD0), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18Sub06_Turn), 0, false, kEf, 0, 0, 3, 0x18},
+    {"EffectKind18Sub06_SetMap", 0x4FE040, 0x157, E5A_CALLS(kCalls4FE040), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18Sub06_SetMap), 0, false, kEf, 0, 0, 3, 0x18},
+    {"EffectKind18Sub06_Draw", 0x4FE1A0, 0x184, E5A_CALLS(kCalls4FE1A0), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18Sub06_Draw), 0, false, kEf, 0, 0, 3, 0x18},
+    {"EffectKind18Sub07_Run", 0x4FE330, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, E5A_FN(EffectKind18Sub07_Run), 0, false, kEf, 0, 0, 4, 0x18},
+    {"EffectKind18Sub07_Start", 0x4FE350, 0xE5, E5A_CALLS(kCalls4FE350), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18Sub07_Start), 0, false, kEf, 0, 0, 4, 0x18},
+    {"EffectKind18Sub07_Wait", 0x4FE440, 0x49, E5A_CALLS(kCalls4FE440), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18Sub07_Wait), 0, false, kEf, 0, 0, 4, 0x18},
+    {"EffectKind18Sub07_Slide", 0x4FE490, 0x71, E5A_CALLS(kCalls4FE490), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18Sub07_Slide), 0, false, kEf, 0, 0, 4, 0x18},
+    {"EffectKind18Sub07_Draw", 0x4FE510, 0x124, E5A_CALLS(kCalls4FE510), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18Sub07_Draw), 0, false, kEf, 0, 0, 4, 0x18},
+    {"EffectKind18Sub07_DrawTop", 0x4FE640, 0x10F, E5A_CALLS(kCalls4FE640), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18Sub07_DrawTop), 0, false, kEf, 0, 0, 4, 0x18},
+    {"EffectKind18Sub08_Run", 0x4FE750, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, E5A_FN(EffectKind18Sub08_Run), 0, false, kEf, 0, 0, 7, 0x18},
+    {"EffectKind18Sub08_Start", 0x4FE770, 0x62, E5A_CALLS(kCalls4FE770), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18Sub08_Start), 0, false, kEf, 0, 0, 7, 0x18},
+    {"EffectKind18Sub08_Wait", 0x4FE7E0, 0x2E, E5A_CALLS(kCalls4FE7E0), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18Sub08_Wait), 0, false, kEf, 0, 0, 7, 0x18},
+    {"EffectKind18Sub08_Shake", 0x4FE810, 0x4F, E5A_CALLS(kCalls4FE810), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18Sub08_Shake), 0, false, kEf, 0, 0, 7, 0x18},
+    {"EffectKind18Sub08_WaitPush", 0x4FE860, 0x3C, E5A_CALLS(kCalls4FE860), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18Sub08_WaitPush), 0, false, kEf, 0, 0, 7, 0x18},
+    {"EffectKind18Sub08_Topple", 0x4FE8A0, 0x71, E5A_CALLS(kCalls4FE8A0), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18Sub08_Topple), 0, false, kEf, 0, 0, 7, 0x18},
+    {"EffectKind18Sub08_Crash", 0x4FE920, 0x1C9, E5A_CALLS(kCalls4FE920), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18Sub08_Crash), 0, false, kEf, 0, 0, 7, 0x18},
+    {"EffectKind18Sub08_DrawFallen", 0x4FEAF0, 0x123, E5A_CALLS(kCalls4FEAF0), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18Sub08_DrawFallen), 0, false, kEf, 0, 0, 7, 0x18},
+    {"EffectKind18Sub08_DrawTilted", 0x4FEC20, 0x1AE, E5A_CALLS(kCalls4FEC20), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18Sub08_DrawTilted), 0, false, kCa, 0, 0, 0, 0x18},
+    {"EffectKind18Sub09_Pattern", 0x4FEDD0, 0x99, E5A_CALLS(kCalls4FEDD0), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18Sub09_Pattern), 0, false, kEf, 0, 0, 0, 0x18},
+    {"EffectKind18Sub0A_Run", 0x4FEF50, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, E5A_FN(EffectKind18Sub0A_Run), 0, false, kEf, 0, 0, 5, 0x18},
+    {"EffectKind18Sub0A_Shut", 0x4FEF70, 0x42, E5A_CALLS(kCalls4FEF70), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18Sub0A_Shut), 0, false, kEf, 0, 0, 5, 0x18},
+    {"EffectKind18Sub0A_Swing", 0x4FEFC0, 0x99, E5A_CALLS(kCalls4FEFC0), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18Sub0A_Swing), 0, false, kEf, 0, 0, 5, 0x18},
+    {"EffectKind18Sub0A_Hold", 0x4FF060, 0x4F, E5A_CALLS(kCalls4FF060), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18Sub0A_Hold), 0, false, kEf, 0, 0, 5, 0x18},
+    {"EffectKind18Sub0A_Slide", 0x4FF0B0, 0x70, E5A_CALLS(kCalls4FF0B0), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18Sub0A_Slide), 0, false, kEf, 0, 0, 5, 0x18},
+    {"EffectKind18Sub0A_Open", 0x4FF120, 0x26, E5A_CALLS(kCalls4FF120), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18Sub0A_Open), 0, false, kEf, 0, 0, 5, 0x18},
+    {"EffectKind18Sub0A_DrawDoor", 0x4FF150, 0x1C8, E5A_CALLS(kCalls4FF150), nullptr, 0, nullptr, 0, E5A_FN(EffectKind18Sub0A_DrawDoor), 0, false, kCa, 0, 0, 0, 0x18},
 };
 #undef E5A_FN
 #undef E5A_CALLS
@@ -165,7 +165,7 @@ template <typename... T> U PickOf(T... v) {
 // --- the effects -----------------------------------------------------------------------
 
 // 0x4FEE70 (no group's): the three story flags of 0x65DE60 as bits, plus 1 -
-// 1..8 in a whole eax (EffectKind18_09_Pattern compares all of it with +2 and
+// 1..8 in a whole eax (EffectKind18Sub09_Pattern compares all of it with +2 and
 // indexes two tables by it). A quarter of the time the current record's +2
 // when that is 1..8, so the "unchanged" path runs; drawn from the log's hash.
 U FxPattern(const U*, U) {
@@ -178,7 +178,7 @@ U FxPattern(const U*, U) {
 // MapView_LinkPrimAt, as effect mode's row has it (the cursor + size & 0xFF two
 // times in three, inside the packet buffer), its dy compared on the low byte
 // only: the real one reads a signed byte (symbols.toml), and
-// EffectKind18_0A_DrawDoor pushes dl over whatever Prim_SetTexture left in edx.
+// EffectKind18Sub0A_DrawDoor pushes dl over whatever Prim_SetTexture left in edx.
 U FxLink(const U* a, U answer) {
     if (sh::Noise() % 3 != 0) {
         unsigned char* const next = sh::Pointer(0x7E0670);
@@ -204,20 +204,20 @@ constexpr U kW = 0xFFFFFFFFu;
 const sh::Callee kCallees[] = {
     // the group's own, called by name (directly, by a tail jump, or through a
     // swapped table cell): each logs what it is handed
-    {E5A_OURS(EffectKind18_04_Shut), 0, {}, kPh, 0, 0},
-    {E5A_OURS(EffectKind18_04_Open), 0, {}, kPh, 0, 0},
+    {E5A_OURS(EffectKind18Sub04_Shut), 0, {}, kPh, 0, 0},
+    {E5A_OURS(EffectKind18Sub04_Open), 0, {}, kPh, 0, 0},
     // the point hashed (6 bytes: the pad is the caller's stale stack), the
     // angle's word (0x4FD570 pushes 0x800 - +0xC in ax over a stale eax)
-    {E5A_OURS(EffectKind18_04_DrawPanel), 3, {kW, 0xFFFF, kW}, kG, 0, 0, {6, 0, 0}},
+    {E5A_OURS(EffectKind18Sub04_DrawPanel), 3, {kW, 0xFFFF, kW}, kG, 0, 0, {6, 0, 0}},
     {E5A_OURS(Gfx_ClutStripCopy16), 4, {kW, kW, kW, kW}, kG, 0, 0, {}, &FxCopy},
-    {E5A_OURS(EffectKind18_1A_Draw), 0, {}, kPh, 0, 0},
-    {E5A_OURS(EffectKind18_06_SetMap), 0, {}, kPh, 0, 0},
-    {E5A_OURS(EffectKind18_06_Draw), 0, {}, kPh, 0, 0},
-    {E5A_OURS(EffectKind18_07_Draw), 0, {}, kPh, 0, 0},
-    {E5A_OURS(EffectKind18_07_DrawTop), 0, {}, kPh, 0, 0},
-    {E5A_OURS(EffectKind18_08_DrawTilted), 1, {kW}, kG, 0, 0},
-    {E5A_OURS(EffectKind18_08_DrawFallen), 0, {}, kPh, 0, 0},
-    {E5A_OURS(EffectKind18_0A_DrawDoor), 3, {kW, kW, kW}, kG, 0, 0},
+    {E5A_OURS(EffectKind18Sub1A_Draw), 0, {}, kPh, 0, 0},
+    {E5A_OURS(EffectKind18Sub06_SetMap), 0, {}, kPh, 0, 0},
+    {E5A_OURS(EffectKind18Sub06_Draw), 0, {}, kPh, 0, 0},
+    {E5A_OURS(EffectKind18Sub07_Draw), 0, {}, kPh, 0, 0},
+    {E5A_OURS(EffectKind18Sub07_DrawTop), 0, {}, kPh, 0, 0},
+    {E5A_OURS(EffectKind18Sub08_DrawTilted), 1, {kW}, kG, 0, 0},
+    {E5A_OURS(EffectKind18Sub08_DrawFallen), 0, {}, kPh, 0, 0},
+    {E5A_OURS(EffectKind18Sub0A_DrawDoor), 3, {kW, kW, kW}, kG, 0, 0},
     // ours of area_backdrop.cpp, in no standard set: the gradient reads its
     // three arguments' low bytes
     {E5A_OURS(Gfx_DrawSkyGradient), 3, {0xFF, 0xFF, 0xFF}, kG, 0, 0},

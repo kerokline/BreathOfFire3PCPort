@@ -1949,9 +1949,9 @@ designed in rather than bolted on.
     224 / 260 -> 214 / 270 (`BOF3X_ORIGINAL=TradeLeaveLayout`);
   - **the shop's yes / no** - "Buy ...?" (help `0x49`), "Equip it?"
     (`0x4A`), "Sell ...?" (`0x52`) and "use the item?" (`0x36`,
-    `SharedList_UseItem`): `ShopWin_TitleRun` draws system message `0xF`,
+    `SkillNotes_UseItem`): `ShopWin_TitleRun` draws system message `0xF`,
     Menu_YesNo's own line, over the help line, and `YesNoFrame`
-    (`shop_states2.cpp`) / `SharedList_UseItem` (`field_s.cpp`) put the
+    (`shop_states2.cpp`) / `SkillNotes_UseItem` (`field_s.cpp`) put the
     hand at window x `+ 0xE8 - 36 * answer` (1 Yes) - the original stops
     over the unmoved line. Now the line is `Respace`d as Menu_YesNo's and
     the hand stops over it (`BOF3X_ORIGINAL=ShopYesNoLayout`, all three
@@ -2771,8 +2771,8 @@ designed in rather than bolted on.
   screenshots showed them hanging in the bands; recaptured clean.
   **The sky gradient, 2026-09-23 night** (the owner's screenshot of the hill
   area before the world map: the gradient over the middle 320 columns,
-  the bands black): the area's backdrop is `AreaMap_EntryKind1` `0x571BE0`
-  - now `AreaMap_DrawBackdrop`, ours in `src/game/area_backdrop.cpp`
+  the bands black): the area's backdrop is `AreaMap_DrawBackdrop` `0x571BE0`
+  - then `AreaMap_EntryKind1`, now ours in `src/game/area_backdrop.cpp`
   ([`area-backdrop.md`](area-backdrop.md)) - one POLY_G4 whose left x was a
   zeroed register, so no byte patch. Under `Widescreen_Live()` its corners
   are `(-53, 0)`, `(373, 0)`, `(-53, 240)`, `(373, 240)` in the game's
@@ -2817,8 +2817,8 @@ designed in rather than bolted on.
   compares the original's (0, 0) 320 x 240 and the per-module flag above
   is gone. Widened: `EffectKind38_DrawTint` `0x473F10` (the tint),
   `EffectKind46_DrawFlash` `0x477D20` (the flash), `EffectKind11_DrawShade`
-  `0x46A450` (the POLY_G4 shade), `FieldPanel_DrawShade` `0x52D5C0`,
-  `Area145_DrawGradient` `0x421F10`, `Magic020_DrawFade` `0x4A3A70`,
+  `0x46A450` (the POLY_G4 shade), `FishingPanel_DrawShade` `0x52D5C0`,
+  `Area145_DrawGradient` `0x421F10`, `Disembowel_DrawFade` `0x4A3A70`,
   `IdentifyDim_Draw` `0x4B1770`, `Scena17_DrawFade` `0x56CBA0` (its tile;
   the frame copy's two sprites stay 320, being a copy of the 320 view),
   `BattleLoss_DrawBlack`, and three area sky gradients a grep of ours for
@@ -3048,7 +3048,7 @@ designed in rather than bolted on.
   **Amended 2026-11-25 (known-defects D284, the owner's report;
   [`scene-touchups-1125.md`](scene-touchups-1125.md) 1): the area's backdrop
   is not drawn over a scene's own sky for the rim's cells alone.** At 4:3
-  area 23's sunset (`EffectKind18_01_Sunset` `0x4FD2E0`,
+  area 23's sunset (`EffectKind18Sub01_Sunset` `0x4FD2E0`,
   `Gfx_DrawSkyGradient`) is the only sky drawn: no cell of Capcom's walk is
   off the map, `MapView_BuildFlags` is 0 and `AreaMap_DrawBackdrop` returns.
   Under the grown ring the rim's cells off the map set bit 0 (measured: 0 at
@@ -3108,7 +3108,7 @@ designed in rather than bolted on.
     applied where the table is read (`BattleWin_DrawTile`, `_DrawTileRgb`,
     `_DrawTileTint`, via `Widescreen_BattleTile`), size 11 only, the table
     untouched.
-  - **The mote cull.** `Fx105_MoteDraw`'s x bounds `[-64, 384]` become
+  - **The mote cull.** `Kyrie_MoteDraw`'s x bounds `[-64, 384]` become
     `[-117, 437]` in the wide picture (the PSP's `[-96, 416]` for 32); y as it
     was.
   - **Edge anchors** (`Widescreen_Anchor()`): elements the PSP moved 32 toward
@@ -3883,17 +3883,17 @@ designed in rather than bolted on.
   entry (6/128); every other capture identical. The owner watched it:
   "Looked right to me, with the marbles steal".
 - **Amended 2026-09-25 (round eight, group CJ):** Pilfer's step `0x4B54F0`
-  is ours now (`Steal_Start`, `src/game/magic_fx_reached.cpp`) and never
+  is ours now (`Pilfer_Start`, `src/game/magic_fx_reached.cpp`) and never
   runs the patched body, so the takeover had silently dropped Pilfer's half
   of this cheat - the merged tree's shadow fuzz caught it (402 rounds under
   `BOF3X_STEAL=1`: the original's copy carries the patch, ours did not). Ours
   now masks the roll with `Cheats_PilferRollMask()`, the byte the patch
   leaves at `0x4B5691` read back after `Cheats_Inject`, so it rolls as the
   patched original does; the patch is still made, so
-  `BOF3X_ORIGINAL=Steal_Start` keeps the cheat too. The fuzz passes with the
+  `BOF3X_ORIGINAL=Pilfer_Start` keeps the cheat too. The fuzz passes with the
   variable set and unset. Steal's step `0x4F5140` was still Capcom's and
   still patched at the time; **since round nine (2026-09-25, group SH) it is
-  ours** as `SkillSteal_Roll` (`magic_steal.cpp`), and ours reads the mask
+  ours** as `Steal_Roll` (`magic_steal.cpp`), and ours reads the mask
   back from the patched original's byte (`Cheats_StealRollMask`), so the
   cheat behaves the same with either side in place.
 - **Reversible?** Yes: the switch off, `BOF3X_STEAL` unset, or
@@ -4790,7 +4790,7 @@ designed in rather than bolted on.
 - **ID:** DIV-0059
 - **Date:** 2026-09-27
 - **Subsystem:** menu and battle (only with a Latin language overlay;
-  `BattleMenu_DrawItemList` `0x59CD00`, `BattleMenu_DrawSkillList`
+  `BattleMenu_DrawItemList` `0x59CD00`, `BattleMenu_DrawAbilityList`
   `0x59D200`, `src/game/battle_draw.cpp`)
 - **Tier:** Sensible
 - **Original behaviour:** both list windows draw a title in the `0x99`-wide
@@ -5217,7 +5217,7 @@ designed in rather than bolted on.
      group 7's AP pair again): `SHOP.EMI`'s `SORT` and `LOOK` after the
      same 28 bytes.
   9. **the Skill Ink count's label** 墨水 `0x66A118` (`push` at `0x585964`,
-     `SharedList_DrawItemCount`), which section 8 of
+     `SkillNotes_DrawItemCount`), which section 8 of
      [`dialogue-localisation.md`](dialogue-localisation.md) had down as
      "not found on the US disc as text": `SHOP.EMI`'s `Ink` (`Encre`,
      `Tinte`) after the `SKILL` slot the PC has at `0x664290` and its
@@ -7809,7 +7809,7 @@ designed in rather than bolted on.
 - **Subsystem:** the field's music (`GameMode5_Leave` `0x496150`,
   `src/game/mode_rest.cpp`; `GameMode_Start` `0x495840`,
   `src/game/mode_flow.cpp`; the area's track byte `0x904CD0`, written by
-  `Area_TrackFor` `0x5953B0` from the area's zone on every
+  `Area_PickMusic` `0x5953B0` from the area's zone on every
   `Field_ChangeArea`)
 - **Tier:** Sensible - the PlayStation's behaviour where the port left
   silence.
@@ -11437,8 +11437,8 @@ designed in rather than bolted on.
   placed saves; HT-2's battle, held text and music room.
 - **Amended 2026-10-21: five more sites through `σ`.** The review of PR #85
   found tests the census missed (each at a jump target just past a `ret`):
-  the field's ability and equipment slot lists (`SharedList_PickSlot`,
-  `Equip_ChooseSlot`) and the battle's equipment slot list
+  the field's ability and equipment slot lists (`SkillNotes_PickSlot`,
+  `FieldEquip_PickSlot`) and the battle's equipment slot list
   (`BattleItemCmd_EquipSlotPick`) tested a raw triangle `0x10` before or
   after cancel, so on a West install, where cancel is triangle, the cancel
   button unequipped instead of backing out; `DragonCmd_StoreSource` kept the
@@ -13685,7 +13685,7 @@ designed in rather than bolted on.
   rest: `BC c1 c2 l r` pushes the levels l and r, `BD c1 c2 n` and `D1 c1 c2 x n` an object n, the scenario's three
   calls (the leader on cells 0x3D..0x3F) `0x50, 0x50`.
 - **New behaviour:** `BC` and the scenario's three play the cue at the level table's entries l (left) and r
-  (right); `BD` and `D1` play it only when the leader's cell (`ObjTrio` 0's `+0x36` / `+0x3A`) is within 22 of
+  (right); `BD` and `D1` play it only when the leader's cell (`Party_Members` 0's `+0x36` / `+0x3A`) is within 22 of
   object n's (`Sprite_Objects[n]`, both axes, inclusive), at the level of the innermost of the six rings it is in
   (22 and 18: entry 0x40; 12: 0x31; 8: 0x21; 6: 0x11; 2: 4), and not at all outside 22. The table (US `0x80182288`,
   82 words) is taken as its rule - entry 0 0x3FFF, 1..64 down 0x100 each from 0x3FFF, 65..81 down 0x10 each from
@@ -13705,7 +13705,7 @@ designed in rather than bolted on.
   (`GAME.EMI#0` US `0x801A98F4`, `0x801AA568`) US `0x8015D820` (JP `0x8015E210`) with `(c1:c2, n)`; the jal scan of
   the US disc finds no other caller of either. The first sets SndQueueCue's volume cells (US `0x8018B3D8` /
   `0x8018B3DC`) from the table and queues the cue; the second tests the six rings against the leader record
-  (`0x80145E90`, the PC's `ObjTrio` 0, as `MoveScript_ObjectKind`'s twins show) and object n (`0x80146888` + n x
+  (`0x80145E90`, the PC's `Party_Members` 0, as `MoveScript_ObjectKind`'s twins show) and object n (`0x80146888` + n x
   0x98, the PC's `Sprite_Objects`), setting the cells and queueing the cue for each ring it is inside - the same
   voices keyed again in one frame, one onset at the innermost ring's level. SndQueueCue (US `0x8015DF18`) applies
   the cells (`SsUtSetDetVVol`) to a cue whose bank entry has bit 7 of its byte 1 - every cue of the area bank (bank
@@ -14194,10 +14194,10 @@ designed in rather than bolted on.
   its colour byte is set to 3 when all of these hold: the actor is an enemy
   (`0x904B34` >= 3); the ability can be learnt (its record's u16 `+0x14`
   bit `0x200`, the bit `BattleAction_AbilityNotice` and
-  `Battle_SettleFlag8` test); and the party does not know it
-  (`Battle_ActionBitSet` `0x453A90` answers 0: the party-wide set at
+  `Battle_LearnSkill` test); and the party does not know it
+  (`Battle_SkillKnown` `0x453A90` answers 0: the party-wide set at
   `0x904088`, by the id's low byte, that an Examine success and the
-  masters' grants fill and that `Battle_MemberRollByAction` tests before
+  masters' grants fill and that `Battle_LearnRoll` tests before
   its roll). Colour 3 is the sky-blue row of the text CLUT strip
   (`FIRST.DAT` kind 0, tag `0x8000`, row 3, read from the player's data
   2026-10-24). Nothing else changes: menus, the party's own skills, the
@@ -14244,11 +14244,11 @@ designed in rather than bolted on.
   reads RAM.
 - **Original behaviour:** area 135's "marker" is `Sprite_ObjectsExtra[3]`
   (`0x8021EC`). Only the init's zone-4 branch for an entry from zone 1
-  (`AreaW1a_EntryZone` `0x905E68` = 1) places it, by op Bx from
+  (`Area_PreviousZone` `0x905E68` = 1) places it, by op Bx from
   `Area135_InitOp` (`0x62DA8C`, whose object byte `+0xB` is 3, read
   2026-10-25); the object then stays in `.bss` across the area's reloads,
   the area entry clearing only its byte `+0`, and the init sets `+0` = 1
-  again in zones 4, 6 and 7 (`Cond_ByteFD`). Arrived in zone 4, 6 or 7 with
+  again in zones 4, 6 and 7 (`Area_ZoneId`). Arrived in zone 4, 6 or 7 with
   the marker never placed in this process, the init shows an object whose
   record pointer `+0x54` is 0, and the next field frame reads `[0 + 3]`.
   Measured: a crafted save standing in area 135 at the arrival cells of
@@ -14919,7 +14919,7 @@ designed in rather than bolted on.
   best prize always. `Shisu_Score` `0x57EB20` scores three of the four counts given
   (`0x9399E5..7`; the first, the mackerel's at `0x9399E4`, is used up but
   not scored, as on the PlayStation; corrected 2026-11-06), the kneads
-  (`Rest2b_Rounds`) and the scale index (`Shisu_ScaleIndex`, from the byte
+  (`Shisu_Rounds`) and the scale index (`Shisu_ScaleIndex`, from the byte
   `0x904101`, the mackerel's entry of `Fish_RecordSizes`: the player's
   record mackerel) into `0x9399FC`;
   `Shisu_Result` `0x57E160` ranks it: 0x32 or less the counter `0x90384B` 1,
@@ -14933,7 +14933,7 @@ designed in rather than bolted on.
   (stored at `0x9399FC`) before ranking it - the counter 2 and the rank 5
   whatever was put in. The four terms at `0x9399EC..` stay as scored; the
   items given are taken as before; a screen left with no round run
-  (`Rest2b_Rounds` 0, the step byte 5) is unchanged. `Rest2B_Inject` is
+  (`Shisu_Rounds` 0, the step byte 5) is unchanged. `Rest2B_Inject` is
   the `Fatal` when the function is left as Capcom's under the switch.
   *Verification:* headless (a clean launcher copy under
   `D:\bof3x-runs\vin1103\T2`, the hosted build), `BOF3X_NO_FAIL=1
@@ -15207,7 +15207,7 @@ designed in rather than bolted on.
 - **New behaviour:** after a map's placement script runs (the mode-5 step
   has set `Game_AreaNumber` and the cell plane by then, and the link's
   pending arrival cells are current): on area 87 with the chapter byte
-  `Cond_ByteFA` at 9 or more, the cells `(0x38, 0x1D)`, `(0x38, 0x1C)`,
+  `Scenario_Chapter` at 9 or more, the cells `(0x38, 0x1D)`, `(0x38, 0x1C)`,
   `(0x38, 0x1B)` and `(0x37, 0x1B)` are made passage cells
   (`0x91`: walkable, no encounter, no plate, and the field menu's camp test
   refuses them as it does the passage beside them - the owner's call);
@@ -15225,7 +15225,7 @@ designed in rather than bolted on.
   0x1B)`, the passage `(0x34, 0x1B)`, the link `(0x33, 0x1B)` and the stored
   exit `(0x33, 0x1A)` to the Urkan map, and the same back. A door or the
   stored exit reached from a plain cell acts on the last place any link
-  armed (`AreaW0b_Place` and the pending cells: the plate looks it up,
+  armed (`AreaEntry_PendingArea` and the pending cells: the plate looks it up,
   confirm and the stored exit change area to it) - the first build's road
   did that, and the plate's unbounded search over a stale place faulted
   (`Sprite_SetAnimationAt`, dump `bof3x.crash-28652-0`). So, under the
@@ -16451,7 +16451,7 @@ designed in rather than bolted on.
 - **Date:** 2026-11-10
 - **Subsystem:** fishing, the catch panel - `FishingPanel_S4Count` `0x529AE0`,
   `FishingPanel_S4Best` `0x5298F0`, the panel's head and its way out, and
-  `FieldPanel_DrawKindRow` `0x52D140` (all ours,
+  `FishingPanel_DrawKindRow` `0x52D140` (all ours,
   `src/game/field/fishing_panel.cpp`); known-defects D208, its fishing case
 - **Tier:** Intent - Capcom's bug; the count plainly means to reach the size
 - **Original behaviour:** a fish's size is a word. `Fish_Spawn` lets a fish at
@@ -16559,7 +16559,7 @@ designed in rather than bolted on.
   edit, the battle count); the window driven in a scratch copy of an install
   (an out-of-range value refused; zenny and a weapon set and saved: the file
   differs in those bytes and the checksum, and the backup is the file from
-  before). **Not done:** no edited save has been loaded in the game.
+  before). The owner has played an edited save since (2026-11-11).
   Amended 2026-11-10: names for masters, genes, formations, fish, chapters
   and areas from `data/save-names.tsv` beside the launcher; one Position
   field with the area's entrances, read from the install's `BOF3.exe`
@@ -16921,7 +16921,7 @@ designed in rather than bolted on.
 - **Tier:** Extension - a romhack's rule change, carried for its mod
 - **Original behaviour:** a member's plain attack (command kind 1) runs as an
   attack whatever the weapon. Ability 0x77 costs its record's AP
-  (`Skill_ApCost`) for anyone.
+  (`Ability_ApCost`) for anyone.
 - **New behaviour:** with the behaviour on, both hooks of TheGreatBen's
   Definitive Edition (used with permission), mirrored as the patched US disc
   has them. The shared test: the actor byte `0x904B34` is below 3 and that
@@ -16931,7 +16931,7 @@ designed in rather than bolted on.
   kind byte becomes 4, the acting block's action record (the pointer at
   `0x904B40`) gets action id 0x77, and 4 goes to `0x904AA2`: the attack runs
   the ability steps as ability 0x77. (2) In `BattleAction_AbilityCheck`, where
-  the cost is stored (`0x904B88`, after both the `Skill_ApCost` path and the
+  the cost is stored (`0x904B88`, after both the `Ability_ApCost` path and the
   0x97 path): when the id word `0x904B80` is 0x77 and the test holds, the cost
   is 0. The status test before it and the AP test after it are unchanged. Off,
   both functions are today's, step for step.
@@ -17156,9 +17156,9 @@ designed in rather than bolted on.
   taken; measured on the US boot EXE). The hack therefore calls
   `ScriptFlags_Set40` twice on that path; it ORs the same two bits, so ours
   calls it once and leaves the same state. **Unconfirmed:** the readme names
-  this feature for two masters, D'Lonzo (the weapons) and Merryleep (the
+  this feature for two masters, D'Lonzo (the weapons) and Meryleep (the
   faerie village); that area 68's handler is D'Lonzo's test and area 91's
-  Merryleep's is the reader's inference from the weapon count and the
+  Meryleep's is the reader's inference from the weapon count and the
   tiara, for the owner to confirm.
 - **Rationale:** the owner's romhack integration (issue 216,
   [`romhack-mods.md`](romhack-mods.md)): each code change of the hack is a
@@ -17241,7 +17241,7 @@ designed in rather than bolted on.
 - **Subsystem:** the play clock - `CountDown`, called by `Game_ClockTick`
   `0x496870` (ours, `src/game/core/transition.cpp`) for the two countdowns
   `ModeFlow_CountdownA` `0x90465C` and `Rest3c_Byte660` `0x904660`; their
-  reader `Skill_CanUse` (`src/game/menu/menu_2.cpp`); the behaviour
+  reader `Ability_CanUse` (`src/game/menu/menu_2.cpp`); the behaviour
   `ShortSkillLockout` ([`mods.md`](mods.md) 11);
   [`disc-patch-round.md`](disc-patch-round.md) 6b
 - **Tier:** Extension - another person's balance choice, played only when a
@@ -17251,7 +17251,7 @@ designed in rather than bolted on.
   29..0, a reload of 0x1D, so a countdown second is 30 frames, as the play
   clock's). Two writers start them at 5 hours: `Celerity_End` `0x4B2040`
   (`ModeFlow_CountdownA`) and `Effect_DoubleDamage` `0x44D180` (effect slot
-  62, `Rest3c_Byte660`). `Skill_CanUse` refuses ability `0x3E` in battle
+  62, `Rest3c_Byte660`). `Ability_CanUse` refuses ability `0x3E` in battle
   while `ModeFlow_CountdownA` is not all zero, and ability `0x15` while
   `Rest3c_Byte660` is not. In `src/` (the fuzz files aside) nothing else
   names either countdown (the save block's copies aside); `symbols.toml` records four absolute
@@ -17339,8 +17339,8 @@ designed in rather than bolted on.
 
 - **ID:** DIV-0223
 - **Date:** 2026-11-12
-- **Subsystem:** the master list and the master's talk - `ShopBrowse_Choose`
-  `0x5833E0` (`src/game/shop/shop_browse.cpp`), `Field_ModeTailRun`
+- **Subsystem:** the master list and the master's talk - `MasterList_Choose`
+  `0x5833E0` (`src/game/shop/master_list.cpp`), `Field_ModeTailRun`
   `0x56D920` and `FieldIdle_Tick` (ours), `FieldTail_LoadBank` `0x56D930`
   (`src/game/field/field_7.cpp`, `field_idle.h`), `MasterScreen_State6Leave`
   `0x5876F0` (`src/game/menu/master_quit.cpp`), the choice commit's table
@@ -17643,41 +17643,41 @@ designed in rather than bolted on.
 - **ID:** DIV-0226
 - **Date:** 2026-11-12
 - **Subsystem:** battle, the learning of an enemy's skill -
-  `Battle_MemberRollByAction` `0x453910` (ours,
-  `src/game/battle/dragon_cmd.cpp`), the test `Battle_PickFlag8Member`
+  `Battle_LearnRoll` `0x453910` (ours,
+  `src/game/battle/dragon_cmd.cpp`), the test `Battle_PickLearner`
   `0x4537A0` asks for a skill that can be learned; the switch in
   `src/game/core/cheats.cpp`; the launcher's Cheats sub-tab, Rewards and skills;
   [`cheats.md`](cheats.md) section 8.
 - **Tier:** Extension
-- **Original behaviour:** when an enemy acts, `Battle_PickFlag8Member` asks
+- **Original behaviour:** when an enemy acts, `Battle_PickLearner` asks
   each party member one of two tests, by bit `0x200` of the action record's
   u16 `+4` (`0x65C4DC + 0x18 id`) - the bit `BattleAction_AbilityNotice` and
-  `Battle_SettleFlag8` read as "can be learned". Set, the test is
-  `Battle_MemberRollByAction`: it refuses a member that is out, that does
+  `Battle_LearnSkill` read as "can be learned". Set, the test is
+  `Battle_LearnRoll`: it refuses a member that is out, that does
   not watch (its `+0x130` bit 0), that watches another actor (its `+0x124`),
-  a skill the party knows (`Battle_ActionBitSet`, the set `0x904088`) and a
-  member whose list has no room (`Battle_MemberListFull`), then passes when
+  a skill the party knows (`Battle_SkillKnown`, the set `0x904088`) and a
+  member whose list has no room (`Battle_SkillListFull`), then passes when
   `Rand` leaves no remainder by the odds of the skill's class (the high
   nibble of the skill row's byte `0x65C4D9 + 0x18 id` into `0x64F0FC`, or
   `0x64F104` for the character of index 6). Clear, the test is
-  `Battle_MemberCoinFlip` `0x453A10`, an even `Rand` after the same
+  `Battle_CannotLearnRoll` `0x453A10`, an even `Rand` after the same
   refusals but the known-skill one. One member that passes gets flag bit 3
   and state 0xA; `BattleAction_AbilityNotice` then shows system message
-  `0x24` for a skill that can be learned, which `Battle_SettleFlag8` files in
+  `0x24` for a skill that can be learned, which `Battle_LearnSkill` files in
   the member's list, and `0x23` for one that cannot.
 - **New behaviour:** with `BOF3X_LEARN=1` (`cheat.learn=1`, the box "Examine
-  always learns the skill that the enemy uses") `Battle_MemberRollByAction`
+  always learns the skill that the enemy uses") `Battle_LearnRoll`
   answers 1 after its refusals, whatever `Rand` gave. `Rand` is still called
   once and the odds are still read (and odds of 0 still abort), so the
   random stream stands where it would have. Every refusal holds: a skill the
   party knows, a full list and a member that does not watch the actor are as
-  before, and with more than one member watching `Battle_PickFlag8Member`
-  still draws one. `Battle_MemberCoinFlip` is not touched: a skill that
+  before, and with more than one member watching `Battle_PickLearner`
+  still draws one. `Battle_CannotLearnRoll` is not touched: a skill that
   cannot be learned gives its "cannot be learned" notice as often as before
   (the owner's reading of the coin flip, 2026-11-12, confirmed by the bit;
   the first build of this entry made it always pass, which only made that
   notice certain). Off (the default), nothing changes. The module stops the
-  game at start when the switch is on and `Battle_MemberRollByAction` is
+  game at start when the switch is on and `Battle_LearnRoll` is
   left as Capcom's (`BOF3X_ORIGINAL`).
 - **Rationale:** the owner's request, 2026-11-12: the "100% learn chance" of
   TheGreatBen's *Definitive Edition* romhack (issue 216) as a switch of our
@@ -17687,7 +17687,7 @@ designed in rather than bolted on.
   (`disc-patch-round.md`). This switch is code of ours and needs no mod.
 - **Also in the PSX version?** No. The roll's twin is `0x800A7544` (not
   read).
-- **Verification:** 2026-11-12, headless (`BOF3X_SELFTEST_ONLY=1`, a clean copy of the four launcher files under `C:\Users\kerok\bof3x-runs\la1112`, the 32-bit build, `main` `2da78ec2` merged in). Unset, `BOF3X_SHADOW='*'` exits 0 with every fuzz group at 0 mismatches. With `BOF3X_LEARN=1 BOF3X_SHADOW=battle_e6` the log line `DIV-0226 a member that watches an enemy always learns its skill` and the fuzz differs in `Battle_MemberRollByAction` alone, 330 of 6,000 rounds (the rounds that reach the roll and lose it), the stand-ins' log 6 / 6 calls each time and no state byte different - the answer alone; the group's other functions at 0. With `BOF3X_LEARN=1 BOF3X_SHADOW=battle_sprites` every function is at 0 mismatches, `Battle_MemberCoinFlip` among them. `BOF3X_LEARN=2` is `FATAL: BOF3X_LEARN must be 0 or 1`; `BOF3X_LEARN=1 BOF3X_ORIGINAL=Battle_MemberRollByAction` is `FATAL: BOF3X_LEARN=1 needs Battle_MemberRollByAction ours, and it is disabled`. `ledger_check.py`, `ledger_registry.py --check` and `ledger_switches.py --check` pass; `dialog_test.py` all ok. **Not played:** nobody has learned a skill with the switch on.
+- **Verification:** 2026-11-12, headless (`BOF3X_SELFTEST_ONLY=1`, a clean copy of the four launcher files under `C:\Users\kerok\bof3x-runs\la1112`, the 32-bit build, `main` `2da78ec2` merged in). Unset, `BOF3X_SHADOW='*'` exits 0 with every fuzz group at 0 mismatches. With `BOF3X_LEARN=1 BOF3X_SHADOW=battle_e6` the log line `DIV-0226 a member that watches an enemy always learns its skill` and the fuzz differs in `Battle_LearnRoll` alone, 330 of 6,000 rounds (the rounds that reach the roll and lose it), the stand-ins' log 6 / 6 calls each time and no state byte different - the answer alone; the group's other functions at 0. With `BOF3X_LEARN=1 BOF3X_SHADOW=battle_sprites` every function is at 0 mismatches, `Battle_CannotLearnRoll` among them. `BOF3X_LEARN=2` is `FATAL: BOF3X_LEARN must be 0 or 1`; `BOF3X_LEARN=1 BOF3X_ORIGINAL=Battle_LearnRoll` is `FATAL: BOF3X_LEARN=1 needs Battle_LearnRoll ours, and it is disabled`. `ledger_check.py`, `ledger_registry.py --check` and `ledger_switches.py --check` pass; `dialog_test.py` all ok. **Not played:** nobody has learned a skill with the switch on.
 - **Reversible?** Yes: the box off, `BOF3X_LEARN` unset. A skill learned
   with it on stays in the save.
 - **Switch:** ini:cheat.learn=0
@@ -17808,7 +17808,7 @@ designed in rather than bolted on.
   naming it. With `SoloCharacter` on, New Game sets the save block's
   `+0x1041` to the champion (0 no solo run, else the record + 1), or to 0
   when `BOF3X_SOLO` names none, and each `Area_Enter`, after its chapter
-  step, stamps a byte that is still 0 when the live chapter `Cond_ByteFA` is
+  step, stamps a byte that is still 0 when the live chapter `Scenario_Chapter` is
   neither 0 (the intro) nor 16 (the attract demo's); once set, the save's
   champion holds and a different `BOF3X_SOLO` is logged, not applied. A byte
   that is not 0 or a champion's record + 1 stops the game with a sentence.
@@ -17861,7 +17861,7 @@ designed in rather than bolted on.
   first list `0x904062`, `Party_Count(0)` of them), and the masters' panels,
   the pick for "be my apprentice" and "stop being my apprentice", the
   all-pupils and any-pupil tests and the skills a master grants (the
-  original: each walker, `Field_MemberCount` of them by `ObjTrio +0x148`).
+  original: each walker, `Field_MemberCount` of them by `Party_Members +0x148`).
   Nothing is written for it: the party lists, the walkers and the count are
   the game's, so the field, the scripts' own party tests and the field menu
   see the team as before. A walker who is not the champion cannot be
@@ -17872,7 +17872,7 @@ designed in rather than bolted on.
   resistance shop `ShopResist_*`, and every other menu but the one below.
   **The camp's Skill Notes (the same day, the owner's call, round doc 6m).**
   The original's member list is the joined records in record order
-  (`SharedList_Setup` `0x584F90`: `+0xB` bit 0 of the eight, to `0x6BC8BC`,
+  (`SkillNotes_Setup` `0x584F90`: `+0xB` bit 0 of the eight, to `0x6BC8BC`,
   the count to `0x6BC8C5`), and the screen opens on the first. While the
   champion fights the list is the champion first, joined or not, then the
   other joined records in their order: a champion the story has taken away
@@ -19274,10 +19274,10 @@ designed in rather than bolted on.
 - **ID:** DIV-0243
 - **Date:** 2026-11-21
 - **Subsystem:** the faerie village (areas 175..185): its simulation
-  `CommuSim_Population` `0x4555D0`, `_Mood` `0x455700`, `_LevelLit`
-  `0x4557A0`, `_LevelDark` `0x455870`, `_TickKind5` `0x455950`, `_TickKind9`
+  `CommuSim_Population` `0x4555D0`, `_Food` `0x455700`, `_Culture`
+  `0x4557A0`, `_Jobs` `0x455870`, `_TickKind5` `0x455950`, `_TickKind9`
   `0x455AA0`, `_TickKindD` `0x455BE0`, `_TickKindB` `0x455DF0` and
-  `CommuPose_Kind8` `0x4568A0` (`src/game/community/commu_sim.cpp`),
+  `CommuTalk_Kind8` `0x4568A0` (`src/game/community/commu_sim.cpp`),
   `CommuTail_TimedGift` `0x456E80` (`commu_tail.cpp`), and
   `Field_AfterBattleTally` (`src/game/field/field_6.cpp`), all ours; the
   switch in `src/game/core/cheats.cpp`; the launcher's Cheats sub-tab, Faerie village;
@@ -19334,7 +19334,7 @@ designed in rather than bolted on.
   this is a switch of our own, for any install, and needs no mod.
 - **Also in the PSX version?** No. The simulation's twin is COMMU00 section
   0 (not edited by the hack; `romhack-mods.md` 9).
-- **Verification:** 2026-11-21, headless (`BOF3X_SELFTEST_ONLY=1`, a clean copy of the four launcher files under `C:\Users\kerok\bof3x-runs\fs1121`, the 32-bit build of the branch `cheats/faerie-speed` off `main` `03c1b330`). Unset, `BOF3X_SHADOW='*'` exits 0 with every fuzz group at 0 mismatches (`rest_4a` 188,000 rounds, `rest_4b` 360,000, `field_e2` 306,000 among them): at 1 every read is the original's. `BOF3X_FAERIE=10 BOF3X_SHADOW=rest_4a` logs `DIV-0243 the faerie village counts each battle 10 times` and differs in 14,507 rounds; `BOF3X_FAERIE=0` in 16,305; the log names the first twelve of a run, all village steps of the catalog (`CommuSim_Population`, `_Mood`, `_LevelLit`, `_TickKind9`, `_TickKindD`, `CommuPose_Kind8`), and no count by function was taken. `rest_4b` at 10 differs in 4,081 rounds, the twelve named all `CommuTail_TimedGift`; `field_e2` at 10 in 329 and at 0 in 478, the twelve named all `Field_AfterBattleTally`. `BOF3X_FAERIE=11` logs the cap and runs as 10; `BOF3X_FAERIE=x` is `FATAL: BOF3X_FAERIE must be 0..10`; `BOF3X_FAERIE=3 BOF3X_ORIGINAL=CommuSim_Mood` is `FATAL: BOF3X_FAERIE needs CommuSim_Mood ours, and it is disabled`. The launcher's host suite: 4,419 checks, 0 failures (`cheat.faerie` set, saved and read back). Page 3 captured with no screen (`--capture`, `--page game --sub 2 --sheet 2`): the group, the slider at 1 and its sentence draw. `ledger_check.py`, `ledger_registry.py --check`, `ledger_switches.py --check`, `reloc_census.py --check` and `data_census.py --strict` pass. **Not played:** nobody has visited the village with the slider off 1; the fuzz shows that the reads differ, not that the village grows as meant.
+- **Verification:** 2026-11-21, headless (`BOF3X_SELFTEST_ONLY=1`, a clean copy of the four launcher files under `C:\Users\kerok\bof3x-runs\fs1121`, the 32-bit build of the branch `cheats/faerie-speed` off `main` `03c1b330`). Unset, `BOF3X_SHADOW='*'` exits 0 with every fuzz group at 0 mismatches (`rest_4a` 188,000 rounds, `rest_4b` 360,000, `field_e2` 306,000 among them): at 1 every read is the original's. `BOF3X_FAERIE=10 BOF3X_SHADOW=rest_4a` logs `DIV-0243 the faerie village counts each battle 10 times` and differs in 14,507 rounds; `BOF3X_FAERIE=0` in 16,305; the log names the first twelve of a run, all village steps of the catalog (`CommuSim_Population`, `_Mood`, `_LevelLit`, `_TickKind9`, `_TickKindD`, `CommuTalk_Kind8`), and no count by function was taken. `rest_4b` at 10 differs in 4,081 rounds, the twelve named all `CommuTail_TimedGift`; `field_e2` at 10 in 329 and at 0 in 478, the twelve named all `Field_AfterBattleTally`. `BOF3X_FAERIE=11` logs the cap and runs as 10; `BOF3X_FAERIE=x` is `FATAL: BOF3X_FAERIE must be 0..10`; `BOF3X_FAERIE=3 BOF3X_ORIGINAL=CommuSim_Food` is `FATAL: BOF3X_FAERIE needs CommuSim_Food ours, and it is disabled`. The launcher's host suite: 4,419 checks, 0 failures (`cheat.faerie` set, saved and read back). Page 3 captured with no screen (`--capture`, `--page game --sub 2 --sheet 2`): the group, the slider at 1 and its sentence draw. `ledger_check.py`, `ledger_registry.py --check`, `ledger_switches.py --check`, `reloc_census.py --check` and `data_census.py --strict` pass. **Not played:** nobody has visited the village with the slider off 1; the fuzz shows that the reads differ, not that the village grows as meant.
 - **Reversible?** Yes: the slider at 1, `BOF3X_FAERIE` unset. What the
   village gained with it above 1 stays in the save; the stamps are real
   battle counts, so a save made with the slider at any value loads in the
@@ -19351,7 +19351,7 @@ designed in rather than bolted on.
 - **ID:** DIV-0244
 - **Date:** 2026-11-21
 - **Subsystem:** battle, the learning of an enemy's skill -
-  `Battle_MemberRollByAction` `0x453910` (ours,
+  `Battle_LearnRoll` `0x453910` (ours,
   `src/game/battle/dragon_cmd.cpp`) through `Cheats_LearnAlways`
   (`src/game/core/cheats.cpp`); the behaviour `ExamineAlwaysLearns`
   ([`mods.md`](mods.md) 11); `data/mods/known.toml`
@@ -19369,7 +19369,7 @@ designed in rather than bolted on.
   always learning"; the 1.4 patch holds no such change
   ([`romhack-mods.md`](romhack-mods.md) 9), so the mod asks for our switch.
 - **Also in the PSX version?** No.
-- **Verification:** 2026-11-21, headless (`BOF3X_SELFTEST_ONLY=1`, the 32-bit build of `cheats/faerie-speed` with `main` `158b77e6` merged in, the clean launcher copy of DIV-0243's runs). With no switch set, `BOF3X_SHADOW='*'` exits 0 with every fuzz group at 0 mismatches. `BOF3X_ON=ExamineAlwaysLearns BOF3X_SHADOW=battle_e6` logs `DIV-0226 a member that watches an enemy always learns its skill (DIV-0244, the behaviour ExamineAlwaysLearns)` and differs in 330 of 6,000 rounds, the twelve the log names all `Battle_MemberRollByAction`: the same count as DIV-0226's own run with `BOF3X_LEARN=1`. `tools/mods.py selftest` 0 failures and the launcher's host suite 4,451 checks, 0 failures, with the name in the Definitive Edition's `needs`; `ledger_check.py`, `ledger_registry.py --check`, `ledger_switches.py --check` pass. **Not played**, and not run with the mod itself: a mod added before this change keeps its old `needs` until the patch is added again.
+- **Verification:** 2026-11-21, headless (`BOF3X_SELFTEST_ONLY=1`, the 32-bit build of `cheats/faerie-speed` with `main` `158b77e6` merged in, the clean launcher copy of DIV-0243's runs). With no switch set, `BOF3X_SHADOW='*'` exits 0 with every fuzz group at 0 mismatches. `BOF3X_ON=ExamineAlwaysLearns BOF3X_SHADOW=battle_e6` logs `DIV-0226 a member that watches an enemy always learns its skill (DIV-0244, the behaviour ExamineAlwaysLearns)` and differs in 330 of 6,000 rounds, the twelve the log names all `Battle_LearnRoll`: the same count as DIV-0226's own run with `BOF3X_LEARN=1`. `tools/mods.py selftest` 0 failures and the launcher's host suite 4,451 checks, 0 failures, with the name in the Definitive Edition's `needs`; `ledger_check.py`, `ledger_registry.py --check`, `ledger_switches.py --check` pass. **Not played**, and not run with the mod itself: a mod added before this change keeps its old `needs` until the patch is added again.
 - **Reversible?** Yes - it is off unless a mod's `needs` or `on=` names it;
   `BOF3X_OFF=ExamineAlwaysLearns` keeps it off (DIV-0226's box then decides
   alone).
@@ -19541,7 +19541,7 @@ designed in rather than bolted on.
   ours holds (DIV-0121).
 - **New behaviour:** every save - a save point's, F12's, a quicksave's save
   half - writes in those `0x200` bytes a tag (`BOF3XTL`, a version, the
-  records' length and FNV-1a) and the came-from place: `AreaW2c_LastArea`
+  records' length and FNV-1a) and the came-from place: `Area_Previous`
   `0x802290` and the dwords `0x7E091C`, `0x7E0920`. A load of a tagged save
   whose area is not `0xFFFF` puts the three words back at the first frame
   point after the loaded game has entered its area (`Game_Mode` past 1), when
@@ -20424,7 +20424,7 @@ designed in rather than bolted on.
   play, the game sends RecompLauncher a line of our own words through
   `rl_ach_presence`: `Chapter <n> - Ryu level <l>`, and ` - Ranked run` at
   its end in a ranked run (DIV-0255). `<n>` is the scenario chapter
-  (`Cond_ByteFA`, the number the `chapter_<n>` events carry); chapter 0, a
+  (`Scenario_Chapter`, the number the `chapter_<n>` events carry); chapter 0, a
   New Game's opening before `chapter_1`, is `Opening` in place of
   `Chapter 0`. `<l>` is `CharacterRecords[0]`'s level (leaderboard 2's
   value). The line is made
@@ -20975,7 +20975,7 @@ designed in rather than bolted on.
 
 - **ID:** DIV-0274
 - **Date:** 2026-12-22
-- **Subsystem:** the cost of an ability, `Skill_ApCost` (`src/game/menu/char.cpp`),
+- **Subsystem:** the cost of an ability, `Ability_ApCost` (`src/game/menu/char.cpp`),
   of a dragon form's genes, `DragonGenes_SumCost`
   (`src/game/battle/dragon_cmd.cpp`), and the AP a member loses to an effect,
   `Effect_ApplyResult` (all ours); the switch in

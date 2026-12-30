@@ -221,13 +221,13 @@ extern "C" void __cdecl Scena08_PartyBitsToRecord0(void) {
 }
 
 // original 0x5510A0: state 1, once per area entered. By the area number (read
-// afresh at each test), the flags and Cond_ByteFD: drop-ins, scenario call A,
+// afresh at each test), the flags and Area_ZoneId: drop-ins, scenario call A,
 // the kind-2 sprite and the view, sprites 0 and 1 set up, an effect of kind
 // 0x13, member 1's +0 bit 0x40, a kept area change (0x6BC720), map cells, the
 // music loaded, a scene armed (run and step); then state 2 on every way out.
 extern "C" void __cdecl Scena08_EnterArea(void) {
     if (Area() == 0) {
-        if (Cond_ByteFD != 0) {
+        if (Area_ZoneId != 0) {
             SetState(2);
             return;
         }
@@ -238,7 +238,7 @@ extern "C" void __cdecl Scena08_EnterArea(void) {
         }
     }
     if (Area() == 1) {
-        if (Cond_ByteFD != 2) {
+        if (Area_ZoneId != 2) {
             SetState(2);
             return;
         }
@@ -262,17 +262,17 @@ extern "C" void __cdecl Scena08_EnterArea(void) {
     if (Area() == 2 && Flag(6) && !Flag(7)) {
         const unsigned char slot = TakeInto(::bof3::Img(scena_sc7::at::kSlot_addr));
         Camera_Angles[0] = 0xFDC4;
-        if (slot != 0xFF) Effect13(Slot850(), -0x302, Camera_Angles[1], S16(::bof3::Img(scena_sc7::at::kPitch)), 0xFF);
+        if (slot != 0xFF) Effect13(Slot850(), -0x302, Camera_Angles[1], S16(::bof3::Img(scena_sc7::at::kYaw)), 0xFF);
     }
     if (Area() == 3 && !Flag(0xE)) {
         SH_CALL(Scenario_CallA)(3);
-        ObjTrio[1].flags = static_cast<unsigned char>(ObjTrio[1].flags | 0x40);
+        Party_Members[1].flags = static_cast<unsigned char>(Party_Members[1].flags | 0x40);
     }
     if (Area() == 0xC && !Flag(0xC) && Flag(0xB)) {
         Set40();
-        const unsigned char kind = ObjTrio[0].direction;
-        const std::int32_t x = ObjTrio[0].x;
-        const std::int32_t z = ObjTrio[0].z;
+        const unsigned char kind = Party_Members[0].direction;
+        const std::int32_t x = Party_Members[0].x;
+        const std::int32_t z = Party_Members[0].z;
         PassFlags(0);
         SetRun(8);
         SetStep(0);
@@ -292,7 +292,7 @@ extern "C" void __cdecl Scena08_EnterArea(void) {
         for (unsigned i = 0; i < 0xB; ++i) SH_CALL(AreaMap_SetByte)(0x1A + i, 0x18, 0x10);
     }
     if (Area() == 0x15) {
-        if (Cond_ByteFD != 0) {
+        if (Area_ZoneId != 0) {
             SetState(2);
             return;
         }
@@ -327,7 +327,7 @@ extern "C" void __cdecl Scena08_EnterArea(void) {
         SetState(2);
         return;
     }
-    if (Cond_ByteFD == 5 && !Flag(0)) {
+    if (Area_ZoneId == 5 && !Flag(0)) {
         Set40();
         PassFlags(0);
         DropIn(0);
@@ -335,7 +335,7 @@ extern "C" void __cdecl Scena08_EnterArea(void) {
         SetStep(0);
         SetTimer(0x96);
     }
-    if (Cond_ByteFD == 1) {
+    if (Area_ZoneId == 1) {
         if (!Flag(0)) {
             DropIn(1);
             PassFlags(0x1F);
@@ -345,7 +345,7 @@ extern "C" void __cdecl Scena08_EnterArea(void) {
             PassFlags(0);
         }
     }
-    if (Cond_ByteFD == 0 && !Flag(2)) {
+    if (Area_ZoneId == 0 && !Flag(2)) {
         SH_CALL(Scenario_CallA)(2);
         DropIn(3);
         SetFlag(2);
@@ -435,14 +435,14 @@ extern "C" void __cdecl Scena08_Scene1(void) {
         SH_CALL(Scenario_CallA)(0);
         ChangeArea(0x20, 0x650000, 0x80000, 1);
         SetStep(7);
-        AreaW1f_MusicCurrent = 0xFF;
+        Area_MusicTrack = 0xFF;
         return;
     }
     case 7: {
         if (C0() != 0x16) return;
         ChangeArea(0x20, 0x640000, 0x120000, 1);
         unsigned char* const bank = Bank();
-        AreaW1f_MusicCurrent = 0xFF;
+        Area_MusicTrack = 0xFF;
         SH_CALL(Flags_Set)(bank, 0);
         SetStep(8);
         return;
@@ -525,8 +525,8 @@ extern "C" void __cdecl Scena08_Scene3(void) {
         SetLong(At(::bof3::Img(scena_sc7::at::kCounters)), 0);
         DropIn(6);
         const unsigned speed = Field_MoveSpeeds[4];
-        Kind2At(ObjTrio[0].x, ObjTrio[0].z);
-        MoveScript_F3Divisor = speed << 3;
+        Kind2At(Party_Members[0].x, Party_Members[0].z);
+        MapView_FollowStep = speed << 3;
         SetStep(1);
         return;
     }
@@ -721,7 +721,7 @@ extern "C" void __cdecl Scena08_Scene5(void) {
     switch (Step()) {
     case 0:
         ChangeArea(2, 0x4E0000, 0x340000, 0x85);
-        AreaW1f_MusicCurrent = 0xFF;
+        Area_MusicTrack = 0xFF;
         SetStep(0x64);
         return;
     case 0x64: {
@@ -735,7 +735,7 @@ extern "C" void __cdecl Scena08_Scene5(void) {
         if (C0() == 1) {
             ChangeArea(0x35, 0x3D8000, 0xD8000, 0x83);
             Area_EnterTransition = 0xFF;
-            AreaW1f_MusicCurrent = 0xFF;
+            Area_MusicTrack = 0xFF;
             SetStep(2);
         }
         [[fallthrough]];
@@ -787,7 +787,7 @@ extern "C" void __cdecl Scena08_Scene6(void) {
     case 2: {
         if (C0() != 1) return;
         const unsigned char slot = TakeInto(::bof3::Img(Scena08_Kept_addr) + 0xf);
-        if (slot != 0xFF) Effect13(EffectAt(slot), -0x318, Camera_Angles[1], S16(::bof3::Img(scena_sc7::at::kPitch)), 0x1E);
+        if (slot != 0xFF) Effect13(EffectAt(slot), -0x318, Camera_Angles[1], S16(::bof3::Img(scena_sc7::at::kYaw)), 0x1E);
         SetStep(3);
         return;
     }
@@ -917,7 +917,7 @@ extern "C" void __cdecl Scena08_Scene8(void) {
         ChangeArea(0xB, 0x138000, 0x238000, 0x84);
         Area_EnterTransition = 0xFF;
         ModeFlow_AreaTransition = 0xFF;
-        AreaW1f_MusicCurrent = 0xFF;
+        Area_MusicTrack = 0xFF;
         SetStep(1);
         return;
     case 1:
@@ -1062,7 +1062,7 @@ extern "C" void __cdecl Scena08_Scene8(void) {
         return;
     case 0x19:
         if (PostDecTimer() != 0) return;
-        SH_CALL(Music_Play)(AreaW1f_MusicCurrent, 8);
+        SH_CALL(Music_Play)(Area_MusicTrack, 8);
         SetStep(0x1A);
         return;
     case 0x1A: {
@@ -1089,10 +1089,10 @@ extern "C" void __cdecl Scena08_Scene8(void) {
         Cond_Flags[0xd6] = Scena08_Kept[0xd];
         const std::int32_t x = Long(At(::bof3::Img(Scena08_Kept_addr) + 0x4));
         const std::int32_t z = Long(At(::bof3::Img(Scena08_Kept_addr) + 0x8));
-        ObjTrio[1].x = x;
-        ObjTrio[1].z = z;
+        Party_Members[1].x = x;
+        Party_Members[1].z = z;
         const std::int32_t h = SH_CALL(AreaMap_Elevation)(x, z);
-        ObjTrio[1].height_whole = static_cast<unsigned>(h);
+        Party_Members[1].height_whole = static_cast<unsigned>(h);
         SetRun(0);
         SetStep(0);
         return;
@@ -1249,7 +1249,7 @@ extern "C" void __cdecl Scena08_Scene11(void) {
         Sprite_Kind2.x = 0x170000;
         Field_Kind2Z = 0xF0000;
         Sprite_Kind2.z = 0xF0000;
-        MoveScript_F3Divisor = speed << 3;
+        MapView_FollowStep = speed << 3;
         return;
     }
     case 2:
@@ -1319,7 +1319,7 @@ extern "C" void __cdecl Scena08_Scene11(void) {
         if (Field_Request != 0) return;
         SetStep(9);
         Request(1);
-        ScenaSc6_Load10 = 1;
+        FieldMenu_DirectTactics = 1;
         return;
     case 9:
         if (Field_Request != 0) return;
@@ -1352,7 +1352,7 @@ extern "C" void __cdecl Scena08_Scene11(void) {
         PassFlags(0);
         SH_CALL(Scenario_CallA)(6);
         ChangeArea(0x2B, 0x110000, 0x170000, 0x84);
-        AreaW1f_MusicCurrent = 0xFF;
+        Area_MusicTrack = 0xFF;
         SetTimer(0x78);
         SetStep(0xF);
         return;
@@ -1396,8 +1396,8 @@ extern "C" void __cdecl Scena08_Scene11(void) {
         SH_CALL(Music_Play)(0x64, 0x20);
         PassFlags(0x1F);
         Transition(1);
-        const std::int32_t z = ObjTrio[0].z;
-        const std::int32_t x = ObjTrio[0].x;
+        const std::int32_t z = Party_Members[0].z;
+        const std::int32_t x = Party_Members[0].x;
         C0() = 0;
         Kind2At(x, z);
         SetElevationAt(x, z);
@@ -1562,7 +1562,7 @@ extern "C" unsigned char __cdecl Scena08_ArriveHook(int x, int z) {
         return 1;
     }
     if (Area() == 0x23 && !Flag(8) && Near(xh, 0x45, 3) && Near(zh, 0x37, 3)) {
-        const unsigned char kind = ObjTrio[0].direction;
+        const unsigned char kind = Party_Members[0].direction;
         scena_sc7::at::kSlot.b_00 = kind;
         if (kind != 6 && kind != 7 && kind != 0) {
             SetRun(6);

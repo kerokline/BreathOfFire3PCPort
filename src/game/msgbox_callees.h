@@ -64,11 +64,11 @@ constexpr ::bof3::image::Va kScriptPool{0x803580};    // MessagePools, the scrip
 constexpr ::bof3::image::Va kPoolSelector{0x803584};  // u32 inside the pool header: code 0x08's sub-pool
 constexpr ::bof3::image::Va kTextRecords{0x904CDF};   // Text_Records 0x904CE0 minus one (the tail's inc esi)
 constexpr ::bof3::image::Va kCharRecords{0x903A6F};   // CharacterRecords 0x903A70 minus one, stride 164
-// kNameIndex: now ObjTrio[0].char_id (symbols.toml). u8, the member whose name control 0x03 substitutes
+// kNameIndex: now Party_Members[0].char_id (symbols.toml). u8, the member whose name control 0x03 substitutes
 constexpr ::bof3::image::Va kNameMap{0x66972C};       // u8[], that member's record index
 constexpr ::bof3::image::Va kSpeedTable{0x658E94};    // u8[]: +0 held-fast, +1 normal, by the text-speed byte
 constexpr ::bof3::image::Va kEffectTable{0x658E98};   // 4-byte records: kind, s8 offset, u16 frames
-// kTextSpeed: now ModeFlow_ConfigBytes (symbols.toml). s8, the player's message-speed option
+// kTextSpeed: now Config_MessageSpeed (symbols.toml). s8, the player's message-speed option
 constexpr ::bof3::image::Va kClipTable{0x658F00};     // u8[], by 0x7DEE58: the rows MsgBox_EffectDraw cuts off a glyph
 
 // --- Callees by address (ours since, named by symbol) ---------------------

@@ -10,8 +10,8 @@
 namespace effect_6d::at {
 
 // --- cells -------------------------------------------------------------------------
-// kLeaderX: now ObjTrio[0].x (symbols.toml). ObjTrio +0x34: the leader's x, 16.16
-// kLeaderZ: now ObjTrio[0].z (symbols.toml). ObjTrio +0x38: its z, 16.16
+// kLeaderX: now Party_Members[0].x (symbols.toml). Party_Members +0x34: the leader's x, 16.16
+// kLeaderZ: now Party_Members[0].z (symbols.toml). Party_Members +0x38: its z, 16.16
 // kStoryFlags: now Cond_Flags[0xa0] (symbols.toml). Cond_Flags + 0xA0: the bit row Flags_Set / _Clear take
 constexpr ::bof3::image::Va kKind2ZCell{0x905E62};     // Field_Kind2Z's high word (s16): sub-kind 0x62's first row
 constexpr ::bof3::image::Va kKind2XCell{0x905E66};     // Field_Kind2X's high word (s16): its first column

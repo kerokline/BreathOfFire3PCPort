@@ -51,8 +51,8 @@ unsigned char* Row14() { return Mem(::bof3::Img(Cond_Flags_addr) + 0x70); }
 
 bool Test(const unsigned char* bits, unsigned index) { return AH_CALL(Flags_Test)(bits, index) != 0; }
 
-// The low word of Cond_AngleFB, the only part any store here writes.
-void SetAngleFB(unsigned v) { SetWord(reinterpret_cast<unsigned char*>(&Cond_AngleFB), v); }
+// The low word of Camera_Yaw, the only part any store here writes.
+void SetAngleFB(unsigned v) { SetWord(reinterpret_cast<unsigned char*>(&Camera_Yaw), v); }
 
 // A state handler read from an area's .data table in place, as the
 // originals' `jmp [index * 4 + table]`: the index is not checked there. Ours
@@ -66,8 +66,8 @@ Handler StateEntry(const char* who, U table, unsigned count, unsigned index) {
 // sub-kind left as it is).
 void ArmTail(unsigned char kind, unsigned char state) {
     AH_CALL(ScriptFlags_Set40)();
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = kind;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = state;
+    B(::bof3::Img(FieldTail_Kind_addr)) = kind;
+    B(::bof3::Img(FieldTail_State_addr)) = state;
 }
 
 // fld / fstp of a float (0x42AAFA, 0x42AB0C): the bits copied, but a
@@ -84,7 +84,7 @@ short HeightAt(U x, U z) { return AH_AT(HeightFn, at::kHeightAt.v)(static_cast<s
 // Area 189: the pending area change of its walk and exit button:
 // Field_ChangeArea(the area word, x, z, the flags byte) from the four cells.
 void ChangeToPending() {
-    AH_CALL(Field_ChangeArea)(Word(Mem(::bof3::Img(AreaW0b_Place_addr))), Long(Mem(::bof3::Img(at::kPendingX.v))), Long(Mem(::bof3::Img(AreaEntry_PendingZ_addr))), B(::bof3::Img(AreaEntry_PendingFlags_addr)));
+    AH_CALL(Field_ChangeArea)(Word(Mem(::bof3::Img(AreaEntry_PendingArea_addr))), Long(Mem(::bof3::Img(at::kPendingX.v))), Long(Mem(::bof3::Img(AreaEntry_PendingZ_addr))), B(::bof3::Img(AreaEntry_PendingFlags_addr)));
 }
 
 // The Desert of Death walk's facing for the next area: Area189_FacingJitter[Rand() & 3] +
@@ -92,7 +92,7 @@ void ChangeToPending() {
 void JitterFacing() {
     const unsigned r = static_cast<unsigned>(AH_CALL(Rand)()) & 3;
     const unsigned char* const cur = Cur();
-    B(::bof3::Img(AreaW3g_HealByte_addr)) = static_cast<unsigned char>((B(::bof3::Img(Area189_FacingJitter_addr) + r) + cur[8]) & 0xF);
+    B(::bof3::Img(ReturnPoint_Facing_addr)) = static_cast<unsigned char>((B(::bof3::Img(Area189_FacingJitter_addr) + r) + cur[8]) & 0xF);
 }
 
 // A 16.16 coordinate's high word with its low byte cleared, signed (the
@@ -132,12 +132,12 @@ extern "C" void __cdecl Area189_Tail50(void) {
     if (Field_Request == 2) return;
     AH_CALL(ScriptFlags_Clear40)();
     const unsigned char bits = Field_StatusBits;
-    const unsigned char state = B(::bof3::Img(AreaW0c_TailState_addr));
+    const unsigned char state = B(::bof3::Img(FieldTail_State_addr));
     Field_StatusBits = static_cast<unsigned char>(bits & 0xFE);
     if (state != 0) AH_CALL(Field_ChangeArea)(0x96, 0x180000, 0x300000, 1);
     else AH_CALL(Field_ChangeArea)(0xC1, 0x1A8000, 0x1C0000, 1);
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 0;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 0;
+    B(::bof3::Img(FieldTail_State_addr)) = 0;
 }
 
 // original 0x42A8B0 (Field_LeaderStates[13], 0x66094C): Area189_LeaderStates
@@ -149,7 +149,7 @@ extern "C" void __cdecl Area189_LeaderRun(void) {
 // original 0x42A8D0 (Area189_LeaderStates 0): the Desert of Death walk set up.
 // Gte_SetGeomOffset(0xA0, 0xB9), Gte_SetGeomScreen(0x12C); Camera_Angles[0]
 // 0xFD12; the leader's facing +8 = the byte 0x904153; Camera_Distance 0xF280;
-// MapView_Redraw 4; Cond_AngleFB's low word ((2 - that byte, read again) &
+// MapView_Redraw 4; Camera_Yaw's low word ((2 - that byte, read again) &
 // 0xF) << 8; Field_Kind2X / Z the leader's x / z; +0x3C the height at (x, z)
 // (0x511C10) << 16; Area189_ZeroSpeeds; +0x24, +0x4B 0; Field_StepCount 0.
 // The pace: (Rand() & 0x1F) + 0x96, doubled when any of Party_Count(0)'s
@@ -160,10 +160,10 @@ extern "C" void __cdecl Area189_LeaderStart(void) {
     AH_CALL(Gte_SetGeomOffset)(0xA0, 0xB9);
     AH_CALL(Gte_SetGeomScreen)(0x12C);
     unsigned char* cur = Cur();
-    const unsigned char facing = B(::bof3::Img(AreaW3g_HealByte_addr));
+    const unsigned char facing = B(::bof3::Img(ReturnPoint_Facing_addr));
     Camera_Angles[0] = static_cast<short>(0xFD12);
     cur[8] = facing;
-    const unsigned char again = B(::bof3::Img(AreaW3g_HealByte_addr));
+    const unsigned char again = B(::bof3::Img(ReturnPoint_Facing_addr));
     Camera_Distance = static_cast<short>(0xF280);
     MapView_Redraw = 4;
     SetAngleFB(((2u - again) & 0xF) << 8);
@@ -179,19 +179,19 @@ extern "C" void __cdecl Area189_LeaderStart(void) {
     std::int32_t pace = static_cast<std::int32_t>((static_cast<U>(AH_CALL(Rand)()) & 0x1F) + 0x96);
     const unsigned count = static_cast<unsigned>(AH_CALL(Party_Count)(0)) & 0xFF;
     for (unsigned i = 0; i < count; ++i) {
-        if (AH_CALL(Actor_EquipCount)(ObjTrio[i].char_index, 3, 0x15) != 0) {
+        if (AH_CALL(Actor_EquipCount)(Party_Members[i].char_index, 3, 0x15) != 0) {
             pace <<= 1;
             break;
         }
     }
     for (unsigned i = 0; i < count; ++i) {
-        if (AH_CALL(Actor_EquipCount)(ObjTrio[i].char_index, 3, 0x14) != 0) {
+        if (AH_CALL(Actor_EquipCount)(Party_Members[i].char_index, 3, 0x14) != 0) {
             pace >>= 1;
             break;
         }
     }
     if (Cond_ByteFF == 0) pace <<= 1;
-    SetWord(Mem(::bof3::Img(ObjTrio_addr) + 0x134), static_cast<unsigned>(pace));
+    SetWord(Mem(::bof3::Img(Party_Members_addr) + 0x134), static_cast<unsigned>(pace));
     AH_CALL(Flags_Clear)(StoryFlags(), 0x75);
     AH_CALL(Flags_Clear)(StoryFlags(), 0x76);
     AH_CALL(Flags_Clear)(StoryFlags(), 0x8B);
@@ -236,7 +236,7 @@ extern "C" void __cdecl Area189_LeaderProject(void) {
 // Area189_StepArrive): nothing under Field_ScriptFlags bit 8,
 // Field_ScriptFlags2 bit 6 or Field_Request, or while Area189_ExitButton or
 // Area189_MenuButton answers. Area189_TurnInput: 0 - +9 = 0 and
-// Area189_LeaderHalt; 1 - Field_State +0x137 = 1, Cond_AngleFB's low word =
+// Area189_LeaderHalt; 1 - Field_State +0x137 = 1, Camera_Yaw's low word =
 // (it + the s8 +0xB) & 0xFFF, +2 = 4; 2 - Area189_StepBegin, then the point
 // +9 steps on (x + +0xC * +9, z + +0x10 * +9, 32-bit): its blocks (the high
 // words with the low byte cleared, signed) x 0x1000..0x1400 with z from
@@ -258,7 +258,7 @@ extern "C" void __cdecl Area189_LeaderControl(void) {
     case 1: {
         Field_State[0x137] = 1;
         unsigned char* const cur = Cur();
-        SetAngleFB((static_cast<U>(Cond_AngleFB) + static_cast<U>(static_cast<std::int32_t>(static_cast<signed char>(cur[0xB])))) & 0xFFF);
+        SetAngleFB((static_cast<U>(Camera_Yaw) + static_cast<U>(static_cast<std::int32_t>(static_cast<signed char>(cur[0xB])))) & 0xFFF);
         cur[2] = 4;
         return;
     }
@@ -303,12 +303,12 @@ extern "C" void __cdecl Area189_LeaderStep(void) {
     AH_CALL(Area189_StepMove)();
 }
 
-// original 0x42AD60 (Area189_LeaderStates 4): Cond_AngleFB's low word = (it +
+// original 0x42AD60 (Area189_LeaderStates 4): Camera_Yaw's low word = (it +
 // the s8 +0xB) & 0xFFF; equal to ((2 - +8) & 0xF) << 8: Field_State +0x137 =
 // 0, +2 = 2.
 extern "C" void __cdecl Area189_LeaderTurn(void) {
     unsigned char* const cur = Cur();
-    const U angle = (static_cast<U>(Cond_AngleFB) + static_cast<U>(static_cast<std::int32_t>(static_cast<signed char>(cur[0xB])))) & 0xFFF;
+    const U angle = (static_cast<U>(Camera_Yaw) + static_cast<U>(static_cast<std::int32_t>(static_cast<signed char>(cur[0xB])))) & 0xFFF;
     SetAngleFB(angle);
     const U target = ((2u - cur[8]) & 0xF) << 8;
     if (target != angle) return;
@@ -455,7 +455,7 @@ extern "C" void __cdecl Area189_StepArrive(void) {
     const unsigned flags = Field_ScriptFlags;
     Field_Kind2Z = rv::As<records::SpriteHead>(cur)->z;
     MapView_Redraw = 2;
-    if ((flags & 0x20) == 0 && Field_StepCount >= Word(Mem(::bof3::Img(ObjTrio_addr) + 0x134))) {
+    if ((flags & 0x20) == 0 && Field_StepCount >= Word(Mem(::bof3::Img(Party_Members_addr) + 0x134))) {
         // the pace's steps walked: the edge count 0; a flag for each of six
         // blocks the leader stands on; area 0x7D at (0x190000, 0x190000),
         // flags 4, the facing jittered
@@ -467,7 +467,7 @@ extern "C" void __cdecl Area189_StepArrive(void) {
             AH_CALL(Flags_Set)(StoryFlags(), m.flag);
             cur = Cur();
         }
-        SetWord(Mem(::bof3::Img(AreaW0b_Place_addr)), 0x7D);
+        SetWord(Mem(::bof3::Img(AreaEntry_PendingArea_addr)), 0x7D);
         SetLong(Mem(::bof3::Img(at::kPendingX.v)), 0x190000);
         SetLong(Mem(::bof3::Img(AreaEntry_PendingZ_addr)), 0x190000);
         B(::bof3::Img(AreaEntry_PendingFlags_addr)) = 4;
@@ -507,14 +507,14 @@ extern "C" unsigned char __cdecl Area189_ExitButton(void) {
     const unsigned e = Cond_ByteFF == 0 ? 1u : 0u;
     B(::bof3::Img(AreaEntry_PendingFlags_addr)) = 4;
     const U place = ::bof3::Img(Area189_ExitPlaces_addr) + e * 3;
-    SetWord(Mem(::bof3::Img(AreaW0b_Place_addr)), B(place));
+    SetWord(Mem(::bof3::Img(AreaEntry_PendingArea_addr)), B(place));
     SetLong(Mem(::bof3::Img(at::kPendingX.v)), static_cast<std::int32_t>(static_cast<U>(B(place + 1)) << 16));
     SetLong(Mem(::bof3::Img(AreaEntry_PendingZ_addr)), static_cast<std::int32_t>(static_cast<U>(B(place + 2)) << 16));
     const unsigned char* const cur = Cur();
-    SetLong(Mem(::bof3::Img(AreaW2d_ReturnPoint_addr)), rv::As<records::SpriteHead>(cur)->x);
-    SetLong(Mem(::bof3::Img(AreaW4d_ReturnZ_addr)), rv::As<records::SpriteHead>(cur)->z);
+    SetLong(Mem(::bof3::Img(ReturnPoint_X_addr)), rv::As<records::SpriteHead>(cur)->x);
+    SetLong(Mem(::bof3::Img(ReturnPoint_Z_addr)), rv::As<records::SpriteHead>(cur)->z);
     const unsigned char saved = B(::bof3::Img(at::kSavedCount.v));
-    SetWord(Mem(::bof3::Img(AreaW4d_ReturnArea_addr)), Game_AreaNumber);
+    SetWord(Mem(::bof3::Img(ReturnPoint_Area_addr)), Game_AreaNumber);
     B(::bof3::Img(at::kSavedCount.v)) = static_cast<unsigned char>(saved + 1);
     JitterFacing();
     ChangeToPending();

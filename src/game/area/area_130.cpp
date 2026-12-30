@@ -39,7 +39,7 @@ unsigned char* StoryFlags() { return Mem(::bof3::Img(Cond_Flags_addr) + 0xa0); }
 
 unsigned char* EffectAt(unsigned slot) { return rv::Bytes(Effect_Objects) + slot * at::kEffectStride; }
 
-unsigned char* PartyAt(unsigned member) { return rv::Bytes(&ObjTrio[member]); }
+unsigned char* PartyAt(unsigned member) { return rv::Bytes(&Party_Members[member]); }
 
 // The choice's answer as the choices read it with movsx.
 int Answer() { return static_cast<signed char>(B(::bof3::Img(AreaW0c_ChoiceAnswer_addr))); }
@@ -149,8 +149,8 @@ extern "C" void __cdecl Area130_GiveKeyItem10(void) { AH_CALL(KeyItem_Add)(0xA);
 // 63 (0x3F) with sub-kind 0; al 0. The tail's state is the step byte.
 extern "C" unsigned char __cdecl Area130_Trigger65(unsigned char*, unsigned char*) {
     AH_CALL(ScriptFlags_Set40)();
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 0x3F;
-    B(::bof3::Img(AreaW0c_TailSub_addr)) = 0;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 0x3F;
+    B(::bof3::Img(FieldTail_Arg_addr)) = 0;
     return 0;
 }
 
@@ -166,7 +166,7 @@ extern "C" void __cdecl Area130_TailGiveItem(void) {
     const unsigned char step = B(::bof3::Img(MoveScript_PartyRecords_addr) + 0x65);
     if (step == 0) {
         if (Field_Request == 2) return;
-        const unsigned pick = B(::bof3::Img(AreaW3c_ItemPick_addr));
+        const unsigned pick = B(::bof3::Img(Shisu_Rank_addr));
         if (pick <= 5) {
             const unsigned category = kItems[pick][0], item = kItems[pick][1];
             unsigned char* const name = AH_CALL(Item_NamePtr)(category, item);
@@ -183,8 +183,8 @@ extern "C" void __cdecl Area130_TailGiveItem(void) {
         AH_CALL(Sound_PlayEffect)(0x106);
         AH_CALL(Flags_Set)(StoryFlags(), 0x98);
         AH_CALL(ScriptFlags_Clear40)();
-        B(::bof3::Img(AreaW0a_TailKind_addr)) = 0;
-        B(::bof3::Img(AreaW0c_TailSub_addr)) = 0;
+        B(::bof3::Img(FieldTail_Kind_addr)) = 0;
+        B(::bof3::Img(FieldTail_Arg_addr)) = 0;
     }
 }
 
@@ -192,7 +192,7 @@ extern "C" void __cdecl Area130_TailGiveItem(void) {
 // 33, 45, 65, 87, 88, 115, 121, 151, 152, area 33's and 121's handlers 2 / 3,
 // area 187's choice 1): answer 0: the tail state 2; the message 0xFFFF.
 extern "C" void __cdecl Area130_ChoiceTailState2(void) {
-    if (B(::bof3::Img(AreaW0c_ChoiceAnswer_addr)) == 0) B(::bof3::Img(AreaW0c_TailState_addr)) = 2;
+    if (B(::bof3::Img(AreaW0c_ChoiceAnswer_addr)) == 0) B(::bof3::Img(FieldTail_State_addr)) = 2;
     SetMessage(0xFFFF);
 }
 

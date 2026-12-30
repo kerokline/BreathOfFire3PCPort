@@ -28,9 +28,9 @@ namespace at {
 constexpr ::bof3::image::Va kMessage{0x7DEE48};
 // The field-frame mode bytes: the tail kind Field_ModeTailRun runs by
 // (Field_ModeTailKinds 0x662CE8), its state, a sub-kind, and a word timer.
-// kTailKind: now AreaW0a_TailKind (symbols.toml).
-// kTailState: now AreaW0c_TailState (symbols.toml).
-// kTailSub: now AreaW0c_TailSub (symbols.toml).
+// kTailKind: now FieldTail_Kind (symbols.toml).
+// kTailState: now FieldTail_State (symbols.toml).
+// kTailSub: now FieldTail_Arg (symbols.toml).
 constexpr ::bof3::image::Va kTailTimer{0x9039F6};
 // The movement script's four counters (MoveScript_CounterOps, ops A0..AF).
 constexpr ::bof3::image::Va kCounter0{0x903848};
@@ -44,7 +44,7 @@ constexpr ::bof3::image::Va kCounter3{0x90384B};
 // kCondRow13: now Cond_Flags[0x68] (symbols.toml).
 // A byte area 113's choice 0 compares with 6 (the first byte after the
 // inventory block 0x904098..0x9045F4, docs/scena_sx.md; no reader named).
-// kByte9045F4: now FieldE1_Rank (symbols.toml).
+// kByte9045F4: now Fishing_Rank (symbols.toml).
 // A byte areas 37, 50, 98 and 113's choices set to 6 beside the message they
 // open; no reader read this round.
 // kAnswerMark: now AreaW0c_AnswerMark (symbols.toml).
@@ -55,15 +55,15 @@ constexpr ::bof3::image::Va kFocusObject{0x903804};
 // its bit 0 (area_w1c_callees.h's kByte803490).
 // kPartyRecords: now MoveScript_PartyRecords (symbols.toml).
 constexpr ::bof3::image::Va kByte803490{0x803490};
-// The leader's record (ObjTrio record 0): its pose byte +8, the member id
+// The leader's record (Party_Members record 0): its pose byte +8, the member id
 // +0x89, x +0x34 (high word +0x36), z +0x38 (high word +0x3A).
-// kLeader: now ObjTrio (symbols.toml).
-// kLeaderPose: now ObjTrio[0].direction (symbols.toml).
-// kLeaderMember: now ObjTrio[0].char_id (symbols.toml).
-// kLeaderX: now ObjTrio[0].x (symbols.toml).
-// kLeaderZ: now ObjTrio[0].z (symbols.toml).
-// kLeaderXHigh: now ObjTrio[0].x_whole (symbols.toml).
-// kLeaderZHigh: now ObjTrio[0].z_whole (symbols.toml).
+// kLeader: now Party_Members (symbols.toml).
+// kLeaderPose: now Party_Members[0].direction (symbols.toml).
+// kLeaderMember: now Party_Members[0].char_id (symbols.toml).
+// kLeaderX: now Party_Members[0].x (symbols.toml).
+// kLeaderZ: now Party_Members[0].z (symbols.toml).
+// kLeaderXHigh: now Party_Members[0].x_whole (symbols.toml).
+// kLeaderZHigh: now Party_Members[0].z_whole (symbols.toml).
 constexpr std::uint32_t kPartyStride = 0x14C;
 // The leader's zone counter (record 0 +0x134; area_w1f_callees.h's
 // kLeaderZone): area 110's init sets Field_StepCount from it.

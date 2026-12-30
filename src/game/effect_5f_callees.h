@@ -8,10 +8,10 @@
 
 namespace effect_5f::at {
 
-// --- the leader: ObjTrio record 0's point (ObjTrio + 0x34 / + 0x38, 16.16) ----
-// kLeaderX: now ObjTrio[0].x (symbols.toml).
-// kLeaderZ: now ObjTrio[0].z (symbols.toml).
-constexpr std::uint32_t kObjTrioStride = 0x14C;   // ObjTrio's records
+// --- the leader: Party_Members record 0's point (Party_Members + 0x34 / + 0x38, 16.16) ----
+// kLeaderX: now Party_Members[0].x (symbols.toml).
+// kLeaderZ: now Party_Members[0].z (symbols.toml).
+constexpr std::uint32_t kObjTrioStride = 0x14C;   // Party_Members's records
 constexpr unsigned kObjTrioCount = 3;
 
 // --- Cond_Flags' story row (Flags_Test's bank) ---------------------------------

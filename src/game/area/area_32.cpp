@@ -82,14 +82,14 @@ void SpawnEffect50(std::int32_t lift, unsigned char timer) {
 }  // namespace
 
 // original 0x403880 (Area32_Choices[0]; PSX 0x801F363C): message 0xFFFF; answer 1 plays
-// animation 0x80 on the leader (Sprite_Current made ObjTrio for the call,
+// animation 0x80 on the leader (Sprite_Current made Party_Members for the call,
 // then put back).
 extern "C" void __cdecl Area32_ChoiceLeaderAnim(void) {
     const unsigned char answer = B(::bof3::Img(AreaW0c_ChoiceAnswer_addr));
     SetMessage(0xFFFF);
     if (answer != 1) return;
     unsigned char* const kept = Sprite_Current;
-    Sprite_Current = rv::Bytes(ObjTrio);
+    Sprite_Current = rv::Bytes(Party_Members);
     AH_CALL(Sprite_SetAnimation)(0x80);
     Sprite_Current = kept;
 }

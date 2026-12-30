@@ -27,10 +27,10 @@ inline auto& kEffectSlot = SharedScratch.b_00;  // u8: the effect slot just take
 // kFlagBank: now Chapter_FlagRow (symbols.toml). unsigned char *: the chapter's flag row
 // kRow2: now Cond_Flags[0x10] (symbols.toml). Cond_Flags + 8 * 2: chapter 2's row; Scena02_Start clears
                                                    // its first dword, the object hook passes it
-// kAreaByte: now AreaW1f_MusicCurrent (symbols.toml). u8 some scenes store after an area change
+// kAreaByte: now Area_MusicTrack (symbols.toml). u8 some scenes store after an area change
 constexpr std::uint32_t kLeadMember = 0x904062;    // u8: the party's first member (0, 3, 4 tested)
 // kFrameByte: now Area_EnterTransition (symbols.toml). u8 Scena02_Scene04 steps 6 and 8 set to 1
-// kExtraWord: now AreaW2c_LastArea (symbols.toml). u16 just past Sprite_ObjectsExtra: area 0x10's test (0x5A)
+// kExtraWord: now Area_Previous (symbols.toml). u16 just past Sprite_ObjectsExtra: area 0x10's test (0x5A)
 // kMemberSeven: now Field_Members[0x13b] (symbols.toml). u8: Scena02_Scene10 step 0xF waits while it is 7
 constexpr std::uint32_t kChoiceBits = 0x7DEE44;    // u8, bit 1: the message box's choice made
 
@@ -53,7 +53,7 @@ constexpr std::uint32_t kMemberItems = 0x7E;
 // as Scena02_Scene0B and 1B open it.
 // kShopObject: now ModeStates_ShopObject (symbols.toml). u8: 0xFE
 // kShopByteA: now BattleE1_Mode (symbols.toml). u8: 0
-// kShopByteB: now ScenaSc1_ShopByteB (symbols.toml). u8: 0
+// kShopByteB: now ShopStates_ShopNumber (symbols.toml). u8: 0
 constexpr std::uint32_t kShopByteC = 0x929EC2;     // u8: 1
 
 }  // namespace at
@@ -68,7 +68,7 @@ constexpr ::bof3::image::CodeVa kItemPut{bof3::addr::AbilityList_Add};       // 
 constexpr ::bof3::image::CodeVa kInventoryTake{bof3::addr::Inventory_Remove}; // (category, item, count): the item's count lowered
 constexpr ::bof3::image::CodeVa kMoneyTake{bof3::addr::Zenny_Sub};     // unsigned char (amount, flag): al 0 when the party has too little
 constexpr ::bof3::image::CodeVa kMoneyGive{bof3::addr::Zenny_Add};     // (amount, flag): the party's money raised
-constexpr ::bof3::image::CodeVa kTurnTest{bof3::addr::Camera_TurnFBToDegrees};      // unsigned char (s16 a, s8 b): 0x57C650 on the two scaled, al tested - nobody's
+constexpr ::bof3::image::CodeVa kTurnTest{bof3::addr::Camera_TurnYawToDegrees};      // unsigned char (s16 a, s8 b): 0x57C650 on the two scaled, al tested - nobody's
 
 using VoidFn = void (__cdecl*)();
 using PartyPlaceFn = void (__cdecl*)(int, int, unsigned);

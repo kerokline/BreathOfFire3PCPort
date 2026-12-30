@@ -48,7 +48,7 @@ the hack's entrance in place of the cell's link.
 - `0x8019C244`, every idle field frame **off** the world map: the first
   town `i` (0..10) whose area id (GAME `0x801CA6EC`, 11 halfwords) equals
   `Game_AreaNumber` sets bit `i`.
-- `0x801BB81C`, every idle field frame anywhere: when `AreaW0b_PartySet`
+- `0x801BB81C`, every idle field frame anywhere: when `PartySet_Current`
   (block `+0x74C`) is not `0xFF`, its low seven bits are at least 7 and not
   12, and bit 31 is clear, the word becomes exactly bit 31 - every town
   forgotten, once. This is the hack's story lock: the towns visited before

@@ -29,12 +29,12 @@ like in play has not been measured; the descriptions below are the code's.
 
 `symbols.toml` gives each function to the instruction. In outline:
 
-- **Wall of Fire (MAGIC144)** is MAGIC092 (group S20's `Magic092_*`, read
+- **Wall of Fire (MAGIC144)** is MAGIC092 (group S20's `Fireblast_*`, read
   one id down Fireblast) with one child instead of one per actor. The two
   overlays share code both ways: MAGIC092's child and motes run this
   overlay's `WallOfFireChild_WaitFlame`, `WallOfFire_DrawDisc`, flame and
   spark steps and `WallOfFireSpark_Draw` by address, and this overlay's flame
-  draws with `Magic092_DrawFlame` and grows with `Magic092_FlameGrow`.
+  draws with `Fireblast_DrawFlame` and grows with `Fireblast_FlameGrow`.
   - `WallOfFire_Task`, the kind-2 task: a two-entry stack table by +1
     (`WallOfFire_Start`, `MagicFx_EndWhenChildrenDone`), then a walk of its
     own pool `WallOfFire_Pool` (48 records of 0x84 at `0x6A5680`): each live
@@ -56,9 +56,9 @@ like in play has not been measured; the descriptions below are the code's.
     +9 0x10 on), the rim 1.
   - The flame (`WallOfFireFlame_*` through `WallOfFireFlame_Steps`): `_Start`
     (the owner's position, +9 / +0xA 1), `_Rise` (+9 up by 4 to 0x11),
-    `Magic092_FlameGrow` (+9 to 0x19, then the owner's +0xB bit 7), `_Fade`
+    `Fireblast_FlameGrow` (+9 to 0x19, then the owner's +0xB bit 7), `_Fade`
     (+9 down by 2, +0xA up on odd frames; at 1 the owner's count down and the
-    record freed); drawn by `Magic092_DrawFlame` at its screen point.
+    record freed); drawn by `Fireblast_DrawFlame` at its screen point.
   - The sparks (`WallOfFireSpark_*` through `WallOfFireSpark_Steps`):
     `_Start`, `MagicFx_CountUp9By2`, `_Wait` (the owner's bit 7), `_End` (+9
     down; at 0 the count down and the record freed); drawn 16 pixels left
@@ -127,7 +127,7 @@ bound or renamed here):
 §5), called the same way.
 
 By name, already ours: `MagicFx_EndWhenChildrenDone`, `MagicFx_CountUp9By2`
-(S30), `MagicFx_DoneAndFree` (E), `Magic092_FlameGrow`, `Magic092_DrawFlame`
+(S30), `MagicFx_DoneAndFree` (E), `Fireblast_FlameGrow`, `Fireblast_DrawFlame`
 (S20), `MagicFx_PushActorMatrix`, and the GTE / GPU / sprite / sound
 library.
 
@@ -178,7 +178,7 @@ rounds each, with no harness edits; what the harness lacks is built in
     `0x4941B0` logs the three vertices it compares (`deref` 8 each) and
     answers garbage, so both sides of the cull are taken;
   - `BattleActor_UpdateScreenXY`, `BattleTask_FreeCurrent` and
-    `Magic092_DrawFlame` log `Sprite_Current` and the owner (a walk that
+    `Fireblast_DrawFlame` log `Sprite_Current` and the owner (a walk that
     forgets to swap them shows);
   - this group's own functions called directly, by address: the mote
     dispatcher and the draws as `kPhase`, `WallOfFire_PoolAlloc` as a byte

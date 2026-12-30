@@ -757,7 +757,7 @@ unsigned LayerFor(unsigned index, unsigned layer) {
     // paint and ground (the hut stands behind, up-left). The owner's eye,
     // 2026-10-30 night: "render on top of the road".
     if (g_mountain_passes && Game_AreaNumber == 87 && (cell_z == 0x1C || cell_z == 0x1B) && cell_x == 0x38) {
-        const unsigned char* const trio = Wide(const unsigned char*, ::bof3::Img(ObjTrio_addr));
+        const unsigned char* const trio = Wide(const unsigned char*, ::bof3::Img(Party_Members_addr));
         if (sprite >= trio && sprite < trio + 3u * 0x14Cu) {
             drawn_in = layer + static_cast<unsigned>(g_ahead);
             if (drawn_in > 0x36) drawn_in = 0x36;

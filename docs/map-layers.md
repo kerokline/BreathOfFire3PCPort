@@ -48,12 +48,12 @@ calls it. Otherwise:
 
 1. **Follow.** `MapView_FocusX` `0x929F14` steps toward the kind-2 object:
    the difference is `((0x7FFF - x) << 8) - (Field_Kind2X & 0xFFFF8000)`, and
-   a non-zero one moves x by `MoveScript_F3Divisor` with its sign, moves
+   a non-zero one moves x by `MapView_FollowStep` with its sign, moves
    `MapView_ScrollX` `0x92BEE0` and `MapView_ElevationOffset` back by the same
    step, and sets `Field_Kind2Hold`. `MapView_FocusZ` `0x929F18` does the same
    against `Field_Kind2Z` with `0x8000`, moving `MapView_ScrollX` forward
    instead. While either moved, or the hold is still set,
-   `MoveScript_FAWord` is added to `MapView_Elevation` (and twice it taken
+   `MapView_FollowRise` is added to `MapView_Elevation` (and twice it taken
    from the offset unless `AreaMap_Word1E` `0x8CB59E` is set), the redraw byte
    is 2, and the hold is cleared once both differences are 0.
 2. **Scroll.** `MapView_ScrollX` at `0x200` or more shifts the view a column
@@ -80,7 +80,7 @@ the layer lists that `Sprite_DrawPass` merges with the sprites
 - **Set-up.** `DrawLayers_Reset`, `DrawTable_Count` 0, bit 0 of
   `MapView_BuildFlags` `0x929ED8` cleared.
 - **Inset** - columns off each side, by the camera: `(0x160 - |s16
-  Cond_AngleFB - 0x200|) / 50`, less 1 (not below 0), less `Camera_Distance /
+  Camera_Yaw - 0x200|) / 50`, less 1 (not below 0), less `Camera_Distance /
   650` (0 if that is more), less 2 more (not below 0) with bit 0 of
   `Field_InputFlags`, and 0 outright when `Cond_ByteFE` is `0x23`. Written to
   `Scratch_Swap` and `MapView_Inset`, the one `DrawLayer_Open` reads.

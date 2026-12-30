@@ -22,7 +22,7 @@ using namespace move_script;
 
 // Sprite_Current, as rv::Current<records::SpriteObject>(), may be a Sprite_Objects
 // record or another family whose first 0x80 bytes are a sprite object's (an
-// ObjTrio member, the kind-2 object), so only that part is named.
+// Party_Members member, the kind-2 object), so only that part is named.
 
 std::uint32_t Address(const volatile void* p) { return Low32(p); }
 

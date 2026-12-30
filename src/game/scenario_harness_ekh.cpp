@@ -79,15 +79,15 @@ sh::Clone g_clones[] = {
     // before 0x65429C, the next dispatcher's (state_span 6)
     {"E1D EffectKind21_Run", bof3::addr::EffectKind21_Run, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, InPlace(bof3::addr::EffectKind21_Run), 0, false, Shape::kEffect, 0, 6, 0, 0x21},
     // kEffect, a kind-0x18 sub-state dispatcher: E5A's 0x4FD470
-    // EffectKind18_04_Run, EffectKind18_States[4]: jmp [0x65DAE8
-    // (EffectKind18_04_States) + +2 * 4]; four code pointers,
+    // EffectKind18Sub04_Run, EffectKind18_States[4]: jmp [0x65DAE8
+    // (EffectKind18Sub04_States) + +2 * 4]; four code pointers,
     // then bytes (sub_span 4)
-    {"E5A EffectKind18_04_Run", bof3::addr::EffectKind18_04_Run, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, InPlace(bof3::addr::EffectKind18_04_Run), 0, false, Shape::kEffect, 0, 0, 4, 0x18},
+    {"E5A EffectKind18Sub04_Run", bof3::addr::EffectKind18Sub04_Run, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, InPlace(bof3::addr::EffectKind18Sub04_Run), 0, false, Shape::kEffect, 0, 0, 4, 0x18},
     // kEffect, a kind-0x18 sub-state: E5B's 0x500D20 EffectKind18Sub0F_Open,
     // entry 3 of 0x65E068 EffectKind18Sub0F_States (the table of 0x500930
     // EffectKind18Sub0F_Run = EffectKind18_States[15]; six entries before
     // 0x65E080, 0x5011A0's): +2 = 4 when the leader stands within two cells of
-    // the record, unless Cond_ByteFD is 0 and Cond_ByteFE equals +0xA
+    // the record, unless Area_ZoneId is 0 and Cond_ByteFE equals +0xA
     {"E5B EffectKind18Sub0F_Open", bof3::addr::EffectKind18Sub0F_Open, 0xD1, nullptr, 0, nullptr, 0, nullptr, 0, InPlace(bof3::addr::EffectKind18Sub0F_Open), 0, false, Shape::kEffect, 0, 16, 6, 0x18},
     // kCall answering in eax: E2E's 0x479970 EffectAngle_Mean (a, b): the mean of two 12-bit
     // angles, the short way round
@@ -112,7 +112,7 @@ sh::Clone g_clones[] = {
 static_assert(sizeof g_clones / sizeof g_clones[0] == kCount, "one enum entry a clone, in order");
 
 // The tables the two dispatchers jump through, swapped for recorders on both sides.
-// (EffectKind21_States, EffectKind18_04_States: data, whose names are macros
+// (EffectKind21_States, EffectKind18Sub04_States: data, whose names are macros
 // casting the address - the literals stay.)
 const sh::DataTable kTables[] = {{0x654284, 6}, {0x65DAE8, 4}};
 const std::uint8_t kKinds[] = {0x01, 0x18, 0x21, 0x23, 0x2E};
@@ -127,8 +127,8 @@ void Seed(unsigned k) {
         break;
     case kSubState: {
         // the leader within, at and past two cells of the record half the time;
-        // Cond_ByteFD 0 and Cond_ByteFE equal to +0xA a third of the time each
-        unsigned char* const leader = rv::Bytes(ObjTrio);
+        // Area_ZoneId 0 and Cond_ByteFE equal to +0xA a third of the time each
+        unsigned char* const leader = rv::Bytes(Party_Members);
         s[1] = 15;   // EffectKind18_States[15], 0x500930, whose +2 table holds this state
         if (sh::Half()) {
             const std::int32_t dx = static_cast<std::int32_t>(sh::Next() % 5) - 2, dz = static_cast<std::int32_t>(sh::Next() % 5) - 2;
@@ -137,7 +137,7 @@ void Seed(unsigned k) {
             for (unsigned i = 0; i < 4; ++i) leader[0x34 + i] = static_cast<unsigned char>(x >> (8 * i));
             for (unsigned i = 0; i < 4; ++i) leader[0x38 + i] = static_cast<unsigned char>(z >> (8 * i));
         }
-        if (sh::Next() % 3 == 0) sh::Mem(Cond_ByteFD_addr)[0] = 0;
+        if (sh::Next() % 3 == 0) sh::Mem(Area_ZoneId_addr)[0] = 0;
         if (sh::Next() % 3 == 0) sh::Mem(Cond_ByteFE_addr)[0] = s[0xA];
         if (sh::Half()) s[8] = 0;
         break;

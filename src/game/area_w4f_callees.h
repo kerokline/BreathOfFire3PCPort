@@ -34,8 +34,8 @@ namespace at {
 constexpr ::bof3::image::Va kMessage{0x7DEE48};
 // The field-frame mode bytes: the tail kind Field_ModeTailRun runs by
 // (Field_ModeTailKinds 0x662CE8) and its state (s8).
-// kTailKind: now AreaW0a_TailKind (symbols.toml).
-// kTailState: now AreaW0c_TailState (symbols.toml).
+// kTailKind: now FieldTail_Kind (symbols.toml).
+// kTailState: now FieldTail_State (symbols.toml).
 // The movement script's counters (MoveScript_CounterOps, ops A0..AF): 0, 1
 // and 3; the byte after MoveScript_Var7 (the run's step, as the chapters use
 // it); the scratch word the event ops keep the new object's index in
@@ -55,10 +55,10 @@ constexpr ::bof3::image::Va kFocusObject{0x903804};
 // kCondRow14: now Cond_Flags[0x70] (symbols.toml).
 // The chapter's flag row (a pointer the chapters keep at 0x929ED0).
 constexpr ::bof3::image::Va kFlagRow{0x929ED0};
-// The party records (ObjTrio, 0x14C each): the leader's +0x89 (0x802DC9;
+// The party records (Party_Members, 0x14C each): the leader's +0x89 (0x802DC9;
 // the record k's is k * 0x14C on), and the +0x80 block (0xA4 bytes from
 // 0x802DC0) area 192's pass copies each member's character record into.
-// kLeader89: now ObjTrio[0].char_id (symbols.toml).
+// kLeader89: now Party_Members[0].char_id (symbols.toml).
 constexpr ::bof3::image::Va kParty80{0x802DC0};
 constexpr std::uint32_t kPartyStride = 0x14C;
 // The party list (a member id a byte, Field_MemberCount of them) and
@@ -87,9 +87,9 @@ constexpr unsigned kCharCount = 8;
 // area word at +8; the byte +0xA cleared on the way back, the byte +0xB area
 // 193's tail sets to 2 (menu_lists_callees.h calls +0xA kCampFlag).
 constexpr ::bof3::image::Va kReturnPoint{0x904148};
-// kReturnArea: now AreaW4d_ReturnArea (symbols.toml).
-// kReturnByteA: now AreaW3c_CampFlag (symbols.toml).
-// kReturnByteB: now AreaW3g_HealByte (symbols.toml).
+// kReturnArea: now ReturnPoint_Area (symbols.toml).
+// kReturnByteA: now ReturnPoint_Away (symbols.toml).
+// kReturnByteB: now ReturnPoint_Facing (symbols.toml).
 // The pending-area byte (scena_sc3_callees.h's kPendingKind): area 193's init
 // sets it to 1.
 constexpr ::bof3::image::Va kPendingKind{0x937F98};

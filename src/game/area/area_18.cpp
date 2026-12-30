@@ -35,9 +35,9 @@ unsigned char* Pointer(U cell) { return At(static_cast<U>(Long(At(cell)))); }
 
 // original 0x402CA0 (area 18's init, the descriptor 0x5E6688's +0x40; PSX
 // 0x801F2C04): the byte +4 of the record 0x668D80[Game_AreaNumber] points at
-// is 0 when Cond_ByteFA is 8, else 2.
+// is 0 when Scenario_Chapter is 8, else 2.
 extern "C" void __cdecl Area18_SetRecordByte(void) {
-    const unsigned value = Cond_ByteFA == 8 ? 0u : 2u;
+    const unsigned value = Scenario_Chapter == 8 ? 0u : 2u;
     Pointer(::bof3::Img(at::kAreaRecords.v) + Game_AreaNumber * 4u)[4] = static_cast<unsigned char>(value);
 }
 

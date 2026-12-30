@@ -68,11 +68,11 @@ returns by type; the window pages between the four and remembers the page
 per actor, so row 0 of whichever page it opens on is the ability). Then the
 ordinary battle menu does the rest, as in play: the cross's **up** command
 (`Battle_MenuSteps[1]`, `0x447430`, the ability window - named
-`BattleItem_*` in the source, IDEAS I51), confirmed with up held, as
+`BattleAbilityCmd_*` in the source, IDEAS I51), confirmed with up held, as
 `battle_commands.txt` does; a shot of the list (`aNNN_list`); confirm on row
 0; then `seek circle` until the command step `0x904AA1` leaves the confirm
 dispatch (4) - one more confirm when the ability asks for a target
-(`BattleItem_Choose` step 4), none when it picks its own (step 5). So the
+(`BattleAbilityCmd_Choose` step 4), none when it picks its own (step 5). So the
 target is chosen as it is in play, the default of the ability's record
 flags. The other two crosses Defend (right, confirmed with right held,
 `Cmd_ConfirmDefend`, no target).
@@ -81,7 +81,7 @@ The cross comes up for the members in turn order, so the caster is whoever
 acts first - Rei, in this fight. Every member holds the id, so it does not
 matter which.
 
-`Skill_CanUse` mode 2 refuses five abilities unless a byte agrees
+`Ability_CanUse` mode 2 refuses five abilities unless a byte agrees
 (`battle_window_draw.cpp`): the sweep pokes AP 0 for `0x8C` and `+0x1E` 0
 for `0x14`; `0x15` and `0x3E` want four zero bytes the fight has; `0x97`
 wants no event battle.
@@ -105,8 +105,8 @@ eight frames chooses the command the cross points at,
 `BattleMenu_CommandSelect`'s tap rule), one seek for however many crosses
 the round has, since a cast's status takes members out of the next round's
 cross; and after the shots each member's low status byte (`+0x90`) is poked
-to 0, so a sleep (0x20, Howling's and Bone Dance's) does not leave the fight
-running by itself through the wake rolls - the high byte keeps Ovum's egg
+to 0, so a confusion (0x20, Howling's and Bone Dance's) does not leave the fight
+running by itself through its end rolls - the high byte keeps Ovum's egg
 (0x800), which has its own five rounds. This is how the 30 enemy-only abilities are reached: a member casting
 one hits a path Capcom's code never took - Nue Stomp (id 1) from a member
 calls `BattleEnemy_SetAnimationOf` with the member's actor, which the
@@ -203,7 +203,7 @@ First pass, chunks of ten, speed 4, 108 s a chunk: **150 done**, four
 and not the failing id's: the cast *before* it left a message open that
 waits for a button - Sanctuary (58) "All auxiliary magic dispelled!",
 Weretiger (64, Rei's change), Foretell (68) "Terrible luck. Lucky color:"
-and Accession (151, refused by `Skill_CanUse`: its row greyed, the seek's
+and Accession (151, refused by `Ability_CanUse`: its row greyed, the seek's
 three confirms gave up) - and the recipe pressed nothing while it waited
 for the next input phase, so the wait timed out on battle phase 3 after
 9,000 frames. Since then the wait for the input phase is a `seek circle`
@@ -242,7 +242,7 @@ cast, the list shot `aNNN_list.png`):
 ### 4.1 The re-run
 
 The four lost ids (60, 66, 70, 152) and the three stalled-after ids (59,
-65, 69) all `done`; Accession (151) `refused` again - `Skill_CanUse` greys
+65, 69) all `done`; Accession (151) `refused` again - `Ability_CanUse` greys
 it in this fight. Accession is the dragon screen, which is tested elsewhere
 (the owner, 2026-10-26): skipped by design, not an open row. **The member
 side ends 157 done of 158, 1 skipped (Accession), 0 failed**, 357 recipe frames a cast on
@@ -389,7 +389,7 @@ recipe with a peek set after every step (`C:/Users/kerok/bof3x-runs/ss1026/howl/
    way round. The PC "passed" Howling because it cast it after an uncast
    Ovum; the disc "failed" it because it had cast Ovum the round before.
 2. **Ovum's egg took Rei out of the cross.** Ovum's target gets status
-   0x800 (`BattleStep_Restore800` lifts it after five rounds: HP and AP to
+   0x800 (`BattleStep_EggHatch` lifts it after five rounds: HP and AP to
    the maximum, `Battle_ClearStatus`); `Battle_BuildEntryOrder` leaves such a
    member out, so the round after had two crosses, not three. The recipe's
    third Defend block then pressed into the *next* round's first cross, and
@@ -398,12 +398,12 @@ recipe with a peek set after every step (`C:/Users/kerok/bof3x-runs/ss1026/howl/
    phase never ends after the three Defends", 900 frames. The sound banks
    "loading during the Defends" were the commit's `BATL_SE.DAT`
    (`Battle_CommitRound`'s `load_dat(0xD1)`) one Defend early.
-3. **Howling itself puts Ryu and Teepo to sleep** (status `+0x90` 0x20, the
+3. **Howling itself confuses Ryu and Teepo** (status `+0x90` 0x20, the
    bit `BattleInput_NextMember` skips; Bone Dance sets the same), so once it
-   is really cast the party has no cross until `BattleStep_PartyWake20`'s
+   is really cast the party has no cross until `BattleStep_PartyConfusionEnd`'s
    roll clears it - 750 frames on the probe, four rounds of Gooey casting
    Howling again, longer than the 480-frame wait after the shots. The PC's
-   second run woke them the next round.
+   second run cleared it the next round.
 
 The fix is the harness's (section 1.2): the EX-round byte cleared at the
 cross, one `seek right` Defend for however many crosses the round has, the
@@ -779,7 +779,7 @@ Read in our code and confirmed on the runs below:
   `ENEMY029.DAT` after `BATTLE.DAT`, in area 29).
 - A random encounter: `Field_EncounterDue` (`0x530030`) when the leader's
   step count `Field_StepCount` (`0x905B80`) reaches the threshold at
-  `ObjTrio + 0x134` in a zone whose `+4` is set; then `Encounter_Place`
+  `Party_Members + 0x134` in a zone whose `+4` is set; then `Encounter_Place`
   (`0x591F30`) - `Encounter_PickRow` by weight, `Encounter_FillSlots`
   (slot k gets row[k], active when `(Rand & 0xF) + 1 <=
   Encounter_SlotChance[k]`, `0x669CB0`) into `Encounter_Slots`

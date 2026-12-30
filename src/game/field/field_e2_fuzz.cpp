@@ -365,8 +365,8 @@ U FxGround(const U*, U answer) {
 // call, which the group's case 3 alone reached once in 6,000 rounds (DS8)
 U FxLacks(const U*, U answer) {
     const U n = sh::Noise();
-    unsigned char* const pick = Mem(Effect1g_TradePick_addr);
-    const unsigned rows = Mem(Effect1g_TradeRowCount_addr)[0];
+    unsigned char* const pick = Mem(ItemTrade_Pick_addr);
+    const unsigned rows = Mem(ItemTrade_RowTotal_addr)[0];
     if (n % 4 == 0) pick[0] = static_cast<unsigned char>((n >> 8) % (rows != 0 ? rows : 1u));
     return answer;
 }
@@ -379,8 +379,8 @@ U FxCount(const U* a, U answer) {
     static U s_bag;
     const U n = sh::Noise();
     if (n % 4 == 0) {
-        const unsigned rows = Mem(Effect1g_TradeRowCount_addr)[0];
-        Mem(Effect1g_TradePick_addr)[0] = static_cast<unsigned char>((n >> 8) % (rows != 0 ? rows : 1u));
+        const unsigned rows = Mem(ItemTrade_RowTotal_addr)[0];
+        Mem(ItemTrade_Pick_addr)[0] = static_cast<unsigned char>((n >> 8) % (rows != 0 ? rows : 1u));
     }
     if ((a[2] & 0xFF) != 0) {
         s_bag = answer & 0xFF;
@@ -504,7 +504,7 @@ void BuildCallees() {
 
 // Beyond the harness's standard and field regions (which hold the chapter
 // bytes, Cond_Flags with the story flags, the save block 0x904098..0x904160
-// and 0x904560..0x904700, ObjTrio and Field_State, the sprite records, the
+// and 0x904560..0x904700, Party_Members and Field_State, the sprite records, the
 // packet cursor and buffers, the area block, 0x905B70.., the menu block,
 // 0x903A14.., the text scratch, Sprite_Current / Frame_Counter).
 const sh::Region kRegions[] = {
@@ -533,20 +533,20 @@ const sh::Region kRegions[] = {
 // --- the moves -----------------------------------------------------------------------------------
 //
 // What the functions read again after a call that a caller could have moved:
-// Field_State (to another ObjTrio record), the slope flag 0x903850, the tail
+// Field_State (to another Party_Members record), the slope flag 0x903850, the tail
 // state, the trade screen's bytes, the object's state, a CLUT slot byte.
 void Move(U h) {
     const unsigned v = (h >> 8) & 0xFF, w = (h >> 16) & 0xFF;
     switch (sh::DisturbCase(h, 9)) {
     case 0: Field_State = sh::ObjectOf(v); break;
     case 1: B(field_e2::at::kEffectSlot_addr) = static_cast<unsigned char>(v & 1 ? 0 : w); break;
-    case 2: B(AreaW0c_TailState_addr) = static_cast<unsigned char>(v % 24); break;
-    case 3: B(Effect1g_TradePick_addr) = static_cast<unsigned char>(w); break;
-    case 4: B(Effect1g_TradeQuantity_addr) = static_cast<unsigned char>(v % 100); break;
-    case 5: B(Effect1g_TradeStep_addr) = static_cast<unsigned char>(v % 3); break;
+    case 2: B(FieldTail_State_addr) = static_cast<unsigned char>(v % 24); break;
+    case 3: B(ItemTrade_Pick_addr) = static_cast<unsigned char>(w); break;
+    case 4: B(ItemTrade_Quantity_addr) = static_cast<unsigned char>(v % 100); break;
+    case 5: B(ItemTrade_Step_addr) = static_cast<unsigned char>(v % 3); break;
     case 6: B(FieldEvent_Object905DA0_addr + 1) = static_cast<unsigned char>(v % 4); break;
     case 7: Sprite_Current[9] = static_cast<unsigned char>(v % 6); break;
-    case 8: B(AreaW0c_TailSub_addr) = static_cast<unsigned char>(v % 7); break;
+    case 8: B(FieldTail_Arg_addr) = static_cast<unsigned char>(v % 7); break;
     default: break;
     }
 }
@@ -658,16 +658,16 @@ void Seed(unsigned k) {
     B(at::kEffectSlot_addr) = static_cast<unsigned char>(sh::Often() ? 0 : 1 + sh::Next() % 0xFF);
     switch (k) {
     case kCallB:
-        Cond_ByteFA = static_cast<signed char>(PickOf(6, 9));
+        Scenario_Chapter = static_cast<signed char>(PickOf(6, 9));
         break;
     case kTally: {
-        Cond_ByteFA = static_cast<signed char>(PickOf(7, 8, 9, 12, sh::Next() % 20));
-        B(FieldE2_LevelA_addr) = static_cast<unsigned char>(PickOf(0, 1, 9, 0xA, 0xB, sh::Next() % 0x20));
-        B(Rest4a_LevelLit_addr) = static_cast<unsigned char>(PickOf(3, 4, 6, 7, 8, sh::Next() % 0x10));
-        B(FieldE2_BiasA_addr) = static_cast<unsigned char>(sh::Next() % 0x40);
-        B(FieldE2_BiasB_addr) = static_cast<unsigned char>(sh::Next() % 0x40);
-        B(AreaW1c_Byte9045FB_addr) = static_cast<unsigned char>(PickOf(0x1D, 0x1E, 0x1F, 0, sh::Next() % 0x20));
-        SetL(Rest4a_ClockA_addr, PickOf(0, 4, 5, 0x13, 0x14, 0x27, 0x3B, sh::Next() % 0x40, sh::Next()));
+        Scenario_Chapter = static_cast<signed char>(PickOf(7, 8, 9, 12, sh::Next() % 20));
+        B(Commu_JobsUnlocked_addr) = static_cast<unsigned char>(PickOf(0, 1, 9, 0xA, 0xB, sh::Next() % 0x20));
+        B(Commu_Culture_addr) = static_cast<unsigned char>(PickOf(3, 4, 6, 7, 8, sh::Next() % 0x10));
+        B(Commu_ClearPower_addr) = static_cast<unsigned char>(sh::Next() % 0x40);
+        B(Commu_BuildPower_addr) = static_cast<unsigned char>(sh::Next() % 0x40);
+        B(Master4_BattleCount_addr) = static_cast<unsigned char>(PickOf(0x1D, 0x1E, 0x1F, 0, sh::Next() % 0x20));
+        SetL(Commu_ClearBuildBattles_addr, PickOf(0, 4, 5, 0x13, 0x14, 0x27, 0x3B, sh::Next() % 0x40, sh::Next()));
         // story flags 0xF5..0xFF: set below a first clear one (or all set)
         const U first = 0xF6 + sh::Next() % 11;
         for (U f = 0xF5; f <= 0xFF; ++f) {
@@ -735,9 +735,9 @@ void Seed(unsigned k) {
         Field_Request = static_cast<unsigned char>(PickOf(5, 9, sh::Next() % 10));
         const unsigned char* const s = Sprite_Current;
         const U dir = s[8];
-        SetL(ObjTrio_addr + 0x34, L(Field_DirectionSteps_addr + dir * 8) + static_cast<U>(move_script::Long(s + 0x34)) +
+        SetL(Party_Members_addr + 0x34, L(Field_DirectionSteps_addr + dir * 8) + static_cast<U>(move_script::Long(s + 0x34)) +
                                PickOf(0, 0x60000, 0x60001, 0xFFFA0000u, 0xFFF9FFFFu, sh::Next() % 0x80000, sh::Next()));
-        SetL(ObjTrio_addr + 0x38, L(Field_DirectionSteps_addr + 4 + dir * 8) + static_cast<U>(move_script::Long(s + 0x38)) +
+        SetL(Party_Members_addr + 0x38, L(Field_DirectionSteps_addr + 4 + dir * 8) + static_cast<U>(move_script::Long(s + 0x38)) +
                                PickOf(0, 0x60000, 0x60001, 0xFFFA0000u, sh::Next() % 0x80000, sh::Next()));
         break;
     }
@@ -750,7 +750,7 @@ void Seed(unsigned k) {
     case kTrigger:
     case kCellHook:
     case kTriggerByKind:
-        Cond_ByteFA = static_cast<signed char>(kChapters[sh::Next() % 4]);
+        Scenario_Chapter = static_cast<signed char>(kChapters[sh::Next() % 4]);
         for (unsigned i = 0; i < 4; ++i) sh::SpriteRecord(i)[0x86] = static_cast<unsigned char>(sh::Next() % 66);
         break;
     case kTailLoad:
@@ -762,8 +762,8 @@ void Seed(unsigned k) {
     case kTailWarp: {
         static const unsigned kStates[] = {6, 5, 24, 2, 1, 2, 3};
         const unsigned states = kStates[k - kTailLoad];
-        B(AreaW0c_TailState_addr) = static_cast<unsigned char>(sh::Next() % 8 == 0 ? sh::Next() : sh::Next() % states);
-        B(AreaW0c_TailSub_addr) = static_cast<unsigned char>(PickOf(0, 1, 2, 3, 4, 5, 6, 0xFF, sh::Next()));
+        B(FieldTail_State_addr) = static_cast<unsigned char>(sh::Next() % 8 == 0 ? sh::Next() : sh::Next() % states);
+        B(FieldTail_Arg_addr) = static_cast<unsigned char>(PickOf(0, 1, 2, 3, 4, 5, 6, 0xFF, sh::Next()));
         Field_Request = static_cast<unsigned char>(sh::Half() ? 2 : sh::Next() % 8);
         SetW(Transition_Busy_addr, sh::Half() ? 0 : sh::Next());
         B(at::kCounterB) = static_cast<unsigned char>(PickOf(0x20, 0x31, sh::Next()));
@@ -804,13 +804,13 @@ void Seed(unsigned k) {
     case kTradePick:
     case kTradeCount:
     case kTradeConfirm: {
-        B(Effect1g_TradeStep_addr) = static_cast<unsigned char>(k == kTradeOpen ? sh::Next() % 2 : k == kTradeRun ? sh::Next() % 4 : sh::Next() % 4);
+        B(ItemTrade_Step_addr) = static_cast<unsigned char>(k == kTradeOpen ? sh::Next() % 2 : k == kTradeRun ? sh::Next() % 4 : sh::Next() % 4);
         const unsigned rows = 1 + sh::Next() % 10;
-        B(Effect1g_TradeRowCount_addr) = static_cast<unsigned char>(rows);
+        B(ItemTrade_RowTotal_addr) = static_cast<unsigned char>(rows);
         B(AreaEntry_PendingFlags_addr) = static_cast<unsigned char>(sh::Next() % 4);
-        B(Effect1g_TradePick_addr) = static_cast<unsigned char>((sh::Often() ? 0 : PickOf(0x40, 0x80, 0xC0)) | (sh::Next() % rows));
-        B(Effect1g_TradeQuantity_addr) = static_cast<unsigned char>(PickOf(0, 1, 2, 0x62, 0x63, 0x64, sh::Next() % 100));
-        B(Effect1g_TradeAnswer_addr) = static_cast<unsigned char>(sh::Next() % 2);
+        B(ItemTrade_Pick_addr) = static_cast<unsigned char>((sh::Often() ? 0 : PickOf(0x40, 0x80, 0xC0)) | (sh::Next() % rows));
+        B(ItemTrade_Quantity_addr) = static_cast<unsigned char>(PickOf(0, 1, 2, 0x62, 0x63, 0x64, sh::Next() % 100));
+        B(ItemTrade_Answer_addr) = static_cast<unsigned char>(sh::Next() % 2);
         const U pressed = sh::Next() & 0xFFFF;
         SetW(0x7E1BEC, pressed);
         SetW(Field_ConfirmButtons_addr, sh::Half() ? pressed & (1u << (sh::Next() % 16)) : 0);
@@ -826,7 +826,7 @@ void Seed(unsigned k) {
 void Args(unsigned k, U* a) {
     const U hi = a[9] & 0xFFFFFF00u;
     switch (k) {
-    case kCallB: a[0] = hi | (Cond_ByteFA == 6 ? sh::Next() % 8 : sh::Next() % 10); break;
+    case kCallB: a[0] = hi | (Scenario_Chapter == 6 ? sh::Next() % 8 : sh::Next() % 10); break;
     case kUnpaired: a[0] = hi | Mem(Community_Buildings_addr + 1 + 8 * (sh::Next() % 8))[0]; break;
     case kUnpairedKind: a[0] = hi | PickOf(4, 5, 0xB, Mem(Community_Buildings_addr + 8 * (sh::Next() % 8))[0]); break;
     case kFloor: a[0] = hi | (sh::Next() % 9); break;

@@ -287,8 +287,8 @@ const Callee kStandard[] = {
     {AH_OURS(Field_JumpStart), 0, {}, Answer::kGarbage, 0, 0},
     {AH_OURS(Sprite_ShadeLower), 1, {kAll}, Answer::kFlag, 0, 0},
     {AH_OURS(Field_FloorDamage), 0, {}, Answer::kGarbage, 0, 0},
-    {AH_OURS(Field_Bit80Tick), 0, {}, Answer::kGarbage, 0, 0},
-    {AH_OURS(Field_Bit20Tick), 0, {}, Answer::kGarbage, 0, 0},
+    {AH_OURS(Field_PoisonTick), 0, {}, Answer::kGarbage, 0, 0},
+    {AH_OURS(Field_ConfusionTick), 0, {}, Answer::kGarbage, 0, 0},
     {AH_OURS(Field_JumpCheckHeight), 0, {}, Answer::kGarbage, 0, 0},
     {AH_OURS(Sprite_LoadPalette), 2, {kAll, kAll}, Answer::kGarbage, 0, 0},
     {AH_OURS(AreaMap_ByteAt), 2, {kU16, kU16}, Answer::kFlag, 0, 0},
@@ -520,7 +520,7 @@ unsigned char* SpriteRecord(unsigned k) { return g_records[k & 1]; }
 unsigned char* EnemyOf(unsigned char target) {
     return Mem(Battle_Enemies_addr + static_cast<std::uint32_t>((static_cast<int>(target) - 3) * static_cast<int>(at::kEnemyStride)));
 }
-unsigned char* PartyOf(unsigned char member) { return Mem(ObjTrio_addr + (member % at::kPartyCount) * at::kPartyStride); }
+unsigned char* PartyOf(unsigned char member) { return Mem(Party_Members_addr + (member % at::kPartyCount) * at::kPartyStride); }
 const unsigned char* Descriptor(unsigned area) {
     return Wide(const unsigned char*,
         static_cast<std::uint32_t>(move_script::Long(Mem(Area_Descriptors_addr + 4 * area))));
@@ -603,8 +603,8 @@ void Run(const Group& group) {
         {0x7DEE40, 0x40},                                   // the message word 0x7DEE48 and the message box's cells
         {Sprite_Objects_addr, at::kObjectCount * at::kObjectStride}, // Sprite_Objects
         {Sprite_ObjectsExtra_addr, 4 * at::kObjectStride},  // Sprite_ObjectsExtra
-        {ObjTrio_addr, at::kPartyCount * at::kPartyStride}, // ObjTrio: the leader and the party
-        {0x8034E0, 0x14},                                   // Cond_ByteFA .. MoveScript_Var7 ..
+        {Party_Members_addr, at::kPartyCount * at::kPartyStride}, // Party_Members: the leader and the party
+        {0x8034E0, 0x14},                                   // Scenario_Chapter .. MoveScript_Var7 ..
         {0x903840, 0x40},                                   // Camera_Distance, the pending cells, the scratch words
         {0x9039A0, 0x58},                                   // Field_ScriptFlags .. 0x9039F7 (the mode bytes)
         {Cond_Flags_addr, 0x1D0},                           // Cond_Flags, the story flags, the party lists
@@ -616,7 +616,7 @@ void Run(const Group& group) {
         {0x929F1C, 4},                                      // MapView_Elevation
         {0x92BEE2, 2},                                      // MapView_ElevationOffset
         {0x937F80, 4},                                      // the pending area word 0x937F82
-        {0x937F88, 0x10},                                   // Sprite_Current, MoveScript_F3Divisor, Gfx_ClutStripDirty, Frame_Counter
+        {0x937F88, 0x10},                                   // Sprite_Current, MapView_FollowStep, Gfx_ClutStripDirty, Frame_Counter
         {Field_Request_addr, 1},                            // Field_Request
         {AreaMap_Header_addr, at::kMapHeaderBytes},         // AreaMap_Header: the area block, its header cells
         {Key(g_records), sizeof g_records},

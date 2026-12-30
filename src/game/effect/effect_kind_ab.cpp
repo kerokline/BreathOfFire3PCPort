@@ -75,12 +75,12 @@ extern "C" void __cdecl EffectKindAB_Run(void) {
 }
 
 // original 0x492530 (state 0; hidden in 0x492400, catalog part 6): the record's
-// point +0x34 / +0x38 / +0x3C the leader's (ObjTrio +0x34..); the drops cleared
+// point +0x34 / +0x38 / +0x3C the leader's (Party_Members +0x34..); the drops cleared
 // (EffectKind81_ClearDrops), the eight sources placed; +9 = 0x78; +1 up.
 extern "C" void __cdecl EffectKindAB_Start(void) {
-    rv::Store<U>(rv::Current<records::EffectObject>()->x, static_cast<std::uint32_t>(ObjTrio[0].x));
-    rv::Store<U>(rv::Current<records::EffectObject>()->z, static_cast<std::uint32_t>(ObjTrio[0].z));
-    rv::Store<U>(rv::Current<records::EffectObject>()->height, static_cast<std::uint32_t>(ObjTrio[0].height));
+    rv::Store<U>(rv::Current<records::EffectObject>()->x, static_cast<std::uint32_t>(Party_Members[0].x));
+    rv::Store<U>(rv::Current<records::EffectObject>()->z, static_cast<std::uint32_t>(Party_Members[0].z));
+    rv::Store<U>(rv::Current<records::EffectObject>()->height, static_cast<std::uint32_t>(Party_Members[0].height));
     SH_CALL(EffectKind81_ClearDrops)();
     SH_CALL(EffectKindAB_PlaceSources)();
     S()[9] = 0x78;

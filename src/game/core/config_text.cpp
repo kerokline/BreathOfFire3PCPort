@@ -455,7 +455,7 @@ void ConfigText_Inject() {
         // DIV-0051 (2026-09-24, the owner's choice: the PlayStation's one
         // column): the frame from DIV-0026's 0xF cells to 0xD (below), the
         // row's dark box from
-        // 0x68 wide to 0x60 (`push 0x68` at 0x461B06, Menu_DrawRowBox's
+        // 0x68 wide to 0x60 (`push 0x68` at 0x461B06, Menu_DrawBox's
         // width), the second cell's set-up skipped - 0x461BAC..0x461BE8,
         // the `mov esi, [0x7E0670]` at its start made a jump to the
         // `add esp, 0x44` at 0x461BE9, which loses that block's three

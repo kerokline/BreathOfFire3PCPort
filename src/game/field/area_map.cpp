@@ -122,7 +122,7 @@ unsigned char Channel(std::uint32_t colour, unsigned shift) {
     return static_cast<unsigned char>(((colour >> shift) & 0x1Fu) << 3);
 }
 
-// The party's three field objects: ObjTrio 0x802D40, 0x14C bytes each (the
+// The party's three field objects: Party_Members 0x802D40, 0x14C bytes each (the
 // PSX's 0x140). Read here: the position dwords +0x34 / +0x38, the slot byte
 // +0x29 (what Sprite_Draw commits the sprite's primitives to) and bit 0 of
 // the flag byte +0x138 (what MapView_CheckHeightScale tests).
@@ -130,7 +130,7 @@ constexpr std::uint32_t kTrioPosition = 0x34, kTrioSlot = 0x29, kTrioFlags = 0x1
 
 // A fourth object record at 0x905DA0, unnamed in symbols.toml: the one
 // GameMode_Field's request 9 sets up and MapView_CheckHeightScale tests bit 0
-// of its byte +0xB for, as it tests ObjTrio's +0x138. AreaMap_SlotZones
+// of its byte +0xB for, as it tests Party_Members's +0x138. AreaMap_SlotZones
 // reads its position +0x34 / +0x38 and sets or clears that bit; it has no
 // slot byte in the zone's sense (the PSX twin does the same for its record
 // at 0x8014629C / byte 0x80146273).
@@ -294,7 +294,7 @@ std::uint16_t WFieldE2(U a) { return move_script::Word(move_script::At(a)); }
 U Key(const void* p) { return Low32(p); }
 
 // The record views (game/record_views.h): the leader helpers run on the leader,
-// an ObjTrio record, and Field_State is one.
+// an Party_Members record, and Field_State is one.
 U LongAt(const unsigned char* p) { return static_cast<U>(move_script::Long(p)); }
 
 int S8FieldE2(unsigned v) { return static_cast<signed char>(v); }
@@ -768,7 +768,7 @@ std::uint32_t AsLong(const void* p) { return static_cast<std::uint32_t>(Address(
 // a generator of ours; narrow the two are the same and nothing is split.
 std::uint32_t Inset(std::uint32_t* original = nullptr) {
     const map_layers::InsetPair pair =
-        map_layers::ComputeInset(Cond_AngleFB, Camera_Distance, Field_InputFlags, Cond_ByteFE, Widescreen_InsetColumns());
+        map_layers::ComputeInset(Camera_Yaw, Camera_Distance, Field_InputFlags, Cond_ByteFE, Widescreen_InsetColumns());
     Scratch_Swap = static_cast<std::uint32_t>(pair.lowered);
     MapView_Inset = static_cast<unsigned char>(Scratch_Swap);
     wide_rand::NoteInset(pair.original, MapView_Inset);
@@ -1183,8 +1183,8 @@ Callees g = kOriginals;
 // words, the redraw byte, the angles, the focus, the elevation and the
 // translation's three shifts are read after the calls that precede them in
 // the original, so a callee that moved them is seen; Camera_AnglesDrawn takes
-// both dwords of the angles, the word after them too. A step is MoveScript_
-// F3Divisor by the sign of the difference: a difference smaller than the step
+// both dwords of the angles, the word after them too. A step is MapView_FollowStep
+// by the sign of the difference: a difference smaller than the step
 // overshoots, and the hold stays on until a frame lands on it exactly.
 extern "C" void __cdecl AreaMap_Frame(void) {
     if (Game_AreaNumber == 0xBD) {
@@ -1195,7 +1195,7 @@ extern "C" void __cdecl AreaMap_Frame(void) {
     const std::uint32_t kind2_z = static_cast<std::uint32_t>(Field_Kind2Z) & 0xFFFF8000u;
     const std::uint32_t kind2_x = static_cast<std::uint32_t>(Field_Kind2X) & 0xFFFF8000u;
     const std::uint32_t focus_z = static_cast<std::uint32_t>(MapView_FocusZ);
-    const short step = MoveScript_F3Divisor;
+    const short step = MapView_FollowStep;
     const std::uint32_t dx = ((0x7FFFu - focus_x) << 8) - kind2_x;
     const std::uint32_t dz = ((0x8000u - focus_z) << 8) - kind2_z;
     if (dx != 0) {
@@ -1217,7 +1217,7 @@ extern "C" void __cdecl AreaMap_Frame(void) {
             MapView_ElevationOffset = static_cast<unsigned short>(MapView_ElevationOffset - moved);
             MapView_FocusZ = static_cast<std::int32_t>(z);
         }
-        const unsigned short rise = MoveScript_FAWord;
+        const unsigned short rise = MapView_FollowRise;
         MapView_Elevation = static_cast<std::int32_t>(static_cast<std::uint32_t>(MapView_Elevation) +
                                               static_cast<std::uint32_t>(static_cast<short>(rise)));
         if (AreaMap_Word1E == 0)
@@ -1553,7 +1553,7 @@ extern "C" void __cdecl Field_ViewReset(void) {
     SetDword(drawn, Dword(angles));
     const auto kind2_z = static_cast<std::int32_t>(Field_Kind2Z);
     const auto kind2_x = static_cast<std::int32_t>(Field_Kind2X);
-    SetWordMapScroll(angles + 4, 0x200);   // Cond_AngleFB's low word, the yaw
+    SetWordMapScroll(angles + 4, 0x200);   // Camera_Yaw's low word, the yaw
     SetDword(drawn + 4, Dword(angles + 4));
     // Draw item 0 - the "none" index - has its eight screen points cleared.
     for (const unsigned at : {0x08u, 0x0Cu, 0x18u, 0x1Cu, 0x28u, 0x2Cu, 0x38u, 0x3Cu, 0x50u, 0x54u, 0x60u, 0x64u, 0x70u,
@@ -1583,8 +1583,8 @@ extern "C" void __cdecl Field_ViewReset(void) {
     else MapView_ElevationOffset = static_cast<unsigned short>(static_cast<std::uint32_t>(-elevation) << 1);
     const std::uint32_t bytes = AreaMap_BytesBase;
     MapView_ScrollX = 0;
-    MoveScript_F3Divisor = 0;
-    MoveScript_FAWord = 0;
+    MapView_FollowStep = 0;
+    MapView_FollowRise = 0;
     AreaMap_Bytes = AreaMap_Header + bytes * 4u;
     MapView_HeightScale = 0;
     Cond_ByteFE = 0;
@@ -1894,10 +1894,10 @@ extern "C" void __cdecl DrawLayer_Close(int layer) {
 //   0x00..0x1F   bit (operand) of Cond_Flags + 8 * kind
 //   0x20..0x3F   the same bit of row kind & 0x1F, complemented
 //   0xFF         (code & 1) XOR Cond_ByteFF - the whole byte, not 0 or 1
-//   0xFE / 0xFD  operand == / != Cond_ByteFE / Cond_ByteFD
+//   0xFE / 0xFD  operand == / != Cond_ByteFE / Area_ZoneId
 //   0xFC         (Game_Mode == 7 or Field_Request == 4) XOR (code & 1)
-//   0xFB         ((Cond_AngleFB - 0x200) & 0xFFF) <= 0x800, XOR (code & 1)
-//   0xFA         operand == Cond_ByteFA sign-extended, so never at 0x80 and up
+//   0xFB         ((Camera_Yaw - 0x200) & 0xFFF) <= 0x800, XOR (code & 1)
+//   0xFA         operand == Scenario_Chapter sign-extended, so never at 0x80 and up
 //   anything else, 0x40 included, code & 1.
 // Only the low 16 bits are read: the callers push ax with stale bits above.
 // The value is al; two callers widen it with movsx, so all eight bits count.
@@ -1907,10 +1907,10 @@ extern "C" unsigned char __cdecl Area_TestCondition(std::uint32_t code) {
         case 0x4000: return static_cast<unsigned char>(low);
         case 0xFF00: return static_cast<unsigned char>(low ^ Cond_ByteFF);
         case 0xFE00: return operand == Cond_ByteFE;
-        case 0xFD00: return operand != Cond_ByteFD;
+        case 0xFD00: return operand != Area_ZoneId;
         case 0xFC00: return static_cast<unsigned char>(((Game_Mode == 7) || (Field_Request == 4)) ^ low);
-        case 0xFB00: return static_cast<unsigned char>((((Cond_AngleFB - 0x200u) & 0xFFFu) <= 0x800u) ^ low);
-        case 0xFA00: return static_cast<int>(operand) == static_cast<int>(Cond_ByteFA);
+        case 0xFB00: return static_cast<unsigned char>((((Camera_Yaw - 0x200u) & 0xFFFu) <= 0x800u) ^ low);
+        case 0xFA00: return static_cast<int>(operand) == static_cast<int>(Scenario_Chapter);
         default: break;
     }
     if (kind < 0x2000) return Flags_Test(Cond_Flags + 8u * (kind >> 8), code);
@@ -2822,7 +2822,7 @@ extern "C" void __cdecl AreaMap_SlotZones(const unsigned char* entry) {
             return cx >= x0 && cx < x0 + width && cz >= z0 && cz < z0 + depth;
         };
         for (unsigned k = 0; k < 3; ++k) {
-            unsigned char* const object = rv::Bytes(&ObjTrio[k]);
+            unsigned char* const object = rv::Bytes(&Party_Members[k]);
             if (!inside(object + kTrioPosition)) continue;
             if (zone[0] & 1) {
                 object[kTrioFlags] |= 1;
@@ -3400,11 +3400,11 @@ extern "C" void __cdecl Kind2_Dispatch(void) {
 //    signed - 16.16 whole units, so a distance of 0x40000000 or more counts
 //    negative frames.
 //  - The two divisions fault as the original's do (Idiv): 0x80 by
-//    MoveScript_F3Divisor, which is 0 for speed index 0 (and past the table's
+//    MapView_FollowStep, which is 0 for speed index 0 (and past the table's
 //    six bytes, 6 and 7); then by quotient x frames, which is 0 for a
 //    distance under 0x8000 - half a unit - and for a speed above 16 (index 8
 //    reads 0x40). docs/kind2-object.md section 5 has these as defects.
-//  - MoveScript_F3Divisor, the elevation long and MapView_Elevation are read
+//  - MapView_FollowStep, the elevation long and MapView_Elevation are read
 //    back after AreaMap_Elevation, not kept from before it.
 extern "C" void __cdecl Kind2_Script(void) {
     unsigned char* const k = rv::Bytes(&Sprite_Kind2);
@@ -3439,12 +3439,12 @@ extern "C" void __cdecl Kind2_Script(void) {
             }
             const std::uint32_t twice = static_cast<std::uint32_t>(distance) * 2u;
             const unsigned char speed = Field_MoveSpeeds[k[0x84]];   // an unchecked byte index, as the original's
-            MoveScript_F3Divisor = static_cast<short>(static_cast<std::uint16_t>(speed << 3));
+            MapView_FollowStep = static_cast<short>(static_cast<std::uint16_t>(speed << 3));
             const std::int32_t ground = kind2_object::gKind2Object.elevation(x, z);
             const auto rest = static_cast<std::int32_t>(static_cast<std::uint32_t>(rv::As<records::SpriteObject>(k)->height) -
                                                         (static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int16_t>(ground))) << 16));
-            const std::int32_t per_speed = Idiv(0x80, MoveScript_F3Divisor);
-            MoveScript_FAWord = 0;
+            const std::int32_t per_speed = Idiv(0x80, MapView_FollowStep);
+            MapView_FollowRise = 0;
             k[2] = 3;
             const auto frames = static_cast<std::int32_t>(static_cast<std::int16_t>(twice >> 16));
             const std::int32_t slope = Idiv(rest, static_cast<std::int32_t>(static_cast<std::uint32_t>(per_speed) * static_cast<std::uint32_t>(frames)));
@@ -3556,10 +3556,10 @@ extern "C" void __cdecl Kind2_Lift(void) {
 
 // original 0x573400: the kind-2 object's move (PSX FUN_801C6DF4), the twin of
 // MoveCmd_Move: the divisor speed * (4 for directions 2 and 6, else 8) to
-// MoveScript_F3Divisor; the position moved by MoveCmd_F9Steps[direction] * steps *
+// MapView_FollowStep; the position moved by MoveCmd_F9Steps[direction] * steps *
 // (0x80 / divisor) * speed, kept in Field_Kind2X / Z as well; then the rise to
 // the ground there spread over (0x80 / divisor) * steps frames into +0x14, and
-// MoveScript_FAWord cleared.
+// MapView_FollowRise cleared.
 //
 // As the original has it: every product wraps in 32 bits; the divisor is 16
 // bits; the rise is (ground - height) as 16-bit values, shifted up 16 and
@@ -3572,7 +3572,7 @@ extern "C" void __cdecl MoveCmd_MoveKind2(unsigned char direction) {
     const unsigned multiplier = (direction == 2 || direction == 6) ? 4 : 8;
     const unsigned char speed = At(AddressMoveCmds(Field_MoveSpeeds))[k2[kK2Speed]];
     const auto divisor = static_cast<short>(static_cast<std::uint16_t>(speed * multiplier));
-    MoveScript_F3Divisor = divisor;
+    MapView_FollowStep = divisor;
     const std::int32_t per_frame = 0x80 / static_cast<std::int32_t>(divisor);
     const unsigned char* const step = reinterpret_cast<const unsigned char*>(MoveCmd_F9Steps + direction * 2u);
     const std::int32_t steps = k2[kK2Steps];
@@ -3585,8 +3585,8 @@ extern "C" void __cdecl MoveCmd_MoveKind2(unsigned char direction) {
     Field_Kind2X = x;
     Field_Kind2Z = z;
     const std::int32_t ground = move_cmds::g.elevation(x, z);
-    const std::int32_t frames = Mul(0x80 / static_cast<std::int32_t>(MoveScript_F3Divisor), k2[kK2Steps]);
-    MoveScript_FAWord = 0;
+    const std::int32_t frames = Mul(0x80 / static_cast<std::int32_t>(MapView_FollowStep), k2[kK2Steps]);
+    MapView_FollowRise = 0;
     const std::int32_t rise = static_cast<short>(static_cast<std::uint16_t>(ground)) - static_cast<short>(Word(k2 + kK2Height));
     SetLong(k2 + kK2Rise, static_cast<std::int32_t>(static_cast<std::uint32_t>(rise) << 16) / frames);
 }

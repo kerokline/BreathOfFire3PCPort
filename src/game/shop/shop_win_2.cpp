@@ -403,23 +403,23 @@ extern "C" void __cdecl Shop_DrawSellDetail(unsigned char* window) {
     DetailFrame(w, 0x18, 2);
 }
 
-// original 0x59BE50, kind 11: the step (ShopWin_SharedListSteps: a bare ret,
-// MenuSlide_RightOff, 0x59AA50 - R2G's, ShopWin_SharedListSlideTo28, 0x596920 -
-// R2F's), then SharedList_DrawList(the record, re-read).
-extern "C" __attribute__((disable_tail_calls)) void __cdecl ShopWin_SharedListRun(void) {
-    StepRest2h("ShopWin_SharedListRun", ::bof3::Img(ShopWin_SharedListSteps_addr), 5);
-    SH_CALL(SharedList_DrawList)(RecRest2h());
+// original 0x59BE50, kind 11: the step (ShopWin_SkillNotesSteps: a bare ret,
+// MenuSlide_RightOff, 0x59AA50 - R2G's, ShopWin_SkillNotesSlideTo28, 0x596920 -
+// R2F's), then SkillNotes_DrawList(the record, re-read).
+extern "C" __attribute__((disable_tail_calls)) void __cdecl ShopWin_SkillNotesRun(void) {
+    StepRest2h("ShopWin_SkillNotesRun", ::bof3::Img(ShopWin_SkillNotesSteps_addr), 5);
+    SH_CALL(SkillNotes_DrawList)(RecRest2h());
 }
 
 // original 0x59BE70, kind 11 step 3: x += 0x20; above 0x28, x = 0x28 and step 0.
-extern "C" void __cdecl ShopWin_SharedListSlideTo28(void) { Slide(4, 0x20, 0x28, false, 0x28); }
+extern "C" void __cdecl ShopWin_SkillNotesSlideTo28(void) { Slide(4, 0x20, 0x28, false, 0x28); }
 
-// original 0x59BEA0, kind 12: the step (ShopWin_SharedMemberSteps: a bare ret,
+// original 0x59BEA0, kind 12: the step (ShopWin_SkillNotesMemberSteps: a bare ret,
 // MenuSlide_RightOff, 0x59AA50, 0x59A960, 0x59A9E0 - R2G's), then
-// SharedList_DrawMember(the record, re-read).
-extern "C" __attribute__((disable_tail_calls)) void __cdecl ShopWin_SharedMemberRun(void) {
-    StepRest2h("ShopWin_SharedMemberRun", ::bof3::Img(ShopWin_SharedMemberSteps_addr), 5);
-    SH_CALL(SharedList_DrawMember)(RecRest2h());
+// SkillNotes_DrawMember(the record, re-read).
+extern "C" __attribute__((disable_tail_calls)) void __cdecl ShopWin_SkillNotesMemberRun(void) {
+    StepRest2h("ShopWin_SkillNotesMemberRun", ::bof3::Img(ShopWin_SkillNotesMemberSteps_addr), 5);
+    SH_CALL(SkillNotes_DrawMember)(RecRest2h());
 }
 
 // original 0x59BEC0, kind 13: the step (ShopWin_MemberStatusSteps: a bare ret,
@@ -543,11 +543,11 @@ extern "C" void __cdecl MasterWin_PupilsSlideUp(void) { Slide(6, -0x10, 0x80, tr
 
 // original 0x59C260, kind 18: the step (ShopWin_ItemCountSteps: a bare ret,
 // MenuSlide_RightOff, ShopWin_ItemCountSlideToD2), then
-// SharedList_DrawItemCount(+4, +6) of the record re-read.
+// SkillNotes_DrawItemCount(+4, +6) of the record re-read.
 extern "C" __attribute__((disable_tail_calls)) void __cdecl ShopWin_ItemCountRun(void) {
     StepRest2h("ShopWin_ItemCountRun", ::bof3::Img(ShopWin_ItemCountSteps_addr), 3);
     const unsigned char* const w = RecRest2h();
-    SH_CALL(SharedList_DrawItemCount)(XRest2h(w), YRest2h(w));
+    SH_CALL(SkillNotes_DrawItemCount)(XRest2h(w), YRest2h(w));
 }
 
 // original 0x59C290, kind 18 step 2: x -= 0x20; below 0xD2, x = 0xD2 and step 0.
@@ -683,7 +683,7 @@ extern "C" unsigned char __cdecl MasterWin_SkillKnown(unsigned skill) {
         for (U j = 0; j < 0xA; ++j)
             if (BRest2h(::bof3::Img(Field_ActorStates_addr) + 0x6e + k * rest_2h::at::kRecordStride + j) == s) return 1;
     for (U j = 0; j < 0x80; ++j)
-        if (BRest2h(::bof3::Img(rest_2h::at::kSharedList.v) + j) == s) return 1;
+        if (BRest2h(::bof3::Img(rest_2h::at::kSkillNotes.v) + j) == s) return 1;
     return 0;
 }
 
@@ -731,7 +731,7 @@ extern "C" void __cdecl MasterWin_DrawPupils(unsigned char* w) {
 }
 
 // original 0x59CA00: a portrait (x, y, index, shade): index 4 becomes 0xB from
-// chapter 8 on (Cond_ByteFA, s8); Gpu_SetDrawMode(Gfx_PacketNext, 0, 1, 0x1E,
+// chapter 8 on (Scenario_Chapter, s8); Gpu_SetDrawMode(Gfx_PacketNext, 0, 1, 0x1E,
 // 0), Gfx_CommitPrim(1, 0xC); a sprite at the packet cursor re-read
 // (Gpu_SetSprt): the shade's colour (0: 0x80 grey; 1: 0x30; else 0x80, 0x40,
 // 0x40), x and y (their words, unsigned) as floats, u / v the index's cell of
@@ -740,7 +740,7 @@ extern "C" void __cdecl MasterWin_DrawPupils(unsigned char* w) {
 // index (12 cells; any byte stays inside .data).
 extern "C" void __cdecl MasterWin_DrawPortrait(int x, int y, unsigned index, unsigned shade) {
     unsigned k = index & 0xFF;
-    if (k == 4 && Cond_ByteFA >= 8) k = 0xB;
+    if (k == 4 && Scenario_Chapter >= 8) k = 0xB;
     const unsigned char* const cell = AtRest2h(::bof3::Img(rest_2h::at::kPortraitCells.v) + 4 * k);
     SH_CALL(Gpu_SetDrawMode)(Gfx_PacketNext, 0, 1, 0x1E, 0);
     SH_CALL(Gfx_CommitPrim)(1, 0xC);
@@ -792,9 +792,9 @@ void ShopWin2_Inject() {
     BOF3_INJECT(ShopWin_ItemListSlideIn);
     BOF3_INJECT(ShopWin_SellDetailRun);
     BOF3_INJECT(Shop_DrawSellDetail);
-    BOF3_INJECT(ShopWin_SharedListRun);
-    BOF3_INJECT(ShopWin_SharedListSlideTo28);
-    BOF3_INJECT(ShopWin_SharedMemberRun);
+    BOF3_INJECT(ShopWin_SkillNotesRun);
+    BOF3_INJECT(ShopWin_SkillNotesSlideTo28);
+    BOF3_INJECT(ShopWin_SkillNotesMemberRun);
     BOF3_INJECT(ShopWin_MemberStatusRun);
     BOF3_INJECT(ShopWin_RowMenuRun);
     BOF3_INJECT(ShopWin_DrawRowMenu);

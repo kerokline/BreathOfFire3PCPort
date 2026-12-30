@@ -140,7 +140,7 @@ The fuzz's call shape in brackets.
 |---|---|--:|---|
 | `0x537580` | `Scena15_RecordWord` | 0x14 | `[0x7E0880] + (index & 0xFFFF) * 8`'s word, zero-extended (kEntry, ax compared) |
 | `0x567DC0` | `Scena15_Frame` | 0xE | `jmp [Scena15_States + s8 0x8034E2 * 4]` (kSlot) |
-| `0x567DD0` | `Scena15_EnterArea` | 0x73B | state 1, 69 calls: by `Game_AreaNumber` (read afresh at every test), `Cond_ByteFD` (likewise) and the chapter's flags - the camera distance in areas 0x2D / 0x98, an effect in 0x95, event battles 0..9 or a flag in 0x9E..0xA6 (0xA4 and 0xA6 with `Cond_ByteFD` not 0 end at once), the pass flags in 2 / 0xAC, 0xAD only on `Cond_ByteFD` 2 (flag 0, the party, a marker, call-table entry 3), markers / music / call-table entry 2 in 0xAE, `Effect_Objects[0]` bit 0x40 in 0xBD (row 14 flag 1), two effects and the shake in 0xC6; state 2 |
+| `0x567DD0` | `Scena15_EnterArea` | 0x73B | state 1, 69 calls: by `Game_AreaNumber` (read afresh at every test), `Area_ZoneId` (likewise) and the chapter's flags - the camera distance in areas 0x2D / 0x98, an effect in 0x95, event battles 0..9 or a flag in 0x9E..0xA6 (0xA4 and 0xA6 with `Area_ZoneId` not 0 end at once), the pass flags in 2 / 0xAC, 0xAD only on `Area_ZoneId` 2 (flag 0, the party, a marker, call-table entry 3), markers / music / call-table entry 2 in 0xAE, `Effect_Objects[0]` bit 0x40 in 0xBD (row 14 flag 1), two effects and the shake in 0xC6; state 2 |
 | `0x568510` | `Scena15_BattleSetup` | 0xBE | event battle n's set-up: a kind-0x89 effect remembering n, the kind-2 sprite and the party (`0x532ED0`) placed from `Scena15_Battles[n]`, run 2 at step 0 (kEntry) |
 | `0x5685D0` | `Scena15_PlaceEffect` | 0x63 | an effect of a kind at three s16s with two more fields, its slot in `0x6BC743`, al 1 / 0 (kEntry, al) |
 | `0x568640` | `Scena15_Run` | 0xE | `jmp [Scena15_Runs + s8 MoveScript_Var7 * 4]` |
@@ -192,7 +192,7 @@ through `Scena17_Parts` on the byte `0x8034E3`:
   then the letterbox. Sixteen steps `Scena17_Intro00`..`15`
   (`0x56C270`..`0x56C670`): the kind-2 sprite moved along x while
   `Field_Kind2Hold` holds, the camera angle, distance and `MapView_Elevation`
-  moved each frame, `MoveScript_FAWord` set from the ground's elevation, the
+  moved each frame, `MapView_FollowRise` set from the ground's elevation, the
   fade drawn on and off (`Scena17_DrawFade`), track 0x96, then part 2.
 - **Part 2, `Scena17_Roll` `0x56C6B0`**: stream 8 loaded, the roll drawn and
   scrolled every frame (`Scena17_ScrollRoll`) until the stream is done and
@@ -216,7 +216,7 @@ through `Scena17_Parts` on the byte `0x8034E3`:
   returns: `Game_Step` 0, the task's words cleared, the windows reset, then
   every frame `Scena17_EndSteps[Game_Step]` and a sleep.
   `Scena17_EndReturn` `0x56D3E0` sets story flag 0x92, clears flags 9..0x16
-  of chapter 15's row, puts the party at area 0x8F with `Cond_ByteFA` = 15,
+  of chapter 15's row, puts the party at area 0x8F with `Scenario_Chapter` = 15,
   loads file 0x31B a frame at a time and moves on; `Scena17_EndField`
   `0x56D4D0` runs the field's task records and the menu mode's state
   (`ShopMode_Dispatch`); `Scena17_EndRestart` `0x56D4E0` clears the counters,
@@ -283,7 +283,7 @@ for 16, 18, 19.
   4's, run 5's, run 6's lists), the timer at 1 half the time (the count-downs
   end) and at 0x1F / 0x20 / 0x21 (run 5's fade), the kept slot a record
   0..19 with its live bit random, the effect's `+0xB` 0..11, the areas each
-  test names, `Cond_ByteFD` 0..3, the request 0 / 1 / 2 / 6, the wait word 0,
+  test names, `Area_ZoneId` 0..3, the request 0 / 1 / 2 / 6, the wait word 0,
   the shake bytes, the kept party byte 0 / 0xFF / equal to the party byte,
   the camera distance at 0x780 either side; for chapter 17 the part, the
   counts each step compares (0x31 / 0x32, 0x44..0x46, 0x7C..0x81, 1),
@@ -293,7 +293,7 @@ for 16, 18, 19.
   every character class; the hooks' x and z on each test's constant, one
   either side, and inside and beside each rectangle.
 - **The disturbance** (the group's, and `settle` again half the time from the
-  recorders' stream): chapter 15 - the area, `Cond_ByteFD`, the kept slot,
+  recorders' stream): chapter 15 - the area, `Area_ZoneId`, the kept slot,
   its live bit, the party byte and its kept copy, the shake bytes, counter 0;
   chapter 17 - `Field_Kind2Hold`, `MapView_Elevation`, the part, the roll's
   line and scroll, counter 3, `Field_Kind2Z`, the skip byte. `settle` keeps

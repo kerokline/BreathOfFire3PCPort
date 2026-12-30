@@ -45,15 +45,15 @@ them.
 | `0x4469F0` | `Battle_WrapIndex` | `0x1A` | none paired | 4 | wrap-around index: below `low` gives `high`, above `high` gives `low`; signed dwords |
 | `0x446A10` | `Battle_PulseStep` | `0x34` | `0x801DD7C8` | 619 | the menu cursor's pulse: byte `0x904AC8` +/- 2 between 0 and `0x1F`, direction `0x904AC4` |
 | `0x446A50` | `Battle_PlayActorCue` | `0x2C` | `0x801DD820` `Battle_PlayActorCue` | 11 | `Sound_PlayEffect(0x64E3BC[kind + cue * 3])`, kind the word `+0x2C` of `*Field_State` |
-| `0x446BB0` | `Battle_StatusTint` | `0x1E` | `0x801DDA7C` | 4 | status bit 7: `Sprite_SetTint(Sprite_Current, -6, -10, 0, 0)`; else a bare `ret` |
+| `0x446BB0` | `Battle_PoisonTint` | `0x1E` | `0x801DDA7C` | 4 | status bit 7 (poison): `Sprite_SetTint(Sprite_Current, -6, -10, 0, 0)`; else a bare `ret` |
 | `0x446BD0` | `Battle_InitActorContext` | `0x54` | `0x801DDAB8` | 4 | a context (`0x93A000 + slot * 0x84`) for `Sprite_Current` |
 | `0x446C30` | `Battle_InitActorContexts` | `0x73` | `0x801DDB44` | 1 | every actor's context, in actor order |
 | `0x446E40` | `Battle_LoadSoundByKey` | `0x59` | none paired | 3 | a SND file through a per-set key list (`0x6565BC`) |
 | `0x446FB0` | `Battle_SetActorBit` | `0x13` | `0x801DE158` | 17 | `0x904B82 \|= 1 << (n & 31)` |
 | `0x446FD0` | `Battle_ClearActorBit` | `0x15` | `0x801DE178` `Battle_ClearActorBit` | 16 | `0x904B82 &= ~(1 << (n & 31))` |
 | `0x446FF0` | `Battle_SpawnActorCopies` | `0x11D` | `0x801DE19C` | 4 | a kind-7 context holding a copy of every actor able to act |
-| `0x447840` | `ItemMenu_CanUseSelected` | `0x3C` | none paired | 3 | can the item under the item window's cursor be used (1.4) |
-| `0x447E60` | `ItemMenu_SetupForActor` | `0xD4` | none paired | 3 | window record 16 for the acting actor's inventory |
+| `0x447840` | `BattleAbilityMenu_CanUseSelected` | `0x3C` | none paired | 3 | can the item under the item window's cursor be used (1.4) |
+| `0x447E60` | `BattleAbilityMenu_SetupForActor` | `0xD4` | none paired | 3 | window record 16 for the acting actor's inventory |
 | `0x449E00` | `Battle_ReturnTrue` | `0x3` | `0x80097F44` | 6 | `mov al, 1; ret` (1.5) |
 | `0x449E10` | `ItemMenu_SetupForParty` | `0x7B` | `0x80097F4C` | 1 | window record 16 for the party's list |
 | `0x449FE0` | `ItemMenu_FreeWindows` | `0x20` | `0x800981D4` | 4 | window records 16..19 freed |
@@ -212,7 +212,7 @@ read only the low byte.
 
 ### 1.4 The item window
 
-**`ItemMenu_CanUseSelected`** makes two calls.
+**`BattleAbilityMenu_CanUseSelected`** makes two calls.
 1. It calls `0x591E50(actor 0x929F06, page 0x8033AB, 1)`. This is group
    BD's function, and it returns a pointer to the actor's inventory page: a
    party record's `+0x6A`, `+0x74`, `+0x7E` or `+0x60`, by page.
@@ -225,7 +225,7 @@ carry the page pointer's upper half above their bytes. This comes from
 it. The name is a hypothesis: the only caller plays cue `0x107` when the
 answer is 1.
 
-**`ItemMenu_SetupForActor` and `ItemMenu_SetupForParty`** fill window
+**`BattleAbilityMenu_SetupForActor` and `ItemMenu_SetupForParty`** fill window
 record 16 (`0x8033A0`). Its type is 1 and its handler is 8. They also set
 the bytes `0x80340C..E` and the item window's actor `0x929F06`. The
 `ForActor` version reads the actor from byte +5 of `*0x939EC4`. It reads it
@@ -253,7 +253,7 @@ checked by the fuzz's full-width result compare and by a control.
 | `Battle_WrapIndex` | the whole value | callers push the whole value on |
 | `Battle_SetActorBit` / `Battle_ClearActorBit` | `1 << n` / its complement | `0x42FBE0` pushes eax on with a word over its low half |
 | `Battle_PlayActorCue` | `Sound_PlayEffect`'s eax | `0x4FC079` returns it |
-| `Battle_StatusTint` | `Sprite_SetTint`'s eax; **on the no-tint path, the caller's own** | `0x44F40E` / `0x44F446` return it; ours is a naked `testb` / `jne` / `ret` |
+| `Battle_PoisonTint` | `Sprite_SetTint`'s eax; **on the no-tint path, the caller's own** | `0x44F40E` / `0x44F446` return it; ours is a naked `testb` / `jne` / `ret` |
 | `Battle_SpawnActorCopies` | the last actor's context pointer, or `0x4456C0`'s eax, with al 11 | its caller, a battle-task state at `0x42E9C7`, returns it |
 | `ItemMenu_SetupForParty` | 0 | |
 | `ItemMenu_FreeWindows` | `Window_FreeCurrent`'s eax | two tail jumps |
@@ -264,7 +264,7 @@ checked by the fuzz's full-width result compare and by a control.
 | `BattleBanner_ShowName` | `BattleBanner_Set`'s eax | |
 | `EnemyAI_TurnCheck` | `0x44B920`'s eax | |
 
-**Al only.** `Battle_LoadSoundByKey`, `ItemMenu_CanUseSelected`,
+**Al only.** `Battle_LoadSoundByKey`, `BattleAbilityMenu_CanUseSelected`,
 `Battle_ReturnTrue`, `BattleBanner_NoneOfKind` and `BattleQueue_Pending`
 return al alone: every caller tests al. The remaining five are `void`, since
 their callers reload eax.
@@ -273,7 +273,7 @@ their callers reload eax.
 leave them where a callee could read the upper bits:
 - `Battle_PlayActorCue`: the cue id in `ecx`, carrying the record pointer's
   upper half.
-- `ItemMenu_CanUseSelected`: its second call.
+- `BattleAbilityMenu_CanUseSelected`: its second call.
 
 Stale upper bits that the callee masks off are recorded masked. These are
 the entry `eax` and `ecx` handed to `0x591E50`, the stack garbage above the
@@ -362,15 +362,15 @@ rounds / calls out / covered:
 | `Battle_WrapIndex` | 10,000 | | 2,593 in range |
 | `Battle_PulseStep` | 3,000 | | 2,289 falling |
 | `Battle_PlayActorCue` | 3,000 | 3,000 | |
-| `Battle_StatusTint` | 3,000 | | 1,506 tinted |
+| `Battle_PoisonTint` | 3,000 | | 1,506 tinted |
 | `Battle_InitActorContext` | 5,000 | | 1,652 aliased |
 | `Battle_InitActorContexts` | 5,000 | 55,000 | |
 | `Battle_LoadSoundByKey` | 10,000 | | 2,113 loaded |
 | `Battle_SetActorBit` | 3,000 | | |
 | `Battle_ClearActorBit` | 3,000 | | |
 | `Battle_SpawnActorCopies` | 5,000 | 58,463 | 1,245 with overlapping slots |
-| `ItemMenu_CanUseSelected` | 5,000 | 10,000 | |
-| `ItemMenu_SetupForActor` | 5,000 | | |
+| `BattleAbilityMenu_CanUseSelected` | 5,000 | 10,000 | |
+| `BattleAbilityMenu_SetupForActor` | 5,000 | | |
 | `Battle_ReturnTrue` | 500 | | |
 | `ItemMenu_SetupForParty` | 2,000 | | |
 | `ItemMenu_FreeWindows` | 2,000 | 8,000 | |
@@ -417,9 +417,9 @@ Z counts below are from that second run.
 | C1 | cue: row stride 2 | Battle_PlayActorCue 2,469 |
 | C2 | cue: id without the pointer upper half | Battle_PlayActorCue 3,000 |
 | C3 | cue: returns 0 | Battle_PlayActorCue 3,000 |
-| T1 | tint: bit 6 | Battle_StatusTint 1,477 |
-| T2 | tint: no-tint path clears eax | Battle_StatusTint 1,494 |
-| T3 | tint: green -11 | Battle_StatusTint 1,506 |
+| T1 | tint: bit 6 | Battle_PoisonTint 1,477 |
+| T2 | tint: no-tint path clears eax | Battle_PoisonTint 1,494 |
+| T3 | tint: green -11 | Battle_PoisonTint 1,506 |
 | X1 | context: object read before the call | Battle_InitActorContext 941 |
 | X2 | context: +8 cleared, not +9 | Battle_InitActorContext 4,992 |
 | X3 | context: +0x80 stored last | Battle_InitActorContext 547 |
@@ -441,14 +441,14 @@ Z counts below are from that second run.
 | Z5 | copies: party is index 0..1 | Battle_SpawnActorCopies 5,000 |
 | Z6 | copies: 0x4456C0 eax kept as a byte | Battle_SpawnActorCopies 3,740 |
 | Z7 | copies: the object copied backwards | Battle_SpawnActorCopies 99 |
-| U1 | canuse: actor read once | ItemMenu_CanUseSelected 1,015 |
-| U2 | canuse: arguments without the list upper half | ItemMenu_CanUseSelected 5,000 |
-| U3 | canuse: whole eax tested | ItemMenu_CanUseSelected 2,001 |
-| U4 | canuse: cursor read before the call | ItemMenu_CanUseSelected 479 |
-| A1 | setupactor: actor not read again | ItemMenu_SetupForActor 1,007 |
-| A2 | setupactor: bit 16 instead of 17 | ItemMenu_SetupForActor 1,325 |
-| A3 | setupactor: +0xD = 0xFE | ItemMenu_SetupForActor 5,000 |
-| A4 | setupactor: actor read before the first stores | ItemMenu_SetupForActor 470 |
+| U1 | canuse: actor read once | BattleAbilityMenu_CanUseSelected 1,015 |
+| U2 | canuse: arguments without the list upper half | BattleAbilityMenu_CanUseSelected 5,000 |
+| U3 | canuse: whole eax tested | BattleAbilityMenu_CanUseSelected 2,001 |
+| U4 | canuse: cursor read before the call | BattleAbilityMenu_CanUseSelected 479 |
+| A1 | setupactor: actor not read again | BattleAbilityMenu_SetupForActor 1,007 |
+| A2 | setupactor: bit 16 instead of 17 | BattleAbilityMenu_SetupForActor 1,325 |
+| A3 | setupactor: +0xD = 0xFE | BattleAbilityMenu_SetupForActor 5,000 |
+| A4 | setupactor: actor read before the first stores | BattleAbilityMenu_SetupForActor 470 |
 | V1 | true: returns 2 | Battle_ReturnTrue 500 |
 | Q1 | setupparty: word +4 0xFF57 | ItemMenu_SetupForParty 2,000 |
 | Q2 | setupparty: returns 1 | ItemMenu_SetupForParty 2,000 |
@@ -570,8 +570,8 @@ No DIV entry; no behaviour change.
   - `0x44B2C0` (BE) is the sibling's `EnemyAI_RowDone`, bit `row` of the
     enemy's `+0xF1`. (Its `+0xE1` is on the PSX: the enemy's `+0x10`
     prepend.) `0x44B2E0` is `EnemyAI_SetRowDone`, `0x44B320`
-    `EnemyAI_CondPartyFlag` and `0x44B3A0` `EnemyAI_ApplyAction` (all three
-    taken by round twelve's BE5, the second as `EnemyAI_CondElement`:
+    `EnemyAI_CondElement` and `0x44B3A0` `EnemyAI_ApplyAction` (all three
+    taken by round twelve's BE5:
     [`battle_e5.md`](battle_e5.md)).
 - **`analysis/pairs_propagated.json`** puts five overlay functions in `boot`
   as well (section 1).

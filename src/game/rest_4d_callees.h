@@ -46,7 +46,7 @@ constexpr ::bof3::image::Va kBoardBlankB{0x653094};  // a format of no number
 constexpr ::bof3::image::Va kNumberFmt{0x5E10C0};    // a format of one number (Area08_MessageFormat)
 
 // --- the community's cells ------------------------------------------------------------
-// kGame: now AreaW0c_TailState (symbols.toml). the community's game (R4B's 0x652A70 index)
+// kGame: now FieldTail_State (symbols.toml). the community's game (R4B's 0x652A70 index)
 // kPointer: now Rest4d_Pointer (symbols.toml). a record pointer: its +5 is a slot index
 // kHow: now Rest4b_BoardFlag (symbols.toml). read once message 0xF2 is closed: 0 step 6, else step 7
 // kAgain: now Rest4d_Again (symbols.toml). read once message 0xF3 / 0xF4 is closed (the two asks take it oppositely)

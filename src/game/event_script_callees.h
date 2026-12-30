@@ -15,7 +15,7 @@ using Handler = void (__cdecl*)(const unsigned char*);
 // A condition, as the interpreter calls it: the address of the script
 // position, which it may move; the answer is al. Read here as the whole of
 // eax, and masked by the caller, because Capcom's conditions leave the rest
-// of eax holding whatever it held (EventCond_ByteFA: the position's bytes).
+// of eax holding whatever it held (EventCond_Chapter: the position's bytes).
 using Condition = unsigned (__cdecl*)(const unsigned char**);
 
 struct Callees {

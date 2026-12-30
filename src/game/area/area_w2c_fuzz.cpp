@@ -376,7 +376,7 @@ void Seed91(unsigned k) {
         B(Cond_Flags_addr + 0xd2) = static_cast<unsigned char>(ah::Often() ? AH_PICK(6, 3, 6, 3, 2, 4, 5, 7, 0, 0xFF) : ah::Next());
         break;
     case k91S1:
-        if (ah::Often()) B(ObjTrio_addr + 0x137) = 0;
+        if (ah::Often()) B(Party_Members_addr + 0x137) = 0;
         break;
     case k91S2:
         o[0xA] = static_cast<unsigned char>(ah::Often() ? AH_PICK(0x1D, 0x1D, 0x1C, 0x1E, 0x1F, 0xFF, 0x9D) : ah::Next());
@@ -423,7 +423,7 @@ void Disturb91(U h) {
     case 1: ah::SetPointer(Field_ActiveMember_addr, SomeRecord(h >> 16)); break;
     case 2: Field_Kind2Hold = static_cast<unsigned char>(v & 1 ? 0 : v); break;
     case 3: Gfx_PacketNext = g_packets + (v % 16) * 4; break;
-    case 4: B(ObjTrio_addr + 0x137) = static_cast<unsigned char>(v & 1 ? 0 : v); break;
+    case 4: B(Party_Members_addr + 0x137) = static_cast<unsigned char>(v & 1 ? 0 : v); break;
     default: B(Cond_Flags_addr + 0xd2) = static_cast<unsigned char>(v & 1 ? 6 : v); break;
     }
 }
@@ -496,7 +496,7 @@ const ah::Callee kCallees94[] = {
 };
 const ah::Region kRegions94[] = {
     {Chapter_FlagRow_addr, 4},
-    {AreaW2c_LastArea_addr, 4},
+    {Area_Previous_addr, 4},
 };
 // The patch chain: AreaMap_PatchBase at a dword of the block's first 7 KiB,
 // then n (0..24) dwords not 0 with steps 0..3 in their high words (a zero now
@@ -521,7 +521,7 @@ void Seed94(unsigned k) {
     case k94S3M1: case k94S1M1: case k94S4M1: SeedList(Cond_Flags_addr + 0xd3); break;
     case k94S3M2: case k94S1M2: case k94S4M2: SeedList(Cond_Flags_addr + 0xd4); break;
     case k94Init:
-        SetWord(ah::Mem(AreaW2c_LastArea_addr), ah::Often() ? 0x79 : AH_PICK(0x78, 0x7A, 0x179, 0x7900, 0));
+        SetWord(ah::Mem(Area_Previous_addr), ah::Often() ? 0x79 : AH_PICK(0x78, 0x7A, 0x179, 0x7900, 0));
         SeedChain();
         break;
     default: break;

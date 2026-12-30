@@ -95,8 +95,8 @@ worked example.
 | `0x7DEE40` + `0x40` | the message word `0x7DEE48`, the message box's pen and line cells |
 | `Sprite_Objects` `0x7DEE80` + 30 x `0xA4` | the field objects |
 | `Sprite_ObjectsExtra` `0x802000` + 4 x `0xA4` | four more |
-| `ObjTrio` `0x802D40` + 3 x `0x14C` | the party records; record 0 the leader |
-| `0x8034E0` + `0x14` | `Cond_ByteFA` (the chapter) .. `MoveScript_Var7` and their neighbours |
+| `Party_Members` `0x802D40` + 3 x `0x14C` | the party records; record 0 the leader |
+| `0x8034E0` + `0x14` | `Scenario_Chapter` (the chapter) .. `MoveScript_Var7` and their neighbours |
 | `0x903840` + `0x40` | `Camera_Distance`, the pending area cells `0x90384C` / `0x903860`, the scratch words `0x903850..` |
 | `0x9039A0` + `0x58` | `Field_ScriptFlags` .. the mode bytes `0x9039F2` / `0x9039F3` |
 | `Cond_Flags` `0x903F90` + `0x1D0` | the condition rows, the story flags `0x904030`, the party lists `0x904062` / `0x904065`, to `0x904160` |
@@ -107,7 +107,7 @@ worked example.
 | `Field_MemberCount` `0x929EC0` | |
 | `MapView_Elevation` `0x929F1C`, `MapView_ElevationOffset` `0x92BEE2` | the elevation |
 | `0x937F80` + 4 | the pending area word `0x937F82` |
-| `0x937F88` + `0x10` | `Sprite_Current`, `MoveScript_F3Divisor`, `Gfx_ClutStripDirty`, `Frame_Counter` |
+| `0x937F88` + `0x10` | `Sprite_Current`, `MapView_FollowStep`, `Gfx_ClutStripDirty`, `Frame_Counter` |
 | `Field_Request` `0x66C7D8` | |
 | `AreaMap_Header` `0x8CB580` + `0x2000` | the area block: its header cells (`AreaMap_EntryBase` `+0x22` ..) and the first 8 KiB of entries |
 | the harness's two records | `SpriteRecord` |

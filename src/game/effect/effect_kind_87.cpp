@@ -201,7 +201,7 @@ extern "C" void __cdecl EffectKind87_FadePanes(void) {
 // again; each live pane stepped by its case through the switch at 0x489380
 // (a case past 3 does nothing): 0 - its timer +0x19 down, at 0 a sound of
 // kKind87Sounds by kSoundIndex (which steps 0, 1, 2), case up, timer 0xF; 1 -
-// red and blue +0x14 / +0x16 down 0x10, at timer 0xA ObjTrio (made
+// red and blue +0x14 / +0x16 down 0x10, at timer 0xA Party_Members (made
 // Sprite_Current for the call) given the pane's animation +0x1A, the timer
 // down, at 0 the next case and 0xF; 2 / 3 - green +0x15 down 0x10 / 8, the
 // timer down, at 0 the pane dead. Cases 1..3 draw it (EffectKind87_DrawPane).
@@ -245,7 +245,7 @@ extern "C" unsigned char __cdecl EffectKind87_StepPanes(void) {
             r[0x16] = static_cast<unsigned char>(r[0x16] + 0xF0);
             if (t == 0xA) {
                 unsigned char* const saved = Sprite_Current;
-                Sprite_Current = rv::Bytes(ObjTrio);
+                Sprite_Current = rv::Bytes(Party_Members);
                 SH_CALL(Sprite_SetAnimation)(r[0x1A]);
                 Sprite_Current = saved;
             }

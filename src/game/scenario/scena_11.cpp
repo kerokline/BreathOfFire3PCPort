@@ -47,11 +47,11 @@ inline auto& kSlot = SharedScratch.b_00;       // the effect slot just taken
 // kRuns: now Scena11_Runs (symbols.toml). Scena11_Runs, 10 entries (then Scena11_Triggers)
 // kTriggers: now Scena11_Triggers (symbols.toml). Scena11_Triggers, 15 entries
 // kRolls: now Scena11_EffectRolls (symbols.toml). Scena11_EffectRolls, 16 bytes
-// kPartyByte: now AreaW0b_PartySet (symbols.toml). & 0x7F: picks the call-table entries in area 0x65
-// kLeadByte8: now ObjTrio[0].direction (symbols.toml). ObjTrio member 0's +8
-// kLead89: now ObjTrio[0].char_id (symbols.toml). ObjTrio member 0's +0x89
-// kLead124: now ObjTrio_addr + 0x124 (symbols.toml). ObjTrio member 0's +0x124, bit 0x40
-// kMusicByte: now AreaW1f_MusicCurrent (symbols.toml). a byte the area changes set (0x7C, 0x7D, 0x92, 0xFF)
+// kPartyByte: now PartySet_Current (symbols.toml). & 0x7F: picks the call-table entries in area 0x65
+// kLeadByte8: now Party_Members[0].direction (symbols.toml). Party_Members member 0's +8
+// kLead89: now Party_Members[0].char_id (symbols.toml). Party_Members member 0's +0x89
+// kLead124: now Party_Members_addr + 0x124 (symbols.toml). Party_Members member 0's +0x124, bit 0x40
+// kMusicByte: now Area_MusicTrack (symbols.toml). a byte the area changes set (0x7C, 0x7D, 0x92, 0xFF)
 // kByteEE0: now ModeFlow_AreaTransition (symbols.toml). set to 0xFF with one area change
 constexpr std::uint32_t kTextRecords = 0x904CE0;   // Text_Records: the item name copied in, 16 bytes
 
@@ -123,7 +123,7 @@ bool EffectLive(unsigned slot) { return EffectRecord(slot)[0] != 0; }
 // the call-table entries (B, then A) by the party byte & 0x7F: 7..18.
 void Area65Start() {
     SH_CALL(ScriptFlags_Set40)();
-    const unsigned party = AreaW0b_PartySet & 0x7Fu;
+    const unsigned party = PartySet_Current & 0x7Fu;
     B(::bof3::Img(kCounter0)) = 0;
     B(::bof3::Img(kCounter1)) = 0;
     B(::bof3::Img(kCounter2)) = 0;
@@ -296,7 +296,7 @@ SC11_EXPORT void __cdecl Scena11_Run(void) { Entry(::bof3::Img(Scena11_Runs_addr
 SC11_EXPORT void __cdecl Scena11_Scene1(void) {
     switch (MoveScript_PartyRecords[0x65]) {
     case 0: {
-        const unsigned lead = ObjTrio[0].direction;
+        const unsigned lead = Party_Members[0].direction;
         Field_ScriptFlags = static_cast<unsigned short>(Field_ScriptFlags | 8);
         MoveScript_PartyRecords[0x65] = 1;
         if (lead == 0) SH_CALL(Party_DropIn)(4);
@@ -330,7 +330,7 @@ SC11_EXPORT void __cdecl Scena11_Scene1(void) {
         MapView_Redraw = 2;
         MoveScript_PartyRecords[0x65] = 5;
         ChangeArea(0x9C, 0x190000, 0x190000, 0x80);
-        AreaW1f_MusicCurrent = 0x92;
+        Area_MusicTrack = 0x92;
         return;
     case 5: MoveScript_PartyRecords[0x65] = 6; return;
     case 6: MoveScript_PartyRecords[0x65] = 7; return;
@@ -505,7 +505,7 @@ SC11_EXPORT void __cdecl Scena11_Scene3(void) {
 SC11_EXPORT void __cdecl Scena11_Scene4(void) {
     switch (MoveScript_PartyRecords[0x65]) {
     case 0: {
-        if (ObjTrio[0].char_id != 6) {
+        if (Party_Members[0].char_id != 6) {
             MoveScript_PartyRecords[0x65] = 0x32;
             return;
         }
@@ -536,8 +536,8 @@ SC11_EXPORT void __cdecl Scena11_Scene4(void) {
         }
     }
     case 1:
-        Sprite_Current = rv::Bytes(ObjTrio);
-        Field_State = rv::Bytes(ObjTrio);
+        Sprite_Current = rv::Bytes(Party_Members);
+        Field_State = rv::Bytes(Party_Members);
         SH_AT(void (__cdecl*)(unsigned), kSpriteSetUp.v)(0);
         SH_AT(void (__cdecl*)(unsigned, unsigned), kCountDown.v)(1, 6);
         SH_CALL(Msg_OpenSystem)(0xD9);
@@ -566,7 +566,7 @@ SC11_EXPORT void __cdecl Scena11_Scene4(void) {
         MoveScript_PartyRecords[0x65] = 0x32;
         return;
     case 0x14:
-        if (ObjTrio[0].char_id != 7) {
+        if (Party_Members[0].char_id != 7) {
             MoveScript_PartyRecords[0x65] = 0x32;
             return;
         }
@@ -637,7 +637,7 @@ SC11_EXPORT void __cdecl Scena11_Scene5(void) {
         SH_CALL(Flags_Set)(Flags(), 7);
         MoveScript_PartyRecords[0x65] = 2;
         ChangeArea(0x44, 0x300000, 0x198000, 0x82);
-        AreaW1f_MusicCurrent = 0x7D;
+        Area_MusicTrack = 0x7D;
         return;
     case 2:
         if (B(::bof3::Img(kCounter0)) != 5) return;
@@ -674,20 +674,20 @@ SC11_EXPORT void __cdecl Scena11_Scene5(void) {
             e[5] = 0x8B;
         }
         MoveScript_PartyRecords[0x65] = 7;
-        Field_State = rv::Bytes(ObjTrio);
-        Sprite_Current = rv::Bytes(ObjTrio);
-        rv::Bytes(ObjTrio)[0x124] = static_cast<unsigned char>(rv::Bytes(ObjTrio)[0x124] | 0x40);
+        Field_State = rv::Bytes(Party_Members);
+        Sprite_Current = rv::Bytes(Party_Members);
+        rv::Bytes(Party_Members)[0x124] = static_cast<unsigned char>(rv::Bytes(Party_Members)[0x124] | 0x40);
         return;
     case 8:
-        Field_State = rv::Bytes(ObjTrio);
-        Sprite_Current = rv::Bytes(ObjTrio);
-        rv::Bytes(ObjTrio)[0x124] = static_cast<unsigned char>(rv::Bytes(ObjTrio)[0x124] & 0xBF);
+        Field_State = rv::Bytes(Party_Members);
+        Sprite_Current = rv::Bytes(Party_Members);
+        rv::Bytes(Party_Members)[0x124] = static_cast<unsigned char>(rv::Bytes(Party_Members)[0x124] & 0xBF);
         SH_CALL(Sound_PlayEffect)(0x201);
         SH_CALL(Music_FadeOutStop)(0x1E);
         MoveScript_PartyRecords[0x65] = 9;
         return;
     case 9: {
-        Sprite_Current = rv::Bytes(ObjTrio);
+        Sprite_Current = rv::Bytes(Party_Members);
         const unsigned char s = FindFree();
         Sprite_Current[0xB] = s;
         unsigned char* const p = Sprite_Current;
@@ -721,7 +721,7 @@ SC11_EXPORT void __cdecl Scena11_Scene5(void) {
         if (Field_Request == 2) return;
         MoveScript_PartyRecords[0x65] = 0xD;
         ChangeArea(0x44, 0x2E8000, 0x178000, 0x84);
-        AreaW1f_MusicCurrent = 0x7C;
+        Area_MusicTrack = 0x7C;
         return;
     case 13:
         if (B(::bof3::Img(kCounter0)) != 1) return;
@@ -730,9 +730,9 @@ SC11_EXPORT void __cdecl Scena11_Scene5(void) {
         MoveScript_Var7 = 0;
         return;
     case 15:
-        Field_State = rv::Bytes(ObjTrio);
-        Sprite_Current = rv::Bytes(ObjTrio);
-        rv::Bytes(ObjTrio)[0x124] = static_cast<unsigned char>(rv::Bytes(ObjTrio)[0x124] & 0xBF);
+        Field_State = rv::Bytes(Party_Members);
+        Sprite_Current = rv::Bytes(Party_Members);
+        rv::Bytes(Party_Members)[0x124] = static_cast<unsigned char>(rv::Bytes(Party_Members)[0x124] & 0xBF);
         SH_CALL(Music_FadeOutStop)(0x1E);
         SH_CALL(Party_DropIn)(5);
         MoveScript_PartyRecords[0x65] = 0x10;
@@ -753,7 +753,7 @@ SC11_EXPORT void __cdecl Scena11_Scene5(void) {
         MoveScript_PartyRecords[0x65] = 0x13;
         SH_CALL(Flags_Set)(f, 8);
         ChangeArea(0x44, 0x2E8000, 0x178000, 0x86);
-        AreaW1f_MusicCurrent = 0x7C;
+        Area_MusicTrack = 0x7C;
         return;
     }
     case 19:
@@ -800,7 +800,7 @@ SC11_EXPORT void __cdecl Scena11_Scene5(void) {
         MoveScript_PartyRecords[0x65] = 0x2A;
         SH_CALL(Music_FadeOutStop)(0x1E);
         ChangeArea(0x44, 0x300000, 0x198000, 0x88);
-        AreaW1f_MusicCurrent = 0x7D;
+        Area_MusicTrack = 0x7D;
         return;
     default:
         return;
@@ -878,7 +878,7 @@ SC11_EXPORT void __cdecl Scena11_Scene6(void) {
         if (B(::bof3::Img(kCounter3)) == 1) {
             MoveScript_PartyRecords[0x65] = 0x1E;
             ChangeArea(0x82, 0x290000, 0x540000, 0x83);
-            AreaW1f_MusicCurrent = 0xFF;
+            Area_MusicTrack = 0xFF;
             return;
         }
         MoveScript_PartyRecords[0x65] = 0x28;
@@ -1005,7 +1005,7 @@ SC11_EXPORT void __cdecl Scena11_Scene8(void) {
     case 3: {
         Field_Kind2X = 0x220000;
         Field_Kind2Z = 0x230000;
-        MoveScript_F3Divisor = 4;
+        MapView_FollowStep = 4;
         if (!TakeSlot()) return;
         MoveScript_PartyRecords[0x65] = 4;
         unsigned char* const e = Place(0x31, -0x2AA, 0x200, 0xFF);
@@ -1343,7 +1343,7 @@ SC11_EXPORT unsigned char __cdecl Scena11_ArriveHook(std::int32_t x, std::int32_
         MoveScript_Var7 = 1;
         return 1;
     }
-    const unsigned char lead = ObjTrio[0].direction;
+    const unsigned char lead = Party_Members[0].direction;
     SH_CALL(ScriptFlags_Set40)();
     MoveScript_PartyRecords[0x65] = (lead == 6 || lead == 7 || lead == 0) ? 0 : 0x32;
     MoveScript_Var7 = 1;

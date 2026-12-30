@@ -126,7 +126,7 @@ C3_EXPORT void __cdecl Magic111_Start(void) {
     unsigned slot = MH_CALL(BattleTask_Create)(1, 0x57) & 0xFFu;
     const unsigned actor = Mem(::bof3::Img(at::kActor))[0];
     const unsigned char* const record =
-        actor <= 2 ? Mem(::bof3::Img(ObjTrio_addr) + actor * at::kPartyStride) : Mem(::bof3::Img(Battle_Enemies_addr) + (actor - 3) * at::kEnemyStride);
+        actor <= 2 ? Mem(::bof3::Img(Party_Members_addr) + actor * at::kPartyStride) : Mem(::bof3::Img(Battle_Enemies_addr) + (actor - 3) * at::kEnemyStride);
     unsigned char* child = TaskSlot(slot);
     std::memmove(child, record, 0x80);
     unsigned char* self = Sc();

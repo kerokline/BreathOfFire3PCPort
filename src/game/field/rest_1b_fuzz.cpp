@@ -62,57 +62,57 @@ constexpr sh::CallSite kCalls51F130[] = {{0x37, 0x5893A0}};
 constexpr sh::Shape kSp = sh::Shape::kSprite;
 constexpr sh::Shape kCa = sh::Shape::kCall;
 // The dispatchers (no call: a jmp through the table) and the states answer
-// nothing a caller reads (Field_ActionState and Field_FormActionState ignore
+// nothing a caller reads (Field_ActionState and Field_IdleActionState ignore
 // eax); the four cell handlers answer al, which each of their 12 call sites
 // tests first (`test al, al`).
 const sh::Clone kAll[] = {
-    {"PartyFormAction2_ByForm", 0x51D710, 0x13, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyFormAction2_ByForm), 0, false, kSp},
-    {"PartyAction2_ByForm", 0x51D730, 0x13, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyAction2_ByForm), 0, false, kSp},
-    {"PartyFormAction3_Form0", 0x51D750, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyFormAction3_Form0), 0, false, kSp},
-    {"PartyAction3_Form0", 0x51D770, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyAction3_Form0), 0, false, kSp},
-    {"PartyAction3_Form0Begin", 0x51D790, 0x1B1, R1B_CALLS(kCalls51D790), nullptr, 0, nullptr, 0, R1B_FN(PartyAction3_Form0Begin), 0, false, kSp},
-    {"PartyAction3_Form0Resolve", 0x51D950, 0xDB, R1B_CALLS(kCalls51D950), nullptr, 0, nullptr, 0, R1B_FN(PartyAction3_Form0Resolve), 0, false, kSp},
+    {"PartyIdleAction2_ByMember", 0x51D710, 0x13, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyIdleAction2_ByMember), 0, false, kSp},
+    {"PartyAction2_ByMember", 0x51D730, 0x13, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyAction2_ByMember), 0, false, kSp},
+    {"PartyIdleAction3_Member0", 0x51D750, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyIdleAction3_Member0), 0, false, kSp},
+    {"PartyAction3_Member0", 0x51D770, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyAction3_Member0), 0, false, kSp},
+    {"PartyAction3_Member0Begin", 0x51D790, 0x1B1, R1B_CALLS(kCalls51D790), nullptr, 0, nullptr, 0, R1B_FN(PartyAction3_Member0Begin), 0, false, kSp},
+    {"PartyAction3_Member0Resolve", 0x51D950, 0xDB, R1B_CALLS(kCalls51D950), nullptr, 0, nullptr, 0, R1B_FN(PartyAction3_Member0Resolve), 0, false, kSp},
     {"PartyAction3_CellPickup", 0x51DAA0, 0x11F, R1B_CALLS(kCalls51DAA0), nullptr, 0, nullptr, 0, R1B_FN(PartyAction3_CellPickup), 0xFFu, false, kCa},
-    {"PartyFormAction3_Form1", 0x51DBC0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyFormAction3_Form1), 0, false, kSp},
-    {"PartyAction3_Form1", 0x51DBE0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyAction3_Form1), 0, false, kSp},
-    {"PartyAction3_Form1Begin", 0x51DC00, 0x166, R1B_CALLS(kCalls51DC00), nullptr, 0, nullptr, 0, R1B_FN(PartyAction3_Form1Begin), 0, false, kSp},
-    {"PartyFormAction3_Form2", 0x51DDE0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyFormAction3_Form2), 0, false, kSp},
-    {"PartyAction3_Form2", 0x51DE00, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyAction3_Form2), 0, false, kSp},
+    {"PartyIdleAction3_Member1", 0x51DBC0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyIdleAction3_Member1), 0, false, kSp},
+    {"PartyAction3_Member1", 0x51DBE0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyAction3_Member1), 0, false, kSp},
+    {"PartyAction3_Member1Begin", 0x51DC00, 0x166, R1B_CALLS(kCalls51DC00), nullptr, 0, nullptr, 0, R1B_FN(PartyAction3_Member1Begin), 0, false, kSp},
+    {"PartyIdleAction3_Member2", 0x51DDE0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyIdleAction3_Member2), 0, false, kSp},
+    {"PartyAction3_Member2", 0x51DE00, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyAction3_Member2), 0, false, kSp},
     {"PartyAction_SpawnKind3A", 0x51DE20, 0x6E, R1B_CALLS(kCalls51DE20), nullptr, 0, nullptr, 0, R1B_FN(PartyAction_SpawnKind3A), 0, false, kSp},
-    {"PartyFormAction3_ByForm", 0x51DE90, 0x13, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyFormAction3_ByForm), 0, false, kSp},
-    {"PartyAction3_ByForm", 0x51DEB0, 0x13, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyAction3_ByForm), 0, false, kSp},
-    {"PartyFormAction4_Form0", 0x51DED0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyFormAction4_Form0), 0, false, kSp},
-    {"PartyAction4_Form0", 0x51DEF0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyAction4_Form0), 0, false, kSp},
-    {"PartyAction4_Form0Begin", 0x51DF10, 0x1B1, R1B_CALLS(kCalls51DF10), nullptr, 0, nullptr, 0, R1B_FN(PartyAction4_Form0Begin), 0, false, kSp},
-    {"PartyAction4_Form0Resolve", 0x51E0D0, 0xDB, R1B_CALLS(kCalls51E0D0), nullptr, 0, nullptr, 0, R1B_FN(PartyAction4_Form0Resolve), 0, false, kSp},
+    {"PartyIdleAction3_ByMember", 0x51DE90, 0x13, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyIdleAction3_ByMember), 0, false, kSp},
+    {"PartyAction3_ByMember", 0x51DEB0, 0x13, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyAction3_ByMember), 0, false, kSp},
+    {"PartyIdleAction4_Member0", 0x51DED0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyIdleAction4_Member0), 0, false, kSp},
+    {"PartyAction4_Member0", 0x51DEF0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyAction4_Member0), 0, false, kSp},
+    {"PartyAction4_Member0Begin", 0x51DF10, 0x1B1, R1B_CALLS(kCalls51DF10), nullptr, 0, nullptr, 0, R1B_FN(PartyAction4_Member0Begin), 0, false, kSp},
+    {"PartyAction4_Member0Resolve", 0x51E0D0, 0xDB, R1B_CALLS(kCalls51E0D0), nullptr, 0, nullptr, 0, R1B_FN(PartyAction4_Member0Resolve), 0, false, kSp},
     {"PartyAction4_CellPickup", 0x51E1B0, 0x11F, R1B_CALLS(kCalls51E1B0), nullptr, 0, nullptr, 0, R1B_FN(PartyAction4_CellPickup), 0xFFu, false, kCa},
-    {"PartyFormAction4_Form1", 0x51E2D0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyFormAction4_Form1), 0, false, kSp},
-    {"PartyAction4_Form1", 0x51E2F0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyAction4_Form1), 0, false, kSp},
-    {"PartyAction4_Form1Begin", 0x51E310, 0x166, R1B_CALLS(kCalls51E310), nullptr, 0, nullptr, 0, R1B_FN(PartyAction4_Form1Begin), 0, false, kSp},
-    {"PartyFormAction4_Form2", 0x51E480, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyFormAction4_Form2), 0, false, kSp},
-    {"PartyAction4_Form2", 0x51E4A0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyAction4_Form2), 0, false, kSp},
-    {"PartyAction4_Form2State0", 0x51E4C0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyAction4_Form2State0), 0, false, kSp},
-    {"PartyAction4_Form2Aim", 0x51E4E0, 0x87, R1B_CALLS(kCalls51E4E0), nullptr, 0, nullptr, 0, R1B_FN(PartyAction4_Form2Aim), 0, false, kSp},
-    {"PartyAction4_Form2Hit", 0x51E570, 0x14C, R1B_CALLS(kCalls51E570), nullptr, 0, nullptr, 0, R1B_FN(PartyAction4_Form2Hit), 0, false, kSp},
+    {"PartyIdleAction4_Member1", 0x51E2D0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyIdleAction4_Member1), 0, false, kSp},
+    {"PartyAction4_Member1", 0x51E2F0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyAction4_Member1), 0, false, kSp},
+    {"PartyAction4_Member1Begin", 0x51E310, 0x166, R1B_CALLS(kCalls51E310), nullptr, 0, nullptr, 0, R1B_FN(PartyAction4_Member1Begin), 0, false, kSp},
+    {"PartyIdleAction4_Member2", 0x51E480, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyIdleAction4_Member2), 0, false, kSp},
+    {"PartyAction4_Member2", 0x51E4A0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyAction4_Member2), 0, false, kSp},
+    {"PartyAction4_Member2State0", 0x51E4C0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyAction4_Member2State0), 0, false, kSp},
+    {"PartyAction4_Member2Aim", 0x51E4E0, 0x87, R1B_CALLS(kCalls51E4E0), nullptr, 0, nullptr, 0, R1B_FN(PartyAction4_Member2Aim), 0, false, kSp},
+    {"PartyAction4_Member2Hit", 0x51E570, 0x14C, R1B_CALLS(kCalls51E570), nullptr, 0, nullptr, 0, R1B_FN(PartyAction4_Member2Hit), 0, false, kSp},
     {"PartyAction4_CellHit", 0x51E6C0, 0x188, R1B_CALLS(kCalls51E6C0), nullptr, 0, nullptr, 0, R1B_FN(PartyAction4_CellHit), 0xFFu, false, kCa},
-    {"PartyAction4_Form2State1", 0x51E850, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyAction4_Form2State1), 0, false, kSp},
-    {"PartyAction4_Form2Again", 0x51E870, 0x35, R1B_CALLS(kCalls51E870), nullptr, 0, nullptr, 0, R1B_FN(PartyAction4_Form2Again), 0, false, kSp},
-    {"PartyFormAction4_ByForm", 0x51E8B0, 0x13, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyFormAction4_ByForm), 0, false, kSp},
-    {"PartyAction4_ByForm", 0x51E8D0, 0x13, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyAction4_ByForm), 0, false, kSp},
-    {"PartyFormAction5_Form0", 0x51E8F0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyFormAction5_Form0), 0, false, kSp},
-    {"PartyFormAction5_Form1", 0x51ECF0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyFormAction5_Form1), 0, false, kSp},
-    {"PartyAction5_Form1", 0x51ED10, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyAction5_Form1), 0, false, kSp},
-    {"PartyAction5_Form1State0", 0x51ED30, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyAction5_Form1State0), 0, false, kSp},
-    {"PartyAction5_Form1Aim", 0x51ED50, 0xA0, R1B_CALLS(kCalls51ED50), nullptr, 0, nullptr, 0, R1B_FN(PartyAction5_Form1Aim), 0, false, kSp},
-    {"PartyAction5_Form1Hit", 0x51EDF0, 0x140, R1B_CALLS(kCalls51EDF0), nullptr, 0, nullptr, 0, R1B_FN(PartyAction5_Form1Hit), 0, false, kSp},
+    {"PartyAction4_Member2State1", 0x51E850, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyAction4_Member2State1), 0, false, kSp},
+    {"PartyAction4_Member2Again", 0x51E870, 0x35, R1B_CALLS(kCalls51E870), nullptr, 0, nullptr, 0, R1B_FN(PartyAction4_Member2Again), 0, false, kSp},
+    {"PartyIdleAction4_ByMember", 0x51E8B0, 0x13, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyIdleAction4_ByMember), 0, false, kSp},
+    {"PartyAction4_ByMember", 0x51E8D0, 0x13, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyAction4_ByMember), 0, false, kSp},
+    {"PartyIdleAction5_Member0", 0x51E8F0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyIdleAction5_Member0), 0, false, kSp},
+    {"PartyIdleAction5_Member1", 0x51ECF0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyIdleAction5_Member1), 0, false, kSp},
+    {"PartyAction5_Member1", 0x51ED10, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyAction5_Member1), 0, false, kSp},
+    {"PartyAction5_Member1State0", 0x51ED30, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyAction5_Member1State0), 0, false, kSp},
+    {"PartyAction5_Member1Aim", 0x51ED50, 0xA0, R1B_CALLS(kCalls51ED50), nullptr, 0, nullptr, 0, R1B_FN(PartyAction5_Member1Aim), 0, false, kSp},
+    {"PartyAction5_Member1Hit", 0x51EDF0, 0x140, R1B_CALLS(kCalls51EDF0), nullptr, 0, nullptr, 0, R1B_FN(PartyAction5_Member1Hit), 0, false, kSp},
     {"PartyAction5_CellHit", 0x51EF30, 0x188, R1B_CALLS(kCalls51EF30), nullptr, 0, nullptr, 0, R1B_FN(PartyAction5_CellHit), 0xFFu, false, kCa},
-    {"PartyAction5_Form1State1", 0x51F0C0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyAction5_Form1State1), 0, false, kSp},
-    {"PartyAction5_Form1Again", 0x51F0E0, 0x46, R1B_CALLS(kCalls51F0E0), nullptr, 0, nullptr, 0, R1B_FN(PartyAction5_Form1Again), 0, false, kSp},
-    {"PartyAction5_Form1Wait", 0x51F130, 0x3C, R1B_CALLS(kCalls51F130), nullptr, 0, nullptr, 0, R1B_FN(PartyAction5_Form1Wait), 0, false, kSp},
-    {"PartyFormAction5_Form2", 0x51F170, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyFormAction5_Form2), 0, false, kSp},
-    {"PartyFormAction5_ByForm", 0x51F190, 0x13, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyFormAction5_ByForm), 0, false, kSp},
-    {"PartyFormAction6_Form0", 0x51F1D0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyFormAction6_Form0), 0, false, kSp},
-    {"PartyAction6_Form0", 0x51F1F0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyAction6_Form0), 0, false, kSp},
+    {"PartyAction5_Member1State1", 0x51F0C0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyAction5_Member1State1), 0, false, kSp},
+    {"PartyAction5_Member1Again", 0x51F0E0, 0x46, R1B_CALLS(kCalls51F0E0), nullptr, 0, nullptr, 0, R1B_FN(PartyAction5_Member1Again), 0, false, kSp},
+    {"PartyAction5_Member1Wait", 0x51F130, 0x3C, R1B_CALLS(kCalls51F130), nullptr, 0, nullptr, 0, R1B_FN(PartyAction5_Member1Wait), 0, false, kSp},
+    {"PartyIdleAction5_Member2", 0x51F170, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyIdleAction5_Member2), 0, false, kSp},
+    {"PartyIdleAction5_ByMember", 0x51F190, 0x13, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyIdleAction5_ByMember), 0, false, kSp},
+    {"PartyIdleAction6_Member0", 0x51F1D0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyIdleAction6_Member0), 0, false, kSp},
+    {"PartyAction6_Member0", 0x51F1F0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1B_FN(PartyAction6_Member0), 0, false, kSp},
 };
 #undef R1B_FN
 #undef R1B_CALLS
@@ -144,16 +144,16 @@ template <unsigned Toml, unsigned Here> constexpr unsigned Count() {
 }
 #define R1B_T(name, n) {Key(name), Count<name##_count, n>()}
 const sh::DataTable kTables[] = {
-    R1B_T(PartyFormAction2_Forms, 3), R1B_T(PartyAction2_Forms, 3), R1B_T(PartyFormAction3_Form0States, 3),
-    R1B_T(PartyAction3_Form0States, 3), R1B_T(PartyFormAction3_Form1States, 3), R1B_T(PartyAction3_Form1States, 2),
-    R1B_T(PartyFormAction3_Form2States, 3), R1B_T(PartyAction3_Form2States, 3), R1B_T(PartyFormAction3_Forms, 3),
-    R1B_T(PartyAction3_Forms, 3), R1B_T(PartyFormAction4_Form0States, 3), R1B_T(PartyAction4_Form0States, 3),
-    R1B_T(PartyFormAction4_Form1States, 3), R1B_T(PartyAction4_Form1States, 2), R1B_T(PartyFormAction4_Form2States, 3),
-    R1B_T(PartyAction4_Form2States, 2), R1B_T(PartyAction4_Form2State0Steps, 5), R1B_T(PartyAction4_Form2State1Steps, 3),
-    R1B_T(PartyFormAction4_Forms, 3), R1B_T(PartyAction4_Forms, 3), R1B_T(PartyFormAction5_Form0States, 3),
-    R1B_T(PartyFormAction5_Form1States, 3), R1B_T(PartyAction5_Form1States, 2), R1B_T(PartyAction5_Form1State0Steps, 5),
-    R1B_T(PartyAction5_Form1State1Steps, 3), R1B_T(PartyFormAction5_Form2States, 3), R1B_T(PartyFormAction5_Forms, 3),
-    R1B_T(PartyFormAction6_Form0States, 3), R1B_T(PartyAction6_Form0States, 3),
+    R1B_T(PartyIdleAction2_Members, 3), R1B_T(PartyAction2_Members, 3), R1B_T(PartyIdleAction3_Member0States, 3),
+    R1B_T(PartyAction3_Member0States, 3), R1B_T(PartyIdleAction3_Member1States, 3), R1B_T(PartyAction3_Member1States, 2),
+    R1B_T(PartyIdleAction3_Member2States, 3), R1B_T(PartyAction3_Member2States, 3), R1B_T(PartyIdleAction3_Members, 3),
+    R1B_T(PartyAction3_Members, 3), R1B_T(PartyIdleAction4_Member0States, 3), R1B_T(PartyAction4_Member0States, 3),
+    R1B_T(PartyIdleAction4_Member1States, 3), R1B_T(PartyAction4_Member1States, 2), R1B_T(PartyIdleAction4_Member2States, 3),
+    R1B_T(PartyAction4_Member2States, 2), R1B_T(PartyAction4_Member2State0Steps, 5), R1B_T(PartyAction4_Member2State1Steps, 3),
+    R1B_T(PartyIdleAction4_Members, 3), R1B_T(PartyAction4_Members, 3), R1B_T(PartyIdleAction5_Member0States, 3),
+    R1B_T(PartyIdleAction5_Member1States, 3), R1B_T(PartyAction5_Member1States, 2), R1B_T(PartyAction5_Member1State0Steps, 5),
+    R1B_T(PartyAction5_Member1State1Steps, 3), R1B_T(PartyIdleAction5_Member2States, 3), R1B_T(PartyIdleAction5_Members, 3),
+    R1B_T(PartyIdleAction6_Member0States, 3), R1B_T(PartyAction6_Member0States, 3),
 };
 #undef R1B_T
 
@@ -219,7 +219,7 @@ U FxGround(const U*, U answer) {
 // these paths run in a few hundred rounds of 4,000): moved a quarter of the
 // time from the noise (both passes the same) by the call just before the
 // re-read - Field_State +0x89 by Sprite_FlashClut (CellHit's damage reads it
-// after), +0x138 by PartyAction_Kind30Ahead (Form1Begin's none-ahead half),
+// after), +0x138 by PartyAction_Kind30Ahead (Member1Begin's none-ahead half),
 // Field_InputFlags by Effect_SpawnAtCell (CellPickup's tenfold). Seen blind
 // without them by controls C93..C95 (docs/rest_1b.md section 11).
 void NoiseByte(unsigned char* p) {
@@ -288,7 +288,7 @@ const sh::Callee kCallees[] = {
 #undef R1B_OURS
 
 // Beyond field mode's standard regions (which hold Sprite_Current and the
-// sprite records, ObjTrio, Field_State's pointer, Field_Request, Effect_Objects,
+// sprite records, Party_Members, Field_State's pointer, Field_Request, Effect_Objects,
 // Sprite_ObjectsExtra, SharedScratch's flag, Field_ScriptFlags 0x9039A2,
 // Field_InputFlags and Field_Kind2Hold): Field_DirectionSteps, which the
 // states read in place (seeded at its boundaries; .data, restored after the
@@ -331,7 +331,7 @@ void SeedSprite() {
     SetWord(s + 0x3E, PickOf(0, 1, 0xFFFF, 0x7FFF, 0x8000, 0x40, sh::Next() % 0x400u, sh::Next()));
     // the counter +0xA at and either side of the 1 the count-downs end on
     s[0xA] = static_cast<unsigned char>(PickOf(0, 1, 1, 1, 2, 0xFF, sh::Next()));
-    // +0xB the effect index PartyAction5_Form1Wait reads unchecked: 0..19
+    // +0xB the effect index PartyAction5_Member1Wait reads unchecked: 0..19
     s[0xB] = static_cast<unsigned char>(sh::Next() % 20);
     // the script position PartyAction_SpawnKind3A tests against 0xA
     SetWord(s + 0x58, PickOf(0xA, 0xA, 0xA, 9, 0xB, 0, 0x10A, sh::Next()));
@@ -377,7 +377,7 @@ void Args(unsigned k, U* a) {
 
 // What the states read again after a call, moved by the group's case of the
 // harness's disturbance (from its hash only): Sprite_Current's direction,
-// position, height, counter +0xA, effect index +0xB (0..19), form word, script
+// position, height, counter +0xA, effect index +0xB (0..19), member word, script
 // position; Field_State's +0x138 and +0x89; an effect record's +0, +1, +8,
 // +0xA; Field_Kind2Hold, Field_InputFlags; a row of Field_DirectionSteps.
 void Disturb(U h) {

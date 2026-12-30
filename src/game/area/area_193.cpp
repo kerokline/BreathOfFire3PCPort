@@ -67,15 +67,15 @@ unsigned short MessageByAnswer(U table) { return Word(Mem(table + static_cast<U>
 
 // The tail disarmed: kind 0, state 0.
 void Disarm() {
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 0;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 0;
+    B(::bof3::Img(FieldTail_State_addr)) = 0;
 }
 
 // The tail armed after ScriptFlags_Set40: kind `kind`, state `state`.
 void ArmTail(unsigned char kind, unsigned char state) {
     AH_CALL(ScriptFlags_Set40)();
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = kind;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = state;
+    B(::bof3::Img(FieldTail_Kind_addr)) = kind;
+    B(::bof3::Img(FieldTail_State_addr)) = state;
 }
 
 // The run armed after ScriptFlags_Set40: MoveScript_Var7 `var`, its step
@@ -127,16 +127,16 @@ extern "C" void __cdecl Area193_ChoiceMessageState(void) {
     const int a = AnswerS8();
     if (a < 0 || a > 2) bof3::Fatal("Area193_ChoiceMessageState: answer %d is past its three-row stack table", a);
     SetMessage(kMessages[a]);
-    B(::bof3::Img(AreaW0c_TailState_addr)) = kStates[a];
+    B(::bof3::Img(FieldTail_State_addr)) = kStates[a];
 }
 
 // original 0x42C4D0 (area 193 +0x34[5] = +0x3C[0]; PSX 0x801F2E38):
 // Field_ActiveMember's +0x80 bit 0 cleared; the leader's +0x89 7:
 // ScriptFlags_Set40 and Field_ActiveMember's (read again) word +0x8A + 1.
-extern "C" void __cdecl Area193_MemberBit0Leader7(void) {
+extern "C" void __cdecl Area193_ReleaseIfLeaderAdultRyu(void) {
     unsigned char* const member = Field_ActiveMember;
     member[0x80] = static_cast<unsigned char>(member[0x80] & 0xFE);
-    if (B(::bof3::Img(ObjTrio_addr) + 0x89) != 7) return;
+    if (B(::bof3::Img(Party_Members_addr) + 0x89) != 7) return;
     AH_CALL(ScriptFlags_Set40)();
     AddWord(Field_ActiveMember + 0x8A, 1);
 }
@@ -161,11 +161,11 @@ extern "C" void __cdecl Area193_MemberBit0Leader7(void) {
 //      Transition_Start(1), Draw_PassFlags 0x1F, row 14's flag 3 and story
 //      flag 0x8A cleared, disarmed.
 extern "C" void __cdecl Area193_Tail57(void) {
-    switch (static_cast<signed char>(B(::bof3::Img(AreaW0c_TailState_addr)))) {
+    switch (static_cast<signed char>(B(::bof3::Img(FieldTail_State_addr)))) {
     case 0xA:
         AH_CALL(Msg_OpenScript)(0x1C);
         Field_Request = 2;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0xB;
+        B(::bof3::Img(FieldTail_State_addr)) = 0xB;
         return;
     case 0xC: {
         if (Field_Request == 2) return;
@@ -174,7 +174,7 @@ extern "C" void __cdecl Area193_Tail57(void) {
         AH_CALL(Field_ChangeArea)(0xBD, 0x12000000, 0x17FF0000, 2);
         const unsigned char bits = Field_StatusBits;
         B(::bof3::Img(Field_ScriptFlags2_addr)) |= 0x40;
-        B(::bof3::Img(AreaW3g_HealByte_addr)) = 2;
+        B(::bof3::Img(ReturnPoint_Facing_addr)) = 2;
         SetWord(Mem(::bof3::Img(Cond_Flags_addr) + 0xcc), 0);
         B(::bof3::Img(Cond_Flags_addr) + 0xcf) = 0xF0;
         B(::bof3::Img(Cond_Flags_addr) + 0xce) = 0;
@@ -201,13 +201,13 @@ extern "C" void __cdecl Area193_Tail57(void) {
         if (Field_Request != 0) return;
         AH_CALL(Msg_OpenScript)(AH_CALL(Flags_Test)(Mem(::bof3::Img(Cond_Flags_addr) + 0x70), 3) != 0 ? 0x25 : 0x20);
         Field_Request = 2;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0x15;
+        B(::bof3::Img(FieldTail_State_addr)) = 0x15;
         return;
     case 0x15:
         if (Field_Request == 2) return;
         AH_CALL(Party_HealJoined)();
         AH_CALL(Sound_LoadStream)(0);
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0x16;
+        B(::bof3::Img(FieldTail_State_addr)) = 0x16;
         return;
     case 0x16:
         if (AH_CALL(Sound_StreamDone)() == 0) return;
@@ -240,8 +240,8 @@ extern "C" unsigned char __cdecl Area193_StepHook(std::int32_t x, std::int32_t z
 extern "C" void __cdecl Area193_Init(void) {
     if (AH_CALL(Flags_Test)(StoryFlags(), 0x8A) != 0) {
         Draw_PassFlags = 0;
-        B(::bof3::Img(AreaW0a_TailKind_addr)) = 0x39;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0x14;
+        B(::bof3::Img(FieldTail_Kind_addr)) = 0x39;
+        B(::bof3::Img(FieldTail_State_addr)) = 0x14;
         return;
     }
     B(::bof3::Img(Area_EnterTransition_addr)) = 1;
@@ -253,7 +253,7 @@ void Area193_Inject() {
     BOF3_INJECT(Area193_ChoiceFill5B);
     BOF3_INJECT(Area193_ChoiceFocusPair);
     BOF3_INJECT(Area193_ChoiceMessageState);
-    BOF3_INJECT(Area193_MemberBit0Leader7);
+    BOF3_INJECT(Area193_ReleaseIfLeaderAdultRyu);
     BOF3_INJECT(Area193_Tail57);
     BOF3_INJECT(Area193_StepHook);
     BOF3_INJECT(Area193_Init);

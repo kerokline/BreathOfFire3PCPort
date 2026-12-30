@@ -5,7 +5,7 @@
 # field (a MsgBoxState field, C1's struct); element (not an entry). rows: B0's
 # pointer-in-integer rows in analysis/typed_left.tsv. Addresses and names only.
 entry	address	ctype_now	rows	family	status	integer_uses	files	evidence
-BattleE1_BannerText	0x669E08	unsigned char *	1	unsigned char *	retyped	1	battle_e4.cpp	the banner string pointer; its one typed use, a reinterpret_cast<const char*>, holds as a pointer
+Battle_TextEscape	0x669E08	unsigned char *	1	unsigned char *	retyped	1	battle_e4.cpp	the banner string pointer; its one typed use, a reinterpret_cast<const char*>, holds as a pointer
 BattleE3_HitSprite	0x904B5C	void *	2	void *	retyped	0	-	stored only (0x43675f, 0x441aaf); the object hit is a party member or an enemy
 BattleFlow_TaskCurrent	0x93B8C4	records::BattleTask *	4	records::BattleTask *	retyped	0	-	records.h BattleTask: the 48 slots at 0x93A000 BattleTask_RunAll runs; battle_flow.cpp stores the slot it runs; rest_3a_callees.h "the slot BattleTask_RunAll runs"
 MagicS23_ActorSprite	0x904B3C	void *	1	void *	retyped	0	-	the acting sprite, a party member or an enemy; no struct names their shared head
@@ -17,14 +17,14 @@ BattleDamage_Result	0x904B60	unsigned long	12	unsigned char *	blocked	6	battle_d
 BattleE2_AnimSet	0x9039D8	unsigned long	1	unsigned char *	blocked	7	battle_e2.cpp;battle_fx_tasks.cpp;mode_flow.cpp	the sprite frame-offset table pointer (sprite_pose.h), 0x8B3580 / 0x8C5D80
 BattleE2_Owner	0x93B940	unsigned long	16	void *	blocked	9	battle_e6.cpp;battle_flow.cpp;boss_sf.cpp;boss_sg.cpp;boss_si.cpp;boss_sj.cpp;magic_fx_reached.cpp	BattleTask +0x80 "address of the owning actor": a party member or an enemy
 BattleE3_CurrentEnemy	0x939AD8	records::BattleEnemy *	7	records::BattleEnemy *	retyped	2	battle_misc.cpp	the enemy BattleEnemy_RunAll runs (rest_3a_callees.h); its stores are 0x93B960 + 0x128 n (boss_sj.cpp S(at::kEnemies)); boss_* Enemy() read BattleEnemy fields; retyped in stage C4: the two integer spellings left are casts (battle_misc.cpp CurrentEnemy and the RunAll store of an integer object address)
-BattleE4_MenuActor	0x939EC4	records::PartyMember *	10	records::PartyMember *	retyped	1	battle_misc.cpp	mov dword ptr [0x939ec4], 0x802d40 at 0x42e4e9 (ObjTrio, the party members); battle_e7.cpp reads it as rv::AsConst<records::PartyMember>; retyped in stage C4: battle_e7.cpp reads it as the pointer, battle_misc.cpp ItemMenu_SetupForActor casts it to an integer
+BattleE4_MenuActor	0x939EC4	records::PartyMember *	10	records::PartyMember *	retyped	1	battle_misc.cpp	mov dword ptr [0x939ec4], 0x802d40 at 0x42e4e9 (Party_Members, the party members); battle_e7.cpp reads it as rv::AsConst<records::PartyMember>; retyped in stage C4: battle_e7.cpp reads it as the pointer, battle_misc.cpp BattleAbilityMenu_SetupForActor casts it to an integer
 BattleHook_Event	0x904B6C	unsigned long	3	a function pointer (void (*)(unsigned))	blocked	11	battle_turn_steps.cpp;boss_sa.cpp;boss_sb.cpp;boss_sc.cpp;boss_sd.cpp;boss_se.cpp;boss_sf.cpp;boss_sg.cpp;boss_sh.cpp;boss_si.cpp;boss_sj.cpp	called with a phase word (its evidence); a function-pointer ctype needs a typedef gen_symbols does not emit
 BattleItems_SparkleCurrent	0x685D90	unsigned long	4	unsigned char *	blocked	1	magic_fx_reached.cpp	the current sparkle record; no struct
 BattleOdds_ActorObject	0x904B4C	unsigned long	3	void *	blocked	1	battle_odds.cpp	the sprite an effect starts from (battle_odds): party member or enemy
 BattleSprites_Action	0x904B40	unsigned long	10	unsigned char *	blocked	5	battle_damage.cpp;battle_e6.cpp;boss_sa.cpp;boss_sb.cpp	the action record (+1, +2 the ability id, +8 flags); no struct
 BattleWinStates_Current	0x905B84	unsigned long	2	unsigned char *	blocked	7	battle_e7.cpp;battle_misc.cpp;battle_result.cpp;battle_win_states.cpp;mode_states.cpp;rest_2f.cpp;window_task.cpp	the window record Field_RunTaskRecords runs, Window16 + k * stride; not the WindowRecords family
-Effect1a_PanelScript	0x939A20	unsigned long	6	unsigned char *	blocked	3	effect_1e.cpp;rest_1g.cpp	kRecordsA + 10 n (rest_1g.cpp); no struct
-Effect1a_PanelSet	0x939A24	unsigned long	3	unsigned char *	blocked	3	effect_1e.cpp;rest_1g.cpp	kRecordsB + 20 n (rest_1g.cpp); no struct
+FishingPanel_Script	0x939A20	unsigned long	6	unsigned char *	blocked	3	effect_1e.cpp;rest_1g.cpp	kRecordsA + 10 n (rest_1g.cpp); no struct
+FishingPanel_Set	0x939A24	unsigned long	3	unsigned char *	blocked	3	effect_1e.cpp;rest_1g.cpp	kRecordsB + 20 n (rest_1g.cpp); no struct
 Effect2d_DustAnchor	0x6761D0	unsigned long	7	unsigned char *	blocked	1	effect_2e.cpp	points at Effect2e_RingRecord (effect_2e.cpp); no struct
 Effect2e_SpiralPtr	0x6761CC	unsigned long	3	unsigned char *	blocked	1	effect_2e.cpp	points into EffectKind30_Shards (effect_2e.cpp); no struct
 MenuWindows_ListText	0x7DEE50	unsigned long	19	unsigned char *	field	4	menu_windows.cpp;msgbox.cpp;rest_2f.cpp	a MsgBoxState field (+0x10): C1's struct types it

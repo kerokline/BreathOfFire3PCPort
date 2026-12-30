@@ -209,7 +209,7 @@ about 70 minutes); ask the owner for the quiet window.
   header comment shrank (WD2-b). Edit comments in place, keeping the line count.
 - **A unit's Fatal raised a modal box on the owner's screen** (the stack watch, during a route run). Only
   `BOF3X_SELFTEST_ONLY` suppresses the box (`log.cpp`). The round's runners ended the game by exact PID at a
-  `FATAL:` log line (`FatalWatch` in the round's scratch `wd3p_common.py`, under `D:\bof3x-runs\sd\`; not in the
+  `FATAL:` log line (`FatalWatch` in the round's scratch `wd3p_common.py`, archived 2026-12-28, HANDOFF; not in the
   tree - `tools/input_run.py` notes a `FATAL` line in its status, checked 2026-12-11).
 
 **The x87 round, wave X3** (2026-12-05..06; [`x87-yield-round.md`](x87-yield-round.md) 8.10):
@@ -223,7 +223,7 @@ about 70 minutes); ask the owner for the quiet window.
   with `chr(92)`.
 
 **The x87 round, wave X4 and the end pass** (2026-12-06): the end-pass route runner was
-`D:\bof3x-runs\x87\coord-scratch\endpass.py` (from `sample_x1.py`; scratch, not in the tree); 20 runs took about
+`D:\bof3x-runs\x87\coord-scratch\endpass.py` (from `sample_x1.py`; not in the tree, archived 2026-12-28, HANDOFF); 20 runs took about
 80 minutes hands-off.
 
 **The ARM64 round, waves A0 and A1** (2026-12-06, the desktop; [`arm64-linux-round.md`](arm64-linux-round.md)):
@@ -419,5 +419,5 @@ once.
   `data/furigana/readings.toml` themselves.
 - **`:twin` place rows** are linear neighbours; `:imm` / `:immref` rows are not (issue 139;
   [`exe-immediate-places.md`](exe-immediate-places.md)).
-- **Layering A/B root:** `D:\bof3x-runs\lay141` and its `lay-installs.toml` are reusable for a DIV-0071 question
-  ([`block-layering.md`](block-layering.md)).
+- **Layering A/B root:** `lay141` and its `lay-installs.toml` are gone and not in the archive (checked
+  2026-12-30); [`block-layering.md`](block-layering.md) section 2 says what it held, for the next DIV-0071 question.

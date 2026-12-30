@@ -161,9 +161,9 @@ sh::Clone g_clones[] = {
     {"MenuList_ReserveWinDraw", 0, 6, nullptr, 0, nullptr, 0, nullptr, 0, G_FN(MenuList_ReserveWinDraw), 0, false, kCa},   // this file's copy
     {G_CLONE(MenuList_GeneWinRun, 0x59ADE0, 0x20, kCalls59ADE0, kSt, 0)},
     {G_CLONE(MenuList_GeneWinDraw, 0x59AE00, 0x415, kCalls59AE00, kCa, 0)},
-    {G_CLONE(ShopWin_SharedListRun, 0x59BE50, 0x20, kCalls59BE50, kSt, 0)},
-    {G_LEAF(ShopWin_SharedListSlideTo28, 0x59BE70, 0x28, kSt, 0)},
-    {G_CLONE(ShopWin_SharedMemberRun, 0x59BEA0, 0x20, kCalls59BEA0, kSt, 0)},
+    {G_CLONE(ShopWin_SkillNotesRun, 0x59BE50, 0x20, kCalls59BE50, kSt, 0)},
+    {G_LEAF(ShopWin_SkillNotesSlideTo28, 0x59BE70, 0x28, kSt, 0)},
+    {G_CLONE(ShopWin_SkillNotesMemberRun, 0x59BEA0, 0x20, kCalls59BEA0, kSt, 0)},
     {G_CLONE(ShopWin_MemberStatusRun, 0x59BEC0, 0x32, kCalls59BEC0, kSt, 0)},
     {G_CLONE(ShopWin_RowMenuRun, 0x59BF00, 0xD, kCalls59BF00, kSt, 0)},
     {G_CLONE(ShopWin_DrawRowMenu, 0x59BF10, 0x1FE, kCalls59BF10, kCa, 0)},
@@ -267,9 +267,9 @@ sh::Callee g_callees[] = {
     {G_OURS(BattleEquipWin_DrawItems), 1, {kAll}, kG, 0, 0},
     {G_OURS(Menu_DrawVerbPair), 3, {kU16, kU16, kU8}, kG, 0, 0},             // x, y into word readers; bl = [esp + 0x34]
     // ours, other groups', with what each reads
-    {G_OURS(SharedList_DrawList), 1, {kAll}, kG, 0, 0},
-    {G_OURS(SharedList_DrawMember), 1, {kAll}, kG, 0, 0},
-    {G_OURS(SharedList_DrawItemCount), 2, {kU16, kU16}, kG, 0, 0},
+    {G_OURS(SkillNotes_DrawList), 1, {kAll}, kG, 0, 0},
+    {G_OURS(SkillNotes_DrawMember), 1, {kAll}, kG, 0, 0},
+    {G_OURS(SkillNotes_DrawItemCount), 2, {kU16, kU16}, kG, 0, 0},
     {G_OURS(BattleEquipWin_Draw), 6, {kU8, kU16, kU16, kAll, kU8, kAll}, kG, 0, 0},   // member & 0xFF, x / y words, set, flags' bits, record
     {G_OURS(Menu_DrawMemberStatus), 5, {kU16, kU16, kU8, kAll, kAll}, kG, 0, 0},       // the fifth word pushed (0), not read
     {G_OURS(Menu_DrawTile16), 4, {kU16, kU16, kU8, kU8}, kG, 0, 0},                    // field_o.cpp: x, y & 0xFFFF, u << 4 a byte, dim a byte
@@ -292,7 +292,7 @@ constexpr unsigned kTitleRow = sizeof g_callees / sizeof g_callees[0] - 1;
 // The step tables the runs read in place, swapped for recorders on both sides;
 // each count is the run of handlers to the next table (docs/rest_2h.md section 3).
 const sh::DataTable kTables[] = {
-    {MenuList_GeneWinSteps_addr, 3},       {ShopWin_SharedListSteps_addr, 5},    {ShopWin_SharedMemberSteps_addr, 5}, {ShopWin_MemberStatusSteps_addr, 3},
+    {MenuList_GeneWinSteps_addr, 3},       {ShopWin_SkillNotesSteps_addr, 5},    {ShopWin_SkillNotesMemberSteps_addr, 5}, {ShopWin_MemberStatusSteps_addr, 3},
     {ShopWin_MasterListSteps_addr, 4}, {ShopWin_MasterCaptionSteps_addr, 3}, {ShopWin_PupilsSteps_addr, 3},       {ShopWin_ItemCountSteps_addr, 3},
     {BattleMenuWin_EquipSteps_addr, 4},      {BattleMenuWin_EquipItemsSteps_addr, 4},
 };
@@ -388,7 +388,7 @@ void SeedSkills(unsigned master) {
     for (unsigned i = 0; i < 8 && p[i] != 0xFF; ++i) {
         if (!sh::Often()) continue;
         if (sh::Half()) Mem(Field_ActorStates_addr + 0x6e + (sh::Next() % 7) * at::kRecordStride + sh::Next() % 10)[0] = p[i];
-        else Mem(::bof3::Img(at::kSharedList.v) + sh::Next() % 0x80)[0] = p[i];
+        else Mem(::bof3::Img(at::kSkillNotes.v) + sh::Next() % 0x80)[0] = p[i];
     }
 }
 
@@ -447,7 +447,7 @@ void Seed(unsigned k) {
     case kPupilsRun:
         Mem(Window1_Master_addr)[0] = static_cast<unsigned char>(PickOf(0, 1, 2, 3));
         for (unsigned n = 0; n < 8; ++n) Record(n)[0x1F] = static_cast<unsigned char>(PickOf(0, 1, 2, 3));
-        Cond_ByteFA = static_cast<signed char>(PickOf(7, 8, 9, 0, 0xFF, 0x80, sh::Next()));
+        Scenario_Chapter = static_cast<signed char>(PickOf(7, 8, 9, 0, 0xFF, 0x80, sh::Next()));
         break;
     case kItemsDraw:
     case kItemsRun: {
@@ -490,7 +490,7 @@ void Args(unsigned k, U* a) {
     case kAvailable: a[0] = (a[0] & 0xFFFFFF00u) | PickOf(0xB, 0xC, 0xD, 0xE, sh::Next() % at::kMasterCount, sh::Next() % at::kMasterCount); break;
     case kSkill: {
         const U pick = sh::Half() ? Mem(Field_ActorStates_addr + 0x6e + (a[1] % 7) * at::kRecordStride + a[2] % 10)[0]
-                                  : (sh::Half() ? Mem(::bof3::Img(at::kSharedList.v) + a[2] % 0x80)[0] : a[0]);
+                                  : (sh::Half() ? Mem(::bof3::Img(at::kSkillNotes.v) + a[2] % 0x80)[0] : a[0]);
         a[0] = (a[0] & 0xFFFFFF00u) | (pick & 0xFF);
         break;
     }

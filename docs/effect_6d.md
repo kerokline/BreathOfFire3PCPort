@@ -30,7 +30,7 @@ four by `+2`, sub-kind 0x61 by `Cond_ByteFE` - and two are one state.
 | 0x5D: two panels at a variant's cell lying across x or z (the spawn's z cell 0 chooses), a height of their own, linked into the map's depth order | 7 | `EffectKind18_States[0x5D]` (`0x6541E0`), `EffectKind18Sub5D_States` `0x65F424` (5) |
 | 0x61: a step by `Cond_ByteFE` - a screen overlay of textured pieces slid or raised, a glow (a disc and four rings) - then every frame the two followers' tracks on the map and a scrolling two-layer mist while `+2` counts | 14 | `EffectKind18_States[0x61]` (`0x6541F0`), `EffectKind18Sub61_Steps` `0x65F450` (7) |
 | 0x62: the map's corner heights rippled over a 35 x 35 block about `Field_Kind2`'s cell | 1 | `EffectKind18_States[0x62]` (`0x6541F4`) |
-| 0x63: six projected Gouraud quads turning with `Cond_AngleFB`; sets `Cond_ByteFE` 1 | 1 | `EffectKind18_States[0x63]` (`0x6541F8`) |
+| 0x63: six projected Gouraud quads turning with `Camera_Yaw`; sets `Cond_ByteFE` 1 | 1 | `EffectKind18_States[0x63]` (`0x6541F8`) |
 | 0x64: a crossed pair of textured quads at a variant's cell, animated through six frames, following the state bytes of an enemy record (`+0xC`) once the game is in battle mode 5 | 9 | `EffectKind18_States[0x64]` (`0x6541FC`), `EffectKind18Sub64_States` `0x65F55C` (7) |
 | 0x65: CLUT rows 4 and 5 faded in from black once the counter `0x903848` reaches 0xD, then released | 5 | `EffectKind18_States[0x65]` (`0x654200`), `EffectKind18Sub65_States` `0x65F57C` (3) |
 
@@ -117,7 +117,7 @@ run. Its catalog host `0x515CC0` (extent `AFA`) is `_DrawDisc`.
 | PC | Name | What |
 |---|---|---|
 | `0x516090` | `EffectKind18Sub62_Ripple` | `Camera_Distance` 0x5DC; for 35 columns from `Field_Kind2X`'s cell - 0x14 and 35 rows from `Field_Kind2Z`'s cell - 0x14, inside `AreaMap_Header`'s width and height (re-read each test): `AreaMap_Corners`' bytes 0 and 2 up by `(Math_Sin(((Frame_Counter + 3j) << 7) & 0xFFF) >> 10) - (Math_Sin(that - 0x80) >> 10)`, bytes 1 and 3 by the same at + 3 less + 2. Then `Sprite_ObjectsExtra[0]` `+0x3E` = `AreaMap_Elevation` at its point, `+0x14` 0, `MapView_Redraw` 2 |
-| `0x516280` | `EffectKind18Sub63_Glow` | `Cond_ByteFE` 1; `Gpu_SetDrawMode` (page 0xB5) (4, 0xC); six semi-transparent POLY_G4s from the points k and k + 1 of `0x65F4E8` (k the bytes of `0x65F554`) to the same points turned by `Cond_AngleFB + 0x200` (`Math_Sin` / `Math_Cos` times the reach of `0x65F530` / 4096, z the reach table's), `Gte_RotTransPers4`, `Gte_PrimDepths4_10B`, the near corners the points' shades, (4, 0x44); `Gpu_SetDrawMode` (page 0x95) (4, 0xC) |
+| `0x516280` | `EffectKind18Sub63_Glow` | `Cond_ByteFE` 1; `Gpu_SetDrawMode` (page 0xB5) (4, 0xC); six semi-transparent POLY_G4s from the points k and k + 1 of `0x65F4E8` (k the bytes of `0x65F554`) to the same points turned by `Camera_Yaw + 0x200` (`Math_Sin` / `Math_Cos` times the reach of `0x65F530` / 4096, z the reach table's), `Gte_RotTransPers4`, `Gte_PrimDepths4_10B`, the near corners the points' shades, (4, 0x44); `Gpu_SetDrawMode` (page 0x95) (4, 0xC) |
 
 ### 1.6 Sub-kind 0x64 (`EffectKind18Sub64_Run` `0x516480`)
 

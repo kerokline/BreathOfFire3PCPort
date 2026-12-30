@@ -45,10 +45,10 @@ byte the PC has non-zero in the census row is inside it.
 | `0x654D88..0x654D99` | `EffectKind86_States+0x14`, `EffectKind86_Spawn`'s 17-byte EventOp operand | `SCENARIO/SCENA13.EMI#0` | 1 / 2 | one file. The census row `0x654D84..0x654D9C`: every byte the disc holds otherwise is zero on the PC, on every build (`atdisp.py`), which is why the 16-byte windows missed it | all 7 | full |
 | `0x6550E0..0x655100` | `EffectKind99_States+0x10` | `WORLD03/AREA134.EMI#13` | 1 / 3 | kind 0x99's handler (above) | all 7 | full |
 | `0x655208..0x655210` | `EffectKindA0_States+0x24` | `SCENARIO/SCE15EF1.EMI#0` | 1 / 21 | AREA098 holds it too; kind 0xA0's handler `0x801D0C04` in SCE15EF1 loads `0x801D3918`, the copy - 0x24 (the PC's offset); `+0x30` came from the same file in 1013 | all 7 | full |
-| `0x65B8F4..0x65B918` | `Fx106_ShardTables` | `BMAGIC/MAGIC106.EMI#3` | 1 / 5 | MAGIC063 holds it too; the map's segments either side are MAGIC105's and MAGIC109's | PSX 5 | full |
+| `0x65B8F4..0x65B918` | `SpellDeath_ShardTables` | `BMAGIC/MAGIC106.EMI#3` | 1 / 5 | MAGIC063 holds it too; the map's segments either side are MAGIC105's and MAGIC109's | PSX 5 | full |
 | `0x65C1A8..0x65C1B8` | `MagicBallOrb_Shades`, pairs 0..7 | `BMAGIC/MAGIC172.EMI#3` | 1 / 2 | Magic Ball is MAGIC172 ([`magic_s36.md`](magic_s36.md)); the section ends after the 16 bytes | all 7 | 16 of 20 (section 3) |
 | `0x65C21C..0x65C224` | `AuraBreathDome_V` | `BMAGIC/MAGIC218.EMI#3` | 1 / 2 | MAGIC131 holds it too; Aura Breath is MAGIC218 (magic_s36.md) | all 7 | full |
-| `0x65DE5E..0x65DE76` | `EffectKind18_08_States+0x8A` | `WORLD02/AREA109.EMI#13` | 1 / 4 | 1013's EU row's file and place; the last two bytes are the disc's, zero on the PC | JP, US, FR, DE | full |
+| `0x65DE5E..0x65DE76` | `EffectKind18Sub08_States+0x8A` | `WORLD02/AREA109.EMI#13` | 1 / 4 | 1013's EU row's file and place; the last two bytes are the disc's, zero on the PC | JP, US, FR, DE | full |
 | `0x65F438..0x65F44E` | `EffectKind18Sub5D_States+0x14` | `WORLD04/AREA174.EMI#13` | 1 / 7 | one file; the last two bytes as above | JP, US, FR, DE | full |
 | `0x66ADBC..0x66ADD6` | `Fish_Kinds+0x72C` (PSX-JP) | `ETC/GAME.EMI#0` | 1 / 35 | the existing all-builds row `0x66ADBC..0x66ADD8` finds no copy on PSX-JP: its last two bytes are the disc's own (zero on the PC) | PSX-JP | full |
 

@@ -99,56 +99,56 @@ constexpr sh::Shape kCa = sh::Shape::kCall;
 #define R1C_STATE(name, base, size, calls) {{#name, base, size, R1C_CALLS(calls), nullptr, 0, nullptr, 0, R1C_FN(name), 0, false, kSp}, Kind::kHandler, 0}
 #define R1C_HELPER(name, base, size, calls) {{#name, base, size, R1C_CALLS(calls), nullptr, 0, nullptr, 0, R1C_FN(name), 0xFFu, false, kCa}, Kind::kHelper, 0}
 const Row kRows[] = {
-    R1C_STATE(PartyAction6_Form0Begin, 0x51F210, 0x1B1, kCalls51F210),
-    R1C_STATE(PartyAction6_Form0Resolve, 0x51F3D0, 0xDB, kCalls51F3D0),
+    R1C_STATE(PartyAction6_Member0Begin, 0x51F210, 0x1B1, kCalls51F210),
+    R1C_STATE(PartyAction6_Member0Resolve, 0x51F3D0, 0xDB, kCalls51F3D0),
     R1C_HELPER(PartyAction6_CellPickup, 0x51F4B0, 0x11F, kCalls51F4B0),
-    R1C_DISPATCH(PartyFormAction6_Form1, 0x51F5D0, 0x12, Kind::kState, 3),
-    R1C_DISPATCH(PartyAction6_Form1, 0x51F5F0, 0x12, Kind::kState, 3),
-    R1C_DISPATCH(PartyFormAction6_Form2, 0x51F610, 0x12, Kind::kState, 3),
-    R1C_DISPATCH(PartyAction6_Form2, 0x51F630, 0x12, Kind::kState, 2),
-    R1C_DISPATCH(PartyAction6_Form2State0, 0x51F650, 0x12, Kind::kStep, 5),
-    R1C_STATE(PartyAction6_Form2Begin, 0x51F670, 0x87, kCalls51F670),
-    R1C_STATE(PartyAction6_Form2Resolve, 0x51F700, 0x14C, kCalls51F700),
+    R1C_DISPATCH(PartyIdleAction6_Member1, 0x51F5D0, 0x12, Kind::kState, 3),
+    R1C_DISPATCH(PartyAction6_Member1, 0x51F5F0, 0x12, Kind::kState, 3),
+    R1C_DISPATCH(PartyIdleAction6_Member2, 0x51F610, 0x12, Kind::kState, 3),
+    R1C_DISPATCH(PartyAction6_Member2, 0x51F630, 0x12, Kind::kState, 2),
+    R1C_DISPATCH(PartyAction6_Member2State0, 0x51F650, 0x12, Kind::kStep, 5),
+    R1C_STATE(PartyAction6_Member2Begin, 0x51F670, 0x87, kCalls51F670),
+    R1C_STATE(PartyAction6_Member2Resolve, 0x51F700, 0x14C, kCalls51F700),
     R1C_STATE(PartyAction_TickThenFace, 0x51F850, 0x23, kCalls51F850),
     R1C_HELPER(PartyAction6_CellHit, 0x51F880, 0x188, kCalls51F880),
-    R1C_DISPATCH(PartyAction6_Form2State1, 0x51FA10, 0x12, Kind::kStep, 3),
-    R1C_STATE(PartyAction6_Form2Probe, 0x51FA30, 0x35, kCalls51FA30),
-    R1C_DISPATCH(PartyFormAction6_ByForm, 0x51FA70, 0x13, Kind::kForm, 3),
-    R1C_DISPATCH(PartyAction6_ByForm, 0x51FA90, 0x13, Kind::kForm, 3),
-    R1C_DISPATCH(PartyFormAction7_Form0, 0x51FAB0, 0x12, Kind::kState, 3),
-    R1C_DISPATCH(PartyAction7_Form0, 0x51FAD0, 0x12, Kind::kState, 2),
-    R1C_STATE(PartyAction7_Form0Begin, 0x51FAF0, 0x166, kCalls51FAF0),
-    R1C_DISPATCH(PartyFormAction7_Form1, 0x51FC60, 0x12, Kind::kState, 3),
+    R1C_DISPATCH(PartyAction6_Member2State1, 0x51FA10, 0x12, Kind::kStep, 3),
+    R1C_STATE(PartyAction6_Member2Probe, 0x51FA30, 0x35, kCalls51FA30),
+    R1C_DISPATCH(PartyIdleAction6_ByMember, 0x51FA70, 0x13, Kind::kForm, 3),
+    R1C_DISPATCH(PartyAction6_ByMember, 0x51FA90, 0x13, Kind::kForm, 3),
+    R1C_DISPATCH(PartyIdleAction7_Member0, 0x51FAB0, 0x12, Kind::kState, 3),
+    R1C_DISPATCH(PartyAction7_Member0, 0x51FAD0, 0x12, Kind::kState, 2),
+    R1C_STATE(PartyAction7_Member0Begin, 0x51FAF0, 0x166, kCalls51FAF0),
+    R1C_DISPATCH(PartyIdleAction7_Member1, 0x51FC60, 0x12, Kind::kState, 3),
     R1C_STATE(PartyAction_TurnStep, 0x51FC80, 0x7E, kCalls51FC80),
-    R1C_DISPATCH(PartyFormAction7_Form2, 0x51FD00, 0x12, Kind::kState, 3),
-    R1C_DISPATCH(PartyAction7_Form2, 0x51FD20, 0x12, Kind::kState, 3),
-    R1C_STATE(PartyAction7_Form2Begin, 0x51FD40, 0x1D4, kCalls51FD40),
-    R1C_STATE(PartyAction7_Form2Resolve, 0x51FF20, 0xDB, kCalls51FF20),
+    R1C_DISPATCH(PartyIdleAction7_Member2, 0x51FD00, 0x12, Kind::kState, 3),
+    R1C_DISPATCH(PartyAction7_Member2, 0x51FD20, 0x12, Kind::kState, 3),
+    R1C_STATE(PartyAction7_Member2Begin, 0x51FD40, 0x1D4, kCalls51FD40),
+    R1C_STATE(PartyAction7_Member2Resolve, 0x51FF20, 0xDB, kCalls51FF20),
     R1C_HELPER(PartyAction7_CellPickup, 0x520000, 0x11F, kCalls520000),
-    R1C_DISPATCH(PartyFormAction7_ByForm, 0x520120, 0x13, Kind::kForm, 3),
-    R1C_DISPATCH(PartyAction7_ByForm, 0x520140, 0x13, Kind::kForm, 3),
-    R1C_DISPATCH(PartyFormAction8_Form0, 0x520160, 0x12, Kind::kState, 3),
-    R1C_DISPATCH(PartyAction8_Form0, 0x520180, 0x12, Kind::kState, 2),
-    R1C_STATE(PartyAction8_Form0Begin, 0x5201A0, 0x166, kCalls5201A0),
-    R1C_DISPATCH(PartyFormAction8_Form1, 0x520310, 0x12, Kind::kState, 3),
-    R1C_DISPATCH(PartyAction8_Form1, 0x520330, 0x12, Kind::kState, 3),
+    R1C_DISPATCH(PartyIdleAction7_ByMember, 0x520120, 0x13, Kind::kForm, 3),
+    R1C_DISPATCH(PartyAction7_ByMember, 0x520140, 0x13, Kind::kForm, 3),
+    R1C_DISPATCH(PartyIdleAction8_Member0, 0x520160, 0x12, Kind::kState, 3),
+    R1C_DISPATCH(PartyAction8_Member0, 0x520180, 0x12, Kind::kState, 2),
+    R1C_STATE(PartyAction8_Member0Begin, 0x5201A0, 0x166, kCalls5201A0),
+    R1C_DISPATCH(PartyIdleAction8_Member1, 0x520310, 0x12, Kind::kState, 3),
+    R1C_DISPATCH(PartyAction8_Member1, 0x520330, 0x12, Kind::kState, 3),
     R1C_STATE(PartyAction_WaitEffectEnd, 0x520350, 0x63, kCalls520350),
-    R1C_DISPATCH(PartyFormAction8_Form2, 0x5203C0, 0x12, Kind::kState, 3),
-    R1C_DISPATCH(PartyAction8_Form2, 0x5203E0, 0x12, Kind::kState, 3),
-    R1C_STATE(PartyAction8_Form2Begin, 0x520400, 0x1D4, kCalls520400),
-    R1C_STATE(PartyAction8_Form2Resolve, 0x5205E0, 0xDB, kCalls5205E0),
+    R1C_DISPATCH(PartyIdleAction8_Member2, 0x5203C0, 0x12, Kind::kState, 3),
+    R1C_DISPATCH(PartyAction8_Member2, 0x5203E0, 0x12, Kind::kState, 3),
+    R1C_STATE(PartyAction8_Member2Begin, 0x520400, 0x1D4, kCalls520400),
+    R1C_STATE(PartyAction8_Member2Resolve, 0x5205E0, 0xDB, kCalls5205E0),
     R1C_HELPER(PartyAction8_CellPickup, 0x5206C0, 0x11F, kCalls5206C0),
-    R1C_DISPATCH(PartyFormAction8_ByForm, 0x5207E0, 0x13, Kind::kForm, 3),
-    R1C_DISPATCH(PartyAction8_ByForm, 0x520800, 0x13, Kind::kForm, 3),
-    R1C_DISPATCH(PartyFormAction9_Form0, 0x520820, 0x12, Kind::kState, 3),
+    R1C_DISPATCH(PartyIdleAction8_ByMember, 0x5207E0, 0x13, Kind::kForm, 3),
+    R1C_DISPATCH(PartyAction8_ByMember, 0x520800, 0x13, Kind::kForm, 3),
+    R1C_DISPATCH(PartyIdleAction9_Member0, 0x520820, 0x12, Kind::kState, 3),
     R1C_STATE(PartyAction_TurnToSide, 0x520840, 0x70, kCalls520840),
-    R1C_DISPATCH(PartyAction9_Form0, 0x5208B0, 0x12, Kind::kState, 2),
-    R1C_STATE(PartyAction9_Form0Begin, 0x5208D0, 0x166, kCalls5208D0),
-    R1C_DISPATCH(PartyFormAction9_Form1, 0x520A40, 0x12, Kind::kState, 3),
-    R1C_DISPATCH(PartyAction9_Form1, 0x520A60, 0x12, Kind::kState, 2),
-    R1C_DISPATCH(PartyAction9_Form1State0, 0x520A80, 0x12, Kind::kStep, 5),
-    R1C_STATE(PartyAction9_Form1Begin, 0x520AA0, 0x87, kCalls520AA0),
-    R1C_STATE(PartyAction9_Form1Resolve, 0x520B30, 0x14C, kCalls520B30),
+    R1C_DISPATCH(PartyAction9_Member0, 0x5208B0, 0x12, Kind::kState, 2),
+    R1C_STATE(PartyAction9_Member0Begin, 0x5208D0, 0x166, kCalls5208D0),
+    R1C_DISPATCH(PartyIdleAction9_Member1, 0x520A40, 0x12, Kind::kState, 3),
+    R1C_DISPATCH(PartyAction9_Member1, 0x520A60, 0x12, Kind::kState, 2),
+    R1C_DISPATCH(PartyAction9_Member1State0, 0x520A80, 0x12, Kind::kStep, 5),
+    R1C_STATE(PartyAction9_Member1Begin, 0x520AA0, 0x87, kCalls520AA0),
+    R1C_STATE(PartyAction9_Member1Resolve, 0x520B30, 0x14C, kCalls520B30),
     R1C_HELPER(PartyAction9_CellHit, 0x520C80, 0x188, kCalls520C80),
 };
 #undef R1C_HELPER
@@ -291,7 +291,7 @@ const sh::Callee kCallees[] = {
 #undef R1C_OURS
 
 // Beyond field mode's standard regions (Sprite_Current and the sprite records,
-// Sprite_ObjectsExtra, ObjTrio and Field_State, Effect_Objects, SharedScratch's
+// Sprite_ObjectsExtra, Party_Members and Field_State, Effect_Objects, SharedScratch's
 // first bytes, Field_ScriptFlags, Field_InputFlags, Field_Request):
 // Field_DirectionSteps, which the steps read (rows 3 and 5 by address), so that
 // the seed can put every row's boundaries in (.data, restored after the run as
@@ -326,7 +326,7 @@ void SeedSteps() {
 unsigned char Direction() { return static_cast<unsigned char>(sh::Often() ? sh::Next() % 8 : PickOf(8, 9, 15, 0x80, 0xFF, sh::Next())); }
 
 // Field_State: the bytes the handlers read and write (+0x89 the member,
-// +0x128, +0x137, +0x138 bit 0), inside its ObjTrio record.
+// +0x128, +0x137, +0x138 bit 0), inside its Party_Members record.
 void SeedFieldState() {
     unsigned char* const f = Field_State;
     if (!sh::InRegions(f + 0x138, 1)) return;
@@ -381,7 +381,7 @@ void Args(unsigned k, U* a) {
 
 // What the handlers read again after a call, moved by the group's case of the
 // harness's disturbance (from its hash only): Sprite_Current's direction,
-// position, height, form word and the bytes +9, +0xB, +0x2B (+6, +7 and +0xA
+// position, height, member word and the bytes +9, +0xB, +0x2B (+6, +7 and +0xA
 // are moved too, but the handlers store them after a call, not read them
 // again: those cases test the store's order);
 // Field_State's bytes; an effect record's in-use byte (the one +0xB names, for

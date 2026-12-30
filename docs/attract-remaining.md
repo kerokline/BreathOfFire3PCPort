@@ -41,7 +41,7 @@ those.
   ([`call-trace.md`](call-trace.md) §7).
 - **Bytes** is the distance to the next known or hidden start, so an upper
   bound; for a function that had a hidden one inside it, much less than
-  `pc_funcs.json` says (`Window_Task` 2,041 there, 96 here).
+  `pc_funcs.json` says (`0x595450`, now `Area_ZoneAtIn`, 2,041 there, 96 here).
 - Speed matters for the renderer: 14 draw functions, `0x5A0C40` at 2.2 M calls
   among them, were entered by `hidden_b` and by neither earlier run - the same
   effect as [`call-trace.md`](call-trace.md) §6, where a fast run enters
@@ -135,7 +135,7 @@ instruction before each first return address:
 | Reached as | Count | What it means |
 |---|--:|---|
 | indirect call | 62 | the first return address follows a `call` through a register or memory - pointer tables in `.data`; eleven tables hold a reached one, by start: `0x653830`, `0x653EDC`, `0x6552BC`, `0x656A44`, `0x65F5DC`, `0x65F654`, `0x660918`, `0x6619E8`, `0x663004`, `0x663290`, `0x663B30` |
-| jumped to | 16 | the return address does not follow a `call`: a switch case whose table is in `.text` (inside `MsgBox_Step` and `0x498280`), a state continuation inside `Window_Task`, or a tail jump through a pointer. **Not all of these are functions** |
+| jumped to | 16 | the return address does not follow a `call`: a switch case whose table is in `.text` (inside `MsgBox_Step` and `0x498280`), a state continuation in the functions after `Area_ZoneAtIn`, or a tail jump through a pointer. **Not all of these are functions** |
 | task entry | 5 | first return address 0 - started by `Task_Create`: `0x4621C0`, `0x495070`, `0x495800`, `0x496B60`, `0x496C90` |
 | OS callback | 6 | return address outside the image: the window procedure `0x4FC6F0`, `Fmv_WndProc` `0x59E570`, four under the renderer's set-up `0x5A5160` / `0x5A60E0` (DirectDraw / Direct3D enumeration, by where they sit) |
 
@@ -287,7 +287,8 @@ the natural next read: it is where the attract sequence itself is sequenced.
 The dialogue engine the attract sequence's story boxes run
 ([`kinship-probe-text-engine.md`](kinship-probe-text-engine.md)): the
 `MsgBox_*` family, the two string pens that are not ours (`Text_DrawAt`,
-`Text_EmitGlyph`), and `Window_Task` with the states it jumps between. Stage 2
+`Text_EmitGlyph`), and the window states after `Area_ZoneAtIn` (called `Window_Task` here until
+2026-09-22). Stage 2
 made this the most-changed part of the game; taking it over is what would let
 DIV-0005..0017 stop being patches around Capcom's pens.
 
@@ -309,7 +310,7 @@ DIV-0005..0017 stop being patches around Capcom's pens.
 | `0x595350` |  | 15 | 51 |  | `0x594E00` |
 | `0x595390` |  | 12 | 29 |  | `0x594E60` |
 | `0x5953B0` |  | 15 | 152 |  | `0x594E00` |
-| `0x595450` | `Window_Task` | 14 | 96 |  | `0x595390`, `0x5953B0` |
+| `0x595450` | `Area_ZoneAtIn` | 14 | 96 |  | `0x595390`, `0x5953B0` |
 | `0x5954B0` |  | 2,973 | 48 | hidden, jumped to | `0x59E230` |
 | `0x5954E0` |  | 2,973 | 64 | hidden, jumped to | `0x5954B0` |
 | `0x595520` |  | 24 | 336 | hidden, jumped to | `0x5954E0` |

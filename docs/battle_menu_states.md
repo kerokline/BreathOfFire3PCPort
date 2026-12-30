@@ -1,4 +1,4 @@
-# The battle menu states: the attack pick and the item command
+# The battle menu states: the Examine pick and the item command
 
 **Status:** STABLE (2026-09-25; merged as PR #24, 2026-09-25). Fifteen functions are ours
 (`src/game/battle_menu_states.cpp`), each fuzzed headless against a copy of
@@ -22,7 +22,7 @@ the battle's frame, each link a `jmp`:
    4 is `0x42EED0`;
 3. `0x42EED0` calls `0x446A10`, then jumps through `0x64AE54` by the command
    byte `0x904AA2`: entry 2 (`0x64AE5C`) is `BattleItemCmd_Dispatch`, entry 3
-   (`0x64AE60`) `BattleAttackCmd_Dispatch`;
+   (`0x64AE60`) `BattleExamineCmd_Dispatch`;
 4. those two jump through their state tables by `0x904AA3`, and two of the
    states through sub-state tables by `0x904AA4`.
 
@@ -33,7 +33,7 @@ group's, named in `symbols.toml`:
 
 | Table | Entries | Dispatched by | Holds |
 |---|--:|---|---|
-| `BattleAttackCmd_States` `0x64E44C` | 4 | `0x447FD0`, byte `0x904AA3` | `0x447FE0` `0x448020` `0x4480E0` `0x448140` |
+| `BattleExamineCmd_States` `0x64E44C` | 4 | `0x447FD0`, byte `0x904AA3` | `0x447FE0` `0x448020` `0x4480E0` `0x448140` |
 | `BattleItemCmd_States` `0x64E45C` | 10 | `0x448180`, byte `0x904AA3` | `0x448190` `0x448210` `0x448600` `0x448630` `0x4486C0` `0x448B80` `0x448C80` `0x4493E0` `0x449480` `0x4498F0` |
 | `BattleItemCmd_OpenSteps` `0x64E484` | 2 | `0x448190`, dword `0x904AA4` & 0xFF | `0x4481B0` `0x4481E0` |
 | `BattleItemCmd_TargetSteps` `0x64E48C` | 5 | `0x4486C0`, dword `0x904AA4` & 0xFF | `0x4486E0` `0x448780` `0x4488C0` `0x448A70` `0x448B40` |
@@ -58,10 +58,10 @@ reading of each is the comment above it in the source.
 
 | Function | Entry | Bytes | Calls |
 |---|---|--:|--:|
-| `BattleAttackCmd_Dispatch` | `0x447FD0` | 0xE | table |
-| `BattleAttackCmd_Begin` | `0x447FE0` | 0x38 | 2 |
-| `BattleAttackCmd_PickEnemy` | `0x448020` | 0xBC | 7 |
-| `BattleAttackCmd_Confirm` | `0x4480E0` | 0x59 | 1 |
+| `BattleExamineCmd_Dispatch` | `0x447FD0` | 0xE | table |
+| `BattleExamineCmd_Begin` | `0x447FE0` | 0x38 | 2 |
+| `BattleExamineCmd_PickEnemy` | `0x448020` | 0xBC | 7 |
+| `BattleExamineCmd_Confirm` | `0x4480E0` | 0x59 | 1 |
 | `BattleItemCmd_Dispatch` | `0x448180` | 0xE | table |
 | `BattleItemCmd_OpenDispatch` | `0x448190` | 0x11 | table |
 | `BattleItemCmd_QueuePrompt` | `0x4481B0` | 0x27 | 2 |
@@ -77,7 +77,7 @@ reading of each is the comment above it in the source.
 The PSX pairs the catalogue gave (`0x80095070` for `0x447FD0`,
 `0x80095314` for `0x448180`) were not read.
 
-**Command 3, the attack (a hypothesis in the names).** State 0 targets
+**Command 3, Examine (named `BattleAttackCmd_*` until 2026-12-30).** State 0 targets
 `Battle_DefaultTarget(3)` (the first enemy not out), shows banner message 2,
 sets the pick flag `0x904AAF` and zeroes `Input_AutoRepeat`'s latch word
 `0x7E01B8`. State 1: a cancel button goes to state 3, a confirm button to
@@ -86,8 +86,9 @@ move the target through `Battle_WrapIndex(enemy count 0x904AB2 + 2, 3,
 target +/- 1)` and `Battle_DefaultTarget` / `0x4457F0` (the downward picker),
 cue `0x101`. State 2 commits: cue `0x104`, action kind +1 = 0, flags +0xC |=
 1, the member's state 2, `0x904AC3` + 1, back to step 1. State 3 (cancel,
-`0x448140`) was never reached on the route. That kind 0 with an enemy target
-is the plain attack is inferred, not checked in game.
+`0x448140`) was never reached on the route. Kind 0 with an enemy target and
+flag bit 0 is Examine: the banner is message 2, and the bit is the watching
+flag the skill-learning tests read (`naming-scan-2026-12.md` H2).
 
 **Command 2, the item command.** The command record `*0x939FA0` is built as
 +0 target, +1 action kind (5), word +2 = category << 8 | item, +0xA the list
@@ -132,7 +133,7 @@ row.
   both zeroed. Then `ItemMenu_FreeWindows` and back to step 1.
 
 **Text.** None of the fifteen draws text. Three pass a message on:
-`BattleAttackCmd_Begin` sets banner message 2 (`BattleBanner_SetMessage`,
+`BattleExamineCmd_Begin` sets banner message 2 (`BattleBanner_SetMessage`,
 the table `0x669DE0` the English overlay can repoint), `QueuePrompt`
 queues `Msg_SystemPtr(0x4000)` (system bank 1, message 0) and `List` sets a
 queue entry's text to `Msg_SystemPtr(the item's word)`. All three are drawn
@@ -150,13 +151,13 @@ call).
   "ref" word (+0x14 is the price); its own evidence already notes that it
   does not read the price. The name looks misfiled: "the item's help
   message" fits both readers (the shop shows one too).
-- **`0x939EC4`** points at an ObjTrio member here (`+0x125`, `+0x130` are
+- **`0x939EC4`** points at an Party_Members member here (`+0x125`, `+0x130` are
   written, `+5` read), where `battle_misc_callees.h` calls it "the acting
   actor's context" (the 0x84-byte records at `0x93A000`). A member record
   fits this group's reads; the context reading was not checked.
 - **Record 16's +0xB** is the list's top row for the party window
   (`ItemMenu_SetupForParty`); `battle_misc` names `0x8033AB` "the inventory
-  page" from the actor window's use (`ItemMenu_SetupForActor`). Both may be
+  page" from the actor window's use (`BattleAbilityMenu_SetupForActor`). Both may be
   true of their own windows.
 - **`0x4481B0`** is also the dword at `0x64E420`, inside group CH's table
   `0x64E3EC..`; CH's dispatch reaches this group's function there.
@@ -164,7 +165,7 @@ call).
   references and not strings: they are unaligned hits of the bytes `B0 81 44
   00` inside two 16-float records at `0x5C7000` and `0x5C7040` (the float
   `0x4481B000` is 1037.5). Nothing formats there.
-- **Neighbours left Capcom's:** `0x448140` (the attack's cancel) and
+- **Neighbours left Capcom's:** `0x448140` (Examine's cancel) and
   `0x448600` (the list closed: step 1, then a tail jump to
   `ItemMenu_FreeWindows`) are in this group's tables but not in the round's
   queue - the route never reached them - so they stay original and are
@@ -192,7 +193,7 @@ the run (both sides dispatch through the same memory), then put back.
   (`0x904154..0x90465F`);
 - window records 2..21 (`0x8031A0..0x80347F`);
 - the message queue and its indices (`0x93C2A0..0x93C33F`);
-- ObjTrio; the pointers `0x939FA0` and `0x939EC4`; the latch word; the
+- Party_Members; the pointers `0x939FA0` and `0x939EC4`; the latch word; the
   pressed word; the confirm and cancel words;
 - two command records of the fuzz's own, which `0x939FA0` points at.
 
@@ -369,4 +370,3 @@ ignored), with the extents read:
 - What the target codes `0x40`, `0x80`, `0xC0` mean to the action.
 - What states 5 and 6 of the item command (`0x448B80`, `0x448C80`) and the
   queue's reader do.
-- Whether command 3 is the attack (the owner's eye on a fight).

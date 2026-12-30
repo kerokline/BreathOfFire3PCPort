@@ -14,13 +14,13 @@ constexpr ::bof3::image::CodeVa kPieceMode{bof3::addr::UiSprite_SetMode};       
 constexpr ::bof3::image::CodeVa kPiece{bof3::addr::UiSprite_Draw};           // E1F: (id, slot, x, y) - a sprite primitive, committed
 
 // --- the trade screen's cells (field_e2_callees.h names the same ones) --------
-// kTradeState: now Effect1g_TradeState (symbols.toml). u8: ItemTrade_States' index (0x593950 dispatches)
-// kTradeStep: now Effect1g_TradeStep (symbols.toml). u8: the open, run and leave steps' index
+// kTradeState: now ItemTrade_State (symbols.toml). u8: ItemTrade_States' index (0x593950 dispatches)
+// kTradeStep: now ItemTrade_Step (symbols.toml). u8: the open, run and leave steps' index
 // kLeaveSteps: now ItemTrade_LeaveSteps (symbols.toml). ItemTrade_LeaveSteps, 2 (its symbols.gen.h name is a typed-pointer macro)
-// kTradePick: now Effect1g_TradePick (symbols.toml). u8: the entry picked, bit 7 and bit 6 marks
-// kTradeRowCount: now Effect1g_TradeRowCount (symbols.toml). u8: the entries on the screen
-// kTradeQuantity: now Effect1g_TradeQuantity (symbols.toml). s8: 1..99
-// kTradeAnswer: now Effect1g_TradeAnswer (symbols.toml). u8: the yes / no hand
+// kTradePick: now ItemTrade_Pick (symbols.toml). u8: the entry picked, bit 7 and bit 6 marks
+// kTradeRowCount: now ItemTrade_RowTotal (symbols.toml). u8: the entries on the screen
+// kTradeQuantity: now ItemTrade_Quantity (symbols.toml). s8: 1..99
+// kTradeAnswer: now ItemTrade_Answer (symbols.toml). u8: the yes / no hand
 // kTradeRow: now AreaEntry_PendingFlags (symbols.toml). u8: which ten-byte row of kTradeIndex the screen shows
 constexpr ::bof3::image::Va kTradeIndex{0x66AD10};      // 10 bytes a row: the entries' record numbers, 0xFF ends a row
 constexpr ::bof3::image::Va kTradeRecords{0x66AB58};    // 8 bytes a record: +0 item, +1 category, +2..+4 ingredients, +5..+7 their counts

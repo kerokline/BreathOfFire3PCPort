@@ -25,9 +25,9 @@ constexpr ::bof3::image::Va kMessage{0x7DEE48};
 constexpr ::bof3::image::Va kFocusObject{0x903804};
 // The field-frame mode bytes: the tail kind Field_ModeTailRun runs by
 // (Field_ModeTailKinds 0x662CE8), its state and a sub-kind.
-// kTailKind: now AreaW0a_TailKind (symbols.toml).
-// kTailState: now AreaW0c_TailState (symbols.toml).
-// kTailSub: now AreaW0c_TailSub (symbols.toml).
+// kTailKind: now FieldTail_Kind (symbols.toml).
+// kTailState: now FieldTail_State (symbols.toml).
+// kTailSub: now FieldTail_Arg (symbols.toml).
 // The movement script's four counters (MoveScript_CounterOps, ops A0..AF).
 constexpr ::bof3::image::Va kCounter0{0x903848};
 constexpr ::bof3::image::Va kCounter1{0x903849};
@@ -45,18 +45,18 @@ constexpr ::bof3::image::Va kVar7Step{0x8034E5};
 // kPartyList0: now Cond_Flags[0xd2] (symbols.toml).
 // kPartyList1: now Cond_Flags[0xd3] (symbols.toml).
 // kPartyList2: now Cond_Flags[0xd4] (symbols.toml).
-// The party's records (ObjTrio: three of 0x14C); the leader's byte +0x89
+// The party's records (Party_Members: three of 0x14C); the leader's byte +0x89
 // (Character_IndexById's index, area_w2d's reading) and its dword +0x134
 // (Field_StepCount is set from it less 5, area_w1f's kLeaderZone).
 constexpr ::bof3::image::Va kParty{0x802D40};
 constexpr std::uint32_t kPartyStride = 0x14C;
-// kLeader89: now ObjTrio[0].char_id (symbols.toml).
+// kLeader89: now Party_Members[0].char_id (symbols.toml).
 constexpr ::bof3::image::Va kLeaderZone{0x802E74};
 // The previous area (u16): the inits test it (area_w2c_callees.h's kLastArea).
 constexpr ::bof3::image::Va kLastArea{0x802290};
 // A byte before Cond_Flags tail kind 63 picks one of six items by (no reader
 // of it is named in this repo).
-// kItemPick: now AreaW3c_ItemPick (symbols.toml).
+// kItemPick: now Shisu_Rank (symbols.toml).
 // Text_Records + 0x2F: tail kind 63 zeroes it before its message.
 constexpr ::bof3::image::Va kTextRecords2F{0x904D0F};
 // A byte area 131's tail kind 34 zeroes before it changes area

@@ -30,7 +30,7 @@ may factor the spell, scenario and area harnesses into one; not this round.
 ## 1. What a bank function is, to the harness
 
 The scenario engine reaches a chapter's code through three tables indexed
-by the chapter byte `Cond_ByteFA` (`0x8034E0`), named this round in
+by the chapter byte `Scenario_Chapter` (`0x8034E0`), named this round in
 `symbols.toml` ([`scenario-roots.md`](scenario-roots.md) §2 has the
 readers):
 
@@ -96,7 +96,7 @@ Everything [`magic_harness.md`](magic_harness.md) §3 lists, under
    tables, regions, `seed`, `disturb`, `rounds`, and the optional `settle`,
    `phase_span`, `args` - the same fields, defaults and meaning as the
    spell harness's - plus **`chapter`** (default 0), written into
-   `Cond_ByteFA` every round before the seed, with the flag-row pointer
+   `Scenario_Chapter` every round before the seed, with the flag-row pointer
    `0x929ED0` set to `Cond_Flags + 8 * chapter` as `Scenario_Start` sets it.
    Because the `Group` is an aggregate, a group sets the new fields after
    the positional ones: `sh::Group g = {...12 fields...}; g.args = &Args;
@@ -128,7 +128,7 @@ the table. `scena_sc0.cpp`'s `CodeAt` is the pattern.
   `Party_Join`, `PartySet_Load` / `LoadFirst` / `LoadSecond`,
   `Char_HealHp` / `Ap`, `Inventory_Add` / `Count`, `Item_NamePtr`); the flags
   (`Flags_Test` a `kBool`, `Flags_Set`, `Flags_Clear`, `ScriptFlags_Set40` /
-  `Clear40`, `ObjTrio_SetBit40`, `ObjTrio_ClearBit40`); the engine
+  `Clear40`, `Party_Members_SetBit40`, `Party_Members_ClearBit40`); the engine
   (`Scenario_CallA`, `Scenario_CallB`, `Transition_Start`,
   `ClutStrip_FadeTo` / `Restore`, `Field_LoadingFrame`, `Port_DroppedCall`);
   sprites, event objects, effects (`Sprite_EnsureAnimation` - its whole
@@ -154,24 +154,24 @@ the table. `scena_sc0.cpp`'s `CodeAt` is the pattern.
 
   | Region | What |
   |---|---|
-  | `0x8034E0`, 0x14 | the chapter bytes: `Cond_ByteFA`, `Field_StatusBits`, state `E2`, run `E4` (`MoveScript_Var7`), step `E5`, timer `E6`, `E8`, .., `Cond_ByteFD` `F1` |
+  | `0x8034E0`, 0x14 | the chapter bytes: `Scenario_Chapter`, `Field_StatusBits`, state `E2`, run `E4` (`MoveScript_Var7`), step `E5`, timer `E6`, `E8`, .., `Area_ZoneId` `F1` |
   | `0x903F90`, 0x108 | `Cond_Flags` (8-byte rows; the story flags `0x904030`, the party lists `0x904061..`) |
-  | `0x929EC0`, 0x14 | `Field_MemberCount`, `Camera_Angles`, `Cond_AngleFB`, the row pointer `0x929ED0` |
+  | `0x929EC0`, 0x14 | `Field_MemberCount`, `Camera_Angles`, `Camera_Yaw`, the row pointer `0x929ED0` |
   | `0x66C810`, `0x66C7D8`, `0x904EFC` | the wait word `Transition_Busy`, `Field_Request`, `Game_AreaNumber` |
   | `0x903840`, 0x20 | `Camera_Distance`, the chapters' counters `0x903848..0x90384B`, the effect slot `0x903850` |
   | `0x9039A0`, 8; `0x903A04`, 0x10 | `Field_ScriptFlags`; the pending area change |
   | `0x937F88`, 0x14 | `Sprite_Current`, `Gfx_ClutStripDirty`, `Frame_Counter`, `0x937F98` |
   | `0x7E0918`; `0x7E0940`, 0xA4 | `Draw_PassFlags`; `Sprite_Kind2` |
-  | `0x802D40`, 3 x 0x14C; `0x905D98` | `ObjTrio`, the party's field objects; `Field_State` |
+  | `0x802D40`, 3 x 0x14C; `0x905D98` | `Party_Members`, the party's field objects; `Field_State` |
   | `0x7DEE80`, 30 x 0xA4; `0x802000`, 4 x 0xA4 | `Sprite_Objects`, `Sprite_ObjectsExtra` |
   | `0x7E11E0`, 20 x 0x80 | `Effect_Objects` |
   | `0x905E60`, 0xC; `0x929F14`, 0x14; `0x92A0C0` | `Field_Kind2Z` / `X`, `MapView_Redraw`; `MapView_FocusX` / `Z`, elevation, column, row; `MapView_CornerPtr` |
   | `0x7E1BE8`, 8 | `Input_Held`, `Input_Previous`, `Input_Pressed` |
   | the harness's own, 0x100 | what `MapView_CornerPtr` points at |
 
-  Each round: random bytes; the group's chapter into `Cond_ByteFA` and the
+  Each round: random bytes; the group's chapter into `Scenario_Chapter` and the
   row pointer to its row; `Sprite_Current` at one of the first four
-  sprite records, `Field_State` at an `ObjTrio` record, `MapView_CornerPtr`
+  sprite records, `Field_State` at an `Party_Members` record, `MapView_CornerPtr`
   into the harness's buffer; then the group's seed; then the arguments by
   shape and the group's `args`; theirs, then ours; every region and the log
   compared. 2,000 rounds per function by default.
@@ -244,7 +244,7 @@ every handler its three tables hold is reached (coverage in
 **For the groups written against the contract (SE, SC1, SC3, SC11, SC12):**
 nothing in a spell-style group file needs to change to compile. To use what
 the scenario harness adds: set `g.chapter` (else 0 is written into
-`Cond_ByteFA` every round); mark each root's `shape` in its `Clone` line
+`Scenario_Chapter` every round); mark each root's `shape` in its `Clone` line
 (the positional field after `calm`: `..., ours, 0xFF, false,
 scenario_harness::Shape::kHook}`) - `kSlot` / `kState` need nothing, a
 hook without `ret_mask` is compared on `al`, `kObject` gets a sprite record
@@ -279,7 +279,7 @@ clone-table tool the groups use.
 | `Group::sprite_span` | `Sprite_Current` +1..+4 drawn below it (kSprite) and kept below it by the disturbance | 0: random |
 | `Group::menu_span` | the menu block's `0x929F01` / `0x929F02` likewise (kMenu) | 0: random |
 | `Callee::guard` | a pointer argument dereferenced only where readable | false: as before |
-| `kDerefString` (2026-09-29, the capture review of rounds 10..12) | a `deref` of 0xFF: the argument hashed as a string to its NUL (64 bytes at most, each byte `Readable`), not a fixed count; `Text_DrawFont8`, `Text_DrawFont12`, `Text_CharCount` and `Menu_DrawSkillRow`'s name take it (`TextRecord_Set`, which is given a length, keeps its 16) | a number: that many bytes, as before |
+| `kDerefString` (2026-09-29, the capture review of rounds 10..12) | a `deref` of 0xFF: the argument hashed as a string to its NUL (64 bytes at most, each byte `Readable`), not a fixed count; `Text_DrawFont8`, `Text_DrawFont12`, `Text_CharCount` and `Menu_DrawAbilityRow`'s name take it (`TextRecord_Set`, which is given a length, keeps its 16) | a number: that many bytes, as before |
 | `at::` | the field cells (7.3), `kWindows`, `kMessageCells`, `kTextRecords`, `kMapCells` | |
 | helpers | `Script()`, `Cursor()`, `Scratch(i)`, `Packets()`, `Text()`, `InRegions()`, `InFieldRuns()`, `InChapterBank()` | |
 | stand-ins | `kSlots` 512 (was 256), `kMaxRegions` 64 (was 48); the 174 field-standard callees (7.5) registered for every group **after** its handlers | a handler address stays a handler |
@@ -287,7 +287,7 @@ clone-table tool the groups use.
 | a handler's recorder | its fourth word `Sprite_Current` +1..+3 and `0x929F01` | 0 outside field mode |
 
 Three entries of `kStandard` are round-twelve functions - `Scenario_CallB`
-(FE2), `EventOp_6x` and `ObjTrio_ClearBit40` (FO). They now name their
+(FE2), `EventOp_6x` and `Party_Members_ClearBit40` (FO). They now name their
 address and take the key from the name, so they register whichever side holds
 the name: the owning group takes them without a harness edit.
 
@@ -337,9 +337,9 @@ the self-test's `0x5728D0` faulted on it until this).
 
 Already standard before round twelve, and read by the field runs: the chapter
 bytes, `Cond_Flags` with the story flags and `Party_Zenny`, `Field_Request`,
-`Game_AreaNumber` / `MoveScript_FAWord`, `0x903840..` (`Camera_Distance`, the
+`Game_AreaNumber` / `MapView_FollowRise`, `0x903840..` (`Camera_Distance`, the
 counters, `0x903850`), `Field_ScriptFlags`, `Sprite_Current` (194 of the 323
-read it), `Frame_Counter`, `MoveScript_F3Divisor`, `ObjTrio` (the party's
+read it), `Frame_Counter`, `MapView_FollowStep`, `Party_Members` (the party's
 working records, their HP included) and `Field_State` (34), `Sprite_Objects`,
 `Effect_Objects`, `Field_Kind2X` / `Z`, the view focus, the pad.
 
@@ -424,7 +424,7 @@ readable, and logged as its value where not. The most called (sites in the
   `Prim_SetTexture`, `MapView_LinkPrimAt`.
 - **The party, items and text**: `Party_ApplyRecord`, `Count`,
   `ExtraScreens`, `MemberAt`, `MoveMember`, `UpdateScreens`;
-  `Char_AbilityList`, `ExpForLevel`, `LoseHp`, `RecalcStats`; `Skill_ApCost`,
+  `Char_AbilityList`, `ExpForLevel`, `LoseHp`, `RecalcStats`; `Ability_ApCost`,
   `CanUse`, `FlagIndex`; `Item_CanUse`, `HelpMessage`, `IconKind`;
   `KeyItem_Has`, `Inventory_Remove`, `AbilityList_Add`, `Equip_PreviewSet`,
   `Actor_EquipCount`, `Member_ClearState`, `PartyRecord_Clear`, `Zenny_Add`;
@@ -757,7 +757,7 @@ arguments, register inputs, answer and calls):
 Three facts for the groups' seeds: some kinds keep **pointers in the record**
 (`0x46F530` reads dwords `+0xC..+0x1C` as pointers and their byte `+6`: seed
 them at records, or the original faults); some states **loop over a count**
-(`0x482650` writes `ObjTrio` + 0x14C * i for i below `Field_MemberCount`: seed
+(`0x482650` writes `Party_Members` + 0x14C * i for i below `Field_MemberCount`: seed
 it below 4); and **`EffectKind18_States`' count 160 is an upper bound**, so
 `band_rows.py` names cells past its end `EffectKind18_States[n]` - `0x6542AC`,
 "`[144]`", is entry 1 of kind 0x23's table `0x6542A8`.
@@ -782,7 +782,7 @@ groups:
 | `0x7DEE20` + `0x60` | 3 | round twelve's `kMessageCells`, which hold `MsgBoxState` `0x7DEE40..` |
 
 Already standard and read by the effect code: the effect records themselves
-(`0x7E11E0`, 20 x 0x80), `Sprite_Current`, `Frame_Counter`, `ObjTrio` (the
+(`0x7E11E0`, 20 x 0x80), `Sprite_Current`, `Frame_Counter`, `Party_Members` (the
 leader's record: `0x500D20` reads its point), `Field_Request` (20 groups),
 `Camera_Distance` and the counters `0x903840..`, the chapter bytes, the flag
 rows; field mode's packet cursor (`Gfx_CommitPrim`, 327 sites, is the most
@@ -817,7 +817,7 @@ takes it. The most called: `Gfx_CommitPrim` 327, `Math_Sin` 269, `Math_Cos`
 **`kEffectStd`** (109): the 64 ours typed from `symbols.toml` as FH typed
 `kField` (the draw primitives' `prim` hashed, `Gte_*` outs not logged and
 filled - `Gte_StoreDepthF` / `F3` as floats, `Gte_RotMatrixX` / `Y` / `Z` fill
-and answer their matrix -, `FieldPanel_*` FE1's panels, `Member_SetState2_8`
+and answer their matrix -, `FishingPanel_*` FE1's panels, `Member_SetState2_8`
 writing what the real one writes, `Flags_Toggle` toggling, `Gpu_LinkPrim`
 linking, `Effect_ReleaseAt` clearing, `MapView_ItemAt` answering 0 or a small
 item, `MapView_ItemHalfAt` 0 or the harness's buffer, `WorldMap_RecordIndex`
@@ -867,13 +867,13 @@ Round twelve's section 7 items 1 and 6, where they touch this harness:
 
 - **The masks, in place** (38 rows of `kStandard` / `kField`), each the width
   the callee reads as a wave-two group found it: `Inventory_Add` / `Count`,
-  `Party_Count`, `Skill_FlagIndex`, `Item_HelpMessage`, `AbilityList_Add`,
+  `Party_Count`, `Ability_FlagIndex`, `Item_HelpMessage`, `AbilityList_Add`,
   `Field_MemberSprite`, `Area_LinkAt`, `0x594700` bytes; `Msg_SystemPtr`,
   `MapView_SetElevation`, `Area_TestCondition` words; `Sprite_EnsureAnimation`
   its byte (FE2, FC3: `cmp [+0x4B], al`); `AreaMap_SetByte`,
   `AreaMap_SetHeight` s16, s16, byte; `Menu_DrawBox`, `Menu_DrawCursorBox`
   four words and two bytes; `Menu_DrawMemberStatus`, `Menu_DrawMoneyBox`,
-  `Menu_DrawSkillRow`, `Menu_DrawHand`, `Text_DrawFont8` / `12` (six bits of
+  `Menu_DrawAbilityRow`, `Menu_DrawHand`, `Text_DrawFont8` / `12` (six bits of
   the colour), `Char_LoseHp`, `0x537500`, `Field_WayBlocked`,
   `MapView_SlopeAt`, `Gfx_CommitPrim` (two bytes); `Crt_sprintf` at three
   words; the stack pointers of `Gte_RotMatrix`, `Gte_RotTrans`,
@@ -892,7 +892,7 @@ Round twelve's section 7 items 1 and 6, where they touch this harness:
   `Zenny_Add`'s tally test the right way round (`FxZennyAdd` adds to
   `0x904138` when the byte is 0, as `scena_sx.cpp` does; FE1);
   `Party_Count` answering 0..3 (FS: a random count ran the callers' loops
-  past `ObjTrio`); `Menu_ListScroll` writing its out-bytes (`FxListScroll`,
+  past `Party_Members`); `Menu_ListScroll` writing its out-bytes (`FxListScroll`,
   FS's form, the writes guarded); `AreaMap_Slope` and `MapView_SlopeAt`
   setting the "sloped" byte `0x903850` (`FxSloped`, FC1, FC3; inside the
   effect-slot region already); `MoveScript_Step` answering `0xFF..0x0F` and
@@ -910,8 +910,8 @@ Round twelve's section 7 items 1 and 6, where they touch this harness:
   reads: `Menu_DrawPiece`, `_DrawPieces`, `_DrawIcon8`, `_DrawScrollBar`,
   `_DrawCell8`, `_DrawItemRow`, `_DrawTitleBox`, `_DrawItemIcon`,
   `_DrawBorder`, `Text_DrawAt` (`kStandard`), `Text_DrawSmall`,
-  `TextRecord_Set`, `Char_ExpForLevel`, `Char_AbilityList`, `Skill_CanUse`,
-  `Skill_ApCost`, `Item_CanUse`, `KeyItem_Has`, `PartySet_Load`
+  `TextRecord_Set`, `Char_ExpForLevel`, `Char_AbilityList`, `Ability_CanUse`,
+  `Ability_ApCost`, `Item_CanUse`, `KeyItem_Has`, `PartySet_Load`
   (`kStandard`), `0x46D5F0`, `UiSprite_Draw` (FO, FS, FE1, FC2). **Two
   regions for the field runs** (not effect mode, whose `kMenuButtons` and
   `kMessagePools` hold them already): `Field_ConfirmButtons` /
@@ -971,8 +971,8 @@ there, the round-nine rule - the seed keeps it inside.)
 **A kind-0x18 sub-state** - E5B's `0x500D20`, entry 3 of `0x65E068`, the
 table of `0x500930` = `EffectKind18_States[15]` (so the record's `+5` is 0x18,
 `+1` 15, `+2` 3; the table has six entries before `0x5011A0`'s at `0x65E080`).
-Unless `Cond_ByteFD` is 0 and `Cond_ByteFE` equals `+0xA`, it compares the
-leader's point (`ObjTrio +0x34` / `+0x38`) with the record's cell (`+0x36` /
+Unless `Area_ZoneId` is 0 and `Cond_ByteFE` equals `+0xA`, it compares the
+leader's point (`Party_Members +0x34` / `+0x38`) with the record's cell (`+0x36` /
 `+0x3A`, the high words; `+8` chooses the axis first) and, within two cells on
 both, sets `+2` to 4. No callee, no table:
 
@@ -988,8 +988,8 @@ void Seed(unsigned) {
     if (sh::Half()) {   // the leader within, at and past two cells of the record
         const std::int32_t dx = static_cast<std::int32_t>(sh::Next() % 5) - 2;
         const std::int32_t dz = static_cast<std::int32_t>(sh::Next() % 5) - 2;
-        move_script::SetLong(ObjTrio + 0x34, static_cast<std::int32_t>(((move_script::Word(s + 0x36) + dx) << 16) | (sh::Next() & 0xFFFF)));
-        move_script::SetLong(ObjTrio + 0x38, static_cast<std::int32_t>(((move_script::Word(s + 0x3A) + dz) << 16) | (sh::Next() & 0xFFFF)));
+        move_script::SetLong(Party_Members + 0x34, static_cast<std::int32_t>(((move_script::Word(s + 0x36) + dx) << 16) | (sh::Next() & 0xFFFF)));
+        move_script::SetLong(Party_Members + 0x38, static_cast<std::int32_t>(((move_script::Word(s + 0x3A) + dz) << 16) | (sh::Next() & 0xFFFF)));
     }
     if (sh::Next() % 3 == 0) sh::Mem(sh::at::kByteFD)[0] = 0;
     if (sh::Next() % 3 == 0) sh::Mem(sh::at::kCameraCells)[0] = s[0xA];   // Cond_ByteFE
@@ -1111,13 +1111,13 @@ with `tools/pe_disasm.py`) before it changed.
 | Row | Was | Now | What the code shows |
 |---|---|---|---|
 | `MapView_LinkPrimAt`, `kEffectOverrides` **and** `kField` | `{kAll, kAll, kAll, kAll}` | `{kAll, kAll, kU8, kU8}` | `0x572FA0`: x and z whole (each low word compared with 0, each high word summed), dy `movsx edx, byte [esp+0x14]` (`0x572FD6`), size `and edi, 0xFF` (`0x572FF6`); ours (`world_map.cpp`) reads the same. The `kField` row had the same whole-word dy; a mask only narrows, so it was folded with it |
-| `0x4FEE70` (`kEffectStd`, Capcom's) | `kFlag` | `kByte` 1..8 with `FxPattern` (the rest of `eax` 0; a quarter of the time `Sprite_Current`'s `+2` when 1..8) | `lea eax, [edi + 1]` (`0x4FEE9F`): the three story flags as bits, plus 1, a whole `eax`; its caller `EffectKind18_09_Pattern` compares all of it (`cmp ecx, eax`, `0x4FEDE3`) and indexes two tables by its byte. `kFlag`'s garbage above `al` never compared equal - E5A's own `FxPattern`, folded |
+| `0x4FEE70` (`kEffectStd`, Capcom's) | `kFlag` | `kByte` 1..8 with `FxPattern` (the rest of `eax` 0; a quarter of the time `Sprite_Current`'s `+2` when 1..8) | `lea eax, [edi + 1]` (`0x4FEE9F`): the three story flags as bits, plus 1, a whole `eax`; its caller `EffectKind18Sub09_Pattern` compares all of it (`cmp ecx, eax`, `0x4FEDE3`) and indexes two tables by its byte. `kFlag`'s garbage above `al` never compared equal - E5A's own `FxPattern`, folded |
 | `EffectKind18Sub42_Draw` `0x509A70` (`kEffectStd`) | `{0, kAll}`, `deref {4}` (a pointer) | `{kAll, kU16}`, no `deref` | E5F's `(variant, height)`: the variant a whole word indexing the piece lists and lift words (`lea eax, [ebp + ebp*2]`, `0x509A83`; `[ebp*2 + 0x65E940]`), the height's low word alone reaching the vertex word it is subtracted into (`sub edx, ebp` / `mov [eax - 6], dx`, `0x509B62`) |
 
 **`scenario_harness_ekh.cpp`'s clone sources**: all eight rows and both
 callees are ours now, so each address literal became its symbol's constant,
 the value unchanged - `bof3::addr::EffectKind01_Start` (`0x462BC0`),
-`EffectKind21_Run` (`0x46F2B0`), `EffectKind18_04_Run` (`0x4FD470`),
+`EffectKind21_Run` (`0x46F2B0`), `EffectKind18Sub04_Run` (`0x4FD470`),
 `EffectKind18Sub0F_Open` (`0x500D20`), `EffectAngle_Mean` (`0x479970`),
 `EffectKind73_SparkInit` (`0x4857C0`), `EffectKind23_SpawnRays`
 (`0x46F7D0`), `EffectKind2D_End` (`0x472770`), and the copies' call targets
@@ -1162,7 +1162,7 @@ rebuilt; scratch `fold/control.py`):
 | E4F's `EffectKindAB_DrawDrop` links with dy 1 instead of 0 | `effect_4f` | **refused**, 4,000 rounds (the log's entry, not a count) |
 | ... with dy `0x100` (only bits above the byte) | `effect_4f` | 0 mismatches - equivalent, as the real one reads the byte; the old `kAll` row would have refused it |
 | E5A's re-listing of `0x4FEE70` dropped (the standard row serving) | `effect_5a` | 0 mismatches |
-| ... and `EffectKind18_09_Pattern` always taking the "changed" path | `effect_5a` | **refused**, 1,065 rounds (the rounds where the row answered the record's `+2`) |
+| ... and `EffectKind18Sub09_Pattern` always taking the "changed" path | `effect_5a` | **refused**, 1,065 rounds (the rounds where the row answered the record's `+2`) |
 | ... the same mutant against the old `kFlag` row | `effect_5a` | ours aborts (`+2` stored as a garbage byte, index 180 past `0x65DE62`'s nine): the old row could not serve this caller at all |
 | E5F's re-listing of `EffectKind18Sub42_Draw` dropped | `effect_5f` | 0 mismatches |
 | ... and `Draw42` passing the height + 1 | `effect_5f` | **refused**, 18,932 rounds over the six states |
@@ -1195,7 +1195,7 @@ comment.
 
 | Table | Rows | Whose |
 |---|---|---|
-| `kStandard` | `Field_StartEventBattle`, `Party_PlaceForBattle`, `Camera_EaseAngleFB`, `MapView_FillCells`, `Field_SetStatus80` (keyed by `bof3::addr::`, the address, since round ten; ours since then) | SE, SX |
+| `kStandard` | `Field_StartEventBattle`, `Party_PlaceForBattle`, `Camera_EaseYaw`, `MapView_FillCells`, `Field_SetStatus80` (keyed by `bof3::addr::`, the address, since round ten; ours since then) | SE, SX |
 | `kField` | `BattleExtra_Dispatch` `0x42D710` | R3A |
 | `kField` | `EffectKind41_DrawNumber` `0x46D5F0` | R3E |
 | `kField` | `Mode11_ListedSpriteScreens` `0x5372E0`, `Char_LoseAp` `0x537500` | R2A |

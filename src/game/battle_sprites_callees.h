@@ -19,7 +19,7 @@ namespace battle_sprites {
 // The addresses the group reads or writes that symbols.toml does not name
 // (docs/battle_sprites.md, section 2).
 namespace at {
-// kParty: now ObjTrio (symbols.toml). ObjTrio: three 0x14C-byte party records, actor 0..2
+// kParty: now Party_Members (symbols.toml). Party_Members: three 0x14C-byte party records, actor 0..2
 constexpr std::uint32_t kPartyStride = 0x14C;
 // kEnemies: now Battle_Enemies (symbols.toml). eight 0x128-byte enemy records, actor 3..10 (index actor - 3)
 constexpr std::uint32_t kEnemyStride = 0x128;
@@ -67,7 +67,7 @@ struct Callees {
     unsigned char (__cdecl* actor_out)(unsigned);             // 0x4456C0 (BB): 1 when the actor is absent or dead
     int (__cdecl* rand)();                                    // Rand 0x5B93D2
     void (__cdecl* mark_actor)(unsigned);                     // 0x446FB0 (BF): a bit per actor in the word 0x904B82
-    unsigned char (__cdecl* inventory_put)(unsigned, unsigned, unsigned, unsigned);   // 0x590C90, nobody's
+    unsigned char (__cdecl* ability_list_add)(unsigned, unsigned, unsigned, unsigned);   // 0x590C90 AbilityList_Add
     unsigned (__cdecl* item_class)(unsigned, unsigned);       // 0x591810 Item_UseFlags, ours since group TWO (2026-10-06)
     unsigned char (__cdecl* popup_slot)(unsigned, unsigned);  // 0x435180 (BB): a free 0x93A000 record
     short (__cdecl* add_clamped)(unsigned short*, unsigned);  // Stat_AddClamped
@@ -77,9 +77,9 @@ struct Callees {
     std::int32_t (__cdecl* elevation)(std::int32_t, std::int32_t);                    // AreaMap_Elevation
     unsigned char (__cdecl* set_bank)(unsigned short);        // Sprite_SetAnimationBank
     void (__cdecl* update_screen)();                          // Sprite_UpdateScreen
-    unsigned char (__cdecl* member_chance_b)(unsigned);       // 0x453910, Battle_MemberRollByAction (BE6)
-    unsigned char (__cdecl* action_flag)(unsigned);           // 0x453A90, Battle_ActionBitSet (BE6)
-    unsigned char (__cdecl* slots_full)(unsigned);            // 0x453AC0, Battle_MemberListFull (BE6)
+    unsigned char (__cdecl* member_chance_b)(unsigned);       // 0x453910, Battle_LearnRoll (BE6)
+    unsigned char (__cdecl* action_flag)(unsigned);           // 0x453A90, Battle_SkillKnown (BE6)
+    unsigned char (__cdecl* slots_full)(unsigned);            // 0x453AC0, Battle_SkillListFull (BE6)
     unsigned char (__cdecl* member_chance)(unsigned);         // 0x453A10 (ours)
     unsigned char (__cdecl* auto_allowed)(unsigned);          // 0x452DD0, Battle_AutoTargetCheck (R4A)
     void (__cdecl* auto_fixed)(unsigned);                     // 0x454290, Battle_MemberAutoFixed (R4A)

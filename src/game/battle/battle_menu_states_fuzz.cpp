@@ -34,7 +34,7 @@ using Handler = void (__cdecl*)();
 
 std::uint32_t Address(const void* p) { return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)); }
 void SetPtr(std::uint32_t address, const void* p) { SetLong(At(address), static_cast<std::int32_t>(Address(p))); }
-unsigned char* Member(unsigned i) { return At(ObjTrio_addr + i * at::kMemberSize); }
+unsigned char* Member(unsigned i) { return At(Party_Members_addr + i * at::kMemberSize); }
 
 // kPressed: now Input_Pressed (symbols.toml). Input_Pressed
 // kConfirm: now Field_ConfirmButtons (symbols.toml). Field_ConfirmButtons, then Field_CancelButtons
@@ -237,7 +237,7 @@ const Callees kStubs = {
 };
 
 // The four tables, contiguous: 4 + 10 + 2 + 5 entries from 0x64E44C.
-// kTables: now BattleAttackCmd_States (symbols.toml).
+// kTables: now BattleExamineCmd_States (symbols.toml).
 constexpr unsigned kTableEntries = 21;
 const Handler kTableStubs[kTableEntries] = {
     &StubHandler<100>, &StubHandler<101>, &StubHandler<102>, &StubHandler<103>, &StubHandler<104>,
@@ -291,10 +291,10 @@ enum : unsigned {
 #define BM_C(name, base, size, calls) {name, base, size, calls, static_cast<int>(sizeof calls / sizeof calls[0])}
 #define BM_P(name, base, size) {name, base, size, nullptr, 0}
 const Clone kClones[kCount] = {
-    BM_P("BattleAttackCmd_Dispatch", 0x447FD0, 0x0E),
-    BM_C("BattleAttackCmd_Begin", 0x447FE0, 0x38, kBeginCalls),
-    BM_C("BattleAttackCmd_PickEnemy", 0x448020, 0xBC, kAtkPickCalls),
-    BM_C("BattleAttackCmd_Confirm", 0x4480E0, 0x59, kConfirmCalls),
+    BM_P("BattleExamineCmd_Dispatch", 0x447FD0, 0x0E),
+    BM_C("BattleExamineCmd_Begin", 0x447FE0, 0x38, kBeginCalls),
+    BM_C("BattleExamineCmd_PickEnemy", 0x448020, 0xBC, kAtkPickCalls),
+    BM_C("BattleExamineCmd_Confirm", 0x4480E0, 0x59, kConfirmCalls),
     BM_P("BattleItemCmd_Dispatch", 0x448180, 0x0E),
     BM_P("BattleItemCmd_OpenDispatch", 0x448190, 0x11),
     BM_C("BattleItemCmd_QueuePrompt", 0x4481B0, 0x27, kPromptCalls),
@@ -318,7 +318,7 @@ const Region kRegions[] = {
     {0x904154, 0x50C},           // the inventory's ids and counts, the saved list bytes 0x904605..7
     {0x8031A0, 0x2E0},           // window records 2..21
     {0x93C2A0, 0xA0},            // the message queue and its indices
-    {ObjTrio_addr, 0x3E4},       // ObjTrio
+    {Party_Members_addr, 0x3E4},       // Party_Members
     {BattleActorCopies_Command_addr, 4},
     {BattleE4_MenuActor_addr, 4},
     {at::kRepeatLatch.v, 2},
@@ -530,9 +530,9 @@ void SelfTest() {
     if (region_bytes != kRegionBytes)
         bof3::Fatal("battle_menu_states: the regions are %u bytes, the state holds %u", region_bytes, kRegionBytes);
     for (unsigned i = 0; i < kTableEntries; ++i) {
-        const auto had = static_cast<std::uint32_t>(Long(At(BattleAttackCmd_States_addr + 4 * i)));
+        const auto had = static_cast<std::uint32_t>(Long(At(BattleExamineCmd_States_addr + 4 * i)));
         if (had != kTableHolds[i])
-            bof3::Fatal("battle_menu_states: table entry 0x%X holds 0x%X, not 0x%X", static_cast<unsigned>(BattleAttackCmd_States_addr + 4 * i),
+            bof3::Fatal("battle_menu_states: table entry 0x%X holds 0x%X, not 0x%X", static_cast<unsigned>(BattleExamineCmd_States_addr + 4 * i),
                         static_cast<unsigned>(had), static_cast<unsigned>(kTableHolds[i]));
     }
 
@@ -546,8 +546,8 @@ void SelfTest() {
     }
 
     const void* const ours[kCount] = {
-        reinterpret_cast<const void*>(&BattleAttackCmd_Dispatch), reinterpret_cast<const void*>(&BattleAttackCmd_Begin),
-        reinterpret_cast<const void*>(&BattleAttackCmd_PickEnemy), reinterpret_cast<const void*>(&BattleAttackCmd_Confirm),
+        reinterpret_cast<const void*>(&BattleExamineCmd_Dispatch), reinterpret_cast<const void*>(&BattleExamineCmd_Begin),
+        reinterpret_cast<const void*>(&BattleExamineCmd_PickEnemy), reinterpret_cast<const void*>(&BattleExamineCmd_Confirm),
         reinterpret_cast<const void*>(&BattleItemCmd_Dispatch), reinterpret_cast<const void*>(&BattleItemCmd_OpenDispatch),
         reinterpret_cast<const void*>(&BattleItemCmd_QueuePrompt), reinterpret_cast<const void*>(&BattleItemCmd_OpenList),
         reinterpret_cast<const void*>(&BattleItemCmd_List), reinterpret_cast<const void*>(&BattleItemCmd_TargetKind),
@@ -557,10 +557,10 @@ void SelfTest() {
 
     static State saved, input, their_out, our_out;
     std::uint32_t saved_tables[kTableEntries];
-    std::memcpy(saved_tables, At(BattleAttackCmd_States_addr), sizeof saved_tables);
+    std::memcpy(saved_tables, At(BattleExamineCmd_States_addr), sizeof saved_tables);
     Capture(saved);
     g = kStubs;
-    for (unsigned i = 0; i < kTableEntries; ++i) SetPtr(BattleAttackCmd_States_addr + 4 * i, reinterpret_cast<const void*>(kTableStubs[i]));
+    for (unsigned i = 0; i < kTableEntries; ++i) SetPtr(BattleExamineCmd_States_addr + 4 * i, reinterpret_cast<const void*>(kTableStubs[i]));
 
     unsigned bad = 0, calls = 0, rounds = 0, bad_per[kCount] = {};
     for (unsigned round = 0; round < kPerFunction * kCount; ++round) {
@@ -601,7 +601,7 @@ void SelfTest() {
         }
     }
     g = kOriginals;
-    std::memcpy(At(BattleAttackCmd_States_addr), saved_tables, sizeof saved_tables);
+    std::memcpy(At(BattleExamineCmd_States_addr), saved_tables, sizeof saved_tables);
     Apply(saved);
 
     bof3::Log("shadow      battle_menu_states self-test: %u rounds over %u functions (%u each), %u calls to the stand-ins, "

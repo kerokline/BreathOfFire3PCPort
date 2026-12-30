@@ -201,7 +201,7 @@ leader's `+3` is 3 or more), member rows (`0x469210`) and two item lists
 (`0x468C50` / `0x468F00` by `+7` bit 0) sliding in and out by `+9` (0..4);
 `_FindKind` `0x466B30` walks the 32 record-size bytes `Fish_RecordSizes` (`0x9040EC`) to the first
 set one; `_PanelIn` / `_Panel` / `_PanelNext` / `_PanelBack` / `_PanelOut`
-draw FE1's `FieldPanel_*` (header, kind icon, row, total, message) sliding by
+draw FE1's `FishingPanel_*` (header, kind icon, row, total, message) sliding by
 `+9`. States 13..16 of its table are E1B's.
 
 ## 3. The state tables
@@ -278,7 +278,7 @@ standard set's):
 | the group's own called directly | `kPhase` (`EffectKind0A_Follow`, `EffectKind0F_Close`), typed (`EffectHud_*`) | ours calls them by name |
 | `EffectHud_DrawCount` x, n; `_DrawArrow` x, flip; `_DrawMark` x, width, shade, blink | masks 0xFFFF / 0xFF | the original pushes a register whose high bytes are a caller's leftover (a stack dword, an entry register): the callee reads the word / byte (`movsx`, `mov al`) |
 | `Text_DrawAt` | masks x, y 0xFFFF, colour, count 0xFF; the text hashed to its NUL | `msgbox.cpp` stores x, y as shorts; `text_draw.cpp` reads the low bytes; the original's count is `al` over a callee's leftover `eax` |
-| `FieldPanel_DrawHeader`, `_DrawKindIcon`, `_DrawKindRow`, `_DrawTotal`, `_DrawMessage` | x, y 0xFFFF; kind, count, row 0xFF; the message id 0xFFFF | `field_e1.cpp`: the coordinates go to `0x52CFE0` as s16, the rest are cast to bytes / a word; the original's x is `movzx ax` over `Sprite_Current`'s high half |
+| `FishingPanel_DrawHeader`, `_DrawKindIcon`, `_DrawKindRow`, `_DrawTotal`, `_DrawMessage` | x, y 0xFFFF; kind, count, row 0xFF; the message id 0xFFFF | `field_e1.cpp`: the coordinates go to `0x52CFE0` as s16, the rest are cast to bytes / a word; the original's x is `movzx ax` over `Sprite_Current`'s high half |
 | `Gte_RotTransPers` | masks 0 / all / 0, the vertex's six bytes hashed, the screen point two small whole floats, the depth cue's dword noise | the vertex and the cue are the caller's stack; the vertex's fourth word is stale stack in the original and 0 in ours (DIV-0023's ruling, as `field_e2`) |
 | `MapView_LinkPrimAt` | size and dy as bytes; the cursor moves by the size two times in three | `world_map.cpp` moves `Gfx_PacketNext` when the row is on the map; the quad kinds read the cursor again after it |
 | `0x5171E0` | the string hashed; answers a count 0..19 (whole `eax`) | the standard row answers garbage, so `_LineType`'s `+0x49 < count` was never at its boundary |
@@ -367,7 +367,7 @@ coordinator numbers them):
    0xFF. A disturbed `+0x4B` between the two would read `0x653C00 + 0xFF`.
 4. **Pushed registers with stale high halves** (D213) (section 4): coordinates for
    `0x469750`, `0x468AC0`, `0x469210`, `0x468C50`, `0x468F00`,
-   `FieldPanel_*` and `Text_DrawAt` carry `Sprite_Current`'s high half or a
+   `FishingPanel_*` and `Text_DrawAt` carry `Sprite_Current`'s high half or a
    previous callee's `eax` above the byte or word the original loaded; kind
    0xC's `flip` a stale stack word. Harmless where the callees were read (low
    16 bits); a reading of E1B's bodies should confirm for theirs.
@@ -560,7 +560,8 @@ The catalog's reach columns (`analysis/remaining_catalog.tsv`: attract, shop,
 world map, combat) are empty for all 106 starts in `0x462B00..0x4672F0`, and
 neither first-call trace (`analysis/calltrace/reach_dragon`, `reach_whelp`)
 names any of the 70. **Fuzz only.** No live run was made (the brief). Which
-scene shows which kind is the owner's to say; a recorded walk through one
+scene shows which kind is the owner's to say, but for
+those in [`effect-kinds-in-play.md`](effect-kinds-in-play.md); a recorded walk through one
 would let the coordinator's frame-hash A/B cover it.
 
 ## 10. For the coordinator
@@ -575,7 +576,7 @@ would let the coordinator's frame-hash A/B cover it.
   (a stack address) and hashes eight bytes (the fourth word stale) - FE2 and
   this group re-list it with masks 0 / all / 0 and six bytes; the standard
   `0x5171E0` answers garbage where callers compare a small count;
-  `MapView_LinkPrimAt` does not move the cursor; `FieldPanel_*` and
+  `MapView_LinkPrimAt` does not move the cursor; `FishingPanel_*` and
   `Text_DrawAt` compare whole words where the callees read 16 or 8 bits.
 - **`analysis/calltrace/entries_logic.txt`** (main checkout): 65 lines
   appended (the five others already there at the same extent), under a

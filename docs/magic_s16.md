@@ -106,19 +106,19 @@ position, `Sparkle_CountByKind`'s copy of sparkles made, sound
 
 | Function | Entry | Bytes | Reached as | Does |
 |---|---|--:|---|---|
-| `Magic073_Task` | `0x4BAF90` | 0x61 | row 47 | phase `+1`: spawn, wait; then the pool walk |
-| `Magic073_Spawn` | `0x4BB000` | 0x162 | its entry 0 | pool cleared, kind 0; a child (kind 1, parameter `0x26`) per actor not out |
-| `Magic073_Wait` | `0x4BB170` | 0x22 | entry 1 | children gone and nobody reacting: the done flag, free |
-| `Magic073_ActorDispatch` | `0x4BB1A0` | 0x12 | kind 1, parameter `0x26` | `jmp [0x65B0E0 + 4 * +1]` |
-| `Magic073_ActorTask` | `0x4BB1C0` | 0x46 | `0x65B0E0[0]` | the child's phase `+2` through six entries |
-| `Magic073_ActorStart` | `0x4BB210` | 0x15F | its entry 0 | the delay; the actor's position; the sparkles |
+| `Vitalize_Task` | `0x4BAF90` | 0x61 | row 47 | phase `+1`: spawn, wait; then the pool walk |
+| `Vitalize_Spawn` | `0x4BB000` | 0x162 | its entry 0 | pool cleared, kind 0; a child (kind 1, parameter `0x26`) per actor not out |
+| `Vitalize_Wait` | `0x4BB170` | 0x22 | entry 1 | children gone and nobody reacting: the done flag, free |
+| `Vitalize_ActorDispatch` | `0x4BB1A0` | 0x12 | kind 1, parameter `0x26` | `jmp [0x65B0E0 + 4 * +1]` |
+| `Vitalize_ActorTask` | `0x4BB1C0` | 0x46 | `0x65B0E0[0]` | the child's phase `+2` through six entries |
+| `Vitalize_ActorStart` | `0x4BB210` | 0x15F | its entry 0 | the delay; the actor's position; the sparkles |
 | `ActorFx_WaitStep4` | `0x4BB370` | 0x18 | entry 3 (and MAGIC168's, 169's) | four or fewer sparkles left: `+9` 8, phase on |
-| `Magic073_CountReacting` | `0x4BBCE0` | 0x78 | `Magic073_Wait`'s call | actors in state 6 and not out (section 6) |
-| `Magic074_Task` | `0x4BBD60` | 0x61 | row 114 | phase `+1`: spawn, `0x4E5200`; then the pool walk |
-| `Magic074_Spawn` | `0x4BBDD0` | 0x162 | its entry 0 | as 073's: kind 1, parameter `0x24` |
-| `Magic074_ActorDispatch` | `0x4BBF40` | 0x12 | kind 1, parameter `0x24` | `jmp [0x65B1AC + 4 * +1]` |
-| `Magic074_ActorTask` | `0x4BBF60` | 0x46 | `0x65B1AC[0]` | as 073's, its own start |
-| `Magic074_ActorStart` | `0x4BBFB0` | 0x15F | its entry 0 | as 073's on 074's pool |
+| `Vitalize_CountReacting` | `0x4BBCE0` | 0x78 | `Vitalize_Wait`'s call | actors in state 6 and not out (section 6) |
+| `Vigor_Task` | `0x4BBD60` | 0x61 | row 114 | phase `+1`: spawn, `0x4E5200`; then the pool walk |
+| `Vigor_Spawn` | `0x4BBDD0` | 0x162 | its entry 0 | as 073's: kind 1, parameter `0x24` |
+| `Vigor_ActorDispatch` | `0x4BBF40` | 0x12 | kind 1, parameter `0x24` | `jmp [0x65B1AC + 4 * +1]` |
+| `Vigor_ActorTask` | `0x4BBF60` | 0x46 | `0x65B1AC[0]` | as 073's, its own start |
+| `Vigor_ActorStart` | `0x4BBFB0` | 0x15F | its entry 0 | as 073's on 074's pool |
 | `ActorFx_Tint` | `0x4BC110` | 0x82 | entry 1 of both child tables | the delay; the actor's tints released and a tint (0, 0, 0, 1) set, kept in `+0xA` |
 | `ActorFx_Untint` | `0x4BC1A0` | 0xBA | entry 4 | the tint record `+0xA`'s colour down; at 0 released, the actor flashed |
 | `ActorFx_End` | `0x4BC260` | 0x31 | entry 5 | sparkles gone: the parent's count down, the actor's flag `0x40`, free |
@@ -136,7 +136,7 @@ brightened, group C1's), `ActorFx_WaitStep4`, `ActorFx_Untint`,
 child's `+0xB` down; the child's end counts the parent's. MAGIC074's parent
 ends through `0x4E5200` (MAGIC131's wait-and-end, group S30's: children
 gone, the done flag, free); MAGIC073's through its own wait, which also
-waits for `Magic073_CountReacting` to be 0.
+waits for `Vitalize_CountReacting` to be 0.
 
 `ActorFx_Tint` and `ActorFx_Untint` are `BattleFx_TintActor` and
 `Sparkle_End` done on the child's actor record instead of the source
@@ -144,7 +144,7 @@ sprite. The `ActorFx_` names are for the shared bodies; the ones only one
 overlay reaches carry its number.
 
 The child dispatches read their `.data` tables in place, unchecked
-(`Magic073_ActorPhases` `0x65B0E0` and `Magic074_ActorPhases` `0x65B1AC`,
+(`Vitalize_ActorPhases` `0x65B0E0` and `Vigor_ActorPhases` `0x65B1AC`,
 named): `+1` is 0 as the spawn sets it and nothing steps it. Each table's
 second entry is the sparkle-type table's first - `0x65B0E4` and `0x65B1B0`
 begin one word in - and 074's runs on into MAGIC075's code pointers. So
@@ -164,7 +164,7 @@ table's.
   a flag), `Sprite_SetTint`; and ours called by the clones' `E8` / `E9` -
   each overlay's dispatch, disc, rays (their low words), alloc (a byte
   0..255: 0xFF a full pool, 128..254 past the pool), free, and
-  `Magic073_CountReacting`. `Gpu_SetDrawMode`'s fifth argument and
+  `Vitalize_CountReacting`. `Gpu_SetDrawMode`'s fifth argument and
   `Sprite_SetTint`'s (both constant) are past the recorder's four;
 - **the `.data` tables**, swapped for recorders: `0x65AF20`, `0x65B018`
   (one entry each), `0x65B0E0`, `0x65B1AC` (two; the sparkle tables inside);
@@ -174,7 +174,7 @@ table's.
   `MoveScript_TintRecords` whole (an unbounded `+0xA` index); `Gfx_PacketNext`
   and a buffer of the fuzz's own it points into; the scratch words
   `0x903850..0x90385F`; the three records past the enemies
-  (`0x93C2A0..0x93C617`) that `Magic073_CountReacting` reaches;
+  (`0x93C2A0..0x93C617`) that `Vitalize_CountReacting` reaches;
 - **the seed** by role: every round the packet pointer into the buffer, every
   pool record's owner `+0x28` a real slot or record (the walk makes it the
   owner, which a recorder writes through), each current cell a record of its
@@ -182,7 +182,7 @@ table's.
   not written in the source); then the task phases 0..5 or 0..1, the child
   phase 0..5, the side bit `0x40` half the time, delays at 1, `+0xB` at 0 or
   around 4, the actors 0..10, state 6 on half the actors
-  `Magic073_CountReacting` reads, the update's phase 0..2, a launch or fade
+  `Vitalize_CountReacting` reads, the update's phase 0..2, a launch or fade
   at its last frame, a rise at its last count, a pool full or filled to a
   point for the allocs;
 - **the disturbance** of the group's cells: a current cell moved to another
@@ -191,7 +191,7 @@ table's.
 
 **The answers.** The harness compares memory and the recorders' log, not
 eax, and five of the sixty answer in al: the four allocs and
-`Magic073_CountReacting`. After the run, each is cloned plainly (the
+`Vitalize_CountReacting`. After the run, each is cloned plainly (the
 count's two calls kept on `Battle_ActorIsOut`, ours, which only reads) and
 run against ours for 2,000 rounds from the same random pool, party and
 enemy bytes: al and the pool compared.
@@ -219,41 +219,41 @@ Seventy-two, planted one at a time by a script (the scratch `controls.py`, not c
 | | Planted | Refused in (rounds of 2,000) |
 |---|---|---|
 | T1 | Magic071_Task: table entries 0 and 1 swapped | Magic071_Task 636 |
-| T2 | Walk: the owner not put back | Magic071_Task 1,603, Magic072_Task 1,597, Magic073_Task 1,665, Magic074_Task 1,603 |
-| T3 | Walk: records with bit 1, not bit 0 | Magic071_Task 1,999, Magic072_Task 1,995, Magic073_Task 1,999, Magic074_Task 1,999 |
-| T4 | Walk: 074's pool walked to 0x9F | Magic074_Task 1,006 |
-| T5 | Magic073_Task: its two entries swapped | Magic073_Task 2,000 |
-| T6 | Walk: the owner saved before the phase (072) | Magic072_Task 76 |
+| T2 | Walk: the owner not put back | Magic071_Task 1,603, SpellRestore_Task 1,597, Vitalize_Task 1,665, Vigor_Task 1,603 |
+| T3 | Walk: records with bit 1, not bit 0 | Magic071_Task 1,999, SpellRestore_Task 1,995, Vitalize_Task 1,999, Vigor_Task 1,999 |
+| T4 | Walk: 074's pool walked to 0x9F | Vigor_Task 1,006 |
+| T5 | Vitalize_Task: its two entries swapped | Vitalize_Task 2,000 |
+| T6 | Walk: the owner saved before the phase (072) | SpellRestore_Task 76 |
 | S1 | Magic071_Spawn: kind 0 (MAGIC070's) | Magic071_Spawn 1,956 |
-| S2 | Spawn: +8 from the source's +9 | Magic071_Spawn 1,565, Magic072_Spawn 1,565 |
-| S3 | Spawn: +9 = 7 | Magic071_Spawn 1,589, Magic072_Spawn 1,612 |
-| S4 | MakeSparkles: Sprite_Current read before the alloc | Magic071_Spawn 1,206, Magic072_Spawn 1,199, Magic073_ActorStart 447, Magic074_ActorStart 396 |
-| S5 | MakeSparkles: delay by n >> 1 | Magic071_Spawn 1,871, Magic072_Spawn 1,853, Magic073_ActorStart 845, Magic074_ActorStart 788 |
-| S6 | MakeSparkles: shade Rand & 7 | Magic071_Spawn 1,939, Magic072_Spawn 1,929, Magic073_ActorStart 880, Magic074_ActorStart 838 |
-| S7 | MakeSparkles: the bound read once | Magic071_Spawn 1,880, Magic072_Spawn 1,856, Magic073_ActorStart 702, Magic074_ActorStart 678 |
-| S8 | Spawn: sound 0x101 | Magic071_Spawn 2,000, Magic072_Spawn 2,000 |
-| S9 | ClearPool: +2 kept | Magic071_Spawn 2,000, Magic072_Spawn 2,000, Magic073_Spawn 2,000, Magic074_Spawn 2,000 |
-| S10 | MakeSparkles: a full pool not skipped (0xFF taken as a record) | Magic071_Spawn 435, Magic072_Spawn 437, Magic073_ActorStart 196, Magic074_ActorStart 135 |
-| A1 | SpawnOnActors: delay step 0x1D | Magic073_Spawn 1,116, Magic074_Spawn 1,057 |
-| A2 | SpawnOnActors: enemies 3..9 | Magic073_Spawn 1,037, Magic074_Spawn 998 |
-| A3 | Magic073_Spawn: parameter 0x27 | Magic073_Spawn 1,705 |
-| A4 | SpawnOnActors: the child's +1 = 1 | Magic073_Spawn 1,705, Magic074_Spawn 1,695 |
-| A5 | SpawnOnActors: the child not counted | Magic073_Spawn 1,679, Magic074_Spawn 1,673 |
-| A6 | SpawnOnActors: the side bit 0x80 | Magic073_Spawn 1,037, Magic074_Spawn 998 |
-| A7 | SpawnOnActors: Sprite_Current read before the create | Magic073_Spawn 112, Magic074_Spawn 105 |
-| A8 | Magic074_Spawn: kind 0 | Magic074_Spawn 1,856 |
-| W1 | Magic073_Wait: flag 2 | Magic073_Wait 247 |
-| W2 | Magic073_Wait: the count not asked | Magic073_Wait 1,013 |
-| C1 | CountReacting: the members' state 5 | answers check: Magic073_CountReacting (20 of 10,000) |
-| C2 | CountReacting: the enemies' own state bytes (0x93B961) | answers check: Magic073_CountReacting (1076 of 10,000) |
-| C3 | CountReacting: members 0..1 | Magic073_CountReacting 2,000 |
-| D1 | Magic073_ActorDispatch: index +1 ^ 1 | Magic073_ActorDispatch 2,000 |
-| D2 | Magic074_ActorTask: by +1, not +2 | Magic074_ActorTask 1,685 |
-| D3 | Magic074_ActorTask: entry 0 073's start | Magic074_ActorTask 308 |
-| AS1 | ActorStart: the kind the child's own +4 | Magic073_ActorStart 931, Magic074_ActorStart 943 |
-| AS2 | ActorRecord: a member below 4 | Magic073_ActorStart 61, Magic074_ActorStart 77, ActorFx_Tint 91, ActorFx_Untint 97 |
-| AS3 | ActorStart: +0xA = 1 | Magic073_ActorStart 834, Magic074_ActorStart 878 |
-| AS4 | MakeSparkles: the kind not read again after Rand | Magic071_Spawn 1,931, Magic072_Spawn 1,911, Magic073_ActorStart 752, Magic074_ActorStart 699 |
+| S2 | Spawn: +8 from the source's +9 | Magic071_Spawn 1,565, SpellRestore_Spawn 1,565 |
+| S3 | Spawn: +9 = 7 | Magic071_Spawn 1,589, SpellRestore_Spawn 1,612 |
+| S4 | MakeSparkles: Sprite_Current read before the alloc | Magic071_Spawn 1,206, SpellRestore_Spawn 1,199, Vitalize_ActorStart 447, Vigor_ActorStart 396 |
+| S5 | MakeSparkles: delay by n >> 1 | Magic071_Spawn 1,871, SpellRestore_Spawn 1,853, Vitalize_ActorStart 845, Vigor_ActorStart 788 |
+| S6 | MakeSparkles: shade Rand & 7 | Magic071_Spawn 1,939, SpellRestore_Spawn 1,929, Vitalize_ActorStart 880, Vigor_ActorStart 838 |
+| S7 | MakeSparkles: the bound read once | Magic071_Spawn 1,880, SpellRestore_Spawn 1,856, Vitalize_ActorStart 702, Vigor_ActorStart 678 |
+| S8 | Spawn: sound 0x101 | Magic071_Spawn 2,000, SpellRestore_Spawn 2,000 |
+| S9 | ClearPool: +2 kept | Magic071_Spawn 2,000, SpellRestore_Spawn 2,000, Vitalize_Spawn 2,000, Vigor_Spawn 2,000 |
+| S10 | MakeSparkles: a full pool not skipped (0xFF taken as a record) | Magic071_Spawn 435, SpellRestore_Spawn 437, Vitalize_ActorStart 196, Vigor_ActorStart 135 |
+| A1 | SpawnOnActors: delay step 0x1D | Vitalize_Spawn 1,116, Vigor_Spawn 1,057 |
+| A2 | SpawnOnActors: enemies 3..9 | Vitalize_Spawn 1,037, Vigor_Spawn 998 |
+| A3 | Vitalize_Spawn: parameter 0x27 | Vitalize_Spawn 1,705 |
+| A4 | SpawnOnActors: the child's +1 = 1 | Vitalize_Spawn 1,705, Vigor_Spawn 1,695 |
+| A5 | SpawnOnActors: the child not counted | Vitalize_Spawn 1,679, Vigor_Spawn 1,673 |
+| A6 | SpawnOnActors: the side bit 0x80 | Vitalize_Spawn 1,037, Vigor_Spawn 998 |
+| A7 | SpawnOnActors: Sprite_Current read before the create | Vitalize_Spawn 112, Vigor_Spawn 105 |
+| A8 | Vigor_Spawn: kind 0 | Vigor_Spawn 1,856 |
+| W1 | Vitalize_Wait: flag 2 | Vitalize_Wait 247 |
+| W2 | Vitalize_Wait: the count not asked | Vitalize_Wait 1,013 |
+| C1 | CountReacting: the members' state 5 | answers check: Vitalize_CountReacting (20 of 10,000) |
+| C2 | CountReacting: the enemies' own state bytes (0x93B961) | answers check: Vitalize_CountReacting (1076 of 10,000) |
+| C3 | CountReacting: members 0..1 | Vitalize_CountReacting 2,000 |
+| D1 | Vitalize_ActorDispatch: index +1 ^ 1 | Vitalize_ActorDispatch 2,000 |
+| D2 | Vigor_ActorTask: by +1, not +2 | Vigor_ActorTask 1,685 |
+| D3 | Vigor_ActorTask: entry 0 073's start | Vigor_ActorTask 308 |
+| AS1 | ActorStart: the kind the child's own +4 | Vitalize_ActorStart 931, Vigor_ActorStart 943 |
+| AS2 | ActorRecord: a member below 4 | Vitalize_ActorStart 61, Vigor_ActorStart 77, ActorFx_Tint 91, ActorFx_Untint 97 |
+| AS3 | ActorStart: +0xA = 1 | Vitalize_ActorStart 834, Vigor_ActorStart 878 |
+| AS4 | MakeSparkles: the kind not read again after Rand | Magic071_Spawn 1,931, SpellRestore_Spawn 1,911, Vitalize_ActorStart 752, Vigor_ActorStart 699 |
 | WS1 | ActorFx_WaitStep4: above 5 | ActorFx_WaitStep4 326 |
 | TI1 | ActorFx_Tint: red 1 | ActorFx_Tint 992 |
 | TI2 | ActorFx_Tint: +0xA not kept | ActorFx_Tint 987 |
@@ -264,36 +264,36 @@ Seventy-two, planted one at a time by a script (the scratch `controls.py`, not c
 | E1 | ActorFx_End: the parent's count kept | ActorFx_End 998 |
 | E2 | ActorFx_End: flag on +5 | ActorFx_End 1,007 |
 | SD1 | Dispatch: 071 through 072's table | Magic071_SparkleDispatch 2,000 |
-| UP1 | Update: launch and rise swapped | Magic071_SparkleUpdate 1,345, Magic072_SparkleUpdate 1,370, Magic073_SparkleUpdate 1,329, Magic074_SparkleUpdate 1,322 |
-| UP2 | Update: the disc without the launched test | Magic071_SparkleUpdate 336, Magic072_SparkleUpdate 326, Magic073_SparkleUpdate 316, Magic074_SparkleUpdate 326 |
-| UP3 | Update: G3 radius + 1 | Magic071_SparkleUpdate 495, Magic072_SparkleUpdate 489, Magic073_SparkleUpdate 511, Magic074_SparkleUpdate 522 |
-| UP4 | Update: G2 at Frame_Counter, not / 2 | Magic071_SparkleUpdate 495, Magic072_SparkleUpdate 489, Magic073_SparkleUpdate 511, Magic074_SparkleUpdate 522 |
-| UP5 | Update: the sparkle not read again before G3 | Magic071_SparkleUpdate 2, Magic072_SparkleUpdate 1, Magic073_SparkleUpdate 1 |
-| L1 | Launch: offset row & 0xF | Magic071_SparkleLaunch 252, Magic072_SparkleLaunch 247, Magic073_SparkleLaunch 251, Magic074_SparkleLaunch 243 |
-| L2 | Launch: y thrown down | Magic071_SparkleLaunch 1,017, Magic072_SparkleLaunch 1,011, Magic073_SparkleLaunch 1,020, Magic074_SparkleLaunch 966 |
-| L3 | Launch: life by shade | Magic071_SparkleLaunch 914, Magic072_SparkleLaunch 876, Magic073_SparkleLaunch 917, Magic074_SparkleLaunch 769 |
-| L4 | Launch: brightness 0x11 | Magic071_SparkleLaunch 1,017, Magic072_SparkleLaunch 1,011, Magic073_SparkleLaunch 1,020, Magic074_SparkleLaunch 966 |
-| L5 | Launch: the sparkle not read again after the x Rand | Magic072_SparkleLaunch 1 |
-| R1 | Rise: at count + 1 | Magic071_SparkleRise 1,030, Magic072_SparkleRise 997, Magic073_SparkleRise 1,026, Magic074_SparkleRise 1,046 |
-| R2 | Sway: 25 wide | Magic071_SparkleRise 2,000, Magic071_SparkleFade 2,000, Magic072_SparkleRise 2,000, Magic072_SparkleFade 2,000, Magic073_SparkleRise 2,000, Magic073_SparkleFade 2,000, Magic074_SparkleRise 2,000, Magic074_SparkleFade 2,000 |
-| F1 | Fade: Frame_Counter & 7 | Magic071_SparkleFade 221, Magic072_SparkleFade 215, Magic073_SparkleFade 246, Magic074_SparkleFade 243 |
-| F2 | Fade: the owner's count kept | Magic071_SparkleFade 936, Magic072_SparkleFade 978, Magic073_SparkleFade 982, Magic074_SparkleFade 962 |
-| G1 | RaysG2: shade * 5 | Magic071_SparkleRaysG2 1,937, Magic071_SparkleRaysG3 1,925, Magic072_SparkleRaysG2 1,945, Magic072_SparkleRaysG3 1,932, Magic073_SparkleRaysG2 1,944, Magic073_SparkleRaysG3 1,934, Magic074_SparkleRaysG2 1,942, Magic074_SparkleRaysG3 1,926 |
-| G2 | RaysG2: eight rays | Magic071_SparkleRaysG2 2,000, Magic072_SparkleRaysG2 2,000, Magic073_SparkleRaysG2 2,000, Magic074_SparkleRaysG2 2,000 |
-| G3 | RaysG3: half a quarter | Magic071_SparkleRaysG3 2,000, Magic072_SparkleRaysG3 2,000, Magic073_SparkleRaysG3 2,000, Magic074_SparkleRaysG3 2,000 |
-| G4 | RaysG3: the middle point's colour 2 | Magic071_SparkleRaysG3 2,000, Magic072_SparkleRaysG3 2,000, Magic073_SparkleRaysG3 2,000, Magic074_SparkleRaysG3 2,000 |
-| G5 | RaysG2: the scratch angle not read again after Cos | Magic071_SparkleRaysG2 11, Magic072_SparkleRaysG2 11, Magic073_SparkleRaysG2 7, Magic074_SparkleRaysG2 15 |
-| G6 | RaysG2: the packet pointer read once | Magic071_SparkleRaysG2 156, Magic072_SparkleRaysG2 165, Magic073_SparkleRaysG2 149, Magic074_SparkleRaysG2 150 |
-| DI1 | Disc: radius Rand & 7 | Magic071_SparkleDisc 961, Magic072_SparkleDisc 950, Magic073_SparkleDisc 952, Magic074_SparkleDisc 917 |
-| DI2 | Disc: colour row + 1 | Magic071_SparkleDisc 1,947, Magic072_SparkleDisc 1,949, Magic073_SparkleDisc 1,964, Magic074_SparkleDisc 1,964 |
-| DI3 | Disc: sixteen triangles | Magic071_SparkleDisc 2,000, Magic072_SparkleDisc 2,000, Magic073_SparkleDisc 2,000, Magic074_SparkleDisc 2,000 |
-| AL1 | Alloc: bit 1 marked | Magic071_SparkleAlloc 733, Magic072_SparkleAlloc 756, Magic073_SparkleAlloc 759, Magic074_SparkleAlloc 732 |
-| AL2 | Alloc: one record short | Magic071_SparkleAlloc 4, Magic072_SparkleAlloc 2, Magic073_SparkleAlloc 7, Magic074_SparkleAlloc 3 |
-| FR1 | Free: +4 kept | Magic071_SparkleFree 1,991, Magic072_SparkleFree 1,990, Magic073_SparkleFree 1,991, Magic074_SparkleFree 1,994 |
+| UP1 | Update: launch and rise swapped | Magic071_SparkleUpdate 1,345, SpellRestore_SparkleUpdate 1,370, Vitalize_SparkleUpdate 1,329, Vigor_SparkleUpdate 1,322 |
+| UP2 | Update: the disc without the launched test | Magic071_SparkleUpdate 336, SpellRestore_SparkleUpdate 326, Vitalize_SparkleUpdate 316, Vigor_SparkleUpdate 326 |
+| UP3 | Update: G3 radius + 1 | Magic071_SparkleUpdate 495, SpellRestore_SparkleUpdate 489, Vitalize_SparkleUpdate 511, Vigor_SparkleUpdate 522 |
+| UP4 | Update: G2 at Frame_Counter, not / 2 | Magic071_SparkleUpdate 495, SpellRestore_SparkleUpdate 489, Vitalize_SparkleUpdate 511, Vigor_SparkleUpdate 522 |
+| UP5 | Update: the sparkle not read again before G3 | Magic071_SparkleUpdate 2, SpellRestore_SparkleUpdate 1, Vitalize_SparkleUpdate 1 |
+| L1 | Launch: offset row & 0xF | Magic071_SparkleLaunch 252, SpellRestore_SparkleLaunch 247, Vitalize_SparkleLaunch 251, Vigor_SparkleLaunch 243 |
+| L2 | Launch: y thrown down | Magic071_SparkleLaunch 1,017, SpellRestore_SparkleLaunch 1,011, Vitalize_SparkleLaunch 1,020, Vigor_SparkleLaunch 966 |
+| L3 | Launch: life by shade | Magic071_SparkleLaunch 914, SpellRestore_SparkleLaunch 876, Vitalize_SparkleLaunch 917, Vigor_SparkleLaunch 769 |
+| L4 | Launch: brightness 0x11 | Magic071_SparkleLaunch 1,017, SpellRestore_SparkleLaunch 1,011, Vitalize_SparkleLaunch 1,020, Vigor_SparkleLaunch 966 |
+| L5 | Launch: the sparkle not read again after the x Rand | SpellRestore_SparkleLaunch 1 |
+| R1 | Rise: at count + 1 | Magic071_SparkleRise 1,030, SpellRestore_SparkleRise 997, Vitalize_SparkleRise 1,026, Vigor_SparkleRise 1,046 |
+| R2 | Sway: 25 wide | Magic071_SparkleRise 2,000, Magic071_SparkleFade 2,000, SpellRestore_SparkleRise 2,000, SpellRestore_SparkleFade 2,000, Vitalize_SparkleRise 2,000, Vitalize_SparkleFade 2,000, Vigor_SparkleRise 2,000, Vigor_SparkleFade 2,000 |
+| F1 | Fade: Frame_Counter & 7 | Magic071_SparkleFade 221, SpellRestore_SparkleFade 215, Vitalize_SparkleFade 246, Vigor_SparkleFade 243 |
+| F2 | Fade: the owner's count kept | Magic071_SparkleFade 936, SpellRestore_SparkleFade 978, Vitalize_SparkleFade 982, Vigor_SparkleFade 962 |
+| G1 | RaysG2: shade * 5 | Magic071_SparkleRaysG2 1,937, Magic071_SparkleRaysG3 1,925, SpellRestore_SparkleRaysG2 1,945, SpellRestore_SparkleRaysG3 1,932, Vitalize_SparkleRaysG2 1,944, Vitalize_SparkleRaysG3 1,934, Vigor_SparkleRaysG2 1,942, Vigor_SparkleRaysG3 1,926 |
+| G2 | RaysG2: eight rays | Magic071_SparkleRaysG2 2,000, SpellRestore_SparkleRaysG2 2,000, Vitalize_SparkleRaysG2 2,000, Vigor_SparkleRaysG2 2,000 |
+| G3 | RaysG3: half a quarter | Magic071_SparkleRaysG3 2,000, SpellRestore_SparkleRaysG3 2,000, Vitalize_SparkleRaysG3 2,000, Vigor_SparkleRaysG3 2,000 |
+| G4 | RaysG3: the middle point's colour 2 | Magic071_SparkleRaysG3 2,000, SpellRestore_SparkleRaysG3 2,000, Vitalize_SparkleRaysG3 2,000, Vigor_SparkleRaysG3 2,000 |
+| G5 | RaysG2: the scratch angle not read again after Cos | Magic071_SparkleRaysG2 11, SpellRestore_SparkleRaysG2 11, Vitalize_SparkleRaysG2 7, Vigor_SparkleRaysG2 15 |
+| G6 | RaysG2: the packet pointer read once | Magic071_SparkleRaysG2 156, SpellRestore_SparkleRaysG2 165, Vitalize_SparkleRaysG2 149, Vigor_SparkleRaysG2 150 |
+| DI1 | Disc: radius Rand & 7 | Magic071_SparkleDisc 961, SpellRestore_SparkleDisc 950, Vitalize_SparkleDisc 952, Vigor_SparkleDisc 917 |
+| DI2 | Disc: colour row + 1 | Magic071_SparkleDisc 1,947, SpellRestore_SparkleDisc 1,949, Vitalize_SparkleDisc 1,964, Vigor_SparkleDisc 1,964 |
+| DI3 | Disc: sixteen triangles | Magic071_SparkleDisc 2,000, SpellRestore_SparkleDisc 2,000, Vitalize_SparkleDisc 2,000, Vigor_SparkleDisc 2,000 |
+| AL1 | Alloc: bit 1 marked | Magic071_SparkleAlloc 733, SpellRestore_SparkleAlloc 756, Vitalize_SparkleAlloc 759, Vigor_SparkleAlloc 732 |
+| AL2 | Alloc: one record short | Magic071_SparkleAlloc 4, SpellRestore_SparkleAlloc 2, Vitalize_SparkleAlloc 7, Vigor_SparkleAlloc 3 |
+| FR1 | Free: +4 kept | Magic071_SparkleFree 1,991, SpellRestore_SparkleFree 1,990, Vitalize_SparkleFree 1,991, Vigor_SparkleFree 1,994 |
 
 The thinnest are the re-reads: UP5 (the sparkle read again before the G3 rays; 1..2 rounds per overlay, none in 074's run), L5 (after the x `Rand`; 1 round, in 072) and AL2 (the alloc's last record; 2..7). Each shows only when the group's disturbance moves the current cell across exactly that call, or the pool fills to its last record. C1 and C2 are refused only by the answers check (the count answers in al, which the harness does not compare): 20 and 1,076 of its 10,000 rounds.
 
-**Re-run 2026-09-26 on the kFlag-fixed harness ([`magic_harness.md`](magic_harness.md) §8): 14 controls in the affected functions, 14 refused.** Section 8 lists `Magic073_CountReacting`, `Magic073_Spawn`, `Magic073_Wait` and `Magic074_Spawn`; the controls planting in them are S9 (`ClearPool`, shared with 071's and 072's spawns), A1..A8 (`SpawnOnActors` and the two spawns), W1, W2 and C1..C3. The rest plant only in functions whose originals call no `kFlag` / `kBool` recorder and stand. Rebuilt from the table (the scripts were never committed) and run by the same plant / rebuild / self-test / restore loop: S9 2,000 in each spawn; A1 1,090 / 1,080; A2 1,037 / 998; A3 1,661; A4 1,661 / 1,641; A5 1,637 / 1,617; A6 1,037 / 998; A7 125 / 121; A8 1,843; W1 262; W2 1,013; C3 2,000; C1 and C2 by the answers check, 20 and 1,076 of its 10,000 rounds, as before. The thinnest is A7 (121 in `Magic074_Spawn`). No fuzz change. After the last: restored, rebuilt, clean self-test exit 0, 0 mismatches.
+**Re-run 2026-09-26 on the kFlag-fixed harness ([`magic_harness.md`](magic_harness.md) §8): 14 controls in the affected functions, 14 refused.** Section 8 lists `Vitalize_CountReacting`, `Vitalize_Spawn`, `Vitalize_Wait` and `Vigor_Spawn`; the controls planting in them are S9 (`ClearPool`, shared with 071's and 072's spawns), A1..A8 (`SpawnOnActors` and the two spawns), W1, W2 and C1..C3. The rest plant only in functions whose originals call no `kFlag` / `kBool` recorder and stand. Rebuilt from the table (the scripts were never committed) and run by the same plant / rebuild / self-test / restore loop: S9 2,000 in each spawn; A1 1,090 / 1,080; A2 1,037 / 998; A3 1,661; A4 1,661 / 1,641; A5 1,637 / 1,617; A6 1,037 / 998; A7 125 / 121; A8 1,843; W1 262; W2 1,013; C3 2,000; C1 and C2 by the answers check, 20 and 1,076 of its 10,000 rounds, as before. The thinnest is A7 (121 in `Vigor_Spawn`). No fuzz change. After the last: restored, rebuilt, clean self-test exit 0, 0 mismatches.
 
 ## 6. Defects (Capcom's, latent, kept)
 
@@ -301,7 +301,7 @@ Numbered D89, D98 and D125 in [`known-defects.md`](known-defects.md).
 
 For the coordinator to number; nothing is fixed here.
 
-- **`Magic073_CountReacting` reads the wrong enemies' state.** It asks
+- **`Vitalize_CountReacting` reads the wrong enemies' state.** It asks
   `Battle_ActorIsOut(i + 3)` for i 0..7 and then reads the state byte at
   `0x93BCD9 + 0x128 i` - `0x93B961` (enemy 0's state byte `+1`, as the queue's §3 reads Head
   Cracker's wait) plus three records. So enemy i's liveness gates enemy i + 3's reaction

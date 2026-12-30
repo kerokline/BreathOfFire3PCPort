@@ -70,15 +70,15 @@ extern "C" void __cdecl Area35_HideObject(void) {
 }
 
 // original 0x404F80 (Area_StepHook's case for area 36, `(x, z)` answering
-// in al): with Cond_ByteFD 2 and story flag 0x33, a step whose high words
+// in al): with Area_ZoneId 2 and story flag 0x33, a step whose high words
 // fall in x 0x46..0x48 and z 0x23..0x25 while the leader's byte +8 is 0, 6 or
 // 7: counter 0 = 0, Party_DropIn(0), answer 1. Otherwise 0.
 extern "C" int __cdecl Area36_StepHook(std::int32_t x, std::int32_t z) {
-    if (Cond_ByteFD != 2) return 0;
+    if (Area_ZoneId != 2) return 0;
     if (!AH_CALL(Flags_Test)(Mem(::bof3::Img(Cond_Flags_addr) + 0xa0), 0x33)) return 0;
     if (static_cast<std::uint16_t>((static_cast<std::uint32_t>(x) >> 16) - 0x46) >= 3) return 0;
     if (static_cast<std::uint16_t>((static_cast<std::uint32_t>(z) >> 16) - 0x23) >= 3) return 0;
-    const unsigned char pose = B(::bof3::Img(ObjTrio_addr) + 0x8);
+    const unsigned char pose = B(::bof3::Img(Party_Members_addr) + 0x8);
     if (pose != 0 && pose != 7 && pose != 6) return 0;
     B(::bof3::Img(at::kCounter0.v)) = 0;
     AH_CALL(Party_DropIn)(0);

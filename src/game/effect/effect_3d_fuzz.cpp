@@ -404,7 +404,7 @@ void Seed(unsigned k) {
     case k82Check7:
     case k82Check9: {
         const U leader = sh::Next();
-        SetLong(Mem(ObjTrio_addr + 0x34), static_cast<std::int32_t>(leader));
+        SetLong(Mem(Party_Members_addr + 0x34), static_cast<std::int32_t>(leader));
         SetLong(Mem(Sprite_Objects_addr + 0x34), static_cast<std::int32_t>(leader + PickOf(0, 1, 0xFFFFFFFFu, 0x10000, 0xFFFF0000u, sh::Next())));
         Mem(::bof3::Img(at::kCounterB.v))[0] = static_cast<unsigned char>(PickOf(3, 4, 5, 0xFF, 6, 2, 7, 0xFE, sh::Next()));
         Mem(::bof3::Img(at::kCounterC.v))[0] = static_cast<unsigned char>(PickOf(0x80, 0, 0x81, sh::Next()));

@@ -76,7 +76,7 @@ std::uint32_t Addr(const void* p) { return Low32(p); }
 // (i - 3) * 0x128 from 0x93B960 when the target byte has 0x40, else a party
 // member i * 0x14C from 0x802D40 - unchecked, 32-bit arithmetic.
 unsigned char* ActorRecord(bool enemies, unsigned i) {
-    return enemies ? Mem(::bof3::Img(Battle_Enemies_addr) + (i - 3u) * at::kEnemyStride) : Mem(::bof3::Img(ObjTrio_addr) + i * at::kPartyStride);
+    return enemies ? Mem(::bof3::Img(Battle_Enemies_addr) + (i - 3u) * at::kEnemyStride) : Mem(::bof3::Img(Party_Members_addr) + i * at::kPartyStride);
 }
 
 unsigned NewTask(unsigned parameter) { return MH_CALL(BattleTask_Create)(1, parameter) & 0xFFu; }
@@ -404,7 +404,7 @@ S32_EXPORT void __cdecl WallOfFireChild_Tint(void) {
 }
 
 // original 0x4E93C0: +2 on once +0xB has bit 7 (the flame sets it,
-// Magic092_FlameGrow).
+// Fireblast_FlameGrow).
 S32_EXPORT void __cdecl WallOfFireChild_WaitFlame(void) {
     unsigned char* const s = Sc();
     if (s[0xB] & 0x80) Inc(s[2]);
@@ -482,15 +482,15 @@ S32_EXPORT void __cdecl WallOfFire_DrawDisc(void) {
 S32_EXPORT void __cdecl WallOfFireMote_Run(void) { CellCall(::bof3::Img(WallOfFireMote_Kinds_addr), 2, Sc()[1], "WallOfFireMote_Run"); }
 
 // original 0x4E9600: the flame. A call through WallOfFireFlame_Steps (four:
-// _Start, _Rise, Magic092_FlameGrow, _Fade) by +2; then while +0 and +2 are
+// _Start, _Rise, Fireblast_FlameGrow, _Fade) by +2; then while +0 and +2 are
 // set the screen point (BattleActor_UpdateScreenXY) and MAGIC092's flame
-// (Magic092_DrawFlame, a tail jmp).
+// (Fireblast_DrawFlame, a tail jmp).
 S32_EXPORT void __cdecl WallOfFireFlame_Run(void) {
     CellCall(::bof3::Img(WallOfFireFlame_Steps_addr), 4, Sc()[2], "WallOfFireFlame_Run");
     const unsigned char* const sc = Sprite_Current;
     if (sc[0] == 0 || sc[2] == 0) return;
     MH_CALL(BattleActor_UpdateScreenXY)();
-    MH_CALL(Magic092_DrawFlame)();
+    MH_CALL(Fireblast_DrawFlame)();
 }
 
 // original 0x4E9630: +0 bit 6 cleared; the owner's position; +9 and +0xA 1;

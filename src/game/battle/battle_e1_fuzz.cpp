@@ -223,7 +223,7 @@ const bh::Region kRegions[] = {
     {bof3::addr::Text_Records, 0x40},
     {Gfx_ClutStrip_addr + 0x3400, 0x200},
     {Gfx_ClutStrip_addr + 0x1e00, 0x200},
-    {AreaW0b_PartySet_addr, 1},
+    {PartySet_Current_addr, 1},
     {at::kRandomIds24.v, 0x40},     // the random picks' id tables (.data): drawn, so every flags branch is reached
 };
 
@@ -241,7 +241,7 @@ std::uint16_t Word16(std::initializer_list<U> often) {
     const U* v = often.begin();
     return static_cast<std::uint16_t>(v[bh::Next() % often.size()]);
 }
-unsigned char* MemberAt(U i) { return Mem(ObjTrio_addr + i * at::kMemberSize); }
+unsigned char* MemberAt(U i) { return Mem(Party_Members_addr + i * at::kMemberSize); }
 
 // Input_Pressed against the confirm and cancel words: none, one, the other,
 // both, or any.
@@ -271,7 +271,7 @@ void SeedLevels() {
 
 void Seed(unsigned k) {
     // every round: the party count inside the three records (the loops index
-    // ObjTrio by it; the originals' past 3 is described, not drawn)
+    // Party_Members by it; the originals' past 3 is described, not drawn)
     Mem(::bof3::Img(at::kPartyCount.v))[0] = static_cast<unsigned char>(bh::Often() ? 1 + bh::Next() % 3 : bh::Next() % 4);
     Mem(FieldS_Column_addr)[0] = static_cast<unsigned char>(bh::Next() & 0x7F); // never negative (section 7)
     if (bh::Half()) SetWord(Mem(Transition_Busy_addr), 0);

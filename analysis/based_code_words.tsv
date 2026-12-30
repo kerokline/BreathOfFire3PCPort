@@ -1,6 +1,6 @@
 # tools/width_census.py --based: every live narrowing of a function of ours into a word (a code word), for group WA3 (docs/wide-image-round.md 4). Our own source lines and names only.
 #file	line	class	token	note	expr
-src/audio/sound_sdl.cpp	1451	low32	&Create	-	const std::uint32_t create = OwnCode(&Create);
+src/audio/sound_sdl.cpp	1466	low32	&Create	-	const std::uint32_t create = OwnCode(&Create);
 src/game/area/world_map_ours.cpp	401	low32	entry	misread: an image table entry, printed in a Fatal - image	word, Low32(entry), WordWorldMap(entry));
 src/game/area_harness.cpp	51	narrow_call	reinterpret_cast<const void*>(f)	a stand-in of the shadow harness - shadow only	template <typename F> std::uint32_t KeyOf(F f) { return Key(reinterpret_cast<const void*>(f)); }
 src/game/area_harness.cpp	494	narrow_call	StubFor(had, c.name)	a stand-in of the shadow harness - shadow only	const std::uint32_t to = Key(StubFor(had, c.name));

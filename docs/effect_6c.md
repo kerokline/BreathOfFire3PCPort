@@ -75,7 +75,7 @@ entries of other overlays), so none is transferred.
 | `0x510C90` | `EffectKind18Sub44_Follow` | `Sprite_EnsureAnimation(the leader's +0x4B)` when the record's `+0x4B` differs, then `+0x4B` = it (read again); `Sprite_ScriptTick` when the leader's `+2` is 3; Cond_ByteFE 1: `+0x5D..+0x5F` = 0x7F, 0x80, 0x80 and Cond_ByteFE 0, else 0; `+0x32` 0x3200; the vertex `(((Field_Kind2X - 1) & 0xFFFFFF) + 1 >> 9) - 0x4000`, the same of Z, `-(the leader's +0x3E / 2)` projected (`Gte_RotTransPers`) into `MapView_ScreenXY`; `+0x74` 160.0f, `+0x2E` 0xA0; the leader's `+0x14` set: `+0x78` = the screen y (an `fld` / `fstp` copy), `+0x30` and the leader's `+0x30` = `_ftol` of it; else `+0x78` = the leader's `+0x30` (`fild`) and `+0x30` = it back; the record onto `Sprite_DrawList` while the count is below 40 (the writer `0x510E26` its symbol names); Cond_ByteFE 2: a draw mode (page 0xB5) at slot 3, a TILE `(0, 0)` 320 x 240 red `(0xFF, 0, 0)` semi-transparent, its depth (`Gte_StoreDepthF`), slot 3 (0x1C), Cond_ByteFE 0 - **DIV-0041's fill** (section 2) |
 | `0x510EB0` | `EffectKind18Sub44_Draw` | hidden in `0x510C90`; section 1.2 |
 | `0x5115A0` | `EffectKind18Sub44_DrawGlow(int level, int x)` | three FT4s over `(x .. x + 0x4E, 72 .. 102)`: one shaded `level` (page 0xD7, CLUT 0x7A00, uv `(0..0x4F, 0xC0..0xDF)`), two (page 0xB7, CLUTs `(0x1E6 + row) << 6`, u stepped 0x50) shaded by the vertex words of rows 0 and 1 times `level` / 128 (toward zero), each `EffectKind18Sub44_Commit(0x48)` |
-| `0x511740` | `EffectKind18Sub44_DrawStars(int level)` | a draw mode (page 0xB5, dtd), commit 0xC; the shade `level * 255 / 128`; star 1 at x `((Cond_AngleFB + 0x200) & 0xFFF) * 10 >> 5`, y 45, its green / blue `(Rand & 0x7F) * level / 128`, twinkled; star 2 at `+ 0x400` and y `Field_Kind2Z's cell / 85 - 1`, star 3 at y `|0x1400 - z|^2 / 98304 + (x's high byte past 0xF00) (x - 0xF00) / 25 + 8` and x `(s16 angle - 0x200) * 10 >> 5 + (z - 0x1480) / 17` shaded `((Rand - 0x80) & 0xFF) * level / 128` - each drawn and twinkled only while y is in `[0, 90)`; three stars of size `(0xD00 - min(|z - 0x1380|, 0x400) - min(|x - 0x1480|, 0x900)) / 43 + 0x14` (at least 0x28; + 8 each) placed at `Math_Ratan2` of the clamped point `(x in [0xB00, 0x1E00], z in [0xF00, 0x1800])` - drawn while the size is at most 89. Each star's y is stored into the cursor's prim before its test, drawn or not |
+| `0x511740` | `EffectKind18Sub44_DrawStars(int level)` | a draw mode (page 0xB5, dtd), commit 0xC; the shade `level * 255 / 128`; star 1 at x `((Camera_Yaw + 0x200) & 0xFFF) * 10 >> 5`, y 45, its green / blue `(Rand & 0x7F) * level / 128`, twinkled; star 2 at `+ 0x400` and y `Field_Kind2Z's cell / 85 - 1`, star 3 at y `|0x1400 - z|^2 / 98304 + (x's high byte past 0xF00) (x - 0xF00) / 25 + 8` and x `(s16 angle - 0x200) * 10 >> 5 + (z - 0x1480) / 17` shaded `((Rand - 0x80) & 0xFF) * level / 128` - each drawn and twinkled only while y is in `[0, 90)`; three stars of size `(0xD00 - min(|z - 0x1380|, 0x400) - min(|x - 0x1480|, 0x900)) / 43 + 0x14` (at least 0x28; + 8 each) placed at `Math_Ratan2` of the clamped point `(x in [0xB00, 0x1E00], z in [0xF00, 0x1800])` - drawn while the size is at most 89. Each star's y is stored into the cursor's prim before its test, drawn or not |
 | `0x511BB0` | `EffectKind18Sub44_Commit(unsigned size)` | `Gfx_CommitPrim`'s room test (`(Gfx_BufferIndex << 16) + 0x7F1BAC` above cursor + `size & 0xFF`) against another list: `Gpu_LinkPrim(the last pointer at 0x802B34 + 8 * Gfx_BufferIndex, cursor)`, that pointer = the cursor (read again), the cursor up; else nothing |
 | `0x511D50` | `EffectKind18Sub44_DrawTwinkle(unsigned char *tile)` | four TILE_1s at the star's float point plus the s8 offsets `0x65EEC4` (four pairs), its colour `>> 2`, each committed (0x14); the star's prim read after each new tile is set up. Clears `ax` on return (no caller reads it; ours is `void`) |
 
@@ -93,7 +93,7 @@ n) 8, ..)` and `Gfx_ClutAdjust(0, 6, 4n / 10 - 6, n / 8 - 2, 0)`; below 0x390
 `(0x80, ..)` / `(0, ..)`; else `n = (w - 0x390) / 3`: row 0 `(0x80 - 12 max(n -
 6, 0), (0x10 - n) 8, (0x10 - n) 8)`, row 1 `(8n, ..)` and
 `Gfx_ClutAdjust(0, 6, the s8 triple n of 0x65EE94)`. Two rows of three FT4s
-(columns 0x100 apart from `((Cond_AngleFB * 10) >> 5) & 0xFF - 0x100`, y 0..90,
+(columns 0x100 apart from `((Camera_Yaw * 10) >> 5) & 0xFF - 0x100`, y 0..90,
 page 0xB7, CLUT `(0x1E6 + row) << 6`, v `0x60 row .. + 0x5A`) coloured by the
 rows; `EffectKind18Sub44_DrawStars(0x9037A8 as s16)` when it is not 0; two
 layers (pages 0xB5, 0xD5, dtd) of four G4 bands between the words of `0x65EE80`
@@ -449,7 +449,7 @@ seeds only add values).
 | 35 | `Sub44_DrawStars` | `I(0xD00u - az - ax) / 42 + 0x14` | `I(0xD00u - az - ax) / 43 + 0x14` | round 0 |
 | 36 | `Sub44_DrawStars` | `if (fs >= F(at::kEightyNine)) continue;` | `if (fs > F(at::kEightyNine)) continue;` | round 81 |
 | 37 | `Sub44_DrawStars` | `(x > 0x1E01 ? 0x1E01 : x)` | `(x > 0x1E00 ? 0x1E00 : x)` | round 37 |
-| 38 | `Sub44_DrawStars` | `(r + Cond_AngleFB + 0x632u) & 0xFFF) - back` | `(r + Cond_AngleFB + 0x633u) & 0xFFF) - back` | round 0 |
+| 38 | `Sub44_DrawStars` | `(r + Camera_Yaw + 0x632u) & 0xFFF) - back` | `(r + Camera_Yaw + 0x633u) & 0xFFF) - back` | round 0 |
 | 39 | `Sub44_DrawStars` | `SH_CALL(Math_Ratan2)(static_cast<float>(cx - 0x1480), static_cast<f...` | `SH_CALL(Math_Ratan2)(static_cast<float>(cz - 0x1380), static_cast<f...` | round 0 |
 | 40 | `Sub44_DrawGlow` | `right = static_cast<float>(Fi(x + 0x4Fu));` | `right = static_cast<float>(Fi(x + 0x4Eu));` | round 0 |
 | 41 | `Sub44_DrawGlow` | `SetWord(p + 0x26, 0xD6);` | `SetWord(p + 0x26, 0xD7);` | round 0 |
@@ -466,7 +466,7 @@ seeds only add values).
 | 52 | `Sub44_Draw` | `SetV(0, 0x80u - past * 8u);` | `SetV(0, 0x80u - past * 12u);` | round 4 |
 | 53 | `Sub44_Draw` | `S8(at::kSkyTints + 3 * n + 2),` | `S8(at::kSkyTints + 3 * n + 1),` | round 12 |
 | 54 | `Sub44_Draw` | `const U past = FloorZero(n - 5);` | `const U past = FloorZero(n - 6);` | round 4 |
-| 55 | `Sub44_Draw` | `SetD(p + 8, Fi((AngleX(Cond_AngleFB) & 0x7F) + column - 0x100u));` | `SetD(p + 8, Fi((AngleX(Cond_AngleFB) & 0xFF) + column - 0x100u));` | round 4 |
+| 55 | `Sub44_Draw` | `SetD(p + 8, Fi((AngleX(Camera_Yaw) & 0x7F) + column - 0x100u));` | `SetD(p + 8, Fi((AngleX(Camera_Yaw) & 0xFF) + column - 0x100u));` | round 4 |
 | 56 | `Sub44_Draw` | `v1 = static_cast<unsigned char>(v0 + 0x5B);` | `v1 = static_cast<unsigned char>(v0 + 0x5A);` | round 0 |
 | 57 | `Sub44_Draw` | `SetD(p + 0x3C, Fi(*At(at::kSkyYs + m)));` | `SetD(p + 0x3C, Fi(*At(at::kSkyYs + m + 1)));` | round 0 |
 | 58 | `Sub44_Draw` | `            RowColour(p + 0x14, row ^ 1);` | `            RowColour(p + 0x14, row);` | round 0 |

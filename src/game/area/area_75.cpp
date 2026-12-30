@@ -44,7 +44,7 @@ void AddWord(unsigned char* p, unsigned v) { SetWord(p, Word(p) + v); }
 void SetMessage(unsigned id) { SetWord(Mem(::bof3::Img(at::kMessage.v)), id); }
 
 // Field object `index` (Sprite_Objects, 0xA4 bytes); effect record `slot`
-// (Effect_Objects, 0x80 bytes); party record `member` (ObjTrio, 0x14C bytes).
+// (Effect_Objects, 0x80 bytes); party record `member` (Party_Members, 0x14C bytes).
 unsigned char* ObjectAt(unsigned index) { return rv::Bytes(Sprite_Objects) + index * at::kObjectStride; }
 
 unsigned char* EffectAt(unsigned slot) { return rv::Bytes(&Effect_Objects[slot]); }
@@ -79,9 +79,9 @@ void RunState(const char* who, std::uint32_t table) {
 // animation 2 ensured, its +0x2A = 1.
 void OpenMoveA() {
     const unsigned index = B(::bof3::Img(at::kObjectA.v));
-    B(::bof3::Img(AreaW1f_Phase_addr)) = 2;
-    B(::bof3::Img(AreaW1f_Move_addr)) = 0;
-    B(::bof3::Img(AreaW1f_Row_addr)) = 0;
+    B(::bof3::Img(Area75_Phase_addr)) = 2;
+    B(::bof3::Img(Area75_Move_addr)) = 0;
+    B(::bof3::Img(Area75_Row_addr)) = 0;
     Sprite_Current = ObjectAt(index);
     AH_CALL(Sprite_EnsureAnimation)(2);
     Sprite_Current[0x2A] = 1;
@@ -105,7 +105,7 @@ void DrainEffect(unsigned slot) {
 
 // |player counter - partner counter|, the words as the originals subtract them.
 int CounterGap() {
-    const int d = static_cast<int>(Word(Mem(::bof3::Img(AreaW1f_PlayerCounter_addr)))) - static_cast<int>(Word(Mem(::bof3::Img(AreaW1f_PartnerCounter_addr))));
+    const int d = static_cast<int>(Word(Mem(::bof3::Img(Area75_PlayerCounter_addr)))) - static_cast<int>(Word(Mem(::bof3::Img(Area75_PartnerCounter_addr))));
     return d < 0 ? -d : d;
 }
 
@@ -118,13 +118,13 @@ bool Pressed20() { return (B(::bof3::Img(Input_Pressed_addr)) & Sigma(0x20)) != 
 // at state 0.
 extern "C" void __cdecl Area75_ArmTail30(void) {
     AH_CALL(ScriptFlags_Set40)();
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 0x1E;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 0x1E;
+    B(::bof3::Img(FieldTail_State_addr)) = 0;
 }
 
 // original 0x40D7F0 (choice 4 = handler 2): object B's index = the active
 // member's among the field objects.
-extern "C" void __cdecl Area75_MarkObjectB(void) { B(::bof3::Img(AreaW1f_ObjectB_addr)) = ObjectIndex(Field_ActiveMember); }
+extern "C" void __cdecl Area75_MarkObjectB(void) { B(::bof3::Img(Area75_ObjectB_addr)) = ObjectIndex(Field_ActiveMember); }
 
 // original 0x40D820 (choice 5 = handler 3): object A's index, the same way.
 extern "C" void __cdecl Area75_MarkObjectA(void) { B(::bof3::Img(at::kObjectA.v)) = ObjectIndex(Field_ActiveMember); }
@@ -133,7 +133,7 @@ extern "C" void __cdecl Area75_MarkObjectA(void) { B(::bof3::Img(at::kObjectA.v)
 // (the partner's first).
 extern "C" void __cdecl Area75_ShowEffects(void) {
     const unsigned partner = B(::bof3::Img(at::kPartnerEffect.v));
-    const unsigned player = B(::bof3::Img(AreaW1f_PlayerEffect_addr));
+    const unsigned player = B(::bof3::Img(Area75_PlayerEffect_addr));
     EffectAt(partner)[1] = 2;
     EffectAt(player)[1] = 2;
 }
@@ -219,7 +219,7 @@ extern "C" void __cdecl Area75_DrainEffects(void) {
     const unsigned bit = (Frame_Counter & 3) == 0 ? 1u : 0u;
     unsigned char* e = EffectAt(B(::bof3::Img(at::kPartnerEffect.v)));
     rv::Store<std::int32_t>(rv::As<records::EffectWork>(e)->work_0c, static_cast<std::int32_t>(rv::As<records::EffectWork>(e)->work_0c - bit));
-    e = EffectAt(B(::bof3::Img(AreaW1f_PlayerEffect_addr)));
+    e = EffectAt(B(::bof3::Img(Area75_PlayerEffect_addr)));
     rv::Store<std::int32_t>(rv::As<records::EffectWork>(e)->work_0c, static_cast<std::int32_t>(rv::As<records::EffectWork>(e)->work_0c - bit));
     if (B(::bof3::Img(at::kCounter0.v)) < 0x20) AddWord(MoveScript_Object + 0xA, 0xFFFE);
 }
@@ -268,7 +268,7 @@ extern "C" void __cdecl Area75_ChoiceStart14(void) {
         return;
     }
     SetMessage(0x19);
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0x14;
+    B(::bof3::Img(FieldTail_State_addr)) = 0x14;
     B(::bof3::Img(at::kCounter0.v)) = 0x15;
 }
 
@@ -280,7 +280,7 @@ extern "C" void __cdecl Area75_ChoiceStartF(void) {
         return;
     }
     SetMessage(0xFFFF);
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0xF;
+    B(::bof3::Img(FieldTail_State_addr)) = 0xF;
     SetWord(Mem(::bof3::Img(at::kTailTimer.v)), 0x1E);
     B(::bof3::Img(at::kCounter0.v)) = 0x14;
 }
@@ -295,26 +295,26 @@ extern "C" void __cdecl Area75_ChoiceStartF(void) {
 // player's, the two at once) by counter 0; 0xF a timer back to 4; 0x14 / 0x15
 // a round of both from a choice; 0x1E the counts' words bumped.
 extern "C" void __cdecl Area75_TailPresses(void) {
-    auto cl = B(::bof3::Img(AreaW0c_TailState_addr));
+    auto cl = B(::bof3::Img(FieldTail_State_addr));
     switch (static_cast<signed char>(cl)) {
     case 0:
         AH_CALL(Transition_Start)(0);
         cl = 1;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = cl;
+        B(::bof3::Img(FieldTail_State_addr)) = cl;
         break;
     case 1:
         if (Transition_Busy != 0) break;
         Draw_PassFlags = 0;
         cl = 2;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = cl;
+        B(::bof3::Img(FieldTail_State_addr)) = cl;
         break;
     case 2: {
         AH_CALL(Flags_Set)(Mem(::bof3::Img(Cond_Flags_addr) + 0xa0), 0x41);
         AH_CALL(Field_ChangeArea)(0x4B, 0x170000, 0x190000, 0x82);
-        B(::bof3::Img(AreaW1f_MusicCurrent_addr)) = 0x58;
+        B(::bof3::Img(Area_MusicTrack_addr)) = 0x58;
         const unsigned char set = AH_CALL(Flags_Test)(Mem(::bof3::Img(Cond_Flags_addr) + 0x50), 1);
         cl = 3;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = cl;
+        B(::bof3::Img(FieldTail_State_addr)) = cl;
         B(::bof3::Img(at::kCounter0.v)) = set != 0 ? 0x13 : 0;
         break;
     }
@@ -323,122 +323,122 @@ extern "C" void __cdecl Area75_TailPresses(void) {
         Draw_PassFlags = 0x1F;
         AH_CALL(Transition_Start)(1);
         cl = 4;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = cl;
+        B(::bof3::Img(FieldTail_State_addr)) = cl;
         break;
     case 4:
         if (Transition_Busy != 0) break;
         cl = 5;
         B(::bof3::Img(at::kCounter0.v)) = 1;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = cl;
+        B(::bof3::Img(FieldTail_State_addr)) = cl;
         break;
     case 5: {
         if (B(::bof3::Img(at::kCounter0.v)) != 3) break;
         AH_CALL(Area75_ResetPresses)();
         const unsigned index = B(::bof3::Img(at::kObjectA.v));
-        B(::bof3::Img(AreaW1f_PressFlags_addr)) = static_cast<unsigned char>(B(::bof3::Img(AreaW1f_PressFlags_addr)) | 8);
-        B(::bof3::Img(AreaW1f_Phase_addr)) = 2;
-        B(::bof3::Img(AreaW1f_Move_addr)) = 0;
-        B(::bof3::Img(AreaW1f_Row_addr)) = 0;
+        B(::bof3::Img(Area75_PressFlags_addr)) = static_cast<unsigned char>(B(::bof3::Img(Area75_PressFlags_addr)) | 8);
+        B(::bof3::Img(Area75_Phase_addr)) = 2;
+        B(::bof3::Img(Area75_Move_addr)) = 0;
+        B(::bof3::Img(Area75_Row_addr)) = 0;
         Sprite_Current = ObjectAt(index);
         AH_CALL(Sprite_EnsureAnimation)(2);
         Sprite_Current[0x2A] = 1;
         cl = 6;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = cl;
+        B(::bof3::Img(FieldTail_State_addr)) = cl;
         break;
     }
     case 6:
-        if (Word(Mem(::bof3::Img(AreaW1f_PartnerCounter_addr))) > 0x578) break;
+        if (Word(Mem(::bof3::Img(Area75_PartnerCounter_addr))) > 0x578) break;
         cl = 7;
-        B(::bof3::Img(AreaW1f_Phase_addr)) = 0;
+        B(::bof3::Img(Area75_Phase_addr)) = 0;
         B(::bof3::Img(at::kCounter0.v)) = static_cast<unsigned char>(B(::bof3::Img(at::kCounter0.v)) + 1);
-        B(::bof3::Img(AreaW0c_TailState_addr)) = cl;
+        B(::bof3::Img(FieldTail_State_addr)) = cl;
         break;
     case 7:
         if (B(::bof3::Img(at::kCounter0.v)) != 6) break;
         cl = 8;
-        B(::bof3::Img(AreaW1f_Phase_addr)) = 2;
-        B(::bof3::Img(AreaW1f_Move_addr)) = 1;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = cl;
+        B(::bof3::Img(Area75_Phase_addr)) = 2;
+        B(::bof3::Img(Area75_Move_addr)) = 1;
+        B(::bof3::Img(FieldTail_State_addr)) = cl;
         break;
     case 8:
-        if (Word(Mem(::bof3::Img(AreaW1f_PlayerCounter_addr))) > 0x578) break;
+        if (Word(Mem(::bof3::Img(Area75_PlayerCounter_addr))) > 0x578) break;
         cl = 9;
-        B(::bof3::Img(AreaW1f_Phase_addr)) = 0;
+        B(::bof3::Img(Area75_Phase_addr)) = 0;
         B(::bof3::Img(at::kCounter0.v)) = static_cast<unsigned char>(B(::bof3::Img(at::kCounter0.v)) + 1);
-        B(::bof3::Img(AreaW0c_TailState_addr)) = cl;
+        B(::bof3::Img(FieldTail_State_addr)) = cl;
         break;
     case 9: {
         if (B(::bof3::Img(at::kCounter0.v)) != 9) break;
         AH_CALL(Msg_OpenScript)(0x17);
-        const auto flags = static_cast<unsigned char>(B(::bof3::Img(AreaW1f_PressFlags_addr)) | 4);
+        const auto flags = static_cast<unsigned char>(B(::bof3::Img(Area75_PressFlags_addr)) | 4);
         cl = 0xA;
         Field_Request = 2;
-        B(::bof3::Img(AreaW1f_PressFlags_addr)) = flags;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = cl;
+        B(::bof3::Img(Area75_PressFlags_addr)) = flags;
+        B(::bof3::Img(FieldTail_State_addr)) = cl;
         break;
     }
     case 0xA:
         if (Field_Request == 2) break;
         OpenMoveA();
         cl = 0xB;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = cl;
+        B(::bof3::Img(FieldTail_State_addr)) = cl;
         break;
     case 0xB:
         if (CounterGap() <= 0x96) break;
         cl = 0xC;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = cl;
+        B(::bof3::Img(FieldTail_State_addr)) = cl;
         B(::bof3::Img(at::kCounter0.v)) = static_cast<unsigned char>(B(::bof3::Img(at::kCounter0.v)) + 1);
         break;
     case 0xC:
-        if (Word(Mem(::bof3::Img(AreaW1f_PartnerCounter_addr))) > 0x47E) break;
+        if (Word(Mem(::bof3::Img(Area75_PartnerCounter_addr))) > 0x47E) break;
         cl = 0xD;
-        B(::bof3::Img(AreaW1f_Phase_addr)) = 0;
+        B(::bof3::Img(Area75_Phase_addr)) = 0;
         B(::bof3::Img(at::kCounter0.v)) = static_cast<unsigned char>(B(::bof3::Img(at::kCounter0.v)) + 1);
-        B(::bof3::Img(AreaW0c_TailState_addr)) = cl;
+        B(::bof3::Img(FieldTail_State_addr)) = cl;
         break;
     case 0xD:
         if (B(::bof3::Img(at::kCounter0.v)) != 0xC) break;
         AH_CALL(Area75_ResetPresses)();
         cl = 0xE;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = cl;
+        B(::bof3::Img(FieldTail_State_addr)) = cl;
         break;
     case 0xF: {
         const auto timer = static_cast<std::uint16_t>(Word(Mem(::bof3::Img(at::kTailTimer.v))) - 1);
         SetWord(Mem(::bof3::Img(at::kTailTimer.v)), timer);
         if (timer != 0) break;
         cl = 4;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = cl;
+        B(::bof3::Img(FieldTail_State_addr)) = cl;
         break;
     }
     case 0x14: {
         if (Field_Request == 2) break;
         AH_CALL(Area75_ResetPresses)();
         const unsigned a = B(::bof3::Img(at::kObjectA.v));
-        B(::bof3::Img(AreaW1f_Phase_addr)) = 2;
-        B(::bof3::Img(AreaW1f_Move_addr)) = 0;
-        SetWord(Mem(::bof3::Img(AreaW1f_MoveFrames_addr)), 0x78);
+        B(::bof3::Img(Area75_Phase_addr)) = 2;
+        B(::bof3::Img(Area75_Move_addr)) = 0;
+        SetWord(Mem(::bof3::Img(Area75_MoveFrames_addr)), 0x78);
         Sprite_Current = ObjectAt(a);
         AH_CALL(Sprite_EnsureAnimation)(2);
         Sprite_Current[0x2A] = 1;
-        const unsigned b = B(::bof3::Img(AreaW1f_ObjectB_addr));
+        const unsigned b = B(::bof3::Img(Area75_ObjectB_addr));
         Sprite_Current = ObjectAt(b);
         AH_CALL(Sprite_EnsureAnimation)(2);
         Sprite_Current[0x2A] = 0;
         AH_CALL(Sound_PlayEffect)(0x201);
         cl = 0x15;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = cl;
+        B(::bof3::Img(FieldTail_State_addr)) = cl;
         break;
     }
     case 0x15:
         AH_CALL(Area75_PhaseRun)();
-        cl = B(::bof3::Img(AreaW0c_TailState_addr));
+        cl = B(::bof3::Img(FieldTail_State_addr));
         break;
     case 0x1E: {
         const unsigned a = B(::bof3::Img(at::kObjectA.v));
         cl = 0x1F;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = cl;
+        B(::bof3::Img(FieldTail_State_addr)) = cl;
         AddWord(ObjectAt(a) + 0x8A, 1);
-        AddWord(Mem(::bof3::Img(ObjTrio_addr) + 0x12e), 1);
+        AddWord(Mem(::bof3::Img(Party_Members_addr) + 0x12e), 1);
         break;
     }
     case 0x1F:
@@ -446,7 +446,7 @@ extern "C" void __cdecl Area75_TailPresses(void) {
         AH_CALL(Transition_Start)(0);
         AH_CALL(Music_FadeOut)(0x20);
         cl = 0x20;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = cl;
+        B(::bof3::Img(FieldTail_State_addr)) = cl;
         break;
     case 0x20:
         if (Transition_Busy != 0) break;
@@ -456,22 +456,22 @@ extern "C" void __cdecl Area75_TailPresses(void) {
         AH_CALL(Msg_OpenScript)(0x1B);
         cl = 0x21;
         Field_Request = 2;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = cl;
+        B(::bof3::Img(FieldTail_State_addr)) = cl;
         break;
     case 0x21:
         if (Field_Request == 2) break;
         if (AH_CALL(Sound_StreamDone)() == 0) {
-            cl = B(::bof3::Img(AreaW0c_TailState_addr));
+            cl = B(::bof3::Img(FieldTail_State_addr));
             break;
         }
         cl = 0x22;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = cl;
+        B(::bof3::Img(FieldTail_State_addr)) = cl;
         break;
     case 0x22:
         AH_CALL(Flags_Clear)(Mem(::bof3::Img(Cond_Flags_addr) + 0xa0), 0x41);
         AH_CALL(Field_ChangeArea)(0x4B, 0x198000, 0x1B8000, 0x83);
         cl = 0x23;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = cl;
+        B(::bof3::Img(FieldTail_State_addr)) = cl;
         break;
     case 0x23:
         if (Transition_Busy != 0) break;
@@ -480,8 +480,8 @@ extern "C" void __cdecl Area75_TailPresses(void) {
         B(::bof3::Img(at::kCounter0.v)) = 1;
         AH_CALL(ScriptFlags_Clear40)();
         cl = 0;
-        B(::bof3::Img(AreaW0a_TailKind_addr)) = 0;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = cl;
+        B(::bof3::Img(FieldTail_Kind_addr)) = 0;
+        B(::bof3::Img(FieldTail_State_addr)) = cl;
         break;
     default:   // 0xE, 0x10..0x13, 0x16..0x1D: the table's `out`; above 0x23 or negative: `ja` to it
         break;
@@ -505,9 +505,9 @@ extern "C" int __cdecl Area75_StepHook(std::int32_t x, std::int32_t z) {
 // ScriptFlags_Set40, tail kind 0x2C at state 0 with sub-kind 0xC. al 0.
 extern "C" unsigned char __cdecl Area75_Trigger41(unsigned char*, unsigned char*) {
     AH_CALL(ScriptFlags_Set40)();
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 0x2C;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
-    B(::bof3::Img(AreaW0c_TailSub_addr)) = 0xC;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 0x2C;
+    B(::bof3::Img(FieldTail_State_addr)) = 0;
+    B(::bof3::Img(FieldTail_Arg_addr)) = 0xC;
     return 0;
 }
 
@@ -515,14 +515,14 @@ extern "C" unsigned char __cdecl Area75_Trigger41(unsigned char*, unsigned char*
 // the flags, the two press counts, the list and its position 0; both counters
 // 0x5DC (the partner's first).
 extern "C" void __cdecl Area75_ResetPresses(void) {
-    B(::bof3::Img(AreaW1f_Phase_addr)) = 0;
-    B(::bof3::Img(AreaW1f_PressFlags_addr)) = 0;
-    B(::bof3::Img(AreaW1f_EarlyPresses_addr)) = 0;
-    B(::bof3::Img(AreaW1f_IdleFrames_addr)) = 0;
-    B(::bof3::Img(AreaW1f_List_addr)) = 0;
-    B(::bof3::Img(AreaW1f_ListPos_addr)) = 0;
-    SetWord(Mem(::bof3::Img(AreaW1f_PartnerCounter_addr)), 0x5DC);
-    SetWord(Mem(::bof3::Img(AreaW1f_PlayerCounter_addr)), 0x5DC);
+    B(::bof3::Img(Area75_Phase_addr)) = 0;
+    B(::bof3::Img(Area75_PressFlags_addr)) = 0;
+    B(::bof3::Img(Area75_EarlyPresses_addr)) = 0;
+    B(::bof3::Img(Area75_IdleFrames_addr)) = 0;
+    B(::bof3::Img(Area75_List_addr)) = 0;
+    B(::bof3::Img(Area75_ListPos_addr)) = 0;
+    SetWord(Mem(::bof3::Img(Area75_PartnerCounter_addr)), 0x5DC);
+    SetWord(Mem(::bof3::Img(Area75_PlayerCounter_addr)), 0x5DC);
 }
 
 // original 0x40E1C0 (called by the tail's state 0x15, tail-jumped to by its
@@ -530,7 +530,7 @@ extern "C" void __cdecl Area75_ResetPresses(void) {
 // original indexes the five-entry table unchecked (a phase of 5 or more calls
 // through the bytes after it): ours aborts there.
 extern "C" void __cdecl Area75_PhaseRun(void) {
-    const unsigned phase = B(::bof3::Img(AreaW1f_Phase_addr));
+    const unsigned phase = B(::bof3::Img(Area75_Phase_addr));
     if (phase >= at::kArea75PhaseCount)
         bof3::Fatal("Area75_PhaseRun: the phase byte %u is past Area75_Phases' %u entries (the original calls through "
                     "the bytes after it)",
@@ -551,29 +551,29 @@ extern "C" void __cdecl Area75_PhaseRun(void) {
 // unchecked (the byte compare stays in .data; the pointer read past three
 // faults): ours aborts there.
 extern "C" void __cdecl Area75_PhaseDeal(void) {
-    const unsigned prev = B(::bof3::Img(AreaW1f_Move_addr));
-    if (Word(Mem(::bof3::Img(AreaW1f_PlayerCounter_addr))) <= 0x1F4) {
+    const unsigned prev = B(::bof3::Img(Area75_Move_addr));
+    if (Word(Mem(::bof3::Img(Area75_PlayerCounter_addr))) <= 0x1F4) {
         AH_CALL(Sound_PlayEffect)(0x201);
         const unsigned char anim = B(::bof3::Img(Area75_MoveAnims_addr) + 2 + prev * 4);
         if (anim != 0) {
-            Sprite_Current = ObjectAt(B(::bof3::Img(AreaW1f_ObjectB_addr)));
+            Sprite_Current = ObjectAt(B(::bof3::Img(Area75_ObjectB_addr)));
             AH_CALL(Sprite_EnsureAnimation)(anim);
             Sprite_Current[0x2A] = 0;
         }
-        B(::bof3::Img(AreaW1f_Phase_addr)) = 4;
+        B(::bof3::Img(Area75_Phase_addr)) = 4;
         return;
     }
-    B(::bof3::Img(AreaW1f_EarlyPresses_addr)) = 0;
-    B(::bof3::Img(AreaW1f_IdleFrames_addr)) = 0;
-    B(::bof3::Img(AreaW1f_Row_addr)) = B(::bof3::Img(Area75_Rows_addr) + (AH_CALL(Rand)() & 0xF));
-    unsigned list = B(::bof3::Img(AreaW1f_List_addr));
-    auto pos = static_cast<unsigned char>(B(::bof3::Img(AreaW1f_ListPos_addr)) + 1);
-    B(::bof3::Img(AreaW1f_ListPos_addr)) = pos;
+    B(::bof3::Img(Area75_EarlyPresses_addr)) = 0;
+    B(::bof3::Img(Area75_IdleFrames_addr)) = 0;
+    B(::bof3::Img(Area75_Row_addr)) = B(::bof3::Img(Area75_Rows_addr) + (AH_CALL(Rand)() & 0xF));
+    unsigned list = B(::bof3::Img(Area75_List_addr));
+    auto pos = static_cast<unsigned char>(B(::bof3::Img(Area75_ListPos_addr)) + 1);
+    B(::bof3::Img(Area75_ListPos_addr)) = pos;
     if (pos >= B(::bof3::Img(Area75_Lists_addr) + 4 + list * 8)) {
         list = B(::bof3::Img(Area75_NextList_addr) + (AH_CALL(Rand)() & 0xF));
         pos = 0;
-        B(::bof3::Img(AreaW1f_List_addr)) = static_cast<unsigned char>(list);
-        B(::bof3::Img(AreaW1f_ListPos_addr)) = 0;
+        B(::bof3::Img(Area75_List_addr)) = static_cast<unsigned char>(list);
+        B(::bof3::Img(Area75_ListPos_addr)) = 0;
     }
     if (list >= at::kArea75ListCount)
         bof3::Fatal("Area75_PhaseDeal: the list byte %u is past Area75_Lists' %u records (the original follows the "
@@ -582,16 +582,16 @@ extern "C" void __cdecl Area75_PhaseDeal(void) {
     const unsigned char* const pair =
         Mem(static_cast<std::uint32_t>(Long(Mem(::bof3::Img(Area75_Lists_addr) + list * 8)))) + pos * 2;
     const auto move = static_cast<unsigned char>(pair[0] - 1);
-    B(::bof3::Img(AreaW1f_Move_addr)) = move;
-    SetWord(Mem(::bof3::Img(AreaW1f_MoveFrames_addr)), pair[1]);
+    B(::bof3::Img(Area75_Move_addr)) = move;
+    SetWord(Mem(::bof3::Img(Area75_MoveFrames_addr)), pair[1]);
     const unsigned char anim = B(::bof3::Img(Area75_MoveAnims_addr) + move + prev * 4);
     if (anim != 0) {
-        Sprite_Current = ObjectAt(B(::bof3::Img(AreaW1f_ObjectB_addr)));
+        Sprite_Current = ObjectAt(B(::bof3::Img(Area75_ObjectB_addr)));
         AH_CALL(Sprite_EnsureAnimation)(anim);
         Sprite_Current[0x2A] = 0;
     }
     AH_CALL(Sound_PlayEffect)(0x201);
-    B(::bof3::Img(AreaW1f_Phase_addr)) = 2;
+    B(::bof3::Img(Area75_Phase_addr)) = 2;
 }
 
 // original 0x40E330 (Area75_Phases[2]): by the move - 0: Area75_PartnerPress and
@@ -603,7 +603,7 @@ extern "C" void __cdecl Area75_PhaseDeal(void) {
 // is on (Cheats_MinigameNoFail): then the pull is never judged missed and
 // runs until the player's counter reaches the mark (Area75_PhaseDeal).
 extern "C" void __cdecl Area75_PhasePlay(void) {
-    switch (B(::bof3::Img(AreaW1f_Move_addr))) {
+    switch (B(::bof3::Img(Area75_Move_addr))) {
     case 0:
         AH_CALL(Area75_PartnerPress)();
         AH_CALL(Area75_EarlyPress)();
@@ -615,39 +615,39 @@ extern "C" void __cdecl Area75_PhasePlay(void) {
         break;
     default: AH_CALL(Area75_EarlyPress)(); break;
     }
-    const auto frames = static_cast<std::uint16_t>(Word(Mem(::bof3::Img(AreaW1f_MoveFrames_addr))) - 1);
-    SetWord(Mem(::bof3::Img(AreaW1f_MoveFrames_addr)), frames);
-    const unsigned char flags = B(::bof3::Img(AreaW1f_PressFlags_addr));
+    const auto frames = static_cast<std::uint16_t>(Word(Mem(::bof3::Img(Area75_MoveFrames_addr))) - 1);
+    SetWord(Mem(::bof3::Img(Area75_MoveFrames_addr)), frames);
+    const unsigned char flags = B(::bof3::Img(Area75_PressFlags_addr));
     if (frames == 0) {
         if ((flags & 8) == 0)
-            B(::bof3::Img(AreaW1f_Phase_addr)) = 1;
+            B(::bof3::Img(Area75_Phase_addr)) = 1;
         else
-            SetWord(Mem(::bof3::Img(AreaW1f_MoveFrames_addr)), 0x2710);
+            SetWord(Mem(::bof3::Img(Area75_MoveFrames_addr)), 0x2710);
     }
     if (flags & 8) return;
     if (Cheats_MinigameNoFail(bof3x::Minigame::kRope)) return;
-    if (B(::bof3::Img(AreaW1f_EarlyPresses_addr)) > 3 || B(::bof3::Img(AreaW1f_IdleFrames_addr)) > 0x1E || CounterGap() > 0xC8) B(::bof3::Img(AreaW1f_Phase_addr)) = 3;
+    if (B(::bof3::Img(Area75_EarlyPresses_addr)) > 3 || B(::bof3::Img(Area75_IdleFrames_addr)) > 0x1E || CounterGap() > 0xC8) B(::bof3::Img(Area75_Phase_addr)) = 3;
 }
 
 // original 0x40E3C0 (Area75_Phases[3]): Cond row 10's flag 1 set, the tail
 // state 0x1E.
 extern "C" void __cdecl Area75_PhaseMissed(void) {
     AH_CALL(Flags_Set)(Mem(::bof3::Img(Cond_Flags_addr) + 0x50), 1);
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0x1E;
+    B(::bof3::Img(FieldTail_State_addr)) = 0x1E;
 }
 
 // original 0x40E3E0 (Area75_Phases[4]): story flag 0x41 cleared; with
-// Cond_ByteFA at 0xA: Cond row 10's flag 0 set; the tail kind and state 0,
+// Scenario_Chapter at 0xA: Cond row 10's flag 0 set; the tail kind and state 0,
 // the run step 0; object B's +0x83 = 4 and word +0x8A = 0; MoveScript_Var7 5;
 // object A's +0x83 = 5 and word +0x8A = 0; Party_DropIn(5); counter 0 = 0x1E.
 extern "C" void __cdecl Area75_PhaseReached(void) {
     AH_CALL(Flags_Clear)(Mem(::bof3::Img(Cond_Flags_addr) + 0xa0), 0x41);
-    if (Cond_ByteFA != 0xA) return;
+    if (Scenario_Chapter != 0xA) return;
     AH_CALL(Flags_Set)(Mem(::bof3::Img(Cond_Flags_addr) + 0x50), 0);
-    const unsigned b = B(::bof3::Img(AreaW1f_ObjectB_addr));
+    const unsigned b = B(::bof3::Img(Area75_ObjectB_addr));
     const unsigned a = B(::bof3::Img(at::kObjectA.v));
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 0;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 0;
+    B(::bof3::Img(FieldTail_State_addr)) = 0;
     B(::bof3::Img(MoveScript_PartyRecords_addr) + 0x65) = 0;
     unsigned char* const object_b = ObjectAt(b);
     auto* const tObject_b = rv::As<records::SpriteObject>(object_b);
@@ -669,11 +669,11 @@ extern "C" void __cdecl Area75_PhaseReached(void) {
 // A made Sprite_Current, its +0x4A = 1; jmp Sprite_ScriptTick (its answer the
 // caller's to ignore).
 extern "C" void __cdecl Area75_PartnerPress(void) {
-    const unsigned rem = Word(Mem(::bof3::Img(AreaW1f_MoveFrames_addr))) % 15;
-    if (B(::bof3::Img(Area75_Rhythm_addr) + rem + B(::bof3::Img(AreaW1f_Row_addr)) * 15u) == 0) return;
+    const unsigned rem = Word(Mem(::bof3::Img(Area75_MoveFrames_addr))) % 15;
+    if (B(::bof3::Img(Area75_Rhythm_addr) + rem + B(::bof3::Img(Area75_Row_addr)) * 15u) == 0) return;
     AH_CALL(Sound_PlayEffect)(0x202);
     const int r = RandHalf();
-    DropCounter(::bof3::Img(AreaW1f_PartnerCounter_addr), r);
+    DropCounter(::bof3::Img(Area75_PartnerCounter_addr), r);
     DrainEffect(B(::bof3::Img(at::kPartnerEffect.v)));
     Sprite_Current = ObjectAt(B(::bof3::Img(at::kObjectA.v)));
     Sprite_Current[0x4A] = 1;
@@ -687,18 +687,18 @@ extern "C" void __cdecl Area75_PartnerPress(void) {
 // 0. No button: the idle frames + 1.
 extern "C" void __cdecl Area75_PlayerPress(void) {
     if (!Pressed20()) {
-        B(::bof3::Img(AreaW1f_IdleFrames_addr)) = static_cast<unsigned char>(B(::bof3::Img(AreaW1f_IdleFrames_addr)) + 1);
+        B(::bof3::Img(Area75_IdleFrames_addr)) = static_cast<unsigned char>(B(::bof3::Img(Area75_IdleFrames_addr)) + 1);
         return;
     }
     AH_CALL(Sound_PlayEffect)(0x202);
     const int r = RandHalf();
-    const unsigned slot = B(::bof3::Img(AreaW1f_PlayerEffect_addr));
-    DropCounter(::bof3::Img(AreaW1f_PlayerCounter_addr), r);
-    Sprite_Current = Mem(::bof3::Img(ObjTrio_addr));
-    B(::bof3::Img(ObjTrio_addr) + 0x4a) = 1;
+    const unsigned slot = B(::bof3::Img(Area75_PlayerEffect_addr));
+    DropCounter(::bof3::Img(Area75_PlayerCounter_addr), r);
+    Sprite_Current = Mem(::bof3::Img(Party_Members_addr));
+    B(::bof3::Img(Party_Members_addr) + 0x4a) = 1;
     DrainEffect(slot);
     AH_CALL(Sprite_ScriptTick)();
-    B(::bof3::Img(AreaW1f_IdleFrames_addr)) = 0;
+    B(::bof3::Img(Area75_IdleFrames_addr)) = 0;
 }
 
 // original 0x40E5A0 (called by Area75_PhasePlay for move 0 and moves past 2):
@@ -706,14 +706,14 @@ extern "C" void __cdecl Area75_PlayerPress(void) {
 // +0x4A = 1, the player's effect's +0xC less 1, Sprite_ScriptTick, the presses
 // out of turn + 1.
 extern "C" void __cdecl Area75_EarlyPress(void) {
-    if (B(::bof3::Img(AreaW1f_PressFlags_addr)) & 8) return;
+    if (B(::bof3::Img(Area75_PressFlags_addr)) & 8) return;
     if (!Pressed20()) return;
-    Sprite_Current = Mem(::bof3::Img(ObjTrio_addr));
-    const unsigned slot = B(::bof3::Img(AreaW1f_PlayerEffect_addr));
-    B(::bof3::Img(ObjTrio_addr) + 0x4a) = 1;
+    Sprite_Current = Mem(::bof3::Img(Party_Members_addr));
+    const unsigned slot = B(::bof3::Img(Area75_PlayerEffect_addr));
+    B(::bof3::Img(Party_Members_addr) + 0x4a) = 1;
     DrainEffect(slot);
     AH_CALL(Sprite_ScriptTick)();
-    B(::bof3::Img(AreaW1f_EarlyPresses_addr)) = static_cast<unsigned char>(B(::bof3::Img(AreaW1f_EarlyPresses_addr)) + 1);
+    B(::bof3::Img(Area75_EarlyPresses_addr)) = static_cast<unsigned char>(B(::bof3::Img(Area75_EarlyPresses_addr)) + 1);
 }
 
 // original 0x40E5F0 (jmp'd to by Area75_PhaseRun): unless the flags' bit 1,
@@ -726,17 +726,17 @@ extern "C" void __cdecl Area75_EarlyPress(void) {
 // a dword whose upper bytes are its own stack's (Text_DrawString reads the
 // low byte only).
 extern "C" void __cdecl Area75_DrawCounters(void) {
-    const bool show = (B(::bof3::Img(AreaW1f_PressFlags_addr)) & 4) ? (Frame_Counter & 0xC) != 0 : true;
-    const unsigned first = Word(Mem(::bof3::Img(AreaW1f_PlayerCounter_addr)));
+    const bool show = (B(::bof3::Img(Area75_PressFlags_addr)) & 4) ? (Frame_Counter & 0xC) != 0 : true;
+    const unsigned first = Word(Mem(::bof3::Img(Area75_PlayerCounter_addr)));
     const unsigned color = CounterGap() <= 0x96 ? 0u : 2u;
-    if (B(::bof3::Img(AreaW1f_PressFlags_addr)) & 1) return;
+    if (B(::bof3::Img(Area75_PressFlags_addr)) & 1) return;
     unsigned char* const text = Mem(::bof3::Img(at::kTextBuffer.v));
     const char* const format = reinterpret_cast<const char*>(Mem(::bof3::Img(Area75_CounterFormat_addr)));
     AH_CALL(Area75_DrawWindow)(0x18, 0x20, 0x54, 0x11, 0);
     AH_CALL(Crt_sprintf)(reinterpret_cast<char*>(text), format, static_cast<unsigned char>(first / 100),
                          static_cast<unsigned char>(first % 100));
     if (show) AH_CALL(Text_DrawAt)(0x1E, 0x22, static_cast<int>(color), 6, text);
-    const unsigned second = Word(Mem(::bof3::Img(AreaW1f_PartnerCounter_addr)));
+    const unsigned second = Word(Mem(::bof3::Img(Area75_PartnerCounter_addr)));
     AH_CALL(Area75_DrawWindow)(0x90, 0x20, 0x54, 0x11, 0);
     AH_CALL(Crt_sprintf)(reinterpret_cast<char*>(text), format, static_cast<unsigned char>(second / 100),
                          static_cast<unsigned char>(second % 100));
@@ -915,9 +915,9 @@ extern "C" void __cdecl Area75_DrawWindow(int x, int y, int w, int h, int flag) 
 // arguments: it reads none, event_ops.cpp): with the mode tail kind at 5,
 // the kind, its state and the byte 0x9039F1 cleared. Answers 0 in al.
 extern "C" unsigned char __cdecl Area76_StepDisarmTail5(void) {
-    if (B(::bof3::Img(AreaW0a_TailKind_addr)) == 5) {
-        B(::bof3::Img(AreaW0a_TailKind_addr)) = 0;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
+    if (B(::bof3::Img(FieldTail_Kind_addr)) == 5) {
+        B(::bof3::Img(FieldTail_Kind_addr)) = 0;
+        B(::bof3::Img(FieldTail_State_addr)) = 0;
         B(::bof3::Img(AreaW2a_ModeByte_addr)) = 0;
     }
     return 0;

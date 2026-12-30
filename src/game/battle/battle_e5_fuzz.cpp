@@ -114,7 +114,7 @@ const bh::Clone kAll52[] = {
     // Effect_Handlers slots 22, 23, 38
     C("Effect_DrainHp", 0x44C3D0, 0x1EE, kCalls44C3D0, BH_N(kCalls44C3D0), BH_FN(Effect_DrainHp), S::kStep),
     C("Effect_DrainAp", 0x44C5C0, 0x1F8, kCalls44C5C0, BH_N(kCalls44C5C0), BH_FN(Effect_DrainAp), S::kStep),
-    C("Effect_QuarterAttack", 0x44CCA0, 0x57, kCalls44CCA0, BH_N(kCalls44CCA0), BH_FN(Effect_QuarterAttack), S::kStep),
+    C("Effect_CriticalQuarterChance", 0x44CCA0, 0x57, kCalls44CCA0, BH_N(kCalls44CCA0), BH_FN(Effect_CriticalQuarterChance), S::kStep),
     // the transformation's stats
     C("BattleForm_ApplyStats", 0x44FDE0, 0x112, nullptr, 0, BH_FN(BattleForm_ApplyStats), S::kHelper),
     // the Dragon run: part 0
@@ -218,7 +218,7 @@ const bh::Callee kCallees[] = {
     // Battle_SetDamagePopup and 0x453EB0 read the actor's byte (cmp al, 2; and eax, 0xFF): the drains push it in ecx
     {"Battle_SetDamagePopup", bof3::addr::Battle_SetDamagePopup, KeyOf(&::Battle_SetDamagePopup), 2, {kU16, kU8},
      bh::Answer::kGarbage, 0, 0, {}, &PopupEffect},
-    // Battle_CalcDamage reads both actors' bytes (attacker & 0xFF, target & 0xFF): Effect_QuarterAttack pushes ecx
+    // Battle_CalcDamage reads both actors' bytes (attacker & 0xFF, target & 0xFF): Effect_CriticalQuarterChance pushes ecx
     {"Battle_CalcDamage", bof3::addr::Battle_CalcDamage, KeyOf(&::Battle_CalcDamage), 3, {kU8, kU8, kU16}, bh::Answer::kGarbage, 0, 0},
     // 0x44F6A0 hands its second word to 0x44F770, which reads its byte (cmp cl, 2; and eax, 0xFF)
     {"0x44F6A0", at::kResisted.v, at::kResisted.v, 2, {0, kU8}, bh::Answer::kFlag, 0, 0},
@@ -263,7 +263,7 @@ std::uint16_t Word16(std::initializer_list<U> often) {
     return static_cast<std::uint16_t>(v[bh::Next() % often.size()]);
 }
 unsigned char* Enemy(unsigned n) { return Mem(Battle_Enemies_addr + (n % 8) * at::kEnemyStride); }
-unsigned char* Member(unsigned n) { return Mem(ObjTrio_addr + (n % 3) * at::kPartyStride); }
+unsigned char* Member(unsigned n) { return Mem(Party_Members_addr + (n % 3) * at::kPartyStride); }
 unsigned char* Win(U window) { return Mem(window); }
 U Upper() { return bh::Half() ? bh::Next() & 0xFFFFFF00u : 0; }
 

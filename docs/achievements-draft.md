@@ -1,7 +1,7 @@
 # The port's own achievement list: first draft
 
-**Status:** DRAFT (2026-12-02; for the owner to cut, add to and rename. Nothing
-built. Trigger sources cited from `main` `c06ca0a5`.)
+**Status:** DRAFT (2026-12-02; for the owner to cut, add to and rename. Built
+since: `tools/achievements/list.json` is the list, [`achievements-round.md`](achievements-round.md). Trigger sources cited from `main` `c06ca0a5`.)
 
 The first list for Recomp Achievements (IDEAS I76;
 [`retroachievements-feasibility.md`](retroachievements-feasibility.md) 5 and
@@ -186,14 +186,14 @@ normal run was not checked; one read of saves would settle it.
 |---|---|---|--:|---|
 | `fish_first` | Nibble Nibble | Catch a fish. | 5 | Count: any `+0x70C` byte above 0 |
 | `fish_all` | Full Creel | Catch one fish of each kind. | 10 | Count: every `+0x70C` kind above 0 |
-| `fish_rodmaster` | Rodmaster | Reach the Rodmaster rank. | 10 | The rank at `+0xC14` (`FieldE1_Rank`, 0..12) reaches 12, a points total of 9500 or more (`src/game/field/leader_panel.cpp:3313`). "Rodmaster = 12" is inferred: 12 is the top rank and the names are sprites, not text. The rank is written only when the fishing panel draws the total, so the hook goes in that writer |
+| `fish_rodmaster` | Rodmaster | Reach the Rodmaster rank. | 10 | The rank at `+0xC14` (`Fishing_Rank`, 0..12) reaches 12, a points total of 9500 or more (`src/game/field/leader_panel.cpp:3313`). "Rodmaster = 12" is inferred: 12 is the top rank and the names are sprites, not text. The rank is written only when the fishing panel draws the total, so the hook goes in that writer |
 | `fish_masters_rod` | Simply the Best | Get the Master's Rod. | 10 | Accessory id `0x33` (51) added to the inventory. The game gives it as the rank-11 reward (`Inventory_Add(3, 0x33, 1)`, `src/game/area/area_115.cpp:343`, `:361`), so the hook is that call; `+0x750` is only the rod in use |
 
 ## 6. The faerie village (8)
 
 | Key | Name | Description | Pts | Trigger |
 |---|---|---|--:|---|
-| `faerie_culture` | Cultured | Raise the village to culture rank 7. | 10 | `+0xCEC` (lit level, `Rest4a_LevelLit`, 0..7; the board shows it as "Culture") reaches 7, its cap (`src/game/community/commu_sim.cpp:263`) |
+| `faerie_culture` | Cultured | Raise the village to culture rank 7. | 10 | `+0xCEC` (`Commu_Culture`, 0..7; the board shows it as "Culture") reaches 7, its cap (`src/game/community/commu_sim.cpp:263`) |
 | `faerie_population` | Full House | Grow the village to its largest size. | 5 | Count of the 60 eight-byte records at `+0xCF0` with `+0 != 0` reaches **20**, the game's cap (`commu_sim.cpp:209,215`). The count can fall again, so the hook fires on reaching it |
 | `faerie_songs` | Jukebox | Teach the faeries 40 songs. | 5 | No per-song bits: the music building (kind `0xB`) shows level + 1 songs (`commu_music.cpp`). 40 titles exist, so the trigger is level `0x27` (39). Inferred: the cap table at exe `0x652958` was not read, so that 39 is reachable is not yet measured |
 | `faerie_items` | Item Shops | Fully stock both item shops. | 5 | Merchant buildings (kind 5) at `+0xED0`, 8 bytes each; `+1` the line (by the board's label order 0 Weapons, 1 Items, 2 Handyman: the order is inferred), `+2` Speed or Ability. Fully stocked = level `+3 == 11`, the cap at culture 7 (`commu_sim.cpp:330-336`). Both: kind 5, `+1 == 1`, `+2` 0 and 1, each at 11 |

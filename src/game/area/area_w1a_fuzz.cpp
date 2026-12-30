@@ -85,23 +85,23 @@ U FindFreeEffect(const U*, U answer) {
 }
 // Party_DropIn: area 41's choice reads the pointer 0x903804 after it, area
 // 40's tail Field_ScriptFlags' high byte and (its way out) the state, the
-// area, Cond_ByteFD.
+// area, Area_ZoneId.
 U DropInEffect(const U*, U answer) {
     const U n = ah::Noise();
     if (n & 1) ah::SetPointer(AreaW1a_FocusObject_addr, ah::Object(n >> 8));
     if (n & 2) B(::bof3::Img(at::kScriptFlagsHigh.v)) = static_cast<unsigned char>(B(::bof3::Img(at::kScriptFlagsHigh.v)) ^ 0x10);
-    if (n & 4) B(AreaW0c_TailState_addr) = static_cast<unsigned char>(n & 8 ? 0xA : 1);
-    if (n & 0x10) Cond_ByteFD = static_cast<unsigned char>(n & 0x20 ? 6 : 5);
+    if (n & 4) B(FieldTail_State_addr) = static_cast<unsigned char>(n & 8 ? 0xA : 1);
+    if (n & 0x10) Area_ZoneId = static_cast<unsigned char>(n & 0x20 ? 6 : 5);
     return answer;
 }
-// Flags_Test: area 40's init reads Cond_ByteFD and the entry zone after it,
+// Flags_Test: area 40's init reads Area_ZoneId and the entry zone after it,
 // its tail the state, area 41's choice the row pointer.
 U TestEffect(const U*, U answer) {
     const U n = ah::Noise();
-    if (n & 1) Cond_ByteFD = static_cast<unsigned char>(n & 2 ? 2 : 6);
-    if (n & 4) B(AreaW1a_EntryZone_addr) = static_cast<unsigned char>(n & 8 ? 4 : 6);
+    if (n & 1) Area_ZoneId = static_cast<unsigned char>(n & 2 ? 2 : 6);
+    if (n & 4) B(Area_PreviousZone_addr) = static_cast<unsigned char>(n & 8 ? 4 : 6);
     if (n & 0x10) ah::SetPointer(Chapter_FlagRow_addr, FlagRowAt(n >> 8));
-    if (n & 0x20) B(AreaW0c_TailState_addr) = static_cast<unsigned char>(n & 0x40 ? 0xA : 0);
+    if (n & 0x20) B(FieldTail_State_addr) = static_cast<unsigned char>(n & 0x40 ? 0xA : 0);
     return answer;
 }
 // Flags_Set: area 40's choice 0 reads Field_StatusBits after it.
@@ -113,13 +113,13 @@ U SetEffect(const U*, U answer) {
 // Flags_Clear: area 40's init reads the entry zone after it.
 U ClearEffect(const U*, U answer) {
     const U n = ah::Noise();
-    if (n & 1) B(AreaW1a_EntryZone_addr) = static_cast<unsigned char>(n & 2 ? 4 : 6);
+    if (n & 1) B(Area_PreviousZone_addr) = static_cast<unsigned char>(n & 2 ? 4 : 6);
     return answer;
 }
-// AreaMap_SetByte: area 40's init reads Cond_ByteFD after its gate loop.
+// AreaMap_SetByte: area 40's init reads Area_ZoneId after its gate loop.
 U SetByteEffect(const U*, U answer) {
     const U n = ah::Noise();
-    if (n % 8 == 0) Cond_ByteFD = static_cast<unsigned char>(n & 0x100 ? 6 : 1);
+    if (n % 8 == 0) Area_ZoneId = static_cast<unsigned char>(n & 0x100 ? 6 : 1);
     return answer;
 }
 // Inventory_Add: area 41's choice reads the row pointer again after it.
@@ -135,13 +135,13 @@ U FreeObjectEffect(const U*, U answer) {
     return answer;
 }
 // Area40_DrawGrid (a stand-in in the tail's fuzz): the tail's way out reads
-// the area, the state and Cond_ByteFD after it.
+// the area, the state and Area_ZoneId after it.
 U DrawGridEffect(const U*, U answer) {
     const U n = ah::Noise();
     switch (n % 4) {
-    case 0: B(AreaW0c_TailState_addr) = static_cast<unsigned char>(n & 0x100 ? 0xA : 2); break;
+    case 0: B(FieldTail_State_addr) = static_cast<unsigned char>(n & 0x100 ? 0xA : 2); break;
     case 1: Game_AreaNumber = static_cast<unsigned short>(n & 0x100 ? 0x28 : 0x29); break;
-    case 2: Cond_ByteFD = static_cast<unsigned char>(n & 0x100 ? 6 : 7); break;
+    case 2: Area_ZoneId = static_cast<unsigned char>(n & 0x100 ? 6 : 7); break;
     default: break;
     }
     return answer;
@@ -255,9 +255,9 @@ void Common() {
 void Disturb(U h) {
     const auto v = static_cast<unsigned char>(h >> 20);
     switch ((h >> 8) % 12) {
-    case 0: B(AreaW0c_TailState_addr) = static_cast<unsigned char>(h & 0x10000 ? v : (h & 0x20000 ? 0xA : v % 3)); break;
-    case 1: Cond_ByteFD = static_cast<unsigned char>(h & 0x10000 ? v : (h & 0x20000 ? 6 : 2)); break;
-    case 2: B(AreaW1a_EntryZone_addr) = static_cast<unsigned char>(h & 0x10000 ? v : (h & 0x20000 ? 4 : 6)); break;
+    case 0: B(FieldTail_State_addr) = static_cast<unsigned char>(h & 0x10000 ? v : (h & 0x20000 ? 0xA : v % 3)); break;
+    case 1: Area_ZoneId = static_cast<unsigned char>(h & 0x10000 ? v : (h & 0x20000 ? 6 : 2)); break;
+    case 2: B(Area_PreviousZone_addr) = static_cast<unsigned char>(h & 0x10000 ? v : (h & 0x20000 ? 4 : 6)); break;
     case 3: Game_AreaNumber = static_cast<unsigned short>(h & 0x10000 ? 0x28 : 0x29); break;
     case 4: Field_StatusBits = static_cast<unsigned char>(Field_StatusBits ^ v); break;
     case 5: ah::SetPointer(Chapter_FlagRow_addr, FlagRowAt(h >> 16)); break;
@@ -440,41 +440,41 @@ void Seed40(unsigned k) {
         break;
     case k40Tail16:
         SeedAnswer();
-        if (ah::Often()) B(ObjTrio_addr + 0x89) = static_cast<unsigned char>(AH_PICK(2, 1, 3, 0x82));
-        if (ah::Often()) B(AreaW0a_TailKind_addr) = static_cast<unsigned char>(AH_PICK(0, 0, 0x10, 1));
+        if (ah::Often()) B(Party_Members_addr + 0x89) = static_cast<unsigned char>(AH_PICK(2, 1, 3, 0x82));
+        if (ah::Often()) B(FieldTail_Kind_addr) = static_cast<unsigned char>(AH_PICK(0, 0, 0x10, 1));
         break;
     case k40Tail:
-        if (ah::Often()) B(AreaW0c_TailState_addr) = static_cast<unsigned char>(AH_PICK(0, 1, 2, 2, 3, 0xFF, 0xA));
+        if (ah::Often()) B(FieldTail_State_addr) = static_cast<unsigned char>(AH_PICK(0, 1, 2, 2, 3, 0xFF, 0xA));
         if (ah::Often()) B(::bof3::Img(at::kCounter0.v)) = static_cast<unsigned char>(AH_PICK(0x63, 0x63, 0x62, 0x64, 0xE3));
         if (ah::Often()) Field_Request = static_cast<unsigned char>(AH_PICK(0, 0, 1, 2));
         if (ah::Half()) Game_AreaNumber = static_cast<unsigned short>(AH_PICK(0x29, 0x128, 0x27));
-        if (ah::Often()) Cond_ByteFD = static_cast<unsigned char>(AH_PICK(6, 6, 5, 7, 0x86));
+        if (ah::Often()) Area_ZoneId = static_cast<unsigned char>(AH_PICK(6, 6, 5, 7, 0x86));
         break;
     case k40Hook:
         // half the rounds every gate passes but at most one, drawn to fail
         if (ah::Half()) {
-            Cond_ByteFD = 6;
+            Area_ZoneId = 6;
             Field_State[0x2B] = 0;
-            B(AreaW0a_TailKind_addr) = 0x10;
+            B(FieldTail_Kind_addr) = 0x10;
             if (ah::Half()) {
                 switch (ah::Next() % 3) {
-                case 0: Cond_ByteFD = static_cast<unsigned char>(AH_PICK(5, 7, 0x86)); break;
+                case 0: Area_ZoneId = static_cast<unsigned char>(AH_PICK(5, 7, 0x86)); break;
                 case 1: Field_State[0x2B] = static_cast<unsigned char>(AH_PICK(1, 0x80)); break;
-                default: B(AreaW0a_TailKind_addr) = static_cast<unsigned char>(AH_PICK(0xF, 0x11, 0x90)); break;
+                default: B(FieldTail_Kind_addr) = static_cast<unsigned char>(AH_PICK(0xF, 0x11, 0x90)); break;
                 }
             }
         }
         break;
     case k40TileLit: PlantRuns(); break;
     case k40Behind:
-        if (ah::Often()) B(ObjTrio_addr + 0x8) = static_cast<unsigned char>(ah::Next() % 8 | (ah::Half() ? 0 : ah::Next() & 0xF8));
+        if (ah::Often()) B(Party_Members_addr + 0x8) = static_cast<unsigned char>(ah::Next() % 8 | (ah::Half() ? 0 : ah::Next() & 0xF8));
         break;
     case k40Draw:
         if (ah::Half()) Gfx_BufferIndex = static_cast<unsigned char>(ah::Next() % 2);
         break;
     case k40Init:
-        if (ah::Often()) Cond_ByteFD = static_cast<unsigned char>(AH_PICK(1, 2, 6, 6, 5, 0x86));
-        if (ah::Often()) B(AreaW1a_EntryZone_addr) = static_cast<unsigned char>(AH_PICK(4, 4, 6, 6, 5, 0x84));
+        if (ah::Often()) Area_ZoneId = static_cast<unsigned char>(AH_PICK(1, 2, 6, 6, 5, 0x86));
+        if (ah::Often()) B(Area_PreviousZone_addr) = static_cast<unsigned char>(AH_PICK(4, 4, 6, 6, 5, 0x84));
         break;
     default: break;
     }

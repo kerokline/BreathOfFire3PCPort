@@ -26,7 +26,7 @@ calls no event battle (`docs/boss-fights.md` lists none for chapter 11).
 - **How.** `Field_ChangeArea` only requests the change (`Field_Request = 5`,
   `window_task.cpp:138..146`). When the change runs, `Area_Enter`
   (`mode_flow.cpp:548..556`) sees `Field_StatusBits` bit 7, adds one to the
-  chapter byte `Cond_ByteFA` (10 to 11) and calls `Scenario_Start(11)`.
+  chapter byte `Scenario_Chapter` (10 to 11) and calls `Scenario_Start(11)`.
 - **`Scenario_Start`** (`title_states.cpp:404..424`) zeroes the scenario bytes
   `0x8034E1..0x8034E9` (the state, the step, `MoveScript_Var7`), writes 0 to the
   **first dword only** of the row (`SetLong(At(flags), 0)`: flags 0..31; flags
@@ -38,7 +38,7 @@ calls no event battle (`docs/boss-fights.md` lists none for chapter 11).
   (`scena_sc11.cpp:211..215`). No flag is set at the start.
 - **First scene.** `Scena11_ArriveHook` (`scena_sc11.cpp:1358`) starts scene 1 in
   area `0x79` when x is at most `0x160000`: at step 0 when member 0's `+8`
-  (`ObjTrio[0].direction`) is 0, 6 or 7, else at step `0x32` (script message 6
+  (`Party_Members[0].direction`) is 0, 6 or 7, else at step `0x32` (script message 6
   only). With flag 0 already set it starts step `0x3C` (script message 7 only).
 
 ## Flags

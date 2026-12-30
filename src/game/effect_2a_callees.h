@@ -61,8 +61,8 @@ constexpr ::bof3::image::Va kPoolEnd{0x92D410};        // the pool (0x80 of 0x28
 // Effect_Objects.
 constexpr std::uint32_t kEffectStride = 0x80;
 constexpr unsigned kEffects = 20;
-// Party objects (ObjTrio), for kind 0x2A's push.
-// kObjTrio: now ObjTrio (symbols.toml).
+// Party objects (Party_Members), for kind 0x2A's push.
+// kObjTrio: now Party_Members (symbols.toml).
 constexpr std::uint32_t kObjStride = 0x14C;
 constexpr unsigned kMembers = 3;
 

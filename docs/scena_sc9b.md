@@ -42,7 +42,7 @@ reach into this band, and chapter 10's vtable and tables are its own.
 | call table A `0x65F7B4`, B `0x65F7CC` | 6 + 4 entries | `0x51A370`.. (group CALLS's, ours) | no |
 | area 75's descriptor `0x60AA98` +0x34 [10, 11] / +0x3C [8, 9]; area 86's `0x611C38` +0x3C [0, 1] | | `0x55B8B0`, `0x55B960` | yes |
 
-**Neither chapter reads `Cond_ByteFA`** (a scan of the band's memory
+**Neither chapter reads `Scenario_Chapter`** (a scan of the band's memory
 operands finds no `0x8034E0`); both read the flag row through `0x929ED0`,
 which `Scenario_Start` points at `Cond_Flags + 8 * chapter`. So the fuzz
 runs **two `Run` calls under the one shadow name** - chapter 9's tail with
@@ -163,9 +163,9 @@ and tests, per area, two flags and a rectangle of the signed 16.16 position:
 (run 0x10, counter 0 = 1), 0x31 (flag 0x25 and run 2; run 2 step 0xA; the
 script flags' bits 1..3 and run 0xE), 0x3B (run 0xF steps 0x82 / 0x8C), 0x77
 (flag 0x15 and run 8 step 0x14; run 8 step 0x19; run 9 steps 0 / 0x1E), and
-0x52 with `Cond_ByteFD` 0: the cell words (the arguments' high halves,
+0x52 with `Area_ZoneId` 0: the cell words (the arguments' high halves,
 reloaded from the stack mid-function and compared as 16-bit unsigned),
-flags 0x20 / 0x21 (flag 0x21 and run 0xB step 0x1E), then ObjTrio +0x8
+flags 0x20 / 0x21 (flag 0x21 and run 0xB step 0x1E), then Party_Members +0x8
 (stored to `0x903850`; 4..6 decline) and the leader's +0x89 (2: run 0xB step
 0; else counter 0 = 0x10 unless flag 0x20 set and 0x21 clear). As the
 original has it: area 0x29's first rectangle tests x "equal to 0x400000, or
@@ -208,14 +208,14 @@ not above 0x408000" - any x up to 0x408000 (section 8).
 | `0x55BE70` | Scena10_ArriveHook | 0x1D0 | slot 3, (x, z), al | areas 0x3A, 0x69, 0x78, 0x80 (below) |
 
 **Scena10_EnterArea** tests the area afresh before each block: 0x52
-(`Cond_ByteFD` 0 and flag 4 clear: flag 0x33 cleared; 1 with flag 0x3D and
+(`Area_ZoneId` 0 and flag 4 clear: flag 0x33 cleared; 1 with flag 0x3D and
 not 4: Scena10_StartRun1), 0x5E (flag 0x17 after 0x16 with the pass flags
-0; two map bytes cleared), 0x62 (leaves at once unless `Cond_ByteFD` 0;
+0; two map bytes cleared), 0x62 (leaves at once unless `Area_ZoneId` 0;
 `Scenario_CallA(0)` and a drop-in), 0x69 (story flag 0x4F through the
 literal `0x904030`, flag 0x36), 0x78 (drop-ins by flags 0x39..0x3C,
 `Field_ScriptFlags` bit 4 set or cleared, `Scenario_CallA(5)`), 0x79 (the
-camera words and `Kind2_Place(0)`; ObjTrio +0xB always cleared), 0x80
-(leaves unless `Cond_ByteFD` 3; flag 0xC), 0x83 (a sound and the shake
+camera words and `Kind2_Place(0)`; Party_Members +0xB always cleared), 0x80
+(leaves unless `Area_ZoneId` 3; flag 0xC), 0x83 (a sound and the shake
 flag), 0x84 (a sound, the shake, a camera effect on the chapter's slot).
 
 **The state machine** is chapter 9's and 12's: each run a switch on the step
@@ -249,14 +249,14 @@ the literal row `0x904657` by flag 0x1A and `0x56D6F0`. Steps 6..0xE call
 Scena10_Shake; the shared exit calls it when the step, read there, is above
 6 (so a step of 0..6 that did not advance does not shake).
 
-**Scena10_StepHook**: 0x4B (`Cond_ByteFD` 1, flag 0x10 clear, x at most
-0x40000, the z cell 0x6B..0x6E: run 4 step 0x1E), 0x52 (`Cond_ByteFD` 0:
-the cells, ObjTrio +0x8 as chapter 9's; group SC7's
-`Scena07_PartyHas89State2` at `0x55BBB1` - 0: counter 0 0x10; else flag 0x33
-and run 0xB step 0x23; then flag 7 at x 0x458000), 0x78 (`Cond_ByteFD` 0,
+**Scena10_StepHook**: 0x4B (`Area_ZoneId` 1, flag 0x10 clear, x at most
+0x40000, the z cell 0x6B..0x6E: run 4 step 0x1E), 0x52 (`Area_ZoneId` 0:
+the cells, Party_Members +0x8 as chapter 9's; group SC7's
+`Scena07_PartyHasGarr` at `0x55BBB1` - 0: counter 0 0x10; else flag 0x33
+and run 0xB step 0x23; then flag 7 at x 0x458000), 0x78 (`Area_ZoneId` 0,
 x 0x58000: a member with +0x89 = 2 - flag 0x37, an area change into 0x78,
-run 0xD; `Cond_ByteFD` 5, x 0x2B8000: run 0xD step 0xA), 0x80 (ObjTrio +0x8
-0..2 at z 0x118000: run 4 step 0x14; `Cond_ByteFD` 3 at x 0x520000: run 4
+run 0xD; `Area_ZoneId` 5, x 0x2B8000: run 0xD step 0xA), 0x80 (Party_Members +0x8
+0..2 at z 0x118000: run 4 step 0x14; `Area_ZoneId` 3 at x 0x520000: run 4
 step 0 and flag 0xC cleared). **Scena10_ArriveHook**: 0x3A (flag 9, story
 flag 0x43, counter 0 0xA), 0x69 (the z cell signed above 0x1C: run 0xC),
 0x78 (x 0x250000, z 0x748000: run 0xD step 0xF, then on to the 0x80 test -
@@ -290,7 +290,7 @@ shadow name `scena_sc9b`:
   own, as SC12's Run4 / Run8 and SC9a's Run15. No harness edit.
 - **Callees** beyond the harness's 70: `Flags_Test` as a `kFlag` (al
   alone); `0x56D800` a byte `0xFF..0x0D`; `Field_StartEventBattle`,
-  `EventOp_0x` (group SE's, by name); `Scena07_PartyHas89State2` (SC7's, a
+  `EventOp_0x` (group SE's, by name); `Scena07_PartyHasGarr` (SC7's, a
   `kFlag`); `Inventory_Count` / `Inventory_Add` / `Item_NamePtr` masked to
   the bytes they read (the originals push the item with garbage above al),
   `Item_NamePtr` answering a 16-byte record of the fuzz's own filled from
@@ -311,7 +311,7 @@ shadow name `scena_sc9b`:
   `Text_Records`, `MoveScript_Object`, `Field_Kind2Hold`,
   `Field_MoveSpeeds` +3, the object table, `Scena10_Pickups` (random, so a record word of 0x8000 or above occurs; control B5d) (37 regions, 26,563 bytes).
 - **Seeds**: for each hook, a rectangle of its (x, z) picked with its area
-  and `Cond_ByteFD`, and the arguments drawn at its edges, one past, a cell
+  and `Area_ZoneId`, and the arguments drawn at its edges, one past, a cell
   past or inside (rectangle-paired hook arguments); the leader's +0x8 0..7
   and +0x89 (2, 4, 5 and others); for chapter 10 the member count 0..4, the
   members' +0x89 from the three message lists (read in place) and +0x137,
@@ -324,12 +324,12 @@ shadow name `scena_sc9b`:
   off) two times in three; the state 0..2, the run 0..13, the object byte
   0..12.
 - **Disturbance** beyond the harness's (drawn from its hash alone): the
-  area, `Cond_ByteFD`, the leader's bytes (chapter 9); counter 0, the area,
-  `Cond_ByteFD`, the shake flag and slot, an effect's in-use byte, the member
+  area, `Area_ZoneId`, the leader's bytes (chapter 9); counter 0, the area,
+  `Area_ZoneId`, the shake flag and slot, an effect's in-use byte, the member
   count and bytes, the kind-2 position, the sprite's +0xB, the request byte,
   the hold (chapter 10). A `settle` moves, half the time after each
   disturbance, the cells a function reads again after a call: the area and
-  `Cond_ByteFD` (the hooks, the area entry), the kind-2 position and counter
+  `Area_ZoneId` (the hooks, the area entry), the kind-2 position and counter
   0 (run 6), the member count and step (run 7), the sprite's +0xB (object 5,
   the pickup effect), the step (object 8), counter 0 (the other runs).
 
@@ -340,7 +340,7 @@ coverage `Flags_Test` 68,417, `ScriptFlags_Set40` 103,689, `Flags_Set`
 40,061, `0x56D800` 6,000, the cell stand-ins 5,582, `Sound_PlayEffect` 1,985.
 Chapter 10: 234,000 rounds over 39 functions (6,000 each), 252,745 calls,
 **0 mismatches**, 26,563 bytes of state (37 regions); every callee the block
-calls is reached - among the rarest `Scena10_StartRun1` 9, `Scena07_PartyHas89State2`
+calls is reached - among the rarest `Scena10_StartRun1` 9, `Scena07_PartyHasGarr`
 53, `Scena10_MsgByMemberB` 49, `Scena10_HasItem4Eto55` 85, `Music_Play` 104,
 `Sprite_SetAnimation` 158, the most `Party_DropIn` 50,318 and
 `ScriptFlags_Set40` 49,020 - and every state and run table entry
@@ -399,11 +399,11 @@ restored, and rebuilt at the end. Refused = exit 3 on a mismatch.
 | T2 | object trigger 10: index + 1 below 12 | refused (exit 3) |
 | E1 | enter 10: flag 0x34 cleared | refused (exit 3) |
 | E2 | enter 10: map byte (0x32, 0x1B) | refused (exit 3) |
-| E3 | enter 10: area 0x62 leaves unless Cond_ByteFD 1 | refused (exit 3) |
+| E3 | enter 10: area 0x62 leaves unless Area_ZoneId 1 | refused (exit 3) |
 | E4 | enter 10: story flag 0x4E | refused (exit 3) |
 | E5 | enter 10: script flags | 0x20 | refused (exit 3) |
 | E6 | enter 10: angle 0x361 | refused (exit 3) |
-| E7 | enter 10: ObjTrio +0xB 1 | refused (exit 3) |
+| E7 | enter 10: Party_Members +0xB 1 | refused (exit 3) |
 | E8 | enter 10: area 0x80 flag 0xD | refused (exit 3) |
 | E9 | enter 10: area 0x83 shake 0 | refused (exit 3) |
 | E10 | enter 10: angle 0x303 | refused (exit 3) |
@@ -449,7 +449,7 @@ restored, and rebuilt at the end. Refused = exit 3 on a mismatch.
 | R6d | run 6: elevation -0x55F | refused (exit 3) |
 | R6e | run 6: script flags | 0x40 | refused (exit 3) |
 | R6f | run 6: flag 0x15 | refused (exit 3) |
-| R6g | run 6: shake by Cond_ByteFD above 1 | refused (exit 3) |
+| R6g | run 6: shake by Area_ZoneId above 1 | refused (exit 3) |
 | R6h | run 6: kind-2 z 0x2E0001 | refused (exit 3) |
 | R6i | run 6: step read again after the calls | refused (exit 3) |
 | R6j | run 6: angle 0xFCD3 | refused (exit 3) |
@@ -543,7 +543,7 @@ R6i, refused.
 | `0x5341C0` `Scenario_CallB` | call table B's thunk | named by SCH, not taken | by name |
 | `0x4410B0` `Field_StartEventBattle` | an event battle's set-up by id | group SE, ours | by name |
 | `0x57A010` `EventOp_0x` | the event op on `Scena10_SpriteScript` | group SE, ours | by name |
-| `0x550F80` `Scena07_PartyHas89State2` | called at `0x55BBB1` | group SC7, ours | by name |
+| `0x550F80` `Scena07_PartyHasGarr` | called at `0x55BBB1` | group SC7, ours | by name |
 | `0x56D800` | the cell-record search | nobody (group SX this wave) | raw |
 | `0x532ED0` | the party placed before an event battle | nobody (SX) | raw |
 | `0x56D6F0` | `Field_StatusBits` bit 7 | nobody (SX) | raw |
@@ -584,7 +584,7 @@ would jump through data or to address 0):
   3 step 0x13 (after step 0x12), run 4 step 9 (after step 8), run 6 step
   0xA (after step 9).
 - **Run 7's copy is unbounded**: step 1 copies `Field_MemberCount` bytes
-  from ObjTrio +0x89 to `0x903A10..`; a count above 8 would write past the
+  from Party_Members +0x89 to `0x903A10..`; a count above 8 would write past the
   eight bytes `Scena10_TallyMet` reads (the fuzz seeds 0..4).
 - **Area 0x29's rectangle** in Scena09_StepHook is open on the left: its x
   test reads "0x400000, or not above 0x408000" (`je` then `jg`) where every

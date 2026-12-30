@@ -101,7 +101,7 @@ const ah::Clone kClones193[] = {
     {"Area193_ChoiceFill5B", 0x42C3E0, 0x44, kCalls42C3E0, AH_N(kCalls42C3E0), nullptr, 0, nullptr, 0, OURS(Area193_ChoiceFill5B), 0, false, S::kChoice},
     {"Area193_ChoiceFocusPair", 0x42C430, 0x3C, nullptr, 0, nullptr, 0, nullptr, 0, OURS(Area193_ChoiceFocusPair), 0, false, S::kChoice},
     {"Area193_ChoiceMessageState", 0x42C470, 0x51, nullptr, 0, nullptr, 0, nullptr, 0, OURS(Area193_ChoiceMessageState), 0, false, S::kChoice},
-    {"Area193_MemberBit0Leader7", 0x42C4D0, 0x2F, kCalls42C4D0, AH_N(kCalls42C4D0), nullptr, 0, nullptr, 0, OURS(Area193_MemberBit0Leader7), 0, false, S::kChoice},
+    {"Area193_ReleaseIfLeaderAdultRyu", 0x42C4D0, 0x2F, kCalls42C4D0, AH_N(kCalls42C4D0), nullptr, 0, nullptr, 0, OURS(Area193_ReleaseIfLeaderAdultRyu), 0, false, S::kChoice},
     {"Area193_Tail57", 0x42C500, 0x200, kCalls42C500, AH_N(kCalls42C500), nullptr, 0, kTables42C500, AH_N(kTables42C500), OURS(Area193_Tail57), 0, false, S::kTail},
     {"Area193_StepHook", 0x42C700, 0x3F, kCalls42C700, AH_N(kCalls42C700), nullptr, 0, nullptr, 0, OURS(Area193_StepHook), 0xFF, false, S::kHook},
     {"Area193_Init", 0x42C740, 0x34, kCalls42C740, AH_N(kCalls42C740), nullptr, 0, nullptr, 0, OURS(Area193_Init), 0, false, S::kInit},
@@ -361,7 +361,7 @@ void Disturb(U h) {
         // the character records are a region of area 192's run only
         if (g_area == 192) B(Field_ActorStates_addr + 0xe) = static_cast<unsigned char>(h & 0x100 ? 4 + (v & 1) + (v & 2) * 2 : v);
         break;
-    case 0: B(AreaW0c_TailState_addr) = static_cast<unsigned char>(h & 0x100 ? v % 0x20 : v); break;
+    case 0: B(FieldTail_State_addr) = static_cast<unsigned char>(h & 0x100 ? v % 0x20 : v); break;
     case 1: B(::bof3::Img(at::kCounter0.v)) = static_cast<unsigned char>(h & 0x100 ? v % 5 : v); break;
     case 2: B(::bof3::Img(at::kCounter1.v)) = static_cast<unsigned char>(h & 0x100 ? 0 : v); break;
     case 3: B(::bof3::Img(at::kCounter3.v)) = static_cast<unsigned char>(h & 0x100 ? 0x24 : v); break;
@@ -370,7 +370,7 @@ void Disturb(U h) {
     case 6: SetMember(h >> 12); break;
     case 7: B(Cond_Flags_addr + 0xce) = static_cast<unsigned char>(h & 0x100 ? v % 10 : v); break;
     case 8: Transition_Busy = static_cast<unsigned short>(h & 0x100 ? 0 : v); break;
-    case 9: B(ObjTrio_addr + 0x89) = static_cast<unsigned char>(h & 0x100 ? 7 : v); break;
+    case 9: B(Party_Members_addr + 0x89) = static_cast<unsigned char>(h & 0x100 ? 7 : v); break;
     default: B(AreaW0c_ChoiceAnswer_addr) = static_cast<unsigned char>(v % 3); break;
     }
 }
@@ -412,7 +412,7 @@ void SeedMemberKeys(U keys) {
 // A tail state from `states` (and its neighbours), Field_Request 2 or not.
 void SeedTail(const U* states, unsigned n) {
     const U s = ah::Pick(states, n);
-    B(AreaW0c_TailState_addr) = static_cast<unsigned char>(ah::Often() ? s : s + (ah::Half() ? 1 : 0xFF));
+    B(FieldTail_State_addr) = static_cast<unsigned char>(ah::Often() ? s : s + (ah::Half() ? 1 : 0xFF));
     if (ah::Half()) Field_Request = static_cast<unsigned char>(AH_PICK(0, 2, 2, 1, 5, 0x82));
 }
 
@@ -473,7 +473,7 @@ void Seed193(unsigned k) {
     // the stack table's three rows only (ours aborts past them)
     case k193MsgState: B(AreaW0c_ChoiceAnswer_addr) = static_cast<unsigned char>(ah::Next() % 3); break;
     case k193Member7:
-        if (ah::Often()) B(ObjTrio_addr + 0x89) = static_cast<unsigned char>(AH_PICK(7, 7, 6, 8, 0x87));
+        if (ah::Often()) B(Party_Members_addr + 0x89) = static_cast<unsigned char>(AH_PICK(7, 7, 6, 8, 0x87));
         break;
     case k193Tail: {
         static const U kStates[] = {0xA, 0xB, 0xC, 0xD, 0xE, 0xF, 0x10, 0x11, 0x14, 0x15, 0x16, 0xA, 0xC, 0xE, 0x10, 0x14, 0x15, 0x16, 9, 0x17, 0, 0x80, 0xFF};
@@ -508,11 +508,11 @@ void Seed197(unsigned k) {
         if (ah::Often()) Sprite_Current[0xA] = static_cast<unsigned char>(AH_PICK(0, 0, 1, 2, 3, 4, 5, 0x10, 0x14, 0xFF));
         break;
     case k197Tail:
-        if (ah::Often()) B(AreaW0c_TailState_addr) = static_cast<unsigned char>(AH_PICK(0, 1, 1, 0, 1, 2, 0xFF, 0x80, 0x1E));
+        if (ah::Often()) B(FieldTail_State_addr) = static_cast<unsigned char>(AH_PICK(0, 1, 1, 0, 1, 2, 0xFF, 0x80, 0x1E));
         if (ah::Often()) B(::bof3::Img(at::kCounter3.v)) = static_cast<unsigned char>(AH_PICK(0x24, 0x24, 0x23, 0x25, 0xA4));
         break;
     case k197Step:
-        if (ah::Often()) Cond_ByteFD = static_cast<unsigned char>(AH_PICK(4, 4, 4, 3, 5, 0x84));
+        if (ah::Often()) Area_ZoneId = static_cast<unsigned char>(AH_PICK(4, 4, 4, 3, 5, 0x84));
         break;
     default: break;
     }

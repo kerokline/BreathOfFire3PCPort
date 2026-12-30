@@ -119,7 +119,7 @@ These are called by raw address from first-wave groups (in stack tables or
 | Address | Name | Prototype | Called raw by |
 |---|---|---|---|
 | `0x4E47F0` | `MagicFx_CountDown9` | `extern "C" void __cdecl MagicFx_CountDown9(void)` | S20 (`Magic088_WaveRun`'s table), S22 (`BlizzardShard_Run`), S25 (`SpellRagnarok_SpritePhases`) |
-| `0x4E5200` | `MagicFx_EndWhenChildrenDone` | `extern "C" void __cdecl MagicFx_EndWhenChildrenDone(void)` | S16 (`Magic074_Task`), S18 (`Buff_Task`), S19 (`Shield_Task`), S20 (MAGIC088 / 092 tasks), S22 (`Jolt_Task`, `Lightning_Task`) |
+| `0x4E5200` | `MagicFx_EndWhenChildrenDone` | `extern "C" void __cdecl MagicFx_EndWhenChildrenDone(void)` | S16 (`Vigor_Task`), S18 (`Buff_Task`), S19 (`Shield_Task`), S20 (MAGIC088 / 092 tasks), S22 (`Jolt_Task`, `Lightning_Task`) |
 | `0x4E5930` | `MagicFx_ClearCount9` | `extern "C" void __cdecl MagicFx_ClearCount9(void)` | MAGIC060 and 064's tables (groups S12, S14: not yet taken) |
 | `0x4E5950` | `MagicFx_CountUp9By2` | `extern "C" void __cdecl MagicFx_CountUp9By2(void)` | sixteen files' tables (`analysis/magic_funcs.tsv`) |
 

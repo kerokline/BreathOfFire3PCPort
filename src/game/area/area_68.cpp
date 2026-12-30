@@ -38,7 +38,7 @@ void AddWord(unsigned char* p, unsigned v) { SetWord(p, Word(p) + v); }
 
 void SetMessage(unsigned id) { SetWord(Mem(::bof3::Img(at::kMessage.v)), id); }
 
-unsigned char* PartyAt(unsigned member) { return rv::Bytes(&ObjTrio[member]); }
+unsigned char* PartyAt(unsigned member) { return rv::Bytes(&Party_Members[member]); }
 
 // A record's index among the field objects as the originals compute it: the
 // pointer less Sprite_Objects, divided by 0xA4 as a signed dword (imul by
@@ -214,8 +214,8 @@ extern "C" unsigned char __cdecl Area68_Trigger25(unsigned char*, unsigned char*
     area_harness::Pointer(::bof3::Img(AreaW1a_FocusObject_addr))[0x83] = 5;
     SetWord(area_harness::Pointer(::bof3::Img(AreaW1a_FocusObject_addr)) + 0x8A, 0);
     const unsigned char index = ObjectIndex(area_harness::Pointer(::bof3::Img(AreaW1a_FocusObject_addr)));
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 4;
-    B(::bof3::Img(AreaW0c_TailSub_addr)) = 3;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 4;
+    B(::bof3::Img(FieldTail_Arg_addr)) = 3;
     B(::bof3::Img(at::kCounter3.v)) = index;
     return 0;
 }

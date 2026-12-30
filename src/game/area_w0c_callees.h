@@ -28,9 +28,9 @@ namespace at {
 constexpr ::bof3::image::Va kMessage{0x7DEE48};
 // The field-frame mode bytes: the tail kind Field_ModeTailRun runs by
 // (Field_ModeTailKinds 0x662CE8), its state, a sub-kind, and a word timer.
-// kTailKind: now AreaW0a_TailKind (symbols.toml).
-// kTailState: now AreaW0c_TailState (symbols.toml).
-// kTailSub: now AreaW0c_TailSub (symbols.toml).
+// kTailKind: now FieldTail_Kind (symbols.toml).
+// kTailState: now FieldTail_State (symbols.toml).
+// kTailSub: now FieldTail_Arg (symbols.toml).
 constexpr ::bof3::image::Va kTailTimer{0x9039F6};
 // The movement script's four counters (MoveScript_CounterOps, ops A0..AF).
 constexpr ::bof3::image::Va kCounter0{0x903848};
@@ -52,12 +52,12 @@ constexpr ::bof3::image::Va kPlace{0x937F82};
 // kAnswerMark: now AreaW0c_AnswerMark (symbols.toml).
 // CharacterRecords (0x903A70) record 0, byte +9: 0x404820 compares it with 9.
 constexpr ::bof3::image::Va kRecord0Byte9{0x903A79};
-// The leader's record (ObjTrio): byte +8, the step words +0x34 / +0x38, the
+// The leader's record (Party_Members): byte +8, the step words +0x34 / +0x38, the
 // dword +0x134.
 constexpr ::bof3::image::Va kLeader{0x802D40};
-// kLeaderByte8: now ObjTrio[0].direction (symbols.toml).
-// kLeaderX: now ObjTrio[0].x (symbols.toml).
-// kLeaderZ: now ObjTrio[0].z (symbols.toml).
+// kLeaderByte8: now Party_Members[0].direction (symbols.toml).
+// kLeaderX: now Party_Members[0].x (symbols.toml).
+// kLeaderZ: now Party_Members[0].z (symbols.toml).
 // Effect_Objects' stride (records of 0x80 bytes).
 constexpr std::uint32_t kEffectStride = 0x80;
 // Named cells, by address for the fuzz's regions and the one subtraction

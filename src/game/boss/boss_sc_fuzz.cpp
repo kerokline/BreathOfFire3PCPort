@@ -289,7 +289,7 @@ void Seed(unsigned k) {
     case 0x439EF0:
         Mem(BossSe_Script_addr)[0] = Byte({0, 1, 0xFE, 0xFF, 0x40});
         Mem(BossSc_WaitTurns_addr)[0] = Byte({0, 0, 1, 2, 8, 0x80, 0xFF});
-        Mem(BossSe_RoundSlot_addr)[0] = Byte({0, 1, 2, 0x80});
+        Mem(Battle_TurnCursor_addr)[0] = Byte({0, 1, 2, 0x80});
         break;
     case 0x439F50:
         Mem(Character_IndexById_addr + 0x1)[0] = static_cast<unsigned char>(bh::Often() ? bh::Next() % 8 : bh::Next());
@@ -341,7 +341,7 @@ void Disturb(U h) {
     case 1: Mem(::bof3::Img(at::kMoveCounter.v))[0] = h & 0x1000000 ? 0x14 : b; break;
     case 2: Mem(BossSc_WaitTurns_addr)[0] = b; break;
     case 3: Mem(Character_IndexById_addr + 0x1)[0] = b; break;
-    default: Mem(ObjTrio_addr + 0x14c)[0] = b; break;
+    default: Mem(Party_Members_addr + 0x14c)[0] = b; break;
     }
 }
 

@@ -167,13 +167,13 @@ constexpr unsigned kEntryCount = 60;
 // The three ranked lists: counts 0x9039A0 (entries 0x9039C0.., 7 a page),
 // 0x904A90 (entries 0x904F00.., 20 a page), 0x937F80 (pairs 0x904CA0.., 8 a
 // page).
-// kListA: now Rest4a_RemovedCount (symbols.toml).
+// kListA: now Commu_LostCount (symbols.toml).
 constexpr ::bof3::image::Va kListAEntries{0x9039C0};
 
-// kListB: now Rest4b_BusyA (symbols.toml).
+// kListB: now Commu_BornCount (symbols.toml).
 constexpr ::bof3::image::Va kListBEntries{0x904F00};
 
-// kListC: now Rest4b_BusyB (symbols.toml).
+// kListC: now Commu_EventCount (symbols.toml).
 constexpr ::bof3::image::Va kListCPairs{0x904CA0};
 
 const unsigned char* SlotName(unsigned e) {
@@ -246,7 +246,7 @@ void Run(const char* who, U table, unsigned entries, unsigned index, const char*
 // The entry 0x9039F5 indexes the 60-entry table; past it the original writes
 // the save block's bytes after (docs/rest_4e.md section 7). For a write.
 unsigned char* EntryRecord(const char* who) {
-    const unsigned e = AreaW0c_TailSub;
+    const unsigned e = FieldTail_Arg;
     if (e >= kEntryCount)
         bof3::Fatal("%s: the entry 0x9039F5 is %u, past the 60 of 0x9046D0 (docs/rest_4e.md section 7)", who, e);
     return move_script::At(::bof3::Img(Community_Records_addr) + 8 * e);
@@ -453,11 +453,11 @@ U RowState(unsigned row) {
 void SetDefaults() {
     Config_WindowColour = 0;
     Config_Background = 0;
-    Rest4f_Setting3 = 0;
+    Config_SoundMono = 0;
     Rest4f_Setting5C = 0;
     BattleWinStates_LabelGate = 0;
     FieldE2_RunDefault = 0;
-    ModeFlow_ConfigBytes = 1;
+    Config_MessageSpeed = 1;
     SetWRest4f(::bof3::Img(rest_4f::at::kButtons.v), 0x23);
     SetWRest4f(::bof3::Img(rest_4f::at::kButtons.v) + 2, 0x80);
     SetWRest4f(::bof3::Img(rest_4f::at::kButtons.v) + 0xC, 0x40);
@@ -691,7 +691,7 @@ extern "C" void __cdecl CommuItem_Cancel(void) {
 extern "C" void __cdecl CommuItem_Confirm(void) {
     if (!ItemClosed()) return;
     SH_CALL(Window_ResetAll)();
-    const unsigned char* const entry = move_script::At(::bof3::Img(Community_Records_addr) + 8u * AreaW0c_TailSub);
+    const unsigned char* const entry = move_script::At(::bof3::Img(Community_Records_addr) + 8u * FieldTail_Arg);
     const unsigned char tab = entry[3];
     const unsigned item = entry[2];
     unsigned char kind;
@@ -776,10 +776,10 @@ extern "C" void __cdecl CommuRank_Pages(void) {
     auto pages = [](unsigned n, unsigned per) -> unsigned char {
         return n == 0 ? 0 : static_cast<unsigned char>((static_cast<int>(n) - 1) / static_cast<int>(per) + 1);
     };
-    BRest4e(::bof3::Img(kPages.v)) = pages(Rest4a_RemovedCount, 7);
-    BRest4e(::bof3::Img(kPages.v) + 1) = pages(Rest4b_BusyA, 20);
+    BRest4e(::bof3::Img(kPages.v)) = pages(Commu_LostCount, 7);
+    BRest4e(::bof3::Img(kPages.v) + 1) = pages(Commu_BornCount, 20);
     CommuList_Page = 0;
-    BRest4e(::bof3::Img(kPages.v) + 2) = pages(Rest4b_BusyB, 8);
+    BRest4e(::bof3::Img(kPages.v) + 2) = pages(Commu_EventCount, 8);
     ++Rest4b_BoardState;
 }
 
@@ -832,7 +832,7 @@ extern "C" void __cdecl CommuRank_Show(void) {
 
 // original 0x460720: CommuRank_Modes[2] - 0x9039F4 + 1 (the facility table
 // 0x652AE4's next entry).
-extern "C" void __cdecl CommuRank_Close(void) { ++AreaW0c_TailState; }
+extern "C" void __cdecl CommuRank_Close(void) { ++FieldTail_State; }
 
 // DIVERGENCE DIV-0064 group 14 (amended 2026-11-01, issue #177): set by
 // Rest4E_Inject after the self-test, for a Latin language (DIV-0056).
@@ -850,11 +850,11 @@ namespace rest_4e { bool g_west_cause_column = false; }
 // the board - from x + 0x70 it ran off its right edge. A Latin language takes
 // the West's column; Japanese, Chinese and the original keep 0x70.
 extern "C" void __cdecl CommuRank_DrawListA(int x, int y, unsigned page) {
-    ListHeading(x, y, 1, 0x38, ::bof3::Img(Rest4a_RemovedCount_addr));
+    ListHeading(x, y, 1, 0x38, ::bof3::Img(Commu_LostCount_addr));
     const int cause_x = x + (rest_4e::g_west_cause_column ? 0x48 : 0x70);
     const unsigned base = 7 * (page & 0xFF);
     for (unsigned i = 0; i < 7; ++i) {
-        if (static_cast<int>(base + i) >= Rest4a_RemovedCount) break;
+        if (static_cast<int>(base + i) >= Commu_LostCount) break;
         const int row = 16 * static_cast<int>(i) + y + 0x2C;
         SH_CALL(Text_DrawAt)(x + 0x14, row, 0, 5, SlotName(BRest4e(::bof3::Img(kListAEntries.v) + base + i) & 0x7F));   // DIV-0200
         const unsigned id = BRest4e(::bof3::Img(kListAEntries.v) + base + i) & 0x80 ? 0x3A : 0x39;
@@ -887,10 +887,10 @@ extern "C" void __cdecl CommuRank_DrawIcon(int x, int y, unsigned icon) {
 // name the entry the byte 0x904F00 + 15 page + i names: 15, where the count
 // steps by 20 (docs/rest_4e.md section 7, L4).
 extern "C" void __cdecl CommuRank_DrawListB(int x, int y, unsigned page) {
-    ListHeading(x, y, 0, 0x3B, ::bof3::Img(Rest4b_BusyA_addr));
+    ListHeading(x, y, 0, 0x3B, ::bof3::Img(Commu_BornCount_addr));
     const unsigned p = page & 0xFF;
     for (unsigned i = 0; i < 20; ++i) {
-        if (static_cast<int>(20 * p + i) >= Rest4b_BusyA) break;
+        if (static_cast<int>(20 * p + i) >= Commu_BornCount) break;
         const unsigned entry = BRest4e(::bof3::Img(kListBEntries.v) + 15 * p + i);
         const int column = static_cast<int>(i % 3), line = static_cast<int>(i / 3);
         SH_CALL(Text_DrawAt)(x + 72 * column + 0x12, 16 * line + y + 0x2C, 0, 5, SlotName(entry));   // DIV-0200
@@ -909,7 +909,7 @@ extern "C" void __cdecl CommuRank_DrawListC(int x, int y, unsigned page) {
     SH_CALL(Text_DrawAt)(x + 0x52, y, 0, 0xFF, Message(0xEC));
     const unsigned p = page & 0xFF;
     for (unsigned i = 0; i < 8; ++i) {
-        if (static_cast<int>(8 * p + i) >= Rest4b_BusyB) break;
+        if (static_cast<int>(8 * p + i) >= Commu_EventCount) break;
         const unsigned char* const pair = move_script::At(::bof3::Img(kListCPairs.v) + 16 * p + 2 * i);
         const unsigned kind = pair[0];
         if (W(::bof3::Img(kPairMessages.v) + 4 * kind + 2) != 0) {
@@ -1472,13 +1472,13 @@ extern "C" void __cdecl ConfigScreen_Rows(void) {
     if (row <= 5) {
         const U held = ConfigPressed();
         switch (row) {
-        case 0: StepSetting(::bof3::Img(ModeFlow_ConfigBytes_addr), 2, false); break;
+        case 0: StepSetting(::bof3::Img(Config_MessageSpeed_addr), 2, false); break;
         case 1: StepSetting(::bof3::Img(Config_WindowColour_addr), 3, false); break;
         case 2: StepSetting(::bof3::Img(Config_Background_addr), 3, true); break;
         case 3:
             if (held & 0xA000) {
                 Sound(0x101);
-                Rest4f_Setting3 = static_cast<unsigned char>(Rest4f_Setting3 ^ 1);
+                Config_SoundMono = static_cast<unsigned char>(Config_SoundMono ^ 1);
             }
             break;
         case 4:
@@ -1665,7 +1665,7 @@ extern "C" void __cdecl Config_DrawPanel(int x, int y) {
         PagesDrawPanel(x, y);
         return;
     }
-    const unsigned char settings[6] = {static_cast<unsigned char>(ModeFlow_ConfigBytes), static_cast<unsigned char>(Config_WindowColour), Config_Background, Rest4f_Setting3, FieldE2_RunDefault, 0};
+    const unsigned char settings[6] = {static_cast<unsigned char>(Config_MessageSpeed), static_cast<unsigned char>(Config_WindowColour), Config_Background, Config_SoundMono, FieldE2_RunDefault, 0};
     SH_WORD(Frame, MenuFrame_Draw())(x, y, 0x21, 0xD);
     const int x5 = x + 5;
     int row_y = y + 9;
@@ -2278,7 +2278,7 @@ extern "C" void __cdecl Title_StateDemo(void) {
 // until then the badge (a tail jump).
 extern "C" void __cdecl Title_StateDemoEnd(void) {
     if (TaskZeroState() == 0) {
-        AreaW0b_PartySet = 0xFF;
+        PartySet_Current = 0xFF;
         Title_State = 0;
         return;
     }

@@ -33,7 +33,7 @@
 //                                GameMode5_Load (step 3)
 //   Field_MemberCount  0x929EC0  the members count both Field_PartyLoad
 //                                slots read
-//   AreaW0b_PartySet   0x90412C  the party set: its low seven bits a row of
+//   PartySet_Current   0x90412C  the party set: its low seven bits a row of
 //                                kPartySetRows, bit 7 set by a mode-0 select
 //   kPartySetRows      0x669750  19 rows of 3 ids (PartySet_Find's table;
 //                                symbols.toml 0x5368F0's evidence; read
@@ -88,7 +88,7 @@ Save g_save{};
 unsigned char g_place_leader = kNone;   // SoloBattle_Restore's answer's id
 
 // What goes back at step 7 (SoloBattle_RestoreAtStep7), held from step 6.
-// Until step 7's Field_PartyLoad(0) rebuilds the walkers, ObjTrio's second
+// Until step 7's Field_PartyLoad(0) rebuilds the walkers, Party_Members's second
 // and third records are the walkers' records from before the battle -
 // Field_PartyLoad(1) only cleared their flags - whose sprite pointers hold
 // offsets into the set file loaded before the battle. With the count back at
@@ -249,9 +249,9 @@ Restored Restore(const Save& s, const Bytes& live) {
 }
 
 // Whether Party_PlaceAtSlots (field_6.cpp) would miss the leader: it looks
-// for the first list's first id among the first `count` ObjTrio records and,
-// with none, reads the record after them (past ObjTrio at a count of 3). In
-// a battle of one, ObjTrio's first record is the champion and the others are
+// for the first list's first id among the first `count` Party_Members records and,
+// with none, reads the record after them (past Party_Members at a count of 3). In
+// a battle of one, Party_Members's first record is the champion and the others are
 // the walkers' records Field_PartyLoad(1) turned off, so a walker leader is
 // not found. Then the champion's record stands for the leader: it stood at
 // the first battle spot, where a three-member battle's leader stands.
@@ -284,7 +284,7 @@ Bytes ReadLive() {
     for (unsigned i = 0; i < 3; ++i) b.list2[i] = Cond_Flags[kSecondList + i];
     b.count = Field_MemberCount;
     b.formation = Cond_Flags[kFormation];
-    b.set = AreaW0b_PartySet;
+    b.set = PartySet_Current;
     return b;
 }
 
@@ -522,12 +522,12 @@ void SoloBattle_Arm(unsigned char event_flags) {
             // a mode-0 select loads it, and waited for.
             PartySet_Select(static_cast<unsigned>(row), 0);
             WaitLoad();
-            s.written.set = AreaW0b_PartySet;
+            s.written.set = PartySet_Current;
         } else {
             // The step's own PartySet_Select loads this row's battle file
             // (mode 1 / 2 by the facing's bit 1) and records the row; step 2
             // waits for it (File_LoadDone).
-            AreaW0b_PartySet = s.written.set;
+            PartySet_Current = s.written.set;
         }
     }
     g_save = s;
@@ -582,8 +582,8 @@ void SoloBattle_WriteParty() {
     // left: Party_PlaceAtSlots' leader search and LeaderMissed read the ids.
     g_save.stale_cleared = 0;
     for (unsigned m = g_save.written.count; m < 3; ++m) {
-        g_save.stale_index[m] = ObjTrio[m].char_index;
-        ObjTrio[m].char_index = kNoRecord;
+        g_save.stale_index[m] = Party_Members[m].char_index;
+        Party_Members[m].char_index = kNoRecord;
         g_save.stale_cleared = static_cast<std::uint8_t>(g_save.stale_cleared | (1u << m));
     }
 }
@@ -602,7 +602,7 @@ bool SoloBattle_Restore() {
     // rebuilds +0x148 of the field's members; a record past the field's count
     // keeps what it held before the battle, as without the mode.
     for (unsigned m = 0; m < 3; ++m)
-        if ((g_save.stale_cleared & (1u << m)) && ObjTrio[m].char_index == kNoRecord) ObjTrio[m].char_index = g_save.stale_index[m];
+        if ((g_save.stale_cleared & (1u << m)) && Party_Members[m].char_index == kNoRecord) Party_Members[m].char_index = g_save.stale_index[m];
     const Bytes live = ReadLive();
     const Restored r = Restore(g_save, live);
     WriteParty(r.bytes);
@@ -635,7 +635,7 @@ bool SoloBattle_Restore() {
               r.restored, r.bytes.list2[0], r.bytes.list2[1], r.bytes.list2[2], r.bytes.count, r.bytes.formation,
               static_cast<unsigned>(r.bytes.set), (r.restored & 0x20) ? " (at step 7)" : "", Cond_Flags[kFirstList],
               Cond_Flags[kFirstList + 1], Cond_Flags[kFirstList + 2]);
-    const unsigned char ids[3] = {ObjTrio[0].char_id, ObjTrio[1].char_id, ObjTrio[2].char_id};
+    const unsigned char ids[3] = {Party_Members[0].char_id, Party_Members[1].char_id, Party_Members[2].char_id};
     if (LeaderMissed(Field_MemberCount, ids, Cond_Flags[kFirstList], champion)) {
         g_place_leader = champion;
         return true;
@@ -669,11 +669,11 @@ void SoloBattle_RestoreAtStep7() {
             PartySet_Select(g_set_back.set & 0x7Fu, 0);
             WaitLoad();
         }
-        AreaW0b_PartySet = g_set_back.set;
+        PartySet_Current = g_set_back.set;
     }
     bof3::Log("DIV-0228 SoloCharacter: at step 7, before the walkers are rebuilt: count %u%s, set %02X%s",
               static_cast<unsigned>(Field_MemberCount), g_set_back.count_back ? " (held at 1 since step 6)" : "",
-              static_cast<unsigned>(AreaW0b_PartySet),
+              static_cast<unsigned>(PartySet_Current),
               g_set_back.set_back ? (g_set_back.reload ? " (put back, its field file loaded)" : " (put back)") : "");
     g_set_back = StepSeven{};
 }
@@ -683,7 +683,7 @@ bool SoloBattle_ChampionFightsThis() {
     // 0x904AB0: the battle's member count, Party_Count(1) stored by
     // GameMode5_Script (mode_rest_callees.h kMemberCount).
     const unsigned count = *move_script::At(::bof3::Img(mode_rest::at::kMemberCount));
-    return count == 1 && ObjTrio[0].char_index == static_cast<unsigned>(Solo_ChampionRecord());
+    return count == 1 && Party_Members[0].char_index == static_cast<unsigned>(Solo_ChampionRecord());
 }
 
 void SoloBattle_Drop() {
@@ -837,7 +837,7 @@ void SoloBattle_SelfTest() {
     check(!LeaderMissed(1, after, 5, 5), "LeaderMissed: the champion leads");
     check(LeaderMissed(1, after, 1, 5), "LeaderMissed: one walker, not the champion");
     check(!LeaderMissed(0, after, 0, 5) && !LeaderMissed(4, after, 0, 5), "LeaderMissed: counts 0 and 4 are Capcom's");
-    const unsigned char sorted[3] = {0, 1, 2};   // Boss25's: ObjTrio's first is not ours
+    const unsigned char sorted[3] = {0, 1, 2};   // Boss25's: Party_Members's first is not ours
     check(!LeaderMissed(3, sorted, 7, 5), "LeaderMissed: not when the first record is not the champion");
 
     // The participant's record, round trip on state of its own.

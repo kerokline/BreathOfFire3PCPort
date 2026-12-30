@@ -64,7 +64,7 @@ objects, `Field_RunSlots`, the tint records, and `Field_DrawFrame` as a tail
 jump. `Field_FrameScripted` puts the area's mode dispatch and the task
 records in front. The PSX lists are the same, call for call.
 
-**`Field_MembersFrame`**: `Field_PendingJump`, then each of `ObjTrio`'s three
+**`Field_MembersFrame`**: `Field_PendingJump`, then each of `Party_Members`'s three
 members, as `Field_State` and `Sprite_Current`, through
 `Field_LeaderFrame` (the first) or `Field_MemberFrame` (the others) - unless
 held by bit n of the low bytes of `Field_ScriptFlags2 | Field_ScriptFlags`.
@@ -87,7 +87,7 @@ cleared, and then:
   `Field_ObjectTalk(context)` - and if that returns non-zero and
   `Sprite_Current +7` lacks bit 3, `+0x85` takes the direction's low three
   bits and the sprite turns: to its own direction (`+7` bit 1) or to face
-  `ObjTrio`'s first member (`(ObjTrio[8] ^ 4) & 7`), through
+  `Party_Members`'s first member (`(Party_Members[8] ^ 4) & 7`), through
   `Sprite_FaceDirection`, and `+0x85` gets bit 0 for a sprite whose `+1` is
   0x0A. Without bit 4, `Field_ObjectIdle(object)`.
 - otherwise: context bit 0 - `Field_ObjectLinked()`, and **nothing else for
@@ -157,7 +157,7 @@ callees` in `symbols.toml`), all `hypothesis`:
 | `0x494030` | `Effect_RunObjects` | the 20 `Effect_Objects` through `[0x655350 + +5 * 4]` |
 | `0x455250` | `Field_RunSlots` | 8 records of 0x10 at `0x9035C0`, `0x455300(i)` for each with bit 0 |
 | `0x454AD0` | `MoveScript_TintFrame` | walks `MoveScript_TintRecords`; its head only |
-| `0x56D690` | `Field_ModeDispatch` | `call [[0x662C80 + Cond_ByteFA * 4]]`, tail `jmp 0x56D8B0` |
+| `0x56D690` | `Field_ModeDispatch` | `call [[0x662C80 + Scenario_Chapter * 4]]`, tail `jmp 0x56D8B0` |
 | `0x59E230` | `Field_RunTaskRecords` | 22 records of 0x24 at `0x803160`, three passes by `+0xF`, a local table of nine |
 
 New data: `Field_ObjectHandlers` (`0x65F5F8`, 11 entries, then data),
@@ -200,7 +200,7 @@ Each is in the code's comment and each has a negative control (section 5):
 **Not reproduced, because unobservable:**
 
 - `Field_ObjectsFrame` at `0x517518..0x517529` compares the sprite's direction
-  with `ObjTrio`'s, `setne`s the answer, XORs it with 4 and branches to skip
+  with `Party_Members`'s, `setne`s the answer, XORs it with 4 and branches to skip
   the turn if the result is 0 - which it never is (0 ^ 4 or 1 ^ 4). A dead
   test with no effect; ours has no branch. (The PSX `FUN_801A16E0` has no
   such test either.)
@@ -223,7 +223,7 @@ their own call, so it now accepts an `E8` at offset 0 when the call list
 re-aims offset 0 (our patches are `E9`, the tracer's `CC`).
 
 One round: one of the twelve; every byte of the 30 objects, the 4 extra,
-`ObjTrio`, both sprite lists, the flag words, counts and draw bytes random,
+`Party_Members`, both sprite lists, the flag words, counts and draw bytes random,
 then each object's tested bytes seeded (present or not, types 9 / 0x0A,
 handler index within the table, `+9` zero half the time, context bit 5 half
 the time, `+0x84` mostly 0..4, `+0x9C` at 0x1D..0x20, heights from a few

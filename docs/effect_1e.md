@@ -16,8 +16,8 @@ named. No route recorded so far enters any of the 48: fuzz only (section 9).
 one is a step of the **leader's state 9**: `Field_LeaderStates[9]` (`0x528880`,
 not in the cut) jumps through a twelve-entry table by `Sprite_Current +2`, and
 each entry is a stage dispatcher that jumps through its own steps table by
-`+3`. `Field_LeaderFrame` runs it for `ObjTrio`'s first member only
-(`symbols.toml`), so `Sprite_Current` is the leader's `ObjTrio` record, not an
+`+3`. `Field_LeaderFrame` runs it for `Party_Members`'s first member only
+(`symbols.toml`), so `Sprite_Current` is the leader's `Party_Members` record, not an
 `Effect_Objects` record. What these steps drive is effect records 0..6 (their
 state bytes and words), FE1's panel draws, the music and one `Sprite_Objects`
 record - so the code sits beside the effect engine, but it is a field-action
@@ -29,7 +29,7 @@ names cells 0x400 below the ones that hold them (`0x660240` ..; section 5).
 
 ## 1. What each function does
 
-Names by shape (`FishingPanel_`, after FE1's `FieldPanel_*` draws they call;
+Names by shape (`FishingPanel_`, after FE1's `FishingPanel_*` draws they call;
 `S<n>` the stage, `+2`'s value). What the machine is **in the game** is not
 stated here: nothing in the code names it, and the owner has not said
 (CLAUDE.md, game facts come from the owner). The cells it drives:
@@ -42,7 +42,7 @@ stated here: nothing in the code names it, and the owner has not said
 | records 1..6 | `+1` state bytes the stages advance or wait on; record 4 `+6` a mode; record 5 `+0xA` a counter and `+0x10` a frame; record 6 `+6` a three-way choice, `+0xB` a hold |
 | `0x939A1C` | a `Sprite_Objects` index (0xFF: none - stage 1's step 0, `0x5289C0`, writes it); that record's `+1`, `+6` (a kind), `+0x1C`, `+0x38`, `+0x9C` (the fish's size) |
 | `0x939A20` / `0x939A24` | pointers to a 10-byte and a 20-byte record in image tables (`0x66A4E8` / `0x66A528`, set by `0x52B250` from `0x904130` / `0x90412E`) |
-| `0x939A28` | `FieldPanel_DrawBlink`'s switch: set when the size beats the kind's record |
+| `0x939A28` | `FishingPanel_DrawBlink`'s switch: set when the size beats the kind's record |
 | `0x6BC71C` / `0x6BC71D` | the pose before / now (0, 1, 2); `0x52B1B0` sounds when they differ |
 | `0x9040EC + kind` | `Fish_RecordSizes`: the record size of each fish kind (a save-block byte; 0 never caught) |
 | `0x90412E` / `0x90412F` | an item byte `Inventory_Remove` is handed, cleared when it refuses |
@@ -115,7 +115,7 @@ mov al, [ecx + 3]; jmp [eax * 4 + T]`).
 | `FishingPanel_S8` | `0x52A350` | 0x12 | Stages[8] | dispatcher |
 | `FishingPanel_S8Leave` | `0x52A370` | 0x74 | Stage8Steps[0] | wait word clear: `Task_Sleep(1)`, the camera to (0xF0000, 0x3C0000), `Field_ViewReset`, `0x52CE20` (the effect records cleared), `Transition_Start(3)`, the standing animation by `Field_State +0x89` |
 | `FishingPanel_S8End` | `0x52A3F0` | 0x28 | [1] | wait word clear: stage 1, `+3` = `+4` = 0 |
-| `FishingPanel_S9` | `0x52A420` | 0x17 | Stages[9] | `FieldPanel_DrawShade`, then the dispatch (`+3` read after the call) |
+| `FishingPanel_S9` | `0x52A420` | 0x17 | Stages[9] | `FishingPanel_DrawShade`, then the dispatch (`+3` read after the call) |
 | `FishingPanel_S9Begin` | `0x52A440` | 0x3D | Stage9Steps[0] | record 3 idle: `Music_FadeOut(0x10)`, sound 0x102, record 6 `+1` up, `+6` = 0 |
 | `FishingPanel_S9Wait` | `0x52A480` | 0x12 | [1] | record 6 at 3: `+3` up |
 | `FishingPanel_S9Menu` | `0x52A4A0` | 0x211 | [2] | record 6's three-way choice by the auto-repeated up / down; cancel and confirm move record 6 `+1` (3 / 4 -> 5, 8 -> 0xB, 0xE -> 0xF, by the choice for confirm); at step 2 the choice's message and the hand |
@@ -145,7 +145,7 @@ capstone) or computes the same 32 bits:
   `S1Out`, `S1Box2In`, `S1Box2Out`, `S4HeaderIn`, `S4Result` and `S4Out`
   multiply that whole value (box 3 at `0x6C - 0x50 * (hi | +9)`). Ours computes
   the same 32 bits (`PtrHi`). The callees read 16 bits of it: 
-  `FieldPanel_DrawHeader` (`0x52D080`) and `FieldPanel_DrawMessage`
+  `FishingPanel_DrawHeader` (`0x52D080`) and `FishingPanel_DrawMessage`
   (`0x52D560`) hand x and y to `0x52CFE0`'s `movsx word` and `Text_DrawAt`'s
   words.
 - **A callee's leftovers.** `S1Out`'s prompt y and `0x469750`'s y (`movzx dx`
@@ -155,10 +155,10 @@ capstone) or computes the same 32 bits:
   (`mov cl, [..]; push ecx`). The group's callee rows mask each to what the
   callee reads: `0x469750` x, y, w, h `& 0xFFFF` (both of `0x469790` and
   `0x469960` `and ..., 0xFFFF`) and the colour a byte; `Text_DrawAt` x, y
-  words, the colour `& 0xFF` (`0x516B30`); `FieldPanel_DrawKindIcon` x, y
-  words, the kind a byte; `FieldPanel_DrawKindRow` three bytes (its
-  `0x52CE60` `and eax, 0xFF`); `FieldPanel_DrawTotal` and
-  `FieldPanel_DrawMessage` words; `Inventory_Remove` three bytes
+  words, the colour `& 0xFF` (`0x516B30`); `FishingPanel_DrawKindIcon` x, y
+  words, the kind a byte; `FishingPanel_DrawKindRow` three bytes (its
+  `0x52CE60` `and eax, 0xFF`); `FishingPanel_DrawTotal` and
+  `FishingPanel_DrawMessage` words; `Inventory_Remove` three bytes
   (`0x591B60`: `mov bl, [esp + 0xC]`, `mov al, [esp + 0x14]`, `and eax,
   0xFF`); `0x52B330` a word (`and eax, edx; test ax, ax`).
 - `Inventory_Add` (`kU8` in the standard set), `Menu_DrawHand` (`kU16`) and
@@ -169,7 +169,7 @@ capstone) or computes the same 32 bits:
 All 48 are `kSprite` clones in field mode, **not effect mode**: effect mode
 puts `Sprite_Current` on an effect record every round and the disturbance
 keeps it there, while these run on the leader's record. The seed puts
-`Sprite_Current` on `ObjTrio`'s first record two times in three (else one of
+`Sprite_Current` on `Party_Members`'s first record two times in three (else one of
 the first four sprite records, where the field disturbance moves it), and
 the group lists what effect mode would have given it: the regions
 `0x939A00` + 0x30, `0x6BC700` + 0x20, `MessagePools` + 0xE8, `Game_Mode` /
@@ -177,7 +177,7 @@ the group lists what effect mode would have given it: the regions
 FE1's nine panel draws as callees (masks as section 3). 3,000 rounds a
 function, `sprite_span` 5 (stage 9's table, the only one read after a call).
 
-**The seed**, every round: the three `ObjTrio` and four sprite records'
+**The seed**, every round: the three `Party_Members` and four sprite records'
 `+2` random, `+3` below 5 (the dispatcher's own table length for the eight
 dispatchers), `+6` / `+7` 0 or 1, `+9` small, `+0xB` 0..2, `+0xC` 0x8000 /
 0x2000 / 0xA000, `+0x58` 6; the sprite index below 30, the picked record's
@@ -252,7 +252,7 @@ A script (session scratchpad `e1e/controls.py`) planted each change in `effect_1
 | C17 | `FishingPanel_S3Run` | `animation = 6;` -> `animation = 7;` | refused, 419 of 3,000 rounds |
 | C18 | `FishingPanel_S3Run` | `if (step > 0) Tick();` -> `if (step >= 0) Tick();` | refused, 255 of 3,000 rounds |
 | C19 | `FishingPanel_S3Run` | `SetL(at::kEff0StepZ, static_cast<U>(Long(r + 4)));` -> `SetL(at::kEff0StepZ, static_cast<U>(Long(r + 8)));` | refused, 70 of 3,000 rounds |
-| C20 | `FishingPanel_S3Hold` | `MoveScript_F3Divisor = 0x40;` -> `MoveScript_F3Divisor = 0x41;` | refused, 2,056 of 3,000 rounds |
+| C20 | `FishingPanel_S3Hold` | `MapView_FollowStep = 0x40;` -> `MapView_FollowStep = 0x41;` | refused, 2,056 of 3,000 rounds |
 | C21 | `FishingPanel_S3End` | `if (Field_Kind2Hold != 0 || B(at::kEff3State) != 0) return;` -> `if (Field_Kind2Hold != 0) return;` | refused, 1,215 of 3,000 rounds |
 | C22 | `FishingPanel_S4` | `FishingPanel_Stage4Steps, FishingPanel_Stage4Steps_count);` -> `FishingPanel_Stage4Steps + 1, FishingPanel_Stage4Steps_count);` | refused, 3,000 of 3,000 rounds |
 | C23 | `FishingPanel_S4Begin` | `SH_CALL(Music_FadeOut)(8);` -> `SH_CALL(Music_FadeOut)(9);` | refused, 3,000 of 3,000 rounds |
@@ -268,7 +268,7 @@ A script (session scratchpad `e1e/controls.py`) planted each change in `effect_1
 | C33 | `FishingPanel_S4IconIn` | `PickedKind("FishingPanel_S4IconIn"); Icon(48u * S()[9] + 0x80u, kind);` -> `PickedKind("FishingPanel_S4IconIn"); Icon(48u * S()[9] + 0x81u, kind);` | refused, 3,000 of 3,000 rounds |
 | C34 | `FishingPanel_S4RowIn` | `KindRow(PickedKind("FishingPanel_S4RowIn"), 0, row);` -> `KindRow(PickedKind("FishingPanel_S4RowIn"), 1, row);` | refused, 3,000 of 3,000 rounds |
 | C35 | `FishingPanel_S4Count` | `if (B(at::kBlink) != 0) Sound(0x20D);` -> `if (B(at::kBlink) == 0) Sound(0x20D);` | refused, 894 of 3,000 rounds |
-| C36 | `FishingPanel_S4TotalIn` | `Total(30u * S()[9] + 0x9Cu); SH_CALL(FieldPanel_DrawBlink)();` -> `Total(31u * S()[9] + 0x9Cu); SH_CALL(FieldPanel_DrawBlink)();` | refused, 2,413 of 3,000 rounds |
+| C36 | `FishingPanel_S4TotalIn` | `Total(30u * S()[9] + 0x9Cu); SH_CALL(FishingPanel_DrawBlink)();` -> `Total(31u * S()[9] + 0x9Cu); SH_CALL(FishingPanel_DrawBlink)();` | refused, 2,413 of 3,000 rounds |
 | C37 | `FishingPanel_S4Take` | `static_cast<unsigned char>(kind + 0x38)` -> `static_cast<unsigned char>(kind + 0x39)` | refused, 696 of 3,000 rounds |
 | C38 | `FishingPanel_S4Result` | `S()[3] = 0xC;` -> `S()[3] = 0xD;` | refused, 153 of 3,000 rounds |
 | C39 | `FishingPanel_S4ResultWait` | `if (Input_Pressed & 0x60) S()[3] = 0xE;` -> `if (Input_Pressed & 0x60) S()[3] = 0xF;` | refused, 1,067 of 3,000 rounds |
@@ -308,7 +308,7 @@ the same plant with the old switch put back in a scratch build:
 |---|---|---|---|
 | C59 | `FishingPanel_S3Run` | record 4's state read once on entry, not again after `Effect3Mode(1)` (case 0) | refused, 1 of 3,000 rounds; under `h % 12` 0 |
 | C60 | `FishingPanel_S3Run` | the pose for `0x6BC71C` read before `0x52B2E0`, not after `0x52B370` (case 3) | refused, 1,000 of 3,000 rounds; under `h % 12` 989 |
-| C61 | `FishingPanel_S1Out` | `+6` read on entry, not after `FieldPanel_DrawBox3` (case 6) | refused, 2 of 3,000 rounds; under `h % 12` 2 |
+| C61 | `FishingPanel_S1Out` | `+6` read on entry, not after `FishingPanel_DrawBox3` (case 6) | refused, 2 of 3,000 rounds; under `h % 12` 2 |
 | C62 | `FishingPanel_S3Run` | record 0's y step read before `0x52B1B0`, not after (case 9) | refused, 7 of 3,000 rounds; under `h % 12` 0 |
 
 All four refused. C59 and C62 test only the formerly dead cases (0 under the
@@ -340,7 +340,7 @@ counts moved by a few rounds at most (C2 549, C15 80, C19 62, C31 71).
 section 7):** the seed puts `FishingPanel_S9Menu`'s record 6 on choice 2 and
 state 0xE half the time (the one pair whose confirm the original leaves be),
 and `FishingPanel_S1Out`'s slide at 4 (one short of its end) half the time;
-`FieldPanel_DrawBox3`'s stand-in (`Box3Effect`) turns the record's `+6` over
+`FishingPanel_DrawBox3`'s stand-in (`Box3Effect`) turns the record's `+6` over
 half the time under `S1Out`, which reads it again after the box. Of 3,000:
 **C58 3 -> 62, C61 2 -> 791**; C12 23, C42 40.
 

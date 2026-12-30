@@ -122,7 +122,7 @@ void CallCell(const char* who, std::uint32_t table, unsigned index, unsigned ent
 // phase: +9 down, at 0 the target flags 0x10 and +1 on).
 using VoidFn = void (__cdecl*)();
 
-// A pool task's frame (Icebreath_Task, Thunderbreath_Task): every record with
+// A pool task's frame (FrostBreath_Task, Thunderbreath_Task): every record with
 // bit 0 run through `dispatch` as Sprite_Current, its +0x80 the owner, both put
 // back after each. The task and the owner are read once, before the loop.
 void RunPool(std::uint32_t pool, unsigned n, void (__cdecl* dispatch)()) {
@@ -171,7 +171,7 @@ unsigned char Alloc(std::uint32_t pool, unsigned n) {
 // party caster, else a fixed dx / dy (+0xC / +0x10) by the direction byte +8.
 void OffsetByDirection() {
     if (Mem(::bof3::Img(at::kActor))[0] < 3) {
-        MH_CALL(MagicFx_FormationOffset)();
+        MH_CALL(MagicFx_DragonFormOffset)();
         return;
     }
     unsigned char* const sc = Sc();
@@ -384,12 +384,12 @@ std::uint16_t MoteAngleMagicS29(const unsigned char* s) {
 }  // namespace
 
 // original 0x4DE8C0: the kind-2 task. A two-entry stack table by +1 -
-// Icebreath_Start, BattleFx_Finish - then draw mode 0x35, the mote pool run
+// FrostBreath_Start, BattleFx_Finish - then draw mode 0x35, the mote pool run
 // through IcePool_Dispatch, draw mode 0x15.
-S28_EXPORT void __cdecl Icebreath_Task(void) {
-    static constexpr std::uint32_t kPhases[2] = {bof3::addr::Icebreath_Start, bof3::addr::BattleFx_Finish};
+S28_EXPORT void __cdecl FrostBreath_Task(void) {
+    static constexpr std::uint32_t kPhases[2] = {bof3::addr::FrostBreath_Start, bof3::addr::BattleFx_Finish};
     const unsigned phase = Sc()[1];
-    if (phase >= 2) PastTable("Icebreath_Task", phase, 2);
+    if (phase >= 2) PastTable("FrostBreath_Task", phase, 2);
     magic_harness::Phase(kPhases[phase])();
     DrawMode(0x35);
     RunPool(::bof3::Img(BreathMote_Pool_addr), kMotes, MH_CALL(IcePool_Dispatch));
@@ -402,7 +402,7 @@ S28_EXPORT void __cdecl Icebreath_Task(void) {
 // the angle from there to the centre); +0xB 0, then 90 motes (+0x80 the task,
 // +1 i & 1, +9 (i / 4) x 3 + 1) counted in +0xB; sound 0x102; the target
 // flags 0x10; +9 0, +1 on. The pool's answer is used unchecked.
-S28_EXPORT void __cdecl Icebreath_Start(void) {
+S28_EXPORT void __cdecl FrostBreath_Start(void) {
     ClearPool(::bof3::Img(BreathMote_Pool_addr), kMotes);
     Sc()[8] = Owner()[8];
     MH_CALL(MagicFx_CenterOnSide)();
@@ -658,7 +658,7 @@ S28_EXPORT void __cdecl Thunderbreath_Start(void) {
     Sc()[8] = Owner()[8];
     CopyOwnerPosition();
     MH_CALL(BattleActor_UpdateScreenXY)();
-    MH_CALL(MagicFx_FormationOffset)();
+    MH_CALL(MagicFx_DragonFormOffset)();
     rv::Store<unsigned>(rv::Current<records::BattleTask>()->screen_x, static_cast<std::uint16_t>(rv::Current<records::BattleTask>()->screen_x) + static_cast<std::uint16_t>(rv::Current<records::BattleTask>()->step_x));
     rv::Store<unsigned>(rv::Current<records::BattleTask>()->screen_y, static_cast<std::uint16_t>(rv::Current<records::BattleTask>()->screen_y) + static_cast<std::uint16_t>(rv::Current<records::BattleTask>()->step_z));
     Sc()[0xB] = 0;
@@ -1598,8 +1598,8 @@ S29_EXPORT unsigned char __cdecl DivineMote_Alloc(void) {
 }
 
 void BreathMote_Inject() {
-    BOF3_INJECT(Icebreath_Task);
-    BOF3_INJECT(Icebreath_Start);
+    BOF3_INJECT(FrostBreath_Task);
+    BOF3_INJECT(FrostBreath_Start);
     BOF3_INJECT(IcePool_Dispatch);
     BOF3_INJECT(BreathMote_Task);
     BOF3_INJECT(BreathMote_Launch);

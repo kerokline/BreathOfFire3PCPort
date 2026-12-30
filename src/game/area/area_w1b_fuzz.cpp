@@ -148,12 +148,12 @@ unsigned TimerWord() {
 void Seed42(unsigned k) {
     SeedActiveMember();
     // the leader's effect-state index inside the table, its entry 1 most of the time
-    if (ah::Often()) Mem(ObjTrio_addr + 0x89)[0] = static_cast<unsigned char>(ah::Next() % 24);
-    if (ah::Often()) Mem(Character_IndexById_addr + Mem(ObjTrio_addr + 0x89)[0] % 24)[0] = static_cast<unsigned char>(ah::Often() ? 1 : AH_PICK(0, 2, 0x81));
+    if (ah::Often()) Mem(Party_Members_addr + 0x89)[0] = static_cast<unsigned char>(ah::Next() % 24);
+    if (ah::Often()) Mem(Character_IndexById_addr + Mem(Party_Members_addr + 0x89)[0] % 24)[0] = static_cast<unsigned char>(ah::Often() ? 1 : AH_PICK(0, 2, 0x81));
     Mem(Area42_Rank_addr)[0] = static_cast<unsigned char>(ah::Often() ? ah::Next() % 3 : ah::Next());
     SetWord(Mem(::bof3::Img(at::kTailTimer.v)), TimerWord());
-    Mem(AreaW0c_TailSub_addr)[0] = static_cast<unsigned char>(ah::Often() ? AH_PICK(0, 1, 2, 0x3C, 0xFF) : ah::Next());
-    Mem(AreaW0a_TailKind_addr)[0] = static_cast<unsigned char>(ah::Often() ? AH_PICK(7, 7, 6, 8, 0x87) : ah::Next());
+    Mem(FieldTail_Arg_addr)[0] = static_cast<unsigned char>(ah::Often() ? AH_PICK(0, 1, 2, 0x3C, 0xFF) : ah::Next());
+    Mem(FieldTail_Kind_addr)[0] = static_cast<unsigned char>(ah::Often() ? AH_PICK(7, 7, 6, 8, 0x87) : ah::Next());
     switch (k) {
     case k42Choice:
         Mem(AreaW0c_ChoiceAnswer_addr)[0] = static_cast<unsigned char>(ah::Often() ? AH_PICK(0, 1, 2, 3, 4, 5, 0xFF, 0x80, 0x7F) : ah::Next());
@@ -169,16 +169,16 @@ void Seed42(unsigned k) {
         }
         break;
     case k42Tail:
-        Mem(AreaW0c_TailState_addr)[0] = TailState({0, 0, 1, 2, 3, 4, 5, 6, 7, 10, 10, 10});
+        Mem(FieldTail_State_addr)[0] = TailState({0, 0, 1, 2, 3, 4, 5, 6, 7, 10, 10, 10});
         if (ah::Often()) Field_Kind2Hold = static_cast<unsigned char>(ah::Half() ? 0 : ah::Next() | 1);
-        if (ah::Often()) Mem(AreaW0c_TailSub_addr)[0] = static_cast<unsigned char>(ah::Next() % 8); // a slot of the fuzz's records
+        if (ah::Often()) Mem(FieldTail_Arg_addr)[0] = static_cast<unsigned char>(ah::Next() % 8); // a slot of the fuzz's records
         if (ah::Often()) {
-            unsigned char* const e = Mem(Effect_Objects_addr + (Mem(AreaW0c_TailSub_addr)[0] % 8) * 0x80);
+            unsigned char* const e = Mem(Effect_Objects_addr + (Mem(FieldTail_Arg_addr)[0] % 8) * 0x80);
             e[0] = static_cast<unsigned char>(ah::Half() ? e[0] & 0xFE : e[0] | 1);
         }
         break;
     case k42Init:
-        Cond_ByteFD = static_cast<unsigned char>(ah::Often() ? AH_PICK(0, 0, 1, 1, 2, 0xFF) : ah::Next());
+        Area_ZoneId = static_cast<unsigned char>(ah::Often() ? AH_PICK(0, 0, 1, 1, 2, 0xFF) : ah::Next());
         break;
     default:
         break;
@@ -196,18 +196,18 @@ void Args42(unsigned k, U* a) {
 
 // Area 42's disturbance: what its functions read again after a call - the
 // rank (CheckAll's re-read), the tail bytes and the countdown word, the tail
-// kind (the step hook reads it after its calls), Cond_ByteFD (the init reads
+// kind (the step hook reads it after its calls), Area_ZoneId (the init reads
 // it again), Field_ActiveMember (re-read after the calls).
 void Disturb42(U h) {
     const unsigned v = (h >> 8) & 0xFF;
     switch ((h >> 16) % 7) {
     case 0: Mem(Area42_Rank_addr)[0] = static_cast<unsigned char>(v % 3); break;
-    case 1: Mem(AreaW0c_TailSub_addr)[0] = static_cast<unsigned char>(v); break;
+    case 1: Mem(FieldTail_Arg_addr)[0] = static_cast<unsigned char>(v); break;
     case 2: SetWord(Mem(::bof3::Img(at::kTailTimer.v)), (h >> 8) & 0xFFFF); break;
-    case 3: Mem(AreaW0a_TailKind_addr)[0] = static_cast<unsigned char>(v & 1 ? 7 : v); break;
-    case 4: Cond_ByteFD = static_cast<unsigned char>(v % 3); break;
+    case 3: Mem(FieldTail_Kind_addr)[0] = static_cast<unsigned char>(v & 1 ? 7 : v); break;
+    case 4: Area_ZoneId = static_cast<unsigned char>(v % 3); break;
     case 5: ah::SetPointer(Field_ActiveMember_addr, SomeRecord(h >> 24)); break;
-    case 6: Mem(AreaW0c_TailState_addr)[0] = static_cast<unsigned char>(v % 11); break;
+    case 6: Mem(FieldTail_State_addr)[0] = static_cast<unsigned char>(v % 11); break;
     default: break;
     }
 }
@@ -309,17 +309,17 @@ void Seed44(unsigned k) {
     Mem(::bof3::Img(at::kCells44.v))[0] = static_cast<unsigned char>(ah::Next());
     switch (k) {
     case k44Init:
-        Cond_ByteFD = static_cast<unsigned char>(ah::Often() ? AH_PICK(0, 1, 1, 2, 3, 0xFF) : ah::Next());
+        Area_ZoneId = static_cast<unsigned char>(ah::Often() ? AH_PICK(0, 1, 1, 2, 3, 0xFF) : ah::Next());
         break;
     case k44Switch: {
         g_switch44 = ah::Next() % 4;
         const unsigned char* const r = Mem(Area44_Switches_addr + g_switch44 * 5);
-        Mem(ObjTrio_addr + 0x8)[0] = static_cast<unsigned char>(ah::Often() ? r[2] & 0xF : ah::Next());
+        Mem(Party_Members_addr + 0x8)[0] = static_cast<unsigned char>(ah::Often() ? r[2] & 0xF : ah::Next());
         break;
     }
     case k44TailA:
     case k44TailB:
-        Mem(AreaW0c_TailState_addr)[0] = TailState({0, 0, 1, 1, 10, 10, 11, 11, 20, 20});
+        Mem(FieldTail_State_addr)[0] = TailState({0, 0, 1, 1, 10, 10, 11, 11, 20, 20});
         if (ah::Often()) Mem(Sprite_ObjectsExtra_addr)[9] = 0;
         if (ah::Often()) Mem(Sprite_ObjectsExtra_addr + 0xa4)[9] = 0;
         break;
@@ -347,7 +347,7 @@ void Disturb44(U h) {
     case 0: Mem(::bof3::Img(at::kCells44.v))[0] = static_cast<unsigned char>(v); break;
     case 1: {
         static const unsigned char kStates[] = {1, 0xA, 0xB, 0x14, 0, 2};
-        Mem(AreaW0c_TailState_addr)[0] = kStates[v % 6];
+        Mem(FieldTail_State_addr)[0] = kStates[v % 6];
         break;
     }
     case 2: Field_MemberCount = static_cast<unsigned char>(1 + v % 3); break;
@@ -540,7 +540,7 @@ const ah::DataTable kTables45[] = {
 };
 
 ah::Region g_regions45[] = {
-    {AreaW0b_MapMode_addr, 1},
+    {WorldMap_HudMode_addr, 1},
     {0x7E0918, 1},                // Draw_PassFlags
     {0x7E0670, 4},                // Gfx_PacketNext
     {0, kPacketBytes},            // g_packets (set at start-up)
@@ -562,8 +562,8 @@ unsigned char* Obj() { return Sprite_Current; }
 // The leader's cell words as bytes, and one Area45_Cells record planted with
 // them (the search has no bound), a sentinel in the last record.
 void PlantCell(bool random_place) {
-    unsigned char* const cx = Mem(ObjTrio_addr + 0x36);
-    unsigned char* const cz = Mem(ObjTrio_addr + 0x3a);
+    unsigned char* const cx = Mem(Party_Members_addr + 0x36);
+    unsigned char* const cz = Mem(Party_Members_addr + 0x3a);
     cx[1] = 0;
     cz[1] = 0;
     const U n = (at::kA45CellsEnd.v - Area45_Cells_addr) / 4;
@@ -584,17 +584,17 @@ void PlantCell(bool random_place) {
 void Disturb45(U h) {
     const unsigned v = (h >> 8) & 0xFF;
     switch ((h >> 16) % 12) {
-    case 0: Mem(AreaW0b_MapMode_addr)[0] = static_cast<unsigned char>(v % 4 == 0 ? v : v % 3); break;
+    case 0: Mem(WorldMap_HudMode_addr)[0] = static_cast<unsigned char>(v % 4 == 0 ? v : v % 3); break;
     case 1: Draw_PassFlags = static_cast<unsigned char>(Draw_PassFlags ^ (v & 1 ? 4 : 0x1B)); break;
     case 2: Field_ScriptFlags = static_cast<unsigned short>(Field_ScriptFlags ^ (v & 1 ? 0x100 : 0x4000)); break;
     case 3: Field_ScriptFlags2 = static_cast<unsigned short>(Field_ScriptFlags2 ^ 0x1000); break;
-    case 4: Mem(AreaW0c_TailState_addr)[0] = static_cast<unsigned char>(v % 3); break;
+    case 4: Mem(FieldTail_State_addr)[0] = static_cast<unsigned char>(v % 3); break;
     case 5: Game_Mode = static_cast<unsigned short>(Game_Mode ^ 1); break;
-    case 6: Cond_ByteFA = static_cast<signed char>(v % 16); break;
-    case 7: SetWord(Mem(AreaW0b_Place_addr), v); break;
+    case 6: Scenario_Chapter = static_cast<signed char>(v % 16); break;
+    case 7: SetWord(Mem(AreaEntry_PendingArea_addr), v); break;
     case 8: Mem(::bof3::Img(at::kLeaderCellX.v) + (v & 1) * 2)[0] = static_cast<unsigned char>(v); break;
-    case 9: Mem(AreaW0b_PartySet_addr)[0] = static_cast<unsigned char>(v & 1 ? 0xC : v); break;
-    case 10: case 11: Mem(v & 1 ? (ObjTrio_addr + 0x36) : (ObjTrio_addr + 0x3a))[0] = static_cast<unsigned char>(h >> 24); break; // the settle re-plants its record
+    case 9: Mem(PartySet_Current_addr)[0] = static_cast<unsigned char>(v & 1 ? 0xC : v); break;
+    case 10: case 11: Mem(v & 1 ? (Party_Members_addr + 0x36) : (Party_Members_addr + 0x3a))[0] = static_cast<unsigned char>(h >> 24); break; // the settle re-plants its record
     default: break;
     }
 }
@@ -616,21 +616,21 @@ void Seed45(unsigned k) {
     o[1] = static_cast<unsigned char>(o[1] % 5);
     PlantCell(true);
     const auto leave = [o] {
-        Mem(AreaW0b_MapMode_addr)[0] = static_cast<unsigned char>(ah::Often() ? AH_PICK(0, 0, 1, 2) : ah::Next());
+        Mem(WorldMap_HudMode_addr)[0] = static_cast<unsigned char>(ah::Often() ? AH_PICK(0, 0, 1, 2) : ah::Next());
         if (ah::Often()) o[0xB] = static_cast<unsigned char>(ah::Half() ? 0 : ah::Next() | 1);
         if (ah::Often()) Field_Request = static_cast<unsigned char>(AH_PICK(0, 2, 5, 1, 3));
         Field_ScriptFlags = static_cast<unsigned short>(ah::Often() ? Field_ScriptFlags & ~0x100u : Field_ScriptFlags | 0x100u);
     };
     switch (k) {
     case kPlaceMessage: {
-        Mem(AreaW0c_TailState_addr)[0] = static_cast<unsigned char>(ah::Often() ? AH_PICK(0, 0, 0, 1, 1, 2, 0xFF, 0x80) : ah::Next());
-        Cond_ByteFA = static_cast<signed char>(ah::Often() ? AH_PICK(1, 2, 15, 0, 0xFF, 0x80, 0x7F, 8) : ah::Next());
+        Mem(FieldTail_State_addr)[0] = static_cast<unsigned char>(ah::Often() ? AH_PICK(0, 0, 0, 1, 1, 2, 0xFF, 0x80) : ah::Next());
+        Scenario_Chapter = static_cast<signed char>(ah::Often() ? AH_PICK(1, 2, 15, 0, 0xFF, 0x80, 0x7F, 8) : ah::Next());
         if (ah::Often()) Field_Request = static_cast<unsigned char>(AH_PICK(2, 2, 0, 5, 3));
         // the place in one of the eleven rows, or in none
-        if (ah::Often()) SetWord(Mem(Area45_PlaceMessages_addr + (ah::Next() % 11) * 0x20), Word(Mem(AreaW0b_Place_addr)));
+        if (ah::Often()) SetWord(Mem(Area45_PlaceMessages_addr + (ah::Next() % 11) * 0x20), Word(Mem(AreaEntry_PendingArea_addr)));
         // the found cell's id one of the three sets', or none
         unsigned char* cell = Mem(Area45_Cells_addr);
-        while (!(cell[0] == Mem(ObjTrio_addr + 0x36)[0] && cell[1] == Mem(ObjTrio_addr + 0x3a)[0])) cell += 4;
+        while (!(cell[0] == Mem(Party_Members_addr + 0x36)[0] && cell[1] == Mem(Party_Members_addr + 0x3a)[0])) cell += 4;
         if (ah::Often()) cell[3] = Mem(Area45_NameSets_addr + (ah::Next() % 3) * 5)[0];
         // items held or not, now and then a list ended early
         for (unsigned i = 0; i < 0x74; ++i)
@@ -640,11 +640,11 @@ void Seed45(unsigned k) {
     }
     case kPlateRun:
         if (ah::Half()) Field_ScriptFlags2 = static_cast<unsigned short>(Field_ScriptFlags2 ^ 0x1000);
-        if (ah::Half()) Mem(ObjTrio_addr + 0x9)[0] = static_cast<unsigned char>(AH_PICK(0, 1, 0xFF, 0x80));
+        if (ah::Half()) Mem(Party_Members_addr + 0x9)[0] = static_cast<unsigned char>(AH_PICK(0, 1, 0xFF, 0x80));
         break;
     case kPlateShow:
         o[0xB] = static_cast<unsigned char>(ah::Often() ? AH_PICK(1, 1, 1, 2, 3, 4, 0, 5) : ah::Next());
-        SetWord(Mem(Area45_PlateAnims_addr + (ah::Next() % 10) * 4), Word(Mem(AreaW0b_Place_addr)));
+        SetWord(Mem(Area45_PlateAnims_addr + (ah::Next() % 10) * 4), Word(Mem(AreaEntry_PendingArea_addr)));
         break;
     case kPlateGrow:
     case kPlateShrink:
@@ -656,7 +656,7 @@ void Seed45(unsigned k) {
         Game_Mode = static_cast<unsigned short>(ah::Often() ? AH_PICK(0, 2, 1, 0x101) : ah::Next());
         if (ah::Often()) o[7] = static_cast<unsigned char>(ah::Half() ? 1 : AH_PICK(0, 2, 3, 4));
         if (ah::Often()) o[0xB] = o[7];
-        if (ah::Often()) rv::Store<std::int32_t>(rv::As<records::SpriteHead>(o)->work_18, static_cast<std::int32_t>(Word(Mem(AreaW0b_Place_addr)) | (ah::Half() ? 0 : 0x10000u)));
+        if (ah::Often()) rv::Store<std::int32_t>(rv::As<records::SpriteHead>(o)->work_18, static_cast<std::int32_t>(Word(Mem(AreaEntry_PendingArea_addr)) | (ah::Half() ? 0 : 0x10000u)));
         if (ah::Often()) Field_Request = static_cast<unsigned char>(AH_PICK(0, 5, 2));
         break;
     case kHudRun: o[1] = static_cast<unsigned char>(ah::Next() % 2); break;
@@ -666,14 +666,14 @@ void Seed45(unsigned k) {
     case kRecord4Run: o[1] = static_cast<unsigned char>(ah::Next() % 2); break;
     case kFrameSlideIn:
         if (ah::Often()) rv::Store<unsigned>(rv::As<records::SpriteHead>(o)->screen_x, AH_PICK(0, 0xFFFF, 1, 0xFFF0, 0x7FF0, 0x7FFF, 0xFFD0));
-        Mem(AreaW0b_MapMode_addr)[0] = static_cast<unsigned char>(ah::Often() ? AH_PICK(2, 0, 1) : ah::Next());
+        Mem(WorldMap_HudMode_addr)[0] = static_cast<unsigned char>(ah::Often() ? AH_PICK(2, 0, 1) : ah::Next());
         break;
     case kFrameHold:
-        Mem(AreaW0b_MapMode_addr)[0] = static_cast<unsigned char>(ah::Often() ? AH_PICK(2, 0, 1, 0x82) : ah::Next());
+        Mem(WorldMap_HudMode_addr)[0] = static_cast<unsigned char>(ah::Often() ? AH_PICK(2, 0, 1, 0x82) : ah::Next());
         break;
     case kFrameSlideOut:
         if (ah::Often()) rv::Store<unsigned>(rv::As<records::SpriteHead>(o)->screen_x, AH_PICK(0xFFE0, 0xFFE1, 0xFFDF, 0x8000, 0x800F, 0x8010, 0x10));
-        Mem(AreaW0b_MapMode_addr)[0] = static_cast<unsigned char>(ah::Often() ? AH_PICK(2, 0, 1, 0x82) : ah::Next());
+        Mem(WorldMap_HudMode_addr)[0] = static_cast<unsigned char>(ah::Often() ? AH_PICK(2, 0, 1, 0x82) : ah::Next());
         break;
     case kBoxSlideIn:
         if (ah::Often()) rv::Store<unsigned>(rv::As<records::SpriteHead>(o)->screen_y, AH_PICK(0xD1, 0xD2, 0xD3, 0xF0, 0x800A, 0x8009, 0));
@@ -704,7 +704,7 @@ void Seed45(unsigned k) {
         if (ah::Half()) SetLong(Mem(Gfx_UnpackScratch_addr + 0x1f000), 0);
         if (ah::Half()) Field_ScriptFlags2 = static_cast<unsigned short>(Field_ScriptFlags2 & ~0x1000u);
         if (ah::Half()) Field_ScriptFlags = static_cast<unsigned short>(Field_ScriptFlags & ~0x4000u);
-        if (ah::Half()) Mem(AreaW0b_PartySet_addr)[0] = static_cast<unsigned char>(AH_PICK(0xC, 0x8C, 0xB, 0xFF));
+        if (ah::Half()) Mem(PartySet_Current_addr)[0] = static_cast<unsigned char>(AH_PICK(0xC, 0x8C, 0xB, 0xFF));
         break;
     case kRecord8Place:
         if (ah::Often()) o[8] = static_cast<unsigned char>(ah::Next() % 4);
@@ -770,8 +770,8 @@ const ah::Callee kCallees46[] = {
 };
 void Seed46(unsigned k) {
     Mem(::bof3::Img(at::kDrop46.v))[0] = static_cast<unsigned char>(ah::Often() ? AH_PICK(0, 1, 2, 3, 0xFF) : ah::Next());
-    if (k == k46Tail) Mem(AreaW0c_TailState_addr)[0] = TailState({0, 0, 1, 1, 10, 10, 11, 11});
-    if (k == k46Step) Cond_ByteFA = static_cast<signed char>(ah::Often() ? AH_PICK(7, 8, 9, 0, 0xFF, 0x80, 0x7F) : ah::Next());
+    if (k == k46Tail) Mem(FieldTail_State_addr)[0] = TailState({0, 0, 1, 1, 10, 10, 11, 11});
+    if (k == k46Step) Scenario_Chapter = static_cast<signed char>(ah::Often() ? AH_PICK(7, 8, 9, 0, 0xFF, 0x80, 0x7F) : ah::Next());
 }
 // The step hook's (x, z): z at the bound 0x218000 (one either side, a
 // negative, anything), the columns 0xE..0x10.
@@ -784,10 +784,10 @@ void Args46(unsigned k, U* a) {
         a[1] = (Cond_Flags_addr + 0xa0);
     }
 }
-// Area 46's disturbance: Cond_ByteFA (the step hook reads it after its calls).
+// Area 46's disturbance: Scenario_Chapter (the step hook reads it after its calls).
 void Disturb46(U h) {
     static const unsigned char kChapters[] = {7, 8, 9, 0, 0xFF, 0x80};
-    if ((h >> 16) % 2 == 0) Cond_ByteFA = static_cast<signed char>(kChapters[(h >> 8) % 6]);
+    if ((h >> 16) % 2 == 0) Scenario_Chapter = static_cast<signed char>(kChapters[(h >> 8) % 6]);
 }
 
 // ===========================================================================

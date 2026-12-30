@@ -75,7 +75,9 @@ predictable for our pair:
   both sides (text probe §3), so that one is safe — but a compiler may turn a
   small switch into a compare chain on one side and a table on the other, which
   changes node and edge counts outright.
-- **Inlining changes the graph.** Our `Window_Task` case exactly: PC `0x595450`
+- **Inlining changes the graph.** (Corrected 2026-09-22: the pair used as the
+  example here was wrong, a mis-cut function and not inlining,
+  [`window-task.md`](../window-task.md) section 1.) Our `Window_Task` case exactly: PC `0x595450`
   is 613 instructions against a much smaller PSX counterpart, and is
   `hypothesis` for that reason. MD-Index would not match that pair, and should
   not.

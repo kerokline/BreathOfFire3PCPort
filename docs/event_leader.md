@@ -12,7 +12,7 @@ routes) is the coordinator's, after the merge.
 Group DC of the eighth parallel round
 ([`takeover-queue-round8.md`](takeover-queue-round8.md)). The layer is the
 one [`field-event.md`](field-event.md) (group B) and
-[`event-ops.md`](event-ops.md) (group V1) read: `ObjTrio` `0x802D40` is the
+[`event-ops.md`](event-ops.md) (group V1) read: `Party_Members` `0x802D40` is the
 party, stride `0x14C`, member 0 the leader; `Sprite_Current` and
 `Field_State` point into it. Every function is a faithful replacement, so no
 `DIVERGENCE.md` entry is owed. Candidate defects of Capcom's are in section
@@ -50,7 +50,7 @@ ops) sit at `0x660960` between the control steps and the swap steps.
 What sets each state was read from its setter: 3 `Field_LeaderSwapTest`
 (Field_ScriptFlags2 bit 10), 4 `Field_LeaderMenuTest` (bit 11), 5
 `Field_LeaderStepLands` on `Field_EncounterDue` (bit 12), 7
-`Field_LeaderTalkTest` on a passage cell, 10 `Field_LeaderCheckTest` /
+`Field_LeaderTalkTest` on a passage cell, 10 `Field_LeaderActionTest` /
 `Field_LeaderEffectTest`. Each state's last step clears its bit. The names
 ("swap", "menu", "encounter", "passage", "action") follow those setters;
 what the player sees in each was not checked in game and the names are
@@ -69,7 +69,7 @@ Extents by recursive descent (capstone, 2026-09-25; every jump internal,
 | `Field_SwapGather` | `0x52E9F0` | 0x1A4 | swap 0 | each member finds its spot; the ones after the leader that do fade (state 3) |
 | `Field_SpotFree` | `0x52EBA0` | 0x7E | 7 calls in the swap | `+9` held at 0 over `Field_WayBlocked`, the ground within 0x40 of the leader's height; the spot to `0x903858` / `0x90385C`, its ground `0x903852` |
 | `Field_SwapSpinOut` | `0x52ED80` | 0xE2 | swap 1 | the leader turns one step a frame, `+9` counting up to 4; the members darken (`+9 * 0xE0` in the three shade bytes) |
-| `Field_SwapExchange` | `0x52EE70` | 0x336 | swap 2 | `ObjTrio_SwapFields` on the members in state 3, their sprites, records and places again; the camera's `Field_Kind2X` / `Z`, `F3Divisor` 0x20 and `FAWord` the height per frame |
+| `Field_SwapExchange` | `0x52EE70` | 0x336 | swap 2 | `Party_Members_SwapFields` on the members in state 3, their sprites, records and places again; the camera's `Field_Kind2X` / `Z`, `F3Divisor` 0x20 and `FAWord` the height per frame |
 | `Field_SwapSpinIn` | `0x52F1B0` | 0x196 | swap 3 | turning on, `+9` down; at 0 the palettes back and the shade cleared |
 | `Field_SwapEnd` | `0x52F350` | 0x38 | swap 4 | once `Field_Kind2Hold` is 0: bit 10 cleared, `MapView_SetElevation`, state 1 |
 | `Field_MenuState` | `0x52F390` | 0x12 | state 4 | the dispatch |
@@ -96,7 +96,7 @@ The long ones in full, as ours has them (each `evidence` field in
 
 - **`Field_LeaderStepLands`**: the run counter `+7` (while running up to
   0x11, else 0); the pace saved; `Field_EquipTick` unless on foot;
-  `Field_Bit20Tick`, `Field_FloorDamage`; `Field_Tile89(0)`, `Field_Tile8A(0)`,
+  `Field_ConfusionTick`, `Field_FloorDamage`; `Field_Tile89(0)`, `Field_Tile8A(0)`,
   `Field_TileD0`, `Field_TileA4` (the last with `MoveCmd_TestFB`), any one
   ending it. On foot: cell `0xAF` is the stored exit (`Field_ChangeArea` of
   `0x937F82`, `0x903860`, `0x90384C`, `0x905B88`; `0x904EE0` = 0, `0x937F98` =
@@ -112,17 +112,17 @@ The long ones in full, as ours has them (each `evidence` field in
   the encounter (unless on foot or `Field_ScriptFlags2 & 0x60`: pace 3,
   bit 12, state 5); pace 3; `Field_LeaderEffectTest` **with the pace saved
   at the start**; `Scenario_ArriveHook` (its whole dword; non-zero stops);
-  `Field_Bit80Tick`; `Field_LeaderWalk` again while `Field_InputHeld &
+  `Field_PoisonTick`; `Field_LeaderWalk` again while `Field_InputHeld &
   (0x903580 | 0xF000)` and neither flag bit; else standing.
 - **`Field_SwapGather`**: slot `i - 1`, the leader's the member count less
   one (the count byte decremented in place). The leader, and every member
-  while `ObjTrio +0x138` bit 0 is set, try the leader's own spot; the
+  while `Party_Members +0x138` bit 0 is set, try the leader's own spot; the
   others the formation spot `0x6608F6[2 * (slot + 2 * the leader's
   direction)]` (two `s8` << 15 on the leader's position) if
   `Field_SpotFree` and `0x52EC20` (the way there, unread) both allow, else
   the leader's. Then sub-state 1 if any member after the leader is in
   state 3, else 4 (straight to the end: nobody could move).
-- **`Field_SwapExchange`**: `ObjTrio_SwapFields(0, 1, 1)` with member 1 in
+- **`Field_SwapExchange`**: `Party_Members_SwapFields(0, 1, 1)` with member 1 in
   state 3 (and `(1, 2, 1)` with member 2 too), else `(0, 2, 1)` for member 2
   alone. Each member in state 3 becomes `Sprite_Current` and `Field_State`:
   `Field_MemberSprite(+0x89, i)`, `+0x138` from the start's `Field_State`,
@@ -130,7 +130,7 @@ The long ones in full, as ours has them (each `evidence` field in
   ones after the leader fade, face the leader's direction ^ 4 and find their
   spot again as the gather does; the spot (whatever `0x903858` holds - the
   fallback's answer is not read) becomes the position. The camera then
-  follows: `Field_Kind2X` / `Z` = the leader's, and `MoveScript_FAWord` =
+  follows: `Field_Kind2X` / `Z` = the leader's, and `MapView_FollowRise` =
   `(s16 leader height - s16 MapView_Elevation) / frames` where frames is
   the larger distance moved `>> 13` (no division at 0).
 - **`Field_PassageOpen`**: the passage entry `e` (`Area_PassageAhead`); the
@@ -231,7 +231,7 @@ tables' 32 entries swapped for numbered recorders in `.data` (ours and the
 copies read the same tables); `Area_Descriptors[0..7]` pointed at fake
 descriptors whose script lists hold tokens. Everything is put back.
 
-**Each round** starts from random bytes over 0x1B63 bytes: `ObjTrio`, 32
+**Each round** starts from random bytes over 0x1B63 bytes: `Party_Members`, 32
 effect objects, the eight actor records, the scratch `0x90384C..`, the
 field's flags and input, the party lists, the passage flags / party set /
 count / return point `0x90410C..0x904154`, the pending walk-in and the
@@ -295,7 +295,7 @@ count is the refusing rounds of that function's 1,000.
 | L14 | StepLands: the stop clears +0x137 | 94 |
 | L15 | StepLands: the input flags not re-read after the ticks | 90 |
 | L16 | StepLands: running counts past 0x11 | 483 |
-| G1 | SwapGather: ObjTrio +0x138 not tested | 177 |
+| G1 | SwapGather: Party_Members +0x138 not tested | 177 |
 | G2 | SwapGather: the count not decremented for the leader | 676 |
 | G3 | SwapGather: the fallback with the member's +0x70 | 10 |
 | G4 | SwapGather: the leader faded too | 531 |

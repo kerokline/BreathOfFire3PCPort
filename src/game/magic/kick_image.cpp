@@ -167,7 +167,7 @@ void GroundPoint(const unsigned char* s, short height, short* v) {
 // The acting actor's record as the originals index it (a party member at
 // 0..2, else the enemy by index - 3, unchecked).
 unsigned char* ActorRecord(unsigned char a) {
-    if (a < 3) return Mem(::bof3::Img(ObjTrio_addr) + a * at::kPartyStride);
+    if (a < 3) return Mem(::bof3::Img(Party_Members_addr) + a * at::kPartyStride);
     return Mem(::bof3::Img(Battle_Enemies_addr) + (a - 3u) * at::kEnemyStride);
 }
 
@@ -272,7 +272,7 @@ void ShadeUp(unsigned v) {
 // Charge_Start, MAGIC018/019's 0x4A1EC0, MagicFx_DoneAndFree,
 // MagicFx_FlagTargetEnd.
 S04_EXPORT void __cdecl Charge_Task(void) {
-    static constexpr std::uint32_t kPhases[4] = {bof3::addr::Charge_Start, bof3::addr::Magic018Row53_Wait,
+    static constexpr std::uint32_t kPhases[4] = {bof3::addr::Charge_Start, bof3::addr::SpiritBlast_Wait,
                                                  bof3::addr::MagicFx_DoneAndFree, bof3::addr::MagicFx_FlagTargetEnd};
     StackCall(kPhases, 4, Sc()[1], "Charge_Task");
 }
@@ -321,7 +321,7 @@ S04_EXPORT void __cdecl Charge_Start(void) {
 // original 0x49FCF0: the kind-2 task. A four-entry stack table by +1:
 // AirRaid_Start, 0x4A1EC0, MagicFx_DoneAndFree, MagicFx_FlagTargetEnd.
 S04_EXPORT void __cdecl AirRaid_Task(void) {
-    static constexpr std::uint32_t kPhases[4] = {bof3::addr::AirRaid_Start, bof3::addr::Magic018Row53_Wait,
+    static constexpr std::uint32_t kPhases[4] = {bof3::addr::AirRaid_Start, bof3::addr::SpiritBlast_Wait,
                                                  bof3::addr::MagicFx_DoneAndFree, bof3::addr::MagicFx_FlagTargetEnd};
     StackCall(kPhases, 4, Sc()[1], "AirRaid_Task");
 }

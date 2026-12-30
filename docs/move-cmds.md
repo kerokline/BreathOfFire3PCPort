@@ -82,7 +82,7 @@ entry, like every other takeover.
   angle is past direction 3's. Any direction byte indexes
   `Field_DirectionSteps` and `Sprite_DirectionAngles` (callers pass 0..7).
 - **`MoveCmd_MoveKind2`**: the divisor is a 16-bit product; every product of
-  the step wraps; `MoveScript_F3Divisor` and the steps byte are read again
+  the step wraps; `MapView_FollowStep` and the steps byte are read again
   after the ground; a speed of 0 (index 0, or past `Field_MoveSpeeds`) or 0
   steps divides by zero, as the original faults.
 - **`Kind2_Place`**: `+0x85` is read after `ScriptContext_Reset` (which clears
@@ -128,8 +128,8 @@ tested alone - and `MoveScript_Variable`'s jump table relocated into its copy.
 
 - **28,000 rounds**, 2,000 per function for fourteen of them: random state
   (`Sprite_Kind2`, all 30 `Sprite_Objects`, the four `Sprite_ObjectsExtra`, the
-  party records, `MoveScript_F3Divisor`, `Game_AreaNumber` with
-  `MoveScript_FAWord`, `Field_Kind2X` / `Z`, `0x92A0C0`, the flag byte and
+  party records, `MapView_FollowStep`, `Game_AreaNumber` with
+  `MapView_FollowRise`, `Field_Kind2X` / `Z`, `0x92A0C0`, the flag byte and
   both party lists, `Field_MemberCount`, `0x8034E0..0x8034F1`, the counters,
   `0x802DC9`, `0x904030`, the flag pointer `0x929ED0`, a sprite, a context,
   both out buffers, `Sprite_Current`), theirs, the same state again, ours;
@@ -209,10 +209,10 @@ change nothing.** Mismatching rounds of the function's 2,000 (of 20,000 for
 | W1 | `Sprite_SetPoseWait`: pose 4 | 2,000 |
 | W2 | its two stores swapped | 1,992 |
 | K1 | `MoveCmd_MoveKind2`: only direction 2 halves | 338 |
-| K2 | `MoveScript_F3Divisor` not stored | 1,983 |
+| K2 | `MapView_FollowStep` not stored | 1,983 |
 | K3 | `Field_Kind2X` / `Z` swapped | 2,000 |
 | K4 | the rise shifted 15 | 2,000 |
-| K5 | `MoveScript_FAWord` not cleared | 2,000 |
+| K5 | `MapView_FollowRise` not cleared | 2,000 |
 | K6 | the height unsigned | **not refused** - it moves the rise by `0x10000`, which the `<< 16` shifts out |
 | Q1 | `Kind2_Place`: `+0x85` set before the reset | 1,000 |
 | Q2 | speed index 2 | 2,000 |
@@ -252,7 +252,7 @@ change nothing.** Mismatching rounds of the function's 2,000 (of 20,000 for
 | V5 | 7 unsigned | 43 |
 | O1 | `MoveScript_ObjectKind`: `Sprite_Objects` to its end inclusive | 91 |
 | O2 | anything else 0 | 1,042 |
-| O3 | the third `ObjTrio` object missing | 98 |
+| O3 | the third `Party_Members` object missing | 98 |
 | O4 | `Sprite_ObjectsExtra` from its second byte | 117 |
 | E1 | `Sprite_ScriptPeek`: `> 0x80` | 132 |
 | E2 | 0 at the end | 315 |

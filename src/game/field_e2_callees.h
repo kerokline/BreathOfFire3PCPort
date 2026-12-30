@@ -29,14 +29,14 @@ constexpr std::uint32_t kPairsEnd = 0x9048B0;
 constexpr std::uint32_t kRecords = 0x9048B0;         // 8 x 8 bytes: +0 kind, +1 key, +3 counted, dword +4 the tally
 // kStoryFlags: now Cond_Flags[0xa0] (symbols.toml). Cond_Flags row 0x14: the story flags
 constexpr std::uint32_t kTallyBits = 0x904654;       // a bit array (bit 4 at +0 and at +3 tested)
-// kTallyByte: now AreaW1c_Byte9045FB (symbols.toml). u8: counted up to 0x1E
-// kTallyDword: now Rest4a_ClockA (symbols.toml). u32: the count toward the next story flag
-// kTallyA: now Rest4a_StampLevelLit (symbols.toml). u32: Records_CountUnpaired's counter for key 1
-// kTallyB: now Rest4a_StampLevelDark (symbols.toml). u32: its counter for key 0
-// kLevelA: now FieldE2_LevelA (symbols.toml). u8: 0 - no story tally; below 10 - key 0 counted
-// kLevelB: now Rest4a_LevelLit (symbols.toml). u8: below 7 - key 1 counted; 4 or more - story flag 0xF5
-// kBiasA: now FieldE2_BiasA (symbols.toml). u8: subtracted from the thresholds of flags 0xF6, 0xF9, 0xFC
-// kBiasB: now FieldE2_BiasB (symbols.toml). u8: from the others'
+// kTallyByte: now Master4_BattleCount (symbols.toml). u8: counted up to 0x1E
+// kTallyDword: now Commu_ClearBuildBattles (symbols.toml). u32: the count toward the next story flag
+// kTallyA: now Commu_StampCulture (symbols.toml). u32: Records_CountUnpaired's counter for key 1
+// kTallyB: now Commu_StampJobs (symbols.toml). u32: its counter for key 0
+// kLevelA: now Commu_JobsUnlocked (symbols.toml). u8: 0 - no story tally; below 10 - key 0 counted
+// kLevelB: now Commu_Culture (symbols.toml). u8: below 7 - key 1 counted; 4 or more - story flag 0xF5
+// kBiasA: now Commu_ClearPower (symbols.toml). u8: subtracted from the thresholds of flags 0xF6, 0xF9, 0xFC
+// kBiasB: now Commu_BuildPower (symbols.toml). u8: from the others'
 
 // --- the floor, the leader ---------------------------------------------------------
 // kCharRecords: now CharacterRecords (symbols.toml). CharacterRecords (0xA4 each)
@@ -56,15 +56,15 @@ constexpr std::uint32_t kObject = 0x905DA0;          // the object record (0xA4)
 constexpr std::uint32_t kButtonsRun = 0x903582;      // u16: the run buttons (save data)
 constexpr std::uint32_t kButtonsLeave = 0x903586;    // u16: the buttons that leave mode 11 (save data)
 // kRunDefault: now FieldE2_RunDefault (symbols.toml). u8: the run toggle
-// kLeaderX, kLeaderZ, kLeaderY: now ObjTrio[0].x / .z / .height (symbols.toml). ObjTrio[0] +0x34 / +0x38 / +0x3C / +0x138
-// kLeaderFlags: now ObjTrio_addr + 0x138 (symbols.toml).
+// kLeaderX, kLeaderZ, kLeaderY: now Party_Members[0].x / .z / .height (symbols.toml). Party_Members[0] +0x34 / +0x38 / +0x3C / +0x138
+// kLeaderFlags: now Party_Members_addr + 0x138 (symbols.toml).
 constexpr std::uint32_t kInputHeld = 0x905BA6;       // Field_InputHeld
 constexpr std::uint32_t kScriptFlags2 = 0x905BA4;    // Field_ScriptFlags2
 // kKind2Z: now Field_Kind2Z (symbols.toml). Field_Kind2Z / X
 // kKind2X: now Field_Kind2X (symbols.toml).
 // kKind2Hold: now Field_Kind2Hold (symbols.toml). Field_Kind2Hold
-// kF3Divisor: now MoveScript_F3Divisor (symbols.toml). MoveScript_F3Divisor (u16)
-// kFaWord: now MoveScript_FAWord (symbols.toml). MoveScript_FAWord (u16)
+// kF3Divisor: now MapView_FollowStep (symbols.toml). MapView_FollowStep (u16)
+// kFaWord: now MapView_FollowRise (symbols.toml). MapView_FollowRise (u16)
 constexpr std::uint32_t kElevation = 0x929F1C;       // MapView_Elevation (u16)
 // kGameStep: now Game_Step (symbols.toml). Game_Step (u16)
 // kVertexScratch: now Prim_VertexScratch (symbols.toml). Prim_VertexScratch: three SVECTORs
@@ -82,25 +82,25 @@ constexpr std::uint32_t kTextScratch = 0x904BA0;
 // kTriggers: now WorldMap_FieldHooks[0xb] (symbols.toml). Field_ObjectTriggers - 4: entry n of object +0x86 is Field_ObjectTriggers[n - 1]
 
 // --- the field tail -----------------------------------------------------------------------
-// kTailKind: now AreaW0a_TailKind (symbols.toml). s8: Field_ModeTailKinds' index
-// kTailState: now AreaW0c_TailState (symbols.toml). s8: the tail kind's state
-// kTailArg: now AreaW0c_TailSub (symbols.toml). u8: its argument
+// kTailKind: now FieldTail_Kind (symbols.toml). s8: Field_ModeTailKinds' index
+// kTailState: now FieldTail_State (symbols.toml). s8: the tail kind's state
+// kTailArg: now FieldTail_Arg (symbols.toml). u8: its argument
 constexpr std::uint32_t kTailTimer = 0x9039F6;       // u16
-// kPartySet: now AreaW0b_PartySet (symbols.toml). u8: the current party set (bit 7 set by the bank load)
+// kPartySet: now PartySet_Current (symbols.toml). u8: the current party set (bit 7 set by the bank load)
 constexpr std::uint32_t kDropInTable = 0x662DE8;     // u8 per argument: Party_DropIn's entry
 constexpr std::uint32_t kCounterB = 0x90384B;        // the chapters' counter byte the drop-in waits on
 // kPassFlags: now Draw_PassFlags (symbols.toml). Draw_PassFlags
 // kMenuMode: now BattleE1_Mode (symbols.toml).
 // kMenuCursor: now ModeStates_ShopObject (symbols.toml).
 constexpr std::uint32_t kFieldEC2 = 0x929EC2;
-// kFieldEC3: now ScenaSc1_ShopByteB (symbols.toml).
+// kFieldEC3: now ShopStates_ShopNumber (symbols.toml).
 // kGameMode: now Game_Mode (symbols.toml). Game_Mode (u16)
 // kCondByteFE: now Cond_ByteFE (symbols.toml). Cond_ByteFE
 // kStreamFlag: now AreaW1a_FocusObject (symbols.toml). a pointer to the byte FieldTail_FlagMessage clears
 // kMessageBits: now Gene_Bits (symbols.toml). the bits FieldTail_FlagMessage sets by its argument
-// kReturnX: now AreaW2d_ReturnPoint (symbols.toml). FieldTail_StoryWarp's saved leader x, z, area
-// kReturnZ: now AreaW4d_ReturnZ (symbols.toml).
-// kReturnArea: now AreaW4d_ReturnArea (symbols.toml).
+// kReturnX: now ReturnPoint_X (symbols.toml). FieldTail_StoryWarp's saved leader x, z, area
+// kReturnZ: now ReturnPoint_Z (symbols.toml).
+// kReturnArea: now ReturnPoint_Area (symbols.toml).
 constexpr std::uint32_t kTextRecords = 0x904CE0;     // Text_Records
 
 // --- the map --------------------------------------------------------------------------------
@@ -112,14 +112,14 @@ constexpr std::uint32_t kOtSlot = 0x92BF19;          // Draw_OtSlot
 constexpr unsigned kPrimBytes = 0x48;                // a POLY_FT4 as the port lays it out
 
 // --- the trade screen ---------------------------------------------------------------------------
-// kTradeState: now Effect1g_TradeState (symbols.toml). u8: ItemTrade_States' index (0x593950 dispatches)
+// kTradeState: now ItemTrade_State (symbols.toml). u8: ItemTrade_States' index (0x593950 dispatches)
 constexpr std::uint32_t kTradeStep = 0x93985E;       // u8: the open and run steps' index
 // kTradeOpenSteps: now ItemTrade_OpenSteps (symbols.toml). ItemTrade_OpenSteps, 2
 // kTradeRunSteps: now ItemTrade_RunSteps (symbols.toml). ItemTrade_RunSteps, 4 (the fourth, 0x594060, nobody's)
 constexpr std::uint32_t kTradePick = 0x6BE08C;       // u8: the row picked (bit 7, bit 6 marks)
-// kTradeRowCount: now Effect1g_TradeRowCount (symbols.toml). u8
-// kTradeQuantity: now Effect1g_TradeQuantity (symbols.toml). u8: 1..99
-// kTradeAnswer: now Effect1g_TradeAnswer (symbols.toml). u8: the yes / no hand
+// kTradeRowCount: now ItemTrade_RowTotal (symbols.toml). u8
+// kTradeQuantity: now ItemTrade_Quantity (symbols.toml). u8: 1..99
+// kTradeAnswer: now ItemTrade_Answer (symbols.toml). u8: the yes / no hand
 // kTradeRow: now AreaEntry_PendingFlags (symbols.toml). u8: which ten-entry row of 0x66AD10 the screen shows
 constexpr std::uint32_t kTradeIndex = 0x66AD10;      // 10 bytes a row: the entries' record numbers
 constexpr std::uint32_t kTradeRecords = 0x66AB58;    // 8 bytes a record: +0 item, +1 category, ... (ItemTrade_Records, symbols.toml)

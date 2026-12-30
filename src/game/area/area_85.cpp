@@ -35,7 +35,7 @@ unsigned char* Cur() { return Sprite_Current; }
 
 unsigned char* Bank() { return At(::bof3::Img(Cond_Flags_addr) + 0xa0); }
 
-unsigned char* PartyRecord(U index) { return At(::bof3::Img(ObjTrio_addr) + index * at::kPartyStride); }
+unsigned char* PartyRecord(U index) { return At(::bof3::Img(Party_Members_addr) + index * at::kPartyStride); }
 
 // Area 85's shift of CLUT row 6, called by its init by the original address.
 constexpr ::bof3::image::CodeVa kClutShift85{bof3::addr::Area85_ClutShift};
@@ -84,14 +84,14 @@ void SpawnEffect47(const char* who, unsigned char sub) {
 // original 0x40F720 (area 85's handler 0, Area85_Handlers 0x61177C): the
 // kind-2 object's step count MoveScript_Object[7] = (Sprite_Current +0x34 -
 // 0x160000) >> 15 (arithmetic, a byte); MoveCmd_MoveKind2(7); then
-// Sprite_Current (read again) +0x14 = 0, MoveScript_FAWord = 0,
+// Sprite_Current (read again) +0x14 = 0, MapView_FollowRise = 0,
 // MoveScript_Object (read again) +0 |= 0x40, Field_Kind2Z = 0x3E0000 and
 // Sprite_Current +0x38 = 0x3E0000.
 extern "C" void __cdecl Area85_Kind2Walk(void) {
     MoveScript_Object[7] = static_cast<unsigned char>(static_cast<U>((rv::Current<records::SpriteObject>()->x - 0x160000) >> 15));
     AH_CALL(MoveCmd_MoveKind2)(7);
     rv::Current<records::SpriteObject>()->step_y = 0;
-    MoveScript_FAWord = 0;
+    MapView_FollowRise = 0;
     MoveScript_Object[0] = static_cast<unsigned char>(MoveScript_Object[0] | 0x40);
     Field_Kind2Z = 0x3E0000;
     rv::Current<records::SpriteObject>()->z = 0x3E0000;
@@ -212,7 +212,7 @@ extern "C" void __cdecl Area85_ClutShift(int delta) {
 extern "C" unsigned char __cdecl Area86_SwitchHook(unsigned x, unsigned z) {
     U k = 0;
     for (U a = ::bof3::Img(Area86_Switches_addr) + 1; a < ::bof3::Img(at::kA86SwitchesEnd.v) + 1; a += 4, ++k) {
-        if (At(a - 1)[0] == (x & 0xFF) && At(a)[0] == (z & 0xFF) && At(a + 1)[0] == ObjTrio[0].direction) break;
+        if (At(a - 1)[0] == (x & 0xFF) && At(a)[0] == (z & 0xFF) && At(a + 1)[0] == Party_Members[0].direction) break;
     }
     if (k == 3) return 0;
     const unsigned char* const rect = At(::bof3::Img(Area86_Rects_addr) + k * 4);

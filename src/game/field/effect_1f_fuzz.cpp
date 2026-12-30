@@ -49,8 +49,8 @@ constexpr sh::Shape kEf = sh::Shape::kEffect, kCa = sh::Shape::kCall, kSt = sh::
 constexpr U kAll = 0xFFFFFFFFu;
 // Answers: Sprite_UpdateScreenScaled's eax is defined on every path (the
 // scale, or Sprite_Current at 0) and compared whole though its callers are
-// state handlers that drop it; FieldPanel_KindPoints' eax whole (its high word
-// the count's on one path); FieldPanel_KindTotal's ax (above it the last
+// state handlers that drop it; FishingPanel_KindPoints' eax whole (its high word
+// the count's on one path); FishingPanel_KindTotal's ax (above it the last
 // callee's); UiSprite_Draw's primitive whole. The rest are void.
 const sh::Clone kAll15[] = {
     {"ChoiceMenu_Run", 0x52A6C0, 0xE, nullptr, 0, nullptr, 0, nullptr, 0, E1F_FN(ChoiceMenu_Run), 0, false, kEf},
@@ -66,8 +66,8 @@ const sh::Clone kAll15[] = {
      0, false, kSt},
     {"Effect_ResetFirstSeven", 0x52CE20, 0x3C, E1F_CALLS(kCalls52CE20), nullptr, 0, nullptr, 0, E1F_FN(Effect_ResetFirstSeven),
      0, false, kEf},
-    {"FieldPanel_KindPoints", 0x52CE60, 0x63, nullptr, 0, nullptr, 0, nullptr, 0, E1F_FN(FieldPanel_KindPoints), kAll, false, kCa},
-    {"FieldPanel_KindTotal", 0x52CED0, 0x2C, E1F_CALLS(kCalls52CED0), nullptr, 0, nullptr, 0, E1F_FN(FieldPanel_KindTotal), 0xFFFF,
+    {"FishingPanel_KindPoints", 0x52CE60, 0x63, nullptr, 0, nullptr, 0, nullptr, 0, E1F_FN(FishingPanel_KindPoints), kAll, false, kCa},
+    {"FishingPanel_KindTotal", 0x52CED0, 0x2C, E1F_CALLS(kCalls52CED0), nullptr, 0, nullptr, 0, E1F_FN(FishingPanel_KindTotal), 0xFFFF,
      false, kCa},
     {"GameMode8_Frame", 0x52CF00, 0x23, E1F_CALLS(kCalls52CF00), nullptr, 0, nullptr, 0, E1F_FN(GameMode8_Frame), 0, false, kSt},
     {"GameMode8_TradeStep", 0x52CF30, 0x5, E1F_CALLS(kCalls52CF30), nullptr, 0, nullptr, 0, E1F_FN(GameMode8_TradeStep), 0, false,
@@ -174,10 +174,10 @@ const sh::Callee kCallees[] = {
     // the group's own, called directly: their recorders log Sprite_Current
     {E1F_OURS(Sprite_UpdateScreenScaled), 0, {}, kP, 0, 0, {}, nullptr, nullptr, true},
     {E1F_OURS(Sprite_UpdateAllScaled), 0, {}, kP, 0, 0, {}, nullptr, nullptr, true},
-    // FieldPanel_KindTotal pushes the count from `movzx ax, al` (eax's high word
+    // FishingPanel_KindTotal pushes the count from `movzx ax, al` (eax's high word
     // whatever it was) and the index whole; the callee reads the kind's byte
     // (and eax, 0xFF) and the count's word (cmp ax / and 0xFFFF)
-    {E1F_OURS(FieldPanel_KindPoints), 2, {kU8, kU16}, kG, 0, 0, {}, nullptr, nullptr, true},
+    {E1F_OURS(FishingPanel_KindPoints), 2, {kU8, kU16}, kG, 0, 0, {}, nullptr, nullptr, true},
     // the item pushed as ebx / eax over a byte load (the high bytes the caller's);
     // Inventory_Add / _Remove read the low bytes only (scena_sx.cpp, char_stats.cpp)
     {E1F_OURS(Inventory_Remove), 3, {kU8, kU8, kU8}, kF, 0, 0, {}, &FxInventory, nullptr, true},
@@ -276,7 +276,7 @@ void Menu() {
     if (at3A >= 0 && at3A < 0x80 && sh::Half()) M(::bof3::Img(at::kAccessoryIds.v))[at3A] = IdOf(0);
     M(::bof3::Img(at::kExtraAccessory.v))[0] = static_cast<unsigned char>(PickOf(0, sh::Next(), IdOf(1), 0));
     const unsigned char under = *reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(::bof3::Img(at::kAccessoryIds.v) + static_cast<U>(static_cast<int>(at3A))));
-    M(CharStats_ExtraItem_addr)[0] = static_cast<unsigned char>(PickOf(0, sh::Next(), under, under, IdOf(0)));
+    M(Fishing_Lure_addr)[0] = static_cast<unsigned char>(PickOf(0, sh::Next(), under, under, IdOf(0)));
     Buttons();
 }
 
@@ -356,7 +356,7 @@ void Disturb(U h) {
     case 3: Put16(Effect_Objects_addr + 0x300 + 0x38, v >> 3); break;
     case 4: Put16(0x7E1BEC, v >> 5); break;
     case 5: Put16((v & 1) ? 0x903590 : 0x90358E, 1u << ((v >> 1) % 16)); break;
-    case 6: M((v & 1) ? ::bof3::Img(CharStats_ExtraItem_addr) : ::bof3::Img(at::kExtraAccessory.v))[0] = static_cast<unsigned char>(v >> 3); break;
+    case 6: M((v & 1) ? ::bof3::Img(Fishing_Lure_addr) : ::bof3::Img(at::kExtraAccessory.v))[0] = static_cast<unsigned char>(v >> 3); break;
     case 7: M(::bof3::Img(at::kAccessoryIds.v))[v % 0x80] = static_cast<unsigned char>(v >> 7); break;
     case 8: M(::bof3::Img(at::kKindCounts.v))[v % 0x20] = static_cast<unsigned char>(v >> 5); break;
     case 9: {

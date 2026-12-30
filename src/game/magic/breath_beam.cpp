@@ -107,7 +107,7 @@ void CallCell(const char* who, std::uint32_t table, unsigned index, unsigned ent
 // party caster, else a fixed dx / dy (+0xC / +0x10) by the direction byte +8.
 void OffsetByDirection() {
     if (Mem(::bof3::Img(at::kActor))[0] < 3) {
-        MH_CALL(MagicFx_FormationOffset)();
+        MH_CALL(MagicFx_DragonFormOffset)();
         return;
     }
     unsigned char* const sc = Sc();
@@ -185,11 +185,11 @@ void BeamVertex(unsigned char* p, unsigned off, unsigned bx, unsigned by) {
 }
 
 // original 0x4DD8B0: the kind-2 task. A two-entry stack table by +1:
-// Firebreath_Start, then S17's Leech_WaitOrbs (the wait for the children).
-S28_EXPORT void __cdecl Firebreath_Task(void) {
-    static constexpr std::uint32_t kPhases[2] = {bof3::addr::Firebreath_Start, bof3::addr::Leech_WaitOrbs};
+// FlameBreath_Start, then S17's Leech_WaitOrbs (the wait for the children).
+S28_EXPORT void __cdecl FlameBreath_Task(void) {
+    static constexpr std::uint32_t kPhases[2] = {bof3::addr::FlameBreath_Start, bof3::addr::Leech_WaitOrbs};
     const unsigned phase = Sc()[1];
-    if (phase >= 2) PastTable("Firebreath_Task", phase, 2);
+    if (phase >= 2) PastTable("FlameBreath_Task", phase, 2);
     magic_harness::Phase(kPhases[phase])();
 }
 
@@ -199,7 +199,7 @@ S28_EXPORT void __cdecl Firebreath_Task(void) {
 // transparent), 0x11..0x1F as they are, and words 0, 0x10, 0x20 zero;
 // Gfx_ClutStripDirty; +0xB and +9 0, +1 on. The task's answer is used
 // unchecked.
-S28_EXPORT void __cdecl Firebreath_Start(void) {
+S28_EXPORT void __cdecl FlameBreath_Start(void) {
     Sc()[8] = Owner()[8];
     CopyOwnerPosition();
     const unsigned slot = MH_CALL(BattleTask_Create)(1, 0x38) & 0xFFu;
@@ -403,8 +403,8 @@ S28_EXPORT void __cdecl BreathBeam_DrawGlow(void) {
 }
 
 void BreathBeam_Inject() {
-    BOF3_INJECT(Firebreath_Task);
-    BOF3_INJECT(Firebreath_Start);
+    BOF3_INJECT(FlameBreath_Task);
+    BOF3_INJECT(FlameBreath_Start);
     BOF3_INJECT(BreathBeam_Task);
     BOF3_INJECT(BreathBeam_Run);
     BOF3_INJECT(BreathBeam_Aim);

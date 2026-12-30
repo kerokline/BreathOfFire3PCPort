@@ -61,7 +61,7 @@ extern "C" void __cdecl Area20_PickFieldObject(void) {
         const std::int32_t height = AH_CALL(AreaMap_Elevation)(tO->x, static_cast<std::int32_t>(z));
         rv::Store<unsigned>(rv::As<records::SpriteObject>(o)->height_whole, static_cast<unsigned>(height));
     }
-    Field_StepCount = static_cast<unsigned short>(Long(At(::bof3::Img(ObjTrio_addr) + 0x134)) - 5);
+    Field_StepCount = static_cast<unsigned short>(Long(At(::bof3::Img(Party_Members_addr) + 0x134)) - 5);
 }
 
 void Area20_Inject() {

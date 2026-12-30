@@ -32,7 +32,7 @@ is `analysis/pairs_propagated.json`'s twin and its tier.
 | `0x573A80` | `Menu_DrawEquipPanel` | 0x16B | `0x801D8A10` gap54 | a member's six equipment slots |
 | `0x573CE0` | `Menu_DrawCursorBox` | 0x163 | `0x801D8E08` call | a LINE_F3 + LINE_F4 cursor outline, blinking |
 | `0x573E50` | `Menu_DrawBigIcon` | 0xDE | `0x801D8F9C` call | a 0x28 x 0x30 icon of table `0x66367C` |
-| `0x573F30` | `Menu_DrawItemIcon` | 0x32 | `0x801D90E8` call-anchored | the same, icon 4 as 0xB once `Cond_ByteFA` >= 8 |
+| `0x573F30` | `Menu_DrawItemIcon` | 0x32 | `0x801D90E8` call-anchored | the same, icon 4 as 0xB once `Scenario_Chapter` >= 8 |
 | `0x574530` | `Menu_DrawExpBar` | 0xD4 | `0x801DA18C` call-anchored | the experience bar, a red LINE_F2 |
 | `0x574610` | `Menu_DrawMoneyBox` | 0xAD | `0x801DA2A8` call-anchored | the money box: "%7d" in the 12 px font |
 | `0x5747D0` | `Menu_YesNo` | 0xB2 | `0x801DA628` gap15 | the Yes / No chooser (DIV-0027) |
@@ -176,7 +176,7 @@ for ours through `menu_windows::g` alike (the two divergence sites are
 re-aimed without checking their original target); the two jump tables
 (`0x575430`'s at +0x244, `0x57D9A0`'s at +0xBC) relocated in the copies.
 2,000 rounds a function: random bytes in fourteen game regions (MsgBoxState,
-the packet cursor, the pad, the leader's position, `Cond_ByteFA`, the
+the packet cursor, the pad, the leader's position, `Scenario_Chapter`, the
 buttons, the window colour, ten character records, the gold and party lists,
 the inventory, the print buffer, the current window record pointer, the menu
 state, `Frame_Counter`) and in our own pool, window records, shop list,
@@ -195,7 +195,7 @@ the scroll step writes its outputs (moving 0, 1 or 2), `0x590960` writes its
 eight outputs; and most disturb a cell some caller reads again after the
 call - the colour, the selection, the pad, the window fields (a category
 stays 0..4, and a 4 stays a 4: D40), the list count, the current
-record, the inventory, the gold, `0x905BA2`, `Cond_ByteFA`.
+record, the inventory, the gold, `0x905BA2`, `Scenario_Chapter`.
 
 Results (`build/bof3x.log`): 74,000 rounds, 3,646,663 stand-in calls, 0
 mismatches; the same with `BOF3X_LANG=en` (DIV-0018 and DIV-0027 on in the
@@ -215,7 +215,7 @@ all removed):
 | 5 | kind-2 list one item fewer | 1,311 |
 | 7 | cursor box blinks on bit 2 | 457 |
 | 8 | icon shade 1 as 0x31 | 467 |
-| 9 | icon 4 swap at `Cond_ByteFA` >= 9 | 153 |
+| 9 | icon 4 swap at `Scenario_Chapter` >= 9 | 153 |
 | 10 | exp bar signed division | 1,113 |
 | 11 | money in `%3d` | 2,000 |
 | 12 | Yes/No selection unsigned | 788 |

@@ -24,9 +24,9 @@ using move_script::SetWord;
 // Bytes the handlers touch that have no name (docs/title-states.md has the
 // PSX twin of each).
 constexpr ::bof3::image::Va kPlayClock{0x9040C8};      // four bytes zeroed starting the demo (PSX 0x80144FBC)
-// kPartyCombo: now AreaW0b_PartySet (symbols.toml). 0xFF when the demo ends (PSX 0x80145020)
+// kPartyCombo: now PartySet_Current (symbols.toml). 0xFF when the demo ends (PSX 0x80145020)
 // kMusicTrack: now Music_Track (symbols.toml). the track Music_Play last started, 0xFF none
-constexpr ::bof3::image::Va kScenarioBytes{0x8034E0};  // Cond_ByteFA and the nine bytes after it (PSX 0x8014686C)
+constexpr ::bof3::image::Va kScenarioBytes{0x8034E0};  // Scenario_Chapter and the nine bytes after it (PSX 0x8014686C)
 constexpr ::bof3::image::CodeVa kModeDispatch{bof3::addr::Field_ModeDispatch};   // Field_ModeDispatch, another file's: called by address
 
 
@@ -102,7 +102,7 @@ const Watch kWatch[] = {
     {::bof3::Img(kPlayClock.v + 3), 1, 0},
     {::bof3::Img(0x7E0918), 1, 0},     // Draw_PassFlags
     {::bof3::Img(kScenarioBytes.v + 4), 1, 0},   // MoveScript_Var7
-    {::bof3::Img(AreaW0b_PartySet_addr), 1, 0},
+    {::bof3::Img(PartySet_Current_addr), 1, 0},
     {::bof3::Img(0x66C7D8), 4, 6},     // Field_Request
     {::bof3::Img(0x904EFC), 0xFE, 0xFF},  // Game_AreaNumber, low byte
     {::bof3::Img(0x904EFD), 0xFE, 0xFF},
@@ -181,7 +181,7 @@ void __cdecl StubShade(unsigned char* prim, unsigned level) {
 }
 void __cdecl StubScenarioLoad() { Record(24); Disturb(); }
 void __cdecl StubLoadingFrame() { Record(25, Field_Request, Game_AreaNumber); Disturb(); }
-void __cdecl StubModeDispatch() { Record(26, static_cast<unsigned char>(Cond_ByteFA)); Disturb(); }
+void __cdecl StubModeDispatch() { Record(26, static_cast<unsigned char>(Scenario_Chapter)); Disturb(); }
 
 // The stand-ins take bytes as dwords and mask them: the copies push whole
 // registers.
@@ -282,7 +282,7 @@ const Region kRegions[] = {
     {::bof3::Img(0x7E1BEC), 4},                      // Input_Pressed, read as a dword
     {::bof3::Img(0x7E0918), 1},                      // Draw_PassFlags
     {::bof3::Img(0x937F90), 1},                      // Gfx_ClutStripDirty
-    {::bof3::Img(kScenarioBytes.v), 0x10},             // Cond_ByteFA .. Field_StepCountPrev
+    {::bof3::Img(kScenarioBytes.v), 0x10},             // Scenario_Chapter .. Field_StepCountPrev
     {::bof3::Img(Chapter_FlagRow_addr), 4},
     {::bof3::Img(ScenaSc7_DrawPool_addr), 0x10},
     {::bof3::Img(0x903F90) - 0x400, 0x808},          // Cond_Flags - 0x400: every chapter's dword, the story flags,
@@ -393,7 +393,7 @@ void Seed(unsigned k, std::uint32_t (&args)[4]) {
     }
     case kScenarioLoad: {
         static const unsigned char kChapter[] = {0x10, 0, 0x7F, 0x80, 0xFF};
-        if (Often()) Cond_ByteFA = kChapter[Next() % 5];
+        if (Often()) Scenario_Chapter = kChapter[Next() % 5];
         break;
     }
     default:

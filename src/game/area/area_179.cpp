@@ -48,24 +48,24 @@ void ChoiceMessageByAnswer() {
 extern "C" void __cdecl Area179_ChoiceMessageByAnswer(void) { ChoiceMessageByAnswer(); }
 
 // original 0x4298A0 (the init of all eleven; PSX 0x801F32D8 / area 175's
-// 0x801F44D8): Cond_ByteFA above 7 (signed): the engine's field reset
-// 0x455450. The hook's arm byte cleared; Cond_ByteFD not 0:
+// 0x801F44D8): Scenario_Chapter above 7 (signed): the engine's field reset
+// 0x455450. The hook's arm byte cleared; Area_ZoneId not 0:
 // Sound_PlayEffect(0x20C).
 extern "C" void __cdecl Area179_Init(void) {
-    if (Cond_ByteFA > 7) AH_AT(void (__cdecl*)(void), at::kFieldReset.v)();
-    const unsigned char fd = Cond_ByteFD;
-    B(::bof3::Img(AreaW4d_HookArmed_addr)) = 0;
+    if (Scenario_Chapter > 7) AH_AT(void (__cdecl*)(void), at::kFieldReset.v)();
+    const unsigned char fd = Area_ZoneId;
+    B(::bof3::Img(Area185_ExitArmed_addr)) = 0;
     if (fd != 0) AH_CALL(Sound_PlayEffect)(0x20C);
 }
 
 // original 0x4298D0 (Area_CellHooks' handler for all eleven): the cell's x
-// word 0x3F, z word 0xE and the leader's pose 1: tail kind 0x1A (Cond_ByteFA
+// word 0x3F, z word 0xE and the leader's pose 1: tail kind 0x1A (Scenario_Chapter
 // above 7, signed) or 6, al 1; else al 0.
 extern "C" unsigned char __cdecl Area179_CellHook(unsigned x, unsigned z) {
     if (static_cast<std::uint16_t>(x) != 0x3F) return 0;
     if (static_cast<std::uint16_t>(z) != 0xE) return 0;
-    if (B(::bof3::Img(ObjTrio_addr) + 0x8) != 1) return 0;
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = Cond_ByteFA > 7 ? 0x1A : 6;
+    if (B(::bof3::Img(Party_Members_addr) + 0x8) != 1) return 0;
+    B(::bof3::Img(FieldTail_Kind_addr)) = Scenario_Chapter > 7 ? 0x1A : 6;
     return 1;
 }
 

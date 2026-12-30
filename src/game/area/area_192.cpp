@@ -62,15 +62,15 @@ void FocusPair(U table) {
 
 // The tail disarmed: kind 0, state 0.
 void Disarm() {
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 0;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 0;
+    B(::bof3::Img(FieldTail_State_addr)) = 0;
 }
 
 // The tail armed after ScriptFlags_Set40: kind `kind`, state `state`.
 void ArmTail(unsigned char kind, unsigned char state) {
     AH_CALL(ScriptFlags_Set40)();
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = kind;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = state;
+    B(::bof3::Img(FieldTail_Kind_addr)) = kind;
+    B(::bof3::Img(FieldTail_State_addr)) = state;
 }
 
 // The run armed after ScriptFlags_Set40: MoveScript_Var7 `var`, its step
@@ -100,7 +100,7 @@ extern "C" void __cdecl Area192_ChoiceFocusPair(void) { FocusPair(::bof3::Img(Ar
 extern "C" void __cdecl Area192_ChoiceTailState(void) {
     const unsigned char a = B(::bof3::Img(AreaW0c_ChoiceAnswer_addr));
     SetMessage(0xFFFF);
-    B(::bof3::Img(AreaW0c_TailState_addr)) = a == 0 ? 2 : a == 1 ? 0xA : 0x14;
+    B(::bof3::Img(FieldTail_State_addr)) = a == 0 ? 2 : a == 1 ? 0xA : 0x14;
 }
 
 // original 0x42BDD0 (area 192 +0x34[5]): message 0xFFFF; the answer 1:
@@ -134,16 +134,16 @@ extern "C" void __cdecl Area192_ChoiceArmTail54(void) {
 //      byte +0xA 0, story flag 0x77 cleared, disarmed, Field_StatusBits (read
 //      after the call) bit 0 cleared.
 extern "C" void __cdecl Area192_Tail54(void) {
-    switch (static_cast<signed char>(B(::bof3::Img(AreaW0c_TailState_addr)))) {
+    switch (static_cast<signed char>(B(::bof3::Img(FieldTail_State_addr)))) {
     case 0:
         AH_CALL(Msg_OpenScript)(0x6D);
         Field_Request = 2;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 1;
+        B(::bof3::Img(FieldTail_State_addr)) = 1;
         return;
     case 2:
         if (Field_Request == 2) return;
         AH_CALL(Transition_Start)(0);
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 3;
+        B(::bof3::Img(FieldTail_State_addr)) = 3;
         return;
     case 3:
         if (Transition_Busy != 0) return;
@@ -151,7 +151,7 @@ extern "C" void __cdecl Area192_Tail54(void) {
         AH_CALL(Sound_StopMusic)();
         AH_CALL(Area192_RestoreCharacters)();
         AH_CALL(Sound_LoadStream)(0);
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 4;
+        B(::bof3::Img(FieldTail_State_addr)) = 4;
         return;
     case 4: {
         if (AH_CALL(Sound_StreamDone)() == 0) return;
@@ -161,18 +161,18 @@ extern "C" void __cdecl Area192_Tail54(void) {
         B(::bof3::Img(Area189_EventsInRow_addr)) = 0;
         SetWord(Mem(::bof3::Img(Cond_Flags_addr) + 0xcc), 0x1E0);
         Field_StatusBits = static_cast<unsigned char>(bits & 0xFE);
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0xA;
+        B(::bof3::Img(FieldTail_State_addr)) = 0xA;
         return;
     }
     case 0xA: {
         if (Field_Request == 2) return;
         AH_CALL(ScriptFlags_Clear40)();
-        const std::int32_t z = Long(Mem(::bof3::Img(AreaW2d_ReturnPoint_addr) + 4));
-        const std::int32_t x = Long(Mem(::bof3::Img(AreaW2d_ReturnPoint_addr)));
-        const unsigned area = Word(Mem(::bof3::Img(AreaW4d_ReturnArea_addr)));
+        const std::int32_t z = Long(Mem(::bof3::Img(ReturnPoint_X_addr) + 4));
+        const std::int32_t x = Long(Mem(::bof3::Img(ReturnPoint_X_addr)));
+        const unsigned area = Word(Mem(::bof3::Img(ReturnPoint_Area_addr)));
         AH_CALL(Field_ChangeArea)(area, x, z, 4);
         B(::bof3::Img(Field_ScriptFlags2_addr)) |= 0x40;
-        B(::bof3::Img(AreaW3c_CampFlag_addr)) = 0;
+        B(::bof3::Img(ReturnPoint_Away_addr)) = 0;
         AH_CALL(Flags_Clear)(StoryFlags(), 0x77);
         Disarm();
         return;
@@ -187,7 +187,7 @@ extern "C" void __cdecl Area192_Tail54(void) {
         AH_CALL(ScriptFlags_Clear40)();
         AH_CALL(Field_ChangeArea)(0x96, 0x180000, 0x300000, 1);
         B(::bof3::Img(Field_ScriptFlags2_addr)) |= 0x40;
-        B(::bof3::Img(AreaW3c_CampFlag_addr)) = 0;
+        B(::bof3::Img(ReturnPoint_Away_addr)) = 0;
         AH_CALL(Flags_Clear)(StoryFlags(), 0x77);
         const unsigned char bits = Field_StatusBits;
         Disarm();

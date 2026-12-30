@@ -68,8 +68,8 @@ same on both machines. **The port's defect, a restoration**: one constant.
 | | PlayStation (`AREA077.EMI`) | PC (`BOF3.exe`, ours identical) |
 |---|---|---|
 | start | `+0x34` 0x738000, `+0x38` 0xB8000, `+0x3C` (ground + 0x80) << 16; 32 inits (`0x801F4A68`) inside a push / pop | `EffectKind4B_Start` `0x47AA70`: the same |
-| init | point from `+0x34..`; angles Rand & 0xFFF, & 0x3FF, & 0xFFF; edges `rcos/rsin(0x20)`, `(-0x20)`, z 0; **matrix `0x801B0F5C` (0x1000 diagonal)**, RotMatrixX / Y(-) / Z, ApplyMatrixSV twice; scale (Rand & 0xF) + 1; angle, shade 0 | `EffectKind4B_DebrisInit` `0x47B070`: the same, **matrix `0x494180` (1 diagonal)** |
-| scatter | `GetTPage(0, 1, 0x380, 0x100)`, SetDrawMode, commit (1, 0xC); map camera; 32 draws; angle += 0x10; shade += 0x20 while `+9` < 4 else -= 2; 0xB9 frames | `EffectKind4B_Scatter` `0x47AAF0`: the same, commit (1, 0xC) |
+| init | point from `+0x34..`; angles Rand & 0xFFF, & 0x3FF, & 0xFFF; edges `rcos/rsin(0x20)`, `(-0x20)`, z 0; **matrix `0x801B0F5C` (0x1000 diagonal)**, RotMatrixX / Y(-) / Z, ApplyMatrixSV twice; scale (Rand & 0xF) + 1; angle, shade 0 | `EffectKind4B_RayInit` `0x47B070`: the same, **matrix `0x494180` (1 diagonal)** |
+| scatter | `GetTPage(0, 1, 0x380, 0x100)`, SetDrawMode, commit (1, 0xC); map camera; 32 draws; angle += 0x10; shade += 0x20 while `+9` < 4 else -= 2; 0xB9 frames | `EffectKind4B_TurnRays` `0x47AAF0`: the same, commit (1, 0xC) |
 | draw | `SetPolyG3`, `SetSemiTrans(1)`; centre and two edges turned by the angle (`cos * ex - sin * ey >> 8`, times the scale; height `<< 12` times the scale) projected; colour (v, v, v >> 1), black, black; commit (1, 0x1C) | `EffectDebris_Draw` `0x485030` (E3C's): the same, commit (1, 0x34) - the PC packet's size |
 
 The PC's colour path for code 0x32 under that mode (`D3d_PrimColor`,
@@ -100,8 +100,8 @@ frames over 840..1080 or 840..1500; every 60 over 840..1500).
    `0x92CC84` (read once kind 0x4B is alive, `Frame_Counter` 872): the edge
    words `+0x10..+0x1D` are all 0 or -1.
 2. **Capcom's effect** (`--original "EffectGte_SetDiagonalOne,
-   EffectKind4B_Run,EffectKind4B_Start,EffectKind4B_Scatter,
-   EffectKind4B_DebrisInit,EffectDebris_Draw"`, the log's `inject: 10082
+   EffectKind4B_Run,EffectKind4B_Start,EffectKind4B_TurnRays,
+   EffectKind4B_RayInit,EffectDebris_Draw"`, the log's `inject: 10082
    ours, 6 left original`): no rays (`capcom_sheet.png`), and the 32
    records at frame 872 are byte-identical to ours before. **Capcom's PC never
    drew them.** (An all-original run, `--original '*'`, is useless here: it
@@ -132,7 +132,7 @@ gives Capcom's function.
 **It reaches all seven callers**, each a "debris"-like effect whose
 PlayStation twin builds the same matrix (D215's list): `EffectKind1E_DebrisInitOne`
 `0x46EA80` (kind 0x1E), `EffectKind21_ArmPoints` `0x46F570` (kind 0x21),
-`EffectKind4B_DebrisInit` `0x47B070` (the rays), `EffectKind64_InitShard`
+`EffectKind4B_RayInit` `0x47B070` (the rays), `EffectKind64_InitShard`
 `0x482240`, `EffectDebris_InitOne` `0x4851E0` (kinds 0x1F, 0x72),
 `EffectKind97_DebrisInit` `0x48D860`, `EffectKindA0_InitShard` `0x4906F0`.
 Each of them has drawn its shards, arms or debris collapsed onto one point on

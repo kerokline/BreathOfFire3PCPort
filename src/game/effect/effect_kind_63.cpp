@@ -78,13 +78,13 @@ void Dispatch(const char* who, U table, unsigned entries, unsigned byte) {
     Through(who, table, entries, Sprite_Current[byte], byte);
 }
 
-// ObjTrio record m (a byte index below Field_MemberCount): a Fatal past the three.
+// Party_Members record m (a byte index below Field_MemberCount): a Fatal past the three.
 unsigned char* Member(const char* who, unsigned m) {
     if (m >= at::kMembers)
-        bof3::Fatal("%s: member %u of Field_MemberCount %u, past ObjTrio's three records - the original writes "
+        bof3::Fatal("%s: member %u of Field_MemberCount %u, past Party_Members's three records - the original writes "
                     "what follows (docs/effect_3b.md section 7)",
                     who, m, (unsigned)Field_MemberCount);
-    return rv::Bytes(&ObjTrio[m]);
+    return rv::Bytes(&Party_Members[m]);
 }
 
 void ScreenTint() { SH_AT(void (__cdecl*)(), at::kScreenTint.v)(); }

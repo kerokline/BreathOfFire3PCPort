@@ -79,7 +79,7 @@ as `EffectKind06_Ticks`: kind 0x19 is kind 6 with a drift of the words
 | Function | Entry | Bytes | What |
 |---|---|--:|---|
 | `EffectKind32_Run` | `0x46A0E0` | 0x12 | `jmp [EffectKind32_States + 4 * +1]`: `_Throw`, `_Arc`, `_Settle`, `Effect_StateRelease` |
-| `EffectKind32_Throw` | `0x46A100` | 0xDB | facing the leader's (`ObjTrio +8 & 7`); bank 0x18, animation 8; the point of `Sprite_Objects[+6]`; `MoveCmd_Move` of a stack object (`+0` 0, `+4` 3: speed 3) in that direction - which sets the effect's speeds; then `_Arc` in the same frame |
+| `EffectKind32_Throw` | `0x46A100` | 0xDB | facing the leader's (`Party_Members +8 & 7`); bank 0x18, animation 8; the point of `Sprite_Objects[+6]`; `MoveCmd_Move` of a stack object (`+0` 0, `+4` 3: speed 3) in that direction - which sets the effect's speeds; then `_Arc` in the same frame |
 | `EffectKind32_Arc` | `0x46A1E0` | 0xA8 | at or under the ground (`AreaMap_Elevation` against the height word `+0x3E`), or `+0` bit 7, or state 0: a hop - rise `+0x14` and fall `+0x20` from `EffectKind32_Hops[+2]`, state up; then the point moves by the speeds and the height by the rise, the rise less the fall |
 | `EffectKind32_Settle` | `0x46A290` | 0x7E | outside `ground <= height < ground + 0x80` (or with bit 7): state up and `Sound_PlayEffect(0x106)`; the height moves, no step across |
 | `Effect_StateRelease` | `0x46A310` | 5 | `jmp Effect_Release` - 49 cells of the kinds' state tables hold it |
@@ -107,12 +107,12 @@ both sprites and step to state 2 (`0x478160`, catalog part 7).
 |---|---|--:|---|
 | `EffectKind17_Start` | `0x46ABD0` | 0xB1 | bank `+0xB`; `_TakeCell`; scale mode 1; speeds, brakes, push 0 |
 | `EffectKind17_Push` | `0x46AC90` | 0x19C | nothing with `Game_Mode` 1; no push (`+0xA` 0): the saved map byte put back when `Field_Request` is 5; pushed: `_BlockedAhead` (blocked: state 4), else the push halved, the speeds from the direction's unit `0x6696DC[+8] << 2` plus `0xC00 * (push - 1)`, the brakes `0x400` against them, animation 1, state 2 |
-| `EffectKind17_Slide` | `0x46AE30` | 0x2CF | the speed braked (restored under `0x1000`), the point moved; the fall; with the view's kind-2 point on the leader and the block more than 4 cells off, the view point nudged 5 along the push and `MoveScript_FAWord` from the ground's height against `MapView_Elevation` (/ 20); ground; `_Bump` stops it; `_BlockedAt` / `_BlockedAhead` mark it stopped; stopped on a whole cell: state 5, else `_AlignTarget` |
+| `EffectKind17_Slide` | `0x46AE30` | 0x2CF | the speed braked (restored under `0x1000`), the point moved; the fall; with the view's kind-2 point on the leader and the block more than 4 cells off, the view point nudged 5 along the push and `MapView_FollowRise` from the ground's height against `MapView_Elevation` (/ 20); ground; `_Bump` stops it; `_BlockedAt` / `_BlockedAhead` mark it stopped; stopped on a whole cell: state 5, else `_AlignTarget` |
 | `EffectKind17_Settle` | `0x46B100` | 0x1B1 | to the target cell edge `+0x18`; ground and fall; `_Bump`; sunk: back to the start's height; landed within `0x4000` and `_CellBlocked` clear: `_TakeCell`, state 5; else state 4 |
 | `EffectKind17_Grow` | `0x46B2C0` | 0x73 | scale mode 2, the scales `+0x40` / `+0x44` up `0x4000` a frame to 2.0; then `_CameraBack` and the release |
 | `EffectKind17_Rest` | `0x46B340` | 0x3B | `+9` frames, then state 1 and `_CameraBack` |
 | `EffectKind17_TakeCell` | `0x46B380` | 0x37 | `+0xB` = the map byte of its cell, which becomes 0x10 |
-| `EffectKind17_CameraBack` | `0x46B3C0` | 0x38 | the view's kind-2 point back on the leader, `MoveScript_FAWord` negated, `MoveScript_F3Divisor` 0x40, `Field_Kind2Hold` 1 |
+| `EffectKind17_CameraBack` | `0x46B3C0` | 0x38 | the view's kind-2 point back on the leader, `MapView_FollowRise` negated, `MapView_FollowStep` 0x40, `Field_Kind2Hold` 1 |
 | `EffectKind17_Bump` | `0x46B400` | 0xA6 | an object at the point (`Sprite_ObjectAt`: its `+0x80` bit 0) or a member other than the leader (`Party_MemberAt`: its `+2` = 1): state 4, the tick, al 1; else al 0 |
 | `EffectKind17_AlignTarget` | `0x46B4B0` | 0xC5 | `(flag)`: off a whole cell, the target `+0x18` = the next cell edge in the speed's direction (or this cell's, for a flag); state 3 |
 | `EffectKind17_BlockedAhead` | `0x46B580` | 0x33 | `_BlockedAt` two direction steps ahead (`Field_DirectionSteps[+8]`) |
@@ -168,12 +168,12 @@ live batch.
 
 Where the original would jump through a state table to what is not code,
 write through an index past `Sprite_Objects` (30), `Sprite_ObjectsExtra`
-(4), `Effect_Objects` (20) or `ObjTrio` (3), divide by `+9` = 0
+(4), `Effect_Objects` (20) or `Party_Members` (3), divide by `+9` = 0
 (`CameraZoom_Start`) or read its own stack frame past the six labels
 (`Config_DrawRowLabel`, a row above 5), ours aborts with a message (round9
 doc section 6; no ledger entry). Reads of the image's tables past their ends
 (`0x6696DC[+8]`, `Field_DirectionSteps[+8]`, `EffectKind32_Hops[+2]`,
-`Sprite_Objects[+6]`, `Effect_Objects[ObjTrio +0xB]`,
+`Sprite_Objects[+6]`, `Effect_Objects[Party_Members +0xB]`,
 `Area_Descriptors[Game_AreaNumber]`) are kept: ours reads what the original
 reads.
 
@@ -321,7 +321,7 @@ seeded. With those seeds (commit `8c782e4`) **the whole list was run again:
 equivalent:
 
 - **Q16** (`view > ground` made `>=` in `_Slide`): at `view == ground` the
-  original stores 0 into `MoveScript_FAWord` before the test and the mutant
+  original stores 0 into `MapView_FollowRise` before the test and the mutant
   stores `0 / 20` - the same 0. No input tells them apart. Its near variant
   **Q16b** (`view > ground + 0x80`) is refused (6 rounds).
 - **Y1** (`pos + 0x10000` made `pos + 0xFFFF` in `_AlignTarget`): the branch

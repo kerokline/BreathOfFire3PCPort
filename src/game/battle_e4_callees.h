@@ -23,9 +23,9 @@ namespace at {
 
 using U = std::uint32_t;
 
-// --- the party and the enemies (ObjTrio stride 0x14C; the enemies' objects
+// --- the party and the enemies (Party_Members stride 0x14C; the enemies' objects
 // 0x93B960 + (actor - 3) * 0x128, as every original indexes them) ----------
-// kParty: now ObjTrio (symbols.toml).
+// kParty: now Party_Members (symbols.toml).
 constexpr U kPartyStride = 0x14C;
 // kEnemies: now Battle_Enemies (symbols.toml).
 constexpr U kEnemyStride = 0x128;
@@ -54,9 +54,9 @@ constexpr ::bof3::image::Va kPartyCount{0x904AB0};       // u8 (read as a dword'
 constexpr ::bof3::image::Va kEntryOrder{0x904AB6};       // u8[3]: the members by entry order, 0xFF past the last
 // kCommandsChosen: now BattleActorCopies_EntryCount (symbols.toml). u8: members whose command is chosen
 constexpr ::bof3::image::Va kOrder{0x904ACC};            // u8[]: the turn order
-// kOrderCursor: now BossSe_RoundSlot (symbols.toml). u8: its front (Battle_OrderPushFront moves it down one)
+// kOrderCursor: now Battle_TurnCursor (symbols.toml). u8: its front (Battle_OrderPushFront moves it down one)
 // kEscapeRun: now BattlePhases_Initiative (symbols.toml). u8: Escape_Roll's second chance when 1
-// kEscapeTries: now BattlePhases_AE6 (symbols.toml). u8: Escape_Roll counts its calls here
+// kEscapeTries: now Battle_EscapeTries (symbols.toml). u8: Escape_Roll counts its calls here
 // kEndHold: now BattleMisc_BannerKinds (symbols.toml). u8: Escape_End waits while it is set
 constexpr ::bof3::image::Va kActor{0x904B34};            // u8: the acting actor
 constexpr ::bof3::image::Va kActionKind{0x904B35};       // u8
@@ -108,10 +108,10 @@ constexpr ::bof3::image::Va kInventoryCounts{0x656B14};
 // kKind2X: now Field_Kind2X (symbols.toml). Field_Kind2X (long; its high word 0x905E66 moved)
 // kKind2Hold: now Field_Kind2Hold (symbols.toml). Field_Kind2Hold
 // kElevation: now MapView_Elevation (symbols.toml). MapView_Elevation
-// kF3Divisor: now MoveScript_F3Divisor (symbols.toml). MoveScript_F3Divisor (u16)
-// kFaWord: now MoveScript_FAWord (symbols.toml). MoveScript_FAWord (u16)
+// kF3Divisor: now MapView_FollowStep (symbols.toml). MapView_FollowStep (u16)
+// kFaWord: now MapView_FollowRise (symbols.toml). MapView_FollowRise (u16)
 constexpr ::bof3::image::Va kFlee{0x93B8E0};             // u8: zeroed by Escape_Begin
-// kFleeText: now BattleE1_BannerText (symbols.toml). const char *: Escape_Begin's banner text
+// kFleeText: now Battle_TextEscape (symbols.toml). const char *: Escape_Begin's banner text
 // kGeneMember: now BattleActorCopies_ItemActor (symbols.toml). u8: the member whose list is up
 constexpr ::bof3::image::Va kListReset{0x929F04};        // u8: zeroed as the candidates open
 

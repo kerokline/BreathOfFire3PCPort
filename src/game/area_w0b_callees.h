@@ -30,26 +30,26 @@ namespace at {
 using U = std::uint32_t;
 
 // --- the field frame's cells ------------------------------------------------
-// kLeader: now ObjTrio (symbols.toml). ObjTrio + 0, the leader's record
-// kLeaderSteps: now ObjTrio[0].step_frames (symbols.toml). u8 step count
-// kLeaderDirX: now ObjTrio[0].step_x (symbols.toml). dword direction
-// kLeaderDirZ: now ObjTrio[0].step_z (symbols.toml).
-// kLeaderX: now ObjTrio[0].x (symbols.toml). 16.16 position; its high words are the cell
-// kLeaderZ: now ObjTrio[0].z (symbols.toml).
-// kLeaderCellWordX: now ObjTrio[0].x_whole (symbols.toml). the high word of +0x34
-// kLeaderCellWordZ: now ObjTrio[0].z_whole (symbols.toml). the high word of +0x38
-// kLeaderEdge: now ObjTrio_addr + 0x134 (symbols.toml). the leader's dword +0x134 (Field_StepCount = it - 5)
-// kPlace: now AreaW0b_Place (symbols.toml). u16: the place the party stands on (world map)
-// kMsgMode: now AreaW0a_TailKind (symbols.toml). the tail kind byte (Field_ModeTailKinds' index)
-// kMsgState: now AreaW0c_TailState (symbols.toml). s8: the field hook's state
-// kMsgArg: now AreaW0c_TailSub (symbols.toml).
-// kMapMode: now AreaW0b_MapMode (symbols.toml). the world map's mode byte
+// kLeader: now Party_Members (symbols.toml). Party_Members + 0, the leader's record
+// kLeaderSteps: now Party_Members[0].step_frames (symbols.toml). u8 step count
+// kLeaderDirX: now Party_Members[0].step_x (symbols.toml). dword direction
+// kLeaderDirZ: now Party_Members[0].step_z (symbols.toml).
+// kLeaderX: now Party_Members[0].x (symbols.toml). 16.16 position; its high words are the cell
+// kLeaderZ: now Party_Members[0].z (symbols.toml).
+// kLeaderCellWordX: now Party_Members[0].x_whole (symbols.toml). the high word of +0x34
+// kLeaderCellWordZ: now Party_Members[0].z_whole (symbols.toml). the high word of +0x38
+// kLeaderEdge: now Party_Members_addr + 0x134 (symbols.toml). the leader's dword +0x134 (Field_StepCount = it - 5)
+// kPlace: now AreaEntry_PendingArea (symbols.toml). u16: the place the party stands on (world map)
+// kMsgMode: now FieldTail_Kind (symbols.toml). the tail kind byte (Field_ModeTailKinds' index)
+// kMsgState: now FieldTail_State (symbols.toml). s8: the field hook's state
+// kMsgArg: now FieldTail_Arg (symbols.toml).
+// kMapMode: now WorldMap_HudMode (symbols.toml). the world map's mode byte
 constexpr ::bof3::image::Va kLeaderCellX{0x905E66};      // the high words of Field_Kind2X / Z
 constexpr ::bof3::image::Va kLeaderCellZ{0x905E62};
 // kMapHeight: now AreaMap_Header[1] (symbols.toml). AreaMap_Header's second byte: the map's height in cells
 // kButtonMap0: now Gfx_UnpackScratch[0x1f000] (symbols.toml). the field's button map: word 0, the first legend's button
 // kButtonMap6: now Gfx_UnpackScratch[0x1f00c] (symbols.toml). word 6, the second's
-// kPartySet: now AreaW0b_PartySet (symbols.toml). & 0x7F: the party set (0xC shows the third legend)
+// kPartySet: now PartySet_Current (symbols.toml). & 0x7F: the party set (0xC shows the third legend)
 constexpr ::bof3::image::Va kAreaText{0x803580};         // the area's text section: the region label at +[0x803588] & 0xFFFF
 constexpr ::bof3::image::Va kAreaTextOffset{0x803588};
 constexpr ::bof3::image::Va kItemsHeld{0x9040EC};        // Fish_RecordSizes: a byte per fish kind, its record size; 0 never caught (the hook's list shows "????????")

@@ -55,7 +55,7 @@ address. The idle entries are `0x437CC0`, a bare `ret`.
 **`0x596A90` is not the window task.** The brief and `battle_windows.md`
 call `0x596A90` "the window task" because `pe_funcs.py` gave it an extent
 of 0xF44 that swallows all of this group. It is a menu panel draw
-(`Menu_DrawRowBox` `0x57CF60`, `Text_DrawAt`, `Crt_sprintf`, `0x57D860`
+(`Menu_DrawBox` `0x57CF60`, `Text_DrawAt`, `Crt_sprintf`, `0x57D860`
 eleven times, ...) whose first `ret` is at `0x596F97` - 0x508 bytes; it was
 not walked for jumps past that `ret`, and it is no group's. The window
 records' driver is `Field_RunTaskRecords` `0x59E230` (ours,
@@ -106,7 +106,7 @@ re-reads it, and the fuzz's stand-ins repoint it between calls (control 14,
   working record `EnemyWorkingRecords` `0x93B9E0` = object + 0x80. The
   target banner reads the object's +8 (a side byte), +0x2E / +0x30 (the
   place) and +0xF2 / +0xF3 (s8 offsets) - the same +8, +0x2E, +0x30 the
-  member's banner reads from ObjTrio `0x802D40 + 0x14C m`. The gauge reads
+  member's banner reads from Party_Members `0x802D40 + 0x14C m`. The gauge reads
   the record's +0x24 HP and +0x30 top; the low-HP flag is bit 13 of its
   word +0x12 (the member's is bit 13 of +0x90, the value's warning colour
   in `BattleWin_DrawPartyStatus`).

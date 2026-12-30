@@ -47,7 +47,7 @@ constexpr ::bof3::image::Va kCmdWord{0x904AC1};      // u16, zeroed (unaligned)
 // kMusicFlags: now EventBattle_Flags (symbols.toml). u8: bit 0x40 keeps the battle's music
 // kBattleEnd: now Battle_EndFlags (symbols.toml). u8: bit 0 and bit 1 pick the way out (|= 2 when the last enemy falls)
 // kBattleEnd2: now BattleMisc_BannerKinds (symbols.toml). u8, zeroed on the way out
-// kExtraRound: now BattlePhases_B7A (symbols.toml). u8: 1..3, the faster side's extra round; 0 none
+// kExtraRound: now Battle_ExtraRound (symbols.toml). u8: 1..3, the faster side's extra round; 0 none
 // kPending: now BattleActions_Pending (symbols.toml). u16: a bit per actor with an effect to show
 // kTimer: now BattleFlow_AnimGate (symbols.toml). u8 (Battle_ActorSkipped's timer)
 constexpr ::bof3::image::Va kRounds{0x904B90};       // u32: counted up once a round
@@ -58,12 +58,12 @@ constexpr ::bof3::image::Va kRounds{0x904B90};       // u32: counted up once a r
 // kGameStep: now Game_Step (symbols.toml). Game_Step, u16: counted up on the way out
 // kInput: now Input_Pressed (symbols.toml). Input_Pressed, u16
 
-// The party's working records, ObjTrio 0x802D40 stride 0x14C: +0 bit 0
+// The party's working records, Party_Members 0x802D40 stride 0x14C: +0 bit 0
 // present, +1 the state byte, +0x89 the character id, +0x90 the status (u16,
 // +0x91 its high byte), +0x98 / +0x9A HP and AP, +0x9C, +0xA0 / +0xA2 their
 // maxima, +0xAE, +0x130 / +0x134 flags (u32), +0x148 the character record's
 // index.
-// kParty: now ObjTrio (symbols.toml).
+// kParty: now Party_Members (symbols.toml).
 constexpr std::uint32_t kPartyStride = 0x14C;
 constexpr unsigned kState = 0x01, kCharId = 0x89, kStatus = 0x90, kHp = 0x98, kAp = 0x9A, kByte9C = 0x9C;
 constexpr unsigned kMaxHp = 0xA0, kMaxAp = 0xA2, kByteAE = 0xAE, kFlags2 = 0x130, kFlags = 0x134, kRecord = 0x148;

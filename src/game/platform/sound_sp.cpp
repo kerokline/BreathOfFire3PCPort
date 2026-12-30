@@ -59,13 +59,13 @@ struct Places {
     std::uint32_t current;     // Sprite_Current (PSX: the scratchpad's work pointer 0x1F800044)
     std::uint32_t flags2;      // Field_ScriptFlags2, u16 (PSX 0x8014625A: both write bit 0x1000 at the
                                // twins US 0x801B2B6C / PC 0x52F490, `and word ptr [0x905ba4], 0xefff`)
-    std::uint32_t mono;        // Rest4f_Setting3, the options' Sound row: Stereo 0 / Mono 1 (PSX 0x80144951)
+    std::uint32_t mono;        // Config_SoundMono, the options' Sound row: Stereo 0 / Mono 1 (PSX 0x80144951)
     std::uint32_t gate;        // Rest4f_Setting5C (PSX 0x80144954, B8's gate; the config block 0x80144950..56
                                // is the PC's 0x903A58..5E, both zeroed at start-up)
     std::uint32_t kind2_x;     // Field_Kind2X (PSX 0x80149308: op D0 at US 0x801AB5F4 passes it as the x)
     std::uint32_t kind2_z;     // Field_Kind2Z (PSX 0x8014930C)
     std::uint32_t objects;     // Sprite_Objects, 30 of 0xA4 (PSX 0x80146888, 30 of 0x98)
-    std::uint32_t leader;      // ObjTrio[0] (PSX 0x80145E90)
+    std::uint32_t leader;      // Party_Members[0] (PSX 0x80145E90)
     std::uint32_t track;       // Music_Track
     std::uint32_t loaded;      // Music_LoadedTrack
     std::uint32_t file;        // Music_File
@@ -76,8 +76,8 @@ struct Places {
     std::uint32_t fade_stops;  // Music_FadeStops
 };
 const Places kPlaces = {
-    ::bof3::Img(Sound_Banks_addr),   ::bof3::Img(Sprite_Current_addr), ::bof3::Img(Field_ScriptFlags2_addr), ::bof3::Img(Rest4f_Setting3_addr), ::bof3::Img(Rest4f_Setting5C_addr),
-    ::bof3::Img(Field_Kind2X_addr),  ::bof3::Img(Field_Kind2Z_addr),   ::bof3::Img(Sprite_Objects_addr),     ::bof3::Img(ObjTrio_addr),         ::bof3::Img(Music_Track_addr),
+    ::bof3::Img(Sound_Banks_addr),   ::bof3::Img(Sprite_Current_addr), ::bof3::Img(Field_ScriptFlags2_addr), ::bof3::Img(Config_SoundMono_addr), ::bof3::Img(Rest4f_Setting5C_addr),
+    ::bof3::Img(Field_Kind2X_addr),  ::bof3::Img(Field_Kind2Z_addr),   ::bof3::Img(Sprite_Objects_addr),     ::bof3::Img(Party_Members_addr),         ::bof3::Img(Music_Track_addr),
     ::bof3::Img(Music_LoadedTrack_addr), ::bof3::Img(Music_File_addr), ::bof3::Img(Music_FileSize_addr),     ::bof3::Img(Music_FileLoops_addr), ::bof3::Img(Music_Volume_addr),
     ::bof3::Img(Music_FadeCount_addr), ::bof3::Img(Music_FadeStops_addr),
 };
@@ -384,7 +384,7 @@ void PlayLevel(unsigned short id, unsigned left, unsigned right) {
 
 // PSX US 0x8015D820 (JP 0x8015E210): six rings round object `index` (cells
 // +-22, 18, 12, 8, 6, 2 on both the whole-cell x +0x36 and z +0x3A, signed),
-// the leader's (ObjTrio 0's) cell tested against each, inclusive; every ring
+// the leader's (Party_Members 0's) cell tested against each, inclusive; every ring
 // it is inside sets both cells to its entry (0x40, 0x40, 0x31, 0x21, 0x11, 4)
 // and queues the cue. The same voices keyed again in the one frame: one
 // onset, at the innermost ring's level - so here one play at that level, and

@@ -6,14 +6,14 @@ the shared harness ([`magic_harness.md`](magic_harness.md)) without edits to
 it: 0 mismatches over 112,000 rounds. 203 negative controls: 202 refused by a count (exit 3), one an equivalent mutant (section 6). Nothing recorded
 casts these abilities, so this is fuzz only until the owner sees them cast.
 
-**Source layout (2026-11-09):** the 56 functions this group took live in the files of their translation units now: `src/game/magic/magic_008_grow.cpp`, `src/game/magic/magic_020_lead.cpp`, `src/game/magic/magic_008_dash.cpp` and 1 more ([`source-layout.md`](source-layout.md)). `src/game/magic_s06.cpp` itself is retired. A `src/game/magic_s06.cpp` path or line below is as it was written; `python tools/cite_lookup.py src/game/magic_s06.cpp:LINE` answers it.
+**Source layout (2026-11-09):** the 56 functions this group took live in the files of their translation units now: `src/game/magic/magic_008_grow.cpp`, `src/game/magic/disembowel.cpp`, `src/game/magic/magic_008_dash.cpp` and 1 more ([`source-layout.md`](source-layout.md)). `src/game/magic_s06.cpp` itself is retired. A `src/game/magic_s06.cpp` path or line below is as it was written; `python tools/cite_lookup.py src/game/magic_s06.cpp:LINE` answers it.
 
 Round nine, third spell wave, group S06
 ([`takeover-queue-round9-spells.md`](takeover-queue-round9-spells.md) §4, §6b).
 
 | Row | File | Overlay | Ability ids (read one id down, hypotheses) | Extent | Functions |
 |--:|---|---|---|---|--:|
-| 42 | 0x230 | MAGIC008 | 0x2 Gambit, 0x7 Mind Flay, 0x8 Blind, 0x1C Devour, 0x3D (no label), 0x8E Syphon, 0xA4 Feign Swing, 0xA5 Backhand, 0xAA Risky Blow | `0x4A2190..0x4A3140` | 35 |
+| 42 | 0x230 | MAGIC008 | 0x2 Gambit, 0x7 Mind Flay, 0x8 Blind, 0x1C Devour, 0x3D Target, 0x8E Syphon, 0xA4 Feign Swing, 0xA5 Backhand, 0xAA Risky Blow | `0x4A2190..0x4A3140` | 35 |
 | 8 | 0x23A | MAGIC020 | 0x14 Disembowel | `0x4A3150..0x4A3B18` | 21 |
 
 The extents are `tools/magic_rows.py --unit MAGIC008 / MAGIC020 --clones`
@@ -88,21 +88,21 @@ same: a coverage line missing a handler the table holds is the sign.
       also cuts the blows short one time in eight (`Rand & 7`) when the
       ability is 0xB (row 68's, MAGIC018 - group S05's overlay).
 - **MAGIC020 (row 8): shadows and slashes.**
-  - `Magic020_Task`: `_Start`, `_Darken`, `_Hold`, `_End`, then
+  - `Disembowel_Task`: `_Start`, `_Darken`, `_Hold`, `_End`, then
     `MagicFx_DoneAndFree` and `MagicFx_FlagTargetEnd` (group E's), by +1.
-  - `Magic020_Start`: the owner's direction and position, animation 0xC,
+  - `Disembowel_Start`: the owner's direction and position, animation 0xC,
     four shadows (doubles of the actor, kind 1 0x2E, body 1, delays 4..1 and
     +0xB 3..0) and a lead (body 0); the owner's sprite CLUT to the effect row
     (`SpriteClut_CopyToFxRow`), its STP bits on this task's; a member's sound;
     the owner's bit 0x40.
-  - The lead (`Magic020Lead_*`) steps toward the source sprite by 0x60 until
+  - The lead (`DisembowelLead_*`) steps toward the source sprite by 0x60 until
     within 0x20000, then tells the parent (+0xB 0xFF); the parent
-    (`Magic020_Darken`) draws the darkening tile (grey +9 x 15, +9 rising by 4
+    (`Disembowel_Darken`) draws the darkening tile (grey +9 x 15, +9 rising by 4
     a frame) until +9 is 0x10, then makes eight slashes (body 2, +0xB 0..7, delays
     1, 9, .., 57) and counts them in its +0xB. Each slash
-    (`Magic020Slash_*`) waits its delay, takes the source sprite's direction
+    (`DisembowelSlash_*`) waits its delay, takes the source sprite's direction
     and position, bank 0x1D and the animation +0xB (colour row from
-    `Magic020Slash_Animations`), plays its script to the end (the last,
+    `DisembowelSlash_Animations`), plays its script to the end (the last,
     +0xB 7, flags the target 0x40) and counts itself off. The slashes run
     with the frame-offset table `0x9039D8` switched to the effects' `0x8C5D80`
     round each step. The parent holds the fade until they are done, then
@@ -110,7 +110,7 @@ same: a coverage line missing a handler the table holds is the sign.
     flashes to 0xC0, dims to 0x80 back at the owner, then brightens by 0x10
     until the colour wraps to 0 and tells the parent (+0xB 0xFF); `_End`
     restores the effect CLUT row, clears the owner's bit and plays animation 4.
-  - The shadows (`Magic020Shadow_*`) wait their delay, darken by their order
+  - The shadows (`DisembowelShadow_*`) wait their delay, darken by their order
     (colour (0xFF - +0xB) x 0x14, a byte) and step toward the source sprite
     until near it, then free.
 
@@ -123,9 +123,9 @@ owner's word on aborts, [`takeover-queue-round9.md`](takeover-queue-round9.md) �
 - a phase past any of the eleven dispatch tables (nine stack tables, two
   `.data` tables) aborts;
 - `Magic008Dash_Start` aborts on a +0xB past `Magic008Dash_Offsets`' three
-  pairs, and `Magic020Slash_Start` on a +0xB past `Magic020Slash_Animations`'
+  pairs, and `DisembowelSlash_Start` on a +0xB past `DisembowelSlash_Animations`'
   twelve bytes, where the originals read whatever follows (the next table).
-  Their creators write +0xB 0..7 for the slashes (`Magic020_Darken`); who
+  Their creators write +0xB 0..7 for the slashes (`Disembowel_Darken`); who
   writes a dash double's +0xB is MAGIC017..019's code (group S05), not read
   here.
 
@@ -166,8 +166,8 @@ entry; it is `0x4A2E50` and `0x4A3020` (`Magic008Blow_ReactTwo` / `_ReactThree`)
 |---|---|--:|
 | `Magic008Double_Bodies` | `0x65A6A0` | 6 |
 | `Magic008Dash_Offsets` | `0x65A6B8` | 3 pairs |
-| `Magic020Child_Bodies` | `0x65A6D0` | 3 |
-| `Magic020Slash_Animations` | `0x65A6DC` | 12 bytes |
+| `DisembowelChild_Bodies` | `0x65A6D0` | 3 |
+| `DisembowelSlash_Animations` | `0x65A6DC` | 12 bytes |
 
 Each count is where the next table starts (read 2026-09-26: MAGIC021's table
 begins at `0x65A6E8`).
@@ -195,7 +195,7 @@ rounds each, with no harness edits; what the harness lacks is built in
   - `0x446770` logs the task's direction and dx / dz and writes a new pair;
   - this group's `0x4A2440`, `0x4A29C0` and `0x4A3A70` by address (their
     callers call them directly).
-- **Tables:** `Magic008Double_Bodies`, `Magic020Child_Bodies`.
+- **Tables:** `Magic008Double_Bodies`, `DisembowelChild_Bodies`.
 - **Regions** beyond the standard ones: `Gfx_PacketNext` and the packet
   buffer; CLUT strip words 0x1A00..0x1A1F and their source;
   `Field_Kind2Z` / `_X`; `0x9039D8`; the ability word `0x904B80`; the upload
@@ -212,7 +212,7 @@ rounds each, with no harness edits; what the harness lacks is built in
   three.
 - **Disturb** (the group's case, from its hash only): `Gfx_PacketNext`,
   `Field_Kind2*`, `0x9039D8`, the ability word, the upload count, the word
-  `0x903852`. **Settle:** `Magic020Slash_Start` reads +0xB again after a call
+  `0x903852`. **Settle:** `DisembowelSlash_Start` reads +0xB again after a call
   as its table index; a disturbed +0xB is put back inside the twelve.
 
 Result in this worktree (2026-09-26):
@@ -243,12 +243,12 @@ The thinnest (fewer than 60 rounds): B59 (Slash_Start flipped at 1 or 3) 2, A93 
 | A8 | Start: owner bits 0x60 | Magic008_Start 1026 |
 | A9 | Start: 31 CLUT words | Magic008_Start 2000 |
 | A10 | Start: dirty 2 | Magic008_Start 2000 |
-| A11 | Double: 0x7C bytes copied | Magic008_Start 2000, Magic020_Start 2000 |
-| A12 | Double: actor read before the task | Magic008_Start 67, Magic020_Start 290 |
-| A13 | Double: +6 2 | Magic008_Start 2000, Magic020_Start 2000 |
-| A14 | Double: +2 1 | Magic008_Start 2000, Magic020_Start 2000 |
-| A15 | ActorRecord: party below 4 | Magic008_Start 404, Magic008Blow_ReactTwo 50, Magic008Blow_ReactThree 66, Magic020_Start 497 |
-| A16 | Double: +0x80 the owner | Magic008_Start 1766, Magic020_Start 1790 |
+| A11 | Double: 0x7C bytes copied | Magic008_Start 2000, Disembowel_Start 2000 |
+| A12 | Double: actor read before the task | Magic008_Start 67, Disembowel_Start 290 |
+| A13 | Double: +6 2 | Magic008_Start 2000, Disembowel_Start 2000 |
+| A14 | Double: +2 1 | Magic008_Start 2000, Disembowel_Start 2000 |
+| A15 | ActorRecord: party below 4 | Magic008_Start 404, Magic008Blow_ReactTwo 50, Magic008Blow_ReactThree 66, Disembowel_Start 497 |
+| A16 | Double: +0x80 the owner | Magic008_Start 1766, Disembowel_Start 1790 |
 | A17 | Apply: waits while +0xB above 1 | Magic008_Apply 5 |
 | A18 | Apply: stat index & 7 | Magic008_Apply 333 |
 | A19 | Apply: position from the owner | Magic008_Apply 739 |
@@ -275,7 +275,7 @@ The thinnest (fewer than 60 rounds): B59 (Slash_Start flipped at 1 or 3) 2, A93 
 | A40 | Grow_Wait: +9 0xE | Magic008Grow_Wait 1347 |
 | A41 | Grow_Shrink: x by -0x7FF | Magic008Grow_Shrink 2000 |
 | A42 | Grow_Shrink: owner +0xB 0xFE | Magic008Grow_Shrink 509 |
-| A43 | CountDown: at 1 | Magic008Grow_Grow 1017, Magic008Grow_Strike 1005, Magic008Grow_Shrink 1008, Magic008Glow_Brighten 986, Magic008Glow_Strike 976, Magic008Glow_Fade 1030, Magic008Mirror_Strike 683, Magic008Dash_Follow 508, Magic008Dash_Strike 513, Magic008Blow_Strike 921, Magic020_Hold 646, Magic020Lead_Tick 993, Magic020Lead_Flash 973, Magic020Shadow_Start 1030, Magic020Slash_Start 1011 |
+| A43 | CountDown: at 1 | Magic008Grow_Grow 1017, Magic008Grow_Strike 1005, Magic008Grow_Shrink 1008, Magic008Glow_Brighten 986, Magic008Glow_Strike 976, Magic008Glow_Fade 1030, Magic008Mirror_Strike 683, Magic008Dash_Follow 508, Magic008Dash_Strike 513, Magic008Blow_Strike 921, Disembowel_Hold 646, DisembowelLead_Tick 993, DisembowelLead_Flash 973, DisembowelShadow_Start 1030, DisembowelSlash_Start 1011 |
 | A44 | Glow_Run: steps 2/3 swapped | Magic008Glow_Run 789 |
 | A45 | Glow_Start: kind-2 x / z swapped | Magic008Glow_Start 2000 |
 | A46 | Glow_Start: height from owner +0x38 | Magic008Glow_Start 2000 |
@@ -285,7 +285,7 @@ The thinnest (fewer than 60 rounds): B59 (Slash_Start flipped at 1 or 3) 2, A93 
 | A50 | Glow_Start: sound 0x102 | Magic008Glow_Start 2000 |
 | A51 | Glow_Start: +0x27 from owner +0x28 | Magic008Glow_Start 1993 |
 | A52 | Glow_Brighten: by 4 | Magic008Glow_Brighten 2000 |
-| A53 | AddColour: blue by one more | Magic008Glow_Brighten 2000, Magic008Glow_Fade 2000, Magic008Dash_Fade 2000, Magic020Lead_Return 2000, Magic020Lead_Brighten 2000 |
+| A53 | AddColour: blue by one more | Magic008Glow_Brighten 2000, Magic008Glow_Fade 2000, Magic008Dash_Fade 2000, DisembowelLead_Return 2000, DisembowelLead_Brighten 2000 |
 | A54 | Glow_Strike: +9 0x21 | Magic008Glow_Strike 510 |
 | A55 | Glow_Wait: +9 0x1F | Magic008Glow_Wait 1321 |
 | A56 | Glow_Fade: not freed | Magic008Glow_Fade 493 |
@@ -311,7 +311,7 @@ The thinnest (fewer than 60 rounds): B59 (Slash_Start flipped at 1 or 3) 2, A93 
 | A76 | DrawFlash: second quad bottom right shade | Magic008_DrawFlash 1870 |
 | A77 | DrawFlash: first quad opaque | Magic008_DrawFlash 2000 |
 | A78 | DrawFlash: first quad right x 320 | Magic008_DrawFlash 1996 |
-| A79 | DrawMode: dtd 0 | Magic008_DrawFlash 2000, Magic020_DrawFade 2000 |
+| A79 | DrawMode: dtd 0 | Magic008_DrawFlash 2000, Disembowel_DrawFade 2000 |
 | A80 | Dash_Run: steps 2/3 swapped | Magic008Dash_Run 663 |
 | A81 | Dash_Run: update without the +2 test | Magic008Dash_Run 171 |
 | A82 | Dash_Start: blue 0xB1 | Magic008Dash_Start 2000 |
@@ -358,84 +358,84 @@ The thinnest (fewer than 60 rounds): B59 (Slash_Start flipped at 1 or 3) 2, A93 
 | A122 | ReactThree: one in four | Magic008Blow_ReactThree 49 |
 | A123 | ReactThree: cut to step 10 | Magic008Blow_ReactThree 95 |
 | A124 | ReactThree: no cut while reacting | Magic008Blow_ReactThree 132 |
-| B1 | Task: entries 0/1 swapped | Magic020_Task 665 |
-| B2 | Task: entries 4/5 swapped | Magic020_Task 674 |
-| B3 | Start: shadow delay + 2 | Magic020_Start 2000 |
-| B4 | Start: order i xor 2 | Magic020_Start 2000 |
-| B5 | Start: three shadows | Magic020_Start 2000 |
-| B6 | Start: lead body 2 | Magic020_Start 1999 |
-| B7 | Start: shadows parameter 0x2F | Magic020_Start 2000 |
-| B8 | Start: CLUT row + 1 | Magic020_Start 2000 |
-| B9 | Start: +0x24 from owner +0x25 | Magic020_Start 1993 |
-| B10 | Start: STP on the owner | Magic020_Start 1733 |
-| B11 | Start: sound for actor 3 | Magic020_Start 442 |
-| B12 | Start: +9 1 | Magic020_Start 1717 |
-| B13 | Start: CLUT from the task | Magic020_Start 1735 |
-| B14 | Start: owner bits 0x41 | Magic020_Start 1054 |
-| B15 | Darken: waits for 0xFE | Magic020_Darken 1320 |
-| B16 | Darken: at 0x14 | Magic020_Darken 706 |
-| B17 | Darken: seven slashes | Magic020_Darken 553 |
-| B18 | Darken: delays 9 apart | Magic020_Darken 553 |
-| B19 | Darken: slash body 1 | Magic020_Darken 553 |
-| B20 | Darken: order + 1 | Magic020_Darken 553 |
-| B21 | Darken: task read before the slash | Magic020_Darken 120 |
-| B22 | Darken: +0xB 1 | Magic020_Darken 466 |
-| B23 | Hold: +2 on | Magic020_Hold 332 |
-| B24 | Hold: no fade drawn | Magic020_Hold 2000 |
-| B25 | End: owner mask 0xBE | Magic020_End 620 |
-| B26 | End: animation 5 | Magic020_End 1312 |
-| B27 | Child_Task: bodies 0/1 swapped | Magic020Child_Task 1343 |
-| B28 | Lead_Run: steps 4/5 swapped | Magic020Lead_Run 491 |
-| B29 | Lead_Run: update at +2 not 1 | Magic020Lead_Run 287 |
-| B30 | Lead_Start: +9 0x11 | Magic020Lead_Start 2000 |
-| B31 | Lead_Start: +0x2B 0 | Magic020Lead_Start 2000 |
-| B32 | Lead_Approach: step 0x61 | Magic020Lead_Approach 2000 |
-| B33 | Lead_Approach: near 0x20001 | Magic020Lead_Approach 2000 |
-| B34 | Lead_Approach: owner +0xB 0xFE | Magic020Lead_Approach 1329 |
-| B35 | Lead_Tick: no tick | Magic020Lead_Tick 2000 |
-| B36 | WaitSlashes: at owner +0xB 1 | Magic020Lead_WaitSlashes 1383 |
-| B37 | WaitSlashes: +9 0xF | Magic020Lead_WaitSlashes 932 |
-| B38 | Lead_Flash: blue 0xC1 | Magic020Lead_Flash 476 |
-| B39 | Lead_Flash: bit 0x10 | Magic020Lead_Flash 412 |
-| B40 | Lead_Return: by -9 | Magic020Lead_Return 2000 |
-| B41 | Lead_Return: back at the source | Magic020Lead_Return 229 |
-| B42 | Lead_Brighten: by 0x11 | Magic020Lead_Brighten 2000 |
-| B43 | Lead_Brighten: at 0x10 | Magic020Lead_Brighten 379 |
-| B44 | Shadow_Run: steps 0/1 swapped | Magic020Shadow_Run 1329 |
-| B45 | Shadow_Start: x 0x15 | Magic020Shadow_Start 514 |
-| B46 | Shadow_Start: two channels | Magic020Shadow_Start 512 |
-| B47 | Shadow_Start: +0x2B 1 | Magic020Shadow_Start 514 |
-| B48 | Shadow_Start: +0x5C 2 | Magic020Shadow_Start 514 |
-| B49 | Shadow_Approach: step 0x40 | Magic020Shadow_Approach 2000 |
-| B50 | Shadow_Approach: near the owner | Magic020Shadow_Approach 1473 |
-| B51 | Slash_Run: frame table + 4 | Magic020Slash_Run 500 |
-| B52 | Slash_Run: table not put back | Magic020Slash_Run 2000 |
-| B53 | Slash_Run: queued without the +2 test | Magic020Slash_Run 498 |
-| B54 | Slash_Run: steps swapped | Magic020Slash_Run 2000 |
-| B55 | Slash_Start: bank 0x1E | Magic020Slash_Start 475 |
-| B56 | Slash_Start: +0x24 0x85 | Magic020Slash_Start 475 |
-| B57 | Slash_Start: +0x2C 1 | Magic020Slash_Start 471 |
-| B58 | Slash_Start: - 0x4F | Magic020Slash_Start 475 |
-| B59 | Slash_Start: flipped at 1 or 3 | Magic020Slash_Start 2 |
-| B60 | Slash_Start: animation + 1 | Magic020Slash_Start 475 |
-| B61 | Slash_Start: facing from source +9 | Magic020Slash_Start 466 |
-| B62 | Slash_Start: no screen point | Magic020Slash_Start 475 |
-| B63 | Slash_Start: +0x29 1 | Magic020Slash_Start 475 |
-| B64 | Slash_Start: +0x26 1 | Magic020Slash_Start 475 |
-| B65 | Slash_Start: +0x28 1 | Magic020Slash_Start 475 |
-| B66 | Slash_Play: last at 6 | Magic020Slash_Play 430 |
-| B67 | Slash_Play: own +0xB down | Magic020Slash_Play 1168 |
-| B68 | Slash_Play: tick once | Magic020Slash_Play 2000 |
-| B69 | DrawFade: grey x 16 | Magic020_DrawFade 1986 |
-| B70 | DrawFade: g from the high byte | Magic020_DrawFade 1986 |
-| B71 | DrawFade: word + 0x100 | Magic020_DrawFade 1961 |
-| B72 | DrawFade: commit 0x18 | Magic020_DrawFade 2000 |
-| B73 | DrawFade: layer 1 | Magic020_DrawFade 2000 |
-| B74 | DrawFade: width 319 | Magic020_DrawFade 2000 |
-| B75 | DrawFade: height + 1 ulp | Magic020_DrawFade 2000 |
-| B76 | DrawFade: semi-trans 2 | Magic020_DrawFade 2000 |
-| B77 | DrawFade: closing layer 1 | Magic020_DrawFade 2000 |
-| B78 | DrawFade: y at 1 | Magic020_DrawFade 2000 |
+| B1 | Task: entries 0/1 swapped | Disembowel_Task 665 |
+| B2 | Task: entries 4/5 swapped | Disembowel_Task 674 |
+| B3 | Start: shadow delay + 2 | Disembowel_Start 2000 |
+| B4 | Start: order i xor 2 | Disembowel_Start 2000 |
+| B5 | Start: three shadows | Disembowel_Start 2000 |
+| B6 | Start: lead body 2 | Disembowel_Start 1999 |
+| B7 | Start: shadows parameter 0x2F | Disembowel_Start 2000 |
+| B8 | Start: CLUT row + 1 | Disembowel_Start 2000 |
+| B9 | Start: +0x24 from owner +0x25 | Disembowel_Start 1993 |
+| B10 | Start: STP on the owner | Disembowel_Start 1733 |
+| B11 | Start: sound for actor 3 | Disembowel_Start 442 |
+| B12 | Start: +9 1 | Disembowel_Start 1717 |
+| B13 | Start: CLUT from the task | Disembowel_Start 1735 |
+| B14 | Start: owner bits 0x41 | Disembowel_Start 1054 |
+| B15 | Darken: waits for 0xFE | Disembowel_Darken 1320 |
+| B16 | Darken: at 0x14 | Disembowel_Darken 706 |
+| B17 | Darken: seven slashes | Disembowel_Darken 553 |
+| B18 | Darken: delays 9 apart | Disembowel_Darken 553 |
+| B19 | Darken: slash body 1 | Disembowel_Darken 553 |
+| B20 | Darken: order + 1 | Disembowel_Darken 553 |
+| B21 | Darken: task read before the slash | Disembowel_Darken 120 |
+| B22 | Darken: +0xB 1 | Disembowel_Darken 466 |
+| B23 | Hold: +2 on | Disembowel_Hold 332 |
+| B24 | Hold: no fade drawn | Disembowel_Hold 2000 |
+| B25 | End: owner mask 0xBE | Disembowel_End 620 |
+| B26 | End: animation 5 | Disembowel_End 1312 |
+| B27 | Child_Task: bodies 0/1 swapped | DisembowelChild_Task 1343 |
+| B28 | Lead_Run: steps 4/5 swapped | DisembowelLead_Run 491 |
+| B29 | Lead_Run: update at +2 not 1 | DisembowelLead_Run 287 |
+| B30 | Lead_Start: +9 0x11 | DisembowelLead_Start 2000 |
+| B31 | Lead_Start: +0x2B 0 | DisembowelLead_Start 2000 |
+| B32 | Lead_Approach: step 0x61 | DisembowelLead_Approach 2000 |
+| B33 | Lead_Approach: near 0x20001 | DisembowelLead_Approach 2000 |
+| B34 | Lead_Approach: owner +0xB 0xFE | DisembowelLead_Approach 1329 |
+| B35 | Lead_Tick: no tick | DisembowelLead_Tick 2000 |
+| B36 | WaitSlashes: at owner +0xB 1 | DisembowelLead_WaitSlashes 1383 |
+| B37 | WaitSlashes: +9 0xF | DisembowelLead_WaitSlashes 932 |
+| B38 | Lead_Flash: blue 0xC1 | DisembowelLead_Flash 476 |
+| B39 | Lead_Flash: bit 0x10 | DisembowelLead_Flash 412 |
+| B40 | Lead_Return: by -9 | DisembowelLead_Return 2000 |
+| B41 | Lead_Return: back at the source | DisembowelLead_Return 229 |
+| B42 | Lead_Brighten: by 0x11 | DisembowelLead_Brighten 2000 |
+| B43 | Lead_Brighten: at 0x10 | DisembowelLead_Brighten 379 |
+| B44 | Shadow_Run: steps 0/1 swapped | DisembowelShadow_Run 1329 |
+| B45 | Shadow_Start: x 0x15 | DisembowelShadow_Start 514 |
+| B46 | Shadow_Start: two channels | DisembowelShadow_Start 512 |
+| B47 | Shadow_Start: +0x2B 1 | DisembowelShadow_Start 514 |
+| B48 | Shadow_Start: +0x5C 2 | DisembowelShadow_Start 514 |
+| B49 | Shadow_Approach: step 0x40 | DisembowelShadow_Approach 2000 |
+| B50 | Shadow_Approach: near the owner | DisembowelShadow_Approach 1473 |
+| B51 | Slash_Run: frame table + 4 | DisembowelSlash_Run 500 |
+| B52 | Slash_Run: table not put back | DisembowelSlash_Run 2000 |
+| B53 | Slash_Run: queued without the +2 test | DisembowelSlash_Run 498 |
+| B54 | Slash_Run: steps swapped | DisembowelSlash_Run 2000 |
+| B55 | Slash_Start: bank 0x1E | DisembowelSlash_Start 475 |
+| B56 | Slash_Start: +0x24 0x85 | DisembowelSlash_Start 475 |
+| B57 | Slash_Start: +0x2C 1 | DisembowelSlash_Start 471 |
+| B58 | Slash_Start: - 0x4F | DisembowelSlash_Start 475 |
+| B59 | Slash_Start: flipped at 1 or 3 | DisembowelSlash_Start 2 |
+| B60 | Slash_Start: animation + 1 | DisembowelSlash_Start 475 |
+| B61 | Slash_Start: facing from source +9 | DisembowelSlash_Start 466 |
+| B62 | Slash_Start: no screen point | DisembowelSlash_Start 475 |
+| B63 | Slash_Start: +0x29 1 | DisembowelSlash_Start 475 |
+| B64 | Slash_Start: +0x26 1 | DisembowelSlash_Start 475 |
+| B65 | Slash_Start: +0x28 1 | DisembowelSlash_Start 475 |
+| B66 | Slash_Play: last at 6 | DisembowelSlash_Play 430 |
+| B67 | Slash_Play: own +0xB down | DisembowelSlash_Play 1168 |
+| B68 | Slash_Play: tick once | DisembowelSlash_Play 2000 |
+| B69 | DrawFade: grey x 16 | Disembowel_DrawFade 1986 |
+| B70 | DrawFade: g from the high byte | Disembowel_DrawFade 1986 |
+| B71 | DrawFade: word + 0x100 | Disembowel_DrawFade 1961 |
+| B72 | DrawFade: commit 0x18 | Disembowel_DrawFade 2000 |
+| B73 | DrawFade: layer 1 | Disembowel_DrawFade 2000 |
+| B74 | DrawFade: width 319 | Disembowel_DrawFade 2000 |
+| B75 | DrawFade: height + 1 ulp | Disembowel_DrawFade 2000 |
+| B76 | DrawFade: semi-trans 2 | Disembowel_DrawFade 2000 |
+| B77 | DrawFade: closing layer 1 | Disembowel_DrawFade 2000 |
+| B78 | DrawFade: y at 1 | Disembowel_DrawFade 2000 |
 
 **Re-run 2026-09-26 on the kFlag-fixed harness ([`magic_harness.md`](magic_harness.md) §8): 74 controls in the affected functions, 74 refused** (plus one new, A120b, refused). The 22 section-8 functions are Apply, the Grow / Glow / Mirror steps, Dash_Start / _Follow, the blows' Strike / Wait / React, and MAGIC020's Lead_Approach / _Tick / _WaitSlashes, Shadow_Approach and Slash_Play. Selected: every plant in them or in a helper they call - A15 (ActorRecord, read by React), A17..A27, A35..A40, A43 (CountDown), A52..A55 (A53: AddColour), A59..A64, A82..A91 (A90 / A91: BesideOwner / OnOwner), A101..A103, A104b, A105..A124, B32..B37, B49, B50, B66..B68. Skipped: the other 128, whose plants lie only in functions (or helpers such as MakeDouble and DrawMode) no section-8 function reaches, and A104, the equivalent mutant (its reason is independent of the stream). The plants were rebuilt from the table by a script (not committed; each anchored inside its function's extent) that planted, rebuilt, checked `magic_s06.cpp` recompiled, ran the self-test, and restored.
 
@@ -466,8 +466,8 @@ Described here, not numbered:
 - **Every dispatcher's index is unchecked**: nine stack tables and two
   `.data` tables, and the two `.data` data tables read by +0xB. Ours aborts.
 - **`BattleTask_Create`'s "none free" (0xFF) is unchecked** in
-  `Magic008_Start`, `Magic008_Apply`, `Magic020_Start` (five calls) and
-  `Magic020_Darken` (eight): slot 255 is `0x93A000 + 255 x 0x84 = 0x9423FC`,
+  `Magic008_Start`, `Magic008_Apply`, `Disembowel_Start` (five calls) and
+  `Disembowel_Darken` (eight): slot 255 is `0x93A000 + 255 x 0x84 = 0x9423FC`,
   past the image's end - an access violation, in ours as in the original (the
   same address is written; the doubles' copy writes 0x80 bytes there first).
 - **The reactions cancel an upload they did not check was queued**:
@@ -481,7 +481,7 @@ Described here, not numbered:
 - **The reactions wait without a limit** while the target's state is 6 (the
   shape of Head Cracker's wait, [`magic_engine.md`](magic_engine.md)).
 - **The actor records are indexed by the actor byte - 3, unchecked**
-  (`Magic008_Start`, `Magic020_Start`, the reactions' state reads).
+  (`Magic008_Start`, `Disembowel_Start`, the reactions' state reads).
 
 ## 9. For `analysis/calltrace/entries_logic.txt`
 

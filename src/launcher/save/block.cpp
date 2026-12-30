@@ -265,19 +265,19 @@ void FishingFields(std::vector<Field>& f, const Names& names) {
 }
 
 void VillageFields(std::vector<Field>& f) {
-    f.push_back(Num("Mood", 0xCEA, 1, 'E', "0 to 99."));
-    f.push_back(Num("Dark level", 0xCEB, 1, 'E', "1 to 10 after the village starts."));
-    f.push_back(Num("Lit level", 0xCEC, 1, 'E', "0 to 7."));
+    f.push_back(Num("Food", 0xCEA, 1, 'E', "0 to 99."));
+    f.push_back(Num("Jobs unlocked", 0xCEB, 1, 'E', "1 to 10 after the village starts."));
+    f.push_back(Num("Culture level", 0xCEC, 1, 'E', "0 to 7."));
     const std::string stamp = "A battle count. It must be at or below the battle count of the save.";
     f.push_back(Num("Battles toward the next story flag", 0xCD0, 4, 'A'));
     f.push_back(Num("Stamp: last growth", 0xCD4, 4, 'A', stamp));
     f.push_back(Num("Stamp: last decrease", 0xCD8, 4, 'A', stamp));
-    f.push_back(Num("Stamp: last mood update", 0xCDC, 4, 'A', stamp));
-    f.push_back(Num("Stamp: lit level", 0xCE0, 4, 'A', stamp));
-    f.push_back(Num("Stamp: dark level", 0xCE4, 4, 'A', stamp));
+    f.push_back(Num("Stamp: last food update", 0xCDC, 4, 'A', stamp));
+    f.push_back(Num("Stamp: culture level", 0xCE0, 4, 'A', stamp));
+    f.push_back(Num("Stamp: jobs unlocked", 0xCE4, 4, 'A', stamp));
     f.push_back(Num("Highest area seen", 0xCE8, 2, 'A'));
-    f.push_back(Num("Bias 1", 0xCED, 1, 'D', "The game makes this again when you go into the village."));
-    f.push_back(Num("Bias 2", 0xCEE, 1, 'D', "The game makes this again when you go into the village."));
+    f.push_back(Num("Clear power", 0xCED, 1, 'D', "The game makes this again when you go into the village."));
+    f.push_back(Num("Build power", 0xCEE, 1, 'D', "The game makes this again when you go into the village."));
 }
 
 void FaerieFields(std::vector<Field>& f, unsigned record) {

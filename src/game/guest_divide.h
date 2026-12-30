@@ -10,7 +10,7 @@
 // gives 2^31, of which the low 32 bits are written - INT_MIN again (Arm A64
 // instruction set, SDIV, 2026-03 release). So aarch64 would run on with a
 // different answer where x86 stops. The check stops first, with a Fatal that
-// names the helper and the call that reached it, as Camera_EaseAngleFB
+// names the helper and the call that reached it, as Camera_EaseYaw
 // (event_cond.cpp) stops above its `num / total`; past it, `/` and `%` are
 // defined in C++ and equal to idiv's quotient (truncated toward zero) and
 // remainder (the dividend's sign).

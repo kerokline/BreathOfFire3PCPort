@@ -77,7 +77,7 @@ U Member(unsigned k, const char* who) {
 U Slot(unsigned slot) { return ::bof3::Img(at::kSlots.v) + 8 * slot; }
 
 // The field tail's state byte, moved by one as the original's inc / dec do.
-void StateBy(int d) { AreaW0c_TailState = static_cast<unsigned char>(static_cast<unsigned char>(AreaW0c_TailState) + d); }
+void StateBy(int d) { FieldTail_State = static_cast<unsigned char>(static_cast<unsigned char>(FieldTail_State) + d); }
 
 // The 16 bytes of an item's record copied into Text_Records' first four dwords.
 void CopyName(const unsigned char* name) {
@@ -94,7 +94,7 @@ void CopyName(const unsigned char* name) {
 // original 0x456D50: Field_ModeTailKinds[14]: jmp [CommuTail14_States + 4 *
 // the s8 0x9039F4], unchecked (ours aborts outside 11).
 extern "C" void __cdecl CommuTail14_Dispatch(void) {
-    Jump(::bof3::Img(CommuTail14_States_addr), 11, AreaW0c_TailState, "CommuTail14_Dispatch");
+    Jump(::bof3::Img(CommuTail14_States_addr), 11, FieldTail_State, "CommuTail14_Dispatch");
 }
 
 // original 0x456D60: CommuTail14_States[0]: while a message is open
@@ -137,8 +137,8 @@ extern "C" void __cdecl CommuTail_WaitLoad(void) {
 // [19], CommuTail26_States[3]): bit 7 of 0x90412C set, the sound bank its low
 // seven bits name + 0x2C2 loaded (Snd_LoadBankFile), the next state.
 extern "C" void __cdecl CommuTail_LoadSoundBank(void) {
-    const unsigned char bits = static_cast<unsigned char>(AreaW0b_PartySet | 0x80);
-    AreaW0b_PartySet = bits;
+    const unsigned char bits = static_cast<unsigned char>(PartySet_Current | 0x80);
+    PartySet_Current = bits;
     SH_CALL(Snd_LoadBankFile)((bits & 0x7Fu) + 0x2C2);
     StateBy(1);
 }
@@ -169,7 +169,7 @@ extern "C" void __cdecl CommuTail_RestoreFacing(void) {
 // original 0x456E70: Field_ModeTailKinds[21]: jmp [CommuTail21_States + 4 *
 // the s8 0x9039F4], unchecked (ours aborts outside 5).
 extern "C" void __cdecl CommuTail21_Dispatch(void) {
-    Jump(::bof3::Img(CommuTail21_States_addr), 5, AreaW0c_TailState, "CommuTail21_Dispatch");
+    Jump(::bof3::Img(CommuTail21_States_addr), 5, FieldTail_State, "CommuTail21_Dispatch");
 }
 
 // original 0x456E80: CommuTail14_States[6], CommuTail21_States[0]: the time
@@ -187,7 +187,7 @@ extern "C" void __cdecl CommuTail_TimedGift(void) {
         {0x29, 0x1A, 0}, {0x33, 0x1B, 0}, {0x3D, 0x1C, 0}, {0x47, 0x1D, 0}, {0x4D, 0x1B, 3},
         {0x4E, 0x1D, 0}, {0x51, 0x1E, 0}, {0x5B, 8, 0},    {0xC9, 0x19, 3}, {0x1F4, 0x1A, 3},
     };
-    const unsigned arg = AreaW0c_TailSub;
+    const unsigned arg = FieldTail_Arg;
     const U elapsed = Cheats_FaerieElapsed(Game_BattleCount, L(::bof3::Img(at::kMembers.v) + 4 + 8 * arg));
     int k = 0;
     while (k < 20 && elapsed >= kRows[k].bound) ++k;
@@ -206,7 +206,7 @@ extern "C" void __cdecl CommuTail_TimedGift(void) {
             return;
         }
         const U clock = Game_BattleCount;
-        PutL(Member(AreaW0c_TailSub, "CommuTail_TimedGift") + 4, clock);
+        PutL(Member(FieldTail_Arg, "CommuTail_TimedGift") + 4, clock);
     }
     StateBy(1);
     Field_Request = 2;
@@ -233,7 +233,7 @@ extern "C" void __cdecl CommuTail_Open97(void) {
 // original 0x457110: Field_ModeTailKinds[22]: jmp [CommuTail22_States + 4 *
 // the s8 0x9039F4], unchecked (ours aborts outside 2).
 extern "C" void __cdecl CommuTail22_Dispatch(void) {
-    Jump(::bof3::Img(CommuTail22_States_addr), 2, AreaW0c_TailState, "CommuTail22_Dispatch");
+    Jump(::bof3::Img(CommuTail22_States_addr), 2, FieldTail_State, "CommuTail22_Dispatch");
 }
 
 // original 0x457120 (PSX 0x801F1BB8): CommuTail14_States[9], CommuTail22_States[0]: by the
@@ -249,18 +249,18 @@ extern "C" void __cdecl CommuTail22_Dispatch(void) {
 // (the return address); ours aborts (section 5).
 extern "C" void __cdecl CommuTail_RandomGift(void) {
     static const unsigned char kTiers[3][4] = {{0x41, 0x1E, 5, 0x64}, {0x37, 0x19, 0x14, 0x64}, {0x19, 0x1E, 0x1E, 0xF}};
-    const unsigned arg = AreaW0c_TailSub;
+    const unsigned arg = FieldTail_Arg;
     const unsigned char mark = B(::bof3::Img(at::kMembers.v) + 2 + 8 * arg);
     if (mark == 3) {
         SH_CALL(Msg_OpenScript)(0x52);
-        const unsigned a = AreaW0c_TailSub;
+        const unsigned a = FieldTail_Arg;
         PutL(Member(a, "CommuTail_RandomGift") + 4, Game_BattleCount);
-        B(Member(AreaW0c_TailSub, "CommuTail_RandomGift") + 2) = 0;
+        B(Member(FieldTail_Arg, "CommuTail_RandomGift") + 2) = 0;
         PutW(Rest4d_Pointer + 0x88, 0x51);
     } else if (mark == 2) {
         unsigned char r = static_cast<unsigned char>(SH_CALL(Rand)() & 0x7F);
         if (r > 0x64) r = 0x64;
-        const unsigned char slot = B(::bof3::Img(at::kMembers.v) + 1 + 8 * AreaW0c_TailSub);
+        const unsigned char slot = B(::bof3::Img(at::kMembers.v) + 1 + 8 * FieldTail_Arg);
         const unsigned level = B(Slot(slot) + 1);
         if (level >= 3)
             bof3::Fatal("CommuTail_RandomGift: slot %u's level %u is past the three rows of its stack table; the original "
@@ -285,8 +285,8 @@ extern "C" void __cdecl CommuTail_RandomGift(void) {
             CopyName(name);
             SH_CALL(Msg_OpenScript)(0x4F);
             const U clock = Game_BattleCount;
-            PutL(Member(AreaW0c_TailSub, "CommuTail_RandomGift") + 4, clock);
-            B(Member(AreaW0c_TailSub, "CommuTail_RandomGift") + 2) = 0;
+            PutL(Member(FieldTail_Arg, "CommuTail_RandomGift") + 4, clock);
+            B(Member(FieldTail_Arg, "CommuTail_RandomGift") + 2) = 0;
             PutW(Rest4d_Pointer + 0x88, 0x51);
         }
     }
@@ -297,13 +297,13 @@ extern "C" void __cdecl CommuTail_RandomGift(void) {
 // original 0x4572F0: Field_ModeTailKinds[23]: jmp [CommuTail23_States + 4 *
 // the s8 0x9039F4], unchecked (ours aborts outside 21).
 extern "C" void __cdecl CommuTail23_Dispatch(void) {
-    Jump(::bof3::Img(CommuTail23_States_addr), 21, AreaW0c_TailState, "CommuTail23_Dispatch");
+    Jump(::bof3::Img(CommuTail23_States_addr), 21, FieldTail_State, "CommuTail23_Dispatch");
 }
 
 // original 0x457300: CommuTail23_States[0]: Field_ScriptFlags2's low byte |= 7,
 // LoadDatFile(0x12D when 0x9039F5 is 3, else 0x12C), the next state.
 extern "C" void __cdecl CommuTail23_LoadDat(void) {
-    const unsigned char arg = AreaW0c_TailSub;
+    const unsigned char arg = FieldTail_Arg;
     B(::bof3::Img(at::kScriptFlags2.v)) |= 7;
     SH_CALL(LoadDatFile)(arg == 3 ? 0x12D : 0x12C);
     StateBy(1);
@@ -312,7 +312,7 @@ extern "C" void __cdecl CommuTail23_LoadDat(void) {
 // original 0x457340: CommuTail23_States[2]: jmp [CommuTail_GameStates + 4 * the
 // u8 0x9039F5], unchecked (ours aborts past 16).
 extern "C" void __cdecl CommuTail_GameDispatch(void) {
-    Jump(::bof3::Img(CommuTail_GameStates_addr), 16, AreaW0c_TailSub, "CommuTail_GameDispatch");
+    Jump(::bof3::Img(CommuTail_GameStates_addr), 16, FieldTail_Arg, "CommuTail_GameDispatch");
 }
 
 // original 0x457350: CommuTail23_States[4], [13], [20]: once File_LoadDone
@@ -328,7 +328,7 @@ extern "C" void __cdecl CommuTail_EndAfterLoad(void) {
 // original 0x457370: Field_ModeTailKinds[24]: jmp [CommuTail24_States + 4 *
 // the s8 0x9039F4], unchecked (ours aborts outside 12).
 extern "C" void __cdecl CommuTail24_Dispatch(void) {
-    Jump(::bof3::Img(CommuTail24_States_addr), 12, AreaW0c_TailState, "CommuTail24_Dispatch");
+    Jump(::bof3::Img(CommuTail24_States_addr), 12, FieldTail_State, "CommuTail24_Dispatch");
 }
 
 // original 0x457380: CommuTail23_States[9]: Field_ScriptFlags2 |= 7,
@@ -342,7 +342,7 @@ extern "C" void __cdecl CommuTail24_LoadDat(void) {
 // original 0x4573B0: Field_ModeTailKinds[25]: jmp [CommuTail25_States + 4 *
 // the s8 0x9039F4], unchecked (ours aborts outside 7).
 extern "C" void __cdecl CommuTail25_Dispatch(void) {
-    Jump(::bof3::Img(CommuTail25_States_addr), 7, AreaW0c_TailState, "CommuTail25_Dispatch");
+    Jump(::bof3::Img(CommuTail25_States_addr), 7, FieldTail_State, "CommuTail25_Dispatch");
 }
 
 // original 0x4573C0: CommuTail23_States[14]: the record 0x9039F5's +3 (high
@@ -353,7 +353,7 @@ extern "C" void __cdecl CommuTail25_Dispatch(void) {
 // item, count): added, the record's +2 and +3 cleared and the row's first
 // message, else its second; the next state. Field_Request 2.
 extern "C" void __cdecl CommuTail_NibbleGift(void) {
-    const unsigned arg = AreaW0c_TailSub;
+    const unsigned arg = FieldTail_Arg;
     const unsigned char bits = B(::bof3::Img(at::kMembers.v) + 3 + 8 * arg);
     const unsigned n = bits >> 4;
     const U row = ::bof3::Img(at::kGiftLines.v) + 6 * n;
@@ -361,7 +361,7 @@ extern "C" void __cdecl CommuTail_NibbleGift(void) {
     if (W(row + 4) == 0) {
         message = W(row);
         if (n == 0) {
-            AreaW0c_TailState = 2;
+            FieldTail_State = 2;
             SH_CALL(Msg_OpenScript)(static_cast<unsigned short>(message));
             Field_Request = 2;
             return;
@@ -369,14 +369,14 @@ extern "C" void __cdecl CommuTail_NibbleGift(void) {
     } else {
         const unsigned char* const name = SH_CALL(Item_NamePtr)(bits & 0xFu, B(::bof3::Img(at::kMembers.v) + 2 + 8 * arg));
         CopyName(name);
-        const unsigned a = AreaW0c_TailSub;
+        const unsigned a = FieldTail_Arg;
         const unsigned char item = B(::bof3::Img(at::kMembers.v) + 2 + 8 * a);
         const unsigned char category = static_cast<unsigned char>(B(::bof3::Img(at::kMembers.v) + 3 + 8 * a) & 0xF);
         const unsigned char added = SH_CALL(Inventory_Add)(category, item, B(row + 4));
         if (added != 0) {
             message = W(row);
-            B(Member(AreaW0c_TailSub, "CommuTail_NibbleGift") + 2) = 0;
-            B(Member(AreaW0c_TailSub, "CommuTail_NibbleGift") + 3) = 0;
+            B(Member(FieldTail_Arg, "CommuTail_NibbleGift") + 2) = 0;
+            B(Member(FieldTail_Arg, "CommuTail_NibbleGift") + 3) = 0;
         } else {
             message = W(row + 2);
         }
@@ -398,15 +398,15 @@ extern "C" void __cdecl CommuTail25_LoadDat(void) {
 // original 0x457510: Field_ModeTailKinds[26]: jmp [CommuTail26_States + 4 *
 // the s8 0x9039F4], unchecked (ours aborts outside 5).
 extern "C" void __cdecl CommuTail26_Dispatch(void) {
-    Jump(::bof3::Img(CommuTail26_States_addr), 5, AreaW0c_TailState, "CommuTail26_Dispatch");
+    Jump(::bof3::Img(CommuTail26_States_addr), 5, FieldTail_State, "CommuTail26_Dispatch");
 }
 
-// original 0x457520: CommuTail26_States[0]: with Field_ScriptFlags, 0x904A90
+// original 0x457520: CommuTail26_States[0]: with Commu_LostCount, 0x904A90
 // and 0x937F80 all 0, the tail kind becomes 6 and nothing else; otherwise
 // Field_ScriptFlags2 |= 7, LoadDatFile(0x130), the next state.
 extern "C" void __cdecl CommuTail26_LoadDat(void) {
-    if (Rest4a_RemovedCount == 0 && Rest4b_BusyA == 0 && Rest4b_BusyB == 0) {
-        AreaW0a_TailKind = 6;
+    if (Commu_LostCount == 0 && Commu_BornCount == 0 && Commu_EventCount == 0) {
+        FieldTail_Kind = 6;
         return;
     }
     B(::bof3::Img(at::kScriptFlags2.v)) |= 7;
@@ -430,7 +430,7 @@ extern "C" void __cdecl CommuTail26_End(void) {
 // 0xFFF8, the tail disarmed, a tail jump to CommuTail_RestoreFacing. Any other
 // state: nothing.
 extern "C" void __cdecl CommuTail60_Stream(void) {
-    switch (AreaW0c_TailState) {
+    switch (FieldTail_State) {
     case 0: {
         Rest4d_Again = Music_Track;
         SH_CALL(Music_FadeOutStop)(10);

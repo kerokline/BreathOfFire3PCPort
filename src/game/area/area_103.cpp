@@ -42,8 +42,8 @@ void ScriptStep(int v) { AddWord(MoveScript_Object + 0xA, v); }
 // The tail armed: ScriptFlags_Set40, kind `kind`, state 0.
 void ArmTail(unsigned char kind) {
     AH_CALL(ScriptFlags_Set40)();
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = kind;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
+    B(::bof3::Img(FieldTail_Kind_addr)) = kind;
+    B(::bof3::Img(FieldTail_State_addr)) = 0;
 }
 
 }  // namespace
@@ -70,20 +70,20 @@ extern "C" unsigned char __cdecl Area103_FirstListedMember(void) {
     for (unsigned i = 0; i < at::kArea103MemberKeyCount; ++i) {
         const unsigned char key = B(::bof3::Img(Area103_MemberKeys_addr) + i);
         for (unsigned m = 0; m < count; ++m)
-            if (key == B(::bof3::Img(ObjTrio_addr) + m * at::kPartyStride + 0x89)) return static_cast<unsigned char>(i);
+            if (key == B(::bof3::Img(Party_Members_addr) + m * at::kPartyStride + 0x89)) return static_cast<unsigned char>(i);
     }
     return 0xFF;
 }
 
 // original 0x4145B0 (area 103 +0x3C[1]; PSX 0x801F5738): Field_State +0x89
 // not 0: the script position + 0x17.
-extern "C" void __cdecl Area103_SkipIfLeader89(void) {
+extern "C" void __cdecl Area103_SkipUnlessLeaderRyu(void) {
     if (Field_State[0x89] != 0) ScriptStep(0x17);
 }
 
 // original 0x4145D0 (area 103 +0x3C[2]; PSX 0x801F5778): Field_State +0x89
 // 0: counter 0 + 1.
-extern "C" void __cdecl Area103_CountIfLeader89Zero(void) {
+extern "C" void __cdecl Area103_CountIfLeaderRyu(void) {
     if (Field_State[0x89] == 0) B(::bof3::Img(at::kCounter0.v)) = static_cast<unsigned char>(B(::bof3::Img(at::kCounter0.v)) + 1);
 }
 
@@ -130,15 +130,15 @@ extern "C" void __cdecl Area103_SpawnEffect4D(void) {
 // 103's block): tail kind 44 (engine) armed with sub-kind 8. al 0.
 extern "C" unsigned char __cdecl Area103_Trigger35(unsigned char*, unsigned char*) {
     ArmTail(0x2C);
-    B(::bof3::Img(AreaW0c_TailSub_addr)) = 8;
+    B(::bof3::Img(FieldTail_Arg_addr)) = 8;
     return 0;
 }
 
 void Area103_Inject() {
     BOF3_INJECT(Area103_TalkByMember);
     BOF3_INJECT(Area103_FirstListedMember);
-    BOF3_INJECT(Area103_SkipIfLeader89);
-    BOF3_INJECT(Area103_CountIfLeader89Zero);
+    BOF3_INJECT(Area103_SkipUnlessLeaderRyu);
+    BOF3_INJECT(Area103_CountIfLeaderRyu);
     BOF3_INJECT(Area103_ShakeElevation);
     BOF3_INJECT(Area103_Ground);
     BOF3_INJECT(Area103_SpawnEffect4D);

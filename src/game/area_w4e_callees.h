@@ -26,9 +26,9 @@ namespace at {
 constexpr ::bof3::image::Va kMessage{0x7DEE48};
 // The field-frame mode bytes: the tail kind Field_ModeTailRun runs by
 // (Field_ModeTailKinds 0x662CE8), its state (s8), a sub-kind.
-// kTailKind: now AreaW0a_TailKind (symbols.toml).
-// kTailState: now AreaW0c_TailState (symbols.toml).
-// kTailSub: now AreaW0c_TailSub (symbols.toml).
+// kTailKind: now FieldTail_Kind (symbols.toml).
+// kTailState: now FieldTail_State (symbols.toml).
+// kTailSub: now FieldTail_Arg (symbols.toml).
 // The movement script's counters 0 and 3 (MoveScript_CounterOps), and the
 // byte after MoveScript_Var7 (the run's step, as the chapters use it).
 constexpr ::bof3::image::Va kCounter0{0x903848};
@@ -49,11 +49,11 @@ constexpr ::bof3::image::Va kFocusObject{0x903804};
 // k929F0F: now AreaW3c_Load0F (symbols.toml).
 // A mode byte area 188's init tests (1 or 4) and the byte +0x83 of
 // Sprite_ObjectsExtra's first record it sets.
-// kMode905E68: now AreaW1a_EntryZone (symbols.toml).
+// kMode905E68: now Area_PreviousZone (symbols.toml).
 // kExtra0Byte83: now Sprite_ObjectsExtra[0].area_script (symbols.toml).
 // The word the step-count of area 189's walk is compared with: the leader
-// record's +0x134 (ObjTrio 0x802D40 + 0x134), a pace the walk's start sets.
-// kLeaderPace: now ObjTrio_addr + 0x134 (symbols.toml).
+// record's +0x134 (Party_Members 0x802D40 + 0x134), a pace the walk's start sets.
+// kLeaderPace: now Party_Members_addr + 0x134 (symbols.toml).
 // Area 189's walk counters: a frame word (0x1E0 and 0x3C0 mark it), the
 // byte after it counted up at 0x3C0, a byte the count adds 8 to and the
 // arrival counts down, the facing the walk's start takes (low nibble), and
@@ -62,11 +62,11 @@ constexpr ::bof3::image::Va kFocusObject{0x903804};
 // kWalkFrames: now Cond_Flags[0xcc] (symbols.toml).
 constexpr ::bof3::image::Va kWalkCount{0x90405E};
 // kWalkReserve: now Cond_Flags[0xcf] (symbols.toml).
-// kSavedX: now AreaW2d_ReturnPoint (symbols.toml).
-// kSavedZ: now AreaW4d_ReturnZ (symbols.toml).
-// kSavedArea: now AreaW4d_ReturnArea (symbols.toml).
+// kSavedX: now ReturnPoint_X (symbols.toml).
+// kSavedZ: now ReturnPoint_Z (symbols.toml).
+// kSavedArea: now ReturnPoint_Area (symbols.toml).
 constexpr ::bof3::image::Va kSavedCount{0x904152};
-// kWalkFacing: now AreaW3g_HealByte (symbols.toml).
+// kWalkFacing: now ReturnPoint_Facing (symbols.toml).
 // Two bytes area 189's arrival counts with: steps since the last event and
 // events since the last big one.
 // kStepsSince: now Area189_StepsSinceEvent (symbols.toml).
@@ -113,7 +113,7 @@ constexpr ::bof3::image::Va kInputHeld{0x7E1BE8};         // Input_Held (Input_P
 // kCameraShiftY: now Camera_ShiftY (symbols.toml). Camera_ShiftY
 // kVertexScratch: now Prim_VertexScratch (symbols.toml). Prim_VertexScratch (three shorts)
 // kScreenXY: now MapView_ScreenXY (symbols.toml). MapView_ScreenXY (two floats)
-// kCameraAngles: now Camera_Angles (symbols.toml). Camera_Angles; Cond_AngleFB 0x929ECC after
+// kCameraAngles: now Camera_Angles (symbols.toml). Camera_Angles; Camera_Yaw 0x929ECC after
 // kWaitWordDA: now Transition_Busy (symbols.toml). Transition_Busy
 constexpr ::bof3::image::Va kDamageScratch{SharedScratch_addr}; // SharedScratch (the slot word EventOp_0x reads)
 

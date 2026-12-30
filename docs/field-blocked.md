@@ -35,7 +35,7 @@ object tests' margin, and for the map test how many steps ahead to look.
 | `0x518760` | `AreaMap_TooSteep` | `0x3F` | `FUN_801A31F4` | `AreaMap_Slope(x, y, Sprite_Current +8 & 7)`; 1 when sloped (scratch byte `0x903850`, read after) and the result's low 16 bits, signed, exceed `0x40` |
 | `0x531CF0` | `Sprite_ObjectAt` | `0xB8` | `0x801BEE0C` | h = `Field_ProbeHeight(x, y)`; the first of the 30 `Sprite_Objects`, then the 4 `Sprite_ObjectsExtra` (numbered from `0x1E`), not `Sprite_Current`, in use, without `+7` bit `0x80`, for which `Sprite_PointInReach(x, y, h, margin, object)`; `0xFF` for none |
 | `0x531DB0` | `Field_ProbeHeight` | `0x3B` | `0x801BECF0` | the ground's height at (x, y) (`AreaMap_Elevation`), unless it is more than `0x100` from `Sprite_Current +0x3E` - then that; zero-extended from 16 bits |
-| `0x531F10` | `Party_MemberAt` | `0x71` | `0x801BF0B8` | `Sprite_ObjectAt` over `ObjTrio`'s records (`0x14C` apart), `Field_MemberCount` of them re-read after each, **without** the `+7` test |
+| `0x531F10` | `Party_MemberAt` | `0x71` | `0x801BF0B8` | `Sprite_ObjectAt` over `Party_Members`'s records (`0x14C` apart), `Field_MemberCount` of them re-read after each, **without** the `+7` test |
 
 Extents are the last reachable instruction plus any table the function jumps
 through (capstone reachability, 2026-09-22); `attract_catalog.md` has
@@ -49,7 +49,7 @@ cell (`0x8000`) per axis: 0 (-,-), 1 (0,-), 2 (+,-), 3 (+,0), 4 (+,+), 5 (0,+),
 read are the ones already named: the area's cell bytes (`AreaMap_Bytes`,
 through `AreaMap_ByteAt`), its height grid (`AreaMap_Slope`,
 `AreaMap_Elevation`), and the three object lists `Sprite_Objects`,
-`Sprite_ObjectsExtra`, `ObjTrio`.
+`Sprite_ObjectsExtra`, `Party_Members`.
 
 ### 1.1 `AreaMap_BlockedWide`
 

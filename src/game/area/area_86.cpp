@@ -22,10 +22,10 @@ namespace at = area_w2b::at;
 }  // namespace
 
 // original 0x40FC10 (area 86's init, its descriptor 0x611C38's +0x40): while
-// the s8 chapter byte Cond_ByteFA is below 0xD, AreaMap_SetByte(0xB, 9, 0x50)
+// the s8 chapter byte Scenario_Chapter is below 0xD, AreaMap_SetByte(0xB, 9, 0x50)
 // and AreaMap_SetByte(0xB, 0xA, 0x50).
 extern "C" void __cdecl Area86_Init(void) {
-    if (Cond_ByteFA >= 0xD) return;
+    if (Scenario_Chapter >= 0xD) return;
     AH_CALL(AreaMap_SetByte)(0xB, 9, 0x50);
     AH_CALL(AreaMap_SetByte)(0xB, 0xA, 0x50);
 }

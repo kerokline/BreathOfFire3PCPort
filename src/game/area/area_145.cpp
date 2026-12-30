@@ -71,15 +71,15 @@ Handler StateEntry(const char* who, U table, unsigned index) {
 // `sub` (the three object triggers, in that order).
 unsigned char ArmTail(unsigned char kind, unsigned char sub) {
     AH_CALL(ScriptFlags_Set40)();
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = kind;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
-    B(::bof3::Img(AreaW0c_TailSub_addr)) = sub;
+    B(::bof3::Img(FieldTail_Kind_addr)) = kind;
+    B(::bof3::Img(FieldTail_State_addr)) = 0;
+    B(::bof3::Img(FieldTail_Arg_addr)) = sub;
     return 0;
 }
 
 // The leader's pose is one the hooks accept: 0, 7 or 6.
 bool PoseStanding() {
-    const unsigned char pose = B(::bof3::Img(ObjTrio_addr) + 0x8);
+    const unsigned char pose = B(::bof3::Img(Party_Members_addr) + 0x8);
     return pose == 0 || pose == 7 || pose == 6;
 }
 
@@ -100,7 +100,7 @@ void MessageByMember(U keys, U messages) {
     const unsigned char count = Field_MemberCount;
     for (unsigned i = 0; i < 4; ++i) {
         for (unsigned char j = 0; j < count; ++j) {
-            if (B(::bof3::Img(ObjTrio_addr) + 0x89 + j * at::kPartyStride) != B(keys + i)) continue;
+            if (B(::bof3::Img(Party_Members_addr) + 0x89 + j * at::kPartyStride) != B(keys + i)) continue;
             AH_CALL(Msg_OpenScript)(static_cast<unsigned short>(Word(Mem(messages + i * 2))));
             Field_Request = 2;
             return;
@@ -179,8 +179,8 @@ void Kind13(unsigned char* e, U a0, std::int32_t angle, U a2) {
 std::int32_t CameraAngle1() { return static_cast<std::int16_t>(Word(Mem(::bof3::Img(Camera_Angles_addr) + 0x2))); }
 
 void Disarm() {
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 0;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 0;
+    B(::bof3::Img(FieldTail_State_addr)) = 0;
 }
 
 // The tail's word timer: not 0, one less and false; 0, true.
@@ -306,21 +306,21 @@ extern "C" void __cdecl Area145_SkipIfKeyItemB(void) {
 // 0x2C (engine) with state 0 and sub-kind 0xF. al 0.
 extern "C" unsigned char __cdecl Area145_Trigger40(void) { return ArmTail(0x2C, 0xF); }
 
-// original 0x4215B0 (Area_StepHook's case for area 0x91): Cond_ByteFD 0: z
+// original 0x4215B0 (Area_StepHook's case for area 0x91): Area_ZoneId 0: z
 // exactly 0x98000, x's high word 0x1B..0x1C and the leader's too (16-bit
 // compares): ScriptFlags_Set40, tail kind 20 at state 0x19, al 1.
-// Cond_ByteFD 4: story flag 0x2D set, x's high word 9..0xB and z's
+// Area_ZoneId 4: story flag 0x2D set, x's high word 9..0xB and z's
 // 0x62..0x64, the leader's pose 0, 7 or 6: counter 0 = 0, Party_DropIn(3),
 // al 1. Else al 0.
 extern "C" unsigned char __cdecl Area145_StepHook(std::int32_t x, std::int32_t z) {
-    const unsigned char fd = Cond_ByteFD;
+    const unsigned char fd = Area_ZoneId;
     if (fd == 0) {
         if (static_cast<U>(z) != 0x98000u) return 0;
         if (static_cast<std::uint16_t>(High(static_cast<U>(x)) - 0x1B) >= 2) return 0;
-        if (static_cast<std::uint16_t>(Word(Mem(::bof3::Img(ObjTrio_addr) + 0x36)) - 0x1B) >= 2) return 0;
+        if (static_cast<std::uint16_t>(Word(Mem(::bof3::Img(Party_Members_addr) + 0x36)) - 0x1B) >= 2) return 0;
         AH_CALL(ScriptFlags_Set40)();
-        B(::bof3::Img(AreaW0a_TailKind_addr)) = 0x14;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0x19;
+        B(::bof3::Img(FieldTail_Kind_addr)) = 0x14;
+        B(::bof3::Img(FieldTail_State_addr)) = 0x19;
         return 1;
     }
     if (fd != 4) return 0;
@@ -338,7 +338,7 @@ extern "C" unsigned char __cdecl Area145_StepHook(std::int32_t x, std::int32_t z
 // record's +3 and kind 20, al 1. None, or the flag clear: al 0.
 extern "C" unsigned char __cdecl Area145_CellHook(std::int32_t x, std::int32_t z) {
     const auto zb = static_cast<unsigned char>(z);
-    const unsigned char pose = B(::bof3::Img(ObjTrio_addr) + 0x8);
+    const unsigned char pose = B(::bof3::Img(Party_Members_addr) + 0x8);
     const auto xb = static_cast<unsigned char>(x);
     unsigned i = 0;
     for (; i < at::kArea145CellRecordCount; ++i) {
@@ -348,8 +348,8 @@ extern "C" unsigned char __cdecl Area145_CellHook(std::int32_t x, std::int32_t z
     if (i == at::kArea145CellRecordCount) return 0;
     if (AH_CALL(Flags_Test)(Mem(::bof3::Img(Cond_Flags_addr) + 0x68), 9) == 0) return 0;
     AH_CALL(ScriptFlags_Set40)();
-    B(::bof3::Img(AreaW0c_TailState_addr)) = B(::bof3::Img(Area145_CellRecords_addr) + i * 4 + 3);
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 0x14;
+    B(::bof3::Img(FieldTail_State_addr)) = B(::bof3::Img(Area145_CellRecords_addr) + i * 4 + 3);
+    B(::bof3::Img(FieldTail_Kind_addr)) = 0x14;
     return 1;
 }
 
@@ -368,11 +368,11 @@ extern "C" unsigned char __cdecl Area145_CellHook(std::int32_t x, std::int32_t z
 // time). 0x1E..0x24: transitions 8 and 9, an effect of kind 0x3E, waits,
 // flag 0x2D, two area 0x91 changes, back to 0x16. Every other state: nothing.
 extern "C" void __cdecl Area145_Tail20(void) {
-    const auto state = static_cast<signed char>(B(::bof3::Img(AreaW0c_TailState_addr)));
+    const auto state = static_cast<signed char>(B(::bof3::Img(FieldTail_State_addr)));
     switch (state) {
     case 2: case 4: case 6:
         B(::bof3::Img(at::kCounter3.v)) = static_cast<unsigned char>(state);
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 8;
+        B(::bof3::Img(FieldTail_State_addr)) = 8;
         return;
     case 8:
         if (B(::bof3::Img(at::kCounter3.v)) != 0) return;
@@ -385,13 +385,13 @@ extern "C" void __cdecl Area145_Tail20(void) {
         AH_CALL(Kind2_Place)(0);
         if (SpawnSlot() == 0xFF) return;
         unsigned char* const e = ScratchRecord();
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0xB;
+        B(::bof3::Img(FieldTail_State_addr)) = 0xB;
         Kind13(e, 0xFFFFFCE6u, CameraAngle1(), 0x260);
         return;
     }
     case 0xB:
         if (B(::bof3::Img(at::kCounter3.v)) != 0x40) return;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0xC;
+        B(::bof3::Img(FieldTail_State_addr)) = 0xC;
         SetWord(Mem(::bof3::Img(at::kTailTimer.v)), 0);
         AH_CALL(Sound_PlayEffect)(0x204);
         return;
@@ -403,28 +403,28 @@ extern "C" void __cdecl Area145_Tail20(void) {
         if (r == 0 && AH_CALL(Flags_Test)(StoryFlags(), 0x2D) == 0) {
             AH_CALL(Sound_PlayEffect)(0x205);
             AH_CALL(Sound_PlayEffect)(0x207);
-            B(::bof3::Img(AreaW0c_TailState_addr)) = 0x1E;
+            B(::bof3::Img(FieldTail_State_addr)) = 0x1E;
             return;
         }
         AH_CALL(Sound_PlayEffect)(0x205);
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0x14;
+        B(::bof3::Img(FieldTail_State_addr)) = 0x14;
         return;
     }
     case 0x14: {
         if (SpawnSlot() == 0xFF) return;
         unsigned char* const e = ScratchRecord();
-        const std::int32_t leader_z = Long(Mem(::bof3::Img(ObjTrio_addr) + 0x38));
+        const std::int32_t leader_z = Long(Mem(::bof3::Img(Party_Members_addr) + 0x38));
         const std::int32_t angle = CameraAngle1();
         Field_Kind2Z = leader_z;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0x15;
+        B(::bof3::Img(FieldTail_State_addr)) = 0x15;
         Kind13(e, 0xFFFFFD56u, angle, 0x200);
-        Field_Kind2X = Long(Mem(::bof3::Img(ObjTrio_addr) + 0x34));
+        Field_Kind2X = Long(Mem(::bof3::Img(Party_Members_addr) + 0x34));
         return;
     }
     case 0x15:
         if (Field_Kind2Hold != 0) return;
         B(::bof3::Img(at::kCounter3.v)) = 0;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0x16;
+        B(::bof3::Img(FieldTail_State_addr)) = 0x16;
         return;
     case 0x16:
         AH_CALL(Flags_Clear)(StoryFlags(), 0x2C);
@@ -432,11 +432,11 @@ extern "C" void __cdecl Area145_Tail20(void) {
         Disarm();
         return;
     case 0x19:
-        B(::bof3::Img(ObjTrio_addr) + 0x1) = 2;
-        B(::bof3::Img(ObjTrio_addr) + 0x1 + 1) = 3;
-        B(::bof3::Img(ObjTrio_addr) + 0x1 + 2) = 0;
+        B(::bof3::Img(Party_Members_addr) + 0x1) = 2;
+        B(::bof3::Img(Party_Members_addr) + 0x1 + 1) = 3;
+        B(::bof3::Img(Party_Members_addr) + 0x1 + 2) = 0;
         SetWord(Mem(::bof3::Img(at::kTailTimer.v)), 0x17);
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0x1A;
+        B(::bof3::Img(FieldTail_State_addr)) = 0x1A;
         return;
     case 0x1A:
         if (!TimerOut()) return;
@@ -452,7 +452,7 @@ extern "C" void __cdecl Area145_Tail20(void) {
         AH_CALL(Transition_Start)(8);
         Field_Kind2X = 0x308000;
         Field_Kind2Z = 0x638000;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0x1F;
+        B(::bof3::Img(FieldTail_State_addr)) = 0x1F;
         return;
     case 0x1F:
         if (Transition_Busy != 0) return;
@@ -462,31 +462,31 @@ extern "C" void __cdecl Area145_Tail20(void) {
             e[0] = 1;
             e[5] = 0x3E;
         }
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0x20;
+        B(::bof3::Img(FieldTail_State_addr)) = 0x20;
         return;
     case 0x20:
         if (Field_Kind2Hold != 0) return;
         SetWord(Mem(::bof3::Img(at::kTailTimer.v)), 0x1E);
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0x21;
+        B(::bof3::Img(FieldTail_State_addr)) = 0x21;
         return;
     case 0x21:
         if (!TimerOut()) return;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0x22;
+        B(::bof3::Img(FieldTail_State_addr)) = 0x22;
         return;
     case 0x22:
         AH_CALL(Flags_Set)(StoryFlags(), 0x2D);
         AH_CALL(Field_ChangeArea)(0x91, 0xA0000, 0x630000, 0x80);
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0x23;
+        B(::bof3::Img(FieldTail_State_addr)) = 0x23;
         return;
     case 0x23:
         if (Transition_Busy != 0) return;
         SetWord(Mem(::bof3::Img(at::kTailTimer.v)), 0x5A);
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0x24;
+        B(::bof3::Img(FieldTail_State_addr)) = 0x24;
         return;
     case 0x24:
         if (!TimerOut()) return;
         AH_CALL(Field_ChangeArea)(0x91, 0x3E0000, 0x5F0000, 1);
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0x16;
+        B(::bof3::Img(FieldTail_State_addr)) = 0x16;
         return;
     default:
         return;

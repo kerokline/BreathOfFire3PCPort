@@ -82,8 +82,8 @@ delta, +8 flags) is what they fill.
 | Address | Name | What |
 |---|---|---|
 | `0x44C3D0` | `Effect_DrainHp` (slot 22) | `0x44F6A0(actor, target)` answering not 0: result +8 = 1, nothing more. Else the target's HP / 5 as the HP delta (0 for a target with flag 0x10000), the acting sprite `*0x904B40` +8 = 1 (\| 4 when the actor's HP plus the delta passes its maximum), `0x590E80(&the actor's HP, its maximum, the delta)`, `Battle_SetDamagePopup(-change, actor)`, +8 = 0 |
-| `0x44C5C0` | `Effect_DrainAp` (slot 23; `0x44EB50`, slot 124, jumps to it after acting kind 4 and ability 0x4E) | not in the cut. The same on AP (`+6`; party `+0x9A` / `+0xA2`, enemy `+0xA6` / `+0xB2`; flag 8), with `+8` = 2 on the acting sprite and the result, the pop-up `0x453EB0` |
-| `0x44CCA0` | `Effect_QuarterAttack` (slot 38) | `(Rand & 0x7F) < 0x20`: the round flags `0x904AA8` \|= 0x80, the HP delta `Battle_CalcDamage(actor, target, 0xFFFF)`. Else result +8 = 1, `Battle_SetDamagePopup(0, target)`, tail `jmp 0x44FB30` |
+| `0x44C5C0` | `Effect_DrainAp` (slot 23; `0x44EB50`, slot 126, jumps to it after acting kind 4 and ability 0x4E) | not in the cut. The same on AP (`+6`; party `+0x9A` / `+0xA2`, enemy `+0xA6` / `+0xB2`; flag 8), with `+8` = 2 on the acting sprite and the result, the pop-up `0x453EB0` |
+| `0x44CCA0` | `Effect_CriticalQuarterChance` (slot 38) | `(Rand & 0x7F) < 0x20`: the round flags `0x904AA8` \|= 0x80, the HP delta `Battle_CalcDamage(actor, target, 0xFFFF)`. Else result +8 = 1, `Battle_SetDamagePopup(0, target)`, tail `jmp 0x44FB30` |
 
 ### 1.3 `BattleForm_ApplyStats` (`0x44FDE0`)
 
@@ -146,7 +146,7 @@ Out of this group, raw in `battle_e5_callees.h` until the owner merges:
 | `0x453300` | BE6 | `EnemyAI_ApplyAction` |
 | `0x453EB0` | BE6 | `Effect_DrainAp` |
 | `0x451480` | BE6 | an entry of `DragonCmd_StoreSteps` (read in place; the table's recorder in the fuzz) |
-| `0x44F1D0`, `0x44F6A0`, `0x44FB30`, `0x590E80` | nobody (part 7) | `EnemyAI_ApplyAction`; the drains; `Effect_QuarterAttack`; the drains |
+| `0x44F1D0`, `0x44F6A0`, `0x44FB30`, `0x590E80` | nobody (part 7) | `EnemyAI_ApplyAction`; the drains; `Effect_CriticalQuarterChance`; the drains |
 
 Into this group from outside it (inbound):
 
@@ -156,7 +156,7 @@ Into this group from outside it (inbound):
 | `0x449A00`, `0x449C70` | BE4 | `BattleForm_ApplyStats` (`0x449B6B`, `0x449DBC`) |
 | `0x44D450`, `0x44DFD0`, `0x44E720` | nobody (Capcom's) | `BattleForm_ApplyStats` |
 | `0x44AC80`, `0x44AB80` | nobody (Capcom's) | `EnemyAI_SetRowDone`, `EnemyAI_CondElement`, `EnemyAI_ApplyAction`, `EnemyAI_DedupMessages` |
-| `0x44EB50` | nobody (`Effect_Handlers` slot 124) | tail `jmp` to `Effect_DrainAp` |
+| `0x44EB50` | nobody (`Effect_Handlers` slot 126) | tail `jmp` to `Effect_DrainAp` |
 | `0x44FF00` | nobody | `DragonCmd_Parts`' seven by `0x904AA3` |
 | `EnemyAI_TurnCheck`, `EnemyAI_ChooseActions` | ours (battle_misc, battle_damage) | rebound (section 8) |
 
@@ -264,7 +264,7 @@ one round only (38 now).
 | 11 | `Effect_DrainHp` | Drain: the party target's stat / 4 | 262 of 6,000 |
 | 12 | `Effect_DrainAp` | Drain: the flag when the sum reaches the maximum (>=) | 147 of 6,000 |
 | 13 | `Effect_DrainHp` | Drain: the pop-up's actor not read again after 0x590E80 | 79 of 6,000 |
-| 14 | `Effect_QuarterAttack` | QuarterAttack: below 0x21 | 65 of 6,000 |
+| 14 | `Effect_CriticalQuarterChance` | CriticalQuarterChance: below 0x21 | 65 of 6,000 |
 | 15 | `BattleForm_ApplyStats` | ApplyStats: + 4, not + 5, before the division | 733 of 6,000 |
 | 16 | `DragonCmd_MenuInput` | MenuInput: the line wraps above 3 | 76 of 6,000 |
 | 17 | `DragonCmd_SlotsCursor` | MoveCursor: a + b up to sum_max (<=) | 7 of 6,000 |

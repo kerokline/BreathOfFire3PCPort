@@ -33,11 +33,11 @@ constexpr ::bof3::image::CodeVa kMenuDispatchB{bof3::addr::Shisu_ModeDispatch}; 
 // Data.
 // kActiveMember: now Field_ActiveMember (symbols.toml). Field_ActiveMember (unsigned char *): its cell, a region of the fuzz's
 // kExtraPositions: now Sprite_ObjectsExtra[0].x (symbols.toml). Sprite_ObjectsExtra +0x34: the attached object's x, z, y, +0x64.. (stride 0xA4)
-// kLeaderX: now ObjTrio[0].x (symbols.toml). ObjTrio +0x34: the leader's x (16.16)
-// kLeaderZ: now ObjTrio[0].z (symbols.toml). ObjTrio +0x38
-// kLeaderPace: now ObjTrio[0].step_frames (symbols.toml). ObjTrio +9: the leader's frames left in a step
-// kLeaderStepX: now ObjTrio[0].step_x (symbols.toml). ObjTrio +0xC: the leader's step a frame, x
-// kLeaderStepZ: now ObjTrio[0].step_z (symbols.toml). ObjTrio +0x10
+// kLeaderX: now Party_Members[0].x (symbols.toml). Party_Members +0x34: the leader's x (16.16)
+// kLeaderZ: now Party_Members[0].z (symbols.toml). Party_Members +0x38
+// kLeaderPace: now Party_Members[0].step_frames (symbols.toml). Party_Members +9: the leader's frames left in a step
+// kLeaderStepX: now Party_Members[0].step_x (symbols.toml). Party_Members +0xC: the leader's step a frame, x
+// kLeaderStepZ: now Party_Members[0].step_z (symbols.toml). Party_Members +0x10
 // kJumpSteps: now MoveCmd_F9Steps (symbols.toml). per direction (8 bytes): x, z steps, the jumps' table (Field_JumpSetUp's)
 constexpr std::uint32_t kTargetOffsets = 0x66978C;      // s16 by Field_State +0x89: taken off the ground at (kTargetX, kTargetZ)
 constexpr std::uint32_t kTargetX = 0x904EF4;            // s32 (16.16): the x the vertical moves test the ground at

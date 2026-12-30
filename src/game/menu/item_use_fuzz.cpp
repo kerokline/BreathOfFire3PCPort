@@ -82,7 +82,7 @@ void Disturb() {
     case 5: Game_Step = static_cast<unsigned short>(h >> 16); break;
     case 6: At(::bof3::Img(at::kTiaraCount.v))[0] = static_cast<unsigned char>(v); break;
     case 7: At(FieldS_State_addr)[0] = static_cast<unsigned char>(v); break;
-    case 8: At(ObjTrio_addr + 0x34 + v % 8)[0] = static_cast<unsigned char>(h >> 20); break;
+    case 8: At(Party_Members_addr + 0x34 + v % 8)[0] = static_cast<unsigned char>(h >> 20); break;
     case 9: Game_AreaNumber = static_cast<unsigned short>(v % 4); break;
     case 10: At(Cond_Flags_addr + 0xd2 + v % 4)[0] = static_cast<unsigned char>((h >> 20) % 0x18); break;
     case 11: At(::bof3::Img(at::kSysCounter.v))[0] = static_cast<unsigned char>(v); break;
@@ -271,10 +271,10 @@ const Clone kClones[] = {
     IU_C(ItemUse_HealAp20, 0x496DD0, 0x1E, kHealApAt0C, 1),
     IU_C(ItemUse_HealAp100, 0x496DF0, 0x1E, kHealApAt0C, 1),
     IU_C(ItemUse_HealHp5Cure, 0x496E10, 0x88, kHealCure, 1),
-    IU_C(ItemUse_Cure80, 0x496EA0, 0x21, kClearAt0F, 1),
-    IU_C(ItemUse_Cure08, 0x496ED0, 0x1E, kClearAt0C, 1),
+    IU_C(ItemUse_CurePoison, 0x496EA0, 0x21, kClearAt0F, 1),
+    IU_C(ItemUse_CureBlind, 0x496ED0, 0x1E, kClearAt0C, 1),
     IU_C(ItemUse_Cure100, 0x496EF0, 0x21, kClearAt0F, 1),
-    IU_C(ItemUse_CureA0, 0x496F20, 0x21, kClearAt0F, 1),
+    IU_C(ItemUse_CurePoisonConfusion, 0x496F20, 0x21, kClearAt0F, 1),
     IU_C(ItemUse_Revive, 0x496F50, 0x58, kRevive, 1),
     IU_C(ItemUse_PartyRestore, 0x496FB0, 0x81, kRestore, 1),
     IU_C(ItemUse_MaxHpUp, 0x497040, 0x62, kCap999, 1),
@@ -283,13 +283,13 @@ const Clone kClones[] = {
     IU_C(ItemUse_DefUp, 0x497190, 0x62, kClamped, 1),
     IU_C(ItemUse_AgiUp, 0x497200, 0x62, kClamped, 1),
     IU_C(ItemUse_IntUp, 0x497270, 0x62, kClamped, 1),
-    IU_C(ItemUse_Stat2EUp, 0x4972E0, 0x62, kCap99, 1),
+    IU_C(ItemUse_WillpowerUp, 0x4972E0, 0x62, kCap99, 1),
     IU_C(ItemUse_HpScaleUp, 0x497350, 0x75, kScale, 1),
     IU_C(ItemUse_HealHp1, 0x4973D0, 0x1E, kHealHpAt0C, 1),
     IU_C(ItemUse_HealHp80, 0x4973F0, 0x1E, kHealHpAt0C, 1),
     IU_C(ItemUse_PartyHealHp80, 0x497410, 0x7B, kPartyHeal, 1),
     IU_C(ItemUse_PartyHealHp240, 0x497490, 0x7E, kPartyHeal240, 1),
-    IU_C(ItemUse_PartyCure80, 0x497510, 0x7E, kPartyCure, 1),
+    IU_C(ItemUse_PartyCurePoison, 0x497510, 0x7E, kPartyCure, 1),
     IU_C(ItemUse_HealAp40, 0x497590, 0x1E, kHealApAt0C, 1),
     IU_C(ItemUse_HealAp5, 0x4975B0, 0x1E, kHealApAt0C, 1),
     IU_C(ItemUse_HealHp5, 0x4975D0, 0x1E, kHealHpAt0C, 1),
@@ -342,7 +342,7 @@ const Region kRegions[] = {
     {0x929F00, 0x10},                           // 0x929F01, 0x929F0B
     {0x903840, 0x10},                           // 0x903848
     {Cond_Flags_addr + 0xa0, 0x40},             // the story flags, 0x90405F, the party lists 0x904062
-    {AreaW2d_ReturnPoint_addr, 0x10},           // the Faerie Tiara's copy
+    {ReturnPoint_X_addr, 0x10},           // the Faerie Tiara's copy
     {0x904EFC, 2},                              // Game_AreaNumber
     {0x905B60, 2},                              // 0x905B61
     {0x66C7E8, 4},                              // Game_Step

@@ -30,8 +30,8 @@
 //   MenuWin_Hand                    0x59CB20..0x59CB39 (0x1A)  handler 7 kind 3, handler 8 kind 0, and three more tables
 //   BattleMenuWin_ItemListRun       0x59CB40..0x59CB5F (0x20)  handler 8 kind 1
 //   BattleMenuWin_ItemListSlideRight 0x59CB60..0x59CB85 (0x26) handler 8 kind 1, step 2
-//   BattleMenuWin_SkillListRun      0x59CBC0..0x59CBDF (0x20)  handler 8 kind 2
-//   BattleMenuWin_SkillListSlideIn  0x59CBE0..0x59CC07 (0x28)  handler 8 kind 2, step 2
+//   BattleMenuWin_AbilityListRun      0x59CBC0..0x59CBDF (0x20)  handler 8 kind 2
+//   BattleMenuWin_AbilityListSlideIn  0x59CBE0..0x59CC07 (0x28)  handler 8 kind 2, step 2
 //
 // Common to all: the record is the dword at 0x905B84, re-read where the
 // original re-reads it (after every call out; volatile, so ours cannot cache

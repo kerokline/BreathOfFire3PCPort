@@ -75,7 +75,7 @@ void Record(std::uint32_t what, std::uint32_t a = 0) {
     ++g_log_n;
 }
 unsigned char* Effect(unsigned k) { return rv::Bytes(&Effect_Objects[k % kEffects]); }
-unsigned char* Member(unsigned k) { return rv::Bytes(&ObjTrio[k % 5]); }
+unsigned char* Member(unsigned k) { return rv::Bytes(&Party_Members[k % 5]); }
 
 // A callee may change what the caller reads again after it: which objects
 // are in use and their kinds, the slots' and members' flag bytes, the
@@ -153,7 +153,7 @@ struct Region { std::uint32_t at, size; };
 const Region kRegions[] = {
     {Address(rv::Bytes(Effect_Objects)), kEffects * kEffectBytes},
     {Address(Field_Slots), kSlots * kSlotBytes},
-    {Address(rv::Bytes(ObjTrio)), kMembersSpan},
+    {Address(rv::Bytes(Party_Members)), kMembersSpan},
     {::bof3::Img(kTintFrom), kTintSpan},
     {Address(g_sprites), sizeof g_sprites},
     {Address(Camera_Angles), 6},

@@ -32,7 +32,7 @@ using U = std::uint32_t;
 unsigned char& B(U address) { return *Mem(address); }
 
 // Field object `index` (Sprite_Objects, 0xA4 bytes); effect record `slot`
-// (Effect_Objects, 0x80 bytes); party record `member` (ObjTrio, 0x14C bytes).
+// (Effect_Objects, 0x80 bytes); party record `member` (Party_Members, 0x14C bytes).
 unsigned char* ObjectAt(unsigned index) { return rv::Bytes(Sprite_Objects) + index * 0xA4u; }
 
 // Areas 124 and 125's inits (0x41C890, 0x41C960, one body over two tables;
@@ -63,7 +63,7 @@ void PlaceRandomObject(U cells, U weights) {
         const std::int32_t ground = AH_CALL(AreaMap_Elevation)(tObject->x, z);
         rv::Store<unsigned>(rv::As<records::SpriteObject>(object)->height_whole, static_cast<unsigned>(ground));
     }
-    Field_StepCount = static_cast<unsigned short>(Long(Mem(::bof3::Img(ObjTrio_addr) + 0x134)) - 5);
+    Field_StepCount = static_cast<unsigned short>(Long(Mem(::bof3::Img(Party_Members_addr) + 0x134)) - 5);
 }
 
 }  // namespace

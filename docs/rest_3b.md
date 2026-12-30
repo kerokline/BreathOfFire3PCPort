@@ -60,14 +60,14 @@ record (`+0` the target, `+2` the word).
 |---|---|---|---|
 | `0x447290` | `BattleTarget_PickParty` | `BattleTarget_Picks[2]` | `BattleTarget_PickEnemy`'s twin on the party: cancel sub-state 4, confirm 3; else `Input_AutoRepeat(Input_Pressed & 0xF000)`: `0x5000` back to the enemies (`Battle_DefaultTarget(3)` to `+0`, sub-state one down, cue 0x101) and done; else `0x2000` `Battle_DefaultTarget(Battle_WrapIndex(0x904AB0 - 1, 0, target + 1))` and `0x8000` `Battle_PrevTarget(Battle_WrapIndex(.., target - 1))`, each into `+0` (the record read again) with cue 0x101; both may run |
 | `0x4473E0` | `BattleTarget_Cancel` | `BattleTarget_Picks[4]` | cue 0x106, window records 3's and 2's `+3` = 1, `BattleBanner_ShowName(the menu actor)`, the pick flag 0, step 2, `AA2..AA4` 0 |
-| `0x448140` | `BattleAttackCmd_Cancel` | `BattleAttackCmd_States[3]` | the same, `AA4` left as it is |
-| `0x447880` | `BattleItem_CloseWait` | `BattleItem_Steps[2]` | once window record 16's `+3` (`0x8033A3`) is 0: step 1, `AA2` = `AA3` = 0, tail `jmp ItemMenu_FreeWindows` |
+| `0x448140` | `BattleExamineCmd_Cancel` | `BattleExamineCmd_States[3]` | the same, `AA4` left as it is |
+| `0x447880` | `BattleAbilityCmd_CloseWait` | `BattleAbilityCmd_Steps[2]` | once window record 16's `+3` (`0x8033A3`) is 0: step 1, `AA2` = `AA3` = 0, tail `jmp ItemMenu_FreeWindows` |
 | `0x448600` | `BattleItemCmd_CloseWait` | `BattleItemCmd_States[2]` | the same bytes |
-| `0x447D30` | `BattleItem_TargetCancel` | `BattleItem_TargetSteps[4]`, `BattleItem_SideSteps[3]` | cue 0x106, the actor's name, the pick flag 0, step 4, `AA2` 1, `AA3` 0, `AA4` 1 |
+| `0x447D30` | `BattleAbilityCmd_TargetCancel` | `BattleAbilityCmd_TargetSteps[4]`, `BattleAbilityCmd_SideSteps[3]` | cue 0x106, the actor's name, the pick flag 0, step 4, `AA2` 1, `AA3` 0, `AA4` 1 |
 | `0x448B40` | `BattleItemCmd_TargetCancel` | `BattleItemCmd_TargetSteps[4]`, `BattleItemCmd_SideSteps[3]` | the same with `AA2` 2 |
-| `0x447D70` | `BattleItem_SideDispatch` | `BattleItem_Steps[5]` | `jmp [0x64E43C + 4 * (dword 0x904AA4 & 0xFF)]` - `BattleItem_SideSteps` (named here, 4) |
-| `0x447D90` | `BattleItem_SideBegin` | `BattleItem_SideSteps[0]` | `+0` = 0x40 when byte `+0` of the command word `+2`'s `NameTable_Abilities` row has 0x20, else 0x80; `AA4` 1, the repeat latch `0x7E01B8` 0, the pick flag 1 (`BattleItemCmd_SideBegin`'s twin, on the ability rows) |
-| `0x447DD0` | `BattleItem_SidePick` | `BattleItem_SideSteps[1]` | cancel 3, confirm 2; else a direction `Input_AutoRepeat` lets through (`0xF000`), with bit 0x80 of byte `+0` of the row of `Char_AbilityList(byte 0x929F06, byte 0x8033AB, 1)[dword 0x8033AC & 0xFF]`: `+0 ^= 0xC0`, cue 0x101 |
+| `0x447D70` | `BattleAbilityCmd_SideDispatch` | `BattleAbilityCmd_Steps[5]` | `jmp [0x64E43C + 4 * (dword 0x904AA4 & 0xFF)]` - `BattleAbilityCmd_SideSteps` (named here, 4) |
+| `0x447D90` | `BattleAbilityCmd_SideBegin` | `BattleAbilityCmd_SideSteps[0]` | `+0` = 0x40 when byte `+0` of the command word `+2`'s `NameTable_Abilities` row has 0x20, else 0x80; `AA4` 1, the repeat latch `0x7E01B8` 0, the pick flag 1 (`BattleItemCmd_SideBegin`'s twin, on the ability rows) |
+| `0x447DD0` | `BattleAbilityCmd_SidePick` | `BattleAbilityCmd_SideSteps[1]` | cancel 3, confirm 2; else a direction `Input_AutoRepeat` lets through (`0xF000`), with bit 0x80 of byte `+0` of the row of `Char_AbilityList(byte 0x929F06, byte 0x8033AB, 1)[dword 0x8033AC & 0xFF]`: `+0 ^= 0xC0`, cue 0x101 |
 | `0x448B80` | `BattleItemCmd_SideDispatch` | `BattleItemCmd_States[5]` | through `BattleItemCmd_SideSteps` (BE4's, 4) by `AA4` |
 | `0x448C80` | `BattleItemCmd_EquipDispatch` | `BattleItemCmd_States[6]` | through `BattleItemCmd_EquipSteps` (BE4's, 4) by `AA4` |
 | `0x44A000` | `Escape_Dispatch` | `Battle_MenuSteps[6]` (`0x64AE6C`) | through `Escape_States` (BE4's, 3) by the byte `AA3`. PSX twin `0x8009823C` (unnamed there) |
@@ -91,37 +91,37 @@ status `s` unless resisted; `0x44FCE0(d)` a share of the actor's HP.
 | 0 | `0x44BED0` | `EffectSlot00_Miss` | `jmp 0x44FB30` |
 | 1 | `0x44BEE0` | `EffectSlot01_VariedHit` | the power word `0x939FE4` = the actor's `+0xA4` / `+0xB4`; `Rand & 3`: 0 halves it, 3 adds its half (16 bits); the delta `Battle_CalcDamage(actor, target, 0xFFFF)` |
 | 2 | `0x44BF70` | `EffectSlot02_HitInflict4` | the delta `Battle_CalcDamage(.., 4)`; then, signed below the target's HP (`+0x98` / `+0xA4`, the target read again) and not 0, `0x44FCA0(4)` |
-| 3 | `0x44BFF0` | `EffectSlot03_HalfHitInflict20` | half a hit; not 0, `0x44FCA0(0x20)` |
-| 4 | `0x44C040` | `EffectSlot04_SkillPower` | not in the cut. `Effect_SkillDamage(actor, target, the ability's power byte NameTable_Abilities +3, 0)`. Slots 44, 45, 46, 49 and R3C's `0x44D000`, `0x44D020`, `0x44D040`, `0x44D0A0`, `0x44D0C0`, `0x44D100`, `0x44D140`, `0x44D680` set the ability and `jmp` here |
-| 5 | `0x44C080` | `EffectSlot05_Clear80` | `Battle_ClearStatus(target, 0x80)`, tail `jmp 0x44FB30` |
+| 3 | `0x44BFF0` | `EffectSlot03_HalfHitInflictConfusion` | half a hit; not 0, `0x44FCA0(0x20)` |
+| 4 | `0x44C040` | `EffectSlot04_AbilityPower` | not in the cut. `Effect_AbilityDamage(actor, target, the ability's power byte NameTable_Abilities +3, 0)`. Slots 44, 45, 46, 49 and R3C's `0x44D000`, `0x44D020`, `0x44D040`, `0x44D0A0`, `0x44D0C0`, `0x44D100`, `0x44D140`, `0x44D680` set the ability and `jmp` here |
+| 5 | `0x44C080` | `EffectSlot05_ClearPoison` | `Battle_ClearStatus(target, 0x80)`, tail `jmp 0x44FB30` |
 | 6 | `0x44C0A0` | `EffectSlot06_HpThirdHit` | the actor's **party** record (by the actor byte, either side) `+0x89` 0x0A: `0x44FB30`, delta 9999; else `0x44FCE0(3)` less the target's **enemy** object `+0xB6` (either side); a negative delta then 0 (section 5) |
 | 7 | `0x44C120` | `EffectSlot07_Heal` | not in the cut. `Effect_HealAmount(actor, target)`; R3C's `0x44D120` jumps here |
 | 9 | `0x44C150` | `EffectSlot09_Heal40` | delta -40 |
 | 10 | `0x44C160` | `EffectSlot10_Heal100` | delta -100 |
 | 11 | `0x44C170` | `EffectSlot11_HealFull` | not in the cut. A member: -(`+0xA0`); an enemy: `+0xB0` of 0xFFFF gives 0xFFFF and `+0x10C |= 4` (the target read again), else -(`+0xB0`). R3C's `0x44D6A0` jumps here |
 | 12 | `0x44C1F0` | `EffectSlot12_Heal5Clear68` | delta -5; `(Rand & 0x7F) <= 0x26`: `Battle_ClearStatus(target, 0x68)` |
-| 13 | `0x44C220` | `EffectSlot13_Clear80` | slot 5's bytes |
-| 14..16 | `0x44C240`, `0x44C260`, `0x44C280` | `EffectSlot14_Clear8`, `15_Clear100`, `16_ClearBFC` | `Battle_ClearStatus(target, 8 / 0x100 / 0xBFC)`, tail `jmp 0x44FB30` |
+| 13 | `0x44C220` | `EffectSlot13_ClearPoison` | slot 5's bytes |
+| 14..16 | `0x44C240`, `0x44C260`, `0x44C280` | `EffectSlot14_ClearBlind`, `15_Clear100`, `16_ClearBFC` | `Battle_ClearStatus(target, 8 / 0x100 / 0xBFC)`, tail `jmp 0x44FB30` |
 | 17 | `0x44C2A0` | `EffectSlot17_RaiseDown` | the target's status word has the out bit: delta 0xFFFF, `Battle_ClearStatus(target, 0x4000)`, then `0x904AB1` (a member) or `0x904AB3` one up; else delta 0 |
-| 18 | `0x44C330` | `EffectSlot18_HalfHitInflict80` | half a hit; not 0, `0x44FCA0(0x80)` |
+| 18 | `0x44C330` | `EffectSlot18_HalfHitInflictPoison` | half a hit; not 0, `0x44FCA0(0x80)` |
 | 19, 24, 25, 37 | `0x44C380`, `0x44C7C0`, `0x44C7D0`, `0x44CC90` | `EffectSlot19_StatMod0`, `24_StatMod1`, `25_StatMod2`, `37_StatMod3` | `0x44FBB0(0 / 1 / 2 / 3)` |
 | 20, 21 | `0x44C390`, `0x44C3B0` | `EffectSlot20_ApHeal20`, `21_ApHeal100` | the result's `+8` = 2, the AP delta -20 / -100 |
-| 26, 27, 43 | `0x44C7E0`, `0x44C7F0`, `0x44CEF0` | `EffectSlot26_Inflict40`, `27_Inflict20`, `43_Inflict10` | `0x44FC60(0x40 / 0x20 / 0x10)` |
+| 26, 27, 43 | `0x44C7E0`, `0x44C7F0`, `0x44CEF0` | `EffectSlot26_InflictSleep`, `27_Inflict20`, `43_Inflict10` | `0x44FC60(0x40 / 0x20 / 0x10)` |
 | 28 | `0x44C800` | `EffectSlot28_RaiseQuarter` | a member target only; its status word read, then `Rand & 3` not 0 and the out bit: delta -(maximum) >> 2 (the target read again, either side's maximum), `0x904AB1` / `AB3` one up, `Battle_ClearStatus(target, 0x4000)`; else the result's `+8` = 1 |
 | 29 | `0x44C8E0` | `EffectSlot29_RaiseFull` | a member target only; `+0x91` bit 0x40: delta -10000, `0x904AB1` one up (stored before the call), `Battle_ClearStatus(target, 0x4000)`; else delta 0 |
-| 30 | `0x44C940` | `EffectSlot30_HalfHitInflict8` | half a hit; not 0, `0x44FCA0(8)` |
+| 30 | `0x44C940` | `EffectSlot30_HalfHitInflictBlind` | half a hit; not 0, `0x44FCA0(8)` |
 | 32 | `0x44C9C0` | `EffectSlot32_HalfHitPlus1` | `0x904AA9 |= 0x20`; delta `(Battle_CalcDamage(..) sar 1) + 1` (16 bits) |
 | 33 | `0x44C9F0` | `EffectSlot33_HitDropTurn` | `0x904AA9 |= 0x20`; the power word = the actor's `+0xA4` / `+0xB4` plus a quarter; the delta; not 0 and `0x44F6A0(actor, target)` al 0: `Battle_ReturnQueuedItem(target)`, `Battle_RemoveFromTurnOrder(target)` (each re-reading it) |
 | 34 | `0x44CAB0` | `EffectSlot34_HitIgnore8` | the actor's status bit 8 kept and cleared; `0x904AA8 |= 0x80`, `0x939FFC` = 100; the delta; the bit put back into the status word of the actor read again |
 | 35 | `0x44CB90` | `EffectSlot35_StatSumHit` | `0x904AA9 |= 0x20`; the actor's stat (a member's `CharacterRecords` `+0x44` by `0x66972C[+0x89]`, an enemy's `+0xD4`); `0x939FFC` = min(word `0x939FE8` / 2 + 30, 100); `0x939FE4` = 0, `Stat_AddClamped(0x939FE4, word 0x939FE6 + the stat)`; the delta |
-| 36 | `0x44CC60` | `EffectSlot36_Skill20` | `Effect_SkillDamage(actor, target, 0x14, 0)` |
+| 36 | `0x44CC60` | `EffectSlot36_AbilityPower20` | `Effect_AbilityDamage(actor, target, 0x14, 0)` |
 | 39 | `0x44CD00` | `EffectSlot39_ElementHit` | `Battle_CalcDamage(actor, target, the ability's NameTable_Abilities +4 word & 0x1FF)` |
-| 40 | `0x44CD40` | `EffectSlot40_StatAAHit` | the power word = the actor's `+0xAA` / `+0xBA`; the delta (element 0xFFFF) |
+| 40 | `0x44CD40` | `EffectSlot40_IntHit` | the power word = the actor's `+0xAA` / `+0xBA`; the delta (element 0xFFFF) |
 | 41 | `0x44CDB0` | `EffectSlot41_StatSumHit2` | slot 35 with the addend word `0x939FE8` for `0x939FE6` |
 | 42 | `0x44CE80` | `EffectSlot42_DoubleHit20` | the power word = the actor's `+0xA4` / `+0xB4` doubled; `Battle_CalcDamage(.., 0x20)` |
-| 44, 45, 46, 49 | `0x44CF00`, `0x44CF20`, `0x44CF40`, `0x44CFE0` | `EffectSlot44_Skill66`, `45_Skill65`, `46_Skill62`, `49_Skill5D` | `0x904B35` = 4, the ability word `0x904B80` = 0x66 / 0x65 / 0x62 / 0x5D, tail `jmp` slot 4 |
+| 44, 45, 46, 49 | `0x44CF00`, `0x44CF20`, `0x44CF40`, `0x44CFE0` | `EffectSlot44_AsAbility66`, `45_Skill65`, `46_Skill62`, `49_Skill5D` | `0x904B35` = 4, the ability word `0x904B80` = 0x66 / 0x65 / 0x62 / 0x5D, tail `jmp` slot 4 |
 | 47 | `0x44CF60` | `EffectSlot47_MissMark200` | not in the cut. `0x44FB30`; then by the **actor's** side the **target's** second flags `|= 0x200` (section 5). R3C's `0x44D160` jumps here |
-| 48 | `0x44CFC0` | `EffectSlot48_StatMod0Skill55` | `0x904B35` = 4, the ability 0x55, `0x44FBB0(0)` |
+| 48 | `0x44CFC0` | `EffectSlot48_StatMod0Ability55` | `0x904B35` = 4, the ability 0x55, `0x44FBB0(0)` |
 
 ## 2. The extents, the starts
 
@@ -137,8 +137,8 @@ status `s` unless resisted; `0x44FCE0(d)` a share of the actor's HP.
 - **No start dropped**: every one of the 60 is a function ending in its own
   `ret` or tail `jmp`, reached by a `.data` cell or a call (section 1).
 - **The hidden starts' hosts are ours and do not contain them**:
-  `Battle_SpawnActorCopies`, `ItemMenu_CanUseSelected`,
-  `ItemMenu_SetupForMember`, `ItemMenu_FreeWindows` and `Effect_ApplyResult`
+  `Battle_SpawnActorCopies`, `BattleAbilityMenu_CanUseSelected`,
+  `BattleAbilityMenu_SetupForMember`, `ItemMenu_FreeWindows` and `Effect_ApplyResult`
   each end before (their sources dispatch through the tables), so each start
   is a function of its own, reached by its table cell.
 - **The cut's sizes are the catalogue's**; 51 differ from the code, 47 by
@@ -161,7 +161,7 @@ table's own length (4, 4, 4, 3), the four tables `DataTable`s.
 **The listing** beyond the engine set: the group's own three called directly
 (`BattleResult_MemberTakesExp` and `CharId_ToRosterIndex` with their byte
 masks - `and esi, 0xFF` / `and eax, 0xFF` at their entries - and
-`EffectSlot04_SkillPower`, the tail of four slots); `Effect_SkillDamage`
+`EffectSlot04_AbilityPower`, the tail of four slots); `Effect_AbilityDamage`
 (target and psi bytes, power's word, the caster unread - `battle_damage.cpp`)
 and `Effect_HealAmount` (target byte, caster unread); BE4's
 `Battle_PrevTarget` (its word whole, an actor 0..10 or 0xFF);
@@ -257,21 +257,21 @@ answer never 1); all five are refused now.
 | 18 | `BattleTarget_PickParty` | PickParty: confirm before cancel | 1,064 of 6,000 |
 | 19 | `BattleTarget_Cancel` | Cancel: the sub-state 1 | 6,000 of 6,000 |
 | 20 | `BattleTarget_Cancel` | CancelHead: record 3's +3 = 2 | 6,000 of 6,000 |
-| 21 | `BattleAttackCmd_Cancel` | AttackCmd_Cancel: the sub-state zeroed too | 5,977 of 6,000 |
-| 22 | `BattleItem_CloseWait` | CloseWait: waits only past 1 | 1,271 of 6,000 |
+| 21 | `BattleExamineCmd_Cancel` | AttackCmd_Cancel: the sub-state zeroed too | 5,977 of 6,000 |
+| 22 | `BattleAbilityCmd_CloseWait` | CloseWait: waits only past 1 | 1,271 of 6,000 |
 | 23 | `BattleItemCmd_CloseWait` | CloseWait: step 2 | 2,774 of 6,000 |
-| 24 | `BattleItem_TargetCancel` | Item TargetCancel: the command 2 | 6,000 of 6,000 |
+| 24 | `BattleAbilityCmd_TargetCancel` | Item TargetCancel: the command 2 | 6,000 of 6,000 |
 | 25 | `BattleItemCmd_TargetCancel` | ItemCmd TargetCancel: the command 1 | 6,000 of 6,000 |
-| 26 | `BattleItem_SideDispatch` | SideDispatch: through BattleItemCmd_SideSteps | 6,000 of 6,000 |
+| 26 | `BattleAbilityCmd_SideDispatch` | SideDispatch: through BattleItemCmd_SideSteps | 6,000 of 6,000 |
 | 27 | `BattleItemCmd_EquipDispatch` | EquipDispatch: through the side steps | 6,000 of 6,000 |
 | 28 | `Escape_Dispatch` | Escape_Dispatch: through the equip steps | 6,000 of 6,000 |
 | 29 | `BattleItemCmd_SideDispatch` | ItemCmd SideDispatch: by 0x904AA3 | a Fatal, not a count (section 4) |
-| 30 | `BattleItem_SideBegin` | SideBegin: bit 0x40 picks the enemies | 1,528 of 6,000 |
-| 31 | `BattleItem_SideBegin` | SideBegin: the latch 1 | 6,000 of 6,000 |
-| 32 | `BattleItem_SidePick` | SidePick: bit 0x40 flips | 756 of 6,000 |
-| 33 | `BattleItem_SidePick` | SidePick: directions 0x7000 | 192 of 6,000 |
-| 34 | `BattleItem_SidePick` | SidePick: the row & 0x7F | 581 of 6,000 |
-| 35 | `BattleItem_SidePick` | SidePick: flips 0x80 only | 838 of 6,000 |
+| 30 | `BattleAbilityCmd_SideBegin` | SideBegin: bit 0x40 picks the enemies | 1,528 of 6,000 |
+| 31 | `BattleAbilityCmd_SideBegin` | SideBegin: the latch 1 | 6,000 of 6,000 |
+| 32 | `BattleAbilityCmd_SidePick` | SidePick: bit 0x40 flips | 756 of 6,000 |
+| 33 | `BattleAbilityCmd_SidePick` | SidePick: directions 0x7000 | 192 of 6,000 |
+| 34 | `BattleAbilityCmd_SidePick` | SidePick: the row & 0x7F | 581 of 6,000 |
+| 35 | `BattleAbilityCmd_SidePick` | SidePick: flips 0x80 only | 838 of 6,000 |
 | 36 | `EffectSlot00_Miss` | Slot 0: 0x44FBB0(0) for the miss tail | 6,000 of 6,000 |
 | 37 | `EffectSlot01_VariedHit` | Slot 1: roll 2 adds the half | 2,519 of 6,000 |
 | 38 | `EffectSlot01_VariedHit` | Slot 1: a quarter added | 1,511 of 6,000 |
@@ -279,11 +279,11 @@ answer never 1); all five are refused now.
 | 40 | `EffectSlot02_HitInflict4` | Slot 2: below or at the HP | 363 of 6,000 |
 | 41 | `EffectSlot02_HitInflict4` | Slot 2: element 5 | 6,000 of 6,000 |
 | 42 | `EffectSlot02_HitInflict4` | Slot 2: the delta unsigned against the HP | 1,910 of 6,000 |
-| 43 | `EffectSlot03_HalfHitInflict20` | HalfHit: shifted (rounds down) | 1,373 of 6,000 |
-| 44 | `EffectSlot03_HalfHitInflict20` | Slot 3: status 0x21 | 5,371 of 6,000 |
-| 45 | `EffectSlot04_SkillPower` | Slot 4: the power byte +2 | 3,804 of 6,000 |
-| 46 | `EffectSlot05_Clear80` | Slot 5: mask 0x81 | 6,000 of 6,000 |
-| 47 | `EffectSlot14_Clear8` | ClearThenMiss: no miss tail | 6,000 of 6,000 |
+| 43 | `EffectSlot03_HalfHitInflictConfusion` | HalfHit: shifted (rounds down) | 1,373 of 6,000 |
+| 44 | `EffectSlot03_HalfHitInflictConfusion` | Slot 3: status 0x21 | 5,371 of 6,000 |
+| 45 | `EffectSlot04_AbilityPower` | Slot 4: the power byte +2 | 3,804 of 6,000 |
+| 46 | `EffectSlot05_ClearPoison` | Slot 5: mask 0x81 | 6,000 of 6,000 |
+| 47 | `EffectSlot14_ClearBlind` | ClearThenMiss: no miss tail | 6,000 of 6,000 |
 | 48 | `EffectSlot06_HpThirdHit` | Slot 6: character 0x0B | 873 of 6,000 |
 | 49 | `EffectSlot06_HpThirdHit` | Slot 6: 9998 | 819 of 6,000 |
 | 50 | `EffectSlot06_HpThirdHit` | Slot 6: -1 kept | 519 of 6,000 |
@@ -302,12 +302,12 @@ answer never 1); all five are refused now.
 | 63 | `EffectSlot17_RaiseDown` | Slot 17: bit 0x2000 | 2,990 of 6,000 |
 | 64 | `EffectSlot17_RaiseDown` | Slot 17: target 2 counts the enemies | 280 of 6,000 |
 | 65 | `EffectSlot17_RaiseDown` | Slot 17: the delta 0xFFFE | 2,956 of 6,000 |
-| 66 | `EffectSlot18_HalfHitInflict80` | Slot 18: status 0x40 | 5,371 of 6,000 |
+| 66 | `EffectSlot18_HalfHitInflictPoison` | Slot 18: status 0x40 | 5,371 of 6,000 |
 | 67 | `EffectSlot19_StatMod0` | Slot 19: 0x44FBB0(4) | 6,000 of 6,000 |
 | 68 | `EffectSlot20_ApHeal20` | Slot 20: +8 = 3 | 6,000 of 6,000 |
 | 69 | `EffectSlot21_ApHeal100` | Slot 21: the HP delta, not the AP | 6,000 of 6,000 |
 | 70 | `EffectSlot25_StatMod2` | Slot 25: 0x44FBB0(1) | 6,000 of 6,000 |
-| 71 | `EffectSlot26_Inflict40` | Slot 26: through 0x44FCA0 | 6,000 of 6,000 |
+| 71 | `EffectSlot26_InflictSleep` | Slot 26: through 0x44FCA0 | 6,000 of 6,000 |
 | 72 | `EffectSlot28_RaiseQuarter` | Slot 28: Rand & 1 | 140 of 6,000 |
 | 73 | `EffectSlot28_RaiseQuarter` | Slot 28: a member's half | 270 of 6,000 |
 | 74 | `EffectSlot28_RaiseQuarter` | Slot 28: an enemy target 3 taken | 569 of 6,000 |
@@ -316,7 +316,7 @@ answer never 1); all five are refused now.
 | 77 | `EffectSlot29_RaiseFull` | Slot 29: -9999 | 783 of 6,000 |
 | 78 | `EffectSlot29_RaiseFull` | Slot 29: +0x91 bit 0x80 | 862 of 6,000 |
 | 79 | `EffectSlot29_RaiseFull` | Slot 29: the count stored after the call | 783 of 6,000 |
-| 80 | `EffectSlot30_HalfHitInflict8` | Slot 30: status 0x10 | 5,371 of 6,000 |
+| 80 | `EffectSlot30_HalfHitInflictBlind` | Slot 30: status 0x10 | 5,371 of 6,000 |
 | 81 | `EffectSlot32_HalfHitPlus1` | Slot 32: plus 2 | 6,000 of 6,000 |
 | 82 | `EffectSlot32_HalfHitPlus1` | Slot 32: the round flag 0x10 | 4,478 of 6,000 |
 | 83 | `EffectSlot33_HitDropTurn` | Slot 33: a half added | 6,000 of 6,000 |
@@ -331,27 +331,27 @@ answer never 1); all five are refused now.
 | 92 | `EffectSlot41_StatSumHit2` | Slot 41: the addend 0x939FE6 | 6,000 of 6,000 |
 | 93 | `EffectSlot35_StatSumHit` | StatSumHit: the power word 1 before the add | 6,000 of 6,000 |
 | 94 | `EffectSlot35_StatSumHit` | StatSumHit: the round flag 0x10 | 4,478 of 6,000 |
-| 95 | `EffectSlot36_Skill20` | Slot 36: power 0x15 | 6,000 of 6,000 |
+| 95 | `EffectSlot36_AbilityPower20` | Slot 36: power 0x15 | 6,000 of 6,000 |
 | 96 | `EffectSlot39_ElementHit` | Slot 39: the element & 0xFF | 84 of 6,000 |
-| 97 | `EffectSlot40_StatAAHit` | Slot 40: a member's +0xAC | 1,591 of 6,000 |
+| 97 | `EffectSlot40_IntHit` | Slot 40: a member's +0xAC | 1,591 of 6,000 |
 | 98 | `EffectSlot42_DoubleHit20` | Slot 42: quadrupled | 6,000 of 6,000 |
 | 99 | `EffectSlot42_DoubleHit20` | Slot 42: element 0x21 | 6,000 of 6,000 |
-| 100 | `EffectSlot43_Inflict10` | Slot 43: status 0x11 | 6,000 of 6,000 |
-| 101 | `EffectSlot44_Skill66` | Slot 44: ability 0x67 | 6,000 of 6,000 |
-| 102 | `EffectSlot46_Skill62` | AsAbility: the acting kind 5 | 6,000 of 6,000 |
+| 100 | `EffectSlot43_InflictSilence` | Slot 43: status 0x11 | 6,000 of 6,000 |
+| 101 | `EffectSlot44_AsAbility66` | Slot 44: ability 0x67 | 6,000 of 6,000 |
+| 102 | `EffectSlot46_AsAbility62` | AsAbility: the acting kind 5 | 6,000 of 6,000 |
 | 103 | `EffectSlot47_MissMark200` | Slot 47: by the target's side (the latent defect fixed) | 1,849 of 6,000 |
 | 104 | `EffectSlot47_MissMark200` | Slot 47: bit 0x100 | 4,488 of 6,000 |
-| 105 | `EffectSlot48_StatMod0Skill55` | Slot 48: ability 0x56 | 6,000 of 6,000 |
-| 106 | `EffectSlot49_Skill5D` | Slot 49: ability 0x5E | 6,000 of 6,000 |
+| 105 | `EffectSlot48_StatMod0Ability55` | Slot 48: ability 0x56 | 6,000 of 6,000 |
+| 106 | `EffectSlot49_AsAbility5D` | Slot 49: ability 0x5E | 6,000 of 6,000 |
 | 107 | `EffectSlot39_ElementHit` | Hit: the actor and target swapped | 5,426 of 6,000 |
 | 108 | `EffectSlot10_Heal100` | Slot 10: -99 | 6,000 of 6,000 |
-| 109 | `EffectSlot13_Clear80` | Slot 13: mask 0x40 | 6,000 of 6,000 |
+| 109 | `EffectSlot13_ClearPoison` | Slot 13: mask 0x40 | 6,000 of 6,000 |
 | 110 | `EffectSlot24_StatMod1` | Slot 24: 0x44FBB0(2) | 6,000 of 6,000 |
-| 111 | `EffectSlot27_Inflict20` | Slot 27: status 0x40 | 6,000 of 6,000 |
+| 111 | `EffectSlot27_InflictConfusion` | Slot 27: status 0x40 | 6,000 of 6,000 |
 | 112 | `EffectSlot37_StatMod3` | Slot 37: 0x44FBB0(2) | 6,000 of 6,000 |
-| 113 | `EffectSlot45_Skill65` | Slot 45: ability 0x64 | 6,000 of 6,000 |
+| 113 | `EffectSlot45_AsAbility65` | Slot 45: ability 0x64 | 6,000 of 6,000 |
 | 114 | `BattleResult_MemberTakesExp` | MemberTakesExp: answers 1 for a member out (near variant of 7) | 4,045 of 6,000 |
-| 115 | `BattleItemCmd_SideDispatch` | ItemCmd SideDispatch: through BattleItem_SideSteps (for 29) | 6,000 of 6,000 |
+| 115 | `BattleItemCmd_SideDispatch` | ItemCmd SideDispatch: through BattleAbilityCmd_SideSteps (for 29) | 6,000 of 6,000 |
 | 116 | `EffectSlot35_StatSumHit` | StatSumHit: capped above 0x65 (> 0x65; near variant of 89) | 573 of 6,000 |
 
 
@@ -406,17 +406,17 @@ Into this group from outside it (inbound, for the rebinding pass):
 | `BattleResult_FindLevelUp`, `BattleResult_Setup` | ours (battle_result) | `CharId_ToRosterIndex` (rebound) |
 | `BattleResultWin_ExpToNext` | ours (R2G) | `CharId_ToRosterIndex` (rebound) |
 | `DragonForm_Mix`, `DragonForm_ApplyRecipe`, `Battle_RecalcStats`, `Battle_RecalcMemberStats` | ours (battle_e6) | the three clamps (rebound) |
-| `0x44D000`, `0x44D020`, `0x44D040`, `0x44D0A0`, `0x44D0C0`, `0x44D100`, `0x44D140`, `0x44D680` | R3C (this wave) | tail `jmp` `EffectSlot04_SkillPower` |
+| `0x44D000`, `0x44D020`, `0x44D040`, `0x44D0A0`, `0x44D0C0`, `0x44D100`, `0x44D140`, `0x44D680` | R3C (this wave) | tail `jmp` `EffectSlot04_AbilityPower` |
 | `0x44D120`, `0x44D6A0`, `0x44D160` | R3C | tail `jmp` `EffectSlot07_Heal`, `EffectSlot11_HealFull`, `EffectSlot47_MissMark200` |
 | `Effect_ApplyResult` | ours (battle_damage) | the 45 slots, through `Effect_Handlers` |
 | the menus' dispatchers | ours (battle_actor_copies, battle_menu_states, battle_phases' `Battle_MenuSteps` reader) | the steps, through their tables |
 
 ## 7. Named data, and the rebinding
 
-**Named** (`symbols.toml` `[[data]]`): `BattleItem_SideSteps` `0x64E43C`
-(4: `BattleItem_SideBegin`, `_SidePick`, `BattleItem_Confirm` `0x447CC0`,
-`BattleItem_TargetCancel`; read by `BattleItem_SideDispatch`, the entries set
-1..3; `BattleAttackCmd_States` starts at `0x64E44C`). The other three tables
+**Named** (`symbols.toml` `[[data]]`): `BattleAbilityCmd_SideSteps` `0x64E43C`
+(4: `BattleAbilityCmd_SideBegin`, `_SidePick`, `BattleAbilityCmd_Confirm` `0x447CC0`,
+`BattleAbilityCmd_TargetCancel`; read by `BattleAbilityCmd_SideDispatch`, the entries set
+1..3; `BattleExamineCmd_States` starts at `0x64E44C`). The other three tables
 my dispatchers read (`BattleItemCmd_SideSteps`, `BattleItemCmd_EquipSteps`,
 `Escape_States`) were named by BE4 and are left as they are.
 
@@ -471,5 +471,5 @@ Headless, this worktree, 2026-10-04 (counts depend on the build directory):
 `analysis/calltrace/entries_logic.txt` (the main checkout's): 58 lines
 appended with the code's extents; six were there with the same extents. The
 host lines that cover functions of this group, left for the coordinator's
-split: `00447840 70` (`ItemMenu_CanUseSelected`, over `BattleItem_CloseWait`)
+split: `00447840 70` (`BattleAbilityMenu_CanUseSelected`, over `BattleAbilityCmd_CloseWait`)
 and `0044B9F0 750` (`Effect_ApplyResult`, over slots 0..7).

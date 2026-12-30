@@ -48,7 +48,7 @@ from `+0x36` and overwrite both with the placement's cell), `+8` the axis
 (set when the starting `+0x3A` is 0: the panel runs along z), `+0x30` the
 slide, `+0x3E` the lift, `+0x2E` / `+0x20` the texture, `+0x34` / `+0x38` the
 16.16 point the draws link at. **The leader's gate** (`Within`, all the
-panels): along the axis `+8` picks, the leader's point (`ObjTrio` record 0,
+panels): along the axis `+8` picks, the leader's point (`Party_Members` record 0,
 `+0x34` / `+0x38`) within 0x8000 of the middle of the cell's far edge
 (`(c + 1) << 16 | 0x8000`); across it within 0x10000 of the cell's start or
 the next's. "Two cells away" is the negation of the same test at
@@ -87,7 +87,7 @@ The same machine as 0x27's with `+8` clear (no `+8` test: the gate along x, the 
 | 4 | `_WaitFlagBack` `0x509980` | `(Flags_Test(+0xB) == 0)` differing from `+8` (a whole compare): `MoveCmd_TestFB` at the cell and the cell + 1, `+2` up, sound 0x205; the draw. Otherwise nothing |
 | 5 | `_Lower` `0x509A20` | `+0x3E` -0x10; at 0 or below `MoveCmd_TestFC(cell + 1)`, `+2` 1; the draw |
 | - | `_Draw(variant, height)` `0x509A70` | the variant's six pieces (dx, dz, shape, texture byte), each a draw mode linked at its cell (dy 1) and a shaded `POLY_FT4` of the shape's four s8 vertices, heights `<< 7` less `height` plus the variant's lift word; `Sprite_Current` read again for every piece and vertex |
-| - | `_MemberNear(x, z)` `0x509C00` | for each of `Field_MemberCount` `ObjTrio` records in use: its point plus its velocity (`+0xC`, `+0x10`) times `+9` within `(+0x70 + 3) << 15` of (x, z) on both axes: that member in `al`; else 0xFF |
+| - | `_MemberNear(x, z)` `0x509C00` | for each of `Field_MemberCount` `Party_Members` records in use: its point plus its velocity (`+0xC`, `+0x10`) times `+9` within `(+0x70 + 3) << 15` of (x, z) on both axes: that member in `al`; else 0xFF |
 
 The `MoveCmd_TestFB` / `FC` answers are unread (the calls mark or test the
 cells; their own docs say which).
@@ -266,7 +266,7 @@ spawner hands a placement index out of range:
 - a dispatcher's `+2` past its table;
 - a start's placement index `+0x36` (signed) outside its table (2, 3, 4, 6);
 - `EffectKind18Sub42_Draw`'s variant past two, a piece's shape past three;
-- `EffectKind18Sub42_MemberNear` reaching `ObjTrio` record 3
+- `EffectKind18Sub42_MemberNear` reaching `Party_Members` record 3
   (`Field_MemberCount` past three);
 - `EffectKind18Sub42_Mark`'s draw item from `MapView_ItemAt`, or the pool's
   answer, past `draw_pool::Count()`.

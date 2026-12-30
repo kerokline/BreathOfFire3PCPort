@@ -68,7 +68,7 @@ What one move carries, for each function F leaving source S for target T:
 The functions made under another name (tools/cpp_items.py says how each is
 found) move as their shape allows:
 
-- a function-like macro's invocations (`MS16_SPARKLES(071, k071)`): only
+- a function-like macro's invocations (`MS16_SPARKLES(Magic071, k071)`): only
   together - every invocation of the macro, the #define (a file-local
   reached by them) and its `#undef` - and only when the table sends every
   function they make to one file; otherwise refused with the line that says

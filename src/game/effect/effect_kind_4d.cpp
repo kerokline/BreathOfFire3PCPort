@@ -125,13 +125,13 @@ extern "C" void __cdecl EffectKind4B_Run(void) {
 
 // original 0x47AA70 (state 0): the record at the cell x 0x738000, z 0xB8000,
 // its height the ground there + 0x80 (<< 16); Gte_PushMatrix, the 32 debris
-// set (EffectKind4B_DebrisInit), Gte_PopMatrix; +0xC = 0, +1 up.
+// set (EffectKind4B_RayInit), Gte_PopMatrix; +0xC = 0, +1 up.
 extern "C" void __cdecl EffectKind4B_Start(void) {
     rv::Current<records::EffectObject>()->x = 0x738000;
     rv::Current<records::EffectObject>()->z = 0xB8000;
     Ground(0x80);
     SH_CALL(Gte_PushMatrix)();
-    for (unsigned i = 0; i < at::kDebrisCount; ++i) SH_CALL(EffectKind4B_DebrisInit)(At(::bof3::Img(at::kDebris.v) + at::kDebrisStride * i));
+    for (unsigned i = 0; i < at::kDebrisCount; ++i) SH_CALL(EffectKind4B_RayInit)(At(::bof3::Img(at::kDebris.v) + at::kDebrisStride * i));
     SH_CALL(Gte_PopMatrix)();
     rv::Store<std::uint32_t>(rv::As<records::EffectWork>(S())->work_0c, 0);
     NextState();
@@ -143,7 +143,7 @@ extern "C" void __cdecl EffectKind4B_Start(void) {
 // up 0x10 and its shade +0x2A up 0x20 while the record's +9 is below 4, else
 // down 2; Gte_PopMatrix; +0xC up, above 0xB8 (signed) a tail jmp to
 // Effect_Release.
-extern "C" void __cdecl EffectKind4B_Scatter(void) {
+extern "C" void __cdecl EffectKind4B_TurnRays(void) {
     DrawMode(0x380, 0x100, 0);
     SH_CALL(Gte_PushMatrix)();
     SH_CALL(EffectGte_LoadMapCamera)();
@@ -342,7 +342,7 @@ extern "C" void __cdecl EffectKind4A_DrawGlow(const std::int32_t* point, unsigne
 // once round all 32); its scale +0x28 1 + (Rand & 0xF); +0x20, +0x22, +0x24,
 // +0x2A 0. EffectKind1E_DebrisInitOne (E1C) is the same with 0x10, 10 + Rand
 // % 4 and its own push.
-extern "C" void __cdecl EffectKind4B_DebrisInit(unsigned char* debris) {
+extern "C" void __cdecl EffectKind4B_RayInit(unsigned char* debris) {
     SetUL(debris + 0, static_cast<std::uint32_t>(rv::Current<records::EffectObject>()->x));
     SetUL(debris + 4, static_cast<std::uint32_t>(rv::Current<records::EffectObject>()->z));
     SetUL(debris + 8, static_cast<std::uint32_t>(rv::Current<records::EffectObject>()->height));
@@ -519,7 +519,7 @@ extern "C" void __cdecl EffectKind4D_DrawColumn(void) {
 void EffectKind4d_Inject() {
     BOF3_INJECT(EffectKind4B_Run);
     BOF3_INJECT(EffectKind4B_Start);
-    BOF3_INJECT(EffectKind4B_Scatter);
+    BOF3_INJECT(EffectKind4B_TurnRays);
     BOF3_INJECT(EffectKind4C_Run);
     BOF3_INJECT(EffectKind4C_Start);
     BOF3_INJECT(EffectKind4C_Crackle);
@@ -527,7 +527,7 @@ void EffectKind4d_Inject() {
     BOF3_INJECT(EffectKind4A_TrailStep);
     BOF3_INJECT(EffectKind4A_TrailDraw);
     BOF3_INJECT(EffectKind4A_DrawGlow);
-    BOF3_INJECT(EffectKind4B_DebrisInit);
+    BOF3_INJECT(EffectKind4B_RayInit);
     BOF3_INJECT(EffectKind4C_DrawSpark);
     BOF3_INJECT(EffectKind4D_Run);
     BOF3_INJECT(EffectKind4D_Start);

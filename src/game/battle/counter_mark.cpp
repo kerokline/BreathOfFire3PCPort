@@ -37,7 +37,7 @@ using move_script::Word;
 // after every call, as the originals read them.
 constexpr ::bof3::image::Va kS{SharedScratch_addr};
 
-// kFormIndex: now BattlePhases_B89 (symbols.toml). u8: indexes CounterMark_FormIndex
+// kFormIndex: now DragonForm_Current (symbols.toml). u8: indexes CounterMark_FormIndex
 // kTints: now MoveScript_TintRecords (symbols.toml). MoveScript_TintRecords, 12 bytes a record
 // kWardPool: now WardMote_Pool (symbols.toml). WardMote_Pool: 64 records of 0x84
 // kTrails: now EvilEyeBeam_Trails (symbols.toml). EvilEyeBeam_Trails: 32 points of 4 bytes a beam
@@ -76,7 +76,7 @@ void PutFloat(unsigned char* p, int v) {
 
 unsigned char* TaskSlot(unsigned slot) { return Mem(::bof3::Img(BattleTask_Slots_addr) + slot * at::kTaskStride); }
 
-unsigned char* PartyRecord(unsigned i) { return Mem(::bof3::Img(ObjTrio_addr) + i * at::kPartyStride); }
+unsigned char* PartyRecord(unsigned i) { return Mem(::bof3::Img(Party_Members_addr) + i * at::kPartyStride); }
 
 std::uint32_t RandCall() { return static_cast<std::uint32_t>(MH_CALL(Rand)()); }
 
@@ -234,7 +234,7 @@ S08_EXPORT void __cdecl CounterMark_Place(void) {
     unsigned row;
     if (member[0x134] & 2) {
         table = ::bof3::Img(CounterMark_FormOffsets_addr);
-        row = Mem(::bof3::Img(kFormBytes.v) + Mem(::bof3::Img(BattlePhases_B89_addr))[0])[0];
+        row = Mem(::bof3::Img(kFormBytes.v) + Mem(::bof3::Img(DragonForm_Current_addr))[0])[0];
     } else {
         table = ::bof3::Img(CounterMark_MemberOffsets_addr);
         row = member[0x89];

@@ -27,41 +27,41 @@ using U = std::uint32_t;
 // --- the field frame's cells --------------------------------------------------
 // kStoryFlags: now Cond_Flags[0xa0] (symbols.toml). the flag bank every Flags_* call here is handed
 // kFlagBankF8: now Cond_Flags[0x68] (symbols.toml). Cond_Flags + 0x68: the bank area 155's choice sets bit 1 of
-// kTailKind: now AreaW0a_TailKind (symbols.toml). Field_ModeTailKinds' index (s8)
-// kTailState: now AreaW0c_TailState (symbols.toml). s8: the armed tail kind's (or the field hook's) state
-// kTailArg: now AreaW0c_TailSub (symbols.toml).
+// kTailKind: now FieldTail_Kind (symbols.toml). Field_ModeTailKinds' index (s8)
+// kTailState: now FieldTail_State (symbols.toml). s8: the armed tail kind's (or the field hook's) state
+// kTailArg: now FieldTail_Arg (symbols.toml).
 constexpr ::bof3::image::Va kTailTimer{0x9039F6};        // u16: tail kind 32's countdown
-// kMsgMode: now AreaW0a_TailKind (symbols.toml).
-// kMsgState: now AreaW0c_TailState (symbols.toml).
-// kMsgArg: now AreaW0c_TailSub (symbols.toml).
+// kMsgMode: now FieldTail_Kind (symbols.toml).
+// kMsgState: now FieldTail_State (symbols.toml).
+// kMsgArg: now FieldTail_Arg (symbols.toml).
 constexpr ::bof3::image::Va kMessage{0x7DEE48};          // the message word a choice handler leaves (0xFFFF: none)
 // kChoice: now AreaW0c_ChoiceAnswer (symbols.toml). the choice box's answer (s8)
 // kFocusObject: now AreaW1a_FocusObject (symbols.toml). the record whose talk opened the box (docs/area_w2c.md)
 constexpr ::bof3::image::Va kScriptVar5{0x90384A};       // MoveScript variables 5 and 6 (docs/area_w0a.md)
 constexpr ::bof3::image::Va kScriptVar6{0x90384B};
 // kCameraDistance: now Camera_Distance (symbols.toml). Camera_Distance (u16)
-// kByte905E68: now AreaW1a_EntryZone (symbols.toml). a byte area 167's handler 5 tests (the 0x905E60 row)
+// kByte905E68: now Area_PreviousZone (symbols.toml). a byte area 167's handler 5 tests (the 0x905E60 row)
 constexpr ::bof3::image::Va kTextRecords{0x904CE0};      // Text_Records: area 155's choice copies an item name to row 0
 // kEffects: now Effect_Objects (symbols.toml). Effect_Objects: twenty records of 0x80
 constexpr U kEffectStride = 0x80;
 constexpr unsigned kEffectCount = 20;
-constexpr ::bof3::image::Va kLeader{0x802D40};           // ObjTrio + 0, the leader's record
-// kLeaderDir: now ObjTrio[0].direction (symbols.toml). the leader's +8, its facing
+constexpr ::bof3::image::Va kLeader{0x802D40};           // Party_Members + 0, the leader's record
+// kLeaderDir: now Party_Members[0].direction (symbols.toml). the leader's +8, its facing
 
 // --- the world maps' cells (area 16's, docs/area_w0b.md) ----------------------
-// kLeaderSteps: now ObjTrio[0].step_frames (symbols.toml). u8 step count
-// kLeaderDirX: now ObjTrio[0].step_x (symbols.toml). dword direction
-// kLeaderDirZ: now ObjTrio[0].step_z (symbols.toml).
-// kLeaderX: now ObjTrio[0].x (symbols.toml). the leader's +0x34 / +0x38, 16.16
-// kLeaderZ: now ObjTrio[0].z (symbols.toml).
-// kPlace: now AreaW0b_Place (symbols.toml). u16: the place the party stands on (world map)
-// kMapMode: now AreaW0b_MapMode (symbols.toml). the world map's mode byte
+// kLeaderSteps: now Party_Members[0].step_frames (symbols.toml). u8 step count
+// kLeaderDirX: now Party_Members[0].step_x (symbols.toml). dword direction
+// kLeaderDirZ: now Party_Members[0].step_z (symbols.toml).
+// kLeaderX: now Party_Members[0].x (symbols.toml). the leader's +0x34 / +0x38, 16.16
+// kLeaderZ: now Party_Members[0].z (symbols.toml).
+// kPlace: now AreaEntry_PendingArea (symbols.toml). u16: the place the party stands on (world map)
+// kMapMode: now WorldMap_HudMode (symbols.toml). the world map's mode byte
 constexpr ::bof3::image::Va kLeaderCellX{0x905E66};      // the high words of Field_Kind2X / Z
 constexpr ::bof3::image::Va kLeaderCellZ{0x905E62};
 // kMapHeight: now AreaMap_Header[1] (symbols.toml). AreaMap_Header's second byte
 // kButtonMap0: now Gfx_UnpackScratch[0x1f000] (symbols.toml). the field's button map: word 0, the first legend's button
 // kButtonMap6: now Gfx_UnpackScratch[0x1f00c] (symbols.toml). word 6, the second's
-// kPartySet: now AreaW0b_PartySet (symbols.toml). & 0x7F: the party set (0xC shows the third legend)
+// kPartySet: now PartySet_Current (symbols.toml). & 0x7F: the party set (0xC shows the third legend)
 constexpr ::bof3::image::Va kAreaText{0x803580};         // the area's text section; area 152 reads its label offset from its first dword
 constexpr ::bof3::image::Va kFlag3A79{0x903A79};         // the record +4 state: 9 releases the effect
 

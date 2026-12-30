@@ -20,11 +20,11 @@ constexpr ::bof3::image::CodeVa kMatrixVector{bof3::addr::Gte_ApplyMatrixSV};   
 constexpr ::bof3::image::Va kCounter{0x903848};        // the chapter counter byte kinds 0x97 and 0x9A wait on
 constexpr unsigned kKind97Cue = 0xA;                // kind 0x97's state 2 waits for it
 constexpr unsigned kKind9AEnd = 0x28;               // kind 0x9A ends at it
-// kTrio0Mode: now ObjTrio_addr + 0x137 (symbols.toml). ObjTrio record 0's +0x137 (kind 0x95's finish waits while 2)
-// kTrio2Mode: now ObjTrio_addr + 0x3cf (symbols.toml). ObjTrio record 2's +0x137 by its address (kind 0x95's clock
+// kTrio0Mode: now Party_Members_addr + 0x137 (symbols.toml). Party_Members record 0's +0x137 (kind 0x95's finish waits while 2)
+// kTrio2Mode: now Party_Members_addr + 0x3cf (symbols.toml). Party_Members record 2's +0x137 by its address (kind 0x95's clock
                                                     // waits while 2)
-constexpr std::uint32_t kTrioBusy = 0x89;           // ObjTrio +0x89: kind 0x94 redraws a member whose byte is 7
-constexpr unsigned kTrioCount = 3;                  // ObjTrio's records of 0x14C
+constexpr std::uint32_t kTrioBusy = 0x89;           // Party_Members +0x89: kind 0x94 redraws a member whose byte is 7
+constexpr unsigned kTrioCount = 3;                  // Party_Members's records of 0x14C
 constexpr std::uint32_t kTrioStride = 0x14C;
 // kKind96Shade: now Effect4d_Kind96Shade (symbols.toml). byte: kind 0x96's colour level (r and b of its quad)
 // kKind96Index: now Effect4d_Kind96Index (symbols.toml). byte: kind 0x96's index into EffectKind96_Shades (0..7)

@@ -75,17 +75,17 @@ void PromptBox(U x, U y, U w, U h, U style) { SH_AT(void (__cdecl*)(U, U, U, U, 
 // The master's message: word [0x6644E8 + 2 * master] + k (the master byte
 // unbounded: the table is read in place).
 unsigned short MasterMessageRest2d(unsigned k) {
-    return static_cast<unsigned short>(Word(move_script::At(::bof3::Img(rest_2d::at::kMasterMessages.v) + 2u * AreaW0c_TailSub)) + k);
+    return static_cast<unsigned short>(Word(move_script::At(::bof3::Img(rest_2d::at::kMasterMessages.v) + 2u * FieldTail_Arg)) + k);
 }
 
-// Field_Members' byte of the party slot `slot` (ObjTrio + 0x148, 0x14C apart).
+// Field_Members' byte of the party slot `slot` (Party_Members + 0x148, 0x14C apart).
 //
 // DIVERGENCE DIV-0228 (amended 2026-11-22): while the solo champion fights alone the members are
 // the champion alone (solo_screens.h): the champion's record here, and a
 // count of 1 below.
 unsigned char MemberAt(unsigned slot) {
     return static_cast<unsigned char>(
-        solo::SoloScreens_Record(slot, (rv::Bytes(ObjTrio) + 0x148)[slot * rest_2d::at::kObjStride], "the master's member"));
+        solo::SoloScreens_Record(slot, (rv::Bytes(Party_Members) + 0x148)[slot * rest_2d::at::kObjStride], "the master's member"));
 }
 
 // Field_MemberCount; DIV-0228: 1 while the solo champion fights alone.
@@ -213,10 +213,10 @@ extern "C" void __cdecl MasterJoin_Step5Apply(void) {
     unsigned char* const text = move_script::At(::bof3::Img(bof3::addr::Text_Records));
     std::memcpy(text, r, 8);
     const unsigned char name8 = r[8];
-    r[0x1F] = AreaW0c_TailSub;
+    r[0x1F] = FieldTail_Arg;
     text[8] = name8;
     r[0x88] = r[0xA];
-    for (unsigned k = 0; k < 6; ++k) r[0x89 + k] = BRest2d(::bof3::Img(rest_2d::at::kMasterStats.v) + 6u * AreaW0c_TailSub + k);
+    for (unsigned k = 0; k < 6; ++k) r[0x89 + k] = BRest2d(::bof3::Img(rest_2d::at::kMasterStats.v) + 6u * FieldTail_Arg + k);
     SH_CALL(Msg_OpenScript)(MasterMessageRest2d(0xA));
     const unsigned char step = AreaW3f_AnswerMarkD1;
     Field_Request = 2;
@@ -232,7 +232,7 @@ extern "C" void __cdecl MasterJoin_Step6Told(void) { TellAndStep(0xB); }
 // message 7, the step on; else step 0.
 extern "C" void __cdecl MasterJoin_Step7AllCheck(void) {
     if (Field_Request == 2) return;
-    const unsigned char master = AreaW0c_TailSub;
+    const unsigned char master = FieldTail_Arg;
     const int n = ScreenMemberCount();
     int i = 0;
     while (i < n && move_script::At(RecordOf(MemberAt(static_cast<unsigned>(i))))[0x1F] == master) ++i;
@@ -294,7 +294,7 @@ extern "C" void __cdecl MasterQuit_Step6Told(void) { TellAndStep(0xD); }
 // still the master's apprentice: step 0; none: message 9, the step on.
 extern "C" void __cdecl MasterQuit_Step7NoneLeftCheck(void) {
     if (Field_Request == 2) return;
-    const unsigned char master = AreaW0c_TailSub;
+    const unsigned char master = FieldTail_Arg;
     const int n = ScreenMemberCount();
     int i = 0;
     while (i < n && move_script::At(RecordOf(MemberAt(static_cast<unsigned>(i))))[0x1F] != master) ++i;
@@ -344,7 +344,7 @@ extern "C" void __cdecl MasterGrant_Step1Member(void) {
     if (Field_Request == 2) return;
     const unsigned char member = CursorMember();
     const U record = RecordOf(member);
-    const unsigned char master = AreaW0c_TailSub;
+    const unsigned char master = FieldTail_Arg;
     bool told = false;
     if (move_script::At(record)[0x1F] == master) {
         const auto gained = static_cast<unsigned char>(move_script::At(record)[0xA] - move_script::At(record)[0x88]);
@@ -368,14 +368,14 @@ extern "C" void __cdecl MasterGrant_Step1Member(void) {
             }
         } else {
             for (unsigned i = 0; i < 6; ++i) {
-                const U pair = ::bof3::Img(rest_2d::at::kMasterSkills.v) + 2 * (6u * AreaW0c_TailSub + i);
+                const U pair = ::bof3::Img(rest_2d::at::kMasterSkills.v) + 2 * (6u * FieldTail_Arg + i);
                 if (BRest2d(pair) > gained && (!Cheats_MastersTeachNow() || BRest2d(pair) == 99)) continue;
                 const unsigned char ability = BRest2d(pair + 1);
                 const U bit = 1u << (ability & 0x1F);
                 if (static_cast<U>(Long(move_script::At(::bof3::Img(Cond_Flags_addr) + 0xf8 + 4u * (ability >> 5)))) & bit) continue;
                 if (SH_CALL(AbilityList_Add)(ability, CursorMember(), 0, 0) == 0) continue;
                 SH_CALL(MasterScreen_NameToText)(CursorMember());
-                const unsigned char taught = BRest2d(::bof3::Img(rest_2d::at::kMasterSkills.v) + 2 * (6u * AreaW0c_TailSub + i) + 1);
+                const unsigned char taught = BRest2d(::bof3::Img(rest_2d::at::kMasterSkills.v) + 2 * (6u * FieldTail_Arg + i) + 1);
                 const U from = ::bof3::Img(rest_2d::at::kAbilityRecords.v) + 0x18u * taught;
                 unsigned char* const text = move_script::At(::bof3::Img(bof3::addr::Text_Records) + 0x20);
                 std::memcpy(text, move_script::At(from), 16);
@@ -421,15 +421,15 @@ extern "C" void __cdecl MasterGrant_Step2Next(void) {
 // object; ours does not (docs/camp-masters.md 3).
 extern "C" void __cdecl MasterScreen_State6Leave(void) {
     if (Field_Request == 2) return;
-    const unsigned char pose = BRest2d(::bof3::Img(rest_2d::at::kMasterLeavePose.v) + AreaW0c_TailSub);
+    const unsigned char pose = BRest2d(::bof3::Img(rest_2d::at::kMasterLeavePose.v) + FieldTail_Arg);
     if (pose != 0xFF && !field_idle::CampTalk()) {
         const U sprite = RecordChecked(::bof3::Img(Sprite_Objects_addr), 0xA4, 30, BRest2d(::bof3::Img(rest_2d::at::kScriptObject.v)), "Sprite_Objects",
                                        "MasterScreen_State6Leave");
         BRest2d(sprite + 1) = pose;
     }
-    const unsigned char step = static_cast<unsigned char>(AreaW0c_TailState);
+    const unsigned char step = static_cast<unsigned char>(FieldTail_State);
     AreaW0c_AnswerMark = 0;
-    AreaW0c_TailState = static_cast<unsigned char>(step + 1);
+    FieldTail_State = static_cast<unsigned char>(step + 1);
 }
 
 void MasterQuit_Inject() {

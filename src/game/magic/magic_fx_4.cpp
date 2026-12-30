@@ -118,9 +118,9 @@ constexpr ::bof3::image::Va kResultTarget{0x904B54};   // u8
 // kResultRecord: now BattleDamage_Result (symbols.toml). unsigned char *
 constexpr ::bof3::image::Va kStatsCopy{0x939F80};      // 32 bytes: the actor's +0xA0 (party) / +0xB0 (enemy)
 
-// The byte FxSize's and FxSizeB's second tables and the formation rows are
+// The byte FxSize's and FxSizeB's second tables and the dragon form rows are
 // indexed by (battle_items.cpp's kFxSizeSelect).
-// kFormation: now BattlePhases_B89 (symbols.toml).
+// DragonForm_Current (symbols.toml): the form the member was changed into.
 // The buff roll: 0x44FC10(stat), 1 in al when it was resisted - unnamed, the
 // engine's (in no group: docs/magic_lib.md section 4).
 constexpr ::bof3::image::CodeVa kBuffRoll{bof3::addr::Effect_RollStatStep};   // R3D's (round fourteen, docs/rest_3d.md)
@@ -155,7 +155,7 @@ void BumpMagicLib(unsigned char& b) { b = static_cast<unsigned char>(b + 1); }
 
 std::uint32_t Addr(const void* p) { return Low32(p); }
 
-unsigned char* PartyRecord(unsigned i) { return Mem(::bof3::Img(ObjTrio_addr) + i * at::kPartyStride); }
+unsigned char* PartyRecord(unsigned i) { return Mem(::bof3::Img(Party_Members_addr) + i * at::kPartyStride); }
 
 unsigned char* EnemyRecord(unsigned i) { return Mem(::bof3::Img(Battle_Enemies_addr) + (i - 3u) * at::kEnemyStride); }
 
@@ -592,7 +592,7 @@ extern "C" void __cdecl BattleActor_Flash(unsigned index) {
     if (battle_items::g.is_out(index) != 0) return;
     const unsigned i = index & 0xFF;
     if (i < 3) {
-        unsigned char* const r = battle_items::At(::bof3::Img(ObjTrio_addr) + i * battle_items::at::kPartyStride);
+        unsigned char* const r = battle_items::At(::bof3::Img(Party_Members_addr) + i * battle_items::at::kPartyStride);
         if (r[0x90] & 0x80) battle_items::g.set_tint(r, 0xFA, 0xF6, 0, 0);
         return;
     }
@@ -643,7 +643,7 @@ MLIB_EXPORT void __cdecl SpriteClut_RestoreFxRow(void) {
 extern "C" void __cdecl BattleActor_PlaySound(unsigned first, unsigned second) {
     const unsigned char index = battle_items::At(::bof3::Img(battle_items::at::kActorIndex.v))[0];
     if (index < 3) {
-        Field_State = battle_items::At(::bof3::Img(ObjTrio_addr) + index * battle_items::at::kPartyStride);
+        Field_State = battle_items::At(::bof3::Img(Party_Members_addr) + index * battle_items::at::kPartyStride);
         const auto a = static_cast<unsigned char>(first);
         if (a != 0) battle_items::g.actor_sound(static_cast<unsigned char>(a + 1));
         if (static_cast<unsigned char>(second) != 0) battle_items::g.actor_sound(second);
@@ -694,8 +694,8 @@ MLIB_EXPORT void __cdecl MagicFx_CenterOnSide(void) {
 extern "C" unsigned char __cdecl BattleActor_FxSize(void) {
     const unsigned char index = battle_items::At(::bof3::Img(battle_items::at::kActorIndex.v))[0];
     if (index < 3) {
-        const unsigned char* const r = battle_items::At(::bof3::Img(ObjTrio_addr) + index * battle_items::at::kPartyStride);
-        if (r[0x134] & 2) return battle_items::At(::bof3::Img(battle_items::at::kFxSizeAltTable.v))[BattlePhases_B89];
+        const unsigned char* const r = battle_items::At(::bof3::Img(Party_Members_addr) + index * battle_items::at::kPartyStride);
+        if (r[0x134] & 2) return battle_items::At(::bof3::Img(battle_items::at::kFxSizeAltTable.v))[DragonForm_Current];
         return battle_items::At(::bof3::Img(battle_items::at::kFxSizeTable.v))[r[0x89]];
     }
     const unsigned char type = battle_items::At(::bof3::Img(Battle_Enemies_addr) + (index - 3u) * battle_items::at::kEnemyStride + 0xF0)[0];
@@ -711,19 +711,19 @@ MLIB_EXPORT unsigned char __cdecl BattleActor_FxSizeB(void) {
     const unsigned char i = Mem(::bof3::Img(magic_harness::at::kActor))[0];
     if (i < 3) {
         const unsigned char* const r = PartyRecord(i);
-        if (r[0x134] & 2) return FxSizeB_AltTable[Mem(::bof3::Img(BattlePhases_B89_addr))[0]];
+        if (r[0x134] & 2) return FxSizeB_AltTable[Mem(::bof3::Img(DragonForm_Current_addr))[0]];
         return FxSizeB_Table[r[0x89]];
     }
     return Mem(::bof3::Img(kEnemyFxSizeB.v) + EnemyRecord(i)[0xF0] * 0x8Cu)[0];
 }
 
 // original 0x4FC2D0: Sprite_Current's +0xC and +0x10 (dwords) from the pair
-// of shorts MagicFx_FormationOffsets[(MagicFx_FormationRows[byte 0x904B89] *
+// of shorts MagicFx_DragonFormOffsets[(MagicFx_DragonFormRows[byte 0x904B89] *
 // 4 + (+8 & 3)) * 2 ..], both indices unchecked.
-MLIB_EXPORT void __cdecl MagicFx_FormationOffset(void) {
-    const unsigned row = MagicFx_FormationRows[Mem(::bof3::Img(BattlePhases_B89_addr))[0]] * 4u;
-    rv::Store(rv::Current<records::BattleTask>()->step_x, MagicFx_FormationOffsets[(row + (Sprite_Current[8] & 3u)) * 2]);
-    rv::Store(rv::Current<records::BattleTask>()->step_z, MagicFx_FormationOffsets[(row + (Sprite_Current[8] & 3u)) * 2 + 1]);
+MLIB_EXPORT void __cdecl MagicFx_DragonFormOffset(void) {
+    const unsigned row = MagicFx_DragonFormRows[Mem(::bof3::Img(DragonForm_Current_addr))[0]] * 4u;
+    rv::Store(rv::Current<records::BattleTask>()->step_x, MagicFx_DragonFormOffsets[(row + (Sprite_Current[8] & 3u)) * 2]);
+    rv::Store(rv::Current<records::BattleTask>()->step_z, MagicFx_DragonFormOffsets[(row + (Sprite_Current[8] & 3u)) * 2 + 1]);
 }
 
 void MagicFx4_Inject() {
@@ -760,5 +760,5 @@ void MagicFx4_Inject() {
     BOF3_INJECT(MagicFx_CenterOnSide);
     BOF3_INJECT(BattleActor_FxSize);
     BOF3_INJECT(BattleActor_FxSizeB);
-    BOF3_INJECT(MagicFx_FormationOffset);
+    BOF3_INJECT(MagicFx_DragonFormOffset);
 }

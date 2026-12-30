@@ -37,8 +37,8 @@ thirteen: none is in a table).
 | `0x572620` | 0x2F | 38 | one byte of the area block's height layer | `AreaMap_SetHeight` |
 | `0x57C160` | 0x1F | 19 | `bits[i >> 3] ^= 1 << (i & 7)` (PSX `Flag_Toggle`) | `Flags_Toggle` |
 | `0x57C5A0` | 0x5E | 1 | `Camera_Angles[0]` a step toward an angle, `Light_AnglesCopy[0]` at the end | `Camera_TurnStep` |
-| `0x57C600` | 0x47 | 2 | `0x57C650` with the angle and step in degrees | `Camera_TurnFBToDegrees` |
-| `0x57C650` | 0x5E | 1 | `Cond_AngleFB` a step toward an angle, `Light_AnglesCopy[2]` at the end (**not in the round's twelve**) | `Camera_TurnStepFB` |
+| `0x57C600` | 0x47 | 2 | `0x57C650` with the angle and step in degrees | `Camera_TurnYawToDegrees` |
+| `0x57C650` | 0x5E | 1 | `Camera_Yaw` a step toward an angle, `Light_AnglesCopy[2]` at the end (**not in the round's twelve**) | `Camera_TurnYawStep` |
 | `0x57C8A0` | 0x35 | 6 | a party member's state 2, sub-state 8, `+3` 0, `+0xB` a value | `Member_SetState2_8` |
 | `0x587860` | 0x28 | 4 | every `Sound_Channels` buffer stopped and forgotten | `Sound_StopChannels` |
 | `0x587890` | 0x63 | 2 | the volume of each voice of a cue | `Sound_SetCueVolume` |
@@ -58,10 +58,10 @@ pairings, not read.
 **`0x57C650` is taken though the round did not list it.** It is
 `0x57C600`'s one callee (its only `E8` site is `0x57C63E`), nobody's,
 and `0x57C5A0`'s twin instruction for instruction but for three
-constants (the angle word `Cond_AngleFB` for `Camera_Angles[0]`, the
+constants (the angle word `Camera_Yaw` for `Camera_Angles[0]`, the
 light word `0x90359C` / `0x7E0684` for `0x903598` / `0x7E0680`, the bias
 `-0x200` for `+0x2AA`) - the pair SX's section 1 named "with `0x57C600` /
-`0x57C650`, its twins for `Cond_AngleFB`". Leaving it raw would have left
+`0x57C650`, its twins for `Camera_Yaw`". Leaving it raw would have left
 `0x57C600` calling a nobody's function across its only call. It lies in
 no area band.
 
@@ -104,8 +104,8 @@ takes the effect kinds and the sound layer.
 | `AreaMap_SetHeight` | `0x572620` | x, z (s16s), the value (a byte) | nothing read (eax the row offset) |
 | `Flags_Toggle` | `0x57C160` | the bits, the index (a byte) | nothing read (eax the byte's address) |
 | `Camera_TurnStep` | `0x57C5A0` | the angle (its low word, 0..0xFFF from its caller), the step (s8) | al 1 while turning |
-| `Camera_TurnFBToDegrees` | `0x57C600` | the angle (s16 degrees), the step (s8 degrees) | al 1 while turning |
-| `Camera_TurnStepFB` | `0x57C650` | as `Camera_TurnStep` | al 1 while turning |
+| `Camera_TurnYawToDegrees` | `0x57C600` | the angle (s16 degrees), the step (s8 degrees) | al 1 while turning |
+| `Camera_TurnYawStep` | `0x57C650` | as `Camera_TurnStep` | al 1 while turning |
 | `Member_SetState2_8` | `0x57C8A0` | the member (a byte), the value (a byte) | nothing |
 | `Sound_StopChannels` | `0x587860` | none | nothing |
 | `Sound_SetCueVolume` | `0x587890` | the cue (a word), the level (a dword) | nothing |
@@ -144,12 +144,12 @@ What each does (the `evidence` fields have the addresses):
   0x2AA`, al 0. `Camera_TurnToDegrees` (SX) is its caller. The answer is al
   only: the rest of eax is the dword's bits, `Light_Angles`' bits, or on
   the turning-down path the caller's own eax - every caller (`Camera_
-  TurnToDegrees`' three SC1 sites, `Camera_TurnFBToDegrees`' two SC2 sites)
+  TurnToDegrees`' three SC1 sites, `Camera_TurnYawToDegrees`' two SC2 sites)
   tests `al`.
-- **`Camera_TurnFBToDegrees(a, s)`**: SX's `Camera_TurnToDegrees` shape
-  for `Cond_AngleFB`: both arguments x 4096 / 360 (truncated; the angle
-  `& 0xFFF`), `Camera_TurnStepFB`. **`Camera_TurnStepFB`**: section 1.
-- **`Member_SetState2_8(m, v)`**: `ObjTrio` record m: `+1` 2, `+2` 8, `+3`
+- **`Camera_TurnYawToDegrees(a, s)`**: SX's `Camera_TurnToDegrees` shape
+  for `Camera_Yaw`: both arguments x 4096 / 360 (truncated; the angle
+  `& 0xFFF`), `Camera_TurnYawStep`. **`Camera_TurnYawStep`**: section 1.
+- **`Member_SetState2_8(m, v)`**: `Party_Members` record m: `+1` 2, `+2` 8, `+3`
   0, `+0xB` v - the state `Field_TileTurn` gives `Sprite_Current` on a
   turn cell ([`event-objs.md`](event-objs.md)), for a member by index.
 - **`Sound_StopChannels`**: section 1.
@@ -161,7 +161,7 @@ What each does (the `evidence` fields have the addresses):
   angle.
 - **`KeyItem_Remove(i)`**: `KeyItem_Add`'s opposite.
 - **`AbilityList_ForType(m, id, working)`**: the saved record
-  `CharacterRecords[m]` (working 0) or the member's working copy `ObjTrio`
+  `CharacterRecords[m]` (working 0) or the member's working copy `Party_Members`
   record m `+0x80`, plus `+0x60` / `+0x6A` / `+0x74` / `+0x7E` by the id's
   type byte `0x65C4D9 + 24 id` (`NameTable_Abilities + 1`, the record
   framing that table's note describes) `& 3`. `Char_AbilityList`
@@ -190,8 +190,8 @@ harness's standard set** (`scenario_harness.cpp` / `area_harness.cpp`
 | `AreaMap_SetHeight` `0x572620` | AR1C area 52, 24 (`Area52_StashBlock` 2, `ShiftBlockZ` 4, `ResetBlock` 4, `ShiftBlockX` 4, `DropColumn` 2, `RestoreBlock` 2, `TailBlock` 4, `ShiftBlockXBack` 2; `area_w1c_callees.h` `kSetLayerByte`); areas 108 (`0x417531`, `0x417558`), 135 (`0x41ED49`, `0x41ED88`, `0x41EE12`, `0x41EE33`); nobody's engine `0x46BF80` 4 (`0x46BF92`, `0x46BFEC`, `0x46C049`, `0x46C0B3`), `0x46C100` 4 (`0x46C111`, `0x46C14B`, `0x46C18A`, `0x46C1D2`) |
 | `Flags_Toggle` `0x57C160` | AR1B `Area44_SwitchHook` (`0x40759C`; `area_w1b_callees.h` `kFlagsToggle`); AR1C `Area48_ToggleFlagD` (`0x40906B`), `Area49_CellHook` (`0x40982F`), `Area52_CellHook` (`0x40A5A9`) (`area_w1c_callees.h` `kFlagsToggle`); **AR2A** area 77 (`0x40EC25`); **AR2B** area 86 (`0x40FB4C`); **AR2D** area 99's `0x413F50` (`0x413F58`); areas 108 (`0x417185`), 117 (`0x41A39F`), 118 (`0x41A70F`), 135 (`0x41E6F1`), 136 (`0x41F402`), 139 (`0x41F59C`), 148 (`0x4226CE`), 167 (`0x425EBB`, `0x426217`, `0x4264EC`), 188 (`0x42A6D1`); nobody's engine `0x482930` (`0x48294B`) |
 | `Camera_TurnStep` `0x57C5A0` | SX `Camera_TurnToDegrees` (`0x57C58E`; `scena_sx_callees.h` `kCameraTurnYaw`) |
-| `Camera_TurnFBToDegrees` `0x57C600` | SC2 `Scena02_Scene10` 2 (`0x53FFD8`, `0x54002E`; `scena_sc2_callees.h` `kTurnTest`) |
-| `Camera_TurnStepFB` `0x57C650` | ours: `Camera_TurnFBToDegrees` (by name) |
+| `Camera_TurnYawToDegrees` `0x57C600` | SC2 `Scena02_Scene10` 2 (`0x53FFD8`, `0x54002E`; `scena_sc2_callees.h` `kTurnTest`) |
+| `Camera_TurnYawStep` `0x57C650` | ours: `Camera_TurnYawToDegrees` (by name) |
 | `Member_SetState2_8` `0x57C8A0` | AR1C `Area51_MemberAtObject` (`0x409D1C`; `area_w1c_callees.h` `kMemberSetState`); area 148 (`0x422B25`); nobody's engine `0x4703F0` (`0x470453`), `0x4712E0` (`0x47139E`), `0x4849A0` 2 (`0x484A43`, `0x484AF4`) |
 | `Sound_StopChannels` `0x587860` | SC15 `Scena15_Run5` (`0x569B5A`), `Scena17_Outro11` (`0x56CB49`), `Scena17_EndRestart` (`0x56D4F6`) (`scena_sc15_callees.h` `kSoundStop`); nobody's engine `0x432750` (`0x4327D5`, the battle result's neighbourhood) |
 | `Sound_SetCueVolume` `0x587890` | SC13 `Scena13_ToneLevels` 2 (`0x5633BC`, `0x5633E2`; `scena_sc13_callees.h` `kVoiceLevel`) |
@@ -212,10 +212,10 @@ thirteen (a scratch driver), names given; no correction by hand.
 
 - **Callees** the group lists, beyond the standard set's `Effect_FindFree`
   (a byte 0xFF..0x13) and `Flags_Set`: ours by name - `MapView_GroundAt`,
-  `SndBuf_Stop`, `Camera_TurnStepFB` (for `Camera_TurnFBToDegrees`, a
+  `SndBuf_Stop`, `Camera_TurnYawStep` (for `Camera_TurnYawToDegrees`, a
   `kFlag` answer); nobody's by address - `0x5A6C60`. Every argument logged
-  whole (the step `Camera_TurnFBToDegrees` passes as a dword included).
-- **Stir**: each of the group's callees except `Camera_TurnStepFB` moves
+  whole (the step `Camera_TurnYawToDegrees` passes as a dword included).
+- **Stir**: each of the group's callees except `Camera_TurnYawStep` moves
   one cell after it has logged (from the recorders' stream): `Sprite_Current`
   (read again after `MapView_GroundAt`), a `Sound_Channels` dword (the walk
   reads each in turn), a cue's voice dword (read again each voice), the
@@ -235,10 +235,10 @@ thirteen (a scratch driver), names given; no correction by hand.
   rows kept inside the layer), x 0, 1, any byte, the layer's lowest cell,
   every write inside the 0x4000-byte region. `Flags_Toggle` - the bits at
   `0x904030` or a `Cond_Flags` row, any index. `Camera_TurnStep` /
-  `Camera_TurnStepFB` - the target 0..0xFFF, 0, 0xFFF or any dword; the
+  `Camera_TurnYawStep` - the target 0..0xFFF, 0, 0xFFF or any dword; the
   step 0, 1, 2, 22, 0x7F, 0x80, -1, -2, -22 or any byte; the angle word
   0..4 steps short of the target, plus -1..+4, with bits 12..15 garbage
-  half the time. `Camera_TurnFBToDegrees` - angles -720..720, 0, 90, -40,
+  half the time. `Camera_TurnYawToDegrees` - angles -720..720, 0, 90, -40,
   any; steps 0, 2, -2, 11, 12, -11, 127, -128, any.
   `Member_SetState2_8` - members 0..2. `Sound_StopChannels` - half the 23
   dwords 0. `Sound_SetCueVolume` - banks 1..6 (0 and 7 now and then), cues
@@ -253,7 +253,7 @@ thirteen (a scratch driver), names given; no correction by hand.
 BOF3X_SHADOW=scena_sx2`, exit 0): 39,000 rounds over 13 functions, 50,583
 calls to the stand-ins, **0 mismatches**, 33,440 bytes (31 regions).
 Coverage: `MapView_GroundAt` 3,000, `SndBuf_Stop` 34,532,
-`Camera_TurnStepFB` 3,000, `0x5A6C60` 4,198, `Flags_Set` 2,853,
+`Camera_TurnYawStep` 3,000, `0x5A6C60` 4,198, `Flags_Set` 2,853,
 `Effect_FindFree` 3,000.
 
 Under `BOF3X_SHADOW='*'` (every group of every harness, 2026-09-28, this
@@ -287,16 +287,16 @@ with the other groups' state, as round nine recorded).
 | C18 | `Flags_Toggle` | or for xor | 1535 (16) |
 | C19 |  | index & 0x7F | 1546 (16) |
 | C20 |  | bits numbered from the top | 3000 (3) |
-| C21 | `Camera_TurnStep` | turning while equal (up) | 179 (277); 201 (500) in `Camera_TurnStepFB` |
-| C22 |  | turning while equal (down) | 198 (160); 159 (331) in `Camera_TurnStepFB` |
-| C23 |  | the step unsigned | 984 (56); 928 (6) in `Camera_TurnStepFB` |
-| C24 |  | the angle & 0x7FF | 323 (69); 326 (214) in `Camera_TurnStepFB` |
+| C21 | `Camera_TurnStep` | turning while equal (up) | 179 (277); 201 (500) in `Camera_TurnYawStep` |
+| C22 |  | turning while equal (down) | 198 (160); 159 (331) in `Camera_TurnYawStep` |
+| C23 |  | the step unsigned | 984 (56); 928 (6) in `Camera_TurnYawStep` |
+| C24 |  | the angle & 0x7FF | 323 (69); 326 (214) in `Camera_TurnYawStep` |
 | C25 |  | bias 0x2AB | 1751 (4) |
-| C26 | `Camera_TurnStepFB` | bias -0x1FF | 1811 (6) |
+| C26 | `Camera_TurnYawStep` | bias -0x1FF | 1811 (6) |
 | C27 |  | Light_Angles[0] for [2] | 1811 (6) |
-| C28 | `Camera_TurnStep` | a negative step not taken | 643 (56); 618 (32) in `Camera_TurnStepFB` |
-| C29 |  | the angle stored & 0xFFF | 295 (368); 318 (19) in `Camera_TurnStepFB` |
-| C30 | `Camera_TurnFBToDegrees` | the step / 361 | 1635 (18) |
+| C28 | `Camera_TurnStep` | a negative step not taken | 643 (56); 618 (32) in `Camera_TurnYawStep` |
+| C29 |  | the angle stored & 0xFFF | 295 (368); 318 (19) in `Camera_TurnYawStep` |
+| C30 | `Camera_TurnYawToDegrees` | the step / 361 | 1635 (18) |
 | C31 |  | the angle & 0x7FF | 1201 (5) |
 | C32 |  | the step unsigned | 1124 (18) |
 | C33 |  | the step passed as a byte | 1637 (18) |
@@ -328,7 +328,7 @@ as 0xFFxx rows, a width read as a 16-bit word) - an access violation in
 the self-test, not a count; their near variants, which keep the write
 inside the layer (C15b: a negative row taken as 0; C17b: the width `&
 0x3F`), are refused by a count. No equivalent mutant. The helper
-`Camera_TurnStep` and `Camera_TurnStepFB` share (`TurnStep`) carries C21..C24,
+`Camera_TurnStep` and `Camera_TurnYawStep` share (`TurnStep`) carries C21..C24,
 C28 and C29 for both, and each was refused in both functions; C25 / C26 /
 C27 are each one's own constants. The lowest counts (C17b 47, C9 66) are
 single-value edges the seed reaches a few times in a hundred (a width of
@@ -350,7 +350,7 @@ table, so none aborts; every unchecked index is reproduced.
   toggles the switch's flag before the call and plays its sound after),
   so a switch fired while all 20 effect records are busy has no cool-down
   and can fire again on the next frame.
-- **`Camera_TurnStep` / `Camera_TurnStepFB` take the step as an s8**,
+- **`Camera_TurnStep` / `Camera_TurnYawStep` take the step as an s8**,
   while the degree wrappers pass `x * 4096 / 360` as a dword: a step of 12
   degrees or more (136 and up) turns the other way, and its test runs the
   other way too. Every caller passes 2 or -2 degrees (22 steps).
@@ -363,7 +363,7 @@ table, so none aborts; every unchecked index is reproduced.
   non-zero dword it finds there to `SetVolume` as a buffer; banks 7..15
   read past the six records. Its one caller passes 0x207 / 0x208 (bank 2).
 - **`Member_SetState2_8`, `AbilityList_ForType` and
-  `Party_PlaceInFormation` index by whole bytes**: a member past `ObjTrio`'s
+  `Party_PlaceInFormation` index by whole bytes**: a member past `Party_Members`'s
   three, a record past eight, an id past the ability table, a group or slot
   past `Formation_SlotVectors` (whose length is not established), a
   formation past `BattleFormation_Offsets`' 16 pairs (into

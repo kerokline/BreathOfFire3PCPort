@@ -80,7 +80,7 @@ the PC dropped it or it is built from registers; it is recorded, not
 handled.
 
 Also confirmed by unit on the way (placements' *by shape* rows): MAGIC020 is
-`Magic020_DrawFade`, MAGIC004 / 008 / 021 share `Magic008_DrawFlash` (one PSP
+`Disembowel_DrawFade`, MAGIC004 / 008 / 021 share `Magic008_DrawFlash` (one PSP
 function `0x15462C`; the PC's row lists 14 files).
 
 ## 3. What changed, site by site (wide picture only)
@@ -100,7 +100,7 @@ function `0x15462C`; the PC's row lists 14 files).
 | `BattleWin_DimScreen` `0x444660` (`battle_e4.cpp`) | TILE at 0, 960 wide | at -53, 960 wide (the 960 already passes the right edge) | -32 | `battle_e4` |
 | `BattleWin_DrawTile` `0x444900`, `_DrawTileRgb` `0x4449E0` (`battle_window_draw.cpp`), `_DrawTileTint` `0x4446E0` (`battle_e4.cpp`) | size 11: (321, 241) at the caller's x (0 from all four of ours: `boss_h.cpp`, `boss_sg.cpp`, `rest_3a.cpp` x2) | size 11: width 427, an x of 0 at -53 (-53..374) | the entry 385 and the callers' x -32 | `battle_window_draw`, `battle_e4` |
 | `EffectKind18Sub44_Draw` `0x510EB0` (`effect_6c.cpp`), area 189's sky | textured band (0, 90)..(320, 122), u 0..255; white tile (0, 50) 320 x 40; three 256-wide sky quads from `angle - 256`; four haze bands between 0 and 320 | the band gets a quad each side (x -53..0 with u 213..255, 320..373 with u 0..42 - the pattern continued at the middle's rate, not stretched); the tile -53, 426 wide; a fourth sky quad at `angle - 512` (the three reach only -1 at the largest angle); a flat haze quad each side at the outer rows | stretched the band to -32..352, the tile to 384, moved the three sky quads by -32 | `effect_6c` |
-| `Fx105_MoteDraw` `0x4D2220` (`magic_s24.cpp`) | x kept in `[-64, 384]` | `[-117, 437]`; y as it was | `[-96, 416]` | `magic_s24` |
+| `Kyrie_MoteDraw` `0x4D2220` (`magic_s24.cpp`) | x kept in `[-64, 384]` | `[-117, 437]`; y as it was | `[-96, 416]` | `magic_s24` |
 | `Area104_DrawEngineGauge` `0x415940` (`area_w2e.cpp`) and `Area121_DrawEnginePlate` `0x41C350` (`area_w3b.cpp`) | the charge gauge's bars at x 228, its frame at the caller's 0xDC | both + 53 | bars 228 -> 260; the frame +32 **inside** the sprite function (its twin JP `0x244020`, `addiu x, x, 0x20` - the survey's immediates could not see it) | `area_w2e`, `area_w3b` |
 | `Area104_DrawPanel` `0x4161F0`, `Area104_TideCountdown` `0x415D50` (`area_w2e.cpp`) | the countdown's panel quad at 210 / 255 / 300, its four triangles from `Area104_PanelTris`, the leader's ring centred at 250 + the projection | all x + 53; the countdown's box and digits (0x7E, 0x84) stay centred | quad +32, the triangles' x +32, the ring's 250 -> 282; box and digits unchanged | `area_w2e` |
 | `Area172_EffectA5Grow` `0x428240`, `_Hold` `0x428290` (`area_w4b.cpp`) | `Area172_DrawPanel(0xDC, 0xC8)` | x 0xDC + 53; y 0xC8 | (220, 200) -> (256, 190) | `area_w4b` |
@@ -284,7 +284,7 @@ callers' x to -32. Ours applies that rule where the table is read
 `Widescreen_BattleTile`): for size 11 the width + 2 columns and an x of 0 at
 -columns, the table untouched.
 
-**C - the mote cull.** `Fx105_MoteDraw`'s x bounds `[-64, 384]` become
+**C - the mote cull.** `Kyrie_MoteDraw`'s x bounds `[-64, 384]` become
 `[-117, 437]` in the wide picture, keeping the original's margin past the
 view as the PSP's `[-96, 416]` did for 32; the y bounds as they were.
 

@@ -32,17 +32,17 @@ Op `toggle` means `Flags_Toggle`: the flag is inverted.
 | 27 | test | Area108_PlaceScene | area_w2f.cpp:294 | Place 4: script 9 when flag 27 is set, else script 8. Script 9 is the only path to chapter 8's run 3 (see the section on area 108 below). |
 | 30 | test | Area108_ScriptByFlags1E | area_w2f.cpp:316 | Area 108 handler 7: flag 30 set gives the active member script `0x12`. Script position `0xFFFE` either way. |
 | 31 | test | Area108_ScriptByFlags1E | area_w2f.cpp:318 | Same handler: flag 30 clear and flag 31 set gives script `0x11`; neither keeps the script. |
-| 48 | set | Area108_FlagIfEffectState5 | area_w2f.cpp:331 | Area 108 handler 8: when `Character_IndexById[leader's +0x89]` is 5, flag 48, `MoveCmd_TestFB(1, 0xB)`, and the running object's `+0` = 0. |
+| 48 | set | Area108_FlagIfLeaderMomo | area_w2f.cpp:331 | Area 108 handler 8: when `Character_IndexById[leader's +0x89]` is 5, flag 48, `MoveCmd_TestFB(1, 0xB)`, and the running object's `+0` = 0. |
 | 28 | test | Area108_CellHook | area_w2f.cpp:436 | Area 108 cell hook: with a matching `Area108_HookCells` entry, flag 28 set makes the hook answer 0 (no toggle). Flag 28 is the switch cool-down latch. |
 | var | toggle | Area108_CellHook | area_w2f.cpp:438 | The flag is byte 3 of the matched `Area108_HookCells` entry (data). Then sound `0x206`. chapter-08.md reads these as 24..27 (reading, not checked). |
 | 28 | set | Area108_CellHook | area_w2f.cpp:442 | Set only if `Effect_FindFree` gives a slot; that slot gets effect kind `0x18`, sub-kind (`+0xB`) `0x1B`, at the cell. |
 | 28 | clear | EffectKind18Sub1B_Run | effect_5d.cpp:647 | Not in my files: the effect spawned at `area_w2f.cpp:442-449` clears flag 28 when its counter `+9` reaches `0xF` (15 frames), then releases itself. Listed because it ends the latch `Area108_CellHook` sets. |
 | 29 | set | Area108_TailPlace | area_w2f.cpp:534 | Tail kind `0xC`, state 5, when the timer reaches 0: flag 29, `MoveCmd_TestFB(0x20, 0x2F)`, state 9, extra object 0's `+0` = 0, timer `0x1E`. State 9 then starts run 3. |
 | 40 | set | Area111_TailGate | area_w2f.cpp:858 | Area 111 tail kind `0x11`, state `0x16`: `MoveCmd_TestFB(0x11, 0xAD)`, map bytes (`0x11..0x12`, `0xAD`) = `0xA1` and (`0x11..0x12`, `0xAE`) = `0xC0`, sound `0x205`, flag 40. |
-| 40 | clear | Area111_ArriveHook | area_w2f.cpp:901 | Area 111 arrive hook: flag 40 cleared whenever `Cond_ByteFD` is 0. |
-| 40 | test | Area111_ArriveHook | area_w2f.cpp:945 | With `Cond_ByteFD` 1, at cell x high word `0x11..0x12`, z `0xB7..0xB8`, and flag 40 clear: `ScriptFlags_Set40`, tail kind `0x11`, state `0x14` (the run that ends at `:858`). |
-| 40 | clear | Area111_Init | area_w2f.cpp:988 | Area 111 init: flag 40 cleared when `Cond_ByteFD` is 0. |
-| 40 | test | Area111_Init | area_w2f.cpp:994 | Init with `Cond_ByteFD` 1: flag 40 clear writes map bytes `0x50` / 0 at (`0x11..0x12`, `0xAD..0xAE`); set writes `0xA1` / `0xC0`, the same bytes as `:853-856`. |
+| 40 | clear | Area111_ArriveHook | area_w2f.cpp:901 | Area 111 arrive hook: flag 40 cleared whenever `Area_ZoneId` is 0. |
+| 40 | test | Area111_ArriveHook | area_w2f.cpp:945 | With `Area_ZoneId` 1, at cell x high word `0x11..0x12`, z `0xB7..0xB8`, and flag 40 clear: `ScriptFlags_Set40`, tail kind `0x11`, state `0x14` (the run that ends at `:858`). |
+| 40 | clear | Area111_Init | area_w2f.cpp:988 | Area 111 init: flag 40 cleared when `Area_ZoneId` is 0. |
+| 40 | test | Area111_Init | area_w2f.cpp:994 | Init with `Area_ZoneId` 1: flag 40 clear writes map bytes `0x50` / 0 at (`0x11..0x12`, `0xAD..0xAE`); set writes `0xA1` / `0xC0`, the same bytes as `:853-856`. |
 | 53 | test | Area112_ChangeAreaByFlags | area_w2f.cpp:1024 | Area 112 handler 0: flag 53 is bit 0 of the case. Case 1 (53 only): `Field_ChangeArea(0x8F, ...)`; case 3 (both): area `0x64`. |
 | 52 | test | Area112_ChangeAreaByFlags | area_w2f.cpp:1025 | Flag 52 is bit 1. Case 2 (52 only): area `0x92`; neither: area `0x91`. |
 | 51 | set | Area112_ChoiceFlags34 | area_w2f.cpp:1058 | Area 112 choice 0 (handler 3): message = answer + 3, flag 51 set before the answer is read. |
@@ -63,14 +63,14 @@ Op `toggle` means `Flags_Toggle`: the flag is inverted.
 | 57 | clear | Area112_ChoiceClearFlags | area_w2f.cpp:1095 | Same loop. |
 | 58 | clear | Area112_ChoiceClearFlags | area_w2f.cpp:1095 | Same loop. |
 | 59 | clear | Area112_ChoiceClearFlags | area_w2f.cpp:1095 | Same loop. |
-| 51 | test | Area112_StepHook | area_w2f.cpp:1105 | Area 112 step hook: needs `Cond_ByteFD` 3, flag 51, chapter row 13's flag 16 (`:1106`), x high word `0xB..0xD`, z `0x57..0x59`, pose 0, 6 or 7. Then counter 0 = 0, `Party_DropIn(0)`, al 1. |
+| 51 | test | Area112_StepHook | area_w2f.cpp:1105 | Area 112 step hook: needs `Area_ZoneId` 3, flag 51, chapter row 13's flag 16 (`:1106`), x high word `0xB..0xD`, z `0x57..0x59`, pose 0, 6 or 7. Then counter 0 = 0, `Party_DropIn(0)`, al 1. |
 | 28 | test | Area112_CellHook | area_w2f.cpp:1133 | Area 112 cell hook: with a matching `Area112_HookCells` entry (pose not 3), flag 28 set makes it answer 0. |
 | var | test | Area112_CellHook | area_w2f.cpp:1135 | The flag is byte 3 of the matched `Area112_HookCells` entry (data). Set: the hook answers 0 (each cell works once). |
 | var | clear | Area112_CellHook | area_w2f.cpp:1147 | For each set bit 0..3 of the entry's byte 2: flag `Area112_HookFlags[bit & 3]` (data) cleared. |
 | var | set | Area112_CellHook | area_w2f.cpp:1149 | For each set bit 4..7 of the entry's byte 2: flag `Area112_HookFlags[bit & 3]` (data) set. |
 | var | set | Area112_CellHook | area_w2f.cpp:1151 | The entry's own flag (byte 3) set, then sound `0x200`. Skipped when `Area112_MemberNearBoxes` is true (tail kind `0xA`, state `0xA`, sub-kind `0x15` instead). |
 | 28 | set | Area112_CellHook | area_w2f.cpp:1153 | Through `Effect_HoldFlag1C(0xF)` (`scena_sx2.cpp:97-104`): sets flag 28 if an effect slot is free; effect kind 4 clears it after 15 frames (`field_c1.cpp:263-269`). |
-| 150 | test | Area113_Reward | area_w2f.cpp:1333 | Area 113 tail kind `0x3E` reward, byte `0x9045F4` (`FieldE1_Rank`) = `0xA`: flag 150 set gives message 5, answer 1 (nothing given). |
+| 150 | test | Area113_Reward | area_w2f.cpp:1333 | Area 113 tail kind `0x3E` reward, byte `0x9045F4` (`Fishing_Rank`) = `0xA`: flag 150 set gives message 5, answer 1 (nothing given). |
 | 150 | set | Area113_Reward | area_w2f.cpp:1338 | Rank `0xA`, flag 150 clear: `Inventory_Add(3, 0x2D, 3)`, flag 150, message 2, answer 5. |
 | 151 | test | Area113_Reward | area_w2f.cpp:1343 | Rank `0xB`: flag 151 set gives message 5, answer 1. |
 | 151 | set | Area113_Reward | area_w2f.cpp:1348 | Rank `0xB`, flag 151 clear: `Inventory_Add(3, 0x33, 1)`, flag 151, message 6, answer 5. |
@@ -80,7 +80,7 @@ Op `toggle` means `Flags_Toggle`: the flag is inverted.
 | 151 | set | Area113_Reward | area_w2f.cpp:1366 | Rank `0xC`, flag 151 clear: `Inventory_Add(3, 0x33, 1)`, flag 151, message 7. |
 | 150 | test | Area113_Reward | area_w2f.cpp:1368 | Rank `0xC`: flag 150 set ends with message 7. |
 | 150 | set | Area113_Reward | area_w2f.cpp:1370 | Rank `0xC`, flag 150 clear: `Inventory_Add(3, 0x2D, 3)`, flag 150, message 4. |
-| 51 | test | Area116_StepHook | area_w3a.cpp:749 | Area 116 step hook: needs `Cond_ByteFD` 2, flag 51, x high word `0x46..0x48`, z `0x33..0x35`, pose 0, 6 or 7. Then counter 0 = 0, `Party_DropIn(0)`, al 1. No chapter-row test here, unlike area 112's. |
+| 51 | test | Area116_StepHook | area_w3a.cpp:749 | Area 116 step hook: needs `Area_ZoneId` 2, flag 51, x high word `0x46..0x48`, z `0x33..0x35`, pose 0, 6 or 7. Then counter 0 = 0, `Party_DropIn(0)`, al 1. No chapter-row test here, unlike area 112's. |
 | var | test | MembersFrame | area_w3a.cpp:957 | Areas 117 / 118 member frame (`Area117_MembersFrame` / `Area118_MembersFrame`), a member entering a rectangle: the flag is byte 5 of the rectangle record (`t.rects + 4 + found * 6 + 1`, data). Set: the member's facing is reversed (`^ 4`). |
 | var | test | MembersFrame | area_w3a.cpp:967 | Same flag, a member already marked inside the rectangle: the facing reversed while set; a changed facing negates the step and sets `+9` = 8 - `+9`. |
 | 28 | test | SwitchHook | area_w3a.cpp:1009 | Areas 117 / 118 cell hook (`Area117_SwitchHook` / `Area118_SwitchHook`): with a matching switch record, flag 28 set makes it answer 0. |
@@ -94,7 +94,7 @@ the details below.
 
 1. **The trigger.** `Area108_PlaceScene` is area 108's handler `+0x3C[4]`, so the
    area's event script calls it (data). It clears the active member's `+0x80` bit 0.
-   It continues only if the leader's member id (`ObjTrio +0x89`) is 2 (`:256`). It
+   It continues only if the leader's member id (`Party_Members +0x89`) is 2 (`:256`). It
    then looks for the first `Area108_Places` entry (3 bytes: x, z, direction; data)
    whose x and z are extra object 1's high words and whose direction is the leader's
    `+8 & 7` (`:257-264`). No match: nothing more.
@@ -129,7 +129,7 @@ What the source shows about the gates:
 - Event flag 29 is set on the way to run 3, but no site in either file tests it. No
   site here stops the path from running again; any guard is in area 108's script
   (data).
-- No chapter row and no `Cond_ByteFA` test is on the path. Only the leader's id,
+- No chapter row and no `Scenario_Chapter` test is on the path. Only the leader's id,
   the place, event flag 27 and the counter-3 handshake decide it.
 - Event flag 27 is set one frame into a new game and is set in all 22 real saves
   (observed-rows.md). So, unless area 108's cell hook has toggled it off, place 4
@@ -171,13 +171,13 @@ What the source shows about the gates:
 - **40** (`0x28`): area 111's gate. Set when tail state `0x16` rewrites the map bytes
   at (`0x11..0x12`, `0xAD..0xAE`) (`:858`). With it set, init writes the same bytes
   again (`:994`) and the arrive hook does not start the gate run (`:945`). Cleared by
-  the arrive hook and init whenever `Cond_ByteFD` is 0 (`:901`, `:988`), so it does
-  not outlast a visit with `Cond_ByteFD` 0 (reading). Not set in any save.
+  the arrive hook and init whenever `Area_ZoneId` is 0 (`:901`, `:988`), so it does
+  not outlast a visit with `Area_ZoneId` 0 (reading). Not set in any save.
 - **48** (`0x30`): set by area 108 handler 8 when the leader's character index is 5
   (`:331`). Not tested in these files. Set in saves 20..22.
 - **51** (`0x33`): set by area 112 choice 0 (`:1058`), cleared again at once unless
   chapter row 13's flag 16 is set (`:1078-1080`). Gates area 112's step hook
-  (`Cond_ByteFD` 3, `:1105`) and area 116's step hook (`Cond_ByteFD` 2,
+  (`Area_ZoneId` 3, `:1105`) and area 116's step hook (`Area_ZoneId` 2,
   `area_w3a.cpp:749`). Set in saves 20..22. docs/area_w3a.md:129 says area 116's hook
   is `Area100_StepHook` with two constants moved, so area 100 likely tests it too
   (reading, not checked).
@@ -219,8 +219,8 @@ What the source shows about the gates:
   Likely the member scripts 8 / 9 (data); not shown in these files.
 - **Active member versus extra object 1** (`:294` versus `:495`): the source does not
   show they are the same object when handler `+0x3C[4]` runs.
-- **`Cond_ByteFD`** gates flag 40 (area 111), and flag 51's step hooks (3 in area 112,
-  2 in area 116). What sets `Cond_ByteFD` is outside these files.
+- **`Area_ZoneId`** gates flag 40 (area 111), and flag 51's step hooks (3 in area 112,
+  2 in area 116). What sets `Area_ZoneId` is outside these files.
 - **Op column**: four rows use `toggle` (`Flags_Toggle`), which is neither set nor
   clear. Two rows (`effect_5d.cpp:647`, and the `Effect_HoldFlag1C` rows) are
   indirect sites outside or through a callee, listed because they end or start a

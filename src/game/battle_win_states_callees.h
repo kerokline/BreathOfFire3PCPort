@@ -35,7 +35,7 @@ constexpr ::bof3::image::Va kBanners{0x93B8E0};       // the banner pool: 12 byt
 constexpr std::uint32_t kBannerStride = 0xC;
 constexpr ::bof3::image::Va kEnemies{0x93B9E0};       // EnemyWorkingRecords, stride 0x128: slot t is enemy t - 3
 constexpr std::uint32_t kEnemyStride = 0x128;
-// kMembers: now ObjTrio (symbols.toml). ObjTrio: the battle's party objects, stride 0x14C
+// kMembers: now Party_Members (symbols.toml). Party_Members: the battle's party objects, stride 0x14C
 constexpr std::uint32_t kMemberStride = 0x14C;
 constexpr ::bof3::image::CodeVa kBareRet{bof3::addr::BareRet};       // a bare `ret`: the idle states' handler
 

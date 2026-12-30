@@ -148,7 +148,7 @@ In order:
    `-2 x` the elevation when that word is 0 - the same rule
    `MapView_SetElevation` has ([`sprite-draw-order.md`](sprite-draw-order.md)
    §16). `AreaMap_Bytes` = block dword `AreaMap_BytesBase` (header `+0x14`).
-   `MapView_ScrollX`, `MoveScript_F3Divisor`, `MoveScript_FAWord`,
+   `MapView_ScrollX`, `MapView_FollowStep`, `MapView_FollowRise`,
    `MapView_HeightScale` and `Cond_ByteFE` 0; `MapView_Redraw` 3.
 7. All 0x620 ring cells: the draw-item word cleared **before**
    `MapView_CellToMap(row, column)` fills the position. The old draw items are

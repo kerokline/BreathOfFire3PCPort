@@ -157,7 +157,7 @@ word are read before `Rand`.
 | 1 | `0x495EC0` | `GameMode5_Turn` | 0xCF | `0x80198AA4` | below |
 | 2 | `0x495F90` | `GameMode5_ToPlaces` | 0x31 | `0x80198C1C` | `Encounter_PartyToPlaces` (al), the two frames; step up when `File_LoadDone` (asked first), that al and `Field_Kind2Hold` 0 |
 | 3 | `0x495FD0` | `GameMode5_Load` | 0xF1 | `0x80198C94` | below |
-| 4 | `0x4960D0` | `GameMode5_Script` | 0x5D | `0x80198E54` | `Encounter_PartyScriptOnce` (al), the two frames; with `File_LoadDone` and that al: `MoveScript_F3Divisor` 0, `0x904AE9` and `0x904AA0..A4` 0, `Party_Count(1)`, step up, its al to `0x904AB0` |
+| 4 | `0x4960D0` | `GameMode5_Script` | 0x5D | `0x80198E54` | `Encounter_PartyScriptOnce` (al), the two frames; with `File_LoadDone` and that al: `MapView_FollowStep` 0, `0x904AE9` and `0x904AA0..A4` 0, `Party_Count(1)`, step up, its al to `0x904AB0` |
 | 5 | `0x42E370` | `Battle_Frame` (ours, battle_phases) | | `0x801D1014` | |
 | 6 | `0x496130` | `GameMode5_Place` | 0x1C | `0x80198EFC` | `Party_PlaceAtSlots`, `Party_ScriptTicks`, the two frames, step up |
 | 7 | `0x496150` | `GameMode5_Leave` | 0xD7 | `0x80198F48` | below |
@@ -167,10 +167,10 @@ answers non-zero: `Port_DroppedCall(1)`; then the flags byte `0x904AE5`
 (`EventBattle_Records` +0's, set by `Field_StartEventBattle`) and the dword
 `0x904AAC` (its low byte the formation) are read once:
 
-- bit 0 clear: `MoveScript_F3Divisor` 0x40; the upper words of
+- bit 0 clear: `MapView_FollowStep` 0x40; the upper words of
   `Field_Kind2Z` (`0x905E62`) and `Field_Kind2X` (`0x905E66`) stepped by the
   s8 pair `0x656AA4[2 * formation]` (+1 to z, +0 to x);
-  `MoveScript_FAWord` = (the dword `0x939860` - `MapView_Elevation`) sar 4;
+  `MapView_FollowRise` = (the dword `0x939860` - `MapView_Elevation`) sar 4;
 - bit 4 clear: `PartySet_Select(0x90412C & 0x7F, formation bit 1 ? 2 : 1)`
   and the formation read again;
 
@@ -182,7 +182,7 @@ two frames; `Music_FadeOutStop(0xA)` unless `0x904AE5` bit 6 or `Music_Track`
 0xFF; the battle's file and track: an event battle (`0x904AAA` non-zero) by
 its record - `EventBattle_Records[4 * id + 3]` indexes the word pairs at
 `0x64DECC` (file, track; stride 4), the id read again after the load - else
-DAT 0xD2 and track 0x97 below chapter 8 (`Cond_ByteFA`, s8), DAT 0xD3 and
+DAT 0xD2 and track 0x97 below chapter 8 (`Scenario_Chapter`, s8), DAT 0xD3 and
 0x99 from it; `Music_Play(track, 0xA)`; `Window_ResetAll`; step up;
 `0x904AE9` 0, the word `0x904AA8` 0, the bytes `0x904AA0..A4` 0.
 `EventBattle_Records` (56 records of 4) ends where the pairs begin
@@ -285,7 +285,7 @@ whose name holds it.
   back from the menu, `0x929F11`, `0x905B60`, `0x905B61`, `0x904152` 0 often
   and the area word at and around 0xBD; the formation's low byte 0..3 two
   times in three; `Field_Kind2Hold` 0 often; `Music_Track` 0xFF often; the
-  event battle 0, below 56 or any; `Cond_ByteFA` at 7, 8, 9, 0, -1, 0x7F,
+  event battle 0, below 56 or any; `Scenario_Chapter` at 7, 8, 9, 0, -1, 0x7F,
   -0x80. The group's disturbance moves fifteen cells read again after a call.
 
 Result (2026-10-05, final build):
@@ -438,8 +438,8 @@ by the code, and the reach of callees whose only caller is here says which
 | `Sound_MusicPlaying` | **none recorded** | the read pass armed `0x587C20` over all eleven runs: not entered, so the word `0x7E0678` was never 0x6E at a menu's entry or exit on any route |
 
 The two-way trip of `GameMode3_Leave` and the area asked by number are not
-known to be on any route (which menu choice sets `0x905B60` / `0x905B61` is
-not read here). The coordinator's state hash after the merge compares
+known to be on any route (the Faerie Tiara sets `0x905B61`,
+[`item-use.md`](item-use.md) section 3; what sets `0x905B60` is not read here). The coordinator's state hash after the merge compares
 `.data` frame for frame on every route above.
 
 ## 9. For `analysis/calltrace/entries_logic.txt`

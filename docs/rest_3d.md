@@ -43,16 +43,16 @@ handles them.
 - **The `hypothesis` row** (`0x44FC10`) is code: `Effect_RollStatStep`.
 - **No code in the band is left out**: the gaps between the 36 are padding
   (`0x44F12D..0x44F130` and `0x44F451..0x44F460` among them) or functions
-  already ours (`Effect_SkillDamage`, `Battle_ElementAffinity`,
+  already ours (`Effect_AbilityDamage`, `Battle_ElementAffinity`,
   `Effect_HealAmount`, `Battle_ClearStatus`, `BattleForm_ApplyStats`).
-- **BE5's doc calls `0x44EB50` slot 124**: its cell is `0x64E934`, slot
+- **BE5's doc called `0x44EB50` slot 124** (corrected 2026-12-30): its cell is `0x64E934`, slot
   126. Slot 124 is `0x44EA90`.
 
 ## 1. What each function does
 
 The result record is `*0x904B60` (+4 the HP delta, +6 the AP delta, +8 a
 mark, +0x14.. eight s8 stat steps); the actor `0x904B34` and the target
-`0x904B54` are bytes, 0..2 a party member (ObjTrio `0x802D40`, stride
+`0x904B54` are bytes, 0..2 a party member (Party_Members `0x802D40`, stride
 0x14C), above an enemy object at `0x93B960 + (actor - 3) * 0x128`, both
 unbounded. A member's flag words are `+0x130` / `+0x134`, an enemy's
 `+0x110` / `+0x114`; HP `+0x98` / `+0xA4`; the status word `+0x90` /
@@ -63,21 +63,21 @@ unbounded. A member's flag words are `+0x130` / `+0x134`, an enemy's
 | Slot | Address | Name | What (by the code) |
 |--:|---|---|---|
 | 112 | `0x44E4B0` | `Effect112_HpToOne` | Rand bit 0 set and `Battle_StatusResisted` answering 0: the HP delta the target's HP - 1 |
-| 113 | `0x44E530` | `Effect113_ActorNullDamage` | `Effect_NoHitReaction`; the actor's flag 0x10000 (the flag `Battle_CalcDamage` and `Effect_SkillDamage` answer 0 for) |
-| 114 | `0x44E580` | `Effect114_SkillApDamage` | the mark 2; the AP delta `Effect_SkillDamage(actor, target, the ability's +3 byte, 1)` (its psi branch) |
-| 115 | `0x44E5D0` | `Effect115_HpToZero` | `Battle_StatusResisted20` answering 0: the HP delta the target's whole HP |
+| 113 | `0x44E530` | `Effect113_ActorNullDamage` | `Effect_NoHitReaction`; the actor's flag 0x10000 (the flag `Battle_CalcDamage` and `Effect_AbilityDamage` answer 0 for) |
+| 114 | `0x44E580` | `Effect114_AbilityApDamage` | the mark 2; the AP delta `Effect_AbilityDamage(actor, target, the ability's +3 byte, 1)` (its psi branch) |
+| 115 | `0x44E5D0` | `Effect115_HpToZero` | `Battle_HolyResisted` answering 0: the HP delta the target's whole HP |
 | 116 | `0x44E640` | `Effect116_HpLessDefence` | `Effect_HpBasedDamage(1)` less the target's DEF (`+0xA6` / `+0xB6`), at least 0; the side by the target read before the call, the record by the one after |
 | 117 | `0x44E6C0` | `Effect117_PartyFlag400Others` | `Effect_NoHitReaction`; a member target: every member below the party size `0x904AB0` gets `+0x134` bit 10, then the target loses it |
-| 118 | `0x44E720` | `Effect118_RaiseCharByte1E` | a member target: its character record's (`CharacterRecords + 0xA4 * +0x148`) byte `+0x1E` below 9 raised with the member's `+0x9E`; `Char_RecalcStats`; every member's equipment bytes `+0x92..+0x97` and block `+0xC0..+0xDF` from its character record; `Formation_ApplyStatMods`; `+0xC0..` back to `+0xA0..`; `BattleForm_ApplyStats`; `Battle_RecalcStats` per member; the HP delta minus the target's max HP `+0xA0` |
-| 119 | `0x44E8B0` | `Effect119_ActorFlag1000` | `Effect_NoHitReaction`; the actor's `+0x134` / `+0x114` bit 12; `Battle_RecalcStats(target)` |
+| 118 | `0x44E720` | `Effect118_RaiseFatigueHealFull` | a member target: its character record's (`CharacterRecords + 0xA4 * +0x148`) byte `+0x1E` below 9 raised with the member's `+0x9E`; `Char_RecalcStats`; every member's equipment bytes `+0x92..+0x97` and block `+0xC0..+0xDF` from its character record; `Formation_ApplyStatMods`; `+0xC0..` back to `+0xA0..`; `BattleForm_ApplyStats`; `Battle_RecalcStats` per member; the HP delta minus the target's max HP `+0xA0` |
+| 119 | `0x44E8B0` | `Effect119_ActorDefIntoAtk` | `Effect_NoHitReaction`; the actor's `+0x134` / `+0x114` bit 12; `Battle_RecalcStats(target)` |
 | 120 | `0x44E920` | `Effect120_TargetFlag800` | `Battle_StatusResisted`: the mark 1 and `Battle_SetDamagePopup(0, target)`; else the target's `+0x134` / `+0x114` bit 11 and `Battle_RecalcStats`; a tail jump to `Effect_NoHitReaction` either way |
 | 121 | `0x44E9C0` | `Effect121_ActorFlag4000` | `Effect_NoHitReaction`; the actor's `+0x134` / `+0x114` bit 14 and its byte `+0x142` / `+0x122` zeroed; `Battle_RecalcStats(target)` |
 | 122 | `0x44EA40` | `Effect122_InflictThree` | `Effect_NoHitReaction`; `Effect_RollInflict` with 0x20, 0x80 and 8 (three rolls) |
 | 123 | `0x44EA70` | `Effect123_Ability6A` | the acting kind `0x904B35` 4 and the ability `0x904B80` 0x6A, a tail jump to R3C's `0x44D8B0` |
 | 124 | `0x44EA90` | `Effect124_HalfHpLessDefence` | as slot 116 with `Effect_HpBasedDamage(2)` |
-| 125 | `0x44EB10` | `Effect125_Inflict8Roll80` | `Effect_NoHitReaction`; `Battle_StatusResistedMask(actor, target, 0x80)` answering 0: `Battle_InflictStatus(target, 8)` |
+| 125 | `0x44EB10` | `Effect125_InflictBlindRollPoison` | `Effect_NoHitReaction`; `Battle_StatusResistedMask(actor, target, 0x80)` answering 0: `Battle_InflictStatus(target, 8)` |
 | 126 | `0x44EB50` | `Effect126_Ability4EDrainAp` | the acting kind 4 and the ability 0x4E, a tail jump to `Effect_DrainAp` (BE5's) |
-| 127 | `0x44EB70` | `Effect127_AttackDoubledKind4` | the HP delta `Battle_CalcDamage(actor, target, 0xFFFF)`; an enemy target (the read before the call) whose object's `+0x8D` (the target read again) is 4 doubled |
+| 127 | `0x44EB70` | `Effect127_AttackDoubledFamily4` | the HP delta `Battle_CalcDamage(actor, target, 0xFFFF)`; an enemy target (the read before the call) whose object's `+0x8D` (the target read again) is 4 doubled |
 | 128 | `0x44EBE0` | `Effect128_HalfAttackInflict4` | the HP delta `Battle_CalcDamage(actor, target, 0xFFFF) / 2` (signed, toward 0); not 0 and `Battle_StatusResisted` answering 0: `Effect_RollInflict(4)` (a second roll) |
 | 129 | `0x44EC40` | `Effect129_TargetSoleFlag40000` | `Effect_NoHitReaction`; for each actor not out, bit 18 cleared - **on the target's record, not the actor's** (section 7); then the target gets the bit |
 
@@ -85,15 +85,15 @@ unbounded. A member's flag words are `+0x130` / `+0x134`, an enemy's
 
 | Address | Name | What (by the code) |
 |---|---|---|
-| `0x44FB30` | `Effect_NoHitReaction()` | `0x904AA9` bit 5 (the round flags' 0x2000: `EnemyOp_ReceiveAction` and its party twin skip the hit sound and pop-up), the target's `+0x130` / `+0x110` bit 9 (they skip the hit pose) and `+0x12C` / `+0x10C` bit 0 cleared (the damage pop-up's flag they test). 23 sites in R3B and R3C (nine by `jmp`), ten here, `Effect_QuarterAttack`'s tail |
+| `0x44FB30` | `Effect_NoHitReaction()` | `0x904AA9` bit 5 (the round flags' 0x2000: `EnemyOp_ReceiveAction` and its party twin skip the hit sound and pop-up), the target's `+0x130` / `+0x110` bit 9 (they skip the hit pose) and `+0x12C` / `+0x10C` bit 0 cleared (the damage pop-up's flag they test). 23 sites in R3B and R3C (nine by `jmp`), ten here, `Effect_CriticalQuarterChance`'s tail |
 | `0x44F6A0` | `Battle_StatusResisted(actor, target)` | the status roll, al 1 resisted: a = min(INT `0x939FEA` / 5 + 50, 100), d = max(125 - `0x939F8A` / 5, 50), rate = s16 `Battle_StatusResistRate(target, the ability's mask)`; -1 is al 0; else Rand % 100 >= rate * d * a / 10000. The actor word is not read |
 | `0x44F880` | `Battle_StatusResistedMask(actor, target, mask)` | the roll with the caller's mask & 0x1FF |
-| `0x44F940` | `Battle_StatusResisted20(actor, target)` | the roll on `Battle_StatusResistRate20` |
+| `0x44F940` | `Battle_HolyResisted(actor, target)` | the roll on `Battle_HolyResistRate` |
 | `0x44FA70` | `Battle_StatusResisted80(attacker, target)` | the roll with the mask 0x80: `Battle_ApplyDamage`'s weapon-status test (three sites) |
 | `0x44F770` | `Battle_StatusResistRate(actor, mask)` | eax: the s16 of `Battle_StatusResistRates` (`0x64E96C`) by the class byte `+0xB5` / `+0xB6` / `+0xB7` (enemy `+0xC5..`) of the last of mask bits 0x40 / 0x80 / 0x100 set; 0xFFFF when none of 0x1C0 is |
-| `0x44FA10` | `Battle_StatusResistRate20(actor, mask)` | eax: with the mask byte's 0x20, the s16 of `Battle_StatusResistRates20` (`0x64E98C`) by the class byte `+0xB4` / `+0xC4`; else 0 |
-| `0x44F030` | `Battle_PsiStatusDeathAffinity(target, mask)` | eax: as `Battle_StatusResistRate` on `Battle_PsiAffinityRates` (`0x64E97C`), 0 when no bit is set. `Effect_SkillDamage`'s affinity when its psi byte is set |
-| `0x44F1D0` | `Battle_InflictStatus(target, status)` | the status word read once (the original keeps it in its argument slot); for each bit of the status's byte, and 0x800, new to that word (and none of its blocking bits, never with 0x800): the bit into `0x904B98` (`0x904B99` bit 3 for 0x800), with `Battle_ClearStatus`, `Battle_ReturnQueuedItem`, `Battle_RemoveFromTurnOrder` for 0x40, 4 and 0x800; bit 0x40 needs `Battle_LacksAccessory(target, 6)`, 0x20 `(target, 8)` (and zeroes the actor's `0x93A009 + 0x84 n`, `+0x125`, `+0x130` bit 1, `+0x134` bit 2), 8 `(target, 9)` and `Battle_LacksArmour(target, 0x2B)`. Then `Sprite_ReleaseTint`, the word ORed with `0x904B98` (both read after the call), `Battle_StatusTint` |
+| `0x44FA10` | `Battle_HolyResistRate(actor, mask)` | eax: with the mask byte's 0x20, the s16 of `Battle_HolyResistRates` (`0x64E98C`) by the class byte `+0xB4` / `+0xC4`; else 0 |
+| `0x44F030` | `Battle_PsiStatusDeathAffinity(target, mask)` | eax: as `Battle_StatusResistRate` on `Battle_PsiAffinityRates` (`0x64E97C`), 0 when no bit is set. `Effect_AbilityDamage`'s affinity when its psi byte is set |
+| `0x44F1D0` | `Battle_InflictStatus(target, status)` | the status word read once (the original keeps it in its argument slot); for each bit of the status's byte, and 0x800, new to that word (and none of its blocking bits, never with 0x800): the bit into `0x904B98` (`0x904B99` bit 3 for 0x800), with `Battle_ClearStatus`, `Battle_ReturnQueuedItem`, `Battle_RemoveFromTurnOrder` for 0x40, 4 and 0x800; bit 0x40 needs `Battle_LacksAccessory(target, 6)`, 0x20 `(target, 8)` (and zeroes the actor's `0x93A009 + 0x84 n`, `+0x125`, `+0x130` bit 1, `+0x134` bit 2), 8 `(target, 9)` and `Battle_LacksArmour(target, 0x2B)`. Then `Sprite_ReleaseTint`, the word ORed with `0x904B98` (both read after the call), `Battle_PoisonTint` |
 | `0x44F460` | `Battle_LacksAccessory(actor, item)` | al 0 when the actor is a member and `item` is **Field_State's** `+0x96` or `+0x97` (the accessory bytes slot 118 copies from the character record's `+0x16` / `+0x17`); else 1 |
 | `0x44F490` | `Battle_LacksArmour(actor, item)` | the same on Field_State's `+0x94` (the character record's `+0x14`) |
 | `0x44F650` | `Effect_StepStatByte(step, stat)` | the result's s8 `+0x14 + stat` moved by the signed word: above 50 made 50, below -25 made -25 |
@@ -116,7 +116,7 @@ the caller's word on and answers the part's eax, as the `jmp` does.
 
 `symbols.toml` `[[data]]`, each read by a function of this group (no values
 copied): `Battle_StatusResistRates` `0x64E96C` (8), `Battle_PsiAffinityRates`
-`0x64E97C` (8), `Battle_StatusResistRates20` `0x64E98C` (8; `Skill_HealByHoly`
+`0x64E97C` (8), `Battle_HolyResistRates` `0x64E98C` (8; `Ability_HealByHoly`
 follows at `0x64E99C`), `Effect_HpDamageVariance` `0x64E9AC` (8, by `Rand &
 7`). The first three are indexed by a record's class byte, unbounded (their
 counts are the spacing to the next table). `Effect_Handlers` and
@@ -125,7 +125,7 @@ and `0x44FF00`.
 
 **The twin of `0x44F030` was wrong.** `symbols.toml` paired it with PSX
 `0x8009FD08`, and its note left `0x44F770` "the other candidate".
-`Effect_SkillDamage`'s own entry (term for term against the PSX
+`Effect_AbilityDamage`'s own entry (term for term against the PSX
 `FUN_8009f820`) has the PSX call `0x8009FE88` where the PC calls `0x44F030`,
 and the sibling's `BATTLE_RAM.md` gives `0x8009FE88` the table `0x800B189C`
 and `0x8009FD08` the table `0x800B188C` - laid out as the PC's `0x64E97C`
@@ -151,7 +151,7 @@ owner's rule for an unchecked index, not divergences.
 - Words handed on whole where the original pushes a whole register:
   `Battle_InflictStatus` hands its `target` word to `Battle_ClearStatus`,
   `Battle_ReturnQueuedItem` and `Battle_RemoveFromTurnOrder` (each reads the
-  byte); its `Battle_StatusTint` word carries the record offset's upper half
+  byte); its `Battle_PoisonTint` word carries the record offset's upper half
   (the callee tests bit 7 only); `Effect_RollStatStep(Quiet)`'s
   `Battle_RecalcStats` word carries the stat word's upper bytes; slot 120
   hands the target's dword. Where the upper bytes are the original's
@@ -175,7 +175,7 @@ runs the clones whose name holds it.
 `kFlag`; the rates `{byte, 0x1C0}` / `{byte, 0x20}`; `Battle_InflictStatus`
 `{byte, word}`; the two equipment tests `{byte, byte}`, `kFlag`;
 `Effect_StepStatByte` `{word, byte}`; `Effect_RollInflict`;
-`Effect_HpBasedDamage`), ours outside the engine set (`Effect_SkillDamage`
+`Effect_HpBasedDamage`), ours outside the engine set (`Effect_AbilityDamage`
 `{0, byte, word, byte}`, `Battle_ElementAffinity` `{byte, 0x1F}`,
 `Battle_RecalcStats` `{byte}` as BE6 lists it, `BattleForm_ApplyStats`,
 `Effect_DrainAp`), and R3C's `0x44D8B0` by address.
@@ -221,7 +221,7 @@ Results (this worktree, 2026-10-04; counts depend on the build directory):
 
     shadow      rest_3d self-test: 216000 rounds over 36 functions (6000 each), 369134 calls to the stand-ins, 0 MISMATCHES; 38868 bytes of state (29 regions) and the stand-ins' log compared
 
-The coverage (calls the originals made): Effect_NoHitReaction 60000, Battle_StatusResisted 38970, Battle_StatusResisted20 6000, Battle_StatusResistedMask 6000, Battle_StatusResistRate 18000, Battle_StatusResistRate20 6000, Battle_InflictStatus 6050, Battle_LacksAccessory 6978, Battle_LacksArmour 1642, Effect_StepStatByte 3895, Effect_RollInflict 20014, Effect_HpBasedDamage 12000, Battle_CalcDamage 12000, Effect_SkillDamage 6000, Battle_ElementAffinity 2013, Battle_RecalcStats 21516, BattleForm_ApplyStats 1669, Effect_DrainAp 6000, 0x44D8B0 6000, Battle_ClearStatus 2929, Battle_ReturnQueuedItem 3207, Battle_SetDamagePopup 4016, Battle_StatusTint 6000, Formation_ApplyStatMods 1669, Char_RecalcStats 1669, Sprite_ReleaseTint 6000, Rand 27968, Battle_ActorIsOut 66000, Battle_RemoveFromTurnOrder 2929, phase 0x44FF10 886, phase 0x44FFA0 836, phase 0x450070 868, phase 0x450280 845, phase 0x4506C0 881, phase 0x450B20 836, phase 0x450F30 848
+The coverage (calls the originals made): Effect_NoHitReaction 60000, Battle_StatusResisted 38970, Battle_HolyResisted 6000, Battle_StatusResistedMask 6000, Battle_StatusResistRate 18000, Battle_HolyResistRate 6000, Battle_InflictStatus 6050, Battle_LacksAccessory 6978, Battle_LacksArmour 1642, Effect_StepStatByte 3895, Effect_RollInflict 20014, Effect_HpBasedDamage 12000, Battle_CalcDamage 12000, Effect_AbilityDamage 6000, Battle_ElementAffinity 2013, Battle_RecalcStats 21516, BattleForm_ApplyStats 1669, Effect_DrainAp 6000, 0x44D8B0 6000, Battle_ClearStatus 2929, Battle_ReturnQueuedItem 3207, Battle_SetDamagePopup 4016, Battle_PoisonTint 6000, Formation_ApplyStatMods 1669, Char_RecalcStats 1669, Sprite_ReleaseTint 6000, Rand 27968, Battle_ActorIsOut 66000, Battle_RemoveFromTurnOrder 2929, phase 0x44FF10 886, phase 0x44FFA0 836, phase 0x450070 868, phase 0x450280 845, phase 0x4506C0 881, phase 0x450B20 836, phase 0x450F30 848
 
 `BOF3X_SHADOW='*'` in this worktree: exit 0 (headless, 2026-10-04, the committed fuzz), 733 totals lines, every self-test's count 0 mismatches, no Fatal, 995 s; rest_3d's line in it: 369,622 calls. With `BOF3X_WIDE=1` the same: exit 0, 733 lines, no Fatal, 1,093 s. Neither run died silently.
 
@@ -236,8 +236,8 @@ rebuild at the end), this worktree, 2026-10-04. 77 controls planted, 76 refused 
 | 1 | `Effect112` | HpToOne: HP less 2 | 1017 of 6000 |
 | 2 | `Effect112` | HpToOne: Rand bit 1, not bit 0 | 2479 of 6000 |
 | 3 | `Effect113` | ActorNullDamage: the target flagged, not the actor | 4059 of 6000 |
-| 4 | `Effect114` | SkillApDamage: the mark 3 | 6000 of 6000 |
-| 5 | `Effect114` | SkillApDamage: psi 0 (the element branch) | 6000 of 6000 |
+| 4 | `Effect114` | AbilityApDamage: the mark 3 | 6000 of 6000 |
+| 5 | `Effect114` | AbilityApDamage: psi 0 (the element branch) | 6000 of 6000 |
 | 6 | `Effect115` | HpToZero: the actor's HP | 1763 of 6000 |
 | 7 | `Effect116` | HpLessDefence: the member's +0xA4, not +0xA6 | 1186 of 6000 |
 | 8 | `Effect116` | HpLessDefence: the side read after the call | 850 of 6000 |
@@ -258,8 +258,8 @@ rebuild at the end), this worktree, 2026-10-04. 77 controls planted, 76 refused 
 | 23 | `Effect124` | Effect124: divisor 1 | 6000 of 6000 |
 | 24 | `Effect125` | Inflict8Roll80: the mask 0x40 | 6000 of 6000 |
 | 25 | `Effect126` | Ability4EDrainAp: 0x4F | 6000 of 6000 |
-| 26 | `Effect127` | AttackDoubledKind4: +0x8D of 5 | 1902 of 6000 |
-| 27 | `Effect127` | AttackDoubledKind4: the side read after the call | 198 of 6000 |
+| 26 | `Effect127` | AttackDoubledFamily4: +0x8D of 5 | 1902 of 6000 |
+| 27 | `Effect127` | AttackDoubledFamily4: the side read after the call | 198 of 6000 |
 | 28 | `Effect128` | HalfAttackInflict4: an arithmetic shift (floor), not toward 0 | 1422 of 6000 |
 | 29 | `Effect128` | HalfAttackInflict4: inflict 8 | 2000 of 6000 |
 | 30 | `Effect129` | TargetSoleFlag40000: each member cleared (the intended form) | 2925 of 6000 |
@@ -267,13 +267,13 @@ rebuild at the end), this worktree, 2026-10-04. 77 controls planted, 76 refused 
 | 32 | `Battle_PsiStatusDeathAffinity` | PsiAffinity: the resist table | 2277 of 6000 |
 | 33 | `Battle_PsiStatusDeathAffinity` | ClassLookup: 0x100 by +0xB6 | 2461 of 6000 |
 | 34 | `Battle_StatusResistRate` | ResistRate: 0xFFFE when none | 1494 of 12000 |
-| 35 | `Battle_StatusResistRate20` | ResistRate20: the member's +0xB5 | 474 of 6000 |
+| 35 | `Battle_HolyResistRate` | ResistRate20: the member's +0xB5 | 474 of 6000 |
 | 36 | `Battle_StatusResisted` | RollAttack: capped at 99 | 22 of 24000 |
 | 37 | `Battle_StatusResisted` | RollDefence: at least 51 | 20 of 24000 |
 | 38 | `Battle_StatusResisted` | Roll: > for >= | 28 of 24000 |
 | 39 | `Battle_StatusResisted` | Roll: -1 resisted | 8101 of 24000 |
 | 40 | `Battle_StatusResistedMask` | ResistedMask: eight bits of the mask | 2671 of 6000 |
-| 41 | `Battle_StatusResisted20` | Resisted20: the mask 0x20 always | 5150 of 6000 |
+| 41 | `Battle_HolyResisted` | Resisted20: the mask 0x20 always | 5150 of 6000 |
 | 42 | `Battle_StatusResisted80` | Resisted80: the mask 0x40 | 6000 of 6000 |
 | 43 | `Battle_InflictStatus` | Inflict: 0x80 marks 0x40 | 1202 of 6000 |
 | 44 | `Battle_InflictStatus` | Inflict: the accessory 7 for 6 | 2374 of 6000 |
@@ -320,7 +320,7 @@ the call: 0 and 6 rounds - now `Battle_CalcDamage` and
 handed on: `DragonCmd_Parts`' recorders logged no word - now one). The table
 is the final pass, every control on the fuzz as committed.
 
-**Not refused, and why.** Control 53 is an equivalent mutant: `Battle_StatusTint` tests bit 7 of its word and nothing else (`testb $0x80, 4(%esp)` in ours, `battle_misc.cpp`, the original's first instruction likewise), so neither the offset's upper half nor bit 8 can be seen; its near variant, control 75 (bit 7 flipped), is refused.
+**Not refused, and why.** Control 53 is an equivalent mutant: `Battle_PoisonTint` tests bit 7 of its word and nothing else (`testb $0x80, 4(%esp)` in ours, `battle_misc.cpp`, the original's first instruction likewise), so neither the offset's upper half nor bit 8 can be seen; its near variant, control 75 (bit 7 flipped), is refused.
 
 ## 7. Latent defects and ranges (Capcom's, kept)
 
@@ -390,8 +390,8 @@ Into this group (inbound), for the rebinding pass:
 | R3C's `0x44D580` | this wave | `Battle_InflictStatus` `0x44F1D0` |
 | R3C's `0x44DCA0` | this wave | `Effect_StepStatByte` `0x44F650` |
 | `Battle_ApplyDamage` | ours (battle_damage) | `Battle_StatusResisted80`, `Battle_InflictStatus` (rebound, section 9) |
-| `Effect_SkillDamage` | ours (battle_damage) | `Battle_PsiStatusDeathAffinity` (rebound) |
-| `EnemyAI_ApplyAction`, `Effect_DrainHp`, `Effect_DrainAp`, `Effect_QuarterAttack` | ours (battle_e5) | `Battle_InflictStatus`, `Battle_StatusResisted`, `Effect_NoHitReaction` (rebound) |
+| `Effect_AbilityDamage` | ours (battle_damage) | `Battle_PsiStatusDeathAffinity` (rebound) |
+| `EnemyAI_ApplyAction`, `Effect_DrainHp`, `Effect_DrainAp`, `Effect_CriticalQuarterChance` | ours (battle_e5) | `Battle_InflictStatus`, `Battle_StatusResisted`, `Effect_NoHitReaction` (rebound) |
 | `MagicFx_ApplyBuff` | ours (magic_lib) | `Effect_RollStatStep` (rebound) |
 | `Effect_ApplyResult` | ours (battle_damage) | the eighteen slots, through `Effect_Handlers` (read in place) |
 | `BattleMenu_ConfirmDispatch` | ours | `DragonCmd_PartDispatch`, through `Battle_MenuSteps[7]` (read in place) |

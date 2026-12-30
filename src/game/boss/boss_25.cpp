@@ -73,16 +73,16 @@ void StoreHooksBossSf(U end, U exit, U event) {
 // event Boss25_Event; 0x904AE4 = 3. In the original's order (every read of a
 // cell before its store).
 extern "C" void __cdecl Boss25_Setup(void) {
-    const unsigned char hp = rv::Bytes(ObjTrio)[0x98];
-    const unsigned max_hp = ObjTrio[0].max_hp;
-    const unsigned char ap = rv::Bytes(ObjTrio)[0x9a];
+    const unsigned char hp = rv::Bytes(Party_Members)[0x98];
+    const unsigned max_hp = Party_Members[0].max_hp;
+    const unsigned char ap = rv::Bytes(Party_Members)[0x9a];
     BossSe_SavedHp = hp;
-    const unsigned max_ap = ObjTrio[0].max_ap;
+    const unsigned max_ap = Party_Members[0].max_ap;
     StoreHooksBossSe(::bof3::Code(bof3::addr::Boss25_End), ::bof3::Code(bof3::addr::Boss25_Exit), ::bof3::Code(bof3::addr::Boss25_Event));
     BattlePhases_Initiative = 3;
-    ObjTrio[0].hp = max_hp;
+    Party_Members[0].hp = max_hp;
     BossSe_SavedAp = ap;
-    ObjTrio[0].ap = max_ap;
+    Party_Members[0].ap = max_ap;
 }
 
 // original 0x43BF00: the event hook, by the code's low byte; al 0 on every
@@ -109,27 +109,27 @@ extern "C" void __cdecl Boss25_Setup(void) {
 extern "C" unsigned char __cdecl Boss25_Event(unsigned code) {
     const unsigned char c = static_cast<unsigned char>(code);
     if (c == 0) {
-        const unsigned char round = BossSe_RoundSlot;
+        const unsigned char round = Battle_TurnCursor;
         SetLong(At(::bof3::Img(boss_se::at::kTurn.v)), S((static_cast<U>(round) >> 1) + 1));
         switch (round) {
         case 1: Message(0x1B); break;
         case 2:
             BossSa_WindowPass = round;
-            rv::Bytes(ObjTrio)[0x125] = 1;
+            rv::Bytes(Party_Members)[0x125] = 1;
             BH_CALL(Msg_OpenScript)(0x1C);
             break;
         case 3: Message(0x1D); break;
         case 4:
             if (B(::bof3::Img(at::kFlags.v)) & 0x40) break;
-            rv::Bytes(ObjTrio)[0x125] = 4;
-            SetWord(At(::bof3::Img(ObjTrio_addr) + 0x126), 0x46);
+            rv::Bytes(Party_Members)[0x125] = 4;
+            SetWord(At(::bof3::Img(Party_Members_addr) + 0x126), 0x46);
             break;
         case 5: Message(0x1E); break;
         case 6:
             if (B(::bof3::Img(at::kFlags.v)) & 0x40) break;
             Message(0x1F);
-            rv::Bytes(ObjTrio)[0x125] = 1;
-            rv::Bytes(ObjTrio)[0xba] = 0x64;
+            rv::Bytes(Party_Members)[0x125] = 1;
+            rv::Bytes(Party_Members)[0xba] = 0x64;
             Battle_Enemies[0].hp = 1;
             break;
         default: break;
@@ -145,14 +145,14 @@ extern "C" unsigned char __cdecl Boss25_Event(unsigned code) {
     }
     if ((script & 0x10) == 0 && B(::bof3::Img(boss_se::at::kPhase.v)) == 3 && BattleActions_Step == 0) {
         const U flags = Battle_Enemies[0].flags_110 | 2;
-        rv::Bytes(ObjTrio)[0x124] = 3;
-        rv::Bytes(ObjTrio)[0x125] = 1;
-        rv::Bytes(ObjTrio)[0xbc] = 0x64;
-        rv::Bytes(ObjTrio)[0xba] = 0;
+        rv::Bytes(Party_Members)[0x124] = 3;
+        rv::Bytes(Party_Members)[0x125] = 1;
+        rv::Bytes(Party_Members)[0xbc] = 0x64;
+        rv::Bytes(Party_Members)[0xba] = 0;
         Battle_Enemies[0].command = 0;
         Battle_Enemies[0].flags_110 = S(flags);
         Battle_Enemies[0].command_kind = 2;
-        BattleDamage_TurnCount = 7;
+        Battle_TurnCount = 7;
         static constexpr unsigned char kOrder[7] = {0, 3, 0, 3, 0, 3, 0};
         for (unsigned i = 0; i < 7; ++i) B(::bof3::Img(at::kOrder.v) + i) = kOrder[i];
         script = static_cast<unsigned char>(script | 0x10);
@@ -174,23 +174,23 @@ extern "C" unsigned char __cdecl Boss25_Event(unsigned code) {
         BossSe_Script |= 4;
         return 0;
     }
-    const unsigned char round = BossSe_RoundSlot;
+    const unsigned char round = Battle_TurnCursor;
     unsigned char member;
     if (round == 4) {
-        member = ObjTrio[0].state;
+        member = Party_Members[0].state;
         if (member == 6) {
-            if (ObjTrio[0].step != 1) return 0;
-            SetWord(At(::bof3::Img(ObjTrio_addr) + 0x128), 0);
-            SetWord(At(::bof3::Img(ObjTrio_addr) + 0x12a), 0);
+            if (Party_Members[0].step != 1) return 0;
+            SetWord(At(::bof3::Img(Party_Members_addr) + 0x128), 0);
+            SetWord(At(::bof3::Img(Party_Members_addr) + 0x12a), 0);
             B(::bof3::Img(boss_se::at::kActKind.v)) = 0xFF;
             return 0;
         }
     } else if (round == 6) {
-        member = ObjTrio[0].state;
+        member = Party_Members[0].state;
     } else {
         return 0;
     }
-    if (member != 2 || ObjTrio[0].step != 0) return 0;
+    if (member != 2 || Party_Members[0].step != 0) return 0;
     B(::bof3::Img(at::kFlags.v)) |= 0x40;
     return 0;
 }
@@ -201,8 +201,8 @@ extern "C" unsigned char __cdecl Boss25_Event(unsigned code) {
 extern "C" void __cdecl Boss25_End(void) {
     const unsigned hp = BossSe_SavedHp;
     const unsigned ap = BossSe_SavedAp;
-    ObjTrio[0].hp = hp;
-    ObjTrio[0].ap = ap;
+    Party_Members[0].hp = hp;
+    Party_Members[0].ap = ap;
     MoveScript_PartyRecords[0x65] = 4;
     BH_AT(Handler, boss_se::at::kEndThird.v)();
 }
@@ -248,7 +248,7 @@ extern "C" unsigned char __cdecl Boss26_Event(unsigned code) {
         const unsigned char actor = B(::bof3::Img(at::kActor.v));
         const unsigned char target = B(::bof3::Img(boss_se::at::kTarget.v));
         if (actor == 3 && target <= 2) {
-            const auto w = static_cast<std::int16_t>(Word(At(::bof3::Img(ObjTrio_addr) + 0x128 + boss_se::at::kPartyStride * target)));
+            const auto w = static_cast<std::int16_t>(Word(At(::bof3::Img(Party_Members_addr) + 0x128 + boss_se::at::kPartyStride * target)));
             if (w > 0) {
                 BattleE1_SumB = S(BattleE1_SumB + static_cast<U>(static_cast<std::int32_t>(w)));
                 return 0;
@@ -265,7 +265,7 @@ extern "C" unsigned char __cdecl Boss26_Event(unsigned code) {
         return 0;
     }
     case 1:
-        if (BossSe_RoundSlot == 1 && Battle_Enemies[0].odds_index == 1) {
+        if (Battle_TurnCursor == 1 && Battle_Enemies[0].odds_index == 1) {
             const U flags = Battle_Enemies[0].flags_110 | 2;
             Battle_Enemies[0].state = 2;
             Battle_Enemies[0].flags_110 = S(flags);
@@ -286,14 +286,14 @@ extern "C" unsigned char __cdecl Boss26_Event(unsigned code) {
     }
 }
 
-// original 0x43C370: the end hook. For each party member 0..2 (ObjTrio) with
+// original 0x43C370: the end hook. For each party member 0..2 (Party_Members) with
 // +0 bit 0: Battle_RemoveFromTurnOrder(its +5); its +0x90 read after the call;
 // Sprite_Current = the member; Sprite_PoseFromSet(its +8 + 0x1C with +0x90 bit
 // 14, else + 4 - a byte, 0x8C5D80, 0x1800). Then variable 3 = 4 and a tail jump
 // to 0x446E20 (step 3).
 extern "C" void __cdecl Boss26_End(void) {
     for (unsigned m = 0; m < 3; ++m) {
-        unsigned char* const p = At(::bof3::Img(ObjTrio_addr) + m * boss_se::at::kPartyStride);
+        unsigned char* const p = At(::bof3::Img(Party_Members_addr) + m * boss_se::at::kPartyStride);
         auto* const member_rec = rv::As<records::PartyMember>(p);
         if ((member_rec->flags & 1) == 0) continue;
         BH_CALL(Battle_RemoveFromTurnOrder)(member_rec->actor);
@@ -346,8 +346,8 @@ extern "C" unsigned char __cdecl Boss27_Event(unsigned code) {
         // enemy or not. That mark is ours (achievements.cpp); the fight does not
         // see it.
         if (Battle_EndFlags == 0) {
-            const unsigned char who = B(::bof3::Img(at::kOrderBefore.v) + BossSe_RoundSlot);
-            if (who <= 2 && (At(::bof3::Img(ObjTrio_addr) + who * boss_sf::at::kPartyStride)[0x130] & 3) == 0) {
+            const unsigned char who = B(::bof3::Img(at::kOrderBefore.v) + Battle_TurnCursor);
+            if (who <= 2 && (At(::bof3::Img(Party_Members_addr) + who * boss_sf::at::kPartyStride)[0x130] & 3) == 0) {
                 bof3::Achievements_Fight27(bof3::Fight27::MemberActed);
                 if ((BossSe_Script & 8) == 0) {
                     const unsigned char script = BossSe_Script;
@@ -374,7 +374,7 @@ extern "C" unsigned char __cdecl Boss27_Event(unsigned code) {
     }
 }
 
-// original 0x43C5C0: the end hook. For each party member 0..2 (ObjTrio) with
+// original 0x43C5C0: the end hook. For each party member 0..2 (Party_Members) with
 // +0 bit 0: Battle_RemoveFromTurnOrder(its +5); its +0x90 read after the call;
 // Sprite_Current = the member; Sprite_PoseFromSet(its +8 + 0x1C with +0x90 bit
 // 14, else + 4 - a byte, 0x8C5D80, 0x1800) - set-up 26's loop (Boss26_End).
@@ -383,7 +383,7 @@ extern "C" unsigned char __cdecl Boss27_Event(unsigned code) {
 // standing); a tail jump to 0x446E20 (step 3).
 extern "C" void __cdecl Boss27_End(void) {
     for (unsigned m = 0; m < 3; ++m) {
-        unsigned char* const p = At(::bof3::Img(ObjTrio_addr) + m * boss_sf::at::kPartyStride);
+        unsigned char* const p = At(::bof3::Img(Party_Members_addr) + m * boss_sf::at::kPartyStride);
         auto* const member_rec = rv::As<records::PartyMember>(p);
         if ((member_rec->flags & 1) == 0) continue;
         BH_CALL(Battle_RemoveFromTurnOrder)(member_rec->actor);

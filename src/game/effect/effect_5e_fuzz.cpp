@@ -279,8 +279,8 @@ void Seed(unsigned k) {
         const U cell = static_cast<U>(static_cast<std::int16_t>(along ? x : z)) << 16;
         const U row = ((static_cast<U>(static_cast<std::int16_t>(along ? z : x)) + 1u) << 16) | 0x8000u;
         const U a = row + Near(), b = cell + PickOf(0, 0x10000, 0x20000) + Near();
-        SetLong(Mem(along ? (ObjTrio_addr + 0x38) : (ObjTrio_addr + 0x34)), static_cast<std::int32_t>(a));
-        SetLong(Mem(along ? (ObjTrio_addr + 0x34) : (ObjTrio_addr + 0x38)), static_cast<std::int32_t>(b));
+        SetLong(Mem(along ? (Party_Members_addr + 0x38) : (Party_Members_addr + 0x34)), static_cast<std::int32_t>(a));
+        SetLong(Mem(along ? (Party_Members_addr + 0x34) : (Party_Members_addr + 0x38)), static_cast<std::int32_t>(b));
     }
     Mem(::bof3::Img(at::kCounter.v))[0] = static_cast<unsigned char>(Cue());
     Field_Request = static_cast<unsigned char>(PickOf(0, 0, 1, 2, sh::Next()));
@@ -334,7 +334,7 @@ void Disturb(U h) {
     case 4: s[0xB] = static_cast<unsigned char>(v % 3); break;
     case 5: SetWord(s + 0x32, LidDraw(g_k) ? v % 3 : v); break;
     case 6: SetWord(s + 0x2E, Word(s + 0x2E) ^ 0x800u); break;
-    case 7: SetLong(Mem((v & 1) ? (ObjTrio_addr + 0x34) : (ObjTrio_addr + 0x38)), static_cast<std::int32_t>(Long(Mem((v & 1) ? (ObjTrio_addr + 0x34) : (ObjTrio_addr + 0x38))) + static_cast<std::int32_t>((v >> 1) & 0x3FFFF) - 0x20000)); break;
+    case 7: SetLong(Mem((v & 1) ? (Party_Members_addr + 0x34) : (Party_Members_addr + 0x38)), static_cast<std::int32_t>(Long(Mem((v & 1) ? (Party_Members_addr + 0x34) : (Party_Members_addr + 0x38))) + static_cast<std::int32_t>((v >> 1) & 0x3FFFF) - 0x20000)); break;
     case 8: s[8] = static_cast<unsigned char>(v & 1); break;
     default: break;
     }

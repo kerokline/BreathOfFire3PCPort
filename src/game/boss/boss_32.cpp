@@ -63,7 +63,7 @@ extern "C" void __cdecl Boss32_Setup(void) {
 }
 
 // original 0x43D270: the end hook. Won (0x904AE8 bit 1): for each party member
-// 0..2 (ObjTrio) with +0 bit 0 - Battle_RemoveFromTurnOrder(its +5), its +0x90
+// 0..2 (Party_Members) with +0 bit 0 - Battle_RemoveFromTurnOrder(its +5), its +0x90
 // read after the call, Sprite_Current = the member, Sprite_PoseFromSet(its +8
 // + 0x1C with +0x90 bit 14, else + 4 - a byte, 0x8C5D80, 0x1800); then
 // 0x904AE8 read, Music_Track = 0x6B, the chapter's step = 0xE, 0x904AE8 = the
@@ -75,7 +75,7 @@ extern "C" void __cdecl Boss32_End(void) {
         return;
     }
     for (unsigned m = 0; m < 3; ++m) {
-        unsigned char* const p = At(::bof3::Img(ObjTrio_addr) + m * at::kPartyStride);
+        unsigned char* const p = At(::bof3::Img(Party_Members_addr) + m * at::kPartyStride);
         auto* const member_rec = rv::As<records::PartyMember>(p);
         if ((member_rec->flags & 1) == 0) continue;
         BH_CALL(Battle_RemoveFromTurnOrder)(member_rec->actor);

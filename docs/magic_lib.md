@@ -77,7 +77,7 @@ the low byte of the pushed dword is read.
 | `0x4FC000` | `SpriteClut_RestoreFxRow` | `void (void)` | 7 |
 | `0x4FC0E0` | `MagicFx_CenterOnSide` | `void (void)` | 31 (29 overlays, one engine) |
 | `0x4FC260` | `BattleActor_FxSizeB` | `unsigned char (void)` | MAGIC009 |
-| `0x4FC2D0` | `MagicFx_FormationOffset` | `void (void)` | MAGIC120..124 |
+| `0x4FC2D0` | `MagicFx_DragonFormOffset` | `void (void)` | MAGIC120..124 |
 
 The nine already ours, for completeness: `FxDim_Dispatch` `0x4FAFF0`,
 `FxDim_Down` `0x4FB010`, `FxDim_Hold` `0x4FB050`, `FxDim_Up` `0x4FB070`
@@ -165,9 +165,9 @@ enemies with target bit 6, the party otherwise, nothing with bits 6 and 7.
 `BattleActor_FxSizeB` is `BattleActor_FxSize`'s twin one byte along (tables
 `FxSizeB_Table` / `FxSizeB_AltTable`, the enemy byte `0x8C5653 + 0x8C *
 type`); its caller stores it to `+9` as FxSize's do, so "a size" is the
-hypothesis. `MagicFx_FormationOffset` sets `+0xC` / `+0x10` from a pair of
-shorts in `MagicFx_FormationOffsets` by the row
-`MagicFx_FormationRows[byte 0x904B89]` and `+8 & 3`; "formation" for
+hypothesis. `MagicFx_DragonFormOffset` sets `+0xC` / `+0x10` from a pair of
+shorts in `MagicFx_DragonFormOffsets` by the row
+`MagicFx_DragonFormRows[byte 0x904B89]` and `+8 & 3`; "formation" for
 `0x904B89` is a guess.
 
 No divergence and no ledger entry: each function is a faithful
@@ -357,9 +357,9 @@ only in the function it touches.
 | FS1 | BattleActor_FxSizeB: bit 0 | BattleActor_FxSizeB 236 |
 | FS2 | BattleActor_FxSizeB: FxSize's enemy byte | BattleActor_FxSizeB 1,425 |
 | FS3 | BattleActor_FxSizeB: the first table for both | BattleActor_FxSizeB 251 |
-| FO1 | MagicFx_FormationOffset: +8 & 7 | MagicFx_FormationOffset 997 |
-| FO2 | MagicFx_FormationOffset: +0x10 the first short | MagicFx_FormationOffset 1,886 |
-| FO3 | MagicFx_FormationOffset: rows of 3 | MagicFx_FormationOffset 793 |
+| FO1 | MagicFx_DragonFormOffset: +8 & 7 | MagicFx_DragonFormOffset 997 |
+| FO2 | MagicFx_DragonFormOffset: +0x10 the first short | MagicFx_DragonFormOffset 1,886 |
+| FO3 | MagicFx_DragonFormOffset: rows of 3 | MagicFx_DragonFormOffset 793 |
 
 The thinnest are the re-reads across a call - L9 (8: the depth node's
 address recomputed after the link, shown only when the disturbance flips
@@ -408,7 +408,7 @@ For the coordinator to number; none is new in kind.
 - **Unchecked indices**: `BuffPopup_Draw`'s icon (9 cells; `MagicFx_BuffPopup`
   passes the caller's whole kind byte), `MagicFx_ApplyBuff`'s and
   `BuffPopupAt_Start`'s actor (past 10 reads beyond the enemy records),
-  `MagicFx_FormationOffset`'s two table indices.
+  `MagicFx_DragonFormOffset`'s two table indices.
 
 ## 7. What the route reaches, and cross-group calls
 

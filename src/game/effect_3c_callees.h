@@ -54,7 +54,7 @@ constexpr ::bof3::image::Va kKind6FCellsX{0x654AB4};   // kind 0x6F: four x cell
 // kStoryFlags: now Cond_Flags[0xa0] (symbols.toml). Cond_Flags' story row (Flags_Test's bank)
 
 // --- ranges -----------------------------------------------------------------------
-constexpr unsigned kObjTrioCount = 3;               // ObjTrio's records of 0x14C
+constexpr unsigned kObjTrioCount = 3;               // Party_Members's records of 0x14C
 constexpr std::uint32_t kObjTrioStride = 0x14C;
 constexpr unsigned kSpriteCount = 30;               // Sprite_Objects' records of 0xA4
 constexpr std::uint32_t kSpriteStride = 0xA4;

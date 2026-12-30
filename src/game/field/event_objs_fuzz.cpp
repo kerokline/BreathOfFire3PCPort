@@ -195,7 +195,7 @@ unsigned char __cdecl StubByteAt(short x, short y) {
     }
 }
 void __cdecl StubFloorHurt(unsigned kind) { Record(15, kind & 0xFF); Disturb(); }
-// Field_Bit80Tick reads Field_InputFlags and Field_State again after it.
+// Field_PoisonTick reads Field_InputFlags and Field_State again after it.
 void __cdecl StubFlash(unsigned n) {
     Record(16, n & 0xFF);
     const std::uint32_t h = Hash(3);
@@ -322,8 +322,8 @@ const Clone kClones[kCount] = {
     {"Field_TileD0", 0x534920, 0x62, CALLS(kTileCalls), 0, true},
     {"Field_TileA4", 0x534990, 0x62, CALLS(kTileCalls), 0, true},
     {"Field_FloorDamage", 0x534A00, 0x220, CALLS(kFloorCalls), 0, false},
-    {"Field_Bit80Tick", 0x534F10, 0x1A4, CALLS(kBit80Calls), 0, false},
-    {"Field_Bit20Tick", 0x5350C0, 0x56, nullptr, 0, 0, false},
+    {"Field_PoisonTick", 0x534F10, 0x1A4, CALLS(kBit80Calls), 0, false},
+    {"Field_ConfusionTick", 0x5350C0, 0x56, nullptr, 0, 0, false},
     {"Field_Tile89", 0x535120, 0x27, CALLS(kTile8xCalls), 1, true},
     {"Field_TileTurn", 0x535150, 0xE7, CALLS(kTileTurnCalls), 3, true},
     {"Field_Tile8A", 0x535240, 0x27, CALLS(kTile8xCalls), 1, true},
@@ -350,8 +350,8 @@ const void* Ours(unsigned k) {
     case kTileD0: return f(&Field_TileD0);
     case kTileA4: return f(&Field_TileA4);
     case kFloorDamage: return f(&Field_FloorDamage);
-    case kBit80: return f(&Field_Bit80Tick);
-    case kBit20: return f(&Field_Bit20Tick);
+    case kBit80: return f(&Field_PoisonTick);
+    case kBit20: return f(&Field_ConfusionTick);
     case kTile89: return f(&Field_Tile89);
     case kTileTurn: return f(&Field_TileTurn);
     case kTile8A: return f(&Field_Tile8A);
@@ -390,8 +390,8 @@ std::uint32_t Run(const void* fn, const Clone& c, const Args& x) {
 // One block from SharedScratch through the 256th actor record's equipment
 // bytes: the slope byte, Field_ScriptFlags, every record an index byte can
 // name (0x903A70 + 255 * 0xA4 + 0x18), the party list and its 256-byte reach,
-// MoveScript_FAWord, Field_InputFlags, Field_ScriptFlags2, the Field_State
-// pointer and Field_Kind2Z / X. Then Sprite_Current, MoveScript_F3Divisor and
+// MapView_FollowRise, Field_InputFlags, Field_ScriptFlags2, the Field_State
+// pointer and Field_Kind2Z / X. Then Sprite_Current, MapView_FollowStep and
 // Gfx_ClutStripDirty; and, for the one function each that writes them, the
 // 256 CLUTs of row 15 and 256 effect objects (a whole index byte's reach).
 constexpr std::uint32_t kBlockAt = SharedScratch_addr;
@@ -471,7 +471,7 @@ Args Generate(unsigned k, State& input) {
         static constexpr unsigned char kSafe[] = {1, 2, 3, 4, 5, 14, 15};
         for (auto& f : g_field) f[0x128] = kSafe[Next() % sizeof kSafe];
     }
-    // Field_Bit80Tick's countdown ends from 1.
+    // Field_PoisonTick's countdown ends from 1.
     if (k == kBit80 && OneIn(2)) g_field[0][0x124] = 1;
     Sprite_Current = g_sprite[0];
     Field_State = g_field[0];
@@ -481,10 +481,10 @@ Args Generate(unsigned k, State& input) {
     if (OneIn(3)) Field_ScriptFlags = static_cast<unsigned short>(Field_ScriptFlags & 0xEFF7u);
     Field_ScriptFlags2 = static_cast<unsigned short>(Next() & (OneIn(2) ? 0xFFF7u : 0xFFFFu));
     Field_InputFlags = static_cast<unsigned char>(Next());
-    MoveScript_F3Divisor = static_cast<short>(Next());
+    MapView_FollowStep = static_cast<short>(Next());
     Field_Kind2X = static_cast<std::int32_t>(Next());
     Field_Kind2Z = static_cast<std::int32_t>(Next());
-    MoveScript_FAWord = static_cast<unsigned short>(Next());
+    MapView_FollowRise = static_cast<unsigned short>(Next());
     Gfx_ClutStripDirty = static_cast<unsigned char>(Next());
     // The records' state and equipment bytes, the codes the tests look for
     // seeded; the party list, mostly members 0..7.

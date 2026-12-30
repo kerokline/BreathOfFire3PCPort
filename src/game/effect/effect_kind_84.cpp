@@ -95,8 +95,8 @@ void Again() {
 // Field_State the third member's object; its x at 0x34 cells or past it
 // (signed): true, with 0x903849 0xFF, 0x90384A / B 0 and the step 0x14.
 bool PastLine() {
-    const std::int32_t x = ObjTrio[2].x;
-    Field_State = P(::bof3::Img(ObjTrio_addr) + 0x298);
+    const std::int32_t x = Party_Members[2].x;
+    Field_State = P(::bof3::Img(Party_Members_addr) + 0x298);
     if (x < at::kTrio2Line) return false;
     B(::bof3::Img(effect_4a::at::kCounterB.v)) = 0xFF;
     B(::bof3::Img(effect_4a::at::kCounterC.v)) = 0;
@@ -137,10 +137,10 @@ extern "C" void __cdecl EffectKind83_Count18(void) {
 // Effect_Release.
 extern "C" void __cdecl EffectKind83_Finish(void) {
     const U object_x = static_cast<std::uint32_t>(Sprite_Objects[0].x);
-    const U leader_x = static_cast<std::uint32_t>(ObjTrio[0].x);
+    const U leader_x = static_cast<std::uint32_t>(Party_Members[0].x);
     unsigned char* const s = S();
     auto* const so = rv::As<records::EffectObject>(s);
-    Field_State = rv::Bytes(ObjTrio);
+    Field_State = rv::Bytes(Party_Members);
     so->x = leader_x - object_x;
     MoveScript_PartyRecords[0x65] = 0x1E;
     SH_CALL(Effect_Release)();

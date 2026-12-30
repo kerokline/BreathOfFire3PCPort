@@ -196,9 +196,9 @@ void FildAdd(std::int32_t v, const void* c, void* o) {
 
 void CopyDword(unsigned char* to, const unsigned char* from) { std::memcpy(to, from, 4); }
 
-// kinds 0xF's windows: ObjTrio 0's +3 at 3 or more names the option bit.
+// kinds 0xF's windows: Party_Members 0's +3 at 3 or more names the option bit.
 U OptionBits() {
-    if (ObjTrio[0].state3 < 3) return 0;
+    if (Party_Members[0].state3 < 3) return 0;
     return 1u << (S()[6] & 31);
 }
 
@@ -255,12 +255,12 @@ void PanelKind() {
     const unsigned char count = B(::bof3::Img(at::kKindCounts.v) + static_cast<U>(static_cast<std::int32_t>(static_cast<std::int16_t>(rv::As<records::EffectObject>(a)->height_whole))));
     const U icon_x = a[9] * 48u + 0x80;
     if (count != 0) {
-        SH_CALL(FieldPanel_DrawKindIcon)(static_cast<int>(icon_x), 0x5B, a[0x3E]);
+        SH_CALL(FishingPanel_DrawKindIcon)(static_cast<int>(icon_x), 0x5B, a[0x3E]);
         a = S();
-        SH_CALL(FieldPanel_DrawKindRow)(a[0x3E], B(::bof3::Img(at::kKindCounts.v) + static_cast<U>(static_cast<std::int32_t>(static_cast<std::int16_t>(rv::As<records::EffectObject>(a)->height_whole)))), a[9]);
+        SH_CALL(FishingPanel_DrawKindRow)(a[0x3E], B(::bof3::Img(at::kKindCounts.v) + static_cast<U>(static_cast<std::int32_t>(static_cast<std::int16_t>(rv::As<records::EffectObject>(a)->height_whole)))), a[9]);
     } else {
-        SH_CALL(FieldPanel_DrawKindIcon)(static_cast<int>(icon_x), 0x5B, 0xFF);
-        SH_CALL(FieldPanel_DrawKindRow)(0xFF, 0, S()[9]);
+        SH_CALL(FishingPanel_DrawKindIcon)(static_cast<int>(icon_x), 0x5B, 0xFF);
+        SH_CALL(FishingPanel_DrawKindRow)(0xFF, 0, S()[9]);
     }
 }
 
@@ -268,21 +268,21 @@ void PanelKind() {
 // the header at (0, 0x4E), the row at 0; whether the kind has a count (_Panel
 // goes on by it, read before the row's call).
 bool PanelRow() {
-    SH_CALL(FieldPanel_DrawHeader)(0, 0x4E);
+    SH_CALL(FishingPanel_DrawHeader)(0, 0x4E);
     unsigned char* const a = S();
     const unsigned char count = B(::bof3::Img(at::kKindCounts.v) + static_cast<U>(static_cast<std::int32_t>(static_cast<std::int16_t>(rv::As<records::EffectObject>(a)->height_whole))));
     if (count != 0)
-        SH_CALL(FieldPanel_DrawKindRow)(a[0x3E], count, 0);
+        SH_CALL(FishingPanel_DrawKindRow)(a[0x3E], count, 0);
     else
-        SH_CALL(FieldPanel_DrawKindRow)(0xFF, 0, 0);
+        SH_CALL(FishingPanel_DrawKindRow)(0xFF, 0, 0);
     return count != 0;
 }
 
 // The panel's tail: the total at (0xB0, 0x9C), the message 0xFFFF at (8,
 // 0x94), the title 0x468A40, the window at 0x12 and the option boxes.
 void PanelTail() {
-    SH_CALL(FieldPanel_DrawTotal)(0xB0, 0x9C);
-    SH_CALL(FieldPanel_DrawMessage)(8, 0x94, 0xFFFF);
+    SH_CALL(FishingPanel_DrawTotal)(0xB0, 0x9C);
+    SH_CALL(FishingPanel_DrawMessage)(8, 0x94, 0xFFFF);
     PanelTitle();
     WindowBox(0x14, 0x12, 0x118, 0x13, 0);
     OptionBoxes(0x58, 0x28, OptionBits());
@@ -299,9 +299,9 @@ void PanelSlide(int delta, bool minus_when_eight_clear) {
     const U slide = a[9] * 48u;
     const U x = minus ? 0x80u - slide : slide + 0x80u;
     if (B(::bof3::Img(at::kKindCounts.v) + static_cast<U>(static_cast<std::int32_t>(static_cast<std::int16_t>(rv::As<records::EffectObject>(a)->height_whole)))) != 0)
-        SH_CALL(FieldPanel_DrawKindIcon)(static_cast<int>(x), 0x5B, a[0x3E]);
+        SH_CALL(FishingPanel_DrawKindIcon)(static_cast<int>(x), 0x5B, a[0x3E]);
     else
-        SH_CALL(FieldPanel_DrawKindIcon)(static_cast<int>(x), 0x5B, 0xFF);
+        SH_CALL(FishingPanel_DrawKindIcon)(static_cast<int>(x), 0x5B, 0xFF);
     PanelTail();
 }
 
@@ -421,7 +421,7 @@ void DrawAt(int x, int y, int colour, int count, const unsigned char* text) {
 // The toggles' bits the list states hand EffectKind0F_DrawToggles: 1 << +6
 // (the shift count masked to 5 bits, as shl masks it) once the leader's +3 is
 // 3 or more, else none.
-U ToggleBits() { return ObjTrio[0].state3 >= 3 ? 1u << (Sc()[6] & 31) : 0u; }
+U ToggleBits() { return Party_Members[0].state3 >= 3 ? 1u << (Sc()[6] & 31) : 0u; }
 
 // The pose every sub-kind's first step gives the record (Sprite_* read it as a
 // sprite): +0x24 = 0x80, +0x29, +0x2A, the screen place +0x2E / +0x30, and the
@@ -523,10 +523,10 @@ void Panel(U upper) { SH_CALL(EffectHud_Draw)(0xC, static_cast<int>(upper | Word
 
 U HiRest4f(const void* p) { return Key(p) & 0xFFFF0000u; }
 
-// Palette 0x7B: entries 1..30 the leader's palette (ObjTrio 0's +0x27) with bit
+// Palette 0x7B: entries 1..30 the leader's palette (Party_Members 0's +0x27) with bit
 // 15 set, entries 0 and 31 zero; Gfx_ClutStripDirty is set by the callers.
 void TintPalette() {
-    const U from = ::bof3::Img(Gfx_ClutStrip_addr) + 2 + static_cast<std::uint32_t>(ObjTrio[0].clut) * at::kClutBytes;
+    const U from = ::bof3::Img(Gfx_ClutStrip_addr) + 2 + static_cast<std::uint32_t>(Party_Members[0].clut) * at::kClutBytes;
     for (U i = 0; i < 30; ++i) SetWRest4f(::bof3::Img(at::kClut7B.v) + 2 + 2 * i, WRest4f(from + 2 * i) | 0x8000);
     Gfx_ClutStrip[0xf60] = 0;
     Gfx_ClutStrip[0xf7f] = 0;
@@ -558,10 +558,10 @@ extern "C" void __cdecl EffectKind02_Run(void) { Run("EffectKind02_Run", ::bof3:
 // the colour 0; the panel's y +0x10 0xF0; +1 up.
 extern "C" void __cdecl EffectKind02_Start(void) {
     unsigned char* const s = S();
-    s[0x25] = ObjTrio[0].tex_slot;
-    s[0x26] = ObjTrio[0].tex_row;
-    s[0x27] = ObjTrio[0].clut;
-    s[0x28] = ObjTrio[0].clut_mode;
+    s[0x25] = Party_Members[0].tex_slot;
+    s[0x26] = Party_Members[0].tex_row;
+    s[0x27] = Party_Members[0].clut;
+    s[0x28] = Party_Members[0].clut_mode;
     s[0x29] = 2;
     s[0x24] = 0x80;
     rv::As<records::EffectObject>(s)->screen_x = 0x39;
@@ -650,19 +650,19 @@ extern "C" void __cdecl EffectKind02_Mode1Brighten(void) {
 // +0x5A copied; Sprite_QueueOverlay (a tail jmp).
 extern "C" void __cdecl EffectKind02_CopyLeader(void) {
     unsigned char* const s = S();
-    if (ObjTrio[0].step == 1) {
+    if (Party_Members[0].step == 1) {
         s[2] = 0;
         return;
     }
     if (Above38()) s[2] = 3;
-    s[0x2A] = ObjTrio[0].flip;
-    s[0x49] = ObjTrio[0].script_steps;
-    s[0x4A] = ObjTrio[0].script_hold;
-    s[0x4B] = ObjTrio[0].animation;
-    rv::As<records::EffectObject>(s)->script = ObjTrio[0].script;
-    rv::As<records::EffectObject>(s)->frames = ObjTrio[0].frames;
-    rv::As<records::EffectObject>(s)->script_pos = ObjTrio[0].script_pos;
-    rv::As<records::EffectObject>(s)->frame_word = ObjTrio[0].frame_word;
+    s[0x2A] = Party_Members[0].flip;
+    s[0x49] = Party_Members[0].script_steps;
+    s[0x4A] = Party_Members[0].script_hold;
+    s[0x4B] = Party_Members[0].animation;
+    rv::As<records::EffectObject>(s)->script = Party_Members[0].script;
+    rv::As<records::EffectObject>(s)->frames = Party_Members[0].frames;
+    rv::As<records::EffectObject>(s)->script_pos = Party_Members[0].script_pos;
+    rv::As<records::EffectObject>(s)->frame_word = Party_Members[0].frame_word;
     SH_CALL(Sprite_QueueOverlay)();
 }
 
@@ -706,7 +706,7 @@ extern "C" void __cdecl EffectKind02_Mode3Darken(void) {
 // +3 = 0; else while the word 0x905E62 is below 0x38 (s16), +2 = 1 and +3 = 0.
 extern "C" void __cdecl EffectKind02_Mode3Wait(void) {
     unsigned char* const s = S();
-    if (ObjTrio[0].step == 1) {
+    if (Party_Members[0].step == 1) {
         s[2] = 0;
         s[3] = 0;
         return;
@@ -722,7 +722,7 @@ extern "C" void __cdecl EffectKind02_Mode3Wait(void) {
 // record 0's +0x3A (0 when negative or when record 0's +1 is 0) printed
 // ("%d", Boss26Fx_CountFormat) into the text scratch and drawn with
 // Text_DrawFont12 at (x + 0xEE, y + 0x1A), colour 2 when the count is 0x32 or
-// more, ObjTrio 0's +2 is 4 and Frame_Counter has bit 2, else 0; then
+// more, Party_Members 0's +2 is 4 and Frame_Counter has bit 2, else 0; then
 // EffectHud_DrawGauge(x, y). PSX 0x801D159C (callers).
 extern "C" void __cdecl EffectHud_Draw(int x, int y) {
     const U ux = static_cast<U>(x), uy = static_cast<U>(y);
@@ -738,7 +738,7 @@ extern "C" void __cdecl EffectHud_Draw(int x, int y) {
     }
     SH_CALL(Crt_sprintf)(reinterpret_cast<char*>(At(::bof3::Img(at::kTextBuffer.v))), reinterpret_cast<const char*>(At(::bof3::Img(Boss26Fx_CountFormat_addr))),
                          static_cast<int>(count));
-    const int colour = (count >= 0x32 && ObjTrio[0].step == 4 && (Frame_Counter & 4) != 0) ? 2 : 0;
+    const int colour = (count >= 0x32 && Party_Members[0].step == 4 && (Frame_Counter & 4) != 0) ? 2 : 0;
     SH_CALL(Text_DrawFont12)(x + 0xEE, y + 0x1A, colour, At(::bof3::Img(at::kTextBuffer.v)));
     SH_CALL(EffectHud_DrawGauge)(x, y);
 }
@@ -872,7 +872,7 @@ extern "C" void __cdecl EffectKind03_Start(void) {
 // (a negative +0x10 that reaches 0 or more becomes -1), +0xC += +0x10,
 // bouncing off 0xFF (+0x10 negated) and stopping at 0 (+0x10 0); nothing when
 // +0x18 is 0. Then the draw mode (0, 2), panel sprite 0x10 at (0x87, 0xB4),
-// EffectHud_TwoBars(0x88, 0xCB, +0xC * 0x60 / 255, 2); when ObjTrio 0's +2 is
+// EffectHud_TwoBars(0x88, 0xCB, +0xC * 0x60 / 255, 2); when Party_Members 0's +2 is
 // 3, the screen word +0x2E = 0xB8, +0x30 = 0xD1, +1 up. PSX 0x801D1CF0.
 extern "C" void __cdecl EffectKind03_Fade(void) {
     unsigned char* a = S();
@@ -930,7 +930,7 @@ extern "C" void __cdecl EffectKind03_Fade(void) {
     DrawSprite(0x10, 2, 0x87, 0xB4);
     const std::int32_t scaled = static_cast<std::int32_t>(rv::As<records::EffectWork>(S())->work_0c * 0x60u);
     SH_CALL(EffectHud_TwoBars)(0x88, 0xCB, scaled / 255, 2);
-    if (ObjTrio[0].step != 3) return;
+    if (Party_Members[0].step != 3) return;
     rv::Store<std::uint32_t>(rv::As<records::EffectWork>(S())->work_2e, 0xB8);
     rv::Store<std::uint32_t>(rv::As<records::EffectWork>(S())->work_30, 0xD1);
     S()[1] = static_cast<unsigned char>(S()[1] + 1);
@@ -981,7 +981,7 @@ extern "C" void __cdecl EffectHud_TwoBars(int x, int y, int w, unsigned slot) {
 // +0x30 - 0x18), slot 2. PSX 0x801D1F38 (table-anchored).
 extern "C" void __cdecl EffectKind03_ShowName(void) {
     const U name = (Frame_Counter & 0x40) != 0 ? ::bof3::Img(at::kAccessoryNames) + (L(::bof3::Img(at::kAccessoryA.v)) & 0xFF) * 0x18u
-                                               : ::bof3::Img(at::kAccessoryNames) + CharStats_ExtraItem * 0x18u;
+                                               : ::bof3::Img(at::kAccessoryNames) + Fishing_Lure * 0x18u;
     DrawText(0x8A, 0xC8, 0, FishingText_NameCount(), name);   // DIV-0069: 12 under a Latin overlay, else 8
     const unsigned char* const set = PtrAt(::bof3::Img(at::kPanelSet.v));
     const auto left = static_cast<signed char>(rv::Bytes(Effect_Objects)[0x7] - set[0xF]);
@@ -1014,14 +1014,14 @@ extern "C" void __cdecl EffectKind05_Run(void) { Run("EffectKind05_Run", ::bof3:
 // - 0x8000, its height word +0x3E the elevation there + 0x100; the rise +0x10
 // = the parameters' byte [2] * record 2's +0xC / 255 + 8 (signed), +6 = that
 // / 15, at most 3; +0x10 = +0x38 - (+0x10 << 15) (the height to reach, as a
-// z); Field_Kind2Z that clamped; MoveScript_F3Divisor 0; +0xC 0; +0x14 / +0x20
+// z); Field_Kind2Z that clamped; MapView_FollowStep 0; +0xC 0; +0x14 / +0x20
 // from 0x653B24's row +6; the sprite bytes cleared; Sprite_SetAnimationBank
 // (the word +0xC of the block 0x939A24 points at), Sprite_SetAnimation(1); a
 // kind-0xA record spawned (+0 1, +5 0xA) when Effect_FindFree has one; +7 =
 // the block's byte +0xF; +1 up. PSX 0x801D2108 (callers).
 extern "C" void __cdecl EffectKind05_Start(void) {
-    rv::Store<U>(rv::Current<records::EffectObject>()->x, static_cast<std::uint32_t>(ObjTrio[0].x));
-    rv::Store<U>(rv::Current<records::EffectObject>()->z, static_cast<std::uint32_t>(ObjTrio[0].z) - 0x8000u);
+    rv::Store<U>(rv::Current<records::EffectObject>()->x, static_cast<std::uint32_t>(Party_Members[0].x));
+    rv::Store<U>(rv::Current<records::EffectObject>()->z, static_cast<std::uint32_t>(Party_Members[0].z) - 0x8000u);
     unsigned char* s = S();
     const std::int32_t h = SH_CALL(AreaMap_Elevation)(rv::As<records::EffectObject>(s)->x, rv::As<records::EffectObject>(s)->z);
     rv::Store<std::uint32_t>(rv::As<records::EffectObject>(S())->height_whole, static_cast<U>(h) + 0x100);
@@ -1038,7 +1038,7 @@ extern "C" void __cdecl EffectKind05_Start(void) {
     rv::Store<std::uint32_t>(rv::As<records::EffectWork>(s)->work_10, static_cast<std::uint32_t>(rv::As<records::EffectObject>(s)->z) - (rv::As<records::EffectWork>(s)->work_10 << 15));
     s = S();
     Kind2ZClamp(SL(s + 0x10));
-    MoveScript_F3Divisor = 0;
+    MapView_FollowStep = 0;
     rv::Store<std::uint32_t>(rv::As<records::EffectWork>(s)->work_0c, 0);
     rv::Store<std::uint32_t>(rv::As<records::EffectObject>(S())->step_y, L(::bof3::Img(at::kKind05Rise.v) + S()[6] * 8u));
     rv::Store<std::uint32_t>(rv::As<records::EffectObject>(S())->work_20, L(::bof3::Img(at::kKind05Rise.v) + 4 + S()[6] * 8u));
@@ -1071,11 +1071,11 @@ extern "C" void __cdecl EffectKind05_Start(void) {
 // original 0x465540 (EffectKind05_States[2]; PSX 0x801D23F0): Field_Kind2Z the target +0x10
 // clamped; at the target (z +0x38 equal to it): Sound_PlayEffect(0x201), the
 // rise and its step +0x14 / +0x20, the height +0x3C, +9 and +0xA cleared, and
-// unless Field_Kind2Hold, +0x10 0, MoveScript_F3Divisor 0 and +1 up;
+// unless Field_Kind2Hold, +0x10 0, MapView_FollowStep 0 and +1 up;
 // Sprite_SetAnimation(4), Sprite_UpdateScreen. Otherwise: at the row's offset
 // from the target, +0x20 = the row's step; +0x14 += +0x20; past the offset
 // with +0x14 negative, both 0; x += +0xC, z -= 0x4000, the height += +0x14;
-// MoveScript_F3Divisor 0x40 at z 0x3C0000; Sprite_ScriptTick,
+// MapView_FollowStep 0x40 at z 0x3C0000; Sprite_ScriptTick,
 // Sprite_UpdateScreen. PSX 0x801D23F0 (callers).
 extern "C" void __cdecl EffectKind05_Rise(void) {
     unsigned char* a = S();
@@ -1092,7 +1092,7 @@ extern "C" void __cdecl EffectKind05_Rise(void) {
         if (Field_Kind2Hold == 0) {
             rv::Store<std::uint32_t>(rv::As<records::EffectWork>(S())->work_10, 0);
             a = S();
-            MoveScript_F3Divisor = 0;
+            MapView_FollowStep = 0;
             a[1] = static_cast<unsigned char>(a[1] + 1);
         }
         SH_CALL(Sprite_SetAnimation)(4);
@@ -1119,7 +1119,7 @@ extern "C" void __cdecl EffectKind05_Rise(void) {
     a = S();
     rv::As<records::EffectObject>(a)->height = static_cast<std::uint32_t>(rv::As<records::EffectObject>(a)->height) + static_cast<std::uint32_t>(rv::As<records::EffectObject>(a)->step_y);
     a = S();
-    if (static_cast<std::uint32_t>(rv::As<records::EffectObject>(a)->z) == 0x3C0000) MoveScript_F3Divisor = 0x40;
+    if (static_cast<std::uint32_t>(rv::As<records::EffectObject>(a)->z) == 0x3C0000) MapView_FollowStep = 0x40;
     SH_CALL(Sprite_ScriptTick)();
     SH_CALL(Sprite_UpdateScreen)();
 }
@@ -1218,9 +1218,9 @@ extern "C" void __cdecl EffectKind05_Bounce(void) {
 // (a tail jump). PSX 0x801D28D8.
 extern "C" void __cdecl EffectKind05_Follow(void) {
     SH_CALL(Sprite_EnsureAnimation)(SL(At(::bof3::Img(Effect_Objects_addr) + 0x280 + 0x10)) >= 0 ? 3 : 2);
-    rv::Store<U>(rv::Current<records::EffectObject>()->x, static_cast<std::uint32_t>(rv::As<records::SpriteObject>(Object("EffectKind05_Follow", Effect1a_PanelObject))->x));
-    rv::Store<U>(rv::Current<records::EffectObject>()->z, static_cast<std::uint32_t>(rv::As<records::SpriteObject>(Object("EffectKind05_Follow", Effect1a_PanelObject))->z));
-    rv::Store<std::uint32_t>(rv::As<records::EffectObject>(S())->height_whole, static_cast<std::uint32_t>(rv::As<records::SpriteObject>(Object("EffectKind05_Follow", Effect1a_PanelObject))->height_whole));
+    rv::Store<U>(rv::Current<records::EffectObject>()->x, static_cast<std::uint32_t>(rv::As<records::SpriteObject>(Object("EffectKind05_Follow", FishingPanel_Object))->x));
+    rv::Store<U>(rv::Current<records::EffectObject>()->z, static_cast<std::uint32_t>(rv::As<records::SpriteObject>(Object("EffectKind05_Follow", FishingPanel_Object))->z));
+    rv::Store<std::uint32_t>(rv::As<records::EffectObject>(S())->height_whole, static_cast<std::uint32_t>(rv::As<records::SpriteObject>(Object("EffectKind05_Follow", FishingPanel_Object))->height_whole));
     SH_CALL(Sprite_ScriptTick)();
     DepthPair();
 }
@@ -1293,7 +1293,7 @@ extern "C" void __cdecl EffectKind0C_Start(void) {
 // blinking when the object's +0xA + 0xB9 lies outside the mark. When the
 // object's +1 is 4: a LINE_F2 (136, 211) - (its +0x9A * 0x60 / 256 + 0x88,
 // 211), red, slot 2; EffectHud_DrawArrow at (its +0xA + 0xB9 held to
-// 0x90..0xE4, 0xCB), flipped while its +0x10 is not negative; and when ObjTrio
+// 0x90..0xE4, 0xCB), flipped while its +0x10 is not negative; and when Party_Members
 // 0's +2 is 4 and the object's +4 is not 3, Sound_PlayEffect(0x207) every
 // 16th frame the arrow lies outside the mark. PSX 0x801D2DC0 (callers).
 extern "C" void __cdecl EffectKind0C_Aim(void) {
@@ -1305,7 +1305,7 @@ extern "C" void __cdecl EffectKind0C_Aim(void) {
     if (rv::As<records::EffectWork>(a)->work_10 == 0) {
         const unsigned margin = PtrAt(::bof3::Img(at::kPanelScript.v))[3] * 4u + 0xC;
         const std::int16_t pos = static_cast<std::int16_t>(static_cast<std::uint32_t>(rv::As<records::EffectWork>(a)->work_30));
-        const signed char aim = static_cast<signed char>(Object(kWho, Effect1a_PanelObject)[0xA]);
+        const signed char aim = static_cast<signed char>(Object(kWho, FishingPanel_Object)[0xA]);
         const std::int32_t near_hi = pos + static_cast<std::int32_t>(margin);
         const std::int32_t near_lo = pos - static_cast<std::int32_t>(margin);
         if (aim > near_hi || aim < near_lo) {
@@ -1354,14 +1354,14 @@ extern "C" void __cdecl EffectKind0C_Aim(void) {
     a = S();
     const auto left = static_cast<std::uint16_t>(W(a + 0x30) - 4 * b3b + 0xAD);
     const auto right = static_cast<std::uint16_t>(left + 8 * b3b + 0x18);
-    const auto aim = static_cast<std::int16_t>(static_cast<signed char>(Object(kWho, Effect1a_PanelObject)[0xA]) + 0xB9);
+    const auto aim = static_cast<std::int16_t>(static_cast<signed char>(Object(kWho, FishingPanel_Object)[0xA]) + 0xB9);
     const bool outside = aim > static_cast<std::int16_t>(right) || aim < static_cast<std::int16_t>(left);
     SH_CALL(EffectHud_DrawMark)(left, 0xCB, width, static_cast<unsigned char>((a[0xA] & 7) << 1), 2, outside ? 1 : 0);
-    if (Object(kWho, Effect1a_PanelObject)[1] != 4) return;
+    if (Object(kWho, FishingPanel_Object)[1] != 4) return;
     p = Gfx_PacketNext;
     SH_CALL(Gpu_SetLineF2)(p);
     SetL(p + 8, 0x43080000);
-    const std::int32_t scaled = static_cast<std::int32_t>(static_cast<std::uint32_t>(static_cast<std::int16_t>(rv::As<records::SpriteObject>(Object(kWho, Effect1a_PanelObject))->half_d)) * 0x60u);
+    const std::int32_t scaled = static_cast<std::int32_t>(static_cast<std::uint32_t>(static_cast<std::int16_t>(rv::As<records::SpriteObject>(Object(kWho, FishingPanel_Object))->half_d)) * 0x60u);
     p[4] = 0x80;
     p[5] = 0;
     p[6] = 0;
@@ -1369,15 +1369,15 @@ extern "C" void __cdecl EffectKind0C_Aim(void) {
     SetL(p + 0x18, 0x43530000);
     Fild(scaled / 256 + 0x88, p + 0x14);
     SH_CALL(Gfx_CommitPrim)(2, 0x20);
-    const unsigned flip = rv::As<records::SpriteObject>(Object(kWho, Effect1a_PanelObject))->step_z >= 0 ? 1 : 0;
+    const unsigned flip = rv::As<records::SpriteObject>(Object(kWho, FishingPanel_Object))->step_z >= 0 ? 1 : 0;
     std::int16_t arrow = aim;
     if (arrow < 0x90)
         arrow = 0x90;
     else if (arrow > 0xE4)
         arrow = 0xE4;
     SH_CALL(EffectHud_DrawArrow)(static_cast<std::uint16_t>(arrow), 0xCB, flip, 2);
-    if (ObjTrio[0].step != 4) return;
-    if (Object(kWho, Effect1a_PanelObject)[4] == 3) return;
+    if (Party_Members[0].step != 4) return;
+    if (Object(kWho, FishingPanel_Object)[4] == 3) return;
     if (arrow <= static_cast<std::int16_t>(right) && arrow >= static_cast<std::int16_t>(left)) return;
     if ((Frame_Counter & 0xF) != 0) return;
     SH_CALL(Sound_PlayEffect)(0x207);
@@ -1879,7 +1879,7 @@ extern "C" void __cdecl EffectKind1A_Start(void) {
 // original 0x466840 (EffectKind1A_States[2]; PSX 0x801D4394): +9 down; at 0 +0xB = 1 and +1
 // up (to 4 when +7 has bit 0). The window sliding in by +9 (its y 0x12 - 16 *
 // +9, the option boxes at 0x58 + 45 * +9 with none set) until +0xB, then in
-// place with ObjTrio 0's option bit; the member rows at 0x10 - 45 * +9; item
+// place with Party_Members 0's option bit; the member rows at 0x10 - 45 * +9; item
 // list A (+7 bit 0 clear) or B at 0xA4 + 45 * +9. PSX 0x801D4394.
 extern "C" void __cdecl EffectKind1A_Open(void) {
     S()[9] = static_cast<unsigned char>(S()[9] - 1);
@@ -1896,7 +1896,7 @@ extern "C" void __cdecl EffectKind1A_Open(void) {
 }
 
 // original 0x466950 (EffectKind1A_States[3]; PSX 0x801D458C): the window at 0x12, the option
-// boxes with ObjTrio 0's option bit, the member rows at 0x10, item list A at
+// boxes with Party_Members 0's option bit, the member rows at 0x10, item list A at
 // 0xA4. PSX 0x801D458C.
 extern "C" void __cdecl EffectKind1A_ItemsA(void) {
     WindowBox(0x14, 0x12, 0x118, 0x13, 0);
@@ -1968,10 +1968,10 @@ extern "C" void __cdecl EffectKind1A_FindKind(void) {
 extern "C" void __cdecl EffectKind1A_PanelIn(void) {
     S()[9] = static_cast<unsigned char>(S()[9] - 1);
     const unsigned char nine = S()[9];
-    SH_CALL(FieldPanel_DrawHeader)(-80 * static_cast<int>(nine), 0x4E);
+    SH_CALL(FishingPanel_DrawHeader)(-80 * static_cast<int>(nine), 0x4E);
     PanelKind();
-    SH_CALL(FieldPanel_DrawTotal)(0xB0, static_cast<int>(S()[9] * 30u + 0x9C));
-    SH_CALL(FieldPanel_DrawMessage)(8, static_cast<int>(S()[9] * 30u + 0x94), 0xFFFF);
+    SH_CALL(FishingPanel_DrawTotal)(0xB0, static_cast<int>(S()[9] * 30u + 0x9C));
+    SH_CALL(FishingPanel_DrawMessage)(8, static_cast<int>(S()[9] * 30u + 0x94), 0xFFFF);
     WindowBox(0x14, 0x12, 0x118, 0x13, 0);
     OptionBoxes(0x58, 0x28, OptionBits());
     unsigned char* const a = S();
@@ -1984,13 +1984,13 @@ extern "C" void __cdecl EffectKind1A_PanelIn(void) {
 // window and the option boxes. PSX 0x801D4B7C.
 extern "C" void __cdecl EffectKind1A_Panel(void) {
     if (PanelRow()) {
-        SH_CALL(FieldPanel_DrawKindIcon)(0x80, 0x5B, S()[0x3E]);
-        SH_CALL(FieldPanel_DrawMessage)(8, 0x94, static_cast<std::uint32_t>(static_cast<std::uint16_t>(rv::As<records::EffectObject>(S())->height_whole)));
+        SH_CALL(FishingPanel_DrawKindIcon)(0x80, 0x5B, S()[0x3E]);
+        SH_CALL(FishingPanel_DrawMessage)(8, 0x94, static_cast<std::uint32_t>(static_cast<std::uint16_t>(rv::As<records::EffectObject>(S())->height_whole)));
     } else {
-        SH_CALL(FieldPanel_DrawKindIcon)(0x80, 0x5B, 0xFF);
-        SH_CALL(FieldPanel_DrawMessage)(8, 0x94, 0xFFFF);
+        SH_CALL(FishingPanel_DrawKindIcon)(0x80, 0x5B, 0xFF);
+        SH_CALL(FishingPanel_DrawMessage)(8, 0x94, 0xFFFF);
     }
-    SH_CALL(FieldPanel_DrawTotal)(0xB0, 0x9C);
+    SH_CALL(FishingPanel_DrawTotal)(0xB0, 0x9C);
     PanelTitle();
     WindowBox(0x14, 0x12, 0x118, 0x13, 0);
     OptionBoxes(0x58, 0x28, OptionBits());
@@ -2032,10 +2032,10 @@ extern "C" void __cdecl EffectKind1A_PanelOut(void) {
     }
     S()[9] = static_cast<unsigned char>(S()[9] + 1);
     const unsigned char nine = S()[9];
-    SH_CALL(FieldPanel_DrawHeader)(-80 * static_cast<int>(nine), 0x4E);
+    SH_CALL(FishingPanel_DrawHeader)(-80 * static_cast<int>(nine), 0x4E);
     PanelKind();
-    SH_CALL(FieldPanel_DrawTotal)(0xB0, static_cast<int>(S()[9] * 30u + 0x9C));
-    SH_CALL(FieldPanel_DrawMessage)(8, static_cast<int>(S()[9] * 30u + 0x94), 0xFFFF);
+    SH_CALL(FishingPanel_DrawTotal)(0xB0, static_cast<int>(S()[9] * 30u + 0x9C));
+    SH_CALL(FishingPanel_DrawMessage)(8, static_cast<int>(S()[9] * 30u + 0x94), 0xFFFF);
     a = S();
     if (a[9] != 4) return;
     if (a[0xB] == 0) {
@@ -2797,7 +2797,7 @@ extern "C" void __cdecl EffectKind0F_DrawItemsB(int x, int y) {
         if (static_cast<std::int32_t>(rv::As<records::EffectWork>(s)->work_0c) == static_cast<std::int32_t>(drawn)) rv::Store<std::uint32_t>(rv::As<records::EffectObject>(s)->x_whole, n);
         s = Sc();
         const int row = y + 13 * static_cast<int>(drawn);
-        if (ObjTrio[0].state4 == 2 && (s[7] & 1) == 0 && static_cast<std::int32_t>(rv::As<records::EffectWork>(s)->work_0c) == static_cast<std::int32_t>(drawn)) {
+        if (Party_Members[0].state4 == 2 && (s[7] & 1) == 0 && static_cast<std::int32_t>(rv::As<records::EffectWork>(s)->work_0c) == static_cast<std::int32_t>(drawn)) {
             DrawAt(x + 5, row + 0x19, 7, NameCount(), AccessoryName(BEffect1b(::bof3::Img(at::kItemIds.v) + n)));
             DrawAt(x + 5, row + 0x17, 0, NameCount(), AccessoryName(BEffect1b(::bof3::Img(at::kItemIds.v) + n)));
             const unsigned char count = BEffect1b(::bof3::Img(at::kItemCounts.v) + n);
@@ -2886,7 +2886,7 @@ extern "C" void __cdecl EffectKind0F_DrawItemsA(int x, int y) {
         if (seen >= static_cast<std::int32_t>(top) && drawn < count) {
             s = Sc();
             const int row = y + 13 * static_cast<int>(drawn) + offset;
-            if (ObjTrio[0].state4 == 2 && (s[7] & 1) != 0 && static_cast<std::int32_t>(rv::As<records::EffectWork>(s)->work_10) == static_cast<std::int32_t>(drawn)) {
+            if (Party_Members[0].state4 == 2 && (s[7] & 1) != 0 && static_cast<std::int32_t>(rv::As<records::EffectWork>(s)->work_10) == static_cast<std::int32_t>(drawn)) {
                 DrawAt(x + 5, row, 7, NameCount(), AccessoryName(id));
                 DrawAt(x + 5, row - 2, 0, NameCount(), AccessoryName(BEffect1b(::bof3::Img(at::kItemIds.v) + n)));
                 const unsigned char c = BEffect1b(::bof3::Img(at::kItemCounts.v) + n);
@@ -2949,22 +2949,22 @@ extern "C" void __cdecl EffectKind0F_DrawEquipped(int x, int y) {
     if ((bits & 0x80) != 0) {
         icon(y + 0x1C, BEffect1b(::bof3::Img(at::kEquipA.v)), 0);
         DrawAt(x + 0x1C, y + 0x1A, 0, NameCount(), AccessoryName(BEffect1b(::bof3::Img(at::kEquipA.v))));
-        icon(y + 0x2C, CharStats_ExtraItem, 0);
-        DrawAt(x + 0x1C, y + 0x2A, 0, NameCount(), AccessoryName(CharStats_ExtraItem));
+        icon(y + 0x2C, Fishing_Lure, 0);
+        DrawAt(x + 0x1C, y + 0x2A, 0, NameCount(), AccessoryName(Fishing_Lure));
     } else if ((bits & 1) == 0) {
         icon(y + 0x1C, BEffect1b(::bof3::Img(at::kEquipA.v)), 1);
         DrawAt(x + 0x1C, y + 0x1A, 7, NameCount(), AccessoryName(BEffect1b(::bof3::Img(at::kEquipA.v))));
         icon(y + 0x1A, BEffect1b(::bof3::Img(at::kEquipA.v)), 0);
         DrawAt(x + 0x1C, y + 0x18, Sc()[7], NameCount(), AccessoryName(BEffect1b(::bof3::Img(at::kEquipA.v))));
-        icon(y + 0x2C, CharStats_ExtraItem, 0);
-        DrawAt(x + 0x1C, y + 0x2A, 0, NameCount(), AccessoryName(CharStats_ExtraItem));
+        icon(y + 0x2C, Fishing_Lure, 0);
+        DrawAt(x + 0x1C, y + 0x2A, 0, NameCount(), AccessoryName(Fishing_Lure));
     } else {
         icon(y + 0x1C, BEffect1b(::bof3::Img(at::kEquipA.v)), 0);
         DrawAt(x + 0x1C, y + 0x1A, 0, NameCount(), AccessoryName(BEffect1b(::bof3::Img(at::kEquipA.v))));
-        icon(y + 0x2C, CharStats_ExtraItem, 1);
-        DrawAt(x + 0x1C, y + 0x2A, 7, NameCount(), AccessoryName(CharStats_ExtraItem));
-        icon(y + 0x2A, CharStats_ExtraItem, 0);
-        DrawAt(x + 0x1C, y + 0x28, Sc()[7] & 2, NameCount(), AccessoryName(CharStats_ExtraItem));
+        icon(y + 0x2C, Fishing_Lure, 1);
+        DrawAt(x + 0x1C, y + 0x2A, 7, NameCount(), AccessoryName(Fishing_Lure));
+        icon(y + 0x2A, Fishing_Lure, 0);
+        DrawAt(x + 0x1C, y + 0x28, Sc()[7] & 2, NameCount(), AccessoryName(Fishing_Lure));
     }
     DrawHeading(3, x + 0x2A, y + 0x47, 5, ::bof3::Img(EffectKind0F_PanelTitles_addr) + 0xd);
     const std::uint16_t message = rv::As<records::EffectObject>(Sc())->column;

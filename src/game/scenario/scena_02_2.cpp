@@ -40,7 +40,7 @@ void SetRun(unsigned v) { MoveScript_Var7 = static_cast<signed char>(v); }
 
 unsigned char& Counter(unsigned i) { return At(::bof3::Img(at::kCounters) + i)[0]; }
 
-void SetAreaByte(unsigned v) { AreaW1f_MusicCurrent = static_cast<unsigned char>(v); }
+void SetAreaByte(unsigned v) { Area_MusicTrack = static_cast<unsigned char>(v); }
 
 unsigned Area() { return Game_AreaNumber; }
 
@@ -63,9 +63,9 @@ void ScriptOr(unsigned bits) { Field_ScriptFlags = static_cast<unsigned short>(F
 
 void ScriptXor(unsigned bits) { Field_ScriptFlags = static_cast<unsigned short>(Field_ScriptFlags ^ bits); }
 
-// The leader's record (ObjTrio's first member): +0x34 x, +0x38 z (16.16),
+// The leader's record (Party_Members's first member): +0x34 x, +0x38 z (16.16),
 // +0x36 / +0x3A the cell words, +0x4B, +8.
-unsigned char* Leader() { return rv::Bytes(ObjTrio); }
+unsigned char* Leader() { return rv::Bytes(Party_Members); }
 
 unsigned LeaderCellX() { return rv::As<records::SpriteHead>(Leader())->x_whole; }
 
@@ -133,7 +133,7 @@ unsigned char* Effect() { return rv::Bytes(Effect_Objects) + (static_cast<std::u
 // sprite-family pointer; it is used below +0x80 only (the sprite head every
 // family shares) unless the pointer is a Sprite_Objects / Sprite_ObjectsExtra /
 // Sprite_Kind2 record. rv::As<records::PartyMember>(p) is given party members
-// (ObjTrio, Field_State), rv::As<records::EffectObject>(p) effect objects
+// (Party_Members, Field_State), rv::As<records::EffectObject>(p) effect objects
 // (Effect_Objects).
 // A kind-0x13 effect live at (x, z) with +0x6C `far` and +9 `life`.
 void AimEffect(int x, int z, int far, unsigned life) {
@@ -150,7 +150,7 @@ void AimEffect(int x, int z, int far, unsigned life) {
 void OpenShop(unsigned step) {
     ModeStates_ShopObject = 0xFE;
     BattleE1_Mode = 0;
-    ScenaSc1_ShopByteB = 0;
+    ShopStates_ShopNumber = 0;
     At(::bof3::Img(at::kShopByteC))[0] = 1;
     Game_Mode = 7;
     SetStep(step);
@@ -278,7 +278,7 @@ void EnterAreaBody() {
             return;
         }
         if (c != 0) return;
-        if (Flag(0x1A) && !Flag(0x1B) && Cond_ByteFD == 1) {
+        if (Flag(0x1A) && !Flag(0x1B) && Area_ZoneId == 1) {
             Draw_PassFlags = 0;
             Set40();
             Counter(0) = 0;
@@ -404,7 +404,7 @@ void EnterAreaBody() {
         SetStep(0);
         SetRun(0);
         SetWord(At(::bof3::Img(MoveScript_PartyRecords_addr) + 0x66), 0);
-        if ((status & 1) != 0 && AreaW2c_LastArea == 0x5A) {
+        if ((status & 1) != 0 && Area_Previous == 0x5A) {
             ClearFlag(2);
             MusicStop(0xA);
             LoadMusic(0x11);
@@ -499,13 +499,13 @@ void Scene18Refused() {
     EndPlain();
 }
 
-// The near helpers' test: with Cond_ByteFD 0, the leader's x (+0x34) and z
+// The near helpers' test: with Area_ZoneId 0, the leader's x (+0x34) and z
 // (+0x38) inside a rectangle around sprite n's (Sprite_Objects record n,
 // +0x34 / +0x38), every bound inclusive and a signed compare of a wrapping
 // 32-bit sum as the original's lea / add makes it; inside, a tail jump to
 // Scena02_StartRun07.
 void Near(unsigned char n, int xlo, int xhi, int zlo, int zhi) {
-    if (Cond_ByteFD != 0) return;
+    if (Area_ZoneId != 0) return;
     const unsigned char* const s = rv::Bytes(&Sprite_Objects[n]);
     const int sx = rv::As<records::SpriteObject>(s)->x, sz = rv::As<records::SpriteObject>(s)->z;
     const int lx = rv::As<records::PartyMember>(Leader())->x, lz = rv::As<records::PartyMember>(Leader())->z;
@@ -577,7 +577,7 @@ unsigned char StartCleared(unsigned run, unsigned step, unsigned c0) {
 
 // Area 0x1A's tests, after its two changes by flag 0x32.
 unsigned char StepHook1A(int x, int z) {
-    if (Cond_ByteFD == 1 && Flag(0x34) && !Flag(0x35) && In(x, 0x50000, 0x90000) && z > 0xF0000) return Start(8, 6);
+    if (Area_ZoneId == 1 && Flag(0x34) && !Flag(0x35) && In(x, 0x50000, 0x90000) && z > 0xF0000) return Start(8, 6);
     if (Flag(7) && !Flag(0x34) && (z == 0x320000 || z == 0x328000) && In(x, 0x1D0000, 0x200000)) {
         Set40();
         Counter(0) = 0xA0;
@@ -648,7 +648,7 @@ extern "C" void __cdecl Scena02_Start(void) {
 
 // original 0x53DDD0: chapter 2's state 1 (Scena02_States entry 1), once per
 // area entered. By the area number (read afresh at each test), the flags,
-// the counter 0x90384A and Cond_ByteFD: area 0 the pass flags and flag 3;
+// the counter 0x90384A and Area_ZoneId: area 0 the pass flags and flag 3;
 // area 3 with flag 0x1D the party's call B(1), members 3 and 4 stripped and
 // run 0x15 (flag 0x1F clear), music 0xF loaded (flag 0x20 clear); area 5 by
 // counter 2 (a jump table of 5 on 2..6): the script flags ^ 7, run 6 at step
@@ -1565,7 +1565,7 @@ extern "C" void __cdecl Scena02_Scene10(void) {
         SetRun(0);
         return;
     case 0xF:
-        if (rv::Bytes(&ObjTrio[1])[0x137] == 7) return;
+        if (rv::Bytes(&Party_Members[1])[0x137] == 7) return;
         DropIn(2);
         SetStep(0x10);
         return;
@@ -1762,7 +1762,7 @@ extern "C" void __cdecl Scena02_Scene11(void) {
 
 // original 0x540510: run 0x12, steps 0..7 (a jump table of 8; 3 and 4
 // nothing): flag 0x1A and member 2; the end; the change to area 0xD; flags
-// 0x1C, 0x38, 0x1B; with Cond_ByteFD 0 music 0x10 and the end.
+// 0x1C, 0x38, 0x1B; with Area_ZoneId 0 music 0x10 and the end.
 extern "C" void __cdecl Scena02_Scene12(void) {
     switch (Step()) {
     case 0:
@@ -1803,7 +1803,7 @@ extern "C" void __cdecl Scena02_Scene12(void) {
         Clear40();
         return;
     case 7:
-        if (Cond_ByteFD != 0) return;
+        if (Area_ZoneId != 0) return;
         MusicPlay(0x10);
         Counter(0) = 0;
         SetStep(0);
@@ -2234,7 +2234,7 @@ extern "C" void __cdecl Scena02_Scene08Next(void) {
 // original 0x541400..0x541840: twelve near helpers, each (n) - the sprite
 // record n - with its own rectangle of the leader's (x, z) around the
 // sprite's (x in [sx + a, sx + b], z in [sz + c, sz + d], 16.16), called by
-// Scena02_Scene00 on sprites 0..9; Cond_ByteFD must be 0. Inside, a tail jump
+// Scena02_Scene00 on sprites 0..9; Area_ZoneId must be 0. Inside, a tail jump
 // to Scena02_StartRun07 (the arguments left in place; it reads none).
 extern "C" void __cdecl Scena02_Near01(unsigned char n) { Near(n, 0, 0x50000, -0x18000, 0x18000); }
 

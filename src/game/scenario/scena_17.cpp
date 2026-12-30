@@ -59,7 +59,7 @@ void SetL(unsigned char* p, uint32_t v) { move_script::SetLong(p, static_cast<in
 
 void SetW(unsigned char* p, unsigned v) { move_script::SetWord(p, v); }
 
-// kByteFD: now Cond_ByteFD (symbols.toml). Cond_ByteFD
+// kByteFD: now Area_ZoneId (symbols.toml). Area_ZoneId
 // The script counters (MoveScript_CounterOps) and the chapters' other cells.
 constexpr uint32_t kCounter0 = 0x903848;
 
@@ -83,17 +83,17 @@ constexpr uint32_t kCounter3 = 0x90384B;
 // kShiftY: now Camera_ShiftY (symbols.toml). Camera_ShiftY
 // kAngle0: now Camera_Angles (symbols.toml). Camera_Angles[0]
 // kAngle1: now Camera_Angles[1] (symbols.toml). Camera_Angles[1]
-constexpr uint32_t kAngle2 = 0x929ECC;      // Cond_AngleFB's word
+constexpr uint32_t kAngle2 = 0x929ECC;      // Camera_Yaw's word
 
 // kRedraw: now MapView_Redraw (symbols.toml). MapView_Redraw
 // kKind2Z: now Field_Kind2Z (symbols.toml). Field_Kind2Z
 // kKind2X: now Field_Kind2X (symbols.toml). Field_Kind2X
 // kByteFE: now Cond_ByteFE (symbols.toml). Cond_ByteFE
 // kMusicTrack: now Music_Track (symbols.toml). Music_Track
-// kAreaMusic: now AreaW1f_MusicCurrent (symbols.toml). the byte the area changes set with the track to play
+// kAreaMusic: now Area_MusicTrack (symbols.toml). the byte the area changes set with the track to play
 // kByteEE0: now ModeFlow_AreaTransition (symbols.toml). set with some area changes
 // kByte7F98: now Area_EnterTransition (symbols.toml).
-// kPartyByte: now AreaW0b_PartySet (symbols.toml).
+// kPartyByte: now PartySet_Current (symbols.toml).
 constexpr uint32_t kFrame = 0x937F94;       // Frame_Counter
 
 constexpr uint32_t kInputPressed = 0x7E1BEC;   // Input_Pressed
@@ -261,7 +261,7 @@ SC15_EXPORT void __cdecl Scena17_Start(void) {
 SC15_EXPORT void __cdecl Scena17_EnterArea(void) {
     if (Area() == 0xC7) {
         Set40();
-        SH_CALL(ObjTrio_SetBit40)();
+        SH_CALL(Party_Members_SetBit40)();
         Camera_Angles[0] = 0xFD1C;
         SetW(::bof3::Img(kAngle2), 0x12C);
         SH_CALL(MapView_SetElevation)(0x300);
@@ -334,13 +334,13 @@ SC15_EXPORT void __cdecl Scena17_Intro02(void) {
 }
 
 // original 0x56C350: step 3: counted down; at 0 the kind-2 sprite's x
-// 0x940000, MoveScript_F3Divisor 0x20, 0x8034E5 = 0x80, the camera angles
+// 0x940000, MapView_FollowStep 0x20, 0x8034E5 = 0x80, the camera angles
 // (0xFE96, -, 0x200), the pass flags 0x1F, the next step. The fade drawn.
 SC15_EXPORT void __cdecl Scena17_Intro03(void) {
     if (StepDone()) {
         const unsigned char run = static_cast<unsigned char>(MoveScript_Var7);
         Field_Kind2X = 0x940000;
-        MoveScript_F3Divisor = 0x20;
+        MapView_FollowStep = 0x20;
         Step(0x80);
         Camera_Angles[0] = 0xFE96;
         SetW(::bof3::Img(kAngle2), 0x200);
@@ -382,12 +382,12 @@ SC15_EXPORT void __cdecl Scena17_Intro06(void) {
 }
 
 // original 0x56C430: step 7: once Field_Kind2Hold is 0 and counter 3 is 0x14,
-// MoveScript_F3Divisor 0x10, x 0x3C0000, the next step.
+// MapView_FollowStep 0x10, x 0x3C0000, the next step.
 SC15_EXPORT void __cdecl Scena17_Intro07(void) {
     if (Held()) return;
     if (B(::bof3::Img(kCounter3)) != 0x14) return;
     const unsigned char run = static_cast<unsigned char>(MoveScript_Var7);
-    MoveScript_F3Divisor = 0x10;
+    MapView_FollowStep = 0x10;
     Field_Kind2X = 0x3C0000;
     MoveScript_Var7 = static_cast<unsigned char>(run + 1);
 }
@@ -407,7 +407,7 @@ SC15_EXPORT void __cdecl Scena17_Intro08(void) {
 }
 
 // original 0x56C4C0: step 9: once Field_Kind2Hold is 0, the view to the
-// ground's elevation, x 0x260000, Cond_ByteFE 1, MoveScript_FAWord = (the
+// ground's elevation, x 0x260000, Cond_ByteFE 1, MapView_FollowRise = (the
 // elevation at (0x260000, z) - MapView_Elevation) / 128 (signed, toward 0),
 // the next step; while it holds, the view's elevation up 2 a frame and one
 // more every fourth.
@@ -425,12 +425,12 @@ SC15_EXPORT void __cdecl Scena17_Intro09(void) {
     const std::int32_t e = SH_CALL(AreaMap_Elevation)(0x260000, z);
     const int32_t d = static_cast<int32_t>(static_cast<uint32_t>(static_cast<int32_t>(static_cast<short>(e))) - static_cast<std::uint32_t>(MapView_Elevation));
     Cond_ByteFE = 1;
-    MoveScript_FAWord = static_cast<unsigned>(d / 128);
+    MapView_FollowRise = static_cast<unsigned>(d / 128);
     RunUp();
 }
 
 // original 0x56C550: step 10: once Field_Kind2Hold is 0, the view to the
-// ground, MoveScript_F3Divisor 0x10, x 0x190000, MoveScript_FAWord 0, the
+// ground, MapView_FollowStep 0x10, x 0x190000, MapView_FollowRise 0, the
 // next step; while it holds, angle 0 down one and the camera distance down 6
 // a frame.
 SC15_EXPORT void __cdecl Scena17_Intro10(void) {
@@ -441,9 +441,9 @@ SC15_EXPORT void __cdecl Scena17_Intro10(void) {
     }
     ElevationToView();
     const unsigned char run = static_cast<unsigned char>(MoveScript_Var7);
-    MoveScript_F3Divisor = 0x10;
+    MapView_FollowStep = 0x10;
     Field_Kind2X = 0x190000;
-    MoveScript_FAWord = 0;
+    MapView_FollowRise = 0;
     MoveScript_Var7 = static_cast<unsigned char>(run + 1);
 }
 
@@ -1095,7 +1095,7 @@ void __cdecl bof3::task_yield::ResumeScena17EndTask() {
 // 0x929EC2 1 / C3 0, 0x66C7DA 1; file 0x31B loaded a frame at a time; CLUT
 // strip rows 1 and 2 copied; Game_Step + 1; the strip dirty.
 SC15_EXPORT void __cdecl Scena17_EndReturn(void) {
-    auto* const member0 = ObjTrio;
+    auto* const member0 = Party_Members;
     SetAt(::bof3::Img(Cond_Flags_addr) + 0xa0, 0x92);
     for (unsigned i = 9; i <= 0x16; ++i) ClearAt(::bof3::Img(Cond_Flags_addr) + 0x78, i);
     SH_AT(VoidFn, kPartyPass.v)();
@@ -1105,14 +1105,14 @@ SC15_EXPORT void __cdecl Scena17_EndReturn(void) {
     rv::Store<uint32_t>(member0->z, 0x218000);
     member0->direction = 3;
     Music_Track = 0x6F;
-    Cond_ByteFA = 0xF;
+    Scenario_Chapter = 0xF;
     MoveScript_PartyRecords[0x63] = 0;
     MoveScript_Var7 = 0;
     Step(0);
     BattleE1_Mode = 0;
     ModeStates_ShopObject = 0xFE;
     B(::bof3::Img(0x929EC2)) = 1;
-    ScenaSc1_ShopByteB = 0;
+    ShopStates_ShopNumber = 0;
     ShopStates_InnFlag = 1;
     SH_CALL(LoadDatFile)(0x31B);
     while (!LoadDone()) SH_CALL(Task_Sleep)(1);

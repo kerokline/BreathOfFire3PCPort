@@ -92,13 +92,13 @@ constexpr unsigned kExtraCount = 4;
 // kObjects: now Sprite_Objects (symbols.toml). Sprite_Objects, thirty of 0xA4
 constexpr unsigned kObjectCount = 30;
 constexpr std::uint32_t kObjectStride = 0xA4;
-// kLeader: now ObjTrio[0] (symbols.toml). ObjTrio 0
+// kLeader: now Party_Members[0] (symbols.toml). Party_Members 0
 constexpr ::bof3::image::Va kTextBuffer{0x904BA0};     // the text scratch sprintf writes
 constexpr ::bof3::image::Va kCounterByte{0x903848};
 constexpr ::bof3::image::Va kAccessoryA{0x904130};     // the two accessory bytes kind 3 names (the first read as a dword)
-// kAccessoryB: now CharStats_ExtraItem (symbols.toml).
+// kAccessoryB: now Fishing_Lure (symbols.toml).
 constexpr ::bof3::image::Va kKindCounts{0x9040EC};     // 32 bytes kind 0x1A walks by +0x3E
-// kPanelObject: now Effect1a_PanelObject (symbols.toml). a Sprite_Objects index byte (kinds 5 and 0xC)
+// kPanelObject: now FishingPanel_Object (symbols.toml). a Sprite_Objects index byte (kinds 5 and 0xC)
 constexpr ::bof3::image::Va kPanelScript{0x939A20};    // a pointer: kind 3's and 5's parameters
 constexpr ::bof3::image::Va kPanelSet{0x939A24};       // a pointer: kind 3's and 5's second block
 

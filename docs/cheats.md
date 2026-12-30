@@ -56,9 +56,9 @@ macOS or Android.
 | Items do not run out | `cheat.keep_items=` 0 / 1 | `BOF3X_KEEP_ITEMS=1` when on | off | our `BattleItemCmd_Commit`, `Battle_ReturnItem`, `FieldItems_UseOnMember` (§12) |
 | Masters teach at once | `cheat.masters=` 0 / 1 | `BOF3X_MASTERS=1` when on | off | our `MasterGrant_Step1Member` (§12) |
 | The party loses no HP | `cheat.keep_hp=` 0 / 1 | `BOF3X_KEEP_HP=1` when on | off | our `Battle_ApplyDamage`, `BattleObj_HpApply`, `Effect_ApplyResult`, `Effect_ActorHpToDamage`, but not in fights 0x0D and 0x16 (§12) |
-| Abilities cost no AP | `cheat.keep_ap=` 0 / 1 | `BOF3X_KEEP_AP=1` when on | off | our `Skill_ApCost`, `DragonGenes_SumCost`, `Effect_ApplyResult` (§12) |
+| Abilities cost no AP | `cheat.keep_ap=` 0 / 1 | `BOF3X_KEEP_AP=1` when on | off | our `Ability_ApCost`, `DragonGenes_SumCost`, `Effect_ApplyResult` (§12) |
 | The triggered cheats' keys | `fkey.cheat_refill=`, `fpad.cheat_refill=`, `fkey.cheat_fish=`, `fpad.cheat_fish=` | in `BOF3X_FKEYS` | none | `WinGame_Action` (§13) |
-| An examining member always learns the enemy's skill | `cheat.learn=` 0 / 1 | `BOF3X_LEARN=1` when on | off | our `Battle_MemberRollByAction` `0x453910` answers 1 after its refusals (§8) |
+| An examining member always learns the enemy's skill | `cheat.learn=` 0 / 1 | `BOF3X_LEARN=1` when on | off | our `Battle_LearnRoll` `0x453910` answers 1 after its refusals (§8) |
 | The faerie village's speed | `cheat.faerie=` 0..10 | `BOF3X_FAERIE=n` when not 1 | 1 | the village's reads of the battle count, times n (§9) |
 
 Unset, nothing here changes a byte or a number: every harness and oracle
@@ -574,16 +574,16 @@ always learns the skill that the enemy uses" box in the Cheats sub-tab's
 Rewards and skills group), read by `Cheats_Inject` into `Cheats_LearnAlways()` (0 or 1, unset
 is off, anything else a `Fatal`).
 
-**The roll.** When an enemy acts, `Battle_PickFlag8Member` `0x4537A0` asks
+**The roll.** When an enemy acts, `Battle_PickLearner` `0x4537A0` asks
 each party member one of two tests, by bit `0x200` of the action record's
 u16 `+4` (`0x65C4DC + 0x18 id`), the "can be learned" bit:
 
 | Skill | Test | Refuses | Then passes on | The notice after (`BattleAction_AbilityNotice`) |
 |---|---|---|---|---|
-| can be learned | `Battle_MemberRollByAction` `0x453910` | member out; not watching (`+0x130` bit 0); watching another actor (`+0x124`); the party knows the skill (`Battle_ActionBitSet`, set `0x904088`); the member's list full (`Battle_MemberListFull`) | `Rand % odds == 0`, the odds a byte of `0x64F0FC` (`0x64F104` for character index 6) by the high nibble of the skill row's `0x65C4D9 + 0x18 id` | system message `0x24`, and `Battle_SettleFlag8` files the skill |
-| cannot | `Battle_MemberCoinFlip` `0x453A10` | member out; not watching; watching another actor; list full | an even `Rand` | system message `0x23`, nothing learned |
+| can be learned | `Battle_LearnRoll` `0x453910` | member out; not watching (`+0x130` bit 0); watching another actor (`+0x124`); the party knows the skill (`Battle_SkillKnown`, set `0x904088`); the member's list full (`Battle_SkillListFull`) | `Rand % odds == 0`, the odds a byte of `0x64F0FC` (`0x64F104` for character index 6) by the high nibble of the skill row's `0x65C4D9 + 0x18 id` | system message `0x24`, and `Battle_LearnSkill` files the skill |
+| cannot | `Battle_CannotLearnRoll` `0x453A10` | member out; not watching; watching another actor; list full | an even `Rand` | system message `0x23`, nothing learned |
 
-With the switch on, `Battle_MemberRollByAction` (ours,
+With the switch on, `Battle_LearnRoll` (ours,
 `src/game/battle/dragon_cmd.cpp`) answers 1 where it would have rolled.
 `Rand` is still called and the odds are still read, so a run with the switch
 on draws the same random numbers as one with it off up to the first skill
@@ -592,7 +592,7 @@ overfill a list. The coin flip is left alone - it decides only whether the
 "cannot be learned" notice shows (the owner's reading, 2026-11-12, which
 the bit confirms).
 
-**Verification.** 2026-11-12, headless (`BOF3X_SELFTEST_ONLY=1`, a clean copy of the four launcher files under `C:\Users\kerok\bof3x-runs\la1112`, the 32-bit build, `main` `2da78ec2` merged in). Unset, `BOF3X_SHADOW='*'` exits 0 with every fuzz group at 0 mismatches. With `BOF3X_LEARN=1 BOF3X_SHADOW=battle_e6` the log line `DIV-0226 a member that watches an enemy always learns its skill` and the fuzz differs in `Battle_MemberRollByAction` alone, 330 of 6,000 rounds (the rounds that reach the roll and lose it), the stand-ins' log 6 / 6 calls each time and no state byte different - the answer alone; the group's other functions at 0. With `BOF3X_LEARN=1 BOF3X_SHADOW=battle_sprites` every function is at 0 mismatches, `Battle_MemberCoinFlip` among them. `BOF3X_LEARN=2` is `FATAL: BOF3X_LEARN must be 0 or 1`; `BOF3X_LEARN=1 BOF3X_ORIGINAL=Battle_MemberRollByAction` is `FATAL: BOF3X_LEARN=1 needs Battle_MemberRollByAction ours, and it is disabled`. `ledger_check.py`, `ledger_registry.py --check` and `ledger_switches.py --check` pass; `dialog_test.py` all ok. **Not played:** nobody has learned a skill with the switch on.
+**Verification.** 2026-11-12, headless (`BOF3X_SELFTEST_ONLY=1`, a clean copy of the four launcher files under `C:\Users\kerok\bof3x-runs\la1112`, the 32-bit build, `main` `2da78ec2` merged in). Unset, `BOF3X_SHADOW='*'` exits 0 with every fuzz group at 0 mismatches. With `BOF3X_LEARN=1 BOF3X_SHADOW=battle_e6` the log line `DIV-0226 a member that watches an enemy always learns its skill` and the fuzz differs in `Battle_LearnRoll` alone, 330 of 6,000 rounds (the rounds that reach the roll and lose it), the stand-ins' log 6 / 6 calls each time and no state byte different - the answer alone; the group's other functions at 0. With `BOF3X_LEARN=1 BOF3X_SHADOW=battle_sprites` every function is at 0 mismatches, `Battle_CannotLearnRoll` among them. `BOF3X_LEARN=2` is `FATAL: BOF3X_LEARN must be 0 or 1`; `BOF3X_LEARN=1 BOF3X_ORIGINAL=Battle_LearnRoll` is `FATAL: BOF3X_LEARN=1 needs Battle_LearnRoll ours, and it is disabled`. `ledger_check.py`, `ledger_registry.py --check` and `ledger_switches.py --check` pass; `dialog_test.py` all ok. **Not played:** nobody has learned a skill with the switch on.
 
 **Played by the owner, 2026-11-12** (`main` `db9619da`): "The always-learn
 cheat appears to be working as intended". Not said: the owner's eye on Page 2 of the Cheats
@@ -622,20 +622,20 @@ source are given; the ones the game reads from its tables are not (rule 1).
 
 | # | Step | Function | Stamp | Battles | After the step | Class |
 |---|---|---|---|---|---|---|
-| 1 | Food changes (the hunters' power sum less twice the faerie count, a step) | `CommuSim_Mood` | the food stamp `Rest4a_StampMood` | every 5 | stamp = count (the remainder is lost) | quotient |
+| 1 | Food changes (the hunters' power sum less twice the faerie count, a step) | `CommuSim_Food` | the food stamp `Commu_StampFood` | every 5 | stamp = count (the remainder is lost) | quotient |
 | 2 | A faerie is born, while food is above 4 a faerie and below 20 faeries | `CommuSim_Population` | the grow stamp | every 10, at most (food - 4 x count) / 4 + 1 at once | stamp = count | quotient |
 | 3 | A faerie is lost, at food 0 with more than one | `CommuSim_Population` | the shrink stamp | every 20 | stamp = count | quotient |
 | 4 | The grow stamp kept near the count while no faerie can be born | `CommuSim_Population` | the grow stamp | more than 10 behind | stamp = count - 10 | clamp |
 | 5 | The shrink stamp kept near the count while there is food | `CommuSim_Population` | the shrink stamp | more than 20 behind | stamp = count - 20 | clamp |
-| 6 | Culture goes up a level (below 7), one a visit | `CommuSim_LevelLit` | `Rest4a_StampLevelLit` | a cost from the game's table by level, less the culture scholars' intellect sum, at least 1 | stamp + the cost | carry |
-| 7 | Jobs unlocked goes up a level (below 10), one a visit, when culture allows | `CommuSim_LevelDark` | `Rest4a_StampLevelDark` | 20 less the job scholars' intellect sum, at least 1 | stamp + the cost | carry |
+| 6 | Culture goes up a level (below 7), one a visit | `CommuSim_Culture` | `Commu_StampCulture` | a cost from the game's table by level, less the culture scholars' intellect sum, at least 1 | stamp + the cost | carry |
+| 7 | Jobs unlocked goes up a level (below 10), one a visit, when culture allows | `CommuSim_Jobs` | `Commu_StampJobs` | 20 less the job scholars' intellect sum, at least 1 | stamp + the cost | carry |
 | 8 | A merchant's shop level goes up | `CommuSim_TickKind5` | the room's `+4` | every max(5, (the room's `+2` + 2) x 6 - the residents' culture sum) | stamp = count | quotient, added in a byte |
 | 9 | A music room's level goes up | `CommuSim_TickKindB` | the room's `+4` | every 6 - the residents' count | stamp = count | quotient, added in a byte |
 | 10 | An explorer comes back | `CommuSim_TickKind9` | the faerie's `+4` | (the room's level + 1) x 6 | the faerie's state; the stamp is set when the player takes the gift | threshold |
 | 11 | A copy is ready (or fails) | `CommuSim_TickKindD` | the faerie's `+4`, set when the item is given (`CommuItem_Give`) | a span from the game's table by the item's price | the faerie's status | threshold |
-| 12 | The pose word of a room-8 faerie: one of three by its wait | `CommuPose_Kind8` | the faerie's `+4` | below 20, below 40, else | none | threshold |
+| 12 | The pose word of a room-8 faerie: one of three by its wait | `CommuTalk_Kind8` | the faerie's `+4` | below 20, below 40, else | none | threshold |
 | 13 | The gift a faerie hands over grows with its wait: twenty steps, from 1 battle to 500 | `CommuTail_TimedGift` | the faerie's `+4` | the last row the wait reaches | stamp = count when the item is taken | threshold |
-| 14 | Clearing and building: the next of the ten story flags `0xF6..0xFF` | `Field_AfterBattleTally` | none: its own count `Rest4a_ClockA` (`0x9046B0`), plus one a battle while a faerie clears (first, fourth and seventh flag) or builds | 20, 40 or 60 less the clear or build power, at least 5 | the count = 0 | **a counter, not a difference** |
+| 14 | Clearing and building: the next of the ten story flags `0xF6..0xFF` | `Field_AfterBattleTally` | none: its own count `Commu_ClearBuildBattles` (`0x9046B0`), plus one a battle while a faerie clears (first, fourth and seventh flag) or builds | 20, 40 or 60 less the clear or build power, at least 5 | the count = 0 | **a counter, not a difference** |
 | 15 | An empty room's wait held still: culture scholars, job scholars, each merchant and music room | `Records_CountUnpaired`, `Records_CountUnpairedOfKind` (from `Field_AfterBattleTally`) | the four stamps of rows 6 to 9 | plus one a battle while no faerie is in the room | - | **a stamp pushed, not read** |
 
 Not village steps, and not touched: the writes that set a stamp to the count
@@ -694,7 +694,7 @@ the slider that a mod can set the speed while the slider is at 1. A mod
 added before this change holds the old list in its `mod.toml`: add the patch
 again to get the two.
 
-**Verification.** 2026-11-21, headless (`BOF3X_SELFTEST_ONLY=1`, a clean copy of the four launcher files under `C:\Users\kerok\bof3x-runs\fs1121`, the 32-bit build of the branch `cheats/faerie-speed` off `main` `03c1b330`). Unset, `BOF3X_SHADOW='*'` exits 0 with every fuzz group at 0 mismatches (`rest_4a` 188,000 rounds, `rest_4b` 360,000, `field_e2` 306,000 among them): at 1 every read is the original's. `BOF3X_FAERIE=10 BOF3X_SHADOW=rest_4a` logs `DIV-0243 the faerie village counts each battle 10 times` and differs in 14,507 rounds; `BOF3X_FAERIE=0` in 16,305; the log names the first twelve of a run, all village steps of the catalog (`CommuSim_Population`, `_Mood`, `_LevelLit`, `_TickKind9`, `_TickKindD`, `CommuPose_Kind8`), and no count by function was taken. `rest_4b` at 10 differs in 4,081 rounds, the twelve named all `CommuTail_TimedGift`; `field_e2` at 10 in 329 and at 0 in 478, the twelve named all `Field_AfterBattleTally`. `BOF3X_FAERIE=11` logs the cap and runs as 10; `BOF3X_FAERIE=x` is `FATAL: BOF3X_FAERIE must be 0..10`; `BOF3X_FAERIE=3 BOF3X_ORIGINAL=CommuSim_Mood` is `FATAL: BOF3X_FAERIE needs CommuSim_Mood ours, and it is disabled`. The launcher's host suite: 4,419 checks, 0 failures (`cheat.faerie` set, saved and read back). Page 3 captured with no screen (`--capture`, `--page game --sub 2 --sheet 2`): the group, the slider at 1 and its sentence draw. `ledger_check.py`, `ledger_registry.py --check`, `ledger_switches.py --check`, `reloc_census.py --check` and `data_census.py --strict` pass. **Not played:** nobody has visited the village with the slider off 1; the fuzz shows that the reads differ, not that the village grows as meant.
+**Verification.** 2026-11-21, headless (`BOF3X_SELFTEST_ONLY=1`, a clean copy of the four launcher files under `C:\Users\kerok\bof3x-runs\fs1121`, the 32-bit build of the branch `cheats/faerie-speed` off `main` `03c1b330`). Unset, `BOF3X_SHADOW='*'` exits 0 with every fuzz group at 0 mismatches (`rest_4a` 188,000 rounds, `rest_4b` 360,000, `field_e2` 306,000 among them): at 1 every read is the original's. `BOF3X_FAERIE=10 BOF3X_SHADOW=rest_4a` logs `DIV-0243 the faerie village counts each battle 10 times` and differs in 14,507 rounds; `BOF3X_FAERIE=0` in 16,305; the log names the first twelve of a run, all village steps of the catalog (`CommuSim_Population`, `_Mood`, `_LevelLit`, `_TickKind9`, `_TickKindD`, `CommuTalk_Kind8`), and no count by function was taken. `rest_4b` at 10 differs in 4,081 rounds, the twelve named all `CommuTail_TimedGift`; `field_e2` at 10 in 329 and at 0 in 478, the twelve named all `Field_AfterBattleTally`. `BOF3X_FAERIE=11` logs the cap and runs as 10; `BOF3X_FAERIE=x` is `FATAL: BOF3X_FAERIE must be 0..10`; `BOF3X_FAERIE=3 BOF3X_ORIGINAL=CommuSim_Food` is `FATAL: BOF3X_FAERIE needs CommuSim_Food ours, and it is disabled`. The launcher's host suite: 4,419 checks, 0 failures (`cheat.faerie` set, saved and read back). Page 3 captured with no screen (`--capture`, `--page game --sub 2 --sheet 2`): the group, the slider at 1 and its sentence draw. `ledger_check.py`, `ledger_registry.py --check`, `ledger_switches.py --check`, `reloc_census.py --check` and `data_census.py --strict` pass. **Not played:** nobody has visited the village with the slider off 1; the fuzz shows that the reads differ, not that the village grows as meant.
 
 ## 10. One hit defeats Zig (DIV-0267, 2026-12-22)
 

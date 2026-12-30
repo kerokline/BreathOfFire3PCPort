@@ -131,7 +131,7 @@ constexpr ah::CallSite kCalls401940[] = {{0x45, kMove}};
 const ah::Clone kArea13[] = {
     {"Area13_ChoiceMessageVar3", 0x401860, 0x2E, nullptr, 0, nullptr, 0, nullptr, 0, Ours(&::Area13_ChoiceMessageVar3), 0, false, Shape::kChoice},
     {"Area13_ClearCells", 0x401890, 0x30, kCalls401890, 4, nullptr, 0, nullptr, 0, Ours(&::Area13_ClearCells), 0, false, Shape::kHandler},
-    {"Area13_SkipUnlessLeader8", 0x4018C0, 0x19, nullptr, 0, nullptr, 0, nullptr, 0, Ours(&::Area13_SkipUnlessLeader8), 0, false, Shape::kHandler},
+    {"Area13_SkipUnlessLeaderAdultNina", 0x4018C0, 0x19, nullptr, 0, nullptr, 0, nullptr, 0, Ours(&::Area13_SkipUnlessLeaderAdultNina), 0, false, Shape::kHandler},
     {"Area13_WalkToX", 0x4018E0, 0x54, kCalls4018E0, 1, nullptr, 0, nullptr, 0, Ours(&::Area13_WalkToX), 0, false, Shape::kHandler},
     {"Area13_WalkToZ", 0x401940, 0x4E, kCalls401940, 1, nullptr, 0, nullptr, 0, Ours(&::Area13_WalkToZ), 0, false, Shape::kHandler},
     {"Area13_TurnDirection", 0x401990, 0x11, nullptr, 0, nullptr, 0, nullptr, 0, Ours(&::Area13_TurnDirection), 0, false, Shape::kHandler},
@@ -287,8 +287,8 @@ void Disturb(std::uint32_t h) {
     switch ((h >> 24) % 10) {
     case 0: ah::SetPointer(Field_ActiveMember_addr, Record(v)); break;
     case 1: ah::SetPointer(MoveScript_Object_addr, Record(v)); break;
-    case 2: ah::Mem(AreaW0a_TailKind_addr)[0] = static_cast<unsigned char>(v); break;
-    case 3: ah::Mem(AreaW0c_TailSub_addr)[0] = static_cast<unsigned char>(v); break;
+    case 2: ah::Mem(FieldTail_Kind_addr)[0] = static_cast<unsigned char>(v); break;
+    case 3: ah::Mem(FieldTail_Arg_addr)[0] = static_cast<unsigned char>(v); break;
     case 4: ah::Mem(::bof3::Img(at::kEffectSlot.v))[0] = static_cast<unsigned char>(v); break;
     case 5: SetWord(ah::Mem(MoveScript_PartyRecords_addr + 0x66), v & 1 ? 0 : v >> 4); break;
     case 6: ah::Mem(Effect_Objects_addr + (v >> 4) % (at::kEffectCount * at::kEffectStride))[0] = static_cast<unsigned char>(v); break;

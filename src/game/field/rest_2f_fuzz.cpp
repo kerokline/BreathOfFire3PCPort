@@ -176,7 +176,7 @@ unsigned char& B(U a) { return sh::Mem(a)[0]; }
 // kRow: now BattleE1_ModeByte9 (symbols.toml).
 // kHeldCol: now ShopStates_Clear0A (symbols.toml).
 // kHeldRow: now FieldS_PickRow (symbols.toml).
-// kDirect: now ScenaSc6_Load10 (symbols.toml).
+// kDirect: now FieldMenu_DirectTactics (symbols.toml).
 // kShown: now BattleActorCopies_ItemActor (symbols.toml).
 constexpr U kTimer = 0x929F04;
 // kSetCol: now Rest2f_SetCol (symbols.toml).
@@ -434,7 +434,7 @@ void Seed(unsigned k) {
     B(FieldS_PickRow_addr) = static_cast<unsigned char>(held ? PickOf(0, 1, 2, 3, B(BattleE1_ModeByte9_addr)) : PickOf(0x7F, 0x7F, 1));
     if (k == kSwapK && B(ShopStates_Clear0A_addr) == 0x7F) B(ShopStates_Clear0A_addr) = static_cast<unsigned char>(sh::Next() & 1);
     if (k == kSwapK && B(FieldS_PickRow_addr) == 0x7F) B(FieldS_PickRow_addr) = static_cast<unsigned char>(sh::Next() % 4);
-    B(ScenaSc6_Load10_addr) = static_cast<unsigned char>(PickOf(0, 0, 1, sh::Next()));
+    B(FieldMenu_DirectTactics_addr) = static_cast<unsigned char>(PickOf(0, 0, 1, sh::Next()));
     // Tactics' cells
     SeedGrid();
     B(Rest2f_TopChoice_addr) = static_cast<unsigned char>(PickOf(0, 1, 0, 1, sh::Next()));
@@ -456,8 +456,8 @@ void Seed(unsigned k) {
     // the formation build's limits by the members' bits
     B(Cond_Flags_addr + 0xd1) = static_cast<unsigned char>(PickOf(0x3F, 0x15, 0x2A, 0, sh::Next()));
     // the trade's s8 cells
-    B(Effect1g_TradePick_addr) = static_cast<unsigned char>(PickOf(0, 1, 2, 9, 0x10, 0x11, 0xFF, sh::Next()));
-    B(Effect1g_TradeQuantity_addr) = static_cast<unsigned char>(PickOf(1, 2, 0x7F, 0x80, 0xFF, sh::Next()));
+    B(ItemTrade_Pick_addr) = static_cast<unsigned char>(PickOf(0, 1, 2, 9, 0x10, 0x11, 0xFF, sh::Next()));
+    B(ItemTrade_Quantity_addr) = static_cast<unsigned char>(PickOf(1, 2, 0x7F, 0x80, 0xFF, sh::Next()));
     // Stat_AddClampedTo: the word at the cap or 0 or one from either
     g_cap = PickOf(999, 0x7FFF, 0xFFFF, 0x8000, 1, 0, sh::Next()) | (sh::Half() ? sh::Next() & 0xFFFF0000u : 0);
     g_delta = PickOf(1, 0xFFFF, 0, 0x7FFF, 0x8000, 0x10, 0xFFF0, 2, 0xFFFE, sh::Next() & 0xFFFF) | (sh::Next() & 0xFFFF0000u);

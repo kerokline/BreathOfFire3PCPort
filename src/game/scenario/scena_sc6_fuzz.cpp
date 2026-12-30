@@ -267,9 +267,9 @@ unsigned char g_leap_object[8];
 const sh::Region kRegions[] = {
     {CharacterRecords_addr, 8 * at::kCharStride},
     {Character_IndexById_addr, 0x18},
-    {AreaW0b_PartySet_addr, 4},
-    {ScenaSc6_Byte904C9F_addr, 1},
-    {AreaW1f_MusicCurrent_addr, 0x40},
+    {PartySet_Current_addr, 4},
+    {BattleExtra_Request_addr, 1},
+    {Area_MusicTrack_addr, 0x40},
     {Cond_ByteFE_addr, 1},
     {0x929F0C, 8},
     {at::kBank7DEE44, 4},
@@ -372,14 +372,14 @@ void Seed(unsigned k) {
     if (sh::Often()) B(Field_Request_addr) = static_cast<unsigned char>(SH_PICK(0, 2, 7, 6));
     if (sh::Half()) SetW(Transition_Busy_addr, 0);
     if (sh::Half()) B(Field_Kind2Hold_addr) = 0;
-    if (sh::Often()) B(AreaW0b_PartySet_addr) = static_cast<unsigned char>((sh::Next() % 8) | (sh::Half() ? 0x80 : 0));
+    if (sh::Often()) B(PartySet_Current_addr) = static_cast<unsigned char>((sh::Next() % 8) | (sh::Half() ? 0x80 : 0));
     for (unsigned i = 0; i < 3; ++i)
         if (sh::Often()) B(at::kPartyBytes + i) = static_cast<unsigned char>(APartyByte());
     if (sh::Half()) B(CharacterRecords_addr + 0x47c + 0x12) = static_cast<unsigned char>(SH_PICK(0, 0xFF, 1));
     if (sh::Half()) B(CharacterRecords_addr + 0x47c + 0x15) = static_cast<unsigned char>(SH_PICK(0, 0xFF, 1));
-    if (sh::Half()) B(ObjTrio_addr + 8) = static_cast<unsigned char>(SH_PICK(2, 3, 4, 5));
+    if (sh::Half()) B(Party_Members_addr + 8) = static_cast<unsigned char>(SH_PICK(2, 3, 4, 5));
     if (sh::Half()) B(AreaW3c_Load0F_addr) = 0;
-    if (sh::Half()) B(ScenaSc6_Load10_addr) = 0;
+    if (sh::Half()) B(FieldMenu_DirectTactics_addr) = 0;
     if (sh::Half()) SetW(MoveScript_PartyRecords_addr + 0x66, SH_PICK(0, 1, 2));
     switch (k) {
     case kFrame: B(MoveScript_PartyRecords_addr + 0x62) = static_cast<unsigned char>(sh::Next() % at::kStateCount); break;
@@ -388,7 +388,7 @@ void Seed(unsigned k) {
         if (sh::Often()) SetW(Game_AreaNumber_addr, SH_PICK(0x27, 0x2E, 0x35, 0x4C, 0x57, 0x5C, 0x5E));
         if (sh::Often()) B(at::kCounters + 2) = static_cast<unsigned char>(SH_PICK(0, 1, 2, 3, 4, 5));
         break;
-    case kPartyCalls: B(AreaW0b_PartySet_addr) = static_cast<unsigned char>((sh::Next() % 8) | (sh::Half() ? 0x80 : 0)); break;
+    case kPartyCalls: B(PartySet_Current_addr) = static_cast<unsigned char>((sh::Next() % 8) | (sh::Half() ? 0x80 : 0)); break;
     case kObjectTrigger: sh::SpriteRecord(0)[0x86] = static_cast<unsigned char>(sh::Next() % at::kObjectCount); break;
     case kStepHook:
     case kCellHook:
@@ -429,7 +429,7 @@ void Seed(unsigned k) {
             }
             if (run == 12 && sh::Half()) B(at::kBank7DEE44) = static_cast<unsigned char>(sh::Next() & 2);
             if (run == 8 && sh::Often())   // step 0's sort: the three +0x89 among a few values (ties too)
-                for (unsigned m = 0; m < 3; ++m) B(ObjTrio_addr + at::kObjStride * m + 0x89) = static_cast<unsigned char>(sh::Next() % 4);
+                for (unsigned m = 0; m < 3; ++m) B(Party_Members_addr + at::kObjStride * m + 0x89) = static_cast<unsigned char>(sh::Next() % 4);
         }
         break;
     }
@@ -486,10 +486,10 @@ void Disturb(std::uint32_t h) {
         SetW(Game_AreaNumber_addr, kMoved[(h >> 12) % 10]);
         break;
     }
-    case 3: B(AreaW0b_PartySet_addr) = static_cast<unsigned char>((h >> 12) % 8); break;
+    case 3: B(PartySet_Current_addr) = static_cast<unsigned char>((h >> 12) % 8); break;
     case 4: B(at::kPartyBytes + (h >> 12) % 3) = static_cast<unsigned char>((h >> 14) % 6); break;
     case 5: B(CharacterRecords_addr + 0x47c + ((h >> 12) & 1 ? 0x12 : 0x15)) = static_cast<unsigned char>(v & 1 ? 0 : v); break;
-    case 6: B(((h >> 12) & 1) ? Field_Kind2Hold_addr : ((h >> 13) & 1) ? AreaW3c_Load0F_addr : ScenaSc6_Load10_addr) = static_cast<unsigned char>(v & 1); break;
+    case 6: B(((h >> 12) & 1) ? Field_Kind2Hold_addr : ((h >> 13) & 1) ? AreaW3c_Load0F_addr : FieldMenu_DirectTactics_addr) = static_cast<unsigned char>(v & 1); break;
     case 7: B(Effect_Objects_addr + ((h >> 12) % 20) * at::kEffectStride) = static_cast<unsigned char>(v & 1); break;
     case 8: B(at::kBank7DEE44) = static_cast<unsigned char>(v & 2); break;
     default: B(at::kCounters + 3) = static_cast<unsigned char>((h >> 12) % 20); break;

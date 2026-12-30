@@ -74,7 +74,7 @@ unsigned AbilityWord4() { return move_script::Word(move_script::At(::bof3::Img(b
 // the original: a character byte, not a table index of this group's).
 unsigned char* CharRecord(unsigned character) { return move_script::At(::bof3::Img(CharacterRecords_addr) + character * battle_e3::at::kCharStride); }
 
-unsigned char* Member(unsigned i) { return move_script::At(::bof3::Img(ObjTrio_addr) + i * battle_e3::at::kPartyStride); }
+unsigned char* Member(unsigned i) { return move_script::At(::bof3::Img(Party_Members_addr) + i * battle_e3::at::kPartyStride); }
 
 U EntryBattleE3(U table, unsigned index) { return ULong(move_script::At(table + 4 * index)); }
 
@@ -108,12 +108,12 @@ unsigned char* TaskSlot(const char* who, unsigned n) {
     return move_script::At(::bof3::Img(BattleTask_Slots_addr) + n * battle_e3::at::kTaskStride);
 }
 
-// The party count 0x904AB0 as the loops over ObjTrio read it: a Fatal past its
+// The party count 0x904AB0 as the loops over Party_Members read it: a Fatal past its
 // three members, where the original walks on into the window records.
 unsigned PartyCount(const char* who) {
     const unsigned n = B(::bof3::Img(battle_e3::at::kPartyCount.v));
     if (n > battle_e3::at::kPartyMax)
-        bof3::Fatal("%s: the party count 0x904AB0 is %u, past ObjTrio's three members - the original walks on into "
+        bof3::Fatal("%s: the party count 0x904AB0 is %u, past Party_Members's three members - the original walks on into "
                     "WindowRecords (docs/battle_e3.md section 6)",
                     who, n);
     return n;
@@ -181,8 +181,8 @@ unsigned char* FieldState() { return Field_State; }
 
 unsigned char* Sprite() { return Sprite_Current; }
 
-// A party member's battle object (ObjTrio, stride 0x14C) and its words.
-unsigned char* MemberBattleWindows(unsigned i) { return battle_windows::At(::bof3::Img(ObjTrio_addr) + battle_windows::at::kObjectStride * i); }
+// A party member's battle object (Party_Members, stride 0x14C) and its words.
+unsigned char* MemberBattleWindows(unsigned i) { return battle_windows::At(::bof3::Img(Party_Members_addr) + battle_windows::at::kObjectStride * i); }
 
 }  // namespace
 
@@ -200,7 +200,7 @@ const Callees kOriginals = {
     Table(::bof3::Img(BattleObj_CastSubs_addr)), Table(::bof3::Img(BattleObj_CastDoneSubs_addr)), Table(::bof3::Img(BattleObj_State12Subs_addr)),
     BattleObj_EndAction,
     BattleObj_PickPose, BattleObj_ScriptTick, BattleObj_ScriptTickOnce, AreaMap_Elevation, Sprite_EnsureAnimation,
-    Sprite_SetTint, Tint_Release, Battle_RollPendingFlag, Rand, Battle_PlayActorCue, BattleTask_Create,
+    Sprite_SetTint, Tint_Release, Battle_RollInstantKill, Rand, Battle_PlayActorCue, BattleTask_Create,
     Battle_SetTargetFlag40, File_LoadDone, Battle_LoadSoundByKey, Battle_ClearActorBit,
 };
 Callees g = kOriginals;
@@ -419,7 +419,7 @@ extern "C" void __cdecl BattleObj_StateIdle(void) {
     if (battle_obj_states::At(::bof3::Img(battle_obj_states::at::kPhase.v))[0] == 1) {
         if (BattleActions_Step > 1) {
             const unsigned member = BattleE4_AutoMember;
-            const unsigned char c = rv::As<records::PartyMember>(F())->char_id == battle_obj_states::At(::bof3::Img(ObjTrio_addr) + member * battle_obj_states::at::kMemberSize + 0x89)[0] ? 0x78 : 0xE2;
+            const unsigned char c = rv::As<records::PartyMember>(F())->char_id == battle_obj_states::At(::bof3::Img(Party_Members_addr) + member * battle_obj_states::at::kMemberSize + 0x89)[0] ? 0x78 : 0xE2;
             S()[0x5F] = c;
             S()[0x5E] = c;
             S()[0x5D] = c;
@@ -532,8 +532,8 @@ extern "C" void __cdecl BattleObj_StateAttack(void) {
 // again for the second counter.
 extern "C" void __cdecl BattleObj_AttackStart(void) {
     if (F()[0x134] & 2) {
-        rv::As<records::PartyMember>(S())->step_frames = battle_obj_states::At(::bof3::Img(battle_obj_states::at::kAttackCountBy.v) + BattlePhases_B89)[0];
-        S()[0xA] = battle_obj_states::At(::bof3::Img(battle_obj_states::at::kAttackCountBy.v) + BattlePhases_B89)[0];
+        rv::As<records::PartyMember>(S())->step_frames = battle_obj_states::At(::bof3::Img(battle_obj_states::at::kAttackCountBy.v) + DragonForm_Current)[0];
+        S()[0xA] = battle_obj_states::At(::bof3::Img(battle_obj_states::at::kAttackCountBy.v) + DragonForm_Current)[0];
     } else {
         rv::As<records::PartyMember>(S())->step_frames = battle_obj_states::At(::bof3::Img(battle_obj_states::at::kAttackCount.v) + rv::As<records::PartyMember>(F())->char_id)[0];
         S()[0xA] = battle_obj_states::At(::bof3::Img(battle_obj_states::at::kAttackCount.v) + rv::As<records::PartyMember>(F())->char_id)[0];
@@ -549,7 +549,7 @@ extern "C" void __cdecl BattleObj_StateSwing(void) { Dispatch(battle_obj_states:
 
 // original 0x441950 (PSX 0x801DFA14, paired as Battle_SwingCue_Step): one
 // script tick; the counter +9 down by one; at 0 the cue: 3 when
-// Battle_RollPendingFlag answers non-zero, else Rand() % 100 against
+// Battle_RollInstantKill answers non-zero, else Rand() % 100 against
 // Field_State +0xBA - below it 0x904AA8 |= 0x80 and cue 3, else cue 2; then
 // cue 4, and the next sub-state.
 //
@@ -1003,7 +1003,7 @@ extern "C" void __cdecl BattleObj_Revive(void) {
     rv::As<records::PartyMember>(F())->status = rv::As<records::PartyMember>(F())->status & 0xBFFF;
     SetULong(F() + 0x130, ULong(F() + 0x130) & 0xFFFFFFFBu);
     rv::As<records::PartyMember>(F())->hp = 1;
-    rv::As<records::PartyMember>(F())->survive >>= 1;
+    rv::As<records::PartyMember>(F())->cur_willpower >>= 1;
     unsigned char* const t = TaskSlot("BattleObj_Revive", BH_CALL(BattleTask_Create)(0, 1));
     auto* const task_rec = rv::As<records::BattleTask>(t);
     unsigned char* const s = S();
@@ -1058,7 +1058,7 @@ extern "C" void __cdecl BattleObj_ReviveByEquip(void) {
     if (s[3] == 6) rv::As<records::PartyMember>(F())->accessory[1] = 0;
     rv::As<records::PartyMember>(F())->status = rv::As<records::PartyMember>(F())->status & 0xBFFF;
     rv::As<records::PartyMember>(F())->hp = rv::As<records::PartyMember>(F())->max_hp;
-    rv::As<records::PartyMember>(F())->survive = rv::As<records::PartyMember>(F())->byte_ae;
+    rv::As<records::PartyMember>(F())->cur_willpower = rv::As<records::PartyMember>(F())->willpower;
     unsigned char* const t = TaskSlot("BattleObj_ReviveByEquip", BH_CALL(BattleTask_Create)(0, 1));
     auto* const task_rec = rv::As<records::BattleTask>(t);
     s = S();
@@ -1204,7 +1204,7 @@ extern "C" void __cdecl BattleObj_CastStart(void) {
             const unsigned char set = BattleE3_SoundSet;
             rv::As<records::PartyMember>(S())->step_frames = battle_obj_states::g.load_sound(member_f->char_id, set) != 0 ? 0 : 0x1E;
         } else {
-            const unsigned char kind = BattlePhases_B89;
+            const unsigned char kind = DragonForm_Current;
             if (kind == 4 || kind == 7 || kind == 8) {
                 const unsigned char set = BattleE3_SoundSet;
                 if (battle_obj_states::g.load_sound(member_f->char_id, set) != 0) rv::As<records::PartyMember>(S())->step_frames = 0;
@@ -1215,7 +1215,7 @@ extern "C" void __cdecl BattleObj_CastStart(void) {
     }
     const unsigned skill = Word(battle_obj_states::At(::bof3::Img(battle_obj_states::at::kSkillId.v)));
     if ((battle_obj_states::At(::bof3::Img(battle_obj_states::at::kSkillWord.v) + 1 + skill * 24)[0] & 8) == 0) {
-        const unsigned char count = (F()[0x134] & 2) ? battle_obj_states::At(::bof3::Img(battle_obj_states::at::kCastCountBy.v) + BattlePhases_B89)[0]
+        const unsigned char count = (F()[0x134] & 2) ? battle_obj_states::At(::bof3::Img(battle_obj_states::at::kCastCountBy.v) + DragonForm_Current)[0]
                                                      : battle_obj_states::At(::bof3::Img(battle_obj_states::at::kCastCount.v) + rv::As<records::PartyMember>(F())->char_id)[0];
         rv::As<records::PartyMember>(S())->step_frames = count;
         Pose(0x2C);
@@ -1238,7 +1238,7 @@ extern "C" void __cdecl BattleObj_CastCue(void) {
     } else {
         battle_obj_states::g.play_cue(5);
         if (F()[0x134] & 2) {
-            const unsigned char kind = BattlePhases_B89;
+            const unsigned char kind = DragonForm_Current;
             if (kind != 4 && kind != 7 && kind != 8) battle_obj_states::g.play_cue(3);
         }
         rv::As<records::PartyMember>(S())->step = static_cast<unsigned char>(rv::As<records::PartyMember>(S())->step + 1);
@@ -1389,7 +1389,7 @@ extern "C" void __cdecl BattleObj_SpecialStart(void) {
     auto* const task_rec = rv::As<records::BattleTask>(t);
     const unsigned actor = B(::bof3::Img(battle_e3::at::kActor.v));
     if (actor >= battle_e3::at::kPartyMax)
-        bof3::Fatal("BattleObj_SpecialStart: the actor 0x904B34 is %u, past ObjTrio's three members - the original copies "
+        bof3::Fatal("BattleObj_SpecialStart: the actor 0x904B34 is %u, past Party_Members's three members - the original copies "
                     "from past them (docs/battle_e3.md section 6)",
                     actor);
     std::memmove(t, Member(actor), 0x80);
@@ -1410,7 +1410,7 @@ extern "C" void __cdecl BattleObj_SpecialStart(void) {
 }
 
 // original 0x442F10 (PSX 0x801E1FA8): +9 down by one; at 0 the cue - 3 when
-// Battle_RollPendingFlag answers, else Rand() % 100 (signed) below the member's
+// Battle_RollInstantKill answers, else Rand() % 100 (signed) below the member's
 // +0xBA (read after Rand) sets 0x904AA8 bit 7 and cue 3, otherwise cue 2 -
 // then cue 4, +2 up by one. BattleObj_SwingCue without its leading tick (the
 // sibling's Battle_SwingCue_Step2 says the same of the PSX twin).
@@ -1418,7 +1418,7 @@ extern "C" void __cdecl BattleObj_SpecialCue(void) {
     rv::As<records::PartyMember>(S())->step_frames -= 1;
     if (rv::As<records::PartyMember>(S())->step_frames != 0) return;
     unsigned cue;
-    if (BH_CALL(Battle_RollPendingFlag)() != 0) {
+    if (BH_CALL(Battle_RollInstantKill)() != 0) {
         cue = 3;
     } else {
         const int roll = static_cast<int>(BH_CALL(Rand)()) % 100;

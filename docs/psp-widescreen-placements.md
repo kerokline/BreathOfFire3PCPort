@@ -111,13 +111,13 @@ the reading of each PC twin says which).
 |---|---|---|---|
 | boot `0x8014f5c0` | `6d64` / `76d8` | `Transition_DrawTile` `0x495750` ours, *by reading*: the PSX tile 320 x 240, colour `level >> 7`, `level += step`, the sign returned - the PC's evidence line term for term | **same** (`mode_flow.cpp`) |
 | boot `0x80159108` | `115ec` / `11480` | `AreaMap_DrawBackdrop` `0x571BE0` ours | **same** |
-| AREA030 `0x801e1734` | `e3cc0` / `e39d0` | `FieldPanel_DrawShade` `0x52D5C0` ours | **same** |
+| AREA030 `0x801e1734` | `e3cc0` / `e39d0` | `FishingPanel_DrawShade` `0x52D5C0` ours | **same** |
 | SHOP `0x801df800`, `0x801d6ea4` (one PSP function) | `1f370c` / `1f33f8` | `Menu_DrawBlackScreen` `0x580970` ours | **same** |
 | AREA082 `0x801f52d8` | `6e5d8` / `6e30c` | `EffectKind18Sub3F_WhiteOut` `0x507BC0` ours | **same** |
 | SCENA17 `0x801f8914` | `2b8214` / `2b8064` | `Scena17_DrawFade` `0x56CBA0` ours | **same** |
 | BATL_OVR `0x801ef318` | `14ac6c` / `14aa2c` | `BattleLoss_DrawBlack` `0x432930` ours | **same** |
 | AREA189 `0x801f3514` | `7d188` / `7cec0` | `EffectKind18Sub44_Follow` `0x510C90` ours | **same** (its tile `0x510E6C`) |
-| MAGIC020 `0x801efd88` | `15f6bc` / `15f61c` | `Magic020_DrawFade` `0x4A3A70` ours, *by shape* (a 320 x 240 TILE) | **same** |
+| MAGIC020 `0x801efd88` | `15f6bc` / `15f61c` | `Disembowel_DrawFade` `0x4A3A70` ours, *by shape* (a 320 x 240 TILE) | **same** |
 | AREA121 `0x801f6390` | `24fab0` / `24f8ec` | `Area121_DrawTopBand` `0x41C790` ours, *by shape* (POLY_G4 0..320) | **same** |
 | AREA132 `0x801f3cb0` | `251e04` / `251c40` | `Area132_EffectGradient` `0x41D620` ours, *by shape* | **same** |
 | AREA145 `0x801f532c` | `2585bc` / `2583f8` | `Area145_DrawGradient` `0x421F10` ours, *by shape* | **same** |
@@ -169,7 +169,7 @@ the PSP's answer - a bigger ring - is the one that has no such floor.
 |---|---|---|---|---|
 | terrain x | `0x80153b8c` / `d998` | `MapView_Build` ours | `[-50, 370]` -> `[-96, 416]` | **same**, wider: `[-150, 470]` |
 | area-map frame pass, two x ranges | AREA189 `0x801f2de0` / `7cbe0` / `7c918` | `AreaMapBD_BuildView` `0x510780` ours (by structure, psp-widescreen 3a #3) | `+31` a side | **same rule**, `+52` a side |
-| a mote sprite, x | MAGIC105 `0x801efcf0` / `1a3340` / `1a308c` | `Fx105_MoteDraw` `0x4D2220` ours, *by shape* (`-0x40..0x180` x, `-0x40..0x130` y; `magic_s24.cpp`) | `[-64, 384]` -> `[-96, 416]`, y unchanged | **not handled**: 11 px of margin past our 373 |
+| a mote sprite, x | MAGIC105 `0x801efcf0` / `1a3340` / `1a308c` | `Kyrie_MoteDraw` `0x4D2220` ours, *by shape* (`-0x40..0x180` x, `-0x40..0x130` y; `magic_s24.cpp`) | `[-64, 384]` -> `[-96, 416]`, y unchanged | **not handled**: 11 px of margin past our 373 |
 
 ### 2.6 Elements re-anchored to an edge (8 PSX functions) - the placements proper
 
@@ -238,7 +238,7 @@ u / v / w / h, not in screen x: texture layout, not placement.
 | full-frame fills | 53 (47 PSP) | 22 PC functions | 13 | 1 (`EffectKind18Sub44_Draw`) | 8: 7 functions and the size-11 tile path (2.8) |
 | backdrops | 5 | 2 | 2 | - | - |
 | tile ring | 23 | 21 | - | all (inset) | - |
-| culls | 3 | 3 | 2 | - | 1 (`Fx105_MoteDraw`) |
+| culls | 3 | 3 | 2 | - | 1 (`Kyrie_MoteDraw`) |
 | edge anchors | 8 + `MsgBox_PlacementTable` | 6 PC functions + the table | 2 (shop clamps) | - | 4 PC functions + the table |
 | letterbox -> crop | 1 | 1 | - | - | 1 |
 | data | 1 table entry | 1 | - | - | (the size-11 tile, counted under fills) |
@@ -248,7 +248,7 @@ u / v / w / h, not in screen x: texture layout, not placement.
 culls, 2 clamps). **14** are not handled: 8 fill functions (`Magic008_DrawFlash`,
 `Magic111Wash_Draw`, `Magic111Flash_Draw`, `Magic225Veil_DrawShade`,
 `SpellRagnarok_DrawScreenTint`, `EffectKind44_RingDraw`,
-`BattleWin_DimScreen`, the size-11 tile path), `Fx105_MoteDraw`, the
+`BattleWin_DimScreen`, the size-11 tile path), `Kyrie_MoteDraw`, the
 Area104 / 121 HUD (2 functions), the Area172 panel (2 call sites, one
 function), `Scena17_DrawLetterbox`, and `MsgBox_PlacementTable`.
 
@@ -262,7 +262,7 @@ One rule per kind, each scaled from 32 to 53:
 |---|---|---|---|
 | fill | stretch: `(Widescreen_FillX(), 0)` over `Widescreen_FillWidth()`, as the 13 already are; a 319 edge goes to `319 + Fill()` | `Magic008_DrawFlash`, `Magic111Wash_Draw`, `Magic111Flash_Draw`, `Magic225Veil_DrawShade`, `SpellRagnarok_DrawScreenTint`, `EffectKind44_RingDraw` (its edges and TILEs), `BattleWin_DimScreen` (x from `FillX()`), `EffectKind18Sub44_Draw`'s band and TILE | `magic_s06.cpp`, `magic_c3.cpp`, `magic_s38.cpp`, `magic_s25.cpp`, `effect_2c.cpp`, `battle_e4.cpp`, `effect_6c.cpp` |
 | the size-11 tile | x `FillX()`, w `321 + 2 Fill()` when the size index is 11 and x is 0 (the PSP's two changes, by rule; no table copied) | `BattleWin_DrawTile` / `_DrawTileRgb` | `battle_window_draw.cpp` |
-| cull | keep the margin past the view: `[-64 - c, 384 + c]` | `Fx105_MoteDraw` | `magic_s24.cpp` |
+| cull | keep the margin past the view: `[-64 - c, 384 + c]` | `Kyrie_MoteDraw` | `magic_s24.cpp` |
 | right anchor | `x + Widescreen_Live()` (+53) for each value the PSP moved +32 | the Area104 / 121 HUD (`Area104_DrawEngineGauge` and the family that draws 300 / 210 / 255 / 250) | `area_w2e.cpp`, `area_w3b.cpp` |
 | the Area172 panel | the PSP's +36 is not an anchor; centre-preserving would be "nothing". Offer: leave (ours has no crop, so the -10 y is not needed) | `Area172_EffectA5Grow` / `_Hold` | `area_w4b.cpp` (only if the owner wants it) |
 | message box sides | left / right anchor: entries 3..6 x -53 / +53 (92 / 279), applied where `Window_*` reads the table, never by editing the table | `window_task.cpp` | owner's call: reverses "seem ok" of 2026-09-23 |

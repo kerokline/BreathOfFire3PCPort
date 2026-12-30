@@ -7,7 +7,7 @@ and the area and effect handlers that write or test row 14: `area_011.cpp`,
 `area_w1c.cpp`, `area_w3g.cpp`, `area_w4b.cpp`, `area_w4e.cpp`, `area_w4f.cpp`
 and `effect_6c.cpp`. Row 14 is `Cond_Flags + 0x70` (the helper `Bank904000()`
 in the area files), save block `+0x620`. Areas are given in hex as the code has
-them, with decimal in brackets the first time. "Zone" is `Cond_ByteFD`. "Run r
+them, with decimal in brackets the first time. "Zone" is `Area_ZoneId`. "Run r
 step s" is `MoveScript_Var7` = r and the step byte `MoveScript_PartyRecords[0x65]`
 = s.
 

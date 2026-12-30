@@ -17,7 +17,7 @@ section 8) without edits to it: 204,000 rounds, 0 mismatches; 84 of 85 controls 
 |---|--:|---|
 | 0x6E: sixteen shards emitted one every fourth frame from the record's point, rising, growing and darkening (E3B's shard quad draws them); `Field_ScriptFlags` bit 6 held while any is live | 8 | `Effect_KindHandlers[0x6E]` (`0x655508`), `EffectKind6E_States` `0x654A44` (4) |
 | 0x6D: thirty-two flat triangles thrown from one of two fixed boxes (`+6` picks the box and the pool block) and falling | 7 | `Effect_KindHandlers[0x6D]` (`0x655504`), `EffectKind6D_States` `0x654A54` (2) |
-| 0x6F: a line of segments along z at x 0x5C (`+1` 1) or along x at z 0x44 (`+1` 2) by story flags 0x5C / 0x5D and `Cond_ByteFD`, each a `LINE_F2` and two shaded quads; party members on its four cells turned away | 8 | `Effect_KindHandlers[0x6F]` (`0x65550C`), `EffectKind6F_States` `0x654AA0` (4) |
+| 0x6F: a line of segments along z at x 0x5C (`+1` 1) or along x at z 0x44 (`+1` 2) by story flags 0x5C / 0x5D and `Area_ZoneId`, each a `LINE_F2` and two shaded quads; party members on its four cells turned away | 8 | `Effect_KindHandlers[0x6F]` (`0x65550C`), `EffectKind6F_States` `0x654AA0` (4) |
 | 0x72: thirty-two debris triangles - kind 0x1F's twin (E1C's `EffectKind1F_Start` / `_Debris`) | 3 | `Effect_KindHandlers[0x72]` (`0x655518`), `EffectKind72_States` `0x654AB8` (3) |
 | the debris draw and set-up kinds 0x1E, 0x1F, 0x4B and 0x72 share | 2 | calls (E1C's and E2E's by address, kind 0x72's by name) |
 | 0x73: thirty-two textured sparks - `+1` 0 emitted one every fourth count and risen (area 132's single), `+1` 1 sixteen at once spread by their angle (area 132's pair) | 13 | `Effect_KindHandlers[0x73]` (`0x65551C`), `EffectKind73_States` `0x654AC4` (2), each a sub-state dispatcher by `+2`: `EffectKind73A_States` `0x654ACC` (3), `EffectKind73B_States` `0x654AD8` (2) |
@@ -84,11 +84,11 @@ The pool is a block of 32 records of 0x28 at `0x92C780 + 0x500 * +6`
 
 | Function | What |
 |---|---|
-| `EffectKind6F_Start` `0x484610` (0) | `Cond_ByteFD` 2 and story flag 0x5C clear: `+1` 1; else `Cond_ByteFD` 3 and flag 0x5D set: `+1` 2; else `+1` 3 |
+| `EffectKind6F_Start` `0x484610` (0) | `Area_ZoneId` 2 and story flag 0x5C clear: `+1` 1; else `Area_ZoneId` 3 and flag 0x5D set: `+1` 2; else `+1` 3 |
 | `EffectKind6F_AlongZ` `0x484670` (1) | `+6` 0; the line at x 0x5C0000 (`+0xC`, `+0x18`) from z 0x98000 (`+0x10`); its ground `AreaMap_Elevation(+0xC, (+0x1C + +0x10) / 2)` to `+0x3E`; `EffectKind6F_PushParty(0)`; two steps of 0x20000, each the record's point put at the step's middle and drawn at the ground + 0x100 and + 0x200 (`EffectKind6F_DrawSegment(+0xC, +0x18)` twice, then `BareRet` with the two points); flag 0x5C set: sound 0x206, `+1` 3 |
 | `EffectKind6F_AlongX` `0x4847D0` (2) | the same along x at z 0x440000 from x 0x3D8000, `EffectKind6F_PushParty(1)`; flag 0x5D clear: sound 0x206, `+1` 3 |
-| `EffectKind6F_Watch` `0x484930` (3) | `Cond_ByteFD` 2 with flag 0x5C clear, then (tested too) `Cond_ByteFD` 3 with flag 0x5D set: sound 0x206, `+1` 0 |
-| `EffectKind6F_PushParty` `0x4849A0` (byte) | 0: the four z cells of `0x654AB0` at x 0x5C, 1: the four x cells of `0x654AB4` at z 0x44; each put in the record's `+0x34` / `+0x38` and `Party_MemberAt(+0x34, +0x38, 0)`; a member there, with `Field_ScriptFlags2 & 0x1400` and `Field_Request` 0, faces away (`ObjTrio +8`: 7 or 3 by x, 1 or 5 by z) and `Member_SetState2_8(member, 2)` - the original keeps each answer in its argument slot's low byte and hands the whole slot on |
+| `EffectKind6F_Watch` `0x484930` (3) | `Area_ZoneId` 2 with flag 0x5C clear, then (tested too) `Area_ZoneId` 3 with flag 0x5D set: sound 0x206, `+1` 0 |
+| `EffectKind6F_PushParty` `0x4849A0` (byte) | 0: the four z cells of `0x654AB0` at x 0x5C, 1: the four x cells of `0x654AB4` at z 0x44; each put in the record's `+0x34` / `+0x38` and `Party_MemberAt(+0x34, +0x38, 0)`; a member there, with `Field_ScriptFlags2 & 0x1400` and `Field_Request` 0, faces away (`Party_Members +8`: 7 or 3 by x, 1 or 5 by z) and `Member_SetState2_8(member, 2)` - the original keeps each answer in its argument slot's low byte and hands the whole slot on |
 | `EffectKind6F_DrawSegment` `0x484B10` (a, b) | a draw mode (dtd 1) linked at the record's point; `EffectGte_LoadMapCamera`; a `LINE_F2` from a to b projected, opaque, kind 0x6F's colour (the one row at `0x654A9C` by `+6`), linked; the screen angle `Math_Ratan2(dy, dx)` (each delta through `_ftol`, then a float); each end's size `EffectGte_ProjectSize(end, {0x40, 0}, out)` with `Frame_Counter & 1` (read after each) added to out's dword; `EffectKind6F_DrawRibbon(the four screen words through _ftol, the sizes, the angle + 0x400 and + 0xC00)`; a closing draw mode (dtd 0) linked |
 | `EffectKind6F_DrawRibbon` `0x484D00` (8 words) | two `POLY_G4`s at the cursor (read at entry), semi-transparent, sharing the edge a-b in the colour, the far corners black at `Math_Cos` / `Math_Sin` times the radius `>> 12` off the ends (the first at ta and tb + 0x800, the second, a copy of the first's 0x44 bytes, at ta + 0x800 and tb); each linked (1, 0x44). Every argument read as its low s16 |
 
@@ -151,7 +151,7 @@ table ours aborts with a `Fatal` naming the function (the round-nine rule;
 nothing in the fuzz reaches it): the nine dispatchers past their tables,
 `EffectKind6D_DrawParticle` past its eight shapes, kind 0x6F's colour past its
 one row (`EffectKind6F_DrawSegment`, `_DrawRibbon`), and
-`EffectKind6F_PushParty` past `ObjTrio`'s three records. No path of the
+`EffectKind6F_PushParty` past `Party_Members`'s three records. No path of the
 game reaches any of them as far as the band's code shows: every writer of
 `+1` / `+2` steps it inside its table, `+4` is `Rand & 7`, kind 0x6F writes
 `+6` 0 before drawing and `Party_MemberAt` answers a member or 0xFF.
@@ -210,7 +210,7 @@ two cursors `0x67626C` and `0x676274` (4 each) and kind 0x6D's two pool blocks
 `0x92C780` (0xA00). Everything else the band touches is standard: the
 records, `Sprite_Current`, `EffectKind30_Shards` (`0x92BF80`, 0x644 - the
 shards' 0x280, the sparks' 0x300, the debris' 0x580), `Field_ScriptFlags`,
-`Field_ScriptFlags2`, `Field_Request`, `Cond_ByteFD`, `Frame_Counter`, `ObjTrio`
+`Field_ScriptFlags2`, `Field_Request`, `Area_ZoneId`, `Frame_Counter`, `Party_Members`
 (`+8`), `Sprite_Objects` (`+0`, `+6`, `+0x29`), the packet buffer.
 
 **Callees**: the effect-standard rows for `Effect_Release` (clears `+0..+4`),
@@ -247,7 +247,7 @@ records `+9` at 0..5, 0x44, 0x45, 0xFF or random, and `+6` below 2 for kind
 0x6D's functions (the block) and 0 for kind 0x6F's (the colour row); the
 pools' `+0` free a third of the time (all used in a fifth of the rounds) and
 the lives `+2` at 0, 1, 2, 0x20; `Frame_Counter`'s low bits 0 half the time;
-`Cond_ByteFD` 2, 3 or other; `Field_ScriptFlags2`'s bits 0x1400 and
+`Area_ZoneId` 2, 3 or other; `Field_ScriptFlags2`'s bits 0x1400 and
 `Field_Request` cleared half the time each; kind 0x6D's shapes `+4` below 8;
 the debris shade at -1, 0, 1, 0xFF, 0x100, 0x7FFF, 0x8000; kind 0x72's `+9`
 at 3, 4, 0x43..0x45; kind 0x73's `+0xB` 0 half the time; kind 0x74's top at
@@ -260,7 +260,7 @@ spark), `PushParty`'s byte 0, 1, 2 or random over random upper bytes, the
 segment's two points the record's `+0xC` and `+0x18` (as its callers), the
 ribbon's eight words random. **Disturbance** (the group's, from the hash
 only): `+9`, the two cursors moved to another record of their pools (the
-shard and spark passes read them again after each draw), `Cond_ByteFD`, kind
+shard and spark passes read them again after each draw), `Area_ZoneId`, kind
 0x74's top a few steps above the foot, the colour bytes `+0x5D..+0x5F`, `+0xC`.
 
 **Result** (in this worktree, `BOF3X_SELFTEST_ONLY=1 BOF3X_SHADOW=effect_3c`,
@@ -421,7 +421,7 @@ the time - most rounds leave an earlier record free); refused, so left.
   no spawner found to say how many blocks there are - the next pool the image
   uses, `0x47A130`'s at `0x92D1DC`, starts inside the third block), kind 0x6D's
   shape `+4` into eight rows, kind 0x6F's colour `+6` into one row, and
-  `Party_MemberAt`'s answer into `ObjTrio`. In the band's own code every one is
+  `Party_MemberAt`'s answer into `Party_Members`. In the band's own code every one is
   kept in range; ours aborts past any of them.
 - **The nine dispatchers do not bound their state bytes** (D200); every writer of
   `+1` / `+2` in the band steps it inside its table, and kind 0x73's `+1` is
@@ -457,7 +457,7 @@ effect-standard rows. By name, already ours: EGT's four
 |---|---|---|
 | `EffectKind1E_DebrisDraw` `0x46EBA0` (`0x46EBEE`), `EffectKind1F_Debris` `0x46EEE0` (`0x46EF2E`) | E1C (ours) | `EffectDebris_Draw` - by `effect_1c_callees.h` `kDebrisDraw`, rebound |
 | `EffectKind1F_Start` `0x46EEB0` (`0x46EEBD`) | E1C (ours) | `EffectDebris_InitOne` - `kDebrisInit`, rebound |
-| `EffectKind4B_Scatter` `0x47AAF0` (`0x47AB43`) | E2E (ours) | `EffectDebris_Draw` - `effect_2e_callees.h` `kDebrisDraw`, rebound |
+| `EffectKind4B_TurnRays` `0x47AAF0` (`0x47AB43`) | E2E (ours) | `EffectDebris_Draw` - `effect_2e_callees.h` `kDebrisDraw`, rebound |
 | `0x48BB40` (`0x48BB40`) | E4C (wave four) | `EffectKind6E_FindShard` `0x4841C0` - E4C calls it by name once this merges |
 | `scenario_harness_ekh.cpp` | EKH's self-test | copies `0x4857C0` (`EffectKind73_SparkInit`) in place as its "kCall handed a record" proof - a harness file, left raw for the coordinator |
 

@@ -30,15 +30,15 @@ unsigned char& B(std::uint32_t address) { return *Mem(address); }
 // member's +0x80 bit 0 cleared; with the leader's byte +0x89 at 5, story flag
 // 0x31 set, MoveCmd_TestFB(9, 0x10) (its answer unread) and the running
 // object's byte +0 cleared.
-extern "C" void __cdecl Area84_SetFlag31At5(void) {
+extern "C" void __cdecl Area84_FlagIfLeaderMomo(void) {
     unsigned char* const member = Field_ActiveMember;
     member[0x80] = static_cast<unsigned char>(member[0x80] & 0xFE);
-    if (B(::bof3::Img(ObjTrio_addr) + 0x89) != 5) return;
+    if (B(::bof3::Img(Party_Members_addr) + 0x89) != 5) return;
     AH_CALL(Flags_Set)(Mem(::bof3::Img(Cond_Flags_addr) + 0xa0), 0x31);
     AH_CALL(MoveCmd_TestFB)(9, 0x10);
     Sprite_Current[0] = 0;
 }
 
 void Area84_Inject() {
-    BOF3_INJECT(Area84_SetFlag31At5);
+    BOF3_INJECT(Area84_FlagIfLeaderMomo);
 }

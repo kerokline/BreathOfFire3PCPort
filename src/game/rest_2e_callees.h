@@ -13,7 +13,7 @@ namespace rest_2e::at {
 
 // R2D's (0x5869A0..0x58B1C0).
 constexpr ::bof3::image::CodeVa kAbilityUse{bof3::addr::FieldAbility_Use};       // (user, target, ability, battle) -> al: a field ability used from
-                                                      // the menu - Skill_ApCost against the user's AP, a handler of
+                                                      // the menu - Ability_ApCost against the user's AP, a handler of
                                                       // 0x6672EC by the ability; 1 or 5 when it took effect
 // R2F's (0x58ED40..0x596A90).
 constexpr ::bof3::image::CodeVa kAbilityWindows{bof3::addr::AbilityMenu_InitRecords};   // (): the Ability screen's window records set up

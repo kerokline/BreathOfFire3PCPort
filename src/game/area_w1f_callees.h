@@ -25,9 +25,9 @@ constexpr ::bof3::image::Va kMessage{0x7DEE48};
 // kAnswerMark: now AreaW0c_AnswerMark (symbols.toml).
 // The field-frame mode bytes: the tail kind Field_ModeTailRun runs by
 // (Field_ModeTailKinds 0x662CE8), its state, a sub-kind, and a word timer.
-// kTailKind: now AreaW0a_TailKind (symbols.toml).
-// kTailState: now AreaW0c_TailState (symbols.toml).
-// kTailSub: now AreaW0c_TailSub (symbols.toml).
+// kTailKind: now FieldTail_Kind (symbols.toml).
+// kTailState: now FieldTail_State (symbols.toml).
+// kTailSub: now FieldTail_Arg (symbols.toml).
 constexpr ::bof3::image::Va kTailTimer{0x9039F6};
 // The movement script's counters 0 and 3 (MoveScript_CounterOps, ops A0..AF).
 constexpr ::bof3::image::Va kCounter0{0x903848};
@@ -55,16 +55,16 @@ constexpr ::bof3::image::Va kVar7{0x8034E4};
 // The current music track (a byte Music_Play returns at once on; the
 // chapters' kMusicCurrent / kAreaTrack).
 constexpr ::bof3::image::Va kMusicCurrent{0x904CD0};
-// The leader's record (ObjTrio): byte +8 (its direction), +0x2C (a dword the
+// The leader's record (Party_Members): byte +8 (its direction), +0x2C (a dword the
 // push toggle plays a sound by), +0x4A, +0x89, the zone counter +0x134 (areas
 // 72 / 73 set Field_StepCount to it less 5), the word +0x12E.
-// kLeader: now ObjTrio (symbols.toml).
-// kLeaderDir: now ObjTrio[0].direction (symbols.toml).
-// kLeaderSound: now ObjTrio[0].column (symbols.toml).
-// kLeader4A: now ObjTrio[0].script_hold (symbols.toml).
-// kLeaderByte89: now ObjTrio[0].char_id (symbols.toml).
+// kLeader: now Party_Members (symbols.toml).
+// kLeaderDir: now Party_Members[0].direction (symbols.toml).
+// kLeaderSound: now Party_Members[0].column (symbols.toml).
+// kLeader4A: now Party_Members[0].script_hold (symbols.toml).
+// kLeaderByte89: now Party_Members[0].char_id (symbols.toml).
 constexpr ::bof3::image::Va kLeaderZone{0x802E74};
-// kLeaderWord12E: now ObjTrio_addr + 0x12e (symbols.toml).
+// kLeaderWord12E: now Party_Members_addr + 0x12e (symbols.toml).
 constexpr std::uint32_t kPartyStride = 0x14C;
 // Field objects (Sprite_Objects, 30 of 0xA4 bytes) and effect records
 // (Effect_Objects, 0x80 bytes).
@@ -82,7 +82,7 @@ constexpr std::uint32_t kEffectStride = 0x80;
 constexpr ::bof3::image::Va kKind2Z{0x905E60};            // Field_Kind2Z
 // kInputPressed: now Input_Pressed (symbols.toml). Input_Pressed
 // kPacketNext: now Gfx_PacketNext (symbols.toml). Gfx_PacketNext
-constexpr ::bof3::image::Va kCondByteFA{0x8034E0};        // Cond_ByteFA
+constexpr ::bof3::image::Va kCondByteFA{0x8034E0};        // Scenario_Chapter
 // The text buffer area 75's counters are printed into (area 42's timer
 // prints into the same, docs/area_w1b.md).
 constexpr ::bof3::image::Va kTextBuffer{0x904BA0};
@@ -149,21 +149,21 @@ constexpr unsigned kArea75ListCount = 3;
 // two effect slots (the partner's, the player's), the two object indexes (A the
 // partner's; B the one animated by the move), the list and its position.
 constexpr ::bof3::image::Va kPhase{0x93C340};
-// kMove: now AreaW1f_Move (symbols.toml).
-// kMoveFrames: now AreaW1f_MoveFrames (symbols.toml). u16
-// kPressFlags: now AreaW1f_PressFlags (symbols.toml).
-// kEarlyPresses: now AreaW1f_EarlyPresses (symbols.toml).
-// kIdleFrames: now AreaW1f_IdleFrames (symbols.toml).
-// kRow: now AreaW1f_Row (symbols.toml).
-// kPlayerCounter: now AreaW1f_PlayerCounter (symbols.toml). u16
-// kPartnerCounter: now AreaW1f_PartnerCounter (symbols.toml). u16
+// kMove: now Area75_Move (symbols.toml).
+// kMoveFrames: now Area75_MoveFrames (symbols.toml). u16
+// kPressFlags: now Area75_PressFlags (symbols.toml).
+// kEarlyPresses: now Area75_EarlyPresses (symbols.toml).
+// kIdleFrames: now Area75_IdleFrames (symbols.toml).
+// kRow: now Area75_Row (symbols.toml).
+// kPlayerCounter: now Area75_PlayerCounter (symbols.toml). u16
+// kPartnerCounter: now Area75_PartnerCounter (symbols.toml). u16
 constexpr ::bof3::image::Va kPartnerEffect{0x93C34E};
 constexpr ::bof3::image::Va kPlayerEffect{0x93C34F};
 constexpr ::bof3::image::Va kObjectA{0x93C350};
-// kObjectB: now AreaW1f_ObjectB (symbols.toml).
-// kList: now AreaW1f_List (symbols.toml).
-// kListPos: now AreaW1f_ListPos (symbols.toml).
-// kArea75Cells: now AreaW1f_Phase (symbols.toml).
+// kObjectB: now Area75_ObjectB (symbols.toml).
+// kList: now Area75_List (symbols.toml).
+// kListPos: now Area75_ListPos (symbols.toml).
+// kArea75Cells: now Area75_Phase (symbols.toml).
 constexpr unsigned kArea75CellBytes = 0x14;
 
 // Area 42's window draw (0x40E750, taken here as Area75_DrawWindow): the three

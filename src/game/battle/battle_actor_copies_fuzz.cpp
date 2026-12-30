@@ -3,7 +3,7 @@
 //
 // Sixteen byte-copies, every call out re-aimed at a recording stand-in
 // (bof3::CloneCall with `expected`); the five .data tables the stubs jump
-// through (BattleTarget_Steps .. BattleItem_TargetSteps, twenty entries)
+// through (BattleTarget_Steps .. BattleAbilityCmd_TargetSteps, twenty entries)
 // pointed at recorders, so each stub reaches a recorder from its copy and from
 // ours alike. One round: one function, random bytes in every region any of
 // them touches, the two pointers aimed into buffers of our own, the indices
@@ -232,9 +232,9 @@ const Handler kItemTargets[] = {&StubHandler<140>, &StubHandler<141>, &StubHandl
 const Table kTables[] = {
     {Address(BattleTarget_Steps), BattleTarget_Steps_count, kTargetSteps},
     {Address(BattleTarget_Picks), BattleTarget_Picks_count, kTargetPicks},
-    {Address(BattleItem_Steps), BattleItem_Steps_count, kItemSteps},
-    {Address(BattleItem_OpenSteps), BattleItem_OpenSteps_count, kItemOpen},
-    {Address(BattleItem_TargetSteps), BattleItem_TargetSteps_count, kItemTargets},
+    {Address(BattleAbilityCmd_Steps), BattleAbilityCmd_Steps_count, kItemSteps},
+    {Address(BattleAbilityCmd_OpenSteps), BattleAbilityCmd_OpenSteps_count, kItemOpen},
+    {Address(BattleAbilityCmd_TargetSteps), BattleAbilityCmd_TargetSteps_count, kItemTargets},
 };
 constexpr unsigned kTableEntries = 20;
 
@@ -248,7 +248,7 @@ struct Clone {
     int n_calls;
 };
 
-// Every E8 of each extent (capstone, 2026-09-25); BattleItem_Browse's two E9
+// Every E8 of each extent (capstone, 2026-09-25); BattleAbilityCmd_Browse's two E9
 // at +0x107 / +0x143 are jumps inside it and stay.
 constexpr Call kPromptCalls[] = {{0x4, 0x44A8E0}};
 constexpr Call kBeginCalls[] = {{0x2, 0x445730}};
@@ -282,16 +282,16 @@ const Clone kClones[kCount] = {
     CH_C("BattleTarget_Begin", 0x447160, 0x2F, kBeginCalls),
     CH_C("BattleTarget_PickEnemy", 0x447190, 0xF2, kPickEnemyCalls),
     CH_C("BattleTarget_Confirm", 0x447390, 0x4D, kConfirmCalls),
-    CH_P("BattleItem_Dispatch", 0x447430, 0xE),
-    CH_P("BattleItem_OpenDispatch", 0x447440, 0x11),
-    CH_C("BattleItem_OpenWindow", 0x447460, 0x4B, kOpenCalls),
-    CH_C("BattleItem_Browse", 0x4474B0, 0x387, kBrowseCalls),
-    CH_C("BattleItem_Choose", 0x4478B0, 0x90, kChooseCalls),
-    CH_P("BattleItem_TargetDispatch", 0x447940, 0x11),
-    CH_C("BattleItem_TargetBegin", 0x447960, 0x7F, kTargetBeginCalls),
-    CH_C("BattleItem_PickEnemy", 0x4479E0, 0x126, kItemEnemyCalls),
-    CH_C("BattleItem_PickParty", 0x447B10, 0x1AC, kItemPartyCalls),
-    CH_C("BattleItem_Confirm", 0x447CC0, 0x69, kItemConfirmCalls),
+    CH_P("BattleAbilityCmd_Dispatch", 0x447430, 0xE),
+    CH_P("BattleAbilityCmd_OpenDispatch", 0x447440, 0x11),
+    CH_C("BattleAbilityCmd_OpenWindow", 0x447460, 0x4B, kOpenCalls),
+    CH_C("BattleAbilityCmd_Browse", 0x4474B0, 0x387, kBrowseCalls),
+    CH_C("BattleAbilityCmd_Choose", 0x4478B0, 0x90, kChooseCalls),
+    CH_P("BattleAbilityCmd_TargetDispatch", 0x447940, 0x11),
+    CH_C("BattleAbilityCmd_TargetBegin", 0x447960, 0x7F, kTargetBeginCalls),
+    CH_C("BattleAbilityCmd_PickEnemy", 0x4479E0, 0x126, kItemEnemyCalls),
+    CH_C("BattleAbilityCmd_PickParty", 0x447B10, 0x1AC, kItemPartyCalls),
+    CH_C("BattleAbilityCmd_Confirm", 0x447CC0, 0x69, kItemConfirmCalls),
 };
 #undef CH_C
 #undef CH_P
@@ -400,16 +400,16 @@ void Seed(unsigned k) {
     switch (k) {
     case kTargetDispatch:
     case kItemDispatch:
-        B(BattleE4_Step3_addr) = static_cast<unsigned char>(Next() % (k == kTargetDispatch ? BattleTarget_Steps_count : BattleItem_Steps_count));
+        B(BattleE4_Step3_addr) = static_cast<unsigned char>(Next() % (k == kTargetDispatch ? BattleTarget_Steps_count : BattleAbilityCmd_Steps_count));
         break;
     case kPickDispatch:
         B(BattleE4_Step4_addr) = static_cast<unsigned char>(Next() % BattleTarget_Picks_count);
         break;
     case kOpenDispatch:
-        B(BattleE4_Step4_addr) = static_cast<unsigned char>(Next() % BattleItem_OpenSteps_count);
+        B(BattleE4_Step4_addr) = static_cast<unsigned char>(Next() % BattleAbilityCmd_OpenSteps_count);
         break;
     case kTargetDispatch2:
-        B(BattleE4_Step4_addr) = static_cast<unsigned char>(Next() % BattleItem_TargetSteps_count);
+        B(BattleE4_Step4_addr) = static_cast<unsigned char>(Next() % BattleAbilityCmd_TargetSteps_count);
         break;
     case kOpenWindow:
     case kBrowse: {
@@ -496,11 +496,11 @@ void SelfTest() {
         reinterpret_cast<const void*>(&BattleTarget_Dispatch), reinterpret_cast<const void*>(&BattleTarget_ShowPrompt),
         reinterpret_cast<const void*>(&BattleTarget_PickDispatch), reinterpret_cast<const void*>(&BattleTarget_Begin),
         reinterpret_cast<const void*>(&BattleTarget_PickEnemy), reinterpret_cast<const void*>(&BattleTarget_Confirm),
-        reinterpret_cast<const void*>(&BattleItem_Dispatch), reinterpret_cast<const void*>(&BattleItem_OpenDispatch),
-        reinterpret_cast<const void*>(&BattleItem_OpenWindow), reinterpret_cast<const void*>(&BattleItem_Browse),
-        reinterpret_cast<const void*>(&BattleItem_Choose), reinterpret_cast<const void*>(&BattleItem_TargetDispatch),
-        reinterpret_cast<const void*>(&BattleItem_TargetBegin), reinterpret_cast<const void*>(&BattleItem_PickEnemy),
-        reinterpret_cast<const void*>(&BattleItem_PickParty), reinterpret_cast<const void*>(&BattleItem_Confirm)};
+        reinterpret_cast<const void*>(&BattleAbilityCmd_Dispatch), reinterpret_cast<const void*>(&BattleAbilityCmd_OpenDispatch),
+        reinterpret_cast<const void*>(&BattleAbilityCmd_OpenWindow), reinterpret_cast<const void*>(&BattleAbilityCmd_Browse),
+        reinterpret_cast<const void*>(&BattleAbilityCmd_Choose), reinterpret_cast<const void*>(&BattleAbilityCmd_TargetDispatch),
+        reinterpret_cast<const void*>(&BattleAbilityCmd_TargetBegin), reinterpret_cast<const void*>(&BattleAbilityCmd_PickEnemy),
+        reinterpret_cast<const void*>(&BattleAbilityCmd_PickParty), reinterpret_cast<const void*>(&BattleAbilityCmd_Confirm)};
 
     static State saved, input, their_out, our_out;
     U saved_tables[kTableEntries];

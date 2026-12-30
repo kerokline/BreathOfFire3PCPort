@@ -1,6 +1,6 @@
 # Leaving low memory: the wide image, staged (IDEAS I53)
 
-**Status:** IN PROGRESS (2026-12-04: stage A merged as PR #307, 2026-12-01; stage B as PRs #312 and
+**Status:** DONE (stage D merged as PR #320, 2026-12-05, its end proof passed on both systems. As written on 2026-12-04: stage A merged as PR #307, 2026-12-01; stage B as PRs #312 and
 #315, 2026-12-02 and 2026-12-03; stage C as PR #316, 2026-12-04; stage D runs in PR #320:
 its flip and its removals are built on both systems, so every 64-bit build is the based image and the
 narrow 64-bit spelling is gone ([`wide-image-stage-d.md`](wide-image-stage-d.md) 3b, 3c, 9), and its

@@ -42,11 +42,11 @@ void AddWord(unsigned char* p, int v) { SetWord(p, static_cast<unsigned>(Word(p)
 // +0x8A one on.
 extern "C" void __cdecl Area62_ArmTailGiveItem(void) {
     Field_ActiveMember[0x80] = static_cast<unsigned char>(Field_ActiveMember[0x80] & 0xFE);
-    if (B(::bof3::Img(ObjTrio_addr) + 0x89) != 6) return;
+    if (B(::bof3::Img(Party_Members_addr) + 0x89) != 6) return;
     AH_CALL(ScriptFlags_Set40)();
     unsigned char* const member = Field_ActiveMember;
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 0x2A;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 0x2A;
+    B(::bof3::Img(FieldTail_State_addr)) = 0;
     AddWord(member + 0x8A, 1);
 }
 
@@ -59,11 +59,11 @@ extern "C" void __cdecl Area62_ArmTailGiveItem(void) {
 // ScriptFlags_Clear40, counter 0, the tail kind and state 0. Any other state
 // returns.
 extern "C" void __cdecl Area62_TailGiveItem59(void) {
-    switch (static_cast<signed char>(B(::bof3::Img(AreaW0c_TailState_addr)))) {
+    switch (static_cast<signed char>(B(::bof3::Img(FieldTail_State_addr)))) {
     case 0:
         B(::bof3::Img(at::kCounter0.v)) = 0xA;
         AH_CALL(Sound_PlayEffect)(0x10D);
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 1;
+        B(::bof3::Img(FieldTail_State_addr)) = 1;
         return;
     case 1: {
         if (B(::bof3::Img(at::kCounter0.v)) != 0xB) return;
@@ -77,15 +77,15 @@ extern "C" void __cdecl Area62_TailGiveItem59(void) {
             AH_CALL(Msg_OpenSystem)(3);
         }
         Field_Request = 2;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 2;
+        B(::bof3::Img(FieldTail_State_addr)) = 2;
         return;
     }
     case 2:
         if (Field_Request == 2) return;
         AH_CALL(ScriptFlags_Clear40)();
         B(::bof3::Img(at::kCounter0.v)) = 0;
-        B(::bof3::Img(AreaW0a_TailKind_addr)) = 0;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
+        B(::bof3::Img(FieldTail_Kind_addr)) = 0;
+        B(::bof3::Img(FieldTail_State_addr)) = 0;
         return;
     default: return;
     }

@@ -74,10 +74,10 @@ Line numbers are `scena_sc2.cpp` unless a file is named.
 | 20 [0x14] | `Scena02_Scene0E` step 8, `:1268` | After event battle `0xB` (`:1245`); the second change to area `0x1B` | - | `StepHook` `:2627`: run `0xE` while clear | progress |
 | 21 [0x15] | `Scena02_Scene10` step 7, `:1412` | Run `0x10` step 0..7 in area `0x1C` (two changes, transition 1, Kind2 0) | - | `EnterArea` area `0x1C`, counter 2 = 0, `:382`: run `0x10` step 0 while clear | progress |
 | 22 [0x16] | `Scena02_EnterArea`, area `0x1C`, `:393` | Entry to area `0x1C` with counter 2 = 2 (set by run `0x10` step `0x15`, `:1459`); `MoveCmd_TestFB(0x27, 0x15)` | - | Nothing in this file | progress |
-| 23 [0x17] | `Scena02_Scene0E` step 3, `:1239` | Counter 0 = `0x42`, before the party is placed for event battle `0xB` | - | `EffectKind18_04_Start` / `_Shut`, `effect_5a.cpp:218`, `:232`: the two panels open | progress |
+| 23 [0x17] | `Scena02_Scene0E` step 3, `:1239` | Counter 0 = `0x42`, before the party is placed for event battle `0xB` | - | `EffectKind18Sub04_Start` / `_Shut`, `effect_5a.cpp:218`, `:232`: the two panels open | progress |
 | 24 [0x18] | `Scena02_Scene0F` step `0xA`, `:1349` | Run `0xF` step `0xA` (area `0x1B`): member `0x11` dropped in | - | `StepHook` `:2634`: run `0xF` step `0xA` while clear | progress |
 | 25 [0x19] | `Scena02_EnterArea`, area 5, counter 2 = 6, `:271` | Entry to area 5 after run `0x11` step `0x1C` (counter 2 = 6, `:1598-1600`); run `0x11` resumes at step `0x1D` | - | `EnterArea` area 0 `:229` (sets 3), area 5 `:265`; `StepHook` area `0xF` `:2570` (run 5, message `0x3E`, while clear); area `0x1C` `:2641` (run `0x11`, while clear) | progress |
-| 26 [0x1A] | `Scena02_Scene12` step 1, `:1624` | Run `0x12` (started by `Scena02_Object11`, `:2402`): member 2 dropped in | - | `EnterArea` area `0xD`, `:292`: with 26 set, 27 clear and `Cond_ByteFD` 1, run `0x12` step 5 | progress |
+| 26 [0x1A] | `Scena02_Scene12` step 1, `:1624` | Run `0x12` (started by `Scena02_Object11`, `:2402`): member 2 dropped in | - | `EnterArea` area `0xD`, `:292`: with 26 set, 27 clear and `Area_ZoneId` 1, run `0x12` step 5 | progress |
 | 27 [0x1B] | `Scena02_Scene12` step 6, `:1647` | After the change to area `0xD` (step 5), counter 0 = `0x11` | - | `EnterArea` area `0xD`, `:292` | progress |
 | 28 [0x1C] | `Scena02_Scene12` step 6, `:1645` | With 27 | - | Nothing in this file | progress |
 | 29 [0x1D] | `Scena02_Scene13` step `0xA`, `:1677` | Run `0x13` (area `0xB`), the change to area `0xB` | - | `EnterArea` area `0xB` `:279` (run `0x13` step `0xA` while clear); area 3 `:231` (run `0x15` set-up) | progress |
@@ -202,7 +202,7 @@ dword (sub-kinds 5, 6 and 9) and event-script conditions (`EventCond_StoryFlag`,
   flags 5 and 6), and run 4 steps 0 and 1 (flag 4). Run 2 is started only at
   steps 0, `0x14` and `0x1E`; run 4 only at steps 5 and 7 (`Scena02_Object04` /
   `05`). The event scripts may set the run and step. Not checked.
-- **`EffectKind18_07` door flags** (`effect_5a.cpp:167-169`) read their row and
+- **`EffectKind18Sub07` door flags** (`effect_5a.cpp:167-169`) read their row and
   bit from the tables `kFlagRows7` / `kFlagBits7`. Whether an entry names row 2
   needs those tables read.
 - **Data-driven reads**: `Area_TestCondition` (row by `kind & 0x1F`) and

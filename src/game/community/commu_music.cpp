@@ -38,8 +38,8 @@ using HandlerRest4e = void (__cdecl*)();
 // and its tab, +4 a dword) and its 60 names of 5 bytes; the entry 0x9039F5.
 constexpr ::bof3::image::Va kEntries{0x9046D0};
 
-// kEntry: now AreaW0c_TailSub (symbols.toml). u8: the entry the item and track screens are for
-// kFacility: now AreaW0c_TailState (symbols.toml). u8: the facility table 0x652AE4's index (R4B's reader)
+// kEntry: now FieldTail_Arg (symbols.toml). u8: the entry the item and track screens are for
+// kFacility: now FieldTail_State (symbols.toml). u8: the facility table 0x652AE4's index (R4B's reader)
 constexpr ::bof3::image::Va kTrackCounts{0x9048AB};   // u8 at + 8 * kind: the track count of a kind (the records 0x9048B0..)
 
 constexpr U kMemberStride = 0xA4;
@@ -173,7 +173,7 @@ extern "C" void __cdecl CommuMusic_BrowseDispatch(void) {
 // docs/button-tests.md 3).
 extern "C" void __cdecl CommuMusic_Browse(void) {
     const unsigned pressed = Input_Pressed & 0xA000u;
-    const unsigned char count = BRest4e(::bof3::Img(kTrackCounts.v) + 8u * BRest4e(::bof3::Img(kEntries.v) + 1 + 8u * AreaW0c_TailSub));
+    const unsigned char count = BRest4e(::bof3::Img(kTrackCounts.v) + 8u * BRest4e(::bof3::Img(kEntries.v) + 1 + 8u * FieldTail_Arg));
     const unsigned moved = SH_CALL(Input_AutoRepeat)(pressed);
     if ((moved & 0xFFFF) != 0) {
         if (moved & 0x2000) {
@@ -288,7 +288,7 @@ extern "C" void __cdecl CommuMusic_DrawList(int x, int y) {
     SH_CALL(Text_DrawAt)(x + 0x14, y + 0x17, colour, 0xFF, At(::bof3::Img(kScriptPool.v) + W(::bof3::Img(kScriptPool.v) + 2 * (0x271 + row))));
     Box(x + 0x48, y + 0x3C, 0x7C, 0xE, 1);
     SH_CALL(Menu_DrawOutlineNotched)(x + 0x48, y + 0x3C, 0x7C, 0xE, 1);
-    const U label = Rest4f_Setting3 == 0 ? CommuMusic_LabelA : CommuMusic_LabelB;
+    const U label = Config_SoundMono == 0 ? CommuMusic_LabelA : CommuMusic_LabelB;
     SH_CALL(CommuMusic_DrawLabel)(x + 0x10, y + 0x40, 0, At(label));
     SH_CALL(CommuMusic_DrawLabel)(x + 0x20, y + 0x54, 0, At(CommuMusic_LabelC));
     SH_CALL(Text_DrawFont8)(x + 0x44, y + 0x54, 0, At(::bof3::Img(kGlyphsC.v)));

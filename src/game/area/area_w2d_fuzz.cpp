@@ -147,8 +147,8 @@ enum : unsigned {
 const ah::Clone kClones103[] = {
     {"Area103_TalkByMember", 0x4144E0, 0x51, kCalls4144E0, AH_N(kCalls4144E0), nullptr, 0, nullptr, 0, OURS(Area103_TalkByMember), 0, false, S::kHandler},
     {"Area103_FirstListedMember", 0x414540, 0x70, nullptr, 0, nullptr, 0, nullptr, 0, OURS(Area103_FirstListedMember), 0xFF, false, S::kCallee},
-    {"Area103_SkipIfLeader89", 0x4145B0, 0x1A, nullptr, 0, nullptr, 0, nullptr, 0, OURS(Area103_SkipIfLeader89), 0, false, S::kHandler},
-    {"Area103_CountIfLeader89Zero", 0x4145D0, 0x16, nullptr, 0, nullptr, 0, nullptr, 0, OURS(Area103_CountIfLeader89Zero), 0, false, S::kHandler},
+    {"Area103_SkipUnlessLeaderRyu", 0x4145B0, 0x1A, nullptr, 0, nullptr, 0, nullptr, 0, OURS(Area103_SkipUnlessLeaderRyu), 0, false, S::kHandler},
+    {"Area103_CountIfLeaderRyu", 0x4145D0, 0x16, nullptr, 0, nullptr, 0, nullptr, 0, OURS(Area103_CountIfLeaderRyu), 0, false, S::kHandler},
     {"Area103_ShakeElevation", 0x4145F0, 0x25, nullptr, 0, nullptr, 0, nullptr, 0, OURS(Area103_ShakeElevation), 0, false, S::kHandler},
     {"Area103_Ground", 0x414620, 0x20, kCalls414620, AH_N(kCalls414620), nullptr, 0, nullptr, 0, OURS(Area103_Ground), 0, false, S::kHandler},
     {"Area103_SpawnEffect4D", 0x414640, 0x58, kCalls414640, AH_N(kCalls414640), nullptr, 0, nullptr, 0, OURS(Area103_SpawnEffect4D), 0, false, S::kHandler},
@@ -238,7 +238,7 @@ std::uint32_t SoundEffect(const std::uint32_t*, std::uint32_t answer) {
     // alike in both passes)
     static const signed char kChapters[] = {6, 7, 8, -1, -128};
     static const unsigned short kAreas[] = {0x60, 0x5F, 0x160};
-    if (n & 2) Cond_ByteFA = kChapters[(n >> 8) % 5];
+    if (n & 2) Scenario_Chapter = kChapters[(n >> 8) % 5];
     if (n & 4) Game_AreaNumber = kAreas[(n >> 12) % 3];
     return answer;
 }
@@ -322,7 +322,7 @@ void Common(int area, unsigned k) {
 void Disturb(std::uint32_t h) {
     const auto v = static_cast<unsigned char>(h >> 20);
     switch ((h >> 8) % 9) {
-    case 0: B(AreaW0c_TailState_addr) = static_cast<unsigned char>(h & 0x100 ? v % 6 : v); break;
+    case 0: B(FieldTail_State_addr) = static_cast<unsigned char>(h & 0x100 ? v % 6 : v); break;
     case 1: B(::bof3::Img(at::kCounter0.v)) = static_cast<unsigned char>(h & 0x100 ? v % 3 : v); break;
     case 2: B(::bof3::Img(at::kCounter3.v)) = static_cast<unsigned char>(h & 0x100 ? v % 4 : v); break;
     case 3: ah::SetPointer(Field_ActiveMember_addr, MemberRecord(h >> 16)); break;
@@ -387,7 +387,7 @@ void SeedEffectsAtCell() {
         default: break;
         }
     }
-    if (ah::Half()) B(ObjTrio_addr + 0x137) = 0;
+    if (ah::Half()) B(Party_Members_addr + 0x137) = 0;
 }
 
 void Seed95(unsigned k) {
@@ -397,7 +397,7 @@ void Seed95(unsigned k) {
     case k95Wait: SeedEffectsAtCell(); break;
     case k95Spawn:
         if (ah::Often()) Game_AreaNumber = static_cast<unsigned short>(AH_PICK(0x60, 0x5F, 0x60, 0x160, 0x61));
-        if (ah::Often()) Cond_ByteFA = static_cast<signed char>(AH_PICK(6, 7, 8, 0, 0xFF, 0x80, 0x7F));
+        if (ah::Often()) Scenario_Chapter = static_cast<signed char>(AH_PICK(6, 7, 8, 0, 0xFF, 0x80, 0x7F));
         break;
     case k95Leap:
         if (ah::Often()) Sprite_Current[9] = static_cast<unsigned char>(AH_PICK(1, 2, 0x10, 0xFF, 0x80, 3));
@@ -431,11 +431,11 @@ void Seed97(unsigned k) {
     Common(97, k);
     switch (k) {
     case k97Tail:
-        if (ah::Often()) B(AreaW0c_TailState_addr) = static_cast<unsigned char>(AH_PICK(0, 1, 0, 1, 2, 0xFF, 0x80, 0x81));
+        if (ah::Often()) B(FieldTail_State_addr) = static_cast<unsigned char>(AH_PICK(0, 1, 0, 1, 2, 0xFF, 0x80, 0x81));
         if (ah::Often()) B(::bof3::Img(at::kCounter3.v)) = static_cast<unsigned char>(AH_PICK(2, 2, 1, 3, 0, 0x82));
         break;
     case k97Step:
-        if (ah::Often()) B(ObjTrio_addr + 0x8) = static_cast<unsigned char>(AH_PICK(0, 1, 2, 3, 7, 0x80, 0x81));
+        if (ah::Often()) B(Party_Members_addr + 0x8) = static_cast<unsigned char>(AH_PICK(0, 1, 2, 3, 7, 0x80, 0x81));
         break;
     default: break;
     }
@@ -454,7 +454,7 @@ void Seed98(unsigned k) {
     switch (k) {
     case k98Flag9: case k98Ask: case k98Arm: SeedAnswer(); break;
     case k98Tail:
-        if (ah::Often()) B(AreaW0c_TailState_addr) = static_cast<unsigned char>(AH_PICK(0, 0, 1, 0xFF));
+        if (ah::Often()) B(FieldTail_State_addr) = static_cast<unsigned char>(AH_PICK(0, 0, 1, 0xFF));
         if (ah::Often()) Field_Request = static_cast<unsigned char>(AH_PICK(2, 0, 1, 3, 0x82));
         break;
     default: break;
@@ -484,7 +484,7 @@ void Seed99(unsigned k) {
         break;
     }
     case k99Init:
-        if (ah::Often()) Cond_ByteFD = static_cast<unsigned char>(AH_PICK(1, 1, 0, 2, 0x81));
+        if (ah::Often()) Area_ZoneId = static_cast<unsigned char>(AH_PICK(1, 1, 0, 2, 0x81));
         break;
     default: break;
     }
@@ -498,7 +498,7 @@ void Seed100(unsigned k) {
     case k100Tail: {
         static const std::uint32_t kStates[] = {0, 1, 2, 3, 4, 0, 1, 2, 3, 4, 5, 0xFF, 0x80, 0x7F};
         const auto state = static_cast<unsigned char>(ah::Pick(kStates, sizeof kStates / sizeof kStates[0]));
-        B(AreaW0c_TailState_addr) = state;
+        B(FieldTail_State_addr) = state;
         const bool on = ah::Often();   // the cell the state waits on, at its value or beside it
         switch (state) {
         case 1: B(::bof3::Img(at::kCounter0.v)) = static_cast<unsigned char>(on ? 1 : AH_PICK(0, 2, 0x81)); break;
@@ -511,8 +511,8 @@ void Seed100(unsigned k) {
         break;
     }
     case k100Step:
-        if (ah::Often()) Cond_ByteFD = static_cast<unsigned char>(AH_PICK(3, 3, 2, 4, 0x83));
-        if (ah::Often()) B(ObjTrio_addr + 0x8) = static_cast<unsigned char>(AH_PICK(0, 7, 6, 1, 5, 8, 0x80));
+        if (ah::Often()) Area_ZoneId = static_cast<unsigned char>(AH_PICK(3, 3, 2, 4, 0x83));
+        if (ah::Often()) B(Party_Members_addr + 0x8) = static_cast<unsigned char>(AH_PICK(0, 7, 6, 1, 5, 8, 0x80));
         break;
     case k100EffRun:
         Sprite_Current = EffectRecord(ah::Next() % 4);

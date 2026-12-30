@@ -365,13 +365,13 @@ void Seed(unsigned k) {
     }
     for (U bits : {Battle_Enemies_addr + 0x92, BossH_Enemy1Status_addr})
         if (sh::Half()) SetLong(Mem(bits), static_cast<std::int32_t>(sh::Next() | (sh::Half() ? 0x4000u : 0u)));
-    // Cond_ByteFA (the chapter the harness writes) at sub-kind 0x11's compare
-    Cond_ByteFA = static_cast<signed char>(PickOf(7, 8, 6, 0, 0x80, 0x7F, sh::Next()));
+    // Scenario_Chapter (the chapter the harness writes) at sub-kind 0x11's compare
+    Scenario_Chapter = static_cast<signed char>(PickOf(7, 8, 6, 0, 0x80, 0x7F, sh::Next()));
     // the leader near and at the edges of sub-kind 0x10's boxes
-    SetLong(Mem(ObjTrio_addr + 0x34), static_cast<std::int32_t>(
+    SetLong(Mem(Party_Members_addr + 0x34), static_cast<std::int32_t>(
                                    0x428000u + PickOf(0, 0x8000, 0x8001, 0xFFFF8000u, 0xFFFF7FFFu, 0x18000, 0x18001, 0xFFFE8000u,
                                                       0xFFFE7FFFu, sh::Next() & 0xFFFFF, sh::Next())));
-    SetLong(Mem(ObjTrio_addr + 0x38), static_cast<std::int32_t>(
+    SetLong(Mem(Party_Members_addr + 0x38), static_cast<std::int32_t>(
                                    PickOf(0x3E0000u, 0x3F0000u) + PickOf(0, 0x10000, 0x10001, 0xFFFF0000u, 0xFFFEFFFFu, 0x18000,
                                                                          0x18001, 0xFFFE8000u, 0xFFFE7FFFu, sh::Next())));
     // Draw_PassFlags bit 2 (the panel) half the time

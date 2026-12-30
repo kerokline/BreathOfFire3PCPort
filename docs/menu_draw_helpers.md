@@ -56,8 +56,8 @@ all are `void (void)`, cdecl.
 | `0x59CB00` | `Window_Handler8Kinds` | 0x12 | handler 8 (`0x59E284`) | `jmp [0x66B534 + kind * 4]`, six kinds |
 | `0x59CB40` | `BattleMenuWin_ItemListRun` | 0x20 | handler 8 kind 1 | step; `BattleMenu_DrawItemList(record)` |
 | `0x59CB60` | `BattleMenuWin_ItemListSlideRight` | 0x26 | its step 2 | x += 0x20; above 0x53: **0x52**, step 0 |
-| `0x59CBC0` | `BattleMenuWin_SkillListRun` | 0x20 | handler 8 kind 2 | step; `BattleMenu_DrawSkillList(record)` |
-| `0x59CBE0` | `BattleMenuWin_SkillListSlideIn` | 0x28 | its step 2 | x -= 0x20; below 0x53: 0x53, step 0 |
+| `0x59CBC0` | `BattleMenuWin_AbilityListRun` | 0x20 | handler 8 kind 2 | step; `BattleMenu_DrawAbilityList(record)` |
+| `0x59CBE0` | `BattleMenuWin_AbilityListSlideIn` | 0x28 | its step 2 | x -= 0x20; below 0x53: 0x53, step 0 |
 
 The extents are to the last instruction (1,125 bytes of code in all; the
 queue's 1,290 counts to the next start, padding included). Every callee is ours already
@@ -107,7 +107,7 @@ Named in `symbols.toml` as `[[data]]` entries (read 2026-09-25):
 | `0x66B2BC` | `ShopWin_ItemListSteps` | u32 x 3 | ret `0x59A5E0` `0x59BB80` |
 | `0x66B534` | `Window_Handler8KindTable` | u32 x 6 | `0x59CB20` `0x59CB40` `0x59CBC0`, then `0x59CC10` `0x59CC90` `0x59CCE0` (not in this group) |
 | `0x66B54C` | `BattleMenuWin_ItemListSteps` | u32 x 5 | ret `0x59A580` `0x59CB60` `0x59CB90` `0x59A5E0` |
-| `0x66B560` | `BattleMenuWin_SkillListSteps` | u32 x 3 | ret `0x59A5E0` `0x59CBE0` |
+| `0x66B560` | `BattleMenuWin_AbilityListSteps` | u32 x 3 | ret `0x59A5E0` `0x59CBE0` |
 
 "ret" is `0x437CC0`, a bare `ret`. The queue gave `0x66B1F8..0x66B288` and
 `0x66B538..0x66B568`; `0x66B28C` and `0x66B2BC` are named too because they
@@ -194,8 +194,8 @@ was made unique; the table is the run with those two re-run.
 | 35 | MenuWin_Hand: x and y swapped | 2,000 |
 | 36 | BattleMenuWin_ItemListRun: the skill list's steps | 2,000 |
 | 37 | BattleMenuWin_ItemListSlideRight: stops at 0x53 (the store 'fixed') | 1,010 |
-| 38 | BattleMenuWin_SkillListRun: no step | 2,000 |
-| 39 | BattleMenuWin_SkillListSlideIn: 0x21 a frame | 1,129 |
+| 38 | BattleMenuWin_AbilityListRun: no step | 2,000 |
+| 39 | BattleMenuWin_AbilityListSlideIn: 0x21 a frame | 1,129 |
 
 ## 4. DIV-0041 inside `MenuWin_SlideOutLeft`
 

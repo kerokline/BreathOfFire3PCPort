@@ -514,7 +514,7 @@ void Apply() {
     // largest is 6, so a lowering of 6 or more walks the whole 28-column ring
     // whatever the camera: past that, what the ring covers is UC's measurement
     // and RG's to grow (IDEAS I37).
-    constexpr U kLargestInset = (0x160 - 0) / 50 - 1;   // Inset() head-on (Cond_AngleFB 0x200) at distance 0
+    constexpr U kLargestInset = (0x160 - 0) / 50 - 1;   // Inset() head-on (Camera_Yaw 0x200) at distance 0
     bof3::Log("DIV-0041    widescreen: %u columns a side (%u x 240), culls and staging at %u; terrain cull [%.0f, %.0f]; area-map frame ranges "
               "[%.0f, %.0f] and [%.0f, %.0f]; menu backdrop %u pair(s) more a side; cell inset asked %u lower a side "
               "(ceil(columns / 20)), applied %u%s (BOF3X_WIDE, BOF3X_WIDE_TERRAIN, BOF3X_WIDE_INSET)",

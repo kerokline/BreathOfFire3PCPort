@@ -149,7 +149,7 @@ lost state (message `0x86`, request 2, step 8, the panel `(0x10, 0x18, 1)`, the
 secret `(0x68, 0x40, 1)`, the row 8 -> 7) and `0x801E105C` in AREA030 is the
 kind row (the draw mode `(0, 1)`, sprites 3..5 by `row * 20` / `row * 25`,
 kinds `0x16` and `0xFF`, the name at `(0x70, 0x45 - row * 20)` in colour
-`0xF`) - each `CommuHitBlow_Lost` and `FieldPanel_DrawKindRow` exactly.
+`0xF`) - each `CommuHitBlow_Lost` and `FishingPanel_DrawKindRow` exactly.
 
 **The second round's list** has the same artefact: `0x42EF50`, `0x42FAF0`,
 `0x4363E0`, `0x441550`, `0x442080`, `0x445640` and `0x581ED0` were read

@@ -63,19 +63,19 @@ constexpr mh::CallSite kCalls4EDA60[] = {{0x3, 0x5A7B90}, {0x88, 0x5A8200}, {0x9
 // 0x4EDB30: 0x231 bytes  CharmMote_Draw
 constexpr mh::CallSite kCalls4EDB30[] = {{0x15, 0x5A77C0}, {0x2B, 0x572FA0}, {0x9A, 0x5A75B0}, {0xA2, 0x5A7780}, {0xB8, 0x5A7A00}, {0xD1, 0x5A7A50}, {0xFE, 0x5A7A00}, {0x117, 0x5A7A50}, {0x15D, 0x5A7A00}, {0x17D, 0x5A7A50}, {0x1DF, 0x5A85F0}, {0x1E5, 0x5A9240}, {0x215, 0x572FA0}};
 // 0x4EDD70: 0x57 bytes  Charm_PoolAlloc
-// 0x4EDDD0: 0x26 bytes  Magic159_Task
+// 0x4EDDD0: 0x26 bytes  Gloom_Task
 constexpr mh::Imm kImms4EDDD0[] = {{0xF, 0x4EDE00}, {0x17, 0x4F7350}};
-// 0x4EDE00: 0xBC bytes  Magic159_Start
+// 0x4EDE00: 0xBC bytes  Gloom_Start
 constexpr mh::CallSite kCalls4EDE00[] = {{0x3F, 0x435180}, {0xA9, 0x452F70}, {0xB3, 0x587900}};
-// 0x4EDEC0: 0x12 bytes; +0xB note: jmp through .data 0x65bf28, 1 code entries (a data_tables entry)  Magic159Child_Task
-// 0x4EDEE0: 0x42 bytes; +0xB note: call through .data 0x65bf2c, 4 code entries (a data_tables entry)  Magic159Child_Run
+// 0x4EDEC0: 0x12 bytes; +0xB note: jmp through .data 0x65bf28, 1 code entries (a data_tables entry)  GloomChild_Task
+// 0x4EDEE0: 0x42 bytes; +0xB note: call through .data 0x65bf2c, 4 code entries (a data_tables entry)  GloomChild_Run
 constexpr mh::CallSite kCalls4EDEE0[] = {{0x23, 0x4FBD10}, {0x3C, 0x4EE030}};
-// 0x4EDF30: 0x63 bytes  Magic159Child_Wait
-// 0x4EDFA0: 0x2A bytes  Magic159Child_Grow
-// 0x4EDFD0: 0x1C bytes  Magic159Child_Hold
-// 0x4EDFF0: 0x35 bytes  Magic159Child_Fade
+// 0x4EDF30: 0x63 bytes  GloomChild_Wait
+// 0x4EDFA0: 0x2A bytes  GloomChild_Grow
+// 0x4EDFD0: 0x1C bytes  GloomChild_Hold
+// 0x4EDFF0: 0x35 bytes  GloomChild_Fade
 constexpr mh::CallSite kCalls4EDFF0[] = {{0x2F, 0x4351F0}};
-// 0x4EE030: 0x2A8 bytes  Magic159Child_Draw
+// 0x4EE030: 0x2A8 bytes  GloomChild_Draw
 constexpr mh::CallSite kCalls4EE030[] = {{0x10, 0x5A77C0}, {0x26, 0x572FA0}, {0x5F, 0x5A7630}, {0x67, 0x5A7780}, {0x71, 0x5A7A50}, {0x9F, 0x5A7A00}, {0xCD, 0x5A7A50}, {0xFB, 0x5A7A00}, {0x12C, 0x5A7A50}, {0x15A, 0x5A7A00}, {0x188, 0x5A7A50}, {0x1B6, 0x5A7A00}, {0x1ED, 0x5A79A0}, {0x1FD, 0x5A79E0}, {0x29D, 0x572FA0}};
 // 0x4EE2E0: 0x2E bytes  TimedBlow_Task
 constexpr mh::Imm kImms4EE2E0[] = {{0xF, 0x4EE310}, {0x17, 0x4EE430}, {0x22, 0x43FE80}};
@@ -145,15 +145,15 @@ const mh::Clone kClones[] = {
     S34_CLONE(CharmMote_PushMatrix, 0x4EDA60, 0xC8, kCalls4EDA60, MH_N(kCalls4EDA60), nullptr, 0),
     S34_CLONE(CharmMote_Draw, 0x4EDB30, 0x231, kCalls4EDB30, MH_N(kCalls4EDB30), nullptr, 0),
     {"Charm_PoolAlloc", 0x4EDD70, 0x57, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Charm_PoolAlloc), 0xFF},
-    S34_CLONE(Magic159_Task, 0x4EDDD0, 0x26, nullptr, 0, kImms4EDDD0, MH_N(kImms4EDDD0)),
-    S34_CLONE(Magic159_Start, 0x4EDE00, 0xBC, kCalls4EDE00, MH_N(kCalls4EDE00), nullptr, 0),
-    S34_CLONE(Magic159Child_Task, 0x4EDEC0, 0x12, nullptr, 0, nullptr, 0),
-    S34_CLONE(Magic159Child_Run, 0x4EDEE0, 0x42, kCalls4EDEE0, MH_N(kCalls4EDEE0), nullptr, 0),
-    S34_CLONE(Magic159Child_Wait, 0x4EDF30, 0x63, nullptr, 0, nullptr, 0),
-    S34_CLONE(Magic159Child_Grow, 0x4EDFA0, 0x2A, nullptr, 0, nullptr, 0),
-    S34_CLONE(Magic159Child_Hold, 0x4EDFD0, 0x1C, nullptr, 0, nullptr, 0),
-    S34_CLONE(Magic159Child_Fade, 0x4EDFF0, 0x35, kCalls4EDFF0, MH_N(kCalls4EDFF0), nullptr, 0),
-    S34_CLONE(Magic159Child_Draw, 0x4EE030, 0x2A8, kCalls4EE030, MH_N(kCalls4EE030), nullptr, 0),
+    S34_CLONE(Gloom_Task, 0x4EDDD0, 0x26, nullptr, 0, kImms4EDDD0, MH_N(kImms4EDDD0)),
+    S34_CLONE(Gloom_Start, 0x4EDE00, 0xBC, kCalls4EDE00, MH_N(kCalls4EDE00), nullptr, 0),
+    S34_CLONE(GloomChild_Task, 0x4EDEC0, 0x12, nullptr, 0, nullptr, 0),
+    S34_CLONE(GloomChild_Run, 0x4EDEE0, 0x42, kCalls4EDEE0, MH_N(kCalls4EDEE0), nullptr, 0),
+    S34_CLONE(GloomChild_Wait, 0x4EDF30, 0x63, nullptr, 0, nullptr, 0),
+    S34_CLONE(GloomChild_Grow, 0x4EDFA0, 0x2A, nullptr, 0, nullptr, 0),
+    S34_CLONE(GloomChild_Hold, 0x4EDFD0, 0x1C, nullptr, 0, nullptr, 0),
+    S34_CLONE(GloomChild_Fade, 0x4EDFF0, 0x35, kCalls4EDFF0, MH_N(kCalls4EDFF0), nullptr, 0),
+    S34_CLONE(GloomChild_Draw, 0x4EE030, 0x2A8, kCalls4EE030, MH_N(kCalls4EE030), nullptr, 0),
     S34_CLONE(TimedBlow_Task, 0x4EE2E0, 0x2E, nullptr, 0, kImms4EE2E0, MH_N(kImms4EE2E0)),
     S34_CLONE(TimedBlow_Start, 0x4EE310, 0x117, kCalls4EE310, MH_N(kCalls4EE310), nullptr, 0),
     S34_CLONE(TimedBlow_Wait, 0x4EE430, 0x29, kCalls4EE430, MH_N(kCalls4EE430), nullptr, 0),
@@ -189,8 +189,8 @@ const mh::Clone kClones[] = {
 enum : unsigned {
     kCharm_Task, kCharm_Start, kCharmMote_Task, kCharmMote_Run, kCharmMote_Launch, kCharmMote_ToOwner, kCharmMote_Fall,
     kCharmMote_PushMatrix, kCharmMote_Draw, kCharm_PoolAlloc,
-    kMagic159_Task, kMagic159_Start, kMagic159Child_Task, kMagic159Child_Run, kMagic159Child_Wait, kMagic159Child_Grow,
-    kMagic159Child_Hold, kMagic159Child_Fade, kMagic159Child_Draw,
+    kGloom_Task, kGloom_Start, kGloomChild_Task, kGloomChild_Run, kGloomChild_Wait, kGloomChild_Grow,
+    kGloomChild_Hold, kGloomChild_Fade, kGloomChild_Draw,
     kTimedBlow_Task, kTimedBlow_Start, kTimedBlow_Wait, kTimedBlowCopy_Task, kTimedBlowCopy_Run, kTimedBlowCopy_Strike,
     kTimedBlowCopy_Flash, kBattleFx_ScriptToEnd, kTimedBlow_DrawFlash,
     kTransfer_Task, kTransfer_Start, kTransferMote_Task, kTransferMote_Run, kTransferMote_Start, kTransferMote_Rise,
@@ -432,24 +432,24 @@ void Seed(unsigned k) {
         FixOwners(Charm_Pool_addr, 64, 0x84, 0x80);
         FixOwners(Monopolize_Pool_addr, 64, 0x84, 0x80);
         break;
-    case kMagic159_Task: sc[1] = Byte(mh::Next() % 2); break;
+    case kGloom_Task: sc[1] = Byte(mh::Next() % 2); break;
     case kTimedBlow_Task: sc[1] = Byte(mh::Next() % 3); break;
     case kTransfer_Task:
         sc[1] = Byte(mh::Next() % 6);
         FixOwners(Transfer_Pool_addr, 128, 0x2C, 0x28);
         break;
-    case kCharmMote_Task: case kMagic159Child_Task: case kTimedBlowCopy_Task: case kMonopolizeMote_Task: sc[1] = 0; break;
+    case kCharmMote_Task: case kGloomChild_Task: case kTimedBlowCopy_Task: case kMonopolizeMote_Task: sc[1] = 0; break;
     case kTransferMote_Task: cur[1] = 0; break;
     case kCharmMote_Run: sc[2] = Byte(mh::Next() % 3); break;
     case kMonopolizeMote_Run: sc[2] = Byte(mh::Next() % 2); break;
-    case kMagic159Child_Run: sc[2] = Byte(mh::Next() % 4); break;
+    case kGloomChild_Run: sc[2] = Byte(mh::Next() % 4); break;
     case kTimedBlowCopy_Run: sc[2] = Byte(mh::Next() % 5); break;
     case kTransferMote_Run:
         cur[2] = Byte(mh::Next() % 3);
         if (mh::Half()) cur[0] = Byte(cur[0] | 1);
         break;
     // the counters: at their thresholds
-    case kCharmMote_Launch: case kMonopolizeMote_Launch: case kMagic159Child_Wait: case kTimedBlowCopy_Strike:
+    case kCharmMote_Launch: case kMonopolizeMote_Launch: case kGloomChild_Wait: case kTimedBlowCopy_Strike:
         Near(sc[9], 1);
         break;
     case kCharmMote_ToOwner:
@@ -462,9 +462,9 @@ void Seed(unsigned k) {
         if (mh::Often()) sc[9] = Byte(0xF + mh::Next() % 2);
         Near(sc[0xA], 1);
         break;
-    case kMagic159Child_Grow: if (mh::Half()) sc[0xA] = Byte(0xD + mh::Next() % 2); break;
-    case kMagic159Child_Hold: Near(sc[9], 0x1F); break;
-    case kMagic159Child_Fade: if (mh::Half()) sc[0xA] = Byte(2 + mh::Next() % 2); break;
+    case kGloomChild_Grow: if (mh::Half()) sc[0xA] = Byte(0xD + mh::Next() % 2); break;
+    case kGloomChild_Hold: Near(sc[9], 0x1F); break;
+    case kGloomChild_Fade: if (mh::Half()) sc[0xA] = Byte(2 + mh::Next() % 2); break;
     case kTimedBlow_Wait: if (mh::Half()) sc[0xB] = 0; break;
     case kTimedBlowCopy_Flash: if (mh::Half()) sc[9] = Byte(mh::Half() ? 0x10 : 0xC); break;
     case kTransferMote_Start: Near(cur[5], 1); break;

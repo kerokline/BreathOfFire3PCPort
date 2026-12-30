@@ -86,14 +86,14 @@ handler 4: taken once, keyed by address, fuzzed under area 39.
 | `0x4058D0` | `Area40_ChoiceLever8` | `0x31` | choice 4 | kChoice | flag 8 |
 | `0x405910` | `Area40_SetGate` | `0x9B` | called by the four levers | kCallee | the four lever flags (the low nibble of `0x903FB1`) at 5: the 28 gate cells x `0x41..0x44` by z 3..9 set to 0, al 1; else `0xA4`, al 0 (the callers ignore al) |
 | `0x4059B0` | `Area40_ChoiceTail16` | `0x5A` | choice 5 | kChoice | message `0xFFFF`; answer not 0: the tail off (`Field_ScriptFlags &= 0xEFF9`, kind and state 0). Answer 0: the leader's `+0x89` of 2 opens message `0x3C`; else, no tail armed, `ScriptFlags_Set40` and tail kind `0x10` at state 0 |
-| `0x405A10` | `Area40_TailPuzzle` | `0xE8` | tail kind `0x10` | kTail | by the s8 state: 0 `ScriptFlags_Clear40`, story flag `0x27` clear: `Party_DropIn(4)`, `Field_ScriptFlags` bit 12, state 1 (set: state `0xA`); 1: counter 0 at `0x63`: bits 1, 2, counter 0 = 0, state 2; 2: with `Field_Request` 0 the held buttons to the scratch word and their top nibble remapped through `Area40_InputMap`, then `Area40_DrawGrid`. Every state then: unless area `0x28`, state not `0xA` and `Cond_ByteFD` 6, the tail off |
-| `0x405B00` | `Area40_ArriveHook` | `0xE2` | `Area_ArriveHook`'s case for area 40 | kHook | with `Cond_ByteFD` 6, the leader's `+0x2B` 0, flag `0x27` clear and the puzzle's tail armed: `Area40_ClearGrid`; a cell (x, z high words) in the grid: lit (`Area40_TileLit`) switched off (`MoveCmd_TestFC`) or unlit on (`MoveCmd_TestFB`), `Area40_MarkBehind(x, z)`, sound `0x205`; outside: unless `Area40_PuzzleSolved`, all 16 grid cells off. al 0 always |
+| `0x405A10` | `Area40_TailPuzzle` | `0xE8` | tail kind `0x10` | kTail | by the s8 state: 0 `ScriptFlags_Clear40`, story flag `0x27` clear: `Party_DropIn(4)`, `Field_ScriptFlags` bit 12, state 1 (set: state `0xA`); 1: counter 0 at `0x63`: bits 1, 2, counter 0 = 0, state 2; 2: with `Field_Request` 0 the held buttons to the scratch word and their top nibble remapped through `Area40_InputMap`, then `Area40_DrawGrid`. Every state then: unless area `0x28`, state not `0xA` and `Area_ZoneId` 6, the tail off |
+| `0x405B00` | `Area40_ArriveHook` | `0xE2` | `Area_ArriveHook`'s case for area 40 | kHook | with `Area_ZoneId` 6, the leader's `+0x2B` 0, flag `0x27` clear and the puzzle's tail armed: `Area40_ClearGrid`; a cell (x, z high words) in the grid: lit (`Area40_TileLit`) switched off (`MoveCmd_TestFC`) or unlit on (`MoveCmd_TestFB`), `Area40_MarkBehind(x, z)`, sound `0x205`; outside: unless `Area40_PuzzleSolved`, all 16 grid cells off. al 0 always |
 | `0x405BF0` | `Area40_TileLit` | `0x138` | called by the hook and `PuzzleSolved` | kCallee | is the map cell (x, z) lit? The view-ring cell `MoveCmd_TestFB` finds, its run of area-block records; the first of kind `0x23..0x25` whose patch entry is kind `0x8000` answers the entry's bit 0; else 0. Reads only |
 | `0x405D30` | `Area40_PuzzleSolved` | `0xF1` | called by the hook | kCallee | each grid cell's `TileLit` against `Area40_Pattern`; any differing al 0. All equal: flag `0x27`, the four cells beside the grid opened (row `0x1C` `0xA1`, row `0x1D` `0xC0`), tail state `0xA`, `MoveCmd_TestFB(0x92, 0x1D)`, sound `0x103`, al 1 |
 | `0x405E30` | `Area40_ClearGrid` | `0x42` | called by the hook | kCallee | the grid's 16 map bytes 0, row by row |
 | `0x405E80` | `Area40_MarkBehind` | `0x4E` | called by the hook | kCallee | the cell one step behind the leader (direction `0x802D48 & 7` through the cell steps `0x66971C`), in the grid: map byte `0x50` |
 | `0x405ED0` | `Area40_DrawGrid` | `0x1E4` | called by the tail in state 2 | kCallee | each grid cell with map byte `0x50` and a map item: a semi-transparent flat quad at `Gfx_PacketNext` (`Gpu_SetPolyF4`, `Gpu_SetSemiTrans(1)`), its corners the item's `DrawItems` floats (by `fld` / `fstp`), its colour a grey pulsing with the frame, `MapView_LinkPrimAt(x << 16, z << 16, 0, 0x38)` |
-| `0x4060C0` | `Area40_Init` | `0x13B` | `+0x40` init (PSX `0x801F3A00`) | kInit | `Cond_ByteFD` not 1: the lever flags cleared, the gate closed. `Cond_ByteFD` 6 and flag `0x27` clear: the cells beside the grid closed. Entered from zone 6 (`0x905E68`): only with `Cond_ByteFD` 2, bit 12, flag `0x27` and counter 0 cleared; from zone 4: the pattern's cells lit (`MoveCmd_TestFB`) |
+| `0x4060C0` | `Area40_Init` | `0x13B` | `+0x40` init (PSX `0x801F3A00`) | kInit | `Area_ZoneId` not 1: the lever flags cleared, the gate closed. `Area_ZoneId` 6 and flag `0x27` clear: the cells beside the grid closed. Entered from zone 6 (`0x905E68`): only with `Area_ZoneId` 2, bit 12, flag `0x27` and counter 0 cleared; from zone 4: the pattern's cells lit (`MoveCmd_TestFB`) |
 
 Choices 6 and 7 are `0x425C30` (AR4A's, seven areas) and `0x403050`
 (`Area22_ArmTailOnYes`, ours since AR0B). The descriptor's handler array
@@ -147,7 +147,7 @@ constants: area 38's two spawns (`SpawnForMember`), the lever choices
 (`Lever`), the gate (`Gate`, shared by `Area40_SetGate` and `Area40_Init`),
 the tail's way out (`TailOff`), area 41's tint (`TintBy`) and countdown
 (`CountDown`). Kept as the originals: every re-read after a call
-(`Sprite_Current`, the list byte in area 38, the tail state, `Cond_ByteFD`
+(`Sprite_Current`, the list byte in area 38, the tail state, `Area_ZoneId`
 and the entry zone in `Area40_Init`, `Field_StatusBits` after `Flags_Set`,
 the row pointer in `Area41_ChoiceGiveItem`, the pointer `0x903804`,
 `Gfx_PacketNext` per quad); the s8 reads of the tail state and the answer
@@ -188,12 +188,12 @@ rounds per function, the real descriptors and tables in place.
 - **Louder stand-ins** (an `effect`, from `Noise`, half the time or so):
   `Effect_FindFree` moves `Sprite_Current`, area 38's list byte and
   `Field_ActiveMember`; `Party_DropIn` the pointer `0x903804`, the script
-  flags' bit 12, the tail state, `Cond_ByteFD`; `Flags_Test` `Cond_ByteFD`,
+  flags' bit 12, the tail state, `Area_ZoneId`; `Flags_Test` `Area_ZoneId`,
   the entry zone, the row pointer, the tail state; `Flags_Set`
   `Field_StatusBits`; `Flags_Clear` the entry zone; `AreaMap_SetByte`
-  (one call in eight) `Cond_ByteFD`; `Inventory_Add` the row pointer;
+  (one call in eight) `Area_ZoneId`; `Inventory_Add` the row pointer;
   `0x57CD90` `MoveScript_Object`; `Area40_DrawGrid` the tail state, the
-  area, `Cond_ByteFD` - each a cell its caller reads again after the call.
+  area, `Area_ZoneId` - each a cell its caller reads again after the call.
 - **Data tables** (swapped for recorders): `Area39_States` (2),
   `Area41_States` (4).
 - **Regions beyond the field frame** (35 regions, 23,795 bytes):
@@ -217,7 +217,7 @@ rounds per function, the real descriptors and tables in place.
   the lever nibble 5 (half) with any high nibble, 4, 6, 7, `0xD`; the tail
   kind 0, `0x10`, 1; the tail state 0, 1, 2, 3, -1, `0xA`; counter 0
   `0x63` and either side, `0xE3`; `Field_Request` 0, 1, 2; the area `0x29`,
-  `0x128`, `0x27` half the rounds; `Cond_ByteFD` 6, 5, 7, `0x86` (tail), 1,
+  `0x128`, `0x27` half the rounds; `Area_ZoneId` 6, 5, 7, `0x86` (tail), 1,
   2, 6, 5, `0x86` (init); the entry zone 4, 6, 5, `0x84`; the hook half the
   rounds with every gate passing but at most one drawn to fail, its (x, z)
   on the grid, one edge just off (`0x93`, `0x98`, `0x194`, `0xFF94`; `0x1F`,
@@ -235,7 +235,7 @@ rounds per function, the real descriptors and tables in place.
   arguments a ring row and diagonal of one parity, inside two times in
   three, else at or past the edges (-1, `0x38`, `0x39`, `0x100`).
 - **The group's disturbance** (from the hash it is given): the tail state,
-  `Cond_ByteFD`, the entry zone, the area, `Field_StatusBits`, the row
+  `Area_ZoneId`, the entry zone, the area, `Field_StatusBits`, the row
   pointer, `0x903804`, `Field_ActiveMember`, a party-list byte,
   `Field_ScriptFlags`, `MoveScript_Object`, `Gfx_BufferIndex`.
 
@@ -319,11 +319,11 @@ The first run refused 179: C58 (`Area40_TileLit` taking a diagonal of `0x38` as 
 | C37 | `Area40_TailPuzzle` | keeps 11 bits | 201 |
 | C38 | `Area40_TailPuzzle` | scratch word + 1 | 364 |
 | C39 | `Area40_TailPuzzle` | area 0x29 | 1035 |
-| C40 | `Area40_TailPuzzle` | Cond_ByteFD 7 stays | 1131 |
+| C40 | `Area40_TailPuzzle` | Area_ZoneId 7 stays | 1131 |
 | C41 | `Area40_TailPuzzle` | state 3 after the counter | 19 |
 | C42 | `Area40_TailPuzzle` | no draw | 1161 |
 | C43 | `Area40_TailPuzzle` | the state read before the calls | 81 |
-| C44 | `Area40_ArriveHook` | Cond_ByteFD 5 | 2192 |
+| C44 | `Area40_ArriveHook` | Area_ZoneId 5 | 2192 |
 | C45 | `Area40_ArriveHook` | leader +0x2C | 2017 |
 | C46 | `Area40_ArriveHook` | tail kind 0x11 | 558 |
 | C47 | `Area40_ArriveHook` | lit tests FB | 172 |
@@ -370,17 +370,17 @@ The first run refused 179: C58 (`Area40_TileLit` taking a diagonal of `0x38` as 
 | C88 | `Area40_DrawGrid` | size 0x30 | 6000 |
 | C89 | `Area40_DrawGrid` | floats copied as bytes (a signalling NaN kept) | 253 |
 | C90 | `Area40_DrawGrid` | the packet read once | 5993 |
-| C91 | `Area40_Init` | Cond_ByteFD 2 skips the gate | 1309 |
+| C91 | `Area40_Init` | Area_ZoneId 2 skips the gate | 1309 |
 | C92 | `Area40_Init` | nibble mask 0xE0 | 2691 |
-| C93 | `Area40_Init` | Cond_ByteFD 5 closes | 2615 |
+| C93 | `Area40_Init` | Area_ZoneId 5 closes | 2615 |
 | C94 | `Area40_Init` | cell 0x51 | 901 |
 | C95 | `Area40_Init` | zone 7 | 210 |
-| C96 | `Area40_Init` | Cond_ByteFD 3 | 210 |
+| C96 | `Area40_Init` | Area_ZoneId 3 | 210 |
 | C97 | `Area40_Init` | bit 13 | 159 |
 | C98 | `Area40_Init` | counter 0 = 1 | 210 |
 | C99 | `Area40_Init` | zone 5 lights | 2255 |
 | C100 | `Area40_Init` | the unset cells lit | 1805 |
-| C101 | `Area40_Init` | Cond_ByteFD not read again | 2587 |
+| C101 | `Area40_Init` | Area_ZoneId not read again | 2587 |
 | C102 | `Area40_Init` | the zone not read again | 61 |
 | D1 | `Area41_ChoiceDropIn12` | Party_DropIn(2) on 0 | 973 |
 | D2 | `Area41_ChoiceDropIn12` | counter 0x15 | 5027 |

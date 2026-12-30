@@ -160,7 +160,7 @@ extern "C" void __cdecl Area91_State0CheckItem57(void) {
 // Sound_PlayEffect(0x200), then Sprite_Current (read again for each) +0xA = 0,
 // +0xB = 0, +4 + 1.
 extern "C" void __cdecl Area91_State1Arm(void) {
-    if (B(::bof3::Img(ObjTrio_addr) + 0x137) != 0) return;
+    if (B(::bof3::Img(Party_Members_addr) + 0x137) != 0) return;
     AH_CALL(Sound_PlayEffect)(0x200);
     Sprite_Current[0xA] = 0;
     Sprite_Current[0xB] = 0;
@@ -170,7 +170,7 @@ extern "C" void __cdecl Area91_State1Arm(void) {
 // original 0x4120A0 (Area91_States 2): +0xA + 1; at 0x1E: story flag 0x6B
 // clear - set it and Party_DropIn(0), set - Party_DropIn(1); then
 // Sprite_Current put back, Field_Kind2X / Z = (0x1F8000, 0x1A0000),
-// MoveScript_F3Divisor 0x20, +4 + 1 and Sprite_Current read again. Always
+// MapView_FollowStep 0x20, +4 + 1 and Sprite_Current read again. Always
 // Area91_DrawGlow(+0xA * 10, 0xFF).
 extern "C" void __cdecl Area91_State2Grow(void) {
     ++Sprite_Current[0xA];
@@ -185,7 +185,7 @@ extern "C" void __cdecl Area91_State2Grow(void) {
         Sprite_Current = object;
         Field_Kind2X = 0x1F8000;
         Field_Kind2Z = 0x1A0000;
-        MoveScript_F3Divisor = 0x20;
+        MapView_FollowStep = 0x20;
         ++object[4];
         object = Sprite_Current;
     }
@@ -331,8 +331,8 @@ extern "C" void __cdecl Area91_State5Shrink(void) {
 // 4 with sub-kind 0x10; al 0.
 extern "C" unsigned char __cdecl Area91_Trigger49(unsigned char*, unsigned char*) {
     AH_CALL(ScriptFlags_Set40)();
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 4;
-    B(::bof3::Img(AreaW0c_TailSub_addr)) = 0x10;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 4;
+    B(::bof3::Img(FieldTail_Arg_addr)) = 0x10;
     return 0;
 }
 

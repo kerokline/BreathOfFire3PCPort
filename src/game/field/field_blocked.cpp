@@ -32,7 +32,7 @@ using namespace move_script;
 std::uint32_t Address(const volatile void* p) { return Low32(p); }
 
 constexpr unsigned kObjectSize = 0xA4, kObjects = 30, kExtra = 4;   // Sprite_Objects, Sprite_ObjectsExtra
-constexpr unsigned kMemberSize = 0x14C;                             // ObjTrio's records
+constexpr unsigned kMemberSize = 0x14C;                             // Party_Members's records
 static_assert(kObjectSize * kObjects == (Sprite_Objects_count * sizeof(records::SpriteObject)));
 static_assert(kObjectSize * kExtra == (Sprite_ObjectsExtra_count * sizeof(records::SpriteObject)));
 
@@ -113,7 +113,7 @@ unsigned char* Candidate(unsigned i) {
     if (i < kObjects) return rv::Bytes(Sprite_Objects) + i * kObjectSize;
     i -= kObjects;
     if (i < kExtra) return rv::Bytes(Sprite_ObjectsExtra) + i * kObjectSize;
-    return rv::Bytes(ObjTrio) + (i - kExtra) * kMemberSize;
+    return rv::Bytes(Party_Members) + (i - kExtra) * kMemberSize;
 }
 std::uint32_t Id(const void* p) {
     for (unsigned i = 0; i < kCandidates; ++i)
@@ -287,7 +287,7 @@ struct State {
 void Capture(State& s, std::uint32_t result) {
     std::memcpy(s.objects, Sprite_Objects, sizeof s.objects);
     std::memcpy(s.extra, Sprite_ObjectsExtra, sizeof s.extra);
-    std::memcpy(s.members, ObjTrio, sizeof s.members);
+    std::memcpy(s.members, Party_Members, sizeof s.members);
     std::memcpy(s.object, g_object, kBuf);
     std::memcpy(s.sprite, g_sprite, kBuf);
     std::memcpy(s.scratch, Scratch(), 4);
@@ -300,7 +300,7 @@ void Capture(State& s, std::uint32_t result) {
 void Apply(const State& s) {
     std::memcpy(Sprite_Objects, s.objects, sizeof s.objects);
     std::memcpy(Sprite_ObjectsExtra, s.extra, sizeof s.extra);
-    std::memcpy(ObjTrio, s.members, sizeof s.members);
+    std::memcpy(Party_Members, s.members, sizeof s.members);
     std::memcpy(g_object, s.object, kBuf);
     std::memcpy(g_sprite, s.sprite, kBuf);
     std::memcpy(Scratch(), s.scratch, 4);

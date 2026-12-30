@@ -35,7 +35,7 @@ namespace at {
 // kState: now MoveScript_PartyRecords[0x62] (symbols.toml). s8: the chapter's state, 0..2
 constexpr std::uint32_t kRun = 0x8034E4;        // s8: MoveScript_Var7, which scene
 // kStep: now MoveScript_PartyRecords[0x65] (symbols.toml). u8: the scene's step
-// kCondFD: now Cond_ByteFD (symbols.toml). Cond_ByteFD
+// kCondFD: now Area_ZoneId (symbols.toml). Area_ZoneId
 constexpr std::uint32_t kCounters = 0x903848;   // four script counters (MoveScript_CounterOps)
 inline auto& kEffectSlot = SharedScratch.b_00;  // u8: the effect slot just taken
 constexpr std::uint32_t kEffectSlot_addr = SharedScratch_addr; // kEffectSlot's address, for the raw accessors that take one
@@ -48,7 +48,7 @@ constexpr std::uint32_t kScriptFlags = 0x9039A2;   // u16 Field_ScriptFlags
 // kRequest: now Field_Request (symbols.toml). Field_Request
 // kWait: now Transition_Busy (symbols.toml). u16 Transition_Busy
 // kRedraw: now MapView_Redraw (symbols.toml). MapView_Redraw
-// kMusicCurrent: now AreaW1f_MusicCurrent (symbols.toml). u8: Music_Play returns at once while its track equals it
+// kMusicCurrent: now Area_MusicTrack (symbols.toml). u8: Music_Play returns at once while its track equals it
 // kCondFE: now Cond_ByteFE (symbols.toml). Cond_ByteFE
 constexpr std::uint32_t kEffects = 0x7E11E0;    // Effect_Objects: records of 0x80
 constexpr std::uint32_t kEffectStride = 0x80;
@@ -60,11 +60,11 @@ constexpr unsigned kClutWords = 0x2000;
 constexpr std::uint32_t kTile = 0x939A00;       // u16: its low byte tested 0x62..0x66 (run 5 step 0x14)
 // kHold: now Field_Kind2Hold (symbols.toml). Field_Kind2Hold
 // kLoadByte: now AreaW3c_Load0F (symbols.toml). u8: tested for 1 before the ten-flag sets
-// kLeaderName: now ObjTrio[0].char_id (symbols.toml). u8: ObjTrio record 0 + 0x89
-// kMember1: now ObjTrio record 2 x (records::PartyMember; 0x80300C is record 2 + 0x34).
-// kMemberState: now ObjTrio_addr + 0x3cf (symbols.toml). u8: tested against 3 (run 9 step 0)
-// kObjTrioZ: now ObjTrio record 0 x (records::PartyMember; the name said z, the address is +0x34).
-// kObjTrioY: now ObjTrio record 0 height (records::PartyMember).
+// kLeaderName: now Party_Members[0].char_id (symbols.toml). u8: Party_Members record 0 + 0x89
+// kMember1: now Party_Members record 2 x (records::PartyMember; 0x80300C is record 2 + 0x34).
+// kMemberState: now Party_Members_addr + 0x3cf (symbols.toml). u8: tested against 3 (run 9 step 0)
+// kObjTrioZ: now Party_Members record 0 x (records::PartyMember; the name said z, the address is +0x34).
+// kObjTrioY: now Party_Members record 0 height (records::PartyMember).
 constexpr std::uint32_t kPartyBytes = 0x904062; // three bytes, each tested against 2, 8, 5, 4
 // kInputHeld: now Input_Held (symbols.toml). u16 Input_Held
 

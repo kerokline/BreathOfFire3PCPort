@@ -222,7 +222,7 @@ U OpenScriptEffect(const U*, U answer) {
         ah::SetPointer(MoveScript_Object_addr, ScriptRecord(n >> 8));
         Settle();
     }
-    if (n & 2) B(AreaW0c_TailState_addr) = static_cast<unsigned char>(n & 4 ? (n >> 16) % 3 : n >> 16);
+    if (n & 2) B(FieldTail_State_addr) = static_cast<unsigned char>(n & 4 ? (n >> 16) % 3 : n >> 16);
     if (n & 8) Field_Request = static_cast<unsigned char>(n & 0x10 ? 2 : n >> 24);
     return answer;
 }
@@ -230,7 +230,7 @@ U OpenScriptEffect(const U*, U answer) {
 // the message).
 U Set40Effect(const U*, U answer) {
     const U n = ah::Noise();
-    if (n & 1) B(AreaW0c_TailState_addr) = static_cast<unsigned char>(n >> 8);
+    if (n & 1) B(FieldTail_State_addr) = static_cast<unsigned char>(n >> 8);
     return answer;
 }
 // The sound, the disarm and the flag clear: the step hook and area 187's tail
@@ -238,15 +238,15 @@ U Set40Effect(const U*, U answer) {
 U MovesReturnPoint(const U*, U answer) {
     const U n = ah::Noise();
     if (n % 3 == 0) {
-        static const U kCells[] = {AreaW2d_ReturnPoint_addr, AreaW4d_ReturnZ_addr, AreaW4d_ReturnArea_addr};
+        static const U kCells[] = {ReturnPoint_X_addr, ReturnPoint_Z_addr, ReturnPoint_Area_addr};
         move_script::SetWord(ah::Mem(kCells[(n >> 4) % 3] + ((n >> 6) & 2)), n >> 16);
     }
     return answer;
 }
-// The engine's field reset: area 179's init reads Cond_ByteFD after it.
+// The engine's field reset: area 179's init reads Area_ZoneId after it.
 U FieldResetEffect(const U*, U answer) {
     const U n = ah::Noise();
-    if (n & 1) Cond_ByteFD = static_cast<unsigned char>(n & 2 ? 0 : n >> 8);
+    if (n & 1) Area_ZoneId = static_cast<unsigned char>(n & 2 ? 0 : n >> 8);
     return answer;
 }
 // MapView_FillCells: tail kind 39 counts its timer down after it.
@@ -365,7 +365,7 @@ ah::Region g_regions[] = {
     {MoveScript_Object_addr, 4},
     {AreaW1a_FocusObject_addr, 4},
     {Rest4b_BoardFlag_addr, at::kFacilityBytes},
-    {AreaW4d_HookArmed_addr, 1},
+    {Area185_ExitArmed_addr, 1},
     {Prim_VertexScratch_addr, 6},
     {MapView_ScreenXY_addr, 8},
     {Gfx_PacketNext_addr, 4},
@@ -391,14 +391,14 @@ void Common(int area, unsigned k) {
 void Disturb(U h) {
     const auto v = static_cast<unsigned char>(h >> 20);
     switch ((h >> 8) % 11) {
-    case 0: B(AreaW0c_TailState_addr) = static_cast<unsigned char>(h & 0x100 ? v % 3 : v); break;
+    case 0: B(FieldTail_State_addr) = static_cast<unsigned char>(h & 0x100 ? v % 3 : v); break;
     case 1: move_script::SetWord(ah::Mem(::bof3::Img(at::kTailTimer.v)), h & 0x100 ? v % 3 : v); break;
     case 2: B(::bof3::Img(at::kCounter0.v)) = v; break;
     case 3: ah::SetPointer(Field_ActiveMember_addr, MemberRecord(h >> 16)); break;
     case 4: ah::SetPointer(MoveScript_Object_addr, ScriptRecord(h >> 16)); break;
     case 5: ah::SetPointer(AreaW1a_FocusObject_addr, FocusRecord(h >> 16)); break;
     case 6: B(Rest4b_BoardFlag_addr + (h >> 12) % at::kFacilityBytes) = v; break;
-    case 7: B(AreaW4d_HookArmed_addr) = static_cast<unsigned char>(h & 0x100 ? v & 1 : v); break;
+    case 7: B(Area185_ExitArmed_addr) = static_cast<unsigned char>(h & 0x100 ? v & 1 : v); break;
     case 8: {
         static const U kFocus[] = {0x4400, 0x6C00, 0x6200, 0x4E00};
         move_script::SetLong(ah::Mem(MapView_FocusZ_addr), static_cast<std::int32_t>(h & 0x100 ? kFocus[(h >> 12) % 4] : h >> 12));
@@ -489,12 +489,12 @@ void Seed179(unsigned k) {
     switch (k) {
     case k179Choice27: case k179Var8: SeedAnswer(); break;
     case k179Init:
-        if (ah::Often()) Cond_ByteFA = static_cast<signed char>(AH_PICK(7, 8, 7, 8, 0x7F, 0x80, 0xFF, 0, 6, 9));
-        if (ah::Often()) Cond_ByteFD = static_cast<unsigned char>(AH_PICK(0, 0, 1, 0x80));
+        if (ah::Often()) Scenario_Chapter = static_cast<signed char>(AH_PICK(7, 8, 7, 8, 0x7F, 0x80, 0xFF, 0, 6, 9));
+        if (ah::Often()) Area_ZoneId = static_cast<unsigned char>(AH_PICK(0, 0, 1, 0x80));
         break;
     case k179Cell:
-        if (ah::Often()) B(ObjTrio_addr + 0x8) = static_cast<unsigned char>(AH_PICK(1, 1, 0, 2, 0x81, 0x11));
-        if (ah::Often()) Cond_ByteFA = static_cast<signed char>(AH_PICK(7, 8, 0x7F, 0x80, 0xFF));
+        if (ah::Often()) B(Party_Members_addr + 0x8) = static_cast<unsigned char>(AH_PICK(1, 1, 0, 2, 0x81, 0x11));
+        if (ah::Often()) Scenario_Chapter = static_cast<signed char>(AH_PICK(7, 8, 0x7F, 0x80, 0xFF));
         break;
     default: break;
     }
@@ -513,7 +513,7 @@ void Seed185(unsigned k) {
     switch (k) {
     case k185Choice27: case k185Facility: SeedAnswer(); break;
     case k185Step:
-        if (ah::Often()) B(AreaW4d_HookArmed_addr) = static_cast<unsigned char>(AH_PICK(0, 1, 1, 0x80, 2));
+        if (ah::Often()) B(Area185_ExitArmed_addr) = static_cast<unsigned char>(AH_PICK(0, 1, 1, 0x80, 2));
         break;
     case k185Draw:
         Sprite_Current = EffectRecord(ah::Next() % 4);
@@ -533,13 +533,13 @@ void Seed186(unsigned k) {
     switch (k) {
     case k186Tail: {
         static const U kStates[] = {0, 1, 0xA, 0xB, 0, 1, 0xA, 0xB, 2, 5, 9, 0xC, 0xFF, 0x80, 0x7F};
-        B(AreaW0c_TailState_addr) = static_cast<unsigned char>(ah::Pick(kStates, sizeof kStates / sizeof kStates[0]));
+        B(FieldTail_State_addr) = static_cast<unsigned char>(ah::Pick(kStates, sizeof kStates / sizeof kStates[0]));
         if (ah::Often()) move_script::SetLong(ah::Mem(MapView_FocusZ_addr), static_cast<std::int32_t>(AH_PICK(0x4400, 0x6C00, 0x4400, 0x6C00, 0x4401, 0x6BFF, 0x10004400, 0x6200)));
         if (ah::Often()) move_script::SetWord(ah::Mem(::bof3::Img(at::kTailTimer.v)), AH_PICK(1, 1, 2, 0, 0x101, 0xFFFF));
         break;
     }
     case k186Init:
-        if (ah::Often()) B(AreaW1a_EntryZone_addr) = static_cast<unsigned char>(AH_PICK(1, 2, 1, 2, 0, 3, 0x81, 0x82));
+        if (ah::Often()) B(Area_PreviousZone_addr) = static_cast<unsigned char>(AH_PICK(1, 2, 1, 2, 0, 3, 0x81, 0x82));
         break;
     default: break;
     }
@@ -554,7 +554,7 @@ void Seed187(unsigned k) {
     switch (k) {
     case k187Choice: SeedAnswer(); break;
     case k187Tail:
-        if (ah::Often()) B(AreaW0c_TailState_addr) = static_cast<unsigned char>(AH_PICK(0, 1, 2, 0, 1, 2, 3, 0xFF, 0x80));
+        if (ah::Often()) B(FieldTail_State_addr) = static_cast<unsigned char>(AH_PICK(0, 1, 2, 0, 1, 2, 3, 0xFF, 0x80));
         if (ah::Often()) Field_Request = static_cast<unsigned char>(AH_PICK(2, 2, 0, 1, 3, 0x82));
         break;
     default: break;

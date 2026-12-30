@@ -82,9 +82,9 @@ no rectangle can be "21:9 only", at 0 none is logged.
 | Column | From |
 |---|---|
 | `area` | `Game_AreaNumber` `0x904EFC` |
-| `chapter` | `Cond_ByteFA` `0x8034E0` (s8), the index of the scenario tables `0x662C80` / `0x660B84` (`Field_ModeDispatch`, `Scenario_CallA`, symbols.toml) |
+| `chapter` | `Scenario_Chapter` `0x8034E0` (s8), the index of the scenario tables `0x662C80` / `0x660B84` (`Field_ModeDispatch`, `Scenario_CallA`, symbols.toml) |
 | `mode` | `Game_Mode` `0x66C7E8` |
-| `who`, `index` | the record's address: `obj` 0..29 in `Sprite_Objects`, `ext` 30..33 in `Sprite_ObjectsExtra` (`Sprite_ObjectByHandle`'s numbering), `party` 0..2 in `ObjTrio` (stride `0x14C`), `kind2` (`Sprite_Kind2`), else `other` -1 |
+| `who`, `index` | the record's address: `obj` 0..29 in `Sprite_Objects`, `ext` 30..33 in `Sprite_ObjectsExtra` (`Sprite_ObjectByHandle`'s numbering), `party` 0..2 in `Party_Members` (stride `0x14C`), `kind2` (`Sprite_Kind2`), else `other` -1 |
 | `type` | `+6` |
 | `sprite` | `+0x54`, the frame table's address: names the sprite bank (an address of the game's data, not data) |
 | `first`, `last`, `seen` | `Frame_Counter` `0x937F94`; `seen` counts the frames in the row it was drawn |
@@ -144,7 +144,7 @@ leader may not move. The `mask` column holds each test, OR'd over the row:
 | 2 | `Field_ScriptFlags` `0x9039A2` bit `0x100` | `Field_LeaderStand` `0x52DA70` returns first thing (`field_event.cpp`); set by ops `F1` / `80` (`ScriptFlags_Set40`), cleared by `F0` / `81` / `E5` |
 | 4 | `Field_ScriptFlags2` `0x905BA4` bit `0x40` | `Field_LeaderStand`'s second return |
 | 8 | `Field_Request` `0x66C7D8` == 5 | its third |
-| 0x10 | the leader's state `ObjTrio +1` is not 1 (`Field_LeaderControl`) | `Field_LeaderFrame` `0x52D8F0`'s table: a menu, an encounter, a passage, a swap, an area's own state - kept for the table, **not** part of `scene` |
+| 0x10 | the leader's state `Party_Members +1` is not 1 (`Field_LeaderControl`) | `Field_LeaderFrame` `0x52D8F0`'s table: a menu, an encounter, a passage, a swap, an area's own state - kept for the table, **not** part of `scene` |
 
 `scene` is 1 when any of bits 1..8 is set. Not used: "the scenario bank is
 active" - the chapter's vtable slot 0 runs every field frame

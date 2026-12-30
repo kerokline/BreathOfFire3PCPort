@@ -43,15 +43,15 @@ into section 1.1 or 1.2.
 
 | File | Constants | Targets (owner) |
 |---|--:|---|
-| `rest_1c.cpp` | 28 | the dispatchers' `.data` tables, `PartyFormAction6_Forms` .. `PartyAction9_Form1State0Steps` (R1C's own; the review's nit, below) |
-| `rest_2b_callees.h` | 1 | `kModelADraw` -> `MasterFigure_DrawFaded` (R2C) |
+| `rest_1c.cpp` | 28 | the dispatchers' `.data` tables, `PartyIdleAction6_Members` .. `PartyAction9_Member1State0Steps` (R1C's own; the review's nit, below) |
+| `rest_2b_callees.h` | 1 | `kModelADraw` -> `Shisu_ModelADraw` (R2C) |
 | `rest_2c_callees.h` | 3 | `kFigureDraw` -> `Shisu_DrawModel` (R2B), `kPickAsk` -> `MasterScreen_PickMember` (R2D), `kGlyph` -> `BattleEquipWin_DrawBar` (R2H) |
 | `rest_2d_callees.h` | 5 | `kMemberPanel` -> `MasterPanel_DrawMember`, `kMemberLabel` -> `MasterPanel_DrawStats`, `kPromptBox` -> `Menu_DrawPanelBox` (R2C); `kItemsWindows` -> `FieldItems_InitWindows`, `kItemsReset` -> `FieldItems_CloseWindows` (R2E) |
 | `rest_2e_callees.h` | 5 | `kAbilityUse` -> `FieldAbility_Use` (R2D); `kAbilityWindows` -> `AbilityMenu_InitRecords`, `kAbilitySort` -> `AbilityList_SortBy`, `kAbilityViewWindow` -> `AbilityMenu_InitRecord17`, `kAbilityCloseWindows` -> `FieldMenu_FreeRecords13To18` (R2F) |
 | `rest_2f_callees.h` | 2 | `kSwapBytes` -> `FieldMenu_SwapBytes` (R2E); `kConfigMachine` -> `ConfigScreen_Run` (R4F, debt 20) |
 | `rest_2g_callees.h` | 1 | `kReserveList` -> `MenuList_ReserveWinDraw` (R2H) |
 | `rest_3b_callees.h` | 6 | R3D's: `kMissTail` -> `Effect_NoHitReaction`, `kStatMod` -> `Effect_RollStatStepQuiet`, `kInflictMiss` -> `Effect_RollInflictQuiet`, `kInflict` -> `Effect_RollInflict`, `kHpShare` -> `Effect_HpBasedDamage`, `kResisted` -> `Battle_StatusResisted` |
-| `rest_3c_callees.h` | 12 | R3B's: `kSkillByAbility` -> `EffectSlot04_SkillPower`, `kHealByAbility` -> `EffectSlot07_Heal`, `kHealMaxHp` -> `EffectSlot11_HealFull`, `kFlag200` -> `EffectSlot47_MissMark200` (review item 16); R3D's: `kInflict` -> `Battle_InflictStatus`, `kRaiseStat` -> `Effect_StepStatByte`, `kResisted`, `kMissTail`, `kRaiseByAbility`, `kMissInflict`, `kInflictUnlessResisted`, `kHpDamage` (as R3B's six) |
+| `rest_3c_callees.h` | 12 | R3B's: `kSkillByAbility` -> `EffectSlot04_AbilityPower`, `kHealByAbility` -> `EffectSlot07_Heal`, `kHealMaxHp` -> `EffectSlot11_HealFull`, `kFlag200` -> `EffectSlot47_MissMark200` (review item 16); R3D's: `kInflict` -> `Battle_InflictStatus`, `kRaiseStat` -> `Effect_StepStatByte`, `kResisted`, `kMissTail`, `kRaiseByAbility`, `kMissInflict`, `kInflictUnlessResisted`, `kHpDamage` (as R3B's six) |
 | `rest_3d_callees.h` | 1 | `kAbility6AHelper` -> `Effect_DamageAllHp` (R3C; R3D's tail jump) |
 | `rest_3e_callees.h` | 1 | `kR3FRing` -> `EffectKind5F_DrawLineDisc` (R3F; R3E's five sites) |
 | `rest_3g_callees.h` | 1 | `kFadeDraw` -> `EffectKindAA_DrawFill` (R3F; R3G's two sites) |
@@ -75,7 +75,7 @@ constants": R2B's, R2C's, R2D's and R2E's ten, and R1C's dispatcher tables -
 **R1C's tables** are named `[[data]]` entries already (`ctype = "unsigned
 long"`, a `count`), so the generated name is a pointer macro and
 `bof3::addr::<Name>` cannot be spelt (round thirteen's 1.2). Each dispatcher
-now hands `ByForm` / `ByState` / `ByStep` `reinterpret_cast<U>(<Name>)` - the
+now hands `ByMember` / `ByState` / `ByStep` `reinterpret_cast<U>(<Name>)` - the
 macro's pointer, the same address, at run time (the argument is not a
 constant expression). `symbols.toml` is unchanged.
 
@@ -111,7 +111,7 @@ round's rebinding" was left, now gone. `rest_3e_callees.h`'s and
 | R2G's `R2G_STATE(0x...)` rows (23), R2D's `kEffectAddress` (10) | table entries read in place (R2G's "own table handlers", the slide states its window kinds jump to; `FieldAbility_Effects`), stood in for by address and labelled by it (`"state 0x..."`); R2D's are its own functions |
 | Harness rows keyed by address (`scenario_harness.cpp`'s `FX_RAW` and `{"", 0x..., 0x...}` rows, `boss_harness.cpp`'s, `scenario_harness_fh.cpp`'s) and the older fuzzes' `case 0x...:` stand-in selectors | the `_OURS` form is debts 14 and 21, with the standard rows moved in the same commit (round ten's note: a named key with a raw row is a `Fatal`); not this pass's, and EB edits those files tonight |
 | Capcom's targets: `rest_2c`'s `kStrncpy` (`0x5B9450`), `rest_4c` / `rest_4e`'s `kSetPolyF3` (`0x5A7570`), `rest_3e`'s `kSqrt` (`0x5A7A90`) | not ours: the runtime and the platform layer (the platform round's step 2) |
-| Named `.data` with a `ctype` in the groups' headers (`rest_2c`'s `kRestStates` .., `rest_1d`'s `kAction9Forms` ..) | the groups' own tables, read in place; the name is a macro for the cell (round thirteen's 1.2). R1C's were named because the review asked; the same form would serve these |
+| Named `.data` with a `ctype` in the groups' headers (`rest_2c`'s `kRestStates` .., `rest_1d`'s `kAction9Members` ..) | the groups' own tables, read in place; the name is a macro for the cell (round thirteen's 1.2). R1C's were named because the review asked; the same form would serve these |
 | `0x401000` (`kTextLo`, R1A, R1B, R1C) | `.text`'s first byte, a bound - `Area00_ChoiceVars3And6`'s pc, not a call |
 | `0x520000` in `scena_sc1/sc6/sc9b/sc15`, `mode_states` | coordinates that equal `PartyAction7_CellPickup`'s pc, not addresses |
 | Strings | the `Fatal` messages and the rows' labels |
@@ -400,7 +400,7 @@ groups' docs carry the detail):
 |---|---|--:|--:|---|
 | `rest_4d` | D33 / B12 / N47 / N07 | 4 / 7 / 5 / 7 of 4,000 | 1,353 / 733 / 557 / 1,215 | `Music_FadeOutStop`, `Sound_PlayEffect`, R4C's cell, R4E's entry box each move the byte their caller reads again, under that caller's clone; `SlotEntryOut`'s count seeded to 3 |
 | `rest_4a` | C16 | 9 | 348 | `ClockEffect` moves the area too |
-| `effect_1e` | C58 / C61 | 3 / 2 of 3,000 | 62 / 791 | the seed at choice 2 on state 0xE, and the slide at 4; `FieldPanel_DrawBox3` turns `+6` over under `S1Out` |
+| `effect_1e` | C58 / C61 | 3 / 2 of 3,000 | 62 / 791 | the seed at choice 2 on state 0xE, and the slide at 4; `FishingPanel_DrawBox3` turns `+6` over under `S1Out` |
 | `field_e2` | IT7 / DS9 | 3 / 1 of 3,000 | 67 / 44 | `Inventory_Count` answers the worn count to meet 99, and moves the trade's pick |
 
 Re-run beside them and still refused: rest_4d N70 (618), rest_4a C3 / C21 /

@@ -124,13 +124,13 @@ unsigned char* Cell(I x, I z) {
 bool GateNearXZ(I x, I z, bool along_x, I across, I along) {
     if (along_x) {
         const U row = (static_cast<U>(z + 1) << 16) | 0x8000u;
-        if (Abs(static_cast<I>(static_cast<std::uint32_t>(ObjTrio[0].z) - row)) > across) return false;
-        const I d = static_cast<I>(static_cast<std::uint32_t>(ObjTrio[0].x) - (static_cast<U>(x) << 16));
+        if (Abs(static_cast<I>(static_cast<std::uint32_t>(Party_Members[0].z) - row)) > across) return false;
+        const I d = static_cast<I>(static_cast<std::uint32_t>(Party_Members[0].x) - (static_cast<U>(x) << 16));
         return Abs(d) <= along || Abs(static_cast<I>(static_cast<U>(d) - 0x10000u)) <= along;
     }
     const U column = (static_cast<U>(x + 1) << 16) | 0x8000u;
-    if (Abs(static_cast<I>(static_cast<std::uint32_t>(ObjTrio[0].x) - column)) > across) return false;
-    const I d = static_cast<I>(static_cast<std::uint32_t>(ObjTrio[0].z) - (static_cast<U>(z) << 16));
+    if (Abs(static_cast<I>(static_cast<std::uint32_t>(Party_Members[0].x) - column)) > across) return false;
+    const I d = static_cast<I>(static_cast<std::uint32_t>(Party_Members[0].z) - (static_cast<U>(z) << 16));
     return Abs(d) <= along || Abs(static_cast<I>(static_cast<U>(d) - 0x10000u)) <= along;
 }
 
@@ -276,11 +276,11 @@ extern "C" void __cdecl EffectKind18Sub0F_Start(void) {
     SH_CALL(EffectKind18Sub0F_DrawGate)(0);
 }
 
-// original 0x500BD0 (state 1; EffectKind18Sub0F_Raise calls it): Cond_ByteFD 0
+// original 0x500BD0 (state 1; EffectKind18Sub0F_Raise calls it): Area_ZoneId 0
 // and Cond_ByteFE the record's +0xA, or the leader at the gate: sound 0x200
 // (Field_Request 0 only) and +2 2, each on its own. The gate drawn on the ground.
 extern "C" void __cdecl EffectKind18Sub0F_Wait(void) {
-    if (Cond_ByteFD == 0 && Cond_ByteFE == S()[0xA]) {
+    if (Area_ZoneId == 0 && Cond_ByteFE == S()[0xA]) {
         if (Field_Request == 0) SH_CALL(Sound_PlayEffect)(0x200);
         S()[2] = 2;
     }
@@ -300,11 +300,11 @@ extern "C" void __cdecl EffectKind18Sub0F_Lower(void) {
     SH_CALL(EffectKind18Sub0F_DrawGate)(0);
 }
 
-// original 0x500D20 (state 3): unless Cond_ByteFD is 0 and Cond_ByteFE the
+// original 0x500D20 (state 3): unless Area_ZoneId is 0 and Cond_ByteFE the
 // record's +0xA, the leader away from the gate (two cells): +2 4. Nothing drawn.
 extern "C" void __cdecl EffectKind18Sub0F_Open(void) {
     unsigned char* const s = S();
-    if (Cond_ByteFD == 0 && Cond_ByteFE == s[0xA]) return;
+    if (Area_ZoneId == 0 && Cond_ByteFE == s[0xA]) return;
     if (!GateNear(s, 0x20000, 0x20000)) s[2] = 4;
 }
 

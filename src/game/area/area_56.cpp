@@ -63,11 +63,11 @@ unsigned char FlagsGather(unsigned flag) {
 // the leader's cell (the high words of x and z, read before the stores; the
 // answer is not read).
 void LeaderPose27() {
-    const std::uint16_t z = Word(Mem(::bof3::Img(ObjTrio_addr) + 0x3A));
-    const std::uint16_t x = Word(Mem(::bof3::Img(ObjTrio_addr) + 0x36));
-    B(::bof3::Img(ObjTrio_addr) + 1) = 2;
-    B(::bof3::Img(ObjTrio_addr) + 2) = 7;
-    B(::bof3::Img(ObjTrio_addr) + 3) = 0;
+    const std::uint16_t z = Word(Mem(::bof3::Img(Party_Members_addr) + 0x3A));
+    const std::uint16_t x = Word(Mem(::bof3::Img(Party_Members_addr) + 0x36));
+    B(::bof3::Img(Party_Members_addr) + 1) = 2;
+    B(::bof3::Img(Party_Members_addr) + 2) = 7;
+    B(::bof3::Img(Party_Members_addr) + 3) = 0;
     AH_CALL(MoveCmd_TestFB)(static_cast<short>(x), static_cast<short>(z));
 }
 

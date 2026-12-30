@@ -56,7 +56,7 @@ bool WaitClear() { return Transition_Busy == 0; }
 
 void ScriptXor(std::uint16_t v) { Field_ScriptFlags = static_cast<std::uint16_t>(Field_ScriptFlags ^ v); }
 
-void MusicCurrent(unsigned char v) { AreaW1f_MusicCurrent = v; }
+void MusicCurrent(unsigned char v) { Area_MusicTrack = v; }
 
 // The four counters 0x903848..B zeroed (a run's end), in that order.
 void ClearCounters() {
@@ -144,7 +144,7 @@ std::int32_t AngleY() { return Camera_Angles[1]; }
 // 7..10 the first four, 13..18 the other six; 11, 12 and any other value
 // none (the originals' jump tables of twelve, entries 4 and 5 empty).
 int Pick(unsigned base) {
-    const unsigned v = AreaW0b_PartySet & 0x7F;
+    const unsigned v = PartySet_Current & 0x7F;
     if (v >= 7 && v <= 10) return static_cast<int>(base + v - 7);
     if (v >= 13 && v <= 18) return static_cast<int>(base + v - 9);
     return -1;
@@ -181,7 +181,7 @@ namespace {
 // 0x82 / 0x83, 0x84 / 0x85) and afresh for each later one; the counter byte
 // 0x90384A afresh at each test.
 void EnterAreaBody() {
-    auto* const member0 = ObjTrio;
+    auto* const member0 = Party_Members;
     unsigned area = Area();
     if (area == 0x65) {
         const unsigned c = Counter(2);
@@ -228,14 +228,14 @@ void EnterAreaBody() {
         return;
     }
     if (area == 0x85) {
-        if (Flag(0x24) && !Flag(0x26) && Cond_ByteFD == 2) {
+        if (Flag(0x24) && !Flag(0x26) && Area_ZoneId == 2) {
             Set40();
             SetStep(0x19);
             SetRun(5);
         }
         const unsigned c = Counter(2);
         if (c == 3) {
-            const unsigned v = AreaW0b_PartySet & 0x7F;
+            const unsigned v = PartySet_Current & 0x7F;
             B(::bof3::Img(scena_sc12::at::kScriptFlags)) = static_cast<unsigned char>(B(::bof3::Img(scena_sc12::at::kScriptFlags)) | 0xE);
             switch (v) {
             case 8: CallB(1); CallA(3); break;
@@ -354,12 +354,12 @@ void Hop(unsigned char c0, unsigned char c2, unsigned char c1, unsigned char ste
     MusicCurrent(after);
 }
 
-// Run 8 step 0: by Cond_ByteFD (2 or 3) and the leader's byte 0x802DC9
+// Run 8 step 0: by Area_ZoneId (2 or 3) and the leader's byte 0x802DC9
 // (2..8), a message and the next step; 3 and anything else nothing.
 void Run8Greet() {
-    const unsigned fd = Cond_ByteFD;
+    const unsigned fd = Area_ZoneId;
     if (fd != 2 && fd != 3) return;
-    const unsigned who = ObjTrio[0].char_id;
+    const unsigned who = Party_Members[0].char_id;
     if (who < 2 || who > 8 || who == 3) return;
     const bool odd = who == 5 || who == 8;
     unsigned short id;
@@ -687,7 +687,7 @@ SC12_EXPORT void __cdecl Scena12_Run5(void) {
         SetCounter(2, 3);
         SetStep(0x29);
         Set(0x26);
-        const unsigned v = AreaW0b_PartySet & 0x7F;
+        const unsigned v = PartySet_Current & 0x7F;
         if (v == 8) { SetCounter(1, 0); ChangeArea(0x85, 0x60000, 0x5C0000, 0x86); }
         else if (v == 13) { SetCounter(1, 1); ChangeArea(0x85, 0x60000, 0x5C0000, 0x86); }
         else if (v == 16) { SetCounter(1, 2); ChangeArea(0x85, 0x60000, 0x5C0000, 0x86); }
@@ -717,7 +717,7 @@ SC12_EXPORT void __cdecl Scena12_Run5(void) {
         break;
     case 0x2C: {
         if (!WaitClear()) break;
-        const unsigned v = AreaW0b_PartySet & 0x7F;
+        const unsigned v = PartySet_Current & 0x7F;
         ScriptXor(0xE);
         SetCounter(0, 0);
         SetPass(0);
@@ -1113,10 +1113,10 @@ SC12_EXPORT void __cdecl Scena12_Run8(void) {
 // original 0x561170: run 9, steps 0..2, 0xA..0x12, 0x14..0x16, 0x1E..0x22,
 // 0x2B..0x2F (a byte table over 0..0x2F, then 25 cases).
 SC12_EXPORT void __cdecl Scena12_Run9(void) {
-    auto* const member2 = &ObjTrio[2];
+    auto* const member2 = &Party_Members[2];
     switch (MoveScript_PartyRecords[0x65]) {
     case 0:
-        if (rv::Bytes(&ObjTrio[2])[0x137] == 3) break;
+        if (rv::Bytes(&Party_Members[2])[0x137] == 3) break;
         SH_CALL(Party_DropIn)(0);
         SetStep(1);
         break;
@@ -1385,7 +1385,7 @@ SC12_EXPORT unsigned char __cdecl Scena12_ArriveHook(int x, int /*z*/) {
 // every bound a signed inclusive compare). 1 when a step starts a scene:
 //   area 0x86, flag 1 clear: x 0x1F.8..0x20.8, z 0x24.8..0x27 - counters 0,
 //     step 0xA, run 9, the four cells (0x2D..0x2E, 0x29..0x2A) to 0x70, flag 1;
-//   area 0x86, flag 1 set: ObjTrio +0x3C at most 0x200.0, x 0x2E..0x2F.8,
+//   area 0x86, flag 1 set: Party_Members +0x3C at most 0x200.0, x 0x2E..0x2F.8,
 //     z 0x29..0x2A - counters 0, step 0x21, run 9;
 //   area 0x85, flag 0x19 clear: x 0x33..0x34.8, z 0x29..0x29.8 - counter 0
 //     0, step 0xA, run 4;
@@ -1395,7 +1395,7 @@ SC12_EXPORT unsigned char __cdecl Scena12_ArriveHook(int x, int /*z*/) {
 //     0xA) - counter 0 0, run 7.
 // Each area test reads Game_AreaNumber afresh.
 SC12_EXPORT unsigned char __cdecl Scena12_StepHook(int x, int z) {
-    auto* const member0 = ObjTrio;
+    auto* const member0 = Party_Members;
     if (Area() == 0x86) {
         if (!Flag(1)) {
             if (x >= 0x1F8000 && x <= 0x208000 && z >= 0x248000 && z <= 0x270000) {
@@ -1469,7 +1469,7 @@ SC12_EXPORT unsigned char __cdecl Scena12_CellHook(unsigned a, unsigned b) {
 // call, is 5), run 5; 1.
 SC12_EXPORT unsigned char __cdecl Scena12_CellTalk(void) {
     Set40();
-    const unsigned char leader = ObjTrio[0].char_id;
+    const unsigned char leader = Party_Members[0].char_id;
     ClearCounters();
     SetStep(0);
     if (leader == 5) SetStep(5);

@@ -39,12 +39,12 @@ re-reads both after each call, and ours does the same.
 | Function | Entry | Bytes | Reached from | What (by the code) |
 |---|---|--:|---|---|
 | `Mode11_FieldFrame` | `0x5172C0` | 0x2D | mode 11's steps `0x496790`, `0x4967B0` (jmp), `0x4967C0` (Capcom's) | `Field_MembersFrame`, `AreaMap_Frame`, FE2's `0x536F10`, `Party_ExtraScreens`, `Party_UpdateScreens`, `0x5372E0`, `Effect_RunObjects`, `MoveScript_TintFrame`, tail `Field_DrawFrame` |
-| `Mode8_Step5` | `0x517330` | 0xA | mode 8's step table `0x656AB8[5]` | `0x42D710` (the dispatch on the menu byte `0x929F00`), tail `Field_RunTaskRecords` |
-| `Mode8_Step8` | `0x517340` | 0xA | `0x656AB8[8]` | `0x57DFF0` (the other dispatch on `0x929F00`), tail `Field_RunTaskRecords` |
+| `GameMode9_Frame` | `0x517330` | 0xA | mode 8's step table `0x656AB8[5]` | `0x42D710` (the dispatch on the menu byte `0x929F00`), tail `Field_RunTaskRecords` |
+| `GameMode10_Frame` | `0x517340` | 0xA | `0x656AB8[8]` | `0x57DFF0` (the other dispatch on `0x929F00`), tail `Field_RunTaskRecords` |
 | `MoveCmd_OpE7` | `0x518B20` | 0x19 | `MoveScript_GroupE` (op E7) | `Field_ObjectHandlers[n & 0xFF](Field_ActiveMember)` |
-| `Field_ObjectFleeDirection` | `0x518E20` | 0xA3 | `Field_ObjectFlee` | the leader (`ObjTrio +0x34 / +0x38`) within `s`'s half-widths `object +0x98 / +0x9A` (`|d| >> 16`, signed): `Field_ObjectBestDirection(object, 1)` - 0xFF clears `s[9]` and answers 0xFF, a new direction becomes `s[8]` with `object +0x80` bit 3 - answering `s[8]`; else `Field_ObjectRandomTurn`, `Field_ObjectOpenDirection`'s `al` |
+| `Field_ObjectFleeDirection` | `0x518E20` | 0xA3 | `Field_ObjectFlee` | the leader (`Party_Members +0x34 / +0x38`) within `s`'s half-widths `object +0x98 / +0x9A` (`|d| >> 16`, signed): `Field_ObjectBestDirection(object, 1)` - 0xFF clears `s[9]` and answers 0xFF, a new direction becomes `s[8]` with `object +0x80` bit 3 - answering `s[8]`; else `Field_ObjectRandomTurn`, `Field_ObjectOpenDirection`'s `al` |
 | `Field_ObjectChaseDirection` | `0x518ED0` | 0xA5 | `Field_ObjectChase` | the same with `farthest` 0 (the differences taken the other way round; the absolute values agree) |
-| `Field_ObjectBestDirection` | `0x518F80` | 0x11C | the four above | the leader's point one pace on (`ObjTrio +9` times `+0xC / +0x10`); `s[8]` made odd; four quarter turns, each not `Field_ObjectBlockedAhead` scored by the sum of the two distances from the step to the point, the **largest kept for `toward` not 0, the smallest for 0** (unsigned, in `object +0x94`); the kept facing, 0xFF for none |
+| `Field_ObjectBestDirection` | `0x518F80` | 0x11C | the four above | the leader's point one pace on (`Party_Members +9` times `+0xC / +0x10`); `s[8]` made odd; four quarter turns, each not `Field_ObjectBlockedAhead` scored by the sum of the two distances from the step to the point, the **largest kept for `toward` not 0, the smallest for 0** (unsigned, in `object +0x94`); the kept facing, 0xFF for none |
 | `Field_ObjectFadeOutStart` | `0x5193D0` | 0x39 | `Field_ObjectFadeOutSteps[0]` | `Sprite_SetTint(s, 0x1F, 0x1F, 0x1F, 1)` into `Field_ActiveMember +0x9F`, `s[0]` bit 6 off, `s[4] = 1` |
 | `Field_ObjectFadeOutStep` | `0x519410` | 0xC6 | `Field_ObjectFadeOutSteps[1]` | the tint record's `+2..+4` down to 0; at a signed sum of 0 `Tint_Release`, the member's `+0x80` bit 1 off, `s[1] = s[3]`, `s[4] = 0` |
 | `Field_ObjectFadeInStart` | `0x519500` | 0x2D | `Field_ObjectFadeInSteps[0]` | `Sprite_SetTint(s, 0, 0, 0, 1)`, `s[4] = 1` |
@@ -300,8 +300,8 @@ No equivalent mutant was met.
 |---|---|---|--:|
 | C1 | `Mode11_FieldFrame` | Party_UpdateScreens skipped | 3000 |
 | C2 | `Mode11_FieldFrame` | 0x536F10 skipped | 3000 |
-| C3 | `Mode8_Step5` | 0x57DFF0 called for 0x42D710 | 3000 |
-| C4 | `Mode8_Step8` | Field_RunTaskRecords skipped | 3000 |
+| C3 | `GameMode9_Frame` | 0x57DFF0 called for 0x42D710 | 3000 |
+| C4 | `GameMode10_Frame` | Field_RunTaskRecords skipped | 3000 |
 | C5 | `MoveCmd_OpE7` | Sprite_Current passed for the member | 2252 |
 | C6 | `MoveCmd_OpE7` | the neighbouring handler | 3000 |
 | C7 | `Field_ObjectFleeDirection` | farthest 0 | 558 |
@@ -355,7 +355,7 @@ No equivalent mutant was met.
 | C55 | `FieldCore_Hop` | the jump-exit table | 3000 |
 | C56 | `FieldCore_HopBegin` | the facing test inverted | 3000 |
 | C57 | `FieldCore_HopLaunch` | +0x14 << 5 | 1959 |
-| C58 | `FieldCore_HopLaunch` | MoveScript_F3Divisor speed * 4 | 1014 |
+| C58 | `FieldCore_HopLaunch` | MapView_FollowStep speed * 4 | 1014 |
 | C59 | `FieldCore_HopLaunch` | sound 0x105 | 1990 |
 | C60 | `FieldCore_HopLaunch` | gravity -(+0x70) << 3 | 1990 |
 | C61 | `FieldCore_HopLaunch` | Kind2Z by the x step | 970 |
@@ -575,7 +575,7 @@ coordinator rebinds after FE2 merges):
 | `0x536290` | FE2 | `FieldCore_UpIn` |
 | `0x5362D0`, `0x5363C0`, `0x536440` | FE2 | `FieldCore_UpWait5`, `_UpWait6`, `_UpEnd` |
 | `0x534C20` | FE2 | `FieldCore_RecoilBegin` |
-| `0x5372E0`, `0x42D710`, `0x57DFF0` | nobody (the field-standard set, by address) | `Mode11_FieldFrame`, `Mode8_Step5`, `Mode8_Step8` |
+| `0x5372E0`, `0x42D710`, `0x57DFF0` | nobody (the field-standard set, by address) | `Mode11_FieldFrame`, `GameMode9_Frame`, `GameMode10_Frame` |
 
 These are RT's `--edges` twelve (FH's 7.6 table) and the three unowned.
 
@@ -584,7 +584,7 @@ These are RT's `--edges` twelve (FH's 7.6 table) and the three unowned.
 | Function | Callers |
 |---|---|
 | `Mode11_FieldFrame` | Capcom's mode-11 steps `0x496790`, `0x4967C0` (call), `0x4967B0` (jmp) - in no group |
-| `Mode8_Step5`, `Mode8_Step8` | mode 8's step table `0x656AB8`, read by Capcom's `0x496430` |
+| `GameMode9_Frame`, `GameMode10_Frame` | mode 8's step table `0x656AB8`, read by Capcom's `0x496430` |
 | `MoveCmd_OpE7` | ours: `MoveScript_GroupE` (`move_groups.cpp`), by name |
 | `Field_ObjectFleeDirection`, `_ChaseDirection`, `_BestDirection` | ours: `Field_ObjectFlee`, `Field_ObjectChase` (`object_kinds.cpp`), by name |
 | the four fade cases | `Field_ObjectFadeOutSteps` / `Field_ObjectFadeInSteps`, read only by the original hosts |

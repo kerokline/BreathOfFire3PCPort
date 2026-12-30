@@ -206,7 +206,7 @@ clear; `Encounter_Rows`; `Effect_Objects`, `Sprite_DrawRecords`,
 spawn overwrites); `Gfx_VramShadow` and `Gfx_UnpackScratch` (graphics
 caches, by construction). The no-fade baseline (`r1`, the brief's craft with
 nothing happening) gave no overlay-born row at all, and two one-byte party
-bytes (`ObjTrio+0x8`, `PartyWorkingRecords+0x1A`, 0 fresh, 3 and 1 on the
+bytes (`Party_Members+0x8`, `PartyWorkingRecords+0x1A`, 0 fresh, 3 and 1 on the
 revisit) - unread.
 
 ### 2.3 The candidates
@@ -411,14 +411,14 @@ run the dynamic check over their scenes, before trusting them clean.
 | `0x65ACB0..0x65ACE0` | 48 | `BMAGIC/MAGIC068.EMI#3` | spell | `Foretell_DrawTiles` |
 | `0x65B200..0x65B228` | 40 | `BMAGIC/MAGIC078.EMI#3` | spell | `LeechShell_Draw` |
 | `0x65B52C..0x65B5A8` | 124 | `BMAGIC/MAGIC088.EMI#3` | spell | `Magic088_DrawWave`, `Magic088_WaveStep` |
-| `0x65B828..0x65B868` | 64 | `BMAGIC/MAGIC104.EMI#3` | spell | `Fx104_SecondRing`, `Fx104_Start` |
+| `0x65B828..0x65B868` | 64 | `BMAGIC/MAGIC104.EMI#3` | spell | `Sirocco_SecondRing`, `Sirocco_Start` |
 | `0x65BB00..0x65BB24` | 36 | `BMAGIC/MAGIC120.EMI#3` | spell | `WhelpBreathFlames_Draw` |
 | `0x65C22C..0x65C309` | 221 | `BMAGIC/MAGIC219.EMI#3` | spell | `MagmaBreath_Spawn` |
 | `0x65C37F..0x65C4C8` | 329 | `BATTLE/BATTLE.EMI#15` | battle | `Magic225_Apply` |
 | `0x65DA28..0x65DA44` | 28 | `BMAGIC/MAGIC080.EMI#0` | spell | `Magic080_DrawGlyphs` |
-| `0x65DB69..0x65DDB0` | 583 | `WORLD02/AREA086.EMI#13` | area | `EffectKind18_06_Draw` |
-| `0x65DDB0..0x65DE60` | 176 | `WORLD01/AREA041.EMI#13` | area | `EffectKind18_07_Draw`, `EffectKind18_08_DrawFallen`, `EffectKind18_08_DrawTilted` |
-| `0x65DE8C..0x65DF7E` | 242 | `WORLD01/AREA048.EMI#13` | area | `EffectKind18_0A_DrawDoor` |
+| `0x65DB69..0x65DDB0` | 583 | `WORLD02/AREA086.EMI#13` | area | `EffectKind18Sub06_Draw` |
+| `0x65DDB0..0x65DE60` | 176 | `WORLD01/AREA041.EMI#13` | area | `EffectKind18Sub07_Draw`, `EffectKind18Sub08_DrawFallen`, `EffectKind18Sub08_DrawTilted` |
+| `0x65DE8C..0x65DF7E` | 242 | `WORLD01/AREA048.EMI#13` | area | `EffectKind18Sub0A_DrawDoor` |
 | `0x65DF8C..0x65DFF8` | 108 | `WORLD01/AREA042.EMI#13` | area | `EffectKind18Sub0B_DrawTiles` |
 | `0x65E11C..0x65E18B` | 111 | `WORLD02/AREA095.EMI#13` | area | `EffectKind18Sub11_DrawTiles`, `EffectKind18Sub12_DrawTiles` |
 | `0x65E194..0x65E1A8` | 20 | `WORLD01/AREA060.EMI#13` | area | `EffectKind18Sub15_Draw` |
@@ -456,7 +456,7 @@ run the dynamic check over their scenes, before trusting them clean.
 | `0x6637C7..0x663970` | 425 | `ETC/BATE.EMI#0` | bate | `Menu_DrawBackdrop`, `Menu_DrawButtonRow`, `Menu_DrawEquipCompare`, `Menu_DrawPlayTime` |
 | `0x663B5A..0x663D7C` | 546 | `ETC/GAME.EMI#0` | game | `Menu_PieceRect` |
 | `0x663FD8..0x664118` | 320 | `ETC/SHOP.EMI#0` | shop | `FieldSave_Write`, `LoadMenu_Read`, `PartyForm_Draw`, `PartyForm_Reload` +1 |
-| `0x6641E4..0x664298` | 180 | `ETC/SHOP.EMI#0` | shop | `SharedList_DrawItemCount`, `SharedList_DrawList`, `SharedList_DrawMember` |
+| `0x6641E4..0x664298` | 180 | `ETC/SHOP.EMI#0` | shop | `SkillNotes_DrawItemCount`, `SkillNotes_DrawList`, `SkillNotes_DrawMember` |
 | `0x6642A4..0x6644B8` | 532 | `ETC/SISYOU.EMI#0` | sisyou | `MasterPanel_DrawMember`, `MasterPanel_DrawStats` |
 | `0x6644B8..0x6644E8` | 48 | `ETC/BATE.EMI#0` | bate | `MasterPanel_DrawFace` |
 | `0x669AC0..0x669CCC` | 524 | `ETC/GAME.EMI#0` | game | `Encounter_FillSlots` |
@@ -470,4 +470,4 @@ run the dynamic check over their scenes, before trusting them clean.
 | `0x66B268..0x66B470` | 520 | `ETC/SHOP.EMI#0` | shop | `MasterWin_DrawList`, `ShopWin_DrawRowMenu` |
 | `0x66B470..0x66B4A0` | 48 | `ETC/BATE.EMI#0` | bate | `MasterWin_DrawPortrait` |
 | `0x66B4A0..0x66B4AE` | 14 | `ETC/SHOP.EMI#0` | shop | `Shop_DrawBuyDetail`, `Shop_DrawBuyList`, `Shop_DrawSellDetail` |
-| `0x66B4AE..0x66B534` | 134 | `BATTLE/BATTLE.EMI#15` | battle | `BattleEquipWin_Draw`, `BattleEquipWin_DrawItems`, `BattleMenu_DrawItemList`, `BattleMenu_DrawSkillList` +1 |
+| `0x66B4AE..0x66B534` | 134 | `BATTLE/BATTLE.EMI#15` | battle | `BattleEquipWin_Draw`, `BattleEquipWin_DrawItems`, `BattleMenu_DrawItemList`, `BattleMenu_DrawAbilityList` +1 |

@@ -40,10 +40,10 @@ constexpr std::uint32_t kScratch = 0x903850;       // SharedScratch: words +0 ..
 constexpr std::uint32_t kMotePool = 0x695C38;      // 64 records of 0x84, bit 0 of +0 "in use"
 constexpr std::uint32_t kMoteStride = 0x84;
 constexpr unsigned kMotes = 0x40;
-// kSparkPool: now Fx106_SparkPool (symbols.toml). 96 records of 0x20, bit 0 of +0 "in use"
+// kSparkPool: now SpellDeath_SparkPool (symbols.toml). 96 records of 0x20, bit 0 of +0 "in use"
 constexpr std::uint32_t kSparkStride = 0x20;
 constexpr unsigned kSparks = 0x60;
-// kSparkCurrent: now Fx106_SparkCurrent (symbols.toml). unsigned char *: the spark being run
+// kSparkCurrent: now SpellDeath_SparkCurrent (symbols.toml). unsigned char *: the spark being run
 
 }  // namespace cell
 
@@ -51,19 +51,19 @@ constexpr unsigned kSparks = 0x60;
 // macros for the data, so the addresses are here).
 namespace tbl {
 
-// kChildOffsets: now Fx104_ChildOffsets (symbols.toml). Fx104_ChildOffsets: 8 (x, z) pairs of s32
-// kChildPhases104: now Fx104_ChildPhases (symbols.toml). Fx104_ChildPhases: 2 handlers
-// kWhirlPhases: now Fx104_WhirlPhases (symbols.toml). Fx104_WhirlPhases: 4
-// kBurstPhases: now Fx104_BurstPhases (symbols.toml). Fx104_BurstPhases: 2
-// kChildPhases105: now Fx105_ChildPhases (symbols.toml). Fx105_ChildPhases: 1
-// kOrbAngles: now Fx105_OrbAngles (symbols.toml). Fx105_OrbAngles: s16 by the orb index
-// kOrbColours: now Fx105_OrbColours (symbols.toml). Fx105_OrbColours: u8, rows of 3 read 6 wide
-// kMotePhases: now Fx105_MotePhases (symbols.toml). Fx105_MotePhases: 1
-// kMoteRunPhases: now Fx105_MoteRunPhases (symbols.toml). Fx105_MoteRunPhases: 2
-// kMoteSizes: now Fx105_MoteSizes (symbols.toml). Fx105_MoteSizes: 16 (w, h) bytes
-// kSparkPhases: now Fx106_SparkPhases (symbols.toml). Fx106_SparkPhases: 1
-// kSparkRunPhases: now Fx106_SparkRunPhases (symbols.toml). Fx106_SparkRunPhases: 4
-// kShardTables: now Fx106_ShardTables (symbols.toml). Fx106_ShardTables: s16 radii x2, s16 angles x2 (4 each), 4 u8 tilts
+// kChildOffsets: now Sirocco_ChildOffsets (symbols.toml). Sirocco_ChildOffsets: 8 (x, z) pairs of s32
+// kChildPhases104: now Sirocco_ChildPhases (symbols.toml). Sirocco_ChildPhases: 2 handlers
+// kWhirlPhases: now Sirocco_WhirlPhases (symbols.toml). Sirocco_WhirlPhases: 4
+// kBurstPhases: now Sirocco_BurstPhases (symbols.toml). Sirocco_BurstPhases: 2
+// kChildPhases105: now Kyrie_ChildPhases (symbols.toml). Kyrie_ChildPhases: 1
+// kOrbAngles: now Kyrie_OrbAngles (symbols.toml). Kyrie_OrbAngles: s16 by the orb index
+// kOrbColours: now Kyrie_OrbColours (symbols.toml). Kyrie_OrbColours: u8, rows of 3 read 6 wide
+// kMotePhases: now Kyrie_MotePhases (symbols.toml). Kyrie_MotePhases: 1
+// kMoteRunPhases: now Kyrie_MoteRunPhases (symbols.toml). Kyrie_MoteRunPhases: 2
+// kMoteSizes: now Kyrie_MoteSizes (symbols.toml). Kyrie_MoteSizes: 16 (w, h) bytes
+// kSparkPhases: now SpellDeath_SparkPhases (symbols.toml). SpellDeath_SparkPhases: 1
+// kSparkRunPhases: now SpellDeath_SparkRunPhases (symbols.toml). SpellDeath_SparkRunPhases: 4
+// kShardTables: now SpellDeath_ShardTables (symbols.toml). SpellDeath_ShardTables: s16 radii x2, s16 angles x2 (4 each), 4 u8 tilts
 
 }  // namespace tbl
 

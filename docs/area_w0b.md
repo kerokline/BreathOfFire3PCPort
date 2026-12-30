@@ -169,7 +169,7 @@ count of area 16's moved pointers.
 
 | PC | Name | Size | Root | PSX twin | What |
 |---|---|--:|---|---|---|
-| `0x402CA0` | `Area18_SetRecordByte` | `0x32` | init | `0x801F2C04` | the byte `+4` of the record `Area_StateRecords[Game_AreaNumber]` (`0x668D80`, a pointer per area) points at: 0 when `Cond_ByteFA` is 8, else 2 |
+| `0x402CA0` | `Area18_SetRecordByte` | `0x32` | init | `0x801F2C04` | the byte `+4` of the record `Area_StateRecords[Game_AreaNumber]` (`0x668D80`, a pointer per area) points at: 0 when `Scenario_Chapter` is 8, else 2 |
 | `0x402CE0` | `Area18_SkipScript` | `0x19` | handler 0 | `0x801F2C68` | unless `Field_State`'s byte `+0x89` is 2, `MoveScript_Object`'s script position `+0xA` + 9 (the script skips nine bytes) |
 | `0x402D00` | `Area18_ClearCells` | `0x5F` | handler 1 (and area 19's 6) | `0x801F2CA8` | `AreaMap_SetByte(x, z, 0)` for x `0x1F`, `0x20` of rows `0x4C`, `0x4D`, 3, 2 |
 
@@ -300,7 +300,7 @@ third of the time, else one of the items), `MapView_LinkPrimAt`, the GPU
 setters (writing the primitive's bytes), `Gte_PrimDepths4_10`, and
 `Gte_RotTransPers4` with its ten pushed words (the four vectors dereferenced,
 the two stack locals not logged). Its `disturb` moves the mode byte, the pass
-flags, both flag words, the hook's state byte, `Game_Mode`, `Cond_ByteFA`,
+flags, both flag words, the hook's state byte, `Game_Mode`, `Scenario_Chapter`,
 the place word, the leader's cell words and the party set; its `settle`
 keeps `+1` inside the plate table (read after the plate run's calls) and
 re-plants the leader's cell record (the hook's search has no bound);
@@ -392,7 +392,7 @@ are the last run's; areas 18..26 from the first).
 |---|---|---|
 | P1 | PlaceMessage: state 1 handled as 2 | PlaceMessage 725 |
 | P2 | PlaceMessage: the list message set + 0x17 | PlaceMessage 806 |
-| P3 | PlaceMessage: Cond_ByteFA zero-extended | PlaceMessage 75 |
+| P3 | PlaceMessage: Scenario_Chapter zero-extended | PlaceMessage 75 |
 | P4 | PlaceMessage: an unseen name 0x3E in its second dword | PlaceMessage 588 |
 | P5 | PlaceMessage: the fixed name for item 0x17 | PlaceMessage 102 |
 | P6 | PlaceMessage: the rows counted in twos | PlaceMessage 213 |

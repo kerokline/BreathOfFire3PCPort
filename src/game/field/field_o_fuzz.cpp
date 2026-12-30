@@ -11,7 +11,7 @@
 //   the eight menu panels          kCall, their words; a panel / set / summary a scratch pointer
 //   MoveCmd_OpF9                   kCall (a, b), eax
 //   MoveCmd_Op88 / Op87            kSprite: through 0x663AFC by Sprite_Current +4 (a DataTable)
-//   their four states, MoveCmd_OpDB, ObjTrio_ClearBit40   kSprite / kState, no arguments
+//   their four states, MoveCmd_OpDB, Party_Members_ClearBit40   kSprite / kState, no arguments
 //   EventScript_SkipIf             kCall, the script cursor's op, eax (a pointer)
 //   EventOp_3x .. _Ax              kScript
 //   the thirteen conditions        kCursor, al
@@ -127,7 +127,7 @@ const sh::Clone kClones[] = {
     {"EventCond_Counter1", 0x57C400, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, FO_FN(EventCond_Counter1), 0xFF, false, kK},
     {"EventCond_Counter2", 0x57C420, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, FO_FN(EventCond_Counter2), 0xFF, false, kK},
     {"EventCond_Counter3", 0x57C440, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, FO_FN(EventCond_Counter3), 0xFF, false, kK},
-    {"ObjTrio_ClearBit40", 0x57C7E0, 0x2D, nullptr, 0, nullptr, 0, nullptr, 0, FO_FN(ObjTrio_ClearBit40), 0, false, kSt},
+    {"Party_Members_ClearBit40", 0x57C7E0, 0x2D, nullptr, 0, nullptr, 0, nullptr, 0, FO_FN(Party_Members_ClearBit40), 0, false, kSt},
     {"MoveCmd_OpE9", 0x57C8E0, 0x39, nullptr, 0, nullptr, 0, nullptr, 0, FO_FN(MoveCmd_OpE9), 0xFF, false, kC, kE9Args},
     {"MoveCmd_OpE9Start", 0x57C920, 0x160, FO_C(57C920), nullptr, 0, nullptr, 0, FO_FN(MoveCmd_OpE9Start), 0xFF, false, kC, kE9Args},
     {"MoveCmd_OpE9Arc", 0x57CA80, 0x126, FO_C(57CA80), nullptr, 0, nullptr, 0, FO_FN(MoveCmd_OpE9Arc), 0xFF, false, kC, kE9Args},
@@ -241,20 +241,20 @@ const sh::Callee kCallees[] = {
     {FO_OURS(Menu_DrawExpBar), 5, {kU16, kU16, kU8, kU8, kAll}, kG, 0, 0},
     // Menu_DrawItemRow: x, y through the S16 draws; colour, category, id, count and dim bytes
     {FO_OURS(Menu_DrawItemRow), 7, {kU16, kU16, kU8, kU8, kU8, kU8, kU8}, kG, 0, 0},
-    // battle_window_draw.cpp Menu_DrawSkillRow: x, y through the S16 draws; colour, kind, cost, dim bytes; the name hashed
-    {FO_OURS(Menu_DrawSkillRow), 7, {kU16, kU16, kU8, kU8, 0, kU8, kU8}, kG, 0, 0, {0, 0, 0, 0, 16, 0, 0}, nullptr, nullptr, true},
+    // battle_window_draw.cpp Menu_DrawAbilityRow: x, y through the S16 draws; colour, kind, cost, dim bytes; the name hashed
+    {FO_OURS(Menu_DrawAbilityRow), 7, {kU16, kU16, kU8, kU8, 0, kU8, kU8}, kG, 0, 0, {0, 0, 0, 0, 16, 0, 0}, nullptr, nullptr, true},
     // msg_pool.cpp Msg_SystemPtr: id & 0xFFFF; answers into the text buffer
     {FO_OURS(Msg_SystemPtr), 1, {kU16}, kG, 0, 0, {}, &TextAnswer},
     // char_stats.cpp TextRecord_Set: slot and length bytes, the text hashed
     {FO_OURS(TextRecord_Set), 3, {kU8, kU8, 0}, kG, 0, 0, {0, 0, 16}, nullptr, nullptr, true},
     // menu_windows.cpp Char_ExpForLevel: member & 0xFF, the level a byte; -1 a third of the time
     {FO_OURS(Char_ExpForLevel), 2, {kU8, kU8}, kG, 0, 0, {}, &ExpAnswer},
-    // battle_window_draw.cpp: Char_AbilityList's three bytes (answers into the text buffer), Skill_CanUse's,
-    // Skill_FlagIndex's, Skill_ApCost's
+    // battle_window_draw.cpp: Char_AbilityList's three bytes (answers into the text buffer), Ability_CanUse's,
+    // Ability_FlagIndex's, Ability_ApCost's
     {FO_OURS(Char_AbilityList), 3, {kU8, kU8, kU8}, kG, 0, 0, {}, &TextAnswer},
-    {FO_OURS(Skill_CanUse), 3, {kU8, kU8, kU8}, sh::Answer::kFlag, 0, 0},
-    {FO_OURS(Skill_FlagIndex), 1, {kU8}, sh::Answer::kFlag, 0, 0},
-    {FO_OURS(Skill_ApCost), 3, {kU8, kU8, kU8}, sh::Answer::kFlag, 0, 0},
+    {FO_OURS(Ability_CanUse), 3, {kU8, kU8, kU8}, sh::Answer::kFlag, 0, 0},
+    {FO_OURS(Ability_FlagIndex), 1, {kU8}, sh::Answer::kFlag, 0, 0},
+    {FO_OURS(Ability_ApCost), 3, {kU8, kU8, kU8}, sh::Answer::kFlag, 0, 0},
     // menu_windows.cpp Item_CanUse: all four bytes; char_stats.cpp Item_IconKind: bytes, a kind 2..7
     {FO_OURS(Item_CanUse), 4, {kU8, kU8, kU8, kU8}, sh::Answer::kFlag, 0, 0},
     {FO_OURS(Item_IconKind), 2, {kU8, kU8}, sh::Answer::kByte, 2, 7},
@@ -286,7 +286,7 @@ const sh::Callee kCallees[] = {
 // op 88's bytes 2 and 3 reach op 87's pair).
 const sh::DataTable kTables[] = {{MoveCmd_Op88States_addr, 4}};
 
-// Beyond field mode's standard regions (which hold ObjTrio, Sprite_Objects and
+// Beyond field mode's standard regions (which hold Party_Members, Sprite_Objects and
 // Extra, Cond_Flags with the party list, the save block to 0x904160, the
 // menu block, the style byte and the records' first 0x24 bytes, the text
 // scratch, the packet cursor, Game_AreaNumber, the counters, SharedScratch,
@@ -433,7 +433,7 @@ void Seed(unsigned run_k) {
     case kCArea: if (sh::Half()) SetWord(Mem(0x904EFC), op[0]); break;
     case kCRun: if (sh::Half()) Mem(0x8034E4)[0] = op[0]; break;
     case kCStatus: if (sh::Half()) op[0] = 1; break;
-    case kCLeader: if (sh::Half()) ObjTrio[0].char_id = op[0]; break;
+    case kCLeader: if (sh::Half()) Party_Members[0].char_id = op[0]; break;
     case kCChapter: if (sh::Half()) op[0] = static_cast<unsigned char>(Mem(0x8034E0)[0] + sh::Next() % 3 - 1); break;
     case kCRecord: op[0] = static_cast<unsigned char>(sh::Often() ? sh::Next() % 8 : sh::Next()); break;
     case kCCount0: if (sh::Half()) op[0] = Mem(0x903848)[0]; break;

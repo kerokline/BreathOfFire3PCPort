@@ -40,7 +40,7 @@ constexpr ::bof3::image::Va kStep3{0x904AA3};            // u8: the Dragon comma
 // kPick: now BossSb_Countdown (symbols.toml). u8: the Dragon menu's line 0..2; bit 7 while a list is up
 // kGeneRow: now BattleE5_GeneRow (symbols.toml). u8: the gene grid's row 0..2, 0xFF the "done" line
 // kGeneCol: now BattleE1_Roster (symbols.toml). u8: the gene grid's column 0..5
-constexpr ::bof3::image::Va kFlags{0x904AA8};            // u8: the round flags' low byte (bit 7 set by Effect_QuarterAttack)
+constexpr ::bof3::image::Va kFlags{0x904AA8};            // u8: the round flags' low byte (bit 7 set by Effect_CriticalQuarterChance)
 // kCommitClear: now BattleE4_Picking (symbols.toml). u8: zeroed by the commit
 // kCommitCount: now BattleActorCopies_EntryCount (symbols.toml). u8: counted up by the commit
 constexpr ::bof3::image::Va kActor{0x904B34};            // u8: the acting actor
@@ -54,10 +54,10 @@ constexpr ::bof3::image::Va kAsk{0x904B74};              // u16 (read as u32 for
 constexpr ::bof3::image::Va kAbility{0x904B80};          // u16: the acting ability
 constexpr ::bof3::image::Va kGenes{0x904B84};            // u8[3]: the genes picked
 // kGeneCount: now BattleE5_GeneCount (symbols.toml). u8: how many of kGenes are picked, 0..3
-// kAiFlag: now BattleDamage_AiByteB97 (symbols.toml). u8: set by an AI row of kind 7
+// kAiFlag: now EnemyAI_Flag (symbols.toml). u8: set by an AI row of kind 7
 
 // --- the command menu's cells (docs/battle_menu_states.md) ---
-// kMenuActor: now BattleE4_MenuActor (symbols.toml). unsigned char *: the acting member's ObjTrio record
+// kMenuActor: now BattleE4_MenuActor (symbols.toml). unsigned char *: the acting member's Party_Members record
 constexpr ::bof3::image::Va kCommandRecord{0x939FA0};    // unsigned char *: the member's +0x124
 
 // --- the keys (symbols.toml Input_Pressed, Field_ConfirmButtons, Field_CancelButtons: their
@@ -89,8 +89,8 @@ constexpr U kEnemyStride = 0x128;
 constexpr ::bof3::image::Va kAbilityRows{0x65C4DC};      // .data: 24 bytes an ability, +0 the element word
 constexpr ::bof3::image::Va kWeaponElement{0x657463};    // .data: NameTable_Weapons' element byte, 28 bytes a weapon
 
-// --- the party (ObjTrio, stride 0x14C) ---
-// kParty: now ObjTrio (symbols.toml).
+// --- the party (Party_Members, stride 0x14C) ---
+// kParty: now Party_Members (symbols.toml).
 constexpr U kPartyStride = 0x14C;
 
 // --- the window records (WindowRecords 0x803160, stride 0x24) the run uses ---
@@ -111,7 +111,7 @@ constexpr ::bof3::image::Va kPartTable{0x64ECCC};        // 7: the seven parts (
 // kStoreSteps: now DragonCmd_StoreSteps (symbols.toml). 7 (the last BE6's 0x451480)
 
 // --- the callees nobody owns yet ---
-constexpr ::bof3::image::CodeVa kTargetPrompt{bof3::addr::ItemMenu_SetupForMember};     // BE4's
+constexpr ::bof3::image::CodeVa kTargetPrompt{bof3::addr::BattleAbilityMenu_SetupForMember};     // BE4's
 constexpr ::bof3::image::CodeVa kDragonTask{bof3::addr::DragonGenes_SumCost};       // BE6's
 constexpr ::bof3::image::CodeVa kStatusPick{bof3::addr::Battle_RecalcStats};       // BE6's
 constexpr ::bof3::image::CodeVa kApPopup{bof3::addr::Battle_SetApPopup};          // BE6's

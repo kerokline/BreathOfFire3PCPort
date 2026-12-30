@@ -21,7 +21,7 @@ namespace battle_setup {
 
 namespace at {
 
-// The actor objects. Actors 0..2 are the party, ObjTrio 0x802D40 stride 0x14C;
+// The actor objects. Actors 0..2 are the party, Party_Members 0x802D40 stride 0x14C;
 // actors 3..10 the enemies, 0x93B960 stride 0x128 indexed by the actor less 3
 // (the enemy's name record, EnemyWorkingRecords 0x93B9E0, is its +0x80). The
 // PSX's are 0x80145E8C stride 0x140 and 0x801EB540 stride 0x118.
@@ -63,13 +63,13 @@ constexpr unsigned kECount4000 = 0x122, kECount40 = 0x124, kECount80 = 0x125;   
 
 // kHpDriftMode: now Cond_Flags[0xd0] (symbols.toml). u8: at 5 every member's HP change starts at -1 (BattleStep_HpDrift)
 constexpr ::bof3::image::Va kItemQueue{0x904ACC};    // u8 per slot: the acting actors, 0x904AE2 - 1 .. 0x904AE3
-// kQueueFrom: now BossSe_RoundSlot (symbols.toml).
-// kQueueTo: now BattleDamage_TurnCount (symbols.toml).
+// kQueueFrom: now Battle_TurnCursor (symbols.toml).
+// kQueueTo: now Battle_TurnCount (symbols.toml).
 constexpr ::bof3::image::Va kActing{0x904B34};       // u32: the acting actor in its low byte, the command kind above
 // kApCost: now BattleActions_ApCost (symbols.toml). u32, its low byte the AP cost doubled
 constexpr ::bof3::image::Va kAbility{0x904B80};      // u16
 constexpr ::bof3::image::Va kPending{0x904B82};      // u16: a bit per actor with an effect to show (0x446FB0 sets it)
-// kField12: now BattlePhases_B89 (symbols.toml). u8, 0x12 with character id 0 / 7
+// kField12: now DragonForm_Current (symbols.toml). u8, 0x12 with character id 0 / 7
 // kTimer: now BattleFlow_AnimGate (symbols.toml). u8: counts down a turn at a time; flag 0x10 matters while it runs
 constexpr ::bof3::image::Va kOpening{0x904B90};      // u32: picks Battle_OpeningMessage's lines
 constexpr ::bof3::image::Va kSavedPos{0x93A034};
@@ -87,7 +87,7 @@ constexpr ::bof3::image::CodeVa kActorCanAct{bof3::addr::Battle_ActorCanAct};   
 constexpr ::bof3::image::CodeVa kSetPending{bof3::addr::Battle_SetActorBit};      // BF: (actor): kPending |= 1 << actor
 constexpr ::bof3::image::CodeVa kMessage{bof3::addr::BattleBanner_Add};         // BF: (a, b, c, d, text) a battle message line, bytes + a pointer
 constexpr ::bof3::image::CodeVa kMessageAt{bof3::addr::BattleBanner_Set};       // BF: (slot, a, b, c, d, text) the same at a given slot
-constexpr ::bof3::image::CodeVa kStatusTint{bof3::addr::Battle_StatusTint};      // BF: (status): a tint on Sprite_Current when bit 0x80 is set
+constexpr ::bof3::image::CodeVa kStatusTint{bof3::addr::Battle_PoisonTint};      // BF: (status): a tint on Sprite_Current when bit 0x80 is set
 constexpr ::bof3::image::CodeVa kPartyName{bof3::addr::Battle_MemberNameToText};       // (actor): the member's name into Text_Records[0]
 constexpr ::bof3::image::CodeVa kEnemyName{bof3::addr::Battle_EnemyNameToText};       // (actor): the enemy's 12-byte name into Text_Records[0]
 constexpr ::bof3::image::CodeVa kWakeRoll{bof3::addr::Battle_WakeRoll};        // (actor) -> al: the status counter's roll (Rand)

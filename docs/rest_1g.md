@@ -25,7 +25,7 @@ no gameplay fact is stated from memory). Two machines:
   [`effect_1e.md`](effect_1e.md)): its stage 1 dispatcher and steps 0..4 and
   7, stage 9's step 4, stages 10 and 11 with their steps, the two pages of
   the menu E1F's `ChoiceMenu_Run` jumps to, and the eight helpers E1E called
-  by address. `Sprite_Current` is the leader's `ObjTrio` record.
+  by address. `Sprite_Current` is the leader's `Party_Members` record.
 - **Game mode 8's fish** (`Fish_*`): `Fish_Spawn` (called once by game mode
   8's entry `0x496440`, R3G's) fills `Sprite_Objects` from the spot's counts;
   `Fish_RunAll` (called by `GameMode8_Frame`, E1F's) runs every record in use
@@ -38,7 +38,7 @@ no gameplay fact is stated from memory). Two machines:
 | `FishingPanel_S1Begin` | `0x5289C0` | 0xA2 | Stage1Steps[0] | the record pointers, sprite index 0xFF, `+0xC..+0x23` and `+9` cleared, record 3's mode 0 / 6 by the two item bytes, the animation by `Field_State +0x89`, `+3` up |
 | `FishingPanel_S1Wait` | `0x528A70` | 0x12 | [1] | record 3 at 6: `+3` up |
 | `FishingPanel_S1Buttons` | `0x528A90` | 0x14D | [2] | a byte-indexed switch on `Input_Pressed & 0x74` exactly: 0x04 stage 10, 0x10 stage 9, 0x40 `+3` up, 0x20 stage 2 (or a first-time warning through `Inventory_Holds38To4DAt99`, or stage 9 when an item byte is 0) |
-| `FishingPanel_S1Idle` | `0x528BE0` | 0x35 | [3] and [7] | records 3 idle and 1 at 1: `+9` = 4, sound 0x102, `+3` up; tail `FieldPanel_DrawShade` |
+| `FishingPanel_S1Idle` | `0x528BE0` | 0x35 | [3] and [7] | records 3 idle and 1 at 1: `+9` = 4, sound 0x102, `+3` up; tail `FishingPanel_DrawShade` |
 | `FishingPanel_S1Box3In` | `0x528C20` | 0xA8 | [4] | box 3 slid by `+9` (x from the pointer's upper half, as E1E's `PtrHi`), the shade, the prompt box and message |
 | `ChoiceMenu_DataPage` | `0x52ADA0` | 0xE0 | `ChoiceMenu_Choices[1]` | the title; record 6 at 8: 0x2000 / 0x8000 turn the page word `+0x3C` from `+0x3E` +/- 1 over 23 pages; cancel back |
 | `ChoiceMenu_RulePage` | `0x52AE80` | 0xAC | [2] | the title; record 6 at 0xE, `+8` clear: cancel back, 0x4000 / 0x1000 turn over 6 pages |
@@ -162,7 +162,7 @@ record pointers), `0x6BC700` + 0x20 (the latch, the sequences, the nibble,
 the poses), `Game_Mode` / `Game_Step`, `Field_ActiveMember`, `0x93985C` + 4.
 23,688 bytes, 43 regions, 286 stand-ins.
 
-**The seed** (every round): the leader's three `ObjTrio` records and the four
+**The seed** (every round): the leader's three `Party_Members` records and the four
 sprite records' bytes at their compares (fish: `+0` with and without bits 5 and
 7, kind 0..22 or 0x15 / 0x16, direction 0..7 or past, `+9` 0 often, tension
 `+0xA` at -0x31..0x31's edges, the steps at +/- 0x400 / 0x800 / 0x1000 and the
@@ -379,7 +379,7 @@ the 103 controls again, **103 refused**, the thinnest C56 10, C77 83, C15
 
 | # | Function | Plant | Refused (rounds of 60,000) |
 |---|---|---|--:|
-| D05 | `FishingPanel_S1Box3In` | case 0: `+9` read before `FieldPanel_DrawBox3`, for the test at 0 | 50 |
+| D05 | `FishingPanel_S1Box3In` | case 0: `+9` read before `FishingPanel_DrawBox3`, for the test at 0 | 50 |
 | D06 | `FishingPanel_S1Box3In` | case 0: `+9` read before the shade, for the window's y | 115 |
 | D07 | `Fish_Begin` | case 3: the height read before `AreaMap_Elevation` | 71 |
 | D08 | `Fish_Approach` | case 3: the height read before `Fish_Heading` and `AreaMap_Elevation` | 82 |
@@ -404,8 +404,8 @@ words - half of those at the run's test, `+0x9A` one either side of
 `+0x98 >> 4` or `+0x98` at `+0x9A`'s 16 times one either side - record 5's
 frame (-7 or not negative), or the leader's stage (3 <-> 4, `Fish_Swim`'s
 test); `Fish_LureInReach` the stage; `AreaMap_Elevation` the height before
-it answers (case 3's values); `FieldPanel_DrawBox3` and
-`FieldPanel_DrawShade` `+9` (0..2); `Sprite_ScriptTick` and `Fish_LureClose`
+it answers (case 3's values); `FishingPanel_DrawBox3` and
+`FishingPanel_DrawShade` `+9` (0..2); `Sprite_ScriptTick` and `Fish_LureClose`
 the kind `+6` (below 23). And one seed: `Fish_Swim`'s height at the rise's
 and the dive's bounds for its own kind's level (the general seed's edges
 are for a level drawn apart from the kind), with `Rand`'s hint on the bits

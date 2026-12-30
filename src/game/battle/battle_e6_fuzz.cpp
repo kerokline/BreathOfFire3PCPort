@@ -125,9 +125,9 @@ const bh::Clone kForm[] = {
 const bh::Clone kStats[] = {
     C("Battle_RecalcStats", 0x453300, 0x25F, kCalls453300, BH_N(kCalls453300), BH_FN(Battle_RecalcStats), S::kHelper),
     C("Battle_RecalcMemberStats", 0x453560, 0x23A, kCalls453560, BH_N(kCalls453560), BH_FN(Battle_RecalcMemberStats), S::kHelper),
-    C("Battle_MemberRollByAction", 0x453910, 0xF2, kCalls453910, BH_N(kCalls453910), BH_FN(Battle_MemberRollByAction), S::kHelper, 0xFF),
-    C("Battle_ActionBitSet", 0x453A90, 0x2D, nullptr, 0, BH_FN(Battle_ActionBitSet), S::kHelper, 0xFF),
-    C("Battle_MemberListFull", 0x453AC0, 0x47, nullptr, 0, BH_FN(Battle_MemberListFull), S::kHelper, 0xFF),
+    C("Battle_LearnRoll", 0x453910, 0xF2, kCalls453910, BH_N(kCalls453910), BH_FN(Battle_LearnRoll), S::kHelper, 0xFF),
+    C("Battle_SkillKnown", 0x453A90, 0x2D, nullptr, 0, BH_FN(Battle_SkillKnown), S::kHelper, 0xFF),
+    C("Battle_SkillListFull", 0x453AC0, 0x47, nullptr, 0, BH_FN(Battle_SkillListFull), S::kHelper, 0xFF),
     C("Battle_SetApPopup", 0x453EB0, 0xE6, kCalls453EB0, BH_N(kCalls453EB0), BH_FN(Battle_SetApPopup), S::kHelper),
 };
 // the three effect tasks (Sprite_Current a task slot)
@@ -221,8 +221,8 @@ const bh::Callee kFormCallees[] = {
 };
 const bh::Callee kStatsCallees[] = {
     {BE6_OURS(Battle_RecalcMemberStats), 2, {kAll, kU8}, A::kGarbage, 0, 0},
-    {BE6_OURS(Battle_ActionBitSet), 1, {kU8}, A::kFlag, 0, 0, {}, &MostlyZero},
-    {BE6_OURS(Battle_MemberListFull), 1, {kU8}, A::kFlag, 0, 0, {}, &MostlyZero},
+    {BE6_OURS(Battle_SkillKnown), 1, {kU8}, A::kFlag, 0, 0, {}, &MostlyZero},
+    {BE6_OURS(Battle_SkillListFull), 1, {kU8}, A::kFlag, 0, 0, {}, &MostlyZero},
     {BE6_OURS(Battle_ActorIsOut), 1, {kU8}, A::kFlag, 0, 0, {}, &MostlyZero},
 };
 // the trail task's create is tested for 0xFF: answer it a third of the time
@@ -300,7 +300,7 @@ const bh::Region kCellKept[] = {{Gte_Vertices_addr, 0x18}};
 const bh::Clone* g_cur = nullptr;
 U g_args[bh::kArgs];
 
-unsigned char* Party(unsigned m) { return Mem(ObjTrio_addr + (m % 4) * at::kPartyStride); }
+unsigned char* Party(unsigned m) { return Mem(Party_Members_addr + (m % 4) * at::kPartyStride); }
 unsigned char Small(unsigned span) { return static_cast<unsigned char>(bh::Next() % span); }
 // a byte of the kind the code compares: small signed values most of the time
 unsigned char Signed(unsigned span) {
@@ -431,7 +431,7 @@ void Seed(unsigned k) {
         const unsigned m = bh::Next() % 3;
         g_args[0] = Key(Party(bh::Often() ? m : bh::Next() % 3) + 0x80);
         g_args[1] = Dirty(m);
-        Mem(BattlePhases_B89_addr)[0] = bh::Half() ? 0x16 : static_cast<unsigned char>(bh::Next());
+        Mem(DragonForm_Current_addr)[0] = bh::Half() ? 0x16 : static_cast<unsigned char>(bh::Next());
         break;
     }
     case 0x453910: {
@@ -540,7 +540,7 @@ void Disturb(U h) {
     case 2: Mem(BattleE5_GeneCount_addr)[0] = static_cast<unsigned char>(b % 6); break;
     case 3: Mem(::bof3::Img(at::kGenes.v) + b % 3)[0] = static_cast<unsigned char>(h >> 24); break;
     case 4: Mem(::bof3::Img(at::kPartySize.v))[0] = b; break;
-    default: Mem(BattlePhases_B89_addr)[0] = h & 0x1000000 ? 0x16 : b; break;
+    default: Mem(DragonForm_Current_addr)[0] = h & 0x1000000 ? 0x16 : b; break;
     }
 }
 

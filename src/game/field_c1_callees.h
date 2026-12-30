@@ -30,11 +30,11 @@ constexpr std::uint32_t kKind2ZHigh = 0x905E62;      // Field_Kind2Z's whole par
 constexpr std::uint32_t kKind2XHigh = 0x905E66;      // Field_Kind2X's whole part
 constexpr std::uint32_t kRecordStride = 0xA4;        // Sprite_Objects' and Sprite_ObjectsExtra's
 constexpr std::uint32_t kEffectStride = 0x80;        // Effect_Objects'
-constexpr std::uint32_t kMemberStride = 0x14C;       // ObjTrio's
+constexpr std::uint32_t kMemberStride = 0x14C;       // Party_Members's
 constexpr unsigned kSpriteCount = 30;                // Sprite_Objects' records
 constexpr unsigned kExtraCount = 4;                  // Sprite_ObjectsExtra's
 constexpr unsigned kEffectCount = 20;                // Effect_Objects'
-constexpr unsigned kMemberCount = 3;                 // ObjTrio's
+constexpr unsigned kMemberCount = 3;                 // Party_Members's
 
 // Config_DrawRowLabel's operands that DIV-0015 / DIV-0017 / the layout patch
 // of config_text.cpp rewrite in the original's code, read in place by ours at

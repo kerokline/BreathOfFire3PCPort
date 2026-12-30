@@ -446,7 +446,7 @@ Depend on it:
 
 - `src/audio/mp3.cpp:205` `Decode` (`rcx`/`rdx`, `subq $32`; the callee
   `DecodeFrame` must be `ms_abi`)
-- `src/game/battle/battle_3.cpp:2182` `Battle_StatusTint` (`testb $0x80,%cl`)
+- `src/game/battle/battle_3.cpp:2182` `Battle_PoisonTint` (`testb $0x80,%cl`)
 - `src/game/field/event_cond.cpp:860` `ScriptFlags_Clear40` (`movl %eax,%ecx`)
 - `src/game/field/field_6.cpp:2292` `Scenario_CallA` and `:2333`
   `Scenario_CallB` (`rcx`, and `rdx`/`r8`/`r9` forwarded by tail jumps)
@@ -468,7 +468,7 @@ when caller and body share one ABI.
 11 files on `x86_64-linux-gnu` as they are and with
 `-D__cdecl=__attribute__((ms_abi))`; the 19 naked functions in them (the six
 in `task.cpp` and the rest of the list above that fall in those files) come out
-byte-identical. `msabi_probe.cpp` runs the `mp3`, `Battle_StatusTint` and
+byte-identical. `msabi_probe.cpp` runs the `mp3`, `Battle_PoisonTint` and
 `Cfg_Load` texts against a callee of each ABI: they are right with an `ms_abi`
 callee (`Cfg_Load`'s frame is wrong with a System V one). The `mp3` text is
 unchanged; only the compiler's own prologue differs (it saves `rsi`, `rdi`,
@@ -3211,7 +3211,7 @@ shadow stand-ins included.
 
 | Site (callee, argument) | Was | Now |
 |---|---|---|
-| battle_misc `set_tint` (Sprite_SetTint 1) | `U` | `unsigned char*`; `BattleMisc_StatusTintBody` passes `AtBattleMisc(SpriteCurrent())` |
+| battle_misc `set_tint` (Sprite_SetTint 1) | `U` | `unsigned char*`; `BattleMisc_PoisonTintBody` passes `AtBattleMisc(SpriteCurrent())` |
 | battle_misc `ai_row_done` (EnemyAI_RowDone 1), `ai_apply` (EnemyAI_ApplyAction 1, 2), `ai_set_done` (EnemyAI_SetRowDone 1) | `U` | `const unsigned char*` / `unsigned char*`; `effect.cpp` (`FireRow`, `EnemyAI_TurnCheck`'s ops 0x21..0x24) passes `AtBattleMisc(...)` of the same words |
 | battle_misc `copy_n` (Str_CopyN 1, 2) | `U, U` | `char*, const char*`; `BattleBanner_SetMessage`, `BattleBanner_ShowName` pass `AtBattleMisc` of the same words, cast to `char*` |
 | battle_odds `release_tint`, `set_tint` (1) | `U` | `unsigned char*`; `BattleFx_TintActor` passes `AtBattleOdds(object)` |
@@ -3254,10 +3254,10 @@ function differs. 64-bit Windows: 19 differ - `BattleBanner_SetMessage`,
 `EffectKind0F_LineFade`, `_LineNext`, `_LineScroll`, `_LineType`, `_Title`,
 `_TitleClose` (the inlined `MessageLine` / `StringCount`),
 `Effect_DrainAp`, `Effect_DrainHp` and their `DrainActor`,
-`EnemyAI_TurnCheck`, `MasterFigure_DrawFaded`, `Scena03_CellHook`,
+`EnemyAI_TurnCheck`, `Shisu_ModelADraw`, `Scena03_CellHook`,
 `Scena04_CellHook`, `Scena07_CellHook`, `Sound_SetCueVolume`: the callers,
 now loading a 64-bit register (`mov rcx, rdi` where `mov ecx, edi` was).
-The other changed callers (`BattleMisc_StatusTintBody`, `effect_1a.cpp`'s
+The other changed callers (`BattleMisc_PoisonTintBody`, `effect_1a.cpp`'s
 `MessageLine` callers, the `task_restart` caller) compile to the same code:
 their words were already produced by 32-bit loads.
 

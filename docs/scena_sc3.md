@@ -4,7 +4,7 @@
 (`src/game/scena_sc3.cpp`, shadow name `scena_sc3`), fuzzed headless
 through the scenario harness ([`scenario_harness.md`](scenario_harness.md),
 merged at `218eeec`): 0 mismatches in 100,000 rounds (chapter 3's 36
-functions with `Cond_ByteFA` 3, chapter 4's 14 with 4); 75 of 76 negative
+functions with `Scenario_Chapter` 3, chapter 4's 14 with 4); 75 of 76 negative
 controls refused by a count (exit 3), the other an equivalent mutant with
 its near variant refused. Fuzz only: no recorded route plays chapters 3 or
 4 (section 8).
@@ -76,14 +76,14 @@ into `Scena03_Runs` `0x660F70` (9: run 0 the bare `ret` `0x437CC0`, runs
 |---|---|--:|---|---|
 | `Scena03_Frame` | `0x5428C0` | 0xE | kSlot 0 | `jmp [Scena03_States + s8 0x8034E2 * 4]` |
 | `Scena03_Start` | `0x5428D0` | 0x12 | kState 0 | state 1; the chapter's flag row `0x903FA8` cleared |
-| `Scena03_EnterArea` | `0x5428F0` | 0x3AC | kState 1 | by area 0x25 / 26 / 27 / 29 / 2D / 32 / 38 / 45 / 47 / 63, flags and `Cond_ByteFD`: pass flags, `AreaMap_SetByte`, counters, camera, drop-ins, `Scenario_CallA(0)` / `CallB(0)`, a scene armed; state 2 |
+| `Scena03_EnterArea` | `0x5428F0` | 0x3AC | kState 1 | by area 0x25 / 26 / 27 / 29 / 2D / 32 / 38 / 45 / 47 / 63, flags and `Area_ZoneId`: pass flags, `AreaMap_SetByte`, counters, camera, drop-ins, `Scenario_CallA(0)` / `CallB(0)`, a scene armed; state 2 |
 | `Scena03_Run` | `0x542CA0` | 0xE | kState 2 | `jmp [Scena03_Runs + s8 MoveScript_Var7 * 4]` |
 | `Scena03_Scene1` | `0x542CB0` | 0x268 | kState, run 1 | 8 steps: three effects 0x14 on counter 0 = 0x28..0x2A, `0x590C90(0x97, ...)`, area 0x2D, effect 0x13, area 0x27 and run 3 |
 | `Scena03_Scene2` | `0x542F20` | 0x40 | kState, run 2 | drop-in, counter 0 = 0xA; on 0x28 run 1 step 1 |
 | `Scena03_Scene3` | `0x542F60` | 0x553 | kState, run 3 | two-level switch (byte table `0x543480`, 0x33 steps; jump table of 26): messages 1 and 0x32, area 0x29, flags 3..6, `0x532ED0` and `0x4410B0`, two streams |
 | `Scena03_Scene4` | `0x5434C0` | 0x1CC | kState, run 4 | 11 steps: message 0x20, area 0x25 twice, flag 0x15 |
 | `Scena03_Scene5` | `0x543690` | 0x454 | kState, run 5 | 18 steps: areas 0x2D and 0x32, messages 0xA / 0xB, three effects, flags 0x19 / 0x1A |
-| `Scena03_Scene6` | `0x543AF0` | 0x548 | kState, run 6 | 29 steps: area 0x63, a stream, three views, `Cond_ByteFD` 3, flag 0x1C |
+| `Scena03_Scene6` | `0x543AF0` | 0x548 | kState, run 6 | 29 steps: area 0x63, a stream, three views, `Area_ZoneId` 3, flag 0x1C |
 | `Scena03_Scene7` | `0x544040` | 0x2EC | kState, run 7 | 14 steps: two area 0x63 changes, effects 0x13 / 0x22 (its slot kept in `0x8034E3`), flag 0x1D |
 | `Scena03_Scene8` | `0x544330` | 0x4F4 | kState, run 8 | 21 steps (entries 14 and 15 one case): the party bobbed and stand-ins spawned on a timer with sounds 0x201..0x206, effects 0x13 / 0x23 / 0x25, music 0x49 / 0x51, flags 0x1E and `0x904650` bit 6, tail `0x56D6F0` |
 | `Scena03_SpawnAtMember` | `0x544830` | 0x154 | kCallee (member), al | a stand-in sprite at a party member (section 2.1) |
@@ -134,7 +134,7 @@ then hands the object to the chapter's slot 1 (`Field_ObjectTrigger`, with
 scripts with `tools/event_scan.py`'s walker (2026-12-03), area 50 (0x32) talk
 script 0 is: `KeyItem_Has(1)` false (condition 13) - message 0x2E and trigger
 5; true - message 0x30 and no trigger. Its one placement (talk word `0x8000`,
-a `1x` op) sits under `Cond_ByteFA` 3 and `Cond_ByteFD` 0: chapter 3, area 50
+a `1x` op) sits under `Scenario_Chapter` 3 and `Area_ZoneId` 0: chapter 3, area 50
 entered by entrance 0. The other objects whose talk scripts set trigger 5 are
 placed only under chapters 1, 2, 5, 6, 8, 10, 11 and 15 (areas 5, 15, 57, 75, 79, 86, 130,
 174; area 79's is gated by entrance and a flag only, and is chapter 5's Claw
@@ -163,7 +163,7 @@ the `ret`, `Scena04_Scene1`, `Scena04_Scene2`), `Scena04_Quake` `0x660FFC`
 |---|---|--:|---|---|
 | `Scena04_Frame` | `0x545010` | 0xE | kSlot 0 | `jmp [Scena04_States + s8 state * 4]` |
 | `Scena04_Start` | `0x545020` | 0x12 | kState 0 | state 1; the row `0x903FB0` cleared |
-| `Scena04_EnterArea` | `0x545040` | 0x2E1 | kState 1 | areas 0x28 (music 0x3F, run 1 step 7, `CallA(1)`; by counter 1 the pass flags or `Kind2_Place(1)` / `ObjTrio_SetBit40`), 0x2A, 0x30 (`AreaMap_SetByte` twice), 0x36, 0x41 (the three members' `+0x24` bit 0x20 cleared, effects 0x13 and 0x2E); state 2 |
+| `Scena04_EnterArea` | `0x545040` | 0x2E1 | kState 1 | areas 0x28 (music 0x3F, run 1 step 7, `CallA(1)`; by counter 1 the pass flags or `Kind2_Place(1)` / `Party_Members_SetBit40`), 0x2A, 0x30 (`AreaMap_SetByte` twice), 0x36, 0x41 (the three members' `+0x24` bit 0x20 cleared, effects 0x13 and 0x2E); state 2 |
 | `Scena04_Run` | `0x545330` | 0xE | kState 2 | `jmp [Scena04_Runs + s8 run * 4]` |
 | `Scena04_Scene1` | `0x545340` | 0x684 | kState, run 1 | 31 steps: a quake (`MapView_Elevation` shaken by `Scena04_Quake` << 6), the camera pulled back (`timer * 9`), messages 0xD / 0xE, streams, areas 0x2A and 0x28 (three returns to 0x28 on the counters), flag 4, the `Game_Mode` 7 switch waited out to mode 2 |
 | `Scena04_Scene2` | `0x5459D0` | 0x754 | kState, run 2 | 31 steps and one exit (section 3.1): camera and music 0x41, effects, areas 0x41 and 0x36, flags 7 and 0xC |
@@ -191,7 +191,7 @@ the cases that do not clear it: step 7 sets step 0x1E from it, steps 8, 9,
 ## 4. The fuzz
 
 `BOF3X_SHADOW=scena_sc3`, `scena_sc3_fuzz.cpp`: **two** `scenario_harness::Run`
-calls, because a `Group` writes one chapter into `Cond_ByteFA` (and points
+calls, because a `Group` writes one chapter into `Scenario_Chapter` (and points
 `0x929ED0` at that chapter's flag row) every round - chapter 3's 36 with
 `chapter = 3`, chapter 4's 14 with `chapter = 4` (logged as
 `scena_sc3 (chapter 3)` / `(chapter 4)`). `Scena04_Message` runs with
@@ -234,7 +234,7 @@ chapter 4's byte; it reads none.
   side (the pairs read off the cases by capstone, `kWaits`); a scene's timer
   0..2 a third of the time; the timer, counter 0 and counter 1 at every
   constant compared; the area at every one tested (the entries' own half
-  the time); `Cond_ByteFD` 0..7; the request, wait word, message ids,
+  the time); `Area_ZoneId` 0..7; the request, wait word, message ids,
   `Kind2Hold`, `Game_Mode` 2 half the time each; the row's four bits and the
   byte `0x905E68`; the leader's `+8` 3..7; the object's `+0x86` in the four
   records the `kObject` shape passes; run 3 at its track steps, run 6 at
@@ -248,9 +248,9 @@ chapter 4's byte; it reads none.
   version drew from the harness's `Next` and mismatched in 403 rounds, the
   passes seeing different disturbances): counter 1, the area, a byte of the
   effect records, `Field_StatusBits`, the camera distance, `Game_Mode`, the
-  timer and counter 0 at compared values, the step 2..0x16, `Cond_ByteFD`;
+  timer and counter 0 at compared values, the step 2..0x16, `Area_ZoneId`;
   and for the function being fuzzed, half the time, the one cell it reads
-  again after a call: area 0x63's `Cond_ByteFD`, run 6's timer, run 3's
+  again after a call: area 0x63's `Area_ZoneId`, run 6's timer, run 3's
   counter 0, chapter 4's run 2 step.
 
 **Result** (2026-09-27, this worktree):
@@ -285,7 +285,7 @@ mutant. Counts are this worktree's.
 | S2 | Scena04_Start: state 2 | Scena04_Start 2,000 |
 | E1 | Scena03_EnterArea: area 0x27 pass flags 0x1F | Scena03_EnterArea 57 |
 | E2 | Scena03_EnterArea: area 0x2D counters cleared before Scenario_CallA | Scena03_EnterArea 3 |
-| E3 | Scena03_EnterArea: area 0x38 on Cond_ByteFD 2 | Scena03_EnterArea 31 |
+| E3 | Scena03_EnterArea: area 0x38 on Area_ZoneId 2 | Scena03_EnterArea 31 |
 | E4 | Scena03_EnterArea: area 0x63 step 7 | Scena03_EnterArea 3 |
 | E5 | Scena04_EnterArea: counter 1 == 2 places Kind2 | Scena04_EnterArea 16 |
 | E6 | Scena04_EnterArea: area 0x30 counters kept | Scena04_EnterArea 18 |
@@ -305,7 +305,7 @@ mutant. Counts are this worktree's.
 | C9 | Scena03_Scene5 step 0xF: step 1 | Scena03_Scene5 66 |
 | C21 | Scena03_Scene5 step 3: pending kind 2 | Scena03_Scene5 4 |
 | C10 | Scena03_Scene6 step 0x13: the second compare of the first read | Scena03_Scene6 5 |
-| C11 | Scena03_Scene6 step 0x1C: Cond_ByteFD 2 | Scena03_Scene6 59 |
+| C11 | Scena03_Scene6 step 0x1C: Area_ZoneId 2 | Scena03_Scene6 59 |
 | C18 | Scena03_Scene6 step 2: z 0x270000 | Scena03_Scene6 2 |
 | C12 | Scena03_Scene7 step 6: effect kind 0x23 | Scena03_Scene7 80 |
 | C12e | TakeKeptEffect: the slot indexed unsigned (equivalent: the answer is 0..0x13 or 0xFF, which returns first) | not refused: equivalent (the answer is 0..0x13 or 0xFF, and 0xFF returns first); C12 is its near variant |
@@ -332,7 +332,7 @@ mutant. Counts are this worktree's.
 | H4 | Scena03_StepArea25: z 0x410000 | Scena03_StepArea25 374 |
 | H5 | Scena03_StepArea45: the third door dropped | Scena03_StepArea45 117 |
 | H6 | Scena03_StepArea32: x cell 0x16 | Scena03_StepArea32 610 |
-| H7 | Scena03_StepArea63: Cond_ByteFD read before the test | Scena03_StepArea63 3 |
+| H7 | Scena03_StepArea63: Area_ZoneId read before the test | Scena03_StepArea63 3 |
 | H8 | Scena03_ArriveHook: area 0x46 | Scena03_ArriveHook 78 |
 | H9 | Scena03_ArriveArea47: x cells 0xE..0x10 | Scena03_ArriveArea47 76 |
 | H10 | Scena03_CellHook: none answers 0xFE | Scena03_CellHook 982 |
@@ -386,7 +386,7 @@ group's):
 | `0x591900` | (u8): into the first free of 32 bytes at `0x904554` | nobody |
 
 In the fuzz, `0x4410B0`, `0x532ED0`, `0x56D6F0`, `Scenario_CallB` and `EventObj_Face` are the harness's standard callees; the other six are this group's (section 4). By name (ours or Capcom's): `Flags_Test`, `Flags_Set`, `AreaMap_SetByte`,
-`Party_DropIn`, `ScriptFlags_Set40` / `Clear40`, `ObjTrio_SetBit40` /
+`Party_DropIn`, `ScriptFlags_Set40` / `Clear40`, `Party_Members_SetBit40` /
 `ClearBit40`, `Scenario_CallA`, `MapView_SetElevation`, `Kind2_Place`,
 `Music_FadeOutStop` / `Play` / `FadeOut` / `LoadFile`, `Sound_PlayEffect`
 / `LoadStream` / `StreamDone` / `ResumeAll`, `File_LoadDone`,

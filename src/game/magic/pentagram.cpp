@@ -190,7 +190,7 @@ C1_EXPORT void __cdecl Pentagram_Task(void) {
     static constexpr std::uint32_t kPhases[8] = {bof3::addr::Pentagram_Start,        bof3::addr::Pentagram_Rings,
                                                  bof3::addr::Pentagram_Star,         bof3::addr::Pentagram_Band,
                                                  bof3::addr::Pentagram_Sprites,      bof3::addr::Pentagram_WaitSprites,
-                                                 bof3::addr::Pentagram_WaitChildren, bof3::addr::Magic114_End};
+                                                 bof3::addr::Pentagram_WaitChildren, bof3::addr::FireWhip_End};
     StackCall(kPhases, 8, Sc()[1], "Pentagram_Task");
     if (Sc()[0] == 0) return;
     MH_CALL(MagicFx_PushActorMatrix)();

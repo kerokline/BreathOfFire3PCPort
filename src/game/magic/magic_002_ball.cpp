@@ -135,8 +135,8 @@ C3_EXPORT void __cdecl Magic002_Start(void) {
     const unsigned slot = MH_CALL(BattleTask_Create)(3, 1) & 0xFFu;
     unsigned char* const ball = TaskSlot(slot);
     records::BattleTask* const tball = rv::As<records::BattleTask>(ball);
-    const int x0 = static_cast<short>(Word(Mem(::bof3::Img(ObjTrio_addr) + 0x2E)));
-    const int y0 = static_cast<short>(Word(Mem(::bof3::Img(ObjTrio_addr) + 0x30)));
+    const int x0 = static_cast<short>(Word(Mem(::bof3::Img(Party_Members_addr) + 0x2E)));
+    const int y0 = static_cast<short>(Word(Mem(::bof3::Img(Party_Members_addr) + 0x30)));
     ball[1] = 0;
     tball->step_x = static_cast<std::int32_t>(static_cast<std::uint32_t>(x0) << 16);
     tball->step_z = static_cast<std::int32_t>(static_cast<std::uint32_t>(y0) << 16);

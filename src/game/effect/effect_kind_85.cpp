@@ -158,8 +158,8 @@ extern "C" void __cdecl EffectKind85_ShowObjects(void) {
     Sprite_Current = Object("EffectKind85_ShowObjects", saved[6]);
     Sprite_Current[0x29] = 2;
     SH_CALL(Sprite_UpdateScreen)();
-    Sprite_Current = rv::Bytes(ObjTrio);
-    ObjTrio[0].ot_slot = 2;
+    Sprite_Current = rv::Bytes(Party_Members);
+    Party_Members[0].ot_slot = 2;
     SH_CALL(Sprite_UpdateScreen)();
     Sprite_Current = saved;
 }

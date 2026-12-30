@@ -114,8 +114,8 @@ unsigned char* ExtraRec(int i, const char* who) {
 
 unsigned char* Member(int i, const char* who) {
     if (i < 0 || i >= static_cast<int>(at::kMemberCount))
-        bof3::Fatal("%s: ObjTrio index %d - the original writes outside the records", who, i);
-    return rv::Bytes(ObjTrio) + static_cast<U>(i) * at::kMemberStride;
+        bof3::Fatal("%s: Party_Members index %d - the original writes outside the records", who, i);
+    return rv::Bytes(Party_Members) + static_cast<U>(i) * at::kMemberStride;
 }
 
 void Tick() {
@@ -232,11 +232,11 @@ extern "C" void __cdecl EffectKind14_Start(void) { TwinStart<true>("EffectKind14
 extern "C" void __cdecl EffectKind14_Hold(void) {
     records::EffectObject* const o = rv::As<records::EffectObject>(Cur());
     if (o->timer != 0) {
-        ObjTrio[0].flags = static_cast<unsigned char>(ObjTrio[0].flags | 0x40);
+        Party_Members[0].flags = static_cast<unsigned char>(Party_Members[0].flags | 0x40);
         o->timer = static_cast<unsigned char>(o->timer - 1);
         return;
     }
-    ObjTrio[0].flags = static_cast<unsigned char>(ObjTrio[0].flags & 0xBF);
+    Party_Members[0].flags = static_cast<unsigned char>(Party_Members[0].flags & 0xBF);
     SpriteRec(rv::Bytes(o)[3], "EffectKind14_Hold")[0] = 0;
     SpriteRec(rv::Bytes(o)[4], "EffectKind14_Hold")[0] = 0;
     o->state = 2;
@@ -390,8 +390,8 @@ extern "C" void __cdecl EffectKind17_Push(void) {
 // axis. Both brakes 0: +6 = 1, +7 = 0. The fall +0x14 += +0x20, the height
 // word +0x3E += the word +0x14. With Field_Kind2Hold 0, the distance above
 // 0x40000 and the view's kind-2 point at the leader: that point's whole part
-// 5 along the push, MoveScript_FAWord 0 or (ground there - MapView_Elevation)
-// / 20 when the view is higher, MoveScript_F3Divisor 0x40, +9 = 0x14. The
+// 5 along the push, MapView_FollowRise 0 or (ground there - MapView_Elevation)
+// / 20 when the view is higher, MapView_FollowStep 0x40, +9 = 0x14. The
 // ground under the block: below the height the fall -8, else rest on it.
 // EffectKind17_Bump found something: done. Else EffectKind17_BlockedAt(x, z)
 // (+6 1, +7 2) or EffectKind17_BlockedAhead (+6 1, +7 1). Stopped (+6): by +7
@@ -415,7 +415,7 @@ extern "C" void __cdecl EffectKind17_Slide(void) {
         }
         o->x = static_cast<U>(o->x) + static_cast<U>(o->step_x);
         o = rv::As<records::EffectObject>(Cur());
-        dist = static_cast<U>(o->x) - static_cast<U>(ObjTrio[0].x);
+        dist = static_cast<U>(o->x) - static_cast<U>(Party_Members[0].x);
     } else {
         const U speed_z = static_cast<U>(o->step_z);
         o->step_z = static_cast<U>(o->work_1c) + speed_z;
@@ -427,7 +427,7 @@ extern "C" void __cdecl EffectKind17_Slide(void) {
         }
         o->z = static_cast<U>(o->z) + static_cast<U>(o->step_z);
         o = rv::As<records::EffectObject>(Cur());
-        dist = static_cast<U>(o->z) - static_cast<U>(ObjTrio[0].z);
+        dist = static_cast<U>(o->z) - static_cast<U>(Party_Members[0].z);
     }
     const std::int32_t far = Abs32(dist);
     if (static_cast<U>(o->work_18) == 0 && static_cast<U>(o->work_1c) == 0) {
@@ -438,8 +438,8 @@ extern "C" void __cdecl EffectKind17_Slide(void) {
     o->step_y = static_cast<U>(o->step_y) + static_cast<U>(o->work_20);
     o = rv::As<records::EffectObject>(Cur());
     o->height_whole = o->height_whole + Word(rv::Bytes(o) + 0x14);
-    if (Field_Kind2Hold == 0 && far > 0x40000 && static_cast<U>(Field_Kind2X) == static_cast<U>(ObjTrio[0].x) &&
-        static_cast<U>(Field_Kind2Z) == static_cast<U>(ObjTrio[0].z)) {
+    if (Field_Kind2Hold == 0 && far > 0x40000 && static_cast<U>(Field_Kind2X) == static_cast<U>(Party_Members[0].x) &&
+        static_cast<U>(Field_Kind2Z) == static_cast<U>(Party_Members[0].z)) {
         o = rv::As<records::EffectObject>(Cur());
         if (S32(static_cast<U>(o->step_x)) > 0) SetWord(At(::bof3::Img(at::kKind2XHigh)), Word(At(::bof3::Img(at::kKind2XHigh))) + 5u);
         else if (S32(static_cast<U>(o->step_x)) < 0) SetWord(At(::bof3::Img(at::kKind2XHigh)), Word(At(::bof3::Img(at::kKind2XHigh))) - 5u);
@@ -447,9 +447,9 @@ extern "C" void __cdecl EffectKind17_Slide(void) {
         else if (S32(static_cast<U>(o->step_z)) < 0) SetWord(At(::bof3::Img(at::kKind2ZHigh)), Word(At(::bof3::Img(at::kKind2ZHigh))) - 5u);
         const short ground = S16(static_cast<U>(SH_CALL(AreaMap_Elevation)(Field_Kind2X, Field_Kind2Z)));
         const short view = S16(static_cast<U>(MapView_Elevation));
-        MoveScript_FAWord = 0;
-        if (view > ground) MoveScript_FAWord = static_cast<unsigned short>((static_cast<int>(ground) - view) / 20);
-        MoveScript_F3Divisor = 0x40;
+        MapView_FollowRise = 0;
+        if (view > ground) MapView_FollowRise = static_cast<unsigned short>((static_cast<int>(ground) - view) / 20);
+        MapView_FollowStep = 0x40;
         rv::As<records::EffectObject>(Cur())->timer = 0x14;
     }
     o = rv::As<records::EffectObject>(Cur());
@@ -625,14 +625,14 @@ extern "C" void __cdecl EffectKind17_TakeCell(void) {
 }
 
 // original 0x46B3C0 (E8 from _Grow and _Rest; PSX 0x8019CFDC): the view's kind-2 point back
-// on the leader (ObjTrio +0x34 / +0x38 into Field_Kind2X / Z),
-// MoveScript_FAWord negated, MoveScript_F3Divisor 0x40, Field_Kind2Hold 1.
+// on the leader (Party_Members +0x34 / +0x38 into Field_Kind2X / Z),
+// MapView_FollowRise negated, MapView_FollowStep 0x40, Field_Kind2Hold 1.
 extern "C" void __cdecl EffectKind17_CameraBack(void) {
-    const unsigned short fa = MoveScript_FAWord;
-    Field_Kind2X = ObjTrio[0].x;
-    MoveScript_FAWord = static_cast<unsigned short>(0u - fa);
-    Field_Kind2Z = ObjTrio[0].z;
-    MoveScript_F3Divisor = 0x40;
+    const unsigned short fa = MapView_FollowRise;
+    Field_Kind2X = Party_Members[0].x;
+    MapView_FollowRise = static_cast<unsigned short>(0u - fa);
+    Field_Kind2Z = Party_Members[0].z;
+    MapView_FollowStep = 0x40;
     Field_Kind2Hold = 1;
 }
 

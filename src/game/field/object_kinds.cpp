@@ -298,7 +298,7 @@ const Region kRegions[] = {
     {Address(&Field_ScriptFlags), 2},
     {::bof3::Img(AreaW1a_FocusObject_addr), 4},
     {::bof3::Img(Field_StepCount_addr), 1},
-    {Address(rv::Bytes(ObjTrio)), 0x100}, // kLeaderDirection, kLinkArgument
+    {Address(rv::Bytes(Party_Members)), 0x100}, // kLeaderDirection, kLinkArgument
 };
 constexpr unsigned kRegionBytes = (0x7E1300 - kObjectsLow) + 1 + 2 + 0x10 + 0x10 + 2 + 4 + 1 + 0x100;
 

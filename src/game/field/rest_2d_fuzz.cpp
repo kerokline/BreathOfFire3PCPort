@@ -136,10 +136,10 @@ const sh::Clone kAll[] = {
     {R2D_ROW(FieldAbility_HealOneFull, 0x58A190, 0x1E, kCalls58A190), kEax, false, kCa},
     {R2D_ROW(FieldAbility_HealAll40, 0x58A1B0, 0xA9, kCalls58A1B0), kEax, false, kCa},
     {R2D_ROW(FieldAbility_HealAll120, 0x58A260, 0xAC, kCalls58A260), kEax, false, kCa},
-    {R2D_ROW(FieldAbility_Clear80, 0x58A310, 0x21, kCalls58A310), kEax, false, kCa},
+    {R2D_ROW(FieldAbility_CurePoison, 0x58A310, 0x21, kCalls58A310), kEax, false, kCa},
     {R2D_LEAF(FieldAbility_NoEffect, 0x58A340, 0x3), kAl, false, kCa},
-    {R2D_ROW(FieldAbility_ClearA0, 0x58A350, 0x21, kCalls58A350), kEax, false, kCa},
-    {R2D_ROW(FieldAbility_HealFullClearA0, 0x58A380, 0x34, kCalls58A380), kEax, false, kCa},
+    {R2D_ROW(FieldAbility_CurePoisonConfusion, 0x58A350, 0x21, kCalls58A350), kEax, false, kCa},
+    {R2D_ROW(FieldAbility_HealFullCurePoisonConfusion, 0x58A380, 0x34, kCalls58A380), kEax, false, kCa},
     {R2D_ROW(FieldAbility_Use, 0x58A3C0, 0xF7, kCalls58A3C0), kAl, false, kCa},
     {R2D_LEAF(FieldMenuStatus_ByState, 0x58A4C0, 0xE), 0, false, kMe},
     {R2D_ROW(FieldMenuStatus_Open, 0x58A4D0, 0x3A, kCalls58A4D0), 0, false, kMe},
@@ -151,13 +151,13 @@ const sh::Clone kAll[] = {
     {R2D_ROW(FieldMenuStatus_DetailWindows, 0x58A920, 0x109, kCalls58A920), 0, false, kCa},
     {R2D_ROW(FieldMenuStatus_ListWindows, 0x58AA30, 0x80, kCalls58AA30), 0, false, kCa},
     {R2D_LEAF(FieldMenuStatus_ClearWindows, 0x58AAB0, 0x21), 0, false, kCa},
-    {R2D_LEAF(FieldMenuItems_ByState, 0x58AAE0, 0xE), 0, false, kMe},
-    {R2D_ROW(FieldMenuItems_Open, 0x58AAF0, 0x38, kCalls58AAF0), 0, false, kMe},
-    {R2D_ROW(FieldMenuItems_SlideIn, 0x58AB30, 0x30, kCalls58AB30), 0, false, kMe},
-    {R2D_ROW(FieldMenuItems_Category, 0x58AB60, 0x1C8, kCalls58AB60), 0, false, kMe},
-    {R2D_ROW(FieldMenuItems_List, 0x58AD30, 0x3F5, kCalls58AD30), 0, false, kMe},
-    {R2D_ROW(FieldMenuItems_Close, 0x58B130, 0x8D, kCalls58B130), 0, false, kMe},
-    {R2D_LEAF(FieldMenuItems_State5ByStep, 0x58B1C0, 0xE), 0, false, kMe},
+    {R2D_LEAF(FieldItems_ByState, 0x58AAE0, 0xE), 0, false, kMe},
+    {R2D_ROW(FieldItems_Open, 0x58AAF0, 0x38, kCalls58AAF0), 0, false, kMe},
+    {R2D_ROW(FieldItems_SlideIn, 0x58AB30, 0x30, kCalls58AB30), 0, false, kMe},
+    {R2D_ROW(FieldItems_Category, 0x58AB60, 0x1C8, kCalls58AB60), 0, false, kMe},
+    {R2D_ROW(FieldItems_List, 0x58AD30, 0x3F5, kCalls58AD30), 0, false, kMe},
+    {R2D_ROW(FieldItems_Close, 0x58B130, 0x8D, kCalls58B130), 0, false, kMe},
+    {R2D_LEAF(FieldItems_State5ByStep, 0x58B1C0, 0xE), 0, false, kMe},
 };
 #undef R2D_ROW
 #undef R2D_LEAF
@@ -168,8 +168,8 @@ static_assert(kCount == 51, "the cut's 51 rows for R2D");
 // The five state tables, each to its reader's count (docs/rest_2d.md section 3).
 const sh::DataTable kTables[] = {
     {MasterQuit_Steps_addr, at::kQuitStepCount},     {MasterGrant_Steps_addr, at::kGrantStepCount},
-    {FieldMenuStatus_States_addr, at::kStatusStateCount}, {FieldMenuItems_States_addr, at::kItemsStateCount},
-    {FieldMenuItems_State5Steps_addr, at::kItemsState5StepCount},
+    {FieldMenuStatus_States_addr, at::kStatusStateCount}, {FieldItems_States_addr, at::kItemsStateCount},
+    {FieldItems_State5Steps_addr, at::kItemsState5StepCount},
 };
 
 // --- FieldAbility_Effects' typed stand-ins ------------------------------------------------
@@ -212,7 +212,7 @@ U FxRepeat(const U*, U answer) {
     if (n % 3 == 1) return (answer & 0xFFFF0000u) | kBits[(n >> 4) % 6] | (n & 0x100 ? kBits[(n >> 9) % 6] : 0);
     return answer;
 }
-// Skill_ApCost: a cost around the AP words the seed puts in (0..0x30).
+// Ability_ApCost: a cost around the AP words the seed puts in (0..0x30).
 U FxCost(const U*, U answer) {
     const U n = sh::Noise();
     return WithAl(answer, n % 6 == 0 ? n >> 8 : (n >> 4) % 0x34);
@@ -243,7 +243,7 @@ const sh::Callee kCallees[] = {
     {R2D_OURS(Char_HealHp), 3, {kU8, kW, kU8}, kF, 0, 0},                  // id & 0xFF, battle's low byte
     {R2D_OURS(Char_ClearStatus), 3, {kU8, kW, kU8}, kF, 0, 0},
     {R2D_OURS(Party_Count), 1, {kU8}, sh::Answer::kByte, 0, 3},
-    {R2D_OURS(Skill_ApCost), 3, {kU8, kU8, kU8}, kG, 0, 0, {}, &FxCost},
+    {R2D_OURS(Ability_ApCost), 3, {kU8, kU8, kU8}, kG, 0, 0, {}, &FxCost},
     {R2D_OURS(Item_HelpMessage), 2, {kU8, kU8}, kG, 0, 0},
     {R2D_OURS(Item_CanUse), 4, {kU8, kW, kU8, kU8}, kF, 0, 0},
     {R2D_OURS(ItemUse_Dispatch), 3, {kW, kU8, kW}, kG, 0, 0, {}, &FxItemUse},
@@ -276,7 +276,7 @@ const sh::Callee kCallees[] = {
 // Beyond field mode's standard regions (which hold the menu block, the style
 // cells and CharacterRecords' first 0x24 bytes, Cond_Flags with the party list,
 // the master bits and the ability bits, the save block's head and bytes,
-// ObjTrio with Field_Members, Sprite_Objects, the pad, Field_Request,
+// Party_Members with Field_Members, Sprite_Objects, the pad, Field_Request,
 // Frame_Counter, the counter byte 0x90384B and the packet cursor).
 const sh::Region kRegions[] = {
     {WindowRecords_addr, at::kWindowCount * at::kWindowStride}, // WindowRecords 0x803160..0x803477
@@ -317,7 +317,7 @@ void SeedRecords(unsigned char master) {
         rv::As<records::CharRecord>(rec)->stats.intel = PickOf(0, 1, 50, 99, 255, 999, 0xFFFF, sh::Next());
     }
     for (unsigned i = 0; i < 3; ++i) {
-        unsigned char* const obj = rv::Bytes(&ObjTrio[i]);
+        unsigned char* const obj = rv::Bytes(&Party_Members[i]);
         obj[0x148] = static_cast<unsigned char>(sh::Next() % 8);   // Field_Members: a CharacterRecords index
         SetWord(obj + 0x80 + 0x1A, PickOf(0, 1, 0x10, 0x20, 0x30, sh::Next()));
     }
@@ -325,7 +325,7 @@ void SeedRecords(unsigned char master) {
 
 void SeedMaster() {
     const auto master = static_cast<unsigned char>(PickOf(0xB, 0xC, 0xD, 0xE, 3, 5, 9, sh::Next() % 0x14, sh::Next()));
-    B(AreaW0c_TailSub_addr) = master;
+    B(FieldTail_Arg_addr) = master;
     SeedRecords(master);
     B(Rest2d_Cursor_addr) = static_cast<unsigned char>(sh::Next() % 3);
     B(Rest2d_Answer_addr) = static_cast<unsigned char>(PickOf(0, 1, 0, 1, sh::Next()));
@@ -381,8 +381,8 @@ void Seed(unsigned k) {
     case 0x58B1C0: B(FieldS_Step_addr) = static_cast<unsigned char>(sh::Next() % at::kItemsState5StepCount); break;
     case 0x5873C0:   // a member gaining: the cursor's record this master's half the time, around g = 3
         if (sh::Half()) {
-            unsigned char* const rec = sh::Mem(CharacterRecords_addr + ObjTrio[B(Rest2d_Cursor_addr)].char_index * at::kRecordStride);
-            rec[0x1F] = B(AreaW0c_TailSub_addr);
+            unsigned char* const rec = sh::Mem(CharacterRecords_addr + Party_Members[B(Rest2d_Cursor_addr)].char_index * at::kRecordStride);
+            rec[0x1F] = B(FieldTail_Arg_addr);
             rec[0xA] = static_cast<unsigned char>(rec[0x88] + PickOf(2, 3, 4, 6, 9, 0x80));
             if (sh::Half()) Field_Request = 0;
         }
@@ -398,8 +398,8 @@ void Seed(unsigned k) {
         }
         break;
     case 0x589FB0: {   // the leader's position words
-        SetWord(rv::Bytes(ObjTrio) + 0x36, PickOf(0, 1, 0x7F, 0x8000, sh::Next()));
-        SetWord(rv::Bytes(ObjTrio) + 0x3A, PickOf(0, 1, 0x7F, 0x8000, sh::Next()));
+        SetWord(rv::Bytes(Party_Members) + 0x36, PickOf(0, 1, 0x7F, 0x8000, sh::Next()));
+        SetWord(rv::Bytes(Party_Members) + 0x3A, PickOf(0, 1, 0x7F, 0x8000, sh::Next()));
         break;
     }
     default: break;
@@ -449,8 +449,8 @@ void Disturb(U h) {
     case 0: B(AreaW3f_AnswerMarkD1_addr) = static_cast<unsigned char>(v); break;
     case 1: B(Rest2d_Answer_addr) = static_cast<unsigned char>(v & 1 ? v >> 1 : (v >> 1) & 1); break;
     case 2: B(Rest2d_Cursor_addr) = static_cast<unsigned char>(v % 3); break;
-    case 3: B(AreaW0c_TailSub_addr) = static_cast<unsigned char>(v & 1 ? 0xB + (v >> 1) % 4 : v >> 1); break;
-    case 4: sh::Mem(CharacterRecords_addr + ((v >> 2) % 8) * at::kRecordStride)[0x1F] = static_cast<unsigned char>(v & 1 ? B(AreaW0c_TailSub_addr) : v >> 2); break;
+    case 3: B(FieldTail_Arg_addr) = static_cast<unsigned char>(v & 1 ? 0xB + (v >> 1) % 4 : v >> 1); break;
+    case 4: sh::Mem(CharacterRecords_addr + ((v >> 2) % 8) * at::kRecordStride)[0x1F] = static_cast<unsigned char>(v & 1 ? B(FieldTail_Arg_addr) : v >> 2); break;
     case 5: Field_Request = static_cast<unsigned char>(v & 1 ? 2 : v >> 1); break;
     case 6: Field_MemberCount = static_cast<unsigned char>(v % 4); break;
     case 7: B(::bof3::Img(at::kMenuTimer.v)) = static_cast<unsigned char>(v % 3 == 0 ? 0 : v); break;

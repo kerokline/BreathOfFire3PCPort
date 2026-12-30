@@ -43,15 +43,15 @@ all-original trace of `tools/recipes/combat.txt`
 
 | PC | bytes | PSX | name | combat | what it does |
 |---|--:|---|---|--:|---|
-| `0x452BF0` | 0x1D5 | `0x800A5EC0` | `Battle_RollPendingFlag` | 4 | for three kinds of Field_State +0x92, 1-in-12 per target (status class < 6) to set flag 0x100 |
+| `0x452BF0` | 0x1D5 | `0x800A5EC0` | `Battle_RollInstantKill` | 4 | for three kinds of Field_State +0x92, 1-in-12 per target (status class < 6) to set flag 0x100 |
 | `0x452F70` | 0x151 | `0x800A6570` | `Battle_SetTargetFlags` | 1 | OR 16 bits into the target(s)' flags, state 0xB, `0x446FB0` |
 | `0x4530D0` | 0xB9 | `0x800A6780` | `Battle_SetTargetFlag40` | 8 | flag 0x40 on the target(s) |
 | `0x453190` | 0x7B | `0x800A690C` | `Battle_AnyFlagF0` | 817 | any present actor with flag bits 4..7 |
 | `0x453210` | 0x87 | `0x800A69E4` | `Battle_ActionSuitsTarget` | 3 | the action against its target being out |
 | `0x4532A0` | 0x5B | `0x800A6A9C` | `Battle_ItemSuitsTarget` | 1 | the same for an item |
-| `0x4537A0` | 0x16C | - | `Battle_PickFlag8Member` | 3 | pick a party member (flag 8, state 0xA) |
-| `0x453A10` | 0x73 | `0x800A76E0` | `Battle_MemberCoinFlip` | 9 | that member's test and a Rand coin |
-| `0x453B10` | 0xE1 | `0x800A783C` | `Battle_SettleFlag8` | 8 | flag-8 members hand the action's item to `0x590C90` |
+| `0x4537A0` | 0x16C | - | `Battle_PickLearner` | 3 | pick a party member (flag 8, state 0xA) |
+| `0x453A10` | 0x73 | `0x800A76E0` | `Battle_CannotLearnRoll` | 9 | that member's test and a Rand coin |
+| `0x453B10` | 0xE1 | `0x800A783C` | `Battle_LearnSkill` | 8 | flag-8 members file the action's skill in their ability list (`AbilityList_Add` `0x590C90`) |
 | `0x453C00` | 0x19C | `0x800A79AC` | `Formation_ApplyStatMods` | 1 | the formation's stat changes (PSX name) |
 | `0x453DA0` | 0x103 | `0x800A7BC0` | `Battle_SetDamagePopup` | 8 | an amount's pop-up record |
 | `0x453FA0` | 0x27C | `0x800A7FF0` | `Battle_MemberAutoTarget` | 10 | a party member's automatic target |
@@ -82,7 +82,7 @@ Read side by side with the twin instruction for instruction: `0x452BF0`,
 settled the one doubt, below); the others against the twin's calls,
 constants and shape. "No twin" means none in the pairs file.
 
-**Actors** 0..2 are the party records at `ObjTrio` (0x802D40, 0x14C bytes),
+**Actors** 0..2 are the party records at `Party_Members` (0x802D40, 0x14C bytes),
 3..10 the enemy records at 0x93B960 (0x128 bytes, index actor - 3; the first
 0x80 bytes are the enemy's sprite object, `EnemyWorkingRecords` begins at
 +0x80). Flags: party +0x130, enemy +0x110 (bit 0x100 the PSX's "pending
@@ -229,10 +229,10 @@ function (32 of 32).
 
 | # | function | the planted bug | refused (rounds) |
 |--:|---|---|--:|
-| 0 | `Battle_RollPendingFlag` | kind 0x40 for 0x3F | 468 of 3000 |
-| 1 | `Battle_RollPendingFlag` | party class > 6, not >= 6 | 22 of 3000 |
-| 2 | `Battle_RollPendingFlag` | single enemy target not read again | 2 of 3000 |
-| 3 | `Battle_RollPendingFlag` | Rand % 11 | 16 of 3000 |
+| 0 | `Battle_RollInstantKill` | kind 0x40 for 0x3F | 468 of 3000 |
+| 1 | `Battle_RollInstantKill` | party class > 6, not >= 6 | 22 of 3000 |
+| 2 | `Battle_RollInstantKill` | single enemy target not read again | 2 of 3000 |
+| 3 | `Battle_RollInstantKill` | Rand % 11 | 16 of 3000 |
 | 4 | `Battle_SetTargetFlags` | bits & 0xFF | 1829 of 3000 |
 | 5 | `Battle_SetTargetFlags` | 0xC0 does the party only | 465 of 3000 |
 | 6 | `Battle_SetTargetFlags` | party state 0xA | 391 of 3000 |
@@ -242,14 +242,14 @@ function (32 of 32).
 | 10 | `Battle_ActionSuitsTarget` | 0xB6 for 0xB5 | 150 of 3000 |
 | 11 | `Battle_ItemSuitsTarget` | 0x129 for 0x128 | 262 of 3000 |
 | 12 | `Battle_ItemSuitsTarget` | item_class of the low byte | 2999 of 3000 |
-| 13 | `Battle_PickFlag8Member` | bit 8 picks the test | 1473 of 3000 |
-| 14 | `Battle_PickFlag8Member` | flag bit 2 | 1987 of 3000 |
-| 15 | `Battle_PickFlag8Member` | always the first that passed | 582 of 3000 |
-| 16 | `Battle_MemberCoinFlip` | +0x125 for +0x124 | 884 of 3000 |
-| 17 | `Battle_MemberCoinFlip` | one in four | 93 of 3000 |
-| 18 | `Battle_SettleFlag8` | record +5 bit 0 | 521 of 3000 |
-| 19 | `Battle_SettleFlag8` | member +0x147 | 525 of 3000 |
-| 20 | `Battle_SettleFlag8` | action not read again for the bit | 40 of 3000 |
+| 13 | `Battle_PickLearner` | bit 8 picks the test | 1473 of 3000 |
+| 14 | `Battle_PickLearner` | flag bit 2 | 1987 of 3000 |
+| 15 | `Battle_PickLearner` | always the first that passed | 582 of 3000 |
+| 16 | `Battle_CannotLearnRoll` | +0x125 for +0x124 | 884 of 3000 |
+| 17 | `Battle_CannotLearnRoll` | one in four | 93 of 3000 |
+| 18 | `Battle_LearnSkill` | record +5 bit 0 | 521 of 3000 |
+| 19 | `Battle_LearnSkill` | member +0x147 | 525 of 3000 |
+| 20 | `Battle_LearnSkill` | action not read again for the bit | 40 of 3000 |
 | 21 | `Formation_ApplyStatMods` | +0xC6 down by half | 503 of 3000 |
 | 22 | `Formation_ApplyStatMods` | each keeps its own +0xC8 | 198 of 3000 |
 | 23 | `Formation_ApplyStatMods` | member 2 up by a quarter | 457 of 3000 |
@@ -358,7 +358,7 @@ measured here; five replace wrong sizes - 0x453C00, 0x453FA0,
 
 The combat A/B (`analysis/validate_combat.sh`) reaches every function but
 `Battle_InitBossEncounter` (an ordinary encounter) and, by the trace,
-`0x453910` from `Battle_PickFlag8Member` (not ours). Untraced, so unknown:
+`0x453910` from `Battle_PickLearner` (not ours). Untraced, so unknown:
 `Battle_MemberOutAction` (only mode 4 of `Battle_MemberAutoTarget` calls it).
 Fuzz only: the boss set-up, the eight-kinds walk, a full tint table or clut
 map, formations other than the route's, most of `Battle_MemberAutoTarget`'s

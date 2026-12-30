@@ -10,7 +10,7 @@ Chapter 7's row is `Cond_Flags + 0x38` (`0x903FC8`), save block `+0x5E8`. Source
 (`scena_sc7.cpp:115-117`). Clears call `Flags_Clear` directly.
 
 Event battle names below are from [`../boss-fights.md`](../boss-fights.md) (fights
-29..31). "Zone" is `Cond_ByteFD`, the byte the set-up switches on, as in chapter 0.
+29..31). "Zone" is `Area_ZoneId`, the byte the set-up switches on, as in chapter 0.
 
 ## Start
 

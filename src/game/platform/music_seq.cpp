@@ -41,7 +41,7 @@ using sound::g;
 // 0x461070 flips it, task 0 at 0x4FCF.. zeroes it (symbols.toml; docs/
 // config-screen.md section 1, row 3). The PC's driver never reads it; on the
 // PSX the same row calls SsSetMono / SsSetStereo (libsnd-reading.md 8).
-// kSoundMono: now Rest4f_Setting3 (symbols.toml).
+// kSoundMono: now Config_SoundMono (symbols.toml).
 
 // The CRT's fopen takes a path of up to MAX_PATH - 1 characters. File_Open
 // (0x5A7380, ours in file_io.cpp) retries a failed open with File_CdRoot in
@@ -121,7 +121,7 @@ void Objects() {
     g_s.synth = new psx::MusicSynth;
 }
 
-bool Mono() { return *Wide(const volatile unsigned char*, ::bof3::Img(Rest4f_Setting3_addr)) != 0; }
+bool Mono() { return *Wide(const volatile unsigned char*, ::bof3::Img(Config_SoundMono_addr)) != 0; }
 
 // The whole of `path` through the sound layer's file callees into `out`
 // (the bank; the song is read in LoadFile as the original reads an MP3).
@@ -1911,7 +1911,7 @@ bool AheadRunCase(int ahead, std::vector<std::uint8_t>* capture, std::vector<std
     a.step3 = ahead == 3;
     const std::uint32_t taken_before = a.all_taken, thrown_before = a.all_thrown;
     const std::uint32_t whole_before = a.all_tails_whole, part_before = a.all_tails_part;
-    volatile unsigned char* const mono_at = Wide(volatile unsigned char*, ::bof3::Img(Rest4f_Setting3_addr));
+    volatile unsigned char* const mono_at = Wide(volatile unsigned char*, ::bof3::Img(Config_SoundMono_addr));
     const unsigned char mono_was = *mono_at;
     capture->clear();
     out->clear();

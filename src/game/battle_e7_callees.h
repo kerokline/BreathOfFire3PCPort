@@ -35,8 +35,8 @@ constexpr ::bof3::image::CodeVa kList3OutBound{0x599551};   // 0x143 in GeneWin_
 // kTasks: now BattleTask_Slots (symbols.toml). BattleTask_Create's 48 slots of 0x84
 constexpr std::uint32_t kTaskStride = 0x84;
 constexpr unsigned kTaskCount = 48;
-// kMenuActor: now BattleE4_MenuActor (symbols.toml). the command menu's member (an ObjTrio record)
-// kPartyAp: now ObjTrio[0].ap (symbols.toml). ObjTrio +0x9A (AP), stride 0x14C
+// kMenuActor: now BattleE4_MenuActor (symbols.toml). the command menu's member (an Party_Members record)
+// kPartyAp: now Party_Members[0].ap (symbols.toml). Party_Members +0x9A (AP), stride 0x14C
 constexpr std::uint32_t kPartyStride = 0x14C;
 // kCharRecords: now CharacterRecords (symbols.toml). CharacterRecords, stride 0xA4
 constexpr std::uint32_t kCharStride = 0xA4;

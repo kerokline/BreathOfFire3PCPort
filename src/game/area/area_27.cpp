@@ -49,21 +49,21 @@ struct DropInTail {
 };
 
 void RunDropInTail(const DropInTail& t) {
-    switch (static_cast<signed char>(B(::bof3::Img(AreaW0c_TailState_addr)))) {
+    switch (static_cast<signed char>(B(::bof3::Img(FieldTail_State_addr)))) {
     case 0:
         if (Field_Request == 2) return;
         AH_CALL(ScriptFlags_Set40)();
         AH_CALL(Flags_Set)(Mem(::bof3::Img(Cond_Flags_addr) + 0xa0), t.flag);
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 1;
+        B(::bof3::Img(FieldTail_State_addr)) = 1;
         return;
     case 1:
         AH_CALL(Party_DropIn)(t.entry);
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 2;
+        B(::bof3::Img(FieldTail_State_addr)) = 2;
         return;
     case 2:
         if (B(::bof3::Img(at::kCounter3.v)) != t.wait) return;
         SetWord(Mem(::bof3::Img(at::kTailTimer.v)), 0x10);
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 3;
+        B(::bof3::Img(FieldTail_State_addr)) = 3;
         return;
     case 3: {
         const auto left = static_cast<std::uint16_t>(Word(Mem(::bof3::Img(at::kTailTimer.v))) - 1);
@@ -71,7 +71,7 @@ void RunDropInTail(const DropInTail& t) {
         if (left != 0) return;
         AH_CALL(Field_ChangeArea)(0x1B, t.x, 0x380000, t.flags);
         const auto counter = static_cast<unsigned char>(B(::bof3::Img(at::kCounter3.v)) + 1);
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 4;
+        B(::bof3::Img(FieldTail_State_addr)) = 4;
         B(::bof3::Img(at::kCounter3.v)) = counter;
         return;
     }
@@ -80,8 +80,8 @@ void RunDropInTail(const DropInTail& t) {
         B(::bof3::Img(at::kCounter3.v)) = 0;
         AH_CALL(ScriptFlags_Clear40)();
         AH_CALL(Flags_Clear)(Mem(::bof3::Img(Cond_Flags_addr) + 0xa0), t.flag);
-        B(::bof3::Img(AreaW0a_TailKind_addr)) = 0;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
+        B(::bof3::Img(FieldTail_Kind_addr)) = 0;
+        B(::bof3::Img(FieldTail_State_addr)) = 0;
         return;
     default: return;   // above 4 or negative: `ja` to the ret
     }
@@ -95,8 +95,8 @@ extern "C" void __cdecl Area27_ChoiceTail1(void) {
     const unsigned char answer = B(::bof3::Img(AreaW0c_ChoiceAnswer_addr));
     SetMessage(0xFFFF);
     if (answer & 1) return;
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 1;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 1;
+    B(::bof3::Img(FieldTail_State_addr)) = 0;
 }
 
 // original 0x403430 (Area27_Choices[1]; PSX 0x801F3618): the same for tail kind 2.
@@ -104,8 +104,8 @@ extern "C" void __cdecl Area27_ChoiceTail2(void) {
     const unsigned char answer = B(::bof3::Img(AreaW0c_ChoiceAnswer_addr));
     SetMessage(0xFFFF);
     if (answer & 1) return;
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 2;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 2;
+    B(::bof3::Img(FieldTail_State_addr)) = 0;
 }
 
 // original 0x403460 (Area27_Choices[2]; PSX 0x801F3650): message 0xFFFF; answer 0 sets

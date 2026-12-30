@@ -21,7 +21,7 @@ constexpr ::bof3::image::Va kAreaFlags{0x903FD8};      // Cond_Flags + 0x48: the
 constexpr ::bof3::image::Va kClutStrip{0x80BCC0};      // 16 u16 colours sub-kind 0x14 scales ...
 // kClutStripOut: now Gfx_ClutStrip[0x3a0] (symbols.toml). ... into these 16 (+0x4000), Gfx_ClutStripDirty then set
 constexpr unsigned kClutStripWords = 16;
-constexpr unsigned kMemberStride = 0x14C;           // ObjTrio's records
+constexpr unsigned kMemberStride = 0x14C;           // Party_Members's records
 constexpr unsigned kMemberCount = 3;
 constexpr unsigned kActorStride = 0xA4;             // Field_ActorStates' records (by the member's +0x148)
 constexpr unsigned kEffectStride = 0x80;            // Effect_Objects' records

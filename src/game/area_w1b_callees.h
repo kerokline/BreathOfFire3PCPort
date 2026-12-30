@@ -34,19 +34,19 @@ using U = std::uint32_t;
 constexpr ::bof3::image::Va kMessage{0x7DEE48};          // u16: the message a choice handler opens, 0xFFFF none
 // kStoryFlags: now Cond_Flags[0xa0] (symbols.toml). the flag bank every Flags_* call here is handed
 constexpr ::bof3::image::Va kFlagsCC{0x9040CC};          // a second bank: area 42 tests its bits 0x5C..0x5E
-// kTailKind: now AreaW0a_TailKind (symbols.toml). Field_ModeTailKinds' index (s8)
-// kTailState: now AreaW0c_TailState (symbols.toml). s8: the armed tail kind's state
-// kTailArg: now AreaW0c_TailSub (symbols.toml). area 42: a frame count, then an effect slot
+// kTailKind: now FieldTail_Kind (symbols.toml). Field_ModeTailKinds' index (s8)
+// kTailState: now FieldTail_State (symbols.toml). s8: the armed tail kind's state
+// kTailArg: now FieldTail_Arg (symbols.toml). area 42: a frame count, then an effect slot
 constexpr ::bof3::image::Va kTailTimer{0x9039F6};        // u16: area 42's countdown in frames (0x384 from its handler 0)
-// kLeader: now ObjTrio (symbols.toml). ObjTrio + 0, the leader's record
-// kLeaderX: now ObjTrio[0].x (symbols.toml). the leader's +0x34 / +0x38, 16.16
-// kLeaderZ: now ObjTrio[0].z (symbols.toml).
-// kLeaderEffect: now ObjTrio[0].char_id (symbols.toml). the leader's +0x89: Character_IndexById's index
-// kLeaderDir: now ObjTrio[0].direction (symbols.toml). the leader's +8, its facing
+// kLeader: now Party_Members (symbols.toml). Party_Members + 0, the leader's record
+// kLeaderX: now Party_Members[0].x (symbols.toml). the leader's +0x34 / +0x38, 16.16
+// kLeaderZ: now Party_Members[0].z (symbols.toml).
+// kLeaderEffect: now Party_Members[0].char_id (symbols.toml). the leader's +0x89: Character_IndexById's index
+// kLeaderDir: now Party_Members[0].direction (symbols.toml). the leader's +8, its facing
 inline auto& kFoundSlot = SharedScratch.b_00;  // a found slot (word or byte, as each writer stores it)
 constexpr ::bof3::image::Va kFoundSlot_addr{SharedScratch_addr}; // kFoundSlot's address, for the raw accessors that take one
 // kCameraAngle1: now Camera_Angles[1] (symbols.toml). Camera_Angles[1]
-// kCameraAngle2: now Cond_AngleFB (symbols.toml). Camera_Angles[2] (Cond_AngleFB's low half)
+// kCameraAngle2: now Camera_Yaw (symbols.toml). Camera_Angles[2] (Camera_Yaw's low half)
 constexpr ::bof3::image::Va kTextBuffer{0x904BA0};       // area 42's time string, by Crt_sprintf
 constexpr ::bof3::image::Va kRank{0x675A00};             // u8: area 42's result, 0..2 (its init and its check write it)
 constexpr ::bof3::image::Va kCells44{0x90384B};          // u8: area 44's two gates, bits 0..1 and 4..5
@@ -98,19 +98,19 @@ constexpr ::bof3::image::Va kA45NameSetsEnd{0x5F7653};
 // kA45DriftSize: now Area45_DriftUV[8] (symbols.toml).
 
 // --- area 45's world-map cells (area 16's, docs/area_w0b.md) -------------------
-// kLeaderSteps: now ObjTrio[0].step_frames (symbols.toml). u8 step count
-// kLeaderDirX: now ObjTrio[0].step_x (symbols.toml). dword direction
-// kLeaderDirZ: now ObjTrio[0].step_z (symbols.toml).
-// kLeaderCellWordX: now ObjTrio[0].x_whole (symbols.toml). the high word of +0x34
-// kLeaderCellWordZ: now ObjTrio[0].z_whole (symbols.toml). the high word of +0x38
-// kPlace: now AreaW0b_Place (symbols.toml). u16: the place the party stands on (world map)
-// kMapMode: now AreaW0b_MapMode (symbols.toml). the world map's mode byte
+// kLeaderSteps: now Party_Members[0].step_frames (symbols.toml). u8 step count
+// kLeaderDirX: now Party_Members[0].step_x (symbols.toml). dword direction
+// kLeaderDirZ: now Party_Members[0].step_z (symbols.toml).
+// kLeaderCellWordX: now Party_Members[0].x_whole (symbols.toml). the high word of +0x34
+// kLeaderCellWordZ: now Party_Members[0].z_whole (symbols.toml). the high word of +0x38
+// kPlace: now AreaEntry_PendingArea (symbols.toml). u16: the place the party stands on (world map)
+// kMapMode: now WorldMap_HudMode (symbols.toml). the world map's mode byte
 constexpr ::bof3::image::Va kLeaderCellX{0x905E66};      // the high words of Field_Kind2X / Z
 constexpr ::bof3::image::Va kLeaderCellZ{0x905E62};
 // kMapHeight: now AreaMap_Header[1] (symbols.toml). AreaMap_Header's second byte
 // kButtonMap0: now Gfx_UnpackScratch[0x1f000] (symbols.toml). the field's button map: word 0, the first legend's button
 // kButtonMap6: now Gfx_UnpackScratch[0x1f00c] (symbols.toml). word 6, the second's
-// kPartySet: now AreaW0b_PartySet (symbols.toml). & 0x7F: the party set (0xC shows the third legend)
+// kPartySet: now PartySet_Current (symbols.toml). & 0x7F: the party set (0xC shows the third legend)
 constexpr ::bof3::image::Va kAreaText{0x803580};         // the area's text section
 constexpr ::bof3::image::Va kAreaTextOffset45{0x803584}; // area 45's region label at +[this] & 0xFFFF (area 16's is 0x803588)
 constexpr ::bof3::image::Va kItemsHeld{0x9040EC};        // Fish_RecordSizes: a byte per fish kind, its record size; 0 never caught
@@ -120,9 +120,9 @@ constexpr ::bof3::image::Va kTextRecordsEnd{0x904D60};
 constexpr ::bof3::image::Va kFlag3A79{0x903A79};         // the record +4 state: 9 releases the effect
 // The place hook's names for the tail bytes (area 16's code, copied): the
 // kind, the hook's state, its argument.
-// kMsgMode: now AreaW0a_TailKind (symbols.toml).
-// kMsgState: now AreaW0c_TailState (symbols.toml).
-// kMsgArg: now AreaW0c_TailSub (symbols.toml).
+// kMsgMode: now FieldTail_Kind (symbols.toml).
+// kMsgState: now FieldTail_State (symbols.toml).
+// kMsgArg: now FieldTail_Arg (symbols.toml).
 
 }  // namespace at
 

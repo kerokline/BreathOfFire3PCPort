@@ -178,7 +178,7 @@ freed; al 1 when any was in use.
 
 `_Start`: `+9` 0, `+1` 1, `+2` 0 (also entry 0 of the next table `0x654CE8`,
 E4A's dispatcher `0x488220`'s). `_Wait` sets `Field_State` to the leader
-(`ObjTrio`), `+1` 0x16 when record 0's x is the leader's or past it (signed),
+(`Party_Members`), `+1` 0x16 when record 0's x is the leader's or past it (signed),
 0x17 when `0x90384A` is 0x80, then switches on `0x903849` through MSVC's two
 tables inside the function (bytes at `0x487CD4`, jumps at `0x487CC0`): 3 sends
 `+1` to 6, 4 to 4, 5 to 2, **0xFF** releases the record, anything else (6
@@ -259,7 +259,7 @@ the pulse's shade and index, the drops' moving count `0x67627C`), the dials
 `0x92C5C4..0x92D8C0` (the drops past `EffectKind30_Shards`' standard 0x644 and
 the sixteen sources after them). Everything else is standard: the records,
 `Sprite_Current`, `Frame_Counter`, `Sprite_Objects` (records 0 and 2),
-`ObjTrio`, `Field_State`, the counters `0x903848..0x90384A`, the chapter
+`Party_Members`, `Field_State`, the counters `0x903848..0x90384A`, the chapter
 bytes, the flag rows and `0x929ED0`, `Field_ScriptFlags`, `Field_Request`,
 `Game_Mode`, the tally `0x939A00` (the panel cells), the input and button
 words, the area block, the text scratch, the packet buffer, the trail inside

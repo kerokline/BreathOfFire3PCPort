@@ -111,7 +111,7 @@ today, which is the point of its property check.
 | 4 | `map_field_objects.cpp:187` | `MapCell_DrawUprights` `0x570317` | `[-80, 400]` | `[-133, 453]` | `[-200, 520]` | drawing |
 | 5 | `map_field_objects.cpp:345` | `MapCell_DrawAnimated` `0x571364` | `[-60, 380]` | `[-113, 433]` | `[-180, 500]` | drawing |
 | 6 | `sprite_draw.cpp:103` | `Sprite_Draw` `0x5935B0` (`0x593609`, int16) | `[-64, 384]` | `[-117, 437]` | `[-184, 504]` | **logic**: byte 0 bit 7 (section 2) |
-| 7 | `magic_s24.cpp:1085` | `Fx105_MoteDraw` `0x4D2220` (`0x4D2235`) | `[-64, 384]` | `[-117, 437]` | `[-184, 504]` | drawing |
+| 7 | `magic_s24.cpp:1085` | `Kyrie_MoteDraw` `0x4D2220` (`0x4D2235`) | `[-64, 384]` | `[-117, 437]` | `[-184, 504]` | drawing |
 
 Also moved, and UW's: the fourteen slide-off bounds (`g_slides`), including
 the three gene-list slide-outs that read them back.
@@ -368,7 +368,7 @@ sprites), and nothing has logged it either.
 
 **There is no camera clamp.** `AreaMap_Frame` `0x56E6C0`
 (`map_layers.cpp:97..137`) steps `MapView_FocusX` / `_FocusZ` toward
-`Field_Kind2X` / `_Kind2Z` by `MoveScript_F3Divisor` a frame, with no test
+`Field_Kind2X` / `_Kind2Z` by `MapView_FollowStep` a frame, with no test
 against the map's width or height. The target is set by the leader's moves
 and by scenes (`event_leader.cpp:480`, the `Field_Kind2X` writers in
 `area_*`, `boss_sg.cpp`, `boss_si.cpp`). `MapView_CellToMap` leaves a ring

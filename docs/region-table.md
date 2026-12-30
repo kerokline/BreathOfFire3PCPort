@@ -131,7 +131,7 @@ add up to its frame (1,924,181 + 1,630,375 = 3,554,556, 772 short of
 frame, not in the names. The round base merged `main`, which renamed three
 members since 2.3's commit `65b7810f` (`Area111_Grid` and
 `Area111_GridStart` to `Area111_SlidingPlatforms` and `..Start`,
-`AreaW1f_OtherCounter` to `AreaW1f_PartnerCounter`, commit `43c7a629`) and
+`AreaW1f_OtherCounter` to `Area75_PartnerCounter`, commit `43c7a629`) and
 moved no extent: the same count measured on `65b7810f`'s `symbols.toml`
 gives the same members and bytes.
 
@@ -162,7 +162,7 @@ Adjacent `unknown` runs taken together (`--largest 12`):
 | `0x8CB5B4` | 102,348 | `AreaMap_Corners` .. `Gfx_UnpackScratch` | |
 | `0x66C85C` | 37,284 | `Task_StackTop` .. `Area42_Rank` | "unread data" (skip row `0x66C854 37292`; census 7): an explicit row |
 | `0x803580` | 32,768 | `~MessagePools` | the message pools (the block has no length) |
-| `0x93116C` | 28,180 | `Effect2e_SphereLight` .. `Rest4b_BusyB` | |
+| `0x93116C` | 28,180 | `Effect2e_SphereLight` .. `Commu_EventCount` | |
 | `0x68E1B8` | 26,400 | `~RottenBreath_Motes` .. `FlamePool` | an effect's motes (the `[[data]]` has no `ctype`) |
 | `0x685D94` | 25,380 | `BattleItems_SparkleCurrent` .. `ReviveMote_Pool` | |
 | `0x8C55C8` | 24,504 | `Encounter_Rows` .. `AreaMap_Header` | |

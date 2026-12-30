@@ -24,7 +24,7 @@ eight the whelp route and the one the dragon route enter (section 9).
 | Movement-script ops F9, 88, 87, E9, DB and the states of 88, 87, E9 | 13 | ours `MoveScript_GroupF` / `Group8` / `GroupE` / `GroupD`, the bosses' end moves, `Scena06_LeapAir`; `MoveCmd_Op88States` `0x663AFC`, `MoveCmd_Op87States` `0x663B04`, `MoveCmd_OpE9States` `0x663B84` (read in place) |
 | Event-script placement ops 3x, 4x, 7x, 6x, Ax | 5 | ours `EventScript_Op`'s handler table; `EventOp_6x` also the scene placers and FC1's `0x46A600` |
 | Event-script conditions 1, 3..7, 9, 11..16 | 13 | `EventScript_Conditions` `0x663B30` (read in place by ours `EventScript_If` / `IfNot` / `Switch`) |
-| `EventScript_SkipIf`, `ObjTrio_ClearBit40` | 2 | ours `EventScript_SkipControl`; `MoveScript_Flow`, `Scena03_Scene5` |
+| `EventScript_SkipIf`, `Party_Members_ClearBit40` | 2 | ours `EventScript_SkipControl`; `MoveScript_Flow`, `Scena03_Scene5` |
 
 The panels' names describe the code's drawing, not a play-tested screen:
 which menu page shows the "icon wheel" (`0x573F70`, a turned triangle with up
@@ -64,7 +64,7 @@ Every function's comment in `field_o.cpp` is the full read; in short:
   `+0x12..+0x17`) with their icons, the panel's `+0xB` slot raised in colours 7
   / 2, its `+0xA` slot in 7 / 0; the frame.
 - **`Menu_DrawAbilityPanel` `0x575F50` (panel)**: `Char_AbilityList`'s ten
-  ids through `Menu_DrawSkillRow` (dimmed to colour 7 when `Skill_CanUse`
+  ids through `Menu_DrawAbilityRow` (dimmed to colour 7 when `Ability_CanUse`
   refuses, colour 2 on row `+0xD`, rows `+0xC` / `+0xD` raised), the title
   `0x663984[+0xB]` centred, the arrows (panel `+9` bits 0 / 1, its high nibble
   a countdown stepped here), the frame.
@@ -124,9 +124,9 @@ Every function's comment in `field_o.cpp` is the full read; in short:
   script position, al the answer): 1 `EventCond_Area` (`Game_AreaNumber`), 3..6
   `EventCond_Counter0..3` (`0x903848..0x90384B`), 7 `EventCond_Run`
   (`MoveScript_Var7`), 9 `EventCond_Status1` (`Field_StatusBits` bit 0 or its
-  complement), 11 `EventCond_LeaderId` (`ObjTrio +0x89`), 12
+  complement), 11 `EventCond_LeaderId` (`Party_Members +0x89`), 12
   `EventCond_StoryFlag` (`Flags_Test(0x904030, operand)`), 13
-  `EventCond_KeyItem`, 14 `EventCond_ChapterAtMost` (`Cond_ByteFA <=`), 15
+  `EventCond_KeyItem`, 14 `EventCond_ChapterAtMost` (`Scenario_Chapter <=`), 15
   `EventCond_RecordBit0` (`CharacterRecords[operand] +0xB` bit 0), 16
   `EventCond_Gene` (`Flags_Test(0x904650, operand)`, the gene bits:
   [`battle_e5.md`](battle_e5.md)). Entries 0, 2, 8 were ours already
@@ -134,21 +134,21 @@ Every function's comment in `field_o.cpp` is the full read; in short:
 - **`EventScript_SkipIf` `0x579CA0`**: an F0 / F1 stepped over to past the FE
   of its depth (ops by `EventScript_OpLengths`, controls by
   `EventScript_SkipControl`, an FD stepped over).
-- **`ObjTrio_ClearBit40` `0x57C7E0`**: bit 6 of the three party objects'
+- **`Party_Members_ClearBit40` `0x57C7E0`**: bit 6 of the three party objects'
   first byte cleared.
 
 ### 1.4 The PSX twins
 
 `analysis/pairs_propagated.json` pairs 28 of the 41 (`tools/band_rows.py`'s
 twin column): six panels (not the ability and item panels), op F9, 6x, Ax,
-twelve conditions, `ObjTrio_ClearBit40`, E9 and its four states, op DB; none
+twelve conditions, `Party_Members_ClearBit40`, E9 and its four states, op DB; none
 for `EventOp_3x` / `4x` / `7x`, ops 87 / 88 and their states,
 `EventScript_SkipIf` and `0x57C3E0` (the first five and SkipIf carry older
 `psx` fields from `psx_pair`). None has a name in the
 sibling's `names/*.toml` or `symbols.toml` (searched 2026-09-29), so no name
 was transferred; each twin is cited in its `symbols.toml` evidence as a
 hypothesis. The existing `psx` fields (`EventOp_*`, `MoveCmd_*`,
-`EventScript_SkipIf`, `ObjTrio_ClearBit40`) are kept.
+`EventScript_SkipIf`, `Party_Members_ClearBit40`) are kept.
 
 ## 2. Divergence
 
@@ -182,8 +182,8 @@ reads, each cited in `field_o_fuzz.cpp`: `Menu_DrawBox`, `Menu_DrawPiece(s)`,
 `Menu_DrawIcon8`, `Text_DrawAt` / `DrawSmall` / `DrawFont8` / `DrawFont12`,
 `Menu_DrawScrollBar` (as `battle_e7_fuzz.cpp` has them), `Menu_DrawCell8`,
 `Menu_DrawBigIcon`, `Menu_DrawExpBar`, `Menu_DrawItemRow`,
-`Menu_DrawSkillRow`, `Msg_SystemPtr`, `TextRecord_Set`, `Char_ExpForLevel`,
-`Char_AbilityList`, `Skill_*`, `Item_CanUse` / `IconKind`,
+`Menu_DrawAbilityRow`, `Msg_SystemPtr`, `TextRecord_Set`, `Char_ExpForLevel`,
+`Char_AbilityList`, `Ability_*`, `Item_CanUse` / `IconKind`,
 `Field_MemberSprite`, `KeyItem_Has`, `AreaMap_SetByte`, `MapView_SetElevation`,
 `Sprite_EnsureAnimation`. Every mask is what the callee (ours) reads: for the
 harness fold, these are FH's field-standard rows at `kAll` where the callers
@@ -195,7 +195,7 @@ One `Run` under `BOF3X_SHADOW=field_o`, `Group::field`, 2,000 rounds a
 function (`BOF3X_FO_ROUNDS=n` raises it; `BOF3X_FO_ONLY=<name>` runs one
 function alone, with a fault's EIP in the log). Shapes: the panels and
 `MoveCmd_OpF9` `kCall` (a panel, set or summary a scratch pointer), op 88 /
-87 and their states and `MoveCmd_OpDB` `kSprite`, `ObjTrio_ClearBit40`
+87 and their states and `MoveCmd_OpDB` `kSprite`, `Party_Members_ClearBit40`
 `kState`, the event ops `kScript`, the conditions `kCursor` (al),
 `EventScript_SkipIf` `kCall` with the script cursor's op, E9 and its states
 `kCall` with the object the record's context `+0x80` (as the callers hand it:
@@ -260,7 +260,7 @@ lines, none with a mismatch, `inject: 6594 ours` (6,553 + 41).
   EC: `+7 ^= 4`), `0x5776A0` (GroupE's EA: the tint, a type-0x0A sprite keeps
   its colour bytes), `0x577B50` (MoveScript_GroupF's FC: `MoveCmd_TestFC` and
   sound `0x103`), `0x578550` (MoveScript_GroupC's C9: `+0x2B`), `0x578790`
-  (MoveScript_Group8's 85: the kind-2 object toward ObjTrio 0) and
+  (MoveScript_Group8's 85: the kind-2 object toward Party_Members 0) and
   **`0x578A40`** (MoveScript_Group9's 90..95: `Effect_Spawn` into `+0xB`;
   reached through `0x578AD8`, Group9's table - the brief's list named five,
   this is the sixth).
@@ -381,13 +381,13 @@ alone (their plants met in one round). In this worktree:
 | 79 | `EventCond_Counter3` | `At(0x90384B)[0] == **` -> `At(0x90384B)[0] != **` | refused, 2000 mismatches (re-run alone) |
 | 80 | `EventCond_Run` | `oveScript_Var7) == **` -> `oveScript_Var7) != **` | refused, 2000 mismatches |
 | 81 | `EventCond_Status1` | `(**at == 1 ? b` -> `(**at == 2 ? b` | refused, 1012 mismatches |
-| 82 | `EventCond_LeaderId` | `ObjTrio[0x89] ==` -> `ObjTrio[0x88] ==` | refused, 1005 mismatches |
+| 82 | `EventCond_LeaderId` | `Party_Members[0x89] ==` -> `Party_Members[0x88] ==` | refused, 1005 mismatches |
 | 83 | `EventCond_StoryFlag` | `Test)(At(0x904030), *` -> `Test)(At(0x904031), *` | refused, 2000 mismatches |
 | 84 | `EventCond_KeyItem` | `eyItem_Has)(**at);` -> `eyItem_Has)(**at + 1);` | refused, 2000 mismatches |
-| 85 | `EventCond_ChapterAtMost` | `>(Cond_ByteFA) <= **a` -> `>(Cond_ByteFA) < **a` | refused, 310 mismatches |
+| 85 | `EventCond_ChapterAtMost` | `>(Scenario_Chapter) <= **a` -> `>(Scenario_Chapter) < **a` | refused, 310 mismatches |
 | 86 | `EventCond_RecordBit0` | `rd(**at)[0xB] & 1;` -> `rd(**at)[0xB] & 2;` | refused, 1053 mismatches |
 | 87 | `EventCond_Gene` | `Test)(At(0x904650), *` -> `Test)(At(0x904651), *` | refused, 2000 mismatches |
-| 88 | `ObjTrio_ClearBit40` | `io[0x298] &= 0xBF;` -> `io[0x298] &= 0xBE;` | refused, 983 mismatches |
+| 88 | `Party_Members_ClearBit40` | `io[0x298] &= 0xBF;` -> `io[0x298] &= 0xBE;` | refused, 983 mismatches |
 | 89 | `MoveCmd_OpE9` | `OpE9"))(object, a, b, c,` -> `OpE9"))(object, b, a, c,` | refused, 1385 mismatches |
 | 90 | `MoveCmd_OpE9Start` | `har>(ma < mb ? mb : ma);` -> `har>(ma < mb ? ma : mb);` | refused, 1056 mismatches |
 | 91 | `MoveCmd_OpE9Start` | `short>(speed << 3);` -> `short>(speed << 2);` | refused, 353 mismatches |
@@ -420,7 +420,7 @@ alone (their plants met in one round). In this worktree:
 | `Menu_DrawSaveSlot` `0x576960` | ours `SaveMenu_DrawSlots` (through `save_menu_callees.h` `kSlotDraw`, rebound) |
 | `MoveCmd_OpE9` `0x57C8E0` | ours `MoveScript_GroupE` (move_groups), `BossNue_EndMove`, `BossWeretigr_EndMove` (boss_sa, through `boss_harness`'s standard row, rebound) |
 | `MoveCmd_OpDB` `0x57CD40` | ours `MoveScript_GroupD`, `Scena06_LeapAir` (scena_sc6's listing rebound) |
-| `MoveCmd_Op87` / `Op88`, `MoveCmd_OpF9`, `ObjTrio_ClearBit40`, `EventScript_SkipIf`, the event ops | ours by name (`move_groups.cpp`, `move_script.cpp`, `event_script.cpp`, `scena_sc3`): no rebinding needed |
+| `MoveCmd_Op87` / `Op88`, `MoveCmd_OpF9`, `Party_Members_ClearBit40`, `EventScript_SkipIf`, the event ops | ours by name (`move_groups.cpp`, `move_script.cpp`, `event_script.cpp`, `scena_sc3`): no rebinding needed |
 | the other panels | Capcom's field-menu code `0x596980..0x59AA80` (no group's) |
 | the conditions, the op / E9 states | read in place from `.data` by ours: no rebinding |
 
@@ -450,7 +450,7 @@ and its call-site lists, `event_script_fuzz.cpp`'s handler keys,
 `boss_sa_fuzz.cpp`, `scena_sc3/sc6/sc7/sc13/sc15_fuzz.cpp`,
 `area_w3e_fuzz.cpp`: the keys, the round-ten rule); `scenario_harness.cpp`'s
 band `{0x5738A0, 0x57CD8A}` (a range, not a call) and its two hand-agnostic
-rows (`EventOp_6x`, `ObjTrio_ClearBit40`, which register either way);
+rows (`EventOp_6x`, `Party_Members_ClearBit40`, which register either way);
 `scenario_harness_fh.cpp`'s three copies (the harness's self-test clones
 Capcom's bytes and must stay raw); comments (`save_menu.cpp`,
 `yes_no_layout.cpp`).
@@ -462,7 +462,7 @@ The two recorded routes' first-call traces (`analysis/calltrace/reach_whelp`,
 
 | Route | FO functions entered (frame, caller) |
 |---|---|
-| `whelpBoss.txt` | `MoveCmd_OpF9` (2,230, GroupF `0x57798F`), `EventOp_3x` (9,146), `EventOp_7x` (283), `EventOp_6x` (2,574), `EventOp_Ax` (3,317; all four from `EventScript_Op`), `ObjTrio_ClearBit40` (12,709, `MoveScript_Flow`), `MoveCmd_OpE9` (3,205, GroupE), `MoveCmd_OpDB` (3,227, from inside `0x57CA80` - so `MoveCmd_OpE9Arc` ran, through the table) |
+| `whelpBoss.txt` | `MoveCmd_OpF9` (2,230, GroupF `0x57798F`), `EventOp_3x` (9,146), `EventOp_7x` (283), `EventOp_6x` (2,574), `EventOp_Ax` (3,317; all four from `EventScript_Op`), `Party_Members_ClearBit40` (12,709, `MoveScript_Flow`), `MoveCmd_OpE9` (3,205, GroupE), `MoveCmd_OpDB` (3,227, from inside `0x57CA80` - so `MoveCmd_OpE9Arc` ran, through the table) |
 | `dragonTransform.txt` | `EventOp_3x` (333) |
 
 Nine of 41 (eight by the whelp route, one of them also by the dragon's) -

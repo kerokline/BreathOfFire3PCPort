@@ -218,7 +218,7 @@ const sh::DataTable kTables[] = {
 };
 const std::uint8_t kKinds[] = {0x18};
 
-// Beyond effect mode's standard regions: none. The leader (ObjTrio), the
+// Beyond effect mode's standard regions: none. The leader (Party_Members), the
 // chapter bytes, Cond_ByteFE, Field_Kind2Z / X and MapView_Redraw, the area
 // block, the story flags and the records are standard.
 
@@ -285,8 +285,8 @@ void Seed(unsigned k) {
     }
     // the leader about the cell seven times in eight
     if (sh::Next() % 8 != 0) {
-        SetLong(Mem(ObjTrio_addr + 0x34), static_cast<std::int32_t>(Around(cx)));
-        SetLong(Mem(ObjTrio_addr + 0x38), static_cast<std::int32_t>(Around(cz)));
+        SetLong(Mem(Party_Members_addr + 0x34), static_cast<std::int32_t>(Around(cx)));
+        SetLong(Mem(Party_Members_addr + 0x38), static_cast<std::int32_t>(Around(cz)));
     }
     if (sh::Half()) Field_Request = 0;
     if (sh::Half()) Frame_Counter &= ~7u;
@@ -342,8 +342,8 @@ void Disturb(U h) {
     switch (h % 8) {
     case 0: SetWord(s + 0x30, (v & 1) ? 0x100u - ((v >> 1) & 0x30) : v >> 1); break;
     case 1: s[8] = static_cast<unsigned char>((v & 1) ? 0u : v >> 1); break;
-    case 2: SetLong(Mem(ObjTrio_addr + 0x34), static_cast<std::int32_t>(v)); break;
-    case 3: SetLong(Mem(ObjTrio_addr + 0x38), static_cast<std::int32_t>(v)); break;
+    case 2: SetLong(Mem(Party_Members_addr + 0x34), static_cast<std::int32_t>(v)); break;
+    case 3: SetLong(Mem(Party_Members_addr + 0x38), static_cast<std::int32_t>(v)); break;
     case 4: SetWord(s + ((v & 1) ? 0x36 : 0x3A), v >> 1); break;
     case 5: s[9] = static_cast<unsigned char>(v % 0x18); break;
     case 6: s[0xA] = static_cast<unsigned char>(v); break;

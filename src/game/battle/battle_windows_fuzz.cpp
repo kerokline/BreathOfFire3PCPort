@@ -111,7 +111,7 @@ std::uint32_t TextHash(const unsigned char* s, unsigned n) {
 
 // --- the cells the functions read again after a call ------------------------
 
-unsigned char* Member(unsigned i) { return At(ObjTrio_addr + at::kObjectStride * i); }
+unsigned char* Member(unsigned i) { return At(Party_Members_addr + at::kObjectStride * i); }
 // A colour row whose CLUT shadow word is inside the randomised region.
 unsigned char SmallRow(std::uint32_t v) { return static_cast<unsigned char>(static_cast<signed char>(v % 12) - 2); }
 

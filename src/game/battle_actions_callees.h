@@ -40,7 +40,7 @@ constexpr ::bof3::image::Va kPhase{0x904AA0};
 constexpr ::bof3::image::Va kRoundFlags{0x904AA8};    // u16 (0x904AA9 its high byte)
 // kEventBattle: now EventBattle_Id (symbols.toml). u8: non-zero, the hook 0x904B6C is called (battle_flow.md)
 constexpr ::bof3::image::Va kQueue{0x904ACC};         // u8 per slot: the actors in turn order, 0xFF a spent slot
-// kQueueAt: now BossSe_RoundSlot (symbols.toml).
+// kQueueAt: now Battle_TurnCursor (symbols.toml).
 constexpr ::bof3::image::Va kQueueEnd{0x904AE3};  // u8 each
 // kBattleEnd: now Battle_EndFlags (symbols.toml). u8
 // The acting actor's block and the target's, 0x10 bytes each and the same
@@ -55,7 +55,7 @@ constexpr ::bof3::image::Va kEventHook{0x904B6C};     // void (*)(int)
 // kApCost: now BattleActions_ApCost (symbols.toml). u8: the AP cost when the action is 0x97
 constexpr ::bof3::image::Va kAbility{0x904B80};       // u16: the action id of the action in hand
 // kPending: now BattleActions_Pending (symbols.toml). u16: a bit per actor with an effect to show
-// kCostShown: now BattleE3_Cost (symbols.toml). u8: the AP cost Skill_ApCost answered
+// kCostShown: now BattleE3_Cost (symbols.toml). u8: the AP cost Ability_ApCost answered
 // kAbilityShown: now BattleE3_SoundSet (symbols.toml). u8: the ability's low byte
 constexpr ::bof3::image::Va kText0{0x904CE0};
 constexpr ::bof3::image::Va kText1{0x904D00};   // Text_Records[0] and [1], 32 bytes each
@@ -67,9 +67,9 @@ constexpr ::bof3::image::Va kStats{0x939FE0};         // 32 bytes: the actor's e
 constexpr ::bof3::image::Va kMsgList{0x939FBC};       // 4 bytes per message (1-based): +0 the enemy, +2 the u16 message id
 // kCancelButtons: now Field_CancelButtons (symbols.toml). u16, Field_CancelButtons
 // kInputHeld: now Input_Held (symbols.toml). u16, Input_Held
-// The actor objects: 0..2 ObjTrio 0x802D40 stride 0x14C, 3.. the enemies
+// The actor objects: 0..2 Party_Members 0x802D40 stride 0x14C, 3.. the enemies
 // 0x93B960 stride 0x128 (actor - 3). Their enemy name records are +0x80.
-// kParty: now ObjTrio (symbols.toml).
+// kParty: now Party_Members (symbols.toml).
 constexpr std::uint32_t kPartyStride = 0x14C;
 // kEnemy: now Battle_Enemies (symbols.toml).
 constexpr std::uint32_t kEnemyStride = 0x128;
@@ -79,7 +79,7 @@ constexpr ::bof3::image::Va kAbilityRecords{0x65C4C8};// 24 bytes per action: +0
 constexpr ::bof3::image::Va kItemRows{0x64B274};      // 4 pointers to u8 tables (battle_flow.md)
 constexpr ::bof3::image::Va kAbilityRows{0x64C1D0};   // u8 by action id
 // kMagicFiles: now Magic_Rows (symbols.toml). 8-byte rows, the u16 DAT file first
-// kTextMiss: now BattleActions_TextMiss (symbols.toml).
+// kTextMiss: now Battle_TextReprisal (symbols.toml).
 // kTextCounter: now BattleActions_TextCounter (symbols.toml). const char* each
 
 // The seven step tables (symbols.toml [[data]]), their entry counts.
@@ -110,8 +110,8 @@ struct Callees {
     unsigned char (__cdecl* action_suits_target)();               // Battle_ActionSuitsTarget 0x453210
     void (__cdecl* remove_from_turn_order)(unsigned);             // Battle_RemoveFromTurnOrder 0x446650
     char* (__cdecl* str_copy_n)(char*, const char*, unsigned);    // Str_CopyN 0x5171A0
-    unsigned char (__cdecl* skill_ap_cost)(unsigned, unsigned, unsigned);   // Skill_ApCost 0x591DB0
-    unsigned char (__cdecl* pick_flag8_member)();                 // Battle_PickFlag8Member 0x4537A0
+    unsigned char (__cdecl* skill_ap_cost)(unsigned, unsigned, unsigned);   // Ability_ApCost 0x591DB0
+    unsigned char (__cdecl* pick_flag8_member)();                 // Battle_PickLearner 0x4537A0
     unsigned char (__cdecl* pick_target)();                       // BattleAction_PickRandomAbility 0x42F9D0
     void (__cdecl* load_for_ability)(unsigned);                   // Magic_LoadForAbility 0x4379D0
     int (__cdecl* file_load_done)();                              // File_LoadDone 0x454810
@@ -124,7 +124,7 @@ struct Callees {
     unsigned char (__cdecl* any_flag_f0)();                       // Battle_AnyFlagF0 0x453190
     void (__cdecl* load_dat)(int);                                // LoadDatFile 0x454590
     void (__cdecl* clut_copy_row)(unsigned);                      // Gfx_ClutStripCopyRow 0x4549F0
-    unsigned char (__cdecl* settle_flag8)();                      // Battle_SettleFlag8 0x453B10
+    unsigned char (__cdecl* settle_flag8)();                      // Battle_LearnSkill 0x453B10
     std::uint32_t (__cdecl* queue_push)(unsigned, unsigned, std::uint32_t);   // BattleQueue_Push 0x44A880
 };
 

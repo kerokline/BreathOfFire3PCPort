@@ -437,12 +437,12 @@ void Report(const char* name, unsigned rounds, unsigned bad, const char* detail)
 void SelfTestFrame(void (__cdecl* theirs)()) {
     constexpr unsigned kRounds = 40000;
     const Region r[] = {
-        R(&Game_AreaNumber, 4),               // and MoveScript_FAWord
+        R(&Game_AreaNumber, 4),               // and MapView_FollowRise
         R(Camera_Matrix, 0x2A),               // to MapView_Redraw, past Field_Kind2Z / X
         R(Camera_Angles, 8),
         R(&Field_Kind2Hold, 0xE),             // to MapView_Elevation's end
         R(&MapView_ScrollX, 4),               // and MapView_ElevationOffset
-        R(MoveScript_F3Divisor), R(AreaMap_Word1E), R(Camera_AnglesDrawn, 8), R(&Camera_ShiftX, 4),
+        R(MapView_FollowStep), R(AreaMap_Word1E), R(Camera_AnglesDrawn, 8), R(&Camera_ShiftX, 4),
         R(Camera_Distance),
     };
     constexpr unsigned n = sizeof r / sizeof r[0];
@@ -456,7 +456,7 @@ void SelfTestFrame(void (__cdecl* theirs)()) {
         Game_AreaNumber = OneIn(4) ? kArea[Next() % 4] : static_cast<unsigned short>(Next() % 0x100);
         static const short kStep[] = {0, 1, 2, 3, 4, 0x10, 0x100, -1};
         const short step = OneIn(8) ? static_cast<short>(Next()) : kStep[Next() % 8];
-        MoveScript_F3Divisor = step;
+        MapView_FollowStep = step;
         // The focus a step or two from where the kind-2 object stands - or on it.
         auto near = [&](std::int32_t kind2, std::uint32_t top) {
             const std::uint32_t on = top - ((static_cast<std::uint32_t>(kind2) & 0xFFFF8000u) >> 8);
@@ -477,7 +477,7 @@ void SelfTestFrame(void (__cdecl* theirs)()) {
             MapView_ElevationOffset =
                 static_cast<unsigned short>(OneIn(2) ? kScroll[Next() % 7] : static_cast<int>(Next() % 0x440) - 0x220);
         }
-        if (OneIn(2)) MoveScript_FAWord = static_cast<unsigned short>(static_cast<int>(Next() % 9) - 4);
+        if (OneIn(2)) MapView_FollowRise = static_cast<unsigned short>(static_cast<int>(Next() % 9) - 4);
         if (OneIn(2)) AreaMap_Word1E = 0;
         MapView_Redraw = static_cast<unsigned char>(OneIn(4) ? Next() : Next() % 4);
         if (!OneIn(4)) {   // the angles as drawn, or one word off
@@ -517,7 +517,7 @@ void SelfTestBuild(void (__cdecl* theirs)()) {
     constexpr unsigned kRounds = 1500;
     const Region r[] = {
         R(DrawLayers, DrawLayers_count * 4), R(DrawTable, DrawTable_count * 4), R(DrawTable_Count), R(Scratch_Swap),
-        R(MapView_Inset), R(MapView_Row), R(MapView_Column), R(Field_InputFlags), R(Cond_ByteFE), R(Cond_AngleFB),
+        R(MapView_Inset), R(MapView_Row), R(MapView_Column), R(Field_InputFlags), R(Cond_ByteFE), R(Camera_Yaw),
         R(Camera_Distance), R(MapView_Origin, 4), R(&Field_Kind2Z, 8), R(MapView_BuildFlags), R(Gfx_BufferIndex),
         R(Draw_OtSlot), R(MapView_CellItems, MapView_CellItems_count), R(AreaMap_Header, 0x800),
         R(reinterpret_cast<short*>(Prim_VertexScratch), 0x20), R(MapView_CornerPtr), R(MapView_ScreenXY, 8),
@@ -537,7 +537,7 @@ void SelfTestBuild(void (__cdecl* theirs)()) {
         const int off_axis = OneIn(4) ? static_cast<int>(Next() % 0x400)
                                       : 0x160 - 50 * static_cast<int>(Next() % 8) + static_cast<int>(Next() % 3) - 1;
         const int angle = 0x200 + (OneIn(2) ? off_axis : -off_axis);
-        Cond_AngleFB = (Next() & 0xFFFF0000u) | static_cast<std::uint16_t>(angle);
+        Camera_Yaw = (Next() & 0xFFFF0000u) | static_cast<std::uint16_t>(angle);
         Camera_Distance = static_cast<short>(OneIn(4) ? static_cast<int>(Next())
                                                       : 650 * (static_cast<int>(Next() % 6) - 2) + static_cast<int>(Next() % 3) - 1);
         static const unsigned char kFE[] = {0x23, 0x23, 0x22, 0x24};

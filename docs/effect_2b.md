@@ -231,7 +231,7 @@ count `+0x16`, shade `+0x17`.
   the timer's word `<< 3`; `_RingsStep` answering 0, a tail jump to
   `Effect_Release`.
 - **`_DrawGlow` `0x474A40`** `(size)`: a draw mode (page (0x380, 0x100), abr
-  1, dtd 1) committed; `_DrawFan(the leader's point - ObjTrio +0x34, +0x38,
+  1, dtd 1) committed; `_DrawFan(the leader's point - Party_Members +0x34, +0x38,
   +0x3C + 0x800000 -, size, 0x60, 0)`.
 - **`_DrawFan` `0x474AC0`**: `EffectKind3B_DrawGlow` with twice the frame's
   parity in the radius (a diff: nothing else differs).

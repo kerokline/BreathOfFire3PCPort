@@ -417,7 +417,7 @@ void SelfTestViewReset(Fn theirs) {
     constexpr unsigned kRounds = 600;
     const Region r[] = {
         R(DrawItems, DrawItems_count),
-        R(Camera_Angles, 8),                 // with Cond_AngleFB and the word after it
+        R(Camera_Angles, 8),                 // with Camera_Yaw and the word after it
         R(&MapView_BuildFlags, 1),
         R(&MapView_FocusX, 0x12),            // FocusZ, Elevation, Column, HeightScale, to MapView_Row
         R(Camera_AnglesDrawn, 8),
@@ -430,8 +430,8 @@ void SelfTestViewReset(Fn theirs) {
         R(&Camera_Distance, 2),
         R(AreaMap_Header, 0x30),             // AreaMap_BytesBase, AreaMap_Word1E
         R(&MapView_ScrollX, 4),              // and MapView_ElevationOffset
-        R(&MoveScript_F3Divisor, 2),
-        R(&MoveScript_FAWord, 2),
+        R(&MapView_FollowStep, 2),
+        R(&MapView_FollowRise, 2),
         R(MapView_CellItems, MapView_CellItems_count),
         R(DrawItemPool_Free, DrawItemPool_Free_count * 2),
         R(&DrawItemPool_Top, 2),

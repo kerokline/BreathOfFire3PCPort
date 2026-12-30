@@ -245,7 +245,7 @@ root's own (junctions to the main checkout's `bof3\DAT`, `BGM`, `SND`),
 crafts' folder. The probe recipe (`tools/recipes/bossfight_probe.txt`,
 `--save bfNN` to choose the craft; generated): ending17's load opening,
 then every 10 recipe frames the field mode `0x66C7E8`, `Game_AreaNumber`,
-`EventBattle_Id` `0x904AAA`, run, step, counter 0, `Cond_ByteFD` and the
+`EventBattle_Id` `0x904AAA`, run, step, counter 0, `Area_ZoneId` and the
 block's area word; every 300 frames the 30 `Sprite_Objects` records' type
 `+6` and tag `+0x9E`; at frame 688 the loaded area's encounter rows 4..7
 (which slots have a kind); circle held 2 frames every 40 frames (the
@@ -312,7 +312,7 @@ frame by frame; the others at 568 by the 10-frame probe). The donor is
 - **Not tried, no owner's route**: 3 (the owner's `nue2` save is chapter 1
   run 9 step 0x11 in area 22 and stalls there with no type-7 actor; `nue`,
   run 8 step 0 in area 23, stalls the same), 4, 5, 6 (zone-dependent:
-  `Cond_ByteFD` is not in the save, the arrival cell picks it), 9, 10, 11,
+  `Area_ZoneId` is not in the save, the arrival cell picks it), 9, 10, 11,
   14, 15, 17..22, 25..27, 30, 31, 33, 34, 36, 37, 49, 51, 52, 53. Each has
   its state in [`boss-fights.md`](boss-fights.md); 25..27 and 36 (and 32)
   have no starter in chapter code (a field script's op F6), so their crafts
@@ -711,7 +711,7 @@ Garr), played up to the room, saved, and recorded the route `geist`
 fight is adult Ryu alone (the frames).
 
 **The crafts' own lesson:** a craft that sets the party must set the party
-set too (block +0x74C, `AreaW0b_PartySet`, with its 0x80 bit): the load
+set too (block +0x74C, `PartySet_Current`, with its 0x80 bit): the load
 brings in the sprites of that row of the set table at
 `MoveScript_EffectArg + 0xC` (row 7: Garr, Rei, adult Ryu; row 0xB: Garr,
 adult Ryu, ...), and a member outside the row runs `Field_MemberSprite`

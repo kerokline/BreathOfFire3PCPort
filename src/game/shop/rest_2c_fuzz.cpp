@@ -98,11 +98,11 @@ constexpr sh::CallSite kCalls586980[] = {{0x16, 0x5869A0}};
 #define R2C_LEAF(name, base, size) #name, base, size, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::name)
 constexpr sh::Shape kM = sh::Shape::kMenu, kS = sh::Shape::kState, kC = sh::Shape::kCall;
 const sh::Clone kAll[] = {
-    {R2C_ROW(MasterFigure_DrawFaded, 0x57F340, 0xD5, kCalls57F340), 0, false, kS},
-    {R2C_ROW(MasterFigure_TurnHome, 0x57F420, 0x2E, kCalls57F420), 0, false, kS},
-    {R2C_ROW(MasterFigure_Settle, 0x57F450, 0x87, kCalls57F450), 0, false, kS},
-    {R2C_ROW(MasterFigure_Hold, 0x57F4E0, 0x5, kCalls57F4E0), 0, false, kS},
-    {R2C_ROW(MasterFigure_TurnOn, 0x57F4F0, 0xC, kCalls57F4F0), 0, false, kS},
+    {R2C_ROW(Shisu_ModelADraw, 0x57F340, 0xD5, kCalls57F340), 0, false, kS},
+    {R2C_ROW(Shisu_ModelASquare, 0x57F420, 0x2E, kCalls57F420), 0, false, kS},
+    {R2C_ROW(Shisu_ModelADrop, 0x57F450, 0x87, kCalls57F450), 0, false, kS},
+    {R2C_ROW(Shisu_ModelAStill, 0x57F4E0, 0x5, kCalls57F4E0), 0, false, kS},
+    {R2C_ROW(Shisu_ModelATurnBack, 0x57F4F0, 0xC, kCalls57F4F0), 0, false, kS},
     {R2C_ROW(InnPrompt_NotEnough, 0x57FA40, 0x6F, kCalls57FA40), 0, false, kM},
     {R2C_ROW(FieldSave_Write, 0x580010, 0xB1, kCalls580010), 0, false, kM},
     {R2C_ROW(FieldSave_Written, 0x5800D0, 0x7F, kCalls5800D0), 0, false, kM},
@@ -122,19 +122,19 @@ const sh::Clone kAll[] = {
     {R2C_LEAF(ShopSell_Leave, 0x582FB0, 0x33), 0, false, kM},
     {R2C_LEAF(ShopSell_SellStep, 0x582FF0, 0xE), 0, false, kM},
     {R2C_LEAF(ShopSell_LeaveWait, 0x583000, 0x16), 0, false, kM},
-    {R2C_LEAF(ShopBrowse_Dispatch, 0x583350, 0xE), 0, false, kM},
-    {R2C_LEAF(ShopBrowse_OpenStep, 0x583360, 0xE), 0, false, kM},
-    {R2C_ROW(ShopBrowse_Open, 0x583370, 0x26, kCalls583370), 0, false, kM},
-    {R2C_LEAF(ShopBrowse_OpenWait, 0x5833A0, 0x22), 0, false, kM},
-    {R2C_LEAF(ShopBrowse_ChooseStep, 0x5833D0, 0xE), 0, false, kM},
-    {R2C_ROW(ShopBrowse_Choose, 0x5833E0, 0x204, kCalls5833E0), 0, false, kM},
-    {R2C_ROW(ShopBrowse_Detail, 0x5835F0, 0x85, kCalls5835F0), 0, false, kM},
-    {R2C_LEAF(ShopBrowse_DetailClose, 0x583680, 0x16), 0, false, kM},
-    {R2C_LEAF(ShopBrowse_CloseStep, 0x5836A0, 0xE), 0, false, kM},
-    {R2C_LEAF(ShopBrowse_CloseNext, 0x5836B0, 0x7), 0, false, kM},
-    {R2C_LEAF(ShopBrowse_End, 0x5836C0, 0x14), 0, false, kM},
+    {R2C_LEAF(MasterList_Dispatch, 0x583350, 0xE), 0, false, kM},
+    {R2C_LEAF(MasterList_OpenStep, 0x583360, 0xE), 0, false, kM},
+    {R2C_ROW(MasterList_Open, 0x583370, 0x26, kCalls583370), 0, false, kM},
+    {R2C_LEAF(MasterList_OpenWait, 0x5833A0, 0x22), 0, false, kM},
+    {R2C_LEAF(MasterList_ChooseStep, 0x5833D0, 0xE), 0, false, kM},
+    {R2C_ROW(MasterList_Choose, 0x5833E0, 0x204, kCalls5833E0), 0, false, kM},
+    {R2C_ROW(MasterList_Detail, 0x5835F0, 0x85, kCalls5835F0), 0, false, kM},
+    {R2C_LEAF(MasterList_DetailClose, 0x583680, 0x16), 0, false, kM},
+    {R2C_LEAF(MasterList_CloseStep, 0x5836A0, 0xE), 0, false, kM},
+    {R2C_LEAF(MasterList_CloseNext, 0x5836B0, 0x7), 0, false, kM},
+    {R2C_LEAF(MasterList_End, 0x5836C0, 0x14), 0, false, kM},
     {R2C_LEAF(ShopResist_Dispatch, 0x5837E0, 0xE), 0, false, kM},
-    {R2C_LEAF(SharedList_Dispatch, 0x584180, 0xE), 0, false, kM},
+    {R2C_LEAF(SkillNotes_Dispatch, 0x584180, 0xE), 0, false, kM},
     {R2C_LEAF(MasterTalk_Reset, 0x585A00, 0x1C), 0, false, kS},
     {R2C_ROW(MasterTalk_PanelsOpen, 0x585A20, 0x21, kCalls585A20), 0, false, kS},
     {R2C_ROW(MasterTalk_PanelsIn, 0x585A50, 0xC9, kCalls585A50), 0, false, kS},
@@ -184,8 +184,8 @@ const Dispatch* DispatchOf(U base) {
 
 const sh::DataTable kTables[] = {
     {Rest_States_addr, 7},        {PartyForm_States_addr, 4},  {ShopSell_States_addr, 4},  {ShopSell_SellSteps_addr, 5},
-    {ShopBrowse_States_addr, 3},      {ShopBrowse_OpenSteps_addr, 2},  {ShopBrowse_ChooseSteps_addr, 3}, {ShopBrowse_CloseSteps_addr, 3},
-    {ShopResist_States_addr, 8},      {SharedList_States_addr, 5}, {MasterTalk_States_addr, 7},      {MasterTalk_IntroSteps_addr, 2},
+    {MasterList_States_addr, 3},      {MasterList_OpenSteps_addr, 2},  {MasterList_ChooseSteps_addr, 3}, {MasterList_CloseSteps_addr, 3},
+    {ShopResist_States_addr, 8},      {SkillNotes_States_addr, 5}, {MasterTalk_States_addr, 7},      {MasterTalk_IntroSteps_addr, 2},
     {MasterTalk_AskSteps_addr, 6},      {MasterTalk_PickSteps_addr, 9},
 };
 
@@ -211,12 +211,12 @@ void Move(U h) {
     case 7: B(AreaW3f_AnswerMarkD1_addr) = static_cast<unsigned char>(v); break;
     case 8: B(Rest2c_TalkSlide_addr) = static_cast<unsigned char>(v % 6); break;
     case 9: B(Field_MemberCount_addr) = static_cast<unsigned char>(v % 4); break;
-    case 10: B(ObjTrio_addr + 0x148 + (v % 3) * at::kObjStride) = static_cast<unsigned char>((v >> 2) % 8); break;
+    case 10: B(Party_Members_addr + 0x148 + (v % 3) * at::kObjStride) = static_cast<unsigned char>((v >> 2) % 8); break;
     case 11: B(Field_Request_addr) = static_cast<unsigned char>(v & 1 ? 2 : v >> 1); break;
-    case 12: B(Rest2c_FigureRgb_addr + v % 3) = static_cast<unsigned char>(h >> 16); break;
-    case 13: B(AreaW0c_TailSub_addr) = static_cast<unsigned char>(v % 18); break;
+    case 12: B(Shisu_ModelARgb_addr + v % 3) = static_cast<unsigned char>(h >> 16); break;
+    case 13: B(FieldTail_Arg_addr) = static_cast<unsigned char>(v % 18); break;
     case 14: B(Win(1, 0xD)) = static_cast<unsigned char>(v & 1 ? 0xFF : v); break;
-    case 15: SetL(Rest2c_FigureY_addr, h); break;
+    case 15: SetL(Shisu_ModelAY_addr, h); break;
     default: break;
     }
 }
@@ -278,7 +278,7 @@ constexpr sh::Answer kG = sh::Answer::kGarbage;
 constexpr U kW = 0xFFFFFFFFu;
 const sh::Callee kCallees[] = {
     // the group's own, called directly (E8 / E9), with what each reads
-    {R2C_OURS(MasterFigure_DrawFaded), 0, {}, kG, 0, 0},
+    {R2C_OURS(Shisu_ModelADraw), 0, {}, kG, 0, 0},
     {R2C_OURS(Save_BuildBlock), 0, {}, kG, 0, 0, {}, &Stir},
     {R2C_OURS(MasterPanel_DrawMember), 4, {0xFFFF, 0xFFFF, 0xFF, 0xFF}, kG, 0, 0, {}, &Stir},
     {R2C_OURS(MasterPanel_DrawStats), 3, {0xFFFF, 0xFFFF, 0xFF}, kG, 0, 0, {}, &Stir},
@@ -306,8 +306,8 @@ const sh::Callee kCallees[] = {
     {R2C_OURS(SaveMenu_DrawSlots), 3, {kW, kW, kW}, kG, 0, 0},
     {R2C_OURS(Save_WriteFile), 2, {kW, kW}, kG, 0, 0, {16, 0}, &WriteAnswer, nullptr, true},
     {R2C_OURS(Party_RestoreAll), 1, {kW}, kG, 0, 0, {}, &Stir},
-    {R2C_OURS(ShopBrowse_InitWindows), 0, {}, kG, 0, 0, {}, &Stir},
-    {R2C_OURS(ShopBrowse_OpenDetail), 0, {}, kG, 0, 0, {}, &Stir},
+    {R2C_OURS(MasterList_InitWindows), 0, {}, kG, 0, 0, {}, &Stir},
+    {R2C_OURS(MasterList_OpenDetail), 0, {}, kG, 0, 0, {}, &Stir},
     {R2C_OURS(Input_AutoRepeat), 1, {kW}, kG, 0, 0, {}, &KeysAnswer},
     {R2C_OURS(Sound_PlayEffect), 1, {0xFFFF}, kG, 0, 0, {}, &Stir},
     {R2C_OURS(AreaMap_Elevation), 2, {kW, kW}, kG, 0, 0, {}, &ElevationAnswer},
@@ -320,7 +320,7 @@ const sh::Callee kCallees[] = {
 // Beyond the harness's field regions (which hold the menu block, the style byte
 // and records 0x903A70..0x903A93, Cond_Flags with the story flags, the party
 // list and the zenny, the save block's 0x904098..0x904160 and
-// 0x904560..0x904700, ObjTrio with Field_Members, the text scratch, the packet
+// 0x904560..0x904700, Party_Members with Field_Members, the text scratch, the packet
 // cursor, the camera turn's cells with Field_InputFlags, the buttons'
 // 0x90358C..0x904593).
 const sh::Region kRegions[] = {
@@ -373,15 +373,15 @@ void SeedWindows() {
 }
 
 void SeedMaster() {
-    B(AreaW0c_TailSub_addr) = static_cast<unsigned char>(PickOf(9, 9, 0, 1, 17, sh::Next() % 18, sh::Next() % 18));
+    B(FieldTail_Arg_addr) = static_cast<unsigned char>(PickOf(9, 9, 0, 1, 17, sh::Next() % 18, sh::Next() % 18));
     B(Field_Request_addr) = static_cast<unsigned char>(PickOf(2, 2, 0, 1, sh::Next()));
     B(Rest2c_TalkSlide_addr) = static_cast<unsigned char>(PickOf(0, 1, 1, 3, 4, 5, sh::Next()));
     B(Field_MemberCount_addr) = static_cast<unsigned char>(PickOf(0, 1, 2, 3, 3));
-    const unsigned char master = B(AreaW0c_TailSub_addr);
+    const unsigned char master = B(FieldTail_Arg_addr);
     const bool all = sh::Half();
     for (unsigned i = 0; i < 3; ++i) {
         const auto record = static_cast<unsigned char>(sh::Next() % 8);
-        B(ObjTrio_addr + 0x148 + i * at::kObjStride) = record;
+        B(Party_Members_addr + 0x148 + i * at::kObjStride) = record;
         B(CharacterRecords_addr + 0x1F + record * at::kRecordStride) =
             static_cast<unsigned char>(all || sh::Half() ? master : PickOf(0xFF, master + 1u, sh::Next()));
     }
@@ -391,21 +391,21 @@ void SeedMaster() {
 
 void SeedFigure() {
     const unsigned char step = static_cast<unsigned char>(PickOf(0, 1, 2, 0x2A, 0x55, sh::Next()));
-    B(Rest2c_FigureFade_addr) = step;
+    B(Shisu_Given_addr + 3) = step;
     const U t = 3u * step;
     for (unsigned i = 0; i < 3; ++i)
-        B(Rest2c_FigureRgb_addr + i) = static_cast<unsigned char>(PickOf(t, t + 1, t - 1, 0xFF - t, 0xFE - t, 0, 0xFF, sh::Next()));
-    B(Rest2c_FigureScaleIndex_addr) = static_cast<unsigned char>(sh::Often() ? sh::Next() % 21 : sh::Next());
-    SetL(Rest2c_FigureAngle_addr, PickOf(0, 0x1000, 0x40, 0xFC0, 0x1040, 0x20, sh::Next()));
-    SetL(Rest2c_FigureLift_addr, PickOf(0, 1, 2, sh::Next() % 8, sh::Next()));
+        B(Shisu_ModelARgb_addr + i) = static_cast<unsigned char>(PickOf(t, t + 1, t - 1, 0xFF - t, 0xFE - t, 0, 0xFF, sh::Next()));
+    B(Shisu_ModelAScaleIndex_addr) = static_cast<unsigned char>(sh::Often() ? sh::Next() % 21 : sh::Next());
+    SetL(Shisu_ModelAAngle_addr, PickOf(0, 0x1000, 0x40, 0xFC0, 0x1040, 0x20, sh::Next()));
+    SetL(Shisu_ModelBScale_addr, PickOf(0, 1, 2, sh::Next() % 8, sh::Next()));
     // the height around the target for one of the elevation stand-in's heights
     g_height = sh::Next() % (sizeof kHeights / sizeof kHeights[0]);
     const U e = kHeights[g_height];
-    const U lift = static_cast<U>(move_script::Long(sh::Mem(Rest2c_FigureLift_addr)));
+    const U lift = static_cast<U>(move_script::Long(sh::Mem(Shisu_ModelBScale_addr)));
     const U target = (static_cast<U>(static_cast<int>(static_cast<short>(e))) << 16) + lift * 0xA00u;
     const U fall = static_cast<U>(static_cast<int>(((static_cast<U>(static_cast<int>(static_cast<short>(e))) + 0x200u) << 16) - target) / 16);
     // y - fall lands on the target, one either side, or far
-    SetL(Rest2c_FigureY_addr, PickOf(target + fall, target + fall, target + fall + 1, target + fall - 1, target + 0x100000,
+    SetL(Shisu_ModelAY_addr, PickOf(target + fall, target + fall, target + fall + 1, target + fall - 1, target + 0x100000,
                               target - 0x100000, sh::Next()));
 }
 
@@ -432,7 +432,7 @@ void Seed(unsigned k) {
     SeedWindows();
     SeedMaster();
     SeedFigure();
-    B(AreaW0b_PartySet_addr) = static_cast<unsigned char>(PickOf(5, 0x85, 0xC, 0x8C, 0, sh::Next()));
+    B(PartySet_Current_addr) = static_cast<unsigned char>(PickOf(5, 0x85, 0xC, 0x8C, 0, sh::Next()));
     B(Cond_Flags_addr + 0xd2) = static_cast<unsigned char>(PickOf(4, 4, 0, 1, 2, sh::Next() % 24));
     B(Cond_Flags_addr + 0xd2 + 1) = static_cast<unsigned char>(PickOf(4, 0, sh::Next() % 24));
     B(Cond_Flags_addr + 0xd2 + 2) = static_cast<unsigned char>(PickOf(4, 3, sh::Next() % 24));

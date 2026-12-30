@@ -107,7 +107,7 @@ S32BattleE5 S16BattleE5(std::uint16_t v) { return static_cast<std::int16_t>(v); 
 
 unsigned char* Ptr(U cell) { return move_script::At(L(cell)); }
 
-unsigned char* PartyBattleE5(unsigned member) { return move_script::At(::bof3::Img(ObjTrio_addr) + member * battle_e5::at::kPartyStride); }
+unsigned char* PartyBattleE5(unsigned member) { return move_script::At(::bof3::Img(Party_Members_addr) + member * battle_e5::at::kPartyStride); }
 
 // The callees nobody owns yet, by address (battle_e5_callees.h).
 using Void0 = void (__cdecl*)();
@@ -267,7 +267,7 @@ U Addr(const void* p) { return Low32(p); }
 
 // The party's records and the enemies' objects as the originals index them:
 // unchecked (an actor past 2 reaches past the three members, as there).
-unsigned char* PartyBattleE6(unsigned member) { return move_script::At(::bof3::Img(ObjTrio_addr) + (member & 0xFFu) * battle_e6::at::kPartyStride); }
+unsigned char* PartyBattleE6(unsigned member) { return move_script::At(::bof3::Img(Party_Members_addr) + (member & 0xFFu) * battle_e6::at::kPartyStride); }
 
 unsigned char* EnemyBattleE6(unsigned index) { return move_script::At(::bof3::Img(Battle_Enemies_addr) + index * battle_e6::at::kEnemyStride); }
 
@@ -289,7 +289,7 @@ U Percent100(U value, std::int32_t percent) { return BH_AT(Percent, battle_e6::a
 void BackUpParty() {
     const unsigned n = B(::bof3::Img(battle_e6::at::kPartyCount.v));
     if (n == 0) return;
-    for (U i = 0; i < n * battle_e6::at::kPartyStride; i += 4) SetL(move_script::At(::bof3::Img(battle_e6::at::kPartyBackup.v) + i), LBattleE6(move_script::At(::bof3::Img(ObjTrio_addr) + i)));
+    for (U i = 0; i < n * battle_e6::at::kPartyStride; i += 4) SetL(move_script::At(::bof3::Img(battle_e6::at::kPartyBackup.v) + i), LBattleE6(move_script::At(::bof3::Img(Party_Members_addr) + i)));
 }
 
 // The first stat of a form (the u16 at +0xC0, +0xA0 and +0x98): `percent` of
@@ -380,7 +380,7 @@ using move_script::Word;
 namespace {
 
 // Actor records, indexed in 32 bits as the originals' lea chains do.
-unsigned char* Party(std::uint32_t i) { return At(::bof3::Img(ObjTrio_addr) + i * at::kPartyStride); }
+unsigned char* Party(std::uint32_t i) { return At(::bof3::Img(Party_Members_addr) + i * at::kPartyStride); }
 
 unsigned char* Enemy(std::uint32_t i) { return At(::bof3::Img(Battle_Enemies_addr) + i * at::kEnemyStride); }
 
@@ -470,12 +470,12 @@ using S32Rest3d = std::int32_t;
 S32Rest3d S16Rest3d(U v) { return static_cast<std::int16_t>(static_cast<std::uint16_t>(v)); }
 
 // An actor's record as the originals index it: the low byte, 0..2 a party
-// member (ObjTrio, 0x14C), else an enemy object at (actor - 3) * 0x128 - in
+// member (Party_Members, 0x14C), else an enemy object at (actor - 3) * 0x128 - in
 // 32 bits, unbounded either way (an index past the records reads or writes
 // whatever lies there, on both sides).
 bool IsMember(U actor) { return (actor & 0xFF) <= 2; }
 
-U PartyAt(U actor) { return ::bof3::Img(ObjTrio_addr) + (actor & 0xFF) * rest_3d::at::kPartyStride; }
+U PartyAt(U actor) { return ::bof3::Img(Party_Members_addr) + (actor & 0xFF) * rest_3d::at::kPartyStride; }
 
 U EnemyAt(U actor) { return ::bof3::Img(Battle_Enemies_addr) + ((actor & 0xFF) - 3u) * rest_3d::at::kEnemyStride; }
 
@@ -684,10 +684,10 @@ const Callees kOriginals = {
     Sprite_SetAnimationBank,
     Sprite_UpdateScreen,
     // rebound 2026-09-29 (round twelve, BE6): the values unchanged, the fuzz keys on them
-    Raw<unsigned char (__cdecl*)(unsigned)>(::bof3::Code(bof3::addr::Battle_MemberRollByAction)),
-    Raw<unsigned char (__cdecl*)(unsigned)>(::bof3::Code(bof3::addr::Battle_ActionBitSet)),
-    Raw<unsigned char (__cdecl*)(unsigned)>(::bof3::Code(bof3::addr::Battle_MemberListFull)),
-    Battle_MemberCoinFlip,
+    Raw<unsigned char (__cdecl*)(unsigned)>(::bof3::Code(bof3::addr::Battle_LearnRoll)),
+    Raw<unsigned char (__cdecl*)(unsigned)>(::bof3::Code(bof3::addr::Battle_SkillKnown)),
+    Raw<unsigned char (__cdecl*)(unsigned)>(::bof3::Code(bof3::addr::Battle_SkillListFull)),
+    Battle_CannotLearnRoll,
     Raw<unsigned char (__cdecl*)(unsigned)>(::bof3::Code(bof3::addr::Battle_AutoTargetCheck)),   // R4A's (round 14): by address, the value unchanged
     Raw<void (__cdecl*)(unsigned)>(::bof3::Code(bof3::addr::Battle_MemberAutoFixed)),            // R4A's
     Raw<void (__cdecl*)()>(::bof3::Code(bof3::addr::Battle_PickEnemyTarget)),
@@ -728,19 +728,19 @@ extern "C" unsigned char __cdecl Battle_StatusResistedMask(unsigned actor, unsig
     return Roll(a, d, rate);
 }
 
-// original 0x44F940: the roll on Battle_StatusResistRate20 (the ability's mask).
-extern "C" unsigned char __cdecl Battle_StatusResisted20(unsigned actor, unsigned target) {
+// original 0x44F940: the roll on Battle_HolyResistRate (the ability's mask).
+extern "C" unsigned char __cdecl Battle_HolyResisted(unsigned actor, unsigned target) {
     (void)actor;
     const S32Rest3d a = RollAttack();
     const S32Rest3d d = RollDefence();
-    const U rate = static_cast<U>(BH_CALL(Battle_StatusResistRate20)(target, AbilityMask()));
+    const U rate = static_cast<U>(BH_CALL(Battle_HolyResistRate)(target, AbilityMask()));
     return Roll(a, d, rate);
 }
 
 // original 0x44FA10: the other rate - the s16 of 0x64E98C by the class byte
 // +0xB4 (enemy +0xC4) when the mask's byte has 0x20, else 0 (so its roll is
 // never "cannot be resisted").
-extern "C" int __cdecl Battle_StatusResistRate20(unsigned actor, unsigned mask) {
+extern "C" int __cdecl Battle_HolyResistRate(unsigned actor, unsigned mask) {
     if ((mask & 0x20) == 0) return 0;
     const unsigned char c = IsMember(actor) ? PartyRest3d(actor)[0xB4] : EnemyRest3d(actor)[0xC4];
     return S16Rest3d(W(::bof3::Img(rest_3d::at::kResistRates20.v) + 2u * c));
@@ -756,7 +756,7 @@ extern "C" unsigned char __cdecl Battle_StatusResisted80(unsigned attacker, unsi
     return Roll(a, d, rate);
 }
 
-// original 0x44FB30 (23 sites in R3B and R3C, ten here, Effect_QuarterAttack's
+// original 0x44FB30 (23 sites in R3B and R3C, ten here, Effect_CriticalQuarterChance's
 // tail): the round flags' 0x2000 (0x904AA9 bit 5: no hit sound or pop-up), and
 // the target's +0x130 bit 9 set (no hit pose) and +0x12C bit 0 cleared (the
 // damage pop-up's flag; an enemy's +0x110 and +0x10C).
@@ -1578,7 +1578,7 @@ extern "C" void __cdecl DragonForm_Transform(void) {
     BattleE6_FormGroup = group;
     const unsigned who = Actor();
     B(::bof3::Img(battle_e6::at::kHistoryForm.v)) = static_cast<unsigned char>((group << 5) + (form & 0x1F));
-    BattlePhases_B89 = form;
+    DragonForm_Current = form;
     BH_CALL(Battle_RecalcStats)(who);
 }
 
@@ -2139,7 +2139,7 @@ extern "C" unsigned char __cdecl BattleFxTrail_Start(void) {
 // enemies - and answers 1 if any hit; a single target answers 1 on a hit.
 // The single target is read again after each call, as the original does.
 // Rand's remainder is the signed one of idiv.
-extern "C" unsigned char __cdecl Battle_RollPendingFlag(void) {
+extern "C" unsigned char __cdecl Battle_RollInstantKill(void) {
     const unsigned char kind = Field_State[0x92];
     if (kind != 0x1B && kind != 0x3F && kind != 0x44) return 0;
     const unsigned char t = TargetBattleSprites();
@@ -2193,9 +2193,9 @@ extern "C" unsigned char __cdecl Battle_RollPendingFlag(void) {
 extern "C" unsigned char __cdecl Battle_AutoTargetCheck(unsigned actor) {
     const U flags = UL(::bof3::Img(rest_4a::at::kBattleFlags.v));
     if (!(flags & 0x4000)) return 1;
-    const unsigned char out = SH_CALL(Battle_ActorIsOut)((flags & 0xFFFFFF00u) | BattlePhases_B8B);
+    const unsigned char out = SH_CALL(Battle_ActorIsOut)((flags & 0xFFFFFF00u) | Battle_ForcedTarget);
     if (out) return 1;
-    const unsigned char forced = BattlePhases_B8B;
+    const unsigned char forced = Battle_ForcedTarget;
     const auto a = static_cast<unsigned char>(actor);
     if (forced == a) return 1;
     if (a < 3) {
@@ -2376,7 +2376,7 @@ extern "C" void __cdecl Battle_RecalcStats(unsigned actor) {
     unsigned index;
     if ((actor & 0xFF) <= 2) {
         index = actor & 0xFF;
-        BH_CALL(Battle_RecalcMemberStats)(move_script::At(::bof3::Img(ObjTrio_addr) + 0x80 + index * battle_e6::at::kPartyStride), actor);
+        BH_CALL(Battle_RecalcMemberStats)(move_script::At(::bof3::Img(Party_Members_addr) + 0x80 + index * battle_e6::at::kPartyStride), actor);
     } else {
         index = (actor - 3) & 0xFF;
         unsigned char* const e = EnemyBattleE6(index);
@@ -2437,7 +2437,7 @@ extern "C" void __cdecl Battle_RecalcMemberStats(unsigned char* view, unsigned m
         member_rec->atk = static_cast<std::uint16_t>(member_rec->atk + member_rec->def);
         member_rec->def = 0;
     }
-    if ((r[0x134] & 2) && BattlePhases_B89 == 0x16) {
+    if ((r[0x134] & 2) && DragonForm_Current == 0x16) {
         r[0xBB] = static_cast<unsigned char>(r[0xBB] + 0x1E);
         r[0xBA] = static_cast<unsigned char>(r[0xBA] + 0x1E);
         r[0xBB] = static_cast<unsigned char>(Percent100(r[0xBB], 100));
@@ -2452,10 +2452,10 @@ extern "C" void __cdecl Battle_RecalcMemberStats(unsigned char* view, unsigned m
 // original 0x4537A0 (no PSX twin found): picks a party member for the current
 // action and sets its flag bit 3 and state 0xA, answering 1; 0 when none
 // qualifies. The test is 0x453910 when bit 9 of the action record's u16 +4
-// is set, else Battle_MemberCoinFlip. A single party target that passes is
+// is set, else Battle_CannotLearnRoll. A single party target that passes is
 // taken (the target byte read again as a dword); otherwise every member is
 // tested and one of those that pass is drawn by Rand, signed remainder.
-extern "C" unsigned char __cdecl Battle_PickFlag8Member(void) {
+extern "C" unsigned char __cdecl Battle_PickLearner(void) {
     unsigned char passed[3] = {};
     unsigned char count = 0;
     const bool second = ((battle_sprites::Word(ActionRecord(CurrentAction()) + 4) >> 9) & 1) != 0;
@@ -2478,10 +2478,10 @@ extern "C" unsigned char __cdecl Battle_PickFlag8Member(void) {
     return 1;
 }
 
-// original 0x453910 (Battle_PickFlag8Member's test when the action record's
+// original 0x453910 (Battle_PickLearner's test when the action record's
 // +4 has bit 9): 0 when the member is out, lacks +0x130 bit 0, its +0x124 is
-// not the actor, the action's bit (Battle_ActionBitSet of 0x904B40's byte +2)
-// is set or its list is full (Battle_MemberListFull); else 1 when Rand leaves
+// not the actor, the action's bit (Battle_SkillKnown of 0x904B40's byte +2)
+// is set or its list is full (Battle_SkillListFull); else 1 when Rand leaves
 // no remainder by the odds of the action row's high nibble (0x65C4D9 + 0x18
 // by 0x904B40's word +2; 0x64F104 when the member's character index
 // (Character_IndexById 0x66972C by its +0x89) is 6, else 0x64F0FC). The original divides by the
@@ -2489,21 +2489,21 @@ extern "C" unsigned char __cdecl Battle_PickFlag8Member(void) {
 // DIVERGENCE DIV-0226 (src/game/core/cheats.cpp): under BOF3X_LEARN=1 the
 // answer is 1 whatever the roll; Rand is called and the odds are read as
 // before.
-extern "C" unsigned char __cdecl Battle_MemberRollByAction(unsigned member) {
+extern "C" unsigned char __cdecl Battle_LearnRoll(unsigned member) {
     if (BH_CALL(Battle_ActorIsOut)(member) != 0) return 0;
     unsigned char* const r = PartyBattleE6(member);
     auto* const member_rec = rv::As<records::PartyMember>(r);
     if (!(r[0x130] & 1)) return 0;
     if (r[0x124] != B(::bof3::Img(battle_e6::at::kActor.v))) return 0;
-    if (BH_CALL(Battle_ActionBitSet)(move_script::At(BattleSprites_Action)[2]) != 0) return 0;
-    if (BH_CALL(Battle_MemberListFull)(member) != 0) return 0;
+    if (BH_CALL(Battle_SkillKnown)(move_script::At(BattleSprites_Action)[2]) != 0) return 0;
+    if (BH_CALL(Battle_SkillListFull)(member) != 0) return 0;
     const U table = Character_IndexById[member_rec->char_id] == 6 ? ::bof3::Img(battle_e6::at::kRollOddsB.v) : ::bof3::Img(battle_e6::at::kRollOdds.v);
     const unsigned id = move_script::Word(move_script::At(BattleSprites_Action) + 2);
     const unsigned nibble = move_script::At(::bof3::Img(battle_e6::at::kActionRows.v) + id * battle_e6::at::kActionRowStride)[0] >> 4;
     const unsigned odds = move_script::At(table)[nibble];
     const int roll = BH_CALL(Rand)();
     if (odds == 0)
-        bof3::Fatal("Battle_MemberRollByAction: the odds for action 0x%X (nibble %u of 0x%X) are 0 - the original divides by "
+        bof3::Fatal("Battle_LearnRoll: the odds for action 0x%X (nibble %u of 0x%X) are 0 - the original divides by "
                     "them (docs/battle_e6.md section 7)",
                     id, nibble, (unsigned)table);
     if (Cheats_LearnAlways()) return 1;   // DIV-0226
@@ -2513,7 +2513,7 @@ extern "C" unsigned char __cdecl Battle_MemberRollByAction(unsigned member) {
 // original 0x453A10 (0x800A76E0; PSX 0x800A76E0): 0 if member `i` is out, lacks flag bit 0,
 // its byte +0x124 is not the acting actor, or 0x453AC0 says so; else a coin
 // flip, 1 on an even Rand (the signed remainder's low byte tested).
-extern "C" unsigned char __cdecl Battle_MemberCoinFlip(unsigned i) {
+extern "C" unsigned char __cdecl Battle_CannotLearnRoll(unsigned i) {
     if (battle_sprites::g.actor_out(i)) return 0;
     unsigned char* const p = Party(i & 0xFFu);
     if (!(p[0x130] & 1)) return 0;
@@ -2524,14 +2524,14 @@ extern "C" unsigned char __cdecl Battle_MemberCoinFlip(unsigned i) {
 
 // original 0x453A90 (PSX 0x800A77B4): bit (action & 31) of the dword 0x904088 + 4 (action >> 5)
 // set: 1, else 0 (the action's low byte).
-extern "C" unsigned char __cdecl Battle_ActionBitSet(unsigned action) {
+extern "C" unsigned char __cdecl Battle_SkillKnown(unsigned action) {
     const unsigned a = action & 0xFF;
     return (LBattleE6(move_script::At(::bof3::Img(Cond_Flags_addr) + 0xf8 + (a >> 5) * 4)) >> (a & 31)) & 1 ? 1 : 0;
 }
 
 // original 0x453AC0 (PSX 0x800A77E4): 1 when every one of the member's ten bytes +0xFE.. is
 // not 0, else 0.
-extern "C" unsigned char __cdecl Battle_MemberListFull(unsigned member) {
+extern "C" unsigned char __cdecl Battle_SkillListFull(unsigned member) {
     const unsigned char* const r = PartyBattleE6(member);
     for (unsigned i = 0; i < 10; ++i)
         if (r[0xFE + i] == 0) return 0;
@@ -2545,7 +2545,7 @@ extern "C" unsigned char __cdecl Battle_MemberListFull(unsigned member) {
 // 0x904088 set, and the answer becomes 1; without bit 3, the flags are
 // stored back unchanged (the original's `and al, 0xF7` of a clear bit). The
 // action pointer and id are read again after every call.
-extern "C" unsigned char __cdecl Battle_SettleFlag8(void) {
+extern "C" unsigned char __cdecl Battle_LearnSkill(void) {
     unsigned char answer = 0;
     for (unsigned i = 0; i <= 2; ++i) {
         auto* const member_rec = rv::As<records::PartyMember>(Party(i));
@@ -2558,8 +2558,8 @@ extern "C" unsigned char __cdecl Battle_SettleFlag8(void) {
         if (battle_sprites::g.action_flag(Ptr(battle_sprites::At(::bof3::Img(BattleSprites_Action_addr)))[2])) continue;
         const std::uint16_t action = CurrentAction();
         if (ActionRecord(action)[5] & 2) {
-            battle_sprites::g.inventory_put(action, i, 0, 1);
-            battle_sprites::g.inventory_put(Ptr(battle_sprites::At(::bof3::Img(BattleSprites_Action_addr)))[2], member_rec->char_index, 0, 0);
+            battle_sprites::g.ability_list_add(action, i, 0, 1);
+            battle_sprites::g.ability_list_add(Ptr(battle_sprites::At(::bof3::Img(BattleSprites_Action_addr)))[2], member_rec->char_index, 0, 0);
             const std::uint16_t again = CurrentAction();
             OrLong(battle_sprites::At(::bof3::Img(Cond_Flags_addr) + 0xf8 + (again >> 5) * 4u), 1u << (again & 31));
         }
@@ -2811,9 +2811,9 @@ extern "C" unsigned char __cdecl Battle_MemberOutAction(unsigned i) {
 }
 
 // original 0x454260 (no PSX twin paired): 1 when the member's action word
-// (ObjTrio + 0x126 of the argument's low byte, unchecked) is 0xE or 0x128.
+// (Party_Members + 0x126 of the argument's low byte, unchecked) is 0xE or 0x128.
 extern "C" unsigned char __cdecl Battle_MemberActionIs0E(unsigned member) {
-    const unsigned short w = move_script::Word(move_script::At(::bof3::Img(ObjTrio_addr) + 0x126 + rest_4a::at::kMemberStride * (member & 0xFFu)));
+    const unsigned short w = move_script::Word(move_script::At(::bof3::Img(Party_Members_addr) + 0x126 + rest_4a::at::kMemberStride * (member & 0xFFu)));
     if (w == 0xE) return 1;
     return w == 0x128 ? 1 : 0;
 }
@@ -2825,7 +2825,7 @@ extern "C" unsigned char __cdecl Battle_MemberActionIs0E(unsigned member) {
 // the target 0x904B44 the answer.
 extern "C" void __cdecl Battle_MemberAutoFixed(unsigned member) {
     const U m = member & 0xFFu;
-    auto odds = static_cast<signed char>(move_script::At(::bof3::Img(ObjTrio_addr) + 0x142 + rest_4a::at::kMemberStride * m)[0]);
+    auto odds = static_cast<signed char>(move_script::At(::bof3::Img(Party_Members_addr) + 0x142 + rest_4a::at::kMemberStride * m)[0]);
     if (odds > 5) odds = 5;
     const int r = SH_CALL(Rand)();
     const int roll = r % 20;
@@ -2836,7 +2836,7 @@ extern "C" void __cdecl Battle_MemberAutoFixed(unsigned member) {
         const int r2 = SH_CALL(Rand)();
         target = SH_CALL(Battle_DefaultTarget)((static_cast<U>(r2) & 0xFFFFFF00u) | static_cast<unsigned char>((r2 & 7) + 3));
     }
-    move_script::At(::bof3::Img(ObjTrio_addr) + 0x125 + rest_4a::at::kMemberStride * m)[0] = 1;
+    move_script::At(::bof3::Img(Party_Members_addr) + 0x125 + rest_4a::at::kMemberStride * m)[0] = 1;
     move_script::At(::bof3::Img(rest_4a::at::kAutoMode.v))[0] = 1;
     move_script::At(::bof3::Img(rest_4a::at::kTarget.v))[0] = target;
 }
@@ -3062,8 +3062,8 @@ void DragonCmdFromBattleE5_Inject() {
 void DragonCmd_Inject() {
     BOF3_INJECT(Battle_StatusResistRate);
     BOF3_INJECT(Battle_StatusResistedMask);
-    BOF3_INJECT(Battle_StatusResisted20);
-    BOF3_INJECT(Battle_StatusResistRate20);
+    BOF3_INJECT(Battle_HolyResisted);
+    BOF3_INJECT(Battle_HolyResistRate);
     BOF3_INJECT(Battle_StatusResisted80);
     BOF3_INJECT(Effect_NoHitReaction);
     BOF3_INJECT(Effect_RollStatStepQuiet);
@@ -3145,7 +3145,7 @@ void DragonCmd_Inject() {
     BOF3_INJECT(BattleFxPose_WaitOwner);
     BOF3_INJECT(BattleFxTrail_Dispatch);
     BOF3_INJECT(BattleFxTrail_Start);
-    BOF3_INJECT(Battle_RollPendingFlag);
+    BOF3_INJECT(Battle_RollInstantKill);
     BOF3_INJECT(Battle_AutoTargetCheck);
     BOF3_INJECT(Battle_RandomLiveMember);
     BOF3_INJECT(Battle_RandomLiveEnemy);
@@ -3156,19 +3156,19 @@ void DragonCmd_Inject() {
     BOF3_INJECT(Battle_ItemSuitsTarget);
     BOF3_INJECT(Battle_RecalcStats);
     BOF3_INJECT(Battle_RecalcMemberStats);
-    BOF3_INJECT(Battle_PickFlag8Member);
-    BOF3_INJECT(Battle_MemberRollByAction);
-    BOF3_INJECT(Battle_MemberCoinFlip);
-    // DIV-0226 answers in Battle_MemberRollByAction; Capcom's body would roll
+    BOF3_INJECT(Battle_PickLearner);
+    BOF3_INJECT(Battle_LearnRoll);
+    BOF3_INJECT(Battle_CannotLearnRoll);
+    // DIV-0226 answers in Battle_LearnRoll; Capcom's body would roll
     // as before and the cheat would be silently off. After the bind: IsEnabled
     // answers "not ours" for a function no Inject has named yet.
-    if (!bof3::IsEnabled(bof3::addr::Battle_MemberRollByAction)) {
-        if (Cheats_LearnAlways()) bof3::Fatal("BOF3X_LEARN=1 needs Battle_MemberRollByAction ours, and it is disabled");
-        Cheats_Forbid(Cheat::Learn, "Battle_MemberRollByAction is not ours in this start");   // DIV-0258: not from the pages either
+    if (!bof3::IsEnabled(bof3::addr::Battle_LearnRoll)) {
+        if (Cheats_LearnAlways()) bof3::Fatal("BOF3X_LEARN=1 needs Battle_LearnRoll ours, and it is disabled");
+        Cheats_Forbid(Cheat::Learn, "Battle_LearnRoll is not ours in this start");   // DIV-0258: not from the pages either
     }
-    BOF3_INJECT(Battle_ActionBitSet);
-    BOF3_INJECT(Battle_MemberListFull);
-    BOF3_INJECT(Battle_SettleFlag8);
+    BOF3_INJECT(Battle_SkillKnown);
+    BOF3_INJECT(Battle_SkillListFull);
+    BOF3_INJECT(Battle_LearnSkill);
     BOF3_INJECT(Formation_ApplyStatMods);
     BOF3_INJECT(Battle_SetDamagePopup);
     BOF3_INJECT(Battle_SetApPopup);

@@ -45,7 +45,7 @@ sibling has one and the PC code reads the same (five: section 1 says which).
 | `0x446DE0` | `BattleEnd_EnterStep1` | 0x16 | | helper |
 | `0x446E00` | `BattleEnd_EnterStep2` | 0x16 | | helper |
 | `0x446E20` | `BattleEnd_EnterStep3` | 0x16 | | helper |
-| `0x447F40` | `ItemMenu_SetupForMember` | 0x8C | | helper |
+| `0x447F40` | `BattleAbilityMenu_SetupForMember` | 0x8C | | helper |
 | `0x448BA0` | `BattleItemCmd_SideBegin` | 0x51 | in `0x447F40` | step (`0x904AA4`) |
 | `0x448C00` | `BattleItemCmd_SidePick` | 0x7C | in `0x447F40` | step |
 | `0x448CA0` | `BattleItemCmd_EquipMenu` | 0x138 | in `0x447F40` | step |
@@ -136,7 +136,7 @@ entries 5 and 6: `jmp [0x64E4A0 / 0x64E4B0 + 4 x (dword 0x904AA4 & 0xFF)]`),
   without clearing its upper half (the caller's), which the `and eax,
   0xFFFF` after the loop makes unobservable.
 - **`Battle_SetHpChange(actor)`** (PSX `0x801DCEC0` [call-anchored];
-  `BattleStep_Status80`): with status 0x80 the HP change word (`+0x128` a
+  `BattleStep_Poison`): with status 0x80 the HP change word (`+0x128` a
   member, `+0x108` an enemy) is `((hp * 10) / 10 + 5) / 10` - a tenth,
   rounded - of HP `+0x98` / `+0xA4`.
 - **`Battle_ReloadPartyRecords()`** (PSX `0x801DD054`, **the sibling's name**
@@ -260,7 +260,7 @@ puts the old one back.
 - **`BattleEquip_RemoveSlot`** (PSX `0x80097BE0` [gap89]): the slot at the
   cursor taken off (not slot 0, not an empty one): `Inventory_Add(0x64E4EC[slot],
   item, 1)`, the slot cleared, the same refresh; al 1.
-- **`ItemMenu_SetupForMember`** (PSX `0x80094FB0` [call-anchored]; BE5's
+- **`BattleAbilityMenu_SetupForMember`** (PSX `0x80094FB0` [call-anchored]; BE5's
   four Dragon-run steps `0x450200`, `0x450680`, `0x450A70`, `0x450EF0`):
   record 16 as a list with the menu actor's `+5` as its category byte, the
   hand off. The plan's "target picker `0x447F40`" is this; it picks nothing.
@@ -286,8 +286,8 @@ same, and were transferred after reading each.
   0x38, else `0x64E524`'s; + 8 on the second attempt; + 8 once for a member
   not out with `+0x91` bit 0x20; at most 0x40.
 - **`Escape_Begin`**: banner of the text at `0x669E08`; window 4's `+3`;
-  `MoveScript_F3Divisor` 0x20; the field kind-2 x / z high words stepped by
-  `0x64E4F4`'s pair for `0x904AAC`; on path 2 `MoveScript_FAWord` = the
+  `MapView_FollowStep` 0x20; the field kind-2 x / z high words stepped by
+  `0x64E4F4`'s pair for `0x904AAC`; on path 2 `MapView_FollowRise` = the
   elevation there less `MapView_Elevation`, >> 5 (16-bit), else 0;
   `LoadDatFile(0xD1)`; the members with a queued item command (5) given
   their items back (`Battle_ReturnItem`); the members not out turned (`+8 ^
@@ -347,7 +347,7 @@ standard rows by address. Everything else is ours and called by name.
 | `0x441D80` | `Battle_MemberReactRoll` | BE3 |
 | `0x441ED0` | `Battle_TurnVectorC` | BE3 |
 | `0x4424A0` | `Battle_MemberNameToText`, `BattleBanner_AddLine` | BE3 |
-| `0x450200`, `0x450680`, `0x450A70`, `0x450EF0` | `ItemMenu_SetupForMember` | BE5 |
+| `0x450200`, `0x450680`, `0x450A70`, `0x450EF0` | `BattleAbilityMenu_SetupForMember` | BE5 |
 | `0x433300`, `0x433350` | `BattleWin_DrawTileTint` | nobody (Capcom's) |
 | `0x447290` | `Battle_PrevTarget` | nobody (Capcom's, unnamed) |
 | `0x448B80`, `0x448C80`, `0x44A000` | the state tables' entries | nobody (part 2) |
@@ -400,7 +400,7 @@ against the disassembly.
   (`kAll`) would compare that garbage.
 - **Regions beyond the engine frame**: the character records 1..7
   (`0x903B24..0x903F90`), `0x904060..` (the members' character bytes),
-  `0x66972C` (0x18), the preview bytes, the tint, `MoveScript_FAWord`,
+  `0x66972C` (0x18), the preview bytes, the tint, `MapView_FollowRise`,
   `Field_Kind2Z` / `X`, the auto-repeat latch, the inventory's id and count
   lists (`0x904154..0x9045FC`), and `0x93C320..0x93C6E0` (the message
   queue's tail, and what `Escape_Roll` reads past the eight enemy objects).
@@ -611,7 +611,7 @@ directly called functions already had lines with these extents (`00447F40
 
 `tools/recipes/dragonTransform.txt` (the owner's, 2026-09-28) enters nine of
 the 56 (`analysis/calltrace/reach_dragon/reach_dragon_new.txt`, recipe
-frame and caller): `ItemMenu_SetupForMember` (1,678, BE5's `0x450510`),
+frame and caller): `BattleAbilityMenu_SetupForMember` (1,678, BE5's `0x450510`),
 `Battle_PartyDefenceMean` and `Battle_HitOrMissParty` (1,749, the damage
 chain), `Battle_MemberReactRoll` (1,769), `Battle_EnemyOutpaces` (2,141),
 `Battle_HitOrMissEnemy` (2,419), `Battle_MemberNameToText` (4,149, the

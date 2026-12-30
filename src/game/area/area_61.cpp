@@ -43,8 +43,8 @@ void MessageMarked(unsigned id) {
 // ScriptFlags_Set40, the mode tail kind 4.
 void Tail4(unsigned char sub) {
     AH_CALL(ScriptFlags_Set40)();
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 4;
-    B(::bof3::Img(AreaW0c_TailSub_addr)) = sub;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 4;
+    B(::bof3::Img(FieldTail_Arg_addr)) = sub;
 }
 
 }  // namespace

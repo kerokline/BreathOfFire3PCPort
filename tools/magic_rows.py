@@ -291,7 +291,7 @@ def _byte_table(img, prev):
 
 def _jump_cap(img, prev):
     """The most entries a jmp [r*4 + T] table can have: the bound its
-    cmp / ja tests, plus one. S26's Magic114_DrawTriangle (cmp ecx, 7; ja)
+    cmp / ja tests, plus one. S26's FireWhip_DrawTriangle (cmp ecx, 7; ja)
     has 8, and the run of code pointers ran on into the next table for 14.
     Behind a byte table the cmp bounds the byte table instead: no cap."""
     if _byte_table(img, prev):

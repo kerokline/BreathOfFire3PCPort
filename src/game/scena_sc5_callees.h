@@ -39,29 +39,29 @@ constexpr std::uint32_t kTimer = 0x8034E6;      // u16: a scene's frame count
 constexpr std::uint32_t kCounters = 0x903848;   // four script counters (MoveScript_CounterOps)
 // kFlagBits: now Chapter_FlagRow (symbols.toml). unsigned char *: the bits Flags_Test / Set / Clear take
 // kStoryFlags: now Cond_Flags[0xa0] (symbols.toml). Cond_Flags + 0xA0, handed to Flags_Set / Clear as a literal
-// kSelector: now AreaW0b_PartySet (symbols.toml). Cond_Flags + 0x19C: & 0x7F, 1 or 2 picks a branch
+// kSelector: now PartySet_Current (symbols.toml). Cond_Flags + 0x19C: & 0x7F, 1 or 2 picks a branch
 // kArea: now Game_AreaNumber (symbols.toml). u16 Game_AreaNumber
 // kPassFlags: now Draw_PassFlags (symbols.toml). Draw_PassFlags
 constexpr std::uint32_t kScriptFlags = 0x9039A2;   // u16 Field_ScriptFlags
 // kRequest: now Field_Request (symbols.toml). Field_Request
 // kWait: now Transition_Busy (symbols.toml). u16 Transition_Busy
-// kMusicCurrent: now AreaW1f_MusicCurrent (symbols.toml). u8: Music_Play returns at once while its track equals it
+// kMusicCurrent: now Area_MusicTrack (symbols.toml). u8: Music_Play returns at once while its track equals it
 constexpr std::uint32_t kMsgFlags = 0x7DEE44;   // u8 (MsgBoxState +4): bit 1 set once a message is done
 // kMemberCount: now Field_MemberCount (symbols.toml). Field_MemberCount
 constexpr std::uint32_t kSpriteCurrent = 0x937F88; // unsigned char * Sprite_Current
-// kObjTrio: now ObjTrio (symbols.toml). ObjTrio record 0
-// kLeaderX: now ObjTrio record 0 x (records::PartyMember).
-// kLeaderZ: now ObjTrio record 0 z (records::PartyMember).
+// kObjTrio: now Party_Members (symbols.toml). Party_Members record 0
+// kLeaderX: now Party_Members record 0 x (records::PartyMember).
+// kLeaderZ: now Party_Members record 0 z (records::PartyMember).
 // The party lists (Cond_Flags + 0xD2..): 0x904062 the first member, read as a
 // case 0..6 and as an index; 0x904065 / 0x904066 read as cases 0, 1, 5, 6.
 constexpr std::uint32_t kParty = 0x904062;
 // kPartyA: now Cond_Flags[0xd5] (symbols.toml).
 // kPartyB: now Cond_Flags[0xd6] (symbols.toml).
 // Three bytes Scena05_EnterArea and Scena05_Run20 set bit 0 of (and clear, in
-// 0x903DAF / 0x903E53's case, by the branch): what they mean is not read here.
+// 0x903DAF / 0x903E53's case, by the branch): bit 0 of the last two is "joined".
 // kBitsB1F: now Field_ActorStates[0x9f] (symbols.toml).
-// kBitsDAF: now ScenaSc5_BitsDAF (symbols.toml).
-// kBitsE53: now ScenaSc5_BitsE53 (symbols.toml).
+// kBitsDAF: CharacterRecords[5] + 0xB, Momo's flags.
+// kBitsE53: CharacterRecords[6] + 0xB, Peco's flags.
 // Two bytes Scena05_Run17 step 8 sets (0x7F, 0) and step 0xB tests (s8 at
 // most 8): read by nothing else in the band.
 // kLevel: now ScenaSc5_Level (symbols.toml).

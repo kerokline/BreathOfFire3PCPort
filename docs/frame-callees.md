@@ -156,7 +156,7 @@ CLUT `+1` with an offset per channel, which ops C1 / C2 step and op C0 /
 release the record.
 
 **`Party_UpdateScreens`**: `Field_MemberCount` read once; from member
-`count - 1` down to 0 (`ObjTrio`, `0x14C` bytes apart), each whose `+0` lacks
+`count - 1` down to 0 (`Party_Members`, `0x14C` bytes apart), each whose `+0` lacks
 bit 6 becomes `Sprite_Current` and is updated - by `Sprite_UpdateScreenSlot`
 (`0x588F00`: `+0x29` = `Draw_OtSlot`, then `Sprite_UpdateScreen`) when
 `Field_Request`, re-read each time, is 3, else by `Sprite_UpdateScreen`. The
@@ -179,7 +179,7 @@ Each is in the code's comment:
   kept to 8 bits (37); the tail's re-read of `+0` after the `+0x27` store
   (38); the dirty flag for every active record (33).
 - `Party_UpdateScreens` reads the count once and the request every time (47,
-  51); the count is unsigned, so 0x80 and 0xFF walk on past `ObjTrio` (48).
+  51); the count is unsigned, so 0x80 and 0xFF walk on past `Party_Members` (48).
 
 **Division by zero is kept**: a `CameraTurn_Start` with `+9` 0 and a tint
 depth of 5..7 raise the original's `#DE` at the same point of the same
@@ -319,7 +319,7 @@ rarely. A third of them now do; 106.
   number whose row is 32 or more reads and writes the DAT arena after the
   strip (section 5's `0x1DFE0` bytes). D13 in
   [`known-defects.md`](known-defects.md).
-- `Party_UpdateScreens` walks past `ObjTrio`'s three members for a count
+- `Party_UpdateScreens` walks past `Party_Members`'s three members for a count
   above 3, as `Field_MembersFrame` does not (it stops at 3,
   [`field-frame.md`](field-frame.md) section 2). Nothing seen makes the count
   exceed 3.

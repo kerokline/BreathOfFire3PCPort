@@ -103,7 +103,7 @@ ACH_BYTE_COUNT(fish_kinds, 0x70C, 23, 1, 1)
 ACH_BYTE_COUNT(fish_kinds, 0x70C, 23, 1, 23)
 ACH_BYTE_MIN(fish_rank, 0xC14, 12)
 
-// The faerie village (draft 6): the lit level +0xCEC, 0..7; the 60 faerie
+// The faerie village (draft 6): the culture level +0xCEC, 0..7; the 60 faerie
 // records of 8 bytes at +0xCF0, byte 0 not 0 when in use, 20 the game's cap.
 ACH_BYTE_MIN(faerie_culture, 0xCEC, 7)
 ACH_BYTE_COUNT(faerie_population, 0xCF0, 60, 8, 20)

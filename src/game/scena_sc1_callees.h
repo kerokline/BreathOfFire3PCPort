@@ -26,8 +26,8 @@ inline auto& kEffectSlot = SharedScratch.b_00;  // u8: the effect slot just take
 constexpr std::uint32_t kEffectSlot_addr = SharedScratch_addr; // kEffectSlot's address, for the raw accessors that take one
 // kFlagBank: now Chapter_FlagRow (symbols.toml). unsigned char *: the chapter's flag bits
 // kStartWord: now Cond_Flags[8] (symbols.toml). dword Scena01_Start clears; the object hook's second argument
-constexpr std::uint32_t kStoryFlags = 0x90410C;    // the story flag bits Scena01_Scene06 step 0 tests (bit 4)
-// kAreaByte: now AreaW1f_MusicCurrent (symbols.toml). u8 some scenes store after an area change (0xB, 1, 0xFF)
+constexpr std::uint32_t kPassageFinds = 0x90410C;  // the once-only find bits of the passages (Field_PassageSteps); Scena01_Scene06 step 0 tests (bit 4)
+// kAreaByte: now Area_MusicTrack (symbols.toml). u8 some scenes store after an area change (0xB, 1, 0xFF)
 
 // The chapter's tables (symbols.toml [[data]]).
 // kRuns: now Scena01_Runs (symbols.toml). Scena01_Runs: 24 scene handlers on MoveScript_Var7
@@ -43,7 +43,7 @@ constexpr std::uint32_t kEffectX = 0x660D60;       // s8 by the byte 0x904062: S
 constexpr std::uint32_t kChoiceWord = 0x7DEE48;    // u16
 constexpr std::uint32_t kChoiceBits = 0x7DEE44;    // u8, bit 1
 
-// Bytes of the party records beyond ObjTrio's first member, and elsewhere.
+// Bytes of the party records beyond Party_Members's first member, and elsewhere.
 // kMemberOrder: now Cond_Flags[0xd2] (symbols.toml). u8: Scena01_PlaceEffect's index into kEffectX
 // kScene08A: now ScenaSc1_Scene08A (symbols.toml). u8 set 0x7F by Scena01_Scene08 step 0
 // kScene08B: now ScenaSc1_Scene08B (symbols.toml). u8 cleared by Scena01_Scene08 step 0
@@ -52,7 +52,7 @@ constexpr std::uint32_t kMemberRecords = 0x903A7B; // + 0xA4 * index: the byte w
 // Game_Mode 7 (the shop, docs/mode_states.md) as Scena01_Scene11 / 17 set it.
 // kShopObject: now ModeStates_ShopObject (symbols.toml). u8: 0xFE
 // kShopByteA: now BattleE1_Mode (symbols.toml). u8: 0
-// kShopByteB: now ScenaSc1_ShopByteB (symbols.toml). u8: 0
+// kShopByteB: now ShopStates_ShopNumber (symbols.toml). u8: 0
 constexpr std::uint32_t kShopByteC = 0x929EC2;     // u8: 1
 
 }  // namespace at

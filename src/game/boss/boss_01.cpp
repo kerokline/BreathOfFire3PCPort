@@ -72,20 +72,20 @@ extern "C" unsigned char __cdecl Boss01_Event(unsigned phase) {
                 SetWord(At(enemy + 0xA4), 1);
                 SetWord(At(enemy + 0xB0), 1);
             }
-            SetLong(At(::bof3::Img(ObjTrio_addr) + 0x134), static_cast<std::int32_t>(static_cast<U>(Long(At(::bof3::Img(ObjTrio_addr) + 0x134))) & ~2u));
+            SetLong(At(::bof3::Img(Party_Members_addr) + 0x134), static_cast<std::int32_t>(static_cast<U>(Long(At(::bof3::Img(Party_Members_addr) + 0x134))) & ~2u));
         }
         break;
     case 5:
         if (BossSe_Script & 1) {
-            SetWord(At(::bof3::Img(ObjTrio_addr) + 0x126), 0x78);
-            rv::Bytes(ObjTrio)[0x125] = 4;
+            SetWord(At(::bof3::Img(Party_Members_addr) + 0x126), 0x78);
+            rv::Bytes(Party_Members)[0x125] = 4;
             B(::bof3::Img(at::kActionKind.v)) = 4;
-            rv::Bytes(ObjTrio)[0x124] = 0x40;
+            rv::Bytes(Party_Members)[0x124] = 0x40;
             B(::bof3::Img(at::kTarget.v)) = 0x40;
         }
         break;
     case 6:
-        SetLong(At(::bof3::Img(ObjTrio_addr) + 0x134), static_cast<std::int32_t>(static_cast<U>(Long(At(::bof3::Img(ObjTrio_addr) + 0x134))) | 2u));
+        SetLong(At(::bof3::Img(Party_Members_addr) + 0x134), static_cast<std::int32_t>(static_cast<U>(Long(At(::bof3::Img(Party_Members_addr) + 0x134))) | 2u));
         break;
     default:
         break;

@@ -7,7 +7,7 @@
 // Four of the fifteen are one-line dispatches through .data tables, which ours
 // reads where the original does (so the fuzz swaps the tables' entries, and an
 // index past a table reads the next one's, as the original's does):
-//   0x447FD0  byte 0x904AA3 through 0x64E44C (BattleAttackCmd_States, 4)
+//   0x447FD0  byte 0x904AA3 through 0x64E44C (BattleExamineCmd_States, 4)
 //   0x448180  byte 0x904AA3 through 0x64E45C (BattleItemCmd_States, 10)
 //   0x448190  byte 0x904AA4 through 0x64E484 (BattleItemCmd_OpenSteps, 2)
 //   0x4486C0  byte 0x904AA4 through 0x64E48C (BattleItemCmd_TargetSteps, 5)
@@ -46,12 +46,12 @@ constexpr ::bof3::image::Va kPartyCount{0x904AB0};  // read as a dword, its low 
 constexpr ::bof3::image::Va kSavedList{0x904605};
 // Pointers: the command being built (+0 the target, +1 the action kind, +2 a
 // word: category << 8 | item, +0xA the list row, dword +0xC flags), and the
-// acting member's record (ObjTrio + 0x14C n: +1 its state, +5 its actor index,
+// acting member's record (Party_Members + 0x14C n: +1 its state, +5 its actor index,
 // +0x125 a byte).
 constexpr ::bof3::image::Va kCommandRecord{0x939FA0};
 // kActing: now BattleE4_MenuActor (symbols.toml).
 // The party's records.
-// kMembers: now ObjTrio (symbols.toml).
+// kMembers: now Party_Members (symbols.toml).
 constexpr std::uint32_t kMemberSize = 0x14C;
 // Input_AutoRepeat's latch word: zeroed so that a held direction starts over.
 constexpr ::bof3::image::Va kRepeatLatch{0x7E01B8};
@@ -76,7 +76,7 @@ constexpr ::bof3::image::Va kInventoryCounts{0x656B14};
 constexpr ::bof3::image::Va kQueue{0x93C2C0};
 // kQueueWrite: now BattleActorCopies_QueueWrite (symbols.toml).
 // The four dispatch tables (.data).
-// kAttackStates: now BattleAttackCmd_States (symbols.toml).
+// kAttackStates: now BattleExamineCmd_States (symbols.toml).
 // kItemStates: now BattleItemCmd_States (symbols.toml).
 // kItemOpenSteps: now BattleItemCmd_OpenSteps (symbols.toml).
 // kItemTargetSteps: now BattleItemCmd_TargetSteps (symbols.toml).

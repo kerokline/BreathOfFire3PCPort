@@ -81,7 +81,7 @@ eight's (the combat route enters it).
 
 | PC | Name | Size | Root | Shape | What |
 |---|---|--:|---|---|---|
-| `0x403880` | `Area32_ChoiceLeaderAnim` | `0x38` | choice 0 | kChoice | answer 1: animation `0x80` on the leader (`Sprite_Current` made `ObjTrio` for the call and put back) |
+| `0x403880` | `Area32_ChoiceLeaderAnim` | `0x38` | choice 0 | kChoice | answer 1: animation `0x80` on the leader (`Sprite_Current` made `Party_Members` for the call and put back) |
 | `0x4038C0` | `Area32_RunA` | `0x12` | choice 2 = handler 0 (PSX `0x801F36E4`) | kHandler | `Area32_StatesA` by `Sprite_Current[4]` |
 | `0x4038E0` | `Area32_ShadeStart` | `0x38` | `Area32_StatesA[0]` | kState | `Sprite_ShadeFadeBegin`; the object's `+0x5C` = 1, moved by its step, state 1; the leader's word `+0x12E` less 2 |
 | `0x403920` | `Area32_ShadeStep` | `0x38` | `Area32_StatesA[1]` | kState | `Sprite_ShadeLower(8)`: while 0, the leader's `+0x12E` less 2 and the object moved; then state 0 |
@@ -129,7 +129,7 @@ sit after their own descriptors the same way and were moved the same way
 
 | PC | Name | Size | Root | Shape | What |
 |---|---|--:|---|---|---|
-| `0x404D50` | `Area34_ChoiceTail5` | `0x89` | choice 0 | kChoice | answer 0 / 1 arms tail kind 5 with sub-kind 5 / 4 and story flag `0x1E`; then, the answer (re-read) not 2, `Cond_ByteFA` 8 and flag 3 of the chapter's row clear: the tail disarmed, `ScriptFlags_Set40`, `Party_DropIn(2)`, `MoveScript_Var7` = 2 |
+| `0x404D50` | `Area34_ChoiceTail5` | `0x89` | choice 0 | kChoice | answer 0 / 1 arms tail kind 5 with sub-kind 5 / 4 and story flag `0x1E`; then, the answer (re-read) not 2, `Scenario_Chapter` 8 and flag 3 of the chapter's row clear: the tail disarmed, `ScriptFlags_Set40`, `Party_DropIn(2)`, `MoveScript_Var7` = 2 |
 | `0x404DE0` | `Area34_SkipScript` | `0x19` | choice 1 = handler 0 (PSX `0x801F2CDC`) | kHandler | unless the leader's `+0x89` is 7, the running script's position (`MoveScript_Object +0xA`) moves on `0x15` |
 | `0x404E00` | `Area34_SpawnEffect51` | `0x5F` | choice 2 = handler 1 (PSX `0x801F2D1C`) | kHandler | an effect of kind `0x51`, state 6, at cell (`0x36`, `0x42`) on the ground |
 | `0x404E60` | `Area34_Trigger51` | `0x40` | object trigger 51 | kCallee | story flag `0x6D`; when `0x6D..0x70` are all set, `0x71`; al 0 |
@@ -147,7 +147,7 @@ sit after their own descriptors the same way and were moved the same way
 
 | PC | Name | Size | Root | Shape | What |
 |---|---|--:|---|---|---|
-| `0x404F80` | `Area36_StepHook` | `0x5E` | `Area_StepHook`'s case for area 36 | kHook | with `Cond_ByteFD` 2 and story flag `0x33`, a step whose high words are x `0x46..0x48`, z `0x23..0x25` with the leader's byte `+8` 0, 6 or 7: counter 0 = 0, `Party_DropIn(0)`, al 1; else al 0 |
+| `0x404F80` | `Area36_StepHook` | `0x5E` | `Area_StepHook`'s case for area 36 | kHook | with `Area_ZoneId` 2 and story flag `0x33`, a step whose high words are x `0x46..0x48`, z `0x23..0x25` with the leader's byte `+8` 0, 6 or 7: counter 0 = 0, `Party_DropIn(0)`, al 1; else al 0 |
 | `0x404FE0` | `Area36_EffectRun` | `0x12` | `Effect_KindHandlers` entry `0xB5` | kState | `Area36_EffectStates` by `Sprite_Current[1]` |
 | `0x405000` | `Area36_EffectStep` | `0x2B` | `Area36_EffectStates[1]` | kState | the object's position (`+0x34`, `+0x38`, `+0x3C`) copied to the stack and handed to `0x4220D0` |
 
@@ -235,10 +235,10 @@ the one shadow name, one per area with its `Group::area` (27, 28, 32..37),
   direction `+8` 0..3 and the variant `+6` 0, 1, 2, `0xFF`; the byte
   `0x903A79` 8, 9, 10, `Field_StatusBits` bit 0 clear, `+0xB` 0..2 and the
   map's width byte 1..`0x16` (any byte pair then lands inside the harness's
-  8 KiB of the area block); `Cond_ByteFA` 8 (three times as often), 7, 9,
+  8 KiB of the area block); `Scenario_Chapter` 8 (three times as often), 7, 9,
   `0x88`; the leader's `+0x89` 7, 6, 8, `0x87`; the step hook half the
   rounds with every test passing but at most one, drawn to fail
-  (`Cond_ByteFD` 1, 3, `0x82`; the pose 1, 5, 8, `0x80`, `0x86`; an x high
+  (`Area_ZoneId` 1, 3, `0x82`; the pose 1, 5, 8, `0x80`, `0x86`; an x high
   word of `0x45`, `0x49`, `0x145`, `0xFF46`; a z of `0x22`, `0x26`, `0x123`,
   `0xFF23`); the wait word 0, 1, `0x100`, `0xFFFF`. The object triggers are
   called `(a field object, 0x904030)`.
@@ -322,7 +322,7 @@ Planted one at a time in `area_w0c.cpp` by a script (the scratch `controls.py`, 
 | D19 | `Area33_Record04Start` | no WorldMap_RecordIndex | 3874 |
 | E1 | `Area34_ChoiceTail5` | sub-kinds swapped | 893 |
 | E2 | `Area34_ChoiceTail5` | the answer not read again | 37 |
-| E3 | `Area34_ChoiceTail5` | Cond_ByteFA 9 | 2420 |
+| E3 | `Area34_ChoiceTail5` | Scenario_Chapter 9 | 2420 |
 | E4 | `Area34_ChoiceTail5` | row flag 4 | 1811 |
 | E5 | `Area34_ChoiceTail5` | step 1 | 608 |
 | E6 | `Area34_ChoiceTail5` | answer 1 not armed | 455 |
@@ -342,7 +342,7 @@ Planted one at a time in `area_w0c.cpp` by a script (the scratch `controls.py`, 
 | F7 | `SetCounters (35 x3)` | the member read after the call | SetCounter1 23, SetCounter2 25, SetCounter3 24 |
 | F8 | `Area35_HideObject` | +0 = 1 | 6000 |
 | F9 | `Area35_HideObject` | bit 0 kept | 2977 |
-| G1 | `Area36_StepHook` | Cond_ByteFD 3 | 3559 |
+| G1 | `Area36_StepHook` | Area_ZoneId 3 | 3559 |
 | G2 | `Area36_StepHook` | flag 0x32 | 2837 |
 | G3 | `Area36_StepHook` | x span 4 | 79 |
 | G4 | `Area36_StepHook` | z from 0x22 | 190 |

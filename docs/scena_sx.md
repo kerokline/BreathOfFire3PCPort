@@ -37,7 +37,7 @@ image (no dword anywhere holds any of the nineteen: none is in a table).
 | `0x56D800` | 0xB0 | 8 | the chapters' 5-byte cell records searched | `Field_CellTriggerAt` |
 | `0x56FCA0` | 0x77 | 9 | the view's 56 x 28 cell items refilled (PSX `0x80155154`) | `MapView_FillCells` |
 | `0x57C550` | 0x47 | 3 | `Camera_Angles[0]` turned toward an angle in degrees | `Camera_TurnToDegrees` |
-| `0x57C6B0` | 0xEE | 2 | `Cond_AngleFB` eased toward an angle over frames | `Camera_EaseAngleFB` |
+| `0x57C6B0` | 0xEE | 2 | `Camera_Yaw` eased toward an angle over frames | `Camera_EaseYaw` |
 | `0x57CD90` | 0x30 | 36 | the first free `Sprite_Objects` record | `Sprite_FindFree` |
 | `0x587B80` | 0x5 | 21 | `jmp 0x5A6FF0`: the sound module's music stop | **no** (named `Sound_StopMusic`) |
 | `0x590C90` | 0x4F | 13 | an ability into a list (PSX `AbilityList_Add`) | `AbilityList_Add` |
@@ -70,11 +70,11 @@ of one of ours (`Party_PlaceForBattle`, `AbilityList_Add`,
 `Camera_TurnToDegrees`), nobody's and not in the round's list:
 `0x532FD0` places `Sprite_Current` at the formation's offset for a slot
 (`0x660B1C` byte pairs, `0x6698B0` rows, `MapView_GroundAt`); `0x591EC0` is
-`Char_AbilityList`'s twin answering one of a record's (or its `ObjTrio`
+`Char_AbilityList`'s twin answering one of a record's (or its `Party_Members`
 copy's) four 10-byte lists by the id's class byte `0x65C4D9[id * 24] & 3`;
 `0x57C5A0` turns `Camera_Angles[0]` by a step toward an angle and sets
 `Light_AnglesCopy` at the end (with `0x57C600` / `0x57C650`, its twins for
-`Cond_AngleFB`). Candidates for whoever takes the camera and the ability
+`Camera_Yaw`). Candidates for whoever takes the camera and the ability
 lists.
 
 ## 2. The functions
@@ -87,12 +87,12 @@ lists.
 | `Party_HealJoined` | `0x533E50` | none | nothing read |
 | `Party_Remove` | `0x534030` | the member id (a byte) | nothing read |
 | `Sprite_FlashClut` | `0x534DB0` | the colour (a byte, 0..3) | nothing read |
-| `Char_LoseHp` | `0x537480` | the amount (its word compared), the member id | eax: what it took (`Field_Bit80Tick` reads `ax`) |
+| `Char_LoseHp` | `0x537480` | the amount (its word compared), the member id | eax: what it took (`Field_PoisonTick` reads `ax`) |
 | `Field_SetStatus80` | `0x56D6F0` | none | nothing |
 | `Field_CellTriggerAt` | `0x56D800` | the table, a count, x, z (bytes) | eax: the record's index, or 0xFF |
 | `MapView_FillCells` | `0x56FCA0` | none | nothing read |
 | `Camera_TurnToDegrees` | `0x57C550` | the angle (s16), the step (s8), degrees | `0x57C5A0`'s eax (al 1 while turning) |
-| `Camera_EaseAngleFB` | `0x57C6B0` | the angle (s16 degrees), a frame multiplier (s8) | al 1 while easing |
+| `Camera_EaseYaw` | `0x57C6B0` | the angle (s16 degrees), a frame multiplier (s8) | al 1 while easing |
 | `Sprite_FindFree` | `0x57CD90` | none | al: 0..29, or 0xFF |
 | `AbilityList_Add` | `0x590C90` | id, member, shared, which | al 1 placed, 0 not |
 | `KeyItem_Add` | `0x591900` | the item | al 1 placed, 0 full |
@@ -114,7 +114,7 @@ What each does (the `evidence` fields have the addresses):
   level-up gains") is now read: +2..+5 the stats, +6 / +7 two abilities.
 - **`Party_PlaceForBattle(x, z, n)`**: x, z to `0x903780` / `0x903784`,
   the formation `0x904AAC` from `EventBattle_Records[n] +1`; each member i:
-  `Field_State` and `Sprite_Current` its `ObjTrio` record, its slot j (the
+  `Field_State` and `Sprite_Current` its `Party_Members` record, its slot j (the
   index of `+0x89` in the second party list, 3 if absent), `0x532FD0(x, z,
   j)`, the placed `+0x34` / `+0x38` saved at `0x7E06E0 + 8 j`, `+0x48` 0,
   the animation `+8` from `BattleFormation_Anims[formation]` and
@@ -126,19 +126,19 @@ What each does (the `evidence` fields have the addresses):
 - **`Party_HealJoined`**: each of the eight records with `+0xB` bit 0:
   `+0x1E` 0, `Char_RecalcStats`, then `+0x1C` = `+0x2E`, HP = max HP
   (`+0x18` = `+0x20`), AP = max AP (`+0x1A` = `+0x22`), the state word
-  `+0x10` 0; then each member's record copied over its `ObjTrio` record
+  `+0x10` 0; then each member's record copied over its `Party_Members` record
   `+0x80`. The inn's `Party_RestoreAll` `0x580630` does more
   (`Char_ClearStatus`, `+0x1D`, a flag test).
 - **`Party_Remove(id)`**: `Party_JoinReset`; the id's slot in each list
   becomes 0xFF and the lists close up (the first list's close-up moves each
-  following `ObjTrio` record down and renumbers it: `+5`, `+0x26`, `+0x27`,
+  following `Party_Members` record down and renumbers it: `+5`, `+0x26`, `+0x27`,
   `+0x4B`, `+0x148`); the last record's `+0` cleared and
   `Member_ClearState(count - 1)`; `0x904060` cleared at two members, or at
   three when it is 3 or more; the count one less.
 - **`Sprite_FlashClut(c)`**: words 1..31 of `Sprite_Current`'s CLUT row
   (`+0x27`) in `Gfx_ClutStrip` one of four colours, the strip dirty, sound
   `0x108`, `Field_State +0x138 |= 8`. The field actions call it with 0,
-  `Field_Bit80Tick` with 1, `0x505480` with 2.
+  `Field_PoisonTick` with 1, `0x505480` with 2.
 - **`Char_LoseHp(amount, id)`**: HP down by the amount's word while HP is
   more, else HP 1; then the record `Field_State +0x148` names (not
   necessarily the member's) gets bit 0x2000 in its state word, and
@@ -154,8 +154,8 @@ What each does (the `evidence` fields have the addresses):
   `MapView_Column` and wrapping, then `MapView_PlaceRuns`.
 - **`Camera_TurnToDegrees(a, s)`**: degrees to the 4096-step circle
   (`x * 4096 / 360`, the `0xB60B60B7` idiom) and `0x57C5A0`.
-- **`Camera_EaseAngleFB(a, f)`**: a small state machine in four dwords:
-  while frames are left, a 16.16 step a frame into `Cond_AngleFB`; else
+- **`Camera_EaseYaw(a, f)`**: a small state machine in four dwords:
+  while frames are left, a 16.16 step a frame into `Camera_Yaw`; else
   either the angle at once (a kind-2 sprite whose `Field_MoveSpeeds` entry
   is 0) or a new ease of `0x80 / (speed x 4 or 8) x f` frames.
 - **`Sprite_FindFree`**, **`AbilityList_Add`**, **`KeyItem_Add`**,
@@ -182,16 +182,16 @@ address, so the raw calls stay correct until the rebinding pass names them.
 | `Party_ReloadPalettes` `0x533E00` | CALLS 63 (53 tail jmps; `scena_calls_callees.h`); SE's `Scena08_PartyJoin784` (`scena_se_callees.h` `kPartyPalettes`) |
 | `Party_HealJoined` `0x533E50` | SC1 7 (`0x53B436`, `0x53C54A`, `0x53CBF2`, `0x53CD47`, `0x53CE71`, `0x53D174`, `0x53D2B9`); SC2 7 (`0x53E762`, `0x53F53D`, `0x53FC74`, `0x53FDB4`, `0x54045B`, `0x540927`, `0x541283`); SC3 4 (`0x54315F`, `0x54337B`, `0x543CA8`, `0x54564A`); SC5 2 (`0x547132`, `0x549DCC`); SC6 10 (`0x54B643`, `0x54BA32`, `0x54C274`, `0x54C4A9`, `0x54C5D1`, `0x54C757`, `0x54C827`, `0x54CA80`, `0x54CB36`, `0x54CBCD`); SC7 4 (`0x54FA54`, `0x55107D`, `0x55204D`, `0x5524B7`); SC9a 3 (`0x5553ED`, `0x555E8C`, `0x556928`); SC12 3 (`0x55EE51`, `0x5606BA`, `0x5609BD`); SC13 3 (`0x561DCC`, `0x56265C`, `0x565AF9`); SC17 block 1 (`0x56D40C`); areas 141, 149, 169, 171, 192 (`0x4203F5`, `0x423871`, `0x426A9D`, `0x427978`, `0x42C660`); engine: `Field_ModeTailRun` 2 (`0x56DBCD`, `0x56DD04`) |
 | `Party_Remove` `0x534030` | CALLS 41 (`scena_calls_callees.h`) |
-| `Sprite_FlashClut` `0x534DB0` | SC11 1 (`0x55CA7C`); engine: `Field_FloorDamage` (`0x534C12`), `Field_Bit80Tick` (`0x534FAA`) - both `event_objs_callees.h`; nobody's: `0x505480` (`0x505723`) and the nine field-action copies `0x51D4E0`, `0x51E6C0`, `0x51EF30`, `0x51F880`, `0x520C80`, `0x522320`, `0x522E20`, `0x523D20`, `0x524BB0` |
-| `Char_LoseHp` `0x537480` | SC11 2 (`0x55CA85`, `0x55D4FC`); engine: `Field_Bit80Tick` 2 (`0x534FF3`, `0x535039`); nobody's: `0x534C20` (`0x534CBC`) and the same nine field-action copies |
+| `Sprite_FlashClut` `0x534DB0` | SC11 1 (`0x55CA7C`); engine: `Field_FloorDamage` (`0x534C12`), `Field_PoisonTick` (`0x534FAA`) - both `event_objs_callees.h`; nobody's: `0x505480` (`0x505723`) and the nine field-action copies `0x51D4E0`, `0x51E6C0`, `0x51EF30`, `0x51F880`, `0x520C80`, `0x522320`, `0x522E20`, `0x523D20`, `0x524BB0` |
+| `Char_LoseHp` `0x537480` | SC11 2 (`0x55CA85`, `0x55D4FC`); engine: `Field_PoisonTick` 2 (`0x534FF3`, `0x535039`); nobody's: `0x534C20` (`0x534CBC`) and the same nine field-action copies |
 | `Field_SetStatus80` `0x56D6F0` | SC0 1 (`0x539921`); SC1 1 (`0x53CB7F`, a tail jmp); SC2 1 (`0x5409FF`); SC3 2 (`0x5447C3` a tail jmp, `0x54607F`); SC5 1 (`0x5463E4`); SC6 1 (`0x54ABC8`); SC7 2 (`0x550797`, `0x55354C`); SC9a 1 (`0x557027`); SC9b 1 (`0x55AE99`); SC11 1 (`0x55E114`); SC12 1 (`0x5617C0`); SC13 2 (`0x5640E9`, `0x5676FA`); SC15 1 (`0x56AC82`); the harness's standard set by address |
 | `Field_CellTriggerAt` `0x56D800` | SC1 1 (`0x53DD31`); SC3 2 (`0x544FC1`, `0x546351`); SC5 1 (`0x54A811`); SC6 1 (`0x54EEE1`); SC7 1 (`0x550FE1`); SC9b 1 (`0x557A31`); SC12 1 (`0x561CF1`) |
 | `MapView_FillCells` `0x56FCA0` | SC0 2 (`0x53880C` a tail jmp, `0x53964C`); SC13 1 (`0x566058`); SC16 1 (`0x56BC84`, a tail jmp; `field_modes_callees.h` `kViewShift`); areas 149 3 (`0x4233E1`, `0x4234C7`, `0x42358E`), 185 2 (`0x42A06C`, `0x42A104`); the harness's standard set by address |
 | `Camera_TurnToDegrees` `0x57C550` | SC1 3 (`0x53B221`, `0x53B2C1`, `0x53C458`) |
-| `Camera_EaseAngleFB` `0x57C6B0` | SC0 2 (`0x5394CB`, `0x539560`); the harness's standard set by address |
+| `Camera_EaseYaw` `0x57C6B0` | SC0 2 (`0x5394CB`, `0x539560`); the harness's standard set by address |
 | `Sprite_FindFree` `0x57CD90` | SC3 1 (`0x544833`); SC7 3 (`0x5508D2`, `0x552CA0`, `0x552CC8`); SC9b 1 (`0x5594D0`); SC13 4 (`0x562705`, `0x562729`, `0x5627A5`, `0x5627C9`); SC15 2 (`0x56973C`, `0x56976A`); AR1A 1 (`0x405770`); AR1B 1 (`0x406EE0`); areas 65, 131, 141 (8), 191, 192, 198; nobody's engine `0x46A1E0` 4, `0x477D20` 2, `0x47B7D0` 2, `0x487BF0` 2 |
 | `Sound_StopMusic` `0x587B80` (not taken) | SC2 1 (`0x54128F`); SC3 3 (`0x543288`, `0x5433AA`, `0x544B05`); SC6 1 (`0x54CCCA`); SC7 4 (`0x54FA59`, `0x55047F`, `0x551BD6`, `0x5524BC`); SC9b 1 (`0x55938C`); SC11 1 (`0x55D5F1`); SC13 2 (`0x56636F`, `0x567692`); areas 52 (`0x40B2D0`, a tail jmp), 112, 135, 190, 191; engine: `Field_ModeTailRun` 3 (`0x56DBD2`, `0x56DD09`, `0x56DEF7`) |
-| `AbilityList_Add` `0x590C90` | `Char_LevelUp` 2 (ours, by name); SC2 1 (`0x5420AA`); SC3 1 (`0x542DDB`); engine: `Battle_SettleFlag8` 2 (`battle_sprites_callees.h`); nobody's `0x43C9F0` 4, `0x584120`, `0x586D20`, `0x58D7B0` |
+| `AbilityList_Add` `0x590C90` | `Char_LevelUp` 2 (ours, by name); SC2 1 (`0x5420AA`); SC3 1 (`0x542DDB`); engine: `Battle_LearnSkill` 2 (`battle_sprites_callees.h`); nobody's `0x43C9F0` 4, `0x584120`, `0x586D20`, `0x58D7B0` |
 | `KeyItem_Add` `0x591900` | SC3 1 (`0x544AF2`); SC6 1 (`0x54B5D2`); SC7 1 (`0x550BBF`); SC9b 1 (`0x559387`); SC13 2 (`0x566381`, `0x5676A0`); AR1A 1 (`0x405736`); areas 91, 113, 121, 135, 143 |
 | `Inventory_Remove` `0x591B60` | SC2 1 (`0x540D8D`); AR0B 1 (`0x402F42`); AR1A 4 (`0x406341`, `0x40634E`, `0x40635B`, `0x406368`); areas 52, 76, 88; engine: `Shop_Equip` 6 (`save_menu_callees.h`); nobody's `0x42E250`, `0x449A00`, `0x45FCE0`, `0x47F2D0`, `0x5298A0` 3, `0x57DFF0` 4, `0x584120`, `0x58D570`, `0x594D90` |
 | `Zenny_Sub` `0x591BC0` | SC2 3 (`0x540B1D`, `0x540C0E`, `0x540C8C`); AR0B 1 (`0x402EA0`, `Area21_ChoicePay`) |
@@ -235,18 +235,18 @@ hand. A tool gap for `scenario_rows.py` / `magic_rows.descend`: a forward
   record's level, bias, stat, HP / AP or flag byte; the member count
   (0..3); the formation byte; `Field_State`; `MapView_Column`; `0x904060`;
   a party-list byte; the event battle's x or z; `Sprite_Current`; an
-  `ObjTrio` record's `+0x89`. The group's `disturb` moves the same set from
+  `Party_Members` record's `+0x89`. The group's `disturb` moves the same set from
   the hash it is given.
 - **Regions** beyond the harness's 22: `CharacterRecords` 0..7, the
   inventory block `0x904098..0x9045F4` (the tally `0x904138`, the four
   categories' lists, the key items, the shared ability list), the battle
   bytes, `0x903780` (8), `0x7E06E0` (0x20), `Gfx_ClutStrip` (0x4000, all
   256 rows), the ease's `0x905B78` and `0x905B98` (8), the 0x14C bytes
-  before `ObjTrio` (`Party_Remove` clears `+0` there at a count of 0), and
+  before `Party_Members` (`Party_Remove` clears `+0` there at a count of 0), and
   a 40-byte cell-record table of the fuzz's own: 32 regions, 29,664 bytes.
 - **Seeds**: the member count 0..3 (mostly 1..3); both lists' ids below
   24, the second often the first's in another order, a 0xFF now and then;
-  `ObjTrio` `+0x89` from the list, `+0x148` 0..7. Per function:
+  `Party_Members` `+0x89` from the list, `+0x148` 0..7. Per function:
   `Char_LevelUp` - old levels 0, 1, 97, 98, 99, above 99 and in between,
   the EXP at, one below or above a target level's sum (0..5 levels on),
   sometimes negative or `0x7FFFFFFF`, stat words at 998, 999, 1000 and
@@ -256,7 +256,7 @@ hand. A tool gap for `scenario_rows.py` / `magic_rows.descend`: a forward
   records in its area, cells 0..7, runs 0..4 and 0xFF, facings 8, the
   leader's or other, the arguments on a record's run or near it;
   `MapView_FillCells` - row and column 0, the last-but-one, the wrap
-  value, in range, any s16; `Camera_EaseAngleFB` - frames left 0, 1..3,
+  value, in range, any s16; `Camera_EaseYaw` - frames left 0, 1..3,
   -1, up to 40; the speed index 0..5 (speeds 0, 1, 2, 4, 8, 16); the mode
   2, 6 or other; an angle in -720..720 and a multiplier of +-1..5 (never
   0: the original divides by it); `Sprite_FindFree` - every record in use,
@@ -332,7 +332,7 @@ differing round in brackets); every refused one exited 3 but C61.
 | C42 |  | row and column indexes swapped | 3000 (0) |
 | C43 | `Camera_TurnToDegrees` | the angle & 0x7FF | 1495 (1) |
 | C44 |  | the step unsigned | 1465 (0) |
-| C45 | `Camera_EaseAngleFB` | al 1 on the last frame | 319 (1) |
+| C45 | `Camera_EaseYaw` | al 1 on the last frame | 319 (1) |
 | C46 |  | mode 5 for 6 | 387 (5) |
 | C47 |  | the step from angle & 0xFFF | 611 (5) |
 | C48 |  | the accumulator from the masked angle | 1199 (3) |
@@ -380,7 +380,7 @@ A group whose `args` writes memory has the same trap.
   the return address's halves, the argument, then the caller's frame.
   Every caller seen passes a constant 0, 1, 2 or a byte out of
   `Field_FloorDamage`'s own table. **Ours aborts** with a message there.
-- **`Camera_EaseAngleFB` divides by 0** when the speed x 4 (or x 8) is 0
+- **`Camera_EaseYaw` divides by 0** when the speed x 4 (or x 8) is 0
   as a byte (a `Field_MoveSpeeds` entry of 0x40 or 0x20 / 0x40 at x 8) or
   its second argument is 0, and faults on -2^31 / -1. SC0's two calls pass
   10 and 15 (`push 0xA`, `push 0xF`). **Ours aborts.** A negative
@@ -389,16 +389,16 @@ A group whose `args` writes memory has the same trap.
 - **`Char_LoseHp` tests the wrong record for low HP**: it hurts the member
   its argument names but sets the 0x2000 state bit from the HP of the
   record `Field_State +0x148` names, and marks `Field_State +0x90`. When
-  `Field_Bit80Tick` hurts a member other than the one `Field_State` is
+  `Field_PoisonTick` hurts a member other than the one `Field_State` is
   (its bit-0x80 walk over the party list), the leader's HP decides.
   Reproduced; whether it shows is the owner's to see.
 - **`Party_Remove` of an id not in a list** writes 0xFF at the list's slot
   `count` (the second list's slot 3 is `0x904068`, the first list's slot 3
   is the second list's slot 0); at a count of 0 it clears `+0` of the
-  0x14C bytes before `ObjTrio` (`0x802BF4`) and passes
+  0x14C bytes before `Party_Members` (`0x802BF4`) and passes
   `Member_ClearState(0xFF)`.
 - **`Party_HealJoined` and `Party_PlaceForBattle` trust the member count**:
-  above 3 they write `ObjTrio` records past the three (the heal copies a
+  above 3 they write `Party_Members` records past the three (the heal copies a
   record to `+0x80` of each). Unchecked member ids index
   `Character_IndexById` past its 24 (as `Party_Join` and SE's
   `Party_AddToLists` do).

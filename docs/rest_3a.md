@@ -60,7 +60,7 @@ passes the word sign-extended and the fuzz compares the low word.
 
 | PC | Name | What |
 |---|---|---|
-| `0x42D710` | `BattleExtra_Dispatch` | `Mode8_Step5`'s call: `jmp [BattleExtra_States + 4 * (dword 0x929F00 & 0xFF)]`, 4 |
+| `0x42D710` | `BattleExtra_Dispatch` | `GameMode9_Frame`'s call: `jmp [BattleExtra_States + 4 * (dword 0x929F00 & 0xFF)]`, 4 |
 | `0x42D730` | `BattleExtra_Start` | state 0: `0x929F00` = `0x904C9F` + 2, `0x929F01` = `0x929F02` = 0 |
 | `0x42D750` | `BattleExtra_Leave` | state 1: `Window_ResetAll`, `Game_Step` + 1 |
 | `0x42D760` | `BattleExtra_TallyDispatch` | state 3: `jmp [BattleExtra_TallySteps + 4 * 0x929F01]`, 3 |
@@ -121,7 +121,7 @@ re-read where the original re-reads); the slot's owner is `0x93B940`.
 | `0x4339B0` | `BattleFxReform_Begin` | the owner's `+0x48` = 2; `+1` up |
 | `0x4339D0` | `BattleFxReform_Shrink` | state 1 of slots 11 **and 12**: the owner's u32 `+0x40` - 0x2000 while not 0; at 0 its `+0 |= 0x40`, `+1` up |
 | `0x433A00` | `BattleFxReform_LoadDat` | `LoadDatFile` 0x2E8 / 0x2EA (the owner's word `+0x2C` 0; `+8` 0 or 1 / other) or 0x2E9 / 0x2EB (`+0x2C` not 0); `+1` up |
-| `0x433A50` | `BattleFxReform_Reload` | once `File_LoadDone`: the owner made `Sprite_Current` and its member (`+5`) `Field_State`; `Sprite_SetAnimation(+8 + 4)`, `Sprite_ReleaseTint(member)`, `Sprite_LoadPalette(0x80D380 + 0x40 * +5, 0)`, `Battle_StatusTint(member +0x90)`, `Sprite_SetClutStp`; `Field_State +0x134` bit 0 cleared; `BattleParty_RecalcStats`; `Sprite_Current` back, its `+1` up |
+| `0x433A50` | `BattleFxReform_Reload` | once `File_LoadDone`: the owner made `Sprite_Current` and its member (`+5`) `Field_State`; `Sprite_SetAnimation(+8 + 4)`, `Sprite_ReleaseTint(member)`, `Sprite_LoadPalette(0x80D380 + 0x40 * +5, 0)`, `Battle_PoisonTint(member +0x90)`, `Sprite_SetClutStp`; `Field_State +0x134` bit 0 cleared; `BattleParty_RecalcStats`; `Sprite_Current` back, its `+1` up |
 | `0x433B20` | `BattleFxReform_Grow` | the owner's `+0` bit 0x40 cleared; `+0x40` + 0x2000 to 0x10000; there `+0x48` = 0, the member's `+0x130` bit 0x2000 cleared, a tail `jmp` to `BattleTask_FreeCurrent` (BE2's `BattleFx_RestoreFade` without the `+0x134` mask) |
 | `0x433B80` | `BattleFxRestore_Dispatch` | slot 12: by `+1`: `_Begin`, `BattleFxReform_Shrink`, `_LoadDat`, BE2's `BattleFx_RestoreParty`, `BattleFx_RestoreFade` |
 | `0x433BC0` | `BattleFxRestore_Begin` | the owner's member gets `+0x130` bit 0x2000; the owner's `+0x48` = 2; `+1` up |
@@ -204,7 +204,7 @@ function (`BOF3X_R3A_ONLY=<hex address>` runs one clone):
   `Music_FadeOutStop` / `_Play`, `Snd_LoadBankFile`,
   `BattleFx_NextStatusIcon` (`kByte` 0xFF..0x0F, BE2's range),
   `BattleFx_PlaceOverOwner`, `BattleParty_RecalcStats`,
-  `Battle_BackupFlagged` (`kFlag`), `Battle_StatusTint` and
+  `Battle_BackupFlagged` (`kFlag`), `Battle_PoisonTint` and
   `BattleEnemy_SetAnimation` whole (both sides push the whole word).
   Regions beyond the engine frame's: the six chosen bytes `0x675EB8`,
   character records 1..7 past the frame's, the party list `0x904060`,
@@ -413,7 +413,7 @@ memory it does not own (round9 doc section 6).
    record and palette slot to callees that write them, `_Grow` and
    `BattleFxRestore_Begin` write the member's `+0x130` - past 2 into the
    window records and on. Ours aborts on the index of a write; the
-   `Battle_StatusTint` read and `BattleFx_WatchRecheck`'s enemy read
+   `Battle_PoisonTint` read and `BattleFx_WatchRecheck`'s enemy read
    (`+5` - 3, past 7) are kept (BE2's rule for the watch).
 4. **`BattleFxRestore_LoadDat` indexes the twenty-entry file tables by the
    party set unchecked**: a set of 20 or more (`PartySet_Select`'s mode 0
@@ -451,7 +451,7 @@ engine's.
 
 | Caller | Group | Calls |
 |---|---|---|
-| `Mode8_Step5` `0x517330` | ours (field_c3) | `BattleExtra_Dispatch` (`kMenuDispatchA`, rebound) |
+| `GameMode9_Frame` `0x517330` | ours (field_c3) | `BattleExtra_Dispatch` (`kMenuDispatchA`, rebound) |
 | BE1's `BattleExtra_EquipOpen`, `_EquipListInput` | ours | `_EquipSetupWindows`, `_EquipCommit`, `_EquipRefresh` (rebound) |
 | `BattleEnd_Step` `0x4311E0` through `BattleEnd_Steps[2]`, `[3]`; `BattleEnd_ExitStep` through `BattleEnd_ExitSteps[3]` | ours (battle_turn_steps) | the two dispatchers, `BattleEnd_ExitAwaitFade` (read in place) |
 | `BattleFx_Dispatch` (stack table) | ours (battle_fx_tasks) | slots 2, 4, 5, 11, 12 (its `kOriginals` rebound) |

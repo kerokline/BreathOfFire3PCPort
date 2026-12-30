@@ -18,7 +18,7 @@ harness root; this page names fight ids, areas, chapters, runs and steps.
   `scena_sc5.cpp:1089`; the table `Scena15_Battles` `0x6618C0` in
   `scena_sc15.cpp:612`): 53 sites, every fight 1..55 called at least once
   (a script of the boss-sweep root, `py/sites.py`).
-- **Chapter numbering.** The chapter is block byte 0 (`Cond_ByteFA`,
+- **Chapter numbering.** The chapter is block byte 0 (`Scenario_Chapter`,
   `0x8034E0`); `Scenario_Hooks` (`0x662C80`) holds one hook table per
   chapter, and entry *c* of it is `ScenaNN_Hooks` with NN = *c* for every
   *c* in 0..19 (the twenty dwords read off the PC exe and matched to
@@ -115,7 +115,7 @@ the area's field scripts (movement-script ops A0..AF,
 pre-fight steps and their waits are in the readers' notes in the harness
 root (`C:\Users\kerok\bof3x-runs\bsw1027\saves\notes_partA.md`). Two traps every craft meets:
 
-- **`Cond_ByteFD` (`0x8034F1`) is not in the save**: `Area_Enter` sets it
+- **`Area_ZoneId` (`0x8034F1`) is not in the save**: `Area_Enter` sets it
   from the arrival cell's zone (`Area_ZoneIdAt`). A craft chooses it by its
   x, z. Measured: (0x120000, 0x180000) is zone 2 in each of areas 158..166.
 - **EnterArea runs on the load** and re-arms runs by flags and zone: a

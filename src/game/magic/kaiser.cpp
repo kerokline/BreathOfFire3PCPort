@@ -51,8 +51,8 @@ constexpr unsigned kMotes = 48;
 // docs/field-event.md), and the table of file-index tables by 0x904B89.
 constexpr ::bof3::image::Va kFacing{0x904AAC};
 
-// kForm: now BattlePhases_B89 (symbols.toml).
-// kPartySet: now AreaW0b_PartySet (symbols.toml).
+// kForm: now DragonForm_Current (symbols.toml).
+// kPartySet: now PartySet_Current (symbols.toml).
 constexpr ::bof3::image::Va kSetFiles{0x64E9BC};
 
 unsigned char* Sc() { return Sprite_Current; }
@@ -69,7 +69,7 @@ std::int32_t PtrValue(const void* p) {
 
 unsigned char* TaskSlot(unsigned slot) { return Mem(::bof3::Img(BattleTask_Slots_addr) + slot * at::kTaskStride); }
 
-unsigned char* PartyRecord(unsigned i) { return Mem(::bof3::Img(ObjTrio_addr) + i * at::kPartyStride); }
+unsigned char* PartyRecord(unsigned i) { return Mem(::bof3::Img(Party_Members_addr) + i * at::kPartyStride); }
 
 unsigned char* Mote(unsigned i) { return Mem(::bof3::Img(KaiserMote_Pool_addr) + i * kMoteStride); }
 
@@ -161,7 +161,7 @@ S30_EXPORT void __cdecl Kaiser_Start(void) {
 S30_EXPORT void __cdecl Kaiser_LoadFormFile(void) {
     Dec(Sc()[9]);
     if (Sc()[9] != 0) return;
-    const unsigned form = Mem(::bof3::Img(BattlePhases_B89_addr))[0];
+    const unsigned form = Mem(::bof3::Img(DragonForm_Current_addr))[0];
     MH_CALL(LoadDatFile)(form == 7 ? 0x228 : form == 8 ? 0x227 : 0x229);
     Inc(Sc()[1]);
 }
@@ -218,13 +218,13 @@ S30_EXPORT void __cdecl Kaiser_ReloadParty(void) {
     }
     if (found) {
         const auto bit = [] { return (Mem(::bof3::Img(kFacing.v))[0] & 2) != 0; };
-        if (Mem(::bof3::Img(AreaW0b_PartySet_addr))[0] == 7) MH_CALL(LoadDatFile)(bit() ? 0x126 : 0x122);
-        if (Mem(::bof3::Img(AreaW0b_PartySet_addr))[0] == 0xD) MH_CALL(LoadDatFile)(bit() ? 0x127 : 0x123);
-        if (Mem(::bof3::Img(AreaW0b_PartySet_addr))[0] == 0xE) MH_CALL(LoadDatFile)(bit() ? 0x128 : 0x124);
-        if (Mem(::bof3::Img(AreaW0b_PartySet_addr))[0] == 0xF) MH_CALL(LoadDatFile)(bit() ? 0x129 : 0x125);
+        if (Mem(::bof3::Img(PartySet_Current_addr))[0] == 7) MH_CALL(LoadDatFile)(bit() ? 0x126 : 0x122);
+        if (Mem(::bof3::Img(PartySet_Current_addr))[0] == 0xD) MH_CALL(LoadDatFile)(bit() ? 0x127 : 0x123);
+        if (Mem(::bof3::Img(PartySet_Current_addr))[0] == 0xE) MH_CALL(LoadDatFile)(bit() ? 0x128 : 0x124);
+        if (Mem(::bof3::Img(PartySet_Current_addr))[0] == 0xF) MH_CALL(LoadDatFile)(bit() ? 0x129 : 0x125);
     } else {
         const unsigned mode = (Mem(::bof3::Img(kFacing.v))[0] & 2) != 0 ? 2 : 1;
-        MH_CALL(PartySet_Select)(Mem(::bof3::Img(AreaW0b_PartySet_addr))[0] & 0x7Fu, mode);
+        MH_CALL(PartySet_Select)(Mem(::bof3::Img(PartySet_Current_addr))[0] & 0x7Fu, mode);
     }
     Inc(Sc()[1]);
 }
@@ -235,8 +235,8 @@ S30_EXPORT void __cdecl Kaiser_ReloadParty(void) {
 S30_EXPORT void __cdecl Kaiser_LoadSetFile(void) {
     if (MH_CALL(File_LoadDone)() == 0) return;
     const unsigned half = (Mem(::bof3::Img(kFacing.v))[0] & 2) != 0 ? 4 : 0;
-    const unsigned set = Mem(::bof3::Img(AreaW0b_PartySet_addr))[0];
-    const unsigned form = Mem(::bof3::Img(BattlePhases_B89_addr))[0];
+    const unsigned set = Mem(::bof3::Img(PartySet_Current_addr))[0];
+    const unsigned form = Mem(::bof3::Img(DragonForm_Current_addr))[0];
     const std::uint32_t table = static_cast<std::uint32_t>(Long(Mem(::bof3::Img(kSetFiles.v) + form * 8 + half)));
     // The original reads through the entry unchecked; a null one faults.
     if (table == 0)

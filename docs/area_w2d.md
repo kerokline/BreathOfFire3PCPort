@@ -110,7 +110,7 @@ twins are area 99's handlers 0 and 1.
 | `0x413E10` | `Area99_LeapStart` | `0xA1` | `Area99_LeapStates[0]` | kState | frames 16 / `Field_MoveSpeeds[3]`, a rise of `0x4200`, x and z steps `0x20000` and `-0x18000` over frames x 4; then `+0xA` `0xE`, state 1; the leader's word `+0x12E` - 2 |
 | `0x413EC0` | `Area99_LeapStep` | `0x88` | `Area99_LeapStates[1]` | kState | a frame of the arc: x, z by the steps, the height by the rise >> 8, the rise less `0x700`; turning to fall, animation `0x51`; out of frames, state 0, else the leader's word - 2 |
 | `0x413F50` | `Area99_ToggleRowFlag1F` | `0x11` | handler 5 (PSX `0x801F30A8`) | kHandler | the chapter row's flag `0x1F` toggled (`0x57C160`) |
-| `0x413F70` | `Area99_InitCell` | `0x4D` | init (PSX `0x801F30D0`) | kInit | `Cond_ByteFD` 1: cell (`0x23`, `0x4F`) `0x51` when Cond row 3's flag `0x1C` is set and `0x1D` clear, else `0x50` |
+| `0x413F70` | `Area99_InitCell` | `0x4D` | init (PSX `0x801F30D0`) | kInit | `Area_ZoneId` 1: cell (`0x23`, `0x4F`) `0x51` when Cond row 3's flag `0x1C` is set and `0x1D` clear, else `0x50` |
 
 Area 99's drift is area 39's (`Area39_DriftStep`, [`area_w1a.md`](area_w1a.md))
 moving z alone and negated; its leap is chapter 6's leap phases' shape
@@ -128,7 +128,7 @@ moving z alone and negated; its leap is chapter 6's leap phases' shape
 | `0x4140F0` | `Area100_SpawnEffectB7` | `0x49` | handler 7 (PSX `0x801F3724`) | kHandler | the same with kind `0xB7` |
 | `0x414140` | `Area100_ChoiceFlags93` | `0xFC` | choice 0 = handler 8 (PSX `0x801F37AC`) | kChoice | the message word `Area100_ChoiceMessages[answer]`; by the answer, flags `0x93`, `0x94`, `0x33` set or cleared (answer 3 asks for key item 6; without it message 9); answer 4 nothing |
 | `0x414240` | `Area100_TailEffect9B` | `0xF0` | tail kind 28 (a gap of the tool) | kTail | five states: `Kind2_Place(0)`; once counter 0 is 1, an effect of kind `0x9B` and a timer of `0x1E`; the timer out, counter 0 + 1; once counter 0 is 0, message 3; once the message is gone, the tail cleared |
-| `0x414330` | `Area100_StepHook` | `0x5E` | `Area_StepHook`'s case for area `0x64` | kHook | `Cond_ByteFD` 3, story flag `0x33`, x's high word `0x45..0x47`, z's `0x33..0x35`, the leader's pose 0, 6 or 7: counter 0 = 0, `Party_DropIn(0)`, al 1 |
+| `0x414330` | `Area100_StepHook` | `0x5E` | `Area_StepHook`'s case for area `0x64` | kHook | `Area_ZoneId` 3, story flag `0x33`, x's high word `0x45..0x47`, z's `0x33..0x35`, the leader's pose 0, 6 or 7: counter 0 = 0, `Party_DropIn(0)`, al 1 |
 | `0x414390` | `Area100_Trigger16` | `0x5D` | object trigger 16 (a gap) | kCallee | story flag `0x45`, `MoveCmd_TestFB(0x4A, 0x1E)`, sound `0x109`, the four gate cells `0xA1`; al 0 |
 | `0x4143F0` | `Area100_Trigger13` | `0x2E` | object trigger 13 (a gap) | kCallee | story flag `0x40`, `MoveCmd_TestFB(0x4A, 0x2F)`, tail kind 28 armed; al 0 |
 | `0x414420` | `Area100_Trigger30` | `0x1D` | object trigger 30 (a gap) | kCallee | tail kind 44 (engine) with sub-kind 2; al 0 |
@@ -149,8 +149,8 @@ state 1), its state 1 `Area100_EffectB7Ring`.
 |---|---|--:|---|---|---|
 | `0x4144E0` | `Area103_TalkByMember` | `0x51` | handler 0 (PSX `0x801F560C`) | kHandler | the script object's word `+8` = `Area103_FirstListedMember` + 2, `Field_ObjectTalk` on it, its bit `0x10` cleared, bit `0x20` by the running object's `+7` bit 4 |
 | `0x414540` | `Area103_FirstListedMember` | `0x70` | called by handler 0 | kCallee | the first of `Area103_MemberKeys`' three that some member's `+0x89` holds, or `0xFF` |
-| `0x4145B0` | `Area103_SkipIfLeader89` | `0x1A` | handler 1 (PSX `0x801F5738`) | kHandler | the leader's `+0x89` not 0: the script position + `0x17` |
-| `0x4145D0` | `Area103_CountIfLeader89Zero` | `0x16` | handler 2 (PSX `0x801F5778`) | kHandler | the leader's `+0x89` 0: counter 0 + 1 |
+| `0x4145B0` | `Area103_SkipUnlessLeaderRyu` | `0x1A` | handler 1 (PSX `0x801F5738`) | kHandler | the leader's `+0x89` not 0: the script position + `0x17` |
+| `0x4145D0` | `Area103_CountIfLeaderRyu` | `0x16` | handler 2 (PSX `0x801F5778`) | kHandler | the leader's `+0x89` 0: counter 0 + 1 |
 | `0x4145F0` | `Area103_ShakeElevation` | `0x25` | handler 3 (PSX `0x801F57B4`) | kHandler | `MapView_Elevation` moved by `Area103_Shake[Frame_Counter & 3]` x 8, redraw |
 | `0x414620` | `Area103_Ground` | `0x20` | handler 4 (PSX `0x801F57FC`) | kHandler | the running object's height = the ground at it |
 | `0x414640` | `Area103_SpawnEffect4D` | `0x58` | handler 5 (PSX `0x801F5834`) | kHandler | an effect of kind `0x4D` at the running object; none: the script back 2 |
@@ -241,7 +241,7 @@ bodies of area 98's block under 98, area 100's under 100.
   state and `Field_Request`; area 99's state index (0 or 1: past its
   table the original jumps into data), its drift counter at 0, 1, `0x10`,
   `0x11`, its leap's rise on each side of 0 before and after the `0x700`
-  step with the frames at 0..2; `Cond_ByteFD` at each value an init or hook
+  step with the frames at 0..2; `Area_ZoneId` at each value an init or hook
   tests and beside; area 100's tail at every state, its neighbours and the
   sign edge, with the cell that state waits on at its value two times in
   three (step-paired: counter 0, the timer at 1 and `0x101`,
@@ -420,7 +420,7 @@ Planted one at a time in `area_w2d.cpp` by a script (the scratch `controls.py`, 
 | D37 | `Area99_LeapStep` | ends below 2 | Area99_LeapStep 773 |
 | D38 | `Area99_LeapStep` | frames - 2 | Area99_LeapStep 5994 |
 | D39 | `Area99_ToggleRowFlag1F` | flag 0x1E | Area99_ToggleRowFlag1F 6000 |
-| D40 | `Area99_InitCell` | Cond_ByteFD 2 | Area99_InitCell 2486 |
+| D40 | `Area99_InitCell` | Area_ZoneId 2 | Area99_InitCell 2486 |
 | D41 | `Area99_InitCell` | 0x1D set | Area99_InitCell 1147 |
 | D42 | `Area99_InitCell` | value 0x52 | Area99_InitCell 359 |
 | D43 | `Area99_InitCell` | row 4 | Area99_InitCell 1692 |
@@ -465,7 +465,7 @@ Planted one at a time in `area_w2d.cpp` by a script (the scratch `controls.py`, 
 | E40 | `Area100_TailEffect9B` | state 2 from 0 | Area100_TailEffect9B 838 |
 | E41 | `Area100_TailEffect9B` | timer a byte | Area100_TailEffect9B 209 |
 | E42 | `Area100_TailEffect9B` | state 5 runs 4 | Area100_TailEffect9B 429 |
-| E43 | `Area100_StepHook` | Cond_ByteFD 4 | Area100_StepHook 2400 |
+| E43 | `Area100_StepHook` | Area_ZoneId 4 | Area100_StepHook 2400 |
 | E44 | `Area100_StepHook` | flag 0x34 | Area100_StepHook 1600 |
 | E45 | `Area100_StepHook` | x less 0x46 | Area100_StepHook 14 |
 | E46 | `Area100_StepHook` | z span 2 | Area100_StepHook 9 |
@@ -504,10 +504,10 @@ Planted one at a time in `area_w2d.cpp` by a script (the scratch `controls.py`, 
 | F9 | `Area103_FirstListedMember` | answers the member | Area103_FirstListedMember 2524 |
 | F10 | `Area103_FirstListedMember` | none 0xFE | Area103_FirstListedMember 2461 |
 | F11 | `Area103_FirstListedMember` | byte +0x88 | Area103_FirstListedMember 3562 |
-| F12 | `Area103_SkipIfLeader89` | skip 0x18 | Area103_SkipIfLeader89 3032 |
-| F13 | `Area103_SkipIfLeader89` | byte +0x88 | Area103_SkipIfLeader89 2962 |
-| F14 | `Area103_CountIfLeader89Zero` | + 2 | Area103_CountIfLeader89Zero 3093 |
-| F15 | `Area103_CountIfLeader89Zero` | at 1 | Area103_CountIfLeader89Zero 3111 |
+| F12 | `Area103_SkipUnlessLeaderRyu` | skip 0x18 | Area103_SkipUnlessLeaderRyu 3032 |
+| F13 | `Area103_SkipUnlessLeaderRyu` | byte +0x88 | Area103_SkipUnlessLeaderRyu 2962 |
+| F14 | `Area103_CountIfLeaderRyu` | + 2 | Area103_CountIfLeaderRyu 3093 |
+| F15 | `Area103_CountIfLeaderRyu` | at 1 | Area103_CountIfLeaderRyu 3111 |
 | F17 | `Area103_ShakeElevation` | times 4 | Area103_ShakeElevation 3026 |
 | F18 | `Area103_ShakeElevation` | redraw 3 | Area103_ShakeElevation 6000 |
 | F19 | `Area103_ShakeElevation` | table unsigned | Area103_ShakeElevation 1482 |

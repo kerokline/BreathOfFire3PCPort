@@ -102,7 +102,7 @@ std::uint32_t Hash(unsigned salt = 0) {
 constexpr int kFirstObject = -4, kObjects = 38;   // Sprite_Objects -4..33 (EventOp_5x / 9x may leave counts there)
 constexpr int kExtras = 8;                         // Sprite_ObjectsExtra 0..7 (Field_LeaderTalkTo reaches past 4)
 unsigned char* Object(int n) { return rv::Bytes(&Sprite_Objects[n]); }
-unsigned char* Member(int n) { return At(ObjTrio_addr) + n * at::kMemberStride; }
+unsigned char* Member(int n) { return At(Party_Members_addr) + n * at::kMemberStride; }
 
 alignas(4) unsigned char g_script[0x40];     // an op's bytes
 alignas(4) unsigned char g_zone[8];          // Area_ZoneAt's record
@@ -407,7 +407,7 @@ void __cdecl StubEncounterArea() { Record(0x80); }
 void Exit(unsigned salt) {
     const std::uint32_t h = Hash(salt);
     if (h % 4 == 0) return;
-    SetWord(At(AreaW0b_Place_addr), h);
+    SetWord(At(AreaEntry_PendingArea_addr), h);
     move_script::SetLong(At(at::kExitX_addr), static_cast<std::int32_t>(Hash(salt + 1)));
     move_script::SetLong(At(AreaEntry_PendingZ_addr), static_cast<std::int32_t>(Hash(salt + 2)));
     *At(AreaEntry_PendingFlags_addr) = static_cast<unsigned char>(h >> 16);
@@ -708,12 +708,12 @@ const Clone kClones[kFns] = {
     {"Field_LeaderSwapTest", 0x5302C0, 0x5E, {{0x2A, 0x530320}}, 0, 0, 0, 0},
     {"Party_CanSwap", 0x530320, 0x5D, {}, 0, 0, 0, 0},
     {"Field_LeaderMenuTest", 0x530380, 0x54, {{0x1D, 0x587740}, {0x33, 0x5305B0}}, 0, 0, 0, 0},
-    {"Field_LeaderRequest4Test", 0x5303E0, 0x4B, {{0x2A, 0x5305B0}}, 0, 0, 0, 0},
+    {"Field_LeaderLookTest", 0x5303E0, 0x4B, {{0x2A, 0x5305B0}}, 0, 0, 0, 0},
     {"Field_LeaderRequest9Test", 0x530430, 0x4E, {{0x26, 0x5305B0}}, 0, 0, 0, 0},
     {"Field_LeaderDirection", 0x530480, 0xAE, {}, 0, 0, 0, 0},
     {"Field_EffectAhead", 0x530530, 0x73, {{0x44, 0x531C70}}, 0, 0, 0, 0},
     {"Area_PassageAhead", 0x530600, 0x1B2, {}, 0, 0, 0, 0},
-    {"Field_LeaderCheckTest", 0x530800, 0x5C, {}, 0, 0, 0, 0},
+    {"Field_LeaderActionTest", 0x530800, 0x5C, {}, 0, 0, 0, 0},
     {"Field_LeaderEffectTest", 0x530860, 0x68, {{0x26, 0x530530}}, 0, 0, 0, 0},
     {"Field_LeaderPushCount", 0x5308D0, 0x4D, {}, 0, 0, 0, 0},
     {"Field_LeaderTalkTest", 0x530920, 0x12E,
@@ -792,21 +792,21 @@ unsigned g_n;
 void UseRegions(unsigned mask) {
     g_n = 0;
     const auto add = [](Region r) { g_r[g_n++] = r; };
-    add(R(ObjTrio_addr, 3 * at::kMemberStride));              // ObjTrio: the leader, Field_State
+    add(R(Party_Members_addr, 3 * at::kMemberStride));              // Party_Members: the leader, Field_State
     add(R(0x903840, 0x30));                                   // the scratch words
     add(R(0x9039A0, 0x58));                                   // Field_ScriptFlags .. 0x9039F7
     add(R(0x905B80, 0x30));                                   // Field_StepCount .. Field_InputHeld (a dword)
-    add(R(0x937F80, 0x10));                                   // 0x937F82, Sprite_Current, MoveScript_F3Divisor
+    add(R(0x937F80, 0x10));                                   // 0x937F82, Sprite_Current, MapView_FollowStep
     add(R(0x903580, 0x28));                                   // the buttons .. Field_ActiveMember
     add(R(&Input_Pressed, 4));
     add(R(&Field_MemberCount, 1));
     add(R(EventOps_ScreenCounter_addr, 4));
-    add(R(&Game_AreaNumber, 4));                   // and MoveScript_FAWord
+    add(R(&Game_AreaNumber, 4));                   // and MapView_FollowRise
     add(R(&Field_Request, 1));
     add(R(0x904030, 0x130));                                  // story flags, party lists, the 9x bits, the return point
-    add(R(AreaW0b_MapMode_addr, 1));
+    add(R(WorldMap_HudMode_addr, 1));
     add(R(at::kMemberPositions, 0x18));
-    add(R(0x8034E0, 0x14));                                   // Cond_ByteFA .. Cond_ByteFD
+    add(R(0x8034E0, 0x14));                                   // Scenario_Chapter .. Area_ZoneId
     add(R(&Field_State, 4));
     add(R(g_script, sizeof g_script));
     add(R(g_zone, sizeof g_zone));
@@ -1012,12 +1012,12 @@ const Test kTests[] = {
     {kSwap, 0, reinterpret_cast<void*>(&Field_LeaderSwapTest)},
     {kCanSwap, 0, reinterpret_cast<void*>(&Party_CanSwap)},
     {kMenu, 0, reinterpret_cast<void*>(&Field_LeaderMenuTest)},
-    {kReq4, 0, reinterpret_cast<void*>(&Field_LeaderRequest4Test)},
+    {kReq4, 0, reinterpret_cast<void*>(&Field_LeaderLookTest)},
     {kReq9, 0, reinterpret_cast<void*>(&Field_LeaderRequest9Test)},
     {kDirection, 0, reinterpret_cast<void*>(&Field_LeaderDirection)},
     {kEffectAhead, kEff, reinterpret_cast<void*>(&Field_EffectAhead)},
     {kPassage, 0, reinterpret_cast<void*>(&Area_PassageAhead)},
-    {kCheck, 0, reinterpret_cast<void*>(&Field_LeaderCheckTest)},
+    {kCheck, 0, reinterpret_cast<void*>(&Field_LeaderActionTest)},
     {kEffectTest, 0, reinterpret_cast<void*>(&Field_LeaderEffectTest)},
     {kPushCount, 0, reinterpret_cast<void*>(&Field_LeaderPushCount)},
     {kTalk, 0, reinterpret_cast<void*>(&Field_LeaderTalkTest)},
@@ -1107,12 +1107,12 @@ void RunTests(unsigned rounds, unsigned only) {
                     *At(Field_ScriptFlags2_addr) &= 0xBF;
                 }
                 if (t.fn == kEncounter) {   // each of the chain's tests passed more often than not
-                    if (!OneIn(3)) SetWord(At(ObjTrio_addr + 0x134), 1 + Next() % 0x40);
+                    if (!OneIn(3)) SetWord(At(Party_Members_addr + 0x134), 1 + Next() % 0x40);
                     if (!OneIn(3)) Field_StepCount = static_cast<unsigned short>(OneIn(2) ? 0x40 + Next() % 0x40 : Next());
-                    if (!OneIn(3)) *At(ObjTrio_addr + 0x138) &= 0xFE;
+                    if (!OneIn(3)) *At(Party_Members_addr + 0x138) &= 0xFE;
                     if (!OneIn(3)) for (int i = 0; i < 3; ++i) Member(i)[0] &= 0xBF;
                     if (OneIn(2)) move_script::SetLong(At(EventOps_ScreenCounter_addr), static_cast<std::int32_t>(0xEF + Next() % 3));
-                    if (OneIn(2)) *At(ObjTrio_addr + 0x128) = static_cast<unsigned char>(3 + Next() % 2);
+                    if (OneIn(2)) *At(Party_Members_addr + 0x128) = static_cast<unsigned char>(3 + Next() % 2);
                 }
                 break;
             case kIdle:
@@ -1159,7 +1159,7 @@ void RunTests(unsigned rounds, unsigned only) {
                 if (OneIn(2)) { *At(Field_ScriptFlags2_addr) &= 0xE8; *At(Field_ScriptFlags_addr) &= 0xE8; }
                 break;
             case kCellEvent:
-                if (OneIn(2)) *At(AreaW0b_MapMode_addr) = static_cast<unsigned char>(Next() % 4);
+                if (OneIn(2)) *At(WorldMap_HudMode_addr) = static_cast<unsigned char>(Next() % 4);
                 if (OneIn(3)) Input_Pressed = static_cast<unsigned short>(OneIn(2) ? 0x100 : 0x800);
                 break;
             case kReq9:
@@ -1175,8 +1175,8 @@ void RunTests(unsigned rounds, unsigned only) {
                 Game_AreaNumber = PickArea();
                 if (OneIn(2)) g_cell = 0xA1;
                 if (OneIn(2)) Field_InputFlags = 0x40;
-                if (OneIn(2)) Cond_ByteFD = 1;
-                if (OneIn(3)) Cond_ByteFA = static_cast<signed char>(OneIn(2) ? -128 + static_cast<int>(Next() % 3) : 127 - static_cast<int>(Next() % 3));
+                if (OneIn(2)) Area_ZoneId = 1;
+                if (OneIn(3)) Scenario_Chapter = static_cast<signed char>(OneIn(2) ? -128 + static_cast<int>(Next() % 3) : 127 - static_cast<int>(Next() % 3));
                 break;
             default: break;
             }

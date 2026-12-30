@@ -103,8 +103,8 @@ constexpr Shape kSt = Shape::kState;
 constexpr Shape kCa = Shape::kCall;
 const sh::Clone kClones[] = {
     {C3_CLONE(Mode11_FieldFrame, 0x5172C0, 0x2D, kCalls5172C0), 0, false, kSt},
-    {C3_CLONE(Mode8_Step5, 0x517330, 0xA, kCalls517330), 0, false, kSt},
-    {C3_CLONE(Mode8_Step8, 0x517340, 0xA, kCalls517340), 0, false, kSt},
+    {C3_CLONE(GameMode9_Frame, 0x517330, 0xA, kCalls517330), 0, false, kSt},
+    {C3_CLONE(GameMode10_Frame, 0x517340, 0xA, kCalls517340), 0, false, kSt},
     {C3_LEAF(MoveCmd_OpE7, 0x518B20, 0x19), 0, false, kCa},
     {C3_CLONE(Field_ObjectFleeDirection, 0x518E20, 0xA3, kCalls518E20), 0xFF, false, kCa, ArgAt(0, Arg::kSprite)},
     {C3_CLONE(Field_ObjectChaseDirection, 0x518ED0, 0xA5, kCalls518ED0), 0xFF, false, kCa, ArgAt(0, Arg::kSprite)},
@@ -404,12 +404,12 @@ void Seed(unsigned k) {
         }
         const U dx = PickOf(0, 0x10000, 0x18000, 0x30000, 0xFFFF0000u, sh::Next());
         const U dz = PickOf(0, 0x10000, 0x18000, 0x30000, 0xFFFF0000u, sh::Next());
-        SetLong(Mem(ObjTrio_addr + 0x34), static_cast<std::int32_t>(static_cast<U>(Long(s + 0x34)) + dx));
-        SetLong(Mem(ObjTrio_addr + 0x38), static_cast<std::int32_t>(static_cast<U>(Long(s + 0x38)) + dz));
+        SetLong(Mem(Party_Members_addr + 0x34), static_cast<std::int32_t>(static_cast<U>(Long(s + 0x34)) + dx));
+        SetLong(Mem(Party_Members_addr + 0x38), static_cast<std::int32_t>(static_cast<U>(Long(s + 0x38)) + dz));
         break;
     }
     case kBest:
-        Mem(ObjTrio_addr + 0x9)[0] = static_cast<unsigned char>(PickOf(0, 1, 2, 8, sh::Next()));
+        Mem(Party_Members_addr + 0x9)[0] = static_cast<unsigned char>(PickOf(0, 1, 2, 8, sh::Next()));
         break;
     case kFadeOutStep:
     case kFadeInStep: {

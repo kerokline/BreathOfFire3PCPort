@@ -926,9 +926,9 @@ unsigned short NextWord() {
             } else {
                 Field_Request = 5;
                 Log("input       door %u,%u in area %u: to area %u x 0x%X z 0x%X flags 0x%02X track %u; recipe frame %u",
-                    (unsigned)s.arg[0], (unsigned)s.arg[1], area, (unsigned)AreaW0b_Place,
+                    (unsigned)s.arg[0], (unsigned)s.arg[1], area, (unsigned)AreaEntry_PendingArea,
                     (unsigned)ReadVa(kPendingXAddr, 4), (unsigned)ReadVa(AreaEntry_PendingZ_addr, 4),
-                    (unsigned)ReadVa(AreaEntry_PendingFlags_addr, 1), (unsigned)ReadVa(AreaW1f_MusicCurrent_addr, 1), g_frame);
+                    (unsigned)ReadVa(AreaEntry_PendingFlags_addr, 1), (unsigned)ReadVa(Area_MusicTrack_addr, 1), g_frame);
             }
             LogFlush();
             Advance();
@@ -938,7 +938,7 @@ unsigned short NextWord() {
             Log("input       goto area %u x 0x%X z 0x%X flags 0x%02X from area %u; recipe frame %u", (unsigned)s.arg[0],
                 (unsigned)s.arg[1], (unsigned)s.arg[2], (unsigned)s.arg[3], (unsigned)Game_AreaNumber, g_frame);
             bof3::orig::Field_ChangeArea(s.arg[0], static_cast<int>(s.arg[1]), static_cast<int>(s.arg[2]), s.arg[3]);
-            Log("input       goto: track %u; recipe frame %u", (unsigned)ReadVa(AreaW1f_MusicCurrent_addr, 1), g_frame);
+            Log("input       goto: track %u; recipe frame %u", (unsigned)ReadVa(Area_MusicTrack_addr, 1), g_frame);
             LogFlush();
             Advance();
             continue;

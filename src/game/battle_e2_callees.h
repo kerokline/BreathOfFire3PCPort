@@ -62,9 +62,9 @@ constexpr ::bof3::image::Va kPickList{0x904B84};         // u8[3]: the list effe
 // --- the party's formation (inventory_ops_callees.h kFormation) --------------
 constexpr ::bof3::image::Va kFormation{0x904060};        // u8 (read as a dword, the low byte)
 
-// --- the party (ObjTrio, stride 0x14C) and its backup (0x939AE0, the same
+// --- the party (Party_Members, stride 0x14C) and its backup (0x939AE0, the same
 // stride: battle_turn_steps_callees.h kCopies) ------------------------------------
-// kParty: now ObjTrio (symbols.toml).
+// kParty: now Party_Members (symbols.toml).
 constexpr U kPartyStride = 0x14C;
 constexpr ::bof3::image::Va kBackup{0x939AE0};
 constexpr ::bof3::image::Va kBackupFlags{0x939C14};      // kBackup + 0x134

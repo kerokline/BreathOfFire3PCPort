@@ -31,9 +31,9 @@ constexpr ::bof3::image::Va kMessage{0x7DEE48};
 // and the byte two before the mode phase 0x9039F2 that area 76's step hook
 // clears with the kind (unnamed; no other reader read this round).
 // kModeByte: now AreaW2a_ModeByte (symbols.toml).
-// kTailKind: now AreaW0a_TailKind (symbols.toml).
-// kTailState: now AreaW0c_TailState (symbols.toml).
-// kTailSub: now AreaW0c_TailSub (symbols.toml).
+// kTailKind: now FieldTail_Kind (symbols.toml).
+// kTailState: now FieldTail_State (symbols.toml).
+// kTailSub: now FieldTail_Arg (symbols.toml).
 // The movement script's four counters (MoveScript_CounterOps, ops A0..AF).
 constexpr ::bof3::image::Va kCounter0{0x903848};
 constexpr ::bof3::image::Va kCounter1{0x903849};
@@ -51,11 +51,11 @@ constexpr ::bof3::image::Va kCounter3{0x90384B};
 // kFlagRow: now Chapter_FlagRow (symbols.toml).
 // The three party lists' first bytes (0x904062..0x904064).
 // kPartyList0: now Cond_Flags[0xd2] (symbols.toml).
-// The leader's record (ObjTrio): byte +8 (the pose the cell hook compares),
+// The leader's record (Party_Members): byte +8 (the pose the cell hook compares),
 // byte +0x89 (area 84's handler tests it).
 constexpr ::bof3::image::Va kLeader{0x802D40};
-// kLeaderPose: now ObjTrio[0].direction (symbols.toml).
-// kLeaderByte89: now ObjTrio[0].char_id (symbols.toml).
+// kLeaderPose: now Party_Members[0].direction (symbols.toml).
+// kLeaderByte89: now Party_Members[0].char_id (symbols.toml).
 constexpr std::uint32_t kPartyStride = 0x14C;
 // Effect_Objects' stride (records of 0x80 bytes).
 constexpr std::uint32_t kEffectStride = 0x80;

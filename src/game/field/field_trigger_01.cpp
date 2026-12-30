@@ -34,16 +34,16 @@ unsigned char* Rec(U i) { return At(::bof3::Img(Community_Records_addr) + 8u * i
 // The tail-kind triggers: the kind to 0x9039F3, the object to 0x939A38, a
 // sub-kind (when given) to 0x9039F5, ScriptFlags_Set40, al 0.
 unsigned char TailTrigger(unsigned char* object, unsigned char kind) {
-    AreaW0a_TailKind = kind;
+    FieldTail_Kind = kind;
     Rest4d_Pointer = Low32(object);
     SH_CALL(ScriptFlags_Set40)();
     return 0;
 }
 
 unsigned char TailTriggerSub(unsigned char* object, unsigned char kind, unsigned char sub) {
-    AreaW0a_TailKind = kind;
+    FieldTail_Kind = kind;
     Rest4d_Pointer = Low32(object);
-    AreaW0c_TailSub = sub;
+    FieldTail_Arg = sub;
     SH_CALL(ScriptFlags_Set40)();
     return 0;
 }
@@ -76,7 +76,7 @@ extern "C" unsigned char __cdecl FieldTrigger02(unsigned char*, unsigned char*) 
     SH_CALL(Crt_sprintf)(Row(::bof3::Img(at::kTextRow0.v)), Format(), static_cast<U>(At(::bof3::Img(at::kCountA.v))[0]));
     SH_CALL(Crt_sprintf)(Row(::bof3::Img(at::kTextRow1.v)), Format(), static_cast<std::uint32_t>(MapFieldObjects_ClockMinutes));
     SH_CALL(Crt_sprintf)(Row(::bof3::Img(at::kTextRow2.v)), Format(), Game_BattleCount);
-    SH_CALL(Crt_sprintf)(Row(::bof3::Img(at::kTextRow3.v)), Format(), Rest4a_CountC);
+    SH_CALL(Crt_sprintf)(Row(::bof3::Img(at::kTextRow3.v)), Format(), Tally_ZennyGained);
     SH_CALL(Msg_OpenScript)(0x55);
     Field_Request = 2;
     return 0;
@@ -85,9 +85,9 @@ extern "C" unsigned char __cdecl FieldTrigger02(unsigned char*, unsigned char*) 
 // original 0x456BF0 (id 3): three numbers - the dwords 0x90413C, 0x904140,
 // 0x904144 - into rows 0..2, Msg_OpenScript(0x56), Field_Request 2.
 extern "C" unsigned char __cdecl FieldTrigger03(unsigned char*, unsigned char*) {
-    SH_CALL(Crt_sprintf)(Row(::bof3::Img(at::kTextRow0.v)), Format(), Rest4a_CountD);
-    SH_CALL(Crt_sprintf)(Row(::bof3::Img(at::kTextRow1.v)), Format(), FieldE1_ContentCount);
-    SH_CALL(Crt_sprintf)(Row(::bof3::Img(at::kTextRow2.v)), Format(), Rest4a_CountF);
+    SH_CALL(Crt_sprintf)(Row(::bof3::Img(at::kTextRow0.v)), Format(), Tally_PassagesTaken);
+    SH_CALL(Crt_sprintf)(Row(::bof3::Img(at::kTextRow1.v)), Format(), Tally_ContentsTaken);
+    SH_CALL(Crt_sprintf)(Row(::bof3::Img(at::kTextRow2.v)), Format(), Tally_FishingSessions);
     SH_CALL(Msg_OpenScript)(0x56);
     Field_Request = 2;
     return 0;

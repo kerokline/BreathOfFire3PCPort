@@ -54,8 +54,8 @@ place, called by nothing here.
 |---|---|--:|---|---|---|
 | `0x42A320` | `Area188_ChoiceTail43A` | `0x2D` | choice 0 | kChoice | message `0xFFFF`; answer 0: `ScriptFlags_Set40`, tail kind 43 at state 0, sub-kind 0 |
 | `0x42A350` | `Area188_ChoiceTail43B` | `0x2D` | choice 1 | kChoice | the same with sub-kind 1 |
-| `0x42A380` | `Area188_ChoiceByChapter` | `0x5A` | choice 2 | kChoice | message `0xFFFF`; `Cond_ByteFA` (s8) above 12: answer 0 arms tail kind 10 (engine `0x56DB80`) at state 0, sub-kind `0xFF`, **without** `ScriptFlags_Set40`; at most 12: answer (s8) 0 `ScriptFlags_Set40`, counter 0 = `0xA`; 1 the same with 5 |
-| `0x42A3E0` | `Area188_ChoiceFocusPair` | `0x69` | choice 3 | kChoice | the focus object (`0x903804`) `+0x18` / `+0x1C` = `Area188_FocusPairs[answer]`'s two bytes as dwords (the answer s8, unchecked), message `0xFFFF`; `Cond_ByteFA` at most 12 and answer 1: the byte `0x929F0F` 0, `ScriptFlags_Set40`, step `0x14`, `MoveScript_Var7` 8 |
+| `0x42A380` | `Area188_ChoiceByChapter` | `0x5A` | choice 2 | kChoice | message `0xFFFF`; `Scenario_Chapter` (s8) above 12: answer 0 arms tail kind 10 (engine `0x56DB80`) at state 0, sub-kind `0xFF`, **without** `ScriptFlags_Set40`; at most 12: answer (s8) 0 `ScriptFlags_Set40`, counter 0 = `0xA`; 1 the same with 5 |
+| `0x42A3E0` | `Area188_ChoiceFocusPair` | `0x69` | choice 3 | kChoice | the focus object (`0x903804`) `+0x18` / `+0x1C` = `Area188_FocusPairs[answer]`'s two bytes as dwords (the answer s8, unchecked), message `0xFFFF`; `Scenario_Chapter` at most 12 and answer 1: the byte `0x929F0F` 0, `ScriptFlags_Set40`, step `0x14`, `MoveScript_Var7` 8 |
 | `0x42A450` | `Area188_WalkWhileZUnder` | `0x53` | handler 0 = choice 4 (PSX `0x801F4840`) | kHandler | the first dword of the engine's direction record `0x6697B4 + (+8 & 7) * 8` plus the running object's z, unsigned, at most `Area188_ZLimits[the tail's sub-kind] << 16`: the script object's `+7` = 1, `MoveCmd_Move(script object, 5)`, the script back 2 |
 | `0x42A4B0` | `Area188_ShiftCameraDown2` | `0x10` | handler 2 = choice 6 (PSX `0x801F4908`); area 119 choice 3 = handler 2, area 131 handler 6, area 136 choice 13 = handler 9 | kHandler | `Camera_ShiftY` - 2, `MapView_Redraw` 2 (`Area136_ShiftCameraUp2` the other way) |
 | `0x42A4C0` | `Area188_PatchCellsA0` | `0x30` | handler 4 = choice 8 (PSX `0x801F494C`) | kHandler | `AreaMap_SetByte`: (0xF, 0x3C) and (0x10, 0x3C) to 0, (0xF, 0x3B) and (0x10, 0x3B) to `0x51` |
@@ -65,7 +65,7 @@ place, called by nothing here.
 | `0x42A5A0` | `Area188_ClearCellsC` | `0x46` | handler 8 = choice 12 (PSX `0x801F4AAC`) | kHandler | six cells to 0: (0x38, 0x47), (0x38, 0x48), (0x39, 0x47), (0x39, 0x48), (0x37, 0x3F), (0x37, 0x40) |
 | `0x42A5F0` | `Area188_SpawnEffectB9` | `0x28` | handler 9 = choice 13 (PSX `0x801F4B24`) | kHandler | `Effect_FindFree`; not `0xFF`: the record's `+0` = 1, `+5` = `0xB9` (effect kind `0xB9`) |
 | `0x42A620` | `Area188_Tail43` | `0x17A` | tail kind 43 | kTail | the sequence below |
-| `0x42A7A0` | `Area188_Init` | `0x2F` | init (PSX `0x801F4D88`) | kInit | the byte `0x905E68` 1 with `Cond_ByteFD` 4: `Sprite_ObjectsExtra` record 0's `+0x83` = `0xC`; `0x905E68` 4 with `Cond_ByteFD` 1: `0xE` |
+| `0x42A7A0` | `Area188_Init` | `0x2F` | init (PSX `0x801F4D88`) | kInit | the byte `0x905E68` 1 with `Area_ZoneId` 4: `Sprite_ObjectsExtra` record 0's `+0x83` = `0xC`; `0x905E68` 4 with `Area_ZoneId` 1: `0xE` |
 
 **Tail kind 43** switches on the s8 state through a byte table of 14
 (`+0x16C`) into a jump table of 8 (`+0x14C`), both inside the extent; the
@@ -98,7 +98,7 @@ in state 13 is not read here. Sprite_Current is the leader.
 | `0x42AA80` | `Area189_LeaderProject` | `0x102` | leader state 1 | kState | the kind-2 point projected (below) |
 | `0x42AB90` | `Area189_LeaderControl` | `0x195` | leader state 2 (and `Area189_StepArrive`'s tail jump) | kState | the input (below) |
 | `0x42AD30` | `Area189_LeaderStep` | `0x28` | leader state 3 | kState | `Field_State +0x137` = 1; `+9` at 0: a tail jump to `Area189_StepArrive`; else `+9 - 1` and a tail jump to `Area189_StepMove` |
-| `0x42AD60` | `Area189_LeaderTurn` | `0x4D` | leader state 4 | kState | `Cond_AngleFB`'s low word = (it + the s8 `+0xB`) & `0xFFF`; equal to `((2 - +8) & 0xF) << 8`: `+0x137` = 0, `+2` = 2 |
+| `0x42AD60` | `Area189_LeaderTurn` | `0x4D` | leader state 4 | kState | `Camera_Yaw`'s low word = (it + the s8 `+0xB`) & `0xFFF`; equal to `((2 - +8) & 0xF) << 8`: `+0x137` = 0, `+2` = 2 |
 | `0x42ADB0` | `Area189_StepBegin` | `0x7A` | called by the control | kCallee | `+9` = 8; `+0xC` / `+0x10` = `Area189_StepVectors[+8]` doubled (the byte unchecked); `+0x14` = ((the height `0x511C10` at the point `+9` steps on) << 16 - `+0x3C`) / `+9` (idiv; `+9` read after the call) |
 | `0x42AE30` | `Area189_StepMove` | `0x4A` | called by the control and the step | kCallee | x += `+0xC`, `Field_Kind2X` = x; z += `+0x10`, `Field_Kind2Z` = z; `+0x3C` += `+0x14`; `MapView_Redraw` 2 |
 | `0x42AE80` | `Area189_StepArrive` | `0x46C` | the step's tail jump | kCallee | the arrival (below) |
@@ -112,13 +112,13 @@ in state 13 is not read here. Sprite_Current is the leader.
 
 **The facings are sixteen**: `Area189_TurnInput` keeps `+8 & 0xF`,
 `Area189_StepVectors` holds sixteen (x, z) dword pairs (a circle of radius
-`0x1000`, `0x80` bytes to `0x647634`), and the angle `Cond_AngleFB` is
+`0x1000`, `0x80` bytes to `0x647634`), and the angle `Camera_Yaw` is
 `0x100` a facing (`((2 - facing) & 0xF) << 8`).
 
 **State 0** (`Area189_LeaderStart`): `Gte_SetGeomOffset(0xA0, 0xB9)`,
 `Gte_SetGeomScreen(0x12C)`; `Camera_Angles[0]` `0xFD12`; the facing `+8` = the
 byte `0x904153`; `Camera_Distance` `0xF280`; `MapView_Redraw` 4;
-`Cond_AngleFB`'s low word `((2 - that byte, read again) & 0xF) << 8`;
+`Camera_Yaw`'s low word `((2 - that byte, read again) & 0xF) << 8`;
 `Field_Kind2X` / `Z` the leader's x / z; `+0x3C` = the height at (x, z)
 (`0x511C10`, in ax) << 16; `Area189_ZeroSpeeds`; `+0x24`, `+0x4B` 0;
 `Field_StepCount` 0. **The pace**: `(Rand() & 0x1F) + 0x96`, doubled when any
@@ -140,7 +140,7 @@ out quiet; ours is the two instructions); `+0x14` = 1. `Cond_Flags` row 14
 **State 2** (`Area189_LeaderControl`): nothing under `Field_ScriptFlags` bit
 8, `Field_ScriptFlags2` bit 6, a `Field_Request`, or while
 `Area189_ExitButton` or `Area189_MenuButton` answers. `Area189_TurnInput`: 0
-- `+9` = 0 and the halt; 1 - `Field_State +0x137` = 1, `Cond_AngleFB`'s low
+- `+9` = 0 and the halt; 1 - `Field_State +0x137` = 1, `Camera_Yaw`'s low
 word = (it + the s8 `+0xB`) & `0xFFF`, `+2` = 4 (state 4 turns until the
 angle meets the facing); 2 - `Area189_StepBegin`, then the point `+9` steps
 on (x + `+0xC` * `+9`, z + `+0x10` * `+9`, 32-bit) by its blocks (the high
@@ -241,7 +241,7 @@ message ([`scena_sc13.md`](scena_sc13.md), `scena_sc15.md`).
 
 **The init** (`0x42BBF0` and the body `0x42BC20` it tail-jumps to, reached by
 nothing else; the tool reads one function of `0xE4` and so does ours):
-nothing with `Cond_ByteFA` `0xE` and the chapter row's flag 5, nor with story
+nothing with `Scenario_Chapter` `0xE` and the chapter row's flag 5, nor with story
 flag `0x77`. Else a list k by actor record 0's max-HP scale (read first):
 `Cond_Flags` row 14 bit `0xA` clear - 2 from 9, 1 from 5, else (the walk
 count at least 5); set - 2 from 5, else (the count at least 5). Six times:
@@ -269,7 +269,7 @@ message 5; `0x9036D0` after the sound; the saved place after
 `ScriptFlags_Clear40`; the walk count and `Field_StatusBits` after the flag
 calls), the order of every call, the signed 16-bit block compares, the
 32-bit wrap of every coordinate sum and product, the word stores to
-`Cond_AngleFB`'s low half, the float copy through the x87, and the unchecked
+`Camera_Yaw`'s low half, the float copy through the x87, and the unchecked
 reads of section 6.
 
 ## 3. The fuzz
@@ -320,13 +320,13 @@ place.
   `Draw_PassFlags`; `Cond_ByteFF` .. `Input_Held` .. `Input_Pressed`;
   `Prim_VertexScratch`; `MapView_ScreenXY`; the button words to
   `Field_MenuButton`; `0x929EC1`, `0x9036D0`; `Cond_ByteFE`; `Camera_Angles`
-  and `Cond_AngleFB`; eight `CharacterRecords`; `Transition_Busy`.
+  and `Camera_Yaw`; eight `CharacterRecords`; `Transition_Busy`.
 - **Seeds:** the answer at each value a choice tests, 1, 2, a negative byte;
-  `Cond_ByteFA` 11..13 and signed edges; the tails at every state their tables
+  `Scenario_Chapter` 11..13 and signed edges; the tails at every state their tables
   name, their neighbours, the states that do nothing, negative bytes, with
   each state's wait (request 2, counter 3 at `0x28` / 0, the wait word 0) on
   and off; area 188's z at, below and above its limit less the direction
-  dword, the sub-kind 0, 1 and past; the init's mode and `Cond_ByteFD` on
+  dword, the sub-kind 0, 1 and past; the init's mode and `Area_ZoneId` on
   and beside; area 189's state index in range; the kind-2 point's edges
   (`0x1000000` wrap, 0, -1); the y odd and negative; the control's point
   about both boxes' edges with small speeds; the turn's angle one step short

@@ -226,7 +226,7 @@ def check_fixed_width():
 CODE_TABLES = frozenset((
     'EventScript_Conditions', 'GameMode_Handlers', 'InkInkActor_Kinds', 'InkInkActor_Phases',
     'InkInkPuff_Kinds', 'InkInkPuff_Phases', 'InkPuff_Kinds', 'InkPuff_Phases', 'ItemUse_Handlers',
-    'Magic073_ActorPhases', 'Magic074_ActorPhases', 'Magic213Actor_Kinds', 'Magic213Actor_Phases',
+    'Vitalize_ActorPhases', 'Vigor_ActorPhases', 'Magic213Actor_Kinds', 'Magic213Actor_Phases',
     'Magic213Mote_Kinds', 'Magic213Mote_Phases', 'MoveScript_CounterOps', 'PentagramBand_Phases',
     'PentagramChild_Kinds', 'PentagramRing_Phases', 'PentagramSprite_Phases',
     'PentagramStar_Phases', 'SuddenDeathBurst_Steps', 'SuddenDeathChild_Kinds',

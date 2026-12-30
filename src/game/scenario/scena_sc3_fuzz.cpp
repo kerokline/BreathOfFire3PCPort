@@ -94,7 +94,7 @@ constexpr sh::CallSite kCalls546370[] = {{0x0, 0x57C7C0}};
 constexpr sh::Shape kSlot = sh::Shape::kSlot, kState = sh::Shape::kState, kHook = sh::Shape::kHook, kEntry = sh::Shape::kEntry,
                     kObject = sh::Shape::kObject;
 
-// Chapter 3's 36, fuzzed with Cond_ByteFA 3 (its row 0x903FA8). Shapes: the
+// Chapter 3's 36, fuzzed with Scenario_Chapter 3 (its row 0x903FA8). Shapes: the
 // frame kSlot; the states, runs, scenes, bobs, the four-bit tail and the
 // cell's handler kState (no arguments); the object hook kObject; the object
 // handlers kEntry (object, row: the group's args); the hooks and the area
@@ -137,7 +137,7 @@ const sh::Clone kClones3[] = {
     {"Scena03_CellHook", 0x544FB0, 0x2D, kCalls544FB0, SH_N(kCalls544FB0), nullptr, 0, nullptr, 0, SC3_OURS(Scena03_CellHook), 0xFF, false, kHook},
     {"Scena03_Cell0", 0x544FE0, 0x2E, kCalls544FE0, SH_N(kCalls544FE0), nullptr, 0, nullptr, 0, SC3_OURS(Scena03_Cell0), 0, false, kState},
 };
-// Chapter 4's 14, with Cond_ByteFA 4 (its row 0x903FB0). Scena04_Message is
+// Chapter 4's 14, with Scenario_Chapter 4 (its row 0x903FB0). Scena04_Message is
 // chapter 4's (chapter 3's hooks call it too; it reads no chapter byte).
 const sh::Clone kClones4[] = {
     {"Scena04_Frame", 0x545010, 0xE, nullptr, 0, nullptr, 0, nullptr, 0, SC3_OURS(Scena04_Frame), 0, false, kSlot},
@@ -270,11 +270,11 @@ const sh::DataTable kTables4[] = {{Scena04_States_addr, 6}, {Scena04_CellHandler
 //
 // Beyond the harness's 22 standard ones: the cells of the chapters' own.
 const sh::Region kRegions3[] = {
-    {AreaW1f_MusicCurrent_addr, 1}, {ModeFlow_AreaTransition_addr, 1}, {Music_Track_addr, 1}, {Cond_ByteFE_addr, 1}, {at::kMessage, 2},
+    {Area_MusicTrack_addr, 1}, {ModeFlow_AreaTransition_addr, 1}, {Music_Track_addr, 1}, {Cond_ByteFE_addr, 1}, {at::kMessage, 2},
     {Game_Mode_addr, 2}, {0x929F00, 0x14}, {Character_IndexById_addr, 4}, {Field_ActiveMember_addr, 4}, {Scena03_ObjectHandlers_addr, 9 * 4},
 };
 const sh::Region kRegions4[] = {
-    {AreaW1f_MusicCurrent_addr, 1}, {ModeFlow_AreaTransition_addr, 1}, {Music_Track_addr, 1}, {Cond_ByteFE_addr, 1}, {at::kMessage, 2},
+    {Area_MusicTrack_addr, 1}, {ModeFlow_AreaTransition_addr, 1}, {Music_Track_addr, 1}, {Cond_ByteFE_addr, 1}, {at::kMessage, 2},
     {Game_Mode_addr, 2}, {0x929F00, 0x14}, {Character_IndexById_addr, 4}, {Field_ActiveMember_addr, 4}, {Scena04_ObjectHandlers_addr, 4},
 };
 
@@ -386,12 +386,12 @@ void Seed(unsigned k) {
     // the counters the steps wait on
     if (sh::Next() % 6) sh::Mem(at::kCounter0)[0] = static_cast<unsigned char>(PickC0());
     if (sh::Often()) sh::Mem(at::kCounter1)[0] = static_cast<unsigned char>(SH_PICK(0, 1, 2, 3, 0x15));
-    // the area, Cond_ByteFD, the bytes the entries and hooks test
+    // the area, Area_ZoneId, the bytes the entries and hooks test
     if (sh::Often()) SetWord(sh::Mem(Game_AreaNumber_addr), PickArea());
-    if (sh::Often()) sh::Mem(Cond_ByteFD_addr)[0] = static_cast<unsigned char>(sh::Next() % 8);
-    if (sh::Half()) sh::Mem(AreaW1a_EntryZone_addr)[0] = 1;
+    if (sh::Often()) sh::Mem(Area_ZoneId_addr)[0] = static_cast<unsigned char>(sh::Next() % 8);
+    if (sh::Half()) sh::Mem(Area_PreviousZone_addr)[0] = 1;
     if (sh::Half()) sh::Mem(Cond_Flags_addr + 0x1a)[0] = static_cast<unsigned char>(sh::Mem(Cond_Flags_addr + 0x1a)[0] | 0xF);
-    if (sh::Often()) sh::Mem(ObjTrio_addr + 0x8)[0] = static_cast<unsigned char>(3 + sh::Next() % 5);
+    if (sh::Often()) sh::Mem(Party_Members_addr + 0x8)[0] = static_cast<unsigned char>(3 + sh::Next() % 5);
     // the waits
     if (sh::Half()) sh::Mem(Field_Request_addr)[0] = 2;
     if (sh::Half()) SetWord(sh::Mem(Transition_Busy_addr), 0);
@@ -479,12 +479,12 @@ void Disturb(std::uint32_t h) {
     static const unsigned short kTimers[] = {0, 1, 2, 0xA, 0xC, 0xD, 0x13, 0x14, 0x20, 0x32};
     static const unsigned char kC0[] = {0, 1, 2, 5, 9, 0xF, 0x13, 0x14, 0x15, 0x1C, 0x22, 0x28, 0x2B, 0x32};
     // the function being fuzzed reads this one again after a call: half the
-    // time, move it (area 0x63's test Cond_ByteFD after Flags_Test; run 6
+    // time, move it (area 0x63's test Area_ZoneId after Flags_Test; run 6
     // step 0x13 the timer after the first sound; run 3 counter 0 after the
     // music)
     if (h & 0x1000000) {
         if (Named("StepArea63")) {
-            sh::Mem(Cond_ByteFD_addr)[0] = static_cast<unsigned char>(2 + ((h >> 17) & 1));
+            sh::Mem(Area_ZoneId_addr)[0] = static_cast<unsigned char>(2 + ((h >> 17) & 1));
             return;
         }
         if (Named("Scena03_Scene6")) {
@@ -510,7 +510,7 @@ void Disturb(std::uint32_t h) {
     case 6: SetWord(sh::Mem(MoveScript_PartyRecords_addr + 0x66), kTimers[(h >> 16) % (sizeof kTimers / sizeof kTimers[0])]); break;
     case 7: sh::Mem(at::kCounter0)[0] = kC0[(h >> 16) % sizeof kC0]; break;
     case 8: sh::Mem(MoveScript_PartyRecords_addr + 0x65)[0] = static_cast<unsigned char>(2 + (h >> 16) % 0x15); break;
-    default: sh::Mem(Cond_ByteFD_addr)[0] = static_cast<unsigned char>(h & 0x10000 ? 2 + ((h >> 17) & 1) : (h >> 18) & 7); break;
+    default: sh::Mem(Area_ZoneId_addr)[0] = static_cast<unsigned char>(h & 0x10000 ? 2 + ((h >> 17) & 1) : (h >> 18) & 7); break;
     }
 }
 
@@ -528,7 +528,7 @@ void RunChapter(int chapter, const sh::Clone* clones, unsigned n, const sh::Data
 }  // namespace
 
 // Two runs of the harness, one per chapter byte (a Group takes one chapter):
-// chapter 3's 36 functions with Cond_ByteFA 3, chapter 4's 14 with 4.
+// chapter 3's 36 functions with Scenario_Chapter 3, chapter 4's 14 with 4.
 void SelfTest() {
     RunChapter(3, kClones3, kCount3, kTables3, sizeof kTables3 / sizeof kTables3[0], kRegions3,
                sizeof kRegions3 / sizeof kRegions3[0], "scena_sc3 (chapter 3)");

@@ -29,22 +29,22 @@ using U = std::uint32_t;
 
 unsigned char& B(U address) { return *Mem(address); }
 
-// ObjTrio record `m` (0x14C bytes; not checked, as the originals' index).
-unsigned char* PartyRecord(unsigned m) { return Mem(::bof3::Img(ObjTrio_addr) + m * at::kPartyStride); }
+// Party_Members record `m` (0x14C bytes; not checked, as the originals' index).
+unsigned char* PartyRecord(unsigned m) { return Mem(::bof3::Img(Party_Members_addr) + m * at::kPartyStride); }
 
 unsigned char* Story() { return Mem(::bof3::Img(Cond_Flags_addr) + 0xa0); }
 
 // The tail armed: ScriptFlags_Set40, then kind and state.
 void ArmTail(unsigned char kind, unsigned char state) {
     AH_CALL(ScriptFlags_Set40)();
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = kind;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = state;
+    B(::bof3::Img(FieldTail_Kind_addr)) = kind;
+    B(::bof3::Img(FieldTail_State_addr)) = state;
 }
 
 // The tail ended: kind and state 0.
 void EndTail() {
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 0;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 0;
+    B(::bof3::Img(FieldTail_State_addr)) = 0;
 }
 
 // Areas 169 and 171's rectangle search (0x4269F0, 0x4278B0; one body over a
@@ -159,13 +159,13 @@ void HealStates(signed char state) {
         AH_CALL(Sound_PlayEffect)(0x202);
         AH_CALL(Party_HealJoined)();
         AH_CALL(Transition_Start)(9);
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 2;
+        B(::bof3::Img(FieldTail_State_addr)) = 2;
         return;
     case 2:
         if (Transition_Busy != 0) return;
         AH_CALL(Msg_OpenScript)(1);
         Field_Request = 2;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 3;
+        B(::bof3::Img(FieldTail_State_addr)) = 3;
         return;
     case 3:
         if (Field_Request == 2) return;
@@ -179,10 +179,10 @@ void HealStates(signed char state) {
 
 }  // namespace
 
-// original 0x4267F0 (area 169 +0x40; PSX 0x801F3524): Cond_ByteFD not 1:
+// original 0x4267F0 (area 169 +0x40; PSX 0x801F3524): Area_ZoneId not 1:
 // story flag 0x74 cleared.
 extern "C" void __cdecl Area169_InitClearFlag74(void) {
-    if (Cond_ByteFD != 1) AH_CALL(Flags_Clear)(Story(), 0x74);
+    if (Area_ZoneId != 1) AH_CALL(Flags_Clear)(Story(), 0x74);
 }
 
 // original 0x426810 (called by 0x46D7C3, EffectKind70_Run's case for area 169; a gap
@@ -196,20 +196,20 @@ extern "C" unsigned char __cdecl Area169_MemberRect(unsigned member) { return Me
 // original 0x426A60 (tail kind 47): state 0: Transition_Start(8), state 1;
 // 1..3: HealStates. Any other state: nothing.
 extern "C" void __cdecl Area169_TailHealParty(void) {
-    const auto state = static_cast<signed char>(B(::bof3::Img(AreaW0c_TailState_addr)));
+    const auto state = static_cast<signed char>(B(::bof3::Img(FieldTail_State_addr)));
     if (state == 0) {
         AH_CALL(Transition_Start)(8);
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 1;
+        B(::bof3::Img(FieldTail_State_addr)) = 1;
         return;
     }
     HealStates(state);
 }
 
 // original 0x426B20 (Area_ArriveHook's case for area 169, 0x56E57D):
-// Cond_ByteFD 1 and story flag 0x74 clear: tail kind 47 armed at state 0, al
+// Area_ZoneId 1 and story flag 0x74 clear: tail kind 47 armed at state 0, al
 // 1; else al 0.
 extern "C" unsigned char __cdecl Area169_ArriveHook(std::int32_t, std::int32_t) {
-    if (Cond_ByteFD != 1) return 0;
+    if (Area_ZoneId != 1) return 0;
     if (AH_CALL(Flags_Test)(Story(), 0x74) != 0) return 0;
     ArmTail(0x2F, 0);
     return 1;

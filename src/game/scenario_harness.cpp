@@ -131,7 +131,7 @@ std::uint16_t Word(std::uint32_t address) { return static_cast<std::uint16_t>(mo
 // The chapter bytes a handler runs with, for a handler's or kPhase's entry.
 std::uint32_t Chapter() {
     return Byte(MoveScript_PartyRecords_addr + 0x62)[0] | static_cast<std::uint32_t>(Byte(MoveScript_Var7_addr)[0]) << 8 |
-           static_cast<std::uint32_t>(Byte(MoveScript_PartyRecords_addr + 0x65)[0]) << 16 | static_cast<std::uint32_t>(Byte(Cond_ByteFA_addr)[0]) << 24;
+           static_cast<std::uint32_t>(Byte(MoveScript_PartyRecords_addr + 0x65)[0]) << 16 | static_cast<std::uint32_t>(Byte(Scenario_Chapter_addr)[0]) << 24;
 }
 
 // Field mode's fourth word of a handler's entry: Sprite_Current's state bytes
@@ -382,8 +382,8 @@ const Callee kStandard[] = {
     {SH_OURS(Flags_Clear), 2, {kAll, kU8}, Answer::kGarbage, 0, 0},
     {SH_OURS(ScriptFlags_Set40), 0, {}, Answer::kGarbage, 0, 0},
     {SH_OURS(ScriptFlags_Clear40), 0, {}, Answer::kGarbage, 0, 0},
-    {SH_OURS(ObjTrio_SetBit40), 0, {}, Answer::kGarbage, 0, 0},
-    {"ObjTrio_ClearBit40", bof3::addr::ObjTrio_ClearBit40, KeyOf(ObjTrio_ClearBit40), 0, {}, Answer::kGarbage, 0, 0},   // FO takes it (round twelve)
+    {SH_OURS(Party_Members_SetBit40), 0, {}, Answer::kGarbage, 0, 0},
+    {"Party_Members_ClearBit40", bof3::addr::Party_Members_ClearBit40, KeyOf(Party_Members_ClearBit40), 0, {}, Answer::kGarbage, 0, 0},   // FO takes it (round twelve)
     // the scenario engine
     {SH_OURS(Scenario_CallA), 1, {kU8}, Answer::kGarbage, 0, 0},
     {"Scenario_CallB", bof3::addr::Scenario_CallB, KeyOf(Scenario_CallB), 1, {kU8}, Answer::kGarbage, 0, 0},   // FE2 takes it (round twelve)
@@ -439,7 +439,7 @@ const Callee kStandard[] = {
     // x, z (dwords to 0x903780 / 84) and an index: an event battle's party placement
     {SH_OURS(Party_PlaceForBattle), 3, {kAll, kAll, kU8}, Answer::kGarbage, 0, 0},
     // the camera turned toward an angle (s16) at a speed (s8), al 1 while turning
-    {SH_OURS(Camera_EaseAngleFB), 2, {kU16, kU8}, Answer::kFlag, 0, 0},
+    {SH_OURS(Camera_EaseYaw), 2, {kU16, kU8}, Answer::kFlag, 0, 0},
     // the view shift after a focus test (PSX 0x80155154, docs/field-modes.md)
     {SH_OURS(MapView_FillCells), 0, {}, Answer::kGarbage, 0, 0},
     // Field_StatusBits |= 0x80
@@ -645,7 +645,7 @@ const Callee kField[] = {
     {FIELD_OURS(Field_LeaderStepTick), 0, {}, Answer::kFlag, 0, 0, {}, nullptr, nullptr, true},   // FC3:9 FE2:1: unsigned char(void)
     {FIELD_OURS(Sprite_SetTint), 5, {kAll, kU8, kU8, kU8, kU8}, Answer::kFlag, 0, 0, {16, 0, 0, 0, 0}, nullptr, nullptr, true},   // FC1:4 FC3:2 FO:3: unsigned char(unsigned char *sprite, unsigned char r, unsigned char g, unsigned char b, unsigned char a)
     {FIELD_OURS(UiSprite_SetMode), 2, {kAll, kAll}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // FE1:9: a draw-mode primitive, committed
-    {FIELD_OURS(Menu_DrawSkillRow), 7, {kU16, kU16, kU8, kU8, kAll, kU8, kU8}, Answer::kGarbage, 0, 0, {0, 0, 0, 0, kDerefString, 0, 0}, nullptr, nullptr, true},   // FO:3 FS:6: void(int x, int y, int colour, unsigned kind, const unsigned char *name, unsigned cost, int dim)
+    {FIELD_OURS(Menu_DrawAbilityRow), 7, {kU16, kU16, kU8, kU8, kAll, kU8, kU8}, Answer::kGarbage, 0, 0, {0, 0, 0, 0, kDerefString, 0, 0}, nullptr, nullptr, true},   // FO:3 FS:6: void(int x, int y, int colour, unsigned kind, const unsigned char *name, unsigned cost, int dim)
     {FIELD_OURS(AreaMap_SetHeight), 3, {kU16, kU16, kU8}, Answer::kGarbage, 0, 0, {0, 0, 0}, nullptr, nullptr, true},   // FC2:8: void(unsigned x, unsigned z, unsigned value)
     {FIELD_OURS(Text_CharCount), 1, {kAll}, Answer::kFlag, 0, 0, {kDerefString}, nullptr, nullptr, true},   // FO:6 FS:2: unsigned char(const unsigned char *text)
     {FIELD_OURS(Sprite_ClearSteps), 0, {}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // FC3:4 FE1:1 FE2:2: void(void)
@@ -693,7 +693,7 @@ const Callee kField[] = {
     {FIELD_OURS(Gte_StoreDepthF4), 4, {kAll, kAll, kAll, kAll}, Answer::kGarbage, 0, 0, {0, 0, 0, 0}, FxStoreDepthF4, nullptr, true},   // FE2:3: void(float *out0, float *out1, float *out2, float *out3)
     {FIELD_OURS(TextRecord_Set), 3, {kU8, kU8, kAll}, Answer::kGarbage, 0, 0, {0, 0, 16}, nullptr, nullptr, true},   // FO:1 FS:2: void(unsigned slot, unsigned length, const unsigned char *text)
     {FIELD_OURS(Text_DrawFont12), 4, {kU16, kU16, 0x3Fu, kAll}, Answer::kGarbage, 0, 0, {0, 0, 0, kDerefString}, nullptr, nullptr, true},   // FO:1 FS:2: void(int x, int y, int colour, const unsigned char *text)
-    {FIELD_OURS(Skill_FlagIndex), 1, {kU8}, Answer::kFlag, 0, 0, {0}, nullptr, nullptr, true},   // FO:1 FS:2: unsigned char(unsigned id)
+    {FIELD_OURS(Ability_FlagIndex), 1, {kU8}, Answer::kFlag, 0, 0, {0}, nullptr, nullptr, true},   // FO:1 FS:2: unsigned char(unsigned id)
     {FIELD_OURS(Menu_DrawItemRow), 7, {kU16, kU16, kU8, kU8, kU8, kU8, kU8}, Answer::kGarbage, 0, 0, {0, 0, 0, 0, 0, 0, 0}, nullptr, nullptr, true},   // FO:3: void(int x, int y, int colour, unsigned category, unsigned id, unsigned count, int dim)
     {FIELD_OURS(Menu_DrawBackdrop), 1, {kU8}, Answer::kGarbage, 0, 0, {0}, nullptr, nullptr, true},   // FS:3: void(unsigned kind)
     {FIELD_OURS(Menu_DrawMemberStatus), 4, {kU16, kU16, kU8, kU8}, Answer::kGarbage, 0, 0, {0, 0, 0, 0}, nullptr, nullptr, true},   // FS:3: unsigned long(int x, int y, unsigned member, unsigned highlight)
@@ -753,8 +753,8 @@ const Callee kField[] = {
     {FIELD_OURS(Field_TileD0), 0, {}, Answer::kFlag, 0, 0, {}, nullptr, nullptr, true},   // FC3:1: unsigned char(void)
     {FIELD_OURS(Area_LinkAt), 2, {kU8, kU8}, Answer::kFlag, 0, 0, {0, 0}, nullptr, nullptr, true},   // FC3:1: unsigned char(unsigned x, unsigned z)
     {FIELD_OURS(Field_LeaderPushObjects), 0, {}, Answer::kFlag, 0, 0, {}, nullptr, nullptr, true},   // FC3:1: unsigned char(void)
-    {FIELD_OURS(FieldPanel_KindPoints), 2, {kU8, kU16}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // FE1:1: a word from the 36-byte records at 0x66A6AC scaled by the second argument
-    {FIELD_OURS(FieldPanel_KindTotal), 0, {}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // FE1:1: the sum of 0x52CE60 over the 32 bytes at 0x9040EC
+    {FIELD_OURS(FishingPanel_KindPoints), 2, {kU8, kU16}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // FE1:1: a word from the 36-byte records at 0x66A6AC scaled by the second argument
+    {FIELD_OURS(FishingPanel_KindTotal), 0, {}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // FE1:1: the sum of 0x52CE60 over the 32 bytes at 0x9040EC
     {FIELD_OURS(Gpu_SetTile), 1, {kAll}, Answer::kGarbage, 0, 0, {16}, nullptr, nullptr, true},   // FE1:1: void(unsigned char *prim)
     {FIELD_OURS(Member_ClearState), 1, {kAll}, Answer::kGarbage, 0, 0, {0}, nullptr, nullptr, true},   // FE1:1: void(unsigned member)
     {FIELD_OURS(Field_LeaderStand), 0, {}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // FE1:1: void(void)
@@ -783,8 +783,8 @@ const Callee kField[] = {
     {FIELD_OURS(Gpu_SetSprt), 1, {kAll}, Answer::kGarbage, 0, 0, {16}, nullptr, nullptr, true},   // FO:1: void(unsigned char *prim)
     {FIELD_OURS(Equip_PreviewSet), 4, {kU8, kAll, 0, 0}, Answer::kGarbage, 0, 0, {0, 6, 0, 0}, FxPreviewSet, nullptr, true},   // FO:1: void(unsigned id, const unsigned char *set, unsigned char *marks, unsigned short *values)
     {FIELD_OURS(Char_AbilityList), 3, {kU8, kU8, kU8}, Answer::kGarbage, 0, 0, {0, 0, 0}, FxText, nullptr, true},   // FO:1: unsigned char *(unsigned member, unsigned type, unsigned battle)
-    {FIELD_OURS(Skill_CanUse), 3, {kU8, kU8, kU8}, Answer::kFlag, 0, 0, {0, 0, 0}, nullptr, nullptr, true},   // FO:1: unsigned char(unsigned mode, unsigned member, unsigned id)
-    {FIELD_OURS(Skill_ApCost), 3, {kU8, kU8, kU8}, Answer::kFlag, 0, 0, {0, 0, 0}, nullptr, nullptr, true},   // FO:1: unsigned char(unsigned member, unsigned id, unsigned battle)
+    {FIELD_OURS(Ability_CanUse), 3, {kU8, kU8, kU8}, Answer::kFlag, 0, 0, {0, 0, 0}, nullptr, nullptr, true},   // FO:1: unsigned char(unsigned mode, unsigned member, unsigned id)
+    {FIELD_OURS(Ability_ApCost), 3, {kU8, kU8, kU8}, Answer::kFlag, 0, 0, {0, 0, 0}, nullptr, nullptr, true},   // FO:1: unsigned char(unsigned member, unsigned id, unsigned battle)
     {FIELD_OURS(Item_CanUse), 4, {kU8, kU8, kU8, kU8}, Answer::kFlag, 0, 0, {0, 0, 0, 0}, nullptr, nullptr, true},   // FO:1: unsigned char(unsigned mode, unsigned member, unsigned category, unsigned item)
     {FIELD_OURS(Item_IconKind), 2, {kU8, kU8}, Answer::kByte, 2, 7, {0, 0}, nullptr, nullptr, true},   // FO:1: unsigned(unsigned category, unsigned item)
     {FIELD_OURS(MoveCmd_TestFC), 2, {kU16, kU16}, Answer::kFlag, 0, 0, {0, 0}, nullptr, nullptr, true},   // FO:1: unsigned char(short x, short z)
@@ -915,7 +915,7 @@ std::uint32_t FxItemHalf(const std::uint32_t*, std::uint32_t answer) {
 }
 std::uint32_t FxRecordIndex(const std::uint32_t*, std::uint32_t answer) { return answer % 12; }   // 0..10, 11 none
 std::uint32_t FxMemberState2_8(const std::uint32_t* a, std::uint32_t answer) {
-    // ObjTrio + member * 0x14C: +1 = 2, +2 = 8, +3 = 0, +0xB = the value's byte
+    // Party_Members + member * 0x14C: +1 = 2, +2 = 8, +3 = 0, +0xB = the value's byte
     // (the member unchecked in the original; past the three it is left alone)
     if ((a[0] & 0xFF) < 3) {
         unsigned char* const o = ObjectOf(a[0] & 0xFF);
@@ -1043,7 +1043,7 @@ std::uint32_t FxDustFindFree(const std::uint32_t*, std::uint32_t answer) { retur
 // The round's end fold (docs/scenario_harness.md section 8.10).
 // 0x4FEE70: the three story flags of 0x65DE60 as bits, plus 1 - lea eax,
 // [edi + 1] at 0x4FEE9F, so the whole eax is 1..8 and its caller
-// EffectKind18_09 (0x4FEDE3: cmp ecx, eax) compares all of it with the record's
+// EffectKind18Sub09 (0x4FEDE3: cmp ecx, eax) compares all of it with the record's
 // +2. The kByte answer's low byte 1..8 with the rest of eax cleared; a quarter
 // of the time Sprite_Current's +2 when that is 1..8, so the "unchanged" path
 // runs (E5A's FxPattern, effect_5a_fuzz.cpp).
@@ -1078,16 +1078,16 @@ const Callee kEffectStd[] = {
     // ours, typed from symbols.toml (sites in the cut: groups)
     {FX_OURS(Gte_PrimDepths4_10), 1, {0}, Answer::kGarbage, 0, 0, {16}, nullptr, nullptr, true},   // 53: void(void *prim)
     {FX_OURS(Gpu_SetTile1), 1, {0}, Answer::kGarbage, 0, 0, {16}, nullptr, nullptr, true},   // 23: void(unsigned char *prim)
-    {FX_OURS(FieldPanel_DrawKindIcon), 3, {kAll, kAll, kAll}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // 18: void(int x, int y, unsigned kind)
+    {FX_OURS(FishingPanel_DrawKindIcon), 3, {kAll, kAll, kAll}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // 18: void(int x, int y, unsigned kind)
     {FX_OURS(Gpu_SetPolyF4), 1, {0}, Answer::kGarbage, 0, 0, {16}, FxArg0, nullptr, true},   // 17: unsigned char *(unsigned char *prim)
-    {FX_OURS(FieldPanel_DrawHeader), 2, {kAll, kAll}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // 16: void(int x, int y)
-    {FX_OURS(FieldPanel_DrawShade), 0, {}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // 16 (13 tail jumps): void(void)
-    {FX_OURS(FieldPanel_DrawKindRow), 3, {kAll, kAll, kAll}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // 15: void(unsigned kind, unsigned count, unsigned row)
-    {FX_OURS(FieldPanel_DrawTotal), 2, {kAll, kAll}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // 12: void(int x, int y)
+    {FX_OURS(FishingPanel_DrawHeader), 2, {kAll, kAll}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // 16: void(int x, int y)
+    {FX_OURS(FishingPanel_DrawShade), 0, {}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // 16 (13 tail jumps): void(void)
+    {FX_OURS(FishingPanel_DrawKindRow), 3, {kAll, kAll, kAll}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // 15: void(unsigned kind, unsigned count, unsigned row)
+    {FX_OURS(FishingPanel_DrawTotal), 2, {kAll, kAll}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // 12: void(int x, int y)
     {FX_OURS(Gpu_SetDrawMove), 4, {0, 0, kAll, kAll}, Answer::kGarbage, 0, 0, {16, 8}, FxArg0, nullptr, true},   // 12: unsigned char *(unsigned char *prim, const unsigned char *rect, unsigned long x, unsigned long y)
     {FX_OURS(Math_Ratan2), 2, {kAll, kAll}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // 12: int(float y, float x)
     {FX_OURS(Gte_StoreDepthF), 1, {0}, Answer::kGarbage, 0, 0, {}, FxOut0_F1, nullptr, true},   // 11: void(float *out)
-    {FX_OURS(FieldPanel_DrawMessage), 3, {kAll, kAll, kAll}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // 10: void(int x, int y, unsigned id)
+    {FX_OURS(FishingPanel_DrawMessage), 3, {kAll, kAll, kAll}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // 10: void(int x, int y, unsigned id)
     {FX_OURS(Gpu_SetPolyGT4), 1, {0}, Answer::kGarbage, 0, 0, {16}, nullptr, nullptr, true},   // 10: void(unsigned char *prim)
     {FX_OURS(Gte_RotMatrixZ), 2, {kAll, 0}, Answer::kGarbage, 0, 0, {}, FxRotMatrix, nullptr, true},   // 7: short *(int angle, short *matrix)
     {FX_OURS(Gte_RotMatrixX), 2, {kAll, 0}, Answer::kGarbage, 0, 0, {}, FxRotMatrix, nullptr, true},   // 6: short *(int angle, short *matrix)
@@ -1098,7 +1098,7 @@ const Callee kEffectStd[] = {
     {FX_OURS(Window_DrawFrame), 4, {kAll, kAll, kAll, kAll}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // 3: void(int x, int y, int w, int h)
     {FX_OURS(Gte_StoreDepthF3), 3, {0, 0, 0}, Answer::kGarbage, 0, 0, {}, FxOut012_F1, nullptr, true},   // 3: void(float *out0, float *out1, float *out2)
     {FX_OURS(Gte_PrimDepths4_14), 1, {0}, Answer::kGarbage, 0, 0, {16}, nullptr, nullptr, true},   // 3: void(void *prim)
-    {FX_OURS(FieldPanel_DrawBox2), 2, {kAll, kAll}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // 3: void(int x, int y)
+    {FX_OURS(FishingPanel_DrawBox2), 2, {kAll, kAll}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // 3: void(int x, int y)
     {FX_OURS(Gpu_SetLineG2), 1, {0}, Answer::kGarbage, 0, 0, {16}, nullptr, nullptr, true},   // 5: void(unsigned char *prim)
     {FX_OURS(Gte_PrimDepths4_10B), 1, {0}, Answer::kGarbage, 0, 0, {16}, nullptr, nullptr, true},   // 5: void(void *prim)
     {FX_OURS(WorldMap_RecordIndex), 0, {}, Answer::kGarbage, 0, 0, {}, FxRecordIndex, nullptr, true},   // 2: unsigned(void), 0..11
@@ -1111,8 +1111,8 @@ const Callee kEffectStd[] = {
     {FX_OURS(Gte_PrimDepths4_0C), 1, {0}, Answer::kGarbage, 0, 0, {16}, nullptr, nullptr, true},   // 2: void(void *prim)
     {FX_OURS(Gpu_LinkPrim), 2, {kAll, kAll}, Answer::kGarbage, 0, 0, {}, FxLinkPrim, nullptr, true},   // 2: void(unsigned long *tail, unsigned long item)
     {FX_OURS(MapView_ItemHalfAt), 2, {kAll, kAll}, Answer::kGarbage, 0, 0, {}, FxItemHalf, nullptr, true},   // 2: unsigned char *(long x, long y)
-    {FX_OURS(FieldPanel_DrawBox3), 2, {kAll, kAll}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // 2: void(int x, int y)
-    {FX_OURS(FieldPanel_DrawBlink), 0, {}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // 2: void(void)
+    {FX_OURS(FishingPanel_DrawBox3), 2, {kAll, kAll}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // 2: void(int x, int y)
+    {FX_OURS(FishingPanel_DrawBlink), 0, {}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // 2: void(void)
     {FX_OURS(Area104_BoatRun), 0, {}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // 1 (tail jump): void(void)
     {FX_OURS(Area121_BoatRun), 0, {}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // 1 (tail jump): void(void)
     {FX_OURS(Gpu_SetSprt16), 1, {0}, Answer::kGarbage, 0, 0, {16}, nullptr, nullptr, true},   // 1: void(unsigned char *prim)
@@ -1163,7 +1163,7 @@ const Callee kEffectStd[] = {
     {FX_OURS(EffectDust_Run), 0, {}, Answer::kFlag, 0, 0, {}, nullptr, nullptr, true},   // 0x47A200, 2: al; draws
     {FX_OURS(EffectSpiral_Init), 1, {0}, Answer::kGarbage, 0, 0, {16}, nullptr, nullptr, true},   // 0x4799C0, 2: a record read and written to +0xD20 (the first 16 hashed)
     {FX_OURS(EffectKind53_TexWindow), 4, {kU16, kU16, kU16, kU16}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // 2: four s16
-    {FX_OURS(Area109_SwitchPattern), 0, {}, Answer::kByte, 1, 8, {}, FxPattern, nullptr, true},   // 0x4FEE70, 2: the three story flags 0x65DE60 as bits, plus 1 (lea eax, [edi + 1] at 0x4FEE9F): a whole eax 1..8, which EffectKind18_09 (0x4FEDE3) compares whole with +2 (round thirteen's end fold; E5A's reading)
+    {FX_OURS(Area109_SwitchPattern), 0, {}, Answer::kByte, 1, 8, {}, FxPattern, nullptr, true},   // 0x4FEE70, 2: the three story flags 0x65DE60 as bits, plus 1 (lea eax, [edi + 1] at 0x4FEE9F): a whole eax 1..8, which EffectKind18Sub09 (0x4FEDE3) compares whole with +2 (round thirteen's end fold; E5A's reading)
     {FX_OURS(EffectKind07_DrawSprite), 1, {kAll}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // 0x462F10, 1: a word; a sprite primitive
     {FX_OURS(EffectKind1D_DrawSpeck), 1, {kAll}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // 0x46E190, 1: a word; tiles, Rand
     {FX_OURS(EffectKind24_DrawRay), 1, {0}, Answer::kGarbage, 0, 0, {13}, nullptr, nullptr, true},   // 0x46FAE0, 1: a record read to +0xD; lines
@@ -1309,7 +1309,7 @@ void Where(unsigned byte, std::uint32_t& region, std::uint32_t& offset) {
 // Random bytes put back inside what every chapter dereferences, and the
 // group's chapter where Scenario_Start leaves it.
 void Fix(int chapter) {
-    Byte(Cond_ByteFA_addr)[0] = static_cast<unsigned char>(chapter);
+    Byte(Scenario_Chapter_addr)[0] = static_cast<unsigned char>(chapter);
     SetPointer(Chapter_FlagRow_addr, Mem(Cond_Flags_addr + 8u * static_cast<std::uint32_t>(static_cast<int>(static_cast<signed char>(chapter)))));
     Sprite_Current = SpriteRecord(Next());
     SetPointer(Field_State_addr, ObjectOf(Next()));
@@ -1416,7 +1416,7 @@ std::uint32_t Pick(const std::uint32_t* v, unsigned n) { return v[Next() % n]; }
 unsigned char* Mem(std::uint32_t address) { return move_script::At(address); }
 unsigned char* SpriteRecord(unsigned k) { return Mem(Sprite_Objects_addr + (k % 4) * at::kSpriteStride); }
 unsigned char* EffectRecord(unsigned k) { return Mem(Effect_Objects_addr + (k % at::kEffectCount) * at::kEffectStride); }
-unsigned char* ObjectOf(unsigned k) { return Mem(ObjTrio_addr + (k % 3) * at::kObjStride); }
+unsigned char* ObjectOf(unsigned k) { return Mem(Party_Members_addr + (k % 3) * at::kObjStride); }
 unsigned char* FlagRow() { return Pointer(Chapter_FlagRow_addr); }
 unsigned char* TaskAt(unsigned k) { return SpriteRecord(k); }
 unsigned char* EnemyOf(unsigned char target) {
@@ -1541,19 +1541,19 @@ void Run(const Group& group) {
     // the regions: the standard ones (docs/scenario_harness.md section 4), then the group's
     g_region_n = 0;
     const Region standard[] = {
-        {Cond_ByteFA_addr, 0x14},                          // the chapter bytes 0x8034E0..0x8034F3
+        {Scenario_Chapter_addr, 0x14},                          // the chapter bytes 0x8034E0..0x8034F3
         {Cond_Flags_addr, at::kCondFlagsSize},             // Cond_Flags, the story flags 0x904030, the party lists 0x904061..
-        {0x929EC0, 0x14},                                  // Field_MemberCount, Camera_Angles, Cond_AngleFB, the row pointer 0x929ED0
+        {0x929EC0, 0x14},                                  // Field_MemberCount, Camera_Angles, Camera_Yaw, the row pointer 0x929ED0
         {Transition_Busy_addr, 4},                   // Transition_Busy
         {Field_Request_addr, 4},                           // Field_Request
-        {Game_AreaNumber_addr, 4},                         // Game_AreaNumber, MoveScript_FAWord
+        {Game_AreaNumber_addr, 4},                         // Game_AreaNumber, MapView_FollowRise
         {0x903840, 0x20},                                  // Camera_Distance, the counters 0x903848..0x90384B, the effect slot 0x903850
         {0x9039A0, 8},                                     // Field_ScriptFlags
         {0x903A04, 0x10},                                  // the pending area change
         {0x937F88, 0x14},                                  // Sprite_Current, Gfx_ClutStripDirty, Frame_Counter, 0x937F98
         {0x7E0918, 4},                                     // Draw_PassFlags
         {0x7E0940, 0xA4},                                  // Sprite_Kind2
-        {ObjTrio_addr, 3 * at::kObjStride},                // ObjTrio: the party's field objects
+        {Party_Members_addr, 3 * at::kObjStride},                // Party_Members: the party's field objects
         {Field_State_addr, 4},                             // Field_State
         {Sprite_Objects_addr, at::kSpriteCount * at::kSpriteStride}, // Sprite_Objects
         {Sprite_ObjectsExtra_addr, 4 * at::kSpriteStride}, // Sprite_ObjectsExtra

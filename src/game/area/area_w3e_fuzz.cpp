@@ -109,13 +109,13 @@ enum : unsigned {
     k136Spawn1K3, k136SpawnLK1, k136Camera, k136Tail19, k136Init
 };
 const ah::Clone kClones139[] = {
-    {"Area139_FlagIfLeader89Is5", 0x41F510, 0x3E, kCalls41F510, AH_N(kCalls41F510), nullptr, 0, nullptr, 0, OURS(Area139_FlagIfLeader89Is5), 0, false, S::kHandler},
+    {"Area139_FlagIfLeaderMomo", 0x41F510, 0x3E, kCalls41F510, AH_N(kCalls41F510), nullptr, 0, nullptr, 0, OURS(Area139_FlagIfLeaderMomo), 0, false, S::kHandler},
     {"Area139_CellHook", 0x41F550, 0x63, kCalls41F550, AH_N(kCalls41F550), nullptr, 0, nullptr, 0, OURS(Area139_CellHook), 0xFF, false, S::kHook},
 };
 enum : unsigned { k139Flag, k139Cell };
 const ah::Clone kClones140[] = {
     {"Area140_ChoiceArmTail41", 0x41F5C0, 0x34, kCalls41F5C0, AH_N(kCalls41F5C0), nullptr, 0, nullptr, 0, OURS(Area140_ChoiceArmTail41), 0, false, S::kChoice},
-    {"Area140_FlagIfLeader89Is567", 0x41F600, 0x46, kCalls41F600, AH_N(kCalls41F600), nullptr, 0, nullptr, 0, OURS(Area140_FlagIfLeader89Is567), 0, false, S::kHandler},
+    {"Area140_FlagIfLeaderMomoPecoRyu", 0x41F600, 0x46, kCalls41F600, AH_N(kCalls41F600), nullptr, 0, nullptr, 0, OURS(Area140_FlagIfLeaderMomoPecoRyu), 0, false, S::kHandler},
     {"Area140_FollowAndAct", 0x41F650, 0x132, kCalls41F650, AH_N(kCalls41F650), nullptr, 0, nullptr, 0, OURS(Area140_FollowAndAct), 0, false, S::kHandler},
     {"Area140_BlockedAhead", 0x41F790, 0x2E, kCalls41F790, AH_N(kCalls41F790), nullptr, 0, nullptr, 0, OURS(Area140_BlockedAhead), 0xFF, false, S::kCallee},
     {"Area140_Tail41", 0x41F7C0, 0x1A0, kCalls41F7C0, AH_N(kCalls41F7C0), nullptr, 0, kTables41F7C0, AH_N(kTables41F7C0), OURS(Area140_Tail41), 0, false, S::kTail},
@@ -317,14 +317,14 @@ void Common(int area, unsigned k) {
 void Disturb(std::uint32_t h) {
     const auto v = static_cast<unsigned char>(h >> 20);
     switch ((h >> 8) % 9) {
-    case 0: B(AreaW0c_TailState_addr) = static_cast<unsigned char>(h & 0x100 ? v % 14 : v); break;
+    case 0: B(FieldTail_State_addr) = static_cast<unsigned char>(h & 0x100 ? v % 14 : v); break;
     case 1: B(::bof3::Img(at::kCounter0.v)) = static_cast<unsigned char>(h & 0x100 ? v % 3 : v); break;
     case 2: B(::bof3::Img(at::kCounter3.v)) = static_cast<unsigned char>(h & 0x100 ? (v & 1 ? 0x28 : 0) : v); break;
     case 3: ah::SetPointer(Field_ActiveMember_addr, MemberRecord(h >> 16)); break;
     case 4: ah::SetPointer(MoveScript_Object_addr, ScriptRecord(h >> 16)); break;
     case 5: SetWord(ah::Mem(::bof3::Img(at::kTailTimer.v)), h & 0x100 ? v % 3 : v); break;
     case 6: B(AreaW0c_ChoiceAnswer_addr) = static_cast<unsigned char>(v % 3); break;
-    case 7: B(AreaW0c_TailSub_addr) = static_cast<unsigned char>(v & 1); break;
+    case 7: B(FieldTail_Arg_addr) = static_cast<unsigned char>(v & 1); break;
     default: SetWord(ah::Mem(Input_Held_addr + 4), h & 0x100 ? 0 : v); break;
     }
 }
@@ -355,7 +355,7 @@ void SeedCellPose(std::uint32_t table, unsigned count, unsigned stride) {
     const unsigned char* const e = ah::Mem(table + g_pick * stride);
     unsigned char pose = static_cast<unsigned char>(e[2] & 0xF);
     if (g_off && ah::Half()) pose = static_cast<unsigned char>(ah::Half() ? pose | 0x10 : pose + 1);
-    if (ah::Often()) B(ObjTrio_addr + 0x8) = pose;
+    if (ah::Often()) B(Party_Members_addr + 0x8) = pose;
 }
 void ArgsCell(std::uint32_t table, unsigned stride, std::uint32_t* a) {
     if (!ah::Often()) return;
@@ -377,11 +377,11 @@ void Seed136(unsigned k) {
     case k136Tail0: case k136Tail1: case k136Msg2: case k136Msg3: SeedAnswer(); break;
     case k136Move: {
         // the z ahead on, beside or far from the limit for sub-kind 0 or 1
-        B(AreaW0c_TailSub_addr) = static_cast<unsigned char>(ah::Often() ? ah::Next() % 2 : ah::Next());
+        B(FieldTail_Arg_addr) = static_cast<unsigned char>(ah::Often() ? ah::Next() % 2 : ah::Next());
         unsigned char* const cur = Sprite_Current;
         if (ah::Often()) {
             const std::uint32_t step = static_cast<std::uint32_t>(Long(ah::Mem(Field_DirectionSteps_addr + (cur[8] & 7u) * 8 + 4)));
-            const std::uint32_t limit = static_cast<std::uint32_t>(B(Area136_ZLimits_addr + B(AreaW0c_TailSub_addr))) << 16;
+            const std::uint32_t limit = static_cast<std::uint32_t>(B(Area136_ZLimits_addr + B(FieldTail_Arg_addr))) << 16;
             const std::uint32_t d = AH_PICK(0, 0, 1, 0xFFFFFFFFu, 0x10000, 0xFFFF0000u);
             rv::Store<std::int32_t>(rv::As<records::SpriteHead>(cur)->z, static_cast<std::int32_t>(limit - step + d));
         }
@@ -395,14 +395,14 @@ void Seed136(unsigned k) {
         if (ah::Often()) SetWord(ah::Mem(::bof3::Img(at::kTile.v)), (ah::Next() & 0xFF00u) | AH_PICK(0x61, 0x62, 0x64, 0x66, 0x67, 0xE2));
         break;
     case k136Tail19:
-        if (ah::Often()) B(AreaW0c_TailState_addr) = static_cast<unsigned char>(AH_PICK(0, 1, 2, 10, 11, 12, 13, 0, 1, 2, 10, 11, 12, 13, 3, 9, 14, 0xFF, 0x80, 0x8A));
+        if (ah::Often()) B(FieldTail_State_addr) = static_cast<unsigned char>(AH_PICK(0, 1, 2, 10, 11, 12, 13, 0, 1, 2, 10, 11, 12, 13, 3, 9, 14, 0xFF, 0x80, 0x8A));
         SeedRequest();
         if (ah::Often()) B(::bof3::Img(at::kCounter3.v)) = static_cast<unsigned char>(AH_PICK(0x28, 0x28, 0, 0, 0x27, 0x29, 1, 0xA8));
-        if (ah::Often()) B(AreaW0c_TailSub_addr) = static_cast<unsigned char>(AH_PICK(0, 1, 0, 1, 0x80, 2));
+        if (ah::Often()) B(FieldTail_Arg_addr) = static_cast<unsigned char>(AH_PICK(0, 1, 0, 1, 0x80, 2));
         break;
     case k136Init:
-        if (ah::Often()) B(AreaW1a_EntryZone_addr) = static_cast<unsigned char>(AH_PICK(1, 4, 1, 4, 0, 5, 2, 0x81));
-        if (ah::Often()) Cond_ByteFD = static_cast<unsigned char>(AH_PICK(4, 1, 4, 1, 0, 5, 3, 0x84));
+        if (ah::Often()) B(Area_PreviousZone_addr) = static_cast<unsigned char>(AH_PICK(1, 4, 1, 4, 0, 5, 2, 0x81));
+        if (ah::Often()) Area_ZoneId = static_cast<unsigned char>(AH_PICK(4, 1, 4, 1, 0, 5, 3, 0x84));
         break;
     default: break;
     }
@@ -413,7 +413,7 @@ void Seed139(unsigned k) {
     Common(139, k);
     switch (k) {
     case k139Flag:
-        if (ah::Often()) B(ObjTrio_addr + 0x89) = static_cast<unsigned char>(AH_PICK(5, 5, 4, 6, 0x85, 0));
+        if (ah::Often()) B(Party_Members_addr + 0x89) = static_cast<unsigned char>(AH_PICK(5, 5, 4, 6, 0x85, 0));
         break;
     case k139Cell: SeedCellPose(Area139_CellEntries_addr, at::kArea139CellCount, 4); break;
     default: break;
@@ -430,7 +430,7 @@ void Args139(unsigned k, std::uint32_t* a) {
 void SeedFollow() {
     unsigned char* const cur = Sprite_Current;
     const unsigned char pose = static_cast<unsigned char>(ah::Often() ? ah::Next() % 8 : ah::Next());
-    B(ObjTrio_addr + 0x8) = pose;
+    B(Party_Members_addr + 0x8) = pose;
     const unsigned char* const delta = ah::Mem(::bof3::Img(at::kCellDelta.v) + pose * 2u);
     if (ah::Often()) {
         const unsigned x = AH_PICK(0x43, 0x44, 0x4A, 0x50, 0x51, 0x44, 0x50);
@@ -438,8 +438,8 @@ void SeedFollow() {
         rv::Store<unsigned>(rv::As<records::SpriteHead>(cur)->x_whole, x - static_cast<unsigned>(static_cast<int>(static_cast<signed char>(delta[0]))));
         rv::Store<unsigned>(rv::As<records::SpriteHead>(cur)->z_whole, z - static_cast<unsigned>(static_cast<int>(static_cast<signed char>(delta[1]))));
     }
-    if (ah::Often()) B(ObjTrio_addr + 0x9) = static_cast<unsigned char>(ah::Half() ? 0 : 1 + ah::Next() % 0x20);
-    if (ah::Often()) B(ObjTrio_addr + 0x137) = static_cast<unsigned char>(AH_PICK(1, 1, 0, 2, 0x81));
+    if (ah::Often()) B(Party_Members_addr + 0x9) = static_cast<unsigned char>(ah::Half() ? 0 : 1 + ah::Next() % 0x20);
+    if (ah::Often()) B(Party_Members_addr + 0x137) = static_cast<unsigned char>(AH_PICK(1, 1, 0, 2, 0x81));
     // the action button in Input_Pressed half the time
     const unsigned button = 1u << (ah::Next() % 16);
     SetWord(ah::Mem(Gfx_UnpackScratch_addr + 0x1f00c), ah::Often() ? button : ah::Next());
@@ -470,17 +470,17 @@ void Seed140(unsigned k) {
     switch (k) {
     case k140Choice: SeedAnswer(); break;
     case k140Flag:
-        if (ah::Often()) B(ObjTrio_addr + 0x89) = static_cast<unsigned char>(AH_PICK(5, 6, 7, 4, 8, 0x85, 0));
+        if (ah::Often()) B(Party_Members_addr + 0x89) = static_cast<unsigned char>(AH_PICK(5, 6, 7, 4, 8, 0x85, 0));
         break;
     case k140Follow: SeedFollow(); break;
     case k140Tail:
-        if (ah::Often()) B(AreaW0c_TailState_addr) = static_cast<unsigned char>(AH_PICK(0, 1, 2, 5, 6, 7, 10, 11, 1, 2, 6, 3, 4, 8, 12, 0xFF));
+        if (ah::Often()) B(FieldTail_State_addr) = static_cast<unsigned char>(AH_PICK(0, 1, 2, 5, 6, 7, 10, 11, 1, 2, 6, 3, 4, 8, 12, 0xFF));
         if (ah::Often()) Camera_Distance = static_cast<short>(AH_PICK(0x680, 0x640, 0, 0x40, 0x6C0, 0x10680, 0x680, 0));
         SeedRequest();
         if (ah::Half()) Field_Request = 0;
         break;
     case k140Step:
-        if (ah::Often()) Cond_ByteFD = static_cast<unsigned char>(AH_PICK(0, 0, 1, 0x80));
+        if (ah::Often()) Area_ZoneId = static_cast<unsigned char>(AH_PICK(0, 0, 1, 0x80));
         break;
     case k140Cell: SeedCell140(); break;
     case k140EffRun:
@@ -540,13 +540,13 @@ void Seed141(unsigned k) {
         break;
     case k141Choice: SeedAnswer(); break;
     case k141Init:
-        if (ah::Often()) Cond_ByteFD = static_cast<unsigned char>(AH_PICK(0, 1, 2, 0, 1, 2, 3, 0x81));
+        if (ah::Often()) Area_ZoneId = static_cast<unsigned char>(AH_PICK(0, 1, 2, 0, 1, 2, 3, 0x81));
         break;
     case k141Tail: {
         static const std::uint32_t kStates[] = {0, 0xA, 0xB, 0xC, 0xD, 0xE, 0xF, 0x10, 0x14, 0x1E, 0x1F, 0x28, 0x29, 0x32, 0x33,
                                                 0, 0xA, 0xB, 0xC, 0xD, 0xE, 0xF, 0x10, 0x14, 0x1E, 0x1F, 0x28, 0x29, 0x32, 0x33,
                                                 1, 9, 0x11, 0x15, 0x20, 0x31, 0x34, 0xFF, 0x80};
-        B(AreaW0c_TailState_addr) = static_cast<unsigned char>(ah::Pick(kStates, sizeof kStates / sizeof kStates[0]));
+        B(FieldTail_State_addr) = static_cast<unsigned char>(ah::Pick(kStates, sizeof kStates / sizeof kStates[0]));
         SeedRequest();
         if (ah::Often()) SetWord(ah::Mem(::bof3::Img(at::kTailTimer.v)), AH_PICK(1, 1, 0, 2, 0x1C1, 0x1C0, 0x1C2, 0xFFFF, 0x3C));
         if (ah::Often()) SetWord(ah::Mem(Input_Held_addr + 4), ah::Half() ? 0 : 1u << (ah::Next() % 16));

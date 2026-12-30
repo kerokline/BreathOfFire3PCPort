@@ -284,17 +284,17 @@ extern "C" void __cdecl BattleMenuWin_ItemListSlideRight(void) { SlideX(0x20, 0x
 // store 0x52, the pair of its twin BattleMenuWin_ItemListSlideRight (D88).
 extern "C" void __cdecl BattleMenuWin_ItemListSlideLeft(void) { Slide(4, -0x20, 0x53, true, 0x52); }
 
-// original 0x59CBC0, handler 8 kind 2: the step (BattleMenuWin_SkillListSteps:
-// a bare ret, 0x59A5E0 - DH's, BattleMenuWin_SkillListSlideIn), then
-// BattleMenu_DrawSkillList(the record, re-read after the step).
-extern "C" __attribute__((disable_tail_calls)) void __cdecl BattleMenuWin_SkillListRun(void) {
-    Step(::bof3::Img(BattleMenuWin_SkillListSteps_addr));
+// original 0x59CBC0, handler 8 kind 2: the step (BattleMenuWin_AbilityListSteps:
+// a bare ret, 0x59A5E0 - DH's, BattleMenuWin_AbilityListSlideIn), then
+// BattleMenu_DrawAbilityList(the record, re-read after the step).
+extern "C" __attribute__((disable_tail_calls)) void __cdecl BattleMenuWin_AbilityListRun(void) {
+    Step(::bof3::Img(BattleMenuWin_AbilityListSteps_addr));
     menu_draw_helpers::g.battle_skills(RecMenuDrawHelpers());
 }
 
 // original 0x59CBE0, handler 8 kind 2 step 2: x -= 0x20; below 0x53, x = 0x53
 // and step 0.
-extern "C" void __cdecl BattleMenuWin_SkillListSlideIn(void) { SlideX(-0x20, 0x53, true, 0x53); }
+extern "C" void __cdecl BattleMenuWin_AbilityListSlideIn(void) { SlideX(-0x20, 0x53, true, 0x53); }
 
 // original 0x59CC10, handler 8 kind 3: the step (BattleMenuWin_EquipSteps: a
 // bare ret, 0x596920 - R2F's, MenuSlide_RightTo17, BattleMenuWin_EquipSlideTo62),
@@ -405,20 +405,20 @@ extern "C" void __cdecl BattleMenu_DrawItemList(unsigned char* w) {
                  0x5C);
 }
 
-// original 0x59D200 (no PSX pair): the battle's skill list. The window record:
+// original 0x59D200 (no PSX pair): the battle's ability list. The window record:
 // +4 / +6 x and y, +8 the usable test's mode, +9 two arrow flags and a
 // countdown in its high nibble, +0xA the member and +0xB the list's kind
-// (group BD's 0x591E50 with 1: a 10-byte list of skill ids in the member's
+// (group BD's 0x591E50 with 1: a 10-byte list of ability ids in the member's
 // battle record), +0xC a marked index, +0xD the cursor, +0x10 the top index
 // (a byte to the scroll step; read back as an s16 per row), +0x12 the scroll
 // state, word +0x14 non-zero for the list titled 0x66A220 instead of by kind
-// (docs/dialogue-localisation.md names that string the skill list's header).
+// (docs/dialogue-localisation.md names that string the ability list's header).
 //
 // The box (x + 3, y + 3, 0x99, 0x82) with flags 0; the scroll step; each row
 // 13 apart whose id is not 0: 0x57DA70(+8, 0x929F06, id) - dim when it answers
 // 0; colour 7 when dim, else 0, and 2 when the ROW INDEX is +0xD; the cost
 // 0x591DB0(0x929F06, id, 1) and the icon kind 0x5918A0(id); the row through
-// 0x57DC90 with the skill's record 0x65C4C8 + 0x18 * id; the cursor's and the
+// 0x57DC90 with the ability's record 0x65C4C8 + 0x18 * id; the cursor's and the
 // marked row - top (s16 +0x10) + row index equal to +0xD or +0xC - drawn 2
 // higher over a colour-7 dim shadow (none when the colour is 7). The colour
 // test and the raise test disagree once the list is scrolled (docs/battle_draw.md
@@ -426,7 +426,7 @@ extern "C" void __cdecl BattleMenu_DrawItemList(unsigned char* w) {
 // where the item list counts characters), the arrows by +9's bits 1 and 0, the
 // countdown in +9 stepped down, the frame's pieces (two more with word +0x14)
 // and the scroll bar over the list's 10 entries.
-extern "C" void __cdecl BattleMenu_DrawSkillList(unsigned char* w) {
+extern "C" void __cdecl BattleMenu_DrawAbilityList(unsigned char* w) {
     auto* const window_rec = rv::As<records::WindowRecord>(w);
     battle_draw::g.box(static_cast<battle_draw::U>(window_rec->x) + 3, static_cast<battle_draw::U>(window_rec->y) + 3, 0x99, 0x82, 0, static_cast<unsigned char>(Config_WindowColour));
     unsigned char offset = 0, moving = 0;
@@ -1314,15 +1314,15 @@ void BattleMenuWin_Inject() {
     BOF3_INJECT(BattleMenuWin_ItemListRun);
     BOF3_INJECT(BattleMenuWin_ItemListSlideRight);
     BOF3_INJECT(BattleMenuWin_ItemListSlideLeft);
-    BOF3_INJECT(BattleMenuWin_SkillListRun);
-    BOF3_INJECT(BattleMenuWin_SkillListSlideIn);
+    BOF3_INJECT(BattleMenuWin_AbilityListRun);
+    BOF3_INJECT(BattleMenuWin_AbilityListSlideIn);
     BOF3_INJECT(BattleMenuWin_EquipRun);
     BOF3_INJECT(BattleMenuWin_EquipSlideTo62);
     BOF3_INJECT(BattleMenuWin_EquipItemsRun);
     BOF3_INJECT(BattleMenuWin_EquipItemsSlideTo98);
     BOF3_INJECT(BattleMenuWin_VerbPairRun);
     BOF3_INJECT(BattleMenu_DrawItemList);
-    BOF3_INJECT(BattleMenu_DrawSkillList);
+    BOF3_INJECT(BattleMenu_DrawAbilityList);
     BOF3_INJECT(BattleEquipWin_Draw);
     BOF3_INJECT(BattleEquipWin_DrawBar);
     BOF3_INJECT(BattleEquipWin_DrawItems);

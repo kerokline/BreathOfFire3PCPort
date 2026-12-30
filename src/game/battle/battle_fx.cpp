@@ -66,7 +66,7 @@ unsigned char* Owner() { return PtrAt(::bof3::Img(battle_e2::at::kOwner.v)); }
 // address them (32-bit wrap: an index below its base reads below the array).
 unsigned char* EnemyObj(U index) { return move_script::At(::bof3::Img(Battle_Enemies_addr) + index * battle_e2::at::kEnemyStride); }
 
-unsigned char* Member(U index) { return move_script::At(::bof3::Img(ObjTrio_addr) + index * battle_e2::at::kPartyStride); }
+unsigned char* Member(U index) { return move_script::At(::bof3::Img(Party_Members_addr) + index * battle_e2::at::kPartyStride); }
 
 unsigned char* Task(U slot) { return move_script::At(::bof3::Img(BattleTask_Slots_addr) + slot * battle_e2::at::kTaskStride); }
 
@@ -158,7 +158,7 @@ unsigned char GridByte(U grid, U window, const unsigned char* s) {
 // cleared and 0x442310 (BE3's); then 0x453300(+5) (BE6's), the member's window
 // (0xD + i) values +0x14 / +0x16 and gauges +0xB / +0xC (55 x HP / max HP, 55
 // x AP / max AP), animation +8 + 4, the palette from 0x80D380 + 0x40 x +5,
-// Battle_StatusTint(+0x90), Sprite_SetClutStp.
+// Battle_PoisonTint(+0x90), Sprite_SetClutStp.
 //
 // As the original has it: the owner's +5 is re-read before every store
 // (the copy can overwrite the owner itself - it is the member's record in
@@ -221,7 +221,7 @@ void RestoreBody(const char* who, unsigned char* o, bool keep8) {
     }
     BH_CALL(Sprite_SetAnimation)(static_cast<unsigned char>(cur_member->direction + 4));
     BH_CALL(Sprite_LoadPalette)(reinterpret_cast<unsigned short*>(move_script::At(::bof3::Img(Gfx_ClutStripSource_addr) + 0x1e00 + (static_cast<U>(rv::Current<records::PartyMember>()->actor) << 6))), 0);
-    BH_CALL(Battle_StatusTint)(rv::As<records::PartyMember>(Rec(who, rv::Current<records::PartyMember>()->actor))->status);
+    BH_CALL(Battle_PoisonTint)(rv::As<records::PartyMember>(Rec(who, rv::Current<records::PartyMember>()->actor))->status);
     BH_CALL(Sprite_SetClutStp)();
 }
 
@@ -317,12 +317,12 @@ unsigned char* Cur() { return rv::Bytes(BattleFlow_TaskCurrent.Native()); }
 
 unsigned char* OwnerOf(const unsigned char* slot) { return battle_fx_tasks::At(static_cast<std::uint32_t>(battle_fx_tasks::Long(slot + 0x80))); }
 
-// An actor's flag dword: a member's ObjTrio +0x130, an enemy's +0x110 (its
+// An actor's flag dword: a member's Party_Members +0x130, an enemy's +0x110 (its
 // low byte's bit 7 is set while a popup of its is up). As the original has
 // it, the enemy index (actor - 3) is not checked, and the arithmetic is the
 // original's 32-bit wrap.
 unsigned char* ActorFlagByte(unsigned actor) {
-    if (actor <= 2) return battle_fx_tasks::At(::bof3::Img(ObjTrio_addr) + 0x130 + actor * battle_fx_tasks::at::kMemberSize);
+    if (actor <= 2) return battle_fx_tasks::At(::bof3::Img(Party_Members_addr) + 0x130 + actor * battle_fx_tasks::at::kMemberSize);
     return battle_fx_tasks::At(::bof3::Img(Battle_Enemies_addr) + 0x110 + (actor - 3u) * battle_fx_tasks::at::kEnemySize);
 }
 
@@ -357,8 +357,8 @@ void CallStack(const char* who, const U* table, unsigned n, unsigned index) {
 // A party member by its index, for a write through it: past the three the
 // original writes into the window records (docs/rest_3a.md section 7).
 unsigned char* MemberForWrite(unsigned index, const char* who) {
-    if (index > 2) bof3::Fatal("%s: the member index is %u, past ObjTrio's three - the original writes on past them", who, index);
-    return move_script::At(::bof3::Img(ObjTrio_addr) + index * rest_3a::at::kMemberSize);
+    if (index > 2) bof3::Fatal("%s: the member index is %u, past Party_Members's three - the original writes on past them", who, index);
+    return move_script::At(::bof3::Img(Party_Members_addr) + index * rest_3a::at::kMemberSize);
 }
 
 // The flash's draw: a draw mode (Gpu_GetTPage(0, 0, 0x3C0, 0); the fifth word
@@ -413,18 +413,18 @@ const Callees kOriginals = {
      H(bof3::addr::BattleFx_Follow), H(bof3::addr::Boss26Fx_Dispatch), H(bof3::addr::BattleFx_GridMark), H(bof3::addr::BattleFx_ListHand), H(bof3::addr::BattleFxReform_Dispatch), H(bof3::addr::BattleFxRestore_Dispatch), H(bof3::addr::BattleFx_Win18Cursor),
      H(bof3::addr::BattleFx_Win19Cursor), H(bof3::addr::BattleFxDash_Dispatch), H(bof3::addr::BattleFxPose_Dispatch), H(bof3::addr::BattleFx_RestoreMemberTask),
      H(bof3::addr::BattleFxTrail_Dispatch)},   // slots 15, 16, 18 (BE6) and 9, 10, 13, 14, 17 (BE2) rebound 2026-09-29, round twelve: the values unchanged
-    {H(bof3::addr::BareRet), H(bof3::addr::SuperComboChild_Task), H(bof3::addr::BuffPopupAt_Task), H(bof3::addr::PentagramChild_Task), H(bof3::addr::PollenMote_Task), H(bof3::addr::BuffFx_Dispatch), H(bof3::addr::EvilEyeChild_Task), H(bof3::addr::Magic114_ChildTask),
-     H(bof3::addr::BenedictionChild_Task), H(bof3::addr::BonebreakChild_Task), H(bof3::addr::FxFunnel_Dispatch), H(bof3::addr::Fx104_Child), H(bof3::addr::MyollnirChild_Task), H(bof3::addr::LeechOrb_Dispatch), H(bof3::addr::LightningBolt_Task), H(bof3::addr::WhelpBreathChild_Task),
+    {H(bof3::addr::BareRet), H(bof3::addr::SuperComboChild_Task), H(bof3::addr::BuffPopupAt_Task), H(bof3::addr::PentagramChild_Task), H(bof3::addr::PollenMote_Task), H(bof3::addr::BuffFx_Dispatch), H(bof3::addr::EvilEyeChild_Task), H(bof3::addr::FireWhip_ChildTask),
+     H(bof3::addr::BenedictionChild_Task), H(bof3::addr::BonebreakChild_Task), H(bof3::addr::FxFunnel_Dispatch), H(bof3::addr::Sirocco_Child), H(bof3::addr::MyollnirChild_Task), H(bof3::addr::LeechOrb_Dispatch), H(bof3::addr::LightningBolt_Task), H(bof3::addr::WhelpBreathChild_Task),
      H(bof3::addr::SpellRagnarok_Child), H(bof3::addr::TsunamiChild_Task), H(bof3::addr::IdentifyChild_Task), H(bof3::addr::ChillChild_Task), H(bof3::addr::JoltBolt_Task), H(bof3::addr::FrostRing_Task), H(bof3::addr::FxRing_Task), H(bof3::addr::IceShard_Task),
      H(bof3::addr::IntimidateChild_Task), H(bof3::addr::SpellSleep_Child), H(bof3::addr::SpellConfuse_Child), H(bof3::addr::FxSpiral_Dispatch), H(bof3::addr::ForetellChild_Task), H(bof3::addr::BarrierPart_Dispatch), H(bof3::addr::DreamBreathMote_Task), H(bof3::addr::Magic008Double_Task),
-     H(bof3::addr::Magic088_Child), H(bof3::addr::Magic017Image_Task), H(bof3::addr::ShieldAura_Dispatch), H(bof3::addr::KickImage_Task), H(bof3::addr::Magic074_ActorDispatch), H(bof3::addr::PurifyMote_Dispatch), H(bof3::addr::Magic073_ActorDispatch), H(bof3::addr::Magic087_Child),
-     H(bof3::addr::Magic092_Child), H(bof3::addr::SnapWave_Task), H(bof3::addr::ChlorineChild_Task), H(bof3::addr::DrainOrb_Dispatch), H(bof3::addr::HowlingChild_Task), H(bof3::addr::SimoonFx_Dispatch), H(bof3::addr::Magic020Child_Task), H(bof3::addr::BurnFlame_Task),
-     H(bof3::addr::Magic115_ChildTask), H(bof3::addr::BoneDartChild_Task), H(bof3::addr::ElemBreathChild_Task), H(bof3::addr::Fx105_Child), H(bof3::addr::EbonfireRing_Task), H(bof3::addr::ThunderClapBolt_Task), H(bof3::addr::WallOfFireChild_Task), H(bof3::addr::BlitzBolt_Task),
+     H(bof3::addr::Magic088_Child), H(bof3::addr::Magic017Image_Task), H(bof3::addr::ShieldAura_Dispatch), H(bof3::addr::KickImage_Task), H(bof3::addr::Vigor_ActorDispatch), H(bof3::addr::PurifyMote_Dispatch), H(bof3::addr::Vitalize_ActorDispatch), H(bof3::addr::Silence_Child),
+     H(bof3::addr::Fireblast_Child), H(bof3::addr::SnapWave_Task), H(bof3::addr::ChlorineChild_Task), H(bof3::addr::DrainOrb_Dispatch), H(bof3::addr::HowlingChild_Task), H(bof3::addr::SimoonFx_Dispatch), H(bof3::addr::DisembowelChild_Task), H(bof3::addr::BurnFlame_Task),
+     H(bof3::addr::Remedy_ChildTask), H(bof3::addr::BoneDartChild_Task), H(bof3::addr::ElemBreathChild_Task), H(bof3::addr::Kyrie_Child), H(bof3::addr::EbonfireRing_Task), H(bof3::addr::ThunderClapBolt_Task), H(bof3::addr::WallOfFireChild_Task), H(bof3::addr::BlitzBolt_Task),
      H(bof3::addr::BreathBeam_Task), H(bof3::addr::InfluenceChild_Task), H(bof3::addr::WeretigerChild_Task), H(bof3::addr::FocusChild_Task), H(bof3::addr::EnlightenChild_Task), H(bof3::addr::BerserkChild_Task), H(bof3::addr::CounterChild_Task), H(bof3::addr::SanctuaryRing_Dispatch),
-     H(bof3::addr::TornadoFunnel_Dispatch), H(bof3::addr::BoneDanceChild_Task), H(bof3::addr::RottenBreathChild_Task), H(bof3::addr::FxDim_Dispatch), H(bof3::addr::AccessionChild_Task), H(bof3::addr::StealClone_Dispatch), H(bof3::addr::ElemStrikeChild_Task), H(bof3::addr::LastResortChild_Task),
+     H(bof3::addr::TornadoFunnel_Dispatch), H(bof3::addr::BoneDanceChild_Task), H(bof3::addr::RottenBreathChild_Task), H(bof3::addr::FxDim_Dispatch), H(bof3::addr::AccessionChild_Task), H(bof3::addr::PilferClone_Dispatch), H(bof3::addr::ElemStrikeChild_Task), H(bof3::addr::LastResortChild_Task),
      H(bof3::addr::BuffPopup_Task), H(bof3::addr::NueStompChild_Task), H(bof3::addr::CelerityChild_Task), H(bof3::addr::CoronaChild_Task), H(bof3::addr::BlizzardShard_Task), H(bof3::addr::FxScorch_Dispatch), H(bof3::addr::ShadowBreathFx_Task), H(bof3::addr::JumpChild_Task),
      H(bof3::addr::OvumChild_Task), H(bof3::addr::MagicBallChild_Task), H(bof3::addr::MightyChopChild_Task), H(bof3::addr::MindSwordChild_Task), H(bof3::addr::TimedBlowCopy_Task), H(bof3::addr::SacrificeChild_Task), H(bof3::addr::MainCannonChild_Task), H(bof3::addr::Magic111Child_Task),
-     H(bof3::addr::Magic159Child_Task), H(bof3::addr::WarShoutChild_Task), H(bof3::addr::DragonBreathBeam_Task), H(bof3::addr::Port_DroppedCall), H(bof3::addr::DivineBreathFx_Task), H(bof3::addr::HeadCrackerRock_Task), H(bof3::addr::LavaburstChild_Task), H(bof3::addr::MeteorStrikeRock_Task),
+     H(bof3::addr::GloomChild_Task), H(bof3::addr::WarShoutChild_Task), H(bof3::addr::DragonBreathBeam_Task), H(bof3::addr::Port_DroppedCall), H(bof3::addr::DivineBreathFx_Task), H(bof3::addr::HeadCrackerRock_Task), H(bof3::addr::LavaburstChild_Task), H(bof3::addr::MeteorStrikeRock_Task),
      H(bof3::addr::CombustionChild_Task), H(bof3::addr::GeoBreathChild_Task), H(bof3::addr::ReviveHalo_Dispatch), H(bof3::addr::TempestFlash_Task), H(bof3::addr::DoomBreathOrb_Task), H(bof3::addr::Magic225Veil_Task), H(bof3::addr::VenomChild_Task), H(bof3::addr::AuraBreathDome_Task),
      H(bof3::addr::SuddenDeathChild_Task), H(bof3::addr::KaiserChild_Task), H(bof3::addr::HolocaustBeam_Task), H(bof3::addr::Magic213Actor_Task), H(bof3::addr::InkPuff_Task), H(bof3::addr::InkInkActor_Task)},
     {H(bof3::addr::BattleFx_PopupStart), H(bof3::addr::BattleFx_PopupHold), H(bof3::addr::BattleFx_PopupRise), H(bof3::addr::BattleFx_PopupBounce), H(bof3::addr::BattleFx_PopupEnd)},
@@ -650,7 +650,7 @@ extern "C" __attribute__((disable_tail_calls)) void __cdecl BattleFxFlash_Dispat
 // 0x669DFC for a party actor, 0x669E00 for an enemy); window 4's +3 = 1; the
 // slot's +0xC = 0x100, +0x10 = 0, +9 = 2, +1 up (the slot read again each).
 extern "C" __attribute__((disable_tail_calls)) void __cdecl BattleFxFlash_Banner(void) {
-    const U text = B(::bof3::Img(rest_3a::at::kActor.v)) < 3 ? Rest3a_BannerParty : Rest3a_BannerEnemy;
+    const U text = B(::bof3::Img(rest_3a::at::kActor.v)) < 3 ? Battle_TextCritical : Battle_TextLuckyStrike;
     BH_CALL(BattleBanner_Add)(1, 0, 0, 0x1E, Wide(const char*, text));
     unsigned char* const s = Slot();
     B(::bof3::Img(0x8031F3)) = 1;
@@ -845,7 +845,7 @@ extern "C" __attribute__((disable_tail_calls)) void __cdecl BattleFx_ActorWatch(
 // original 0x4334C0 (state 0): waits on its owner's actor (the owner
 // 0x93B940's +5). Nothing while the round flags have 0x400 and the actor is
 // byte 0x904B34, or while Battle_ActorIsOut(actor); otherwise the state + 1
-// once the actor's status byte (a member's ObjTrio +0x90, an enemy's +0x92)
+// once the actor's status byte (a member's Party_Members +0x90, an enemy's +0x92)
 // has any of 0x58.
 //
 // As the original has it: the owner pointer is read before the flags test
@@ -862,7 +862,7 @@ extern "C" __attribute__((disable_tail_calls)) void __cdecl BattleFx_ActorWatchT
     if (actor <= 2) {
         if (battle_fx_tasks::g.actor_is_out(arg) != 0) return;
         const unsigned now = PtrAtBattleFxTasks(::bof3::Img(battle_fx_tasks::at::kTaskOwner.v))[5];
-        if ((battle_fx_tasks::At(::bof3::Img(ObjTrio_addr) + 0x90 + now * battle_fx_tasks::at::kMemberSize)[0] & 0x58) == 0) return;
+        if ((battle_fx_tasks::At(::bof3::Img(Party_Members_addr) + 0x90 + now * battle_fx_tasks::at::kMemberSize)[0] & 0x58) == 0) return;
     } else {
         if (battle_fx_tasks::g.actor_is_out(arg) != 0) return;
         const unsigned now = PtrAtBattleFxTasks(::bof3::Img(battle_fx_tasks::at::kTaskOwner.v))[5];
@@ -1063,7 +1063,7 @@ extern "C" __attribute__((disable_tail_calls)) void __cdecl BattleFxReform_LoadD
 // owner made Sprite_Current (the slot kept) and its member (+5) Field_State;
 // Sprite_SetAnimation(the owner's +8 + 4); Sprite_ReleaseTint(the member of
 // Sprite_Current's +5), Sprite_LoadPalette(0x80D380 + 0x40 * +5, 0),
-// Battle_StatusTint(that member's word +0x90) (Sprite_Current read again for
+// Battle_PoisonTint(that member's word +0x90) (Sprite_Current read again for
 // each); Sprite_SetClutStp; Field_State's +0x134 bit 0 cleared;
 // BattleParty_RecalcStats; Sprite_Current back, and the slot's +1 up. Ours
 // aborts on a member index past 2 where it is written through (section 7).
@@ -1079,7 +1079,7 @@ extern "C" __attribute__((disable_tail_calls)) void __cdecl BattleFxReform_Reloa
     MemberForWrite(palette, "BattleFxReform_Reload");   // the palette slot is the member's: past 2 it writes on
     BH_CALL(Sprite_LoadPalette)(reinterpret_cast<unsigned short*>(move_script::At(::bof3::Img(Gfx_ClutStripSource_addr) + 0x1e00 + (palette << 6))), 0);
     const unsigned member = Sc()[5];
-    BH_CALL(Battle_StatusTint)(move_script::Word(move_script::At(::bof3::Img(ObjTrio_addr) + 0x90 + member * rest_3a::at::kMemberSize)));
+    BH_CALL(Battle_PoisonTint)(move_script::Word(move_script::At(::bof3::Img(Party_Members_addr) + 0x90 + member * rest_3a::at::kMemberSize)));
     BH_CALL(Sprite_SetClutStp)();
     unsigned char* const field = Field_State;
     rv::As<records::PartyMember>(field)->flags_134 = static_cast<std::int32_t>(rv::As<records::PartyMember>(field)->flags_134 & 0xFFFFFFFEu);
@@ -1140,18 +1140,18 @@ extern "C" __attribute__((disable_tail_calls)) void __cdecl BattleFxRestore_Load
     };
     if (LRest3a(::bof3::Img(rest_3a::at::kFlags.v)) & 0x8000) {
         if (BH_CALL(Battle_BackupFlagged)() != 0) {
-            if (AreaW0b_PartySet == 7) BH_CALL(LoadDatFile)(low() ? 0x122 : 0x126);
-            if (AreaW0b_PartySet == 0xD) BH_CALL(LoadDatFile)(low() ? 0x123 : 0x127);
-            if (AreaW0b_PartySet == 0xE) BH_CALL(LoadDatFile)(low() ? 0x124 : 0x128);
-            if (AreaW0b_PartySet == 0xF) BH_CALL(LoadDatFile)(low() ? 0x125 : 0x129);
+            if (PartySet_Current == 7) BH_CALL(LoadDatFile)(low() ? 0x122 : 0x126);
+            if (PartySet_Current == 0xD) BH_CALL(LoadDatFile)(low() ? 0x123 : 0x127);
+            if (PartySet_Current == 0xE) BH_CALL(LoadDatFile)(low() ? 0x124 : 0x128);
+            if (PartySet_Current == 0xF) BH_CALL(LoadDatFile)(low() ? 0x125 : 0x129);
         } else {
             const bool first = low();
-            const unsigned set = AreaW0b_PartySet;
+            const unsigned set = PartySet_Current;
             BH_CALL(LoadDatFile)(static_cast<int>(set + (first ? 0xFCu : 0x10Fu)));
         }
     } else {
         const bool first = low();
-        const unsigned set = AreaW0b_PartySet;
+        const unsigned set = PartySet_Current;
         const U table = LRest3a(first ? ::bof3::Img(Rest3a_RestoreFilesA_addr) : ::bof3::Img(Rest3a_RestoreFilesB_addr));
         if (set >= rest_3a::at::kPartySetCount)
             bof3::Fatal("BattleFxRestore_LoadDat: party set %u, past the %u entries of 0x%X (docs/rest_3a.md section 7)", set,
@@ -1323,7 +1323,7 @@ extern "C" void __cdecl BattleFx_PlaceOverOwner(void) {
 
 // original 0x434870 (PSX 0x801E8EE0, call-anchored): the next status icon for
 // the watch's owner (0x93B940): the bits 0x58 of its status (a member's
-// ObjTrio +0x90, an enemy's +0x92), searched from Sprite_Current +0xB + 1
+// Party_Members +0x90, an enemy's +0x92), searched from Sprite_Current +0xB + 1
 // upward modulo 16; the first bit set, else +0xB itself.
 //
 // As the original has it: with no bit set and +0xB at 16 or more the search

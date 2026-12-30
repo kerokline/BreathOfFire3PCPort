@@ -1242,7 +1242,7 @@ extern "C" void __cdecl Gfx_LinkOTags(void) {
 // the step word +0x2E 0 and the gradient (0x40, 0x5A, 0xFF); 2: the step up
 // one below 0xBF (signed), the gradient (c + 0x40, 0x5A, max(0xFF - 2c, 0))
 // and a tail jump to the glow; else nothing.
-extern "C" void __cdecl EffectKind18_01_Sunset(void) {
+extern "C" void __cdecl EffectKind18Sub01_Sunset(void) {
     const unsigned fe = Cond_ByteFE;
     if (fe == 1) {
         rv::Store<std::uint32_t>(rv::As<records::EffectWork>(S())->work_2e, 0);
@@ -1268,7 +1268,7 @@ extern "C" void __cdecl EffectKind18_01_Sunset(void) {
 // 0xC), then a POLY_G4 at the new cursor: (0, 0)..(319, 239) as floats, the
 // three argument bytes at the top corners, black at the bottom ones, the
 // semi-transparency left as Gpu_SetPolyG4 set it; committed (7, 0x44). Its
-// caller (EffectKind18_01_Sunset 0x4FD2E0, effect_5a.cpp) steps the colour from (0x40, 0x5A, 0xFF) toward
+// caller (EffectKind18Sub01_Sunset 0x4FD2E0, effect_5a.cpp) steps the colour from (0x40, 0x5A, 0xFF) toward
 // (0x40 + 0x17E, ...) as a word at 0x937F88 + 0x2E climbs to 0xBF: the sunset
 // of area 23's cutscene. DIV-0041: under a wide picture the corners are
 // (-53, 0)..(372, 239) - the same rule as AreaMap_DrawBackdrop above, and
@@ -1305,7 +1305,7 @@ extern "C" void __cdecl Gfx_DrawSkyGradient(unsigned r, unsigned g_, unsigned b)
 // POLY_F4 at the new cursor, semi-transparent (Gpu_SetSemiTrans 1), (0, 0)..
 // (320, 240) as floats, red = Sprite_Current's word +0x2E / 8 (a signed
 // division: the step the caller of Gfx_DrawSkyGradient climbs to 0xBF),
-// green and blue 0; committed (3, 0x38). Caller EffectKind18_01_Sunset 0x4FD2E0.
+// green and blue 0; committed (3, 0x38). Caller EffectKind18Sub01_Sunset 0x4FD2E0.
 // DIV-0041: (-53, 0)..(373, 240) under a wide picture, the fuzz (before
 // Widescreen_Inject) comparing the original's.
 extern "C" void __cdecl Gfx_DrawSunsetGlow(void) {
@@ -1348,7 +1348,7 @@ void Magic080_Inject() {
     BOF3_INJECT(Gfx_InitBufferBlock);
     BOF3_INJECT(Gfx_BeginFrame);
     BOF3_INJECT(Gfx_LinkOTags);
-    BOF3_INJECT(EffectKind18_01_Sunset);
+    BOF3_INJECT(EffectKind18Sub01_Sunset);
     BOF3_INJECT(Gfx_DrawSkyGradient);
     BOF3_INJECT(Gfx_DrawSunsetGlow);
 }

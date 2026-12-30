@@ -35,7 +35,7 @@ unsigned char& B(U address) { return *Mem(address); }
 
 unsigned char* EffectAt(unsigned slot) { return rv::Bytes(Effect_Objects) + slot * at::kEffectStride; }
 
-unsigned char* PartyAt(unsigned member) { return rv::Bytes(&ObjTrio[member]); }
+unsigned char* PartyAt(unsigned member) { return rv::Bytes(&Party_Members[member]); }
 
 // Effect_Spawn(kind, 0, args[party list `member`'s byte], party record
 // `member`'s words +0x2E and +0x30) with Sprite_Current made that record (and
@@ -155,8 +155,8 @@ extern "C" void __cdecl Area135_ChoiceStartTail(void) {
     SetMessage(0xFFFF);
     if (answer != 0) return;
     AH_CALL(ScriptFlags_Set40)();
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 0x12;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 0x12;
+    B(::bof3::Img(FieldTail_State_addr)) = 0;
 }
 
 // original 0x41DB00 (Area135_Choices[1]): message 0x84; the tail's sub byte =
@@ -165,7 +165,7 @@ extern "C" void __cdecl Area135_ChoiceStartTail(void) {
 extern "C" void __cdecl Area135_ChoiceCount(void) {
     const auto count = static_cast<unsigned char>(B(::bof3::Img(AreaW0c_ChoiceAnswer_addr)) + 1);
     SetMessage(0x84);
-    B(::bof3::Img(AreaW0c_TailSub_addr)) = count;
+    B(::bof3::Img(FieldTail_Arg_addr)) = count;
     AH_CALL(Crt_sprintf)(reinterpret_cast<char*>(Mem(::bof3::Img(at::kTextRecords.v))),
                          reinterpret_cast<const char*>(Mem(::bof3::Img(at::kMessageFormat.v))), static_cast<unsigned>(count));
     B(::bof3::Img(Sprite_ObjectsExtra_addr) + 0x26f) = static_cast<unsigned char>(B(::bof3::Img(AreaW0c_ChoiceAnswer_addr)) + 4);
@@ -180,8 +180,8 @@ extern "C" void __cdecl Area135_ChoiceStartTail14(void) {
     if (answer == 0 || answer == 1) {
         const auto which = static_cast<unsigned char>(answer);
         AH_CALL(ScriptFlags_Set40)();
-        B(::bof3::Img(AreaW0a_TailKind_addr)) = 0x12;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0x14;
+        B(::bof3::Img(FieldTail_Kind_addr)) = 0x12;
+        B(::bof3::Img(FieldTail_State_addr)) = 0x14;
         const unsigned char slot = AH_CALL(Effect_FindFree)();
         B(::bof3::Img(AreaW3d_EffectSlot_addr)) = slot;
         if (slot != 0xFF) {

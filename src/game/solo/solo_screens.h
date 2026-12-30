@@ -7,7 +7,7 @@
 // Both screens hold their members as a count and a slot's character record.
 // The merchant takes them from the first party list (Party_Count(0), and
 // Character_IndexById[0x904062[slot]]); the masters from the walkers
-// (Field_MemberCount, and ObjTrio[slot] +0x148). Each of those reads asks
+// (Field_MemberCount, and Party_Members[slot] +0x148). Each of those reads asks
 // here first. While the champion fights alone (solo::Solo_ChampionFights():
 // the mode active, and the champion joined or SoloChampionIfPresent off) the
 // count is 1 and slot 0 is the champion's record, joined or not, a walker or
@@ -34,7 +34,7 @@ unsigned SoloScreens_Count(unsigned game_count);
 unsigned SoloScreens_Record(unsigned slot, unsigned game_record, const char* who);
 
 // The camp's Skill Notes hold every joined record, in record order, in a list
-// of eight bytes (SharedList_Setup, 0x6BC8BC), and open on the first. While
+// of eight bytes (SkillNotes_Setup, 0x6BC8BC), and open on the first. While
 // the champion fights alone the list is the champion first, joined or not,
 // then the other joined records in their order: the screen opens on the
 // champion, and the others stay reachable so their skills can still go to the

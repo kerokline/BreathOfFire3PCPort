@@ -196,7 +196,7 @@ struct Matrix {
 // member +0xB's screen words +0x2E / +0x30 (the member byte unchecked, as the
 // original: a data read, not a table index).
 void DrawNumber(const unsigned char* s) {
-    const records::PartyMember* const o = rv::AsConst<records::PartyMember>(At(::bof3::Img(ObjTrio_addr) + s[0xB] * field_c2::at::kMemberStride));
+    const records::PartyMember* const o = rv::AsConst<records::PartyMember>(At(::bof3::Img(Party_Members_addr) + s[0xB] * field_c2::at::kMemberStride));
     SH_AT(void (__cdecl*)(unsigned, unsigned, unsigned, unsigned), field_c2::at::kDrawNumber.v)(
         static_cast<std::uint16_t>(o->screen_x), static_cast<std::uint16_t>(static_cast<std::uint16_t>(o->screen_y) + rv::As<records::EffectObject>(s)->z_whole), s[6], s[0x27]);
 }
@@ -274,22 +274,22 @@ extern "C" void __cdecl EffectKind1B_Run(void) { Dispatch("EffectKind1B_Run", Ef
 // (FC2's); +0x27 = 0x7B; Sprite_SetAnimation((+8 >> 1) + 0x4A, a byte);
 // Sprite_LoadPalette(0x80D440, 1); at the leader's point, 0xC0 above its
 // height word; the speeds +0xC / +0x10 the direction's unit (0x6696DC[+8],
-// unchecked) << 4; the range +0xA 0xA when the leader's member id (ObjTrio
+// unchecked) << 4; the range +0xA 0xA when the leader's member id (Party_Members
 // +0x89) is 1, else 0x12; +0 |= 2; +1 up.
 extern "C" void __cdecl EffectKind1B_Start(void) {
-    Cur()[8] = ObjTrio[0].direction;
+    Cur()[8] = Party_Members[0].direction;
     SH_AT(void (__cdecl*)(), field_c1::at::kFc2Aim.v)();
     Cur()[0x27] = 0x7B;
     SH_CALL(Sprite_SetAnimation)(static_cast<unsigned char>((Cur()[8] >> 1) + 0x4A));
     SH_CALL(Sprite_LoadPalette)(reinterpret_cast<unsigned short*>(At(::bof3::Img(Gfx_ClutStripSource_addr) + 0x1ec0)), 1);
-    rv::Store<U>(rv::As<records::EffectObject>(Cur())->x, static_cast<U>(ObjTrio[0].x));
-    rv::Store<U>(rv::As<records::EffectObject>(Cur())->z, static_cast<U>(ObjTrio[0].z));
-    rv::Store<unsigned>(rv::As<records::EffectObject>(Cur())->height_whole, ObjTrio[0].height_whole + 0xC0u);
+    rv::Store<U>(rv::As<records::EffectObject>(Cur())->x, static_cast<U>(Party_Members[0].x));
+    rv::Store<U>(rv::As<records::EffectObject>(Cur())->z, static_cast<U>(Party_Members[0].z));
+    rv::Store<unsigned>(rv::As<records::EffectObject>(Cur())->height_whole, Party_Members[0].height_whole + 0xC0u);
     records::EffectObject* o = rv::As<records::EffectObject>(Cur());
     o->step_x = L(At(::bof3::Img(MoveCmd_F9Steps_addr) + 8u * rv::Bytes(o)[8])) << 4;
     o = rv::As<records::EffectObject>(Cur());
     o->step_z = L(At(::bof3::Img(MoveCmd_F9Steps_addr) + 4 + 8u * rv::Bytes(o)[8])) << 4;
-    Cur()[0xA] = ObjTrio[0].char_id == 1 ? 0xA : 0x12;
+    Cur()[0xA] = Party_Members[0].char_id == 1 ? 0xA : 0x12;
     rv::As<records::EffectObject>(Cur())->flags = static_cast<unsigned char>(rv::As<records::EffectObject>(Cur())->flags | 2);
     rv::As<records::EffectObject>(Cur())->state = static_cast<unsigned char>(rv::As<records::EffectObject>(Cur())->state + 1);
 }
@@ -342,7 +342,7 @@ extern "C" void __cdecl EffectKind1B_End(void) {
 // +0x4C, +0x2B = 1, its +0x29, +0x48 = 0, its point +0x34 / +0x38 and height
 // word +0x3E, the tint bytes 0; Sprite_SetAnimation(0x4E); +1 = 2.
 extern "C" void __cdecl EffectKind1B_Trail(void) {
-    const records::EffectObject* const src = &Effect_Objects[static_cast<U>(rv::Bytes(ObjTrio)[0xb])];
+    const records::EffectObject* const src = &Effect_Objects[static_cast<U>(rv::Bytes(Party_Members)[0xb])];
     rv::As<records::EffectObject>(Cur())->flags = static_cast<unsigned char>(rv::As<records::EffectObject>(Cur())->flags | 2);
     Cur()[0x24] = 1;
     rv::Store<unsigned>(rv::As<records::EffectObject>(Cur())->column, src->column);
@@ -377,7 +377,7 @@ extern "C" unsigned char __cdecl EffectKind1B_Hit(void) {
     }
     o = rv::As<records::EffectObject>(Cur());
     const short ground = S16(static_cast<U>(SH_CALL(AreaMap_Elevation)(o->x, o->z)));
-    if (static_cast<int>(static_cast<short>(ObjTrio[0].height_whole)) + 0x40 < ground) return 1;
+    if (static_cast<int>(static_cast<short>(Party_Members[0].height_whole)) + 0x40 < ground) return 1;
     o = rv::As<records::EffectObject>(Cur());
     return SH_CALL(AreaMap_ByteAt)(S16(o->x_whole), S16(o->z_whole)) == 0x11 ? 1 : 0;
 }
@@ -428,7 +428,7 @@ extern "C" void __cdecl EffectKind30_Push(void) {
             SH_CALL(EffectKind30_FreeCells)();
         } else if (S()[0xB] != 0) {
             records::EffectObject* s = rv::As<records::EffectObject>(S());
-            rv::Bytes(s)[8] = ObjTrio[0].direction;
+            rv::Bytes(s)[8] = Party_Members[0].direction;
             s = rv::As<records::EffectObject>(S());
             s->step_x = UL(At(::bof3::Img(MoveCmd_F9Steps_addr) + 8u * rv::Bytes(s)[8])) << 1;
             s = rv::As<records::EffectObject>(S());
@@ -1149,12 +1149,12 @@ extern "C" void __cdecl EffectKind3A_Run(void) { Run("EffectKind3A_Run", Address
 // original (a data read). No PSX twin paired.
 extern "C" void __cdecl EffectKind3A_Start(void) {
     records::EffectObject* s = rv::As<records::EffectObject>(S());
-    rv::Bytes(s)[8] = ObjTrio[0].direction;
+    rv::Bytes(s)[8] = Party_Members[0].direction;
     s = rv::As<records::EffectObject>(S());
-    s->x = UL(At(AddressOfFieldC2(Field_DirectionSteps) + 8u * rv::Bytes(s)[8])) + static_cast<std::uint32_t>(ObjTrio[0].x);
+    s->x = UL(At(AddressOfFieldC2(Field_DirectionSteps) + 8u * rv::Bytes(s)[8])) + static_cast<std::uint32_t>(Party_Members[0].x);
     s = rv::As<records::EffectObject>(S());
-    s->z = UL(At(AddressOfFieldC2(Field_DirectionSteps) + 4 + 8u * rv::Bytes(s)[8])) + static_cast<std::uint32_t>(ObjTrio[0].z);
-    rv::Store<unsigned>(rv::As<records::EffectObject>(S())->height_whole, ObjTrio[0].height_whole + 0xC0u);
+    s->z = UL(At(AddressOfFieldC2(Field_DirectionSteps) + 4 + 8u * rv::Bytes(s)[8])) + static_cast<std::uint32_t>(Party_Members[0].z);
+    rv::Store<unsigned>(rv::As<records::EffectObject>(S())->height_whole, Party_Members[0].height_whole + 0xC0u);
     s = rv::As<records::EffectObject>(S());
     s->step_x = UL(At(::bof3::Img(MoveCmd_F9Steps_addr) + 8u * rv::Bytes(s)[8])) << 4;
     s = rv::As<records::EffectObject>(S());
@@ -1187,7 +1187,7 @@ extern "C" void __cdecl EffectKind3A_Fly(void) {
     }
     if (SH_CALL(EffectKind3A_Hit)() != 0) {
         SH_CALL(EffectKind3A_LeaderPose)();
-        S()[0x27] = ObjTrio[0].clut;
+        S()[0x27] = Party_Members[0].clut;
         SH_CALL(Sprite_SetAnimation)(0x4A);
         SH_CALL(Sound_PlayEffect)(0x10E);
         rv::As<records::EffectObject>(S())->state = static_cast<unsigned char>(rv::As<records::EffectObject>(S())->state + 1);
@@ -1224,7 +1224,7 @@ extern "C" void __cdecl EffectKind3A_Wait(void) {
 // EffectKind3A_Fly's and FC1's 0x46B7C0. PSX 0x8019FE18 (gap44).
 extern "C" void __cdecl EffectKind3A_LeaderPose(void) {
     unsigned char* const s = S();
-    const records::PartyMember* const l = &ObjTrio[0];
+    const records::PartyMember* const l = &Party_Members[0];
     s[0x24] = 1;
     rv::Store<unsigned>(rv::As<records::EffectObject>(s)->column, l->column);
     s[0x28] = 2;
@@ -1262,7 +1262,7 @@ extern "C" unsigned char __cdecl EffectKind3A_Hit(void) {
         Touch("EffectKind3A_Hit", static_cast<signed char>(o));
         return 1;
     }
-    const int leader = static_cast<std::int16_t>(ObjTrio[0].height_whole);
+    const int leader = static_cast<std::int16_t>(Party_Members[0].height_whole);
     if (leader - ground > 0x80) return 0;
     if (ground - leader > 0x100) return 1;
     s = rv::As<records::EffectObject>(S());
@@ -1325,7 +1325,7 @@ extern "C" unsigned char __cdecl EffectKind3A_Hit(void) {
         e->height_whole = static_cast<U>(at_ground) + 0x100u;
         rv::Bytes(e)[0xB] = 0;
     }
-    rv::Bytes(ObjTrio)[0x7] = 1;
+    rv::Bytes(Party_Members)[0x7] = 1;
     return 1;
 }
 
@@ -1465,9 +1465,9 @@ extern "C" void __cdecl EffectShards_Step(void) {
 // 171_MembersFrame), then for each member below Field_MemberCount (read after
 // the hook) whose bit is set in the record's +0xB (Sprite_Current read once,
 // after the hook; the bit `1 << i` taken to its low byte, the shift count
-// masked to five bits) the ObjTrio record's +1 = 1, +2 = 2 for the leader and
+// masked to five bits) the Party_Members record's +1 = 1, +2 = 2 for the leader and
 // 1 for the others, +3 = +4 = 0. A set bit for a member past the three writes
-// past ObjTrio in the original: ours aborts.
+// past Party_Members in the original: ours aborts.
 extern "C" void __cdecl EffectKind70_Run(void) {
     if (Field_ScriptFlags2 & 0x400) return;
     switch (Game_AreaNumber) {
@@ -1485,9 +1485,9 @@ extern "C" void __cdecl EffectKind70_Run(void) {
         const unsigned bit = (1u << (i & 31)) & 0xFFu;
         if (!(s[0xB] & bit)) continue;
         if (i >= 3)
-            bof3::Fatal("EffectKind70_Run: +0xB has bit %u set with %u members; the original writes ObjTrio record %u, "
+            bof3::Fatal("EffectKind70_Run: +0xB has bit %u set with %u members; the original writes Party_Members record %u, "
                         "past the three", i, n, i);
-        unsigned char* const o = rv::Bytes(&ObjTrio[i]);
+        unsigned char* const o = rv::Bytes(&Party_Members[i]);
         o[1] = 1;
         o[2] = static_cast<unsigned char>(i == 0 ? 2 : 1);
         o[3] = 0;

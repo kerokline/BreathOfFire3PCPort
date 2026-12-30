@@ -257,7 +257,7 @@ of the pick is reached, not only the ids the disc's table holds): 37
 regions, 38,343 bytes.
 
 **Seeds:** every round the party count 1..3 (0..3 a third of the time -
-the loops index `ObjTrio` by it; above 3 is described, section 7) and the
+the loops index `Party_Members` by it; above 3 is described, section 7) and the
 tally row never negative. Per function: the row and the target at the
 step's reach, the press; `0x939A08` at 0x31..0x33 / 0x4F..0x51; the timers
 at 1 and around; the slot cursor 0 / 3 / 1 / 2; the list's scroll and cursor
@@ -385,7 +385,7 @@ Described, not fixed; ours reproduces each (the dispatchers excepted).
    The ability id then indexes `Ability_Records` unchecked (the 24-byte
    rows run into the rest of `.data` for large ids). In a battle the actor
    is the enemy that acted.
-4. **The party loops index `ObjTrio` by the count `0x904AB0` and the entry
+4. **The party loops index `Party_Members` by the count `0x904AB0` and the entry
    order** unchecked: a count above 3 writes `+1` / reads `+0x134` past the
    three records (into `WindowRecords` at `0x803160`); an enemy id in the
    entry order (3..10) is read as a member (`Cmd_AutoBattle`). Neither

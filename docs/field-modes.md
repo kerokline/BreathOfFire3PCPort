@@ -14,7 +14,7 @@ negative controls, all refused. **Through the live batch check `ab22` + `ab22b`*
 "the dispatcher `0x56D690` and the handlers it reaches - `0x6619E8` is a
 table of them ... `0x662CC0` points at it and at three sibling tables". What
 the tables are: **`0x662C80` is the PSX's SCENARIO vtable table**, one entry
-per scenario chapter, and the byte that indexes it - `Cond_ByteFA`
+per scenario chapter, and the byte that indexes it - `Scenario_Chapter`
 `0x8034E0` - is the chapter (the sibling's `docs/LOADER_RECORDS.md`: PSX
 `0x801C944C`, chapter `s8[0x8014686C]`, 20 chapters, each a `SCENA<nn>.EMI`
 overlay at `0x801F6C00`). `0x662CC0` is entry 16, and **chapter 16 is the
@@ -58,7 +58,7 @@ them adjacent too (`0x801F8538`, `0x801F8544`).
 
 | PC | PSX | Use |
 |---|---|---|
-| `0x8034E0` `Cond_ByteFA` | `0x8014686C` | the chapter, s8 (not renamed: other groups read it) |
+| `0x8034E0` `Scenario_Chapter` | `0x8014686C` | the chapter, s8 (not renamed: other groups read it) |
 | `0x8034E2` | `0x8014686E` | scenario 16's state, s8 |
 | `0x8034E4` `MoveScript_Var7` | `0x80146870` | the run, s8 - which scene. The movement script's op F6 sets it, so the field scripts move the demo on |
 | `0x8034E5` | `0x80146871` | the scene's step, u8 |
@@ -79,9 +79,9 @@ whole bodies, jump tables included.
 | `0x56B2A0` | `Scena16_Frame` | 0xE | `0x801F6C90` | the state's handler (tail jump) |
 | `0x56B2B0` | `Scena16_Start` | 0x86 | `0x801F6CCC` | `Scenario_CallA(0)`; pass flags `0x1F`; the area change `0x594E00(4, 0x1A0000, 0x88000, 5)` (PSX `Field_ChangeArea` `0x801A0A30`) and the same four into `0x903A04..`; script flags `|= 0x240`; `0x587A20(6)`; `Task_Sleep(1)` until `File_LoadDone`; counters 0; state 1 |
 | `0x56B340` | `Scena16_EnterArea` | 0x57 | `0x801F6D90` | on `Game_AreaNumber` 0x1F / 4 / 2 its set-up, badge 0 / 1 / 1; state 2 for any area |
-| `0x56B3A0` | `Scena16_Area1F` | 0x5A | `0x801F6E30` | camera angles (0x100, 0, 0), distance 0x100, `ObjTrio_SetBit40`; once (flag 1): pass flags 0, run 3 |
-| `0x56B400` | `Scena16_Area04` | 0x4C | `0x801F6EB0` | once (flag 0): pass flags 0, `ScriptFlags_Set40`, run 2; then with `Cond_ByteFD` 2: pass flags 0x1F, `ObjTrio_SetBit40` |
-| `0x56B450` | `Scena16_Area02` | 0x108 | `0x801F6F30` | once (flag 2): counters 0, elevation 0x300, `Kind2_Place(0)`, angle 0 + 0xAA, an effect (mode 0x40), `ObjTrio_SetBit40`, `0x802D74` / `78`; else once (flag 10): `0x531F90(0)` and `Field_Kind2X` / `Z` |
+| `0x56B3A0` | `Scena16_Area1F` | 0x5A | `0x801F6E30` | camera angles (0x100, 0, 0), distance 0x100, `Party_Members_SetBit40`; once (flag 1): pass flags 0, run 3 |
+| `0x56B400` | `Scena16_Area04` | 0x4C | `0x801F6EB0` | once (flag 0): pass flags 0, `ScriptFlags_Set40`, run 2; then with `Area_ZoneId` 2: pass flags 0x1F, `Party_Members_SetBit40` |
+| `0x56B450` | `Scena16_Area02` | 0x108 | `0x801F6F30` | once (flag 2): counters 0, elevation 0x300, `Kind2_Place(0)`, angle 0 + 0xAA, an effect (mode 0x40), `Party_Members_SetBit40`, `0x802D74` / `78`; else once (flag 10): `0x531F90(0)` and `Field_Kind2X` / `Z` |
 | `0x56B560` | `Scena16_Run` | 0xE | `0x801F7144` | the run's handler (tail jump) |
 | `0x56B570` | `Scena16_End` | 0x51 | `0x801F7188` | run 1, once the wait word is 0: badge and pass flags off, the strip restored, effects 0x213 / 0x214, the music stopped, the task ended (`jmp Task_Exit`) |
 | `0x56B5D0` | `Scena16_Scene2` | 0x37C | `0x801F7230` | run 2: steps 0-11 (below) |
@@ -108,10 +108,10 @@ moves on. Captions are script-pool lines (`Text_DrawAt(x, y, 0, 0xFF,
 
 - **Scene 2** (run 2): transition in, music 6, script flags `|= 0x80`;
   caption 0x10 at (0x82, 0x64) held while the wait word is set, then 0x7F
-  frames; out. Pass flags 0x1F, `ScriptFlags_Set40`, `ObjTrio_SetBit40`, in,
+  frames; out. Pass flags 0x1F, `ScriptFlags_Set40`, `Party_Members_SetBit40`, in,
   counter 3 = 1; on counter 3 = 0x54 out; in; caption 0x11 at (0x44, 0x50)
   held, 0x7F frames, out; the change to area 4 at (0x440000, 0x80000); on
-  `Cond_ByteFD` 2 pass flags 0x1F; on counter 2 = 0x23 an effect (mode 0x60,
+  `Area_ZoneId` 2 pass flags 0x1F; on counter 2 = 0x23 an effect (mode 0x60,
   x = angle 0 + 0x180); on counter 3 = 0x60 the change to area 0x1F at
   (0x70000, 0x140000), `0x937F98` = 0xFF, the music stopped over 0x40,
   counter 2 = 0, run 3.
@@ -193,7 +193,7 @@ timers at each step's turning points, counters 3 / 4 / 5 / 8 / 0xB, 0x23,
 sides from the same state; the regions and the recorders' log compared.
 The recorders change what their caller reads again after them (the step,
 timer, wait word, request, counters, slot word, pass flags, run, camera,
-track, `Cond_ByteFD`, flag pointer, area); `File_LoadDone`'s answers "not
+track, `Area_ZoneId`, flag pointer, area); `File_LoadDone`'s answers "not
 yet" 0-3 times; the effect slot is one of the first eight or 0xFF.
 
 Result (2026-09-22): **0 mismatches**, 58,795 calls to the stand-ins:
@@ -226,7 +226,7 @@ exit 3 - mismatching rounds in brackets:
 | C11 | enter: another area keeps the state | 1,661 |
 | C12 | area 1F: flag pointer read once | 72 |
 | C13 | area 1F: run 2 | 999 |
-| C14 | area 04: tail on `Cond_ByteFD` 3 | 1,170 |
+| C14 | area 04: tail on `Area_ZoneId` 3 | 1,170 |
 | C15 | effects: x read before the slot is taken | 86 |
 | C16 | area 02: second flag 0xB | 958 |
 | C17 | end: the task ended only with music playing | 717 |
@@ -279,7 +279,7 @@ of stores with no call between them.
 | `0x56FCA0` | the view shift after scene 3's focus test - PSX `0x80155154` | none, by address |
 | `0x4976D0` | `Msg_OpenScript` (no signature in symbols.toml) | by address |
 | `0x5A99AD` | `Task_Exit` (group E's name) | by address here |
-| `Flags_Test`, `Flags_Set`, `ScriptFlags_Set40`, `ObjTrio_SetBit40` | | group C |
+| `Flags_Test`, `Flags_Set`, `ScriptFlags_Set40`, `Party_Members_SetBit40` | | group C |
 | `Kind2_Place` | | nobody this round |
 | `MapView_SetElevation`, `Text_DrawAt`, `Transition_Start`, `Music_*`, `Sound_PlayEffect`, `File_LoadDone`, `Task_Sleep` | | as named |
 

@@ -51,7 +51,7 @@ PAIRS = {
     (0x143BB0, 1): (0x66C7D8, "Field_Request"),
     (0x143F00, 2): (0x904EFC, "Game_AreaNumber"),
     (0x143F02, 1): (0x905BA2, "Field_InputFlags (area descriptor +0x32)"),
-    (0x143F03, 1): (0x8034F1, "Cond_ByteFD, the zone id"),
+    (0x143F03, 1): (0x8034F1, "Area_ZoneId, the zone id"),
     (0x143F04, 2): (0x802290, "the previous area"),
     (0x143F06, 1): (0x905E68, "the previous zone"),
     (0x143F22, 2): (0x905B80, "Field_StepCount (below the shift's start: US = JP)"),

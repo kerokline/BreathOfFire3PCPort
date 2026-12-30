@@ -40,8 +40,8 @@ SharedScratch `0x903850..0x90385F`.
 
 | Function | Entry | Bytes | Does |
 |---|---|--:|---|
-| `Firebreath_Task` | `0x4DD8B0` | 0x26 | the kind-2 task: a two-entry stack table by `+1`, Start and S17's `Leech_WaitOrbs` (waits for `+0xB` 0xFF, then flag 0x40, the done flag, free) |
-| `Firebreath_Start` | `0x4DD8E0` | 0x103 | the owner's direction and position; one beam (kind 1, `0x38`); CLUT row 26 (`0x812980`) from its buffer, words 1..15 and 0x21..0x2F half transparent (bit 15), words 0, 0x10, 0x20 zero; `Gfx_ClutStripDirty` |
+| `FlameBreath_Task` | `0x4DD8B0` | 0x26 | the kind-2 task: a two-entry stack table by `+1`, Start and S17's `Leech_WaitOrbs` (waits for `+0xB` 0xFF, then flag 0x40, the done flag, free) |
+| `FlameBreath_Start` | `0x4DD8E0` | 0x103 | the owner's direction and position; one beam (kind 1, `0x38`); CLUT row 26 (`0x812980`) from its buffer, words 1..15 and 0x21..0x2F half transparent (bit 15), words 0, 0x10, 0x20 zero; `Gfx_ClutStripDirty` |
 | `BreathBeam_Task` | `0x4DD9F0` | 0x12 | kind 1 `0x38`: `jmp [BreathBeam_Phases + 4 x +1]`, one entry |
 | `BreathBeam_Run` | `0x4DDA10` | 0x35 | a step through `BreathBeam_Steps` by `+2`; then, unless the owner's `+0xB` is 0xFF or `+2` is 0, the glow band and the textured band |
 | `BreathBeam_Aim` | `0x4DDA50` | 0x1A8 | after `+9` frames: the targets' centre (`MagicFx_CenterOnSide`), the caster's screen point moved by the formation offset (a party caster) or a fixed offset by direction (an enemy), `+0x14` the `Math_Ratan2` angle between them; `+4` 0x10, `+0xB` 0x11, `+0xA` 1; sound 0x100 |
@@ -60,8 +60,8 @@ takes them for those overlays (S26's and S27's).
 
 | Function | Entry | Bytes | Does |
 |---|---|--:|---|
-| `Icebreath_Task` | `0x4DE8C0` | 0xB4 | the kind-2 task: Start, `BattleFx_Finish` by `+1`; then draw mode 0x35, every live record of `BreathMote_Pool` run through `IcePool_Dispatch` as `Sprite_Current` (its `+0x80` the owner), draw mode 0x15 |
-| `Icebreath_Start` | `0x4DE980` | 0x1F9 | the pool cleared; the task placed and aimed as the beam's Aim does; 90 motes (`+1` i & 1, `+9` a delay (i / 4) x 3 + 1); sound 0x102; the target flags 0x10 |
+| `FrostBreath_Task` | `0x4DE8C0` | 0xB4 | the kind-2 task: Start, `BattleFx_Finish` by `+1`; then draw mode 0x35, every live record of `BreathMote_Pool` run through `IcePool_Dispatch` as `Sprite_Current` (its `+0x80` the owner), draw mode 0x15 |
+| `FrostBreath_Start` | `0x4DE980` | 0x1F9 | the pool cleared; the task placed and aimed as the beam's Aim does; 90 motes (`+1` i & 1, `+9` a delay (i / 4) x 3 + 1); sound 0x102; the target flags 0x10 |
 | `IcePool_Dispatch` | `0x4DEB80` | 0x12 | `jmp [IcePool_Kinds + 4 x +1]` (both entries `BreathMote_Task`) |
 | `BreathMote_Task` | `0x4DEBA0` | 0x12 | `jmp [BreathMote_Steps + 4 x +2]`: Launch, Fly, Burst, Free |
 | `BreathMote_Launch` | `0x4DEBC0` | 0xDA | after its delay: at the owner's screen point, the owner's heading turned by up to 0xFF either way, a random speed, phase, flight time; size 2 |
@@ -166,7 +166,7 @@ By raw address, never bound (`MH_AT` / a stack-table entry):
 | `0x4F9F70` | MAGIC226/227 (S38) | entry 1 of `Thunderbreath_Task`'s stack table: `+9` down, at 0 the target flags 0x10 and `+1` on |
 
 By name, already ours: `Leech_WaitOrbs` (S17), `BattleFx_Finish`,
-`MagicFx_CenterOnSide` and `MagicFx_FormationOffset` (L),
+`MagicFx_CenterOnSide` and `MagicFx_DragonFormOffset` (L),
 `BattleActor_UpdateScreenXY`, the GPU and trigonometry library.
 
 Named data (`symbols.toml` `[[data]]`, addresses and sizes only):
@@ -233,18 +233,18 @@ to 22 rounds); the table has the second figures.
 
 | | Planted | Refused in (rounds of 2,000) |
 |---|---|---|
-| F1 | Firebreath_Task entries swapped | Firebreath_Task 2,000 |
-| F2 | Firebreath_Start: child +9 5 | Firebreath_Start 1,955 |
-| F3 | Firebreath_Start: words 1..15 bit 14 | Firebreath_Start 2,000 |
-| F4 | Firebreath_Start: word 0x11 zeroed, not 0x10 | Firebreath_Start 2,000 |
-| F5 | Firebreath_Start: child +1 1 | Firebreath_Start 2,000 |
-| F6 | Firebreath_Start: direction from the owner +9 | Firebreath_Start 1,976 |
+| F1 | FlameBreath_Task entries swapped | FlameBreath_Task 2,000 |
+| F2 | FlameBreath_Start: child +9 5 | FlameBreath_Start 1,955 |
+| F3 | FlameBreath_Start: words 1..15 bit 14 | FlameBreath_Start 2,000 |
+| F4 | FlameBreath_Start: word 0x11 zeroed, not 0x10 | FlameBreath_Start 2,000 |
+| F5 | FlameBreath_Start: child +1 1 | FlameBreath_Start 2,000 |
+| F6 | FlameBreath_Start: direction from the owner +9 | FlameBreath_Start 1,976 |
 | B1 | BreathBeam_Run: owner +0xB 0xFE | BreathBeam_Run 602 |
 | B2 | BreathBeam_Run: bands swapped | BreathBeam_Run 633 |
 | B3 | BreathBeam_Run: +2 1 gates | BreathBeam_Run 542 |
-| B4 | direction 1: dx -40 | BreathBeam_Aim 94, Icebreath_Start 166 |
-| B5 | direction 2: dy -37 | BreathBeam_Aim 108, Icebreath_Start 124 |
-| B6 | offset: party below 2 | BreathBeam_Aim 284, Icebreath_Start 432 |
+| B4 | direction 1: dx -40 | BreathBeam_Aim 94, FrostBreath_Start 166 |
+| B5 | direction 2: dy -37 | BreathBeam_Aim 108, FrostBreath_Start 124 |
+| B6 | offset: party below 2 | BreathBeam_Aim 284, FrostBreath_Start 432 |
 | B7 | Aim: Ratan2 arguments swapped | BreathBeam_Aim 1,297 |
 | B8 | Aim: +0xB 0x12 | BreathBeam_Aim 1,303 |
 | B9 | Aim: sound 0x101 | BreathBeam_Aim 1,314 |
@@ -271,16 +271,16 @@ to 22 rounds); the table has the second figures.
 | G2 | glow: phase mask 0x1F | BreathBeam_DrawGlow 1,029 |
 | G3 | glow: shade x 8 | BreathBeam_DrawGlow 1,594 |
 | G4 | glow: inner 2 | BreathBeam_DrawGlow 1,596 |
-| I1 | Icebreath_Task: closing draw mode 0x16 | Icebreath_Task 2,000 |
-| I2 | pools: bit 1 tested | Icebreath_Task 2,000, Thunderbreath_Task 2,000 |
-| I3 | pools: owner not put back | Icebreath_Task 1,473, Thunderbreath_Task 1,620 |
-| I4 | Icebreath_Task: 89 motes run | Icebreath_Task 1,004 |
-| S1 | Icebreath_Start: +1 i & 3 | Icebreath_Start 2,000 |
-| S2 | Icebreath_Start: +9 + 2 | Icebreath_Start 2,000 |
-| S3 | Icebreath_Start: sound 0x100 | Icebreath_Start 2,000 |
-| S4 | Icebreath_Start: Ratan2 x + 1 | Icebreath_Start 2,000 |
-| S5 | pools: byte +2 not cleared | Icebreath_Start 2,000, Thunderbreath_Start 2,000 |
-| S6 | Icebreath_Start: +9 1 | Icebreath_Start 2,000 |
+| I1 | FrostBreath_Task: closing draw mode 0x16 | FrostBreath_Task 2,000 |
+| I2 | pools: bit 1 tested | FrostBreath_Task 2,000, Thunderbreath_Task 2,000 |
+| I3 | pools: owner not put back | FrostBreath_Task 1,473, Thunderbreath_Task 1,620 |
+| I4 | FrostBreath_Task: 89 motes run | FrostBreath_Task 1,004 |
+| S1 | FrostBreath_Start: +1 i & 3 | FrostBreath_Start 2,000 |
+| S2 | FrostBreath_Start: +9 + 2 | FrostBreath_Start 2,000 |
+| S3 | FrostBreath_Start: sound 0x100 | FrostBreath_Start 2,000 |
+| S4 | FrostBreath_Start: Ratan2 x + 1 | FrostBreath_Start 2,000 |
+| S5 | pools: byte +2 not cleared | FrostBreath_Start 2,000, Thunderbreath_Start 2,000 |
+| S6 | FrostBreath_Start: +9 1 | FrostBreath_Start 2,000 |
 | P1 | IcePool_Dispatch: the steps table | IcePool_Dispatch 2,000 |
 | M1 | BreathMote_Task: by +1 | BreathMote_Task 1,498 |
 | L1 | Launch: turn & 0x7F | BreathMote_Launch 347 |
@@ -436,7 +436,7 @@ Described, not numbered:
   `.data` tables: `BreathBeam_Phases` index 1 runs `BreathBeam_Aim`); ours
   aborts.
 - **The starts use the allocators' answers unchecked**
-  (`Firebreath_Start`'s `BattleTask_Create`, `Icebreath_Start`'s 90 and
+  (`FlameBreath_Start`'s `BattleTask_Create`, `FrostBreath_Start`'s 90 and
   `Thunderbreath_Start`'s 32 records). The pool ones cannot fail as the
   starts use them (each clears its pool first, and asks for 90 of 90 and 32
   of 64), but the clearing is the defect's other side: **a second cast

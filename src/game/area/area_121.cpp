@@ -88,7 +88,7 @@ using Pers4 = std::int32_t (__cdecl*)(const short*, const short*, const short*, 
 // The region box's leave test the HUD machine's states share: the map's mode
 // byte set while +0xB is, or Field_Request 2, or bit 8 of Field_ScriptFlags.
 bool BoxLeaves(const unsigned char* o) {
-    if (AreaW0b_MapMode != 0 && o[0xB] != 0) return true;
+    if (WorldMap_HudMode != 0 && o[0xB] != 0) return true;
     if (Field_Request == 2) return true;
     return (Field_ScriptFlags & 0x100) != 0;
 }
@@ -102,25 +102,25 @@ bool BoxLeaves(const unsigned char* o) {
 //      0x9039F3..0x9039F5 zeroed.
 // Any other state does nothing.
 void PlaceMessage(const WorldMapTables& t) {
-    const auto state = AreaW0c_TailState;
+    const auto state = FieldTail_State;
     if (state == 1) {
         if (Field_Request == 2) return;
         AH_CALL(ScriptFlags_Clear40)();
-        AreaW0a_TailKind = 0;
-        AreaW0c_TailState = 0;
-        AreaW0c_TailSub = 0;
+        FieldTail_Kind = 0;
+        FieldTail_State = 0;
+        FieldTail_Arg = 0;
         return;
     }
     if (state != 0) return;
     AH_CALL(ScriptFlags_Set40)();
-    const unsigned place = AreaW0b_Place;
+    const unsigned place = AreaEntry_PendingArea;
     U index = 0;
     for (U a = t.places; a < t.places_end; a += 2, ++index)
         if (Word(At(a)) == place) break;
     AH_CALL(Msg_OpenScript)(static_cast<unsigned short>(index + 1));
-    const auto next = static_cast<unsigned char>(static_cast<unsigned char>(AreaW0c_TailState) + 1);
+    const auto next = static_cast<unsigned char>(static_cast<unsigned char>(FieldTail_State) + 1);
     Field_Request = 2;
-    AreaW0c_TailState = next;
+    FieldTail_State = next;
 }
 
 // The place plate (the record's +0: effect kind 0). The cell ahead of the
@@ -130,9 +130,9 @@ void PlaceMessage(const WorldMapTables& t) {
 // Field_ScriptFlags2 bit 12 4, else 0; then the plate state table by +1
 // (read after the calls; ours aborts past its five entries).
 void PlateRun(const WorldMapTables& t) {
-    const U steps = ObjTrio[0].step_frames;
-    const U zs = steps * static_cast<std::uint32_t>(ObjTrio[0].step_z) + static_cast<std::uint32_t>(ObjTrio[0].z);
-    const U xs = steps * static_cast<std::uint32_t>(ObjTrio[0].step_x) + static_cast<std::uint32_t>(ObjTrio[0].x);
+    const U steps = Party_Members[0].step_frames;
+    const U zs = steps * static_cast<std::uint32_t>(Party_Members[0].step_z) + static_cast<std::uint32_t>(Party_Members[0].z);
+    const U xs = steps * static_cast<std::uint32_t>(Party_Members[0].step_x) + static_cast<std::uint32_t>(Party_Members[0].x);
     const auto x = static_cast<short>(xs >> 16);
     const auto z = static_cast<short>(zs >> 16);
     rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->step_x, x);
@@ -171,7 +171,7 @@ void PlateShow(const WorldMapTables& t) {
     const unsigned kind = Cur()[0xB];
     unsigned animation;
     if (kind == 1) {
-        const unsigned place = AreaW0b_Place;
+        const unsigned place = AreaEntry_PendingArea;
         U entry = t.plate_anims;
         while (Word(At(entry)) != place) entry += 4;
         rv::Store<std::int32_t>(rv::Current<records::EffectObject>()->work_18, static_cast<std::int32_t>(place));
@@ -217,7 +217,7 @@ void PlateHold() {
         unsigned char* const o = Cur();
         const unsigned shown = o[7];
         const bool leaves = o[0xB] != shown || Field_Request == 5 ||
-                            (shown == 1 && static_cast<U>(rv::As<records::EffectObject>(o)->work_18) != AreaW0b_Place);
+                            (shown == 1 && static_cast<U>(rv::As<records::EffectObject>(o)->work_18) != AreaEntry_PendingArea);
         if (leaves) {
             o[0x48] = 2;
             Cur()[9] = 8;
@@ -260,7 +260,7 @@ void FrameSlideIn(const WorldMapTables& t) {
 // +0x2E). The y pushed carries a stale high half the drawing never reads:
 // ours passes the word sign-extended.
 void FrameHold(const WorldMapTables& t) {
-    if (AreaW0b_MapMode == 2) Cur()[2] = 3;
+    if (WorldMap_HudMode == 2) Cur()[2] = 3;
     AH_WORD(DrawAt, t.fn_draw_frame)(0x10, S16(Cur() + 0x2E));
 }
 
@@ -273,7 +273,7 @@ void FrameSlideOut(const WorldMapTables& t) {
         o[2] = 0;
         o = Cur();
     }
-    if (AreaW0b_MapMode != 2) {
+    if (WorldMap_HudMode != 2) {
         o[2] = 1;
         o = Cur();
     }
@@ -325,7 +325,7 @@ void BoxSlideOut(const WorldMapTables& t) {
         o[3] = 0;
         o = Cur();
     }
-    if (AreaW0b_MapMode == 0 && Field_Request != 2 && (Field_ScriptFlags & 0x100) == 0) {
+    if (WorldMap_HudMode == 0 && Field_Request != 2 && (Field_ScriptFlags & 0x100) == 0) {
         o[3] = 1;
         o = Cur();
     }
@@ -366,7 +366,7 @@ void DrawFrame(const WorldMapTables& t, int x, int y) {
     bool third = AH_CALL(Field_CellHasEvent)(static_cast<short>(Word(At(::bof3::Img(at::kLeaderCellX.v)))),
                                             static_cast<short>(Word(At(::bof3::Img(at::kLeaderCellZ.v))))) != 0;
     if (!third) third = (Field_ScriptFlags2 & 0x1000) != 0;
-    if (!third) third = (AreaW0b_PartySet & 0x7F) == 0xC;
+    if (!third) third = (PartySet_Current & 0x7F) == 0xC;
     if (!third) third = (Field_ScriptFlags & 0x4000) != 0;
     if (third) sprite(x + 0x30, y + 0x18, 3);
     world_map_legend::Start(x + 0x30, y + 0x18, !third);
@@ -430,8 +430,8 @@ void Record8Place(const WorldMapTables& t) {
     Cur()[0x29] = 5;
     rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->step_x, dir(Cur(), 0));
     rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->step_z, dir(Cur(), 2));
-    rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->x, ObjTrio[0].x);
-    rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->z, ObjTrio[0].z);
+    rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->x, Party_Members[0].x);
+    rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->z, Party_Members[0].z);
     unsigned char* o = Cur();
     auto* tO = rv::As<records::EffectObject>(o);
     if (o[6] != 0) {
@@ -739,7 +739,7 @@ extern "C" void __cdecl Area121_LeaderRun(void) {
 // Field_InputHeld, Field_State +0x136 = 0 unless the actor record
 // Field_State +0x148 (Field_ActorStates, 0xA4 each, unchecked) has bit 5.
 // Then nothing while Field_LeaderCellEvent, Area121_MenuButton,
-// Field_LeaderTalkTest or Area121_Request4Button answers. The facing before
+// Field_LeaderTalkTest or Area121_LookButton answers. The facing before
 // (old) and Area121_TurnInput: with neither a turn nor the push button (the
 // button word 0x903582 against Input_Held), or with +0xB at 0x40, the leader
 // halts (+8 = old, Field_State +0x137 = 0, 0x415640, +9 = +2 = 0). Else the
@@ -921,13 +921,13 @@ extern "C" unsigned char __cdecl Area121_StepOffObject(void) {
 
 // original 0x41BF40 (Area121_LeaderStates 1): Field_State +0x137 = 1. While +9
 // is not 0: +9 - 1 and a tail jump to Field_LeaderStepTick. At 0:
-// Field_Bit20Tick, Field_FloorDamage; with Field_InputFlags bit 0, the cell
+// Field_ConfusionTick, Field_FloorDamage; with Field_InputFlags bit 0, the cell
 // under the leader (the words +0x36 / +0x3A) by AreaMap_ByteAt: 0xAF -
 // Field_ChangeArea(the place 0x937F82, the pending x 0x903860, z 0x90384C,
 // flags 0x905B88), 0x904EE0 = 0, 0x937F98 = 0xC, done; 0xC0 (asked again) -
 // Area_LinkAt(x, z). Then Field_StepCount (a word) + 1, + 1 more for the
 // facings 2 and 6; 0x415640 (the halt); Scenario_ArriveHook(+0x34, +0x38)
-// answering (all of eax): +2 = 0, done. Else Field_Bit80Tick; unless
+// answering (all of eax): +2 = 0, done. Else Field_PoisonTick; unless
 // Field_ScriptFlags bit 8 or Field_ScriptFlags2 bit 6, Field_InputHeld with a
 // bit of button words 0 / 1 or of 0xF000 goes on at once: a tail jump to
 // Area121_LeaderControl. Else Field_State +0x137 = +2 = 0.
@@ -939,12 +939,12 @@ extern "C" void __cdecl Area121_LeaderStep(void) {
         AH_CALL(Field_LeaderStepTick)();
         return;
     }
-    AH_CALL(Field_Bit20Tick)();
+    AH_CALL(Field_ConfusionTick)();
     AH_CALL(Field_FloorDamage)();
     if ((Field_InputFlags & 1) != 0) {
         o = Cur();
         if (AH_CALL(AreaMap_ByteAt)(static_cast<short>(rv::As<records::SpriteHead>(o)->x_whole), static_cast<short>(rv::As<records::SpriteHead>(o)->z_whole)) == 0xAF) {
-            AH_CALL(Field_ChangeArea)(AreaW0b_Place, at::kPendingX, static_cast<std::int32_t>(AreaEntry_PendingZ), AreaEntry_PendingFlags);
+            AH_CALL(Field_ChangeArea)(AreaEntry_PendingArea, at::kPendingX, static_cast<std::int32_t>(AreaEntry_PendingZ), AreaEntry_PendingFlags);
             ModeFlow_AreaTransition = 0;
             Area_EnterTransition = 0xC;
             return;
@@ -964,7 +964,7 @@ extern "C" void __cdecl Area121_LeaderStep(void) {
         Cur()[2] = 0;
         return;
     }
-    AH_CALL(Field_Bit80Tick)();
+    AH_CALL(Field_PoisonTick)();
     if ((Field_ScriptFlags & 0x100) == 0 && (Field_ScriptFlags2 & 0x40) == 0) {
         const unsigned buttons = Word(At(::bof3::Img(Gfx_UnpackScratch_addr) + 0x1f002)) | Word(At(::bof3::Img(Gfx_UnpackScratch_addr) + 0x1f000)) | 0xF000u;
         if ((Field_InputHeld & buttons) != 0) {
@@ -992,7 +992,7 @@ extern "C" unsigned char __cdecl Area121_MenuButton(void) {
 // original 0x41C0E0 (called by Area121_LeaderControl, and by area 104's code at
 // 0x4150DE): outside Field_ScriptFlags bit 13, the button word 0x903586 held
 // (Field_InputHeld): Field_Request = 4, +2 = 0, al 1. Else al 0.
-extern "C" unsigned char __cdecl Area121_Request4Button(void) {
+extern "C" unsigned char __cdecl Area121_LookButton(void) {
     if ((Field_ScriptFlags & 0x2000) != 0) return 0;
     if ((Word(At(::bof3::Img(Gfx_UnpackScratch_addr) + 0x1f006)) & Field_InputHeld) == 0) return 0;
     Field_Request = 4;
@@ -1029,7 +1029,7 @@ extern "C" void __cdecl Area121_BoatRun(void) { StateEntry("Area121", "BoatRun",
 // Ours aborts on an area number past the 200 descriptors or a null descriptor,
 // where the original would read through it.
 extern "C" void __cdecl Area121_BoatStart(void) {
-    Cur()[8] = ObjTrio[0].direction;
+    Cur()[8] = Party_Members[0].direction;
     const unsigned area = Game_AreaNumber;
     if (area >= 200) bof3::Fatal("Area121_BoatStart: area %u is past Area_Descriptors' 200", area);
     const unsigned char* const descriptor = Area_Descriptors[area];
@@ -1061,9 +1061,9 @@ extern "C" void __cdecl Area121_BoatStart(void) {
 // +0xA 0, n 0 and rows (0x40, 0), (0x40 - the leader's +0xB, 1); else n 1 or 2
 // by Frame_Counter bit 1 and the row (0x40, 0).
 extern "C" void __cdecl Area121_BoatFollow(void) {
-    rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->x, ObjTrio[0].x);
-    rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->z, ObjTrio[0].z);
-    rv::Store<unsigned>(rv::Current<records::SpriteHead>()->height_whole, ObjTrio[0].height_whole);
+    rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->x, Party_Members[0].x);
+    rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->z, Party_Members[0].z);
+    rv::Store<unsigned>(rv::Current<records::SpriteHead>()->height_whole, Party_Members[0].height_whole);
     AH_CALL(Sprite_UpdateScreenA)();
     if ((Draw_PassFlags & 0x1B) == 0) return;
     const auto gauge = AH_AT(GaugeFn, area_w3b::kEnginePlate.v);
@@ -1074,10 +1074,10 @@ extern "C" void __cdecl Area121_BoatFollow(void) {
         row(0x40, 1);
         return;
     }
-    if (rv::Bytes(ObjTrio)[0xa] == 0) {
+    if (rv::Bytes(Party_Members)[0xa] == 0) {
         gauge(0xDC, 0x10, 0);
         row(0x40, 0);
-        row(static_cast<unsigned char>(0x40 - rv::Bytes(ObjTrio)[0xb]), 1);
+        row(static_cast<unsigned char>(0x40 - rv::Bytes(Party_Members)[0xb]), 1);
         return;
     }
     gauge(0xDC, 0x10, (Frame_Counter & 2) != 0 ? 1u : 2u);
@@ -1117,10 +1117,10 @@ extern "C" void __cdecl Area121_DrawEnginePlate(int x, int y, unsigned n) {
 // neither: the leader's facing = +8. Then (and when they match) a tail jump to
 // Area121_BoatFollow.
 extern "C" void __cdecl Area121_BoatFace(void) {
-    if (Cur()[8] != ObjTrio[0].direction) {
-        if (AH_AT(TurnFn, area_w3b::kBoatTurnStep.v)(Cur()[8], ObjTrio[0].direction) != 0) return;
-        if (AH_AT(TurnFn, area_w3b::kBoatTurnStep.v)(Cur()[8] ^ 4u, ObjTrio[0].direction) != 0) return;
-        ObjTrio[0].direction = Cur()[8];
+    if (Cur()[8] != Party_Members[0].direction) {
+        if (AH_AT(TurnFn, area_w3b::kBoatTurnStep.v)(Cur()[8], Party_Members[0].direction) != 0) return;
+        if (AH_AT(TurnFn, area_w3b::kBoatTurnStep.v)(Cur()[8] ^ 4u, Party_Members[0].direction) != 0) return;
+        Party_Members[0].direction = Cur()[8];
     }
     AH_AT(Handler, area_w3b::kBoatFollow.v)();
 }
@@ -1151,7 +1151,7 @@ extern "C" unsigned char __cdecl Area121_BoatTurnStep(unsigned a, unsigned b) {
     }
     Cur()[8] = static_cast<unsigned char>(Cur()[8] & 7);
     unsigned char* const o = Cur();
-    ObjTrio[0].direction = o[8];
+    Party_Members[0].direction = o[8];
     o[9] = 8;
     AH_AT(Handler, area_w3b::kBoatTurn.v)();
     Cur()[1] = 2;
@@ -1184,9 +1184,9 @@ extern "C" void __cdecl Area121_SteamWait(void) {
         o[0xA] = static_cast<unsigned char>(o[0xA] - 1);
         return;
     }
-    rv::Store<std::int32_t>(rv::As<records::SpriteHead>(o)->x, ObjTrio[0].x);
-    rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->z, ObjTrio[0].z);
-    rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->height, static_cast<std::int32_t>(static_cast<std::uint32_t>(ObjTrio[0].height) + 0x800000u));
+    rv::Store<std::int32_t>(rv::As<records::SpriteHead>(o)->x, Party_Members[0].x);
+    rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->z, Party_Members[0].z);
+    rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->height, static_cast<std::int32_t>(static_cast<std::uint32_t>(Party_Members[0].height) + 0x800000u));
     AH_AT(Handler, area_w3b::kSteamRise.v)();
     Cur()[1] = static_cast<unsigned char>(Cur()[1] + 1);
 }
@@ -1298,9 +1298,9 @@ extern "C" void __cdecl Area121_DrawTopBand(void) {
 // world map's field hook runner), 0x9039F4 = 0, 0x9039F5 = 0xE; al 0.
 extern "C" unsigned char __cdecl Area121_Trigger38(unsigned char*, unsigned char*) {
     AH_CALL(ScriptFlags_Set40)();
-    AreaW0a_TailKind = 0x2C;
-    AreaW0c_TailState = 0;
-    AreaW0c_TailSub = 0xE;
+    FieldTail_Kind = 0x2C;
+    FieldTail_State = 0;
+    FieldTail_Arg = 0xE;
     return 0;
 }
 
@@ -1343,7 +1343,7 @@ void Area121_Inject() {
     BOF3_INJECT(Area121_StepOffObject);
     BOF3_INJECT(Area121_LeaderStep);
     BOF3_INJECT(Area121_MenuButton);
-    BOF3_INJECT(Area121_Request4Button);
+    BOF3_INJECT(Area121_LookButton);
     BOF3_INJECT(Area121_TurnInput);
     BOF3_INJECT(Area121_BoatRun);
     BOF3_INJECT(Area121_BoatStart);

@@ -26,9 +26,9 @@ constexpr ::bof3::image::Va kMessage{0x7DEE48};
 constexpr ::bof3::image::Va kFocusObject{0x903804};
 // The field-frame mode bytes: the tail kind Field_ModeTailRun runs by
 // (Field_ModeTailKinds 0x662CE8), its state and its sub-kind.
-// kTailKind: now AreaW0a_TailKind (symbols.toml).
-// kTailState: now AreaW0c_TailState (symbols.toml).
-// kTailSub: now AreaW0c_TailSub (symbols.toml).
+// kTailKind: now FieldTail_Kind (symbols.toml).
+// kTailState: now FieldTail_State (symbols.toml).
+// kTailSub: now FieldTail_Arg (symbols.toml).
 // The movement script's four counters (MoveScript_CounterOps, ops A0..AF).
 constexpr ::bof3::image::Va kCounter0{0x903848};
 constexpr ::bof3::image::Va kCounter1{0x903849};
@@ -45,13 +45,13 @@ constexpr ::bof3::image::Va kVar7Step{0x8034E5};
 // kPartyList0: now Cond_Flags[0xd2] (symbols.toml).
 // kPartyList1: now Cond_Flags[0xd3] (symbols.toml).
 // kPartyList2: now Cond_Flags[0xd4] (symbols.toml).
-// The party's records (ObjTrio, 0x14C bytes each): record 0 the leader.
-// kParty: now ObjTrio (symbols.toml).
+// The party's records (Party_Members, 0x14C bytes each): record 0 the leader.
+// kParty: now Party_Members (symbols.toml).
 constexpr std::uint32_t kPartyStride = 0x14C;
 // The leader's byte +8 (the pose the hooks compare) and +0x137 (a byte of
 // each member record; mode_flow_callees.h's kMemberWalk).
-// kLeaderPose: now ObjTrio[0].direction (symbols.toml).
-// kLeader137: now ObjTrio_addr + 0x137 (symbols.toml).
+// kLeaderPose: now Party_Members[0].direction (symbols.toml).
+// kLeader137: now Party_Members_addr + 0x137 (symbols.toml).
 // The previous area (u16; mode_flow_callees.h's kLastArea): area 94's init
 // compares it with 0x79.
 constexpr ::bof3::image::Va kLastArea{0x802290};

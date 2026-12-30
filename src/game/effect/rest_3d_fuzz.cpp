@@ -98,21 +98,21 @@ const bh::Clone kAll36[] = {
     // Effect_Handlers slots 112..129
     C("Effect112_HpToOne", 0x44E4B0, 0x71, kCalls44E4B0, BH_N(kCalls44E4B0), BH_FN(Effect112_HpToOne), S::kStep),
     C("Effect113_ActorNullDamage", 0x44E530, 0x42, kCalls44E530, BH_N(kCalls44E530), BH_FN(Effect113_ActorNullDamage), S::kStep),
-    C("Effect114_SkillApDamage", 0x44E580, 0x42, kCalls44E580, BH_N(kCalls44E580), BH_FN(Effect114_SkillApDamage), S::kStep),
+    C("Effect114_AbilityApDamage", 0x44E580, 0x42, kCalls44E580, BH_N(kCalls44E580), BH_FN(Effect114_AbilityApDamage), S::kStep),
     C("Effect115_HpToZero", 0x44E5D0, 0x64, kCalls44E5D0, BH_N(kCalls44E5D0), BH_FN(Effect115_HpToZero), S::kStep),
     C("Effect116_HpLessDefence", 0x44E640, 0x76, kCalls44E640, BH_N(kCalls44E640), BH_FN(Effect116_HpLessDefence), S::kStep),
     C("Effect117_PartyFlag400Others", 0x44E6C0, 0x60, kCalls44E6C0, BH_N(kCalls44E6C0), BH_FN(Effect117_PartyFlag400Others),
       S::kStep),
-    C("Effect118_RaiseCharByte1E", 0x44E720, 0x181, kCalls44E720, BH_N(kCalls44E720), BH_FN(Effect118_RaiseCharByte1E), S::kStep),
-    C("Effect119_ActorFlag1000", 0x44E8B0, 0x68, kCalls44E8B0, BH_N(kCalls44E8B0), BH_FN(Effect119_ActorFlag1000), S::kStep),
+    C("Effect118_RaiseFatigueHealFull", 0x44E720, 0x181, kCalls44E720, BH_N(kCalls44E720), BH_FN(Effect118_RaiseFatigueHealFull), S::kStep),
+    C("Effect119_ActorDefIntoAtk", 0x44E8B0, 0x68, kCalls44E8B0, BH_N(kCalls44E8B0), BH_FN(Effect119_ActorDefIntoAtk), S::kStep),
     C("Effect120_TargetFlag800", 0x44E920, 0x99, kCalls44E920, BH_N(kCalls44E920), BH_FN(Effect120_TargetFlag800), S::kStep),
     C("Effect121_ActorFlag4000", 0x44E9C0, 0x78, kCalls44E9C0, BH_N(kCalls44E9C0), BH_FN(Effect121_ActorFlag4000), S::kStep),
     C("Effect122_InflictThree", 0x44EA40, 0x21, kCalls44EA40, BH_N(kCalls44EA40), BH_FN(Effect122_InflictThree), S::kStep),
     C("Effect123_Ability6A", 0x44EA70, 0x15, kCalls44EA70, BH_N(kCalls44EA70), BH_FN(Effect123_Ability6A), S::kStep),
     C("Effect124_HalfHpLessDefence", 0x44EA90, 0x76, kCalls44EA90, BH_N(kCalls44EA90), BH_FN(Effect124_HalfHpLessDefence), S::kStep),
-    C("Effect125_Inflict8Roll80", 0x44EB10, 0x35, kCalls44EB10, BH_N(kCalls44EB10), BH_FN(Effect125_Inflict8Roll80), S::kStep),
+    C("Effect125_InflictBlindRollPoison", 0x44EB10, 0x35, kCalls44EB10, BH_N(kCalls44EB10), BH_FN(Effect125_InflictBlindRollPoison), S::kStep),
     C("Effect126_Ability4EDrainAp", 0x44EB50, 0x15, kCalls44EB50, BH_N(kCalls44EB50), BH_FN(Effect126_Ability4EDrainAp), S::kStep),
-    C("Effect127_AttackDoubledKind4", 0x44EB70, 0x6F, kCalls44EB70, BH_N(kCalls44EB70), BH_FN(Effect127_AttackDoubledKind4),
+    C("Effect127_AttackDoubledFamily4", 0x44EB70, 0x6F, kCalls44EB70, BH_N(kCalls44EB70), BH_FN(Effect127_AttackDoubledFamily4),
       S::kStep),
     C("Effect128_HalfAttackInflict4", 0x44EBE0, 0x5B, kCalls44EBE0, BH_N(kCalls44EBE0), BH_FN(Effect128_HalfAttackInflict4),
       S::kStep),
@@ -128,8 +128,8 @@ const bh::Clone kAll36[] = {
     C("Battle_StatusResistRate", 0x44F770, 0x101, nullptr, 0, BH_FN(Battle_StatusResistRate), S::kHelper, kAll),
     C("Battle_StatusResistedMask", 0x44F880, 0xB9, kCalls44F880, BH_N(kCalls44F880), BH_FN(Battle_StatusResistedMask), S::kHelper,
       kU8),
-    C("Battle_StatusResisted20", 0x44F940, 0xC9, kCalls44F940, BH_N(kCalls44F940), BH_FN(Battle_StatusResisted20), S::kHelper, kU8),
-    C("Battle_StatusResistRate20", 0x44FA10, 0x5B, nullptr, 0, BH_FN(Battle_StatusResistRate20), S::kHelper, kAll),
+    C("Battle_HolyResisted", 0x44F940, 0xC9, kCalls44F940, BH_N(kCalls44F940), BH_FN(Battle_HolyResisted), S::kHelper, kU8),
+    C("Battle_HolyResistRate", 0x44FA10, 0x5B, nullptr, 0, BH_FN(Battle_HolyResistRate), S::kHelper, kAll),
     C("Battle_StatusResisted80", 0x44FA70, 0xB3, kCalls44FA70, BH_N(kCalls44FA70), BH_FN(Battle_StatusResisted80), S::kHelper, kU8),
     C("Effect_NoHitReaction", 0x44FB30, 0x75, nullptr, 0, BH_FN(Effect_NoHitReaction), S::kHelper),
     C("Effect_RollStatStepQuiet", 0x44FBB0, 0x54, kCalls44FBB0, BH_N(kCalls44FBB0), BH_FN(Effect_RollStatStepQuiet), S::kHelper, kU8),
@@ -182,7 +182,7 @@ U HpDamageEffect(const U*, U answer) {
     MoveTarget(n);
     if ((n & 2) == 0) return answer;
     const unsigned t = Mem(::bof3::Img(at::kTarget.v))[0];
-    const U def = t <= 2 ? move_script::Word(Mem(ObjTrio_addr + t * at::kPartyStride + 0xA6))
+    const U def = t <= 2 ? move_script::Word(Mem(Party_Members_addr + t * at::kPartyStride + 0xA6))
                          : move_script::Word(Mem(Battle_Enemies_addr + (t - 3) * at::kEnemyStride + 0xB6));
     return (answer & 0xFFFF0000u) | ((def + (n >> 16) % 5 - 2) & 0xFFFF);
 }
@@ -195,13 +195,13 @@ const bh::Callee kCallees[] = {
     {"Effect_NoHitReaction", 0x44FB30, KeyOf(&::Effect_NoHitReaction), 0, {}, bh::Answer::kGarbage, 0, 0},
     // 0x44F6A0 / 0x44F940 read only the second word, and hand it to the rate, which reads its byte (cmp cl, 2)
     {"Battle_StatusResisted", 0x44F6A0, KeyOf(&::Battle_StatusResisted), 2, {0, kU8}, bh::Answer::kFlag, 0, 0},
-    {"Battle_StatusResisted20", 0x44F940, KeyOf(&::Battle_StatusResisted20), 2, {0, kU8}, bh::Answer::kFlag, 0, 0},
+    {"Battle_HolyResisted", 0x44F940, KeyOf(&::Battle_HolyResisted), 2, {0, kU8}, bh::Answer::kFlag, 0, 0},
     // 0x44F880: the target's byte and the mask's nine bits (and edx, 0x1FF)
     {"Battle_StatusResistedMask", 0x44F880, KeyOf(&::Battle_StatusResistedMask), 3, {0, kU8, 0x1FF}, bh::Answer::kFlag, 0, 0},
     // the rates: the actor's byte (cmp cl, 2; and ecx, 0xFF), the mask's 0x1C0 (test dl / dh; test edx, 0x1C0) and 0x20 (dl)
     {"Battle_StatusResistRate", 0x44F770, KeyOf(&::Battle_StatusResistRate), 2, {kU8, 0x1C0}, bh::Answer::kGarbage, 0, 0, {},
      &RateEffect},
-    {"Battle_StatusResistRate20", 0x44FA10, KeyOf(&::Battle_StatusResistRate20), 2, {kU8, 0x20}, bh::Answer::kGarbage, 0, 0, {},
+    {"Battle_HolyResistRate", 0x44FA10, KeyOf(&::Battle_HolyResistRate), 2, {kU8, 0x20}, bh::Answer::kGarbage, 0, 0, {},
      &RateEffect},
     // the inflict: the target's byte (cmp bl, 2; and esi, 0xFF; every callee it hands the word on reads the byte) and
     // the status's low word (its byte; test ah, 8)
@@ -217,8 +217,8 @@ const bh::Callee kCallees[] = {
     {"Battle_CalcDamage", bof3::addr::Battle_CalcDamage, KeyOf(&::Battle_CalcDamage), 3, {kU8, kU8, kU16}, bh::Answer::kGarbage,
      0, 0, {}, &CalcDamageEffect},
     // ours already, not in the engine set
-    // Effect_SkillDamage: the caster unread, the target's byte, the power's low word, the psi word's byte
-    {"Effect_SkillDamage", bof3::addr::Effect_SkillDamage, KeyOf(&::Effect_SkillDamage), 4, {0, kU8, kU16, kU8},
+    // Effect_AbilityDamage: the caster unread, the target's byte, the power's low word, the psi word's byte
+    {"Effect_AbilityDamage", bof3::addr::Effect_AbilityDamage, KeyOf(&::Effect_AbilityDamage), 4, {0, kU8, kU16, kU8},
      bh::Answer::kGarbage, 0, 0},
     // Battle_ElementAffinity: the target's byte, the mask's five element bits
     {"Battle_ElementAffinity", bof3::addr::Battle_ElementAffinity, KeyOf(&::Battle_ElementAffinity), 2, {kU8, 0x1F},
@@ -260,7 +260,7 @@ std::uint16_t Word16(std::initializer_list<U> often) {
     const U* v = often.begin();
     return static_cast<std::uint16_t>(v[bh::Next() % often.size()]);
 }
-unsigned char* Member(unsigned n) { return Mem(ObjTrio_addr + (n % 3) * at::kPartyStride); }
+unsigned char* Member(unsigned n) { return Mem(Party_Members_addr + (n % 3) * at::kPartyStride); }
 unsigned char* EnemyN(unsigned n) { return Mem(Battle_Enemies_addr + (n % 8) * at::kEnemyStride); }
 U Upper() { return bh::Half() ? bh::Next() & 0xFFFFFF00u : 0; }
 // An actor 0..10: past 10 the enemy objects run off the image's end 0x93F000

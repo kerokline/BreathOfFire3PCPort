@@ -86,7 +86,7 @@ wave writes a form and changes the row.
 The `idivl` helpers keep Capcom's divide fault on x86. An aarch64 `sdiv`
 does not trap (a zero divisor gives 0, `INT_MIN / -1` gives `INT_MIN`), so
 each form must test both cases and stop, as `event_cond.cpp`'s
-`Camera_EaseAngleFB` does above its `num / total`.
+`Camera_EaseYaw` does above its `num / total`.
 
 The census's asm classes are a first-statement reading: `field_6.cpp`'s
 i686 `Scenario_CallA` / `CallB` blocks (`:2323`, `:2368`) are classed
@@ -290,7 +290,7 @@ tested there).
 - **A1-e, the register entries** (branch `arm64/A1-e`, 8 commits). The 14
   sites of 1.3 row 4 and `field_6.cpp`'s divide helper. Eight arms are
   C++: the six `ecx` entries forward their argument to the body,
-  `Battle_StatusTint` and `ScriptFlags_Clear40` are the entry's one
+  `Battle_PoisonTint` and `ScriptFlags_Clear40` are the entry's one
   expression. Six are AAPCS64 asm from three macros in
   `src/game/register_entry_aarch64.h`: `SoundRest_g`'s three tail jumps
   through `x16`; `Scenario_CallA` / `CallB`, which keep `x0..x8` and

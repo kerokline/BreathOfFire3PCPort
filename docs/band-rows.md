@@ -422,7 +422,7 @@ in ours). The 27 rows beyond the six fall in three kinds:
 
 - **Candidates to read** (16-aligned, a plausible size, named once or from
   a run): `0x4613B0` (BE6, 611 bytes, `0x6536C0[3]`, a run of four),
-  `0x51FA30` (FC3, 53, `PartyAction5_Forms` + 22), `0x52FF40` (FE1, 144,
+  `0x51FA30` (FC3, 53, `PartyAction5_Members` + 22), `0x52FF40` (FE1, 144,
   `0x61DC80[1]`), `0x43FEC0` (BE3, 51), `0x44FFC0` (BE5, 170), `0x525A40`
   (FC3, 220), `0x537B10` (FE2, 63, `0x660CA0[5]`), `0x571F30` (FE2, 183),
   `0x580E30` (FS, 71), `0x520030` (FC3, 234), `0x520420` (FC3, 436), and

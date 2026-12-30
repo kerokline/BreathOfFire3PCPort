@@ -84,7 +84,7 @@ std::uint32_t Id(const void* p) {
 
 // Every byte below is one some function reads again after a call: the step,
 // the mode, the wait word, Sprite_Current, Field_State, the camera words, the
-// area, the counters, the flag bank's dword, Cond_ByteFD, the packet cursor,
+// area, the counters, the flag bank's dword, Area_ZoneId, the packet cursor,
 // the text after the cursor, the input flags, the script flags.
 void Disturb() {
     const std::uint32_t h = Hash();
@@ -108,7 +108,7 @@ void Disturb() {
     }
     case 6: At(at::kCounters + w % 4)[0] = static_cast<unsigned char>(v % 3 == 0 ? v : v % 10); break;
     case 7: SetLong(At(Chapter_FlagRow_addr), static_cast<std::int32_t>(h * 0x9E3779B1u)); break;
-    case 8: Cond_ByteFD = static_cast<unsigned char>(v % 2 ? 1 : v); break;
+    case 8: Area_ZoneId = static_cast<unsigned char>(v % 2 ? 1 : v); break;
     case 9: Gfx_PacketNext = g_prim + (w % 0xC0); break;
     case 10: g_text[w % kText] = static_cast<unsigned char>(v % 3 == 0 ? 0 : v); break;
     case 11: Field_InputFlags = static_cast<unsigned char>(Field_InputFlags ^ 0x10); break;
@@ -387,7 +387,7 @@ const Region kRegions[] = {
     {0x7DEE40, 0x40},                   // the message box's bytes (choice id, set, row, sub-state, colour)
     {Sprite_Objects_addr, kObjectSize * kObjectCount},
     {0x803160, 0x30},                   // 0x803163, 0x803187 (the commits' tails)
-    {0x8034E0, 0x18},                   // status bits, chapter state, run, step, timer, Cond_ByteFD
+    {0x8034E0, 0x18},                   // status bits, chapter state, run, step, timer, Area_ZoneId
     {0x7E0670, 4},                      // Gfx_PacketNext
     {0x7E0680, 8},                      // Light_AnglesCopy
     {0x7E0918, 1},                      // Draw_PassFlags
@@ -396,7 +396,7 @@ const Region kRegions[] = {
     {0x903580, 0x12},                   // the button map
     {0x903840, 0x14},                   // Camera_Distance, the counters, the effect slot
     {0x9039A2, 2},                      // Field_ScriptFlags
-    {AreaW0b_PartySet_addr, 1},
+    {PartySet_Current_addr, 1},
     {0x904EFC, 2},                      // Game_AreaNumber
     {BattleWinStates_Current_addr, 4},
     {0x905BA2, 1},                      // Field_InputFlags
@@ -485,10 +485,10 @@ Args Seed(unsigned k) {
     case kLookEnd:
     case kLookReturn:
     case kLookPad: {
-        static const std::uint16_t kYaws[] = {0xFD56, 0xFD55, 0xFD57, 0xFD6C, 0xFD40, 0xFE39, 0xFE38, 0xFE3A, 0x8000, 0x7FFF, 0};
-        static const std::uint16_t kPitches[] = {0x200, 0x1FF, 0x201, 0x216, 0x1EA, 0x355, 0x354, 0x356, 0xAA, 0xA9, 0xAB, 0x8000, 0x7FFF};
-        if (Often()) SetWord(At(0x929EC8), kYaws[Next() % 11]);
-        if (Often()) SetWord(At(0x929ECC), kPitches[Next() % 13]);
+        static const std::uint16_t kPitches[] = {0xFD56, 0xFD55, 0xFD57, 0xFD6C, 0xFD40, 0xFE39, 0xFE38, 0xFE3A, 0x8000, 0x7FFF, 0};
+        static const std::uint16_t kYaws[] = {0x200, 0x1FF, 0x201, 0x216, 0x1EA, 0x355, 0x354, 0x356, 0xAA, 0xA9, 0xAB, 0x8000, 0x7FFF};
+        if (Often()) SetWord(At(0x929EC8), kPitches[Next() % 11]);
+        if (Often()) SetWord(At(0x929ECC), kYaws[Next() % 13]);
         if (Half()) At(ModeStates_LookTurn_addr)[0] = 0;
         if (k == kLookPad) {
             if (Half()) Input_Held = static_cast<unsigned short>(Input_Held & ~Word(At(Gfx_UnpackScratch_addr + 0x1f006)));
@@ -538,7 +538,7 @@ Args Seed(unsigned k) {
         static const std::uint16_t kAreas[] = {0, 5, 7, 8, 9, 0xA, 0xD, 0xE, 0x10, 0x11, 0x13, 0x16, 0x17, 0x21, 0x60, 0x4, 0x100};
         if (Often()) Game_AreaNumber = kAreas[Next() % 17];
         if (Often()) At(at::kCounters + 2)[0] = static_cast<unsigned char>(Next() % 10);
-        if (Half()) Cond_ByteFD = 1;
+        if (Half()) Area_ZoneId = 1;
         if (k == kHook) {
             // One of the hook's thirteen places, x and z each on a bound, one
             // either side of it, inside, or anything; its area most rounds.

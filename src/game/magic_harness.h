@@ -49,7 +49,7 @@ constexpr std::uint32_t kTarget = 0x904B44;         // u8: the target, 3.. an en
 constexpr std::uint32_t kSource = 0x904B4C;         // unsigned char *: the sprite the effect starts from
 constexpr std::uint32_t kMessageUp = 0x939F60;      // u8: the battle message window is up
 
-// The party (ObjTrio, stride 0x14C) and the enemies (stride 0x128, by the
+// The party (Party_Members, stride 0x14C) and the enemies (stride 0x128, by the
 // battle index - 3, unchecked by the originals).
 constexpr std::uint32_t kParty = 0x802D40;
 constexpr std::uint32_t kPartyStride = 0x14C;

@@ -72,7 +72,7 @@ constexpr Site kSites[] = {
     {"EffectKind5E_Pick", 0x47F610, 0x0020},
     // the item lists: the repeat mask, then L1 / R1 on the repeat
     {"BattleExtra_EquipListInput", 0x42DE50, 0xF00C},
-    {"BattleItem_Browse", 0x4474B0, 0xF00C},
+    {"BattleAbilityCmd_Browse", 0x4474B0, 0xF00C},
     {"BattleItemCmd_List", 0x448210, 0xF00C},
     {"BattleItemCmd_EquipItemPick", 0x448FC0, 0xF00C},
     {"BattleItemCmd_EquipItemPick", 0x448FC0, 0x500C},
@@ -84,14 +84,14 @@ constexpr Site kSites[] = {
     {"DragonCmd_StoreSource", 0x451290, 0x0010},
     {"CommuItem_Choose", 0x45FE90, 0xF00C},
     {"ShopTrade_SellList", 0x5827F0, 0xF00C},
-    {"ShopBrowse_Choose", 0x5833E0, 0xF00C},
-    {"SharedList_PickShared", 0x5849B0, 0x500C},
-    {"SharedList_Arrange", 0x584D30, 0x500C},
-    {"FieldMenuItems_List", 0x58AD30, 0xF00C},
+    {"MasterList_Choose", 0x5833E0, 0xF00C},
+    {"SkillNotes_PickShared", 0x5849B0, 0x500C},
+    {"SkillNotes_Arrange", 0x584D30, 0x500C},
+    {"FieldItems_List", 0x58AD30, 0xF00C},
     {"FieldItems_ArrangeCategory", 0x58B1D0, 0xF00C},
     {"FieldItems_ArrangeMove", 0x58B4B0, 0x500C},
     {"FieldItems_ViewList32", 0x58BA40, 0x500C},
-    {"Equip_ChooseItem", 0x58CAE0, 0xF00C},
+    {"FieldEquip_PickItem", 0x58CAE0, 0xF00C},
     {"FieldAbility_ArrangeMember", 0x58E420, 0xF00C},
     {"FieldAbility_ArrangeMove", 0x58E7E0, 0x500C},
     {"FieldAbility_ViewBrowse", 0x58EB00, 0x500C},
@@ -255,20 +255,20 @@ U RunS1(U16 press) {
     Sprite_Current = g_scratch;
     Effect_Objects[1].state = 0x55;
     Effect_Objects[3].state = 0x66;
-    CharStats_ExtraItem = 0;
+    Fishing_Lure = 0;
     B(::bof3::Img(0x904130)) = 1;
-    Effect1e_Choice = 0;
+    FishingPanel_Choice = 0;
     Input_Pressed = press;
     ::FishingPanel_S1Buttons();
     return static_cast<U>(g_scratch[2]) | static_cast<U>(g_scratch[3]) << 8 | static_cast<std::uint32_t>(Effect_Objects[1].state) << 16 |
            static_cast<std::uint32_t>(Effect_Objects[3].state) << 24;
 }
 U RunLatch(U16 press) {
-    Effect1e_PressNow = 0x5A;
-    Effect1e_PressWas = 0;
+    FishingPanel_PressNow = 0x5A;
+    FishingPanel_PressWas = 0;
     Input_Pressed = press;
     ::FishingPanel_PressLatch();
-    return static_cast<std::uint32_t>(Effect1e_PressWas) | static_cast<std::uint32_t>(Effect1e_PressNow) << 8;
+    return static_cast<std::uint32_t>(FishingPanel_PressWas) | static_cast<std::uint32_t>(FishingPanel_PressNow) << 8;
 }
 U RunReady(U16 press) {
     std::memset(g_scratch, 0, sizeof g_scratch);

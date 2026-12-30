@@ -88,12 +88,12 @@ const Watch kWatch[] = {
     {Msgbox_Placement_addr, 1, 0},
     {MenuWindows_ListSet_addr, 0, 11},
     {BossSa_WindowPass_addr, 0, 4},
-    {AreaW1f_MusicCurrent_addr, 1, 0},
+    {Area_MusicTrack_addr, 1, 0},
     {Music_Track_addr, 1, 0},
     {Area_EnterTransition_addr, 1, 0},
     {AreaEntry_PendingFlags_addr, 1, 0},
-    {AreaW0b_Place_addr, 1, 0},
-    {AreaW0b_Place_addr + 1, 1, 0},
+    {AreaEntry_PendingArea_addr, 1, 0},
+    {AreaEntry_PendingArea_addr + 1, 1, 0},
 };
 void Disturb() {
     const std::uint32_t h = Hash();
@@ -119,7 +119,7 @@ void Disturb() {
 void __cdecl StubClassify() { Record(1); Disturb(); }
 void __cdecl StubPickMusic(unsigned x, unsigned z, unsigned area) {
     Record(2, x & 0xFF, z & 0xFF, area & 0xFFFF);
-    At(AreaW1f_MusicCurrent_addr)[0] = static_cast<unsigned char>(Hash() >> 8);
+    At(Area_MusicTrack_addr)[0] = static_cast<unsigned char>(Hash() >> 8);
     Disturb();
 }
 const unsigned char* __cdecl StubZoneAt(unsigned x, unsigned z, unsigned area) {
@@ -414,12 +414,12 @@ const Region kRegions[] = {
     {BattleWinStates_Current_addr, 4},      // the record the layer is running (a pointer: Fix sets it)
     {BossSa_WindowPass_addr, 1},
     {0x7DEE40, 0x40},                       // MsgBoxState: the list dword, set, count, cursor, placement and rows
-    {AreaW0b_Place_addr, 2},
+    {AreaEntry_PendingArea_addr, 2},
     {Area_EnterTransition_addr, 1},
     {window_task::at::kPendingX_addr.v, 4},
     {AreaEntry_PendingZ_addr, 4},
     {AreaEntry_PendingFlags_addr, 1},       // Gfx_BufferIndex is the byte after it: one byte, exactly
-    {AreaW1f_MusicCurrent_addr, 1},
+    {Area_MusicTrack_addr, 1},
     {Music_Track_addr, 1},
     {0x66C7D8, 1},                          // Field_Request
     {0x9039A2, 2},                          // Field_ScriptFlags
@@ -524,8 +524,8 @@ Args Seed(unsigned k) {
         if (Half()) Field_ScriptFlags = static_cast<std::uint16_t>(Next() % 2 ? Field_ScriptFlags | 0x80 : Field_ScriptFlags & ~0x80);
         break;
     case kClassify:
-        if (Often()) SetWord(At(AreaW0b_Place_addr), kAreaKindValues[Next() % 11]);
-        else if (Half()) SetWord(At(AreaW0b_Place_addr), Next() % 0x100);
+        if (Often()) SetWord(At(AreaEntry_PendingArea_addr), kAreaKindValues[Next() % 11]);
+        else if (Half()) SetWord(At(AreaEntry_PendingArea_addr), Next() % 0x100);
         break;
     case kZoneId:
         args.a[0] = Often() ? Next() % 0x100 : Next();

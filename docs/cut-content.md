@@ -86,8 +86,9 @@ beyond "an enemy uses it":
 | `0x20` | Absorb | 44 | `MAGIC070` | `0x4B8D70` | shares row 44 with Heal - **ours** since round eight (`Sparkle_Task`) |
 
 The other 22 are located the same way. The full list with every row, file
-and entry is the output of the script in §5. One name on TCRF's list,
-Hypnotize, is carried by no id.
+and entry is the output of the script in §5. Hypnotize, first listed
+here as carried by no id, is ability 27 (row 25), and Sleepy casts it
+([`spell-sweep.md`](spell-sweep.md) section 11).
 
 Holocaust is not cut content and not engine-side: it is an enemy skill in
 its own overlay. The engine-side rows are rows 0, 108, 123, 126 and 128, and the two
@@ -101,7 +102,7 @@ rows 2, 7, 119 and 147. Checked 2026-09-26 against the item row table
 `0x64B274` and the whole ability row table `0x64C1D0`
 ([`magic_c3.md`](magic_c3.md) §1):
 
-- **row 119** is item magic, category 0 index 32;
+- **row 119** is item magic, category 0 index 32: the consumable Hourglass;
 - **row 147** is ability `0xE3` (227), one past the sibling's list: its
   record duplicates 226's, and its file is `MAGIC227`;
 - **rows 2 and 7** are reached by no index inside either table on the PC:
@@ -124,7 +125,9 @@ harness, fuzz-only. This page gives it three things:
    row 123 reads an event-battle-only pointer of the current enemy
    unconditionally (a crash if it is 0 in an ordinary battle - not
    measured), row 128 has three unbounded waits on the target's reaction
-   state (a freeze candidate). Neither is taken yet.
+   state (a freeze candidate). Both are ours since
+   ([`magic_engine.md`](magic_engine.md)): row 123 no longer crashes (DIV-0183),
+   and the boss sweep cast row 128.
 
 ## 4. The Sunder loop - built as DIV-0176 (2026-10-24)
 

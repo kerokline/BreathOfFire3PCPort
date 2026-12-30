@@ -63,7 +63,7 @@ Handler StateEntry(const char* who, U table, unsigned index) {
 
 // The leader's pose is one the hooks accept: 0, 7 or 6.
 bool PoseStanding() {
-    const unsigned char pose = B(::bof3::Img(ObjTrio_addr) + 0x8);
+    const unsigned char pose = B(::bof3::Img(Party_Members_addr) + 0x8);
     return pose == 0 || pose == 7 || pose == 6;
 }
 
@@ -84,7 +84,7 @@ void MessageByMember(U keys, U messages) {
     const unsigned char count = Field_MemberCount;
     for (unsigned i = 0; i < 4; ++i) {
         for (unsigned char j = 0; j < count; ++j) {
-            if (B(::bof3::Img(ObjTrio_addr) + 0x89 + j * at::kPartyStride) != B(keys + i)) continue;
+            if (B(::bof3::Img(Party_Members_addr) + 0x89 + j * at::kPartyStride) != B(keys + i)) continue;
             AH_CALL(Msg_OpenScript)(static_cast<unsigned short>(Word(Mem(messages + i * 2))));
             Field_Request = 2;
             return;
@@ -258,15 +258,15 @@ extern "C" void __cdecl Area143_MessageByMember(void) { MessageByMember(::bof3::
 
 // original 0x4209F0 (area 143 +0x3C[3] = +0x34[12]; also area 197 +0x3C[9];
 // PSX 0x801F3D38): the leader's +0x89 7, the script position + 3.
-extern "C" void __cdecl Area143_SkipIfLeader89Is7(void) {
+extern "C" void __cdecl Area143_SkipIfLeaderAdultRyu(void) {
     if (Field_State[0x89] == 7) ScriptStep(3);
 }
 
-// original 0x420A10 (Area_StepHook's case for area 0x8F): Cond_ByteFD 1,
+// original 0x420A10 (Area_StepHook's case for area 0x8F): Area_ZoneId 1,
 // x's high word 0x37..0x39 and z's 0x64..0x66 (16-bit compares), the
 // leader's pose 0, 7 or 6: counter 0 = 0, Party_DropIn(0), al 1. Else al 0.
 extern "C" unsigned char __cdecl Area143_StepHook(std::int32_t x, std::int32_t z) {
-    if (Cond_ByteFD != 1) return 0;
+    if (Area_ZoneId != 1) return 0;
     if (static_cast<std::uint16_t>(High(static_cast<U>(x)) - 0x37) >= 3) return 0;
     if (static_cast<std::uint16_t>(High(static_cast<U>(z)) - 0x64) >= 3) return 0;
     if (!PoseStanding()) return 0;
@@ -279,11 +279,11 @@ extern "C" unsigned char __cdecl Area143_StepHook(std::int32_t x, std::int32_t z
 extern "C" unsigned char __cdecl Area143_Trigger50(void) {
     AH_CALL(ScriptFlags_Set40)();
     const unsigned char fe = Cond_ByteFE;
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 4;
-    B(::bof3::Img(AreaW0c_TailSub_addr)) = 0xF;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 4;
+    B(::bof3::Img(FieldTail_Arg_addr)) = 0xF;
     if (fe == 0) {
         Cond_ByteFE = 1;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 5;
+        B(::bof3::Img(FieldTail_State_addr)) = 5;
     }
     return 0;
 }
@@ -333,7 +333,7 @@ void Area143_Inject() {
     BOF3_INJECT(Area143_ChoiceRun8);
     BOF3_INJECT(Area143_ChangeArea70);
     BOF3_INJECT(Area143_MessageByMember);
-    BOF3_INJECT(Area143_SkipIfLeader89Is7);
+    BOF3_INJECT(Area143_SkipIfLeaderAdultRyu);
     BOF3_INJECT(Area143_StepHook);
     BOF3_INJECT(Area143_Trigger50);
     BOF3_INJECT(Area143_ClutShiftRight);

@@ -35,7 +35,7 @@ again by a scan of `.text` for absolute addresses.
 |---|---|---|---|
 | Desert of Death directions | `AREA191`, `AREA192` message 108 | DIV-0203 (`DesertDirections`) | The same two words; ours also covers EU English, French and German |
 | Shop stock | `GAME.EMI` | `Shop_Records` | Named. Bytes equal the PC's |
-| Fishing rank thresholds | `AREA030` / `089` / `129` | `FieldPanel_DrawTotal` | Named. Immediates on the PC, no table |
+| Fishing rank thresholds | `AREA030` / `089` / `129` | `FishingPanel_DrawTotal` | Named. Immediates on the PC, no table |
 | Rods, lures, fish kinds, spot counts | the same three | `Fish_Kinds`, [`rest_1g.md`](rest_1g.md) 12 | Named |
 | Fish merchant trades | the same three | `ItemTrade_*` readers | **Named here**: `ItemTrade_Records`, `ItemTrade_Rows` |
 | Master stat bonuses | `SISYOU.EMI` | `MasterJoin_Step5Apply` | **Named here**: `Master_GrowthBias` |

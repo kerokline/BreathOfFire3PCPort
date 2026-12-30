@@ -68,7 +68,7 @@ jump targets, calls to its own copies and table operands, and:
 
 | Function | Area 87 | Area 121 | Area 152 |
 |---|---|---|---|
-| field hook (`PlaceMessage`) | `0x174` bytes: on a `0xA1` cell the place row's message by `(row << 4) + Cond_ByteFA`, else a cell record's name set to `Text_Records` rows | `0x74` bytes: `Msg_OpenScript(index of the place in four words + 1)` | **`0x87` bytes, a third body**: area 121's shape (no `AreaMap_ByteAt`, no cell, no name set) opening area 87's place-row message - the row of the place `0x937F82` among three rows of `0x20` (searched in bounds; 3 when none), `Msg_OpenScript(rows[(row << 4) + (s8) Cond_ByteFA])` |
+| field hook (`PlaceMessage`) | `0x174` bytes: on a `0xA1` cell the place row's message by `(row << 4) + Scenario_Chapter`, else a cell record's name set to `Text_Records` rows | `0x74` bytes: `Msg_OpenScript(index of the place in four words + 1)` | **`0x87` bytes, a third body**: area 121's shape (no `AreaMap_ByteAt`, no cell, no name set) opening area 87's place-row message - the row of the place `0x937F82` among three rows of `0x20` (searched in bounds; 3 when none), `Msg_OpenScript(rows[(row << 4) + (s8) Scenario_Chapter])` |
 | `PlateStart` | bank `0x156` | `0x158` | **`0x1D1`** (an imm32, as 87's) |
 | `DrawDrift` | `0x462` bytes (a square and the map-item grid) | `0x295` bytes (two squares) | area 87's, `0x462` bytes |
 | `DrawHud` | label cell `0x803580` | `0x803580` | `0x803580` |
@@ -138,7 +138,7 @@ low nibble, so nothing depends on them.
 
 ## 5. Area 167: choices and handlers
 
-`Cond_ByteFD` is the byte `0x8034F1`; variables 5 and 6 are the
+`Area_ZoneId` is the byte `0x8034F1`; variables 5 and 6 are the
 movement-script bytes `0x90384A` / `0x90384B`; "the script word" is
 `MoveScript_Object +0xA` (the running op's position). Every pointer is read
 again for each store, as the original reads it.
@@ -150,12 +150,12 @@ again for each store, as the original reads it.
 | `0x425D40` | `Area167_ChoiceTail32At14` | `0x37` | choice 2 | the same with variable 5 = `answer != 0` and state `0x14` |
 | `0x425D80` | `Area167_ChoiceTail32AtA` | `0x2D` | choices 3 and 4 | message `0xFFFF`; answer byte 0: `ScriptFlags_Set40`, variable 6 = `0x60`, tail kind `0x20` at state `0xA` |
 | `0x425DB0` | `Area167_SetByteFE2` | `0x8` | handler 0 (`0x801F3F14`) | `Cond_ByteFE = 2` |
-| `0x425DC0` | `Area167_HeightBy4B4C` | `0xDE` | handler 2 (`0x801F3F58`) | `Cond_ByteFD` 2: flag `0x4C` set - cleared, `MoveScript_Object +3 = 5`, the script word `0xFFFE`, done; flag `0x4B` clear - `Sprite_Current` word `+0x3E = 0xFDC0`, `+0 |= 0x40`, done. `Cond_ByteFD` (read again) 1: flag `0x4C` set - cleared, `+3 = 4`, the word `0xFFFE`, done; `0x4B` set - `+0x3E = 0x9C0`, `+0 |= 0x40`, done. Else `+0x3E = 0x3C0` |
+| `0x425DC0` | `Area167_HeightBy4B4C` | `0xDE` | handler 2 (`0x801F3F58`) | `Area_ZoneId` 2: flag `0x4C` set - cleared, `MoveScript_Object +3 = 5`, the script word `0xFFFE`, done; flag `0x4B` clear - `Sprite_Current` word `+0x3E = 0xFDC0`, `+0 |= 0x40`, done. `Area_ZoneId` (read again) 1: flag `0x4C` set - cleared, `+3 = 4`, the word `0xFFFE`, done; `0x4B` set - `+0x3E = 0x9C0`, `+0 |= 0x40`, done. Else `+0x3E = 0x3C0` |
 | `0x425EA0` | `Area167_Toggle4BUnlessLow` | `0x2F` | handler 3 (`0x801F4080`) | `+0x3E` at `0x3C0`: the script word + 8; else `+0` bit 6 cleared, `Flags_Toggle(0x904030, 0x4B)` |
 | `0x425ED0` | `Area167_Skip3Unless4B` | `0x1E` | handler 4 (`0x801F40F4`) | flag `0x4B` clear: the script word + 3 |
-| `0x425EF0` | `Area167_HeightBy48To4A` | `0x11E` | handler 5 (`0x801F4140`) | `Cond_ByteFD` 2: flag `0x4A` set - cleared, the script word `0xFFFE`, `+3` = 7 (byte `0x905E68` 0) or 8, done; flag `0x48` clear - `+0x3E` = `0x9C0` (flag `0x49` clear) or `0xFDC0`, `+0 |= 0x40`, done. Then 1: flag `0x4A` set - cleared, `+3 = 7`, the word `0xFFFE`, done; flag `0x49` clear - `+0x3E = 0x9C0`, `+0 |= 0x40`, done. Else `+0x3E = 0x3C0` |
-| `0x426010` | `Area167_Flags48By49` | `0x84` | handler 6 (`0x801F42C4`) | `+0x3E` at `0x3C0`: the script word + 8; else `+0` bit 6 cleared and by `Cond_ByteFD` (read once): 1 flag `0x48` set, `0x49` cleared; 2 the other way; 3 both cleared |
-| `0x4260A0` | `Area167_Skip3ByChapter` | `0x33` | handler 7 (`0x801F43B8`) | `Cond_ByteFD` 2: variable 5 not 0 done, else the script word + 3; then `Cond_ByteFD` (read again) 1: + 3 |
+| `0x425EF0` | `Area167_HeightBy48To4A` | `0x11E` | handler 5 (`0x801F4140`) | `Area_ZoneId` 2: flag `0x4A` set - cleared, the script word `0xFFFE`, `+3` = 7 (byte `0x905E68` 0) or 8, done; flag `0x48` clear - `+0x3E` = `0x9C0` (flag `0x49` clear) or `0xFDC0`, `+0 |= 0x40`, done. Then 1: flag `0x4A` set - cleared, `+3 = 7`, the word `0xFFFE`, done; flag `0x49` clear - `+0x3E = 0x9C0`, `+0 |= 0x40`, done. Else `+0x3E = 0x3C0` |
+| `0x426010` | `Area167_Flags48By49` | `0x84` | handler 6 (`0x801F42C4`) | `+0x3E` at `0x3C0`: the script word + 8; else `+0` bit 6 cleared and by `Area_ZoneId` (read once): 1 flag `0x48` set, `0x49` cleared; 2 the other way; 3 both cleared |
+| `0x4260A0` | `Area167_Skip3ByChapter` | `0x33` | handler 7 (`0x801F43B8`) | `Area_ZoneId` 2: variable 5 not 0 done, else the script word + 3; then `Area_ZoneId` (read again) 1: + 3 |
 | `0x4260E0` | `Area167_SetByteFE10` | `0x8` | handler 10 (`0x801F4480`) | `Cond_ByteFE = 0x10` |
 
 The handlers work as a pair of story flags (`0x48` / `0x49`) and a
@@ -179,11 +179,11 @@ one of the fourteen entries of the jump table `0x426408`:
 | 5 | `Sound_PlayEffect(0x204)`, state 6, the countdown word `0x9039F6` = `0xA` |
 | 6 | the countdown - 1; at 0 `ScriptFlags_Clear40`, kind and state 0 |
 | `0xA` | variable 6 `0x64`: `Party_DropIn(5)`, state `0xB` |
-| `0xB` | variable 6 `0x74`: `Field_ChangeArea(0xA7, 0x130000, 0x9A0000, 0x87)` with `Cond_ByteFD` 2, else `(0xA7, 0xA0000, 0x1E0000, 0x86)`; flag `0x4B` toggled, `0x4C` set, state `0xC` |
-| `0xC` | variable 6 0: `Sound_PlayEffect(0x206)` with `Cond_ByteFD` 0; variable 5 = 0, kind and state 0 |
+| `0xB` | variable 6 `0x74`: `Field_ChangeArea(0xA7, 0x130000, 0x9A0000, 0x87)` with `Area_ZoneId` 2, else `(0xA7, 0xA0000, 0x1E0000, 0x86)`; flag `0x4B` toggled, `0x4C` set, state `0xC` |
+| `0xC` | variable 6 0: `Sound_PlayEffect(0x206)` with `Area_ZoneId` 0; variable 5 = 0, kind and state 0 |
 | `0x14` | variable 6 `0x44`: `Party_DropIn(2)`, state `0x18` |
 | `0x15` | `Party_DropIn(8)`, state `0x18` |
-| `0x18` | variable 6 `0x54`: by variable 5 (read once) - 0: variable 6 = 0, `ScriptFlags_Clear40`, `Field_ChangeArea(0xA7, 0x1A8000, 0x560000, 5)`, flags `0x48`, `0x49` cleared; 1: `(0xA7, 0x200000, 0xF0000, 0x83)`, `0x48` set, `0x49` cleared; 2: `(0xA7, 0x290000, 0x8B0000, 0x84)`, `0x48` cleared, `0x49` set; then `Sound_PlayEffect(0x205)` with `Cond_ByteFD` 0, flag `0x4A` set, state `0xC` |
+| `0x18` | variable 6 `0x54`: by variable 5 (read once) - 0: variable 6 = 0, `ScriptFlags_Clear40`, `Field_ChangeArea(0xA7, 0x1A8000, 0x560000, 5)`, flags `0x48`, `0x49` cleared; 1: `(0xA7, 0x200000, 0xF0000, 0x83)`, `0x48` set, `0x49` cleared; 2: `(0xA7, 0x290000, 0x8B0000, 0x84)`, `0x48` cleared, `0x49` set; then `Sound_PlayEffect(0x205)` with `Area_ZoneId` 0, flag `0x4A` set, state `0xC` |
 | `0x1E` | state `0x1F` |
 | `0x1F` | `Transition_Busy` 0: `Cond_ByteFE = 0x20`, the countdown `0x1E`, state `0x20` |
 | `0x20` | the countdown - 1; at 0 `ScriptFlags_Clear40`, flag `0x90` set, `Field_ChangeArea(0xA8, 0x150000, 0x40000, 7)`, `Field_ScriptFlags2`'s low byte `|= 0x40`, kind and state 0 |
@@ -199,7 +199,7 @@ numbers.
 |---|---|--:|---|---|
 | `0x426470` | `Area167_ArriveHook` | `0x2E` | `Area_ArriveHook`'s case (`call` at `0x56E567`) | `(x, z)` 16.16: z's high word `0x66` and x's high word `0x14..0x16` (u16 compare of `x_hi - 0x14` below 3): `ScriptFlags_Set40`, tail kind `0x20` at state 0, al 1; else al 0 |
 | `0x4264A0` | `Area167_CellHook` | `0x6C` | `Area_CellHooks` (pair at `0x662FD0`) | `(x, z)` as bytes: `Area167_Switch` (`0x63C594`, one `(x, z, facing nibble, flag)` record) searched in bounds for x, z and a low nibble equal to the leader's **whole** facing byte `+8` (read once before the search); none al 0; else `Flags_Toggle(0x904030, flag)`, `ScriptFlags_Set40`, tail kind `0x20` at state 5, al 1 |
-| `0x426510` | `Area167_Init` | `0x4D` | init (PSX `0x801F49F0`) | `Cond_ByteFD` 0, flag `0x8F` set and `0x90` clear: `Camera_Distance = 0x980`, tail kind `0x20` at state `0x1E` |
+| `0x426510` | `Area167_Init` | `0x4D` | init (PSX `0x801F49F0`) | `Area_ZoneId` 0, flag `0x8F` set and `0x90` clear: `Camera_Distance = 0x980`, tail kind `0x20` at state `0x1E` |
 
 So area 167's floor switch (the cell hook) toggles its flag and plays
 states 5 and 6 (a sound, then ten frames and the tail ends); its choices
@@ -304,7 +304,7 @@ alone (the controls script's shortcut).
   with the answer byte; `Text_Records` row 0 and the name buffer
   `Item_NamePtr`'s stand-in points into as regions; the three pair tables
   as regions.
-- **Area 167** (8,000, 16 functions): `Cond_ByteFD` 0..3 two rounds in
+- **Area 167** (8,000, 16 functions): `Area_ZoneId` 0..3 two rounds in
   three, else 4, `0x80`, `0xFF`, `0x81`, `0x82`; `MoveScript_Object` a
   region seeded to a record; the height word `+0x3E` at `0x3C0` half the
   time (else one off, `0x13C0`, `0x9C0`, `0xFDC0`); `0x905E68` 0 or not;

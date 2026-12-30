@@ -3,7 +3,7 @@
 //
 // Fifteen byte-copies, every call out re-aimed at a recording stand-in
 // (bof3::CloneCall with `expected`); the two .data tables the dispatchers
-// jump through (PartyAction5_Form0States 0x65FBC0, PartyAction5_Forms
+// jump through (PartyAction5_Member0States 0x65FBC0, PartyAction5_Members
 // 0x65FC18) pointed at recorders. One round: one function, random bytes in
 // every region any of them touches, the pointers and indices put back inside
 // what the buffers hold, each branch's boundaries seeded; theirs, then from
@@ -31,7 +31,7 @@ using move_script::Word;
 
 std::uint32_t Address(const void* p) { return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)); }
 constexpr std::uint32_t kMemberSize = 0x14C;
-unsigned char* Member(unsigned i) { return rv::Bytes(&ObjTrio[i % 3]); }
+unsigned char* Member(unsigned i) { return rv::Bytes(&Party_Members[i % 3]); }
 void SetPtr(unsigned char* at, const void* p) { SetLong(at, static_cast<std::int32_t>(Address(p))); }
 unsigned char* Sc() { return Sprite_Current; }
 
@@ -88,7 +88,7 @@ void Disturb() {
     case 5: Field_Request = static_cast<unsigned char>(v % 2 ? 0 : v); break;
     case 6: At(at::kScratch_addr)[0] = static_cast<unsigned char>(v % 2 ? 0 : v); break;
     case 7: Field_State = Member(v); break;
-    case 8: At(ObjTrio_addr + 0x137)[0] = static_cast<unsigned char>(v % 2 ? 8 : v); break;
+    case 8: At(Party_Members_addr + 0x137)[0] = static_cast<unsigned char>(v % 2 ? 8 : v); break;
     case 9: At(FieldHidden_Facing_addr)[0] = static_cast<unsigned char>(v % 3 ? v % 4 : v); break;
     case 10: At(FieldHidden_Placed_addr)[0] = static_cast<unsigned char>(v % 3); break;
     case 11: SetPtr(s + 0x50, g_src + w % 0x100); break;
@@ -256,7 +256,7 @@ const Callees kStubs = {
     StubMsg, StubClearCell, StubFrameUpload, StubScriptStart, StubCopyFrames, StubElevation, StubPickRow, StubFillSlots,
     StubPlaceParty, StubPlaceEnemies, StubReachable, StubPush, StubPop, StubAim, StubPartyCount, StubOnScreen,
 };
-const Handler kForm0Stubs[3] = {&StubHandler<50>, &StubHandler<51>, &StubHandler<52>};
+const Handler kMember0Stubs[3] = {&StubHandler<50>, &StubHandler<51>, &StubHandler<52>};
 const Handler kFormStubs[3] = {&StubHandler<53>, &StubHandler<54>, &StubHandler<55>};
 
 const void* StubFor(std::uint32_t target) {
@@ -331,7 +331,7 @@ constexpr Call kRowCalls[] = {{0x1, 0x5B93D2}};
 constexpr Call kSlotCalls[] = {{0x29, 0x5B93D2}};
 
 enum : unsigned {
-    kResume, kEffectState, kFinish, kForm0, kBegin, kResolve, kPickup, kByForm, kPose, kCopy, kAnim, kEx, kPlace,
+    kResume, kEffectState, kFinish, kMember0, kBegin, kResolve, kPickup, kByMember, kPose, kCopy, kAnim, kEx, kPlace,
     kPickRow, kFillSlots, kCount
 };
 
@@ -341,11 +341,11 @@ const Clone kClones[kCount] = {
     FH_P("Member_ResumeUnlessHeld", 0x51BA60, 0x14, 0),
     FH_C("Member_EffectState", 0x51BBD0, 0x115, kEffectStateCalls, 0),
     FH_C("PartyAction_Finish", 0x51DA30, 0x66, kFinishCalls, 0),
-    FH_P("PartyAction5_Form0", 0x51E910, 0x12, 0),
-    FH_C("PartyAction5_Form0Begin", 0x51E930, 0x1B1, kBeginCalls, 0),
-    FH_C("PartyAction5_Form0Resolve", 0x51EAF0, 0xDB, kResolveCalls, 0),
+    FH_P("PartyAction5_Member0", 0x51E910, 0x12, 0),
+    FH_C("PartyAction5_Member0Begin", 0x51E930, 0x1B1, kBeginCalls, 0),
+    FH_C("PartyAction5_Member0Resolve", 0x51EAF0, 0xDB, kResolveCalls, 0),
     FH_C("Field_CellPickup", 0x51EBD0, 0x11F, kPickupCalls, 1),
-    FH_P("PartyAction5_ByForm", 0x51F1B0, 0x13, 0),
+    FH_P("PartyAction5_ByMember", 0x51F1B0, 0x13, 0),
     FH_C("Sprite_PoseFromSet", 0x589110, 0x45, kPoseCalls, 0),
     FH_C("Sprite_CopyFrames", 0x589160, 0x59, kCopyCalls, 0),
     FH_C("Sprite_AnimFromSet", 0x5891C0, 0x2D, kAnimCalls, 0),
@@ -361,7 +361,7 @@ const Clone kClones[kCount] = {
 
 struct Region { std::uint32_t at, size; };
 constexpr Region kRegions[] = {
-    {0x802D40, 0x3E4},        // ObjTrio: the members Sprite_Current and Field_State point at, +0x137
+    {0x802D40, 0x3E4},        // Party_Members: the members Sprite_Current and Field_State point at, +0x137
     {0x937F88, 4},            // Sprite_Current
     {0x905D98, 4},            // Field_State
     {0x905BA0, 8},            // Field_InputFlags 0x905BA2, Field_ScriptFlags2 0x905BA4
@@ -464,7 +464,7 @@ Args Seed(unsigned k) {
     case kEffectState: {
         static const unsigned char kSub[] = {0, 0, 1, 1, 1, 2, 2, 3, 0xFF};
         s[2] = kSub[Next() % 9];
-        if (Half()) At(ObjTrio_addr + 0x137)[0] = 8;
+        if (Half()) At(Party_Members_addr + 0x137)[0] = 8;
         if (Half()) Effect_Objects[s[0xB]].flags = 0;
         break;
     }
@@ -473,10 +473,10 @@ Args Seed(unsigned k) {
         s[0xB] = kSub[Next() % 8];
         break;
     }
-    case kForm0:
+    case kMember0:
         s[2] = static_cast<unsigned char>(Next() % 3);
         break;
-    case kByForm:
+    case kByMember:
         SetWord(s + 0x2C, Next() % 3);
         break;
     case kBegin:
@@ -636,9 +636,9 @@ void SelfTest() {
 
     const void* const ours[kCount] = {
         reinterpret_cast<const void*>(&Member_ResumeUnlessHeld), reinterpret_cast<const void*>(&Member_EffectState),
-        reinterpret_cast<const void*>(&PartyAction_Finish),      reinterpret_cast<const void*>(&PartyAction5_Form0),
-        reinterpret_cast<const void*>(&PartyAction5_Form0Begin), reinterpret_cast<const void*>(&PartyAction5_Form0Resolve),
-        reinterpret_cast<const void*>(&Field_CellPickup),        reinterpret_cast<const void*>(&PartyAction5_ByForm),
+        reinterpret_cast<const void*>(&PartyAction_Finish),      reinterpret_cast<const void*>(&PartyAction5_Member0),
+        reinterpret_cast<const void*>(&PartyAction5_Member0Begin), reinterpret_cast<const void*>(&PartyAction5_Member0Resolve),
+        reinterpret_cast<const void*>(&Field_CellPickup),        reinterpret_cast<const void*>(&PartyAction5_ByMember),
         reinterpret_cast<const void*>(&Sprite_PoseFromSet),      reinterpret_cast<const void*>(&Sprite_CopyFrames),
         reinterpret_cast<const void*>(&Sprite_AnimFromSet),      reinterpret_cast<const void*>(&EventOp_Ex),
         reinterpret_cast<const void*>(&Encounter_Place),         reinterpret_cast<const void*>(&Encounter_PickRow),
@@ -646,13 +646,13 @@ void SelfTest() {
 
     static State saved, input, their_out, our_out;
     std::uint32_t saved_form0[3], saved_forms[3];
-    std::memcpy(saved_form0, At(PartyAction5_Form0States_addr), sizeof saved_form0);
-    std::memcpy(saved_forms, At(PartyAction5_Forms_addr), sizeof saved_forms);
+    std::memcpy(saved_form0, At(PartyAction5_Member0States_addr), sizeof saved_form0);
+    std::memcpy(saved_forms, At(PartyAction5_Members_addr), sizeof saved_forms);
     Capture(saved);
     g = kStubs;
     for (unsigned i = 0; i < 3; ++i) {
-        SetPtr(At(PartyAction5_Form0States_addr + 4 * i), reinterpret_cast<const void*>(kForm0Stubs[i]));
-        SetPtr(At(PartyAction5_Forms_addr + 4 * i), reinterpret_cast<const void*>(kFormStubs[i]));
+        SetPtr(At(PartyAction5_Member0States_addr + 4 * i), reinterpret_cast<const void*>(kMember0Stubs[i]));
+        SetPtr(At(PartyAction5_Members_addr + 4 * i), reinterpret_cast<const void*>(kFormStubs[i]));
     }
 
     unsigned bad = 0, calls = 0, rounds = 0, bad_per[kCount] = {};
@@ -701,8 +701,8 @@ void SelfTest() {
         }
     }
     g = kOriginals;
-    std::memcpy(At(PartyAction5_Form0States_addr), saved_form0, sizeof saved_form0);
-    std::memcpy(At(PartyAction5_Forms_addr), saved_forms, sizeof saved_forms);
+    std::memcpy(At(PartyAction5_Member0States_addr), saved_form0, sizeof saved_form0);
+    std::memcpy(At(PartyAction5_Members_addr), saved_forms, sizeof saved_forms);
     Apply(saved);
 
     bof3::Log("shadow      field_hidden self-test: %u rounds over %u functions (%u each), %u calls to the stand-ins, "

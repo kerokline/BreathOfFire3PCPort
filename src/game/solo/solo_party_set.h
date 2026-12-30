@@ -55,7 +55,7 @@ bool PartySetExtra_Dress(unsigned member, unsigned slot);
 // row's free column (the one Dress would take) reads `member` for the call:
 // the joined record is drawn from that column's section of whatever set file
 // is loaded - a valid section, where the game's call would read off the row.
-// The record is the one the exit hides at once (Boss16_Exit's ObjTrio[1]
+// The record is the one the exit hides at once (Boss16_Exit's Party_Members[1]
 // |= 0x40) and step 7's Field_PartyLoad(0) rebuilds it from the field's own
 // row (solo_battle.h), so nothing of it is ever drawn.
 void PartySetExtra_Around(unsigned member, void (*call)(unsigned), unsigned arg);

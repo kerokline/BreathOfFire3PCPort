@@ -59,14 +59,14 @@ template <typename T, unsigned N> T PickOf(const T (&v)[N]) { return v[sh::Next(
 // kStep: now MoveScript_PartyRecords[0x65] (symbols.toml).
 // kTimer: now MoveScript_PartyRecords[0x66] (symbols.toml).
 constexpr std::uint32_t kState = 0x8034E2;
-// kByteFD: now Cond_ByteFD (symbols.toml).
+// kByteFD: now Area_ZoneId (symbols.toml).
 constexpr std::uint32_t kCounter0 = 0x903848, kCounter3 = 0x90384B;
 // kWait: now Transition_Busy (symbols.toml).
 // kRequest: now Field_Request (symbols.toml).
 // kArea: now Game_AreaNumber (symbols.toml).
 // kEffects: now Effect_Objects (symbols.toml).
 // kDistance: now Camera_Distance (symbols.toml).
-// kPartyByte: now AreaW0b_PartySet (symbols.toml).
+// kPartyByte: now PartySet_Current (symbols.toml).
 // kShakeOn: now Scena15_Bytes[1] (symbols.toml).
 // kKept: now Scena15_Bytes[2] (symbols.toml).
 constexpr std::uint32_t kShakeShift = 0x6BC740, kSlot = 0x6BC743;
@@ -266,7 +266,7 @@ std::uint32_t RecordWordEffect(const std::uint32_t*, std::uint32_t r) { return r
 // and its kept copy 0x6BC742 again after each; half the time one moves.
 std::uint32_t PartySetEffect(const std::uint32_t*, std::uint32_t r) {
     const std::uint32_t n = sh::Noise();
-    if (n & 1) B((n & 2) ? AreaW0b_PartySet_addr : (Scena15_Bytes_addr + 0x2)) = static_cast<unsigned char>((n & 4) ? 0xFF : n >> 8);
+    if (n & 1) B((n & 2) ? PartySet_Current_addr : (Scena15_Bytes_addr + 0x2)) = static_cast<unsigned char>((n & 4) ? 0xFF : n >> 8);
     return r;
 }
 
@@ -529,13 +529,13 @@ void Seed15(unsigned k) {
     Effect(B(Scena15_Bytes_addr + 0x3))[0] = static_cast<unsigned char>(sh::Next() % 3 == 0 ? 0 : sh::Next());
     Effect(B(Scena15_Bytes_addr + 0x3))[0xB] = static_cast<unsigned char>(sh::Next() % 12);
     if (sh::Often()) SetW(Game_AreaNumber_addr, PickOf(kAreas15));
-    B(Cond_ByteFD_addr) = static_cast<unsigned char>(sh::Next() % 4);
+    B(Area_ZoneId_addr) = static_cast<unsigned char>(sh::Next() % 4);
     if (sh::Half()) B(Field_Request_addr) = PickOf<std::uint8_t, 4>({0, 2, 6, 1});
     if (sh::Half()) SetW(Transition_Busy_addr, 0);
     if (sh::Half()) B(Scena15_Bytes_addr + 0x1) = 0;
     B(kShakeShift) = static_cast<unsigned char>(sh::Next() % 8);
     if (sh::Half()) B(Scena15_Bytes_addr + 0x2) = sh::Half() ? 0 : 0xFF;
-    if (sh::Half()) B(AreaW0b_PartySet_addr) = sh::Half() ? B(Scena15_Bytes_addr + 0x2) : 0xFF;
+    if (sh::Half()) B(PartySet_Current_addr) = sh::Half() ? B(Scena15_Bytes_addr + 0x2) : 0xFF;
     SeedTimer();
     sh::SetRandHint(sh::Next() & 0xFF);
     switch (k) {
@@ -569,7 +569,7 @@ void Seed15(unsigned k) {
         break;
     case k15EnterArea:
         SetW(Game_AreaNumber_addr, PickOf(kAreas15));
-        B(Cond_ByteFD_addr) = static_cast<unsigned char>(sh::Next() % 3);
+        B(Area_ZoneId_addr) = static_cast<unsigned char>(sh::Next() % 3);
         break;
     case k15Object:
         sh::SpriteRecord(0)[0x86] = static_cast<unsigned char>(sh::Next() % 12);
@@ -580,7 +580,7 @@ void Seed15(unsigned k) {
         break;
     case k15StepHook:
         SetW(Game_AreaNumber_addr, sh::Half() ? 0xAD : PickOf<std::uint16_t, 3>({0xAE, 0xAE, 0x9E}));
-        B(Cond_ByteFD_addr) = static_cast<unsigned char>(sh::Next() % 3);
+        B(Area_ZoneId_addr) = static_cast<unsigned char>(sh::Next() % 3);
         break;
     case k15ArriveHook:
         if (sh::Often()) SetW(Game_AreaNumber_addr, 0xAE);
@@ -619,10 +619,10 @@ void Args15(unsigned k, std::uint32_t* a) {
     case k15Battle: a[0] = (sh::Next() & ~0xFFu) | (sh::Next() % 11); break;
     case k15StepHook:
         switch (sh::Next() % 3) {
-        case 0:   // area 0xAD, Cond_ByteFD 1: z against 0x470000
+        case 0:   // area 0xAD, Area_ZoneId 1: z against 0x470000
             a[1] = Coord(0x470000, 0x46, 3);
             break;
-        case 1:   // Cond_ByteFD 2: x's cell above 0x2C, z's 0x78..0x7F
+        case 1:   // Area_ZoneId 2: x's cell above 0x2C, z's 0x78..0x7F
             a[0] = Coord(0x2C0000, 0x2B, 4);
             a[1] = Coord(0x780000, 0x77, 10);
             break;
@@ -662,10 +662,10 @@ void Args15(unsigned k, std::uint32_t* a) {
 void Move15(std::uint32_t h) {
     switch ((h >> 8) % 9) {
     case 0: SetW(Game_AreaNumber_addr, kAreas15[(h >> 12) % (sizeof kAreas15 / sizeof kAreas15[0])]); break;
-    case 1: B(Cond_ByteFD_addr) = static_cast<unsigned char>((h >> 12) % 3); break;
+    case 1: B(Area_ZoneId_addr) = static_cast<unsigned char>((h >> 12) % 3); break;
     case 2: B(Scena15_Bytes_addr + 0x3) = static_cast<unsigned char>((h >> 12) % 20); break;
     case 3: Effect(B(Scena15_Bytes_addr + 0x3))[0] = static_cast<unsigned char>(Effect(B(Scena15_Bytes_addr + 0x3))[0] ^ 1); break;
-    case 4: B(AreaW0b_PartySet_addr) = static_cast<unsigned char>(h >> 16); break;
+    case 4: B(PartySet_Current_addr) = static_cast<unsigned char>(h >> 16); break;
     case 5: B(Scena15_Bytes_addr + 0x2) = static_cast<unsigned char>((h >> 12) & 1 ? 0 : h >> 16); break;
     case 6: B(kShakeShift) = static_cast<unsigned char>((h >> 12) % 8); break;
     case 7: B(Scena15_Bytes_addr + 0x1) = static_cast<unsigned char>((h >> 12) & 1); break;

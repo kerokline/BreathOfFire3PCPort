@@ -51,7 +51,7 @@ void SetupOwnEnd(U end) { SetupBossSi(end, ::bof3::Code(bof3::addr::BareRet), ::
 // original 0x43EE50: Boss_SetupTable[38]. End Boss38_End, exit BareRet, event
 // BareRetZero; the target 0x904B44 = 0x40 (the enemies' side); Sprite_Current
 // = enemy 7's object; MagicFx_CenterOnSide (Sprite_Current to the side's
-// centre); then, Sprite_Current read after the call, MoveScript_F3Divisor =
+// centre); then, Sprite_Current read after the call, MapView_FollowStep =
 // 0x20, Field_Kind2X = the centre's x + (its +0x34 - the centre's x) / 2 and
 // Field_Kind2Z = the centre's z + (its +0x38 - the centre's z) / 2 (signed
 // 32-bit differences, halved toward zero): the field's kind-2 point midway
@@ -64,7 +64,7 @@ extern "C" void __cdecl Boss38_Setup(void) {
     BH_CALL(MagicFx_CenterOnSide)();
     const unsigned char* const s = Sprite_Current;
     const U cx = BossSi_CentreX;
-    MoveScript_F3Divisor = 0x20;
+    MapView_FollowStep = 0x20;
     Field_Kind2X = S(cx + static_cast<U>(S(static_cast<U>(Long(s + 0x34)) - cx) / 2));
     const U cz = BossSi_CentreZ;
     Field_Kind2Z = S(cz + static_cast<U>(S(static_cast<U>(Long(s + 0x38)) - cz) / 2));

@@ -45,8 +45,8 @@ U RecordChecked(U base, U stride, unsigned count, unsigned index, const char* ar
     return base + index * stride;
 }
 
-// Field_Members' byte of the party slot `slot` (ObjTrio + 0x148, 0x14C apart).
-unsigned char MemberAt(unsigned slot) { return (rv::Bytes(ObjTrio) + 0x148)[slot * rest_2d::at::kObjStride]; }
+// Field_Members' byte of the party slot `slot` (Party_Members + 0x148, 0x14C apart).
+unsigned char MemberAt(unsigned slot) { return (rv::Bytes(Party_Members) + 0x148)[slot * rest_2d::at::kObjStride]; }
 
 U RecordOf(unsigned member) { return ::bof3::Img(CharacterRecords_addr) + member * rest_2d::at::kRecordStride; }
 
@@ -111,7 +111,7 @@ extern "C" unsigned __cdecl FieldAbility_HealAll120(unsigned caster, unsigned, u
 }
 
 // original 0x58A310 (0x21 bytes), [6]: Char_ClearStatus(target, 0x80, battle).
-extern "C" unsigned __cdecl FieldAbility_Clear80(unsigned, unsigned target, unsigned battle) {
+extern "C" unsigned __cdecl FieldAbility_CurePoison(unsigned, unsigned target, unsigned battle) {
     return Done(SH_CALL(Char_ClearStatus)(target, 0x80, battle));
 }
 
@@ -132,13 +132,13 @@ extern "C" unsigned char __cdecl FieldAbility_NoEffect(unsigned, unsigned, unsig
 }
 
 // original 0x58A350 (0x21 bytes), [8]: Char_ClearStatus(target, 0xA0, battle).
-extern "C" unsigned __cdecl FieldAbility_ClearA0(unsigned, unsigned target, unsigned battle) {
+extern "C" unsigned __cdecl FieldAbility_CurePoisonConfusion(unsigned, unsigned target, unsigned battle) {
     return Done(SH_CALL(Char_ClearStatus)(target, 0xA0, battle));
 }
 
 // original 0x58A380 (0x34 bytes), [9]: Char_HealHp(target, 0, battle), then
 // Char_ClearStatus(target, 0xA0, battle); 1 when either took.
-extern "C" unsigned __cdecl FieldAbility_HealFullClearA0(unsigned, unsigned target, unsigned battle) {
+extern "C" unsigned __cdecl FieldAbility_HealFullCurePoisonConfusion(unsigned, unsigned target, unsigned battle) {
     const unsigned char healed = SH_CALL(Char_HealHp)(target, 0, battle);
     const unsigned char cleared = SH_CALL(Char_ClearStatus)(target, 0xA0, battle);
     return Done(static_cast<unsigned char>(healed | cleared));
@@ -147,7 +147,7 @@ extern "C" unsigned __cdecl FieldAbility_HealFullClearA0(unsigned, unsigned targ
 // original 0x58A3C0 (0xF7 bytes): an ability used from the field menu. The
 // caster's record - the working record 0x802DC0 + 0x14C * caster when
 // `battle`'s low byte is set, else CharacterRecords - and its AP word +0x1A
-// below Skill_ApCost(caster, ability, 0): al 0. Else the handler of
+// below Ability_ApCost(caster, ability, 0): al 0. Else the handler of
 // FieldAbility_Effects by the ability byte (0x46..0x4B and 0xAE..0xB3 the
 // handlers 1..6, 0x50 7, 0x73 and 0xD7 8, 0xA8 9, any other 0) called (caster,
 // target, battle); its answer 1 or 5 takes the cost (asked again) off the AP
@@ -156,7 +156,7 @@ extern "C" unsigned char __cdecl FieldAbility_Use(unsigned caster, unsigned targ
     const unsigned c = caster & 0xFF;
     const bool working = (battle & 0xFF) != 0;
     const U record = working ? ::bof3::Img(rest_2d::at::kWorking.v) + c * rest_2d::at::kObjStride : RecordOf(c);
-    const unsigned char cost = SH_CALL(Skill_ApCost)(caster, ability, 0);
+    const unsigned char cost = SH_CALL(Ability_ApCost)(caster, ability, 0);
     if (Word(move_script::At(record + 0x1A)) < cost) return 0;
     const auto b = static_cast<unsigned char>(ability);
     unsigned index;
@@ -179,7 +179,7 @@ extern "C" unsigned char __cdecl FieldAbility_Use(unsigned caster, unsigned targ
         answer = static_cast<unsigned char>(handler(caster, target, battle));
     }
     if (answer == 1 || answer == 5) {
-        const unsigned char again = SH_CALL(Skill_ApCost)(caster, ability, 0);
+        const unsigned char again = SH_CALL(Ability_ApCost)(caster, ability, 0);
         const U checked = working ? RecordChecked(::bof3::Img(rest_2d::at::kWorking.v), rest_2d::at::kObjStride, 3, c, "the working records", "FieldAbility_Use")
                                   : RecordChecked(::bof3::Img(CharacterRecords_addr), rest_2d::at::kRecordStride, 8, c, "CharacterRecords", "FieldAbility_Use");
         SetWord(move_script::At(checked + 0x1A), Word(move_script::At(checked + 0x1A)) - again);
@@ -194,10 +194,10 @@ void FieldAbility_Inject() {
     BOF3_INJECT(FieldAbility_HealOneFull);
     BOF3_INJECT(FieldAbility_HealAll40);
     BOF3_INJECT(FieldAbility_HealAll120);
-    BOF3_INJECT(FieldAbility_Clear80);
+    BOF3_INJECT(FieldAbility_CurePoison);
     BOF3_INJECT(FieldAbility_NoEffect);
-    BOF3_INJECT(FieldAbility_ClearA0);
-    BOF3_INJECT(FieldAbility_HealFullClearA0);
+    BOF3_INJECT(FieldAbility_CurePoisonConfusion);
+    BOF3_INJECT(FieldAbility_HealFullCurePoisonConfusion);
     BOF3_INJECT(FieldAbility_Use);
     {
         // DIV-0208: after the self-test, which compared Capcom's walk.

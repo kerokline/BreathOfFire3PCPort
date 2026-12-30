@@ -69,7 +69,7 @@ std::uint32_t Hash() {
 // The cells a store or a re-read could be moved across a call on.
 const U kWatched[] = {
     BattleE1_Mode_addr, FieldS_State_addr, FieldS_Step_addr, at::kCount.v, FieldS_Answer_addr, ModeStates_ShopObject_addr, AreaW3c_Load0F_addr, ShopStates_Clear0A_addr,
-    ScenaSc1_ShopByteB_addr, ShopStates_Choice_addr, ShopStates_Cancelled_addr, Rest2c_SaveBack_addr, ShopStates_InnFlag_addr, Config_WindowColour_addr, at::kMsgFlags.v,
+    ShopStates_ShopNumber_addr, ShopStates_Choice_addr, ShopStates_Cancelled_addr, Rest2c_SaveBack_addr, ShopStates_InnFlag_addr, Config_WindowColour_addr, at::kMsgFlags.v,
     Transition_Busy_addr, Input_Pressed_addr, Input_Pressed_addr + 1, Field_ConfirmButtons_addr, Field_ConfirmButtons_addr + 1, Field_CancelButtons_addr, Field_CancelButtons_addr + 1,
     Party_Zenny_addr, Party_Zenny_addr + 1, Rest2c_Slot_addr, at::kSlotTop.v, at::kRepeatLatch.v, ItemUse_RepeatTimer_addr, Game_Step_addr,
     Field_ScriptFlags_addr + 1,
@@ -532,7 +532,7 @@ void Seed(unsigned k) {
         SeedObject();
         SeedCursor();
         SeedPad();
-        const U price = B(ScenaSc1_ShopByteB_addr) * 10u;
+        const U price = B(ShopStates_ShopNumber_addr) * 10u;
         if (Often()) PutLong(Party_Zenny_addr, price + static_cast<U>(static_cast<int>(Next() % 3) - 1));
         if (Next() % 8 == 0) B(ModeStates_ShopObject_addr) = 0;
         break;

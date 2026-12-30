@@ -54,7 +54,7 @@ Fifteen choices and eleven handlers: choice `4 + n` is handler `n`. Choice
 | `0x41F2D0` | `Area136_SpawnLeaderKind1` | `0x42` | choice 12 = handler 8 (PSX `0x801F30C8`) | kHandler | the leader's record, kind 1, table B **by party slot 1's character** (as read) |
 | `0x41F320` | `Area136_ShiftCameraUp2` | `0x12` | choice 14 = handler 10 (PSX `0x801F3170`); area 119 choice 2 = handler 1, area 131 handler 7, area 188 choice 5 = handler 1 | kHandler | `Camera_ShiftY` + 2, `MapView_Redraw` 2 |
 | `0x41F340` | `Area136_Tail19` | `0x19E` | tail kind 19 | kTail | fourteen states through a byte map and an eight-entry jump table (below) |
-| `0x41F4E0` | `Area136_InitExtraObject` | `0x2F` | init (PSX `0x801F33BC`) | kInit | the byte `0x905E68` 1 and `Cond_ByteFD` 4: `Sprite_ObjectsExtra[0] +0x83` = 2; 4 and 1: = 4 |
+| `0x41F4E0` | `Area136_InitExtraObject` | `0x2F` | init (PSX `0x801F33BC`) | kInit | the byte `0x905E68` 1 and `Area_ZoneId` 4: `Sprite_ObjectsExtra[0] +0x83` = 2; 4 and 1: = 4 |
 
 Tail 19's states (byte map `0x41F4D0`, jump table `0x41F4B0`, both inside the
 extent): 0 `KeyItem_Has(6)`: state 10 when held, else 1; 1 message `0x83`
@@ -71,7 +71,7 @@ row flag `0x2E` cleared; 3..9 nothing (map entry 7, a `ret`). So choices 0 and
 
 | PC | Name | Size | Root | Shape | What |
 |---|---|--:|---|---|---|
-| `0x41F510` | `Area139_FlagIfLeader89Is5` | `0x3E` | handler 0 (PSX `0x801F42F4`) | kHandler | `Field_ActiveMember +0x80` bit 0 cleared; the leader's `+0x89` 5: story flag `0x4D`, `MoveCmd_TestFB(4, 0xD)`, `Sprite_Current +0` = 0 |
+| `0x41F510` | `Area139_FlagIfLeaderMomo` | `0x3E` | handler 0 (PSX `0x801F42F4`) | kHandler | `Field_ActiveMember +0x80` bit 0 cleared; the leader's `+0x89` 5: story flag `0x4D`, `MoveCmd_TestFB(4, 0xD)`, `Sprite_Current +0` = 0 |
 | `0x41F550` | `Area139_CellHook` | `0x63` | `Area_CellHooks`, area `0x8B` | kHook | the first of `Area139_CellEntries` (2 of 4 bytes) whose x, z bytes are the arguments' low bytes and whose direction nibble is the leader's direction byte: `Flags_Toggle(story, its flag)`, sound `0x204`, al 1; none: al 0 |
 
 ### Area 140 (descriptor `0x62EF98`; PSX `0x801F4A28`)
@@ -79,11 +79,11 @@ row flag `0x2E` cleared; 3..9 nothing (map entry 7, a `ret`). So choices 0 and
 | PC | Name | Size | Root | Shape | What |
 |---|---|--:|---|---|---|
 | `0x41F5C0` | `Area140_ChoiceArmTail41` | `0x34` | choice 0 = handler 2 (PSX `0x801F3D4C`) | kChoice | answer 0: message 4; 1: tail kind 41 armed at state 0, message `0xFFFF`; else message `0xFFFF` |
-| `0x41F600` | `Area140_FlagIfLeader89Is567` | `0x46` | handler 0 (PSX `0x801F3DAC`) | kHandler | as area 139's handler with `+0x89` 5, 6 or 7, flag `0x54`, `MoveCmd_TestFB(2, 7)` |
+| `0x41F600` | `Area140_FlagIfLeaderMomoPecoRyu` | `0x46` | handler 0 (PSX `0x801F3DAC`) | kHandler | as area 139's handler with `+0x89` 5, 6 or 7, flag `0x54`, `MoveCmd_TestFB(2, 7)` |
 | `0x41F650` | `Area140_FollowAndAct` | `0x132` | handler 1 (PSX `0x801F3E30`) | kHandler | story flag `0x66` clear: script + 4. Set: the running object takes the leader's direction; the cell ahead of it (`0x66971C` steps); with the leader stepping and its `+0x137` 1, unless `Area140_BlockedAhead` a move inside x `0x44..0x50`, z `6..0x10`, else `Sprite_FaceDirection`; then with the action button (`0x90358C`) in `Input_Pressed` the script object's bit `0x40`, `+7` bit 8, an animation and `+0x2A` from `Area140_ActPoses` by quadrant, and `Area140_CellHook` on the cell ahead; without, script + 4 |
 | `0x41F790` | `Area140_BlockedAhead` | `0x2E` | called by handler 1 only | kCallee | `Field_ObjectBlockedAhead(Field_ActiveMember)` 0: al 0; else al 1 unless the map byte at (x, z) is `0x89` |
 | `0x41F7C0` | `Area140_Tail41` | `0x1A0` | tail kind 41 | kTail | twelve states (below) |
-| `0x41F960` | `Area140_StepHook` | `0x42` | `Area_StepHook`'s case for area `0x8C` | kHook | `Cond_ByteFD` 0, story flag `0x66`, x exactly `0x558000`, z's high word `0xA` or `0xB`: `ScriptFlags_Set40`, state 5 (the kind left: tail 41 idles in state 2); al 0 always |
+| `0x41F960` | `Area140_StepHook` | `0x42` | `Area_StepHook`'s case for area `0x8C` | kHook | `Area_ZoneId` 0, story flag `0x66`, x exactly `0x558000`, z's high word `0xA` or `0xB`: `ScriptFlags_Set40`, state 5 (the kind left: tail 41 idles in state 2); al 0 always |
 | `0x41F9B0` | `Area140_CellHook` | `0x1AE` | `Area_CellHooks`, area `0x8C`; handler 1 | kHook | the matching one of `Area140_CellEntries` (8 of 6 bytes); its flag set: al 0; its rectangle (`Area140_CellRects[+5]`) holding any member's point one timed step on (`+0xC` / `+0x10` times `+9`, plus `+0x34` / `+0x38`): tail 41 armed at state `0xA`, al 0; else the flag set, `MoveCmd_TestFB` at the cell, with `+4` an effect of kind `0x71` at the cell holding the flag, sound `0x204`, al 1 |
 | `0x41FB60` | `Area140_Trigger18` | `0xF` | object trigger 18 (a gap of the tool) | kCallee | `ScriptFlags_Set40`, state 5; al 0 |
 | `0x41FB70` | `Area140_Effect71Run` | `0x12` | `Effect_KindHandlers[0x71]` (`0x655514`; a gap) | kCallee | `Area140_Effect71States` by `Sprite_Current[1]` (the running effect record) |
@@ -122,7 +122,7 @@ trigger 57, the cell-run painter, and five placers chapter 14's code calls.
 | `0x41FDD0` | `Area141_ShadeUpStart` | `0x4E` | `Area141_ShadeUpStates[0]` | kState | bit `0x20` set, `0x40` cleared, `+0x5C` 1, shades `0x80`, the step, `+4` 1 |
 | `0x41FE20` | `Area141_ShadeUpStep` | `0xB2` | `Area141_ShadeUpStates[1]`; called by the start | kState | x, z moved; each shade below `0xC0` (signed) plus 4; all `0xC0`: bit `0x20`, `+0x5C..+0x5F` and `+4` 0; else the active member's word `+0x8A` - 2 |
 | `0x41FEE0` | `Area141_ChoiceFlag7D` | `0x55` | choice 0 | kChoice | story flag `0x7D`; answer (read after) 0: `Kind2_Place(3)`, run 8 off, tail kind 52 at `0x32`, message 5; else message 6 |
-| `0x41FF40` | `Area141_InitCells` | `0x111` | init (PSX `0x801F3B04`) | kInit | by `Cond_ByteFD` (read three times): 0 runs 0, 1 on; 1 runs 2..7 in pairs, on while flags `0x7A` / `0x7B` / `0x7C` are clear; 2 run 8 on |
+| `0x41FF40` | `Area141_InitCells` | `0x111` | init (PSX `0x801F3B04`) | kInit | by `Area_ZoneId` (read three times): 0 runs 0, 1 on; 1 runs 2..7 in pairs, on while flags `0x7A` / `0x7B` / `0x7C` are clear; 2 run 8 on |
 | `0x420060` | `Area141_Tail52` | `0x2FC` | tail kind 52 | kTail | 52 states through a byte map and a fifteen-entry jump table (below) |
 | `0x420360` | `Area141_CellHook` | `0x5C` | `Area_CellHooks`, area `0x8D` | kHook | the matching one of `Area141_CellEntries` (2 of 4 bytes): tail 52 at the entry's state, al 1; none al 0 |
 | `0x4203C0` | `Area141_Trigger57` | `0x69` | object trigger 57 (a gap) | kCallee | by the object's word `+0x88`: `0xC000` runs 0, 1 off; `0xC001` `Party_HealJoined`, tail 52 at 0; `0xC002` tail 52 at `0xA`; al 0 |
@@ -170,7 +170,7 @@ place and call the entry. Shapes that repeat are one helper: the three cell
 hooks' search (`FindCell`), the five spawns by character, the two cell rows,
 choices 0/1 and 2/3, the tail arming, the shade drift, tail 52's flag states
 and timer, the placers' free-object pairs. Kept as the originals: every
-re-read of `Sprite_Current`, `MoveScript_Object` and `Cond_ByteFD` after a
+re-read of `Sprite_Current`, `MoveScript_Object` and `Area_ZoneId` after a
 call, the answer read after the flag in `Area141_ChoiceFlag7D`, the order of
 every call and store (`Field_Request` stored between the message and the
 toggle in tail 19's state 10), the 16-bit compares, the signed shade compare,
@@ -211,7 +211,7 @@ The five placers run under area 141 (their block's).
   0 or 1; party slots 1 and 2 a character 0..11; the tile's low byte at
   `0x61, 0x62, 0x64, 0x66, 0x67`; tail 19's every state, its neighbours and
   negatives with `Field_Request`, counter 3 at `0x28` / 0 and beside, sub-kind
-  0, 1 or other; the init's zone and `Cond_ByteFD` at each tested value; the
+  0, 1 or other; the init's zone and `Area_ZoneId` at each tested value; the
   leader's `+0x89` at each tested value and beside; each cell hook called on
   one of its entries' cells with the leader's direction its nibble, one field
   off (x, z, a high nibble on the direction) a quarter of the time; area 140's
@@ -326,11 +326,11 @@ The thinnest: F10 (2 rounds; `MoveCmd_Move` given the direction read before `Are
 | I3 | `Area136_InitExtraObject` | FD 2 | Area136_InitExtraObject 185 |
 | I4 | `Area136_InitExtraObject` | value 5 | Area136_InitExtraObject 183 |
 | I5 | `Area136_InitExtraObject` | FD 5 | Area136_InitExtraObject 265 |
-| A1 | `Area139_FlagIfLeader89Is5` | +0x89 6 | Area139_FlagIfLeader89Is5 2039 |
-| A2 | `Area139_FlagIfLeader89Is5` | flag 0x4E | Area139_FlagIfLeader89Is5 1389 |
-| A3 | `Area139_FlagIfLeader89Is5` | test z 0xE | Area139_FlagIfLeader89Is5 1389 |
-| A4 | `Area139_FlagIfLeader89Is5` | +0 1 | Area139_FlagIfLeader89Is5 1389 |
-| A5 | `Area139_FlagIfLeader89Is5` | bits 0, 1 cleared | Area139_FlagIfLeader89Is5 3024 |
+| A1 | `Area139_FlagIfLeaderMomo` | +0x89 6 | Area139_FlagIfLeaderMomo 2039 |
+| A2 | `Area139_FlagIfLeaderMomo` | flag 0x4E | Area139_FlagIfLeaderMomo 1389 |
+| A3 | `Area139_FlagIfLeaderMomo` | test z 0xE | Area139_FlagIfLeaderMomo 1389 |
+| A4 | `Area139_FlagIfLeaderMomo` | +0 1 | Area139_FlagIfLeaderMomo 1389 |
+| A5 | `Area139_FlagIfLeaderMomo` | bits 0, 1 cleared | Area139_FlagIfLeaderMomo 3024 |
 | A6 | `Area139_CellHook` | the direction byte as the flag | Area139_CellHook 2037 |
 | A7 | `Area139_CellHook` | sound 0x205 | Area139_CellHook 2037 |
 | A8 | `Area139_CellHook` | none answers 1 | Area139_CellHook 3963 |
@@ -341,11 +341,11 @@ The thinnest: F10 (2 rounds; `MoveCmd_Move` given the direction read before `Are
 | B3 | `Area140_ChoiceArmTail41` | answer 1 or more | Area140_ChoiceArmTail41 4475 |
 | B4 | `Area140_ChoiceArmTail41` | message 0xFFFE | Area140_ChoiceArmTail41 5012 |
 | B5 | `ArmTail (140 x2, 141)` | kind + 1 | Area140_ChoiceArmTail41 537, Area140_CellHook 46 |
-| B6 | `Area140_FlagIfLeader89Is567` | not 7 | Area140_FlagIfLeader89Is567 601 |
-| B7 | `Area140_FlagIfLeader89Is567` | 4 for 5 | Area140_FlagIfLeader89Is567 1116 |
-| B8 | `Area140_FlagIfLeader89Is567` | flag 0x55 | Area140_FlagIfLeader89Is567 1713 |
-| B9 | `Area140_FlagIfLeader89Is567` | test z 8 | Area140_FlagIfLeader89Is567 1713 |
-| B10 | `Area140_FlagIfLeader89Is567` | bit 1 cleared | Area140_FlagIfLeader89Is567 4478 |
+| B6 | `Area140_FlagIfLeaderMomoPecoRyu` | not 7 | Area140_FlagIfLeaderMomoPecoRyu 601 |
+| B7 | `Area140_FlagIfLeaderMomoPecoRyu` | 4 for 5 | Area140_FlagIfLeaderMomoPecoRyu 1116 |
+| B8 | `Area140_FlagIfLeaderMomoPecoRyu` | flag 0x55 | Area140_FlagIfLeaderMomoPecoRyu 1713 |
+| B9 | `Area140_FlagIfLeaderMomoPecoRyu` | test z 8 | Area140_FlagIfLeaderMomoPecoRyu 1713 |
+| B10 | `Area140_FlagIfLeaderMomoPecoRyu` | bit 1 cleared | Area140_FlagIfLeaderMomoPecoRyu 4478 |
 | F1 | `Area140_FollowAndAct` | flag 0x67 | Area140_FollowAndAct 6000 |
 | F2 | `Area140_FollowAndAct` | clear: script + 3 | Area140_FollowAndAct 1999 |
 | F3 | `Area140_FollowAndAct` | direction & 7 | Area140_FollowAndAct 1264 |

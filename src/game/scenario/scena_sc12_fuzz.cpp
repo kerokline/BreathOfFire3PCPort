@@ -250,9 +250,9 @@ const sh::DataTable kTables[] = {{Scena12_States_addr, at::kStateCount}, {Scena1
 // CLUT run 4 greys, the tile word, the two bytes before the view focus, and
 // the two tables the seed writes stand-ins into.
 const sh::Region kRegions[] = {
-    {AreaW0b_PartySet_addr, 4},
+    {PartySet_Current_addr, 4},
     {Cond_ByteFE_addr, 1},
-    {AreaW1f_MusicCurrent_addr, 1},
+    {Area_MusicTrack_addr, 1},
     {Gfx_ClutStrip_addr, at::kClutWords * 2},
     {at::kTile, 2},
     {0x929F0C, 8},                  // 0x929F0F and Field_Kind2Hold 0x929F12
@@ -323,18 +323,18 @@ void Seed(unsigned k) {
     B(at::kCounters + 3) = static_cast<unsigned char>(sh::Next() % 20);
     if (sh::Often()) B(Field_Request_addr) = static_cast<unsigned char>(SH_PICK(0, 2, 6));
     if (sh::Half()) SetW(Transition_Busy_addr, 0);
-    if (sh::Often()) B(AreaW0b_PartySet_addr) = static_cast<unsigned char>(ASelector());
-    if (sh::Often()) B(Cond_ByteFD_addr) = static_cast<unsigned char>(SH_PICK(2, 3));
-    if (sh::Often()) B(ObjTrio_addr + 0x89) = static_cast<unsigned char>(2 + sh::Next() % 7);
+    if (sh::Often()) B(PartySet_Current_addr) = static_cast<unsigned char>(ASelector());
+    if (sh::Often()) B(Area_ZoneId_addr) = static_cast<unsigned char>(SH_PICK(2, 3));
+    if (sh::Often()) B(Party_Members_addr + 0x89) = static_cast<unsigned char>(2 + sh::Next() % 7);
     if (sh::Half()) B(AreaW3c_Load0F_addr) = 1;
     if (sh::Half()) B(Field_Kind2Hold_addr) = 0;
-    if (sh::Half()) B(ObjTrio_addr + 0x3cf) = 3;
+    if (sh::Half()) B(Party_Members_addr + 0x3cf) = 3;
     if (sh::Often()) SetW(Input_Held_addr, SH_PICK(0x2000, 0x3000, 0x6000, 0x1000));
     if (sh::Often()) B(at::kTile) = static_cast<unsigned char>(0x60 + sh::Next() % 9);
     for (unsigned i = 0; i < 3; ++i)
         if (sh::Often()) B(at::kPartyBytes + i) = static_cast<unsigned char>(SH_PICK(2, 8, 5, 4));
-    if (sh::Often()) SetD(ObjTrio_addr + 0x34, SH_PICK(0x2FFFFF, 0x300000, 0x80000000u));
-    if (sh::Often()) SetD(ObjTrio_addr + 0x3c, SH_PICK(0x2000000, 0x2000001, 0x80000000u));
+    if (sh::Often()) SetD(Party_Members_addr + 0x34, SH_PICK(0x2FFFFF, 0x300000, 0x80000000u));
+    if (sh::Often()) SetD(Party_Members_addr + 0x3c, SH_PICK(0x2000000, 0x2000001, 0x80000000u));
     if (sh::Half()) B(Effect_Objects_addr + B(at::kCounters + 3) * at::kEffectStride) = 0;
     switch (k) {
     case kEnterArea:   // the areas and counter 2's cases, together
@@ -408,22 +408,22 @@ void Args(unsigned k, std::uint32_t* a) {
 
 // After a call, two in three (beyond the harness's own): the counters 1 and
 // 2, the area, the selector, an effect's in-use byte, the kind-2 hold,
-// Cond_ByteFD, the byte 0x802DC9, a bit of the script flags' low byte.
+// Area_ZoneId, the byte 0x802DC9, a bit of the script flags' low byte.
 void Disturb(std::uint32_t h) {
     const unsigned char v = static_cast<unsigned char>(h >> 16);
     switch ((h >> 8) % 10) {
     case 0: B(at::kCounters + 1 + (h >> 12) % 2) = v; break;
     case 1: SetW(Game_AreaNumber_addr, (h >> 16) & 1 ? 0xBC : 0x82 + (h >> 17) % 7); break;
-    case 6: B(ObjTrio_addr + 0x89) = static_cast<unsigned char>((h >> 16) & 1 ? 5 : v); break;
+    case 6: B(Party_Members_addr + 0x89) = static_cast<unsigned char>((h >> 16) & 1 ? 5 : v); break;
     case 7: B(Field_ScriptFlags_addr) = static_cast<unsigned char>(B(Field_ScriptFlags_addr) ^ (1u << ((h >> 16) % 8))); break;
     case 8:
     case 9:   // the bits this block sets and toggles: 3, 5, 7
         B(Field_ScriptFlags_addr) = static_cast<unsigned char>(B(Field_ScriptFlags_addr) ^ (8u << (2 * ((h >> 16) % 3))));
         break;
-    case 2: B(AreaW0b_PartySet_addr) = static_cast<unsigned char>(7 + (h >> 16) % 12); break;
+    case 2: B(PartySet_Current_addr) = static_cast<unsigned char>(7 + (h >> 16) % 12); break;
     case 3: B(Effect_Objects_addr + ((h >> 12) % 20) * at::kEffectStride) = static_cast<unsigned char>(v & 1); break;
     case 4: B(Field_Kind2Hold_addr) = static_cast<unsigned char>(v & 1); break;
-    default: B(Cond_ByteFD_addr) = static_cast<unsigned char>(2 + (v & 1)); break;
+    default: B(Area_ZoneId_addr) = static_cast<unsigned char>(2 + (v & 1)); break;
     }
 }
 

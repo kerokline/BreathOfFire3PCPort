@@ -25,7 +25,7 @@ a time: 52 refused, 1 equivalent mutant not refused, its near variant refused
 | `PartyAction_SideProbes` | `0x524DA0` | 0xAF | nothing any caller reads | 14 |
 
 All 137 sites but two lie in wave one's groups R1A..R1F; the other two are
-ours already (`PartyAction5_Form0Begin` `0x51E930` calls `0x51C390` twice,
+ours already (`PartyAction5_Member0Begin` `0x51E930` calls `0x51C390` twice,
 through `field_hidden`'s pointer table). No PSX twin is paired for any of the
 seven (the cut's name column is empty, `how` none or neighbour), so every
 name is from what the PC code does. The cut's classes ("field core", one
@@ -41,7 +41,7 @@ byte `+8`, its 16.16 position `+0x34` (x) / `+0x38` (z), its height word
 (`0x6697B0`, 8 rows of two longs, half a cell per axis in the exe), read **in
 place with the direction byte unmasked** (`shl eax, 3` on the zero-extended
 byte), as every reader of that table in the originals does. "The members" are
-`ObjTrio`'s records 1 .. `Field_MemberCount` - 1 (`0x802E8C` on by 0x14C; the
+`Party_Members`'s records 1 .. `Field_MemberCount` - 1 (`0x802E8C` on by 0x14C; the
 leader, record 0, is never tested), the count re-read for each.
 
 - **`PartyAction_TargetAhead` `0x51C390`** - something to act on a cell
@@ -84,7 +84,7 @@ leader, record 0, is never tested), the count re-read for each.
   from Sprite_Current (re-read); when `MapView_SlopeAt` there is steep
   (`SharedScratch`'s flag byte set and the slope's low word, signed, above
   0x40) and `MapView_GroundAt` there is above the sprite's height word (s16
-  against s16), `+0x2B` = 0. It is the probe `PartyAction5_Form0Begin` makes
+  against s16), `+0x2B` = 0. It is the probe `PartyAction5_Member0Begin` makes
   inline (`field_hidden.cpp`, `ProbeSide`).
 
 What the cell codes, kind 0x30 and kind 0x34 are in play is not read here;
@@ -153,7 +153,7 @@ have standard rows; the group's listing stands):
 | `MapView_GroundAt` (x, z) | whole, whole | ax the sprite's height word + 0, +-1, +-2, 0x8000, 0x7FFF, or random; garbage above |
 
 **The state.** Field mode's standard regions (which hold `Sprite_Current` and
-the sprite records, `ObjTrio`, `Field_State`, `Field_MemberCount`,
+the sprite records, `Party_Members`, `Field_State`, `Field_MemberCount`,
 `Effect_Objects` and `SharedScratch`'s byte) and the group's one:
 `Field_DirectionSteps` `0x6697B0`, 0x40 bytes (`.data`, writable; the harness
 restores every region after the run). 23,660 bytes, 39 regions.
@@ -170,7 +170,7 @@ restores every region after the run). 23,660 bytes, 39 regions.
   1, 0xFFFF or random; its height word at 0, 1, -1, the s16 limits, around
   0x7E00 and 0xFE00 (where + 0x200 crosses the sign or wraps), small or random.
 - `0x51C6A0` / `0x51DD70`: `Field_MemberCount` 0, 1, 2, 3, 4 (and one round in
-  16 any byte: members past `ObjTrio`'s three, as the original computes their
+  16 any byte: members past `Party_Members`'s three, as the original computes their
   addresses; the stand-in only logs them); every effect record's position and
   height as Sprite_Current's.
 - `0x521510`: `Field_State +0x89` 2 four times in eight, else 0, 1, 3 or
@@ -224,10 +224,10 @@ choice of behaviour).
   7 reads `Field_DirectionSteps` past its 8 rows, into the `.data` after it.
   Reproduced (read in place), not aborted: the read does not fault, and whether
   play ever holds such a byte in `+8` is not established - the same choice
-  `Field_EffectAhead` and `PartyAction5_Form0Begin` made before. The seeds
+  `Field_EffectAhead` and `PartyAction5_Member0Begin` made before. The seeds
   cover it.
 - **The member loop is bounded only by `Field_MemberCount`**: a count above 3
-  hands `Sprite_PointInReach` addresses past `ObjTrio`'s three records.
+  hands `Sprite_PointInReach` addresses past `Party_Members`'s three records.
   Reproduced (the address computed as the original computes it); whether the
   count ever exceeds 3 is not established here.
 - **`Effect_FindFree`'s slot is used unchecked** (`0x522FB0`), as
@@ -312,7 +312,7 @@ between two of its calls.
 Every caller in the cut calls these by name from now on. `band_rows.py
 --byte-tables --group R0A` (through the scratch `band14.py`; the tool itself
 stops with `settle: no fixpoint in 8 rounds` on this cut, as the round doc
-says) lists who reaches them: R1A..R1F and ours `PartyAction5_Form0Begin`.
+says) lists who reaches them: R1A..R1F and ours `PartyAction5_Member0Begin`.
 For wave one's groups:
 
 - **Include `game/rest_0a.h`** and call `SH_CALL(PartyAction_...)` /

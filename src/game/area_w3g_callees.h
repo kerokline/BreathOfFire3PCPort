@@ -37,14 +37,14 @@ using U = std::uint32_t;
 // --- the field frame's cells ------------------------------------------------
 // kStoryFlags: now Cond_Flags[0xa0] (symbols.toml). the flag bank most Flags_* calls here are handed
 // kFlags904000: now Cond_Flags[0x70] (symbols.toml). the bank areas 149 and 150 test (flags 0x11, 3)
-// kTailKind: now AreaW0a_TailKind (symbols.toml). Field_ModeTailKinds' index (s8)
-// kTailState: now AreaW0c_TailState (symbols.toml). s8: the armed tail kind's (or the place hook's) state
-// kTailArg: now AreaW0c_TailSub (symbols.toml). the tail's byte: area 148 keeps an effect slot in it
+// kTailKind: now FieldTail_Kind (symbols.toml). Field_ModeTailKinds' index (s8)
+// kTailState: now FieldTail_State (symbols.toml). s8: the armed tail kind's (or the place hook's) state
+// kTailArg: now FieldTail_Arg (symbols.toml). the tail's byte: area 148 keeps an effect slot in it
 constexpr ::bof3::image::Va kTailTimer{0x9039F6};        // u16: the tails' frame counter
-// kLeader: now ObjTrio (symbols.toml). ObjTrio + 0, the leader's record
-// kLeaderDir: now ObjTrio[0].direction (symbols.toml). the leader's +8, its facing
-// kLeaderX: now ObjTrio[0].x (symbols.toml). the leader's +0x34 / +0x38, 16.16
-// kLeaderZ: now ObjTrio[0].z (symbols.toml).
+// kLeader: now Party_Members (symbols.toml). Party_Members + 0, the leader's record
+// kLeaderDir: now Party_Members[0].direction (symbols.toml). the leader's +8, its facing
+// kLeaderX: now Party_Members[0].x (symbols.toml). the leader's +0x34 / +0x38, 16.16
+// kLeaderZ: now Party_Members[0].z (symbols.toml).
 constexpr U kPartyStride = 0x14C;
 constexpr ::bof3::image::Va kMemberId{0x802DC9};         // party record 0's +0x89: the member's id
 // kCursor: now AreaW0c_ChoiceAnswer (symbols.toml). the message box's cursor (s8): a choice's answer
@@ -52,7 +52,7 @@ constexpr ::bof3::image::Va kMessage{0x7DEE48};          // u16: the message a c
 constexpr ::bof3::image::Va kCounter0{0x903848};         // MoveScript counter 0 (flow ops A0..AC)
 constexpr ::bof3::image::Va kScriptVar{0x90384B};        // the movement script's byte the tails wait on
 // kCameraAngle1: now Camera_Angles[1] (symbols.toml). s16 Camera_Angles[1]
-// kCameFrom: now AreaW2c_LastArea (symbols.toml). u16: the area the party came from (docs/mode-flow.md)
+// kCameFrom: now Area_Previous (symbols.toml). u16: the area the party came from (docs/mode-flow.md)
 // kEffects: now Effect_Objects (symbols.toml). Effect_Objects: records of 0x80
 constexpr U kEffectStride = 0x80;
 constexpr unsigned kEffectCount = 20;
@@ -63,7 +63,7 @@ constexpr unsigned kEffectCount = 20;
 // kOrigin: now MapView_Origin (symbols.toml). MapView_Origin (its first word)
 // kDirSteps: now Field_DirectionSteps (symbols.toml). Field_DirectionSteps: (x, z) s32 a direction
 // kWalkDelta: now MoveCmd_F9Steps (symbols.toml). s32 x, z per direction, 8 bytes apart (event_ops_callees.h's)
-// kHealByte: now AreaW3g_HealByte (symbols.toml). area 150's tail stores (docs/area_w3g.md section 4)
+// kHealByte: now ReturnPoint_Facing (symbols.toml). area 150's tail stores (docs/area_w3g.md section 4)
 // kWord90405C: now Cond_Flags[0xcc] (symbols.toml).
 // kByte90405E: now Cond_Flags[0xce] (symbols.toml).
 // kByte90405F: now Cond_Flags[0xcf] (symbols.toml).
@@ -92,27 +92,27 @@ constexpr unsigned kA149DustStateCount = 4;
 // kA150MessagesB: now Area150_MessagesB (symbols.toml). u16 by the s8 cursor (choice 1), unchecked
 
 // --- the world maps' cells (area 16's, docs/area_w0b.md; as area_w3a's) --------
-// kLeaderSteps: now ObjTrio[0].step_frames (symbols.toml). u8 step count
-// kLeaderDirX: now ObjTrio[0].step_x (symbols.toml). dword direction
-// kLeaderDirZ: now ObjTrio[0].step_z (symbols.toml).
-// kLeaderCellWordX: now ObjTrio[0].x_whole (symbols.toml). the high word of +0x34
-// kLeaderCellWordZ: now ObjTrio[0].z_whole (symbols.toml). the high word of +0x38
-// kPlace: now AreaW0b_Place (symbols.toml). u16: the place the party stands on (world map)
-// kMapMode: now AreaW0b_MapMode (symbols.toml). the world map's mode byte
+// kLeaderSteps: now Party_Members[0].step_frames (symbols.toml). u8 step count
+// kLeaderDirX: now Party_Members[0].step_x (symbols.toml). dword direction
+// kLeaderDirZ: now Party_Members[0].step_z (symbols.toml).
+// kLeaderCellWordX: now Party_Members[0].x_whole (symbols.toml). the high word of +0x34
+// kLeaderCellWordZ: now Party_Members[0].z_whole (symbols.toml). the high word of +0x38
+// kPlace: now AreaEntry_PendingArea (symbols.toml). u16: the place the party stands on (world map)
+// kMapMode: now WorldMap_HudMode (symbols.toml). the world map's mode byte
 constexpr ::bof3::image::Va kLeaderCellX{0x905E66};      // the high words of Field_Kind2X / Z
 constexpr ::bof3::image::Va kLeaderCellZ{0x905E62};
 // kMapHeight: now AreaMap_Header[1] (symbols.toml). AreaMap_Header's second byte
 // kButtonMap0: now Gfx_UnpackScratch[0x1f000] (symbols.toml). the field's button map: word 0, the first legend's button
 // kButtonMap6: now Gfx_UnpackScratch[0x1f00c] (symbols.toml). word 6, the second's
-// kPartySet: now AreaW0b_PartySet (symbols.toml). & 0x7F: the party set (0xC shows the third legend)
+// kPartySet: now PartySet_Current (symbols.toml). & 0x7F: the party set (0xC shows the third legend)
 constexpr ::bof3::image::Va kAreaText{0x803580};         // the area's text section; area 151 reads its label offset from its first dword
 constexpr ::bof3::image::Va kItemsHeld{0x9040EC};        // a byte per item id: 0 not yet seen
 // kItemNameKey: now AreaW0b_ItemNameKey (symbols.toml). the 16-byte name the hook copies for item 0x16
 constexpr ::bof3::image::Va kTextRecords{0x904CE0};      // Text_Records: the place hook fills rows of 0x20 from here
 constexpr ::bof3::image::Va kFlag3A79{0x903A79};         // the record +4 state: 9 releases the effect
-// kMsgMode: now AreaW0a_TailKind (symbols.toml).
-// kMsgState: now AreaW0c_TailState (symbols.toml).
-// kMsgArg: now AreaW0c_TailSub (symbols.toml).
+// kMsgMode: now FieldTail_Kind (symbols.toml).
+// kMsgState: now FieldTail_State (symbols.toml).
+// kMsgArg: now FieldTail_Arg (symbols.toml).
 
 // --- a world-map copy's tables (area 45's layout, docs/area_w1b.md section 5;
 // area_w3a_callees.h's struct less what area 151 has not: no cell search, no

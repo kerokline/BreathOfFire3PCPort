@@ -42,15 +42,15 @@ unsigned char* StoryFlags() { return Mem(::bof3::Img(Cond_Flags_addr) + 0xa0); }
 // +0x80 bit 0 cleared; the leader's byte +0x89 at 5: story flag 0x32,
 // MoveCmd_TestFB(0x4E, 0x33), then Sprite_Current (read after the calls) +0 =
 // 0.
-extern "C" void __cdecl Area127_ClearActive80(void) {
+extern "C" void __cdecl Area127_FlagIfLeaderMomo(void) {
     unsigned char* const member = Ptr(::bof3::Img(Field_ActiveMember_addr));
     member[0x80] = static_cast<unsigned char>(member[0x80] & 0xFE);
-    if (B(::bof3::Img(ObjTrio_addr) + 0x89) != 5) return;
+    if (B(::bof3::Img(Party_Members_addr) + 0x89) != 5) return;
     AH_CALL(Flags_Set)(StoryFlags(), 0x32);
     AH_CALL(MoveCmd_TestFB)(0x4E, 0x33);
     Sprite_Current[0] = 0;
 }
 
 void Area127_Inject() {
-    BOF3_INJECT(Area127_ClearActive80);
+    BOF3_INJECT(Area127_FlagIfLeaderMomo);
 }

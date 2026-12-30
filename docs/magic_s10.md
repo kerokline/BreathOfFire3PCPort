@@ -96,9 +96,9 @@ shift itself. What each spell looks like in play has not been measured.
 - **Howling (MAGIC054).**
   - `Howling_Task`: a four-entry stack table by +1 (`Howling_Start`, group
     S23's `Simoon_Wait`, `MagicFx_DoneAndFree`, group S26's
-    `Magic114_End`).
+    `FireWhip_End`).
   - `Howling_Start`: **in an event battle whose byte `0x904AAA` is 0x37**,
-    only the target's flags 0x10, +1 3 (straight to `Magic114_End`) and +9
+    only the target's flags 0x10, +1 3 (straight to `FireWhip_End`) and +9
     0x1E. Otherwise every live actor of the target's side (the enemies when
     its 0x40 bit is set, else the party; out by `Battle_ActorIsOut`) is
     given an animation - an enemy 4 through the engine's `0x435A20`, a
@@ -196,7 +196,7 @@ By raw address (never bound or renamed here):
 | `0x435A70` | engine, unnamed | an enemy's animation (`SacrificeActor_Split`, `_Return`) |
 
 By name, already ours: `MainCannonBlast_Play` (S31), `Simoon_Wait` (S23),
-`Magic114_End` (S26), `MagicFx_DoneAndFree` (E), `FxDiscFan_Grow` / `_Fade`
+`FireWhip_End` (S26), `MagicFx_DoneAndFree` (E), `FxDiscFan_Grow` / `_Fade`
 and `FxRing_Wait` / `_Rise` / `_Fade` (CJ), `BattleFx_FreeTask` /
 `BattleFx_Finish`, `MagicFx_DrawDisc` / `_DrawFan` / `_PushActorMatrix`, the
 effect library (L), `Battle_ActorIsOut`, `Battle_PlayActorCue`, and the GTE /

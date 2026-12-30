@@ -216,7 +216,7 @@ would fault; a silent read or write past a table into mapped memory is
 reproduced as the original makes it and described here.
 
 1. **`Area148_MemberMessageA` / `B` walk party records to
-   `Field_MemberCount` unchecked** against the three `ObjTrio` records (a
+   `Field_MemberCount` unchecked** against the three `Party_Members` records (a
    count above 3 reads `+0x89` of the bytes after them). Reproduced.
 2. **`Area148_Tail31` state `0xB` reads `Effect_Objects` by the byte
    `0x9039F5`** unchecked (the slot its state `0xA` kept; any other writer of
@@ -606,7 +606,7 @@ rounds of a function's 6,000, 4,000 in the world map).
 | G8 | 151 map | PlaceMessage: state 2 as 1 | Area151_PlaceMessage 251 |
 | G9 | 151 map | PlaceMessage: waits on 3 | Area151_PlaceMessage 244 |
 | G10 | 151 map | PlaceMessage: request 3 | Area151_PlaceMessage 1005 |
-| G11 | 151 map | PlaceMessage: Cond_ByteFA unsigned | Area151_PlaceMessage 61 |
+| G11 | 151 map | PlaceMessage: Scenario_Chapter unsigned | Area151_PlaceMessage 61 |
 | G12 | 151 map | kWm151: six place rows | Area151_PlaceMessage 63 |
 | G13 | 151 map | kWm151: plate animations from the second | Area151_PlateShow 133 |
 | G14 | 151 map | kWm151: cells from the second | Area151_Record4MarkCell 2719 |

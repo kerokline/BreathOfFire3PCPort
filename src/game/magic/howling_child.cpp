@@ -49,7 +49,7 @@ unsigned char* TaskSlot(unsigned slot) { return Mem(::bof3::Img(BattleTask_Slots
 // The originals index the records by the battle index, unchecked: the party
 // member's by index, the enemy's by index - 3 (a party index lands below the
 // enemy records).
-unsigned char* PartyRecord(unsigned i) { return Mem(::bof3::Img(ObjTrio_addr) + i * at::kPartyStride); }
+unsigned char* PartyRecord(unsigned i) { return Mem(::bof3::Img(Party_Members_addr) + i * at::kPartyStride); }
 
 // MAGIC054's walk counts the enemies from 0.
 unsigned char* EnemyByOrder(unsigned i) { return Mem(::bof3::Img(Battle_Enemies_addr) + i * at::kEnemyStride); }
@@ -126,15 +126,15 @@ void ScaleStep() {
 
 // original 0x4ACAB0: the kind-2 task. A four-entry stack table by +1:
 // Howling_Start, group S23's Simoon_Wait, MagicFx_DoneAndFree, group S26's
-// Magic114_End.
+// FireWhip_End.
 S10_EXPORT void __cdecl Howling_Task(void) {
     static constexpr std::uint32_t kPhases[4] = {addr::Howling_Start, addr::Simoon_Wait, addr::MagicFx_DoneAndFree,
-                                                 addr::Magic114_End};
+                                                 addr::FireWhip_End};
     Dispatch(kPhases, 4, Sc()[1], "Howling_Task");
 }
 
 // original 0x4ACAF0: in an event battle of kind 0x37 only the target flags
-// 0x10, +1 3 (Magic114_End) and +9 0x1E. Else +0xB 0, +1 on, and every live
+// 0x10, +1 3 (FireWhip_End) and +9 0x1E. Else +0xB 0, +1 on, and every live
 // actor of the target's side (the enemies when its 0x40 bit is set, else the
 // party) given an animation - an enemy 4 through the engine's 0x435A20, a
 // member its +8 + 0x10 - and copied into a child; sound 0x100.

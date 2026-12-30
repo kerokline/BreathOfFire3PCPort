@@ -54,7 +54,7 @@ namespace {
 
 unsigned char& BBattlePhases(std::uint32_t address) { return *battle_phases::At(address); }
 
-unsigned char* MemberBattlePhases(unsigned index) { return battle_phases::At(::bof3::Img(ObjTrio_addr) + index * battle_phases::at::kMemberSize); }
+unsigned char* MemberBattlePhases(unsigned index) { return battle_phases::At(::bof3::Img(Party_Members_addr) + index * battle_phases::at::kMemberSize); }
 
 unsigned char* EnemyObject(unsigned index) { return battle_phases::At(::bof3::Img(Battle_Enemies_addr) + index * battle_phases::at::kEnemySize); }
 
@@ -217,18 +217,18 @@ extern "C" void __cdecl Battle_Init(void) {
     battle_phases::SetLong(battle_phases::At(::bof3::Img(battle_phases::at::kTurnCounter.v)), 1);
     BattleFlow_ZennyTotal = 0;
     Battle_ExpTotal = 0;
-    BattlePhases_AE6 = 0;
+    Battle_EscapeTries = 0;
     BossSe_Script = 0;
-    BattlePhases_B7A = 0;
+    Battle_ExtraRound = 0;
     battle_phases::SetWord(battle_phases::At(::bof3::Img(battle_phases::at::kB98.v)), 0);
     Battle_DropCount = 0;
     BattleActions_Pending = 0;
-    BattlePhases_B8B = 0;
+    Battle_ForcedTarget = 0;
     BattleFlow_ActorAt = 0;
     BattleFlow_AnimGate = 0;
-    BattleDamage_AiByteB97 = 0;
-    BattlePhases_B89 = 0;
-    MoveScript_FAWord = 0;
+    EnemyAI_Flag = 0;
+    DragonForm_Current = 0;
+    MapView_FollowRise = 0;
     if (battle_phases::g_init_pick_clear) BattleE4_Picking = 0;
     battle_phases::g.init_encounter_kind();
     battle_phases::g.task_clear_all();

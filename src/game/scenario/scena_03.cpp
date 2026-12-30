@@ -181,8 +181,8 @@ void Scene8Odd() {
 // times 16, added to each one's +0x3E (a 16-bit add).
 void Bob(std::uint32_t table, unsigned mask) {
     const unsigned d = static_cast<unsigned>(static_cast<int>(static_cast<signed char>(Byte(table + (MoveScript_PartyRecords[0x66] & mask)))) << 4);
-    ObjTrio[0].height_whole = ObjTrio[0].height_whole + d;
-    ObjTrio[1].height_whole = ObjTrio[1].height_whole + d;
+    Party_Members[0].height_whole = Party_Members[0].height_whole + d;
+    Party_Members[1].height_whole = Party_Members[1].height_whole + d;
 }
 
 }  // namespace
@@ -201,7 +201,7 @@ extern "C" void __cdecl Scena03_Start(void) {
 }
 
 // original 0x5428F0: state 1, once per area entered. By the area number (read
-// afresh at each test), the flags and Cond_ByteFD: the pass flags, map cells,
+// afresh at each test), the flags and Area_ZoneId: the pass flags, map cells,
 // the counters, the camera, a party drop-in, a scene armed (run and step);
 // then state 2 on every way out.
 extern "C" void __cdecl Scena03_EnterArea(void) {
@@ -219,7 +219,7 @@ extern "C" void __cdecl Scena03_EnterArea(void) {
         SetTimer(0x3C);
         Camera_Angles[0] = 0xFCBC;
         Camera_Angles[1] = 0;
-        SetWord(At(::bof3::Img(Cond_AngleFB_addr)), 0x10E);
+        SetWord(At(::bof3::Img(Camera_Yaw_addr)), 0x10E);
         SH_CALL(Party_DropIn)(0);
     }
     if (Area() == 0x2D) {
@@ -234,7 +234,7 @@ extern "C" void __cdecl Scena03_EnterArea(void) {
         if (Flag(0x18) && !Flag(0x19)) {
             SH_CALL(ScriptFlags_Set40)();
             Camera_Angles[0] = 0xFD14;
-            SetWord(At(::bof3::Img(Cond_AngleFB_addr)), 0x376);
+            SetWord(At(::bof3::Img(Camera_Yaw_addr)), 0x376);
             SH_CALL(Kind2_Place)(2);
             PassFlags(0x1F);
         }
@@ -246,7 +246,7 @@ extern "C" void __cdecl Scena03_EnterArea(void) {
         return;
     }
     if (area == 0x38) {
-        if (Cond_ByteFD != 1) {
+        if (Area_ZoneId != 1) {
             MoveScript_PartyRecords[0x62] = 2;
             return;
         }
@@ -257,11 +257,11 @@ extern "C" void __cdecl Scena03_EnterArea(void) {
         }
     }
     if (Area() == 0x45) {
-        if (Cond_ByteFD == 0) {
+        if (Area_ZoneId == 0) {
             if (!Flag(0x16)) {
                 SH_CALL(Party_DropIn)(3);
                 SetFlag(0x16);
-            } else if (AreaW1a_EntryZone == 1 && !Flag(0x18)) {
+            } else if (Area_PreviousZone == 1 && !Flag(0x18)) {
                 SH_CALL(ScriptFlags_Set40)();
                 SH_CALL(Music_FadeOutStop)(8);
                 SH_CALL(Music_Play)(0x14, 8);
@@ -272,7 +272,7 @@ extern "C" void __cdecl Scena03_EnterArea(void) {
                 SetStep(2);
             }
         }
-        if (Cond_ByteFD == 1 && !Flag(0x17)) {
+        if (Area_ZoneId == 1 && !Flag(0x17)) {
             CallB(0);
             SH_CALL(Party_DropIn)(4);
             SH_CALL(Sound_PlayEffect)(0x201);
@@ -285,7 +285,7 @@ extern "C" void __cdecl Scena03_EnterArea(void) {
         SH_CALL(AreaMap_SetByte)(0x19, 0x79, 0x50);
     }
     if (Area() == 0x63 && !Flag(0x1B)) {
-        const unsigned char fd = Cond_ByteFD;
+        const unsigned char fd = Area_ZoneId;
         if (fd == 2) {
             MoveScript_PartyRecords[0x62] = 2;
             PassFlags(0x1F);
@@ -342,7 +342,7 @@ extern "C" void __cdecl Scena03_Scene1(void) {
         SH_CALL(Flags_Set)(At(::bof3::Img(Gene_Bits_addr)), 0);
         SetFlag(1);
         ChangeArea(0x2D, 0x280000, 0x350000, 0x86);
-        AreaW1f_MusicCurrent = 0x2F;
+        Area_MusicTrack = 0x2F;
         Area_EnterTransition = 0xFF;
         SetStep(5);
         return;
@@ -419,7 +419,7 @@ extern "C" void __cdecl Scena03_Scene3(void) {
         if (Timer() != 0) return;
         ScriptFlagsAnd(0xFF7F);
         ChangeArea(0x29, 0x230000, 0x2D0000, 5);
-        AreaW1f_MusicCurrent = 0x31;
+        Area_MusicTrack = 0x31;
         SetStep(4);
         return;
     case 4:
@@ -478,8 +478,8 @@ extern "C" void __cdecl Scena03_Scene3(void) {
         return;
     case 0xB: {
         if (C0() != 0xF) return;
-        const std::int32_t z = ObjTrio[0].z;
-        const std::int32_t x = ObjTrio[0].x;
+        const std::int32_t z = Party_Members[0].z;
+        const std::int32_t x = Party_Members[0].x;
         PlaceParty(x, z, 0x10);
         LeaderState5(0x10);
         SetStep(0xC);
@@ -489,9 +489,9 @@ extern "C" void __cdecl Scena03_Scene3(void) {
         const unsigned char c = C0();
         if (c <= 0x13) return;
         if (c == 0x14) {
-            Field_Kind2X = ObjTrio[1].x;
-            Field_Kind2Z = ObjTrio[1].z;
-            MoveScript_F3Divisor = 0x20;
+            Field_Kind2X = Party_Members[1].x;
+            Field_Kind2Z = Party_Members[1].z;
+            MapView_FollowStep = 0x20;
             SetStep(0xD);
             return;
         }
@@ -526,7 +526,7 @@ extern "C" void __cdecl Scena03_Scene3(void) {
         PassFlags(0);
         Field_Kind2X = 0x5E0000;
         Field_Kind2Z = 0x80000;
-        MoveScript_F3Divisor = 0x20;
+        MapView_FollowStep = 0x20;
         SetTimer(0x78);
         SetStep(0x15);
         return;
@@ -684,7 +684,7 @@ extern "C" void __cdecl Scena03_Scene5(void) {
     case 5:
         if (!WaitDone()) return;
         SH_CALL(ScriptFlags_Set40)();
-        SH_CALL(ObjTrio_SetBit40)();
+        SH_CALL(Party_Members_SetBit40)();
         SH_CALL(Msg_OpenScript)(0xA);
         Field_Request = 2;
         SetStep(6);
@@ -722,7 +722,7 @@ extern "C" void __cdecl Scena03_Scene5(void) {
         return;
     case 0xA:
         if (!WaitDone()) return;
-        SH_CALL(ObjTrio_ClearBit40)();
+        SH_CALL(Party_Members_ClearBit40)();
         SH_CALL(Msg_OpenScript)(0xB);
         Field_Request = 2;
         SetStep(0xB);
@@ -959,7 +959,7 @@ extern "C" void __cdecl Scena03_Scene6(void) {
         if (C0() != 0xD) return;
         SH_CALL(ScriptFlags_Clear40)();
         unsigned char* const bank = Bank();
-        Cond_ByteFD = 3;
+        Area_ZoneId = 3;
         SH_CALL(Flags_Set)(bank, 0x1C);
         SetRun(0);
         SetStep(0);
@@ -1008,7 +1008,7 @@ extern "C" void __cdecl Scena03_Scene7(void) {
         {
             unsigned char* const e = TakeEffect(0x13);
             if (e) {
-                const std::int32_t y = Camera_Angles[1], z = S16(::bof3::Img(scena_sc3::at::kPitch));
+                const std::int32_t y = Camera_Angles[1], z = S16(::bof3::Img(scena_sc3::at::kYaw));
                 SetLong(e + 0x64, -0x32E);
                 SetLong(e + 0x68, y);
                 SetLong(e + 0x6C, z);
@@ -1031,7 +1031,7 @@ extern "C" void __cdecl Scena03_Scene7(void) {
         {
             unsigned char* const e = TakeEffect(0x13);
             if (e) {
-                const std::int32_t y = Camera_Angles[1], z = S16(::bof3::Img(scena_sc3::at::kPitch));
+                const std::int32_t y = Camera_Angles[1], z = S16(::bof3::Img(scena_sc3::at::kYaw));
                 SetLong(e + 0x64, -0x2AA);
                 SetLong(e + 0x68, y);
                 SetLong(e + 0x6C, z);
@@ -1272,8 +1272,8 @@ extern "C" unsigned char __cdecl Scena03_SpawnAtMember(unsigned char member) {
     const std::uint32_t m = static_cast<unsigned char>(*reinterpret_cast<const volatile unsigned char*>(&member)) * scena_sc3::at::kMemberStride;
     auto cur = [] { return Sprite_Current; };
     cur()[0] = 1;
-    rv::Store<std::int32_t>(rv::As<records::SpriteHead>(cur())->x, Long(At(::bof3::Img(ObjTrio_addr) + m + 0x34)) + 0x8000);
-    const std::int32_t z = Long(At(::bof3::Img(ObjTrio_addr) + m + 0x38));
+    rv::Store<std::int32_t>(rv::As<records::SpriteHead>(cur())->x, Long(At(::bof3::Img(Party_Members_addr) + m + 0x34)) + 0x8000);
+    const std::int32_t z = Long(At(::bof3::Img(Party_Members_addr) + m + 0x38));
     rv::As<records::SpriteObject>(rec)->target_x = rv::As<records::SpriteObject>(cur())->x;
     rv::As<records::SpriteObject>(cur())->z = z;
     rv::As<records::SpriteObject>(rec)->target_z = rv::As<records::SpriteObject>(cur())->z;
@@ -1475,13 +1475,13 @@ extern "C" unsigned char __cdecl Scena03_StepArea32(int x, int z) {
     return SH_CALL(Scena04_Message)(0x1F);
 }
 
-// original 0x544E80: area 0x63 - without flag 0x1B: with Cond_ByteFD 2, x
+// original 0x544E80: area 0x63 - without flag 0x1B: with Area_ZoneId 2, x
 // 0xA8000 and z's cell 0x24..0x25, counter 1 = 1, run 6 step 5, message 0xC.
-// With it: with Cond_ByteFD 3, z 0xB8000 and x's cell 5..6, run 6 at step
+// With it: with Area_ZoneId 3, z 0xB8000 and x's cell 5..6, run 6 at step
 // 0xF (flag 0x1C clear: 1) or 0xD with message 0x11.
 extern "C" unsigned char __cdecl Scena03_StepArea63(int x, int z) {
     const bool done = Flag(0x1B);
-    const unsigned char fd = Cond_ByteFD;
+    const unsigned char fd = Area_ZoneId;
     if (!done) {
         if (fd != 2 || x != 0xA8000 || !Near(Hi(z), 0x24, 2)) return 0;
         C1() = 1;

@@ -1254,7 +1254,7 @@ capture of Eastern Wyndia beside the port's frame). The owner, on the on/off
 pair the same evening: "Looks great".
 ## D43 — The battle skill list's cursor row and its raised row disagree once scrolled (candidate, latent)
 
-**Found:** reading `BattleMenu_DrawSkillList` `0x59D200` for group BJ of the
+**Found:** reading `BattleMenu_DrawAbilityList` `0x59D200` for group BJ of the
 seventh round, 2026-09-24 ([`battle_draw.md`](battle_draw.md)). Read, not
 seen; the PSX side not compared.
 
@@ -1490,8 +1490,8 @@ game's own values.
     and 1 entries), `BattleFx_Dispatch` `0x4352A0`'s 19 and
     `BattleMagicFx_Dispatch` `0x435350`'s 110 among them
     ([`battle_fx_tasks.md`](battle_fx_tasks.md) §3).
-  - CJ: `FxDiscFan_Task` `0x4C4FC0`, `Steal_Task` `0x4B54B0`,
-    `StealClone_Task` `0x4B5830`, `Sparkle_Task` `0x4B8D70` and
+  - CJ: `FxDiscFan_Task` `0x4C4FC0`, `Pilfer_Task` `0x4B54B0`,
+    `PilferClone_Task` `0x4B5830`, `Sparkle_Task` `0x4B8D70` and
     `Sparkle_Update` `0x4B9000` (D52's, now taken with the abort)
     ([`magic_fx_reached.md`](magic_fx_reached.md) §3, §8).
   - CL: `BattleWin_Run` `0x596FA0`'s eight kinds and its kinds' state
@@ -1523,16 +1523,16 @@ game's own values.
     (the group counts it no defect of its own;
     [`battle_obj_states.md`](battle_obj_states.md) §1).
   - CH: the five stubs over `BattleTarget_Steps` `0x64E3EC` ..
-    `BattleItem_TargetSteps` `0x64E428` ([`battle_actor_copies.md`](battle_actor_copies.md) §1).
-  - CI: `BattleAttackCmd_Dispatch` `0x447FD0`, `BattleItemCmd_Dispatch` and
+    `BattleAbilityCmd_TargetSteps` `0x64E428` ([`battle_actor_copies.md`](battle_actor_copies.md) §1).
+  - CI: `BattleExamineCmd_Dispatch` `0x447FD0`, `BattleItemCmd_Dispatch` and
     their state tables `0x64E44C` .. `0x64E48C` ([`battle_menu_states.md`](battle_menu_states.md) §5).
-  - CJ: `FxRing_Phases` `0x65B5B8`, `StealClone_Types` `0x65AC28`,
+  - CJ: `FxRing_Phases` `0x65B5B8`, `PilferClone_Types` `0x65AC28`,
     `FxDim_Phases` `0x65C3A0` (the last's fifth dword is 0: D66).
   - DC: `Field_LeaderStates` `0x660918`, `Field_LeaderControlSteps`
     `0x660954` and each state's own table, a whole byte each
     ([`event_leader.md`](event_leader.md) §1, §3); `Field_ActionBySet`
     `0x6609D0` by `0x90412C & 0x7F` ([`field_hidden.md`](field_hidden.md) §9).
-  - DE: `PartyAction5_Form0States` `0x65FBC0` and `PartyAction5_ByForm`
+  - DE: `PartyAction5_Member0States` `0x65FBC0` and `PartyAction5_ByMember`
     `0x51F1B0`'s `0x65FC18` ([`field_hidden.md`](field_hidden.md) §2).
   - DG: `ShopTrade_States` `0x664118` .. `ShopSell_SellSteps` `0x66417C` and
     `TitleTask_Modes` `0x667294` ([`shop_states2.md`](shop_states2.md) §2, §5).
@@ -1569,7 +1569,7 @@ original survives an index one past, landing on a real but wrong handler).
   `0x9423FC`, past the image's end `0x93F000`. At start-up (the self-test's
   `VirtualQuery`, 2026-09-25) `0x940000..` is reserved but not committed, so
   the store would fault unless something commits that range first.
-- `FxDiscFan_Start` `0x4C5020` (six creates) and `Steal_Start` `0x4B54F0`
+- `FxDiscFan_Start` `0x4C5020` (six creates) and `Pilfer_Start` `0x4B54F0`
   likewise: the owner goes to `0x9423FC` and, for the steal, a 0x80-byte
   copy to `0x94237C`.
 - `EnemyOp_HighlightOn` stores `Sprite_SetTint`'s `0xFF` (all 32 records
@@ -1612,8 +1612,8 @@ to say). The PSX twin was not read. Ours computes the same addresses
 2026-09-25, group CB ([`battle_actions.md`](battle_actions.md) §3).
 
 **Established:** `AbilityCheck` and `ItemCheck` store +1 = 2 and +2 = 0 at
-ObjTrio + 0x14C * actor without testing for a member, so an enemy actor
-would write inside whatever follows ObjTrio (`0x803124`..). Whether an enemy
+Party_Members + 0x14C * actor without testing for a member, so an enemy actor
+would write inside whatever follows Party_Members (`0x803124`..). Whether an enemy
 reaches kinds 4 and 5 was not settled (`0x435AB0` stores a two-bit kind
 first; the rest of it was not read). Ours does the same.
 
@@ -1695,17 +1695,17 @@ seen out of range.
   category is not checked before `0x656B00[category]`; left and right keep
   it in 0..3, and at 4 the commit would write through `0x656B14[4]`, which
   is 0.
-- CJ ([`magic_fx_reached.md`](magic_fx_reached.md) §8): `Steal_RateTable`
+- CJ ([`magic_fx_reached.md`](magic_fx_reached.md) §8): `Pilfer_RateTable`
   `0x65AC20`'s row is the enemy's `+0xAA`, unbounded (8 rows); a row past 7
-  reads `StealClone_Types`' dwords as rates.
+  reads `PilferClone_Types`' dwords as rates.
 - DA ([`worldmap_area.md`](worldmap_area.md) §1, §4):
   `WorldMap33_PlaceMessage` checks neither its row nor the s8
-  `Cond_ByteFA`; `WorldMap33_DrawDrift` `0x4048E0` has rows of
+  `Scenario_Chapter`; `WorldMap33_DrawDrift` `0x4048E0` has rows of
   `WorldMap33_DriftUV` for `b` 2 and 3 only, so `b` 0, 1 and 4 read the
   bytes either side.
-- DE ([`field_hidden.md`](field_hidden.md) §2): `PartyAction5_Form0Begin`
+- DE ([`field_hidden.md`](field_hidden.md) §2): `PartyAction5_Member0Begin`
   `0x51E930` keeps an odd facing `+8` and indexes `Field_DirectionSteps`
-  with it; `+8` of 8 or more reads past the 8 rows. `PartyAction5_Form0Resolve`
+  with it; `+8` of 8 or more reads past the 8 rows. `PartyAction5_Member0Resolve`
   `0x51EAF0` the same.
 - DH ([`menu_lists.md`](menu_lists.md) §9): `FieldMenu_TopBarInput`
   `0x589B70` indexes the title ids by the cursor as a signed byte; a cursor
@@ -2144,13 +2144,13 @@ Tables per group, as the docs count them (stack / `.data`):
   in all (a one-entry task table's index 1 reads the next overlay's table);
   S23 every stack table (not counted).
 - S24 ([`magic_s24.md`](magic_s24.md) §6): every table (not counted);
-  `Fx105_ChildPhases` has one entry (a `+1` of 1 jumps to the words of
-  `Fx105_OrbAngles`).
+  `Kyrie_ChildPhases` has one entry (a `+1` of 1 jumps to the words of
+  `Kyrie_OrbAngles`).
 - S25 ([`magic_s25.md`](magic_s25.md) §6): task tables of 2, 2, 4 and 6;
   child tables of 4 and 6; `SpellRagnarok_ChildKinds` (3; phase 3 jumps into
   `SpellRagnarok_SpritePhases`' first entry, MAGIC130's code); sprite, ring
   and spark tables of 5, 4 and 2.
-- S26 4 / 7 (back to back: `Magic115_MotePhases` runs on into MAGIC118's);
+- S26 4 / 7 (back to back: `Remedy_MotePhases` runs on into MAGIC118's);
   S27 every table (`DragonBreathChild_Kinds` has one entry; index 1 reaches
   `DragonBreathBeam_Aim`); S28 3 / 7 (`BreathBeam_Phases` index 1 runs
   `BreathBeam_Aim`); S29 sixteen tables; S30 2 / 11; S31 10 / 8; S32 2 / 5;
@@ -2187,7 +2187,7 @@ Creators per group, with the docs' call counts:
   `Chlorine_Start` (with its copy), `Chlorine_Release`, `Blitz_Start`. S04:
   `Snap_Start`, `Snap_Buff`, `Charge_Start` (5), `AirRaid_Start` (3),
   `FlyingKick_Start` (the images copy 0x80 bytes). S05: all six starts. S06:
-  `Magic008_Start`, `Magic008_Apply`, `Magic020_Start` (5), `Magic020_Darken`
+  `Magic008_Start`, `Magic008_Apply`, `Disembowel_Start` (5), `Disembowel_Darken`
   (8). S07: `Bonebreak_Start`, `WarShout_Start` and `_Rally`, `Focus_Start`,
   `Enlighten_Start` and `_Apply`. S08: `Berserk_Start` (9), `Counter_Start`,
   `Ward_Fade`, `EvilEye_Start` (2) (`EvilEyeBeam_Trail` tests it).
@@ -2202,17 +2202,17 @@ Creators per group, with the docs' call counts:
   `Tsunami_Start`, `Tsunami_Rings`. S15: `Chill_Start` (3),
   `Chill_SpawnMarks`, `Foretell_Start`, `Influence_Start` (6),
   `Influence_SpawnMarks`.
-- S20: `Magic087_Start`, `Magic088_Start`, `Magic088_Apply`,
-  `Magic092_Start`. S23: the four starts. S26: `Magic114_Launch`,
-  `_TrailSpawn` (2), `Magic115_Start`, `Magic115_Orbit`. S27: `Burn_Start`,
+- S20: `Silence_Start`, `Magic088_Start`, `Magic088_Apply`,
+  `Fireblast_Start`. S23: the four starts. S26: `FireWhip_Launch`,
+  `_TrailSpawn` (2), `Remedy_Start`, `Remedy_Orbit`. S27: `Burn_Start`,
   `WhelpBreath_Start`, `WhelpBreath_WaitBeam`, `DragonBreath_Start`. S28:
-  `Firebreath_Start` `0x4DD8E0`. S29: `DivineBreath_Start`,
+  `FlameBreath_Start` `0x4DD8E0`. S29: `DivineBreath_Start`,
   `ShadowBreath_Start`, `ShadowSeeker_Burst` `0x4E28C0`.
 - S31: `DoomBreath_Start`, `Corona_Start` (3), `MainCannonShell_Fly`,
   `ThunderClap_Start` (only `MainCannon_Fire` tests it). S32:
   `WallOfFire_Start` `0x4E91C0`. S33: `Accession_ActorScript`, the
   controller's three, `AccessionOrb_Emit`, `MightyChop_Start`,
-  `MightyChop_Throw`. S34: `Magic159_Start`, `TimedBlow_Start` `0x4EE310`.
+  `MightyChop_Throw`. S34: `Gloom_Start`, `TimedBlow_Start` `0x4EE310`.
   S35: `LastResort_Start` (9), `Benediction_Spawn`. S36: `MagicBall_Start`
   (9), `Intimidate_Start` (2), `IntimidateTrail_Fly`, `AuraBreath_Start`;
   `MagicBallOrb_Fly` then reads the slot its `+4` names, so every orb would
@@ -2318,14 +2318,14 @@ there. Ours writes the same bytes.
 - S07: `BonebreakChild_Burst` `0x4A3D00` with `BonebreakMote_Alloc`:
   `0x681F3C`; unreachable (12 of 64, the pool cleared first).
 - S11: both pools' callers: `0x688AFC`, `0x689D9C`; not reachable as written.
-- S20: `Magic087_ChildSpawn` `0x4C3740` and `_ChildRing` `0x4C3870`: pool A's
-  record 255 lies inside pool B (`Magic092_ChildSpawn` tests it).
+- S20: `Silence_ChildSpawn` `0x4C3740` and `_ChildRing` `0x4C3870`: pool A's
+  record 255 lies inside pool B (`Fireblast_ChildSpawn` tests it).
 - S21: `Inferno_Start` `0x4C6380` with `FlamePool_Alloc`: past the pool's 32;
   only a second flame effect at the same time could fill it.
-- S24: `Fx106_Start` `0x4D24C0` with `Fx106_SparkAlloc`: `0x1FE0` bytes past
+- S24: `SpellDeath_Start` `0x4D24C0` with `SpellDeath_SparkAlloc`: `0x1FE0` bytes past
   the pool's start, beyond its `0xC00`; the start empties the pool and takes
   exactly 96.
-- S28: `Icebreath_Start` `0x4DE980` (90 of 90) and `Thunderbreath_Start`
+- S28: `FrostBreath_Start` `0x4DE980` (90 of 90) and `Thunderbreath_Start`
   `0x4DF580` (32 of 64): cannot fail as used (the other side is D113).
 - S29: `DivineBurst_Shrink` `0x4E1110` and `ShadowSeeker_Burst` `0x4E28C0`:
   `0x6A7FAC` and `0x6A3D10`; one cast fills 64 once.
@@ -2415,14 +2415,14 @@ slot. Ours reads and writes the same addresses.
   forward, as `rep movsd` does) - these two reached only in an event battle.
 - **Actor - 3 unchecked above 10:** `Magic111_Start` (C3); S01's starts;
   S02's actor and target copies; `Chlorine_Start`, `Blitz_End` (S03); S04's
-  images; S05's actor record; `Magic008_Start`, `Magic020_Start` and the
+  images; S05's actor record; `Magic008_Start`, `Disembowel_Start` and the
   reactions' state reads (S06); `Bonebreak_Start` (S07); `EvilEyeBeam_Start`
   (S08); `Sacrifice_Start` / `_Wait` (S10); `MainCannonShell_Aim` / `_Fly`
   (S31); `MightyChop_Start` `0x4ED100` (S33, with the overlapping copy).
 - **By a child's byte:** S03's bolts by +4; `HowlingChild_Start` / `_End`
   by +0xB (S10); `SanctuaryMote_Wait` by +0xB - 3 (S11);
   `SuddenDeathChild_Start` by +4 - 3 (S13); `InfluenceMark_Start` by +0xB
-  (S15); `Magic092_ChildTint` / `_ChildEnd` and `Magic088_Apply` (S20);
+  (S15); `Fireblast_ChildTint` / `_ChildEnd` and `Magic088_Apply` (S20);
   `BenedictionChild_*` by +4 into the party records (S35: below the party
   count `0x904AB0`); `MagicFx_ApplyBuff` and `BuffPopupAt_Start` past 10 (L).
 
@@ -2442,7 +2442,7 @@ reads the next table's bytes as values - a wrong value, not a fault. Ours
 reads the same bytes (where a group aborts instead, it is said).
 
 - L: `BuffPopup_Draw`'s icon (9 cells, by the caller's whole kind byte),
-  `MagicFx_FormationOffset`'s two indices.
+  `MagicFx_DragonFormOffset`'s two indices.
 - C1: `PentagramRing_Radii[+0xB]`, the puffs' offset rows `[+0xB]`.
 - S03: `ChlorineCloud_Start`'s offsets by +0xB (**ours aborts past 2**).
 - S04: `SnapWave_FacingPhase` by the facing, `AirRaidImage_ShadeSteps` by
@@ -2460,7 +2460,7 @@ reads the same bytes (where a group aborts instead, it is said).
   `+4`. S21: `IceShard_Draw`'s jitter bytes by `+0xB >> 1` (+ k). S22:
   `BlizzardShard_Launch` / `_Grow` / `Blizzard_Start` by +4.
 - S23: `FxSpiral_Turns[+4]`, `FxSpiral_Tilts[2 * +8]`,
-  `SimoonDust_Offsets[+0xB]`. S24: `Fx105_OrbAngles` / `_OrbColours` by +4.
+  `SimoonDust_Offsets[+0xB]`. S24: `Kyrie_OrbAngles` / `_OrbColours` by +4.
   S25: `SpellDepress_Start`'s corner (`0x904AAC` xor 2),
   `SpellRagnarok_SparkInit`'s row by +0xB.
 - S27: `WhelpBreath_GlowAngles` (4 bytes) by the direction. S29:
@@ -2557,7 +2557,7 @@ original's own frame) or dispatch another phase.
   aborts.** `BarrierRing_Draw` `0x4C2E30` (S19): "stands up" (`+2`) tested
   twice a segment; a change before any standing segment would link an
   uninitialised stack dword. **Ours aborts.**
-- `Magic114_DrawTriangle` `0x4D7D00` (S26): the eight keys by +0xB read
+- `FireWhip_DrawTriangle` `0x4D7D00` (S26): the eight keys by +0xB read
   after the projection; 8 or more writes past the ring's frame array.
 - `Identify_DrawMember` `0x4B1090` (S12): restores the name byte through the
   target read again after two calls.
@@ -2575,7 +2575,7 @@ original's own frame) or dispatch another phase.
 **Established:** `Shield_Start` `0x4C14F0` passes `Battle_ActorIsOut` a stack
 dword whose upper bytes are uninitialised, and `ShieldAura_Fade` `0x4C1940`
 passes register garbage above the bytes to `BattleActor_Flash` and
-`0x4FB790` (S19); `Magic114_DrawRays` `0x4D91A0` passes `MapView_LinkPrimAt`
+`0x4FB790` (S19); `FireWhip_DrawRays` `0x4D91A0` passes `MapView_LinkPrimAt`
 a dword with three garbage bytes (S26); `SpellConfuse_ChildFly` `0x4D4080`
 passes a VECTOR by value with its pad word unset (S25);
 `MagmaBreathRecord_Fly` `0x4F5E40` passes an uninitialised stack word as
@@ -2653,7 +2653,7 @@ unbounded waits:
 3. `HeadCracker_WaitTarget` for the reaction, while the target's `+1` is 6:
    by reading it ends for a state-0 enemy (`EnemyOp_HitEnd`) and for a
    member (`0x441D80`). It does not for an enemy in another state (the boss
-   and event tables `EnemyOp_StepsB..F`; D..F not read), or for a target
+   and event tables, `BossGary_Steps` to `BossSample1_Steps`; the last three not read), or for a target
    byte with a side bit (`0x40` / `0x80`), which `HeadCracker_WaitTarget`,
    `HeadCrackerRock_Start` `0x43FF00` and `Battle_ActorIsOut` index as an
    enemy past the eight records (past the image for `0x40`).
@@ -2817,7 +2817,7 @@ them was not measured (D84's shape). Ours keeps it.
 
 **Established:** each overlay's record pool is cleared by its own start
 (`Tempest_Start` `0x4F86C0`, `Magic225_Start` `0x4F8FD0`,
-`MeteorStrike_Start` `0x4F9E60`; `Icebreath_Start` `0x4DE980`,
+`MeteorStrike_Start` `0x4F9E60`; `FrostBreath_Start` `0x4DE980`,
 `Thunderbreath_Start` `0x4DF580`), and the casts share one pool. A second
 cast while the first still runs clears the first's records, whose owner
 then never sees its count reach 0 - a wait without end (S38). Whether two
@@ -3001,12 +3001,12 @@ record's step `+1`, relying on the previous streak's end
 
 **Status:** latent.
 
-## D125 — `Magic073_CountReacting` reads the wrong enemies' state (latent)
+## D125 — `Vitalize_CountReacting` reads the wrong enemies' state (latent)
 
 **Seen:** not seen in play; found by reading the code while taking it over,
 2026-09-26, group S16 ([`magic_s16.md`](magic_s16.md) §6).
 
-**Established:** `Magic073_CountReacting` `0x4BBCE0` asks
+**Established:** `Vitalize_CountReacting` `0x4BBCE0` asks
 `Battle_ActorIsOut(i + 3)` for i 0..7 and then reads the state byte at
 `0x93BCD9 + 0x128 i` - enemy 0's state byte `0x93B961` plus three records.
 So enemy i's liveness gates enemy i + 3's reaction state, and for i 5..7 the
@@ -3054,16 +3054,16 @@ was not checked. Ours keeps it.
 
 **Status:** latent.
 
-## D129 — Fx104's whirl 0 outlives its parent and writes into a freed slot (candidate)
+## D129 — Sirocco's whirl 0 outlives its parent and writes into a freed slot (candidate)
 
 **Seen:** not seen in play; found by reading the code while taking it over,
 2026-09-26, group S24 ([`magic_s24.md`](magic_s24.md) §6), which calls it a
 defect candidate.
 
-**Established:** `Fx104_WhirlEnd` `0x4D0850` and `Fx104_BurstShrink`
+**Established:** `Sirocco_WhirlEnd` `0x4D0850` and `Sirocco_BurstShrink`
 `0x4D1320` signal by index, not by count: each writes its own index into the
 parent's `+0xB`, and the parent moves on at 7. Whirl i's delay starts at 2i;
-whirl 0's at 0, and `Fx104_WhirlDelay` `0x4D0790` decrements before it
+whirl 0's at 0, and `Sirocco_WhirlDelay` `0x4D0790` decrements before it
 tests, so it wraps to 255 frames. Whirl 7 ends first (about 38 frames), the
 parent goes on, burst 7 ends the parent at about 170 frames, and whirl 0
 draws until about 280 and then writes its `+0xB` through its owner pointer,
@@ -3424,7 +3424,7 @@ indexes ours aborts (each group's doc says which).
   0..15's tables, 21, 26, 41 (`Area41_ChoiceGiveItem` `0x406280`), 42, 49,
   53, 57, 67, 68, 77..81 (area 79's choice 3 reads before its bound), 90,
   92, 94, 100, 117, 130, 133, 136, 150, 153, 154, 166, 168, 187, 188, 191,
-  192, 193 and chapter 0's `Scena00_StartSteps` `0x660D30` by `Cond_ByteFD`.
+  192, 193 and chapter 0's `Scena00_StartSteps` `0x660D30` by `Area_ZoneId`.
   All in `.data`; kept.
 - **The effect-kind and argument tables by a party list byte** (a character
   id, 0..7 in play): the `Area<NN>_Spawn*AtMember*` handlers of areas 11,
@@ -3450,7 +3450,7 @@ indexes ours aborts (each group's doc says which).
   `Area191_TalkMessage` `0x42BA90`, `Area192_TalkMessage` `0x42C0A0` (the
   level byte of a record past the eight), `Area144_SpawnEffect85`
   `0x421090`.
-- **Walks to `Field_MemberCount`, unchecked against `ObjTrio`'s three** (1..3
+- **Walks to `Field_MemberCount`, unchecked against `Party_Members`'s three** (1..3
   in the field): reads in `Area85_FollowMember2`, `Area86_MemberNear`,
   `Area103_FirstListedMember` `0x414540`, `Area108_PlaceScene` `0x4169A0`,
   `Area112_TalkByMember` `0x418400`, `Area112_MemberNearBoxes` `0x4187C0`,
@@ -3461,12 +3461,12 @@ indexes ours aborts (each group's doc says which).
   the three; a member index of 8 or more is never marked, the mask being an
   8-bit shift), `Area192_RestoreCharacters` `0x42C2D0` (`0xA4` bytes a
   record into the party's `+0x80` blocks), `Scena14_Run7` `0x5670E0` step
-  0x17 (`0xA4` bytes into ObjTrio per member after the leader),
+  0x17 (`0xA4` bytes into Party_Members per member after the leader),
   `Scena06_Run08` `0x54C480` step 0 (the count's bytes from `0x904065` to
   `0x939A10`: above 3 the flag bytes after the list), `Scena10_Run7`
-  `0x55AB00` step 1 (from ObjTrio `+0x89` to `0x903A10..`; above 8 past what
+  `0x55AB00` step 1 (from Party_Members `+0x89` to `0x903A10..`; above 8 past what
   `Scena10_TallyMet` `0x559930` reads), `Party_HealJoined` `0x533E50` and
-  `Party_PlaceForBattle` `0x532ED0` (ObjTrio records past the three; SX),
+  `Party_PlaceForBattle` `0x532ED0` (Party_Members records past the three; SX),
   and D150's two. `Party_Join` compares the count with 3 before adding
   (`0x533F2A`); what else writes it was not surveyed.
 - **`Area_Descriptors[Game_AreaNumber]`** with no bound at 200:
@@ -3508,7 +3508,7 @@ indexes ours aborts (each group's doc says which).
   cell of nibble 0 writes extra record `0xFF`'s `+8` at `0x80C364`, a wall
   record 14's - the doc gives `0x8028F0`, the stride gives `0x802900`; kept),
   `Area145_PartyRecord16` `0x4211C0` (`MoveScript_PartyRecords` record i for
-  any byte: records 6 and 7 lie over `Cond_ByteFA..0x8034FF`; kept),
+  any byte: records 6 and 7 lie over `Scenario_Chapter..0x8034FF`; kept),
   `Area104_BuildMinimap` `0x416020` (the upload queue at
   `Gfx_UploadQueueCount` unchecked against twenty; aborts), `Area42_Init`
   `0x406E90` (by `Area42_Rank` `0x675A00`, 0..2 by both writers),
@@ -3533,7 +3533,7 @@ indexes ours aborts (each group's doc says which).
   `Area148_BeamTurnMembers` `0x422A50`'s `+9 >> 3`, `Area189_StepBegin`
   `0x42ADB0`'s whole facing byte into sixteen vectors (kept below 16 by its
   writers), `Area48_ToggleFlagD` / `_BumpCount` `0x409040` / `0x409080` and
-  `Area108_FlagIfEffectState5` `0x416EC0` (`Character_IndexById`, 24
+  `Area108_FlagIfLeaderMomo` `0x416EC0` (`Character_IndexById`, 24
   bytes, by the leader's `+0x89`), `Area41_TintUp` / `_TintFall` `0x406560` /
   `0x4064C0` (`MoveScript_TintRecords` by `Field_State +0x149`, as ops `C1` /
   `C2`), `Area40_DrawGrid` `0x405ED0` (`DrawItems`, `0x24000` bytes, by
@@ -3576,7 +3576,7 @@ spells; ours aborts with a message at each, as there.
   `0x54E8E0` divides 16 by the speed again at every new step with no test:
   a speed of 0 there (the object's `+4` changed to 0, 6 or 7 during the
   leap) faults ([`scena_sc6.md`](scena_sc6.md) §6).
-- `Camera_EaseAngleFB` `0x57C6B0` divides by the speed x 4 (or x 8) as a
+- `Camera_EaseYaw` `0x57C6B0` divides by the speed x 4 (or x 8) as a
   byte - 0 for a `Field_MoveSpeeds` entry of `0x40` (or `0x20` / `0x40` at
   x 8) or a second argument of 0 - and faults on `-2^31 / -1`; SC0's two
   calls pass 10 and 15. A negative multiplier leaves a negative frame count
@@ -3651,9 +3651,9 @@ the owner's ear in area 198.
 **Seen:** not seen in play; found by reading the code while taking it over,
 2026-09-28, group SX2 ([`scena_sx2.md`](scena_sx2.md) §6).
 
-**Established:** `Camera_TurnStep` `0x57C5A0` and `Camera_TurnStepFB`
+**Established:** `Camera_TurnStep` `0x57C5A0` and `Camera_TurnYawStep`
 `0x57C650` read their step as a signed byte, though the degree wrappers
-`Camera_TurnToDegrees` `0x57C550` and `Camera_TurnFBToDegrees` `0x57C600`
+`Camera_TurnToDegrees` `0x57C550` and `Camera_TurnYawToDegrees` `0x57C600`
 pass `x * 4096 / 360` as a dword: a step of 12 degrees or more (136 and up)
 turns the other way, and its end test runs the other way too. Every caller
 passes 2 or -2 degrees (22 steps). The end test compares `angle & 0xFFF`
@@ -3877,7 +3877,7 @@ count was not surveyed.
 
 **Established:** `Char_LoseHp` `0x537480` hurts the member its argument
 names but sets the `0x2000` state bit from the HP of the record `Field_State
-+0x148` names, and marks `Field_State +0x90`. When `Field_Bit80Tick` hurts a
++0x148` names, and marks `Field_State +0x90`. When `Field_PoisonTick` hurts a
 member other than the one `Field_State` is (its bit-0x80 walk over the party
 list), the leader's HP decides. Reproduced; whether it shows is the owner's
 to see (poison or floor damage on a party member who is not the leader).
@@ -3892,7 +3892,7 @@ to see (poison or floor damage on a party member who is not the leader).
 **Established:** `Party_Remove` `0x534030`, handed an id that is in neither
 list, writes `0xFF` at the list's slot `count` (the second list's slot 3 is
 `0x904068`; the first list's slot 3 is the second list's slot 0), and at a
-count of 0 clears `+0` of the `0x14C` bytes before `ObjTrio` (`0x802BF4`)
+count of 0 clears `+0` of the `0x14C` bytes before `Party_Members` (`0x802BF4`)
 and passes `Member_ClearState(0xFF)`. D147 and D149 are callers that can
 hand it such an id. Reproduced.
 
@@ -4443,14 +4443,14 @@ or five entries the caller's frame); FC1's five and the catalogue's five;
 FC2's eight (past `EffectKind34_V0States` the area bytes `0x65401C`); FC3's
 ten and `Field_ObjectHandlers` by op E7's operand
 (`FieldCore_VerticalSteps`' third word is `FieldCore_UpSteps`' first); FE1's
-`Field_FormActions` by `0x90412C & 0x7F` (19 entries, then
+`Field_IdleActions` by `0x90412C & 0x7F` (19 entries, then
 `Field_EncounterAreas`; the same index reaches `Field_ActionBySet`, D59)
 and the jump and content states' bytes (on into the next tables' code to
 `0x660A24`, then data); FE2's `Mode11_ObjectFrame` past state 3 and
 `Field_ObjectTriggerByKind` past kind 65 (into `Area_CellHook`'s pairs);
 FO's op 87 past 1, op E9 past 3 and **op 88's `+4`: 2 or 3 run op 87's
 states (visible - the colour ramps the other way), 4 and up data**; FS's
-four step dispatchers and `SharedList_Sort` by its argument's byte. In
+four step dispatchers and `SkillNotes_Sort` by its argument's byte. In
 every group the step bytes' own writers keep them inside their table; what
 else writes some of them (a kind-0x34 record's `+1` from a spawner outside
 the band, the gene command's input code for BE7's `+3`) was not traced.
@@ -4502,7 +4502,7 @@ enemy out but the excluded one) and `Battle_RandomMember` by the byte sum
 of the weights (every member out, or weights summing to 0x100), the
 restore's gauges by a member's max HP / AP (BE2); `Battle_PartyDefenceMean`
 by the party count, `Escape_Roll` by `0x904AB3` (enemies left) and
-`0x904AB1` (BE4); `Battle_MemberRollByAction` by the odds (a zero in
+`0x904AB1` (BE4); `Battle_LearnRoll` by the odds (a zero in
 `0x64F0FC` / `0x64F104` at the action row's nibble - which nibbles the rows
 use was not measured) and `MapCell_DrawGroundSprite` by the record's byte
 8 (BE6); `CameraZoom_Start` by `+9`, as `CameraTurn_Start` just before it
@@ -4532,12 +4532,12 @@ ours aborts (each group's doc says which).
 **Established:**
 
 - *The party count and the entry order* (BE1, BE3, BE4, FE1): the party
-  loops index `ObjTrio` by `0x904AB0` and the entry order unchecked - a
+  loops index `Party_Members` by `0x904AB0` and the entry order unchecked - a
   count above 3 writes `+1` / reads `+0x134` past the three records (into
   `WindowRecords` at `0x803160`), an enemy id in the entry order (3..10) is
   read as a member (`Cmd_AutoBattle`); `Party_PlaceAtSlots`,
   `Party_PlacesByList`, `Field_LeaderPlaceOffset` and the pending jump index
-  `ObjTrio` by the count and by `0x904EF2` likewise; `Escape_Begin` gives
+  `Party_Members` by the count and by `0x904EF2` likewise; `Escape_Begin` gives
   back the items of all three records whose command is 5 whatever the
   count; and with no member carrying the leader's id `Party_PlaceAtSlots`
   reads the record after the last (`0x803164..`) for the camera's x, z,
@@ -4573,7 +4573,7 @@ ours aborts (each group's doc says which).
   `Sprite_ObjectAt`'s answer **signed** (`movsx`) where
   `EffectKind30_WayBlocked` widens it unsigned - an answer of `0x80..0xFE`
   would set a bit below `Sprite_Objects` (the callee answers 0..`0x21` or
-  0xFF); kind 0x41 draws `ObjTrio[+0xB]` unchecked (three members); the
+  0xFF); kind 0x41 draws `Party_Members[+0xB]` unchecked (three members); the
   leader's facing indexes the 8-row step tables (`EffectKind30_Push`,
   `EffectKind3A_Start`); `FieldCore_Attached` indexes `Sprite_ObjectsExtra`
   by the dword `+0x18` (four records; a read); `AreaMap_ClearCell` writes
@@ -4721,7 +4721,7 @@ enemy hold at that moment) was not read.
 
 **Status:** latent, faithful.
 
-## D186 — `FieldPanel_DrawTotal` walks the stack for a total of 0xFFFF (latent; ours aborts)
+## D186 — `FishingPanel_DrawTotal` walks the stack for a total of 0xFFFF (latent; ours aborts)
 
 **Seen:** not seen in play; found by reading the code while taking it over,
 2026-09-29, group FE1 ([`field_e1.md`](field_e1.md) §7, L1).
@@ -4952,7 +4952,7 @@ in each; none is known to show.
   code pushes `ebx` at `0x5769C7` as a register save and the window
   argument is the `push 0` at `0x5769C8`; what cuts the glyph stays
   unexplained (FO).
-- `SharedList_Compact`'s passes and `SharedList_SortCost*`'s sorts are
+- `SkillNotes_Compact`'s passes and `SkillNotes_SortCost*`'s sorts are
   quadratic (127 x 127 steps, each swap a call): harmless, noted for the
   fuzz's call counts (FS).
 
@@ -5144,10 +5144,10 @@ doc's table is the fuller):
   `EffectKind49_V0Run` `0x478570`, `EffectKind49_V1Run` `0x478600`,
   `EffectKind49_V2Run` `0x478680`, `EffectKind49_V3Run` `0x478880`,
   `EffectKind49_V4Run` `0x4789B0`.
-- E2E ([`effect_2e.md`](effect_2e.md) §7, 10): `EffectKind48_State8_Run`
-  `0x478B30`, `EffectKind48_State9_Run` `0x478C30`, `EffectKind48_State10_Run`
-  `0x478D30`, `EffectKind48_State11_Run` `0x478E40`,
-  `EffectKind48_State12_Run` `0x478EF0`, `EffectKind4A_Run` `0x47A950`,
+- E2E ([`effect_2e.md`](effect_2e.md) §7, 10): `EffectKind49_V5Run`
+  `0x478B30`, `EffectKind49_V6Run` `0x478C30`, `EffectKind49_V7Run`
+  `0x478D30`, `EffectKind49_V8Run` `0x478E40`,
+  `EffectKind49_V9Run` `0x478EF0`, `EffectKind4A_Run` `0x47A950`,
   `EffectKind4B_Run` `0x47AA50`, `EffectKind4C_Run` `0x47ABA0`,
   `EffectKind4D_Run` `0x47B2B0`, `EffectKind4E_Run` `0x47B630`.
 - E2F ([`effect_2f.md`](effect_2f.md) §7, 7): `EffectKind4F_Run` `0x47B970`,
@@ -5208,11 +5208,11 @@ doc's table is the fuller):
   `EffectKindAF_Run` `0x492980`, `EffectKindB0_Run` `0x492A50`,
   `EffectKindB1_Run` `0x493430`, `EffectKindB9_Run` `0x493550`,
   `EffectKindBA_Run` `0x493E10`.
-- E5A ([`effect_5a.md`](effect_5a.md) §7, 8): `EffectKind18_04_Run`
-  `0x4FD470`, `EffectKind18_05_Run` `0x4FD7E0`, `EffectKind18_1A_Run`
-  `0x4FDBC0`, `EffectKind18_1F_Run` `0x4FDDD0`, `EffectKind18_06_Run`
-  `0x4FDF20`, `EffectKind18_07_Run` `0x4FE330`, `EffectKind18_08_Run`
-  `0x4FE750`, `EffectKind18_0A_Run` `0x4FEF50`.
+- E5A ([`effect_5a.md`](effect_5a.md) §7, 8): `EffectKind18Sub04_Run`
+  `0x4FD470`, `EffectKind18Sub05_Run` `0x4FD7E0`, `EffectKind18Sub1A_Run`
+  `0x4FDBC0`, `EffectKind18Sub1F_Run` `0x4FDDD0`, `EffectKind18Sub06_Run`
+  `0x4FDF20`, `EffectKind18Sub07_Run` `0x4FE330`, `EffectKind18Sub08_Run`
+  `0x4FE750`, `EffectKind18Sub0A_Run` `0x4FEF50`.
 - E5B ([`effect_5b.md`](effect_5b.md) §7, 7): `EffectKind18Sub0D_Run`
   `0x4FF320`, `EffectKind18Sub0B_Run` `0x4FF970`, `EffectKind18Sub0C_Run`
   `0x4FFBB0`, `EffectKind18Sub0E_Run` `0x4FFE40`, `EffectKind18Sub13_Run`
@@ -5279,7 +5279,7 @@ bound (the original reads, or writes, what follows):
 - E1C (§7): `EffectKind36_Run` `0x46A850`'s frame index past
   `EffectKind36_Frames`' four; `EffectKind70_Run` `0x46D780` with more than
   three members (the bit `1 << i` with the count masked to five bits: members
-  3..7 write past `ObjTrio`'s three records - only when `Field_MemberCount` is
+  3..7 write past `Party_Members`'s three records - only when `Field_MemberCount` is
   above three and the spawner set those bits).
 - E1E (§10 L1, L3): `0x939A1C` at 0xFF ("none", stage 1's step `0x5289C0`)
   indexes `Sprite_Objects` in stage 4's steps, reading and writing
@@ -5288,28 +5288,28 @@ bound (the original reads, or writes, what follows):
   original).
 - E1F (§6 L3, reads): `UiSprite_SetMode` `0x52CF60` into ten records,
   `UiSprite_Draw` `0x52CFE0` into 74 (every constant index at the 131 call
-  sites is inside), `FieldPanel_KindPoints` `0x52CE60` by a kind byte,
+  sites is inside), `FishingPanel_KindPoints` `0x52CE60` by a kind byte,
   `ExtraSlots_PickItem` `0x52A8F0` by `+0x36` / `+0x3A` and by an id - in place
   in the image or the save block, the same on both sides.
 - E1G (§6 L3, reads): the record numbers at `0x66AD10 + 10 * row + k` and the
   record at `0x66AB58 + 8 * number` - a pick past the row count or an entry
   byte 0xFF reads past the table's 55 (inside `.data`); kept unchecked as
   FE2's `TradeRecord` is.
-- E2E (§7): `EffectKind48_State7_Swell` `0x478A40`'s two eight-byte tables by
+- E2E (§7): `EffectKind49_V4Swell` `0x478A40`'s two eight-byte tables by
   `+9` (0..5 in play); `EffectSphere_Draw` `0x47A780` trusts its quads' vertex
   numbers (only `EffectSphere_Build` `0x47A560` writes them, below 0x1E2).
 - E2G (§7): kind 0x54's `+0xB` into the thirty `Sprite_Objects` (area 8 stores
   the active member's index, in range only while that member is a field
   object of the pool); kind 0x5B's `+0xB` into area 75's two slots.
-- E3A (§6): kind 0x61's `+7` past `ObjTrio`'s three; the frame byte past the
+- E3A (§6): kind 0x61's `+7` past `Party_Members`'s three; the frame byte past the
   two frames; a mote's `+1` past `EffectKind68_MoteStates`' three.
 - E3B (§7 item 4): `EffectKind63_End` `0x482650` and `_RefreshSprites`
-  `0x4826B0` walk `ObjTrio` by `Field_MemberCount` (writes past three; the
+  `0x4826B0` walk `Party_Members` by `Field_MemberCount` (writes past three; the
   count is at most three in play).
 - E3C (§7): kind 0x6D's block `0x92C780 + 0x500 * +6` (no spawner found to say
   how many blocks there are; the next pool, `0x92D1DC`, starts inside the
   third), its shape `+4` into eight rows, kind 0x6F's colour `+6` into one row,
-  `Party_MemberAt`'s answer into `ObjTrio`.
+  `Party_MemberAt`'s answer into `Party_Members`.
 - E3D (§7): kind 0x7D's `+6`, which area 170's case 40 stores as the message
   word's low byte less 0xB: `EffectKind7D_Input` `0x486690` writes the turn to
   `0x675DC8 + +6` (a byte below 0xB or above 0xD writes past the three dials)
@@ -5321,13 +5321,13 @@ bound (the original reads, or writes, what follows):
   `0x7E01C0`.
 - E4B (§6, §7): its indexes, all kept in range by the band's own code.
 - E4D (§7): kind 0x96's index (kept 0..7 by its own wrap); `Field_MemberCount`
-  into `ObjTrio`.
+  into `Party_Members`.
 - E5A (§7): `+0x36` into sub-kind 5's rows (5), sub-kind 6's flags, rectangles
   and part runs (3), `+0x3A` into the levels (4), `+0xB` into sub-kind 7's
   doors (3), `+9` into `_Topple`'s (0x29) and `_Crash`'s (0xE) tables, `+2`
   into `_Pattern`'s heights and the `Cond_ByteFE` values, the door variant
   into `0x65DF2C` (32); `Gfx_ClutStripCopy16` `0x4FDB70` past its strip
-  (`EffectKind18_05_FadeIn` `0x4FD910`'s slot goes negative past `+9` 44; the
+  (`EffectKind18Sub05_FadeIn` `0x4FD910`'s slot goes negative past `+9` 44; the
   state resets `+9` past 0x1E). "In play each byte comes from the same tables
   or a bounded count."
 - E5B (§7): sub-kind 0x0D's glow by the column `+0x36` and its frames by
@@ -5504,9 +5504,9 @@ states that only call them are not listed):
   EffectKind48_FindFreeSpark `0x478320`, EffectKind49_V2Launch `0x4786A0`,
   EffectKind49_V2Fly `0x478720`, EffectKind49_V2Rise `0x4787F0`,
   EffectKind49_V2Sink `0x478840`.
-- E2E ([`effect_2e.md`](effect_2e.md), 9): EffectKind48_State7_Start
-  `0x4789D0`, EffectKind48_State8_Start `0x478B50`, EffectKind48_State9_Emit
-  `0x478CC0`, EffectKind48_State12_Start `0x478F10`, EffectSphere_Build
+- E2E ([`effect_2e.md`](effect_2e.md), 9): EffectKind49_V4Start
+  `0x4789D0`, EffectKind49_V5Start `0x478B50`, EffectKind49_V6Emit
+  `0x478CC0`, EffectKind49_V9Start `0x478F10`, EffectSphere_Build
   `0x47A560`, EffectSphere_Draw `0x47A780`, EffectKind4A_Follow `0x47A9C0`,
   EffectKind4A_TrailInit `0x47AC80`, EffectKind4B_Start `0x47AA70`.
 - E2F ([`effect_2f.md`](effect_2f.md), 8): EffectKind52_Trail `0x47C160`,
@@ -5875,7 +5875,7 @@ not say).
 **Established:**
 
 - E2G: kind 0x15's `EffectKind15_WaitPose4` `0x47E370` and `_WaitPose8`
-  `0x47E5B0` point `Field_State` and `Sprite_Current` at `ObjTrio` record 1
+  `0x47E5B0` point `Field_State` and `Sprite_Current` at `Party_Members` record 1
   before testing its animation and return without putting `Sprite_Current`
   back while the animation has not run through; `Field_State` is left on the
   member on every path of the kind.
@@ -5907,7 +5907,7 @@ E6B's §8).
 - E3D: `EffectKind7D_SetMap` `0x486D60` rewrites a dword of the area block by
   `AreaMap_Header`'s arithmetic over a cell word the map file supplies - right
   for area 170's map, anywhere for another (DIV-0062's site).
-- E5A: `EffectKind18_06_SetMap` `0x4FE040` writes height bytes at
+- E5A: `EffectKind18Sub06_SetMap` `0x4FE040` writes height bytes at
   `AreaMap_Header + 4 * AreaMap_HeightBase` with no bound on the base word -
   in play the area's own rows, "not a defect by itself".
 - E5B: the gates write `AreaMap_Bytes + z * width + x` (and the neighbour)
@@ -5965,18 +5965,18 @@ E5A, E5C, E5E, E5G, E6B, E6C and E6D. D101's kind.
 - Vertices whose fourth word, and flag pointers, are never written:
   `EffectKind53_Beam` `0x47D650` (E2F), `EffectKind9D_Project` `0x48A2A0`
   (E4B: also a fourth argument the port's `Gte_RotTransPers` does not take),
-  E5A's `_DrawPanel` callers, `EffectKind18_08_DrawTilted` `0x4FEC20` and
-  `EffectKind18_0A_DrawDoor` `0x4FF150` (DIV-0023's pad; no GTE function of
+  E5A's `_DrawPanel` callers, `EffectKind18Sub08_DrawTilted` `0x4FEC20` and
+  `EffectKind18Sub0A_DrawDoor` `0x4FF150` (DIV-0023's pad; no GTE function of
   ours reads it).
 - Stale upper bytes: E1A's coordinates pushed with `Sprite_Current`'s or a
   callee's high half for `0x469750`, `0x468AC0`, `0x469210`, `0x468C50`,
-  `0x468F00`, `FieldPanel_*` and `Text_DrawAt`, and kind 0xC's `flip` a stale
+  `0x468F00`, `FishingPanel_*` and `Text_DrawAt`, and kind 0xC's `flip` a stale
   stack word (§6 item 4; E1B §2 reads the callees: they take the low bits);
   `EffectKind52_TrailDraw` `0x47D220`'s shade dword (E2F);
-  `EffectKind18_0A_DrawDoor`'s dy (`mov dl` over `Prim_SetTexture`'s `edx`,
+  `EffectKind18Sub0A_DrawDoor`'s dy (`mov dl` over `Prim_SetTexture`'s `edx`,
   E5A).
-- Argument slots reused as locals or flag outs: `EffectKind18_04_DrawPanel`
-  `0x4FD6A0` and `EffectKind18_08_DrawTilted` (E5A), `EffectKind18Sub50_DrawWall`
+- Argument slots reused as locals or flag outs: `EffectKind18Sub04_DrawPanel`
+  `0x4FD6A0` and `EffectKind18Sub08_DrawTilted` (E5A), `EffectKind18Sub50_DrawWall`
   `0x501850` (E5C), kind 0x8E's `_DrawFan` (E4C), `EffectKind18Sub40_Draw`
   `0x50FAE0` (E6B), E3C's `EffectKind6F_PushParty` `0x4849A0` (its whole slot to
   `Member_SetState2_8`; the upper bytes are 0).
@@ -6737,7 +6737,7 @@ sections). Kept in each; none is known to show.
 - `EffectKind24_Shrink` `0x46F8B0` stores 0 to `+0x12` (already 0) when `+0x14`
   goes below 0 and leaves `+0x14` negative (no effect: the next state
   releases; control 38); the rays are drawn from the
-  leader (`0x46FAE0` reads `ObjTrio`), not from the kind-0x23 record that
+  leader (`0x46FAE0` reads `Party_Members`), not from the kind-0x23 record that
   spawned them - "the owner's to say"; `EffectKind26_DrawBand` `0x46FFB0`'s
   outer shade wraps past t = 0x500, which its one caller never passes (E1D).
 - `ExtraSlots_PickItem` `0x52A8F0`'s two slots are not symmetric: the kind-0xB
@@ -9665,7 +9665,7 @@ first-round pairs are two wrong and two right - `0x433810` and `0x435CF0`
 are retired (`0x433810` cites `0x801E722C` now); `0x45BFA0` and `0x52D140`
 were read against BATTLE section 3's function at the same address, not their
 own overlay (COMMU02, AREA030), and against those they are
-`CommuHitBlow_Lost` and `FieldPanel_DrawKindRow` exactly. Seven of the
+`CommuHitBlow_Lost` and `FishingPanel_DrawKindRow` exactly. Seven of the
 second-round "unrelated bodies" (`0x42EF50`, `0x42FAF0`, `0x4363E0`,
 `0x441550`, `0x442080`, `0x445640`, `0x581ED0`) are the same artefact and
 stand; the check retires the rest it can reach (38 pairs in all; 3,292
@@ -10145,14 +10145,14 @@ both tables by address before each release (`sound_sp::Released`,
 `sound_st::Released`), and the remembered volume and pan die with the buffer.
 Re-run of the end batch after it.
 
-## D355 — The Skill Notes count prints its total from our stack: "0/144", or a large negative (ours, the takeover of `SharedList_DrawList`; fixed 2026-10-24, issue #118)
+## D355 — The Skill Notes count prints its total from our stack: "0/144", or a large negative (ours, the takeover of `SkillNotes_DrawList`; fixed 2026-10-24, issue #118)
 
 **Seen:** issue #118 (2026-10-24, ScrubOasis, the 10/22 build): scrolling the
 camp's Skill Notes, the count box under the list read `9/-` and ten more digits
 running past the box. Here, the `camping` save scrolled (an empty list): `0/144`.
 
 **Established:** the box's format is `0x6639C8`, `"%3d/%3d"` - two numbers.
-Capcom's `SharedList_DrawList` (`0x585090`) passes one: it pushes `0x80` at
+Capcom's `SkillNotes_DrawList` (`0x585090`) passes one: it pushes `0x80` at
 `0x5852D8`, then the three arguments of `0x591AC0` (the count), pops those three,
 and pushes the count, the format and the buffer for `Crt_sprintf` (`0x5852EE..
 0x5852FE`) - so the `0x80` left on the stack is the format's second number, and
@@ -10161,7 +10161,7 @@ the original prints `n/128`. Our takeover (`src/game/field_s.cpp`, round twelve,
 the second `%d` read whatever our compiled frame held there. The `field_s` fuzz
 could not see it: both sides make a three-argument call, and the stand-in
 compares the arguments the call passes. Hosted with
-`BOF3X_ORIGINAL=SharedList_DrawList`, the same scroll reads `0/128`.
+`BOF3X_ORIGINAL=SkillNotes_DrawList`, the same scroll reads `0/128`.
 
 **Status:** ours; fixed 2026-10-24: the call passes `0x80` as the second number,
 as the other two users of the format already do (`field_o.cpp`'s item panel,
@@ -10323,15 +10323,15 @@ none of the game's.
    rows of the first runs had cast nothing; which half depended on the
    chunk's parity, and that parity is why the PC passed Howling (cast after
    an uncast Ovum) and the disc failed it (cast Ovum the round before).
-2. Ovum's target carries status 0x800 for five rounds (`BattleStep_Restore800`)
+2. Ovum's target carries status 0x800 for five rounds (`BattleStep_EggHatch`)
    and `Battle_BuildEntryOrder` leaves it out of the cross, so the round
    after Ovum had two crosses; the recipe's third Defend block pressed into
    the next round's first cross and then waited for the input phase to end
    while the game waited at the second cross. The sound banks "loading
    during the Defends" were the commit's `BATL_SE.DAT` one Defend early.
-3. Howling puts the other members to sleep (status `+0x90` 0x20, the bit
+3. Howling confuses the other members (status `+0x90` 0x20, the bit
    `BattleInput_NextMember` skips; Bone Dance the same) for as many rounds
-   as `BattleStep_PartyWake20`'s roll takes - 750 frames on the probe, four
+   as `BattleStep_PartyConfusionEnd`'s roll takes - 750 frames on the probe, four
    rounds of the fight running by itself - longer than the sweep's wait.
 
 **Status:** harness; fixed in `tools/spell_sweep.py` the same evening: the
@@ -10341,7 +10341,7 @@ party's low status byte cleared after the shots, and each cast confirmed by
 waiting for the enemy's command kind to read 4 before the shots. Ovum,
 Howling and Bone Dance then cast in one chunk on both installs; the whole
 enemy side re-run on both ([`spell-sweep.md`](spell-sweep.md) 6.3). The
-game's behaviour - the EX round, the egg, the sleep and its roll - is
+game's behaviour - the EX round, the egg, the confusion and its roll - is
 Capcom's as read in `battle_damage.cpp`, `battle_setup.md` and
 `battle_phases.cpp`, and nothing of it is changed.
 ## D393 — Super Combo's prompt text is blank on a disc-built install (ours, the language build; fixed by DIV-0064's 2026-10-26 amendment, label group 24)
@@ -10913,7 +10913,7 @@ evening** on the 64-bit build in `game\`: the Capcom movie shows.
 on the US PlayStation. Not played on the PC.
 
 **Established (2026-11-08, read):** `Field_PartySetUp` `0x533110` (US
-`func_801BFF9C`, matching), leader-alone branch: `ObjTrio[0].char_index = 0`,
+`func_801BFF9C`, matching), leader-alone branch: `Party_Members[0].char_index = 0`,
 member count 1, rows 1 and 2 untouched. `HealAll` in `src/game/rest_2d.cpp` (US
 `func_801E7A60`, `func_801E7B48`, matching) walks those indexes for
 `Party_Count(0)` members. The branch also runs on input flag 8, areas 0xBD and
@@ -12607,3 +12607,69 @@ inside a restore; the refusals on Linux, macOS and Android (the catcher's own
 test passes on Linux). The movies, the notices' cards and sound, and the small
 texts and lists are not guarded: such an error ends the game, but the log now
 says where.
+
+## D452 — Iceblast on a Dodai: a wedge of the ice cone is missing at the platform's front edge (Capcom's, on the PC and the PlayStation; found 2026-12-29, not fixed)
+
+**Seen:** the owner, in a recording (about 18:35): in the Contest's fight 18, Nina's
+Iceblast on Dodai 1 builds "and skips a section around a platform's front edge".
+Reproduced by the Pi session with a crafted save (`ib18`, from `PreEmitai`).
+
+**Whose it is: Capcom's.** The same save and inputs on 2026-12-29 (Windows, `--wide 0`,
+`BOF3X_LAYERING=0`), and all three draw the same split:
+
+- Capcom's code in `BOF3.exe` (`--original "*,-Game_Clock"`, 10,087 functions off) and
+  ours, at the same recipe frames. The one frame examined closely (1258) differs only in
+  the ice's line width (as DIV-0079 makes it), text and sprite edges.
+- The PlayStation (the US disc in Mednafen, the save put on a memory card, Iceblast and AP
+  set in the save). Compared by eye.
+
+**Cause, measured: the draw order is by map row, and a row knows nothing of height.**
+
+1. `MapView_LinkPrimAt` `0x572FA0` puts each ice face in the list of row `cell x + cell z`
+   (less the view's origin, plus 2), taken from **one corner** of the face. Its height is
+   not an input. The PlayStation's twin (US `0x80155A08`, JP `0x801564C4`) computes the
+   same sum and appends to the same kind of list; read from a Mednafen save state.
+2. A sprite is one picture in one row (`Sprite_UpdateScreen` `0x588F20`, the same sum).
+   Dodai 1 with his platform is one sprite, Claw another. They stand on the same map cell
+   (193.5, 15.5), at heights 0 and 512, so both are in row 22.
+3. `Sprite_DrawPass` `0x593060` draws a row's linked primitives, then its sprites, then
+   the next row. So every face of rows 20 to 22 is painted over by the two sprites, and
+   every face of rows 23 and 24 is painted over them.
+4. Nothing corrects this per pixel. The PlayStation's GPU has no depth buffer. The PC
+   keeps a depth at each corner of a face, but no depth test is made with it (the render
+   layer has none, [`render-backend.md`](render-backend.md)).
+
+The cone narrows as it rises, so its upper rings close in on the target's own cell and
+fall into row 22. At frame 1240 row 22 holds 6 of the logged faces; at 1258 it holds 17,
+and **15 of those 17 are nearer the camera than Dodai's sprite**, yet are drawn before it
+(23 of the 33 faces in rows 20 to 22). That is the missing wedge, and why it moves as the
+ice grows.
+
+**Would real depth mend it? Yes, for the wedge.** The two frames were composed again
+offline from the logged faces, changing only which face is in front. With the row rule
+the composition gives the game's own picture (median error 0 over the two sprites; the
+ice's white lines are left out). Then:
+
+| Rule | Frame 1240 (low cone) | Frame 1258 (tall cone) |
+|---|---|---|
+| a depth test, one depth for each sprite | agrees with the game on 90% of the ice over the sprites | agrees on 70%; the wedge is filled |
+| a depth test, the platform as a solid | agrees on 96% | agrees on 78%; the wedge is filled but for a corner of the platform |
+
+So part of what looks wrong is right: **while the cone is low, the platform really is in
+front of it** and hides it under any rule. The fault is the wedge that stays hidden once
+the ice stands in front of and above the platform. The platform's shape is an estimate from its
+silhouette, tried two ways with the same agreement.
+
+**Class:** the painter's order of D199 and of
+[`sprite-draw-order.md`](sprite-draw-order.md) 18, here with an effect that stands round
+a tall sprite. Other effects linked by cell round a tall or raised target can be expected
+to do the same; not surveyed.
+
+**Status:** logged, not fixed (the owner, 2026-12-29: "for now we'll just log it"). A fix
+would be an Intent divergence with a ledger entry. A depth test for the whole picture is
+not a small one: every sprite is a flat picture with a single depth, and much of the
+game's layering relies on the row order. The staged idea is [`IDEAS.md`](IDEAS.md) I84.
+
+**Evidence:** `BOF3X_DRAWORDER=1240-1258:0,20,115,130` and `BOF3X_STATEHASH_DUMP` at those
+frames; the recordings, logs and the composing scripts are in `D:\bof3x-runs\dodai` on the
+owner's desktop (game data, not committed).

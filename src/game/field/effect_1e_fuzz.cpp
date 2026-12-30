@@ -6,7 +6,7 @@
 // scenario (2026-09-29) with the names given; every extent agrees with the
 // code (the cut's sizes are the catalog's, padding included). All 48 are
 // kSprite: the leader's state 9 runs them with Sprite_Current the leader's
-// ObjTrio record (Field_LeaderFrame), not an effect record, so the group is not
+// Party_Members record (Field_LeaderFrame), not an effect record, so the group is not
 // in effect mode - its cells are listed here (docs/effect_1e.md section 4).
 #include <cstdint>
 #include <cstring>
@@ -170,7 +170,7 @@ U HoldTestEffect(const U*, U answer) {
 U EffectsStepEffect(const U*, U answer) {
     const U h = sh::Noise();
     if (h & 1) Mem(Effect_Objects_addr + 0xb)[0] = static_cast<unsigned char>(h & 2 ? 0 : h >> 8);
-    if (h & 4) Mem(Effect1e_Pose_addr)[0] = static_cast<unsigned char>((h >> 16) % 3);
+    if (h & 4) Mem(FishingPanel_Pose_addr)[0] = static_cast<unsigned char>((h >> 16) % 3);
     return answer;
 }
 // Louder, a quarter of the time each, for the re-reads the group's cases 0 and
@@ -188,7 +188,7 @@ U PoseSoundEffect(const U*, U answer) {
     if (h % 4 == 0) SetLong(Mem(Effect_Objects_addr + 0x10), static_cast<std::int32_t>((h >> 8) & 1 ? 0u : h >> 12));
     return answer;
 }
-// The round's clone (Seed's k). FieldPanel_DrawBox3 under FishingPanel_S1Out:
+// The round's clone (Seed's k). FishingPanel_DrawBox3 under FishingPanel_S1Out:
 // half the time record +6 turned over (S1Out reads it again after the box at
 // the slide's end; the harness's case 4 reached that twice in 3,000 rounds:
 // control C61, docs/round-14-cleanup.md section 7).
@@ -207,15 +207,15 @@ const sh::Callee kCallees[] = {
     // does not register), with the width each reads (docs/effect_1e.md
     // section 3): x and y reach 0x52CFE0's movsx and Text_DrawAt's words, the
     // kind, count and row are bytes, the message id a word
-    {E_OURS(FieldPanel_DrawBox3), 2, {kAll, kAll}, kG, 0, 0, {}, &Box3Effect},
-    {E_OURS(FieldPanel_DrawBox2), 2, {kAll, kAll}, kG, 0, 0},
-    {E_OURS(FieldPanel_DrawHeader), 2, {0xFFFF, 0xFFFF}, kG, 0, 0},
-    {E_OURS(FieldPanel_DrawKindIcon), 3, {0xFFFF, 0xFFFF, 0xFF}, kG, 0, 0},
-    {E_OURS(FieldPanel_DrawKindRow), 3, {0xFF, 0xFF, 0xFF}, kG, 0, 0},
-    {E_OURS(FieldPanel_DrawTotal), 2, {0xFFFF, 0xFFFF}, kG, 0, 0},
-    {E_OURS(FieldPanel_DrawMessage), 3, {0xFFFF, 0xFFFF, 0xFFFF}, kG, 0, 0},
-    {E_OURS(FieldPanel_DrawShade), 0, {}, kG, 0, 0},
-    {E_OURS(FieldPanel_DrawBlink), 0, {}, kG, 0, 0},
+    {E_OURS(FishingPanel_DrawBox3), 2, {kAll, kAll}, kG, 0, 0, {}, &Box3Effect},
+    {E_OURS(FishingPanel_DrawBox2), 2, {kAll, kAll}, kG, 0, 0},
+    {E_OURS(FishingPanel_DrawHeader), 2, {0xFFFF, 0xFFFF}, kG, 0, 0},
+    {E_OURS(FishingPanel_DrawKindIcon), 3, {0xFFFF, 0xFFFF, 0xFF}, kG, 0, 0},
+    {E_OURS(FishingPanel_DrawKindRow), 3, {0xFF, 0xFF, 0xFF}, kG, 0, 0},
+    {E_OURS(FishingPanel_DrawTotal), 2, {0xFFFF, 0xFFFF}, kG, 0, 0},
+    {E_OURS(FishingPanel_DrawMessage), 3, {0xFFFF, 0xFFFF, 0xFFFF}, kG, 0, 0},
+    {E_OURS(FishingPanel_DrawShade), 0, {}, kG, 0, 0},
+    {E_OURS(FishingPanel_DrawBlink), 0, {}, kG, 0, 0},
     // standard ones re-listed with the width the callee reads
     {E_OURS(Text_DrawAt), 5, {0xFFFF, 0xFFFF, 0xFF, kAll, kAll}, kG, 0, 0},   // x, y words (0x516B30), colour & 0xFF
     {E_OURS(Inventory_Remove), 3, {0xFF, 0xFF, 0xFF}, kF, 0, 0},              // 0x591B60 reads three bytes
@@ -292,7 +292,7 @@ void SeedRecord(unsigned char* s) {
 }
 
 void Seed(unsigned k) {
-    // the leader (Field_LeaderFrame runs ObjTrio's first record); the
+    // the leader (Field_LeaderFrame runs Party_Members's first record); the
     // disturbance moves Sprite_Current among the first four sprite records
     Sprite_Current = sh::Often() ? sh::ObjectOf(0) : sh::SpriteRecord(sh::Next());
     for (unsigned i = 0; i < 3; ++i) SeedRecord(sh::ObjectOf(i));
@@ -302,19 +302,19 @@ void Seed(unsigned k) {
     // the picked sprite record, its kind below 0x74 (the best counts 0x9040EC +
     // kind stay in the save block's region) and its count near +9
     const unsigned pick = sh::Next() % at::kSpriteCount;
-    Mem(Effect1a_PanelObject_addr)[0] = static_cast<unsigned char>(pick);
+    Mem(FishingPanel_Object_addr)[0] = static_cast<unsigned char>(pick);
     unsigned char* const p = rv::Bytes(&Sprite_Objects[pick]);
     p[6] = static_cast<unsigned char>(PickOf(0x16, 0x16, sh::Next() % 0x16, sh::Next() % 0x16, sh::Next() % 0x74));
     SetWord(p + 0x9C, PickOf(s[9], s[9] + 1u, s[9] - 1u, sh::Next() & 0xFF, sh::Next()));
     Mem(::bof3::Img(at::kBestCounts.v) + p[6])[0] = static_cast<unsigned char>(PickOf(p[0x9C], p[0x9C] - 1u, p[0x9C] + 1u, 0, sh::Next()));
     // the record pointers into the scratch buffers
-    sh::SetPointer(Effect1a_PanelScript_addr, sh::Scratch(0) + sh::Next() % 0x30);
-    sh::SetPointer(Effect1a_PanelSet_addr, sh::Scratch(1) + sh::Next() % 0x28);
-    unsigned char* const a = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(Effect1a_PanelScript_addr)))));
-    unsigned char* const b = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(Effect1a_PanelSet_addr)))));
+    sh::SetPointer(FishingPanel_Script_addr, sh::Scratch(0) + sh::Next() % 0x30);
+    sh::SetPointer(FishingPanel_Set_addr, sh::Scratch(1) + sh::Next() % 0x28);
+    unsigned char* const a = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(FishingPanel_Script_addr)))));
+    unsigned char* const b = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(FishingPanel_Set_addr)))));
     a[3] = static_cast<unsigned char>(PickOf(0, 1, 2, 3, sh::Next()));
     b[0x11] = static_cast<unsigned char>(PickOf(0, 1, 8, 0xF, 0x10, sh::Next()));
-    Mem(Effect1e_Blink_addr)[0] = static_cast<unsigned char>(PickOf(0, 1, sh::Next()));
+    Mem(FishingPanel_Blink_addr)[0] = static_cast<unsigned char>(PickOf(0, 1, sh::Next()));
     // the effect records' bytes the stages compare
     Mem(Effect_Objects_addr + 0x1)[0] = static_cast<unsigned char>(PickOf(3, 3, 0, sh::Next()));
     Mem(Effect_Objects_addr + 0x181)[0] = static_cast<unsigned char>(PickOf(0, 0, 4, 6, sh::Next()));
@@ -359,7 +359,7 @@ void Disturb(U h) {
     case 0: Mem(Effect_Objects_addr + 0x201)[0] = static_cast<unsigned char>(b % 5); break;
     case 1: Mem(0x903850)[0] = static_cast<unsigned char>(b & 1); break;
     case 2: Mem(Effect_Objects_addr + 0xb)[0] = static_cast<unsigned char>(b & 1 ? 0 : b); break;
-    case 3: Mem(Effect1e_Pose_addr)[0] = static_cast<unsigned char>(b % 3); break;
+    case 3: Mem(FishingPanel_Pose_addr)[0] = static_cast<unsigned char>(b % 3); break;
     case 4: Sc()[9] = static_cast<unsigned char>(b % 9); break;
     case 5: Sc()[0xB] = static_cast<unsigned char>(b % 3); break;
     case 6: Sc()[6] = static_cast<unsigned char>(b & 1); break;
@@ -371,7 +371,7 @@ void Disturb(U h) {
     }
     case 9: SetLong(Mem(Effect_Objects_addr + 0x10), static_cast<std::int32_t>(b & 1 ? 0u : h >> 4)); break;
     case 10: Mem(Effect_Objects_addr + 0x181)[0] = static_cast<unsigned char>(b & 1 ? 0 : b); break;
-    case 11: Mem(Effect1a_PanelObject_addr)[0] = static_cast<unsigned char>(b % at::kSpriteCount); break;
+    case 11: Mem(FishingPanel_Object_addr)[0] = static_cast<unsigned char>(b % at::kSpriteCount); break;
     default: break;
     }
 }

@@ -238,7 +238,7 @@ void Disturb(U h) {
     const unsigned v = (h >> 8) & 0xFF;
     unsigned char* const s = Sprite_Current;
     switch ((h >> 16) % 9) {
-    case 0: B(ObjTrio_addr + 0x4) = static_cast<unsigned char>(v & 1 ? 2 : v); break;
+    case 0: B(Party_Members_addr + 0x4) = static_cast<unsigned char>(v & 1 ? 2 : v); break;
     case 1: B(::bof3::Img(at::kItemIds.v) + (h >> 24) % 0x80) = static_cast<unsigned char>(v % at::kAccessoryCount); break;
     case 2: B(::bof3::Img(at::kItemCounts.v) + (h >> 24) % 0x80) = static_cast<unsigned char>(v % 4); break;
     case 3: B(Config_WindowColour_addr) = static_cast<unsigned char>(v % 16); break;
@@ -268,8 +268,8 @@ void Seed(unsigned k) {
         if (sh::Next() % 3 == 0) B(::bof3::Img(at::kItemCounts.v) + i) = static_cast<unsigned char>(sh::Next() % 3);
     }
     B(Config_WindowColour_addr) = static_cast<unsigned char>(sh::Next() % 16);
-    B(ObjTrio_addr + 0x3) = static_cast<unsigned char>(PickOf(2, 3, 4, sh::Next()));
-    B(ObjTrio_addr + 0x4) = static_cast<unsigned char>(sh::Half() ? 2 : sh::Next() % 4);
+    B(Party_Members_addr + 0x3) = static_cast<unsigned char>(PickOf(2, 3, 4, sh::Next()));
+    B(Party_Members_addr + 0x4) = static_cast<unsigned char>(sh::Half() ? 2 : sh::Next() % 4);
     switch (k) {
     case kListOpen:
     case kListShow:

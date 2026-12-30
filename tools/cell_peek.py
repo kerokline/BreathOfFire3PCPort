@@ -9,7 +9,7 @@
 Read-only, as tools/mem_watch.py (the process access of tools/task_stacks.py):
 nothing is written to the game and no input is sent. Prints the area number
 (Game_AreaNumber), the map's width and height (AreaMap_Header +0, +1), the
-leader's cell and facing (ObjTrio[0] +0x36 / +0x3A / +8), the view focus
+leader's cell and facing (Party_Members[0] +0x36 / +0x3A / +8), the view focus
 (Field_Kind2X / Z high words) and the byte plane AreaMap_Bytes around the
 leader, the leader's own cell in brackets. Rows are z, columns x; '..' is 0.
 
@@ -29,7 +29,7 @@ AREA = 0x904EFC        # Game_AreaNumber (u16)
 HEADER = 0x8CB580      # AreaMap_Header (width, height bytes)
 BYTES_PTR = 0x905D94   # AreaMap_Bytes (pointer)
 CORNERS = 0x8CB5B0     # AreaMap_Corners: a dword per cell, its bytes the corner heights AreaMap_Elevation sums
-TRIO = 0x802D40        # ObjTrio[0], a records::PartyMember
+TRIO = 0x802D40        # Party_Members[0], a records::PartyMember
 KIND2Z, KIND2X = 0x905E60, 0x905E64
 
 

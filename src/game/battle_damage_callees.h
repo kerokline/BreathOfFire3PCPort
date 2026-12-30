@@ -15,10 +15,10 @@ namespace battle_damage {
 
 namespace at {
 
-// The party: ObjTrio 0x802D40, three objects 0x14C apart, the working record
+// The party: Party_Members 0x802D40, three objects 0x14C apart, the working record
 // (PartyWorkingRecords 0x802D50) at +0x10 of each. Offsets below are the
 // working record's, so the object's first byte is -0x10.
-// kParty: now ObjTrio[0].step_z (symbols.toml).
+// kParty: now Party_Members[0].step_z (symbols.toml).
 constexpr std::uint32_t kPartyStride = 0x14C;
 constexpr int kPPresent = -0x10;     // u8, bit 0: in the battle
 constexpr int kPCureId = -0x0B;      // u8, what 0x44F4B0 is handed when a status is cured
@@ -76,18 +76,18 @@ constexpr ::bof3::image::Va kPartyCount{0x904AB0};    // u8 (PSX 0x801462EC)
 constexpr ::bof3::image::Va kEntryOrder{0x904AB6};    // 3 actor bytes, 0xFF-ended (PSX 0x801462F2)
 // kEntryCount: now BattleActorCopies_EntryCount (symbols.toml). u8 (PSX 0x801462FF)
 constexpr ::bof3::image::Va kTurnOrder{0x904ACC};     // 11 actor bytes (PSX 0x80146308)
-// kTurnCursor: now BossSe_RoundSlot (symbols.toml). u8 (PSX 0x8014631E)
-// kTurnCount: now BattleDamage_TurnCount (symbols.toml). u8 (PSX 0x8014631F)
+// kTurnCursor: now Battle_TurnCursor (symbols.toml). u8 (PSX 0x8014631E)
+// kTurnCount: now Battle_TurnCount (symbols.toml). u8 (PSX 0x8014631F)
 // kSideOut: now BattlePhases_Initiative (symbols.toml). u8: 1 the enemies may not act, 2 the party, 3 neither
 constexpr ::bof3::image::Va kActing{0x904B34};        // u8 the acting actor, then u8 its kind (4 an ability)
 // kItemCommand: now BattleSprites_Action (symbols.toml). pointer: +2 a u16 (category << 8 | item)
 constexpr ::bof3::image::Va kTarget{0x904B54};        // u8 the target of the result (PSX 0x80146390)
 // kResult: now BattleDamage_Result (symbols.toml). pointer: the result record, +4 HP and +6 AP delta
-// kGate: now BattlePhases_B7A (symbols.toml). u8: when set, an actor takes part only with flag 0x8000
+// kGate: now Battle_ExtraRound (symbols.toml). u8: when set, an actor takes part only with flag 0x8000
 constexpr ::bof3::image::Va kAbility{0x904B80};       // u16 the ability id (PSX 0x801463BC)
 // kGate2: now BattleFlow_AnimGate (symbols.toml). u8: when set, an actor acts only with flag 0x10 (PSX 0x801463CA)
 constexpr ::bof3::image::Va kTurnCounter{0x904B90};   // u32 (PSX 0x801463CC)
-// kAiByteB97: now BattleDamage_AiByteB97 (symbols.toml). u8, AI opcode 0x27
+// kAiByteB97: now EnemyAI_Flag (symbols.toml). u8, AI opcode 0x27
 constexpr ::bof3::image::Va kCuredBits{0x904B9A};     // u16, |0x40 / |0x20 when a hit cures a status
 // kPartyCut: now Cond_Flags[0xd0] (symbols.toml). u8, 2: a quarter off damage to the party (PSX 0x80144F54)
 constexpr ::bof3::image::Va kInstantKill{0x8031F3};   // u8, set with the flag-0x100 kill (PSX 0x801483BF)
@@ -106,7 +106,7 @@ constexpr ::bof3::image::Va kSkillHandler{0x64E540};   // u8 per ability id: the
 constexpr ::bof3::image::Va kItemHandlers{0x64E72C};   // 4 pointers to u8 per item id, by category
 // kHandlers: now Effect_Handlers (symbols.toml). 130 effect handlers
 constexpr unsigned kHandlerCount = 130;
-constexpr ::bof3::image::Va kPowerVariance{0x64E94C};  // u16 x 8: 85..120 percent (Effect_SkillDamage)
+constexpr ::bof3::image::Va kPowerVariance{0x64E94C};  // u16 x 8: 85..120 percent (Effect_AbilityDamage)
 constexpr ::bof3::image::Va kElementTable{0x64E95C};   // s16 per affinity class (Battle_ElementAffinity)
 constexpr ::bof3::image::Va kHealTable{0x64E99C};      // s16 per holy class (Effect_HealAmount)
 constexpr std::uint32_t kWeaponElement = 0x13;      // NameTable_Weapons record +0x13

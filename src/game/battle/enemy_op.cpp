@@ -64,7 +64,7 @@ unsigned char* Enemy() { return reinterpret_cast<unsigned char*>(BattleE3_Curren
 // address them (32-bit wrap: an index below its base reads below the array).
 unsigned char* EnemyObj(U index) { return move_script::At(::bof3::Img(Battle_Enemies_addr) + index * battle_e2::at::kEnemyStride); }
 
-unsigned char* Member(U index) { return move_script::At(::bof3::Img(ObjTrio_addr) + index * battle_e2::at::kPartyStride); }
+unsigned char* Member(U index) { return move_script::At(::bof3::Img(Party_Members_addr) + index * battle_e2::at::kPartyStride); }
 
 unsigned char* Task(U slot) { return move_script::At(::bof3::Img(BattleTask_Slots_addr) + slot * battle_e2::at::kTaskStride); }
 
@@ -259,7 +259,7 @@ template <typename T> T Fn(std::uint32_t address) { return CodeFn(T, address); }
 const Callees kOriginals = {
     BattleEnemy_SetAnimation, BattleEnemy_ScriptTick, BattleEnemy_ScriptTickOnce, BattleEnemy_Chance70,
     Battle_EnemyDefeated,
-    Sprite_ScriptTickOnce, Battle_StatusTint, Sprite_SetTint, Tint_Release, Sprite_ReleaseTint, Battle_ApplyDamage,
+    Sprite_ScriptTickOnce, Battle_PoisonTint, Sprite_SetTint, Tint_Release, Sprite_ReleaseTint, Battle_ApplyDamage,
     Effect_ApplyResult, Fn<unsigned (__cdecl*)(unsigned, unsigned)>(::bof3::Code(kItemClass.v)), Battle_SetDamagePopup,
     Fn<void (__cdecl*)(unsigned, unsigned)>(::bof3::Code(kApPopup.v)), EnemyAI_TurnCheck, Fn<void (__cdecl*)(unsigned)>(::bof3::Code(kPlayCue.v)),
     Sound_PlayEffect, Battle_PlayHitSound, Battle_SetHitPopup, Battle_ClearActorBit,
@@ -611,11 +611,11 @@ extern "C" void __cdecl EnemyOp_StepDispatch(void) { EntryEnemyAiOps(::bof3::Img
 // original 0x436110 (PSX 0x801E3184): step 0. The enemy's animation table
 // +0xFC = 0x64B078 (the bytes 0..7); the dwords 0x904B64 / 0x904B68 =
 // 0x437720 / 0x437750; animation 0; Sprite_Current +0 |= 0x40;
-// Battle_StatusTint(the enemy's status word +0x92); step +1 on.
+// Battle_PoisonTint(the enemy's status word +0x92); step +1 on.
 //
 // As the original has it: 0x939AD8 is read afresh for the status word, and
 // Sprite_Current after each call. The status goes out as a word with the
-// upper half of whatever edx held; Battle_StatusTint reads bit 7 alone.
+// upper half of whatever edx held; Battle_PoisonTint reads bit 7 alone.
 extern "C" void __cdecl EnemyOp_Begin(void) {
     rv::As<records::BattleEnemy>(Enemy())->anim_table = ::bof3::Img(enemy_ai_ops::at::kAnimTable.v);
     BattleHook_End = ::bof3::Code(enemy_ai_ops::at::kHookAValue.v);
@@ -1063,14 +1063,14 @@ extern "C" void __cdecl EnemyOp_HitEnd(void) {
 // 0x904B34 is 3 or more, when 0x904B35 is 4 and the word 0x904B80 is 0xA1,
 // when 0x904B8E is set and +0x114 lacks 0x10, or when +0x90 lacks bit 1.
 // Otherwise 1 when bit 15 of the dword +0x110 is set, else 1 for
-// Rand() % 100 below 70 (signed, as idiv). What its callers (0x436AA1,
-// 0x436AD1) do with it is unread.
+// Rand() % 100 below 70 (signed, as idiv). On a 1 its callers (0x436AA1,
+// 0x436AD1) set round flag 0x40: BattleAction_End lets the target strike back.
 extern "C" unsigned char __cdecl BattleEnemy_Chance70(void) {
     const unsigned char* const e = Enemy();
     auto* const enemy_rec = rv::AsConst<records::BattleEnemy>(e);
     if ((enemy_rec->status & 0x4064) != 0) return 0;
     if (battle_flow::At(::bof3::Img(battle_flow::at::kTurnGate.v))[0] >= 3) return 0;
-    if (battle_flow::At(::bof3::Img(battle_flow::at::kFormation.v))[0] == 4 && battle_flow::Word(battle_flow::At(::bof3::Img(battle_flow::at::kMagicId.v))) == 0xA1) return 0;
+    if (battle_flow::At(::bof3::Img(battle_flow::at::kActKind.v))[0] == 4 && battle_flow::Word(battle_flow::At(::bof3::Img(battle_flow::at::kMagicId.v))) == 0xA1) return 0;
     if (BattleFlow_AnimGate != 0 && (e[0x114] & 0x10) == 0) return 0;
     if ((e[0x90] & 2) == 0) return 0;
     if ((static_cast<std::int32_t>(enemy_rec->flags_110) & 0x8000) != 0) return 1;
@@ -1598,7 +1598,7 @@ extern "C" void __cdecl EnemyOp_RollBit80Task(void) {
 // As the original has it: the flag byte is read once, before the area word.
 extern "C" __attribute__((disable_tail_calls)) void __cdecl BattleHook_Area189Script(void) {
     if ((Battle_EndFlags & 1) == 0) return;
-    if (AreaW2c_LastArea != 0xBD) return;
+    if (Area_Previous != 0xBD) return;
     MoveScript_Var7 = 1;
     battle_fx_tasks::At(::bof3::Img(MoveScript_Var7_addr) + 1)[0] = 0x19;
     battle_fx_tasks::g.script_flags_set40();
@@ -1610,7 +1610,7 @@ extern "C" __attribute__((disable_tail_calls)) void __cdecl BattleHook_Area189Sc
 // Transition_Start(4), then byte 0x904AA2 + 1 (read after the call).
 extern "C" __attribute__((disable_tail_calls)) void __cdecl BattleHook_Area189Transition(void) {
     if ((Battle_EndFlags & 1) == 0) return;
-    if (AreaW2c_LastArea != 0xBD) return;
+    if (Area_Previous != 0xBD) return;
     battle_fx_tasks::g.transition_start(4);
     BattleE4_Step2 = static_cast<unsigned char>(BattleE4_Step2 + 1);
 }

@@ -52,7 +52,7 @@ height as 16.16). `Sprite_Current` is read again wherever the original reads
 
 - `EffectKind8D_Run` `0x48B200` - `jmp [EffectKind8D_States + +1 * 4]`, unbounded.
 - `_Start` `0x48B220` (state 0) - `Camera_Distance` 0x1C80, `MapView_Redraw`
-  2, the byte `+0x48` of the three `ObjTrio` records (`0x802D88`, `0x802ED4`,
+  2, the byte `+0x48` of the three `Party_Members` records (`0x802D88`, `0x802ED4`,
   `0x803020`) 1; the tint `+0x5D..+0x5F` 0x7F, `+9` 0x96, `+1` = 1.
 - `_Hold` `0x48B280` (state 1) - a tail jump to E4D's tint `0x48CA90`. Nothing
   in the band moves `+1` from 1 to 2: whatever does is outside it (the

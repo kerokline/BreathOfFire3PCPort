@@ -54,7 +54,7 @@ generic setters (for example the object-trigger handlers, below).
 
 - `event_script.cpp:706-708`:
   `Flags_Test(Cond_Flags + (EventScript_FlagBank & 0xFF) * 8, **at)`.
-- `EventScript_FlagBank` is set to `Cond_ByteFA` (the chapter, sign-extended) at
+- `EventScript_FlagBank` is set to `Scenario_Chapter` (the chapter, sign-extended) at
   the start of every run (`EventScript_Run`, `event_script.cpp:111`). Op `F9 b`
   sets it to `b` (`event_script.cpp:133-135`). Op `FA` sets it back to the
   chapter (`event_script.cpp:136-138`).
@@ -131,10 +131,10 @@ generic setters (for example the object-trigger handlers, below).
 
 - `title_states.cpp:440-451`: the 16 bytes of `Scenario_SubInitTable`
   `0x662CD8` are copied over `Cond_Flags + 0xA0 .. +0xAF`. This is a whole write of
-  event flags 0..127, not an OR. It also sets `SaveMenu_NewGameByte`
+  event flags 0..127, not an OR. It also sets `Field_TailPhase`
   (`0x9039F2`, its `s[2]`) to 1.
 - It is entry 0 of `Field_ModeTail`'s two-entry table, chosen while
-  `SaveMenu_NewGameByte` is 0 (`field_modes.cpp:121-124`). `TitleFlow_NewGame`
+  `Field_TailPhase` is 0 (`field_modes.cpp:121-124`). `TitleFlow_NewGame`
   sets that byte to 0 and then calls `Scenario_Start(0)` (`save_menu.cpp:1025-1027`).
   `Scenario_Start` ends with `Field_ModeDispatch` (`title_states.cpp:423`), and
   `Field_ModeDispatch` ends with `Field_ModeTail` (`field_modes.cpp:115-117`).
@@ -147,16 +147,16 @@ generic setters (for example the object-trigger handlers, below).
 
 | Flag | Op | Function | File:line | Context |
 |---|---|---|---|---|
-| 119 | test | `Area_ReturnGate` | `event_ops.cpp:1393` | A step onto a `0xA1` cell (input flags `0x40`, `Cond_ByteFD` 1, not area `0xBB`) does nothing unless the flag is set. |
-| 119 | clear | `Area_ReturnGate` | `event_ops.cpp:1395` | Cleared, then `Field_ChangeArea` to the return point `AreaW2d_ReturnPoint`. |
+| 119 | test | `Area_ReturnGate` | `event_ops.cpp:1393` | A step onto a `0xA1` cell (input flags `0x40`, `Area_ZoneId` 1, not area `0xBB`) does nothing unless the flag is set. |
+| 119 | clear | `Area_ReturnGate` | `event_ops.cpp:1395` | Cleared, then `Field_ChangeArea` to the return point `ReturnPoint_X`. |
 | 28 | clear | `EffectKind04_HoldTick` | `field_c1.cpp:267` | Cleared when effect kind 4's countdown `+9` reaches 0. `Effect_HoldFlag1C` (`scena_sx2.cpp:97`) sets it and spawns this effect. |
 | 54 | set | `EffectKind30_Slide` | `field_c2.cpp:204` | In area `0x54`, set when the kind-`0x30` object stops at exactly (`0x118000`, `0x4A8000`). |
 | 54 | clear | `EffectKind30_Slide` | `field_c2.cpp:206` | In area `0x54`, cleared when it stops anywhere else. |
 | 68 | set | `EffectKind30_Shatter` | `field_c2.cpp:228` | In area `0x92`, set when the kind-`0x30` object's shatter count reaches 0. |
-| var | test | `Field_AfterBattleTally` | `field_e2.cpp:210` | Loop over 246..255 (`0xF6..0xFF`) for the first clear flag. Only from chapter 8 with `FieldE2_LevelA` not 0. |
-| var | set | `Field_AfterBattleTally` | `field_e2.cpp:228` | That first clear flag (246..255) is set when the counter `Rest4a_ClockA` reaches its threshold. The threshold depends on records counted at `Community_Records`. |
+| var | test | `Field_AfterBattleTally` | `field_e2.cpp:210` | Loop over 246..255 (`0xF6..0xFF`) for the first clear flag. Only from chapter 8 with `Commu_JobsUnlocked` not 0. |
+| var | set | `Field_AfterBattleTally` | `field_e2.cpp:228` | That first clear flag (246..255) is set when the counter `Commu_ClearBuildBattles` reaches its threshold. The threshold depends on records counted at `Community_Records`. |
 | 245 | test | `Field_AfterBattleTally` | `field_e2.cpp:238` | Tested after each return from battle. |
-| 245 | set | `Field_AfterBattleTally` | `field_e2.cpp:239` | Set when clear and `Rest4a_LevelLit` is 4 or more. |
+| 245 | set | `Field_AfterBattleTally` | `field_e2.cpp:239` | Set when clear and `Commu_Culture` is 4 or more. |
 | 30 | clear | `FieldTail_DropInMove` | `field_e2.cpp:1212` | State 4, when counter byte `0x90384B` is `0x31`, after the area change. |
 | 31 | clear | `FieldTail_DropInMove` | `field_e2.cpp:1213` | The same step as flag 30. |
 | var | test | `FieldTail_StoryWarp` | `field_e2.cpp:1416` | Loop from 255 down to 246 for the highest set flag. It picks the area `0xB9 - (255 - n)`, or `0xAF` when none is set, for `Field_ChangeArea`. |
@@ -164,10 +164,10 @@ generic setters (for example the object-trigger handlers, below).
 | 119 | test | `Rest_Begin` | `field_s.cpp:238` | When set: state 6 and script message `0xEF`, nothing more. |
 | 119 | set | `Rest_Begin` | `field_s.cpp:245` | Otherwise set, unless the chapter is `0xE` and its row's flag 5 is set. Then `Transition_Start(0)`. |
 | 119 | clear | `Rest_PlaceParty` | `field_s.cpp:285` | Cleared when the area is `0x85` (place kind 1). |
-| 119 | test | `PartyForm_Reload` | `field_s.cpp:548` | With `AreaW3c_CampFlag` set: a clear flag, or area `0xBB`, outside area `0x85`, reloads the leader alone. |
+| 119 | test | `PartyForm_Reload` | `field_s.cpp:548` | With `ReturnPoint_Away` set: a clear flag, or area `0xBB`, outside area `0x85`, reloads the leader alone. |
 | var | test | `ItemUse_FaerieTiara` | `item_use.cpp:270` | Loop from 255 down to 246. `ModeRest_AreaAsked` = `0xB9` less one for each clear flag above the first set one. Keeps the return point. |
 | 28 | clear | `Area_Enter` | `mode_flow.cpp:560` | Cleared on every area entry, after the placement script and the area hook. |
-| 119 | clear | `GameMode3_Leave` | `mode_rest.cpp:187` | `at::kTripFlag` (`mode_rest_callees.h:45`) is `0x77`. Cleared on the branch that clears `AreaW3c_CampFlag` and changes area to the kept return point. |
+| 119 | clear | `GameMode3_Leave` | `mode_rest.cpp:187` | `at::kTripFlag` (`mode_rest_callees.h:45`) is `0x77`. Cleared on the branch that clears `ReturnPoint_Away` and changes area to the kept return point. |
 | var | test | `EventCond_StoryFlag` | `field_o.cpp:1304` | Event-script condition 12. The flag is the script's operand byte. |
 | var | test | `EventCond_Flag` | `event_script.cpp:707` | Event-script condition 2, on row `EventScript_FlagBank`. The event bank after op `F9 14`. |
 | var | test | `Area_TestCondition` | `map_cells.cpp:93` | Map-data code kind `0x14`: the event flag in the code's low byte. |
@@ -198,7 +198,7 @@ In code terms. "Saves" refers to [`../observed-rows.md`](../observed-rows.md)
   `Area_ReturnGate`, `Rest_PlaceParty` (area `0x85`) and `GameMode3_Leave` clear
   it. `Field_PartySetUp` and `PartyForm_Reload` test it to choose the whole party
   or the leader alone. Set in saves 9, 18 and 19.
-- **245** (`0xF5`): set after a battle once `Rest4a_LevelLit` is 4 or more. Set in
+- **245** (`0xF5`): set after a battle once `Commu_Culture` is 4 or more. Set in
   saves 20..22.
 - **246..255** (`0xF6..0xFF`): a sequence, set one at a time in order by
   `Field_AfterBattleTally` from chapter 8. The highest one set picks the
@@ -245,7 +245,7 @@ In code terms. "Saves" refers to [`../observed-rows.md`](../observed-rows.md)
   game, a return to the title and a New Game, they could keep the old values.
   Reading, not checked. The same question applies to the title demo
   (`Title_StateStartDemo`, `title_states.cpp:191`), which calls `Scenario_Start(0x10)`
-  without setting `SaveMenu_NewGameByte`.
+  without setting `Field_TailPhase`.
 - **The object-trigger handlers** that receive the event bank
   (`Field_ObjectTriggerByKind`) are in other groups' files.
 - **The setter of flags 30 and 31**, and any engine setter of the 0..127 flags

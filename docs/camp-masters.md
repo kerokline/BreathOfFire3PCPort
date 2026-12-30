@@ -24,7 +24,7 @@ list) is the owner's to say; the code facts are these.
 
 | Step | PlayStation (patched US disc) | Ours (PC) |
 |---|---|---|
-| Entry | SHOP.EMI `0x801E2150` (`ShopBrowse_ChooseSteps[1]`): 16 bytes at `0x801E2394` replace the confirm's two sounds: `0x801AE318` = the entry under the cursor + 1 (the byte the `0xFF` test reads), then `j 0x801E2410` - the cancel path's two sounds (`0x106`, `0x102`) and its close. No detail page. An entry of `0xFF` still plays `0x107`. | `ShopBrowse_Choose` `0x5833E0` (`src/game/shop/shop_browse.cpp`), its confirm branch: the same, the pending byte a static of ours. The list closes as on a cancel (`ShopBrowse_End`, ShopMode 1, the field). |
+| Entry | SHOP.EMI `0x801E2150` (`MasterList_ChooseSteps[1]`): 16 bytes at `0x801E2394` replace the confirm's two sounds: `0x801AE318` = the entry under the cursor + 1 (the byte the `0xFF` test reads), then `j 0x801E2410` - the cancel path's two sounds (`0x106`, `0x102`) and its close. No detail page. An entry of `0xFF` still plays `0x107`. | `MasterList_Choose` `0x5833E0` (`src/game/shop/master_list.cpp`), its confirm branch: the same, the pending byte a static of ours. The list closes as on a cancel (`MasterList_End`, ShopMode 1, the field). |
 | Request | `0x801AE340`, slot 0 of `Field_ModeTailKinds` (GAME.EMI `0x801C84BC`; the release's word is a bare return): pending not 0 - pending 0, "active" (`0x801AE319`) = it, `ScriptFlags_Set40`, tail kind 4, tail state 0, tail argument = entry. Then the chain goes on (`j 0x801BB81C`): it does not end the frame's chain. | `FieldIdle_Tick` (`src/game/field/field_7.cpp`), first case, the hack's order. `Field_ModeTailRun` now reads the kind once, as the original's `jmp [table + 4 * kind]` does, so the armed tail runs from the next frame, as on the PSX (there the hook is slot 0's function). |
 | Talk | Tail kind 4 (`0x801A7CF0`, PC `FieldTail_LoadBank` `0x56D930`): state 0 loads SISYOU, state 1 starts the talk (`0x801D0C18`, PC `MasterTalk_Reset` `0x585A00`), state 2 runs it, state 3 reloads the party set's bank, state 4 clears `ScriptFlags_Clear40` and the tail. | The same function, unchanged but for the two swaps. |
 | Swap in | State 1: `jal 0x801D0C18` -> `jal 0x801AE984`. With active set: the RAM block at `0x80010000` (0x1540 words) copied to `0x801D8000`; a hidden EMI (section 2) loaded over `0x80010000` by pointing MTEST's file entry at its LBA for one load; then `0x801CA650` (code stored in the free shop records): the current area's descriptor `+0x34` saved and pointed at the copied table, unless the descriptor is null; then the original call. | State 1, after `Gfx_ClutStripCopyRow(2)` and before `MasterTalk_Reset`: the home area's text block landed over the arena (section 4) after the bytes it covers are saved, and from then on the choice table and the dialogue-button test read the home area's (section 4). |
@@ -38,7 +38,7 @@ point above.
 
 **Master id = list entry.** The tail argument the hack writes is the list
 entry, and the release's own talks arm the same tail with the same number in
-the same areas: our home-area triggers set `AreaW0c_TailSub` 0 (area 3), 1 and
+the same areas: our home-area triggers set `FieldTail_Arg` 0 (area 3), 1 and
 2 (areas 61, 55, through their callers), 3 (68), 4 (50), 5 (59), 6 (113), 7
 (74), 8 (116), 9 (98), 10 (41), 11..14 (37, `Area37_Trigger45..48`), 15
 (143), 16 (91). That is the reading's home table, found independently.
@@ -92,7 +92,7 @@ handlers (our C++, `Area_Descriptors[home] +0x34`), and what they touch:
 | 3 | 68 | `Area68_ChoiceAskCount` (DIV-0219's), the two, `Area68_ChoiceAnswer84` | message, step bytes, the inventory's count | needs care: the leave pose; area 68 is a dialogue-button area |
 | 4 | 50 | `Area50_ChoiceAsk82`, the two, `Area68_ChoiceAnswer84` | message, step bytes, a story byte | works |
 | 5 | 59 | `Area59_ChoiceMessage2or4`, the two, `Area61_ChoiceMark4` | message, step bytes | needs care: the leave pose |
-| 6 | 113 | `Area113_ChoiceAsk`, the two, `Area61_ChoiceMark4` | message, step bytes, `FieldE1_Rank` | works |
+| 6 | 113 | `Area113_ChoiceAsk`, the two, `Area61_ChoiceMark4` | message, step bytes, `Fishing_Rank` | works |
 | 7 | 74 | `Area74_ChoiceAsk92`, the two, `Area74_ChoiceAnswer94` | message, step bytes, a learnt-ability bit | works |
 | 8 | 116 | `Area116_ChoicePay10000`, the two, `Area61_ChoiceMark4` | message, step bytes, `Party_Zenny` | works |
 | 9 | 98 | the two, `Area98_ChoiceAsk2F` | message, step bytes | needs care: the leave pose |

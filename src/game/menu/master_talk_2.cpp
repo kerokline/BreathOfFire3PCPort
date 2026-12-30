@@ -68,7 +68,7 @@ void Jump(U table, unsigned count, unsigned index, const char* who) {
 // test, the same instructions).
 unsigned char FormOf(unsigned char id) {
     if (id != 4) return id;
-    const unsigned story = AreaW0b_PartySet & 0x7F;
+    const unsigned story = PartySet_Current & 0x7F;
     return story == 5 || story == 0xC ? id : static_cast<unsigned char>(0xB);
 }
 
@@ -87,13 +87,13 @@ namespace {
 // The ask steps' message: the master's base + k, Field_Request 2, the step up
 // (read after the call).
 void Say(unsigned k) {
-    SH_CALL(Msg_OpenScript)(static_cast<unsigned short>(MasterMessage(AreaW0c_TailSub, k)));
+    SH_CALL(Msg_OpenScript)(static_cast<unsigned short>(MasterMessage(FieldTail_Arg, k)));
     const auto step = static_cast<unsigned char>(AreaW3f_AnswerMarkD1 + 1);
     Field_Request = 2;
     AreaW3f_AnswerMarkD1 = step;
 }
 
-// The members (Field_MemberCount, ObjTrio's +0x148 record index) scanned for
+// The members (Field_MemberCount, Party_Members's +0x148 record index) scanned for
 // the first whose record's +0x1F (its master) is (`equal`) or is not the
 // master byte: its slot, or the count when none is (signed compares).
 //
@@ -134,14 +134,14 @@ void PromptBox(U x, U y, U w, U h, U style) { SH_AT(void (__cdecl*)(U, U, U, U, 
 // The master's message: word [0x6644E8 + 2 * master] + k (the master byte
 // unbounded: the table is read in place).
 unsigned short MasterMessageRest2d(unsigned k) {
-    return static_cast<unsigned short>(Word(move_script::At(::bof3::Img(rest_2d::at::kMasterMessages.v) + 2u * AreaW0c_TailSub)) + k);
+    return static_cast<unsigned short>(Word(move_script::At(::bof3::Img(rest_2d::at::kMasterMessages.v) + 2u * FieldTail_Arg)) + k);
 }
 
-// Field_Members' byte of the party slot `slot` (ObjTrio + 0x148, 0x14C apart).
+// Field_Members' byte of the party slot `slot` (Party_Members + 0x148, 0x14C apart).
 // DIV-0228: the champion's record while the solo champion fights alone.
 unsigned char MemberAt(unsigned slot) {
     return static_cast<unsigned char>(
-        solo::SoloScreens_Record(slot, (rv::Bytes(ObjTrio) + 0x148)[slot * rest_2d::at::kObjStride], "the master's member"));
+        solo::SoloScreens_Record(slot, (rv::Bytes(Party_Members) + 0x148)[slot * rest_2d::at::kObjStride], "the master's member"));
 }
 
 // Field_MemberCount; DIV-0228: 1 while the solo champion fights alone.
@@ -223,11 +223,11 @@ extern "C" void __cdecl MasterTalk_Dispatch(void) { Jump(::bof3::Img(MasterTalk_
 // 0x904657 by the master 0x9039F5) set - mode 5; else master 9 - script
 // message 0x2E, Field_Request 2, mode 6; else mode 1.
 extern "C" void __cdecl MasterTalk_Begin(void) {
-    if (SH_CALL(Flags_Test)(AtRest2c(::bof3::Img(rest_2c::at::kIntroFlags.v)), AreaW0c_TailSub) != 0) {
+    if (SH_CALL(Flags_Test)(AtRest2c(::bof3::Img(rest_2c::at::kIntroFlags.v)), FieldTail_Arg) != 0) {
         AreaW0c_AnswerMark = 5;
         return;
     }
-    if (AreaW0c_TailSub == 9) {
+    if (FieldTail_Arg == 9) {
         SH_CALL(Msg_OpenScript)(0x2E);
         Field_Request = 2;
         AreaW0c_AnswerMark = 6;
@@ -242,8 +242,8 @@ extern "C" void __cdecl MasterTalk_IntroStep(void) { Jump(::bof3::Img(MasterTalk
 // original 0x5866E0, intro step 0: Flags_Set(0x904654, master), the master's
 // message (its base, the master read again), Field_Request 2, the step up.
 extern "C" void __cdecl MasterTalk_IntroSay(void) {
-    SH_CALL(Flags_Set)(AtRest2c(::bof3::Img(rest_2c::at::kMetFlags.v)), AreaW0c_TailSub);
-    SH_CALL(Msg_OpenScript)(static_cast<unsigned short>(MasterMessage(AreaW0c_TailSub, 0)));
+    SH_CALL(Flags_Set)(AtRest2c(::bof3::Img(rest_2c::at::kMetFlags.v)), FieldTail_Arg);
+    SH_CALL(Msg_OpenScript)(static_cast<unsigned short>(MasterMessage(FieldTail_Arg, 0)));
     const auto step = static_cast<unsigned char>(AreaW3f_AnswerMarkD1 + 1);
     Field_Request = 2;
     AreaW3f_AnswerMarkD1 = step;
@@ -253,7 +253,7 @@ extern "C" void __cdecl MasterTalk_IntroSay(void) {
 // closed): Flags_Set(0x904657, master), mode 3, the step 0.
 extern "C" void __cdecl MasterTalk_IntroWait(void) {
     if (Field_Request == 2) return;
-    SH_CALL(Flags_Set)(AtRest2c(::bof3::Img(rest_2c::at::kIntroFlags.v)), AreaW0c_TailSub);
+    SH_CALL(Flags_Set)(AtRest2c(::bof3::Img(rest_2c::at::kIntroFlags.v)), FieldTail_Arg);
     AreaW0c_AnswerMark = 3;
     AreaW3f_AnswerMarkD1 = 0;
 }
@@ -274,7 +274,7 @@ extern "C" void __cdecl MasterTalk_Say6(void) {
 // master's message + 7 (the master byte read once, before the scan).
 extern "C" void __cdecl MasterTalk_CheckAllPupils(void) {
     if (Field_Request == 2) return;
-    const unsigned char master = AreaW0c_TailSub;
+    const unsigned char master = FieldTail_Arg;
     if (static_cast<int>(FirstMember(master, false)) < MemberCount()) {
         AreaW0c_AnswerMark = 3;
         AreaW3f_AnswerMarkD1 = 0;
@@ -295,7 +295,7 @@ extern "C" void __cdecl MasterTalk_Say8(void) {
 // master is this one: mode 4, the step 0; none: message + 9.
 extern "C" void __cdecl MasterTalk_CheckAnyPupil(void) {
     if (Field_Request == 2) return;
-    const unsigned char master = AreaW0c_TailSub;
+    const unsigned char master = FieldTail_Arg;
     if (static_cast<int>(FirstMember(master, true)) < MemberCount()) {
         AreaW0c_AnswerMark = 4;
         AreaW3f_AnswerMarkD1 = 0;
@@ -311,7 +311,7 @@ extern "C" void __cdecl MasterTalk_CheckAnyPupil(void) {
 // Field_Request 2, mode 6 and the step 0.
 extern "C" void __cdecl MasterTalk_SayFarewell(void) {
     if (Field_Request == 2) return;
-    SH_CALL(Msg_OpenScript)(static_cast<unsigned short>(MasterMessage(AreaW0c_TailSub, 4)));
+    SH_CALL(Msg_OpenScript)(static_cast<unsigned short>(MasterMessage(FieldTail_Arg, 4)));
     Field_Request = 2;
     AreaW0c_AnswerMark = 6;
     AreaW3f_AnswerMarkD1 = 0;
@@ -323,7 +323,7 @@ extern "C" void __cdecl MasterTalk_PickStep(void) { Jump(::bof3::Img(MasterTalk_
 // original 0x586980, pick step 2: R2D's 0x5869A0 (the pick) with the master's
 // message + 0xF and 0.
 extern "C" void __cdecl MasterTalk_PickAsk(void) {
-    SH_AT(void (__cdecl*)(unsigned, unsigned), rest_2c::at::kPickAsk.v)(MasterMessage(AreaW0c_TailSub, 0xF), 0);
+    SH_AT(void (__cdecl*)(unsigned, unsigned), rest_2c::at::kPickAsk.v)(MasterMessage(FieldTail_Arg, 0xF), 0);
 }
 
 #pragma clang attribute pop
@@ -339,7 +339,7 @@ extern "C" void __cdecl MasterScreen_PickMember(unsigned message, unsigned appre
     const U held = SH_CALL(Input_AutoRepeat)(Input_Pressed & 0x5000);
     if (Field_ConfirmButtons & Input_Pressed) {
         const unsigned char master = move_script::At(RecordOf(CursorMember()))[0x1F];
-        const bool same = master == AreaW0c_TailSub;
+        const bool same = master == FieldTail_Arg;
         const bool want = (apprentices & 0xFF) != 0;
         if (same == want) {
             SH_CALL(Sound_PlayEffect)(0x104);

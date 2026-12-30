@@ -61,7 +61,7 @@ std::uint16_t WFieldE2(U a) { return move_script::Word(move_script::At(a)); }
 U Key(const void* p) { return Low32(p); }
 
 // The record views (game/record_views.h): the leader helpers run on the leader,
-// an ObjTrio record, and Field_State is one.
+// an Party_Members record, and Field_State is one.
 U LongAt(const unsigned char* p) { return static_cast<U>(move_script::Long(p)); }
 
 int S16FieldE2(unsigned v) { return static_cast<short>(v); }
@@ -90,14 +90,14 @@ U CodeAtFieldE2(U table, U index, const char* who) {
 }
 
 // The object stops: its velocity +0xC / +0x10 / +0x14 zero, with `steps` +9
-// too, and the two script words 0 (MoveScript_F3Divisor, MoveScript_FAWord).
+// too, and the two script words 0 (MapView_FollowStep, MapView_FollowRise).
 void ObjectStill(unsigned char* s, bool steps) {
     rv::Store<U>(rv::As<records::SpriteHead>(s)->step_x, 0);
     rv::Store<U>(rv::Current<records::SpriteHead>()->step_z, 0);
     rv::Store<U>(rv::Current<records::SpriteHead>()->step_y, 0);
     if (steps) Sprite_Current[9] = 0;
-    MoveScript_F3Divisor = 0;
-    MoveScript_FAWord = 0;
+    MapView_FollowStep = 0;
+    MapView_FollowRise = 0;
 }
 
 void LeaveRequest() {
@@ -155,7 +155,7 @@ constexpr auto& gFieldEvent = field_event::g;
 
 std::uint32_t Address(const volatile void* p) { return Low32(p); }
 
-unsigned char* Member(unsigned i) { return rv::Bytes(&ObjTrio[i]); }
+unsigned char* Member(unsigned i) { return rv::Bytes(&Party_Members[i]); }
 
 using move_script::At;
 
@@ -255,7 +255,7 @@ extern "C" void __cdecl PartySet_Load(unsigned a, unsigned b, unsigned c, unsign
 // without recording it) unless it is the current one.
 extern "C" void __cdecl PartySet_LoadFirst(unsigned a, unsigned b, unsigned c) {
     const unsigned char set = gFieldEvent.find(a, b, c);
-    if ((AreaW0b_PartySet & 0x7F) != set) gFieldEvent.select(set, 3);
+    if ((PartySet_Current & 0x7F) != set) gFieldEvent.select(set, 3);
 }
 
 // original 0x536890: the set for a, b, c selected with `mode` unless
@@ -263,7 +263,7 @@ extern "C" void __cdecl PartySet_LoadFirst(unsigned a, unsigned b, unsigned c) {
 extern "C" void __cdecl PartySet_LoadSecond(unsigned a, unsigned b, unsigned c, unsigned mode) {
     const unsigned char set = gFieldEvent.find(a, b, c);
     const unsigned want = (mode & 0xFF) != 0 ? set : (set | 0x80u);
-    if (AreaW0b_PartySet != want) gFieldEvent.select(set, mode);
+    if (PartySet_Current != want) gFieldEvent.select(set, mode);
 }
 
 // original 0x5368F0: the party-set row for the members a, b, c (0xFF for
@@ -279,7 +279,7 @@ extern "C" void __cdecl PartySet_LoadSecond(unsigned a, unsigned b, unsigned c, 
 // of 0xFF would go on to the next column (unreachable: rows stop at 0x13).
 extern "C" unsigned char __cdecl PartySet_Find(unsigned a, unsigned b, unsigned c) {
     unsigned char* const ids = At(::bof3::Img(at::kFindIds));
-    const unsigned char current = AreaW0b_PartySet;
+    const unsigned char current = PartySet_Current;
     ids[0] = static_cast<unsigned char>(a);
     ids[1] = static_cast<unsigned char>(b);
     ids[2] = static_cast<unsigned char>(c);
@@ -365,7 +365,7 @@ extern "C" void __cdecl PartySet_ErrorLoop(void) {
 // above 3, nothing is loaded.
 extern "C" void __cdecl PartySet_Select(unsigned set_arg, unsigned mode_arg) {
     const unsigned set = set_arg & 0xFF, mode = mode_arg & 0xFF;
-    if (mode != 3) *At(::bof3::Img(AreaW0b_PartySet_addr)) = static_cast<unsigned char>(mode == 0 ? set | 0x80 : set);
+    if (mode != 3) *At(::bof3::Img(PartySet_Current_addr)) = static_cast<unsigned char>(mode == 0 ? set | 0x80 : set);
     switch (mode) {
     case 0: gFieldEvent.load_dat(set + 0x2C2); break;
     case 1: gFieldEvent.load_dat(set + 0xFC); break;
@@ -376,7 +376,7 @@ extern "C" void __cdecl PartySet_Select(unsigned set_arg, unsigned mode_arg) {
 }
 
 // original 0x536B60 (PSX 0x80167CBC): Field_InputHeld = the word Input_Held, Sprite_Current =
-// the object 0x905DA0, Field_State = ObjTrio's first record, then a jump
+// the object 0x905DA0, Field_State = Party_Members's first record, then a jump
 // through Mode11_ObjectStates 0x660C2C by its state +1 (4 entries,
 // unchecked: past them ours aborts where the original jumps into data).
 // Called by mode 11's step GameMode11_Frame 0x496790. PSX twin 0x80167CBC (call, a
@@ -385,7 +385,7 @@ extern "C" void __cdecl Mode11_ObjectFrame(void) {
     const std::uint16_t held = Input_Held;
     const U state = BFieldE2(::bof3::Img(at::kObject) + 1);
     Sprite_Current = move_script::At(::bof3::Img(FieldEvent_Object905DA0_addr));
-    Field_State = rv::Bytes(ObjTrio);
+    Field_State = rv::Bytes(Party_Members);
     Field_InputHeld = held;
     CodeFn(Handler, CodeAtFieldE2(::bof3::Img(Mode11_ObjectStates_addr), state, "Mode11_ObjectFrame"))();
 }
@@ -396,18 +396,18 @@ extern "C" void __cdecl Mode11_ObjectFrame(void) {
 // Sprite_Current read again.
 extern "C" void __cdecl Mode11_ObjectStart(void) {
     Sprite_Current[5] = 0;
-    Sprite_Current[0xB] = rv::Bytes(ObjTrio)[0x138];
+    Sprite_Current[0xB] = rv::Bytes(Party_Members)[0x138];
     Field_State[0x128] = 3;
-    rv::Store<U>(rv::Current<records::SpriteHead>()->x, static_cast<U>(ObjTrio[0].x));
-    rv::Store<U>(rv::Current<records::SpriteHead>()->z, static_cast<U>(ObjTrio[0].z));
-    rv::Store<U>(rv::Current<records::SpriteHead>()->height, static_cast<U>(ObjTrio[0].height));
+    rv::Store<U>(rv::Current<records::SpriteHead>()->x, static_cast<U>(Party_Members[0].x));
+    rv::Store<U>(rv::Current<records::SpriteHead>()->z, static_cast<U>(Party_Members[0].z));
+    rv::Store<U>(rv::Current<records::SpriteHead>()->height, static_cast<U>(Party_Members[0].height));
     Sprite_Current[1] = static_cast<unsigned char>(Sprite_Current[1] + 1);
 }
 
 // original 0x536BF0: state 1, the object's control. With Input_Pressed bit
 // 11: the camera's kind-2 point Field_Kind2X / Z moved to Field_State's
-// +0x34 / +0x38, MoveScript_F3Divisor 0x20, n = the larger of the two
-// distances moved >> 13 (a byte): MoveScript_FAWord = (the s16 +0x3E -
+// +0x34 / +0x38, MapView_FollowStep 0x20, n = the larger of the two
+// distances moved >> 13 (a byte): MapView_FollowRise = (the s16 +0x3E -
 // MapView_Elevation) / n (C division; 0 when n is 0), Field_State +0x128 = 3,
 // the object's +0 |= 0x40 and state 3. Else with Field_InputHeld &
 // 0x903586: +0x128 = 3, Game_Step up by one, states 1 and 0. Else with no
@@ -428,12 +428,12 @@ extern "C" void __cdecl Mode11_ObjectControl(void) {
         const std::int32_t dz = AbsDiff(static_cast<std::uint32_t>(Field_Kind2Z), LongAt(fs + 0x38));
         Field_Kind2X = nx;
         Field_Kind2Z = LongAt(fs + 0x38);
-        MoveScript_F3Divisor = 0x20;
+        MapView_FollowStep = 0x20;
         const std::int32_t far = dx >= dz ? dx : dz;
         const U n = static_cast<U>(far >> 13) & 0xFF;
         U word = 0;
         if (n != 0) word = static_cast<U>(S16FieldE2(static_cast<U>(rv::As<records::PartyMember>(fs)->height_whole - WFieldE2(::bof3::Img(at::kElevation)))) / static_cast<int>(n));
-        MoveScript_FAWord = word;
+        MapView_FollowRise = word;
         fs[0x128] = 3;
         Sprite_Current[0] = static_cast<unsigned char>(Sprite_Current[0] | 0x40);
         Sprite_Current[1] = 3;
@@ -461,9 +461,9 @@ extern "C" void __cdecl Mode11_ObjectControl(void) {
     }
     unsigned char* const s = Sprite_Current;
     const U dir = s[8];
-    bool near = AbsDiff(static_cast<U>(ObjTrio[0].x) - LFieldE2(::bof3::Img(at::kDirectionSteps) + dir * 8u), LongAt(s + 0x34)) <= 0x60000;
+    bool near = AbsDiff(static_cast<U>(Party_Members[0].x) - LFieldE2(::bof3::Img(at::kDirectionSteps) + dir * 8u), LongAt(s + 0x34)) <= 0x60000;
     if (near)
-        near = AbsDiff(static_cast<U>(ObjTrio[0].z) - LFieldE2(::bof3::Img(at::kDirectionSteps) + 4u + dir * 8u), LongAt(s + 0x38)) <= 0x60000 && Field_Request != 5;
+        near = AbsDiff(static_cast<U>(Party_Members[0].z) - LFieldE2(::bof3::Img(at::kDirectionSteps) + 4u + dir * 8u), LongAt(s + 0x38)) <= 0x60000 && Field_Request != 5;
     if (!near) {
         ObjectStill(s, true);
         Sprite_Current[1] = 1;
@@ -708,7 +708,7 @@ extern "C" void __cdecl Char_GainHp(unsigned amount, unsigned member) {
 // too). Then the record Field_State +0x148 names (not the member's): with HP
 // at most a quarter of +0x20 (>> 2), its state word +0x10 and Field_State's
 // word +0x90 |= 0x2000. Answers what it took: the first argument whole, or
-// HP - 1 (0xFFFFFFFF at HP 0); Field_Bit80Tick reads ax. PSX twin 0x80168AB4
+// HP - 1 (0xFFFFFFFF at HP 0); Field_PoisonTick reads ax. PSX twin 0x80168AB4
 // (pairs_propagated "call").
 extern "C" std::uint32_t __cdecl Char_LoseHp(std::uint32_t amount, unsigned member_arg) {
     unsigned char* const rec = MemberRecord(static_cast<unsigned char>(member_arg));

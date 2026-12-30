@@ -113,7 +113,7 @@ None: every function is a faithful replacement, no DIVERGENCE.md entry is
 owed. Where the original indexes past a table ours aborts with a `Fatal`
 naming the function (the owner's rule, round9 doc section 6; nothing
 reaches it): the eleven dispatchers past their tables, the six task spawns on
-`BattleTask_Create`'s 0xFF, the two ObjTrio loops (`BattleParty_RecalcStats`,
+`BattleTask_Create`'s 0xFF, the two Party_Members loops (`BattleParty_RecalcStats`,
 `BattleObj_FallTaskStart`) on a party count `0x904AB0` past 3, and
 `BattleObj_SpecialStart` on an actor `0x904B34` past 2. Two reads by a
 character or enemy byte stay unchecked, as in the rest of our battle code

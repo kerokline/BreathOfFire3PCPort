@@ -14,7 +14,7 @@ namespace scena_se::at {
 
 // Callees nobody owns, called through the harness by address (SH_AT).
 constexpr ::bof3::image::CodeVa kPartyPalettes{bof3::addr::Party_ReloadPalettes};    // void(): per member below Field_MemberCount, Sprite_Current = the
-                                                      // member (ObjTrio + 0x14C i), Sprite_ReleaseTint and
+                                                      // member (Party_Members + 0x14C i), Sprite_ReleaseTint and
                                                       // Sprite_LoadPalette(0x80D380 + 0x40 i, 0); nobody's
 
 // Data.
@@ -22,7 +22,7 @@ constexpr std::uint32_t kScriptFlags2High = 0x905BA5;  // Field_ScriptFlags2's h
 // kEventBattle: now EventBattle_Id (symbols.toml). u8: the event battle (0 none; docs/battle_actions.md)
 // kBattleIntro: now BattlePhases_Initiative (symbols.toml). u8: the battle's opening kind (BattleWin_OpenSub* read it)
 // kBattleFlags: now EventBattle_Flags (symbols.toml). u8: the event battle's flags byte (its record's +0)
-// kLeader: now ObjTrio (symbols.toml). ObjTrio's first record: +1 its state, +2..+4 its sub-state bytes
+// kLeader: now Party_Members (symbols.toml). Party_Members's first record: +1 its state, +2..+4 its sub-state bytes
 // kPartyLists: now Cond_Flags[0xd2] (symbols.toml). two 3-byte lists of member ids (field-event.md section 2)
 inline auto& kCount = SharedScratch.w_00;             // s16: the next Sprite_Objects entry a placement fills (SharedScratch)
 constexpr std::uint32_t kCount_addr = SharedScratch_addr; // kCount's address, for the raw accessors that take one

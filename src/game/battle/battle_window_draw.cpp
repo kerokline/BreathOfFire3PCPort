@@ -6,10 +6,10 @@
 // BC's 0x442FA0, 0x443870, 0x443B10, 0x443D90, 0x443F60) draw with - the digit
 // strip, a flat quad of a shape table, two tiles, a two-part bar, a 16 x 8
 // cell, three lines - the test that keeps one enemy name per kind, and, from
-// the skill list, the ability helpers: can it be used, its row, its AP cost,
+// the ability list, the ability helpers: can it be used, its row, its AP cost,
 // the lowest of its flag bits, a member's list of a type. Each was read to its
 // last instruction (2026-09-23) against its PSX twin - BATTLE.EMI's for the
-// first fourteen, GAME.EMI's for the skill test and row, the boot EXE's for the
+// first fourteen, GAME.EMI's for the ability test and row, the boot EXE's for the
 // three ability helpers (docs/battle_window_draw.md, section 1).
 //
 // Every call goes through battle_window_draw::g (battle_window_draw_callees.h),
@@ -18,8 +18,8 @@
 // ours reads it after the same call.
 //
 // Upper halves. Some originals push a register whose upper bits are the
-// caller's (the icon byte of Menu_DrawSkillRow) or a full argument dword
-// (Skill_CanUse's member and id to Skill_ApCost); every callee here reads only
+// caller's (the icon byte of Menu_DrawAbilityRow) or a full argument dword
+// (Ability_CanUse's member and id to Ability_ApCost); every callee here reads only
 // the low 16 bits of a coordinate and the low byte of a colour, flag, count or
 // id, so ours passes values with the upper bits C++ gives them - except where
 // the original's own dword is cheap to rebuild exactly, which ours does.
@@ -57,7 +57,7 @@ using namespace battle_window_draw;
 // ===========================================================================
 
 // ===========================================================================
-// The skill list's helpers. The ability table 0x65C4C8 is 0x18 bytes a
+// The ability list's helpers. The ability table 0x65C4C8 is 0x18 bytes a
 // record: the name in 16, then the PSX record's eight bytes (b0 at +0x10, the
 // cost b2 at +0x12, u16_4 at +0x14 - the sibling's names/abilities.toml).
 

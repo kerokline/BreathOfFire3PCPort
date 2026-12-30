@@ -439,14 +439,14 @@ extern "C" void __cdecl CameraZoom_End(void) {
 extern "C" void __cdecl EffectKind32_Run(void) { Entry(AddressOfFieldC1(EffectKind32_States), rv::As<records::EffectObject>(Cur())->state, "EffectKind32_Run")(); }
 
 // original 0x46A100 (EffectKind32_States[0]; PSX 0x8019BDF0): +8 = the leader's facing
-// (ObjTrio +8) & 7; Sprite_SetAnimationBank(0x18); +0x48, +0x24, +0x2A = 0;
+// (Party_Members +8) & 7; Sprite_SetAnimationBank(0x18); +0x48, +0x24, +0x2A = 0;
 // Sprite_SetAnimation(8); the position +0x34 / +0x38 / +0x3C that of
 // Sprite_Objects[+6] (the byte unchecked, read in place); the tint bytes
 // +0x5C..+0x5F 0; MoveCmd_Move of a stack object whose byte +0 is 0 and +4
 // is 3 (the only bytes it reads: speed 3, no bit 7), in the direction +8;
 // then EffectKind32_Arc.
 extern "C" void __cdecl EffectKind32_Throw(void) {
-    Cur()[8] = static_cast<unsigned char>(ObjTrio[0].direction & 7);
+    Cur()[8] = static_cast<unsigned char>(Party_Members[0].direction & 7);
     SH_CALL(Sprite_SetAnimationBank)(0x18);
     Cur()[0x48] = 0;
     Cur()[0x24] = 0;

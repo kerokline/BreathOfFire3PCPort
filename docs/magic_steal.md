@@ -6,7 +6,7 @@ through the shared harness with DIV-0046 on and off; 28 negative controls,
 every one refused by a count (exit 3) in the one function it touches. No
 recorded route casts Steal: fuzz only until the owner's eye.
 
-**Source layout (2026-11-09):** the 3 functions this group took live in the file of their translation unit now: `src/game/magic/skill_steal.cpp` ([`source-layout.md`](source-layout.md)). `src/game/magic_steal.cpp` itself is retired. A `src/game/magic_steal.cpp` path or line below is as it was written; `python tools/cite_lookup.py src/game/magic_steal.cpp:LINE` answers it.
+**Source layout (2026-11-09):** the 3 functions this group took live in the file of their translation unit now: `src/game/magic/steal.cpp` ([`source-layout.md`](source-layout.md)). `src/game/magic_steal.cpp` itself is retired. A `src/game/magic_steal.cpp` path or line below is as it was written; `python tools/cite_lookup.py src/game/magic_steal.cpp:LINE` answers it.
 
 Group SH of round nine ([`takeover-queue-round9-spells.md`](takeover-queue-round9-spells.md)).
 The proof that the harness ([`magic_harness.md`](magic_harness.md)) takes
@@ -28,19 +28,19 @@ overlay reaches it too, one body the linker kept here.
 
 | Function | Entry | Bytes | Reached as | Does |
 |---|---|--:|---|---|
-| `SkillSteal_Task` | `0x4F50B0` | 0x2E | `Magic_Rows` row 87 | phase `+1` through a three-entry stack table |
-| `SkillSteal_Start` | `0x4F50E0` | 0x56 | its entry 0 | the owner's actor byte and position to the task; `+0xB` 0; on |
-| `SkillSteal_Roll` | `0x4F5140` | 0x18A | its entry 1 | the roll, the item, the message; on |
+| `Steal_Task` | `0x4F50B0` | 0x2E | `Magic_Rows` row 87 | phase `+1` through a three-entry stack table |
+| `Steal_Start` | `0x4F50E0` | 0x56 | its entry 0 | the owner's actor byte and position to the task; `+0xB` 0; on |
+| `Steal_Roll` | `0x4F5140` | 0x18A | its entry 1 | the roll, the item, the message; on |
 | `MagicFx_EndWhenIdle` | `0x4F52D0` | 0x16 | its entry 2 | (CJ's) the done flag and free once the message window is down |
 
-`SkillSteal_RateTable` (`0x65C204`, 8 signed bytes) is named: the roll's
-rate by the enemy's `+0xAA`, the same values as Pilfer's `Steal_RateTable`
-`0x65AC20`. The names say what the functions do; the `Steal_` prefix was
-taken by round eight for Pilfer's copy.
+`Steal_RateTable` (`0x65C204`, 8 signed bytes) is named: the roll's
+rate by the enemy's `+0xAA`, the same values as Pilfer's `Pilfer_RateTable`
+`0x65AC20`. The names say which skill's file they came in; until 2026-12-30
+these were `SkillSteal_*`, Pilfer's copy having taken `Steal_*` in round eight.
 
 ## 2. The roll
 
-The same routine as Pilfer's (`Steal_Start`, [`magic_fx_reached.md`](magic_fx_reached.md)
+The same routine as Pilfer's (`Pilfer_Start`, [`magic_fx_reached.md`](magic_fx_reached.md)
 §4) in an older shape: no thief's double, no animation, and the message
 queued at once rather than by a later phase. The enemy is the target byte
 `0x904B44` less 3, unchecked; the tier from the thief's speed (party
@@ -66,7 +66,7 @@ and "nothing to steal" is by the branches, as in CJ's reading.
 to 0 (`src/game/cheats.cpp`). Ours never runs that body, so it reads the
 byte back after the patch - `Cheats_StealRollMask()`, new beside
 `Cheats_PilferRollMask()` - and masks with it. The patch is still made, so
-`BOF3X_ORIGINAL=SkillSteal_Roll` keeps the cheat and the fuzz's copy
+`BOF3X_ORIGINAL=Steal_Roll` keeps the cheat and the fuzz's copy
 carries it. Control R18 is the proof that the fuzz sees the difference.
 
 No divergence and no ledger entry: each function is a faithful
@@ -105,34 +105,34 @@ function it touches:
 
 | | Planted | Refused in (rounds of 2,000) |
 |---|---|---|
-| T1 | Task: table index phase + 1 | SkillSteal_Task 2,000 |
-| T2 | Task: entries 0 and 1 swapped | SkillSteal_Task 1,365 |
-| S1 | Start: `+8` from the owner's `+9` | SkillSteal_Start 1,992 |
-| S2 | Start: `+0x38` from the owner's `+0x3C` | SkillSteal_Start 2,000 |
-| S3 | Start: `+0xB` = 1 | SkillSteal_Start 2,000 |
-| S4 | Start: `+2` on, not `+1` | SkillSteal_Start 2,000 |
-| R1 | Roll: threshold 48 | SkillSteal_Roll 7 |
-| R2 | Roll: threshold -51 | SkillSteal_Roll 22 |
-| R3 | Roll: top tier 13 | SkillSteal_Roll 22 |
-| R4 | Roll: rate unsigned | SkillSteal_Roll 318 |
-| R5 | Roll: `>` not `>=` | SkillSteal_Roll 239 |
-| R6 | Roll: target not re-read after `Rand` | SkillSteal_Roll 43 |
-| R7 | Roll: failed roll 0x39 whatever the rate | SkillSteal_Roll 67 |
-| R8 | Roll: no item 0x39 | SkillSteal_Roll 241 |
-| R9 | Roll: bag full 0x3A | SkillSteal_Roll 248 |
-| R10 | Roll: category from the low byte | SkillSteal_Roll 761 |
-| R11 | Roll: `Inventory_Add` count 2 | SkillSteal_Roll 763 |
-| R12 | Roll: the name's arguments swapped | SkillSteal_Roll 515 |
-| R13 | Roll: stolen message 0x37 | SkillSteal_Roll 515 |
-| R14 | Roll: stolen queue (1, 0xFE) | SkillSteal_Roll 515 |
-| R15 | Roll: target not re-read after the queue | SkillSteal_Roll 94 |
-| R16 | Roll: rate row kept | SkillSteal_Roll 511 |
-| R17 | Roll: item kept | SkillSteal_Roll 514 |
-| R18 | Roll: DIV-0046 mask not read back (run with `BOF3X_STEAL=1`) | SkillSteal_Roll 468 |
-| R19 | Roll: the ends' queue (2, 0xFF) | SkillSteal_Roll 1,485 |
-| R20 | Roll: the thief is the next actor | SkillSteal_Roll 330 |
-| R21 | Roll: the stolen phase not on | SkillSteal_Roll 515 |
-| R22 | Roll: the enemy's speed at `+0xBA` | SkillSteal_Roll 303 |
+| T1 | Task: table index phase + 1 | Steal_Task 2,000 |
+| T2 | Task: entries 0 and 1 swapped | Steal_Task 1,365 |
+| S1 | Start: `+8` from the owner's `+9` | Steal_Start 1,992 |
+| S2 | Start: `+0x38` from the owner's `+0x3C` | Steal_Start 2,000 |
+| S3 | Start: `+0xB` = 1 | Steal_Start 2,000 |
+| S4 | Start: `+2` on, not `+1` | Steal_Start 2,000 |
+| R1 | Roll: threshold 48 | Steal_Roll 7 |
+| R2 | Roll: threshold -51 | Steal_Roll 22 |
+| R3 | Roll: top tier 13 | Steal_Roll 22 |
+| R4 | Roll: rate unsigned | Steal_Roll 318 |
+| R5 | Roll: `>` not `>=` | Steal_Roll 239 |
+| R6 | Roll: target not re-read after `Rand` | Steal_Roll 43 |
+| R7 | Roll: failed roll 0x39 whatever the rate | Steal_Roll 67 |
+| R8 | Roll: no item 0x39 | Steal_Roll 241 |
+| R9 | Roll: bag full 0x3A | Steal_Roll 248 |
+| R10 | Roll: category from the low byte | Steal_Roll 761 |
+| R11 | Roll: `Inventory_Add` count 2 | Steal_Roll 763 |
+| R12 | Roll: the name's arguments swapped | Steal_Roll 515 |
+| R13 | Roll: stolen message 0x37 | Steal_Roll 515 |
+| R14 | Roll: stolen queue (1, 0xFE) | Steal_Roll 515 |
+| R15 | Roll: target not re-read after the queue | Steal_Roll 94 |
+| R16 | Roll: rate row kept | Steal_Roll 511 |
+| R17 | Roll: item kept | Steal_Roll 514 |
+| R18 | Roll: DIV-0046 mask not read back (run with `BOF3X_STEAL=1`) | Steal_Roll 468 |
+| R19 | Roll: the ends' queue (2, 0xFF) | Steal_Roll 1,485 |
+| R20 | Roll: the thief is the next actor | Steal_Roll 330 |
+| R21 | Roll: the stolen phase not on | Steal_Roll 515 |
+| R22 | Roll: the enemy's speed at `+0xBA` | Steal_Roll 303 |
 
 The thinnest is R1 (7 rounds): a tier threshold moved by one shows only on
 a roll at the compare with the difference at that threshold. R6 and R15
@@ -141,18 +141,18 @@ across the one call between the two reads.
 
 Re-run 2026-09-26 on the kFlag-fixed harness
 ([`magic_harness.md`](magic_harness.md) §8): 22 controls in the affected
-functions, 22 refused. `SkillSteal_Roll` is the group's one section-8
+functions, 22 refused. `Steal_Roll` is the group's one section-8
 function, so R1..R22 were re-planted (from the table, by a scratch script:
 plant, rebuild, check the file recompiled, self-test, restore) and T1, T2,
 S1..S4 (the task and the start, which call no `kFlag` / `kBool` recorder)
-stand without a re-run. Every one refused by a count in `SkillSteal_Roll`
+stand without a re-run. Every one refused by a count in `Steal_Roll`
 only; the thinnest are unchanged, R1 7, R2 and R3 22, R6 43, R7 67, with R15
 82 (was 94). Most counts are the same as before; those that moved follow
 `Inventory_Add`'s new answers (R9 268, R12..R14 / R17 / R21 495, R16 488, R19
 1,505, R20 319). No fuzz change. Clean self-test after the last: 0
 mismatches, exit 0 (9,258 calls; 9,278 on the old stream).
 
-Not planted, because no fuzz can see it: `SkillSteal_Start` reading the
+Not planted, because no fuzz can see it: `Steal_Start` reading the
 owner pointer once instead of four times - nothing runs between the reads,
 so the two are the same function unless the task's own writes alias the
 pointer cell. Ours reads it four times, as the original.

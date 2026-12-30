@@ -316,12 +316,12 @@ const sh::DataTable kTables[] = {{Scena05_States_addr, at::kStateCount}, {Scena0
 // box's flag word, the three bytes of bit 0, the two level bytes, and the two
 // tables the seed writes stand-ins into.
 const sh::Region kRegions[] = {
-    {AreaW0b_PartySet_addr, 4},
-    {AreaW1f_MusicCurrent_addr, 1},
+    {PartySet_Current_addr, 4},
+    {Area_MusicTrack_addr, 1},
     {at::kMsgFlags, 4},
     {Field_ActorStates_addr + 0x9f, 1},
-    {ScenaSc5_BitsDAF_addr, 1},
-    {ScenaSc5_BitsE53_addr, 1},
+    {CharacterRecords_addr + 5 * 0xA4 + 0xB, 1},
+    {CharacterRecords_addr + 6 * 0xA4 + 0xB, 1},
     {ScenaSc5_Level_addr, 1},
     {ScenaSc5_LevelB_addr, 1},
     {Scena05_Objects_addr, 4 * at::kObjectCount},
@@ -428,7 +428,7 @@ void Seed(unsigned k) {
     if (sh::Often()) B(at::kCounters + 3) = static_cast<unsigned char>(ACode());
     if (sh::Often()) B(Field_Request_addr) = static_cast<unsigned char>(SH_PICK(0, 2, 2, 6));
     if (sh::Half()) SetW(Transition_Busy_addr, 0);
-    if (sh::Often()) B(AreaW0b_PartySet_addr) = static_cast<unsigned char>(ASelector());
+    if (sh::Often()) B(PartySet_Current_addr) = static_cast<unsigned char>(ASelector());
     if (sh::Often()) B(at::kMsgFlags) = static_cast<unsigned char>(B(at::kMsgFlags) | 2);
     for (unsigned i = 0; i < 3; ++i)
         if (sh::Often()) B(Cond_Flags_addr + 0xd2 + i) = static_cast<unsigned char>(AMember());
@@ -521,12 +521,12 @@ void Disturb(std::uint32_t h) {
     case 11: B(at::kCounters) = v; break;
     case 0: B(at::kCounters + (h >> 12) % 3) = v; break;
     case 1: SetW(Game_AreaNumber_addr, (h >> 16) & 1 ? 0x4E : 0x2D + (h >> 17) % 0x25); break;
-    case 2: B(AreaW0b_PartySet_addr) = static_cast<unsigned char>(1 + (h >> 16) % 6); break;
+    case 2: B(PartySet_Current_addr) = static_cast<unsigned char>(1 + (h >> 16) % 6); break;
     case 3: B(at::kMsgFlags) = static_cast<unsigned char>(B(at::kMsgFlags) ^ 2); break;
     case 4: B(Cond_Flags_addr + 0xd2 + (h >> 12) % 3) = static_cast<unsigned char>((h >> 16) % 8); break;
     case 5: B(at::kCounters + 3) = static_cast<unsigned char>((h >> 16) % 0x12); break;
-    case 6: B(ScenaSc5_BitsDAF_addr) = static_cast<unsigned char>(B(ScenaSc5_BitsDAF_addr) ^ 1); break;
-    case 7: B(ScenaSc5_BitsE53_addr) = static_cast<unsigned char>(B(ScenaSc5_BitsE53_addr) ^ 1); break;
+    case 6: B(CharacterRecords_addr + 5 * 0xA4 + 0xB) = static_cast<unsigned char>(B(CharacterRecords_addr + 5 * 0xA4 + 0xB) ^ 1); break;
+    case 7: B(CharacterRecords_addr + 6 * 0xA4 + 0xB) = static_cast<unsigned char>(B(CharacterRecords_addr + 6 * 0xA4 + 0xB) ^ 1); break;
     case 8: B(ScenaSc5_Level_addr) = static_cast<unsigned char>(7 + (h >> 16) % 4); break;
     default: B(at::kCounters + 1) = static_cast<unsigned char>((h >> 16) & 1 ? 1 : v); break;
     }

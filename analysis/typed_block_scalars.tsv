@@ -72,7 +72,7 @@ address	block	record	offset	width	ctype	entry	readers_typed	readers_addr
 0x903F2C	CharacterRecords	7	0x40	2	unsigned short	BattleE1_GuestHpBase	src/game/battle_e1_callees.h	-
 0x903F30	CharacterRecords	7	0x44	2	unsigned short	BattleE1_GuestStat44	src/game/battle_e1_callees.h	-
 0x903F32	CharacterRecords	7	0x46	2	unsigned short	BattleE1_GuestStat46	src/game/battle_e1_callees.h	-
-0x903F6A	CharacterRecords	7	0x7E	1	unsigned char	AreaW3c_ItemPick	src/game/area_w3c_callees.h;src/game/rest_2b.cpp	-
+0x903F6A	CharacterRecords	7	0x7E	1	unsigned char	Shisu_Rank	src/game/area_w3c_callees.h;src/game/rest_2b.cpp	-
 0x93BABC	BattleEnemy (no [[block]]: the sprite object of 0x93B960 + 0x128 n)	1	0x34	4	unsigned long	BossSb_Enemy1Place	src/game/boss_sb.cpp;src/game/boss_sb_callees.h	-
 0x93BAE0	BattleEnemy (no [[block]]: the sprite object of 0x93B960 + 0x128 n)	1	0x58	2	unsigned short	BossSb_Enemy1Pose	src/game/boss_sb_callees.h	-
 0x93BB1A	EnemyWorkingRecords	1	0x12	4	unsigned long	BossH_Enemy1Status	src/game/boss_h_callees.h;src/game/boss_sd.cpp;src/game/boss_sd_callees.h;src/game/boss_sf.cpp;src/game/boss_sf_callees.h;src/game/effect_5c_callees.h	-

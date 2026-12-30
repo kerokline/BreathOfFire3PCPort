@@ -44,7 +44,7 @@ void StoreHooks(U end, U exit, U event) {
 // +0x90 bit 14, else + 4 - a byte, 0x8C5D80, 0x1800).
 void PoseParty() {
     for (unsigned m = 0; m < 3; ++m) {
-        unsigned char* const p = At(::bof3::Img(ObjTrio_addr) + m * at::kPartyStride);
+        unsigned char* const p = At(::bof3::Img(Party_Members_addr) + m * at::kPartyStride);
         auto* const member_rec = rv::As<records::PartyMember>(p);
         if ((member_rec->flags & 1) == 0) continue;
         BH_CALL(Battle_RemoveFromTurnOrder)(member_rec->actor);

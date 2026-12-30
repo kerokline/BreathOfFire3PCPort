@@ -114,11 +114,11 @@ class Lookup:
         self.rows = load_map(map_path)
         self.by_old: dict[str, list[dict]] = {}
         self.by_name: dict[str, list[dict]] = {}
-        self.whole: dict[str, str] = {}      # a file that moved whole: old path -> where it is now (stage C)
+        self.whole: list[tuple[str, str]] = []   # a file that moved whole: old path -> where it went, in the moves' order
         self.retired: set[str] = set()       # a pure shell, deleted in stage C
         for r in self.rows:
             if r["kind"] == "file":
-                self.whole[r["old_path"]] = r["new_path"]
+                self.whole.append((r["old_path"], r["new_path"]))
                 continue
             if r["kind"] == "shell":
                 self.retired.add(r["old_path"])
@@ -128,11 +128,11 @@ class Lookup:
 
     def now_path(self, path: str) -> str:
         """Where `path` is now: through the map's `file` rows, one after another (a file that moved
-        whole and was later renamed, as src/game/field/leader_panel.cpp to fishing_panel.cpp)."""
-        seen = set()
-        while path in self.whole and path not in seen:
-            seen.add(path)
-            path = self.whole[path]
+        whole and was later renamed, as src/game/field/leader_panel.cpp to fishing_panel.cpp), in
+        the table's order: a path one move freed may be taken by a later one (magic/steal.cpp)."""
+        for old, new in self.whole:
+            if path == old:
+                path = new
         return path
 
     def where(self, name: str, hint: str | None, pc: str = "") -> str | None:

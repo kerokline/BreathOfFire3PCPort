@@ -64,7 +64,7 @@ using DrawSpriteAt = void (__cdecl*)(int, int, unsigned);
 // The region box's leave test the HUD machine's states share: the map's mode
 // byte set while +0xB is, or Field_Request 2, or bit 8 of Field_ScriptFlags.
 bool BoxLeaves(const unsigned char* o) {
-    if (AreaW0b_MapMode != 0 && o[0xB] != 0) return true;
+    if (WorldMap_HudMode != 0 && o[0xB] != 0) return true;
     if (Field_Request == 2) return true;
     return (Field_ScriptFlags & 0x100) != 0;
 }
@@ -76,7 +76,7 @@ bool BoxLeaves(const unsigned char* o) {
 //   0: ScriptFlags_Set40; the cell the leader stands on (the high words of its
 //      +0x34 / +0x38) asked of AreaMap_ByteAt. 0xA1 (a place): the message of
 //      row (the first of the nine 0x20-byte rows at 0x5E5E2C whose word is the
-//      place 0x937F82, 9 when none) * 16 + (s8) Cond_ByteFA, Msg_OpenScript.
+//      place 0x937F82, 9 when none) * 16 + (s8) Scenario_Chapter, Msg_OpenScript.
 //      Any other: the cell's 4-byte record of 0x5E5C04 whose (x, z) bytes are
 //      the leader's cell words (read again after the call; searched with NO
 //      bound), its id byte +3; the name set of 0x5E5F4C whose id it is (3 when
@@ -90,29 +90,29 @@ bool BoxLeaves(const unsigned char* o) {
 // Any other state does nothing. As the original: neither the row, the byte
 // nor the set 3 (which reads the plate state table's bytes) is checked.
 extern "C" void __cdecl Area16_PlaceMessage(void) {
-    const auto state = AreaW0c_TailState;
+    const auto state = FieldTail_State;
     if (state == 1) {
         if (Field_Request == 2) return;
         AH_CALL(ScriptFlags_Clear40)();
-        AreaW0a_TailKind = 0;
-        AreaW0c_TailState = 0;
-        AreaW0c_TailSub = 0;
+        FieldTail_Kind = 0;
+        FieldTail_State = 0;
+        FieldTail_Arg = 0;
         return;
     }
     if (state != 0) return;
     AH_CALL(ScriptFlags_Set40)();
-    const auto z = static_cast<std::int16_t>(ObjTrio[0].z_whole);
-    const auto x = static_cast<std::int16_t>(ObjTrio[0].x_whole);
+    const auto z = static_cast<std::int16_t>(Party_Members[0].z_whole);
+    const auto x = static_cast<std::int16_t>(Party_Members[0].x_whole);
     if (AH_CALL(AreaMap_ByteAt)(x, z) == 0xA1) {
-        const unsigned place = AreaW0b_Place;
+        const unsigned place = AreaEntry_PendingArea;
         std::int32_t row = 0;
         for (U a = ::bof3::Img(Area16_PlaceMessages_addr); a < ::bof3::Img(at::kA16PlaceMessagesEnd.v); a += 0x20, ++row)
             if (Word(At(a)) == place) break;
-        const std::int32_t index = (row << 4) + Cond_ByteFA;
+        const std::int32_t index = (row << 4) + Scenario_Chapter;
         AH_CALL(Msg_OpenScript)(static_cast<unsigned short>(Word(At(::bof3::Img(Area16_PlaceMessages_addr) + static_cast<U>(index * 2)))));
     } else {
-        const unsigned cx = ObjTrio[0].x_whole;
-        const unsigned cz = ObjTrio[0].z_whole;
+        const unsigned cx = Party_Members[0].x_whole;
+        const unsigned cz = Party_Members[0].z_whole;
         U cell = ::bof3::Img(Area16_Cells_addr);
         while (!(At(cell)[0] == cx && At(cell)[1] == cz)) cell += 4;
         const unsigned id = At(cell)[3];
@@ -136,9 +136,9 @@ extern "C" void __cdecl Area16_PlaceMessage(void) {
         }
         AH_CALL(Msg_OpenScript)(static_cast<unsigned short>(set + 0x16));
     }
-    const auto next = static_cast<unsigned char>(static_cast<unsigned char>(AreaW0c_TailState) + 1);
+    const auto next = static_cast<unsigned char>(static_cast<unsigned char>(FieldTail_State) + 1);
     Field_Request = 2;
-    AreaW0c_TailState = next;
+    FieldTail_State = next;
 }
 
 // original 0x401D00 (WorldMap_Records[0] +0; area 33's copy 0x403E00): the
@@ -148,9 +148,9 @@ extern "C" void __cdecl Area16_PlaceMessage(void) {
 // 0xAE 3, else Field_ScriptFlags2 bit 12 4, else 0; then Area16_PlateStates
 // 0x5E5F5C by +1 (read after the calls, unchecked).
 extern "C" void __cdecl Area16_PlateRun(void) {
-    const U steps = ObjTrio[0].step_frames;
-    const U zs = steps * static_cast<std::uint32_t>(ObjTrio[0].step_z) + static_cast<std::uint32_t>(ObjTrio[0].z);
-    const U xs = steps * static_cast<std::uint32_t>(ObjTrio[0].step_x) + static_cast<std::uint32_t>(ObjTrio[0].x);
+    const U steps = Party_Members[0].step_frames;
+    const U zs = steps * static_cast<std::uint32_t>(Party_Members[0].step_z) + static_cast<std::uint32_t>(Party_Members[0].z);
+    const U xs = steps * static_cast<std::uint32_t>(Party_Members[0].step_x) + static_cast<std::uint32_t>(Party_Members[0].x);
     const auto x = static_cast<short>(xs >> 16);
     const auto z = static_cast<short>(zs >> 16);
     rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->step_x, x);
@@ -190,7 +190,7 @@ extern "C" void __cdecl Area16_PlateShow(void) {
     const unsigned kind = Cur()[0xB];
     unsigned animation;
     if (kind == 1) {
-        const unsigned place = AreaW0b_Place;
+        const unsigned place = AreaEntry_PendingArea;
         U entry = ::bof3::Img(Area16_PlateAnims_addr);
         // DIV-0191: bounded at the table's end (Area16_Cells follows); a place
         // not in the nine entries shows no plate instead of reading on.
@@ -241,7 +241,7 @@ extern "C" void __cdecl Area16_PlateHold(void) {
         unsigned char* const o = Cur();
         const unsigned shown = o[7];
         const bool leaves = o[0xB] != shown || Field_Request == 5 ||
-                            (shown == 1 && static_cast<U>(rv::As<records::EffectObject>(o)->work_18) != AreaW0b_Place);
+                            (shown == 1 && static_cast<U>(rv::As<records::EffectObject>(o)->work_18) != AreaEntry_PendingArea);
         if (leaves) {
             o[0x48] = 2;
             Cur()[9] = 8;
@@ -301,7 +301,7 @@ extern "C" void __cdecl Area16_FrameSlideIn(void) {
 // Area16_DrawFrame(0x10, the word +0x2E). The y pushed carries a stale high
 // half the drawing never reads: ours passes the word sign-extended.
 extern "C" void __cdecl Area16_FrameHold(void) {
-    if (AreaW0b_MapMode == 2) Cur()[2] = 3;
+    if (WorldMap_HudMode == 2) Cur()[2] = 3;
     AH_AT(DrawAt, kDrawFrame16.v)(0x10, S16(Cur() + 0x2E));
 }
 
@@ -315,7 +315,7 @@ extern "C" void __cdecl Area16_FrameSlideOut(void) {
         o[2] = 0;
         o = Cur();
     }
-    if (AreaW0b_MapMode != 2) {
+    if (WorldMap_HudMode != 2) {
         o[2] = 1;
         o = Cur();
     }
@@ -376,7 +376,7 @@ extern "C" void __cdecl Area16_BoxSlideOut(void) {
         o[3] = 0;
         o = Cur();
     }
-    if (AreaW0b_MapMode == 0 && Field_Request != 2 && (Field_ScriptFlags & 0x100) == 0) {
+    if (WorldMap_HudMode == 0 && Field_Request != 2 && (Field_ScriptFlags & 0x100) == 0) {
         o[3] = 1;
         o = Cur();
     }
@@ -416,7 +416,7 @@ extern "C" void __cdecl Area16_DrawFrame(int x, int y) {
     bool third = AH_CALL(Field_CellHasEvent)(static_cast<short>(Word(At(::bof3::Img(at::kLeaderCellX.v)))),
                                             static_cast<short>(Word(At(::bof3::Img(at::kLeaderCellZ.v))))) != 0;
     if (!third) third = (Field_ScriptFlags2 & 0x1000) != 0;
-    if (!third) third = (AreaW0b_PartySet & 0x7F) == 0xC;
+    if (!third) third = (PartySet_Current & 0x7F) == 0xC;
     if (!third) third = (Field_ScriptFlags & 0x4000) != 0;
     if (third) AH_AT(DrawSpriteAt, kDrawSprite16.v)(x + 0x30, y + 0x18, 3);
     world_map_legend::Start(x + 0x30, y + 0x18, !third);
@@ -483,8 +483,8 @@ extern "C" void __cdecl Area16_Record8Place(void) {
     Cur()[0x29] = 5;
     rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->step_x, dir(Cur(), 0));
     rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->step_z, dir(Cur(), 2));
-    rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->x, ObjTrio[0].x);
-    rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->z, ObjTrio[0].z);
+    rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->x, Party_Members[0].x);
+    rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->z, Party_Members[0].z);
     unsigned char* o = Cur();
     auto* tO = rv::As<records::EffectObject>(o);
     if (o[6] != 0) {

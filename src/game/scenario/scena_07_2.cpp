@@ -217,7 +217,7 @@ extern "C" void __cdecl Scena07_Start(void) {
 }
 
 // original 0x54F0B0: state 1, once per area entered. By the area number (read
-// afresh at each test), the flags and Cond_ByteFD: a party drop-in, map cells,
+// afresh at each test), the flags and Area_ZoneId: a party drop-in, map cells,
 // the kind-2 sprite's place, the music, a scene armed (run and step); then
 // state 2 on every way out.
 extern "C" void __cdecl Scena07_EnterArea(void) {
@@ -228,7 +228,7 @@ extern "C" void __cdecl Scena07_EnterArea(void) {
         SH_CALL(MapView_SetElevation)(0xD80);
     }
     if (Area() == 0x4A) {
-        if (Cond_ByteFD != 1) {
+        if (Area_ZoneId != 1) {
             SetState(2);
             return;
         }
@@ -263,7 +263,7 @@ extern "C" void __cdecl Scena07_EnterArea(void) {
         }
     }
     if (Area() == 0x69) SH_CALL(Flags_Set)(At(::bof3::Img(Cond_Flags_addr) + 0xa0), 0x4F);
-    if (Area() == 0xAF && Cond_ByteFD == 1) {
+    if (Area() == 0xAF && Area_ZoneId == 1) {
         if (!Flag(0)) {
             Set40();
             C0() = 0;
@@ -423,7 +423,7 @@ extern "C" void __cdecl Scena07_Scene2(void) {
         Live(e, 0x31);
         SetLong(e + 0x64, Camera_Angles[0]);
         SetLong(e + 0x68, Camera_Angles[1]);
-        SetLong(e + 0x6C, S16(::bof3::Img(scena_sc7::at::kPitch)));
+        SetLong(e + 0x6C, S16(::bof3::Img(scena_sc7::at::kYaw)));
         rv::As<records::EffectObject>(e)->step_x = -0x380;
         e[9] = 0x40;
         return;
@@ -446,7 +446,7 @@ extern "C" void __cdecl Scena07_Scene2(void) {
         Camera_Distance = 0;
         PassFlags(0x1F);
         Camera_Angles[0] = 0xFD56;
-        SetWord(At(::bof3::Img(Cond_AngleFB_addr)), 0x200);
+        SetWord(At(::bof3::Img(Camera_Yaw_addr)), 0x200);
         MapView_Redraw = 2;
         SetStep(0x12);
         return;
@@ -563,22 +563,22 @@ extern "C" void __cdecl Scena07_Scene4(void) {
     switch (Step()) {
     case 0: {
         const unsigned char slot = SH_CALL(Effect_FindFree)();
-        rv::Bytes(ObjTrio)[0xb] = slot;
+        rv::Bytes(Party_Members)[0xb] = slot;
         if (slot == 0xFF) return;
         unsigned char* const e = EffectAt(slot);
-        const unsigned arg = Byte(::bof3::Img(scena_sc7::at::kEffectArg) + ObjTrio[0].char_id);
+        const unsigned arg = Byte(::bof3::Img(scena_sc7::at::kEffectArg) + Party_Members[0].char_id);
         e[0] = 1;
         e[5] = 6;
         e[6] = 1;
         rv::As<records::EffectObject>(e)->step_x = 0;
         rv::As<records::EffectObject>(e)->step_z = static_cast<std::int32_t>(arg);
-        rv::As<records::EffectObject>(e)->screen_x = static_cast<std::uint16_t>(ObjTrio[0].screen_x);
+        rv::As<records::EffectObject>(e)->screen_x = static_cast<std::uint16_t>(Party_Members[0].screen_x);
         SetStep(1);
-        rv::As<records::EffectObject>(e)->screen_y = static_cast<std::uint16_t>(ObjTrio[0].screen_y);
+        rv::As<records::EffectObject>(e)->screen_y = static_cast<std::uint16_t>(Party_Members[0].screen_y);
         return;
     }
     case 1:
-        if (EffectAt(rv::Bytes(ObjTrio)[0xb])[0] & 1) return;
+        if (EffectAt(rv::Bytes(Party_Members)[0xb])[0] & 1) return;
         C0() = 1;
         SH_CALL(Kind2_Place)(0);
         SetStep(2);
@@ -612,7 +612,7 @@ extern "C" void __cdecl Scena07_Scene4(void) {
             return;
         }
         if (TakeInto(::bof3::Img(scena_sc7::at::kSlot_addr)) == 0xFF) return;
-        Effect13(Slot850(), -0x33E, Camera_Angles[1], S16(::bof3::Img(scena_sc7::at::kPitch)), 0xA0);
+        Effect13(Slot850(), -0x33E, Camera_Angles[1], S16(::bof3::Img(scena_sc7::at::kYaw)), 0xA0);
         IncC0();
         Sound(0x205);
         SetStep(6);
@@ -629,7 +629,7 @@ extern "C" void __cdecl Scena07_Scene4(void) {
     case 8:
         if (C0() == 0xE && TakeInto(::bof3::Img(scena_sc7::at::kSlot_addr)) != 0xFF) {
             SetStep(9);
-            Effect13(Slot850(), -0x2AA, Camera_Angles[1], S16(::bof3::Img(scena_sc7::at::kPitch)), 0x90);
+            Effect13(Slot850(), -0x2AA, Camera_Angles[1], S16(::bof3::Img(scena_sc7::at::kYaw)), 0x90);
         }
         SH_CALL(Scena07_TimedEffects)();
         IncTimer();
@@ -688,7 +688,7 @@ extern "C" void __cdecl Scena07_Scene5(void) {
     switch (Step()) {
     case 0:
         ChangeArea(0x35, 0x120000, 0x180000, 1);
-        AreaW1f_MusicCurrent = 0x4D;
+        Area_MusicTrack = 0x4D;
         SetStep(1);
         return;
     case 1:
@@ -830,8 +830,8 @@ extern "C" void __cdecl Scena07_Scene6(void) {
         break;
     case 0x12: {
         if (C0() != 0x13) break;
-        const std::int32_t z = ObjTrio[0].z;
-        const std::int32_t x = ObjTrio[0].x;
+        const std::int32_t z = Party_Members[0].z;
+        const std::int32_t x = Party_Members[0].x;
         ScriptFlagsOr(0x80);
         PlaceParty(x, z, 0x1F);
         SH_CALL(Field_StartEventBattle)(0x1F);
@@ -1247,8 +1247,8 @@ extern "C" unsigned char __cdecl Scena07_StepHook(int x, int z) {
     if (Area() == 0x52) {
         if (!Near(zh, 0x3C, 5)) return 0;
         if (!Near(xh, 0x22, 4)) return 0;
-        if (!Flag(4) || SH_CALL(Scena07_PartyHas89State2)() == 0) {
-            const unsigned char kind = ObjTrio[0].direction;
+        if (!Flag(4) || SH_CALL(Scena07_PartyHasGarr)() == 0) {
+            const unsigned char kind = Party_Members[0].direction;
             scena_sc7::at::kSlot.b_00 = kind;
             if (kind != 6 && kind != 5 && kind != 4) {
                 C0() = 0x10;
@@ -1271,7 +1271,7 @@ extern "C" unsigned char __cdecl Scena07_StepHook(int x, int z) {
     }
     const unsigned area = Area();
     if (area == 0x69) {
-        const unsigned char kind = ObjTrio[0].direction;
+        const unsigned char kind = Party_Members[0].direction;
         scena_sc7::at::kSlot.b_00 = kind;
         if (kind == 0 || kind == 1 || kind == 2) return 0;
         if (static_cast<short>(zh) <= 0x1D) return 0;
@@ -1312,7 +1312,7 @@ extern "C" unsigned char __cdecl Scena07_ArriveHook(int x, int z) {
 // original 0x550F80: 1 in al when a party member (of Field_MemberCount, a
 // byte) has +0x89 = 2, else 0. Chapter 7's step hook calls it, and chapter
 // 10's code at 0x55BBB1.
-extern "C" unsigned char __cdecl Scena07_PartyHas89State2(void) {
+extern "C" unsigned char __cdecl Scena07_PartyHasGarr(void) {
     const unsigned n = Field_MemberCount;
     for (unsigned i = 0; i < n; ++i)
         if (Byte(::bof3::Img(scena_sc7::at::kMembers) + i * scena_sc7::at::kMemberStride + 0x89) == 2) return 1;
@@ -1362,7 +1362,7 @@ void Scena072_Inject() {
     BOF3_INJECT(Scena07_TakeEffect49);
     BOF3_INJECT(Scena07_StepHook);
     BOF3_INJECT(Scena07_ArriveHook);
-    BOF3_INJECT(Scena07_PartyHas89State2);
+    BOF3_INJECT(Scena07_PartyHasGarr);
     BOF3_INJECT(Scena07_CellHook);
     BOF3_INJECT(Scena07_Cell0);
     {

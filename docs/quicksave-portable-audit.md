@@ -179,7 +179,7 @@ bytes (`WaitLocals`), as the wait does at its sites: still (a) for the step,
 
 | Statement | Chains | Alive across | What a site needs |
 |---|--:|---|---|
-| `Transition_Kind20` (`transition.cpp:511-519`), task 2 | 1 | `level`, 4 bytes (the angle word it turns is `Cond_AngleFB`, in the span) | the fades' shape (A2's sites 4, 5): the loop from its test with `level`, then `SetFadeHold(0)` and `task_exit` |
+| `Transition_Kind20` (`transition.cpp:511-519`), task 2 | 1 | `level`, 4 bytes (the angle word it turns is `Camera_Yaw`, in the span) | the fades' shape (A2's sites 4, 5): the loop from its test with `level`, then `SetFadeHold(0)` and `task_exit` |
 | `Scena03_GiveFlier` (`scena_03.cpp:1361-1373`), the stream's wait | 1 to 19: `Field_ObjectsFrame` under the nine `Field_Frame` chains, `Field_FrameScripted` and the seven mode-5 steps; `Party_ExtraFrame`; `Field_PassageTrigger` | the objects' loop counter in `Field_ObjectsFrame` (`field_3.cpp:658-701`; the object pointer and its context are derived from it): 1 byte. Nested in `Field_WaitTransition`'s frame, the wait's 8 bytes too: 9 in all | the rest of `Object5` (`Sound_ResumeAll`), `Field_ObjectTrigger`'s `+0x86`, `Field_ObjectIdle`'s rest (`field_3.cpp:829`), the rest of that pass of the objects' loop, then the loop, then each caller's rest |
 
 `Scena03_GiveFlier` waits for `Sound_StreamDone`. A load (exact or portable)

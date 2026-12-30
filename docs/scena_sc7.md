@@ -4,7 +4,7 @@
 (`src/game/scena_sc7.cpp`, shadow name `scena_sc7`), fuzzed headless
 through the scenario harness ([`scenario_harness.md`](scenario_harness.md)):
 0 mismatches in 312,000 rounds (chapter 7's 27 functions with
-`Cond_ByteFA` 7, chapter 8's 25 with 8); 57 of 58 negative controls refused
+`Scenario_Chapter` 7, chapter 8's 25 with 8); 57 of 58 negative controls refused
 by a count (exit 3), the other an equivalent mutant with its near variant
 refused. Fuzz only: no recorded route plays chapters 7 or 8 (section 8).
 
@@ -65,7 +65,7 @@ chapter 6 reaches this band:
   `Scena08_Hooks`. The walk reads a `.data` table while its words are code
   pointers. No `E8`, `E9` or table entry of chapter 6 targets this band.
 - **Inbound from outside**: one call, `0x55BBB1` (chapter 10's code, SC9b's
-  band) calls `Scena07_PartyHas89State2` `0x550F80`. Two dwords in the band
+  band) calls `Scena07_PartyHasGarr` `0x550F80`. Two dwords in the band
   that read like pointers, `push 0x550000` (`0x54FFE0` step 0x27) and
   `mov [esi + 0x38], 0x550000` (`0x551590` step 2), are 16.16 coordinates.
 - **Outbound into SC6's or SC9a's bands**: none. Every call leaves the band
@@ -100,7 +100,7 @@ cell record), `Scena07_CellHandlers` `0x661364` (1).
 | `Scena07_Object0`..`4` | `0x550B70`..`0x550C90` | 0..2 a flag, a drop-in and the object to state 4; 3 and 4 run 7 (the two rewards), step 0x14 when chapter 6's flag 0x22 / 0x23 is set |
 | `Scena07_StepHook` | `0x550D20` | slot 2: by area 0x4A / 0x52 / 0x55 / 0x69 / 0xAF |
 | `Scena07_ArriveHook` | `0x550F20` | slot 3: area 0x67 |
-| `Scena07_PartyHas89State2` | `0x550F80` | al 1 when a party member's `+0x89` is 2 |
+| `Scena07_PartyHasGarr` | `0x550F80` | al 1 when a party member's `+0x89` is 2 |
 | `Scena07_CellHook` | `0x550FD0` | slot 4: `0x56D800` over the one cell record, its handler |
 | `Scena07_Cell0` | `0x551000` | run 6 at step 0xA |
 
@@ -135,7 +135,7 @@ effect slot).
 | `Scena08_Start` | `0x551030` | state 1, the row and the four counters cleared, `Scena08_PartyBitsToRecord0`, `Scena08_SwapKeyItem4`, story flag 0x43 |
 | `Scena08_PartyBitsToRecord0` | `0x551060` | bit 0 of `+0xB` set on `CharacterRecords` 0..7, `0x533E50`, cleared again on 1..7 |
 | `Scena08_SwapKeyItem4` | `0x553730` | every key-item byte 4 of the 32 at `0x904554` becomes 0xE |
-| `Scena08_EnterArea` | `0x5510A0` | per area entered (0, 1, 2, 3, 0xC, 0xF, 0x12, 0x15, 0x20), by `Cond_ByteFD`; state 2 |
+| `Scena08_EnterArea` | `0x5510A0` | per area entered (0, 1, 2, 3, 0xC, 0xF, 0x12, 0x15, 0x20), by `Area_ZoneId`; state 2 |
 | `Scena08_Run` | `0x551580` | state 2: through `Scena08_Runs` |
 | `Scena08_Scene1`..`Scene11` | `0x551590`, `0x5518E0`, `0x551980`, `0x551DE0`, `0x551F40`, `0x552120`, `0x5523E0`, `0x5525B0`, `0x552D50`, `0x552EF0`, `0x553050` | runs 1..11 |
 | `Scena08_SpawnPair` | `0x552CA0` | two free sprites set up through `EventOp_6x` (run 8) |
@@ -165,7 +165,7 @@ logged as `scena_sc7 (chapter 7)` / `(chapter 8)`.
   `kObject` the two object hooks; `kEntry` the eight object handlers
   (object, row) and `Scena07_TakeEffect49` (the member; its answer, a
   pointer, compared whole); `kHook` the five hooks (`ret_mask 0xFF`);
-  `Scena07_PartyHas89State2` `kState` with `ret_mask 0xFF`;
+  `Scena07_PartyHasGarr` `kState` with `ret_mask 0xFF`;
 - **callees** beyond the harness's 70: ours the standard set lists by
   address or not at all (`Field_StartEventBattle`, `EventOp_0x`,
   `Char_RecalcStats`); `Inventory_Add` (three bytes, a flag),
@@ -176,7 +176,7 @@ logged as `scena_sc7 (chapter 7)` / `(chapter 8)`.
   address (`0x533E50`; `0x56D800` a byte 0 or 0xFF; `0x57CD90` 0..0x1D or
   0xFF; `0x587B80`; `0x591900`; `0x591BE0`; `0x498DE0`); ours the
   originals' E8 reach (`kPhase` the helpers without an answer;
-  `Scena07_PartyHas89State2` a flag; `Scena07_TakeEffect49` answering one
+  `Scena07_PartyHasGarr` a flag; `Scena07_TakeEffect49` answering one
   of the 20 effect records, since its callers write through it); and the
   eight object-handler stand-ins;
 - **the object handler tables**: typed stand-ins written into each entry of
@@ -199,7 +199,7 @@ logged as `scena_sc7 (chapter 7)` / `(chapter 8)`.
   counter at its value or one either side; the timer at each constant a
   case compares, 0..2 for a scene, run 4 at a timed record's frame, run 6
   at 0x88; counter 0 at every value compared; counter 3 at 0..3 (a sprite
-  index) or 0x11..0x13; the area at each tested; `Cond_ByteFD` 0..5; the
+  index) or 0x11..0x13; the area at each tested; `Area_ZoneId` 0..5; the
   request, wait word, message id, `Kind2Hold`; the member count, members'
   `+0x89` and member 0's kind and kept slot; the pointers and indices the
   code writes through kept inside the regions (`0x903804` and
@@ -208,7 +208,7 @@ logged as `scena_sc7 (chapter 7)` / `(chapter 8)`.
   `+0x86` inside the table; for a hook, one of its hits (an exact point or
   a cell range, with the area it is tested in), the arguments following it;
 - **the disturbance** (the group's part; from the hash only): counter 0 at
-  compared values, the area, a byte of the effect records, `Cond_ByteFD`,
+  compared values, the area, a byte of the effect records, `Area_ZoneId`,
   the timer at 0 / 1 / 2 / 0x88 / 0xFFFF, the request, counter 3, the step
   below 0x28, `Kind2Hold`, the message id.
 
@@ -265,7 +265,7 @@ plant. Counts are this worktree's.
 | X49 | Scena07_TakeEffect49: kind 0x48 | Scena07_TakeEffect49 5,716 |
 | H7s | Scena07_StepHook: kind 4 not excluded | Scena07_StepHook 28 |
 | H7a | Scena07_ArriveHook: z >= 0x200000 refused | Scena07_ArriveHook 508 |
-| P89 | Scena07_PartyHas89State2: 3 | Scena07_PartyHas89State2 2,891 |
+| P89 | Scena07_PartyHasGarr: 3 | Scena07_PartyHasGarr 2,891 |
 | CH7 | Scena07_CellHook: 0xFE | Scena07_CellHook 3,058 |
 | CL7 | Scena07_Cell0: step 0xB | Scena07_Cell0 6,000 |
 | F8 | Scena08_Frame: the next state (inside the window) | Scena08_Frame 6,000 |
@@ -325,7 +325,7 @@ By address in `scena_sc7_callees.h` (nobody's this wave):
 None of these is in another wave-two group's band; this band calls nothing
 in SC6's (`0x54A910..0x54F080`) or SC9a's (`0x553B30..`), and neither calls
 into it. The one inbound call from another band is chapter 10's
-`0x55BBB1` to `Scena07_PartyHas89State2` (SC9b's band, not this wave).
+`0x55BBB1` to `Scena07_PartyHasGarr` (SC9b's band, not this wave).
 The call tables' entries (CALLS, this wave) are reached only through
 `Scenario_CallA` / `Scenario_CallB`, by name. Called by name (ours or
 Capcom's): `Scenario_CallA` / `CallB`, `Field_StartEventBattle`,

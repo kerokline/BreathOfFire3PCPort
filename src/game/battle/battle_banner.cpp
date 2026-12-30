@@ -47,7 +47,7 @@ using move_script::Word;
 // The party's records by a byte (0..2 in play), the enemies' objects by an
 // actor byte (3..10: object actor - 3), as every original indexes them - the
 // byte alone, the product wrapping as 32-bit arithmetic does.
-unsigned char* PartyBattleE4(unsigned member) { return move_script::At(::bof3::Img(ObjTrio_addr) + (member & 0xFF) * battle_e4::at::kPartyStride); }
+unsigned char* PartyBattleE4(unsigned member) { return move_script::At(::bof3::Img(Party_Members_addr) + (member & 0xFF) * battle_e4::at::kPartyStride); }
 
 unsigned char* CharRecord(unsigned index) { return move_script::At(::bof3::Img(CharacterRecords_addr) + (index & 0xFF) * battle_e4::at::kCharStride); }
 
@@ -301,7 +301,7 @@ extern "C" void __cdecl Battle_EnemyNameToText(unsigned actor) {
 // is returned.
 extern "C" std::uint32_t __cdecl BattleBanner_ShowName(const unsigned char* actor) {
     battle_misc::g.copy_n(reinterpret_cast<char*>(AtBattleMisc(::bof3::Img(kBannerText.v))), reinterpret_cast<const char*>(AtBattleMisc(Addr(actor) + 0x80)), 8);
-    if (BattlePhases_B7A != 0) {
+    if (Battle_ExtraRound != 0) {
         const battle_misc::U src = BattleMisc_NameSuffix;
         battle_misc::U n = 0;
         while (AtBattleMisc(src + n)[0] != 0) ++n;

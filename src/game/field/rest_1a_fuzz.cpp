@@ -7,7 +7,7 @@
 // scenario (through the round's band14.py, 2026-10-04), each extent read again
 // to its last instruction (capstone); every extent is the tool's. Shapes: the
 // 45 state handlers and dispatchers kSprite (void, no arguments, run on
-// Sprite_Current - an ObjTrio record for the member states, as
+// Sprite_Current - an Party_Members record for the member states, as
 // Field_MemberFrame runs them), the four cell helpers kCall answering al
 // (ret_mask 0xFF: every caller tests al). A dispatcher's index is drawn below
 // its own table's length (the tables are back to back and unbounded); the 26
@@ -85,53 +85,53 @@ constexpr sh::Shape kCa = sh::Shape::kCall;
 // {name, base, size, calls, imms, tables, ours, ret_mask, calm, shape}
 const sh::Clone kAll[] = {
     {"Member_ResumeUnlessHeld800", 0x51BA80, 0x14, nullptr, 0, nullptr, 0, nullptr, 0, R1A_FN(Member_ResumeUnlessHeld800), 0, false, kSp},
-    {"Member_FormActionState", 0x51BAA0, 0x125, R1A_CALLS(kCalls51BAA0), nullptr, 0, nullptr, 0, R1A_FN(Member_FormActionState), 0, false, kSp},
+    {"Member_IdleActionState", 0x51BAA0, 0x125, R1A_CALLS(kCalls51BAA0), nullptr, 0, nullptr, 0, R1A_FN(Member_IdleActionState), 0, false, kSp},
     {"Member_JumpState", 0x51BCF0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1A_FN(Member_JumpState), 0, false, kSp},
     {"Member_JumpAir", 0x51BD10, 0x8D, R1A_CALLS(kCalls51BD10), nullptr, 0, nullptr, 0, R1A_FN(Member_JumpAir), 0, false, kSp},
-    {"PartyFormAction0_Form0", 0x51BE90, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1A_FN(PartyFormAction0_Form0), 0, false, kSp},
-    {"PartyFormAction_Form0Begin", 0x51BEB0, 0xFC, R1A_CALLS(kCalls51BEB0), nullptr, 0, nullptr, 0, R1A_FN(PartyFormAction_Form0Begin), 0, false, kSp},
-    {"PartyAction0_Form0", 0x51BFB0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1A_FN(PartyAction0_Form0), 0, false, kSp},
-    {"PartyAction0_Form0Begin", 0x51BFD0, 0x1B1, R1A_CALLS(kCalls51BFD0), nullptr, 0, nullptr, 0, R1A_FN(PartyAction0_Form0Begin), 0, false, kSp},
-    {"PartyAction0_Form0Resolve", 0x51C190, 0xDB, R1A_CALLS(kCalls51C190), nullptr, 0, nullptr, 0, R1A_FN(PartyAction0_Form0Resolve), 0, false, kSp},
+    {"PartyIdleAction0_Member0", 0x51BE90, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1A_FN(PartyIdleAction0_Member0), 0, false, kSp},
+    {"PartyIdleAction_Member0Begin", 0x51BEB0, 0xFC, R1A_CALLS(kCalls51BEB0), nullptr, 0, nullptr, 0, R1A_FN(PartyIdleAction_Member0Begin), 0, false, kSp},
+    {"PartyAction0_Member0", 0x51BFB0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1A_FN(PartyAction0_Member0), 0, false, kSp},
+    {"PartyAction0_Member0Begin", 0x51BFD0, 0x1B1, R1A_CALLS(kCalls51BFD0), nullptr, 0, nullptr, 0, R1A_FN(PartyAction0_Member0Begin), 0, false, kSp},
+    {"PartyAction0_Member0Resolve", 0x51C190, 0xDB, R1A_CALLS(kCalls51C190), nullptr, 0, nullptr, 0, R1A_FN(PartyAction0_Member0Resolve), 0, false, kSp},
     {"PartyAction0_CellPickup", 0x51C270, 0x11F, R1A_CALLS(kCalls51C270), nullptr, 0, nullptr, 0, R1A_FN(PartyAction0_CellPickup), 0xFFu, false, kCa},
-    {"PartyFormAction0_Form1", 0x51C430, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1A_FN(PartyFormAction0_Form1), 0, false, kSp},
-    {"PartyAction0_Form1", 0x51C450, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1A_FN(PartyAction0_Form1), 0, false, kSp},
-    {"PartyFormAction0_Form2", 0x51C470, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1A_FN(PartyFormAction0_Form2), 0, false, kSp},
-    {"PartyFormAction_Form2Turn", 0x51C490, 0x7E, R1A_CALLS(kCalls51C490), nullptr, 0, nullptr, 0, R1A_FN(PartyFormAction_Form2Turn), 0, false, kSp},
-    {"PartyAction0_Form2", 0x51C510, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1A_FN(PartyAction0_Form2), 0, false, kSp},
-    {"PartyAction0_Form2Begin", 0x51C530, 0x166, R1A_CALLS(kCalls51C530), nullptr, 0, nullptr, 0, R1A_FN(PartyAction0_Form2Begin), 0, false, kSp},
-    {"PartyFormAction0_ByForm", 0x51C740, 0x13, nullptr, 0, nullptr, 0, nullptr, 0, R1A_FN(PartyFormAction0_ByForm), 0, false, kSp},
-    {"PartyAction0_ByForm", 0x51C760, 0x13, nullptr, 0, nullptr, 0, nullptr, 0, R1A_FN(PartyAction0_ByForm), 0, false, kSp},
-    {"PartyFormAction1_Form0", 0x51C780, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1A_FN(PartyFormAction1_Form0), 0, false, kSp},
-    {"PartyAction1_Form0", 0x51C7A0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1A_FN(PartyAction1_Form0), 0, false, kSp},
-    {"PartyAction1_Form0Begin", 0x51C7C0, 0x1B1, R1A_CALLS(kCalls51C7C0), nullptr, 0, nullptr, 0, R1A_FN(PartyAction1_Form0Begin), 0, false, kSp},
-    {"PartyAction1_Form0Resolve", 0x51C980, 0xDB, R1A_CALLS(kCalls51C980), nullptr, 0, nullptr, 0, R1A_FN(PartyAction1_Form0Resolve), 0, false, kSp},
+    {"PartyIdleAction0_Member1", 0x51C430, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1A_FN(PartyIdleAction0_Member1), 0, false, kSp},
+    {"PartyAction0_Member1", 0x51C450, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1A_FN(PartyAction0_Member1), 0, false, kSp},
+    {"PartyIdleAction0_Member2", 0x51C470, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1A_FN(PartyIdleAction0_Member2), 0, false, kSp},
+    {"PartyIdleAction_Member2Turn", 0x51C490, 0x7E, R1A_CALLS(kCalls51C490), nullptr, 0, nullptr, 0, R1A_FN(PartyIdleAction_Member2Turn), 0, false, kSp},
+    {"PartyAction0_Member2", 0x51C510, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1A_FN(PartyAction0_Member2), 0, false, kSp},
+    {"PartyAction0_Member2Begin", 0x51C530, 0x166, R1A_CALLS(kCalls51C530), nullptr, 0, nullptr, 0, R1A_FN(PartyAction0_Member2Begin), 0, false, kSp},
+    {"PartyIdleAction0_ByMember", 0x51C740, 0x13, nullptr, 0, nullptr, 0, nullptr, 0, R1A_FN(PartyIdleAction0_ByMember), 0, false, kSp},
+    {"PartyAction0_ByMember", 0x51C760, 0x13, nullptr, 0, nullptr, 0, nullptr, 0, R1A_FN(PartyAction0_ByMember), 0, false, kSp},
+    {"PartyIdleAction1_Member0", 0x51C780, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1A_FN(PartyIdleAction1_Member0), 0, false, kSp},
+    {"PartyAction1_Member0", 0x51C7A0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1A_FN(PartyAction1_Member0), 0, false, kSp},
+    {"PartyAction1_Member0Begin", 0x51C7C0, 0x1B1, R1A_CALLS(kCalls51C7C0), nullptr, 0, nullptr, 0, R1A_FN(PartyAction1_Member0Begin), 0, false, kSp},
+    {"PartyAction1_Member0Resolve", 0x51C980, 0xDB, R1A_CALLS(kCalls51C980), nullptr, 0, nullptr, 0, R1A_FN(PartyAction1_Member0Resolve), 0, false, kSp},
     {"PartyAction1_CellPickup", 0x51CA60, 0x11F, R1A_CALLS(kCalls51CA60), nullptr, 0, nullptr, 0, R1A_FN(PartyAction1_CellPickup), 0xFFu, false, kCa},
-    {"PartyFormAction1_Form1", 0x51CB80, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1A_FN(PartyFormAction1_Form1), 0, false, kSp},
-    {"PartyAction1_Form1", 0x51CBA0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1A_FN(PartyAction1_Form1), 0, false, kSp},
-    {"PartyFormAction1_Form2", 0x51CBC0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1A_FN(PartyFormAction1_Form2), 0, false, kSp},
-    {"PartyAction1_Form2", 0x51CBE0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1A_FN(PartyAction1_Form2), 0, false, kSp},
-    {"PartyFormAction1_ByForm", 0x51CC00, 0x13, nullptr, 0, nullptr, 0, nullptr, 0, R1A_FN(PartyFormAction1_ByForm), 0, false, kSp},
-    {"PartyAction1_ByForm", 0x51CC20, 0x13, nullptr, 0, nullptr, 0, nullptr, 0, R1A_FN(PartyAction1_ByForm), 0, false, kSp},
-    {"PartyFormAction2_Form0", 0x51CC40, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1A_FN(PartyFormAction2_Form0), 0, false, kSp},
-    {"PartyFormAction_Form0Turn", 0x51CC60, 0x83, R1A_CALLS(kCalls51CC60), nullptr, 0, nullptr, 0, R1A_FN(PartyFormAction_Form0Turn), 0, false, kSp},
-    {"PartyAction2_Form0", 0x51CCF0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1A_FN(PartyAction2_Form0), 0, false, kSp},
-    {"PartyAction2_Form0Begin", 0x51CD10, 0x1B1, R1A_CALLS(kCalls51CD10), nullptr, 0, nullptr, 0, R1A_FN(PartyAction2_Form0Begin), 0, false, kSp},
-    {"PartyAction2_Form0Resolve", 0x51CED0, 0xDB, R1A_CALLS(kCalls51CED0), nullptr, 0, nullptr, 0, R1A_FN(PartyAction2_Form0Resolve), 0, false, kSp},
+    {"PartyIdleAction1_Member1", 0x51CB80, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1A_FN(PartyIdleAction1_Member1), 0, false, kSp},
+    {"PartyAction1_Member1", 0x51CBA0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1A_FN(PartyAction1_Member1), 0, false, kSp},
+    {"PartyIdleAction1_Member2", 0x51CBC0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1A_FN(PartyIdleAction1_Member2), 0, false, kSp},
+    {"PartyAction1_Member2", 0x51CBE0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1A_FN(PartyAction1_Member2), 0, false, kSp},
+    {"PartyIdleAction1_ByMember", 0x51CC00, 0x13, nullptr, 0, nullptr, 0, nullptr, 0, R1A_FN(PartyIdleAction1_ByMember), 0, false, kSp},
+    {"PartyAction1_ByMember", 0x51CC20, 0x13, nullptr, 0, nullptr, 0, nullptr, 0, R1A_FN(PartyAction1_ByMember), 0, false, kSp},
+    {"PartyIdleAction2_Member0", 0x51CC40, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1A_FN(PartyIdleAction2_Member0), 0, false, kSp},
+    {"PartyIdleAction_Member0Turn", 0x51CC60, 0x83, R1A_CALLS(kCalls51CC60), nullptr, 0, nullptr, 0, R1A_FN(PartyIdleAction_Member0Turn), 0, false, kSp},
+    {"PartyAction2_Member0", 0x51CCF0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1A_FN(PartyAction2_Member0), 0, false, kSp},
+    {"PartyAction2_Member0Begin", 0x51CD10, 0x1B1, R1A_CALLS(kCalls51CD10), nullptr, 0, nullptr, 0, R1A_FN(PartyAction2_Member0Begin), 0, false, kSp},
+    {"PartyAction2_Member0Resolve", 0x51CED0, 0xDB, R1A_CALLS(kCalls51CED0), nullptr, 0, nullptr, 0, R1A_FN(PartyAction2_Member0Resolve), 0, false, kSp},
     {"PartyAction2_CellPickup", 0x51CFB0, 0x11F, R1A_CALLS(kCalls51CFB0), nullptr, 0, nullptr, 0, R1A_FN(PartyAction2_CellPickup), 0xFFu, false, kCa},
-    {"PartyFormAction2_Form1", 0x51D0D0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1A_FN(PartyFormAction2_Form1), 0, false, kSp},
-    {"PartyFormAction_Form1Begin", 0x51D0F0, 0x70, R1A_CALLS(kCalls51D0F0), nullptr, 0, nullptr, 0, R1A_FN(PartyFormAction_Form1Begin), 0, false, kSp},
-    {"PartyFormAction_Form1Turn", 0x51D160, 0x7C, R1A_CALLS(kCalls51D160), nullptr, 0, nullptr, 0, R1A_FN(PartyFormAction_Form1Turn), 0, false, kSp},
-    {"PartyAction2_Form1", 0x51D1E0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1A_FN(PartyAction2_Form1), 0, false, kSp},
-    {"PartyFormAction2_Form2", 0x51D200, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1A_FN(PartyFormAction2_Form2), 0, false, kSp},
-    {"PartyAction2_Form2", 0x51D220, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1A_FN(PartyAction2_Form2), 0, false, kSp},
-    {"PartyAction2_Form2State0", 0x51D240, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1A_FN(PartyAction2_Form2State0), 0, false, kSp},
-    {"PartyAction2_Form2Aim", 0x51D260, 0x87, R1A_CALLS(kCalls51D260), nullptr, 0, nullptr, 0, R1A_FN(PartyAction2_Form2Aim), 0, false, kSp},
-    {"PartyAction2_Form2Strike", 0x51D2F0, 0x14C, R1A_CALLS(kCalls51D2F0), nullptr, 0, nullptr, 0, R1A_FN(PartyAction2_Form2Strike), 0, false, kSp},
+    {"PartyIdleAction2_Member1", 0x51D0D0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1A_FN(PartyIdleAction2_Member1), 0, false, kSp},
+    {"PartyIdleAction_Member1Begin", 0x51D0F0, 0x70, R1A_CALLS(kCalls51D0F0), nullptr, 0, nullptr, 0, R1A_FN(PartyIdleAction_Member1Begin), 0, false, kSp},
+    {"PartyIdleAction_Member1Turn", 0x51D160, 0x7C, R1A_CALLS(kCalls51D160), nullptr, 0, nullptr, 0, R1A_FN(PartyIdleAction_Member1Turn), 0, false, kSp},
+    {"PartyAction2_Member1", 0x51D1E0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1A_FN(PartyAction2_Member1), 0, false, kSp},
+    {"PartyIdleAction2_Member2", 0x51D200, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1A_FN(PartyIdleAction2_Member2), 0, false, kSp},
+    {"PartyAction2_Member2", 0x51D220, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1A_FN(PartyAction2_Member2), 0, false, kSp},
+    {"PartyAction2_Member2State0", 0x51D240, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1A_FN(PartyAction2_Member2State0), 0, false, kSp},
+    {"PartyAction2_Member2Aim", 0x51D260, 0x87, R1A_CALLS(kCalls51D260), nullptr, 0, nullptr, 0, R1A_FN(PartyAction2_Member2Aim), 0, false, kSp},
+    {"PartyAction2_Member2Strike", 0x51D2F0, 0x14C, R1A_CALLS(kCalls51D2F0), nullptr, 0, nullptr, 0, R1A_FN(PartyAction2_Member2Strike), 0, false, kSp},
     {"PartyAction_FinishPalette", 0x51D440, 0x94, R1A_CALLS(kCalls51D440), nullptr, 0, nullptr, 0, R1A_FN(PartyAction_FinishPalette), 0, false, kSp},
     {"PartyAction2_CellStrike", 0x51D4E0, 0x188, R1A_CALLS(kCalls51D4E0), nullptr, 0, nullptr, 0, R1A_FN(PartyAction2_CellStrike), 0xFFu, false, kCa},
-    {"PartyAction2_Form2State1", 0x51D670, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1A_FN(PartyAction2_Form2State1), 0, false, kSp},
-    {"PartyAction2_Form2Reaim", 0x51D690, 0x35, R1A_CALLS(kCalls51D690), nullptr, 0, nullptr, 0, R1A_FN(PartyAction2_Form2Reaim), 0, false, kSp},
+    {"PartyAction2_Member2State1", 0x51D670, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, R1A_FN(PartyAction2_Member2State1), 0, false, kSp},
+    {"PartyAction2_Member2Reaim", 0x51D690, 0x35, R1A_CALLS(kCalls51D690), nullptr, 0, nullptr, 0, R1A_FN(PartyAction2_Member2Reaim), 0, false, kSp},
     {"PartyAction_WaitEffect", 0x51D6D0, 0x3D, R1A_CALLS(kCalls51D6D0), nullptr, 0, nullptr, 0, R1A_FN(PartyAction_WaitEffect), 0, false, kSp},
 };
 #undef R1A_FN
@@ -140,11 +140,11 @@ const sh::Clone kAll[] = {
 
 // One enum entry a clone, in kAll's order (the seed switches on it).
 enum : unsigned {
-    kResume800, kFormActionState, kJumpState, kJumpAir, kFA0Form0, kFAForm0Begin, kA0Form0, kA0Form0Begin, kA0Resolve,
-    kA0Pickup, kFA0Form1, kA0Form1, kFA0Form2, kFAForm2Turn, kA0Form2, kA0Form2Begin, kFA0ByForm, kA0ByForm, kFA1Form0,
-    kA1Form0, kA1Form0Begin, kA1Resolve, kA1Pickup, kFA1Form1, kA1Form1, kFA1Form2, kA1Form2, kFA1ByForm, kA1ByForm,
-    kFA2Form0, kFAForm0Turn, kA2Form0, kA2Form0Begin, kA2Resolve, kA2Pickup, kFA2Form1, kFAForm1Begin, kFAForm1Turn,
-    kA2Form1, kFA2Form2, kA2Form2, kA2State0, kA2Aim, kA2Strike, kFinishPalette, kA2CellStrike, kA2State1, kA2Reaim,
+    kResume800, kIdleActionState, kJumpState, kJumpAir, kIA0Member0, kIAMember0Begin, kA0Member0, kA0Member0Begin, kA0Resolve,
+    kA0Pickup, kIA0Member1, kA0Member1, kIA0Member2, kIAMember2Turn, kA0Member2, kA0Member2Begin, kIA0ByMember, kA0ByMember, kIA1Member0,
+    kA1Member0, kA1Member0Begin, kA1Resolve, kA1Pickup, kIA1Member1, kA1Member1, kIA1Member2, kA1Member2, kIA1ByMember, kA1ByMember,
+    kIA2Member0, kIAMember0Turn, kA2Member0, kA2Member0Begin, kA2Resolve, kA2Pickup, kIA2Member1, kIAMember1Begin, kIAMember1Turn,
+    kA2Member1, kIA2Member2, kA2Member2, kA2State0, kA2Aim, kA2Strike, kFinishPalette, kA2CellStrike, kA2State1, kA2Reaim,
     kWaitEffect, kCount
 };
 static_assert(kCount == sizeof kAll / sizeof kAll[0], "one enum entry a clone, in order");
@@ -154,11 +154,11 @@ static_assert(kCount == sizeof kAll / sizeof kAll[0], "one enum entry a clone, i
 // start, read by hand: docs/rest_1a.md section 2).
 struct Dispatch { unsigned k, at, count; };
 constexpr Dispatch kDispatch[] = {
-    {kJumpState, 2, 4},  {kFA0Form0, 2, 3},  {kA0Form0, 2, 3},   {kFA0Form1, 2, 3},  {kA0Form1, 2, 2},
-    {kFA0Form2, 2, 3},   {kA0Form2, 2, 2},   {kFA0ByForm, 0x2C, 3}, {kA0ByForm, 0x2C, 3}, {kFA1Form0, 2, 3},
-    {kA1Form0, 2, 3},    {kFA1Form1, 2, 3},  {kA1Form1, 2, 2},   {kFA1Form2, 2, 3},  {kA1Form2, 2, 3},
-    {kFA1ByForm, 0x2C, 3}, {kA1ByForm, 0x2C, 3}, {kFA2Form0, 2, 3}, {kA2Form0, 2, 3}, {kFA2Form1, 2, 3},
-    {kA2Form1, 2, 2},    {kFA2Form2, 2, 3},  {kA2Form2, 2, 2},   {kA2State0, 3, 5},  {kA2State1, 3, 3},
+    {kJumpState, 2, 4},  {kIA0Member0, 2, 3},  {kA0Member0, 2, 3},   {kIA0Member1, 2, 3},  {kA0Member1, 2, 2},
+    {kIA0Member2, 2, 3},   {kA0Member2, 2, 2},   {kIA0ByMember, 0x2C, 3}, {kA0ByMember, 0x2C, 3}, {kIA1Member0, 2, 3},
+    {kA1Member0, 2, 3},    {kIA1Member1, 2, 3},  {kA1Member1, 2, 2},   {kIA1Member2, 2, 3},  {kA1Member2, 2, 3},
+    {kIA1ByMember, 0x2C, 3}, {kA1ByMember, 0x2C, 3}, {kIA2Member0, 2, 3}, {kA2Member0, 2, 3}, {kIA2Member1, 2, 3},
+    {kA2Member1, 2, 2},    {kIA2Member2, 2, 3},  {kA2Member2, 2, 2},   {kA2State0, 3, 5},  {kA2State1, 3, 3},
 };
 
 // The 26 tables the group reads, each swapped for recorders while the fuzz
@@ -166,15 +166,15 @@ constexpr Dispatch kDispatch[] = {
 // holding the same handlers (0x65F9B4 / 0x65FA0C / 0x65FA68, 0x65F9CC /
 // 0x65FA24 / 0x65FA80, 0x65F9D8 / 0x65FA30 / 0x65FA8C) share theirs.
 const sh::DataTable kTables[] = {
-    {Member_JumpSteps_addr, 4},        {PartyFormAction0_Form0States_addr, 3}, {PartyAction0_Form0States_addr, 3},
-    {PartyFormAction0_Form1States_addr, 3}, {PartyAction0_Form1States_addr, 2},     {PartyFormAction0_Form2States_addr, 3},
-    {PartyAction0_Form2States_addr, 2},     {PartyFormAction0_Forms_addr, 3},       {PartyAction0_Forms_addr, 3},
-    {PartyFormAction1_Form0States_addr, 3}, {PartyAction1_Form0States_addr, 3},     {PartyFormAction1_Form1States_addr, 3},
-    {PartyAction1_Form1States_addr, 2},     {PartyFormAction1_Form2States_addr, 3}, {PartyAction1_Form2States_addr, 3},
-    {PartyFormAction1_Forms_addr, 3},       {PartyAction1_Forms_addr, 3},           {PartyFormAction2_Form0States_addr, 3},
-    {PartyAction2_Form0States_addr, 3},     {PartyFormAction2_Form1States_addr, 3}, {PartyAction2_Form1States_addr, 2},
-    {PartyFormAction2_Form2States_addr, 3}, {PartyAction2_Form2States_addr, 2},     {PartyAction2_Form2State0Steps_addr, 5},
-    {PartyAction2_Form2State1Steps_addr, 3}, {Field_FormActions_addr, at::kFormActionCount},
+    {Member_JumpSteps_addr, 4},        {PartyIdleAction0_Member0States_addr, 3}, {PartyAction0_Member0States_addr, 3},
+    {PartyIdleAction0_Member1States_addr, 3}, {PartyAction0_Member1States_addr, 2},     {PartyIdleAction0_Member2States_addr, 3},
+    {PartyAction0_Member2States_addr, 2},     {PartyIdleAction0_Members_addr, 3},       {PartyAction0_Members_addr, 3},
+    {PartyIdleAction1_Member0States_addr, 3}, {PartyAction1_Member0States_addr, 3},     {PartyIdleAction1_Member1States_addr, 3},
+    {PartyAction1_Member1States_addr, 2},     {PartyIdleAction1_Member2States_addr, 3}, {PartyAction1_Member2States_addr, 3},
+    {PartyIdleAction1_Members_addr, 3},       {PartyAction1_Members_addr, 3},           {PartyIdleAction2_Member0States_addr, 3},
+    {PartyAction2_Member0States_addr, 3},     {PartyIdleAction2_Member1States_addr, 3}, {PartyAction2_Member1States_addr, 2},
+    {PartyIdleAction2_Member2States_addr, 3}, {PartyAction2_Member2States_addr, 2},     {PartyAction2_Member2State0Steps_addr, 5},
+    {PartyAction2_Member2State1Steps_addr, 3}, {Field_IdleActions_addr, at::kIdleActionCount},
 };
 
 U Key(const void* p) { return static_cast<U>(reinterpret_cast<std::uintptr_t>(p)); }
@@ -355,7 +355,7 @@ U HeightNear(U h) {
     return (h + PickOf(0, 1, 0xFFFF, 0x80, 0x81, 0xFF80, 0xFF7F, 0x7F, 0x7FFF, 0x8000, sh::Next())) & 0xFFFF;
 }
 
-// A member state runs on a party member's ObjTrio record, as
+// A member state runs on a party member's Party_Members record, as
 // Field_MemberFrame runs it; +6 the member it follows, 0..2.
 unsigned char* AsMember() {
     unsigned char* const s = Member(sh::Next());
@@ -364,11 +364,11 @@ unsigned char* AsMember() {
     return s;
 }
 
-void SeedFormAction() {
+void SeedIdleAction() {
     unsigned char* const s = AsMember();
-    sh::Mem(ObjTrio_addr + 0x89)[0] = static_cast<unsigned char>(PickOf(3, 6, 3, 6, 0, 2, 7, sh::Next()));
-    if (sh::Half()) sh::Mem(ObjTrio_addr + 0x1)[0] = 0xA;
-    if (sh::Half()) sh::Mem(ObjTrio_addr + 0x2)[0] = 1;
+    sh::Mem(Party_Members_addr + 0x89)[0] = static_cast<unsigned char>(PickOf(3, 6, 3, 6, 0, 2, 7, sh::Next()));
+    if (sh::Half()) sh::Mem(Party_Members_addr + 0x1)[0] = 0xA;
+    if (sh::Half()) sh::Mem(Party_Members_addr + 0x2)[0] = 1;
     if (sh::Often()) Field_Request = 0;
     unsigned char* const r = Member(s[6]);
     r[9] = static_cast<unsigned char>(PickOf(0, 1, 2, 4, sh::Next()));
@@ -385,7 +385,7 @@ void SeedFormAction() {
         rv::As<records::PartyMember>(s)->z = static_cast<std::int32_t>(az + (sh::Often() ? sh::Pick(kD, 13) : sh::Next()));
     }
     if (sh::Often()) Field_ScriptFlags2 = static_cast<unsigned short>(Field_ScriptFlags2 & ~0x1C00u);
-    sh::Mem(AreaW0b_PartySet_addr)[0] = static_cast<unsigned char>(sh::Next() % at::kFormActionCount | (sh::Half() ? 0x80 : 0));
+    sh::Mem(PartySet_Current_addr)[0] = static_cast<unsigned char>(sh::Next() % at::kIdleActionCount | (sh::Half() ? 0x80 : 0));
     if (sh::Half()) Field_State[0x137] = 0;
 }
 
@@ -421,15 +421,15 @@ void Seed(unsigned k) {
         AsMember();
         if (sh::Half()) Field_ScriptFlags2 = static_cast<unsigned short>(Field_ScriptFlags2 ^ 0x800u);
         break;
-    case kFormActionState: SeedFormAction(); break;
+    case kIdleActionState: SeedIdleAction(); break;
     case kJumpAir: SeedJumpAir(); break;
-    case kFAForm0Begin:
+    case kIAMember0Begin:
         s[8] = Direction();
         if (sh::Half()) Field_InputFlags = static_cast<unsigned char>(Field_InputFlags ^ 0x40);
         break;
-    case kA0Form0Begin:
-    case kA1Form0Begin:
-    case kA2Form0Begin:
+    case kA0Member0Begin:
+    case kA1Member0Begin:
+    case kA2Member0Begin:
     case kA2Aim:
         s[8] = Direction();
         SeedPosition();
@@ -448,14 +448,14 @@ void Seed(unsigned k) {
     case kA2CellStrike:
         if (sh::Half()) Field_InputFlags = static_cast<unsigned char>(Field_InputFlags & ~6u);
         break;
-    case kFAForm0Turn:
+    case kIAMember0Turn:
         SeedTurn(3, 5);
         s[4] = static_cast<unsigned char>(PickOf(0x50, 0x50, 0x40, 0x41, 0x52, sh::Next()));
         break;
-    case kFAForm1Begin: s[8] = static_cast<unsigned char>(sh::Next() % 16); break;
-    case kFAForm1Turn: SeedTurn(1, 7); break;
-    case kFAForm2Turn: SeedTurn(3, 5); break;
-    case kA0Form2Begin:
+    case kIAMember1Begin: s[8] = static_cast<unsigned char>(sh::Next() % 16); break;
+    case kIAMember1Turn: SeedTurn(1, 7); break;
+    case kIAMember2Turn: SeedTurn(3, 5); break;
+    case kA0Member2Begin:
         s[8] = Direction();
         SeedPosition();
         if (sh::Half()) Field_State[0x138] = static_cast<unsigned char>(Field_State[0x138] & ~1u);

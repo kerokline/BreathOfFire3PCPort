@@ -388,10 +388,9 @@ PR #335 (the owner's play still to be recorded). `v0.3.0-beta.3` and its fix
 release `v0.3.1-beta.3` were published on 2026-12-10, with Windows (both
 widths), Linux (x86-64 and aarch64) and the Android app. Achievements
 (Recomp Achievements, Ranked runs, RetroAchievements in casual mode) are in
-`main` (PRs #338 to #349). Scheduled next: Android cloud saves through our
-own save door (IDEAS I78). Planned: the achievements' pop-ups in the game
-([`achievements-round.md`](achievements-round.md) section 5). Then the native
-macOS ARM64 build (IDEAS I73), in a later beta or in 1.0, and then 1.0.
+`main` (PRs #338 to #349). Since then: the achievements' pop-ups (`v0.4.0-beta.4`),
+Android cloud saves through our own save door (IDEAS I78, `v0.5.0-beta.5`) and
+the native macOS ARM64 build (IDEAS I73, `v0.6.0-beta.6`). Next: 1.0.
 [`HANDOFF.md`](HANDOFF.md) item 5 says what 1.0 holds.
 [`STATUS.md`](STATUS.md) is authoritative.
 

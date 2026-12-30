@@ -100,7 +100,7 @@ checked internal, 2026-09-25). PSX twins are the catalogue's pairs
 The globals, as the code uses them (the names are ours, from the reads):
 
 - **The two blocks.** `0x904B34` and `0x904B44`, 16 bytes each, the same
-  layout: +0 the actor (0..2 a member of ObjTrio `0x802D40` stride 0x14C,
+  layout: +0 the actor (0..2 a member of Party_Members `0x802D40` stride 0x14C,
   3..10 an enemy at `0x93B960` + 0x128 (a - 3); the target byte may be a
   side, 0x40 / 0x80 / 0xC0), +1 the command kind (the acting block's), +2 /
   +4 / +6 screen words, +8 the object, +0xC its action record (a member's
@@ -142,12 +142,12 @@ the order of reads and stores in full):
     +1 = 2, +2 = 0, the next actor). Else the name banner (unless the id is
     0x97), then two refusals as a system banner: message 0x37 when the actor's
     status has bit 4 and the record's +0x15 bit 2; message 0x36 when the cost
-    (`Skill_ApCost(object +5, id, 1)`, or `0x904B78` for 0x97; kept in
+    (`Ability_ApCost(object +5, id, 1)`, or `0x904B78` for 0x97; kept in
     `0x904B88`) is above the actor's AP (a member's +0x9A, an enemy's +0xA6).
-    Else `0x904AA5` = 0, round-flag bit 5 when `Battle_PickFlag8Member`
+    Else `0x904AA5` = 0, round-flag bit 5 when `Battle_PickLearner`
     answers 0, and on.
   - `AbilityCommit` waits for round-flag bit 5 (`AbilityCheck` sets it when
-    `Battle_PickFlag8Member` answered 0; otherwise other code must - not
+    `Battle_PickLearner` answered 0; otherwise other code must - not
     looked for), clears it, the object's +1 = 7, +2 = 0, the
     pending bit, `0x904B8D` = the id; for the ids 0x24, 0x25 and 0x8C a new
     target from `0x42F9D0` (which also picks the id again) fills the target
@@ -169,7 +169,7 @@ the order of reads and stores in full):
   (`Magic_LoadForAbility` uses the low byte).
 - **`EffectLoaded`** waits for the file: the hook with 4, round flags lose
   0x400, step 3, `Gfx_ClutStripCopyRow(0x1A)`.
-- **`AfterSettle`**: with bit 2 and nothing pending, `Battle_SettleFlag8`
+- **`AfterSettle`**: with bit 2 and nothing pending, `Battle_LearnSkill`
   non-zero goes on to `0x42FE20`; zero skips it (`0x904AA2` = 2).
 - **`EnemyMessages`**: unless `0x939F60` is set, one message a call from the
   4-byte list `0x939FBC` (1-based by the count `0x93C2A2`: +0 an enemy index
@@ -187,7 +187,7 @@ the order of reads and stores in full):
 register whose low byte is the argument and whose upper bits are stale:
 `Battle_MemberAutoTarget`'s is the `push ecx` slot of `0x42F260` (the
 caller's `ecx`), `Battle_SetActorBit`'s, `Battle_RemoveFromTurnOrder`'s,
-`Skill_ApCost`'s, `Item_NamePtr`'s, `Magic_LoadForAbility`'s and
+`Ability_ApCost`'s, `Item_NamePtr`'s, `Magic_LoadForAbility`'s and
 `Magic_LoadForItem`'s carry whatever the register held, and
 `Msg_SystemPtr`'s in `EnemyMessages` the upper half of the enemy record's
 second dword. Ours passes the clean byte or word. Every one of those callees
@@ -218,8 +218,8 @@ Numbered D61 in [`known-defects.md`](known-defects.md).
 
 **Latent: the "turned away" store writes a member's object by the formula
 for any actor** (known-defects.md D62). `AbilityCheck` and `ItemCheck` store +1 = 2 and +2 = 0 at
-ObjTrio + 0x14C * actor without testing for a member, so an enemy actor
-would write inside whatever follows ObjTrio (`0x803124`..). Whether an enemy
+Party_Members + 0x14C * actor without testing for a member, so an enemy actor
+would write inside whatever follows Party_Members (`0x803124`..). Whether an enemy
 reaches kinds 4 and 5 was not settled: `0x435AB0` stores a two-bit kind
 first (`and al, 3` into `0x904B35`), the rest of it was not read. Kept.
 
@@ -257,7 +257,7 @@ table first. All is put back afterwards.
 
 **Each round** starts from random bytes over (about 38 KB):
 
-- ObjTrio and on to `0x803B90` (the member formula of section 3 for actors
+- Party_Members and on to `0x803B90` (the member formula of section 3 for actors
   to 10, and `0x8031F3`);
 - the battle globals `0x904AA0..0x904C00`, `Text_Records[0..1]`, the name
   buffer `0x904EA0`;
@@ -286,7 +286,7 @@ the target byte and `0x904AE2` after the pick; `0x904AA2` and the actor after
 `Battle_ClearActingFlags`; the actor, both pointers and the id after
 `Battle_SetActorBit`; the actor after the removal and the return; the id
 after `0x42F9D0`; the pending word after `Battle_AnyFlagF0`; `0x904AA2` after
-`Battle_SettleFlag8`; the count after the push. `Str_CopyN`'s writes bytes
+`Battle_LearnSkill`; the count after the push. `Str_CopyN`'s writes bytes
 into the name buffer and the banner's hashes the buffer it is given; the AP
 cost comes at the AP's edges. A general disturber moves one of 22 watched
 bytes three calls in four.

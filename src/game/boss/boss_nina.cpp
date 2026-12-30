@@ -330,8 +330,8 @@ void DeathStates() {
 void GroundWords() {
     const std::int32_t e = BH_CALL(AreaMap_Elevation)(Battle_Enemies[0].x, Battle_Enemies[0].z);
     Battle_Enemies[0].height_whole = static_cast<unsigned>(e) & 0xFFFF;
-    const std::int32_t l = BH_CALL(AreaMap_Elevation)(ObjTrio[0].x, ObjTrio[0].z);
-    ObjTrio[0].height_whole = static_cast<unsigned>(l) & 0xFFFF;
+    const std::int32_t l = BH_CALL(AreaMap_Elevation)(Party_Members[0].x, Party_Members[0].z);
+    Party_Members[0].height_whole = static_cast<unsigned>(l) & 0xFFFF;
 }
 
 // Sprite_Current (rv::Current<T>()): the boss enemy in its kind's handlers,
@@ -408,10 +408,10 @@ extern "C" void __cdecl BossNina_HookAct(unsigned) {
         BossSc_WaitTurns = static_cast<unsigned char>(wait - 1);
         return;
     }
-    const unsigned char count = BossSe_RoundSlot;
+    const unsigned char count = Battle_TurnCursor;
     B(::bof3::Img(at::kAction.v)) = 1;
     B(::bof3::Img(boss_sc::at::kTarget.v)) = 4;
-    BossSe_RoundSlot = static_cast<unsigned char>(count - 1);
+    Battle_TurnCursor = static_cast<unsigned char>(count - 1);
     BossSe_Script = static_cast<unsigned char>(BossSe_Script | 1);
 }
 
@@ -561,7 +561,7 @@ extern "C" void __cdecl Boss16_Exit(void) {
     // DIV-0228 SoloCharacter: the join's sprite set-up given a column when the
     // battle's row lacks id 1 (solo_party_set.h); otherwise the call alone.
     solo::PartySetExtra_Around(1, [](unsigned n) { BH_CALL(Scenario_CallA)(n); }, 1);
-    ObjTrio[1].flags |= 0x40;
+    Party_Members[1].flags |= 0x40;
     BossH_LeaderPick = static_cast<unsigned char>(B(::bof3::Img(at::kMoveCounter.v)) != 0x14 ? 7 : 6);
 }
 
@@ -707,7 +707,7 @@ extern "C" void __cdecl BossClaw_Hook(unsigned code) { HookTable("BossClaw_Hook"
 // hook called with 0, 0x435BF5): when the leader's target byte +0x124 is 4,
 // the battle's target 0x904B44 = 5. The hook's word is not read.
 extern "C" void __cdecl BossHook_RetargetMember0(unsigned) {
-    if (rv::Bytes(ObjTrio)[0x124] == 4) B(::bof3::Img(boss_h::at::kTarget.v)) = 5;
+    if (rv::Bytes(Party_Members)[0x124] == 4) B(::bof3::Img(boss_h::at::kTarget.v)) = 5;
 }
 
 // original 0x43A770: BossKind_Table[22]: jmp [BossCawer_Steps + 4 * +1].
@@ -897,7 +897,7 @@ extern "C" void __cdecl BossMap_SetCorners(unsigned cell, unsigned value) {
 // function); any other id leaves it. Called by set-ups 18..20's hooks before
 // the battle ends.
 extern "C" void __cdecl Boss_SetByLeaderId(void) {
-    switch (ObjTrio[0].char_id) {
+    switch (Party_Members[0].char_id) {
     case 0: BossH_LeaderPick = 0x2C; break;
     case 1: BossH_LeaderPick = 0x2D; break;
     case 5: BossH_LeaderPick = 0x2E; break;
@@ -932,9 +932,9 @@ extern "C" void __cdecl BossMap_UpdateFromEnemies(void) {
     }
     const std::int32_t ground = BH_CALL(AreaMap_Elevation)(Battle_Enemies[0].x, Battle_Enemies[0].z);
     Battle_Enemies[0].height_whole = static_cast<unsigned>(ground) & 0xFFFF;
-    const std::int32_t leader = BH_CALL(AreaMap_Elevation)(ObjTrio[0].x, ObjTrio[0].z);
-    ObjTrio[0].height_whole = static_cast<unsigned>(leader) & 0xFFFF;
-    if (rv::Bytes(ObjTrio)[0x134] & 2) BossH_CameraY = ObjTrio[0].height;
+    const std::int32_t leader = BH_CALL(AreaMap_Elevation)(Party_Members[0].x, Party_Members[0].z);
+    Party_Members[0].height_whole = static_cast<unsigned>(leader) & 0xFFFF;
+    if (rv::Bytes(Party_Members)[0x134] & 2) BossH_CameraY = Party_Members[0].height;
 }
 
 // original 0x43B280: BossKind_Table[24]: jmp [BossEmitai_Steps + 4 * +1].
@@ -994,14 +994,14 @@ extern "C" void __cdecl Boss21_Setup(void) { StoreHooksBossSd(::bof3::Code(bof3:
 
 // original 0x43B400: the event hook: phase 3 - every actor 0..10 that
 // Battle_ActorIsOut answers al 0 for gets bit 0x10: members 0..2 in their
-// +0x90 (ObjTrio), enemies 3..10 in their object's +0x92. al 0 always. The
+// +0x90 (Party_Members), enemies 3..10 in their object's +0x92. al 0 always. The
 // original writes each actor into its own argument's low byte and pushes that
 // dword (the caller's word above it); ours passes the same word.
 extern "C" unsigned char __cdecl Boss21_Event(unsigned code) {
     if ((code & 0xFF) != 3) return 0;
     for (unsigned i = 0; i <= 2; ++i)
         if ((BH_CALL(Battle_ActorIsOut)((code & 0xFFFFFF00u) | i) & 0xFF) == 0)
-            At(::bof3::Img(ObjTrio_addr) + 0x90 + i * boss_sd::at::kPartyStride)[0] |= 0x10;
+            At(::bof3::Img(Party_Members_addr) + 0x90 + i * boss_sd::at::kPartyStride)[0] |= 0x10;
     for (unsigned i = 3; i <= 10; ++i)
         if ((BH_CALL(Battle_ActorIsOut)((code & 0xFFFFFF00u) | i) & 0xFF) == 0)
             At(::bof3::Img(Battle_Enemies_addr) + 0x92 + (i - 3) * at::kEnemyStride)[0] |= 0x10;

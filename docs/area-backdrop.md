@@ -103,7 +103,7 @@ party's sprites change draw slot. Nothing while `Draw_OtSlot` `0x92BF19` is
 4. The entry's byte `+2` less one is a count of zone dwords from `+4` (0 or
 1: nothing). A zone: `x0` the top byte, `z0` byte 2, a width of bits 9..15,
 a depth of bits 2..8, bit 0 the sense. For each of the party's three objects
-(`ObjTrio` `0x802D40`, stride `0x14C`: positions `+0x34` / `+0x38`, the
+(`Party_Members` `0x802D40`, stride `0x14C`: positions `+0x34` / `+0x38`, the
 flag byte `+0x138`, the slot byte `+0x29` - what `Sprite_Draw` commits the
 sprite's primitives to) whose rounded cell - the signed high word of the
 16.16 position plus `0x8000` - lies in `[x0, x0 + width) x [z0, z0 +
@@ -111,7 +111,7 @@ depth)`: sense 1 sets flag bit 0 and the slot byte 4, sense 0 clears the
 bit and sets the slot byte `Draw_OtSlot`. A fourth object record at
 `0x905DA0` (unnamed; the one `GameMode_Field`'s request 9 sets up and
 `MapView_CheckHeightScale` tests bit 0 of its byte `+0xB` for, as it tests
-`ObjTrio`'s `+0x138`) gets only its bit, by the same test. The PSX twin is
+`Party_Members`'s `+0x138`) gets only its bit, by the same test. The PSX twin is
 the same over its records at `0x80145EC0` (stride 0x140) and `0x8014629C`.
 
 What the zones look like in game is not established (a bridge or an
@@ -145,7 +145,7 @@ Every call goes through `area_backdrop::g`
 All six were already typed and ours: `Gpu_SetDrawMode`, `Gpu_SetSemiTrans`
 (`psx_gpu.cpp`), `Gpu_SetPolyG4`, `Gpu_SetDrawMove` (`field_misc.cpp`),
 `Gfx_CommitPrim` (`draw_emit.cpp`), `Area_TestCondition` (`map_cells.cpp`).
-Nothing new is bound; the fourth object at `0x905DA0` and `ObjTrio`'s field
+Nothing new is bound; the fourth object at `0x905DA0` and `Party_Members`'s field
 offsets are constants in `area_backdrop.cpp` with their reading, not
 `symbols.toml` entries (a data name for `0x905DA0` is worth having once
 someone reads what the record is).

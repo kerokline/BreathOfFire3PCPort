@@ -513,7 +513,7 @@ extern "C" void __cdecl MsgBox_Step(void) {
             case 0x03: {
                 flags = static_cast<unsigned char>(flags | 1u);
                 resume = at;
-                const unsigned member = B(kNameMap + ObjTrio[0].char_id);
+                const unsigned member = B(kNameMap + Party_Members[0].char_id);
                 sub_count = 9;
                 at = msgbox::At(kCharRecords + 164u * member);
                 break;
@@ -738,7 +738,7 @@ extern "C" void __cdecl MsgBox_StatePrint(void) {
                 resume = at;
                 again = false;
                 SetPtr(kResume, resume);
-                const unsigned member = B(kNameMap + ObjTrio[0].char_id);
+                const unsigned member = B(kNameMap + Party_Members[0].char_id);
                 Msgbox_SubCount = 9;
                 at = msgbox::At(kCharRecords + 164u * member);
                 break;
@@ -857,7 +857,7 @@ extern "C" void __cdecl MsgBox_StatePrint(void) {
                 // L2 / R2 (docs/button-tests.md 3, DIV-0139).
                 const unsigned speed =
                     (static_cast<unsigned char>(Input_Held) & bof3x::input::sigma::Sigma(0x20)) ? 0 : 1;
-                auto row = ModeFlow_ConfigBytes;
+                auto row = Config_MessageSpeed;
                 const bool instant = msgbox::g_text_faster && row == 0;
                 if (msgbox::g_text_faster && row == 1) row = 0;   // Med. at Fast's delays
                 Msgbox_Delay = B(kSpeedTable + speed + row);

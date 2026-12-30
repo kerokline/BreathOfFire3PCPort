@@ -28,7 +28,7 @@ sky was right at 4:3 always and wrong at 16:9 and 21:9 since the wide ring.
 **Cause, measured.** The route cut at the shot, with `peek 0x929ED8 u8` (`MapView_BuildFlags`) at the
 shot and 60 frames later: 0 and 0 at 4:3, 1 and 1 at 16:9.
 
-- The sunset is `EffectKind18_01_Sunset` `0x4FD2E0`: `Gfx_DrawSkyGradient` `0x4FD350`, a quad over the
+- The sunset is `EffectKind18Sub01_Sunset` `0x4FD2E0`: `Gfx_DrawSkyGradient` `0x4FD350`, a quad over the
   frame in OT slot 7, its colour stepped from blue to orange.
 - The area's own sky is `AreaMap_DrawBackdrop` `0x571BE0`, also a quad over the frame in slot 7, drawn
   only while `MapView_BuildFlags` is not 0. `MapView_Build` sets bit 0 for a view cell off the map.
@@ -65,8 +65,8 @@ A census of every area with a backdrop entry against every effect that draws a s
 
 | Object | Key | Depth (`+0x60`) | Capcom's layer | DIV-0071 before this fix |
 |---|---|--:|--:|---|
-| Ryu, `ObjTrio[0]` | `0x1B9D` | 1,124 | 27 | kept in 27 ("a sprite or a table item of the layer before": Teepo) |
-| Teepo, `ObjTrio[2]` | `0x1B9E` | 1,133 | 27 | **drawn in layer 30** ("stopped by nothing") |
+| Ryu, `Party_Members[0]` | `0x1B9D` | 1,124 | 27 | kept in 27 ("a sprite or a table item of the layer before": Teepo) |
+| Teepo, `Party_Members[2]` | `0x1B9E` | 1,133 | 27 | **drawn in layer 30** ("stopped by nothing") |
 
 In Capcom's order the two are one run of layer 27, and a run is drawn in descending order of the s16 at
 `+0x60` (`Sprite_DrawPass`): Teepo first, Ryu over him. DIV-0071 moved Teepo three layers later and left

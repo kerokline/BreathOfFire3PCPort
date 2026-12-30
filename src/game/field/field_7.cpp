@@ -135,15 +135,15 @@ U CodeAtFieldE2(U table, U index, const char* who) {
     return entry;
 }
 
-signed char TailState() { return AreaW0c_TailState; }
+signed char TailState() { return FieldTail_State; }
 
 void TailDone() {
-    AreaW0a_TailKind = 0;
-    AreaW0c_TailState = 0;
-    AreaW0c_TailSub = 0;
+    FieldTail_Kind = 0;
+    FieldTail_State = 0;
+    FieldTail_Arg = 0;
 }
 
-void TailStep(unsigned char state) { AreaW0c_TailState = state; }
+void TailStep(unsigned char state) { FieldTail_State = state; }
 
 }  // namespace
 
@@ -167,7 +167,7 @@ VoidFn Entry(std::uint32_t table, int index) {
 
 using move_script::At;
 
-// kRank: now AreaW3c_ItemPick (symbols.toml). u8: the score's rank 0..5
+// kRank: now Shisu_Rank (symbols.toml). u8: the score's rank 0..5
 constexpr ::bof3::image::Va kTriggerCounter{0x903848};   // u8: the chapters' counter the handlers wait on
 
 unsigned char& BRest2b(U address) { return move_script::At(address)[0]; }
@@ -178,16 +178,16 @@ using move_script::SetLong;
 
 using move_script::SetWord;
 
-// kPartyCombo: now AreaW0b_PartySet (symbols.toml). 0xFF when the demo ends (PSX 0x80145020)
+// kPartyCombo: now PartySet_Current (symbols.toml). 0xFF when the demo ends (PSX 0x80145020)
 // kMusicTrack: now Music_Track (symbols.toml). the track Music_Play last started, 0xFF none
-constexpr ::bof3::image::Va kScenarioBytes{0x8034E0};  // Cond_ByteFA and the nine bytes after it (PSX 0x8014686C)
+constexpr ::bof3::image::Va kScenarioBytes{0x8034E0};  // Scenario_Chapter and the nine bytes after it (PSX 0x8014686C)
 
 const std::uint32_t kCondFlags = Low32(Cond_Flags);
 
 }  // namespace
 
 // original 0x56D5E0: start scenario chapter `chapter` (PSX 0x801A870C). The
-// chapter byte is Cond_ByteFA (PSX 0x8014686C, the index into the scenario
+// chapter byte is Scenario_Chapter (PSX 0x8014686C, the index into the scenario
 // vtable table the dispatcher Field_ModeDispatch reads); the scenario's
 // state bytes after it are cleared, and the chapter's own Cond_Flags dword
 // zeroed and remembered at 0x929ED0. Then its DAT (0x306 + chapter), a wait
@@ -227,12 +227,12 @@ extern "C" void __cdecl Scenario_Start(int chapter) {
 // 0x295 + chapter, SCENA<chapter>.EMI). As the original has it: the chapter
 // byte sign-extended.
 extern "C" void __cdecl Scenario_Load(void) {
-    title_states::gTitleStates.load_dat(static_cast<int>(Cond_ByteFA) + 0x306);
+    title_states::gTitleStates.load_dat(static_cast<int>(Scenario_Chapter) + 0x306);
 }
 
 // original 0x56D690 (PSX 0x801A8834): slot 0 of the current chapter's vtable, then the tail
 // dispatcher (PSX thunk 0x801A8834, which calls slot 0 and 0x801A8BF8).
-// As the original has it: the chapter Cond_ByteFA is signed and unchecked;
+// As the original has it: the chapter Scenario_Chapter is signed and unchecked;
 // the table is read afresh; the tail is a jump, here a call.
 //
 // The frame list (unit Y2b; hook/task_yield.h, docs/yield-site-record.md 9):
@@ -245,7 +245,7 @@ void bof3::task_yield::ModeDispatchAfterSlot0(const unsigned char*) {
 }
 
 extern "C" void __cdecl Field_ModeDispatch(void) {
-    const auto vtable = static_cast<std::uint32_t>(field_modes::Long(field_modes::At(::bof3::Img(Scenario_Hooks_addr) + 4u * static_cast<std::uint32_t>(static_cast<int>(Cond_ByteFA)))));
+    const auto vtable = static_cast<std::uint32_t>(field_modes::Long(field_modes::At(::bof3::Img(Scenario_Hooks_addr) + 4u * static_cast<std::uint32_t>(static_cast<int>(Scenario_Chapter)))));
     {
         const bof3::task_yield::FrameAt frame(bof3::task_yield::kFrameModeDispatch);
         Entry(vtable, 0)();
@@ -254,7 +254,7 @@ extern "C" void __cdecl Field_ModeDispatch(void) {
 }
 
 // original 0x56D6B0 (PSX 0x801A8880): with the object's +0x89 bit 6, Field_ObjectTriggerByKind
-// (object); else the chapter's vtable slot 1 (Scenario_Hooks[Cond_ByteFA]
+// (object); else the chapter's vtable slot 1 (Scenario_Hooks[Scenario_Chapter]
 // +4) with the object. Then +0x86 = 0xFF. Called by Field_ObjectIdle when
 // +0x86 is not 0xFF, and by FE1's 0x52F8F0. PSX twin 0x801A8880 (call, a
 // hypothesis).
@@ -273,7 +273,7 @@ extern "C" void __cdecl Field_ObjectTrigger(unsigned char* object) {
     if (object[0x89] & 0x40) {
         SH_CALL(Field_ObjectTriggerByKind)(object);
     } else {
-        const U hooks = LFieldE2(::bof3::Img(field_e2::at::kScenarioHooks) + 4u * static_cast<U>(static_cast<std::int32_t>(Cond_ByteFA)));
+        const U hooks = LFieldE2(::bof3::Img(field_e2::at::kScenarioHooks) + 4u * static_cast<U>(static_cast<std::int32_t>(Scenario_Chapter)));
         const U entry = CodeAtFieldE2(hooks, 1, "Field_ObjectTrigger");
         unsigned char tag = 0;
         if (bof3::task_yield::ObjectTag(object, &tag)) {
@@ -290,11 +290,11 @@ extern "C" void __cdecl Field_ObjectTrigger(unsigned char* object) {
 extern "C" void __cdecl Field_SetStatus80(void) { Field_StatusBits = static_cast<unsigned char>(Field_StatusBits | 0x80); }
 
 // original 0x56D700: the step's hook (no PSX twin found) - the chapter
-// record's +8 (by Cond_ByteFA, signed), and if that declines, Area_StepHook.
+// record's +8 (by Scenario_Chapter, signed), and if that declines, Area_StepHook.
 // Sprite_Current is put back after. The answer is the hook's al,
 // sign-extended, or Area_StepHook's.
 extern "C" int __cdecl Scenario_StepHook(std::int32_t x, std::int32_t z) {
-    const ChapterHooks* const record = event_ops::g.chapter_hooks[Cond_ByteFA];
+    const ChapterHooks* const record = event_ops::g.chapter_hooks[Scenario_Chapter];
     unsigned char* const saved = Sprite_Current;
     int r = static_cast<signed char>(CodeFn(Hook, record->step)(x, z));
     if (r == 0) r = event_ops::g.area_step(x, z);
@@ -305,7 +305,7 @@ extern "C" int __cdecl Scenario_StepHook(std::int32_t x, std::int32_t z) {
 // original 0x56D750: the same with the record's +0xC and Area_ArriveHook -
 // called when a walk lands (0x52E580's path; nothing in this file).
 extern "C" int __cdecl Scenario_ArriveHook(std::int32_t x, std::int32_t z) {
-    const ChapterHooks* const record = event_ops::g.chapter_hooks[Cond_ByteFA];
+    const ChapterHooks* const record = event_ops::g.chapter_hooks[Scenario_Chapter];
     unsigned char* const saved = Sprite_Current;
     int r = static_cast<signed char>(CodeFn(Hook, record->arrive)(x, z));
     if (r == 0) r = event_ops::g.area_arrive(x, z);
@@ -314,14 +314,14 @@ extern "C" int __cdecl Scenario_ArriveHook(std::int32_t x, std::int32_t z) {
 }
 
 // original 0x56D7A0 (PSX 0x801A8A3C): the cell a leader faces, (x, z): the chapter's vtable
-// slot 4 (Scenario_Hooks[Cond_ByteFA] +0x10), when it is not 0, with (x, z);
+// slot 4 (Scenario_Hooks[Scenario_Chapter] +0x10), when it is not 0, with (x, z);
 // its al not negative (movsx) answers 1. Else Area_CellHook(x, z), whose eax
 // it answers. Sprite_Current, read on entry, is put back on both paths.
 // Called by Field_LeaderTalkTest. PSX twin 0x801A8A3C (call-anchored, a
 // hypothesis).
 extern "C" int __cdecl Scenario_CellHook(unsigned x, unsigned z) {
     unsigned char* const kept = Sprite_Current;
-    const U hooks = LFieldE2(::bof3::Img(field_e2::at::kScenarioHooks) + 4u * static_cast<U>(static_cast<std::int32_t>(Cond_ByteFA)));
+    const U hooks = LFieldE2(::bof3::Img(field_e2::at::kScenarioHooks) + 4u * static_cast<U>(static_cast<std::int32_t>(Scenario_Chapter)));
     const U hook = LFieldE2(hooks + 0x10);
     if (hook != 0) {
         const U entry = CodeAtFieldE2(hooks, 4, "Scenario_CellHook");
@@ -339,7 +339,7 @@ extern "C" int __cdecl Scenario_CellHook(unsigned x, unsigned z) {
 // original 0x56D800: which of `count` (a byte) 5-byte cell records at `table`
 // the cell (x, z) (bytes) stands in, facing right: +0 the area (a byte, to
 // Game_AreaNumber), +1 x, +2 z, +3 bit 7 a run along z (else along x) and the
-// facing in its low nibble (8: any; else ObjTrio's first record +8 must
+// facing in its low nibble (8: any; else Party_Members's first record +8 must
 // match), +4 the run's length (0: none). The first record matching answers
 // its index; one whose cell matches but whose facing does not is passed over
 // (the next record, not the next cell); none, 0xFF. The run's cells are
@@ -363,7 +363,7 @@ extern "C" std::uint32_t __cdecl Field_CellTriggerAt(unsigned char* table, unsig
         }
         if (!hit) continue;
         const unsigned facing = r[3] & 0xF;
-        if (facing == 8 || facing == ObjTrio[0].direction) return i;
+        if (facing == 8 || facing == Party_Members[0].direction) return i;
     }
     return 0xFF;
 }
@@ -371,7 +371,7 @@ extern "C" std::uint32_t __cdecl Field_CellTriggerAt(unsigned char* table, unsig
 // original 0x56D8B0: a tail jump through the two-entry table 0x662CD0 on the
 // s8 at 0x9039F2 (PSX 0x801A8BF8 on 0x801448E6): 0 is the set-up 0x56D8C0,
 // which sets it to 1; 1 is Field_ModeTailRun. Unchecked.
-extern "C" void __cdecl Field_ModeTail(void) { Entry(::bof3::Img(kTailTable), SaveMenu_NewGameByte)(); }
+extern "C" void __cdecl Field_ModeTail(void) { Entry(::bof3::Img(kTailTable), Field_TailPhase)(); }
 
 // original 0x56D8C0: state 0 of the dispatcher 0x56D8B0 (PSX 0x801A8C34):
 // its state byte to 1 so the next frame runs entry 1 (0x56D920), the six
@@ -403,7 +403,7 @@ extern "C" void __cdecl Scenario_SubInit(void) {
 // idle frame arms (DIV-0223) runs from the next frame, as the hack's does,
 // whose chain is slot 0's entry itself.
 extern "C" void __cdecl Field_ModeTailRun(void) {
-    const signed char kind = AreaW0a_TailKind;
+    const signed char kind = FieldTail_Kind;
     if (kind == 0) FieldIdle_Tick();
     Entry(::bof3::Img(Field_ModeTailKinds_addr), kind)();
 }
@@ -708,7 +708,7 @@ void TownWarpAnswer() {
 namespace {
 
 // DIV-0223 CampMasters (docs/camp-masters.md): each master's home area by
-// list entry (= the master, AreaW0c_TailSub), as the hack's GAME.EMI table
+// list entry (= the master, FieldTail_Arg), as the hack's GAME.EMI table
 // 0x801AE31C picks its hidden files and as the release's own talks arm tail
 // 4 in those areas (area 3's trigger 22 with 0, areas 61 and 55 with 1 and 2,
 // ... area 91 with 0x10; camp-masters.md 1).
@@ -1045,9 +1045,9 @@ void FieldIdle_Tick() {
         field_idle::g_master_pending = 0;
         field_idle::g_master_active = chosen;
         SH_CALL(ScriptFlags_Set40)();
-        AreaW0a_TailKind = 4;
-        AreaW0c_TailState = 0;
-        AreaW0c_TailSub = static_cast<unsigned char>(chosen - 1);
+        FieldTail_Kind = 4;
+        FieldTail_State = 0;
+        FieldTail_Arg = static_cast<unsigned char>(chosen - 1);
     }
     // DIV-0225 TownWarp (PSX 0x801BB81C, in the hack's version 1.4 a jump to
     // new code in the boot program, 0x80156228): the warp learned, once.
@@ -1137,7 +1137,7 @@ extern "C" void __cdecl FieldTail_LoadBank(void) {
     case 0:
         BFieldE2(::bof3::Img(field_e2::at::kScriptFlags2)) = static_cast<unsigned char>(BFieldE2(::bof3::Img(field_e2::at::kScriptFlags2)) | 7);
         SH_CALL(LoadDatFile)(0x31C);
-        AreaW0c_TailState = static_cast<unsigned char>(static_cast<unsigned char>(AreaW0c_TailState) + 1);
+        FieldTail_State = static_cast<unsigned char>(static_cast<unsigned char>(FieldTail_State) + 1);
         return;
     case 1:
         if (SH_CALL(File_LoadDone)() == 0) return;
@@ -1146,19 +1146,19 @@ extern "C" void __cdecl FieldTail_LoadBank(void) {
         // text block in place before the talk starts (field_idle.h).
         if (bof3::BehaviourOn(bof3::behaviours::Id::CampMasters)) field_idle::CampMastersSwapIn();
         SH_AT(void (__cdecl*)(), field_e2::at::kLoadWait.v)();
-        AreaW0c_TailState = static_cast<unsigned char>(static_cast<unsigned char>(AreaW0c_TailState) + 1);
+        FieldTail_State = static_cast<unsigned char>(static_cast<unsigned char>(FieldTail_State) + 1);
         return;
     case 2:
         SH_AT(void (__cdecl*)(), field_e2::at::kLoadStep.v)();
         return;
     case 3: {
-        const auto set = static_cast<unsigned char>(AreaW0b_PartySet | 0x80);
-        AreaW0b_PartySet = set;
+        const auto set = static_cast<unsigned char>(PartySet_Current | 0x80);
+        PartySet_Current = set;
         // DIV-0223 CampMasters: the talk is over - the standing area's text
         // block put back before the bank reload (field_idle.h).
         if (bof3::BehaviourOn(bof3::behaviours::Id::CampMasters)) field_idle::CampMastersSwapOut();
         SH_CALL(Snd_LoadBankFile)((set & 0x7Fu) + 0x2C2u);
-        AreaW0c_TailState = static_cast<unsigned char>(static_cast<unsigned char>(AreaW0c_TailState) + 1);
+        FieldTail_State = static_cast<unsigned char>(static_cast<unsigned char>(FieldTail_State) + 1);
         return;
     }
     case 4:
@@ -1168,7 +1168,7 @@ extern "C" void __cdecl FieldTail_LoadBank(void) {
         TailDone();
         return;
     case 5:
-        if (Cond_ByteFE == 2) AreaW0c_TailState = 0;
+        if (Cond_ByteFE == 2) FieldTail_State = 0;
         return;
     default: return;
     }
@@ -1190,7 +1190,7 @@ extern "C" void __cdecl FieldTail_DropInMove(void) {
         TailStep(1);
         return;
     case 1:
-        SH_CALL(Party_DropIn)(BFieldE2(::bof3::Img(field_e2::at::kDropInTable) + AreaW0c_TailSub));
+        SH_CALL(Party_DropIn)(BFieldE2(::bof3::Img(field_e2::at::kDropInTable) + FieldTail_Arg));
         TailStep(2);
         return;
     case 2:
@@ -1202,7 +1202,7 @@ extern "C" void __cdecl FieldTail_DropInMove(void) {
         const auto left = static_cast<std::uint16_t>(WFieldE2(::bof3::Img(field_e2::at::kTailTimer)) - 1u);
         SetW(::bof3::Img(field_e2::at::kTailTimer), left);
         if (left != 0) return;
-        switch (AreaW0c_TailSub) {
+        switch (FieldTail_Arg) {
         case 0:
         case 4: SH_CALL(Field_ChangeArea)(0x6C, 0x110000, 0x590000, 0x85); break;
         case 1:
@@ -1279,7 +1279,7 @@ extern "C" void __cdecl FieldTail_HealAndMenu(void) {
         return;
     case 5:
         BattleE1_Mode = 0;
-        ScenaSc1_ShopByteB = 0;
+        ShopStates_ShopNumber = 0;
         ModeStates_ShopObject = 0xFE;
         BFieldE2(::bof3::Img(field_e2::at::kFieldEC2)) = 1;
         Game_Mode = 7;
@@ -1290,7 +1290,7 @@ extern "C" void __cdecl FieldTail_HealAndMenu(void) {
         TailStep(0xA);
         return;
     case 7: {
-        const unsigned char message = AreaW0c_TailSub;
+        const unsigned char message = FieldTail_Arg;
         if (message != 0xFF) {
             SH_CALL(Msg_OpenScript)(message);
             Field_Request = 2;
@@ -1308,7 +1308,7 @@ extern "C" void __cdecl FieldTail_HealAndMenu(void) {
         BattleE1_Mode = 0;
         ModeStates_ShopObject = 0xFE;
         BFieldE2(::bof3::Img(field_e2::at::kFieldEC2)) = 1;
-        ScenaSc1_ShopByteB = 0;
+        ShopStates_ShopNumber = 0;
         Game_Mode = 7;
         TailStep(6);
         return;
@@ -1324,9 +1324,9 @@ extern "C" void __cdecl FieldTail_Message(void) {
     case 0: {
         SH_CALL(ScriptFlags_Set40)();
         SH_CALL(Msg_OpenScript)(0xD8);
-        const auto next = static_cast<unsigned char>(static_cast<unsigned char>(AreaW0c_TailState) + 1);
+        const auto next = static_cast<unsigned char>(static_cast<unsigned char>(FieldTail_State) + 1);
         Field_Request = 2;
-        AreaW0c_TailState = next;
+        FieldTail_State = next;
         return;
     }
     case 1:
@@ -1368,8 +1368,8 @@ extern "C" void __cdecl FieldTail_FlagMessage(void) {
     switch (TailState()) {
     case 0: {
         if (Field_Request == 2) return;
-        SH_CALL(Flags_Set)(move_script::At(::bof3::Img(Gene_Bits_addr)), AreaW0c_TailSub);
-        const unsigned char* const text = SH_CALL(Msg_SystemPtr)(AreaW0c_TailSub + 0x4172u);
+        SH_CALL(Flags_Set)(move_script::At(::bof3::Img(Gene_Bits_addr)), FieldTail_Arg);
+        const unsigned char* const text = SH_CALL(Msg_SystemPtr)(FieldTail_Arg + 0x4172u);
         char* const name = reinterpret_cast<char*>(move_script::At(::bof3::Img(field_e2::at::kTextRecords)));
         SH_CALL(Crt_strncpy)(name, reinterpret_cast<const char*>(text), 8);
         if (field_e2::g_name_nul) name[8] = 0;
@@ -1407,16 +1407,16 @@ extern "C" void __cdecl FieldTail_StoryWarp(void) {
         SH_CALL(ScriptFlags_Set40)();
         const bool has = static_cast<std::uint16_t>(SH_CALL(Inventory_Count)(0, 0x57, 0)) != 0;
         SH_CALL(Msg_OpenScript)(has ? 0x21 : 0x20);
-        const auto next = static_cast<unsigned char>(static_cast<unsigned char>(AreaW0c_TailState) + 1);
+        const auto next = static_cast<unsigned char>(static_cast<unsigned char>(FieldTail_State) + 1);
         Field_Request = 2;
-        AreaW0c_TailState = next;
+        FieldTail_State = next;
         return;
     }
     case 1:
         if (Field_Request == 2) return;
         SH_CALL(ScriptFlags_Clear40)();
-        AreaW0a_TailKind = 0;
-        AreaW0c_TailState = 0;
+        FieldTail_Kind = 0;
+        FieldTail_State = 0;
         return;
     case 2: {
         if (Field_Request == 2) return;
@@ -1427,14 +1427,14 @@ extern "C" void __cdecl FieldTail_StoryWarp(void) {
             area += 0xFFFF;
             if (static_cast<std::int32_t>(flag) < 0xF6) break;
         }
-        AreaW2d_ReturnPoint = static_cast<U>(ObjTrio[0].x);
-        AreaW4d_ReturnZ = static_cast<U>(ObjTrio[0].z);
-        AreaW4d_ReturnArea = Game_AreaNumber;
+        ReturnPoint_X = static_cast<U>(Party_Members[0].x);
+        ReturnPoint_Z = static_cast<U>(Party_Members[0].z);
+        ReturnPoint_Area = Game_AreaNumber;
         SH_CALL(Field_ChangeArea)(area, 0x430000, 0x160000, 4);
         BFieldE2(::bof3::Img(field_e2::at::kScriptFlags2)) = static_cast<unsigned char>(BFieldE2(::bof3::Img(field_e2::at::kScriptFlags2)) | 0x40);
         SH_CALL(ScriptFlags_Clear40)();
-        AreaW0a_TailKind = 0;
-        AreaW0c_TailState = 0;
+        FieldTail_Kind = 0;
+        FieldTail_State = 0;
         return;
     }
     default: return;
@@ -1478,21 +1478,21 @@ extern "C" int __cdecl Area_StepHook(std::int32_t x, std::int32_t z) {
 }
 
 // original 0x56E440: the return gate (PSX FUN_801A9A98, test for test) - outside area 0xBB,
-// with Field_InputFlags exactly 0x40 and Cond_ByteFD 1, a step onto a 0xA1
+// with Field_InputFlags exactly 0x40 and Area_ZoneId 1, a step onto a 0xA1
 // cell at z 0x10.8 or more while story flag 0x77 is set: the flag cleared,
 // the return point's counter byte 0, Field_ChangeArea to the return point
 // 0x904148 with 4.
 extern "C" unsigned char __cdecl Area_ReturnGate(std::int32_t x, std::int32_t z) {
     if (Game_AreaNumber == 0xBB) return 0;
     if (Field_InputFlags != 0x40) return 0;
-    if (Cond_ByteFD != 1) return 0;
+    if (Area_ZoneId != 1) return 0;
     const auto row = static_cast<std::int32_t>(static_cast<std::uint32_t>(z) + 0x8000u) >> 16;
     if (event_ops::g.byte_at(Whole(static_cast<std::uint32_t>(x)), static_cast<short>(row)) != 0xA1) return 0;
     if (z < 0x108000) return 0;
     if (!event_ops::g.flags_test(event_ops::At(::bof3::Img(Cond_Flags_addr) + 0xa0), 0x77)) return 0;
-    event_ops::At(::bof3::Img(AreaW2d_ReturnPoint_addr))[0xA] = 0;
+    event_ops::At(::bof3::Img(ReturnPoint_X_addr))[0xA] = 0;
     event_ops::g.flags_clear(event_ops::At(::bof3::Img(Cond_Flags_addr) + 0xa0), 0x77);
-    const unsigned char* const back = event_ops::At(::bof3::Img(AreaW2d_ReturnPoint_addr));
+    const unsigned char* const back = event_ops::At(::bof3::Img(ReturnPoint_X_addr));
     event_ops::g.change_area(event_ops::Word(back + 8), event_ops::Long(back), event_ops::Long(back + 4), 4);
     return 1;
 }

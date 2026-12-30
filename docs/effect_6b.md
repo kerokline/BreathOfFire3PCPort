@@ -73,7 +73,7 @@ the overlay base address); the twins say what the code is, not a name.
 
 The draws: E6A's `0x50E1C0` (0x33, 0x34; raw), `EffectKind18Sub35_Draw`,
 `EffectKind18Sub3B_Draw`. **The front test** is E5G's (its section 1.1): the
-leader's point (`ObjTrio +0x34` / `+0x38`) against the cell - across the first
+leader's point (`Party_Members +0x34` / `+0x38`) against the cell - across the first
 axis `|p - ((cell + 1) << 16 | 0x8000)|` within 0x8000, along the second
 `|p - (cell << 16)|` or `|p - (cell << 16) - 0x10000|` within 0x10000; the far
 test the same at 0x20000 both.
@@ -107,7 +107,7 @@ not read here); `+9` wraps past 0xFF and the test is unsigned.
 | PC | Name | What |
 |---|---|---|
 | `0x50F780` | `EffectKind18Sub54_Pulse` | a draw mode (page 0xB5: blend 1, additive) at slot 3 (0xC); a semi-transparent POLY_F4 over the frame - **DIV-0041's listed fill** (`0x50F7B5` is the `mov ecx, 320.0f`) - corners `(0, 0)`, `(320, 0)`, `(0, 240)`, `(320, 240)` as floats, colour `(0, 0x30, 0x65EC60[+2] << 3)`, slot 3 (0x38); when `Frame_Counter & 7` is 0 (read after the commit) `+2` = `(+2 + 1) & 3`. Byte for byte E5G's `EffectKind18Sub36_Pulse` but the table. Its index `+2` is unbounded (room four) |
-| `0x50F820` | `EffectKind18Sub3D_Ripple` | nothing while `Cond_ByteFE` is 0. Otherwise 35 rows from the leader's cell row (the high word of `Field_Kind2Z`, `0x905E62`) - 0x14, the row's phase `k` = 0, 3, .. 0x66: `a = (sin(((F + k) << 7)) >> 10) - (sin(((F + k) << 7) - 0x80) >> 10)`, `b = (sin((F + k + 3) << 7) >> 10) - (sin((F + k + 2) << 7) >> 10)`, each angle `& 0xFFF`, `F` `Frame_Counter` read before each `Math_Sin`; then 35 columns from the leader's cell column (`0x905E66`) - 0x14: every cell inside the map (`AreaMap_Header`'s width and height bytes, signed tests) gets its `AreaMap_Corners` bytes 0 and 1 raised by `a`, 2 and 3 by `b` (byte adds). Then the leader's height word `ObjTrio +0x3E` from `AreaMap_Elevation` at its point and `MapView_Redraw` = 2. `Sprite_Current` is not read |
+| `0x50F820` | `EffectKind18Sub3D_Ripple` | nothing while `Cond_ByteFE` is 0. Otherwise 35 rows from the leader's cell row (the high word of `Field_Kind2Z`, `0x905E62`) - 0x14, the row's phase `k` = 0, 3, .. 0x66: `a = (sin(((F + k) << 7)) >> 10) - (sin(((F + k) << 7) - 0x80) >> 10)`, `b = (sin((F + k + 3) << 7) >> 10) - (sin((F + k + 2) << 7) >> 10)`, each angle `& 0xFFF`, `F` `Frame_Counter` read before each `Math_Sin`; then 35 columns from the leader's cell column (`0x905E66`) - 0x14: every cell inside the map (`AreaMap_Header`'s width and height bytes, signed tests) gets its `AreaMap_Corners` bytes 0 and 1 raised by `a`, 2 and 3 by `b` (byte adds). Then the leader's height word `Party_Members +0x3E` from `AreaMap_Elevation` at its point and `MapView_Redraw` = 2. `Sprite_Current` is not read |
 
 ### 1.5 Sub-kinds 0x40, 0x41, 0x44
 
@@ -180,7 +180,7 @@ The panel states keep their slide in `+0x30` (a signed word), the axis in
 (0x37 / 0x38's hold, 0x40's step, 0x41's curve index) and `+0xA` is 0x41's
 second count. Sub-kind 0x44 writes `+0x24`, `+0x29`, `+0x48` - sprite-record
 fields (an animation state), on an effect record. Cells beyond the record:
-the leader's point and height (`ObjTrio +0x34`, `+0x38`, `+0x3E`), the
+the leader's point and height (`Party_Members +0x34`, `+0x38`, `+0x3E`), the
 leader's cell words `0x905E62` / `0x905E66`, `Cond_ByteFE` (read by 0x3D,
 0x40, 0x41; written by 0x41), the chapter's run and step bytes, the story
 flags `0x904030`, `AreaMap_Header` / `AreaMap_Corners`, `MapView_Redraw`.
@@ -194,7 +194,7 @@ clones whose name holds it). Shapes: 48 `kEffect` (the nine dispatchers'
 (`EffectKind18Sub40_Draw`, `EffectKind18Sub41_Draw`). No function answers (no
 `ret_mask`). The nine tables are `DataTable`s, swapped for recorders on both
 sides. **Regions**: none beyond effect mode's standard ones - the records,
-`Sprite_Current`, `ObjTrio`, `Prim_VertexScratch`, `Cond_ByteFE`
+`Sprite_Current`, `Party_Members`, `Prim_VertexScratch`, `Cond_ByteFE`
 (`0x905E20..`), `Field_Kind2Z` / `X` and `MapView_Redraw` (`0x905E60..`), the
 area block (`AreaMap_Header` and its first 8 KiB, the corners inside it), the
 chapter bytes, `Cond_Flags` (the story flags), `Field_Request`,

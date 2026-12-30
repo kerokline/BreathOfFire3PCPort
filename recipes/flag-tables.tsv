@@ -26,9 +26,9 @@ Area139_CellEntries	0x62EDBC	2	4	3	1	flag	event	+0	area_w3e.cpp:332	read	area 13
 Area140_CellEntries	0x62EFF8	8	6	3	1	flag	event	+0	area_w3e.cpp:549	read	area 140 cell entries (x, z, direction, flag, effect, rectangle); set, cleared by effect 0x71
 Area109_SwitchFlags	0x65DE60	3	1	0	1	flag	event	+0	rest_3g.cpp:598	read	area 109 switch: the three flags of the pattern, bits 0..2
 Area167_Switch	0x63C594	1	4	3	1	flag	event	+0	area_w4a.cpp:1205	read	area 167 cell switch (x, z, facing nibble, flag), toggled
-EffectKind18_06_Flags	0x65DB84	3	1	0	1	flag	event	+0	effect_5a.cpp:573	read	effect kind 0x18 sub-kind 6: the flag of set +0x36; a one-shot turn request
-EffectKind18_07_FlagRows	0x65DDB4	3	1	0	1	row	-	+0	effect_5a.cpp:168	read	sub-kind 7 doors: the Cond_Flags row of door +0xB; 0..19 a chapter row, 20..24 the event bank
-EffectKind18_07_FlagBits	0x65DDB8	3	1	0	1	flag	by-row	+64*(row-20) when row>=20	effect_5a.cpp:168	read	sub-kind 7 doors: the flag in the row EffectKind18_07_FlagRows gives, same index
+EffectKind18Sub06_Flags	0x65DB84	3	1	0	1	flag	event	+0	effect_5a.cpp:573	read	effect kind 0x18 sub-kind 6: the flag of set +0x36; a one-shot turn request
+EffectKind18Sub07_FlagRows	0x65DDB4	3	1	0	1	row	-	+0	effect_5a.cpp:168	read	sub-kind 7 doors: the Cond_Flags row of door +0xB; 0..19 a chapter row, 20..24 the event bank
+EffectKind18Sub07_FlagBits	0x65DDB8	3	1	0	1	flag	by-row	+64*(row-20) when row>=20	effect_5a.cpp:168	read	sub-kind 7 doors: the flag in the row EffectKind18Sub07_FlagRows gives, same index
 EffectKind18Sub0C_Flags	0x65DFC4	8	1	0	1	flag	event	+0	effect_5b.cpp:567	read	sub-kind 0x0C: the flag by column +0x36; set opens
 EffectKind18Sub13_Flags	0x65E010	4	1	0	1	flag	chapter 9	+0	effect_5b.cpp:799	read	sub-kind 0x13 by +0xB: the flag that shows the panel
 EffectKind18Sub13_Faces	0x65E014	4	1	0	1	flag	chapter 9	+0	effect_5b.cpp:817	read	sub-kind 0x13 by +0xB: the flag that picks the face

@@ -225,7 +225,7 @@ void SeedB34(unsigned k) {
         const auto id = static_cast<unsigned char>(bh::Often() ? BH_PICK(0, 1, 2, 5, 6, 0x80, 0xFF) : bh::Next());
         B(Character_IndexById_addr + 0x4) = id;
         for (unsigned m = 0; m < 3; ++m)
-            B(ObjTrio_addr + 0x148 + m * at::kPartyStride) = static_cast<unsigned char>(bh::Half() ? id : id ^ (1u << (bh::Next() % 8)));
+            B(Party_Members_addr + 0x148 + m * at::kPartyStride) = static_cast<unsigned char>(bh::Half() ? id : id ^ (1u << (bh::Next() % 8)));
         if (bh::Half()) B(BossSh_Picked_addr) = static_cast<unsigned char>(BH_PICK(0, 1, 2, 7, 0xFF));
         break;
     }
@@ -240,7 +240,7 @@ void SeedB34(unsigned k) {
         const U bits = g_code == 1 ? (bh::Often() ? 1 : bh::Next() & 3) : (bh::Often() ? 0 : bh::Next() & 3);
         B(BossSe_Script_addr) = static_cast<unsigned char>((bh::Next() & 0xFC) | bits);
         for (unsigned m = 0; m < 3; ++m) {
-            unsigned char& f = B(ObjTrio_addr + 0x91 + m * at::kPartyStride);
+            unsigned char& f = B(Party_Members_addr + 0x91 + m * at::kPartyStride);
             f = static_cast<unsigned char>(bh::Half() ? f | 0x20 : f & ~0x20u);
         }
         B(::bof3::Img(at::kActor.v)) = static_cast<unsigned char>(bh::Often() ? picked : BH_PICK(0, 1, 2, 3, 4));

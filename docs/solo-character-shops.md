@@ -38,7 +38,7 @@ Both keep a count and, per slot, a character record index.
 | | The merchant | The masters |
 |---|---|---|
 | Count | `Party_Count(0)` `0x531BB0`: the entries of the first list `0x904062` | `Field_MemberCount` `0x929EC0` |
-| Slot's record | `Character_IndexById` `0x66972C` `[0x904062[slot]]` | `ObjTrio[slot] +0x148`, the walker's record index |
+| Slot's record | `Character_IndexById` `0x66972C` `[0x904062[slot]]` | `Party_Members[slot] +0x148`, the walker's record index |
 | Where it is read | `shop_trade.cpp` `RecordOf`, `PartyCount` (the equip mask test, `Shop_Equip`, `Char_RecalcStats`, six loops over the panels); `shop_win.cpp` `ShopWin_MemberStatsRun` (window kind 5, the stat panel); `shop_win_2.cpp` `ShopWin_EquipRun` (kind 6, the equipment box) | `master_talk.cpp` `Panels`; `master_talk_2.cpp` `FirstMember`, `MemberAt`, `DrawMasterScreen`, the two pupil tests, the pick's cursor wrap; `master_quit.cpp` `MemberAt`, `DrawMasterScreen`, the two after-checks, `MasterGrant_Step2Next` |
 
 Window kinds 5 and 6 of handler 7 are set up only by `shop_trade.cpp`
@@ -77,7 +77,7 @@ and answers no: the original's count and records.
 
 **Not changed.** The sell screen (it shows no member). The resistance shop
 (`ShopResist_*`, `shop_resist.cpp`, which reads the walkers): not asked for
-and not looked at in play. `SharedList_*`, the field menu, PartyForm.
+and not looked at in play. `SkillNotes_*`, the field menu, PartyForm.
 
 ## 4. Checks
 
@@ -161,15 +161,15 @@ taken out of the team could not move skills: the Skill Notes list the joined
 records only.
 
 **How the screen holds its members (by reading the source).**
-`SharedList_Setup` `0x584F90` (`shared_list.cpp`) writes the records whose
+`SkillNotes_Setup` `0x584F90` (`skill_notes.cpp`) writes the records whose
 `+0xB` bit 0 ("joined") is set, of the eight in record order, to the eight
 bytes at `0x6BC8BC` and their count to `FieldS_JoinedCount` `0x6BC8C5`.
-`SharedList_Menu`, `SharedList_UseItem` and `SharedList_PickMember` open on
+`SkillNotes_Menu`, `SkillNotes_UseItem` and `SkillNotes_PickMember` open on
 entry 0 and step left and right through the count. Unlike the merchant and
 the masters, the list is not the team: it is every joined member.
 
 **What is built.** `SoloScreens_ChampionFirst(list, count)`
-(`solo_screens.cpp`), called by `SharedList_Setup` on the list it has just
+(`solo_screens.cpp`), called by `SkillNotes_Setup` on the list it has just
 made, before it is stored: while the champion fights
 (`Solo_ChampionFights()`), the champion's record first, joined or not, then
 the other joined records in their order; the new count. Otherwise the list
@@ -178,15 +178,15 @@ skill goes to the notes only from its holder's slots.
 
 This one is a write, not a read-side view: the list at `0x6BC8BC` holds the
 new order. It is the screen's own scratch, rebuilt at every opening and read
-by nothing else (`grep kJoined src`: `shared_list.cpp` and its fuzz).
+by nothing else (`grep kJoined src`: `skill_notes.cpp` and its fuzz).
 
 **Checks.** `solo self-test`: six cases of the order (a joined champion, one
 not joined, one already first, an empty list, the full eight, eight with no
 room). Hosted `BOF3X_SELFTEST_ONLY=1 BOF3X_SHADOW='*'` with the switches
 off: 922 `MISMATCHES` lines, every one 0 (`field_s`, the
-group of `SharedList_Setup`, among them), `solo self-test: 295 checks
+group of `SkillNotes_Setup`, among them), `solo self-test: 295 checks
 passed`, "self-test only: done". `tools/data_census.py --strict` passes (the list keeps
-its one recorded write in `SharedList_Setup`). No route run. **Played by
+its one recorded write in `SkillNotes_Setup`). No route run. **Played by
 the owner, 2026-11-22: "that will work. I confirmed in
 game that it works like I'd expect", the other members kept in the
 list included.**

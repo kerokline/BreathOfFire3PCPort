@@ -275,13 +275,13 @@ UNTOUCHED there means no code in our source reaches the bytes.
 | `+0xCD0` | 4 | Faerie village: battles counted toward its next story flag | A | READ [E](save-block/range-e-tail.md) |
 | `+0xCD4` | 4 | Faerie village: battle-count stamp of the last growth. At or below `+0x754` | A | READ [E](save-block/range-e-tail.md); MEASURED: no stamp above the count |
 | `+0xCD8` | 4 | Faerie village: stamp of the last shrink. At or below `+0x754` | A | as above |
-| `+0xCDC` | 4 | Faerie village: stamp of the last mood update. At or below `+0x754` | A | as above |
-| `+0xCE0` | 4 | Faerie village: stamp of the lit level. At or below `+0x754` | A | as above |
-| `+0xCE4` | 4 | Faerie village: stamp of the dark level. At or below `+0x754` | A | as above |
+| `+0xCDC` | 4 | Faerie village: stamp of the last food update. At or below `+0x754` | A | as above |
+| `+0xCE0` | 4 | Faerie village: stamp of the culture level. At or below `+0x754` | A | as above |
+| `+0xCE4` | 4 | Faerie village: stamp of the jobs unlocked. At or below `+0x754` | A | as above |
 | `+0xCE8` | 2 | Faerie village: the highest area number its queue has seen, u16 | A | READ [E](save-block/range-e-tail.md) |
-| `+0xCEA` | 1 | Faerie village: mood 0..99 | E | READ [E](save-block/range-e-tail.md); CITED Red Herring's name "food" |
-| `+0xCEB` | 1 | Faerie village: dark level, 1..10 once started | E | READ [E](save-block/range-e-tail.md); CITED "max jobs" |
-| `+0xCEC` | 1 | Faerie village: lit level 0..7 | E | READ [E](save-block/range-e-tail.md); CITED "culture" |
+| `+0xCEA` | 1 | Faerie village: food 0..99 | E | READ [E](save-block/range-e-tail.md); the name is Red Herring's |
+| `+0xCEB` | 1 | Faerie village: jobs unlocked, 1..10 once started | E | READ [E](save-block/range-e-tail.md); Red Herring: "max jobs" |
+| `+0xCEC` | 1 | Faerie village: culture level 0..7 | E | READ [E](save-block/range-e-tail.md); the name is Red Herring's |
 | `+0xCED` | 1 | Faerie village: a bias rebuilt from the records at each entry | D | READ [E](save-block/range-e-tail.md); CITED "clear power" |
 | `+0xCEE` | 1 | Faerie village: the second bias, rebuilt the same way | D | READ [E](save-block/range-e-tail.md); CITED "build power" |
 | `+0xCEF` | 1 | Area 185's exit-square arm byte, transient. Write 0 | A | READ [E](save-block/range-e-tail.md) |
@@ -294,7 +294,7 @@ UNTOUCHED there means no code in our source reaches the bytes.
 | `+0x1042` | 1 | **This project's own (DIV-0255):** the ranked mark: 1 in a ranked run, else 0. Set at a New Game unless a cheat, an extra that changes play or a mod of more than text is on (since 2026-12-25; before, only with the Ranked option on); cleared when one is used, by a tag that does not match, or by a quickload. **An editor writes 0 here on every write** | A | READ `achievements.cpp` |
 | `+0x1043` | 4 | **Ours (DIV-0255):** the ranked run's logic frames since New Game, u32 little-endian, not aligned. Counted only while `+0x1042` is not 0 | A | READ `achievements.cpp` |
 | `+0x1047` | 8 | **Ours (DIV-0255):** the ranked save's tag: HMAC-SHA256 of the block (with `+0x70..+0x71` and these 8 bytes as 0) under the release's key, cut to 8 bytes. An editor has no key: **it writes 0 here and at `+0x1042`** | A | READ `achievements.cpp` |
-| `+0x1042` | 106 | Untouched | P | UNTOUCHED [E](save-block/range-e-tail.md) |
+| `+0x104F` | 93 | Untouched | P | UNTOUCHED [E](save-block/range-e-tail.md) |
 | `+0x10AC` | 4 | **The Definitive Edition mod's, not Capcom's:** the town warp's visited towns of DIV-0225 (bits 0..30 the towns, bit 31 "forgotten"). The original ignores it; a card conversion keeps it, since the hack's PlayStation game reads it the same | A | READ [`town-warp.md`](town-warp.md) 1 and 5 |
 
 **Coverage:** of the 4,272 bytes, 3,810 have a writer or a reader in our source

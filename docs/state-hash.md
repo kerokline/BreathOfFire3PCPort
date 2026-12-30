@@ -1238,7 +1238,7 @@ the skip list (S), or in no word of `.data`.
 
 | Rows | Object | Placed |
 |---|---|---|
-| 22 (`battle_action.cpp`, `battle_intro.cpp`, `battle_item_cmd.cpp`, `battle_result.cpp`, `foretell.cpp`, `sanctuary_mote.cpp`, `skill_steal.cpp`, `steal.cpp`, `snapshot.cpp:593`) | the moved system pool | N (the ring and `0x93B8E4`, 9.2); `snapshot.cpp:593` is the quicksave's naming, no store |
+| 22 (`battle_action.cpp`, `battle_intro.cpp`, `battle_item_cmd.cpp`, `battle_result.cpp`, `foretell.cpp`, `sanctuary_mote.cpp`, `steal.cpp`, `pilfer.cpp`, `snapshot.cpp:593`) | the moved system pool | N (the ring and `0x93B8E4`, 9.2); `snapshot.cpp:593` is the quicksave's naming, no store |
 | `window.cpp:718`, `msgbox_callees.h:147`, `msg_box.cpp:303, 304` | the list text; the reading row's composed messages (the arena in the based build) | S (`0x7DEE4C 12`) |
 | 21 (`sound_sdl.cpp:141, 989`, `music.cpp:453, 480`, `sound.cpp:776`, `sound_ours.cpp:1153..1452`) | sound `g_device`, `g_pool`, the mp3 `Decoder` | S (9.2; `Music_Decoder` `0x7DE3D0`) |
 | `sound.cpp:763` | a bank payload (heap) | S (`Sound_Banks`) |

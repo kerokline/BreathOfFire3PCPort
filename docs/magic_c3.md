@@ -70,7 +70,7 @@ not kept):
 |---|---|---|
 | 2 | MAGIC002 | **Unreachable.** No ability, no in-range item. Cut content, or an item's magic the port dropped with category 3 (the PSX's fourth sub-table has a 2 at index 41, if that is a row table). |
 | 7 | MAGIC015's file `0x235`, entry `0x49FCF0` | **Unreachable** on both platforms' tables. Its entry is row 58's (Air Raid read one id down, MAGIC016 folded into MAGIC015); only the file differs. A leftover duplicate row. |
-| 119 | MAGIC111 | **Item magic**: item id `0x0020` (category 0, index 32). The sibling's `items.toml` labels consumable 32 "Hourglass". Which category the id's high byte 0 selects is not established, though: the sub-table sizes match no `items.toml` table, the sibling's own open question (`OVERLAY_HEADERS.md` "Open"). So the name is a hypothesis. |
+| 119 | MAGIC111 | **Item magic**: item id `0x0020` (category 0, index 32). Category 0 is the consumables ([`typed-records.md`](typed-records.md)), and consumable 32 is the Hourglass. |
 | 147 | MAGIC227 | **Ability `0xE3` (227)**, one past the 227 ids (0..226) in the sibling's list. The ability records at `0x65C4C8` (0x18 bytes each) run to 227, and 227's record is byte-identical to 226's (MeteorStrike, read one id down 225's label). Its file `0x2B6` is MAGIC227, numbered after the ability id as the others are. Who uses 227 (an enemy's AI, an event) was not measured. It is group S38's. |
 
 Enemy magic is not a third path: an enemy's skill goes through the same

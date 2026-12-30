@@ -174,7 +174,7 @@ was applied. Items 1, 2, 4 and 5 below are settled by it.
    `symbols.toml`); `Menu_DrawSaveSlot` prints `summary[0xC]` then
    `summary[0xD]` (`field_o.cpp:623`). The same builder writes `+9` and
    `+0xA` from the window style bytes `0x903A5A` / `0x903A5B`
-   (`rest_2c.cpp:397-398`): `style` and `style2`.
+   (`rest_2c.cpp:397-398`): `window_colour` and `background`.
 6. **The sprite's `+0x64..+0x6F`.** These are rotation angles in their low
    words (sprite-draw-order 12), and also the member and slot row during a
    member set-up (sprite-pose 3); `MoveCmd_OpF9` runs a party object's tilt
@@ -198,7 +198,7 @@ was applied. Items 1, 2, 4 and 5 below are settled by it.
    - The enemy's `+0x2B..+0x2D` (the sprite's key class and column; no enemy
      reader), `+0x58` / `+0x5A` (pose words, `boss_sc_callees.h`
      `kEnemyPose`), `+0xAE` and the once-markers `+0xAB` / `+0xAF` (`rest_3c.md`
-     `Effect_EnemyRaiseAAAE`),
+     `Effect_EnemyRaiseDropRows`),
      `+0xBC..+0xBE` and `+0xC5..+0xEF` (the stat block's copies; base HP, AP
      and stats at `+0xD0..`, `battle_e5.md`), and `+0x11C` (written at
      set-up, `battle_sprites.cpp`).
@@ -231,7 +231,7 @@ was applied. Items 1, 2, 4 and 5 below are settled by it.
   a site reads that is padding here becomes a named field then, with the
   site as its reader.
 - `symbols.toml`'s tables take these as their `ctype` with a `count`:
-  `Sprite_Objects` 30, `ObjTrio` 3, `Effect_Objects` 20, the enemies 8, the
+  `Sprite_Objects` 30, `Party_Members` 3, `Effect_Objects` 20, the enemies 8, the
   battle tasks 48, `WindowRecords` 22, the summaries and `Save_Directory` 16.
 
 ## 5. The field tables
@@ -553,7 +553,7 @@ name.
   0x93B960 + 0x80 (the working record is `BattleEnemy +0x80..`); the table
   is `records::BattleEnemy[8]` at 0x93B960.
 - `[[data]]` with byte ctypes that could take a struct: `Sprite_Objects`
-  (`SpriteObject[30]`), `Sprite_ObjectsExtra` (`SpriteObject[4]`), `ObjTrio`
+  (`SpriteObject[30]`), `Sprite_ObjectsExtra` (`SpriteObject[4]`), `Party_Members`
   (`PartyMember[3]`), `Effect_Objects` (`EffectObject[20]`),
   `Prim_VertexScratch` (`SVector[4]`), `EffectKindA0_Sparks`
   (`EffectGlowSpark[16]`), `EffectKindA0_Shards` (`EffectShard[32]`),
@@ -612,7 +612,7 @@ two or three rows at one offset, each naming its family.
 | `+0x29` | u8 | `ot_slot` | the draw slot Gfx_CommitPrim takes (sprite-draw-order 14; area_backdrop.cpp kTrioSlot; member-sprites 2); 4 for an enemy (Battle_SetupEnemy) |
 | `+0x2A` | u8 | `flip` | the draw's flip: non-zero ORs 0x400 into the mode word (sprite-draw-order 14), set from bit 7 by BattleEnemy_SetAnimation (battle_flow.md "the flip byte"); written as a pose byte's 0 / 1 by sprite-pose 3's readers. Was SpriteObject::pose |
 | `+0x2B` | u8 | `key_class` | row of Sprite_KeyAdjust (sprite_screen.cpp 0x588F20) |
-| `+0x2C` | u16 | `column` | frame-offset table column (sprite-pose 3; area_entry_callees.h kRecColumn); dispatched as "the form word" by rest_1b.cpp ByForm; on a task the copied owner's (battle_fx_tasks.md: indexed by the owner's +0x2C) |
+| `+0x2C` | u16 | `column` | frame-offset table column (sprite-pose 3; area_entry_callees.h kRecColumn); dispatched as "the form word" by rest_1b.cpp ByMember; on a task the copied owner's (battle_fx_tasks.md: indexed by the owner's +0x2C) |
 | `+0x2E` | s16 | `screen_x` | the truncated screen point (movement-script 1c; sprite-draw-order 14; battle_actions.cpp SetMemberBlock / SetEnemyBlock; area_011.cpp); Effect_Spawn's word arguments (symbols.toml). Per effect kind a word of its own (EffectWork's work_2e) |
 | `+0x30` | s16 | `screen_y` | as +0x2E; EffectWork's work_30 per kind |
 | `+0x32` | u16 | `draw_key` | layer << 8 / sort byte (sprite-draw-order 2; movement-script 1c; battle_actions.cpp SetMemberBlock / SetEnemyBlock) |
@@ -693,7 +693,7 @@ Padding:
 | `+0x96` | u8[2] | `accessory` | record +0x16 / +0x17 (battle_setup kPAccessory) |
 | `+0x98` | u16 | `hp` | record +0x18 (battle_setup kPHp; battle_damage kPHp) |
 | `+0x9A` | u16 | `ap` | record +0x1A |
-| `+0x9C` | u8 | `survive` | record +0x1C, set from +0xAE (battle_setup kPByte9C); the overkill a kill leaves the flag below (battle_damage kPSurvive) |
+| `+0x9C` | u8 | `cur_willpower` | record +0x1C, set from +0xAE (battle_setup kPByte9C); the overkill a kill leaves the flag below (battle_damage kPSurvive) |
 | `+0x9E` | u8 | `hp_scale` | record +0x1E, CharRecord::hp_scale: BattleForm_ApplyStats sets the HP to w0 - (scale * w0 + 5) / 10 of the form's word w0 (battle_e5.cpp:409-410; char-stats.md 2) |
 | `+0xA0` | u16 | `max_hp` | record +0x20 (battle_setup kPMaxHp) |
 | `+0xA2` | u16 | `max_ap` | record +0x22 |
@@ -701,7 +701,7 @@ Padding:
 | `+0xA6` | u16 | `def` | record +0x26 (battle_damage kPDef) |
 | `+0xA8` | u16 | `agi` | record +0x28 (battle_setup kPAgi; battle_damage kPAgi) |
 | `+0xAA` | u16 | `intel` | record +0x2A (char-stats.md 2; the stat copy's +0xA, battle_damage kAttackerInt / kTargetInt) |
-| `+0xAE` | u8 | `byte_ae` | record +0x2E, copied to +0x9C (battle_setup kPByteAE) |
+| `+0xAE` | u8 | `willpower` | record +0x2E, copied to +0x9C (battle_setup kPByteAE) |
 | `+0xAF` | u8[5] | `elements` | affinity classes, fire .. wind (battle_damage kPElements) |
 | `+0xB4` | u8 | `holy` | holy affinity class (battle_damage kPHoly) |
 | `+0xBA` | u8 | `crit_chance` | record +0x3A, a percentage: Rand() % 100 below it gives the swing cue 3 and sets 0x904AA8 bit 7 (BattleObj_SwingCue, BattleObj_SpecialCue: battle_obj_states.cpp:290, battle_e3.cpp:1075), the bit by which Battle_CalcDamage makes the damage 2v + plain / 4, never 0 (battle_damage.cpp:546-554), and which EnemyOp_RollBit80Task 0x4376F0 sets for an enemy; raised by 0x1E and capped at 100 with +0xBB (battle_e6.cpp:877) |
@@ -711,7 +711,7 @@ Padding:
 | `+0xC6` | u16 | `base_def` | record +0x46 |
 | `+0xC8` | u16 | `base_agi` | record +0x48 |
 | `+0xCA` | u16 | `base_intel` | record +0x4A |
-| `+0xE0` | u8[4][10] | `ability_lists` | record +0x60..+0x87, four ten-byte ability lists by type: AbilityList_ForType 0x591EC0 picks +0xE0 / +0xEA / +0xF4 / +0xFE by the ability's +0x11 & 3 (0x591F01; scena_sx2.cpp:264-272; PSX 0x80167514) and AbilityList_Add 0x590C90 files an id there; Battle_MemberListFull 0x453AC0 answers 1 when list 3 has no 0 entry, and Battle_MemberRollByAction 0x453910 refuses its roll then (battle_e6.cpp:902, 927; PSX 0x800A77E4) |
+| `+0xE0` | u8[4][10] | `ability_lists` | record +0x60..+0x87, four ten-byte ability lists by type: AbilityList_ForType 0x591EC0 picks +0xE0 / +0xEA / +0xF4 / +0xFE by the ability's +0x11 & 3 (0x591F01; scena_sx2.cpp:264-272; PSX 0x80167514) and AbilityList_Add 0x590C90 files an id there; Battle_SkillListFull 0x453AC0 answers 1 when list 3 has no 0 entry, and Battle_LearnRoll 0x453910 refuses its roll then (battle_e6.cpp:902, 927; PSX 0x800A77E4) |
 | `+0x124` | u8 | `command` | battle: the command auto-battle gives (docs/battle_e4.md); field: the script context's first byte (area_entry_callees.h kRecContext). ActionRecord::command / MemberFieldTail::context |
 | `+0x125` | u8 | `command_kind` | ActionRecord::command_kind (was queued_kind; C3 naming): 5 an item, 4 an ability (battle_setup kPQueuedKind; battle_damage kPCommand) |
 | `+0x126` | u16 | `queued_id` | category << 8 / id, or the ability id (battle_setup kPQueuedItem; battle_damage kPCommandId) |
@@ -770,16 +770,16 @@ No members of its own: every byte is `SpriteHead`'s.
 | `+0x9C` | u8[8] | `abilities` | EnemyData +0x1C (Battle_CopyEnemyData) |
 | `+0xA4` | u16 | `hp` | (battle_setup kEHp; battle_damage kEHp) |
 | `+0xA6` | u16 | `ap` | (battle_damage kEAp) |
-| `+0xA8` | u16 | `drop0_item` | drop 0's item, EnemyData +0x30 (Battle_CopyEnemyData): Battle_RollDrops 0x437580 rolls it, SkillSteal_Roll 0x4F5140 steals it, Identify_DrawEnemy hands it to Identify_DrawItem (magic_s12.cpp:448). Was item_a8 (C3 naming) |
-| `+0xAA` | u8 | `drop0_row` | drop 0's chance row: Battle_RollDrops' {0, 0, 1, 3, 7, 0x1F, 0x7F, 0xFF}[+0xAA] (battle_flow.cpp; 0x4375CA esi 0xA8 + 2), SkillSteal_RateTable[+0xAA] for the steal (magic_steal.cpp; magic_steal.md); set by AI op 5 (battle_e5.cpp:216). Was steal_row (records audit N2) |
+| `+0xA8` | u16 | `drop0_item` | drop 0's item, EnemyData +0x30 (Battle_CopyEnemyData): Battle_RollDrops 0x437580 rolls it, Steal_Roll 0x4F5140 steals it, Identify_DrawEnemy hands it to Identify_DrawItem (magic_s12.cpp:448). Was item_a8 (C3 naming) |
+| `+0xAA` | u8 | `drop0_row` | drop 0's chance row: Battle_RollDrops' {0, 0, 1, 3, 7, 0x1F, 0x7F, 0xFF}[+0xAA] (battle_flow.cpp; 0x4375CA esi 0xA8 + 2), Steal_RateTable[+0xAA] for the steal (magic_steal.cpp; magic_steal.md); set by AI op 5 (battle_e5.cpp:216). Was steal_row (records audit N2) |
 | `+0xAC` | u16 | `drop1_item` | drop 1's item, EnemyData +0x34: Battle_RollDrops' second, Identify_DrawEnemy's second item word (magic_s12.cpp:450). Was item_ac (C3 naming) |
-| `+0xAE` | u8 | `drop1_row` | drop 1's chance row: Battle_RollDrops' class byte for +0xAC (0x4375CA, the second pass esi 0xAC + 2); set by AI op 5 (battle_e5.cpp:217); raised with +0xAA once by the marker bit of +0xAF (rest_3c.md Effect_EnemyRaiseAAAE) (records audit N2) |
+| `+0xAE` | u8 | `drop1_row` | drop 1's chance row: Battle_RollDrops' class byte for +0xAC (0x4375CA, the second pass esi 0xAC + 2); set by AI op 5 (battle_e5.cpp:217); raised with +0xAA once by the marker bit of +0xAF (rest_3c.md Effect_EnemyRaiseDropRows) (records audit N2) |
 | `+0xB0` | u16 | `max_hp` | (battle_setup kEMaxHp) |
 | `+0xB2` | u16 | `max_ap` | (battle_damage kEMaxAp) |
 | `+0xB4` | u16 | `atk` | the stat copy's +4 (battle_damage kAttackerAtk; rest_3b.cpp ActorWord(actor, 0xA4, 0xB4)) |
 | `+0xB6` | u16 | `def` | the stat copy's +6 (battle_damage kTargetDef; rest_3b.cpp:464; rest_3b.md) |
 | `+0xB8` | u16 | `agi` | (battle_setup kEAgi) |
-| `+0xBA` | u16 | `intel` | the stat copy's +0xA (battle_damage kAttackerInt / kTargetInt); BattleEnemy_PickAction tests it <= 1 (battle_e2.md). magic_steal.md R22 calls +0xBA the speed, but SkillSteal_Roll reads +0xB8 (magic_steal.cpp): a doc conflict |
+| `+0xBA` | u16 | `intel` | the stat copy's +0xA (battle_damage kAttackerInt / kTargetInt); BattleEnemy_PickAction tests it <= 1 (battle_e2.md) |
 | `+0xBF` | u8[5] | `elements` | (battle_damage kEElements) |
 | `+0xC4` | u8 | `holy` | (battle_damage kEHoly) |
 | `+0xD0` | u16 | `base_max_hp` | the stat block's base copy, +0x20 after the working one as the character record's +0x40 after +0x20 (char-stats.md 2): EnemyAI_ScaleStat caps HP +0xA4 at it (battle_e5.md) |
@@ -812,8 +812,8 @@ No members of its own: every byte is `SpriteHead`'s.
 
 Padding:
 
-- +0xAB: the rest of the EnemyData +0x30 dword; its marker bit raises +0xAA once (rest_3c.md Effect_EnemyRaiseAAAE); not named
-- +0xAF: the rest of the EnemyData +0x34 dword; its marker bit raises +0xAE once (rest_3c.md Effect_EnemyRaiseAAAE); not named
+- +0xAB: the rest of the EnemyData +0x30 dword; its marker bit raises +0xAA once (rest_3c.md Effect_EnemyRaiseDropRows); not named
+- +0xAF: the rest of the EnemyData +0x34 dword; its marker bit raises +0xAE once (rest_3c.md Effect_EnemyRaiseDropRows); not named
 - the stat copy's +0xC..+0xE; not named
 - the rest of the stat block copy (+0xC5..+0xC7 the last resistance bytes, Battle_CopyEnemyData; +0xC8.. the percentage bytes as the character record's +0x38..); not named
 - the rest of the base copy (+0xDF.. the resistance bytes, Battle_CopyEnemyData); not named
@@ -901,8 +901,8 @@ Padding:
 | `+0x00` | char[5] | `name` | five bytes (save-interchange.md; Menu_DrawSaveSlot) |
 | `+0x05` | u8[3] | `party` | icons, 0xFF none; +5 the leader's char_id (save-interchange.md) |
 | `+0x08` | u8 | `level` | (Menu_DrawSaveSlot) |
-| `+0x09` | u8 | `style` | the window style byte 0x903A5A, written by Save_BuildBlock (rest_2c.cpp:397) |
-| `+0x0A` | u8 | `style2` | 0x903A5B (rest_2c.cpp:398) |
+| `+0x09` | u8 | `window_colour` | Config_WindowColour 0x903A5A, written by Save_BuildBlock (rest_2c.cpp:397) |
+| `+0x0A` | u8 | `background` | Config_Background 0x903A5B (rest_2c.cpp:398) |
 | `+0x0C` | u8 | `hours` | the play clock 0x9040C8..CB copied whole (rest_2c.cpp:396); drawn first (field_o.cpp Menu_DrawSaveSlot) |
 | `+0x0D` | u8 | `minutes` | drawn second (Menu_DrawSaveSlot) |
 | `+0x0E` | u8 | `seconds` | (map_field_objects_callees.h: hours, minutes, seconds, frames) |
@@ -1058,7 +1058,7 @@ Padding:
 | `+0x06` | u16 | `def` |  |
 | `+0x08` | u16 | `agi` |  |
 | `+0x0A` | u16 | `intel` |  |
-| `+0x0E` | u8 | `byte_0e` | Stat_AddCap99's byte (char-stats.md 2; ItemUse_Stat2EUp, item-use.md 2); PartyMember::byte_ae is the working copy's |
+| `+0x0E` | u8 | `willpower` | Stat_AddCap99's byte (char-stats.md 2; ItemUse_WillpowerUp, item-use.md 2); PartyMember::willpower is the working copy's |
 | `+0x0F` | u8[9] | `resist` | nine resistance bytes, Stat_AddResist's (char-stats.md 2); PartyMember::elements / holy are the first six of the working copy's |
 | `+0x18` | u8[5] | `percent` | five percentage bytes, Stat_AddCap100's (char-stats.md 2) |
 
@@ -1082,7 +1082,7 @@ Padding:
 | `+0x16` | u8[2] | `accessory` | (char-stats.md 2; PartyMember +0x96) |
 | `+0x18` | u16 | `hp` | (item-use.md 2; char-stats.md 2) |
 | `+0x1A` | u16 | `ap` | (item-use.md 2) |
-| `+0x1C` | u8 | `survive` | the working copy's +0x9C (battle_setup kPByte9C; battle_damage kPSurvive) |
+| `+0x1C` | u8 | `cur_willpower` | the working copy's +0x9C (battle_setup kPByte9C; battle_damage kPSurvive) |
 | `+0x1D` | u8 | `halving` | the halving bits, a Stat_AddResist pass per bit (char-stats.md 2 Char_RecalcStats step 4) |
 | `+0x1E` | u8 | `hp_scale` | the max-HP scale (char-stats.md 2; item-use.md 2 ItemUse_HpScaleUp, to 9) |
 | `+0x1F` | u8 | `master` | the master the character is apprenticed to, 0xFF none: set by MasterJoin_Step5Apply, cleared by MasterQuit_Step5Apply (rest_2d.md); its list applied by Char_ApplyTraits (char-stats.md 2) |

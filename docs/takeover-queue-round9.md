@@ -223,7 +223,7 @@ and 7 unreachable on the PC), **S29** (49), **S31** (51), **S28** (42, with
   2026-09-26 morning reference (`r9_orig` / `r9_origb`) no longer compares
   with this build. Re-record after the wave.
 - **`tools/magic_rows.py` over-counts a jump table that another follows**
-  (S26: `Magic114_DrawTriangle` `0x4D7D00`'s first table has 8 entries,
+  (S26: `FireWhip_DrawTriangle` `0x4D7D00`'s first table has 8 entries,
   `cmp ecx, 7`; the tool ran on into the second at `0x4D7FE4` and said 14,
   which the harness refuses with a Fatal). Bound the count by the `cmp`
   before the dispatch.
@@ -437,11 +437,11 @@ to its name, 99 constants and 16 table literals in 38 files: this list and
 section 11's, plus those the enumeration found beyond them - the engine's
 `MagicFx_DoneAndFree` / `_FlagTargetEnd` / `_WaitOwnerAnim`, `BattleFx_Finish`
 / `_FreeTask`, S03's `Chlorine_WaitChildren`, S04's `KickImage_Tick` /
-`AirRaidImage_FadeOut`, S05's `Magic017_Wait` / `Magic018Row53_Wait`, S06's
+`AirRaidImage_FadeOut`, S05's `Magic017_Wait` / `SpiritBlast_Wait`, S06's
 `Magic008_DrawFlash`, S07's `FocusMote_Rise` / `EnlightenRays_Fade`, S08's
 `Berserk_WaitChildren`, S10's `SacrificeActor_Play`, S17's `Leech_WaitOrbs`,
 S18's `MagicFx_DrawDiscRadius`, S19's `BarrierRing_Hold`, S24's
-`MagicFx_EndWithChildren`, S26's `Magic114_End` / `Magic117_Brighten`, S28's
+`MagicFx_EndWithChildren`, S26's `FireWhip_End` / `Magic117_Brighten`, S28's
 `Port_DroppedCall` / `BreathBeam_*`, S30's `MagicFx_EndWhenChildrenDone` /
 `_CountDown9` / `_CountUp9By2`, S32's `WallOfFire*`, S35's
 `LastResort_WaitChildren` / `BenedictionMote_*`, C1's `ActorFx_TintUp` /

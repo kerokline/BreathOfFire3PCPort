@@ -261,15 +261,15 @@ U Set40Effect(const U*, U answer) {
 void MoveCell(U n) {
     switch ((n >> 4) % 10) {
     case 0: B(::bof3::Img(at::kObjectA.v)) = static_cast<unsigned char>((n >> 8) % 30); break;
-    case 1: B(AreaW1f_ObjectB_addr) = static_cast<unsigned char>((n >> 8) % 30); break;
+    case 1: B(Area75_ObjectB_addr) = static_cast<unsigned char>((n >> 8) % 30); break;
     case 2: B(::bof3::Img(at::kPartnerEffect.v)) = static_cast<unsigned char>((n >> 8) % 4); break;
-    case 3: B(AreaW1f_PlayerEffect_addr) = static_cast<unsigned char>((n >> 8) % 4); break;
-    case 4: B(AreaW1f_PressFlags_addr) = static_cast<unsigned char>(n >> 8); break;
-    case 5: B(AreaW1f_Move_addr) = static_cast<unsigned char>((n >> 8) % 4); break;
-    case 6: B(AreaW1f_List_addr) = static_cast<unsigned char>((n >> 8) % 3); break;
-    case 7: SetWord(ah::Mem(AreaW1f_PlayerCounter_addr), n >> 12); break;
-    case 8: SetWord(ah::Mem(AreaW1f_PartnerCounter_addr), n >> 12); break;
-    default: B(AreaW1f_ListPos_addr) = static_cast<unsigned char>((n >> 8) % 8); break;
+    case 3: B(Area75_PlayerEffect_addr) = static_cast<unsigned char>((n >> 8) % 4); break;
+    case 4: B(Area75_PressFlags_addr) = static_cast<unsigned char>(n >> 8); break;
+    case 5: B(Area75_Move_addr) = static_cast<unsigned char>((n >> 8) % 4); break;
+    case 6: B(Area75_List_addr) = static_cast<unsigned char>((n >> 8) % 3); break;
+    case 7: SetWord(ah::Mem(Area75_PlayerCounter_addr), n >> 12); break;
+    case 8: SetWord(ah::Mem(Area75_PartnerCounter_addr), n >> 12); break;
+    default: B(Area75_ListPos_addr) = static_cast<unsigned char>((n >> 8) % 8); break;
     }
 }
 U MovesCells(const U*, U answer) {
@@ -280,14 +280,14 @@ U MovesCells(const U*, U answer) {
 // Sprite_ScriptTick: the two press counts the callers bump after it.
 U TickEffect(const U*, U answer) {
     const U n = ah::Noise();
-    if (n & 1) B(n & 2 ? AreaW1f_EarlyPresses_addr : AreaW1f_IdleFrames_addr) = static_cast<unsigned char>(n >> 8);
+    if (n & 1) B(n & 2 ? Area75_EarlyPresses_addr : Area75_IdleFrames_addr) = static_cast<unsigned char>(n >> 8);
     return answer;
 }
 // Area75_ResetPresses: object A and the flags byte the tail reads after it.
 U ResetEffect(const U*, U answer) {
     const U n = ah::Noise();
     if (n & 1) B(::bof3::Img(at::kObjectA.v)) = static_cast<unsigned char>((n >> 8) % 30);
-    if (n & 2) B(AreaW1f_PressFlags_addr) = static_cast<unsigned char>(n >> 16);
+    if (n & 2) B(Area75_PressFlags_addr) = static_cast<unsigned char>(n >> 16);
     return answer;
 }
 // Area75_PhaseRun: the tail state its caller reads again (the real phases 3
@@ -295,13 +295,13 @@ U ResetEffect(const U*, U answer) {
 U PhaseRunEffect(const U*, U answer) {
     static const unsigned char kStates[] = {0x1E, 0, 6, 0xE, 0x15, 0xF};
     const U n = ah::Noise();
-    if (n & 1) B(AreaW0c_TailState_addr) = kStates[(n >> 8) % 6];
+    if (n & 1) B(FieldTail_State_addr) = kStates[(n >> 8) % 6];
     return answer;
 }
 // Msg_OpenScript: the flags byte the tail's state 9 reads after it.
 U MsgEffect(const U*, U answer) {
     const U n = ah::Noise();
-    if (n & 1) B(AreaW1f_PressFlags_addr) = static_cast<unsigned char>(n >> 8);
+    if (n & 1) B(Area75_PressFlags_addr) = static_cast<unsigned char>(n >> 8);
     return answer;
 }
 // Inventory_CountUsed: a count around the choice's 0xF.
@@ -381,11 +381,11 @@ ah::Region g_regions[] = {
     {MoveScript_Object_addr, 4},
     {AreaW1a_FocusObject_addr, 4},
     {AreaW0c_AnswerMark_addr, 1},
-    {AreaW1f_Phase_addr, at::kArea75CellBytes},
+    {Area75_Phase_addr, at::kArea75CellBytes},
     {Input_Pressed_addr, 2},
     {Draw_PassFlags_addr, 1},
     {Transition_Busy_addr, 2},
-    {AreaW1f_MusicCurrent_addr, 1},
+    {Area_MusicTrack_addr, 1},
     {Gfx_PacketNext_addr, 4},
     {0, kPacketBytes},   // g_packets (set at start-up)
     {Area72_Weights_addr, 8},
@@ -400,11 +400,11 @@ void Common() {
     ah::SetPointer(MoveScript_Object_addr, ah::Next() & 1 ? ah::Object(ah::Next()) : ah::PartyOf(static_cast<unsigned char>(ah::Next())));
     ah::SetPointer(AreaW1a_FocusObject_addr, ah::Object(ah::Next()));
     B(::bof3::Img(at::kObjectA.v)) = static_cast<unsigned char>(ah::Next() % 30);
-    B(AreaW1f_ObjectB_addr) = static_cast<unsigned char>(ah::Next() % 30);
+    B(Area75_ObjectB_addr) = static_cast<unsigned char>(ah::Next() % 30);
     B(::bof3::Img(at::kPartnerEffect.v)) = static_cast<unsigned char>(ah::Next() % 4);
-    B(AreaW1f_PlayerEffect_addr) = static_cast<unsigned char>(ah::Next() % 4);
-    B(AreaW1f_List_addr) = static_cast<unsigned char>(ah::Next() % 3);
-    B(AreaW1f_Phase_addr) = static_cast<unsigned char>(ah::Next() % at::kArea75PhaseCount);
+    B(Area75_PlayerEffect_addr) = static_cast<unsigned char>(ah::Next() % 4);
+    B(Area75_List_addr) = static_cast<unsigned char>(ah::Next() % 3);
+    B(Area75_Phase_addr) = static_cast<unsigned char>(ah::Next() % at::kArea75PhaseCount);
     Gfx_PacketNext = g_packets + (ah::Next() % 4) * 4;
     if (ah::Often()) std::memcpy(ah::Mem(Area72_Weights_addr), g_weights72, sizeof g_weights72);
     if (ah::Often()) std::memcpy(ah::Mem(Area73_Weights_addr), g_weights73, sizeof g_weights73);
@@ -415,12 +415,12 @@ void Common() {
 void Disturb(U h) {
     const auto v = static_cast<unsigned char>(h >> 20);
     switch ((h >> 8) % 8) {
-    case 0: B(AreaW0c_TailState_addr) = static_cast<unsigned char>(h & 0x100 ? v % 0x24 : v); break;
+    case 0: B(FieldTail_State_addr) = static_cast<unsigned char>(h & 0x100 ? v % 0x24 : v); break;
     case 1: B(::bof3::Img(at::kCounter0.v)) = v; break;
     case 2: ah::SetPointer(Field_ActiveMember_addr, AnyRecord(h >> 16)); break;
     case 3: ah::SetPointer(MoveScript_Object_addr, ah::Object(h >> 16)); break;
     case 4: MoveCell(h >> 4); break;
-    case 5: SetWord(ah::Mem(h & 0x100 ? AreaW1f_PlayerCounter_addr : AreaW1f_PartnerCounter_addr), h >> 12); break;
+    case 5: SetWord(ah::Mem(h & 0x100 ? Area75_PlayerCounter_addr : Area75_PartnerCounter_addr), h >> 12); break;
     case 6: B(Input_Pressed_addr) = v; break;
     default: SetWord(ah::Mem(Transition_Busy_addr), h & 0x100 ? 0 : v); break;
     }
@@ -486,9 +486,9 @@ void Seed74(unsigned k) {
         break;
     case k74Push:
         // each gate passed four times in five, so the move is reached often
-        if (ah::Next() % 5) B(ObjTrio_addr + 0x89) = static_cast<unsigned char>(AH_PICK(2, 2, 2, 1, 3, 0x82));
+        if (ah::Next() % 5) B(Party_Members_addr + 0x89) = static_cast<unsigned char>(AH_PICK(2, 2, 2, 1, 3, 0x82));
         if (ah::Next() % 5) Sprite_Current[9] = 0;
-        if (ah::Next() % 5) B(ObjTrio_addr + 0x8) = static_cast<unsigned char>((B(ObjTrio_addr + 0x8) & 0xF8) | AH_PICK(5, 1, 5, 1, 5, 1, 0, 3, 4, 6));
+        if (ah::Next() % 5) B(Party_Members_addr + 0x8) = static_cast<unsigned char>((B(Party_Members_addr + 0x8) & 0xF8) | AH_PICK(5, 1, 5, 1, 5, 1, 0, 3, 4, 6));
         break;
     default: break;
     }
@@ -505,8 +505,8 @@ void SeedGap(U gap) {
     const U base = ah::Next() % 0x5DD;
     const U other = ah::Half() ? base + gap : base - gap;
     const bool swap = ah::Half();
-    SetWord(ah::Mem(swap ? AreaW1f_PlayerCounter_addr : AreaW1f_PartnerCounter_addr), base);
-    SetWord(ah::Mem(swap ? AreaW1f_PartnerCounter_addr : AreaW1f_PlayerCounter_addr), other);
+    SetWord(ah::Mem(swap ? Area75_PlayerCounter_addr : Area75_PartnerCounter_addr), base);
+    SetWord(ah::Mem(swap ? Area75_PartnerCounter_addr : Area75_PlayerCounter_addr), other);
 }
 void SeedCounterAt(U counter, U edge) {
     SetWord(ah::Mem(counter), ah::Often() ? edge + AH_PICK(0, 0, 1, 0xFFFFFFFFu, 2) : ah::Next());
@@ -520,7 +520,7 @@ void SeedTail() {
                                 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0xA, 0xB, 0xC, 0xD, 0xF, 0x14, 0x15, 0x1E, 0x1F, 0x20, 0x21, 0x22, 0x23,
                                 0xE, 0x10, 0x13, 0x16, 0x1D, 0x24, 0x7F, 0x80, 0xFF, 0xFA};
     const auto state = static_cast<unsigned char>(ah::Pick(kStates, sizeof kStates / sizeof kStates[0]));
-    B(AreaW0c_TailState_addr) = state;
+    B(FieldTail_State_addr) = state;
     const bool on = ah::Often();
     switch (state) {
     case 1: case 3: case 4: case 0x20: case 0x23:
@@ -531,9 +531,9 @@ void SeedTail() {
     case 9: B(::bof3::Img(at::kCounter0.v)) = static_cast<unsigned char>(on ? 9 : AH_PICK(8, 0xA, 0x89)); break;
     case 0xD: B(::bof3::Img(at::kCounter0.v)) = static_cast<unsigned char>(on ? 0xC : AH_PICK(0xB, 0xD, 0x8C)); break;
     case 0x1F: B(::bof3::Img(at::kCounter0.v)) = static_cast<unsigned char>(on ? 0x1A : AH_PICK(0x19, 0x1B, 0x9A)); break;
-    case 6: SeedCounterAt(AreaW1f_PartnerCounter_addr, 0x578); break;
-    case 8: SeedCounterAt(AreaW1f_PlayerCounter_addr, 0x578); break;
-    case 0xC: SeedCounterAt(AreaW1f_PartnerCounter_addr, 0x47E); break;
+    case 6: SeedCounterAt(Area75_PartnerCounter_addr, 0x578); break;
+    case 8: SeedCounterAt(Area75_PlayerCounter_addr, 0x578); break;
+    case 0xC: SeedCounterAt(Area75_PartnerCounter_addr, 0x47E); break;
     case 0xB: SeedGap(AH_PICK(0x96, 0x97, 0x95, 0x200, 0)); break;
     case 0xA: case 0x14: case 0x21:
         Field_Request = static_cast<unsigned char>(on ? AH_PICK(0, 1, 5, 3) : 2);
@@ -545,13 +545,13 @@ void SeedTail() {
 
 // The rhythm row and the move's frames on a press of the table (half the time).
 void SeedRhythm() {
-    B(AreaW1f_Row_addr) = static_cast<unsigned char>(ah::Often() ? ah::Next() % 2 : ah::Next() % 16);
+    B(Area75_Row_addr) = static_cast<unsigned char>(ah::Often() ? ah::Next() % 2 : ah::Next() % 16);
     if (!ah::Half()) return;
-    const unsigned char* const row = ah::Mem(Area75_Rhythm_addr + B(AreaW1f_Row_addr) * 15u);
+    const unsigned char* const row = ah::Mem(Area75_Rhythm_addr + B(Area75_Row_addr) * 15u);
     for (unsigned tries = 0; tries < 15; ++tries) {
         const unsigned k = ah::Next() % 15;
         if (row[k] != 0) {
-            SetWord(ah::Mem(AreaW1f_MoveFrames_addr), k + 15 * (ah::Next() % 8));
+            SetWord(ah::Mem(Area75_MoveFrames_addr), k + 15 * (ah::Next() % 8));
             return;
         }
     }
@@ -568,29 +568,29 @@ void Seed75(unsigned k) {
     case k75Choice14: case k75ChoiceF: SeedAnswer(); break;
     case k75Tail: SeedTail(); break;
     case k75Deal: {
-        SeedCounterAt(AreaW1f_PlayerCounter_addr, 0x1F4);
-        if (ah::Often()) B(AreaW1f_Move_addr) = static_cast<unsigned char>(AH_PICK(0, 1, 2, 3, 0xFF));
+        SeedCounterAt(Area75_PlayerCounter_addr, 0x1F4);
+        if (ah::Often()) B(Area75_Move_addr) = static_cast<unsigned char>(AH_PICK(0, 1, 2, 3, 0xFF));
         // the list position at its count less one (the list ends here) or beside
-        const unsigned char count = B(Area75_Lists_addr + 4 + B(AreaW1f_List_addr) * 8u);
-        if (ah::Often()) B(AreaW1f_ListPos_addr) = static_cast<unsigned char>(count - AH_PICK(1, 1, 2, 0, 3));
+        const unsigned char count = B(Area75_Lists_addr + 4 + B(Area75_List_addr) * 8u);
+        if (ah::Often()) B(Area75_ListPos_addr) = static_cast<unsigned char>(count - AH_PICK(1, 1, 2, 0, 3));
         break;
     }
     case k75Play:
-        B(AreaW1f_Move_addr) = static_cast<unsigned char>(AH_PICK(0, 1, 2, 0, 1, 2, 3, 0xFF));
-        if (ah::Often()) SetWord(ah::Mem(AreaW1f_MoveFrames_addr), AH_PICK(1, 1, 0, 2));
-        if (ah::Half()) B(AreaW1f_PressFlags_addr) = static_cast<unsigned char>(B(AreaW1f_PressFlags_addr) & ~8u);
-        if (ah::Often()) B(AreaW1f_EarlyPresses_addr) = static_cast<unsigned char>(AH_PICK(3, 4, 0, 0x83));
-        if (ah::Often()) B(AreaW1f_IdleFrames_addr) = static_cast<unsigned char>(AH_PICK(0x1E, 0x1F, 0, 0x9E));
+        B(Area75_Move_addr) = static_cast<unsigned char>(AH_PICK(0, 1, 2, 0, 1, 2, 3, 0xFF));
+        if (ah::Often()) SetWord(ah::Mem(Area75_MoveFrames_addr), AH_PICK(1, 1, 0, 2));
+        if (ah::Half()) B(Area75_PressFlags_addr) = static_cast<unsigned char>(B(Area75_PressFlags_addr) & ~8u);
+        if (ah::Often()) B(Area75_EarlyPresses_addr) = static_cast<unsigned char>(AH_PICK(3, 4, 0, 0x83));
+        if (ah::Often()) B(Area75_IdleFrames_addr) = static_cast<unsigned char>(AH_PICK(0x1E, 0x1F, 0, 0x9E));
         if (ah::Often()) SeedGap(AH_PICK(0xC8, 0xC9, 0xC7, 0));
         SeedRhythm();
         break;
-    case k75Reached: if (ah::Often()) Cond_ByteFA = static_cast<signed char>(AH_PICK(0xA, 0xA, 9, 0xB, 0x8A)); break;
+    case k75Reached: if (ah::Often()) Scenario_Chapter = static_cast<signed char>(AH_PICK(0xA, 0xA, 9, 0xB, 0x8A)); break;
     case k75OtherPress: SeedRhythm(); break;
     case k75PlayerPress: case k75EarlyPress:
-        if (ah::Half()) B(AreaW1f_PressFlags_addr) = static_cast<unsigned char>(B(AreaW1f_PressFlags_addr) & ~8u);
+        if (ah::Half()) B(Area75_PressFlags_addr) = static_cast<unsigned char>(B(Area75_PressFlags_addr) & ~8u);
         break;
     case k75DrawCounters:
-        if (ah::Half()) B(AreaW1f_PressFlags_addr) = static_cast<unsigned char>(B(AreaW1f_PressFlags_addr) & ~1u);
+        if (ah::Half()) B(Area75_PressFlags_addr) = static_cast<unsigned char>(B(Area75_PressFlags_addr) & ~1u);
         if (ah::Often()) SeedGap(AH_PICK(0x96, 0x97, 0x95, 0));
         break;
     default: break;

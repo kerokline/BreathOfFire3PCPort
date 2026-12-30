@@ -106,7 +106,7 @@ same kind of test (`0xA000`, `0x5000`). None of them changes.
 |---|---|---|---|---|
 | the dock's parts menu (area 128) | `0x47F610` | `EffectKind5E_Pick`: triangle, cross, circle | `0x10`, `0x40`, `0x20` | `rest_3e.cpp:1004`, `:1010`, `:1015` |
 | the item lists | `0x42DE50` | `BattleExtra_EquipListInput` | `0xF00C`, `4`, `8` | `battle_e1.cpp:432`, `:444`, `:459` |
-| | `0x4474B0` | `BattleItem_Browse` | `0xF00C`, `4`, `8` | `battle_actor_copies.cpp:291`, `:319`, `:334` |
+| | `0x4474B0` | `BattleAbilityCmd_Browse` | `0xF00C`, `4`, `8` | `battle_actor_copies.cpp:291`, `:319`, `:334` |
 | | `0x448210` | `BattleItemCmd_List` | `0xF00C`, `4`, `8` | `battle_menu_states.cpp:264`, `:297`, `:312` |
 | | `0x448FC0` | `BattleItemCmd_EquipItemPick` | `0xF00C`, `0x500C`, `4`, `8` | `battle_e4.cpp:799`, `:800`, `:815`, `:829` |
 | | `0x450340` | `DragonCmd_SlotsCursor` | `0x500C`, `0x10` | `battle_e5.cpp:752`, `:768` |
@@ -116,11 +116,11 @@ same kind of test (`0xA000`, `0x5000`). None of them changes.
 | | (the four `DragonCmd_*` lists) | `MoveCursor` | `4`, `8` | `battle_e5.cpp:492`, `:501` |
 | | `0x45FE90` | `CommuItem_Choose` | `0xF00C`, `4`, `8` | `rest_4e.cpp:961`, `:983`, `:997` |
 | | `0x5827F0` | `ShopTrade_SellList` | `0xF00C`, `4`, `8` | `shop_states2.cpp:837`, `:868`, `:886` |
-| | `0x5833E0` | `ShopBrowse_Choose` | `0xF00C`, `4`, `8` | `rest_2c.cpp:571`, `:586`, `:600` |
-| | `0x5849B0`, `0x584D30` | `SharedList_PickShared`, `SharedList_Arrange` | `0x500C` | `field_s.cpp:1494`, `:1603` |
+| | `0x5833E0` | `MasterList_Choose` | `0xF00C`, `4`, `8` | `rest_2c.cpp:571`, `:586`, `:600` |
+| | `0x5849B0`, `0x584D30` | `SkillNotes_PickShared`, `SkillNotes_Arrange` | `0x500C` | `field_s.cpp:1494`, `:1603` |
 | | (both) | `ScrollList` | `4`, `8` | `field_s.cpp:163`, `:178` |
-| | `0x58CAE0` | `Equip_ChooseItem` | `0xF00C`, `4`, `8` | `field_s.cpp:1998`, `:2017`, `:2035` |
-| | `0x58AD30` | `FieldMenuItems_List` | `0xF00C`, `4`, `8` | `rest_2d.cpp:1062`, `:1114`, `:1132` |
+| | `0x58CAE0` | `FieldEquip_PickItem` | `0xF00C`, `4`, `8` | `field_s.cpp:1998`, `:2017`, `:2035` |
+| | `0x58AD30` | `FieldItems_List` | `0xF00C`, `4`, `8` | `rest_2d.cpp:1062`, `:1114`, `:1132` |
 | | `0x58B1D0` | `FieldItems_ArrangeCategory` (the repeat only; it tests left / right) | `0xF00C` | `rest_2e.cpp:335` |
 | | `0x58B4B0`, `0x58BA40`, `0x58EB00` | `FieldItems_ArrangeMove`, `FieldItems_ViewList32`, `FieldAbility_ViewBrowse` | `0x500C` | `rest_2e.cpp:449`, `:592`, `:1850` |
 | | (those three) | `Scroll` | `4`, `8` | `rest_2e.cpp:197`, `:215` |
@@ -140,8 +140,8 @@ same kind of test (`0xA000`, `0x5000`). None of them changes.
 
   | Original | Function | Bits | File | What a raw test did |
   |---|---|---|---|---|
-  | `0x5847F0` (test `0x58491F`) | `SharedList_PickSlot` | `0x10` | `field_s.cpp` | triangle removed the ability before cancel was tested |
-  | `0x58C7A0` (test `0x58C9DE`) | `Equip_ChooseSlot` | `0x10` | `field_s.cpp` | triangle unequipped before cancel was tested |
+  | `0x5847F0` (test `0x58491F`) | `SkillNotes_PickSlot` | `0x10` | `field_s.cpp` | triangle removed the ability before cancel was tested |
+  | `0x58C7A0` (test `0x58C9DE`) | `FieldEquip_PickSlot` | `0x10` | `field_s.cpp` | triangle unequipped before cancel was tested |
   | `0x448DE0` (test `0x448EDB`) | `BattleItemCmd_EquipSlotPick` | `0x10` | `battle_e4.cpp` | triangle removed the slot whatever its line |
   | `0x451290` (`or cl, 0x10` at `0x4512EB`) | `DragonCmd_StoreSource` | `0x10` | `battle_e5.cpp` | the first of its two triangle tests left raw |
   | `0x52A8F0` (tests `0x52AC58`, `0x52ACAA`) | `ExtraSlots_PickItem` | `4`, `8` | `effect_1f.cpp` | paged the other way from every list after a View / Change swap |
@@ -214,16 +214,17 @@ frames, or the confirm button, takes that command into `0x904AA2`.
 
 | Entry | Button (Japan's) | Command | `Battle_MenuSteps` entry |
 |---|---|---|---|
-| 0 | up `0x1000` | 1 | `0x447430` `BattleItem_Dispatch` |
+| 0 | up `0x1000` | 1 | `0x447430` `BattleAbilityCmd_Dispatch` |
 | 1 | down `0x4000` | 2 (greyed by the record's `+0x10` bit 1) | `0x448180` `BattleItemCmd_Dispatch` |
-| 2 | left `0x8000` | 3 (greyed the same way) | `0x447FD0` `BattleAttackCmd_Dispatch` |
+| 2 | left `0x8000` | 3 (greyed the same way) | `0x447FD0` `BattleExamineCmd_Dispatch` |
 | 3 | right `0x2000` | 4 | `0x42EEF0` `Cmd_ConfirmDefend` |
 | 4 | **L1 `0x04`** | 5 | `0x42EF50` `Cmd_AutoBattle`: round flags `0x904AA8 |= 0x10`, every member to state 2 (`symbols.toml`, round twelve BE1) |
 | 5 | **R1 `0x08`** | 6 | `0x44A000`, the escape: a jump through `0x64E4FC` to `Escape_Roll`, `Escape_FailDispatch`, `Escape_WinDispatch` (round twelve BE4, [`battle_e4.md`](battle_e4.md)) |
 
 So **R1 is the escape**, the Run the owner names, and **L1 is the auto
-battle**. The two dispatcher names in rows 1 and 2 are the catalog's; their
-in-game command names were not checked here.
+battle**. The labels, measured since (`Battle_CommandLabels`), name the
+commands: up Ability, down Item, left Examine, right Defend, L1 Charge (the
+auto battle), R1 Escape.
 
 Ours asks `held & Sigma(0xF00C)` and `Sigma(mask)` for each entry. The table
 is read as it is and never written, so its bytes stay Capcom's. That is the

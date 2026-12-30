@@ -30,9 +30,9 @@ constexpr ::bof3::image::Va kMessage{0x7DEE48};
 // The field-frame mode bytes: the tail kind Field_ModeTailRun runs by
 // (Field_ModeTailKinds 0x662CE8), its state, a sub byte (area 135 keeps a
 // count, then an object index in it), and a word timer.
-// kTailKind: now AreaW0a_TailKind (symbols.toml).
-// kTailState: now AreaW0c_TailState (symbols.toml).
-// kTailSub: now AreaW0c_TailSub (symbols.toml).
+// kTailKind: now FieldTail_Kind (symbols.toml).
+// kTailState: now FieldTail_State (symbols.toml).
+// kTailSub: now FieldTail_Arg (symbols.toml).
 constexpr ::bof3::image::Va kTailTimer{0x9039F6};
 // The movement script's counter 3 (MoveScript_CounterOps) and the scratch
 // word 0x903850 (a sprite slot the spawn state keeps there).
@@ -41,7 +41,7 @@ constexpr ::bof3::image::Va kScratch{SharedScratch_addr};
 // The story flags (Flags_Set's bank); party list 1's first byte.
 // kStoryFlags: now Cond_Flags[0xa0] (symbols.toml).
 // kPartyList1: now Cond_Flags[0xd3] (symbols.toml).
-// The zone the field was entered from (Cond_ByteFD's value on entry,
+// The zone the field was entered from (Area_ZoneId's value on entry,
 // docs/mode-flow.md; area_w1a_callees.h's kEntryZone).
 constexpr ::bof3::image::Va kEntryZone{0x905E68};
 // Field_MoveSpeeds + 3 (area_w2d_callees.h's kMoveSpeed3): the tail's glide
@@ -54,18 +54,18 @@ constexpr ::bof3::image::Va kMoveSpeed3{0x6697F3};
 // kEffectSlot: now AreaW3d_EffectSlot (symbols.toml).
 // Sprite_Kind2's +0x80 (0x7E0940 + 0x80): handler 3 sets its bit 3.
 // kKind2Byte80: now Sprite_Kind2.context (symbols.toml).
-// The leader's record (ObjTrio): +8 its direction, words +0x2E / +0x30 (the
+// The leader's record (Party_Members): +8 its direction, words +0x2E / +0x30 (the
 // spawn's x / z), dwords +0x34 / +0x38 (the tail's glide target).
-// kLeader: now ObjTrio (symbols.toml).
-// kLeaderDir: now ObjTrio[0].direction (symbols.toml).
-// kLeaderX16: now ObjTrio[0].screen_x (symbols.toml).
-// kLeaderZ16: now ObjTrio[0].screen_y (symbols.toml).
-// kLeaderX: now ObjTrio[0].x (symbols.toml).
-// kLeaderZ: now ObjTrio[0].z (symbols.toml).
+// kLeader: now Party_Members (symbols.toml).
+// kLeaderDir: now Party_Members[0].direction (symbols.toml).
+// kLeaderX16: now Party_Members[0].screen_x (symbols.toml).
+// kLeaderZ16: now Party_Members[0].screen_y (symbols.toml).
+// kLeaderX: now Party_Members[0].x (symbols.toml).
+// kLeaderZ: now Party_Members[0].z (symbols.toml).
 constexpr std::uint32_t kPartyStride = 0x14C;
 // Party record words +0x36 / +0x3A (the cell x / z: the dwords' high words).
-// kPartyCellX: now ObjTrio[0].x_whole (symbols.toml).
-// kPartyCellZ: now ObjTrio[0].z_whole (symbols.toml).
+// kPartyCellX: now Party_Members[0].x_whole (symbols.toml).
+// kPartyCellZ: now Party_Members[0].z_whole (symbols.toml).
 // Sprite_ObjectsExtra[0] (0x802000)'s x and z dwords: the tail's camera glide
 // target.
 // kExtra0X: now Sprite_ObjectsExtra[0].x (symbols.toml).
@@ -105,8 +105,8 @@ constexpr ::bof3::image::Va kSpriteObjectsExtra{0x802000};   // Sprite_ObjectsEx
 // kKind2Hold: now Field_Kind2Hold (symbols.toml). Field_Kind2Hold
 // kKind2X: now Field_Kind2X (symbols.toml). Field_Kind2X
 // kKind2Z: now Field_Kind2Z (symbols.toml). Field_Kind2Z
-// kF3Divisor: now MoveScript_F3Divisor (symbols.toml). MoveScript_F3Divisor
-// kFAWord: now MoveScript_FAWord (symbols.toml). MoveScript_FAWord
+// kF3Divisor: now MapView_FollowStep (symbols.toml). MapView_FollowStep
+// kFAWord: now MapView_FollowRise (symbols.toml). MapView_FollowRise
 // kElevation: now MapView_Elevation (symbols.toml). MapView_Elevation
 // kRedraw: now MapView_Redraw (symbols.toml). MapView_Redraw
 constexpr ::bof3::image::Va kTextRecords{0x904CE0};     // Text_Records
@@ -117,7 +117,7 @@ constexpr ::bof3::image::Va kMessageFormat{0x5E10C0};   // Area08_MessageFormat 
 
 // A byte of the struct the descriptor's +8 points at (0x62D880 + 3): the tail
 // sets and clears its bit 4.
-// kArea135MapFlags: now AreaW3d_Area135MapFlags (symbols.toml).
+// kArea135MapFlags: now Area135_MapFlags (symbols.toml).
 // The exits handler 3 leaves by: (x, z) byte pairs by the running script
 // object's +3 less 6, the first table in zone 4, the second otherwise.
 // kArea135ExitsZone4: now Area135_ExitsZone4 (symbols.toml). Area135_ExitsZone4

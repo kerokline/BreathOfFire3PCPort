@@ -4,7 +4,7 @@
 // and their skips, the object placements the attract cycle reaches (1x, 2x,
 // Bx, Cx) and their helpers - and the bit-flag helpers Flags_Set / Clear /
 // Test with the three conditions it reaches, ScriptFlags_Set40 and
-// ObjTrio_SetBit40. 28 functions.
+// Party_Members_SetBit40. 28 functions.
 #pragma once
 
 #include <cstdint>

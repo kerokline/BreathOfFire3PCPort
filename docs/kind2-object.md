@@ -106,10 +106,10 @@ in-range entry reaches ours through the detour at the original address.
   Context bit 8 ends the script: run byte, state and `+3` to 0, speed 3.
   A result of `0xFF` with context bit 4 is a **glide** toward
   `Field_Kind2X` / `Z`: distance the larger of `|dx|`, `|dz|`; at 0 the bit
-  is cleared; else `MoveScript_F3Divisor` = speed x 8, the ground's
+  is cleared; else `MapView_FollowStep` = speed x 8, the ground's
   elevation there from `AreaMap_Elevation`, and the slope
   `+0x14 = (elevation long - ground << 16) / ((0x80 / F3Divisor) x
-  frames)`, frames the high word of twice the distance; `MoveScript_FAWord`
+  frames)`, frames the high word of twice the distance; `MapView_FollowRise`
   0, state 3, `Field_Kind2X` / `Z` set to the object's position, `+0x3E`
   to `MapView_Elevation`'s low word. A result of `0xFF` without bit 4: the
   view is reset on the object (`Field_ViewReset`), direction and state 0.
@@ -129,7 +129,7 @@ in-range entry reaches ours through the detour at the original address.
   the slope's low word; then state 0 and context bit `0x80` cleared.
 
 Movement op `85` (in `MoveScript_Group8`, already ours) moves the object
-toward ObjTrio 0 while `Field_Kind2Hold`; op `D0` places it at
+toward Party_Members 0 while `Field_Kind2Hold`; op `D0` places it at
 `Field_Kind2X` / `Z`. Who sets and clears the hold was not read.
 
 ## 5. Quirks kept, and defects of the 2001 code
@@ -140,7 +140,7 @@ Kept, each commented in the source and each with a control (section 6):
 - `Sprite_Current` left on the object;
 - `|INT_MIN|` is `INT_MIN` in the distance (`cdq` / `xor` / `sub`);
 - frames are the **signed** high word of twice the distance;
-- `MoveScript_F3Divisor`, the elevation long and `MapView_Elevation` read
+- `MapView_FollowStep`, the elevation long and `MapView_Elevation` read
   back after `AreaMap_Elevation`, not kept from before it; the context flags
   read after the calls in states 1 and 3, and state 4's count read again
   after `MapView_SetElevation`;

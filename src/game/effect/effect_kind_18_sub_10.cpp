@@ -161,12 +161,12 @@ void LinkAtRecord(unsigned size) {
     SH_CALL(MapView_LinkPrimAt)(static_cast<std::uint32_t>(so->x), static_cast<std::uint32_t>(so->z), 1, size);
 }
 
-// The leader (ObjTrio record 0's x, z, both read first) within `xr` of x
+// The leader (Party_Members record 0's x, z, both read first) within `xr` of x
 // 0x428000 and within `zr` of z 0x3E0000 or 0x3F0000 - the originals' order of
 // tests (abs by cdq / xor / sub, signed compares).
 bool LeaderNear(U xr, U zr) {
-    const U x = static_cast<std::uint32_t>(ObjTrio[0].x);
-    const U z = static_cast<std::uint32_t>(ObjTrio[0].z);
+    const U x = static_cast<std::uint32_t>(Party_Members[0].x);
+    const U z = static_cast<std::uint32_t>(Party_Members[0].z);
     const std::int32_t dx = I(Abs(x - 0x428000u));
     if (dx <= I(xr) && I(Abs(z - 0x3E0000u)) <= I(zr)) return true;
     if (dx > I(xr)) return false;

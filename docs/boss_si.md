@@ -5,8 +5,8 @@
 functions of `0x43ECC0..0x43F79B` ours (`src/game/boss_si.cpp`, shadow
 `boss_si`), each read to its last instruction with capstone and fuzzed
 through the boss harness ([`boss_harness.md`](boss_harness.md)) without
-edits to it: twenty `Run`s, 0 mismatches; 138 controls planted, 135 refused by a count, 3 equivalent with their near variants refused (section 4). Fuzz only: no
-recorded route reaches a boss fight.
+edits to it: twenty `Run`s, 0 mismatches; 138 controls planted, 135 refused by a count, 3 equivalent with their near variants refused (section 4). Fuzz only when taken;
+the fights were played since ([`boss-sweep.md`](boss-sweep.md)).
 
 **Source layout (2026-11-09):** the 50 functions this group took live in the files of their translation units now: `src/game/boss/boss_sample_4.cpp`, `src/game/boss/boss_arwan.cpp`, `src/game/boss/boss_ammonite.cpp` and 6 more ([`source-layout.md`](source-layout.md)). `src/game/boss_si.cpp` itself is retired. A `src/game/boss_si.cpp` path or line below is as it was written; `python tools/cite_lookup.py src/game/boss_si.cpp:LINE` answers it.
 
@@ -152,7 +152,7 @@ Every set-up stores `BattleHook_Exit` = `BareRet` and `BattleHook_Event` =
 |---|---|---|
 | `0x43ECC0` | `Boss37_Setup` | `Boss37_End` |
 | `0x43ECE0` | `Boss37_End` | won (`0x904AE8` bit 1): the chapter's step `0x8034E5` = 0x1C and `0x446DE0` (the end phase, step 1); else `0x446E00` (step 2) |
-| `0x43EE50` | `Boss38_Setup` | `Boss38_End`; the target `0x904B44` = 0x40 (the enemies' side), `Sprite_Current` = enemy 7's object `0x93C178`, `MagicFx_CenterOnSide`; then (`Sprite_Current` read after) `MoveScript_F3Divisor` = 0x20, `Field_Kind2X` = the fight's centre `0x903780` + (`+0x34` - it) / 2, `Field_Kind2Z` = `0x903784` + (`+0x38` - it) / 2 - signed, halved toward zero: the field's kind-2 point midway between the fight's centre and the enemies'. `Sprite_Current` is left at enemy 7 |
+| `0x43EE50` | `Boss38_Setup` | `Boss38_End`; the target `0x904B44` = 0x40 (the enemies' side), `Sprite_Current` = enemy 7's object `0x93C178`, `MagicFx_CenterOnSide`; then (`Sprite_Current` read after) `MapView_FollowStep` = 0x20, `Field_Kind2X` = the fight's centre `0x903780` + (`+0x34` - it) / 2, `Field_Kind2Z` = `0x903784` + (`+0x38` - it) / 2 - signed, halved toward zero: the field's kind-2 point midway between the fight's centre and the enemies'. `Sprite_Current` is left at enemy 7 |
 | `0x43EED0` | `Boss38_End` | won: the movement script's variable 3 `0x903848` = 5, step 0x20, `Music_Track` = 0x77, step 1; else step 2 |
 | `0x43EF00` | `Boss44_Setup` | `BossHook_EndPickWay` (BH's) |
 | `0x43F040` | `Boss40_Setup` | `BossHook_EndPickWay` |

@@ -19,7 +19,7 @@ the saves are only the live check.
 ## 2. The tables
 
 The scenario engine reaches a chapter's code through three tables of 20
-pointers each, indexed by the chapter byte `Cond_ByteFA` (s8 `0x8034E0`, the
+pointers each, indexed by the chapter byte `Scenario_Chapter` (s8 `0x8034E0`, the
 PSX's `0x8014686C`):
 
 | PC table | Per chapter | Read by | PSX |
@@ -161,7 +161,7 @@ reproducible from the exe. The saves remain the *live check* - one recorded
 route per chapter - but a fuzz-first wave on the same pattern as the area
 handlers and the spell effects is open:
 
-- a harness that sets `Cond_ByteFA` to a chapter and calls its five vtable
+- a harness that sets `Scenario_Chapter` to a chapter and calls its five vtable
   slots and its call-table entries under randomised `Cond_Flags`, the story
   flags at `0x904030`, the scenario bytes `0x8034E0..E9`, `Field_State` and
   the field words the frontier shows the banks touching;

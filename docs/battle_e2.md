@@ -82,7 +82,7 @@ of up to `0x904B87` bytes are what the code reads.
 ### 1.2 The party put back from its backup records
 
 Slot 12's task (`0x433B80`'s state 0) and slot 17's (one per other member)
-put a member's record (ObjTrio, `0x802D40` stride 0x14C) back from the
+put a member's record (Party_Members, `0x802D40` stride 0x14C) back from the
 backup array `0x939AE0` (the same stride; `battle_turn_steps_callees.h`
 `kCopies`). The common part, `RestoreBody` in ours, with the owner as
 `Sprite_Current` and `Field_State` its member:
@@ -99,7 +99,7 @@ backup array `0x939AE0` (the same stride; `battle_turn_steps_callees.h`
 4. `0x453300(+5)` (BE6's); the member's window (records 13 + i) values
    `+0x14` / `+0x16` and gauges `+0xB` / `+0xC` = 55 x HP / max HP, 55 x AP /
    max AP (signed `idiv`); animation `+8` + 4; the palette from `0x80D380` +
-   0x40 x `+5`; `Battle_StatusTint(+0x90)`; `Sprite_SetClutStp`.
+   0x40 x `+5`; `Battle_PoisonTint(+0x90)`; `Sprite_SetClutStp`.
 
 `BattleFx_RestoreParty` first waits for `File_LoadDone`, releases the owner's
 tint, and after Accession's single-member form (round flags `0x8000`) puts

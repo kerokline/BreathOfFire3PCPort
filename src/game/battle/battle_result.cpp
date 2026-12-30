@@ -42,7 +42,7 @@ using move_script::Word;
 
 unsigned char& BBattleE1(U address) { return move_script::At(address)[0]; }
 
-unsigned char* Member(U index) { return move_script::At(::bof3::Img(ObjTrio_addr) + index * battle_e1::at::kMemberSize); }
+unsigned char* Member(U index) { return move_script::At(::bof3::Img(Party_Members_addr) + index * battle_e1::at::kMemberSize); }
 
 unsigned Pressed() { return Input_Pressed; }
 
@@ -146,7 +146,7 @@ extern "C" __attribute__((disable_tail_calls)) void __cdecl BattleResult_SplitEx
     Battle_ExpTotal = share;
     g.crt_sprintf(TextBattleResult(::bof3::Img(battle_result::at::kText0.v)), Format(::bof3::Img(battle_result::at::kFormatD.v)), share);
     const unsigned char* const msg = g.msg_system(5);
-    const unsigned set = AreaW0b_PartySet & 0x7Fu;
+    const unsigned set = PartySet_Current & 0x7Fu;
     SetDword(::bof3::Img(battle_result::at::kMsgCurrent.v), Low32(msg));
     g.party_set_select(set, 0);
     Advance(::bof3::Img(BattleE4_Step4_addr));

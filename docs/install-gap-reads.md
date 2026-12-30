@@ -218,12 +218,12 @@ where `symbols.toml` has one), then the first two return addresses on its stack;
 | `0x663B28..0x663B30` | `Sprite_ScreenMargins` | game-value | psp-jp, psp-eu | Sprite_ProjectA (0x57B860) <- Field_Frame (0x517200); Party_ExtraScreens (0x57B780) | attract, caughFish, masterAndManillo, whelpBoss, worldMapAndAreaTransition | whelpBoss 283, area 0x0002 (psp-eu) |
 | `0x669739..0x66973C` | `Char_WhelpSlot+0x3` | game-value | psp-jp, psp-eu | Field_MemberSprite (0x533BA0) <- EventOp_6x (0x57AD10); EventScript_Op (0x579F30); Field_PartyLoad (0x533CE0) | caughFish, combat, cutsceneAndNue, shop, whelpBoss, worldMapAndAreaTransition | combat 178, area 0x0000 (psp-eu) |
 | `0x669CCC..0x669CD4` | `Encounter_SlotChance+0x1C` | language-zero | psx-jp, psx-us, psx-eu-en, psx-fr, psx-de, psp-jp, psp-eu | Text_DrawString (0x516B70) <- Crt_sprintf (0x5B9380); Gfx_CommitPrim (0x461E50) | caughFish, combat, cutsceneAndNue, dragonTransform, field_menu, masterAndManillo, menu_screens, shop, whelpBoss, worldMapAndAreaTransition | cutsceneAndNue 136, area 0x0000 (psp-eu) |
-| `0x669CD4..0x669CE8` | `Encounter_SlotChance+0x24` | language | psx-jp, psp-jp | FieldPanel_DrawKindRow (0x52D140) <- Field_MembersFrame (0x517350); FishingPanel_S4RowIn (0x529A60) | caughFish, masterAndManillo | masterAndManillo 2299, area 0x001E (psp-jp) |
+| `0x669CD4..0x669CE8` | `Encounter_SlotChance+0x24` | language | psx-jp, psp-jp | FishingPanel_DrawKindRow (0x52D140) <- Field_MembersFrame (0x517350); FishingPanel_S4RowIn (0x529A60) | caughFish, masterAndManillo | masterAndManillo 2299, area 0x001E (psp-jp) |
 | `0x669D28..0x669D60` | `Battle_CommandLabels` | language | psx-jp, psp-jp | Text_DrawString (0x516B70) <- BattleWin_DrawCommandLabel (0x4439A0); Text_DrawAt (0x516B30) | combat, cutsceneAndNue, dragonTransform, whelpBoss | combat 499, area 0x001D (psx-jp) |
 | `0x669D7C..0x669DE0` | `Battle_CommandLabelPointers+0x1C` | language | psx-jp, psp-jp | BattleBanner_ShowName (0x44A990); Str_CopyN (0x5171A0) <- BattleBanner_SetMessage (0x44A8E0); BattleInput_NextMember (0x42E9E0); BattleTarget_ShowPrompt (0x447120) | combat, cutsceneAndNue, whelpBoss | whelpBoss 700, area 0x0002 (psp-jp) |
 | `0x669FC0..0x66A088` | `CommuName_RecordNames+0x1C` | language | psx-jp, psp-jp | EffectKind0F_DrawGlyph (0x469AD0) <- EffectKind0F_LineType (0x466310); GameMode8_Frame (0x52CF00) | caughFish, masterAndManillo | masterAndManillo 715, area 0x001E (psp-jp) |
 | `0x66A0E8..0x66A164` | `CommuName_RecordNames+0x144` | language | psx-jp, psx-us, psx-eu-en, psx-fr, psx-de, psp-jp, psp-eu | Text_CharCount (0x57D800); Text_DrawString (0x516B70) <- BattleMenuWin_ItemListRun (0x59CB40); BattleMenu_DrawItemList (0x59CD00); GeneWin_DrawChoices (0x598E90) | combat, cutsceneAndNue, dragonTransform, masterAndManillo, menu_screens | dragonTransform 976, area 0x008D (psp-eu) |
-| `0x66A170..0x66A228` | `CommuName_RecordNames+0x1CC` | language | psx-jp | ucrtbase.dll+0x8D0D0 <- BattleMenuWin_SkillListRun (0x59CBC0); BattleMenu_DrawSkillList (0x59D200) | combat, dragonTransform | combat 514, area 0x001D (psx-jp) |
+| `0x66A170..0x66A228` | `CommuName_RecordNames+0x1CC` | language | psx-jp | ucrtbase.dll+0x8D0D0 <- BattleMenuWin_AbilityListRun (0x59CBC0); BattleMenu_DrawAbilityList (0x59D200) | combat, dragonTransform | combat 514, area 0x001D (psx-jp) |
 | `0x66A228..0x66A2FC` | `Menu_Verbs` | language | psx-jp, psx-us, psx-eu-en, psx-fr, psx-de, psp-jp, psp-eu | EffectKind0F_DrawGlyph (0x469AD0); Text_CharCount (0x57D800); Text_DrawString (0x516B70) <- EffectKind0F_LineNext (0x466460); GameMode8_Frame (0x52CF00); Gfx_CommitPrim (0x461E50) | caughFish, cutsceneAndNue, masterAndManillo, menu_screens | masterAndManillo 719, area 0x002D (psx-jp) |
 | `0x66A31C..0x66A32C` | `Menu_Verbs+0xF4` | language | psx-jp, psx-us, psx-eu-en, psx-fr, psx-de, psp-jp, psp-eu | Text_DrawString (0x516B70) <- Crt_sprintf (0x5B9380); Gfx_CommitPrim (0x461E50) | cutsceneAndNue, dragonTransform, field_menu, masterAndManillo, menu_screens, worldMapAndAreaTransition | worldMapAndAreaTransition 639, area 0x0007 (psp-eu) |
 | `0x65385E..0x65385F` | `Title_Sprites+0xE` | game-value | psx-us, psx-eu-en, psx-fr, psx-de | Title_Sprite (0x462560) <- Prim_SetShade (0x462A70); Title_DrawSetA (0x462820) | attract, caughFish, combat, cutsceneAndNue, dragonTransform, field_menu, masterAndManillo, menu_screens, shop, whelpBoss, worldMapAndAreaTransition | cutsceneAndNue 9, area 0x0000 (psx-eu-en) |
@@ -303,12 +303,12 @@ last column says whether an `AreaNNN_` row's area is one the routes reach.
 | `0x655208..0x655210` | `EffectKindA0_States+0x24` | disc-unplaced | all 7 | 77 | 7 | 2054 / 381780 | - |
 | `0x656A80..0x656A84` | `GameMode3_Steps+0xC` | game-value | all 7 | 77 | 77 | 7404 / 381780 | - |
 | `0x65A678..0x65A67C` | `SnapWave_FacingPhase` | game-value | all 7 | 77 | 12 | 298 / 381780 | - |
-| `0x65A6DC..0x65A6E8` | `Magic020Slash_Animations` | game-value | all 7 | 77 | 12 | 595 / 381780 | - |
+| `0x65A6DC..0x65A6E8` | `DisembowelSlash_Animations` | game-value | all 7 | 77 | 12 | 595 / 381780 | - |
 | `0x65A919..0x65A924` | `WardMote_Tilts+0x1` | game-value | psp-jp, psp-eu | 22 | 2 | 104 / 100980 | - |
 | `0x65AA64..0x65AA67` | `BoneDanceShake_Counts` | game-value | all 7 | 77 | 12 | 297 / 381780 | - |
 | `0x65AAAD..0x65AAC4` | `TornadoMote_Phases+0x15` | game-value | psp-jp, psp-eu | 22 | 2 | 156 / 100980 | - |
 | `0x65B1D4..0x65B1D7` | `ReviveHalo_MoteCounts` | game-value | all 7 | 77 | 0 | 0 / 381780 | - |
-| `0x65B528..0x65B52C` | `Magic087_RisePhases+0x8` | game-value | all 7 | 77 | 0 | 0 / 381780 | - |
+| `0x65B528..0x65B52C` | `Silence_RisePhases+0x8` | game-value | all 7 | 77 | 0 | 0 / 381780 | - |
 | `0x65BB24..0x65BB28` | `WhelpBreath_GlowAngles` | game-value | all 7 | 77 | 0 | 0 / 381780 | - |
 | `0x65BE21..0x65BE34` | `InkPuff_Offsets+0x11` | game-value | all 7 | 77 | 0 | 0 / 381780 | - |
 | `0x65BE50..0x65BE74` | `InkInkPuff_Offsets` | game-value | all 7 | 77 | 0 | 0 / 381780 | - |
@@ -368,9 +368,9 @@ last column says whether an `AreaNNN_` row's area is one the routes reach.
 | `0x65A698..0x65A69C` | `AirRaidImage_ShadeSteps` | game-value | psx-jp, psx-us, psx-eu-en, psx-fr, psx-de | 55 | 10 | 246 / 280800 | - |
 | `0x65A918..0x65A924` | `WardMote_Tilts` | game-value | psx-jp, psx-us, psx-eu-en, psx-fr, psx-de | 55 | 10 | 490 / 280800 | - |
 | `0x65AAA8..0x65AAC4` | `TornadoMote_Phases+0x10` | game-value | psx-jp, psx-us, psx-eu-en, psx-fr, psx-de | 55 | 10 | 976 / 280800 | - |
-| `0x65B8F4..0x65B918` | `Fx106_ShardTables` | disc-unplaced | psx-jp, psx-us, psx-eu-en, psx-fr, psx-de | 55 | 0 | 0 / 280800 | - |
+| `0x65B8F4..0x65B918` | `SpellDeath_ShardTables` | disc-unplaced | psx-jp, psx-us, psx-eu-en, psx-fr, psx-de | 55 | 0 | 0 / 280800 | - |
 | `0x65BB78..0x65BB80` | `BreathMote_Angles` | game-value | psx-us, psx-eu-en, psx-de | 33 | 0 | 0 / 168480 | - |
-| `0x65DE5E..0x65DE78` | `EffectKind18_08_States+0x8A` | disc-unplaced | psx-us, psx-fr, psx-de | 33 | 33 | 11078 / 168480 | - |
+| `0x65DE5E..0x65DE78` | `EffectKind18Sub08_States+0x8A` | disc-unplaced | psx-us, psx-fr, psx-de | 33 | 33 | 11078 / 168480 | - |
 | `0x65EED8..0x65EEDC` | `EffectKind18Sub45_States+0xC` | game-value | psx-jp, psx-us, psx-eu-en, psx-fr, psx-de | 55 | 15 | 395 / 280800 | - |
 | `0x65F438..0x65F450` | `EffectKind18Sub5D_States+0x14` | disc-unplaced | psx-jp, psx-us, psx-fr, psx-de | 44 | 40 | 10915 / 224640 | - |
 | `0x66219C..0x6621AA` | `Scena17_EndSteps+0xD0` | game-value | psx-us, psx-eu-en, psx-fr, psx-de | 44 | 0 | 0 / 224640 | - |
@@ -385,7 +385,7 @@ last column says whether an `AreaNNN_` row's area is one the routes reach.
 | `0x662A1C..0x662A24` | `Scena17_EndSteps+0x950` | game-value | psx-us, psx-eu-en, psx-fr, psx-de | 44 | 0 | 0 / 224640 | - |
 | `0x662A5C..0x662A7E` | `Scena17_EndSteps+0x990` | game-value | psx-eu-en, psx-fr, psx-de | 33 | 0 | 0 / 168480 | - |
 | `0x662AC5..0x662AEA` | `Scena17_EndSteps+0x9F9` | disc-unplaced | psx-eu-en, psx-fr, psx-de | 33 | 0 | 0 / 168480 | - |
-| `0x664288..0x664298` | `SharedList_SortSteps+0xC` | game-value | psx-fr, psx-de | 22 | 2 | 95 / 112320 | - |
+| `0x664288..0x664298` | `SkillNotes_SortSteps+0xC` | game-value | psx-fr, psx-de | 22 | 2 | 95 / 112320 | - |
 | `0x66B1F3..0x66B1F8` | `MenuList_GeneWinSteps+0x27` | game-value | psx-de | 11 | 11 | 1158 / 56160 | - |
 | `0x66B468..0x66B46E` | `MasterWin_Requirements+0x44` | game-value | psx-us, psx-eu-en, psx-fr, psx-de | 44 | 44 | 6146 / 224640 | - |
 | `0x653142..0x653150` | `CommuMusic_CloseSteps+0x66` | game-value | psx-eu-en | 11 | 11 | 3142 / 56160 | - |
@@ -393,7 +393,7 @@ last column says whether an `AreaNNN_` row's area is one the routes reach.
 | `0x654D84..0x654D9C` | `EffectKind86_States+0x10` | game-value | psx-jp, psx-us, psx-eu-en, psx-fr | 44 | 0 | 0 / 224640 | - |
 | `0x663670..0x663678` | `Equip_SlotIcons+0x10` | game-value | psx-fr | 11 | 11 | 1360 / 56160 | - |
 | `0x66B1F1..0x66B1F8` | `MenuList_GeneWinSteps+0x25` | game-value | psx-fr | 11 | 11 | 1356 / 56160 | - |
-| `0x65DE60..0x65DE78` | `EffectKind18_08_States+0x8C` | disc-unplaced | psx-jp | 11 | 11 | 4287 / 56160 | - |
+| `0x65DE60..0x65DE78` | `EffectKind18Sub08_States+0x8C` | disc-unplaced | psx-jp | 11 | 11 | 4287 / 56160 | - |
 | `0x662978..0x6629B1` | `Scena17_EndSteps+0x8AC` | game-value | psx-us | 11 | 0 | 0 / 56160 | - |
 | `0x6629C6..0x6629CD` | `Scena17_EndSteps+0x8FA` | game-value | psx-us | 11 | 0 | 0 / 56160 | - |
 | `0x662A77..0x662A7E` | `Scena17_EndSteps+0x9AB` | game-value | psx-us | 11 | 0 | 0 / 56160 | - |

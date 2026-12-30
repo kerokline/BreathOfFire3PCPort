@@ -86,13 +86,13 @@ struct Conditions {
 };
 void ReadConditions(Conditions& c) {
     std::memcpy(c.flags, Cond_Flags, sizeof c.flags);
-    c.ff = Cond_ByteFF; c.fe = Cond_ByteFE; c.fd = Cond_ByteFD; c.request = Field_Request;
-    c.fa = Cond_ByteFA; c.mode = Game_Mode; c.angle = Cond_AngleFB;
+    c.ff = Cond_ByteFF; c.fe = Cond_ByteFE; c.fd = Area_ZoneId; c.request = Field_Request;
+    c.fa = Scenario_Chapter; c.mode = Game_Mode; c.angle = Camera_Yaw;
 }
 void WriteConditions(const Conditions& c) {
     std::memcpy(Cond_Flags, c.flags, sizeof c.flags);
-    Cond_ByteFF = c.ff; Cond_ByteFE = c.fe; Cond_ByteFD = c.fd; Field_Request = c.request;
-    Cond_ByteFA = c.fa; Game_Mode = c.mode; Cond_AngleFB = c.angle;
+    Cond_ByteFF = c.ff; Cond_ByteFE = c.fe; Area_ZoneId = c.fd; Field_Request = c.request;
+    Scenario_Chapter = c.fa; Game_Mode = c.mode; Camera_Yaw = c.angle;
 }
 void RandomConditions() {
     Conditions c;
@@ -122,8 +122,8 @@ std::uint32_t RandomCode() {
     if (Next() % 2 == 0) {
         switch (kind) {
             case 0xFE: operand = Cond_ByteFE; break;
-            case 0xFD: operand = Cond_ByteFD; break;
-            case 0xFA: operand = static_cast<unsigned char>(Cond_ByteFA); break;
+            case 0xFD: operand = Area_ZoneId; break;
+            case 0xFA: operand = static_cast<unsigned char>(Scenario_Chapter); break;
             default: break;
         }
     }
@@ -288,7 +288,7 @@ void SelfTestHandlers(HandlerFn their_quads, HandlerFn their_rising) {
             {g_record, sizeof g_record},
             {Cond_Flags, 0x108},
             {reinterpret_cast<unsigned char*>(&Game_Mode), 2},
-            {reinterpret_cast<unsigned char*>(&Cond_AngleFB), 4},
+            {reinterpret_cast<unsigned char*>(&Camera_Yaw), 4},
             {packet, window},
         };
         // The five one-byte condition globals are not regions: nothing here
@@ -409,7 +409,7 @@ void SelfTestHandlers(HandlerFn their_quads, HandlerFn their_rising) {
         {g_record, sizeof g_record},
         {Cond_Flags, 0x108},
         {reinterpret_cast<unsigned char*>(&Game_Mode), 2},
-        {reinterpret_cast<unsigned char*>(&Cond_AngleFB), 4},
+        {reinterpret_cast<unsigned char*>(&Camera_Yaw), 4},
         {pools, 0},
     };
     Apply(fixed, saved);

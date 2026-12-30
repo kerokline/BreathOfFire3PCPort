@@ -211,10 +211,10 @@ U Set40Effect(const U*, U answer) {
 U Clear40Effect(const U*, U answer) {
     const U n = ah::Noise();
     if (n & 1) Field_StatusBits = static_cast<unsigned char>(n >> 8);
-    if (n & 2) B(AreaW0c_TailState_addr) = static_cast<unsigned char>(n & 0x400 ? 0 : n >> 16);
+    if (n & 2) B(FieldTail_State_addr) = static_cast<unsigned char>(n & 0x400 ? 0 : n >> 16);
     if (n & 4) {
-        SetLong(ah::Mem(AreaW2d_ReturnPoint_addr), static_cast<std::int32_t>(ah::Noise()));
-        SetWord(ah::Mem(AreaW4d_ReturnArea_addr), n >> 12);
+        SetLong(ah::Mem(ReturnPoint_X_addr), static_cast<std::int32_t>(ah::Noise()));
+        SetWord(ah::Mem(ReturnPoint_Area_addr), n >> 12);
     }
     return answer;
 }
@@ -418,7 +418,7 @@ const ah::Region kRegions189[] = {
     {Area189_StepsSinceEvent_addr, 1},
     {Area189_EventsInRow_addr, 1},
     {Cond_ByteFE_addr, 1},
-    {Camera_Angles_addr, 8},       // Camera_Angles[0..1], Cond_AngleFB
+    {Camera_Angles_addr, 8},       // Camera_Angles[0..1], Camera_Yaw
     {CharacterRecords_addr, 8 * at::kCharStride},
     {MoveScript_Object_addr, 4},
 };
@@ -449,7 +449,7 @@ void Common(int area, unsigned k) {
 void Disturb(U h) {
     const auto v = static_cast<unsigned char>(h >> 20);
     switch ((h >> 8) % 9) {
-    case 0: B(AreaW0c_TailState_addr) = static_cast<unsigned char>(h & 0x100 ? v % 0x20 : v); break;
+    case 0: B(FieldTail_State_addr) = static_cast<unsigned char>(h & 0x100 ? v % 0x20 : v); break;
     case 1: B(::bof3::Img(at::kCounter3.v)) = static_cast<unsigned char>(h & 0x100 ? (v & 1 ? 0 : 0x28) : v); break;
     case 2: SetWord(ah::Mem(Cond_Flags_addr + 0xcc), h & 0x100 ? (v & 1 ? 0x1DFu : 0x3BFu) : h >> 16); break;
     case 3: B(Cond_Flags_addr + 0xcf) = static_cast<unsigned char>(h & 0x100 ? v % 4 : v); break;
@@ -472,7 +472,7 @@ void SeedAnswer() {
     if (ah::Often()) B(AreaW0c_ChoiceAnswer_addr) = static_cast<unsigned char>(AH_PICK(0, 0, 1, 1, 2, 3, 5, 6, 0xFF, 0x80, 0x7F));
 }
 void SeedChapter() {
-    if (ah::Often()) Cond_ByteFA = static_cast<signed char>(AH_PICK(11, 12, 12, 13, 13, 0, 0x7F, 0x80, 0xFF));
+    if (ah::Often()) Scenario_Chapter = static_cast<signed char>(AH_PICK(11, 12, 12, 13, 13, 0, 0x7F, 0x80, 0xFF));
 }
 void SeedRequest() { Field_Request = static_cast<unsigned char>(ah::Next() % 3 == 0 ? 2 : AH_PICK(0, 0, 1, 3, 0x82)); }
 // A 16.16 word with the high word `high` and any low word.
@@ -498,24 +498,24 @@ void Seed188(unsigned k) {
     case k188Walk: {
         // the running object's z at, below and above the limit less the
         // direction record's dword
-        if (ah::Often()) B(AreaW0c_TailSub_addr) = static_cast<unsigned char>(AH_PICK(0, 1, 0, 1, 2, 0xFF));
+        if (ah::Often()) B(FieldTail_Arg_addr) = static_cast<unsigned char>(AH_PICK(0, 1, 0, 1, 2, 0xFF));
         if (!ah::Often()) break;
         const U dir = static_cast<U>(Long(ah::Mem(Field_DirectionSteps_addr + 0x4 + (Sprite_Current[8] & 7u) * 8)));
-        const U limit = static_cast<U>(B(Area188_ZLimits_addr + B(AreaW0c_TailSub_addr))) << 16;
+        const U limit = static_cast<U>(B(Area188_ZLimits_addr + B(FieldTail_Arg_addr))) << 16;
         static const U kOff[] = {0, 1, 0xFFFFFFFFu, 0x10000, 0xFFFF0000u, 0x80000000u, 2};
         rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->z, static_cast<std::int32_t>(limit - dir + kOff[ah::Next() % 7]));
         break;
     }
     case k188Tail43: {
-        B(AreaW0c_TailState_addr) = static_cast<unsigned char>(AH_PICK(0, 1, 2, 0xA, 0xB, 0xC, 0xD, 0, 1, 2, 0xA, 0xB, 0xC, 0xD, 3, 9, 0xE, 0x80, 0xFF, 0x8A));
+        B(FieldTail_State_addr) = static_cast<unsigned char>(AH_PICK(0, 1, 2, 0xA, 0xB, 0xC, 0xD, 0, 1, 2, 0xA, 0xB, 0xC, 0xD, 3, 9, 0xE, 0x80, 0xFF, 0x8A));
         SeedRequest();
         if (ah::Often()) B(::bof3::Img(at::kCounter3.v)) = static_cast<unsigned char>(AH_PICK(0x28, 0, 0x28, 0, 0x27, 0x29, 1, 0xA8));
-        if (ah::Often()) B(AreaW0c_TailSub_addr) = static_cast<unsigned char>(AH_PICK(0, 1, 0, 1, 2, 0x80));
+        if (ah::Often()) B(FieldTail_Arg_addr) = static_cast<unsigned char>(AH_PICK(0, 1, 0, 1, 2, 0x80));
         break;
     }
     case k188Init:
-        if (ah::Often()) B(AreaW1a_EntryZone_addr) = static_cast<unsigned char>(AH_PICK(1, 4, 1, 4, 0, 2, 5, 0x81));
-        if (ah::Often()) Cond_ByteFD = static_cast<unsigned char>(AH_PICK(4, 1, 4, 1, 0, 2, 5, 0x84));
+        if (ah::Often()) B(Area_PreviousZone_addr) = static_cast<unsigned char>(AH_PICK(1, 4, 1, 4, 0, 2, 5, 0x81));
+        if (ah::Often()) Area_ZoneId = static_cast<unsigned char>(AH_PICK(4, 1, 4, 1, 0, 2, 5, 0x84));
         break;
     default: break;
     }
@@ -532,12 +532,12 @@ void Seed189(unsigned k) {
     case k189Tail50A: case k189Tail50B: SeedAnswer(); break;
     case k189Tail50:
         SeedRequest();
-        if (ah::Often()) B(AreaW0c_TailState_addr) = static_cast<unsigned char>(AH_PICK(0, 1, 0, 1, 0x80, 0xFF));
+        if (ah::Often()) B(FieldTail_State_addr) = static_cast<unsigned char>(AH_PICK(0, 1, 0, 1, 0x80, 0xFF));
         break;
     case k189Run: Sprite_Current[2] = static_cast<unsigned char>(ah::Next() % at::kArea189LeaderStateCount); break;
     case k189Start:
         if (ah::Often()) Cond_ByteFF = static_cast<unsigned char>(AH_PICK(0, 1, 0, 0x80));
-        if (ah::Half()) B(AreaW3g_HealByte_addr) = static_cast<unsigned char>(AH_PICK(0, 1, 2, 3, 0xF, 0x10, 0x12, 0xFF));
+        if (ah::Half()) B(ReturnPoint_Facing_addr) = static_cast<unsigned char>(AH_PICK(0, 1, 2, 3, 0xF, 0x10, 0x12, 0xFF));
         break;
     case k189Project: {
         static const U kK[] = {0, 1, 0xFFFFFFFFu, 0x1000000, 0x1000001, 0xFFFFFF, 0x80000000u, 0x200, 0x1FF};
@@ -571,7 +571,7 @@ void Seed189(unsigned k) {
             const U target = ((2u - cur[8]) & 0xF) << 8;
             const U d = static_cast<U>(static_cast<std::int32_t>(static_cast<signed char>(cur[0xB])));
             const U base = (target - d + (ah::Half() ? 0 : AH_PICK(1, 0xFFF, 0x1000, 0x100))) & (ah::Half() ? 0xFFFu : 0xFFFFu);
-            Cond_AngleFB = static_cast<std::uint32_t>(base | (ah::Half() ? 0 : ah::Next() & 0xFFFF0000u));
+            Camera_Yaw = static_cast<std::uint32_t>(base | (ah::Half() ? 0 : ah::Next() & 0xFFFF0000u));
         }
         break;
     }
@@ -597,7 +597,7 @@ void Seed189(unsigned k) {
         }
         if (ah::Often()) {
             // the step count on and about the pace (the arrival counts one first)
-            const U pace = Word(ah::Mem(ObjTrio_addr + 0x134));
+            const U pace = Word(ah::Mem(Party_Members_addr + 0x134));
             Field_StepCount = static_cast<unsigned short>(pace + AH_PICK(0xFFFE, 0xFFFF, 0, 1, 0xFFFE));
         }
         if (ah::Half()) Field_InputHeld = 0;
@@ -614,7 +614,7 @@ void Seed189(unsigned k) {
             B(Cond_Flags_addr + 0xcf) = 0;
             Field_Request = 0;
             Field_ScriptFlags = static_cast<unsigned short>(Field_ScriptFlags & ~0x120u);
-            const U pace = Word(ah::Mem(ObjTrio_addr + 0x134));
+            const U pace = Word(ah::Mem(Party_Members_addr + 0x134));
             Field_StepCount = static_cast<unsigned short>(pace + (ah::Half() ? 0xFFFFu : 0u));
         }
         break;
@@ -659,7 +659,7 @@ void Seed191(unsigned k) {
         if (ah::Often()) Sprite_Current[0xA] = static_cast<unsigned char>(AH_PICK(1, 2, 3, 4, 5, 8, 0, 0xFF));
         break;
     case k191Tail53:
-        B(AreaW0c_TailState_addr) = static_cast<unsigned char>(
+        B(FieldTail_State_addr) = static_cast<unsigned char>(
             AH_PICK(0, 2, 3, 4, 0xA, 0x14, 0x1E, 0, 2, 3, 4, 0xA, 0x14, 0x1E, 1, 5, 9, 0xB, 0x13, 0x15, 0x1D, 0x1F, 0x80, 0xFF, 0x82));
         SeedRequest();
         if (ah::Often()) Transition_Busy = static_cast<unsigned short>(AH_PICK(0, 0, 1, 0x100));
@@ -670,7 +670,7 @@ void Seed191(unsigned k) {
             if (ah::Often()) B(Field_ActorStates_addr + 0xe + r * at::kCharStride) = static_cast<unsigned char>(AH_PICK(4, 5, 7, 8, 9, 0, 0xFF));
         break;
     case k191Init:
-        if (ah::Half()) Cond_ByteFA = static_cast<signed char>(AH_PICK(0xE, 0xE, 0xD, 0xF, 0x8E));
+        if (ah::Half()) Scenario_Chapter = static_cast<signed char>(AH_PICK(0xE, 0xE, 0xD, 0xF, 0x8E));
         if (ah::Often()) B(Field_ActorStates_addr + 0xe) = static_cast<unsigned char>(AH_PICK(4, 5, 8, 9, 10, 0, 0xFF));
         if (ah::Often()) B(::bof3::Img(at::kWalkCount.v)) = static_cast<unsigned char>(AH_PICK(4, 5, 6, 0, 0xFF));
         break;

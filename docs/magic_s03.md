@@ -109,7 +109,7 @@ spell looks like in play has not been measured.
     the way back).
   - `Blitz_End`, once every bolt has ended: the acting actor's word +0x98
     (party) / +0xA4 (enemy) halved, at least 1 - the fields symbols.toml's
-    `ObjTrio` evidence reads as the party's and the enemies' HP (`0x802DD8`,
+    `Party_Members` evidence reads as the party's and the enemies' HP (`0x802DD8`,
     `0x93BA04`) - then the done flag and free.
 
 ## 2. Divergence

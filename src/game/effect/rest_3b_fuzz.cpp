@@ -128,12 +128,12 @@ const bh::Clone kAll64[] = {
     // the command menus' steps and dispatchers
     ROW(BattleTarget_PickParty, 0x447290, 0xF6, kCalls447290),
     ROW(BattleTarget_Cancel, 0x4473E0, 0x42, kCalls4473E0),
-    ROW(BattleItem_CloseWait, 0x447880, 0x23, kCalls447880),
-    ROW(BattleItem_TargetCancel, 0x447D30, 0x3A, kCalls447D30),
-    Disp("BattleItem_SideDispatch", 0x447D70, 0x11, BH_FN(BattleItem_SideDispatch), BattleE4_Step4_addr, 4),
-    ROW0(BattleItem_SideBegin, 0x447D90, 0x3B),
-    ROW(BattleItem_SidePick, 0x447DD0, 0x86, kCalls447DD0),
-    ROW(BattleAttackCmd_Cancel, 0x448140, 0x3D, kCalls448140),
+    ROW(BattleAbilityCmd_CloseWait, 0x447880, 0x23, kCalls447880),
+    ROW(BattleAbilityCmd_TargetCancel, 0x447D30, 0x3A, kCalls447D30),
+    Disp("BattleAbilityCmd_SideDispatch", 0x447D70, 0x11, BH_FN(BattleAbilityCmd_SideDispatch), BattleE4_Step4_addr, 4),
+    ROW0(BattleAbilityCmd_SideBegin, 0x447D90, 0x3B),
+    ROW(BattleAbilityCmd_SidePick, 0x447DD0, 0x86, kCalls447DD0),
+    ROW(BattleExamineCmd_Cancel, 0x448140, 0x3D, kCalls448140),
     ROW(BattleItemCmd_CloseWait, 0x448600, 0x23, kCalls448600),
     ROW(BattleItemCmd_TargetCancel, 0x448B40, 0x3A, kCalls448B40),
     Disp("BattleItemCmd_SideDispatch", 0x448B80, 0x11, BH_FN(BattleItemCmd_SideDispatch), BattleE4_Step4_addr, 4),
@@ -143,48 +143,48 @@ const bh::Clone kAll64[] = {
     ROW(EffectSlot00_Miss, 0x44BED0, 0x5, kCalls44BED0),
     ROW(EffectSlot01_VariedHit, 0x44BEE0, 0x90, kCalls44BEE0),
     ROW(EffectSlot02_HitInflict4, 0x44BF70, 0x7C, kCalls44BF70),
-    ROW(EffectSlot03_HalfHitInflict20, 0x44BFF0, 0x41, kCalls44BFF0),
-    ROW(EffectSlot04_SkillPower, 0x44C040, 0x39, kCalls44C040),
-    ROW(EffectSlot05_Clear80, 0x44C080, 0x18, kCalls44C080),
+    ROW(EffectSlot03_HalfHitInflictConfusion, 0x44BFF0, 0x41, kCalls44BFF0),
+    ROW(EffectSlot04_AbilityPower, 0x44C040, 0x39, kCalls44C040),
+    ROW(EffectSlot05_ClearPoison, 0x44C080, 0x18, kCalls44C080),
     ROW(EffectSlot06_HpThirdHit, 0x44C0A0, 0x75, kCalls44C0A0),
     ROW(EffectSlot07_Heal, 0x44C120, 0x20, kCalls44C120),
     ROW0(EffectSlot09_Heal40, 0x44C150, 0xC),
     ROW0(EffectSlot10_Heal100, 0x44C160, 0xC),
     ROW0(EffectSlot11_HealFull, 0x44C170, 0x7D),
     ROW(EffectSlot12_Heal5Clear68, 0x44C1F0, 0x29, kCalls44C1F0),
-    ROW(EffectSlot13_Clear80, 0x44C220, 0x18, kCalls44C220),
-    ROW(EffectSlot14_Clear8, 0x44C240, 0x15, kCalls44C240),
+    ROW(EffectSlot13_ClearPoison, 0x44C220, 0x18, kCalls44C220),
+    ROW(EffectSlot14_ClearBlind, 0x44C240, 0x15, kCalls44C240),
     ROW(EffectSlot15_Clear100, 0x44C260, 0x18, kCalls44C260),
     ROW(EffectSlot16_ClearBFC, 0x44C280, 0x18, kCalls44C280),
     ROW(EffectSlot17_RaiseDown, 0x44C2A0, 0x84, kCalls44C2A0),
-    ROW(EffectSlot18_HalfHitInflict80, 0x44C330, 0x44, kCalls44C330),
+    ROW(EffectSlot18_HalfHitInflictPoison, 0x44C330, 0x44, kCalls44C330),
     ROW(EffectSlot19_StatMod0, 0x44C380, 0x9, kCalls44C380),
     ROW0(EffectSlot20_ApHeal20, 0x44C390, 0x16),
     ROW0(EffectSlot21_ApHeal100, 0x44C3B0, 0x16),
     ROW(EffectSlot24_StatMod1, 0x44C7C0, 0x9, kCalls44C7C0),
     ROW(EffectSlot25_StatMod2, 0x44C7D0, 0x9, kCalls44C7D0),
-    ROW(EffectSlot26_Inflict40, 0x44C7E0, 0x9, kCalls44C7E0),
-    ROW(EffectSlot27_Inflict20, 0x44C7F0, 0x9, kCalls44C7F0),
+    ROW(EffectSlot26_InflictSleep, 0x44C7E0, 0x9, kCalls44C7E0),
+    ROW(EffectSlot27_InflictConfusion, 0x44C7F0, 0x9, kCalls44C7F0),
     ROW(EffectSlot28_RaiseQuarter, 0x44C800, 0xD9, kCalls44C800),
     ROW(EffectSlot29_RaiseFull, 0x44C8E0, 0x5F, kCalls44C8E0),
-    ROW(EffectSlot30_HalfHitInflict8, 0x44C940, 0x41, kCalls44C940),
+    ROW(EffectSlot30_HalfHitInflictBlind, 0x44C940, 0x41, kCalls44C940),
     ROW(EffectSlot32_HalfHitPlus1, 0x44C9C0, 0x30, kCalls44C9C0),
     ROW(EffectSlot33_HitDropTurn, 0x44C9F0, 0xB4, kCalls44C9F0),
     ROW(EffectSlot34_HitIgnore8, 0x44CAB0, 0xD4, kCalls44CAB0),
     ROW(EffectSlot35_StatSumHit, 0x44CB90, 0xC6, kCalls44CB90),
-    ROW(EffectSlot36_Skill20, 0x44CC60, 0x24, kCalls44CC60),
+    ROW(EffectSlot36_AbilityPower20, 0x44CC60, 0x24, kCalls44CC60),
     ROW(EffectSlot37_StatMod3, 0x44CC90, 0x9, kCalls44CC90),
     ROW(EffectSlot39_ElementHit, 0x44CD00, 0x3C, kCalls44CD00),
-    ROW(EffectSlot40_StatAAHit, 0x44CD40, 0x61, kCalls44CD40),
+    ROW(EffectSlot40_IntHit, 0x44CD40, 0x61, kCalls44CD40),
     ROW(EffectSlot41_StatSumHit2, 0x44CDB0, 0xC2, kCalls44CDB0),
     ROW(EffectSlot42_DoubleHit20, 0x44CE80, 0x61, kCalls44CE80),
-    ROW(EffectSlot43_Inflict10, 0x44CEF0, 0x9, kCalls44CEF0),
-    ROW(EffectSlot44_Skill66, 0x44CF00, 0x15, kCalls44CF00),
-    ROW(EffectSlot45_Skill65, 0x44CF20, 0x15, kCalls44CF20),
-    ROW(EffectSlot46_Skill62, 0x44CF40, 0x15, kCalls44CF40),
+    ROW(EffectSlot43_InflictSilence, 0x44CEF0, 0x9, kCalls44CEF0),
+    ROW(EffectSlot44_AsAbility66, 0x44CF00, 0x15, kCalls44CF00),
+    ROW(EffectSlot45_AsAbility65, 0x44CF20, 0x15, kCalls44CF20),
+    ROW(EffectSlot46_AsAbility62, 0x44CF40, 0x15, kCalls44CF40),
     ROW(EffectSlot47_MissMark200, 0x44CF60, 0x53, kCalls44CF60),
-    ROW(EffectSlot48_StatMod0Skill55, 0x44CFC0, 0x19, kCalls44CFC0),
-    ROW(EffectSlot49_Skill5D, 0x44CFE0, 0x15, kCalls44CFE0),
+    ROW(EffectSlot48_StatMod0Ability55, 0x44CFC0, 0x19, kCalls44CFC0),
+    ROW(EffectSlot49_AsAbility5D, 0x44CFE0, 0x15, kCalls44CFE0),
 };
 static_assert(sizeof kAll64 / sizeof kAll64[0] == 64, "64 functions");
 #undef ROW
@@ -201,7 +201,7 @@ static_assert(sizeof kAll64 / sizeof kAll64[0] == 64, "64 functions");
 U RosterMoves(const U*, U answer) {
     const U n = bh::Noise();
     if (n & 1) {
-        unsigned char* const id = Mem(ObjTrio_addr + (n >> 8) % 3 * at::kPartyStride + 0x89);
+        unsigned char* const id = Mem(Party_Members_addr + (n >> 8) % 3 * at::kPartyStride + 0x89);
         bh::Note(id[0]);
         id[0] = static_cast<unsigned char>((n >> 12) % 24);
     }
@@ -225,7 +225,7 @@ U AbilityListEffect(const U*, U) { return Key(bh::TextBuffer() + bh::Noise() % 0
 // A record as the originals index it by an actor / target byte (a member
 // below 3, else the enemy object byte - 3, the difference in 32 bits).
 unsigned char* Rec(unsigned n, U party_at, U enemy_at) {
-    return n < 3 ? Mem(ObjTrio_addr + n * at::kPartyStride + party_at)
+    return n < 3 ? Mem(Party_Members_addr + n * at::kPartyStride + party_at)
                  : Mem(Battle_Enemies_addr + static_cast<U>(static_cast<std::int32_t>(n) - 3) * at::kEnemyStride + enemy_at);
 }
 // Battle_CalcDamage answers, a third of the time, the target's HP less 1, 0
@@ -272,11 +272,11 @@ const bh::Callee kCallees[] = {
     {"BattleResult_MemberTakesExp", 0x446990, KeyOf(&::BattleResult_MemberTakesExp), 1, {kU8}, bh::Answer::kFlag, 0, 0, {},
      &CountMoves},
     {"CharId_ToRosterIndex", 0x4469D0, KeyOf(&::CharId_ToRosterIndex), 1, {kU8}, bh::Answer::kByte, 0, 7, {}, &RosterMoves},
-    {"EffectSlot04_SkillPower", 0x44C040, KeyOf(&::EffectSlot04_SkillPower), 0, {}, bh::Answer::kGarbage, 0, 0},
-    // ours, outside the engine set: Effect_SkillDamage reads target & 0xFF,
+    {"EffectSlot04_AbilityPower", 0x44C040, KeyOf(&::EffectSlot04_AbilityPower), 0, {}, bh::Answer::kGarbage, 0, 0},
+    // ours, outside the engine set: Effect_AbilityDamage reads target & 0xFF,
     // power & 0xFFFF, psi & 0xFF and not the caster (battle_damage.cpp);
     // Effect_HealAmount target & 0xFF, not the caster
-    {"Effect_SkillDamage", bof3::addr::Effect_SkillDamage, KeyOf(&::Effect_SkillDamage), 4, {0, kU8, kU16, kU8},
+    {"Effect_AbilityDamage", bof3::addr::Effect_AbilityDamage, KeyOf(&::Effect_AbilityDamage), 4, {0, kU8, kU16, kU8},
      bh::Answer::kGarbage, 0, 0},
     {"Effect_HealAmount", bof3::addr::Effect_HealAmount, KeyOf(&::Effect_HealAmount), 2, {0, kU8}, bh::Answer::kGarbage, 0, 0},
     // BE4's: its word whole (BattleTarget_PickParty hands it Battle_WrapIndex's eax); an actor 0..10 or 0xFF
@@ -302,13 +302,13 @@ const bh::Callee kCallees[] = {
 };
 
 const bh::DataTable kTables[] = {
-    {BattleItem_SideSteps_addr, 4}, {BattleItemCmd_SideSteps_addr, 4}, {BattleItemCmd_EquipSteps_addr, 4}, {Escape_States_addr, 3},
+    {BattleAbilityCmd_SideSteps_addr, 4}, {BattleItemCmd_SideSteps_addr, 4}, {BattleItemCmd_EquipSteps_addr, 4}, {Escape_States_addr, 3},
 };
 
 // The cells beyond the engine frame the group reads or writes.
 const bh::Region kRegions[] = {
     {0x903B24, 0x903F90 - 0x903B24},   // CharacterRecords past the engine frame's 0x903A50..0x903B24 (records 0..7)
-    {at::kRepeatLatch.v, 4},             // Input_AutoRepeat's latch (BattleItem_SideBegin zeroes it)
+    {at::kRepeatLatch.v, 4},             // Input_AutoRepeat's latch (BattleAbilityCmd_SideBegin zeroes it)
     // past the window records to the chapter bytes, and past those: a party
     // record by an actor or a target byte 3..10, as slots 6 and 47 index it
     {0x803478, 0x8034E0 - 0x803478},
@@ -331,7 +331,7 @@ std::uint16_t Word16(std::initializer_list<U> often) {
     const U* v = often.begin();
     return static_cast<std::uint16_t>(v[bh::Next() % often.size()]);
 }
-unsigned char* Member(unsigned n) { return Mem(ObjTrio_addr + (n % 3) * at::kPartyStride); }
+unsigned char* Member(unsigned n) { return Mem(Party_Members_addr + (n % 3) * at::kPartyStride); }
 unsigned char* EnemyN(unsigned n) { return Mem(Battle_Enemies_addr + (n % 8) * at::kEnemyStride); }
 U Upper() { return bh::Half() ? bh::Next() & 0xFFFFFF00u : 0; }
 
@@ -370,7 +370,7 @@ void BattleFrame() {
         rv::As<records::BattleEnemy>(e)->status = static_cast<std::uint16_t>(bh::Half() ? bh::Next() | 0x4000 : bh::Next() & ~0x4000u);
     }
     SetWord(Mem(::bof3::Img(at::kAbility.v)), Word16({0, 1, 0x55, 0x5D, 0x62, 0x65, 0x66, 0xE2}) % 0xE4);
-    SetWord(Mem(Rest3b_PowerAdd2_addr), Word16({0, 1, 139, 140, 141, 142, 0xFFFF}));
+    SetWord(Mem(BattleDamage_AttackerAgi_addr), Word16({0, 1, 139, 140, 141, 142, 0xFFFF}));
     Mem(::bof3::Img(at::kPartyCount.v))[0] = static_cast<unsigned char>(bh::Next() % 4);
 }
 
@@ -445,7 +445,7 @@ void Disturb(U h) {
     case 4: Member(b)[0x91] = static_cast<unsigned char>(Member(b)[0x91] ^ 0x40); break;
     case 5: EnemyN(b)[0x93] = static_cast<unsigned char>(EnemyN(b)[0x93] ^ 0x40); break;
     case 6: bh::Pointer(BattleActorCopies_Command_addr)[0] = b; break;
-    default: SetWord(Mem(Rest3b_PowerAdd2_addr), h >> 20); break;
+    default: SetWord(Mem(BattleDamage_AttackerAgi_addr), h >> 20); break;
     }
 }
 

@@ -184,6 +184,9 @@ and `0x497770`), which is a useful cross-check but was not the source: each pair
 above was derived from the PSX side and verified against the PC disassembly
 (`CLAUDE.md` rule 5, and the evidence rule).
 
+(Withdrawn 2026-09-22: `0x595450` is `Area_ZoneAtIn`, 83 bytes, not this function;
+[`window-task.md`](window-task.md) section 1.)
+
 `Window_Task` is `hypothesis`, not `evidence`: PC `0x595450` calls
 `MsgBox_FrameTask` and drives the same window record, which is what `Window_Task`
 `0x80159F00` does, but at 613 instructions it is far larger than its PSX

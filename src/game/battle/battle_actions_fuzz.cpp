@@ -33,7 +33,7 @@ using move_script::Word;
 
 std::uint32_t Address(const void* p) { return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)); }
 void SetPtr(std::uint32_t address, const void* p) { SetLong(At(address), static_cast<std::int32_t>(Address(p))); }
-unsigned char* PartyObj(unsigned i) { return At(ObjTrio_addr + i * at::kPartyStride); }
+unsigned char* PartyObj(unsigned i) { return At(Party_Members_addr + i * at::kPartyStride); }
 unsigned char* EnemyObj(unsigned i) { return At(Battle_Enemies_addr + i * at::kEnemyStride); }
 // The object of actor 0..10.
 unsigned char* ActorObj(unsigned a) { return a < 3 ? PartyObj(a) : EnemyObj(a - 3); }
@@ -107,7 +107,7 @@ void Disturb() {
     switch ((h >> 4) % 22) {
     case 0: At(BattleE4_Step2_addr)[0] = static_cast<unsigned char>(v % 6); break;
     case 1: At(BattleE4_Step3_addr)[0] = static_cast<unsigned char>(v % 3); break;
-    case 2: At(BossSe_RoundSlot_addr)[0] = static_cast<unsigned char>(v % 0x17); break;
+    case 2: At(Battle_TurnCursor_addr)[0] = static_cast<unsigned char>(v % 0x17); break;
     case 3: At(::bof3::Img(at::kActor.v))[0] = static_cast<unsigned char>(Actor(v)); break;
     case 4: At(::bof3::Img(at::kActor.v) + at::kBKind)[0] = static_cast<unsigned char>(v % 7); break;
     case 5: SetPtr(::bof3::Img(at::kActor.v) + at::kBObject, ActorObj(Actor(w))); break;
@@ -187,7 +187,7 @@ void __cdecl StubEnemyPick(unsigned e) {
     if (Hash() % 2) At(::bof3::Img(at::kActor.v))[0] = static_cast<unsigned char>(Hash());
     static const unsigned char kTargets[] = {0, 2, 3, 9, 10, 11, 0x40, 0xC0};
     if (Hash() % 2) At(::bof3::Img(at::kTarget.v))[0] = kTargets[(Hash() >> 8) % sizeof kTargets];
-    if (Hash() % 3 == 0) At(BossSe_RoundSlot_addr)[0] = static_cast<unsigned char>((Hash() >> 5) % 0x17);
+    if (Hash() % 3 == 0) At(Battle_TurnCursor_addr)[0] = static_cast<unsigned char>((Hash() >> 5) % 0x17);
     Disturb();
 }
 void __cdecl StubClearActing() {
@@ -436,7 +436,7 @@ const Clone kClones[kCount] = {
 
 struct Region { std::uint32_t at, size; };
 const Region kRegions[] = {
-    {ObjTrio_addr, 0xE50},        // ObjTrio and on: the member formula reaches actor 10's +2, 0x8031F3 inside
+    {Party_Members_addr, 0xE50},        // Party_Members and on: the member formula reaches actor 10's +2, 0x8031F3 inside
     {at::kPhase.v, 0x160},          // the battle's globals 0x904AA0..0x904C00: the queue, both blocks, the hook
     {at::kText0.v, 0x40},           // Text_Records[0] and [1]
     {at::kNameBuf.v, 0x20},
@@ -448,7 +448,7 @@ const Region kRegions[] = {
     {at::kAbilityRows.v, 0x8E8},    // the ability rows and the magic files
     {0x64B284, 0x1C0},            // the item rows 0..2
     {0x675ED8, 0x100},            // the item rows 3
-    {BattleActions_TextMiss_addr, 0x18}, // the two banner texts' pointers
+    {Battle_TextReprisal_addr, 0x18}, // the two banner texts' pointers
 };
 constexpr unsigned kRegionBytes = 0xE50 + 0x160 + 0x40 + 0x20 + 0x2350 + 2 + 2 + 0x80 + 0x6000 + 0x8E8 + 0x1C0 + 0x100 + 0x18;
 
@@ -510,7 +510,7 @@ void Fix() {
     for (unsigned i = 0; i < 0x16; ++i)
         At(::bof3::Img(at::kQueue.v) + i)[0] = static_cast<unsigned char>(Half() ? 0xFF : Actor(Next()));
     At(::bof3::Img(at::kQueueEnd.v))[0] = static_cast<unsigned char>(Next() % 0x17);
-    At(BossSe_RoundSlot_addr)[0] = static_cast<unsigned char>(Next() % 0x17);
+    At(Battle_TurnCursor_addr)[0] = static_cast<unsigned char>(Next() % 0x17);
     At(BattleActions_Step_addr)[0] = static_cast<unsigned char>(Next() % 5);
     At(BattleE4_Step2_addr)[0] = static_cast<unsigned char>(Next() % 6);
     At(BattleE4_Step3_addr)[0] = static_cast<unsigned char>(Next() % 3);
@@ -542,7 +542,7 @@ void Seed(unsigned k) {
     case kBeginAction: {
         const unsigned end = Next() % 0x17;
         At(::bof3::Img(at::kQueueEnd.v))[0] = static_cast<unsigned char>(end);
-        At(BossSe_RoundSlot_addr)[0] = static_cast<unsigned char>(Often() && end ? Next() % end : Next() % 0x17);
+        At(Battle_TurnCursor_addr)[0] = static_cast<unsigned char>(Often() && end ? Next() % end : Next() % 0x17);
         static const unsigned char kTargets[] = {0, 1, 2, 3, 5, 10, 11, 0x40, 0x80, 0xC0, 0xFF};
         At(::bof3::Img(at::kTarget.v))[0] = kTargets[Next() % sizeof kTargets];
         if (Half()) for (unsigned i = 0; i < 0x16; ++i) if (Often()) At(::bof3::Img(at::kQueue.v) + i)[0] = 0xFF;

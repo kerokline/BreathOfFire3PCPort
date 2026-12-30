@@ -2,7 +2,7 @@
 # The boss sweep's pre-fight probe (docs/boss-sweep.md 5.1): a crafted save from
 # tools/chapter_jump.py's bf* crafts (input_run.py --save bfNN chooses another), loaded as
 # ending17.txt loads; then every 10 recipe frames the field mode, area, EventBattle_Id, run,
-# step, counter 0, Cond_ByteFD and the block's area word; every 300 frames the field objects'
+# step, counter 0, Area_ZoneId and the block's area word; every 300 frames the field objects'
 # type and tag; at frame 688 the area's encounter rows 4..7; circle held 2 frames every 40
 # frames for the scenes' message boxes; a shot every 120 frames. Generated - shot names are
 # recipe frames, so do not insert lines by hand.

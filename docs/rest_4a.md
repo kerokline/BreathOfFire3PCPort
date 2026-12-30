@@ -31,7 +31,7 @@ these rows is in its table). By the code it is three things:
 |--:|---|---|
 | 6 | the battle's targeting helpers: the auto-target check, a random standing member / enemy / other member, a member's action test, a member's fixed auto-target | `Battle_AutoTargetCheck`, `Battle_RandomLiveMember`, `Battle_RandomLiveEnemy`, `Battle_RandomOtherMember`, `Battle_MemberActionIs0E`, `Battle_MemberAutoFixed` |
 | 2 | a `Field_Slots` record's step and the CLUT-row copy it makes | `Field_RunSlot` (named before, now ours), `Field_SlotClutCopy` |
-| 28 | the community's simulation (areas 175..185, Area179_Init's callee): the entry, the queue of new areas, population, mood, the two building levels, the ticks of building kinds 5 / 9 / 0xB / 0xD, a record's spawn and removal, two sums, the offer words, and the village's objects placed and posed by building kind | `CommuSim_*` (17), `CommuPose_Kind0`, `_Kind4` .. `_KindD` (11) |
+| 28 | the community's simulation (areas 175..185, Area179_Init's callee): the entry, the queue of new areas, population, food, the two building levels, the ticks of building kinds 5 / 9 / 0xB / 0xD, a record's spawn and removal, two sums, the offer words, and the village's objects placed and posed by building kind | `CommuSim_*` (17), `CommuTalk_Kind0`, `_Kind4` .. `_KindD` (11) |
 | 12 | entries 1..11 and 61 of `Field_ObjectTriggers` (`0x662E20`) | `FieldTrigger01` .. `FieldTrigger11`, `FieldTrigger61` |
 
 What any of it is in play (what a building kind is, what the records are, what
@@ -58,8 +58,8 @@ name):
   and +0x10..+0x13;
 - 8 buildings of 8 bytes at `0x9048B0`: +0 the kind, +1, +2, +3 a level, +4 a
   stamp;
-- the mood `0x9046CA` (s8, 0..99), the lit level `0x9046CC` (below 7), the dark
-  level `0x9046CB` (below 10), the area seen `0x9046C8` (u16);
+- the food `0x9046CA` (s8, 0..99), the culture level `0x9046CC` (below 7), the
+  jobs unlocked `0x9046CB` (below 10), the area seen `0x9046C8` (u16);
 - an event queue of 2-byte entries at `0x904CA0` counted by `0x937F80`, a
   spawned list at `0x904F00` counted by `0x904A90`, a removed list at
   `0x9039C0` counted by `0x9039A0` (none bounded);
@@ -74,13 +74,13 @@ name):
 | `Battle_MemberActionIs0E` | `0x454260` | (member) -> al: its action word 0xE or 0x128 |
 | `Battle_MemberAutoFixed` | `0x454290` | (member): odds +0x142 (at most 5) against `Rand() % 20`: under, and `0x904AB1` not 1, `Battle_RandomOtherMember`; else `Battle_DefaultTarget((Rand() & 7) + 3)`; +0x125 1, `0x904B35` 1, the target the answer |
 | `Battle_RandomOtherMember` | `0x454310` | (member) -> al: of members 0..2 not out and not the argument, the one at `Rand() % count` |
-| `Field_RunSlot` | `0x455300` | (index): the record's object pose against +2 picks a script from the table +4; at +1 0 the script steps (an 0xFF step leads back); `Field_SlotClutCopy`; +1 down |
+| `Field_RunSlot` | `0x455300` | (index): the record's object talk word against +2 picks a script from the table +4; at +1 0 the script steps (an 0xFF step leads back); `Field_SlotClutCopy`; +1 down |
 | `Field_SlotClutCopy` | `0x455380` | (slot): the frame +3 split by the object kind's divisor into a CLUT row and an offset; script byte 2 colours copied along the row; `Gfx_ClutStripDirty` |
-| `CommuSim_AreaEnter` | `0x455450` | same area as `0x802290`: place the objects only; else count the records (R4D's `0x45E6B0`), roll the offers, clear three counts; no records: three spawns and the stamps, mood 10, levels set; some: queue areas, mood, levels, population, ticks 9 / 0xD / 5 / 0xB, the sums; then place the objects |
+| `CommuSim_AreaEnter` | `0x455450` | same area as `0x802290`: place the objects only; else count the records (R4D's `0x45E6B0`), roll the offers, clear three counts; no records: three spawns and the stamps, food 10, levels set; some: queue areas, food, levels, population, ticks 9 / 0xD / 5 / 0xB, the sums; then place the objects |
 | `CommuSim_QueueAreas` | `0x455540` | area numbers past the area seen whose byte `0x652850[n]` is 4 or 5 queue that kind once |
-| `CommuSim_Population` | `0x4555D0` | (count): by mood against 4 x count, spawns (up to 20 records) or removals (down to 1) by the battles since / 10 or / 20 |
-| `CommuSim_Mood` | `0x455700` | (count): the kind-9 records' trait sum less 2 x count, times the elapsed fifths, added to the mood, clamped 0..99 |
-| `CommuSim_LevelLit` / `_LevelDark` | `0x4557A0` / `0x455870` | a level up when the battles since reaches a cost less the residents' trait sum (events 7 / 6) |
+| `CommuSim_Population` | `0x4555D0` | (count): by food against 4 x count, spawns (up to 20 records) or removals (down to 1) by the battles since / 10 or / 20 |
+| `CommuSim_Food` | `0x455700` | (count): the kind-9 records' trait sum less 2 x count, times the elapsed fifths, added to the food, clamped 0..99 |
+| `CommuSim_Culture` / `_Jobs` | `0x4557A0` / `0x455870` | a level up when the battles since reaches a cost less the residents' trait sum (events 7 / 6) |
 | `CommuSim_TickKind5` / `_TickKindB` | `0x455950` / `0x455DF0` | a building's level +3 raised by the battles since over a divisor (events 0 / 1 with the first resident) |
 | `CommuSim_TickKind9` | `0x455AA0` | each resident of a kind-9 building: two rolls set its +2 to 1, 2 or 3 or remove it (event 2) |
 | `CommuSim_TickKindD` | `0x455BE0` | each resident of a kind-0xD building with +3 0x1n: its item's price tier and two rolls set +3 / +2 (event 3) |
@@ -89,7 +89,7 @@ name):
 | `CommuSim_RollOffers` | `0x4560D0` | the nine words `0x675F60`: three groups of three distinct `0x9B + n` |
 | `CommuSim_PlaceObjects` | `0x4561A0` | each record in use takes the next sprite object (by kind), the rest up to 20 cleared |
 | `CommuSim_PlaceLoose` / `_PlaceResident` | `0x4562B0` / `0x4563B0` | one object: Sprite_Current, place, elevation, bank, facing; a resident's pose by its building's kind (a 14-entry jump table inside the function) |
-| `CommuPose_Kind0`, `_Kind4` .. `_KindD` | `0x456680`..`0x456AF0` | the object's pose word +0x88 (and +6, +0x18, +0x1C) by the resident count, the levels, a flag or a roll |
+| `CommuTalk_Kind0`, `_Kind4` .. `_KindD` | `0x456680`..`0x456AF0` | the object's talk word +0x88 (and +6, +0x18, +0x1C) by the resident count, the levels, a flag or a roll |
 | `FieldTrigger01`, `04`..`08`, `10`, `11`, `61` | `0x456B20`, `0x456C50`..`0x456D30` | tail kind `0x9039F3` (0xE, 0x15..0x19, 0x3C), the object to `0x939A38`, a sub-kind `0x9039F5` (the object's +5, or 2 / 3), `ScriptFlags_Set40`; al 0 |
 | `FieldTrigger02` / `03` | `0x456B70` / `0x456BF0` | four / three numbers into `Text_Records` rows by `Area08_MessageFormat`, `Msg_OpenScript(0x55 / 0x56)`, `Field_Request` 2; al 0 |
 | `FieldTrigger09` | `0x456B40` | `Shop_Records[object +0x1C]` +0 = the level of the building of the record the object's +5 names; al 0 |
@@ -129,7 +129,7 @@ Two groups, field mode, every clone `kCall`:
   the common case.
 
 Stand-ins beyond the standard sets: the group's own callees (every
-`CommuSim_*` / `CommuPose_*` a sibling calls, `Field_SlotClutCopy`,
+`CommuSim_*` / `CommuTalk_*` a sibling calls, `Field_SlotClutCopy`,
 `Battle_RandomOtherMember`), R4D's `0x45E6B0` (`kByte` 0..2), and three re-listed:
 `Battle_ActorIsOut` (mask 0xFF, `kFlag`, an effect that keeps one actor of the
 picker's range standing - the last not excluded, set per round in `Args` - so
@@ -164,7 +164,7 @@ and `0x904AB1`, a resident count, an offer word, a record out of use. Each
 case's cell is re-read after a call by some function of the group, and a
 control misses each re-read (section 6). Five stand-ins are louder than the
 standard rows for it (`Rand`, `Battle_ActorIsOut`, `Field_SlotClutCopy`,
-`0x45E6B0`, `AreaMap_Elevation` and the poses: section 6), each moving its
+`0x45E6B0`, `AreaMap_Elevation` and the talk words: section 6), each moving its
 cell from its own answer.
 
 What the harness lacks, for the coordinator's fold: nothing that blocked; the
@@ -177,7 +177,7 @@ layout).
   (`0x4563B0` 708 + table = 0x2C4 against 713; `0x456AF0` 35 against 48; seven
   triggers); the code's are right.
 - **`0x456AF0` as a host**: the cut and `entries_logic.txt` (0x34E) give it
-  the twelve triggers after it. It is `CommuPose_KindD` (0x23 bytes, its own
+  the twelve triggers after it. It is `CommuTalk_KindD` (0x23 bytes, its own
   `ret`); each trigger is a function of its own reached through
   `Field_ObjectTriggers` (its address in a cell). No start is a case.
 - **"table 0x6529E4 read by 0x456D50"** (20 rows): `0x456D50` is R4B's
@@ -217,17 +217,17 @@ near variant refused).**
 | C12 | the 0xFF step back one entry short | same | 118 |
 | C13 | +0x24 bit 2 -> 3 | `Field_SlotClutCopy` | 1,630 |
 | C14 | the destination column + 1 | same | 3,331 |
-| C15 | the mood stamp + 1 | `CommuSim_AreaEnter` | 619 |
+| C15 | the food stamp + 1 | `CommuSim_AreaEnter` | 619 |
 | C16 | the area read before the spawns (case 2) | same | 9 |
 | C17 | the battle count read before the spawns (case 1) | same | 7 |
 | C18 | area kind 5 -> 6 | `CommuSim_QueueAreas` | 1,740 |
 | C19 | the spawn cap + 1 | `CommuSim_Population` | 95 |
 | C20 | the grow stamp the battle count before the calls (case 1) | same | 13 |
 | C21 | the shrink stamp likewise | same | 4 (thin); 125 with the battle count moved under the calls (2026-10-05) |
-| C22 | the mood cap 99 -> 100 | `CommuSim_Mood` | 497 |
+| C22 | the food cap 99 -> 100 | `CommuSim_Food` | 497 |
 | C23 | trait + 3 -> + 2 | same | 878 |
-| C24 | event 7 -> 8 | `CommuSim_LevelLit` | 763 |
-| C25 | `<` -> `<=` on the lit level needed | `CommuSim_LevelDark` | 95 |
+| C24 | event 7 -> 8 | `CommuSim_Culture` | 763 |
+| C25 | `<` -> `<=` on the culture level needed | `CommuSim_Jobs` | 95 |
 | C26 | the divisor floor 5 -> 4 | `CommuSim_TickKind5` | 12 |
 | C27 | event 0 -> 1 | same | 554 |
 | C28 | the age x 6 -> x 5 | `CommuSim_TickKind9` | 390 |
@@ -255,9 +255,9 @@ near variant refused).**
 | C45 | +5 the record + 1 | same | 4,000 |
 | C46 | the facing read before the bank call (Sprite_Current moved) | `PlaceLoose`, `PlaceResident` | 312 / 12,000 |
 | C47 | the count read before the elevation call (case 7) | `CommuSim_PlaceResident` | 14 |
-| C48 | the count read before the pose call (case 7) | same | 175 |
-| C49 | kind 0xC's pose `KindA`'s | same | 232 |
-| C50..C60 | each pose's constant or cell one off | `CommuPose_*` (one each) | 547 .. 4,000 each |
+| C48 | the count read before the talk-word call (case 7) | same | 175 |
+| C49 | kind 0xC's talk word `KindA`'s | same | 232 |
+| C50..C60 | each talk word's constant or cell one off | `CommuTalk_*` (one each) | 547 .. 4,000 each |
 | C61..C66 | the tail kind, a row's number, the message, the sub-kind's byte, the shop's building, kind 0x3C | the triggers | 3,983 .. 4,000 each |
 | C68 | tail kind 0x18 -> 0x19 in the shared helper | all twelve triggers | 4,000 (`FieldTrigger10`) |
 | C69 | the event count read before the rolls (case 5) | `CommuSim_TickKindD` | 164 |
@@ -269,7 +269,7 @@ after a call, and a control misses each: case 0 C11, 1 C17 / C20 / C21, 2 C16
 first, C2 / C9 at 4 and 1): `Rand`'s stand-in runs the group's disturbance one
 call in four, `Battle_ActorIsOut`'s moves `0x904B8B`, `Field_SlotClutCopy`'s
 the slot's +1, R4D's `0x45E6B0`'s the removed count, `AreaMap_Elevation`'s and
-every pose stand-in's a resident count; case 3 hits the record `TickKindD` is
+every talk-word stand-in's a resident count; case 3 hits the record `TickKindD` is
 on half the time. Thin (under 10): C3, C21, C29, C32 - each a boundary or a
 re-read under one call; named for the debt list.
 

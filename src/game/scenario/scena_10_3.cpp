@@ -59,7 +59,7 @@ void SetRequest(unsigned char v) { Field_Request = v; }
 
 bool WaitClear() { return Transition_Busy == 0; }
 
-unsigned char FD() { return Cond_ByteFD; }
+unsigned char FD() { return Area_ZoneId; }
 
 void SetFE(unsigned char v) { Cond_ByteFE = v; }
 
@@ -80,7 +80,7 @@ void Redraw() { MapView_Redraw = 2; }
 
 unsigned char* SpriteCurrent() { return Sprite_Current; }
 
-unsigned char MemberByte(unsigned m, unsigned offset) { return B(::bof3::Img(ObjTrio_addr) + m * scena_sc9b::at::kObjStride + offset); }
+unsigned char MemberByte(unsigned m, unsigned offset) { return B(::bof3::Img(Party_Members_addr) + m * scena_sc9b::at::kObjStride + offset); }
 
 // The flag bits are read from 0x929ED0 afresh for every call, as the
 // originals load the dword before each push.
@@ -328,7 +328,7 @@ void EnterArea10Body() {
             Camera_Distance = 0x5DC;
             Kind2(0);
         }
-        rv::Bytes(ObjTrio)[0xb] = 0;
+        rv::Bytes(Party_Members)[0xb] = 0;
     }
     if (Area() == 0x80) {
         if (FD() != 3) return;
@@ -384,7 +384,7 @@ void Run6Body() {
         ChangeArea(0x80, 0x580000, 0x390000, 0x85);
         Area_EnterTransition = 0xFF;
         ModeFlow_AreaTransition = 0xFF;
-        AreaW1f_MusicCurrent = 0x88;
+        Area_MusicTrack = 0x88;
         SetStep(3);
         return;
     case 3:
@@ -759,7 +759,7 @@ bool Run7Body() {
         ChangeArea(0x79, 0x2B0000, 0x390000, 0x80);
         Area_EnterTransition = 0xFF;
         ModeFlow_AreaTransition = 0xFF;
-        AreaW1f_MusicCurrent = 0x86;
+        Area_MusicTrack = 0x86;
         SetStep(4);
         return true;
     case 4:
@@ -872,7 +872,7 @@ SC9B_EXPORT void __cdecl Scena10_Frame(void) {
 }
 
 // original 0x558150: state 1, the chapter's area entry - by the area (read
-// again before each block), the flags and Cond_ByteFD: a run started through
+// again before each block), the flags and Area_ZoneId: a run started through
 // Scena10_StartRun1, map bytes cleared, call-table entries, drop-ins, the
 // camera set, the shake flag and a camera effect; every exit stores state 2.
 SC9B_EXPORT void __cdecl Scena10_EnterArea(void) {
@@ -942,7 +942,7 @@ SC9B_EXPORT void __cdecl Scena10_Run1(void) {
         if (!WaitClear()) return;
         SetPass(0);
         ChangeArea(0x42, 0x190000, 0x120000, 0x80);
-        AreaW1f_MusicCurrent = 0xFF;
+        Area_MusicTrack = 0xFF;
         SetStep(7);
         return;
     case 7:
@@ -961,7 +961,7 @@ SC9B_EXPORT void __cdecl Scena10_Run1(void) {
         if (Counter(0) != 9) return;
         Field_Kind2X = 0x160000;
         Field_Kind2Z = 0x150000;
-        MoveScript_F3Divisor = 0x20;
+        MapView_FollowStep = 0x20;
         SetStep(0xA);
         return;
     case 0xA:
@@ -969,7 +969,7 @@ SC9B_EXPORT void __cdecl Scena10_Run1(void) {
         Set(5);
         ChangeArea(0x52, 0x480000, 0x580000, 0x81);
         SetStep(0xB);
-        AreaW1f_MusicCurrent = 0xFF;
+        Area_MusicTrack = 0xFF;
         return;
     case 0xB: {
         if (Counter(0) != 9) return;
@@ -1000,7 +1000,7 @@ SC9B_EXPORT void __cdecl Scena10_Run1(void) {
 // party, effects of kinds 0x68 / 0x61 / 0x62 / 0x69 / 0x64 on counts and
 // timers, two area changes into 0x62, music 0x7B, flag 8.
 SC9B_EXPORT void __cdecl Scena10_Run2(void) {
-    auto* const member0 = ObjTrio;
+    auto* const member0 = Party_Members;
     switch (Step()) {
     case 0:
         DropIn(0);
@@ -1041,7 +1041,7 @@ SC9B_EXPORT void __cdecl Scena10_Run2(void) {
     case 5:
         if (Counter(0) != 8) return;
         ChangeArea(0x62, 0x380000, 0x240000, 1);
-        AreaW1f_MusicCurrent = 0xFF;
+        Area_MusicTrack = 0xFF;
         SetTimer(0x55);
         SetStep(6);
         return;
@@ -1249,7 +1249,7 @@ SC9B_EXPORT void __cdecl Scena10_Run3(void) {
     case 0xC:
         if (!TimerDone()) return;
         ChangeArea(0x80, 0x510000, 0x90000, 0x82);
-        AreaW1f_MusicCurrent = 0x3F;
+        Area_MusicTrack = 0x3F;
         SetStep(0xD);
         return;
     case 0xD:
@@ -1623,7 +1623,7 @@ SC9B_EXPORT void __cdecl Scena10_Run12(void) {
         const unsigned speed = Field_MoveSpeeds[3];
         W(::bof3::Img(scena_sc9b::at::kKind2ZHigh)) = static_cast<std::uint16_t>(W(::bof3::Img(scena_sc9b::at::kKind2ZHigh)) + 7);
         SetFE(1);
-        MoveScript_F3Divisor = static_cast<std::uint16_t>(speed << 3);
+        MapView_FollowStep = static_cast<std::uint16_t>(speed << 3);
         if (Spawn(::bof3::Img(scena_sc9b::at::kEffectSlot_addr), 0x13) != 0xFF) {
             unsigned char* const e = Effect(scena_sc9b::at::kEffectSlot.b_00);
             *reinterpret_cast<std::int32_t*>(e + 0x64) = -0x3B4;
@@ -1645,7 +1645,7 @@ SC9B_EXPORT void __cdecl Scena10_Run12(void) {
         if (!TimerDone()) return;
         const unsigned speed = Field_MoveSpeeds[3];
         W(::bof3::Img(scena_sc9b::at::kKind2ZHigh)) = static_cast<std::uint16_t>(W(::bof3::Img(scena_sc9b::at::kKind2ZHigh)) - 7);
-        MoveScript_F3Divisor = static_cast<std::uint16_t>(speed << 3);
+        MapView_FollowStep = static_cast<std::uint16_t>(speed << 3);
         if (Spawn(::bof3::Img(scena_sc9b::at::kEffectSlot_addr), 0x13) != 0xFF) {
             unsigned char* const e = Effect(scena_sc9b::at::kEffectSlot.b_00);
             *reinterpret_cast<std::int32_t*>(e + 0x64) = -0x2AA;
@@ -1672,13 +1672,13 @@ SC9B_EXPORT void __cdecl Scena10_Run12(void) {
 // (MSVC's two-level switch): area changes into 0x78, drop-ins, message 0x3A,
 // effects 0x43 / 0x6B, event battle 0x23 at the leader, flags 0x38..0x3D.
 SC9B_EXPORT void __cdecl Scena10_Run13(void) {
-    auto* const member0 = ObjTrio;
+    auto* const member0 = Party_Members;
     switch (Step()) {
     case 0:
         if (Counter(0) != 4) return;
         Set(0x38);
         ChangeArea(0x78, 0x208000, 0x738000, 0x81);
-        AreaW1f_MusicCurrent = 0x7B;
+        Area_MusicTrack = 0x7B;
         SetStep(1);
         return;
     case 1:
@@ -1759,7 +1759,7 @@ SC9B_EXPORT void __cdecl Scena10_Run13(void) {
         ChangeArea(0x78, 0x1F8000, 0x748000, 7);
         Area_EnterTransition = 0xFF;
         ModeFlow_AreaTransition = 0xFF;
-        AreaW1f_MusicCurrent = 0x49;
+        Area_MusicTrack = 0x49;
         SetCounterScenaSc9b(0, 0);
         SetStep(0x16);
         return;
@@ -1968,9 +1968,9 @@ SC9B_EXPORT void __cdecl Scena10_Object12(void) {
 }
 
 // original 0x55BB00: slot 2, the step hook (x, z) - by the area (read again
-// before each block), Cond_ByteFD, flags and the position (the whole x, the
+// before each block), Area_ZoneId, flags and the position (the whole x, the
 // cell words), a run started and al 1; else al 0. Area 0x52 asks group SC7's
-// Scena07_PartyHas89State2.
+// Scena07_PartyHasGarr.
 SC9B_EXPORT unsigned char __cdecl Scena10_StepHook(int x, int z) {
     const auto xc = static_cast<std::uint16_t>(static_cast<std::uint32_t>(x) >> 16);
     const auto zc = static_cast<std::uint16_t>(static_cast<std::uint32_t>(z) >> 16);
@@ -1986,10 +1986,10 @@ SC9B_EXPORT unsigned char __cdecl Scena10_StepHook(int x, int z) {
     if (Area() == 0x52) {
         if (FD() != 0) return 0;
         if (Near(zc, 0x3C, 5) && Near(xc, 0x22, 4)) {
-            const unsigned char b = ObjTrio[0].direction;
+            const unsigned char b = Party_Members[0].direction;
             scena_sc9b::at::kEffectSlot.b_00 = b;
             if (b != 6 && b != 5 && b != 4) {
-                if (SH_CALL(Scena07_PartyHas89State2)() == 0) {
+                if (SH_CALL(Scena07_PartyHasGarr)() == 0) {
                     SetCounterScenaSc9b(0, 0x10);
                     Set40();
                     return 1;
@@ -2017,7 +2017,7 @@ SC9B_EXPORT unsigned char __cdecl Scena10_StepHook(int x, int z) {
                     Set40();
                     Set(0x37);
                     ChangeArea(0x78, 0x260000, 0x710000, 0x80);
-                    AreaW1f_MusicCurrent = 0xFF;
+                    Area_MusicTrack = 0xFF;
                     SetRun(0xD);
                     SetStep(0);
                     return 1;
@@ -2033,7 +2033,7 @@ SC9B_EXPORT unsigned char __cdecl Scena10_StepHook(int x, int z) {
     }
     if (Area() != 0x80) return 0;
     if (FD() == 0 && Flag(0xB) && !Flag(0xE) && z == 0x118000 && Near(xc, 0x18, 5)) {
-        const unsigned char b = ObjTrio[0].direction;
+        const unsigned char b = Party_Members[0].direction;
         scena_sc9b::at::kEffectSlot.b_00 = b;
         if (b == 0 || b == 1 || b == 2) {
             Set40();
@@ -2053,7 +2053,7 @@ SC9B_EXPORT unsigned char __cdecl Scena10_StepHook(int x, int z) {
 }
 
 // original 0x55BE70: slot 3, the arrive hook (x, z) - by the area (read again
-// before each block), Cond_ByteFD, flags and the position, a run started (or
+// before each block), Area_ZoneId, flags and the position, a run started (or
 // counter 0 0xA) and al 1; else al 0. Area 0x78's hit sets run 0xD step 0xF
 // and goes on to the area 0x80 test, so it answers 0 unless that hits.
 SC9B_EXPORT unsigned char __cdecl Scena10_ArriveHook(int x, int z) {

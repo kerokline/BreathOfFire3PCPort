@@ -34,7 +34,7 @@ What reaches each (`band_rows.py --group E1B`, then read by hand):
 | the sub-kinds' steps | their step tables (`+3`), section 3; `0x467540..0x467760` are also kind 0xF's entries 36..40 |
 | `0x468040` | `EffectKind0F_Child4Steps[0]` and a call from `EffectKind0F_Child5Start` |
 | `0x468210` | calls from `_Child4Move`, `_Child5Move` |
-| `0x468560..0x469AD0` | calls: this group's states and E1A's (`0x4660D0..0x4670C0`), FE1's `FieldPanel_DrawBox3` / `_DrawBox2` (`0x468950`), FE2's `ItemTrade_*` states (`0x469750`) |
+| `0x468560..0x469AD0` | calls: this group's states and E1A's (`0x4660D0..0x4670C0`), FE1's `FishingPanel_DrawBox3` / `_DrawBox2` (`0x468950`), FE2's `ItemTrade_*` states (`0x469750`) |
 | `0x46A3E0`, `0x46A450`, `0x46A500`, `0x46A5E0` | `Effect_KindHandlers[0x92]`, `[0x11]`, `[0x12]`, `[0x14]` |
 
 **Not every row is effect code in the narrow sense**: the helpers
@@ -66,7 +66,7 @@ cited in each `symbols.toml` evidence string, no name taken from them.
 
 - **Kind 0xF states 26..28** (`_ListOpen`, `_ListShow`, `_ListClose`): a
   window (`Panel_DrawWindow(0x14, 0x12, 0x118, 0x13, 0)`), the toggles at
-  `(0x58, 0x28)` (lit by `1 << +6` once the leader's `ObjTrio +3` is 3 or
+  `(0x58, 0x28)` (lit by `1 << +6` once the leader's `Party_Members +3` is 3 or
   more) and the message list at `(0x27, 0x40)`, sliding in by `+9` (state 26,
   down to 0, then a kind-0x1A record in state 0x10 and `+1` up) or out (state
   28, up to 4, then `+1` 0 / 2 / 6 by `+0xB` and `+6`).
@@ -238,7 +238,7 @@ kinds; the coordinator's frame-hash A/B covers it then.
 **Inbound from outside the group**: E1A's kind-0xF states call
 `Panel_DrawWindow`, `_DrawToggles`, `_DrawItemsB`, `_DrawItemsA`,
 `_DrawEquipped`, `_DrawCountHeader`, `_DrawGlyph` (by `E8`; raw in their
-clones until the rebinding); ours `FieldPanel_DrawBox3` / `_DrawBox2` (FE1)
+clones until the rebinding); ours `FishingPanel_DrawBox3` / `_DrawBox2` (FE1)
 call `Panel_DrawEdgeQuad`, ours FE2 `ItemTrade_*` states `Panel_DrawWindow`;
 `Effect_KindHandlers[0x11]`, `[0x12]`, `[0x14]`, `[0x92]` and kind 0xF's table
 `0x653C28` (E1A's dispatcher) hold the rest, read in place.

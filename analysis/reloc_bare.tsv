@@ -9,7 +9,7 @@ accessor	src/game/area_harness.cpp	Field_MemberCount_addr	1	case 9: Mem(Field_Me
 accessor	src/game/area_harness.cpp	Field_Request_addr	1	case 7: Mem(Field_Request_addr)[0] = b; break;
 accessor	src/game/area_harness.cpp	Field_State_addr	1	std::uint32_t Leader() { return static_cast<std::uint32_t>(move_script::Long(Mem(Field_State_addr))); }
 accessor	src/game/area_harness.cpp	Field_State_addr	1	unsigned char* const leader = Pointer(Field_State_addr) + (h >> 20) % at::kPartyStride;
-accessor	src/game/area_harness.cpp	ObjTrio_addr	1	unsigned char* PartyOf(unsigned char member) { return Mem(ObjTrio_addr + (member % at::kPartyCount) * at::kPartyStride); }
+accessor	src/game/area_harness.cpp	Party_Members_addr	1	unsigned char* PartyOf(unsigned char member) { return Mem(Party_Members_addr + (member % at::kPartyCount) * at::kPartyStride); }
 accessor	src/game/area_harness.cpp	Sprite_Objects_addr	1	unsigned char* Object(unsigned k) { return Mem(Sprite_Objects_addr + (k % at::kObjectCount) * at::kObjectStride); }
 accessor	src/game/area_harness.cpp	at::kMessage	1	case 6: move_script::SetWord(Mem(at::kMessage), h & 0x100 ? 0xFFFFu : h >> 16); break;
 accessor	src/game/area_harness.cpp	at::kMessage	1	else if (c.shape == Shape::kChoice) Log5(kShapeTag + 1, move_script::Word(Mem(at::kMessage)), 0, 0, 0);
@@ -44,7 +44,7 @@ accessor	src/game/boss_harness.cpp	MoveScript_PartyRecords_addr	1	Mem(MoveScript
 accessor	src/game/boss_harness.cpp	MoveScript_PartyRecords_addr	1	Note(Mem(MoveScript_PartyRecords_addr + 0x65)[0]);
 accessor	src/game/boss_harness.cpp	MoveScript_PartyRecords_addr	1	else Mem(h & 0x100 ? MoveScript_Var7_addr : (MoveScript_PartyRecords_addr + 0x65))[0] = b;
 accessor	src/game/boss_harness.cpp	MoveScript_Var7_addr	1	else Mem(h & 0x100 ? MoveScript_Var7_addr : (MoveScript_PartyRecords_addr + 0x65))[0] = b;
-accessor	src/game/boss_harness.cpp	ObjTrio_addr	1	unsigned char* PartyOf(unsigned char member) { return Mem(ObjTrio_addr + (member % at::kPartyCount) * at::kPartyStride); }
+accessor	src/game/boss_harness.cpp	Party_Members_addr	1	unsigned char* PartyOf(unsigned char member) { return Mem(Party_Members_addr + (member % at::kPartyCount) * at::kPartyStride); }
 accessor	src/game/boss_harness.cpp	Sprite_Objects_addr	1	unsigned char* Object(unsigned k) { return Mem(Sprite_Objects_addr + (k % at::kObjectCount) * at::kObjectStride); }
 accessor	src/game/boss_harness.cpp	WindowRecords_addr	1	unsigned char* WindowAt(unsigned k) { return Mem(WindowRecords_addr + (k % at::kWindowCount) * at::kWindowStride); }
 accessor	src/game/boss_harness.cpp	at::kActor	1	Mem(at::kActor)[0] = static_cast<unsigned char>(Next() % 3);
@@ -68,8 +68,6 @@ accessor	src/game/scenario_harness.cpp	AreaMap_Header_addr	1	SetPointer(AreaMap_
 accessor	src/game/scenario_harness.cpp	AreaMap_Header_addr	1	unsigned char* const header = Mem(AreaMap_Header_addr);
 accessor	src/game/scenario_harness.cpp	Battle_Enemies_addr	1	return Mem(Battle_Enemies_addr + static_cast<std::uint32_t>((static_cast<int>(target) - 3) * static_cast<int>(at::kEnemyStride)));
 accessor	src/game/scenario_harness.cpp	Chapter_FlagRow_addr	1	unsigned char* FlagRow() { return Pointer(Chapter_FlagRow_addr); }
-accessor	src/game/scenario_harness.cpp	Cond_ByteFA_addr	1	Byte(Cond_ByteFA_addr)[0] = static_cast<unsigned char>(chapter);
-accessor	src/game/scenario_harness.cpp	Cond_ByteFA_addr	1	static_cast<std::uint32_t>(Byte(MoveScript_PartyRecords_addr + 0x65)[0]) << 16 | static_cast<std::uint32_t>(Byte(Cond_ByteFA_addr)[0]) << 24;
 accessor	src/game/scenario_harness.cpp	Cond_Flags_addr	1	SetPointer(Chapter_FlagRow_addr, Mem(Cond_Flags_addr + 8u * static_cast<std::uint32_t>(static_cast<int>(static_cast<signed char>(chapter)))));
 accessor	src/game/scenario_harness.cpp	Cond_Flags_addr	2	return p >= Mem(Cond_Flags_addr) && p + 8 <= Mem(Cond_Flags_addr + at::kCondFlagsSize);
 accessor	src/game/scenario_harness.cpp	Draw_PassFlags_addr	1	if (!(Byte(Draw_PassFlags_addr)[0] & 4)) return answer;
@@ -89,20 +87,22 @@ accessor	src/game/scenario_harness.cpp	MoveScript_PartyRecords_addr	1	Log5(kPhas
 accessor	src/game/scenario_harness.cpp	MoveScript_PartyRecords_addr	1	case 0: Byte(MoveScript_PartyRecords_addr + 0x65)[0] = span ? static_cast<unsigned char>(b % span) : b; break;
 accessor	src/game/scenario_harness.cpp	MoveScript_PartyRecords_addr	1	case 8: move_script::SetWord(Mem(MoveScript_PartyRecords_addr + 0x66), h >> 16); break;
 accessor	src/game/scenario_harness.cpp	MoveScript_PartyRecords_addr	1	return Byte(MoveScript_PartyRecords_addr + 0x62)[0] | static_cast<std::uint32_t>(Byte(MoveScript_Var7_addr)[0]) << 8 |
-accessor	src/game/scenario_harness.cpp	MoveScript_PartyRecords_addr	1	static_cast<std::uint32_t>(Byte(MoveScript_PartyRecords_addr + 0x65)[0]) << 16 | static_cast<std::uint32_t>(Byte(Cond_ByteFA_addr)[0]) << 24;
+accessor	src/game/scenario_harness.cpp	MoveScript_PartyRecords_addr	1	static_cast<std::uint32_t>(Byte(MoveScript_PartyRecords_addr + 0x65)[0]) << 16 | static_cast<std::uint32_t>(Byte(Scenario_Chapter_addr)[0]) << 24;
 accessor	src/game/scenario_harness.cpp	MoveScript_Var7_addr	1	case 1: Byte(MoveScript_Var7_addr)[0] = span ? static_cast<unsigned char>(b % span) : b; break;
 accessor	src/game/scenario_harness.cpp	MoveScript_Var7_addr	1	return Byte(MoveScript_PartyRecords_addr + 0x62)[0] | static_cast<std::uint32_t>(Byte(MoveScript_Var7_addr)[0]) << 8 |
-accessor	src/game/scenario_harness.cpp	ObjTrio_addr	1	unsigned char* ObjectOf(unsigned k) { return Mem(ObjTrio_addr + (k % 3) * at::kObjStride); }
+accessor	src/game/scenario_harness.cpp	Party_Members_addr	1	unsigned char* ObjectOf(unsigned k) { return Mem(Party_Members_addr + (k % 3) * at::kObjStride); }
 accessor	src/game/scenario_harness.cpp	Party_Zenny_addr	1	unsigned char* const z = Mem(Party_Zenny_addr);
 accessor	src/game/scenario_harness.cpp	Prim_VertexScratch_addr	2	if (InRegions(Mem(Prim_VertexScratch_addr), 0x20)) FillBytes(Mem(Prim_VertexScratch_addr), 0x20);
+accessor	src/game/scenario_harness.cpp	Scenario_Chapter_addr	1	Byte(Scenario_Chapter_addr)[0] = static_cast<unsigned char>(chapter);
+accessor	src/game/scenario_harness.cpp	Scenario_Chapter_addr	1	static_cast<std::uint32_t>(Byte(MoveScript_PartyRecords_addr + 0x65)[0]) << 16 | static_cast<std::uint32_t>(Byte(Scenario_Chapter_addr)[0]) << 24;
 accessor	src/game/scenario_harness.cpp	Sprite_Objects_addr	1	unsigned char* SpriteRecord(unsigned k) { return Mem(Sprite_Objects_addr + (k % 4) * at::kSpriteStride); }
 accessor	src/game/scenario_harness.cpp	Transition_Busy_addr	1	case 2: move_script::SetWord(Mem(Transition_Busy_addr), b & 1 ? 0u : h >> 16); break;
 accessor	src/game/scenario_harness.cpp	at::kCounter	1	case 6: Byte(at::kCounter)[0] = b; break;
 accessor	src/game/scenario_harness.cpp	at::kMenuTimer	1	if (v % 3 == 2) Byte(at::kMenuTimer)[0] = b;
 accessor	src/game/scenario_harness_ekh.cpp	bof3::addr::EffectAngle_Mean	1	{" ", bof3::addr::EffectAngle_Mean, 0x44, nullptr, 0, nullptr, 0, nullptr, 0, InPlace(bof3::addr::EffectAngle_Mean), 0xFFFFFFFFu, false, Shape::kCall},
 accessor	src/game/scenario_harness_ekh.cpp	bof3::addr::EffectKind01_Start	1	{" ", bof3::addr::EffectKind01_Start, 0x23, nullptr, 0, nullptr, 0, nullptr, 0, InPlace(bof3::addr::EffectKind01_Start), 0, false, Shape::kEffect, 0, 2, 0, 1},
+accessor	src/game/scenario_harness_ekh.cpp	bof3::addr::EffectKind18Sub04_Run	1	{" ", bof3::addr::EffectKind18Sub04_Run, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, InPlace(bof3::addr::EffectKind18Sub04_Run), 0, false, Shape::kEffect, 0, 0, 4, 0x18},
 accessor	src/game/scenario_harness_ekh.cpp	bof3::addr::EffectKind18Sub0F_Open	1	{" ", bof3::addr::EffectKind18Sub0F_Open, 0xD1, nullptr, 0, nullptr, 0, nullptr, 0, InPlace(bof3::addr::EffectKind18Sub0F_Open), 0, false, Shape::kEffect, 0, 16, 6, 0x18},
-accessor	src/game/scenario_harness_ekh.cpp	bof3::addr::EffectKind18_04_Run	1	{" ", bof3::addr::EffectKind18_04_Run, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, InPlace(bof3::addr::EffectKind18_04_Run), 0, false, Shape::kEffect, 0, 0, 4, 0x18},
 accessor	src/game/scenario_harness_ekh.cpp	bof3::addr::EffectKind21_Run	1	{" ", bof3::addr::EffectKind21_Run, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, InPlace(bof3::addr::EffectKind21_Run), 0, false, Shape::kEffect, 0, 6, 0, 0x21},
 accessor	src/game/scenario_harness_ekh.cpp	bof3::addr::EffectKind73_SparkInit	1	{" ", bof3::addr::EffectKind73_SparkInit, 0x41, nullptr, 0, nullptr, 0, nullptr, 0, InPlace(bof3::addr::EffectKind73_SparkInit), 0, false, Shape::kCall, ArgAt(0, Arg::kEffect)},
 literal	src/game/area/area_100.cpp	0x460000	1	tE->x = 0x460000;
@@ -110,14 +110,14 @@ literal	src/game/area/area_100.cpp	0x478000	1	case 1: AH_CALL(Field_ChangeArea)(
 literal	src/game/area/area_100.cpp	0x478000	1	case 2: AH_CALL(Field_ChangeArea)(0x74, 0x478000, 0x340000, 0x81); break;
 literal	src/game/area/area_100.cpp	0x478000	1	default: AH_CALL(Field_ChangeArea)(0x3B, 0x478000, 0x2A0000, 0x81); break;
 literal	src/game/area/area_100.cpp	0x580000	1	case 3: AH_CALL(Field_ChangeArea)(0x70, 0xC8000, 0x580000, 0x81); break;
-literal	src/game/area/area_104.cpp	0x800000	1	const auto y = static_cast<std::int32_t>(static_cast<std::uint32_t>(ObjTrio[0].height) + 0x800000u);
+literal	src/game/area/area_104.cpp	0x800000	1	const auto y = static_cast<std::int32_t>(static_cast<std::uint32_t>(Party_Members[0].height) + 0x800000u);
 literal	src/game/area/area_108.cpp	0x418000	1	tE->z = 0x418000;
 literal	src/game/area/area_112.cpp	0x458000	1	case 2: AH_CALL(Field_ChangeArea)(0x92, 0x458000, 0x2B0000, 0x81); return;
 literal	src/game/area/area_112.cpp	0x468000	1	case 3: AH_CALL(Field_ChangeArea)(0x64, 0x468000, 0x340000, 0x81); return;
 literal	src/game/area/area_112.cpp	0x630000	1	default: AH_CALL(Field_ChangeArea)(0x91, 0xA8000, 0x630000, 0x84); return;
 literal	src/game/area/area_112.cpp	0x650000	1	case 1: AH_CALL(Field_ChangeArea)(0x8F, 0x388000, 0x650000, 0x81); return;
 literal	src/game/area/area_115_2.cpp	0x460000	1	extern " " void __cdecl Area116_ToArea100(void) { AH_CALL(Field_ChangeArea)(0x64, 0x460000, 0x340000, 0x81); }
-literal	src/game/area/area_121.cpp	0x800000	1	rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->height, static_cast<std::int32_t>(static_cast<std::uint32_t>(ObjTrio[0].height) + 0x800000u));
+literal	src/game/area/area_121.cpp	0x800000	1	rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->height, static_cast<std::int32_t>(static_cast<std::uint32_t>(Party_Members[0].height) + 0x800000u));
 literal	src/game/area/area_128.cpp	0x4E8000	1	rv::Current<records::SpriteObject>()->x = 0x4E8000;
 literal	src/game/area/area_136.cpp	0x470000	1	AH_CALL(Field_ChangeArea)(0x88, 0x330000, 0x470000, 0x81);
 literal	src/game/area/area_140.cpp	0x558000	1	if (static_cast<U>(x) != 0x558000) return 0;
@@ -143,8 +143,8 @@ literal	src/game/area/area_170.cpp	0x738000	1	if ((uz == 0x708000 || uz == 0x738
 literal	src/game/area/area_170.cpp	0x750000	1	case 6: ChangeIfCounter3(0x24, 0x55, 0x40000, 0x750000, 0x83); return;
 literal	src/game/area/area_170.cpp	0x8E8000	1	if (((uz == 0x8E8000 || uz == 0x918000) && In3(High(x), 0x10)) || ((ux == 0xF8000 || ux == 0x128000) && In3(High(z), 0x8F))) {
 literal	src/game/area/area_170.cpp	0x8E8000	1	if (((uz == 0x8E8000 || uz == 0x918000) && In3(High(x), 9)) || ((ux == 0x88000 || ux == 0xB8000) && In3(High(z), 0x8F))) {
-literal	src/game/area/area_170.cpp	0x900000	1	if (ux == 0x218000 && uz == 0x900000 && B(::bof3::Img(ObjTrio_addr) + 0x8) == 3) {
-literal	src/game/area/area_170.cpp	0x900000	1	if (uz != 0x900000 || B(::bof3::Img(ObjTrio_addr) + 0x8) != 7) return 0;
+literal	src/game/area/area_170.cpp	0x900000	1	if (ux == 0x218000 && uz == 0x900000 && B(::bof3::Img(Party_Members_addr) + 0x8) == 3) {
+literal	src/game/area/area_170.cpp	0x900000	1	if (uz != 0x900000 || B(::bof3::Img(Party_Members_addr) + 0x8) != 7) return 0;
 literal	src/game/area/area_170.cpp	0x910000	1	SetLong(Mem(::bof3::Img(Field_Kind2Z_addr)), 0x910000);
 literal	src/game/area/area_170.cpp	0x918000	1	if (((uz == 0x8E8000 || uz == 0x918000) && In3(High(x), 0x10)) || ((ux == 0xF8000 || ux == 0x128000) && In3(High(z), 0x8F))) {
 literal	src/game/area/area_170.cpp	0x918000	1	if (((uz == 0x8E8000 || uz == 0x918000) && In3(High(x), 9)) || ((ux == 0x88000 || ux == 0xB8000) && In3(High(z), 0x8F))) {
@@ -152,7 +152,7 @@ literal	src/game/area/area_170.cpp	0x930000	1	case 16: ChangeIfCounter3(0x44, 0x
 literal	src/game/area/area_170.cpp	0x930000	1	case 26: ChangeIfCounter3(0x64, 0x57, 0x110000, 0x930000, 0x8B); return;
 literal	src/game/area/area_173.cpp	0x460000	1	if (z != 0x460000) return 0;
 literal	src/game/area/area_173.cpp	0x600000	1	if (z != 0x600000) return 0;
-literal	src/game/area/area_173.cpp	0x640000	1	AH_CALL(Field_ChangeArea)(0xBA, 0x48000, Cond_ByteFD == 2 ? 0xA0000 : 0x640000, 0x80);
+literal	src/game/area/area_173.cpp	0x640000	1	AH_CALL(Field_ChangeArea)(0xBA, 0x48000, Area_ZoneId == 2 ? 0xA0000 : 0x640000, 0x80);
 literal	src/game/area/area_173.cpp	0x7A0000	1	rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->z, Field_State[0x89] == 2 ? 0x7A8000 : 0x7A0000);
 literal	src/game/area/area_173.cpp	0x7A8000	1	rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->z, Field_State[0x89] == 2 ? 0x7A8000 : 0x7A0000);
 literal	src/game/area/area_175.cpp	0x5C0000	1	rv::As<records::EffectObject>(EffectAt(cur[0xB]))->z = 0x5C0000;
@@ -160,7 +160,7 @@ literal	src/game/area/area_175.cpp	0x5C0000	1	rv::Current<records::SpriteObject>
 literal	src/game/area/area_186.cpp	0x460000	1	case 1: Area186Leave(0x120000, 0x460000, 0x81); break;
 literal	src/game/area/area_186.cpp	0x600000	1	case 0xB: Area186Leave(0x310000, 0x600000, 0x82); break;
 literal	src/game/area/area_186.cpp	0x640000	1	SetLong(Mem(::bof3::Img(Sprite_ObjectsExtra_addr) + 0x38), 0x640000);
-literal	src/game/area/area_188.cpp	0x470000	1	if (B(::bof3::Img(AreaW0c_TailSub_addr)) == 0) AH_CALL(Field_ChangeArea)(0xBC, 0x330000, 0x470000, 0x87);
+literal	src/game/area/area_188.cpp	0x470000	1	if (B(::bof3::Img(FieldTail_Arg_addr)) == 0) AH_CALL(Field_ChangeArea)(0xBC, 0x330000, 0x470000, 0x87);
 literal	src/game/area/area_197.cpp	0x708000	1	if ((uz == 0x708000 || uz == 0x738000) && static_cast<std::uint16_t>(xh - 3) < 3) a = true;
 literal	src/game/area/area_197.cpp	0x738000	1	if ((uz == 0x708000 || uz == 0x738000) && static_cast<std::uint16_t>(xh - 3) < 3) a = true;
 literal	src/game/area/area_27.cpp	0x4B0000	1	extern " " void __cdecl Area27_TailDropIn1(void) { RunDropInTail({1, 1, 0x20, 0x4B0000, 0x8F}); }
@@ -169,7 +169,7 @@ literal	src/game/area/area_34.cpp	0x420000	1	SpawnAtCell(slot, 0x360000, 0x42000
 literal	src/game/area/area_42.cpp	0x418000	1	tE->step_x = 0x418000;
 literal	src/game/area/area_42.cpp	0x4D8000	1	rv::Store<std::int32_t>(rv::As<records::EffectObject>(e)->work_18, 0x4D8000);
 literal	src/game/area/area_43.cpp	0x800000	1	tE->height = static_cast<std::int32_t>(static_cast<U>(tO->height) + 0x800000u);
-literal	src/game/area/area_49.cpp	0x4D8000	1	if (x == 0x4D8000 && Cond_ByteFD == 0) AH_CALL(Area49_SwapFlags2To3)();
+literal	src/game/area/area_49.cpp	0x4D8000	1	if (x == 0x4D8000 && Area_ZoneId == 0) AH_CALL(Area49_SwapFlags2To3)();
 literal	src/game/area/area_51.cpp	0x5FD001	1	const bool on = bof3::PatchBytes(" ", 0x5FD001, &was, &is, 1);
 literal	src/game/area/area_52.cpp	0x668000	1	extern " " void __cdecl Area52_MoveBlockB(void) { MoveBlock(0x668000); }
 literal	src/game/area/area_52.cpp	0x688000	1	extern " " void __cdecl Area52_MoveBlockA(void) { MoveBlock(0x688000); }
@@ -636,14 +636,14 @@ literal	src/game/core/title_states.cpp	0x5A99AD	1	case 0x5A99AD: return f(&StubT
 literal	src/game/core/title_states.cpp	0x5A99AD	1	constexpr Call kMenuCalls[] = {{0xa, 0x4624d0}, {0x11, 0x4df820}, {0x1d, 0x5a9914}, {0x25, 0x5a99ad}};
 literal	src/game/core/transition.cpp	0x4981F1	1	{0x4981F1, 0x4983F1},
 literal	src/game/core/transition.cpp	0x4983F1	1	{0x4981F1, 0x4983F1},
-literal	src/game/core/transition.cpp	0x7E0680	1	constexpr std::uint32_t kYaw = 0x929EC8, kPitch = 0x929ECC, kYawCopy = 0x7E0680, kPitchCopy = 0x7E0684;
-literal	src/game/core/transition.cpp	0x7E0684	1	constexpr std::uint32_t kYaw = 0x929EC8, kPitch = 0x929ECC, kYawCopy = 0x7E0680, kPitchCopy = 0x7E0684;
+literal	src/game/core/transition.cpp	0x7E0680	1	constexpr std::uint32_t kPitch = 0x929EC8, kYaw = 0x929ECC, kPitchCopy = 0x7E0680, kYawCopy = 0x7E0684;
+literal	src/game/core/transition.cpp	0x7E0684	1	constexpr std::uint32_t kPitch = 0x929EC8, kYaw = 0x929ECC, kPitchCopy = 0x7E0680, kYawCopy = 0x7E0684;
 literal	src/game/core/transition.cpp	0x904AA0	1	constexpr std::uint32_t kBattleBytes = 0x904AA0;
 literal	src/game/core/transition.cpp	0x905DA0	1	constexpr std::uint32_t kMode11Bytes = 0x905DA0;
-literal	src/game/core/transition.cpp	0x929EC8	1	constexpr std::uint32_t kCameraYaw = 0x929EC8;
-literal	src/game/core/transition.cpp	0x929EC8	1	constexpr std::uint32_t kYaw = 0x929EC8, kPitch = 0x929ECC, kYawCopy = 0x7E0680, kPitchCopy = 0x7E0684;
-literal	src/game/core/transition.cpp	0x929ECC	1	constexpr std::uint32_t kCameraAngle = 0x929ECC;
-literal	src/game/core/transition.cpp	0x929ECC	1	constexpr std::uint32_t kYaw = 0x929EC8, kPitch = 0x929ECC, kYawCopy = 0x7E0680, kPitchCopy = 0x7E0684;
+literal	src/game/core/transition.cpp	0x929EC8	1	constexpr std::uint32_t kCameraPitch = 0x929EC8;
+literal	src/game/core/transition.cpp	0x929EC8	1	constexpr std::uint32_t kPitch = 0x929EC8, kYaw = 0x929ECC, kPitchCopy = 0x7E0680, kYawCopy = 0x7E0684;
+literal	src/game/core/transition.cpp	0x929ECC	1	constexpr std::uint32_t kCameraYaw = 0x929ECC;
+literal	src/game/core/transition.cpp	0x929ECC	1	constexpr std::uint32_t kPitch = 0x929EC8, kYaw = 0x929ECC, kPitchCopy = 0x7E0680, kYawCopy = 0x7E0684;
 literal	src/game/crt_rest.cpp	0x58F000	1	if (at - ::bof3::ImageBase() < 0x58F000u)
 literal	src/game/crt_rest.cpp	0x58F000	1	if (at - image < 0x58F000u)
 literal	src/game/d3d_draw_callees.h	0x5C41D8	1	constexpr rdata::Const kHalf{0x5C41D8};
@@ -664,14 +664,14 @@ literal	src/game/effect/effect_kind_09.cpp	0x638000	1	rv::As<records::EffectObje
 literal	src/game/effect/effect_kind_18.cpp	0x5D0000	1	SH_CALL(MapView_LinkPrimAt)(0x5D0000, 0x340000, 0, 0x48);
 literal	src/game/effect/effect_kind_18_sub_0d.cpp	0x800000	1	SH_CALL(EffectKind18Sub0B_DrawTiles)(-0x180, 0x800000);
 literal	src/game/effect/effect_kind_18_sub_0d.cpp	0x800000	1	SH_CALL(EffectKind18Sub0B_DrawTiles)(rv::Current<records::EffectObject>()->height, 0x800000);
-literal	src/game/effect/effect_kind_18_sub_0d.cpp	0x848000	1	SH_CALL(EffectKind18_0A_DrawDoor)(0x400, 0x848000, 0x10);
-literal	src/game/effect/effect_kind_18_sub_0d.cpp	0x858000	1	SH_CALL(EffectKind18_0A_DrawDoor)(0, 0x858000, 0);
-literal	src/game/effect/effect_kind_18_sub_0d.cpp	0x858000	1	SH_CALL(EffectKind18_0A_DrawDoor)(0x400, 0x858000, 0x10);
-literal	src/game/effect/effect_kind_18_sub_0d.cpp	0x858000	1	SH_CALL(EffectKind18_0A_DrawDoor)(Div256(n), 0x858000, n > 0x30 ? 0x10u : 0u);
-literal	src/game/effect/effect_kind_18_sub_0d.cpp	0x878000	1	SH_CALL(EffectKind18_0A_DrawDoor)(0x800, 0x878000, 1);
-literal	src/game/effect/effect_kind_18_sub_0d.cpp	0x878000	1	SH_CALL(EffectKind18_0A_DrawDoor)(0xC00, 0x878000, 0x11);
-literal	src/game/effect/effect_kind_18_sub_0d.cpp	0x878000	1	SH_CALL(EffectKind18_0A_DrawDoor)(Div256(n + 0x80), 0x878000, (n > 0x30 ? 0x10u : 0u) + 1);
-literal	src/game/effect/effect_kind_18_sub_0d.cpp	0x888000	1	SH_CALL(EffectKind18_0A_DrawDoor)(0xC00, 0x888000, 0x11);
+literal	src/game/effect/effect_kind_18_sub_0d.cpp	0x848000	1	SH_CALL(EffectKind18Sub0A_DrawDoor)(0x400, 0x848000, 0x10);
+literal	src/game/effect/effect_kind_18_sub_0d.cpp	0x858000	1	SH_CALL(EffectKind18Sub0A_DrawDoor)(0, 0x858000, 0);
+literal	src/game/effect/effect_kind_18_sub_0d.cpp	0x858000	1	SH_CALL(EffectKind18Sub0A_DrawDoor)(0x400, 0x858000, 0x10);
+literal	src/game/effect/effect_kind_18_sub_0d.cpp	0x858000	1	SH_CALL(EffectKind18Sub0A_DrawDoor)(Div256(n), 0x858000, n > 0x30 ? 0x10u : 0u);
+literal	src/game/effect/effect_kind_18_sub_0d.cpp	0x878000	1	SH_CALL(EffectKind18Sub0A_DrawDoor)(0x800, 0x878000, 1);
+literal	src/game/effect/effect_kind_18_sub_0d.cpp	0x878000	1	SH_CALL(EffectKind18Sub0A_DrawDoor)(0xC00, 0x878000, 0x11);
+literal	src/game/effect/effect_kind_18_sub_0d.cpp	0x878000	1	SH_CALL(EffectKind18Sub0A_DrawDoor)(Div256(n + 0x80), 0x878000, (n > 0x30 ? 0x10u : 0u) + 1);
+literal	src/game/effect/effect_kind_18_sub_0d.cpp	0x888000	1	SH_CALL(EffectKind18Sub0A_DrawDoor)(0xC00, 0x888000, 0x11);
 literal	src/game/effect/effect_kind_18_sub_10.cpp	0x400000	1	y -= 0x400000u;
 literal	src/game/effect/effect_kind_18_sub_10.cpp	0x418000	1	ground = SH_CALL(AreaMap_Elevation)(0x418000, static_cast<std::int32_t>(ez));
 literal	src/game/effect/effect_kind_18_sub_10.cpp	0x418000	1	std::int32_t ground = SH_CALL(AreaMap_Elevation)(0x418000, static_cast<std::int32_t>(ez));
@@ -731,7 +731,7 @@ literal	src/game/effect/effect_kind_5f.cpp	0x510000	1	Placed(0x510000, 0x420000,
 literal	src/game/effect/effect_kind_5f.cpp	0x800000	2	Add(0x14, 0x800000);
 literal	src/game/effect/effect_kind_5f.cpp	0x800000	1	rv::Store<std::uint32_t>(rv::As<records::EffectObject>(S())->step_y, 0x800000);
 literal	src/game/effect/effect_kind_63.cpp	0x418000	1	rv::Current<records::EffectObject>()->z = 0x418000;
-literal	src/game/effect/effect_kind_64.cpp	0x800000	1	rv::Store<std::uint32_t>(rv::As<records::EffectObject>(S())->angle[2], static_cast<std::uint32_t>(ObjTrio[0].height) + 0x800000u);
+literal	src/game/effect/effect_kind_64.cpp	0x800000	1	rv::Store<std::uint32_t>(rv::As<records::EffectObject>(S())->angle[2], static_cast<std::uint32_t>(Party_Members[0].height) + 0x800000u);
 literal	src/game/effect/effect_kind_69.cpp	0x548000	1	rv::Current<records::EffectObject>()->z = 0x548000;
 literal	src/game/effect/effect_kind_6e.cpp	0x420000	1	SetUL(r + 0x20, (0x420000u - z) << 7);
 literal	src/game/effect/effect_kind_6f.cpp	0x440000	1	rv::Current<records::EffectObject>()->z = 0x440000;
@@ -748,7 +748,7 @@ literal	src/game/effect/effect_kind_9c.cpp	0x718000	1	SetUL(low + 4, 0x718000);
 literal	src/game/effect/effect_kind_9c.cpp	0x718000	1	SetUL(p + 4, 0x718000);
 literal	src/game/effect/effect_kind_9c.cpp	0x718000	1	rv::Store<std::uint32_t>(rv::As<records::EffectWork>(S())->work_10, 0x718000);
 literal	src/game/effect/effect_kind_9c.cpp	0x740000	1	rv::Current<records::EffectObject>()->z = 0x740000;
-literal	src/game/effect/effect_kind_a0.cpp	0x800000	1	rv::Store<std::uint32_t>(rv::As<records::EffectObject>(S())->angle[2], static_cast<std::uint32_t>(ObjTrio[0].height) + 0x800000u);
+literal	src/game/effect/effect_kind_a0.cpp	0x800000	1	rv::Store<std::uint32_t>(rv::As<records::EffectObject>(S())->angle[2], static_cast<std::uint32_t>(Party_Members[0].height) + 0x800000u);
 literal	src/game/effect/effect_kind_ae.cpp	0x800000	1	rv::As<records::EffectObject>(s)->height = static_cast<std::uint32_t>(rv::As<records::EffectObject>(s)->height) + 0x800000u;
 literal	src/game/effect/frame_callees.cpp	0x454AD0	1	{" ", 0x454AD0, 0x1EB, {}, 0},
 literal	src/game/effect/frame_callees.cpp	0x455250	1	{" ", 0x455250, 0x32, {{0x18, 0x455300}}, 1},
@@ -863,7 +863,7 @@ literal	src/game/field/field_4.cpp	0x9039A3	1	constexpr std::uint32_t kFlagsLo =
 literal	src/game/field/field_4.cpp	0x905BA4	1	constexpr std::uint32_t kFlagsLo = 0x9039A2, kFlagsHi = 0x9039A3, kFlags2Lo = 0x905BA4, kFlags2Hi = 0x905BA5;
 literal	src/game/field/field_4.cpp	0x905BA5	1	constexpr std::uint32_t kFlagsLo = 0x9039A2, kFlagsHi = 0x9039A3, kFlags2Lo = 0x905BA4, kFlags2Hi = 0x905BA5;
 literal	src/game/field/field_6.cpp	0x410000	1	AreaEntry_PendingZ = 0x410000;
-literal	src/game/field/field_6.cpp	0x410000	1	ObjTrio[0].z = 0x410000;
+literal	src/game/field/field_6.cpp	0x410000	1	Party_Members[0].z = 0x410000;
 literal	src/game/field/field_6.cpp	0x660B84	2	: " "(0x8034E0 & 0xFFFF), " "(0x8034E0 >> 16), " "(0x660B84 & 0xFFFF), " "(0x660B84 >> 16));
 literal	src/game/field/field_6.cpp	0x660B84	2	: " "(0x8034E0), " "(0x660B84));
 literal	src/game/field/field_6.cpp	0x660BD4	2	: " "(0x8034E0 & 0xFFFF), " "(0x8034E0 >> 16), " "(0x660BD4 & 0xFFFF), " "(0x660BD4 >> 16));
@@ -1476,7 +1476,7 @@ literal	src/game/field_s_callees.h	0x7E1BEC	1	constexpr std::uint32_t kPressed =
 literal	src/game/field_s_callees.h	0x802DC0	1	constexpr std::uint32_t kLeaderName = 0x802DC0;
 literal	src/game/field_s_callees.h	0x904062	1	constexpr std::uint32_t kPartyList = 0x904062;
 literal	src/game/field_s_callees.h	0x904065	1	constexpr std::uint32_t kPartyList2 = 0x904065;
-literal	src/game/field_s_callees.h	0x904574	1	constexpr std::uint32_t kSharedList = 0x904574;
+literal	src/game/field_s_callees.h	0x904574	1	constexpr std::uint32_t kSkillNotes = 0x904574;
 literal	src/game/field_s_callees.h	0x904BA0	1	constexpr std::uint32_t kPrintBuf = 0x904BA0;
 literal	src/game/field_s_callees.h	0x904EFC	1	constexpr std::uint32_t kArea = 0x904EFC;
 literal	src/game/field_s_callees.h	0x929F04	1	constexpr std::uint32_t kTimer = 0x929F04;
@@ -1491,15 +1491,12 @@ literal	src/game/magic/elem_breath_mote.cpp	0x400000	1	lift = 0x400000;
 literal	src/game/magic/elem_breath_mote.cpp	0x800000	1	lift = 0x800000;
 literal	src/game/magic/elem_strike.cpp	0x800000	1	rv::Store(rv::Current<records::BattleTask>()->height, static_cast<std::int32_t>(static_cast<std::uint32_t>(rv::As<records::SpriteHead>(Pointer(::bof3::Img(BattleOdds_ActorObject_addr)))->height) + 0x800000u));
 literal	src/game/magic/evil_eye_beam.cpp	0x800000	1	static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::uint32_t>(rv::As<records::SpriteHead>(src)->height) + 0x800000u) >> 0x11);
+literal	src/game/magic/fireblast.cpp	0x812980	1	constexpr std::uint32_t kClut = 0x812980;
+literal	src/game/magic/fireblast.cpp	0x812980	1	constexpr std::uint32_t kClutRow = 0x812980;
+literal	src/game/magic/fireblast.cpp	0x812B80	1	constexpr std::uint32_t kClutEnd = 0x812B80;
 literal	src/game/magic/intimidate_trail.cpp	0x800000	1	StepTowardSource(src, 0x800000u, 0xC0);
 literal	src/game/magic/intimidate_trail.cpp	0x800000	1	dy = 0x800000;
 literal	src/game/magic/lavaburst_child.cpp	0x600000	1	rv::Store(ts->work_20, 0x600000);
-literal	src/game/magic/magic_087.cpp	0x800000	1	rv::Store(tt->height, static_cast<std::int32_t>(static_cast<std::uint32_t>(m_rec->height) + 0x800000u));
-literal	src/game/magic/magic_087.cpp	0x800000	1	rv::Store(tt->height, static_cast<std::int32_t>(static_cast<std::uint32_t>(te->height) + 0x800000u));
-literal	src/game/magic/magic_087.cpp	0x812980	1	constexpr std::uint32_t kClutRow = 0x812980;
-literal	src/game/magic/magic_092.cpp	0x812980	1	constexpr std::uint32_t kClut = 0x812980;
-literal	src/game/magic/magic_092.cpp	0x812980	1	constexpr std::uint32_t kClutRow = 0x812980;
-literal	src/game/magic/magic_092.cpp	0x812B80	1	constexpr std::uint32_t kClutEnd = 0x812B80;
 literal	src/game/magic/magic_ball.cpp	0x800000	2	rv::Store(rv::Current<records::BattleTask>()->height, I32(U32(Owner() + 0x3C) + 0x800000u));
 literal	src/game/magic/magic_fx_4.cpp	0x7F1BAC	1	constexpr std::uint32_t kPoolEnd = 0x7F1BAC;
 literal	src/game/magic/magma_breath_record.cpp	0x800000	1	rv::Store(ts->height, static_cast<std::int32_t>(U(rv::As<records::SpriteHead>(actor)->height) + 0x800000u));
@@ -1509,6 +1506,9 @@ literal	src/game/magic/revive.cpp	0x800000	1	rv::Store(rv::Current<records::Batt
 literal	src/game/magic/shadow_mote.cpp	0x800000	1	SetLong(Cur() + 0x18, Add(rv::As<records::SpriteHead>(OwnerMagicS29())->height, 0x800000));
 literal	src/game/magic/shadow_mote.cpp	0x800000	1	if (Long(Cur() + 8) >= 0x800000) IncMagicS29(Cur()[2]);
 literal	src/game/magic/shadow_mote.cpp	0x800000	1	rv::Store(ts->height, Add(ts->height, 0x800000));
+literal	src/game/magic/silence.cpp	0x800000	1	rv::Store(tt->height, static_cast<std::int32_t>(static_cast<std::uint32_t>(m_rec->height) + 0x800000u));
+literal	src/game/magic/silence.cpp	0x800000	1	rv::Store(tt->height, static_cast<std::int32_t>(static_cast<std::uint32_t>(te->height) + 0x800000u));
+literal	src/game/magic/silence.cpp	0x812980	1	constexpr std::uint32_t kClutRow = 0x812980;
 literal	src/game/magic/tornado_mote.cpp	0x400000	1	SpawnRing(2, 2, 0xC0, 0x400000);
 literal	src/game/magic/tornado_mote.cpp	0x800000	1	SpawnRing(0, 3, 0x80, 0x800000);
 literal	src/game/magic/tsunami_wave.cpp	0x880000	1	rv::Store(rv::Current<records::BattleTask>()->z, static_cast<std::int32_t>(U(Field_Kind2Z) + 0x880000u));
@@ -1813,7 +1813,7 @@ literal	src/game/scena_sc1_callees.h	0x7DEE44	1	constexpr std::uint32_t kChoiceB
 literal	src/game/scena_sc1_callees.h	0x7DEE48	1	constexpr std::uint32_t kChoiceWord = 0x7DEE48;
 literal	src/game/scena_sc1_callees.h	0x903848	1	constexpr std::uint32_t kCounters = 0x903848;
 literal	src/game/scena_sc1_callees.h	0x903A7B	1	constexpr std::uint32_t kMemberRecords = 0x903A7B;
-literal	src/game/scena_sc1_callees.h	0x90410C	1	constexpr std::uint32_t kStoryFlags = 0x90410C;
+literal	src/game/scena_sc1_callees.h	0x90410C	1	constexpr std::uint32_t kPassageFinds = 0x90410C;
 literal	src/game/scena_sc1_callees.h	0x929EC2	1	constexpr std::uint32_t kShopByteC = 0x929EC2;
 literal	src/game/scena_sc2_callees.h	0x7DEE44	1	constexpr std::uint32_t kChoiceBits = 0x7DEE44;
 literal	src/game/scena_sc2_callees.h	0x903848	1	constexpr std::uint32_t kCounters = 0x903848;
@@ -1830,7 +1830,7 @@ literal	src/game/scena_sc3_callees.h	0x903849	1	constexpr std::uint32_t kCounter
 literal	src/game/scena_sc3_callees.h	0x9039A2	1	constexpr std::uint32_t kScriptFlags = 0x9039A2;
 literal	src/game/scena_sc3_callees.h	0x9039A3	1	constexpr std::uint32_t kScriptFlagsHi = 0x9039A3;
 literal	src/game/scena_sc3_callees.h	0x929EC2	1	constexpr std::uint32_t kMemberCount2 = 0x929EC2;
-literal	src/game/scena_sc3_callees.h	0x929ECC	1	constexpr std::uint32_t kPitch = 0x929ECC;
+literal	src/game/scena_sc3_callees.h	0x929ECC	1	constexpr std::uint32_t kYaw = 0x929ECC;
 literal	src/game/scena_sc3_callees.h	0x937F98	1	constexpr std::uint32_t kPendingKind = 0x937F98;
 literal	src/game/scena_sc5_callees.h	0x661018	1	constexpr std::uint32_t kMemberBytes = 0x661018;
 literal	src/game/scena_sc5_callees.h	0x7DEE44	1	constexpr std::uint32_t kMsgFlags = 0x7DEE44;
@@ -1878,7 +1878,7 @@ literal	src/game/scena_sc7_callees.h	0x9039A3	1	constexpr std::uint32_t kScriptF
 literal	src/game/scena_sc7_callees.h	0x9039F0	1	constexpr std::uint32_t kDrawPool = 0x9039F0;
 literal	src/game/scena_sc7_callees.h	0x904554	1	constexpr std::uint32_t kKeyItems = 0x904554;
 literal	src/game/scena_sc7_callees.h	0x904CE0	1	constexpr std::uint32_t kTextRecords = 0x904CE0;
-literal	src/game/scena_sc7_callees.h	0x929ECC	1	constexpr std::uint32_t kPitch = 0x929ECC;
+literal	src/game/scena_sc7_callees.h	0x929ECC	1	constexpr std::uint32_t kYaw = 0x929ECC;
 literal	src/game/scena_sc9a_callees.h	0x7E11E0	1	constexpr std::uint32_t kEffects = 0x7E11E0;
 literal	src/game/scena_sc9a_callees.h	0x8034E4	1	constexpr std::uint32_t kRun = 0x8034E4;
 literal	src/game/scena_sc9a_callees.h	0x8034E6	1	constexpr std::uint32_t kTimer = 0x8034E6;
@@ -2175,12 +2175,12 @@ literal	src/game/scenario/scena_14_2.cpp	0x630000	1	ChangeArea(0xA7, 0x280000, 0
 literal	src/game/scenario/scena_14_2.cpp	0x728000	1	SH_AT(PlaceFn, scena_sc13::at::kPartyPlace.v)(0xB8000, 0x728000, 0x25);
 literal	src/game/scenario/scena_14_2.cpp	0x738000	1	if (!Flag(0x10) && xw == 0x738000 && In(z16, 0x36, 2)) return Hit(4, 0);
 literal	src/game/scenario/scena_14_2.cpp	0x748000	1	case 0x33: Visit(0x78, 0x1F8000, 0x748000, 0, 0x34); return;
-literal	src/game/scenario/scena_15_2.cpp	0x418000	1	if (Area() == 0xAE && Cond_ByteFD == 0 && x == 0x418000 && static_cast<std::uint16_t>(zcell - 0x22) < 3) {
+literal	src/game/scenario/scena_15_2.cpp	0x418000	1	if (Area() == 0xAE && Area_ZoneId == 0 && x == 0x418000 && static_cast<std::uint16_t>(zcell - 0x22) < 3) {
 literal	src/game/scenario/scena_15_2.cpp	0x440000	1	ChangeArea(0xAE, 0x440000, 0x38000, 0x82);
 literal	src/game/scenario/scena_15_2.cpp	0x440000	1	SH_CALL(Scena15_SpawnMarker)(0x440000, 0x20000, 4, 0xFF, 0);
 literal	src/game/scenario/scena_15_2.cpp	0x440000	1	if (Test(2) && !Test(3)) SH_CALL(Scena15_SpawnMarker)(0x440000, 0x20000, 0xC, 6, 1);
 literal	src/game/scenario/scena_15_2.cpp	0x440000	1	if (x < 0x440000) return 0;
-literal	src/game/scenario/scena_15_2.cpp	0x470000	1	if (Cond_ByteFD == 1 && !Test(1) && z > 0x470000) {
+literal	src/game/scenario/scena_15_2.cpp	0x470000	1	if (Area_ZoneId == 1 && !Test(1) && z > 0x470000) {
 literal	src/game/scenario/scena_15_2.cpp	0x520000	1	SH_CALL(Scena15_SpawnMarker)(0x520000, 0x2F0000, 5, 2, 0);
 literal	src/game/scenario/scena_15_2.cpp	0x530000	1	if (x > 0x530000) return 0;
 literal	src/game/scenario/scena_15_2.cpp	0x610000	1	ChangeArea(0xAD, 0x2E0000, 0x610000, 0);
@@ -2196,7 +2196,7 @@ literal	src/game/scenario/scena_15_2.cpp	0x903848	1	constexpr uint32_t kCounter0
 literal	src/game/scenario/scena_15_2.cpp	0x903849	1	constexpr uint32_t kCounter1 = 0x903849;
 literal	src/game/scenario/scena_15_2.cpp	0x90384B	1	constexpr uint32_t kCounter3 = 0x90384B;
 literal	src/game/scenario/scena_15_2.cpp	0x929ECC	1	constexpr uint32_t kAngle2 = 0x929ECC;
-literal	src/game/scenario/scena_16_2.cpp	0x400000	1	ObjTrio[0].z = 0x400000;
+literal	src/game/scenario/scena_16_2.cpp	0x400000	1	Party_Members[0].z = 0x400000;
 literal	src/game/scenario/scena_16_2.cpp	0x430000	1	g.change_area(2, 0x340000, 0x430000, 3);
 literal	src/game/scenario/scena_16_2.cpp	0x440000	1	g.change_area(4, 0x440000, 0x80000, 5);
 literal	src/game/scenario/scena_17.cpp	0x540000	1	Field_Kind2X = 0x540000;

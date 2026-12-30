@@ -25,8 +25,8 @@ Addresses, sizes, counts, symbol and file names only (CLAUDE.md rule 1).
 | `EffectKind0F_PanelTitles` `0x653EA0..0x653EB4` (D286) | FR, DE | **FIXED under the layer** | kind 16 tag 3 (`fishing_headings`), drawn by ours centred (section 1) |
 | `Equip_SlotIcons` labels `0x663668..0x66367C` | FR, DE | **FIXED under the layer** | label group 21 (section 2.2) |
 | `Equip_SlotIcons` `0x663660..0x663668` (the slot-icon table before the labels) | DE | **handed to TW**: a game value, verbatim in DE's `START.EMI` / `STATUS.EMI` | section 2.2 |
-| `SharedList_SortSteps+0xC` `0x664288..0x664290` | FR, DE | **FIXED under the layer** | label group 22 |
-| `SharedList_SortSteps+0xC` `0x664290..0x664298` (`SKILL`) | FR, DE | **HARMLESS**: nothing in `BOF3.exe` reads it | section 2.3 |
+| `SkillNotes_SortSteps+0xC` `0x664288..0x664290` | FR, DE | **FIXED under the layer** | label group 22 |
+| `SkillNotes_SortSteps+0xC` `0x664290..0x664298` (`SKILL`) | FR, DE | **HARMLESS**: nothing in `BOF3.exe` reads it | section 2.3 |
 | `MenuList_GeneWinSteps+0x25` / `+0x27` `0x66B1F1..0x66B1F8` | FR, DE | **FIXED under the layer** | label group 23 |
 | `CommuRank_Modes+0x8C` `0x653200..0x653210` (D289) | all 7 | **FIXED** on every Latin build; JP builds D280's | group 16's slots (section 3) |
 | `Encounter_SlotChance+0x38` `0x669CE8..0x669CED` | all 7 | **FIXED since DIV-0118** on the four Western PSX builds (the census missed it); **now PSP-EU**; JP builds D280's | group 17, PSP-EU from `BOOT.BIN` (section 4.1) |
@@ -103,7 +103,7 @@ exactly the readers listed, no pointer to it in `.data`).
 | `0x663668` (8) | `Menu_DrawEquipPanel` `0x573A80` (`push` `0x573A9F`) | the PC's | the PC's | re-worded (4 letters) | `START.EMI`, right after the label tail groups 1 and 2 already anchor on |
 | `0x663670` (4) | `Menu_DrawExpPanel` `0x573BF0` (`mov eax` `0x573C2E`) | the PC's | the PC's | the PC's | the same, next slot |
 | `0x663674` (8) | the same (`mov eax` `0x573C3C`) | the PC's | re-worded (5) | re-worded (4) | the same, next slot |
-| `0x664288` (8) | `SharedList_DrawList` `0x585090` (`push` `0x5852A4`, `0x5852AE`) | the PC's | re-worded (5) | re-worded (5) | `SHOP.EMI`, the slot before group 9's `SKILL` slot |
+| `0x664288` (8) | `SkillNotes_DrawList` `0x585090` (`push` `0x5852A4`, `0x5852AE`) | the PC's | re-worded (5) | re-worded (5) | `SHOP.EMI`, the slot before group 9's `SKILL` slot |
 | `0x66B1F0` (8) | `MenuList_GeneWinDraw` `0x59AE00` (`push` `0x59B046`, `0x59B050`) | the PC's | re-worded (4, an accent) | re-worded (3) | `STATUS.EMI`, after the 16 bytes the PC has at `0x66B1E0`; its twin reads it (US `0x801EB250`, FR `0x801EB09C`, DE `0x801EB108`, a call with the title in `$a0`, the PC's `Text_CharCount` for its centring) |
 
 Decided row by row: a layer entry for each, not the module's widths. Every
@@ -462,7 +462,7 @@ neighbouring places' displacement. 115 distinct rows over the seven builds.
 |---|---|---|---|---|---|
 | `CommuRank_Modes+0x8C..+0x528`: the 60 faerie names (16 bytes at `0x653200 + 20 r`) | all 7 | text (glyph codes) | 2..8 glyph bytes each, the rest zero; read through `CommuSim_AddRecord`'s `[ecx*4 + 0x653200]` | group 16 on a Latin layer; under `ja-JP` none (D280) | read 2026-10-27: rows 3, 12 and 19 through `CommuSim_AddRecord` <- `CommuSim_AreaEnter` on `fairyVillage`, US-only install (the day's validation, `away1027\int\gw_report_fairyVillage.txt`) |
 | `ConfigScreen_OpenStates+0x24..` `0x6536F8..0x653808` | all 7 | text with its layout bytes | 17 records of 16: two layout bytes, then glyph codes | `convert_config` / `convert_config_psp` (17 records, PSP 15) | not seen read |
-| `EffectKind0F_PanelTitles`, `Equip_SlotIcons+0x8` / `+0x14`, `SharedList_SortSteps+0xC`, `MenuList_GeneWinSteps+0x25` / `+0x27` | FR, DE | text (ASCII) | sections 1, 2 | kind 16 tag 3; groups 21, 22, 23 | not seen read |
+| `EffectKind0F_PanelTitles`, `Equip_SlotIcons+0x8` / `+0x14`, `SkillNotes_SortSteps+0xC`, `MenuList_GeneWinSteps+0x25` / `+0x27` | FR, DE | text (ASCII) | sections 1, 2 | kind 16 tag 3; groups 21, 22, 23 | not seen read |
 | `Cursor_Hidden+0x2C`, `+0x4C` (`0x65DA78`, `0x65DA98`) | all 7 | text (GBK) | the window title and the missing-disc box | ours: DIV-0039 draws English, the bytes are not used | not seen read |
 | The string pool `0x669CCC..0x66A450`: `AreaW0b_ItemNameKey`, `BattleE1_GuestHeadOut`, `Battle_CommandLabels`, `Battle_CommandLabelPointers+0x1C`, `BattleActions_TextCounter+..`, `CommuName_RecordNames+0x1C`, `Effect1b_ToggleText+..`, `Menu_Verbs+..`, `Magic080_TextPointers+0x18`, `Pause_LinesGame+0x8` | all 7 | text (glyph codes, ASCII) | each a string or a fixed-width slot behind a pointer table of its reader (`loc_build.py`'s group comments name each address) | groups 1..24 (`loc_build.py`), `char_names.cpp` (`0x669CD8`, `0x669CE0`), the pause lines DIV-0038 (`pause_text.cpp`); the JP builds' pool: D280 | read and written by the layer: `Battle_CommandLabels`, `Effect1b_ToggleText+0xE` / `+0x60`, `Menu_Verbs+0xF4`, `Magic080_TextPointers+0x18` |
 | `language-zero` rows (`0x6531F4`, `0x653200` JP, `0x669CCC`, `0x669CE8` JP, `0x66A094`, `0x66A098` JP) | as listed | text | `exe_tables.LANGUAGE_ZERO` | none (sections 3, 4; `0x669CCC` the empty slot's text, read in every sweep) | `0x669CCC` read |

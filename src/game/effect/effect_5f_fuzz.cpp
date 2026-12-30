@@ -312,8 +312,8 @@ void Leader(std::int32_t x, std::int32_t z) {
     const std::int32_t dz = static_cast<std::int32_t>(sh::Next() % 6) - 2;
     const U fx = PickOf(0, 0x8000, 0xFFFF, 0x7FFF, sh::Next() & 0xFFFF);
     const U fz = PickOf(0, 0x8000, 0xFFFF, 0x7FFF, sh::Next() & 0xFFFF);
-    SetLong(Mem(ObjTrio_addr + 0x34), static_cast<std::int32_t>((static_cast<U>(x + dx) << 16) | fx));
-    SetLong(Mem(ObjTrio_addr + 0x38), static_cast<std::int32_t>((static_cast<U>(z + dz) << 16) | fz));
+    SetLong(Mem(Party_Members_addr + 0x34), static_cast<std::int32_t>((static_cast<U>(x + dx) << 16) | fx));
+    SetLong(Mem(Party_Members_addr + 0x38), static_cast<std::int32_t>((static_cast<U>(z + dz) << 16) | fz));
 }
 
 // The party for EffectKind18Sub42_MemberNear: a count below four, records in
@@ -459,7 +459,7 @@ void Disturb(U h) {
     case 1: SetWord(s + 0x30, (v & 1) ? 0u : v >> 1); break;
     case 2: SetWord(s + 0x3E, (v & 1) ? 0x80u : v >> 1); break;
     case 3: Cond_ByteFE = static_cast<unsigned char>((v & 1) ? 0x20u : v >> 1); break;
-    case 4: SetLong(Mem((v & 1) ? (ObjTrio_addr + 0x34) : (ObjTrio_addr + 0x38)), static_cast<std::int32_t>(v)); break;
+    case 4: SetLong(Mem((v & 1) ? (Party_Members_addr + 0x34) : (Party_Members_addr + 0x38)), static_cast<std::int32_t>(v)); break;
     case 5: s[0xB] = static_cast<unsigned char>(v); break;
     default: break;
     }

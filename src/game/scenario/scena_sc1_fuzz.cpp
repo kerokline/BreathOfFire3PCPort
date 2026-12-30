@@ -332,7 +332,7 @@ void Seed(unsigned k) {
     if (sh::Half()) SetWordAt(0x7E1BEC, SH_PICK(0, 0x40, 0x41));
     if (sh::Often()) M(0x929EC0)[0] = static_cast<unsigned char>(SH_PICK(2, 3, 1, 4));
     if (sh::Half()) SetWordAt(MoveScript_PartyRecords_addr + 0x66, SH_PICK(0, 1, 0x6C, 0x6D, 0xB2, 0xB3, 0xFFFF));
-    if (sh::Half()) M(0x8034F1)[0] = 4;    // Cond_ByteFD
+    if (sh::Half()) M(0x8034F1)[0] = 4;    // Area_ZoneId
     if (sh::Half()) SetWordAt(at::kChoiceWord, 2);
     if (sh::Half()) M(at::kChoiceBits)[0] |= 2;
     // The leader's cell words and position (Scena01_Scene08 / 09's places).

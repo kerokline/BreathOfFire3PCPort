@@ -704,7 +704,7 @@ void SelfTest() {
     for (int i = 0; i < 3; ++i)
         draws[i] = Clone(handlers[i].name, handlers[i].base, handlers[i].size, handlers[i].sites, handlers[i].n_sites);
     void* item_list = Clone("BattleMenu_DrawItemList", 0x59CD00, 0x4F2, kItemListSites, 25);
-    void* skill_list = Clone("BattleMenu_DrawSkillList", 0x59D200, 0x436, kSkillListSites, 23);
+    void* skill_list = Clone("BattleMenu_DrawAbilityList", 0x59D200, 0x436, kSkillListSites, 23);
     void* tint = Clone("AreaMap_TintClut", 0x573050, 0x28, kTintSites, 2);
 
     const int n_all = static_cast<int>(sizeof g_all / sizeof g_all[0]);
@@ -719,14 +719,14 @@ void SelfTest() {
     Tally tallies[] = {
         {"D3d_DrawPolyG3", 0, 0, 0, 0},          {"D3d_DrawLineG2", 0, 0, 0, 0},
         {"D3d_DrawLineG3", 0, 0, 0, 0},          {"BattleMenu_DrawItemList", 0, 0, 0, 0},
-        {"BattleMenu_DrawSkillList", 0, 0, 0, 0}, {"AreaMap_TintClut", 0, 0, 0, 0},
+        {"BattleMenu_DrawAbilityList", 0, 0, 0, 0}, {"AreaMap_TintClut", 0, 0, 0, 0},
     };
     {
         d3d_fuzz::DeviceSwap swap;
         for (int i = 0; i < 3; ++i) FuzzHandler(tallies[i], handlers[i], draws[i], 20000);
     }
     FuzzList(tallies[3], item_list, As<const void*>(&BattleMenu_DrawItemList), false, 20000);
-    FuzzList(tallies[4], skill_list, As<const void*>(&BattleMenu_DrawSkillList), true, 20000);
+    FuzzList(tallies[4], skill_list, As<const void*>(&BattleMenu_DrawAbilityList), true, 20000);
     FuzzTint(tallies[5], tint, 2000);
 
     g = saved_callees;

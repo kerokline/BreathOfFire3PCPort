@@ -373,7 +373,7 @@ void Seed(unsigned k) {
         Mem(Cond_Flags_addr + 0xd2 + i)[0] = static_cast<unsigned char>(sh::Next() % 5 ? sh::Next() % 9 : sh::Next());
     for (unsigned i = 0; i < 0x12; ++i) Mem(::bof3::Img(at::kGridCells.v) + i)[0] = static_cast<unsigned char>(sh::Next() % 3 ? 0 : sh::Next() | 1);
     for (unsigned i = 0; i < 3; ++i)
-        Mem(ObjTrio_addr + 0x89 + at::kObjStride * i)[0] = static_cast<unsigned char>(sh::Next() % 4 ? sh::Next() % 9 : sh::Next());
+        Mem(Party_Members_addr + 0x89 + at::kObjStride * i)[0] = static_cast<unsigned char>(sh::Next() % 4 ? sh::Next() % 9 : sh::Next());
     // the levels and the EXP the next level is compared with
     for (unsigned i = 0; i < 8; ++i) {
         unsigned char* const c = Mem(CharacterRecords_addr + at::kCharStride * i);

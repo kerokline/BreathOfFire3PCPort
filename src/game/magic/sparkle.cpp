@@ -194,7 +194,7 @@ unsigned char* TaskSlot(unsigned slot) { return Mem(::bof3::Img(BattleTask_Slots
 
 // The originals index the records by the battle index, unchecked: the enemy's
 // by index - 3 (a party index lands below the enemy records).
-unsigned char* PartyRecord(unsigned i) { return Mem(::bof3::Img(ObjTrio_addr) + i * at::kPartyStride); }
+unsigned char* PartyRecord(unsigned i) { return Mem(::bof3::Img(Party_Members_addr) + i * at::kPartyStride); }
 
 unsigned char* EnemyRecord(unsigned battle_index) {
     return Mem(::bof3::Img(Battle_Enemies_addr) + static_cast<std::uint32_t>(static_cast<int>(battle_index) - 3) * at::kEnemyStride);
@@ -267,12 +267,12 @@ struct Pool {
 const Pool kPools[4] = {
     {::bof3::Img(0x685D98), 0x80, ::bof3::Img(0x687398), ::bof3::Img(0x65AE2C), ::bof3::Img(0x65AECC), ::bof3::Img(0x65AF18), ::bof3::Img(0x65AF08), ::bof3::Img(0x65AF10), ::bof3::Img(0x65AF20), bof3::addr::Magic071_SparkleLaunch, bof3::addr::Magic071_SparkleRise, bof3::addr::Magic071_SparkleFade,
      Magic071_SparkleDisc, Magic071_SparkleRaysG2, Magic071_SparkleRaysG3, Magic071_SparkleAlloc, Magic071_SparkleFree},
-    {::bof3::Img(0x6873A0), 0x80, ::bof3::Img(0x6889A0), ::bof3::Img(0x65AF24), ::bof3::Img(0x65AFC4), ::bof3::Img(0x65B010), ::bof3::Img(0x65B000), ::bof3::Img(0x65B008), ::bof3::Img(0x65B018), bof3::addr::Magic072_SparkleLaunch, bof3::addr::Magic072_SparkleRise, bof3::addr::Magic072_SparkleFade,
-     Magic072_SparkleDisc, Magic072_SparkleRaysG2, Magic072_SparkleRaysG3, Magic072_SparkleAlloc, Magic072_SparkleFree},
-    {::bof3::Img(0x6889A8), 0xA0, ::bof3::Img(0x68A528), ::bof3::Img(0x65B01C), ::bof3::Img(0x65B0BC), ::bof3::Img(0x65B0DC), ::bof3::Img(0x65B0D4), ::bof3::Img(0x65B0D8), ::bof3::Img(0x65B0E4), bof3::addr::Magic073_SparkleLaunch, bof3::addr::Magic073_SparkleRise, bof3::addr::Magic073_SparkleFade,
-     Magic073_SparkleDisc, Magic073_SparkleRaysG2, Magic073_SparkleRaysG3, Magic073_SparkleAlloc, Magic073_SparkleFree},
-    {::bof3::Img(0x68A530), 0xA0, ::bof3::Img(0x68C0B0), ::bof3::Img(0x65B0E8), ::bof3::Img(0x65B188), ::bof3::Img(0x65B1A8), ::bof3::Img(0x65B1A0), ::bof3::Img(0x65B1A4), ::bof3::Img(0x65B1B0), bof3::addr::Magic074_SparkleLaunch, bof3::addr::Magic074_SparkleRise, bof3::addr::Magic074_SparkleFade,
-     Magic074_SparkleDisc, Magic074_SparkleRaysG2, Magic074_SparkleRaysG3, Magic074_SparkleAlloc, Magic074_SparkleFree},
+    {::bof3::Img(0x6873A0), 0x80, ::bof3::Img(0x6889A0), ::bof3::Img(0x65AF24), ::bof3::Img(0x65AFC4), ::bof3::Img(0x65B010), ::bof3::Img(0x65B000), ::bof3::Img(0x65B008), ::bof3::Img(0x65B018), bof3::addr::SpellRestore_SparkleLaunch, bof3::addr::SpellRestore_SparkleRise, bof3::addr::SpellRestore_SparkleFade,
+     SpellRestore_SparkleDisc, SpellRestore_SparkleRaysG2, SpellRestore_SparkleRaysG3, SpellRestore_SparkleAlloc, SpellRestore_SparkleFree},
+    {::bof3::Img(0x6889A8), 0xA0, ::bof3::Img(0x68A528), ::bof3::Img(0x65B01C), ::bof3::Img(0x65B0BC), ::bof3::Img(0x65B0DC), ::bof3::Img(0x65B0D4), ::bof3::Img(0x65B0D8), ::bof3::Img(0x65B0E4), bof3::addr::Vitalize_SparkleLaunch, bof3::addr::Vitalize_SparkleRise, bof3::addr::Vitalize_SparkleFade,
+     Vitalize_SparkleDisc, Vitalize_SparkleRaysG2, Vitalize_SparkleRaysG3, Vitalize_SparkleAlloc, Vitalize_SparkleFree},
+    {::bof3::Img(0x68A530), 0xA0, ::bof3::Img(0x68C0B0), ::bof3::Img(0x65B0E8), ::bof3::Img(0x65B188), ::bof3::Img(0x65B1A8), ::bof3::Img(0x65B1A0), ::bof3::Img(0x65B1A4), ::bof3::Img(0x65B1B0), bof3::addr::Vigor_SparkleLaunch, bof3::addr::Vigor_SparkleRise, bof3::addr::Vigor_SparkleFade,
+     Vigor_SparkleDisc, Vigor_SparkleRaysG2, Vigor_SparkleRaysG3, Vigor_SparkleAlloc, Vigor_SparkleFree},
 };
 
 const Pool& k071 = kPools[0];
@@ -305,7 +305,7 @@ void PutFloatMagicS16(unsigned char* a, int v) {
 // (0x802D40, stride 0x14C) below 3, else the enemy index - 3 (0x93B960,
 // stride 0x128), unchecked.
 unsigned char* ActorRecord(unsigned char actor) {
-    if (actor < 3) return Mem(::bof3::Img(ObjTrio_addr) + actor * at::kPartyStride);
+    if (actor < 3) return Mem(::bof3::Img(Party_Members_addr) + actor * at::kPartyStride);
     return Mem(::bof3::Img(Battle_Enemies_addr) + (static_cast<std::uint32_t>(actor) - 3) * at::kEnemyStride);
 }
 
@@ -739,20 +739,20 @@ namespace {
 constexpr std::uint32_t kTask071[6] = {bof3::addr::Magic071_Spawn, bof3::addr::BattleFx_TintActor, bof3::addr::BattleFx_Brighten,
                                        bof3::addr::BattleFx_WaitStep4, bof3::addr::Sparkle_End, bof3::addr::BattleFx_Finish};
 
-constexpr std::uint32_t kTask072[6] = {bof3::addr::Magic072_Spawn, bof3::addr::BattleFx_TintActor, bof3::addr::BattleFx_Brighten,
+constexpr std::uint32_t kTask072[6] = {bof3::addr::SpellRestore_Spawn, bof3::addr::BattleFx_TintActor, bof3::addr::BattleFx_Brighten,
                                        bof3::addr::BattleFx_WaitStep4, bof3::addr::Sparkle_End, bof3::addr::BattleFx_Finish};
 
-constexpr std::uint32_t kTask073[2] = {bof3::addr::Magic073_Spawn, bof3::addr::Magic073_Wait};
+constexpr std::uint32_t kTask073[2] = {bof3::addr::Vitalize_Spawn, bof3::addr::Vitalize_Wait};
 
 // MAGIC131's wait-and-end, group S30's MagicFx_EndWhenChildrenDone (0x4E5200).
-constexpr std::uint32_t kTask074[2] = {bof3::addr::Magic074_Spawn, bof3::addr::MagicFx_EndWhenChildrenDone};
+constexpr std::uint32_t kTask074[2] = {bof3::addr::Vigor_Spawn, bof3::addr::MagicFx_EndWhenChildrenDone};
 
 // The child's six phases: its start, the actor's tint, MAGIC213's brighten
 // (group C1's ActorFx_TintUp, 0x4F4DA0), the wait for four sparkles, the fade,
 // the end.
-constexpr std::uint32_t kActor073[6] = {bof3::addr::Magic073_ActorStart, bof3::addr::ActorFx_Tint, bof3::addr::ActorFx_TintUp, bof3::addr::ActorFx_WaitStep4, bof3::addr::ActorFx_Untint, bof3::addr::ActorFx_End};
+constexpr std::uint32_t kActor073[6] = {bof3::addr::Vitalize_ActorStart, bof3::addr::ActorFx_Tint, bof3::addr::ActorFx_TintUp, bof3::addr::ActorFx_WaitStep4, bof3::addr::ActorFx_Untint, bof3::addr::ActorFx_End};
 
-constexpr std::uint32_t kActor074[6] = {bof3::addr::Magic074_ActorStart, bof3::addr::ActorFx_Tint, bof3::addr::ActorFx_TintUp, bof3::addr::ActorFx_WaitStep4, bof3::addr::ActorFx_Untint, bof3::addr::ActorFx_End};
+constexpr std::uint32_t kActor074[6] = {bof3::addr::Vigor_ActorStart, bof3::addr::ActorFx_Tint, bof3::addr::ActorFx_TintUp, bof3::addr::ActorFx_WaitStep4, bof3::addr::ActorFx_Untint, bof3::addr::ActorFx_End};
 
 void CallCell(std::uint32_t table, unsigned index) {
     CodeFn(Handler, static_cast<std::uint32_t>(move_script::Long(Mem(table + 4 * index))))();
@@ -760,17 +760,17 @@ void CallCell(std::uint32_t table, unsigned index) {
 
 }  // namespace
 
-#define MS16_SPARKLES(N, P)                                                                                        \
-    MS16_EXPORT void __cdecl Magic##N##_SparkleDispatch(void) { Dispatch(P); }                                     \
-    MS16_EXPORT void __cdecl Magic##N##_SparkleUpdate(void) { Update(P, "Magic" #N "_SparkleUpdate"); }            \
-    MS16_EXPORT void __cdecl Magic##N##_SparkleLaunch(void) { Launch(P); }                                         \
-    MS16_EXPORT void __cdecl Magic##N##_SparkleRise(void) { Rise(P); }                                             \
-    MS16_EXPORT void __cdecl Magic##N##_SparkleFade(void) { Fade(P); }                                             \
-    MS16_EXPORT void __cdecl Magic##N##_SparkleRaysG2(unsigned start, unsigned radius) { RaysG2(P, start, radius); } \
-    MS16_EXPORT void __cdecl Magic##N##_SparkleRaysG3(unsigned start, unsigned radius) { RaysG3(P, start, radius); } \
-    MS16_EXPORT void __cdecl Magic##N##_SparkleDisc(void) { Disc(P); }                                             \
-    MS16_EXPORT unsigned char __cdecl Magic##N##_SparkleAlloc(void) { return Alloc(P); }                           \
-    MS16_EXPORT void __cdecl Magic##N##_SparkleFree(void) { Free(P); }
+#define MS16_SPARKLES(UNIT, P)                                                                                     \
+    MS16_EXPORT void __cdecl UNIT##_SparkleDispatch(void) { Dispatch(P); }                                         \
+    MS16_EXPORT void __cdecl UNIT##_SparkleUpdate(void) { Update(P, #UNIT "_SparkleUpdate"); }                \
+    MS16_EXPORT void __cdecl UNIT##_SparkleLaunch(void) { Launch(P); }                                             \
+    MS16_EXPORT void __cdecl UNIT##_SparkleRise(void) { Rise(P); }                                                 \
+    MS16_EXPORT void __cdecl UNIT##_SparkleFade(void) { Fade(P); }                                                 \
+    MS16_EXPORT void __cdecl UNIT##_SparkleRaysG2(unsigned start, unsigned radius) { RaysG2(P, start, radius); }     \
+    MS16_EXPORT void __cdecl UNIT##_SparkleRaysG3(unsigned start, unsigned radius) { RaysG3(P, start, radius); }     \
+    MS16_EXPORT void __cdecl UNIT##_SparkleDisc(void) { Disc(P); }                                                 \
+    MS16_EXPORT unsigned char __cdecl UNIT##_SparkleAlloc(void) { return Alloc(P); }                               \
+    MS16_EXPORT void __cdecl UNIT##_SparkleFree(void) { Free(P); }
 
 // original 0x4B8A90: a cross at the screen point - two semi-transparent flat
 // lines 8 long (layer 3), horizontal then vertical, shaded 0x80.
@@ -1193,35 +1193,35 @@ MS16_EXPORT void __cdecl Magic071_Task(void) {
 // original 0x4B99C0: the spawn, kind 1.
 MS16_EXPORT void __cdecl Magic071_Spawn(void) { Spawn(k071, 1); }
 
-MS16_SPARKLES(071, k071)
+MS16_SPARKLES(Magic071, k071)
 
 // original 0x4BA460 (Magic_Rows row 113): as Magic071_Task.
-MS16_EXPORT void __cdecl Magic072_Task(void) {
-    Step(kTask072, 6, "Magic072_Task");
-    Walk(k072, Magic072_SparkleDispatch);
+MS16_EXPORT void __cdecl SpellRestore_Task(void) {
+    Step(kTask072, 6, "SpellRestore_Task");
+    Walk(k072, SpellRestore_SparkleDispatch);
 }
 
 // original 0x4BA4F0: the spawn, kind 2.
-MS16_EXPORT void __cdecl Magic072_Spawn(void) { Spawn(k072, 2); }
+MS16_EXPORT void __cdecl SpellRestore_Spawn(void) { Spawn(k072, 2); }
 
-MS16_SPARKLES(072, k072)
+MS16_SPARKLES(SpellRestore, k072)
 
 // original 0x4BAF90 (Magic_Rows row 47): the phase +1 through a two-entry
 // stack table (the spawn, the wait), then the pool walk (160 records).
-MS16_EXPORT void __cdecl Magic073_Task(void) {
-    Step(kTask073, 2, "Magic073_Task");
-    Walk(k073, Magic073_SparkleDispatch);
+MS16_EXPORT void __cdecl Vitalize_Task(void) {
+    Step(kTask073, 2, "Vitalize_Task");
+    Walk(k073, Vitalize_SparkleDispatch);
 }
 
 // original 0x4BB000: a child (kind 1, parameter 0x26) per actor, kind 0.
-MS16_EXPORT void __cdecl Magic073_Spawn(void) { SpawnOnActors(k073, 0, 0x26); }
+MS16_EXPORT void __cdecl Vitalize_Spawn(void) { SpawnOnActors(k073, 0, 0x26); }
 
 // original 0x4BB170: the parent's wait. While children live (+0xB) or any
-// actor reacts (Magic073_CountReacting), nothing; then the effect-done flag
+// actor reacts (Vitalize_CountReacting), nothing; then the effect-done flag
 // (0x904AA8 bit 2) and the task freed (a tail jmp).
-MS16_EXPORT void __cdecl Magic073_Wait(void) {
+MS16_EXPORT void __cdecl Vitalize_Wait(void) {
     if (Sprite_Current[0xB] != 0) return;
-    if (MH_CALL(Magic073_CountReacting)() != 0) return;
+    if (MH_CALL(Vitalize_CountReacting)() != 0) return;
     Mem(::bof3::Img(magic_harness::at::kFlags))[0] = static_cast<unsigned char>(Mem(::bof3::Img(magic_harness::at::kFlags))[0] | 4);
     MH_CALL(BattleTask_FreeCurrent)();
 }
@@ -1229,13 +1229,13 @@ MS16_EXPORT void __cdecl Magic073_Wait(void) {
 // original 0x4BB1A0: the child (kind 1, parameter 0x26): a jmp through
 // 0x65B0E0 by +1, read in place, unchecked (+1 is 0 as the spawn sets it;
 // entry 1 is the sparkle table's).
-MS16_EXPORT void __cdecl Magic073_ActorDispatch(void) { CallCell(::bof3::Img(Magic073_ActorPhases_addr), Sprite_Current[1]); }
+MS16_EXPORT void __cdecl Vitalize_ActorDispatch(void) { CallCell(::bof3::Img(Vitalize_ActorPhases_addr), Sprite_Current[1]); }
 
 // original 0x4BB1C0: the child's phase +2 through a six-entry stack table.
-MS16_EXPORT void __cdecl Magic073_ActorTask(void) { Step2(kActor073, "Magic073_ActorTask"); }
+MS16_EXPORT void __cdecl Vitalize_ActorTask(void) { Step2(kActor073, "Vitalize_ActorTask"); }
 
 // original 0x4BB210: the child's start (sparkles from 0x6889A8's pool).
-MS16_EXPORT void __cdecl Magic073_ActorStart(void) { ActorStart(k073); }
+MS16_EXPORT void __cdecl Vitalize_ActorStart(void) { ActorStart(k073); }
 
 // original 0x4BB370 (shared: reached from MAGIC073, 074, 168, 169): with the
 // task's +0xB (its live sparkles) 4 or fewer, +9 = 8 and the phase +2 on.
@@ -1246,40 +1246,40 @@ MS16_EXPORT void __cdecl ActorFx_WaitStep4(void) {
     BumpMagicS16(Sprite_Current[2]);
 }
 
-MS16_SPARKLES(073, k073)
+MS16_SPARKLES(Vitalize, k073)
 
 // original 0x4BBCE0: how many actors are in the reaction state 6 and not out:
 // the enemies (Battle_ActorIsOut(i + 3), the state byte at 0x93BCD9 +
 // 0x128 i - three records past actor i + 3's own, as the original indexes
 // it) for i 0..7, then the members (+1 of 0x802D40 + 0x14C i) for i 0..2.
-MS16_EXPORT unsigned char __cdecl Magic073_CountReacting(void) {
+MS16_EXPORT unsigned char __cdecl Vitalize_CountReacting(void) {
     unsigned char n = 0;
     for (unsigned char i = 0; i < 8; ++i)
         if (MH_CALL(Battle_ActorIsOut)(static_cast<unsigned char>(i + 3)) == 0 && Mem(::bof3::Img(Battle_Enemies_addr) + 0x379 + i * magic_harness::at::kEnemyStride)[0] == 6)
             ++n;
     for (unsigned char i = 0; i < 3; ++i)
-        if (MH_CALL(Battle_ActorIsOut)(i) == 0 && Mem(::bof3::Img(ObjTrio_addr) + 0x1 + i * magic_harness::at::kPartyStride)[0] == 6) ++n;
+        if (MH_CALL(Battle_ActorIsOut)(i) == 0 && Mem(::bof3::Img(Party_Members_addr) + 0x1 + i * magic_harness::at::kPartyStride)[0] == 6) ++n;
     return n;
 }
 
 // original 0x4BBD60 (Magic_Rows row 114): the phase +1 through a two-entry
 // stack table (the spawn, 0x4E5200), then the pool walk (160 records).
-MS16_EXPORT void __cdecl Magic074_Task(void) {
-    Step(kTask074, 2, "Magic074_Task");
-    Walk(k074, Magic074_SparkleDispatch);
+MS16_EXPORT void __cdecl Vigor_Task(void) {
+    Step(kTask074, 2, "Vigor_Task");
+    Walk(k074, Vigor_SparkleDispatch);
 }
 
 // original 0x4BBDD0: a child (kind 1, parameter 0x24) per actor, kind 1.
-MS16_EXPORT void __cdecl Magic074_Spawn(void) { SpawnOnActors(k074, 1, 0x24); }
+MS16_EXPORT void __cdecl Vigor_Spawn(void) { SpawnOnActors(k074, 1, 0x24); }
 
 // original 0x4BBF40: the child (parameter 0x24): a jmp through 0x65B1AC by +1.
-MS16_EXPORT void __cdecl Magic074_ActorDispatch(void) { CallCell(::bof3::Img(Magic074_ActorPhases_addr), Sprite_Current[1]); }
+MS16_EXPORT void __cdecl Vigor_ActorDispatch(void) { CallCell(::bof3::Img(Vigor_ActorPhases_addr), Sprite_Current[1]); }
 
 // original 0x4BBF60: the child's phase +2 through a six-entry stack table.
-MS16_EXPORT void __cdecl Magic074_ActorTask(void) { Step2(kActor074, "Magic074_ActorTask"); }
+MS16_EXPORT void __cdecl Vigor_ActorTask(void) { Step2(kActor074, "Vigor_ActorTask"); }
 
 // original 0x4BBFB0: the child's start (sparkles from 0x68A530's pool).
-MS16_EXPORT void __cdecl Magic074_ActorStart(void) { ActorStart(k074); }
+MS16_EXPORT void __cdecl Vigor_ActorStart(void) { ActorStart(k074); }
 
 // original 0x4BC110 (shared by MAGIC073 and 074): the delay +9 down; at 0 the
 // actor's (+4) tints released, a tint (0, 0, 0, 1) set on it and its record
@@ -1321,7 +1321,7 @@ MS16_EXPORT void __cdecl ActorFx_End(void) {
     MH_CALL(BattleTask_FreeCurrent)();
 }
 
-MS16_SPARKLES(074, k074)
+MS16_SPARKLES(Vigor, k074)
 
 #undef MS16_SPARKLES
 
@@ -1353,52 +1353,52 @@ void Sparkle_Inject() {
     BOF3_INJECT(Magic071_SparkleDisc);
     BOF3_INJECT(Magic071_SparkleAlloc);
     BOF3_INJECT(Magic071_SparkleFree);
-    BOF3_INJECT(Magic072_Task);
-    BOF3_INJECT(Magic072_Spawn);
-    BOF3_INJECT(Magic072_SparkleDispatch);
-    BOF3_INJECT(Magic072_SparkleUpdate);
-    BOF3_INJECT(Magic072_SparkleLaunch);
-    BOF3_INJECT(Magic072_SparkleRise);
-    BOF3_INJECT(Magic072_SparkleFade);
-    BOF3_INJECT(Magic072_SparkleRaysG2);
-    BOF3_INJECT(Magic072_SparkleRaysG3);
-    BOF3_INJECT(Magic072_SparkleDisc);
-    BOF3_INJECT(Magic072_SparkleAlloc);
-    BOF3_INJECT(Magic072_SparkleFree);
-    BOF3_INJECT(Magic073_Task);
-    BOF3_INJECT(Magic073_Spawn);
-    BOF3_INJECT(Magic073_Wait);
-    BOF3_INJECT(Magic073_ActorDispatch);
-    BOF3_INJECT(Magic073_ActorTask);
-    BOF3_INJECT(Magic073_ActorStart);
+    BOF3_INJECT(SpellRestore_Task);
+    BOF3_INJECT(SpellRestore_Spawn);
+    BOF3_INJECT(SpellRestore_SparkleDispatch);
+    BOF3_INJECT(SpellRestore_SparkleUpdate);
+    BOF3_INJECT(SpellRestore_SparkleLaunch);
+    BOF3_INJECT(SpellRestore_SparkleRise);
+    BOF3_INJECT(SpellRestore_SparkleFade);
+    BOF3_INJECT(SpellRestore_SparkleRaysG2);
+    BOF3_INJECT(SpellRestore_SparkleRaysG3);
+    BOF3_INJECT(SpellRestore_SparkleDisc);
+    BOF3_INJECT(SpellRestore_SparkleAlloc);
+    BOF3_INJECT(SpellRestore_SparkleFree);
+    BOF3_INJECT(Vitalize_Task);
+    BOF3_INJECT(Vitalize_Spawn);
+    BOF3_INJECT(Vitalize_Wait);
+    BOF3_INJECT(Vitalize_ActorDispatch);
+    BOF3_INJECT(Vitalize_ActorTask);
+    BOF3_INJECT(Vitalize_ActorStart);
     BOF3_INJECT(ActorFx_WaitStep4);
-    BOF3_INJECT(Magic073_SparkleDispatch);
-    BOF3_INJECT(Magic073_SparkleUpdate);
-    BOF3_INJECT(Magic073_SparkleLaunch);
-    BOF3_INJECT(Magic073_SparkleRise);
-    BOF3_INJECT(Magic073_SparkleFade);
-    BOF3_INJECT(Magic073_SparkleRaysG2);
-    BOF3_INJECT(Magic073_SparkleRaysG3);
-    BOF3_INJECT(Magic073_SparkleDisc);
-    BOF3_INJECT(Magic073_SparkleAlloc);
-    BOF3_INJECT(Magic073_SparkleFree);
-    BOF3_INJECT(Magic073_CountReacting);
-    BOF3_INJECT(Magic074_Task);
-    BOF3_INJECT(Magic074_Spawn);
-    BOF3_INJECT(Magic074_ActorDispatch);
-    BOF3_INJECT(Magic074_ActorTask);
-    BOF3_INJECT(Magic074_ActorStart);
+    BOF3_INJECT(Vitalize_SparkleDispatch);
+    BOF3_INJECT(Vitalize_SparkleUpdate);
+    BOF3_INJECT(Vitalize_SparkleLaunch);
+    BOF3_INJECT(Vitalize_SparkleRise);
+    BOF3_INJECT(Vitalize_SparkleFade);
+    BOF3_INJECT(Vitalize_SparkleRaysG2);
+    BOF3_INJECT(Vitalize_SparkleRaysG3);
+    BOF3_INJECT(Vitalize_SparkleDisc);
+    BOF3_INJECT(Vitalize_SparkleAlloc);
+    BOF3_INJECT(Vitalize_SparkleFree);
+    BOF3_INJECT(Vitalize_CountReacting);
+    BOF3_INJECT(Vigor_Task);
+    BOF3_INJECT(Vigor_Spawn);
+    BOF3_INJECT(Vigor_ActorDispatch);
+    BOF3_INJECT(Vigor_ActorTask);
+    BOF3_INJECT(Vigor_ActorStart);
     BOF3_INJECT(ActorFx_Tint);
     BOF3_INJECT(ActorFx_Untint);
     BOF3_INJECT(ActorFx_End);
-    BOF3_INJECT(Magic074_SparkleDispatch);
-    BOF3_INJECT(Magic074_SparkleUpdate);
-    BOF3_INJECT(Magic074_SparkleLaunch);
-    BOF3_INJECT(Magic074_SparkleRise);
-    BOF3_INJECT(Magic074_SparkleFade);
-    BOF3_INJECT(Magic074_SparkleRaysG2);
-    BOF3_INJECT(Magic074_SparkleRaysG3);
-    BOF3_INJECT(Magic074_SparkleDisc);
-    BOF3_INJECT(Magic074_SparkleAlloc);
-    BOF3_INJECT(Magic074_SparkleFree);
+    BOF3_INJECT(Vigor_SparkleDispatch);
+    BOF3_INJECT(Vigor_SparkleUpdate);
+    BOF3_INJECT(Vigor_SparkleLaunch);
+    BOF3_INJECT(Vigor_SparkleRise);
+    BOF3_INJECT(Vigor_SparkleFade);
+    BOF3_INJECT(Vigor_SparkleRaysG2);
+    BOF3_INJECT(Vigor_SparkleRaysG3);
+    BOF3_INJECT(Vigor_SparkleDisc);
+    BOF3_INJECT(Vigor_SparkleAlloc);
+    BOF3_INJECT(Vigor_SparkleFree);
 }

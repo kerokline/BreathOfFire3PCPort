@@ -12,8 +12,8 @@ namespace rest_2b::at {
 // R2C (wave two): model A's draw - record A's (0x9398E0) scale from
 // Shisu_ModelScales by 0x9399EB, its colour tinted by the fourth count, drawn
 // through Shisu_DrawModel and the colour put back. void(void); reached by
-// Shisu_ModelATurn's tail jmp and MasterFigure_States[2..5]'s.
-constexpr ::bof3::image::CodeVa kModelADraw{bof3::addr::MasterFigure_DrawFaded};
+// Shisu_ModelATurn's tail jmp and Shisu_ModelAStates[2..5]'s.
+constexpr ::bof3::image::CodeVa kModelADraw{bof3::addr::Shisu_ModelADraw};
 
 // R3G (wave three): the winding of three screen points - (const float *a,
 // const float *b, const float *c), each an (x, y) float pair; the cross

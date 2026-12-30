@@ -209,8 +209,8 @@ All rows are `immref`. The new ones, by row:
 | `EffectKind9A_Branches` | `0x655168..0x655170` | `WORLD03/AREA119.EMI#13` | PSX 5 |
 | **`ChlorineCloud_Offsets`** | `0x65A608..0x65A62C` | `BMAGIC/MAGIC009.EMI#3`, function `0x801EF198` | all 7 |
 | `SnapWave_FacingPhase` | `0x65A678..0x65A67C` | `BMAGIC/MAGIC013.EMI#3` | all 7 |
-| `Magic020Slash_Animations` | `0x65A6DC..0x65A6E5` | `BMAGIC/MAGIC020.EMI#3` | all 7 |
-| `Magic087_RisePhases+0x8` | `0x65B528..0x65B52C` | `BMAGIC/MAGIC087.EMI#3` | all 7 |
+| `DisembowelSlash_Animations` | `0x65A6DC..0x65A6E5` | `BMAGIC/MAGIC020.EMI#3` | all 7 |
+| `Silence_RisePhases+0x8` | `0x65B528..0x65B52C` | `BMAGIC/MAGIC087.EMI#3` | all 7 |
 | `WhelpBreath_GlowAngles` | `0x65BB24..0x65BB28` | `BMAGIC/MAGIC120.EMI#3` | all 7 |
 | `InkPuff_Offsets+0x11` | `0x65BE21..0x65BE34` | `BMAGIC/MAGIC145.EMI#3` | all 7 |
 | `InkInkPuff_Offsets` | `0x65BE50..0x65BE74` | `BMAGIC/MAGIC146.EMI#3` | all 7 |

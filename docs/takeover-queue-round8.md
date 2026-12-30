@@ -313,12 +313,12 @@ its route's trace, for the hot ones.
 | `0x447440` | 32 | Battle_SpawnActorCopies (ours) | `.data 0x64E408` | jumped to | Battle_PhaseDispatch | combat | Boot: battle |  |
 | `0x447460` | 80 | Battle_SpawnActorCopies (ours) | `.data 0x64E424` | jumped to | Battle_PhaseDispatch | combat | Boot: battle |  |
 | `0x4474B0` | 903 | Battle_SpawnActorCopies (ours) | `.data 0x64E40C` | jumped to | Battle_PhaseDispatch | combat | Boot: battle |  |
-| `0x4478B0` | 144 | ItemMenu_CanUseSelected (ours) | `.data 0x64E414` | jumped to | Battle_PhaseDispatch | combat | Boot: party state, items and saves |  |
-| `0x447940` | 32 | ItemMenu_CanUseSelected (ours) | `.data 0x64E418` | jumped to | Battle_PhaseDispatch | combat | Boot: party state, items and saves |  |
-| `0x447960` | 128 | ItemMenu_CanUseSelected (ours) | `.data 0x64E428` | jumped to | Battle_PhaseDispatch | combat | Boot: party state, items and saves |  |
-| `0x4479E0` | 304 | ItemMenu_CanUseSelected (ours) | `.data 0x64E42C` | jumped to | Battle_PhaseDispatch | combat | Boot: party state, items and saves |  |
-| `0x447B10` | 432 | ItemMenu_CanUseSelected (ours) | `.data 0x64E430` | jumped to | Battle_PhaseDispatch | combat | Boot: party state, items and saves |  |
-| `0x447CC0` | 112 | ItemMenu_CanUseSelected (ours) | `.data 0x64E434`, `.data 0x64E444` | jumped to | Battle_PhaseDispatch | combat | Boot: party state, items and saves |  |
+| `0x4478B0` | 144 | BattleAbilityMenu_CanUseSelected (ours) | `.data 0x64E414` | jumped to | Battle_PhaseDispatch | combat | Boot: party state, items and saves |  |
+| `0x447940` | 32 | BattleAbilityMenu_CanUseSelected (ours) | `.data 0x64E418` | jumped to | Battle_PhaseDispatch | combat | Boot: party state, items and saves |  |
+| `0x447960` | 128 | BattleAbilityMenu_CanUseSelected (ours) | `.data 0x64E428` | jumped to | Battle_PhaseDispatch | combat | Boot: party state, items and saves |  |
+| `0x4479E0` | 304 | BattleAbilityMenu_CanUseSelected (ours) | `.data 0x64E42C` | jumped to | Battle_PhaseDispatch | combat | Boot: party state, items and saves |  |
+| `0x447B10` | 432 | BattleAbilityMenu_CanUseSelected (ours) | `.data 0x64E430` | jumped to | Battle_PhaseDispatch | combat | Boot: party state, items and saves |  |
+| `0x447CC0` | 112 | BattleAbilityMenu_CanUseSelected (ours) | `.data 0x64E434`, `.data 0x64E444` | jumped to | Battle_PhaseDispatch | combat | Boot: party state, items and saves |  |
 
 ### CI - the battle menu states
 
@@ -800,7 +800,7 @@ What the round found on the way, each written down where it belongs:
   price; `Character_IndexById` `0x66972C` is the character-to-record
   byte table; `0x596A90` is a menu panel draw, not the window task
   (`Field_RunTaskRecords` `0x59E230` is); `0x42E2F0` is not the battle's
-  frame (`0x42E370` is); `ItemMenu_CanUseSelected` reads the other way round.
+  frame (`0x42E370` is); `BattleAbilityMenu_CanUseSelected` reads the other way round.
 
 ## Owed after the round
 

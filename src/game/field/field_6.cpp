@@ -88,7 +88,7 @@ unsigned char* Ptr(const unsigned char* at) { return move_script::At(static_cast
 
 unsigned char* Descriptor() { return Area_Descriptors[Game_AreaNumber]; }
 
-unsigned char* Record(unsigned slot) { return rv::Bytes(ObjTrio) + slot * kRecord; }
+unsigned char* Record(unsigned slot) { return rv::Bytes(Party_Members) + slot * kRecord; }
 
 }  // namespace
 
@@ -102,7 +102,7 @@ using move_script::Word;
 
 namespace {
 
-unsigned char* Member(unsigned i) { return rv::Bytes(&ObjTrio[i]); }
+unsigned char* Member(unsigned i) { return rv::Bytes(&Party_Members[i]); }
 
 // `cdq / xor / sub`: the absolute value with the original's wrap (the most
 // negative dword stays negative).
@@ -150,7 +150,7 @@ std::int32_t Mul(std::int32_t a, std::int32_t b) {
 // `sdiv` raises nothing - by the Arm architecture's pseudocode a zero divisor
 // gives 0 and -2^31 / -1 gives -2^31 (from memory, not read today) - and in
 // C++ both are undefined. So the two cases x86's idiv faults on stop here, as
-// event_cond.cpp's Idiv and Camera_EaseAngleFB do, naming the one caller.
+// event_cond.cpp's Idiv and Camera_EaseYaw do, naming the one caller.
 std::int32_t Idiv(std::int32_t dividend, std::int32_t divisor) {
     if (divisor == 0) bof3::Fatal("Field_JumpSetUp (0x534610): %d / 0: the original's idiv faults", dividend);
     if (dividend == INT32_MIN && divisor == -1) bof3::Fatal("Field_JumpSetUp (0x534610): -2^31 / -1: the original's idiv faults");
@@ -243,7 +243,7 @@ std::uint32_t StepZ(unsigned d) { return static_cast<std::uint32_t>(event_ops::L
 
 constexpr unsigned kObjectSize = 0xA4, kObjects = 30, kExtra = 4;   // Sprite_Objects, Sprite_ObjectsExtra
 
-constexpr unsigned kMemberSize = 0x14C;                             // ObjTrio's records
+constexpr unsigned kMemberSize = 0x14C;                             // Party_Members's records
 
 // Only al of a byte result is meaningful: the originals (and the recorders
 // standing in for them in the fuzz) leave the rest of eax undefined.
@@ -280,10 +280,10 @@ unsigned char* Sc() { return Sprite_Current; }
 
 unsigned char* Fs() { return Field_State; }
 
-unsigned char* MemberFieldE1(unsigned i) { return rv::Bytes(ObjTrio) + i * field_e1::at::kObjStride; }
+unsigned char* MemberFieldE1(unsigned i) { return rv::Bytes(Party_Members) + i * field_e1::at::kObjStride; }
 
 // The record views (game/record_views.h): in the leader states Sprite_Current
-// is an ObjTrio record, and Field_State always is.
+// is an Party_Members record, and Field_State always is.
 short S16(std::uint32_t v) { return static_cast<short>(v); }
 
 // `cdq / xor / sub`: the absolute value with the original's wrap (the most
@@ -345,7 +345,7 @@ std::uint16_t WFieldE2(U a) { return move_script::Word(move_script::At(a)); }
 void SetW(U a, unsigned v) { move_script::SetWord(move_script::At(a), v); }
 
 // The record views (game/record_views.h): the leader helpers run on the leader,
-// an ObjTrio record, and Field_State is one.
+// an Party_Members record, and Field_State is one.
 U LongAt(const unsigned char* p) { return static_cast<U>(move_script::Long(p)); }
 
 int S16FieldE2(unsigned v) { return static_cast<short>(v); }
@@ -400,7 +400,7 @@ using HandlerFieldEvent = field_event::Handler;
 constexpr unsigned kMemberBytes = 0x14C, kActorBytes = 0xA4;
 
 // The record views (game/record_views.h). The leader's states and the party's
-// set-up run on an ObjTrio record (Member above, Field_State always); the
+// set-up run on an Party_Members record (Member above, Field_State always); the
 // Sprite_* helpers on any object, whose first 0x80 bytes are a sprite's.
 unsigned char* Actor(unsigned a) { return move_script::At(::bof3::Img(CharacterRecords_addr)) + a * kActorBytes; }
 
@@ -414,7 +414,7 @@ void CopyActor(unsigned char* to, const unsigned char* from) { std::memcpy(to, f
 constexpr unsigned kStateSize = 0xA4;
 
 bool HasState20(unsigned member) {
-    return (Field_ActorStates[(rv::Bytes(ObjTrio) + 0x148)[member * kMemberSize] * kStateSize] & 0x20) != 0;
+    return (Field_ActorStates[(rv::Bytes(Party_Members) + 0x148)[member * kMemberSize] * kStateSize] & 0x20) != 0;
 }
 
 constexpr unsigned kMemberBytesFrameCallees = 0x14C;
@@ -427,11 +427,11 @@ unsigned char* PosX(u32 m) { return move_script::At(::bof3::Img(inventory_ops::a
 
 unsigned char* PosZ(u32 m) { return move_script::At(::bof3::Img(inventory_ops::at::kMemberPos.v) + 8 * m + 4); }
 
-unsigned char* Obj(u32 i) { return rv::Bytes(ObjTrio) + inventory_ops::at::kObjStride * i; }
+unsigned char* Obj(u32 i) { return rv::Bytes(Party_Members) + inventory_ops::at::kObjStride * i; }
 
 // The record views (game/record_views.h): rv::Current<T>() reads
 // Sprite_Current afresh at each use, as the original does;
-// rv::As<records::PartyMember>(p) is given party members (ObjTrio,
+// rv::As<records::PartyMember>(p) is given party members (Party_Members,
 // Field_State), rv::As<records::EffectObject>(p) effect objects
 // (Effect_Objects).
 unsigned char& ByteInventoryOps(u32 address) { return *move_script::At(address); }
@@ -448,7 +448,7 @@ unsigned char* RecordScenaSx(unsigned n) { return move_script::At(::bof3::Img(Ch
 // indexes a whole byte, unchecked (the original reads them the same way).
 unsigned char* MemberRecord(unsigned char id) { return RecordScenaSx(Character_IndexById[id]); }
 
-unsigned char* ObjScenaSx(unsigned n) { return rv::Bytes(&ObjTrio[n]); }
+unsigned char* ObjScenaSx(unsigned n) { return rv::Bytes(&Party_Members[n]); }
 
 // Sprite_EnsureAnimation of the whole dword the original pushes, as
 // scena_00.cpp's. The callee (Capcom's, and ours) reads only its low byte, so
@@ -509,7 +509,7 @@ namespace area_entry {
 
 const Callees kOriginals = {
     Flags_Test,         Area_ClassifyPending, Area_PickMusic,     Kind2_Place,       Member_ClearState, ScriptContext_Reset,
-    Sprite_LoadPalette, Field_MemberSprite,   Party_SetUpMembers, Party_SwapMembers, ObjTrio_SwapFields,
+    Sprite_LoadPalette, Field_MemberSprite,   Party_SetUpMembers, Party_SwapMembers, Party_Members_SwapFields,
 };
 Callees g = kOriginals;
 
@@ -565,7 +565,7 @@ const Callees kOriginals = {
     File_LoadDone,
     Task_Sleep,
     CodeFn(void (__cdecl*)(), ::bof3::Code(kTaskEnd.v)),
-    ObjTrio_SetBit40,
+    Party_Members_SetBit40,
     Flags_Test,
     Flags_Set,
     ScriptFlags_Set40,
@@ -772,7 +772,7 @@ extern "C" void __cdecl Field_EncounterArea(void) {
     const unsigned short area = Game_AreaNumber;
     for (std::uint32_t p = ::bof3::Img(Field_EncounterAreas_addr); p < ::bof3::Img(event_leader::at::kEncounterAreasEnd); p += 4) {
         if (event_leader::Word(event_leader::At(p)) == area) {
-            AreaW0b_Place = event_leader::Word(event_leader::At(p + 2));
+            AreaEntry_PendingArea = event_leader::Word(event_leader::At(p + 2));
             return;
         }
     }
@@ -787,21 +787,21 @@ extern "C" void __cdecl Field_EncounterArea(void) {
 // Called by Field_LeaderCellEvent and FieldMenu_TopBarInput.
 extern "C" unsigned char __cdecl Field_GatewayExit(void) {
     if (Field_ScriptFlags & 0x4000) return 0;
-    if ((AreaW0b_PartySet & 0x7F) == 0xC) return 0;
+    if ((PartySet_Current & 0x7F) == 0xC) return 0;
     if (Game_AreaNumber == 0xBD) {
         const std::uint32_t r = ::bof3::Img(field_e1::at::kGateway189) + (Cond_ByteFF == 0 ? 3u : 0u);
         AreaEntry_PendingFlags = 4;
-        AreaW0b_Place = BFieldE1(r);
+        AreaEntry_PendingArea = BFieldE1(r);
         field_e1::at::kExitX = static_cast<std::int32_t>(static_cast<std::uint32_t>(BFieldE1(r + 1)) << 16);
         move_script::SetLong(move_script::At(::bof3::Img(AreaEntry_PendingZ_addr)), static_cast<std::int32_t>(static_cast<std::uint32_t>(BFieldE1(r + 2)) << 16));
         return 1;
     }
-    if (SH_CALL(Field_CellHasEvent)(ObjTrio[0].x_whole, ObjTrio[0].z_whole)) return 0;
+    if (SH_CALL(Field_CellHasEvent)(Party_Members[0].x_whole, Party_Members[0].z_whole)) return 0;
     if (Field_ScriptFlags2 & 0x1000) return 0;
     const std::uint16_t area = Game_AreaNumber;
     for (std::uint32_t r = ::bof3::Img(field_e1::at::kGatewayExits); r < ::bof3::Img(field_e1::at::kGatewayExitsEnd); r += 8) {
         if (W(r) != area) continue;
-        AreaW0b_Place = W(r + 2);
+        AreaEntry_PendingArea = W(r + 2);
         AreaEntry_PendingFlags = 4;
         AreaEntry_PendingZ = static_cast<std::int32_t>(static_cast<std::uint32_t>(W(r + 6)) << 16);
         move_script::SetLong(move_script::At(::bof3::Img(field_e1::at::kExitX_addr)), static_cast<std::int32_t>(static_cast<std::uint32_t>(W(r + 4)) << 16));
@@ -837,7 +837,7 @@ extern "C" unsigned char __cdecl Field_LeaderCellEvent(void) {
     if (event_ops::Word(event_ops::At(::bof3::Img(Gfx_UnpackScratch_addr) + 0x1f000)) & pressed) {
         if (cell == 0xAE) {
             unsigned char* const sc = Sprite_Current;
-            AreaW0a_TailKind = 0x37;
+            FieldTail_Kind = 0x37;
             sc[2] = 0;
             return 1;
         }
@@ -848,20 +848,20 @@ extern "C" unsigned char __cdecl Field_LeaderCellEvent(void) {
         const std::int32_t z = static_cast<std::int32_t>(AreaEntry_PendingZ);
         const std::int32_t x = event_ops::at::kExitX;
         Field_ScriptFlags2 = static_cast<unsigned short>(Field_ScriptFlags2 & 0xEFFF);
-        event_ops::g.change_area(AreaW0b_Place, x, z, kind);
+        event_ops::g.change_area(AreaEntry_PendingArea, x, z, kind);
         return 1;
     }
     if (pressed & 0x100) {
-        const auto cycle = static_cast<unsigned char>(AreaW0b_MapMode + 1);
-        AreaW0b_MapMode = cycle;
-        if (cycle > 2) AreaW0b_MapMode = 0;
+        const auto cycle = static_cast<unsigned char>(WorldMap_HudMode + 1);
+        WorldMap_HudMode = cycle;
+        if (cycle > 2) WorldMap_HudMode = 0;
         return 0;
     }
     if (pressed & 0x800) {
         if (!event_ops::g.exit_gateway()) return 0;
         if (!(Field_InputFlags & 0x20)) event_ops::g.leader_animation(Sprite_Current[8]);
         const unsigned char* const sc = Sprite_Current;
-        unsigned char* const back = event_ops::At(::bof3::Img(AreaW2d_ReturnPoint_addr));
+        unsigned char* const back = event_ops::At(::bof3::Img(ReturnPoint_X_addr));
         event_ops::SetLong(back, rv::As<records::SpriteObject>(sc)->x);
         const auto count = static_cast<unsigned char>(back[0xA] + 1);
         const std::int32_t z = rv::As<records::SpriteObject>(sc)->z;
@@ -873,12 +873,12 @@ extern "C" unsigned char __cdecl Field_LeaderCellEvent(void) {
         const std::int32_t exit_z = static_cast<std::int32_t>(AreaEntry_PendingZ);
         event_ops::SetWord(back + 8, area);
         const std::int32_t exit_x = event_ops::at::kExitX;
-        event_ops::g.change_area(AreaW0b_Place, exit_x, exit_z, kind);
+        event_ops::g.change_area(AreaEntry_PendingArea, exit_x, exit_z, kind);
         return 1;
     }
     if (!(event_ops::Word(event_ops::At(::bof3::Img(Gfx_UnpackScratch_addr) + 0x1f00c)) & pressed)) return 0;
     if (cell != 0xA1 && cell != 0xA0) return 0;
-    AreaW0a_TailKind = 0x1B;
+    FieldTail_Kind = 0x1B;
     if (!(flags & 0x20)) event_ops::g.leader_animation(Sprite_Current[8]);
     Sprite_Current[2] = 0;
     return 1;
@@ -899,7 +899,7 @@ extern "C" void __cdecl Field_ExitFromCell(void) {
     const unsigned char* const sc = Sprite_Current;
     const unsigned short x = rv::As<records::SpriteHead>(sc)->x_whole;
     while (!(x == r[0] && rv::As<records::SpriteHead>(sc)->z_whole == r[1])) r += 4;
-    AreaW0b_Place = r[2];
+    AreaEntry_PendingArea = r[2];
     event_leader::at::kExitX = 0xE8000;
     AreaEntry_PendingZ = 0x410000;
     AreaEntry_PendingFlags = r[3];
@@ -909,11 +909,11 @@ extern "C" void __cdecl Field_ExitFromCell(void) {
 // term for term). Field_MemberCount read once; from the last member down,
 // each without bit 6 of +0 becomes Sprite_Current and is updated - through
 // Sprite_UpdateScreenSlot when Field_Request (read each time) is 3. A count
-// above 3 walks on past ObjTrio's three at the same stride, as the original.
+// above 3 walks on past Party_Members's three at the same stride, as the original.
 extern "C" void __cdecl Party_UpdateScreens(void) {
     const int last = static_cast<int>(Field_MemberCount) - 1;
     if (last < 0) return;
-    unsigned char* member = rv::Bytes(&ObjTrio[last]);
+    unsigned char* member = rv::Bytes(&Party_Members[last]);
     for (int left = last + 1; left != 0; --left, member -= kMemberBytesFrameCallees) {
         if (member[0] & 0x40) continue;
         Sprite_Current = member;
@@ -1047,10 +1047,10 @@ extern "C" unsigned char __cdecl Field_LeaderPushObjects(void) {
 }
 
 // original 0x531F10 (PSX 0x801BF0B8): the same over the party's records -
-// Field_MemberCount of ObjTrio's, re-read after each - without the +7 test.
+// Field_MemberCount of Party_Members's, re-read after each - without the +7 test.
 extern "C" unsigned char __cdecl Party_MemberAt(std::int32_t x, std::int32_t y, unsigned margin) {
     const std::int32_t h = field_blocked::gFieldBlocked.probe(x, y);
-    return FirstInReach(rv::Bytes(ObjTrio), kMemberSize, 0, &Field_MemberCount, false, x, y, h, margin, 0);
+    return FirstInReach(rv::Bytes(Party_Members), kMemberSize, 0, &Field_MemberCount, false, x, y, h, margin, 0);
 }
 
 // original 0x531F90 (PSX 0x801BF1A8, call-anchored; read, the same): the
@@ -1060,7 +1060,7 @@ extern "C" unsigned char __cdecl Party_MemberAt(std::int32_t x, std::int32_t y, 
 // object", and a kind in bits 6-7:
 //   0     exactly N members (else 1): N wanted members follow - a member
 //         number, or 0x80 for "any one not yet taken". For each, the
-//         lowest-slot record holding it (ObjTrio +0x89) or the first free
+//         lowest-slot record holding it (Party_Members +0x89) or the first free
 //         one; a wanted member nobody holds is 1. The party list 0x904062
 //         is rewritten in the wanted order and the records put in it by
 //         Party_SwapMembers, a selection sort; then the members set up from
@@ -1145,10 +1145,10 @@ extern "C" unsigned __cdecl Party_DropIn(unsigned entry_arg) {
 // As the original has it: the record pointer is kept across the calls, but
 // Sprite_Current is re-read after Member_ClearState and after
 // ScriptContext_Reset; the descriptor is looked up afresh for each record;
-// the count is a byte and not limited to the three records ObjTrio holds.
+// the count is a byte and not limited to the three records Party_Members holds.
 extern "C" void __cdecl Party_SetUpMembers(unsigned count_arg, const unsigned char* list) {
     const unsigned count = count_arg & 0xFFu;
-    unsigned char* record = rv::Bytes(ObjTrio);
+    unsigned char* record = rv::Bytes(Party_Members);
     for (unsigned i = 0; i < count; ++i, record += kRecord) {
         Sprite_Current = record;
         record[0] &= 0xDF;
@@ -1181,7 +1181,7 @@ extern "C" void __cdecl ScriptContext_Reset(unsigned char* context) {
 }
 
 // original 0x5322D0 (PSX 0x801BF730, call-anchored; read, the same): party
-// records a and b trade places - ObjTrio_SwapFields(a, b, keep), then for a
+// records a and b trade places - Party_Members_SwapFields(a, b, keep), then for a
 // and then b: the record made Field_State and Sprite_Current,
 // Field_MemberSprite(its member, its slot), its character block +0x80
 // (0xA4 bytes) copied from the character record Character_IndexById
@@ -1218,7 +1218,7 @@ extern "C" void __cdecl Party_SwapMembers(unsigned a, unsigned b, unsigned keep)
 //
 // As the original has it: a, b and keep are bytes; nothing limits a and b to
 // the three records.
-extern "C" void __cdecl ObjTrio_SwapFields(unsigned a, unsigned b, unsigned keep) {
+extern "C" void __cdecl Party_Members_SwapFields(unsigned a, unsigned b, unsigned keep) {
     unsigned char* const ra = Record(a & 0xFFu);
     unsigned char* const rb = Record(b & 0xFFu);
     const auto byte = [&](unsigned at) {
@@ -1249,14 +1249,14 @@ extern "C" void __cdecl ObjTrio_SwapFields(unsigned a, unsigned b, unsigned keep
     rb[0x4B] = 0xFF;
 }
 
-// original 0x532550 (PSX 0x801BFBA8): the intro's initiative roll. ObjTrio's
-// first +0xB is 0xFF; for five slots (ObjTrio holds three: slots at or past
+// original 0x532550 (PSX 0x801BFBA8): the intro's initiative roll. Party_Members's
+// first +0xB is 0xFF; for five slots (Party_Members holds three: slots at or past
 // Field_MemberCount, read per slot, never read theirs) r = Rand & 0x7F,
 // redrawn above 100. A member notices when its record's byte +0x38 (by the
 // first list and 0x66972C) is r or more: an effect (Effect_FindFree; none
 // free counts as noticed) of kind 6 at the member's words +0x2E / +0x30, the
 // two bytes 0x660B24 of the member id +0x89 at +0xC / +0x10, its index in
-// ObjTrio's first +0xB. A slot past the party counts when r <= 50. All five:
+// Party_Members's first +0xB. A slot past the party counts when r <= 50. All five:
 // 0x904AE4 = 1; none: 2; else 0.
 extern "C" void __cdecl Encounter_RollInitiative(void) {
     unsigned char count = 0;
@@ -1477,12 +1477,12 @@ extern "C" unsigned char __cdecl Encounter_PartyScriptOnce(void) {
 // original 0x532C10: each member's x, z from the slot positions 0x7E06E0; the
 // leader - the member whose id +0x89 is the party list's first 0x904062, or
 // the record after the last member when none is - unless 0x904AE5 bit 1:
-// MoveScript_F3Divisor 0x20, Field_Kind2X / Z to its x, z, and
-// MoveScript_FAWord the height change (AreaMap_Elevation there less
+// MapView_FollowStep 0x20, Field_Kind2X / Z to its x, z, and
+// MapView_FollowRise the height change (AreaMap_Elevation there less
 // MapView_Elevation, as a short) divided by the larger distance >> 13 as a
 // byte, 0 when that byte is 0.
 // As the original has it: with no member of that id, the record after the
-// last member is read (with three members, past ObjTrio).
+// last member is read (with three members, past Party_Members).
 extern "C" void __cdecl Party_PlaceAtSlots(void) {
     const unsigned n = Field_MemberCount;
     for (unsigned i = 0; i < n; ++i) {
@@ -1492,7 +1492,7 @@ extern "C" void __cdecl Party_PlaceAtSlots(void) {
     unsigned k = 0;
     while (k < n && rv::As<records::PartyMember>(MemberFieldE1(k))->char_id != Cond_Flags[0xd2]) ++k;
     if (EventBattle_Flags & 2) return;
-    MoveScript_F3Divisor = 0x20;
+    MapView_FollowStep = 0x20;
     const std::int32_t x = rv::As<records::PartyMember>(MemberFieldE1(k))->x, z = rv::As<records::PartyMember>(MemberFieldE1(k))->z;
     const std::int32_t dx = Abs32(static_cast<std::int32_t>(static_cast<std::uint32_t>(Field_Kind2X) - static_cast<std::uint32_t>(x)));
     Field_Kind2X = x;
@@ -1502,11 +1502,11 @@ extern "C" void __cdecl Party_PlaceAtSlots(void) {
     const auto frames = static_cast<unsigned char>(far >> 13);
     const std::int32_t elevation = SH_CALL(AreaMap_Elevation)(x, z);
     if (frames == 0) {
-        MoveScript_FAWord = 0;
+        MapView_FollowRise = 0;
         return;
     }
     const short rise = S16(static_cast<std::uint32_t>(elevation) - static_cast<std::uint32_t>(MapView_Elevation));
-    MoveScript_FAWord = static_cast<unsigned short>(rise / static_cast<int>(frames));
+    MapView_FollowRise = static_cast<unsigned short>(rise / static_cast<int>(frames));
 }
 
 // original 0x532D10: each member in turn Field_State and Sprite_Current and
@@ -1561,7 +1561,7 @@ extern "C" void __cdecl Party_PlacesByList(void) {
         Sprite_Current = rv::Bytes(m);
         m->direction = BFieldE1(::bof3::Img(field_e1::at::kFormationAnims) + BFieldE1(::bof3::Img(field_e1::at::kFormation)));
         rv::As<records::PartyMember>(Sc())->ot_slot = 6;
-        if (rv::Bytes(m) != rv::Bytes(ObjTrio)) {
+        if (rv::Bytes(m) != rv::Bytes(Party_Members)) {
             Sc()[7] = 0;
             Sc()[6] = static_cast<unsigned char>(rv::As<records::PartyMember>(Sc())->actor - 1);
         }
@@ -1574,7 +1574,7 @@ extern "C" void __cdecl Party_PlacesByList(void) {
 // (16.16) to 0x903780 / 0x903784, the formation byte 0x904AAC from
 // EventBattle_Records[n] +1 (n the third argument's low byte, unchecked).
 // Then for each member i below Field_MemberCount (read again each time):
-// Field_State and Sprite_Current its ObjTrio record, its slot j the index in
+// Field_State and Sprite_Current its Party_Members record, its slot j the index in
 // the second list of the record's +0x89 (3 when absent); 0x532FD0(x, z, j) -
 // the slot passed in the argument's dword, whose upper bytes stay the
 // caller's; Sprite_Current's +0x34 / +0x38 to the slot's pair at 0x7E06E0,
@@ -1686,19 +1686,19 @@ extern "C" void __cdecl Field_PartySetUp(std::int32_t x, std::int32_t z, unsigne
         }
         for (unsigned i = 0; i < count; ++i) {
             if (Field_ActorStates[Character_IndexById[list[i]] * kActorBytes] & 0x80) {
-                rv::Bytes(ObjTrio)[0x124] = 10;
+                rv::Bytes(Party_Members)[0x124] = 10;
                 break;
             }
         }
         const unsigned char input = Field_InputFlags;
-        ObjTrio[0].actor = 0;
-        Sprite_Current = rv::Bytes(ObjTrio);
-        CopyActor(rv::Bytes(ObjTrio) + 0x80, Actor(0));
-        const unsigned char bits = rv::Bytes(ObjTrio)[0x138];
+        Party_Members[0].actor = 0;
+        Sprite_Current = rv::Bytes(Party_Members);
+        CopyActor(rv::Bytes(Party_Members) + 0x80, Actor(0));
+        const unsigned char bits = rv::Bytes(Party_Members)[0x138];
         Field_MemberCount = 1;
-        ObjTrio[0].char_index = 0;
-        rv::Bytes(ObjTrio)[0x138] = static_cast<unsigned char>(bits & 0xFE);
-        ObjTrio[0].scale_mode = 0;
+        Party_Members[0].char_index = 0;
+        rv::Bytes(Party_Members)[0x138] = static_cast<unsigned char>(bits & 0xFE);
+        Party_Members[0].scale_mode = 0;
         if (input & 1) {
             const unsigned char who = Actor(0)[9];
             if (who == 0)
@@ -1716,8 +1716,8 @@ extern "C" void __cdecl Field_PartySetUp(std::int32_t x, std::int32_t z, unsigne
         } else if (input & 0x40) {
             field_event::g.member_sprite(Actor(0)[9], 0);
         } else if (Game_AreaNumber == 0xBD) {
-            ObjTrio[0].key_class = 0;
-            ObjTrio[0].reach = 0;
+            Party_Members[0].key_class = 0;
+            Party_Members[0].reach = 0;
         }
     } else {
         // The whole party.
@@ -1753,8 +1753,8 @@ extern "C" void __cdecl Field_PartySetUp(std::int32_t x, std::int32_t z, unsigne
     }
     // Where the kind-2 object and the camera start.
     if (Field_InputFlags & 8) {
-        ObjTrio[0].z = 0x410000;
-        ObjTrio[0].x = 0xF0000;
+        Party_Members[0].z = 0x410000;
+        Party_Members[0].x = 0xF0000;
         Field_Kind2X = 0xF0000;
         Field_Kind2Z = 0x3C0000;
         return;
@@ -1768,7 +1768,7 @@ extern "C" void __cdecl Field_PartySetUp(std::int32_t x, std::int32_t z, unsigne
         field_event::g.position_alt(x, z, flags);
     else
         field_event::g.position(x, z, flags);
-    const std::int32_t leader_x = ObjTrio[0].x, leader_z = ObjTrio[0].z;
+    const std::int32_t leader_x = Party_Members[0].x, leader_z = Party_Members[0].z;
     Field_Kind2X = leader_x;
     Field_Kind2Z = leader_z;
 }
@@ -1791,7 +1791,7 @@ extern "C" void __cdecl Field_PartyFirstFrame(void) {
     const unsigned char input = Field_InputFlags;
     const unsigned char count = Field_MemberCount;
     if (input & 8) {
-        ObjTrio[0].state = 9;
+        Party_Members[0].state = 9;
     } else {
         for (unsigned i = 0; i < count; ++i) Member(i)[0x29] = 6;
     }
@@ -1847,7 +1847,7 @@ extern "C" void __cdecl Field_PartyPosition(std::int32_t x, std::int32_t z, unsi
         if (i != 0)
             m->flags = static_cast<unsigned char>(m->flags | 0x40);
         else
-            ObjTrio[0].flags = static_cast<unsigned char>(ObjTrio[0].flags & 0xBF);
+            Party_Members[0].flags = static_cast<unsigned char>(Party_Members[0].flags & 0xBF);
         ++i;
         if (i >= Field_MemberCount) break;
     }
@@ -1859,7 +1859,7 @@ extern "C" void __cdecl Field_PartyPosition(std::int32_t x, std::int32_t z, unsi
 // +0x70. Called by Field_PartySetUp with Field_ScriptFlags bit 11.
 extern "C" void __cdecl Field_LeaderPlaceOffset(std::int32_t x, std::int32_t z, unsigned direction) {
     const unsigned char n = Field_MemberCount;
-    records::PartyMember* const leader = ObjTrio;
+    records::PartyMember* const leader = Party_Members;
     if (n <= 1) {
         leader->x = static_cast<std::int32_t>(x);
         leader->z = static_cast<std::int32_t>(z);
@@ -1911,17 +1911,17 @@ extern "C" void __cdecl Field_PendingJump(void) {
 extern "C" void __cdecl Field_PendingWalkIn(void) {
     unsigned char n = EventLeader_PendingCount;
     if (n == 0) {
-        ObjTrio[0].flags = static_cast<unsigned char>(ObjTrio[0].flags & 0xBF);
+        Party_Members[0].flags = static_cast<unsigned char>(Party_Members[0].flags & 0xBF);
         event_leader::g.clear_state(0);
-        const unsigned char f = rv::Bytes(ObjTrio)[0x138];
+        const unsigned char f = rv::Bytes(Party_Members)[0x138];
         n = EventLeader_PendingCount;
-        rv::Bytes(ObjTrio)[0x138] = static_cast<unsigned char>(f & 0xFD);
+        rv::Bytes(Party_Members)[0x138] = static_cast<unsigned char>(f & 0xFD);
         n = static_cast<unsigned char>(n + 1);
         EventLeader_PendingCount = n;
     } else {
-        const std::int32_t dx = Abs(static_cast<std::uint32_t>(ObjTrio[0].x) - EventLeader_PendingX);
+        const std::int32_t dx = Abs(static_cast<std::uint32_t>(Party_Members[0].x) - EventLeader_PendingX);
         if (dx < 0x10000) {
-            const std::int32_t dz = Abs(static_cast<std::uint32_t>(ObjTrio[0].z) - EventLeader_PendingZ);
+            const std::int32_t dz = Abs(static_cast<std::uint32_t>(Party_Members[0].z) - EventLeader_PendingZ);
             if (dz < 0x10000) return;
         }
         const unsigned count = Field_MemberCount;
@@ -2031,7 +2031,7 @@ extern "C" unsigned char __cdecl Field_PendingRelease(unsigned kind) {
     const auto bit = [](unsigned s) { return 1u << (s & 31); };
     if (n != 0 && !(flags & bit(n)) && !(flags & bit(n - 1u)) && MemberFieldE1(n - 1u)[1] != 1) return 0;
     const std::uint32_t below = flags & bit(static_cast<unsigned>(n) - 1u);
-    if (below != 0 && n == 2 && ObjTrio[0].state != 1) return 0;
+    if (below != 0 && n == 2 && Party_Members[0].state != 1) return 0;
     if (n != 0) {
         if (!(flags & bit(n)) && below == 0 && MemberFieldE1(n - 1u)[1] != 1) return 0;
         Field_ScriptFlags2 = static_cast<unsigned short>(Field_ScriptFlags2 & ~bit(n));
@@ -2067,7 +2067,7 @@ extern "C" unsigned char __cdecl Field_PendingRelease(unsigned kind) {
 // (+0x2B != 0) as its low byte, both read back from the object.
 extern "C" void __cdecl Field_MemberSprite(unsigned member_arg, unsigned slot_arg) {
     const unsigned member = member_arg & 0xFF, slot = slot_arg & 0xFF;
-    const unsigned char* const row = move_script::At(::bof3::Img(MoveScript_EffectArg_addr) + 0xc) + (AreaW0b_PartySet & 0x7Fu) * 3u;
+    const unsigned char* const row = move_script::At(::bof3::Img(MoveScript_EffectArg_addr) + 0xc) + (PartySet_Current & 0x7Fu) * 3u;
     unsigned char column = 0;
     while (row[column] != member)
         if (++column >= 3) break;
@@ -2106,7 +2106,7 @@ extern "C" void __cdecl Field_MemberSprite(unsigned member_arg, unsigned slot_ar
 //
 // As the original has it: Party_ClearAll is skipped when Field_Request is 6
 // (a member joining); Field_MemberCount is read again at every turn of the
-// loop and bounds nothing else - more than 3 walks past ObjTrio; the tint's
+// loop and bounds nothing else - more than 3 walks past Party_Members; the tint's
 // -4 and -8 are pushed as dwords, and Sprite_SetTint reads them as bytes.
 extern "C" void __cdecl Field_PartyLoad(unsigned slot_arg) {
     const unsigned slot = slot_arg & 0xFF;
@@ -2138,7 +2138,7 @@ extern "C" void __cdecl Field_PartyLoad(unsigned slot_arg) {
 }
 
 // original 0x533E00: for each member i below Field_MemberCount (read again
-// each time): Sprite_Current its ObjTrio record, Sprite_ReleaseTint(the
+// each time): Sprite_Current its Party_Members record, Sprite_ReleaseTint(the
 // record), Sprite_LoadPalette(0x80D380 + 0x40 i, 0). Called by 63 of the
 // chapter call tables' entries (most as a tail jmp) and group SE's
 // Scena08_PartyJoin784. No PSX twin paired.
@@ -2157,7 +2157,7 @@ extern "C" void __cdecl Party_ReloadPalettes(void) {
 // = +0x20, AP +0x1A = +0x22, the state word +0x10 0 - read after the call.
 // Then, for each member i below Field_MemberCount (read once, after the
 // eight), the member's record (Character_IndexById of the first list's id,
-// unchecked) copied whole (0xA4 bytes) over ObjTrio record i +0x80. No PSX
+// unchecked) copied whole (0xA4 bytes) over Party_Members record i +0x80. No PSX
 // twin paired; Party_RestoreAll (0x580630, the inn's) is its larger cousin.
 // DIVERGENCE DIV-0228 (amended 2026-11-28): while the solo champion fights,
 // the champion's record is healed with the joined ones, joined or not
@@ -2213,7 +2213,7 @@ extern "C" unsigned char __cdecl Party_Join(unsigned member_arg) {
     Sprite_Current[0x4B] = 0xFF;
     const unsigned char k = Field_MemberCount;
     Field_MemberCount = static_cast<unsigned char>(k + 1);
-    (rv::Bytes(ObjTrio) + 0x148)[k * kMemberBytes] = *actor_of;
+    (rv::Bytes(Party_Members) + 0x148)[k * kMemberBytes] = *actor_of;
     return 0;
 }
 
@@ -2228,10 +2228,10 @@ extern "C" void __cdecl Party_JoinReset(void) {
 // id). Party_JoinReset; the id's slot in the second list (the count when it
 // is absent, unchecked) becomes 0xFF and moves to the end below the count;
 // the id's slot in the first list becomes 0xFF, and each 0xFF below the count
-// - 1 (read again each time) takes the next slot's id, the next ObjTrio record
+// - 1 (read again each time) takes the next slot's id, the next Party_Members record
 // copied over it (0x14C bytes; Sprite_Current it) and renumbered: +5 its slot,
 // +0x26 the slot x 0x50 (a byte), +0x27 0x78 + the slot, +0x4B 0xFF, +0x148
-// Character_IndexById[+0x89]. Then ObjTrio record count - 1 +0 cleared,
+// Character_IndexById[+0x89]. Then Party_Members record count - 1 +0 cleared,
 // Member_ClearState(count - 1), and with the count read again: three -
 // 0x904060 cleared when 3 or more, two - cleared; the count one less. No PSX
 // twin paired.
@@ -2270,7 +2270,7 @@ extern "C" void __cdecl Party_Remove(unsigned id_arg) {
     }
     const unsigned char n = Field_MemberCount;
     const auto below = static_cast<unsigned char>(n - 1);
-    ObjTrio[static_cast<int>(n) - 1].flags = 0;
+    Party_Members[static_cast<int>(n) - 1].flags = 0;
     SH_CALL(Member_ClearState)(below);
     const unsigned char now = Field_MemberCount;
     if (now == 3) {
@@ -2345,7 +2345,7 @@ extern "C" __attribute__((naked)) void __cdecl Scenario_CallA(unsigned) {
     // task_switch_i686.h says why the VAs are displacements); eax, ecx and
     // edx are the three the original writes.
     asm("movl " BOF3_SYM(Bof3_ImageMove) ", %%edx\n\t"
-        "movsbl %c0(%%edx), %%eax\n\t"     // Cond_ByteFA, the chapter
+        "movsbl %c0(%%edx), %%eax\n\t"     // Scenario_Chapter, the chapter
         "movl 4(%%esp), %%ecx\n\t"
         "movl %c1(%%edx,%%eax,4), %%edx\n\t"   // field_modes::kCallATables
         "andl $0xFF, %%ecx\n\t"
@@ -2362,7 +2362,7 @@ extern "C" __attribute__((naked)) void __cdecl Scenario_CallA(unsigned) {
     // The based build's three differences are the BOF3_SCENARIO_* macros
     // (above): the image's place, the table word's place, the lookup.
     asm(BOF3_SCENARIO_IMAGE
-        "movsbq %c0(%%r10), %%rax\n\t"          // Cond_ByteFA, the chapter
+        "movsbq %c0(%%r10), %%rax\n\t"          // Scenario_Chapter, the chapter
         "andl $0xFF, %%ecx\n\t"
         "movl %c1(%%r10,%%rax,4), %%r10d\n\t"   // the chapter's table, a 32-bit place
         BOF3_SCENARIO_TABLE_PLACE
@@ -2384,7 +2384,7 @@ extern "C" __attribute__((naked)) void __cdecl Scenario_CallA(unsigned) {
 }
 
 // original 0x5341C0 (PSX 0x801C2E34): entry (n & 0xFF) of the current chapter's call table B
-// (Scenario_CallBTables 0x660BD4[Cond_ByteFA], PSX 0x801C2E34), reached with
+// (Scenario_CallBTables 0x660BD4[Scenario_Chapter], PSX 0x801C2E34), reached with
 // the caller's arguments in place. Scenario_CallA's shape (field_modes.cpp):
 // a tail jump, because the entries take anything from nothing to several
 // words where the callers left them. Unchecked, as the original - chapter 0's
@@ -2397,7 +2397,7 @@ extern "C" __attribute__((naked)) void __cdecl Scenario_CallB(unsigned) {
     // task_switch_i686.h says why the VAs are displacements); eax, ecx and
     // edx are the three the original writes.
     asm("movl " BOF3_SYM(Bof3_ImageMove) ", %%edx\n\t"
-        "movsbl %c0(%%edx), %%eax\n\t"     // Cond_ByteFA, the chapter
+        "movsbl %c0(%%edx), %%eax\n\t"     // Scenario_Chapter, the chapter
         "movl 4(%%esp), %%ecx\n\t"
         "movl %c1(%%edx,%%eax,4), %%edx\n\t"   // Scenario_CallBTables
         "andl $0xFF, %%ecx\n\t"
@@ -2414,7 +2414,7 @@ extern "C" __attribute__((naked)) void __cdecl Scenario_CallB(unsigned) {
     // The based build's three differences are the BOF3_SCENARIO_* macros
     // (above): the image's place, the table word's place, the lookup.
     asm(BOF3_SCENARIO_IMAGE
-        "movsbq %c0(%%r10), %%rax\n\t"          // Cond_ByteFA, the chapter
+        "movsbq %c0(%%r10), %%rax\n\t"          // Scenario_Chapter, the chapter
         "andl $0xFF, %%ecx\n\t"
         "movl %c1(%%r10,%%rax,4), %%r10d\n\t"   // the chapter's table, a 32-bit place
         BOF3_SCENARIO_TABLE_PLACE
@@ -2449,10 +2449,10 @@ extern "C" __attribute__((naked)) void __cdecl Scenario_CallB(unsigned) {
 extern "C" void __cdecl Field_AfterBattleTally(void) {
     static const signed char kThresholds[10] = {0x14, 0x14, 0x14, 0x28, 0x14, 0x14, 0x3C, 0x14, 0x14, 0x14};
     if (SH_CALL(Flags_Test)(move_script::At(::bof3::Img(field_e2::at::kTallyBits)), 4) != 0 && SH_CALL(Flags_Test)(move_script::At(::bof3::Img(field_e2::at::kTallyBits) + 3), 4) == 0) {
-        const unsigned char v = AreaW1c_Byte9045FB;
-        if (v < 0x1E) AreaW1c_Byte9045FB = static_cast<unsigned char>(v + 1);
+        const unsigned char v = Master4_BattleCount;
+        if (v < 0x1E) Master4_BattleCount = static_cast<unsigned char>(v + 1);
     }
-    if (Cond_ByteFA >= 8 && FieldE2_LevelA != 0) {
+    if (Scenario_Chapter >= 8 && Commu_JobsUnlocked != 0) {
         U flag = 0xF6;
         bool found = false;
         for (; flag <= 0xFF; ++flag)
@@ -2470,21 +2470,21 @@ extern "C" void __cdecl Field_AfterBattleTally(void) {
             const bool first = flag == 0xF6 || flag == 0xF9 || flag == 0xFC;
             if (first) b = a;
             if (b != 0) {
-                Rest4a_ClockA = Rest4a_ClockA + Cheats_FaerieSpeed();   // DIV-0243: 1 unless the cheat is set
-                int need = kThresholds[flag - 0xF6] - static_cast<int>(BFieldE2(first ? ::bof3::Img(FieldE2_BiasA_addr) : ::bof3::Img(FieldE2_BiasB_addr)));
+                Commu_ClearBuildBattles = Commu_ClearBuildBattles + Cheats_FaerieSpeed();   // DIV-0243: 1 unless the cheat is set
+                int need = kThresholds[flag - 0xF6] - static_cast<int>(BFieldE2(first ? ::bof3::Img(Commu_ClearPower_addr) : ::bof3::Img(Commu_BuildPower_addr)));
                 if (need < 5) need = 5;
-                if (Rest4a_ClockA >= static_cast<U>(need)) {
+                if (Commu_ClearBuildBattles >= static_cast<U>(need)) {
                     SH_CALL(Flags_Set)(move_script::At(::bof3::Img(Cond_Flags_addr) + 0xa0), flag);
-                    Rest4a_ClockA = 0;
+                    Commu_ClearBuildBattles = 0;
                 }
             }
         }
-        if (Rest4a_LevelLit < 7) SH_CALL(Records_CountUnpaired)(1, reinterpret_cast<U*>(move_script::At(::bof3::Img(Rest4a_StampLevelLit_addr))));
-        if (FieldE2_LevelA < 0xA) SH_CALL(Records_CountUnpaired)(0, reinterpret_cast<U*>(move_script::At(::bof3::Img(Rest4a_StampLevelDark_addr))));
+        if (Commu_Culture < 7) SH_CALL(Records_CountUnpaired)(1, reinterpret_cast<U*>(move_script::At(::bof3::Img(Commu_StampCulture_addr))));
+        if (Commu_JobsUnlocked < 0xA) SH_CALL(Records_CountUnpaired)(0, reinterpret_cast<U*>(move_script::At(::bof3::Img(Commu_StampJobs_addr))));
         SH_CALL(Records_CountUnpairedOfKind)(5);
         SH_CALL(Records_CountUnpairedOfKind)(0xB);
     }
-    if (SH_CALL(Flags_Test)(move_script::At(::bof3::Img(Cond_Flags_addr) + 0xa0), 0xF5) == 0 && Rest4a_LevelLit >= 4)
+    if (SH_CALL(Flags_Test)(move_script::At(::bof3::Img(Cond_Flags_addr) + 0xa0), 0xF5) == 0 && Commu_Culture >= 4)
         SH_CALL(Flags_Set)(move_script::At(::bof3::Img(Cond_Flags_addr) + 0xa0), 0xF5);
 }
 
@@ -2593,19 +2593,19 @@ extern "C" void __cdecl Field_JumpSetUp(void) {
 }
 
 // original 0x534710 (PSX 0x801C3708): what the camera follows during the
-// jump - MoveScript_F3Divisor (4 or 8 by the direction, times the speed, both
+// jump - MapView_FollowStep (4 or 8 by the direction, times the speed, both
 // stored), the landing point in Field_Kind2X / Z, the rise in
-// MoveScript_FAWord. SC held throughout, as the original's eax.
+// MapView_FollowRise. SC held throughout, as the original's eax.
 extern "C" void __cdecl Field_JumpCamera(void) {
     const unsigned char* const s = Sprite_Current;
     const unsigned char direction = s[8];
     const short divisor = direction == 2 || direction == 6 ? 4 : 8;
-    MoveScript_F3Divisor = divisor;
+    MapView_FollowStep = divisor;
     const unsigned char* const f = Field_State;
-    MoveScript_F3Divisor = static_cast<short>(Field_MoveSpeeds[f[0x128]] * divisor);
+    MapView_FollowStep = static_cast<short>(Field_MoveSpeeds[f[0x128]] * divisor);
     Field_Kind2X = LandingX(s);
     Field_Kind2Z = LandingZ(s);
-    MoveScript_FAWord = WordEventObjs(s + 0x14);
+    MapView_FollowRise = WordEventObjs(s + 0x14);
 }
 
 // original 0x534790 (PSX 0x801C37D8): one step of the fade; at its end the
@@ -2772,7 +2772,7 @@ extern "C" void __cdecl Field_MemberTimers(void) {
 // each such member (or from Field_State +0x89's), and an effect object of
 // kind 0x41 at the leader if any HP was taken. Field_State is held from after
 // Party_Count until the countdown, as the original's esi; read afresh after.
-extern "C" void __cdecl Field_Bit80Tick(void) {
+extern "C" void __cdecl Field_PoisonTick(void) {
     const auto count = static_cast<unsigned char>(event_objs::g.party_count(0));
     unsigned char* const f = Field_State;
     unsigned char hit = 0;
@@ -2813,7 +2813,7 @@ extern "C" void __cdecl Field_Bit80Tick(void) {
 
 // original 0x5350C0 (PSX 0x801C4590): while the leader's actor state has bit
 // 0x20, Field_State +0x125 counts down, and at 0 the bit goes.
-extern "C" void __cdecl Field_Bit20Tick(void) {
+extern "C" void __cdecl Field_ConfusionTick(void) {
     unsigned char* const f = Field_State;
     if (!(ActorState(f[0x148]) & 0x20)) return;
     f[0x125] = static_cast<unsigned char>(f[0x125] - 1);
@@ -3367,7 +3367,7 @@ void Field6_Inject() {
     BOF3_INJECT(Party_SetUpMembers);
     BOF3_INJECT(ScriptContext_Reset);
     BOF3_INJECT(Party_SwapMembers);
-    BOF3_INJECT(ObjTrio_SwapFields);
+    BOF3_INJECT(Party_Members_SwapFields);
     BOF3_INJECT(Encounter_RollInitiative);
     BOF3_INJECT(Encounter_PartyTurnSense);
     BOF3_INJECT(Encounter_PartyTurn);
@@ -3417,8 +3417,8 @@ void Field6_Inject() {
     BOF3_INJECT(Sprite_FlashClut);
     BOF3_INJECT(Sprite_RestoreClut);
     BOF3_INJECT(Field_MemberTimers);
-    BOF3_INJECT(Field_Bit80Tick);
-    BOF3_INJECT(Field_Bit20Tick);
+    BOF3_INJECT(Field_PoisonTick);
+    BOF3_INJECT(Field_ConfusionTick);
     BOF3_INJECT(Field_Tile89);
     BOF3_INJECT(Field_TileTurn);
     BOF3_INJECT(Field_Tile8A);

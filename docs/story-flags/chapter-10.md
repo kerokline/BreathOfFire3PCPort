@@ -16,7 +16,7 @@ Three files outside the chapter write the fixed row 10: `area_w1f.cpp` (area
 0x4B = 75, a button-press minigame), `effect_5e.cpp` (effect sub-kind 0x24) and
 `area_w2d.cpp` (area 0x62 = 98, through the current row).
 
-"Entrance" below is `Cond_ByteFD`. "Leader kind" is `ObjTrio[0].char_id`;
+"Zone" below is `Area_ZoneId`. "Leader kind" is `Party_Members[0].char_id`;
 "member kind" is a member record's `+0x89`. Event battle names are those of
 [`../boss-fights.md`](../boss-fights.md).
 
@@ -26,7 +26,7 @@ Three files outside the chapter write the fixed row 10: `area_w1f.cpp` (area
   9's flag 33 and starts run 11 at step 0x1E (`scena_sc9b.cpp:302-307`).
   `Scena09_Run11` step 0x1E calls `Party_DropIn(3)` and `Field_SetStatus80`
   (`scena_sc9a.cpp:1343-1347`). The next `Area_Enter` adds one to
-  `Cond_ByteFA` and calls `Scenario_Start(10)` (`mode_flow.cpp:548-556`).
+  `Scenario_Chapter` and calls `Scenario_Start(10)` (`mode_flow.cpp:548-556`).
   Reading, not checked.
 - **`Scenario_Start(10)`** (`title_states.cpp:404`) points `Chapter_FlagRow` at
   `0x903FE0` and zeroes the row's first dword only (flags 0..31,
@@ -43,7 +43,7 @@ All line numbers are `scena_sc9b.cpp` unless the cell names another file.
 
 | Flag | Set by (function, step, file:line) | When | Cleared by | Tested by / what it gates | Kind |
 |---:|---|---|---|---|---|
-| 0 | `Area75_PhaseReached`, `area_w1f.cpp:975` | Area 0x4B's press minigame reached, with `Cond_ByteFA` 0xA: run 5 started at step 0, drop-in 5 | - | nothing found | progress |
+| 0 | `Area75_PhaseReached`, `area_w1f.cpp:975` | Area 0x4B's press minigame reached, with `Scenario_Chapter` 0xA: run 5 started at step 0, drop-in 5 | - | nothing found | progress |
 | 1 | `Area75_PhaseMissed`, `area_w1f.cpp:964` | A round of the minigame missed (early presses, idle frames or the gap) | - | `Area75_TailPresses` state 2, `area_w1f.cpp:643`: counter 0 starts at 0x13, not 0, on a retry | optional |
 | 2 | `Scena10_Run5` step 8, :1787 | After event battle 0x24 (Angler, step 6, :1783): area change into 0x4B | - | `Area75_StepHook`, `area_w1f.cpp:824`: the minigame's trigger while clear | progress |
 | 4 | `EffectKind18Sub24_Start`, `effect_5e.cpp:331` | Effect sub-kind 0x24 when counter 0 reaches 5. Reading: run 1 (counter 0 from 1, steps 0..2) holds it | - | `EnterArea10Body` :391, 392, 406: area 0x52 starts run 1 while clear; area 0x62's call entry and drop-in 1 while set and 8 clear; `Area82_OpenMessageByRowFlag4`, `area_w2a.cpp:481` (message 8 or 3) | progress |
@@ -70,7 +70,7 @@ All line numbers are `scena_sc9b.cpp` unless the cell names another file.
 | 25 (0x19) | `Scena10_Object09`, :2205 | Object 9 | - | nothing found | optional |
 | 26 (0x1A) | `Area98_ChoiceFlag9`, `area_w2d.cpp:337` (current row) | Area 0x62's choice 0, an answer other than 0 (counter 1 = 1); with master bit 9 of `0x904654` | - | `Run7Body` step 0xF, :952: master bit 9 of `0x904657` set at the chapter's end | choice (reading) |
 | 32..47 (0x20..0x2F) | `Scena10_Object05`, :2164: flag 0x20 + the pickup record's `+0` | A pickup (one of 16 `Scena10_Pickups` records) taken: item `+1` + 0x4E added, system message 2, sound 0x106. The bag full: system message 3 and no flag | - | `Scena10_PickupPose`, :2234: a taken pickup's sprite is removed (areas 0x4B and 0x56 name it) | optional (one per pickup) |
-| 51 (0x33) | `Scena10_StepHook`, :2295 | Area 0x52, entrance 0, the cell, the facing, `Scena07_PartyHas89State2` true, flags 0x3D and 0x33 clear: run 11 step 0x23 (drop-in 4) | `EnterArea10Body`, :391 (area 0x52, entrance 0, flag 4 clear) | `Scena10_StepHook` :2294 | transient |
+| 51 (0x33) | `Scena10_StepHook`, :2295 | Area 0x52, entrance 0, the cell, the facing, `Scena07_PartyHasGarr` true, flags 0x3D and 0x33 clear: run 11 step 0x23 (drop-in 4) | `EnterArea10Body`, :391 (area 0x52, entrance 0, flag 4 clear) | `Scena10_StepHook` :2294 | transient |
 | 52 (0x34) | `Scena10_Run10` step 1, :1830 | Run 10 (object 11): drop-in 2 | - | nothing found | optional |
 | 53 (0x35) | `Scena10_Run12` step 5, :1907 | Run 12 (`Scena10_ArriveHook` :2368, area 0x69, entrance 0, flag 0x35 clear, z cell above 0x1C): message 2, a button, the shake | - | `EnterArea10Body` :412; `Scena10_ArriveHook` :2368 | progress |
 | 54 (0x36) | `EnterArea10Body`, :413 | Any area 0x69 entry at entrance 1 | - | nothing found | progress (reading) |

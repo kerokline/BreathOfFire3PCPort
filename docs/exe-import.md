@@ -298,7 +298,7 @@ whether a pointer word lies within 16 bytes):
 |---|---:|---:|---:|---|
 | mixed: within 16 bytes of a pointer word | 113 | 7 | 12 | the menu and window step tables (`Battle_CommandLabelPointers`+, `BattleMenuWin_EquipItemsSteps`+, `ConfigScreen_OpenStates`+, `CommuRank_Modes`+), effect state records, `Magic_Rows` (partly), `WorldMap_Records` (partly), `Area0_Descriptor` - records of pointers and numbers in which the survey's 16-byte pointer-free key never fits, so no run seeded |
 | language: text, names, formats | 75 | 0 | 7 | the area message and choice tables (`Area21_Messages`, `Area79_ChoiceMessages`, `Area08_MessageFormat`), `Menu_Verbs`, the community's name records, `Scena17_RollLines` (partly) |
-| other | 47 | 0 | 1 | raw constants past the end of a catalogued table (`Encounter_SlotChance`+0x1C.. are the unnamed data after it, `EventBattle_Records`+0xE0 past its 56 records), `Area115_Sprites`, `Area151_Sprites`, the world-map `AreaNN_Buttons`, `Battle_CommandLabels`, `Fx106_ShardTables` |
+| other | 47 | 0 | 1 | raw constants past the end of a catalogued table (`Encounter_SlotChance`+0x1C.. are the unnamed data after it, `EventBattle_Records`+0xE0 past its 56 records), `Area115_Sprites`, `Area151_Sprites`, the world-map `AreaNN_Buttons`, `Battle_CommandLabels`, `SpellDeath_ShardTables` |
 | small: 16 bytes or less | 42 | 2 | 5 | `Area15_PosesA` / `B`, `Scena04_Quake`, `SnapWave_FacingPhase`, the `AreaNN_Record8Anims`, boss sound pairs - step 5 section 5's "too small to place" |
 | platform: graphics | 17 | 2 | 0 | `Gfx_ScreenRect`, `Gpu_OtTerminator`, `Cursor_Hidden`+, `D3d_AlphaOpCache` |
 | re-laid by the port | 15 | 1 | 7 | the world maps' `AreaNN_DriftUV`, `Area104_PlateAnims`, `WeretigerImage_UV` (DIV-0055's territory) |

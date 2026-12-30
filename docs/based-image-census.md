@@ -297,7 +297,7 @@ the window, so its word is wrong.
 | C | 76 | a call or view of an image name in the argument itself: `Key(Sc())`, `rv::Bytes(Sprite_Objects)`, `Party(who)`, an image cursor |
 | D | 67 | a parameter: every caller in the file passes an image record, a pool packet or null (`SetPtr(child + 0x80, sc)`, the `Gpu_*Env` functions, `MapCell_*`) |
 | E | 36 | the body of a one-line narrowing helper (`Addr`, `Key`, `AddressOf`, `PtrValue`...): its callers are rows of their own |
-| F | 35 | a dispatch table printed in a `Fatal` or passed by a macro: every table is a `symbols.toml` name (`EffectKind37_States`, `PartyAction2_Forms`) |
+| F | 35 | a dispatch table printed in a `Fatal` or passed by a macro: every table is a `symbols.toml` name (`EffectKind37_States`, `PartyAction2_Members`) |
 | G | 6 | the pointer branch of a `Put<T>` template that no caller in its file instantiates with a pointer (`event_cond.cpp:165`, `menu_2.cpp:161`, `shisu.cpp:133`, `d3d.cpp:1319`, `sprite_2.cpp:170`, `sprite.cpp:160`) |
 | H | 79 | shadow only: the four harnesses and functions under a `WantsShadow` gate (10.5). `BOF3X_SHADOW` is a `Fatal` in bof3x.exe (`exe_host.cpp:90`) |
 | I | 3 | a stack local of ours on the main thread: `d3d.cpp:707` (`desc`, `:2269`), `widescreen.cpp:562` (`rec`, `:540`), `commu.cpp:112` (`stack_window`, `:553`, or a packet of the pool). The based build runs the engine on the placed stack inside the window (design 2.2, `exe_host_posix.cpp:825`), so these are right |
@@ -347,7 +347,7 @@ said).
   `Msg_SystemPtr`'s answer, through a local, in 15 rows:
   `battle_action.cpp:1426`; `battle_item_cmd.cpp:1139, 1263, 1586, 1648,
   1759, 1797, 1830`; `battle_result.cpp:150, 356`; `foretell.cpp:139`;
-  `sanctuary_mote.cpp:290`; `skill_steal.cpp:68, 143`; `steal.cpp:231`.
+  `sanctuary_mote.cpp:290`; `steal.cpp:68, 143`; `pilfer.cpp:231`.
 - **`g_dd`** (`render_shim.cpp:136`, already `move`):
   `PutPtr(kDirect3D, render::DirectDrawObject())`, `d3d.cpp:791`.
 - **`g_fakes`** (`sound_ours.cpp:1376`, already `move` as

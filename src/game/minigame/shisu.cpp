@@ -61,24 +61,24 @@ constexpr ::bof3::image::Va kModelA{0x9398E0};
 
 constexpr ::bof3::image::Va kModelB{0x939960};
 
-// kADone: now Rest2c_FigureDone (symbols.toml).
-// kAY: now Rest2c_FigureY (symbols.toml).
-// kAAngle: now Rest2c_FigureAngle (symbols.toml).
-// kAState: now Rest2b_ModelAState (symbols.toml).
+// kADone: now Shisu_ModelADone (symbols.toml).
+// kAY: now Shisu_ModelAY (symbols.toml).
+// kAAngle: now Shisu_ModelAAngle (symbols.toml).
+// kAState: now Shisu_ModelAState (symbols.toml).
 constexpr ::bof3::image::Va kAColour = kModelA + 0x5D;
 
-// kBScale: now Rest2c_FigureLift (symbols.toml).
-// kBState: now Rest2b_ModelBState (symbols.toml).
-// kBDone: now Rest2b_ModelBDone (symbols.toml).
-// kBY: now Rest2b_ModelBY (symbols.toml).
-// kBColour: now Rest2b_ModelBRgb (symbols.toml).
-// kBAngle: now Rest2b_ModelBAngle (symbols.toml).
+// kBScale: now Shisu_ModelBScale (symbols.toml).
+// kBState: now Shisu_ModelBState (symbols.toml).
+// kBDone: now Shisu_ModelBDone (symbols.toml).
+// kBY: now Shisu_ModelBY (symbols.toml).
+// kBColour: now Shisu_ModelBRgb (symbols.toml).
+// kBAngle: now Shisu_ModelBAngle (symbols.toml).
 constexpr ::bof3::image::Va kSavedB{0x6BC878};        // u8 x 3: model B's colour while the show fades
 
 constexpr ::bof3::image::Va kSavedA{0x6BC87C};        // u8 x 3: model A's
 
-// kModelFile: now Rest2b_ModelFile (symbols.toml). pointer: the two models' headers (+0, +8) and quad pointers (+4, +0xC)
-// kLevelByte: now Rest2b_SavedScaleIndex (symbols.toml). u8 (save data) the scale index is read from:
+// kModelFile: now Shisu_ModelFile (symbols.toml). pointer: the two models' headers (+0, +8) and quad pointers (+4, +0xC)
+// kLevelByte: now Shisu_SavedScaleIndex (symbols.toml). u8 (save data) the scale index is read from:
 // entry 0x15 of Fish_RecordSizes 0x9040EC, the player's record mackerel size
 // kBackdrop: now Config_Background (symbols.toml). u8: Config's Background, Menu_DrawBackdrop's kind
 // kStyle: now Config_WindowColour (symbols.toml). s8: the window style (its colour row)
@@ -161,7 +161,7 @@ void Models() {
 // While a show has run, model A stands on model B: A's y = B's scale * 0xA00
 // + B's y (32-bit, wrapping).
 void StackModels() {
-    if (Rest2b_Rounds != 0) Rest2c_FigureY = Rest2c_FigureLift * 0xA00u + Rest2b_ModelBY;
+    if (Shisu_Rounds != 0) Shisu_ModelAY = Shisu_ModelBScale * 0xA00u + Shisu_ModelBY;
 }
 
 unsigned char Max(unsigned char a, unsigned char b) { return a > b ? a : b; }
@@ -171,13 +171,13 @@ unsigned char Max(unsigned char a, unsigned char b) { return a > b ? a : b; }
 // The six colour bytes: each kept one or the timer, the larger.
 static void Brighten(unsigned char t) {
     const unsigned char a0 = BRest2b(::bof3::Img(kSavedA.v)), a1 = BRest2b(::bof3::Img(kSavedA.v) + 1);
-    Rest2c_FigureRgb = Max(a0, t);
+    Shisu_ModelARgb = Max(a0, t);
     BRest2b(::bof3::Img(kAColour.v) + 1) = Max(a1, t);
     BRest2b(::bof3::Img(kAColour.v) + 2) = Max(BRest2b(::bof3::Img(kSavedA.v) + 2), t);
     const unsigned char b0 = BRest2b(::bof3::Img(kSavedB.v)), b1 = BRest2b(::bof3::Img(kSavedB.v) + 1);
-    Rest2b_ModelBRgb[0] = Max(b0, t);
-    Rest2b_ModelBRgb[1] = Max(b1, t);
-    Rest2b_ModelBRgb[2] = Max(BRest2b(::bof3::Img(kSavedB.v) + 2), t);
+    Shisu_ModelBRgb[0] = Max(b0, t);
+    Shisu_ModelBRgb[1] = Max(b1, t);
+    Shisu_ModelBRgb[2] = Max(BRest2b(::bof3::Img(kSavedB.v) + 2), t);
 }
 
 namespace {
@@ -212,12 +212,12 @@ extern "C" void __cdecl Shisu_ModeDispatch(void) {
 // set up; then the mode up one with its state and step 0.
 extern "C" void __cdecl Shisu_Begin(void) {
     SH_CALL(Shisu_CountItems)();
-    Rest2b_Side = 0;
-    Rest2b_Cursor = 0;
-    Rest2b_Rounds = 0;
+    Shisu_Side = 0;
+    Shisu_Cursor = 0;
+    Shisu_Rounds = 0;
     for (unsigned i = 0; i < 4; ++i) BRest2b(::bof3::Img(kGiven.v) + i) = 0;
     const unsigned char level = SH_CALL(Shisu_ScaleIndex)();
-    Rest2c_FigureScaleIndex = level;
+    Shisu_ModelAScaleIndex = level;
     SH_CALL(Shisu_InitModels)();
     const unsigned char mode = BattleE1_Mode;
     FieldS_State = 0;
@@ -292,15 +292,15 @@ extern "C" void __cdecl Shisu_CloseWait(void) {
 // the counter 2 and the rank 5, the best prize, whatever was put in. The four
 // terms at 0x9399EC.. are left as scored.
 extern "C" void __cdecl Shisu_Result(void) {
-    if (Rest2b_Rounds == 0) {
+    if (Shisu_Rounds == 0) {
         MoveScript_PartyRecords[0x65] = 5;
     } else {
         static const unsigned char kItems[4] = {0x4D, 0x23, 0x24, 0x56};
         for (unsigned i = 0; i < 4; ++i) SH_CALL(Inventory_Remove)(0, kItems[i], BRest2b(::bof3::Img(kGiven.v) + i));
         MoveScript_PartyRecords[0x65] = 0x14;
         SH_CALL(Shisu_Score)();
-        if (Cheats_MinigameNoFail(bof3x::Minigame::kShisu) && static_cast<std::int32_t>(Rest2b_Score) < 0xB4) Rest2b_Score = 0xB4;
-        const auto score = static_cast<std::int32_t>(Rest2b_Score);
+        if (Cheats_MinigameNoFail(bof3x::Minigame::kShisu) && static_cast<std::int32_t>(Shisu_ScoreTotal) < 0xB4) Shisu_ScoreTotal = 0xB4;
+        const auto score = static_cast<std::int32_t>(Shisu_ScoreTotal);
         if (score <= 0x32) {
             BRest2b(::bof3::Img(kCounterB.v)) = 1;
         } else {
@@ -311,7 +311,7 @@ extern "C" void __cdecl Shisu_Result(void) {
             else if (score < 0x96) rank = 2;
             else if (score < 0xAA) rank = 3;
             else rank = score >= 0xB4 ? 5 : 4;
-            AreaW3c_ItemPick = rank;
+            Shisu_Rank = rank;
         }
     }
     SH_CALL(Window_ResetAll)();
@@ -340,33 +340,33 @@ extern "C" void __cdecl Shisu_PickSide(void) {
     const unsigned hi = (repeat >> 8) & 0xFF;
     if (hi & 0xA0) {
         Sound(0x101);
-        const auto side = static_cast<unsigned char>(Rest2b_Side ^ 1);
-        Rest2b_Side = side;
+        const auto side = static_cast<unsigned char>(Shisu_Side ^ 1);
+        Shisu_Side = side;
         SetW(::bof3::Img(kMessage.v), side + 0x2Bu);
     } else if (hi & 0x10) {
         Sound(0x100);
         const unsigned char state = FieldS_State;
         SetW(::bof3::Img(kMessage.v), 0x2A);
         FieldS_State = static_cast<unsigned char>(state + 1);
-        Rest2b_Cursor = 3;
+        Shisu_Cursor = 3;
     } else if (hi & 0x40) {
         Sound(0x100);
         const unsigned char state = FieldS_State;
         SetW(::bof3::Img(kMessage.v), 0x2A);
         FieldS_State = static_cast<unsigned char>(state + 1);
-        Rest2b_Cursor = 0;
+        Shisu_Cursor = 0;
     } else {
         const unsigned pressed = Input_Pressed;
         const unsigned confirm = Field_ConfirmButtons & pressed;
-        const unsigned char side = Rest2b_Side;
+        const unsigned char side = Shisu_Side;
         if (confirm != 0 && side == 0) {
-            const unsigned char rounds = Rest2b_Rounds;
+            const unsigned char rounds = Shisu_Rounds;
             if (rounds >= 8) {
                 Sound(0x107);
             } else if (rounds != 0) {
                 Sound(0x103);
-                Rest2b_Rounds = static_cast<unsigned char>(Rest2b_Rounds + 1);
-            } else if (Rest2b_Given[0] != 0 && Rest2b_Given[1] != 0) {
+                Shisu_Rounds = static_cast<unsigned char>(Shisu_Rounds + 1);
+            } else if (Shisu_Given[0] != 0 && Shisu_Given[1] != 0) {
                 Sound(0x103);
                 FieldS_State = static_cast<unsigned char>(FieldS_State + 2);
             } else {
@@ -380,7 +380,7 @@ extern "C" void __cdecl Shisu_PickSide(void) {
             BattleE1_Mode = static_cast<unsigned char>(mode + 1);
         }
     }
-    const unsigned side = Rest2b_Side;
+    const unsigned side = Shisu_Side;
     WindowRecords[0].in_use = 1;
     const U base = L(::bof3::Img(kWin2.v) + 4);
     WindowRecords[0].x = side * 0x30u + base;
@@ -405,9 +405,9 @@ extern "C" void __cdecl Shisu_PickCounts(void) {
     if (pressed != 0) SetW(::bof3::Img(kMessage.v), 0x2A);
     const unsigned hi = (repeat >> 8) & 0xFF;
     auto back = [] {
-        SetW(::bof3::Img(kMessage.v), Rest2b_Side + 0x2Bu);
+        SetW(::bof3::Img(kMessage.v), Shisu_Side + 0x2Bu);
         const unsigned char state = FieldS_State;
-        Rest2b_Cursor = 0xFF;
+        Shisu_Cursor = 0xFF;
         FieldS_State = static_cast<unsigned char>(state - 1);
     };
     auto refuse = [](unsigned message) {
@@ -416,57 +416,57 @@ extern "C" void __cdecl Shisu_PickCounts(void) {
     };
     if (hi & 0x10) {
         Sound(0x100);
-        const auto c = static_cast<unsigned char>(Rest2b_Cursor - 1);
-        Rest2b_Cursor = c;
+        const auto c = static_cast<unsigned char>(Shisu_Cursor - 1);
+        Shisu_Cursor = c;
         if (static_cast<signed char>(c) < 0) back();
     } else if (hi & 0x40) {
         Sound(0x100);
-        const auto c = static_cast<unsigned char>(Rest2b_Cursor + 1);
-        Rest2b_Cursor = c;
+        const auto c = static_cast<unsigned char>(Shisu_Cursor + 1);
+        Shisu_Cursor = c;
         if (c > 3) back();
     } else if ((Field_CancelButtons & pressed) == 0 && (Field_ConfirmButtons & pressed) != 0) {
-        switch (Rest2b_Cursor) {
+        switch (Shisu_Cursor) {
         case 0:
-            if (Rest2b_Owned[0] == 0) refuse(0x2E);
-            else if (Rest2b_Given[0] >= 1) refuse(0x2D);
+            if (Shisu_Owned[0] == 0) refuse(0x2E);
+            else if (Shisu_Given[0] >= 1) refuse(0x2D);
             else {
-                const unsigned char given = Rest2b_Given[0], owned = Rest2b_Owned[0];
-                Rest2b_ModelAState = 1;
-                Rest2b_Given[0] = static_cast<unsigned char>(given + 1);
-                Rest2b_Owned[0] = static_cast<unsigned char>(owned - 1);
+                const unsigned char given = Shisu_Given[0], owned = Shisu_Owned[0];
+                Shisu_ModelAState = 1;
+                Shisu_Given[0] = static_cast<unsigned char>(given + 1);
+                Shisu_Owned[0] = static_cast<unsigned char>(owned - 1);
                 Sound(0x103);
             }
             break;
         case 1:
-            if (Rest2b_Owned[1] == 0) refuse(0x2E);
-            else if (Rest2b_Given[1] >= 0x14) refuse(0x2D);
+            if (Shisu_Owned[1] == 0) refuse(0x2E);
+            else if (Shisu_Given[1] >= 0x14) refuse(0x2D);
             else {
-                if (Rest2b_Given[1] == 0) Rest2b_ModelBState = 1;
-                const unsigned char owned = Rest2b_Owned[1], given = Rest2b_Given[1];
-                Rest2b_Given[1] = static_cast<unsigned char>(given + 1);
-                Rest2b_Owned[1] = static_cast<unsigned char>(owned - 1);
+                if (Shisu_Given[1] == 0) Shisu_ModelBState = 1;
+                const unsigned char owned = Shisu_Owned[1], given = Shisu_Given[1];
+                Shisu_Given[1] = static_cast<unsigned char>(given + 1);
+                Shisu_Owned[1] = static_cast<unsigned char>(owned - 1);
                 Sound(0x103);
             }
             break;
         case 2:
-            if (Rest2b_Given[1] == 0) refuse(0x2F);
-            else if (Rest2b_Owned[2] == 0) refuse(0x2E);
-            else if (Rest2b_Given[2] >= 0x14) refuse(0x2D);
+            if (Shisu_Given[1] == 0) refuse(0x2F);
+            else if (Shisu_Owned[2] == 0) refuse(0x2E);
+            else if (Shisu_Given[2] >= 0x14) refuse(0x2D);
             else {
-                const unsigned char owned = Rest2b_Owned[2], given = Rest2b_Given[2];
-                Rest2b_Given[2] = static_cast<unsigned char>(given + 1);
-                Rest2b_Owned[2] = static_cast<unsigned char>(owned - 1);
+                const unsigned char owned = Shisu_Owned[2], given = Shisu_Given[2];
+                Shisu_Given[2] = static_cast<unsigned char>(given + 1);
+                Shisu_Owned[2] = static_cast<unsigned char>(owned - 1);
                 Sound(0x103);
             }
             break;
         case 3:
-            if (Rest2b_Given[0] == 0) refuse(0x30);
-            else if (Rest2b_Owned[3] == 0) refuse(0x2E);
-            else if (Rest2b_Given[3] >= 0x14) refuse(0x2D);
+            if (Shisu_Given[0] == 0) refuse(0x30);
+            else if (Shisu_Owned[3] == 0) refuse(0x2E);
+            else if (Shisu_Given[3] >= 0x14) refuse(0x2D);
             else {
-                const unsigned char owned = Rest2b_Owned[3], given = Rest2b_Given[3];
-                Rest2b_Given[3] = static_cast<unsigned char>(given + 1);
-                Rest2b_Owned[3] = static_cast<unsigned char>(owned - 1);
+                const unsigned char owned = Shisu_Owned[3], given = Shisu_Given[3];
+                Shisu_Given[3] = static_cast<unsigned char>(given + 1);
+                Shisu_Owned[3] = static_cast<unsigned char>(owned - 1);
                 Sound(0x103);
             }
             break;
@@ -474,7 +474,7 @@ extern "C" void __cdecl Shisu_PickCounts(void) {
         }
     }
     const U base = L(::bof3::Img(kWin3.v) + 4);
-    const unsigned char c = Rest2b_Cursor;
+    const unsigned char c = Shisu_Cursor;
     WindowRecords[0].in_use = 1;
     WindowRecords[0].x = base + 7u;
     BRest2b(::bof3::Img(kWin0.v) + 0xA) = c;
@@ -495,17 +495,17 @@ extern "C" void __cdecl Shisu_PickShow(void) {
 // original 0x57E740: Shisu_ShowSteps[0] - both models to state 2 (squaring
 // their turn), the step up one.
 extern "C" void __cdecl Shisu_ShowStart(void) {
-    Rest2b_ModelAState = 2;
-    Rest2b_ModelBState = 2;
+    Shisu_ModelAState = 2;
+    Shisu_ModelBState = 2;
     FieldS_Step = static_cast<unsigned char>(FieldS_Step + 1);
 }
 
 // original 0x57E760: Shisu_ShowSteps[1] - both done: both to state 3 (the
 // drop), the step up one.
 extern "C" void __cdecl Shisu_ShowDrop(void) {
-    if (Rest2c_FigureDone == 0 || Rest2b_ModelBDone == 0) return;
-    Rest2b_ModelAState = 3;
-    Rest2b_ModelBState = 3;
+    if (Shisu_ModelADone == 0 || Shisu_ModelBDone == 0) return;
+    Shisu_ModelAState = 3;
+    Shisu_ModelBState = 3;
     FieldS_Step = static_cast<unsigned char>(FieldS_Step + 1);
 }
 
@@ -513,17 +513,17 @@ extern "C" void __cdecl Shisu_ShowDrop(void) {
 // their colours kept at 0x6BC87C (A) and 0x6BC878 (B), the timer 0, the step
 // up one.
 extern "C" void __cdecl Shisu_ShowLanded(void) {
-    if (Rest2c_FigureDone == 0 || Rest2b_ModelBDone == 0) return;
+    if (Shisu_ModelADone == 0 || Shisu_ModelBDone == 0) return;
     const unsigned char a1 = BRest2b(::bof3::Img(kAColour.v) + 1), a2 = BRest2b(::bof3::Img(kAColour.v) + 2);
-    Rest2b_ModelAState = 4;
-    Rest2b_ModelBState = 4;
-    BRest2b(::bof3::Img(kSavedA.v)) = Rest2c_FigureRgb;
-    BRest2b(::bof3::Img(kSavedB.v)) = Rest2b_ModelBRgb[0];
+    Shisu_ModelAState = 4;
+    Shisu_ModelBState = 4;
+    BRest2b(::bof3::Img(kSavedA.v)) = Shisu_ModelARgb;
+    BRest2b(::bof3::Img(kSavedB.v)) = Shisu_ModelBRgb[0];
     const unsigned char step = FieldS_Step;
     BRest2b(::bof3::Img(kSavedA.v) + 1) = a1;
-    const unsigned char b1 = Rest2b_ModelBRgb[1];
+    const unsigned char b1 = Shisu_ModelBRgb[1];
     BRest2b(::bof3::Img(kSavedA.v) + 2) = a2;
-    const unsigned char b2 = Rest2b_ModelBRgb[2];
+    const unsigned char b2 = Shisu_ModelBRgb[2];
     BRest2b(::bof3::Img(kSavedB.v) + 1) = b1;
     BRest2b(::bof3::Img(kSavedB.v) + 2) = b2;
     BRest2b(::bof3::Img(kTimer.v)) = 0;
@@ -555,29 +555,29 @@ extern "C" void __cdecl Shisu_ShowFlash(void) {
 extern "C" void __cdecl Shisu_ShowFade(void) {
     const unsigned char t = BRest2b(::bof3::Img(kTimer.v));
     const unsigned char a0 = BRest2b(::bof3::Img(kSavedA.v)), a1 = BRest2b(::bof3::Img(kSavedA.v) + 1);
-    Rest2c_FigureRgb = Max(a0, t);
+    Shisu_ModelARgb = Max(a0, t);
     BRest2b(::bof3::Img(kAColour.v) + 1) = Max(a1, t);
     BRest2b(::bof3::Img(kAColour.v) + 2) = Max(BRest2b(::bof3::Img(kSavedA.v) + 2), t);
     const unsigned char b0 = BRest2b(::bof3::Img(kSavedB.v)), b1 = BRest2b(::bof3::Img(kSavedB.v) + 1);
-    Rest2b_ModelBRgb[0] = Max(b0, t);
-    Rest2b_ModelBRgb[1] = Max(b1, t);
+    Shisu_ModelBRgb[0] = Max(b0, t);
+    Shisu_ModelBRgb[1] = Max(b1, t);
     const unsigned char b2 = BRest2b(::bof3::Img(kSavedB.v) + 2);
-    Rest2b_ModelBRgb[2] = Max(b2, t);
+    Shisu_ModelBRgb[2] = Max(b2, t);
     const auto now = static_cast<unsigned char>(t - 8);
     BRest2b(::bof3::Img(kTimer.v)) = now;
     if (now != 0) return;
     const unsigned char a2 = BRest2b(::bof3::Img(kSavedA.v) + 2);
-    Rest2b_ModelBRgb[0] = b0;
-    const unsigned char rounds = Rest2b_Rounds;
+    Shisu_ModelBRgb[0] = b0;
+    const unsigned char rounds = Shisu_Rounds;
     BRest2b(::bof3::Img(kAColour.v) + 2) = a2;
     const unsigned char state = FieldS_State;
-    Rest2c_FigureRgb = a0;
+    Shisu_ModelARgb = a0;
     BRest2b(::bof3::Img(kAColour.v) + 1) = a1;
-    Rest2b_ModelBRgb[1] = b1;
-    Rest2b_ModelBRgb[2] = b2;
-    Rest2b_ModelAState = 5;
-    Rest2b_ModelBState = 1;
-    Rest2b_Rounds = static_cast<unsigned char>(rounds + 1);
+    Shisu_ModelBRgb[1] = b1;
+    Shisu_ModelBRgb[2] = b2;
+    Shisu_ModelAState = 5;
+    Shisu_ModelBState = 1;
+    Shisu_Rounds = static_cast<unsigned char>(rounds + 1);
     FieldS_State = static_cast<unsigned char>(state - 2);
     FieldS_Step = 0;
 }
@@ -622,7 +622,7 @@ extern "C" void __cdecl Shisu_SetupWindows(void) {
     WindowRecords[3].x = 0xFF88;
     WindowRecords[3].y = 0x3F;
     BRest2b(::bof3::Img(kWin3.v) + 0xA) = 0xFF;
-    SetL(::bof3::Img(kWin3.v) + 0x20, ::bof3::Img(Rest2b_Owned_addr));
+    SetL(::bof3::Img(kWin3.v) + 0x20, ::bof3::Img(Shisu_Owned_addr));
 }
 
 // original 0x57EAC0: window 0's first byte 0, windows 1..3's +3 = 1.
@@ -637,7 +637,7 @@ extern "C" void __cdecl Shisu_CloseWindows(void) {
 // 0xA, 0x2D: 0xB, 0x32: 0xC, 0x3C: 0xD, 0x41: 0xE, 0x44: 0xF, else 0x10 (al;
 // the rest of eax the caller's).
 extern "C" unsigned char __cdecl Shisu_ScaleIndex(void) {
-    const unsigned char v = Rest2b_SavedScaleIndex;
+    const unsigned char v = Shisu_SavedScaleIndex;
     if (v < 0x26) return 9;
     if (v < 0x28) return 0xA;
     if (v < 0x2D) return 0xB;
@@ -654,26 +654,26 @@ extern "C" unsigned char __cdecl Shisu_ScaleIndex(void) {
 // B, C, D at 0x9399EC.. and the score 0x9399FC = (16 D + 10 L A + (C B / 100)
 // g1) / 100, every division toward zero, every product 32-bit.
 extern "C" void __cdecl Shisu_Score(void) {
-    const std::int32_t level = Rest2c_FigureScaleIndex;
-    const std::int32_t g1 = Rest2b_Given[1];
-    const std::int32_t rounds = Rest2b_Rounds;
+    const std::int32_t level = Shisu_ModelAScaleIndex;
+    const std::int32_t g1 = Shisu_Given[1];
+    const std::int32_t rounds = Shisu_Rounds;
     const std::int32_t d = g1 - rounds;
     const std::int32_t a = Ramp(4 * level, 5 * d, 500 * d);
-    Rest2b_ScoreA = static_cast<U>(a);
-    const std::int32_t g2 = Rest2b_Given[2];
+    Shisu_ScoreA = static_cast<U>(a);
+    const std::int32_t g2 = Shisu_Given[2];
     const std::int32_t b = Ramp(g1, 4 * g2, 400 * g2);
-    Rest2b_ScoreB = static_cast<U>(b);
+    Shisu_ScoreB = static_cast<U>(b);
     std::int32_t c = 2 - rounds > 0 ? 25 * rounds + 0x32 : 0x96 - 25 * rounds;
     if (c < 0) c = 0;
-    Rest2b_ScoreC = static_cast<U>(c);
-    const std::int32_t e = Rest2b_Given[3] - rounds + g1;
+    Shisu_ScoreC = static_cast<U>(c);
+    const std::int32_t e = Shisu_Given[3] - rounds + g1;
     const std::int32_t dd = Ramp(g2 + level, e, 100 * e);
-    Rest2b_ScoreD = static_cast<U>(dd);
-    const U la = static_cast<U>(level) * Rest2b_ScoreA;
-    const U cb = static_cast<U>(c) * Rest2b_ScoreB;
+    Shisu_ScoreD = static_cast<U>(dd);
+    const U la = static_cast<U>(level) * Shisu_ScoreA;
+    const U cb = static_cast<U>(c) * Shisu_ScoreB;
     const U part = static_cast<U>(S(cb) / 100) * static_cast<U>(g1);
     const U total = static_cast<U>(dd) * 16u + la * 10u + part;
-    Rest2b_Score = static_cast<U>(S(total) / 100);
+    Shisu_ScoreTotal = static_cast<U>(S(total) / 100);
 }
 
 // original 0x57ECC0: the two models from the file 0x628C88 - B's header the
@@ -683,55 +683,55 @@ extern "C" void __cdecl Shisu_Score(void) {
 // less 0x200, A's plus 0x200 (each << 16). The file pointer and the place are
 // read again after the first elevation.
 extern "C" void __cdecl Shisu_InitModels(void) {
-    const U file = Rest2b_ModelFile;
+    const U file = Shisu_ModelFile;
     const std::int32_t kz = Field_Kind2Z;
     SetL(::bof3::Img(kModelB.v) + 0x54, file);
     SetL(::bof3::Img(kModelB.v) + 0x50, L(file + 4));
     const std::int32_t kx = Field_Kind2X;
-    Rest2b_ModelBState = 0;
+    Shisu_ModelBState = 0;
     BRest2b(::bof3::Img(kModelB.v) + 0x48) = 0;
-    Rest2c_FigureLift = 0x1000;
+    Shisu_ModelBScale = 0x1000;
     SetL(::bof3::Img(kModelB.v) + 0x64, 0);
     SetL(::bof3::Img(kModelB.v) + 0x68, 0);
-    Rest2b_ModelBAngle = 0;
-    Rest2b_ModelBRgb[0] = 0x80;
-    Rest2b_ModelBRgb[1] = 0x80;
-    Rest2b_ModelBRgb[2] = 0x80;
+    Shisu_ModelBAngle = 0;
+    Shisu_ModelBRgb[0] = 0x80;
+    Shisu_ModelBRgb[1] = 0x80;
+    Shisu_ModelBRgb[2] = 0x80;
     SetL(::bof3::Img(kModelB.v) + 0x34, static_cast<U>(kx));
     SetL(::bof3::Img(kModelB.v) + 0x38, static_cast<U>(kz));
     const std::int32_t hb = SH_CALL(AreaMap_Elevation)(kx, kz);
-    const U file2 = Rest2b_ModelFile;
-    Rest2b_ModelBY = (static_cast<U>(static_cast<std::int32_t>(static_cast<short>(hb))) - 0x200u) << 16;
+    const U file2 = Shisu_ModelFile;
+    Shisu_ModelBY = (static_cast<U>(static_cast<std::int32_t>(static_cast<short>(hb))) - 0x200u) << 16;
     const std::int32_t kz2 = Field_Kind2Z;
     SetL(::bof3::Img(kModelA.v) + 0x54, file2 + 8);
     SetL(::bof3::Img(kModelA.v) + 0x50, L(file2 + 8 + 4));
     const std::int32_t kx2 = Field_Kind2X;
-    Rest2b_ModelAState = 0;
+    Shisu_ModelAState = 0;
     BRest2b(::bof3::Img(kModelA.v) + 0x48) = 0;
     SetL(::bof3::Img(kModelA.v) + 0x40, 0x1000);
     SetL(::bof3::Img(kModelA.v) + 0x64, 0);
     SetL(::bof3::Img(kModelA.v) + 0x68, 0);
-    Rest2c_FigureAngle = 0;
-    Rest2c_FigureRgb = 0x80;
+    Shisu_ModelAAngle = 0;
+    Shisu_ModelARgb = 0x80;
     BRest2b(::bof3::Img(kAColour.v) + 1) = 0x80;
     BRest2b(::bof3::Img(kAColour.v) + 2) = 0x80;
     SetL(::bof3::Img(kModelA.v) + 0x34, static_cast<U>(kx2));
     SetL(::bof3::Img(kModelA.v) + 0x38, static_cast<U>(kz2));
     const std::int32_t ha = SH_CALL(AreaMap_Elevation)(kx2, kz2);
-    Rest2c_FigureY = (static_cast<U>(static_cast<std::int32_t>(static_cast<short>(ha))) + 0x200u) << 16;
+    Shisu_ModelAY = (static_cast<U>(static_cast<std::int32_t>(static_cast<short>(ha))) + 0x200u) << 16;
 }
 
 // original 0x57EDD0: jmp through Shisu_ModelBStates by model B's state
 // 0x939961, unchecked (ours aborts past its 5).
 extern "C" void __cdecl Shisu_ModelBDispatch(void) {
-    Run("Shisu_ModelBDispatch (0x57EDD0)", Shisu_ModelBStates, Shisu_ModelBStates_count, Rest2b_ModelBState,
+    Run("Shisu_ModelBDispatch (0x57EDD0)", Shisu_ModelBStates, Shisu_ModelBStates_count, Shisu_ModelBState,
         "model B's state 0x939961");
 }
 
 // original 0x57EDE0: Shisu_ModelBStates[1] - model B's angle +0x6C up 0x20, then
 // its draw (a tail jmp).
 extern "C" void __cdecl Shisu_ModelBTurn(void) {
-    Rest2b_ModelBAngle = Rest2b_ModelBAngle + 0x20u;
+    Shisu_ModelBAngle = Shisu_ModelBAngle + 0x20u;
     SH_CALL(Shisu_ModelBDraw)();
 }
 
@@ -741,29 +741,29 @@ extern "C" void __cdecl Shisu_ModelBTurn(void) {
 // g2 in blue (each byte's sum taken only below 0xFF / above 0, else 0xFF / 0),
 // the model drawn, the three colour bytes put back.
 extern "C" void __cdecl Shisu_ModelBDraw(void) {
-    auto d = static_cast<signed char>(Rest2b_Given[1] - Rest2b_Rounds);
+    auto d = static_cast<signed char>(Shisu_Given[1] - Shisu_Rounds);
     if (d < 1) d = 1;
     else if (d > 0x14) d = 0x14;
-    const unsigned char kept_g = Rest2b_ModelBRgb[1];
-    const unsigned char g2 = Rest2b_Given[2];
+    const unsigned char kept_g = Shisu_ModelBRgb[1];
+    const unsigned char g2 = Shisu_Given[2];
     const auto scale = static_cast<U>(Shisu_ModelScales[d]);
-    const unsigned char kept_b = Rest2b_ModelBRgb[2];
-    Rest2c_FigureLift = scale;
-    const unsigned char kept_r = Rest2b_ModelBRgb[0];
+    const unsigned char kept_b = Shisu_ModelBRgb[2];
+    Shisu_ModelBScale = scale;
+    const unsigned char kept_r = Shisu_ModelBRgb[0];
     const int three = g2 * 3;
     const auto up = static_cast<unsigned char>(g2 * 3);
-    if (0xFF - kept_r > three) Rest2b_ModelBRgb[0] = static_cast<unsigned char>(kept_r + up);
-    else Rest2b_ModelBRgb[0] = 0xFF;
-    const unsigned char g = Rest2b_ModelBRgb[1];
-    if (0xFF - g > three) Rest2b_ModelBRgb[1] = static_cast<unsigned char>(g + up);
-    else Rest2b_ModelBRgb[1] = 0xFF;
-    const unsigned char bl = Rest2b_ModelBRgb[2];
-    if (bl > three) Rest2b_ModelBRgb[2] = static_cast<unsigned char>(bl - up);
-    else Rest2b_ModelBRgb[2] = 0;
+    if (0xFF - kept_r > three) Shisu_ModelBRgb[0] = static_cast<unsigned char>(kept_r + up);
+    else Shisu_ModelBRgb[0] = 0xFF;
+    const unsigned char g = Shisu_ModelBRgb[1];
+    if (0xFF - g > three) Shisu_ModelBRgb[1] = static_cast<unsigned char>(g + up);
+    else Shisu_ModelBRgb[1] = 0xFF;
+    const unsigned char bl = Shisu_ModelBRgb[2];
+    if (bl > three) Shisu_ModelBRgb[2] = static_cast<unsigned char>(bl - up);
+    else Shisu_ModelBRgb[2] = 0;
     SH_CALL(Shisu_DrawModel)(At(::bof3::Img(kModelB.v)));
-    Rest2b_ModelBRgb[0] = kept_r;
-    Rest2b_ModelBRgb[1] = kept_g;
-    Rest2b_ModelBRgb[2] = kept_b;
+    Shisu_ModelBRgb[0] = kept_r;
+    Shisu_ModelBRgb[1] = kept_g;
+    Shisu_ModelBRgb[2] = kept_b;
 }
 
 // original 0x57EEF0 (PSX 0x801D2308): a model record's quads, drawn with the
@@ -857,12 +857,12 @@ extern "C" void __cdecl Shisu_DrawModel(unsigned char* record) {
 // (low 12 bits set): (angle + 0x40) & 0xFC0 and its done flag 0; a whole turn:
 // done 1. Then its draw.
 extern "C" void __cdecl Shisu_ModelBSquare(void) {
-    const U angle = Rest2b_ModelBAngle;
+    const U angle = Shisu_ModelBAngle;
     if (angle & 0xFFF) {
-        Rest2b_ModelBDone = 0;
-        Rest2b_ModelBAngle = (angle + 0x40) & 0xFC0;
+        Shisu_ModelBDone = 0;
+        Shisu_ModelBAngle = (angle + 0x40) & 0xFC0;
     } else {
-        Rest2b_ModelBDone = 1;
+        Shisu_ModelBDone = 1;
     }
     SH_CALL(Shisu_ModelBDraw)();
 }
@@ -873,17 +873,17 @@ extern "C" void __cdecl Shisu_ModelBSquare(void) {
 extern "C" void __cdecl Shisu_ModelBDrop(void) {
     const std::int32_t kz = Field_Kind2Z;
     const std::int32_t kx = Field_Kind2X;
-    Rest2b_ModelBY = Rest2b_ModelBY + 0x200000u;
+    Shisu_ModelBY = Shisu_ModelBY + 0x200000u;
     const std::int32_t h = SH_CALL(AreaMap_Elevation)(kx, kz);
     const auto ground = static_cast<std::int32_t>(static_cast<U>(static_cast<std::int32_t>(static_cast<short>(h))) << 16);
-    if (static_cast<std::int32_t>(Rest2b_ModelBY) > ground) {
+    if (static_cast<std::int32_t>(Shisu_ModelBY) > ground) {
         const std::int32_t kz2 = Field_Kind2Z;
         const std::int32_t kx2 = Field_Kind2X;
         const std::int32_t h2 = SH_CALL(AreaMap_Elevation)(kx2, kz2);
-        Rest2b_ModelBDone = 1;
-        Rest2b_ModelBY = static_cast<U>(static_cast<std::int32_t>(static_cast<short>(h2))) << 16;
+        Shisu_ModelBDone = 1;
+        Shisu_ModelBY = static_cast<U>(static_cast<std::int32_t>(static_cast<short>(h2))) << 16;
     } else {
-        Rest2b_ModelBDone = 0;
+        Shisu_ModelBDone = 0;
     }
     SH_CALL(Shisu_ModelBDraw)();
 }
@@ -891,17 +891,17 @@ extern "C" void __cdecl Shisu_ModelBDrop(void) {
 // original 0x57F310: Shisu_ModelBStates[4] - model B's draw (a tail jmp).
 extern "C" void __cdecl Shisu_ModelBStill(void) { SH_CALL(Shisu_ModelBDraw)(); }
 
-// original 0x57F320: jmp through MasterFigure_States by model A's state
+// original 0x57F320: jmp through Shisu_ModelAStates by model A's state
 // 0x9398E1, unchecked (ours aborts past its 6).
 extern "C" void __cdecl Shisu_ModelADispatch(void) {
-    Run("Shisu_ModelADispatch (0x57F320)", MasterFigure_States, MasterFigure_States_count, Rest2b_ModelAState,
+    Run("Shisu_ModelADispatch (0x57F320)", Shisu_ModelAStates, Shisu_ModelAStates_count, Shisu_ModelAState,
         "model A's state 0x9398E1");
 }
 
-// original 0x57F330: MasterFigure_States[1] - model A's angle +0x6C down 0x20,
+// original 0x57F330: Shisu_ModelAStates[1] - model A's angle +0x6C down 0x20,
 // then its draw (a tail jmp to R2C's 0x57F340).
 extern "C" void __cdecl Shisu_ModelATurn(void) {
-    Rest2c_FigureAngle = Rest2c_FigureAngle - 0x20u;
+    Shisu_ModelAAngle = Shisu_ModelAAngle - 0x20u;
     SH_AT(Handler, rest_2b::at::kModelADraw.v)();
 }
 
@@ -914,69 +914,69 @@ extern "C" void __cdecl Shisu_ModelATurn(void) {
 // it is above t (signed int compare), else 0; the second s * 3 higher when
 // 0xFF less it is above t, else 0xFF; the third as the first. Each is a byte
 // operation (imul's low byte added).
-extern "C" void __cdecl MasterFigure_DrawFaded(void) {
-    const unsigned char r = Rest2c_FigureRgb, g = BRest2c(::bof3::Img(rest_2c::at::kFigureRgb.v) + 1), b = BRest2c(::bof3::Img(rest_2c::at::kFigureRgb.v) + 2);
-    Rest2c_FigureScale = LRest2c(::bof3::Img(rest_2c::at::kScaleTable.v) + 4u * Rest2c_FigureScaleIndex);
-    const unsigned char step = Rest2c_FigureFade;
+extern "C" void __cdecl Shisu_ModelADraw(void) {
+    const unsigned char r = Shisu_ModelARgb, g = BRest2c(::bof3::Img(rest_2c::at::kFigureRgb.v) + 1), b = BRest2c(::bof3::Img(rest_2c::at::kFigureRgb.v) + 2);
+    Shisu_ModelAScale = LRest2c(::bof3::Img(rest_2c::at::kScaleTable.v) + 4u * Shisu_ModelAScaleIndex);
+    const unsigned char step = Shisu_Given[3];
     const int t = 3 * step;
     const auto down = static_cast<unsigned char>(step * 0xFDu);   // imul 0xFD's low byte
-    Rest2c_FigureRgb = static_cast<int>(r) > t ? static_cast<unsigned char>(r + down) : 0;
+    Shisu_ModelARgb = static_cast<int>(r) > t ? static_cast<unsigned char>(r + down) : 0;
     BRest2c(::bof3::Img(rest_2c::at::kFigureRgb.v) + 1) = 0xFF - static_cast<int>(BRest2c(::bof3::Img(rest_2c::at::kFigureRgb.v) + 1)) > t
                                 ? static_cast<unsigned char>(BRest2c(::bof3::Img(rest_2c::at::kFigureRgb.v) + 1) + static_cast<unsigned char>(step * 3u))
                                 : 0xFF;
     BRest2c(::bof3::Img(rest_2c::at::kFigureRgb.v) + 2) = static_cast<int>(BRest2c(::bof3::Img(rest_2c::at::kFigureRgb.v) + 2)) > t ? static_cast<unsigned char>(BRest2c(::bof3::Img(rest_2c::at::kFigureRgb.v) + 2) + down)
                                                                          : 0;
     SH_AT(void (__cdecl*)(unsigned char*), rest_2c::at::kFigureDraw.v)(At(::bof3::Img(rest_2c::at::kFigure.v)));
-    Rest2c_FigureRgb = r;
+    Shisu_ModelARgb = r;
     BRest2c(::bof3::Img(rest_2c::at::kFigureRgb.v) + 1) = g;
     BRest2c(::bof3::Img(rest_2c::at::kFigureRgb.v) + 2) = b;
 }
 
-// original 0x57F420, MasterFigure_States[2]: the angle +0x6C, when its low
+// original 0x57F420, Shisu_ModelAStates[2]: the angle +0x6C, when its low
 // twelve bits are not 0, 0x40 less and kept to 0xFC0 (+6 = 0); else +6 = 1.
 // Then the faded draw (a tail jump in the original).
-extern "C" void __cdecl MasterFigure_TurnHome(void) {
-    const U angle = Rest2c_FigureAngle;
+extern "C" void __cdecl Shisu_ModelASquare(void) {
+    const U angle = Shisu_ModelAAngle;
     if ((angle & 0xFFF) != 0) {
-        Rest2c_FigureDone = 0;
-        Rest2c_FigureAngle = (angle - 0x40) & 0xFC0;
+        Shisu_ModelADone = 0;
+        Shisu_ModelAAngle = (angle - 0x40) & 0xFC0;
     } else {
-        Rest2c_FigureDone = 1;
+        Shisu_ModelADone = 1;
     }
-    SH_CALL(MasterFigure_DrawFaded)();
+    SH_CALL(Shisu_ModelADraw)();
 }
 
-// original 0x57F450, MasterFigure_States[3]: the target height is
+// original 0x57F450, Shisu_ModelAStates[3]: the target height is
 // AreaMap_Elevation(Field_Kind2X, Field_Kind2Z) as a short in the high half
 // plus +0xC0 * 0xA00; the height +0x3C moves by ((the elevation again, as a
 // short, + 0x200) << 16 less the target) / 16 (signed, toward 0) downward.
 // Below the target: set to it and +6 = 1; else +6 = 0. Then the faded draw.
 // The second call reads both coordinates again.
-extern "C" void __cdecl MasterFigure_Settle(void) {
+extern "C" void __cdecl Shisu_ModelADrop(void) {
     const std::int32_t first = SH_CALL(AreaMap_Elevation)(Field_Kind2X, Field_Kind2Z);
-    const U target = (static_cast<U>(static_cast<int>(static_cast<short>(first))) << 16) + Rest2c_FigureLift * 0xA00u;
+    const U target = (static_cast<U>(static_cast<int>(static_cast<short>(first))) << 16) + Shisu_ModelBScale * 0xA00u;
     const std::int32_t second = SH_CALL(AreaMap_Elevation)(Field_Kind2X, Field_Kind2Z);
     const U top = (static_cast<U>(static_cast<int>(static_cast<short>(second))) + 0x200u) << 16;
     const int fall = static_cast<int>(top - target) / 16;
-    const U y = Rest2c_FigureY - static_cast<U>(fall);
-    Rest2c_FigureY = y;
+    const U y = Shisu_ModelAY - static_cast<U>(fall);
+    Shisu_ModelAY = y;
     if (static_cast<int>(y) < static_cast<int>(target)) {
-        Rest2c_FigureY = target;
-        Rest2c_FigureDone = 1;
+        Shisu_ModelAY = target;
+        Shisu_ModelADone = 1;
     } else {
-        Rest2c_FigureDone = 0;
+        Shisu_ModelADone = 0;
     }
-    SH_CALL(MasterFigure_DrawFaded)();
+    SH_CALL(Shisu_ModelADraw)();
 }
 
-// original 0x57F4E0, MasterFigure_States[4]: the faded draw alone (a tail jump).
-extern "C" void __cdecl MasterFigure_Hold(void) { SH_CALL(MasterFigure_DrawFaded)(); }
+// original 0x57F4E0, Shisu_ModelAStates[4]: the faded draw alone (a tail jump).
+extern "C" void __cdecl Shisu_ModelAStill(void) { SH_CALL(Shisu_ModelADraw)(); }
 
-// original 0x57F4F0, MasterFigure_States[5]: the angle + 0x20 (R2B's
+// original 0x57F4F0, Shisu_ModelAStates[5]: the angle + 0x20 (R2B's
 // 0x57F330, entry 1, takes 0x20 off), then the faded draw.
-extern "C" void __cdecl MasterFigure_TurnOn(void) {
-    Rest2c_FigureAngle = Rest2c_FigureAngle + 0x20;
-    SH_CALL(MasterFigure_DrawFaded)();
+extern "C" void __cdecl Shisu_ModelATurnBack(void) {
+    Shisu_ModelAAngle = Shisu_ModelAAngle + 0x20;
+    SH_CALL(Shisu_ModelADraw)();
 }
 
 #pragma clang attribute pop
@@ -1015,11 +1015,11 @@ void Shisu_Inject() {
     BOF3_INJECT(Shisu_ModelBStill);
     BOF3_INJECT(Shisu_ModelADispatch);
     BOF3_INJECT(Shisu_ModelATurn);
-    BOF3_INJECT(MasterFigure_DrawFaded);
-    BOF3_INJECT(MasterFigure_TurnHome);
-    BOF3_INJECT(MasterFigure_Settle);
-    BOF3_INJECT(MasterFigure_Hold);
-    BOF3_INJECT(MasterFigure_TurnOn);
+    BOF3_INJECT(Shisu_ModelADraw);
+    BOF3_INJECT(Shisu_ModelASquare);
+    BOF3_INJECT(Shisu_ModelADrop);
+    BOF3_INJECT(Shisu_ModelAStill);
+    BOF3_INJECT(Shisu_ModelATurnBack);
     // DIV-0188: with the switch on, the shisu's ranking must be ours - left as
     // Capcom's (BOF3X_ORIGINAL / BOF3X_OFF), the score would rank as before
     // and the cheat would be silently half off.

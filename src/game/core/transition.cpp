@@ -80,9 +80,9 @@ void SetFadeHold(unsigned char v) {
 // wrapping at 0x10000 and never carrying into the next word.
 void AddWord(std::uint32_t address, int delta) { mode_flow::SetWord(mode_flow::At(address), static_cast<unsigned>(mode_flow::Word(mode_flow::At(address)) + delta)); }
 
-constexpr std::uint32_t kCameraYaw = 0x929EC8;     // Camera_Angles[0]
+constexpr std::uint32_t kCameraPitch = 0x929EC8;     // Camera_Angles[0]
 
-constexpr std::uint32_t kCameraAngle = 0x929ECC;   // Cond_AngleFB's low word
+constexpr std::uint32_t kCameraYaw = 0x929ECC;   // Camera_Yaw's low word
 
 // An argument the original reads as a byte from its stack slot. Capcom's
 // callers push whole registers (Transition_Start has 170 call sites, some
@@ -92,8 +92,8 @@ constexpr std::uint32_t kCameraAngle = 0x929ECC;   // Cond_AngleFB's low word
 unsigned char SlotByte(const unsigned char& argument) { return *reinterpret_cast<const volatile unsigned char*>(&argument); }
 
 // Kinds 10 and 17: the camera swings away while the screen fades to black
-// (subtractive, slot 0). Each frame the tile is not yet done, the yaw and the
-// angle word turn by 11 and the distance shrinks by 50, the map view asked to
+// (subtractive, slot 0). Each frame the tile is not yet done, the pitch and the
+// yaw word turn by 11 and the distance shrinks by 50, the map view asked to
 // redraw; the frame the fade finishes, nothing moves.
 //
 // The yield word (docs/state-by-name-sites.md): the loop is entered from its
@@ -101,8 +101,8 @@ unsigned char SlotByte(const unsigned char& argument) { return *reinterpret_cast
 using bof3::task_yield::SwingOutLocals;
 void SwingOutLoop(SwingOutLocals l) {
     while (mode_flow::g.draw_tile(reinterpret_cast<short*>(&l.level), l.step, 1, 0, 2) == 0) {
+        AddWord(::bof3::Img(kCameraPitch), 0xB);
         AddWord(::bof3::Img(kCameraYaw), 0xB);
-        AddWord(::bof3::Img(kCameraAngle), 0xB);
         Camera_Distance = static_cast<short>(Camera_Distance - 0x32);
         MapView_Redraw = 2;
         Task_YieldAt(bof3::task_yield::kSiteSwingOut, 1, &l, sizeof l, mode_flow::g.sleep);
@@ -111,11 +111,11 @@ void SwingOutLoop(SwingOutLocals l) {
 }
 void SwingOut(int step) { SwingOutLoop({0, step}); }
 
-// Kinds 11 and 18: the mirror. The camera is put at yaw 0xFEAB, angle 0x355;
+// Kinds 11 and 18: the mirror. The camera is put at pitch 0xFEAB, yaw 0x355;
 // five frames of fade-in from black whatever the tile says; then every frame
 // the camera turns back by 11 and the distance grows by 50 until it reaches
 // 0x5DC exactly, the tile drawn until it reports done and not after. Then
-// yaw 0xFD56, angle 0x200.
+// pitch 0xFD56, yaw 0x200.
 //
 // As the original has it: the distance is compared for equality after the
 // add, as 16 bits - a distance that does not come to 0x5DC in steps of 50
@@ -135,8 +135,8 @@ void SwingInTurnRest(SwingInTurnLocals& l) {
 void SwingInTurnLoop(SwingInTurnLocals l) {
     for (;;) {
         const auto distance = static_cast<std::uint16_t>(Camera_Distance + 0x32);
+        AddWord(::bof3::Img(kCameraPitch), -0xB);
         AddWord(::bof3::Img(kCameraYaw), -0xB);
-        AddWord(::bof3::Img(kCameraAngle), -0xB);
         Camera_Distance = static_cast<short>(distance);
         MapView_Redraw = 2;
         if (distance == 0x5DC) break;
@@ -144,7 +144,7 @@ void SwingInTurnLoop(SwingInTurnLocals l) {
         SwingInTurnRest(l);
     }
     Camera_Angles[0] = 0xFD56;
-    mode_flow::SetWord(mode_flow::At(::bof3::Img(Cond_AngleFB_addr)), 0x200);
+    mode_flow::SetWord(mode_flow::At(::bof3::Img(Camera_Yaw_addr)), 0x200);
     MapView_Redraw = 2;
     mode_flow::g.task_exit();
 }
@@ -158,7 +158,7 @@ void SwingInOpenLoop(SwingInOpenLocals l) {
 }
 void SwingIn() {
     Camera_Angles[0] = 0xFEAB;
-    mode_flow::SetWord(mode_flow::At(::bof3::Img(Cond_AngleFB_addr)), 0x355);
+    mode_flow::SetWord(mode_flow::At(::bof3::Img(Camera_Yaw_addr)), 0x355);
     MapView_Redraw = 2;
     SwingInOpenLoop({0x7FFF, 0});
 }
@@ -317,9 +317,9 @@ mode_states::Handler Entry(std::uint32_t table, int index) {
         static_cast<std::uint32_t>(mode_states::Long(mode_states::At(table + 4u * static_cast<std::uint32_t>(index)))));
 }
 
-// The camera words: yaw Camera_Angles[0] and the pitch word Camera_Angles[2]
-// (Cond_AngleFB's low half), and their copies Light_AnglesCopy[0] / [2].
-constexpr std::uint32_t kYaw = 0x929EC8, kPitch = 0x929ECC, kYawCopy = 0x7E0680, kPitchCopy = 0x7E0684;
+// The camera words: pitch Camera_Angles[0] and the yaw word Camera_Angles[2]
+// (Camera_Yaw's low half), and their copies Light_AnglesCopy[0] / [2].
+constexpr std::uint32_t kPitch = 0x929EC8, kYaw = 0x929ECC, kPitchCopy = 0x7E0680, kYawCopy = 0x7E0684;
 
 short Signed16(std::uint32_t address) { return static_cast<short>(mode_states::Word(mode_states::At(address))); }
 
@@ -340,7 +340,7 @@ constexpr std::uint32_t kBattleBytes = 0x904AA0;     // three bytes zeroed enter
 
 // kFieldFlags: now Field_ScriptFlags2 (symbols.toml). byte |= 0x40 on the area change (PSX 0x80146256)
 // kMusicTrack: now Music_Track (symbols.toml). the track Music_Play last started, 0xFF none
-// kAreaTrack: now AreaW1f_MusicCurrent (symbols.toml). the track the next area wants (PSX 0x80143F1F)
+// kAreaTrack: now Area_MusicTrack (symbols.toml). the track the next area wants (PSX 0x80143F1F)
 // kAreaTransition: now ModeFlow_AreaTransition (symbols.toml). Transition_Start's kind for the area change, 0xFF none
 // kMenuBlock: now BattleE1_Mode (symbols.toml). the menu's state block (docs/menu-screens.md)
 constexpr std::uint32_t kMode11Bytes = 0x905DA0;     // five bytes set entering mode 11 (PSX 0x80146268)
@@ -398,13 +398,13 @@ void WaitLoadRest3g(void (*frame)()) {
 // Music_Track not 0xFF and not the byte 0x904CD0: the fade.
 bool MusicChanges() {
     const unsigned char track = Music_Track;
-    return track != 0xFF && AreaW1f_MusicCurrent != track;
+    return track != 0xFF && Area_MusicTrack != track;
 }
 
 // 0x90412C |= 0x80 and the sound bank of its low seven bits + 0x2C2 loaded.
 void LoadBank() {
-    const unsigned char b = static_cast<unsigned char>(AreaW0b_PartySet | 0x80);
-    AreaW0b_PartySet = b;
+    const unsigned char b = static_cast<unsigned char>(PartySet_Current | 0x80);
+    PartySet_Current = b;
     SH_CALL(Snd_LoadBankFile)((b & 0x7Fu) + 0x2C2u);
 }
 
@@ -575,7 +575,7 @@ namespace {
 using bof3::task_yield::Kind20Locals;
 void Kind20Loop(Kind20Locals l) {
     while (mode_flow::g.draw_tile(reinterpret_cast<short*>(&l.level), 0x800, 1, 0, 2) == 0) {
-        mode_flow::SetWord(mode_flow::At(::bof3::Img(Cond_AngleFB_addr)), (Cond_AngleFB + 0x20u) & 0xFFFu);
+        mode_flow::SetWord(mode_flow::At(::bof3::Img(Camera_Yaw_addr)), (Camera_Yaw + 0x20u) & 0xFFFu);
         Task_YieldAt(bof3::task_yield::kSiteKind20, 1, &l, sizeof l, mode_flow::g.sleep);
     }
     SetFadeHold(0);
@@ -810,7 +810,7 @@ extern "C" void __cdecl GameMode_Start(void) {
         // keeps the one Field_ChangeArea just chose from the area's zone instead
         // of silence. Capcom's rule copies the 0xFF.
         const unsigned char saved = Music_Track;
-        if (!(mode_flow::g_area_track_fallback && saved == 0xFF)) AreaW1f_MusicCurrent = saved;
+        if (!(mode_flow::g_area_track_fallback && saved == 0xFF)) Area_MusicTrack = saved;
     }
     Music_Track = 0xFF;
     Game_Mode = 1;
@@ -859,7 +859,7 @@ extern "C" void __cdecl GameMode_Enter(void) {
     const std::int32_t z = static_cast<std::int32_t>(AreaEntry_PendingZ);
     const std::int32_t x = mode_flow::at::kPendingX;
     Field_ScriptFlags2 = static_cast<std::uint16_t>(Field_ScriptFlags2 & 0xFFF7);
-    mode_flow::g.area_enter(AreaW0b_Place, x, z, flags);
+    mode_flow::g.area_enter(AreaEntry_PendingArea, x, z, flags);
     if (Field_InputFlags & 8) {
         Game_Mode = 8;
         return;
@@ -907,7 +907,7 @@ void ToMenuEnd() {
     Game_Mode = 3;
 }
 void AreaChangeEnd(unsigned char track) {
-    if (track != 0xFF && AreaW1f_MusicCurrent != track) mode_tasks::g.music_stop(0xA);
+    if (track != 0xFF && Area_MusicTrack != track) mode_tasks::g.music_stop(0xA);
     Game_Mode = 1;
 }
 }  // namespace
@@ -950,9 +950,9 @@ void bof3::task_yield::FieldAfterFrame(const unsigned char*) {
         move_script::At(::bof3::Img(kBattleBytes))[0] = 0;
         move_script::At(::bof3::Img(kBattleBytes))[1] = 0;
         move_script::At(::bof3::Img(kBattleBytes))[2] = 0;
-        rv::Bytes(ObjTrio)[0xb] = 0;
-        rv::Bytes(&ObjTrio[1])[0xb] = 0;
-        rv::Bytes(&ObjTrio[2])[0xb] = 0;
+        rv::Bytes(Party_Members)[0xb] = 0;
+        rv::Bytes(&Party_Members[1])[0xb] = 0;
+        rv::Bytes(&Party_Members[2])[0xb] = 0;
         Game_Step = 0;
         Game_BattleCount = static_cast<std::int32_t>(static_cast<std::uint32_t>(count) + 1u);
         return;
@@ -963,7 +963,7 @@ void bof3::task_yield::FieldAfterFrame(const unsigned char*) {
     case 5: {   // the area change
         unsigned char track = Music_Track;
         move_script::At(::bof3::Img(Field_ScriptFlags2_addr))[0] |= 0x40;
-        if (track != 0xFF && AreaW1f_MusicCurrent != track) {
+        if (track != 0xFF && Area_MusicTrack != track) {
             mode_tasks::g.music_fade(0x10);
             track = Music_Track;
         }
@@ -1084,26 +1084,26 @@ namespace {
 void MenuCloseAfterFieldWait() {
     if (MusicWordAndSilent()) SH_CALL(Music_FadeIn)(0x10);
     if (MenuLists_CampChosen != 0) {
-        const unsigned char out = AreaW3c_CampFlag;
+        const unsigned char out = ReturnPoint_Away;
         MenuLists_CampChosen = 0;
         if (out == 0 && ((Field_InputFlags & 1) != 0 || Game_AreaNumber == mode_rest::at::kTripAnyArea)) {
-            const U x = static_cast<U>(ObjTrio[0].x), z = static_cast<U>(ObjTrio[0].z);
+            const U x = static_cast<U>(Party_Members[0].x), z = static_cast<U>(Party_Members[0].z);
             const unsigned area = Game_AreaNumber;
-            AreaW3c_CampFlag = 1;
-            AreaW2d_ReturnPoint = x;
-            AreaW4d_ReturnZ = z;
-            AreaW4d_ReturnArea = area;
+            ReturnPoint_Away = 1;
+            ReturnPoint_X = x;
+            ReturnPoint_Z = z;
+            ReturnPoint_Area = area;
             const U r = static_cast<U>(SH_CALL(Rand)());
-            AreaW3g_HealByte =
-                static_cast<unsigned char>((move_script::At(::bof3::Img(mode_rest::at::kFacingJitter))[r & 3] + ObjTrio[0].direction) & 0xF);
-            const unsigned place = AreaW0b_Place;
+            ReturnPoint_Facing =
+                static_cast<unsigned char>((move_script::At(::bof3::Img(mode_rest::at::kFacingJitter))[r & 3] + Party_Members[0].direction) & 0xF);
+            const unsigned place = AreaEntry_PendingArea;
             const U px = static_cast<std::uint32_t>(mode_rest::at::kPendingX), pz = AreaEntry_PendingZ;
             SH_CALL(Field_ChangeArea)(place, I(px), I(pz), AreaEntry_PendingFlags);
         } else {
-            AreaW3c_CampFlag = 0;
+            ReturnPoint_Away = 0;
             SH_CALL(Flags_Clear)(move_script::At(::bof3::Img(Cond_Flags_addr) + 0xa0), mode_rest::at::kTripFlag);
-            const unsigned area = AreaW4d_ReturnArea;
-            const U x = AreaW2d_ReturnPoint, z = AreaW4d_ReturnZ;
+            const unsigned area = ReturnPoint_Area;
+            const U x = ReturnPoint_X, z = ReturnPoint_Z;
             SH_CALL(Field_ChangeArea)(area, I(x), I(z), 4);
         }
     } else if (ModeRest_AreaAsked != 0) {
@@ -1124,8 +1124,8 @@ void MenuCloseAfterSleep() {
         MenuLists_PartyChanged = 0;
     }
     {
-        const unsigned char set = static_cast<unsigned char>(AreaW0b_PartySet | 0x80);
-        AreaW0b_PartySet = set;
+        const unsigned char set = static_cast<unsigned char>(PartySet_Current | 0x80);
+        PartySet_Current = set;
         SH_CALL(Snd_LoadBankFile)((set & 0x7Fu) + mode_rest::at::kPartySetFiles);
     }
     if (Field_InputFlags & 0x10) {
@@ -1187,9 +1187,9 @@ void bof3::task_yield::Mode5TurnSenseAfterFrames(const unsigned char*) { StepUp(
 // original 0x495EC0 (GameMode5_Steps[1]; PSX 0x80198AA4): Encounter_PartyTurn
 // (al), the two frames; once it answers non-zero: Port_DroppedCall(1); then by
 // the flags 0x904AE5 and the dword 0x904AAC (both read once, after it):
-//   - bit 0 clear: MoveScript_F3Divisor 0x40; the upper words of Field_Kind2Z
+//   - bit 0 clear: MapView_FollowStep 0x40; the upper words of Field_Kind2Z
 //     and _Kind2X stepped by the s8 pair 0x656AA4[formation byte * 2] (+1 to
-//     z, +0 to x); MoveScript_FAWord = (the dword 0x939860 - MapView_Elevation)
+//     z, +0 to x); MapView_FollowRise = (the dword 0x939860 - MapView_Elevation)
 //     sar 4;
 //   - bit 4 clear: PartySet_Select(the party set's low seven bits, formation
 //     bit 1 ? 2 : 1) and the formation read again;
@@ -1219,13 +1219,13 @@ void Mode5TurnRest(unsigned char turned) {
     if (!(flags & 1)) {
         const U i = (formation & 0xFF) * 2;
         const U elevation = static_cast<U>(MapView_Elevation);
-        MoveScript_F3Divisor = 0x40;
+        MapView_FollowStep = 0x40;
         const unsigned dx = static_cast<std::uint16_t>(static_cast<signed char>(move_script::At(::bof3::Img(mode_rest::at::kApproach))[i]));
         const unsigned dz = static_cast<std::uint16_t>(static_cast<signed char>(move_script::At(::bof3::Img(mode_rest::at::kApproach))[i + 1]));
         move_script::SetWord(move_script::At(::bof3::Img(mode_rest::at::kKind2ZHigh)), move_script::Word(move_script::At(::bof3::Img(mode_rest::at::kKind2ZHigh))) + dz);
         const U base = ModeRest_ElevationBase;
         move_script::SetWord(move_script::At(::bof3::Img(mode_rest::at::kKind2XHigh)), move_script::Word(move_script::At(::bof3::Img(mode_rest::at::kKind2XHigh))) + dx);
-        MoveScript_FAWord = static_cast<unsigned short>(static_cast<U>(I(base - elevation) >> 4));
+        MapView_FollowRise = static_cast<unsigned short>(static_cast<U>(I(base - elevation) >> 4));
     }
     // DIV-0228 SoloCharacter: the champion fights alone - the second list, the
     // count, the formation and the party set saved, and the set changed to a
@@ -1234,7 +1234,7 @@ void Mode5TurnRest(unsigned char turned) {
     // Nothing with the behaviour off.
     solo::SoloBattle_Arm(flags);
     if (!(flags & 0x10)) {
-        const unsigned set = AreaW0b_PartySet & 0x7Fu;
+        const unsigned set = PartySet_Current & 0x7Fu;
         SH_CALL(PartySet_Select)(set, (formation & 2) ? 2u : 1u);
         formation = UL(::bof3::Img(mode_rest::at::kFormation));
     }
@@ -1272,7 +1272,7 @@ namespace mode_rest { std::uint8_t g_event_keeps_music = 0; }
 // 0x904AE5 bit 6 or Music_Track 0xFF; the battle's file and track - an event
 // battle's from its record (EventBattle_Records +3 indexing the word pairs
 // 0x64DECC, the record read again after the load), else DAT 0xD2 and track
-// 0x97 below chapter 8 (Cond_ByteFA, s8), DAT 0xD3 and 0x99 from it;
+// 0x97 below chapter 8 (Scenario_Chapter, s8), DAT 0xD3 and 0x99 from it;
 // Music_Play(track, 0xA); Window_ResetAll; Game_Step up; 0x904AE9 0, the word
 // 0x904AA8 0, the bytes 0x904AA0..A4 0.
 extern "C" void __cdecl GameMode5_Load(void) {
@@ -1310,7 +1310,7 @@ void bof3::task_yield::Mode5LoadAfterFrames(const unsigned char*) {
         SH_CALL(LoadDatFile)(static_cast<int>(move_script::Word(move_script::At(::bof3::Img(mode_rest::at::kEventFile) + asset * 4u))));
         const unsigned again = move_script::At(::bof3::Img(mode_rest::at::kEventAsset))[EventBattle_Id * 4u];
         track = move_script::Word(move_script::At(::bof3::Img(mode_rest::at::kEventTrack) + again * 4u));
-    } else if (Cond_ByteFA < static_cast<int>(mode_rest::at::kChapterSplit)) {
+    } else if (Scenario_Chapter < static_cast<int>(mode_rest::at::kChapterSplit)) {
         SH_CALL(LoadDatFile)(static_cast<int>(mode_rest::at::kBattleFileA));
         track = mode_rest::at::kBattleTrackA;
     } else {
@@ -1331,7 +1331,7 @@ void bof3::task_yield::Mode5LoadAfterFrames(const unsigned char*) {
 
 // original 0x4960D0 (GameMode5_Steps[4]; PSX 0x80198E54):
 // Encounter_PartyScriptOnce (al), the two frames; when File_LoadDone (asked
-// first) and that answer: MoveScript_F3Divisor 0, 0x904AE9 0, 0x904AA0..A4 0,
+// first) and that answer: MapView_FollowStep 0, 0x904AE9 0, 0x904AA0..A4 0,
 // Party_Count(1), Game_Step up, its al to 0x904AB0.
 namespace {
 void Mode5ScriptRest(unsigned char done);
@@ -1349,7 +1349,7 @@ void bof3::task_yield::Mode5ScriptAfterFrames(const unsigned char* locals) { Mod
 namespace {
 void Mode5ScriptRest(unsigned char done) {
     if (SH_CALL(File_LoadDone)() == 0 || done == 0) return;
-    MoveScript_F3Divisor = 0;
+    MapView_FollowStep = 0;
     BattleMisc_BannerKinds = 0;
     for (unsigned k = 0; k < 5; ++k) move_script::At(::bof3::Img(mode_rest::at::kBattleBytes))[k] = 0;
     const int count = SH_CALL(Party_Count)(1);
@@ -1364,7 +1364,7 @@ extern "C" void __cdecl GameMode5_Place(void) {
     // DIV-0228 SoloCharacter: a battle of one puts the party back first, after
     // every way out's own restore (Boss25_Exit's at exit step 4.1). When the
     // walker leading the first list has no record among the restored count
-    // (the champion took ObjTrio's first), Party_PlaceAtSlots looks for the
+    // (the champion took Party_Members's first), Party_PlaceAtSlots looks for the
     // champion's id instead for that one call: the champion stood at the first
     // battle spot, where a three-member battle's leader stands. Nothing with
     // the behaviour off (no battle was armed).
@@ -1426,7 +1426,7 @@ extern "C" void __cdecl GameMode5_Leave(void) {
             // over music_resume's own fade.
             bool resume = false;
             if (track == 0xFF && mode_flow::g_area_track_fallback) {
-                track = AreaW1f_MusicCurrent;
+                track = Area_MusicTrack;
                 // DIV-0092, second amendment (2026-10-11): after an event battle
                 // (Field_StartEventBattle's byte, cleared below) the PlayStation
                 // restarts the area's own song from its table - the owner heard
@@ -1437,8 +1437,8 @@ extern "C" void __cdecl GameMode5_Leave(void) {
                 const unsigned char event = EventBattle_Id;
                 if (event != 0) {
                     const unsigned char current = track;
-                    track = Area_ZoneTrack(Area_ZoneAt(rv::Bytes(ObjTrio)[0x36], rv::Bytes(ObjTrio)[0x3a]));
-                    AreaW1f_MusicCurrent = track;
+                    track = Area_ZoneTrack(Area_ZoneAt(rv::Bytes(Party_Members)[0x36], rv::Bytes(Party_Members)[0x3a]));
+                    Area_MusicTrack = track;
                     bof3::Log("DIV-0092    event battle %u over: the zone's track %u from its top (the current byte held %u), no resume",
                               event, track, current);
                 } else {
@@ -1482,11 +1482,11 @@ extern "C" void __cdecl GameMode6_Run(void) {
 }
 
 // original 0x496250 (no PSX twin paired): mode 6's step 1 - Look_Return, and
-// with the camera back at yaw 0xFD56 and pitch 0x200, mode 2 (the field)
+// with the camera back at pitch 0xFD56 and yaw 0x200, mode 2 (the field)
 // with Field_Request and Game_Step 0.
 extern "C" void __cdecl GameMode_LookEnd(void) {
     mode_states::g.look_return();
-    if (static_cast<std::uint16_t>(Camera_Angles[0]) == 0xFD56 && mode_states::Word(mode_states::At(::bof3::Img(Cond_AngleFB_addr))) == 0x200) {
+    if (static_cast<std::uint16_t>(Camera_Angles[0]) == 0xFD56 && mode_states::Word(mode_states::At(::bof3::Img(Camera_Yaw_addr))) == 0x200) {
         Game_Mode = 2;
         Field_Request = 0;
         Game_Step = 0;
@@ -1555,8 +1555,8 @@ void bof3::task_yield::ShopOpenAfterFrame(const unsigned char*) { Game_Step = st
 // and CommuSim_RollOffers 0x4560D0 (R4A's); then mode 2 with Game_Step and Field_Request 0
 // and a tail jump to Field_Frame.
 extern "C" __attribute__((disable_tail_calls)) void __cdecl Shop_Close(void) {
-    const unsigned char combo = static_cast<unsigned char>(AreaW0b_PartySet | 0x80);
-    AreaW0b_PartySet = combo;
+    const unsigned char combo = static_cast<unsigned char>(PartySet_Current | 0x80);
+    PartySet_Current = combo;
     mode_states::g.bank_file((combo & 0x7Fu) + 0x2C2);
     WaitLoadFramed();
     if ((Field_InputFlags & 0x10) != 0) {
@@ -1586,7 +1586,7 @@ extern "C" void __cdecl GameMode8_Run(void) {
 // call to GameMode8_Frame is frame 32, so that a yield under it is not taken
 // for one under step 1's; the rest is Mode8EnterAfterFrame.
 extern "C" void __cdecl GameMode8_Enter(void) {
-    Rest4a_CountF = Rest4a_CountF + 1u;
+    Tally_FishingSessions = Tally_FishingSessions + 1u;
     SH_CALL(Fish_Spawn)();
     SH_CALL(Transition_Start)(1);
     SH_CALL(AreaMap_Frame)();
@@ -1629,7 +1629,7 @@ void Mode8LeaveAfterWait() {
     {
         const U z = ULRest3g(::bof3::Img(rest_3g::at::kReturnZ.v));
         const U x = ULRest3g(::bof3::Img(rest_3g::at::kReturnX.v));
-        const unsigned area = AreaW2c_LastArea;
+        const unsigned area = Area_Previous;
         SH_CALL(Field_ChangeArea)(area, I(x), I(z), 4);
     }
     if (MusicChanges()) SH_CALL(Music_FadeOutStop)(0xA);
@@ -1640,10 +1640,10 @@ void Mode8LeaveAfterWait() {
 
 extern "C" void __cdecl GameMode8_Leave(void) {
     {
-        const unsigned char was = AreaW0b_PartySet;
+        const unsigned char was = PartySet_Current;
         move_script::At(::bof3::Img(Field_ScriptFlags2_addr))[0] = static_cast<unsigned char>(move_script::At(::bof3::Img(Field_ScriptFlags2_addr))[0] | 0x40);
         const unsigned char b = static_cast<unsigned char>(was | 0x80);
-        AreaW0b_PartySet = b;
+        PartySet_Current = b;
         SH_CALL(Snd_LoadBankFile)((b & 0x7Fu) + 0x2C2u);
     }
     WaitLoadRest3g(&Mode8Frame);
@@ -1728,11 +1728,11 @@ extern "C" void __cdecl GameMode11_Look(void) {
 }
 
 // original 0x4967C0 (GameMode11_Steps[2]; PSX 0x80199B6C): Look_Return, Mode11_FieldFrame; with
-// the yaw word back at 0xFD56 and the pitch word at 0x200, Game_Step 0.
+// the pitch word back at 0xFD56 and the yaw word at 0x200, Game_Step 0.
 extern "C" void __cdecl GameMode11_LookEnd(void) {
     SH_CALL(Look_Return)();
     SH_CALL(Mode11_FieldFrame)();
-    if (static_cast<std::uint16_t>(Camera_Angles[0]) == 0xFD56 && move_script::Word(move_script::At(::bof3::Img(Cond_AngleFB_addr))) == 0x200) Game_Step = 0;
+    if (static_cast<std::uint16_t>(Camera_Angles[0]) == 0xFD56 && move_script::Word(move_script::At(::bof3::Img(Camera_Yaw_addr))) == 0x200) Game_Step = 0;
 }
 
 // original 0x4967F0 (PSX 0x80199BC4, call-disputed): a frame's sleep, then
@@ -2058,11 +2058,11 @@ extern "C" void __cdecl Game_ClockTick(void) {
 
 // original 0x496A00 (no PSX twin paired; PSX 0x80199F1C): mode 6's step 0, and mode 11's
 // step 1. While none of the buttons of the map word 0x903586 is held in
-// Input_Held, the look ends: the pitch word above 0x200 leaves the turn byte
+// Input_Held, the look ends: the yaw word above 0x200 leaves the turn byte
 // 0x66C7D9 0, below it sets it 1 (equal leaves it), and the step moves on.
 // Otherwise bits 8..15 of the held word turn the camera 22 a frame, each
-// word and its Light_AnglesCopy word together: 0x40 yaw down to 0xFD56,
-// 0x10 yaw up to 0xFE39, 0x20 pitch up to 0x355, 0x80 pitch down to 0xAA.
+// word and its Light_AnglesCopy word together: 0x40 pitch down to 0xFD56,
+// 0x10 pitch up to 0xFE39, 0x20 yaw up to 0x355, 0x80 yaw down to 0xAA.
 //
 // As the original has it: every limit is a signed 16-bit compare of the word
 // read afresh, and the step past a limit is not clamped (the word may end up
@@ -2070,10 +2070,10 @@ extern "C" void __cdecl Game_ClockTick(void) {
 extern "C" void __cdecl Look_PadControl(void) {
     const unsigned held = Input_Held;
     if ((mode_states::Word(mode_states::At(::bof3::Img(Gfx_UnpackScratch_addr) + 0x1f006)) & held & 0xFFFF) == 0) {
-        const short pitch = Signed16(::bof3::Img(kPitch));
-        if (pitch > 0x200) {
+        const short yaw = Signed16(::bof3::Img(kYaw));
+        if (yaw > 0x200) {
             ModeStates_LookTurn = 0;
-        } else if (pitch < 0x200) {
+        } else if (yaw < 0x200) {
             ModeStates_LookTurn = 1;
         }
         Game_Step = static_cast<unsigned short>(Game_Step + 1);
@@ -2081,59 +2081,59 @@ extern "C" void __cdecl Look_PadControl(void) {
     }
     const unsigned buttons = (held >> 8) & 0xFF;
     if ((buttons & 0x40) != 0 && Camera_Angles[0] > static_cast<short>(0xFD56)) {
-        AddWordModeStates(::bof3::Img(kYaw), -0x16);
-        AddWordModeStates(::bof3::Img(kYawCopy), -0x16);
+        AddWordModeStates(::bof3::Img(kPitch), -0x16);
+        AddWordModeStates(::bof3::Img(kPitchCopy), -0x16);
     }
     if ((buttons & 0x10) != 0 && Camera_Angles[0] < static_cast<short>(0xFE39)) {
-        AddWordModeStates(::bof3::Img(kYaw), 0x16);
-        AddWordModeStates(::bof3::Img(kYawCopy), 0x16);
-    }
-    if ((buttons & 0x20) != 0 && Signed16(::bof3::Img(kPitch)) < 0x355) {
         AddWordModeStates(::bof3::Img(kPitch), 0x16);
         AddWordModeStates(::bof3::Img(kPitchCopy), 0x16);
     }
-    if ((buttons & 0x80) != 0 && Signed16(::bof3::Img(kPitch)) > 0xAA) {
-        AddWordModeStates(::bof3::Img(kPitch), -0x16);
-        AddWordModeStates(::bof3::Img(kPitchCopy), -0x16);
+    if ((buttons & 0x20) != 0 && Signed16(::bof3::Img(kYaw)) < 0x355) {
+        AddWordModeStates(::bof3::Img(kYaw), 0x16);
+        AddWordModeStates(::bof3::Img(kYawCopy), 0x16);
+    }
+    if ((buttons & 0x80) != 0 && Signed16(::bof3::Img(kYaw)) > 0xAA) {
+        AddWordModeStates(::bof3::Img(kYaw), -0x16);
+        AddWordModeStates(::bof3::Img(kYawCopy), -0x16);
     }
 }
 
 // original 0x496AD0 (no PSX twin paired; PSX 0x8019A0D0): one frame of the camera's way back
-// from a look - yaw 22 down to 0xFD56 (below it, snapped there), and the
-// pitch word 22 towards 0x200, down with the turn byte 0x66C7D9 at 0 and up
+// from a look - pitch 22 down to 0xFD56 (below it, snapped there), and the
+// yaw word 22 towards 0x200, down with the turn byte 0x66C7D9 at 0 and up
 // otherwise, snapped to 0x200 once there or past it; each word with its
-// Light_AnglesCopy word. Nothing moves once the pitch is 0x200.
+// Light_AnglesCopy word. Nothing moves once the yaw is 0x200.
 //
-// As the original has it: the yaw copy is stepped by 22 or set to 0xFD56 with
-// the yaw, never compared; the pitch is read once and its copy stepped where
+// As the original has it: the pitch copy is stepped by 22 or set to 0xFD56 with
+// the pitch, never compared; the yaw is read once and its copy stepped where
 // it lies.
 extern "C" void __cdecl Look_Return(void) {
     if (Camera_Angles[0] > static_cast<short>(0xFD56)) {
-        AddWordModeStates(::bof3::Img(kYaw), -0x16);
-        AddWordModeStates(::bof3::Img(kYawCopy), -0x16);
+        AddWordModeStates(::bof3::Img(kPitch), -0x16);
+        AddWordModeStates(::bof3::Img(kPitchCopy), -0x16);
     } else {
         Camera_Angles[0] = 0xFD56;
         Light_AnglesCopy[0] = 0xFD56;
     }
-    const short pitch = Signed16(::bof3::Img(kPitch));
-    if (pitch == 0x200) return;
+    const short yaw = Signed16(::bof3::Img(kYaw));
+    if (yaw == 0x200) return;
     if (ModeStates_LookTurn == 0) {
-        if (pitch <= 0x200) {
-            mode_states::SetWord(mode_states::At(::bof3::Img(Cond_AngleFB_addr)), 0x200);
+        if (yaw <= 0x200) {
+            mode_states::SetWord(mode_states::At(::bof3::Img(Camera_Yaw_addr)), 0x200);
             Light_AnglesCopy[2] = 0x200;
             return;
         }
-        AddWordModeStates(::bof3::Img(kPitchCopy), -0x16);
-        mode_states::SetWord(mode_states::At(::bof3::Img(Cond_AngleFB_addr)), static_cast<unsigned>(pitch - 0x16));
+        AddWordModeStates(::bof3::Img(kYawCopy), -0x16);
+        mode_states::SetWord(mode_states::At(::bof3::Img(Camera_Yaw_addr)), static_cast<unsigned>(yaw - 0x16));
         return;
     }
-    if (pitch >= 0x200) {
-        mode_states::SetWord(mode_states::At(::bof3::Img(Cond_AngleFB_addr)), 0x200);
+    if (yaw >= 0x200) {
+        mode_states::SetWord(mode_states::At(::bof3::Img(Camera_Yaw_addr)), 0x200);
         Light_AnglesCopy[2] = 0x200;
         return;
     }
-    AddWordModeStates(::bof3::Img(kPitchCopy), 0x16);
-    mode_states::SetWord(mode_states::At(::bof3::Img(Cond_AngleFB_addr)), static_cast<unsigned>(pitch + 0x16));
+    AddWordModeStates(::bof3::Img(kYawCopy), 0x16);
+    mode_states::SetWord(mode_states::At(::bof3::Img(Camera_Yaw_addr)), static_cast<unsigned>(yaw + 0x16));
 }
 
 // original 0x496B60: task 0's first body, created by WinMain (PSX 0x8014E974 /
@@ -2166,10 +2166,10 @@ extern "C" __attribute__((disable_tail_calls)) void __cdecl Boot_Task(void) {
     // words by source, then words 7 / 8 as Speak's and Action's and the
     // table - nothing until sigma::Arm, after every module's self-test.
     bof3x::input::sigma::BootDefaultsWritten();
-    AreaW0b_PartySet = 0xFF;
+    PartySet_Current = 0xFF;
     Field_ScriptFlags = 0;
     Field_ScriptFlags2 = 0;
-    unsigned char* const config = mode_flow::At(::bof3::Img(ModeFlow_ConfigBytes_addr));
+    unsigned char* const config = mode_flow::At(::bof3::Img(Config_MessageSpeed_addr));
     config[0] = 1;
     for (unsigned i = 1; i < 7; ++i) config[i] = 0;
     mode_flow::g.window_reset();

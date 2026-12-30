@@ -256,7 +256,7 @@ nobody at it).
   **Moved against linked, same fold:** identical on combat (2,561 ticks),
   cutsceneAndNue (7,425), field_menu (1,409), menu_screens (1,729) and shop
   (3,137); the other five differ on the proof's noise class alone -
-  `Gfx_VramShadow` windows, the `Snd_BufferDesc` page, `Rest4b_BusyB`'s
+  `Gfx_VramShadow` windows, the `Snd_BufferDesc` page, `Commu_EventCount`'s
   page and the `Display_DesktopWidth` page from tick 3 or a stream start
   (caughFish 9 pages, dragonTransform 28, whelpBoss 7), the D3D
   handle-cache page `0x6C3000` alone (masterAndManillo, the world map).

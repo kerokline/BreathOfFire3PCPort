@@ -61,7 +61,7 @@ in z: `_Nudge13` (`Sprite_Current` pointed at the record for two adds of
 (`+2` 0) when `0x903849` is 0xFF or `0x90384A` 0x80, else clears `0x903849`
 and restarts (`+1`, `+2` 0). State 21 is `Effect_StateRelease`. State 22
 (`_End`, where E3D's `_Wait` sends 0x16) sets `Field_State` to the third
-member's object (`ObjTrio` + 0x298) and ends: its x at 0x34 cells or past
+member's object (`Party_Members` + 0x298) and ends: its x at 0x34 cells or past
 (signed) writes `0x903849` 0xFF and the step `0x8034E5` 0x14, else 0xFE and
 0x1E, `0x90384A` / `0x90384B` 0 either way, then a tail `jmp` to
 `Effect_Release`. State 23 (`EffectKind83_Finish`, shared) stores the leader's
@@ -179,7 +179,7 @@ are `DataTable`s, swapped for recorders on both sides (E3D's
 moves MSVC's jump table (`JumpTable{0x58, 0x70, 5}`) and reads the byte table
 in place. **Regions** beyond effect mode's standard ones: `0x676280` (4, kind
 0x87's flag). Everything else is standard: the records, `Sprite_Current`,
-`Sprite_Objects` (all 30), `ObjTrio` (the leader and the third member), the
+`Sprite_Objects` (all 30), `Party_Members` (the leader and the third member), the
 counters `0x903848..0x90384B` and the count word `0x903850`, the chapter
 bytes (the step `0x8034E5`, the word `0x8034E6`), `Field_State`,
 `Field_Request`, `Input_Held`, `Draw_PassFlags`.

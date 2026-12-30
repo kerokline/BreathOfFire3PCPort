@@ -265,7 +265,7 @@ is replaced, not lifted.
 ### 4.6 Register contracts between functions: free in a lifter
 
 The hand reimplementations kept meeting callers that read what a callee left
-behind. For example, `Battle_StatusTint` returns *the caller's own* `eax` on
+behind. For example, `Battle_PoisonTint` returns *the caller's own* `eax` on
 its no-tint path ([`battle_misc.md`](battle_misc.md), the return-value table),
 and other callers read only `al`. Each of those had to be found and matched.
 A lifter keeps the whole register file across every call and return, so these

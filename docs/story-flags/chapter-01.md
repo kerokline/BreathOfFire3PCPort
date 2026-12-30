@@ -30,7 +30,7 @@ battles 2 and 3.
 Chapter 0 ends at `Scena00_Run11` step 9 (`scena_sc0.cpp:1126..1134`):
 `Field_ChangeArea(9, 0x570000, 0x40000, 7)` and then `Field_SetStatus80`
 (`Field_StatusBits |= 0x80`). On the next area entry, `Area_Enter` sees bit 7,
-adds one to the chapter byte `Cond_ByteFA` and calls `Scenario_Start` with it
+adds one to the chapter byte `Scenario_Chapter` and calls `Scenario_Start` with it
 (`mode_flow.cpp:548..556`). So chapter 1 starts on entry to area 9.
 
 `Scena01_Start` (original `0x539AE0`, state 0, `scena_sc1.cpp:194..200`):
@@ -72,7 +72,7 @@ File names are short: `sc1` = `scena_sc1.cpp`, `ms` = `mode_states.cpp`.
 | 18 (0x12) | `Scena01_Scene09` step 0x25, `sc1:1034` | Run 9, after event battle 3 (step 0x24, `sc1:1029`); member 0xA dropped in. Flag 63 is cleared at the same step | `Scena01_Start` | `Scena01_Scene09` step 0x11 (`sc1:930`) waits for it; `Scena01_Scene0A` step 0xB (`sc1:1112`): clear goes back to area 23, set goes on to area 5; `StepHook` area 22 (`ms:855`). See also Unresolved (area 21) | progress |
 | 20 (0x14) | `Scena01_Object01`, `sc1:1974` | Object handler 1: starts run 0x12 (music 0x1A, member 0xB dropped in) once | `Scena01_Start` | `Scena01_Object01` (`sc1:1969`): once only. `Scena01_Scene0A` step 0xB (`sc1:1116`): with 18 set, 20 picks step 0x14 (`ChangeArea` flags 0x85) over step 0x1E (0x84); both lead to area 5 | optional |
 | 21 (0x15) | `Scena01_Scene0C` step 8, `sc1:1315` | Run 0xC, area 5: after message 4; the change to area 5 at (0x540000, 0x250000) | `Scena01_Start` | `EnterArea` area 5, counter 2 = 0 (`ms:542`): run 0xC only while clear | progress |
-| 22 (0x16) | `Scena01_Scene0C` step 9, `sc1:1322` | Run 0xC: the change to area 5 at (0x100000, 0xD0000) | `Scena01_Start` | `PartyFormAction_Form0Begin` (`rest_1a.cpp:401`) tests chapter 1's row by its fixed address in every chapter: with 22 set the form-0 pose is 0x50 or 0x40, without it 0x41 | progress |
+| 22 (0x16) | `Scena01_Scene0C` step 9, `sc1:1322` | Run 0xC: the change to area 5 at (0x100000, 0xD0000) | `Scena01_Start` | `PartyIdleAction_Member0Begin` (`rest_1a.cpp:401`) tests chapter 1's row by its fixed address in every chapter: with 22 set the form-0 pose is 0x50 or 0x40, without it 0x41 | progress |
 | 24 (0x18) | `StepHook` area 96 (0x60), `ms:861` | The leader steps on x 0x10000 / 0x18000, z 0x110000..0x128000 in area 96. The hook answers 0 (no scene) | `Scena01_Start` | Nothing in the code read tests it | optional |
 | 25 (0x19) | `Scena01_Scene0B` step 0, `sc1:1186` | Run 0xB, first entry to area 7: the change to area 7 at (0x20000, 0x140000) | `Scena01_Start` | `EnterArea` area 7 (`ms:570`): run 0xB only while clear | progress |
 | 26 (0x1A) | `Scena01_Scene0B` step 4, `sc1:1207` | Run 0xB: after two kind-0x13 effects at the camera, on counter 0 = 0x12 | `Scena01_Start` | Nothing in the code read tests it | progress |
@@ -82,7 +82,7 @@ File names are short: `sc1` = `scena_sc1.cpp`, `ms` = `mode_states.cpp`.
 | 57 (0x39) | `EnterArea` area 23, counter 2 = 4, `ms:721` | Entry to area 23 from run 8 step 0xE (`sc1:732..734`, between flags 9 and 10): `AreaMap_SetupEntries`, `MoveCmd_TestFB(0x49, 0xC)`, `Field_StatusBits` bit 0 cleared | not cleared (above the dword `Scena01_Start` clears) | `EnterArea` area 23 counter 2 = 4 (`ms:715`): once only | progress |
 | 58 (0x3A) | `Scena01_Scene0D` step 5, `sc1:1407` | Run 0xD, area 0: the camera pulled in, music 0; then the change to area 0 at (0x150000, 0x130000) | not cleared | `EnterArea` area 0, counter 2 = 0 or 1 (`ms:522`, `ms:531`): run 0xD and the camera offset only while clear | progress |
 | 59 (0x3B) | `Scena01_Scene0D` step 6, `sc1:1418` | Run 0xD end of its first part | not cleared | Nothing in the code read tests it | progress |
-| 60 (0x3C) | `Scene0DEnd` (`sc1:1347`) from `Scena01_Scene0D` step 0xC (`sc1:1436`) or `Scene0DChoice` (`sc1:1355`, steps 0xF and 0x12) | Run 0xD from object handlers 6..9: counter 3 = 0x14 ends the run with 60. On steps 0xF / 0x12 (after message 0x36) also bit 1 of `0x7DEE44` | not cleared | `EnterArea` area 13 (0xD) (`ms:634`): with 60 set, 62 clear and `Cond_ByteFD` = 1, run 0xE (the chapter's end) starts | choice |
+| 60 (0x3C) | `Scene0DEnd` (`sc1:1347`) from `Scena01_Scene0D` step 0xC (`sc1:1436`) or `Scene0DChoice` (`sc1:1355`, steps 0xF and 0x12) | Run 0xD from object handlers 6..9: counter 3 = 0x14 ends the run with 60. On steps 0xF / 0x12 (after message 0x36) also bit 1 of `0x7DEE44` | not cleared | `EnterArea` area 13 (0xD) (`ms:634`): with 60 set, 62 clear and `Area_ZoneId` = 1, run 0xE (the chapter's end) starts | choice |
 | 61 (0x3D) | `Scene0DEnd` from step 0xC (`sc1:1440`) or `Scene0DChoice` (`sc1:1359`) | The same run, counter 3 = 0x19 | not cleared | Nothing in the code read tests it. It does not start the end | choice |
 | 62 (0x3E) | `Scena01_Scene0E` step 3, `sc1:1492` | Run 0xE: music 0x11, message 0x10; then the change to area 13 at (0x80000, 0x530000) | not cleared | `EnterArea` area 13 (`ms:634`): run 0xE only while clear | progress |
 | 63 (0x3F) | `EnterArea` area 23, counter 2 = 4, `ms:722` | With flag 57, the same entry | `Scena01_Scene09` step 0x25, `sc1:1035` (with flag 18, after event battle 3) | Nothing in the code read tests it | transient |
@@ -108,7 +108,7 @@ are reached.
 
 `Scena01_Scene0E` (original `0x53CA20`, run 0xE) ends the chapter. `EnterArea`
 starts it on entry to area 13 with flag 60 set, flag 62 clear and
-`Cond_ByteFD` = 1 (`ms:632..643`). Step 3 sets flag 62. Step 9
+`Area_ZoneId` = 1 (`ms:632..643`). Step 3 sets flag 62. Step 9
 (`sc1:1523..1530`) calls `Field_ChangeArea(0xF, 0x360000, 0x500000, 0)` and
 `Field_SetStatus80`. On the entry to area 15, `Area_Enter` steps the chapter
 byte to 2 and calls `Scenario_Start(2)` (`mode_flow.cpp:548..556`).
@@ -150,11 +150,10 @@ None. No chapter 1 function (`scena_sc1.cpp`, `Scena01_EnterArea`,
 `Cond_Flags + 0xA0`.
 
 One test reads another bank. `Scena01_Scene06` step 0 (`sc1:508`) tests bit 4 of
-`0x90410C` (`at::kStoryFlags`, `scena_sc1_callees.h:29`). That address is
+`0x90410C` (`at::kPassageFinds`, `scena_sc1_callees.h:29`). That address is
 `Cond_Flags + 0x17C`, block `+0x72C`: the second find bank in
-[`../story-flags.md`](../story-flags.md) section 1 (`Field_PassageSteps`). The
-callee header calls it "story flag bits". The name is wrong for what the address
-holds (reading, not checked).
+[`../story-flags.md`](../story-flags.md) section 1 (`Field_PassageSteps`).
+The callee header called it "story flag bits" until 2026-12-30.
 
 Event flags 32 and 119 first appear in the saves during chapter 1 (saves 7 and
 9). Code outside the chapter sets them: event 32 by `Area95_SpawnEffect37`
@@ -185,7 +184,7 @@ Event flags 32 and 119 first appear in the saves during chapter 1 (saves 7 and
   `sc1:1353`), and so which answer is 60 and which is 61. Counter 3 is not
   written for this purpose in the code read. It is probably a field script.
 - **Flag 4's other branch.** Run 5 sets flag 4 only when the leader's +0x89 is 4
-  (`sc1:443`). What +0x89 holds is not read here.
+  (`sc1:443`). +0x89 is the leader's character id, and 4 is Rei.
 - **Flag 16 kept set.** `Scena01_Scene0A` step 2 skips the clear when counter 0
   is 0x14 (`sc1:1086`). No save has 16 set, so the clear is the path seen.
 - **`Scenario_CallA(0)`, `Scenario_CallA(1)`, `Scenario_CallA(2)` and

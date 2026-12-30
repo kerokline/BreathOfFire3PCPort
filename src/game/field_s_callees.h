@@ -44,11 +44,11 @@ constexpr std::uint32_t kMessageEnd = 0x929F0F;       // u8: ShopResist's messag
 // kStoryFlags: now Cond_Flags[0xa0] (symbols.toml). the story flags (Cond_Flags + 0xA0)
 constexpr std::uint32_t kPartyList = 0x904062;        // 3 bytes: the party's member ids
 constexpr std::uint32_t kPartyList2 = 0x904065;       // 3 bytes: the second list
-// kLoneParty: now AreaW3c_CampFlag (symbols.toml). u8: non-zero: the party reloads as one member
-constexpr std::uint32_t kSharedList = 0x904574;       // 128 bytes: the shared ability list (AbilityList_Add's `shared`)
+// kLoneParty: now ReturnPoint_Away (symbols.toml). u8: non-zero: the party reloads as one member
+constexpr std::uint32_t kSkillNotes = 0x904574;       // 128 bytes: the Skill Notes list (AbilityList_Add's `shared`)
 // kRecords: now CharacterRecords (symbols.toml). CharacterRecords, 8 of 0xA4
 constexpr std::uint32_t kRecordStride = 0xA4;
-constexpr std::uint32_t kObjStride = 0x14C;           // ObjTrio's records (Field_Members is +0x148 of each)
+constexpr std::uint32_t kObjStride = 0x14C;           // Party_Members's records (Field_Members is +0x148 of each)
 constexpr std::uint32_t kAbilityRecords = 0x65C4C8;   // Ability_Records, 24 bytes each (+0x12 the byte sorted on, +0x16 the help)
 constexpr std::uint32_t kPlaceTable = 0x663FD8;       // Rest_PlaceParty's (x, y, z) dwords, 16 bytes a slot, three a kind
 constexpr std::uint32_t kArea85Place = 0x6640C8;      // PartyForm_Reload's (x, y, z) for area 0x85, 16 bytes a member
@@ -58,24 +58,24 @@ constexpr std::uint32_t kReserve = 0x6BC894;          // up to 8 bytes: PartyFor
 // kReserveCount: now FieldS_ReserveCount (symbols.toml). u8: its count (inside the flag pairs' reach, docs/field_s.md)
 constexpr std::uint32_t kReserveFlags = 0x6BC88C;     // byte pairs (party, reserve), set by PartyForm_Setup
 // kPartyFormResult: now FieldS_PartyFormResult (symbols.toml). u8: PartyForm_Swap's answer (0xFF: swapped)
-// kPickIndex: now FieldS_PickIndex (symbols.toml). u8: SharedList's member cursor
+// kPickIndex: now FieldS_PickIndex (symbols.toml). u8: SkillNotes's member cursor
 constexpr std::uint32_t kJoined = 0x6BC8BC;           // up to 8 bytes: the joined records' indexes
-// kSharedChoice: now FieldS_SharedChoice (symbols.toml). u8: SharedList's first choice (0 or 1)
+// kSharedChoice: now SkillNotes_Choice (symbols.toml). u8: SkillNotes's first choice (0 or 1)
 // kJoinedCount: now FieldS_JoinedCount (symbols.toml). u8: the joined count
 constexpr std::uint32_t kEquipBytes = 0x939880;       // FieldMenu's per-member bytes: top at +slot + 6 member
 constexpr std::uint32_t kEquipCursor = 0x9398A0;      // and the cursor at +slot + 6 member
 constexpr std::uint32_t kArea = 0x904EFC;             // Game_AreaNumber (u16)
 // kZenny: now Party_Zenny (symbols.toml). Party_Zenny (u32)
-// kFieldMembers: now Field_Members (symbols.toml). Field_Members: ObjTrio's +0x148, a record index
+// kFieldMembers: now Field_Members (symbols.toml). Field_Members: Party_Members's +0x148, a record index
 constexpr std::uint32_t kAreaDescriptors = 0x667590;  // Area_Descriptors, 200 pointers
 constexpr std::uint32_t kLeaderName = 0x802DC0;       // Text_CurrentName: the leader's +0x80, a record's copy
 // kWait: now Transition_Busy (symbols.toml). Transition_Busy: non-zero while a transition runs
-// kChapter: now Cond_ByteFA (symbols.toml). Cond_ByteFA
+// kChapter: now Scenario_Chapter (symbols.toml). Scenario_Chapter
 // kFlagRow: now Chapter_FlagRow (symbols.toml). the chapter's flag row pointer
 constexpr std::uint32_t kPressed = 0x7E1BEC;          // Input_Pressed (a dword read where the original reads one)
 // kConfirm: now Field_ConfirmButtons (symbols.toml). Field_ConfirmButtons
 // kCancel: now Field_CancelButtons (symbols.toml). Field_CancelButtons
-constexpr std::uint32_t kKeyItemInk = 0xF;            // SharedList's key item (KeyItem_Has(0xF))
+constexpr std::uint32_t kKeyItemInk = 0xF;            // SkillNotes's key item (KeyItem_Has(0xF))
 constexpr std::uint32_t kInkItem = 0x58;              // and its consumable (category 0, item 0x58)
 
 // Text and format addresses (read in place; no text is copied here).
@@ -84,13 +84,13 @@ constexpr std::uint32_t kFmtLevel = 0x64E324;         // the level's format
 constexpr std::uint32_t kFmtFigureA = 0x6639B0;       // the first of a figure pair's two formats (HP, AP now)
 constexpr std::uint32_t kFmtFigureB = 0x6639A8;       // the second (their maxima)
 constexpr std::uint32_t kFmtCost = 0x6641DC;          // ShopResist's cost format
-constexpr std::uint32_t kFmtCount = 0x6639C8;         // SharedList_DrawList's count format
+constexpr std::uint32_t kFmtCount = 0x6639C8;         // SkillNotes_DrawList's count format
 // kFmtItems: now Boss26Fx_CountFormat (symbols.toml). Boss26Fx_CountFormat, the item count's
 constexpr std::uint32_t kPrintBuf = 0x904BA0;         // the text scratch sprintf writes
 constexpr std::uint32_t kStatusA = 0x66A0E8;          // PartyForm_DrawReserve's status text for record +0x10 bit 7
 constexpr std::uint32_t kStatusB = 0x66A0F0;          // and for bit 5
-constexpr std::uint32_t kListTitle = 0x664288;        // SharedList_DrawList's title
-constexpr std::uint32_t kItemLabel = 0x66A118;        // SharedList_DrawItemCount's label
+constexpr std::uint32_t kListTitle = 0x664288;        // SkillNotes_DrawList's title
+constexpr std::uint32_t kItemLabel = 0x66A118;        // SkillNotes_DrawItemCount's label
 constexpr std::uint32_t kPiecesA = 0x6641E4;          // piece lists (Menu_DrawPieces)
 constexpr std::uint32_t kPiecesB = 0x6641F0;
 constexpr std::uint32_t kPiecesC = 0x6641FC;
@@ -103,8 +103,8 @@ constexpr std::uint32_t kPiecesH = 0x664244;
 // The .data tables the group's dispatchers read in place.
 // kPartyFormOpenSteps: now PartyForm_OpenSteps (symbols.toml). 3: PartyForm_OpenStep's, by 0x929F02
 // kPartyFormLeaveSteps: now PartyForm_LeaveSteps (symbols.toml). 4: PartyForm_LeaveStep's
-// kSharedListMoveSteps: now SharedList_MoveSteps (symbols.toml). 5: SharedList_MoveStep's
-// kSharedListSortSteps: now SharedList_SortSteps (symbols.toml). 3: SharedList_SortStep's
-// kSharedListSorts: now SharedList_Sorts (symbols.toml). 3: SharedList_Sort's, by its argument
+// kSkillNotesMoveSteps: now SkillNotes_MoveSteps (symbols.toml). 5: SkillNotes_MoveStep's
+// kSkillNotesSortSteps: now SkillNotes_SortSteps (symbols.toml). 3: SkillNotes_SortStep's
+// kSkillNotesSorts: now SkillNotes_Sorts (symbols.toml). 3: SkillNotes_Sort's, by its argument
 
 }  // namespace field_s::at

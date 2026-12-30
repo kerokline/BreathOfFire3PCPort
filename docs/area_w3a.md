@@ -128,7 +128,7 @@ other world-map groups did not pair theirs either).
 |---|---|--:|---|---|
 | `0x419D30` | `Area116_ChoicePay10000` | `0x4C` | choice 0 (`Area116_Choices` `0x620608`) | the cursor `0x7DEE67` not 0: message 4 and the byte `0x9398CF` 6. Else `Party_Zenny` 10,000 or more (unsigned): message 2 and 10,000 taken; less: message 3 and `0x9398CF` 6 |
 | `0x419D80` | `Area116_ToArea100` | `0x1A` | handler 0 of areas 116, 36 and 59 (PSX `0x801F2D54`) | `Field_ChangeArea(100, 0x460000, 0x340000, 0x81)` |
-| `0x419DA0` | `Area116_StepHook` | `0x5E` | `Area_StepHook`'s case (`event_ops.cpp` `kStepHandlers`) | `Area100_StepHook` `0x414330` with two constants moved (a capstone compare: `Cond_ByteFD` 2 where it has 3, x from `0x46` where it has `0x45`): `Cond_ByteFD` 2, story flag `0x33`, x's high word `0x46..0x48` and z's `0x33..0x35` (16-bit compares), the leader's pose 0, 7 or 6: counter 0 = 0, `Party_DropIn(0)`, al 1; else al 0 |
+| `0x419DA0` | `Area116_StepHook` | `0x5E` | `Area_StepHook`'s case (`event_ops.cpp` `kStepHandlers`) | `Area100_StepHook` `0x414330` with two constants moved (a capstone compare: `Area_ZoneId` 2 where it has 3, x from `0x46` where it has `0x45`): `Area_ZoneId` 2, story flag `0x33`, x's high word `0x46..0x48` and z's `0x33..0x35` (16-bit compares), the leader's pose 0, 7 or 6: counter 0 = 0, `Party_DropIn(0)`, al 1; else al 0 |
 | `0x419E00` | `Area116_Trigger26` | `0x16` | `Field_ObjectTriggers` id 26 | `ScriptFlags_Set40`; tail kind 4 with argument 8 (the state byte `0x9039F4` not written); al 0 |
 | `0x419E20` | `Area116_EffectB8Run` | `0x12` | `Effect_KindHandlers[0xB8]` | `Area116_EffectStates` (`0x620664`: `Area59_EffectGround`, `Area116_EffectB8Ring`) by `Sprite_Current[1]` |
 | `0x419E40` | `Area116_EffectB8Ring` | `0x2B` | effect state 1 | `Area100_EffectB7Ring` `0x4144B0` instruction for instruction: the record's `+0x34`, `+0x38`, `+0x3C` copied to a 16-byte stack block and handed to `0x4220D0` (group AR3F's) |
@@ -233,7 +233,7 @@ alone (the controls script's shortcut).
   `Party_Zenny` at 10,000 and one either side, the sign's and 32 bits'
   edges, or anything; the step hook's `(x, z)` 16.16 words whose high
   words are at and about the box (`0x46..0x48`, `0x33..0x35`, one past each
-  end, `+0x10000`, `+0x8000`) with any low word, `Cond_ByteFD` 2 mostly and
+  end, `+0x10000`, `+0x8000`) with any low word, `Area_ZoneId` 2 mostly and
   1, 3, `0x82`, 0, the leader's pose 0 / 7 / 6 and 1, 5, 8, `0x80`, `0x87`;
   the triggers' `(object, 0x904030)`; the effect state table as a
   `DataTable`, `Sprite_Current[1]` 0 or 1; `0x4220D0` a recorder that logs
@@ -286,7 +286,7 @@ record-4 about 2,000; area 116's effect states 2,963 / 3,037); area 116's
    and the unchecked `.data` dispatches (ours aborts past each of the six
    tables, and past `Area116_EffectStates`' two, as AR0C's..AR2D's do).
 2. The member frames walk records to `Field_MemberCount` unchecked
-   against `ObjTrio`'s three (a count above 3 would write `+0x128`, `+9`,
+   against `Party_Members`'s three (a count above 3 would write `+0x128`, `+9`,
    `+8` past them); their bit b8 is 0 for a member index of 8 and more (the
    8-bit shift), so such a member would never be marked. `MemberRect`
    indexes records by member & 0xFF unchecked. The field keeps the count
@@ -374,7 +374,7 @@ refused by a count. Rounds are of a function's 4,000 (areas 115 and 119) or 6,00
 | W2 | 115 | PlaceMessage: waits on 3 | Area115_PlaceMessage 259 |
 | W3 | 115 | PlaceMessage: 0x9039F5 kept | Area115_PlaceMessage 488 |
 | W4 | 115 | PlaceMessage: 0xA0 a place | Area115_PlaceMessage 297 |
-| W5 | 115 | PlaceMessage: Cond_ByteFA zero-extended | Area115_PlaceMessage 65 |
+| W5 | 115 | PlaceMessage: Scenario_Chapter zero-extended | Area115_PlaceMessage 65 |
 | W6 | 115 | PlaceMessage: x not read again | Area115_PlaceMessage 3 |
 | W9 | 115 | PlaceMessage: 0xFE ends | Area115_PlaceMessage 292 |
 | W10 | 115 | PlaceMessage: unseen name | Area115_PlaceMessage 628 |
@@ -453,7 +453,7 @@ refused by a count. Rounds are of a function's 4,000 (areas 115 and 119) or 6,00
 | E9 | 116 | ToArea100: area 101 | Area116_ToArea100 6000 |
 | E10 | 116 | ToArea100: flags 0x80 | Area116_ToArea100 6000 |
 | E11 | 116 | ToArea100: x and z swapped | Area116_ToArea100 6000 |
-| E12 | 116 | StepHook: Cond_ByteFD 3 | Area116_StepHook 2381 |
+| E12 | 116 | StepHook: Area_ZoneId 3 | Area116_StepHook 2381 |
 | E13 | 116 | StepHook: flag 0x34 | Area116_StepHook 1807 |
 | E14 | 116 | StepHook: x from 0x45 | Area116_StepHook 27 |
 | E15 | 116 | StepHook: z four cells | Area116_StepHook 21 |

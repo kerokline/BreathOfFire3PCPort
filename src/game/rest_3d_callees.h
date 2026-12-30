@@ -35,8 +35,8 @@ constexpr ::bof3::image::Va kNewStatusHi{0x904B99};      // its high byte
 // kAttackerInt: now BattleDamage_AttackerInt (symbols.toml). u16: the attacker's block +0xA (the roll's first term)
 // kTargetInt: now BattleDamage_TargetInt (symbols.toml). u16: the target's block +0xA (the roll's second term)
 
-// --- the party (ObjTrio, stride 0x14C) and the enemies' objects (stride 0x128) ---
-// kParty: now ObjTrio (symbols.toml).
+// --- the party (Party_Members, stride 0x14C) and the enemies' objects (stride 0x128) ---
+// kParty: now Party_Members (symbols.toml).
 constexpr U kPartyStride = 0x14C;
 // kEnemies: now Battle_Enemies (symbols.toml). indexed as the originals do: (actor - 3) * 0x128
 constexpr U kEnemyStride = 0x128;
@@ -51,7 +51,7 @@ constexpr U kCharacterStride = 0xA4;      // CharacterRecords' stride
 // --- the .data tables of s16 the rolls and the HP damage read (symbols.toml [[data]]) ---
 // kResistRates: now Battle_StatusResistRates (symbols.toml). Battle_StatusResistRates: 8, by a class byte (unbounded)
 // kPsiRates: now Battle_PsiAffinityRates (symbols.toml). Battle_PsiAffinityRates: 8, by a class byte (unbounded)
-constexpr ::bof3::image::Va kResistRates20{0x64E98C};    // Battle_StatusResistRates20: 8, by a class byte (unbounded)
+constexpr ::bof3::image::Va kResistRates20{0x64E98C};    // Battle_HolyResistRates: 8, by a class byte (unbounded)
 constexpr ::bof3::image::Va kHpVariance{0x64E9AC};       // Effect_HpDamageVariance: 8, by Rand & 7
 
 // --- the callee of R3C, ours ---

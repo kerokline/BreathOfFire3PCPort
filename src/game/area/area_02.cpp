@@ -37,10 +37,10 @@ void SetMessage(unsigned v) { SetWord(Mem(::bof3::Img(at::kMessage.v)), v); }
 extern "C" void __cdecl Area02_ChoiceArmTail(void) {
     const int row = CursorRow();
     SetMessage(0xFFFF);
-    if (row == 0) Mem(::bof3::Img(AreaW0c_TailSub_addr))[0] = 5;
-    else if (row == 1) Mem(::bof3::Img(AreaW0c_TailSub_addr))[0] = 4;
+    if (row == 0) Mem(::bof3::Img(FieldTail_Arg_addr))[0] = 5;
+    else if (row == 1) Mem(::bof3::Img(FieldTail_Arg_addr))[0] = 4;
     else return;
-    Mem(::bof3::Img(AreaW0a_TailKind_addr))[0] = 5;
+    Mem(::bof3::Img(FieldTail_Kind_addr))[0] = 5;
     AH_CALL(Flags_Set)(Mem(::bof3::Img(Cond_Flags_addr) + 0xa0), 0x1E);
 }
 

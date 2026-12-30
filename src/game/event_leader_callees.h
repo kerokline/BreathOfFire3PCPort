@@ -34,9 +34,9 @@ constexpr std::uint32_t kEncounterAreasEnd = 0x660AB8;
 // kBlockingCells: now Field_BlockingCells (symbols.toml). cell codes that block, 0xFF-ended
 // The party (field-event.md section 2).
 constexpr std::uint32_t kMemberStride = 0x14C;
-// kLeaderX: now ObjTrio[0].x (symbols.toml). ObjTrio +0x34 / +0x38 (dwords), +0x3E (word)
-// kLeaderZ: now ObjTrio[0].z (symbols.toml).
-// kLeaderHeight: now ObjTrio[0].height_whole (symbols.toml).
+// kLeaderX: now Party_Members[0].x (symbols.toml). Party_Members +0x34 / +0x38 (dwords), +0x3E (word)
+// kLeaderZ: now Party_Members[0].z (symbols.toml).
+// kLeaderHeight: now Party_Members[0].height_whole (symbols.toml).
 // kActorRecords: now CharacterRecords (symbols.toml). stride 0xA4
 constexpr std::uint32_t kActorStride = 0xA4;
 // kPartyList: now Cond_Flags[0xd2] (symbols.toml). the first 3-byte party list
@@ -49,12 +49,12 @@ inline auto& kTargetX = SharedScratch.d_08;         // s32 each: the found spot
 constexpr std::uint32_t kTargetX_addr = SharedScratch_addr + 0x8; // kTargetX's address, for the raw accessors that take one
 // kTargetZ: now Scratch_Swap (symbols.toml).
 // Field_ChangeArea's arguments as the step's exits leave them (event_ops).
-// kExitArea: now AreaW0b_Place (symbols.toml). u16
+// kExitArea: now AreaEntry_PendingArea (symbols.toml). u16
 inline auto& kExitX = SharedScratch.d_10;           // s32
 // kExitZ: now AreaEntry_PendingZ (symbols.toml). s32
 // kExitKind: now AreaEntry_PendingFlags (symbols.toml). u8
 constexpr std::uint32_t kReturnPoint = 0x904148;     // x, z dwords, the area word at +8, a byte at +0xA
-// kEdgeArea: now AreaW2c_LastArea (symbols.toml). u16: the area the map's edge leads to
+// kEdgeArea: now Area_Previous (symbols.toml). u16: the area the map's edge leads to
 // kEdgeX: now MoveScript_TintRecords[0x21c] (symbols.toml). s32 each
 // kEdgeZ: now MoveScript_TintRecords[0x220] (symbols.toml).
 // kLandByte: now ModeFlow_AreaTransition (symbols.toml). u8, 0 on the 0xAF exit
@@ -67,8 +67,8 @@ constexpr std::uint32_t kReturnPoint = 0x904148;     // x, z dwords, the area wo
 // kPendingZ: now EventLeader_PendingZ (symbols.toml).
 // The passage's content.
 constexpr std::uint32_t kPassageFlags = 0x90410C;    // bits by the entry's +4 (Flags_Test / Flags_Set)
-// kPassageCount: now Rest4a_CountD (symbols.toml). s32, one more per content taken
-// kPartySet: now AreaW0b_PartySet (symbols.toml). u8, & 0x7F the row (field-event.md)
+// kPassageCount: now Tally_PassagesTaken (symbols.toml). s32, one more per content taken
+// kPartySet: now PartySet_Current (symbols.toml). u8, & 0x7F the row (field-event.md)
 // kEventBattle: now EventBattle_Id (symbols.toml). u8 (battle_flow_callees.h)
 // Field_ScriptFlags' high byte and Field_ScriptFlags2's two, tested and set by
 // byte as the original does.
@@ -98,7 +98,7 @@ struct Callees {
     // other files' functions
     unsigned char (__cdecl* step_tick)();                               // Field_LeaderStepTick
     void (__cdecl* equip_tick)();                                       // Field_EquipTick
-    void (__cdecl* bit20_tick)();                                       // Field_Bit20Tick
+    void (__cdecl* bit20_tick)();                                       // Field_ConfusionTick
     void (__cdecl* floor_damage)();                                     // Field_FloorDamage
     unsigned char (__cdecl* tile89)(unsigned);                          // Field_Tile89
     unsigned char (__cdecl* tile8a)(unsigned);                          // Field_Tile8A
@@ -117,13 +117,13 @@ struct Callees {
     unsigned char (__cdecl* encounter_due)();                           // Field_EncounterDue
     unsigned char (__cdecl* effect_test)(unsigned);                     // Field_LeaderEffectTest
     int (__cdecl* arrive_hook)(std::int32_t, std::int32_t);                             // Scenario_ArriveHook
-    void (__cdecl* bit80_tick)();                                       // Field_Bit80Tick
+    void (__cdecl* bit80_tick)();                                       // Field_PoisonTick
     void (__cdecl* leader_walk)();                                      // Field_LeaderWalk
     void (__cdecl* clear_state)(unsigned);                              // Member_ClearState
     void (__cdecl* shade_begin)();                                      // Sprite_ShadeFadeBegin
     std::int32_t (__cdecl* ground_at)(std::int32_t, std::int32_t);                              // MapView_GroundAt
     void (__cdecl* set_animation)(unsigned char);                       // Sprite_SetAnimation
-    void (__cdecl* swap_fields)(unsigned, unsigned, unsigned);          // ObjTrio_SwapFields
+    void (__cdecl* swap_fields)(unsigned, unsigned, unsigned);          // Party_Members_SwapFields
     void (__cdecl* member_sprite)(unsigned, unsigned);                  // Field_MemberSprite
     void (__cdecl* load_palette)(unsigned short*, unsigned);            // Sprite_LoadPalette
     void (__cdecl* set_elevation)(int);                                 // MapView_SetElevation

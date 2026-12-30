@@ -27,9 +27,9 @@ namespace at {
 constexpr ::bof3::image::Va kMessage{0x7DEE48};
 // The field-frame mode bytes: the tail kind Field_ModeTailRun runs by
 // (Field_ModeTailKinds 0x662CE8), its state, a sub-kind, and a word timer.
-// kTailKind: now AreaW0a_TailKind (symbols.toml).
-// kTailState: now AreaW0c_TailState (symbols.toml).
-// kTailSub: now AreaW0c_TailSub (symbols.toml).
+// kTailKind: now FieldTail_Kind (symbols.toml).
+// kTailState: now FieldTail_State (symbols.toml).
+// kTailSub: now FieldTail_Arg (symbols.toml).
 constexpr ::bof3::image::Va kTailTimer{0x9039F6};
 // The movement script's four counters (MoveScript_CounterOps, ops A0..AF).
 constexpr ::bof3::image::Va kCounter0{0x903848};
@@ -52,23 +52,23 @@ constexpr ::bof3::image::Va kScriptFlagsHigh{0x9039A3};
 // The three party lists' first bytes (0x904062..0x904064).
 // kPartyList0: now Cond_Flags[0xd2] (symbols.toml).
 // A byte area 50's choice compares with 0x1E; no other reader read this round.
-// kByte9045FB: now AreaW1c_Byte9045FB (symbols.toml).
+// kByte9045FB: now Master4_BattleCount (symbols.toml).
 // A byte area 50's choice sets to 6 beside the message it opens (area 37's
 // choices do the same, docs/area_w0c.md); no reader read this round.
 // kAnswerMark: now AreaW0c_AnswerMark (symbols.toml).
 // The pending area word the world map and Field_ChangeArea keep.
-// kPendingArea: now AreaW0b_Place (symbols.toml).
-// The leader's record (ObjTrio): byte +8 (the pose the hooks compare), byte
+// kPendingArea: now AreaEntry_PendingArea (symbols.toml).
+// The leader's record (Party_Members): byte +8 (the pose the hooks compare), byte
 // +0x89 (Character_IndexById's index, op 8C).
 constexpr ::bof3::image::Va kLeader{0x802D40};
-// kLeaderPose: now ObjTrio[0].direction (symbols.toml).
-// kLeaderByte89: now ObjTrio[0].char_id (symbols.toml).
+// kLeaderPose: now Party_Members[0].direction (symbols.toml).
+// kLeaderByte89: now Party_Members[0].char_id (symbols.toml).
 constexpr std::uint32_t kPartyStride = 0x14C;
 // Area 48's own cells: a count 0..8 its handlers step and read
 // (0x92BEE7; MapView_ElevationOffset is 0x92BEE2, five bytes before), and a
 // byte whose bit 0 its handler 5 sets (0x803490). Unnamed: no other reader
 // read this round.
-// kCount48: now AreaW1c_Count48 (symbols.toml).
+// kCount48: now Area48_Count (symbols.toml).
 constexpr ::bof3::image::Va kByte803490{0x803490};
 // Effect_Objects' stride (records of 0x80 bytes).
 constexpr std::uint32_t kEffectStride = 0x80;

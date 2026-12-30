@@ -295,7 +295,7 @@ void Disturb(U h) {
 // GAME.EMI 0x801B0F5C), leave the padding and translation as they were and
 // answer the matrix. Then the use that matters: kind 0x4B's edge (Math_Cos,
 // Math_Sin of 0x20, 0) turned by the matrix of three random angles as
-// EffectKind4B_DebrisInit builds it must keep its length (4096 within 1%),
+// EffectKind4B_RayInit builds it must keep its length (4096 within 1%),
 // where Capcom's 1s leave it 0 or 1 (D215, D243).
 void IdentityCheck() {
     if (!g_identity) bof3::Fatal("effect_gte: IdentityCheck run with the DiagonalIdentity switch off");

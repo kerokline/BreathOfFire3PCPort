@@ -84,15 +84,15 @@ The states R2C holds of the same machine: `0x586670` (the state dispatcher,
 | Address | Name | What |
 |---|---|---|
 | `0x589E00` | `FieldMenu_TopBarCountdown` | `FieldMenu_TopBarSteps[1]`: `Menu_DrawBackdrop`; the timer `0x929F04` - 1, at 0 the timer 5, the mode `0x929F00` = the top bar's entry `0x929F05` + 2, `0x929F01..0x929F03` = 0 - the screen of the entry chosen. |
-| `0x589FB0` | `FieldMenu_CampAllowedCell` | `AreaMap_ByteAt(word ObjTrio +0x36, +0x3A) & 0xF0` compared with `0xA0`, `0xA1`, `0xAF`, `0x91`: al 0 on a match, else 1 (L1). Called by `FieldMenu_TopBarInput`. |
-| `0x58A3C0` | `FieldAbility_Use(caster, target, ability, battle)` | The caster's record - `0x802DC0 + 0x14C * caster` (the party's working copy) with `battle`'s low byte set, else `CharacterRecords` - and its AP word `+0x1A` below `Skill_ApCost(caster, ability, 0)`: al 0. Else `call [FieldAbility_Effects + 4 k](caster, target, battle)`, k by the ability byte: `0x46..0x4B` and `0xAE..0xB3` 1..6, `0x50` 7, `0x73` and `0xD7` 8, `0xA8` 9, any other 0. An answer 1 or 5 takes the cost (asked again) off the AP word. Answers the handler's al. The ids are the game's list bytes (the sibling's id + 1); the PSX twin and its US offsets: [`item-use.md`](item-use.md) 10.2. |
+| `0x589FB0` | `FieldMenu_CampAllowedCell` | `AreaMap_ByteAt(word Party_Members +0x36, +0x3A) & 0xF0` compared with `0xA0`, `0xA1`, `0xAF`, `0x91`: al 0 on a match, else 1 (L1). Called by `FieldMenu_TopBarInput`. |
+| `0x58A3C0` | `FieldAbility_Use(caster, target, ability, battle)` | The caster's record - `0x802DC0 + 0x14C * caster` (the party's working copy) with `battle`'s low byte set, else `CharacterRecords` - and its AP word `+0x1A` below `Ability_ApCost(caster, ability, 0)`: al 0. Else `call [FieldAbility_Effects + 4 k](caster, target, battle)`, k by the ability byte: `0x46..0x4B` and `0xAE..0xB3` 1..6, `0x50` 7, `0x73` and `0xD7` 8, `0xA8` 9, any other 0. An answer 1 or 5 takes the cost (asked again) off the AP word. Answers the handler's al. The ids are the game's list bytes (the sibling's id + 1); the PSX twin and its US offsets: [`item-use.md`](item-use.md) 10.2. |
 | `0x58A0E0` | `FieldAbility_NotHere` | `[0]`: al 3. |
 | `0x58A0F0` / `0x58A140` | `FieldAbility_HealOne20` / `_HealOne40` | `[1]` / `[2]`: `Char_HealHp(target, (word CharacterRecords[caster] +0x2A + 100) * 20 (40) / 100, battle)`; eax 1 when it took, else 4. |
 | `0x58A190` | `FieldAbility_HealOneFull` | `[3]`: `Char_HealHp(target, 0, battle)` (0 heals to the maximum). |
 | `0x58A1B0` / `0x58A260` | `FieldAbility_HealAll40` / `_HealAll120` | `[4]` / `[5]`: for each u8 i below `Party_Count(0)` (asked each pass), `Char_HealHp(Field_Members[i], (stat + 100) * 40 (120) / 100, battle)`, the stat re-read each pass; 1 when any took. |
-| `0x58A310` / `0x58A350` | `FieldAbility_Clear80` / `_ClearA0` | `[6]` / `[8]`: `Char_ClearStatus(target, 0x80 / 0xA0, battle)`; 1 / 4. |
+| `0x58A310` / `0x58A350` | `FieldAbility_CurePoison` / `_ClearA0` | `[6]` / `[8]`: `Char_ClearStatus(target, 0x80 / 0xA0, battle)`; 1 / 4. |
 | `0x58A340` | `FieldAbility_NoEffect` | `[7]`: al 4. |
-| `0x58A380` | `FieldAbility_HealFullClearA0` | `[9]`: `Char_HealHp(target, 0, battle)` then `Char_ClearStatus(target, 0xA0, battle)`; 1 when either took. |
+| `0x58A380` | `FieldAbility_HealFullCurePoisonConfusion` | `[9]`: `Char_HealHp(target, 0, battle)` then `Char_ClearStatus(target, 0xA0, battle)`; 1 when either took. |
 | `0x58A4C0` | `FieldMenuStatus_ByState` | `FieldMenu_States[6]`: `jmp [FieldMenuStatus_States + 4 * 0x929F01]`, unchecked. |
 | `0x58A4D0` | `FieldMenuStatus_Open` | `Menu_DrawBackdrop`, `FieldMenuStatus_PlaceWindows`; the cursor `0x929F06` 0, the timer 8, state + 1; `0x102`. |
 | `0x58A510` | `FieldMenuStatus_SlideIn` | `TextRecord_Set(0, 8, CharacterRecords + 0xA4 * Character_IndexById[0x904062[s8 cursor]])`, window 11 `+0x10` = `0x12`, `Menu_DrawBackdrop`; the timer - 1, state + 1 when it was 0. |
@@ -103,13 +103,13 @@ The states R2C holds of the same machine: `0x586670` (the state dispatcher,
 | `0x58A920` | `FieldMenuStatus_DetailWindows` | Windows 4 + i / 12 + i state 5 / 3 at the cursor, 7 / 5 elsewhere; windows 15, 16, 17 state 2, kind 6 / 6, 7, 8, on, at (`0x140`, `0x74`), (-100, `0x78`), (-100, `0xA8`), `+0xA` the cursor. |
 | `0x58AA30` | `FieldMenuStatus_ListWindows` | 6 / 4 at the cursor, 8 / 6 elsewhere; windows 15, 16, 17 state 1. |
 | `0x58AAB0` | `FieldMenuStatus_ClearWindows` | Windows 12..17 off. |
-| `0x58AAE0` | `FieldMenuItems_ByState` | `FieldMenu_States[2]`: `jmp [FieldMenuItems_States + 4 * 0x929F01]`, unchecked. |
-| `0x58AAF0` | `FieldMenuItems_Open` | `Menu_DrawBackdrop`, R2E's `0x58BC30` (the windows), `0x102`; state + 1, the category row's cursor `0x6BDFA0` 0, timer 5. |
-| `0x58AB30` | `FieldMenuItems_SlideIn` | `Menu_DrawBackdrop`; timer - 1, at 0 timer 0, state + 1. |
-| `0x58AB60` | `FieldMenuItems_Category` | The category row (`0x6BDFA0`, s8 0..3): the hand (window 21) at window 12's (x + 48 * row, y + 4), window 11 `+0x10` row + `0x13`; `Input_AutoRepeat(Input_Pressed & 0xA000)`: `0x8000` row - 1 (negative to 3) and `0x2000` + 1 (above 3 to 0), both tested; a change `0x101`. Confirm: window 12 `+0xB` the row, `0x104`; row 1 - step 0, state + 3 (`FieldMenuItems_State5ByStep`); row 3 - window 13's list `+0xA` 4 and its pick / top from `0x93989C` / `0x9398BC`, state + 7; rows 0 and 2 - window 13's pick / top from `0x939898` / `0x9398B8` by **its own list byte `+0xA`** (not the row), state + 1. Cancel: `0x106`, `0x102`, windows 11..13 state 1, the hand off, timer + 5, state + 2. |
-| `0x58AD30` | `FieldMenuItems_List` | The item list of window 13's list `+0xA` (`Inventory_IdLists` / `Inventory_CountLists` by it): window 13 `+8` 3 with the row's cursor set, else 1; window 11 `+0x10` = `Item_HelpMessage(list, item)`; the hand at (x + 7, y + 13 (pick - top + 2)). `Input_AutoRepeat(Input_Pressed & 0xF00C)`: `0x8000` / `0x2000` another list (0..3 wrapping; the old one's pick and top kept in `0x939898` / `0x9398B8`, the new one's taken; window 13 `+0x10` `0x32` / `0x31`); else `0x1000` / `0x4000` the pick - / + 1 within 0..`0x7F` (leaving the nine rows shown sets window 13 `+0x12` to `0xF0` / `0x10`, the scroll); else 4 / 8 a page (the top by nine within 0..`0x77`); the pick and top kept; a moved pick `0x100`. With the scroll word 0: confirm on an empty slot `0x107`; else `0x103` - with the row's cursor set, `Item_CanUse(+8, 0, list, item)` refusing `0x107`, taking: `+0xD` the pick, `0x929F0B` 0, state + 3; with it 0, the same test, then an item whose `NameTable_Consumables` flags have bit 4 goes through `ItemUse_Dispatch(0, item, 0)` - answer 0 or 4: `0x104`, its count - 1 and the slot emptied at 0; any other `0x107` - and one without: `0x929F06` 0, `+0xD` the pick, the hand off, state + 4. Cancel: `0x106`, state - 1. |
-| `0x58B130` | `FieldMenuItems_Close` | `Menu_DrawBackdrop`; timer - 1, at 0 R2E's `0x58C2A0`, windows 4 + i state 3, timer 0, windows 7..10 state 2, mode 1, state 0. |
-| `0x58B1C0` | `FieldMenuItems_State5ByStep` | `FieldMenuItems_States[5]`: `jmp [FieldMenuItems_State5Steps + 4 * 0x929F02]`, unchecked. |
+| `0x58AAE0` | `FieldItems_ByState` | `FieldMenu_States[2]`: `jmp [FieldItems_States + 4 * 0x929F01]`, unchecked. |
+| `0x58AAF0` | `FieldItems_Open` | `Menu_DrawBackdrop`, R2E's `0x58BC30` (the windows), `0x102`; state + 1, the category row's cursor `0x6BDFA0` 0, timer 5. |
+| `0x58AB30` | `FieldItems_SlideIn` | `Menu_DrawBackdrop`; timer - 1, at 0 timer 0, state + 1. |
+| `0x58AB60` | `FieldItems_Category` | The category row (`0x6BDFA0`, s8 0..3): the hand (window 21) at window 12's (x + 48 * row, y + 4), window 11 `+0x10` row + `0x13`; `Input_AutoRepeat(Input_Pressed & 0xA000)`: `0x8000` row - 1 (negative to 3) and `0x2000` + 1 (above 3 to 0), both tested; a change `0x101`. Confirm: window 12 `+0xB` the row, `0x104`; row 1 - step 0, state + 3 (`FieldItems_State5ByStep`); row 3 - window 13's list `+0xA` 4 and its pick / top from `0x93989C` / `0x9398BC`, state + 7; rows 0 and 2 - window 13's pick / top from `0x939898` / `0x9398B8` by **its own list byte `+0xA`** (not the row), state + 1. Cancel: `0x106`, `0x102`, windows 11..13 state 1, the hand off, timer + 5, state + 2. |
+| `0x58AD30` | `FieldItems_List` | The item list of window 13's list `+0xA` (`Inventory_IdLists` / `Inventory_CountLists` by it): window 13 `+8` 3 with the row's cursor set, else 1; window 11 `+0x10` = `Item_HelpMessage(list, item)`; the hand at (x + 7, y + 13 (pick - top + 2)). `Input_AutoRepeat(Input_Pressed & 0xF00C)`: `0x8000` / `0x2000` another list (0..3 wrapping; the old one's pick and top kept in `0x939898` / `0x9398B8`, the new one's taken; window 13 `+0x10` `0x32` / `0x31`); else `0x1000` / `0x4000` the pick - / + 1 within 0..`0x7F` (leaving the nine rows shown sets window 13 `+0x12` to `0xF0` / `0x10`, the scroll); else 4 / 8 a page (the top by nine within 0..`0x77`); the pick and top kept; a moved pick `0x100`. With the scroll word 0: confirm on an empty slot `0x107`; else `0x103` - with the row's cursor set, `Item_CanUse(+8, 0, list, item)` refusing `0x107`, taking: `+0xD` the pick, `0x929F0B` 0, state + 3; with it 0, the same test, then an item whose `NameTable_Consumables` flags have bit 4 goes through `ItemUse_Dispatch(0, item, 0)` - answer 0 or 4: `0x104`, its count - 1 and the slot emptied at 0; any other `0x107` - and one without: `0x929F06` 0, `+0xD` the pick, the hand off, state + 4. Cancel: `0x106`, state - 1. |
+| `0x58B130` | `FieldItems_Close` | `Menu_DrawBackdrop`; timer - 1, at 0 R2E's `0x58C2A0`, windows 4 + i state 3, timer 0, windows 7..10 state 2, mode 1, state 0. |
+| `0x58B1C0` | `FieldItems_State5ByStep` | `FieldItems_States[5]`: `jmp [FieldItems_State5Steps + 4 * 0x929F02]`, unchecked. |
 
 ## 2. Calling convention, arguments, answers, the patch inside
 
@@ -122,7 +122,7 @@ read as the originals read them: `MasterScreen_PickMember`'s message as its
 low word and the flag as a byte; `MasterScreen_DrawCursorFrame`'s four words'
 low halves and two bytes; `MasterScreen_NameToText`'s byte;
 `FieldAbility_Use`'s caster and battle as bytes, the ability as a byte (passed
-whole to `Skill_ApCost` and the handler, as the original passes them).
+whole to `Ability_ApCost` and the handler, as the original passes them).
 
 **DIV-0027 (amended 2026-10-03) re-aims two calls inside
 `MasterScreen_AskYesNo`** under a Latin overlay (`yes_no_layout.cpp`:
@@ -150,8 +150,8 @@ reader's reach read by hand (every reader is an unbounded
 |---|--:|---|---|---|
 | `FieldAbility_Effects` `0x6672EC` | 10 | `FieldAbility_Use`, its own mapping | the ten `FieldAbility_*` handlers | the mapping gives 0..9; `FieldMenuStatus_States` follows |
 | `FieldMenuStatus_States` `0x667314` | 5 | `FieldMenuStatus_ByState`, `0x929F01` | Open, SlideIn, Choose, Detail, Close | its states write 0..4 only; the next table follows |
-| `FieldMenuItems_States` `0x667328` | 11 | `FieldMenuItems_ByState`, `0x929F01` | Open, SlideIn, Category, List, Close, State5ByStep, R2E's `0x58B750`, `0x58B8A0`, `BareRet`, R2E's `0x58BA40`, `FieldMenu_BackdropStep` | the run of code pointers to the next table (`0x667354`, its own reader's); Category reaches 9 (+ 7 from 2) |
-| `FieldMenuItems_State5Steps` `0x667354` | 3 | `FieldMenuItems_State5ByStep`, `0x929F02` | R2E's `0x58B1D0`, `0x58B330`, `0x58B4B0` | data (`0x667360`) follows |
+| `FieldItems_States` `0x667328` | 11 | `FieldItems_ByState`, `0x929F01` | Open, SlideIn, Category, List, Close, State5ByStep, R2E's `0x58B750`, `0x58B8A0`, `BareRet`, R2E's `0x58BA40`, `FieldMenu_BackdropStep` | the run of code pointers to the next table (`0x667354`, its own reader's); Category reaches 9 (+ 7 from 2) |
+| `FieldItems_State5Steps` `0x667354` | 3 | `FieldItems_State5ByStep`, `0x929F02` | R2E's `0x58B1D0`, `0x58B330`, `0x58B4B0` | data (`0x667360`) follows |
 | `MasterQuit_Steps` `0x66456C` | 9 | `MasterQuit_ByStep`, `0x9398D1` | R2C's `0x585A20`, `0x585A50`, Step2Pick, Step3Ask, R2C's `0x585B20`, Step5Apply, Step6Told, Step7NoneLeftCheck, Step8Close | the next table, `0x664590`, is `MasterGrant_ByStep`'s |
 | `MasterGrant_Steps` `0x664590` | 3 | `MasterGrant_ByStep`, `0x9398D1` | Step0Open, Step1Member, Step2Next | byte data (`0x66459C`) follows |
 
@@ -183,7 +183,7 @@ and the box's style bytes, the members' bytes to R2C's panels, the 16-bit cells
 to `AreaMap_ByteAt`). Answers around what the code tests: `Input_AutoRepeat`
 none a third of the time, else one or two of `0x8000`, `0x4000`, `0x2000`,
 `0x1000`, 8, 4; `AreaMap_ByteAt` the camp check's codes and their neighbours;
-`Skill_ApCost` around the seeded AP words; `ItemUse_Dispatch` 0 and 4 against
+`Ability_ApCost` around the seeded AP words; `ItemUse_Dispatch` 0 and 4 against
 the others; `Party_Count` 0..3; the item and status callees flags.
 
 Regions beyond field mode's standard ones: `WindowRecords` (22 x `0x24`),
@@ -202,7 +202,7 @@ and 4 and `0xFF`; window 13's list 0..3, pick and top at the page and scroll
 boundaries, the scroll word; the inventory's empty slots and counts 1 / 2. Per
 function: each dispatcher's byte below its own table's count;
 `MasterGrant_Step1Member` the cursor's member this master's half the time with
-g around 3; `FieldMenuItems_List` half the time a confirm with the scroll
+g around 3; `FieldItems_List` half the time a confirm with the scroll
 still on a consumable id; `FieldMenu_CampAllowedCell` the leader's words.
 **Disturbance** (from its hash): the masters' step, answer, cursor, state,
 master and records' master bytes; `Field_Request`; the member count; the
@@ -241,7 +241,7 @@ entries take arguments - the typed-stand-in table here is this file's own.
   (zero-extended) with the new one (sign-extended): a negative cursor sounds
   `0x100` every frame. The cursor is negative only with `Party_Count(0)` 0,
   which the menu does not reach.
-- **L3 `FieldMenuItems_List` on window 13's list 4** (the key items, set by
+- **L3 `FieldItems_List` on window 13's list 4** (the key items, set by
   the row's 3): `Inventory_CountLists`' fifth pointer is 0
   (`known-defects.md` D35), so a used item there would write at the pick's
   address. Row 3 leads to state 9 (R2E's), not to this list; ours aborts with a
@@ -333,10 +333,10 @@ counts depend on the build directory).
 | C58 | FieldAbility_HealAll40 | * 39 | 4,503 |
 | C59 | FieldAbility_HealAll120 | * 119 | 4,503 |
 | C60 | FieldAbility_HealAll40 | the answers not OR'ed | 541 |
-| C61 | FieldAbility_Clear80 | mask 0x40 | 6,000 |
+| C61 | FieldAbility_CurePoison | mask 0x40 | 6,000 |
 | C62 | FieldAbility_NoEffect | al 5 | 6,000 |
-| C63 | FieldAbility_ClearA0 | mask 0xA1 | 6,000 |
-| C64 | FieldAbility_HealFullClearA0 | both must take | 2,621 |
+| C63 | FieldAbility_CurePoisonConfusion | mask 0xA1 | 6,000 |
+| C64 | FieldAbility_HealFullCurePoisonConfusion | both must take | 2,621 |
 | C65 | FieldAbility_HealOne20 | the stat from +0x28 | 5,998 |
 | C66 | FieldAbility_Use | AP equal to the cost refused | 117 |
 | C67 |  | 0x4B to handler 0 | 56 |
@@ -366,17 +366,17 @@ counts depend on the build directory).
 | C90b |  | the cursor compared & 0x7F (C90's near variant) | 593 |
 | C91 | FieldMenuStatus_ClearWindows | window 17's +5 cleared, not +0 | 6,000 |
 | C92 | FieldMenuStatus_ListWindows | windows 15..17 state 2 | 6,000 |
-| C93 | FieldMenuItems_ByState | state 4 through entry 5 | 582 |
-| C94 | FieldMenuItems_Open | the row 1 | 6,000 |
-| C95 | FieldMenuItems_SlideIn | the timer 1 | 1,741 |
-| C96 | FieldMenuItems_Category | the title row + 0x12 | 6,000 |
+| C93 | FieldItems_ByState | state 4 through entry 5 | 582 |
+| C94 | FieldItems_Open | the row 1 | 6,000 |
+| C95 | FieldItems_SlideIn | the timer 1 | 1,741 |
+| C96 | FieldItems_Category | the title row + 0x12 | 6,000 |
 | C97 |  | the hand 47 apart | 5,094 |
 | C98 |  | the row wraps past 2 | 222 |
 | C99 |  | row 3 to state + 6 | 610 |
 | C100 |  | window 12 +0xB the row before | 1,050 |
 | C101 |  | the timer + 4 | 1,468 |
 | C102 |  | the top from the picks | 1,977 |
-| C103 | FieldMenuItems_List | +8 = 2 | 4,080 |
+| C103 | FieldItems_List | +8 = 2 | 4,080 |
 | C104 |  | the hand's rows 12 apart | 5,995 |
 | C105 |  | scroll at pick = top | 41 |
 | C106 |  | scroll a row early | 15 |
@@ -388,8 +388,8 @@ counts depend on the build directory).
 | C112 |  | the lists wrap past 4 | 182 |
 | C113 |  | 0x929F0B 1 | 656 |
 | C114 |  | state + 3 | 419 |
-| C115 | FieldMenuItems_Close | the members' windows state 4 | 1,324 |
-| C116 | FieldMenuItems_State5ByStep | step 1 through entry 2 | 1,992 |
+| C115 | FieldItems_Close | the members' windows state 4 | 1,324 |
+| C116 | FieldItems_State5ByStep | step 1 through entry 2 | 1,992 |
 | C117 | MasterScreen_PickMember | the line one byte on | 6,000 |
 
 ## 7. Calls across groups
@@ -398,7 +398,7 @@ Out of the group (`band_rows.py --edges`), all raw (`rest_2d_callees.h`,
 `SH_AT`) until the round's rebinding: **R2C** `0x585DC0` (the member panel,
 2 sites: `MasterScreen_PickMember`, `MasterScreen_AskYesNo`), `0x585BE0` (its
 label, 2), `0x586160` (the prompt's box, 2); **R2E** `0x58BC30`
-(`FieldMenuItems_Open`, 1), `0x58C2A0` (`FieldMenuItems_Close`, 1). Every other
+(`FieldItems_Open`, 1), `0x58C2A0` (`FieldItems_Close`, 1). Every other
 callee is ours already, called by name.
 
 **Inbound** (from outside the group): by `E8`, R2C's `0x586980` (state 3 step

@@ -448,9 +448,9 @@ extern "C" void __cdecl Menu_DrawBigIcon(int x, int y, int icon, int shade) {
 }
 
 // original 0x573F30 (PSX 0x801D90E8): Menu_DrawBigIcon, with icon 4 drawn as
-// icon 0xB once the s8 at 0x8034E0 (Cond_ByteFA) is 8 or more.
+// icon 0xB once the s8 at 0x8034E0 (Scenario_Chapter) is 8 or more.
 extern "C" void __cdecl Menu_DrawItemIcon(int x, int y, int icon, int shade) {
-    if ((icon & 0xFF) == 4 && Cond_ByteFA >= 8)
+    if ((icon & 0xFF) == 4 && Scenario_Chapter >= 8)
         icon = static_cast<int>((static_cast<unsigned>(icon) & ~0xFFu) | 0xB);
     menu_windows::g.icon(x, y, icon, shade);
 }
@@ -1291,12 +1291,12 @@ extern "C" void __cdecl Menu_DrawItemList(unsigned char* window) {
 }
 
 // original 0x575F50: the ability panel (the field menu's 0x59A9D9; panel +4 /
-// +6 x and y, +8 the Skill_CanUse mode, +9 the arrows' lit bits and a
+// +6 x and y, +8 the Ability_CanUse mode, +9 the arrows' lit bits and a
 // countdown in its high nibble, +0xA the member, +0xB the list's type, +0xC /
 // +0xD the rows drawn raised, +0x10 a word: the top arrows). Box (x + 3,
 // y + 3) 0x9A x 0xA0; Char_AbilityList(member, type, 0)'s ten ids from
-// y + 0x1A, 13 apart, through Menu_DrawSkillRow at x + 7: colour 7 for one
-// Skill_CanUse refuses (dimmed), 2 on row +0xD, else 0; the rows +0xC / +0xD
+// y + 0x1A, 13 apart, through Menu_DrawAbilityRow at x + 7: colour 7 for one
+// Ability_CanUse refuses (dimmed), 2 on row +0xD, else 0; the rows +0xC / +0xD
 // drawn raised (a copy in colour 7 unless already 7, then at y - 2); the title
 // 0x663984[type] centred at y + 7; the arrows (0x66349C lit or 0x663484,
 // 0x6634C0 lit or 0x6634B4), +9's countdown stepped (its high nibble less 1, or
@@ -1310,19 +1310,19 @@ extern "C" void __cdecl Menu_DrawAbilityPanel(unsigned char* panel) {
     for (unsigned b = 0; b < 0xA; ++b, row += 0xD, ++list) {
         const unsigned char id = list[0];
         if (id == 0) continue;
-        const unsigned char can = SH_CALL(Skill_CanUse)(panel[8], static_cast<unsigned char>(BattleActorCopies_ItemActor), id);
+        const unsigned char can = SH_CALL(Ability_CanUse)(panel[8], static_cast<unsigned char>(BattleActorCopies_ItemActor), id);
         const unsigned char dim = can == 0;
         unsigned char colour = dim ? 7 : 0;
         if (b == panel[0xD]) colour = 2;
-        const unsigned char kind = SH_CALL(Skill_FlagIndex)(list[0]);
+        const unsigned char kind = SH_CALL(Ability_FlagIndex)(list[0]);
         const unsigned char* const rec = AtFieldO(::bof3::Img(bof3::addr::Ability_Records) + list[0] * 24u);
-        const unsigned char cost = SH_CALL(Skill_ApCost)(ShownMember(), list[0], 0);
+        const unsigned char cost = SH_CALL(Ability_ApCost)(ShownMember(), list[0], 0);
         if (b != panel[0xD] && b != panel[0xC]) {
-            SH_CALL(Menu_DrawSkillRow)(PanelX(panel) + 7, row, colour, kind, rec, cost, dim);
+            SH_CALL(Menu_DrawAbilityRow)(PanelX(panel) + 7, row, colour, kind, rec, cost, dim);
             continue;
         }
-        if (colour != 7) SH_CALL(Menu_DrawSkillRow)(PanelX(panel) + 7, row, 7, kind, rec, cost, 1);
-        SH_CALL(Menu_DrawSkillRow)(PanelX(panel) + 7, row - 2, colour, kind, rec, cost, dim);
+        if (colour != 7) SH_CALL(Menu_DrawAbilityRow)(PanelX(panel) + 7, row, 7, kind, rec, cost, 1);
+        SH_CALL(Menu_DrawAbilityRow)(PanelX(panel) + 7, row - 2, colour, kind, rec, cost, dim);
     }
     const char* const title = Str(static_cast<U>(Long(AtFieldO(::bof3::Img(field_o::at::kAbilityTitles) + panel[0xB] * 4u))));
     const int ty = PanelY(panel) + 7;

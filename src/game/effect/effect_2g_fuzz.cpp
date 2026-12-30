@@ -213,7 +213,7 @@ U FxLink(const U* a, U answer) {
     return answer;
 }
 // Sprite_SetAnimation acts on Sprite_Current: kinds 0x15 and 0x54 point it at
-// ObjTrio record 1 or a field object for the call, and Field_State with it -
+// Party_Members record 1 or a field object for the call, and Field_State with it -
 // both logged, so a call on the wrong record shows.
 U FxOnCurrent(const U*, U answer) {
     sh::Note(Key(Sprite_Current), Key(Field_State));
@@ -307,9 +307,9 @@ void Seed(unsigned k) {
     Mem(::bof3::Img(at::kHit.v))[0] = static_cast<unsigned char>(PickOf(1, 1, 0, 2, sh::Next()));
     if (sh::Half()) SetWord(Mem(MoveScript_PartyRecords_addr + 0x66), PickOf(0xFF, 0xFF, 0x1FF, 0xFE));
     Mem(EffectKind51_Angles_addr + 0x80)[0] = static_cast<unsigned char>(PickOf(0, 1, 2, 3, 0xFF, sh::Next()));
-    // ObjTrio record 1's animation word and flag
-    SetWord(Mem(ObjTrio_addr + 0x1a4), PickOf(4, 8, 4, 8, 0, 0x104, 0x108, sh::Next()));
-    Mem(ObjTrio_addr + 0x196)[0] = static_cast<unsigned char>(PickOf(1, 1, 0, 0x81, sh::Next()));
+    // Party_Members record 1's animation word and flag
+    SetWord(Mem(Party_Members_addr + 0x1a4), PickOf(4, 8, 4, 8, 0, 0x104, 0x108, sh::Next()));
+    Mem(Party_Members_addr + 0x196)[0] = static_cast<unsigned char>(PickOf(1, 1, 0, 0x81, sh::Next()));
     // the frame counts
     s[9] = static_cast<unsigned char>(PickOf(0, 1, 7, 8, 9, 0xFF, sh::Next()));
     switch (k) {
@@ -349,8 +349,8 @@ void Seed(unsigned k) {
     case k15Pose8:
         // the member's animation run through half the time, no hit to take
         if (sh::Half()) {
-            SetWord(Mem(ObjTrio_addr + 0x1a4), k == k15Pose4 ? 4 : 8);
-            Mem(ObjTrio_addr + 0x196)[0] = 1;
+            SetWord(Mem(Party_Members_addr + 0x1a4), k == k15Pose4 ? 4 : 8);
+            Mem(Party_Members_addr + 0x196)[0] = 1;
             Mem(::bof3::Img(at::kHit.v))[0] = 0;
         }
         break;

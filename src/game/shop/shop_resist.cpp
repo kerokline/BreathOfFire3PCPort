@@ -40,8 +40,8 @@ int S8(U v) { return static_cast<signed char>(static_cast<unsigned char>(v)); }
 // CharacterRecords' record n (stride 0xA4), unchecked.
 unsigned char* Rec(U n) { return At(::bof3::Img(CharacterRecords_addr) + n * field_s::at::kRecordStride); }
 
-// ObjTrio record k's char_index (s8, unchecked): the byte +0x148.
-U MemberAt(int k) { return B(static_cast<U>(::bof3::Img(ObjTrio_addr) + 0x148 + static_cast<std::int32_t>(k) * static_cast<std::int32_t>(field_s::at::kObjStride))); }
+// Party_Members record k's char_index (s8, unchecked): the byte +0x148.
+U MemberAt(int k) { return B(static_cast<U>(::bof3::Img(Party_Members_addr) + 0x148 + static_cast<std::int32_t>(k) * static_cast<std::int32_t>(field_s::at::kObjStride))); }
 
 U Pressed() { return Input_Pressed; }
 
@@ -300,7 +300,7 @@ extern "C" void __cdecl ShopResist_Notice(void) {
 }
 
 // original 0x583EA0: the bits box of member row `member` (its record through
-// its char_index, ObjTrio +0x148): the box (x + 3, y + 3, 0x9E, 0x70, 0, colour) and its border
+// its char_index, Party_Members +0x148): the box (x + 3, y + 3, 0x9E, 0x70, 0, colour) and its border
 // (x, y, 0x12, 0xD); the price, ten times the level as a word; then the eight
 // bits' names (system messages 0xDE + k) at (x + 8, y + 6 + 13 k) and the
 // price at (x + 0x68, the same) in the 12 px font - a bit the record has, and

@@ -81,7 +81,7 @@ by byte search"), one segment each unless said:
 
 - `Area115_Sprites` (10 of 10 windows) and `Area115_Buttons` (2 of 2): world
   map 115's legend frame;
-- `EffectKind99_States` (3 of 3), `Fx106_ShardTables` (3 of 3);
+- `EffectKind99_States` (3 of 3), `SpellDeath_ShardTables` (3 of 3);
 - `EffectKind33_SignX`, `_SignZ`, `EffectKindA0_States`,
   `MagicBallOrb_Shades`, `AuraBreathDome_V`;
 - `BossDolphin_Anims`, `BossGaist_Sounds`;
@@ -89,7 +89,7 @@ by byte search"), one segment each unless said:
   `Area124_Weights` (EU, DE);
 - `EffectKind3C_Op` (US, EU, FR), `EffectKind66_States` (1 of 4),
   `EffectKind5B_States` (1 of 2), `EffectKind86_States` (DE, 1 of 2),
-  `EffectKind18_08_States` (1-2 of 2), `EffectKind18Sub5D_States` (1 of 2),
+  `EffectKind18Sub08_States` (1-2 of 2), `EffectKind18Sub5D_States` (1 of 2),
   `CommuMusic_CloseSteps` (FR, DE: 1 of 8), `Fish_Kinds+0x72A` (JP: 1 of 2);
 - **`Area169_Rects+0xA`** (P1 item 7): 20 of 21 windows, no verbatim run of
   the whole 189 bytes on any PSX disc. TW extends `TWINS` to take a segment
@@ -172,7 +172,7 @@ The P3 rows that are a Latin disc's re-laid words, not game values:
 
 - D286's FR / DE headings (`EffectKind0F_PanelTitles`): the module's widths
   in ours, DIV-0069's way ([`fishing-rule-pages.md`](fishing-rule-pages.md));
-- `Equip_SlotIcons` labels, `SharedList_SortSteps`, `MenuList_GeneWinSteps`
+- `Equip_SlotIcons` labels, `SkillNotes_SortSteps`, `MenuList_GeneWinSteps`
   (FR, DE): a layer entry or the module's widths, decided row by row the
   same way;
 - D289 (`CommuRank_Modes+0x8C`, group 16's one-record name shift): a `src/`
@@ -252,9 +252,9 @@ the two groups' `symbols.toml` entries never share a function:
   `45`, `64`; where one disc holds a twin, EU for `2E` / `2F`, US / FR for
   `30`, FR for `32`, that disc's row is TW's shape and the rest this),
   `ChlorineCloud_Offsets`, `SnapWave_FacingPhase`, `AirRaidImage_ShadeSteps`,
-  `Magic020Slash_Animations`, `WardMote_Tilts`, `BoneDanceShake_Counts`,
+  `DisembowelSlash_Animations`, `WardMote_Tilts`, `BoneDanceShake_Counts`,
   `TornadoMote_Phases` (the remainder after D278), `ReviveHalo_MoteCounts`,
-  `Magic087_RisePhases`, `WhelpBreath_GlowAngles`, `InkPuff_Offsets`,
+  `Silence_RisePhases`, `WhelpBreath_GlowAngles`, `InkPuff_Offsets`,
   `InkInkPuff_Offsets`, `AuraBreathDome_Height`, `BreathMote_Angles`,
   `BossDolphin_Sounds`, `BossGaist_Anims`, `BossTorch_Sounds`,
   `CommuMusic_CloseSteps`' game-value part (or, for `EffectKind0D_States`, a

@@ -1,6 +1,6 @@
 # The achievements round
 
-**Status:** PLAN (2026-12-09; nothing here is built by this note. The owner's ask: the first draft of every achievement uploaded before `beta.3`, and a plan for the rest. Stage D rewritten 2026-12-11: RALibretro's pop-ups read, the badges fetched at the sign-in. Stage D's steps D-1, the notice queue, and D-2, the draw step, are built: 2026-12-12, section 5 "D-1 as built" and "D-2 as built"; the badge is a star until D-3. Step D-3, the badges, is built on the same branch, 2026-12-12, "D-3 as built": the owner changed D4 that day, and the game fetches the badges in the background while it is played.)
+**Status:** BUILT (all four stages, PRs #338 to #364, released in `v0.4.0-beta.4`; both services at once since PR #402. Written as a plan on 2026-12-09, when nothing was built. The owner's ask: the first draft of every achievement uploaded before `beta.3`, and a plan for the rest. Stage D rewritten 2026-12-11: RALibretro's pop-ups read, the badges fetched at the sign-in. Stage D's steps D-1, the notice queue, and D-2, the draw step, are built: 2026-12-12, section 5 "D-1 as built" and "D-2 as built"; the badge is a star until D-3. Step D-3, the badges, is built on the same branch, 2026-12-12, "D-3 as built": the owner changed D4 that day, and the game fetches the badges in the background while it is played.)
 
 One plan for what is left of achievements (IDEAS I76, issue 313). It joins
 four notes and does not repeat their findings:

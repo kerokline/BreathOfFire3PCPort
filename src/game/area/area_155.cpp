@@ -41,8 +41,8 @@ std::int32_t Answer() { return AreaW0c_ChoiceAnswer; }
 unsigned char* Focus() { return Wide(unsigned char*, AreaW1a_FocusObject); }
 
 void ArmTail(unsigned kind, unsigned state) {
-    AreaW0a_TailKind = static_cast<unsigned char>(kind);
-    AreaW0c_TailState = static_cast<unsigned char>(state);
+    FieldTail_Kind = static_cast<unsigned char>(kind);
+    FieldTail_State = static_cast<unsigned char>(state);
 }
 
 }  // namespace
@@ -55,7 +55,7 @@ extern "C" void __cdecl Area155_ChoiceArmTail10(void) {
     SetMessage(0xFFFF);
     if (answer != 0) return;
     ArmTail(0xA, 0);
-    AreaW0c_TailSub = 0xFF;
+    FieldTail_Arg = 0xFF;
 }
 
 // original 0x425C60 (area 166 +0x34[1]): the message 0xFFFF; answer (byte) 3:
@@ -67,7 +67,7 @@ extern "C" void __cdecl Area166_ChoiceFocusPair(void) {
     if (answer == 3) {
         AH_CALL(ScriptFlags_Set40)();
         ArmTail(0xA, 5);
-        AreaW0c_TailSub = 0xFF;
+        FieldTail_Arg = 0xFF;
     }
     const std::int32_t a = Answer();
     unsigned char* focus = Focus();

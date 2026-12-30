@@ -25,7 +25,7 @@ using namespace move_script;
 
 // Sprite_Current, as rv::Current<records::SpriteObject>(), may be a Sprite_Objects
 // record or another family whose first 0x80 bytes are a sprite object's (an
-// ObjTrio member, the kind-2 object), so only that part is named.
+// Party_Members member, the kind-2 object), so only that part is named.
 
 std::uint32_t Address(const volatile void* p) { return Low32(p); }
 
@@ -99,7 +99,7 @@ namespace {
 // keeps. The indirect calls go through Field_ObjectHandlers, whose eleven
 // entries are recorders for the fuzz's duration, for both sides. One round:
 // one of the twelve; random bytes in the 30 field objects, the four extra
-// party objects, ObjTrio's three members and the lists, with each branch's
+// party objects, Party_Members's three members and the lists, with each branch's
 // boundaries seeded; theirs, then from the same state ours; all of it and
 // the recorders' log compared.
 
@@ -125,13 +125,13 @@ void Record(std::uint32_t what, std::uint32_t a = 0, std::uint32_t b = 0) {
     ++g_log_n;
 }
 
-// The objects a pointer may name: the 30, the four extra and ObjTrio's three.
+// The objects a pointer may name: the 30, the four extra and Party_Members's three.
 constexpr unsigned kPool = kObjects + kExtra + 3;
 unsigned char* Pool(unsigned k) {
     k %= kPool;
     if (k < kObjects) return reinterpret_cast<unsigned char*>(Sprite_Objects) + k * kObjectBytes;
     if (k < kObjects + kExtra) return reinterpret_cast<unsigned char*>(Sprite_ObjectsExtra) + (k - kObjects) * kObjectBytes;
-    return reinterpret_cast<unsigned char*>(ObjTrio) + (k - kObjects - kExtra) * kMemberBytes;
+    return reinterpret_cast<unsigned char*>(Party_Members) + (k - kObjects - kExtra) * kMemberBytes;
 }
 
 // A callee may change what the caller reads again after it: which sprite is
@@ -357,7 +357,7 @@ struct Region { std::uint32_t at, size; };
 const Region kRegions[] = {
     {Address(rv::Bytes(Sprite_Objects)), (Sprite_Objects_count * sizeof(records::SpriteObject))},
     {Address(rv::Bytes(Sprite_ObjectsExtra)), (Sprite_ObjectsExtra_count * sizeof(records::SpriteObject))},
-    {Address(rv::Bytes(ObjTrio)), (ObjTrio_count * sizeof(records::PartyMember))},
+    {Address(rv::Bytes(Party_Members)), (Party_Members_count * sizeof(records::PartyMember))},
     {Address(Sprite_OverlayList), 30 * 4},
     {Address(&Sprite_OverlayListCount), 1},
     {Address(Sprite_DrawList), 40 * 4},
@@ -374,7 +374,7 @@ const Region kRegions[] = {
     {Address(&Draw_PassFlags), 1},
     {Address(g_records), sizeof g_records},
 };
-constexpr unsigned kRegionBytes = (Sprite_Objects_count * sizeof(records::SpriteObject)) + (Sprite_ObjectsExtra_count * sizeof(records::SpriteObject)) + (ObjTrio_count * sizeof(records::PartyMember)) + 120 + 1 + 160 + 1 + 4 +
+constexpr unsigned kRegionBytes = (Sprite_Objects_count * sizeof(records::SpriteObject)) + (Sprite_ObjectsExtra_count * sizeof(records::SpriteObject)) + (Party_Members_count * sizeof(records::PartyMember)) + 120 + 1 + 160 + 1 + 4 +
                                   2 + 2 + 1 + 2 + 2 + 4 + 1 + 1 + 1 + kRecords * 4;
 
 struct State {
@@ -459,7 +459,7 @@ BandCheck BandSelfTest(void* theirs) {
         g_seed = Next();
         for (unsigned i = 0; i < kObjects; ++i) SeedObject(rv::Bytes(&Sprite_Objects[i]));
         for (unsigned i = 0; i < kExtra; ++i) SeedObject(rv::Bytes(&Sprite_ObjectsExtra[i]));
-        for (unsigned i = 0; i < 3; ++i) SeedObject(rv::Bytes(&ObjTrio[i]));
+        for (unsigned i = 0; i < 3; ++i) SeedObject(rv::Bytes(&Party_Members[i]));
         Sprite_DrawListCount = static_cast<unsigned char>(Next() % 3 ? 0x25 + Next() % 6 : Next() % 0x29);
         Draw_OtSlot = static_cast<unsigned char>(Often() ? 4 : Next() % 8);
         Capture(input);
@@ -542,7 +542,7 @@ void SelfTest(void* const (&theirs)[kCount]) {
         g_seed = Next();
         for (unsigned i = 0; i < kObjects; ++i) SeedObject(rv::Bytes(&Sprite_Objects[i]));
         for (unsigned i = 0; i < kExtra; ++i) SeedObject(rv::Bytes(&Sprite_ObjectsExtra[i]));
-        for (unsigned i = 0; i < 3; ++i) SeedObject(rv::Bytes(&ObjTrio[i]));
+        for (unsigned i = 0; i < 3; ++i) SeedObject(rv::Bytes(&Party_Members[i]));
         for (unsigned i = 0; i < 30; ++i) Sprite_OverlayList[i] = Pool(Next());
         Sprite_OverlayListCount = static_cast<unsigned char>(Next() % 4 ? Next() % 31 : Next() % 3);
         Sprite_DrawListCount = static_cast<unsigned char>(Next() % 3 ? 0x25 + Next() % 6 : Next() % 0x29);
@@ -589,7 +589,7 @@ void SelfTest(void* const (&theirs)[kCount]) {
         bof3::Fatal("field_frame: the band's type-0x0A sprites change the original's state (%u of %u rounds, %u noted, "
                     "append %s)", band.bad, band.rounds, band.noted, band.append_ok ? "ok" : "WRONG");
     bof3::Log("shadow      field_frame self-test: %u rounds (%u per function), %u calls to the stand-ins, %u exchanges in the "
-              "sort, Sprite_ProjectA %u shown / %u culled, %u MISMATCHES; the 30 objects, the 4 extra, ObjTrio, "
+              "sort, Sprite_ProjectA %u shown / %u culled, %u MISMATCHES; the 30 objects, the 4 extra, Party_Members, "
               "both sprite lists and counts, the flags, counts and draw bytes, the records and the stand-ins' log compared",
               kRounds, per[0], calls, swaps, drawn, culled, bad);
     if (bad) bof3::Fatal("the field frame loop differs from the original in %u of %u self-test rounds", bad, kRounds);

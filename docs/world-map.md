@@ -121,7 +121,7 @@ In the hill area just before the world map, under `BOF3X_WIDE=1`, the sky
 gradient covers the middle 320 columns and the wide bands beside it are
 black. That is [`widescreen.md`](widescreen.md) §5's open item: the area's
 backdrop is one Gouraud quad from (0, 0) to (320, 240) drawn by the entry
-handler `AreaMap_EntryKind1` `0x571BE0` (0x147 bytes, entry 1 of
+handler `AreaMap_DrawBackdrop` `0x571BE0` (0x147 bytes, entry 1 of
 `AreaMap_EntryHandlers`; the left x is in a register, so no byte patch), and
 its takeover was deferred until a recorded route reached it. **This route
 reaches it**: the sky is on screen in `f00720`..`f01080` (the hill area) and

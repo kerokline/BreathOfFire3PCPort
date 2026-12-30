@@ -26,8 +26,8 @@ constexpr ::bof3::image::CodeVa kItemsReset{bof3::addr::FieldItems_CloseWindows}
 // --- the state tables (symbols.toml [[data]], counts by their readers) --------------------
 // kAbilityEffects: now FieldAbility_Effects (symbols.toml). FieldAbility_Effects, 10: FieldAbility_Use's 0..9
 // kStatusStates: now FieldMenuStatus_States (symbols.toml). FieldMenuStatus_States, 5, by 0x929F01
-// kItemsStates: now FieldMenuItems_States (symbols.toml). FieldMenuItems_States, 11, by 0x929F01
-// kItemsState5Steps: now FieldMenuItems_State5Steps (symbols.toml). FieldMenuItems_State5Steps, 3, by 0x929F02
+// kItemsStates: now FieldItems_States (symbols.toml). FieldItems_States, 11, by 0x929F01
+// kItemsState5Steps: now FieldItems_State5Steps (symbols.toml). FieldItems_State5Steps, 3, by 0x929F02
 // kQuitSteps: now MasterQuit_Steps (symbols.toml). MasterQuit_Steps, 9, by 0x9398D1
 // kGrantSteps: now MasterGrant_Steps (symbols.toml). MasterGrant_Steps, 3, by 0x9398D1
 constexpr unsigned kAbilityEffectCount = 10;
@@ -44,8 +44,8 @@ constexpr ::bof3::image::Va kMasterSkills{0x6642A4};    // 6 pairs a master (12 
 constexpr ::bof3::image::Va kMasterLeavePose{0x66459C}; // a byte a master: the sprite's state on leaving, 0xFF none
 
 // --- the masters' cells -------------------------------------------------------------------
-// kMaster: now AreaW0c_TailSub (symbols.toml). the field mode tail's argument: the master
-// kTailStep: now AreaW0c_TailState (symbols.toml). the field mode tail's step
+// kMaster: now FieldTail_Arg (symbols.toml). the field mode tail's argument: the master
+// kTailStep: now FieldTail_State (symbols.toml). the field mode tail's step
 constexpr ::bof3::image::Va kScriptObject{0x90384B};  // the chapters' counter byte: a sprite index here
 // kSprites: now Sprite_Objects (symbols.toml). Sprite_Objects, 30 of 0xA4
 // kCursor: now Rest2d_Cursor (symbols.toml). the member cursor
@@ -72,7 +72,7 @@ constexpr std::uint32_t kWindowStride = 0x24;
 constexpr unsigned kWindowCount = 22;
 // kRecords: now CharacterRecords (symbols.toml). CharacterRecords, 8 of 0xA4
 constexpr std::uint32_t kRecordStride = 0xA4;
-constexpr ::bof3::image::Va kWorking{0x802DC0};       // ObjTrio + 0x80: the party's working records, 3 of 0x14C
+constexpr ::bof3::image::Va kWorking{0x802DC0};       // Party_Members + 0x80: the party's working records, 3 of 0x14C
 constexpr std::uint32_t kObjStride = 0x14C;
 // kStyle: now Config_WindowColour (symbols.toml). the window style byte
 // kBackdrop: now Config_Background (symbols.toml). Menu_DrawBackdrop's kind

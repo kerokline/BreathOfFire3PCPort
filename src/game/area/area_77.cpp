@@ -35,8 +35,8 @@ void AddWord(unsigned char* p, int v) { SetWord(p, static_cast<unsigned>(Word(p)
 // Effect_Objects record `slot` (0x80 bytes).
 unsigned char* EffectAt(unsigned slot) { return rv::Bytes(&Effect_Objects[slot]); }
 
-// Party record `member` (ObjTrio, 0x14C bytes).
-unsigned char* PartyAt(unsigned member) { return rv::Bytes(&ObjTrio[member]); }
+// Party record `member` (Party_Members, 0x14C bytes).
+unsigned char* PartyAt(unsigned member) { return rv::Bytes(&Party_Members[member]); }
 
 // The chapter's flag row (a pointer the chapters keep at 0x929ED0).
 unsigned char* FlagRow() {
@@ -116,7 +116,7 @@ void ShiftCamera(int by) {
 // Sound_PlayEffect(0x201), 0x469FE0(0xF), answer 1.
 extern "C" int __cdecl Area77_CellHook(std::int32_t x, std::int32_t z) {
     if (AH_CALL(Flags_Test)(Mem(::bof3::Img(Cond_Flags_addr) + 0x30), 0x2C)) return 0;
-    const unsigned char pose = B(::bof3::Img(ObjTrio_addr) + 0x8);
+    const unsigned char pose = B(::bof3::Img(Party_Members_addr) + 0x8);
     unsigned i = 0;
     for (; i < at::kArea77CellSwitchCount; ++i) {
         const unsigned char* const r = Mem(::bof3::Img(Area77_CellSwitches_addr) + i * 4u);
@@ -135,9 +135,9 @@ extern "C" int __cdecl Area77_CellHook(std::int32_t x, std::int32_t z) {
 // 7; answers 0 in al.
 extern "C" unsigned char __cdecl Area77_Trigger34(unsigned char*, unsigned char*) {
     AH_CALL(ScriptFlags_Set40)();
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 0x2C;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
-    B(::bof3::Img(AreaW0c_TailSub_addr)) = 7;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 0x2C;
+    B(::bof3::Img(FieldTail_State_addr)) = 0;
+    B(::bof3::Img(FieldTail_Arg_addr)) = 7;
     return 0;
 }
 

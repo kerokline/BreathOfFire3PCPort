@@ -136,7 +136,7 @@ Handler EntryWorldmapArea(U address) { return CodeFn(Handler, static_cast<U>(wor
 // is, or Field_Request 2, or bit 8 of Field_ScriptFlags (read as a dword,
 // `test ch, 1`).
 bool BoxLeaves(const unsigned char* o) {
-    if (AreaW0b_MapMode != 0 && o[0xB] != 0) return true;
+    if (WorldMap_HudMode != 0 && o[0xB] != 0) return true;
     if (Field_Request == 2) return true;
     return (Field_ScriptFlags & 0x100) != 0;
 }
@@ -168,32 +168,32 @@ extern "C" void __cdecl Area33_ClearCellsB(void) {
 // map): a two-state machine on the s8 0x9039F4.
 //   0: ScriptFlags_Set40; the row of the six 0x20-byte rows at 0x5EF51C whose
 //      first word is the place 0x937F82 (6 when none); message = the word at
-//      0x5EF51C + (row * 16 + (s8) Cond_ByteFA) * 2; Msg_OpenScript of it;
+//      0x5EF51C + (row * 16 + (s8) Scenario_Chapter) * 2; Msg_OpenScript of it;
 //      0x9039F4 (read again) + 1, Field_Request = 2, then the state stored.
 //   1: once Field_Request is not 2, ScriptFlags_Clear40 (0x57C7A0) and the
 //      three bytes 0x9039F3..0x9039F5 zeroed.
 // Any other state does nothing. As the original has it: neither the row nor
 // the byte is checked (row 6 reads the state table after the rows).
 extern "C" void __cdecl WorldMap33_PlaceMessage(void) {
-    const auto state = AreaW0c_TailState;
+    const auto state = FieldTail_State;
     if (state == 0) {
         worldmap_area::g.flags_set40();
-        const unsigned place = AreaW0b_Place;
+        const unsigned place = AreaEntry_PendingArea;
         std::int32_t row = 0;
         for (U a = ::bof3::Img(WorldMap33_PlaceMessages_addr); a < ::bof3::Img(worldmap_area::at::kPlaceMessagesEnd); a += 0x20, ++row)
             if (Word(At(a)) == place) break;
-        const std::int32_t index = (row << 4) + static_cast<signed char>(Cond_ByteFA);
+        const std::int32_t index = (row << 4) + static_cast<signed char>(Scenario_Chapter);
         const unsigned message = Word(At(::bof3::Img(WorldMap33_PlaceMessages_addr) + static_cast<U>(index * 2)));
         worldmap_area::g.open_script(static_cast<unsigned short>(message));
-        const auto next = static_cast<unsigned char>(static_cast<unsigned char>(AreaW0c_TailState) + 1);
+        const auto next = static_cast<unsigned char>(static_cast<unsigned char>(FieldTail_State) + 1);
         Field_Request = 2;
-        AreaW0c_TailState = next;
+        FieldTail_State = next;
     } else if (state == 1) {
         if (Field_Request == 2) return;
         worldmap_area::g.flags_clear40();
-        AreaW0a_TailKind = 0;
-        AreaW0c_TailState = 0;
-        AreaW0c_TailSub = 0;
+        FieldTail_Kind = 0;
+        FieldTail_State = 0;
+        FieldTail_Arg = 0;
     }
 }
 
@@ -209,9 +209,9 @@ extern "C" void __cdecl WorldMap33_PlaceMessage(void) {
 // stack word above them (it reads the low words); the cell is asked for up
 // to three times.
 extern "C" void __cdecl WorldMap33_PlateRun(void) {
-    const U steps = ObjTrio[0].step_frames;
-    const U xs = steps * static_cast<std::uint32_t>(ObjTrio[0].step_x) + static_cast<std::uint32_t>(ObjTrio[0].x);
-    const U zs = steps * static_cast<std::uint32_t>(ObjTrio[0].step_z) + static_cast<std::uint32_t>(ObjTrio[0].z);
+    const U steps = Party_Members[0].step_frames;
+    const U xs = steps * static_cast<std::uint32_t>(Party_Members[0].step_x) + static_cast<std::uint32_t>(Party_Members[0].x);
+    const U zs = steps * static_cast<std::uint32_t>(Party_Members[0].step_z) + static_cast<std::uint32_t>(Party_Members[0].z);
     const auto x = static_cast<short>(xs >> 16);
     const auto z = static_cast<short>(zs >> 16);
     rv::Store<std::int32_t>(rv::As<records::EffectWork>(Cur())->work_0c, x);
@@ -239,7 +239,7 @@ extern "C" void __cdecl WorldMap33_PlateShow(void) {
     const unsigned kind = Cur()[0xB];
     unsigned animation;
     if (kind == 1) {
-        const unsigned place = AreaW0b_Place;
+        const unsigned place = AreaEntry_PendingArea;
         U entry = ::bof3::Img(WorldMap33_PlateAnims_addr);
         // DIV-0191: the original searches with no bound; a place not in the
         // table (one armed by a link cell this map has no plate for) runs
@@ -294,7 +294,7 @@ extern "C" void __cdecl WorldMap33_PlateHold(void) {
         unsigned char* const o = Cur();
         const unsigned shown = o[7];
         const bool leaves = o[0xB] != shown || Field_Request == 5 ||
-                            (shown == 1 && static_cast<U>(rv::As<records::EffectObject>(o)->work_18) != AreaW0b_Place);
+                            (shown == 1 && static_cast<U>(rv::As<records::EffectObject>(o)->work_18) != AreaEntry_PendingArea);
         if (leaves) {
             o[0x48] = 2;
             rv::As<records::EffectObject>(Cur())->timer = 8;
@@ -366,7 +366,7 @@ extern "C" __attribute__((disable_tail_calls)) void __cdecl WorldMap_FrameStep()
         if (static_cast<std::int32_t>(object->screen_x) >= 0x10) object->step = static_cast<unsigned char>(object->step + 1);
         [[fallthrough]];
     case 2:
-        if (AreaW0b_MapMode == 2) {
+        if (WorldMap_HudMode == 2) {
             object = rv::As<records::EffectObject>(Object());
             object->step = 3;
         }
@@ -380,7 +380,7 @@ extern "C" __attribute__((disable_tail_calls)) void __cdecl WorldMap_FrameStep()
             object->step = 0;
             object = rv::As<records::EffectObject>(Object());
         }
-        if (AreaW0b_MapMode != 2) {
+        if (WorldMap_HudMode != 2) {
             object->step = 1;
             object = rv::As<records::EffectObject>(Object());
         }
@@ -407,7 +407,7 @@ extern "C" void __cdecl WorldMap33_FrameSlideIn(void) {
 // +0x2E). The y is pushed in edx with a stale high half; every reader takes
 // its low word (world_map.cpp), so ours passes the word sign-extended.
 extern "C" void __cdecl WorldMap33_FrameShown(void) {
-    if (AreaW0b_MapMode == 2) Sc()[2] = 3;
+    if (WorldMap_HudMode == 2) Sc()[2] = 3;
     const short y = S16Rest3a(Sc() + 0x2E);
     BH_CALL(WorldMap_DrawFrame)(0x10, y);
 }
@@ -424,7 +424,7 @@ extern "C" void __cdecl WorldMap33_FrameSlideOut(void) {
         s[2] = 0;
         s = Sc();
     }
-    if (AreaW0b_MapMode != 2) {
+    if (WorldMap_HudMode != 2) {
         s[2] = 1;
         s = Sc();
     }
@@ -488,7 +488,7 @@ extern "C" void __cdecl WorldMapHud_BoxSlideOut(void) {
         rv::Bytes(o)[3] = 0;
         o = rv::As<records::EffectObject>(Cur());
     }
-    if (AreaW0b_MapMode == 0 && Field_Request != 2 && (Field_ScriptFlags & 0x100) == 0) {
+    if (WorldMap_HudMode == 0 && Field_Request != 2 && (Field_ScriptFlags & 0x100) == 0) {
         rv::Bytes(o)[3] = 1;
         o = rv::As<records::EffectObject>(Cur());
     }
@@ -535,7 +535,7 @@ extern "C" __attribute__((disable_tail_calls)) void __cdecl WorldMap_DrawFrame(i
         world_map::g.cell_event(static_cast<short>(WordWorldMap(AtWorldMap(::bof3::Img(kLeaderCellX)))), static_cast<short>(WordWorldMap(AtWorldMap(::bof3::Img(kLeaderCellZ)))));
     bool third = event != 0;
     if (!third) third = (WordWorldMap(AtWorldMap(world_map::at::Field_ScriptFlags2At())) & 0x1000) != 0;
-    if (!third) third = (AreaW0b_PartySet & 0x7F) == 0xC;
+    if (!third) third = (PartySet_Current & 0x7F) == 0xC;
     if (!third) third = (WordWorldMap(AtWorldMap(world_map::at::Field_ScriptFlagsAt())) & 0x4000) != 0;
     if (third) world_map::g.draw_sprite(x + 0x30, y + 0x18, 3);
     world_map_legend::Start(x + 0x30, y + 0x18, !third);
@@ -601,8 +601,8 @@ extern "C" void __cdecl Area33_Record08Start(void) {
     const auto StepZ = [&] { return S16(Mem(::bof3::Img(WorldMap33_Record08Steps_addr) + 2 + cur[8] * 4u)); };
     tCur->step_x = StepX();
     tCur->step_z = StepZ();
-    tCur->x = Long(Mem(::bof3::Img(ObjTrio_addr) + 0x34));
-    tCur->z = Long(Mem(::bof3::Img(ObjTrio_addr) + 0x38));
+    tCur->x = Long(Mem(::bof3::Img(Party_Members_addr) + 0x34));
+    tCur->z = Long(Mem(::bof3::Img(Party_Members_addr) + 0x38));
     if (cur[6] != 0) {
         AddWord(cur + 0x36, -static_cast<std::int16_t>(StepX() >> 13));
         AddWord(cur + 0x3A, -static_cast<std::int16_t>(StepZ() >> 13));

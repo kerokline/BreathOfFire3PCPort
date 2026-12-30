@@ -6,7 +6,7 @@
 // each read against the disassembly to its last instruction (the tool's
 // extents; the cut's sizes are padding, section 2 of the doc). The shapes: the
 // leader's states and the jump's steps kSprite (Sprite_Current and Field_State
-// an ObjTrio record, the dispatch byte seeded inside its table per function),
+// an Party_Members record, the dispatch byte seeded inside its table per function),
 // the helpers with arguments or an answer kCall, the rest kState. The five
 // .data tables the dispatchers go through are DataTables (their entries
 // recorders while the fuzz runs).
@@ -39,7 +39,7 @@ U Key(const void* p) { return static_cast<U>(reinterpret_cast<std::uintptr_t>(p)
 template <typename F> U KeyOf(F f) { return Key(reinterpret_cast<const void*>(f)); }
 constexpr U kAll = 0xFFFFFFFFu, kU8 = 0xFFu, kU16 = 0xFFFFu;
 unsigned char& B(U a) { return sh::Mem(a)[0]; }
-unsigned char* Member(unsigned i) { return rv::Bytes(&ObjTrio[i % 3]); }
+unsigned char* Member(unsigned i) { return rv::Bytes(&Party_Members[i % 3]); }
 unsigned char* Object(unsigned i) { return rv::Bytes(Sprite_Objects) + i * at::kSpriteStride; }
 template <typename... T> U PickOf(T... v) {
     const U values[] = {static_cast<U>(v)...};
@@ -91,18 +91,18 @@ constexpr sh::CallSite kCalls533900[] = {{0x0, 0x5339A0}, {0x1E, 0x589330}, {0x3
 #define FE1_LEAF(name, base, size) #name, base, size, nullptr, 0, nullptr, 0, nullptr, 0, FE1_FN(name)
 constexpr sh::Shape kSp = sh::Shape::kSprite, kCa = sh::Shape::kCall, kSt = sh::Shape::kState;
 const sh::Clone kClones[] = {
-    {FE1_ROW(FieldPanel_DrawHeader, 0x52D080, 0x38, kCalls52D080), 0, false, kCa},
-    {FE1_ROW(FieldPanel_DrawKindIcon, 0x52D0C0, 0x7B, kCalls52D0C0), 0, false, kCa},
-    {FE1_ROW(FieldPanel_DrawKindRow, 0x52D140, 0x1DD, kCalls52D140), 0, false, kCa},
-    {FE1_ROW(FieldPanel_DrawTotal, 0x52D320, 0x23D, kCalls52D320), 0, false, kCa},
-    {FE1_ROW(FieldPanel_DrawMessage, 0x52D560, 0x5B, kCalls52D560), 0, false, kCa},
-    {FE1_ROW(FieldPanel_DrawShade, 0x52D5C0, 0x4D, kCalls52D5C0), 0, false, kSt},
-    {FE1_ROW(FieldPanel_DrawBox3, 0x52D610, 0x13B, kCalls52D610), 0, false, kCa},
-    {FE1_ROW(FieldPanel_DrawBox2, 0x52D750, 0x126, kCalls52D750), 0, false, kCa},
+    {FE1_ROW(FishingPanel_DrawHeader, 0x52D080, 0x38, kCalls52D080), 0, false, kCa},
+    {FE1_ROW(FishingPanel_DrawKindIcon, 0x52D0C0, 0x7B, kCalls52D0C0), 0, false, kCa},
+    {FE1_ROW(FishingPanel_DrawKindRow, 0x52D140, 0x1DD, kCalls52D140), 0, false, kCa},
+    {FE1_ROW(FishingPanel_DrawTotal, 0x52D320, 0x23D, kCalls52D320), 0, false, kCa},
+    {FE1_ROW(FishingPanel_DrawMessage, 0x52D560, 0x5B, kCalls52D560), 0, false, kCa},
+    {FE1_ROW(FishingPanel_DrawShade, 0x52D5C0, 0x4D, kCalls52D5C0), 0, false, kSt},
+    {FE1_ROW(FishingPanel_DrawBox3, 0x52D610, 0x13B, kCalls52D610), 0, false, kCa},
+    {FE1_ROW(FishingPanel_DrawBox2, 0x52D750, 0x126, kCalls52D750), 0, false, kCa},
     {FE1_LEAF(Inventory_Holds38To4DAt99, 0x52D880, 0x39), 0xFF, false, kCa},
-    {FE1_ROW(FieldPanel_DrawBlink, 0x52D8C0, 0x2C, kCalls52D8C0), 0, false, kSt},
+    {FE1_ROW(FishingPanel_DrawBlink, 0x52D8C0, 0x2C, kCalls52D8C0), 0, false, kSt},
     {FE1_ROW(Field_PathClear, 0x52EC20, 0x15D, kCalls52EC20), 0xFF, false, kCa},
-    {FE1_ROW(Field_FormActionState, 0x52F4F0, 0x73, kCalls52F4F0), 0, false, kSp},
+    {FE1_ROW(Field_IdleActionState, 0x52F4F0, 0x73, kCalls52F4F0), 0, false, kSp},
     {FE1_ROW(PartyAction_ScriptEnd, 0x52F5C0, 0x16, kCalls52F5C0), 0, false, kSp},
     {FE1_ROW(Field_PassageTrigger, 0x52F8F0, 0x53, kCalls52F8F0), 0, false, kSp},
     {FE1_LEAF(Field_JumpState, 0x52F950, 0x12), 0, false, kSp},
@@ -140,7 +140,7 @@ const sh::Clone kClones[] = {
 #undef FE1_ROW
 #undef FE1_LEAF
 enum : unsigned {
-    kHeader, kKindIcon, kKindRow, kTotal, kMessage, kShade, kBox3, kBox2, kHolds, Effect1e_Blink_addr, kPath, kFormAction, kScriptEnd,
+    kHeader, kKindIcon, kKindRow, kTotal, kMessage, kShade, kBox3, kBox2, kHolds, FishingPanel_Blink_addr, kPath, kIdleAction, kScriptEnd,
     kPassage, kJumpState, kJumpBegin, kJumpOut, kJumpOut0, kJumpOut1, kJumpOut2, kJumpOut3, kJumpOut4, kJumpAir, kJumpIn,
     kJumpIn0, kJumpIn1, kJumpIn2, kJumpIn3, kContentState, kContentTake, kContentEnd, kAreaRun, kGiveZenny, kAroundLarge,
     kAroundSide, kGateway, kPlaceSlots, kScriptTicks, kPlacesByList, kPlaceOffset, kPendingTurn, kPendingKind4, kPendingDrop,
@@ -150,7 +150,7 @@ static_assert(kCount == sizeof kClones / sizeof kClones[0], "one enum entry a cl
 
 // The .data tables the dispatchers read in place: to the next table's start.
 const sh::DataTable kTables[] = {
-    {Field_JumpSteps_addr, 4}, {Field_JumpOutSteps_addr, 5}, {Field_JumpInSteps_addr, 4}, {Field_ContentSteps_addr, 2}, {Field_FormActions_addr, 19},
+    {Field_JumpSteps_addr, 4}, {Field_JumpOutSteps_addr, 5}, {Field_JumpInSteps_addr, 4}, {Field_ContentSteps_addr, 2}, {Field_IdleActions_addr, 19},
 };
 
 // --- the stand-ins ------------------------------------------------------------------
@@ -167,7 +167,7 @@ U FxSprite(const U*, U) {
     if (p >= sh::Packets() && p + 0x1C + 0x40 <= sh::Packets() + 0x800) sh::SetPointer(Gfx_PacketNext_addr, p + 0x1C);
     return Key(p);
 }
-// 0x52CED0: the total, drawn near the thresholds FieldPanel_DrawTotal
+// 0x52CED0: the total, drawn near the thresholds FishingPanel_DrawTotal
 // compares (never 0xFFFF: there the original walks its stack, section 7).
 U FxTotal(const U*, U answer) {
     static const std::uint16_t kT[] = {100, 300, 500, 1000, 1500, 2000, 3000, 4000, 5000, 7000, 9000, 9500};
@@ -209,7 +209,7 @@ U FxTrigger(const U* a, U answer) {
 U FxGround(const U*, U answer) {
     const U n = sh::Noise();
     if (n % 3 == 0) return answer;
-    const auto h = static_cast<std::uint16_t>(Word(sh::Mem(ObjTrio_addr + 0x3e)) + (n >> 4) % 0x91 - 0x48);
+    const auto h = static_cast<std::uint16_t>(Word(sh::Mem(Party_Members_addr + 0x3e)) + (n >> 4) % 0x91 - 0x48);
     return (answer & 0xFFFF0000u) | h;
 }
 // Field_WayBlocked: open (al 0) seven times in eight.
@@ -302,8 +302,8 @@ void Disturb(U h) {
     case 2: if (sh::InRegions(fs, 0x14C)) { unsigned char* const o = Object(fs[0x139] % 30); o[5] = static_cast<unsigned char>(v); o[0xB] ^= 1; } break;
     case 3: Field_MemberCount = static_cast<unsigned char>(v % 4); break;
     case 4: B(EventLeader_PendingCount_addr) = static_cast<unsigned char>(v % 3); break;
-    case 5: SetLong(sh::Mem(ObjTrio_addr + 0x34 + (v & 1) * 4), Long(sh::Mem(ObjTrio_addr + 0x34 + (v & 1) * 4)) + static_cast<std::int32_t>(h >> 24) * 0x800 - 0x40000); break;
-    case 6: SetWord(sh::Mem(ObjTrio_addr + 0x3e), Word(sh::Mem(ObjTrio_addr + 0x3e)) + (v & 0x3F) - 0x20); break;
+    case 5: SetLong(sh::Mem(Party_Members_addr + 0x34 + (v & 1) * 4), Long(sh::Mem(Party_Members_addr + 0x34 + (v & 1) * 4)) + static_cast<std::int32_t>(h >> 24) * 0x800 - 0x40000); break;
+    case 6: SetWord(sh::Mem(Party_Members_addr + 0x3e), Word(sh::Mem(Party_Members_addr + 0x3e)) + (v & 0x3F) - 0x20); break;
     case 7: Sprite_Current = Member(v); break;
     case 8: Field_State = Member(v); break;
     case 9: if (sh::InRegions(sc, 0x10)) sc[8] = static_cast<unsigned char>(v & 7); break;
@@ -316,21 +316,21 @@ void Disturb(U h) {
 // --- the seed -----------------------------------------------------------------------
 
 bool IsLeaderState(unsigned k) {
-    return k == kFormAction || k == kScriptEnd || k == kPassage || (k >= kJumpState && k <= kAreaRun) || k == kPendingDrop;
+    return k == kIdleAction || k == kScriptEnd || k == kPassage || (k >= kJumpState && k <= kAreaRun) || k == kPendingDrop;
 }
 
 void Seed(unsigned k) {
     Field_MemberCount = static_cast<unsigned char>(sh::Often() ? 1 + sh::Next() % 3 : sh::Next() % 4);
     B(EventLeader_PendingCount_addr) = static_cast<unsigned char>(sh::Next() % 3);
     if (IsLeaderState(k) || sh::Half()) {
-        unsigned char* const m = sh::Often() ? rv::Bytes(ObjTrio) : Member(sh::Next());
+        unsigned char* const m = sh::Often() ? rv::Bytes(Party_Members) : Member(sh::Next());
         Sprite_Current = m;
         Field_State = sh::Often() ? m : Member(sh::Next());
     }
     unsigned char* const sc = Sprite_Current;
     unsigned char* const fs = Field_State;
     sc[8] = static_cast<unsigned char>(sh::Often() ? sh::Next() % 8 : sh::Next() % 12);
-    B(AreaW0b_PartySet_addr) = static_cast<unsigned char>(sh::Next() % 19 | (sh::Half() ? 0x80 : 0));
+    B(PartySet_Current_addr) = static_cast<unsigned char>(sh::Next() % 19 | (sh::Half() ? 0x80 : 0));
     fs[0x139] = static_cast<unsigned char>(sh::Next() % 30);
     switch (k) {
     case kTotal: break;
@@ -352,13 +352,13 @@ void Seed(unsigned k) {
         }
         break;
     }
-    case Effect1e_Blink_addr:
+    case FishingPanel_Blink_addr:
         B(at::kBlink) = static_cast<unsigned char>(sh::Half() ? 0 : sh::Next());
         break;
     case kPath:
-        SetWord(rv::Bytes(ObjTrio) + 0x3E, sh::Next() % 0x400);
+        SetWord(rv::Bytes(Party_Members) + 0x3E, sh::Next() % 0x400);
         break;
-    case kFormAction:
+    case kIdleAction:
         Field_InputHeld = static_cast<unsigned short>(sh::Half() ? 0 : PickOf(1, 2, 0x8000, sh::Next()));
         fs[0x137] = static_cast<unsigned char>(sh::Next() & 1);
         break;
@@ -406,7 +406,7 @@ void Seed(unsigned k) {
     case kGateway: {
         Field_ScriptFlags = static_cast<unsigned short>(Field_ScriptFlags & (sh::Often() ? 0xBFFF : 0xFFFF));
         Field_ScriptFlags2 = static_cast<unsigned short>(Field_ScriptFlags2 & (sh::Often() ? 0xEFFF : 0xFFFF));
-        if (sh::Next() % 6 == 0) B(AreaW0b_PartySet_addr) = static_cast<unsigned char>(0xC | (sh::Half() ? 0x80 : 0));
+        if (sh::Next() % 6 == 0) B(PartySet_Current_addr) = static_cast<unsigned char>(0xC | (sh::Half() ? 0x80 : 0));
         const U pick = sh::Next() % 4;
         if (pick == 0) Game_AreaNumber = 0xBD;
         else if (pick != 3) Game_AreaNumber = Word(sh::Mem(at::kGatewayExits + 8 * (sh::Next() % 10)));
@@ -459,7 +459,7 @@ void Args(unsigned k, U* a) {
         break;
     case kMessage: a[2] = sh::Half() ? (a[2] | 0xFFFF) : (a[2] & 0xFFFF0000u) | (sh::Next() % 0x200); break;
     case kPath: {
-        const U lx = static_cast<U>(Long(sh::Mem(ObjTrio_addr + 0x34))), lz = static_cast<U>(Long(sh::Mem(ObjTrio_addr + 0x38)));
+        const U lx = static_cast<U>(Long(sh::Mem(Party_Members_addr + 0x34))), lz = static_cast<U>(Long(sh::Mem(Party_Members_addr + 0x38)));
         a[0] = sh::Half() ? lx + sh::Next() % 0x60000 - 0x30000 : PickOf(lx, lx + 0x8000, lx - 0x8000, lx + 0x7FFF);
         a[1] = sh::Half() ? lz + sh::Next() % 0x60000 - 0x30000 : PickOf(lz, lz + 0x8000, lz - 0x8000, lz + 0x10000);
         break;

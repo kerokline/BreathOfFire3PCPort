@@ -78,7 +78,7 @@ using move_script::Word;
 
 // An actor byte: 0..2 the party, 3 and up the enemies. Both address the
 // working record by the byte alone, as the original does (`and eax, 0xFF`).
-unsigned char* Party(unsigned actor) { return move_script::At(::bof3::Img(ObjTrio_addr) + 0x10 + (actor & 0xFF) * battle_damage::at::kPartyStride); }
+unsigned char* Party(unsigned actor) { return move_script::At(::bof3::Img(Party_Members_addr) + 0x10 + (actor & 0xFF) * battle_damage::at::kPartyStride); }
 
 unsigned char* Enemy(unsigned actor) { return move_script::At(::bof3::Img(Battle_Enemies_addr) + 0x80 + ((actor & 0xFF) - 3) * battle_damage::at::kEnemyStride); }
 
@@ -117,7 +117,7 @@ void SortDescending(unsigned char* entries, unsigned n) {
 
 // The gate both order builders apply: with the byte 0x904B7A set, an actor
 // takes part only with bit 15 of its second flag dword.
-bool Gated(const unsigned char* flags2) { return BattlePhases_B7A != 0 && (move_script::Long(flags2) & 0x8000) == 0; }
+bool Gated(const unsigned char* flags2) { return Battle_ExtraRound != 0 && (move_script::Long(flags2) & 0x8000) == 0; }
 
 // Battle_CalcDamage's roll for flag bit 1: eight percentages on its stack.
 constexpr unsigned char kFlagRoll[8] = {50, 50, 50, 50, 60, 60, 60, 70};
@@ -131,7 +131,7 @@ unsigned char* Ptr(U cell) { return move_script::At(static_cast<U>(move_script::
 // The party's records by a byte (0..2 in play), the enemies' objects by an
 // actor byte (3..10: object actor - 3), as every original indexes them - the
 // byte alone, the product wrapping as 32-bit arithmetic does.
-unsigned char* PartyBattleE4(unsigned member) { return move_script::At(::bof3::Img(ObjTrio_addr) + (member & 0xFF) * battle_e4::at::kPartyStride); }
+unsigned char* PartyBattleE4(unsigned member) { return move_script::At(::bof3::Img(Party_Members_addr) + (member & 0xFF) * battle_e4::at::kPartyStride); }
 
 unsigned char* EnemyBattleE4(unsigned actor) { return move_script::At(::bof3::Img(Battle_Enemies_addr) + ((actor & 0xFF) - 3u) * battle_e4::at::kEnemyStride); }
 
@@ -323,8 +323,8 @@ unsigned Darker(unsigned c) {
     return static_cast<unsigned>(v);
 }
 
-// A party member's battle object (ObjTrio, stride 0x14C) and its words.
-unsigned char* MemberBattleWindows(unsigned i) { return battle_windows::At(::bof3::Img(ObjTrio_addr) + battle_windows::at::kObjectStride * i); }
+// A party member's battle object (Party_Members, stride 0x14C) and its words.
+unsigned char* MemberBattleWindows(unsigned i) { return battle_windows::At(::bof3::Img(Party_Members_addr) + battle_windows::at::kObjectStride * i); }
 
 // A status colour from the member's +0x90 flags: 2 when bit 14 (grey),
 // else what the caller derives.
@@ -414,7 +414,7 @@ using S32Rest3b = std::int32_t;
 // itself (0x802D40 + 0x14C n, any n), an enemy object by the byte less 3
 // (0x93B960 + 0x128 (n - 3), the difference in 32 bits - a byte below 3
 // lands before the enemies). Neither is checked, as in the original.
-unsigned char* PartyRest3b(unsigned n) { return move_script::At(::bof3::Img(ObjTrio_addr) + (n & 0xFF) * rest_3b::at::kPartyStride); }
+unsigned char* PartyRest3b(unsigned n) { return move_script::At(::bof3::Img(Party_Members_addr) + (n & 0xFF) * rest_3b::at::kPartyStride); }
 
 unsigned char* CharRecordRest3b(unsigned roster) { return move_script::At(::bof3::Img(CharacterRecords_addr) + (roster & 0xFF) * rest_3b::at::kCharStride); }
 
@@ -450,10 +450,10 @@ const Callees kOriginals = {
     As<F3>(Battle_WrapIndex),
     As<F1>(Input_AutoRepeat),
     As<U (__cdecl*)(unsigned short)>(Sound_PlayEffect),
-    As<F0>(ItemMenu_SetupForActor),
+    As<F0>(BattleAbilityMenu_SetupForActor),
     Char_AbilityList,
     Msg_SystemPtr,
-    As<F0>(ItemMenu_CanUseSelected),
+    As<F0>(BattleAbilityMenu_CanUseSelected),
     As<F0>(Battle_ReturnTrue),
     As<F0>(ItemMenu_FreeWindows),
 };
@@ -516,7 +516,7 @@ const Callees kOriginals = {
     As<U (__cdecl*)(unsigned short)>(Sound_PlayEffect),
     As<U (__cdecl*)(U)>(Sound_LoadStream),
     Fn<unsigned char* __cdecl(U, U, U)>(::bof3::Code(bof3::addr::Char_AbilityList)),
-    Fn<U __cdecl(U, U, U)>(::bof3::Code(bof3::addr::Skill_CanUse)),
+    Fn<U __cdecl(U, U, U)>(::bof3::Code(bof3::addr::Ability_CanUse)),
     As<U (__cdecl*)()>(Window_FreeCurrent),
     Fn<U __cdecl(U)>(::bof3::Code(bof3::addr::EnemyAI_CondElement)),
     Fn<U __cdecl(const unsigned char*, U)>(::bof3::Code(bof3::addr::EnemyAI_RowDone)),
@@ -555,7 +555,7 @@ const Callees kOriginals = {
     Text_CharCount,
     Text_DrawAt,
     Text_DrawFont8,
-    Skill_ApCost,
+    Ability_ApCost,
 };
 Callees g = kOriginals;
 
@@ -785,7 +785,7 @@ extern "C" void __cdecl BattleWin_DrawEnemyStatus(int x, int y, unsigned t) {
 }
 
 // original 0x443F60 (PSX 0x801D8DC8): the member target banner - member m's
-// (ObjTrio + 0x14C m) two-layer frame, name in the 8 px font, a digit, the
+// (Party_Members + 0x14C m) two-layer frame, name in the 8 px font, a digit, the
 // value +0x98 (coloured 2 grey / 4 by +0x90 bit 13), "/" through sprintf and
 // the 8 px numeral font and the value +0xA0, both coloured 2 by bit 14 else
 // 0, the two outer lines and the two inner ones 0x10 darker.
@@ -1346,14 +1346,14 @@ extern "C" void __cdecl Battle_BuildTurnOrder() {
         move_script::SetWord(slot + 2, a);
         ++n;
     }
-    BattleDamage_TurnCount = static_cast<unsigned char>(n);
+    Battle_TurnCount = static_cast<unsigned char>(n);
     SortDescending(move_script::At(::bof3::Img(battle_damage::at::kTurnWork.v)), n);
     move_script::SetLong(move_script::At(::bof3::Img(battle_damage::at::kTurnOrder.v)), -1);
     move_script::SetLong(move_script::At(::bof3::Img(battle_damage::at::kTurnOrder.v) + 4), -1);
     move_script::SetWord(move_script::At(::bof3::Img(battle_damage::at::kTurnOrder.v) + 8), 0xFFFF);
     move_script::At(::bof3::Img(battle_damage::at::kTurnOrder.v) + 10)[0] = 0xFF;
-    for (unsigned k = 0; k < BattleDamage_TurnCount; ++k) move_script::At(::bof3::Img(battle_damage::at::kTurnOrder.v) + k)[0] = Byte(::bof3::Img(battle_damage::at::kTurnWork.v) + 4 * k + 2);
-    BossSe_RoundSlot = 0;
+    for (unsigned k = 0; k < Battle_TurnCount; ++k) move_script::At(::bof3::Img(battle_damage::at::kTurnOrder.v) + k)[0] = Byte(::bof3::Img(battle_damage::at::kTurnWork.v) + 4 * k + 2);
+    Battle_TurnCursor = 0;
 }
 
 // original 0x4453C0 (PSX 0x801DB020, the same): the enemies standing
@@ -1415,7 +1415,7 @@ extern "C" unsigned __cdecl Battle_ActorStanding(unsigned actor) {
     unsigned r;
     if (a < 3) {
         offset = a * battle_setup::at::kPartyStride;
-        auto* const member_rec = rv::AsConst<records::PartyMember>(move_script::At(::bof3::Img(ObjTrio_addr) + offset));
+        auto* const member_rec = rv::AsConst<records::PartyMember>(move_script::At(::bof3::Img(Party_Members_addr) + offset));
         r = (member_rec->flags & 1) && (member_rec->status & 0x4944) == 0 ? 1 : 0;
     } else {
         offset = ((a - 3) & 0xFF) * battle_setup::at::kEnemyStride;
@@ -1477,7 +1477,7 @@ extern "C" void __cdecl Battle_ClearCommands() {
 
 // original 0x4456C0 (PSX 0x801DB4EC, the sibling's Battle_ActorFrameUpdate
 // hypothesis - it is this test): 1 when the actor is out of the fight -
-// its object's bit 0 clear, or its status 0x4000 set (party: ObjTrio + 0x14C
+// its object's bit 0 clear, or its status 0x4000 set (party: Party_Members + 0x14C
 // * actor, byte +0x91; enemy: 0x93B960 + 0x128 * (actor - 3), byte +0x93).
 //
 // As the original has it: the actor is the argument's low byte, and the
@@ -1485,7 +1485,7 @@ extern "C" void __cdecl Battle_ClearCommands() {
 extern "C" unsigned char __cdecl Battle_ActorIsOut(unsigned actor) {
     const unsigned a = actor & 0xFF;
     if (a < 3) {
-        const unsigned char* const m = battle_flow::At(::bof3::Img(ObjTrio_addr) + a * battle_flow::at::kMemberSize);
+        const unsigned char* const m = battle_flow::At(::bof3::Img(Party_Members_addr) + a * battle_flow::at::kMemberSize);
         auto* const member = rv::AsConst<records::PartyMember>(m);
         if ((member->flags & 1) == 0) return 1;
         return (m[0x91] & 0x40) != 0 ? 1 : 0;
@@ -1640,7 +1640,7 @@ extern "C" short __cdecl Battle_ApplyDamage(unsigned attacker, unsigned target) 
             if (hp > v) {
                 pr->hp = U32(hp - v);
             } else {
-                if (v - hp < pr->survive && (p[battle_damage::at::kPFlags2] & 3) == 0)
+                if (v - hp < pr->cur_willpower && (p[battle_damage::at::kPFlags2] & 3) == 0)
                     pr->flags_130 = S32(U32(static_cast<std::int32_t>(pr->flags_130)) | 4);
                 pr->hp = 0;
             }
@@ -1987,7 +1987,7 @@ extern "C" void __cdecl Battle_RemoveFromTurnOrder(unsigned actor) {
         er->command_kind = 0;
         er->flags_110 = S32(U32(static_cast<std::int32_t>(er->flags_110)) & ~2u);
     }
-    for (unsigned k = 0; k < BattleDamage_TurnCount; ++k)
+    for (unsigned k = 0; k < Battle_TurnCount; ++k)
         if (Byte(::bof3::Img(battle_damage::at::kTurnOrder.v) + k) == b) move_script::At(::bof3::Img(battle_damage::at::kTurnOrder.v) + k)[0] = 0xFF;
 }
 
@@ -1995,8 +1995,8 @@ extern "C" void __cdecl Battle_RemoveFromTurnOrder(unsigned actor) {
 // down one (0x904AE2 - 1, stored first) and the actor put there (0x904ACC +
 // the new front).
 extern "C" void __cdecl Battle_OrderPushFront(unsigned actor) {
-    const auto front = static_cast<unsigned char>(BossSe_RoundSlot - 1);
-    BossSe_RoundSlot = front;
+    const auto front = static_cast<unsigned char>(Battle_TurnCursor - 1);
+    Battle_TurnCursor = front;
     B(::bof3::Img(battle_e4::at::kOrder.v) + front) = static_cast<unsigned char>(actor);
 }
 
@@ -2149,7 +2149,7 @@ extern "C" void __cdecl Battle_WriteBackMember(unsigned member) {
     static_assert(battle_e4::at::kCharStride == sizeof(records::CharRecord));
     rv::Store<unsigned>(char_rec->hp, member_rec->hp);
     rv::Store<unsigned>(char_rec->ap, member_rec->ap);
-    const unsigned char c = member_rec->survive;
+    const unsigned char c = member_rec->cur_willpower;
     member_rec->status = member_rec->status & 0x60A0;
     const unsigned s = member_rec->status;
     r[0x1C] = c;
@@ -2186,28 +2186,28 @@ extern "C" void __cdecl Battle_PickEnemyTarget(void) {
 #if defined(__aarch64__)
 // The aarch64 arm, C++ (docs/arm64-linux-round.md 1.3 row 4, A1-e): every
 // caller on a 64-bit build is C++ of ours and calls this as a statement
-// (battle_misc.cpp's note above BattleMisc_StatusTintBody), and the fuzz that
+// (battle_misc.cpp's note above BattleMisc_PoisonTintBody), and the fuzz that
 // reads the no-tint eax runs on i686 alone. The no-tint answer is "eax as
 // the caller left it": by AAPCS64 the result register is x0, which at the
 // entry holds the argument, so the arm returns the argument - what the three
 // instructions `tst w0, #0x80; b.ne body; ret` would.
-extern "C" std::uint32_t __cdecl BattleMisc_StatusTintBody(void);   // battle_misc.cpp
-extern "C" std::uint32_t __cdecl Battle_StatusTint(unsigned status) {
-    if (status & 0x80) return BattleMisc_StatusTintBody();
+extern "C" std::uint32_t __cdecl BattleMisc_PoisonTintBody(void);   // battle_misc.cpp
+extern "C" std::uint32_t __cdecl Battle_PoisonTint(unsigned status) {
+    if (status & 0x80) return BattleMisc_PoisonTintBody();
     return status;
 }
 #else
-extern "C" __attribute__((naked)) std::uint32_t __cdecl Battle_StatusTint(unsigned) {
+extern "C" __attribute__((naked)) std::uint32_t __cdecl Battle_PoisonTint(unsigned) {
 #if defined(__i386__)
     asm("testb $0x80, 4(%esp)\n\t"
-        "jne " BOF3_SYM(BattleMisc_StatusTintBody) "\n\t"
+        "jne " BOF3_SYM(BattleMisc_PoisonTintBody) "\n\t"
         "ret");
 #elif defined(__x86_64__)
     asm("testb $0x80, %cl\n\t"
-        "jne " BOF3_SYM(BattleMisc_StatusTintBody) "\n\t"
+        "jne " BOF3_SYM(BattleMisc_PoisonTintBody) "\n\t"
         "ret");
 #else
-#error "Battle_StatusTint: no entry for this architecture"
+#error "Battle_PoisonTint: no entry for this architecture"
 #endif
 }
 #endif
@@ -2228,13 +2228,13 @@ extern "C" void __cdecl Battle_InitActorContext(void) {
 }
 
 // original 0x446C30 (PSX 0x801DDB44): every actor's context, in actor order. The
-// three party objects (ObjTrio, stride 0x14C) and the eight enemy objects
+// three party objects (Party_Members, stride 0x14C) and the eight enemy objects
 // (0x93B960, stride 0x128): one whose byte 0 has bit 0 becomes Sprite_Current and
 // Field_State (party) or kCurrentEnemy (enemies) and gets Battle_InitActorContext;
 // any other still takes a slot, 0x435180(0, 0), so slots stay in actor order.
 extern "C" void __cdecl Battle_InitActorContexts(void) {
     for (battle_misc::U i = 0; i < 3; ++i) {
-        const battle_misc::U object = battle_misc::at::ObjTrioAt() + i * kPartyStride;
+        const battle_misc::U object = battle_misc::at::Party_MembersAt() + i * kPartyStride;
         if (AtBattleMisc(object)[0] & 1) {
             SetSpriteCurrent(object);
             PutLong(AtBattleMisc(battle_misc::at::Field_StateAt()), object);
@@ -2347,8 +2347,8 @@ extern "C" unsigned char __cdecl Battle_LoadSoundByKey(unsigned key, unsigned se
 extern "C" void __cdecl Battle_ReturnQueuedItem(unsigned actor) {
     const unsigned a = actor & 0xFF;
     if (a > 2) return;
-    const unsigned to = BattleDamage_TurnCount;
-    unsigned i = static_cast<unsigned char>(BossSe_RoundSlot - 1);
+    const unsigned to = Battle_TurnCount;
+    unsigned i = static_cast<unsigned char>(Battle_TurnCursor - 1);
     for (;;) {
         if (i >= to) return;
         if (move_script::At(::bof3::Img(battle_setup::at::kItemQueue.v) + i)[0] == a) break;
@@ -2401,7 +2401,7 @@ extern "C" std::uint32_t __cdecl Battle_SpawnActorCopies(void) {
     for (battle_misc::U index = 0; index <= 10; ++index) {
         battle_misc::U object;
         if (index <= 2) {
-            object = battle_misc::at::ObjTrioAt() + index * kPartyStride;
+            object = battle_misc::at::Party_MembersAt() + index * kPartyStride;
             if (!(AtBattleMisc(object)[0] & 1) || (AtBattleMisc(object + 0x134)[0] & 8)) continue;
         } else {
             object = ::bof3::Img(Battle_Enemies_addr) + (index - 3) * kEnemyStride;
@@ -2515,7 +2515,7 @@ void Battle3_Inject() {
     BOF3_INJECT(Battle_PlayActorCue);
     BOF3_INJECT(Battle_WriteBackMember);
     BOF3_INJECT(Battle_PickEnemyTarget);
-    BOF3_INJECT(Battle_StatusTint);
+    BOF3_INJECT(Battle_PoisonTint);
     BOF3_INJECT(Battle_InitActorContext);
     BOF3_INJECT(Battle_InitActorContexts);
     BOF3_INJECT(Battle_WakeRoll);

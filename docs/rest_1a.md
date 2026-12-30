@@ -19,14 +19,14 @@ refused by a fault only and replaced by in-table variants that are refused,
 The band `0x51BA80..0x51D70C` is one thing: the field core's party-member
 states 4, 6 and 8 (`Member_States` `0x65F960`, `Field_MemberFrame`'s by +1)
 and the field actions of party sets 0, 1 and 2 - the dispatchers that reach
-them through `Field_ActionBySet` `0x6609D0` and `Field_FormActions`
+them through `Field_ActionBySet` `0x6609D0` and `Field_IdleActions`
 `0x660A44` (indexed by the loaded party set `0x90412C & 0x7F`), then by the
-form (u16 `+0x2C`), the state (`+2`) and for set 2's form 2 the step (`+3`),
+member (u16 `+0x2C`), the state (`+2`) and for set 2's member 2 the step (`+3`),
 and the states those tables hold. Sets 0, 1 and 2 repeat one block of code:
 `0x51BFD0` / `0x51C7C0` / `0x51CD10`, `0x51C190` / `0x51C980` / `0x51CED0`
 and `0x51C270` / `0x51CA60` / `0x51CFB0` are byte-identical but for their
 relative calls (capstone, normalised), and identical to set 5's
-`PartyAction5_Form0Begin`, `_Form0Resolve` and `Field_CellPickup`
+`PartyAction5_Member0Begin`, `_Member0Resolve` and `Field_CellPickup`
 `0x51E930..0x51ECEE` (ours since round eight, `field_hidden.cpp`).
 
 **Every start of the cut's 49 is a function** - none a case, a shared tail or
@@ -42,62 +42,62 @@ no list has": none.
 | Function | Entry | Bytes | Reached through |
 |---|---|--:|---|
 | `Member_ResumeUnlessHeld800` | `0x51BA80` | 0x14 | `Member_States`[4] |
-| `Member_FormActionState` | `0x51BAA0` | 0x125 | `Member_States`[6] |
+| `Member_IdleActionState` | `0x51BAA0` | 0x125 | `Member_States`[6] |
 | `Member_JumpState` | `0x51BCF0` | 0x12 | `Member_States`[8] |
 | `Member_JumpAir` | `0x51BD10` | 0x8D | `Member_JumpSteps`[2] |
-| `PartyFormAction0_Form0` | `0x51BE90` | 0x12 | `PartyFormAction0_Forms`[0] |
-| `PartyFormAction_Form0Begin` | `0x51BEB0` | 0xFC | 7 cells (form-0 form-action states [0]) |
-| `PartyAction0_Form0` | `0x51BFB0` | 0x12 | `PartyAction0_Forms`[0] |
-| `PartyAction0_Form0Begin` | `0x51BFD0` | 0x1B1 | `PartyAction0_Form0States`[0] |
-| `PartyAction0_Form0Resolve` | `0x51C190` | 0xDB | `PartyAction0_Form0States`[1] |
+| `PartyIdleAction0_Member0` | `0x51BE90` | 0x12 | `PartyIdleAction0_Members`[0] |
+| `PartyIdleAction_Member0Begin` | `0x51BEB0` | 0xFC | 7 cells (member-0 idle-action states [0]) |
+| `PartyAction0_Member0` | `0x51BFB0` | 0x12 | `PartyAction0_Members`[0] |
+| `PartyAction0_Member0Begin` | `0x51BFD0` | 0x1B1 | `PartyAction0_Member0States`[0] |
+| `PartyAction0_Member0Resolve` | `0x51C190` | 0xDB | `PartyAction0_Member0States`[1] |
 | `PartyAction0_CellPickup` | `0x51C270` | 0x11F | `E8` from `0x51C190` (3 sites) |
-| `PartyFormAction0_Form1` | `0x51C430` | 0x12 | `PartyFormAction0_Forms`[1] |
-| `PartyAction0_Form1` | `0x51C450` | 0x12 | `PartyAction0_Forms`[1] |
-| `PartyFormAction0_Form2` | `0x51C470` | 0x12 | `PartyFormAction0_Forms`[2] |
-| `PartyFormAction_Form2Turn` | `0x51C490` | 0x7E | 14 cells |
-| `PartyAction0_Form2` | `0x51C510` | 0x12 | `PartyAction0_Forms`[2] |
-| `PartyAction0_Form2Begin` | `0x51C530` | 0x166 | `PartyAction0_Form2States`[0] |
-| `PartyFormAction0_ByForm` | `0x51C740` | 0x13 | `Field_FormActions`[0] |
-| `PartyAction0_ByForm` | `0x51C760` | 0x13 | `Field_ActionBySet`[0] |
-| `PartyFormAction1_Form0` | `0x51C780` | 0x12 | `PartyFormAction1_Forms`[0] |
-| `PartyAction1_Form0` | `0x51C7A0` | 0x12 | `PartyAction1_Forms`[0] |
-| `PartyAction1_Form0Begin` | `0x51C7C0` | 0x1B1 | `PartyAction1_Form0States`[0] |
-| `PartyAction1_Form0Resolve` | `0x51C980` | 0xDB | `PartyAction1_Form0States`[1] |
+| `PartyIdleAction0_Member1` | `0x51C430` | 0x12 | `PartyIdleAction0_Members`[1] |
+| `PartyAction0_Member1` | `0x51C450` | 0x12 | `PartyAction0_Members`[1] |
+| `PartyIdleAction0_Member2` | `0x51C470` | 0x12 | `PartyIdleAction0_Members`[2] |
+| `PartyIdleAction_Member2Turn` | `0x51C490` | 0x7E | 14 cells |
+| `PartyAction0_Member2` | `0x51C510` | 0x12 | `PartyAction0_Members`[2] |
+| `PartyAction0_Member2Begin` | `0x51C530` | 0x166 | `PartyAction0_Member2States`[0] |
+| `PartyIdleAction0_ByMember` | `0x51C740` | 0x13 | `Field_IdleActions`[0] |
+| `PartyAction0_ByMember` | `0x51C760` | 0x13 | `Field_ActionBySet`[0] |
+| `PartyIdleAction1_Member0` | `0x51C780` | 0x12 | `PartyIdleAction1_Members`[0] |
+| `PartyAction1_Member0` | `0x51C7A0` | 0x12 | `PartyAction1_Members`[0] |
+| `PartyAction1_Member0Begin` | `0x51C7C0` | 0x1B1 | `PartyAction1_Member0States`[0] |
+| `PartyAction1_Member0Resolve` | `0x51C980` | 0xDB | `PartyAction1_Member0States`[1] |
 | `PartyAction1_CellPickup` | `0x51CA60` | 0x11F | `E8` from `0x51C980` (3) |
-| `PartyFormAction1_Form1` | `0x51CB80` | 0x12 | `PartyFormAction1_Forms`[1] |
-| `PartyAction1_Form1` | `0x51CBA0` | 0x12 | `PartyAction1_Forms`[1] |
-| `PartyFormAction1_Form2` | `0x51CBC0` | 0x12 | `PartyFormAction1_Forms`[2] |
-| `PartyAction1_Form2` | `0x51CBE0` | 0x12 | `PartyAction1_Forms`[2] |
-| `PartyFormAction1_ByForm` | `0x51CC00` | 0x13 | `Field_FormActions`[1] |
-| `PartyAction1_ByForm` | `0x51CC20` | 0x13 | `Field_ActionBySet`[1] |
-| `PartyFormAction2_Form0` | `0x51CC40` | 0x12 | `0x65FAC8`[0] (R1B's `0x51D710`) |
-| `PartyFormAction_Form0Turn` | `0x51CC60` | 0x83 | 7 cells (form-0 form-action states [1]) |
-| `PartyAction2_Form0` | `0x51CCF0` | 0x12 | `0x65FAD4`[0] (R1B's `0x51D730`) |
-| `PartyAction2_Form0Begin` | `0x51CD10` | 0x1B1 | `PartyAction2_Form0States`[0] |
-| `PartyAction2_Form0Resolve` | `0x51CED0` | 0xDB | `PartyAction2_Form0States`[1] |
+| `PartyIdleAction1_Member1` | `0x51CB80` | 0x12 | `PartyIdleAction1_Members`[1] |
+| `PartyAction1_Member1` | `0x51CBA0` | 0x12 | `PartyAction1_Members`[1] |
+| `PartyIdleAction1_Member2` | `0x51CBC0` | 0x12 | `PartyIdleAction1_Members`[2] |
+| `PartyAction1_Member2` | `0x51CBE0` | 0x12 | `PartyAction1_Members`[2] |
+| `PartyIdleAction1_ByMember` | `0x51CC00` | 0x13 | `Field_IdleActions`[1] |
+| `PartyAction1_ByMember` | `0x51CC20` | 0x13 | `Field_ActionBySet`[1] |
+| `PartyIdleAction2_Member0` | `0x51CC40` | 0x12 | `0x65FAC8`[0] (R1B's `0x51D710`) |
+| `PartyIdleAction_Member0Turn` | `0x51CC60` | 0x83 | 7 cells (member-0 idle-action states [1]) |
+| `PartyAction2_Member0` | `0x51CCF0` | 0x12 | `0x65FAD4`[0] (R1B's `0x51D730`) |
+| `PartyAction2_Member0Begin` | `0x51CD10` | 0x1B1 | `PartyAction2_Member0States`[0] |
+| `PartyAction2_Member0Resolve` | `0x51CED0` | 0xDB | `PartyAction2_Member0States`[1] |
 | `PartyAction2_CellPickup` | `0x51CFB0` | 0x11F | `E8` from `0x51CED0` (3) |
-| `PartyFormAction2_Form1` | `0x51D0D0` | 0x12 | `0x65FAC8`[1] |
-| `PartyFormAction_Form1Begin` | `0x51D0F0` | 0x70 | form-1 form-action states [0], sets 0..2 |
-| `PartyFormAction_Form1Turn` | `0x51D160` | 0x7C | form-1 form-action states [1], sets 0..2 |
-| `PartyAction2_Form1` | `0x51D1E0` | 0x12 | `0x65FAD4`[1] |
-| `PartyFormAction2_Form2` | `0x51D200` | 0x12 | `0x65FAC8`[2] |
-| `PartyAction2_Form2` | `0x51D220` | 0x12 | `0x65FAD4`[2] |
-| `PartyAction2_Form2State0` | `0x51D240` | 0x12 | `PartyAction2_Form2States`[0] |
-| `PartyAction2_Form2Aim` | `0x51D260` | 0x87 | `PartyAction2_Form2State0Steps`[0] |
-| `PartyAction2_Form2Strike` | `0x51D2F0` | 0x14C | `PartyAction2_Form2State0Steps`[1] |
+| `PartyIdleAction2_Member1` | `0x51D0D0` | 0x12 | `0x65FAC8`[1] |
+| `PartyIdleAction_Member1Begin` | `0x51D0F0` | 0x70 | member-1 idle-action states [0], sets 0..2 |
+| `PartyIdleAction_Member1Turn` | `0x51D160` | 0x7C | member-1 idle-action states [1], sets 0..2 |
+| `PartyAction2_Member1` | `0x51D1E0` | 0x12 | `0x65FAD4`[1] |
+| `PartyIdleAction2_Member2` | `0x51D200` | 0x12 | `0x65FAC8`[2] |
+| `PartyAction2_Member2` | `0x51D220` | 0x12 | `0x65FAD4`[2] |
+| `PartyAction2_Member2State0` | `0x51D240` | 0x12 | `PartyAction2_Member2States`[0] |
+| `PartyAction2_Member2Aim` | `0x51D260` | 0x87 | `PartyAction2_Member2State0Steps`[0] |
+| `PartyAction2_Member2Strike` | `0x51D2F0` | 0x14C | `PartyAction2_Member2State0Steps`[1] |
 | `PartyAction_FinishPalette` | `0x51D440` | 0x94 | 9 cells |
 | `PartyAction2_CellStrike` | `0x51D4E0` | 0x188 | `E8` from `0x51D2F0` (3) |
-| `PartyAction2_Form2State1` | `0x51D670` | 0x12 | `PartyAction2_Form2States`[1] |
-| `PartyAction2_Form2Reaim` | `0x51D690` | 0x35 | `PartyAction2_Form2State1Steps`[0] |
+| `PartyAction2_Member2State1` | `0x51D670` | 0x12 | `PartyAction2_Member2States`[1] |
+| `PartyAction2_Member2Reaim` | `0x51D690` | 0x35 | `PartyAction2_Member2State1Steps`[0] |
 | `PartyAction_WaitEffect` | `0x51D6D0` | 0x3D | 7 cells |
 
 "Cells" are the `.data` dwords `band_rows.py --byte-tables` finds holding the
 address (state tables of sets 0..5 from `0x65F9B4` to `0x6600D4`); the
 `[k]` entries are by hand. The names are this group's, from what the code
 does and the table that reaches it; "PartyAction" follows the sets' existing
-names (`PartyAction5_ByForm`, `_Form0`, `_Form0Begin` ...) for the
-`Field_ActionBySet` side, "PartyFormAction" the `Field_FormActions` side. What
-a form, a form action or a set is in play is not read here. Only `0x51D440`
+names (`PartyAction5_ByMember`, `_Member0`, `_Member0Begin` ...) for the
+`Field_ActionBySet` side, "PartyIdleAction" the `Field_IdleActions` side. What
+a member, a idle action or a set is in play is not read here. Only `0x51D440`
 has a PSX twin (`analysis/pairs_propagated.json`, by callers, nine PLP-overlay
 addresses, `0x801CEA04` among them); the sibling names none of them, so no
 name transferred.
@@ -105,11 +105,11 @@ name transferred.
 ## 1. What each function does
 
 `Sprite_Current` ("the sprite") is the object whose state runs: a party
-member's `ObjTrio` record for the three member states, the leader's or a
+member's `Party_Members` record for the three member states, the leader's or a
 member's for the actions. Its bytes: `+1` state, `+2` sub-state, `+3` step,
 `+4` pose, `+5` member, `+6` the member it follows (or an effect index),
 `+8` direction, `+9` / `+0xA` counters, `+0xB` a step or an index, `+0x2B`
-a flag, u16 `+0x2C` the form (and a sound base), 16.16 `+0x34` / `+0x38`
+a flag, u16 `+0x2C` the member (and a sound base), 16.16 `+0x34` / `+0x38`
 position, s16 `+0x3E` height. "A step ahead" is a row of
 `Field_DirectionSteps` read in place with the direction byte unmasked;
 "the pose p" is `Sprite_EnsureAnimation(p)`; "(d - 1) / 2" is the signed
@@ -119,21 +119,21 @@ division the code makes (`dec; cdq; sub; sar`).
 - `Member_ResumeUnlessHeld800` - `+1` = 1 (back to `Member_Control`) unless
   bit 11 of `Field_ScriptFlags2` (`test ah, 8` of the dword `0x905BA4`):
   `Member_ResumeUnlessHeld` (state 3) with bit 10.
-- `Member_FormActionState` - the member's form action. A stop when the
-  leader (`ObjTrio +0x89`) is of kind 3 or 6 in its state 0xA step 1, when
+- `Member_IdleActionState` - the member's idle action. A stop when the
+  leader (`Party_Members +0x89`) is of kind 3 or 6 in its state 0xA step 1, when
   `Field_Request` is set, when the member is farther than a reach (each axis,
   `|d|` with the original's wrap, signed) from where the member it follows
-  (`ObjTrio` record `+6`, unchecked) will be - that record's `+0x34` /
+  (`Party_Members` record `+6`, unchecked) will be - that record's `+0x34` /
   `+0x38` plus its `+0xC` / `+0x10` times its `+9` - the reach 0x20000 when
   that record's `+0x70` byte is set, else 0x18000. Without a stop and with no
-  bit of 0x1C00 in `Field_ScriptFlags2`, the handler of `Field_FormActions`
+  bit of 0x1C00 in `Field_ScriptFlags2`, the handler of `Field_IdleActions`
   for the party set is called; else `Field_State +0x137` = 0. Once
   `+0x137` is 0: the pose `+8`, `+9` = 0, `Member_ClearState(+5)`, `+1` = 1,
   `+0xB` = 0 and `Member_Follow` (a tail `jmp`). FE1's
-  `Field_FormActionState` `0x52F4F0` is the leader's.
+  `Field_IdleActionState` `0x52F4F0` is the leader's.
 - `Member_JumpState` - `jmp Member_JumpSteps[+2]`: the leader's jump steps
   (`Field_JumpBegin`, `Field_JumpOut`, `Field_JumpIn`) with this group's step 2.
-- `Member_JumpAir` - against the member it follows (`ObjTrio` record `+6`):
+- `Member_JumpAir` - against the member it follows (`Party_Members` record `+6`):
   that one's `+0x137` 3 - more than 0x80 apart in height (s16 words),
   `Leader_Sink` when above it, `Leader_Rise` when below; within 0x80
   nothing. Any other `+0x137`: `Leader_Rise` at or below its height,
@@ -144,43 +144,43 @@ division the code makes (`dec; cdq; sub; sar`).
 2). Ours calls the word in place (`CodeAt`) and aborts with a message past
 the table's own count (section 5).
 
-**The form actions' states** (shared by the sets' tables).
-- `PartyFormAction_Form0Begin` - the pose `+4`: 0x41 without bit 0x16 of
+**The idle actions' states** (shared by the sets' tables).
+- `PartyIdleAction_Member0Begin` - the pose `+4`: 0x41 without bit 0x16 of
   `Cond_Flags`' row 1 (`Flags_Test(0x903F98, 0x16)`); with it 0x50 when
   `Party_Count(0)` is 1 and `Field_InputFlags` lacks 0x40, else 0x40. By the
   pose: 0x40 facing 3; 0x41 facing 5; 0x50 facing 3 when `|+8 - 5| > |+8 -
   3|`, else facing 5 and the pose byte 0x52. Facing f: `+0xB` =
   `Sprite_TurnSense(f)`, `+3` = f. Then `+9` = 2, `+2` one on.
-- `PartyFormAction_Form0Turn` - with `+8` come round to `+3`: the pose `+4`
+- `PartyIdleAction_Member0Turn` - with `+8` come round to `+3`: the pose `+4`
   (`Sprite_SetAnimationAt(0x50, 2)` for 0x50, else `Sprite_SetAnimation`),
   `+2` one on; else `+9` counted down and at 0: `+9` = 2, `+8` = (`+8` +
   `+0xB`) & 7, the pose `+8`.
-- `PartyFormAction_Form1Begin` - facing 7 when `|+8 - 1| > |+8 - 7|`, else 1;
+- `PartyIdleAction_Member1Begin` - facing 7 when `|+8 - 1| > |+8 - 7|`, else 1;
   `+0xB` = `Sprite_TurnSense`, `+3` = the facing, `+9` = 2, `+2` one on.
-- `PartyFormAction_Form1Turn` / `_Form2Turn` - as `_Form0Turn`'s turn, but on
-  arriving the pose 0x40 for facing 1 and 0x41 for 7 (`_Form1Turn`), 0x41 for
-  3 and 0x40 for 5 (`_Form2Turn`), none for any other.
+- `PartyIdleAction_Member1Turn` / `_Member2Turn` - as `_Member0Turn`'s turn, but on
+  arriving the pose 0x40 for facing 1 and 0x41 for 7 (`_Member1Turn`), 0x41 for
+  3 and 0x40 for 5 (`_Member2Turn`), none for any other.
 
 **The actions' states.**
-- `PartyAction{0,1,2}_Form0Begin`, `_Form0Resolve`, `_CellPickup` - set 5's
+- `PartyAction{0,1,2}_Member0Begin`, `_Member0Resolve`, `_CellPickup` - set 5's
   (`docs/field_hidden.md`): the turn toward something two steps ahead
   (`PartyAction_TargetAhead`), the slope and side probes, the pose and a
   count of 5; then the object ahead marked and the map cell (and the cells one
   on across a fraction) picked up: 0xF2 a zenny find by `Rand`, 0xF8 item
   0x56 - each cleared after (`AreaMap_ClearCell`).
-- `PartyAction0_Form2Begin` - with a kind-0x30 effect object lined up ahead
+- `PartyAction0_Member2Begin` - with a kind-0x30 effect object lined up ahead
   (`PartyAction_Kind30Ahead`) and no member on or beyond it: its `+0xB` = 1,
   `Sound_PlayEffect(u16 +0x2C + 0x100)`, the pose `+8 + 8`, `Field_State
   +0x128` = 2, `Field_ScriptFlags` byte 3 |= 0x10, `Field_JumpStart`, `+9`
   one down, `Field_LeaderStepTick`, `Field_State +0x137` = 1, `+2` one on.
   With a member on or beyond it, `+0x137` = 0. With none: unless `Field_State
   +0x138` bit 0, the object two steps ahead (margin 1) is marked; `+0x137` = 0.
-- `PartyAction2_Form2Aim` - an even `+8` turned one back; open ahead
+- `PartyAction2_Member2Aim` - an even `+8` turned one back; open ahead
   (`PartyAction_BlockedAhead` 0) - two on, and open again - back; then
   `PartyAction_SideProbes`, the pose (d - 1) / 2 + 0x42, `+0xB` = 0, `+0xA` =
-  0xB, `+3` = 1. `PartyAction2_Form2Reaim` is the same without the turn and
+  0xB, `+3` = 1. `PartyAction2_Member2Reaim` is the same without the turn and
   without `+0xB`.
-- `PartyAction2_Form2Strike` - `+0xA` counted down; at 0:
+- `PartyAction2_Member2Strike` - `+0xA` counted down; at 0:
   `Sound_PlayEffect(u16 +0x2C + 0x100)`; the effect object ahead
   (`Field_EffectAhead`) - its `+8` = the sprite's, its `+0xA` = 1, the
   sprite's `+6` = its index, `+3` one on (and again: two); none - the object
@@ -210,35 +210,35 @@ the table's own count (section 5).
 All are runs of code pointers in `.data`, back to back from `0x65F9A4` to
 `0x65FAC8`; **no reader bounds its index** (no `cmp`), so each count is the
 run up to the next table's start, read by hand. Named as `[[data]]` in
-`symbols.toml` (22 new; `PartyAction{0,1,2}_Form0States`, `Member_States`,
-`Field_FormActions` and `Field_ActionBySet` were named before):
+`symbols.toml` (22 new; `PartyAction{0,1,2}_Member0States`, `Member_States`,
+`Field_IdleActions` and `Field_ActionBySet` were named before):
 
 | Table | At | Count | Read by | Entries |
 |---|---|--:|---|---|
 | `Member_JumpSteps` | `0x65F9A4` | 4 | `Member_JumpState` by `+2` | `Field_JumpBegin`, `Field_JumpOut`, `Member_JumpAir`, `Field_JumpIn` |
-| `PartyFormAction0_Form0States` | `0x65F9B4` | 3 | `0x51BE90` by `+2` | `_Form0Begin`, `_Form0Turn`, `PartyAction_ScriptEnd` |
-| `PartyFormAction0_Form1States` | `0x65F9CC` | 3 | `0x51C430` | `_Form1Begin`, `_Form1Turn`, `PartyAction_ScriptEnd` |
-| `PartyAction0_Form1States` | `0x65F9D8` | 2 | `0x51C450` | `0x5252B0` (R1F), `0x521A20` (R1D) |
-| `PartyFormAction0_Form2States` | `0x65F9E0` | 3 | `0x51C470` | `0x520840` (R1C), `_Form2Turn`, `PartyAction_ScriptEnd` |
-| `PartyAction0_Form2States` | `0x65F9EC` | 2 | `0x51C510` | `PartyAction0_Form2Begin`, `0x521C40` (R1D) |
-| `PartyFormAction0_Forms` | `0x65F9F4` | 3 | `0x51C740` by u16 `+0x2C` | `PartyFormAction0_Form0..2` |
-| `PartyAction0_Forms` | `0x65FA00` | 3 | `0x51C760` by u16 `+0x2C` | `PartyAction0_Form0..2` |
-| `PartyFormAction1_Form0States` | `0x65FA0C` | 3 | `0x51C780` | as set 0's |
-| `PartyFormAction1_Form1States` | `0x65FA24` | 3 | `0x51CB80` | as set 0's |
-| `PartyAction1_Form1States` | `0x65FA30` | 2 | `0x51CBA0` | as set 0's |
-| `PartyFormAction1_Form2States` | `0x65FA38` | 3 | `0x51CBC0` | `0x520840`, `0x51FC80` (R1C), `PartyAction_ScriptEnd` |
-| `PartyAction1_Form2States` | `0x65FA44` | 3 | `0x51CBE0` | `0x5239F0` (R1E), `0x51DE20` (R1B), `0x520350` (R1C) |
-| `PartyFormAction1_Forms` | `0x65FA50` | 3 | `0x51CC00` by u16 `+0x2C` | `PartyFormAction1_Form0..2` |
-| `PartyAction1_Forms` | `0x65FA5C` | 3 | `0x51CC20` by u16 `+0x2C` | `PartyAction1_Form0..2` |
-| `PartyFormAction2_Form0States` | `0x65FA68` | 3 | `0x51CC40` | as set 0's |
-| `PartyFormAction2_Form1States` | `0x65FA80` | 3 | `0x51D0D0` | as set 0's |
-| `PartyAction2_Form1States` | `0x65FA8C` | 2 | `0x51D1E0` | as set 0's |
-| `PartyFormAction2_Form2States` | `0x65FA94` | 3 | `0x51D200` | `0x520840`, `0x51FC80`, `BossOp_ScriptTick` |
-| `PartyAction2_Form2States` | `0x65FAA0` | 2 | `0x51D220` | `_Form2State0`, `_Form2State1` |
-| `PartyAction2_Form2State0Steps` | `0x65FAA8` | 5 | `0x51D240` by `+3` | `_Form2Aim`, `_Form2Strike`, `PartyAction_FinishPalette`, `0x51F850` (R1C), `0x522DE0` (R1E) |
-| `PartyAction2_Form2State1Steps` | `0x65FABC` | 3 | `0x51D670` by `+3` | `_Form2Reaim`, `0x523F10` (R1F), `PartyAction_WaitEffect` |
+| `PartyIdleAction0_Member0States` | `0x65F9B4` | 3 | `0x51BE90` by `+2` | `_Member0Begin`, `_Member0Turn`, `PartyAction_ScriptEnd` |
+| `PartyIdleAction0_Member1States` | `0x65F9CC` | 3 | `0x51C430` | `_Member1Begin`, `_Member1Turn`, `PartyAction_ScriptEnd` |
+| `PartyAction0_Member1States` | `0x65F9D8` | 2 | `0x51C450` | `0x5252B0` (R1F), `0x521A20` (R1D) |
+| `PartyIdleAction0_Member2States` | `0x65F9E0` | 3 | `0x51C470` | `0x520840` (R1C), `_Member2Turn`, `PartyAction_ScriptEnd` |
+| `PartyAction0_Member2States` | `0x65F9EC` | 2 | `0x51C510` | `PartyAction0_Member2Begin`, `0x521C40` (R1D) |
+| `PartyIdleAction0_Members` | `0x65F9F4` | 3 | `0x51C740` by u16 `+0x2C` | `PartyIdleAction0_Member0..2` |
+| `PartyAction0_Members` | `0x65FA00` | 3 | `0x51C760` by u16 `+0x2C` | `PartyAction0_Member0..2` |
+| `PartyIdleAction1_Member0States` | `0x65FA0C` | 3 | `0x51C780` | as set 0's |
+| `PartyIdleAction1_Member1States` | `0x65FA24` | 3 | `0x51CB80` | as set 0's |
+| `PartyAction1_Member1States` | `0x65FA30` | 2 | `0x51CBA0` | as set 0's |
+| `PartyIdleAction1_Member2States` | `0x65FA38` | 3 | `0x51CBC0` | `0x520840`, `0x51FC80` (R1C), `PartyAction_ScriptEnd` |
+| `PartyAction1_Member2States` | `0x65FA44` | 3 | `0x51CBE0` | `0x5239F0` (R1E), `0x51DE20` (R1B), `0x520350` (R1C) |
+| `PartyIdleAction1_Members` | `0x65FA50` | 3 | `0x51CC00` by u16 `+0x2C` | `PartyIdleAction1_Member0..2` |
+| `PartyAction1_Members` | `0x65FA5C` | 3 | `0x51CC20` by u16 `+0x2C` | `PartyAction1_Member0..2` |
+| `PartyIdleAction2_Member0States` | `0x65FA68` | 3 | `0x51CC40` | as set 0's |
+| `PartyIdleAction2_Member1States` | `0x65FA80` | 3 | `0x51D0D0` | as set 0's |
+| `PartyAction2_Member1States` | `0x65FA8C` | 2 | `0x51D1E0` | as set 0's |
+| `PartyIdleAction2_Member2States` | `0x65FA94` | 3 | `0x51D200` | `0x520840`, `0x51FC80`, `BossOp_ScriptTick` |
+| `PartyAction2_Member2States` | `0x65FAA0` | 2 | `0x51D220` | `_Member2State0`, `_Member2State1` |
+| `PartyAction2_Member2State0Steps` | `0x65FAA8` | 5 | `0x51D240` by `+3` | `_Member2Aim`, `_Member2Strike`, `PartyAction_FinishPalette`, `0x51F850` (R1C), `0x522DE0` (R1E) |
+| `PartyAction2_Member2State1Steps` | `0x65FABC` | 3 | `0x51D670` by `+3` | `_Member2Reaim`, `0x523F10` (R1F), `PartyAction_WaitEffect` |
 
-`0x65FAC8` and `0x65FAD4` (set 2's forms tables) are read by R1B's
+`0x65FAC8` and `0x65FAD4` (set 2's members tables) are read by R1B's
 `0x51D710` / `0x51D730` and left for R1B to name. The cut's hint "table
 `0x65FA50` read by `0x51CC00`" and the like are these.
 
@@ -247,7 +247,7 @@ run up to the next table's start, read by hand. Named as `[[data]]` in
 All 49 are `cdecl`. The 45 state handlers and dispatchers take nothing and
 answer nothing any caller reads (their callers are `jmp`s through tables
 and, at the top, `Field_MemberFrame` / `Field_ActionState` /
-`Field_FormActionState`, which ignore eax). The four cell helpers take
+`Field_IdleActionState`, which ignore eax). The four cell helpers take
 `(x, z)` - a map cell each, which every callee they pass it to reads as 16
 bits (`AreaMap_ByteAt`, `Effect_SpawnAtCell`, `Effect_SpawnAtCellHigh`
 `movsx`; `AreaMap_ClearCell` `mov ax, word`) - and answer al 0 / 1, which
@@ -275,7 +275,7 @@ whose name contains it.
 
 **The tables.** All 26 the group reads are `DataTable`s, swapped for
 recorders while the fuzz runs (the 22 of section 2, the three named
-`_Form0States`, `Field_FormActions` with its 19). A recorder is registered
+`_Member0States`, `Field_IdleActions` with its 19). A recorder is registered
 per address, so the tables with the same entries (`0x65F9B4` / `0x65FA0C` /
 `0x65FA68`; `0x65F9CC` / `0x65FA24` / `0x65FA80`; `0x65F9D8` / `0x65FA30` /
 `0x65FA8C`) share theirs - a control swapping one for its twin is an
@@ -314,9 +314,9 @@ there agree.
 39 regions.
 
 **The seeds** (`Seed(k)`, after the harness's random fill):
-- the member states run on an `ObjTrio` record (`Sprite_Current` set to one,
+- the member states run on an `Party_Members` record (`Sprite_Current` set to one,
   as `Field_MemberFrame` runs them), `+6` 0..2;
-- `Member_FormActionState`: the leader's kind 3 / 6 / other, its `+1` 0xA and
+- `Member_IdleActionState`: the leader's kind 3 / 6 / other, its `+1` 0xA and
   `+2` 1 half the time each, `Field_Request` 0 two times in three, the
   followed record's `+9`, velocities and `+0x70`, the sprite's x and z at
   the target plus 0, 1, 0x17FFF..0x18001, 0x1FFFF..0x20001, their negatives
@@ -325,14 +325,14 @@ there agree.
 - `Member_JumpAir`: `+0x137` 3 half the time, the two heights equal, 0x7F /
   0x80 / 0x81 apart either way, at the s16 limits or random;
 - the turns: `+3` one of the facings compared, `+8` equal to it half the
-  time, `+9` 1 mostly; `_Form0Turn`'s pose 0x50 half the time;
+  time, `+9` 1 mostly; `_Member0Turn`'s pose 0x50 half the time;
 - the begins, the aim, the strike and the resolves: the direction 0..7 two
   times in three, else 8, 9, 15, 0x80, 0xFF or random (rows past the table,
   read in place); positions with fractions 0, 0x8000 ..; the point two steps
   ahead whole in x, in z or both half the time each (so the cells one on are
   probed or not); `+0xA` 1 mostly (0, 2, 0xFF too);
-- `_Form0Begin` (form action): `Field_InputFlags` 0x40 flipped half the time;
-  `PartyAction0_Form2Begin`: `Field_State +0x138` bit 0 clear half the time;
+- `_Member0Begin` (idle action): `Field_InputFlags` 0x40 flipped half the time;
+  `PartyAction0_Member2Begin`: `Field_State +0x138` bit 0 clear half the time;
 - `PartyAction_FinishPalette`: `+0xB` 0..3 or random, `Field_Request` 0 half
   the time; `PartyAction_WaitEffect`: `+0xB` 0..19, that record's `+0` and
   `+1` at 0 / 1 / 2, `Field_Kind2Hold` 0 half the time;
@@ -341,7 +341,7 @@ there agree.
   clear half the time.
 
 **The disturbance** (the group's case, from its hash only): the sprite's
-direction, `+2` / `+3`, `+9..+0xB`, `+4` / `+5`, the form word, x or z,
+direction, `+2` / `+3`, `+9..+0xB`, `+4` / `+5`, the member word, x or z,
 height; `Field_State +0x137` / `+0x138`; `SharedScratch`'s flag;
 `Field_InputFlags` bit 1 or 2; a dword of `Text_Records`. The harness's own
 moves `Sprite_Current`, `Field_Request` and the rest of section 4 of its doc.
@@ -351,8 +351,8 @@ BOF3X_SHADOW=rest_1a`, exit 0, on the first run and again after C74's
 re-listing, the same totals): 196,000 rounds over 49 functions,
 312,245 calls to the stand-ins, **0 mismatches**; 333 stand-ins registered
 (174 field-standard). Coverage: every handler of the 26 tables reached
-(1,015 .. 10,545 calls each; `Field_FormActions`' 19 entries 18 .. 33 each,
-the member's form action stopping before the call most rounds), every
+(1,015 .. 10,545 calls each; `Field_IdleActions`' 19 entries 18 .. 33 each,
+the member's idle action stopping before the call most rounds), every
 callee called (`Sprite_FlashClut` / `Char_LoseHp` 172, `Field_GiveZenny`
 305, `Field_JumpStart` 300, the cell strike 827, `Leader_Sink` 418 the
 fewest). `BOF3X_SHADOW='*'` (2026-10-04, this worktree): exit 0, `inject:
@@ -365,7 +365,7 @@ not a refusal).
 
 ## 5. Latent defects and ranges (Capcom's, described, not fixed)
 
-- **The dispatchers are unbounded** (all 25): a state, step or form beyond
+- **The dispatchers are unbounded** (all 25): a state, step or member beyond
   its table's run reads the next table's entries (every table here is
   followed by another of code pointers, to `0x65FAC8`), and past the run of
   tables the original jumps into data. Ours aborts past the table's own count
@@ -391,7 +391,7 @@ not a refusal).
   other groups' states (`0x523F10` reads it the same way), and that it stays
   below 20 is not established - the choice R0A made for the direction byte
   and `field_hidden` for `Member_EffectState`.
-- **The member index `+6` is unchecked** (`0x51BAA0`, `0x51BD10`: `ObjTrio`
+- **The member index `+6` is unchecked** (`0x51BAA0`, `0x51BD10`: `Party_Members`
   + `+6` x 0x14C) - reproduced in place, as `member_sprites.cpp` reads it.
 - **The direction is not masked** where a step is read (the begins, the
   resolves, `0x51C530`, `0x51D2F0`): reproduced, as R0A.
@@ -416,15 +416,15 @@ and refused (C74b).**
 | # | Function | Plant | Refused |
 |---|---|---|--:|
 | C01 | ResumeUnlessHeld800 | bit 10 for bit 11 | 1,987 |
-| C02 | FormActionState | leader kind 7 for 6 | 57 |
-| C03 | FormActionState | the reach 0x18001 | 34 |
-| C04 | FormActionState | the reach flag from `+0x71` | 148 |
-| C05 | FormActionState | flags 0xC00 for 0x1C00 | 33 |
-| C06 | FormActionState | `Member_ClearState(+6)` | 3,721 |
-| C07 | FormActionState | z's velocity from `+0xC` | 225 |
-| C08 | FormActionState | no `Member_Follow` tail | 3,734 |
-| C09 | FormActionState | `+0xB` = 1 | 3,724 |
-| C10 | FormActionState | `Field_State +0x136` tested | 3,714 |
+| C02 | IdleActionState | leader kind 7 for 6 | 57 |
+| C03 | IdleActionState | the reach 0x18001 | 34 |
+| C04 | IdleActionState | the reach flag from `+0x71` | 148 |
+| C05 | IdleActionState | flags 0xC00 for 0x1C00 | 33 |
+| C06 | IdleActionState | `Member_ClearState(+6)` | 3,721 |
+| C07 | IdleActionState | z's velocity from `+0xC` | 225 |
+| C08 | IdleActionState | no `Member_Follow` tail | 3,734 |
+| C09 | IdleActionState | `+0xB` = 1 | 3,724 |
+| C10 | IdleActionState | `Field_State +0x136` tested | 3,714 |
 | C11 | JumpAir | 0x80 apart counts (`>=`) | 176 |
 | C12 | JumpAir | `mine >= theirs` for `>` | **not refused**: equivalent - in that branch the heights are more than 0x80 apart, never equal |
 | C12b | JumpAir | above and below swapped (C12's near variant) | 704 |
@@ -432,24 +432,24 @@ and refused (C74b).**
 | C14 | JumpAir | `+0x136` for `+0x137` | 1,635 |
 | C15 | JumpState | by `+3` | a fault only (`FieldCore_Recoil`'s Fatal: an index past the table reached real code) |
 | C15b | JumpState | the step's neighbour, `+2 ^ 1` | 4,000 |
-| C16 | FormAction0_ByForm | the action table `0x65FA00` | 4,000 |
-| C17 | FormAction0_ByForm | the byte `+0x2C` for the word | **not refused**: equivalent in the domain - the seed draws the form below the table's 3, so the high byte is 0; a form above 0xFF indexes 256 entries past the table |
-| C17b | FormAction0_ByForm | the word `+0x2E` | a fault only (random index past the table) |
-| C17c | FormAction0_ByForm | the next form, `(+0x2C + 1) % 3` (C17's near variant) | 4,000 |
-| C18 | Action0_Form1 | form 2's table | 4,000 |
-| C19 | Action2_Form2State0 | by `+2` | a fault only (index past the table) |
-| C19b | Action2_Form2State0 | the next step, `(+3 + 1) % 5` | 4,000 |
-| C20 | FormAction1_Form0 | set 2's table `0x65FA68` | **not refused**: equivalent - the two tables hold the same three addresses (section 4) |
-| C21 | FormAction1_Form0 | form 1's table (C20's near variant) | 2,623 |
-| C22 | Action2_Form2State1 | the table one dword on | a fault only (its third word is outside the swapped tables) |
-| C22b | Action2_Form2State1 | the next step, `(+3 + 1) % 3` | 4,000 |
-| C23 | Form0Begin (x4) | back one, not two | 622 |
-| C24 | Form0Begin | the steep pose 0x47 | 3,137 |
-| C25 | Form0Begin | `+0xA` = 6 | 8,863 |
-| C26 | Form0Begin | steep from 0x40 (`<`) | 852 |
-| C27 | Form0Begin | `Sprite_Current` not re-read in the side probe | 179 (by the disturbance) |
-| C28 | Form0Begin | the second probe pushes 3 | 8,863 |
-| C29 | Form0Begin | odd directions turned | 12,000 |
+| C16 | IdleAction0_ByMember | the action table `0x65FA00` | 4,000 |
+| C17 | IdleAction0_ByMember | the byte `+0x2C` for the word | **not refused**: equivalent in the domain - the seed draws the member below the table's 3, so the high byte is 0; a member above 0xFF indexes 256 entries past the table |
+| C17b | IdleAction0_ByMember | the word `+0x2E` | a fault only (random index past the table) |
+| C17c | IdleAction0_ByMember | the next member, `(+0x2C + 1) % 3` (C17's near variant) | 4,000 |
+| C18 | Action0_Member1 | member 2's table | 4,000 |
+| C19 | Action2_Member2State0 | by `+2` | a fault only (index past the table) |
+| C19b | Action2_Member2State0 | the next step, `(+3 + 1) % 5` | 4,000 |
+| C20 | IdleAction1_Member0 | set 2's table `0x65FA68` | **not refused**: equivalent - the two tables hold the same three addresses (section 4) |
+| C21 | IdleAction1_Member0 | member 1's table (C20's near variant) | 2,623 |
+| C22 | Action2_Member2State1 | the table one dword on | a fault only (its third word is outside the swapped tables) |
+| C22b | Action2_Member2State1 | the next step, `(+3 + 1) % 3` | 4,000 |
+| C23 | Member0Begin (x4) | back one, not two | 622 |
+| C24 | Member0Begin | the steep pose 0x47 | 3,137 |
+| C25 | Member0Begin | `+0xA` = 6 | 8,863 |
+| C26 | Member0Begin | steep from 0x40 (`<`) | 852 |
+| C27 | Member0Begin | `Sprite_Current` not re-read in the side probe | 179 (by the disturbance) |
+| C28 | Member0Begin | the second probe pushes 3 | 8,863 |
+| C29 | Member0Begin | odd directions turned | 12,000 |
 | C30 | Resolve (x3) | the z probe one on in x too | 652 |
 | C31 | Resolve | at 1, not 0 | 8,663 |
 | C32 | Resolve | the found test inverted | 1,380 |
@@ -462,30 +462,30 @@ and refused (C74b).**
 | C39 | CellPickup | the second spawn state 2 | 316 |
 | C40 | CellPickup | zenny from 0xC | 70 |
 | C41 | Turns (x3) | the low facing posed high | 1,504 |
-| C42 | Form1Turn | pose 0x42 | 739 |
-| C43 | Form2Turn | facing 4 for 5 | 799 |
+| C42 | Member1Turn | pose 0x42 | 739 |
+| C43 | Member2Turn | facing 4 for 5 | 799 |
 | C44 | Turns | `+9` = 3 | 1,889 |
-| C45 | Form0Turn | `Sprite_SetAnimationAt` start 1 | 671 |
-| C46 | Form0Turn | 0x52 tested | 1,070 |
-| C47 | FormAction_Form0Begin | ties to facing 3 | 24 |
-| C48 | FormAction_Form0Begin | pose 0x51 | 222 |
-| C49 | FormAction_Form0Begin | input 0x20 | 317 |
-| C50 | FormAction_Form0Begin | flag 0x17 | 4,000 |
-| C51 | FormAction_Form1Begin | ties to facing 7 | 250 |
-| C52 | Action0_Form2Begin | `+0x128` = 3 | 305 |
-| C53 | Action0_Form2Begin | margin 0 | 1,004 |
-| C54 | Action0_Form2Begin | `+0x138` bit 1 | 649 |
-| C55 | Action0_Form2Begin | script flag 0x20 | 218 |
-| C56 | Action0_Form2Begin | `+9` up | 304 |
-| C57 | Action0_Form2Begin | the two member tests in the other order | 2,661 |
-| C58 | Form2Aim | `+0xB` = 1 | 4,000 |
-| C59 | Form2Aim | the second test inverted | 624 |
-| C60 | Form2Reaim | pose 0x43 | 4,000 |
-| C61 | Form2Strike | the effect's `+0xA` = 2 | 1,339 |
-| C62 | Form2Strike | the index into `+7` | 1,339 |
-| C63 | Form2Strike | `+3` once with an effect ahead | 1,326 |
-| C64 | Form2Strike | the object's sound 0x10C | 311 |
-| C65 | Form2Strike | the z probe whatever x's answered | 26 |
+| C45 | Member0Turn | `Sprite_SetAnimationAt` start 1 | 671 |
+| C46 | Member0Turn | 0x52 tested | 1,070 |
+| C47 | IdleAction_Member0Begin | ties to facing 3 | 24 |
+| C48 | IdleAction_Member0Begin | pose 0x51 | 222 |
+| C49 | IdleAction_Member0Begin | input 0x20 | 317 |
+| C50 | IdleAction_Member0Begin | flag 0x17 | 4,000 |
+| C51 | IdleAction_Member1Begin | ties to facing 7 | 250 |
+| C52 | Action0_Member2Begin | `+0x128` = 3 | 305 |
+| C53 | Action0_Member2Begin | margin 0 | 1,004 |
+| C54 | Action0_Member2Begin | `+0x138` bit 1 | 649 |
+| C55 | Action0_Member2Begin | script flag 0x20 | 218 |
+| C56 | Action0_Member2Begin | `+9` up | 304 |
+| C57 | Action0_Member2Begin | the two member tests in the other order | 2,661 |
+| C58 | Member2Aim | `+0xB` = 1 | 4,000 |
+| C59 | Member2Aim | the second test inverted | 624 |
+| C60 | Member2Reaim | pose 0x43 | 4,000 |
+| C61 | Member2Strike | the effect's `+0xA` = 2 | 1,339 |
+| C62 | Member2Strike | the index into `+7` | 1,339 |
+| C63 | Member2Strike | `+3` once with an effect ahead | 1,326 |
+| C64 | Member2Strike | the object's sound 0x10C | 311 |
+| C65 | Member2Strike | the z probe whatever x's answered | 26 |
 | C66 | CellStrike | the second spawn from 5 | 138 |
 | C67 | CellStrike | the item below 8 | 36 |
 | C68 | CellStrike | the hurt above 0xA | 29 |
@@ -505,7 +505,7 @@ The thinnest (C47 24, C65 26, C68 29, C35 30, C05 33, C03 34) each need a
 narrow join: a direction exactly between two facings, an x and a z fraction
 with the first probe answering 0, a `Rand` nibble of 0xB, the tenfold, the
 script flags and the reach at their bit. The "(x4)" / "(x3)" rows ran every
-clone the name matched (the three sets' copies and the form-action state of
+clone the name matched (the three sets' copies and the member-action state of
 the same name).
 
 ## 7. Calls across groups
@@ -525,9 +525,9 @@ group of the round** (`band_rows.py --edges`: R1A -> R0A only), so
 **In (from outside the group, for the rebinding pass)** - all through
 `.data`, none by `E8`: `Member_States` (`Field_MemberFrame`, ours) entries 4,
 6, 8; `Field_ActionBySet` (`Field_ActionState`, ours) entries 0, 1;
-`Field_FormActions` (FE1's `Field_FormActionState` and our
-`Member_FormActionState`) entries 0, 1; R1B's `0x51D710` / `0x51D730`
-through `0x65FAC8` / `0x65FAD4` (set 2's six form dispatchers); and the
+`Field_IdleActions` (FE1's `Field_IdleActionState` and our
+`Member_IdleActionState`) entries 0, 1; R1B's `0x51D710` / `0x51D730`
+through `0x65FAC8` / `0x65FAD4` (set 2's six member dispatchers); and the
 shared states `0x51BEB0`, `0x51CC60`, `0x51C490`, `0x51D440`, `0x51D6D0` in
 other sets' tables (`0x65FAE0` onward, read by R1B..R1F's dispatchers).
 None needs a code change: a table's word is the original's address, which

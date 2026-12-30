@@ -488,14 +488,14 @@ One row a file: its `.text` range (the lowest unit's start to the highest unit's
 | `snap_wave.cpp` | `0x49E9F0..0x49FA70` | 1 | 20 (20 / 0 / 0) | MAGIC013.EMI (12) |  |
 | `kick_image.cpp` | `0x49FA70..0x4A11E0` | 1 | 36 (36 / 0 / 0) | MAGIC015.EMI (28) |  |
 | `magic_017_image.cpp` | `0x4A11E0..0x4A1980` | 1 | 15 (12 / 0 / 3) | MAGIC017.EMI (9) |  |
-| `magic_018_row_5.cpp` | `0x4A1980..0x4A1B20` | 1 | 3 (3 / 0 / 0) | MAGIC008.EMI (3) |  |
-| `magic_019.cpp` | `0x4A1B20..0x4A1CF0` | 1 | 3 (3 / 0 / 0) | MAGIC008.EMI (3) |  |
-| `magic_018_row_53.cpp` | `0x4A1CF0..0x4A1F00` | 2 | 3 (2 / 0 / 1) | MAGIC008.EMI (2) |  |
-| `magic_018_row_54.cpp` | `0x4A1F00..0x4A2190` | 1 | 5 (4 / 0 / 1) | MAGIC008.EMI (5) |  |
+| `giant_growth.cpp` | `0x4A1980..0x4A1B20` | 1 | 3 (3 / 0 / 0) | MAGIC008.EMI (3) |  |
+| `aura.cpp` | `0x4A1B20..0x4A1CF0` | 1 | 3 (3 / 0 / 0) | MAGIC008.EMI (3) |  |
+| `spirit_blast.cpp` | `0x4A1CF0..0x4A1F00` | 2 | 3 (2 / 0 / 1) | MAGIC008.EMI (2) |  |
+| `double_blow.cpp` | `0x4A1F00..0x4A2190` | 1 | 5 (4 / 0 / 1) | MAGIC008.EMI (5) |  |
 | `magic_008_grow.cpp` | `0x4A2190..0x4A29C0` | 1 | 22 (22 / 0 / 0) | MAGIC008.EMI (14) |  |
 | `magic_008.cpp` | `0x4A29C0..0x4A2AF0` | 1 | 1 (0 / 0 / 1) | MAGIC004.EMI (1) |  |
 | `magic_008_dash.cpp` | `0x4A2AF0..0x4A3150` | 1 | 12 (11 / 0 / 1) | MAGIC008.EMI (8) |  |
-| `magic_020_lead.cpp` | `0x4A3150..0x4A3B20` | 1 | 21 (19 / 0 / 2) | MAGIC020.EMI (15) |  |
+| `disembowel.cpp` | `0x4A3150..0x4A3B20` | 1 | 21 (19 / 0 / 2) | MAGIC020.EMI (15) |  |
 | `bonebreak_mote.cpp` | `0x4A3B20..0x4A4440` | 1 | 15 (15 / 0 / 0) | MAGIC021.EMI (6) |  |
 | `war_shout_mote.cpp` | `0x4A4440..0x4A4C10` | 1 | 11 (9 / 0 / 2) | MAGIC038.EMI (8) |  |
 | `focus_aura.cpp` | `0x4A4C10..0x4A5A10` | 1 | 18 (18 / 0 / 0) | MAGIC039.EMI (15) |  |
@@ -520,7 +520,7 @@ One row a file: its `.text` range (the lowest unit's start to the highest unit's
 | `celerity_spark.cpp` | `0x4B1CB0..0x4B2F40` | 1 | 18 (18 / 0 / 0) | MAGIC062.EMI (11) |  |
 | `sudden_death_child.cpp` | `0x4B2F40..0x4B3F00` | 1 | 25 (25 / 0 / 0) | MAGIC063.EMI (12) |  |
 | `weretiger.cpp` | `0x4B3F00..0x4B54B0` | 1 | 38 (37 / 0 / 1) | MAGIC064.EMI (26) |  |
-| `steal.cpp` | `0x4B54B0..0x4B59A0` | 1 | 9 (8 / 0 / 1) | MAGIC065.EMI (7) |  |
+| `pilfer.cpp` | `0x4B54B0..0x4B59A0` | 1 | 9 (8 / 0 / 1) | MAGIC065.EMI (7) |  |
 | `tsunami_wave.cpp` | `0x4B59A0..0x4B6620` | 1 | 17 (17 / 0 / 0) | MAGIC066.EMI (12) |  |
 | `chill_ray.cpp` | `0x4B6620..0x4B7400` | 1 | 17 (17 / 0 / 0) | MAGIC067.EMI (8) |  |
 | `foretell.cpp` | `0x4B7400..0x4B7DE0` | 1 | 15 (14 / 0 / 1) | MAGIC068.EMI (7) |  |
@@ -536,10 +536,10 @@ One row a file: its `.text` range (the lowest unit's start to the highest unit's
 | `barrier.cpp` | `0x4C27F0..0x4C2CE0` | 1 | 11 (11 / 0 / 0) | MAGIC086.EMI (8) |  |
 | `barrier_ring.cpp` | `0x4C2CE0..0x4C3290` | 1 | 8 (5 / 0 / 3) | MAGIC088.EMI (2) |  |
 | `barrier_line.cpp` | `0x4C3290..0x4C3490` | 1 | 5 (0 / 0 / 5) |  |  |
-| `magic_087.cpp` | `0x4C3490..0x4C4490` | 1 | 22 (22 / 0 / 0) | MAGIC087.EMI (15) |  |
+| `silence.cpp` | `0x4C3490..0x4C4490` | 1 | 22 (22 / 0 / 0) | MAGIC087.EMI (15) |  |
 | `magic_088.cpp` | `0x4C4490..0x4C4FC0` | 1 | 16 (16 / 0 / 0) | MAGIC088.EMI (8) |  |
 | `fx_disc_fan.cpp` | `0x4C4FC0..0x4C5680` | 1 | 5 (5 / 0 / 0) | MAGIC091.EMI (2) |  |
-| `magic_092.cpp` | `0x4C5680..0x4C7430` | 1 | 37 (36 / 0 / 1) | MAGIC093.EMI (12) |  |
+| `fireblast.cpp` | `0x4C5680..0x4C7430` | 1 | 37 (36 / 0 / 1) | MAGIC093.EMI (12) |  |
 | `frost_ring.cpp` | `0x4C7430..0x4C7CD0` | 1 | 11 (8 / 0 / 3) | MAGIC094.EMI (7) |  |
 | `iceblast.cpp` | `0x4C7CD0..0x4C8D40` | 1 | 13 (13 / 0 / 0) | MAGIC095.EMI (11) |  |
 | `blizzard_shard.cpp` | `0x4C8D40..0x4C9C60` | 1 | 13 (12 / 0 / 1) | MAGIC096.EMI (6) |  |
@@ -549,17 +549,17 @@ One row a file: its `.text` range (the lowest unit's start to the highest unit's
 | `fx_funnel.cpp` | `0x4CC970..0x4CD6B0` | 1 | 13 (13 / 0 / 0) | MAGIC100.EMI (10) |  |
 | `fx_spiral.cpp` | `0x4CD6B0..0x4CE100` | 1 | 14 (14 / 0 / 0) | MAGIC101.EMI (6) |  |
 | `simoon_dust.cpp` | `0x4CF5F0..0x4D04B0` | 1 | 19 (19 / 0 / 0) | MAGIC103.EMI (6) |  |
-| `fx_104.cpp` | `0x4D04B0..0x4D16E0` | 1 | 19 (19 / 0 / 0) | MAGIC104.EMI (16) |  |
-| `fx_105.cpp` | `0x4D16E0..0x4D2450` | 1 | 16 (15 / 0 / 1) | MAGIC105.EMI (9) |  |
-| `fx_106.cpp` | `0x4D2450..0x4D2D80` | 1 | 12 (12 / 0 / 0) | MAGIC106.EMI (6) |  |
+| `sirocco.cpp` | `0x4D04B0..0x4D16E0` | 1 | 19 (19 / 0 / 0) | MAGIC104.EMI (16) |  |
+| `kyrie.cpp` | `0x4D16E0..0x4D2450` | 1 | 16 (15 / 0 / 1) | MAGIC105.EMI (9) |  |
+| `spell_death.cpp` | `0x4D2450..0x4D2D80` | 1 | 12 (12 / 0 / 0) | MAGIC106.EMI (6) |  |
 | `spell_sleep.cpp` | `0x4D2D80..0x4D3EA0` | 1 | 15 (15 / 0 / 0) | MAGIC107.EMI (12) |  |
 | `spell_confuse.cpp` | `0x4D3EA0..0x4D49E0` | 1 | 13 (13 / 0 / 0) | MAGIC108.EMI (10) |  |
 | `spell_depress.cpp` | `0x4D49E0..0x4D5300` | 1 | 6 (6 / 0 / 0) | MAGIC109.EMI (6) |  |
 | `spell_ragnarok.cpp` | `0x4D5300..0x4D6110` | 1 | 22 (22 / 0 / 0) | MAGIC110.EMI (18) |  |
 | `magic_111.cpp` | `0x4D6110..0x4D67F0` | 1 | 13 (13 / 0 / 0) | MAGIC111.EMI (8) |  |
 | `pentagram.cpp` | `0x4D67F0..0x4D7960` | 1 | 26 (25 / 0 / 1) | MAGIC113.EMI (15) |  |
-| `magic_114.cpp` | `0x4D7960..0x4D9440` | 1 | 28 (27 / 0 / 1) | MAGIC114.EMI (10) |  |
-| `magic_115.cpp` | `0x4D9440..0x4D9AE0` | 1 | 13 (12 / 0 / 1) | MAGIC115.EMI (12) |  |
+| `fire_whip.cpp` | `0x4D7960..0x4D9440` | 1 | 28 (27 / 0 / 1) | MAGIC114.EMI (10) |  |
+| `remedy.cpp` | `0x4D9440..0x4D9AE0` | 1 | 13 (12 / 0 / 1) | MAGIC115.EMI (12) |  |
 | `utmost_attack.cpp` | `0x4D9AE0..0x4D9F40` | 1 | 11 (11 / 0 / 0) | MAGIC116.EMI (8) |  |
 | `magic_117.cpp` | `0x4D9F40..0x4DA220` | 1 | 7 (7 / 0 / 0) | MAGIC117.EMI (6) |  |
 | `burn.cpp` | `0x4DA220..0x4DACD0` | 1 | 11 (11 / 0 / 0) | MAGIC118.EMI (6) |  |
@@ -587,7 +587,7 @@ One row a file: its `.text` range (the lowest unit's start to the highest unit's
 | `accession_ring.cpp` | `0x4ECB80..0x4ED0C0` | 1 | 5 (0 / 0 / 5) |  |  |
 | `mighty_chop_blade.cpp` | `0x4ED0C0..0x4ED670` | 1 | 14 (13 / 0 / 1) | MAGIC154.EMI (11) |  |
 | `charm_mote.cpp` | `0x4ED670..0x4EDDD0` | 1 | 10 (10 / 0 / 0) | MAGIC158.EMI (4) |  |
-| `magic_159_child.cpp` | `0x4EDDD0..0x4EE2E0` | 1 | 9 (9 / 0 / 0) | MAGIC159.EMI (4) |  |
+| `gloom.cpp` | `0x4EDDD0..0x4EE2E0` | 1 | 9 (9 / 0 / 0) | MAGIC159.EMI (4) |  |
 | `timed_blow.cpp` | `0x4EE2E0..0x4EE6C0` | 1 | 9 (9 / 0 / 0) | MAGIC161.EMI (7) |  |
 | `transfer_mote.cpp` | `0x4EE6C0..0x4EF210` | 1 | 13 (13 / 0 / 0) | MAGIC162.EMI (8) |  |
 | `monopolize_mote.cpp` | `0x4EF210..0x4EF620` | 1 | 7 (7 / 0 / 0) | MAGIC166.EMI (2) |  |
@@ -597,7 +597,7 @@ One row a file: its `.text` range (the lowest unit's start to the highest unit's
 | `magic_ball.cpp` | `0x4F1E40..0x4F3540` | 1 | 18 (11 / 0 / 7) | MAGIC172.EMI (11) |  |
 | `intimidate_trail.cpp` | `0x4F3540..0x4F4A60` | 1 | 18 (18 / 0 / 0) | MAGIC173.EMI (10) |  |
 | `magic_213_mote.cpp` | `0x4F4A60..0x4F50B0` | 1 | 12 (12 / 0 / 0) | MAGIC213.EMI (5) |  |
-| `skill_steal.cpp` | `0x4F50B0..0x4F52D0` | 1 | 3 (3 / 0 / 0) | MAGIC216.EMI (2) |  |
+| `steal.cpp` | `0x4F50B0..0x4F52D0` | 1 | 3 (3 / 0 / 0) | MAGIC216.EMI (2) |  |
 | `magic_fx_3.cpp` | `0x4F52D0..0x4F52F0` | 1 | 1 (0 / 0 / 1) | MAGIC065.EMI (1) |  |
 | `aura_breath_dome.cpp` | `0x4F52F0..0x4F59D0` | 1 | 9 (8 / 0 / 1) | MAGIC218.EMI (4) |  |
 | `magma_breath_record.cpp` | `0x4F59D0..0x4F62C0` | 1 | 14 (13 / 0 / 1) | MAGIC219.EMI (8) |  |
@@ -703,9 +703,9 @@ One row a file: its `.text` range (the lowest unit's start to the highest unit's
 | `shop_mode.cpp` | `0x57F500..0x57F650` | 1 | 3 (0 / 0 / 3) | SHOP.EMI (1) | `shop_states::g` |
 | `field_save.cpp` | `0x57F650..0x580A40` | 1 | 41 (38 / 0 / 3) | SHOP.EMI (18) |  |
 | `shop_trade.cpp` | `0x5818B0..0x583350` | 1 | 31 (21 / 0 / 10) | SHOP.EMI (2) | `shop_states2::g` |
-| `shop_browse.cpp` | `0x583350..0x5837E0` | 1 | 13 (0 / 0 / 13) |  |  |
+| `master_list.cpp` | `0x583350..0x5837E0` | 1 | 13 (0 / 0 / 13) |  |  |
 | `shop_resist.cpp` | `0x5837E0..0x584180` | 1 | 12 (0 / 0 / 12) |  |  |
-| `shared_list.cpp` | `0x584180..0x585A00` | 1 | 22 (21 / 0 / 1) | SHOP.EMI (18) |  |
+| `skill_notes.cpp` | `0x584180..0x585A00` | 1 | 22 (21 / 0 / 1) | SHOP.EMI (18) |  |
 | `shop_win.cpp` | `0x59B240..0x59B440` | 1 | 6 (0 / 0 / 6) |  |  |
 | `shop_win_2.cpp` | `0x59B470..0x59CB00` | 1 | 36 (31 / 0 / 5) | SHOP.EMI (14) |  |
 

@@ -72,8 +72,8 @@ extern "C" unsigned char __cdecl Area03_Trigger22(unsigned char* object, unsigne
     static_cast<void>(object);
     static_cast<void>(flags);
     AH_CALL(ScriptFlags_Set40)();
-    Mem(::bof3::Img(AreaW0a_TailKind_addr))[0] = 4;
-    Mem(::bof3::Img(AreaW0c_TailSub_addr))[0] = 0;
+    Mem(::bof3::Img(FieldTail_Kind_addr))[0] = 4;
+    Mem(::bof3::Img(FieldTail_Arg_addr))[0] = 0;
     return 0;
 }
 

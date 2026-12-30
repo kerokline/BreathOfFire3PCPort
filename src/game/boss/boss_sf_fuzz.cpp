@@ -258,7 +258,7 @@ void SeedB27(unsigned) {
     B(Battle_Enemies_addr + 0x92 + 1) = static_cast<unsigned char>(bh::Next() % 6 ? B(Battle_Enemies_addr + 0x92 + 1) & 0xBF : B(Battle_Enemies_addr + 0x92 + 1) | 0x40);
     B(BossH_Enemy1Status_addr + 1) = static_cast<unsigned char>(bh::Next() % 6 ? B(BossH_Enemy1Status_addr + 1) & 0xBF : B(BossH_Enemy1Status_addr + 1) | 0x40);
     const unsigned cursor = bh::Often() ? bh::Next() % 12 : bh::Next() & 0xFF;
-    B(BossSe_RoundSlot_addr) = static_cast<unsigned char>(cursor);
+    B(Battle_TurnCursor_addr) = static_cast<unsigned char>(cursor);
     if (cursor < 0xD5)
         B(::bof3::Img(at::kOrderBefore.v) + cursor) =
             static_cast<unsigned char>(bh::Often() ? bh::Next() % 3 : bh::Often() ? BH_PICK(3, 4, 0xFF, 0x80) : bh::Next());

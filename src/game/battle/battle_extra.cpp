@@ -111,7 +111,7 @@ void W16(U address, unsigned v) { SetWord(At(address), v); }
 
 }  // namespace
 
-// original 0x42D710 (Mode8_Step5's call): jmp [BattleExtra_States + 4 *
+// original 0x42D710 (GameMode9_Frame's call): jmp [BattleExtra_States + 4 *
 // (dword 0x929F00 & 0xFF)], 4 entries (the run of code pointers to
 // BattleExtra_TallySteps; ours aborts past them).
 extern "C" std::uint32_t __cdecl BattleExtra_Dispatch(std::uint32_t through) {
@@ -121,7 +121,7 @@ extern "C" std::uint32_t __cdecl BattleExtra_Dispatch(std::uint32_t through) {
 // original 0x42D730 (BattleExtra_States[0]): the state 0x904C9F + 2, the step
 // and the sub-step 0.
 extern "C" void __cdecl BattleExtra_Start(void) {
-    const auto state = static_cast<unsigned char>(ScenaSc6_Byte904C9F + 2);
+    const auto state = static_cast<unsigned char>(BattleExtra_Request + 2);
     BattleE1_Mode = state;
     FieldS_State = 0;
     FieldS_Step = 0;

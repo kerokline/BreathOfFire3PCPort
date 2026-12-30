@@ -33,7 +33,7 @@ using move_script::SetWord;
 using move_script::Word;
 
 std::uint32_t Address(const void* p) { return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)); }
-unsigned char* Member(unsigned i) { return At(ObjTrio_addr + i * at::kMemberSize); }
+unsigned char* Member(unsigned i) { return At(Party_Members_addr + i * at::kMemberSize); }
 unsigned char* Slot(unsigned i) { return At(BattleTask_Slots_addr + i * at::kTaskSize); }
 unsigned char* S() { return Sprite_Current; }
 unsigned char* F() { return Field_State; }
@@ -64,7 +64,7 @@ void Record(std::uint32_t what, std::uint32_t a = 0, std::uint32_t b = 0, std::u
 // A pointer as the log keeps it: a member by number, else as it is.
 std::uint32_t Id(const void* p) {
     const std::uint32_t at = Address(p);
-    if (at >= ObjTrio_addr && at < ObjTrio_addr + 3 * at::kMemberSize) return 0x10000u + (at - ObjTrio_addr);
+    if (at >= Party_Members_addr && at < Party_Members_addr + 3 * at::kMemberSize) return 0x10000u + (at - Party_Members_addr);
     return at;
 }
 // What the callee sees of the object it runs on.
@@ -110,7 +110,7 @@ void Disturb() {
     case 14: g_target[w % sizeof g_target] = static_cast<unsigned char>(v % 3 == 0 ? S()[5] : v % 3 == 1 ? (v | 0x80) : v & 0x7F); break;
     case 15: {
         static const unsigned char kKinds[] = {4, 7, 8};
-        At(BattlePhases_B89_addr)[0] = v % 2 ? kKinds[w % 3] : static_cast<unsigned char>(v % 28);
+        At(DragonForm_Current_addr)[0] = v % 2 ? kKinds[w % 3] : static_cast<unsigned char>(v % 28);
         break;
     }
     case 16: SetWord(At(::bof3::Img(at::kSkillId.v)), v % kSkills); break;
@@ -320,7 +320,7 @@ const Clone kClones[kCount] = {
 
 struct Region { std::uint32_t at, size; };
 const Region kRegions[] = {
-    {ObjTrio_addr, 3 * at::kMemberSize},   // ObjTrio: Sprite_Current and Field_State point here
+    {Party_Members_addr, 3 * at::kMemberSize},   // Party_Members: Sprite_Current and Field_State point here
     {at::kPhase.v, 0x100},                   // the battle's globals, 0x904AA0..0x904B9F
     {BattleTask_Slots_addr, kTaskSlots * at::kTaskSize},
     {0x937F88, 4},                         // Sprite_Current
@@ -400,7 +400,7 @@ void Seed(unsigned k) {
         static const unsigned char kArgs[] = {0, 1, 2, 0xFF};
         At(BattleActions_Step_addr)[0] = kArgs[Next() % 4];
         At(BattleE4_AutoMember_addr)[0] = static_cast<unsigned char>(Next() % 3);
-        if (Half()) member_f->char_id = At(ObjTrio_addr + At(BattleE4_AutoMember_addr)[0] * at::kMemberSize + 0x89)[0];
+        if (Half()) member_f->char_id = At(Party_Members_addr + At(BattleE4_AutoMember_addr)[0] * at::kMemberSize + 0x89)[0];
         if (Often()) f[0x90] = static_cast<unsigned char>(f[0x90] | 0x20);
         static const signed char kSteps[] = {10, 11, 12, 13, -10, -11, -12, -13, 0, 127, -128};
         Slot(s[5] % kTaskSlots)[9] = static_cast<unsigned char>(kSteps[Next() % 11]);
@@ -423,7 +423,7 @@ void Seed(unsigned k) {
     case kCastCue: {
         if (Half()) f[0x134] = static_cast<unsigned char>(f[0x134] ^ 2);
         static const unsigned char kKinds[] = {4, 7, 8, 3, 5, 6, 9, 0};
-        At(BattlePhases_B89_addr)[0] = Often() ? kKinds[Next() % 8] : static_cast<unsigned char>(Next() % 28);
+        At(DragonForm_Current_addr)[0] = Often() ? kKinds[Next() % 8] : static_cast<unsigned char>(Next() % 28);
         member_f->char_id = static_cast<unsigned char>(Often() ? Next() % 12 : Next() % 0x24);
         if (Half()) f[0x125] = 4;
         static const unsigned char kCounts[] = {0, 1, 2};

@@ -240,8 +240,8 @@ unsigned char* PrimAt(unsigned k) { return g_prims + 4 * (k % 64); }
 // kVertex: now Prim_VertexScratch (symbols.toml).
 // kFrameSet: now BattleE2_AnimSet (symbols.toml).
 // kCentre: now BossSi_CentreX (symbols.toml).
-// kFormation: now BattlePhases_B89 (symbols.toml).
-// kPartySet: now AreaW0b_PartySet (symbols.toml).
+// kFormation: now DragonForm_Current (symbols.toml).
+// kPartySet: now PartySet_Current (symbols.toml).
 constexpr std::uint32_t kScratch = SharedScratch_addr;
 constexpr std::uint32_t kMembers = 0x939B00;
 
@@ -294,7 +294,7 @@ std::uint32_t TurnEffect(const std::uint32_t* a, std::uint32_t answer) {
 std::uint32_t WindowEffect(const std::uint32_t* a, std::uint32_t answer) {
     const unsigned member = (a[0] & 0xFF) - 0xD;
     if (member < 3 && mh::Noise() % 2 == 0) {
-        unsigned char* const m = mh::Mem(ObjTrio_addr + member * mh::at::kPartyStride);
+        unsigned char* const m = mh::Mem(Party_Members_addr + member * mh::at::kPartyStride);
         static const unsigned kFields[] = {8, 0x89, 0x2E, 0x30};
         m[kFields[mh::Noise() % 4]] = static_cast<unsigned char>(mh::Noise());
     }
@@ -304,7 +304,7 @@ std::uint32_t WindowEffect(const std::uint32_t* a, std::uint32_t answer) {
 // AreaMap_Elevation: party record 0's +0x34 / +0x38 moved half the time
 // (Accession_ApplyB reads them back after it).
 std::uint32_t ElevationEffect(const std::uint32_t*, std::uint32_t answer) {
-    if (mh::Noise() % 2 == 0) SetLong(mh::Mem(ObjTrio_addr + 0x34 + 4 * (mh::Noise() & 1)), static_cast<std::int32_t>(mh::Noise()));
+    if (mh::Noise() % 2 == 0) SetLong(mh::Mem(Party_Members_addr + 0x34 + 4 * (mh::Noise() & 1)), static_cast<std::int32_t>(mh::Noise()));
     return answer;
 }
 
@@ -323,7 +323,7 @@ const mh::Callee kCallees[] = {
     {S33_OURS(Sprite_SetAnimation), 1, {kU8}, kG, 0, 0, {}, &NoteSprite},
     {S33_OURS(Sprite_EnsureAnimation), 1, {kU8}, kG, 0, 0, {}, &NoteSprite},
     {S33_OURS(Sprite_LoadPalette), 2, {kAll, kU8}, kG, 0, 0, {}, &NoteSprite},
-    {S33_OURS(Battle_StatusTint), 1, {kU8}, kG, 0, 0, {}, &NoteSprite},
+    {S33_OURS(Battle_PoisonTint), 1, {kU8}, kG, 0, 0, {}, &NoteSprite},
     {S33_OURS(Sprite_SetClutStp), 0, {}, kG, 0, 0, {}, &NoteSprite},
     {S33_OURS(Field_MemberSprite), 2, {kU8, kU8}, kG, 0, 0, {}, &NoteSprite},
     {S33_OURS(Battle_SetActorBit), 1, {kU8}, kG, 0, 0},
@@ -386,13 +386,13 @@ mh::Region g_regions[] = {
     {0x812980, 0x20},                     // Gfx_ClutStrip row 26, its first 16 words
     {BossSi_CentreX_addr, 8},             // the fight's centre
     {0x904B50, 0x50},                     // the battle bytes past the harness's: 0x904B79, 0x904B89, 0x904B8A, 0x904B8F
-    {AreaW0b_PartySet_addr, 4},           // the party set
+    {PartySet_Current_addr, 4},           // the party set
     {kMembers, 0x400},                    // 0x939B07 / 0x939C05 / 0x939C10 + 0x14C per member
 };
 
 unsigned char Byte(std::uint32_t v) { return static_cast<unsigned char>(v); }
 unsigned char* Sc() { return Sprite_Current; }
-unsigned char* Party(unsigned i) { return mh::Mem(ObjTrio_addr + i * mh::at::kPartyStride); }
+unsigned char* Party(unsigned i) { return mh::Mem(Party_Members_addr + i * mh::at::kPartyStride); }
 
 // The group's cells a recorder may move (the harness's case 14).
 void Disturb(std::uint32_t h) {
@@ -415,7 +415,7 @@ void Disturb(std::uint32_t h) {
     }
     case 7: {
         // 0x904B89 is read through a pointer only before any call
-        static const std::uint32_t kCells[] = {0x904B79, BattlePhases_B89_addr, AreaW0b_PartySet_addr, 0x904AB0, 0x904AAC, 0x904B8A};
+        static const std::uint32_t kCells[] = {0x904B79, DragonForm_Current_addr, PartySet_Current_addr, 0x904AB0, 0x904AAC, 0x904B8A};
         mh::Mem(kCells[v % 6])[0] = Byte(h >> 24);
         break;
     }
@@ -445,7 +445,7 @@ void Seed(unsigned k) {
     g_blade_run = k == kMightyChopBlade_Run;
     unsigned char* const owner = mh::Pointer(BattleE2_Owner_addr);
     Gfx_PacketNext = PrimAt(mh::Next());
-    mh::Mem(BattlePhases_B89_addr)[0] = kKinds[mh::Next() % (sizeof kKinds)];
+    mh::Mem(DragonForm_Current_addr)[0] = kKinds[mh::Next() % (sizeof kKinds)];
     if (mh::Often()) sc[8] = Byte(mh::Next() % 4);
     if (mh::Half()) sc[0] = 0;
     switch (k) {
@@ -466,7 +466,7 @@ void Seed(unsigned k) {
     case kMightyChopChild_Task: sc[1] = Byte(mh::Next() % 2); break;
     // MAGIC151's task
     case kAccession_Start:
-        if (mh::Often()) mh::Mem(BattlePhases_B89_addr)[0] = Byte(MH_PICK(3, 0xB, 0xD));
+        if (mh::Often()) mh::Mem(DragonForm_Current_addr)[0] = Byte(MH_PICK(3, 0xB, 0xD));
         if (mh::Often()) mh::Mem(mh::at::kTarget)[0] = Byte(mh::Next() % 3);
         if (mh::Half()) Party(mh::Mem(mh::at::kTarget)[0] % 5)[0x89] = 0;
         break;

@@ -57,7 +57,7 @@ Every name is a hypothesis from what the code does (`symbols.toml` status
 | `0x50B220` | `EffectKind18Sub2B_Draw(int follow)` | the draw mode (page 0x95) committed at slot 6 (0xC); two POLY_FT4s (i 0, 1), the corners in `Prim_VertexScratch`: x `(+0x36 << 7) - 0x3FC0` at all four, y `(+0x3A << 7) - 0x3F40` / `- 0x4040` plus `+0x30` times the s8 `0x65EA14[i]` (one panel each way); heights from four `AreaMap_Elevation` calls when `follow`, else `+0x32` (the top 0x180 above); `Gte_RotTransPers4`, `Gte_PrimDepths4_10`, `Prim_SetTexture(+0xC \| (0x130 - i) \| 0x1690000, p, 1)`, committed at slot 6 (0x48) |
 
 **The front test** (every waiting state of 0x2B and 0x2C): the leader's
-point (`ObjTrio +0x34` / `+0x38`) against the cell - across the first axis
+point (`Party_Members +0x34` / `+0x38`) against the cell - across the first axis
 `|p - ((cell + 1) << 16 | 0x8000)|` within 0x8000 (the next cell's centre,
 half a cell either way), along the second `|p - (cell << 16)|` or `|p - (cell
 << 16) - 0x10000|` within 0x10000. The far test is the same at 0x20000 both.
@@ -97,7 +97,7 @@ committed at slot 3 (0xC); a semi-transparent POLY_F4 over the frame -
 |---|---|---|
 | `0x50BB90` | `EffectKind18Sub3A_Run` | `jmp [EffectKind18Sub3A_States + +2 * 4]`, unbounded (hidden in `0x50B8B0`) |
 | `0x50BBB0` | `_Start` (0) | `+8` = 1, `+0x3E` 0, `+0x20` = `0x28709126`, `+0x30` 0, `+2` up. The pair at dy 1, 2 |
-| `0x50BC00` | `_WaitParty` (1) | any of the three `ObjTrio` records in use (`+0`) with `|z - (cell z << 16)|` within 0x18000 and x on the cell or the next (0x10000): sound 0x202 unless `Field_Request`, `+2` up. Every record is tested (the loop does not stop at the first). The pair at dy 1, 2 |
+| `0x50BC00` | `_WaitParty` (1) | any of the three `Party_Members` records in use (`+0`) with `|z - (cell z << 16)|` within 0x18000 and x on the cell or the next (0x10000): sound 0x202 unless `Field_Request`, `+2` up. Every record is tested (the loop does not stop at the first). The pair at dy 1, 2 |
 | `0x50BCB0` | `_Open` (2) | `+0x30` up 0x10; at 0x80 `+2` up. The pair at dy 0, 3 |
 | `0x50BCE0` | `_WaitClear` (3) | no record in use within 0x28000 along z and 0x20000 along x: `+2` up. The pair at dy 0, 3 |
 | `0x50BD70` | `_Close` (4) | `+0x30` down 0x10; at 0 or below sound 0x203 unless `Field_Request`, `+2` = 1. The pair at dy 1, 2 |
@@ -160,7 +160,7 @@ clones whose name holds it). Shapes: 22 `kEffect` (the four dispatchers'
 (`EffectKind18Sub2B_Draw`, `EffectKind18Sub3A_DrawPanel`). No function
 answers (no `ret_mask`). The four tables are `DataTable`s, swapped for
 recorders on both sides. **Regions**: none beyond effect mode's standard ones -
-the records, `Sprite_Current`, `ObjTrio` (the leader's and the members'
+the records, `Sprite_Current`, `Party_Members` (the leader's and the members'
 `+0`, `+0x34`, `+0x38`), `Prim_VertexScratch`, `Field_Request`,
 `Frame_Counter`, the packet buffer. The variant, sign and step tables are the
 image's, read-only, left in place.

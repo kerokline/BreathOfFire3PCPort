@@ -37,7 +37,7 @@
 //
 //     Rand() & 0xFF  <  rate[enemy +0x1A] * agility tier
 //
-// with Steal_RateTable (0x65AC20 / 0x65C204, eight rates, the PSX's byte for
+// with Pilfer_RateTable (0x65AC20 / 0x65C204, eight rates, the PSX's byte for
 // byte; read in place, never copied - docs/exe-table-audit.md) and the tier 12 .. 4 by the attacker's agility less
 // the enemy's. The random byte's mask, `and eax, 0xFF` at 0x4B5690 and
 // 0x4F51EE, becomes `and eax, 0` - the sibling's patch - so the roll passes
@@ -46,13 +46,13 @@
 // clears the item on success, so the first attempt takes it and there is no
 // farming.
 //
-// Since round eight Pilfer's step 0x4B54F0 is ours (Steal_Start in
+// Since round eight Pilfer's step 0x4B54F0 is ours (Pilfer_Start in
 // src/game/magic_fx_reached.cpp) and never runs Capcom's patched body, so it
 // asks Cheats_PilferRollMask for the mask: the byte this patch leaves at
 // 0x4B5691, read back after it. The patch is still made, so that
-// BOF3X_ORIGINAL=Steal_Start keeps the cheat, and the shadow fuzz's copy of
+// BOF3X_ORIGINAL=Pilfer_Start keeps the cheat, and the shadow fuzz's copy of
 // the original carries it. Since round nine Steal's step 0x4F5140 is ours
-// too (SkillSteal_Roll in src/game/magic_steal.cpp) and reads its mask the
+// too (Steal_Roll in src/game/magic_steal.cpp) and reads its mask the
 // same way, from 0x4F51EF (Cheats_StealRollMask).
 //
 // DIV-0187: BOF3X_ENEMY_INFO=1. An enemy's HP gauge and Identify's stats
@@ -81,14 +81,14 @@
 //
 // DIV-0226: BOF3X_LEARN=1. A party member that watches an enemy (Examine:
 // the member's +0x130 bit 0, its +0x124 the enemy) is picked by
-// Battle_PickFlag8Member when a test passes. For a skill that can be learned
+// Battle_PickLearner when a test passes. For a skill that can be learned
 // (the action record's u16 +4 bit 0x200) the test is
-// Battle_MemberRollByAction (0x453910), 1 in the odds of the skill's class
+// Battle_LearnRoll (0x453910), 1 in the odds of the skill's class
 // (0x64F0FC / 0x64F104); with the cheat on it answers 1 once its other tests
 // pass - the member in the fight and watching the actor, the skill not known
 // yet, room in the member's list. Rand is still called once, as before, so
 // the random stream is where it would have been. For a skill that cannot be
-// learned the test is Battle_MemberCoinFlip (0x453A10), whose pick ends in
+// learned the test is Battle_CannotLearnRoll (0x453A10), whose pick ends in
 // the "cannot be learned" message (system message 0x23): the cheat leaves
 // it alone.
 //

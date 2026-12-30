@@ -75,12 +75,12 @@ void Project4Effect5c(unsigned char* prim, unsigned o0, unsigned o1, unsigned o2
                                &depth);
 }
 
-// Sub-kind 0x11's end: story flag 0x22, or 0x21 with Cond_ByteFA (s8) at most
+// Sub-kind 0x11's end: story flag 0x22, or 0x21 with Scenario_Chapter (s8) at most
 // 7 - in the original's order; sub-kind 0x12's: story flag 0x20.
 bool Sub11Done() {
     if (SH_CALL(Flags_Test)(At(::bof3::Img(Cond_Flags_addr) + 0xa0), 0x22)) return true;
     if (!SH_CALL(Flags_Test)(At(::bof3::Img(Cond_Flags_addr) + 0xa0), 0x21)) return false;
-    return Cond_ByteFA <= 7;
+    return Scenario_Chapter <= 7;
 }
 
 // The map bytes of cells (0x45, 0x3C) and (0x46, 0x3C).

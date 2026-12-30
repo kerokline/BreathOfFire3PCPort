@@ -159,7 +159,7 @@ using U = std::uint32_t;
 // kCharacters: now CharacterRecords (symbols.toml). CharacterRecords: 0xA4 a member
 constexpr U kCharacterStride = 0xA4;
 
-constexpr ::bof3::image::Va kWorking{0x802DC0};     // the party's working records' +0x80 (ObjTrio + 0x80), 0x14C a slot
+constexpr ::bof3::image::Va kWorking{0x802DC0};     // the party's working records' +0x80 (Party_Members + 0x80), 0x14C a slot
 
 constexpr U kWorkingStride = 0x14C;
 
@@ -482,7 +482,7 @@ bool Cheats_RefillParty() {
     for (unsigned i = 0; i < 3; ++i) {
         unsigned id = i;
         if (battle) {
-            if ((ObjTrio[i].flags & 1) == 0) continue;
+            if ((Party_Members[i].flags & 1) == 0) continue;
         } else {
             const unsigned char character = Cond_Flags[0xd2 + i];
             if (character == 0xFF) break;   // Party_Count's end
@@ -496,7 +496,7 @@ bool Cheats_RefillParty() {
     }
     // The field's own copy of the low-HP bit, as Field_FloorHurt sets it.
     if (any && !battle)
-        for (unsigned i = 0; i < 3; ++i) ObjTrio[i].status = ObjTrio[i].status & 0xDFFF;
+        for (unsigned i = 0; i < 3; ++i) Party_Members[i].status = Party_Members[i].status & 0xDFFF;
     return any;
 }
 
@@ -814,7 +814,7 @@ extern "C" unsigned __cdecl Item_UseFlags(unsigned category, unsigned item) {
 //
 // As the original has it: the scan runs to 10 and would answer 10, which the
 // mask makes unreachable.
-extern "C" unsigned char __cdecl Skill_FlagIndex(unsigned id) {
+extern "C" unsigned char __cdecl Ability_FlagIndex(unsigned id) {
     const unsigned flags = move_script::Word(move_script::At(::bof3::Img(battle_window_draw::at::kAbilities.v) + (id & 0xFF) * battle_window_draw::at::kAbilityStride + 0x14));
     if ((flags & 0x1FF) == 0) return 0;
     unsigned bit = 1;
@@ -917,7 +917,7 @@ extern "C" unsigned short __cdecl Inventory_Count(unsigned category, unsigned it
     }
     if (cat == 3) {
         if (char_stats::At(::bof3::Img(char_stats::at::kExtraAccessory.v))[0] == id) ++n;
-        if (CharStats_ExtraItem == id) n = static_cast<unsigned char>(n + CharStats_ExtraCount);
+        if (Fishing_Lure == id) n = static_cast<unsigned char>(n + CharStats_ExtraCount);
     }
     return n;
 }
@@ -934,10 +934,10 @@ extern "C" unsigned char __cdecl Inventory_CountUsed(unsigned category) {
     return n;
 }
 
-// original 0x591AC0: called by SharedList_DrawList (field_s.cpp) - how many of
+// original 0x591AC0: called by SkillNotes_DrawList (field_s.cpp) - how many of
 // a member's ten ability bytes of list `which` (0..3: +0x60, +0x6A, +0x74,
 // +0x7E) are set, in the CharacterRecords record of member byte (current 0) or
-// the party's working record (ObjTrio + 0x80, 0x14C a slot); any other `which`
+// the party's working record (Party_Members + 0x80, 0x14C a slot); any other `which`
 // counts the 0x80 bytes at 0x904574. Answers al.
 extern "C" unsigned char __cdecl AbilityList_CountSet(unsigned member, unsigned which, unsigned current) {
     const U m = member & 0xFF;
@@ -1009,7 +1009,7 @@ extern "C" unsigned char __cdecl Zenny_Add(std::uint32_t amount, unsigned tally)
     unsigned char* const money = move_script::At(::bof3::Img(Party_Zenny_addr));
     SetLong(money, static_cast<std::int32_t>(static_cast<std::uint32_t>(Long(money)) + amount));
     if (static_cast<unsigned char>(tally) == 0)
-        Rest4a_CountC = static_cast<std::int32_t>(Rest4a_CountC + amount);
+        Tally_ZennyGained = static_cast<std::int32_t>(Tally_ZennyGained + amount);
     if (static_cast<std::uint32_t>(Long(money)) > scena_sx::at::kZennyCap) {
         SetLong(money, static_cast<std::int32_t>(scena_sx::at::kZennyCap));
         return 0;
@@ -1070,7 +1070,7 @@ extern "C" unsigned char __cdecl Party_AddToLists(unsigned member_arg) {
 //
 // DIVERGENCE DIV-0274: under BOF3X_KEEP_AP=1 it is 0 for a character record and
 // for a party member's working record (0..2); an enemy's (3 on) is as before.
-extern "C" unsigned char __cdecl Skill_ApCost(unsigned member, unsigned id, unsigned battle) {
+extern "C" unsigned char __cdecl Ability_ApCost(unsigned member, unsigned id, unsigned battle) {
     const unsigned m = member & 0xFF;
     if (Cheats_ApKept() && ((battle & 0xFF) == 0 || m <= 2)) return 0;
     const unsigned char* const r =
@@ -1112,7 +1112,7 @@ extern "C" unsigned char* __cdecl Char_AbilityList(unsigned member, unsigned typ
 // 0x80167514, the sibling's name, confirmed there; pairs_propagated "call").
 // With the third argument's low byte 0, CharacterRecords[member byte] (the
 // saved record, by the record's own index); else the member's working record
-// ObjTrio[member byte] +0x80. The id's type byte (0x65C4D9 + id * 24, & 3: 1
+// Party_Members[member byte] +0x80. The id's type byte (0x65C4D9 + id * 24, & 3: 1
 // +0x6A, 2 +0x74, 3 +0x7E, 0 +0x60) picks the 10-byte list. Every index
 // unchecked. AbilityList_Add's one callee. Char_AbilityList 0x591E50 is its
 // sibling by a member's list slot and a type.
@@ -1150,7 +1150,7 @@ void MenuChar_Inject() {
     BOF3_INJECT(Item_IconKind);
     BOF3_INJECT(Item_EquipMask);
     BOF3_INJECT(Item_UseFlags);
-    BOF3_INJECT(Skill_FlagIndex);
+    BOF3_INJECT(Ability_FlagIndex);
     BOF3_INJECT(KeyItem_Has);
     BOF3_INJECT(KeyItem_Add);
     BOF3_INJECT(KeyItem_Remove);
@@ -1163,8 +1163,8 @@ void MenuChar_Inject() {
     BOF3_INJECT(Zenny_Add);
     BOF3_INJECT(Item_HelpMessage);
     BOF3_INJECT(Party_AddToLists);
-    BOF3_INJECT(Skill_ApCost);
-    Cheats_Need(Cheats_ApKept(), bof3::addr::Skill_ApCost, "BOF3X_KEEP_AP", "Skill_ApCost");
+    BOF3_INJECT(Ability_ApCost);
+    Cheats_Need(Cheats_ApKept(), bof3::addr::Ability_ApCost, "BOF3X_KEEP_AP", "Ability_ApCost");
     BOF3_INJECT(Char_AbilityList);
     BOF3_INJECT(AbilityList_ForType);
 }

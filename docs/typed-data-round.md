@@ -285,7 +285,7 @@ folded into `analysis/typed_left.tsv`):
 |---|---:|
 | `no-entry`: no `[[data]]` entry covers the address | 9,135 |
 | `inside-entry`: inside an entry but not on an element, or an entry without a `count` | 685 |
-| `width`: the access width is not the `ctype`'s (mostly record fields of `Effect_Objects` / `ObjTrio` by fixed offset) | 576 |
+| `width`: the access width is not the `ctype`'s (mostly record fields of `Effect_Objects` / `Party_Members` by fixed offset) | 576 |
 | `untyped-entry`: the entry has no `ctype` | 351 |
 | `name`: a bound or size name on another entry's address | 219 |
 | `gate`: typed, but the code changed (dynamic indexes, a signed entry stored and re-read) | 191 |
@@ -324,7 +324,7 @@ Retired: 4,455 constant definitions became notes. The CI ratchet is now
   differently and were left raw. Expect the same of record fields reached by
   a computed index, and keep the gate per object.
 - **Readers' widths disagree with the entries.** 576 sites read a typed entry
-  at another width: words and dwords inside `Effect_Objects`, `ObjTrio` and
+  at another width: words and dwords inside `Effect_Objects`, `Party_Members` and
   `Sprite_Objects` by fixed offset. These are B1's or stage C's fields, not
   B0's.
 - **151 pointer-holding cells are typed `unsigned long`.** Examples are
@@ -655,7 +655,7 @@ commits, each gated `0 differ`.
   as `AreaMap_EntryHandlers_addr + 0xbc..0x1f4` are their constants again
   (+9 census sites, reason `no-entry`), and the map_layers fuzz names its
   128 stand-ins `kMaskReach`. `Field_Members` noted, not renamed: it is
-  `ObjTrio + 0x148`, record 0's `char_index` (C4's ObjTrio as
+  `Party_Members + 0x148`, record 0's `char_index` (C4's Party_Members as
   `PartyMember[3]`). The brief's item 4 constants were already retired by
   C2 with notes that match their addresses (checked against the history).
 - **Fields:** `BattleEnemy::result_head` / `command` and
@@ -680,7 +680,7 @@ Left as they are (the hand-back lists each): the misleading non-union
 names on the right family (ea doubt 8, bm's Leech `anim_data`), `reach`
 on kind 9 (saved and restored only), `work_18` as a place id (neutral
 already), `ItemListWindow::marked` for the sell list's row, frs D2, D4,
-D5, D6, ea doubts 2, 3, 6, 7, the `Rest2b_Model*` / `Rest2c_Figure*`
+D5, D6, ea doubts 2, 3, 6, 7, the `Shisu_Model*` / `Rest2c_Figure*`
 family (a struct, C4), `ScriptContext +6 / +8` (one reader, a split of the
 view), the `.rdata` float and `Imp_*` names, `Menu_PlayTimePieces`' count
 (it reaches `0x6633E0`, the wheel's first list; unmeasured here), the
@@ -711,8 +711,8 @@ f56ed9a8).
   across an edit that changes only `expr`.
 - **Entries.** `records::` arrays, each count checked against its readers'
   loop: Sprite_Objects `SpriteObject` x30, Sprite_ObjectsExtra x4,
-  Sprite_Kind2 one object, ObjTrio `PartyMember` x3 (Field_Members retired
-  into `ObjTrio[0].char_index`), Effect_Objects `EffectObject` x20,
+  Sprite_Kind2 one object, Party_Members `PartyMember` x3 (Field_Members retired
+  into `Party_Members[0].char_index`), Effect_Objects `EffectObject` x20,
   Prim_VertexScratch `SVector` x4, EffectKindA0_Sparks / _Shards,
   Save_Directory `SaveDirEntry` x16, and five new ones: Encounter_Slots
   0x939F00 x8, Community_Records 0x9046D0 x60, Community_Buildings 0x9048B0

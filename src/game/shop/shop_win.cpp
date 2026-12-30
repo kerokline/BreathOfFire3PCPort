@@ -86,7 +86,7 @@ void SlideY(int by, short bound, bool below, short to) {
 //
 // DIVERGENCE DIV-0027 (amended 2026-10-03, group YN): the shop's yes / no.
 // System message 0xF is Menu_YesNo's own line, and the hand the shop's steps
-// place (shop_states2.cpp's YesNoFrame, field_s.cpp's SharedList_UseItem) was
+// place (shop_states2.cpp's YesNoFrame, field_s.cpp's SkillNotes_UseItem) was
 // fitted, like Menu_YesNo's, to the Chinese line. With the flag on (a Latin
 // overlay; set after the self-test, which compares the original's draw) the
 // line is DIV-0027's re-spaced one - Yes three spaces left, No kept - and the

@@ -87,7 +87,7 @@ extern "C" void __cdecl Area96_FaceBack(void) {
 // the ground at the leader's (x, z), sign-extended; MapView_Elevation already
 // there: 0x20 lower, else set to it; MapView_Redraw + 2 either way.
 extern "C" void __cdecl Area96_SnapElevation(void) {
-    const std::int32_t ground = static_cast<std::int16_t>(AH_CALL(AreaMap_Elevation)(Long(Mem(::bof3::Img(ObjTrio_addr) + 0x34)), Long(Mem(::bof3::Img(ObjTrio_addr) + 0x38))));
+    const std::int32_t ground = static_cast<std::int16_t>(AH_CALL(AreaMap_Elevation)(Long(Mem(::bof3::Img(Party_Members_addr) + 0x34)), Long(Mem(::bof3::Img(Party_Members_addr) + 0x38))));
     const std::int32_t now = MapView_Elevation;
     MapView_Elevation = now == ground ? now - 0x20 : ground;
     MapView_Redraw = static_cast<unsigned char>(MapView_Redraw + 2);
@@ -97,17 +97,17 @@ extern "C" void __cdecl Area96_SnapElevation(void) {
 // ScriptFlags_Set40 and state 1; 1 - once counter 3 is 2, ScriptFlags_Clear40,
 // counter 3 0 and the tail disarmed.
 extern "C" void __cdecl Area97_TailWaitCounter3(void) {
-    const auto state = static_cast<signed char>(B(::bof3::Img(AreaW0c_TailState_addr)));
+    const auto state = static_cast<signed char>(B(::bof3::Img(FieldTail_State_addr)));
     if (state == 0) {
         AH_CALL(ScriptFlags_Set40)();
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 1;
+        B(::bof3::Img(FieldTail_State_addr)) = 1;
         return;
     }
     if (state != 1 || B(::bof3::Img(at::kCounter3.v)) != 2) return;
     AH_CALL(ScriptFlags_Clear40)();
     B(::bof3::Img(at::kCounter3.v)) = 0;
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 0;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 0;
+    B(::bof3::Img(FieldTail_State_addr)) = 0;
 }
 
 // original 0x413980 (Area_StepHook's case for area 97): z at most 0x3A0000
@@ -115,14 +115,14 @@ extern "C" void __cdecl Area97_TailWaitCounter3(void) {
 // 1 or 2, and key item 5 not held: tail kind 13 armed (state 0, counter 3 =
 // 1), al 1. Else al 0.
 extern "C" unsigned char __cdecl Area97_StepHook(std::int32_t x, std::int32_t z) {
-    const unsigned char pose = B(::bof3::Img(ObjTrio_addr) + 0x8);
+    const unsigned char pose = B(::bof3::Img(Party_Members_addr) + 0x8);
     if (z > 0x3A0000) return 0;
     if (static_cast<std::uint16_t>(High(x) - 0x30) >= 3) return 0;
     if (pose != 0 && pose != 1 && pose != 2) return 0;
     if (AH_CALL(KeyItem_Has)(5) != 0) return 0;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
+    B(::bof3::Img(FieldTail_State_addr)) = 0;
     B(::bof3::Img(at::kCounter3.v)) = 1;
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 0xD;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 0xD;
     return 1;
 }
 

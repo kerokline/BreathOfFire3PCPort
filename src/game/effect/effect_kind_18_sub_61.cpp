@@ -650,7 +650,7 @@ extern "C" void __cdecl EffectKind18Sub62_Ripple(void) {
 // Cond_ByteFE 1; a draw mode (page 0xB5, additive) committed at slot 4 (0xC);
 // six semi-transparent POLY_G4s, quad n from the points k and k + 1 of
 // 0x65F4E8 (k the n-th byte of 0x65F554) to the same two turned by
-// Cond_AngleFB + 0x200 (x by Math_Sin, y by Math_Cos, times each point's reach
+// Camera_Yaw + 0x200 (x by Math_Sin, y by Math_Cos, times each point's reach
 // of 0x65F530 / 4096, z the reach table's), projected, depths by
 // Gte_PrimDepths4_10B, the two near corners the points' shades (grey), the far
 // ones black, committed (0x44); a draw mode (page 0x95) (0xC).
@@ -675,11 +675,11 @@ extern "C" void __cdecl EffectKind18Sub63_Glow(void) {
         for (U i = 0; i < 2; ++i) {
             unsigned char* const out = v + 0x10 + 8 * i;
             const U k = At(::bof3::Img(at::kGlowOrder.v) + n)[0] + i;
-            const U sn = static_cast<U>(SH_CALL(Math_Sin)(S16(AddressOf(&Cond_AngleFB)) + 0x200));
+            const U sn = static_cast<U>(SH_CALL(Math_Sin)(S16(AddressOf(&Camera_Yaw)) + 0x200));
             const U x = static_cast<U>(Div4096(sn * static_cast<U>(S16(::bof3::Img(at::kGlowReach.v) + 4 * k)))) + Word(At(::bof3::Img(at::kGlowPoints.v) + 8 * k));
             SetWord(out, x);
             const U k2 = At(::bof3::Img(at::kGlowOrder.v) + n)[0] + i;
-            const U cs = static_cast<U>(SH_CALL(Math_Cos)(S16(AddressOf(&Cond_AngleFB)) + 0x200));
+            const U cs = static_cast<U>(SH_CALL(Math_Cos)(S16(AddressOf(&Camera_Yaw)) + 0x200));
             const U y = static_cast<U>(Div4096(cs * static_cast<U>(S16(::bof3::Img(at::kGlowReach.v) + 4 * k2)))) + Word(At(::bof3::Img(at::kGlowPoints.v) + 8 * k2 + 2));
             SetWord(out + 2, y);
             SetWord(out + 4, Word(At(::bof3::Img(at::kGlowReach.v) + 4 * k2 + 2)));

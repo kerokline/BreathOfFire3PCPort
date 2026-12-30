@@ -1,4 +1,4 @@
-# A command's target choice and the battle's item window
+# A command's target choice and the battle's ability window
 
 **Status:** STABLE (2026-09-25; merged as PR #24, 2026-09-25). Sixteen functions are ours
 (`src/game/battle_actor_copies.cpp`), group CH of the eighth round
@@ -15,7 +15,7 @@ owed. No defect of the original was found.
 
 The file name is the round's. None of the sixteen copies an actor: they are
 what `pe_funcs.py` folded into `Battle_SpawnActorCopies` `0x446FF0` and
-`ItemMenu_CanUseSelected` `0x447840` (both ours since round seven,
+`BattleAbilityMenu_CanUseSelected` `0x447840` (both ours since round seven,
 [`battle_misc.md`](battle_misc.md)), because nothing calls them - they are
 reached through `.data` tables.
 
@@ -38,20 +38,20 @@ frame and the return are `Battle_PhaseDispatch`'s call's, and it discards eax.
                      2  0x447290 (the party's side; not reached, Capcom's)
                      3  BattleTarget_Confirm 0x447390
                      4  0x4473E0 (the cancel; not reached, Capcom's)
-0x64AE28[12]  BattleItem_Dispatch 0x447430        by 0x904AA3 through BattleItem_Steps 0x64E408
-                0  BattleItem_OpenDispatch 0x447440     by 0x904AA4 through BattleItem_OpenSteps 0x64E420
+0x64AE28[12]  BattleAbilityCmd_Dispatch 0x447430        by 0x904AA3 through BattleAbilityCmd_Steps 0x64E408
+                0  BattleAbilityCmd_OpenDispatch 0x447440     by 0x904AA4 through BattleAbilityCmd_OpenSteps 0x64E420
                      0  0x4481B0 (group CI's)
-                     1  BattleItem_OpenWindow 0x447460
-                1  BattleItem_Browse 0x4474B0
+                     1  BattleAbilityCmd_OpenWindow 0x447460
+                1  BattleAbilityCmd_Browse 0x4474B0
                 2  0x447880 (the window closing; not reached, Capcom's)
-                3  BattleItem_Choose 0x4478B0
-                4  BattleItem_TargetDispatch 0x447940   by 0x904AA4 through BattleItem_TargetSteps 0x64E428
-                     0  BattleItem_TargetBegin 0x447960
-                     1  BattleItem_PickEnemy 0x4479E0
-                     2  BattleItem_PickParty 0x447B10
-                     3  BattleItem_Confirm 0x447CC0
+                3  BattleAbilityCmd_Choose 0x4478B0
+                4  BattleAbilityCmd_TargetDispatch 0x447940   by 0x904AA4 through BattleAbilityCmd_TargetSteps 0x64E428
+                     0  BattleAbilityCmd_TargetBegin 0x447960
+                     1  BattleAbilityCmd_PickEnemy 0x4479E0
+                     2  BattleAbilityCmd_PickParty 0x447B10
+                     3  BattleAbilityCmd_Confirm 0x447CC0
                      4  0x447D30 (the cancel; not reached, Capcom's)
-                5  0x447D70 (not reached, Capcom's)     through 0x64E43C: 0x447D90, 0x447DD0, BattleItem_Confirm, 0x447D30
+                5  0x447D70 (not reached, Capcom's)     through 0x64E43C: 0x447D90, 0x447DD0, BattleAbilityCmd_Confirm, 0x447D30
 ```
 
 ## 2. What is ours
@@ -69,16 +69,16 @@ entry holds the full reading.
 | `BattleTarget_Begin` | `0x447160` | 0x2F | `0x64E3F4` | the target starts on `Battle_DefaultTarget(3)`; pick state 1 |
 | `BattleTarget_PickEnemy` | `0x447190` | 0xF2 | `0x64E3F8` | cancel / confirm, else up/down and left/right among the enemies |
 | `BattleTarget_Confirm` | `0x447390` | 0x4D | `0x64E400` | the command committed; back to the command menu |
-| `BattleItem_Dispatch` | `0x447430` | 0xE | `0x64AE58` | `jmp [0x64E408 + 4 * byte 0x904AA3]` |
-| `BattleItem_OpenDispatch` | `0x447440` | 0x11 | `0x64E408` | `jmp [0x64E420 + 4 * (dword 0x904AA4 & 0xFF)]` |
-| `BattleItem_OpenWindow` | `0x447460` | 0x4B | `0x64E424` | the item window set up for the acting actor |
-| `BattleItem_Browse` | `0x4474B0` | 0x387 | `0x64E40C` | the item window's frame: pages, cursor, scroll, description, cancel, confirm |
-| `BattleItem_Choose` | `0x4478B0` | 0x90 | `0x64E414` | the chosen item's target, by its record's flags |
-| `BattleItem_TargetDispatch` | `0x447940` | 0x11 | `0x64E418` | `jmp [0x64E428 + 4 * (dword 0x904AA4 & 0xFF)]` |
-| `BattleItem_TargetBegin` | `0x447960` | 0x7F | `0x64E428` | the item's target starts: enemies or party |
-| `BattleItem_PickEnemy` | `0x4479E0` | 0x126 | `0x64E42C` | as `BattleTarget_PickEnemy`, the side switch only for items that allow it |
-| `BattleItem_PickParty` | `0x447B10` | 0x1AC | `0x64E430` | the pick among the party |
-| `BattleItem_Confirm` | `0x447CC0` | 0x69 | `0x64E434`, `0x64E444` | the item command committed; the windows freed |
+| `BattleAbilityCmd_Dispatch` | `0x447430` | 0xE | `0x64AE58` | `jmp [0x64E408 + 4 * byte 0x904AA3]` |
+| `BattleAbilityCmd_OpenDispatch` | `0x447440` | 0x11 | `0x64E408` | `jmp [0x64E420 + 4 * (dword 0x904AA4 & 0xFF)]` |
+| `BattleAbilityCmd_OpenWindow` | `0x447460` | 0x4B | `0x64E424` | the ability window set up for the acting actor |
+| `BattleAbilityCmd_Browse` | `0x4474B0` | 0x387 | `0x64E40C` | the ability window's frame: pages, cursor, scroll, description, cancel, confirm |
+| `BattleAbilityCmd_Choose` | `0x4478B0` | 0x90 | `0x64E414` | the chosen ability's target, by its record's flags |
+| `BattleAbilityCmd_TargetDispatch` | `0x447940` | 0x11 | `0x64E418` | `jmp [0x64E428 + 4 * (dword 0x904AA4 & 0xFF)]` |
+| `BattleAbilityCmd_TargetBegin` | `0x447960` | 0x7F | `0x64E428` | the ability's target starts: enemies or party |
+| `BattleAbilityCmd_PickEnemy` | `0x4479E0` | 0x126 | `0x64E42C` | as `BattleTarget_PickEnemy`, the side switch only for abilities that allow it |
+| `BattleAbilityCmd_PickParty` | `0x447B10` | 0x1AC | `0x64E430` | the pick among the party |
+| `BattleAbilityCmd_Confirm` | `0x447CC0` | 0x69 | `0x64E434`, `0x64E444` | the ability command committed; the windows freed |
 
 The names are hypotheses from what the code does. The short version:
 
@@ -105,7 +105,7 @@ The names are hypotheses from what the code does. The short version:
   u16), `+0x10` flags. Bit 1 without bit 17 of the flags holds the item
   window on page 2. `0x939EC4` points at the acting actor's context: `+1` is
   set to 2 on a confirm, `+5` is the actor.
-- **`BattleItem_Browse`** draws nothing itself. It places the cursor
+- **`BattleAbilityCmd_Browse`** draws nothing itself. It places the cursor
   (`0x803410` / `0x803412`) from the cursor and scroll as they were before
   this frame's input. It then turns the page, moves the cursor (0..9 by a row,
   7 by a page, the scroll 0..3), and puts the description of the item under
@@ -113,12 +113,12 @@ The names are hypotheses from what the code does. The short version:
   entry before the write index. On a cancel or a confirm it keeps the page,
   scroll and cursor for the actor `0x8033AA` names (`0x9045FC` + 3n) and
   closes the window (`0x8033A3` = 1). A confirm that
-  `ItemMenu_CanUseSelected` answers 1 plays cue `0x107` and stays open.
-- **Item `0x97`** is special-cased on the confirm: the acting actor becomes
+  `BattleAbilityMenu_CanUseSelected` answers 1 plays cue `0x107` and stays open.
+- **Ability `0x97`** is special-cased on the confirm: the acting actor becomes
   its own target, window record 4's byte `+3` (`0x8031F3`) is set to 2, and
-  `0x904AA2` = 7 with step 0 - it skips the target choice. Which item `0x97`
-  is was not looked up.
-- **`BattleItem_Choose`** reads the item record's flags byte (`0x65C4D8` + 24
+  `0x904AA2` = 7 with step 0 - it skips the target choice and goes to the
+  Dragon command (`Battle_MenuSteps` entry 7, `DragonCmd_PartDispatch`).
+- **`BattleAbilityCmd_Choose`** reads the item record's flags byte (`0x65C4D8` + 24
   n): `0x40` a choice (step 4, or step 5 with `0x10`); `0x80` everyone
   (`0xC0`); `0x10` one side whole (`0x40` with `0x20`, else `0x80`); none the
   user itself. Everything but a choice goes straight to the confirm (step 4,
@@ -134,9 +134,9 @@ handlers store:
 |---|---|--:|---|---|
 | `BattleTarget_Steps` | `0x64E3EC` | 2 | `0x447110` | `0x904AA3` |
 | `BattleTarget_Picks` | `0x64E3F4` | 5 | `0x447140` | `0x904AA4` |
-| `BattleItem_Steps` | `0x64E408` | 6 | `0x447430` | `0x904AA3` |
-| `BattleItem_OpenSteps` | `0x64E420` | 2 | `0x447440` | `0x904AA4` |
-| `BattleItem_TargetSteps` | `0x64E428` | 5 | `0x447940` | `0x904AA4` |
+| `BattleAbilityCmd_Steps` | `0x64E408` | 6 | `0x447430` | `0x904AA3` |
+| `BattleAbilityCmd_OpenSteps` | `0x64E420` | 2 | `0x447440` | `0x904AA4` |
+| `BattleAbilityCmd_TargetSteps` | `0x64E428` | 5 | `0x447940` | `0x904AA4` |
 
 `0x64E43C` (four entries, `0x447D70`'s) is not named: `0x447D70` is in no
 group. `0x64E44C` onwards is group CI's.
@@ -145,7 +145,7 @@ group. `0x64E44C` onwards is group CI's.
 
 The fuzz runs at start-up under `BOF3X_SHADOW=battle_actor_copies`
 (`src/game/battle_actor_copies_fuzz.cpp`). It makes 16 byte-copies with every
-E8 re-aimed at a recorder (`CloneCall` with `expected`). `BattleItem_Browse`'s
+E8 re-aimed at a recorder (`CloneCall` with `expected`). `BattleAbilityCmd_Browse`'s
 two E9 are jumps inside it and stay. The twenty entries of the five tables are
 pointed at recorders for the run, so each stub reaches a recorder from its
 copy and from ours alike, and put back afterwards.
@@ -154,7 +154,7 @@ copy and from ours alike, and put back afterwards.
 
 - the phase bytes `0x904AA0..0x904ADF`;
 - `Input_Pressed`, the two button masks, the repeat latch;
-- the item window record 16 and its cursor fields `0x8033A0..0x80341F`,
+- the ability window record 16 and its cursor fields `0x8033A0..0x80341F`,
   window record 4's first bytes, `0x929F06`;
 - the message queue `0x93C2A0..0x93C33F`;
 - the kept pages `0x9045FC` (3 bytes for each of 256 owners);
@@ -167,7 +167,7 @@ at the command itself (so the order of the `+1` stores shows). The list
 of whose bytes are `0x97`. Each branch's boundaries are seeded:
 
 - the buttons (none, the cancel set, the confirm set only, both, anything),
-  and for `BattleItem_Browse` half the rounds one cancel bit and one confirm
+  and for `BattleAbilityCmd_Browse` half the rounds one cancel bit and one confirm
   bit apart, one of them pressed;
 - the d-pad bits `Input_AutoRepeat` returns, alone and together (22 values),
   with any upper half;
@@ -193,7 +193,7 @@ Result (2026-09-25), `BOF3X_SELFTEST_ONLY=1`:
 
     battle_actor_copies self-test: 16000 rounds over 16 functions (1000 each), 21769 calls to the stand-ins, 0 MISMATCHES
     coverage: table entries 20 of 20; paths per function 2 1 5 1 6 1 6 2 1 17 1 5 3 6 10 1; browse: cancelled 252,
-      used 97, refused 95, item 0x97 27, page wrapped 47; calls: prompt 1000, default target 2371, previous target 191,
+      used 97, refused 95, ability 0x97 27, page wrapped 47; calls: prompt 1000, default target 2371, previous target 191,
       wrap 495, repeat 1982, cues 4250, list 2703, message 887, can use 192, return true 698, free 1000
 
 The same build with `BOF3X_SHADOW='*'` exited 0 with `inject: 1040 ours` and
@@ -209,7 +209,7 @@ table gives the rounds that refused each one, of 1,000 per function.
 | D2 | PickDispatch: indexed by `0x904AA3` | 824 |
 | D3 | ItemDispatch: step 5 read as 0 | 166 |
 | D4 | OpenDispatch: the entries swapped | 1000 |
-| D5 | TargetDispatch: through `BattleItem_Steps` | 1000 |
+| D5 | TargetDispatch: through `BattleAbilityCmd_Steps` | 1000 |
 | P1 | ShowPrompt: message 1 | 1000 |
 | P2 | ShowPrompt: the step read before the call | 519 |
 | B1 | Begin: `Battle_DefaultTarget(0)` | 1000 |
@@ -262,7 +262,7 @@ table gives the rounds that refused each one, of 1,000 per function.
 | W25 | Browse: can-use tested on the whole eax | 97 |
 | W26 | Browse: the actor read before the cue | 14 |
 | W27 | Browse: item `0x96` | 27 |
-| W28 | Browse: item `0x97`, `0x904AA2` = 6 | 27 |
+| W28 | Browse: ability `0x97`, `0x904AA2` = 6 | 27 |
 | W29 | Browse: an item chosen goes to step 2 | 70 |
 | W30 | Browse: window record 4 left at 1 | 27 |
 | W31 | Browse: the cursor for the second list read before the call | 47 |
@@ -328,12 +328,12 @@ the cursor was seeded relative to the scroll.
 - **Seven more functions are in these tables** and in no group of the round:
   `0x447290`, `0x4473E0`, `0x447880`, `0x447D30`, `0x447D70`, `0x447D90`,
   `0x447DD0`. The combat route does not reach them: the party's side of a
-  plain target choice, the three cancels, the item window's closing step, and
+  plain target choice, the three cancels, the ability window's closing step, and
   step 5 (an item whose flags have `0x40` and `0x10`) with its table
   `0x64E43C`. Each is as small as its neighbours here and reads the same
   globals. They are left Capcom's; they are the next route's (a cancel, an
   item on the party).
-- **`0x4481B0`, group CI's, is `BattleItem_OpenSteps` entry 0**: it pushes
+- **`0x4481B0`, group CI's, is `BattleAbilityCmd_OpenSteps` entry 0**: it pushes
   system message `0x4000` onto the message queue and counts `0x904AA4` on.
   The round's table lists `.data 0x64E420` among its pointers; the table is
   named here, as its dispatcher `0x447440` is this group's. CI calls through
@@ -341,20 +341,20 @@ the cursor was seeded relative to the scroll.
 - **`0x4457F0`** is unnamed and in no group: `Battle_DefaultTarget`'s
   downward twin, reached from the pick states' `0x8000`. It reads the
   argument's low byte and pushes the whole slot on to `Battle_ActorIsOut`.
-- **`ItemMenu_CanUseSelected`'s answer reads inverted** (group BF's name,
-  round seven). Its one caller, `BattleItem_Browse` (`0x447776`), plays cue
+- **`BattleAbilityMenu_CanUseSelected`'s answer reads inverted** (group BF's name,
+  round seven). Its one caller, `BattleAbilityCmd_Browse` (`0x447776`), plays cue
   `0x107` and keeps the window open when it answers 1, and goes on with the
   item when it answers 0. So "1" means the item cannot be used here, unless
   cue `0x107` is not a refusal. Said here, not acted on.
-- **`Battle_ReturnTrue` makes two paths dead.** `BattleItem_TargetBegin`'s
-  `Battle_DefaultTarget(0)` and `BattleItem_PickParty`'s
+- **`Battle_ReturnTrue` makes two paths dead.** `BattleAbilityCmd_TargetBegin`'s
+  `Battle_DefaultTarget(0)` and `BattleAbilityCmd_PickParty`'s
   `Battle_DefaultTarget` / `0x4457F0` branches run only when it answers 0,
   which it never does. The fuzz reaches them anyway.
 - **`0x8031F3`** is window record 4's byte `+3` (`0x803160` + 4 × `0x24` + 3),
-  the same field as the item window's `0x8033A3`. `battle_damage_callees.h`
-  names it `kInstantKill` ("set with the flag-0x100 kill"). Item `0x97` sets
+  the same field as the ability window's `0x8033A3`. `battle_damage_callees.h`
+  names it `kInstantKill` ("set with the flag-0x100 kill"). Ability `0x97` sets
   it to 2 here. One of the two readings is off; not looked into.
-- **`BattleItem_Browse` places the cursor before it moves it**, so the
+- **`BattleAbilityCmd_Browse` places the cursor before it moves it**, so the
   cursor's screen position lags its index by one frame. That is how the
   original has it, and it is not observable at 60 frames a second.
 

@@ -2,7 +2,7 @@
 // scenario harness (scenario_harness.h), once at start-up, as two groups under
 // the one shadow name - chapter 9's tail with the chapter byte 9, chapter 10
 // with 10 (each block reads the flag row 0x929ED0, which Scenario_Start sets
-// from the chapter; neither reads Cond_ByteFA itself). docs/scena_sc9b.md
+// from the chapter; neither reads Scenario_Chapter itself). docs/scena_sc9b.md
 // section 4.
 //
 // The clone table (tools/scenario_rows.py --unit SC9b --clones, checked
@@ -303,7 +303,7 @@ std::uint32_t GetD(std::uint32_t a) {
     return v;
 }
 
-// A rectangle of a hook's (x, z) for one area and Cond_ByteFD (0xFF: any):
+// A rectangle of a hook's (x, z) for one area and Area_ZoneId (0xFF: any):
 // the hook's arguments are drawn at its edges, one past them, or inside.
 struct Rect { std::uint16_t area; std::uint8_t fd; std::int32_t xlo, xhi, zlo, zhi; };
 const Rect kRects9[] = {
@@ -356,11 +356,11 @@ std::int32_t Around(std::int32_t lo, std::int32_t hi) {
     }
 }
 
-// A rectangle picked, its area and Cond_ByteFD seeded two times in three each.
+// A rectangle picked, its area and Area_ZoneId seeded two times in three each.
 void SeedRect(const Rect* rects, unsigned n) {
     g_rect = &rects[sh::Next() % n];
     if (sh::Often()) SetW(Game_AreaNumber_addr, g_rect->area);
-    if (g_rect->fd != 0xFF && sh::Often()) B(Cond_ByteFD_addr) = g_rect->fd;
+    if (g_rect->fd != 0xFF && sh::Often()) B(Area_ZoneId_addr) = g_rect->fd;
 }
 void ArgsRect(std::uint32_t* a) {
     if (!g_rect || !sh::Often()) return;
@@ -369,7 +369,7 @@ void ArgsRect(std::uint32_t* a) {
 }
 
 std::uint32_t AnFD() { return SH_PICK(0, 1, 2, 3, 4, 5); }
-// ObjTrio +0x8, compared with 4..6 (chapter 9) and 0..2 (chapter 10).
+// Party_Members +0x8, compared with 4..6 (chapter 9) and 0..2 (chapter 10).
 std::uint32_t ALeader8() { return sh::Next() % 8; }
 // A member's +0x89, compared with 2, 4, 5.
 std::uint32_t AKind() { return SH_PICK(2, 4, 5, 1, 3, 6); }
@@ -380,9 +380,9 @@ void Seed9(unsigned k) {
     g_k9 = k;
     g_rect = nullptr;
     for (unsigned i = 0; i < at::kCell9Count; ++i) SetD(Scena09_CellHooks_addr + 4 * i, KeyOf(kCellEntries9[i]));
-    if (sh::Often()) B(Cond_ByteFD_addr) = static_cast<unsigned char>(AnFD());
-    if (sh::Often()) B(ObjTrio_addr + 0x8) = static_cast<unsigned char>(ALeader8());
-    if (sh::Often()) B(ObjTrio_addr + at::kMemberKind) = static_cast<unsigned char>(AKind());
+    if (sh::Often()) B(Area_ZoneId_addr) = static_cast<unsigned char>(AnFD());
+    if (sh::Often()) B(Party_Members_addr + 0x8) = static_cast<unsigned char>(ALeader8());
+    if (sh::Often()) B(Party_Members_addr + at::kMemberKind) = static_cast<unsigned char>(AKind());
     if (k == k9StepHook) SeedRect(kRects9, sizeof kRects9 / sizeof kRects9[0]);
 }
 
@@ -391,7 +391,7 @@ void Args9(unsigned k, std::uint32_t* a) {
 }
 
 // After a call, beyond the harness's own, drawn from `h` alone: the area (one
-// of the hook's), Cond_ByteFD, the leader's bytes.
+// of the hook's), Area_ZoneId, the leader's bytes.
 void Disturb9(std::uint32_t h) {
     const unsigned char v = static_cast<unsigned char>(h >> 16);
     switch ((h >> 8) % 4) {
@@ -400,14 +400,14 @@ void Disturb9(std::uint32_t h) {
         SetW(Game_AreaNumber_addr, kAreas[(h >> 16) % 8]);
         break;
     }
-    case 1: B(Cond_ByteFD_addr) = static_cast<unsigned char>(v % 6); break;
-    case 2: B(ObjTrio_addr + 0x8) = static_cast<unsigned char>(v % 8); break;
-    default: B(ObjTrio_addr + at::kMemberKind) = static_cast<unsigned char>(2 + v % 4); break;
+    case 1: B(Area_ZoneId_addr) = static_cast<unsigned char>(v % 6); break;
+    case 2: B(Party_Members_addr + 0x8) = static_cast<unsigned char>(v % 8); break;
+    default: B(Party_Members_addr + at::kMemberKind) = static_cast<unsigned char>(2 + v % 4); break;
     }
 }
 
 // After every disturbance, for the step hook: the area half the time (it is
-// read again after each block's calls) and Cond_ByteFD.
+// read again after each block's calls) and Area_ZoneId.
 void Settle9() {
     if (g_k9 != k9StepHook) return;
     const std::uint32_t n = sh::Noise();
@@ -415,7 +415,7 @@ void Settle9() {
         static const std::uint16_t kAreas[] = {0x25, 0x27, 0x29, 0x2E, 0x31, 0x3B, 0x77, 0x52};
         SetW(Game_AreaNumber_addr, kAreas[(n >> 8) % 8]);
     }
-    if (n & 2) B(Cond_ByteFD_addr) = static_cast<unsigned char>((n >> 16) % 2);
+    if (n & 2) B(Area_ZoneId_addr) = static_cast<unsigned char>((n >> 16) % 2);
 }
 
 // ===========================================================================
@@ -527,7 +527,7 @@ const sh::Callee kCallees10[] = {
     // group SE's: the event op 0x handed Scena10_SpriteScript
     {SC9B_OURS(EventOp_0x), 1, {kAll}, sh::Answer::kGarbage, 0, 0},
     // group SC7's: a party member with +0x89 8 or 9 in state 2, tested in al
-    {SC9B_OURS(Scena07_PartyHas89State2), 0, {}, sh::Answer::kFlag, 0, 0},
+    {SC9B_OURS(Scena07_PartyHasGarr), 0, {}, sh::Answer::kFlag, 0, 0},
     // the item pushed as eax with al set, garbage above: bytes read (char_stats.cpp)
     {SC9B_OURS(Inventory_Count), 3, {kU8, kU8, kU8}, sh::Answer::kFlag, 0, 0},
     {SC9B_OURS(Inventory_Add), 3, {kU8, kU8, kU8}, sh::Answer::kFlag, 0, 0},
@@ -560,7 +560,7 @@ const sh::DataTable kTables10[] = {{Scena10_States_addr, at::kState10Count}, {Sc
 // Beyond the standard regions.
 const sh::Region kRegions10[] = {
     {Scena10_Shaking_addr, 2},      // Scena10_Shaking, Scena10_Slot
-    {AreaW1f_MusicCurrent_addr, 1},
+    {Area_MusicTrack_addr, 1},
     {Cond_ByteFE_addr, 1},
     {ModeFlow_AreaTransition_addr, 1},
     {Camera_ShiftY_addr, 2},
@@ -660,16 +660,16 @@ void Seed10(unsigned k) {
     g_rect = nullptr;
     for (unsigned i = 0; i < at::kObject10Count; ++i) SetD(Scena10_Objects_addr + 4 * i, KeyOf(kObjectEntries10[i]));
     // the member count bounded (Run7's copy and the searches read that many
-    // ObjTrio records), the members' bytes from the lists and the tests
+    // Party_Members records), the members' bytes from the lists and the tests
     B(Field_MemberCount_addr) = static_cast<unsigned char>(sh::Next() % 5);
     for (unsigned m = 0; m < 3; ++m) {
-        unsigned char* const r = sh::Mem(ObjTrio_addr + m * at::kObjStride);
+        unsigned char* const r = sh::Mem(Party_Members_addr + m * at::kObjStride);
         if (sh::Often()) r[at::kMemberKind] = sh::Half() ? AListedKind() : static_cast<unsigned char>(AKind());
         if (sh::Half()) r[at::kMemberState] = static_cast<unsigned char>(SH_PICK(3, 2, 0));
     }
     sh::SetPointer(MoveScript_Object_addr, sh::SpriteRecord(sh::Next()));
-    if (sh::Often()) B(Cond_ByteFD_addr) = static_cast<unsigned char>(AnFD());
-    if (sh::Often()) B(ObjTrio_addr + 0x8) = static_cast<unsigned char>(ALeader8());
+    if (sh::Often()) B(Area_ZoneId_addr) = static_cast<unsigned char>(AnFD());
+    if (sh::Often()) B(Party_Members_addr + 0x8) = static_cast<unsigned char>(ALeader8());
     if (sh::Often()) B(Field_Request_addr) = static_cast<unsigned char>(SH_PICK(0, 2, 6));
     if (sh::Half()) SetW(Transition_Busy_addr, 0);
     if (sh::Often()) SetW(MoveScript_PartyRecords_addr + 0x66, SH_PICK(0, 1, 2));
@@ -712,7 +712,7 @@ void Args10(unsigned k, std::uint32_t* a) {
 }
 
 // After a call, beyond the harness's own, drawn from `h` alone: counter 0, the
-// area, Cond_ByteFD, the shake flag and the slot, an effect's in-use byte, the
+// area, Area_ZoneId, the shake flag and the slot, an effect's in-use byte, the
 // member count and bytes, the kind-2 position, the sprite's +0xB, the request
 // byte, the hold.
 void Disturb10(std::uint32_t h) {
@@ -724,12 +724,12 @@ void Disturb10(std::uint32_t h) {
         SetW(Game_AreaNumber_addr, kAreas[(h >> 16) % 11]);
         break;
     }
-    case 2: B(Cond_ByteFD_addr) = static_cast<unsigned char>(v % 6); break;
+    case 2: B(Area_ZoneId_addr) = static_cast<unsigned char>(v % 6); break;
     case 3: B(Scena10_Shaking_addr) = static_cast<unsigned char>(v & 1); break;
     case 4: B(Scena10_Slot_addr) = static_cast<unsigned char>(v % 20); break;
     case 5: B(Effect_Objects_addr + ((h >> 12) % 20) * at::kEffectStride) = static_cast<unsigned char>(v & 3); break;
     case 6: B(Field_MemberCount_addr) = static_cast<unsigned char>(v % 5); break;
-    case 7: B(ObjTrio_addr + ((h >> 12) % 3) * at::kObjStride + at::kMemberKind) = static_cast<unsigned char>(v % 10); break;
+    case 7: B(Party_Members_addr + ((h >> 12) % 3) * at::kObjStride + at::kMemberKind) = static_cast<unsigned char>(v % 10); break;
     case 8: SetD((h >> 24) & 1 ? Field_Kind2X_addr : Field_Kind2Z_addr, GetD(Field_Kind2X_addr) ^ (static_cast<std::uint32_t>(v) << 16)); break;
     case 9: sh::Pointer(Sprite_Current_addr)[0xB] = v; break;
     case 10: B(Field_Request_addr) = static_cast<unsigned char>((h >> 24) & 1 ? 2 : v % 7); break;
@@ -738,7 +738,7 @@ void Disturb10(std::uint32_t h) {
 }
 
 // After every disturbance (two calls in three), for the functions that read a
-// cell again after a call, that cell half the time: the area and Cond_ByteFD
+// cell again after a call, that cell half the time: the area and Area_ZoneId
 // (the area entry and the hooks), counter 0 (the runs), the kind-2 position
 // (run 6), the member count (run 7), the sprite's +0xB (object 5), the step
 // (object 8 and run 7). Noise() is the recorders' stream, the same on both
@@ -752,7 +752,7 @@ void Settle10() {
     case kArriveHook: {
         static const std::uint16_t kAreas[] = {0x52, 0x5E, 0x62, 0x69, 0x78, 0x79, 0x80, 0x83, 0x84, 0x4B, 0x3A};
         if (n & 2) SetW(Game_AreaNumber_addr, kAreas[(n >> 8) % 11]);
-        if (n & 4) B(Cond_ByteFD_addr) = static_cast<unsigned char>((n >> 16) % 6);
+        if (n & 4) B(Area_ZoneId_addr) = static_cast<unsigned char>((n >> 16) % 6);
         break;
     }
     case kRun6:

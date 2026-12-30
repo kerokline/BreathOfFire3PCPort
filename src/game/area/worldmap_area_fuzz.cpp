@@ -17,7 +17,7 @@
 // The stand-ins are louder than the real callees: any call may move
 // Sprite_Current between the fuzz's two objects, a field of the object, the
 // map's mode byte, Field_Request, the two flag words, the place word, the
-// message state, Frame_Counter, Draw_PassFlags, Game_Mode, Cond_ByteFA or
+// message state, Frame_Counter, Draw_PassFlags, Game_Mode, Scenario_Chapter or
 // the leader's +0x134 - so a value ours keeps where the original reads memory
 // again (or the other way round) shows. The ones that answer a byte answer
 // garbage above it.
@@ -108,17 +108,17 @@ void Disturb() {
         Cur()[f] = f == 1 ? b % 2 : f == 3 ? b % 4 : f == 6 ? b % 6 : b;
         break;
     }
-    case 4: At(AreaW0b_MapMode_addr)[0] = static_cast<unsigned char>(v % 4 == 0 ? b : v % 3); break;
+    case 4: At(WorldMap_HudMode_addr)[0] = static_cast<unsigned char>(v % 4 == 0 ? b : v % 3); break;
     case 5: Field_Request = static_cast<unsigned char>(v % 3 == 0 ? 2 : v % 3 == 1 ? 5 : b); break;
     case 6: Field_ScriptFlags = static_cast<unsigned short>(Field_ScriptFlags ^ 0x100); break;
     case 7: Field_ScriptFlags2 = static_cast<unsigned short>(Field_ScriptFlags2 ^ 0x1000); break;
-    case 8: SetWord(At(AreaW0b_Place_addr), b); break;
-    case 9: At(AreaW0c_TailState_addr)[0] = static_cast<unsigned char>(v % 3); break;
+    case 8: SetWord(At(AreaEntry_PendingArea_addr), b); break;
+    case 9: At(FieldTail_State_addr)[0] = static_cast<unsigned char>(v % 3); break;
     case 10: Frame_Counter = h >> 6; break;
     case 11: Draw_PassFlags = static_cast<unsigned char>(Draw_PassFlags ^ 4); break;
     case 12: Game_Mode = static_cast<unsigned short>(Game_Mode ^ 1); break;
-    case 13: Cond_ByteFA = static_cast<signed char>(v % 16); break;
-    case 14: SetLong(At(ObjTrio_addr + 0x134), static_cast<std::int32_t>(h)); break;
+    case 13: Scenario_Chapter = static_cast<signed char>(v % 16); break;
+    case 14: SetLong(At(Party_Members_addr + 0x134), static_cast<std::int32_t>(h)); break;
     default: break;
     }
 }
@@ -446,16 +446,16 @@ Region g_regions[] = {
     {0x937F80, 0x18},                                         // the place word 0x937F82, Sprite_Current, Frame_Counter
     {0, 2 * kObjectBytes},                                    // g_objects (filled in at start-up)
     {Sprite_Objects_addr, at::kFieldObjectsEnd - Sprite_Objects_addr}, // the first eight Sprite_Objects
-    {ObjTrio_addr, 0x138},                                    // the leader's record to +0x137
+    {Party_Members_addr, 0x138},                                    // the leader's record to +0x137
     {0x905B80, 4},                                            // Field_StepCount
     {Area29_Cells_addr, 0x18},                                // Area29_Cells, Area29_Weights
     {0x9039A0, 4},                                            // Field_ScriptFlags
     {0x9039F0, 8},                                            // the place message's bytes 0x9039F3..0x9039F5
-    {0x8034E0, 4},                                            // Cond_ByteFA, Field_StatusBits
+    {0x8034E0, 4},                                            // Scenario_Chapter, Field_StatusBits
     {0x66C7D8, 4},                                            // Field_Request
     {0x66C7E8, 2},                                            // Game_Mode
     {0x905BA4, 2},                                            // Field_ScriptFlags2
-    {AreaW0b_MapMode_addr, 1},
+    {WorldMap_HudMode_addr, 1},
     {0x904EFC, 2},                                            // Game_AreaNumber
     {0x7E0918, 1},                                            // Draw_PassFlags
     {0x7E0670, 4},                                            // Gfx_PacketNext
@@ -513,12 +513,12 @@ void Fix() {
     if (Often()) std::memcpy(At(Area29_Cells_addr), g_area29_exe, sizeof g_area29_exe);
     if (Often()) std::memcpy(At(WorldMap33_PlateAnims_addr), g_plates_exe, sizeof g_plates_exe);
     if (Often()) std::memcpy(At(0x5EF6B0), g_drift_exe, sizeof g_drift_exe);
-    if (Often()) SetWord(At(AreaW0b_Place_addr), DA_PICK(8, 0xD, 0x60, 0x17, 0xE, 0x13, 7, 0));
+    if (Often()) SetWord(At(AreaEntry_PendingArea_addr), DA_PICK(8, 0xD, 0x60, 0x17, 0xE, 0x13, 7, 0));
 }
 
 // The box's leave test's inputs, at their edges.
 void SeedLeave(unsigned char* o) {
-    At(AreaW0b_MapMode_addr)[0] = static_cast<unsigned char>(Often() ? DA_PICK(0, 0, 1, 2) : Next());
+    At(WorldMap_HudMode_addr)[0] = static_cast<unsigned char>(Often() ? DA_PICK(0, 0, 1, 2) : Next());
     if (Often()) o[0xB] = static_cast<unsigned char>(Half() ? 0 : Next() | 1);
     if (Often()) Field_Request = static_cast<unsigned char>(DA_PICK(0, 2, 5, 1, 3));
     Field_ScriptFlags = static_cast<unsigned short>(Often() ? Field_ScriptFlags & ~0x100u : Field_ScriptFlags | 0x100u);
@@ -544,14 +544,14 @@ void Seed(unsigned k) {
         break;
     }
     case kMessage:
-        At(AreaW0c_TailState_addr)[0] = static_cast<unsigned char>(Often() ? DA_PICK(0, 0, 1, 1, 2, 0xFF, 0x80) : Next());
-        Cond_ByteFA = static_cast<signed char>(Often() ? DA_PICK(1, 2, 15, 0, 0xFF, 0x80, 0x7F, 8) : Next());
+        At(FieldTail_State_addr)[0] = static_cast<unsigned char>(Often() ? DA_PICK(0, 0, 1, 1, 2, 0xFF, 0x80) : Next());
+        Scenario_Chapter = static_cast<signed char>(Often() ? DA_PICK(1, 2, 15, 0, 0xFF, 0x80, 0x7F, 8) : Next());
         if (Often()) Field_Request = static_cast<unsigned char>(DA_PICK(2, 2, 0, 5, 3));
         break;
     case kPlateRun:
         o[1] = static_cast<unsigned char>(Next() % 5);
         if (Half()) Field_ScriptFlags2 = static_cast<unsigned short>(Field_ScriptFlags2 ^ 0x1000);
-        if (Half()) At(ObjTrio_addr + 0x9)[0] = static_cast<unsigned char>(DA_PICK(0, 1, 0xFF, 0x80));
+        if (Half()) At(Party_Members_addr + 0x9)[0] = static_cast<unsigned char>(DA_PICK(0, 1, 0xFF, 0x80));
         if (Half()) g_cell_first = static_cast<int>(DA_PICK(0xA1, 0xA0, 0xAE));
         break;
     case kPlateShow: {
@@ -559,7 +559,7 @@ void Seed(unsigned k) {
         // The place the search looks for, planted in one of the six entries:
         // the search has no bound, so it must find it there.
         const unsigned entry = Next() % 6;
-        const unsigned place = Word(At(AreaW0b_Place_addr));
+        const unsigned place = Word(At(AreaEntry_PendingArea_addr));
         SetWord(At(WorldMap33_PlateAnims_addr + entry * 4), place);
         break;
     }
@@ -573,7 +573,7 @@ void Seed(unsigned k) {
         Game_Mode = static_cast<unsigned short>(Often() ? DA_PICK(0, 2, 1, 0x101) : Next());
         if (Often()) o[7] = static_cast<unsigned char>(Half() ? 1 : DA_PICK(0, 2, 3, 4));
         if (Often()) o[0xB] = o[7];
-        if (Often()) SetLong(o + 0x18, static_cast<std::int32_t>(Word(At(AreaW0b_Place_addr)) | (Half() ? 0 : 0x10000u)));
+        if (Often()) SetLong(o + 0x18, static_cast<std::int32_t>(Word(At(AreaEntry_PendingArea_addr)) | (Half() ? 0 : 0x10000u)));
         if (Often()) Field_Request = static_cast<unsigned char>(DA_PICK(0, 5, 2));
         break;
     case kHudRun:
@@ -596,7 +596,7 @@ void Seed(unsigned k) {
         SeedLeave(o);
         break;
     case kFrameWait:
-        At(AreaW0b_MapMode_addr)[0] = static_cast<unsigned char>(Often() ? DA_PICK(2, 0, 1, 3, 0x82) : Next());
+        At(WorldMap_HudMode_addr)[0] = static_cast<unsigned char>(Often() ? DA_PICK(2, 0, 1, 3, 0x82) : Next());
         if (Half()) Field_ScriptFlags = static_cast<unsigned short>(Field_ScriptFlags ^ 0x100);
         break;
     case kBoxWait:

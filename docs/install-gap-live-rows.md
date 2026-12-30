@@ -243,8 +243,8 @@ string, or for kind 0x0F a NUL as a glyph:
 | `Battle_CommandLabels` `0x669D28..0x669D60` | `BattleWin_DrawCommandLabel` | a blank label box | D280 (captured) |
 | `Battle_CommandLabelPointers+0x1C` `0x669D7C..0x669DE0` | `BattleBanner_ShowName`, `Str_CopyN` from `BattleBanner_SetMessage`, `BattleTarget_ShowPrompt` | an empty battle banner (the kind 12 messages, DIV-0052) | D280's scope (kinds 7..12); the banner itself not in its captured table |
 | `CommuName_RecordNames+0x1C` `0x669FC0..0x66A088` | `EffectKind0F_DrawGlyph` from `EffectKind0F_LineType` | the fishing lines' NUL as glyph `0xFFDA` | **D279** (garbage; a PSP-JP crash one run in five) |
-| `CommuName_RecordNames+0x1CC` `0x66A170..0x66A228` (psx-jp) | `BattleMenu_DrawSkillList` | a blank skill-type title in battle | D280 (captured) |
-| `Encounter_SlotChance+0x24` `0x669CD4..0x669CE8` | `FieldPanel_DrawKindRow` from `Field_MembersFrame` | the name slots `0x669CD8` (the fish merchant) and `0x669CE0` (the whelp's reset name), blank | D280's scope (kinds 10, 11; the Western layer's `CharNames_ApplyMerchant` / `CharNames_Apply` write them) |
+| `CommuName_RecordNames+0x1CC` `0x66A170..0x66A228` (psx-jp) | `BattleMenu_DrawAbilityList` | a blank skill-type title in battle | D280 (captured) |
+| `Encounter_SlotChance+0x24` `0x669CD4..0x669CE8` | `FishingPanel_DrawKindRow` from `Field_MembersFrame` | the name slots `0x669CD8` (the fish merchant) and `0x669CE0` (the whelp's reset name), blank | D280's scope (kinds 10, 11; the Western layer's `CharNames_ApplyMerchant` / `CharNames_Apply` write them) |
 
 All of these are visible on a Japanese disc-only install, all are known, and all
 wait on the owner's call in D280 (a `ja-JP` layer of kinds 7..16 from the Japan

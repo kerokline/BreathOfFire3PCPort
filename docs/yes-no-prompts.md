@@ -62,7 +62,7 @@ the question, 16 spaces, `Yes No`; Manillo's 10 spaces; system message `0xF`
    window record of its own (record 21, `0x803454`, drawn by `MenuWin_Hand`
    at its `+4` / `+6`) placed by the step: `YesNoFrame` in
    `shop_states2.cpp` (help `0x49` "buy?", `0x4A` "equip it?", `0x52`
-   "sell?") and `SharedList_UseItem` `0x584470` in `field_s.cpp` (help
+   "sell?") and `SkillNotes_UseItem` `0x584470` in `field_s.cpp` (help
    `0x36`, the shared list's "use the item?"), both at window x `+ 0xE8 - 36
    * byte 0x929F0B` (1 Yes): relative to the line, `Yes` at + 216 and the
    hand at + 189 / + 225 - Menu_YesNo's original stops less one unit (218 /
@@ -72,7 +72,7 @@ the question, 16 spaces, `Yes No`; Manillo's 10 spaces; system message `0xF`
 4. **Manillo's "Want to buy anything?"** - `FishingPanel_S4Again` `0x529FA0`
    (ours, E1E's, `effect_1e.cpp`; stage 4 of the leader's state 9, which the
    panel's messages `0x43` / `0x44` now identify as Manillo's shop entry):
-   `FieldPanel_DrawMessage(8, 0x94, 0x44)` puts the text at (0x12, 0x9C),
+   `FishingPanel_DrawMessage(8, 0x94, 0x44)` puts the text at (0x12, 0x9C),
    rows 12 apart, and the hand at `(0x20, 0xAA + 12 * Sprite_Current +6)` -
    the row-1 answer of a one-row question. The English question wraps to two
    rows, so the hand points at its second. The x was already right: the

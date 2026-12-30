@@ -26,7 +26,7 @@ were disassembled from the sibling's overlay capture and compared.
 
 | PC | Name | Bytes | PSX twin | What it does |
 |---|---|---|---|---|
-| `0x441100` | `BattleParty_RunStates` | 0x3C | - | each of ObjTrio's three objects made `Field_State` / `Sprite_Current`, then its state step (the third a tail jump) |
+| `0x441100` | `BattleParty_RunStates` | 0x3C | - | each of Party_Members's three objects made `Field_State` / `Sprite_Current`, then its state step (the third a tail jump) |
 | `0x441140` | `BattleParty_UpdateScreens` | 0x33 | - | the same three, `Sprite_UpdateScreen` when +0 has bit 0 and not bit 6 |
 | `0x441180` | `BattleObj_ScriptTick` | 0x29 | `0x801DEDA0` call-anchored, *read* | `Sprite_ScriptTick` unless +0x90 bit 2, or the gate `0x904B8E` with +0x134 lacking bit 4; else al 1 |
 | `0x4411B0` | `BattleObj_ScriptTickOnce` | 0x29 | `0x801DEE08` call-anchored | the same gate before `Sprite_ScriptTickOnce` |
@@ -83,7 +83,7 @@ No twin was found for the eight without one in the table.
 The notes below are the reads; each function's comment in
 `battle_windows.cpp` is the full one.
 
-- **Party objects.** ObjTrio `0x802D40`, stride 0x14C: +0 flags (bit 0
+- **Party objects.** Party_Members `0x802D40`, stride 0x14C: +0 flags (bit 0
   running, bit 6 hidden), +1 state, +8 pose base, +0x4B current pose, +0x80
   the name, +0x90 / +0x91 status flags (bit 14 grey, 0xBFC coloured, bit 13
   the value's warning colour, bit 11 and bit 2 poses), +0x98 / +0x9A / +0xA0 /
@@ -135,7 +135,7 @@ table's `jmp [ecx*4 + 0x64DFE0]` operand in `0x4411E0`'s copy aimed at 256
 entries cycling 32 recording handlers; the three handler immediates in
 `0x597A30`'s copy aimed at three recording handlers; `0x4412B0`'s switch
 table relocated. 3,000 rounds a function: random bytes in twelve game
-regions (the packet cursor, ObjTrio and the bar bytes, the CLUT shadow rows
+regions (the packet cursor, Party_Members and the bar bytes, the CLUT shadow rows
 -2..9, the window colour, the battle's bytes `0x904AA0..0x904AEF`, the tick
 gate and the print buffer, the current window pointer, `Field_State`,
 `Sprite_Current`, the actor pointer, six enemy records, the message ring)

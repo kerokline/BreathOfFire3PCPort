@@ -29,7 +29,7 @@ game shows each kind was not traced beyond the spawners below.
 
 | Kind | Dispatcher (`Effect_KindHandlers` cell) | Table (named here, its length) | Spawned by |
 |---|---|---|---|
-| 0x28 | `EffectKind28_Run` `0x470300` (`0x6553F0`) | `EffectKind28_States` `0x6542F8` (4) | `Area42_Init` (`area_w1b.cpp`, `Cond_ByteFD` 1): `+6` = 2, the points (0x41.8, 0x10.8) and (0x4D.8, 0x10.8) |
+| 0x28 | `EffectKind28_Run` `0x470300` (`0x6553F0`) | `EffectKind28_States` `0x6542F8` (4) | `Area42_Init` (`area_w1b.cpp`, `Area_ZoneId` 1): `+6` = 2, the points (0x41.8, 0x10.8) and (0x4D.8, 0x10.8) |
 | 0x29 | `EffectKind29_Run` `0x4709E0` (`0x6553F4`) | `EffectKind29_States` `0x654310` (6) | nothing found |
 | 0x2A | `EffectKind2A_Run` `0x4710A0` (`0x6553F8`) | `EffectKind2A_States` `0x654334` (4) | nothing found |
 | 0x2B | `EffectKind2B_Run` `0x471930` (`0x6553FC`) | `EffectKind2B_States` `0x65434C` (5) | `Scena09_Run11` (`scena_sc9a.cpp`, step 2): at (0x23.8, 0x1F.8) on the ground |
@@ -99,10 +99,10 @@ ones while it is clear.
 - **`EffectKind2A_PushParty` `0x4712E0`**: for the ten x cells 0x61..0x6A,
   each at its middle (`| 0x8000`), at the z cell of `+6`'s row (two bytes at
   `0x654344 + 2 * +6`, the z and a state): `Party_MemberAt`; a member there
-  (the same two tests): its `ObjTrio` record's `+8` = 5 when the row lies past
+  (the same two tests): its `Party_Members` record's `+8` = 5 when the row lies past
   its z (`+0x38`, signed), else 1; and when that record's `+1` is 1,
   `Member_SetState2_8(member, the row's second byte)`. The answer indexes
-  `ObjTrio`: ours aborts on one past the three members (the callee answers
+  `Party_Members`: ours aborts on one past the three members (the callee answers
   0..2 or 0xFF).
 - **`EffectKind28_DrawBeam` `0x470470`** (a, b): a draw mode (page 0x3C0, 0,
   transparency 1) committed in slot 3, `EffectGte_LoadMapCamera`; an opaque

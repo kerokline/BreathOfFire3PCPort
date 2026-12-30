@@ -1194,7 +1194,7 @@ extern "C" void __cdecl Shop_PriceRate(unsigned short* rate) {
         }
     }
     if (save_menu::g.shop_flag(1) == 0) return;
-    const save_menu::U window = ScenaSc1_ShopByteB;
+    const save_menu::U window = ShopStates_ShopNumber;
     if (window == 6 || window == 7) *rate = 0x46;
 }
 

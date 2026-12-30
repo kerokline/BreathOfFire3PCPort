@@ -49,7 +49,7 @@ landed in area 121's block. Area 104's data names `Area121_PlateStart`
 (`0x61BB7C`, its plate state 0), `Area121_SteamRise` (`0x61BC40`) and its
 record 6 names `Area121_DrawDrift` (`0x6539C8`); area 104's code calls
 `Area121_DirectionTo` (`0x415406`), `Area121_MenuButton` (`0x4150C4`),
-`Area121_Request4Button` (`0x4150DE`), `Area121_TurnInput` (`0x4150F4`),
+`Area121_LookButton` (`0x4150DE`), `Area121_TurnInput` (`0x4150F4`),
 `Area121_DrawEnginePlate` (`0x4158C8`, `0x415902`, `0x415920`) and
 `Area121_SteamRise` (`0x415BC7`). The other way, area 121's code calls four
 functions in area 104's block (section 8).
@@ -90,7 +90,7 @@ own copies and table operands, and three that differ:
 
 | Function | Area 87 | Area 121 |
 |---|---|---|
-| field hook (`PlaceMessage`) | `0x174` bytes: place rows by `(row * 16 + Cond_ByteFA)` on a `0xA1` cell, else a cell record's name set (3 sets of (id, 4 items)) to four `Text_Records` rows | **`0x74` bytes, another body**: the index of the place `0x937F82` in `Area121_Places` (four u16), `Msg_OpenScript(index + 1)` (5 when none); no cell, no name set, no `AreaMap_ByteAt`. State 1 is area 87's |
+| field hook (`PlaceMessage`) | `0x174` bytes: place rows by `(row * 16 + Scenario_Chapter)` on a `0xA1` cell, else a cell record's name set (3 sets of (id, 4 items)) to four `Text_Records` rows | **`0x74` bytes, another body**: the index of the place `0x937F82` in `Area121_Places` (four u16), `Msg_OpenScript(index + 1)` (5 when none); no cell, no name set, no `AreaMap_ByteAt`. State 1 is area 87's |
 | `PlateStart` | bank `0x156` | bank **`0x158`** (area 104's plate state 0 is this same body) |
 | `DrawDrift` | `0x462` bytes: one square about the object and a grid of `MapView_ItemHalfAt` quads with u / v from `DriftUV` | **`0x295` bytes, another body** (area 104's record 6 names it too): two squares only - a flat one of half-side `(4 - b) << 8` at height 0 (texture `(b - 2) | 0xBB28A100`, slot 5), then area 87's square at height `-0x300` (`(b - 2) | 0xBB509100`, slot 4); no map items, no UV table |
 | `DrawHud` | label cell `0x803580` | `0x803580` - the same as areas 87 and 88 (area 45 `0x803584`, area 16 `0x803588`) |
@@ -146,14 +146,14 @@ area the push and step-off halves are inert. Sprite_Current is the leader.
 | PC | Name | Size | Root | What |
 |---|---|--:|---|---|
 | `0x41B9D0` | `Area121_LeaderRun` | `0x17` | `0x52FE9F` (jmp) | `Area121_LeaderStates` `0x624704` by `+2` (2; ours aborts past), called; then a tail jump to `0x4156C0` (area 104's block: `+0xA` counted down, a charge on `+0xB` by the push button) |
-| `0x41B9F0` | `Area121_LeaderControl` | `0x26B` | leader state 0 | early out on `Area121_StepOffObject`, `Field_ScriptFlags` bit 8, `Field_ScriptFlags2` bit 6, `Field_Request`, `+0xA`; with any `Field_InputHeld`, `Field_State +0x136` = 0 unless `Field_ActorStates[Field_State +0x148]` bit 5; early out on `Field_LeaderCellEvent`, `Area121_MenuButton`, `Field_LeaderTalkTest`, `Area121_Request4Button`. The old facing, `Area121_TurnInput`, the push button (word `0x903582` & `Input_Held`): neither, or `+0xB` at `0x40` - halt (`+8` back, `+0x137` = 0, `0x415640`, `+9` = `+2` = 0). The button holds the facing; a new facing more than a step away turns one step toward it (signed compares, around the wrap by 8); `+8 &= 7`. `Field_LeaderStepTarget` 1 / `0xFF`: blocked (`+0x128` = 3); 0: `Field_LeaderPushObjects` then `Area121_PushObject`, else `0x415680` (pace 3 or 4) and at pace 4 a facing change is undone, else the step (`Field_JumpStart`, `Field_JumpCheckHeight`, `+9 - 1`, `Field_LeaderStepTick`, `+0x137` = `+2` = 1) |
+| `0x41B9F0` | `Area121_LeaderControl` | `0x26B` | leader state 0 | early out on `Area121_StepOffObject`, `Field_ScriptFlags` bit 8, `Field_ScriptFlags2` bit 6, `Field_Request`, `+0xA`; with any `Field_InputHeld`, `Field_State +0x136` = 0 unless `Field_ActorStates[Field_State +0x148]` bit 5; early out on `Field_LeaderCellEvent`, `Area121_MenuButton`, `Field_LeaderTalkTest`, `Area121_LookButton`. The old facing, `Area121_TurnInput`, the push button (word `0x903582` & `Input_Held`): neither, or `+0xB` at `0x40` - halt (`+8` back, `+0x137` = 0, `0x415640`, `+9` = `+2` = 0). The button holds the facing; a new facing more than a step away turns one step toward it (signed compares, around the wrap by 8); `+8 &= 7`. `Field_LeaderStepTarget` 1 / `0xFF`: blocked (`+0x128` = 3); 0: `Field_LeaderPushObjects` then `Area121_PushObject`, else `0x415680` (pace 3 or 4) and at pace 4 a facing change is undone, else the step (`Field_JumpStart`, `Field_JumpCheckHeight`, `+9 - 1`, `Field_LeaderStepTick`, `+0x137` = `+2` = 1) |
 | `0x41BC60` | `Area121_PushObject` | `0x133` | called | area `0x79` only: object k two `Field_DirectionSteps[+8]` steps ahead (`Sprite_ObjectAt(x, z, 1)`); the push button held and k facing the leader's way: k's `+0x80 |= 1`; else `Area121_StepAround(x, z, k)` answering: the step |
 | `0x41BDA0` | `Area121_StepAround` | `0x69` | called | k `0xFF`: al 0; `+8` = `Area121_DirectionTo(x, z, k)`, then up to eight turns until `Field_LeaderStepTarget` 0 and `Sprite_ObjectAt(x, z, 0)` none: al 1 |
 | `0x41BE10` | `Area121_DirectionTo` | `0xA2` | called (and area 104's `0x415406`) | the facing from object k to (x, z) by the signs of dx, dz: (-,-) 0, (-,+) 6, (-,0) 7, (+,+) 4, (+,-) 2, (+,0) 3, (0,+) 5, else 1 |
 | `0x41BEC0` | `Area121_StepOffObject` | `0x71` | called | area `0x79` only: the object on the leader's own point; `Area121_StepAround` answering: the step, al 1 |
-| `0x41BF40` | `Area121_LeaderStep` | `0x157` | leader state 1 | `+0x137` = 1; `+9` counts down through `Field_LeaderStepTick`. At 0: `Field_Bit20Tick`, `Field_FloorDamage`; with `Field_InputFlags` bit 0 the cell under the leader - `0xAF`: `Field_ChangeArea(place, 0x903860, 0x90384C, 0x905B88)`, `0x904EE0` = 0, `0x937F98` = `0xC`, done; `0xC0`: `Area_LinkAt`. `Field_StepCount` + 1 (+ 2 on facings 2 and 6); `0x415640`; `Scenario_ArriveHook` answering (all of eax): `+2` = 0. Else `Field_Bit80Tick`, and a held direction or button goes straight on to `Area121_LeaderControl`; else `+0x137` = `+2` = 0 |
+| `0x41BF40` | `Area121_LeaderStep` | `0x157` | leader state 1 | `+0x137` = 1; `+9` counts down through `Field_LeaderStepTick`. At 0: `Field_ConfusionTick`, `Field_FloorDamage`; with `Field_InputFlags` bit 0 the cell under the leader - `0xAF`: `Field_ChangeArea(place, 0x903860, 0x90384C, 0x905B88)`, `0x904EE0` = 0, `0x937F98` = `0xC`, done; `0xC0`: `Area_LinkAt`. `Field_StepCount` + 1 (+ 2 on facings 2 and 6); `0x415640`; `Scenario_ArriveHook` answering (all of eax): `+2` = 0. Else `Field_PoisonTick`, and a held direction or button goes straight on to `Area121_LeaderControl`; else `+0x137` = `+2` = 0 |
 | `0x41C0A0` | `Area121_MenuButton` | `0x3A` | called (and `0x4150C4`) | `Field_MenuButton` pressed outside flag bit 6: `Sound_PlayEffect(0x105)`, `Field_Request` = 1, `+2` = 0, al 1 |
-| `0x41C0E0` | `Area121_Request4Button` | `0x30` | called (and `0x4150DE`) | outside flag bit 13, word `0x903586` held: `Field_Request` = 4, `+2` = 0, al 1 |
+| `0x41C0E0` | `Area121_LookButton` | `0x30` | called (and `0x4150DE`) | outside flag bit 13, word `0x903586` held: `Field_Request` = 4, `+2` = 0, al 1 |
 | `0x41C110` | `Area121_TurnInput` | `0x72` | called (and `0x4150F4`) | `Input_Held` bit 14 `+8 ^= 4`, bit 13 `+ 1`, bit 15 `- 1`, bit 12 kept; al 1 and `+8 &= 7`; none al 0 |
 
 ## 6. Effect kind 0x5C, an effect-kind-0x18 state, an object trigger
@@ -512,9 +512,9 @@ function's 6,000, 4,000 in the world map, 8,000 in the leader).
 | H65 | 121 leader | Menu: request 2 | Area121_MenuButton 2000 |
 | H66 | 121 leader | Menu: flag bit 7 | Area121_MenuButton 2007 |
 | H67 | 121 leader | Menu: held, not pressed | Area121_MenuButton 1997 |
-| H68 | 121 leader | Request4: flag bit 12 | Area121_Request4Button 1948 |
-| H69 | 121 leader | Request4: button word 1 | Area121_Request4Button 1906 |
-| H70 | 121 leader | Request4: request 5 | Area121_Request4Button 1970 |
+| H68 | 121 leader | Request4: flag bit 12 | Area121_LookButton 1948 |
+| H69 | 121 leader | Request4: button word 1 | Area121_LookButton 1906 |
+| H70 | 121 leader | Request4: request 5 | Area121_LookButton 1970 |
 | H71 | 121 leader | Turn: ^ 5 | Area121_TurnInput 2620 |
 | H72 | 121 leader | Turn: + 2 | Area121_TurnInput 2064 |
 | H73 | 121 leader | Turn: bit 11 | Area121_TurnInput 1645 |

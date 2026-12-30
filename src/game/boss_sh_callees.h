@@ -60,10 +60,10 @@ constexpr ::bof3::image::CodeVa kExitTransition4{bof3::addr::BossHook_ExitTransi
 // --- set-up 34's member pick ------------------------------------------------------
 // kPickId: now Character_IndexById[4] (symbols.toml). u8: the byte a member's +0x148 is compared with (written by scenario code)
 // kPicked: now BossSh_Picked (symbols.toml). u8 (read once as a dword): the member whose +0x148 matched; only set-up 34 writes it
-// kPartyTag: now ObjTrio (symbols.toml). member 0's +0x148, ObjTrio[0].char_index (stride 0x14C; Field_Members until stage C4)
-// kParty: now ObjTrio (symbols.toml). ObjTrio
+// kPartyTag: now Party_Members (symbols.toml). member 0's +0x148, Party_Members[0].char_index (stride 0x14C; Field_Members until stage C4)
+// kParty: now Party_Members (symbols.toml). Party_Members
 constexpr U kPartyStride = 0x14C;
-// kPartyFlags91: now ObjTrio_addr + 0x91 (symbols.toml). member 0's +0x91 (bit 0x20 read by set-up 34's event hook)
+// kPartyFlags91: now Party_Members_addr + 0x91 (symbols.toml). member 0's +0x91 (bit 0x20 read by set-up 34's event hook)
 
 // --- the enemies (0x93B960 + n * 0x128) ---------------------------------------------
 // kCurrentEnemy: now BattleE3_CurrentEnemy (symbols.toml). the enemy BattleEnemy_RunAll is running

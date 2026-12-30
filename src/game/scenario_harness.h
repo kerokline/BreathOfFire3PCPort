@@ -38,17 +38,17 @@ namespace scenario_harness {
 
 namespace at {
 
-// The chapter bytes (docs/scenario-roots.md section 2): Cond_ByteFA the
+// The chapter bytes (docs/scenario-roots.md section 2): Scenario_Chapter the
 // chapter (s8), 0x8034E1 Field_StatusBits, 0x8034E2 the chapter's state (its
 // frame dispatches on it), 0x8034E4 MoveScript_Var7 (the run a state 2
 // dispatches on), 0x8034E5 the step within a run, 0x8034E6 a word timer,
-// 0x8034E8 a word, ..., 0x8034F1 Cond_ByteFD.
+// 0x8034E8 a word, ..., 0x8034F1 Area_ZoneId.
 constexpr std::uint32_t kChapter = 0x8034E0;
 constexpr std::uint32_t kState = 0x8034E2;
 constexpr std::uint32_t kRun = 0x8034E4;            // MoveScript_Var7
 constexpr std::uint32_t kStep = 0x8034E5;
 constexpr std::uint32_t kTimer = 0x8034E6;          // u16
-constexpr std::uint32_t kByteFD = 0x8034F1;         // Cond_ByteFD
+constexpr std::uint32_t kByteFD = 0x8034F1;         // Area_ZoneId
 // The flag rows (8 bytes each; row chapter = the chapter's flags; +0xA0 the
 // story flags 0x904030) and the pointer to the current row, which
 // Scenario_Start sets to Cond_Flags + 8 * chapter.
@@ -64,7 +64,7 @@ constexpr std::uint32_t kArea = 0x904EFC;           // Game_AreaNumber, u16
 // on (an event script's count), 0x90384A / 0x90384B bytes, 0x903850 the
 // effect slot a handler just took.
 constexpr std::uint32_t kCounter = 0x903848;
-// The field and party objects: ObjTrio (three of 0x14C; Field_State points
+// The field and party objects: Party_Members (three of 0x14C; Field_State points
 // at one), Sprite_Objects (30 of 0xA4) and Sprite_ObjectsExtra (4 of 0xA4).
 constexpr std::uint32_t kObjTrio = 0x802D40;
 constexpr std::uint32_t kObjStride = 0x14C;
@@ -373,7 +373,7 @@ struct Group {
     // then the shape's defaults), filled after the seed; both passes get the
     // same.
     void (*args)(unsigned k, std::uint32_t* a) = nullptr;
-    // Added for the scenario round: the chapter, written into Cond_ByteFA
+    // Added for the scenario round: the chapter, written into Scenario_Chapter
     // (0x8034E0) every round before the seed, and the flag-row pointer
     // 0x929ED0 set to Cond_Flags + 8 * chapter, as Scenario_Start sets both.
     int chapter = 0;
@@ -434,7 +434,7 @@ std::uint32_t Pick(const std::uint32_t* values, unsigned n);
 unsigned char* Mem(std::uint32_t address);
 unsigned char* SpriteRecord(unsigned k);   // Sprite_Objects record k % 4
 unsigned char* EffectRecord(unsigned k);   // Effect_Objects record k % 20 (round thirteen)
-unsigned char* ObjectOf(unsigned k);       // ObjTrio record k % 3
+unsigned char* ObjectOf(unsigned k);       // Party_Members record k % 3
 unsigned char* FlagRow();                  // what 0x929ED0 points at
 void SetPointer(std::uint32_t cell, const void* p);
 unsigned char* Pointer(std::uint32_t cell);

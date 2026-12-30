@@ -26,8 +26,8 @@ constexpr ::bof3::image::Va kCounter{0x929F04};
 // (0..2), row 1 the window style 0x903A5A (0..3), row 2 the backdrop 0x903A5B
 // (0..3), row 3 0x903A59 and row 4 0x903A5E (0 / 1); 0x903A5C, 0x903A5D are
 // cleared with them by the defaults.
-// kSetting0: now ModeFlow_ConfigBytes (symbols.toml).
-// kSetting3: now Rest4f_Setting3 (symbols.toml).
+// kSetting0: now Config_MessageSpeed (symbols.toml).
+// kSetting3: now Config_SoundMono (symbols.toml).
 // kStyle: now Config_WindowColour (symbols.toml).
 // kBackdrop: now Config_Background (symbols.toml).
 // kSetting5C: now Rest4f_Setting5C (symbols.toml).
@@ -81,11 +81,11 @@ constexpr ::bof3::image::Va kKind0BOffset{0x653AAC};     // two s8: kind 0xB's s
 constexpr ::bof3::image::Va kKind0BRise{0x653AB0};       // s8 by +9 >> 2: kind 0xB's rise per frame
 constexpr rdata::Const kKind0BStepX{0x5C41C8};      // 4.0f
 constexpr rdata::Const kKind0BStepY{0x5C41C0};      // 2.0f
-// Kind 2: ObjTrio record 0 (0x802D40): its +2 (0x802D42), +0x27 the palette,
+// Kind 2: Party_Members record 0 (0x802D40): its +2 (0x802D42), +0x27 the palette,
 // +0x25.., +0x2A, +0x49.. the sprite fields copied; the word 0x905E62 compared
 // with 0x38; the CLUT shadow 0x80F580 (64 bytes a palette), palette 0x7B
 // (0x811440) the record's own.
-// kLeader: now ObjTrio (symbols.toml).
+// kLeader: now Party_Members (symbols.toml).
 constexpr ::bof3::image::Va kKind02Word{0x905E62};
 // kClutShadow: now Gfx_ClutStrip (symbols.toml).
 constexpr ::bof3::image::Va kClut7B{0x811440};

@@ -51,7 +51,7 @@ dispatchers jump to them through its tables
 | `0x4925C0` | `EffectKindAC_Start` | `EffectKindAC_States[0]` | `+9` = 8, `+1` up |
 | `0x4925E0` | `EffectKindAC_FadeIn` | `[1]` | R3F's gradient `0x492400` with the shade `s8(+9) * -0x20` (`imul cl`, ax; the push carries `Sprite_Current`'s upper half above it, the callee reads the byte); `+9` down; at 0 `+9` = 8 and `+1` up. `+9` running 8..1 gives the shades 0x00..0xE0 |
 | `0x492620` | `EffectKindAC_FadeOut` | `[2]` | the gradient with 0xFF while `+9` is 8, else `+9 << 5` (a byte; `Sprite_Current`'s upper 24 bits above it); `+9` down; at 0 a tail jump to `Effect_Release` |
-| `0x492680` | `EffectKindAD_Start` | `EffectKindAD_States[0]` | `+0x34` / `+0x38` the third party member's point (`ObjTrio` record 2's `+0x34` / `+0x38`, `0x80300C` / `0x803010`); `+0x3C` the ground there (`AreaMap_Elevation`, its s16 `<< 16`); the three copied to `+0xC..+0x14`; `+0x5D` 0, `+0x5E` 0x80, `+9` 0x20, `+1` up |
+| `0x492680` | `EffectKindAD_Start` | `EffectKindAD_States[0]` | `+0x34` / `+0x38` the third party member's point (`Party_Members` record 2's `+0x34` / `+0x38`, `0x80300C` / `0x803010`); `+0x3C` the ground there (`AreaMap_Elevation`, its s16 `<< 16`); the three copied to `+0xC..+0x14`; `+0x5D` 0, `+0x5E` 0x80, `+9` 0x20, `+1` up |
 | `0x492710` | `EffectKindAD_Rise` | `[1]` | `+0x3C` up 0x800000; `EffectKindAD_DrawArc(+0x34, +0xC, +0x5D, +0x5E)`; `+1` up once the counter byte `0x903848` is 0xB |
 | `0x492780` | `EffectKindAE_Start` | `EffectKindAE_States[0]` | `+0x34` 0x188000, `+0x38` 0x120000, `+0x3C` (ground + 0x800) `<< 16`; `+0x2E` 0x80, `+0x30` 0x180, `+0x32` 0, `+9` 8, `+1` up; `EffectGte_LoadMapCamera`; the point projected (a) and again 0x1000000 lower in its third word (b); `+0x32` = `Math_Ratan2(b.y - a.y, b.x - a.x) + 0x400`, each difference rounded to a float as `fstp` leaves it; sound 0x202 |
 | `0x493E50` | `EffectKindBA_Line` | `EffectKindBA_States[1]` | from the angle `+0x6C` (four `Math_Sin` / `Math_Cos` calls, `+0x6C` read again for each): d1 = `((3 sin - cos) * 3 << 13) sar 12`, d2 = `((-sin - 3 cos) * 3 << 13) sar 12`; `+0x34` / `+0x38` / `+0x3C` = `Sprite_ObjectsExtra` record 1's x + d1, z + d2, y + 0x1000000; `+0xC` its x `- (s16 +0x2E << 15) + d1`, `+0x10` / `+0x14` as `+0x38` / `+0x3C`; `EffectKindBA_DrawLine(+0x34, +0xC, 0x40)`; the word `+0x2E` up, at 0x14A sound 0x216 and `+1` up |
@@ -96,11 +96,11 @@ fourth are mode 9's table, read by mode 9's own dispatcher.
 | Table | Entries |
 |---|---|
 | `GameMode8_Steps` `0x656AB8` | `GameMode8_Enter`, `GameMode8_Frame` (E1F's), `GameMode8_Leave`, `GameMode8_TradeStep` (E1F's) |
-| `GameMode9_Steps` `0x656AC8` | `GameMode9_Enter`, `Mode8_Step5` `0x517330` (FC3's), `GameMode9_Leave` |
-| `GameMode10_Steps` `0x656AD4` | `GameMode10_Enter`, `Mode8_Step8` `0x517340` (FC3's), `GameMode9_Leave` |
+| `GameMode9_Steps` `0x656AC8` | `GameMode9_Enter`, `GameMode9_Frame` `0x517330` (FC3's), `GameMode9_Leave` |
+| `GameMode10_Steps` `0x656AD4` | `GameMode10_Enter`, `GameMode10_Frame` `0x517340` (FC3's), `GameMode9_Leave` |
 | `GameMode11_Steps` `0x656AE0` | `GameMode11_Frame`, `GameMode11_Look`, `GameMode11_LookEnd` |
 
-**For the coordinator**: FC3's `Mode8_Step5` and `Mode8_Step8` (and R2B's doc,
+**For the coordinator**: FC3's `GameMode9_Frame` and `GameMode10_Frame` (and R2B's doc,
 which calls the `Shisu_*` screen "game mode 8's step 8") read `0x656AB8` as
 one table of thirteen; they are modes 9's and 10's step 1. Their names are not
 this group's to change.
@@ -114,7 +114,7 @@ this group's to change.
 | `0x496660` | `GameMode9_Leave` | (modes 9's and 10's step 2) two sleeps; the sound bank as above, not waited for; `Transition_Start(3)` and its wait; `Game_Mode` 2, `Game_Step` 0, `Field_Request` 0; a tail jump to `Field_Frame` |
 | `0x496790` | `GameMode11_Frame` | `Mode11_ObjectFrame`, `Mode11_FieldFrame`; with `Field_Request` 0, `Game_Mode` 2 |
 | `0x4967B0` | `GameMode11_Look` | `Look_PadControl`; a tail jump to `Mode11_FieldFrame` |
-| `0x4967C0` | `GameMode11_LookEnd` | `Look_Return`, `Mode11_FieldFrame`; with the yaw word `0x929EC8` 0xFD56 and the pitch word `0x929ECC` 0x200, `Game_Step` 0 |
+| `0x4967C0` | `GameMode11_LookEnd` | `Look_Return`, `Mode11_FieldFrame`; with the pitch word `0x929EC8` 0xFD56 and the yaw word `0x929ECC` 0x200, `Game_Step` 0 |
 
 The dispatchers: `GameMode8_Run` `0x496430`, `GameMode9_Run` `0x4965C0`,
 `GameMode10_Run` `0x4966E0`, `GameMode11_Run` `0x496780`. All twelve are
@@ -138,8 +138,8 @@ even and a odd `-(s8 [i + 0x10] + s8 [i + 0xF]) << 3`; both odd `-s8 [i +
 
 | PC | Name | What |
 |---|---|---|
-| `0x4FEE70` | `Area109_SwitchPattern` | the three story flags `0x65DE60` lists (`Flags_Test` on `0x904030`) as bits 0..2, plus 1: eax 1..8. Called by E5A's `EffectKind18_09_Pattern` (twice) and the hook |
-| `0x4FEEB0` | `Area109_SwitchHook` | `Area_CellHooks`' function for area 0x6D, `(x, z)` cell bytes, al: at cell (0x1C, 6) with the leader's facing (`ObjTrio +8`) 3 and story flag 0x1C clear, the pattern mod 6 (`idiv`) written back as the three flags - each cleared, then set by its bit -, `Effect_HoldFlag1C(0xF)`, sounds 0x206 and 0x202, al 1; otherwise al 0 (the rest of eax the caller's) |
+| `0x4FEE70` | `Area109_SwitchPattern` | the three story flags `0x65DE60` lists (`Flags_Test` on `0x904030`) as bits 0..2, plus 1: eax 1..8. Called by E5A's `EffectKind18Sub09_Pattern` (twice) and the hook |
+| `0x4FEEB0` | `Area109_SwitchHook` | `Area_CellHooks`' function for area 0x6D, `(x, z)` cell bytes, al: at cell (0x1C, 6) with the leader's facing (`Party_Members +8`) 3 and story flag 0x1C clear, the pattern mod 6 (`idiv`) written back as the three flags - each cleared, then set by its bit -, `Effect_HoldFlag1C(0xF)`, sounds 0x206 and 0x202, al 1; otherwise al 0 (the rest of eax the caller's) |
 
 The pattern 1..8 mod 6 is 1..5 or 0..2: from 1..5 the flags step to the next
 pattern (bits 1..5), and from 6, 7, 8 to bits 0, 1, 2 - the switch cycles the
@@ -160,7 +160,7 @@ there for every chord end (`fadd dword [0x903820]`); ours does the same.
 | PC | Name | What |
 |---|---|---|
 | `0x510630` | `AreaMap_FrameAreaBD` | (`AreaMap_Frame`'s whole work in area 0xBD) `MapView_FocusX` / `Z` = `(0x800000 - Field_Kind2X / Z) sar 8`; with any of the three angle words moved from `Camera_AnglesDrawn`, `MapView_Redraw` 3 and both dwords copied; `Gte_RotMatrix(Camera_Angles, Camera_Matrix)`; the vector `(((FocusX >> 1) - 0x4000) & 0x7FFF) - 0x4000`, the same of `FocusZ`, `MapView_Elevation >> 1` (words, read after the matrix) through `Gte_ApplyMatrix`, plus `Camera_ShiftX`, `Camera_ShiftY` and `Camera_Distance` + 0x1194, as the translation; the matrix set; with `MapView_Redraw`, `AreaMapBD_BuildView` and the byte down |
-| `0x510780` | `AreaMapBD_BuildView` | `DrawTable_Count` 0; this buffer's lists 0 and 1 of the 0x38 `DrawLayers` emptied; the camera's octant `((Cond_AngleFB + 0x100) sar 9) & 7` picks a record of six s8 at `0x65ED48` (x0, dx a column, dx a row, z0, dz a column, dz a row); the first cell x0 - `(byte (FocusX >> 8) - 0x80)` + 0x100 and z0 likewise (the words `0x903850` / `0x903852` and `MapView_Origin`); an odd octant walks 0x38 rows of 0x1C cells, an even one 0x2C of 0x28 (the dwords `0x903854` / `0x903858`, read back as the bounds); `DrawItemPool_Top` 0. Each cell, while `DrawItemPool_Top` is below its bound (0x400): x = `row * dxr / 2 + col * dxc + x0`, z = `(row + 1) * dzr / 2 + col * dzc + z0` (the halves toward zero); the block map `0x65ED78[((x sar 4) & 0xF) \| (z & 0xF0)]` gives the map cell `((block & 0xF0) \| (z & 0xF)) * 0x60 + ((block & 0xF) << 4 \| (x & 0xF))`; its first corner projected (`Gte_LoadVertex`, `Gte_Rtps`, `Gte_StoreScreenXY` into `MapView_ScreenXY`); kept when y > 120 and -200 < x < 520, or (y < 121 or unordered) and -50 < x < 370. A kept cell takes the next draw item (`DrawItemPool_Top` up), its texture word from the area block (`(height * width + 1) / 2 + offset + tile`, as `MapView_CellTextures` reads it) through `AreaMapBD_CellTexture`, its first screen point (copied through the FPU), its other three corners (`Gte_LoadVertices3`, `Gte_Rtpt`), a link into list 0 of layer 0x37 - row (`Gpu_LinkPrim`), `Gte_StoreScreenXY3`, `Gte_PrimDepths4_10` |
+| `0x510780` | `AreaMapBD_BuildView` | `DrawTable_Count` 0; this buffer's lists 0 and 1 of the 0x38 `DrawLayers` emptied; the camera's octant `((Camera_Yaw + 0x100) sar 9) & 7` picks a record of six s8 at `0x65ED48` (x0, dx a column, dx a row, z0, dz a column, dz a row); the first cell x0 - `(byte (FocusX >> 8) - 0x80)` + 0x100 and z0 likewise (the words `0x903850` / `0x903852` and `MapView_Origin`); an odd octant walks 0x38 rows of 0x1C cells, an even one 0x2C of 0x28 (the dwords `0x903854` / `0x903858`, read back as the bounds); `DrawItemPool_Top` 0. Each cell, while `DrawItemPool_Top` is below its bound (0x400): x = `row * dxr / 2 + col * dxc + x0`, z = `(row + 1) * dzr / 2 + col * dzc + z0` (the halves toward zero); the block map `0x65ED78[((x sar 4) & 0xF) \| (z & 0xF0)]` gives the map cell `((block & 0xF0) \| (z & 0xF)) * 0x60 + ((block & 0xF) << 4 \| (x & 0xF))`; its first corner projected (`Gte_LoadVertex`, `Gte_Rtps`, `Gte_StoreScreenXY` into `MapView_ScreenXY`); kept when y > 120 and -200 < x < 520, or (y < 121 or unordered) and -50 < x < 370. A kept cell takes the next draw item (`DrawItemPool_Top` up), its texture word from the area block (`(height * width + 1) / 2 + offset + tile`, as `MapView_CellTextures` reads it) through `AreaMapBD_CellTexture`, its first screen point (copied through the FPU), its other three corners (`Gte_LoadVertices3`, `Gte_Rtpt`), a link into list 0 of layer 0x37 - row (`Gpu_LinkPrim`), `Gte_StoreScreenXY3`, `Gte_PrimDepths4_10` |
 | `0x510BB0` | `AreaMapBD_CellTexture` | `(texture, quad)`: `Gpu_SetSemiTrans(quad, 0)`; the colour 0x80 x 3; the CLUT word `(((texture sar 24) & 0xF) + 0x1E3) << 6`, the page word 0x95; the 16 x 16 tile of the texture's low byte: u from `(texture & 0xF) << 4` to + 0xF, v from `texture & 0xF0` to + 0xF |
 
 `AreaMapBD_BuildView` is the area's own form of `MapView_Build` (ours,
@@ -503,7 +503,7 @@ cases never ran; the case is drawn from bits 8 up since, and 37 is refused.
 - **Unchecked step dispatchers**: `GameMode8_Run` .. `GameMode11_Run` index
   their tables by the word `Game_Step`, unbounded; every writer of this group
   keeps it inside (steps go up by one or back to 0); the steps that are other
-  groups' (`GameMode8_Frame`, `_TradeStep`, `Mode8_Step5`, `Mode8_Step8`) were
+  groups' (`GameMode8_Frame`, `_TradeStep`, `GameMode9_Frame`, `GameMode10_Frame`) were
   not read here. Ours aborts past each table.
 - **The encounter row unchecked**: `Battle_PlaceBossActors` takes the row
   from `EventBattle_Records[0x904AAA] + 2` and reads `Encounter_Rows + 9 *
@@ -560,7 +560,7 @@ functions.
 | `BattleEnd_Finish`, `BattleLoss_ResetParty`, `BattleLoss_Restart`, `Escape_Leave` | BTS, BE1, BE4 | `BattleEnemy_ClearStates` |
 | `Field_Task` through `GameMode_Handlers[8..11]` | ours | the four dispatchers, read in place |
 | `MapCell_DrawTexQuads`, `_DrawShadedQuads`, `_DrawSpinQuads` | BE6 | `Quake_VertexLift` |
-| `EffectKind18_09_Pattern` | E5A | `Area109_SwitchPattern` |
+| `EffectKind18Sub09_Pattern` | E5A | `Area109_SwitchPattern` |
 | `Area_CellHook` `0x56E670` through `Area_CellHooks` | ours | `Area109_SwitchHook`, read in place |
 | `EffectKind18Sub41_Hold` | E6B | `EffectKind18Sub41_DrawPanels`, `_DrawRings` |
 | `AreaMap_Frame` (`g.frame_bd`) | map_layers | `AreaMap_FrameAreaBD` |

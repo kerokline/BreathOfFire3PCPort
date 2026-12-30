@@ -192,7 +192,7 @@ namespace {
 // sprite-family pointer; it is used below +0x80 only (the sprite head every
 // family shares) unless the pointer is a Sprite_Objects / Sprite_ObjectsExtra /
 // Sprite_Kind2 record. rv::As<records::PartyMember>(p) is given party members
-// (ObjTrio, Field_State).
+// (Party_Members, Field_State).
 using move_script::SetWord;
 
 using move_script::Word;
@@ -211,7 +211,7 @@ constexpr auto& LongScenaSx2 = move_script::Long;
 std::uint32_t UScenaSx2(std::int32_t v) { return static_cast<std::uint32_t>(v); }
 
 // One turn step of a camera angle word (Camera_TurnStep's and
-// Camera_TurnStepFB's shared shape, two constants apart): with a step (s8)
+// Camera_TurnYawStep's shared shape, two constants apart): with a step (s8)
 // the word plus the step, then while (the dword & 0xFFF) is short of the
 // target (as s16, the direction the step's sign gives) al 1; else - or with
 // no step - the word the target and the Light_AnglesCopy word the
@@ -670,10 +670,10 @@ extern "C" void __cdecl Flags_Toggle(unsigned char* bits, unsigned index) {
     bits[i >> 3] = static_cast<unsigned char>(bits[i >> 3] ^ (1u << (i & 7)));
 }
 
-// original 0x57C180: condition 0 - the operand equals Cond_ByteFA (PSX
+// original 0x57C180: condition 0 - the operand equals Scenario_Chapter (PSX
 // 0x8015C00C). The position is not moved.
-extern "C" unsigned char __cdecl EventCond_ByteFA(const unsigned char** at) {
-    return static_cast<unsigned char>(Cond_ByteFA) == **at;
+extern "C" unsigned char __cdecl EventCond_Chapter(const unsigned char** at) {
+    return static_cast<unsigned char>(Scenario_Chapter) == **at;
 }
 
 // original 0x57C1A0 (PSX 0x8015C034): condition 1 - Game_AreaNumber (a word) equals the operand.
@@ -690,9 +690,9 @@ extern "C" unsigned char __cdecl EventCond_Run(const unsigned char** at) {
     return static_cast<unsigned char>(MoveScript_Var7) == **at;
 }
 
-// original 0x57C210: condition 8 - the operand equals Cond_ByteFD (PSX
+// original 0x57C210: condition 8 - the operand equals Area_ZoneId (PSX
 // 0x8015C0C0).
-extern "C" unsigned char __cdecl EventCond_ByteFD(const unsigned char** at) { return Cond_ByteFD == **at; }
+extern "C" unsigned char __cdecl EventCond_Zone(const unsigned char** at) { return Area_ZoneId == **at; }
 
 // original 0x57C230 (PSX 0x8015C0E8): condition 9 - Field_StatusBits' bit 0, or its
 // complement's unless the operand is 1.
@@ -701,9 +701,9 @@ extern "C" unsigned char __cdecl EventCond_Status1(const unsigned char** at) {
     return static_cast<unsigned char>((**at == 1 ? bits : static_cast<unsigned char>(~bits)) & 1);
 }
 
-// original 0x57C250 (PSX 0x8015C12C): condition 11 - the leader's member id (ObjTrio +0x89)
+// original 0x57C250 (PSX 0x8015C12C): condition 11 - the leader's member id (Party_Members +0x89)
 // equals it.
-extern "C" unsigned char __cdecl EventCond_LeaderId(const unsigned char** at) { return ObjTrio[0].char_id == **at; }
+extern "C" unsigned char __cdecl EventCond_LeaderId(const unsigned char** at) { return Party_Members[0].char_id == **at; }
 
 // original 0x57C270 (PSX 0x8015C154): condition 12 - story flag `operand` (Flags_Test of
 // 0x904030); the answer is Flags_Test's eax.
@@ -714,9 +714,9 @@ extern "C" unsigned char __cdecl EventCond_StoryFlag(const unsigned char** at) {
 // original 0x57C290 (PSX 0x8015C188): condition 13 - KeyItem_Has(operand).
 extern "C" unsigned char __cdecl EventCond_KeyItem(const unsigned char** at) { return SH_CALL(KeyItem_Has)(**at); }
 
-// original 0x57C2B0 (PSX 0x8015C1B4): condition 14 - Cond_ByteFA (unsigned) at most the operand.
+// original 0x57C2B0 (PSX 0x8015C1B4): condition 14 - Scenario_Chapter (unsigned) at most the operand.
 extern "C" unsigned char __cdecl EventCond_ChapterAtMost(const unsigned char** at) {
-    return static_cast<unsigned char>(Cond_ByteFA) <= **at;
+    return static_cast<unsigned char>(Scenario_Chapter) <= **at;
 }
 
 // original 0x57C2D0 (PSX 0x8015C1E0): condition 15 - bit 0 of CharacterRecords[operand] +0xB.
@@ -733,17 +733,17 @@ extern "C" unsigned char __cdecl EventCond_Gene(const unsigned char** at) { retu
 // 13 is the constant 1; past 14, 0xFF.
 extern "C" int __cdecl MoveScript_Variable(unsigned char index) {
     switch (index) {
-    case 0: case 14: return Cond_ByteFA;
+    case 0: case 14: return Scenario_Chapter;
     case 1: return Game_AreaNumber;
     case 2: {
         return Long(At(Chapter_FlagRow));   // the slot's 32-bit word, a place
     }
     case 3: case 4: case 5: case 6: return At(::bof3::Img(kCounters))[index - 3];
     case 7: return MoveScript_Var7;
-    case 8: return Cond_ByteFD;
+    case 8: return Area_ZoneId;
     case 9: return Field_StatusBits & 1;
     case 10: return rv::Current<records::SpriteHead>()->script_pos;
-    case 11: return ObjTrio[0].char_id;
+    case 11: return Party_Members[0].char_id;
     case 12: return Long(At(::bof3::Img(Cond_Flags_addr) + 0xa0));
     case 13: return 1;
     default: return 0xFF;
@@ -828,67 +828,67 @@ extern "C" unsigned char __cdecl Camera_TurnStep(unsigned angle, unsigned step) 
     return TurnStep(::bof3::Img(Camera_Angles_addr), ::bof3::Img(Light_Angles_addr), ::bof3::Img(Light_AnglesCopy_addr), 0x2AA, angle, step);
 }
 
-// original 0x57C600: Camera_TurnStepFB(the angle (s16 degrees) x 4096 / 360 &
+// original 0x57C600: Camera_TurnYawStep(the angle (s16 degrees) x 4096 / 360 &
 // 0xFFF, the step (s8 degrees) x 4096 / 360) - each truncated (the imul
 // 0xB60B60B7 / add / sar 8 / add sign idiom), the step passed as the whole
 // dword the callee reads the low byte of (a step above 11 degrees wraps as
-// s8 there). al: Camera_TurnStepFB's (1 while turning). Camera_TurnToDegrees'
+// s8 there). al: Camera_TurnYawStep's (1 while turning). Camera_TurnToDegrees'
 // twin; SC2's Scena02_Scene10 tests it twice. No PSX twin paired.
-extern "C" unsigned char __cdecl Camera_TurnFBToDegrees(unsigned angle, unsigned step) {
+extern "C" unsigned char __cdecl Camera_TurnYawToDegrees(unsigned angle, unsigned step) {
     const std::int32_t s = (static_cast<std::int32_t>(static_cast<signed char>(step)) << 12) / 360;
     const std::int32_t a = ((static_cast<std::int32_t>(static_cast<short>(angle)) << 12) / 360) & 0xFFF;
-    return SH_CALL(Camera_TurnStepFB)(UScenaSx2(a), UScenaSx2(s));
+    return SH_CALL(Camera_TurnYawStep)(UScenaSx2(a), UScenaSx2(s));
 }
 
-// original 0x57C650: Camera_TurnStep for Cond_AngleFB (Camera_Angles[2]):
+// original 0x57C650: Camera_TurnStep for Camera_Yaw (Camera_Angles[2]):
 // the step, the test, and at the end the word the angle and
 // Light_AnglesCopy[2] = Light_Angles[2] (0x90359C) + the angle - 0x200. al
-// 1 while turning. Camera_TurnFBToDegrees' one callee. No PSX twin paired.
-extern "C" unsigned char __cdecl Camera_TurnStepFB(unsigned angle, unsigned step) {
-    return TurnStep(::bof3::Img(Cond_AngleFB_addr), ::bof3::Img(Light_Angles_addr) + 0x4, ::bof3::Img(Light_AnglesCopy_addr) + 0x4, -0x200, angle, step);
+// 1 while turning. Camera_TurnYawToDegrees' one callee. No PSX twin paired.
+extern "C" unsigned char __cdecl Camera_TurnYawStep(unsigned angle, unsigned step) {
+    return TurnStep(::bof3::Img(Camera_Yaw_addr), ::bof3::Img(Light_Angles_addr) + 0x4, ::bof3::Img(Light_AnglesCopy_addr) + 0x4, -0x200, angle, step);
 }
 
-// original 0x57C6B0: Cond_AngleFB eased toward an angle (s16 degrees, as a
+// original 0x57C6B0: Camera_Yaw eased toward an angle (s16 degrees, as a
 // 4096-step circle) over frames. While frames are left (0x905B9C): the 16.16
-// accumulator 0x905B98 plus the step 0x905B78, its high word to Cond_AngleFB,
+// accumulator 0x905B98 plus the step 0x905B78, its high word to Camera_Yaw,
 // one frame less, al 1 while any are left. Else, with Sprite_Kind2 +0x84's
-// Field_MoveSpeeds entry 0: Cond_AngleFB the angle at once, al 0. Else the
+// Field_MoveSpeeds entry 0: Camera_Yaw the angle at once, al 0. Else the
 // frames 0x80 / (the speed x 4, or x 8 unless Sprite_Kind2 +8 is 2 or 6, as
-// a byte), times the second argument (s8); the accumulator Cond_AngleFB <<
-// 16; the step ((the angle - (Cond_AngleFB & 0x7FF)) << 16) / the frames; al
+// a byte), times the second argument (s8); the accumulator Camera_Yaw <<
+// 16; the step ((the angle - (Camera_Yaw & 0x7FF)) << 16) / the frames; al
 // 1 unless the frames are 0. Where the original divides by 0 (a byte product
 // of 0, a second argument of 0) or overflows (-2^31 / -1) it faults; ours
 // aborts. No PSX twin paired.
-extern "C" unsigned char __cdecl Camera_EaseAngleFB(unsigned angle_arg, unsigned frames_arg) {
+extern "C" unsigned char __cdecl Camera_EaseYaw(unsigned angle_arg, unsigned frames_arg) {
     std::int32_t left = static_cast<std::int32_t>(ScenaSx_EaseLeft);
     const unsigned char speed = Field_MoveSpeeds[Sprite_Kind2.speed];
     if (left != 0) {
         const std::int32_t acc = static_cast<std::int32_t>(static_cast<std::uint32_t>(CameraTurn_Angles[2]) +
                                                            static_cast<std::uint32_t>(CameraTurn_Steps[2]));
         CameraTurn_Angles[2] = acc;
-        SetWord(move_script::At(::bof3::Img(Cond_AngleFB_addr)), static_cast<std::uint32_t>(acc >> 16));
+        SetWord(move_script::At(::bof3::Img(Camera_Yaw_addr)), static_cast<std::uint32_t>(acc >> 16));
         --left;
         ScenaSx_EaseLeft = left;
         return left != 0 ? 1 : 0;
     }
     if (speed == 0) {
-        SetWord(move_script::At(::bof3::Img(Cond_AngleFB_addr)), static_cast<std::uint32_t>(Degrees(static_cast<short>(angle_arg))));
+        SetWord(move_script::At(::bof3::Img(Camera_Yaw_addr)), static_cast<std::uint32_t>(Degrees(static_cast<short>(angle_arg))));
         return 0;
     }
     const unsigned char mode = Sprite_Kind2.direction;
     const int per = mode == 2 || mode == 6 ? 4 : 8;
     const auto product = static_cast<unsigned char>(per * S8(speed));
-    if (product == 0) bof3::Fatal("Camera_EaseAngleFB: 0x80 / 0 (speed byte 0x%X): the original faults", speed);
+    if (product == 0) bof3::Fatal("Camera_EaseYaw: 0x80 / 0 (speed byte 0x%X): the original faults", speed);
     const std::int32_t frames = 0x80 / product;
-    const auto cur = static_cast<short>(Word(move_script::At(::bof3::Img(Cond_AngleFB_addr))));
+    const auto cur = static_cast<short>(Word(move_script::At(::bof3::Img(Camera_Yaw_addr))));
     const std::int32_t total = static_cast<std::int32_t>(static_cast<std::uint32_t>(frames) *
                                                          static_cast<std::uint32_t>(S8(static_cast<unsigned char>(frames_arg))));
     CameraTurn_Angles[2] = static_cast<std::int32_t>(static_cast<std::uint32_t>(cur) << 16);
     const std::int32_t target = Degrees(static_cast<short>(angle_arg));
     ScenaSx_EaseLeft = total;
     const auto num = static_cast<std::int32_t>(static_cast<std::uint32_t>(target - (cur & 0x7FF)) << 16);
-    if (total == 0) bof3::Fatal("Camera_EaseAngleFB: a step over 0 frames (second argument 0): the original faults");
-    if (num == INT32_MIN && total == -1) bof3::Fatal("Camera_EaseAngleFB: -2^31 / -1: the original faults");
+    if (total == 0) bof3::Fatal("Camera_EaseYaw: a step over 0 frames (second argument 0): the original faults");
+    if (num == INT32_MIN && total == -1) bof3::Fatal("Camera_EaseYaw: -2^31 / -1: the original faults");
     CameraTurn_Steps[2] = num / total;
     return 1;
 }
@@ -933,42 +933,42 @@ extern "C" void __cdecl ScriptFlags_Set40(void) {
 }
 
 // original 0x57C7E0 (MoveScript_Flow 0x57701D, Scena03_Scene5 0x5438DC; PSX 0x8015CAA8): bit 6
-// of the three party objects' first byte cleared - ObjTrio_SetBit40's inverse.
-extern "C" void __cdecl ObjTrio_ClearBit40(void) {
-    ObjTrio[0].flags &= 0xBF;
-    ObjTrio[1].flags &= 0xBF;
-    ObjTrio[2].flags &= 0xBF;
+// of the three party objects' first byte cleared - Party_Members_SetBit40's inverse.
+extern "C" void __cdecl Party_Members_ClearBit40(void) {
+    Party_Members[0].flags &= 0xBF;
+    Party_Members[1].flags &= 0xBF;
+    Party_Members[2].flags &= 0xBF;
 }
 
 // original 0x57C810 (PSX 0x8015CAF0): bit 6 of three objects' first byte.
-extern "C" void __cdecl ObjTrio_SetBit40(void) {
-    ObjTrio[0].flags |= 0x40;
-    ObjTrio[1].flags |= 0x40;
-    ObjTrio[2].flags |= 0x40;
+extern "C" void __cdecl Party_Members_SetBit40(void) {
+    Party_Members[0].flags |= 0x40;
+    Party_Members[1].flags |= 0x40;
+    Party_Members[2].flags |= 0x40;
 }
 
 // original 0x57C840: what Sprite_Current is (PSX 0x8015CB38): 2 Sprite_Kind2,
-// 1 one of the three ObjTrio objects, 0 one of the 30 Sprite_Objects, 3 one of
+// 1 one of the three Party_Members objects, 0 one of the 30 Sprite_Objects, 3 one of
 // the four Sprite_ObjectsExtra.
 // As the original has it: anything else returns the pointer itself.
 extern "C" int __cdecl MoveScript_ObjectKind(void) {
     const std::uint32_t sprite = AddressMoveCmds(Sprite_Current);
     if (sprite == AddressMoveCmds(rv::Bytes(&Sprite_Kind2))) return 2;
-    const std::uint32_t trio = AddressMoveCmds(rv::Bytes(ObjTrio));
+    const std::uint32_t trio = AddressMoveCmds(rv::Bytes(Party_Members));
     if (sprite == trio || sprite == trio + 0x14C || sprite == trio + 0x298) return 1;
     if (sprite >= AddressMoveCmds(rv::Bytes(Sprite_Objects)) && sprite < AddressMoveCmds(rv::Bytes(Sprite_Objects)) + (Sprite_Objects_count * sizeof(records::SpriteObject))) return 0;
     if (sprite >= AddressMoveCmds(rv::Bytes(Sprite_ObjectsExtra)) && sprite < AddressMoveCmds(rv::Bytes(Sprite_ObjectsExtra)) + (Sprite_ObjectsExtra_count * sizeof(records::SpriteObject))) return 3;
     return static_cast<int>(sprite);
 }
 
-// original 0x57C8A0 (PSX 0x8015CC04): party member m's field object (ObjTrio + m * 0x14C, m
+// original 0x57C8A0 (PSX 0x8015CC04): party member m's field object (Party_Members + m * 0x14C, m
 // the first argument's low byte, unchecked): state +1 2, sub-state +2 8, +3 0,
 // +0xB the second argument's low byte - Field_TileTurn's state 2 / 8 for a
 // member by index. Area 51 passes 1; areas 148, EffectKind28_PushParty 0x4703F0,
 // EffectKind2A_PushParty 0x4712E0 and 0x4849A0 pass 2 or a table byte. PSX 0x8015CC04
 // (pairs_propagated "call").
 extern "C" void __cdecl Member_SetState2_8(unsigned member, unsigned value) {
-    unsigned char* const o = rv::Bytes(&ObjTrio[member & 0xFF]);
+    unsigned char* const o = rv::Bytes(&Party_Members[member & 0xFF]);
     o[1] = 2;
     o[2] = 8;
     o[3] = 0;
@@ -992,8 +992,8 @@ extern "C" unsigned char __cdecl MoveCmd_OpE9(unsigned char* object, signed char
 // Field_MoveSpeeds[object +4]; 0 answers al 0 at once. Else +9 0; the steps
 // +0xB max(|a|, |b|) less 1 (0 for none); the frames +0xA 16 / speed; the
 // rise +0x14 c << 8; then the kind-2 object (MoveScript_ObjectKind 2) takes
-// Field_Kind2X / Z (a, b halves past Sprite_Kind2's x / z), MoveScript_
-// F3Divisor speed * 8, MoveScript_FAWord 0 and state 2; any other the
+// Field_Kind2X / Z (a, b halves past Sprite_Kind2's x / z), MapView_FollowStep
+// speed * 8, MapView_FollowRise 0 and state 2; any other the
 // velocity +0xC / +0x10 (a << 15) / (frames * steps), (b << 15) / .. (both 0
 // with no steps) and state 1. al 1.
 // As the original has it: the frames are read again after the call; a speed
@@ -1013,8 +1013,8 @@ extern "C" unsigned char __cdecl MoveCmd_OpE9Start(unsigned char* object, signed
     if (SH_CALL(MoveScript_ObjectKind)() == 2) {
         Field_Kind2Z = static_cast<std::int32_t>(static_cast<U>(sb) << 15) + Sprite_Kind2.z;
         Field_Kind2X = static_cast<std::int32_t>(static_cast<U>(sa) << 15) + Sprite_Kind2.x;
-        MoveScript_F3Divisor = static_cast<unsigned short>(speed << 3);
-        MoveScript_FAWord = 0;
+        MapView_FollowStep = static_cast<unsigned short>(speed << 3);
+        MapView_FollowRise = 0;
         Sc()[4] = 2;
         return 1;
     }
@@ -1238,11 +1238,11 @@ void EventCond_Inject() {
     BOF3_INJECT(Flags_Clear);
     BOF3_INJECT(Flags_Test);
     BOF3_INJECT(Flags_Toggle);
-    BOF3_INJECT(EventCond_ByteFA);
+    BOF3_INJECT(EventCond_Chapter);
     BOF3_INJECT(EventCond_Area);
     BOF3_INJECT(EventCond_Flag);
     BOF3_INJECT(EventCond_Run);
-    BOF3_INJECT(EventCond_ByteFD);
+    BOF3_INJECT(EventCond_Zone);
     BOF3_INJECT(EventCond_Status1);
     BOF3_INJECT(EventCond_LeaderId);
     BOF3_INJECT(EventCond_StoryFlag);
@@ -1261,13 +1261,13 @@ void EventCond_Inject() {
     BOF3_INJECT(Sprite_FaceDirection);
     BOF3_INJECT(Camera_TurnToDegrees);
     BOF3_INJECT(Camera_TurnStep);
-    BOF3_INJECT(Camera_TurnFBToDegrees);
-    BOF3_INJECT(Camera_TurnStepFB);
-    BOF3_INJECT(Camera_EaseAngleFB);
+    BOF3_INJECT(Camera_TurnYawToDegrees);
+    BOF3_INJECT(Camera_TurnYawStep);
+    BOF3_INJECT(Camera_EaseYaw);
     BOF3_INJECT(ScriptFlags_Clear40);
     BOF3_INJECT(ScriptFlags_Set40);
-    BOF3_INJECT(ObjTrio_ClearBit40);
-    BOF3_INJECT(ObjTrio_SetBit40);
+    BOF3_INJECT(Party_Members_ClearBit40);
+    BOF3_INJECT(Party_Members_SetBit40);
     BOF3_INJECT(MoveScript_ObjectKind);
     BOF3_INJECT(Member_SetState2_8);
     BOF3_INJECT(MoveCmd_OpE9);

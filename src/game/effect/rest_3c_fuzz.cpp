@@ -112,7 +112,7 @@ const bh::Clone kAll61[] = {
     C("Effect_AsAbility5ARaiseStat1", 0x44D080, 0x19, kCalls44D080, BH_N(kCalls44D080), BH_FN(Effect_AsAbility5ARaiseStat1), 0xFF),   // slot 54
     C("Effect_AsAbility5C", 0x44D0A0, 0x15, kCalls44D0A0, BH_N(kCalls44D0A0), BH_FN(Effect_AsAbility5C), 0xFFFFFFFFu),   // slot 55
     C("Effect_AsAbility64", 0x44D0C0, 0x15, kCalls44D0C0, BH_N(kCalls44D0C0), BH_FN(Effect_AsAbility64), 0xFFFFFFFFu),   // slot 56
-    C("Effect_AsAbility57Inflict10", 0x44D0E0, 0x19, kCalls44D0E0, BH_N(kCalls44D0E0), BH_FN(Effect_AsAbility57Inflict10), 0xFF),   // slot 57
+    C("Effect_AsAbility57InflictSilence", 0x44D0E0, 0x19, kCalls44D0E0, BH_N(kCalls44D0E0), BH_FN(Effect_AsAbility57InflictSilence), 0xFF),   // slot 57
     C("Effect_AsAbility61", 0x44D100, 0x15, kCalls44D100, BH_N(kCalls44D100), BH_FN(Effect_AsAbility61), 0xFFFFFFFFu),   // slot 58
     C("Effect_AsAbility46", 0x44D120, 0x15, kCalls44D120, BH_N(kCalls44D120), BH_FN(Effect_AsAbility46), 0xFFFFFFFFu),   // slot 59
     C("Effect_AsAbility67", 0x44D140, 0x15, kCalls44D140, BH_N(kCalls44D140), BH_FN(Effect_AsAbility67), 0xFFFFFFFFu),   // slot 60
@@ -123,15 +123,15 @@ const bh::Clone kAll61[] = {
     C("Effect_ActorHpDamage1", 0x44D240, 0x15, kCalls44D240, BH_N(kCalls44D240), BH_FN(Effect_ActorHpDamage1), 0xFFFFFFFFu),   // slot 65
     C("Effect_ActorHpDamage2", 0x44D260, 0x15, kCalls44D260, BH_N(kCalls44D260), BH_FN(Effect_ActorHpDamage2), 0xFFFFFFFFu),   // slot 66
     C("Effect_InflictStatus4", 0x44D280, 0x9, kCalls44D280, BH_N(kCalls44D280), BH_FN(Effect_InflictStatus4), 0xFF),   // slot 67
-    C("Effect_DamageInflict40", 0x44D290, 0x98, kCalls44D290, BH_N(kCalls44D290), BH_FN(Effect_DamageInflict40), 0),   // slot 68
-    C("Effect_InflictStatus8", 0x44D330, 0x9, kCalls44D330, BH_N(kCalls44D330), BH_FN(Effect_InflictStatus8), 0xFF),   // slot 69
-    C("Effect_InflictStatus80", 0x44D340, 0xC, kCalls44D340, BH_N(kCalls44D340), BH_FN(Effect_InflictStatus80), 0xFF),   // slot 70
-    C("Effect_InflictStatus20", 0x44D350, 0xE, kCalls44D350, BH_N(kCalls44D350), BH_FN(Effect_InflictStatus20), 0xFF),   // slot 71
+    C("Effect_DamageInflictSleep", 0x44D290, 0x98, kCalls44D290, BH_N(kCalls44D290), BH_FN(Effect_DamageInflictSleep), 0),   // slot 68
+    C("Effect_InflictBlind", 0x44D330, 0x9, kCalls44D330, BH_N(kCalls44D330), BH_FN(Effect_InflictBlind), 0xFF),   // slot 69
+    C("Effect_InflictPoison", 0x44D340, 0xC, kCalls44D340, BH_N(kCalls44D340), BH_FN(Effect_InflictPoison), 0xFF),   // slot 70
+    C("Effect_InflictConfusion", 0x44D350, 0xE, kCalls44D350, BH_N(kCalls44D350), BH_FN(Effect_InflictConfusion), 0xFF),   // slot 71
     C("Effect_Heal5Ap1", 0x44D360, 0x26, nullptr, 0, BH_FN(Effect_Heal5Ap1), 0),   // slot 72
     C("Effect_Attack80", 0x44D390, 0x8C, kCalls44D390, BH_N(kCalls44D390), BH_FN(Effect_Attack80), 0),   // slot 73
     C("Effect_FlagActorPair", 0x44D420, 0x22, kCalls44D420, BH_N(kCalls44D420), BH_FN(Effect_FlagActorPair), 0xFFFFFFFFu),   // slot 74
     C("Effect_TargetRecalcParty", 0x44D450, 0x12B, kCalls44D450, BH_N(kCalls44D450), BH_FN(Effect_TargetRecalcParty), 0),   // slot 75
-    C("Effect_Inflict40Heal20Ap4", 0x44D580, 0x37, kCalls44D580, BH_N(kCalls44D580), BH_FN(Effect_Inflict40Heal20Ap4), 0),   // slot 76
+    C("Effect_InflictSleepHeal20Ap4", 0x44D580, 0x37, kCalls44D580, BH_N(kCalls44D580), BH_FN(Effect_InflictSleepHeal20Ap4), 0),   // slot 76
     C("Effect_Heal1", 0x44D5C0, 0xC, nullptr, 0, BH_FN(Effect_Heal1), 0),   // slot 77
     C("Effect_Heal80", 0x44D5D0, 0xC, nullptr, 0, BH_FN(Effect_Heal80), 0),   // slot 78
     C("Effect_Heal240", 0x44D5E0, 0xC, nullptr, 0, BH_FN(Effect_Heal240), 0),   // slot 79
@@ -141,15 +141,15 @@ const bh::Clone kAll61[] = {
     C("Effect_AsAbility63", 0x44D680, 0x15, kCalls44D680, BH_N(kCalls44D680), BH_FN(Effect_AsAbility63), 0xFFFFFFFFu),   // slot 83
     C("Effect_CureBFCHealMax", 0x44D6A0, 0x18, kCalls44D6A0, BH_N(kCalls44D6A0), BH_FN(Effect_CureBFCHealMax), 0xFFFFFFFFu),   // slot 84
     C("Effect_Heal5", 0x44D6C0, 0xC, nullptr, 0, BH_FN(Effect_Heal5), 0),   // slot 85
-    C("Effect_EnemyRaiseAAAE", 0x44D6D0, 0x9E, kCalls44D6D0, BH_N(kCalls44D6D0), BH_FN(Effect_EnemyRaiseAAAE), 0),   // slot 87
+    C("Effect_EnemyRaiseDropRows", 0x44D6D0, 0x9E, kCalls44D6D0, BH_N(kCalls44D6D0), BH_FN(Effect_EnemyRaiseDropRows), 0),   // slot 87
     C("Effect_AttackNoKill", 0x44D770, 0x6D, kCalls44D770, BH_N(kCalls44D770), BH_FN(Effect_AttackNoKill), 0),   // slot 88
     C("Effect_HalveTargetHp", 0x44D7E0, 0x6A, kCalls44D7E0, BH_N(kCalls44D7E0), BH_FN(Effect_HalveTargetHp), 0),   // slot 89
-    C("Effect_Inflict800Unguarded", 0x44D850, 0x59, kCalls44D850, BH_N(kCalls44D850), BH_FN(Effect_Inflict800Unguarded), 0),   // slot 90
+    C("Effect_InflictEggUnguarded", 0x44D850, 0x59, kCalls44D850, BH_N(kCalls44D850), BH_FN(Effect_InflictEggUnguarded), 0),   // slot 90
     C("Effect_DamageAllHp", 0x44D8B0, 0x6F, kCalls44D8B0, BH_N(kCalls44D8B0), BH_FN(Effect_DamageAllHp), 0),   // slot 91
     C("Effect_RandomPowerAttack", 0x44D920, 0xA5, kCalls44D920, BH_N(kCalls44D920), BH_FN(Effect_RandomPowerAttack), 0),   // slot 92
     C("Effect_TargetFlag2000", 0x44D9D0, 0x99, kCalls44D9D0, BH_N(kCalls44D9D0), BH_FN(Effect_TargetFlag2000), 0xFFFFFFFFu),   // slot 93
     C("Effect_SureHitHalfDamage", 0x44DA70, 0xCD, kCalls44DA70, BH_N(kCalls44DA70), BH_FN(Effect_SureHitHalfDamage), 0),   // slot 94
-    C("Effect_EnemyDouble94And96", 0x44DB40, 0x7D, kCalls44DB40, BH_N(kCalls44DB40), BH_FN(Effect_EnemyDouble94And96), 0),   // slot 95
+    C("Effect_EnemyDoubleZennyExp", 0x44DB40, 0x7D, kCalls44DB40, BH_N(kCalls44DB40), BH_FN(Effect_EnemyDoubleZennyExp), 0),   // slot 95
     C("Effect_DropFromTurnOrder", 0x44DBC0, 0x50, kCalls44DBC0, BH_N(kCalls44DBC0), BH_FN(Effect_DropFromTurnOrder), 0),   // slot 96
     C("Effect_FlushTurnOrder", 0x44DC10, 0x84, kCalls44DC10, BH_N(kCalls44DC10), BH_FN(Effect_FlushTurnOrder), 0),   // slot 97
     C("Effect_RaiseStat4By10", 0x44DCA0, 0x1D, kCalls44DCA0, BH_N(kCalls44DCA0), BH_FN(Effect_RaiseStat4By10), 0),   // slot 98
@@ -158,8 +158,8 @@ const bh::Clone kAll61[] = {
     C("Effect_HealAndCureBFC", 0x44DDD0, 0x30, kCalls44DDD0, BH_N(kCalls44DDD0), BH_FN(Effect_HealAndCureBFC), 0),   // slot 101
     C("Effect_RestoreAp10", 0x44DE00, 0x16, nullptr, 0, BH_FN(Effect_RestoreAp10), 0),   // slot 102
     C("Effect_MultiHit", 0x44DE20, 0xCA, kCalls44DE20, BH_N(kCalls44DE20), BH_FN(Effect_MultiHit), 0),   // slot 103
-    C("Effect_SkillDamageLessDef", 0x44DEF0, 0x8C, kCalls44DEF0, BH_N(kCalls44DEF0), BH_FN(Effect_SkillDamageLessDef), 0),   // slot 104
-    C("Effect_HalfDamageInflict20", 0x44DF80, 0x41, kCalls44DF80, BH_N(kCalls44DF80), BH_FN(Effect_HalfDamageInflict20), 0),   // slot 105
+    C("Effect_AbilityDamageLessDef", 0x44DEF0, 0x8C, kCalls44DEF0, BH_N(kCalls44DEF0), BH_FN(Effect_AbilityDamageLessDef), 0),   // slot 104
+    C("Effect_HalfDamageInflictConfusion", 0x44DF80, 0x41, kCalls44DF80, BH_N(kCalls44DF80), BH_FN(Effect_HalfDamageInflictConfusion), 0),   // slot 105
     C("Effect_ActorStepThenHpToOne", 0x44DFD0, 0x28D, kCalls44DFD0, BH_N(kCalls44DFD0), BH_FN(Effect_ActorStepThenHpToOne), 0),   // slot 106
     C("Effect_ActorFlag8000", 0x44E260, 0x4E, kCalls44E260, BH_N(kCalls44E260), BH_FN(Effect_ActorFlag8000), 0),   // slot 107
     C("Effect_ActorFlag40Count", 0x44E2B0, 0x76, kCalls44E2B0, BH_N(kCalls44E2B0), BH_FN(Effect_ActorFlag40Count), 0),   // slot 108
@@ -193,7 +193,7 @@ U RecordEffect(const U* a, U answer) {
 // loop copies to +0xA0 after it: the stand-in notes one member's block (the
 // first loop's copy, compared) and moves it.
 U StatModsEffect(const U*, U answer) {
-    unsigned char* const m = Mem(ObjTrio_addr + (bh::Noise() % 3) * at::kPartyStride + 0xC0);
+    unsigned char* const m = Mem(Party_Members_addr + (bh::Noise() % 3) * at::kPartyStride + 0xC0);
     bh::NoteBytes(m, 32);
     bh::FillBytes(m, 32);
     return answer;
@@ -209,7 +209,7 @@ U CalcEffect(const U* a, U answer) {
     if (n % 3 == 0) return answer;
     const unsigned t = a[1] & 0xFF;
     if (t > 10) return answer;
-    const unsigned hp = t < 3 ? Word(Mem(ObjTrio_addr + t * at::kPartyStride + 0x98)) : Word(Mem(Battle_Enemies_addr + (t - 3) * at::kEnemyStride + 0xA4));
+    const unsigned hp = t < 3 ? Word(Mem(Party_Members_addr + t * at::kPartyStride + 0x98)) : Word(Mem(Battle_Enemies_addr + (t - 3) * at::kEnemyStride + 0xA4));
     static const unsigned kPick[] = {0, 1, 0xFFFFFFFFu, 0, 1};
     const unsigned k = (n >> 4) % 5;
     const unsigned v = k < 2 ? kPick[k] : hp + kPick[k];   // k 2..4: HP - 1, HP, HP + 1
@@ -221,9 +221,9 @@ U CalcEffect(const U* a, U answer) {
 // ours): each read of the callee's (capstone, 2026-10-04).
 const bh::Callee kCallees[] = {
     // ours, not in the standard sets.
-    // Effect_SkillDamage 0x44ED10: `caster` unread; the target handed on (push ebx) to the affinity helpers and
+    // Effect_AbilityDamage 0x44ED10: `caster` unread; the target handed on (push ebx) to the affinity helpers and
     // compared as a byte (cmp bl, cl; and ebx, 0xFF); power `and ecx, 0xFFFF`; psi `mov cl, byte [esp + 0x18]`
-    {"Effect_SkillDamage", bof3::addr::Effect_SkillDamage, KeyOf(&::Effect_SkillDamage), 4, {0, kU8, kU16, kU8},
+    {"Effect_AbilityDamage", bof3::addr::Effect_AbilityDamage, KeyOf(&::Effect_AbilityDamage), 4, {0, kU8, kU16, kU8},
      bh::Answer::kGarbage, 0, 0},
     // Effect_HealAmount 0x44F130: `caster` unread; the target `cmp al, 2` then `and eax, 0xFF`
     {"Effect_HealAmount", bof3::addr::Effect_HealAmount, KeyOf(&::Effect_HealAmount), 2, {0, kU8}, bh::Answer::kGarbage, 0, 0},
@@ -245,7 +245,7 @@ const bh::Callee kCallees[] = {
     {"0x44CF60", at::kFlag200.v, at::kFlag200.v, 0, {}, bh::Answer::kGarbage, 0, 0},
     // R3D's (ours; rows keyed by address)
     // 0x44F1D0 (target, status): cmp bl, 2 and and esi, 0xFF on the target, handed on whole to callees that read
-    // its byte; Effect_Inflict40Heal20Ap4 pushes eax with the caller's upper bytes
+    // its byte; Effect_InflictSleepHeal20Ap4 pushes eax with the caller's upper bytes
     {"0x44F1D0", at::kInflictStatus.v, at::kInflictStatus.v, 2, {kU8, kAll}, bh::Answer::kGarbage, 0, 0},
     {"0x44F650", at::kRaiseStat.v, at::kRaiseStat.v, 2, {kAll, kAll}, bh::Answer::kGarbage, 0, 0},
     {"0x44FBB0", at::kRaiseByAbility.v, at::kRaiseByAbility.v, 1, {kAll}, bh::Answer::kFlag, 0, 0},
@@ -267,7 +267,7 @@ const bh::Region kRegions[] = {
 const bh::Clone* g_cur = nullptr;   // the Run's clones (for Seed and Disturb)
 U g_base = 0;                       // the clone the round runs
 
-unsigned char* Member(unsigned n) { return Mem(ObjTrio_addr + (n % 3) * at::kPartyStride); }
+unsigned char* Member(unsigned n) { return Mem(Party_Members_addr + (n % 3) * at::kPartyStride); }
 unsigned char* EnemyObj(unsigned n) { return Mem(Battle_Enemies_addr + (n % 8) * at::kEnemyStride); }
 unsigned char* CharRecord(unsigned c) { return Mem(CharacterRecords_addr + c * at::kCharStride); }
 std::uint16_t Word16(std::initializer_list<U> often) {
@@ -282,7 +282,7 @@ unsigned char Byte8(std::initializer_list<U> often) {
 }
 
 // The target each slot can take: 0..10, but a member only for the turn-order
-// flush (it writes +0x134 by ObjTrio's stride) and an enemy only for the two
+// flush (it writes +0x134 by Party_Members's stride) and an enemy only for the two
 // that write the enemy (target - 3) with no member branch - past those the
 // original writes outside its records and ours aborts.
 unsigned char TargetFor(U base, U v) {
@@ -334,8 +334,8 @@ void Seed(unsigned k) {
     }
     // the multi-hit count, the turn order's cursor, end and slots
     Mem(Rest3c_Hits_addr)[0] = static_cast<unsigned char>(bh::Often() ? bh::Next() % 10 : bh::Next() % 21);
-    Mem(BossSe_RoundSlot_addr)[0] = static_cast<unsigned char>(bh::Next() % 13);
-    Mem(BattleDamage_TurnCount_addr)[0] = static_cast<unsigned char>(bh::Next() % 12);
+    Mem(Battle_TurnCursor_addr)[0] = static_cast<unsigned char>(bh::Next() % 13);
+    Mem(Battle_TurnCount_addr)[0] = static_cast<unsigned char>(bh::Next() % 12);
     for (unsigned i = 0; i < 12; ++i)
         Mem(::bof3::Img(at::kTurnOrder.v) + i)[0] = static_cast<unsigned char>(bh::Half() ? 0xFF : bh::Next() % 11);
 }
@@ -350,7 +350,7 @@ void Disturb(U h) {
     case 0: Mem(::bof3::Img(at::kTarget.v))[0] = TargetFor(g_base, v); break;
     case 1: Mem(::bof3::Img(at::kActor.v))[0] = static_cast<unsigned char>(v % 11); break;
     case 2: Mem(::bof3::Img(at::kPartyCount.v))[0] = static_cast<unsigned char>(v % 4); break;
-    case 3: Mem(BattleDamage_TurnCount_addr)[0] = static_cast<unsigned char>(v % 12); break;
+    case 3: Mem(Battle_TurnCount_addr)[0] = static_cast<unsigned char>(v % 12); break;
     case 4: Mem(::bof3::Img(at::kTurnOrder.v) + v % 12)[0] = static_cast<unsigned char>(v & 0x100 ? 0xFF : (v >> 4) % 11); break;
     case 5: Mem(Rest3c_Hits_addr)[0] = static_cast<unsigned char>(v % 10); break;
     case 6: rv::Store<std::uint32_t>(rv::As<records::PartyMember>(Member(v))->hp, v >> 2); break;

@@ -159,34 +159,34 @@ bool DoorFlag(unsigned k) {
 }
 
 void DrawDoor() {
-    SH_CALL(EffectKind18_07_Draw)();
-    SH_CALL(EffectKind18_07_DrawTop)();
+    SH_CALL(EffectKind18Sub07_Draw)();
+    SH_CALL(EffectKind18Sub07_DrawTop)();
 }
 
 }  // namespace
 
-// original 0x4FD470 (EffectKind18_States[4]): jmp through EffectKind18_04_States by +2.
-extern "C" void __cdecl EffectKind18_04_Run(void) {
-    Dispatch("EffectKind18_04_Run", AddressOf(EffectKind18_04_States), EffectKind18_04_States_count);
+// original 0x4FD470 (EffectKind18_States[4]): jmp through EffectKind18Sub04_States by +2.
+extern "C" void __cdecl EffectKind18Sub04_Run(void) {
+    Dispatch("EffectKind18Sub04_Run", AddressOf(EffectKind18Sub04_States), EffectKind18Sub04_States_count);
 }
 
 // original 0x4FD490 (state 0): flag 0x17 of Cond_Flags row 2 set: +2 3 and the
 // open draw; else +2 up one and the shut draw (tail jumps).
-extern "C" void __cdecl EffectKind18_04_Start(void) {
+extern "C" void __cdecl EffectKind18Sub04_Start(void) {
     const unsigned char set = SH_CALL(Flags_Test)(At(::bof3::Img(Cond_Flags_addr) + 0x10), 0x17);
     unsigned char* const s = S();
     if (set != 0) {
         s[2] = 3;
-        SH_CALL(EffectKind18_04_Open)();
+        SH_CALL(EffectKind18Sub04_Open)();
         return;
     }
     s[2] = static_cast<unsigned char>(s[2] + 1);
-    SH_CALL(EffectKind18_04_Shut)();
+    SH_CALL(EffectKind18Sub04_Shut)();
 }
 
 // original 0x4FD4C0 (state 1): the flag set: +2 up one, +0xC 0. The two
 // panels shut (angles 0 and 0x800).
-extern "C" void __cdecl EffectKind18_04_Shut(void) {
+extern "C" void __cdecl EffectKind18Sub04_Shut(void) {
     if (SH_CALL(Flags_Test)(At(::bof3::Img(Cond_Flags_addr) + 0x10), 0x17) != 0) {
         unsigned char* const s = S();
         s[2] = static_cast<unsigned char>(s[2] + 1);
@@ -196,18 +196,18 @@ extern "C" void __cdecl EffectKind18_04_Shut(void) {
     v[0] = static_cast<short>(0xE340);
     v[1] = static_cast<short>(0xE3C0);
     v[2] = 0;
-    SH_CALL(EffectKind18_04_DrawPanel)(v, 0, at::kPanelTexture);
+    SH_CALL(EffectKind18Sub04_DrawPanel)(v, 0, at::kPanelTexture);
     SH_CALL(MapView_LinkPrimAt)(at::kPanelX, at::kPanelZ, 0, 0x48);
     v[0] = static_cast<short>(0xE340);
     v[1] = static_cast<short>(0xE4C0);
     v[2] = 0;
-    SH_CALL(EffectKind18_04_DrawPanel)(v, 0x800, at::kPanelTexture2);
+    SH_CALL(EffectKind18Sub04_DrawPanel)(v, 0x800, at::kPanelTexture2);
     SH_CALL(MapView_LinkPrimAt)(at::kPanelX, at::kPanelZ2, -1, 0x48);
 }
 
 // original 0x4FD570 (state 2): +0xC at 0x400 or past (signed): +2 up one;
 // +0xC + 0x20; the panels at +0xC and 0x800 - +0xC.
-extern "C" void __cdecl EffectKind18_04_Swing(void) {
+extern "C" void __cdecl EffectKind18Sub04_Swing(void) {
     unsigned char* s = S();
     if (static_cast<std::int32_t>(rv::As<records::EffectWork>(s)->work_0c) >= 0x400) {
         s[2] = static_cast<unsigned char>(s[2] + 1);
@@ -218,26 +218,26 @@ extern "C" void __cdecl EffectKind18_04_Swing(void) {
     v[0] = static_cast<short>(0xE340);
     v[1] = static_cast<short>(0xE3C0);
     v[2] = 0;
-    SH_CALL(EffectKind18_04_DrawPanel)(v, rv::As<records::EffectWork>(S())->work_0c, at::kPanelTexture);
+    SH_CALL(EffectKind18Sub04_DrawPanel)(v, rv::As<records::EffectWork>(S())->work_0c, at::kPanelTexture);
     SH_CALL(MapView_LinkPrimAt)(at::kPanelX, at::kPanelZ, -1, 0x48);
     const U angle = (0x800u - Word(S() + 0xC)) & 0xFFFF;
     v[0] = static_cast<short>(0xE340);
     v[1] = static_cast<short>(0xE4C0);
     v[2] = 0;
-    SH_CALL(EffectKind18_04_DrawPanel)(v, angle, at::kPanelTexture2);
+    SH_CALL(EffectKind18Sub04_DrawPanel)(v, angle, at::kPanelTexture2);
     SH_CALL(MapView_LinkPrimAt)(at::kPanelX, at::kPanelZ2, -1, 0x48);
 }
 
 // original 0x4FD630 (state 3): a draw mode (0x95) linked at the first panel's
 // cell (size 0xC), the one panel at 0x400.
-extern "C" void __cdecl EffectKind18_04_Open(void) {
+extern "C" void __cdecl EffectKind18Sub04_Open(void) {
     SH_CALL(Gpu_SetDrawMode)(Gfx_PacketNext, 0, 0, 0x95, 0);
     SH_CALL(MapView_LinkPrimAt)(at::kPanelX, at::kPanelZ, -1, 0xC);
     short v[4];
     v[0] = static_cast<short>(0xE340);
     v[1] = static_cast<short>(0xE3C0);
     v[2] = 0;
-    SH_CALL(EffectKind18_04_DrawPanel)(v, 0x400, at::kPanelTexture);
+    SH_CALL(EffectKind18Sub04_DrawPanel)(v, 0x400, at::kPanelTexture);
     SH_CALL(MapView_LinkPrimAt)(at::kPanelX, at::kPanelZ, -1, 0x48);
 }
 
@@ -245,7 +245,7 @@ extern "C" void __cdecl EffectKind18_04_Open(void) {
 // angle's word about z: a POLY_FT4 of (0, 0x80, -0x17E), (0, 0, -0x17E),
 // (0, 0x80, 0), (0, 0, 0); the matrix popped, then the texture. Answers the
 // primitive.
-extern "C" unsigned char* __cdecl EffectKind18_04_DrawPanel(const short* point, unsigned angle, std::uint32_t texture) {
+extern "C" unsigned char* __cdecl EffectKind18Sub04_DrawPanel(const short* point, unsigned angle, std::uint32_t texture) {
     short angles[4];
     angles[0] = 0;
     angles[1] = 0;
@@ -263,14 +263,14 @@ extern "C" unsigned char* __cdecl EffectKind18_04_DrawPanel(const short* point, 
 }
 
 // original 0x4FD7E0 (EffectKind18_States[5]).
-extern "C" void __cdecl EffectKind18_05_Run(void) {
-    Dispatch("EffectKind18_05_Run", AddressOf(EffectKind18_05_States), EffectKind18_05_States_count);
+extern "C" void __cdecl EffectKind18Sub05_Run(void) {
+    Dispatch("EffectKind18Sub05_Run", AddressOf(EffectKind18Sub05_States), EffectKind18Sub05_States_count);
 }
 
 // original 0x4FD800 (state 0): on: +2 3, row a's slot 9 to slot 0; else +2 up
 // one, slot 1; then row b's slot 8 to slot 0.
-extern "C" void __cdecl EffectKind18_05_Start(void) {
-    static const char kWho[] = "EffectKind18_05_Start";
+extern "C" void __cdecl EffectKind18Sub05_Start(void) {
+    static const char kWho[] = "EffectKind18Sub05_Start";
     unsigned char* s = S();
     if (On(s)) {
         s[2] = 3;
@@ -287,8 +287,8 @@ extern "C" void __cdecl EffectKind18_05_Start(void) {
 
 // original 0x4FD890 (state 1): row a's slot 1, row b's slot 8; on: +9, +0xA 0,
 // +2 up one.
-extern "C" void __cdecl EffectKind18_05_Idle(void) {
-    static const char kWho[] = "EffectKind18_05_Idle";
+extern "C" void __cdecl EffectKind18Sub05_Idle(void) {
+    static const char kWho[] = "EffectKind18Sub05_Idle";
     const unsigned a = RowA(kWho, S());
     Copy(a, 1, a, 0);
     const unsigned b = RowB(kWho, S());
@@ -303,8 +303,8 @@ extern "C" void __cdecl EffectKind18_05_Idle(void) {
 // original 0x4FD910 (state 2): every fifth frame row b's slot 8 - +9 / 5; +9
 // up; +0xA below 9: row a's slot +0xA + 1; +0xA up; +9 past 0x1E: +9, +0xA 0,
 // +2 up one.
-extern "C" void __cdecl EffectKind18_05_FadeIn(void) {
-    static const char kWho[] = "EffectKind18_05_FadeIn";
+extern "C" void __cdecl EffectKind18Sub05_FadeIn(void) {
+    static const char kWho[] = "EffectKind18Sub05_FadeIn";
     unsigned char* s = S();
     const unsigned n = s[9];
     if (n % 5 == 0) {
@@ -331,8 +331,8 @@ extern "C" void __cdecl EffectKind18_05_FadeIn(void) {
 
 // original 0x4FD9D0 (state 3): +9 & 3 0: row b's slot 0x65DB18[(+9 >> 2) % 6];
 // row a's slot 9; not on and (+9 >> 2) % 6 0: +9, +0xA 0, +2 up one; +9 up.
-extern "C" void __cdecl EffectKind18_05_Pulse(void) {
-    static const char kWho[] = "EffectKind18_05_Pulse";
+extern "C" void __cdecl EffectKind18Sub05_Pulse(void) {
+    static const char kWho[] = "EffectKind18Sub05_Pulse";
     unsigned char* s = S();
     const unsigned n = s[9];
     if ((n & 3) == 0) {
@@ -356,8 +356,8 @@ extern "C" void __cdecl EffectKind18_05_Pulse(void) {
 // original 0x4FDAA0 (state 4): every fifth frame row b's slot +9 / 5 + 2; +9
 // up; +0xA even and below 9: row a's slot 0x65DB20[+0xA >> 1]; +0xA up; +9
 // past 0x1E: +9, +0xA 0, +2 1.
-extern "C" void __cdecl EffectKind18_05_FadeOut(void) {
-    static const char kWho[] = "EffectKind18_05_FadeOut";
+extern "C" void __cdecl EffectKind18Sub05_FadeOut(void) {
+    static const char kWho[] = "EffectKind18Sub05_FadeOut";
     unsigned char* s = S();
     const unsigned n = s[9];
     if (n % 5 == 0) {
@@ -396,54 +396,54 @@ extern "C" void __cdecl Gfx_ClutStripCopy16(unsigned from_row, unsigned from_slo
 }
 
 // original 0x4FDBC0 (EffectKind18_States[26]).
-extern "C" void __cdecl EffectKind18_1A_Run(void) {
-    Dispatch("EffectKind18_1A_Run", AddressOf(EffectKind18_1A_States), EffectKind18_1A_States_count);
+extern "C" void __cdecl EffectKind18Sub1A_Run(void) {
+    Dispatch("EffectKind18Sub1A_Run", AddressOf(EffectKind18Sub1A_States), EffectKind18Sub1A_States_count);
 }
 
 // original 0x4FDBE0 (state 0): +0x3E 0x320, +2 up one; the draw.
-extern "C" void __cdecl EffectKind18_1A_Start(void) {
+extern "C" void __cdecl EffectKind18Sub1A_Start(void) {
     rv::Store<std::uint32_t>(rv::As<records::EffectObject>(S())->height_whole, 0x320);
     S()[2] = static_cast<unsigned char>(S()[2] + 1);
-    SH_CALL(EffectKind18_1A_Draw)();
+    SH_CALL(EffectKind18Sub1A_Draw)();
 }
 
 // original 0x4FDC00 (state 1): Cond_ByteFE not 0: +2 up one; the draw.
-extern "C" void __cdecl EffectKind18_1A_WaitOn(void) {
+extern "C" void __cdecl EffectKind18Sub1A_WaitOn(void) {
     if (Cond_ByteFE != 0) S()[2] = static_cast<unsigned char>(S()[2] + 1);
-    SH_CALL(EffectKind18_1A_Draw)();
+    SH_CALL(EffectKind18Sub1A_Draw)();
 }
 
 // original 0x4FDC20 (state 2): +0x38 + 0x2000, +0x3E + 0x10; +0x38 0x350000:
 // +2 up one; the draw.
-extern "C" void __cdecl EffectKind18_1A_SlideOut(void) {
+extern "C" void __cdecl EffectKind18Sub1A_SlideOut(void) {
     rv::Current<records::EffectObject>()->z = static_cast<std::uint32_t>(rv::Current<records::EffectObject>()->z) + 0x2000;
     rv::Store<std::uint32_t>(rv::As<records::EffectObject>(S())->height_whole, rv::As<records::EffectObject>(S())->height_whole + 0x10u);
     unsigned char* const s = S();
     auto* const so = rv::As<records::EffectObject>(s);
     if (static_cast<std::uint32_t>(so->z) == 0x350000) s[2] = static_cast<unsigned char>(s[2] + 1);
-    SH_CALL(EffectKind18_1A_Draw)();
+    SH_CALL(EffectKind18Sub1A_Draw)();
 }
 
 // original 0x4FDC60 (state 3): Cond_ByteFE 0: +2 up one; the draw.
-extern "C" void __cdecl EffectKind18_1A_WaitOff(void) {
+extern "C" void __cdecl EffectKind18Sub1A_WaitOff(void) {
     if (Cond_ByteFE == 0) S()[2] = static_cast<unsigned char>(S()[2] + 1);
-    SH_CALL(EffectKind18_1A_Draw)();
+    SH_CALL(EffectKind18Sub1A_Draw)();
 }
 
 // original 0x4FDC80 (state 4): +0x38 - 0x2000, +0x3E - 0x10; +0x38 0x340000:
 // +2 1; the draw.
-extern "C" void __cdecl EffectKind18_1A_SlideBack(void) {
+extern "C" void __cdecl EffectKind18Sub1A_SlideBack(void) {
     rv::Current<records::EffectObject>()->z = static_cast<std::uint32_t>(rv::Current<records::EffectObject>()->z) - 0x2000;
     rv::Store<std::uint32_t>(rv::As<records::EffectObject>(S())->height_whole, rv::As<records::EffectObject>(S())->height_whole - 0x10u);
     unsigned char* const s = S();
     auto* const so = rv::As<records::EffectObject>(s);
     if (static_cast<std::uint32_t>(so->z) == 0x340000) s[2] = 1;
-    SH_CALL(EffectKind18_1A_Draw)();
+    SH_CALL(EffectKind18Sub1A_Draw)();
 }
 
 // original 0x4FDCC0 (the five states' draw): a POLY_FT4 about the record's
 // cell, its height +0x3E -/+ 0x30, linked at (0x5D0000, 0x340000).
-extern "C" void __cdecl EffectKind18_1A_Draw(void) {
+extern "C" void __cdecl EffectKind18Sub1A_Draw(void) {
     unsigned char* s = S();
     const U z = static_cast<U>(Sar(static_cast<std::uint32_t>(rv::As<records::EffectObject>(s)->z), 9) - 0x4000);
     unsigned char* const p = Gfx_PacketNext;
@@ -462,13 +462,13 @@ extern "C" void __cdecl EffectKind18_1A_Draw(void) {
 }
 
 // original 0x4FDDD0 (EffectKind18_States[31]).
-extern "C" void __cdecl EffectKind18_1F_Run(void) {
-    Dispatch("EffectKind18_1F_Run", AddressOf(EffectKind18_1F_States), EffectKind18_1F_States_count);
+extern "C" void __cdecl EffectKind18Sub1F_Run(void) {
+    Dispatch("EffectKind18Sub1F_Run", AddressOf(EffectKind18Sub1F_States), EffectKind18Sub1F_States_count);
 }
 
 // original 0x4FDDF0 (state 0): +9 0; story flag 7 set: +2 3; else slot (3, 0)
 // to (3, 3) and +2 up one.
-extern "C" void __cdecl EffectKind18_1F_Start(void) {
+extern "C" void __cdecl EffectKind18Sub1F_Start(void) {
     S()[9] = 0;
     if (SH_CALL(Flags_Test)(At(::bof3::Img(Cond_Flags_addr) + 0xa0), 7) != 0) {
         S()[2] = 3;
@@ -479,13 +479,13 @@ extern "C" void __cdecl EffectKind18_1F_Start(void) {
 }
 
 // original 0x4FDE30 (state 1): story flag 7 set: +2 up one.
-extern "C" void __cdecl EffectKind18_1F_Wait(void) {
+extern "C" void __cdecl EffectKind18Sub1F_Wait(void) {
     if (SH_CALL(Flags_Test)(At(::bof3::Img(Cond_Flags_addr) + 0xa0), 7) != 0) S()[2] = static_cast<unsigned char>(S()[2] + 1);
 }
 
 // original 0x4FDE50 (state 2): (3, (+9 >> 1) + 5) to (3, 3), (6, (+9 >> 1) +
 // 0xB) to (6, 9); +9 up; past 5: +2 up one.
-extern "C" void __cdecl EffectKind18_1F_Brighten(void) {
+extern "C" void __cdecl EffectKind18Sub1F_Brighten(void) {
     Copy(3, (static_cast<unsigned>(S()[9]) >> 1) + 5, 3, 3);
     Copy(6, (static_cast<unsigned>(S()[9]) >> 1) + 0xB, 6, 9);
     S()[9] = static_cast<unsigned char>(S()[9] + 1);
@@ -495,7 +495,7 @@ extern "C" void __cdecl EffectKind18_1F_Brighten(void) {
 
 // original 0x4FDEB0 (state 3): by +9 & 3: (3, 0x65DB4C[i]) to (3, 3), (7,
 // 0x65DB5C[i]) to (6, 9), (7, 0x65DB5C[i] + 1) to (6, 0xA); +9 up.
-extern "C" void __cdecl EffectKind18_1F_Cycle(void) {
+extern "C" void __cdecl EffectKind18Sub1F_Cycle(void) {
     Copy(3, TL(::bof3::Img(at::kCycleA.v) + 4 * (S()[9] & 3u)), 3, 3);
     Copy(7, TL(::bof3::Img(at::kCycleB.v) + 4 * (S()[9] & 3u)), 6, 9);
     Copy(7, TL(::bof3::Img(at::kCycleB.v) + 4 * (S()[9] & 3u)) + 1, 6, 0xA);
@@ -503,39 +503,39 @@ extern "C" void __cdecl EffectKind18_1F_Cycle(void) {
 }
 
 // original 0x4FDF20 (EffectKind18_States[6]).
-extern "C" void __cdecl EffectKind18_06_Run(void) {
-    Dispatch("EffectKind18_06_Run", AddressOf(EffectKind18_06_States), EffectKind18_06_States_count);
+extern "C" void __cdecl EffectKind18Sub06_Run(void) {
+    Dispatch("EffectKind18Sub06_Run", AddressOf(EffectKind18Sub06_States), EffectKind18Sub06_States_count);
 }
 
 // original 0x4FDF40 (state 0): the word +0x34 the set's story flag, +0x3E the
 // height of level +0x3A; +2 up one; the map, the draw.
-extern "C" void __cdecl EffectKind18_06_Start(void) {
-    static const char kWho[] = "EffectKind18_06_Start";
+extern "C" void __cdecl EffectKind18Sub06_Start(void) {
+    static const char kWho[] = "EffectKind18Sub06_Start";
     unsigned char* s = S();
     rv::Store<std::uint32_t>(rv::As<records::EffectObject>(s)->x_frac, T(::bof3::Img(at::kFlags6.v) + Index(kWho, static_cast<std::int32_t>(static_cast<std::int16_t>(rv::As<records::EffectObject>(s)->x_whole)), at::kSets6, at::kFlags6.v)));
     s = S();
     rv::Store<std::uint32_t>(rv::As<records::EffectObject>(s)->height_whole, Word(At(::bof3::Img(at::kHeights6.v) + 2 * Index(kWho, static_cast<std::int32_t>(static_cast<std::int16_t>(rv::As<records::EffectObject>(s)->z_whole)), at::kHeightCount6, at::kHeights6.v))));
     S()[2] = static_cast<unsigned char>(S()[2] + 1);
-    SH_CALL(EffectKind18_06_SetMap)();
-    SH_CALL(EffectKind18_06_Draw)();
+    SH_CALL(EffectKind18Sub06_SetMap)();
+    SH_CALL(EffectKind18Sub06_Draw)();
 }
 
 // original 0x4FDF80 (state 1): the story flag +0x34 set: +9 0, +2 up one, the
 // sounds 0x202 and 0x201; the draw.
-extern "C" void __cdecl EffectKind18_06_Wait(void) {
+extern "C" void __cdecl EffectKind18Sub06_Wait(void) {
     if (SH_CALL(Flags_Test)(At(::bof3::Img(Cond_Flags_addr) + 0xa0), S()[0x34]) != 0) {
         S()[9] = 0;
         S()[2] = static_cast<unsigned char>(S()[2] + 1);
         SH_CALL(Sound_PlayEffect)(0x202);
         SH_CALL(Sound_PlayEffect)(0x201);
     }
-    SH_CALL(EffectKind18_06_Draw)();
+    SH_CALL(EffectKind18Sub06_Draw)();
 }
 
 // original 0x4FDFD0 (state 2): +0x3E + 0x65DB90[+0x3A]; +9 up; at 0x10: the
 // level (+0x3A + 1) & 3, the flag cleared, +2 down one; the map, the draw.
-extern "C" void __cdecl EffectKind18_06_Turn(void) {
-    static const char kWho[] = "EffectKind18_06_Turn";
+extern "C" void __cdecl EffectKind18Sub06_Turn(void) {
+    static const char kWho[] = "EffectKind18Sub06_Turn";
     unsigned char* s = S();
     rv::Store<std::uint32_t>(rv::As<records::EffectObject>(s)->height_whole, rv::As<records::EffectObject>(s)->height_whole + static_cast<U>(TS(::bof3::Img(at::kSteps6.v) + Index(kWho, static_cast<std::int32_t>(static_cast<std::int16_t>(rv::As<records::EffectObject>(s)->z_whole)), at::kHeightCount6, at::kSteps6.v))));
     S()[9] = static_cast<unsigned char>(S()[9] + 1);
@@ -545,15 +545,15 @@ extern "C" void __cdecl EffectKind18_06_Turn(void) {
         SH_CALL(Flags_Clear)(At(::bof3::Img(Cond_Flags_addr) + 0xa0), S()[0x34]);
         S()[2] = static_cast<unsigned char>(S()[2] - 1);
     }
-    SH_CALL(EffectKind18_06_SetMap)();
-    SH_CALL(EffectKind18_06_Draw)();
+    SH_CALL(EffectKind18Sub06_SetMap)();
+    SH_CALL(EffectKind18Sub06_Draw)();
 }
 
 // original 0x4FE040 (cdecl): the set's rectangle 0x65DB6C[+0x36]: the map's
 // bytes 0x21 (0 at the lowest level); then each cell's height byte from
 // AreaMap_Elevation and +0x3E.
-extern "C" void __cdecl EffectKind18_06_SetMap(void) {
-    static const char kWho[] = "EffectKind18_06_SetMap";
+extern "C" void __cdecl EffectKind18Sub06_SetMap(void) {
+    static const char kWho[] = "EffectKind18Sub06_SetMap";
     const auto rect = [](const unsigned char* s) {
         return ::bof3::Img(at::kRects.v) + 4u * static_cast<U>(Index(kWho, SW(s + 0x36), at::kSets6, at::kRects.v));
     };
@@ -592,8 +592,8 @@ extern "C" void __cdecl EffectKind18_06_SetMap(void) {
 // original 0x4FE040's tail 0x4FE1A0 (cdecl, its own frame): the set's parts
 // 0x65DB9C[+0x36] (first, end, the end read again each pass), each a POLY_FT4
 // of its shape row about its cell at the height +0x3E, linked at the cell.
-extern "C" void __cdecl EffectKind18_06_Draw(void) {
-    static const char kWho[] = "EffectKind18_06_Draw";
+extern "C" void __cdecl EffectKind18Sub06_Draw(void) {
+    static const char kWho[] = "EffectKind18Sub06_Draw";
     const auto run = [](const unsigned char* s) {
         return ::bof3::Img(at::kRuns6.v) + 2u * static_cast<U>(Index(kWho, SW(s + 0x36), at::kSets6, at::kRuns6.v));
     };
@@ -619,15 +619,15 @@ extern "C" void __cdecl EffectKind18_06_Draw(void) {
 }
 
 // original 0x4FE330 (EffectKind18_States[7]).
-extern "C" void __cdecl EffectKind18_07_Run(void) {
-    Dispatch("EffectKind18_07_Run", AddressOf(EffectKind18_07_States), EffectKind18_07_States_count);
+extern "C" void __cdecl EffectKind18Sub07_Run(void) {
+    Dispatch("EffectKind18Sub07_Run", AddressOf(EffectKind18Sub07_States), EffectKind18Sub07_States_count);
 }
 
 // original 0x4FE350 (state 0): +0xB the door (+0x36); its flag set: +2 3, the
 // row + 2; else +2 up one, the row, its two row-0x29 cells blocked (0x50);
 // +0x38 (row << 7) - 0x4040, +0x34 -0x2B80; the draws.
-extern "C" void __cdecl EffectKind18_07_Start(void) {
-    static const char kWho[] = "EffectKind18_07_Start";
+extern "C" void __cdecl EffectKind18Sub07_Start(void) {
+    static const char kWho[] = "EffectKind18Sub07_Start";
     S()[0xB] = S()[0x36];
     if (DoorFlag(Door(kWho, S()))) {
         S()[2] = 3;
@@ -646,8 +646,8 @@ extern "C" void __cdecl EffectKind18_07_Start(void) {
 }
 
 // original 0x4FE440 (state 1): the door's flag set: +9 0, +2 up one; the draws.
-extern "C" void __cdecl EffectKind18_07_Wait(void) {
-    if (DoorFlag(Door("EffectKind18_07_Wait", S()))) {
+extern "C" void __cdecl EffectKind18Sub07_Wait(void) {
+    if (DoorFlag(Door("EffectKind18Sub07_Wait", S()))) {
         S()[9] = 0;
         S()[2] = static_cast<unsigned char>(S()[2] + 1);
     }
@@ -655,9 +655,9 @@ extern "C" void __cdecl EffectKind18_07_Wait(void) {
 }
 
 // original 0x4FE490 (state 2): +9 up, +0x38 + 8; at 0x20: +2 up one, the two
-// cells freed (0); the panels only (a tail jump to EffectKind18_07_Draw).
-extern "C" void __cdecl EffectKind18_07_Slide(void) {
-    static const char kWho[] = "EffectKind18_07_Slide";
+// cells freed (0); the panels only (a tail jump to EffectKind18Sub07_Draw).
+extern "C" void __cdecl EffectKind18Sub07_Slide(void) {
+    static const char kWho[] = "EffectKind18Sub07_Slide";
     S()[9] = static_cast<unsigned char>(S()[9] + 1);
     rv::Current<records::EffectObject>()->z = static_cast<std::uint32_t>(rv::Current<records::EffectObject>()->z) + 8;
     unsigned char* const s = S();
@@ -666,12 +666,12 @@ extern "C" void __cdecl EffectKind18_07_Slide(void) {
         SH_CALL(AreaMap_SetByte)(0x29, T(::bof3::Img(at::kRows7.v) + Door(kWho, S())), 0);
         SH_CALL(AreaMap_SetByte)(0x29, T(::bof3::Img(at::kRows7.v) + Door(kWho, S())) + 1u, 0);
     }
-    SH_CALL(EffectKind18_07_Draw)();
+    SH_CALL(EffectKind18Sub07_Draw)();
 }
 
 // original 0x4FE510 (state 3, and the panels' draw): two POLY_FT4 stacked 0x80
 // apart from +0x38, at x +0x34, z -0x200 / -0x80; linked one above.
-extern "C" void __cdecl EffectKind18_07_Draw(void) {
+extern "C" void __cdecl EffectKind18Sub07_Draw(void) {
     for (U i = 0; i < 2; ++i) {
         unsigned char* const p = BeginQuad();
         const unsigned char* s = S();
@@ -689,7 +689,7 @@ extern "C" void __cdecl EffectKind18_07_Draw(void) {
 
 // original 0x4FE640 (cdecl, its own frame): the top: one POLY_FT4 at x +0x34
 // + 0x10, +0x38 + 0x80 .. + 0x100, z -0x160 / -0xE0.
-extern "C" void __cdecl EffectKind18_07_DrawTop(void) {
+extern "C" void __cdecl EffectKind18Sub07_DrawTop(void) {
     unsigned char* const p = BeginQuad();
     const unsigned char* s = S();
     const U x = Word(s + 0x34) + 0x10u, y = Word(s + 0x38);
@@ -704,13 +704,13 @@ extern "C" void __cdecl EffectKind18_07_DrawTop(void) {
 }
 
 // original 0x4FE750 (EffectKind18_States[8]).
-extern "C" void __cdecl EffectKind18_08_Run(void) {
-    Dispatch("EffectKind18_08_Run", AddressOf(EffectKind18_08_States), EffectKind18_08_States_count);
+extern "C" void __cdecl EffectKind18Sub08_Run(void) {
+    Dispatch("EffectKind18Sub08_Run", AddressOf(EffectKind18Sub08_States), EffectKind18Sub08_States_count);
 }
 
 // original 0x4FE770 (state 0): flag 6 of Cond_Flags row 3 set: +2 6, +0x34
 // -0x2940; else +2 up one, +0x34 -0x2B80; +0x38 -0x31C0, +0x3E -0x80; the draws.
-extern "C" void __cdecl EffectKind18_08_Start(void) {
+extern "C" void __cdecl EffectKind18Sub08_Start(void) {
     if (SH_CALL(Flags_Test)(At(::bof3::Img(Cond_Flags_addr) + 0x18), 6) != 0) {
         S()[2] = 6;
         rv::Current<records::EffectObject>()->x = 0xFFFFD6C0u;
@@ -724,7 +724,7 @@ extern "C" void __cdecl EffectKind18_08_Start(void) {
 }
 
 // original 0x4FE7E0 (state 1): flag 5 of row 3 set: +9 0, +2 up one; the draws.
-extern "C" void __cdecl EffectKind18_08_Wait(void) {
+extern "C" void __cdecl EffectKind18Sub08_Wait(void) {
     if (SH_CALL(Flags_Test)(At(::bof3::Img(Cond_Flags_addr) + 0x18), 5) != 0) {
         S()[9] = 0;
         S()[2] = static_cast<unsigned char>(S()[2] + 1);
@@ -734,7 +734,7 @@ extern "C" void __cdecl EffectKind18_08_Wait(void) {
 
 // original 0x4FE810 (state 2): +9 up, +0x34 (+9 & 1) * 8 - 0x2B80; at 8: +9 0,
 // +0x34 -0x2B80, +2 up one; the draws.
-extern "C" void __cdecl EffectKind18_08_Shake(void) {
+extern "C" void __cdecl EffectKind18Sub08_Shake(void) {
     S()[9] = static_cast<unsigned char>(S()[9] + 1);
     unsigned char* s = S();
     rv::As<records::EffectObject>(s)->x = (s[9] & 1u) * 8 - 0x2B80u;
@@ -749,7 +749,7 @@ extern "C" void __cdecl EffectKind18_08_Shake(void) {
 
 // original 0x4FE860 (state 3): flag 6 of row 3 set: +0x34 + 0x40, +9 0, +2 up
 // one; the draws.
-extern "C" void __cdecl EffectKind18_08_WaitPush(void) {
+extern "C" void __cdecl EffectKind18Sub08_WaitPush(void) {
     if (SH_CALL(Flags_Test)(At(::bof3::Img(Cond_Flags_addr) + 0x18), 6) != 0) {
         rv::Current<records::EffectObject>()->x = static_cast<std::uint32_t>(rv::Current<records::EffectObject>()->x) + 0x40;
         S()[9] = 0;
@@ -760,9 +760,9 @@ extern "C" void __cdecl EffectKind18_08_WaitPush(void) {
 
 // original 0x4FE8A0 (state 4): the panels tilted by 0x65DDF0[+9] << 4; +9 up;
 // past 0x28: the sound 0x205, +9 0, +0x3E -0x88, +2 up one.
-extern "C" void __cdecl EffectKind18_08_Topple(void) {
-    const unsigned n = static_cast<unsigned>(Index("EffectKind18_08_Topple", S()[9], at::kTopple8Count, at::kTopple8.v));
-    SH_CALL(EffectKind18_08_DrawTilted)(Div256(T(::bof3::Img(at::kTopple8.v) + n)));
+extern "C" void __cdecl EffectKind18Sub08_Topple(void) {
+    const unsigned n = static_cast<unsigned>(Index("EffectKind18Sub08_Topple", S()[9], at::kTopple8Count, at::kTopple8.v));
+    SH_CALL(EffectKind18Sub08_DrawTilted)(Div256(T(::bof3::Img(at::kTopple8.v) + n)));
     S()[9] = static_cast<unsigned char>(S()[9] + 1);
     if (S()[9] <= 0x28) return;
     SH_CALL(Sound_PlayEffect)(0x205);
@@ -774,13 +774,13 @@ extern "C" void __cdecl EffectKind18_08_Topple(void) {
 // original 0x4FE920 (state 5): the tilt 0x65DE1C[+9] (or, at 0, the fallen
 // tiles); seven puffs spread by +9 about the record's point, each a POLY_FT4
 // of +9 either side of its projected point; +9 up; past 0xD: +2 up one.
-extern "C" void __cdecl EffectKind18_08_Crash(void) {
-    const unsigned n0 = static_cast<unsigned>(Index("EffectKind18_08_Crash", S()[9], at::kCrash8Count, at::kCrash8.v));
+extern "C" void __cdecl EffectKind18Sub08_Crash(void) {
+    const unsigned n0 = static_cast<unsigned>(Index("EffectKind18Sub08_Crash", S()[9], at::kCrash8Count, at::kCrash8.v));
     const unsigned tilt = T(::bof3::Img(at::kCrash8.v) + n0);
     if (tilt != 0)
-        SH_CALL(EffectKind18_08_DrawTilted)(Div256(tilt));
+        SH_CALL(EffectKind18Sub08_DrawTilted)(Div256(tilt));
     else
-        SH_CALL(EffectKind18_08_DrawFallen)();
+        SH_CALL(EffectKind18Sub08_DrawFallen)();
     for (U j = 0; j < 0xE; j += 2) {
         unsigned char* const p = BeginQuad();
         const unsigned char* s = S();
@@ -808,7 +808,7 @@ extern "C" void __cdecl EffectKind18_08_Crash(void) {
 
 // original 0x4FEAF0 (state 6, and a draw): six floor tiles at the cells of
 // 0x65DE4C, z -0x88, linked at each.
-extern "C" void __cdecl EffectKind18_08_DrawFallen(void) {
+extern "C" void __cdecl EffectKind18Sub08_DrawFallen(void) {
     for (U k = 0; k < 6; ++k) {
         unsigned char* const p = BeginQuad();
         const U tx = T(::bof3::Img(at::kTiles8.v) + 2 * k), tz = T(::bof3::Img(at::kTiles8.v) + 2 * k + 1);
@@ -825,7 +825,7 @@ extern "C" void __cdecl EffectKind18_08_DrawFallen(void) {
 
 // original 0x4FEC20 (cdecl, one word): the two panels turned by -angle about y
 // at the record's point; linked two above.
-extern "C" void __cdecl EffectKind18_08_DrawTilted(unsigned angle) {
+extern "C" void __cdecl EffectKind18Sub08_DrawTilted(unsigned angle) {
     const unsigned char* s = S();
     short point[4];
     point[0] = static_cast<short>(rv::As<records::EffectObject>(s)->x_frac);
@@ -853,50 +853,50 @@ extern "C" void __cdecl EffectKind18_08_DrawTilted(unsigned angle) {
 }
 
 void EffectKind18_Inject() {
-    BOF3_INJECT(EffectKind18_04_Run);
-    BOF3_INJECT(EffectKind18_04_Start);
-    BOF3_INJECT(EffectKind18_04_Shut);
-    BOF3_INJECT(EffectKind18_04_Swing);
-    BOF3_INJECT(EffectKind18_04_Open);
-    BOF3_INJECT(EffectKind18_04_DrawPanel);
-    BOF3_INJECT(EffectKind18_05_Run);
-    BOF3_INJECT(EffectKind18_05_Start);
-    BOF3_INJECT(EffectKind18_05_Idle);
-    BOF3_INJECT(EffectKind18_05_FadeIn);
-    BOF3_INJECT(EffectKind18_05_Pulse);
-    BOF3_INJECT(EffectKind18_05_FadeOut);
+    BOF3_INJECT(EffectKind18Sub04_Run);
+    BOF3_INJECT(EffectKind18Sub04_Start);
+    BOF3_INJECT(EffectKind18Sub04_Shut);
+    BOF3_INJECT(EffectKind18Sub04_Swing);
+    BOF3_INJECT(EffectKind18Sub04_Open);
+    BOF3_INJECT(EffectKind18Sub04_DrawPanel);
+    BOF3_INJECT(EffectKind18Sub05_Run);
+    BOF3_INJECT(EffectKind18Sub05_Start);
+    BOF3_INJECT(EffectKind18Sub05_Idle);
+    BOF3_INJECT(EffectKind18Sub05_FadeIn);
+    BOF3_INJECT(EffectKind18Sub05_Pulse);
+    BOF3_INJECT(EffectKind18Sub05_FadeOut);
     BOF3_INJECT(Gfx_ClutStripCopy16);
-    BOF3_INJECT(EffectKind18_1A_Run);
-    BOF3_INJECT(EffectKind18_1A_Start);
-    BOF3_INJECT(EffectKind18_1A_WaitOn);
-    BOF3_INJECT(EffectKind18_1A_SlideOut);
-    BOF3_INJECT(EffectKind18_1A_WaitOff);
-    BOF3_INJECT(EffectKind18_1A_SlideBack);
-    BOF3_INJECT(EffectKind18_1A_Draw);
-    BOF3_INJECT(EffectKind18_1F_Run);
-    BOF3_INJECT(EffectKind18_1F_Start);
-    BOF3_INJECT(EffectKind18_1F_Wait);
-    BOF3_INJECT(EffectKind18_1F_Brighten);
-    BOF3_INJECT(EffectKind18_1F_Cycle);
-    BOF3_INJECT(EffectKind18_06_Run);
-    BOF3_INJECT(EffectKind18_06_Start);
-    BOF3_INJECT(EffectKind18_06_Wait);
-    BOF3_INJECT(EffectKind18_06_Turn);
-    BOF3_INJECT(EffectKind18_06_SetMap);
-    BOF3_INJECT(EffectKind18_06_Draw);
-    BOF3_INJECT(EffectKind18_07_Run);
-    BOF3_INJECT(EffectKind18_07_Start);
-    BOF3_INJECT(EffectKind18_07_Wait);
-    BOF3_INJECT(EffectKind18_07_Slide);
-    BOF3_INJECT(EffectKind18_07_Draw);
-    BOF3_INJECT(EffectKind18_07_DrawTop);
-    BOF3_INJECT(EffectKind18_08_Run);
-    BOF3_INJECT(EffectKind18_08_Start);
-    BOF3_INJECT(EffectKind18_08_Wait);
-    BOF3_INJECT(EffectKind18_08_Shake);
-    BOF3_INJECT(EffectKind18_08_WaitPush);
-    BOF3_INJECT(EffectKind18_08_Topple);
-    BOF3_INJECT(EffectKind18_08_Crash);
-    BOF3_INJECT(EffectKind18_08_DrawFallen);
-    BOF3_INJECT(EffectKind18_08_DrawTilted);
+    BOF3_INJECT(EffectKind18Sub1A_Run);
+    BOF3_INJECT(EffectKind18Sub1A_Start);
+    BOF3_INJECT(EffectKind18Sub1A_WaitOn);
+    BOF3_INJECT(EffectKind18Sub1A_SlideOut);
+    BOF3_INJECT(EffectKind18Sub1A_WaitOff);
+    BOF3_INJECT(EffectKind18Sub1A_SlideBack);
+    BOF3_INJECT(EffectKind18Sub1A_Draw);
+    BOF3_INJECT(EffectKind18Sub1F_Run);
+    BOF3_INJECT(EffectKind18Sub1F_Start);
+    BOF3_INJECT(EffectKind18Sub1F_Wait);
+    BOF3_INJECT(EffectKind18Sub1F_Brighten);
+    BOF3_INJECT(EffectKind18Sub1F_Cycle);
+    BOF3_INJECT(EffectKind18Sub06_Run);
+    BOF3_INJECT(EffectKind18Sub06_Start);
+    BOF3_INJECT(EffectKind18Sub06_Wait);
+    BOF3_INJECT(EffectKind18Sub06_Turn);
+    BOF3_INJECT(EffectKind18Sub06_SetMap);
+    BOF3_INJECT(EffectKind18Sub06_Draw);
+    BOF3_INJECT(EffectKind18Sub07_Run);
+    BOF3_INJECT(EffectKind18Sub07_Start);
+    BOF3_INJECT(EffectKind18Sub07_Wait);
+    BOF3_INJECT(EffectKind18Sub07_Slide);
+    BOF3_INJECT(EffectKind18Sub07_Draw);
+    BOF3_INJECT(EffectKind18Sub07_DrawTop);
+    BOF3_INJECT(EffectKind18Sub08_Run);
+    BOF3_INJECT(EffectKind18Sub08_Start);
+    BOF3_INJECT(EffectKind18Sub08_Wait);
+    BOF3_INJECT(EffectKind18Sub08_Shake);
+    BOF3_INJECT(EffectKind18Sub08_WaitPush);
+    BOF3_INJECT(EffectKind18Sub08_Topple);
+    BOF3_INJECT(EffectKind18Sub08_Crash);
+    BOF3_INJECT(EffectKind18Sub08_DrawFallen);
+    BOF3_INJECT(EffectKind18Sub08_DrawTilted);
 }

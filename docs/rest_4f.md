@@ -176,7 +176,7 @@ point, committed only while `Draw_PassFlags` is set.
 
 ### 2.6 Kind 2
 
-**`EffectKind02_Start`** copies four of the leader's (ObjTrio record 0,
+**`EffectKind02_Start`** copies four of the leader's (Party_Members record 0,
 `0x802D40`) bytes and puts a panel's y at 0xF0; **`_SlideIn`** moves it to 0xAE,
 **`_SlideOut`** back to 0xF0 (then state 1, `BareRet`, waits); each draws
 `EffectHud_Draw(0xC, y)` (E1A's). **`_Body`** (state 3) calls through

@@ -524,7 +524,7 @@ Round eleven's nine shapes cover the enemy states (`kState` / `kDispatch`,
 |---|---|---|---|
 | `kStep` | a phase, menu or mode step table indexed by an absolute byte: `Battle_InputSteps` / `BattleAction_KindSteps` / `BattleItemCmd_*` by `0x904AA2` / `AA3` / `AA4`, BATE's by `0x929F00..02`, the Dragon run's by `0x904AA4`; `Effect_Handlers` slots | the dispatcher's `jmp [table + 4 * byte cell]`: `void (void)` | `Sprite_Current` a party member or an enemy (half and half); with `states` and `state_cell`, that byte drawn below `states` before the seed. Its dispatcher is a `kDispatch` with the same `state_cell` |
 | `kWindow` | a window's state handler: `Window_Handler4Kinds`' stack table, a window dispatcher's own (`0x598890`, `0x597FA0`, `0x598DC0` ...) | `mov ecx, [0x905B84]; call [esp + 4 * byte [ecx + 2 or 3]]`: `void (void)` | `0x905B84` one of the 22 window records (every engine round); with `states`, the record's byte `state_at` drawn below it before the seed (the dispatcher's immediates are its `Imm`s) |
-| `kMember` | a battle object's state: `BattleObj_StateTable` by `+1`, its sub-tables (`BattleObj_SwingSubs`, `_CastDoneSubs`, `_State12Subs`) by `+2` | `BattleObj_RunState`: `void (void)`, `Sprite_Current` a member's ObjTrio record | `Sprite_Current` a party member, `Field_State` the same member three times in four; with `states`, `Sprite_Current[state_at]` drawn below it before the seed |
+| `kMember` | a battle object's state: `BattleObj_StateTable` by `+1`, its sub-tables (`BattleObj_SwingSubs`, `_CastDoneSubs`, `_State12Subs`) by `+2` | `BattleObj_RunState`: `void (void)`, `Sprite_Current` a member's Party_Members record | `Sprite_Current` a party member, `Field_State` the same member three times in four; with `states`, `Sprite_Current[state_at]` drawn below it before the seed |
 | `kHelper` | a cdecl helper its callers call directly: the action's begin (`0x435AB0..`), damage (`0x446110`, `0x4461B0`), the target picker `0x447F40`, the transformation's helpers, buffs, BMAGIC's slots (three words: `DrawLayer_Open`'s record, byte 1, byte 0), the window draws (`0x5982D0`, `0x599780` ...) | 0..10 words, `eax` / `al` / `ax` out | the group's `args` (garbage otherwise), the answer by `ret_mask` (0xFF al, 0xFFFF ax, 0xFFFFFFFF eax); `Sprite_Current` a member or an enemy - `kCallee`'s contract in the engine frame |
 
 Every engine round also points `0x905B84` at a window record, `Field_State`
@@ -541,7 +541,7 @@ record, moves a step byte `0x904AA1..AA4` (below `phase_span` when set), or
 repoints the result record. A group's `disturb` is still case 14.
 
 **Worked example 1: a cdecl helper**, `0x4457F0` (BE4, not hidden, 0xB1
-bytes; its callers `Battle_SpawnActorCopies`, `ItemMenu_CanUseSelected` and
+bytes; its callers `Battle_SpawnActorCopies`, `BattleAbilityMenu_CanUseSelected` and
 `0x447F40`): one word, of which it uses the low byte - an actor, searched
 downward within its side (0..2, 3..10) with `Battle_ActorIsOut` at each, the
 argument slot itself the counter and pushed whole; answers an actor in `al`,
@@ -639,7 +639,7 @@ BE5), `0x675F48..0x675F57`, `Field_Slots` `0x9035C0`, `Prim_VertexScratch`,
 the draw pool `DrawItemPool_Top` `0x9039D4` and `Draw_OtSlot` `0x92BF19`
 (the window draws append through stand-ins; only BE2 writes `0x9039D8`, only
 BE6 reads the slot), `0x939A04..0x939A0C` (BE1), `0x939C14` (BE2),
-`0x903850..0x903852` and `MoveScript_FAWord` (BE4). Seeds that matter, from
+`0x903850..0x903852` and `MapView_FollowRise` (BE4). Seeds that matter, from
 the reads: the step bytes `0x904AA1..AA4` at their tables' lengths and one
 past (a dispatcher by one is a `kDispatch` with `state_cell` - never let a
 seed draw past a table); a window record's `+2` / `+3` inside the handler's
@@ -672,7 +672,7 @@ reads: a byte or short where its first read of the word is one, capstone):
 | input | `Input_AutoRepeat` (a short) | garbage |
 | the battle engine | `BattleObj_ScriptTick`, `_ScriptTickOnce` (`kFlag`); `BattleObj_PickPose`, `_EndAction`; `BattleQueue_Push`; `BattleTask_ClearAll`; `Battle_ApplyDamage`, `_CalcDamage`, `_BuildTurnOrder`, `_ClearActingFlags`, `_ClearStatus`, `_PlayActorCue`, `_PlayHitSound`, `_ReturnQueuedItem`, `_SetActorBit`, `_SetDamagePopup`, `_SetHitPopup`, `_StatusTint`; `Effect_ApplyResult`; `Formation_ApplyStatMods`; `Char_RecalcStats`; `Field_SlotRelease`; `Gfx_ClutStripCopyRow`; `MapView_SetElevation` | garbage |
 | | `Battle_DefaultTarget` | `kByte` 0xFF..10 |
-| | `Battle_ReturnTrue`, `Battle_RollPendingFlag`, `EnemyAI_RowDone`, `Area_TestCondition` | `kFlag` |
+| | `Battle_ReturnTrue`, `Battle_RollInstantKill`, `EnemyAI_RowDone`, `Area_TestCondition` | `kFlag` |
 | | `Battle_WrapIndex` | **`kThrough`** (pure: both sides run it) |
 | items, stats | `Inventory_Add`, `_Remove`, `Item_CanUse`, `Stat_AddCap999` (`kFlag`); `Item_EquipMask`, `Item_IconKind`, `Stat_AddClamped`, `PartySet_Select`, `Equip_PreviewSet` (its two out-pointers mask 0: **the group's** - the recorder does not fill them) | garbage |
 | sprites, sound, tasks | `Sprite_ReleaseTint`, `_AnimFromSet`, `_LoadPalette`, `_SetClutStp`, `Sprite_SetTint` (`kFlag`), `Sound_StopChannels`, `Task_Restart` | garbage |

@@ -107,7 +107,7 @@ void Disturb() {
     case 2: SetWord(g_mine.action + 2, (h >> 16) % 3 ? ((h >> 16) & 1 ? 0x4C : 0xB5) : (h >> 16) % 0x200); break;
     case 3: {
         static const unsigned kOffsets[] = {0, 1, 0x90, 0xB7, 0x124, 0x125, 0x126, 0x127, 0x12C, 0x130, 0x131, 0x134, 0x148, 0xC8, 0xC9};
-        At(ObjTrio_addr + ((h >> 20) % 3) * at::kPartyStride + kOffsets[(h >> 24) % 15])[0] = static_cast<unsigned char>(v);
+        At(Party_Members_addr + ((h >> 20) % 3) * at::kPartyStride + kOffsets[(h >> 24) % 15])[0] = static_cast<unsigned char>(v);
         break;
     }
     case 4: {
@@ -128,7 +128,7 @@ void Disturb() {
         break;
     case 6: Sprite_Current = PoolSprite(v); break;
     case 11:   // the members' chosen targets, re-read by Battle_MemberAutoTarget: enemies
-        for (unsigned i = 0; i < 3; ++i) At(ObjTrio_addr + i * at::kPartyStride)[0x124] = static_cast<unsigned char>(3 + (v + i) % 8);
+        for (unsigned i = 0; i < 3; ++i) At(Party_Members_addr + i * at::kPartyStride)[0x124] = static_cast<unsigned char>(3 + (v + i) % 8);
         break;
     case 7: SetWord(At(0x802E08 + ((h >> 20) % 3) * at::kPartyStride), h >> 16); break;
     case 8: At(::bof3::Img(at::kCells_addr.v))[(h >> 20) & 1] = static_cast<unsigned char>((h >> 20) & 1 ? v % 16 : v % 6); break;
@@ -208,7 +208,7 @@ std::uint32_t Handle(unsigned id, std::uint32_t a, std::uint32_t b, std::uint32_
         break;
     case kItemClass:   // Battle_MemberAutoTarget reads the member's +0x124 again after it
         if (h % 2)
-            for (unsigned i = 0; i < 3; ++i) At(ObjTrio_addr + i * at::kPartyStride)[0x124] = static_cast<unsigned char>(3 + (h >> 8) % 8);
+            for (unsigned i = 0; i < 3; ++i) At(Party_Members_addr + i * at::kPartyStride)[0x124] = static_cast<unsigned char>(3 + (h >> 8) % 8);
         break;
     case kAddCap:
         if (h % 2) At(a)[0] = static_cast<unsigned char>(h >> 12);
@@ -251,7 +251,7 @@ Callees StubCallees() {
     c.actor_out = As<decltype(c.actor_out)>(kActorOut);
     c.rand = As<decltype(c.rand)>(kRand);
     c.mark_actor = As<decltype(c.mark_actor)>(kMark);
-    c.inventory_put = As<decltype(c.inventory_put)>(kInvPut);
+    c.ability_list_add = As<decltype(c.ability_list_add)>(kInvPut);
     c.item_class = As<decltype(c.item_class)>(kItemClass);
     c.popup_slot = As<decltype(c.popup_slot)>(kPopupSlot);
     c.add_clamped = As<decltype(c.add_clamped)>(kAddClamped);
@@ -318,7 +318,7 @@ enum Fn : unsigned {
 };
 
 const Clone kClones[kFunctions] = {
-    {"Battle_RollPendingFlag", 0x452BF0, 0x1D5,
+    {"Battle_RollInstantKill", 0x452BF0, 0x1D5,
      {{0x46, 0x4456C0}, {0x58, 0x5B93D2}, {0x9D, 0x4456C0}, {0xAF, 0x5B93D2}, {0xFB, 0x4456C0}, {0x12C, 0x5B93D2},
       {0x16B, 0x4456C0}, {0x194, 0x5B93D2}}, 8, kNoTable, 0xFF, kBase},
     {"Battle_SetTargetFlags", 0x452F70, 0x151,
@@ -328,11 +328,11 @@ const Clone kClones[kFunctions] = {
     {"Battle_AnyFlagF0", 0x453190, 0x7B, {}, 0, kNoTable, 0xFF, kBase},
     {"Battle_ActionSuitsTarget", 0x453210, 0x87, {{0x29, 0x4456C0}}, 1, kNoTable, 0xFF, kBase | kRActions},
     {"Battle_ItemSuitsTarget", 0x4532A0, 0x5B, {{0x10, 0x591810}, {0x27, 0x4456C0}}, 2, kNoTable, 0xFF, kBase},
-    {"Battle_PickFlag8Member", 0x4537A0, 0x16C,
+    {"Battle_PickLearner", 0x4537A0, 0x16C,
      {{0x48, 0x453910}, {0x54, 0x453A10}, {0x96, 0x453910}, {0x9D, 0x453A10}, {0xD1, 0x453910}, {0xDD, 0x453A10},
       {0x120, 0x5B93D2}}, 7, kNoTable, 0xFF, kBase | kRActions},
-    {"Battle_MemberCoinFlip", 0x453A10, 0x73, {{0x6, 0x4456C0}, {0x4B, 0x453AC0}, {0x5B, 0x5B93D2}}, 3, kNoTable, 0xFF, kBase},
-    {"Battle_SettleFlag8", 0x453B10, 0xE1, {{0x1B, 0x4456C0}, {0x3E, 0x453A90}, {0x69, 0x590C90}, {0x80, 0x590C90}}, 4,
+    {"Battle_CannotLearnRoll", 0x453A10, 0x73, {{0x6, 0x4456C0}, {0x4B, 0x453AC0}, {0x5B, 0x5B93D2}}, 3, kNoTable, 0xFF, kBase},
+    {"Battle_LearnSkill", 0x453B10, 0xE1, {{0x1B, 0x4456C0}, {0x3E, 0x453A90}, {0x69, 0x590C90}, {0x80, 0x590C90}}, 4,
      kNoTable, 0xFF, kBase | kRActions},
     {"Formation_ApplyStatMods", 0x453C00, 0x19C,
      {{0x2E, 0x590E30}, {0x46, 0x590E30}, {0x56, 0x590F30}, {0x7A, 0x4456C0}, {0xAE, 0x590E30}, {0xE1, 0x4456C0},
@@ -367,11 +367,11 @@ const Clone kClones[kFunctions] = {
     {"Sound_PlayById", 0x587900, 0xC, {{0x5, 0x587740}}, 1, kNoTable, 0, kBase},
 };
 const Raw kOurs[kFunctions] = {
-    reinterpret_cast<Raw>(&Battle_RollPendingFlag), reinterpret_cast<Raw>(&Battle_SetTargetFlags),
+    reinterpret_cast<Raw>(&Battle_RollInstantKill), reinterpret_cast<Raw>(&Battle_SetTargetFlags),
     reinterpret_cast<Raw>(&Battle_SetTargetFlag40), reinterpret_cast<Raw>(&Battle_AnyFlagF0),
     reinterpret_cast<Raw>(&Battle_ActionSuitsTarget), reinterpret_cast<Raw>(&Battle_ItemSuitsTarget),
-    reinterpret_cast<Raw>(&Battle_PickFlag8Member), reinterpret_cast<Raw>(&Battle_MemberCoinFlip),
-    reinterpret_cast<Raw>(&Battle_SettleFlag8), reinterpret_cast<Raw>(&Formation_ApplyStatMods),
+    reinterpret_cast<Raw>(&Battle_PickLearner), reinterpret_cast<Raw>(&Battle_CannotLearnRoll),
+    reinterpret_cast<Raw>(&Battle_LearnSkill), reinterpret_cast<Raw>(&Formation_ApplyStatMods),
     reinterpret_cast<Raw>(&Battle_SetDamagePopup), reinterpret_cast<Raw>(&Battle_MemberAutoTarget),
     reinterpret_cast<Raw>(&Battle_MemberOutAction), reinterpret_cast<Raw>(&Battle_PlayHitSound),
     reinterpret_cast<Raw>(&Battle_SetHitPopup), reinterpret_cast<Raw>(&Sprite_SetTint), reinterpret_cast<Raw>(&Tint_Release),
@@ -405,7 +405,7 @@ __attribute__((noinline)) std::uint32_t CallSide(FnPtr fn, const std::uint32_t (
 
 struct Span { std::uint32_t at, size; unsigned region; };
 const Span kSpans[] = {
-    {ObjTrio_addr, 0xFC0, kRParty},               // three party records, over-indexed ones, the window records
+    {Party_Members_addr, 0xFC0, kRParty},               // three party records, over-indexed ones, the window records
     {0x904000, 0xC00, kRGlobals},                 // the battle globals and the two bit sets
     {BattleTask_Slots_addr, 0x3600, kRBattle},    // the pop-ups and the enemy records
     {0x7E06A0, 0xD60, kRTints},                   // the clut map and the tint records (and 64 records past them)
@@ -508,7 +508,7 @@ void SeedRound(unsigned regions) {
     static const unsigned char kKinds[] = {0x1B, 0x3F, 0x44, 0x1A, 0x1C, 0x40, 0x43, 0x45};
     g_mine.field[0x92] = Often() ? Pick(kKinds) : static_cast<unsigned char>(Next());
     for (unsigned i = 0; i < 3; ++i) {
-        unsigned char* const p = At(ObjTrio_addr + i * at::kPartyStride);
+        unsigned char* const p = At(Party_Members_addr + i * at::kPartyStride);
         auto* const member_rec = rv::As<records::PartyMember>(p);
         static const unsigned char kClasses[] = {0, 5, 6, 7, 0xFF};
         p[0xB7] = Half() ? Pick(kClasses) : static_cast<unsigned char>(Next());
@@ -595,12 +595,12 @@ void Arguments(unsigned f, std::uint32_t (&a)[4]) {
         SetWord(At(::bof3::Img(at::kEnemyData.v) + (a[1] & 0xFFFF) * at::kEnemyDataStride + 0x1A), Pick(kBanks));
     }
     if (f == fCoinFlip && Often()) {
-        unsigned char* const p = At(ObjTrio_addr + (a[0] & 0xFF) * at::kPartyStride);
+        unsigned char* const p = At(Party_Members_addr + (a[0] & 0xFF) * at::kPartyStride);
         p[0x124] = At(::bof3::Img(at::kActor.v))[0];
         p[0x130] |= 1;
     }
     if (f == fAutoTarget && Often()) {   // the plain path to modes 4 and 5
-        unsigned char* const p = At(ObjTrio_addr + (a[0] & 0xFF) * at::kPartyStride);
+        unsigned char* const p = At(Party_Members_addr + (a[0] & 0xFF) * at::kPartyStride);
         auto* const member_rec = rv::As<records::PartyMember>(p);
         p[0x90] &= 0xDF;
         member_rec->flags_134 = static_cast<std::int32_t>(static_cast<std::uint32_t>(static_cast<std::int32_t>(member_rec->flags_134)) & ~0x14001u);
@@ -613,11 +613,11 @@ void Arguments(unsigned f, std::uint32_t (&a)[4]) {
     if (f == fEnemyNames && Rarely()) SeedEightKinds();
     if (f == fAnyF0)
         for (unsigned i = 0; i < 11; ++i) {
-            unsigned char* const r = i < 3 ? At(ObjTrio_addr + i * at::kPartyStride) : At(Battle_Enemies_addr + (i - 3) * at::kEnemyStride);
+            unsigned char* const r = i < 3 ? At(Party_Members_addr + i * at::kPartyStride) : At(Battle_Enemies_addr + (i - 3) * at::kEnemyStride);
             if (Often()) r[i < 3 ? 0x130 : 0x110] &= 0x0F;
         }
     if (f == fAnyF0 && Half()) {   // one present member with bit 7 alone
-        unsigned char* const p = At(ObjTrio_addr + (Next() % 3) * at::kPartyStride);
+        unsigned char* const p = At(Party_Members_addr + (Next() % 3) * at::kPartyStride);
         auto* const member_rec = rv::As<records::PartyMember>(p);
         member_rec->flags |= 1;
         p[0x130] = 0x80;

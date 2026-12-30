@@ -92,7 +92,7 @@ REGIONS = [
     (0x6637E0, 0x6637E4, "game-format", "Menu_DrawPlayTime's separator (D310)"),
     (0x6639D4, 0x6639D8, "port-platform", "the save slot's number format (Menu_DrawSaveSlot; D254)"),
     (0x664068, 0x664078, "port-platform", "the save file's name format (FieldSave_Write, Save_QuickWrite)"),
-    (0x664288, 0x664290, "language", "the shared list's title (SharedList_DrawList; label group 22)"),
+    (0x664288, 0x664290, "language", "the shared list's title (SkillNotes_DrawList; label group 22)"),
     (0x664290, 0x664298, "unread", "the word after the shared list's title: no operand and no dword of BOF3.exe names it "
                                    "(docs/install-gap-labels.md 2.3)"),
     (0x6653BC, 0x666FC6, "port-platform", "Sound_LoadStream's 891 SND/ names, Music_LoadedTrack, the SND and BGM formats"),

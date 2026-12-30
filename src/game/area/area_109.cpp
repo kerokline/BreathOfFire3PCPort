@@ -55,8 +55,8 @@ std::int32_t Index(const char* who, std::int32_t i, unsigned n, U table) {
 // original 0x4FEDD0: the flags' pattern (0x4FEE70) changed: +2 it, +0x3E its
 // height, the map's bytes (0x42..0x44, 3..6) 0x10, or 0 at -0x80; then
 // Cond_ByteFE by +2.
-extern "C" void __cdecl EffectKind18_09_Pattern(void) {
-    static const char kWho[] = "EffectKind18_09_Pattern";
+extern "C" void __cdecl EffectKind18Sub09_Pattern(void) {
+    static const char kWho[] = "EffectKind18Sub09_Pattern";
     using Fn = U(__cdecl*)();
     const U pattern = SH_AT(Fn, at::kPattern.v)();
     if (static_cast<U>(S()[2]) != pattern) {
@@ -75,7 +75,7 @@ extern "C" void __cdecl EffectKind18_09_Pattern(void) {
     Cond_ByteFE = T(::bof3::Img(at::kFe9.v) + static_cast<U>(Index(kWho, S()[2], at::kPatterns, at::kFe9.v)));
 }
 
-// original 0x4FEE70 (cdecl; EffectKind18_09_Pattern twice, Area109_SwitchHook):
+// original 0x4FEE70 (cdecl; EffectKind18Sub09_Pattern twice, Area109_SwitchHook):
 // the three story flags 0x65DE60 lists as bits 0..2, plus 1 - eax 1..8.
 extern "C" int __cdecl Area109_SwitchPattern(void) {
     U bits = 0;
@@ -92,7 +92,7 @@ extern "C" int __cdecl Area109_SwitchPattern(void) {
 // each cleared, then set by its bit; Effect_HoldFlag1C(0xF); sounds 0x206,
 // 0x202; al 1. Otherwise al 0 (the rest of eax the caller's).
 extern "C" unsigned char __cdecl Area109_SwitchHook(std::int32_t x, std::int32_t z) {
-    if ((static_cast<U>(x) & 0xFF) != 0x1C || (static_cast<U>(z) & 0xFF) != 6 || ObjTrio[0].direction != 3) return 0;
+    if ((static_cast<U>(x) & 0xFF) != 0x1C || (static_cast<U>(z) & 0xFF) != 6 || Party_Members[0].direction != 3) return 0;
     if (SH_CALL(Flags_Test)(At(::bof3::Img(Cond_Flags_addr) + 0xa0), 0x1C) != 0) return 0;
     const int pattern = SH_CALL(Area109_SwitchPattern)();
     int bits = pattern % 6;
@@ -108,7 +108,7 @@ extern "C" unsigned char __cdecl Area109_SwitchHook(std::int32_t x, std::int32_t
 }
 
 void Area109_Inject() {
-    BOF3_INJECT(EffectKind18_09_Pattern);
+    BOF3_INJECT(EffectKind18Sub09_Pattern);
     BOF3_INJECT(Area109_SwitchPattern);
     BOF3_INJECT(Area109_SwitchHook);
 }

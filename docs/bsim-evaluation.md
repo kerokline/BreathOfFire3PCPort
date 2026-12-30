@@ -72,6 +72,11 @@ a match carries, not whether it is correct. A pipeline that auto-accepts
 high-significance matches would have written `MsgBox_Render` into `symbols.toml`
 with more confidence than any correct pair in the table.
 
+**Corrected 2026-09-22: the pair itself was wrong.** `0x595450` is `Area_ZoneAtIn`,
+83 bytes; the 613 instructions were fourteen functions that `pe_funcs.py` had
+folded into one ([`window-task.md`](window-task.md) section 1). So BSim was right
+to miss it, and it is no example of inlining. As written at the time:
+
 **`Window_Task`'s miss is arguably BSim being right.** We tiered that pair
 `hypothesis`, not `evidence`, precisely because PC `0x595450` is 613 instructions
 against a 112-byte PSX function — almost certainly a driver with `Window_Task`

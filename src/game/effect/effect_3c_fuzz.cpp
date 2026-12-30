@@ -355,7 +355,7 @@ void Seed(unsigned k) {
         break;
     case k6FStart:
     case k6FWatch:
-        Cond_ByteFD = static_cast<unsigned char>(PickOf(2, 3, 2, 3, 0, 1, sh::Next()));
+        Area_ZoneId = static_cast<unsigned char>(PickOf(2, 3, 2, 3, 0, 1, sh::Next()));
         break;
     case k6FPushParty:
         if (sh::Half()) Field_ScriptFlags2 = static_cast<unsigned short>(Field_ScriptFlags2 & ~0x1400u);
@@ -433,7 +433,7 @@ void Args(unsigned k, U* a) {
 
 // What the states read again after a call, moved by the group's case of the
 // harness's disturbance (from its hash only): the frame count +9, the two
-// cursors inside their pools, Cond_ByteFD, the leftover flags, kind 0x74's top
+// cursors inside their pools, Area_ZoneId, the leftover flags, kind 0x74's top
 // near its foot, kind 0x75's colour, the variant +1 of kind 0x73's movers is
 // the harness's own.
 void Disturb(U h) {
@@ -444,7 +444,7 @@ void Disturb(U h) {
     case 0: s[9] = static_cast<unsigned char>((v & 1) ? 1u : v >> 1); break;
     case 1: SetLong(Mem(Effect3c_ShardCursor_addr), static_cast<std::int32_t>(Shards() + at::kShardStride * ((v >> 1) % at::kShardCount))); break;
     case 2: SetLong(Mem(Effect3c_SparkCursor_addr), static_cast<std::int32_t>(Shards() + at::kSparkStride * ((v >> 1) % at::kSparkCount))); break;
-    case 3: Cond_ByteFD = static_cast<unsigned char>((v & 1) ? 2u + ((v >> 1) & 1) : v >> 1); break;
+    case 3: Area_ZoneId = static_cast<unsigned char>((v & 1) ? 2u + ((v >> 1) & 1) : v >> 1); break;
     case 4: SetLong(s + 0x1C, static_cast<std::int32_t>(static_cast<U>(Long(s + 0x14)) + ((v >> 1) % 0x14) * 0x100000u)); break;
     case 5: s[0x5D + v % 3] = static_cast<unsigned char>(v >> 2); break;
     case 6: SetLong(s + 0xC, static_cast<std::int32_t>(v)); break;

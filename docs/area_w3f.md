@@ -56,8 +56,8 @@ Thirteen choices (`Area143_Choices` `0x630C48`) and four handlers
 | `0x4208E0` | `Area143_ChoiceRun8` | `0x55` | choice 6 | kChoice | an answer: message `0x4C`. 0: `ScriptFlags_Set40`; the message word (read after the call) `0x44`: `MoveScript_Var7` 8, the step `0x8034E5` 8, message `0x4B`, the focus object's word `+0x8A` + 1; else Var7 8, step `0xA`, message `0xFFFF` |
 | `0x420940` | `Area143_ChangeArea70` | `0x1A` | handler 0 = choice 9 (PSX `0x801F3C10`); area 145 handler 2, area 146 handler 0 | kHandler | `Field_ChangeArea(0x70, 0xC8000, 0x580000, 0x81)` |
 | `0x420960` | `Area143_MessageByMember` | `0x8B` | handler 2 = choice 11 (PSX `0x801F3C74`) | kHandler | for each of `Area143_MemberKeys`' four in turn, each of `Field_MemberCount`'s party records: the first whose `+0x89` is the key opens that key's message (`Area143_MemberMessages`), `Field_Request` 2 |
-| `0x4209F0` | `Area143_SkipIfLeader89Is7` | `0x19` | handler 3 = choice 12 (PSX `0x801F3D38`); area 197 handler 9 | kHandler | the leader's `+0x89` 7: the script position + 3 |
-| `0x420A10` | `Area143_StepHook` | `0x4B` | `Area_StepHook`'s case for area `0x8F` | kHook | `Cond_ByteFD` 1, x's high word `0x37..0x39`, z's `0x64..0x66`, the leader's pose 0, 7 or 6: counter 0 = 0, `Party_DropIn(0)`, al 1 |
+| `0x4209F0` | `Area143_SkipIfLeaderAdultRyu` | `0x19` | handler 3 = choice 12 (PSX `0x801F3D38`); area 197 handler 9 | kHandler | the leader's `+0x89` 7: the script position + 3 |
+| `0x420A10` | `Area143_StepHook` | `0x4B` | `Area_StepHook`'s case for area `0x8F` | kHook | `Area_ZoneId` 1, x's high word `0x37..0x39`, z's `0x64..0x66`, the leader's pose 0, 7 or 6: counter 0 = 0, `Party_DropIn(0)`, al 1 |
 | `0x420A60` | `Area143_Trigger50` | `0x2D` | object trigger 50 (a gap of the tool) | kCallee | `ScriptFlags_Set40`; tail kind 4 (engine) with sub-kind `0xF`; `Cond_ByteFE` (read after the call) 0: set to 1 and the tail's state 5; al 0 |
 | `0x420A90` | `Area143_ClutShiftRight` | `0x6A` | called by chapter 12's code (`0x562027`, `0x5620BA`) | kCallee | the eleven CLUT rows 3..13 as loaded (`Gfx_ClutStripSource + 0x600`), each 5-bit channel shifted right by the argument (its low byte, as x86 masks the count), bit 15 kept, to the live strip `0x4000` on; `Gfx_ClutStripDirty` 1; al 0 |
 | `0x420B00` | `Area143_EffectB3Run` | `0x12` | `Effect_KindHandlers[0xB3]` (a gap) | kCallee | `Area143_EffectStates` by the running record's `+1` |
@@ -94,8 +94,8 @@ Nine handlers (`Area144_Handlers` `0x631748`); its two choices
 |---|---|--:|---|---|---|
 | `0x420DD0` | `Area144_SceneByRowFlags` | `0x1CA` | handler 0 (PSX `0x801F3818`) | kHandler | the chapter row's flags `0x17..0x1B`, the first clear, and the leader's `+0x89` pick the script object's `+3` (2; 3 / 4; 5 / 6 / 7; 8 / 9 / `0xA`; `0xC` / `0xD`), setting the row's flag on three of them; the script position stored `0xFFFE` every way out |
 | `0x420FA0` | `Area144_WalkToZ1D8` | `0x55` | handler 1 (PSX `0x801F3A20`) | kHandler | d = (`0x1D8000` - z) >> 15; not 0: the script object's `+7` = abs(d), the running object's direction 1 (d < 0) or 5, `MoveCmd_Move` that way |
-| `0x421000` | `Area144_SkipIfMember3Is4` | `0x14` | handler 2 (PSX `0x801F3AB4`) | kHandler | the third party record's `+0x89` 4: the script position + 3 |
-| `0x421020` | `Area144_SkipIfMember3Is2` | `0x14` | handler 3 (PSX `0x801F3AEC`) | kHandler | the same with 2 |
+| `0x421000` | `Area144_SkipIfThirdIsRei` | `0x14` | handler 2 (PSX `0x801F3AB4`) | kHandler | the third party record's `+0x89` 4: the script position + 3 |
+| `0x421020` | `Area144_SkipIfThirdIsGarr` | `0x14` | handler 3 (PSX `0x801F3AEC`) | kHandler | the same with 2 |
 | `0x421040` | `Area144_WalkToZ1C0` | `0x46` | handler 4 (PSX `0x801F3B24`) | kHandler | d = (`0x1C0000` - z) >> 15; not 0: direction 1, `+7` = abs(d), `MoveCmd_Move`; `Field_ScriptFlags` bit 8 either way |
 | `0x421090` | `Area144_SpawnEffect85` | `0x5B` | handler 5 (PSX `0x801F3BAC`) | kHandler | an effect of kind `0x85`, `+6` the active member's index in `Sprite_Objects`; none: the script back 2 |
 | `0x4210F0` | `Area144_MoveKind2Here` | `0x3E` | handler 6 (PSX `0x801F3C78`) | kHandler | the kind-2 object (`Sprite_Kind2`) to the running object's (x, z, y), its `+0x84` the script object's `+4`, `+0x87` 1; `MoveCmd_MoveKind2(3)` |
@@ -126,7 +126,7 @@ stands in for it.
 | `0x421520` | `Area145_GiveKeyItemB` | `0x45` | handler 7 = choice 8 (PSX `0x801F4288`) | kHandler | key item `0xB`'s name (`Item_NamePtr(4, 0xB)`, 16 bytes) to `Text_Records`; `KeyItem_Add(0xB)`; `Msg_OpenSystem(2)`; `Field_Request` 2 |
 | `0x421570` | `Area145_SkipIfKeyItemB` | `0x19` | handler 8 = choice 9 (PSX `0x801F4304`) | kHandler | key item `0xB` held: the script position + 3 |
 | `0x421590` | `Area145_Trigger40` | `0x1D` | object trigger 40 (a gap) | kCallee | `ScriptFlags_Set40`; tail kind `0x2C` (engine), state 0, sub-kind `0xF`; al 0 |
-| `0x4215B0` | `Area145_StepHook` | `0xA4` | `Area_StepHook`'s case for area `0x91` | kHook | `Cond_ByteFD` 0: z exactly `0x98000`, x's and the leader's high words `0x1B..0x1C`: `ScriptFlags_Set40`, tail kind 20 at state `0x19`, al 1. `Cond_ByteFD` 4: story flag `0x2D`, x's high word `9..0xB`, z's `0x62..0x64`, the pose 0, 7 or 6: counter 0 = 0, `Party_DropIn(3)`, al 1 |
+| `0x4215B0` | `Area145_StepHook` | `0xA4` | `Area_StepHook`'s case for area `0x91` | kHook | `Area_ZoneId` 0: z exactly `0x98000`, x's and the leader's high words `0x1B..0x1C`: `ScriptFlags_Set40`, tail kind 20 at state `0x19`, al 1. `Area_ZoneId` 4: story flag `0x2D`, x's high word `9..0xB`, z's `0x62..0x64`, the pose 0, 7 or 6: counter 0 = 0, `Party_DropIn(3)`, al 1 |
 | `0x421660` | `Area145_CellHook` | `0x6F` | `Area_CellHooks`' record for area `0x91` | kHook | the first of `Area145_CellRecords`' seven matching the cell's x and z bytes and the leader's pose: with `Cond_Flags` row 13's flag 9, `ScriptFlags_Set40`, tail kind 20 at the record's state (2, 4, 6 or `0xA`), al 1 |
 | `0x4216D0` | `Area145_Tail20` | `0x44B` | tail kind 20 | kTail | the area's sequence (below) |
 | `0x421B20` | `Area145_TrailStart` | `0x67` | called by `Area145_Tail20` | kCallee | the trail's first leg by the timer (below); al 0, 1 or 2 |
@@ -185,7 +185,7 @@ Three handlers (`Area146_Handlers` `0x6340C0`): `Area143_ChangeArea70`,
 | PC | Name | Size | Root | Shape | What |
 |---|---|--:|---|---|---|
 | `0x421FD0` | `Area146_LeaderBit138OtSlot` | `0x23` | handler 2 (PSX `0x801F2C68`) | kHandler | the leader's `+0x138` bit 0 cleared; the running object's `+0x29` = `Draw_OtSlot` |
-| `0x422000` | `Area146_StepHook` | `0x5E` | `Area_StepHook`'s case for area `0x92` | kHook | `Cond_ByteFD` 1, story flag `0x33`, x's high word `0x44..0x46`, z's `0x2A..0x2C`, the pose 0, 7 or 6: counter 0 = 0, `Party_DropIn(0)`, al 1 |
+| `0x422000` | `Area146_StepHook` | `0x5E` | `Area_StepHook`'s case for area `0x92` | kHook | `Area_ZoneId` 1, story flag `0x33`, x's high word `0x44..0x46`, z's `0x2A..0x2C`, the pose 0, 7 or 6: counter 0 = 0, `Party_DropIn(0)`, al 1 |
 | `0x422060` | `Area146_Trigger32` | `0x1D` | object trigger 32 (a gap) | kCallee | `ScriptFlags_Set40`; tail kind `0x2C`, state 0, sub-kind 4; al 0 |
 | `0x422080` | `Area146_EffectB4Run` | `0x12` | `Effect_KindHandlers[0xB4]` (a gap) | kCallee | `Area146_EffectStates` by the record's `+1` |
 | `0x4220A0` | `Area146_EffectB4Cylinder` | `0x2B` | `Area146_EffectStates[1]` | kState | the record's point to `Area146_DrawGlowCylinder` |
@@ -272,7 +272,7 @@ The shared bodies run under the area whose block holds them.
   too); the message word at `0x44` and beside it; each member's `+0x89` a key
   of the function's table (or one past) with the member count 0 a tenth of
   the time; the leader's `+0x89` at each value the scene handler tests; the
-  third record's `+0x89` at 4, 2 and beside; `Cond_ByteFD` at each value a
+  third record's `+0x89` at 4, 2 and beside; `Area_ZoneId` at each value a
   hook tests and beside; the pose at 0, 7, 6 and beside; each hook's high
   words in, on the edge of and past their spans with a high byte (the
   compares are 16-bit), area 145's z at exactly `0x98000` and beside, the
@@ -281,7 +281,7 @@ The shared bodies run under the area whose block holds them.
   high bit; the walks' z a whole step from the target, 0, +-1, `+-0x8000`
   and far; `Field_ActiveMember` on and between the records of
   `Sprite_Objects` / `Sprite_ObjectsExtra` and just below the first (the
-  quotient truncates toward 0); `Field_State` the same about `ObjTrio` for
+  quotient truncates toward 0); `Field_State` the same about `Party_Members` for
   the drop's party index; the effect record as `Sprite_Current` with state 0
   or 1; the tail at every state its tables name, their neighbours, the
   states that do nothing, negative bytes, with the cell each state waits on
@@ -340,8 +340,8 @@ Planted one at a time in `area_w3f.cpp` by a script (the scratch `controls.py`, 
 | A29 | `MessageByMember (143, 145 x3)` | next message | Area143_MessageByMember 3878 |
 | A30 | `MessageByMember (143, 145 x3)` | byte +0x88 | Area143_MessageByMember 3873 |
 | A31 | `Area143_MessageByMember` | area 145 messages | Area143_MessageByMember 3878 |
-| A32 | `Area143_SkipIfLeader89Is7` | value 6 | Area143_SkipIfLeader89Is7 2466 |
-| A33 | `Area143_SkipIfLeader89Is7` | script + 2 | Area143_SkipIfLeader89Is7 1673 |
+| A32 | `Area143_SkipIfLeaderAdultRyu` | value 6 | Area143_SkipIfLeaderAdultRyu 2466 |
+| A33 | `Area143_SkipIfLeaderAdultRyu` | script + 2 | Area143_SkipIfLeaderAdultRyu 1673 |
 | A34 | `Area143_StepHook` | FD 2 | Area143_StepHook 220 |
 | A35 | `Area143_StepHook` | x span 2 | Area143_StepHook 51 |
 | A36 | `Area143_StepHook` | z from 0x65 | Area143_StepHook 73 |
@@ -408,9 +408,9 @@ Planted one at a time in `area_w3f.cpp` by a script (the scratch `controls.py`, 
 | B17 | `Area144_WalkToZ1D8` | abs(d + 1) | Area144_WalkToZ1D8 4801 |
 | B18 | `StepsToZ (144 x2)` | shift 14 | Area144_WalkToZ1D8 4332, Area144_WalkToZ1C0 4464 |
 | B19 | `Magnitude (144 x2)` | no absolute value | Area144_WalkToZ1D8 2561, Area144_WalkToZ1C0 2577 |
-| B20 | `Area144_SkipIfMember3Is4` | value 5 | Area144_SkipIfMember3Is4 1513 |
-| B21 | `Area144_SkipIfMember3Is2` | value 3 | Area144_SkipIfMember3Is2 1517 |
-| B22 | `SkipIf (144 x2)` | script + 4 | Area144_SkipIfMember3Is4 1027, Area144_SkipIfMember3Is2 978 |
+| B20 | `Area144_SkipIfThirdIsRei` | value 5 | Area144_SkipIfThirdIsRei 1513 |
+| B21 | `Area144_SkipIfThirdIsGarr` | value 3 | Area144_SkipIfThirdIsGarr 1517 |
+| B22 | `SkipIf (144 x2)` | script + 4 | Area144_SkipIfThirdIsRei 1027, Area144_SkipIfThirdIsGarr 978 |
 | B23 | `Area144_WalkToZ1C0` | target 0x1C8000 | Area144_WalkToZ1C0 6000 |
 | B24 | `Area144_WalkToZ1C0` | direction 2 | Area144_WalkToZ1C0 4821 |
 | B25 | `Area144_WalkToZ1C0` | flag 0x10 | Area144_WalkToZ1C0 4473 |
@@ -664,7 +664,7 @@ Described, not fixed:
 - **Records past their tables, kept.** The member search reads up to
   `Field_MemberCount` party records (not bounded by three); area 145's
   handler 0 writes `MoveScript_PartyRecords` record i for any byte i the
-  active member's distance gives (records 6 and 7 lie over `Cond_ByteFA` ..
+  active member's distance gives (records 6 and 7 lie over `Scenario_Chapter` ..
   `0x8034FF`, beyond them the write runs on through `0x80447F`); area 144's
   spawn stores the member's index as a byte. None faults; ours does the same.
 - **Effect slots unchecked.** Every spawn writes the record at

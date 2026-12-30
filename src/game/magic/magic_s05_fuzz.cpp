@@ -64,27 +64,27 @@ constexpr mh::CallSite kCalls4A1810[] = {{0x27, 0x435A70}};
 // 0x4A1920: 0x58 bytes  Magic017Image_Done
 
 // tools/magic_rows.py --unit MAGIC018/MAGIC019 --clones, 2026-09-26, names given.
-// 0x4A1980: 0x36 bytes  Magic018Row5_Task
+// 0x4A1980: 0x36 bytes  GiantGrowth_Task
 constexpr mh::Imm kImms4A1980[] = {{0xF, 0x4A19C0}, {0x17, 0x4A1AF0}, {0x22, 0x43FE80}, {0x2A, 0x43F460}};
-// 0x4A19C0: 0x126 bytes  Magic018Row5_Start
+// 0x4A19C0: 0x126 bytes  GiantGrowth_Start
 constexpr mh::CallSite kCalls4A19C0[] = {{0x67, 0x4FB830}, {0x70, 0x435180}, {0x119, 0x587900}};
-// 0x4A1AF0: 0x2C bytes  Magic018Row5_Wait
+// 0x4A1AF0: 0x2C bytes  GiantGrowth_Wait
 constexpr mh::CallSite kCalls4A1AF0[] = {{0xF, 0x4FB830}};
-// 0x4A1B20: 0x2E bytes  Magic019_Task
+// 0x4A1B20: 0x2E bytes  Aura_Task
 constexpr mh::Imm kImms4A1B20[] = {{0xF, 0x4A1B50}, {0x17, 0x4A1CC0}, {0x22, 0x43F460}};
-// 0x4A1B50: 0x163 bytes  Magic019_Start
+// 0x4A1B50: 0x163 bytes  Aura_Start
 constexpr mh::CallSite kCalls4A1B50[] = {{0x66, 0x4FB830}, {0x6F, 0x435180}, {0x113, 0x4FBF50}, {0x14C, 0x4FBE30}, {0x157, 0x4FBED0}};
-// 0x4A1CC0: 0x29 bytes  Magic019_End
+// 0x4A1CC0: 0x29 bytes  Aura_End
 constexpr mh::CallSite kCalls4A1CC0[] = {{0xB, 0x4FC000}, {0x14, 0x4FB830}, {0x23, 0x4351F0}};
-// 0x4A1CF0: 0x36 bytes  Magic018Row53_Task
+// 0x4A1CF0: 0x36 bytes  SpiritBlast_Task
 constexpr mh::Imm kImms4A1CF0[] = {{0xF, 0x4A1D30}, {0x17, 0x4A1EC0}, {0x22, 0x43FE80}, {0x2A, 0x43F460}};
-// 0x4A1D30: 0x185 bytes  Magic018Row53_Start
+// 0x4A1D30: 0x185 bytes  SpiritBlast_Start
 constexpr mh::CallSite kCalls4A1D30[] = {{0x67, 0x4FB830}, {0x75, 0x435180}, {0x133, 0x4FBF50}, {0x16C, 0x4FBE30}};
-// 0x4A1EC0: 0x32 bytes  Magic018Row53_Wait
+// 0x4A1EC0: 0x32 bytes  SpiritBlast_Wait
 constexpr mh::CallSite kCalls4A1EC0[] = {{0xC, 0x4FC000}, {0x15, 0x4FB830}};
-// 0x4A1F00: 0x36 bytes  Magic018Row54_Task
+// 0x4A1F00: 0x36 bytes  DoubleBlow_Task
 constexpr mh::Imm kImms4A1F00[] = {{0xF, 0x4A1F40}, {0x17, 0x4A2160}, {0x22, 0x43FE80}, {0x2A, 0x43F460}};
-// 0x4A1F40: 0x119 bytes  Magic018Row54_Start
+// 0x4A1F40: 0x119 bytes  DoubleBlow_Start
 constexpr mh::CallSite kCalls4A1F40[] = {{0x66, 0x4FB830}, {0x6F, 0x435180}};
 // 0x4A2060: 0x2E bytes  Magic018Row68_Task
 constexpr mh::Imm kImms4A2060[] = {{0xF, 0x4A2090}, {0x17, 0x4A2160}, {0x22, 0x43FE80}};
@@ -111,17 +111,17 @@ const mh::Clone kClones[] = {
     {"Magic017Image_Reshow", 0x4A1810, 0x7F, kCalls4A1810, MH_N(kCalls4A1810), nullptr, 0, nullptr, 0, S05_OURS(Magic017Image_Reshow)},
     {"Magic017Image_Home", 0x4A1890, 0x82, nullptr, 0, nullptr, 0, nullptr, 0, S05_OURS(Magic017Image_Home)},
     {"Magic017Image_Done", 0x4A1920, 0x58, nullptr, 0, nullptr, 0, nullptr, 0, S05_OURS(Magic017Image_Done)},
-    {"Magic018Row5_Task", 0x4A1980, 0x36, nullptr, 0, kImms4A1980, MH_N(kImms4A1980), nullptr, 0, S05_OURS(Magic018Row5_Task)},
-    {"Magic018Row5_Start", 0x4A19C0, 0x126, kCalls4A19C0, MH_N(kCalls4A19C0), nullptr, 0, nullptr, 0, S05_OURS(Magic018Row5_Start)},
-    {"Magic018Row5_Wait", 0x4A1AF0, 0x2C, kCalls4A1AF0, MH_N(kCalls4A1AF0), nullptr, 0, nullptr, 0, S05_OURS(Magic018Row5_Wait)},
-    {"Magic019_Task", 0x4A1B20, 0x2E, nullptr, 0, kImms4A1B20, MH_N(kImms4A1B20), nullptr, 0, S05_OURS(Magic019_Task)},
-    {"Magic019_Start", 0x4A1B50, 0x163, kCalls4A1B50, MH_N(kCalls4A1B50), nullptr, 0, nullptr, 0, S05_OURS(Magic019_Start)},
-    {"Magic019_End", 0x4A1CC0, 0x29, kCalls4A1CC0, MH_N(kCalls4A1CC0), nullptr, 0, nullptr, 0, S05_OURS(Magic019_End)},
-    {"Magic018Row53_Task", 0x4A1CF0, 0x36, nullptr, 0, kImms4A1CF0, MH_N(kImms4A1CF0), nullptr, 0, S05_OURS(Magic018Row53_Task)},
-    {"Magic018Row53_Start", 0x4A1D30, 0x185, kCalls4A1D30, MH_N(kCalls4A1D30), nullptr, 0, nullptr, 0, S05_OURS(Magic018Row53_Start)},
-    {"Magic018Row53_Wait", 0x4A1EC0, 0x32, kCalls4A1EC0, MH_N(kCalls4A1EC0), nullptr, 0, nullptr, 0, S05_OURS(Magic018Row53_Wait)},
-    {"Magic018Row54_Task", 0x4A1F00, 0x36, nullptr, 0, kImms4A1F00, MH_N(kImms4A1F00), nullptr, 0, S05_OURS(Magic018Row54_Task)},
-    {"Magic018Row54_Start", 0x4A1F40, 0x119, kCalls4A1F40, MH_N(kCalls4A1F40), nullptr, 0, nullptr, 0, S05_OURS(Magic018Row54_Start)},
+    {"GiantGrowth_Task", 0x4A1980, 0x36, nullptr, 0, kImms4A1980, MH_N(kImms4A1980), nullptr, 0, S05_OURS(GiantGrowth_Task)},
+    {"GiantGrowth_Start", 0x4A19C0, 0x126, kCalls4A19C0, MH_N(kCalls4A19C0), nullptr, 0, nullptr, 0, S05_OURS(GiantGrowth_Start)},
+    {"GiantGrowth_Wait", 0x4A1AF0, 0x2C, kCalls4A1AF0, MH_N(kCalls4A1AF0), nullptr, 0, nullptr, 0, S05_OURS(GiantGrowth_Wait)},
+    {"Aura_Task", 0x4A1B20, 0x2E, nullptr, 0, kImms4A1B20, MH_N(kImms4A1B20), nullptr, 0, S05_OURS(Aura_Task)},
+    {"Aura_Start", 0x4A1B50, 0x163, kCalls4A1B50, MH_N(kCalls4A1B50), nullptr, 0, nullptr, 0, S05_OURS(Aura_Start)},
+    {"Aura_End", 0x4A1CC0, 0x29, kCalls4A1CC0, MH_N(kCalls4A1CC0), nullptr, 0, nullptr, 0, S05_OURS(Aura_End)},
+    {"SpiritBlast_Task", 0x4A1CF0, 0x36, nullptr, 0, kImms4A1CF0, MH_N(kImms4A1CF0), nullptr, 0, S05_OURS(SpiritBlast_Task)},
+    {"SpiritBlast_Start", 0x4A1D30, 0x185, kCalls4A1D30, MH_N(kCalls4A1D30), nullptr, 0, nullptr, 0, S05_OURS(SpiritBlast_Start)},
+    {"SpiritBlast_Wait", 0x4A1EC0, 0x32, kCalls4A1EC0, MH_N(kCalls4A1EC0), nullptr, 0, nullptr, 0, S05_OURS(SpiritBlast_Wait)},
+    {"DoubleBlow_Task", 0x4A1F00, 0x36, nullptr, 0, kImms4A1F00, MH_N(kImms4A1F00), nullptr, 0, S05_OURS(DoubleBlow_Task)},
+    {"DoubleBlow_Start", 0x4A1F40, 0x119, kCalls4A1F40, MH_N(kCalls4A1F40), nullptr, 0, nullptr, 0, S05_OURS(DoubleBlow_Start)},
     {"Magic018Row68_Task", 0x4A2060, 0x2E, nullptr, 0, kImms4A2060, MH_N(kImms4A2060), nullptr, 0, S05_OURS(Magic018Row68_Task)},
     {"Magic018Row68_Start", 0x4A2090, 0xCB, kCalls4A2090, MH_N(kCalls4A2090), nullptr, 0, nullptr, 0, S05_OURS(Magic018Row68_Start)},
     {"Magic018_WaitOneImage", 0x4A2160, 0x28, kCalls4A2160, MH_N(kCalls4A2160), nullptr, 0, nullptr, 0, S05_OURS(Magic018_WaitOneImage)},
@@ -133,8 +133,8 @@ enum : unsigned {
     kMagic017_Task, kMagic017_Start, kMagic017_Wait, kMagic017_End, kMagic017Image_Task, kMagic017Image_Run,
     kMagic017Image_Appear, kMagic017Image_Drift, kMagic017Image_Leap, kMagic017Image_Return, kMagic017Image_Strike,
     kMagic017Image_Script, kMagic017Image_Reshow, kMagic017Image_Home, kMagic017Image_Done,
-    kMagic018Row5_Task, kMagic018Row5_Start, kMagic018Row5_Wait, kMagic019_Task, kMagic019_Start, kMagic019_End,
-    kMagic018Row53_Task, kMagic018Row53_Start, kMagic018Row53_Wait, kMagic018Row54_Task, kMagic018Row54_Start,
+    kGiantGrowth_Task, kGiantGrowth_Start, kGiantGrowth_Wait, kAura_Task, kAura_Start, kAura_End,
+    kSpiritBlast_Task, kSpiritBlast_Start, kSpiritBlast_Wait, kDoubleBlow_Task, kDoubleBlow_Start,
     kMagic018Row68_Task, kMagic018Row68_Start, kMagic018_WaitOneImage, kCount
 };
 static_assert(kCount == sizeof kClones / sizeof kClones[0], "one enum entry a clone, in order");
@@ -208,8 +208,8 @@ void Seed(unsigned k) {
     if (mh::Half()) mh::Mem(mh::at::kActor)[0] = Byte(mh::Next() % 11);
     switch (k) {
     // the dispatchers: inside their tables
-    case kMagic017_Task: case kMagic019_Task: case kMagic018Row68_Task: sc[1] = Byte(mh::Next() % 3); break;
-    case kMagic018Row5_Task: case kMagic018Row53_Task: case kMagic018Row54_Task: sc[1] = Byte(mh::Next() % 4); break;
+    case kMagic017_Task: case kAura_Task: case kMagic018Row68_Task: sc[1] = Byte(mh::Next() % 3); break;
+    case kGiantGrowth_Task: case kSpiritBlast_Task: case kDoubleBlow_Task: sc[1] = Byte(mh::Next() % 4); break;
     case kMagic017Image_Task: sc[1] = 0; break;
     case kMagic017Image_Run:
         sc[2] = Byte(mh::Next() % 10);
@@ -233,10 +233,10 @@ void Seed(unsigned k) {
         Near(sc[9], 1);
         break;
     // the waits: the images' count one either side of its end
-    case kMagic017_Wait: case kMagic018Row53_Wait:
+    case kMagic017_Wait: case kSpiritBlast_Wait:
         if (mh::Often()) sc[0xB] = Byte(mh::Next() % 2);
         break;
-    case kMagic018Row5_Wait: case kMagic019_End: case kMagic018_WaitOneImage:
+    case kGiantGrowth_Wait: case kAura_End: case kMagic018_WaitOneImage:
         if (mh::Often()) sc[0xB] = Byte(mh::Half() ? 0xFF : 0xFE);
         break;
     default: break;

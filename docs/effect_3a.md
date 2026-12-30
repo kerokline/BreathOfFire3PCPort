@@ -58,7 +58,7 @@ dispatcher below is `mov ecx, [Sprite_Current]; xor eax, eax; mov al, [ecx +
 
 | State | Function | What |
 |---|---|---|
-| 0 | `EffectKind61_Capture` `0x4805B0` | `Effect_FindFree` (none: `+1` up and nothing more); the frame byte `0x676266` = ObjTrio record `+7`'s `+0x148` not 0; `Gfx_ClearRect(0x340, 0x100, 0x80, 0x100)`; the member's first 0x80 bytes into the free record - in use, state 2, kind 0x3A, its point the member's, its screen position `+0x2E` / `+0x30` the frame's x / y (`EffectKind61_Frames`), `+0x25` `Gpu_GetTPage(0, 0, 0x340, 0x100)`, `+0x24` \| 0x88, `+0x26` 0x80; with `Sprite_Current` that record `Sprite_SetAnimation(+8)`, `Sprite_UpdateScreen`, `Effect_Release` (the borrowed record freed at once); `Sprite_Current` back, `+9` = 2, `+1` up |
+| 0 | `EffectKind61_Capture` `0x4805B0` | `Effect_FindFree` (none: `+1` up and nothing more); the frame byte `0x676266` = Party_Members record `+7`'s `+0x148` not 0; `Gfx_ClearRect(0x340, 0x100, 0x80, 0x100)`; the member's first 0x80 bytes into the free record - in use, state 2, kind 0x3A, its point the member's, its screen position `+0x2E` / `+0x30` the frame's x / y (`EffectKind61_Frames`), `+0x25` `Gpu_GetTPage(0, 0, 0x340, 0x100)`, `+0x24` \| 0x88, `+0x26` 0x80; with `Sprite_Current` that record `Sprite_SetAnimation(+8)`, `Sprite_UpdateScreen`, `Effect_Release` (the borrowed record freed at once); `Sprite_Current` back, `+9` = 2, `+1` up |
 | 1 | `EffectKind61_Store` `0x480730` | `+9` down; at 0 the rectangle `(0x340, 0x100, w, h)` of the frame read back to `0x92BF80` (`0x59E930`), `+1` up |
 | 2 | `EffectKind61_Scatter` `0x4807A0` | the member's point projected (o); the count `0x676264` = 0; each read-back pixel of the frame's h rows and w columns (the row and column bytes) that is not 0 a particle of 0x14 at `0x92DF80 + 0x14 n`: its colour `+2`, its screen point `(o.x - x + column, o.y - y + row)` floats at `+4` / `+8`; the count n; `+1` up |
 | 3 | `EffectKind61_Arm` `0x480910` | a 16-byte pattern (i & 1); each particle: every sixteenth the pattern shuffled by 16 swaps of two `Rand & 0xF` places; its flag `+0` the pattern's next byte, its speed `+0x10` / `+0x11` (`Rand & 0x1F`) - 0x10; with `+6` = 0 its count `+1` = (`Rand & 0x1E`) + 0xA and its point moved back by speed * count (in), else its count 0x28 - (`Rand & 0x1E`) (out); `+9` = 0x50, `+1` up, `Sound_PlayEffect(0x202)` |
@@ -81,7 +81,7 @@ dispatcher below is `mov ecx, [Sprite_Current]; xor eax, eax; mov al, [ecx +
 
 | State / helper | Function | What |
 |---|---|---|
-| 0 | `EffectKind64_Start` `0x480D60` | the glow's point `+0x64..+0x6F` the leader's (`ObjTrio +0x34`), 0x80 higher; the size `+0x2E` = 0; `+9` = 8; `+1` up |
+| 0 | `EffectKind64_Start` `0x480D60` | the glow's point `+0x64..+0x6F` the leader's (`Party_Members +0x34`), 0x80 higher; the size `+0x2E` = 0; `+9` = 8; `+1` up |
 | 1 | `EffectKind64_Grow` `0x480DB0` | the size up 0x20; the glow drawn (colour 6); `+9` down, at 0 `+9` = 0x80, `+1` up, `Sound_PlayEffect(0x209)` |
 | 2 | `EffectKind64_Hold` `0x480E10` | the glow drawn; `+9` down, at 0 `+9` = 0x20, `+1` up |
 | 3 | `EffectKind64_Rise` `0x480E50` | the glow up 0xC and its size down 6, drawn; at the count's end `+9` = 0x20, `+6` = 0, `+1` up, the sparks cleared, the record's point the glow's, the 16 shards started, `Sound_PlayEffect(0x207)` |
@@ -181,7 +181,7 @@ standard ones: the cells `0x676260..0x676267` (8), kind 0x61's frames in
 `.data` (16, seeded small: its second frame makes up to 4,096 particles, past
 what the harness holds) and its first 0x100 particles from `0x92DF80`
 (0x1400). Everything else the band touches is standard: the records,
-`Sprite_Current`, `Frame_Counter`, `ObjTrio`, `Field_Request`, the counters
+`Sprite_Current`, `Frame_Counter`, `Party_Members`, `Field_Request`, the counters
 `0x903840..`, the chapter's step, the message word, the packet buffer, the
 shards region.
 
@@ -209,8 +209,8 @@ serve every caller here as they are: no caller here writes a size's second
 word, takes a square root or reads a projected point's NaN.
 
 **Seeds** (per function, after the harness's per-round fill): every record's
-`+7` and every ObjTrio record's byte 7 below 3 (the disturbance may move
-`Sprite_Current` onto the record kind 0x61 fills from ObjTrio); the frame
+`+7` and every Party_Members record's byte 7 below 3 (the disturbance may move
+`Sprite_Current` onto the record kind 0x61 fills from Party_Members); the frame
 byte 0 or 1; the particle count at 0, 1, 2, 0x10, 0x11, 0x100 or below it; both
 frames with x / y small and w x h at most 0x100 (0, negatives, single rows up
 to 0x40), h below 0x100 (a first seed let w = 1 draw h = 0x100: the original's
@@ -340,7 +340,7 @@ own steps:
 - a dispatcher's `+1` past its table (the next kind's table is jumped
   through); a mote's `+1` past `EffectKind68_MoteStates`' three (E3B's table
   is called through);
-- kind 0x61's `+7` past ObjTrio's three records (the field objects after them
+- kind 0x61's `+7` past Party_Members's three records (the field objects after them
   are read and copied); the frame byte past the two frames (kind 0x61's state
   table is read as a frame); `Effect_FindFree`'s answer past the 20 records;
 - a frame of w or h above 0xFF in `EffectKind61_Scatter` (the row and column

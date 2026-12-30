@@ -318,7 +318,7 @@ extern "C" void __cdecl Area174_TurnLeftToScript(void) { TurnToScript(7); }
 // Area174_SetPose(the pose table of the script's byte +2, the leader's
 // direction ^ 4); the script (its object read again) on 1.
 extern "C" void __cdecl Area174_FaceAwayFromLeader(void) {
-    const auto direction = static_cast<unsigned char>(B(::bof3::Img(ObjTrio_addr) + 0x8) ^ 4);
+    const auto direction = static_cast<unsigned char>(B(::bof3::Img(Party_Members_addr) + 0x8) ^ 4);
     const unsigned char* const script = ScriptBase();
     const unsigned char b = script[rv::As<records::ScriptContext>(MoveScript_Object)->position + 2];
     AH_CALL(Area174_SetPose)(PoseTable(b), direction);

@@ -50,8 +50,8 @@ using move_script::SetLong;
 // The cells the overlays read beyond the harness's names.
 // kCentreX: now BossSi_CentreX (symbols.toml). i32: the fight's centre (field_hidden_callees.h)
 // kCentreZ: now BossSi_CentreZ (symbols.toml).
-// kFormation: now BattlePhases_B89 (symbols.toml). u8: magic_lib's kFormation; indexes the tables below
-// kPartySet: now AreaW0b_PartySet (symbols.toml). u8: the loaded party set (field_event_callees.h)
+// DragonForm_Current (symbols.toml). u8: the dragon form; indexes the tables below
+// kPartySet: now PartySet_Current (symbols.toml). u8: the loaded party set (field_event_callees.h)
 // kPalette: now BattleE6_FormGroup (symbols.toml). u8: the palette index Sprite_LoadPalette is given
 // kFrameSet: now BattleE2_AnimSet (symbols.toml). the sprite frame-offset table pointer (sprite_pose.h)
 constexpr ::bof3::image::Va kFrameSetBattle{0x8B3580};
@@ -78,7 +78,7 @@ unsigned char* TaskSlot(unsigned slot) { return Mem(::bof3::Img(BattleTask_Slots
 
 // The originals index the records by the battle index, unchecked: the party's
 // by the index, the enemy's by index - 3.
-unsigned char* PartyRecord(unsigned i) { return Mem(::bof3::Img(ObjTrio_addr) + i * at::kPartyStride); }
+unsigned char* PartyRecord(unsigned i) { return Mem(::bof3::Img(Party_Members_addr) + i * at::kPartyStride); }
 
 unsigned char* EnemyRecord(unsigned battle_index) {
     return Mem(::bof3::Img(Battle_Enemies_addr) + static_cast<std::uint32_t>(static_cast<int>(battle_index) - 3) * at::kEnemyStride);

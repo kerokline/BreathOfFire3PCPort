@@ -170,7 +170,7 @@ unsigned char* EnemyRecord(int i) {
     return Mem(static_cast<std::uint32_t>(static_cast<int>(::bof3::Img(Battle_Enemies_addr)) + i * static_cast<int>(at::kEnemyStride)));
 }
 
-unsigned char* PartyRecord(unsigned i) { return Mem(::bof3::Img(ObjTrio_addr) + i * at::kPartyStride); }
+unsigned char* PartyRecord(unsigned i) { return Mem(::bof3::Img(Party_Members_addr) + i * at::kPartyStride); }
 
 // The band's quads: the ends' colours set to 1 at the band's first segment
 // (i 1) and its last (i +0xA).
@@ -237,7 +237,7 @@ C2_EXPORT void __cdecl Holocaust_Start(void) {
         return;
     }
     for (unsigned member = 0; member < 3; ++member) {
-        if (!(Mem(::bof3::Img(ObjTrio_addr) + member * at::kPartyStride)[0] & 1)) continue;
+        if (!(Mem(::bof3::Img(Party_Members_addr) + member * at::kPartyStride)[0] & 1)) continue;
         const unsigned slot = NewTask(0x6A) & 0xFF;
         unsigned char* const self = Sc();
         unsigned char* const t = TaskSlot(slot);

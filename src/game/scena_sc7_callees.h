@@ -22,7 +22,7 @@ constexpr std::uint32_t kState = 0x8034E2;        // s8: the chapter's state (0 
 // kRun: now MoveScript_Var7 (symbols.toml). s8: MoveScript_Var7, the scene the run plays
 // kStep: now MoveScript_PartyRecords[0x65] (symbols.toml). u8: the scene's step
 // kTimer: now MoveScript_PartyRecords[0x66] (symbols.toml). u16: the scene's timer
-// kByteFD: now Cond_ByteFD (symbols.toml). Cond_ByteFD
+// kByteFD: now Area_ZoneId (symbols.toml). Area_ZoneId
 constexpr std::uint32_t kCounters = 0x903848;     // four script counter bytes, cleared as a dword by chapter 8
 constexpr std::uint32_t kCounter0 = 0x903848;
 constexpr std::uint32_t kCounter1 = 0x903849;
@@ -50,20 +50,20 @@ constexpr std::uint32_t kScriptFlagsHi = 0x9039A3;
 // kRequest: now Field_Request (symbols.toml). Field_Request, u8
 constexpr std::uint32_t kMessage = 0x7DEE48;      // u16: the message id last opened
 // kPendingKind: now Area_EnterTransition (symbols.toml). u8: the pending area change's kind
-// kAreaTrack: now AreaW1f_MusicCurrent (symbols.toml). u8: the track the next area wants
+// kAreaTrack: now Area_MusicTrack (symbols.toml). u8: the track the next area wants
 // kAreaTransition: now ModeFlow_AreaTransition (symbols.toml). u8: GameMode_Field's transition kind for the area change
 // kKind2X: now Field_Kind2X (symbols.toml). Field_Kind2X, s32
 // kKind2Z: now Field_Kind2Z (symbols.toml). Field_Kind2Z, s32
 // kKind2Hold: now Field_Kind2Hold (symbols.toml). Field_Kind2Hold
-// kLoadByte: now ScenaSc6_Load10 (symbols.toml). u8 set 1 by chapter 8 run 11 (Gfx_UnpackNext +0x34)
-// kF3Divisor: now MoveScript_F3Divisor (symbols.toml). MoveScript_F3Divisor, u16
+// kLoadByte: now FieldMenu_DirectTactics (symbols.toml). u8 set 1 by chapter 8 run 11 (Gfx_UnpackNext +0x34)
+// kF3Divisor: now MapView_FollowStep (symbols.toml). MapView_FollowStep, u16
 // kMoveSpeeds: now Field_MoveSpeeds (symbols.toml). Field_MoveSpeeds (bytes +4 and +5 read)
 // kCamDistance: now Camera_Distance (symbols.toml). Camera_Distance, u16
 // kShiftY: now Camera_ShiftY (symbols.toml). Camera_ShiftY, s16
 constexpr std::uint32_t kFocusObject = 0x903804;  // a sprite pointer after Camera_ShiftY: chapter 8 runs 7 and 8 read through it
-// kYaw: now Camera_Angles (symbols.toml). Camera_Angles[0], s16
+// kPitch: now Camera_Angles (symbols.toml). Camera_Angles[0], s16
 // kAngleY: now Camera_Angles[1] (symbols.toml). Camera_Angles[1], s16
-constexpr std::uint32_t kPitch = 0x929ECC;        // Camera_Angles[2] (Cond_AngleFB's low half), s16
+constexpr std::uint32_t kYaw = 0x929ECC;          // Camera_Angles[2] (Camera_Yaw's low half), s16
 // kRedraw: now MapView_Redraw (symbols.toml). MapView_Redraw
 // kMusicTrack: now Music_Track (symbols.toml). Music_Track
 // kMemberCount: now Field_MemberCount (symbols.toml). Field_MemberCount, u8
@@ -73,15 +73,15 @@ constexpr std::uint32_t kEffectArg = 0x669744;    // MoveScript_EffectArg, s8 by
 constexpr std::uint32_t kDrawPool = 0x9039F0;    // three cells chapter 8 run 2 sets (+3, +4, +6 u16; DrawItemPool_Top +0x1F..+0x22)
 constexpr std::uint32_t kTextRecords = 0x904CE0;  // Text_Records: an item's 16-byte name copied to +0 and +0x20
 
-// The party's field objects (ObjTrio, stride 0x14C), the character records
+// The party's field objects (Party_Members, stride 0x14C), the character records
 // (CharacterRecords, stride 0xA4: +9, +0xB, +0xC, +0x11, +0x12..+0x15, +0x18,
 // +0x58, +0x5B, +0x5C written or read here) and the sprite and effect pools.
 constexpr std::uint32_t kMembers = 0x802D40;
 constexpr std::uint32_t kMemberStride = 0x14C;
-// kLeaderKind: now ObjTrio[0].direction (symbols.toml). member 0 +8
-// kLeaderSlot: now ObjTrio_addr + 0xb (symbols.toml). member 0 +0xB: chapter 7 run 4 keeps its effect slot here
-// kLeaderX: now ObjTrio[0].x (symbols.toml). member 0 +0x34
-// kLeaderZ: now ObjTrio[0].z (symbols.toml). member 0 +0x38
+// kLeaderKind: now Party_Members[0].direction (symbols.toml). member 0 +8
+// kLeaderSlot: now Party_Members_addr + 0xb (symbols.toml). member 0 +0xB: chapter 7 run 4 keeps its effect slot here
+// kLeaderX: now Party_Members[0].x (symbols.toml). member 0 +0x34
+// kLeaderZ: now Party_Members[0].z (symbols.toml). member 0 +0x38
 // kMember1: now Field_Members[4] (symbols.toml). member 1 +0
 // kCharRecords: now CharacterRecords (symbols.toml). CharacterRecords
 constexpr std::uint32_t kRecordStride = 0xA4;

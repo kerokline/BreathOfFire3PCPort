@@ -30,7 +30,7 @@
 //   - GameMode_Start: a save never put back (a plain loss restarts the boot
 //     task, solo-character-reads.md M3) is dropped.
 //
-// Nothing is written back to CharacterRecords and no ObjTrio record is
+// Nothing is written back to CharacterRecords and no Party_Members record is
 // copied: the battle credits the champion's own record itself (0a item 3,
 // verified in docs/solo-character-combat.md 3).
 //
@@ -56,7 +56,7 @@ void SoloBattle_WriteParty();
 // GameMode5_Place, on entry, before Party_PlaceAtSlots: puts back what Arm
 // saved, byte by byte where the live byte still holds what Arm wrote, and
 // reloads the field's party-set file when Arm changed the set. Returns true
-// when Party_PlaceAtSlots must find the leader at ObjTrio's first record (the
+// when Party_PlaceAtSlots must find the leader at Party_Members's first record (the
 // champion, at the leader's battle spot) because the walker it looks for by
 // the first list's id is not among the restored count's records - the caller
 // then holds the first list's first byte at the champion's id for that one
@@ -64,7 +64,7 @@ void SoloBattle_WriteParty();
 bool SoloBattle_Restore();
 
 // GameMode5_Place, right after Party_PlaceAtSlots: the member count is held
-// at 1 until step 7 when it stands above 1. ObjTrio's second and third
+// at 1 until step 7 when it stands above 1. Party_Members's second and third
 // records were not built for this battle (the walkers' records from before
 // it, flags cleared, sprite pointers into the set file loaded before it);
 // Party_PlaceAtSlots places them, and nothing ticks or draws them until
@@ -84,7 +84,7 @@ unsigned char SoloBattle_PlaceLeaderId();
 // Whether the battle under way is fought by the champion alone: the mode
 // asks for it (Solo_ChampionFights(), which reads nothing with SoloCharacter
 // off), the battle's member count 0x904AB0 is 1 and its one member,
-// ObjTrio's first record, holds the champion's record (+0x148) - whether
+// Party_Members's first record, holds the champion's record (+0x148) - whether
 // Arm wrote that party or the scene had already left the champion alone.
 // Read from the game's own bytes, so a quick-load mid-battle answers the same.
 // Chapter 5's one-on-one series asks it on a lost bout (boss_nina.cpp,

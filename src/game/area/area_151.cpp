@@ -54,8 +54,8 @@ void SetMessage(unsigned id) { SetWord(At(::bof3::Img(at::kMessage.v)), id); }
 unsigned char& B(U address) { return move_script::At(address)[0]; }
 
 void Disarm() {
-    AreaW0a_TailKind = 0;
-    AreaW0c_TailState = 0;
+    FieldTail_Kind = 0;
+    FieldTail_State = 0;
 }
 
 // A state handler read from an area's .data table in place, as the
@@ -75,7 +75,7 @@ using DrawSpriteAt = void (__cdecl*)(int, int, unsigned);
 // The region box's leave test the HUD machine's states share: the map's mode
 // byte set while +0xB is, or Field_Request 2, or bit 8 of Field_ScriptFlags.
 bool BoxLeaves(const unsigned char* o) {
-    if (AreaW0b_MapMode != 0 && o[0xB] != 0) return true;
+    if (WorldMap_HudMode != 0 && o[0xB] != 0) return true;
     if (Field_Request == 2) return true;
     return (Field_ScriptFlags & 0x100) != 0;
 }
@@ -86,7 +86,7 @@ bool BoxLeaves(const unsigned char* o) {
 //   0: ScriptFlags_Set40; the cell the leader stands on (the high words of its
 //      +0x34 / +0x38) asked of AreaMap_ByteAt. 0xA1 (a place): the message of
 //      row (the first place row whose word is the place 0x937F82, the row
-//      count when none) * 16 + (s8) Cond_ByteFA, Msg_OpenScript. Any other:
+//      count when none) * 16 + (s8) Scenario_Chapter, Msg_OpenScript. Any other:
 //      up to five Text_Records rows from the one name set's items (0xFF ends
 //      them): "????????" and a 0 for an item whose byte at 0x9040EC is 0, else
 //      the item's 16-byte name (0x669CD8 for item 0x16, else Item_NamePtr(0,
@@ -96,25 +96,25 @@ bool BoxLeaves(const unsigned char* o) {
 //      0x9039F3..0x9039F5 zeroed.
 // Any other state does nothing. As the original: the row is not checked.
 void PlaceMessage151(const WorldMapTables& t) {
-    const auto state = AreaW0c_TailState;
+    const auto state = FieldTail_State;
     if (state == 1) {
         if (Field_Request == 2) return;
         AH_CALL(ScriptFlags_Clear40)();
-        AreaW0a_TailKind = 0;
-        AreaW0c_TailState = 0;
-        AreaW0c_TailSub = 0;
+        FieldTail_Kind = 0;
+        FieldTail_State = 0;
+        FieldTail_Arg = 0;
         return;
     }
     if (state != 0) return;
     AH_CALL(ScriptFlags_Set40)();
-    const auto z = static_cast<std::int16_t>(ObjTrio[0].z_whole);
-    const auto x = static_cast<std::int16_t>(ObjTrio[0].x_whole);
+    const auto z = static_cast<std::int16_t>(Party_Members[0].z_whole);
+    const auto x = static_cast<std::int16_t>(Party_Members[0].x_whole);
     if (AH_CALL(AreaMap_ByteAt)(x, z) == 0xA1) {
-        const unsigned place = AreaW0b_Place;
+        const unsigned place = AreaEntry_PendingArea;
         std::int32_t row = 0;
         for (U a = t.place_messages; a < t.place_messages_end; a += 0x20, ++row)
             if (Word(At(a)) == place) break;
-        const std::int32_t index = (row << 4) + Cond_ByteFA;
+        const std::int32_t index = (row << 4) + Scenario_Chapter;
         AH_CALL(Msg_OpenScript)(static_cast<unsigned short>(Word(At(t.place_messages + static_cast<U>(index * 2)))));
     } else {
         const unsigned char* items = At(t.name_items);
@@ -134,9 +134,9 @@ void PlaceMessage151(const WorldMapTables& t) {
         }
         AH_CALL(Msg_OpenScript)(0x16);
     }
-    const auto next = static_cast<unsigned char>(static_cast<unsigned char>(AreaW0c_TailState) + 1);
+    const auto next = static_cast<unsigned char>(static_cast<unsigned char>(FieldTail_State) + 1);
     Field_Request = 2;
-    AreaW0c_TailState = next;
+    FieldTail_State = next;
 }
 
 // The place plate (the record's +0: effect kind 0). The cell ahead of the
@@ -146,9 +146,9 @@ void PlaceMessage151(const WorldMapTables& t) {
 // Field_ScriptFlags2 bit 12 4, else 0; then the plate state table by +1
 // (read after the calls; ours aborts past its five entries).
 void PlateRun(const WorldMapTables& t) {
-    const U steps = ObjTrio[0].step_frames;
-    const U zs = steps * static_cast<std::uint32_t>(ObjTrio[0].step_z) + static_cast<std::uint32_t>(ObjTrio[0].z);
-    const U xs = steps * static_cast<std::uint32_t>(ObjTrio[0].step_x) + static_cast<std::uint32_t>(ObjTrio[0].x);
+    const U steps = Party_Members[0].step_frames;
+    const U zs = steps * static_cast<std::uint32_t>(Party_Members[0].step_z) + static_cast<std::uint32_t>(Party_Members[0].z);
+    const U xs = steps * static_cast<std::uint32_t>(Party_Members[0].step_x) + static_cast<std::uint32_t>(Party_Members[0].x);
     const auto x = static_cast<short>(xs >> 16);
     const auto z = static_cast<short>(zs >> 16);
     rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->step_x, x);
@@ -173,7 +173,7 @@ void PlateShow(const WorldMapTables& t) {
     const unsigned kind = Cur()[0xB];
     unsigned animation;
     if (kind == 1) {
-        const unsigned place = AreaW0b_Place;
+        const unsigned place = AreaEntry_PendingArea;
         U entry = t.plate_anims;
         while (Word(At(entry)) != place) entry += 4;
         rv::Store<std::int32_t>(rv::Current<records::EffectObject>()->work_18, static_cast<std::int32_t>(place));
@@ -219,7 +219,7 @@ void PlateHold() {
         unsigned char* const o = Cur();
         const unsigned shown = o[7];
         const bool leaves = o[0xB] != shown || Field_Request == 5 ||
-                            (shown == 1 && static_cast<U>(rv::As<records::EffectObject>(o)->work_18) != AreaW0b_Place);
+                            (shown == 1 && static_cast<U>(rv::As<records::EffectObject>(o)->work_18) != AreaEntry_PendingArea);
         if (leaves) {
             o[0x48] = 2;
             Cur()[9] = 8;
@@ -262,7 +262,7 @@ void FrameSlideIn(const WorldMapTables& t) {
 // +0x2E). The y pushed carries a stale high half the drawing never reads:
 // ours passes the word sign-extended.
 void FrameHold(const WorldMapTables& t) {
-    if (AreaW0b_MapMode == 2) Cur()[2] = 3;
+    if (WorldMap_HudMode == 2) Cur()[2] = 3;
     AH_WORD(DrawAt, t.fn_draw_frame)(0x10, S16(Cur() + 0x2E));
 }
 
@@ -275,7 +275,7 @@ void FrameSlideOut(const WorldMapTables& t) {
         o[2] = 0;
         o = Cur();
     }
-    if (AreaW0b_MapMode != 2) {
+    if (WorldMap_HudMode != 2) {
         o[2] = 1;
         o = Cur();
     }
@@ -329,7 +329,7 @@ void BoxSlideOut(const WorldMapTables& t) {
         o[3] = 0;
         o = Cur();
     }
-    if (AreaW0b_MapMode == 0 && Field_Request != 2 && (Field_ScriptFlags & 0x100) == 0) {
+    if (WorldMap_HudMode == 0 && Field_Request != 2 && (Field_ScriptFlags & 0x100) == 0) {
         o[3] = 1;
         o = Cur();
     }
@@ -370,7 +370,7 @@ void DrawFrame(const WorldMapTables& t, int x, int y) {
     bool third = AH_CALL(Field_CellHasEvent)(static_cast<short>(Word(At(::bof3::Img(at::kLeaderCellX.v)))),
                                             static_cast<short>(Word(At(::bof3::Img(at::kLeaderCellZ.v))))) != 0;
     if (!third) third = (Field_ScriptFlags2 & 0x1000) != 0;
-    if (!third) third = (AreaW0b_PartySet & 0x7F) == 0xC;
+    if (!third) third = (PartySet_Current & 0x7F) == 0xC;
     if (!third) third = (Field_ScriptFlags & 0x4000) != 0;
     if (third) sprite(x + 0x30, y + 0x18, 3);
     world_map_legend::Start(x + 0x30, y + 0x18, !third);
@@ -434,8 +434,8 @@ void Record8Place(const WorldMapTables& t) {
     Cur()[0x29] = 5;
     rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->step_x, dir(Cur(), 0));
     rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->step_z, dir(Cur(), 2));
-    rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->x, ObjTrio[0].x);
-    rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->z, ObjTrio[0].z);
+    rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->x, Party_Members[0].x);
+    rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->z, Party_Members[0].z);
     unsigned char* o = Cur();
     auto* tO = rv::As<records::EffectObject>(o);
     if (o[6] != 0) {
@@ -626,7 +626,7 @@ extern "C" void __cdecl Area150_ChoiceMessage(void) {
 extern "C" void __cdecl Area150_ChoiceTailState(void) {
     const unsigned char cursor = static_cast<unsigned char>(AreaW0c_ChoiceAnswer);
     SetMessage(0xFFFF);
-    AreaW0c_TailState = cursor != 0 ? 0xE : 0xC;
+    FieldTail_State = cursor != 0 ? 0xE : 0xC;
 }
 
 // original 0x423760 (Field_ModeTailKinds[58]): by the s8 0x9039F4 - 0xA
@@ -648,11 +648,11 @@ extern "C" void __cdecl Area150_ChoiceTailState(void) {
 //        Music_Play(0x95, 0x10), Transition_Start(1), Draw_PassFlags 0x1F,
 //        flag 3 of 0x904000 and flag 0x8A of 0x904030 cleared, disarmed.
 extern "C" void __cdecl Area150_Tail58(void) {
-    switch (AreaW0c_TailState) {
+    switch (FieldTail_State) {
     case 0xA:
         AH_CALL(Msg_OpenScript)(0x2D);
         Field_Request = 2;
-        AreaW0c_TailState = 0xB;
+        FieldTail_State = 0xB;
         return;
     case 0xC:
         if (Field_Request == 2) return;
@@ -661,7 +661,7 @@ extern "C" void __cdecl Area150_Tail58(void) {
         {
             const unsigned char status = Field_StatusBits;
             Field_ScriptFlags2 = static_cast<unsigned short>(Field_ScriptFlags2 | 0x40);   // `or byte`, its low byte
-            AreaW3g_HealByte = 0xA;
+            ReturnPoint_Facing = 0xA;
             SetWord(At(::bof3::Img(Cond_Flags_addr) + 0xcc), 0);
             Cond_Flags[0xcf] = 0xF0;
             Cond_Flags[0xce] = 0;
@@ -680,13 +680,13 @@ extern "C" void __cdecl Area150_Tail58(void) {
         if (Field_Request != 0) return;
         AH_CALL(Msg_OpenScript)(AH_CALL(Flags_Test)(Bank904000(), 3) != 0 ? 0x25 : 0x20);
         Field_Request = 2;
-        AreaW0c_TailState = 0x15;
+        FieldTail_State = 0x15;
         return;
     case 0x15:
         if (Field_Request == 2) return;
         AH_CALL(Party_HealJoined)();
         AH_CALL(Sound_LoadStream)(0);
-        AreaW0c_TailState = 0x16;
+        FieldTail_State = 0x16;
         return;
     case 0x16:
         if (AH_CALL(Sound_StreamDone)() == 0) return;
@@ -710,8 +710,8 @@ extern "C" unsigned char __cdecl Area150_StepHook(std::int32_t x, std::int32_t z
     if (static_cast<std::uint16_t>(High(x) - 0x17) >= 6) return 0;
     if (static_cast<std::uint16_t>(High(z) - 0x33) >= 6) return 0;
     AH_CALL(ScriptFlags_Set40)();
-    AreaW0a_TailKind = 0x3A;
-    AreaW0c_TailState = 0xA;
+    FieldTail_Kind = 0x3A;
+    FieldTail_State = 0xA;
     return 1;
 }
 

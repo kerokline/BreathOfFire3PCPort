@@ -47,7 +47,7 @@ unsigned char* Cur() { return Sprite_Current; }
 
 unsigned char* Bank() { return At(::bof3::Img(Cond_Flags_addr) + 0xa0); }
 
-unsigned char* PartyRecord(U index) { return At(::bof3::Img(ObjTrio_addr) + index * at::kPartyStride); }
+unsigned char* PartyRecord(U index) { return At(::bof3::Img(Party_Members_addr) + index * at::kPartyStride); }
 
 unsigned char* EffectAt(U slot) { return At(::bof3::Img(Effect_Objects_addr) + slot * at::kEffectStride); }
 
@@ -59,8 +59,8 @@ void SetMessage(unsigned id) { SetWord(At(::bof3::Img(at::kMessage.v)), id); }
 unsigned char& B(U address) { return move_script::At(address)[0]; }
 
 void Disarm() {
-    AreaW0a_TailKind = 0;
-    AreaW0c_TailState = 0;
+    FieldTail_Kind = 0;
+    FieldTail_State = 0;
 }
 
 // The tails' u16 frame counter less one: true when it reached 0.
@@ -226,10 +226,10 @@ extern "C" void __cdecl Area148_ChoiceSetFlag59(void) {
 //   0x15: the timer's end: Draw_PassFlags 0x1F, ScriptFlags_Clear40, the
 //      tail disarmed.
 extern "C" void __cdecl Area148_Tail31(void) {
-    switch (AreaW0c_TailState) {
+    switch (FieldTail_State) {
     case 0:
         AH_CALL(Party_DropIn)(0);
-        AreaW0c_TailState = 1;
+        FieldTail_State = 1;
         return;
     case 1:
         if (B(::bof3::Img(at::kScriptVar.v)) != 0x18) return;
@@ -239,29 +239,29 @@ extern "C" void __cdecl Area148_Tail31(void) {
         return;
     case 0xA: {
         const unsigned char slot = AH_CALL(Effect_FindFree)();
-        AreaW0c_TailSub = slot;
+        FieldTail_Arg = slot;
         if (slot == 0xFF) return;
-        AreaW0c_TailState = 0xB;
+        FieldTail_State = 0xB;
         Kind13(slot, 0xFFFFFC66u, 0x190, 0x30);
         return;
     }
     case 0xB:
-        if ((EffectAt(AreaW0c_TailSub)[0] & 1) != 0) return;
+        if ((EffectAt(FieldTail_Arg)[0] & 1) != 0) return;
         AH_CALL(Kind2_Place)(2);
-        AreaW0c_TailState = 0xC;
+        FieldTail_State = 0xC;
         return;
     case 0xC:
         if (B(::bof3::Img(at::kScriptVar.v)) != 0x20) return;
         AH_CALL(Flags_Set)(Bank(), 0x5A);
         SetWord(At(::bof3::Img(at::kTailTimer.v)), 0x20);
-        AreaW0c_TailState = 0xD;
+        FieldTail_State = 0xD;
         return;
     case 0xD: {
         if (!TimerDone()) return;
         const unsigned char slot = AH_CALL(Effect_FindFree)();
-        AreaW0c_TailSub = slot;
+        FieldTail_Arg = slot;
         if (slot == 0xFF) return;
-        AreaW0c_TailState = 0xE;
+        FieldTail_State = 0xE;
         Kind13(slot, 0xFFFFFD56u, 0x200, 0x20);
         return;
     }
@@ -277,7 +277,7 @@ extern "C" void __cdecl Area148_Tail31(void) {
         else AH_CALL(Gfx_ClutAdjust)(0, 0x180, 0, 0, 0);
         Draw_PassFlags = 0;
         SetWord(At(::bof3::Img(at::kTailTimer.v)), 0xF);
-        AreaW0c_TailState = 0x15;
+        FieldTail_State = 0x15;
         return;
     case 0x15:
         if (!TimerDone()) return;
@@ -297,8 +297,8 @@ extern "C" unsigned char __cdecl Area148_ArriveHook(std::int32_t x, std::int32_t
     if (High(z) != 0x1C) return 0;
     if (static_cast<std::uint16_t>(High(x) - 0x12) >= 3) return 0;
     AH_CALL(ScriptFlags_Set40)();
-    AreaW0a_TailKind = 0x1F;
-    AreaW0c_TailState = 0;
+    FieldTail_Kind = 0x1F;
+    FieldTail_State = 0;
     return 1;
 }
 
@@ -306,8 +306,8 @@ extern "C" unsigned char __cdecl Area148_ArriveHook(std::int32_t x, std::int32_t
 // tail kind 31 at state 0xA. al 0.
 extern "C" unsigned char __cdecl Area148_Trigger17(unsigned char*, unsigned char*) {
     AH_CALL(ScriptFlags_Set40)();
-    AreaW0a_TailKind = 0x1F;
-    AreaW0c_TailState = 0xA;
+    FieldTail_Kind = 0x1F;
+    FieldTail_State = 0xA;
     return 0;
 }
 
@@ -316,7 +316,7 @@ extern "C" unsigned char __cdecl Area148_Trigger17(unsigned char*, unsigned char
 // are the argument bytes and facing the leader's +8 (the whole byte): none al
 // 0; found: ScriptFlags_Set40, tail kind 31 at the record's state (0x14), al 1.
 extern "C" unsigned char __cdecl Area148_SwitchHook(std::int32_t x, std::int32_t z) {
-    const unsigned char facing = ObjTrio[0].direction;
+    const unsigned char facing = Party_Members[0].direction;
     const auto bx = static_cast<unsigned char>(x), bz = static_cast<unsigned char>(z);
     U found = 0;
     for (U rec = ::bof3::Img(Area148_Switch_addr); rec < ::bof3::Img(at::kA148SwitchEnd.v); rec += 4, ++found) {
@@ -324,8 +324,8 @@ extern "C" unsigned char __cdecl Area148_SwitchHook(std::int32_t x, std::int32_t
     }
     if (found == 1) return 0;
     AH_CALL(ScriptFlags_Set40)();
-    AreaW0c_TailState = B(::bof3::Img(at::kA148Switch.v) + found * 4 + 3);
-    AreaW0a_TailKind = 0x1F;
+    FieldTail_State = B(::bof3::Img(at::kA148Switch.v) + found * 4 + 3);
+    FieldTail_Kind = 0x1F;
     return 1;
 }
 

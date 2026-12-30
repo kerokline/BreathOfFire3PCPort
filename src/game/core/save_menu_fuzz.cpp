@@ -387,8 +387,8 @@ void __cdecl StubTransition(unsigned char kind) {
 void __cdecl StubMemberSprite(unsigned member, unsigned slot) {
     Record(0x2F, member, slot);
     const U h = Hash(0x2FA);
-    if (h & 1) PutLong(Sprite_Current_addr, (h & 2) ? Addr(g_sprite) : ObjTrio_addr);
-    if (h & 4) PutLong(Field_State_addr, (h & 8) ? Addr(g_sprite) : ObjTrio_addr);
+    if (h & 1) PutLong(Sprite_Current_addr, (h & 2) ? Addr(g_sprite) : Party_Members_addr);
+    if (h & 4) PutLong(Field_State_addr, (h & 8) ? Addr(g_sprite) : Party_Members_addr);
 }
 void __cdecl StubSetAnimation(unsigned char a) { Record(0x30, a); }
 void __cdecl StubInitCharacters() { Record(0x31); }
@@ -400,7 +400,7 @@ void __cdecl StubScenarioLoad() {
 void __cdecl StubPartyLoad(unsigned s) { Record(0x34, s); }
 void __cdecl StubPartySelect(unsigned set, unsigned mode) {
     Record(0x35, set & 0xFF, mode);
-    PutByte(AreaW0b_PartySet_addr, Hash(0x35A));
+    PutByte(PartySet_Current_addr, Hash(0x35A));
 }
 int __cdecl StubLoadDone() {
     Record(0x36);
@@ -899,7 +899,7 @@ Args Generate(unsigned k) {
         break;
     case kRestore:
         x.a[0] = Pick({0, 1, 0x100, 0xFF, Next()});
-        PutByte(AreaW1c_Byte9045FB_addr, Pick({0, 0x1D, 0x1E, 0x1F, Next()}));
+        PutByte(Master4_BattleCount_addr, Pick({0, 0x1D, 0x1E, 0x1F, Next()}));
         break;
     case kChoices:
         x.a[0] = Next() % 3 == 0 ? Next() : Next() % 0x140;
@@ -910,13 +910,13 @@ Args Generate(unsigned k) {
         // Field_Members' record bytes and the two accessory slots, 0x1B sometimes.
         for (U i = 0; i < 5; ++i) {
             const U r = Next() % 4 ? Next() % 8 : Next() & 0xFF;
-            PutByte(ObjTrio_addr + 0x148 + i * at::kMemberStride, r);
+            PutByte(Party_Members_addr + 0x148 + i * at::kMemberStride, r);
             if (r < 16) {
                 PutByte(CharacterRecords_addr + r * at::kCharStride + 0x16, Pick({0x1B, 0x1A, 0x1C, Next()}));
                 PutByte(CharacterRecords_addr + r * at::kCharStride + 0x17, Pick({0x1B, 0x1A, 0x1C, Next()}));
             }
         }
-        PutByte(ScenaSc1_ShopByteB_addr, Pick({5, 6, 7, 8, Next()}));
+        PutByte(ShopStates_ShopNumber_addr, Pick({5, 6, 7, 8, Next()}));
         break;
     }
     case kScale:
@@ -997,8 +997,8 @@ Args Generate(unsigned k) {
         x.ecx = Pick({0, 1, 0xFE, 0xFF, Next()});
         break;
     case kBegin:
-        PutLong(Sprite_Current_addr, ObjTrio_addr);
-        PutLong(Field_State_addr, ObjTrio_addr);
+        PutLong(Sprite_Current_addr, Party_Members_addr);
+        PutLong(Field_State_addr, Party_Members_addr);
         break;
     case kOpenWait:
         PutByte(::bof3::Img(at::kCounter.v), Pick({0, 1, 2, Next()}));

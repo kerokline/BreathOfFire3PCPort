@@ -52,7 +52,7 @@ constexpr ::bof3::image::Va kScriptVar3{0x903848};       // the movement script'
 // kCentreZ: now BossSi_CentreZ (symbols.toml). i32: its z
 // kKind2Z: now Field_Kind2Z (symbols.toml). i32 Field_Kind2Z
 // kKind2X: now Field_Kind2X (symbols.toml). i32 Field_Kind2X
-// kF3Divisor: now MoveScript_F3Divisor (symbols.toml). i16 MoveScript_F3Divisor
+// kF3Divisor: now MapView_FollowStep (symbols.toml). i16 MapView_FollowStep
 // kMusicTrack: now Music_Track (symbols.toml). u8 Music_Track
 // kChapterStep: now MoveScript_PartyRecords[0x65] (symbols.toml). u8: the chapter's step
 

@@ -110,13 +110,13 @@ unsigned char Kind6FColour(unsigned byte, const char* who) {
     return At(::bof3::Img(at::kKind6FColour.v) + 3 * k + byte)[0];
 }
 
-// ObjTrio record m (Party_MemberAt's answer); past the three, ours aborts.
+// Party_Members record m (Party_MemberAt's answer); past the three, ours aborts.
 unsigned char* Member(U m, const char* who) {
     if (m >= at::kObjTrioCount)
-        bof3::Fatal("%s: Party_MemberAt answered %u, past ObjTrio's three records - the original writes what follows "
+        bof3::Fatal("%s: Party_MemberAt answered %u, past Party_Members's three records - the original writes what follows "
                     "(docs/effect_3c.md section 6)",
                     who, (unsigned)m);
-    return rv::Bytes(ObjTrio) + at::kObjTrioStride * m;
+    return rv::Bytes(Party_Members) + at::kObjTrioStride * m;
 }
 
 // One of the line's four steps: its top at the ground (+0x3E) + 0x100 and +
@@ -142,14 +142,14 @@ extern "C" void __cdecl EffectKind6F_Run(void) {
     Dispatch("EffectKind6F_Run", AddressOf(EffectKind6F_States), EffectKind6F_States_count, 1);
 }
 
-// original 0x484610 (state 0): Cond_ByteFD 2 with story flag 0x5C clear: +1 =
-// 1; else Cond_ByteFD (read again) 3 with flag 0x5D set: +1 = 2; else +1 = 3.
+// original 0x484610 (state 0): Area_ZoneId 2 with story flag 0x5C clear: +1 =
+// 1; else Area_ZoneId (read again) 3 with flag 0x5D set: +1 = 2; else +1 = 3.
 extern "C" void __cdecl EffectKind6F_Start(void) {
-    if (Cond_ByteFD == 2 && SH_CALL(Flags_Test)(Story(), 0x5C) == 0) {
+    if (Area_ZoneId == 2 && SH_CALL(Flags_Test)(Story(), 0x5C) == 0) {
         S()[1] = 1;
         return;
     }
-    if (Cond_ByteFD == 3 && SH_CALL(Flags_Test)(Story(), 0x5D) != 0) {
+    if (Area_ZoneId == 3 && SH_CALL(Flags_Test)(Story(), 0x5D) != 0) {
         S()[1] = 2;
         return;
     }
@@ -223,14 +223,14 @@ extern "C" void __cdecl EffectKind6F_AlongX(void) {
     }
 }
 
-// original 0x484930 (state 3): Cond_ByteFD 2 with flag 0x5C clear, then
-// Cond_ByteFD 3 with flag 0x5D set (each tested): sound 0x206, +1 = 0.
+// original 0x484930 (state 3): Area_ZoneId 2 with flag 0x5C clear, then
+// Area_ZoneId 3 with flag 0x5D set (each tested): sound 0x206, +1 = 0.
 extern "C" void __cdecl EffectKind6F_Watch(void) {
-    if (Cond_ByteFD == 2 && SH_CALL(Flags_Test)(Story(), 0x5C) == 0) {
+    if (Area_ZoneId == 2 && SH_CALL(Flags_Test)(Story(), 0x5C) == 0) {
         SH_CALL(Sound_PlayEffect)(0x206);
         S()[1] = 0;
     }
-    if (Cond_ByteFD == 3 && SH_CALL(Flags_Test)(Story(), 0x5D) != 0) {
+    if (Area_ZoneId == 3 && SH_CALL(Flags_Test)(Story(), 0x5D) != 0) {
         SH_CALL(Sound_PlayEffect)(0x206);
         S()[1] = 0;
     }
@@ -240,7 +240,7 @@ extern "C" void __cdecl EffectKind6F_Watch(void) {
 // x 0x5C: the record's point +0x34 / +0x38 put at (0x5C0000, cell << 16) and
 // Party_MemberAt(+0x34, +0x38, 0); a member there, with Field_ScriptFlags2 &
 // 0x1400 clear and Field_Request 0, faces 7 (the record's x at or left of the
-// member's) or 3 (ObjTrio +8) and Member_SetState2_8(member, 2). 1 - the
+// member's) or 3 (Party_Members +8) and Member_SetState2_8(member, 2). 1 - the
 // cells of kKind6FCellsX along z 0x44 (+0x34 cell << 16, +0x38 0x440000), the
 // facing 1 or 5 by z. Anything else: nothing. The original keeps each answer
 // in its argument's low byte and hands Member_SetState2_8 the whole slot.

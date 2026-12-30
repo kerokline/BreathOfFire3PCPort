@@ -55,7 +55,7 @@ people at different points of the story.
   F1 c x  ...  [FD  ...]  FE       the same, negated
   F4 c { F6 x ... F8 | F7 ... F8 } F5    switch on condition c
   F9 b           the flag bank becomes b
-  FA             the flag bank goes back to Cond_ByteFA
+  FA             the flag bank goes back to Scenario_Chapter
   FF             the end
 ```
 
@@ -70,12 +70,12 @@ seventeen does - and answers in `al`. The three the scripts reach:
 
 | index | PC | PSX | what |
 |--:|---|---|---|
-| 0 | `0x57C180` `EventCond_ByteFA` | `0x8015C00C` | the operand equals `Cond_ByteFA` |
+| 0 | `0x57C180` `EventCond_Chapter` | `0x8015C00C` | the operand equals `Scenario_Chapter` |
 | 2 | `0x57C1C0` `EventCond_Flag` | `0x8015C05C` | flag `operand` of row `EventScript_FlagBank` of `Cond_Flags` |
-| 8 | `0x57C210` `EventCond_ByteFD` | `0x8015C0C0` | the operand equals `Cond_ByteFD` |
+| 8 | `0x57C210` `EventCond_Zone` | `0x8015C0C0` | the operand equals `Area_ZoneId` |
 
 `EventScript_FlagBank` `0x7DEE20` (PSX `0x80148208`) is the row: it starts each
-run as `Cond_ByteFA` sign-extended, and ops `F9` / `FA` change it. The **if**
+run as `Scenario_Chapter` sign-extended, and ops `F9` / `FA` change it. The **if**
 masks the condition index to five bits; the **switch** reads it *signed and
 unmasked* - a difference the PSX has too.
 
@@ -252,11 +252,11 @@ count and never by a hang:
 | # | control | refused |
 |--:|---|---|
 | 0 | `Run`: the op / control split at `0xF1` | 3,141 |
-| 1 | `Run`: the flag bank takes `Cond_ByteFA` unsigned | 10,072 |
+| 1 | `Run`: the flag bank takes `Scenario_Chapter` unsigned | 10,072 |
 | 2 | `Op`: the length from the byte as it was before the handler | 3,618 |
 | 3 | `Op`: the length by the low nibble | 17,785 |
 | 4 | `Control`: `F9` steps one byte | 611 |
-| 5 | `Control`: `FA` takes `Cond_ByteFA` unsigned | 303 |
+| 5 | `Control`: `FA` takes `Scenario_Chapter` unsigned | 303 |
 | 6 | `Control`: an unknown byte steps one | 16,954 |
 | 7 | `If`: the condition index masked to six bits | 9,944 + 10,021 |
 | 8 | `If`: the byte after the operand not stepped over | 20,000 + 20,000 |
@@ -294,9 +294,9 @@ count and never by a hang:
 | 40 | `Flags_Set`: the bit number masked to four bits | 5,078 |
 | 41 | `Flags_Test`: the byte at index >> 4 | 8,599 |
 | 42 | `EventCond_Flag`: the bank's whole word as the row | 13,203 |
-| 43 | `EventCond_ByteFA`: the comparison signed | 4,955 |
+| 43 | `EventCond_Chapter`: the comparison signed | 4,955 |
 | 44 | `ScriptFlags_Set40`: bit 0 of `Field_ScriptFlags`, not bit 8 | 15,099 |
-| 45 | `ObjTrio_SetBit40`: the third object at `+0x290` | 14,977 |
+| 45 | `Party_Members_SetBit40`: the third object at `+0x290` | 14,977 |
 
 Control 39 is a change that changes nothing: four stores to four distinct
 bytes with no read between them, so no input can tell the orders apart (the
@@ -326,8 +326,8 @@ The cycle enters an area twelve times, so the interpreter runs twelve scripts
 `CaseSkip` 27, `SkipControl` 27, `EventObj_Reset` and `SetFlags` 84 each,
 `EventOp_1x` 9, `EventOp_2x` 36, `EventOp_Bx` 21, `EventOp_Cx` 9,
 `PartyRecord_Clear` 21, `Sprite_InitFromEntry` 21, `Flags_Set` 9,
-`Flags_Clear` 12, `Flags_Test` 20, `EventCond_ByteFA` 24, `EventCond_Flag` 6,
-`EventCond_ByteFD` 9, `ScriptFlags_Set40` 6, `ObjTrio_SetBit40` 15.
+`Flags_Clear` 12, `Flags_Test` 20, `EventCond_Chapter` 24, `EventCond_Flag` 6,
+`EventCond_Zone` 9, `ScriptFlags_Set40` 6, `Party_Members_SetBit40` 15.
 
 **Not reached, and only the fuzz has run it:**
 
@@ -355,6 +355,6 @@ callees typed and left Capcom's, and four data names -
 `EventScript_Conditions` `0x663B30` (17 entries; `MoveScript_CounterOps`
 follows it at `0x663B74`) and `Sprite_DirectionAngles` `0x65F644`. Five
 entries that already existed - `EventScript_Run`, `Flags_Set`, `Flags_Test`,
-`ScriptFlags_Set40`, `ObjTrio_SetBit40` - gained `impl` and the evidence a
+`ScriptFlags_Set40`, `Party_Members_SetBit40` - gained `impl` and the evidence a
 whole reading warrants; their names and signatures are unchanged, since
 groups A and B call them.

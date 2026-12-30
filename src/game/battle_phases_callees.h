@@ -49,7 +49,7 @@ constexpr ::bof3::image::Va kEntryOrder{0x904AB6};    // u8 x 3: members in menu
 constexpr ::bof3::image::Va kCrossGrow{0x904ABC};     // u8 x 7: the command cross's arms' growth
 // kMenuIndex: now BattleActorCopies_EntryCount (symbols.toml). s8: the entry of kEntryOrder the menu is at
 // kInitiative: now BattlePhases_Initiative (symbols.toml). u8: 1 and 2 show messages 0x16 / 0x17 at the start; 2+ no cross
-// kAE6: now BattlePhases_AE6 (symbols.toml).
+// kAE6: now Battle_EscapeTries (symbols.toml).
 // kDropCount: now Battle_DropCount (symbols.toml).
 // kBattleEnd: now Battle_EndFlags (symbols.toml).
 // kAE9: now BattleMisc_BannerKinds (symbols.toml). u8: bit 1 holds the phases until phase 5
@@ -58,20 +58,20 @@ constexpr ::bof3::image::Va kCrossGrow{0x904ABC};     // u8 x 7: the command cro
 // kB24: now BattlePhases_B24 (symbols.toml). 4 dwords zeroed by Battle_Init
 constexpr ::bof3::image::Va kEventHook{0x904B6C};     // void (*)(int): called with 6 by Battle_Init
 // kWaitFrames: now BattleResult_TickStep (symbols.toml). u16: 0xE, counted down by BattleCommit_WaitLoad
-// kB7A: now BattlePhases_B7A (symbols.toml).
+// kB7A: now Battle_ExtraRound (symbols.toml).
 // kTurnBits: now BattleActions_Pending (symbols.toml). u16
-// kB89: now BattlePhases_B89 (symbols.toml).
+// kB89: now DragonForm_Current (symbols.toml).
 // kActorAt: now BattleFlow_ActorAt (symbols.toml).
-// kB8B: now BattlePhases_B8B (symbols.toml).
+// kB8B: now Battle_ForcedTarget (symbols.toml).
 // kAnimGate: now BattleFlow_AnimGate (symbols.toml).
 constexpr ::bof3::image::Va kTurnCounter{0x904B90};   // dword, 1 at the start (PSX 0x801463CC)
-// kB97: now BattleDamage_AiByteB97 (symbols.toml).
+// kB97: now EnemyAI_Flag (symbols.toml).
 constexpr ::bof3::image::Va kB98{0x904B98};           // u16
 constexpr ::bof3::image::Va kTextRecord0{0x904CE0};   // Text_Records[0], 32 bytes
 // kBattleMusic: now Game_AreaNumber (symbols.toml). u16: + 0x15D is the DAT file Battle_Init loads
-// kEFE: now MoveScript_FAWord (symbols.toml). u16
-// The party's working records (ObjTrio, 0x14C each) and the enemy objects.
-// kMembers: now ObjTrio (symbols.toml).
+// kEFE: now MapView_FollowRise (symbols.toml). u16
+// The party's working records (Party_Members, 0x14C each) and the enemy objects.
+// kMembers: now Party_Members (symbols.toml).
 constexpr std::uint32_t kMemberSize = 0x14C;
 // kEnemies: now Battle_Enemies (symbols.toml).
 constexpr std::uint32_t kEnemySize = 0x128;

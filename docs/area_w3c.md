@@ -59,7 +59,7 @@ tables; it is kept.
 
 | PC | Name | Size | Root | Shape | What |
 |---|---|--:|---|---|---|
-| `0x41CA30` | `Area127_ClearActive80` | `0x3E` | handler 0 (PSX `0x801F2C04`) | kHandler | `Field_ActiveMember`'s byte `+0x80` bit 0 cleared; the leader's `+0x89` at 5: story flag `0x32`, `MoveCmd_TestFB(0x4E, 0x33)`, then `Sprite_Current` (read after the calls) `+0` = 0 |
+| `0x41CA30` | `Area127_FlagIfLeaderMomo` | `0x3E` | handler 0 (PSX `0x801F2C04`) | kHandler | `Field_ActiveMember`'s byte `+0x80` bit 0 cleared; the leader's `+0x89` at 5: story flag `0x32`, `MoveCmd_TestFB(0x4E, 0x33)`, then `Sprite_Current` (read after the calls) `+0` = 0 |
 
 ### Area 128 (descriptor `0x627A88`; PSX `0x801F3DA8`)
 
@@ -70,7 +70,7 @@ tables; it is kept.
 | `0x41CAE0` | `Area128_PlaceObject` | `0x56` | choice 2 = handler 0 (PSX `0x801F3030`) | kHandler | the running object's x `0x4E8000`, y 0, z `0x88000` when `Field_State +0x89` is 2 else `0x80000`, `+8` = 1 (`Sprite_Current` read again for every store) |
 | `0x41CB40` | `Area128_TailLeave56` | `0x86` | tail kind 56 | kTail | state 0, request not 2: `ScriptFlags_Clear40`, `Party_DropIn(6)`, story flag `0x88`, the tail cleared; state `0xA`, request not 2: `ScriptFlags_Clear40`, story flag `0x89`, `Field_ChangeArea(0x79, 0x2A0000, 0x1A0000, 7)`, the tail cleared; any other state nothing |
 | `0x41CBD0` | `Area128_Trigger61` | `0x21` | object trigger 61 (a gap of the tool) | kCallee | `ScriptFlags_Set40`, tail kind 56 at state 0, the object's word `+0x8A` + 1; al 0 |
-| `0x41CC00` | `Area128_InitPatches` | `0xB5` | init (PSX `0x801F31D0`) | kInit | the previous area `0x79`: story flag `0x43` set, `0x42` cleared, the patch chain applied (area 94's walk); then the chapter (`Cond_ByteFA`, signed) above 10 and flag `0x43` set: cells (`0x1F`/`0x20`, `0x39`) `0xC0` and (`0x1F`/`0x20`, `0x3A`) `0xA1` |
+| `0x41CC00` | `Area128_InitPatches` | `0xB5` | init (PSX `0x801F31D0`) | kInit | the previous area `0x79`: story flag `0x43` set, `0x42` cleared, the patch chain applied (area 94's walk); then the chapter (`Scenario_Chapter`, signed) above 10 and flag `0x43` set: cells (`0x1F`/`0x20`, `0x39`) `0xC0` and (`0x1F`/`0x20`, `0x3A`) `0xA1` |
 
 Choice 3 = handler 1 is `0x4285D0`, another block's. The init's patch walk
 is area 94's (`Area94_InitPatches`, [`area_w2c.md`](area_w2c.md)) with the
@@ -323,13 +323,13 @@ the clean run and `'*'` above are on it.
 | P11 | `Area124_PlaceRandomObject` | `PlaceRandomObject(at::kArea124Cells, at::kArea124Weights + 1); }` | Area124_PlaceRandomObject 3506 |
 | P12 | `Area125_PlaceRandomObject` | `PlaceRandomObject(at::kArea125Cells + 2, at::kArea125Weights); }` | Area125_PlaceRandomObject 6000 |
 | P13 | `Area124_PlaceRandomObject` | `PlaceRandomObject(at::kArea125Cells, at::kArea125Weights); }` | not refused: equivalent (areas 124 and 125 hold the same bytes in both tables); P11, P12 refused |
-| A1 | `Area127_ClearActive80` | `member[0x80] & 0xFC` | Area127_ClearActive80 3047 |
-| A2 | `Area127_ClearActive80` | `if (B(at::kLeader89) != 4) return;` | Area127_ClearActive80 2024 |
-| A3 | `Area127_ClearActive80` | `AH_CALL(Flags_Set)(StoryFlags(), 0x33);` | Area127_ClearActive80 1313 |
-| A4 | `Area127_ClearActive80` | `AH_CALL(MoveCmd_TestFB)(0x33, 0x4E);` | Area127_ClearActive80 1313 |
-| A5 | `Area127_ClearActive80` | `Sprite_Current[1] = 0;` | Area127_ClearActive80 1313 |
-| A6 | `Area127_ClearActive80` | Sprite_Current read before the calls | Area127_ClearActive80 898 |
-| A7 | `Area127_ClearActive80` | `if (static_cast<signed char>(B(at::kLeader89)) < 5) return;` | Area127_ClearActive80 1602 |
+| A1 | `Area127_FlagIfLeaderMomo` | `member[0x80] & 0xFC` | Area127_FlagIfLeaderMomo 3047 |
+| A2 | `Area127_FlagIfLeaderMomo` | `if (B(at::kLeader89) != 4) return;` | Area127_FlagIfLeaderMomo 2024 |
+| A3 | `Area127_FlagIfLeaderMomo` | `AH_CALL(Flags_Set)(StoryFlags(), 0x33);` | Area127_FlagIfLeaderMomo 1313 |
+| A4 | `Area127_FlagIfLeaderMomo` | `AH_CALL(MoveCmd_TestFB)(0x33, 0x4E);` | Area127_FlagIfLeaderMomo 1313 |
+| A5 | `Area127_FlagIfLeaderMomo` | `Sprite_Current[1] = 0;` | Area127_FlagIfLeaderMomo 1313 |
+| A6 | `Area127_FlagIfLeaderMomo` | Sprite_Current read before the calls | Area127_FlagIfLeaderMomo 898 |
+| A7 | `Area127_FlagIfLeaderMomo` | `if (static_cast<signed char>(B(at::kLeader89)) < 5) return;` | Area127_FlagIfLeaderMomo 1602 |
 | B1 | `Area128_ChoiceStep3` | `B(at::kVar7Step) = 9;` | Area128_ChoiceStep3 5185 |
 | B2 | `Area128_ChoiceStep3` | `SetWord(Focus() + 0x8A, 0xC);` | Area128_ChoiceStep3 815 |
 | B3 | `Area128_ChoiceStep3` | `B(at::kCounter0) = 0xE;` | Area128_ChoiceStep3 815 |
@@ -366,8 +366,8 @@ the clean run and `'*'` above are on it.
 | B29b | `Area128_InitPatches` | `if (B(at::kLastArea) == 0x79) {` | Area128_InitPatches 412 |
 | B30 | `Area128_InitPatches` | `Flags_Set)(StoryFlags(), 0x44);` | Area128_InitPatches 4018 |
 | B31 | `Area128_InitPatches` | `Flags_Clear)(StoryFlags(), 0x41);` | Area128_InitPatches 4018 |
-| B32 | `Area128_InitPatches` | `if (Cond_ByteFA <= 11) return;` | Area128_InitPatches 974 |
-| B33 | `Area128_InitPatches` | `if (static_cast<unsigned char>(Cond_ByteFA) <= 10) return;` | Area128_InitPatches 1313 |
+| B32 | `Area128_InitPatches` | `if (Scenario_Chapter <= 11) return;` | Area128_InitPatches 974 |
+| B33 | `Area128_InitPatches` | `if (static_cast<unsigned char>(Scenario_Chapter) <= 10) return;` | Area128_InitPatches 1313 |
 | B34 | `Area128_InitPatches` | `Flags_Test)(StoryFlags(), 0x42) == 0` | Area128_InitPatches 2747 |
 | B35 | `Area128_InitPatches` | `AreaMap_SetByte)(0x20, 0x3A, 0xA2);` | Area128_InitPatches 1880 |
 | B36 | `Area128_InitPatches` | `AreaMap_SetByte)(0x1F, 0x38, 0xC0);` | Area128_InitPatches 1880 |

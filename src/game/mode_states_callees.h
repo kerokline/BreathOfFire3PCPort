@@ -33,7 +33,7 @@ namespace at {
 // kScena01States: now Scena01_States (symbols.toml). Scena01_States, 3 entries (0x660D88 is state 2's run table)
 // kScena01State: now MoveScript_PartyRecords[0x62] (symbols.toml). s8, chapter 1's state (docs/field-modes.md section 2)
 // kShopObject: now ModeStates_ShopObject (symbols.toml). s8: the menu block 0x929F00's +0xC, the object the shop was opened on
-// kPartyCombo: now AreaW0b_PartySet (symbols.toml). u8: the party combination; bit 7 set by Shop_Close
+// kPartyCombo: now PartySet_Current (symbols.toml). u8: the party combination; bit 7 set by Shop_Close
 // kLookTurn: now ModeStates_LookTurn (symbols.toml). u8: task 0's private +9, which way Look_Return turns the pitch
 // kLookButton: now Gfx_UnpackScratch[0x1f006] (symbols.toml). u16: the button map's word after Field_MenuButton
 // kFlagBank: now Chapter_FlagRow (symbols.toml). dword: the flag bits Flags_Test / Flags_Set are given

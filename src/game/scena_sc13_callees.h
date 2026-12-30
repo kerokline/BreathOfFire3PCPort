@@ -42,7 +42,7 @@ namespace at {
 // kRun: now MoveScript_Var7 (symbols.toml). s8: MoveScript_Var7, which scene
 // kStep: now MoveScript_PartyRecords[0x65] (symbols.toml). u8: the scene's step
 constexpr std::uint32_t kTimer = 0x8034E6;      // u16: the scenes' word timer
-// kCondFD: now Cond_ByteFD (symbols.toml). Cond_ByteFD
+// kCondFD: now Area_ZoneId (symbols.toml). Area_ZoneId
 constexpr std::uint32_t kCounters = 0x903848;   // four script counters (MoveScript_CounterOps)
 inline auto& kSlotWord = SharedScratch;  // u16: an object or effect slot, a caption's clock
 constexpr std::uint32_t kSlotWord_addr = SharedScratch_addr; // kSlotWord's address, for the raw accessors that take one
@@ -54,7 +54,7 @@ inline auto& kCaptionTotal = SharedScratch.w_02;  // u16: a caption's length in 
 constexpr std::uint32_t kScriptFlags = 0x9039A2;   // u16 Field_ScriptFlags
 // kRequest: now Field_Request (symbols.toml). Field_Request
 // kWait: now Transition_Busy (symbols.toml). u16 Transition_Busy
-// kMusicCurrent: now AreaW1f_MusicCurrent (symbols.toml). u8: Music_Play returns at once while its track equals it
+// kMusicCurrent: now Area_MusicTrack (symbols.toml). u8: Music_Play returns at once while its track equals it
 constexpr std::uint32_t kMusicTrack = 0x904131; // Music_Track (Cond_Flags + 0x1A1)
 // kCondFE: now Cond_ByteFE (symbols.toml). Cond_ByteFE
 constexpr std::uint32_t kEffects = 0x7E11E0;    // Effect_Objects: records of 0x80
@@ -63,7 +63,7 @@ constexpr std::uint32_t kSprites = 0x7DEE80;    // Sprite_Objects: records of 0x
 constexpr std::uint32_t kSpriteStride = 0xA4;
 // kAngleX: now Camera_Angles (symbols.toml). s16 Camera_Angles +0
 // kAngleY: now Camera_Angles[1] (symbols.toml). s16 Camera_Angles +2
-constexpr std::uint32_t kAngleFB = 0x929ECC;    // s16 Cond_AngleFB
+constexpr std::uint32_t kAngleFB = 0x929ECC;    // s16 Camera_Yaw
 // kCamDistance: now Camera_Distance (symbols.toml). u16 Camera_Distance
 // kCamShiftY: now Camera_ShiftY (symbols.toml). u16 Camera_ShiftY
 // kCamObject: now AreaW1a_FocusObject (symbols.toml). unsigned char *: an object whose +0x34 / +0x38 run 6 copies
@@ -76,20 +76,20 @@ constexpr std::uint32_t kKind2X = 0x905E64;     // s32 Field_Kind2X
 // kKind2: now Sprite_Kind2 on records::SpriteHead.
 // kExtra0: now Sprite_ObjectsExtra record 0 on records::SpriteObject.
 // kExtra1Angle: now Sprite_ObjectsExtra record 1 angle[2] (records::SpriteObject).
-// kExtraWord: now AreaW2c_LastArea (symbols.toml). u16 just past Sprite_ObjectsExtra: tested 0x70 / 0x91
+// kExtraWord: now Area_Previous (symbols.toml). u16 just past Sprite_ObjectsExtra: tested 0x70 / 0x91
 // kClut: now Gfx_ClutStrip (symbols.toml). Gfx_ClutStrip: 0x2000 16-bit colours
 constexpr unsigned kClutWords = 0x2000;
 // kClutDirty: now Gfx_ClutStripDirty (symbols.toml). Gfx_ClutStripDirty
 // kFrame: now Frame_Counter (symbols.toml). Frame_Counter
 // kSpriteMode: now Area_EnterTransition (symbols.toml). a byte the runs set 1 / 0xFF before an area change
 // kEntryByte: now ModeFlow_AreaTransition (symbols.toml). a byte the runs set 0 / 0xFF before an area change
-constexpr std::uint32_t kTrio = 0x802D40;       // ObjTrio: three records of 0x14C
+constexpr std::uint32_t kTrio = 0x802D40;       // Party_Members: three records of 0x14C
 constexpr std::uint32_t kTrioStride = 0x14C;
-// kFacing: now ObjTrio[0].direction (symbols.toml). u8 ObjTrio record 0 + 8: the leader's facing
-constexpr std::uint32_t kLeaderName = 0x802DC9; // u8 ObjTrio record 0 + 0x89: who leads
-// kTrioX: now ObjTrio record 0 x (records::PartyMember).
-// kTrioY: now ObjTrio record 0 z (records::PartyMember).
-// kTrioZ: now ObjTrio record 0 height (records::PartyMember).
+// kFacing: now Party_Members[0].direction (symbols.toml). u8 Party_Members record 0 + 8: the leader's facing
+constexpr std::uint32_t kLeaderName = 0x802DC9; // u8 Party_Members record 0 + 0x89: who leads
+// kTrioX: now Party_Members record 0 x (records::PartyMember).
+// kTrioY: now Party_Members record 0 z (records::PartyMember).
+// kTrioZ: now Party_Members record 0 height (records::PartyMember).
 constexpr std::uint32_t kEffectArg = 0x669744;  // MoveScript_EffectArg, by the leader byte
 constexpr std::uint32_t kPendingKind = 0x9039F3;   // three bytes an object handler arms: 0x2C, 0, 0x11
 constexpr std::uint32_t kInputHeld = 0x7E1BE8;  // Input_Held (dword read)
@@ -102,8 +102,8 @@ constexpr std::uint32_t kEffectState = 0x66972C;   // Character_IndexById: a rec
 constexpr std::uint32_t kRecords = 0x903A70;    // the eight records of 0xA4 (0x533E50's pass)
 constexpr std::uint32_t kRecordStride = 0xA4;
 // kRecordIndex: now Character_IndexById[8] (symbols.toml). u8: which of them run 2 / run 3 of chapter 14 touch
-// kF3Divisor: now MoveScript_F3Divisor (symbols.toml). s16 MoveScript_F3Divisor
-// kViewByte: now ScenaSc6_Load10 (symbols.toml). a byte chapter 14's run 7 sets 1
+// kF3Divisor: now MapView_FollowStep (symbols.toml). s16 MapView_FollowStep
+// kViewByte: now FieldMenu_DirectTactics (symbols.toml). a byte chapter 14's run 7 sets 1
 // kOtSlot: now Draw_OtSlot (symbols.toml). Draw_OtSlot
 // kSortOnX: now Draw_SortOnX (symbols.toml). Draw_SortOnX
 

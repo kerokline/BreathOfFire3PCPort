@@ -26,7 +26,7 @@ champion in the save's mark):
 - **The "one other" kept is the first unmarked member in the first list's
   order**, which is the leader whenever the leader is not marked. Since the
   leader is either marked or that first unmarked member, the leader is never
-  taken off the map, and ObjTrio record 0 is never rebuilt by the fold.
+  taken off the map, and Party_Members record 0 is never rebuilt by the fold.
 - **The fold never adds a member.** A team the game made smaller than the
   rule (Ryu alone, a scene's two) stays as the game made it.
 - Everyone else who has joined (`+0xB` bit 0) is in reserve. The reserve is
@@ -63,7 +63,7 @@ menu, encounter or members screen pending).
   above 3.
 
 **How.** Each member over the rule leaves through the game's own
-`Party_Remove` (`0x534030`): both lists compacted, the ObjTrio records after
+`Party_Remove` (`0x534030`): both lists compacted, the Party_Members records after
 it moved down and renumbered, the last one turned off, the formation byte
 `0x904060` reset as for a party that shrinks, the count one less, the joined
 bit left set (M6: `Party_Remove` does not clear it). Then
@@ -128,7 +128,7 @@ one in reserve the swap is the original's exactly.
    the hero takes it.
 
 **Why at the press and not inside the exchange** (the first build did it
-inside the exchange, after `ObjTrio_SwapFields`): the leaving member still
+inside the exchange, after `Party_Members_SwapFields`): the leaving member still
 walks through `Field_SwapGather` and `Field_SwapSpinOut` with its sprite, so
 the set would have to hold the hero, the leaving member and the newcomer at
 once, and a walker whose id the set lacks gets column 3 from

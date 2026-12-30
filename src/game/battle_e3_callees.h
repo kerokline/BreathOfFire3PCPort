@@ -45,7 +45,7 @@ constexpr ::bof3::image::CodeVa kItemClass{bof3::addr::Item_UseFlags};        //
 // --- the battle bytes (0x904AA0..0x904BA0, the harness's battle frame) ---
 constexpr ::bof3::image::Va kRoundFlags{0x904AA8};       // u16: bit 2 an action's end, 6, 7 (a roll), 11 (a cast's end), 13, 14
 // kFight: now EventBattle_Id (symbols.toml). u8: the event battle (0 none)
-constexpr ::bof3::image::Va kPartyCount{0x904AB0};       // u8: the members the party loops walk (ObjTrio holds three)
+constexpr ::bof3::image::Va kPartyCount{0x904AB0};       // u8: the members the party loops walk (Party_Members holds three)
 // kMembersUp: now Battle_PartyStanding (symbols.toml). u8: counted down as a member falls; 0 is the loss
 // kEnemiesLeft: now Battle_EnemiesLeft (symbols.toml). u8: counted down as an enemy leaves; 0 is the win
 // kBattleEnd: now Battle_EndFlags (symbols.toml). u8: bit 0 the loss, bit 1 the win
@@ -78,7 +78,7 @@ constexpr ::bof3::image::Va kEnemyData8B{0x8C5653};      // the area's enemy dat
 constexpr U kEnemyDataStride = 0x8C;
 // kCharRecords: now CharacterRecords (symbols.toml). CharacterRecords, 0xA4 each, by a member's +0x148
 constexpr U kCharStride = 0xA4;
-// kParty: now ObjTrio (symbols.toml). ObjTrio: three members of 0x14C
+// kParty: now Party_Members (symbols.toml). Party_Members: three members of 0x14C
 constexpr U kPartyStride = 0x14C;
 constexpr unsigned kPartyMax = 3;
 // kTasks: now BattleTask_Slots (symbols.toml). BattleTask_Create's 48 slots of 0x84
