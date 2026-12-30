@@ -25,9 +25,9 @@ constexpr ::bof3::image::Va kMessage{0x7DEE48};
 constexpr ::bof3::image::Va kFocusObject{0x903804};
 // The field-frame mode bytes: the tail kind Field_ModeTailRun runs by
 // (Field_ModeTailKinds 0x662CE8), its state and a sub-kind.
-// kTailKind: now AreaW0a_TailKind (symbols.toml).
-// kTailState: now AreaW0c_TailState (symbols.toml).
-// kTailSub: now AreaW0c_TailSub (symbols.toml).
+// kTailKind: now FieldTail_Kind (symbols.toml).
+// kTailState: now FieldTail_State (symbols.toml).
+// kTailSub: now FieldTail_Arg (symbols.toml).
 // The movement script's four counters (MoveScript_CounterOps, ops A0..AF).
 constexpr ::bof3::image::Va kCounter0{0x903848};
 constexpr ::bof3::image::Va kCounter1{0x903849};
@@ -56,7 +56,7 @@ constexpr ::bof3::image::Va kLeaderZone{0x802E74};
 constexpr ::bof3::image::Va kLastArea{0x802290};
 // A byte before Cond_Flags tail kind 63 picks one of six items by (no reader
 // of it is named in this repo).
-// kItemPick: now AreaW3c_ItemPick (symbols.toml).
+// kItemPick: now Shisu_Rank (symbols.toml).
 // Text_Records + 0x2F: tail kind 63 zeroes it before its message.
 constexpr ::bof3::image::Va kTextRecords2F{0x904D0F};
 // A byte area 131's tail kind 34 zeroes before it changes area

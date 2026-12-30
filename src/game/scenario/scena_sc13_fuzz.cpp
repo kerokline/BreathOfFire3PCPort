@@ -497,7 +497,7 @@ unsigned RunOf(unsigned k) {
     }
 }
 
-// The areas and Cond_ByteFD values each chapter's code compares with.
+// The areas and Area_ZoneId values each chapter's code compares with.
 const unsigned short kAreas13[] = {0x56, 0x58, 0x70, 0x7E, 0x7F, 0x8F, 0x90, 0x91, 0x97, 0x9B, 0xC2, 0x55};
 const unsigned short kAreas14[] = {0xB, 0x2B, 0x67, 0x78, 0x8D, 0x8E, 0x90, 0x93, 0x94, 0x96, 0xAC, 0xBD, 0xBF, 0xC0, 0xC1, 0xC5, 0x8C};
 std::uint32_t AnArea(std::uint32_t r) {
@@ -515,7 +515,7 @@ std::uint32_t Cell(unsigned lo, unsigned n) {
 // A whole coordinate at a bound, one either side, or a cell off.
 std::uint32_t Exact(std::uint32_t v) { return v + SH_PICK(0, 0, 0, 1, 0xFFFFFFFFu, 0x10000); }
 
-// Each hook's rectangles, with the area and Cond_ByteFD (0xFF any) they are
+// Each hook's rectangles, with the area and Area_ZoneId (0xFF any) they are
 // tested in. kind 0: x exact, z by its cell; 1: x and z by their cells; 2: x
 // below a bound (signed), z by its cell; 3: x by its cell, z below a bound.
 struct Rect { unsigned short area; unsigned char fd, kind; std::uint32_t x; unsigned xn; std::uint32_t z; unsigned zn; };
@@ -532,12 +532,12 @@ const Rect kArrive14[] = {{0x8D, 0, 2, 0x4F8000, 0, 7, 8},    {0x8D, 0, 2, 0x498
                           {0xBF, 0, 1, 0x1D, 5, 0x14, 2}};
 const Rect* g_rect = nullptr;   // the rectangle Seed chose for this round's hook, or none
 
-// Seed's half of a hook's round: a rectangle, its area and Cond_ByteFD.
+// Seed's half of a hook's round: a rectangle, its area and Area_ZoneId.
 void PickRect(const Rect* r, unsigned n) {
     g_rect = sh::Often() ? &r[sh::Next() % n] : nullptr;
     if (!g_rect) return;
     if (sh::Often()) SetW(Game_AreaNumber_addr, g_rect->area);
-    if (g_rect->fd != 0xFF && sh::Often()) B(Cond_ByteFD_addr) = g_rect->fd;
+    if (g_rect->fd != 0xFF && sh::Often()) B(Area_ZoneId_addr) = g_rect->fd;
 }
 // Args' half: x and z at the rectangle's edges.
 void AtRect(std::uint32_t* a) {
@@ -569,7 +569,7 @@ void Seed(unsigned k) {
     // the cells the chapters compare, each most of the time at a value a
     // branch tests
     if (sh::Often()) SetW(Game_AreaNumber_addr, AnArea(sh::Next()));
-    if (sh::Often()) B(Cond_ByteFD_addr) = static_cast<unsigned char>(AnFD());
+    if (sh::Often()) B(Area_ZoneId_addr) = static_cast<unsigned char>(AnFD());
     if (sh::Often()) B(Field_Request_addr) = static_cast<unsigned char>(SH_PICK(0, 2, 6, 1));
     if (sh::Half()) SetW(Transition_Busy_addr, 0);
     if (sh::Often()) SetW(MoveScript_PartyRecords_addr + 0x66, SH_PICK(0, 1, 2, 0x10, 0xB3, 0xB4, 0xB5, 0xF0, 0xF1));
@@ -597,13 +597,13 @@ void Seed(unsigned k) {
     case 1300 + k13ArriveHook: PickRect(kArrive13, sizeof kArrive13 / sizeof kArrive13[0]); break;
     case 1400 + k14StepHook: PickRect(kStep14, sizeof kStep14 / sizeof kStep14[0]); break;
     case 1400 + k14ArriveHook: PickRect(kArrive14, sizeof kArrive14 / sizeof kArrive14[0]); break;
-    case 1300 + k13EnterArea:   // the areas and Cond_ByteFD values it tests, together
+    case 1300 + k13EnterArea:   // the areas and Area_ZoneId values it tests, together
         if (sh::Often()) SetW(Game_AreaNumber_addr, SH_PICK(0x56, 0x58, 0x70, 0x7E, 0x8F, 0x90, 0x91, 0xC2));
-        if (sh::Often()) B(Cond_ByteFD_addr) = static_cast<unsigned char>(SH_PICK(0, 1, 2, 4));
+        if (sh::Often()) B(Area_ZoneId_addr) = static_cast<unsigned char>(SH_PICK(0, 1, 2, 4));
         break;
     case 1400 + k14EnterArea:
         if (sh::Often()) SetW(Game_AreaNumber_addr, SH_PICK(0xB, 0x2B, 0x67, 0x78, 0x8D, 0x8E, 0x90, 0x93, 0x96, 0xAC, 0xBD, 0xBF, 0xC1, 0xC5));
-        if (sh::Often()) B(Cond_ByteFD_addr) = static_cast<unsigned char>(SH_PICK(0, 1, 2, 3));
+        if (sh::Often()) B(Area_ZoneId_addr) = static_cast<unsigned char>(SH_PICK(0, 1, 2, 3));
         break;
     case 1300 + k13Frame: case 1400 + k14Frame: B(MoveScript_PartyRecords_addr + 0x62) = static_cast<unsigned char>(sh::Next() % 3); break;
     case 1300 + k13Run: B(MoveScript_Var7_addr) = static_cast<unsigned char>(sh::Next() % at::kRunCount13); break;
@@ -657,7 +657,7 @@ void Args(unsigned k, std::uint32_t* a) {
 }
 
 // After a call, two in three (beyond the harness's own), from the hash given:
-// counter 3, the area, Cond_ByteFD, a slot cell, an effect's in-use byte, who
+// counter 3, the area, Area_ZoneId, a slot cell, an effect's in-use byte, who
 // leads, the facing, the script flags' bits 3 and 4, the member count, the
 // word 0x802290, the word 0x903850 (a caption's clock), Field_StatusBits bit 0.
 void Disturb(std::uint32_t h) {
@@ -665,7 +665,7 @@ void Disturb(std::uint32_t h) {
     switch ((h >> 8) % 13) {
     case 0: B(at::kCounters + 3) = (h >> 16) & 1 ? static_cast<unsigned char>(0x18 + (h >> 17) % 0x1A) : v; break;
     case 1: SetW(Game_AreaNumber_addr, AnArea(h >> 16)); break;
-    case 2: B(Cond_ByteFD_addr) = static_cast<unsigned char>((h >> 16) % 7); break;
+    case 2: B(Area_ZoneId_addr) = static_cast<unsigned char>((h >> 16) % 7); break;
     case 3: B((h >> 16) & 1 ? Scena13_Slot_addr : Scena14_Slot_addr) = static_cast<unsigned char>((h >> 17) % 0x14); break;
     case 4: B(Effect_Objects_addr + ((h >> 12) % 20) * at::kEffectStride) = static_cast<unsigned char>(v & 1); break;
     case 5: B(Party_Members_addr + 0x89 + ((h >> 12) % 3) * at::kTrioStride) = static_cast<unsigned char>(2 + (h >> 16) % 8); break;
@@ -684,7 +684,7 @@ void Disturb(std::uint32_t h) {
 // quarter of the time and the object pointer 0x903804 moved a quarter of the
 // time; for the functions that read the area again after their calls (the
 // enter-area states and the hooks), the area moved to one of the chapter's,
-// Cond_ByteFD and the facing moved, each half the time.
+// Area_ZoneId and the facing moved, each half the time.
 void Settle() {
     const std::uint32_t n = sh::Noise();
     // a bit of Field_StatusBits, which chapter 14's trips read again after
@@ -700,18 +700,18 @@ void Settle() {
                                          : (g_k == k14EnterArea || g_k == k14StepHook || g_k == k14ArriveHook);
     if (!rereads) return;
     // chapter 13's step hook half the time between its areas 0x8F and 0x90
-    // at Cond_ByteFD 1 / 2 (it loads the facing in one and stores it in the
+    // at Area_ZoneId 1 / 2 (it loads the facing in one and stores it in the
     // other)
     if (g_chapter == 13 && g_k == k13StepHook && (n & 8)) {
         const bool second = (n >> 8) & 1;
         SetW(Game_AreaNumber_addr, second ? 0x90 : 0x8F);
-        B(Cond_ByteFD_addr) = static_cast<unsigned char>(second ? 2 : 1);
+        B(Area_ZoneId_addr) = static_cast<unsigned char>(second ? 2 : 1);
         B(Party_Members_addr + 0x8) = static_cast<unsigned char>((n >> 16) & 1 ? 0 : 5 + (n >> 17) % 3);
         return;
     }
     if (n & 1) SetW(Game_AreaNumber_addr, AnArea(n >> 8));
-    // Cond_ByteFD and the facing, read again after the flag tests
-    if (n & 2) B(Cond_ByteFD_addr) = static_cast<unsigned char>((n >> 12) % 6);
+    // Area_ZoneId and the facing, read again after the flag tests
+    if (n & 2) B(Area_ZoneId_addr) = static_cast<unsigned char>((n >> 12) % 6);
     if (n & 4) B(Party_Members_addr + 0x8) = static_cast<unsigned char>((n >> 16) & 1 ? 0 : 5 + (n >> 17) % 3);
 }
 
@@ -729,7 +729,7 @@ void RunChapter(int chapter, const sh::Clone* clones, unsigned n, const sh::Data
 }  // namespace
 
 // Two runs of the harness, one per chapter byte: chapter 13's 23 functions
-// with Cond_ByteFA 13, chapter 14's 28 with 14.
+// with Scenario_Chapter 13, chapter 14's 28 with 14.
 void SelfTest() {
     g_sc13_ea14_copy = CopyWithTramps("Scena14_EnterArea", 0x5646C0, 0x741, kCalls5646C0, SH_N(kCalls5646C0));
     RunChapter(13, kClones13, k13Count, kTables13, sizeof kTables13 / sizeof kTables13[0], kRegions13,

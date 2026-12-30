@@ -829,8 +829,8 @@ S14_EXPORT void __cdecl Weretiger_ResetMapView(void) {
             MapView_ElevationOffset = offset;
         } while (static_cast<short>(offset) <= -0x200);
     }
-    MoveScript_F3Divisor = 0;
-    MoveScript_FAWord = 0;
+    MapView_FollowStep = 0;
+    MapView_FollowRise = 0;
     MapView_HeightScale = 0;
     MapView_Redraw = 3;
     unsigned char* item = MapView_CellItems;

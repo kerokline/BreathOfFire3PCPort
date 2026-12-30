@@ -302,7 +302,7 @@ void Common() {
 void Disturb(std::uint32_t h) {
     const auto v = static_cast<unsigned char>(h >> 20);
     switch ((h >> 8) % 7) {
-    case 0: B(AreaW0c_TailState_addr) = static_cast<unsigned char>(h & 0x100 ? v % 4 : v); break;
+    case 0: B(FieldTail_State_addr) = static_cast<unsigned char>(h & 0x100 ? v % 4 : v); break;
     case 1: B(::bof3::Img(at::kCounter0.v)) = static_cast<unsigned char>(h & 0x100 ? 0xA + v % 3 : v); break;
     case 2: B(AreaW0c_ChoiceAnswer_addr) = static_cast<unsigned char>(v % 4); break;
     case 3: ah::SetPointer(Field_ActiveMember_addr, MemberRecord(h >> 16)); break;
@@ -381,16 +381,16 @@ void Seed59(unsigned k) {
     case k59Hook:
         // half the rounds every test passes but at most one, drawn to fail
         if (ah::Half()) {
-            Cond_ByteFD = 2;
+            Area_ZoneId = 2;
             B(Party_Members_addr + 0x8) = static_cast<unsigned char>(AH_PICK(0, 6, 7));
             ah::Mem(Cond_Flags_addr + 0xa0)[0x33 >> 3] |= 1u << (0x33 & 7); // for the record: Flags_Test is a recorder
             if (ah::Half()) {
-                if (ah::Half()) Cond_ByteFD = static_cast<unsigned char>(AH_PICK(1, 3, 0x82));
+                if (ah::Half()) Area_ZoneId = static_cast<unsigned char>(AH_PICK(1, 3, 0x82));
                 else B(Party_Members_addr + 0x8) = static_cast<unsigned char>(AH_PICK(1, 5, 8, 0x80, 0x86));
             }
             break;
         }
-        if (ah::Often()) Cond_ByteFD = static_cast<unsigned char>(AH_PICK(2, 1, 3, 0x82));
+        if (ah::Often()) Area_ZoneId = static_cast<unsigned char>(AH_PICK(2, 1, 3, 0x82));
         if (ah::Often()) B(Party_Members_addr + 0x8) = static_cast<unsigned char>(AH_PICK(0, 6, 7, 1, 5, 8, 0x80));
         break;
     case k59Run:
@@ -444,7 +444,7 @@ void Seed62(unsigned k) {
     // the tail: each state, its neighbours and the out-of-range sides; then
     // the cell that state waits on, at its value two times in three
     const auto state = static_cast<unsigned char>(AH_PICK(0, 1, 2, 0, 1, 2, 3, 0xFF, 0x80, 0x7F));
-    B(AreaW0c_TailState_addr) = state;
+    B(FieldTail_State_addr) = state;
     const bool on = ah::Often();
     if (state == 1) B(::bof3::Img(at::kCounter0.v)) = static_cast<unsigned char>(on ? 0xB : AH_PICK(0xA, 0xC, 0x8B, 0));
     if (state == 2) Field_Request = static_cast<unsigned char>(on ? AH_PICK(0, 1, 3, 5) : 2);

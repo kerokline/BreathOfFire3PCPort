@@ -24,7 +24,7 @@ constexpr std::uint32_t kAbilityType = 0x65C4D9;      // NameTable_Abilities + 1
 // kLightCopy0: now Light_AnglesCopy (symbols.toml). Light_AnglesCopy word 0
 // kLightCopy2: now Light_AnglesCopy[2] (symbols.toml). Light_AnglesCopy word 2
 // kAngle0: now Camera_Angles (symbols.toml). Camera_Angles word 0 (read as a dword, masked 0xFFF)
-// kAngleFB: now Cond_AngleFB (symbols.toml). Cond_AngleFB (Camera_Angles word 2), the same
+// kAngleFB: now Camera_Yaw (symbols.toml). Camera_Yaw (Camera_Angles word 2), the same
 constexpr std::uint32_t kChannelsEnd = 0x6BC924;      // one past Sound_Channels' 23 dwords
 constexpr std::uint32_t kBankStride = 0x384;          // Sound_Banks' records, banks 1..6
 constexpr std::uint32_t kBankVoices = 0x184;          // a bank's voice entries (8 bytes: sample, buffer) +4

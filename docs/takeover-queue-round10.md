@@ -759,7 +759,7 @@ played by a recorded route. The live check per area is the owner's.
 - **The last two world-map copies** (151, 152 against 87): 151's place
   hook has no cell or name-set search (one fixed set, five rows); 152's
   field hook is a third body (area 121's short shape, message by
-  `Cond_ByteFA`); 151 has no plate start of its own - plate state 0 is
+  `Scenario_Chapter`); 151 has no plate start of its own - plate state 0 is
   `0x424BA0` in area 152's block (bank `0x1D1`), a linker fold, as
   `Area152_Record8Spawn` `0x4253C0` is record-8 state 0 for all ten
   world maps. The world-map body exists five times in ours (AR2B, AR2E,

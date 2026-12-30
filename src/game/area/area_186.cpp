@@ -59,7 +59,7 @@ void Area186Shift(std::int32_t focus, U dz, int dy, std::int32_t to, unsigned ch
     if (Word(Mem(::bof3::Img(at::kTailTimer.v))) != 0) return;
     B(::bof3::Img(at::kCounter3.v)) = 0x1C;
     SetWord(Mem(::bof3::Img(at::kTailTimer.v)), 0xF);
-    B(::bof3::Img(AreaW0c_TailState_addr)) = next;
+    B(::bof3::Img(FieldTail_State_addr)) = next;
 }
 
 // Tail kind 39's states 1 and 0xB: the timer down, and at 0 area 0xAD at
@@ -68,8 +68,8 @@ void Area186Leave(std::int32_t x, std::int32_t z, unsigned flags) {
     AddWord(Mem(::bof3::Img(at::kTailTimer.v)), -1);
     if (Word(Mem(::bof3::Img(at::kTailTimer.v))) != 0) return;
     AH_CALL(Field_ChangeArea)(0xAD, x, z, flags);
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 0;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 0;
+    B(::bof3::Img(FieldTail_State_addr)) = 0;
 }
 
 }  // namespace
@@ -83,7 +83,7 @@ void Area186Leave(std::int32_t x, std::int32_t z, unsigned flags) {
 // 0x600000) flags 0x82; 2..9 and anything else (negative, above 0xB)
 // nothing.
 extern "C" void __cdecl Area186_TailShift(void) {
-    switch (static_cast<signed char>(B(::bof3::Img(AreaW0c_TailState_addr)))) {
+    switch (static_cast<signed char>(B(::bof3::Img(FieldTail_State_addr)))) {
     case 0: Area186Shift(0x4400, static_cast<U>(-0x1E0000), -0x1E, 0x6200, 1); break;
     case 1: Area186Leave(0x120000, 0x460000, 0x81); break;
     case 0xA: Area186Shift(0x6C00, 0x1E0000, 0x1E, 0x4E00, 0xB); break;
@@ -121,9 +121,9 @@ extern "C" void __cdecl Area186_Start(unsigned char state) {
         B(::bof3::Img(Sprite_ObjectsExtra_addr) + 0x83) = 2;
         AH_CALL(Kind2_Place)(1);
     }
-    B(::bof3::Img(AreaW0c_TailState_addr)) = state;
+    B(::bof3::Img(FieldTail_State_addr)) = state;
     SetWord(Mem(::bof3::Img(at::kTailTimer.v)), 0x96);
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 0x27;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 0x27;
 }
 
 void Area186_Inject() {

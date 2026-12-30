@@ -18,7 +18,7 @@ next chapter's). Event battle: `0x26` (38, Ammonite in `docs/boss-fights.md`),
 through `BattleBytes()` = `Field_StartEventBattle(0x26)` (`:1329`) at run 9 steps
 `0x16` and `0x1F`.
 
-**The party-set choice.** `Pick(base)` (`:135..140`) reads `AreaW0b_PartySet`
+**The party-set choice.** `Pick(base)` (`:135..140`) reads `PartySet_Current`
 (`Cond_Flags + 0x19C`) `& 0x7F`: values 7..10 pick `base + 0..3`, values 13..18 pick
 `base + 4..9`, and 11, 12 or any other value pick none. `SetPicked(base, false)` sets
 the picked flag. `SetPicked(base, true)` sets it and clears the other nine. The two
@@ -31,7 +31,7 @@ chosen at a party screen (reading, not checked).
 - **Who starts it.** `Scena11_Scene9` step 9 (`scena_sc11.cpp:1270..1278`):
   `Field_SetStatus80`, counter 2 (`0x90384A`) = 2, `Field_ChangeArea(0x79,
   0x290000, 0x330000, 7)`. When the change runs, `Area_Enter`
-  (`mode_flow.cpp:548..556`) adds one to `Cond_ByteFA` (11 to 12) and calls
+  (`mode_flow.cpp:548..556`) adds one to `Scenario_Chapter` (11 to 12) and calls
   `Scenario_Start(12)`.
 - **`Scenario_Start`** (`title_states.cpp:404..424`) zeroes the scenario bytes
   `0x8034E1..0x8034E9` and writes 0 to the **first dword only** of row 12 (flags
@@ -63,7 +63,7 @@ Steps are `MoveScript_PartyRecords[0x65]`, runs `MoveScript_Var7`. "Counter 0" i
 | 24 (`0x18`) | `Scena12_Run4` step `0x18`, `:674` | After script message `0x11` and the palette greyed (step `0x17`); `ChangeArea(0x85, 0x1E0000, 0x5D0000, 0x82)`, `Music_Play(0x8F)` | - | nothing found | progress (reading) |
 | 25 (`0x19`) | `Scena12_Run4` step `0x1C`, `:699` | Request 6 done (request back to 0); `Party_HealJoined`, `SetPicked(0x1A, false)`, `ChangeArea(0x85, 0x3D0000, 0x2B8000, 0x83)` | - | `Scena12_StepHook` (`:242`): area `0x85`, clear: run 4 step `0xA` (script message `0xB`) | progress (reading) |
 | 26..35 (`0x1A..0x23`) | `SetPicked(0x1A, ...)`: `Scena12_Run4` step `0x1C`, `:701` (set only); step `0x1E`, `:707` (set, the other nine cleared) | The party set at run 4's step `0x1C`; step `0x1E` waits for `AreaW3c_Load0F` at 1 | `SetPicked(0x1A, true)`, `:148` (the nine not picked) | nothing found | choice (one of ten) |
-| 36 (`0x24`) | `Scena12_Run5` step 8, `:774` | Run 5 from step 5: drop-in 3, area `0x88`; counter 0 at `0xA`; `ChangeArea(0x88, 0xC0000, 0x590000, 0x85)` | - | `EnterAreaBody` (`:447`): area `0x85`, 36 set, 38 clear, `Cond_ByteFD` 2: run 5 step `0x19` | progress (reading) |
+| 36 (`0x24`) | `Scena12_Run5` step 8, `:774` | Run 5 from step 5: drop-in 3, area `0x88`; counter 0 at `0xA`; `ChangeArea(0x88, 0xC0000, 0x590000, 0x85)` | - | `EnterAreaBody` (`:447`): area `0x85`, 36 set, 38 clear, `Area_ZoneId` 2: run 5 step `0x19` | progress (reading) |
 | 37 (`0x25`) | `Scena12_Run5` step 9, `:779` | Counter 0 at `0xA`; counter 2 = `0xA`; effect `0x77` placed with `+1` = 0 | - | `Scena12_StepHook` (`:249`): area `0x88`, 37 set, 38 clear, x above `0x1B0000`, z's high word 7..11: run 5 step `0x1B` (script message `0x13`) | progress (reading) |
 | 38 (`0x26`) | `Scena12_Run5` step `0x28`, `:850` | Counter 0 at `0x14` (after flag 22's drop-in 9); counter 2 = 3; area `0x85` by the party set (8, 13, 16: entrance `0x86`; 17: `0x85`) | - | `Scena12_StepHook` (`:249`) and `EnterAreaBody` (`:447`): set, those two run-5 starts stop | progress (reading) |
 | 39 (`0x27`) | `Scena12_Run5` step `0x29`, `:863` | Counter 0 at `0xA`; area `0x85` by the party set (8: entrance `0x87`, `0x11`: `0x88`); steps `0x2A..0x2D` then start run 6 | - | nothing found | progress (reading) |

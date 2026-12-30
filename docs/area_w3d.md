@@ -61,7 +61,7 @@ less 2 (the op runs again next frame).
 | `0x41DB40` | `Area135_ChoiceStartTail14` | `0x63` | choice 2 | kChoice | s8 answer 0 / 1: `ScriptFlags_Set40`, tail kind `0x12` at state `0x14`, `Effect_FindFree` to the byte `0x675CC0` (the none `0xFF` stored too); a slot: `+0` = 1, kind `+5` = `0x66`, `+6` = the answer. Message `0xFFFF` either way |
 | `0x41DBB0` | `Area135_ChoiceFlag37` | `0x2B` | choice 3 | kChoice | message `0xFFFF`; answer 0 sets story flag `0x37`, else clears it |
 | `0x41DBE0` | `Area135_ClearFlagC` | `0x17` | choice 4 = handler 0 (PSX `0x801F40F8`) | kHandler | story flag `0xC` cleared, the sub byte 0 |
-| `0x41DC00` | `Area135_RiseInZone4` | `0x22` | handler 1 (PSX `0x801F4128`) | kHandler | `Cond_ByteFD` 4: the object's word `+0x3E` += word `+0x14`, script back 2 |
+| `0x41DC00` | `Area135_RiseInZone4` | `0x22` | handler 1 (PSX `0x801F4128`) | kHandler | `Area_ZoneId` 4: the object's word `+0x3E` += word `+0x14`, script back 2 |
 | `0x41DC30` | `Area135_RiseElsewhere` | `0x22` | handler 2 (PSX `0x801F4178`) | kHandler | the same outside zone 4 |
 | `0x41DC60` | `Area135_LeaveByExit` | `0x7E` | handler 3 (PSX `0x801F41C8`) | kHandler | `Field_ChangeArea(0x87, x << 16, z << 16, 0x81)` from the byte pair `[script object +3 - 6]` of `Area135_ExitsZone4` (zone 4) or `Area135_Exits`; `Sprite_Kind2 +0x80` \|= 8 |
 | `0x41DCE0` | `Area135_MarkerRoute` | `0x11A` | handler 4 (PSX `0x801F4270`) | kHandler | section 1.2 |
@@ -100,7 +100,7 @@ less 2 (the op runs again next frame).
 | `0x41EDE0` | `Area135_RestoreCells` | `0x86` | handlers 12, 13, `Area135_SpawnCopy` | kCallee | the 2 x 2 cells at the object's own (x, z) - no half-cell offset: `AreaMap_SetHeight(cell, 0)`, `AreaMap_SetByte(cell, +0x20 >> 0 / 16 / 8 / 24)` (arithmetic, the object read again) |
 | `0x41EE70` | `Area135_NearMarker` | `0x71` | called by the step hook | kCallee | `(x, z)`: r = (the object's `+0x70` byte + the marker's + 2) `<< 15`; \|x - `+9` x step `+0xC` - x\| < r and the same for z (the marker's; signed, \|`INT_MIN`\| stays negative): al 1, else 0 |
 | `0x41EEF0` | `Area135_PartyInBox` | `0x61` | called by the tail's state 5 | kCallee | a party record below `Field_MemberCount` with cell x word `+0x36` `0x2C` / `0x2D` and z word `+0x3A` `0x30..0x37` (signed): al 1, else 0 |
-| `0x41EF60` | `Area135_Kind2ToObject0` | `0x3E` | called by the tail | kCallee | `(divisor)`: `Field_Kind2X` / `Z` = `Sprite_ObjectsExtra[0]`'s x / z; a divisor word not 0 also `MoveScript_F3Divisor` |
+| `0x41EF60` | `Area135_Kind2ToObject0` | `0x3E` | called by the tail | kCallee | `(divisor)`: `Field_Kind2X` / `Z` = `Sprite_ObjectsExtra[0]`'s x / z; a divisor word not 0 also `MapView_FollowStep` |
 | `0x41EFA0` | `Area135_OpenMessage` | `0x31` | called by the tail | kCallee | `(id)`: `Msg_OpenScript(id byte)`; `0x905B84` = `MessagePools`; `Window_FreeCurrent`; `MessagePools +4 / +6` = `0x3C0` / `0xAA0` |
 
 ### 1.1 The tail, kind 18
@@ -231,7 +231,7 @@ table's recorders, as the original reads the next table's handlers.
   `MapView_GroundAt`, `Effect_Spawn`); `AreaMap_ByteAt` also scribbles the
   object's `+0x20` (the stamp's `or` reads it after the call); `Crt_sprintf`
   moves the choice answer (choice 1 reads it again); `EventOp_Bx` and
-  `Flags_Clear` move `Cond_ByteFD` (the init reads it again);
+  `Flags_Clear` move `Area_ZoneId` (the init reads it again);
   `Sound_StreamDone` moves `Field_Request`; `Area135_Kind2ToObject0` moves
   counter 3 (to a value a tail state tests, half the time) and
   `Field_Kind2Hold`; `Area135_OpenMessage` moves the effect slot (inside the
@@ -243,7 +243,7 @@ table's recorders, as the original reads the next table's handlers.
   `Area135_Routes` (32 regions with the harness's, 19,064 bytes).
 - **Every round:** the script object at a field object, a party record or the
   running object itself; the effect slot 0..19; the sub byte 0..29;
-  `Cond_ByteFD` among 0, 4, 6, 7, 1, 5, 3, `0x84` two rounds in three; the
+  `Area_ZoneId` among 0, 4, 6, 7, 1, 5, 3, `0x84` two rounds in three; the
   shipped `Area135_Routes` put back two rounds in three (the harness's random
   bytes otherwise). The shipped table has `0xFF` in both target cells or in
   neither, and no no-target route shares its cell with a later route, so with
@@ -282,7 +282,7 @@ table's recorders, as the original reads the next table's handlers.
   `0x2F`, `0x30`, `0x37`, `0x38`, with 0..4 members.
 - **The group's disturbance** (from the hash it is given): the tail state,
   counter 3, the script object, the sub byte (0..29), the effect slot (0..19),
-  `Cond_ByteFD`, the input words, the hold, the marker's cell words.
+  `Area_ZoneId`, the input words, the hold, the marker's cell words.
 
 **Result (in this worktree):** 276,000 rounds over the 46 functions (6,000
 each), 354,886 calls to the stand-ins, 0 mismatches, 19,064 bytes of state

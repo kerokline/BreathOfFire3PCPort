@@ -12,13 +12,13 @@ Other files reach the row. Area 40's code (`area_w1a.cpp`) writes the fixed row
 `Cond_Flags + 0x20` and the current row.
 
 Areas below are decimal, hex in brackets as the code writes them. "Entrance" is
-`Cond_ByteFD`.
+`Area_ZoneId`.
 
 ## Start
 
 - **Who starts it.** `Scena03_Scene8` step 0x14 (`scena_sc3.cpp:1224-1235`) sets
   chapter 3's flag 30 and calls `Field_SetStatus80`. On the next area entry,
-  `Area_Enter` (`mode_flow.cpp:549-556`) steps `Cond_ByteFA` from 3 to 4 and calls
+  `Area_Enter` (`mode_flow.cpp:549-556`) steps `Scenario_Chapter` from 3 to 4 and calls
   `Scenario_Start(4)`. That writes 0 to the row's first dword (flags 0..31) and points
   `Chapter_FlagRow` at `Cond_Flags + 0x20` (`title_states.cpp:404-418`).
 - **`Scena04_Start`** (state 0, `:1531-1534`) sets state 1 and writes 0 to

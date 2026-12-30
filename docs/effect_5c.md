@@ -31,7 +31,7 @@ record's `+0xB` (the sub-kind). Ten of those entries point into this band:
 | 0x56 (86): once `Cond_ByteFE` is set, three fans of eight textured rays and a centre quad faded in over 0x20 frames, held, faded out and released at 0x78 | 4 | `0x6541C4`, `EffectKind18Sub56_Run`, `EffectKind18Sub56_States` `0x65E0CC` (2) |
 | 0x57 (87): while `Cond_ByteFE` is set, a sub-kind 0x58 record spawned every 0x14..0x23 frames at one of eight cells in turn | 3 | `0x6541C8`, `EffectKind18Sub57_Run`, `EffectKind18Sub57_States` `0x65E0D4` (2) |
 | 0x58 (88): a column of eight textured squares at the record's point, grown over eight frames, held 0x1F frames, faded over 0x18 and released; sound 0x202 | 6 | `0x6541CC`, `EffectKind18Sub58_Run`, `EffectKind18Sub58_States` `0x65E0FC` (4) |
-| 0x11 (17): fifteen textured floor tiles over a table's cells, the map bytes of (0x45, 0x3C) and (0x46, 0x3C) 0x10 while they stand; on story flag 0x22 (or 0x21 with `Cond_ByteFA` at most 7) they hold ten frames, the cells cleared, then sink and fade - or, the flag set at the start, the record is released at once | 6 | `0x6540B0`, `EffectKind18Sub11_Run`, `EffectKind18Sub11_States` `0x65E10C` (4) |
+| 0x11 (17): fifteen textured floor tiles over a table's cells, the map bytes of (0x45, 0x3C) and (0x46, 0x3C) 0x10 while they stand; on story flag 0x22 (or 0x21 with `Scenario_Chapter` at most 7) they hold ten frames, the cells cleared, then sink and fade - or, the flag set at the start, the record is released at once | 6 | `0x6540B0`, `EffectKind18Sub11_Run`, `EffectKind18Sub11_States` `0x65E10C` (4) |
 | 0x12 (18): the same on story flag 0x20 | 6 | `0x6540B4`, `EffectKind18Sub12_Run`, `EffectKind18Sub12_States` `0x65E14C` (4) |
 | 0x15 (21): the camera's first angle and the geometry offset set, then every frame a 320-wide band of textured strips and gradient quads committed to draw layer 15's third list, and the map's corner heights of columns 0x2D..0x30 round `Field_Kind2Z`'s row rebuilt as a slope | 4 | `0x6540C0`, `EffectKind18Sub15_Run`, `EffectKind18Sub15_States` `0x65E18C` (2) |
 | 0x16 (22): a ribbon of sixteen shaded textured quads waving with `Frame_Counter` at a point set on the first frame | 1 | `0x6540C4` (one handler, no sub-state table) |
@@ -109,7 +109,7 @@ the tile table (`EffectKind18Sub12_Tiles`, whose 45 bytes are the same as
 
 | Sub-state | Functions | What |
 |---|---|---|
-| 0 | `_Start` `0x502830` / `0x502B50` | the end test (0x11: story flag 0x22, or 0x21 with `Cond_ByteFA` (s8) at most 7; 0x12: flag 0x20): `Cond_ByteFE` = 1 and a tail jump to `Effect_Release`. Else the cells (0x45, 0x3C) and (0x46, 0x3C) 0x10, the tiles at (-0x100, 0x80), `+2` up |
+| 0 | `_Start` `0x502830` / `0x502B50` | the end test (0x11: story flag 0x22, or 0x21 with `Scenario_Chapter` (s8) at most 7; 0x12: flag 0x20): `Cond_ByteFE` = 1 and a tail jump to `Effect_Release`. Else the cells (0x45, 0x3C) and (0x46, 0x3C) 0x10, the tiles at (-0x100, 0x80), `+2` up |
 | 1 | `_Wait` `0x5028C0` / `0x502BC0` | the end test: `Cond_ByteFE` = 1, `+0x3C` = -0x100, `+0xB` = 0x80, `+9` = 0xA, `+2` up, the tiles. Else nothing - not drawn |
 | 2 | `_Open` `0x502940` / `0x502C20` | the tiles at (`+0x3C`, 0x80); `+9` down; at 0 the cells 0, `+2` up |
 | 3 | `_Sink` `0x5029B0` / `0x502C90` | the tiles at (`+0x3C`, `+0xB` & 0xF8); `+0x3C` up 1; `+0xB` down 2; above -0xC0 a tail jump to `Effect_Release` |
@@ -213,7 +213,7 @@ nine state tables are `DataTable`s, swapped for recorders on both sides
 layer 15's two last pointers), `Gfx_BufferIndex` (1). Everything else the
 band touches is standard: the records, `Sprite_Current`, `Party_Members` (the
 leader's point), `Prim_VertexScratch`, `MapView_ScreenXY`, `Camera_Angles`,
-`Camera_Matrix`, `Cond_ByteFE`, `Cond_ByteFA`, the row-9 and story flags,
+`Camera_Matrix`, `Cond_ByteFE`, `Scenario_Chapter`, the row-9 and story flags,
 the counter `0x903848`, `Field_Request`, `Game_Mode` / `Game_Step`,
 `Draw_PassFlags`, `Frame_Counter`, `Field_Kind2Z` / `X`, `AreaMap_Header`,
 `AreaMap_Bytes` and `AreaMap_Corners` inside the area block, the packet and
@@ -251,7 +251,7 @@ random), `+0xB` below what the function indexes by it (two for sub-kind
 0x57's spawn), `+0x30`, `+0x32`, `+0x36`, `+0x3A`, `+0x3C` at their compares;
 `Cond_ByteFE`, `Field_Request`, the counter at 0xC / 0xD / 0xF, a multiple
 of five for `Frame_Counter` half the time, game mode and step 5 and the
-enemies' bit 14 half the time, `Cond_ByteFA` at 7 / 8 / 0x80, the leader at
+enemies' bit 14 half the time, `Scenario_Chapter` at 7 / 8 / 0x80, the leader at
 and either side of both boxes' edges, `Draw_PassFlags` bit 2 half the time,
 `Field_Kind2Z`'s row 17..0x33 (so that rows r - 17 .. r + 13 of a 0x1F-wide
 map stay inside the area block's 8 KiB), `Gfx_BufferIndex` 0 or 1, layer 15's
@@ -439,7 +439,7 @@ original's re-read sees; 116 (the pointer + 4) in 850.
 | 80 | `EffectKind18Sub58_DrawColumn` | `...U b = (Frame_Counter & 1u) << 2;` -> `...U b = (Frame_Counter & 1u) << 3;` | refused in 2008 rounds |
 | 81 | `EffectKind18Sub11_Run` | `EffectKind18Sub11_States` -> `EffectKind18Sub58_States` | refused in 4000 rounds |
 | 82 | `EffectKind18Sub11_Start` | `0x22` -> `0x23` | refused in 4000 rounds |
-| 83 | `EffectKind18Sub11_Wait` | `return Cond_ByteFA <= 7;` -> `return Cond_ByteFA < 7;` | refused in 132 rounds |
+| 83 | `EffectKind18Sub11_Wait` | `return Scenario_Chapter <= 7;` -> `return Scenario_Chapter < 7;` | refused in 132 rounds |
 | 84 | `EffectKind18Sub12_Wait` | `0x20` -> `0x21` | refused in 4000 rounds |
 | 85 | `EffectKind18Sub11_Open` | `0x46u` -> `0x47u` | refused in 154 rounds |
 | 86 | `EffectKind18Sub12_Start` | `0x10` -> `0x11` | refused in 1322 rounds |

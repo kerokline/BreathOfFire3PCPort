@@ -116,7 +116,7 @@ extern "C" void __cdecl Area106_PlaceByPair(void) {
 // - DropIn(4), set both; 0x10 - DropIn(5), clear both. Any other state
 // (negative, odd, above 0x10, 4..8) nothing.
 extern "C" void __cdecl Area106_Tail36(void) {
-    const auto state = AreaW0c_TailState;
+    const auto state = FieldTail_State;
     unsigned entry;
     switch (state) {
     case 0x0: entry = 0; break;
@@ -128,8 +128,8 @@ extern "C" void __cdecl Area106_Tail36(void) {
     default: return;
     }
     AH_CALL(Party_DropIn)(entry);
-    AreaW0a_TailKind = 0;
-    AreaW0c_TailState = 0;
+    FieldTail_Kind = 0;
+    FieldTail_State = 0;
     switch (entry) {
     case 0: AH_CALL(Flags_Set)(Bank(), 0x51); break;
     case 1: AH_CALL(Flags_Clear)(Bank(), 0x51); break;
@@ -141,7 +141,7 @@ extern "C" void __cdecl Area106_Tail36(void) {
 }
 
 // original 0x416770 (area 106's step hook, through Area_StepHook at 0x56E132;
-// (x, z) 16.16): al 0 when Cond_ByteFD is set. Otherwise one cell arms tail
+// (x, z) 16.16): al 0 when Area_ZoneId is set. Otherwise one cell arms tail
 // kind 36 (Area106_ArmTail36) with the state, al 1:
 //   flag 0x4F set: 0x51 clear - z exactly 0x248000 and x's high word 0x11..0x13
 //     (u16): state 0; 0x51 set - z 0xA8000, x's high word 0x12..0x13: 2.
@@ -151,7 +151,7 @@ extern "C" void __cdecl Area106_Tail36(void) {
 //     0x24..0x25: 0xE; 0x53 clear: x 0x188000, z's high word 0x15..0x16: 0xA.
 // Any other cell al 0.
 extern "C" unsigned char __cdecl Area106_StepHook(U x, U z) {
-    if (Cond_ByteFD != 0) return 0;
+    if (Area_ZoneId != 0) return 0;
     const auto arm = AH_AT(ValueFn, kArmTail36.v);
     const auto in = [](U word, U lo, U n) { return static_cast<std::uint16_t>((word >> 16) - lo) < n; };
     if (AH_CALL(Flags_Test)(Bank(), 0x4F) != 0) {
@@ -183,8 +183,8 @@ extern "C" unsigned char __cdecl Area106_StepHook(U x, U z) {
 // mode-tail kind 36 armed with the state's low byte.
 extern "C" void __cdecl Area106_ArmTail36(U state) {
     Set40();
-    AreaW0a_TailKind = 0x24;
-    AreaW0c_TailState = static_cast<unsigned char>(state);
+    FieldTail_Kind = 0x24;
+    FieldTail_State = static_cast<unsigned char>(state);
 }
 
 void Area106_Inject() {

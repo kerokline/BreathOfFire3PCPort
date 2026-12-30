@@ -514,7 +514,7 @@ void Seed(unsigned k) {
     if (sh::Half()) SetW(Transition_Busy_addr, 0);
     // the chapter compared with 0xE (Rest_*), the row pointer with it
     if (sh::Half()) {
-        B(Cond_ByteFA_addr) = 0xE;
+        B(Scenario_Chapter_addr) = 0xE;
         sh::SetPointer(Chapter_FlagRow_addr, Mem(Cond_Flags_addr + 8 * 0xE));
     }
     // the zenny at ten times a member's level (ShopResist)

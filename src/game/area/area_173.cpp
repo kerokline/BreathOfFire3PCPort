@@ -140,57 +140,57 @@ extern "C" void __cdecl Area173_Effect9DSub1(void) {
 // the byte table 0x4287D0 (13 entries) and the jump table 0x4287B8 (6) in its
 // own extent; a state below 0 or above 12, and states 2..9, return at once.
 //   0 (the arrive hook): Party_DropIn(0), state 1.
-//   1: counter 3 at 0x18: Field_ChangeArea(0xBA, 0x48000, zone 2 (Cond_ByteFD)
+//   1: counter 3 at 0x18: Field_ChangeArea(0xBA, 0x48000, zone 2 (Area_ZoneId)
 //      ? 0xA0000 : 0x640000, 0x80), story flag 0x58 set, disarmed.
 //   10 (the init, flag 0x58 set): counter 3 at 0x20: Cond_ByteFE = 1, the
 //      word timer 0x1E, state 11.
 //   11: the word timer less 1; at 0: counter 3 = 0x24, state 12.
 //   12: counter 3 at 0: story flag 0x58 cleared, disarmed.
 extern "C" void __cdecl Area173_Tail38(void) {
-    const auto state = static_cast<signed char>(B(::bof3::Img(AreaW0c_TailState_addr)));
+    const auto state = static_cast<signed char>(B(::bof3::Img(FieldTail_State_addr)));
     switch (state) {
     case 0:
         AH_CALL(Party_DropIn)(0);
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 1;
+        B(::bof3::Img(FieldTail_State_addr)) = 1;
         return;
     case 1:
         if (B(::bof3::Img(at::kCounter3.v)) != 0x18) return;
-        AH_CALL(Field_ChangeArea)(0xBA, 0x48000, Cond_ByteFD == 2 ? 0xA0000 : 0x640000, 0x80);
+        AH_CALL(Field_ChangeArea)(0xBA, 0x48000, Area_ZoneId == 2 ? 0xA0000 : 0x640000, 0x80);
         AH_CALL(Flags_Set)(Mem(::bof3::Img(Cond_Flags_addr) + 0xa0), 0x58);
-        B(::bof3::Img(AreaW0a_TailKind_addr)) = 0;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
+        B(::bof3::Img(FieldTail_Kind_addr)) = 0;
+        B(::bof3::Img(FieldTail_State_addr)) = 0;
         return;
     case 10:
         if (B(::bof3::Img(at::kCounter3.v)) != 0x20) return;
         Cond_ByteFE = 1;
         SetWord(Mem(::bof3::Img(at::kTailTimer.v)), 0x1E);
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0xB;
+        B(::bof3::Img(FieldTail_State_addr)) = 0xB;
         return;
     case 11: {
         const unsigned timer = (Word(Mem(::bof3::Img(at::kTailTimer.v))) - 1u) & 0xFFFF;
         SetWord(Mem(::bof3::Img(at::kTailTimer.v)), timer);
         if (timer != 0) return;
         B(::bof3::Img(at::kCounter3.v)) = 0x24;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0xC;
+        B(::bof3::Img(FieldTail_State_addr)) = 0xC;
         return;
     }
     case 12:
         if (B(::bof3::Img(at::kCounter3.v)) != 0) return;
         AH_CALL(Flags_Clear)(Mem(::bof3::Img(Cond_Flags_addr) + 0xa0), 0x58);
-        B(::bof3::Img(AreaW0a_TailKind_addr)) = 0;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
+        B(::bof3::Img(FieldTail_Kind_addr)) = 0;
+        B(::bof3::Img(FieldTail_State_addr)) = 0;
         return;
     default: return;
     }
 }
 
 // original 0x4287E0 (Area_ArriveHook's case for area 173, a call at
-// 0x56E5A9): (x, z). Zone 1 (Cond_ByteFD) with z exactly 0x460000 and x's high
+// 0x56E5A9): (x, z). Zone 1 (Area_ZoneId) with z exactly 0x460000 and x's high
 // word 0x11..0x13, or zone 2 with z 0x600000 and x's high word 0x30..0x32 (a
 // 16-bit unsigned test): ScriptFlags_Set40, tail kind 0x26 at state 0, al 1.
 // Else al 0.
 extern "C" int __cdecl Area173_ArriveHook(unsigned x, unsigned z) {
-    const unsigned char zone = Cond_ByteFD;
+    const unsigned char zone = Area_ZoneId;
     const auto high = static_cast<unsigned short>(x >> 16);
     if (zone == 1) {
         if (z != 0x460000) return 0;
@@ -202,8 +202,8 @@ extern "C" int __cdecl Area173_ArriveHook(unsigned x, unsigned z) {
         return 0;
     }
     AH_CALL(ScriptFlags_Set40)();
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 0x26;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 0x26;
+    B(::bof3::Img(FieldTail_State_addr)) = 0;
     return 1;
 }
 
@@ -211,8 +211,8 @@ extern "C" int __cdecl Area173_ArriveHook(unsigned x, unsigned z) {
 // set: tail kind 0x26 at state 0xA.
 extern "C" void __cdecl Area173_Init(void) {
     if (AH_CALL(Flags_Test)(Mem(::bof3::Img(Cond_Flags_addr) + 0xa0), 0x58) == 0) return;
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 0x26;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0xA;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 0x26;
+    B(::bof3::Img(FieldTail_State_addr)) = 0xA;
 }
 
 void Area173_Inject() {

@@ -34,8 +34,8 @@ namespace at {
 constexpr ::bof3::image::Va kMessage{0x7DEE48};
 // The field-frame mode bytes: the tail kind Field_ModeTailRun runs by
 // (Field_ModeTailKinds 0x662CE8) and its state (s8).
-// kTailKind: now AreaW0a_TailKind (symbols.toml).
-// kTailState: now AreaW0c_TailState (symbols.toml).
+// kTailKind: now FieldTail_Kind (symbols.toml).
+// kTailState: now FieldTail_State (symbols.toml).
 // The movement script's counters (MoveScript_CounterOps, ops A0..AF): 0, 1
 // and 3; the byte after MoveScript_Var7 (the run's step, as the chapters use
 // it); the scratch word the event ops keep the new object's index in

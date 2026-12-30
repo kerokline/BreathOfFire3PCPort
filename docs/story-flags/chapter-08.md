@@ -13,7 +13,7 @@ the call-table party entries) touch no flag.
 The file's wrappers are `Flag(n)` and `SetFlag(n)` around `Bank()`
 (`scena_sc7.cpp:115-117`). Several sites call `Flags_Set(Bank(), n)` directly. Event
 battle names are from [`../boss-fights.md`](../boss-fights.md) (fights 32..34). "Zone"
-is `Cond_ByteFD`.
+is `Area_ZoneId`.
 
 ## Start
 
@@ -106,7 +106,7 @@ cell entry names (`Area108_HookCells`, data), unless event flag `0x1C` is set, a
 then sets `0x1C`. `Area_Enter` clears event flag `0x1C` on every area entry
 (`mode_flow.cpp:560`).
 
-**No chapter flag gates the start**, and nothing tests `Cond_ByteFA` on this path.
+**No chapter flag gates the start**, and nothing tests `Scenario_Chapter` on this path.
 Neither function tests a chapter row. The tail sets the run byte in any chapter;
 that it runs only in chapter 8 depends on the data (reading). The run's area agrees:
 `Area108_SpawnEffect51` (`area_w2f.cpp:391-408`) places effect `0x51` at

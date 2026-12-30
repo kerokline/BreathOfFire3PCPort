@@ -219,7 +219,7 @@ can pass the count**, each the original's unchecked index kept as a read:
 | `direction_steps` (8) | the direction, unmasked at most sites | e.g. `field/field_3.cpp:132`, `field/field_core.cpp:129`, `field/field_4.cpp:73`, `field/field_6.cpp:351`, `effect/effect_kind_34.cpp:1164`; bounded at `field/field_3.cpp:99` (`& 7`) and `area/area_45.cpp:367` (Fatal); the fuzz seeds 16 rows (`field/field_hidden_fuzz.cpp:383`), and past 8 the next bytes are `move_speeds` |
 | `move_speeds` (6) | a byte | `field/field_core.cpp:485` ("the image's six read past, as the original's"), `field/area_map.cpp:3380`, `field/event_cond.cpp:156`, `scenario/scena_06_3.cpp:2168` and more |
 | `sprite_key_adjust` (16) | `key_class * 3 + 0..2`, `key_class` a byte | `field/sprite.cpp:325` |
-| `master_abilities` (17, by its extent) | the master byte `AreaW0c_TailSub` x 6 | `menu/master_quit.cpp:354`, `361` |
+| `master_abilities` (17, by its extent) | the master byte `FieldTail_Arg` x 6 | `menu/master_quit.cpp:354`, `361` |
 
 **What it means here.** None is a defect of this round: the bytes past a table
 are the next table's or the image's, and with no layer they are the bytes they

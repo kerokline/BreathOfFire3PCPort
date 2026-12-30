@@ -246,13 +246,13 @@ const Region kRegions[] = {
     {Address(rv::Bytes(Sprite_Objects)), (Sprite_Objects_count * sizeof(records::SpriteObject))},
     {Address(rv::Bytes(Sprite_ObjectsExtra)), (Sprite_ObjectsExtra_count * sizeof(records::SpriteObject))},
     {Address(MoveScript_PartyRecords), MoveScript_PartyRecords_count},
-    {Address(&MoveScript_F3Divisor), 2},
-    {Address(&Game_AreaNumber), 4},             // with MoveScript_FAWord after it
+    {Address(&MapView_FollowStep), 2},
+    {Address(&Game_AreaNumber), 4},             // with MapView_FollowRise after it
     {Address(&Field_Kind2Z), 8},                // and Field_Kind2X
     {MapView_CornerPtr_addr, 4},
     {kPartyFlags, 7},                           // and both party lists
     {Address(&Field_MemberCount), 1},
-    {Address(&Cond_ByteFA), 0x12},              // 0x8034E0..0x8034F1: Field_StatusBits, MoveScript_Var7, Cond_ByteFD
+    {Address(&Scenario_Chapter), 0x12},              // 0x8034E0..0x8034F1: Field_StatusBits, MoveScript_Var7, Area_ZoneId
     {kCounters, 4},
     {kNameIndex, 1},
     {kStoryFlags, 4},
@@ -448,7 +448,7 @@ Args Generate(unsigned k, State& input) {
         Sprite_Kind2.move_steps = static_cast<unsigned char>(Pick({1, 2, 0x7F, 0x80, 0xFF}) | 1);
         // A stale divisor that divides: a store of it dropped then shows as a
         // count, not a fault.
-        MoveScript_F3Divisor = static_cast<short>(1 + Next() % 0x80);
+        MapView_FollowStep = static_cast<short>(1 + Next() % 0x80);
         const unsigned char direction = Pick({0, 1, 2, 3, 4, 5, 6, 7, 2, 6, 25});
         x.a[0] = Stale(direction);
         break;

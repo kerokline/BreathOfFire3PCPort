@@ -796,17 +796,17 @@ void UseRegions(unsigned mask) {
     add(R(0x903840, 0x30));                                   // the scratch words
     add(R(0x9039A0, 0x58));                                   // Field_ScriptFlags .. 0x9039F7
     add(R(0x905B80, 0x30));                                   // Field_StepCount .. Field_InputHeld (a dword)
-    add(R(0x937F80, 0x10));                                   // 0x937F82, Sprite_Current, MoveScript_F3Divisor
+    add(R(0x937F80, 0x10));                                   // 0x937F82, Sprite_Current, MapView_FollowStep
     add(R(0x903580, 0x28));                                   // the buttons .. Field_ActiveMember
     add(R(&Input_Pressed, 4));
     add(R(&Field_MemberCount, 1));
     add(R(EventOps_ScreenCounter_addr, 4));
-    add(R(&Game_AreaNumber, 4));                   // and MoveScript_FAWord
+    add(R(&Game_AreaNumber, 4));                   // and MapView_FollowRise
     add(R(&Field_Request, 1));
     add(R(0x904030, 0x130));                                  // story flags, party lists, the 9x bits, the return point
-    add(R(AreaW0b_MapMode_addr, 1));
+    add(R(WorldMap_HudMode_addr, 1));
     add(R(at::kMemberPositions, 0x18));
-    add(R(0x8034E0, 0x14));                                   // Cond_ByteFA .. Cond_ByteFD
+    add(R(0x8034E0, 0x14));                                   // Scenario_Chapter .. Area_ZoneId
     add(R(&Field_State, 4));
     add(R(g_script, sizeof g_script));
     add(R(g_zone, sizeof g_zone));
@@ -1159,7 +1159,7 @@ void RunTests(unsigned rounds, unsigned only) {
                 if (OneIn(2)) { *At(Field_ScriptFlags2_addr) &= 0xE8; *At(Field_ScriptFlags_addr) &= 0xE8; }
                 break;
             case kCellEvent:
-                if (OneIn(2)) *At(AreaW0b_MapMode_addr) = static_cast<unsigned char>(Next() % 4);
+                if (OneIn(2)) *At(WorldMap_HudMode_addr) = static_cast<unsigned char>(Next() % 4);
                 if (OneIn(3)) Input_Pressed = static_cast<unsigned short>(OneIn(2) ? 0x100 : 0x800);
                 break;
             case kReq9:
@@ -1175,8 +1175,8 @@ void RunTests(unsigned rounds, unsigned only) {
                 Game_AreaNumber = PickArea();
                 if (OneIn(2)) g_cell = 0xA1;
                 if (OneIn(2)) Field_InputFlags = 0x40;
-                if (OneIn(2)) Cond_ByteFD = 1;
-                if (OneIn(3)) Cond_ByteFA = static_cast<signed char>(OneIn(2) ? -128 + static_cast<int>(Next() % 3) : 127 - static_cast<int>(Next() % 3));
+                if (OneIn(2)) Area_ZoneId = 1;
+                if (OneIn(3)) Scenario_Chapter = static_cast<signed char>(OneIn(2) ? -128 + static_cast<int>(Next() % 3) : 127 - static_cast<int>(Next() % 3));
                 break;
             default: break;
             }

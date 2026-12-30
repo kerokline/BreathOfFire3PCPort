@@ -30,8 +30,8 @@ constexpr ::bof3::image::Va kVar6{0x90384B};
 constexpr ::bof3::image::Va kEffectSlot{SharedScratch_addr};
 // The field mode's tail kind (Field_ModeTailKinds 0x662CE8 by this s8) and
 // the byte beside it the tail phases read.
-// kTailKind: now AreaW0a_TailKind (symbols.toml).
-// kTailArg: now AreaW0c_TailSub (symbols.toml).
+// kTailKind: now FieldTail_Kind (symbols.toml).
+// kTailArg: now FieldTail_Arg (symbols.toml).
 // The story flags (Cond_Flags + 0xA0): Flags_Set's bits.
 // kStoryFlags: now Cond_Flags[0xa0] (symbols.toml).
 // The dword holding the flag bits the chapter's Flags_Test calls are given.

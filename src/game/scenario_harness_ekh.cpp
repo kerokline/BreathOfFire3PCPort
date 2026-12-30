@@ -87,7 +87,7 @@ sh::Clone g_clones[] = {
     // entry 3 of 0x65E068 EffectKind18Sub0F_States (the table of 0x500930
     // EffectKind18Sub0F_Run = EffectKind18_States[15]; six entries before
     // 0x65E080, 0x5011A0's): +2 = 4 when the leader stands within two cells of
-    // the record, unless Cond_ByteFD is 0 and Cond_ByteFE equals +0xA
+    // the record, unless Area_ZoneId is 0 and Cond_ByteFE equals +0xA
     {"E5B EffectKind18Sub0F_Open", bof3::addr::EffectKind18Sub0F_Open, 0xD1, nullptr, 0, nullptr, 0, nullptr, 0, InPlace(bof3::addr::EffectKind18Sub0F_Open), 0, false, Shape::kEffect, 0, 16, 6, 0x18},
     // kCall answering in eax: E2E's 0x479970 EffectAngle_Mean (a, b): the mean of two 12-bit
     // angles, the short way round
@@ -127,7 +127,7 @@ void Seed(unsigned k) {
         break;
     case kSubState: {
         // the leader within, at and past two cells of the record half the time;
-        // Cond_ByteFD 0 and Cond_ByteFE equal to +0xA a third of the time each
+        // Area_ZoneId 0 and Cond_ByteFE equal to +0xA a third of the time each
         unsigned char* const leader = rv::Bytes(Party_Members);
         s[1] = 15;   // EffectKind18_States[15], 0x500930, whose +2 table holds this state
         if (sh::Half()) {
@@ -137,7 +137,7 @@ void Seed(unsigned k) {
             for (unsigned i = 0; i < 4; ++i) leader[0x34 + i] = static_cast<unsigned char>(x >> (8 * i));
             for (unsigned i = 0; i < 4; ++i) leader[0x38 + i] = static_cast<unsigned char>(z >> (8 * i));
         }
-        if (sh::Next() % 3 == 0) sh::Mem(Cond_ByteFD_addr)[0] = 0;
+        if (sh::Next() % 3 == 0) sh::Mem(Area_ZoneId_addr)[0] = 0;
         if (sh::Next() % 3 == 0) sh::Mem(Cond_ByteFE_addr)[0] = s[0xA];
         if (sh::Half()) s[8] = 0;
         break;

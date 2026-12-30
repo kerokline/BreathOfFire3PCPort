@@ -448,9 +448,9 @@ extern "C" void __cdecl Menu_DrawBigIcon(int x, int y, int icon, int shade) {
 }
 
 // original 0x573F30 (PSX 0x801D90E8): Menu_DrawBigIcon, with icon 4 drawn as
-// icon 0xB once the s8 at 0x8034E0 (Cond_ByteFA) is 8 or more.
+// icon 0xB once the s8 at 0x8034E0 (Scenario_Chapter) is 8 or more.
 extern "C" void __cdecl Menu_DrawItemIcon(int x, int y, int icon, int shade) {
-    if ((icon & 0xFF) == 4 && Cond_ByteFA >= 8)
+    if ((icon & 0xFF) == 4 && Scenario_Chapter >= 8)
         icon = static_cast<int>((static_cast<unsigned>(icon) & ~0xFFu) | 0xB);
     menu_windows::g.icon(x, y, icon, shade);
 }

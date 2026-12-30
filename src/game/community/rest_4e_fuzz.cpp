@@ -190,7 +190,7 @@ unsigned char& B(U a) { return Mem(a)[0]; }
 // kItemSlide: now CommuItem_Slide (symbols.toml).
 // kPage: now CommuList_Page (symbols.toml).
 constexpr U kEdit = 0x675F98, kPages = 0x675FD8;
-// kEntry: now AreaW0c_TailSub (symbols.toml).
+// kEntry: now FieldTail_Arg (symbols.toml).
 // kEntries: now Community_Records (symbols.toml).
 constexpr U kTrackCounts = 0x9048AB;
 // kMembers: now CharacterRecords (symbols.toml).
@@ -358,9 +358,9 @@ void Seed(unsigned k) {
     }
     // the entry (below the 60: two functions write through it), its kind and
     // that kind's track count (the 40 tracks), the row near the count
-    B(AreaW0c_TailSub_addr) = static_cast<unsigned char>(PickOf(0, 59, sh::Next() % 60, sh::Next() % 60));
+    B(FieldTail_Arg_addr) = static_cast<unsigned char>(PickOf(0, 59, sh::Next() % 60, sh::Next() % 60));
     const unsigned kind = PickOf(0, 1, 8, sh::Next() % 9, sh::Next() % 9);
-    unsigned char* const entry = Mem(Community_Records_addr + 8 * B(AreaW0c_TailSub_addr));
+    unsigned char* const entry = Mem(Community_Records_addr + 8 * B(FieldTail_Arg_addr));
     entry[1] = static_cast<unsigned char>(kind);
     entry[2] = static_cast<unsigned char>(PickOf(0, 1, sh::Next()));
     entry[3] = static_cast<unsigned char>(PickOf(0, 1, 2, 3, 0x13, 0x18, 0xF, sh::Next()));
@@ -454,7 +454,7 @@ void Disturb(U h) {
     case 5: B(Window0_ParamA_addr) = static_cast<unsigned char>(b % 5); break;
     case 6: B(Window0_Cursor_addr) = static_cast<unsigned char>(b & 0x7F); break;
     case 7: SetWord(Mem(WindowRecords_addr + 0x12), b & 1 ? 0 : v | 1); break;
-    case 8: B(AreaW0c_TailSub_addr) = static_cast<unsigned char>(b % 60); break;
+    case 8: B(FieldTail_Arg_addr) = static_cast<unsigned char>(b % 60); break;
     case 9: Music_Track = static_cast<unsigned char>(b & 1 ? 0xFF : b); break;
     case 10: B(kEdit + (b & 7)) = static_cast<unsigned char>(v); break;
     case 11: B(b % 3 == 0 ? Commu_LostCount_addr : b % 3 == 1 ? Commu_BornCount_addr : Commu_EventCount_addr) = static_cast<unsigned char>(v % 0x21); break;
@@ -464,7 +464,7 @@ void Disturb(U h) {
     case 13: B(Config_WindowColour_addr) = static_cast<unsigned char>(b % 8); break;
     case 14: sh::Scratch(3)[b % 0x3F] = static_cast<unsigned char>(v); break;
     case 15: SetWord(Mem(CommuMusic_Track_addr), (v % 44) - 2); break;
-    case 16: B(Community_Records_addr + 8 * B(AreaW0c_TailSub_addr) + 2 + (b & 1)) = static_cast<unsigned char>(v); break;
+    case 16: B(Community_Records_addr + 8 * B(FieldTail_Arg_addr) + 2 + (b & 1)) = static_cast<unsigned char>(v); break;
     case 17: if (b & 1) B(CommuMusic_SavedTrack_addr) = static_cast<unsigned char>(v); else B(CommuList_Page_addr) = static_cast<unsigned char>(v); break;
     case 18: B(Rest4c_Count_addr) = b; break;
     default: break;

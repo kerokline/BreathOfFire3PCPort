@@ -45,7 +45,7 @@ constexpr ::bof3::image::Va kDropItems{0x904AF4};    // u16 x 16: category << 8 
 constexpr ::bof3::image::Va kDropCounts{0x904B14};   // u8 x 16 (PSX 0x80146350)
 constexpr ::bof3::image::Va kTickStep{0x904B70};     // u16: EXP / zenny counted per frame (PSX 0x801463AC)
 // kBankIndex: now Game_AreaNumber (symbols.toml). u16: Snd_LoadBankFile(this + 3) after the setup
-// kPartySet: now AreaW0b_PartySet (symbols.toml). u8: PartySet_Select's current set (bit 7 its mode-0 mark)
+// kPartySet: now PartySet_Current (symbols.toml). u8: PartySet_Select's current set (bit 7 its mode-0 mark)
 // kPartyZenny: now Party_Zenny (symbols.toml). dword: the party's zenny (Zenny_Add 0x591BE0 adds into it)
 constexpr ::bof3::image::Va kMsgCurrent{0x93B8E4};   // const unsigned char*: the battle message Msg_SystemPtr gave
 // The text records (Text_Records, 32 bytes each): record 0 the number the

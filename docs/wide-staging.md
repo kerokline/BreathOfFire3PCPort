@@ -339,7 +339,7 @@ building the primitive when:
   (the value `0x56DE30` dispatches its world-map hooks on; the eleven
   records' areas, read from the exe: 16, 33, 45, 65, 87, 88, 104, 115, 121,
   151, 152 - 16 and 45 are where the census saw `0C`); and the chapter
-  `Cond_ByteFA` is not 16, the attract demo (`Title_StateStartDemo`
+  `Scenario_Chapter` is not 16, the attract demo (`Title_StateStartDemo`
   `0x462300` starts it with `Scenario_Start(0x10)`;
   [`field-modes.md`](field-modes.md)). The fuzz runs every mode 0..15,
   chapter -1..20 and record index 0..12, the census's world-map and demo

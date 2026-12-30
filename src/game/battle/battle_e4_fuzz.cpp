@@ -212,7 +212,7 @@ const bh::Callee kCallees[] = {
 
 // Beyond the standard regions: the character records past the first, the
 // members' character bytes and 0x66972C, the preview bytes, the tint, the
-// escape's field cells and MoveScript_FAWord, the auto-repeat latch, the
+// escape's field cells and MapView_FollowRise, the auto-repeat latch, the
 // inventory lists, the message queue's tail and what Escape_Roll reads past
 // the eight enemy objects.
 const bh::Region kRegions[] = {
@@ -221,7 +221,7 @@ const bh::Region kRegions[] = {
     {Character_IndexById_addr, 0x18}, // Character_IndexById
     {at::kPreview.v, 8},
     {at::kTint_addr.v, 4},
-    {0x904EFC, 4},                     // MoveScript_FAWord
+    {0x904EFC, 4},                     // MapView_FollowRise
     {Field_Kind2Z_addr, 8},            // Field_Kind2Z, Field_Kind2X
     {at::kRepeatLatch.v, 4},
     {0x904154, 0x9045FC - 0x904154},   // the inventory's id and count lists (0x656B00 / 0x656B14)

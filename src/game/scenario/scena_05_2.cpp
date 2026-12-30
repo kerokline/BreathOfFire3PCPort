@@ -54,7 +54,7 @@ bool WaitClear() { return Transition_Busy == 0; }
 
 bool MsgDone() { return (B(::bof3::Img(scena_sc5::at::kMsgFlags)) & 2) == 2; }
 
-unsigned Sel() { return AreaW0b_PartySet & 0x7Fu; }
+unsigned Sel() { return PartySet_Current & 0x7Fu; }
 
 void MusicCurrent(unsigned char v) { Area_MusicTrack = v; }
 

@@ -55,7 +55,7 @@ void SetRequest(unsigned char v) { Field_Request = v; }
 
 bool WaitClear() { return Transition_Busy == 0; }
 
-unsigned char FD() { return Cond_ByteFD; }
+unsigned char FD() { return Area_ZoneId; }
 
 void SetFE(unsigned char v) { Cond_ByteFE = v; }
 
@@ -216,7 +216,7 @@ void EnterAreaBody() {
         SetAt(::bof3::Img(Cond_Flags_addr) + 0x30, 0x3E);
         ScriptOr(8);
         Set(0x2F);
-        const unsigned v = AreaW0b_PartySet & 0x7F;
+        const unsigned v = PartySet_Current & 0x7F;
         SetPass(0);
         SetRun(0xF);
         SetStep(0xA);
@@ -235,7 +235,7 @@ void EnterAreaBody() {
         }
     }
     // area 0x27: the kind-2 sprite unless flag 0x30; flags 0x36, 0x31, not
-    // 0x34 and Cond_ByteFD 0 - run 0xF step 0x46
+    // 0x34 and Area_ZoneId 0 - run 0xF step 0x46
     if (Area() == 0x27) {
         if (!Flag(0x30)) Kind2(2);
         if (Flag(0x36) && Flag(0x31) && FD() == 0 && !Flag(0x34)) {
@@ -247,7 +247,7 @@ void EnterAreaBody() {
         }
     }
     // area 0x29: flag 0x32 set the first time (run 0xF step 0x3C); counter 2
-    // at 1 with flag 0x38 and Cond_ByteFD 0 - run 0xF step 0x6E
+    // at 1 with flag 0x38 and Area_ZoneId 0 - run 0xF step 0x6E
     if (Area() == 0x29) {
         if (!Flag(0x32)) {
             Set(0x32);
@@ -271,7 +271,7 @@ void EnterAreaBody() {
     // area 0x37: flag 4 without 5 - the camera out, run 3, entries by the selector
     if (Area() == 0x37 && Flag(4) && !Flag(5)) {
         Set40();
-        const unsigned v = AreaW0b_PartySet & 0x7F;
+        const unsigned v = PartySet_Current & 0x7F;
         CamAdd(0xA80);
         Redraw();
         SetPass(0);
@@ -332,7 +332,7 @@ void EnterAreaBody() {
         if (FD() == 1 && !Flag(0x1E)) Clr(0x11);
     }
     // area 0x64: nothing more unless counter 2 is 2; then flag 0x38 with
-    // Cond_ByteFD 2 - run 0xF step 0x78
+    // Area_ZoneId 2 - run 0xF step 0x78
     if (Area() == 0x64) {
         if (Counter(2) != 2) return;
         if (Flag(0x38) && FD() == 2) {
@@ -343,7 +343,7 @@ void EnterAreaBody() {
             SetRun(0xF);
         }
     }
-    // area 0x76: nothing more unless Cond_ByteFD is 4; effects 0x96 / 0x95 by
+    // area 0x76: nothing more unless Area_ZoneId is 4; effects 0x96 / 0x95 by
     // flag 0x13 and Party_Members +0x3C (read afresh at each test)
     if (Area() == 0x76) {
         if (FD() != 4) return;
@@ -359,7 +359,7 @@ void EnterAreaBody() {
             if (member0->height <= 0x2000000) Spawn(::bof3::Img(scena_sc9a::at::kEffectSlot_addr), 0x95);
         }
     }
-    // area 0x77: nothing more unless Cond_ByteFD is 2; flag 0x3D without 0x16
+    // area 0x77: nothing more unless Area_ZoneId is 2; flag 0x3D without 0x16
     // - run 8 step 0x1E, flag 0x16
     if (Area() == 0x77) {
         if (FD() != 2) return;
@@ -572,7 +572,7 @@ SC9A_EXPORT void __cdecl Scena09_Frame(void) {
 }
 
 // original 0x553B40: state 1, the chapter's area entry - by the area, the
-// flags, Cond_ByteFD and counter 2, a run started, the kind-2 sprite, the
+// flags, Area_ZoneId and counter 2, a run started, the kind-2 sprite, the
 // camera, effects, call-table entries by the selector; every exit stores
 // state 2.
 SC9A_EXPORT void __cdecl Scena09_EnterArea(void) {
@@ -1281,7 +1281,7 @@ SC9A_EXPORT void __cdecl Scena09_Run8(void) {
     case 0x26:
         Field_Kind2X = static_cast<std::uint32_t>(member0->x);
         Field_Kind2Z = static_cast<std::uint32_t>(member0->z);
-        MoveScript_F3Divisor = 0x20;
+        MapView_FollowStep = 0x20;
         SetStep(0x27);
         break;
     case 0x27:
@@ -1832,7 +1832,7 @@ SC9A_EXPORT void __cdecl Scena09_Run11(void) {
         break;
     case 7:
         // the last effect gone (bit 0 of its +0): kind 0x13 at (-0x2AA, angle
-        // Y, Cond_AngleFB), counter 0 + 1
+        // Y, Camera_Yaw), counter 0 + 1
         if ((Effect(Scena09_Slot11)[0] & 1) != 0) break;
         if (Take11() == 0xFF) break;
         SetStep(8);

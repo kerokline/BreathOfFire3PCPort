@@ -202,7 +202,7 @@ ours writes the constant and says so.
   at the zooms' and choices' 0x12..0x14, 0x19, 0x2C..0x2D, 0x4E..0x4F, bit
   7; the timer at 0x6C..0x6D and 0xB2..0xB3; the message box, the wait word,
   `Field_Kind2Hold`, `Input_Pressed` 0 / 0x40, the member count, the choice
-  bits, `Cond_ByteFD` 4); the leader's cell words and position at every
+  bits, `Area_ZoneId` 4); the leader's cell words and position at every
   bound `Scena01_Scene08` step 0 and `Scena01_Scene09` steps 3, 0x1A and
   0x2D test; `Scena01_Scene0D`'s choice steps with counter 3 at 0x13 / 0x14
   / 0x19; the run 0..23 for `Scena01_Run`.

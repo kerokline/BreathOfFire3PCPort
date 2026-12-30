@@ -128,7 +128,7 @@ void Set40() { AH_CALL(ScriptFlags_Set40)(); }
 // The region box's leave test the HUD machine's states share: the map's mode
 // byte set while +0xB is, or Field_Request 2, or bit 8 of Field_ScriptFlags.
 bool BoxLeaves(const unsigned char* o) {
-    if (AreaW0b_MapMode != 0 && o[0xB] != 0) return true;
+    if (WorldMap_HudMode != 0 && o[0xB] != 0) return true;
     if (Field_Request == 2) return true;
     return (Field_ScriptFlags & 0x100) != 0;
 }
@@ -256,7 +256,7 @@ void FrameSlideIn(const WorldMapTables& t) {
 // +0x2E). The y pushed carries a stale high half the drawing never reads:
 // ours passes the word sign-extended.
 void FrameHold(const WorldMapTables& t) {
-    if (AreaW0b_MapMode == 2) Cur()[2] = 3;
+    if (WorldMap_HudMode == 2) Cur()[2] = 3;
     AH_WORD(DrawAt, t.fn_draw_frame)(0x10, S16(Cur() + 0x2E));
 }
 
@@ -269,7 +269,7 @@ void FrameSlideOut(const WorldMapTables& t) {
         o[2] = 0;
         o = Cur();
     }
-    if (AreaW0b_MapMode != 2) {
+    if (WorldMap_HudMode != 2) {
         o[2] = 1;
         o = Cur();
     }
@@ -321,7 +321,7 @@ void BoxSlideOut(const WorldMapTables& t) {
         o[3] = 0;
         o = Cur();
     }
-    if (AreaW0b_MapMode == 0 && Field_Request != 2 && (Field_ScriptFlags & 0x100) == 0) {
+    if (WorldMap_HudMode == 0 && Field_Request != 2 && (Field_ScriptFlags & 0x100) == 0) {
         o[3] = 1;
         o = Cur();
     }
@@ -359,7 +359,7 @@ void DrawFrame(const WorldMapTables& t, int x, int y) {
     bool third = AH_CALL(Field_CellHasEvent)(static_cast<short>(Word(At(::bof3::Img(at::kLeaderCellX.v)))),
                                             static_cast<short>(Word(At(::bof3::Img(at::kLeaderCellZ.v))))) != 0;
     if (!third) third = (Field_ScriptFlags2 & 0x1000) != 0;
-    if (!third) third = (AreaW0b_PartySet & 0x7F) == 0xC;
+    if (!third) third = (PartySet_Current & 0x7F) == 0xC;
     if (!third) third = (Field_ScriptFlags & 0x4000) != 0;
     if (third) sprite(x + 0x30, y + 0x18, 3);
     world_map_legend::Start(x + 0x30, y + 0x18, !third);
@@ -432,14 +432,14 @@ template <typename T, typename F> T As(F f) { return reinterpret_cast<T>(reinter
 // Cond_ByteFE + 1. With it: Area104_BuildMinimap, state 2.
 extern "C" void __cdecl Area104_Init(void) {
     Field_ScriptFlags = static_cast<unsigned short>(Field_ScriptFlags | 0x140);
-    AreaW0a_TailKind = 0x28;
+    FieldTail_Kind = 0x28;
     if (AH_CALL(KeyItem_Has)(0xA) == 0) {
-        AreaW0c_TailState = 0;
+        FieldTail_State = 0;
         Cond_ByteFE = static_cast<unsigned char>(Cond_ByteFE + 1);
         return;
     }
     area_harness::Phase(kBuildMinimap.v)();
-    AreaW0c_TailState = 2;
+    FieldTail_State = 2;
 }
 
 // original 0x414700 (WorldMap_FieldHooks 0x662DF0 entry 6; PSX 0x801F2F0C): a
@@ -449,20 +449,20 @@ extern "C" void __cdecl Area104_Init(void) {
 // zeroed. Any other state does nothing. (Areas 87's and 88's hooks name the
 // place; area 104's opens the one message.)
 extern "C" void __cdecl Area104_PlaceMessage(void) {
-    const auto state = AreaW0c_TailState;
+    const auto state = FieldTail_State;
     if (state == 0) {
         Set40();
         AH_CALL(Msg_OpenScript)(4);
-        const auto next = static_cast<unsigned char>(static_cast<unsigned char>(AreaW0c_TailState) + 1);
+        const auto next = static_cast<unsigned char>(static_cast<unsigned char>(FieldTail_State) + 1);
         Field_Request = 2;
-        AreaW0c_TailState = next;
+        FieldTail_State = next;
         return;
     }
     if (state != 1 || Field_Request == 2) return;
     AH_CALL(ScriptFlags_Clear40)();
-    AreaW0a_TailKind = 0;
-    AreaW0c_TailState = 0;
-    AreaW0c_TailSub = 0;
+    FieldTail_Kind = 0;
+    FieldTail_State = 0;
+    FieldTail_Arg = 0;
 }
 
 // original 0x414760 (WorldMap_Records[6] +0; area 87's 0x40FDE0; PSX
@@ -788,14 +788,14 @@ extern "C" void __cdecl Area104_LeaderStep(void) {
 // original 0x415640 (called by Area104_LeaderIdle / _LeaderStep, and by area
 // 121's code at 0x41BADE and 0x41C020): Field_State +0x128 = 3; the dwords
 // +0xC, +0x10, +0x14 = 0 (Sprite_Current read again for each);
-// MoveScript_F3Divisor = 0, MoveScript_FAWord = 0.
+// MapView_FollowStep = 0, MapView_FollowRise = 0.
 extern "C" void __cdecl Area104_StopMotion(void) {
     Field_State[0x128] = 3;
     rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->step_x, 0);
     rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->step_z, 0);
     rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->step_y, 0);
-    MoveScript_F3Divisor = 0;
-    MoveScript_FAWord = 0;
+    MapView_FollowStep = 0;
+    MapView_FollowRise = 0;
 }
 
 // original 0x415680 (called by Area104_LeaderIdle, and by area 121's code at
@@ -1064,21 +1064,21 @@ extern "C" void __cdecl Area104_SteamWait(void) {
 //      +0x3A the leader's cell words; Music_FadeOutStop(0xA), Music_Play(0x94,
 //      8); 0x9039F3 = 0x9039F4 = 0.
 extern "C" void __cdecl Area104_TideRaceTail(void) {
-    const auto state = AreaW0c_TailState;
+    const auto state = FieldTail_State;
     if (state < 0 || state > 3 || Field_Request != 0) return;
     switch (state) {
     case 0: {
         AH_CALL(Msg_OpenScript)(1);
-        const auto next = static_cast<unsigned char>(static_cast<unsigned char>(AreaW0c_TailState) + 1);
+        const auto next = static_cast<unsigned char>(static_cast<unsigned char>(FieldTail_State) + 1);
         Field_Request = 2;
-        AreaW0c_TailState = next;
+        FieldTail_State = next;
         return;
     }
     case 1:
         AH_CALL(Field_ChangeArea)(0x79, 0x190000, 0x2D0000, 7);
         Field_ScriptFlags = static_cast<unsigned short>(Field_ScriptFlags & 0xFEBF);
-        AreaW0a_TailKind = 0;
-        AreaW0c_TailState = 0;
+        FieldTail_Kind = 0;
+        FieldTail_State = 0;
         return;
     case 2: {
         if (AH_CALL(Flags_Test)(Bank(), 0x5B) == 0) {
@@ -1087,9 +1087,9 @@ extern "C" void __cdecl Area104_TideRaceTail(void) {
         } else {
             AH_CALL(Msg_OpenScript)(3);
         }
-        const auto next = static_cast<unsigned char>(static_cast<unsigned char>(AreaW0c_TailState) + 1);
+        const auto next = static_cast<unsigned char>(static_cast<unsigned char>(FieldTail_State) + 1);
         Field_Request = 2;
-        AreaW0c_TailState = next;
+        FieldTail_State = next;
         return;
     }
     default: {
@@ -1108,8 +1108,8 @@ extern "C" void __cdecl Area104_TideRaceTail(void) {
         }
         AH_CALL(Music_FadeOutStop)(0xA);
         AH_CALL(Music_Play)(0x94, 8);
-        AreaW0a_TailKind = 0;
-        AreaW0c_TailState = 0;
+        FieldTail_Kind = 0;
+        FieldTail_State = 0;
         return;
     }
     }
@@ -1323,9 +1323,9 @@ extern "C" void __cdecl Area104_DrawPanel(void) {
 // 0 and argument 9; al 0.
 extern "C" unsigned char __cdecl Area104_Trigger36(unsigned char*, unsigned char*) {
     Set40();
-    AreaW0a_TailKind = 0x2C;
-    AreaW0c_TailState = 0;
-    AreaW0c_TailSub = 9;
+    FieldTail_Kind = 0x2C;
+    FieldTail_State = 0;
+    FieldTail_Arg = 9;
     return 0;
 }
 
@@ -1334,34 +1334,34 @@ extern "C" unsigned char __cdecl Area104_Trigger36(unsigned char*, unsigned char
 // once Field_Request is not 2, ScriptFlags_Clear40 and 0x9039F3 = 0x9039F4 =
 // 0. Any other state nothing.
 extern "C" void __cdecl Area105_Tail61(void) {
-    const auto state = AreaW0c_TailState;
+    const auto state = FieldTail_State;
     if (state == 0) {
         AH_CALL(Msg_OpenScript)(1);
         Field_Request = 2;
-        AreaW0c_TailState = 1;
+        FieldTail_State = 1;
         return;
     }
     if (state != 1 || Field_Request == 2) return;
     AH_CALL(ScriptFlags_Clear40)();
-    AreaW0a_TailKind = 0;
-    AreaW0c_TailState = 0;
+    FieldTail_Kind = 0;
+    FieldTail_State = 0;
 }
 
 // original 0x4163B0 (area 105's step hook, through Area_StepHook at 0x56E122;
-// (x, z) 16.16): al 0 when the chapter (s8 Cond_ByteFA) is 0xA or more, or
-// Cond_ByteFD is set. Else the leader's facing is stored at 0x903850; facing
+// (x, z) 16.16): al 0 when the chapter (s8 Scenario_Chapter) is 0xA or more, or
+// Area_ZoneId is set. Else the leader's facing is stored at 0x903850; facing
 // 0, 1 or 2, or the high word of z (s16) at or below 0x1D: al 0. Else
 // ScriptFlags_Set40, mode-tail kind 61 armed with state 0, al 1.
 extern "C" unsigned char __cdecl Area105_StepHook(U, U z) {
-    if (Cond_ByteFA >= 0xA) return 0;
-    if (Cond_ByteFD != 0) return 0;
+    if (Scenario_Chapter >= 0xA) return 0;
+    if (Area_ZoneId != 0) return 0;
     const unsigned char facing = Party_Members[0].direction;
     area_w2e::at::kFoundX = facing;
     if (facing == 0 || facing == 1 || facing == 2) return 0;
     if (static_cast<std::int16_t>(z >> 16) <= 0x1D) return 0;
     Set40();
-    AreaW0a_TailKind = 0x3D;
-    AreaW0c_TailState = 0;
+    FieldTail_Kind = 0x3D;
+    FieldTail_State = 0;
     return 1;
 }
 

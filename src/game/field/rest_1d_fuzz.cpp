@@ -332,7 +332,7 @@ void Seed(unsigned k) {
     }
     switch (c.base) {
     case 0x520E90:   // PartyIdleAction_TurnToSide: the chapter byte 0xF a third of the time
-        Cond_ByteFA = static_cast<signed char>(PickOf(0xF, 0xF, 0, 0xE, 0x10, 0x8F, sh::Next()));
+        Scenario_Chapter = static_cast<signed char>(PickOf(0xF, 0xF, 0, 0xE, 0x10, 0x8F, sh::Next()));
         s[8] = static_cast<unsigned char>(sh::Often() ? sh::Next() % 8 : sh::Next());
         break;
     case 0x521A20: {   // PartyAction_WaitEffectDone: the record in use or free, or 0xFF (read in place)

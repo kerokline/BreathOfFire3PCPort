@@ -39,9 +39,9 @@ constexpr unsigned kSpriteCount = 30;                 // Sprite_Objects' entries
 // kEaseStep: now CameraTurn_Steps[2] (symbols.toml). s32: Camera_EaseYaw's 16.16 step a frame
 // kEaseAcc: now CameraTurn_Angles[2] (symbols.toml). s32: its 16.16 accumulator
 // kEaseLeft: now ScenaSx_EaseLeft (symbols.toml). s32: its frames left (0: idle)
-// kAngleFB: now Cond_AngleFB (symbols.toml). Cond_AngleFB, read and written as the s16 it is
+// kAngleFB: now Camera_Yaw (symbols.toml). Camera_Yaw, read and written as the s16 it is
 // kLeaderFacing: now Party_Members[0].direction (symbols.toml). Party_Members's first record +8: the leader's facing
-// kZennyTally: now Rest4a_CountC (symbols.toml). u32: Zenny_Add adds here too when its flag byte is 0
+// kZennyTally: now Tally_ZennyGained (symbols.toml). u32: Zenny_Add adds here too when its flag byte is 0
 constexpr std::uint32_t kKeyItems = 0x904554;         // 32 bytes: the key-item ids (Inventory_IdLists[4])
 constexpr std::uint32_t kAbilityShared = 0x904574;    // 128 bytes: the list AbilityList_Add fills when `shared`
 constexpr std::uint32_t kZennyCap = 9999999;          // Zenny_Add's cap

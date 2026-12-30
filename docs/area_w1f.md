@@ -144,7 +144,7 @@ handlers where the PC has 13 - Capcom's port, read, not measured further.
 | `0x40E1E0` | `Area75_PhaseDeal` | `0x14C` | `Area75_Phases[1]` | kState | section 1.1 |
 | `0x40E330` | `Area75_PhasePlay` | `0x8D` | `Area75_Phases[2]` | kState | section 1.1 |
 | `0x40E3C0` | `Area75_PhaseMissed` | `0x17` | `Area75_Phases[3]` | kState | Cond row 10 flag 1 set; tail state `0x1E` |
-| `0x40E3E0` | `Area75_PhaseReached` | `0x92` | `Area75_Phases[4]` | kState | story flag `0x41` cleared; with `Cond_ByteFA` `0xA`: row 10 flag 0 set, tail kind and state 0, the run step 0, object B `+0x83` = 4, object A `+0x83` = 5 (words `+0x8A` 0), `MoveScript_Var7` 5, `Party_DropIn(5)`, counter 0 = `0x1E` |
+| `0x40E3E0` | `Area75_PhaseReached` | `0x92` | `Area75_Phases[4]` | kState | story flag `0x41` cleared; with `Scenario_Chapter` `0xA`: row 10 flag 0 set, tail kind and state 0, the run step 0, object B `+0x83` = 4, object A `+0x83` = 5 (words `+0x8A` 0), `MoveScript_Var7` 5, `Party_DropIn(5)`, counter 0 = `0x1E` |
 | `0x40E480` | `Area75_PartnerPress` | `0x96` | called by `Area75_PhasePlay` | kCallee | a press of the rhythm table: `Sound_PlayEffect(0x202)`, the partner's counter less 4 + `Rand() % 2`, its effect's `+0xC` less 1, object A made current with `+0x4A` = 1, `jmp Sprite_ScriptTick` |
 | `0x40E520` | `Area75_PlayerPress` | `0x74` | called by `Area75_PhasePlay` | kCallee | the button (`Input_Pressed` bit `0x20`): the same for the player's counter and effect with the leader's record; else the idle frames + 1 |
 | `0x40E5A0` | `Area75_EarlyPress` | `0x48` | called by `Area75_PhasePlay` | kCallee | unless the flags' bit 8, the button: the leader's record ticked, the player's effect less 1, the presses out of turn + 1 |

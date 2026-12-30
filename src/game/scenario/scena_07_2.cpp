@@ -217,7 +217,7 @@ extern "C" void __cdecl Scena07_Start(void) {
 }
 
 // original 0x54F0B0: state 1, once per area entered. By the area number (read
-// afresh at each test), the flags and Cond_ByteFD: a party drop-in, map cells,
+// afresh at each test), the flags and Area_ZoneId: a party drop-in, map cells,
 // the kind-2 sprite's place, the music, a scene armed (run and step); then
 // state 2 on every way out.
 extern "C" void __cdecl Scena07_EnterArea(void) {
@@ -228,7 +228,7 @@ extern "C" void __cdecl Scena07_EnterArea(void) {
         SH_CALL(MapView_SetElevation)(0xD80);
     }
     if (Area() == 0x4A) {
-        if (Cond_ByteFD != 1) {
+        if (Area_ZoneId != 1) {
             SetState(2);
             return;
         }
@@ -263,7 +263,7 @@ extern "C" void __cdecl Scena07_EnterArea(void) {
         }
     }
     if (Area() == 0x69) SH_CALL(Flags_Set)(At(::bof3::Img(Cond_Flags_addr) + 0xa0), 0x4F);
-    if (Area() == 0xAF && Cond_ByteFD == 1) {
+    if (Area() == 0xAF && Area_ZoneId == 1) {
         if (!Flag(0)) {
             Set40();
             C0() = 0;
@@ -446,7 +446,7 @@ extern "C" void __cdecl Scena07_Scene2(void) {
         Camera_Distance = 0;
         PassFlags(0x1F);
         Camera_Angles[0] = 0xFD56;
-        SetWord(At(::bof3::Img(Cond_AngleFB_addr)), 0x200);
+        SetWord(At(::bof3::Img(Camera_Yaw_addr)), 0x200);
         MapView_Redraw = 2;
         SetStep(0x12);
         return;

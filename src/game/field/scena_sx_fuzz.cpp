@@ -182,7 +182,7 @@ const sh::Callee kCallees[] = {
 
 // Beyond the harness's 22 (which hold Cond_Flags with the zenny 0x904058,
 // 0x904060 and both party lists; Field_MemberCount, Camera_Angles,
-// Cond_AngleFB; Game_AreaNumber; Sprite_Current; Sprite_Kind2; Party_Members and
+// Camera_Yaw; Game_AreaNumber; Sprite_Current; Sprite_Kind2; Party_Members and
 // Field_State; Sprite_Objects; MapView_Row / Column).
 const sh::Region kRegions[] = {
     {CharacterRecords_addr, 8 * at::kRecordStride},

@@ -310,7 +310,7 @@ int RowToSupply(unsigned char member) {
     // SoloBattle_ChampionFightsThis asks Solo_ChampionFights() first, which
     // reads nothing with SoloCharacter off.
     const bool ours = SoloBattle_ChampionFightsThis();
-    return SupplyRow(ours, ours ? static_cast<unsigned char>(AreaW0b_PartySet) : kNone, PartySetRows(), member);
+    return SupplyRow(ours, ours ? static_cast<unsigned char>(PartySet_Current) : kNone, PartySetRows(), member);
 }
 
 }  // namespace
@@ -329,7 +329,7 @@ int PartySetExtra_Arm(unsigned char need, unsigned char champion, int base, unsi
                           "whose sections this module does not supply");
     unsigned row;
     if (base >= 0) row = static_cast<unsigned>(base);
-    else if (base == kKeep && AreaW0b_PartySet != kNone) row = AreaW0b_PartySet & 0x7Fu;
+    else if (base == kKeep && PartySet_Current != kNone) row = PartySet_Current & 0x7Fu;
     else return stand_down("no row for the champion");
     if (row >= kPartySetRowCount) return stand_down("the row is past the table");
     const int mode = BattleFileMode();

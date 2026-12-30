@@ -144,7 +144,7 @@ std::int32_t AngleY() { return Camera_Angles[1]; }
 // 7..10 the first four, 13..18 the other six; 11, 12 and any other value
 // none (the originals' jump tables of twelve, entries 4 and 5 empty).
 int Pick(unsigned base) {
-    const unsigned v = AreaW0b_PartySet & 0x7F;
+    const unsigned v = PartySet_Current & 0x7F;
     if (v >= 7 && v <= 10) return static_cast<int>(base + v - 7);
     if (v >= 13 && v <= 18) return static_cast<int>(base + v - 9);
     return -1;
@@ -228,14 +228,14 @@ void EnterAreaBody() {
         return;
     }
     if (area == 0x85) {
-        if (Flag(0x24) && !Flag(0x26) && Cond_ByteFD == 2) {
+        if (Flag(0x24) && !Flag(0x26) && Area_ZoneId == 2) {
             Set40();
             SetStep(0x19);
             SetRun(5);
         }
         const unsigned c = Counter(2);
         if (c == 3) {
-            const unsigned v = AreaW0b_PartySet & 0x7F;
+            const unsigned v = PartySet_Current & 0x7F;
             B(::bof3::Img(scena_sc12::at::kScriptFlags)) = static_cast<unsigned char>(B(::bof3::Img(scena_sc12::at::kScriptFlags)) | 0xE);
             switch (v) {
             case 8: CallB(1); CallA(3); break;
@@ -354,10 +354,10 @@ void Hop(unsigned char c0, unsigned char c2, unsigned char c1, unsigned char ste
     MusicCurrent(after);
 }
 
-// Run 8 step 0: by Cond_ByteFD (2 or 3) and the leader's byte 0x802DC9
+// Run 8 step 0: by Area_ZoneId (2 or 3) and the leader's byte 0x802DC9
 // (2..8), a message and the next step; 3 and anything else nothing.
 void Run8Greet() {
-    const unsigned fd = Cond_ByteFD;
+    const unsigned fd = Area_ZoneId;
     if (fd != 2 && fd != 3) return;
     const unsigned who = Party_Members[0].char_id;
     if (who < 2 || who > 8 || who == 3) return;
@@ -687,7 +687,7 @@ SC12_EXPORT void __cdecl Scena12_Run5(void) {
         SetCounter(2, 3);
         SetStep(0x29);
         Set(0x26);
-        const unsigned v = AreaW0b_PartySet & 0x7F;
+        const unsigned v = PartySet_Current & 0x7F;
         if (v == 8) { SetCounter(1, 0); ChangeArea(0x85, 0x60000, 0x5C0000, 0x86); }
         else if (v == 13) { SetCounter(1, 1); ChangeArea(0x85, 0x60000, 0x5C0000, 0x86); }
         else if (v == 16) { SetCounter(1, 2); ChangeArea(0x85, 0x60000, 0x5C0000, 0x86); }
@@ -717,7 +717,7 @@ SC12_EXPORT void __cdecl Scena12_Run5(void) {
         break;
     case 0x2C: {
         if (!WaitClear()) break;
-        const unsigned v = AreaW0b_PartySet & 0x7F;
+        const unsigned v = PartySet_Current & 0x7F;
         ScriptXor(0xE);
         SetCounter(0, 0);
         SetPass(0);

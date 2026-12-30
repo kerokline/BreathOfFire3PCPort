@@ -70,8 +70,8 @@ Handler StateEntry(const char* who, U table, unsigned count, unsigned index) {
 // sub-kind left as it is).
 void ArmTail(unsigned char kind, unsigned char state) {
     AH_CALL(ScriptFlags_Set40)();
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = kind;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = state;
+    B(::bof3::Img(FieldTail_Kind_addr)) = kind;
+    B(::bof3::Img(FieldTail_State_addr)) = state;
 }
 
 // A run the script starts: MoveScript_Var7 and the step byte after it.
@@ -201,16 +201,16 @@ extern "C" void __cdecl Area191_ScaleShrink(void) { ScaleTick(-0x2000, 1); }
 // Field_StatusBits bit 0 cleared, kind and state 0. Every other state:
 // nothing.
 extern "C" void __cdecl Area191_Tail53(void) {
-    switch (static_cast<signed char>(B(::bof3::Img(AreaW0c_TailState_addr)))) {
+    switch (static_cast<signed char>(B(::bof3::Img(FieldTail_State_addr)))) {
     case 0:
         AH_CALL(Msg_OpenScript)(0x6D);
         Field_Request = 2;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 1;
+        B(::bof3::Img(FieldTail_State_addr)) = 1;
         return;
     case 2:
         if (Field_Request == 2) return;
         AH_CALL(Transition_Start)(0);
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 3;
+        B(::bof3::Img(FieldTail_State_addr)) = 3;
         return;
     case 3:
         if (Transition_Busy != 0) return;
@@ -218,7 +218,7 @@ extern "C" void __cdecl Area191_Tail53(void) {
         AH_CALL(Sound_StopMusic)();
         AH_AT(void (__cdecl*)(), at::kRestoreRecords.v)();
         AH_CALL(Sound_LoadStream)(0);
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 4;
+        B(::bof3::Img(FieldTail_State_addr)) = 4;
         return;
     case 4: {
         if (AH_CALL(Sound_StreamDone)() == 0) return;
@@ -230,7 +230,7 @@ extern "C" void __cdecl Area191_Tail53(void) {
         B(::bof3::Img(Area189_EventsInRow_addr)) = 0;
         B(::bof3::Img(at::kWalkCount.v)) = static_cast<unsigned char>(count + 1);
         Field_StatusBits = static_cast<unsigned char>(bits | 1);
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0xA;
+        B(::bof3::Img(FieldTail_State_addr)) = 0xA;
         return;
     }
     case 0xA:
@@ -240,14 +240,14 @@ extern "C" void __cdecl Area191_Tail53(void) {
         Field_ScriptFlags2 = static_cast<unsigned short>(Field_ScriptFlags2 | 0x40);
         B(::bof3::Img(at::kSavedCount.v)) = 0;
         AH_CALL(Flags_Clear)(StoryFlags(), 0x77);
-        B(::bof3::Img(AreaW0a_TailKind_addr)) = 0;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
+        B(::bof3::Img(FieldTail_Kind_addr)) = 0;
+        B(::bof3::Img(FieldTail_State_addr)) = 0;
         return;
     case 0x14:
         if (Field_Request == 2) return;
         AH_CALL(ScriptFlags_Clear40)();
-        B(::bof3::Img(AreaW0a_TailKind_addr)) = 0;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
+        B(::bof3::Img(FieldTail_Kind_addr)) = 0;
+        B(::bof3::Img(FieldTail_State_addr)) = 0;
         return;
     case 0x1E: {
         if (Field_Request == 2) return;
@@ -257,8 +257,8 @@ extern "C" void __cdecl Area191_Tail53(void) {
         B(::bof3::Img(at::kSavedCount.v)) = 0;
         AH_CALL(Flags_Clear)(StoryFlags(), 0x77);
         const unsigned char bits = Field_StatusBits;
-        B(::bof3::Img(AreaW0a_TailKind_addr)) = 0;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
+        B(::bof3::Img(FieldTail_Kind_addr)) = 0;
+        B(::bof3::Img(FieldTail_State_addr)) = 0;
         Field_StatusBits = static_cast<unsigned char>(bits & 0xFE);
         return;
     }
@@ -281,8 +281,8 @@ extern "C" unsigned char __cdecl Area191_StepHook(std::int32_t x, std::int32_t z
     if ((xv & 0xFFFF) != 0 && (zv & 0xFFFF) != 0 && AH_CALL(AreaMap_ByteAt)(static_cast<short>(cx + 1), static_cast<short>(cz + 1)) == 0xA6) ++n;
     if (n == 0) return 0;
     AH_CALL(ScriptFlags_Set40)();
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 0x35;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 0x35;
+    B(::bof3::Img(FieldTail_State_addr)) = 0;
     return 1;
 }
 
@@ -328,14 +328,14 @@ extern "C" unsigned short __cdecl Area191_TalkMessageB(unsigned a, unsigned who,
 }
 
 // original 0x42BBF0 (area 191 +0x40; PSX 0x801F3964), with 0x42BC20, the body
-// it tail-jumps to (reached by nothing else): nothing with Cond_ByteFA 0xE and
+// it tail-jumps to (reached by nothing else): nothing with Scenario_Chapter 0xE and
 // the chapter row's flag 5, nor with story flag 0x77. Else a list k by actor
 // record 0's byte +0x1E (read first): row 14 bit 0xA clear - 2 from 9, 1 from
 // 5, else the walk count at least 5; set - 2 from 5, else the count at least
 // 5. Six times: Sprite_FindFree to the word SharedScratch; not 0xFF:
 // EventOp_0x(Area191_ObjectLists[k] + 0x11 * n).
 extern "C" void __cdecl Area191_Init(void) {
-    if (Cond_ByteFA == 0xE && Test(FlagRow(), 5)) return;
+    if (Scenario_Chapter == 0xE && Test(FlagRow(), 5)) return;
     const unsigned char level = B(::bof3::Img(Field_ActorStates_addr) + 0xe);
     if (Test(StoryFlags(), 0x77)) return;
     unsigned char k;

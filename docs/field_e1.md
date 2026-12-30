@@ -95,7 +95,7 @@ holds them as its own constants; no `.data` table is copied.
 | `Field_CellAroundLarge` | `0x531120` | 0x420 | al: for a sprite off the cell grid (`+0x34` or `+0x38` not 0), rows of two or three cells ahead by its facing searched for the code (`0x903850` / `0x903852`); a match turns an even facing along the row; the both-fractions shape then tries `Field_CellAroundSide` two facings either side |
 | `Field_CellAroundSide` | `0x531540` | 0x116 | al: two cells on one side (x for 1 / 5, z for 7 / 3); a match sets the facing |
 | `Field_GatewayExit` | `0x531820` | 0xF9 | al: the area's exit from `Field_GatewayExits` (area 0xBD: `Field_GatewayExits189` by `Cond_ByteFF`), set pending: area `0x937F82`, kind 4 `0x905B88`, x `0x903860`, z `0x90384C` |
-| `Party_PlaceAtSlots` | `0x532C10` | 0xF6 | members to the slots `0x7E06E0`; the camera (`Field_Kind2X` / `Z`) to the leader with the height per frame in `MoveScript_FAWord` |
+| `Party_PlaceAtSlots` | `0x532C10` | 0xF6 | members to the slots `0x7E06E0`; the camera (`Field_Kind2X` / `Z`) to the leader with the height per frame in `MapView_FollowRise` |
 | `Party_ScriptTicks` | `0x532D10` | 0x38 | each member current and `Sprite_ScriptTick` |
 | `Party_PlacesByList` | `0x532D50` | 0x17A | x and z reassigned by the second list `0x904065`, grounds; then the drop-in or each member's formation pose |
 | `Field_LeaderPlaceOffset` | `0x533690` | 0xCF | the leader at (x, z) set off by twice (thrice) `Field_PlaceOffsets[direction >> 1]`, once more for a later member with `+0x70` |

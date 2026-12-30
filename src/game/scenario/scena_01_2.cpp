@@ -199,7 +199,7 @@ void Scena01_EnterAreaBody() {
     }
     if (Area() == 0xD) {
         if (Counter(2) == 1) Draw_PassFlags = 0x1F;
-        if (Flag(0x3C) && !Flag(0x3E) && Cond_ByteFD == 1) {
+        if (Flag(0x3C) && !Flag(0x3E) && Area_ZoneId == 1) {
             Draw_PassFlags = 0;
             g.set40();
             Counter(0) = 0;
@@ -695,7 +695,7 @@ extern "C" void __cdecl Scena01_Start(void) {
 // 0x17 and 0x21 (what each scene is, is not read).
 //
 // As the original has it: the flag bank's dword is read before the stores
-// that precede a Flags_Set; area 0xD's three flag and Cond_ByteFD tests and
+// that precede a Flags_Set; area 0xD's three flag and Area_ZoneId tests and
 // area 0x17 case 4's calls run in the original's order; the effect slot is
 // indexed by the stored byte read back; every exit, early or not, stores
 // state 2.
@@ -869,7 +869,7 @@ extern "C" void __cdecl Scena01_Scene03(void) {
         if (Counter(0) != 1) return;
         Field_Kind2X = 0x210000;
         Field_Kind2Z = LeaderLong(0x38);
-        MoveScript_F3Divisor = 0x20;
+        MapView_FollowStep = 0x20;
         SetStep(0xC);
         return;
     case 0xC:
@@ -881,7 +881,7 @@ extern "C" void __cdecl Scena01_Scene03(void) {
         if (Counter(0) != 3) return;
         Field_Kind2X = 0x160000;
         Field_Kind2Z = LeaderLong(0x38);
-        MoveScript_F3Divisor = 0x20;
+        MapView_FollowStep = 0x20;
         if (!TakeEffect()) return;
         SetStep(0xE);
         AimEffect(-0x1CE, 0x26E, 0x14);
@@ -1435,7 +1435,7 @@ extern "C" void __cdecl Scena01_Scene09(void) {
         Scene09Exit();
         return;
     case 0x1B:
-        if (Cond_ByteFD != 4) return;
+        if (Area_ZoneId != 4) return;
         SetStep(0x1A);
         return;
     case 0x1E:

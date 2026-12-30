@@ -68,7 +68,7 @@ Handler StateEntry(const char* who, const char* what, U table, unsigned count, u
 //   0: ScriptFlags_Set40; the cell the leader stands on (the high words of its
 //      +0x34 / +0x38) asked of AreaMap_ByteAt. 0xA1 (a place): the message of
 //      row (the first place row whose word is the place 0x937F82, the row
-//      count when none) * 16 + (s8) Cond_ByteFA, Msg_OpenScript. Any other:
+//      count when none) * 16 + (s8) Scenario_Chapter, Msg_OpenScript. Any other:
 //      the cell record whose (x, z) bytes are the leader's cell words (read
 //      again after the call; searched with NO bound), its id byte +3; the
 //      name set whose id it is (3 when none); up to set_stride - 1 Text_Records
@@ -82,13 +82,13 @@ Handler StateEntry(const char* who, const char* what, U table, unsigned count, u
 // Any other state does nothing. As the original: neither the row, the byte
 // nor the set 3 (which reads the plate state table's bytes) is checked.
 void PlaceMessage(const WorldMapTables& t) {
-    const auto state = AreaW0c_TailState;
+    const auto state = FieldTail_State;
     if (state == 1) {
         if (Field_Request == 2) return;
         AH_CALL(ScriptFlags_Clear40)();
-        AreaW0a_TailKind = 0;
-        AreaW0c_TailState = 0;
-        AreaW0c_TailSub = 0;
+        FieldTail_Kind = 0;
+        FieldTail_State = 0;
+        FieldTail_Arg = 0;
         return;
     }
     if (state != 0) return;
@@ -100,7 +100,7 @@ void PlaceMessage(const WorldMapTables& t) {
         std::int32_t row = 0;
         for (U a = t.place_messages; a < t.place_messages_end; a += 0x20, ++row)
             if (Word(At(a)) == place) break;
-        const std::int32_t index = (row << 4) + Cond_ByteFA;
+        const std::int32_t index = (row << 4) + Scenario_Chapter;
         AH_CALL(Msg_OpenScript)(static_cast<unsigned short>(Word(At(t.place_messages + static_cast<U>(index * 2)))));
     } else {
         const unsigned cx = Party_Members[0].x_whole;
@@ -128,9 +128,9 @@ void PlaceMessage(const WorldMapTables& t) {
         }
         AH_CALL(Msg_OpenScript)(static_cast<unsigned short>(set + 0x16));
     }
-    const auto next = static_cast<unsigned char>(static_cast<unsigned char>(AreaW0c_TailState) + 1);
+    const auto next = static_cast<unsigned char>(static_cast<unsigned char>(FieldTail_State) + 1);
     Field_Request = 2;
-    AreaW0c_TailState = next;
+    FieldTail_State = next;
 }
 
 // The place plate (the record's +0: effect kind 0). The cell ahead of the
@@ -272,27 +272,27 @@ void PlateShrink() {
 //      9.
 //   2..4, 6..9: nothing.
 extern "C" void __cdecl Area113_TailReward(void) {
-    const auto state = static_cast<signed char>(B(::bof3::Img(AreaW0c_TailState_addr)));
+    const auto state = static_cast<signed char>(B(::bof3::Img(FieldTail_State_addr)));
     switch (state) {
-    case 0: B(::bof3::Img(AreaW0c_TailState_addr)) = AH_CALL(Area113_Reward)(); return;
+    case 0: B(::bof3::Img(FieldTail_State_addr)) = AH_CALL(Area113_Reward)(); return;
     case 1:
         if (Field_Request == 2) return;
         AH_CALL(ScriptFlags_Clear40)();
-        B(::bof3::Img(AreaW0a_TailKind_addr)) = 0;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
+        B(::bof3::Img(FieldTail_Kind_addr)) = 0;
+        B(::bof3::Img(FieldTail_State_addr)) = 0;
         return;
     case 5:
         if (Field_Request == 2) return;
         AH_CALL(Sound_PlayEffect)(0x106);
         AH_CALL(ScriptFlags_Clear40)();
-        B(::bof3::Img(AreaW0a_TailKind_addr)) = 0;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
+        B(::bof3::Img(FieldTail_Kind_addr)) = 0;
+        B(::bof3::Img(FieldTail_State_addr)) = 0;
         return;
     case 0xA:
         if (Field_Request == 2) return;
         AH_CALL(Sound_StopMusic)();
         AH_CALL(Sound_LoadStream)(2);
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0xB;
+        B(::bof3::Img(FieldTail_State_addr)) = 0xB;
         return;
     case 0xB: {
         if (AH_CALL(Sound_StreamDone)() == 0) return;
@@ -300,8 +300,8 @@ extern "C" void __cdecl Area113_TailReward(void) {
         AH_CALL(Sound_ResumeAll)();
         AH_CALL(ScriptFlags_Clear40)();
         unsigned char* const focus = Ptr(::bof3::Img(AreaW1a_FocusObject_addr));
-        B(::bof3::Img(AreaW0a_TailKind_addr)) = 0;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
+        B(::bof3::Img(FieldTail_Kind_addr)) = 0;
+        B(::bof3::Img(FieldTail_State_addr)) = 0;
         SetWord(focus + 0x88, 9);
         return;
     }
@@ -324,7 +324,7 @@ extern "C" void __cdecl Area113_TailReward(void) {
 extern "C" unsigned char __cdecl Area113_Reward(void) {
     unsigned message = 1;
     unsigned char answer = 1;
-    switch (B(::bof3::Img(FieldE1_Rank_addr))) {
+    switch (B(::bof3::Img(Fishing_Rank_addr))) {
     case 0xA:
         if (Test(0x96)) {
             message = 5;

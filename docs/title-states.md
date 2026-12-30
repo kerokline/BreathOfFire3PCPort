@@ -117,14 +117,14 @@ low bytes.
 
 `Scenario_Start(chapter)` `0x56D5E0` is how the demo begins (state 4 calls
 it with `0x10`), and by its shape how any scenario chapter does.
-`Cond_ByteFA` `0x8034E0` - named for its use by the map conditions' kind
+`Scenario_Chapter` `0x8034E0` - named for its use by the map conditions' kind
 `0xFA` - is the **scenario chapter**, the PSX's `s8 0x8014686C`
 (the sibling's `names/scenario_records.toml`: file `0x295` + chapter,
 `SCENA<cc>.EMI`, a five-slot vtable per chapter that the GAME.EMI thunks
 `0x801A8834`.. call). Not renamed here; the name belongs to whoever owns
 the conditions.
 
-- The chapter's low byte to `Cond_ByteFA`; bytes `0x8034E1..E5` and words
+- The chapter's low byte to `Scenario_Chapter`; bytes `0x8034E1..E5` and words
   `0x8034E6`, `0x8034E8` zeroed (`MoveScript_Var7` is `0x8034E4`,
   `Field_StepCountPrev` `0x8034E8`); the dword at `Cond_Flags` + 8 * chapter
   (sign-extended) zeroed and its address stored at `0x929ED0` (PSX

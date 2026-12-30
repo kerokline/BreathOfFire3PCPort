@@ -59,7 +59,7 @@ void SetRequest(unsigned char v) { Field_Request = v; }
 
 bool WaitClear() { return Transition_Busy == 0; }
 
-unsigned char FD() { return Cond_ByteFD; }
+unsigned char FD() { return Area_ZoneId; }
 
 void SetFE(unsigned char v) { Cond_ByteFE = v; }
 
@@ -872,7 +872,7 @@ SC9B_EXPORT void __cdecl Scena10_Frame(void) {
 }
 
 // original 0x558150: state 1, the chapter's area entry - by the area (read
-// again before each block), the flags and Cond_ByteFD: a run started through
+// again before each block), the flags and Area_ZoneId: a run started through
 // Scena10_StartRun1, map bytes cleared, call-table entries, drop-ins, the
 // camera set, the shake flag and a camera effect; every exit stores state 2.
 SC9B_EXPORT void __cdecl Scena10_EnterArea(void) {
@@ -961,7 +961,7 @@ SC9B_EXPORT void __cdecl Scena10_Run1(void) {
         if (Counter(0) != 9) return;
         Field_Kind2X = 0x160000;
         Field_Kind2Z = 0x150000;
-        MoveScript_F3Divisor = 0x20;
+        MapView_FollowStep = 0x20;
         SetStep(0xA);
         return;
     case 0xA:
@@ -1623,7 +1623,7 @@ SC9B_EXPORT void __cdecl Scena10_Run12(void) {
         const unsigned speed = Field_MoveSpeeds[3];
         W(::bof3::Img(scena_sc9b::at::kKind2ZHigh)) = static_cast<std::uint16_t>(W(::bof3::Img(scena_sc9b::at::kKind2ZHigh)) + 7);
         SetFE(1);
-        MoveScript_F3Divisor = static_cast<std::uint16_t>(speed << 3);
+        MapView_FollowStep = static_cast<std::uint16_t>(speed << 3);
         if (Spawn(::bof3::Img(scena_sc9b::at::kEffectSlot_addr), 0x13) != 0xFF) {
             unsigned char* const e = Effect(scena_sc9b::at::kEffectSlot.b_00);
             *reinterpret_cast<std::int32_t*>(e + 0x64) = -0x3B4;
@@ -1645,7 +1645,7 @@ SC9B_EXPORT void __cdecl Scena10_Run12(void) {
         if (!TimerDone()) return;
         const unsigned speed = Field_MoveSpeeds[3];
         W(::bof3::Img(scena_sc9b::at::kKind2ZHigh)) = static_cast<std::uint16_t>(W(::bof3::Img(scena_sc9b::at::kKind2ZHigh)) - 7);
-        MoveScript_F3Divisor = static_cast<std::uint16_t>(speed << 3);
+        MapView_FollowStep = static_cast<std::uint16_t>(speed << 3);
         if (Spawn(::bof3::Img(scena_sc9b::at::kEffectSlot_addr), 0x13) != 0xFF) {
             unsigned char* const e = Effect(scena_sc9b::at::kEffectSlot.b_00);
             *reinterpret_cast<std::int32_t*>(e + 0x64) = -0x2AA;
@@ -1968,7 +1968,7 @@ SC9B_EXPORT void __cdecl Scena10_Object12(void) {
 }
 
 // original 0x55BB00: slot 2, the step hook (x, z) - by the area (read again
-// before each block), Cond_ByteFD, flags and the position (the whole x, the
+// before each block), Area_ZoneId, flags and the position (the whole x, the
 // cell words), a run started and al 1; else al 0. Area 0x52 asks group SC7's
 // Scena07_PartyHasGarr.
 SC9B_EXPORT unsigned char __cdecl Scena10_StepHook(int x, int z) {
@@ -2053,7 +2053,7 @@ SC9B_EXPORT unsigned char __cdecl Scena10_StepHook(int x, int z) {
 }
 
 // original 0x55BE70: slot 3, the arrive hook (x, z) - by the area (read again
-// before each block), Cond_ByteFD, flags and the position, a run started (or
+// before each block), Area_ZoneId, flags and the position, a run started (or
 // counter 0 0xA) and al 1; else al 0. Area 0x78's hit sets run 0xD step 0xF
 // and goes on to the area 0x80 test, so it answers 0 unless that hits.
 SC9B_EXPORT unsigned char __cdecl Scena10_ArriveHook(int x, int z) {

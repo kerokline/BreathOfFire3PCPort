@@ -60,15 +60,15 @@ void SetByte(unsigned x, unsigned z, unsigned value) { AH_CALL(AreaMap_SetByte)(
 // The tail armed: ScriptFlags_Set40, kind `kind`, state 0.
 void ArmTail(unsigned char kind) {
     AH_CALL(ScriptFlags_Set40)();
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = kind;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
+    B(::bof3::Img(FieldTail_Kind_addr)) = kind;
+    B(::bof3::Img(FieldTail_State_addr)) = 0;
 }
 
 // The tail disarmed: ScriptFlags_Clear40, kind and state 0.
 void Disarm() {
     AH_CALL(ScriptFlags_Clear40)();
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 0;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 0;
+    B(::bof3::Img(FieldTail_State_addr)) = 0;
 }
 
 // Area 100's handlers 6 and 7 (0x4140A0, 0x4140F0) and its tail's state 1:
@@ -190,23 +190,23 @@ extern "C" void __cdecl Area100_ChoiceFlags93(void) {
 // - once Field_Request is not 2, the tail disarmed. The table is 0x41431C (5
 // entries, in .text).
 extern "C" void __cdecl Area100_TailEffect9B(void) {
-    switch (static_cast<signed char>(B(::bof3::Img(AreaW0c_TailState_addr)))) {
+    switch (static_cast<signed char>(B(::bof3::Img(FieldTail_State_addr)))) {
     case 0:
         AH_CALL(Kind2_Place)(0);
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 1;
+        B(::bof3::Img(FieldTail_State_addr)) = 1;
         return;
     case 1:
         if (B(::bof3::Img(at::kCounter0.v)) != 1) return;
         SpawnAt46(0x9B);
         SetWord(Mem(::bof3::Img(at::kTailTimer.v)), 0x1E);
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 2;
+        B(::bof3::Img(FieldTail_State_addr)) = 2;
         return;
     case 2: {
         const auto left = static_cast<std::uint16_t>(Word(Mem(::bof3::Img(at::kTailTimer.v))) - 1);
         SetWord(Mem(::bof3::Img(at::kTailTimer.v)), left);
         if (left != 0) return;
         const unsigned char count = B(::bof3::Img(at::kCounter0.v));
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 3;
+        B(::bof3::Img(FieldTail_State_addr)) = 3;
         B(::bof3::Img(at::kCounter0.v)) = static_cast<unsigned char>(count + 1);
         return;
     }
@@ -214,7 +214,7 @@ extern "C" void __cdecl Area100_TailEffect9B(void) {
         if (B(::bof3::Img(at::kCounter0.v)) != 0) return;
         AH_CALL(Msg_OpenScript)(3);
         Field_Request = 2;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 4;
+        B(::bof3::Img(FieldTail_State_addr)) = 4;
         return;
     case 4:
         if (Field_Request == 2) return;
@@ -224,12 +224,12 @@ extern "C" void __cdecl Area100_TailEffect9B(void) {
     }
 }
 
-// original 0x414330 (Area_StepHook's case for area 100): Cond_ByteFD 3, story
+// original 0x414330 (Area_StepHook's case for area 100): Area_ZoneId 3, story
 // flag 0x33, x's high word 0x45..0x47 and z's 0x33..0x35 (16-bit compares),
 // the leader's pose 0, 7 or 6: counter 0 = 0, Party_DropIn(0), al 1. Else al
 // 0.
 extern "C" unsigned char __cdecl Area100_StepHook(std::int32_t x, std::int32_t z) {
-    if (Cond_ByteFD != 3) return 0;
+    if (Area_ZoneId != 3) return 0;
     if (AH_CALL(Flags_Test)(StoryFlags(), 0x33) == 0) return 0;
     if (static_cast<std::uint16_t>(High(x) - 0x45) >= 3) return 0;
     if (static_cast<std::uint16_t>(High(z) - 0x33) >= 3) return 0;
@@ -264,7 +264,7 @@ extern "C" unsigned char __cdecl Area100_Trigger13(unsigned char*, unsigned char
 // 44 (engine, 0x56DE50) armed with sub-kind 2. al 0.
 extern "C" unsigned char __cdecl Area100_Trigger30(unsigned char*, unsigned char*) {
     ArmTail(0x2C);
-    B(::bof3::Img(AreaW0c_TailSub_addr)) = 2;
+    B(::bof3::Img(FieldTail_Arg_addr)) = 2;
     return 0;
 }
 

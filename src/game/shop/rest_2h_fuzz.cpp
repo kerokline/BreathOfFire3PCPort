@@ -447,7 +447,7 @@ void Seed(unsigned k) {
     case kPupilsRun:
         Mem(Window1_Master_addr)[0] = static_cast<unsigned char>(PickOf(0, 1, 2, 3));
         for (unsigned n = 0; n < 8; ++n) Record(n)[0x1F] = static_cast<unsigned char>(PickOf(0, 1, 2, 3));
-        Cond_ByteFA = static_cast<signed char>(PickOf(7, 8, 9, 0, 0xFF, 0x80, sh::Next()));
+        Scenario_Chapter = static_cast<signed char>(PickOf(7, 8, 9, 0, 0xFF, 0x80, sh::Next()));
         break;
     case kItemsDraw:
     case kItemsRun: {

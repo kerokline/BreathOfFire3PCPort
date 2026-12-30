@@ -51,7 +51,7 @@ using move_script::SetLong;
 // kCentreX: now BossSi_CentreX (symbols.toml). i32: the fight's centre (field_hidden_callees.h)
 // kCentreZ: now BossSi_CentreZ (symbols.toml).
 // DragonForm_Current (symbols.toml). u8: the dragon form; indexes the tables below
-// kPartySet: now AreaW0b_PartySet (symbols.toml). u8: the loaded party set (field_event_callees.h)
+// kPartySet: now PartySet_Current (symbols.toml). u8: the loaded party set (field_event_callees.h)
 // kPalette: now BattleE6_FormGroup (symbols.toml). u8: the palette index Sprite_LoadPalette is given
 // kFrameSet: now BattleE2_AnimSet (symbols.toml). the sprite frame-offset table pointer (sprite_pose.h)
 constexpr ::bof3::image::Va kFrameSetBattle{0x8B3580};

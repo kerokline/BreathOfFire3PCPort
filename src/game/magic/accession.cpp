@@ -212,7 +212,7 @@ S33_EXPORT void __cdecl Accession_ActorScript(void) {
 S33_EXPORT void __cdecl Accession_LoadFormA(void) {
     if (Sc()[0xB] != 1) return;
     const unsigned char* const table = FormTable();
-    const unsigned set = static_cast<unsigned>(move_script::Long(Mem(::bof3::Img(AreaW0b_PartySet_addr)))) & 0xFF;
+    const unsigned set = static_cast<unsigned>(move_script::Long(Mem(::bof3::Img(PartySet_Current_addr)))) & 0xFF;
     MH_CALL(LoadDatFile)(static_cast<int>(Word(table + set * 2u)));
     Inc(Sc()[3]);
 }
@@ -366,7 +366,7 @@ S33_EXPORT void __cdecl Accession_ApplyB(void) {
     MH_CALL(Battle_SetActorBit)(rec[5]);
     Sprite_Current[0] &= 0xBF;
     {
-        const unsigned set = static_cast<unsigned>(move_script::Long(Mem(::bof3::Img(AreaW0b_PartySet_addr)))) & 0xFF;
+        const unsigned set = static_cast<unsigned>(move_script::Long(Mem(::bof3::Img(PartySet_Current_addr)))) & 0xFF;
         MH_CALL(Field_MemberSprite)(Mem(::bof3::Img(MoveScript_EffectArg_addr) + 0xc + set * 3u)[0], 0);
     }
     LoadPaletteOfCurrent();

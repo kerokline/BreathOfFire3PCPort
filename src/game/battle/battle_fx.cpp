@@ -1140,18 +1140,18 @@ extern "C" __attribute__((disable_tail_calls)) void __cdecl BattleFxRestore_Load
     };
     if (LRest3a(::bof3::Img(rest_3a::at::kFlags.v)) & 0x8000) {
         if (BH_CALL(Battle_BackupFlagged)() != 0) {
-            if (AreaW0b_PartySet == 7) BH_CALL(LoadDatFile)(low() ? 0x122 : 0x126);
-            if (AreaW0b_PartySet == 0xD) BH_CALL(LoadDatFile)(low() ? 0x123 : 0x127);
-            if (AreaW0b_PartySet == 0xE) BH_CALL(LoadDatFile)(low() ? 0x124 : 0x128);
-            if (AreaW0b_PartySet == 0xF) BH_CALL(LoadDatFile)(low() ? 0x125 : 0x129);
+            if (PartySet_Current == 7) BH_CALL(LoadDatFile)(low() ? 0x122 : 0x126);
+            if (PartySet_Current == 0xD) BH_CALL(LoadDatFile)(low() ? 0x123 : 0x127);
+            if (PartySet_Current == 0xE) BH_CALL(LoadDatFile)(low() ? 0x124 : 0x128);
+            if (PartySet_Current == 0xF) BH_CALL(LoadDatFile)(low() ? 0x125 : 0x129);
         } else {
             const bool first = low();
-            const unsigned set = AreaW0b_PartySet;
+            const unsigned set = PartySet_Current;
             BH_CALL(LoadDatFile)(static_cast<int>(set + (first ? 0xFCu : 0x10Fu)));
         }
     } else {
         const bool first = low();
-        const unsigned set = AreaW0b_PartySet;
+        const unsigned set = PartySet_Current;
         const U table = LRest3a(first ? ::bof3::Img(Rest3a_RestoreFilesA_addr) : ::bof3::Img(Rest3a_RestoreFilesB_addr));
         if (set >= rest_3a::at::kPartySetCount)
             bof3::Fatal("BattleFxRestore_LoadDat: party set %u, past the %u entries of 0x%X (docs/rest_3a.md section 7)", set,

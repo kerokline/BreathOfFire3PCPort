@@ -75,11 +75,11 @@ constexpr ::bof3::image::Va kMemberRecord{0x66972C}; // Character_IndexById: a p
 constexpr ::bof3::image::Va kRecords{0x903A70};     // the character records, 0xA4 each
 constexpr std::uint32_t kRecordStride = 0xA4;
 constexpr ::bof3::image::Va kPartyList{0x904062};   // the party's three ids
-// kStoryByte: now AreaW0b_PartySet (symbols.toml). its low 7 bits compared with 5 and 0xC (id 4's form)
+// kStoryByte: now PartySet_Current (symbols.toml). its low 7 bits compared with 5 and 0xC (id 4's form)
 // kStoryFlags: now Cond_Flags[0xa0] (symbols.toml). the story flags (Flags_Test row)
 
 // --- the master's cells --------------------------------------------------------------
-// kMaster: now AreaW0c_TailSub (symbols.toml). the master spoken to (the per-master message table's index)
+// kMaster: now FieldTail_Arg (symbols.toml). the master spoken to (the per-master message table's index)
 constexpr ::bof3::image::Va kMetFlags{0x904654};    // Flags_Set by master when the introduction opens
 constexpr ::bof3::image::Va kIntroFlags{0x904657};  // Flags_Test / Flags_Set by master: the introduction done
 constexpr ::bof3::image::Va kMasterMessages{0x6644E8};  // u16 per master: its script messages' base

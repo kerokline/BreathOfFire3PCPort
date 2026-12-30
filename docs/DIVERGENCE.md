@@ -14248,7 +14248,7 @@ designed in rather than bolted on.
   `Area135_InitOp` (`0x62DA8C`, whose object byte `+0xB` is 3, read
   2026-10-25); the object then stays in `.bss` across the area's reloads,
   the area entry clearing only its byte `+0`, and the init sets `+0` = 1
-  again in zones 4, 6 and 7 (`Cond_ByteFD`). Arrived in zone 4, 6 or 7 with
+  again in zones 4, 6 and 7 (`Area_ZoneId`). Arrived in zone 4, 6 or 7 with
   the marker never placed in this process, the init shows an object whose
   record pointer `+0x54` is 0, and the next field frame reads `[0 + 3]`.
   Measured: a crafted save standing in area 135 at the arrival cells of
@@ -15207,7 +15207,7 @@ designed in rather than bolted on.
 - **New behaviour:** after a map's placement script runs (the mode-5 step
   has set `Game_AreaNumber` and the cell plane by then, and the link's
   pending arrival cells are current): on area 87 with the chapter byte
-  `Cond_ByteFA` at 9 or more, the cells `(0x38, 0x1D)`, `(0x38, 0x1C)`,
+  `Scenario_Chapter` at 9 or more, the cells `(0x38, 0x1D)`, `(0x38, 0x1C)`,
   `(0x38, 0x1B)` and `(0x37, 0x1B)` are made passage cells
   (`0x91`: walkable, no encounter, no plate, and the field menu's camp test
   refuses them as it does the passage beside them - the owner's call);
@@ -17808,7 +17808,7 @@ designed in rather than bolted on.
   naming it. With `SoloCharacter` on, New Game sets the save block's
   `+0x1041` to the champion (0 no solo run, else the record + 1), or to 0
   when `BOF3X_SOLO` names none, and each `Area_Enter`, after its chapter
-  step, stamps a byte that is still 0 when the live chapter `Cond_ByteFA` is
+  step, stamps a byte that is still 0 when the live chapter `Scenario_Chapter` is
   neither 0 (the intro) nor 16 (the attract demo's); once set, the save's
   champion holds and a different `BOF3X_SOLO` is logged, not applied. A byte
   that is not 0 or a champion's record + 1 stops the game with a sentence.
@@ -20424,7 +20424,7 @@ designed in rather than bolted on.
   play, the game sends RecompLauncher a line of our own words through
   `rl_ach_presence`: `Chapter <n> - Ryu level <l>`, and ` - Ranked run` at
   its end in a ranked run (DIV-0255). `<n>` is the scenario chapter
-  (`Cond_ByteFA`, the number the `chapter_<n>` events carry); chapter 0, a
+  (`Scenario_Chapter`, the number the `chapter_<n>` events carry); chapter 0, a
   New Game's opening before `chapter_1`, is `Opening` in place of
   `Chapter 0`. `<l>` is `CharacterRecords[0]`'s level (leaderboard 2's
   value). The line is made

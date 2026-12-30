@@ -74,9 +74,9 @@ void ChoiceTail19(unsigned char sub) {
     SetMessage(0xFFFF);
     if (answer != 0) return;
     AH_CALL(ScriptFlags_Set40)();
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 0x13;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
-    B(::bof3::Img(AreaW0c_TailSub_addr)) = sub;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 0x13;
+    B(::bof3::Img(FieldTail_State_addr)) = 0;
+    B(::bof3::Img(FieldTail_Arg_addr)) = sub;
 }
 
 // Area 136's choices 2 and 3: the message word from `table` by the signed
@@ -112,7 +112,7 @@ extern "C" void __cdecl Area136_MoveUntilLimit(void) {
     const auto* const tCur = rv::AsConst<records::SpriteObject>(cur);
     const U step = static_cast<U>(Long(Mem(::bof3::Img(Field_DirectionSteps_addr) + (cur[8] & 7u) * 8 + 4)));
     const U ahead = step + static_cast<U>(tCur->z);
-    const U limit = static_cast<U>(B(::bof3::Img(Area136_ZLimits_addr) + B(::bof3::Img(AreaW0c_TailSub_addr)))) << 16;
+    const U limit = static_cast<U>(B(::bof3::Img(Area136_ZLimits_addr) + B(::bof3::Img(FieldTail_Arg_addr)))) << 16;
     if (ahead > limit) return;
     MoveScript_Object[7] = 1;
     AH_CALL(MoveCmd_Move)(MoveScript_Object, 5);
@@ -190,22 +190,22 @@ extern "C" void __cdecl Area136_ShiftCameraUp2(void) {
 //       Flags_Clear(the flag row, read after the call, 0x2E);
 //   3..9 nothing.
 extern "C" void __cdecl Area136_Tail19(void) {
-    const auto state = static_cast<signed char>(B(::bof3::Img(AreaW0c_TailState_addr)));
+    const auto state = static_cast<signed char>(B(::bof3::Img(FieldTail_State_addr)));
     switch (state) {
     case 0:
-        B(::bof3::Img(AreaW0c_TailState_addr)) = AH_CALL(KeyItem_Has)(6) != 0 ? 10 : 1;
+        B(::bof3::Img(FieldTail_State_addr)) = AH_CALL(KeyItem_Has)(6) != 0 ? 10 : 1;
         return;
     case 1:
         if (Field_Request == 2) return;
         AH_CALL(Msg_OpenScript)(0x83);
         Field_Request = 2;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 2;
+        B(::bof3::Img(FieldTail_State_addr)) = 2;
         return;
     case 2:
         if (Field_Request == 2) return;
-        B(::bof3::Img(AreaW0a_TailKind_addr)) = 0;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
-        B(::bof3::Img(AreaW0c_TailSub_addr)) = 0;
+        B(::bof3::Img(FieldTail_Kind_addr)) = 0;
+        B(::bof3::Img(FieldTail_State_addr)) = 0;
+        B(::bof3::Img(FieldTail_Arg_addr)) = 0;
         AH_CALL(ScriptFlags_Clear40)();
         return;
     case 10:
@@ -214,28 +214,28 @@ extern "C" void __cdecl Area136_Tail19(void) {
         AH_CALL(Msg_OpenScript)(0x82);
         Field_Request = 2;
         AH_CALL(Flags_Toggle)(StoryFlags(), 0x29);
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0xB;
+        B(::bof3::Img(FieldTail_State_addr)) = 0xB;
         return;
     case 11:
         if (Field_Request == 2) return;
         AH_CALL(Party_DropIn)(0);
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0xC;
+        B(::bof3::Img(FieldTail_State_addr)) = 0xC;
         return;
     case 12:
         if (B(::bof3::Img(at::kCounter3.v)) != 0x28) return;
-        if (B(::bof3::Img(AreaW0c_TailSub_addr)) == 0)
+        if (B(::bof3::Img(FieldTail_Arg_addr)) == 0)
             AH_CALL(Field_ChangeArea)(0x88, 0x330000, 0x470000, 0x81);
         else
             AH_CALL(Field_ChangeArea)(0x88, 0x80000, 0x220000, 0x82);
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0xD;
+        B(::bof3::Img(FieldTail_State_addr)) = 0xD;
         return;
     case 13: {
         if (B(::bof3::Img(at::kCounter3.v)) != 0) return;
         AH_CALL(ScriptFlags_Clear40)();
         unsigned char* const row = FlagRow();
-        B(::bof3::Img(AreaW0a_TailKind_addr)) = 0;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
-        B(::bof3::Img(AreaW0c_TailSub_addr)) = 0;
+        B(::bof3::Img(FieldTail_Kind_addr)) = 0;
+        B(::bof3::Img(FieldTail_State_addr)) = 0;
+        B(::bof3::Img(FieldTail_Arg_addr)) = 0;
         AH_CALL(Flags_Clear)(row, 0x2E);
         return;
     }
@@ -244,15 +244,15 @@ extern "C" void __cdecl Area136_Tail19(void) {
 }
 
 // original 0x41F4E0 (area 136 +0x40; PSX 0x801F33BC): the byte 0x905E68 at 1
-// and Cond_ByteFD 4: Sprite_ObjectsExtra[0] +0x83 = 2; at 4 and Cond_ByteFD
+// and Area_ZoneId 4: Sprite_ObjectsExtra[0] +0x83 = 2; at 4 and Area_ZoneId
 // 1: = 4.
 extern "C" void __cdecl Area136_InitExtraObject(void) {
     const unsigned char zone = B(::bof3::Img(Area_PreviousZone_addr));
     if (zone == 1) {
-        if (Cond_ByteFD == 4) B(::bof3::Img(Sprite_ObjectsExtra_addr) + 0x83) = 2;
+        if (Area_ZoneId == 4) B(::bof3::Img(Sprite_ObjectsExtra_addr) + 0x83) = 2;
         return;
     }
-    if (zone == 4 && Cond_ByteFD == 1) B(::bof3::Img(Sprite_ObjectsExtra_addr) + 0x83) = 4;
+    if (zone == 4 && Area_ZoneId == 1) B(::bof3::Img(Sprite_ObjectsExtra_addr) + 0x83) = 4;
 }
 
 void Area136_Inject() {

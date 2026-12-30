@@ -86,8 +86,8 @@ void MessageByMember(U keys) {
 // The tail armed after ScriptFlags_Set40: kind `kind`, state `state`.
 void ArmTail(unsigned char kind, unsigned char state) {
     AH_CALL(ScriptFlags_Set40)();
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = kind;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = state;
+    B(::bof3::Img(FieldTail_Kind_addr)) = kind;
+    B(::bof3::Img(FieldTail_State_addr)) = state;
 }
 
 // The run armed after ScriptFlags_Set40: MoveScript_Var7 `var`, its step
@@ -186,27 +186,27 @@ extern "C" void __cdecl Area197_SpawnEffect92(void) {
 // Field_ChangeArea(0xAA, 0x60000, 0x3F0000, 0x82), state 0x1E. Any other state
 // nothing.
 extern "C" void __cdecl Area197_Tail51(void) {
-    const auto state = static_cast<signed char>(B(::bof3::Img(AreaW0c_TailState_addr)));
+    const auto state = static_cast<signed char>(B(::bof3::Img(FieldTail_State_addr)));
     if (state == 0) {
         AH_CALL(Party_DropIn)(0);
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 1;
+        B(::bof3::Img(FieldTail_State_addr)) = 1;
         return;
     }
     if (state != 1 || B(::bof3::Img(at::kCounter3.v)) != 0x24) return;
     AH_CALL(Flags_Set)(StoryFlags(), 0x55);
     AH_CALL(Field_ChangeArea)(0xAA, 0x60000, 0x3F0000, 0x82);
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0x1E;
+    B(::bof3::Img(FieldTail_State_addr)) = 0x1E;
 }
 
 // original 0x42CE30 (Area_StepHook's case for area 0xC5): only with
-// Cond_ByteFD 4. A: z exactly 0x708000 or 0x738000 with x's high word 3..5;
+// Area_ZoneId 4. A: z exactly 0x708000 or 0x738000 with x's high word 3..5;
 // or x exactly 0x28000 or 0x58000 with z's high word 0x71..0x73 (the 16-bit
 // compares of the high words). B: x exactly 0xD8000 with z's high word 0x71
 // or 0x72 and key item 0xD not held. A with key item 0xD held:
 // ScriptFlags_Set40, tail kind 0x33 at state 0, al 1; A without it, and B:
 // ScriptFlags_Set40, MoveScript_Var7 5, its step 0x14, al 1. Else al 0.
 extern "C" unsigned char __cdecl Area197_StepHook(std::int32_t x, std::int32_t z) {
-    if (Cond_ByteFD != 4) return 0;
+    if (Area_ZoneId != 4) return 0;
     const U ux = static_cast<U>(x), uz = static_cast<U>(z);
     const auto xh = static_cast<std::uint16_t>(ux >> 16), zh = static_cast<std::uint16_t>(uz >> 16);
     bool a = false;

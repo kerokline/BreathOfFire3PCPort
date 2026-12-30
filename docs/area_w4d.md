@@ -84,8 +84,8 @@ unit), and fuzzed under that area's number.
 | `0x429D70` | `Area185_ChoiceSetFacility0` | `0x41` | choice 28 | kChoice | answer 0 or 1: `0xFFFF` and facility `+0` the answer; else `0x2A1` and the focus trigger id cleared |
 | `0x429810` | `Area178_PlaySound201` | `0xC` | choice 29 = handler 0 (PSX `0x801F3328`; area 175's `0x801F3FBC`) | kHandler | `Sound_PlayById(0x201)` |
 | `0x429320` | `Area175_ClampXToKind2` | `0x16` | choice 30 = handler 1 (PSX `0x801F3348`; area 175's `0x801F3FDC`) | kHandler | `Field_Kind2X` at `0x2E0000` or less (signed): the running object's x is it |
-| `0x4298A0` | `Area179_Init` | `0x2A` | the init (PSX `0x801F32D8`; area 175's `0x801F44D8`) | kInit | `Cond_ByteFA` above 7 (signed): the engine's field reset `0x455450` (nobody's; section 9); the step hook's arm byte `0x9046CF` 0; `Cond_ByteFD` not 0 (read after the reset): `Sound_PlayEffect(0x20C)` |
-| `0x4298D0` | `Area179_CellHook` | `0x38` | `Area_CellHooks` for areas `0xAF..0xB9` | kHook | the cell's x word `0x3F`, z word `0xE` and the leader's pose 1: tail kind `0x1A` (`Cond_ByteFA` above 7) or 6, al 1; else al 0 |
+| `0x4298A0` | `Area179_Init` | `0x2A` | the init (PSX `0x801F32D8`; area 175's `0x801F44D8`) | kInit | `Scenario_Chapter` above 7 (signed): the engine's field reset `0x455450` (nobody's; section 9); the step hook's arm byte `0x9046CF` 0; `Area_ZoneId` not 0 (read after the reset): `Sound_PlayEffect(0x20C)` |
+| `0x4298D0` | `Area179_CellHook` | `0x38` | `Area_CellHooks` for areas `0xAF..0xB9` | kHook | the cell's x word `0x3F`, z word `0xE` and the leader's pose 1: tail kind `0x1A` (`Scenario_Chapter` above 7) or 6, al 1; else al 0 |
 | `0x429DC0` | `Area185_StepHook` | `0x60` | `Area_StepHook`'s cases for areas 175..185 | kHook | x's high word `0x41..0x44` and z's `0x14..0x17` (16-bit): if `0x9046CF` is set, `Sound_PlayEffect(0x20C)`, the byte cleared, `Field_ChangeArea` to the return point (`0x904150` word, `0x904148`, `0x90414C`) with flags 4; off the square the byte set; al 0 always |
 
 The "facility" bytes are `0x939A3C..0x939A41`: engine state that the code at
@@ -164,7 +164,7 @@ half is invisible). The draw's `_ftol` is `FtolLow`: the sum in double (the
 x87 at 53 bits; every value it meets is small and exact), truncated toward
 zero, the low word stored. Kept as the originals: every re-read after a call
 (`Sprite_Current` after `Effect_FindFree`, `MoveScript_Object` after
-`Msg_OpenScript`, the tail state after `Msg_OpenScript`, `Cond_ByteFD`
+`Msg_OpenScript`, the tail state after `Msg_OpenScript`, `Area_ZoneId`
 after the field reset, the return point after the sound and the disarm,
 `Frame_Counter` after the draw's first sine and not after its cosine, the
 screen floats at every `fadd`), the order of every call, the byte and word
@@ -193,7 +193,7 @@ runs).
   moves `Sprite_Current` and the active member; `Msg_OpenScript` the script
   object, the tail state and `Field_Request`; `ScriptFlags_Set40` the tail
   state; `Sound_PlayEffect`, `Flags_Clear` and `Area131_DisarmTail` a word of
-  the return point; `0x455450` `Cond_ByteFD`; `MapView_FillCells` the tail
+  the return point; `0x455450` `Area_ZoneId`; `MapView_FillCells` the tail
   timer; `Math_Sin` the frame counter and `Sprite_Current`; `Math_Cos` the
   frame counter and a screen float (a whole or half number); the link moves
   the packet pointer on by the size four calls in five (logging the
@@ -217,8 +217,8 @@ runs).
   count at 0, 1, 2, the nibble edges; the script message's script index one
   of the fourteen (kept so after every move of the pointer or the byte, by
   `Settle`) and its position inside the script half the time, any word one
-  time in sixteen; `Cond_ByteFA` at 7, 8, 6, 9, `0x7F`, `0x80`, `0xFF`;
-  `Cond_ByteFD` 0 or not; the cell hook's words at `0x3F` / `0xE`, one off,
+  time in sixteen; `Scenario_Chapter` at 7, 8, 6, 9, `0x7F`, `0x80`, `0xFF`;
+  `Area_ZoneId` 0 or not; the cell hook's words at `0x3F` / `0xE`, one off,
   with a high byte or half; the leader's pose 1 and beside; the step hook's
   high words on and beside `0x41..0x44` / `0x14..0x17` with a high byte
   (`Around4`); the arm byte 0, 1, 2, `0x80`; tail kind 39's state at each
@@ -385,7 +385,7 @@ The thinnest: B22 39 (Area179_CellHook), G22 48 (Area187_TailMessage2), B19 64 (
 | B12 | `Area179_Init` | unsigned chapter | Area179_Init 1825 |
 | B13 | `Area179_Init` | arm byte 1 | Area179_Init 5983 |
 | B14 | `Area179_Init` | sound 0x20D | Area179_Init 3845 |
-| B15 | `Area179_Init` | Cond_ByteFD read before the reset | Area179_Init 597 |
+| B15 | `Area179_Init` | Area_ZoneId read before the reset | Area179_Init 597 |
 | B16 | `Area179_Init` | sound on fd 0 | Area179_Init 6000 |
 | B17 | `Area179_CellHook` | x 0x3E | Area179_CellHook 381 |
 | B18 | `Area179_CellHook` | z a byte | Area179_CellHook 78 |
@@ -622,7 +622,7 @@ word), D155 (steps with no exit) in [`known-defects.md`](known-defects.md).
 - **Raw address nobody owns**, in `area_w4d_callees.h`: `0x455450` (engine;
   when `Game_AreaNumber` differs from the word `0x802290` it resets a block
   of field state through `0x45E6B0`, `0x4560D0`, `0x455F40`, `0x4561A0`),
-  called by `Area179_Init` for `Cond_ByteFA` above 7.
+  called by `Area179_Init` for `Scenario_Chapter` above 7.
 - **By name, ours:** `Effect_FindFree`, `Msg_OpenScript`,
   `Sprite_SetAnimation`, `Flags_Set` / `Clear` / `Test`, `Party_DropIn`,
   `Sound_PlayById`, `Sound_PlayEffect`, `Field_ChangeArea`,

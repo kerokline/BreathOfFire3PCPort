@@ -390,8 +390,8 @@ extern "C" void __cdecl EffectKind17_Push(void) {
 // axis. Both brakes 0: +6 = 1, +7 = 0. The fall +0x14 += +0x20, the height
 // word +0x3E += the word +0x14. With Field_Kind2Hold 0, the distance above
 // 0x40000 and the view's kind-2 point at the leader: that point's whole part
-// 5 along the push, MoveScript_FAWord 0 or (ground there - MapView_Elevation)
-// / 20 when the view is higher, MoveScript_F3Divisor 0x40, +9 = 0x14. The
+// 5 along the push, MapView_FollowRise 0 or (ground there - MapView_Elevation)
+// / 20 when the view is higher, MapView_FollowStep 0x40, +9 = 0x14. The
 // ground under the block: below the height the fall -8, else rest on it.
 // EffectKind17_Bump found something: done. Else EffectKind17_BlockedAt(x, z)
 // (+6 1, +7 2) or EffectKind17_BlockedAhead (+6 1, +7 1). Stopped (+6): by +7
@@ -447,9 +447,9 @@ extern "C" void __cdecl EffectKind17_Slide(void) {
         else if (S32(static_cast<U>(o->step_z)) < 0) SetWord(At(::bof3::Img(at::kKind2ZHigh)), Word(At(::bof3::Img(at::kKind2ZHigh))) - 5u);
         const short ground = S16(static_cast<U>(SH_CALL(AreaMap_Elevation)(Field_Kind2X, Field_Kind2Z)));
         const short view = S16(static_cast<U>(MapView_Elevation));
-        MoveScript_FAWord = 0;
-        if (view > ground) MoveScript_FAWord = static_cast<unsigned short>((static_cast<int>(ground) - view) / 20);
-        MoveScript_F3Divisor = 0x40;
+        MapView_FollowRise = 0;
+        if (view > ground) MapView_FollowRise = static_cast<unsigned short>((static_cast<int>(ground) - view) / 20);
+        MapView_FollowStep = 0x40;
         rv::As<records::EffectObject>(Cur())->timer = 0x14;
     }
     o = rv::As<records::EffectObject>(Cur());
@@ -626,13 +626,13 @@ extern "C" void __cdecl EffectKind17_TakeCell(void) {
 
 // original 0x46B3C0 (E8 from _Grow and _Rest; PSX 0x8019CFDC): the view's kind-2 point back
 // on the leader (Party_Members +0x34 / +0x38 into Field_Kind2X / Z),
-// MoveScript_FAWord negated, MoveScript_F3Divisor 0x40, Field_Kind2Hold 1.
+// MapView_FollowRise negated, MapView_FollowStep 0x40, Field_Kind2Hold 1.
 extern "C" void __cdecl EffectKind17_CameraBack(void) {
-    const unsigned short fa = MoveScript_FAWord;
+    const unsigned short fa = MapView_FollowRise;
     Field_Kind2X = Party_Members[0].x;
-    MoveScript_FAWord = static_cast<unsigned short>(0u - fa);
+    MapView_FollowRise = static_cast<unsigned short>(0u - fa);
     Field_Kind2Z = Party_Members[0].z;
-    MoveScript_F3Divisor = 0x40;
+    MapView_FollowStep = 0x40;
     Field_Kind2Hold = 1;
 }
 

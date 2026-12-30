@@ -207,9 +207,9 @@ static_assert(kCount == 60, "the cut's 60 rows for R4B");
 // its cell, docs/rest_4b.md section 3).
 struct Dispatch { U base, by; unsigned count; };
 const Dispatch kDispatch[] = {
-    {0x456D50, AreaW0c_TailState_addr, 11}, {0x456E70, AreaW0c_TailState_addr, 5},  {0x457110, AreaW0c_TailState_addr, 2},
-    {0x4572F0, AreaW0c_TailState_addr, 21}, {0x457340, AreaW0c_TailSub_addr, 16},   {0x457370, AreaW0c_TailState_addr, 12},
-    {0x4573B0, AreaW0c_TailState_addr, 7},  {0x457510, AreaW0c_TailState_addr, 5},  {0x457640, Rest4b_BoardState_addr, 14},
+    {0x456D50, FieldTail_State_addr, 11}, {0x456E70, FieldTail_State_addr, 5},  {0x457110, FieldTail_State_addr, 2},
+    {0x4572F0, FieldTail_State_addr, 21}, {0x457340, FieldTail_Arg_addr, 16},   {0x457370, FieldTail_State_addr, 12},
+    {0x4573B0, FieldTail_State_addr, 7},  {0x457510, FieldTail_State_addr, 5},  {0x457640, Rest4b_BoardState_addr, 14},
     {0x457780, Rest4b_SavedMode_addr, 11}, {0x457790, Rest4b_BoardStep_addr, 8},  {0x457AD0, Rest4b_BoardStep_addr, 6},
 };
 const Dispatch* DispatchOf(U base) {
@@ -237,8 +237,8 @@ void Move(U h) {
     const unsigned v = (h >> 8) & 0xFF;
     const unsigned w = h >> 16;
     switch (sh::DisturbCase(h, kCases)) {
-    case 0: B(AreaW0c_TailState_addr) = static_cast<unsigned char>(v % 22); break;
-    case 1: B(AreaW0c_TailSub_addr) = static_cast<unsigned char>(v % 8 + 1); break;
+    case 0: B(FieldTail_State_addr) = static_cast<unsigned char>(v % 22); break;
+    case 1: B(FieldTail_Arg_addr) = static_cast<unsigned char>(v % 8 + 1); break;
     case 2: B(Rest4b_BoardState_addr) = static_cast<unsigned char>(v % 14); break;
     case 3: B(Rest4b_BoardStep_addr) = static_cast<unsigned char>(v % 8); break;
     case 4: B(Rest4b_ListCursor_addr) = static_cast<unsigned char>(v % 10 - 1); break;
@@ -294,7 +294,7 @@ U XYAnswer(const U* a, U answer) {
 // D20). The values are the moves' own (cases 1, 7 and 9).
 U RandMove(const U*, U answer) {
     const U n = sh::Noise();
-    if (n % 4 == 0) B(AreaW0c_TailSub_addr) = static_cast<unsigned char>((n >> 8) % 8 + 1);
+    if (n % 4 == 0) B(FieldTail_Arg_addr) = static_cast<unsigned char>((n >> 8) % 8 + 1);
     return answer;
 }
 U ListBoxMove(const U*, U answer) {
@@ -440,9 +440,9 @@ void SeedSlots() {
 }
 
 void SeedBoard() {
-    B(AreaW0a_TailKind_addr) = static_cast<unsigned char>(sh::Next());
-    B(AreaW0c_TailState_addr) = static_cast<unsigned char>(PickOf(0, 1, 2, 3, sh::Next() % 22, sh::Next()));
-    B(AreaW0c_TailSub_addr) = static_cast<unsigned char>(PickOf(0, 1, 3, 8, 9, 11, sh::Next() % 12));
+    B(FieldTail_Kind_addr) = static_cast<unsigned char>(sh::Next());
+    B(FieldTail_State_addr) = static_cast<unsigned char>(PickOf(0, 1, 2, 3, sh::Next() % 22, sh::Next()));
+    B(FieldTail_Arg_addr) = static_cast<unsigned char>(PickOf(0, 1, 3, 8, 9, 11, sh::Next() % 12));
     SetL(Rest4d_Pointer_addr, Key(sh::SpriteRecord(sh::Next())));
     B(Rest4b_BoardFlag_addr) = static_cast<unsigned char>(PickOf(0, 1, sh::Next()));
     B(Rest4d_Again_addr) = static_cast<unsigned char>(sh::Next());
@@ -473,10 +473,10 @@ void SeedBoard() {
     B(Commu_LostCount_addr) = static_cast<unsigned char>(PickOf(0, 0, sh::Next()));
     B(Commu_BornCount_addr) = static_cast<unsigned char>(PickOf(0, 0, sh::Next()));
     B(Commu_EventCount_addr) = static_cast<unsigned char>(PickOf(0, 0, sh::Next()));
-    B(AreaW0b_PartySet_addr) = static_cast<unsigned char>(sh::Next());
+    B(PartySet_Current_addr) = static_cast<unsigned char>(sh::Next());
     // the clock around the bounds of CommuTail_TimedGift's table from the argument's record
     static const U kSteps[] = {0, 1, 2, 3, 4, 7, 8, 0xB, 0x10, 0x15, 0x1A, 0x1F, 0x29, 0x33, 0x3D, 0x47, 0x4D, 0x4E, 0x51, 0x5B, 0xC9, 0x1F4};
-    const U start = move_script::Long(sh::Mem(Rec(B(AreaW0c_TailSub_addr) % 60) + 4));
+    const U start = move_script::Long(sh::Mem(Rec(B(FieldTail_Arg_addr) % 60) + 4));
     const U step = kSteps[sh::Next() % (sizeof kSteps / sizeof kSteps[0])];
     SetL(Game_BattleCount_addr, PickOf(start + step, start + step - 1, start + step, sh::Next()));
 }
@@ -491,38 +491,38 @@ void Seed(unsigned k) {
     switch (c.base) {
     case 0x457120: {   // RandomGift: every record's slot 1..8 (their levels below 3: the disturbance moves the
                        // argument), the marks 2 and 3 often
-        const unsigned arg = B(AreaW0c_TailSub_addr) % 60;
-        B(AreaW0c_TailSub_addr) = static_cast<unsigned char>(arg);
+        const unsigned arg = B(FieldTail_Arg_addr) % 60;
+        B(FieldTail_Arg_addr) = static_cast<unsigned char>(arg);
         for (unsigned r = 0; r < 60; ++r) B(Rec(r) + 1) = static_cast<unsigned char>(sh::Next() % 8 + 1);
         B(Rec(arg) + 2) = static_cast<unsigned char>(PickOf(2, 2, 3, 3, sh::Next()));
         break;
     }
     case 0x456E80:     // TimedGift, NibbleGift: the argument within the 60
     case 0x4573C0:
-        B(AreaW0c_TailSub_addr) = static_cast<unsigned char>(B(AreaW0c_TailSub_addr) % 60);
-        if (c.base == 0x4573C0) B(Rec(B(AreaW0c_TailSub_addr)) + 3) = static_cast<unsigned char>(PickOf(0, 0x10, 0x23, sh::Next()));
+        B(FieldTail_Arg_addr) = static_cast<unsigned char>(B(FieldTail_Arg_addr) % 60);
+        if (c.base == 0x4573C0) B(Rec(B(FieldTail_Arg_addr)) + 3) = static_cast<unsigned char>(PickOf(0, 0x10, 0x23, sh::Next()));
         break;
     case 0x458410:     // Confirm writes the slot: 1..8; the picks often the slot's own
-        B(AreaW0c_TailSub_addr) = static_cast<unsigned char>(sh::Next() % 8 + 1);
+        B(FieldTail_Arg_addr) = static_cast<unsigned char>(sh::Next() % 8 + 1);
         if (sh::Half()) {
-            const U p = SlotAt(B(AreaW0c_TailSub_addr));
+            const U p = SlotAt(B(FieldTail_Arg_addr));
             B(Rest4b_Pick_addr) = static_cast<unsigned char>(B(p) - 4);
             B(Rest4b_PickB_addr) = B(p + 1);
             B(Rest4b_PickC_addr) = sh::Often() ? B(p + 2) : static_cast<unsigned char>(sh::Next());
         }
         break;
     case 0x459D80: {   // SlotHelp: a kind 0 or 4..13 at the argument's slot (others read the frame above)
-        const unsigned arg = B(AreaW0c_TailSub_addr);
+        const unsigned arg = B(FieldTail_Arg_addr);
         if (arg >= 1 && arg <= 8)
             B(SlotAt(arg)) = static_cast<unsigned char>(PickOf(0, 4, 4 + sh::Next() % 10, 13, 5));
         break;
     }
     case 0x459C80:     // PlaceRecord, PickHelp: the target the source often
     case 0x459E50:
-        if (sh::Half()) B(Rest4b_Pick_addr) = B(AreaW0c_TailSub_addr);
+        if (sh::Half()) B(Rest4b_Pick_addr) = B(FieldTail_Arg_addr);
         break;
     case 0x4594A0:     // MoveGridCursor: the cells at the cursor's boundaries
-        B(AreaW0c_TailSub_addr) = static_cast<unsigned char>(PickOf(0, 1, 4, 5, 8, 9, 0xA, 0xB, sh::Next()));
+        B(FieldTail_Arg_addr) = static_cast<unsigned char>(PickOf(0, 1, 4, 5, 8, 9, 0xA, 0xB, sh::Next()));
         B(Rest4b_Pick_addr) = static_cast<unsigned char>(PickOf(0, 1, 4, 5, 8, 9, 0xA, 0xB, sh::Next()));
         break;
     default: break;
@@ -568,7 +568,7 @@ void Args(unsigned k, U* a) {
         break;
     case 0x4594A0:   // MoveGridCursor(cell), PickHelp(cell)
     case 0x459E50:
-        a[0] = sh::Half() ? AreaW0c_TailSub_addr : Rest4b_Pick_addr; // both seeded (Seed)
+        a[0] = sh::Half() ? FieldTail_Arg_addr : Rest4b_Pick_addr; // both seeded (Seed)
         break;
     case 0x459720:   // DrawDigits(x, y, n), DrawSprite(x, y, id), DrawListBox(x, y, steady), DrawListFrame(x, y, h)
     case 0x4597E0:

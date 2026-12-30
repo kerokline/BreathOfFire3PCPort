@@ -170,9 +170,9 @@ extern "C" void __cdecl Area92_PlayMusic3D(void) { AH_CALL(Music_Play)(0x3D, 8);
 // 0x2C with state 0 and sub-kind 0xB; al 0.
 extern "C" unsigned char __cdecl Area92_Trigger37(unsigned char*, unsigned char*) {
     AH_CALL(ScriptFlags_Set40)();
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 0x2C;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
-    B(::bof3::Img(AreaW0c_TailSub_addr)) = 0xB;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 0x2C;
+    B(::bof3::Img(FieldTail_State_addr)) = 0;
+    B(::bof3::Img(FieldTail_Arg_addr)) = 0xB;
     return 0;
 }
 

@@ -121,7 +121,7 @@ void CopySummary(U slot, const char* who) {
 // test, the same instructions).
 unsigned char FormOf(unsigned char id) {
     if (id != 4) return id;
-    const unsigned story = AreaW0b_PartySet & 0x7F;
+    const unsigned story = PartySet_Current & 0x7F;
     return story == 5 || story == 0xC ? id : static_cast<unsigned char>(0xB);
 }
 
@@ -760,7 +760,7 @@ extern "C" void __cdecl Rest_Begin(void) {
         SH_CALL(Msg_OpenScript)(0xEF);
         return;
     }
-    if (static_cast<unsigned char>(Cond_ByteFA) != 0xE ||
+    if (static_cast<unsigned char>(Scenario_Chapter) != 0xE ||
         (SH_CALL(Flags_Test)(Wide(const unsigned char*, Chapter_FlagRow), 5) & 0xFF) == 0)
         SH_CALL(Flags_Set)(At(::bof3::Img(Cond_Flags_addr) + 0xa0), 0x77);
     SH_CALL(Transition_Start)(0);
@@ -792,7 +792,7 @@ extern "C" void __cdecl Rest_PlaceParty(void) {
         FieldS_State = static_cast<unsigned char>(FieldS_State + 1);
         return;
     }
-    if (area == 0xBF && static_cast<unsigned char>(Cond_ByteFA) == 0xE) {
+    if (area == 0xBF && static_cast<unsigned char>(Scenario_Chapter) == 0xE) {
         if ((SH_CALL(Flags_Test)(Wide(const unsigned char*, Chapter_FlagRow), 5) & 0xFF) != 0) {
             FieldS_State = static_cast<unsigned char>(FieldS_State + 1);
             return;
@@ -912,7 +912,7 @@ extern "C" void __cdecl Party_RestoreAll(unsigned full) {
     }
     if (save_menu::g.flags_test(AtSaveMenu(::bof3::Img(save_menu::at::kFlagsA.v)), 4) == 0) return;
     if (save_menu::g.flags_test(AtSaveMenu(::bof3::Img(save_menu::at::kFlagsB.v)), 4) != 0) return;
-    if (static_cast<std::uint32_t>(AreaW1c_Byte9045FB) < 0x1E) AreaW1c_Byte9045FB = 0;
+    if (static_cast<std::uint32_t>(Master4_BattleCount) < 0x1E) Master4_BattleCount = 0;
 }
 
 // original 0x5806F0: the live block 0x9039E0 gathered and copied out. Into

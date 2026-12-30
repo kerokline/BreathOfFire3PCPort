@@ -287,8 +287,8 @@ void Disturb(std::uint32_t h) {
     switch ((h >> 24) % 10) {
     case 0: ah::SetPointer(Field_ActiveMember_addr, Record(v)); break;
     case 1: ah::SetPointer(MoveScript_Object_addr, Record(v)); break;
-    case 2: ah::Mem(AreaW0a_TailKind_addr)[0] = static_cast<unsigned char>(v); break;
-    case 3: ah::Mem(AreaW0c_TailSub_addr)[0] = static_cast<unsigned char>(v); break;
+    case 2: ah::Mem(FieldTail_Kind_addr)[0] = static_cast<unsigned char>(v); break;
+    case 3: ah::Mem(FieldTail_Arg_addr)[0] = static_cast<unsigned char>(v); break;
     case 4: ah::Mem(::bof3::Img(at::kEffectSlot.v))[0] = static_cast<unsigned char>(v); break;
     case 5: SetWord(ah::Mem(MoveScript_PartyRecords_addr + 0x66), v & 1 ? 0 : v >> 4); break;
     case 6: ah::Mem(Effect_Objects_addr + (v >> 4) % (at::kEffectCount * at::kEffectStride))[0] = static_cast<unsigned char>(v); break;

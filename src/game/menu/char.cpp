@@ -1009,7 +1009,7 @@ extern "C" unsigned char __cdecl Zenny_Add(std::uint32_t amount, unsigned tally)
     unsigned char* const money = move_script::At(::bof3::Img(Party_Zenny_addr));
     SetLong(money, static_cast<std::int32_t>(static_cast<std::uint32_t>(Long(money)) + amount));
     if (static_cast<unsigned char>(tally) == 0)
-        Rest4a_CountC = static_cast<std::int32_t>(Rest4a_CountC + amount);
+        Tally_ZennyGained = static_cast<std::int32_t>(Tally_ZennyGained + amount);
     if (static_cast<std::uint32_t>(Long(money)) > scena_sx::at::kZennyCap) {
         SetLong(money, static_cast<std::int32_t>(scena_sx::at::kZennyCap));
         return 0;

@@ -1700,7 +1700,7 @@ seen out of range.
   reads `PilferClone_Types`' dwords as rates.
 - DA ([`worldmap_area.md`](worldmap_area.md) §1, §4):
   `WorldMap33_PlaceMessage` checks neither its row nor the s8
-  `Cond_ByteFA`; `WorldMap33_DrawDrift` `0x4048E0` has rows of
+  `Scenario_Chapter`; `WorldMap33_DrawDrift` `0x4048E0` has rows of
   `WorldMap33_DriftUV` for `b` 2 and 3 only, so `b` 0, 1 and 4 read the
   bytes either side.
 - DE ([`field_hidden.md`](field_hidden.md) §2): `PartyAction5_Member0Begin`
@@ -3424,7 +3424,7 @@ indexes ours aborts (each group's doc says which).
   0..15's tables, 21, 26, 41 (`Area41_ChoiceGiveItem` `0x406280`), 42, 49,
   53, 57, 67, 68, 77..81 (area 79's choice 3 reads before its bound), 90,
   92, 94, 100, 117, 130, 133, 136, 150, 153, 154, 166, 168, 187, 188, 191,
-  192, 193 and chapter 0's `Scena00_StartSteps` `0x660D30` by `Cond_ByteFD`.
+  192, 193 and chapter 0's `Scena00_StartSteps` `0x660D30` by `Area_ZoneId`.
   All in `.data`; kept.
 - **The effect-kind and argument tables by a party list byte** (a character
   id, 0..7 in play): the `Area<NN>_Spawn*AtMember*` handlers of areas 11,
@@ -3508,7 +3508,7 @@ indexes ours aborts (each group's doc says which).
   cell of nibble 0 writes extra record `0xFF`'s `+8` at `0x80C364`, a wall
   record 14's - the doc gives `0x8028F0`, the stride gives `0x802900`; kept),
   `Area145_PartyRecord16` `0x4211C0` (`MoveScript_PartyRecords` record i for
-  any byte: records 6 and 7 lie over `Cond_ByteFA..0x8034FF`; kept),
+  any byte: records 6 and 7 lie over `Scenario_Chapter..0x8034FF`; kept),
   `Area104_BuildMinimap` `0x416020` (the upload queue at
   `Gfx_UploadQueueCount` unchecked against twenty; aborts), `Area42_Init`
   `0x406E90` (by `Area42_Rank` `0x675A00`, 0..2 by both writers),

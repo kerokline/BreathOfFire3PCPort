@@ -333,7 +333,7 @@ void Seed(unsigned k) {
     case kMode11Frame: Field_Request = static_cast<unsigned char>(PickOf(0, 0, 1, sh::Next())); break;
     case kMode11LookEnd:
         if (sh::Often()) SetWord(Mem(Camera_Angles_addr), 0xFD56);
-        if (sh::Often()) SetWord(Mem(Cond_AngleFB_addr), PickOf(0x200, 0x200, 0x1FF, 0x201));
+        if (sh::Often()) SetWord(Mem(Camera_Yaw_addr), PickOf(0x200, 0x200, 0x1FF, 0x201));
         break;
     case kQuake: {
         SetWord(Mem(MagicS23_QuakeX_addr), sh::Next() % 0x40);
@@ -410,7 +410,7 @@ void Disturb(U h) {
     case 2: Mem(::bof3::Img(at::kCounter.v))[0] = static_cast<unsigned char>((v & 1) ? 0xB : v >> 1); break;
     case 3: Mem(Music_Track_addr)[0] = static_cast<unsigned char>((v & 1) ? Mem(Area_MusicTrack_addr)[0] : v >> 1); break;
     case 4: MapView_Redraw = static_cast<unsigned char>(v % 4); break;
-    case 5: SetWord(Mem((v & 1) ? Camera_Angles_addr : Cond_AngleFB_addr), (v & 2) ? ((v & 1) ? 0xFD56u : 0x200u) : v >> 2); break;
+    case 5: SetWord(Mem((v & 1) ? Camera_Angles_addr : Camera_Yaw_addr), (v & 2) ? ((v & 1) ? 0xFD56u : 0x200u) : v >> 2); break;
     case 6: SetLong(Mem((v & 1) ? at::kRows_addr : at::kColumns_addr), static_cast<std::int32_t>((v >> 1) % 6)); break; // a walk cut short
     case 7: DrawItemPool_Top = static_cast<unsigned short>((v & 1) ? 0x3FE + (v >> 1) % 4 : (v >> 1) % kItemsRegion); break;
     case 8: SetWord(Mem((v & 1) ? at::kOriginX_addr : at::kOriginZ_addr), v >> 1); break;

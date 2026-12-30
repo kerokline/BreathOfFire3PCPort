@@ -28,9 +28,9 @@ constexpr ::bof3::image::Va kMessage{0x7DEE48};
 // kAnswerMarkD1: now AreaW3f_AnswerMarkD1 (symbols.toml).
 // The field-frame mode bytes: the tail kind Field_ModeTailRun runs by
 // (Field_ModeTailKinds 0x662CE8), its state (s8), a sub-kind, a word timer.
-// kTailKind: now AreaW0a_TailKind (symbols.toml).
-// kTailState: now AreaW0c_TailState (symbols.toml).
-// kTailSub: now AreaW0c_TailSub (symbols.toml).
+// kTailKind: now FieldTail_Kind (symbols.toml).
+// kTailState: now FieldTail_State (symbols.toml).
+// kTailSub: now FieldTail_Arg (symbols.toml).
 constexpr ::bof3::image::Va kTailTimer{0x9039F6};
 // The movement script's counters (MoveScript_CounterOps, ops A0..AF): 0 and
 // 3; the byte after MoveScript_Var7 (the run's step, as the chapters use it).

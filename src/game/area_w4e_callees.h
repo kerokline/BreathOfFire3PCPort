@@ -26,9 +26,9 @@ namespace at {
 constexpr ::bof3::image::Va kMessage{0x7DEE48};
 // The field-frame mode bytes: the tail kind Field_ModeTailRun runs by
 // (Field_ModeTailKinds 0x662CE8), its state (s8), a sub-kind.
-// kTailKind: now AreaW0a_TailKind (symbols.toml).
-// kTailState: now AreaW0c_TailState (symbols.toml).
-// kTailSub: now AreaW0c_TailSub (symbols.toml).
+// kTailKind: now FieldTail_Kind (symbols.toml).
+// kTailState: now FieldTail_State (symbols.toml).
+// kTailSub: now FieldTail_Arg (symbols.toml).
 // The movement script's counters 0 and 3 (MoveScript_CounterOps), and the
 // byte after MoveScript_Var7 (the run's step, as the chapters use it).
 constexpr ::bof3::image::Va kCounter0{0x903848};
@@ -113,7 +113,7 @@ constexpr ::bof3::image::Va kInputHeld{0x7E1BE8};         // Input_Held (Input_P
 // kCameraShiftY: now Camera_ShiftY (symbols.toml). Camera_ShiftY
 // kVertexScratch: now Prim_VertexScratch (symbols.toml). Prim_VertexScratch (three shorts)
 // kScreenXY: now MapView_ScreenXY (symbols.toml). MapView_ScreenXY (two floats)
-// kCameraAngles: now Camera_Angles (symbols.toml). Camera_Angles; Cond_AngleFB 0x929ECC after
+// kCameraAngles: now Camera_Angles (symbols.toml). Camera_Angles; Camera_Yaw 0x929ECC after
 // kWaitWordDA: now Transition_Busy (symbols.toml). Transition_Busy
 constexpr ::bof3::image::Va kDamageScratch{SharedScratch_addr}; // SharedScratch (the slot word EventOp_0x reads)
 

@@ -604,7 +604,7 @@ void Run(const Group& group) {
         {Sprite_Objects_addr, at::kObjectCount * at::kObjectStride}, // Sprite_Objects
         {Sprite_ObjectsExtra_addr, 4 * at::kObjectStride},  // Sprite_ObjectsExtra
         {Party_Members_addr, at::kPartyCount * at::kPartyStride}, // Party_Members: the leader and the party
-        {0x8034E0, 0x14},                                   // Cond_ByteFA .. MoveScript_Var7 ..
+        {0x8034E0, 0x14},                                   // Scenario_Chapter .. MoveScript_Var7 ..
         {0x903840, 0x40},                                   // Camera_Distance, the pending cells, the scratch words
         {0x9039A0, 0x58},                                   // Field_ScriptFlags .. 0x9039F7 (the mode bytes)
         {Cond_Flags_addr, 0x1D0},                           // Cond_Flags, the story flags, the party lists
@@ -616,7 +616,7 @@ void Run(const Group& group) {
         {0x929F1C, 4},                                      // MapView_Elevation
         {0x92BEE2, 2},                                      // MapView_ElevationOffset
         {0x937F80, 4},                                      // the pending area word 0x937F82
-        {0x937F88, 0x10},                                   // Sprite_Current, MoveScript_F3Divisor, Gfx_ClutStripDirty, Frame_Counter
+        {0x937F88, 0x10},                                   // Sprite_Current, MapView_FollowStep, Gfx_ClutStripDirty, Frame_Counter
         {Field_Request_addr, 1},                            // Field_Request
         {AreaMap_Header_addr, at::kMapHeaderBytes},         // AreaMap_Header: the area block, its header cells
         {Key(g_records), sizeof g_records},

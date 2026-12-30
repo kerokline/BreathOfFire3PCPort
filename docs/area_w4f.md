@@ -192,7 +192,7 @@ Ten handlers (`0x649754`), no choices, no init. Handler 9 is
 | `0x42CCF0` | `Area197_ShakeStep` | `0x62` | `Area197_ShakeStates[1]` | kState | `+0xA` 0: `+4` 0. Else x += step << 11, z -= step << 11 (`Area197_ShakeSteps` by `+0xA`'s low nibble, s8, the object and the step read again for z), `+0xA` - 1, the active member's word `+0x8A` - 2 |
 | `0x42CD60` | `Area197_SpawnEffect92` | `0x67` | handler 8 (PSX `0x801F4050`) | kHandler | an effect of kind `0x92` (`Effect_FindFree`; none: nothing): `+0` 1, `+5` `0x92`, words `+0x2E` 0 and `+0x30` `-0x1E`, `+0x29` 6, `+0xB` the active member's index in `Sprite_Objects` (read after the search; a signed quotient by `0xA4`, as a byte) |
 | `0x42CDD0` | `Area197_Tail51` | `0x5A` | tail kind 51 | kTail | state 0: `Party_DropIn(0)`, state 1; state 1 with counter 3 (`0x90384B`) `0x24`: story flag `0x55`, `Field_ChangeArea(0xAA, 0x60000, 0x3F0000, 0x82)`, state `0x1E`; any other state nothing |
-| `0x42CE30` | `Area197_StepHook` | `0xC2` | `Area_StepHook`'s case for area `0xC5` | kHook | only with `Cond_ByteFD` 4 (below) |
+| `0x42CE30` | `Area197_StepHook` | `0xC2` | `Area_StepHook`'s case for area `0xC5` | kHook | only with `Area_ZoneId` 4 (below) |
 
 **Area 197's step hook**: (A) z exactly `0x708000` or `0x738000` with x's
 high word 3..5, or x exactly `0x28000` or `0x58000` with z's high word
@@ -341,7 +341,7 @@ spawner), though its states sit in area 199's data.
   the states that do nothing and negative bytes, with `Field_Request` 2 or
   not and the wait word 0 or not; the step hooks' cells on, beside and past
   their exact values and high-word spans (area 192's with the low words 0
-  half the time, else a low word with a zero low byte or any; area 197's `Cond_ByteFD` 4 mostly); the talk's `who` one of
+  half the time, else a low word with a zero low byte or any; area 197's `Area_ZoneId` 4 mostly); the talk's `who` one of
   the five ids (or one beside), the rank byte `0x90405E` around 5, 7 and 8,
   each character record's level byte around 5, 8 and 9 (the init's too); the
   talk B's index a row start, its rank 0..8 or any, its level around 5; each

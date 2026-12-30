@@ -38,17 +38,17 @@ namespace scenario_harness {
 
 namespace at {
 
-// The chapter bytes (docs/scenario-roots.md section 2): Cond_ByteFA the
+// The chapter bytes (docs/scenario-roots.md section 2): Scenario_Chapter the
 // chapter (s8), 0x8034E1 Field_StatusBits, 0x8034E2 the chapter's state (its
 // frame dispatches on it), 0x8034E4 MoveScript_Var7 (the run a state 2
 // dispatches on), 0x8034E5 the step within a run, 0x8034E6 a word timer,
-// 0x8034E8 a word, ..., 0x8034F1 Cond_ByteFD.
+// 0x8034E8 a word, ..., 0x8034F1 Area_ZoneId.
 constexpr std::uint32_t kChapter = 0x8034E0;
 constexpr std::uint32_t kState = 0x8034E2;
 constexpr std::uint32_t kRun = 0x8034E4;            // MoveScript_Var7
 constexpr std::uint32_t kStep = 0x8034E5;
 constexpr std::uint32_t kTimer = 0x8034E6;          // u16
-constexpr std::uint32_t kByteFD = 0x8034F1;         // Cond_ByteFD
+constexpr std::uint32_t kByteFD = 0x8034F1;         // Area_ZoneId
 // The flag rows (8 bytes each; row chapter = the chapter's flags; +0xA0 the
 // story flags 0x904030) and the pointer to the current row, which
 // Scenario_Start sets to Cond_Flags + 8 * chapter.
@@ -373,7 +373,7 @@ struct Group {
     // then the shape's defaults), filled after the seed; both passes get the
     // same.
     void (*args)(unsigned k, std::uint32_t* a) = nullptr;
-    // Added for the scenario round: the chapter, written into Cond_ByteFA
+    // Added for the scenario round: the chapter, written into Scenario_Chapter
     // (0x8034E0) every round before the seed, and the flag-row pointer
     // 0x929ED0 set to Cond_Flags + 8 * chapter, as Scenario_Start sets both.
     int chapter = 0;

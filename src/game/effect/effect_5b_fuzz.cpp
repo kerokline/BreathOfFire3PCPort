@@ -296,7 +296,7 @@ const std::uint8_t kKinds[] = {0x18};
 // Beyond effect mode's standard regions: area 48's count, the tail state byte.
 const sh::Region kRegions[] = {
     {AreaW1c_Count48_addr, 1},
-    {AreaW0c_TailState_addr, 4},
+    {FieldTail_State_addr, 4},
 };
 
 // --- the seed ------------------------------------------------------------------------
@@ -376,7 +376,7 @@ void Seed(unsigned k) {
     Leader(s, GateStart(k));
     AreaMap_Header[0] = static_cast<unsigned char>(PickOf(0x40, 0x20, 1, sh::Next() % 0x41));
     if (sh::Next() % 3 == 0) Field_Request = 0;
-    if (sh::Next() % 3 == 0) Cond_ByteFD = 0;
+    if (sh::Next() % 3 == 0) Area_ZoneId = 0;
     if (sh::Next() % 3 == 0) Cond_ByteFE = sh::Half() ? 0 : s[0xA];
     if (sh::Next() % 3 == 0) Mem(AreaW1c_Count48_addr)[0] = 0;
     if (sh::Often()) Draw_PassFlags = static_cast<unsigned char>(Draw_PassFlags | 4);

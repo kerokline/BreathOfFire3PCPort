@@ -50,7 +50,7 @@ void __cdecl PartyIdleAction13_Member0(void);      // 0x5226B0: PartyIdleAction1
 // 0x520E30: PartyAction_SideProbes, the pose (+8 - 1) / 2 + 0x42, +0xA = 0xB,
 // +3 = 1.
 void __cdecl PartyAction9_Member1Start(void);
-// 0x520E90 (entry 0 of eleven state tables): unless Cond_ByteFA is 0xF (then
+// 0x520E90 (entry 0 of eleven state tables): unless Scenario_Chapter is 0xF (then
 // Field_State +0x137 = 0 only), the side direction nearer +8 - 5 when |+8 - 3|
 // is greater than |+8 - 5|, else 3 - into +3, Sprite_TurnSense's answer for it
 // into +0xB, +9 = 2, +2 one on.

@@ -34,13 +34,13 @@ The Op column also uses `toggle` for `Flags_Toggle`, which inverts the bit.
 | 137 | set | Area128_TailLeave56 | area_w3c.cpp:258 | Area 128, tail kind 56, state 0xA: flag 0x89 set, then `Field_ChangeArea(0x79, ...)` to area 121. State 0xA is armed by choice answer 0 (`Area128_ChoiceArmTail56`, message 0x49). |
 | 67 | set | Area128_InitPatches | area_w3c.cpp:283 | Area 128 init: when the previous area is 0x79 (121), flag 0x43 is set, 0x42 cleared and the patch chain applied. |
 | 66 | clear | Area128_InitPatches | area_w3c.cpp:284 | Area 128 init, same branch: flag 0x42 cleared when the area is entered from area 121. |
-| 67 | test | Area128_InitPatches | area_w3c.cpp:288 | Area 128 init: with the chapter byte `Cond_ByteFA` above 10 and flag 0x43 set, map cells (0x1F..0x20, 0x39) become 0xC0 and (0x1F..0x20, 0x3A) become 0xA1. |
+| 67 | test | Area128_InitPatches | area_w3c.cpp:288 | Area 128 init: with the chapter byte `Scenario_Chapter` above 10 and flag 0x43 set, map cells (0x1F..0x20, 0x39) become 0xC0 and (0x1F..0x20, 0x3A) become 0xA1. |
 | 152 | set | Area130_TailGiveItem | area_w3c.cpp:394 | Area 130, tail kind 63, step 1: after an item from a six-entry pick is added (step 0, message 0x49), sound 0x106 and flag 0x98 set, then the tail disarmed. |
 | 119 | clear | Area131_TailLeave34 | area_w3c.cpp:503 | Area 131, tail kind 34, state 3: `Field_ScriptFlags ^ 0x16`, tail disarmed, the byte `0x904152` (`ReturnPoint_Away`) = 0, flag 0x77 cleared, `Field_ChangeArea(0x79, ...)` to area 121. Tail 34 is armed by object trigger 15. |
 | 55 | set | Area135_ChoiceFlag37 | area_w3d.cpp:194 | Area 135, choice 3 (`Area135_Choices[3]`): answer 0 sets flag 0x37. |
 | 55 | clear | Area135_ChoiceFlag37 | area_w3d.cpp:196 | Area 135, choice 3: any answer other than 0 clears flag 0x37. |
 | 12 | clear | Area135_ClearFlagC | area_w3d.cpp:206 | Area 135, handler 0 (`Area135_Handlers[0]`): flag 0xC cleared and the tail's sub byte (a count) set to 0. |
-| 12 | test | Area135_StepHook | area_w3d.cpp:566 | Area 135 step hook: in zones 4, 6, 7 (`Cond_ByteFD`) with flag 0xC set and the party near the marker object, `Party_DropIn(0)`. |
+| 12 | test | Area135_StepHook | area_w3d.cpp:566 | Area 135 step hook: in zones 4, 6, 7 (`Area_ZoneId`) with flag 0xC set and the party near the marker object, `Party_DropIn(0)`. |
 | 42 | toggle | Area135_Tail18 | area_w3d.cpp:602 | Area 135, tail kind 18, state 5: when the party is not in the box (`Area135_PartyInBox` 0), flag 0x2A toggled, sound 0x203, a 10-frame wait. |
 | 12 | test | Area135_Tail18 | area_w3d.cpp:615 | Area 135, tail kind 18, state 0xA: flag 0xC set: the count in the tail's sub byte printed into message 0x84. |
 | 12 | set | Area135_Tail18 | area_w3d.cpp:622 | Area 135, tail kind 18, state 0xA: flag 0xC clear: message 0x83 and flag 0xC set. |

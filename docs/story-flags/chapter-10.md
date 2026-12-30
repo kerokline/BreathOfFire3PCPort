@@ -16,7 +16,7 @@ Three files outside the chapter write the fixed row 10: `area_w1f.cpp` (area
 0x4B = 75, a button-press minigame), `effect_5e.cpp` (effect sub-kind 0x24) and
 `area_w2d.cpp` (area 0x62 = 98, through the current row).
 
-"Entrance" below is `Cond_ByteFD`. "Leader kind" is `Party_Members[0].char_id`;
+"Entrance" below is `Area_ZoneId`. "Leader kind" is `Party_Members[0].char_id`;
 "member kind" is a member record's `+0x89`. Event battle names are those of
 [`../boss-fights.md`](../boss-fights.md).
 
@@ -26,7 +26,7 @@ Three files outside the chapter write the fixed row 10: `area_w1f.cpp` (area
   9's flag 33 and starts run 11 at step 0x1E (`scena_sc9b.cpp:302-307`).
   `Scena09_Run11` step 0x1E calls `Party_DropIn(3)` and `Field_SetStatus80`
   (`scena_sc9a.cpp:1343-1347`). The next `Area_Enter` adds one to
-  `Cond_ByteFA` and calls `Scenario_Start(10)` (`mode_flow.cpp:548-556`).
+  `Scenario_Chapter` and calls `Scenario_Start(10)` (`mode_flow.cpp:548-556`).
   Reading, not checked.
 - **`Scenario_Start(10)`** (`title_states.cpp:404`) points `Chapter_FlagRow` at
   `0x903FE0` and zeroes the row's first dword only (flags 0..31,
@@ -43,7 +43,7 @@ All line numbers are `scena_sc9b.cpp` unless the cell names another file.
 
 | Flag | Set by (function, step, file:line) | When | Cleared by | Tested by / what it gates | Kind |
 |---:|---|---|---|---|---|
-| 0 | `Area75_PhaseReached`, `area_w1f.cpp:975` | Area 0x4B's press minigame reached, with `Cond_ByteFA` 0xA: run 5 started at step 0, drop-in 5 | - | nothing found | progress |
+| 0 | `Area75_PhaseReached`, `area_w1f.cpp:975` | Area 0x4B's press minigame reached, with `Scenario_Chapter` 0xA: run 5 started at step 0, drop-in 5 | - | nothing found | progress |
 | 1 | `Area75_PhaseMissed`, `area_w1f.cpp:964` | A round of the minigame missed (early presses, idle frames or the gap) | - | `Area75_TailPresses` state 2, `area_w1f.cpp:643`: counter 0 starts at 0x13, not 0, on a retry | optional |
 | 2 | `Scena10_Run5` step 8, :1787 | After event battle 0x24 (Angler, step 6, :1783): area change into 0x4B | - | `Area75_StepHook`, `area_w1f.cpp:824`: the minigame's trigger while clear | progress |
 | 4 | `EffectKind18Sub24_Start`, `effect_5e.cpp:331` | Effect sub-kind 0x24 when counter 0 reaches 5. Reading: run 1 (counter 0 from 1, steps 0..2) holds it | - | `EnterArea10Body` :391, 392, 406: area 0x52 starts run 1 while clear; area 0x62's call entry and drop-in 1 while set and 8 clear; `Area82_OpenMessageByRowFlag4`, `area_w2a.cpp:481` (message 8 or 3) | progress |

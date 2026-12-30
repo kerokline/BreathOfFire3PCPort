@@ -467,7 +467,7 @@ void MoveCell(U n) {
     case 7: B(::bof3::Img(at::kCards.v) + b % 0x2B) = static_cast<unsigned char>(1 + (v >> 8) % 9); break;
     case 8: B(at::kDigits_addr + b % 3) = static_cast<unsigned char>(static_cast<int>((v >> 8) % 12) - 1); break;
     case 9: B((b & 1) ? Rest4c_Lost_addr : Rest4c_Again_addr) = static_cast<unsigned char>((b & 2) ? 0 : b); break;
-    case 10: B(AreaW0c_TailState_addr) = b; break;
+    case 10: B(FieldTail_State_addr) = b; break;
     default: break;
     }
 }

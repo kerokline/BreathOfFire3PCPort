@@ -33,7 +33,7 @@ namespace at {
 constexpr std::uint32_t kRun = 0x8034E4;        // s8: MoveScript_Var7, which scene
 // kStep: now MoveScript_PartyRecords[0x65] (symbols.toml). u8: the scene's step
 constexpr std::uint32_t kTimer = 0x8034E6;      // u16: a countdown the runs keep
-// kCondFD: now Cond_ByteFD (symbols.toml). Cond_ByteFD
+// kCondFD: now Area_ZoneId (symbols.toml). Area_ZoneId
 constexpr std::uint32_t kCounters = 0x903848;   // four script counters (MoveScript_CounterOps)
 inline auto& kEffectSlot = SharedScratch;  // u8 (a word in Scena10_SpriteOp): the slot just taken
 constexpr std::uint32_t kEffectSlot_addr = SharedScratch_addr; // kEffectSlot's address, for the raw accessors that take one
@@ -54,7 +54,7 @@ constexpr std::uint32_t kEffects = 0x7E11E0;    // Effect_Objects: records of 0x
 constexpr std::uint32_t kEffectStride = 0x80;
 // kAngleX: now Camera_Angles (symbols.toml). s16 Camera_Angles +0
 // kAngleY: now Camera_Angles[1] (symbols.toml). s16 Camera_Angles +2
-constexpr std::uint32_t kAngleFB = 0x929ECC;    // s16 Cond_AngleFB
+constexpr std::uint32_t kAngleFB = 0x929ECC;    // s16 Camera_Yaw
 // kMemberCount: now Field_MemberCount (symbols.toml). u8 Field_MemberCount
 // kHold: now Field_Kind2Hold (symbols.toml). Field_Kind2Hold
 // kObjTrio: now Party_Members (symbols.toml). Party_Members: records of 0x14C
@@ -74,7 +74,7 @@ constexpr std::uint32_t kKind2ZHigh = 0x905E62; // u16: Field_Kind2Z's whole par
 // kSprite0X: now Sprite_Objects record 0 x (records::SpriteObject).
 // kSprite0Z: now Sprite_Objects record 0 z (records::SpriteObject).
 // kSpriteCurrent: now Sprite_Current (symbols.toml). unsigned char *Sprite_Current
-// kF3Divisor: now MoveScript_F3Divisor (symbols.toml). u16 MoveScript_F3Divisor
+// kF3Divisor: now MapView_FollowStep (symbols.toml). u16 MapView_FollowStep
 // kClutDirty: now Gfx_ClutStripDirty (symbols.toml). Gfx_ClutStripDirty
 // kFrameCounter: now Frame_Counter (symbols.toml). Frame_Counter
 // kByte937F98: now Area_EnterTransition (symbols.toml). u8 set 0xFF / 1 beside the area changes

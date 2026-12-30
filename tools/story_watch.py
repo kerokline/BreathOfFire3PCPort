@@ -9,7 +9,7 @@
 Run it beside the game (BOF3.exe or bof3x.exe; it waits for one). Each change
 is one line on the console and one row of the log:
 
-    chapter     the chapter byte (Cond_ByteFA 0x8034E0)
+    chapter     the chapter byte (Scenario_Chapter 0x8034E0)
     status      Field_StatusBits 0x8034E1 bit 7, "the next chapter starts at the next area"
     run, step   the chapter's run (0x8034E4) and, with --steps, its step (0x8034E5)
     area        Game_AreaNumber 0x904EFC

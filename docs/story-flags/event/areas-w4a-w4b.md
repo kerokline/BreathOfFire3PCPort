@@ -19,7 +19,7 @@ and `Area172_ChoiceFlag12` (`area_w4b.cpp:1028`) tests bit 0x12 of
 `0x904030..0x904057` was found in either file.
 
 `Op` uses a fourth value, `toggle`, for the `Flags_Toggle` sites: the flag's bit
-is inverted, so the code both reads and writes it. `Cond_ByteFD` and
+is inverted, so the code both reads and writes it. `Area_ZoneId` and
 `Cond_ByteFE` below are bytes the code compares or writes; their meaning is not
 settled here. `Field_ChangeArea(a, ...)` names its first argument, the target
 area, in decimal.
@@ -38,29 +38,29 @@ call sites of `ChangeIfCounter3`, and placed `area_w4b.cpp:836` in
 | 140 | clear | Area152_Init | area_w4a.cpp:106 | Same init (flag 0x8C). |
 | 141 | clear | Area152_Init | area_w4a.cpp:107 | Same init (flag 0x8D). |
 | 142 | clear | Area152_Init | area_w4a.cpp:108 | Same init (flag 0x8E). |
-| 76 | test | Area167_HeightBy4B4C | area_w4a.cpp:896 | Area 167 script handler 2, `Cond_ByteFD` 2: flag 0x4C set sends the movement script to +3 = 5, position 0xFFFE. |
+| 76 | test | Area167_HeightBy4B4C | area_w4a.cpp:896 | Area 167 script handler 2, `Area_ZoneId` 2: flag 0x4C set sends the movement script to +3 = 5, position 0xFFFE. |
 | 76 | clear | Area167_HeightBy4B4C | area_w4a.cpp:897 | Same branch: 0x4C cleared once consumed (a one-shot set by `Area167_Tail32` case 5). |
-| 75 | test | Area167_HeightBy4B4C | area_w4a.cpp:902 | `Cond_ByteFD` 2, 0x4C clear: flag 0x4B clear puts the object's height at 0xFDC0. |
-| 76 | test | Area167_HeightBy4B4C | area_w4a.cpp:909 | `Cond_ByteFD` 1: flag 0x4C set sends the script to +3 = 4, position 0xFFFE. |
+| 75 | test | Area167_HeightBy4B4C | area_w4a.cpp:902 | `Area_ZoneId` 2, 0x4C clear: flag 0x4B clear puts the object's height at 0xFDC0. |
+| 76 | test | Area167_HeightBy4B4C | area_w4a.cpp:909 | `Area_ZoneId` 1: flag 0x4C set sends the script to +3 = 4, position 0xFFFE. |
 | 76 | clear | Area167_HeightBy4B4C | area_w4a.cpp:910 | Same branch: 0x4C cleared. |
-| 75 | test | Area167_HeightBy4B4C | area_w4a.cpp:915 | `Cond_ByteFD` 1: flag 0x4B set puts the height at 0x9C0; otherwise the height falls to 0x3C0. |
+| 75 | test | Area167_HeightBy4B4C | area_w4a.cpp:915 | `Area_ZoneId` 1: flag 0x4B set puts the height at 0x9C0; otherwise the height falls to 0x3C0. |
 | 75 | toggle | Area167_Toggle4BUnlessLow | area_w4a.cpp:934 | Area 167 handler 3: unless the object's height is 0x3C0, flag 0x4B is inverted. |
 | 75 | test | Area167_Skip3Unless4B | area_w4a.cpp:940 | Area 167 handler 4: flag 0x4B clear skips 3 bytes of the movement script. |
-| 74 | test | Area167_HeightBy48To4A | area_w4a.cpp:951 | Area 167 handler 5, `Cond_ByteFD` 2: flag 0x4A set sends the script to +3 = 7 or 8 (by the entry zone), position 0xFFFE. |
+| 74 | test | Area167_HeightBy48To4A | area_w4a.cpp:951 | Area 167 handler 5, `Area_ZoneId` 2: flag 0x4A set sends the script to +3 = 7 or 8 (by the entry zone), position 0xFFFE. |
 | 74 | clear | Area167_HeightBy48To4A | area_w4a.cpp:952 | Same branch: 0x4A cleared once consumed (a one-shot set by `Area167_Tail32` case 9). |
-| 72 | test | Area167_HeightBy48To4A | area_w4a.cpp:958 | `Cond_ByteFD` 2, 0x4A clear: flag 0x48 clear chooses a height by flag 0x49. |
+| 72 | test | Area167_HeightBy48To4A | area_w4a.cpp:958 | `Area_ZoneId` 2, 0x4A clear: flag 0x48 clear chooses a height by flag 0x49. |
 | 73 | test | Area167_HeightBy48To4A | area_w4a.cpp:959 | Same branch: 0x49 set gives height 0xFDC0, clear gives 0x9C0. |
-| 74 | test | Area167_HeightBy48To4A | area_w4a.cpp:966 | `Cond_ByteFD` 1: flag 0x4A set sends the script to +3 = 7, position 0xFFFE. |
+| 74 | test | Area167_HeightBy48To4A | area_w4a.cpp:966 | `Area_ZoneId` 1: flag 0x4A set sends the script to +3 = 7, position 0xFFFE. |
 | 74 | clear | Area167_HeightBy48To4A | area_w4a.cpp:967 | Same branch: 0x4A cleared. |
-| 73 | test | Area167_HeightBy48To4A | area_w4a.cpp:972 | `Cond_ByteFD` 1: flag 0x49 clear gives height 0x9C0; else 0x3C0. |
-| 72 | set | Area167_Flags48By49 | area_w4a.cpp:994 | Area 167 handler 6, unless height is 0x3C0: `Cond_ByteFD` 1 sets 0x48 ... |
+| 73 | test | Area167_HeightBy48To4A | area_w4a.cpp:972 | `Area_ZoneId` 1: flag 0x49 clear gives height 0x9C0; else 0x3C0. |
+| 72 | set | Area167_Flags48By49 | area_w4a.cpp:994 | Area 167 handler 6, unless height is 0x3C0: `Area_ZoneId` 1 sets 0x48 ... |
 | 73 | clear | Area167_Flags48By49 | area_w4a.cpp:995 | ... and clears 0x49. |
-| 72 | clear | Area167_Flags48By49 | area_w4a.cpp:997 | `Cond_ByteFD` 2 clears 0x48 ... |
+| 72 | clear | Area167_Flags48By49 | area_w4a.cpp:997 | `Area_ZoneId` 2 clears 0x48 ... |
 | 73 | set | Area167_Flags48By49 | area_w4a.cpp:998 | ... and sets 0x49. |
-| 72 | clear | Area167_Flags48By49 | area_w4a.cpp:1000 | `Cond_ByteFD` 3 clears both 0x48 ... |
+| 72 | clear | Area167_Flags48By49 | area_w4a.cpp:1000 | `Area_ZoneId` 3 clears both 0x48 ... |
 | 73 | clear | Area167_Flags48By49 | area_w4a.cpp:1001 | ... and 0x49. Other values change neither. |
 | 70 | set | Area167_Tail32 | area_w4a.cpp:1089 | Tail kind 32 state 1, once script variable 6 is 0x18: flag 0x46 set, then `Field_ChangeArea(149, ...)`. |
-| 75 | toggle | Area167_Tail32 | area_w4a.cpp:1112 | Tail kind 32 state 0xB, variable 6 0x74: `Field_ChangeArea(167, ...)` (entry by `Cond_ByteFD` 2 or not), then flag 0x4B inverted. |
+| 75 | toggle | Area167_Tail32 | area_w4a.cpp:1112 | Tail kind 32 state 0xB, variable 6 0x74: `Field_ChangeArea(167, ...)` (entry by `Area_ZoneId` 2 or not), then flag 0x4B inverted. |
 | 76 | set | Area167_Tail32 | area_w4a.cpp:1113 | Same state: flag 0x4C set (consumed by `Area167_HeightBy4B4C`). |
 | 72 | clear | Area167_Tail32 | area_w4a.cpp:1138 | Tail kind 32 state 0x18, variable 6 0x54, variable 5 = 0: `Field_ChangeArea(167, ..., 5)`, 0x48 cleared ... |
 | 73 | clear | Area167_Tail32 | area_w4a.cpp:1139 | ... and 0x49 cleared. |
@@ -71,7 +71,7 @@ call sites of `ChangeIfCounter3`, and placed `area_w4b.cpp:836` in
 | 74 | set | Area167_Tail32 | area_w4a.cpp:1150 | Same state, every way: flag 0x4A set (consumed by `Area167_HeightBy48To4A`). |
 | 144 | set | Area167_Tail32 | area_w4a.cpp:1167 | Tail kind 32 state 0x20, countdown done: flag 0x90 set, `Field_ChangeArea(168, ...)`, `Field_ScriptFlags2` bit 6 set. Reached from state 0x1E, which `Area167_Init` arms. |
 | var | toggle | Area167_CellHook | area_w4a.cpp:1205 | Area 167 cell hook: when the leader's cell and facing match the one record of `Area167_Switch` (0x63C594), the flag number is that record's byte +3, read from the image's data; the flag is inverted and tail kind 32 armed at state 5. |
-| 143 | test | Area167_Init | area_w4a.cpp:1216 | Area 167 init, `Cond_ByteFD` 0: needs flag 0x8F set ... |
+| 143 | test | Area167_Init | area_w4a.cpp:1216 | Area 167 init, `Area_ZoneId` 0: needs flag 0x8F set ... |
 | 144 | test | Area167_Init | area_w4a.cpp:1217 | ... and 0x90 clear; then camera distance 0x980 and tail kind 32 armed at state 0x1E (which ends by setting 0x90). |
 | 116 | set | HealStates | area_w4b.cpp:240 | Shared tail states 1..3 of areas 169 (tail kind 47) and 171 (tail kind 48): after sound 0x202, `Party_HealJoined`, message 1 closed, flag 0x74 set and the tail ends. |
 | var | set | ChangeIfCounter3 | area_w4b.cpp:270 | Area 170 tail kind 37 helper: when counter 3 equals the given count, sets the flag passed in, then `Field_ChangeArea(170, ...)`. Its six callers pass 0x55, 0x56 or 0x57 (rows below). |
@@ -83,22 +83,22 @@ call sites of `ChangeIfCounter3`, and placed `area_w4b.cpp:836` in
 | 87 | set | Area170_Tail37 | area_w4b.cpp:491 | State 26, count 0x64: flag 0x57, change to area 170 entry 0x8B. |
 | 143 | set | Area168_ChoiceFlag8FArm59 | area_w4b.cpp:337 | Area 168 choice 5, answer 0: flag 0x8F set, tail kind 59 armed at state 0 (which then changes to area 167, entry 0x89). |
 | 145 | set | Area168_Tail59 | area_w4b.cpp:378 | Area 168 tail kind 59 state 11, once counter 0 is 1: sound 0x204, flag 0x91 set. Reached from choice 6 (state 10, `Kind2_Place(0)`). |
-| 116 | clear | Area169_InitClearFlag74 | area_w4b.cpp:399 | Area 169 init: `Cond_ByteFD` not 1 clears 0x74. |
-| 116 | test | Area169_ArriveHook | area_w4b.cpp:427 | Area 169 arrive hook: `Cond_ByteFD` 1 and 0x74 clear arms the heal tail (kind 47); set means no heal. |
+| 116 | clear | Area169_InitClearFlag74 | area_w4b.cpp:399 | Area 169 init: `Area_ZoneId` not 1 clears 0x74. |
+| 116 | test | Area169_ArriveHook | area_w4b.cpp:427 | Area 169 arrive hook: `Area_ZoneId` 1 and 0x74 clear arms the heal tail (kind 47); set means no heal. |
 | 87 | clear | Area170_Tail37 | area_w4b.cpp:495 | Tail kind 37 state 29, counter 3 at 0: `Field_ScriptFlags` \|= 0x1010, flag 0x57 cleared, state 53. |
 | 85 | clear | Area170_Tail37 | area_w4b.cpp:500 | State 30 (where every `ChangeIfCounter3` leads), counter 3 at 0: 0x55, 0x56, 0x57 all cleared, tail ended. |
 | 86 | clear | Area170_Tail37 | area_w4b.cpp:501 | Same state: 0x56 cleared. |
 | 87 | clear | Area170_Tail37 | area_w4b.cpp:502 | Same state: 0x57 cleared. |
-| 126 | set | Area170_StepHook | area_w4b.cpp:633 | Area 170 step hook, `Cond_ByteFD` 5, step on the second set of edges: tail kind 37 armed at 20 (0x14), flag 0x7E set, `Field_ScriptFlags` &= 0xEFEF. |
+| 126 | set | Area170_StepHook | area_w4b.cpp:633 | Area 170 step hook, `Area_ZoneId` 5, step on the second set of edges: tail kind 37 armed at 20 (0x14), flag 0x7E set, `Field_ScriptFlags` &= 0xEFEF. |
 | 126 | test | Area170_StepHook | area_w4b.cpp:637 | Same hook: flag 0x7E set stops the two exact-position checks that arm state 50 (pose 7) or write state 60 (pose 3). |
 | 126 | clear | Area170_Trigger19 | area_w4b.cpp:654 | Area 170 object trigger 19: tail kind 37 armed at 40, flag 0x7E cleared. |
 | 103 | set | Area170_Trigger20 | area_w4b.cpp:660 | Area 170 object trigger 20: flag 0x67 set, nothing else. |
 | 121 | test | Area170_Trigger56 | area_w4b.cpp:672 | Area 170 object trigger 56: flag 0x79 clear tries `Inventory_Add(1, 0x4B, 1)`; set gives system message 1. |
 | 121 | set | Area170_Trigger56 | area_w4b.cpp:674 | Item added: flag 0x79 set, message 0x22, sound 0x106. Not added: system message 3, flag stays clear. A one-time item pick-up. |
 | 115 | set | Area171_Leader89Gate | area_w4b.cpp:715 | Area 171 handler 0: leader's +0x89 is 5 and Momo's weapon `CharacterRecords[5]` +0x12 (0x903DB6) is 0x4B: flag 0x73 set, map cells (2..3, 0x21..0x22) rewritten (0xC0 / 0). |
-| 116 | clear | Area171_InitClearFlag74 | area_w4b.cpp:739 | Area 171 init: `Cond_ByteFD` not 3 clears 0x74. |
-| 115 | test | Area171_StepHook | area_w4b.cpp:793 | Area 171 step hook, `Cond_ByteFD` 2: flag 0x73 clear lets a step onto map byte 0x89 arm tail kind 48 at 20 (message 2); set disables it. |
-| 116 | test | Area171_ArriveHook | area_w4b.cpp:813 | Area 171 arrive hook: `Cond_ByteFD` 3 and 0x74 clear arms the heal tail (kind 48). |
+| 116 | clear | Area171_InitClearFlag74 | area_w4b.cpp:739 | Area 171 init: `Area_ZoneId` not 3 clears 0x74. |
+| 115 | test | Area171_StepHook | area_w4b.cpp:793 | Area 171 step hook, `Area_ZoneId` 2: flag 0x73 clear lets a step onto map byte 0x89 arm tail kind 48 at 20 (message 2); set disables it. |
+| 116 | test | Area171_ArriveHook | area_w4b.cpp:813 | Area 171 arrive hook: `Area_ZoneId` 3 and 0x74 clear arms the heal tail (kind 48). |
 | 78 | clear | Area172_ClearFlag4E | area_w4b.cpp:836 | Area 172 handler 0 (choice 1): flag 0x4E cleared, nothing else. |
 | 78 | set | Area172_Tail35 | area_w4b.cpp:1050 | Area 172 tail kind 35 state 1, counter 3 at 0x14: flag 0x4E set, `Field_ChangeArea(172, ..., 0x83)`. |
 | 78 | set | Area172_Tail35 | area_w4b.cpp:1060 | State 6 (from choice 0 when chapter row 14 flag 0x12 is set), counter 3 at 0x14: flag 0x4E set, change to area 172 entry 0x82. |
@@ -114,7 +114,7 @@ only saves 20, 21 and 22 (chapters 14, 10, 15) carry any of these flags.
   (those helpers' banks not checked). Not set in any save.
 - **72 (0x48) and 73 (0x49)**: a pair that records one of three states of an
   area 167 object (both clear, 0x48 only, 0x49 only), written by handler 6 by
-  `Cond_ByteFD` and by tail state 0x18 by script variable 5; read by handler 5
+  `Area_ZoneId` and by tail state 0x18 by script variable 5; read by handler 5
   to pick the object's height. Reading, not checked: the position of a movable
   part of area 167. 73 is set in saves 20..22; 72 is not.
 - **74 (0x4A)**: one-shot set by tail state 0x18 after an area change
@@ -141,7 +141,7 @@ only saves 20, 21 and 22 (chapters 14, 10, 15) carry any of these flags.
   area 171. Set in saves 20..22.
 - **116 (0x74)**: "the party was healed here". Set by the shared heal states
   of areas 169 and 171; tested by both arrive hooks so the heal runs once;
-  cleared by area 169's init unless `Cond_ByteFD` is 1 and area 171's unless it
+  cleared by area 169's init unless `Area_ZoneId` is 1 and area 171's unless it
   is 3. Not set in any save (consistent with it being cleared on re-entry,
   reading, not checked).
 - **117 (0x75), 118 (0x76), 139..142 (0x8B..0x8E)**: cleared by area 152's init
@@ -153,7 +153,7 @@ only saves 20, 21 and 22 (chapters 14, 10, 15) carry any of these flags.
   cleared by object trigger 19 (tail state 40); while set, two exact-position
   checks in the same hook are off. Set in saves 20..22.
 - **143 (0x8F)**: set by area 168 choice 5 (answer 0) before the change to area
-  167; with 0x90 clear and `Cond_ByteFD` 0 it makes area 167's init start tail
+  167; with 0x90 clear and `Area_ZoneId` 0 it makes area 167's init start tail
   state 0x1E. Also tested by `effect_5f.cpp:770` (event bank). Set in saves
   20..22.
 - **144 (0x90)**: set at the end of that area 167 sequence (tail state 0x20,
@@ -175,7 +175,7 @@ only saves 20, 21 and 22 (chapters 14, 10, 15) carry any of these flags.
   uses (reading, not checked).
 - `ChangeIfCounter3` (`area_w4b.cpp:270`) is resolved by its six callers to
   85, 86 and 87; no other caller exists in the file.
-- `Cond_ByteFD` gates most of these sites (values 0..5). Its meaning (a
+- `Area_ZoneId` gates most of these sites (values 0..5). Its meaning (a
   scenario sub-state or a visit counter) is not settled from these files.
 - The other-file sites named above (`area_w3f`, `area_w3g`, `area_w4e`,
   `area_w4f`, `scena_sc13`) were found by a number search only; their helpers'

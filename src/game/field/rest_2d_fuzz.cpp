@@ -325,7 +325,7 @@ void SeedRecords(unsigned char master) {
 
 void SeedMaster() {
     const auto master = static_cast<unsigned char>(PickOf(0xB, 0xC, 0xD, 0xE, 3, 5, 9, sh::Next() % 0x14, sh::Next()));
-    B(AreaW0c_TailSub_addr) = master;
+    B(FieldTail_Arg_addr) = master;
     SeedRecords(master);
     B(Rest2d_Cursor_addr) = static_cast<unsigned char>(sh::Next() % 3);
     B(Rest2d_Answer_addr) = static_cast<unsigned char>(PickOf(0, 1, 0, 1, sh::Next()));
@@ -382,7 +382,7 @@ void Seed(unsigned k) {
     case 0x5873C0:   // a member gaining: the cursor's record this master's half the time, around g = 3
         if (sh::Half()) {
             unsigned char* const rec = sh::Mem(CharacterRecords_addr + Party_Members[B(Rest2d_Cursor_addr)].char_index * at::kRecordStride);
-            rec[0x1F] = B(AreaW0c_TailSub_addr);
+            rec[0x1F] = B(FieldTail_Arg_addr);
             rec[0xA] = static_cast<unsigned char>(rec[0x88] + PickOf(2, 3, 4, 6, 9, 0x80));
             if (sh::Half()) Field_Request = 0;
         }
@@ -449,8 +449,8 @@ void Disturb(U h) {
     case 0: B(AreaW3f_AnswerMarkD1_addr) = static_cast<unsigned char>(v); break;
     case 1: B(Rest2d_Answer_addr) = static_cast<unsigned char>(v & 1 ? v >> 1 : (v >> 1) & 1); break;
     case 2: B(Rest2d_Cursor_addr) = static_cast<unsigned char>(v % 3); break;
-    case 3: B(AreaW0c_TailSub_addr) = static_cast<unsigned char>(v & 1 ? 0xB + (v >> 1) % 4 : v >> 1); break;
-    case 4: sh::Mem(CharacterRecords_addr + ((v >> 2) % 8) * at::kRecordStride)[0x1F] = static_cast<unsigned char>(v & 1 ? B(AreaW0c_TailSub_addr) : v >> 2); break;
+    case 3: B(FieldTail_Arg_addr) = static_cast<unsigned char>(v & 1 ? 0xB + (v >> 1) % 4 : v >> 1); break;
+    case 4: sh::Mem(CharacterRecords_addr + ((v >> 2) % 8) * at::kRecordStride)[0x1F] = static_cast<unsigned char>(v & 1 ? B(FieldTail_Arg_addr) : v >> 2); break;
     case 5: Field_Request = static_cast<unsigned char>(v & 1 ? 2 : v >> 1); break;
     case 6: Field_MemberCount = static_cast<unsigned char>(v % 4); break;
     case 7: B(::bof3::Img(at::kMenuTimer.v)) = static_cast<unsigned char>(v % 3 == 0 ? 0 : v); break;

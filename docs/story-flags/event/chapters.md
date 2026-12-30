@@ -62,8 +62,8 @@ of save 20).
 | 69 | clear | Scena09_Run15 | scena_sc9a.cpp:1497 | Chapter 9 run 15 step 0x46 (when `Party_Members[1]` byte 0x137 is not 3): message 0x87, step 0x47; also sets chapter 6's flag 62 (row 6, `+0x30`). |
 | 64 | set | Scena09_Run15 | scena_sc9a.cpp:1660 | Chapter 9 run 15 step 0x7E, counter 0 = 5: script byte xor 0x80, step 0x7F, then `ChangeArea(0x3B, ...)`. |
 | 51 | set | Scena09_Run15 | scena_sc9a.cpp:1729 | Chapter 9 run 15 step 0x96, after step 0x95 set chapter flag 0x23 and changed into area 0x2D: set, draw pass 0x1F, run ends. |
-| 79 | set | EnterArea10Body | scena_sc9b.cpp:412 | Chapter 10 area entry, area 0x69, `Cond_ByteFD` 0, chapter flag 0x35 clear. |
-| 79 | clear | Scena10_Run12 | scena_sc9b.cpp:1866 | Chapter 10 run 12 step 2, after the shake timer. Run 12 is started by `Scena10_ArriveHook` in area 0x69 (`:2366-2372`, `Cond_ByteFD` 0, chapter flag 0x35 clear, z cell above 0x1C); its step 5 sets chapter flag 0x35, so the entry stops setting 79 afterwards. |
+| 79 | set | EnterArea10Body | scena_sc9b.cpp:412 | Chapter 10 area entry, area 0x69, `Area_ZoneId` 0, chapter flag 0x35 clear. |
+| 79 | clear | Scena10_Run12 | scena_sc9b.cpp:1866 | Chapter 10 run 12 step 2, after the shake timer. Run 12 is started by `Scena10_ArriveHook` in area 0x69 (`:2366-2372`, `Area_ZoneId` 0, chapter flag 0x35 clear, z cell above 0x1C); its step 5 sets chapter flag 0x35, so the entry stops setting 79 afterwards. |
 | 67 | set | Scena10_ArriveHook | scena_sc9b.cpp:2362 | Chapter 10 arrive hook, area 0x3A, chapter flag 8 set and 9 clear, z at or above 0x300000, x cell near 0x1C: sets chapter flag 9 and event flag 67, counter 0 = 0xA. |
 | 41 | set | Scena12_Run5 | scena_sc12.cpp:815 | Chapter 12 run 5 step 0x16, counter 0 = 0xA: run ends, then flag 41 set, chapter flag 20 cleared, an effect of kind 0x77. |
 | 67 | set | Scena13_Start | scena_sc13.cpp:183 | Chapter 13 start (state 0): script bit 0x40, pass 0x1F, party pass, call A 0, then 67 set. |
@@ -73,12 +73,12 @@ of save 20).
 | 138 | set | Scena14_Run1 | scena_sc13.cpp:1712 | Chapter 14 run 1 steps 0x14 and 0x19, both paths, after the area change into 0xC1. Step 0x19 also sets chapter flags 2 and 3 and uses entrance 0x84. |
 | 70 | set | Scena14_Run4 | scena_sc13.cpp:2114 | Chapter 14 run 4 step 0xE: set before `ChangeArea(0x95, ...)`. |
 | 78 | set | Scena14_Run6 | scena_sc13.cpp:2401 | Chapter 14 run 6 step 1, counter 3 = 0x14: set before `ChangeArea(0xAC, ...)`. |
-| 122 | test | Scena14_ArriveHook | scena_sc13.cpp:2889 | Chapter 14 arrive hook, area 0x8D, `Cond_ByteFD` 1: only with 122 set, run 7 starts at step 3 (chapter flag 25 clear) or step 4 (25 set, 26 clear), each in a position box. |
+| 122 | test | Scena14_ArriveHook | scena_sc13.cpp:2889 | Chapter 14 arrive hook, area 0x8D, `Area_ZoneId` 1: only with 122 set, run 7 starts at step 3 (chapter flag 25 clear) or step 4 (25 set, 26 clear), each in a position box. |
 | 119 | clear | Scena15_Run1 | scena_sc15.cpp:571 | Chapter 15 run 1 step 0x14 (not 0x19): cleared, `ReturnPoint_Away` zeroed, `ChangeArea(0xC1, ..., 0x83)`. Same shape as chapter 14's run 1. |
 | 138 | set | Scena15_Run1 | scena_sc15.cpp:580 | Chapter 15 run 1 steps 0x14 and 0x19, both paths. Step 0x19 also sets row 14's flags 2 and 3 (`+0x70`, lines 575-576) and uses entrance 0x84. |
 | 129 | test | Scena15_Run3 | scena_sc15.cpp:665 | Chapter 15 run 3 step 4: waits (returns each frame) until 129 is set, then places effect 0x13 and goes to step 5. |
 | 88 | set | Scena15_Run6 | scena_sc15.cpp:1520 | Chapter 15 run 6 step 0x29: chapter flag 21 (0x15) set, then 88 set, then `ChangeArea(0xAD, ..., 0)`, music 0xA1. |
-| 129 | test | Scena15_StepHook | scena_sc15.cpp:1713 | Chapter 15 step hook, area 0xAD, `Cond_ByteFD` 2: only while 129 is clear, x cell above 0x2C and z cell 0x78..0x7F start run 3 at step 0. |
+| 129 | test | Scena15_StepHook | scena_sc15.cpp:1713 | Chapter 15 step hook, area 0xAD, `Area_ZoneId` 2: only while 129 is clear, x cell above 0x2C and z cell 0x78..0x7F start run 3 at step 0. |
 | 146 | set | Scena17_EndReturn | scena_sc15.cpp:2684 | Chapter 17 end step 0, the return after the ending: 146 set, then row 15's flags 9..22 cleared (`+0x78`, line 2685), area 0x8F, chapter byte 15. |
 | 28 | set | Effect_HoldFlag1C | scena_sx2.cpp:104 | Not chapter code: any chapter. Takes a free effect record as kind 4 for `frames` frames, then sets 28. No free record: nothing, 28 not set. The clear is in `EffectKind04_HoldTick` (not in these files), per the comment at line 90. |
 

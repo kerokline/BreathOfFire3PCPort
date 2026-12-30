@@ -16845,7 +16845,7 @@ pc	kind	target
 0x663B00	code	MoveCmd_Op88Fade
 0x663B04	code	MoveCmd_Op87Start
 0x663B08	code	MoveCmd_Op87Fade
-0x663B30	code	EventCond_ByteFA
+0x663B30	code	EventCond_Chapter
 0x663B34	code	EventCond_Area
 0x663B38	code	EventCond_Flag
 0x663B3C	code	EventCond_Counter0
@@ -16853,7 +16853,7 @@ pc	kind	target
 0x663B44	code	EventCond_Counter2
 0x663B48	code	EventCond_Counter3
 0x663B4C	code	EventCond_Run
-0x663B50	code	EventCond_ByteFD
+0x663B50	code	EventCond_Zone
 0x663B54	code	EventCond_Status1
 0x663B5C	code	EventCond_LeaderId
 0x663B60	code	EventCond_StoryFlag

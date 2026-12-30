@@ -118,8 +118,8 @@ bool Pressed20() { return (B(::bof3::Img(Input_Pressed_addr)) & Sigma(0x20)) != 
 // at state 0.
 extern "C" void __cdecl Area75_ArmTail30(void) {
     AH_CALL(ScriptFlags_Set40)();
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 0x1E;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 0x1E;
+    B(::bof3::Img(FieldTail_State_addr)) = 0;
 }
 
 // original 0x40D7F0 (choice 4 = handler 2): object B's index = the active
@@ -268,7 +268,7 @@ extern "C" void __cdecl Area75_ChoiceStart14(void) {
         return;
     }
     SetMessage(0x19);
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0x14;
+    B(::bof3::Img(FieldTail_State_addr)) = 0x14;
     B(::bof3::Img(at::kCounter0.v)) = 0x15;
 }
 
@@ -280,7 +280,7 @@ extern "C" void __cdecl Area75_ChoiceStartF(void) {
         return;
     }
     SetMessage(0xFFFF);
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0xF;
+    B(::bof3::Img(FieldTail_State_addr)) = 0xF;
     SetWord(Mem(::bof3::Img(at::kTailTimer.v)), 0x1E);
     B(::bof3::Img(at::kCounter0.v)) = 0x14;
 }
@@ -295,18 +295,18 @@ extern "C" void __cdecl Area75_ChoiceStartF(void) {
 // player's, the two at once) by counter 0; 0xF a timer back to 4; 0x14 / 0x15
 // a round of both from a choice; 0x1E the counts' words bumped.
 extern "C" void __cdecl Area75_TailPresses(void) {
-    auto cl = B(::bof3::Img(AreaW0c_TailState_addr));
+    auto cl = B(::bof3::Img(FieldTail_State_addr));
     switch (static_cast<signed char>(cl)) {
     case 0:
         AH_CALL(Transition_Start)(0);
         cl = 1;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = cl;
+        B(::bof3::Img(FieldTail_State_addr)) = cl;
         break;
     case 1:
         if (Transition_Busy != 0) break;
         Draw_PassFlags = 0;
         cl = 2;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = cl;
+        B(::bof3::Img(FieldTail_State_addr)) = cl;
         break;
     case 2: {
         AH_CALL(Flags_Set)(Mem(::bof3::Img(Cond_Flags_addr) + 0xa0), 0x41);
@@ -314,7 +314,7 @@ extern "C" void __cdecl Area75_TailPresses(void) {
         B(::bof3::Img(Area_MusicTrack_addr)) = 0x58;
         const unsigned char set = AH_CALL(Flags_Test)(Mem(::bof3::Img(Cond_Flags_addr) + 0x50), 1);
         cl = 3;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = cl;
+        B(::bof3::Img(FieldTail_State_addr)) = cl;
         B(::bof3::Img(at::kCounter0.v)) = set != 0 ? 0x13 : 0;
         break;
     }
@@ -323,13 +323,13 @@ extern "C" void __cdecl Area75_TailPresses(void) {
         Draw_PassFlags = 0x1F;
         AH_CALL(Transition_Start)(1);
         cl = 4;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = cl;
+        B(::bof3::Img(FieldTail_State_addr)) = cl;
         break;
     case 4:
         if (Transition_Busy != 0) break;
         cl = 5;
         B(::bof3::Img(at::kCounter0.v)) = 1;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = cl;
+        B(::bof3::Img(FieldTail_State_addr)) = cl;
         break;
     case 5: {
         if (B(::bof3::Img(at::kCounter0.v)) != 3) break;
@@ -343,7 +343,7 @@ extern "C" void __cdecl Area75_TailPresses(void) {
         AH_CALL(Sprite_EnsureAnimation)(2);
         Sprite_Current[0x2A] = 1;
         cl = 6;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = cl;
+        B(::bof3::Img(FieldTail_State_addr)) = cl;
         break;
     }
     case 6:
@@ -351,21 +351,21 @@ extern "C" void __cdecl Area75_TailPresses(void) {
         cl = 7;
         B(::bof3::Img(AreaW1f_Phase_addr)) = 0;
         B(::bof3::Img(at::kCounter0.v)) = static_cast<unsigned char>(B(::bof3::Img(at::kCounter0.v)) + 1);
-        B(::bof3::Img(AreaW0c_TailState_addr)) = cl;
+        B(::bof3::Img(FieldTail_State_addr)) = cl;
         break;
     case 7:
         if (B(::bof3::Img(at::kCounter0.v)) != 6) break;
         cl = 8;
         B(::bof3::Img(AreaW1f_Phase_addr)) = 2;
         B(::bof3::Img(AreaW1f_Move_addr)) = 1;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = cl;
+        B(::bof3::Img(FieldTail_State_addr)) = cl;
         break;
     case 8:
         if (Word(Mem(::bof3::Img(AreaW1f_PlayerCounter_addr))) > 0x578) break;
         cl = 9;
         B(::bof3::Img(AreaW1f_Phase_addr)) = 0;
         B(::bof3::Img(at::kCounter0.v)) = static_cast<unsigned char>(B(::bof3::Img(at::kCounter0.v)) + 1);
-        B(::bof3::Img(AreaW0c_TailState_addr)) = cl;
+        B(::bof3::Img(FieldTail_State_addr)) = cl;
         break;
     case 9: {
         if (B(::bof3::Img(at::kCounter0.v)) != 9) break;
@@ -374,19 +374,19 @@ extern "C" void __cdecl Area75_TailPresses(void) {
         cl = 0xA;
         Field_Request = 2;
         B(::bof3::Img(AreaW1f_PressFlags_addr)) = flags;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = cl;
+        B(::bof3::Img(FieldTail_State_addr)) = cl;
         break;
     }
     case 0xA:
         if (Field_Request == 2) break;
         OpenMoveA();
         cl = 0xB;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = cl;
+        B(::bof3::Img(FieldTail_State_addr)) = cl;
         break;
     case 0xB:
         if (CounterGap() <= 0x96) break;
         cl = 0xC;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = cl;
+        B(::bof3::Img(FieldTail_State_addr)) = cl;
         B(::bof3::Img(at::kCounter0.v)) = static_cast<unsigned char>(B(::bof3::Img(at::kCounter0.v)) + 1);
         break;
     case 0xC:
@@ -394,20 +394,20 @@ extern "C" void __cdecl Area75_TailPresses(void) {
         cl = 0xD;
         B(::bof3::Img(AreaW1f_Phase_addr)) = 0;
         B(::bof3::Img(at::kCounter0.v)) = static_cast<unsigned char>(B(::bof3::Img(at::kCounter0.v)) + 1);
-        B(::bof3::Img(AreaW0c_TailState_addr)) = cl;
+        B(::bof3::Img(FieldTail_State_addr)) = cl;
         break;
     case 0xD:
         if (B(::bof3::Img(at::kCounter0.v)) != 0xC) break;
         AH_CALL(Area75_ResetPresses)();
         cl = 0xE;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = cl;
+        B(::bof3::Img(FieldTail_State_addr)) = cl;
         break;
     case 0xF: {
         const auto timer = static_cast<std::uint16_t>(Word(Mem(::bof3::Img(at::kTailTimer.v))) - 1);
         SetWord(Mem(::bof3::Img(at::kTailTimer.v)), timer);
         if (timer != 0) break;
         cl = 4;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = cl;
+        B(::bof3::Img(FieldTail_State_addr)) = cl;
         break;
     }
     case 0x14: {
@@ -426,17 +426,17 @@ extern "C" void __cdecl Area75_TailPresses(void) {
         Sprite_Current[0x2A] = 0;
         AH_CALL(Sound_PlayEffect)(0x201);
         cl = 0x15;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = cl;
+        B(::bof3::Img(FieldTail_State_addr)) = cl;
         break;
     }
     case 0x15:
         AH_CALL(Area75_PhaseRun)();
-        cl = B(::bof3::Img(AreaW0c_TailState_addr));
+        cl = B(::bof3::Img(FieldTail_State_addr));
         break;
     case 0x1E: {
         const unsigned a = B(::bof3::Img(at::kObjectA.v));
         cl = 0x1F;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = cl;
+        B(::bof3::Img(FieldTail_State_addr)) = cl;
         AddWord(ObjectAt(a) + 0x8A, 1);
         AddWord(Mem(::bof3::Img(Party_Members_addr) + 0x12e), 1);
         break;
@@ -446,7 +446,7 @@ extern "C" void __cdecl Area75_TailPresses(void) {
         AH_CALL(Transition_Start)(0);
         AH_CALL(Music_FadeOut)(0x20);
         cl = 0x20;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = cl;
+        B(::bof3::Img(FieldTail_State_addr)) = cl;
         break;
     case 0x20:
         if (Transition_Busy != 0) break;
@@ -456,22 +456,22 @@ extern "C" void __cdecl Area75_TailPresses(void) {
         AH_CALL(Msg_OpenScript)(0x1B);
         cl = 0x21;
         Field_Request = 2;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = cl;
+        B(::bof3::Img(FieldTail_State_addr)) = cl;
         break;
     case 0x21:
         if (Field_Request == 2) break;
         if (AH_CALL(Sound_StreamDone)() == 0) {
-            cl = B(::bof3::Img(AreaW0c_TailState_addr));
+            cl = B(::bof3::Img(FieldTail_State_addr));
             break;
         }
         cl = 0x22;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = cl;
+        B(::bof3::Img(FieldTail_State_addr)) = cl;
         break;
     case 0x22:
         AH_CALL(Flags_Clear)(Mem(::bof3::Img(Cond_Flags_addr) + 0xa0), 0x41);
         AH_CALL(Field_ChangeArea)(0x4B, 0x198000, 0x1B8000, 0x83);
         cl = 0x23;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = cl;
+        B(::bof3::Img(FieldTail_State_addr)) = cl;
         break;
     case 0x23:
         if (Transition_Busy != 0) break;
@@ -480,8 +480,8 @@ extern "C" void __cdecl Area75_TailPresses(void) {
         B(::bof3::Img(at::kCounter0.v)) = 1;
         AH_CALL(ScriptFlags_Clear40)();
         cl = 0;
-        B(::bof3::Img(AreaW0a_TailKind_addr)) = 0;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = cl;
+        B(::bof3::Img(FieldTail_Kind_addr)) = 0;
+        B(::bof3::Img(FieldTail_State_addr)) = cl;
         break;
     default:   // 0xE, 0x10..0x13, 0x16..0x1D: the table's `out`; above 0x23 or negative: `ja` to it
         break;
@@ -505,9 +505,9 @@ extern "C" int __cdecl Area75_StepHook(std::int32_t x, std::int32_t z) {
 // ScriptFlags_Set40, tail kind 0x2C at state 0 with sub-kind 0xC. al 0.
 extern "C" unsigned char __cdecl Area75_Trigger41(unsigned char*, unsigned char*) {
     AH_CALL(ScriptFlags_Set40)();
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 0x2C;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
-    B(::bof3::Img(AreaW0c_TailSub_addr)) = 0xC;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 0x2C;
+    B(::bof3::Img(FieldTail_State_addr)) = 0;
+    B(::bof3::Img(FieldTail_Arg_addr)) = 0xC;
     return 0;
 }
 
@@ -633,21 +633,21 @@ extern "C" void __cdecl Area75_PhasePlay(void) {
 // state 0x1E.
 extern "C" void __cdecl Area75_PhaseMissed(void) {
     AH_CALL(Flags_Set)(Mem(::bof3::Img(Cond_Flags_addr) + 0x50), 1);
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0x1E;
+    B(::bof3::Img(FieldTail_State_addr)) = 0x1E;
 }
 
 // original 0x40E3E0 (Area75_Phases[4]): story flag 0x41 cleared; with
-// Cond_ByteFA at 0xA: Cond row 10's flag 0 set; the tail kind and state 0,
+// Scenario_Chapter at 0xA: Cond row 10's flag 0 set; the tail kind and state 0,
 // the run step 0; object B's +0x83 = 4 and word +0x8A = 0; MoveScript_Var7 5;
 // object A's +0x83 = 5 and word +0x8A = 0; Party_DropIn(5); counter 0 = 0x1E.
 extern "C" void __cdecl Area75_PhaseReached(void) {
     AH_CALL(Flags_Clear)(Mem(::bof3::Img(Cond_Flags_addr) + 0xa0), 0x41);
-    if (Cond_ByteFA != 0xA) return;
+    if (Scenario_Chapter != 0xA) return;
     AH_CALL(Flags_Set)(Mem(::bof3::Img(Cond_Flags_addr) + 0x50), 0);
     const unsigned b = B(::bof3::Img(AreaW1f_ObjectB_addr));
     const unsigned a = B(::bof3::Img(at::kObjectA.v));
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 0;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 0;
+    B(::bof3::Img(FieldTail_State_addr)) = 0;
     B(::bof3::Img(MoveScript_PartyRecords_addr) + 0x65) = 0;
     unsigned char* const object_b = ObjectAt(b);
     auto* const tObject_b = rv::As<records::SpriteObject>(object_b);
@@ -915,9 +915,9 @@ extern "C" void __cdecl Area75_DrawWindow(int x, int y, int w, int h, int flag) 
 // arguments: it reads none, event_ops.cpp): with the mode tail kind at 5,
 // the kind, its state and the byte 0x9039F1 cleared. Answers 0 in al.
 extern "C" unsigned char __cdecl Area76_StepDisarmTail5(void) {
-    if (B(::bof3::Img(AreaW0a_TailKind_addr)) == 5) {
-        B(::bof3::Img(AreaW0a_TailKind_addr)) = 0;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
+    if (B(::bof3::Img(FieldTail_Kind_addr)) == 5) {
+        B(::bof3::Img(FieldTail_Kind_addr)) = 0;
+        B(::bof3::Img(FieldTail_State_addr)) = 0;
         B(::bof3::Img(AreaW2a_ModeByte_addr)) = 0;
     }
     return 0;

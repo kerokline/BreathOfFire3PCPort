@@ -418,8 +418,8 @@ struct SaveSummary {
     char name[5];  // +0x00 five bytes (save-interchange.md; Menu_DrawSaveSlot)
     std::uint8_t party[3];  // +0x05 icons, 0xFF none; +5 the leader's char_id (save-interchange.md)
     std::uint8_t level;  // +0x08 (Menu_DrawSaveSlot)
-    std::uint8_t style;  // +0x09 the window style byte 0x903A5A, written by Save_BuildBlock (rest_2c.cpp:397)
-    std::uint8_t style2;  // +0x0A 0x903A5B (rest_2c.cpp:398)
+    std::uint8_t window_colour;  // +0x09 Config_WindowColour 0x903A5A, written by Save_BuildBlock (rest_2c.cpp:397)
+    std::uint8_t background;  // +0x0A Config_Background 0x903A5B (rest_2c.cpp:398)
     unsigned char pad_0B[0x1];  // +0xB: unwritten by Save_BuildBlock, unread
     std::uint8_t hours;  // +0x0C the play clock 0x9040C8..CB copied whole (rest_2c.cpp:396); drawn first (field_o.cpp Menu_DrawSaveSlot)
     std::uint8_t minutes;  // +0x0D drawn second (Menu_DrawSaveSlot)
@@ -943,8 +943,8 @@ static_assert(sizeof(WindowRecord) == 0x24, "WindowRecord stride");
 static_assert(offsetof(SaveSummary, name) == 0x0, "SaveSummary::name");
 static_assert(offsetof(SaveSummary, party) == 0x5, "SaveSummary::party");
 static_assert(offsetof(SaveSummary, level) == 0x8, "SaveSummary::level");
-static_assert(offsetof(SaveSummary, style) == 0x9, "SaveSummary::style");
-static_assert(offsetof(SaveSummary, style2) == 0xA, "SaveSummary::style2");
+static_assert(offsetof(SaveSummary, window_colour) == 0x9, "SaveSummary::window_colour");
+static_assert(offsetof(SaveSummary, background) == 0xA, "SaveSummary::background");
 static_assert(offsetof(SaveSummary, hours) == 0xC, "SaveSummary::hours");
 static_assert(offsetof(SaveSummary, minutes) == 0xD, "SaveSummary::minutes");
 static_assert(offsetof(SaveSummary, seconds) == 0xE, "SaveSummary::seconds");

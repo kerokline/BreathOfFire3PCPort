@@ -7,7 +7,7 @@ of the exe they reach.
     python tools/scenario_roots.py --json PATH     # also write the closure
 
 The scenario engine reaches a chapter's code through three tables of 20
-pointers each, indexed by the chapter byte Cond_ByteFA (s8 0x8034E0; PSX
+pointers each, indexed by the chapter byte Scenario_Chapter (s8 0x8034E0; PSX
 0x8014686C), read off the exe here:
 
     0x662C80[c]  -> the chapter's vtable, 5 slots; the engine calls slot 0
@@ -19,7 +19,7 @@ pointers each, indexed by the chapter byte Cond_ByteFA (s8 0x8034E0; PSX
                     jmp [[table] + n * 4]).  PSX 0x801CDC4C.
     0x660BD4[c]  -> call table B (0x5341C0).  PSX 0x801CDC9C.
 
-The three are the only reads of Cond_ByteFA that index a table (a byte scan of
+The three are the only reads of Scenario_Chapter that index a table (a byte scan of
 .text for `movsx eax, byte [0x8034E0]` followed by `mov reg, [eax*4 + imm]`
 finds exactly these three immediates, at seven sites).  Everything a bank
 does through the engine starts from one of those pointers, so the closure of

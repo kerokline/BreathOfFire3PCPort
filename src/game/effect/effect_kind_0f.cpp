@@ -1014,7 +1014,7 @@ extern "C" void __cdecl EffectKind05_Run(void) { Run("EffectKind05_Run", ::bof3:
 // - 0x8000, its height word +0x3E the elevation there + 0x100; the rise +0x10
 // = the parameters' byte [2] * record 2's +0xC / 255 + 8 (signed), +6 = that
 // / 15, at most 3; +0x10 = +0x38 - (+0x10 << 15) (the height to reach, as a
-// z); Field_Kind2Z that clamped; MoveScript_F3Divisor 0; +0xC 0; +0x14 / +0x20
+// z); Field_Kind2Z that clamped; MapView_FollowStep 0; +0xC 0; +0x14 / +0x20
 // from 0x653B24's row +6; the sprite bytes cleared; Sprite_SetAnimationBank
 // (the word +0xC of the block 0x939A24 points at), Sprite_SetAnimation(1); a
 // kind-0xA record spawned (+0 1, +5 0xA) when Effect_FindFree has one; +7 =
@@ -1038,7 +1038,7 @@ extern "C" void __cdecl EffectKind05_Start(void) {
     rv::Store<std::uint32_t>(rv::As<records::EffectWork>(s)->work_10, static_cast<std::uint32_t>(rv::As<records::EffectObject>(s)->z) - (rv::As<records::EffectWork>(s)->work_10 << 15));
     s = S();
     Kind2ZClamp(SL(s + 0x10));
-    MoveScript_F3Divisor = 0;
+    MapView_FollowStep = 0;
     rv::Store<std::uint32_t>(rv::As<records::EffectWork>(s)->work_0c, 0);
     rv::Store<std::uint32_t>(rv::As<records::EffectObject>(S())->step_y, L(::bof3::Img(at::kKind05Rise.v) + S()[6] * 8u));
     rv::Store<std::uint32_t>(rv::As<records::EffectObject>(S())->work_20, L(::bof3::Img(at::kKind05Rise.v) + 4 + S()[6] * 8u));
@@ -1071,11 +1071,11 @@ extern "C" void __cdecl EffectKind05_Start(void) {
 // original 0x465540 (EffectKind05_States[2]; PSX 0x801D23F0): Field_Kind2Z the target +0x10
 // clamped; at the target (z +0x38 equal to it): Sound_PlayEffect(0x201), the
 // rise and its step +0x14 / +0x20, the height +0x3C, +9 and +0xA cleared, and
-// unless Field_Kind2Hold, +0x10 0, MoveScript_F3Divisor 0 and +1 up;
+// unless Field_Kind2Hold, +0x10 0, MapView_FollowStep 0 and +1 up;
 // Sprite_SetAnimation(4), Sprite_UpdateScreen. Otherwise: at the row's offset
 // from the target, +0x20 = the row's step; +0x14 += +0x20; past the offset
 // with +0x14 negative, both 0; x += +0xC, z -= 0x4000, the height += +0x14;
-// MoveScript_F3Divisor 0x40 at z 0x3C0000; Sprite_ScriptTick,
+// MapView_FollowStep 0x40 at z 0x3C0000; Sprite_ScriptTick,
 // Sprite_UpdateScreen. PSX 0x801D23F0 (callers).
 extern "C" void __cdecl EffectKind05_Rise(void) {
     unsigned char* a = S();
@@ -1092,7 +1092,7 @@ extern "C" void __cdecl EffectKind05_Rise(void) {
         if (Field_Kind2Hold == 0) {
             rv::Store<std::uint32_t>(rv::As<records::EffectWork>(S())->work_10, 0);
             a = S();
-            MoveScript_F3Divisor = 0;
+            MapView_FollowStep = 0;
             a[1] = static_cast<unsigned char>(a[1] + 1);
         }
         SH_CALL(Sprite_SetAnimation)(4);
@@ -1119,7 +1119,7 @@ extern "C" void __cdecl EffectKind05_Rise(void) {
     a = S();
     rv::As<records::EffectObject>(a)->height = static_cast<std::uint32_t>(rv::As<records::EffectObject>(a)->height) + static_cast<std::uint32_t>(rv::As<records::EffectObject>(a)->step_y);
     a = S();
-    if (static_cast<std::uint32_t>(rv::As<records::EffectObject>(a)->z) == 0x3C0000) MoveScript_F3Divisor = 0x40;
+    if (static_cast<std::uint32_t>(rv::As<records::EffectObject>(a)->z) == 0x3C0000) MapView_FollowStep = 0x40;
     SH_CALL(Sprite_ScriptTick)();
     SH_CALL(Sprite_UpdateScreen)();
 }

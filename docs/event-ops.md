@@ -97,9 +97,9 @@ Named in `symbols.toml` and used by name: `Sprite_Current`, `Field_State`,
 `Field_ActiveMember`, `Field_ScriptFlags` / `2`, `Field_InputFlags`,
 `Field_InputHeld`, `Input_Pressed`, `Field_MenuButton`, `Field_MemberCount`,
 `Field_StepCount`, `Field_Request`, `Field_MoveSpeeds`,
-`Field_DirectionSteps`, `MoveScript_F3Divisor`, `MoveScript_FAWord`,
+`Field_DirectionSteps`, `MapView_FollowStep`, `MapView_FollowRise`,
 `Sprite_Objects`, `Sprite_ObjectsExtra`, `Effect_Objects`, `Game_AreaNumber`,
-`Area_Descriptors`, `Cond_ByteFA` (the chapter), `Cond_ByteFD`. The rest are
+`Area_Descriptors`, `Scenario_Chapter` (the chapter), `Area_ZoneId`. The rest are
 constants in `src/game/event_ops_callees.h`, so that no other group of the
 round could bind one twice:
 
@@ -124,7 +124,7 @@ round could bind one twice:
 | `0x6696DC` | the walk's unit per direction, x and z dwords |
 | `0x66971C` | the cell step per direction, two signed bytes |
 | `0x660A34`, `0x660A38` | three bytes a member's +2 may be for a swap; a byte per +0x89 choosing the facing pose |
-| `0x662C80` | the chapter records by `Cond_ByteFA`: `+8` the step hook, `+0xC` the arrive hook (and `+4`, `+0x10` read elsewhere) |
+| `0x662C80` | the chapter records by `Scenario_Chapter`: `+8` the step hook, `+0xC` the arrive hook (and `+4`, `+0x10` read elsewhere) |
 
 ## 3. What each does
 
@@ -229,7 +229,7 @@ answer sign-extended, and if 0 `Area_StepHook`; `Sprite_Current` put back.
 `Scenario_ArriveHook` likewise with `+0xC` and `Area_ArriveHook` - called by
 `0x52E580` when a step lands. `Area_StepHook`: `Area_ReturnGate` (1 if it
 fires), then the area's handler. `Area_ReturnGate`: outside area 0xBB, with
-`Field_InputFlags` exactly 0x40 and `Cond_ByteFD` 1, stepping onto a 0xA1 cell
+`Field_InputFlags` exactly 0x40 and `Area_ZoneId` 1, stepping onto a 0xA1 cell
 at z 0x10.8 or more while story flag 0x77 is set: the flag cleared, the return
 point's counter 0, `Field_ChangeArea` to the return point with flags 4.
 

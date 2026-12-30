@@ -49,7 +49,7 @@ message word).
 | `0x4092B0` | `Area48_ResetCount` | `0x14` | choice 6 = handler 5 (PSX `0x801F4B40`) | kHandler | the count 0, the byte `0x803490` bit 0 set |
 | `0x4092D0` | `Area48_TailDropIn` | `0x6B` | tail kind 3 | kTail | by the sub-kind: 1 `Party_DropIn` by the count (2: 6, 6: 7, 8: 1, else 8); 0 `Party_DropIn(0)` then the sub-kind read again; 2 `Party_DropIn(2)`; then disarmed |
 | `0x409340` | `Area48_ArriveHook` | `0x8B` | `Area_ArriveHook`'s case for area 48 | kHook | three doorways (x, z high words as u16; z exactly `0x58000` / `0xA8000` also) each arm tail kind 3 with sub-kind 0 / 1 / 2 and `ScriptFlags_Set40`; al 0 |
-| `0x4093D0` | `Area48_InitSound` | `0x15` | init (PSX `0x801F4D2C`) | kInit | `Cond_ByteFD` 5: sound `0x20C` |
+| `0x4093D0` | `Area48_InitSound` | `0x15` | init (PSX `0x801F4D2C`) | kInit | `Area_ZoneId` 5: sound `0x20C` |
 
 The count `0x92BEE7` (five bytes after `MapView_ElevationOffset`) and the
 byte `0x803490` are area 48's cells here; neither is named and no other
@@ -61,7 +61,7 @@ reader was read this round.
 |---|---|--:|---|---|---|
 | `0x4093F0` | `Area49_ChoiceMessageFlag3B` | `0x2C` | choice 0 | kChoice | the message word from `Area49_ChoiceMessages` by the s8 answer; answer 0: the chapter row's flag `0x3B` |
 | `0x409420` | `Area49_ChoiceMessage` | `0x17` | choice 1 | kChoice | the message word from `Area49_ChoiceMessages + 4` by the s8 answer |
-| `0x409440` | `Area49_StepHook` | `0x1B` | `Area_StepHook`'s case for area 49 | kHook | x exactly `0x4D8000` and `Cond_ByteFD` 0: `Area49_SwapFlags2To3`; al 0 |
+| `0x409440` | `Area49_StepHook` | `0x1B` | `Area_StepHook`'s case for area 49 | kHook | x exactly `0x4D8000` and `Area_ZoneId` 0: `Area49_SwapFlags2To3`; al 0 |
 | `0x409460` | `Area49_SwapFlags2To3` | `0x1C` | called by the step hook and the effect frame | kCallee | story flag 2 cleared, 3 set |
 | `0x409480` | `Area49_EffectFrame` | `0x2D6` | engine call `0x46D79C` (effect kind `0x70`'s handler `0x46D780`, area `0x31`) | kCallee | the party walked through `Area49_Zones`: a member entering a zone is turned to its direction and marked in the effect's mask and `Field_ScriptFlags2`; a marked member jumps (`Field_JumpSetUp`, the camera for the leader) or steps on, turning when the zone's direction changes; Field_Request 5 on another area: `Area49_SwapFlags2To3` |
 | `0x409760` | `Area49_MemberZone` | `0x6A` | called by the effect frame | kCallee | the first of the seven zones holding member m's position, or `0xFF` |
@@ -270,12 +270,12 @@ Planted one at a time in `area_w1c.cpp` by a script (the scratch `controls.py`, 
 | A32 | `Area48_ArriveHook` | tail kind 4 | 1334 |
 | A33 | `Area48_ArriveHook` | x high word as a byte | 204 |
 | A34 | `Area48_ArriveHook` | answers 1 | 6000 |
-| A35 | `Area48_InitSound` | Cond_ByteFD 4 | 1995 |
+| A35 | `Area48_InitSound` | Area_ZoneId 4 | 1995 |
 | B1 | `Area49_ChoiceMessageFlag3B` | flag 0x3C | 477 |
 | B2 | `Area49_ChoiceMessageFlag3B` | the answer unsigned | 2276 |
 | B3 | `Area49_ChoiceMessage` | table + 6 | 5946 |
 | B4 | `Area49_StepHook` | x 0x4D8001 | 674 |
-| B5 | `Area49_StepHook` | Cond_ByteFD 0 or 1 | 216 |
+| B5 | `Area49_StepHook` | Area_ZoneId 0 or 1 | 216 |
 | B6 | `Area49_StepHook` | answers 1 | 6000 |
 | B7 | `Area49_SwapFlags2To3` | flag 1 cleared | 6000 |
 | B8 | `Area49_SwapFlags2To3` | flag 4 set | 6000 |

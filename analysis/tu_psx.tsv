@@ -5306,9 +5306,9 @@ pc	name	psx	psx_image	image_from	psx_unit	psx_unit_range	unit_funcs	unit_twinned
 0x57C110	Flags_Clear	0x8015BF98	main	boot-code	main:u165	0x8015BF98..0x8015BFC4	1	1	single			single	0x57C110..0x57C140	0	0	main:d165	0x8015BF98..0x8015BFC4	1	1	single		
 0x57C140	Flags_Test	0x8015BFC4	main	boot-code	main:u166	0x8015BFC4..0x8015BFE4	1	1	single			single	0x57C140..0x57C160	0	0	main:d166	0x8015BFC4..0x8015BFE4	1	1	single		
 0x57C160	Flags_Toggle	0x8015BFE4	main	boot-code	main:u167	0x8015BFE4..0x8015C00C	1	1	single			single	0x57C160..0x57C180	0	0	main:d167	0x8015BFE4..0x8015C00C	1	1	single		
-0x57C180	EventCond_ByteFA	0x8015C00C	main	boot-code	main:u168	0x8015C00C..0x8015C034	1	1	single			single	0x57C180..0x57C1A0	0	0	main:d168	0x8015C00C..0x8015C034	1	1	single		
+0x57C180	EventCond_Chapter	0x8015C00C	main	boot-code	main:u168	0x8015C00C..0x8015C034	1	1	single			single	0x57C180..0x57C1A0	0	0	main:d168	0x8015C00C..0x8015C034	1	1	single		
 0x57C1C0	EventCond_Flag	0x8015C05C	main	boot-code	main:u170	0x8015C05C..0x8015C098	1	1	single			single	0x57C1C0..0x57C1F0	0	0	main:d170	0x8015C05C..0x8015C098	1	1	single		
-0x57C210	EventCond_ByteFD	0x8015C0C0	main	boot-code	main:u171	0x8015C098..0x8015C41C	14	5	window	window:13	window@80144F24,window@80146861,window@80146862	subset+superset	0x57C210..0x57C3E0	0	4	main:d171	0x8015C098..0x8015C41C	14	5	subset+superset		
+0x57C210	EventCond_Zone	0x8015C0C0	main	boot-code	main:u171	0x8015C098..0x8015C41C	14	5	window	window:13	window@80144F24,window@80146861,window@80146862	subset+superset	0x57C210..0x57C3E0	0	4	main:d171	0x8015C098..0x8015C41C	14	5	subset+superset		
 0x57C270	EventCond_StoryFlag	0x8015C154	main	boot-code	main:u171	0x8015C098..0x8015C41C	14	5	window	window:13	window@80144F24,window@80146861,window@80146862	subset+superset	0x57C210..0x57C3E0	0	4	main:d171	0x8015C098..0x8015C41C	14	5	subset+superset		
 0x57C290	EventCond_KeyItem	0x8015C188	main	boot-code	main:u171	0x8015C098..0x8015C41C	14	5	window	window:13	window@80144F24,window@80146861,window@80146862	subset+superset	0x57C210..0x57C3E0	0	4	main:d171	0x8015C098..0x8015C41C	14	5	subset+superset		
 0x57C2F0	EventCond_Gene	0x8015C22C	main	boot-code	main:u171	0x8015C098..0x8015C41C	14	5	window	window:13	window@80144F24,window@80146861,window@80146862	subset+superset	0x57C210..0x57C3E0	0	4	main:d171	0x8015C098..0x8015C41C	14	5	subset+superset		

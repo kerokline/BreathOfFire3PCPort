@@ -26,9 +26,9 @@ namespace at {
 constexpr ::bof3::image::Va kMessage{0x7DEE48};
 // The field-frame mode bytes: the tail kind Field_ModeTailRun runs by
 // (Field_ModeTailKinds 0x662CE8), its state, a sub-kind, and a word timer.
-// kTailKind: now AreaW0a_TailKind (symbols.toml).
-// kTailState: now AreaW0c_TailState (symbols.toml).
-// kTailSub: now AreaW0c_TailSub (symbols.toml).
+// kTailKind: now FieldTail_Kind (symbols.toml).
+// kTailState: now FieldTail_State (symbols.toml).
+// kTailSub: now FieldTail_Arg (symbols.toml).
 constexpr ::bof3::image::Va kTailTimer{0x9039F6};
 // The movement script's counters 0 and 3 (MoveScript_CounterOps, ops
 // A0..AF), and the scratch cell after them (area 170's tail keeps an effect
@@ -104,7 +104,7 @@ constexpr std::uint32_t kObjectStride = 0xA4;
 // kMoveSpeeds: now Field_MoveSpeeds (symbols.toml). Field_MoveSpeeds
 // kKind2Z: now Field_Kind2Z (symbols.toml). Field_Kind2Z
 // kKind2X: now Field_Kind2X (symbols.toml). Field_Kind2X
-// kF3Divisor: now MoveScript_F3Divisor (symbols.toml). MoveScript_F3Divisor
+// kF3Divisor: now MapView_FollowStep (symbols.toml). MapView_FollowStep
 // kCondByteFE: now Cond_ByteFE (symbols.toml). Cond_ByteFE
 
 // --- the areas' tables (symbols.toml [[data]]) ---

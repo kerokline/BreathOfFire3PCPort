@@ -639,7 +639,7 @@ BE5), `0x675F48..0x675F57`, `Field_Slots` `0x9035C0`, `Prim_VertexScratch`,
 the draw pool `DrawItemPool_Top` `0x9039D4` and `Draw_OtSlot` `0x92BF19`
 (the window draws append through stand-ins; only BE2 writes `0x9039D8`, only
 BE6 reads the slot), `0x939A04..0x939A0C` (BE1), `0x939C14` (BE2),
-`0x903850..0x903852` and `MoveScript_FAWord` (BE4). Seeds that matter, from
+`0x903850..0x903852` and `MapView_FollowRise` (BE4). Seeds that matter, from
 the reads: the step bytes `0x904AA1..AA4` at their tables' lengths and one
 past (a dispatcher by one is a `kDispatch` with `state_cell` - never let a
 seed draw past a table); a window record's `+2` / `+3` inside the handler's

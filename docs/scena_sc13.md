@@ -3,7 +3,7 @@
 **Status:** STABLE (2026-09-28; merged as PR #28, 2026-09-28) - 51 functions ours
 (`src/game/scena_sc13.cpp`, shadow name `scena_sc13`), fuzzed headless
 through the scenario harness ([`scenario_harness.md`](scenario_harness.md)),
-two runs (chapter 13's 23 with `Cond_ByteFA` 13, chapter 14's 28 with 14):
+two runs (chapter 13's 23 with `Scenario_Chapter` 13, chapter 14's 28 with 14):
 0 mismatches in 816,000 rounds (16,000 a function); 238 of 240 negative controls refused by a count, the other two equivalent mutants whose near variants are refused. Fuzz only:
 no recorded route reaches chapters 13 or 14 (section 8).
 
@@ -127,7 +127,7 @@ called with arguments (the harness's `kEntry`).
 |---|---|--:|---|---|
 | `0x561DB0` | Scena13_Frame | 0xE | slot 0 | `Scena13_States[state]` (tail jump) |
 | `0x561DC0` | Scena13_Start | 0x3B | state 0 | Set40, pass flags 0x1F, the party pass `0x533E50`, CallA(0), story flag 0x43 set and 0x42 cleared (the literal `0x904030`), state 1 |
-| `0x561E00` | Scena13_EnterArea | 0x47E | state 1 | by area (0x56, 0x58, 0x70, 0x7E, 0x8F, 0x90, 0x91, 0xC2) and `Cond_ByteFD`: flags, drop-ins, call-table A entries, camera angles and distance, camera effects, area code `0x420A90`, runs 1 / 3 / 4 / 7, the event-object pairs in 0xC2; three tests jump straight to the end; every exit state 2 |
+| `0x561E00` | Scena13_EnterArea | 0x47E | state 1 | by area (0x56, 0x58, 0x70, 0x7E, 0x8F, 0x90, 0x91, 0xC2) and `Area_ZoneId`: flags, drop-ins, call-table A entries, camera angles and distance, camera effects, area code `0x420A90`, runs 1 / 3 / 4 / 7, the event-object pairs in 0xC2; three tests jump straight to the end; every exit state 2 |
 | `0x562280` | Scena13_Run | 0xE | state 2 | `Scena13_Runs[run]` (tail jump) |
 | `0x562290` | Scena13_Run1 | 0x170 | state (run 1) | steps 0..5: a camera effect, a transition, area 0x7E, back |
 | `0x562400` | Scena13_Run2 | 0x2F8 | state (run 2) | steps 0..0xB: three trips within 0xC2, flags 2..5, a stream waited for, area 0x97 |
@@ -188,7 +188,7 @@ then doing one thing and storing the next step.
 
 - *The camera effect*: `Effect_FindFree` to the chapter's slot byte; for a
   slot, `+0` = 1, `+5` the kind (0x13, 0x31), the dwords `+0x64` / `+0x68` /
-  `+0x6C` (an angle, `Camera_Angles +2`, a distance or `Cond_AngleFB`) and
+  `+0x6C` (an angle, `Camera_Angles +2`, a distance or `Camera_Yaw`) and
   the life byte `+9`; kind 0x31 also `+0xC` = 0. The next step waits for
   `+0` bit 0 to clear. Chapter 14 does it through `Scena14_SpawnEffect`,
   whose al its callers test.
@@ -278,7 +278,7 @@ and chapter 14's with 14:
   a record per member into Party_Members), the slot bytes 0..0x13, the record
   index 0..7 and the object pointer `0x903804` at a sprite record - each of
   which the originals write through; then, most of the time each, the
-  areas and `Cond_ByteFD` values the chapter tests, the request byte 0 / 1
+  areas and `Area_ZoneId` values the chapter tests, the request byte 0 / 1
   / 2 / 6, the wait word 0, the timer at 0, 1, 2 and the pull-out's bounds,
   counter 3 at its tested values, the members' `+0x89` and the leader's
   facing, the word `0x802290`, the input words, the dial, `0x905E68` 5,
@@ -287,11 +287,11 @@ and chapter 14's with 14:
   state 0..2, the run inside its table, `object +0x86` inside its table;
   the caption's timer at the clock's edges (0, 0x20, total - 0x20, total,
   one either side); the hooks one of their rectangles with its area and
-  `Cond_ByteFD` and x, z at each edge (whole x at the bound and one either
+  `Area_ZoneId` and x, z at each edge (whole x at the bound and one either
   side, cells at the range's ends and one outside, fractions 0 half the
   time).
 - **Disturbance** beyond the harness's, from its hash only: counter 3, the
-  area, `Cond_ByteFD`, a slot byte, an effect's in-use byte, a member's
+  area, `Area_ZoneId`, a slot byte, an effect's in-use byte, a member's
   `+0x89`, the facing, script-flag bits 3 and 4, the member count, the word
   `0x802290`, the word `0x903850`, `Field_StatusBits` bit 0. The group's
   disturbance reaches a group cell only about one call in 24, so a
@@ -299,7 +299,7 @@ and chapter 14's with 14:
   bit of `Field_StatusBits` and moves the object pointer `0x903804` a
   quarter of the time each, and, for the functions that read the area
   again after their calls (the enter-area states and the hooks), moves the
-  area, `Cond_ByteFD` and the facing half the time each - chapter 13's
+  area, `Area_ZoneId` and the facing half the time each - chapter 13's
   step hook half of those times between areas 0x8F (FD 1) and 0x90 (FD 2)
   together, the pair whose facing load and store sit on either side of a
   `Flags_Test`.
@@ -579,7 +579,7 @@ input can tell them apart. Its near variant N13b (the elevation as a signed
 byte) is refused.
 
 **How the fuzz got here.** The first full pass (at `37dba3d`) left eight of
-238 standing: E13 (`Cond_ByteFD` re-read after `Flags_Set` in area 0x90),
+238 standing: E13 (`Area_ZoneId` re-read after `Flags_Set` in area 0x90),
 R6j (the object pointer `0x903804` re-read after `AreaMap_Elevation`), H12
 (the step hook's facing re-loaded after a flag test in 0x8F and stored in
 0x90), U2 and L4 (`Field_StatusBits` read after an area change or
@@ -588,7 +588,7 @@ own re-run), and the equivalent N6 and N13. Each was the fuzz's fault: the
 group's disturbance reaches its cells about one call in 24. The `settle`
 now moves the status bits (any bit - the functions set or clear bit 0
 afterwards, so moving bit 0 alone hid U2 and L4), the object pointer, and
-for the re-reading functions `Cond_ByteFD` and the facing; the step hook
+for the re-reading functions `Area_ZoneId` and the facing; the step hook
 got a rectangle testing area 0x90's cell in 0x8F and a settle that moves
 0x8F / FD 1 and 0x90 / FD 2 together. A second full pass (at `6e0b7a3`)
 refused all of those and left H7 (area 0x90's drop-in by who leads, a

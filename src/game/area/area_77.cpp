@@ -135,9 +135,9 @@ extern "C" int __cdecl Area77_CellHook(std::int32_t x, std::int32_t z) {
 // 7; answers 0 in al.
 extern "C" unsigned char __cdecl Area77_Trigger34(unsigned char*, unsigned char*) {
     AH_CALL(ScriptFlags_Set40)();
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 0x2C;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
-    B(::bof3::Img(AreaW0c_TailSub_addr)) = 7;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 0x2C;
+    B(::bof3::Img(FieldTail_State_addr)) = 0;
+    B(::bof3::Img(FieldTail_Arg_addr)) = 7;
     return 0;
 }
 

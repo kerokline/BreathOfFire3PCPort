@@ -108,8 +108,8 @@ constexpr ::bof3::image::Va kInventoryCounts{0x656B14};
 // kKind2X: now Field_Kind2X (symbols.toml). Field_Kind2X (long; its high word 0x905E66 moved)
 // kKind2Hold: now Field_Kind2Hold (symbols.toml). Field_Kind2Hold
 // kElevation: now MapView_Elevation (symbols.toml). MapView_Elevation
-// kF3Divisor: now MoveScript_F3Divisor (symbols.toml). MoveScript_F3Divisor (u16)
-// kFaWord: now MoveScript_FAWord (symbols.toml). MoveScript_FAWord (u16)
+// kF3Divisor: now MapView_FollowStep (symbols.toml). MapView_FollowStep (u16)
+// kFaWord: now MapView_FollowRise (symbols.toml). MapView_FollowRise (u16)
 constexpr ::bof3::image::Va kFlee{0x93B8E0};             // u8: zeroed by Escape_Begin
 // kFleeText: now Battle_TextEscape (symbols.toml). const char *: Escape_Begin's banner text
 // kGeneMember: now BattleActorCopies_ItemActor (symbols.toml). u8: the member whose list is up

@@ -120,9 +120,9 @@ the column's story flag `0x65DFC4[+0x36]` (sound 0x201); `_Open` / `_Shut` /
 |---|---|---|
 | `0x500930` | `EffectKind18Sub0F_Run` | the dispatcher |
 | `0x500950` | `EffectKind18Sub0F_Start` | from the variant v = +0x36: +0xA = byte +0x3A + 1, +0xB = `0x65E034[+0x3A]`, the cell `0x65E058[v]`, +8 = (v == 0), +0x3E / +0x32 / +0x2E from `0x65E038[v]` / `0x65E048[v]` and the elevation, +0x30 0; row 9 flag +0xB clear: the two cells `0x52`, +2 5; set: `0xA1`, +2 up, the leader at the gate: +0x30 0xFF00, +2 3; drawn flat |
-| `0x500BD0` | `EffectKind18Sub0F_Wait` | `Cond_ByteFD` 0 and `Cond_ByteFE == +0xA`, or the leader at the gate: sound 0x200, +2 2, each on its own; drawn on the ground |
+| `0x500BD0` | `EffectKind18Sub0F_Wait` | `Area_ZoneId` 0 and `Cond_ByteFE == +0xA`, or the leader at the gate: sound 0x200, +2 2, each on its own; drawn on the ground |
 | `0x500CF0` | `EffectKind18Sub0F_Lower` | +0x30 - 0x20, at -0x100: +2 up; drawn flat (both tables' entry 2) |
-| `0x500D20` | `EffectKind18Sub0F_Open` | unless `Cond_ByteFD` 0 and `Cond_ByteFE == +0xA`: the leader two cells off: +2 4. **No draw** |
+| `0x500D20` | `EffectKind18Sub0F_Open` | unless `Area_ZoneId` 0 and `Cond_ByteFE == +0xA`: the leader two cells off: +2 4. **No draw** |
 | `0x500E00` | `EffectKind18Sub0F_Raise` | +0x30 + 0x20; below 0: drawn flat; else `_Wait`, +2 2: done; else sound 0x201, +2 1, drawn flat (both tables' entry 4) |
 | `0x500E50` | `EffectKind18Sub0F_Closed` | row 9 flag +0xB: the cells `0xA1`, +2 1; drawn on the ground |
 | `0x500EF0` | `EffectKind18Sub0F_DrawGate(ground)` | a standing `POLY_FT4` over the cell, along x with +8 set and along z without, lowered by +0x30; feet `-(elevation / 2) - +0x3E` with ground, else +0x32, heads 0x140 above; `Prim_SetTexture((+8 * 41) << 16 \| (s16) +0x2E \| 0x26500000)` |
@@ -218,7 +218,7 @@ word is read), `Effect_Release` clearing bytes 0..4, the draw primitives,
 state byte `0x9039F4` (4). Everything else read is standard: the effect
 records, `Cond_Flags` (the story flags `0x904030`, row 9 `0x903FD8`), the
 leader `Party_Members`, `Camera_Angles`, `Draw_PassFlags`, `Field_Request`,
-`Cond_ByteFD`, `Cond_ByteFE`, `Frame_Counter`, `Prim_VertexScratch`,
+`Area_ZoneId`, `Cond_ByteFE`, `Frame_Counter`, `Prim_VertexScratch`,
 `MapView_ScreenXY`, the area block and `AreaMap_Bytes`.
 
 **Seeds** (`Seed(k)`, on all 20 records, since the disturbance moves
@@ -231,7 +231,7 @@ area block, the map width `AreaMap_Header[0]` drawn at most 0x40); `+9` below
 0xFF00, 0xFF1F..0xFF21, 0xFFDF, 0xFFE0, 0, 0x20, 0x7FFF; `+0x3C` at -0x180,
 -0x104..-0x100, -0x84..-0x80; the leader about the record's gate (both axes)
 or sub-kind 0x0E's fixed gate at offsets 0, ±0x8000, 0x10000, 0x20000,
-0x30000 and one past each; `Field_Request`, `Cond_ByteFD`, the count 0 a
+0x30000 and one past each; `Field_Request`, `Area_ZoneId`, the count 0 a
 third of the time, `Cond_ByteFE` 0 or the record's `+0xA` a third of the time;
 `Draw_PassFlags` bit 2 two times in three. **Arguments** (`Args`): the glow's
 column below 4; `_MoveFrame`'s column small or wild (it only shifts), frames

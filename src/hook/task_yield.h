@@ -173,7 +173,7 @@ static_assert(sizeof(WaitLocals) == 8, "a wait's locals are two words");
 // Kind 20's frame (site 26): the level, as a fade's (only its low 16 bits are
 // written, by Transition_DrawTile; the high 16 are the 0 the start gave). Its
 // step, semi, slot and abr are constants of the kind; the angle word it turns
-// is Cond_AngleFB, in the span.
+// is Camera_Yaw, in the span.
 struct Kind20Locals {
     std::int32_t level;
 };

@@ -106,7 +106,7 @@ constexpr ::bof3::image::Va kActionId{0x904B80};    // u16
 // kBannerText: now Battle_TextEscape (symbols.toml). .data: the banner string pointer kind 3's first step shows
 constexpr ::bof3::image::Va kHoldIcons{0x64E2AC};   // .data: 7 byte pairs, the command icons' offsets
 constexpr ::bof3::image::Va kLevelMsgPtr{0x93B8E4}; // const char *: the level-up line (Msg_SystemPtr(7))
-// kPartySetByte: now AreaW0b_PartySet (symbols.toml). u8: & 0x7F the party set PartySet_Select loads
+// kPartySetByte: now PartySet_Current (symbols.toml). u8: & 0x7F the party set PartySet_Select loads
 constexpr ::bof3::image::Va kAnimBuffer{0x8C5D80};  // Sprite_AnimFromSet's buffer (0x1800 bytes)
 constexpr ::bof3::image::Va kRandomIds24{0x64AEC8};   // .data: 32 ability ids, the random pick of action 0x24
 constexpr ::bof3::image::Va kRandomIds25{0x64AEE8};   // .data: 32, of actions 0x25 and 0x8C

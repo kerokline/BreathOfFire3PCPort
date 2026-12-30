@@ -46,7 +46,7 @@ SC is `Sprite_Current`, FS `Field_State`.
 
 | Function | Entry | Bytes | What |
 |---|---|--:|---|
-| `Scenario_CallB` | `0x5341C0` | 0x1B | entry `n & 0xFF` of `Scenario_CallBTables[Cond_ByteFA]`, a tail jump with the caller's arguments in place (naked, as `Scenario_CallA`) |
+| `Scenario_CallB` | `0x5341C0` | 0x1B | entry `n & 0xFF` of `Scenario_CallBTables[Scenario_Chapter]`, a tail jump with the caller's arguments in place (naked, as `Scenario_CallA`) |
 | `Field_AfterBattleTally` | `0x5341E0` | 0x1DD | `GameMode_Field`'s return from battle (`0x4961F2`): the byte `0x9045FB` counted to 0x1E under bits of `0x904654`; from chapter 8 the first clear story flag of 0xF6..0xFF set once `0x9046B0` reaches max(5, a stack threshold - a bias), counting pairs naming records 0xA / 0xB; then the two record counts, and story flag 0xF5 |
 | `Records_CountUnpaired` | `0x5343C0` | 0x55 | `*counter + 1` unless a pair of the sixty at `0x9046D0` names a kind-4 record of the key |
 | `Records_CountUnpairedOfKind` | `0x534420` | 0x57 | each record of the kind with `+3` set: its dword `+4` up unless a pair names it |

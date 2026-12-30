@@ -42,7 +42,7 @@ extern "C" void __cdecl Area50_ChoiceAsk82(void) {
         B(::bof3::Img(AreaW0c_AnswerMark_addr)) = 6;
         return;
     }
-    if (B(::bof3::Img(AreaW1c_Byte9045FB_addr)) >= 0x1E) {
+    if (B(::bof3::Img(Master4_BattleCount_addr)) >= 0x1E) {
         SetMessage(0x82);
         return;
     }
@@ -61,8 +61,8 @@ extern "C" void __cdecl Area50_SetCells(void) {
 // mov al 4: the tool's immediate scan does not see it); answers 0 in al.
 extern "C" unsigned char __cdecl Area50_Trigger43(unsigned char*, unsigned char*) {
     AH_CALL(ScriptFlags_Set40)();
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 4;
-    B(::bof3::Img(AreaW0c_TailSub_addr)) = 4;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 4;
+    B(::bof3::Img(FieldTail_Arg_addr)) = 4;
     return 0;
 }
 

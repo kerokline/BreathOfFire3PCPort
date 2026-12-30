@@ -56,8 +56,8 @@ unsigned char* Focus() {
 // ScriptFlags_Set40, the mode tail kind 4.
 void Tail4(unsigned char sub) {
     AH_CALL(ScriptFlags_Set40)();
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 4;
-    B(::bof3::Img(AreaW0c_TailSub_addr)) = sub;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 4;
+    B(::bof3::Img(FieldTail_Arg_addr)) = sub;
 }
 
 }  // namespace
@@ -80,9 +80,9 @@ extern "C" void __cdecl Area53_ChoiceFocusPair(void) {
 // ScriptFlags_Set40 left (Capcom's: Field_StatusBits | 0x40 in al), passed on.
 extern "C" unsigned __cdecl Area53_Trigger42(unsigned char*, unsigned char*) {
     const unsigned left = area_harness::Call(reinterpret_cast<unsigned (__cdecl*)()>(&ScriptFlags_Set40))();
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 0x2C;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
-    B(::bof3::Img(AreaW0c_TailSub_addr)) = 0xA;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 0x2C;
+    B(::bof3::Img(FieldTail_State_addr)) = 0;
+    B(::bof3::Img(FieldTail_Arg_addr)) = 0xA;
     return left;
 }
 

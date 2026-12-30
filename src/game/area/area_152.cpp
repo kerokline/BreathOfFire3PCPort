@@ -61,7 +61,7 @@ using DrawSpriteAt = void (__cdecl*)(int, int, unsigned);
 // The region box's leave test the HUD machine's states share: the map's mode
 // byte set while +0xB is, or Field_Request 2, or bit 8 of Field_ScriptFlags.
 bool BoxLeaves(const unsigned char* o) {
-    if (AreaW0b_MapMode != 0 && o[0xB] != 0) return true;
+    if (WorldMap_HudMode != 0 && o[0xB] != 0) return true;
     if (Field_Request == 2) return true;
     return (Field_ScriptFlags & 0x100) != 0;
 }
@@ -71,7 +71,7 @@ bool BoxLeaves(const unsigned char* o) {
 // s8 0x9039F4.
 //   0: ScriptFlags_Set40; the row of the place 0x937F82 among the copy's
 //      place rows (searched in bounds; the row count, 3, when none); the
-//      message word of row * 16 + (s8) Cond_ByteFA, read from the rows with
+//      message word of row * 16 + (s8) Scenario_Chapter, read from the rows with
 //      neither checked (row 3 is the plate state table; a negative chapter
 //      reads before the rows); Msg_OpenScript. Then 0x9039F4 (read again
 //      after the call) + 1 and Field_Request = 2.
@@ -81,13 +81,13 @@ bool BoxLeaves(const unsigned char* o) {
 // cell (else it names the cell's items); area 121's opens its place's index
 // + 1.
 void PlaceMessage(const WorldMapTables& t) {
-    const auto state = AreaW0c_TailState;
+    const auto state = FieldTail_State;
     if (state == 1) {
         if (Field_Request == 2) return;
         AH_CALL(ScriptFlags_Clear40)();
-        AreaW0a_TailKind = 0;
-        AreaW0c_TailState = 0;
-        AreaW0c_TailSub = 0;
+        FieldTail_Kind = 0;
+        FieldTail_State = 0;
+        FieldTail_Arg = 0;
         return;
     }
     if (state != 0) return;
@@ -96,11 +96,11 @@ void PlaceMessage(const WorldMapTables& t) {
     std::int32_t row = 0;
     for (U a = t.place_rows; a < t.place_rows_end; a += 0x20, ++row)
         if (Word(At(a)) == place) break;
-    const std::int32_t index = (row << 4) + Cond_ByteFA;
+    const std::int32_t index = (row << 4) + Scenario_Chapter;
     AH_CALL(Msg_OpenScript)(static_cast<unsigned short>(Word(At(t.place_rows + static_cast<U>(index * 2)))));
-    const auto next = static_cast<unsigned char>(static_cast<unsigned char>(AreaW0c_TailState) + 1);
+    const auto next = static_cast<unsigned char>(static_cast<unsigned char>(FieldTail_State) + 1);
     Field_Request = 2;
-    AreaW0c_TailState = next;
+    FieldTail_State = next;
 }
 
 // The place plate (the record's +0: effect kind 0). The cell ahead of the
@@ -240,7 +240,7 @@ void FrameSlideIn(const WorldMapTables& t) {
 // +0x2E). The y pushed carries a stale high half the drawing never reads:
 // ours passes the word sign-extended.
 void FrameHold(const WorldMapTables& t) {
-    if (AreaW0b_MapMode == 2) Cur()[2] = 3;
+    if (WorldMap_HudMode == 2) Cur()[2] = 3;
     AH_WORD(DrawAt, t.fn_draw_frame)(0x10, S16(Cur() + 0x2E));
 }
 
@@ -253,7 +253,7 @@ void FrameSlideOut(const WorldMapTables& t) {
         o[2] = 0;
         o = Cur();
     }
-    if (AreaW0b_MapMode != 2) {
+    if (WorldMap_HudMode != 2) {
         o[2] = 1;
         o = Cur();
     }
@@ -307,7 +307,7 @@ void BoxSlideOut(const WorldMapTables& t) {
         o[3] = 0;
         o = Cur();
     }
-    if (AreaW0b_MapMode == 0 && Field_Request != 2 && (Field_ScriptFlags & 0x100) == 0) {
+    if (WorldMap_HudMode == 0 && Field_Request != 2 && (Field_ScriptFlags & 0x100) == 0) {
         o[3] = 1;
         o = Cur();
     }
@@ -348,7 +348,7 @@ void DrawFrame(const WorldMapTables& t, int x, int y) {
     bool third = AH_CALL(Field_CellHasEvent)(static_cast<short>(Word(At(::bof3::Img(at::kLeaderCellX.v)))),
                                             static_cast<short>(Word(At(::bof3::Img(at::kLeaderCellZ.v))))) != 0;
     if (!third) third = (Field_ScriptFlags2 & 0x1000) != 0;
-    if (!third) third = (AreaW0b_PartySet & 0x7F) == 0xC;
+    if (!third) third = (PartySet_Current & 0x7F) == 0xC;
     if (!third) third = (Field_ScriptFlags & 0x4000) != 0;
     if (third) sprite(x + 0x30, y + 0x18, 3);
     world_map_legend::Start(x + 0x30, y + 0x18, !third);

@@ -214,8 +214,8 @@ extern "C" unsigned char __cdecl Area68_Trigger25(unsigned char*, unsigned char*
     area_harness::Pointer(::bof3::Img(AreaW1a_FocusObject_addr))[0x83] = 5;
     SetWord(area_harness::Pointer(::bof3::Img(AreaW1a_FocusObject_addr)) + 0x8A, 0);
     const unsigned char index = ObjectIndex(area_harness::Pointer(::bof3::Img(AreaW1a_FocusObject_addr)));
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 4;
-    B(::bof3::Img(AreaW0c_TailSub_addr)) = 3;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 4;
+    B(::bof3::Img(FieldTail_Arg_addr)) = 3;
     B(::bof3::Img(at::kCounter3.v)) = index;
     return 0;
 }

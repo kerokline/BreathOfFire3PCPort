@@ -60,22 +60,22 @@ void SpawnAtCell(unsigned slot, std::int32_t x, std::int32_t z, unsigned char ki
 
 // original 0x404D50 (Area34_Choices[0]): message 0xFFFF; answer 0 or 1 arms
 // the mode tail kind 5 with sub-kind 5 or 4 and sets story flag 0x1E. Then,
-// the answer (re-read) not 2, Cond_ByteFA 8 and flag 3 of the chapter's row
+// the answer (re-read) not 2, Scenario_Chapter 8 and flag 3 of the chapter's row
 // (0x929ED0) clear: the tail disarmed, ScriptFlags_Set40, Party_DropIn(2),
 // MoveScript_Var7 = 2 with step 0.
 extern "C" void __cdecl Area34_ChoiceTail5(void) {
     const signed char answer = Answer();
     SetMessage(0xFFFF);
     if (answer == 0 || answer == 1) {
-        B(::bof3::Img(AreaW0c_TailSub_addr)) = answer == 0 ? 5 : 4;
-        B(::bof3::Img(AreaW0a_TailKind_addr)) = 5;
+        B(::bof3::Img(FieldTail_Arg_addr)) = answer == 0 ? 5 : 4;
+        B(::bof3::Img(FieldTail_Kind_addr)) = 5;
         AH_CALL(Flags_Set)(Mem(::bof3::Img(Cond_Flags_addr) + 0xa0), 0x1E);
     }
     if (B(::bof3::Img(AreaW0c_ChoiceAnswer_addr)) == 2) return;
-    if (static_cast<unsigned char>(Cond_ByteFA) != 8) return;
+    if (static_cast<unsigned char>(Scenario_Chapter) != 8) return;
     const auto row = Wide(const unsigned char*, static_cast<std::uint32_t>(Long(Mem(::bof3::Img(Chapter_FlagRow_addr)))));
     if (AH_CALL(Flags_Test)(row, 3) != 0) return;
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 0;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 0;
     AH_CALL(ScriptFlags_Set40)();
     AH_CALL(Party_DropIn)(2);
     MoveScript_Var7 = 2;

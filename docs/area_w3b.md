@@ -90,7 +90,7 @@ own copies and table operands, and three that differ:
 
 | Function | Area 87 | Area 121 |
 |---|---|---|
-| field hook (`PlaceMessage`) | `0x174` bytes: place rows by `(row * 16 + Cond_ByteFA)` on a `0xA1` cell, else a cell record's name set (3 sets of (id, 4 items)) to four `Text_Records` rows | **`0x74` bytes, another body**: the index of the place `0x937F82` in `Area121_Places` (four u16), `Msg_OpenScript(index + 1)` (5 when none); no cell, no name set, no `AreaMap_ByteAt`. State 1 is area 87's |
+| field hook (`PlaceMessage`) | `0x174` bytes: place rows by `(row * 16 + Scenario_Chapter)` on a `0xA1` cell, else a cell record's name set (3 sets of (id, 4 items)) to four `Text_Records` rows | **`0x74` bytes, another body**: the index of the place `0x937F82` in `Area121_Places` (four u16), `Msg_OpenScript(index + 1)` (5 when none); no cell, no name set, no `AreaMap_ByteAt`. State 1 is area 87's |
 | `PlateStart` | bank `0x156` | bank **`0x158`** (area 104's plate state 0 is this same body) |
 | `DrawDrift` | `0x462` bytes: one square about the object and a grid of `MapView_ItemHalfAt` quads with u / v from `DriftUV` | **`0x295` bytes, another body** (area 104's record 6 names it too): two squares only - a flat one of half-side `(4 - b) << 8` at height 0 (texture `(b - 2) | 0xBB28A100`, slot 5), then area 87's square at height `-0x300` (`(b - 2) | 0xBB509100`, slot 4); no map items, no UV table |
 | `DrawHud` | label cell `0x803580` | `0x803580` - the same as areas 87 and 88 (area 45 `0x803584`, area 16 `0x803588`) |

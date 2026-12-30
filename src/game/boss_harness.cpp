@@ -1259,7 +1259,7 @@ void Run(const Group& group) {
         {at::kBattle, at::kBattleSize},                             // the battle bytes and the three hooks
         {BattleE1_MessageUp_addr, 4},
         {Party_Members_addr, at::kPartyCount * at::kPartyStride},         // Party_Members
-        {0x8034E0, 0x10},                                           // Cond_ByteFA .., the chapter's run and step
+        {0x8034E0, 0x10},                                           // Scenario_Chapter .., the chapter's run and step
         {Sprite_Objects_addr, at::kObjectCount * at::kObjectStride}, // Sprite_Objects: the field's actors
         {Chapter_FlagRow_addr, 4},                                  // the chapter's flag bits (a pointer)
         {Cond_Flags_addr, 0x1D0},                                   // Cond_Flags, which it points into

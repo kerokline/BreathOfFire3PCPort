@@ -202,11 +202,11 @@ extern "C" void __cdecl Area99_LeapStep(void) {
 // flag 0x1F toggled (0x57C160).
 extern "C" void __cdecl Area99_ToggleRowFlag1F(void) { FlagsToggle(FlagRow(), 0x1F); }
 
-// original 0x413F70 (area 99 +0x40; PSX 0x801F30D0): Cond_ByteFD 1: cell
+// original 0x413F70 (area 99 +0x40; PSX 0x801F30D0): Area_ZoneId 1: cell
 // (0x23, 0x4F) = 0x51 when Cond row 3's flag 0x1C is set and 0x1D clear, else
 // 0x50.
 extern "C" void __cdecl Area99_InitCell(void) {
-    if (Cond_ByteFD != 1) return;
+    if (Area_ZoneId != 1) return;
     unsigned char* const row = Mem(::bof3::Img(Cond_Flags_addr) + 0x18);
     if (AH_CALL(Flags_Test)(row, 0x1C) != 0 && AH_CALL(Flags_Test)(row, 0x1D) == 0) {
         SetByte(0x23, 0x4F, 0x51);

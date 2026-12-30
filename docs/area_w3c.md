@@ -70,7 +70,7 @@ tables; it is kept.
 | `0x41CAE0` | `Area128_PlaceObject` | `0x56` | choice 2 = handler 0 (PSX `0x801F3030`) | kHandler | the running object's x `0x4E8000`, y 0, z `0x88000` when `Field_State +0x89` is 2 else `0x80000`, `+8` = 1 (`Sprite_Current` read again for every store) |
 | `0x41CB40` | `Area128_TailLeave56` | `0x86` | tail kind 56 | kTail | state 0, request not 2: `ScriptFlags_Clear40`, `Party_DropIn(6)`, story flag `0x88`, the tail cleared; state `0xA`, request not 2: `ScriptFlags_Clear40`, story flag `0x89`, `Field_ChangeArea(0x79, 0x2A0000, 0x1A0000, 7)`, the tail cleared; any other state nothing |
 | `0x41CBD0` | `Area128_Trigger61` | `0x21` | object trigger 61 (a gap of the tool) | kCallee | `ScriptFlags_Set40`, tail kind 56 at state 0, the object's word `+0x8A` + 1; al 0 |
-| `0x41CC00` | `Area128_InitPatches` | `0xB5` | init (PSX `0x801F31D0`) | kInit | the previous area `0x79`: story flag `0x43` set, `0x42` cleared, the patch chain applied (area 94's walk); then the chapter (`Cond_ByteFA`, signed) above 10 and flag `0x43` set: cells (`0x1F`/`0x20`, `0x39`) `0xC0` and (`0x1F`/`0x20`, `0x3A`) `0xA1` |
+| `0x41CC00` | `Area128_InitPatches` | `0xB5` | init (PSX `0x801F31D0`) | kInit | the previous area `0x79`: story flag `0x43` set, `0x42` cleared, the patch chain applied (area 94's walk); then the chapter (`Scenario_Chapter`, signed) above 10 and flag `0x43` set: cells (`0x1F`/`0x20`, `0x39`) `0xC0` and (`0x1F`/`0x20`, `0x3A`) `0xA1` |
 
 Choice 3 = handler 1 is `0x4285D0`, another block's. The init's patch walk
 is area 94's (`Area94_InitPatches`, [`area_w2c.md`](area_w2c.md)) with the
@@ -366,8 +366,8 @@ the clean run and `'*'` above are on it.
 | B29b | `Area128_InitPatches` | `if (B(at::kLastArea) == 0x79) {` | Area128_InitPatches 412 |
 | B30 | `Area128_InitPatches` | `Flags_Set)(StoryFlags(), 0x44);` | Area128_InitPatches 4018 |
 | B31 | `Area128_InitPatches` | `Flags_Clear)(StoryFlags(), 0x41);` | Area128_InitPatches 4018 |
-| B32 | `Area128_InitPatches` | `if (Cond_ByteFA <= 11) return;` | Area128_InitPatches 974 |
-| B33 | `Area128_InitPatches` | `if (static_cast<unsigned char>(Cond_ByteFA) <= 10) return;` | Area128_InitPatches 1313 |
+| B32 | `Area128_InitPatches` | `if (Scenario_Chapter <= 11) return;` | Area128_InitPatches 974 |
+| B33 | `Area128_InitPatches` | `if (static_cast<unsigned char>(Scenario_Chapter) <= 10) return;` | Area128_InitPatches 1313 |
 | B34 | `Area128_InitPatches` | `Flags_Test)(StoryFlags(), 0x42) == 0` | Area128_InitPatches 2747 |
 | B35 | `Area128_InitPatches` | `AreaMap_SetByte)(0x20, 0x3A, 0xA2);` | Area128_InitPatches 1880 |
 | B36 | `Area128_InitPatches` | `AreaMap_SetByte)(0x1F, 0x38, 0xC0);` | Area128_InitPatches 1880 |

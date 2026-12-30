@@ -71,7 +71,7 @@ UNMODELLED = {0xC3: 'C3', 0xC4: 'C4', 0xC7: 'C7', 0x84: '84', 0xD4: 'D4', 0xD5: 
 # --------------------------------------------------------------------------- the projection
 def _rot():
     a = (0xFD56 - 0x10000) * 2 * math.pi / 4096       # Camera_Angles[0], about x
-    c = 0x200 * 2 * math.pi / 4096                    # Camera_Angles[2] (Cond_AngleFB), about z
+    c = 0x200 * 2 * math.pi / 4096                    # Camera_Angles[2] (Camera_Yaw), about z
     rz = ((math.cos(c), -math.sin(c), 0), (math.sin(c), math.cos(c), 0), (0, 0, 1))
     rx = ((1, 0, 0), (0, math.cos(a), -math.sin(a)), (0, math.sin(a), math.cos(a)))
     return [[sum(rx[i][k] * rz[k][j] for k in range(3)) for j in range(3)] for i in range(3)]

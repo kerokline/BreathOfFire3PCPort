@@ -187,7 +187,7 @@ afresh for every later one.
   and `Field_Kind2Hold`), and the two tables. 30 regions, 26,472 bytes.
 - **Seed**: the areas the block tests (EnterArea's paired with counter 2's
   cases), the counters' tested values, the request byte 0 / 2 / 6, the wait
-  word 0, the selector 7..18 (bit 7 half the time), `Cond_ByteFD` 2 / 3,
+  word 0, the selector 7..18 (bit 7 half the time), `Area_ZoneId` 2 / 3,
   the byte `0x802DC9` 2..8, the input words, the party bytes, Party_Members's two
   words at their bounds, an effect's in-use byte, each run's case steps and
   one past, each with counter 0 at the value it waits on two times in three
@@ -196,7 +196,7 @@ afresh for every later one.
   at the bounds of one of the step hook's seven rectangles.
 - **Disturbance** beyond the harness's: counters 1 and 2, the area (0x82..
   0x88, 0xBC), the selector, an effect's in-use byte, the kind-2 hold,
-  `Cond_ByteFD`, the byte `0x802DC9`, a bit of the script flags' low byte
+  `Area_ZoneId`, the byte `0x802DC9`, a bit of the script flags' low byte
   (bits 3, 5 and 7 most often). A `settle` for EnterArea alone moves the area
   to 0x82..0x88 half the time after every disturbance, drawing on `Noise()`.
 

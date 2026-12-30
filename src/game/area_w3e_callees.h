@@ -24,9 +24,9 @@ constexpr ::bof3::image::Va kMsgFlags{0x7DEE44};
 // The field-frame mode bytes: the tail kind Field_ModeTailRun runs by
 // (Field_ModeTailKinds 0x662CE8), its state (read signed), a sub-kind, and a
 // word timer.
-// kTailKind: now AreaW0a_TailKind (symbols.toml).
-// kTailState: now AreaW0c_TailState (symbols.toml).
-// kTailSub: now AreaW0c_TailSub (symbols.toml).
+// kTailKind: now FieldTail_Kind (symbols.toml).
+// kTailState: now FieldTail_State (symbols.toml).
+// kTailSub: now FieldTail_Arg (symbols.toml).
 constexpr ::bof3::image::Va kTailTimer{0x9039F6};
 // Field_ScriptFlags' low byte (area 141's tail ors 7 into it as a byte).
 // kScriptFlagsLow: now Field_ScriptFlags (symbols.toml).
@@ -55,7 +55,7 @@ constexpr ::bof3::image::Va kLeader48{0x802D88};
 constexpr std::uint32_t kPartyStride = 0x14C;
 // The first of Sprite_ObjectsExtra's four, its +0x83 (area 136's init).
 // kExtra0_83: now Sprite_ObjectsExtra[0].area_script (symbols.toml).
-// The byte after Field_Kind2X (mode_flow_callees.h's kLastZone: Cond_ByteFD's
+// The byte after Field_Kind2X (mode_flow_callees.h's kLastZone: Area_ZoneId's
 // value on entry); area 136's init tests it for 1 and 4.
 constexpr ::bof3::image::Va kLastZone{0x905E68};
 // The action button (the second of the button map's words; event_ops_callees.h's

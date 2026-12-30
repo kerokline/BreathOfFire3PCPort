@@ -34,7 +34,7 @@ padding; every jump internal); all 22 sizes agree with the catalogue's.
 | `0x534590` | `Sprite_ShadeFadeBegin` | `0x4C` | `0x801C3430` | 14 | bit 15 on words 0..30 of the object's CLUT in row 15 of `Gfx_ClutStrip` (`0x811380 + +5 * 64`), `+0` bit 0x20, `Gfx_ClutStripDirty`, word 31 = 0 |
 | `0x5345E0` | `Field_JumpStart` | `0x2A` | `0x801C34C8` | 100 | `Field_JumpSetUp`; then, for object 0 (`+5`) with bit 3 of neither flag word's low byte, a tail `jmp` to `Field_JumpCamera` |
 | `0x534610` | `Field_JumpSetUp` | `0xF6` | `0x801C3530` | 179 | frames `+9`, step `+0xC` / `+0x10`, rise `+0x14` (section 2) |
-| `0x534710` | `Field_JumpCamera` | `0x79` | `0x801C3708` | 100 | `MoveScript_F3Divisor`, `Field_Kind2X` / `Z` = the landing point, `MoveScript_FAWord` = the rise |
+| `0x534710` | `Field_JumpCamera` | `0x79` | `0x801C3708` | 100 | `MapView_FollowStep`, `Field_Kind2X` / `Z` = the landing point, `MapView_FollowRise` = the rise |
 | `0x534790` | `Sprite_ShadeFadeStep` | `0x67` | `0x801C37D8` | 112 | `Sprite_ShadeRaise(step)`; when done, the palette back from `0x80D380 + +5 * 64` (`Sprite_LoadPalette(.., 0)`), `+0` bit 0x20 and `+0x5C..+0x5F` cleared |
 | `0x534800` | `Sprite_ShadeRaise` | `0x7E` | `0x801C388C` | 112 | each non-zero shade byte `+0x5D..+0x5F` plus the step, made `0xC0` once above -64 signed; al 1 when all three are `0xC0` |
 | `0x534920` | `Field_TileD0` | `0x62` | `0x801C3AA4` | 181 | footprint all of cell code `0xD0`: state `+1` = 2, `+2` = 6 |
@@ -100,7 +100,7 @@ the frames. The landing distance is `16 * step` whatever the speed (up to the
 division's rounding), so the speed sets only how many frames the jump takes.
 `Field_JumpCamera` stores the landing point where the camera follows the
 kind-2 object (`Field_Kind2X` / `Z`), and a divisor of 4 or 8 times the speed
-in `MoveScript_F3Divisor`. `Field_JumpCheckHeight` looks at the ground at the
+in `MapView_FollowStep`. `Field_JumpCheckHeight` looks at the ground at the
 same point: if `0x5725C0` says flat and the ground is `0x80` or more above
 the object, the speed index goes down by one and the jump starts again.
 `Sprite_ApplyVelocity` is the per-frame step (its caller `0x52E140`).
@@ -199,9 +199,9 @@ A round: random state with each branch's boundaries seeded, the copy, the
 same state again, ours; then compared: one block from `SharedScratch`
 through the 256th actor record's equipment bytes (`0x903850..0x90DDE4`: the
 slope byte, `Field_ScriptFlags`, every record an index byte can name, the
-party list and its 256-byte reach, `MoveScript_FAWord`, `Field_InputFlags`,
+party list and its 256-byte reach, `MapView_FollowRise`, `Field_InputFlags`,
 `Field_ScriptFlags2`, the `Field_State` pointer, `Field_Kind2Z` / `X`), the
-12 bytes from `Sprite_Current` (with `MoveScript_F3Divisor` and
+12 bytes from `Sprite_Current` (with `MapView_FollowStep` and
 `Gfx_ClutStripDirty`), two sprite and two `Field_State` buffers, the
 stand-ins' log (count, hash of every entry, the first 32 kept), the answer's
 al; and, for the one function each that writes them, all 256 CLUTs of row 15
@@ -256,7 +256,7 @@ Rounds differing, of 5,000 per function:
 | 14 | `JumpSetUp`: the rise divided through the SC held before the calls | 779 |
 | 15 | `JumpSetUp`: the speed masked to seven bits | **not refused** |
 | 16 | `JumpCamera`: divisor 2, not 4 | 714 |
-| 17 | `JumpCamera`: `MoveScript_FAWord` from `+0x16` | 4,518 |
+| 17 | `JumpCamera`: `MapView_FollowRise` from `+0x16` | 4,518 |
 | 18 | `JumpCheckHeight`: the threshold 0x81 | 190 |
 | 19 | `JumpCheckHeight`: the slope test inverted | 5,000 |
 | 20 | `JumpCheckHeight`: the height from the SC held before the calls | 145 |

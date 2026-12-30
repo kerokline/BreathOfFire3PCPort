@@ -130,7 +130,7 @@ The long ones in full, as ours has them (each `evidence` field in
   ones after the leader fade, face the leader's direction ^ 4 and find their
   spot again as the gather does; the spot (whatever `0x903858` holds - the
   fallback's answer is not read) becomes the position. The camera then
-  follows: `Field_Kind2X` / `Z` = the leader's, and `MoveScript_FAWord` =
+  follows: `Field_Kind2X` / `Z` = the leader's, and `MapView_FollowRise` =
   `(s16 leader height - s16 MapView_Elevation) / frames` where frames is
   the larger distance moved `>> 13` (no division at 0).
 - **`Field_PassageOpen`**: the passage entry `e` (`Area_PassageAhead`); the

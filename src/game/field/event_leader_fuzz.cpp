@@ -246,7 +246,7 @@ void __cdecl StubOpenSystem(unsigned id) { Record(38, id); Disturb(); }
 unsigned char __cdecl StubFlagsTest(const unsigned char* bits, unsigned i) { Record(39, Address(bits), i & 0xFF); Disturb(); return static_cast<unsigned char>(Hash() % 3 == 0); }
 void __cdecl StubFlagsSet(unsigned char* bits, unsigned i) {
     Record(40, Address(bits), i & 0xFF);
-    if (Hash() % 2) SetLong(At(Rest4a_CountD_addr), static_cast<std::int32_t>(Hash()));
+    if (Hash() % 2) SetLong(At(Tally_PassagesTaken_addr), static_cast<std::int32_t>(Hash()));
     Disturb();
 }
 void __cdecl StubPlayEffect(unsigned short id) { Record(41, id); Disturb(); }
@@ -485,14 +485,14 @@ const Region kRegions[] = {
     {0x90410C, 0x48},    // the passage flags, the party set, the count, the return point
     {0x904AA8, 4},       // 0x904AAA
     {0x904CE0, 0x10},    // Text_Records
-    {0x904EE0, 0x20},    // 0x904EE0, the pending walk-in, Game_AreaNumber, MoveScript_FAWord
+    {0x904EE0, 0x20},    // 0x904EE0, the pending walk-in, Game_AreaNumber, MapView_FollowRise
     {0x905B80, 0x10},    // Field_StepCount, the exit's kind
     {0x905BA0, 8},       // Field_InputFlags, Field_ScriptFlags2, Field_InputHeld
     {0x905D98, 4},       // Field_State
     {0x905E60, 8},       // Field_Kind2Z / X
     {0x929EC0, 4},       // Field_MemberCount
     {0x929F10, 0x10},    // Field_Kind2Hold, MapView_Elevation
-    {0x937F80, 0x1C},    // the exit's area, Sprite_Current, MoveScript_F3Divisor, 0x937F98
+    {0x937F80, 0x1C},    // the exit's area, Sprite_Current, MapView_FollowStep, 0x937F98
     {0x66C7D8, 1},       // Field_Request
 };
 constexpr unsigned kRegionBytes = 0x3E4 + 8 + 4 + 0x1000 + 4 + 0x18 + 4 + 4 + 4 + 0x520 + 8 + 0x48 + 4 + 0x10 + 0x20 +
@@ -618,7 +618,7 @@ Args Seed(unsigned k) {
         sc[2] = static_cast<unsigned char>(Next() % at::kPassageStepCount);
         break;
     case kActionState:
-        At(AreaW0b_PartySet_addr)[0] = static_cast<unsigned char>((Next() % at::kActionCount) | (Half() ? 0x80 : 0));
+        At(PartySet_Current_addr)[0] = static_cast<unsigned char>((Next() % at::kActionCount) | (Half() ? 0x80 : 0));
         if (Half()) fs[0x137] = 0;
         break;
     case kSwapGather:

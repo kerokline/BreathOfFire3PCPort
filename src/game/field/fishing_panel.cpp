@@ -947,7 +947,7 @@ extern "C" void __cdecl FishingPanel_S3Run(void) {
             rv::Store<std::uint32_t>(Effect_Objects[0].step_y, 0);
             if (camera < z2) Field_Kind2Z = z2;
             unsigned char* const t = S();
-            MoveScript_F3Divisor = 0x10;
+            MapView_FollowStep = 0x10;
             t[2] = 5;
             S()[3] = 0;
             return;
@@ -1012,7 +1012,7 @@ extern "C" void __cdecl FishingPanel_S3Run(void) {
     const std::int32_t step = L(::bof3::Img(at::kEff0StepY.v));
     const std::int32_t z3 = Effect_Objects[0].z;
     Field_Kind2Z = z3;
-    MoveScript_F3Divisor = static_cast<short>(step != 0 ? step >> 8 : 0x10);
+    MapView_FollowStep = static_cast<short>(step != 0 ? step >> 8 : 0x10);
     if (z3 < 0x150000)
         Field_Kind2Z = 0x150000;
     else if (z3 > 0x3C0000)
@@ -1028,7 +1028,7 @@ extern "C" void __cdecl FishingPanel_S3Run(void) {
 extern "C" void __cdecl FishingPanel_S3Hold(void) {
     if (Field_Kind2Hold != 0) return;
     unsigned char* const s = S();
-    MoveScript_F3Divisor = 0x40;
+    MapView_FollowStep = 0x40;
     Field_Kind2Z = 0x3C0000;
     s[3] = static_cast<unsigned char>(s[3] + 1);
 }
@@ -1102,7 +1102,7 @@ extern "C" void __cdecl FishingPanel_S4Run(void) {
             Cheats_FishDone();
             Cheats_TriggerUsed("the fish on the line is caught");
             Field_Kind2Z = 0x3C0000;
-            MoveScript_F3Divisor = 0x10;
+            MapView_FollowStep = 0x10;
             landed = true;
         }
     }
@@ -2033,14 +2033,14 @@ extern "C" void __cdecl FishingPanel_S10Look(void) {
         bool done = false;
         if ((static_cast<unsigned char>(Input_Held) & Sigma(0x40)) != 0 || Field_Kind2Z == 0x150000) {
             if (Effect_Objects[3].state == 0) {
-                MoveScript_F3Divisor = 0x40;
+                MapView_FollowStep = 0x40;
                 Field_Kind2Z = 0x3C0000;
                 S()[3] = 1;
                 done = true;
             }
         }
         if (!done) {
-            MoveScript_F3Divisor = 0x20;
+            MapView_FollowStep = 0x20;
             Field_Kind2Z = static_cast<std::int32_t>(static_cast<U>(Field_Kind2Z) - 0x8000u);
         }
     }
@@ -2823,7 +2823,7 @@ extern "C" void __cdecl Fish_Hooked(void) {
         const auto a = static_cast<signed char>(f[0xA]);
         f[0xA] = static_cast<unsigned char>(a < -0x30 ? -0x30 : a > 0x30 ? 0x30 : a);
     }
-    if (Field_Kind2Hold == 0) MoveScript_F3Divisor = 0;
+    if (Field_Kind2Hold == 0) MapView_FollowStep = 0;
     f = S();
     const short limit = static_cast<short>(WRest1g(::bof3::Img(kEff5Level.v)));
     const short tension = static_cast<signed char>(f[0xA]);
@@ -2838,7 +2838,7 @@ extern "C" void __cdecl Fish_Hooked(void) {
         const std::int32_t z = LRest1g(e, 0x38);
         if (z > 0x150000) {
             Field_Kind2Z = z;
-            MoveScript_F3Divisor = 0x10;
+            MapView_FollowStep = 0x10;
             if (z > 0x3C0000) Field_Kind2Z = 0x3C0000;
         }
         const std::int32_t vx = LRest1g(e, 0xC);
@@ -2881,7 +2881,7 @@ extern "C" void __cdecl Fish_Hooked(void) {
         const std::int32_t z = LRest1g(c, 0x38);
         if (z > 0x150000) {
             Field_Kind2Z = z;
-            MoveScript_F3Divisor = 0x10;
+            MapView_FollowStep = 0x10;
             if (z > 0x3C0000) Field_Kind2Z = 0x3C0000;
         }
         c[8] = c[4] != 0 ? 5 : 1;
@@ -3368,7 +3368,7 @@ extern "C" void __cdecl FieldPanel_DrawTotal(int x, int y) {
             bof3::Fatal("FieldPanel_DrawTotal: a total of 0x%X is at or above every threshold (the original walks its stack past them)",
                         (unsigned)total);
     }
-    FieldE1_Rank = static_cast<unsigned char>(rank);
+    Fishing_Rank = static_cast<unsigned char>(rank);
     const unsigned char* const r = kRanks[rank];
     DrawSprite(r[0], 1, x + 0x1D, y + 0x1D);
     if (r[2] != 0) {

@@ -62,7 +62,7 @@ constexpr U kClearBytes = 0x1C00;       // what 0x5883C0 zeroes from Save_Stagin
 // kScriptFlagsSaved: now SaveMenu_ScriptFlagsSaved (symbols.toml). u8, block +0x74D
 // 0x587DC0's field set-up.
 // kScriptFlags2: now Field_ScriptFlags2 (symbols.toml). Field_ScriptFlags2
-// kPartySet: now AreaW0b_PartySet (symbols.toml). u8, PartySet_Select's current set
+// kPartySet: now PartySet_Current (symbols.toml). u8, PartySet_Select's current set
 constexpr ::bof3::image::Va kFieldState{0x905D98};     // Field_State
 constexpr ::bof3::image::Va kSpriteCurrent{0x937F88};  // Sprite_Current
 // kObjTrio: now Party_Members (symbols.toml). Party_Members
@@ -114,7 +114,7 @@ constexpr float kStreamVolume = 127.0f; // 0x42FE0000, pushed by 0x5879E0
 // The inn.
 constexpr ::bof3::image::Va kFlagsA{0x904654};   // Flags_Test bit arrays
 constexpr ::bof3::image::Va kFlagsB{0x904657};
-// kInnByte: now AreaW1c_Byte9045FB (symbols.toml). u8, cleared below 0x1E
+// kInnByte: now Master4_BattleCount (symbols.toml). u8, cleared below 0x1E
 // The shop.
 // kShopWindowByte: now ShopStates_ShopNumber (symbols.toml). u8 (the high byte of the word 0x929EC2)
 constexpr ::bof3::image::Va kMembers{0x802E88};        // Field_Members: +0xC8 of each 0x14C working record

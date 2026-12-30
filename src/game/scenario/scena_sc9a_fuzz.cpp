@@ -234,7 +234,7 @@ const sh::DataTable kTables[] = {{Scena09_States_addr, at::kStateCount}, {Scena0
 // Field_ScriptFlags2, Field_MenuButton, Field_Kind2Hold, run 11's slot cell,
 // and the object table the seed writes stand-ins into.
 const sh::Region kRegions[] = {
-    {AreaW0b_PartySet_addr, 4},
+    {PartySet_Current_addr, 4},
     {Cond_ByteFE_addr, 1},
     {Area_MusicTrack_addr, 1},
     {Field_ScriptFlags2_addr, 2},
@@ -353,8 +353,8 @@ void Seed(unsigned k) {
     B(at::kCounters + 3) = static_cast<unsigned char>(ACount3());
     if (sh::Often()) B(Field_Request_addr) = static_cast<unsigned char>(SH_PICK(0, 2, 6));
     if (sh::Half()) SetW(Transition_Busy_addr, 0);
-    if (sh::Often()) B(AreaW0b_PartySet_addr) = static_cast<unsigned char>(ASelector());
-    if (sh::Often()) B(Cond_ByteFD_addr) = static_cast<unsigned char>(AnFD());
+    if (sh::Often()) B(PartySet_Current_addr) = static_cast<unsigned char>(ASelector());
+    if (sh::Often()) B(Area_ZoneId_addr) = static_cast<unsigned char>(AnFD());
     if (sh::Half()) B(Field_Kind2Hold_addr) = 0;
     if (sh::Half()) B(Field_ScriptFlags2_addr) = static_cast<unsigned char>(B(Field_ScriptFlags2_addr) & 0xF8);
     if (sh::Often()) B(Party_Members_addr + 0x283) = static_cast<unsigned char>(SH_PICK(3, 2, 0));
@@ -393,7 +393,7 @@ void Args(unsigned k, std::uint32_t* a) {
 
 // After a call, two in three (beyond the harness's own): the counters 1..3,
 // the area, the selector, an effect's in-use byte, the kind-2 hold,
-// Cond_ByteFD, a bit of the script flags this block sets, run 11's slot, the
+// Area_ZoneId, a bit of the script flags this block sets, run 11's slot, the
 // members' bytes, the party list, Field_ScriptFlags2's low bits, the input
 // and menu words, Party_Members +0x3C. Drawn from `h` alone.
 void Disturb(std::uint32_t h) {
@@ -405,12 +405,12 @@ void Disturb(std::uint32_t h) {
         SetW(Game_AreaNumber_addr, kAreas[(h >> 16) % 12]);
         break;
     }
-    case 2: B(AreaW0b_PartySet_addr) = static_cast<unsigned char>(7 + (h >> 16) % 12); break;
+    case 2: B(PartySet_Current_addr) = static_cast<unsigned char>(7 + (h >> 16) % 12); break;
     case 3: B(Effect_Objects_addr + ((h >> 12) % 20) * at::kEffectStride) = static_cast<unsigned char>(v & 1); break;
     case 4: B(Field_Kind2Hold_addr) = static_cast<unsigned char>(v & 1); break;
     case 5: {
         static const unsigned char kFD[] = {0, 1, 2, 4};
-        B(Cond_ByteFD_addr) = kFD[(h >> 16) % 4];
+        B(Area_ZoneId_addr) = kFD[(h >> 16) % 4];
         break;
     }
     case 6: {
@@ -438,7 +438,7 @@ void Disturb(std::uint32_t h) {
 
 // After every disturbance (two calls in three), for Run15 counter 2 (below),
 // and for EnterArea the cells
-// it reads again after its calls - the area, counter 2, Cond_ByteFD and
+// it reads again after its calls - the area, counter 2, Area_ZoneId and
 // Party_Members +0x3C - each moved half the time, since the harness's disturbance
 // reaches the group's cells only one time in sixteen. Noise() is the
 // recorders' stream, the same on both passes.
@@ -460,7 +460,7 @@ void Settle() {
     if (n & 2) B(at::kCounters + 2) = static_cast<unsigned char>(1 + (n >> 16) % 2);
     if (n & 4) {
         static const unsigned char kFD[] = {0, 1, 2, 4};
-        B(Cond_ByteFD_addr) = kFD[(n >> 20) % 4];
+        B(Area_ZoneId_addr) = kFD[(n >> 20) % 4];
     }
     if (n & 8) SetD(Party_Members_addr + 0x3c, (n >> 24) & 1 ? 0x2000000 : 0x2000001);
 }

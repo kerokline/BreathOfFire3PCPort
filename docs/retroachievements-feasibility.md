@@ -471,7 +471,7 @@ drop lists. One difference: the US set-up also clears `0x801462EF`
 |---|---|---|---|
 | `0x80143F00` | `0x904EFC` | u16 | `Game_AreaNumber` (as before) |
 | `0x80143F02` | `0x905BA2` | u8 | `Field_InputFlags`: on both, the area descriptor's byte `+0x32` (US `Area_Enter`, `GAME.EMI` `0x8019FBD0..0x8019FBF8`; PC [`mode-flow.md`](mode-flow.md) 204) |
-| `0x80143F03` | `0x8034F1` | u8 | **the zone id** (`Cond_ByteFD`), not a flag byte: US `0x8019FC30..0x8019FC3C` stores the zone lookup's result here, as the PC's step 7 does |
+| `0x80143F03` | `0x8034F1` | u8 | **the zone id** (`Area_ZoneId`), not a flag byte: US `0x8019FC30..0x8019FC3C` stores the zone lookup's result here, as the PC's step 7 does |
 | `0x80143F04` | `0x802290` | u16 | the previous area |
 | `0x80143F06` | `0x905E68` | u8 | the previous zone |
 | `0x80143BB0` | `0x66C7D8` | u8 | `Field_Request` |

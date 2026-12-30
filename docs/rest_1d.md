@@ -92,7 +92,7 @@ own clone in the fuzz.
 - **`PartyAction9_Member1Start` `0x520E30`** (0x35) -
   `PartyAction_SideProbes`, the pose 0x42, `+0xA` = 0xB, `+3` = 1.
 - **`PartyIdleAction_TurnToSide` `0x520E90`** (0x87; entry 0 of eleven state
-  tables, a scan of `.data`) - with `Cond_ByteFA` 0xF only `Field_State
+  tables, a scan of `.data`) - with `Scenario_Chapter` 0xF only `Field_State
   +0x137` = 0. Otherwise the side direction 5 when |`+8` - 3| > |`+8` - 5|
   (signed, `cdq` absolute values), else 3, into `+3`; `+0xB` =
   `Sprite_TurnSense(that)`; `+9` = 2; `+2` one on. (The next state, `0x51FC80`,
@@ -271,7 +271,7 @@ at 0, 1, 2, small, the u16 / s16 limits, with a fraction 0, a half, a quarter,
 1, 0xFFFF or any) and a height word; `Field_DirectionSteps` as R0A seeds it;
 `Field_State +0x138` 0..3 or any; `Field_InputFlags` with bits 1 / 2 set and
 clear. A dispatcher's index byte (or the member word) below its table's count.
-`PartyIdleAction_TurnToSide`: `Cond_ByteFA` 0xF a third of the time.
+`PartyIdleAction_TurnToSide`: `Scenario_Chapter` 0xF a third of the time.
 `PartyAction_WaitEffectDone`: `+0xB` 0xFF one round in eight (read in place),
 else a record in use or free. The pickups and the cell hit: the harness's Rand
 hint at the thresholds (0xC..0xF; 5..7, 0xB, 0xC), `Field_State +0x89` 0..7.

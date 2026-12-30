@@ -106,7 +106,7 @@ bits of `0x904650` other docs already call so ([`field_o.md`](field_o.md)'s
   table `0x59C7FC` (the clone's `JumpTable`); the others walk
   `MasterWin_Requirements[index]` to its 0xFF. al only; the rest of eax is
   not set (`ret_mask` 0xFF).
-- **`MasterWin_DrawPortrait`**: index 4 is 0xB when `Cond_ByteFA` (s8) is 8
+- **`MasterWin_DrawPortrait`**: index 4 is 0xB when `Scenario_Chapter` (s8) is 8
   or more (the index is the caller's argument slot, rewritten); the cell
   pointer is computed before the calls and read after them; x and y their
   words as unsigned floats; the packet cursor re-read after `Gfx_CommitPrim`.

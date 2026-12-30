@@ -37,7 +37,7 @@ unsigned char* Bank() { return At(::bof3::Img(Cond_Flags_addr) + 0xa0); }
 
 unsigned char& B(U address) { return move_script::At(address)[0]; }
 
-signed char TailState() { return AreaW0c_TailState; }
+signed char TailState() { return FieldTail_State; }
 
 unsigned char* EffectAt(unsigned slot) { return rv::Bytes(&Effect_Objects[slot]); }
 
@@ -91,10 +91,10 @@ void DrawTime(unsigned colour) {
 // [2] sign-extended, +9 = 0x10 frames.
 void SpawnTurn(std::int32_t target) {
     const unsigned char slot = AH_CALL(Effect_FindFree)();
-    AreaW0c_TailSub = slot;
+    FieldTail_Arg = slot;
     if (slot == 0xFF) return;
     const std::int32_t a1 = Camera_Angles[1];
-    const std::int32_t a2 = S16(At(::bof3::Img(Cond_AngleFB_addr)));
+    const std::int32_t a2 = S16(At(::bof3::Img(Camera_Yaw_addr)));
     unsigned char* const e = EffectAt(slot);
     e[0] = 1;
     e[5] = 0x13;
@@ -106,8 +106,8 @@ void SpawnTurn(std::int32_t target) {
 
 // Kind 7's two ends: F3, F4 and the countdown word zeroed.
 void EndTail7() {
-    AreaW0a_TailKind = 0;
-    AreaW0c_TailState = 0;
+    FieldTail_Kind = 0;
+    FieldTail_State = 0;
     SetWord(At(::bof3::Img(at::kTailTimer.v)), 0);
 }
 
@@ -134,8 +134,8 @@ extern "C" void __cdecl Area42_StartTimer(void) {
     if (AH_CALL(Flags_Test)(Bank(), 0x11) != 0) return;
     AH_CALL(Flags_Set)(Bank(), 0xB);
     reinterpret_cast<unsigned char*>(&Field_ScriptFlags)[0] |= 0x20;   // a byte or
-    AreaW0a_TailKind = 7;
-    AreaW0c_TailState = 0xA;
+    FieldTail_Kind = 7;
+    FieldTail_State = 0xA;
     SetWord(At(::bof3::Img(at::kTailTimer.v)), 0x384);
 }
 
@@ -173,9 +173,9 @@ extern "C" unsigned char __cdecl Area42_CheckAll(void) {
     if (AH_CALL(Flags_Test)(Bank(), 0x11) != 0) return 0;
     AH_CALL(ScriptFlags_Set40)();
     const unsigned seconds = Word(At(::bof3::Img(at::kTailTimer.v))) / 30u;
-    AreaW0a_TailKind = 7;
-    AreaW0c_TailState = 0;
-    AreaW0c_TailSub = 0x3C;
+    FieldTail_Kind = 7;
+    FieldTail_State = 0;
+    FieldTail_Arg = 0x3C;
     const auto low = static_cast<unsigned char>(seconds);
     unsigned char rank = low > 5 ? 2 : (low == 5 ? 1 : 0);
     Area42_Rank = rank;
@@ -198,18 +198,18 @@ extern "C" unsigned char __cdecl Area42_CheckAll(void) {
 // a jump table of 11 inside the function).
 //    0  with 0x9039F5 not 0: the time drawn (colour 2 below ten seconds, else
 //       0), 0x9039F5 (read again) - 1. At 0: as 1.
-//    1  Field_Kind2X / Z = (0x15, 0x19) cells, MoveScript_F3Divisor 0x40,
+//    1  Field_Kind2X / Z = (0x15, 0x19) cells, MapView_FollowStep 0x40,
 //       state 2.
-//    2  once Field_Kind2Hold is 0: MoveScript_F3Divisor 0, a camera turn to
+//    2  once Field_Kind2Hold is 0: MapView_FollowStep 0, a camera turn to
 //       -770, state 3.
 //    3  once the turn's effect record +0 bit 0 is clear: story flag 0x11,
 //       state 9.
 //    4  a camera turn to -682 (no hold test), state 5.
 //    5  once it is done: Field_Kind2X / Z = the leader's position,
-//       MoveScript_F3Divisor 0x40, state 6.
+//       MapView_FollowStep 0x40, state 6.
 //    6  once Field_Kind2Hold is 0: story flag 0xB cleared,
 //       ScriptFlags_Clear40, Field_ScriptFlags bit 5 cleared,
-//       MoveScript_F3Divisor 0, the tail ended.
+//       MapView_FollowStep 0, the tail ended.
 //   10  the countdown: the time drawn with Rand() & 3 added to the
 //       hundredths, colour (the word's low byte, read again, >> 1) & 2 below
 //       ten seconds; the word (read again) - 1, or at 0 story flags 0xB,
@@ -218,47 +218,47 @@ extern "C" unsigned char __cdecl Area42_CheckAll(void) {
 extern "C" void __cdecl Area42_TimerTail(void) {
     switch (TailState()) {
     case 0:
-        if (AreaW0c_TailSub != 0) {
+        if (FieldTail_Arg != 0) {
             const unsigned seconds = FormatTime(false);
             DrawTime(seconds < 10 ? 2u : 0u);
-            AreaW0c_TailSub = static_cast<unsigned char>(AreaW0c_TailSub - 1);
+            FieldTail_Arg = static_cast<unsigned char>(FieldTail_Arg - 1);
             return;
         }
         [[fallthrough]];
     case 1:
         Field_Kind2X = 0x150000;
         Field_Kind2Z = 0x190000;
-        MoveScript_F3Divisor = 0x40;
-        AreaW0c_TailState = 2;
+        MapView_FollowStep = 0x40;
+        FieldTail_State = 2;
         return;
     case 2:
         if (Field_Kind2Hold != 0) return;
-        MoveScript_F3Divisor = 0;
+        MapView_FollowStep = 0;
         SpawnTurn(-770);
-        AreaW0c_TailState = 3;
+        FieldTail_State = 3;
         return;
     case 3:
-        if ((EffectAt(AreaW0c_TailSub)[0] & 1) != 0) return;
+        if ((EffectAt(FieldTail_Arg)[0] & 1) != 0) return;
         AH_CALL(Flags_Set)(Bank(), 0x11);
-        AreaW0c_TailState = 9;
+        FieldTail_State = 9;
         return;
     case 4:
         SpawnTurn(-682);
-        AreaW0c_TailState = 5;
+        FieldTail_State = 5;
         return;
     case 5:
-        if ((EffectAt(AreaW0c_TailSub)[0] & 1) != 0) return;
+        if ((EffectAt(FieldTail_Arg)[0] & 1) != 0) return;
         Field_Kind2X = Party_Members[0].x;
         Field_Kind2Z = Party_Members[0].z;
-        MoveScript_F3Divisor = 0x40;
-        AreaW0c_TailState = 6;
+        MapView_FollowStep = 0x40;
+        FieldTail_State = 6;
         return;
     case 6:
         if (Field_Kind2Hold != 0) return;
         AH_CALL(Flags_Clear)(Bank(), 0xB);
         AH_CALL(ScriptFlags_Clear40)();
         Field_ScriptFlags = static_cast<unsigned short>(Field_ScriptFlags & 0xFFDF);
-        MoveScript_F3Divisor = 0;
+        MapView_FollowStep = 0;
         EndTail7();
         return;
     case 10: {
@@ -301,24 +301,24 @@ extern "C" unsigned char __cdecl Area42_StepHook(unsigned x, unsigned z) {
     AH_CALL(Flags_Clear)(Bank(), 0x13);
     AH_CALL(Flags_Clear)(Bank(), 0x14);
     AH_CALL(Flags_Clear)(Bank(), 0x15);
-    const unsigned char kind = static_cast<unsigned char>(AreaW0a_TailKind);
+    const unsigned char kind = static_cast<unsigned char>(FieldTail_Kind);
     Field_ScriptFlags = static_cast<unsigned short>(Field_ScriptFlags & 0xFFDF);
     if (kind == 7) EndTail7();
     return 0;
 }
 
 // original 0x406E90 (area 42's init, the descriptor's +0x40; PSX 0x801F5070).
-// With Cond_ByteFD 0: unless story flag 0x11 is set, the rank 0x675A00 = the
+// With Area_ZoneId 0: unless story flag 0x11 is set, the rank 0x675A00 = the
 // first of 0..2 whose flag 0x5C + i of the bank 0x9040CC is clear (2 when all
 // three are set); then a free field object from 0x57CD90, its index to the
 // word 0x903850 (zero-extended), and unless 0xFF EventOp_9x of
 // Area42_Placements[rank] (13 bytes each, the rank re-read, unchecked). Then
-// with Cond_ByteFD (read again) 1: Effect_FindFree to the byte 0x903850; a
+// with Area_ZoneId (read again) 1: Effect_FindFree to the byte 0x903850; a
 // slot: its record (the slot re-read as the dword's low byte) +0 = 1, kind
 // +5 = 0x28, +6 = 2, (+0xC, +0x10) = (0x418000, 0x108000), (+0x18, +0x1C) =
 // (0x4D8000, 0x108000).
 extern "C" void __cdecl Area42_Init(void) {
-    if (Cond_ByteFD == 0) {
+    if (Area_ZoneId == 0) {
         if (AH_CALL(Flags_Test)(Bank(), 0x11) == 0) {
             unsigned i = 0;
             for (; i < 3; ++i) {
@@ -333,7 +333,7 @@ extern "C" void __cdecl Area42_Init(void) {
         SetWord(At(::bof3::Img(at::kFoundSlot_addr.v)), found);
         if (found != 0xFF) AH_CALL(EventOp_9x)(At(::bof3::Img(Area42_Placements_addr) + Area42_Rank * 13u));
     }
-    if (Cond_ByteFD != 1) return;
+    if (Area_ZoneId != 1) return;
     const unsigned char slot = AH_CALL(Effect_FindFree)();
     at::kFoundSlot = slot;
     if (slot == 0xFF) return;

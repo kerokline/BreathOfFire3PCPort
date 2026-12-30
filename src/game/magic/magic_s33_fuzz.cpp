@@ -241,7 +241,7 @@ unsigned char* PrimAt(unsigned k) { return g_prims + 4 * (k % 64); }
 // kFrameSet: now BattleE2_AnimSet (symbols.toml).
 // kCentre: now BossSi_CentreX (symbols.toml).
 // kFormation: now DragonForm_Current (symbols.toml).
-// kPartySet: now AreaW0b_PartySet (symbols.toml).
+// kPartySet: now PartySet_Current (symbols.toml).
 constexpr std::uint32_t kScratch = SharedScratch_addr;
 constexpr std::uint32_t kMembers = 0x939B00;
 
@@ -386,7 +386,7 @@ mh::Region g_regions[] = {
     {0x812980, 0x20},                     // Gfx_ClutStrip row 26, its first 16 words
     {BossSi_CentreX_addr, 8},             // the fight's centre
     {0x904B50, 0x50},                     // the battle bytes past the harness's: 0x904B79, 0x904B89, 0x904B8A, 0x904B8F
-    {AreaW0b_PartySet_addr, 4},           // the party set
+    {PartySet_Current_addr, 4},           // the party set
     {kMembers, 0x400},                    // 0x939B07 / 0x939C05 / 0x939C10 + 0x14C per member
 };
 
@@ -415,7 +415,7 @@ void Disturb(std::uint32_t h) {
     }
     case 7: {
         // 0x904B89 is read through a pointer only before any call
-        static const std::uint32_t kCells[] = {0x904B79, DragonForm_Current_addr, AreaW0b_PartySet_addr, 0x904AB0, 0x904AAC, 0x904B8A};
+        static const std::uint32_t kCells[] = {0x904B79, DragonForm_Current_addr, PartySet_Current_addr, 0x904AB0, 0x904AAC, 0x904B8A};
         mh::Mem(kCells[v % 6])[0] = Byte(h >> 24);
         break;
     }

@@ -53,8 +53,8 @@ void ChoiceConfirm(unsigned no) {
 // the mode tail kind 4 with sub-kind `sub`; answer 0 in al.
 unsigned char TriggerTail4(unsigned char sub) {
     AH_CALL(ScriptFlags_Set40)();
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 4;
-    B(::bof3::Img(AreaW0c_TailSub_addr)) = sub;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 4;
+    B(::bof3::Img(FieldTail_Arg_addr)) = sub;
     return 0;
 }
 
@@ -100,7 +100,7 @@ extern "C" void __cdecl Area37_ChoiceTail2E(void) {
     const unsigned char answer = B(::bof3::Img(AreaW0c_ChoiceAnswer_addr));
     if (answer == 0) {
         AH_CALL(ScriptFlags_Set40)();
-        B(::bof3::Img(AreaW0a_TailKind_addr)) = 0x2E;
+        B(::bof3::Img(FieldTail_Kind_addr)) = 0x2E;
         SetMessage(0xFFFF);
     } else if (answer == 1) {
         SetMessage(0xFFFF);
@@ -120,37 +120,37 @@ extern "C" void __cdecl Area37_ChoiceTail2E(void) {
 // waits for Transition_Busy 0, then ScriptFlags_Clear40, the tail
 // disarmed and counter 3 = 0. The state is re-read after each call.
 extern "C" void __cdecl Area37_TailLeave(void) {
-    switch (static_cast<signed char>(B(::bof3::Img(AreaW0c_TailState_addr)))) {
+    switch (static_cast<signed char>(B(::bof3::Img(FieldTail_State_addr)))) {
     case 0: {
         if (Field_Request == 2) return;
         AH_CALL(Flags_Set)(Mem(::bof3::Img(Cond_Flags_addr) + 0xa0), 0x72);
         AH_CALL(Field_ChangeArea)(0x25, 0x2C8000, 0x270000, 1);
-        const auto next = static_cast<unsigned char>(B(::bof3::Img(AreaW0c_TailState_addr)) + 1);
+        const auto next = static_cast<unsigned char>(B(::bof3::Img(FieldTail_State_addr)) + 1);
         B(::bof3::Img(Area_EnterTransition_addr)) = 0xFE;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = next;
+        B(::bof3::Img(FieldTail_State_addr)) = next;
         return;
     }
     case 1: {
         if (Field_Request != 0) return;
         AH_CALL(Msg_OpenScript)(0xB5);
-        const auto next = static_cast<unsigned char>(B(::bof3::Img(AreaW0c_TailState_addr)) + 1);
+        const auto next = static_cast<unsigned char>(B(::bof3::Img(FieldTail_State_addr)) + 1);
         Field_Request = 2;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = next;
+        B(::bof3::Img(FieldTail_State_addr)) = next;
         return;
     }
     case 2: {
         if (Field_Request == 2) return;
         AH_CALL(Transition_Start)(1);
-        const auto next = static_cast<unsigned char>(B(::bof3::Img(AreaW0c_TailState_addr)) + 1);
+        const auto next = static_cast<unsigned char>(B(::bof3::Img(FieldTail_State_addr)) + 1);
         Draw_PassFlags = 0x1F;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = next;
+        B(::bof3::Img(FieldTail_State_addr)) = next;
         return;
     }
     case 3:
         if (Transition_Busy != 0) return;
         AH_CALL(ScriptFlags_Clear40)();
-        B(::bof3::Img(AreaW0a_TailKind_addr)) = 0;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
+        B(::bof3::Img(FieldTail_Kind_addr)) = 0;
+        B(::bof3::Img(FieldTail_State_addr)) = 0;
         B(::bof3::Img(at::kCounter3.v)) = 0;
         return;
     default: return;   // above 3 or negative: `ja` to the ret

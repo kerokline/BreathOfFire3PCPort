@@ -593,7 +593,7 @@ extern "C" void __cdecl AreaMap_FrameAreaBD(void) {
 
 // original 0x510780 (AreaMap_FrameAreaBD's, with MapView_Redraw): area 0xBD's
 // cells drawn. DrawTable_Count 0; this buffer's lists 0 and 1 of the 0x38
-// DrawLayers emptied; the camera's octant ((Cond_AngleFB + 0x100) sar 9) & 7
+// DrawLayers emptied; the camera's octant ((Camera_Yaw + 0x100) sar 9) & 7
 // picks a record of six s8 at 0x65ED48 (x0, dx per column, dx per row, z0, dz
 // per column, dz per row); the first cell x0 - (byte (FocusX >> 8) - 0x80) +
 // 0x100 and z0 likewise (words 0x903850 / 0x903852 and MapView_Origin); an odd
@@ -621,7 +621,7 @@ extern "C" void __cdecl AreaMapBD_BuildView(void) {
             }
         }
     }
-    const U octant = SarRest3g(static_cast<U>(Cond_AngleFB) + 0x100u, 9) & 7u;
+    const U octant = SarRest3g(static_cast<U>(Camera_Yaw) + 0x100u, 9) & 7u;
     const U fx = ((static_cast<U>(MapView_FocusX) >> 8) - 0x80u) & 0xFFu;
     const U fz = ((static_cast<U>(MapView_FocusZ) >> 8) - 0x80u) & 0xFFu;
     const unsigned char* const rec = At(::bof3::Img(at::kOctants.v) + octant * 6);
@@ -965,13 +965,13 @@ extern "C" void __cdecl EffectKind18Sub44_Draw(void) {
             SH_CALL(Gpu_SetShadeTex)(p, 0);
             SH_CALL(Gpu_SetSemiTrans)(p, 1);
             SetUL(p + 0xC, 0);
-            SetD(p + 8, Fi((AngleX(Cond_AngleFB) & 0xFF) + column - 0x100u));
+            SetD(p + 8, Fi((AngleX(Camera_Yaw) & 0xFF) + column - 0x100u));
             SetUL(p + 0x1C, 0);
-            SetD(p + 0x18, Fi((AngleX(Cond_AngleFB) & 0xFF) + column));
+            SetD(p + 0x18, Fi((AngleX(Camera_Yaw) & 0xFF) + column));
             SetUL(p + 0x2C, 0x42B40000u);   // 90.0f
-            SetD(p + 0x28, Fi((AngleX(Cond_AngleFB) & 0xFF) + column - 0x100u));
+            SetD(p + 0x28, Fi((AngleX(Camera_Yaw) & 0xFF) + column - 0x100u));
             SetUL(p + 0x3C, 0x42B40000u);
-            SetD(p + 0x38, Fi((AngleX(Cond_AngleFB) & 0xFF) + column));
+            SetD(p + 0x38, Fi((AngleX(Camera_Yaw) & 0xFF) + column));
             RowColour(p + 4, row);
             SetWord(p + 0x16, clut);
             p[0x15] = v0;
@@ -1043,7 +1043,7 @@ extern "C" void __cdecl EffectKind18Sub44_Draw(void) {
         if (I(level) > 0x80) level = 0x80;
         level = FloorZero(level);
         if (level != 0)
-            SH_CALL(EffectKind18Sub44_DrawGlow)(I(level), I(AngleX(((Cond_AngleFB - 0x800u) & 0xFFF) - 0x400u) - 0x28u));
+            SH_CALL(EffectKind18Sub44_DrawGlow)(I(level), I(AngleX(((Camera_Yaw - 0x800u) & 0xFFF) - 0x400u) - 0x28u));
     }
     if (SH_CALL(Flags_Test)(At(::bof3::Img(Cond_Flags_addr) + 0x70), 4) == 0) return;
     const std::int32_t x = S16(::bof3::Img(at::kKind2XHigh.v)), z = S16(::bof3::Img(at::kKind2ZHigh.v));
@@ -1053,7 +1053,7 @@ extern "C" void __cdecl EffectKind18Sub44_Draw(void) {
     level = FloorZero(level);
     if (level == 0) return;
     const U r = static_cast<U>(SH_CALL(Math_Ratan2)(static_cast<float>(I(dx)), static_cast<float>(-z)));
-    SH_CALL(EffectKind18Sub44_DrawGlow)(I(level), I(AngleX(((r + Cond_AngleFB - 0x400u) & 0xFFF) - 0x200u) - 0x28u));
+    SH_CALL(EffectKind18Sub44_DrawGlow)(I(level), I(AngleX(((r + Camera_Yaw - 0x400u) & 0xFFF) - 0x200u) - 0x28u));
 }
 
 // original 0x5115A0 (called twice by EffectKind18Sub44_Draw): a glow at screen
@@ -1136,7 +1136,7 @@ extern "C" void __cdecl EffectKind18Sub44_DrawStars(int level_word) {
         SH_CALL(Gpu_SetTile1)(p);
         SH_CALL(Gpu_SetSemiTrans)(p, 1);
         SetUL(p + 0xC, 0x42340000u);   // 45.0f
-        SetD(p + 8, Fi(AngleX((Cond_AngleFB + 0x200u) & 0xFFF)));
+        SetD(p + 8, Fi(AngleX((Camera_Yaw + 0x200u) & 0xFFF)));
         p[4] = shade;
         p[5] = Twinkle(level);
         p[6] = Twinkle(level);
@@ -1151,7 +1151,7 @@ extern "C" void __cdecl EffectKind18Sub44_DrawStars(int level_word) {
             SH_CALL(Gpu_SetTile1)(p);
             SH_CALL(Gpu_SetSemiTrans)(p, 1);
             p[4] = shade;
-            SetD(p + 8, Fi(AngleX((Cond_AngleFB + 0x400u) & 0xFFF)));
+            SetD(p + 8, Fi(AngleX((Camera_Yaw + 0x400u) & 0xFFF)));
             p[5] = Twinkle(level);
             p[6] = Twinkle(level);
             SH_CALL(EffectKind18Sub44_Commit)(0x14);
@@ -1170,7 +1170,7 @@ extern "C" void __cdecl EffectKind18Sub44_DrawStars(int level_word) {
         if (!(fy < F(at::kZero)) && fy < F(at::kNinety)) {
             SH_CALL(Gpu_SetTile1)(p);
             SH_CALL(Gpu_SetSemiTrans)(p, 1);
-            const U x = Sar((static_cast<U>(static_cast<std::int16_t>(Cond_AngleFB & 0xFFFF)) - 0x200u) * 10u, 5) +
+            const U x = Sar((static_cast<U>(static_cast<std::int16_t>(Camera_Yaw & 0xFFFF)) - 0x200u) * 10u, 5) +
                         static_cast<U>((S16(::bof3::Img(at::kKind2ZHigh.v)) - 0x1480) / 17);
             SetD(p + 8, Fi(x));
             for (unsigned c = 4; c < 7; ++c) {
@@ -1197,7 +1197,7 @@ extern "C" void __cdecl EffectKind18Sub44_DrawStars(int level_word) {
         SH_CALL(Gpu_SetTile1)(p);
         SH_CALL(Gpu_SetSemiTrans)(p, 1);
         const U r = static_cast<U>(SH_CALL(Math_Ratan2)(static_cast<float>(cz - 0x1380), static_cast<float>(cx - 0x1480)));
-        SetD(p + 8, Fi(AngleX((r + Cond_AngleFB + 0x633u) & 0xFFF) - back));
+        SetD(p + 8, Fi(AngleX((r + Camera_Yaw + 0x633u) & 0xFFF) - back));
         p[4] = Twinkle(level);
         p[5] = Twinkle(level);
         p[6] = shade;

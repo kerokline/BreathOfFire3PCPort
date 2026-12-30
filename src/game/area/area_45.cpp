@@ -56,7 +56,7 @@ unsigned char* Bank() { return At(::bof3::Img(Cond_Flags_addr) + 0xa0); }
 
 unsigned char& B(U address) { return move_script::At(address)[0]; }
 
-signed char TailState() { return AreaW0c_TailState; }
+signed char TailState() { return FieldTail_State; }
 
 void AddLong(unsigned char* p, U v) { SetLong(p, static_cast<std::int32_t>(static_cast<U>(Long(p)) + v)); }
 
@@ -95,7 +95,7 @@ using DrawSpriteAt = void (__cdecl*)(int, int, unsigned);
 // The region box's leave test the HUD machine's states share: the map's mode
 // byte set while +0xB is, or Field_Request 2, or bit 8 of Field_ScriptFlags.
 bool BoxLeaves(const unsigned char* o) {
-    if (AreaW0b_MapMode != 0 && o[0xB] != 0) return true;
+    if (WorldMap_HudMode != 0 && o[0xB] != 0) return true;
     if (Field_Request == 2) return true;
     return (Field_ScriptFlags & 0x100) != 0;
 }
@@ -144,13 +144,13 @@ float Float(const unsigned char* p) {
 }  // namespace
 
 // original 0x407210 (area 44's init, the descriptor 0x5F7030's +0x40). With
-// Cond_ByteFD 0 or 2: the bytes 0x90384A and 0x90384B zeroed, story flags
+// Area_ZoneId 0 or 2: the bytes 0x90384A and 0x90384B zeroed, story flags
 // 0x16 and 0x17 cleared. With 1: Sprite_ObjectsExtra 0 and 1 placed at the
 // cells Area44_Gate0[gate A] and Area44_Gate1[gate B] (the words +0x34 /
 // +0x38 = 0x8000, +0x36 / +0x3A the cell, +0x3E = 0x80, +0x80 bit 7), then
 // Area44_SetGates. Any other value: nothing.
 extern "C" void __cdecl Area44_Init(void) {
-    const unsigned char fd = Cond_ByteFD;
+    const unsigned char fd = Area_ZoneId;
     if (fd == 0 || fd == 2) {
         B(::bof3::Img(area_w1b::at::kCount44.v)) = 0;
         B(::bof3::Img(area_w1b::at::kCells44.v)) = 0;
@@ -256,8 +256,8 @@ extern "C" unsigned char __cdecl Area44_SwitchHook(unsigned x, unsigned z) {
     AH_AT(void (__cdecl*)(unsigned char*, unsigned), area_w1b::kFlagsToggle.v)(Bank(), At(rec)[3]);
     AH_CALL(Sound_PlayEffect)(0x200);
     AH_CALL(ScriptFlags_Set40)();
-    AreaW0a_TailKind = At(rec)[4];
-    AreaW0c_TailState = 0;
+    FieldTail_Kind = At(rec)[4];
+    FieldTail_State = 0;
     return 1;
 }
 
@@ -288,7 +288,7 @@ extern "C" void __cdecl Area44_GateTailA(void) {
                 AH_AT(PushPartyFn, kPushParty44.v)(3, 0);
                 AH_CALL(Sound_PlayEffect)(0x201);
                 B(::bof3::Img(area_w1b::at::kCells44.v)) = static_cast<unsigned char>((B(::bof3::Img(area_w1b::at::kCells44.v)) & 0xF1) | 1);
-                AreaW0c_TailState = 1;
+                FieldTail_State = 1;
                 return;
             }
         } else if (a == 1) {
@@ -296,11 +296,11 @@ extern "C" void __cdecl Area44_GateTailA(void) {
                 AH_AT(PushPartyFn, kPushParty44.v)(7, 0);
                 AH_CALL(Sound_PlayEffect)(0x201);
                 B(::bof3::Img(area_w1b::at::kCells44.v)) = static_cast<unsigned char>(B(::bof3::Img(area_w1b::at::kCells44.v)) & 0xF0);
-                AreaW0c_TailState = 1;
+                FieldTail_State = 1;
                 return;
             }
         }
-        AreaW0c_TailState = 0xA;
+        FieldTail_State = 0xA;
         return;
     case 1:
         if (Sprite_ObjectsExtra[0].step_frames != 0) return;
@@ -310,33 +310,33 @@ extern "C" void __cdecl Area44_GateTailA(void) {
         if (b == 0) {
             if (AH_CALL(Flags_Test)(Bank(), 0x16) != 0) {
                 AH_AT(PushPartyFn, kPushParty44.v)(1, 1);
-                AH_CALL(Sound_PlayEffect)(static_cast<unsigned char>(AreaW0c_TailState) == 1 ? 0x20E : 0x201);
+                AH_CALL(Sound_PlayEffect)(static_cast<unsigned char>(FieldTail_State) == 1 ? 0x20E : 0x201);
                 B(::bof3::Img(area_w1b::at::kCells44.v)) = static_cast<unsigned char>((B(::bof3::Img(area_w1b::at::kCells44.v)) & 0xF) | 0x10);
-                AreaW0c_TailState = 0xB;
+                FieldTail_State = 0xB;
                 return;
             }
         } else if (b == 1) {
             if (AH_CALL(Flags_Test)(Bank(), 0x16) == 0) {
                 AH_AT(PushPartyFn, kPushParty44.v)(5, 1);
-                AH_CALL(Sound_PlayEffect)(static_cast<unsigned char>(AreaW0c_TailState) == 1 ? 0x20E : 0x201);
+                AH_CALL(Sound_PlayEffect)(static_cast<unsigned char>(FieldTail_State) == 1 ? 0x20E : 0x201);
                 B(::bof3::Img(area_w1b::at::kCells44.v)) = static_cast<unsigned char>(B(::bof3::Img(area_w1b::at::kCells44.v)) & 0xF);
-                AreaW0c_TailState = 0xB;
+                FieldTail_State = 0xB;
                 return;
             }
         }
-        if (static_cast<unsigned char>(AreaW0c_TailState) == 0xB) return;
-        if (static_cast<unsigned char>(AreaW0c_TailState) == 1) AH_CALL(Sound_PlayEffect)(0x202);
-        AreaW0c_TailState = 0x14;
+        if (static_cast<unsigned char>(FieldTail_State) == 0xB) return;
+        if (static_cast<unsigned char>(FieldTail_State) == 1) AH_CALL(Sound_PlayEffect)(0x202);
+        FieldTail_State = 0x14;
         return;
     case 0xB:
         if (Sprite_ObjectsExtra[1].step_frames != 0) return;
         area_harness::Phase(kSetGates44.v)();
         AH_CALL(Sound_PlayEffect)(0x202);
-        AreaW0c_TailState = 0x14;
+        FieldTail_State = 0x14;
         return;
     case 0x14:
-        AreaW0a_TailKind = 0;
-        AreaW0c_TailState = 0;
+        FieldTail_Kind = 0;
+        FieldTail_State = 0;
         AH_CALL(ScriptFlags_Clear40)();
         return;
     default:
@@ -420,7 +420,7 @@ extern "C" void __cdecl Area44_GateTailB(void) {
                 AH_AT(PushPartyFn, kPushParty44.v)(7, 1);
                 AH_CALL(Sound_PlayEffect)(0x201);
                 B(::bof3::Img(area_w1b::at::kCells44.v)) = static_cast<unsigned char>((B(::bof3::Img(area_w1b::at::kCells44.v)) & 0xF) | 0x20);
-                AreaW0c_TailState = 1;
+                FieldTail_State = 1;
                 return;
             }
         } else if (b == 2) {
@@ -428,11 +428,11 @@ extern "C" void __cdecl Area44_GateTailB(void) {
                 AH_AT(PushPartyFn, kPushParty44.v)(3, 1);
                 AH_CALL(Sound_PlayEffect)(0x201);
                 B(::bof3::Img(area_w1b::at::kCells44.v)) = static_cast<unsigned char>(B(::bof3::Img(area_w1b::at::kCells44.v)) & 0xF);
-                AreaW0c_TailState = 1;
+                FieldTail_State = 1;
                 return;
             }
         }
-        AreaW0c_TailState = 0xA;
+        FieldTail_State = 0xA;
         return;
     case 1:
         if (Sprite_ObjectsExtra[1].step_frames != 0) return;
@@ -455,26 +455,26 @@ extern "C" void __cdecl Area44_GateTailB(void) {
             }
         }
         if (moved) {
-            const unsigned char state = static_cast<unsigned char>(AreaW0c_TailState);
+            const unsigned char state = static_cast<unsigned char>(FieldTail_State);
             B(::bof3::Img(area_w1b::at::kCells44.v)) = cells;
             AH_CALL(Sound_PlayEffect)(state == 1 ? 0x20E : 0x201);
-            AreaW0c_TailState = 0xB;
+            FieldTail_State = 0xB;
             return;
         }
-        if (static_cast<unsigned char>(AreaW0c_TailState) == 0xB) return;
-        if (static_cast<unsigned char>(AreaW0c_TailState) == 1) AH_CALL(Sound_PlayEffect)(0x202);
-        AreaW0c_TailState = 0x14;
+        if (static_cast<unsigned char>(FieldTail_State) == 0xB) return;
+        if (static_cast<unsigned char>(FieldTail_State) == 1) AH_CALL(Sound_PlayEffect)(0x202);
+        FieldTail_State = 0x14;
         return;
     }
     case 0xB:
         if (Sprite_ObjectsExtra[0].step_frames != 0) return;
         area_harness::Phase(kSetGates44.v)();
         AH_CALL(Sound_PlayEffect)(0x202);
-        AreaW0c_TailState = 0x14;
+        FieldTail_State = 0x14;
         return;
     case 0x14:
-        AreaW0a_TailKind = 0;
-        AreaW0c_TailState = 0;
+        FieldTail_Kind = 0;
+        FieldTail_State = 0;
         AH_CALL(ScriptFlags_Clear40)();
         return;
     default:
@@ -487,7 +487,7 @@ extern "C" void __cdecl Area44_GateTailB(void) {
 //   0: ScriptFlags_Set40; the cell the leader stands on (the high words of its
 //      +0x34 / +0x38) asked of AreaMap_ByteAt. 0xA1 (a place): the message of
 //      row (the first of the eleven 0x20-byte rows at 0x5F74E4 whose word is the
-//      place 0x937F82, 11 when none) * 16 + (s8) Cond_ByteFA, Msg_OpenScript.
+//      place 0x937F82, 11 when none) * 16 + (s8) Scenario_Chapter, Msg_OpenScript.
 //      Any other: the cell's 4-byte record of 0x5F70C0 whose (x, z) bytes are
 //      the leader's cell words (read again after the call; searched with NO
 //      bound), its id byte +3; the name set of 0x5F7644 whose id it is (3 when
@@ -501,13 +501,13 @@ extern "C" void __cdecl Area44_GateTailB(void) {
 // Any other state does nothing. As the original: neither the row, the byte
 // nor the set 3 (which reads the plate state table's bytes) is checked.
 extern "C" void __cdecl Area45_PlaceMessage(void) {
-    const auto state = AreaW0c_TailState;
+    const auto state = FieldTail_State;
     if (state == 1) {
         if (Field_Request == 2) return;
         AH_CALL(ScriptFlags_Clear40)();
-        AreaW0a_TailKind = 0;
-        AreaW0c_TailState = 0;
-        AreaW0c_TailSub = 0;
+        FieldTail_Kind = 0;
+        FieldTail_State = 0;
+        FieldTail_Arg = 0;
         return;
     }
     if (state != 0) return;
@@ -519,7 +519,7 @@ extern "C" void __cdecl Area45_PlaceMessage(void) {
         std::int32_t row = 0;
         for (U a = ::bof3::Img(Area45_PlaceMessages_addr); a < ::bof3::Img(area_w1b::at::kA45PlaceMessagesEnd.v); a += 0x20, ++row)
             if (Word(At(a)) == place) break;
-        const std::int32_t index = (row << 4) + Cond_ByteFA;
+        const std::int32_t index = (row << 4) + Scenario_Chapter;
         AH_CALL(Msg_OpenScript)(static_cast<unsigned short>(Word(At(::bof3::Img(Area45_PlaceMessages_addr) + static_cast<U>(index * 2)))));
     } else {
         const unsigned cx = Party_Members[0].x_whole;
@@ -547,9 +547,9 @@ extern "C" void __cdecl Area45_PlaceMessage(void) {
         }
         AH_CALL(Msg_OpenScript)(static_cast<unsigned short>(set + 0x16));
     }
-    const auto next = static_cast<unsigned char>(static_cast<unsigned char>(AreaW0c_TailState) + 1);
+    const auto next = static_cast<unsigned char>(static_cast<unsigned char>(FieldTail_State) + 1);
     Field_Request = 2;
-    AreaW0c_TailState = next;
+    FieldTail_State = next;
 }
 
 // original 0x407CC0 (WorldMap_Records[2] +0; area 33's copy 0x403E00): the
@@ -708,7 +708,7 @@ extern "C" void __cdecl Area45_FrameSlideIn(void) {
 // Area45_DrawFrame(0x10, the word +0x2E). The y pushed carries a stale high
 // half the drawing never reads: ours passes the word sign-extended.
 extern "C" void __cdecl Area45_FrameHold(void) {
-    if (AreaW0b_MapMode == 2) Cur()[2] = 3;
+    if (WorldMap_HudMode == 2) Cur()[2] = 3;
     AH_AT(DrawAt, kDrawFrame45.v)(0x10, S16(Cur() + 0x2E));
 }
 
@@ -722,7 +722,7 @@ extern "C" void __cdecl Area45_FrameSlideOut(void) {
         o[2] = 0;
         o = Cur();
     }
-    if (AreaW0b_MapMode != 2) {
+    if (WorldMap_HudMode != 2) {
         o[2] = 1;
         o = Cur();
     }
@@ -783,7 +783,7 @@ extern "C" void __cdecl Area45_BoxSlideOut(void) {
         o[3] = 0;
         o = Cur();
     }
-    if (AreaW0b_MapMode == 0 && Field_Request != 2 && (Field_ScriptFlags & 0x100) == 0) {
+    if (WorldMap_HudMode == 0 && Field_Request != 2 && (Field_ScriptFlags & 0x100) == 0) {
         o[3] = 1;
         o = Cur();
     }
@@ -823,7 +823,7 @@ extern "C" void __cdecl Area45_DrawFrame(int x, int y) {
     bool third = AH_CALL(Field_CellHasEvent)(static_cast<short>(Word(At(::bof3::Img(area_w1b::at::kLeaderCellX.v)))),
                                             static_cast<short>(Word(At(::bof3::Img(area_w1b::at::kLeaderCellZ.v))))) != 0;
     if (!third) third = (Field_ScriptFlags2 & 0x1000) != 0;
-    if (!third) third = (AreaW0b_PartySet & 0x7F) == 0xC;
+    if (!third) third = (PartySet_Current & 0x7F) == 0xC;
     if (!third) third = (Field_ScriptFlags & 0x4000) != 0;
     if (third) AH_AT(DrawSpriteAt, kDrawSprite45.v)(x + 0x30, y + 0x18, 3);
     world_map_legend::Start(x + 0x30, y + 0x18, !third);

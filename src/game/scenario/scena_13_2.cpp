@@ -48,7 +48,7 @@ std::int32_t S16(std::uint32_t a) { return static_cast<std::int16_t>(W(a)); }
 
 unsigned Area() { return Game_AreaNumber; }
 
-unsigned char FD() { return Cond_ByteFD; }
+unsigned char FD() { return Area_ZoneId; }
 
 unsigned char Counter(unsigned k) { return B(::bof3::Img(scena_sc13::at::kCounters) + k); }
 
@@ -192,8 +192,8 @@ std::uint32_t Entry(std::uint32_t table, int index, unsigned count, const char* 
 #define SC13_EXPORT extern "C" __attribute__((disable_tail_calls))
 
 // original 0x561E00: state 1, by the area. Three failed tests jump straight
-// to the end (area 0x56 at Cond_ByteFD 1 with the word 0x802290 not 0x70,
-// area 0x58 with it not 0x91, area 0x70 at Cond_ByteFD not 4); every way out
+// to the end (area 0x56 at Area_ZoneId 1 with the word 0x802290 not 0x70,
+// area 0x58 with it not 0x91, area 0x70 at Area_ZoneId not 4); every way out
 // stores state 2.
 static void EnterArea13Body() {
     if (Area() == 0x56) {
@@ -1330,7 +1330,7 @@ SC13_EXPORT void __cdecl Scena13_Object02(unsigned char* /*object*/, std::uint32
 SC13_EXPORT void __cdecl Scena13_Object03(unsigned char* /*object*/, std::uint32_t /*bits*/) {
     Set(0x1C);
     Set40();
-    AreaW0a_TailKind = 0x2C;
+    FieldTail_Kind = 0x2C;
     B(::bof3::Img(scena_sc13::at::kPendingKind) + 1) = 0;
     B(::bof3::Img(scena_sc13::at::kPendingKind) + 2) = 0x11;
 }
@@ -1428,8 +1428,8 @@ SC13_EXPORT unsigned char __cdecl Scena13_StepHook(int x, int z) {
 }
 
 // original 0x5645D0: slot 3, the arrive hook (x, z 16.16, by their high
-// words). Area 0x8F at Cond_ByteFD 0 with flag 0x1C set and 0x1D clear, x
-// 0x2E and z 0x1F..0x22: run 8 step 0, al 1. Area 0x91 at Cond_ByteFD 5 with
+// words). Area 0x8F at Area_ZoneId 0 with flag 0x1C set and 0x1D clear, x
+// 0x2E and z 0x1F..0x22: run 8 step 0, al 1. Area 0x91 at Area_ZoneId 5 with
 // flag 0xA clear, x 0x40..0x41 and z 0x6A: flag 0xA and MoveCmd_TestFB(0x40,
 // 0x6B). Otherwise al 0.
 SC13_EXPORT unsigned char __cdecl Scena13_ArriveHook(int x, int z) {

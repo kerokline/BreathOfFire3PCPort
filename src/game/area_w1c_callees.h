@@ -27,9 +27,9 @@ namespace at {
 constexpr ::bof3::image::Va kMessage{0x7DEE48};
 // The field-frame mode bytes: the tail kind Field_ModeTailRun runs by
 // (Field_ModeTailKinds 0x662CE8), its state, a sub-kind, and a word timer.
-// kTailKind: now AreaW0a_TailKind (symbols.toml).
-// kTailState: now AreaW0c_TailState (symbols.toml).
-// kTailSub: now AreaW0c_TailSub (symbols.toml).
+// kTailKind: now FieldTail_Kind (symbols.toml).
+// kTailState: now FieldTail_State (symbols.toml).
+// kTailSub: now FieldTail_Arg (symbols.toml).
 constexpr ::bof3::image::Va kTailTimer{0x9039F6};
 // The movement script's four counters (MoveScript_CounterOps, ops A0..AF).
 constexpr ::bof3::image::Va kCounter0{0x903848};
@@ -52,7 +52,7 @@ constexpr ::bof3::image::Va kScriptFlagsHigh{0x9039A3};
 // The three party lists' first bytes (0x904062..0x904064).
 // kPartyList0: now Cond_Flags[0xd2] (symbols.toml).
 // A byte area 50's choice compares with 0x1E; no other reader read this round.
-// kByte9045FB: now AreaW1c_Byte9045FB (symbols.toml).
+// kByte9045FB: now Master4_BattleCount (symbols.toml).
 // A byte area 50's choice sets to 6 beside the message it opens (area 37's
 // choices do the same, docs/area_w0c.md); no reader read this round.
 // kAnswerMark: now AreaW0c_AnswerMark (symbols.toml).

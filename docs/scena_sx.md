@@ -37,7 +37,7 @@ image (no dword anywhere holds any of the nineteen: none is in a table).
 | `0x56D800` | 0xB0 | 8 | the chapters' 5-byte cell records searched | `Field_CellTriggerAt` |
 | `0x56FCA0` | 0x77 | 9 | the view's 56 x 28 cell items refilled (PSX `0x80155154`) | `MapView_FillCells` |
 | `0x57C550` | 0x47 | 3 | `Camera_Angles[0]` turned toward an angle in degrees | `Camera_TurnToDegrees` |
-| `0x57C6B0` | 0xEE | 2 | `Cond_AngleFB` eased toward an angle over frames | `Camera_EaseYaw` |
+| `0x57C6B0` | 0xEE | 2 | `Camera_Yaw` eased toward an angle over frames | `Camera_EaseYaw` |
 | `0x57CD90` | 0x30 | 36 | the first free `Sprite_Objects` record | `Sprite_FindFree` |
 | `0x587B80` | 0x5 | 21 | `jmp 0x5A6FF0`: the sound module's music stop | **no** (named `Sound_StopMusic`) |
 | `0x590C90` | 0x4F | 13 | an ability into a list (PSX `AbilityList_Add`) | `AbilityList_Add` |
@@ -74,7 +74,7 @@ of one of ours (`Party_PlaceForBattle`, `AbilityList_Add`,
 copy's) four 10-byte lists by the id's class byte `0x65C4D9[id * 24] & 3`;
 `0x57C5A0` turns `Camera_Angles[0]` by a step toward an angle and sets
 `Light_AnglesCopy` at the end (with `0x57C600` / `0x57C650`, its twins for
-`Cond_AngleFB`). Candidates for whoever takes the camera and the ability
+`Camera_Yaw`). Candidates for whoever takes the camera and the ability
 lists.
 
 ## 2. The functions
@@ -155,7 +155,7 @@ What each does (the `evidence` fields have the addresses):
 - **`Camera_TurnToDegrees(a, s)`**: degrees to the 4096-step circle
   (`x * 4096 / 360`, the `0xB60B60B7` idiom) and `0x57C5A0`.
 - **`Camera_EaseYaw(a, f)`**: a small state machine in four dwords:
-  while frames are left, a 16.16 step a frame into `Cond_AngleFB`; else
+  while frames are left, a 16.16 step a frame into `Camera_Yaw`; else
   either the angle at once (a kind-2 sprite whose `Field_MoveSpeeds` entry
   is 0) or a new ease of `0x80 / (speed x 4 or 8) x f` frames.
 - **`Sprite_FindFree`**, **`AbilityList_Add`**, **`KeyItem_Add`**,

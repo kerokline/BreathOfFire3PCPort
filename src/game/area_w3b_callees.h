@@ -9,7 +9,7 @@
 // linker folded identical code of areas 104 and 121 into one copy, and area
 // 121's leader and effect code calls area 104's copy of these.
 //   0x415640  (): Field_State +0x128 = 3; Sprite_Current +0xC, +0x10, +0x14 = 0;
-//             MoveScript_F3Divisor = MoveScript_FAWord = 0 (read 2026-09-28,
+//             MapView_FollowStep = MapView_FollowRise = 0 (read 2026-09-28,
 //             0x415640..0x415675).
 //   0x415680  (): Field_State +0x128 = 4 when the button word 0x903582 has a
 //             bit of Input_Held and Sprite_Current +0xB is below 0x40, else 3
@@ -37,12 +37,12 @@ using U = std::uint32_t;
 
 // --- the field frame's cells --------------------------------------------------
 constexpr ::bof3::image::Va kStoryFlags{0x904030};
-// kTailKind: now AreaW0a_TailKind (symbols.toml). Field_ModeTailKinds' index (s8)
-// kTailState: now AreaW0c_TailState (symbols.toml). s8: the armed tail kind's (or the field hook's) state
-// kTailArg: now AreaW0c_TailSub (symbols.toml).
-// kMsgMode: now AreaW0a_TailKind (symbols.toml).
-// kMsgState: now AreaW0c_TailState (symbols.toml).
-// kMsgArg: now AreaW0c_TailSub (symbols.toml).
+// kTailKind: now FieldTail_Kind (symbols.toml). Field_ModeTailKinds' index (s8)
+// kTailState: now FieldTail_State (symbols.toml). s8: the armed tail kind's (or the field hook's) state
+// kTailArg: now FieldTail_Arg (symbols.toml).
+// kMsgMode: now FieldTail_Kind (symbols.toml).
+// kMsgState: now FieldTail_State (symbols.toml).
+// kMsgArg: now FieldTail_Arg (symbols.toml).
 constexpr ::bof3::image::Va kLeader{0x802D40};           // Party_Members + 0, the leader's record
 // kLeaderDir: now Party_Members[0].direction (symbols.toml). the leader's +8, its facing
 // kLeaderSteps: now Party_Members[0].step_frames (symbols.toml). +9
@@ -72,11 +72,11 @@ constexpr ::bof3::image::Va kScriptVar6{0x90384B};
 // kButtonMap3: now Gfx_UnpackScratch[0x1f006] (symbols.toml). word 3: Field_Request 4's button
 // kButtonMap6: now Gfx_UnpackScratch[0x1f00c] (symbols.toml). word 6 (the dial's second legend)
 constexpr ::bof3::image::Va kPlace{0x937F82};            // u16: the place the party stands on (world map)
-// kMapMode: now AreaW0b_MapMode (symbols.toml). the world map's mode byte
+// kMapMode: now WorldMap_HudMode (symbols.toml). the world map's mode byte
 constexpr ::bof3::image::Va kLeaderCellX{0x905E66};      // the high words of Field_Kind2X / Z
 constexpr ::bof3::image::Va kLeaderCellZ{0x905E62};
 // kMapHeight: now AreaMap_Header[1] (symbols.toml). AreaMap_Header's second byte
-// kPartySet: now AreaW0b_PartySet (symbols.toml). & 0x7F: the party set (0xC shows the dial's third legend)
+// kPartySet: now PartySet_Current (symbols.toml). & 0x7F: the party set (0xC shows the dial's third legend)
 constexpr ::bof3::image::Va kAreaText{0x803580};         // the area's text section; the label's offset is its first dword's low word
 constexpr ::bof3::image::Va kFlag3A79{0x903A79};         // the record +4 state: 9 releases the effect
 // kChangeFlags: now AreaEntry_PendingFlags (symbols.toml). byte: Field_ChangeArea's fourth argument on a 0xAF cell

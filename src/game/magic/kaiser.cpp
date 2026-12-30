@@ -52,7 +52,7 @@ constexpr unsigned kMotes = 48;
 constexpr ::bof3::image::Va kFacing{0x904AAC};
 
 // kForm: now DragonForm_Current (symbols.toml).
-// kPartySet: now AreaW0b_PartySet (symbols.toml).
+// kPartySet: now PartySet_Current (symbols.toml).
 constexpr ::bof3::image::Va kSetFiles{0x64E9BC};
 
 unsigned char* Sc() { return Sprite_Current; }
@@ -218,13 +218,13 @@ S30_EXPORT void __cdecl Kaiser_ReloadParty(void) {
     }
     if (found) {
         const auto bit = [] { return (Mem(::bof3::Img(kFacing.v))[0] & 2) != 0; };
-        if (Mem(::bof3::Img(AreaW0b_PartySet_addr))[0] == 7) MH_CALL(LoadDatFile)(bit() ? 0x126 : 0x122);
-        if (Mem(::bof3::Img(AreaW0b_PartySet_addr))[0] == 0xD) MH_CALL(LoadDatFile)(bit() ? 0x127 : 0x123);
-        if (Mem(::bof3::Img(AreaW0b_PartySet_addr))[0] == 0xE) MH_CALL(LoadDatFile)(bit() ? 0x128 : 0x124);
-        if (Mem(::bof3::Img(AreaW0b_PartySet_addr))[0] == 0xF) MH_CALL(LoadDatFile)(bit() ? 0x129 : 0x125);
+        if (Mem(::bof3::Img(PartySet_Current_addr))[0] == 7) MH_CALL(LoadDatFile)(bit() ? 0x126 : 0x122);
+        if (Mem(::bof3::Img(PartySet_Current_addr))[0] == 0xD) MH_CALL(LoadDatFile)(bit() ? 0x127 : 0x123);
+        if (Mem(::bof3::Img(PartySet_Current_addr))[0] == 0xE) MH_CALL(LoadDatFile)(bit() ? 0x128 : 0x124);
+        if (Mem(::bof3::Img(PartySet_Current_addr))[0] == 0xF) MH_CALL(LoadDatFile)(bit() ? 0x129 : 0x125);
     } else {
         const unsigned mode = (Mem(::bof3::Img(kFacing.v))[0] & 2) != 0 ? 2 : 1;
-        MH_CALL(PartySet_Select)(Mem(::bof3::Img(AreaW0b_PartySet_addr))[0] & 0x7Fu, mode);
+        MH_CALL(PartySet_Select)(Mem(::bof3::Img(PartySet_Current_addr))[0] & 0x7Fu, mode);
     }
     Inc(Sc()[1]);
 }
@@ -235,7 +235,7 @@ S30_EXPORT void __cdecl Kaiser_ReloadParty(void) {
 S30_EXPORT void __cdecl Kaiser_LoadSetFile(void) {
     if (MH_CALL(File_LoadDone)() == 0) return;
     const unsigned half = (Mem(::bof3::Img(kFacing.v))[0] & 2) != 0 ? 4 : 0;
-    const unsigned set = Mem(::bof3::Img(AreaW0b_PartySet_addr))[0];
+    const unsigned set = Mem(::bof3::Img(PartySet_Current_addr))[0];
     const unsigned form = Mem(::bof3::Img(DragonForm_Current_addr))[0];
     const std::uint32_t table = static_cast<std::uint32_t>(Long(Mem(::bof3::Img(kSetFiles.v) + form * 8 + half)));
     // The original reads through the entry unchecked; a null one faults.

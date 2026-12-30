@@ -373,7 +373,7 @@ void Record(const unsigned char* s) {
     x.recipe = bof3::InputScript_Frame();
     x.area = Game_AreaNumber;
     x.mode = Game_Mode;
-    x.chapter = Cond_ByteFA;
+    x.chapter = Scenario_Chapter;
     Identify(s, x.who, x.index);
     x.type = s[6];
     x.sprite = Get<std::uint32_t>(s, 0x54);

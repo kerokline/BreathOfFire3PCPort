@@ -70,7 +70,7 @@ constexpr std::uint32_t kArea = 0x904EFC;             // Game_AreaNumber (u16)
 constexpr std::uint32_t kAreaDescriptors = 0x667590;  // Area_Descriptors, 200 pointers
 constexpr std::uint32_t kLeaderName = 0x802DC0;       // Text_CurrentName: the leader's +0x80, a record's copy
 // kWait: now Transition_Busy (symbols.toml). Transition_Busy: non-zero while a transition runs
-// kChapter: now Cond_ByteFA (symbols.toml). Cond_ByteFA
+// kChapter: now Scenario_Chapter (symbols.toml). Scenario_Chapter
 // kFlagRow: now Chapter_FlagRow (symbols.toml). the chapter's flag row pointer
 constexpr std::uint32_t kPressed = 0x7E1BEC;          // Input_Pressed (a dword read where the original reads one)
 // kConfirm: now Field_ConfirmButtons (symbols.toml). Field_ConfirmButtons

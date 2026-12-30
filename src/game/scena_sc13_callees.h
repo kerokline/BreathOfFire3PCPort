@@ -42,7 +42,7 @@ namespace at {
 // kRun: now MoveScript_Var7 (symbols.toml). s8: MoveScript_Var7, which scene
 // kStep: now MoveScript_PartyRecords[0x65] (symbols.toml). u8: the scene's step
 constexpr std::uint32_t kTimer = 0x8034E6;      // u16: the scenes' word timer
-// kCondFD: now Cond_ByteFD (symbols.toml). Cond_ByteFD
+// kCondFD: now Area_ZoneId (symbols.toml). Area_ZoneId
 constexpr std::uint32_t kCounters = 0x903848;   // four script counters (MoveScript_CounterOps)
 inline auto& kSlotWord = SharedScratch;  // u16: an object or effect slot, a caption's clock
 constexpr std::uint32_t kSlotWord_addr = SharedScratch_addr; // kSlotWord's address, for the raw accessors that take one
@@ -63,7 +63,7 @@ constexpr std::uint32_t kSprites = 0x7DEE80;    // Sprite_Objects: records of 0x
 constexpr std::uint32_t kSpriteStride = 0xA4;
 // kAngleX: now Camera_Angles (symbols.toml). s16 Camera_Angles +0
 // kAngleY: now Camera_Angles[1] (symbols.toml). s16 Camera_Angles +2
-constexpr std::uint32_t kAngleFB = 0x929ECC;    // s16 Cond_AngleFB
+constexpr std::uint32_t kAngleFB = 0x929ECC;    // s16 Camera_Yaw
 // kCamDistance: now Camera_Distance (symbols.toml). u16 Camera_Distance
 // kCamShiftY: now Camera_ShiftY (symbols.toml). u16 Camera_ShiftY
 // kCamObject: now AreaW1a_FocusObject (symbols.toml). unsigned char *: an object whose +0x34 / +0x38 run 6 copies
@@ -102,7 +102,7 @@ constexpr std::uint32_t kEffectState = 0x66972C;   // Character_IndexById: a rec
 constexpr std::uint32_t kRecords = 0x903A70;    // the eight records of 0xA4 (0x533E50's pass)
 constexpr std::uint32_t kRecordStride = 0xA4;
 // kRecordIndex: now Character_IndexById[8] (symbols.toml). u8: which of them run 2 / run 3 of chapter 14 touch
-// kF3Divisor: now MoveScript_F3Divisor (symbols.toml). s16 MoveScript_F3Divisor
+// kF3Divisor: now MapView_FollowStep (symbols.toml). s16 MapView_FollowStep
 // kViewByte: now FieldMenu_DirectTactics (symbols.toml). a byte chapter 14's run 7 sets 1
 // kOtSlot: now Draw_OtSlot (symbols.toml). Draw_OtSlot
 // kSortOnX: now Draw_SortOnX (symbols.toml). Draw_SortOnX

@@ -38,7 +38,7 @@ std::uint32_t& D(std::uint32_t a) { return *Wide(std::uint32_t*, a); }
 
 unsigned Area() { return Game_AreaNumber; }
 
-unsigned char FD() { return Cond_ByteFD; }
+unsigned char FD() { return Area_ZoneId; }
 
 unsigned char Counter(unsigned k) { return B(::bof3::Img(scena_sc13::at::kCounters) + k); }
 
@@ -203,7 +203,7 @@ static void JoinAt(unsigned n, unsigned d, int x, int z, unsigned kind) {
 
 static bool Pending1314() { return Flag(0x13) && !Flag(0x14); }
 
-// original 0x5646C0: state 1, by the area; area 0xAC at Cond_ByteFD not 0
+// original 0x5646C0: state 1, by the area; area 0xAC at Area_ZoneId not 0
 // jumps straight to the end. Every way out stores state 2.
 static void EnterArea14Body() {
     if (Area() == 0xB && Pending1314()) {
@@ -258,7 +258,7 @@ static void EnterArea14Body() {
                 CallA(1);
                 DropIn(0);
             }
-            Cond_ByteFD = 3;
+            Area_ZoneId = 3;
             Cond_ByteFE = 1;
         } else if (!Flag(0xB) && FD() == 0) {
             CallA(2);
@@ -1001,9 +1001,9 @@ SC13_EXPORT void __cdecl Scena14_Run4(void) {
         return;
     case 0x12:
         if (Request() != 2 && Spawn(0x13, 0xFB46, AngleYW(), 0x360, 0x78) != 0) {
-            const std::int32_t v = MoveScript_F3Divisor;
+            const std::int32_t v = MapView_FollowStep;
             SetTimer(0x50);
-            MoveScript_F3Divisor = static_cast<std::uint16_t>(v / 2);
+            MapView_FollowStep = static_cast<std::uint16_t>(v / 2);
             SetStep(0x13);
         }
         Scroll();
@@ -1633,7 +1633,7 @@ SC13_EXPORT void __cdecl Scena14_Object07(unsigned char* object, std::uint32_t /
     *w = static_cast<std::uint16_t>(*w + 1);
 }
 
-// original 0x567970: slot 2, the step hook. Area 0x94 at Cond_ByteFD 4 (any
+// original 0x567970: slot 2, the step hook. Area 0x94 at Area_ZoneId 4 (any
 // other value answers 0 at once) with flag 0x10 clear, x exactly 0x738000 and
 // z 0x36..0x37: run 4 step 0, al 1. Area 0xBF with flag 5 set: the cell byte
 // 0xA6 (AreaMap_ByteAt) under the step - the cell (x, z), and (x + 1, z) /
@@ -1663,7 +1663,7 @@ SC13_EXPORT unsigned char __cdecl Scena14_StepHook(int x, int z) {
 // original 0x567A90: slot 3, the arrive hook. Starts runs by rectangles (x
 // whole, signed, below a bound; z by its high word; area 0x8E's first by x's
 // high word and z whole) in areas 0x8D, 0x8E, 0xAC - answering al 0 even
-// then - and in 0x94 and 0xBF, answering al 1; Cond_ByteFD not 0 in 0x94 or
+// then - and in 0x94 and 0xBF, answering al 1; Area_ZoneId not 0 in 0x94 or
 // 0xAC answers 0 at once.
 SC13_EXPORT unsigned char __cdecl Scena14_ArriveHook(int x, int z) {
     const unsigned x16 = static_cast<std::uint32_t>(x) >> 16;

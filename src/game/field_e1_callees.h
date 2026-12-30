@@ -61,13 +61,13 @@ constexpr std::uint32_t kFormationAnims = 0x660B3C;   // BattleFormation_Anims: 
 // Cells.
 // kStyle: now Config_WindowColour (symbols.toml). u8: the window style Menu_DrawBox is given
 constexpr std::uint32_t kKindCounts = 0x9040EC;       // 32 bytes: a count by kind (kKindTotal's)
-// kRank: now FieldE1_Rank (symbols.toml). u8: the total's rank (0..12), written by FieldPanel_DrawTotal
+// kRank: now Fishing_Rank (symbols.toml). u8: the total's rank (0..12), written by FieldPanel_DrawTotal
 constexpr std::uint32_t kBlink = 0x939A28;            // u8: FieldPanel_DrawBlink draws while it is not 0
 constexpr std::uint32_t kItemIds = 0x904154;          // Inventory_IdLists[0]: 128 ids
 constexpr std::uint32_t kItemCounts = 0x904354;       // Inventory_CountLists[0]: 128 counts
 constexpr std::uint32_t kObjectFlags = 0x9040CC;      // the flag bank of the field objects' +5 (event-ops.md)
-// kContentCount: now FieldE1_ContentCount (symbols.toml). s32: one more per field object's content taken
-// kPartySet: now AreaW0b_PartySet (symbols.toml). u8, & 0x7F the loaded party set
+// kContentCount: now Tally_ContentsTaken (symbols.toml). s32: one more per field object's content taken
+// kPartySet: now PartySet_Current (symbols.toml). u8, & 0x7F the loaded party set
 constexpr std::uint32_t kMessageWord = 0x7DEE48;      // u16: the open message's id (Msg_OpenSystem writes it)
 constexpr std::uint32_t kButtonMap = 0x903580;        // u16: a button map word of the save (input-script.md section 4)
 inline auto& kCellX = SharedScratch.w_00;            // u16: the cell searched (x), and the save of the members' x / z

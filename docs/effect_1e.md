@@ -252,7 +252,7 @@ A script (session scratchpad `e1e/controls.py`) planted each change in `effect_1
 | C17 | `FishingPanel_S3Run` | `animation = 6;` -> `animation = 7;` | refused, 419 of 3,000 rounds |
 | C18 | `FishingPanel_S3Run` | `if (step > 0) Tick();` -> `if (step >= 0) Tick();` | refused, 255 of 3,000 rounds |
 | C19 | `FishingPanel_S3Run` | `SetL(at::kEff0StepZ, static_cast<U>(Long(r + 4)));` -> `SetL(at::kEff0StepZ, static_cast<U>(Long(r + 8)));` | refused, 70 of 3,000 rounds |
-| C20 | `FishingPanel_S3Hold` | `MoveScript_F3Divisor = 0x40;` -> `MoveScript_F3Divisor = 0x41;` | refused, 2,056 of 3,000 rounds |
+| C20 | `FishingPanel_S3Hold` | `MapView_FollowStep = 0x40;` -> `MapView_FollowStep = 0x41;` | refused, 2,056 of 3,000 rounds |
 | C21 | `FishingPanel_S3End` | `if (Field_Kind2Hold != 0 || B(at::kEff3State) != 0) return;` -> `if (Field_Kind2Hold != 0) return;` | refused, 1,215 of 3,000 rounds |
 | C22 | `FishingPanel_S4` | `FishingPanel_Stage4Steps, FishingPanel_Stage4Steps_count);` -> `FishingPanel_Stage4Steps + 1, FishingPanel_Stage4Steps_count);` | refused, 3,000 of 3,000 rounds |
 | C23 | `FishingPanel_S4Begin` | `SH_CALL(Music_FadeOut)(8);` -> `SH_CALL(Music_FadeOut)(9);` | refused, 3,000 of 3,000 rounds |

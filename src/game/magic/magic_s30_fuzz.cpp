@@ -236,7 +236,7 @@ constexpr std::uint32_t kScratch = SharedScratch_addr;
 constexpr std::uint32_t kMoteStride = 0x2C;
 constexpr unsigned kMotes = 48;
 // kForm: now DragonForm_Current (symbols.toml).
-// kPartySet: now AreaW0b_PartySet (symbols.toml).
+// kPartySet: now PartySet_Current (symbols.toml).
 constexpr std::uint32_t kFacing = 0x904AAC, kMemberCount = 0x929EC0;
 
 std::uint32_t Key(const void* p) { return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)); }
@@ -262,7 +262,7 @@ const mh::Region kRegions[] = {
     {0x905E60, 8},                  // Field_Kind2Z, Field_Kind2X
     {kMemberCount, 4},              // Field_MemberCount
     {0x904B88, 4},                  // 0x904B89
-    {AreaW0b_PartySet_addr, 4},     // the loaded party set
+    {PartySet_Current_addr, 4},     // the loaded party set
 };
 
 // --- the callees the standard set lacks ---------------------------------------
@@ -398,7 +398,7 @@ void Disturb(std::uint32_t h) {
     }
     case 5: SetWord(mh::Mem(0x905E60 + (v % 4) * 2), word); break;
     case 6: mh::Mem(kFacing)[0] = static_cast<unsigned char>(word); break;
-    case 7: mh::Mem(AreaW0b_PartySet_addr)[0] = PartySetValue(h >> 16); break;
+    case 7: mh::Mem(PartySet_Current_addr)[0] = PartySetValue(h >> 16); break;
     case 8: mh::Mem(Field_MemberCount_addr)[0] = static_cast<unsigned char>(word % 5); break;
     case 9: mh::Mem(DragonForm_Current_addr)[0] = Form(h >> 16); break;
     case 10: {
@@ -420,7 +420,7 @@ void Seed(unsigned k) {
     mh::SetPointer(KaiserMote_Current_addr, Mote(mh::Next() % kMotes));
     unsigned char* const cur = mh::Pointer(KaiserMote_Current_addr);
     mh::Mem(DragonForm_Current_addr)[0] = Form(mh::Next());
-    mh::Mem(AreaW0b_PartySet_addr)[0] = PartySetValue(mh::Next());
+    mh::Mem(PartySet_Current_addr)[0] = PartySetValue(mh::Next());
     mh::Mem(Field_MemberCount_addr)[0] = static_cast<unsigned char>(mh::Next() % 5);
     if (mh::Often()) mh::Mem(kFacing)[0] = static_cast<unsigned char>(mh::Next() % 4);
     const auto low = [](unsigned n) { return static_cast<unsigned char>(1 + mh::Next() % n); };

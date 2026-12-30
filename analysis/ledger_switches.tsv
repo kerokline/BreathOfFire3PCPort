@@ -5823,8 +5823,8 @@ switch	Escape_StepOn	detour	costly		src/game/battle/battle_item_cmd.cpp:2552	BOF
 switch	Escape_WinDispatch	detour	costly		src/game/battle/battle_item_cmd.cpp:2554	BOF3_INJECT
 switch	EventBattleKeepsMusic	code	yes		src/game/core/transition.cpp:2244	PatchBytes
 switch	EventCond_Area	detour	costly		src/game/field/event_cond.cpp:1242	BOF3_INJECT
-switch	EventCond_ByteFA	detour	costly		src/game/field/event_cond.cpp:1241	BOF3_INJECT
-switch	EventCond_ByteFD	detour	costly		src/game/field/event_cond.cpp:1245	BOF3_INJECT
+switch	EventCond_Chapter	detour	costly		src/game/field/event_cond.cpp:1241	BOF3_INJECT
+switch	EventCond_Zone	detour	costly		src/game/field/event_cond.cpp:1245	BOF3_INJECT
 switch	EventCond_ChapterAtMost	detour	costly		src/game/field/event_cond.cpp:1250	BOF3_INJECT
 switch	EventCond_Counter0	detour	costly		src/game/field/event_cond.cpp:1254	BOF3_INJECT
 switch	EventCond_Counter1	detour	costly		src/game/field/event_cond.cpp:1255	BOF3_INJECT

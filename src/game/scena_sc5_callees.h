@@ -39,7 +39,7 @@ constexpr std::uint32_t kTimer = 0x8034E6;      // u16: a scene's frame count
 constexpr std::uint32_t kCounters = 0x903848;   // four script counters (MoveScript_CounterOps)
 // kFlagBits: now Chapter_FlagRow (symbols.toml). unsigned char *: the bits Flags_Test / Set / Clear take
 // kStoryFlags: now Cond_Flags[0xa0] (symbols.toml). Cond_Flags + 0xA0, handed to Flags_Set / Clear as a literal
-// kSelector: now AreaW0b_PartySet (symbols.toml). Cond_Flags + 0x19C: & 0x7F, 1 or 2 picks a branch
+// kSelector: now PartySet_Current (symbols.toml). Cond_Flags + 0x19C: & 0x7F, 1 or 2 picks a branch
 // kArea: now Game_AreaNumber (symbols.toml). u16 Game_AreaNumber
 // kPassFlags: now Draw_PassFlags (symbols.toml). Draw_PassFlags
 constexpr std::uint32_t kScriptFlags = 0x9039A2;   // u16 Field_ScriptFlags

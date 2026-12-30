@@ -84,14 +84,14 @@ void SpawnEffect47(const char* who, unsigned char sub) {
 // original 0x40F720 (area 85's handler 0, Area85_Handlers 0x61177C): the
 // kind-2 object's step count MoveScript_Object[7] = (Sprite_Current +0x34 -
 // 0x160000) >> 15 (arithmetic, a byte); MoveCmd_MoveKind2(7); then
-// Sprite_Current (read again) +0x14 = 0, MoveScript_FAWord = 0,
+// Sprite_Current (read again) +0x14 = 0, MapView_FollowRise = 0,
 // MoveScript_Object (read again) +0 |= 0x40, Field_Kind2Z = 0x3E0000 and
 // Sprite_Current +0x38 = 0x3E0000.
 extern "C" void __cdecl Area85_Kind2Walk(void) {
     MoveScript_Object[7] = static_cast<unsigned char>(static_cast<U>((rv::Current<records::SpriteObject>()->x - 0x160000) >> 15));
     AH_CALL(MoveCmd_MoveKind2)(7);
     rv::Current<records::SpriteObject>()->step_y = 0;
-    MoveScript_FAWord = 0;
+    MapView_FollowRise = 0;
     MoveScript_Object[0] = static_cast<unsigned char>(MoveScript_Object[0] | 0x40);
     Field_Kind2Z = 0x3E0000;
     rv::Current<records::SpriteObject>()->z = 0x3E0000;

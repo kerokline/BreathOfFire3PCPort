@@ -103,7 +103,7 @@ void Disturb() {
     case 7: SetWord(At(BattleResult_TickStep_addr), v % 2 ? w % 40 : w); break;
     case 8: Member(w % kMaxMembers)[9] = static_cast<unsigned char>(v); break;
     case 9: Member(w % kMaxMembers)[0xA] = static_cast<unsigned char>(v % 3 ? 0x62 + v % 3 : v); break;
-    case 10: At(AreaW0b_PartySet_addr)[0] = static_cast<unsigned char>(v); break;
+    case 10: At(PartySet_Current_addr)[0] = static_cast<unsigned char>(v); break;
     case 11: At(Battle_EndFlags_addr)[0] = static_cast<unsigned char>(At(Battle_EndFlags_addr)[0] ^ 0x20); break;
     case 12: WindowSlot(1)[w % 10] = static_cast<unsigned char>(v); break;
     case 13: WindowSlot(0x15)[w % 10] = static_cast<unsigned char>(v); break;
@@ -214,7 +214,7 @@ const unsigned char* __cdecl StubMsgSystem(unsigned id) {
     const std::uint32_t h = Hash();
     unsigned char* const p = g_msg + (h % (kMsg - 16));
     for (unsigned i = 0; i < 12; ++i) p[i] = static_cast<unsigned char>(h >> (i * 2));
-    if ((h >> 7) % 2) At(AreaW0b_PartySet_addr)[0] = static_cast<unsigned char>(h >> 9);
+    if ((h >> 7) % 2) At(PartySet_Current_addr)[0] = static_cast<unsigned char>(h >> 9);
     if ((h >> 8) % 2) SetLong(At(BattleFlow_ZennyTotal_addr), static_cast<std::int32_t>(h * 0x9E3779B1u % 200));
     Disturb();
     return p;
@@ -393,7 +393,7 @@ struct Region { std::uint32_t at, size; };
 const Region kRegions[] = {
     {0x904AA0, 0x460},                                  // the battle's globals, the drop list, the text records, 0x904EFC
     {Party_Zenny_addr, 4},
-    {AreaW0b_PartySet_addr, 1},
+    {PartySet_Current_addr, 1},
     {at::kMsgCurrent.v, 4},
     {Input_Held_addr, 8},                               // Input_Held .. Input_Pressed
     {at::kMembers.v, kMaxMembers * at::kMemberSize},      // the party slots' records, and past the third

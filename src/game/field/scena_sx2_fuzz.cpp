@@ -154,7 +154,7 @@ const sh::Callee kCallees[] = {
 // --- the state -----------------------------------------------------------------------
 
 // Beyond the harness's 22 (which hold Cond_Flags with the story flags
-// 0x904030 and 0x904060; Field_MemberCount, Camera_Angles, Cond_AngleFB;
+// 0x904030 and 0x904060; Field_MemberCount, Camera_Angles, Camera_Yaw;
 // Sprite_Current; Party_Members; Sprite_Objects; Effect_Objects).
 const sh::Region kRegions[] = {
     {CharacterRecords_addr, 8 * at::kRecordStride},   // AbilityList_ForType answers into it
@@ -220,7 +220,7 @@ void Seed(unsigned k) {
     case kTurn:
     case kTurnFB: {
         // the angle word near the target, a step either way
-        const std::uint32_t cell = k == kTurn ? Camera_Angles_addr : Cond_AngleFB_addr;
+        const std::uint32_t cell = k == kTurn ? Camera_Angles_addr : Camera_Yaw_addr;
         const std::uint32_t target = PickOf(sh::Next() % 0x1000, sh::Next() % 0x1000, 0, 0xFFF, sh::Next());
         const int step = static_cast<int>(PickOf(0, 1, 2, 22, 0x7F, 0x80, 0xFF, 0xFE, 0xEA, sh::Next()) & 0xFF);
         const int s = static_cast<signed char>(step);

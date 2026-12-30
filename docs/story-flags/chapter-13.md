@@ -7,7 +7,7 @@ and the area handlers that write or test row 13: `area_w3f.cpp` (areas 143, 144,
 145), `area_w2f.cpp` (areas 111, 112) and `area_w4a.cpp` (area 155). Row 13 is
 `Cond_Flags + 0x68`, save block `+0x5B0 + 0x68` = `+0x618`. Areas are given in
 hex as the code has them, with decimal in brackets the first time. "Zone" is
-`Cond_ByteFD`. "Run r step s" is `MoveScript_Var7` = r and the step byte
+`Area_ZoneId`. "Run r step s" is `MoveScript_Var7` = r and the step byte
 `MoveScript_PartyRecords[0x65]` = s.
 
 ## Start
@@ -15,7 +15,7 @@ hex as the code has them, with decimal in brackets the first time. "Zone" is
 **Who starts it.** `Scena12_Run9` step `0x2F` (`scena_sc12.cpp:1503-1509`) sets
 chapter 12's flag `0x3F`, calls `Field_SetStatus80` (`Field_StatusBits |= 0x80`)
 and then `Field_ChangeArea(0x7E, 0x500000, 0x1E0000, 4)`. The area set-up sees bit
-`0x80`, adds 1 to the chapter byte `Cond_ByteFA` and calls `Scenario_Start(13)`
+`0x80`, adds 1 to the chapter byte `Scenario_Chapter` and calls `Scenario_Start(13)`
 (`mode_flow.cpp:548-555`). So chapter 13 starts on arrival in area `0x7E` (126).
 
 **What `Scenario_Start` does to the row** (`title_states.cpp:404-422`): it zeroes

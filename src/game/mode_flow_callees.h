@@ -56,7 +56,7 @@ constexpr std::uint32_t kWalkPoses = 0x66ADBC;       // a byte per direction
 constexpr std::uint32_t kMemberWalk = 0x802E77;      // two bytes in each 0x14C-byte member record
 // Area_Enter's copies of the entry state.
 constexpr std::uint32_t kLastArea = 0x802290;        // u16 (PSX unread)
-constexpr std::uint32_t kLastZone = 0x905E68;        // u8, Cond_ByteFD's value on entry
+constexpr std::uint32_t kLastZone = 0x905E68;        // u8, Area_ZoneId's value on entry
 // kLastKind2X: now MoveScript_TintRecords[0x21c] (symbols.toml). s32
 // kLastKind2Z: now MoveScript_TintRecords[0x220] (symbols.toml). s32
 constexpr std::uint32_t kKind2XHigh = 0x905E66;      // Field_Kind2X's integer part
@@ -69,8 +69,8 @@ constexpr std::uint32_t kBootClear = 0x9039E0;       // 0x42C dwords zeroed
 constexpr std::uint32_t kBootClearBytes = 0x42C * 4;
 // kButtons: now Gfx_UnpackScratch[0x1f000] (symbols.toml). the field's button map (input-script.md section 4)
 // kButtonDefaults: now ModeFlow_ButtonDefaults (symbols.toml). its 18 bytes of defaults
-// kPartyCombination: now AreaW0b_PartySet (symbols.toml).
-// kConfigBytes: now ModeFlow_ConfigBytes (symbols.toml). 1, then six zeros; +2 is the window colour 0x903A5A
+// kPartyCombination: now PartySet_Current (symbols.toml).
+// kConfigBytes: now Config_MessageSpeed (symbols.toml). 1, then six zeros; +2 is the window colour 0x903A5A
 // kPoolA: now BattleE2_AnimSet (symbols.toml). dword, 0x8B3580
 // kPoolB: now MoveScript_TintRecords[0x180] (symbols.toml). dword, 0x8C3584
 // The tint and slot resets.

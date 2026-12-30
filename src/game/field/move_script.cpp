@@ -486,7 +486,7 @@ extern "C" unsigned char __cdecl MoveScript_GroupE(unsigned char* object, const 
 // waits, else Sprite_Current[8] & 7.
 //
 // As the original has it: F3 divides by Sprite_Current[9] times object +7 on
-// one path and by (0x80 / MoveScript_F3Divisor) times Sprite_Kind2 +0x87 on
+// one path and by (0x80 / MapView_FollowStep) times Sprite_Kind2 +0x87 on
 // the other, unguarded - a zero there faults, as the original does (by
 // reading; the fuzz keeps them non-zero); the kind-2 path shifts a 16-bit
 // difference into the top half, so a difference past 0x7FFF wraps.
@@ -515,7 +515,7 @@ extern "C" unsigned char __cdecl MoveScript_GroupF(unsigned char* object, const 
             if (moves) {
                 if (move_script::gMoveScript.kind() == 2) {
                     move_script::gMoveScript.move_kind2(value);
-                    MoveScript_FAWord = 0;
+                    MapView_FollowRise = 0;
                     object[0] |= 0x40;
                 } else {
                     move_script::gMoveScript.move(object, value);
@@ -543,7 +543,7 @@ extern "C" unsigned char __cdecl MoveScript_GroupF(unsigned char* object, const 
                 const unsigned at = Pos(object);
                 SetWord(scratch + 2, static_cast<unsigned>(script[at + 3]) << 8 | script[at + 4]);
                 move_script::gMoveScript.move_kind2(value);
-                const std::int32_t frames = 0x80 / static_cast<std::int32_t>(MoveScript_F3Divisor) * Sprite_Kind2.move_steps;
+                const std::int32_t frames = 0x80 / static_cast<std::int32_t>(MapView_FollowStep) * Sprite_Kind2.move_steps;
                 const std::int32_t rise = static_cast<std::int16_t>(Word(scratch + 2)) - static_cast<std::int16_t>(Word(scratch));
                 rv::Store<std::int32_t>(Sprite_Kind2.step_y, static_cast<std::int32_t>(static_cast<std::uint32_t>(rise) << 16) / frames);
                 object[0] |= 0x40;
@@ -885,11 +885,11 @@ extern "C" unsigned char __cdecl MoveScript_Group8(unsigned char* object, const 
         Field_Kind2X = nx;
         Field_Kind2Z = nz;
         const std::int32_t h = move_groups::g.elevation(nx, nz);
-        MoveScript_F3Divisor = 0x20;
+        MapView_FollowStep = 0x20;
         if (steps == 0) {
-            MoveScript_FAWord = 0;
+            MapView_FollowRise = 0;
         } else {
-            MoveScript_FAWord = static_cast<unsigned short>((static_cast<std::int16_t>(h) - MapView_Elevation) / (steps * 4));
+            MapView_FollowRise = static_cast<unsigned short>((static_cast<std::int16_t>(h) - MapView_Elevation) / (steps * 4));
         }
         SetPos(object, Pos(object) - 1u);
         return value;

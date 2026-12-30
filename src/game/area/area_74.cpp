@@ -104,8 +104,8 @@ extern "C" void __cdecl Area74_ClearMemberBit0(void) {
 // ScriptFlags_Set40, tail kind 4 with sub-kind 7. al 0.
 extern "C" unsigned char __cdecl Area74_Trigger28(unsigned char*, unsigned char*) {
     AH_CALL(ScriptFlags_Set40)();
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 4;
-    B(::bof3::Img(AreaW0c_TailSub_addr)) = 7;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 4;
+    B(::bof3::Img(FieldTail_Arg_addr)) = 7;
     return 0;
 }
 

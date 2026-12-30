@@ -52,9 +52,9 @@ Handler StateEntry(const char* who, U table, unsigned index) {
 // `sub` (the three object triggers, in that order).
 unsigned char ArmTail(unsigned char kind, unsigned char sub) {
     AH_CALL(ScriptFlags_Set40)();
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = kind;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
-    B(::bof3::Img(AreaW0c_TailSub_addr)) = sub;
+    B(::bof3::Img(FieldTail_Kind_addr)) = kind;
+    B(::bof3::Img(FieldTail_State_addr)) = 0;
+    B(::bof3::Img(FieldTail_Arg_addr)) = sub;
     return 0;
 }
 
@@ -163,11 +163,11 @@ extern "C" void __cdecl Area146_LeaderBit138OtSlot(void) {
     Sprite_Current[0x29] = Draw_OtSlot;
 }
 
-// original 0x422000 (Area_StepHook's case for area 0x92): Cond_ByteFD 1,
+// original 0x422000 (Area_StepHook's case for area 0x92): Area_ZoneId 1,
 // story flag 0x33 set, x's high word 0x44..0x46 and z's 0x2A..0x2C, the
 // leader's pose 0, 7 or 6: counter 0 = 0, Party_DropIn(0), al 1. Else al 0.
 extern "C" unsigned char __cdecl Area146_StepHook(std::int32_t x, std::int32_t z) {
-    if (Cond_ByteFD != 1) return 0;
+    if (Area_ZoneId != 1) return 0;
     if (AH_CALL(Flags_Test)(StoryFlags(), 0x33) == 0) return 0;
     if (static_cast<std::uint16_t>(High(static_cast<U>(x)) - 0x44) >= 3) return 0;
     if (static_cast<std::uint16_t>(High(static_cast<U>(z)) - 0x2A) >= 3) return 0;

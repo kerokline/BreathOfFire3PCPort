@@ -50,10 +50,10 @@ constexpr U kButtonMap0 = 0x903580;
 constexpr U kButtonMap6 = 0x90358C;
 // The world map's mode byte (docs/event-ops.md: "pad 0x100 cycles 0x9045FA"):
 // 2 holds the frame on screen and keeps state 0 from starting a slide.
-// kMapMode: now AreaW0b_MapMode (symbols.toml).
+// kMapMode: now WorldMap_HudMode (symbols.toml).
 // The party-set byte (symbols.toml: 0x90412C & 0x7F, 0xFF for none): set 0xC
 // shows the third legend.
-// kPartySet: now AreaW0b_PartySet (symbols.toml).
+// kPartySet: now PartySet_Current (symbols.toml).
 // The cells the leader stands on: the high words of Field_Kind2X / Field_Kind2Z.
 constexpr U kLeaderCellX = 0x905E66;
 constexpr U kLeaderCellZ = 0x905E62;

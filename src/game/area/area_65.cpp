@@ -105,7 +105,7 @@ using DrawSpriteAt = void (__cdecl*)(int, int, unsigned);
 // The region box's leave test the HUD machine's states share: the map's mode
 // byte set while +0xB is, or Field_Request 2, or bit 8 of Field_ScriptFlags.
 bool BoxLeaves(const unsigned char* o) {
-    if (AreaW0b_MapMode != 0 && o[0xB] != 0) return true;
+    if (WorldMap_HudMode != 0 && o[0xB] != 0) return true;
     if (Field_Request == 2) return true;
     return (Field_ScriptFlags & 0x100) != 0;
 }
@@ -123,7 +123,7 @@ extern "C" void __cdecl Area64_InitPlaceObject(void) { PlaceOneObject(::bof3::Im
 //   0: ScriptFlags_Set40; the cell the leader stands on (the high words of its
 //      +0x34 / +0x38) asked of AreaMap_ByteAt. 0xA1 (a place): the message of
 //      row (the first of the eleven 0x20-byte rows at 0x604714 whose word is
-//      the place 0x937F82, 11 when none) * 16 + (s8) Cond_ByteFA,
+//      the place 0x937F82, 11 when none) * 16 + (s8) Scenario_Chapter,
 //      Msg_OpenScript. Any other: the cell's 4-byte record of 0x6043F4 whose
 //      (x, z) bytes are the leader's cell words (read again after the call;
 //      searched with NO bound), its id byte +3; the name set of 0x604874 - two
@@ -140,13 +140,13 @@ extern "C" void __cdecl Area64_InitPlaceObject(void) { PlaceOneObject(::bof3::Im
 // nor the set 2 (whose items are the plate state table's first bytes) is
 // checked.
 extern "C" void __cdecl Area65_PlaceMessage(void) {
-    const auto state = AreaW0c_TailState;
+    const auto state = FieldTail_State;
     if (state == 1) {
         if (Field_Request == 2) return;
         AH_CALL(ScriptFlags_Clear40)();
-        AreaW0a_TailKind = 0;
-        AreaW0c_TailState = 0;
-        AreaW0c_TailSub = 0;
+        FieldTail_Kind = 0;
+        FieldTail_State = 0;
+        FieldTail_Arg = 0;
         return;
     }
     if (state != 0) return;
@@ -158,7 +158,7 @@ extern "C" void __cdecl Area65_PlaceMessage(void) {
         std::int32_t row = 0;
         for (U a = ::bof3::Img(Area65_PlaceMessages_addr); a < ::bof3::Img(at::kA65PlaceMessagesEnd.v); a += 0x20, ++row)
             if (Word(At(a)) == place) break;
-        const std::int32_t index = (row << 4) + Cond_ByteFA;
+        const std::int32_t index = (row << 4) + Scenario_Chapter;
         AH_CALL(Msg_OpenScript)(static_cast<unsigned short>(Word(At(::bof3::Img(Area65_PlaceMessages_addr) + static_cast<U>(index * 2)))));
     } else {
         const unsigned cx = Party_Members[0].x_whole;
@@ -186,9 +186,9 @@ extern "C" void __cdecl Area65_PlaceMessage(void) {
         }
         AH_CALL(Msg_OpenScript)(static_cast<unsigned short>(set + 0x16));
     }
-    const auto next = static_cast<unsigned char>(static_cast<unsigned char>(AreaW0c_TailState) + 1);
+    const auto next = static_cast<unsigned char>(static_cast<unsigned char>(FieldTail_State) + 1);
     Field_Request = 2;
-    AreaW0c_TailState = next;
+    FieldTail_State = next;
 }
 
 // original 0x40BA40 (WorldMap_Records[3] +0; area 45's 0x407CC0): the cell
@@ -349,7 +349,7 @@ extern "C" void __cdecl Area65_FrameSlideIn(void) {
 // carries a stale high half the drawing never reads: ours passes the word
 // sign-extended.
 extern "C" void __cdecl Area65_FrameHold(void) {
-    if (AreaW0b_MapMode == 2) Cur()[2] = 3;
+    if (WorldMap_HudMode == 2) Cur()[2] = 3;
     AH_AT(DrawAt, kDrawFrame65.v)(0x10, S16(Cur() + 0x2E));
 }
 
@@ -363,7 +363,7 @@ extern "C" void __cdecl Area65_FrameSlideOut(void) {
         o[2] = 0;
         o = Cur();
     }
-    if (AreaW0b_MapMode != 2) {
+    if (WorldMap_HudMode != 2) {
         o[2] = 1;
         o = Cur();
     }
@@ -423,7 +423,7 @@ extern "C" void __cdecl Area65_BoxSlideOut(void) {
         o[3] = 0;
         o = Cur();
     }
-    if (AreaW0b_MapMode == 0 && Field_Request != 2 && (Field_ScriptFlags & 0x100) == 0) {
+    if (WorldMap_HudMode == 0 && Field_Request != 2 && (Field_ScriptFlags & 0x100) == 0) {
         o[3] = 1;
         o = Cur();
     }
@@ -463,7 +463,7 @@ extern "C" void __cdecl Area65_DrawFrame(int x, int y) {
     bool third = AH_CALL(Field_CellHasEvent)(static_cast<short>(Word(At(::bof3::Img(at::kLeaderCellX.v)))),
                                             static_cast<short>(Word(At(::bof3::Img(at::kLeaderCellZ.v))))) != 0;
     if (!third) third = (Field_ScriptFlags2 & 0x1000) != 0;
-    if (!third) third = (AreaW0b_PartySet & 0x7F) == 0xC;
+    if (!third) third = (PartySet_Current & 0x7F) == 0xC;
     if (!third) third = (Field_ScriptFlags & 0x4000) != 0;
     if (third) AH_AT(DrawSpriteAt, kDrawSprite65.v)(x + 0x30, y + 0x18, 3);
     world_map_legend::Start(x + 0x30, y + 0x18, !third);

@@ -69,9 +69,9 @@ extern "C" void __cdecl Area22_ArmTailOnYes(void) {
     const unsigned char choice = static_cast<unsigned char>(AreaW0c_ChoiceAnswer);
     SetMessage(0xFFFF);
     if (choice != 0) return;
-    AreaW0a_TailKind = 0xA;
-    AreaW0c_TailState = 5;
-    AreaW0c_TailSub = 0xFF;
+    FieldTail_Kind = 0xA;
+    FieldTail_State = 5;
+    FieldTail_Arg = 0xFF;
 }
 
 void Area22_Inject() {

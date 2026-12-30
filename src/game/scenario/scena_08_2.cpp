@@ -221,13 +221,13 @@ extern "C" void __cdecl Scena08_PartyBitsToRecord0(void) {
 }
 
 // original 0x5510A0: state 1, once per area entered. By the area number (read
-// afresh at each test), the flags and Cond_ByteFD: drop-ins, scenario call A,
+// afresh at each test), the flags and Area_ZoneId: drop-ins, scenario call A,
 // the kind-2 sprite and the view, sprites 0 and 1 set up, an effect of kind
 // 0x13, member 1's +0 bit 0x40, a kept area change (0x6BC720), map cells, the
 // music loaded, a scene armed (run and step); then state 2 on every way out.
 extern "C" void __cdecl Scena08_EnterArea(void) {
     if (Area() == 0) {
-        if (Cond_ByteFD != 0) {
+        if (Area_ZoneId != 0) {
             SetState(2);
             return;
         }
@@ -238,7 +238,7 @@ extern "C" void __cdecl Scena08_EnterArea(void) {
         }
     }
     if (Area() == 1) {
-        if (Cond_ByteFD != 2) {
+        if (Area_ZoneId != 2) {
             SetState(2);
             return;
         }
@@ -292,7 +292,7 @@ extern "C" void __cdecl Scena08_EnterArea(void) {
         for (unsigned i = 0; i < 0xB; ++i) SH_CALL(AreaMap_SetByte)(0x1A + i, 0x18, 0x10);
     }
     if (Area() == 0x15) {
-        if (Cond_ByteFD != 0) {
+        if (Area_ZoneId != 0) {
             SetState(2);
             return;
         }
@@ -327,7 +327,7 @@ extern "C" void __cdecl Scena08_EnterArea(void) {
         SetState(2);
         return;
     }
-    if (Cond_ByteFD == 5 && !Flag(0)) {
+    if (Area_ZoneId == 5 && !Flag(0)) {
         Set40();
         PassFlags(0);
         DropIn(0);
@@ -335,7 +335,7 @@ extern "C" void __cdecl Scena08_EnterArea(void) {
         SetStep(0);
         SetTimer(0x96);
     }
-    if (Cond_ByteFD == 1) {
+    if (Area_ZoneId == 1) {
         if (!Flag(0)) {
             DropIn(1);
             PassFlags(0x1F);
@@ -345,7 +345,7 @@ extern "C" void __cdecl Scena08_EnterArea(void) {
             PassFlags(0);
         }
     }
-    if (Cond_ByteFD == 0 && !Flag(2)) {
+    if (Area_ZoneId == 0 && !Flag(2)) {
         SH_CALL(Scenario_CallA)(2);
         DropIn(3);
         SetFlag(2);
@@ -526,7 +526,7 @@ extern "C" void __cdecl Scena08_Scene3(void) {
         DropIn(6);
         const unsigned speed = Field_MoveSpeeds[4];
         Kind2At(Party_Members[0].x, Party_Members[0].z);
-        MoveScript_F3Divisor = speed << 3;
+        MapView_FollowStep = speed << 3;
         SetStep(1);
         return;
     }
@@ -1249,7 +1249,7 @@ extern "C" void __cdecl Scena08_Scene11(void) {
         Sprite_Kind2.x = 0x170000;
         Field_Kind2Z = 0xF0000;
         Sprite_Kind2.z = 0xF0000;
-        MoveScript_F3Divisor = speed << 3;
+        MapView_FollowStep = speed << 3;
         return;
     }
     case 2:

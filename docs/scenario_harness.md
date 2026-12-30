@@ -30,7 +30,7 @@ may factor the spell, scenario and area harnesses into one; not this round.
 ## 1. What a bank function is, to the harness
 
 The scenario engine reaches a chapter's code through three tables indexed
-by the chapter byte `Cond_ByteFA` (`0x8034E0`), named this round in
+by the chapter byte `Scenario_Chapter` (`0x8034E0`), named this round in
 `symbols.toml` ([`scenario-roots.md`](scenario-roots.md) §2 has the
 readers):
 
@@ -96,7 +96,7 @@ Everything [`magic_harness.md`](magic_harness.md) §3 lists, under
    tables, regions, `seed`, `disturb`, `rounds`, and the optional `settle`,
    `phase_span`, `args` - the same fields, defaults and meaning as the
    spell harness's - plus **`chapter`** (default 0), written into
-   `Cond_ByteFA` every round before the seed, with the flag-row pointer
+   `Scenario_Chapter` every round before the seed, with the flag-row pointer
    `0x929ED0` set to `Cond_Flags + 8 * chapter` as `Scenario_Start` sets it.
    Because the `Group` is an aggregate, a group sets the new fields after
    the positional ones: `sh::Group g = {...12 fields...}; g.args = &Args;
@@ -154,9 +154,9 @@ the table. `scena_sc0.cpp`'s `CodeAt` is the pattern.
 
   | Region | What |
   |---|---|
-  | `0x8034E0`, 0x14 | the chapter bytes: `Cond_ByteFA`, `Field_StatusBits`, state `E2`, run `E4` (`MoveScript_Var7`), step `E5`, timer `E6`, `E8`, .., `Cond_ByteFD` `F1` |
+  | `0x8034E0`, 0x14 | the chapter bytes: `Scenario_Chapter`, `Field_StatusBits`, state `E2`, run `E4` (`MoveScript_Var7`), step `E5`, timer `E6`, `E8`, .., `Area_ZoneId` `F1` |
   | `0x903F90`, 0x108 | `Cond_Flags` (8-byte rows; the story flags `0x904030`, the party lists `0x904061..`) |
-  | `0x929EC0`, 0x14 | `Field_MemberCount`, `Camera_Angles`, `Cond_AngleFB`, the row pointer `0x929ED0` |
+  | `0x929EC0`, 0x14 | `Field_MemberCount`, `Camera_Angles`, `Camera_Yaw`, the row pointer `0x929ED0` |
   | `0x66C810`, `0x66C7D8`, `0x904EFC` | the wait word `Transition_Busy`, `Field_Request`, `Game_AreaNumber` |
   | `0x903840`, 0x20 | `Camera_Distance`, the chapters' counters `0x903848..0x90384B`, the effect slot `0x903850` |
   | `0x9039A0`, 8; `0x903A04`, 0x10 | `Field_ScriptFlags`; the pending area change |
@@ -169,7 +169,7 @@ the table. `scena_sc0.cpp`'s `CodeAt` is the pattern.
   | `0x7E1BE8`, 8 | `Input_Held`, `Input_Previous`, `Input_Pressed` |
   | the harness's own, 0x100 | what `MapView_CornerPtr` points at |
 
-  Each round: random bytes; the group's chapter into `Cond_ByteFA` and the
+  Each round: random bytes; the group's chapter into `Scenario_Chapter` and the
   row pointer to its row; `Sprite_Current` at one of the first four
   sprite records, `Field_State` at an `Party_Members` record, `MapView_CornerPtr`
   into the harness's buffer; then the group's seed; then the arguments by
@@ -244,7 +244,7 @@ every handler its three tables hold is reached (coverage in
 **For the groups written against the contract (SE, SC1, SC3, SC11, SC12):**
 nothing in a spell-style group file needs to change to compile. To use what
 the scenario harness adds: set `g.chapter` (else 0 is written into
-`Cond_ByteFA` every round); mark each root's `shape` in its `Clone` line
+`Scenario_Chapter` every round); mark each root's `shape` in its `Clone` line
 (the positional field after `calm`: `..., ours, 0xFF, false,
 scenario_harness::Shape::kHook}`) - `kSlot` / `kState` need nothing, a
 hook without `ret_mask` is compared on `al`, `kObject` gets a sprite record
@@ -337,9 +337,9 @@ the self-test's `0x5728D0` faulted on it until this).
 
 Already standard before round twelve, and read by the field runs: the chapter
 bytes, `Cond_Flags` with the story flags and `Party_Zenny`, `Field_Request`,
-`Game_AreaNumber` / `MoveScript_FAWord`, `0x903840..` (`Camera_Distance`, the
+`Game_AreaNumber` / `MapView_FollowRise`, `0x903840..` (`Camera_Distance`, the
 counters, `0x903850`), `Field_ScriptFlags`, `Sprite_Current` (194 of the 323
-read it), `Frame_Counter`, `MoveScript_F3Divisor`, `Party_Members` (the party's
+read it), `Frame_Counter`, `MapView_FollowStep`, `Party_Members` (the party's
 working records, their HP included) and `Field_State` (34), `Sprite_Objects`,
 `Effect_Objects`, `Field_Kind2X` / `Z`, the view focus, the pad.
 
@@ -971,7 +971,7 @@ there, the round-nine rule - the seed keeps it inside.)
 **A kind-0x18 sub-state** - E5B's `0x500D20`, entry 3 of `0x65E068`, the
 table of `0x500930` = `EffectKind18_States[15]` (so the record's `+5` is 0x18,
 `+1` 15, `+2` 3; the table has six entries before `0x5011A0`'s at `0x65E080`).
-Unless `Cond_ByteFD` is 0 and `Cond_ByteFE` equals `+0xA`, it compares the
+Unless `Area_ZoneId` is 0 and `Cond_ByteFE` equals `+0xA`, it compares the
 leader's point (`Party_Members +0x34` / `+0x38`) with the record's cell (`+0x36` /
 `+0x3A`, the high words; `+8` chooses the axis first) and, within two cells on
 both, sets `+2` to 4. No callee, no table:

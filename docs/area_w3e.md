@@ -54,7 +54,7 @@ Fifteen choices and eleven handlers: choice `4 + n` is handler `n`. Choice
 | `0x41F2D0` | `Area136_SpawnLeaderKind1` | `0x42` | choice 12 = handler 8 (PSX `0x801F30C8`) | kHandler | the leader's record, kind 1, table B **by party slot 1's character** (as read) |
 | `0x41F320` | `Area136_ShiftCameraUp2` | `0x12` | choice 14 = handler 10 (PSX `0x801F3170`); area 119 choice 2 = handler 1, area 131 handler 7, area 188 choice 5 = handler 1 | kHandler | `Camera_ShiftY` + 2, `MapView_Redraw` 2 |
 | `0x41F340` | `Area136_Tail19` | `0x19E` | tail kind 19 | kTail | fourteen states through a byte map and an eight-entry jump table (below) |
-| `0x41F4E0` | `Area136_InitExtraObject` | `0x2F` | init (PSX `0x801F33BC`) | kInit | the byte `0x905E68` 1 and `Cond_ByteFD` 4: `Sprite_ObjectsExtra[0] +0x83` = 2; 4 and 1: = 4 |
+| `0x41F4E0` | `Area136_InitExtraObject` | `0x2F` | init (PSX `0x801F33BC`) | kInit | the byte `0x905E68` 1 and `Area_ZoneId` 4: `Sprite_ObjectsExtra[0] +0x83` = 2; 4 and 1: = 4 |
 
 Tail 19's states (byte map `0x41F4D0`, jump table `0x41F4B0`, both inside the
 extent): 0 `KeyItem_Has(6)`: state 10 when held, else 1; 1 message `0x83`
@@ -83,7 +83,7 @@ row flag `0x2E` cleared; 3..9 nothing (map entry 7, a `ret`). So choices 0 and
 | `0x41F650` | `Area140_FollowAndAct` | `0x132` | handler 1 (PSX `0x801F3E30`) | kHandler | story flag `0x66` clear: script + 4. Set: the running object takes the leader's direction; the cell ahead of it (`0x66971C` steps); with the leader stepping and its `+0x137` 1, unless `Area140_BlockedAhead` a move inside x `0x44..0x50`, z `6..0x10`, else `Sprite_FaceDirection`; then with the action button (`0x90358C`) in `Input_Pressed` the script object's bit `0x40`, `+7` bit 8, an animation and `+0x2A` from `Area140_ActPoses` by quadrant, and `Area140_CellHook` on the cell ahead; without, script + 4 |
 | `0x41F790` | `Area140_BlockedAhead` | `0x2E` | called by handler 1 only | kCallee | `Field_ObjectBlockedAhead(Field_ActiveMember)` 0: al 0; else al 1 unless the map byte at (x, z) is `0x89` |
 | `0x41F7C0` | `Area140_Tail41` | `0x1A0` | tail kind 41 | kTail | twelve states (below) |
-| `0x41F960` | `Area140_StepHook` | `0x42` | `Area_StepHook`'s case for area `0x8C` | kHook | `Cond_ByteFD` 0, story flag `0x66`, x exactly `0x558000`, z's high word `0xA` or `0xB`: `ScriptFlags_Set40`, state 5 (the kind left: tail 41 idles in state 2); al 0 always |
+| `0x41F960` | `Area140_StepHook` | `0x42` | `Area_StepHook`'s case for area `0x8C` | kHook | `Area_ZoneId` 0, story flag `0x66`, x exactly `0x558000`, z's high word `0xA` or `0xB`: `ScriptFlags_Set40`, state 5 (the kind left: tail 41 idles in state 2); al 0 always |
 | `0x41F9B0` | `Area140_CellHook` | `0x1AE` | `Area_CellHooks`, area `0x8C`; handler 1 | kHook | the matching one of `Area140_CellEntries` (8 of 6 bytes); its flag set: al 0; its rectangle (`Area140_CellRects[+5]`) holding any member's point one timed step on (`+0xC` / `+0x10` times `+9`, plus `+0x34` / `+0x38`): tail 41 armed at state `0xA`, al 0; else the flag set, `MoveCmd_TestFB` at the cell, with `+4` an effect of kind `0x71` at the cell holding the flag, sound `0x204`, al 1 |
 | `0x41FB60` | `Area140_Trigger18` | `0xF` | object trigger 18 (a gap of the tool) | kCallee | `ScriptFlags_Set40`, state 5; al 0 |
 | `0x41FB70` | `Area140_Effect71Run` | `0x12` | `Effect_KindHandlers[0x71]` (`0x655514`; a gap) | kCallee | `Area140_Effect71States` by `Sprite_Current[1]` (the running effect record) |
@@ -122,7 +122,7 @@ trigger 57, the cell-run painter, and five placers chapter 14's code calls.
 | `0x41FDD0` | `Area141_ShadeUpStart` | `0x4E` | `Area141_ShadeUpStates[0]` | kState | bit `0x20` set, `0x40` cleared, `+0x5C` 1, shades `0x80`, the step, `+4` 1 |
 | `0x41FE20` | `Area141_ShadeUpStep` | `0xB2` | `Area141_ShadeUpStates[1]`; called by the start | kState | x, z moved; each shade below `0xC0` (signed) plus 4; all `0xC0`: bit `0x20`, `+0x5C..+0x5F` and `+4` 0; else the active member's word `+0x8A` - 2 |
 | `0x41FEE0` | `Area141_ChoiceFlag7D` | `0x55` | choice 0 | kChoice | story flag `0x7D`; answer (read after) 0: `Kind2_Place(3)`, run 8 off, tail kind 52 at `0x32`, message 5; else message 6 |
-| `0x41FF40` | `Area141_InitCells` | `0x111` | init (PSX `0x801F3B04`) | kInit | by `Cond_ByteFD` (read three times): 0 runs 0, 1 on; 1 runs 2..7 in pairs, on while flags `0x7A` / `0x7B` / `0x7C` are clear; 2 run 8 on |
+| `0x41FF40` | `Area141_InitCells` | `0x111` | init (PSX `0x801F3B04`) | kInit | by `Area_ZoneId` (read three times): 0 runs 0, 1 on; 1 runs 2..7 in pairs, on while flags `0x7A` / `0x7B` / `0x7C` are clear; 2 run 8 on |
 | `0x420060` | `Area141_Tail52` | `0x2FC` | tail kind 52 | kTail | 52 states through a byte map and a fifteen-entry jump table (below) |
 | `0x420360` | `Area141_CellHook` | `0x5C` | `Area_CellHooks`, area `0x8D` | kHook | the matching one of `Area141_CellEntries` (2 of 4 bytes): tail 52 at the entry's state, al 1; none al 0 |
 | `0x4203C0` | `Area141_Trigger57` | `0x69` | object trigger 57 (a gap) | kCallee | by the object's word `+0x88`: `0xC000` runs 0, 1 off; `0xC001` `Party_HealJoined`, tail 52 at 0; `0xC002` tail 52 at `0xA`; al 0 |
@@ -170,7 +170,7 @@ place and call the entry. Shapes that repeat are one helper: the three cell
 hooks' search (`FindCell`), the five spawns by character, the two cell rows,
 choices 0/1 and 2/3, the tail arming, the shade drift, tail 52's flag states
 and timer, the placers' free-object pairs. Kept as the originals: every
-re-read of `Sprite_Current`, `MoveScript_Object` and `Cond_ByteFD` after a
+re-read of `Sprite_Current`, `MoveScript_Object` and `Area_ZoneId` after a
 call, the answer read after the flag in `Area141_ChoiceFlag7D`, the order of
 every call and store (`Field_Request` stored between the message and the
 toggle in tail 19's state 10), the 16-bit compares, the signed shade compare,
@@ -211,7 +211,7 @@ The five placers run under area 141 (their block's).
   0 or 1; party slots 1 and 2 a character 0..11; the tile's low byte at
   `0x61, 0x62, 0x64, 0x66, 0x67`; tail 19's every state, its neighbours and
   negatives with `Field_Request`, counter 3 at `0x28` / 0 and beside, sub-kind
-  0, 1 or other; the init's zone and `Cond_ByteFD` at each tested value; the
+  0, 1 or other; the init's zone and `Area_ZoneId` at each tested value; the
   leader's `+0x89` at each tested value and beside; each cell hook called on
   one of its entries' cells with the leader's direction its nibble, one field
   off (x, z, a high nibble on the direction) a quarter of the time; area 140's

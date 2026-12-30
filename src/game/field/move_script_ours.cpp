@@ -97,7 +97,7 @@ void __cdecl StubMove(unsigned char* object, unsigned char direction) {
 void __cdecl StubMoveKind2(unsigned char direction) {
     Record(3, direction);
     const std::uint32_t h = Hash();
-    MoveScript_F3Divisor = static_cast<short>(1 + h % 0x80);
+    MapView_FollowStep = static_cast<short>(1 + h % 0x80);
     Sprite_Kind2.move_steps = static_cast<unsigned char>(1 + (h >> 8) % 255);
     if (h & 0x10000) SetWord(Scratch() + 2, h >> 17);
     Nudge(MoveScript_Object);
@@ -222,7 +222,7 @@ void Capture(State& s) {
     std::memcpy(s.sprite, g_sprite, kBuf);
     std::memcpy(s.kind2, &Sprite_Kind2, sizeof s.kind2);
     std::memcpy(s.scratch, ScratchLow(), sizeof s.scratch);
-    s.divisor = MoveScript_F3Divisor; s.fa_word = MoveScript_FAWord; s.area = Game_AreaNumber;
+    s.divisor = MapView_FollowStep; s.fa_word = MapView_FollowRise; s.area = Game_AreaNumber;
     s.var7 = MoveScript_Var7; s.request = Field_Request;
     s.current = Sprite_Current; s.move_object = MoveScript_Object;
     std::memcpy(s.log, g_log, sizeof s.log);
@@ -233,7 +233,7 @@ void Apply(const State& s) {
     std::memcpy(g_sprite, s.sprite, kBuf);
     std::memcpy(&Sprite_Kind2, s.kind2, sizeof s.kind2);
     std::memcpy(ScratchLow(), s.scratch, sizeof s.scratch);
-    MoveScript_F3Divisor = s.divisor; MoveScript_FAWord = s.fa_word; Game_AreaNumber = s.area;
+    MapView_FollowStep = s.divisor; MapView_FollowRise = s.fa_word; Game_AreaNumber = s.area;
     MoveScript_Var7 = s.var7; Field_Request = s.request;
     Sprite_Current = s.current; MoveScript_Object = s.move_object;
     std::memset(g_log, 0, sizeof g_log);

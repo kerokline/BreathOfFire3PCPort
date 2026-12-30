@@ -324,8 +324,8 @@ U g_cell[2];
 
 // Beyond the harness's standard and field regions (which hold Sprite_Current,
 // Sprite_Objects, Sprite_ObjectsExtra, Effect_Objects, Party_Members, Camera_
-// Distance and SharedScratch, Field_Request, Game_AreaNumber / MoveScript_
-// FAWord, Field_Kind2Z / X, MapView_Redraw, MapView_Elevation, the menu block
+// Distance and SharedScratch, Field_Request, Game_AreaNumber / MapView_FollowRise,
+// Field_Kind2Z / X, MapView_Redraw, MapView_Elevation, the menu block
 // with Field_Kind2Hold, the style byte, the packet buffer and the area block).
 const sh::Region kRegions[] = {
     {Key(&Game_Mode), 4},

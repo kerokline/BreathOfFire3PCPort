@@ -61,11 +61,11 @@ Only an init in the descriptor; the rest hangs from the engine's tables.
 
 | PC | Name | Size | Root | Shape | What |
 |---|---|--:|---|---|---|
-| `0x4267F0` | `Area169_InitClearFlag74` | `0x19` | init (PSX `0x801F3524`) | kInit | `Cond_ByteFD` not 1: story flag `0x74` cleared |
+| `0x4267F0` | `Area169_InitClearFlag74` | `0x19` | init (PSX `0x801F3524`) | kInit | `Area_ZoneId` not 1: story flag `0x74` cleared |
 | `0x426810` | `Area169_MembersFrame` | `0x1D7` | called by `0x46D7C3` (a gap of the tool) | kCallee | the member frame over `Area169_Rects` (below) |
 | `0x4269F0` | `Area169_MemberRect` | `0x6A` | called by the frame (a gap) | kCallee | party record `member & 0xFF`'s x / z against the two rectangles' bytes `<< 16`, signed, inclusive: the index in `al`, or `0xFF` |
 | `0x426A60` | `Area169_TailHealParty` | `0xB4` | tail kind 47 | kTail | four states (a jump table): 0 `Transition_Start(8)`; 1 the DA wait word 0 - sound `0x202`, `Party_HealJoined`, `Transition_Start(9)`; 2 the wait word 0 - message 1, `Field_Request` 2; 3 `Field_Request` not 2 - `ScriptFlags_Clear40`, story flag `0x74`, ended |
-| `0x426B20` | `Area169_ArriveHook` | `0x35` | `Area_ArriveHook` (`0x56E57D`) | kHook | `Cond_ByteFD` 1 and flag `0x74` clear: tail kind 47 armed at 0, `al` 1; else `al` 0 |
+| `0x426B20` | `Area169_ArriveHook` | `0x35` | `Area_ArriveHook` (`0x56E57D`) | kHook | `Area_ZoneId` 1 and flag `0x74` clear: tail kind 47 armed at 0, `al` 1; else `al` 0 |
 
 **The member frame** (`0x46D780` calls it every field frame in the area,
 `0x46D7C3`) is area 117's `Area117_MembersFrame` (AR3A,
@@ -97,7 +97,7 @@ Six choices (`Area170_Choices`), whose 4 and 5 are also the two handlers
 | `0x426BF0` | `Area170_ChoiceState52Or55` | `0x1C` | choice 3 | kChoice | message `0xFFFF`; the tail's state 52 for answer 0, 55 for any other (the kind not written) |
 | `0x426C10` | `Area170_ScriptFlagsSet1010` | `0xA` | handler 0 = choice 4 (PSX `0x801F4A7C`) | kHandler | `Field_ScriptFlags` \|= `0x1010` |
 | `0x426C20` | `Area170_ScriptFlagsClear1010` | `0xA` | handler 1 = choice 5 (PSX `0x801F4A9C`) | kHandler | `Field_ScriptFlags` &= `0xEFEF` |
-| `0x426C30` | `Area170_Init` | `0x52` | init (PSX `0x801F4ABC`) | kInit | tail kind 51 becomes 37; the engine's `0x486D60`; entry zone (`0x905E68`) 2 with `Cond_ByteFD` 1 plays sound `0x20C` (zone 2 with another value returns); the zone read again 3 with `Cond_ByteFD` 2 plays it |
+| `0x426C30` | `Area170_Init` | `0x52` | init (PSX `0x801F4ABC`) | kInit | tail kind 51 becomes 37; the engine's `0x486D60`; entry zone (`0x905E68`) 2 with `Area_ZoneId` 1 plays sound `0x20C` (zone 2 with another value returns); the zone read again 3 with `Area_ZoneId` 2 plays it |
 | `0x426C90` | `Area170_Tail37` | `0x5DD` | tail kind 37 | kTail | 61 states by a byte table into 25 cases (below) |
 | `0x427270` | `Area170_StepHook` | `0x200` | `Area_StepHook` (`0x56E1C2`) | kHook | below |
 | `0x427470` | `Area170_Trigger19` | `0x25` | object trigger 19 (a gap) | kCallee | tail kind 37 armed at 40, story flag `0x7E` cleared, `al` 1 |
@@ -132,9 +132,9 @@ here). State 55: `Field_Request` not 2 disarms. State 60:
 `ScriptFlags_Clear40`, the words `+0x12E` of party records 1 and 2 + 1,
 `Field_ScriptFlags` &= `0xEFEF`, ended.
 
-**The step hook.** `Cond_ByteFD` 4: z exactly `0x708000` or `0x738000`
+**The step hook.** `Area_ZoneId` 4: z exactly `0x708000` or `0x738000`
 with x's high word 3..5, or x exactly `0x28000` or `0x58000` with z's high
-word `0x71..0x73`: tail kind 37 armed at 0, `al` 1. `Cond_ByteFD` 5: z
+word `0x71..0x73`: tail kind 37 armed at 0, `al` 1. `Area_ZoneId` 5: z
 `0x8E8000` / `0x918000` with x's high word 9..11, or x `0x88000` /
 `0xB8000` with z's `0x8F..0x91`: armed at 10; the same z lines with x's
 `0x10..0x12`, or x `0xF8000` / `0x128000` with z's `0x8F..0x91`: armed at
@@ -148,7 +148,7 @@ state 60 written **without** `ScriptFlags_Set40`, `al` 0. The windows are
 
 Three choices (`Area171_Choices`), whose 1 and 2 are the two handlers.
 Its init, member frame, rectangle search, tail and arrive hook are area
-169's code (the init and the arrive hook with `Cond_ByteFD` 3 for 1 and
+169's code (the init and the arrive hook with `Area_ZoneId` 3 for 1 and
 tail kind 48 for 47; the frame and the search over `Area171_Rects`
 instruction for instruction; the tail with more states).
 
@@ -157,12 +157,12 @@ instruction for instruction; the tail with more states).
 | `0x427540` | `Area171_ChoiceArmTail10` | `0x2D` | choice 0 | kChoice | message `0xFFFF`; answer 0 arms engine tail kind 10 at 5, sub-kind `0xFF` |
 | `0x427570` | `Area171_Leader89Gate` | `0x90` | handler 0 = choice 1 (PSX `0x801F3558`) | kHandler | the active member's `+0x80` bit 0 cleared; the leader's `+0x89` 5: unless the byte `0x903DB6` is `0x4B` nothing more, else story flag `0x73`, map cells (2, `0x21..0x22`) `0xC0` and (3, `0x21..0x22`) 0, the active member's word `+0x8A` + 1; then the leader's `+0x89` (read again) 7: tail kind 48 armed at 10 |
 | `0x427600` | `Area171_SpawnEffect92` | `0xA1` | handler 1 = choice 2 (PSX `0x801F3650`) | kHandler | an effect of kind `0x92` (`+0x30` `0xFFE2`, `+0x29` 6, `+0xB` the active member's index among `Sprite_Objects`); then the four cells of handler 0 set to `0x89` |
-| `0x4276B0` | `Area171_InitClearFlag74` | `0x19` | init (PSX `0x801F3764`) | kInit | `Cond_ByteFD` not 3: story flag `0x74` cleared |
+| `0x4276B0` | `Area171_InitClearFlag74` | `0x19` | init (PSX `0x801F3764`) | kInit | `Area_ZoneId` not 3: story flag `0x74` cleared |
 | `0x4276D0` | `Area171_MembersFrame` | `0x1D7` | called by `0x46D7D0` (a gap) | kCallee | area 169's frame over `Area171_Rects` |
 | `0x4278B0` | `Area171_MemberRect` | `0x6A` | called by the frame (a gap) | kCallee | area 169's search over `Area171_Rects` |
-| `0x427920` | `Area171_TailHealParty` | `0x15E` | tail kind 48 | kTail | by a 22-byte index table: 0 `Cond_ByteFD` 3 - `Transition_Start(8)`, 1; else disarmed; 1..3 area 169's states; 10 the leader's `+0x137` 0 - `ScriptFlags_Clear40`, `Party_DropIn(0)`, ended; 20 message 2, `Field_Request` 2, 21; 21 `Field_Request` not 2 disarms |
-| `0x427A80` | `Area171_StepHook` | `0xCC` | `Area_StepHook` (`0x56E1D2`) | kHook | `Cond_ByteFD` 2 and flag `0x73` clear: the scratch byte = 0, + 1 for each map byte `0x89` at the cell of (x, z), and by the fractions at x + 1, z + 1 and the diagonal; any counted: tail kind 48 armed at 20. `al` 0 always |
-| `0x427B50` | `Area171_ArriveHook` | `0x35` | `Area_ArriveHook` (`0x56E593`) | kHook | `Cond_ByteFD` 3 and flag `0x74` clear: tail kind 48 armed at 0, `al` 1 |
+| `0x427920` | `Area171_TailHealParty` | `0x15E` | tail kind 48 | kTail | by a 22-byte index table: 0 `Area_ZoneId` 3 - `Transition_Start(8)`, 1; else disarmed; 1..3 area 169's states; 10 the leader's `+0x137` 0 - `ScriptFlags_Clear40`, `Party_DropIn(0)`, ended; 20 message 2, `Field_Request` 2, 21; 21 `Field_Request` not 2 disarms |
+| `0x427A80` | `Area171_StepHook` | `0xCC` | `Area_StepHook` (`0x56E1D2`) | kHook | `Area_ZoneId` 2 and flag `0x73` clear: the scratch byte = 0, + 1 for each map byte `0x89` at the cell of (x, z), and by the fractions at x + 1, z + 1 and the diagonal; any counted: tail kind 48 armed at 20. `al` 0 always |
+| `0x427B50` | `Area171_ArriveHook` | `0x35` | `Area_ArriveHook` (`0x56E593`) | kHook | `Area_ZoneId` 3 and flag `0x74` clear: tail kind 48 armed at 0, `al` 1 |
 | `0x427B90` | `Area171_Trigger55` | `0x20` | object trigger 55 (a gap) | kCallee | `Cond_ByteFE` 1, `MoveCmd_TestFB(0x1C, 0x4A)`, sound `0x109`, `al` 0 |
 
 The `+0xB` index is `(Field_ActiveMember - Sprite_Objects) / 0xA4`, signed
@@ -192,7 +192,7 @@ effect kind `0xA5`'s states sit in `.data` right after the descriptor
 | `0x428050` | `Area172_TintOff` | `0x33` | handler 7 = choice 8 (PSX `0x801F4AF4`) | kHandler | bit `0x20` and the tint cleared |
 | `0x428090` | `Area172_ChoiceFlag12` | `0x48` | choice 0 | kChoice | message `0xFFFF`; answer 0: `ScriptFlags_Set40`, then Cond row 14's (`0x904000`) flag `0x12` set - tail kind 35 at 5; clear - `MoveScript_Var7` 6 and the byte after it 0 |
 | `0x4280E0` | `Area172_Tail35` | `0xBC` | tail kind 35 | kTail | 0 `Party_DropIn(1)`, 1; 1 counter 3 at `0x14` - flag `0x4E`, `Field_ChangeArea(0xAC, 0xA0000, 0x50000, 0x83)`, ended; 5 `Party_DropIn(0)`, 6; 6 the same to (`0x260000`, `0x360000`, `0x82`); 2..4 nothing |
-| `0x4281A0` | `Area172_StepHook` | `0x4A` | `Area_StepHook` (`0x56E1E2`) | kHook | `Cond_ByteFD` 0, x exactly `0x248000`, z's high word `0x35..0x37`, the leader's pose 6, 7 or 0: tail kind 35 armed at 0, `al` 1 |
+| `0x4281A0` | `Area172_StepHook` | `0x4A` | `Area_StepHook` (`0x56E1E2`) | kHook | `Area_ZoneId` 0, x exactly `0x248000`, z's high word `0x35..0x37`, the leader's pose 6, 7 or 0: tail kind 35 armed at 0, `al` 1 |
 | `0x4281F0` | `Area172_InitCell` | `0xF` | init (PSX `0x801F4D58`) | kInit | map cell (9, 3) `0x50` |
 | `0x428200` | `Area172_EffectA5Run` | `0x12` | `Effect_KindHandlers[0xA5]` (`0x6555E4`; a gap) | kCallee | `Area172_EffectStates` by `Sprite_Current[1]` |
 | `0x428220` | `Area172_EffectA5Start` | `0x1F` | `Area172_EffectStates[0]` | kState | the record's word `+0x2E` and dword `+0xC` 0, state 1 |
@@ -250,7 +250,7 @@ function (336,000 rounds), the real descriptors and tables in place.
   transition, heal and message calls `Field_Request`, `Sprite_Current` and
   the tail; `Effect_FindFree` the active member, the message word, the
   camera yaw and the scratch byte; the sound and `0x486D60` the entry zone,
-  `Cond_ByteFD`, `Sprite_Current` and the tail kind; `AreaMap_SetByte` the
+  `Area_ZoneId`, `Sprite_Current` and the tail kind; `AreaMap_SetByte` the
   leader's `+0x89` and the active member; `AreaMap_ByteAt` answers `0x89`
   half the time and moves the scratch byte; the rectangle searches
   `Field_State`, `Field_ScriptFlags2` and `Sprite_Current`;
@@ -281,10 +281,10 @@ function (336,000 rounds), the real descriptors and tables in place.
   on no case, negatives) with the cell that state waits on paired to it two
   times in three (counter 0 at 1 / 2, counter 3 at `0x24` / `0x44` / `0x64`
   / 0 / `0x14`, the timer at 1 / `0xFF`, the wait word 0, `Field_Request`
-  2 or not, the hold 0, `Cond_ByteFD` 3, the leader's `+0x137` 0); the step
+  2 or not, the hold 0, `Area_ZoneId` 3, the leader's `+0x137` 0); the step
   hooks' (x, z) on each exact line or one either side with the other high
   word in, beside or far from its window; area 171's fractions 0 or not;
-  `Cond_ByteFD`, the leader's pose and `+0x89`, the gate byte and the
+  `Area_ZoneId`, the leader's pose and `+0x89`, the gate byte and the
   entry zone at each tested value and beside; the party records around the
   rectangles' edges (read from the tables at run time), `+8` on the facing,
   `+9` 0; area 172's tint bytes on both sides of `0xC0` and at `0x40`, its
@@ -388,7 +388,7 @@ the run that decided each control.
 | A29 | `Area168_Tail59` | state 13 runs state 12 | Area168_Tail59 38 |
 | A30 | `Area168_Tail59` | the tail ended before the area change | Area168_Tail59 374 |
 | A31 | `Area168_Tail59` | sound 0x205 | Area168_Tail59 354 |
-| B1 | `Area169_InitClearFlag74` | Cond_ByteFD 2 | Area169_InitClearFlag74 2039 |
+| B1 | `Area169_InitClearFlag74` | Area_ZoneId 2 | Area169_InitClearFlag74 2039 |
 | B2 | `Area169_InitClearFlag74` | flag 0x75 | Area169_InitClearFlag74 4656 |
 | B3 | `Area169_MemberRect` | x1 exclusive | Area169_MemberRect 106 |
 | B4 | `Area169_MemberRect` | z1 exclusive | Area169_MemberRect 135 |
@@ -432,7 +432,7 @@ the run that decided each control.
 | B42 | `Area169_TailHealParty` | HealStates: no Party_HealJoined | Area169_TailHealParty 476 |
 | B43 | `Area169_TailHealParty` | HealStates: state 3 waits on Field_Request 1 | Area169_TailHealParty 437 |
 | B44 | `Area169_TailHealParty` | state 4 runs state 3 | Area169_TailHealParty 177 |
-| B45 | `Area169_ArriveHook` | Cond_ByteFD 2 | Area169_ArriveHook 2055 |
+| B45 | `Area169_ArriveHook` | Area_ZoneId 2 | Area169_ArriveHook 2055 |
 | B46 | `Area169_ArriveHook` | flag 0x75 | Area169_ArriveHook 1409 |
 | B47 | `Area169_ArriveHook` | tail 47 at 1 | Area169_ArriveHook 467 |
 | B48 | `Area169_ArriveHook` | answers 2 | Area169_ArriveHook 467 |
@@ -448,9 +448,9 @@ the run that decided each control.
 | C8 | `Area170_Init` | kind 0x32 becomes 37 | Area170_Init 926 |
 | C9 | `Area170_Init` | kind 51 becomes 0x24 | Area170_Init 620 |
 | C10 | `Area170_Init` | no map set-up | Area170_Init 6000 |
-| C11 | `Area170_Init` | zone 3 test with Cond_ByteFD 2 or more | Area170_Init 591 |
+| C11 | `Area170_Init` | zone 3 test with Area_ZoneId 2 or more | Area170_Init 591 |
 | C12 | `Area170_Init` | first sound 0x20D | Area170_Init 397 |
-| C13 | `Area170_Init` | zone 2 with Cond_ByteFD 0 | Area170_Init 80 |
+| C13 | `Area170_Init` | zone 2 with Area_ZoneId 0 | Area170_Init 80 |
 | C14 | `Area170_Init` | the zone read once | Area170_Init 3 |
 | C15 | `Area170_Tail37` | state 0 to 2 | Area170_Tail37 110 |
 | C16 | `Area170_Tail37` | state 1 flags 0x83 | Area170_Tail37 81 |
@@ -506,7 +506,7 @@ the run that decided each control.
 | C66 | `Area170_Tail37` | state 60 & 0xEFFF | Area170_Tail37 49 |
 | C67 | `Area170_Tail37` | state 51 runs state 50 | Area170_Tail37 140 |
 | C68 | `Area170_Tail37` | state 60 without ScriptFlags_Clear40 | Area170_Tail37 118 |
-| C69 | `Area170_StepHook` | Cond_ByteFD 3 for the first set | Area170_StepHook 77 |
+| C69 | `Area170_StepHook` | Area_ZoneId 3 for the first set | Area170_StepHook 77 |
 | C70 | `Area170_StepHook` | x window from 4 | Area170_StepHook 15 |
 | C71 | `Area170_StepHook` | x line 0x68000 | Area170_StepHook 10 |
 | C72 | `Area170_StepHook` | x window from 8 | Area170_StepHook 9 |
@@ -564,10 +564,10 @@ the run that decided each control.
 | D20 | `Area171_SpawnEffect92` | SpawnEffect92: the member read before the search | Area171_SpawnEffect92 2277 |
 | D21 | `Area171_SpawnEffect92` | SpawnEffect92: +0x2E 1 | Area171_SpawnEffect92 4823 |
 | D22 | `Area171_SpawnEffect92` | the first cell before the spawn | Area171_SpawnEffect92 6000 |
-| D23 | `Area171_InitClearFlag74` | Cond_ByteFD 2 | Area171_InitClearFlag74 2385 |
+| D23 | `Area171_InitClearFlag74` | Area_ZoneId 2 | Area171_InitClearFlag74 2385 |
 | D24 | `Area171_MembersFrame` | area 169's rectangles | Area171_MembersFrame 6000 |
 | D25 | `Area171_MemberRect` | area 169's rectangles | Area171_MemberRect 162 |
-| D26 | `Area171_TailHealParty` | state 0 on Cond_ByteFD 2 | Area171_TailHealParty 272 |
+| D26 | `Area171_TailHealParty` | state 0 on Area_ZoneId 2 | Area171_TailHealParty 272 |
 | D27 | `Area171_TailHealParty` | state 0 Transition_Start(7) | Area171_TailHealParty 242 |
 | D28 | `Area171_TailHealParty` | state 10 on +0x137 1 | Area171_TailHealParty 263 |
 | D29 | `Area171_TailHealParty` | state 10 drop-in 1 | Area171_TailHealParty 230 |
@@ -576,7 +576,7 @@ the run that decided each control.
 | D32 | `Area171_TailHealParty` | state 21 on Field_Request 1 | Area171_TailHealParty 194 |
 | D33 | `Area171_TailHealParty` | state 2 not run | Area171_TailHealParty 220 |
 | D34 | `Area171_TailHealParty` | state 0 disarm without Clear40 | Area171_TailHealParty 110 |
-| D35 | `Area171_StepHook` | Cond_ByteFD 1 | Area171_StepHook 2358 |
+| D35 | `Area171_StepHook` | Area_ZoneId 1 | Area171_StepHook 2358 |
 | D36 | `Area171_StepHook` | flag 0x74 | Area171_StepHook 1548 |
 | D37 | `Area171_StepHook` | no scratch store | Area171_StepHook 214 |
 | D38 | `Area171_StepHook` | byte 0x88 | Area171_StepHook 135 |
@@ -588,7 +588,7 @@ the run that decided each control.
 | D44 | `Area171_StepHook` | state 21 | Area171_StepHook 485 |
 | D45 | `Area171_StepHook` | answers 1 when armed | Area171_StepHook 485 |
 | D46 | `Area171_StepHook` | the count kept in a local, not the scratch byte | Area171_StepHook 28 |
-| D47 | `Area171_ArriveHook` | Cond_ByteFD 2 | Area171_ArriveHook 2455 |
+| D47 | `Area171_ArriveHook` | Area_ZoneId 2 | Area171_ArriveHook 2455 |
 | D48 | `Area171_ArriveHook` | state 1 | Area171_ArriveHook 507 |
 | D49 | `Area171_ArriveHook` | flag 0x75 | Area171_ArriveHook 1637 |
 | D50 | `Area171_Trigger55` | Cond_ByteFE 2 | Area171_Trigger55 6000 |
@@ -675,7 +675,7 @@ the run that decided each control.
 | E77 | `Area172_Tail35` | state 6 flag 0x4F | Area172_Tail35 385 |
 | E78 | `Area172_Tail35` | state 4 runs state 5 | Area172_Tail35 299 |
 | E79 | `Area172_Tail35` | state 6 counter not tested | Area172_Tail35 191 |
-| E80 | `Area172_StepHook` | Cond_ByteFD 1 too | Area172_StepHook 43 |
+| E80 | `Area172_StepHook` | Area_ZoneId 1 too | Area172_StepHook 43 |
 | E81 | `Area172_StepHook` | x 0x248001 | Area172_StepHook 111 |
 | E82 | `Area172_StepHook` | window from 0x36 | Area172_StepHook 53 |
 | E83 | `Area172_StepHook` | pose 0 dropped | Area172_StepHook 20 |

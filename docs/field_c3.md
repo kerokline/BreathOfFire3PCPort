@@ -355,7 +355,7 @@ No equivalent mutant was met.
 | C55 | `FieldCore_Hop` | the jump-exit table | 3000 |
 | C56 | `FieldCore_HopBegin` | the facing test inverted | 3000 |
 | C57 | `FieldCore_HopLaunch` | +0x14 << 5 | 1959 |
-| C58 | `FieldCore_HopLaunch` | MoveScript_F3Divisor speed * 4 | 1014 |
+| C58 | `FieldCore_HopLaunch` | MapView_FollowStep speed * 4 | 1014 |
 | C59 | `FieldCore_HopLaunch` | sound 0x105 | 1990 |
 | C60 | `FieldCore_HopLaunch` | gravity -(+0x70) << 3 | 1990 |
 | C61 | `FieldCore_HopLaunch` | Kind2Z by the x step | 970 |

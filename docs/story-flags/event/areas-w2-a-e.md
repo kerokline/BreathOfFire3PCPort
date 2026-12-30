@@ -38,8 +38,8 @@ three late saves (chapters 14, 10, 15).
 | 66 | set | Area94_InitPatches | area_w2c.cpp:695 | Area 94 init (+0x40), only when the previous area (`Area_Previous`) is 0x79. Sets 66, clears 67, then applies the area map's patch chain. |
 | 67 | clear | Area94_InitPatches | area_w2c.cpp:696 | Same entry from area 0x79: clears flag 67. |
 | 32 | set | Area95_SpawnEffect37 | area_w2d.cpp:196 | Handler shared by areas 95 and 96 (+0x3C[1]). Spawns an effect of kind 0x37, sound 0x202; in area 96 (`Game_AreaNumber == 0x60`) sets flag 32. |
-| 33 | set | Area95_SpawnEffect37 | area_w2d.cpp:199 | Same handler outside area 96: sets 33 when the chapter byte `Cond_ByteFA` (signed) is below 7. |
-| 34 | set | Area95_SpawnEffect37 | area_w2d.cpp:199 | Same line: sets 34 when `Cond_ByteFA` is 7 or more. |
+| 33 | set | Area95_SpawnEffect37 | area_w2d.cpp:199 | Same handler outside area 96: sets 33 when the chapter byte `Scenario_Chapter` (signed) is below 7. |
+| 34 | set | Area95_SpawnEffect37 | area_w2d.cpp:199 | Same line: sets 34 when `Scenario_Chapter` is 7 or more. |
 | 35 | set | Area97_FlagIfKeyItem5 | area_w2d.cpp:317 | `WorldMap_FieldHooks[11]`, in area 97's block. Sets flag 35 when key item 5 is held (`KeyItem_Has(5)`). |
 | 148 | test | Area100_ChangeAreaByFlags | area_w2d.cpp:585 | Area 100 handler 0. Flags 148 and 147 choose the `Field_ChangeArea` target: neither 0x3B, 148 only 0x24, 147 only 0x74, both 0x70. |
 | 147 | test | Area100_ChangeAreaByFlags | area_w2d.cpp:586 | Same function: the second selector bit (see row above). |
@@ -57,14 +57,14 @@ three late saves (chapters 14, 10, 15).
 | 147 | set | Area100_ChoiceFlags93 | area_w2d.cpp:653 | Any answer other than 1..4: sets 147, clears 148, sets 51. Answer 4 changes no flag. |
 | 148 | clear | Area100_ChoiceFlags93 | area_w2d.cpp:654 | Default answer: clears 148. |
 | 51 | set | Area100_ChoiceFlags93 | area_w2d.cpp:655 | Default answer: sets 51. |
-| 51 | test | Area100_StepHook | area_w2d.cpp:708 | Area 100 step hook. With `Cond_ByteFD` 3 and flag 51 set, a step on x 0x45..0x47, z 0x33..0x35 with leader pose 0, 7 or 6 sets counter 0 to 0 and calls `Party_DropIn(0)`. |
+| 51 | test | Area100_StepHook | area_w2d.cpp:708 | Area 100 step hook. With `Area_ZoneId` 3 and flag 51 set, a step on x 0x45..0x47, z 0x33..0x35 with leader pose 0, 7 or 6 sets counter 0 to 0 and calls `Party_DropIn(0)`. |
 | 69 | set | Area100_Trigger16 | area_w2d.cpp:722 | Object trigger 16 (area 100's block). Sets 69, `MoveCmd_TestFB(0x4A, 0x1E)`, sound 0x109, and sets the four gate cells to 0xA1. |
 | 64 | set | Area100_Trigger13 | area_w2d.cpp:732 | Object trigger 13. Sets 64, `MoveCmd_TestFB(0x4A, 0x2F)`, arms mode-tail kind 28 (`Area100_TailEffect9B`: effect 0x9B, then message script 3). |
 | 69 | test | Area100_InitCells | area_w2d.cpp:749 | Area 100 init (+0x40). Flag 69 clear: the four gate cells are set to 0x50. Set: they are left as the map has them. |
 | 91 | test | Area104_TideRaceTail | area_w2e.cpp:1066 | Area 104 mode-tail kind 40, state 2 (the init's path with key item 0xA). Flag 91 clear: set it and open message script 2. Set: message script 3. |
 | 91 | set | Area104_TideRaceTail | area_w2e.cpp:1067 | Same state: the first pass sets 91, so script 2 runs once. |
-| 79 | set | Area105_Init | area_w2e.cpp:1358 | Area 105 init, only when the previous area is 0x57. Sets 79 when `Cond_ByteFD` is 0. |
-| 79 | clear | Area105_Init | area_w2e.cpp:1359 | Same entry: clears 79 when `Cond_ByteFD` is 1. |
+| 79 | set | Area105_Init | area_w2e.cpp:1358 | Area 105 init, only when the previous area is 0x57. Sets 79 when `Area_ZoneId` is 0. |
+| 79 | clear | Area105_Init | area_w2e.cpp:1359 | Same entry: clears 79 when `Area_ZoneId` is 1. |
 | 81 | test | Area106_PlaceByFlags | area_w2e.cpp:1387 | Area 106 handler 1. Flag 81 picks the running object's position: set (0x128000, 0xB8000), clear one of two other places by flag 79. |
 | 79 | test | Area106_PlaceByFlags | area_w2e.cpp:1390 | With 81 set: 79 picks height 0x850 and script + 2, or height 0x600 and script + 4. |
 | 79 | test | Area106_PlaceByFlags | area_w2e.cpp:1399 | With 81 clear: 79 set places at (0x128000, 0x238000) height 0x850; clear at (0x118000, 0x1F8000) height 0x300, script + 4. |
@@ -81,7 +81,7 @@ three late saves (chapters 14, 10, 15).
 | 83 | set | Area106_Tail36 | area_w2e.cpp:1459 | State 0xE: 83 set. |
 | 82 | clear | Area106_Tail36 | area_w2e.cpp:1460 | State 0x10: `Party_DropIn(5)`, 82 and 83 cleared. |
 | 83 | clear | Area106_Tail36 | area_w2e.cpp:1460 | State 0x10: 83 cleared. |
-| 79 | test | Area106_StepHook | area_w2e.cpp:1478 | Area 106 step hook (only when `Cond_ByteFD` is 0). Flag 79 set: the hook looks at the two cells that arm tail 36 with state 0 or 2, by flag 81. |
+| 79 | test | Area106_StepHook | area_w2e.cpp:1478 | Area 106 step hook (only when `Area_ZoneId` is 0). Flag 79 set: the hook looks at the two cells that arm tail 36 with state 0 or 2, by flag 81. |
 | 81 | test | Area106_StepHook | area_w2e.cpp:1479 | With 79 set: 81 clear arms state 0 at z 0x248000, x 0x11..0x13; 81 set arms state 2 at z 0xA8000, x 0x12..0x13. |
 | 82 | test | Area106_StepHook | area_w2e.cpp:1488 | With 79 clear: 82 set arms a state at z 0x258000, x 0x1A..0x1B. |
 | 83 | test | Area106_StepHook | area_w2e.cpp:1490 | With 79 clear and 82 set: 83 set arms state 0x10, clear 0xC. |
@@ -124,7 +124,7 @@ three late saves (chapters 14, 10, 15).
   722). The init tests it: clear keeps the four gate cells at 0x50; trigger 16
   writes 0xA1 to them. Reading, not checked: 69 records that the area 100
   gate is open. Set in saves 20..22.
-- **79**: set or cleared on entry to area 105 from area 0x57 by `Cond_ByteFD`
+- **79**: set or cleared on entry to area 105 from area 0x57 by `Area_ZoneId`
   0 or 1 (area_w2e.cpp:1358..1359). In area 106 it picks object positions
   and heights and which step-hook cells are live (area_w2e.cpp:1390..1478).
   Set in saves 20..22.
@@ -167,7 +167,7 @@ three late saves (chapters 14, 10, 15).
   but does not read it. Not a flag access; the trigger table entry may name
   an event flag in data that the engine tests before the call. Needs a read of
   `Field_ObjectTriggers`.
-- `Cond_ByteFD` decides flag 79 (area 105) and gates the area 100 and 106 step
+- `Area_ZoneId` decides flag 79 (area 105) and gates the area 100 and 106 step
   hooks. Its meaning is not shown in these files.
 - Flags 32, 66 and 67 do not match the late saves on the sites here alone;
   their other sites are in other files.

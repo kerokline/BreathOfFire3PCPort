@@ -35,7 +35,7 @@ namespace at {
 // kState: now MoveScript_PartyRecords[0x62] (symbols.toml). s8: the chapter's state, 0..2
 constexpr std::uint32_t kRun = 0x8034E4;        // s8: MoveScript_Var7, which scene
 // kStep: now MoveScript_PartyRecords[0x65] (symbols.toml). u8: the scene's step
-// kCondFD: now Cond_ByteFD (symbols.toml). Cond_ByteFD
+// kCondFD: now Area_ZoneId (symbols.toml). Area_ZoneId
 constexpr std::uint32_t kCounters = 0x903848;   // four script counters (MoveScript_CounterOps)
 inline auto& kEffectSlot = SharedScratch.b_00;  // u8: the effect slot just taken
 constexpr std::uint32_t kEffectSlot_addr = SharedScratch_addr; // kEffectSlot's address, for the raw accessors that take one

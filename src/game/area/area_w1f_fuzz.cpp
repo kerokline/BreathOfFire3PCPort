@@ -295,7 +295,7 @@ U ResetEffect(const U*, U answer) {
 U PhaseRunEffect(const U*, U answer) {
     static const unsigned char kStates[] = {0x1E, 0, 6, 0xE, 0x15, 0xF};
     const U n = ah::Noise();
-    if (n & 1) B(AreaW0c_TailState_addr) = kStates[(n >> 8) % 6];
+    if (n & 1) B(FieldTail_State_addr) = kStates[(n >> 8) % 6];
     return answer;
 }
 // Msg_OpenScript: the flags byte the tail's state 9 reads after it.
@@ -415,7 +415,7 @@ void Common() {
 void Disturb(U h) {
     const auto v = static_cast<unsigned char>(h >> 20);
     switch ((h >> 8) % 8) {
-    case 0: B(AreaW0c_TailState_addr) = static_cast<unsigned char>(h & 0x100 ? v % 0x24 : v); break;
+    case 0: B(FieldTail_State_addr) = static_cast<unsigned char>(h & 0x100 ? v % 0x24 : v); break;
     case 1: B(::bof3::Img(at::kCounter0.v)) = v; break;
     case 2: ah::SetPointer(Field_ActiveMember_addr, AnyRecord(h >> 16)); break;
     case 3: ah::SetPointer(MoveScript_Object_addr, ah::Object(h >> 16)); break;
@@ -520,7 +520,7 @@ void SeedTail() {
                                 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0xA, 0xB, 0xC, 0xD, 0xF, 0x14, 0x15, 0x1E, 0x1F, 0x20, 0x21, 0x22, 0x23,
                                 0xE, 0x10, 0x13, 0x16, 0x1D, 0x24, 0x7F, 0x80, 0xFF, 0xFA};
     const auto state = static_cast<unsigned char>(ah::Pick(kStates, sizeof kStates / sizeof kStates[0]));
-    B(AreaW0c_TailState_addr) = state;
+    B(FieldTail_State_addr) = state;
     const bool on = ah::Often();
     switch (state) {
     case 1: case 3: case 4: case 0x20: case 0x23:
@@ -584,7 +584,7 @@ void Seed75(unsigned k) {
         if (ah::Often()) SeedGap(AH_PICK(0xC8, 0xC9, 0xC7, 0));
         SeedRhythm();
         break;
-    case k75Reached: if (ah::Often()) Cond_ByteFA = static_cast<signed char>(AH_PICK(0xA, 0xA, 9, 0xB, 0x8A)); break;
+    case k75Reached: if (ah::Often()) Scenario_Chapter = static_cast<signed char>(AH_PICK(0xA, 0xA, 9, 0xB, 0x8A)); break;
     case k75OtherPress: SeedRhythm(); break;
     case k75PlayerPress: case k75EarlyPress:
         if (ah::Half()) B(AreaW1f_PressFlags_addr) = static_cast<unsigned char>(B(AreaW1f_PressFlags_addr) & ~8u);

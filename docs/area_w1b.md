@@ -86,15 +86,15 @@ the step hook calls it all off at two rows of the map.
 | `0x4068D0` | `Area42_CheckAll` | `0x159` | called by the four | (`0x801F4188`, area_pairs) | al 0 unless `0x12..0x15` set and `0x11` clear; then `ScriptFlags_Set40`, the tail to state 0 with `0x9039F5 = 0x3C` (the time shown 60 frames), `Area42_Rank` = 2 / 1 / 0 for the seconds' low byte above / at / below 5; the first field object with `+0` bit 0, `+6 == 9`, `+5` in `0x5C..0x5E` whose flag `0x5C + rank` of the bank `0x9040CC` is set gets `Sprite_SetAnimation(1)` (the rank re-read after each miss); al 1 |
 | `0x406A30` | `Area42_TimerTail` | `0x3A8` | tail kind 7 | (`0x801F4A00`) | the switch below |
 | `0x406DE0` | `Area42_StepHook` | `0xA1` | step hook | (`0x801F4AF4`) | `(x, z)` 16.16: `z == 0x308000` with x's column `0x7B..0x7C`, or `z == 0x368000` with `0x1D..0x1F`: flags `0x11`, `0xB`, `0x12..0x15` cleared, `Field_ScriptFlags` bit 5 cleared, the tail ended if kind 7 is armed; al 0 always |
-| `0x406E90` | `Area42_Init` | `0xE3` | init | `0x801F5070` | `Cond_ByteFD` 0: the rank from the bank `0x9040CC` (the first of flags `0x5C..0x5E` clear, 2 when none; skipped once flag `0x11` is set), a free field object from `0x57CD90` to the word `0x903850`, `EventOp_9x(Area42_Placements + rank * 13)`; `Cond_ByteFD` 1: an effect of kind `0x28`, `+6 = 2`, `+0xC` / `+0x10` = `0x418000` / `0x108000`, `+0x18` / `+0x1C` = `0x4D8000` / `0x108000` |
+| `0x406E90` | `Area42_Init` | `0xE3` | init | `0x801F5070` | `Area_ZoneId` 0: the rank from the bank `0x9040CC` (the first of flags `0x5C..0x5E` clear, 2 when none; skipped once flag `0x11` is set), a free field object from `0x57CD90` to the word `0x903850`, `EventOp_9x(Area42_Placements + rank * 13)`; `Area_ZoneId` 1: an effect of kind `0x28`, `+6 = 2`, `+0xC` / `+0x10` = `0x418000` / `0x108000`, `+0x18` / `+0x1C` = `0x4D8000` / `0x108000` |
 
 **`Area42_TimerTail`**, by the s8 state `0x9039F4`:
 
 | State | Does |
 |--:|---|
 | 0 | while `0x9039F5` is not 0: the time drawn - window `0x40E750(0x7C, 0x2E, 0x48, 0x11, 0)`, `Crt_sprintf(0x904BA0, 0x5F6308, seconds, hundredths)` (seconds = word / 30, hundredths = word % 30 * 10 / 3), `Text_DrawAt(0x82, 0x30, 2 below ten seconds else 0, 5, 0x904BA0)` - and `0x9039F5` - 1; at 0, as 1 |
-| 1 | `Field_Kind2X` / `Z` = cell `(0x15, 0x19)`, `MoveScript_F3Divisor` `0x40`, state 2 |
-| 2 | once `Field_Kind2Hold` is 0: `MoveScript_F3Divisor` 0, an effect of kind `0x13` (`CameraTurn_Run`: `+0x64` the target -770, `+0x68` / `+0x6C` `Camera_Angles[1]` / `[2]`, `+9` 16 frames) at `Effect_FindFree`'s slot, kept in `0x9039F5`; state 3 |
+| 1 | `Field_Kind2X` / `Z` = cell `(0x15, 0x19)`, `MapView_FollowStep` `0x40`, state 2 |
+| 2 | once `Field_Kind2Hold` is 0: `MapView_FollowStep` 0, an effect of kind `0x13` (`CameraTurn_Run`: `+0x64` the target -770, `+0x68` / `+0x6C` `Camera_Angles[1]` / `[2]`, `+9` 16 frames) at `Effect_FindFree`'s slot, kept in `0x9039F5`; state 3 |
 | 3 | once that record's `+0` bit 0 is clear: flag `0x11`, state 9 |
 | 4 | a turn to -682 (no hold test), state 5 |
 | 5 | once it ends: `Field_Kind2X` / `Z` = the leader's position, divisor `0x40`, state 6 |
@@ -132,7 +132,7 @@ its object along with it. The gate byte `0x90384B` holds gate A in bits
 
 | PC | Name | Size | Root | What |
 |---|---|--:|---|---|
-| `0x407210` | `Area44_Init` | `0x10B` | init (PSX `0x801F2CB0`) | `Cond_ByteFD` 0 or 2: the gate bytes zeroed, flags `0x16` / `0x17` cleared. 1: extra objects 0 and 1 at `Area44_Gate0[A]` / `Area44_Gate1[B]` (cell centres), `+0x3E = 0x80`, `+0x80` bit 7; `Area44_SetGates`. Other values: nothing |
+| `0x407210` | `Area44_Init` | `0x10B` | init (PSX `0x801F2CB0`) | `Area_ZoneId` 0 or 2: the gate bytes zeroed, flags `0x16` / `0x17` cleared. 1: extra objects 0 and 1 at `Area44_Gate0[A]` / `Area44_Gate1[B]` (cell centres), `+0x3E = 0x80`, `+0x80` bit 7; `Area44_SetGates`. Other values: nothing |
 | `0x407320` | `Area44_SetGates` | `0x22E` | called | the two gates as 24 `AreaMap_SetByte` calls: each gate position opens (0) one pair of cells two wide and closes (`0x10`) the other two; A over x `0x3C..0x41` rows `0xA..0xF`, B over x `0x3A..0x3F` rows `8..0xD` |
 | `0x407550` | `Area44_SwitchHook` | `0x7C` | cell hook | the first of `Area44_Switches`' four records whose cell and facing (`& 0xF`, the leader's `+8`) match: `0x57C160` toggles its flag (`0x16` or `0x17`), sound `0x200`, `ScriptFlags_Set40`, tail kind = the record's (8 or 9) in state 0; al 1, else 0 |
 | `0x4075D0` | `Area44_GateTailA` | `0x211` | tail kind 8 | flag `0x16`'s switch: moves gate A (state 0 -> 1 -> 10), then gate B (10 -> 11 -> 20) - each move `Area44_PushParty`, sound `0x201` (`0x20E` for the second of two), the gate byte updated, then waits for the object's slide (`+9`) and `Area44_SetGates`; state 20 ends the tail |
@@ -208,7 +208,7 @@ eight's shared `WorldMapHud_Start`, `WorldMap_FrameWait`,
 | PC | Name | Size | Root | What |
 |---|---|--:|---|---|
 | `0x408E10` | `Area46_DropTail` | `0x9C` | tail kind 11 | 0: state 1. 1: once `0x903849` is 2, `ScriptFlags_Clear40`, `0x903849 = 0`, the tail ended. 10: `Party_DropIn(1)`, state 11. 11: once `0x903849` is 0, `ScriptFlags_Clear40`, the tail ended |
-| `0x408EB0` | `Area46_StepHook` | `0x55` | step hook | `z` at most `0x218000` (signed), x's column `0xE..0x10`, key item 4 not held: `ScriptFlags_Set40`, `0x903849 = 1`, tail kind 11 in state 10 when the s8 chapter byte `Cond_ByteFA` is 8 or more (the drop-in), else state 0; al 1, else al 0 |
+| `0x408EB0` | `Area46_StepHook` | `0x55` | step hook | `z` at most `0x218000` (signed), x's column `0xE..0x10`, key item 4 not held: `ScriptFlags_Set40`, `0x903849 = 1`, tail kind 11 in state 10 when the s8 chapter byte `Scenario_Chapter` is 8 or more (the drop-in), else state 0; al 1, else al 0 |
 | `0x408F10` | `Area46_PlaceKind2At0` | `0x9` | handler 0 of areas 7, 14, 46 | `Kind2_Place(0)` |
 | `0x408F20` | `Area46_Trigger54` | `0x40` | object trigger 54 | flag `0x70`; flags `0x6D..0x70` all set: flag `0x71`; al 0 |
 
@@ -257,11 +257,11 @@ area's group alone (the controls script's shortcut).
   299, 300, `0x384`, 7,679, 7,680 - the seconds' low byte wrapping - and
   `0xFFFF`); the tail state at each case, 7..9 and past the table;
   `0x9039F5` a slot of the fuzz's records with `+0` bit 0 set or clear;
-  the rank 0..2; `Cond_ByteFD` 0, 1, 2; field objects qualifying for
+  the rank 0..2; `Area_ZoneId` 0, 1, 2; field objects qualifying for
   `CheckAll` (`+0` bit 0, `+6` 9, `+5` `0x5C..0x5E`, and near misses); the
   step hook's `(x, z)` on and beside its two rows and columns, with bits
   above. `disturb` moves the rank, `0x9039F5`, the countdown word, the tail
-  kind and state, `Cond_ByteFD` and `Field_ActiveMember`.
+  kind and state, `Area_ZoneId` and `Field_ActiveMember`.
 - **Area 43** (4,000): `Area43_States` as a `DataTable`; `Tint_Release`,
   `MoveCmd_TestFB`, `Effect_FindFree` listed; the state byte `+4` 0 or 1;
   the tint bytes at `0x80`, `0x82` and near (half the time all three at
@@ -273,7 +273,7 @@ area's group alone (the controls script's shortcut).
   extra object 0 or 1, a third of the time). Area 44's gate and switch
   tables `0x5F7074..0x5F7095` are a region, put back to the exe's bytes two
   rounds in three (the shipped facings are all below 8: control C11). Seeds: the gate byte any;
-  `Cond_ByteFD` 0..3, `0xFF`; the cell hook aimed at one of the four switch
+  `Area_ZoneId` 0..3, `0xFF`; the cell hook aimed at one of the four switch
   records (the leader's facing matching two rounds in three, bits above the
   cell bytes); the tails' states 0, 1, 10, 11, 20 and past; the extra
   objects' `+9` 0; `PushParty`'s arguments the directions and objects in
@@ -287,7 +287,7 @@ area's group alone (the controls script's shortcut).
   the plate places 10, the cell records 265; plus `Area45_Record4Tick`.
 - **Area 46** (4,000): `KeyItem_Has`, `Kind2_Place` listed; `0x903849` 0..3;
   the tail states; the step hook's z at `0x218000` and one either side, a
-  negative, and its columns; `Cond_ByteFA` 7, 8, 9, 0, `0x80`, `0x7F`
+  negative, and its columns; `Scenario_Chapter` 7, 8, 9, 0, `0x80`, `0x7F`
   (`disturb` moves it: read after the calls).
 - **Area 47** (4,000): `MapView_SetElevation` masked to 16 bits, `Camera_Angles`
   and the effect records as regions.

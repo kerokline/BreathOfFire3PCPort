@@ -170,7 +170,7 @@ std::uint32_t MovesAnswer(const std::uint32_t*, std::uint32_t answer) {
 }
 std::uint32_t MovesTailState(const std::uint32_t*, std::uint32_t answer) {
     const std::uint32_t n = ah::Noise();
-    if (n & 1) *ah::Mem(AreaW0c_TailState_addr) = static_cast<unsigned char>((n >> 8) % 6 - 1);
+    if (n & 1) *ah::Mem(FieldTail_State_addr) = static_cast<unsigned char>((n >> 8) % 6 - 1);
     return answer;
 }
 
@@ -237,7 +237,7 @@ void Common() {
 void Disturb(std::uint32_t h) {
     const auto v = static_cast<unsigned char>(h >> 20);
     switch ((h >> 8) % 6) {
-    case 0: B(AreaW0c_TailState_addr) = static_cast<unsigned char>(v % 7 - 1); break;
+    case 0: B(FieldTail_State_addr) = static_cast<unsigned char>(v % 7 - 1); break;
     case 1: B(::bof3::Img(at::kCounter3.v)) = static_cast<unsigned char>(h & 0x100 ? v : (h & 0x200 ? 0x31 : 0x20)); break;
     case 2: B(AreaW0c_ChoiceAnswer_addr) = static_cast<unsigned char>(v % 4); break;
     case 3: ah::SetPointer(Field_ActiveMember_addr, MemberRecord(h >> 16)); break;
@@ -253,8 +253,8 @@ void SeedAnswer() {
 }
 // The mode tail's state, each case and the two out-of-range sides.
 void SeedTailState(unsigned last) {
-    if (ah::Often()) B(AreaW0c_TailState_addr) = static_cast<unsigned char>(ah::Next() % (last + 3) - 1);
-    else if (ah::Half()) B(AreaW0c_TailState_addr) = static_cast<unsigned char>(last);
+    if (ah::Often()) B(FieldTail_State_addr) = static_cast<unsigned char>(ah::Next() % (last + 3) - 1);
+    else if (ah::Half()) B(FieldTail_State_addr) = static_cast<unsigned char>(last);
 }
 
 // ---- area 27 ----
@@ -323,7 +323,7 @@ void Seed34(unsigned k) {
     switch (k) {
     case k34Choice:
         SeedAnswer();
-        if (ah::Often()) Cond_ByteFA = static_cast<signed char>(AH_PICK(8, 8, 8, 7, 9, 0x88));
+        if (ah::Often()) Scenario_Chapter = static_cast<signed char>(AH_PICK(8, 8, 8, 7, 9, 0x88));
         break;
     case k34Skip:
         if (ah::Often()) Field_State[0x89] = static_cast<unsigned char>(AH_PICK(7, 6, 8, 0x87));
@@ -339,16 +339,16 @@ void Seed36(unsigned k) {
     case k36Hook:
         // half the rounds every test passes but at most one, drawn to fail
         if (ah::Half()) {
-            Cond_ByteFD = 2;
+            Area_ZoneId = 2;
             B(Party_Members_addr + 0x8) = static_cast<unsigned char>(AH_PICK(0, 6, 7));
             ah::Mem(Cond_Flags_addr + 0xa0)[0x33 >> 3] |= 1u << (0x33 & 7); // for the record: Flags_Test is a recorder
             if (ah::Half()) {
-                if (ah::Half()) Cond_ByteFD = static_cast<unsigned char>(AH_PICK(1, 3, 0x82));
+                if (ah::Half()) Area_ZoneId = static_cast<unsigned char>(AH_PICK(1, 3, 0x82));
                 else B(Party_Members_addr + 0x8) = static_cast<unsigned char>(AH_PICK(1, 5, 8, 0x80, 0x86));
             }
             break;
         }
-        if (ah::Often()) Cond_ByteFD = static_cast<unsigned char>(AH_PICK(2, 1, 3, 0x82));
+        if (ah::Often()) Area_ZoneId = static_cast<unsigned char>(AH_PICK(2, 1, 3, 0x82));
         if (ah::Often()) B(Party_Members_addr + 0x8) = static_cast<unsigned char>(AH_PICK(0, 6, 7, 1, 5, 8, 0x80));
         break;
     case k36Run: Sprite_Current[1] = static_cast<unsigned char>(ah::Next() % 2); break;

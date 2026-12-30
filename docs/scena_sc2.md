@@ -87,7 +87,7 @@ the clone's size here.
 | `0x540D50` | `Scena02_Scene19` | 0x14E | run 0x19 | flag 0x27 and `0x591B60(4, 2, 1)`; flag 0x26 and `Inventory_Add(4, 2, 1)`; message 0x73; the effect 0x91 |
 | `0x540EA0` | `Scena02_Scene1A` | 0x334 | run 0x1A | sound 0x20B and 0x4B frames; members by the first member and by the leader's +8; effects 0x92, 0x99; event battle 0xF; flags 0x2F, 0x30, 0x32 |
 | `0x5411E0` | `Scena02_Scene1B` | 0x1EE | run 0x1B | message 0x6F; the choice 0x5A..0x5D; the shop; the stream; area 0x1B |
-| `0x541400`..`0x541840` | `Scena02_Near01`..`0C` | 0x5A..0x62 | `(n)`, from `Scena02_Scene00` | with `Cond_ByteFD` 0, the leader's (x, z) inside a rectangle around sprite n's: a tail `jmp` to `Scena02_StartRun07` |
+| `0x541400`..`0x541840` | `Scena02_Near01`..`0C` | 0x5A..0x62 | `(n)`, from `Scena02_Scene00` | with `Area_ZoneId` 0, the leader's (x, z) inside a rectangle around sprite n's: a tail `jmp` to `Scena02_StartRun07` |
 | `0x5418A0` | `Scena02_DoorStart` | 0x11D | tail `jmp` from `Scena02_Scene00` | three cells of the leader's (first member 0 or 3): run 0x1A with counter 0 = 0x23 |
 | `0x5419C0` | `Scena02_DoorSound` | 0xE1 | tail `jmp` from `Scena02_Scene00` | the same cells: sound 0x20B, run 0x1A at step 0x1E |
 | `0x541AB0` | `Scena02_StartRun07` | 0x25 | the near helpers' tail | counter 0 = 0x1F, run 7 at step 0 |
@@ -218,7 +218,7 @@ tests and are written once.
   handler index; the area at every value the bank tests (half the time);
   counter 0 at the 62 values a step compares it with, counters 1..3 at
   theirs; the message box, the wait word, `Field_Kind2Hold`, the member
-  count, the first member (0, 3, 4, 1), `Cond_ByteFD`, the choice bit,
+  count, the first member (0, 3, 4, 1), `Area_ZoneId`, the choice bit,
   `Field_StatusBits` bit 0, the word `0x802290`, the byte `0x802FC3`; the
   leader's cell words, +0x4B and +8 at the door and `Scena02_Scene08`
   cells. Per scene, a third of the rounds a (step, counter 0) pair one of
@@ -277,7 +277,7 @@ by a fault or a hang.
 Ten of the first run's controls stood (E8, I6, I9, the door helpers'
 AE1..AE4, AF1, AF4, and AK3; M1 first missed its anchor) and were refused by
 strengthening the fuzz, not the plants: the area entry's area drawn evenly
-over the ones it tests, with `Cond_ByteFD` at 0 / 1 / 2; `Scena02_Scene08`
+over the ones it tests, with `Area_ZoneId` at 0 / 1 / 2; `Scena02_Scene08`
 step 8 seeded on its three cells at the `z` bound and one past; the door
 helpers seeded on the door cells with one field off a third of the time,
 and their disturbance putting the leader on a door cell half the time (they
@@ -289,7 +289,7 @@ run) and was refused on its re-run (153).
 
 The thinnest refusals, where one boundary meets one disturbance: AM1 (1
 round), AM8 (2), AM7 (3), AL4 and AL7 (4) - the step hook's tests behind
-three to five flag answers - and E8 (4), area 0xD's `Cond_ByteFD` 1. A later seed change can drop them;
+three to five flag answers - and E8 (4), area 0xD's `Area_ZoneId` 1. A later seed change can drop them;
 re-run them after any.
 
 | Id | Function | Plant | Rounds |
@@ -304,7 +304,7 @@ re-run them after any.
 | E5 | `EnterAreaBody` | script xor 6 | EnterArea 43 |
 | E6 | `EnterAreaBody` | area 5 step 4 | EnterArea 33 |
 | E7 | `EnterAreaBody` | area 0xB step 0xB | EnterArea 106 |
-| E8 | `EnterAreaBody` | Cond_ByteFD 2 | EnterArea 4 |
+| E8 | `EnterAreaBody` | Area_ZoneId 2 | EnterArea 4 |
 | E9 | `EnterAreaBody` | status | 3 | EnterArea 61 |
 | E10 | `EnterAreaBody` | area 0x2C | EnterArea 343 |
 | E11 | `EnterAreaBody` | area 0x1A flag 0xD | EnterArea 51 |
@@ -404,7 +404,7 @@ re-run them after any.
 | U7 | `Scena02_Scene11` | flag 0x37 | Scene11 71 |
 | U8 | `Scena02_Scene11` | area byte 2 | Scene11 71 |
 | V1 | `Scena02_Scene12` | flag 0x19 | Scene12 654 |
-| V2 | `Scena02_Scene12` | Cond_ByteFD 1 | Scene12 167 |
+| V2 | `Scena02_Scene12` | Area_ZoneId 1 | Scene12 167 |
 | V3 | `Scena02_Scene12` | area flags 0x82 | Scene12 272 |
 | V4 | `Scena02_Scene12` | counter 2 for 1 | Scene12 637 |
 | W1 | `Scena02_Scene13` | life 0xB3 | Scene13 118 |
@@ -441,7 +441,7 @@ re-run them after any.
 | AC4 | `Scena02_Scene1B` | area flags 0x98 | Scene1B 170 |
 | AC5 | `Scena02_Scene1B` | request 2 | Scene1B 86 |
 | AC6 | `Scena02_Scene1B` | restore for stop | Scene1B 130 |
-| AD1 | `Near` | Cond_ByteFD 1 | Near01 1181, Near02 1234, Near03 1194, Near04 1217, Near05 1196, Near06 1210, Near07 1212, Near08 1175, Near09 1201, Near0A 1200, Near0B 1225, Near0C 1193 |
+| AD1 | `Near` | Area_ZoneId 1 | Near01 1181, Near02 1234, Near03 1194, Near04 1217, Near05 1196, Near06 1210, Near07 1212, Near08 1175, Near09 1201, Near0A 1200, Near0B 1225, Near0C 1193 |
 | AD2 | `Near` | z hi strict | Near01 246, Near02 270, Near03 252, Near04 280, Near05 273, Near06 245, Near07 247, Near08 243, Near09 262, Near0A 252, Near0B 265, Near0C 257 |
 | AD3 | `Near` | stride 0xA0 | Near01 904, Near02 963, Near03 925, Near04 919, Near05 949, Near06 963, Near07 948, Near08 910, Near09 960, Near0A 942, Near0B 979, Near0C 947 |
 | AD4 | `Near` | x lo strict | Near01 250, Near02 257, Near03 253, Near04 270, Near05 249, Near06 270, Near07 269, Near08 264, Near09 279, Near0A 264, Near0B 262, Near0C 263 |

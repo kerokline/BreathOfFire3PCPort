@@ -25,9 +25,9 @@ constexpr ::bof3::image::Va kMessage{0x7DEE48};
 // kAnswerMark: now AreaW0c_AnswerMark (symbols.toml).
 // The field-frame mode bytes: the tail kind Field_ModeTailRun runs by
 // (Field_ModeTailKinds 0x662CE8), its state, a sub-kind, and a word timer.
-// kTailKind: now AreaW0a_TailKind (symbols.toml).
-// kTailState: now AreaW0c_TailState (symbols.toml).
-// kTailSub: now AreaW0c_TailSub (symbols.toml).
+// kTailKind: now FieldTail_Kind (symbols.toml).
+// kTailState: now FieldTail_State (symbols.toml).
+// kTailSub: now FieldTail_Arg (symbols.toml).
 constexpr ::bof3::image::Va kTailTimer{0x9039F6};
 // The movement script's counters 0 and 3 (MoveScript_CounterOps, ops A0..AF).
 constexpr ::bof3::image::Va kCounter0{0x903848};
@@ -82,7 +82,7 @@ constexpr std::uint32_t kEffectStride = 0x80;
 constexpr ::bof3::image::Va kKind2Z{0x905E60};            // Field_Kind2Z
 // kInputPressed: now Input_Pressed (symbols.toml). Input_Pressed
 // kPacketNext: now Gfx_PacketNext (symbols.toml). Gfx_PacketNext
-constexpr ::bof3::image::Va kCondByteFA{0x8034E0};        // Cond_ByteFA
+constexpr ::bof3::image::Va kCondByteFA{0x8034E0};        // Scenario_Chapter
 // The text buffer area 75's counters are printed into (area 42's timer
 // prints into the same, docs/area_w1b.md).
 constexpr ::bof3::image::Va kTextBuffer{0x904BA0};

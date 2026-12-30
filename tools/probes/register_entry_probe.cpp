@@ -177,7 +177,7 @@ int main() {
     Check(g_seen.calls == 1 && g_seen.x[0] == kX[0] && SawAllBut0(), "table jump: x0..x7, d0..d7, two stack arguments");
     Check(r == (kX[0] ^ 0xFEEDFACECAFEBEEFull), "table jump: the target's result");
 
-    // 2. The scenario call. The image: Cond_ByteFA at +0x8034E0, the chapter
+    // 2. The scenario call. The image: Scenario_Chapter at +0x8034E0, the chapter
     // tables at +0x660B84; the window: the call tables' words are places in it.
     const std::size_t kImage = 0x8034E0 + 0x100;
     auto* image = static_cast<unsigned char*>(std::calloc(kImage, 1));

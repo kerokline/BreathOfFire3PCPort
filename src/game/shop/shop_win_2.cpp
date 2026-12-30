@@ -731,7 +731,7 @@ extern "C" void __cdecl MasterWin_DrawPupils(unsigned char* w) {
 }
 
 // original 0x59CA00: a portrait (x, y, index, shade): index 4 becomes 0xB from
-// chapter 8 on (Cond_ByteFA, s8); Gpu_SetDrawMode(Gfx_PacketNext, 0, 1, 0x1E,
+// chapter 8 on (Scenario_Chapter, s8); Gpu_SetDrawMode(Gfx_PacketNext, 0, 1, 0x1E,
 // 0), Gfx_CommitPrim(1, 0xC); a sprite at the packet cursor re-read
 // (Gpu_SetSprt): the shade's colour (0: 0x80 grey; 1: 0x30; else 0x80, 0x40,
 // 0x40), x and y (their words, unsigned) as floats, u / v the index's cell of
@@ -740,7 +740,7 @@ extern "C" void __cdecl MasterWin_DrawPupils(unsigned char* w) {
 // index (12 cells; any byte stays inside .data).
 extern "C" void __cdecl MasterWin_DrawPortrait(int x, int y, unsigned index, unsigned shade) {
     unsigned k = index & 0xFF;
-    if (k == 4 && Cond_ByteFA >= 8) k = 0xB;
+    if (k == 4 && Scenario_Chapter >= 8) k = 0xB;
     const unsigned char* const cell = AtRest2h(::bof3::Img(rest_2h::at::kPortraitCells.v) + 4 * k);
     SH_CALL(Gpu_SetDrawMode)(Gfx_PacketNext, 0, 1, 0x1E, 0);
     SH_CALL(Gfx_CommitPrim)(1, 0xC);

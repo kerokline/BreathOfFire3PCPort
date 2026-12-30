@@ -30,9 +30,9 @@ namespace at {
 // kBoardStepsB: now CommuBoard_StepsB (symbols.toml). CommuBoard_StepsB: 6 (= CommuBoard_States[8..13]), by the u8 0x939A40
 
 // --- the field tail's cells (Field_ModeTailKinds' kind, its state, its argument) ---
-// kTailKind: now AreaW0a_TailKind (symbols.toml). Field_ModeTailKinds' index (s8)
-// kTailState: now AreaW0c_TailState (symbols.toml). s8: the armed kind's state
-// kTailArg: now AreaW0c_TailSub (symbols.toml). u8: the kind's argument (a record or building index)
+// kTailKind: now FieldTail_Kind (symbols.toml). Field_ModeTailKinds' index (s8)
+// kTailState: now FieldTail_State (symbols.toml). s8: the armed kind's state
+// kTailArg: now FieldTail_Arg (symbols.toml). u8: the kind's argument (a record or building index)
 // kTailObject: now Rest4d_Pointer (symbols.toml). the field object the arming handler kept (its +0x85, +8, +0x88)
 
 // --- the board's cells -------------------------------------------------------------
@@ -67,7 +67,7 @@ constexpr std::uint32_t kMembersEnd = 0x9048B0;
 constexpr ::bof3::image::Va kSlots{0x9048A8};          // by a slot 1..8: 0x9048B0 + 8 * (slot - 1); +0 kind, +1, +2, +3, +4 a time
 constexpr ::bof3::image::Va kNames{0x9048F0};          // 5 bytes a record
 // kClock: now Game_BattleCount (symbols.toml). u32: the time the records' +4 are taken from
-// kSoundBankBits: now AreaW0b_PartySet (symbols.toml). bit 7 set, the low seven pick the sound bank
+// kSoundBankBits: now PartySet_Current (symbols.toml). bit 7 set, the low seven pick the sound bank
 // kMusicTrack: now Music_Track (symbols.toml). Music_Track
 
 // --- cells read by the game's other code -----------------------------------------------

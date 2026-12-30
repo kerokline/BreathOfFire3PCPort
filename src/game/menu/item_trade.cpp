@@ -972,7 +972,7 @@ extern "C" void __cdecl Area_Enter(unsigned area, int x, int z, unsigned flags) 
     mode_flow::g.effect_clear();
     mode_flow::g.tint_reset();
     const std::uint16_t previous = Game_AreaNumber;
-    const unsigned char zone = Cond_ByteFD;
+    const unsigned char zone = Area_ZoneId;
     const std::int32_t kind2_x = Field_Kind2X, kind2_z = Field_Kind2Z;
     Area_Previous = previous;
     Area_PreviousZone = zone;
@@ -991,7 +991,7 @@ extern "C" void __cdecl Area_Enter(unsigned area, int x, int z, unsigned flags) 
         Gfx_ClutStripDirty = 1;
     }
     mode_flow::g.party_set_up(x, z, flags);
-    Cond_ByteFD = mode_flow::g.zone_id(mode_flow::Word(mode_flow::At(::bof3::Img(mode_flow::at::kKind2XHigh))), mode_flow::Word(mode_flow::At(::bof3::Img(mode_flow::at::kKind2ZHigh))));
+    Area_ZoneId = mode_flow::g.zone_id(mode_flow::Word(mode_flow::At(::bof3::Img(mode_flow::at::kKind2XHigh))), mode_flow::Word(mode_flow::At(::bof3::Img(mode_flow::at::kKind2ZHigh))));
     mode_flow::g.view_reset();
     const auto colour = static_cast<std::uint32_t>(mode_flow::Long(Area_Descriptors[Game_AreaNumber] + 0x38));
     if (colour != 0) {
@@ -1006,11 +1006,11 @@ extern "C" void __cdecl Area_Enter(unsigned area, int x, int z, unsigned flags) 
         mode_flow::SetLong(mode_flow::At(::bof3::Img(0x90359C)), mode_flow::Long(mode_flow::At(::bof3::Img(ModeFlow_DefaultLight_addr) + 4)));
     }
     if (Field_StatusBits & 0x80) {
-        auto chapter = static_cast<unsigned char>(Cond_ByteFA + 1);
-        Cond_ByteFA = static_cast<signed char>(chapter);
+        auto chapter = static_cast<unsigned char>(Scenario_Chapter + 1);
+        Scenario_Chapter = static_cast<signed char>(chapter);
         if (chapter == 0x10) {
             chapter = 0x11;
-            Cond_ByteFA = 0x11;
+            Scenario_Chapter = 0x11;
         }
         mode_flow::g.scenario_start(chapter);
         bof3::Achievements_ChapterStarts(chapter);   // IDEAS I76: chapter_<n>

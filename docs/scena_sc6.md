@@ -300,7 +300,7 @@ a count in the final pass (the fuzz as committed); the rounds are of 6,000.
 | A7 | Run01 | step 3: timer 0xB5 | refused (415 rounds) |
 | A8 | Run02 | step 0x10: effect life 0x3D | refused (240 rounds) |
 | A9 | Run03 | step 3: effect +0xC 0x701 | refused (197 rounds) |
-| A10 | Run04 | step 2: MoveScript_F3Divisor 0x21 | refused (194 rounds) |
+| A10 | Run04 | step 2: MapView_FollowStep 0x21 | refused (194 rounds) |
 | A11 | Run05 | step 3: stream 1 | refused (355 rounds) |
 | A12 | Run06 | step 6: 0x11 frames | refused (36 rounds) |
 | A13 | Run07 | step 6: the equipment test inverted | refused (137 rounds) |

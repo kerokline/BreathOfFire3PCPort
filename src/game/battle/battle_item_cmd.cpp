@@ -2312,8 +2312,8 @@ extern "C" void __cdecl Escape_FailDispatch(void) { DispatchStep4("Escape_FailDi
 // original 0x44A150 (hidden, 0x64E508's entry 0 and 0x64E518's entry 0; PSX
 // Escape_Begin 0x80098450, the sibling's name): the banner of 0x669E08's text
 // (BattleBanner_Add(1, 0, 0, 0x3C, it); 0x93B8E0 = 0 first); window 4's +3 =
-// 1; MoveScript_F3Divisor 0x20; the field kind-2 x / z high words stepped by
-// 0x64E4F4's pair (FieldStep); MoveScript_FAWord the elevation there less
+// 1; MapView_FollowStep 0x20; the field kind-2 x / z high words stepped by
+// 0x64E4F4's pair (FieldStep); MapView_FollowRise the elevation there less
 // MapView_Elevation, >> 5, on the escaped path (state 2), else 0;
 // LoadDatFile(0xD1); each of the three members with command 5 (+0x125) has
 // its item given back (Battle_ReturnItem(+0x12E, +0x126)); then each of the
@@ -2324,15 +2324,15 @@ extern "C" void __cdecl Escape_Begin(void) {
     B(::bof3::Img(battle_e4::at::kFlee.v)) = 0;
     BH_CALL(BattleBanner_Add)(1, 0, 0, 0x3C, text);
     WindowRecords[4].state = 1;
-    MoveScript_F3Divisor = 0x20;
+    MapView_FollowStep = 0x20;
     const unsigned char state = BattleE4_Step3;
     FieldStep(1);
     if (state == 2) {
         const std::int32_t e = BH_CALL(AreaMap_Elevation)(Field_Kind2X, Field_Kind2Z);
         const auto d = static_cast<short>(static_cast<unsigned short>(static_cast<U>(e) - move_script::Word(move_script::At(::bof3::Img(MapView_Elevation_addr)))));
-        MoveScript_FAWord = static_cast<unsigned short>(static_cast<short>(d >> 5));
+        MapView_FollowRise = static_cast<unsigned short>(static_cast<short>(d >> 5));
     } else {
-        MoveScript_FAWord = 0;
+        MapView_FollowRise = 0;
     }
     BH_CALL(LoadDatFile)(0xD1);
     for (unsigned k = 0; k < 3; ++k) {
@@ -2359,22 +2359,22 @@ extern "C" void __cdecl Escape_Begin(void) {
 }
 
 // original 0x44A2E0 (hidden, 0x64E508's entry 1; PSX 0x800986C8): unless
-// Field_Kind2Hold is set, MoveScript_F3Divisor 0x80, the step taken back
+// Field_Kind2Hold is set, MapView_FollowStep 0x80, the step taken back
 // (FieldStep(-1)), sub-state + 2.
 extern "C" void __cdecl Escape_StepBack(void) {
     if (Field_Kind2Hold != 0) return;
-    MoveScript_F3Divisor = 0x80;
+    MapView_FollowStep = 0x80;
     const unsigned char sub = BattleE4_Step4;
     FieldStep(-1);
     BattleE4_Step4 = static_cast<unsigned char>(sub + 2);
 }
 
 // original 0x44A330 (hidden, 0x64E508's entry 2; PSX 0x8009875C): unless
-// Field_Kind2Hold is set, MoveScript_F3Divisor 0x40, the step taken again,
+// Field_Kind2Hold is set, MapView_FollowStep 0x40, the step taken again,
 // sub-state + 1.
 extern "C" void __cdecl Escape_StepOn(void) {
     if (Field_Kind2Hold != 0) return;
-    MoveScript_F3Divisor = 0x40;
+    MapView_FollowStep = 0x40;
     const unsigned char sub = BattleE4_Step4;
     FieldStep(1);
     BattleE4_Step4 = static_cast<unsigned char>(sub + 1);
@@ -2437,11 +2437,11 @@ extern "C" void __cdecl Escape_Leave(void) {
 }
 
 // original 0x44A4F0 (hidden, 0x64E518's entry 2; PSX 0x80098A44): once
-// 0x904AE9 is 0, MoveScript_F3Divisor 0 and the end phase at step 3 (phase 5,
+// 0x904AE9 is 0, MapView_FollowStep 0 and the end phase at step 3 (phase 5,
 // 0x904AA1 = 3, the other three steps 0).
 extern "C" void __cdecl Escape_End(void) {
     if (BattleMisc_BannerKinds != 0) return;
-    MoveScript_F3Divisor = 0;
+    MapView_FollowStep = 0;
     B(::bof3::Img(battle_e4::at::kPhase.v)) = 5;
     BattleActions_Step = 3;
     BattleE4_Step2 = 0;

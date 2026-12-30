@@ -927,10 +927,10 @@ only.
 | `0x00..0x1F` | bit (low byte) of `Cond_Flags + 8 * kind` - rows 8 bytes apart, each reaching 32, so they overlap |
 | `0x20..0x3F` | the same bit of row `kind & 0x1F` is clear |
 | `0xFF` | `(code & 1) XOR Cond_ByteFF` - the whole byte, so `al` can be anything |
-| `0xFE` / `0xFD` | low byte `==` `Cond_ByteFE` / `!=` `Cond_ByteFD` |
+| `0xFE` / `0xFD` | low byte `==` `Cond_ByteFE` / `!=` `Area_ZoneId` |
 | `0xFC` | `(Game_Mode == 7 or Field_Request == 4) XOR (code & 1)` |
-| `0xFB` | `((Cond_AngleFB - 0x200) & 0xFFF) <= 0x800`, XOR `(code & 1)` |
-| `0xFA` | low byte `==` `Cond_ByteFA` sign-extended - never at `0x80` and up |
+| `0xFB` | `((Camera_Yaw - 0x200) & 0xFFF) <= 0x800`, XOR `(code & 1)` |
+| `0xFA` | low byte `==` `Scenario_Chapter` sign-extended - never at `0x80` and up |
 | anything else | bit 0 |
 
 An E8 scan finds thirteen call sites: four in `0x4CDDC0` and the rest in

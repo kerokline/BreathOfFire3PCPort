@@ -21,7 +21,7 @@ namespace scena_sc0 {
 // kRuns: now Scena00_Runs (symbols.toml). Scena00_Runs: 12 handlers by the s8 MoveScript_Var7
 // kObjectHooks: now Scena00_ObjectHooks (symbols.toml). Scena00_ObjectHooks: 1 handler by the object's +0x86
 constexpr std::uint32_t kShake = 0x660D20;        // Scena00_Shake: 16 s8 offsets by a 4-bit index
-// kStartSteps: now Scena00_StartSteps (symbols.toml). run 6's first step by Cond_ByteFD
+// kStartSteps: now Scena00_StartSteps (symbols.toml). run 6's first step by Area_ZoneId
 constexpr std::uint32_t kInputAnims = 0x660D38;   // Scena00_InputAnims: 16 pairs (animate?, animation) by input >> 12
 
 // --- the cells ----------------------------------------------------------------
@@ -29,7 +29,7 @@ constexpr std::uint32_t kInputAnims = 0x660D38;   // Scena00_InputAnims: 16 pair
 // kRun: now MoveScript_Var7 (symbols.toml). MoveScript_Var7
 // kStep: now MoveScript_PartyRecords[0x65] (symbols.toml).
 constexpr std::uint32_t kTimer = 0x8034E6;        // u16
-// kByteFD: now Cond_ByteFD (symbols.toml). Cond_ByteFD
+// kByteFD: now Area_ZoneId (symbols.toml). Area_ZoneId
 // kFlagRow: now Chapter_FlagRow (symbols.toml).
 constexpr std::uint32_t kCounter = 0x903848;      // dword; its low byte is waited on
 constexpr std::uint32_t kCount2 = 0x903849;

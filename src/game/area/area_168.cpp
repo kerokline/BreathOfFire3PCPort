@@ -46,14 +46,14 @@ unsigned char Answer() { return B(::bof3::Img(AreaW0c_ChoiceAnswer_addr)); }
 // The tail armed: ScriptFlags_Set40, then kind and state.
 void ArmTail(unsigned char kind, unsigned char state) {
     AH_CALL(ScriptFlags_Set40)();
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = kind;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = state;
+    B(::bof3::Img(FieldTail_Kind_addr)) = kind;
+    B(::bof3::Img(FieldTail_State_addr)) = state;
 }
 
 // The tail ended: kind and state 0.
 void EndTail() {
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 0;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 0;
+    B(::bof3::Img(FieldTail_State_addr)) = 0;
 }
 
 // A choice that arms a tail on answer 0 (areas 168, 170): the answer read,
@@ -68,7 +68,7 @@ void ChoiceArm(unsigned char kind, unsigned char state) {
 // 1 on answer 3, area 171's choice 0 on answer 0).
 void ArmTail10() {
     ArmTail(0xA, 5);
-    B(::bof3::Img(AreaW0c_TailSub_addr)) = 0xFF;
+    B(::bof3::Img(FieldTail_Arg_addr)) = 0xFF;
 }
 
 // Area 168's choices 0 / 3 and 4: answer 0 asks for key item `item` - held,
@@ -145,9 +145,9 @@ extern "C" void __cdecl Area168_ChoiceMessage12(void) {
 // is 2, ScriptFlags_Clear40, counter 0 and the tail cleared. Any other state
 // (2..9, above 12, negative): nothing.
 extern "C" void __cdecl Area168_Tail59(void) {
-    switch (static_cast<signed char>(B(::bof3::Img(AreaW0c_TailState_addr)))) {
+    switch (static_cast<signed char>(B(::bof3::Img(FieldTail_State_addr)))) {
     case 0:
-        if (Field_Request != 2) B(::bof3::Img(AreaW0c_TailState_addr)) = 1;
+        if (Field_Request != 2) B(::bof3::Img(FieldTail_State_addr)) = 1;
         return;
     case 1:
         AH_CALL(Field_ChangeArea)(0xA7, 0xB0000, 0x698000, 0x89);
@@ -155,13 +155,13 @@ extern "C" void __cdecl Area168_Tail59(void) {
         return;
     case 10:
         AH_CALL(Kind2_Place)(0);
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0xB;
+        B(::bof3::Img(FieldTail_State_addr)) = 0xB;
         return;
     case 11:
         if (B(::bof3::Img(at::kCounter0.v)) != 1) return;
         AH_CALL(Sound_PlayEffect)(0x204);
         AH_CALL(Flags_Set)(Story(), 0x91);
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0xC;
+        B(::bof3::Img(FieldTail_State_addr)) = 0xC;
         return;
     case 12:
         if (B(::bof3::Img(at::kCounter0.v)) != 2) return;

@@ -40,7 +40,7 @@ Named this round in `symbols.toml`:
 | `Scena00_States` | `0x660CE4` | 3 | `Scena00_Frame` on the s8 `0x8034E2`, unchecked |
 | `Scena00_Runs` | `0x660CF0` | 12 | `Scena00_Run` on the s8 `MoveScript_Var7`, unchecked; runs 0 and 1 a bare `ret` |
 | `Scena00_Shake` | `0x660D20` | 16 s8 | `Scena00_Run5` |
-| `Scena00_StartSteps` | `0x660D30` | 8 | `Scena00_Run6`'s step 0 by `Cond_ByteFD`, unchecked |
+| `Scena00_StartSteps` | `0x660D30` | 8 | `Scena00_Run6`'s step 0 by `Area_ZoneId`, unchecked |
 | `Scena00_InputAnims` | `0x660D38` | 16 pairs | `Scena00_Run11` by `Input_Pressed >> 12` |
 | `Scena00_ObjectHooks` | `0x660D58` | 1 | `Scena00_ObjectHook` by the object's `+0x86`, unchecked |
 
@@ -55,7 +55,7 @@ Named this round in `symbols.toml`:
 | `Scena00_Start` | `0x537F30` | 0xA2 | state 0 | call-table entry 0, area 0x18 at (0x630000, 0xC0000) facing 3 and the same pending, script flag 0x40, 18 dwords at `0x904608` to -1, run 5, the load wait, the counter 0, state 1 |
 | `Scena00_EnterArea` | `0x537FE0` | 0x1F3 | state 1 | the set-ups of areas 1, 4, 0x19, 0x1F (effects, camera, flags, members), `Scena00_Area02` and `_Area18` between, state 2 |
 | `Scena00_Area02` | `0x5381E0` | 0x116 | direct | area 2: once, elevation, the kind-2 object, a kind-0x13 effect, Party_Members 0's position; else once, a member and the kind-2 object's position |
-| `Scena00_Area18` | `0x538300` | 0x1EC | direct | area 0x18 by `Cond_ByteFD` (a five-case table): music 3 loaded and waited for, the camera, a member, an effect; or two CLUT rows copied and a member; or run 6 / 8 |
+| `Scena00_Area18` | `0x538300` | 0x1EC | direct | area 0x18 by `Area_ZoneId` (a five-case table): music 3 loaded and waited for, the camera, a member, an effect; or two CLUT rows copied and a member; or run 6 / 8 |
 | `Scena00_Run` | `0x5384F0` | 0xE | state 2 | `jmp` through `Scena00_Runs` on the run |
 | `Scena00_Run2` | `0x538500` | 0x20C | run 2 | 8 steps: script messages 0x10 and 0x11, music 6, transitions, area 4, an effect, area 0x1F and a fade, run 3 |
 | `Scena00_Run3` | `0x538710` | 0x158 | run 3 | 4 steps: a transition and an effect, the view test at focus 0x4400 (the view moved back 0x1E0000, then the view shift), music 2 and area 2, run 4 |
@@ -69,7 +69,7 @@ Named this round in `symbols.toml`:
 | `Scena00_Run11` | `0x5395D0` | 0x380 | run 11 | 10 steps: the view moved on at focus 0x5000; transitions; the pad steers (`Scena00_Steer`) with sprite 0 animated by direction; a random wobble; area 9 and `0x56D6F0` |
 | `Scena00_Steer` | `0x539950` | 0xBA | direct | the area's corner words (`Area_Descriptors[area] +0xC + 0x12`) and two sprite words moved by the pad, sound 0x204 |
 | `Scena00_ObjectHook` | `0x539A10` | 0x1F | slot 1 | `Scena00_ObjectHooks[object +0x86](object, the flag row)` |
-| `Scena00_StepHook` | `0x539A30` | 0x81 | slot 2 | `(x, z)`, only x's cell read: area 2 cell 0x2B with flag 6 starts run 7; area 0x18, `Cond_ByteFD` 0, cell 0x14, not flag 7 starts run 6 and answers 1 |
+| `Scena00_StepHook` | `0x539A30` | 0x81 | slot 2 | `(x, z)`, only x's cell read: area 2 cell 0x2B with flag 6 starts run 7; area 0x18, `Area_ZoneId` 0, cell 0x14, not flag 7 starts run 6 and answers 1 |
 
 Every one is a faithful replacement, read to its last instruction; each
 function's comment in `scena_sc0.cpp` says what of the original's order it
@@ -101,7 +101,7 @@ with `chapter` 0:
   `0x904608`, the CLUT rows `0x80BC00` and `0x80FC00`, `0x904EE0`,
   `0x904CD0`, `MapView_Origin`, `Area_Descriptors[0x19]` and a descriptor
   block and corner words of the fuzz's own it points at;
-- **the seed** by role: the six areas the chapter tests, `Cond_ByteFD`
+- **the seed** by role: the six areas the chapter tests, `Area_ZoneId`
   0..4, each run's steps and one past its table (run 6's eleven case steps
   by name), each counter value a step compares with (`0x903848`,
   `0x90384A`, `0x90384B`, `0x903849`), the wait word 0, `Field_Request` 2,
@@ -264,7 +264,7 @@ For the coordinator to number; nothing is fixed.
   after their tables - `0x100FF` .. or 0 - and jump there. Ours aborts with
   a message where the word read is not code (a state of 3..14 is a run
   handler, and ours runs it as the original does). Nothing sets them there.
-- **`Scena00_StartSteps` is indexed by `Cond_ByteFD` unchecked**: above 7 it
+- **`Scena00_StartSteps` is indexed by `Area_ZoneId` unchecked**: above 7 it
   reads `Scena00_InputAnims` as a step. A byte read; faithful.
 - **`Scena00_Steer` and run 11's wobble index `Area_Descriptors` by
   `Game_AreaNumber` unchecked** (200 entries) and write through the block's

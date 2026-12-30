@@ -49,15 +49,15 @@ void SetByte(unsigned x, unsigned z, unsigned value) { AH_CALL(AreaMap_SetByte)(
 // The tail armed: ScriptFlags_Set40, kind `kind`, state 0.
 void ArmTail(unsigned char kind) {
     AH_CALL(ScriptFlags_Set40)();
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = kind;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
+    B(::bof3::Img(FieldTail_Kind_addr)) = kind;
+    B(::bof3::Img(FieldTail_State_addr)) = 0;
 }
 
 // The tail disarmed: ScriptFlags_Clear40, kind and state 0.
 void Disarm() {
     AH_CALL(ScriptFlags_Clear40)();
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 0;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 0;
+    B(::bof3::Img(FieldTail_State_addr)) = 0;
 }
 
 }  // namespace
@@ -128,7 +128,7 @@ extern "C" void __cdecl Area98_InitCells(void) {
 // 2: the return point = the leader's x, z and the area number;
 // Field_ChangeArea(0x62, 0x380000, 0x2C0000, 1); the tail disarmed.
 extern "C" void __cdecl Area98_TailChangeArea62(void) {
-    if (B(::bof3::Img(AreaW0c_TailState_addr)) != 0 || Field_Request == 2) return;
+    if (B(::bof3::Img(FieldTail_State_addr)) != 0 || Field_Request == 2) return;
     const std::int32_t x = Long(Mem(::bof3::Img(Party_Members_addr) + 0x34));
     const std::int32_t z = Long(Mem(::bof3::Img(Party_Members_addr) + 0x38));
     const unsigned short area = Game_AreaNumber;
@@ -150,8 +150,8 @@ extern "C" unsigned char __cdecl Area98_Trigger44(unsigned char*, unsigned char*
     Ptr(::bof3::Img(AreaW1a_FocusObject_addr))[0x83] = 0;
     SetWord(Ptr(::bof3::Img(AreaW1a_FocusObject_addr)) + 0x8A, 0);
     const auto offset = static_cast<std::int32_t>(static_cast<U>(Long(Mem(::bof3::Img(AreaW1a_FocusObject_addr)))) - ::bof3::Img(Sprite_Objects_addr));
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 4;
-    B(::bof3::Img(AreaW0c_TailSub_addr)) = 9;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 4;
+    B(::bof3::Img(FieldTail_Arg_addr)) = 9;
     B(::bof3::Img(at::kCounter3.v)) = static_cast<unsigned char>(offset / 0xA4);
     return 0;
 }

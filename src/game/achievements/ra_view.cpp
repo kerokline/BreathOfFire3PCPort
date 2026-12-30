@@ -45,7 +45,7 @@ constexpr Pair kPairs[] = {
     {0x143BB0, 1, image::Va{Field_Request_addr}},           // Field_Request
     {0x143F00, 2, image::Va{Game_AreaNumber_addr}},           // Game_AreaNumber
     {0x143F02, 1, image::Va{Field_InputFlags_addr}},           // Field_InputFlags (area descriptor +0x32)
-    {0x143F03, 1, image::Va{Cond_ByteFD_addr}},           // Cond_ByteFD, the zone id
+    {0x143F03, 1, image::Va{Area_ZoneId_addr}},           // Area_ZoneId, the zone id
     {0x143F04, 2, image::Va{Area_Previous_addr}},           // the previous area
     {0x143F06, 1, image::Va{Area_PreviousZone_addr}},           // the previous zone
     {0x143F22, 2, image::Va{Field_StepCount_addr}},           // Field_StepCount
@@ -53,7 +53,7 @@ constexpr Pair kPairs[] = {
     {0x146864, 4, image::Va{0x903848}},           // the four script counters
     {0x1490D8, 16 * 0x20, image::Va{addr::Text_Records}},   // Text_Records (16 x 0x20)
     {0x1462E0, 0x100, image::Va{0x904AA0}},       // battle globals
-    {0x146870, 16, image::Va{Cond_ByteFA_addr}},          // Scenario state (live)
+    {0x146870, 16, image::Va{Scenario_Chapter_addr}},          // Scenario state (live)
     {0x148330, 22 * 0x24, image::Va{WindowRecords_addr}},   // window records (22 x 0x24)
     {0x1DB07C, 4, image::Va{0x675F88}},           // casino: stake / winnings
     {0x1DB0B4, 1, image::Va{Rest4c_Count_addr}},           // casino: cursor / guess row

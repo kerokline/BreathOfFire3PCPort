@@ -9044,11 +9044,11 @@
 0x57c110	Flags_Clear	tu_57b780	0x57b780	0x57cef0	joined	psx main? 0x8015bf98>0x8015bfc4; psx main? 0x8015bf70>0x8015bf98; link extern	src/game/field/event_cond.cpp	src/game/field/event_cond.cpp	main:u165:single
 0x57c140	Flags_Test	tu_57b780	0x57b780	0x57cef0	joined	psx main? 0x8015bfc4>0x8015bfe4; psx main? 0x8015bf98>0x8015bfc4; link extern	src/game/field/event_cond.cpp	src/game/field/event_cond.cpp	main:u166:single
 0x57c160	Flags_Toggle	tu_57b780	0x57b780	0x57cef0	joined	psx main? 0x8015bfe4>0x8015c00c; psx main? 0x8015bfc4>0x8015bfe4; link extern	src/game/field/event_cond.cpp	src/game/field/event_cond.cpp	main:u167:single
-0x57c180	EventCond_ByteFA	tu_57b780	0x57b780	0x57cef0	joined	psx main? 0x8015c00c>0x8015c05c; psx main? 0x8015bfe4>0x8015c00c; link static?	src/game/field/event_cond.cpp	src/game/field/event_cond.cpp	main:u168:single
+0x57c180	EventCond_Chapter	tu_57b780	0x57b780	0x57cef0	joined	psx main? 0x8015c00c>0x8015c05c; psx main? 0x8015bfe4>0x8015c00c; link static?	src/game/field/event_cond.cpp	src/game/field/event_cond.cpp	main:u168:single
 0x57c1a0	EventCond_Area	tu_57b780	0x57b780	0x57cef0	joined	psx main? 0x8015c00c>0x8015c05c; link static?	src/game/field/event_cond.cpp	src/game/field/event_cond.cpp	
 0x57c1c0	EventCond_Flag	tu_57b780	0x57b780	0x57cef0	joined	psx main? 0x8015c05c>0x8015c0c0; psx main? 0x8015c00c>0x8015c05c; link static?	src/game/field/event_cond.cpp	src/game/field/event_cond.cpp	main:u170:single
 0x57c1f0	EventCond_Run	tu_57b780	0x57b780	0x57cef0	joined	psx main? 0x8015c05c>0x8015c0c0; link static?	src/game/field/event_cond.cpp	src/game/field/event_cond.cpp	
-0x57c210	EventCond_ByteFD	tu_57b780	0x57b780	0x57cef0	joined	psx main? 0x8015c0c0>0x8015c154; psx main? 0x8015c05c>0x8015c0c0; link static?	src/game/field/event_cond.cpp	src/game/field/event_cond.cpp	main:u171:subset+superset
+0x57c210	EventCond_Zone	tu_57b780	0x57b780	0x57cef0	joined	psx main? 0x8015c0c0>0x8015c154; psx main? 0x8015c05c>0x8015c0c0; link static?	src/game/field/event_cond.cpp	src/game/field/event_cond.cpp	main:u171:subset+superset
 0x57c230	EventCond_Status1	tu_57b780	0x57b780	0x57cef0	joined	psx main? 0x8015c0c0>0x8015c154; link static?	src/game/field/event_cond.cpp	src/game/field/event_cond.cpp	
 0x57c250	EventCond_LeaderId	tu_57b780	0x57b780	0x57cef0	joined	psx main? 0x8015c0c0>0x8015c154; link static?	src/game/field/event_cond.cpp	src/game/field/event_cond.cpp	
 0x57c270	EventCond_StoryFlag	tu_57b780	0x57b780	0x57cef0	joined	psx main? 0x8015c154>0x8015c188; psx main? 0x8015c0c0>0x8015c154; link static?	src/game/field/event_cond.cpp	src/game/field/event_cond.cpp	main:u171:subset+superset

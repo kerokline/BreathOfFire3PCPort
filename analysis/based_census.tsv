@@ -1274,8 +1274,8 @@ site	src/game/effect/effect_kind_18_sub_61.cpp	89	narrow_call	image_local	image	
 site	src/game/effect/effect_kind_18_sub_61.cpp	101	narrow_call	image	image	-	EffectKind18Sub61_Steps	AddressOf	step, (unsigned)EffectKind18Sub61_Steps_count, (unsigned)AddressOf(EffectKind18Sub61_Steps));
 site	src/game/effect/effect_kind_18_sub_61.cpp	102	narrow_call	image	image	-	EffectKind18Sub61_Steps	AddressOf	CodeFn(Handler, UL(AddressOf(EffectKind18Sub61_Steps) + 4 * step))();
 site	src/game/effect/effect_kind_18_sub_61.cpp	102	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(Handler, UL(AddressOf(EffectKind18Sub61_Steps) + 4 * step))();
-site	src/game/effect/effect_kind_18_sub_61.cpp	678	narrow_call	image	image	-	&Cond_AngleFB	AddressOf	const U sn = static_cast<U>(SH_CALL(Math_Sin)(S16(AddressOf(&Cond_AngleFB)) + 0x200));
-site	src/game/effect/effect_kind_18_sub_61.cpp	682	narrow_call	image	image	-	&Cond_AngleFB	AddressOf	const U cs = static_cast<U>(SH_CALL(Math_Cos)(S16(AddressOf(&Cond_AngleFB)) + 0x200));
+site	src/game/effect/effect_kind_18_sub_61.cpp	678	narrow_call	image	image	-	&Camera_Yaw	AddressOf	const U sn = static_cast<U>(SH_CALL(Math_Sin)(S16(AddressOf(&Camera_Yaw)) + 0x200));
+site	src/game/effect/effect_kind_18_sub_61.cpp	682	narrow_call	image	image	-	&Camera_Yaw	AddressOf	const U cs = static_cast<U>(SH_CALL(Math_Cos)(S16(AddressOf(&Camera_Yaw)) + 0x200));
 site	src/game/effect/effect_kind_18_sub_64.cpp	63	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(Handler, UL(table + 4 * sub))();
 site	src/game/effect/effect_kind_18_sub_64.cpp	111	widen_use	Wide	word	-	src/common/image_base.h	-	const unsigned char* Watched() { return Wide(const unsigned char*, rv::As<records::EffectWork>(S())->work_0c); }
 site	src/game/effect/effect_kind_18_sub_64.cpp	125	narrow_call	image	image	-	EffectKind18Sub64_States	AddressOf	DispatchEffect6d(" ", AddressOf(EffectKind18Sub64_States), EffectKind18Sub64_States_count);
@@ -2064,8 +2064,8 @@ site	src/game/field/kind2_object.cpp	119	narrow_call	image	image	-	Sprite_Curren
 site	src/game/field/kind2_object.cpp	212	narrow_call	image_local	image	-	rv::Bytes(&Sprite_Kind2)	Address	{Address(rv::Bytes(&Sprite_Kind2)), sizeof(records::SpriteObject)},
 site	src/game/field/kind2_object.cpp	213	narrow_call	image	image	-	&Field_Kind2Z	Address	{Address(&Field_Kind2Z), 8},
 site	src/game/field/kind2_object.cpp	214	narrow_call	image	image	-	&Field_Kind2Hold	Address	{Address(&Field_Kind2Hold), 1},
-site	src/game/field/kind2_object.cpp	215	narrow_call	image	image	-	&MoveScript_F3Divisor	Address	{Address(&MoveScript_F3Divisor), 2},
-site	src/game/field/kind2_object.cpp	216	narrow_call	image	image	-	&MoveScript_FAWord	Address	{Address(&MoveScript_FAWord), 2},
+site	src/game/field/kind2_object.cpp	215	narrow_call	image	image	-	&MapView_FollowStep	Address	{Address(&MapView_FollowStep), 2},
+site	src/game/field/kind2_object.cpp	216	narrow_call	image	image	-	&MapView_FollowRise	Address	{Address(&MapView_FollowRise), 2},
 site	src/game/field/kind2_object.cpp	217	narrow_call	image	image	-	&MapView_Elevation	Address	{Address(&MapView_Elevation), 4},
 site	src/game/field/kind2_object.cpp	218	narrow_call	image	image	-	&Field_Request	Address	{Address(&Field_Request), 1},
 site	src/game/field/kind2_object.cpp	240	slot_store	image	image	-	Sprite_Current = s.current	-	Sprite_Current = s.current;
@@ -2141,8 +2141,8 @@ site	src/game/field/move_groups.cpp	271	narrow_call	image	image	-	MoveScript_Tin
 site	src/game/field/move_groups.cpp	272	narrow_call	image	image	-	MoveScript_PartyRecords	Address	{Address(MoveScript_PartyRecords), MoveScript_PartyRecords_count},
 site	src/game/field/move_groups.cpp	274	narrow_call	image	image	-	&Field_Kind2Z	Address	{Address(&Field_Kind2Z), 8},
 site	src/game/field/move_groups.cpp	275	narrow_call	image	image	-	&Field_ScriptFlags	Address	{Address(&Field_ScriptFlags), 2},
-site	src/game/field/move_groups.cpp	276	narrow_call	image	image	-	&MoveScript_F3Divisor	Address	{Address(&MoveScript_F3Divisor), 2},
-site	src/game/field/move_groups.cpp	277	narrow_call	image	image	-	&MoveScript_FAWord	Address	{Address(&MoveScript_FAWord), 2},
+site	src/game/field/move_groups.cpp	276	narrow_call	image	image	-	&MapView_FollowStep	Address	{Address(&MapView_FollowStep), 2},
+site	src/game/field/move_groups.cpp	277	narrow_call	image	image	-	&MapView_FollowRise	Address	{Address(&MapView_FollowRise), 2},
 site	src/game/field/move_groups.cpp	278	narrow_call	image	image	-	&Field_Request	Address	{Address(&Field_Request), 1},
 site	src/game/field/move_groups.cpp	279	narrow_call	image	image	-	&Transition_Busy	Address	{Address(&Transition_Busy), 2},
 site	src/game/field/move_groups.cpp	280	narrow_call	image	image	-	&Field_Kind2Hold	Address	{Address(&Field_Kind2Hold), 1},
@@ -3182,9 +3182,9 @@ site	src/game/platform/music.cpp	899	widen_use	MUSIC_EVENT_CLOSED	handle	-	src/g
 site	src/game/platform/music.cpp	904	slot_store	ours_decoder	null	-	Music_Decoder = nullptr	-	Music_Decoder = nullptr;
 site	src/game/platform/music.cpp	1008	widen_use	MUSIC_EVENT	system	-	src/game/platform/music.cpp	MUSIC_EVENT	void* const events[2] = {MUSIC_EVENT(Music_Events[0]), MUSIC_EVENT(Music_Events[1])};
 site	src/game/platform/music.cpp	1008	widen_use	MUSIC_EVENT	system	-	src/game/platform/music.cpp	MUSIC_EVENT	void* const events[2] = {MUSIC_EVENT(Music_Events[0]), MUSIC_EVENT(Music_Events[1])};
-site	src/game/platform/music_seq.cpp	124	widen_use	Wide	word	-	src/common/image_base.h	-	bool Mono() { return *Wide(const volatile unsigned char*, ::bof3::Img(Rest4f_Setting3_addr)) != 0; }
+site	src/game/platform/music_seq.cpp	124	widen_use	Wide	word	-	src/common/image_base.h	-	bool Mono() { return *Wide(const volatile unsigned char*, ::bof3::Img(Config_SoundMono_addr)) != 0; }
 site	src/game/platform/music_seq.cpp	318	slot_store	heap	heap	never	Music_File = file	-	Music_File = file;
-site	src/game/platform/music_seq.cpp	1914	widen_use	Wide	word	-	src/common/image_base.h	-	volatile unsigned char* const mono_at = Wide(volatile unsigned char*, ::bof3::Img(Rest4f_Setting3_addr));
+site	src/game/platform/music_seq.cpp	1914	widen_use	Wide	word	-	src/common/image_base.h	-	volatile unsigned char* const mono_at = Wide(volatile unsigned char*, ::bof3::Img(Config_SoundMono_addr));
 site	src/game/platform/music_seq.cpp	2126	slot_store	heap	null	-	Music_File = nullptr	-	Music_File = nullptr;
 site	src/game/platform/music_seq.cpp	2127	slot_store	heap	null	-	Music_Data = nullptr	-	Music_Data = nullptr;
 site	src/game/platform/music_seq.cpp	2128	slot_store	ours_decoder	null	-	Music_Decoder = nullptr	-	Music_Decoder = nullptr;

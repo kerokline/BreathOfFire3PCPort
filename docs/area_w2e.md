@@ -112,7 +112,7 @@ in area 121's block (group AR3B's band this wave):
 | `0x4153F0` | `Area104_TurnToFree` | `0x69` | `(x, z, object)` -> al: `0xFF` answers 0; else `+8` = area 121's `0x41BE10(x, z, object)` (the octant from the object) and up to eight turns until the cell ahead is free (`Field_LeaderStepTarget` 0 and no object there): 1 |
 | `0x415460` | `Area104_StartOnObject121` | `0x71` | al 0 unless the area is `0x79` (dead in area 104): the object at the leader's own place handed to `Area104_TurnToFree`; 1 starts a step |
 | `0x4154E0` | `Area104_LeaderStep` | `0x157` | state 1: `+0x137 = 1`; `+9` counts the step out through `Field_LeaderStepTick`; then `Field_Bit20Tick`, `Field_FloorDamage`; with `Field_InputFlags` bit 0 the cell under the leader: `0xAF` `Field_ChangeArea(pending area, 0x903860, 0x90384C, 0x905B88)` (the area and flags pushed with stale bits above the word and byte read), `0x904EE0 = 0`, `0x937F98 = 0xC`; `0xC0` (asked again) `Area_LinkAt`. `Field_StepCount` + 1 (+ 2 facing 2 or 6), `Area104_StopMotion`, `Scenario_ArriveHook`, `Field_Bit80Tick`; a held key of (`0x903582 | 0x903580 | 0xF000`) is a tail jump to `Area104_LeaderIdle` |
-| `0x415640` | `Area104_StopMotion` | `0x36` | `Field_State +0x128 = 3`, `+0xC`, `+0x10`, `+0x14` = 0, `MoveScript_F3Divisor` and `MoveScript_FAWord` 0 |
+| `0x415640` | `Area104_StopMotion` | `0x36` | `Field_State +0x128 = 3`, `+0xC`, `+0x10`, `+0x14` = 0, `MapView_FollowStep` and `MapView_FollowRise` 0 |
 | `0x415680` | `Area104_PoseByEngine` | `0x3A` | `Field_State +0x128` = 4 with the charge button held and `+0xB` below `0x40`, else 3 |
 | `0x4156C0` | `Area104_EngineStamina` | `0xB8` | the charge: `+0xA` counts a hold down; held, `+0xB` rises to `0x40`, then `+0xA = 0x1E`; released it drains by 3 above `0x30`, 2 above `0x20`, else 1 (stepping: half, and the odd bit on odd frames); held to `0..0x40` as an s8 |
 
@@ -171,8 +171,8 @@ stamina used.
 | PC | Name | Size | Root | What |
 |---|---|--:|---|---|
 | `0x416360` | `Area105_Tail61` | `0x45` | tail kind 61 | state 0: `Msg_OpenScript(1)`, `Field_Request = 2`, state 1; 1: once the request is not 2, `ScriptFlags_Clear40`, `0x9039F3` / `F4` = 0 |
-| `0x4163B0` | `Area105_StepHook` | `0x49` | step hook (`0x56E122`) | `(x, z)` -> al: chapter (s8 `Cond_ByteFA`) `0xA` or more, or `Cond_ByteFD` set, al 0; the leader's facing stored at `0x903850`; facing 0..2, or z's high word (s16) at or below `0x1D`, al 0; else `ScriptFlags_Set40`, tail 61 state 0, al 1 |
-| `0x416400` | `Area105_Init` | `0x3B` | init (PSX `0x801F32B8`) | from area `0x57`: story flag `0x4F` set when `Cond_ByteFD` is 0, then (read again) cleared when it is 1 |
+| `0x4163B0` | `Area105_StepHook` | `0x49` | step hook (`0x56E122`) | `(x, z)` -> al: chapter (s8 `Scenario_Chapter`) `0xA` or more, or `Area_ZoneId` set, al 0; the leader's facing stored at `0x903850`; facing 0..2, or z's high word (s16) at or below `0x1D`, al 0; else `ScriptFlags_Set40`, tail 61 state 0, al 1 |
+| `0x416400` | `Area105_Init` | `0x3B` | init (PSX `0x801F32B8`) | from area `0x57`: story flag `0x4F` set when `Area_ZoneId` is 0, then (read again) cleared when it is 1 |
 
 ## 5. Area 106
 
@@ -182,7 +182,7 @@ stamina used.
 | `0x416480` | `Area106_PlaceByFlags` | `0xCF` | handler 1 (`0x801F3940`) | the running object to `(0x128000, 0xB8000)` / `(0x128000, 0x238000)` / `(0x118000, 0x1F8000)` by story flags `0x51` / `0x4F`, with `+0x3E` `0x850` / `0x600` / `0x300` and the script word + 2, + 4 or not |
 | `0x416550` | `Area106_PlaceByPair` | `0xAF` | handler 2 (`0x801F3A60`) | `k = flag 0x52 | flag 0x53 << 1` picks a cell of `Area106_Cells` `0x61C6B4` (`(x << 16) | 0x8000`); flag `0x4F`: `+0x3E = 0x850`, script + 8; else `0x280`, script + 2k |
 | `0x416600` | `Area106_Tail36` | `0x161` | tail kind 36 | states 0, 2, `0xA`, `0xC`, `0xE`, `0x10`: `Party_DropIn(0..5)`, the tail cleared, story flags: 0 sets `0x51`, 2 clears it; `0xA` / `0xC` / `0xE` / `0x10` set `0x52` / `0x53` as 10, 01, 11, 00 |
-| `0x416770` | `Area106_StepHook` | `0x144` | step hook (`0x56E132`) | with `Cond_ByteFD` 0, five cells by the flags arm tail 36 (states 0, 2, `0xC` / `0x10`, `0xE`, `0xA`), al 1: z exactly `0x248000` with x's high word `0x11..0x13` (`0x4F`, not `0x51`); z `0xA8000`, x `0x12..0x13` (`0x4F` and `0x51`); z `0x258000`, x `0x1A..0x1B` (`0x52`); x `0x268000`, z `0x24..0x25` (`0x53` only); x `0x188000`, z `0x15..0x16` (none) |
+| `0x416770` | `Area106_StepHook` | `0x144` | step hook (`0x56E132`) | with `Area_ZoneId` 0, five cells by the flags arm tail 36 (states 0, 2, `0xC` / `0x10`, `0xE`, `0xA`), al 1: z exactly `0x248000` with x's high word `0x11..0x13` (`0x4F`, not `0x51`); z `0xA8000`, x `0x12..0x13` (`0x4F` and `0x51`); z `0x258000`, x `0x1A..0x1B` (`0x52`); x `0x268000`, z `0x24..0x25` (`0x53` only); x `0x188000`, z `0x15..0x16` (none) |
 | `0x4168C0` | `Area106_ArmTail36` | `0x16` | called | `ScriptFlags_Set40`, tail kind 36 with the state byte |
 
 So the five cells of area 106 cycle a party member in and out
@@ -235,7 +235,7 @@ minimap, `105`, `106`.
 - **Area 104's minimap** (600 rounds; each round calls the shade 5,520
   times): the upload count 0..19 at its edges.
 - **Areas 105 and 106** (6,000 rounds a function): the chapter and
-  `Cond_ByteFD` at their edges, the step hook's z high word at and beside
+  `Area_ZoneId` at their edges, the step hook's z high word at and beside
   `0x1D` and its sign; area 106's step seed picks one of the six flag cases
   and plants the four story flags for it, the arguments that case's cell
   (the exact word or one bit off in one axis, the high word in or beside its
@@ -553,7 +553,7 @@ otherwise, 600 for the minimap).
 | a2 | 105 | Tail61: state 2 | Area105_Tail61 1133 |
 | a3 | 105 | Tail61: kind kept | Area105_Tail61 911 |
 | a4 | 105 | Step105: chapter 0xB | Area105_StepHook 170 |
-| a5 | 105 | Step105: Cond_ByteFD ignored | Area105_StepHook 2377 |
+| a5 | 105 | Step105: Area_ZoneId ignored | Area105_StepHook 2377 |
 | a6 | 105 | Step105: facing 2 passes | Area105_StepHook 36 |
 | a7 | 105 | Step105: 0x1E | Area105_StepHook 60 |
 | a8 | 105 | Step105: z unsigned | Area105_StepHook 217 |
@@ -587,7 +587,7 @@ otherwise, 600 for the minimap).
 | b20 | 106 | Tail36: 0xA sets 0x53 | Area106_Tail36 301 |
 | b21 | 106 | Tail36: 0xE clears 0x53 | Area106_Tail36 297 |
 | b22 | 106 | Tail36: 0x11 for 0x10 | Area106_Tail36 591 |
-| b23 | 106 | Step106: Cond_ByteFD ignored | Area106_StepHook 2006 |
+| b23 | 106 | Step106: Area_ZoneId ignored | Area106_StepHook 2006 |
 | b24 | 106 | Step106: z 0x248001 | Area106_StepHook 68 |
 | b25 | 106 | Step106: four columns | Area106_StepHook 24 |
 | b26 | 106 | Step106: state 1 | Area106_StepHook 65 |

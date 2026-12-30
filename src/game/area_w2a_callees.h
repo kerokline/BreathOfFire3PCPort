@@ -31,9 +31,9 @@ constexpr ::bof3::image::Va kMessage{0x7DEE48};
 // and the byte two before the mode phase 0x9039F2 that area 76's step hook
 // clears with the kind (unnamed; no other reader read this round).
 // kModeByte: now AreaW2a_ModeByte (symbols.toml).
-// kTailKind: now AreaW0a_TailKind (symbols.toml).
-// kTailState: now AreaW0c_TailState (symbols.toml).
-// kTailSub: now AreaW0c_TailSub (symbols.toml).
+// kTailKind: now FieldTail_Kind (symbols.toml).
+// kTailState: now FieldTail_State (symbols.toml).
+// kTailSub: now FieldTail_Arg (symbols.toml).
 // The movement script's four counters (MoveScript_CounterOps, ops A0..AF).
 constexpr ::bof3::image::Va kCounter0{0x903848};
 constexpr ::bof3::image::Va kCounter1{0x903849};

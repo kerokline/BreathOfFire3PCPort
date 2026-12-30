@@ -400,7 +400,7 @@ void __cdecl StubScenarioLoad() {
 void __cdecl StubPartyLoad(unsigned s) { Record(0x34, s); }
 void __cdecl StubPartySelect(unsigned set, unsigned mode) {
     Record(0x35, set & 0xFF, mode);
-    PutByte(AreaW0b_PartySet_addr, Hash(0x35A));
+    PutByte(PartySet_Current_addr, Hash(0x35A));
 }
 int __cdecl StubLoadDone() {
     Record(0x36);
@@ -899,7 +899,7 @@ Args Generate(unsigned k) {
         break;
     case kRestore:
         x.a[0] = Pick({0, 1, 0x100, 0xFF, Next()});
-        PutByte(AreaW1c_Byte9045FB_addr, Pick({0, 0x1D, 0x1E, 0x1F, Next()}));
+        PutByte(Master4_BattleCount_addr, Pick({0, 0x1D, 0x1E, 0x1F, Next()}));
         break;
     case kChoices:
         x.a[0] = Next() % 3 == 0 ? Next() : Next() % 0x140;

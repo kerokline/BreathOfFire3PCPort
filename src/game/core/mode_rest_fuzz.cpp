@@ -229,7 +229,7 @@ void Seed(unsigned k) {
     case kLoad:
         Music_Track = static_cast<unsigned char>(PickOf(0xFF, 0xFF, 0xFE, sh::Next()));
         Mem(EventBattle_Id_addr)[0] = static_cast<unsigned char>(PickOf(0, 0, sh::Next() % 56, sh::Next()));
-        Cond_ByteFA = static_cast<signed char>(PickOf(7, 8, 9, 0, 0xFF, 0x7F, 0x80, sh::Next()));
+        Scenario_Chapter = static_cast<signed char>(PickOf(7, 8, 9, 0, 0xFF, 0x7F, 0x80, sh::Next()));
         break;
     case kLeave5:
         Field_Kind2Hold = static_cast<unsigned char>(sh::Often() ? 0 : sh::Next());
@@ -253,7 +253,7 @@ void Disturb(U h) {
     case 6: Mem((v & 1) ? MenuLists_CampChosen_addr : ModeRest_AreaAsked_addr)[0] = static_cast<unsigned char>((v & 2) ? 0 : v >> 2); break;
     case 7: Mem(ReturnPoint_Away_addr)[0] = static_cast<unsigned char>((v & 1) ? 0 : v >> 1); break;
     case 8: SetWord(Mem(ModeRest_MusicWord_addr), (v & 1) ? 0x6Eu : v >> 1); break;
-    case 9: Mem(AreaW0b_PartySet_addr)[0] = static_cast<unsigned char>(v); break;
+    case 9: Mem(PartySet_Current_addr)[0] = static_cast<unsigned char>(v); break;
     case 10: Mem((v & 1) ? (Party_Members_addr + 0x8) : AreaEntry_PendingFlags_addr)[0] = static_cast<unsigned char>(v >> 1); break;
     case 11: SetWord(Mem(ReturnPoint_X_addr + 4 * ((v & 3) % 3)), v >> 2); break;
     case 12: Field_InputFlags = static_cast<unsigned char>(v); break;

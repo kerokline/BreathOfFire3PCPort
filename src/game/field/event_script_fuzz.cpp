@@ -374,9 +374,9 @@ const Clone kClones[kFns] = {
     {"Flags_Set", 0x57C0F0, 0x1F, {}, 0, 0, 0, 0},
     {"Flags_Clear", 0x57C110, 0x25, {}, 0, 0, 0, 0},
     {"Flags_Test", 0x57C140, 0x20, {}, 0, 0, 0, 0},
-    {"EventCond_ByteFA", 0x57C180, 0x12, {}, 0, 0, 0, 0},
+    {"EventCond_Chapter", 0x57C180, 0x12, {}, 0, 0, 0, 0},
     {"EventCond_Flag", 0x57C1C0, 0x2E, {{0x25, 0x57C140}}, 0, 0, 0, 0},
-    {"EventCond_ByteFD", 0x57C210, 0x12, {}, 0, 0, 0, 0},
+    {"EventCond_Zone", 0x57C210, 0x12, {}, 0, 0, 0, 0},
     {"ScriptFlags_Set40", 0x57C7C0, 0x14, {}, 0, 0, 0, 0},
     {"Party_Members_SetBit40", 0x57C810, 0x2D, {}, 0, 0, 0, 0},
 };
@@ -524,7 +524,7 @@ using ArmFn = const unsigned char* (__cdecl*)(const unsigned char*, unsigned cha
 
 void SelfTestInterpreter() {
     constexpr unsigned kRounds = 20000;
-    const Region r[] = {R(g_script, kScript), R(&EventScript_FlagBank, 2), R(&Cond_ByteFA, 1), R(g_arm), R(g_result)};
+    const Region r[] = {R(g_script, kScript), R(&EventScript_FlagBank, 2), R(&Scenario_Chapter, 1), R(g_arm), R(g_result)};
     constexpr unsigned n = sizeof r / sizeof r[0];
     Capture(r, n, g_saved);
     const Mask any({});
@@ -576,7 +576,7 @@ void SelfTestInterpreter() {
             if (t == 10) g_script[0] = static_cast<unsigned char>((round % 16) << 4 | (Next() & 0xF));
             g_arm[0] = static_cast<unsigned char>(OneIn(2) ? 0 : Next());
             g_arm[1] = static_cast<unsigned char>(OneIn(2) ? 1 + Next() % 3 : Next());
-            if (OneIn(3)) Cond_ByteFA = static_cast<signed char>(OneIn(2) ? -1 : 0x7F);
+            if (OneIn(3)) Scenario_Chapter = static_cast<signed char>(OneIn(2) ? -1 : 0x7F);
             auto run = [&](auto fn) -> std::uint32_t {
                 switch (t) {
                 case 0: reinterpret_cast<void (__cdecl*)(const unsigned char*)>(fn)(s); return 0;
@@ -765,8 +765,8 @@ void SelfTestFlags() {
             Randomize(r, n);
             static const unsigned kIndex[] = {0, 7, 8, 0xFF, 0x100, 0x1FF, 0xF8, 0x80};
             const unsigned index = OneIn(3) ? kIndex[Next() % 8] : Next();
-            if (OneIn(2)) g_script[0] = static_cast<unsigned char>(Cond_ByteFA);
-            if (OneIn(2)) Cond_ByteFD = g_script[0];
+            if (OneIn(2)) g_script[0] = static_cast<unsigned char>(Scenario_Chapter);
+            if (OneIn(2)) Area_ZoneId = g_script[0];
             const unsigned char* position = g_script;
             if (OneIn(3)) EventScript_FlagBank = static_cast<unsigned short>(Next() % 4);
             switch (fn) {
@@ -790,8 +790,8 @@ void SelfTestFlags() {
             case kCondFlag:
             case kCondFD: {
                 using Cond = std::uint32_t (__cdecl*)(const unsigned char**);
-                void* const ours = fn == kCondFA ? reinterpret_cast<void*>(&EventCond_ByteFA)
-                                 : fn == kCondFlag ? reinterpret_cast<void*>(&EventCond_Flag) : reinterpret_cast<void*>(&EventCond_ByteFD);
+                void* const ours = fn == kCondFA ? reinterpret_cast<void*>(&EventCond_Chapter)
+                                 : fn == kCondFlag ? reinterpret_cast<void*>(&EventCond_Flag) : reinterpret_cast<void*>(&EventCond_Zone);
                 // al is the answer; the rest of the original's eax is the
                 // position's bytes (or Flags_Test's), which no caller reads.
                 Pair(kClones[fn].name, round, r, n,

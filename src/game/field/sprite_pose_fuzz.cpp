@@ -251,7 +251,7 @@ void Swap(Saved& saved) {
     std::memcpy(saved.offsets, At(BattleE2_AnimSet_addr), 4);
     std::memcpy(saved.bank_table, At(MoveScript_TintRecords_addr + 0x180), 4);
     std::memcpy(saved.bank_count, At(at::kBankCount), 4);
-    saved.party_set = At(AreaW0b_PartySet_addr)[0];
+    saved.party_set = At(PartySet_Current_addr)[0];
     saved.active = Field_ActiveMember;
     for (unsigned m = 0; m < kMembers; ++m)
         SetLong(At(at::kMemberAnimations + m * 4), static_cast<std::int32_t>(Address(g_member_records[m])));
@@ -265,7 +265,7 @@ void Restore(const Saved& saved) {
     std::memcpy(At(BattleE2_AnimSet_addr), saved.offsets, 4);
     std::memcpy(At(MoveScript_TintRecords_addr + 0x180), saved.bank_table, 4);
     std::memcpy(At(at::kBankCount), saved.bank_count, 4);
-    At(AreaW0b_PartySet_addr)[0] = saved.party_set;
+    At(PartySet_Current_addr)[0] = saved.party_set;
     Field_ActiveMember = saved.active;
 }
 
@@ -329,7 +329,7 @@ void SeedSprite(unsigned char* s, unsigned k) {
 
 void SeedRound() {
     for (unsigned i = 0; i < kRowBytes; ++i) At(MoveScript_EffectArg_addr + 0xc)[i] = static_cast<unsigned char>(Next() % kMembers);
-    At(AreaW0b_PartySet_addr)[0] = static_cast<unsigned char>(Next() % (kRowBytes / 3 - 1) | (Half() ? 0x80 : 0));
+    At(PartySet_Current_addr)[0] = static_cast<unsigned char>(Next() % (kRowBytes / 3 - 1) | (Half() ? 0x80 : 0));
     SeedBanks();
     for (unsigned i = 0; i < sizeof g_active; ++i) g_active[i] = static_cast<unsigned char>(Next());
     if (Half()) g_active[0xA1] = 0xFF;

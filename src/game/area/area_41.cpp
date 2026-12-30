@@ -224,8 +224,8 @@ extern "C" void __cdecl Area41_PlaceKind2(void) { AH_CALL(Kind2_Place)(8); }
 // ScriptFlags_Set40, the mode tail kind 4 with sub-kind 0xA; al 0.
 extern "C" unsigned char __cdecl Area41_Trigger29(unsigned char*, unsigned char*) {
     AH_CALL(ScriptFlags_Set40)();
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 4;
-    B(::bof3::Img(AreaW0c_TailSub_addr)) = 0xA;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 4;
+    B(::bof3::Img(FieldTail_Arg_addr)) = 0xA;
     return 0;
 }
 

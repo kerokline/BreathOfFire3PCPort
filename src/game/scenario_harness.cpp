@@ -131,7 +131,7 @@ std::uint16_t Word(std::uint32_t address) { return static_cast<std::uint16_t>(mo
 // The chapter bytes a handler runs with, for a handler's or kPhase's entry.
 std::uint32_t Chapter() {
     return Byte(MoveScript_PartyRecords_addr + 0x62)[0] | static_cast<std::uint32_t>(Byte(MoveScript_Var7_addr)[0]) << 8 |
-           static_cast<std::uint32_t>(Byte(MoveScript_PartyRecords_addr + 0x65)[0]) << 16 | static_cast<std::uint32_t>(Byte(Cond_ByteFA_addr)[0]) << 24;
+           static_cast<std::uint32_t>(Byte(MoveScript_PartyRecords_addr + 0x65)[0]) << 16 | static_cast<std::uint32_t>(Byte(Scenario_Chapter_addr)[0]) << 24;
 }
 
 // Field mode's fourth word of a handler's entry: Sprite_Current's state bytes
@@ -1309,7 +1309,7 @@ void Where(unsigned byte, std::uint32_t& region, std::uint32_t& offset) {
 // Random bytes put back inside what every chapter dereferences, and the
 // group's chapter where Scenario_Start leaves it.
 void Fix(int chapter) {
-    Byte(Cond_ByteFA_addr)[0] = static_cast<unsigned char>(chapter);
+    Byte(Scenario_Chapter_addr)[0] = static_cast<unsigned char>(chapter);
     SetPointer(Chapter_FlagRow_addr, Mem(Cond_Flags_addr + 8u * static_cast<std::uint32_t>(static_cast<int>(static_cast<signed char>(chapter)))));
     Sprite_Current = SpriteRecord(Next());
     SetPointer(Field_State_addr, ObjectOf(Next()));
@@ -1541,12 +1541,12 @@ void Run(const Group& group) {
     // the regions: the standard ones (docs/scenario_harness.md section 4), then the group's
     g_region_n = 0;
     const Region standard[] = {
-        {Cond_ByteFA_addr, 0x14},                          // the chapter bytes 0x8034E0..0x8034F3
+        {Scenario_Chapter_addr, 0x14},                          // the chapter bytes 0x8034E0..0x8034F3
         {Cond_Flags_addr, at::kCondFlagsSize},             // Cond_Flags, the story flags 0x904030, the party lists 0x904061..
-        {0x929EC0, 0x14},                                  // Field_MemberCount, Camera_Angles, Cond_AngleFB, the row pointer 0x929ED0
+        {0x929EC0, 0x14},                                  // Field_MemberCount, Camera_Angles, Camera_Yaw, the row pointer 0x929ED0
         {Transition_Busy_addr, 4},                   // Transition_Busy
         {Field_Request_addr, 4},                           // Field_Request
-        {Game_AreaNumber_addr, 4},                         // Game_AreaNumber, MoveScript_FAWord
+        {Game_AreaNumber_addr, 4},                         // Game_AreaNumber, MapView_FollowRise
         {0x903840, 0x20},                                  // Camera_Distance, the counters 0x903848..0x90384B, the effect slot 0x903850
         {0x9039A0, 8},                                     // Field_ScriptFlags
         {0x903A04, 0x10},                                  // the pending area change

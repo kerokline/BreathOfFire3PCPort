@@ -126,7 +126,7 @@ Every function's comment in `field_o.cpp` is the full read; in short:
   (`MoveScript_Var7`), 9 `EventCond_Status1` (`Field_StatusBits` bit 0 or its
   complement), 11 `EventCond_LeaderId` (`Party_Members +0x89`), 12
   `EventCond_StoryFlag` (`Flags_Test(0x904030, operand)`), 13
-  `EventCond_KeyItem`, 14 `EventCond_ChapterAtMost` (`Cond_ByteFA <=`), 15
+  `EventCond_KeyItem`, 14 `EventCond_ChapterAtMost` (`Scenario_Chapter <=`), 15
   `EventCond_RecordBit0` (`CharacterRecords[operand] +0xB` bit 0), 16
   `EventCond_Gene` (`Flags_Test(0x904650, operand)`, the gene bits:
   [`battle_e5.md`](battle_e5.md)). Entries 0, 2, 8 were ours already
@@ -384,7 +384,7 @@ alone (their plants met in one round). In this worktree:
 | 82 | `EventCond_LeaderId` | `Party_Members[0x89] ==` -> `Party_Members[0x88] ==` | refused, 1005 mismatches |
 | 83 | `EventCond_StoryFlag` | `Test)(At(0x904030), *` -> `Test)(At(0x904031), *` | refused, 2000 mismatches |
 | 84 | `EventCond_KeyItem` | `eyItem_Has)(**at);` -> `eyItem_Has)(**at + 1);` | refused, 2000 mismatches |
-| 85 | `EventCond_ChapterAtMost` | `>(Cond_ByteFA) <= **a` -> `>(Cond_ByteFA) < **a` | refused, 310 mismatches |
+| 85 | `EventCond_ChapterAtMost` | `>(Scenario_Chapter) <= **a` -> `>(Scenario_Chapter) < **a` | refused, 310 mismatches |
 | 86 | `EventCond_RecordBit0` | `rd(**at)[0xB] & 1;` -> `rd(**at)[0xB] & 2;` | refused, 1053 mismatches |
 | 87 | `EventCond_Gene` | `Test)(At(0x904650), *` -> `Test)(At(0x904651), *` | refused, 2000 mismatches |
 | 88 | `Party_Members_ClearBit40` | `io[0x298] &= 0xBF;` -> `io[0x298] &= 0xBE;` | refused, 983 mismatches |

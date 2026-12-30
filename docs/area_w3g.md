@@ -606,7 +606,7 @@ rounds of a function's 6,000, 4,000 in the world map).
 | G8 | 151 map | PlaceMessage: state 2 as 1 | Area151_PlaceMessage 251 |
 | G9 | 151 map | PlaceMessage: waits on 3 | Area151_PlaceMessage 244 |
 | G10 | 151 map | PlaceMessage: request 3 | Area151_PlaceMessage 1005 |
-| G11 | 151 map | PlaceMessage: Cond_ByteFA unsigned | Area151_PlaceMessage 61 |
+| G11 | 151 map | PlaceMessage: Scenario_Chapter unsigned | Area151_PlaceMessage 61 |
 | G12 | 151 map | kWm151: six place rows | Area151_PlaceMessage 63 |
 | G13 | 151 map | kWm151: plate animations from the second | Area151_PlateShow 133 |
 | G14 | 151 map | kWm151: cells from the second | Area151_Record4MarkCell 2719 |

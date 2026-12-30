@@ -18,9 +18,9 @@ using U = std::uint32_t;
 // --- the field frame's cells ------------------------------------------------
 // kChoice: now AreaW0c_ChoiceAnswer (symbols.toml). s8: the choice the message box committed
 constexpr ::bof3::image::Va kMessage{0x7DEE48};          // u16: the message a choice handler opens, 0xFFFF none
-// kTailKind: now AreaW0a_TailKind (symbols.toml). Field_ModeTailKinds' index (s8)
-// kTailState: now AreaW0c_TailState (symbols.toml). s8: the armed tail kind's state
-// kTailArg: now AreaW0c_TailSub (symbols.toml). the tail's argument byte
+// kTailKind: now FieldTail_Kind (symbols.toml). Field_ModeTailKinds' index (s8)
+// kTailState: now FieldTail_State (symbols.toml). s8: the armed tail kind's state
+// kTailArg: now FieldTail_Arg (symbols.toml). the tail's argument byte
 // kLeader: now Party_Members (symbols.toml). Party_Members + 0, the leader's record
 constexpr ::bof3::image::Va kMember1{0x802E8C};          // Party_Members + 0x14C
 constexpr ::bof3::image::Va kMember2{0x802FD8};          // Party_Members + 0x298
@@ -68,13 +68,13 @@ constexpr U kA65NameSetStride = 6;
 // kLeaderCellWordX: now Party_Members[0].x_whole (symbols.toml). the high word of +0x34
 // kLeaderCellWordZ: now Party_Members[0].z_whole (symbols.toml). the high word of +0x38
 // kPlace: now AreaEntry_PendingArea (symbols.toml). u16: the place the party stands on (world map)
-// kMapMode: now AreaW0b_MapMode (symbols.toml). the world map's mode byte
+// kMapMode: now WorldMap_HudMode (symbols.toml). the world map's mode byte
 constexpr ::bof3::image::Va kLeaderCellX{0x905E66};      // the high words of Field_Kind2X / Z
 constexpr ::bof3::image::Va kLeaderCellZ{0x905E62};
 // kMapHeight: now AreaMap_Header[1] (symbols.toml). AreaMap_Header's second byte
 // kButtonMap0: now Gfx_UnpackScratch[0x1f000] (symbols.toml). the field's button map: word 0, the first legend's button
 // kButtonMap6: now Gfx_UnpackScratch[0x1f00c] (symbols.toml). word 6, the second's
-// kPartySet: now AreaW0b_PartySet (symbols.toml). & 0x7F: the party set (0xC shows the third legend)
+// kPartySet: now PartySet_Current (symbols.toml). & 0x7F: the party set (0xC shows the third legend)
 constexpr ::bof3::image::Va kAreaText{0x803580};         // the area's text section
 constexpr ::bof3::image::Va kAreaTextOffset{0x803584};   // the region label at +[this] & 0xFFFF (area 45's cell; area 16's is 0x803588)
 constexpr ::bof3::image::Va kItemsHeld{0x9040EC};        // Fish_RecordSizes: a byte per fish kind, its record size; 0 never caught
@@ -84,9 +84,9 @@ constexpr ::bof3::image::Va kTextRecordsEnd{0x904D80};
 constexpr ::bof3::image::Va kFlag3A79{0x903A79};         // the record +4 state: 9 releases the effect
 // The place hook's names for the tail bytes (area 16's code, copied): the
 // kind, the hook's state, its argument.
-// kMsgMode: now AreaW0a_TailKind (symbols.toml).
-// kMsgState: now AreaW0c_TailState (symbols.toml).
-// kMsgArg: now AreaW0c_TailSub (symbols.toml).
+// kMsgMode: now FieldTail_Kind (symbols.toml).
+// kMsgState: now FieldTail_State (symbols.toml).
+// kMsgArg: now FieldTail_Arg (symbols.toml).
 
 // --- area 67's tables (after its descriptor 0x607000's arrays) ----------------
 constexpr ::bof3::image::Va kA67Handlers{0x606F20};      // 19: its +0x3C array (then its movement scripts)

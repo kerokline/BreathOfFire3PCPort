@@ -250,7 +250,7 @@ const sh::DataTable kTables[] = {{Scena12_States_addr, at::kStateCount}, {Scena1
 // CLUT run 4 greys, the tile word, the two bytes before the view focus, and
 // the two tables the seed writes stand-ins into.
 const sh::Region kRegions[] = {
-    {AreaW0b_PartySet_addr, 4},
+    {PartySet_Current_addr, 4},
     {Cond_ByteFE_addr, 1},
     {Area_MusicTrack_addr, 1},
     {Gfx_ClutStrip_addr, at::kClutWords * 2},
@@ -323,8 +323,8 @@ void Seed(unsigned k) {
     B(at::kCounters + 3) = static_cast<unsigned char>(sh::Next() % 20);
     if (sh::Often()) B(Field_Request_addr) = static_cast<unsigned char>(SH_PICK(0, 2, 6));
     if (sh::Half()) SetW(Transition_Busy_addr, 0);
-    if (sh::Often()) B(AreaW0b_PartySet_addr) = static_cast<unsigned char>(ASelector());
-    if (sh::Often()) B(Cond_ByteFD_addr) = static_cast<unsigned char>(SH_PICK(2, 3));
+    if (sh::Often()) B(PartySet_Current_addr) = static_cast<unsigned char>(ASelector());
+    if (sh::Often()) B(Area_ZoneId_addr) = static_cast<unsigned char>(SH_PICK(2, 3));
     if (sh::Often()) B(Party_Members_addr + 0x89) = static_cast<unsigned char>(2 + sh::Next() % 7);
     if (sh::Half()) B(AreaW3c_Load0F_addr) = 1;
     if (sh::Half()) B(Field_Kind2Hold_addr) = 0;
@@ -408,7 +408,7 @@ void Args(unsigned k, std::uint32_t* a) {
 
 // After a call, two in three (beyond the harness's own): the counters 1 and
 // 2, the area, the selector, an effect's in-use byte, the kind-2 hold,
-// Cond_ByteFD, the byte 0x802DC9, a bit of the script flags' low byte.
+// Area_ZoneId, the byte 0x802DC9, a bit of the script flags' low byte.
 void Disturb(std::uint32_t h) {
     const unsigned char v = static_cast<unsigned char>(h >> 16);
     switch ((h >> 8) % 10) {
@@ -420,10 +420,10 @@ void Disturb(std::uint32_t h) {
     case 9:   // the bits this block sets and toggles: 3, 5, 7
         B(Field_ScriptFlags_addr) = static_cast<unsigned char>(B(Field_ScriptFlags_addr) ^ (8u << (2 * ((h >> 16) % 3))));
         break;
-    case 2: B(AreaW0b_PartySet_addr) = static_cast<unsigned char>(7 + (h >> 16) % 12); break;
+    case 2: B(PartySet_Current_addr) = static_cast<unsigned char>(7 + (h >> 16) % 12); break;
     case 3: B(Effect_Objects_addr + ((h >> 12) % 20) * at::kEffectStride) = static_cast<unsigned char>(v & 1); break;
     case 4: B(Field_Kind2Hold_addr) = static_cast<unsigned char>(v & 1); break;
-    default: B(Cond_ByteFD_addr) = static_cast<unsigned char>(2 + (v & 1)); break;
+    default: B(Area_ZoneId_addr) = static_cast<unsigned char>(2 + (v & 1)); break;
     }
 }
 

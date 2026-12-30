@@ -136,7 +136,7 @@ unsigned char Pulse() {
 // byte 0x9039F4 one on.
 extern "C" void __cdecl Commu_LeaveWhenClosed(void) {
     if (Field_Request == 2) return;
-    AreaW0c_TailState = static_cast<unsigned char>(static_cast<unsigned char>(AreaW0c_TailState) + 1);
+    FieldTail_State = static_cast<unsigned char>(static_cast<unsigned char>(FieldTail_State) + 1);
 }
 
 // original 0x45E6B0: the 8-byte cells 0x9046D0..0x9048AF whose first byte is

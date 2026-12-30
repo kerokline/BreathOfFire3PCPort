@@ -56,7 +56,7 @@
 // Scenario_CallA / Scenario_CallB in the based build (field/field_6.cpp;
 // docs/based-image-design.md 6, docs/based-image-code-words.md 2.2): the x86-64
 // arm's steps on aarch64. Operands: %c0 and %c1 the low and high halves of
-// the chapter byte's VA (Cond_ByteFA), %c2 and %c3 those of the chapter
+// the chapter byte's VA (Scenario_Chapter), %c2 and %c3 those of the chapter
 // table's VA; both VAs are displacements from the image's place
 // (Bof3_ImageAt), as in the other arms. The entry sees w0 = n & 0xFF, as
 // the i686 entry sees ecx and the x86-64 one ecx; the chapter is
@@ -72,7 +72,7 @@
     "ldr x10, [x10, " BOF3_PAGEOFF(Bof3_ImageAt) "]\n\t"                                                        \
     "movz x11, #%c0\n\t"                                                                                        \
     "movk x11, #%c1, lsl #16\n\t"                                                                               \
-    "ldrsb x9, [x10, x11]\n\t"               /* Cond_ByteFA, the chapter, sign-extended */                   \
+    "ldrsb x9, [x10, x11]\n\t"               /* Scenario_Chapter, the chapter, sign-extended */                   \
     "and w0, w0, #0xFF\n\t"                  /* n & 0xFF, the upper half of x0 cleared */                      \
     "movz x11, #%c2\n\t"                                                                                        \
     "movk x11, #%c3, lsl #16\n\t"                                                                               \

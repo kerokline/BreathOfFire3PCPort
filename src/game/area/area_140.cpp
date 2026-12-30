@@ -59,8 +59,8 @@ Handler StateEntry(const char* who, U table, unsigned count, unsigned index) {
 // The tail armed with ScriptFlags_Set40 first: kind `kind`, state `state`.
 void ArmTail(unsigned char kind, unsigned char state) {
     AH_CALL(ScriptFlags_Set40)();
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = kind;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = state;
+    B(::bof3::Img(FieldTail_Kind_addr)) = kind;
+    B(::bof3::Img(FieldTail_State_addr)) = state;
 }
 
 // The first of `count` entries of `stride` bytes at `table` whose x byte is
@@ -175,7 +175,7 @@ extern "C" unsigned char __cdecl Area140_BlockedAhead(std::int32_t x, std::int32
 //   11  Field_Request not 2: ScriptFlags_Clear40, kind and state 0;
 //   3, 4, 8, 9 nothing.
 extern "C" void __cdecl Area140_Tail41(void) {
-    const auto state = static_cast<signed char>(B(::bof3::Img(AreaW0c_TailState_addr)));
+    const auto state = static_cast<signed char>(B(::bof3::Img(FieldTail_State_addr)));
     switch (state) {
     case 0:
         AH_CALL(ScriptFlags_Clear40)();
@@ -183,11 +183,11 @@ extern "C" void __cdecl Area140_Tail41(void) {
         Field_ScriptFlags = static_cast<unsigned short>(Field_ScriptFlags | 0x1270);
         B(::bof3::Img(Party_Members_addr) + 0x48) = 1;
         AH_CALL(Flags_Set)(StoryFlags(), 0x66);
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 1;
+        B(::bof3::Img(FieldTail_State_addr)) = 1;
         return;
     case 1:
         if (static_cast<std::uint16_t>(Camera_Distance) == 0x680) {
-            B(::bof3::Img(AreaW0c_TailState_addr)) = 2;
+            B(::bof3::Img(FieldTail_State_addr)) = 2;
             MapView_Redraw = 2;
             return;
         }
@@ -203,11 +203,11 @@ extern "C" void __cdecl Area140_Tail41(void) {
     }
     case 5:
         B(::bof3::Img(at::kCounter3.v)) = 1;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 6;
+        B(::bof3::Img(FieldTail_State_addr)) = 6;
         return;
     case 6:
         if (Camera_Distance == 0) {
-            B(::bof3::Img(AreaW0c_TailState_addr)) = 7;
+            B(::bof3::Img(FieldTail_State_addr)) = 7;
         } else {
             Camera_Distance = static_cast<short>(Camera_Distance - 0x40);
         }
@@ -220,35 +220,35 @@ extern "C" void __cdecl Area140_Tail41(void) {
         B(::bof3::Img(Party_Members_addr) + 0x48) = 0;
         AH_CALL(Flags_Clear)(StoryFlags(), 0x66);
         AH_CALL(Field_EncounterThresholdRoll)(0);
-        B(::bof3::Img(AreaW0a_TailKind_addr)) = 0;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
+        B(::bof3::Img(FieldTail_Kind_addr)) = 0;
+        B(::bof3::Img(FieldTail_State_addr)) = 0;
         return;
     case 10:
         AH_CALL(Msg_OpenScript)(1);
         Field_Request = 2;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0xB;
+        B(::bof3::Img(FieldTail_State_addr)) = 0xB;
         return;
     case 11:
         if (Field_Request == 2) return;
         AH_CALL(ScriptFlags_Clear40)();
-        B(::bof3::Img(AreaW0a_TailKind_addr)) = 0;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
+        B(::bof3::Img(FieldTail_Kind_addr)) = 0;
+        B(::bof3::Img(FieldTail_State_addr)) = 0;
         return;
     default: return;   // 3, 4, 8, 9 (the table's ret), and past 11
     }
 }
 
-// original 0x41F960 (Area_StepHook's case for area 0x8C): Cond_ByteFD 0,
+// original 0x41F960 (Area_StepHook's case for area 0x8C): Area_ZoneId 0,
 // story flag 0x66 set, x exactly 0x558000, z's high word 0xA or 0xB (16-bit):
 // ScriptFlags_Set40 and state 5 (the kind left as it is: tail 41's state 2
 // idles under it). al 0 always.
 extern "C" unsigned char __cdecl Area140_StepHook(std::int32_t x, std::int32_t z) {
-    if (Cond_ByteFD != 0) return 0;
+    if (Area_ZoneId != 0) return 0;
     if (AH_CALL(Flags_Test)(StoryFlags(), 0x66) == 0) return 0;
     if (static_cast<U>(x) != 0x558000) return 0;
     if (static_cast<std::uint16_t>((static_cast<U>(z) >> 16) - 0xA) >= 2) return 0;
     AH_CALL(ScriptFlags_Set40)();
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 5;
+    B(::bof3::Img(FieldTail_State_addr)) = 5;
     return 0;
 }
 
@@ -306,7 +306,7 @@ extern "C" unsigned char __cdecl Area140_CellHook(std::int32_t x, std::int32_t z
 // block): ScriptFlags_Set40, state 5 (tail 41's). al 0.
 extern "C" unsigned char __cdecl Area140_Trigger18(unsigned char*, unsigned char*) {
     AH_CALL(ScriptFlags_Set40)();
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 5;
+    B(::bof3::Img(FieldTail_State_addr)) = 5;
     return 0;
 }
 

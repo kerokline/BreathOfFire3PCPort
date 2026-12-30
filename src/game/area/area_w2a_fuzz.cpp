@@ -237,7 +237,7 @@ void Common() {
 void Disturb(std::uint32_t h) {
     const auto v = static_cast<unsigned char>(h >> 20);
     switch ((h >> 8) % 8) {
-    case 0: B(AreaW0a_TailKind_addr) = static_cast<unsigned char>(h & 0x100 ? 5 : v); break;
+    case 0: B(FieldTail_Kind_addr) = static_cast<unsigned char>(h & 0x100 ? 5 : v); break;
     case 1: ah::SetPointer(Field_ActiveMember_addr, MemberRecord(h >> 16)); break;
     case 2: ah::SetPointer(MoveScript_Object_addr, ScriptRecord(h >> 16)); break;
     case 3: B(Party_Members_addr + 0x8) = v; break;
@@ -257,7 +257,7 @@ void SeedAnswer() {
 // ---- area 76 ----
 void Seed76(unsigned) {
     Common();
-    if (ah::Often()) B(AreaW0a_TailKind_addr) = static_cast<unsigned char>(AH_PICK(5, 5, 4, 6, 0x85, 0));
+    if (ah::Often()) B(FieldTail_Kind_addr) = static_cast<unsigned char>(AH_PICK(5, 5, 4, 6, 0x85, 0));
 }
 
 // ---- area 77 ----

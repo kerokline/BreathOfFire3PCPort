@@ -139,11 +139,11 @@ extern "C" void __cdecl Area112_ChoiceClearFlags(void) {
 }
 
 // original 0x418620 (Area_StepHook's case for area 112, 0x56E142):
-// Cond_ByteFD 3, story flag 0x33, Cond row 13's flag 0x10, the x high word
+// Area_ZoneId 3, story flag 0x33, Cond row 13's flag 0x10, the x high word
 // 0xB..0xD and z 0x57..0x59 (16 bits), the leader's pose 0, 7 or 6: counter 0
 // = 0, Party_DropIn(0), al 1. Else al 0.
 extern "C" unsigned char __cdecl Area112_StepHook(std::int32_t x, std::int32_t z) {
-    if (Cond_ByteFD != 3) return 0;
+    if (Area_ZoneId != 3) return 0;
     if (!Test(0x33)) return 0;
     if (AH_CALL(Flags_Test)(Mem(::bof3::Img(Cond_Flags_addr) + 0x68), 0x10) == 0) return 0;
     if (static_cast<std::uint16_t>((static_cast<U>(x) >> 16) - 0xB) >= 3) return 0;
@@ -177,9 +177,9 @@ extern "C" unsigned char __cdecl Area112_CellHook(std::int32_t x, std::int32_t z
     if (Test(e[3])) return 0;
     if (AH_CALL(Area112_MemberNearBoxes)() != 0) {
         AH_CALL(ScriptFlags_Set40)();
-        B(::bof3::Img(AreaW0a_TailKind_addr)) = 0xA;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0xA;
-        B(::bof3::Img(AreaW0c_TailSub_addr)) = 0x15;
+        B(::bof3::Img(FieldTail_Kind_addr)) = 0xA;
+        B(::bof3::Img(FieldTail_State_addr)) = 0xA;
+        B(::bof3::Img(FieldTail_Arg_addr)) = 0x15;
         return 0;
     }
     for (unsigned bit = 0; bit < 8; ++bit) {
@@ -255,7 +255,7 @@ extern "C" void __cdecl Area113_ChoiceAsk(void) {
         B(::bof3::Img(AreaW0c_AnswerMark_addr)) = 6;
         return;
     }
-    if (B(::bof3::Img(FieldE1_Rank_addr)) >= 6) {
+    if (B(::bof3::Img(Fishing_Rank_addr)) >= 6) {
         SetMessage(2);
         return;
     }
@@ -270,8 +270,8 @@ extern "C" unsigned char __cdecl Area113_Trigger27(unsigned char* object, unsign
     (void)object;
     (void)flags;
     AH_CALL(ScriptFlags_Set40)();
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 4;
-    B(::bof3::Img(AreaW0c_TailSub_addr)) = 6;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 4;
+    B(::bof3::Img(FieldTail_Arg_addr)) = 6;
     return 0;
 }
 
@@ -281,9 +281,9 @@ extern "C" unsigned char __cdecl Area113_Trigger39(unsigned char* object, unsign
     (void)object;
     (void)flags;
     AH_CALL(ScriptFlags_Set40)();
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 0x2C;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
-    B(::bof3::Img(AreaW0c_TailSub_addr)) = 0xD;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 0x2C;
+    B(::bof3::Img(FieldTail_State_addr)) = 0;
+    B(::bof3::Img(FieldTail_Arg_addr)) = 0xD;
     return 0;
 }
 
@@ -293,8 +293,8 @@ extern "C" unsigned char __cdecl Area113_Trigger39(unsigned char* object, unsign
 extern "C" unsigned char __cdecl Area113_Trigger63(unsigned char* object, unsigned char* flags) {
     (void)flags;
     AH_CALL(ScriptFlags_Set40)();
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 0x3E;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 0x3E;
+    B(::bof3::Img(FieldTail_State_addr)) = 0;
     rv::Store<unsigned>(rv::As<records::SpriteObject>(object)->trigger_word, 5);
     return 0;
 }

@@ -34,7 +34,7 @@ has to hold all three:
 
 | Shape | Called by | Arguments | Reads |
 |---|---|---|---|
-| A vtable slot | `Field_ModeDispatch` (slot 0, every field frame), the object trigger (1), the step and arrive hooks (2, 3: `(x, z)`, answer in `al`), slot 4 | none, or two words | the chapter bytes `0x8034E0..E9` (`Cond_ByteFA`, the state `0x8034E2`, `0x8034E4` = `MoveScript_Var7`, `0x8034E5`), `Cond_Flags` `0x903F90..` and its row pointer `0x929ED0`, the story flags `0x904030`, `Field_State` / Party_Members, `Field_Request`, `Game_AreaNumber`, `0x903848`, the wait word `0x66C810` |
+| A vtable slot | `Field_ModeDispatch` (slot 0, every field frame), the object trigger (1), the step and arrive hooks (2, 3: `(x, z)`, answer in `al`), slot 4 | none, or two words | the chapter bytes `0x8034E0..E9` (`Scenario_Chapter`, the state `0x8034E2`, `0x8034E4` = `MoveScript_Var7`, `0x8034E5`), `Cond_Flags` `0x903F90..` and its row pointer `0x929ED0`, the story flags `0x904030`, `Field_State` / Party_Members, `Field_Request`, `Game_AreaNumber`, `0x903848`, the wait word `0x66C810` |
 | A call-table entry | `Scenario_CallA` / `B` from area handlers and event ops, arguments where the caller left them | 0..3 words, cdecl, the caller cleans up | the same, plus `Sprite_Current` |
 | A state handler | its chapter's frame function through a table of tiny handlers (a `.data` pointer table, or a switch by `0x8034E5`) | none | the same |
 
@@ -58,7 +58,7 @@ fold that made one spell harness of eleven groups' extensions is the
 precedent for growing this one.
 
 **The fuzz** randomises one frame of the state in the table above, sets
-`Cond_ByteFA` to the group's chapter, and calls each root and each handler
+`Scenario_Chapter` to the group's chapter, and calls each root and each handler
 under Capcom's and ours, comparing the state after and the recorders'
 tapes. `Scenario_Start(n)` under the same harness covers the load path.
 Controls as the spell round's: a mutant per function that the fuzz must

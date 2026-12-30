@@ -52,7 +52,7 @@ const std::uint32_t kAngles = Addr(Camera_Angles), kEffectRecords = Addr(rv::Byt
 
 // What a callee may change that its caller reads again after it: the step,
 // the timer, the wait word, the request, the counters, the slot word, the
-// pass flags, the run, the camera, the music track, Cond_ByteFD and the flag
+// pass flags, the run, the camera, the music track, Area_ZoneId and the flag
 // pointer (which only the recorders below ever see - nothing dereferences
 // it).
 void Disturb() {
@@ -67,7 +67,7 @@ void Disturb() {
     if (h % 13 == 0) MoveScript_Var7 = static_cast<signed char>(h >> 11);
     if (h % 4 == 0) SetWord(At(kAngles + 2 * ((h >> 3) % 3)), h >> 17);
     if (h % 12 == 0) At(Music_Track_addr)[0] = static_cast<unsigned char>(h % 3 ? 0xFF : h >> 9);
-    if (h % 14 == 0) Cond_ByteFD = static_cast<unsigned char>(h % 2 ? 2 : h >> 22);
+    if (h % 14 == 0) Area_ZoneId = static_cast<unsigned char>(h % 2 ? 2 : h >> 22);
     if (h % 15 == 0) SetLong(At(Chapter_FlagRow_addr), static_cast<std::int32_t>(h));
     if (h % 16 == 0) Game_AreaNumber = static_cast<unsigned short>(h >> 10);
 }
@@ -268,7 +268,7 @@ void RestoreTables() {
 
 struct Region { std::uint32_t at, size; };
 const Region kRegions[] = {
-    {0x8034E0, 0x18},                         // the chapter, state, run, step, timer, Cond_ByteFD
+    {0x8034E0, 0x18},                         // the chapter, state, run, step, timer, Area_ZoneId
     {0x7E0918, 1},                            // Draw_PassFlags
     {0x9039A2, 2},                            // Field_ScriptFlags
     {0x9039F0, 8},                            // the tail dispatchers' bytes
@@ -325,10 +325,10 @@ bool Often() { return Next() % 3 != 0; }
 // jumps through whatever words follow.
 void Seed(unsigned k) {
     if (Often()) Transition_Busy = 0;
-    Cond_ByteFA = static_cast<signed char>(Next() % kChapters);
+    Scenario_Chapter = static_cast<signed char>(Next() % kChapters);
     switch (k) {
     case kModeTail: At(Field_TailPhase_addr)[0] = static_cast<unsigned char>(Next() % kTailSlots); break;
-    case kModeTailRun: At(AreaW0a_TailKind_addr)[0] = static_cast<unsigned char>(Next() % kTailRunSlots); break;
+    case kModeTailRun: At(FieldTail_Kind_addr)[0] = static_cast<unsigned char>(Next() % kTailRunSlots); break;
     case kFrame: At(MoveScript_PartyRecords_addr + 0x62)[0] = static_cast<unsigned char>(Next() % kStateSlots); break;
     case kRun: MoveScript_Var7 = static_cast<signed char>(Next() % (kStateSlots - 3)); break;
     case kEnterArea: {
@@ -336,7 +336,7 @@ void Seed(unsigned k) {
         if (Often()) Game_AreaNumber = kAreas[Next() % 12];
         break;
     }
-    case kArea04: if (Often()) Cond_ByteFD = 2; break;
+    case kArea04: if (Often()) Area_ZoneId = 2; break;
     case kEnd: if (Often()) At(Music_Track_addr)[0] = 0xFF; break;
     case kScene2:
     case kScene3:
@@ -357,7 +357,7 @@ void Seed(unsigned k) {
         if (Often()) At(kCounters)[0] = kCounts[Next() % 5];
         if (Often()) At(kCounters + 2)[0] = static_cast<unsigned char>(Next() % 2 ? 0x23 : 0x22);
         if (Often()) At(kCounters + 3)[0] = static_cast<unsigned char>(Next() % 2 ? 0x54 : 0x60);
-        if (Often()) Cond_ByteFD = 2;
+        if (Often()) Area_ZoneId = 2;
         if (Next() % 2) Field_Request = 2;
         if (Often()) MapView_FocusZ = 0x4400;
         break;

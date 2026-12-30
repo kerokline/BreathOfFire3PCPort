@@ -2160,7 +2160,7 @@ extern "C" void __cdecl BattleEnd_AwaitRestore(void) {
         }
         ++i;
     }
-    BH_CALL(PartySet_Select)(AreaW0b_PartySet & 0x7Fu, 0);
+    BH_CALL(PartySet_Select)(PartySet_Current & 0x7Fu, 0);
     BattleE4_Step2 = static_cast<unsigned char>(BattleE4_Step2 + 1);
 }
 

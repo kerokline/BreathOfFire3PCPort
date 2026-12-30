@@ -356,7 +356,7 @@ loaded party set, whose column for an id it lacks is 3, off the row
 5, 6 was a row without id 1 (rows `0x0D`, `0x10`, `0x12` in RT's logs).
 
 **The audit** (read; `grep` over `src/game/battle`, `boss`, `magic`,
-`effect` for `Field_MemberSprite`, the set row `0x669750` / `AreaW0b_PartySet`,
+`effect` for `Field_MemberSprite`, the set row `0x669750` / `PartySet_Current`,
 `Party_Members[1]` / `[2]`, `Member(1)` / `(2)`, the second list, `+0x148` and
 `+0x89` compares, and the boss files' `Party_Members` uses), each with what the
 mode's battle of one or changed set does to it:

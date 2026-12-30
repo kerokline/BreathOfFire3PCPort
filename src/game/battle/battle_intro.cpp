@@ -228,7 +228,7 @@ extern "C" void __cdecl Battle_Init(void) {
     BattleFlow_AnimGate = 0;
     EnemyAI_Flag = 0;
     DragonForm_Current = 0;
-    MoveScript_FAWord = 0;
+    MapView_FollowRise = 0;
     if (battle_phases::g_init_pick_clear) BattleE4_Picking = 0;
     battle_phases::g.init_encounter_kind();
     battle_phases::g.task_clear_all();

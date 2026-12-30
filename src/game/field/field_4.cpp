@@ -527,8 +527,8 @@ extern "C" void __cdecl Field_LeaderWalk(void) {
         Sprite_Current[9] = 0;
         Sprite_Current[0xB] = 0;
         unsigned char* const sc = Sprite_Current;
-        MoveScript_F3Divisor = 0;
-        MoveScript_FAWord = 0;
+        MapView_FollowStep = 0;
+        MapView_FollowRise = 0;
         sc[2] = 0;
         return;
     }
@@ -749,7 +749,7 @@ extern "C" unsigned char __cdecl Field_LeaderStepTarget(void) {
             const int rise = static_cast<short>(rv::Current<records::SpriteHead>()->height_whole) - slope;
             if (std::abs(rise) > 0x80) {
                 if (!link()) Field_Request = 5;
-                MoveScript_F3Divisor = 0;
+                MapView_FollowStep = 0;
                 return 1;
             }
             if (link()) return 0;
@@ -767,7 +767,7 @@ extern "C" unsigned char __cdecl Field_LeaderStepTarget(void) {
                 }
                 Field_Request = 5;
             }
-            MoveScript_F3Divisor = 0;
+            MapView_FollowStep = 0;
             return 4;
         }
         if (link()) return 0;
@@ -781,7 +781,7 @@ extern "C" unsigned char __cdecl Field_LeaderStepTarget(void) {
         if (event_ops::at::kScratch.b_00 == 0) return 0;
         if (slope > 0x40) {
             unsigned char* const sc = Sprite_Current;
-            MoveScript_F3Divisor = 0;
+            MapView_FollowStep = 0;
             sc[8] = facing;
             return 1;
         }
@@ -958,8 +958,8 @@ extern "C" void __cdecl Field_LeaderStepLands(void) {
         }
         event_leader::g.clear_steps();
         const unsigned char input2 = Field_InputFlags;
-        MoveScript_F3Divisor = 0;
-        MoveScript_FAWord = 0;
+        MapView_FollowStep = 0;
+        MapView_FollowRise = 0;
         if (!(input2 & 1) && !(ByteEventLeader(::bof3::Img(event_leader::at::kFlags2Lo)) & 0x60) && event_leader::g.encounter_due()) {
             Field_State[0x128] = 3;
             event_leader::g.ensure_animation(Sprite_Current[8]);
@@ -1149,7 +1149,7 @@ extern "C" void __cdecl Field_SwapSpinOut(void) {
 // leader's direction ^ 4, and (unless Party_Members +0x138 bit 0) find their spot as
 // Field_SwapGather does - the leader and the others on the leader's; the spot
 // found to +0x34 / +0x38, the ground +0x3E, the animation. Then Field_Kind2X
-// / Z follow the leader, MoveScript_F3Divisor 0x20, MoveScript_FAWord the
+// / Z follow the leader, MapView_FollowStep 0x20, MapView_FollowRise the
 // height left over (the larger distance moved >> 13) frames, the leader's +9
 // = 4 and sub-state 3.
 // As the original has it: the fallback's answer is not read - the spot is
@@ -1221,14 +1221,14 @@ extern "C" void __cdecl Field_SwapExchange(void) {
     Field_Kind2X = static_cast<std::int32_t>(lx);
     const std::int32_t far_z = Abs(static_cast<std::uint32_t>(Field_Kind2Z) - lz);
     Field_Kind2Z = static_cast<std::int32_t>(lz);
-    MoveScript_F3Divisor = 0x20;
+    MapView_FollowStep = 0x20;
     if (far < far_z) far = far_z;
     const auto frames = static_cast<unsigned char>(far >> 13);
     if (frames != 0) {
         const auto rise = static_cast<short>(Party_Members[0].height_whole - static_cast<unsigned short>(MapView_Elevation));
-        MoveScript_FAWord = static_cast<unsigned short>(static_cast<int>(rise) / static_cast<int>(frames));
+        MapView_FollowRise = static_cast<unsigned short>(static_cast<int>(rise) / static_cast<int>(frames));
     } else {
-        MoveScript_FAWord = 0;
+        MapView_FollowRise = 0;
     }
     Party_Members[0].step_frames = 4;
     Party_Members[0].step = static_cast<unsigned char>(Party_Members[0].step + 1);
@@ -1383,7 +1383,7 @@ extern "C" void __cdecl Field_IdleActionState(void) {
     if (Field_InputHeld != 0) {
         Fs()[0x137] = 0;
     } else {
-        const unsigned set = AreaW0b_PartySet & 0x7Fu;
+        const unsigned set = PartySet_Current & 0x7Fu;
         CodeAt(::bof3::Img(Field_IdleActions_addr), set, "Field_IdleActionState")();
     }
     if (Fs()[0x137] != 0) return;
@@ -1493,7 +1493,7 @@ extern "C" void __cdecl Field_PassageTake(void) {
     if (event_leader::g.flags_test(event_leader::At(::bof3::Img(event_leader::at::kPassageFlags)), e[4])) {
         event_leader::g.open_system(1);
     } else if (e[6] == 0xFF) {
-        Rest4a_CountD = static_cast<std::int32_t>(Rest4a_CountD) + 1;
+        Tally_PassagesTaken = static_cast<std::int32_t>(Tally_PassagesTaken) + 1;
         if (e[4] != 0xFF) event_leader::g.flags_set(event_leader::At(::bof3::Img(event_leader::at::kPassageFlags)), e[4]);
         event_leader::g.play_effect(0x106);
         event_leader::g.give_zenny(e[5] * 40);
@@ -1503,7 +1503,7 @@ extern "C" void __cdecl Field_PassageTake(void) {
         if (event_leader::g.inventory_add(e[6], static_cast<unsigned>(event_leader::Word(e + 4)) >> 8, 1)) {
             if (e[4] != 0xFF) {
                 event_leader::g.flags_set(event_leader::At(::bof3::Img(event_leader::at::kPassageFlags)), e[4]);
-                Rest4a_CountD = static_cast<std::int32_t>(Rest4a_CountD) + 1;
+                Tally_PassagesTaken = static_cast<std::int32_t>(Tally_PassagesTaken) + 1;
             }
             event_leader::g.play_effect(0x106);
             event_leader::g.open_system(2);
@@ -1628,7 +1628,7 @@ extern "C" void __cdecl Field_JumpIn3(void) { Fe2(field_e1::at::kJumpIn3.v); }
 // party set (0x90412C & 0x7F); then, when it left Field_State +0x137 at 0,
 // the pose, member 0 cleared and state 1.
 extern "C" void __cdecl Field_ActionState(void) {
-    TableEventLeader(::bof3::Img(Field_ActionBySet_addr))[AreaW0b_PartySet & 0x7F]();
+    TableEventLeader(::bof3::Img(Field_ActionBySet_addr))[PartySet_Current & 0x7F]();
     if (Field_State[0x137] != 0) return;
     event_leader::g.ensure_animation(Sprite_Current[8]);
     event_leader::g.clear_state(0);
@@ -1664,7 +1664,7 @@ extern "C" void __cdecl Field_ContentTake(void) {
             SH_CALL(Field_GiveZenny)(item * 40u);
             const unsigned char flag = ContentObject()[5];
             if (flag != 0xFF) SH_CALL(Flags_Set)(move_script::At(::bof3::Img(field_e1::at::kObjectFlags)), flag);
-            FieldE1_ContentCount = static_cast<std::int32_t>(FieldE1_ContentCount) + 1;
+            Tally_ContentsTaken = static_cast<std::int32_t>(Tally_ContentsTaken) + 1;
         } else {
             const unsigned char* const name = SH_CALL(Item_NamePtr)(category, item);
             std::memcpy(move_script::At(::bof3::Img(bof3::addr::Text_Records)), name, 16);
@@ -1673,7 +1673,7 @@ extern "C" void __cdecl Field_ContentTake(void) {
                 if (flag != 0xFF) SH_CALL(Flags_Set)(move_script::At(::bof3::Img(field_e1::at::kObjectFlags)), flag);
                 SH_CALL(Sound_PlayEffect)(0x106);
                 SH_CALL(Msg_OpenSystem)(2);
-                FieldE1_ContentCount = static_cast<std::int32_t>(FieldE1_ContentCount) + 1;
+                Tally_ContentsTaken = static_cast<std::int32_t>(Tally_ContentsTaken) + 1;
             } else {
                 SH_CALL(Msg_OpenSystem)(3);
             }

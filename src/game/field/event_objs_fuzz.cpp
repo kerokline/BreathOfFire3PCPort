@@ -390,8 +390,8 @@ std::uint32_t Run(const void* fn, const Clone& c, const Args& x) {
 // One block from SharedScratch through the 256th actor record's equipment
 // bytes: the slope byte, Field_ScriptFlags, every record an index byte can
 // name (0x903A70 + 255 * 0xA4 + 0x18), the party list and its 256-byte reach,
-// MoveScript_FAWord, Field_InputFlags, Field_ScriptFlags2, the Field_State
-// pointer and Field_Kind2Z / X. Then Sprite_Current, MoveScript_F3Divisor and
+// MapView_FollowRise, Field_InputFlags, Field_ScriptFlags2, the Field_State
+// pointer and Field_Kind2Z / X. Then Sprite_Current, MapView_FollowStep and
 // Gfx_ClutStripDirty; and, for the one function each that writes them, the
 // 256 CLUTs of row 15 and 256 effect objects (a whole index byte's reach).
 constexpr std::uint32_t kBlockAt = SharedScratch_addr;
@@ -481,10 +481,10 @@ Args Generate(unsigned k, State& input) {
     if (OneIn(3)) Field_ScriptFlags = static_cast<unsigned short>(Field_ScriptFlags & 0xEFF7u);
     Field_ScriptFlags2 = static_cast<unsigned short>(Next() & (OneIn(2) ? 0xFFF7u : 0xFFFFu));
     Field_InputFlags = static_cast<unsigned char>(Next());
-    MoveScript_F3Divisor = static_cast<short>(Next());
+    MapView_FollowStep = static_cast<short>(Next());
     Field_Kind2X = static_cast<std::int32_t>(Next());
     Field_Kind2Z = static_cast<std::int32_t>(Next());
-    MoveScript_FAWord = static_cast<unsigned short>(Next());
+    MapView_FollowRise = static_cast<unsigned short>(Next());
     Gfx_ClutStripDirty = static_cast<unsigned char>(Next());
     // The records' state and equipment bytes, the codes the tests look for
     // seeded; the party list, mostly members 0..7.

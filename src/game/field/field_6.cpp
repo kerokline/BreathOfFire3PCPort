@@ -787,7 +787,7 @@ extern "C" void __cdecl Field_EncounterArea(void) {
 // Called by Field_LeaderCellEvent and FieldMenu_TopBarInput.
 extern "C" unsigned char __cdecl Field_GatewayExit(void) {
     if (Field_ScriptFlags & 0x4000) return 0;
-    if ((AreaW0b_PartySet & 0x7F) == 0xC) return 0;
+    if ((PartySet_Current & 0x7F) == 0xC) return 0;
     if (Game_AreaNumber == 0xBD) {
         const std::uint32_t r = ::bof3::Img(field_e1::at::kGateway189) + (Cond_ByteFF == 0 ? 3u : 0u);
         AreaEntry_PendingFlags = 4;
@@ -837,7 +837,7 @@ extern "C" unsigned char __cdecl Field_LeaderCellEvent(void) {
     if (event_ops::Word(event_ops::At(::bof3::Img(Gfx_UnpackScratch_addr) + 0x1f000)) & pressed) {
         if (cell == 0xAE) {
             unsigned char* const sc = Sprite_Current;
-            AreaW0a_TailKind = 0x37;
+            FieldTail_Kind = 0x37;
             sc[2] = 0;
             return 1;
         }
@@ -852,9 +852,9 @@ extern "C" unsigned char __cdecl Field_LeaderCellEvent(void) {
         return 1;
     }
     if (pressed & 0x100) {
-        const auto cycle = static_cast<unsigned char>(AreaW0b_MapMode + 1);
-        AreaW0b_MapMode = cycle;
-        if (cycle > 2) AreaW0b_MapMode = 0;
+        const auto cycle = static_cast<unsigned char>(WorldMap_HudMode + 1);
+        WorldMap_HudMode = cycle;
+        if (cycle > 2) WorldMap_HudMode = 0;
         return 0;
     }
     if (pressed & 0x800) {
@@ -878,7 +878,7 @@ extern "C" unsigned char __cdecl Field_LeaderCellEvent(void) {
     }
     if (!(event_ops::Word(event_ops::At(::bof3::Img(Gfx_UnpackScratch_addr) + 0x1f00c)) & pressed)) return 0;
     if (cell != 0xA1 && cell != 0xA0) return 0;
-    AreaW0a_TailKind = 0x1B;
+    FieldTail_Kind = 0x1B;
     if (!(flags & 0x20)) event_ops::g.leader_animation(Sprite_Current[8]);
     Sprite_Current[2] = 0;
     return 1;
@@ -1477,8 +1477,8 @@ extern "C" unsigned char __cdecl Encounter_PartyScriptOnce(void) {
 // original 0x532C10: each member's x, z from the slot positions 0x7E06E0; the
 // leader - the member whose id +0x89 is the party list's first 0x904062, or
 // the record after the last member when none is - unless 0x904AE5 bit 1:
-// MoveScript_F3Divisor 0x20, Field_Kind2X / Z to its x, z, and
-// MoveScript_FAWord the height change (AreaMap_Elevation there less
+// MapView_FollowStep 0x20, Field_Kind2X / Z to its x, z, and
+// MapView_FollowRise the height change (AreaMap_Elevation there less
 // MapView_Elevation, as a short) divided by the larger distance >> 13 as a
 // byte, 0 when that byte is 0.
 // As the original has it: with no member of that id, the record after the
@@ -1492,7 +1492,7 @@ extern "C" void __cdecl Party_PlaceAtSlots(void) {
     unsigned k = 0;
     while (k < n && rv::As<records::PartyMember>(MemberFieldE1(k))->char_id != Cond_Flags[0xd2]) ++k;
     if (EventBattle_Flags & 2) return;
-    MoveScript_F3Divisor = 0x20;
+    MapView_FollowStep = 0x20;
     const std::int32_t x = rv::As<records::PartyMember>(MemberFieldE1(k))->x, z = rv::As<records::PartyMember>(MemberFieldE1(k))->z;
     const std::int32_t dx = Abs32(static_cast<std::int32_t>(static_cast<std::uint32_t>(Field_Kind2X) - static_cast<std::uint32_t>(x)));
     Field_Kind2X = x;
@@ -1502,11 +1502,11 @@ extern "C" void __cdecl Party_PlaceAtSlots(void) {
     const auto frames = static_cast<unsigned char>(far >> 13);
     const std::int32_t elevation = SH_CALL(AreaMap_Elevation)(x, z);
     if (frames == 0) {
-        MoveScript_FAWord = 0;
+        MapView_FollowRise = 0;
         return;
     }
     const short rise = S16(static_cast<std::uint32_t>(elevation) - static_cast<std::uint32_t>(MapView_Elevation));
-    MoveScript_FAWord = static_cast<unsigned short>(rise / static_cast<int>(frames));
+    MapView_FollowRise = static_cast<unsigned short>(rise / static_cast<int>(frames));
 }
 
 // original 0x532D10: each member in turn Field_State and Sprite_Current and
@@ -2067,7 +2067,7 @@ extern "C" unsigned char __cdecl Field_PendingRelease(unsigned kind) {
 // (+0x2B != 0) as its low byte, both read back from the object.
 extern "C" void __cdecl Field_MemberSprite(unsigned member_arg, unsigned slot_arg) {
     const unsigned member = member_arg & 0xFF, slot = slot_arg & 0xFF;
-    const unsigned char* const row = move_script::At(::bof3::Img(MoveScript_EffectArg_addr) + 0xc) + (AreaW0b_PartySet & 0x7Fu) * 3u;
+    const unsigned char* const row = move_script::At(::bof3::Img(MoveScript_EffectArg_addr) + 0xc) + (PartySet_Current & 0x7Fu) * 3u;
     unsigned char column = 0;
     while (row[column] != member)
         if (++column >= 3) break;
@@ -2345,7 +2345,7 @@ extern "C" __attribute__((naked)) void __cdecl Scenario_CallA(unsigned) {
     // task_switch_i686.h says why the VAs are displacements); eax, ecx and
     // edx are the three the original writes.
     asm("movl " BOF3_SYM(Bof3_ImageMove) ", %%edx\n\t"
-        "movsbl %c0(%%edx), %%eax\n\t"     // Cond_ByteFA, the chapter
+        "movsbl %c0(%%edx), %%eax\n\t"     // Scenario_Chapter, the chapter
         "movl 4(%%esp), %%ecx\n\t"
         "movl %c1(%%edx,%%eax,4), %%edx\n\t"   // field_modes::kCallATables
         "andl $0xFF, %%ecx\n\t"
@@ -2362,7 +2362,7 @@ extern "C" __attribute__((naked)) void __cdecl Scenario_CallA(unsigned) {
     // The based build's three differences are the BOF3_SCENARIO_* macros
     // (above): the image's place, the table word's place, the lookup.
     asm(BOF3_SCENARIO_IMAGE
-        "movsbq %c0(%%r10), %%rax\n\t"          // Cond_ByteFA, the chapter
+        "movsbq %c0(%%r10), %%rax\n\t"          // Scenario_Chapter, the chapter
         "andl $0xFF, %%ecx\n\t"
         "movl %c1(%%r10,%%rax,4), %%r10d\n\t"   // the chapter's table, a 32-bit place
         BOF3_SCENARIO_TABLE_PLACE
@@ -2384,7 +2384,7 @@ extern "C" __attribute__((naked)) void __cdecl Scenario_CallA(unsigned) {
 }
 
 // original 0x5341C0 (PSX 0x801C2E34): entry (n & 0xFF) of the current chapter's call table B
-// (Scenario_CallBTables 0x660BD4[Cond_ByteFA], PSX 0x801C2E34), reached with
+// (Scenario_CallBTables 0x660BD4[Scenario_Chapter], PSX 0x801C2E34), reached with
 // the caller's arguments in place. Scenario_CallA's shape (field_modes.cpp):
 // a tail jump, because the entries take anything from nothing to several
 // words where the callers left them. Unchecked, as the original - chapter 0's
@@ -2397,7 +2397,7 @@ extern "C" __attribute__((naked)) void __cdecl Scenario_CallB(unsigned) {
     // task_switch_i686.h says why the VAs are displacements); eax, ecx and
     // edx are the three the original writes.
     asm("movl " BOF3_SYM(Bof3_ImageMove) ", %%edx\n\t"
-        "movsbl %c0(%%edx), %%eax\n\t"     // Cond_ByteFA, the chapter
+        "movsbl %c0(%%edx), %%eax\n\t"     // Scenario_Chapter, the chapter
         "movl 4(%%esp), %%ecx\n\t"
         "movl %c1(%%edx,%%eax,4), %%edx\n\t"   // Scenario_CallBTables
         "andl $0xFF, %%ecx\n\t"
@@ -2414,7 +2414,7 @@ extern "C" __attribute__((naked)) void __cdecl Scenario_CallB(unsigned) {
     // The based build's three differences are the BOF3_SCENARIO_* macros
     // (above): the image's place, the table word's place, the lookup.
     asm(BOF3_SCENARIO_IMAGE
-        "movsbq %c0(%%r10), %%rax\n\t"          // Cond_ByteFA, the chapter
+        "movsbq %c0(%%r10), %%rax\n\t"          // Scenario_Chapter, the chapter
         "andl $0xFF, %%ecx\n\t"
         "movl %c1(%%r10,%%rax,4), %%r10d\n\t"   // the chapter's table, a 32-bit place
         BOF3_SCENARIO_TABLE_PLACE
@@ -2449,10 +2449,10 @@ extern "C" __attribute__((naked)) void __cdecl Scenario_CallB(unsigned) {
 extern "C" void __cdecl Field_AfterBattleTally(void) {
     static const signed char kThresholds[10] = {0x14, 0x14, 0x14, 0x28, 0x14, 0x14, 0x3C, 0x14, 0x14, 0x14};
     if (SH_CALL(Flags_Test)(move_script::At(::bof3::Img(field_e2::at::kTallyBits)), 4) != 0 && SH_CALL(Flags_Test)(move_script::At(::bof3::Img(field_e2::at::kTallyBits) + 3), 4) == 0) {
-        const unsigned char v = AreaW1c_Byte9045FB;
-        if (v < 0x1E) AreaW1c_Byte9045FB = static_cast<unsigned char>(v + 1);
+        const unsigned char v = Master4_BattleCount;
+        if (v < 0x1E) Master4_BattleCount = static_cast<unsigned char>(v + 1);
     }
-    if (Cond_ByteFA >= 8 && FieldE2_LevelA != 0) {
+    if (Scenario_Chapter >= 8 && FieldE2_LevelA != 0) {
         U flag = 0xF6;
         bool found = false;
         for (; flag <= 0xFF; ++flag)
@@ -2593,19 +2593,19 @@ extern "C" void __cdecl Field_JumpSetUp(void) {
 }
 
 // original 0x534710 (PSX 0x801C3708): what the camera follows during the
-// jump - MoveScript_F3Divisor (4 or 8 by the direction, times the speed, both
+// jump - MapView_FollowStep (4 or 8 by the direction, times the speed, both
 // stored), the landing point in Field_Kind2X / Z, the rise in
-// MoveScript_FAWord. SC held throughout, as the original's eax.
+// MapView_FollowRise. SC held throughout, as the original's eax.
 extern "C" void __cdecl Field_JumpCamera(void) {
     const unsigned char* const s = Sprite_Current;
     const unsigned char direction = s[8];
     const short divisor = direction == 2 || direction == 6 ? 4 : 8;
-    MoveScript_F3Divisor = divisor;
+    MapView_FollowStep = divisor;
     const unsigned char* const f = Field_State;
-    MoveScript_F3Divisor = static_cast<short>(Field_MoveSpeeds[f[0x128]] * divisor);
+    MapView_FollowStep = static_cast<short>(Field_MoveSpeeds[f[0x128]] * divisor);
     Field_Kind2X = LandingX(s);
     Field_Kind2Z = LandingZ(s);
-    MoveScript_FAWord = WordEventObjs(s + 0x14);
+    MapView_FollowRise = WordEventObjs(s + 0x14);
 }
 
 // original 0x534790 (PSX 0x801C37D8): one step of the fade; at its end the

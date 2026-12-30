@@ -154,9 +154,9 @@ unsigned StepsOf(unsigned k) {
 
 void Seed(unsigned k) {
     g_k = k;
-    // the areas the chapter tests, and Cond_ByteFD's five cases
+    // the areas the chapter tests, and Area_ZoneId's five cases
     if (sh::Often()) SetW(Game_AreaNumber_addr, SH_PICK(1, 2, 4, 0x18, 0x19, 0x1F));
-    if (sh::Often()) B(Cond_ByteFD_addr) = static_cast<unsigned char>(sh::Next() % 5);
+    if (sh::Often()) B(Area_ZoneId_addr) = static_cast<unsigned char>(sh::Next() % 5);
     // the step: every case of the function's table, and one past it
     if (const unsigned steps = StepsOf(k); steps && sh::Often()) {
         unsigned s = sh::Next() % (steps + 1);

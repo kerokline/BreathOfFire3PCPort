@@ -74,14 +74,14 @@ Handler StateEntry(const char* who, U table, unsigned count, unsigned index) {
 // The tail armed: ScriptFlags_Set40, then kind and state.
 void ArmTail(unsigned char kind, unsigned char state) {
     AH_CALL(ScriptFlags_Set40)();
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = kind;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = state;
+    B(::bof3::Img(FieldTail_Kind_addr)) = kind;
+    B(::bof3::Img(FieldTail_State_addr)) = state;
 }
 
 // The tail ended: kind and state 0.
 void EndTail() {
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 0;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 0;
+    B(::bof3::Img(FieldTail_State_addr)) = 0;
 }
 
 // The map byte setter, as the originals pass it: x and z, a value byte.
@@ -314,8 +314,8 @@ extern "C" void __cdecl Area172_ChoiceFlag12(void) {
     if (answer != 0) return;
     AH_CALL(ScriptFlags_Set40)();
     if (AH_CALL(Flags_Test)(Mem(::bof3::Img(Cond_Flags_addr) + 0x70), 0x12) != 0) {
-        B(::bof3::Img(AreaW0a_TailKind_addr)) = 0x23;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 5;
+        B(::bof3::Img(FieldTail_Kind_addr)) = 0x23;
+        B(::bof3::Img(FieldTail_State_addr)) = 5;
         return;
     }
     B(::bof3::Img(MoveScript_Var7_addr)) = 6;
@@ -328,10 +328,10 @@ extern "C" void __cdecl Area172_ChoiceFlag12(void) {
 // 0x4E, Field_ChangeArea(0xAC, 0x260000, 0x360000, 0x82), ended. Any other
 // state: nothing.
 extern "C" void __cdecl Area172_Tail35(void) {
-    switch (static_cast<signed char>(B(::bof3::Img(AreaW0c_TailState_addr)))) {
+    switch (static_cast<signed char>(B(::bof3::Img(FieldTail_State_addr)))) {
     case 0:
         AH_CALL(Party_DropIn)(1);
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 1;
+        B(::bof3::Img(FieldTail_State_addr)) = 1;
         return;
     case 1:
         if (B(::bof3::Img(at::kCounter3.v)) != 0x14) return;
@@ -341,7 +341,7 @@ extern "C" void __cdecl Area172_Tail35(void) {
         return;
     case 5:
         AH_CALL(Party_DropIn)(0);
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 6;
+        B(::bof3::Img(FieldTail_State_addr)) = 6;
         return;
     case 6:
         if (B(::bof3::Img(at::kCounter3.v)) != 0x14) return;
@@ -354,10 +354,10 @@ extern "C" void __cdecl Area172_Tail35(void) {
 }
 
 // original 0x4281A0 (Area_StepHook's case for area 172, 0x56E1E2):
-// Cond_ByteFD 0, x exactly 0x248000, z's high word 0x35..0x37 and the
+// Area_ZoneId 0, x exactly 0x248000, z's high word 0x35..0x37 and the
 // leader's pose 6, 7 or 0: tail kind 35 armed at 0, al 1; else al 0.
 extern "C" unsigned char __cdecl Area172_StepHook(std::int32_t x, std::int32_t z) {
-    if (Cond_ByteFD != 0) return 0;
+    if (Area_ZoneId != 0) return 0;
     if (static_cast<U>(x) != 0x248000) return 0;
     if (!In3(High(z), 0x35)) return 0;
     const unsigned char pose = B(::bof3::Img(Party_Members_addr) + 0x8);

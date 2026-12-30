@@ -34,7 +34,7 @@ namespace at {
 constexpr std::uint32_t kRun = 0x8034E4;        // s8: MoveScript_Var7, which scene
 // kStep: now MoveScript_PartyRecords[0x65] (symbols.toml). u8: the scene's step
 constexpr std::uint32_t kTimer = 0x8034E6;      // u16: run 11's countdown
-// kCondFD: now Cond_ByteFD (symbols.toml). Cond_ByteFD
+// kCondFD: now Area_ZoneId (symbols.toml). Area_ZoneId
 constexpr std::uint32_t kCounters = 0x903848;   // four script counters (MoveScript_CounterOps)
 inline auto& kEffectSlot = SharedScratch.b_00;  // u8: the effect slot just taken
 constexpr std::uint32_t kEffectSlot_addr = SharedScratch_addr; // kEffectSlot's address, for the raw accessors that take one
@@ -56,7 +56,7 @@ constexpr std::uint32_t kEffects = 0x7E11E0;    // Effect_Objects: records of 0x
 constexpr std::uint32_t kEffectStride = 0x80;
 // kAngleX: now Camera_Angles (symbols.toml). s16 Camera_Angles +0
 // kAngleY: now Camera_Angles[1] (symbols.toml). s16 Camera_Angles +2
-constexpr std::uint32_t kAngleFB = 0x929ECC;    // s16 Cond_AngleFB
+constexpr std::uint32_t kAngleFB = 0x929ECC;    // s16 Camera_Yaw
 // kHold: now Field_Kind2Hold (symbols.toml). Field_Kind2Hold
 // kObjTrioX: now Party_Members record 0 x (records::PartyMember).
 // kObjTrioZ: now Party_Members record 0 z (records::PartyMember).
@@ -65,7 +65,7 @@ constexpr std::uint32_t kAngleFB = 0x929ECC;    // s16 Cond_AngleFB
 // kMember2Byte: now Party_Members_addr + 0x3cf (symbols.toml). u8 Party_Members record 2 + 0x137, tested against 2 / 3
 // kKind2Z: now Field_Kind2Z (symbols.toml). s32 Field_Kind2Z
 // kKind2X: now Field_Kind2X (symbols.toml). s32 Field_Kind2X
-// kF3Divisor: now MoveScript_F3Divisor (symbols.toml). u16 MoveScript_F3Divisor
+// kF3Divisor: now MapView_FollowStep (symbols.toml). u16 MapView_FollowStep
 // kMenuButton: now Field_MenuButton (symbols.toml). u16 Field_MenuButton
 // kInputPressed: now Input_Pressed (symbols.toml). u16 Input_Pressed
 constexpr std::uint32_t kPartyList = 0x904062;  // three bytes: the party's members

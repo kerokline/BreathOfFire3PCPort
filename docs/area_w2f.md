@@ -101,7 +101,7 @@ upper three bytes are the original's stack; `Party_DropIn` reads the byte.
 entries, by the s8 state; unsigned above 9 nothing):
 
 - 0: the timer down to 0: `Field_Kind2X` / `Z` = extra object 1's x / z,
-  `MoveScript_F3Divisor` = `Field_MoveSpeeds[3] << 3`, the next state.
+  `MapView_FollowStep` = `Field_MoveSpeeds[3] << 3`, the next state.
 - 1: `Field_Kind2Hold` 0: `Kind2_Place(extra object 1's +0x83 - 1)`,
   `Sprite_Kind2 +0x84` = 4, counter 3 = 1, the state (read again after the
   call) `+ 1`.
@@ -160,7 +160,7 @@ and the `.text` targets differ. The shipped weights sum to `0x40`, so the
 | `0x417ED0` | `Area111_ArriveHook` | `0x25F` | `Area_ArriveHook`'s case for area 111 (`0x56E53B`) | kHook | section 1.2 |
 | `0x418130` | `Area111_ArmTailAtLeaderCell` | `0xAC` | called by the arrive hook | kCallee | `(state)`: the grid's nibble at the leader's cell `- 1` to the sub-kind, tail kind `0x11`, the state `state`, extra object (that byte)'s `+8` = `state`, `ScriptFlags_Set40` |
 | `0x4181E0` | `Area111_MarkCells` | `0x52` | called by handlers 1, 5 and the init | kCallee | `(x, z, value)`: the grid cell's four map bytes (`2x + 0xB..0xC`, `2z + 0xB1..0xB2`) set to `value` |
-| `0x418240` | `Area111_Init` | `0x10C` | init (PSX `0x801F46A8`) | kInit | with `Cond_ByteFD` 0 story flag `0x28` cleared; `Cond_ByteFD` (read again) 1: every grid cell marked with its byte of `Area111_CellBytes` (rows of z, columns of x), `Area111_SlidingPlatforms` copied from `Area111_SlidingPlatformsStart`, the gate's map bytes (`0x11..0x12`, `0xAD`) = `0x50` and (`..`, `0xAE`) = 0 without flag `0x28`, `0xA1` / `0xC0` with it; `Cond_ByteFD` 5: the map bytes (`0xA..0xB`, 8) = `0x50` |
+| `0x418240` | `Area111_Init` | `0x10C` | init (PSX `0x801F46A8`) | kInit | with `Area_ZoneId` 0 story flag `0x28` cleared; `Area_ZoneId` (read again) 1: every grid cell marked with its byte of `Area111_CellBytes` (rows of z, columns of x), `Area111_SlidingPlatforms` copied from `Area111_SlidingPlatformsStart`, the gate's map bytes (`0x11..0x12`, `0xAD`) = `0x50` and (`..`, `0xAE`) = 0 without flag `0x28`, `0xA1` / `0xC0` with it; `Area_ZoneId` 5: the map bytes (`0xA..0xB`, 8) = `0x50` |
 
 ### 1.2 Area 111's grid: the sliding platforms
 
@@ -208,7 +208,7 @@ The handlers' cell arithmetic differs in rounding, faithfully:
   16-bit high word less `0xB` / `0xB1`, shifted right once, as bytes) cells
   stepped while inside (signed bytes 0..6) and their nibble not `0xF`, the
   count `+ 4` each. A count: the script object's `+7` = count `+ 1`,
-  `MoveCmd_MoveKind2(the object's direction byte)`, `MoveScript_FAWord` 0,
+  `MoveCmd_MoveKind2(the object's direction byte)`, `MapView_FollowRise` 0,
   the script object's `+0` bit `0x40`, the running object's `+0x14` = 0 and
   word `+0x3E` = `0xFB00`.
 - **`Area111_StepToExtra`** (handler 8): extra object k's x and z (k the
@@ -224,14 +224,14 @@ The handlers' cell arithmetic differs in rounding, faithfully:
   `0xA` - the timer down to 0: kind, state and sub-kind 0, then
   `ScriptFlags_Clear40`; `0x14` - `MoveCmd_TestFB(0x11, 0xB7)`, the timer
   `0x1E`, `0x15`; `0x15` - the timer: `Field_Kind2X` / `Z` = (`0x118000`,
-  `0xAF0000`), the divisor from `Field_MoveSpeeds[4]`, `MoveScript_FAWord`
+  `0xAF0000`), the divisor from `Field_MoveSpeeds[4]`, `MapView_FollowRise`
   0, `0x16`; `0x16` - `Kind2Hold` 0: `MoveCmd_TestFB(0x11, 0xAD)`, the gate's
   four map bytes `0xA1` / `0xC0`, `Sound_PlayEffect(0x205)`, story flag
   `0x28`, the timer `0x1E`, `0x17`; `0x17` - the timer: Kind2 X / Z the
   leader's, the divisor, FAWord 0, `0x18`; `0x18` - `Kind2Hold` 0: the
   timer 1, `0xA`. Any other state: nothing.
-- **`Area111_ArriveHook`**: with `Cond_ByteFD` 0 story flag `0x28` cleared;
-  unless `Cond_ByteFD` (read again) is 1, al 0. The cell in half cells (x
+- **`Area111_ArriveHook`**: with `Area_ZoneId` 0 story flag `0x28` cleared;
+  unless `Area_ZoneId` (read again) is 1, al 0. The cell in half cells (x
   `>> 15`, z `>> 15`, 16 bits): on the grid's edge x `0x16` with z in
   `0x162..0x17C`, arriving with an x step of +1:
   `Area111_ArmTailAtLeaderCell(3)`; x `0x30` stepping -1: 7; z `0x162`
@@ -254,7 +254,7 @@ is `0x421FB0` (world 3's block, group AR3F's band); no code here names it.
 | `0x418490` | `Area112_ChoiceFlags34` | `0xD8` | choice 0 = handler 3 (PSX `0x801F3730`) | kChoice | the message word the s8 answer `+ 3`; story flag `0x33` set; by the answer (read again after the call; the jump table `0x418558`, 4): 1 - `0x34` cleared, `0x35` set; 2 - `0x34` set, `0x35` cleared; 3 - both set; 4 - the message `0xFFFF`; any other - both cleared. Then without Cond row 13's flag `0x10`: the message 2 and flag `0x33` cleared |
 | `0x418570` | `Area112_ChoiceMessage13` | `0x17` | choice 1 = handler 4 (PSX `0x801F3870`) | kChoice | the message `0x14` for an answer, else `0x13` |
 | `0x418590` | `Area112_ChoiceClearFlags` | `0x81` | choice 2 = handler 5 (PSX `0x801F3898`) | kChoice | `0xFFFF`; answer 0: story flags `0x3C..0x3F`, `0x38..0x3B` cleared, `Sound_PlayEffect(0x200)` |
-| `0x418620` | `Area112_StepHook` | `0x71` | `Area_StepHook`'s case for area 112 (`0x56E142`) | kHook | `Cond_ByteFD` 3, story flag `0x33`, Cond row 13's flag `0x10`, the x high word `0xB..0xD` and z `0x57..0x59` (16 bits), the leader's pose byte 0, 7 or 6: counter 0 = 0, `Party_DropIn(0)`, al 1; else al 0 |
+| `0x418620` | `Area112_StepHook` | `0x71` | `Area_StepHook`'s case for area 112 (`0x56E142`) | kHook | `Area_ZoneId` 3, story flag `0x33`, Cond row 13's flag `0x10`, the x high word `0xB..0xD` and z `0x57..0x59` (16 bits), the leader's pose byte 0, 7 or 6: counter 0 = 0, `Party_DropIn(0)`, al 1; else al 0 |
 | `0x4186A0` | `Area112_CellHook` | `0x119` | `Area_CellHooks` record for area `0x70` (`0x662FCC`) | kHook | the first of `Area112_HookCells` whose x and z bytes are the cell's while the leader's pose byte is not 3; none, story flag `0x1C`, or the entry's flag: al 0. `Area112_MemberNearBoxes`: `ScriptFlags_Set40`, tail kind `0xA`, state `0xA`, sub-kind `0x15`, al 0. Else each set bit of the entry's bits byte - bits 0..3 clear, 4..7 set `Area112_HookFlags[bit & 3]` - then the entry's flag set, `Sound_PlayEffect(0x200)`, `Effect_HoldFlag1C(0xF)`, al 1 |
 | `0x4187C0` | `Area112_MemberNearBoxes` | `0x9D` | called by the cell hook | kCallee | al 1 when some member's next position (`+0x34 + +0xC * +9`, `+0x38 + +0x10 * +9`, wrapping) has its high words within one of `Area112_Boxes` (\|d\| below the half size; the absolute value as `cdq / xor / sub`); else al 0 |
 | `0x418860` | `Area112_EffectRun` | `0x12` | `Effect_KindHandlers[0xB2]` (`0x655618`) | kCallee | `jmp [Area112_EffectStates + Sprite_Current[1] * 4]` (the running effect record) |
@@ -297,7 +297,7 @@ stands recorders there. Shapes that repeat are one helper: the place tables
 (`ActiveMemberExtra`), and area 111's arrive edges (`Edge`). Kept as the
 originals: every re-read after a call (the running object, the active
 member, the script object and the focus object, the tail state after
-`Kind2_Place`, the answer after `Flags_Set`, `Cond_ByteFD` after
+`Kind2_Place`, the answer after `Flags_Set`, `Area_ZoneId` after
 `Flags_Clear`), the order of every call and store, each function's own
 rounding of a cell (down or toward 0), the 8-bit and 32-bit shift counts
 masked to 5 bits, the 16-bit and 8-bit bound tests, the sign extensions,
@@ -378,10 +378,10 @@ as areas 63, 64, 72 and 73's were; its call sites are the tool's less
   a high bit; counter 3 at the member's bit or beside; the tail at each
   state and beyond; the arrive hook's cell on one of the eight edges (the
   edge coordinate or one off, the other inside its span or one past either
-  end) or the final cell's high words, `Cond_ByteFD` 1 and beside; the
+  end) or the final cell's high words, `Area_ZoneId` 1 and beside; the
   helper's leader on a platform nibble 1..4. Area 112's member ids at each key
   and beside, a member count of 0; the step hook's high words on and beside
-  their three, `Cond_ByteFD` 3 and beside, the pose at 0 / 7 / 6 and
+  their three, `Area_ZoneId` 3 and beside, the pose at 0 / 7 / 6 and
   others; the cell hook's cell one of four or one off, the pose 3 or not;
   the boxes' members at each box's centre, half size and one inside; the
   effect record as the running object. Area 113's `0x9045F4` at 5, 6, 7 and
@@ -656,7 +656,7 @@ objects. Refused, though thinly: a stronger seed would pair them.
 | C81 | `Area111_TailGate` | 0x18 hold not tested | Area111_TailGate 506 |
 | C82 | `Area111_TailGate` | 0x15 FAWord 1 | Area111_TailGate 217 |
 | C83 | `Area111_ArriveHook` | clears 0x29 | Area111_ArriveHook 715 |
-| C84 | `Area111_ArriveHook` | Cond_ByteFD 2 | Area111_ArriveHook 729 |
+| C84 | `Area111_ArriveHook` | Area_ZoneId 2 | Area111_ArriveHook 729 |
 | C85 | `Area111_ArriveHook` | x >> 16 | Area111_ArriveHook 392 |
 | C86 | `Area111_ArriveHook` | edge 0x16 arms 4 | Area111_ArriveHook 57 |
 | C87 | `Area111_ArriveHook` | edge 0x30 span 0x1A | Area111_ArriveHook 1 |
@@ -681,13 +681,13 @@ objects. Refused, though thinly: a stronger seed would pair them.
 | C106 | `Area111_MarkCells` | (x1, z1) twice | Area111_MarkCells 8000 |
 | C107 | `Area111_MarkCells` | z1 + 0xB3 | Area111_MarkCells 8000 |
 | C108 | `Area111_Init` | clears 0x27 | Area111_Init 903 |
-| C109 | `Area111_Init` | Cond_ByteFD 2 | Area111_Init 2642 |
+| C109 | `Area111_Init` | Area_ZoneId 2 | Area111_Init 2642 |
 | C110 | `Area111_Init` | rows and columns swapped | Area111_Init 1750 |
 | C111 | `Area111_Init` | 27 grid bytes | Area111_Init 1737 |
 | C112 | `Area111_Init` | gate 0x51 | Area111_Init 606 |
 | C113 | `Area111_Init` | gate low 1 | Area111_Init 606 |
 | C114 | `Area111_Init` | open gate 0xC1 | Area111_Init 1144 |
-| C115 | `Area111_Init` | Cond_ByteFD 4 | Area111_Init 933 |
+| C115 | `Area111_Init` | Area_ZoneId 4 | Area111_Init 933 |
 | C116 | `Area111_Init` | (0xB, 8) 0x51 | Area111_Init 925 |
 | C117 | `Area111_Init` | flag inverted | Area111_Init 1750 |
 | D1 | `Area112_ChangeAreaByFlags` | flag 0x36 | Area112_ChangeAreaByFlags 8000 |
@@ -716,7 +716,7 @@ objects. Refused, though thinly: a stronger seed would pair them.
 | D24 | `Area112_ChoiceClearFlags` | 0x38 kept | Area112_ChoiceClearFlags 583 |
 | D25 | `Area112_ChoiceClearFlags` | sound 0x201 | Area112_ChoiceClearFlags 583 |
 | D26 | `Area112_ChoiceClearFlags` | message 0xFFFE | Area112_ChoiceClearFlags 7828 |
-| D27 | `Area112_StepHook` | Cond_ByteFD 2 | Area112_StepHook 3576 |
+| D27 | `Area112_StepHook` | Area_ZoneId 2 | Area112_StepHook 3576 |
 | D28 | `Area112_StepHook` | flag 0x34 | Area112_StepHook 2661 |
 | D29 | `Area112_StepHook` | row 14 | Area112_StepHook 1781 |
 | D30 | `Area112_StepHook` | x two wide | Area112_StepHook 20 |

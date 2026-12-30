@@ -31,7 +31,7 @@ unsigned char* Bank() { return At(::bof3::Img(Cond_Flags_addr) + 0xa0); }
 
 unsigned char& B(U address) { return move_script::At(address)[0]; }
 
-signed char TailState() { return AreaW0c_TailState; }
+signed char TailState() { return FieldTail_State; }
 
 }  // namespace
 
@@ -43,24 +43,24 @@ signed char TailState() { return AreaW0c_TailState; }
 extern "C" void __cdecl Area46_DropTail(void) {
     switch (TailState()) {
     case 0:
-        AreaW0c_TailState = 1;
+        FieldTail_State = 1;
         return;
     case 1:
         if (B(::bof3::Img(at::kDrop46.v)) != 2) return;
         AH_CALL(ScriptFlags_Clear40)();
         B(::bof3::Img(at::kDrop46.v)) = 0;
-        AreaW0a_TailKind = 0;
-        AreaW0c_TailState = 0;
+        FieldTail_Kind = 0;
+        FieldTail_State = 0;
         return;
     case 0xA:
         AH_CALL(Party_DropIn)(1);
-        AreaW0c_TailState = 0xB;
+        FieldTail_State = 0xB;
         return;
     case 0xB:
         if (B(::bof3::Img(at::kDrop46.v)) != 0) return;
         AH_CALL(ScriptFlags_Clear40)();
-        AreaW0a_TailKind = 0;
-        AreaW0c_TailState = 0;
+        FieldTail_Kind = 0;
+        FieldTail_State = 0;
         return;
     default:
         return;
@@ -70,17 +70,17 @@ extern "C" void __cdecl Area46_DropTail(void) {
 // original 0x408EB0 (Area_StepHook's handler for area 46): (x, z) 16.16
 // positions. z at most 0x218000 (signed), x's high word 0xE..0x10, and key
 // item 4 not held (KeyItem_Has): ScriptFlags_Set40, 0x903849 = 1, the mode
-// tail armed - kind 11, state 10 when the s8 Cond_ByteFA is 8 or more, else
+// tail armed - kind 11, state 10 when the s8 Scenario_Chapter is 8 or more, else
 // 0; al 1. Otherwise al 0.
 extern "C" unsigned char __cdecl Area46_StepHook(unsigned x, unsigned z) {
     if (static_cast<std::int32_t>(z) > 0x218000) return 0;
     if (static_cast<unsigned short>((x >> 16) - 0xE) >= 3) return 0;
     if (AH_CALL(KeyItem_Has)(4) != 0) return 0;
     AH_CALL(ScriptFlags_Set40)();
-    const signed char chapter = Cond_ByteFA;
+    const signed char chapter = Scenario_Chapter;
     B(::bof3::Img(at::kDrop46.v)) = 1;
-    AreaW0a_TailKind = 0xB;
-    AreaW0c_TailState = chapter >= 8 ? 0xA : 0;
+    FieldTail_Kind = 0xB;
+    FieldTail_State = chapter >= 8 ? 0xA : 0;
     return 1;
 }
 

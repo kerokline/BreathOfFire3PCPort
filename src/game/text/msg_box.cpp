@@ -857,7 +857,7 @@ extern "C" void __cdecl MsgBox_StatePrint(void) {
                 // L2 / R2 (docs/button-tests.md 3, DIV-0139).
                 const unsigned speed =
                     (static_cast<unsigned char>(Input_Held) & bof3x::input::sigma::Sigma(0x20)) ? 0 : 1;
-                auto row = ModeFlow_ConfigBytes;
+                auto row = Config_MessageSpeed;
                 const bool instant = msgbox::g_text_faster && row == 0;
                 if (msgbox::g_text_faster && row == 1) row = 0;   // Med. at Fast's delays
                 Msgbox_Delay = B(kSpeedTable + speed + row);

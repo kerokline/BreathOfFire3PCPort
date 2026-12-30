@@ -83,8 +83,8 @@ extern "C" void __cdecl Area128_ChoiceArmTail56(void) {
         return;
     }
     AH_CALL(ScriptFlags_Set40)();
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 0x38;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0xA;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 0x38;
+    B(::bof3::Img(FieldTail_State_addr)) = 0xA;
     SetMessage(0x49);
 }
 
@@ -108,7 +108,7 @@ extern "C" void __cdecl Area128_PlaceObject(void) {
 // story flag 0x89, Field_ChangeArea(0x79, 0x2A0000, 0x1A0000, 7), the tail
 // cleared; any other state nothing.
 extern "C" void __cdecl Area128_TailLeave56(void) {
-    const unsigned char state = B(::bof3::Img(AreaW0c_TailState_addr));
+    const unsigned char state = B(::bof3::Img(FieldTail_State_addr));
     if (state == 0) {
         if (Field_Request == 2) return;
         AH_CALL(ScriptFlags_Clear40)();
@@ -122,23 +122,23 @@ extern "C" void __cdecl Area128_TailLeave56(void) {
     } else {
         return;
     }
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 0;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 0;
+    B(::bof3::Img(FieldTail_State_addr)) = 0;
 }
 
 // original 0x41CBD0 (Field_ObjectTriggers id 61; object, flags): ScriptFlags_
 // Set40, tail kind 56 at state 0, the object's word +0x8A + 1; al 0.
 extern "C" unsigned char __cdecl Area128_Trigger61(unsigned char* object, unsigned char*) {
     AH_CALL(ScriptFlags_Set40)();
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 0x38;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 0x38;
+    B(::bof3::Img(FieldTail_State_addr)) = 0;
     AddWord(object + 0x8A, 1);
     return 0;
 }
 
 // original 0x41CC00 (+0x40, PSX 0x801F31D0): the previous area 0x79: story
 // flag 0x43 set, 0x42 cleared, the patch chain applied. Then, the chapter
-// (Cond_ByteFA, signed) above 10 and story flag 0x43 set: cells (0x1F, 0x39),
+// (Scenario_Chapter, signed) above 10 and story flag 0x43 set: cells (0x1F, 0x39),
 // (0x20, 0x39) = 0xC0 and (0x1F, 0x3A), (0x20, 0x3A) = 0xA1.
 extern "C" void __cdecl Area128_InitPatches(void) {
     if (Word(Mem(::bof3::Img(Area_Previous_addr))) == 0x79) {
@@ -146,7 +146,7 @@ extern "C" void __cdecl Area128_InitPatches(void) {
         AH_CALL(Flags_Clear)(StoryFlags(), 0x42);
         ApplyPatchChain();
     }
-    if (Cond_ByteFA <= 10) return;
+    if (Scenario_Chapter <= 10) return;
     if (AH_CALL(Flags_Test)(StoryFlags(), 0x43) == 0) return;
     AH_CALL(AreaMap_SetByte)(0x1F, 0x39, 0xC0);
     AH_CALL(AreaMap_SetByte)(0x20, 0x39, 0xC0);

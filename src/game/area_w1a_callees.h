@@ -29,9 +29,9 @@ constexpr ::bof3::image::Va kMessage{0x7DEE48};
 // kAnswerMark: now AreaW0c_AnswerMark (symbols.toml).
 // The field-frame mode bytes: the tail kind Field_ModeTailRun runs by
 // (Field_ModeTailKinds 0x662CE8), its state, a sub-kind.
-// kTailKind: now AreaW0a_TailKind (symbols.toml).
-// kTailState: now AreaW0c_TailState (symbols.toml).
-// kTailSub: now AreaW0c_TailSub (symbols.toml).
+// kTailKind: now FieldTail_Kind (symbols.toml).
+// kTailState: now FieldTail_State (symbols.toml).
+// kTailSub: now FieldTail_Arg (symbols.toml).
 // Field_ScriptFlags' high byte (the original ors 0x10 into it as a byte).
 constexpr ::bof3::image::Va kScriptFlagsHigh{0x9039A3};
 // The movement script's counters 0 and 1 (MoveScript_CounterOps).
@@ -58,7 +58,7 @@ constexpr ::bof3::image::Va kKeyItems{0x904554};
 constexpr unsigned kKeyItemCount = 0x20;
 // A sprite pointer after Camera_ShiftY (scena_sc7_callees.h's kFocusObject).
 constexpr ::bof3::image::Va kFocusObject{0x903804};
-// Cond_ByteFD's value on entry (mode_flow_callees.h's kLastZone).
+// Area_ZoneId's value on entry (mode_flow_callees.h's kLastZone).
 constexpr ::bof3::image::Va kEntryZone{0x905E68};
 // The leader's record (Party_Members): its +8 (direction), +0x89; records 1, 2.
 constexpr ::bof3::image::Va kLeader{0x802D40};

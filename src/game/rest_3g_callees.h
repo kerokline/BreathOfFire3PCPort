@@ -59,8 +59,8 @@ constexpr ::bof3::image::Va kPanelVertices{0x65ED30};     // 8 vertices of three
 constexpr ::bof3::image::Va kPanelVerticesEnd{0x65ED48};
 
 // --- game modes 8..11 --------------------------------------------------------------
-// kModeCounter: now Rest4a_CountF (symbols.toml). dword: mode 8's entry counts it
-// kBankByte: now AreaW0b_PartySet (symbols.toml). u8: bit 7 set on leaving; its low 7 bits + 0x2C2 the sound bank
+// kModeCounter: now Tally_FishingSessions (symbols.toml). dword: mode 8's entry counts it
+// kBankByte: now PartySet_Current (symbols.toml). u8: bit 7 set on leaving; its low 7 bits + 0x2C2 the sound bank
 // kMusicTrack: now Music_Track (symbols.toml). Music_Track (u8)
 // kMusicPlaying: now Area_MusicTrack (symbols.toml). u8: the track compared with it
 // kReturnArea: now Area_Previous (symbols.toml). u16: the area mode 8 goes back to
@@ -69,7 +69,7 @@ constexpr ::bof3::image::Va kReturnZ{0x7E0920};           // dword: its z
 // kFlags2: now Field_ScriptFlags2 (symbols.toml). Field_ScriptFlags2 (u16)
 // kEdgeBits: now Field_StepCount (symbols.toml). Field_StepCount (u16)
 // kYaw: now Camera_Angles (symbols.toml). Camera_Angles[0] (u16)
-// kPitch: now Cond_AngleFB (symbols.toml). Cond_AngleFB (u16)
+// kPitch: now Camera_Yaw (symbols.toml). Camera_Yaw (u16)
 
 // --- area 0xBD's view (AreaMap_FrameAreaBD and its build) --------------------------------
 // kAnglesDrawn: now Camera_AnglesDrawn (symbols.toml). Camera_AnglesDrawn: two dwords

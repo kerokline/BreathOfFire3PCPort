@@ -29,7 +29,7 @@ constexpr std::uint32_t kPairsEnd = 0x9048B0;
 constexpr std::uint32_t kRecords = 0x9048B0;         // 8 x 8 bytes: +0 kind, +1 key, +3 counted, dword +4 the tally
 // kStoryFlags: now Cond_Flags[0xa0] (symbols.toml). Cond_Flags row 0x14: the story flags
 constexpr std::uint32_t kTallyBits = 0x904654;       // a bit array (bit 4 at +0 and at +3 tested)
-// kTallyByte: now AreaW1c_Byte9045FB (symbols.toml). u8: counted up to 0x1E
+// kTallyByte: now Master4_BattleCount (symbols.toml). u8: counted up to 0x1E
 // kTallyDword: now Commu_ClearBuildBattles (symbols.toml). u32: the count toward the next story flag
 // kTallyA: now Rest4a_StampLevelLit (symbols.toml). u32: Records_CountUnpaired's counter for key 1
 // kTallyB: now Rest4a_StampLevelDark (symbols.toml). u32: its counter for key 0
@@ -63,8 +63,8 @@ constexpr std::uint32_t kScriptFlags2 = 0x905BA4;    // Field_ScriptFlags2
 // kKind2Z: now Field_Kind2Z (symbols.toml). Field_Kind2Z / X
 // kKind2X: now Field_Kind2X (symbols.toml).
 // kKind2Hold: now Field_Kind2Hold (symbols.toml). Field_Kind2Hold
-// kF3Divisor: now MoveScript_F3Divisor (symbols.toml). MoveScript_F3Divisor (u16)
-// kFaWord: now MoveScript_FAWord (symbols.toml). MoveScript_FAWord (u16)
+// kF3Divisor: now MapView_FollowStep (symbols.toml). MapView_FollowStep (u16)
+// kFaWord: now MapView_FollowRise (symbols.toml). MapView_FollowRise (u16)
 constexpr std::uint32_t kElevation = 0x929F1C;       // MapView_Elevation (u16)
 // kGameStep: now Game_Step (symbols.toml). Game_Step (u16)
 // kVertexScratch: now Prim_VertexScratch (symbols.toml). Prim_VertexScratch: three SVECTORs
@@ -82,11 +82,11 @@ constexpr std::uint32_t kTextScratch = 0x904BA0;
 // kTriggers: now WorldMap_FieldHooks[0xb] (symbols.toml). Field_ObjectTriggers - 4: entry n of object +0x86 is Field_ObjectTriggers[n - 1]
 
 // --- the field tail -----------------------------------------------------------------------
-// kTailKind: now AreaW0a_TailKind (symbols.toml). s8: Field_ModeTailKinds' index
-// kTailState: now AreaW0c_TailState (symbols.toml). s8: the tail kind's state
-// kTailArg: now AreaW0c_TailSub (symbols.toml). u8: its argument
+// kTailKind: now FieldTail_Kind (symbols.toml). s8: Field_ModeTailKinds' index
+// kTailState: now FieldTail_State (symbols.toml). s8: the tail kind's state
+// kTailArg: now FieldTail_Arg (symbols.toml). u8: its argument
 constexpr std::uint32_t kTailTimer = 0x9039F6;       // u16
-// kPartySet: now AreaW0b_PartySet (symbols.toml). u8: the current party set (bit 7 set by the bank load)
+// kPartySet: now PartySet_Current (symbols.toml). u8: the current party set (bit 7 set by the bank load)
 constexpr std::uint32_t kDropInTable = 0x662DE8;     // u8 per argument: Party_DropIn's entry
 constexpr std::uint32_t kCounterB = 0x90384B;        // the chapters' counter byte the drop-in waits on
 // kPassFlags: now Draw_PassFlags (symbols.toml). Draw_PassFlags

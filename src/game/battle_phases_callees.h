@@ -69,7 +69,7 @@ constexpr ::bof3::image::Va kTurnCounter{0x904B90};   // dword, 1 at the start (
 constexpr ::bof3::image::Va kB98{0x904B98};           // u16
 constexpr ::bof3::image::Va kTextRecord0{0x904CE0};   // Text_Records[0], 32 bytes
 // kBattleMusic: now Game_AreaNumber (symbols.toml). u16: + 0x15D is the DAT file Battle_Init loads
-// kEFE: now MoveScript_FAWord (symbols.toml). u16
+// kEFE: now MapView_FollowRise (symbols.toml). u16
 // The party's working records (Party_Members, 0x14C each) and the enemy objects.
 // kMembers: now Party_Members (symbols.toml).
 constexpr std::uint32_t kMemberSize = 0x14C;

@@ -207,7 +207,7 @@ rounds each, with no harness edits; what the harness lacks is built in
   the entries `Weretiger_ResetMapView` clears - the whole 0x24000 bytes
   exceed the harness's state; the streak pool, its current record and the
   ring phases; the six CLUT strip ranges the spells write; `AreaMap_Word1E`,
-  `MapView_ScrollX` / `_ElevationOffset`, `MoveScript_FAWord`,
+  `MapView_ScrollX` / `_ElevationOffset`, `MapView_FollowRise`,
   `DrawTable_Count`, `MapView_CellItems`, `DrawItemPool_Free` and `_Top`.
   35,208 bytes of state in 29 regions.
 - **Seed:** `0x684788` at a pool record; each dispatcher inside its table;

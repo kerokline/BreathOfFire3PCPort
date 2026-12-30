@@ -223,7 +223,7 @@ unsigned char Scene2Body() {
         }
         PassFlags(0x1F);
         Camera_Angles[0] = 0xFCA6;
-        SetWord(At(::bof3::Img(Cond_AngleFB_addr)), 0x74);
+        SetWord(At(::bof3::Img(Camera_Yaw_addr)), 0x74);
         Camera_Distance = 0x400;
         SH_CALL(MapView_SetElevation)(0x100);
         const unsigned char c = C0();
@@ -394,7 +394,7 @@ extern "C" void __cdecl Scena04_Start(void) {
 // 0x36, 0x41); then state 2.
 extern "C" void __cdecl Scena04_EnterArea(void) {
     if (Area() == 0x28) {
-        if (Cond_ByteFD == 7 && !Flag(3)) {
+        if (Area_ZoneId == 7 && !Flag(3)) {
             SetFlag(3);
             ClearCounters();
             SH_CALL(Music_FadeOutStop)(8);
@@ -428,7 +428,7 @@ extern "C" void __cdecl Scena04_EnterArea(void) {
         }
     }
     if (Area() == 0x30) {
-        if (Cond_ByteFD != 3) {
+        if (Area_ZoneId != 3) {
             MoveScript_PartyRecords[0x62] = 2;
             return;
         }

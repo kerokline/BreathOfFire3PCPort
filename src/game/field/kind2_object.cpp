@@ -141,7 +141,7 @@ std::int32_t __cdecl StubElevation(std::int32_t x, std::int32_t z) {
     const std::uint32_t h = Hash();
     if (h % 3 == 0) rv::As<records::SpriteObject>(k)->height = static_cast<std::int32_t>(Hash(1));
     if (h % 4 == 0) MapView_Elevation = static_cast<std::int32_t>(Hash(2));
-    if (h % 5 == 0) MoveScript_F3Divisor = static_cast<short>(1 + Hash(3) % 0x80);
+    if (h % 5 == 0) MapView_FollowStep = static_cast<short>(1 + Hash(3) % 0x80);
     if (h % 7 == 0) k[0x80] = static_cast<unsigned char>(Hash(4));
     if (h % 11 == 0) Shift(5);
     if (h % 13 == 0) { k[8] = static_cast<unsigned char>(Hash(7)); k[2] = static_cast<unsigned char>(Hash(8)); k[0x87] = static_cast<unsigned char>(Hash(9)); }
@@ -212,8 +212,8 @@ const Region kRegions[] = {
     {Address(rv::Bytes(&Sprite_Kind2)), sizeof(records::SpriteObject)},
     {Address(&Field_Kind2Z), 8},   // Field_Kind2Z, then Field_Kind2X
     {Address(&Field_Kind2Hold), 1},
-    {Address(&MoveScript_F3Divisor), 2},
-    {Address(&MoveScript_FAWord), 2},
+    {Address(&MapView_FollowStep), 2},
+    {Address(&MapView_FollowRise), 2},
     {Address(&MapView_Elevation), 4},
     {Address(&Field_Request), 1},
 };
@@ -333,7 +333,7 @@ void SelfTest(void* const (&theirs)[kCount]) {
         if (Often()) rv::As<records::SpriteObject>(o)->step_y = 0;
         if (Next() % 2) Field_Kind2Hold = 0;
         if (Next() % 2) Field_Request = 2;
-        MoveScript_F3Divisor = static_cast<short>(Next());
+        MapView_FollowStep = static_cast<short>(Next());
         SeedDistance();
         Capture(input);
         unsigned char* const saved_descriptor = Area_Descriptors[input.area];

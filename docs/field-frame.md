@@ -157,7 +157,7 @@ callees` in `symbols.toml`), all `hypothesis`:
 | `0x494030` | `Effect_RunObjects` | the 20 `Effect_Objects` through `[0x655350 + +5 * 4]` |
 | `0x455250` | `Field_RunSlots` | 8 records of 0x10 at `0x9035C0`, `0x455300(i)` for each with bit 0 |
 | `0x454AD0` | `MoveScript_TintFrame` | walks `MoveScript_TintRecords`; its head only |
-| `0x56D690` | `Field_ModeDispatch` | `call [[0x662C80 + Cond_ByteFA * 4]]`, tail `jmp 0x56D8B0` |
+| `0x56D690` | `Field_ModeDispatch` | `call [[0x662C80 + Scenario_Chapter * 4]]`, tail `jmp 0x56D8B0` |
 | `0x59E230` | `Field_RunTaskRecords` | 22 records of 0x24 at `0x803160`, three passes by `+0xF`, a local table of nine |
 
 New data: `Field_ObjectHandlers` (`0x65F5F8`, 11 entries, then data),

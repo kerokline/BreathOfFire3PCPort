@@ -9,7 +9,7 @@
 //
 // Two dispatches are not calls to a named function:
 //   - Scenario_StepHook / Scenario_ArriveHook call through the chapter's
-//     record, at::kChapterHooks indexed by Cond_ByteFA sign-extended; ours
+//     record, at::kChapterHooks indexed by Scenario_Chapter sign-extended; ours
 //     reads the table through g.chapter_hooks, the fuzz points it (and the
 //     copies' operand) at records of its own.
 //   - Area_StepHook / Area_ArriveHook pick one of 38 / 8 per-area handlers by
@@ -46,8 +46,8 @@ constexpr std::uint32_t kMemberPositions = 0x7E06E0; // x, z dwords per member, 
 inline auto& kExitX = SharedScratch.d_10;           // dword, the second
 constexpr std::uint32_t kExitX_addr = SharedScratch_addr + 0x10; // kExitX's address, for the raw accessors that take one
 // kExitZ: now AreaEntry_PendingZ (symbols.toml). dword, the third
-// kTalkMode: now AreaW0a_TailKind (symbols.toml). u8, set to 0x37 / 0x1B by Field_LeaderCellEvent
-// kCellCycle: now AreaW0b_MapMode (symbols.toml). u8, 0..2
+// kTalkMode: now FieldTail_Kind (symbols.toml). u8, set to 0x37 / 0x1B by Field_LeaderCellEvent
+// kCellCycle: now WorldMap_HudMode (symbols.toml). u8, 0..2
 constexpr std::uint32_t kReturnPoint = 0x904148;     // x, z dwords, the area word at +8, a counter byte at +0xA
 // kStoryFlags: now Cond_Flags[0xa0] (symbols.toml). Cond_Flags + 0xA0 (item_use_callees.h)
 constexpr std::uint32_t kPlacedFlags = 0x9040CC;     // the bits EventOp_9x tests by sprite +5 (PSX 0x80144FC0)
@@ -62,7 +62,7 @@ constexpr std::uint32_t kCellDelta = 0x66971C;       // s8 x, z per direction, 2
 constexpr std::uint32_t kStepSounds = 0x660960;      // u16 per byte 0x903851
 constexpr std::uint32_t kSwapKinds = 0x660A34;       // three bytes Party_CanSwap looks a member's +2 up in
 constexpr std::uint32_t kFacingPose = 0x660A38;      // u8 per Field_State +0x89
-constexpr std::uint32_t kChapterHooks = 0x662C80;    // a record pointer per chapter (Cond_ByteFA): +8 step, +0xC arrive
+constexpr std::uint32_t kChapterHooks = 0x662C80;    // a record pointer per chapter (Scenario_Chapter): +8 step, +0xC arrive
 // The scratch words (SharedScratch 0x903850 and after, PSX 0x1F800000).
 inline auto& kScratch = SharedScratch;  // u16 / u8: the count, a found cell's x, the slope flag
 constexpr std::uint32_t kScratch_addr = SharedScratch_addr; // kScratch's address, for the raw accessors that take one

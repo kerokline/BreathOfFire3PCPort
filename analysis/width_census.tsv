@@ -505,7 +505,7 @@ site	src/game/area/world_map_fuzz.cpp	407	narrow_call	func_ours	fuzz	code	Addr	g
 site	src/game/area/world_map_fuzz.cpp	410	narrow_call	object_ours	fuzz	g_step_table	Addr	const U table = Addr(g_step_table);
 site	src/game/area/world_map_fuzz.cpp	444	fmt_place	word	fuzz	(unsigned)ret_ours	%08X	std::snprintf(why, sizeof why, "the result %08X, the original %08X", (unsigned)ret_ours,
 site	src/game/area/world_map_fuzz.cpp	444	fmt_place	word	fuzz	(unsigned)ret_theirs	%08X	std::snprintf(why, sizeof why, "the result %08X, the original %08X", (unsigned)ret_ours,
-site	src/game/area/world_map_fuzz.cpp	475	narrow_call	object_ours	fuzz	g_object	Addr	const Region regions[] = {{Addr(g_object), sizeof g_object}, {AreaW0b_MapMode_addr, 1}};
+site	src/game/area/world_map_fuzz.cpp	475	narrow_call	object_ours	fuzz	g_object	Addr	const Region regions[] = {{Addr(g_object), sizeof g_object}, {WorldMap_HudMode_addr, 1}};
 site	src/game/area/world_map_fuzz.cpp	479	narrow_call	object_ours	fuzz	g_object	Addr	PutLong(At(kSpriteCurrent), Addr(g_object));
 site	src/game/area/world_map_fuzz.cpp	505	narrow_call	object_ours	fuzz	g_packets	Addr	const Region regions[] = {{Addr(g_packets), sizeof g_packets}, {kPacketNext, 4}, {kPassFlags, 1},
 site	src/game/area/world_map_fuzz.cpp	512	narrow_call	object_ours	fuzz	g_packets	Addr	PutLong(At(kPacketNext), Addr(g_packets) + (Next() % 2 ? 0 : 4));
@@ -2323,8 +2323,8 @@ site	src/game/effect/effect_kind_18_sub_61.cpp	55	low32	helper_def	live	p	Low32	
 site	src/game/effect/effect_kind_18_sub_61.cpp	89	narrow_call	image_local	live	r	AddressOf	return AddressOf(r);
 site	src/game/effect/effect_kind_18_sub_61.cpp	101	narrow_call	image	live	EffectKind18Sub61_Steps	AddressOf	step, (unsigned)EffectKind18Sub61_Steps_count, (unsigned)AddressOf(EffectKind18Sub61_Steps));
 site	src/game/effect/effect_kind_18_sub_61.cpp	102	narrow_call	image	live	EffectKind18Sub61_Steps	AddressOf	CodeFn(Handler, UL(AddressOf(EffectKind18Sub61_Steps) + 4 * step))();
-site	src/game/effect/effect_kind_18_sub_61.cpp	678	narrow_call	image	live	&Cond_AngleFB	AddressOf	const U sn = static_cast<U>(SH_CALL(Math_Sin)(S16(AddressOf(&Cond_AngleFB)) + 0x200));
-site	src/game/effect/effect_kind_18_sub_61.cpp	682	narrow_call	image	live	&Cond_AngleFB	AddressOf	const U cs = static_cast<U>(SH_CALL(Math_Cos)(S16(AddressOf(&Cond_AngleFB)) + 0x200));
+site	src/game/effect/effect_kind_18_sub_61.cpp	678	narrow_call	image	live	&Camera_Yaw	AddressOf	const U sn = static_cast<U>(SH_CALL(Math_Sin)(S16(AddressOf(&Camera_Yaw)) + 0x200));
+site	src/game/effect/effect_kind_18_sub_61.cpp	682	narrow_call	image	live	&Camera_Yaw	AddressOf	const U cs = static_cast<U>(SH_CALL(Math_Cos)(S16(AddressOf(&Camera_Yaw)) + 0x200));
 site	src/game/effect/effect_kind_18_sub_64.cpp	47	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
 site	src/game/effect/effect_kind_18_sub_64.cpp	125	narrow_call	image	live	EffectKind18Sub64_States	AddressOf	DispatchEffect6d(" ", AddressOf(EffectKind18Sub64_States), EffectKind18Sub64_States_count);
 site	src/game/effect/effect_kind_18_sub_65.cpp	45	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
@@ -3350,8 +3350,8 @@ site	src/game/field/kind2_object.cpp	119	narrow_call	image	live	Sprite_Current	A
 site	src/game/field/kind2_object.cpp	212	narrow_call	image_local	live	rv::Bytes(&Sprite_Kind2)	Address	{Address(rv::Bytes(&Sprite_Kind2)), sizeof(records::SpriteObject)},
 site	src/game/field/kind2_object.cpp	213	narrow_call	image	live	&Field_Kind2Z	Address	{Address(&Field_Kind2Z), 8},
 site	src/game/field/kind2_object.cpp	214	narrow_call	image	live	&Field_Kind2Hold	Address	{Address(&Field_Kind2Hold), 1},
-site	src/game/field/kind2_object.cpp	215	narrow_call	image	live	&MoveScript_F3Divisor	Address	{Address(&MoveScript_F3Divisor), 2},
-site	src/game/field/kind2_object.cpp	216	narrow_call	image	live	&MoveScript_FAWord	Address	{Address(&MoveScript_FAWord), 2},
+site	src/game/field/kind2_object.cpp	215	narrow_call	image	live	&MapView_FollowStep	Address	{Address(&MapView_FollowStep), 2},
+site	src/game/field/kind2_object.cpp	216	narrow_call	image	live	&MapView_FollowRise	Address	{Address(&MapView_FollowRise), 2},
 site	src/game/field/kind2_object.cpp	217	narrow_call	image	live	&MapView_Elevation	Address	{Address(&MapView_Elevation), 4},
 site	src/game/field/kind2_object.cpp	218	narrow_call	image	live	&Field_Request	Address	{Address(&Field_Request), 1},
 site	src/game/field/kind2_object.cpp	285	narrow_call	image_local	live	table	Address	disp = Address(table);
@@ -3558,11 +3558,11 @@ site	src/game/field/move_cmds_fuzz.cpp	245	narrow_call	image_local	fuzz	rv::Byte
 site	src/game/field/move_cmds_fuzz.cpp	246	narrow_call	image_local	fuzz	rv::Bytes(Sprite_Objects)	Address	{Address(rv::Bytes(Sprite_Objects)), (Sprite_Objects_count * sizeof(records::SpriteObject))},
 site	src/game/field/move_cmds_fuzz.cpp	247	narrow_call	image_local	fuzz	rv::Bytes(Sprite_ObjectsExtra)	Address	{Address(rv::Bytes(Sprite_ObjectsExtra)), (Sprite_ObjectsExtra_count * sizeof(records::SpriteObject))},
 site	src/game/field/move_cmds_fuzz.cpp	248	narrow_call	image	fuzz	MoveScript_PartyRecords	Address	{Address(MoveScript_PartyRecords), MoveScript_PartyRecords_count},
-site	src/game/field/move_cmds_fuzz.cpp	249	narrow_call	image	fuzz	&MoveScript_F3Divisor	Address	{Address(&MoveScript_F3Divisor), 2},
+site	src/game/field/move_cmds_fuzz.cpp	249	narrow_call	image	fuzz	&MapView_FollowStep	Address	{Address(&MapView_FollowStep), 2},
 site	src/game/field/move_cmds_fuzz.cpp	250	narrow_call	image	fuzz	&Game_AreaNumber	Address	{Address(&Game_AreaNumber), 4},
 site	src/game/field/move_cmds_fuzz.cpp	251	narrow_call	image	fuzz	&Field_Kind2Z	Address	{Address(&Field_Kind2Z), 8},
 site	src/game/field/move_cmds_fuzz.cpp	254	narrow_call	image	fuzz	&Field_MemberCount	Address	{Address(&Field_MemberCount), 1},
-site	src/game/field/move_cmds_fuzz.cpp	255	narrow_call	image	fuzz	&Cond_ByteFA	Address	{Address(&Cond_ByteFA), 0x12},
+site	src/game/field/move_cmds_fuzz.cpp	255	narrow_call	image	fuzz	&Scenario_Chapter	Address	{Address(&Scenario_Chapter), 0x12},
 site	src/game/field/move_cmds_fuzz.cpp	314	narrow_call	image_local	fuzz	rv::Bytes(&Sprite_Kind2)	Address	const std::uint32_t k2 = Address(rv::Bytes(&Sprite_Kind2)), trio = Address(rv::Bytes(Party_Members));
 site	src/game/field/move_cmds_fuzz.cpp	314	narrow_call	image_local	fuzz	rv::Bytes(Party_Members)	Address	const std::uint32_t k2 = Address(rv::Bytes(&Sprite_Kind2)), trio = Address(rv::Bytes(Party_Members));
 site	src/game/field/move_cmds_fuzz.cpp	315	narrow_call	image_local	fuzz	rv::Bytes(Sprite_Objects)	Address	const std::uint32_t objects = Address(rv::Bytes(Sprite_Objects)), extra = Address(rv::Bytes(Sprite_ObjectsExtra));
@@ -3599,8 +3599,8 @@ site	src/game/field/move_groups.cpp	271	narrow_call	image	live	MoveScript_TintRe
 site	src/game/field/move_groups.cpp	272	narrow_call	image	live	MoveScript_PartyRecords	Address	{Address(MoveScript_PartyRecords), MoveScript_PartyRecords_count},
 site	src/game/field/move_groups.cpp	274	narrow_call	image	live	&Field_Kind2Z	Address	{Address(&Field_Kind2Z), 8},
 site	src/game/field/move_groups.cpp	275	narrow_call	image	live	&Field_ScriptFlags	Address	{Address(&Field_ScriptFlags), 2},
-site	src/game/field/move_groups.cpp	276	narrow_call	image	live	&MoveScript_F3Divisor	Address	{Address(&MoveScript_F3Divisor), 2},
-site	src/game/field/move_groups.cpp	277	narrow_call	image	live	&MoveScript_FAWord	Address	{Address(&MoveScript_FAWord), 2},
+site	src/game/field/move_groups.cpp	276	narrow_call	image	live	&MapView_FollowStep	Address	{Address(&MapView_FollowStep), 2},
+site	src/game/field/move_groups.cpp	277	narrow_call	image	live	&MapView_FollowRise	Address	{Address(&MapView_FollowRise), 2},
 site	src/game/field/move_groups.cpp	278	narrow_call	image	live	&Field_Request	Address	{Address(&Field_Request), 1},
 site	src/game/field/move_groups.cpp	279	narrow_call	image	live	&Transition_Busy	Address	{Address(&Transition_Busy), 2},
 site	src/game/field/move_groups.cpp	280	narrow_call	image	live	&Field_Kind2Hold	Address	{Address(&Field_Kind2Hold), 1},

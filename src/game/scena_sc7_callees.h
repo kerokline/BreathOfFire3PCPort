@@ -22,7 +22,7 @@ constexpr std::uint32_t kState = 0x8034E2;        // s8: the chapter's state (0 
 // kRun: now MoveScript_Var7 (symbols.toml). s8: MoveScript_Var7, the scene the run plays
 // kStep: now MoveScript_PartyRecords[0x65] (symbols.toml). u8: the scene's step
 // kTimer: now MoveScript_PartyRecords[0x66] (symbols.toml). u16: the scene's timer
-// kByteFD: now Cond_ByteFD (symbols.toml). Cond_ByteFD
+// kByteFD: now Area_ZoneId (symbols.toml). Area_ZoneId
 constexpr std::uint32_t kCounters = 0x903848;     // four script counter bytes, cleared as a dword by chapter 8
 constexpr std::uint32_t kCounter0 = 0x903848;
 constexpr std::uint32_t kCounter1 = 0x903849;
@@ -56,14 +56,14 @@ constexpr std::uint32_t kMessage = 0x7DEE48;      // u16: the message id last op
 // kKind2Z: now Field_Kind2Z (symbols.toml). Field_Kind2Z, s32
 // kKind2Hold: now Field_Kind2Hold (symbols.toml). Field_Kind2Hold
 // kLoadByte: now FieldMenu_DirectTactics (symbols.toml). u8 set 1 by chapter 8 run 11 (Gfx_UnpackNext +0x34)
-// kF3Divisor: now MoveScript_F3Divisor (symbols.toml). MoveScript_F3Divisor, u16
+// kF3Divisor: now MapView_FollowStep (symbols.toml). MapView_FollowStep, u16
 // kMoveSpeeds: now Field_MoveSpeeds (symbols.toml). Field_MoveSpeeds (bytes +4 and +5 read)
 // kCamDistance: now Camera_Distance (symbols.toml). Camera_Distance, u16
 // kShiftY: now Camera_ShiftY (symbols.toml). Camera_ShiftY, s16
 constexpr std::uint32_t kFocusObject = 0x903804;  // a sprite pointer after Camera_ShiftY: chapter 8 runs 7 and 8 read through it
 // kYaw: now Camera_Angles (symbols.toml). Camera_Angles[0], s16
 // kAngleY: now Camera_Angles[1] (symbols.toml). Camera_Angles[1], s16
-constexpr std::uint32_t kPitch = 0x929ECC;        // Camera_Angles[2] (Cond_AngleFB's low half), s16
+constexpr std::uint32_t kPitch = 0x929ECC;        // Camera_Angles[2] (Camera_Yaw's low half), s16
 // kRedraw: now MapView_Redraw (symbols.toml). MapView_Redraw
 // kMusicTrack: now Music_Track (symbols.toml). Music_Track
 // kMemberCount: now Field_MemberCount (symbols.toml). Field_MemberCount, u8

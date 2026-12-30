@@ -59,7 +59,7 @@ struct Places {
     std::uint32_t current;     // Sprite_Current (PSX: the scratchpad's work pointer 0x1F800044)
     std::uint32_t flags2;      // Field_ScriptFlags2, u16 (PSX 0x8014625A: both write bit 0x1000 at the
                                // twins US 0x801B2B6C / PC 0x52F490, `and word ptr [0x905ba4], 0xefff`)
-    std::uint32_t mono;        // Rest4f_Setting3, the options' Sound row: Stereo 0 / Mono 1 (PSX 0x80144951)
+    std::uint32_t mono;        // Config_SoundMono, the options' Sound row: Stereo 0 / Mono 1 (PSX 0x80144951)
     std::uint32_t gate;        // Rest4f_Setting5C (PSX 0x80144954, B8's gate; the config block 0x80144950..56
                                // is the PC's 0x903A58..5E, both zeroed at start-up)
     std::uint32_t kind2_x;     // Field_Kind2X (PSX 0x80149308: op D0 at US 0x801AB5F4 passes it as the x)
@@ -76,7 +76,7 @@ struct Places {
     std::uint32_t fade_stops;  // Music_FadeStops
 };
 const Places kPlaces = {
-    ::bof3::Img(Sound_Banks_addr),   ::bof3::Img(Sprite_Current_addr), ::bof3::Img(Field_ScriptFlags2_addr), ::bof3::Img(Rest4f_Setting3_addr), ::bof3::Img(Rest4f_Setting5C_addr),
+    ::bof3::Img(Sound_Banks_addr),   ::bof3::Img(Sprite_Current_addr), ::bof3::Img(Field_ScriptFlags2_addr), ::bof3::Img(Config_SoundMono_addr), ::bof3::Img(Rest4f_Setting5C_addr),
     ::bof3::Img(Field_Kind2X_addr),  ::bof3::Img(Field_Kind2Z_addr),   ::bof3::Img(Sprite_Objects_addr),     ::bof3::Img(Party_Members_addr),         ::bof3::Img(Music_Track_addr),
     ::bof3::Img(Music_LoadedTrack_addr), ::bof3::Img(Music_File_addr), ::bof3::Img(Music_FileSize_addr),     ::bof3::Img(Music_FileLoops_addr), ::bof3::Img(Music_Volume_addr),
     ::bof3::Img(Music_FadeCount_addr), ::bof3::Img(Music_FadeStops_addr),

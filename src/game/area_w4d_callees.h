@@ -23,9 +23,9 @@ namespace at {
 constexpr ::bof3::image::Va kMessage{0x7DEE48};
 // The field-frame mode bytes: the tail kind Field_ModeTailRun runs by
 // (Field_ModeTailKinds 0x662CE8), its state (s8), a sub-kind, a word timer.
-// kTailKind: now AreaW0a_TailKind (symbols.toml).
-// kTailState: now AreaW0c_TailState (symbols.toml).
-// kTailSub: now AreaW0c_TailSub (symbols.toml).
+// kTailKind: now FieldTail_Kind (symbols.toml).
+// kTailState: now FieldTail_State (symbols.toml).
+// kTailSub: now FieldTail_Arg (symbols.toml).
 constexpr ::bof3::image::Va kTailTimer{0x9039F6};
 // The movement script's counters 0 and 3 (MoveScript_CounterOps).
 constexpr ::bof3::image::Va kCounter0{0x903848};
@@ -65,7 +65,7 @@ constexpr unsigned kFacilityBytes = 6;
 // Sprite_Kind2 +0x38 (its z), and MapView_Origin's second word.
 // kKind2Z: now Sprite_Kind2.z (symbols.toml).
 // kOriginY: now MapView_Origin[1] (symbols.toml).
-// Camera_Angles (three words; the third is Cond_AngleFB's low word) and
+// Camera_Angles (three words; the third is Camera_Yaw's low word) and
 // Camera_Distance.
 // kCameraAngles: now Camera_Angles (symbols.toml).
 // kCameraDistance: now Camera_Distance (symbols.toml).
@@ -112,7 +112,7 @@ constexpr unsigned kArea175ScriptCount = 14;
 // 0x904A90, 0x937F80, 0x9046B0..0x9046CE) through 0x45E6B0 / 0x4560D0 /
 // 0x455F40 / 0x4561A0 (read 2026-09-28 to 0x4554F8; the rest is its
 // owner's). Area 179's init (shared by areas 175..185) calls it when
-// Cond_ByteFA is above 7.
+// Scenario_Chapter is above 7.
 constexpr ::bof3::image::CodeVa kFieldReset{bof3::addr::CommuSim_AreaEnter};   // the value unchanged, the fuzz keys stand
 
 }  // namespace at

@@ -205,14 +205,14 @@ U MovesCurrent(const U*, U answer) {
 U MovesFocus(const U*, U answer) {
     const U n = ah::Noise();
     if (n & 1) ah::SetPointer(AreaW1a_FocusObject_addr, SomeRecord(n >> 8));
-    if ((n & 6) == 2) B(AreaW0c_TailState_addr) = static_cast<unsigned char>(n >> 16);
+    if ((n & 6) == 2) B(FieldTail_State_addr) = static_cast<unsigned char>(n >> 16);
     return answer;
 }
 // Msg_OpenScript moves the tail state half the time (area 131's tail kind 34
 // reads it again after the call to count it on).
 U MovesTailState(const U*, U answer) {
     const U n = ah::Noise();
-    if (n & 1) B(AreaW0c_TailState_addr) = static_cast<unsigned char>(n >> 8);
+    if (n & 1) B(FieldTail_State_addr) = static_cast<unsigned char>(n >> 8);
     return answer;
 }
 // AreaMap_Elevation moves the effect records' x now and then (area 132's pair
@@ -312,7 +312,7 @@ U MovesChapter(const U*, U answer) {
     // harness's Next(), which would shift every later draw of one pass)
     static const signed char kChapters[] = {10, 11, 0, 0x7F, -0x80, 9, 12};
     const U n = ah::Noise();
-    if (n % 4 == 0) Cond_ByteFA = kChapters[(n >> 8) % 7];
+    if (n % 4 == 0) Scenario_Chapter = kChapters[(n >> 8) % 7];
     return answer;
 }
 const ah::Callee kCallees128[] = {
@@ -352,13 +352,13 @@ void Seed128(unsigned k) {
         Field_State[0x89] = static_cast<unsigned char>(ah::Often() ? AH_PICK(2, 2, 1, 3, 0x82, 0) : ah::Next());
         break;
     case k128Tail:
-        B(AreaW0c_TailState_addr) = static_cast<unsigned char>(ah::Often() ? AH_PICK(0, 0, 0xA, 0xA, 1, 9, 0xB, 0x8A, 0xFF) : ah::Next());
+        B(FieldTail_State_addr) = static_cast<unsigned char>(ah::Often() ? AH_PICK(0, 0, 0xA, 0xA, 1, 9, 0xB, 0x8A, 0xFF) : ah::Next());
         SeedRequest();
         break;
     case k128Init:
         SetWord(ah::Mem(Area_Previous_addr), ah::Often() ? 0x79 : AH_PICK(0x78, 0x7A, 0x179, 0x7900, 0));
         SeedChain();
-        Cond_ByteFA = static_cast<signed char>(ah::Often() ? AH_PICK(10, 11, 11, 12, 9, 0x7F, 0x80, 0) : ah::Next());
+        Scenario_Chapter = static_cast<signed char>(ah::Often() ? AH_PICK(10, 11, 11, 12, 9, 0x7F, 0x80, 0) : ah::Next());
         break;
     default: break;
     }
@@ -392,7 +392,7 @@ const ah::Callee kCallees130[] = {
 };
 const ah::Region kRegions130[] = {
     kEffectRegion,
-    {AreaW3c_ItemPick_addr, 1},
+    {Shisu_Rank_addr, 1},
     {at::kTextRecords.v, 0x30},
 };
 void Seed130(unsigned k) {
@@ -403,7 +403,7 @@ void Seed130(unsigned k) {
     case k130S3M2: case k130S1M2: case k130S4M2: case k130S5M2: SeedList(Cond_Flags_addr + 0xd4); break;
     case k130Tail:
         B(MoveScript_PartyRecords_addr + 0x65) = static_cast<unsigned char>(ah::Often() ? AH_PICK(0, 0, 1, 1, 2, 0xFF, 0x80) : ah::Next());
-        B(AreaW3c_ItemPick_addr) = static_cast<unsigned char>(ah::Often() ? ah::Next() % 6 : AH_PICK(6, 7, 0xFF, 0x80, 0x100 - 6));
+        B(Shisu_Rank_addr) = static_cast<unsigned char>(ah::Often() ? ah::Next() % 6 : AH_PICK(6, 7, 0xFF, 0x80, 0x100 - 6));
         SeedRequest();
         break;
     default: break;
@@ -447,7 +447,7 @@ void Seed131(unsigned k) {
     switch (k) {
     case k131StepA: case k131Step0: SeedAnswer(); break;
     case k131Tail:
-        B(AreaW0c_TailState_addr) = static_cast<unsigned char>(ah::Often() ? AH_PICK(0, 1, 2, 3, 0, 1, 2, 3, 4, 0xFF, 0x80, 0x7F) : ah::Next());
+        B(FieldTail_State_addr) = static_cast<unsigned char>(ah::Often() ? AH_PICK(0, 1, 2, 3, 0, 1, 2, 3, 4, 0xFF, 0x80, 0x7F) : ah::Next());
         SeedRequest();
         break;
     default: break;
@@ -460,7 +460,7 @@ void Disturb131(U h) {
     const auto v = static_cast<unsigned char>(h >> 20);
     switch ((h >> 8) % 4) {
     case 0: ah::SetPointer(AreaW1a_FocusObject_addr, SomeRecord(h >> 12)); break;
-    case 1: B(AreaW0c_TailState_addr) = static_cast<unsigned char>(v % 5); break;
+    case 1: B(FieldTail_State_addr) = static_cast<unsigned char>(v % 5); break;
     case 2: B(AreaW0c_ChoiceAnswer_addr) = static_cast<unsigned char>(v % 3); break;
     default: Field_Request = static_cast<unsigned char>(v & 1 ? 2 : v); break;
     }

@@ -729,7 +729,7 @@ extern "C" void __cdecl Member_IdleActionState(void) {
         Abs32(static_cast<std::int32_t>(static_cast<URest1a>(rv::As<records::PartyMember>(s)->z) - az)) > reach)
         stop = 1;
     if ((Field_ScriptFlags2 & 0x1C00) == 0 && stop == 0)
-        CodeAt(::bof3::Img(Field_IdleActions_addr), Field_IdleActions_count, AreaW0b_PartySet & 0x7Fu, "Member_IdleActionState (0x51BAA0)")();
+        CodeAt(::bof3::Img(Field_IdleActions_addr), Field_IdleActions_count, PartySet_Current & 0x7Fu, "Member_IdleActionState (0x51BAA0)")();
     else
         Fs()[0x137] = 0;
     if (Fs()[0x137] != 0) return;

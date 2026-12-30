@@ -30,7 +30,7 @@ flag. It also writes -1 to the 18 dwords `0x904608..0x90464F`, which is save blo
 | 9 | `Scena00_Run6` step `0x1E` | Event battle 6's encounter starts (area `0x18`, entrance 4) | The encounter happens once | optional |
 | 10 | `Scena00_Area02` | The next entry to area 2 after flag 2 | That entry's set-up runs once | once-only set-up |
 
-"Entrance" is `Cond_ByteFD`, the byte the area set-up switches on. That it is the
+"Entrance" is `Area_ZoneId`, the byte the area set-up switches on. That it is the
 entrance used is a reading, not checked.
 
 `Scena00_Run5` step 0 sets flags 0..3 together, so the opening sequence marks

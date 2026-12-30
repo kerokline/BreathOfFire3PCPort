@@ -559,7 +559,7 @@ extern "C" void __cdecl EffectKind18Sub0B_Fade(void) {
     rv::As<records::EffectObject>(s)->height = static_cast<std::uint32_t>(rv::As<records::EffectObject>(s)->height) + 4;
     S()[0xB] = static_cast<unsigned char>(S()[0xB] - 4);
     if (rv::Current<records::EffectObject>()->height <= -0x80) return;
-    AreaW0c_TailState = 4;
+    FieldTail_State = 4;
     SH_CALL(Effect_Release)();
 }
 

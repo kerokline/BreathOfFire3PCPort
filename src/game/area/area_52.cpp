@@ -111,7 +111,7 @@ void MoveBlock(std::int32_t stop) {
     AH_CALL(Area52_ShiftBlockX)(x, z);
     if (rv::Current<records::SpriteObject>()->x != 0x858000) return;
     AddWord(MoveScript_Object + 0xA, 3);
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0x2D;
+    B(::bof3::Img(FieldTail_State_addr)) = 0x2D;
 }
 
 // Area 52's handlers 6 and 7 (0x40A960, 0x40A9C0): Effect_FindFree; a slot
@@ -152,14 +152,14 @@ void BeginTimed(unsigned char counter, unsigned char next) {
     B(::bof3::Img(at::kCounter3.v)) = counter;
     B(::bof3::Img(Area52_ExtraObjects_addr) + 1) = 0;
     SetWord(Mem(::bof3::Img(at::kTailTimer.v)), 0x10);
-    B(::bof3::Img(AreaW0c_TailState_addr)) = next;
+    B(::bof3::Img(FieldTail_State_addr)) = next;
 }
 
 // The tail disarmed: ScriptFlags_Clear40, kind and state 0.
 void Disarm() {
     AH_CALL(ScriptFlags_Clear40)();
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 0;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 0;
+    B(::bof3::Img(FieldTail_State_addr)) = 0;
 }
 
 // A timed scene ended: story flag `flag` cleared, extra object 0 hidden (its
@@ -327,10 +327,10 @@ extern "C" int __cdecl Area52_CellHook(std::int32_t x, std::int32_t z) {
     if (i == at::kArea52CellSwitchCount) return 0;
     AH_CALL(ScriptFlags_Set40)();
     const unsigned char* const r = Mem(::bof3::Img(Area52_CellSwitches_addr) + i * 5u);
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 0xF;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = r[4];
+    B(::bof3::Img(FieldTail_Kind_addr)) = 0xF;
+    B(::bof3::Img(FieldTail_State_addr)) = r[4];
     if (AH_CALL(Area52_PartyInRect)()) {
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0xA;
+        B(::bof3::Img(FieldTail_State_addr)) = 0xA;
         return 1;
     }
     FlagsToggle(Mem(::bof3::Img(Cond_Flags_addr) + 0xa0), r[3]);
@@ -344,7 +344,7 @@ extern "C" int __cdecl Area52_CellHook(std::int32_t x, std::int32_t z) {
 // high word +0x3A less z0 below the depth, as 16-bit unsigned compares; else
 // 0.
 extern "C" unsigned char __cdecl Area52_PartyInRect(void) {
-    const bool armed = B(::bof3::Img(AreaW0c_TailState_addr)) != 0;
+    const bool armed = B(::bof3::Img(FieldTail_State_addr)) != 0;
     const unsigned char count = Field_MemberCount;
     if (count == 0) return 0;
     const unsigned char* const rect = Mem(::bof3::Img(Area52_Rects_addr) + (armed ? 4u : 0u));
@@ -368,13 +368,13 @@ extern "C" unsigned char __cdecl Area52_PartyInRect(void) {
 // 0x11, 0x12 given layer 0 and map bytes 0 / 0x10, the timer 0xA and state
 // 0x29.
 extern "C" void __cdecl Area52_TailBlock(void) {
-    const auto state = static_cast<signed char>(B(::bof3::Img(AreaW0c_TailState_addr)));
+    const auto state = static_cast<signed char>(B(::bof3::Img(FieldTail_State_addr)));
     switch (state) {
     case 0: BeginTimed(1, 1); return;
     case 1:
         if (!CountDownBelow4()) return;
         B(::bof3::Img(at::kCounter3.v)) = 0;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 2;
+        B(::bof3::Img(FieldTail_State_addr)) = 2;
         return;
     case 2:
         if (CountDownToZero()) EndTimed(0x24);
@@ -382,7 +382,7 @@ extern "C" void __cdecl Area52_TailBlock(void) {
     case 0xA:
         AH_CALL(Msg_OpenScript)(0x39);
         Field_Request = 2;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0xB;
+        B(::bof3::Img(FieldTail_State_addr)) = 0xB;
         return;
     case 0xB:
         if (Field_Request == 2) return;
@@ -392,7 +392,7 @@ extern "C" void __cdecl Area52_TailBlock(void) {
     case 0x15:
         if (!CountDownBelow4()) return;
         B(::bof3::Img(at::kCounter3.v)) = 0;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0x16;
+        B(::bof3::Img(FieldTail_State_addr)) = 0x16;
         return;
     case 0x16:
         if (CountDownToZero()) EndTimed(0x26);
@@ -401,19 +401,19 @@ extern "C" void __cdecl Area52_TailBlock(void) {
     case 0x29:
         if (!CountDownBelow4()) return;
         B(::bof3::Img(at::kCounter3.v)) = 0;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0x2A;
+        B(::bof3::Img(FieldTail_State_addr)) = 0x2A;
         return;
     case 0x2A:
         if (CountDownToZero()) EndTimed(0x25);
         return;
     case 0x2D:
         B(::bof3::Img(at::kCounter3.v)) = 0;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0x2E;
+        B(::bof3::Img(FieldTail_State_addr)) = 0x2E;
         return;
     case 0x2E:
         if (B(::bof3::Img(at::kCounter3.v)) != 0x1E) return;
         AH_CALL(Area52_SpawnEffect48BJump)();
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0x2F;
+        B(::bof3::Img(FieldTail_State_addr)) = 0x2F;
         return;
     case 0x2F:
         if (B(::bof3::Img(at::kCounter3.v)) != 0x28) return;
@@ -426,7 +426,7 @@ extern "C" void __cdecl Area52_TailBlock(void) {
         SetLayer(0x87, 0x12, 0);
         SetByte(0x87, 0x12, 0x10);
         SetWord(Mem(::bof3::Img(at::kTailTimer.v)), 0xA);
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 0x29;
+        B(::bof3::Img(FieldTail_State_addr)) = 0x29;
         return;
     default: return;   // 3..9, 0xC..0x13, 0x17..0x27, 0x2B, 0x2C: the table's return; above 0x2F or negative: `ja` to it
     }

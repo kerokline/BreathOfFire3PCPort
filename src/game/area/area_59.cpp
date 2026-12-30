@@ -85,12 +85,12 @@ extern "C" void __cdecl Area59_ClearCells(void) { SetCells59(0, 0); }
 extern "C" void __cdecl Area59_SetCells(void) { SetCells59(0xC0, 0xA1); }
 
 // original 0x40B410 (Area_StepHook's case for area 59, `(x, z)` answering in
-// al): with Cond_ByteFD 2 and story flag 0x33, a step whose high words fall
+// al): with Area_ZoneId 2 and story flag 0x33, a step whose high words fall
 // in x 0x46..0x48 and z 0x29..0x2B while the leader's byte +8 is 0, 7 or 6:
 // counter 0 = 0, Party_DropIn(0), answer 1. Otherwise 0. Area 36's hook with
 // z 0x29 for 0x23.
 extern "C" int __cdecl Area59_StepHook(std::int32_t x, std::int32_t z) {
-    if (Cond_ByteFD != 2) return 0;
+    if (Area_ZoneId != 2) return 0;
     if (!AH_CALL(Flags_Test)(Mem(::bof3::Img(Cond_Flags_addr) + 0xa0), 0x33)) return 0;
     if (static_cast<std::uint16_t>((static_cast<std::uint32_t>(x) >> 16) - 0x46) >= 3) return 0;
     if (static_cast<std::uint16_t>((static_cast<std::uint32_t>(z) >> 16) - 0x29) >= 3) return 0;
@@ -112,8 +112,8 @@ extern "C" unsigned char __cdecl Area59_Trigger24(unsigned char*, unsigned char*
     Focus()[0x83] = 0;
     SetWord(Focus() + 0x8A, 0);
     const auto offset = static_cast<std::int32_t>(Key(Focus()) - ::bof3::Img(Sprite_Objects_addr));
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 4;
-    B(::bof3::Img(AreaW0c_TailSub_addr)) = 5;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 4;
+    B(::bof3::Img(FieldTail_Arg_addr)) = 5;
     B(::bof3::Img(at::kCounter3.v)) = static_cast<unsigned char>(offset / static_cast<std::int32_t>(at::kObjectStride));
     return 0;
 }

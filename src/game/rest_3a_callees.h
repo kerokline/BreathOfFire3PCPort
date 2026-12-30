@@ -20,7 +20,7 @@ namespace at {
 using U = std::uint32_t;
 
 // --- the world map task (area 33's frame states, WorldMap33_FrameStates) ---
-// kMapMode: now AreaW0b_MapMode (symbols.toml). u8: the map's mode byte (2 holds the frame where it is)
+// kMapMode: now WorldMap_HudMode (symbols.toml). u8: the map's mode byte (2 holds the frame where it is)
 
 // --- BATE, game mode 9 (the byte block 0x929F00; battle_e1_callees.h) ---
 constexpr ::bof3::image::Va kMode{0x929F00};         // u8: BATE's state (BattleExtra_States)
@@ -74,7 +74,7 @@ inline auto& kTint = SharedScratch;  // u8 x 3: SharedScratch, the tint's r g b 
 constexpr ::bof3::image::Va kAbilityFlags{0x65C4DD}; // Ability_Records + 0x15: a byte per 24-byte record (bit 1 read here)
 constexpr ::bof3::image::Va kStatusIcons{0x64B048};  // .data, u8 x 16: the status icon's animation, 0xFF none
 constexpr unsigned kStatusIconCount = 16;
-// kPartySet: now AreaW0b_PartySet (symbols.toml). u8: the party set (PartySet_Select)
+// kPartySet: now PartySet_Current (symbols.toml). u8: the party set (PartySet_Select)
 // kRestoreFilesA: now Rest3a_RestoreFilesA (symbols.toml). .data: a pointer to 20 u16 DAT files by party set (+8 0 or 1)
 // kRestoreFilesB: now Rest3a_RestoreFilesB (symbols.toml). .data: the same for any other +8
 constexpr unsigned kPartySetCount = 20;

@@ -44,8 +44,8 @@ constexpr ::bof3::image::Va kMasterSkills{0x6642A4};    // 6 pairs a master (12 
 constexpr ::bof3::image::Va kMasterLeavePose{0x66459C}; // a byte a master: the sprite's state on leaving, 0xFF none
 
 // --- the masters' cells -------------------------------------------------------------------
-// kMaster: now AreaW0c_TailSub (symbols.toml). the field mode tail's argument: the master
-// kTailStep: now AreaW0c_TailState (symbols.toml). the field mode tail's step
+// kMaster: now FieldTail_Arg (symbols.toml). the field mode tail's argument: the master
+// kTailStep: now FieldTail_State (symbols.toml). the field mode tail's step
 constexpr ::bof3::image::Va kScriptObject{0x90384B};  // the chapters' counter byte: a sprite index here
 // kSprites: now Sprite_Objects (symbols.toml). Sprite_Objects, 30 of 0xA4
 // kCursor: now Rest2d_Cursor (symbols.toml). the member cursor

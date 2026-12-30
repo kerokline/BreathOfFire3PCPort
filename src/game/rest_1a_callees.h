@@ -50,7 +50,7 @@ namespace rest_1a::at {
 constexpr unsigned kIdleActionCount = 19;
 
 // Cells read by address.
-// kPartySet: now AreaW0b_PartySet (symbols.toml). the loaded party set (& 0x7F)
+// kPartySet: now PartySet_Current (symbols.toml). the loaded party set (& 0x7F)
 // kLeaderKind: now Party_Members[0].char_id (symbols.toml). Party_Members +0x89 (the leader's)
 // kLeaderState: now Party_Members[0].state (symbols.toml). Party_Members +1
 // kLeaderStep: now Party_Members[0].step (symbols.toml). Party_Members +2

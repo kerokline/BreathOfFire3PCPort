@@ -174,7 +174,7 @@ was applied. Items 1, 2, 4 and 5 below are settled by it.
    `symbols.toml`); `Menu_DrawSaveSlot` prints `summary[0xC]` then
    `summary[0xD]` (`field_o.cpp:623`). The same builder writes `+9` and
    `+0xA` from the window style bytes `0x903A5A` / `0x903A5B`
-   (`rest_2c.cpp:397-398`): `style` and `style2`.
+   (`rest_2c.cpp:397-398`): `window_colour` and `background`.
 6. **The sprite's `+0x64..+0x6F`.** These are rotation angles in their low
    words (sprite-draw-order 12), and also the member and slot row during a
    member set-up (sprite-pose 3); `MoveCmd_OpF9` runs a party object's tilt
@@ -901,8 +901,8 @@ Padding:
 | `+0x00` | char[5] | `name` | five bytes (save-interchange.md; Menu_DrawSaveSlot) |
 | `+0x05` | u8[3] | `party` | icons, 0xFF none; +5 the leader's char_id (save-interchange.md) |
 | `+0x08` | u8 | `level` | (Menu_DrawSaveSlot) |
-| `+0x09` | u8 | `style` | the window style byte 0x903A5A, written by Save_BuildBlock (rest_2c.cpp:397) |
-| `+0x0A` | u8 | `style2` | 0x903A5B (rest_2c.cpp:398) |
+| `+0x09` | u8 | `window_colour` | Config_WindowColour 0x903A5A, written by Save_BuildBlock (rest_2c.cpp:397) |
+| `+0x0A` | u8 | `background` | Config_Background 0x903A5B (rest_2c.cpp:398) |
 | `+0x0C` | u8 | `hours` | the play clock 0x9040C8..CB copied whole (rest_2c.cpp:396); drawn first (field_o.cpp Menu_DrawSaveSlot) |
 | `+0x0D` | u8 | `minutes` | drawn second (Menu_DrawSaveSlot) |
 | `+0x0E` | u8 | `seconds` | (map_field_objects_callees.h: hours, minutes, seconds, frames) |

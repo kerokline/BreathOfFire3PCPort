@@ -233,12 +233,12 @@ void Common() {
 void Disturb(U h) {
     const auto v = static_cast<unsigned char>(h >> 20);
     switch ((h >> 8) % 6) {
-    case 0: B(AreaW0c_TailState_addr) = static_cast<unsigned char>(h & 0x100 ? v % 13 : v); break;
+    case 0: B(FieldTail_State_addr) = static_cast<unsigned char>(h & 0x100 ? v % 13 : v); break;
     case 1: B(::bof3::Img(at::kCounter3.v)) = v; break;
     case 2: ah::SetPointer(MoveScript_Object_addr, h & 0x10000 ? ah::Object(h >> 17) : ah::PartyOf(static_cast<unsigned char>(h >> 17))); break;
     case 3: ah::SetPointer(Field_ActiveMember_addr, MemberRecord(h >> 12)); break;
     case 4: SetWord(ah::Mem(::bof3::Img(at::kTailTimer.v)), h & 0x100 ? 1 : v); break;
-    default: Cond_ByteFD = static_cast<unsigned char>(h & 0x100 ? v % 3 : v); break;
+    default: Area_ZoneId = static_cast<unsigned char>(h & 0x100 ? v % 3 : v); break;
     }
 }
 
@@ -264,12 +264,12 @@ U g_x, g_z, g_poses, g_direction;
 
 void SeedTail() {
     const auto state = static_cast<unsigned char>(AH_PICK(0, 1, 1, 0xA, 0xA, 0xB, 0xB, 0xC, 0xC, 2, 5, 9, 0xD, 0x7F, 0x80, 0xFF, 0xF4));
-    B(AreaW0c_TailState_addr) = state;
+    B(FieldTail_State_addr) = state;
     const bool on = ah::Often();
     switch (state) {
     case 1:
         B(::bof3::Img(at::kCounter3.v)) = static_cast<unsigned char>(on ? 0x18 : AH_PICK(0x17, 0x19, 0x98, 0));
-        Cond_ByteFD = static_cast<unsigned char>(AH_PICK(2, 2, 0, 1, 3, 0x82));
+        Area_ZoneId = static_cast<unsigned char>(AH_PICK(2, 2, 0, 1, 3, 0x82));
         break;
     case 0xA: B(::bof3::Img(at::kCounter3.v)) = static_cast<unsigned char>(on ? 0x20 : AH_PICK(0x1F, 0x21, 0xA0, 0)); break;
     case 0xB: SetWord(ah::Mem(::bof3::Img(at::kTailTimer.v)), on ? 1 : AH_PICK(0, 2, 0x101, 0x8001, 0xFFFF)); break;
@@ -284,7 +284,7 @@ void SeedTail() {
 
 void SeedArrive() {
     const auto zone = static_cast<unsigned char>(AH_PICK(1, 1, 2, 2, 0, 3, 0x81, 0x82));
-    Cond_ByteFD = zone;
+    Area_ZoneId = zone;
     const U exact = zone == 2 ? 0x600000 : 0x460000;
     g_z = ah::Often() ? (ah::Often() ? exact : exact ^ 0x1C0000)
                       : exact + AH_PICK(1, 0xFFFFFFFFu, 0x10000, 0xFFFF0000u, 0x80000000u, 0x100);

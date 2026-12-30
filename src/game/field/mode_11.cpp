@@ -90,14 +90,14 @@ U CodeAtFieldE2(U table, U index, const char* who) {
 }
 
 // The object stops: its velocity +0xC / +0x10 / +0x14 zero, with `steps` +9
-// too, and the two script words 0 (MoveScript_F3Divisor, MoveScript_FAWord).
+// too, and the two script words 0 (MapView_FollowStep, MapView_FollowRise).
 void ObjectStill(unsigned char* s, bool steps) {
     rv::Store<U>(rv::As<records::SpriteHead>(s)->step_x, 0);
     rv::Store<U>(rv::Current<records::SpriteHead>()->step_z, 0);
     rv::Store<U>(rv::Current<records::SpriteHead>()->step_y, 0);
     if (steps) Sprite_Current[9] = 0;
-    MoveScript_F3Divisor = 0;
-    MoveScript_FAWord = 0;
+    MapView_FollowStep = 0;
+    MapView_FollowRise = 0;
 }
 
 void LeaveRequest() {
@@ -255,7 +255,7 @@ extern "C" void __cdecl PartySet_Load(unsigned a, unsigned b, unsigned c, unsign
 // without recording it) unless it is the current one.
 extern "C" void __cdecl PartySet_LoadFirst(unsigned a, unsigned b, unsigned c) {
     const unsigned char set = gFieldEvent.find(a, b, c);
-    if ((AreaW0b_PartySet & 0x7F) != set) gFieldEvent.select(set, 3);
+    if ((PartySet_Current & 0x7F) != set) gFieldEvent.select(set, 3);
 }
 
 // original 0x536890: the set for a, b, c selected with `mode` unless
@@ -263,7 +263,7 @@ extern "C" void __cdecl PartySet_LoadFirst(unsigned a, unsigned b, unsigned c) {
 extern "C" void __cdecl PartySet_LoadSecond(unsigned a, unsigned b, unsigned c, unsigned mode) {
     const unsigned char set = gFieldEvent.find(a, b, c);
     const unsigned want = (mode & 0xFF) != 0 ? set : (set | 0x80u);
-    if (AreaW0b_PartySet != want) gFieldEvent.select(set, mode);
+    if (PartySet_Current != want) gFieldEvent.select(set, mode);
 }
 
 // original 0x5368F0: the party-set row for the members a, b, c (0xFF for
@@ -279,7 +279,7 @@ extern "C" void __cdecl PartySet_LoadSecond(unsigned a, unsigned b, unsigned c, 
 // of 0xFF would go on to the next column (unreachable: rows stop at 0x13).
 extern "C" unsigned char __cdecl PartySet_Find(unsigned a, unsigned b, unsigned c) {
     unsigned char* const ids = At(::bof3::Img(at::kFindIds));
-    const unsigned char current = AreaW0b_PartySet;
+    const unsigned char current = PartySet_Current;
     ids[0] = static_cast<unsigned char>(a);
     ids[1] = static_cast<unsigned char>(b);
     ids[2] = static_cast<unsigned char>(c);
@@ -365,7 +365,7 @@ extern "C" void __cdecl PartySet_ErrorLoop(void) {
 // above 3, nothing is loaded.
 extern "C" void __cdecl PartySet_Select(unsigned set_arg, unsigned mode_arg) {
     const unsigned set = set_arg & 0xFF, mode = mode_arg & 0xFF;
-    if (mode != 3) *At(::bof3::Img(AreaW0b_PartySet_addr)) = static_cast<unsigned char>(mode == 0 ? set | 0x80 : set);
+    if (mode != 3) *At(::bof3::Img(PartySet_Current_addr)) = static_cast<unsigned char>(mode == 0 ? set | 0x80 : set);
     switch (mode) {
     case 0: gFieldEvent.load_dat(set + 0x2C2); break;
     case 1: gFieldEvent.load_dat(set + 0xFC); break;
@@ -406,8 +406,8 @@ extern "C" void __cdecl Mode11_ObjectStart(void) {
 
 // original 0x536BF0: state 1, the object's control. With Input_Pressed bit
 // 11: the camera's kind-2 point Field_Kind2X / Z moved to Field_State's
-// +0x34 / +0x38, MoveScript_F3Divisor 0x20, n = the larger of the two
-// distances moved >> 13 (a byte): MoveScript_FAWord = (the s16 +0x3E -
+// +0x34 / +0x38, MapView_FollowStep 0x20, n = the larger of the two
+// distances moved >> 13 (a byte): MapView_FollowRise = (the s16 +0x3E -
 // MapView_Elevation) / n (C division; 0 when n is 0), Field_State +0x128 = 3,
 // the object's +0 |= 0x40 and state 3. Else with Field_InputHeld &
 // 0x903586: +0x128 = 3, Game_Step up by one, states 1 and 0. Else with no
@@ -428,12 +428,12 @@ extern "C" void __cdecl Mode11_ObjectControl(void) {
         const std::int32_t dz = AbsDiff(static_cast<std::uint32_t>(Field_Kind2Z), LongAt(fs + 0x38));
         Field_Kind2X = nx;
         Field_Kind2Z = LongAt(fs + 0x38);
-        MoveScript_F3Divisor = 0x20;
+        MapView_FollowStep = 0x20;
         const std::int32_t far = dx >= dz ? dx : dz;
         const U n = static_cast<U>(far >> 13) & 0xFF;
         U word = 0;
         if (n != 0) word = static_cast<U>(S16FieldE2(static_cast<U>(rv::As<records::PartyMember>(fs)->height_whole - WFieldE2(::bof3::Img(at::kElevation)))) / static_cast<int>(n));
-        MoveScript_FAWord = word;
+        MapView_FollowRise = word;
         fs[0x128] = 3;
         Sprite_Current[0] = static_cast<unsigned char>(Sprite_Current[0] | 0x40);
         Sprite_Current[1] = 3;

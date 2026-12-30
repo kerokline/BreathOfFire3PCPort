@@ -99,8 +99,8 @@ constexpr ::bof3::image::Va kSpriteHold{0x7DEF04};        // Sprite_Objects + 0x
 // kStoryFlags: now Cond_Flags[0xa0] (symbols.toml). the story flag row Flags_* are handed
 
 // --- the object triggers (Field_ObjectTriggers 1..11 and 61) ---------------------
-// kTailKind: now AreaW0a_TailKind (symbols.toml). u8: the tail kind the event engine runs next
-// kTailSub: now AreaW0c_TailSub (symbols.toml). u8: its sub-kind
+// kTailKind: now FieldTail_Kind (symbols.toml). u8: the tail kind the event engine runs next
+// kTailSub: now FieldTail_Arg (symbols.toml). u8: its sub-kind
 // kTriggerObject: now Rest4d_Pointer (symbols.toml). dword: the object the trigger ran for
 constexpr ::bof3::image::Va kShopRecords{0x658930};       // Shop_Records: 23-byte records (.data, written)
 constexpr U kShopStride = 23;
@@ -112,9 +112,9 @@ constexpr ::bof3::image::Va kTextRow2{0x904D20};
 constexpr ::bof3::image::Va kTextRow3{0x904D40};
 constexpr ::bof3::image::Va kCountA{0x9040C8};            // u8
 // kCountB: now MapFieldObjects_ClockMinutes (symbols.toml). u8
-// kCountC: now Rest4a_CountC (symbols.toml). dword
-// kCountD: now Rest4a_CountD (symbols.toml). dword
-// kCountE: now FieldE1_ContentCount (symbols.toml). dword
-// kCountF: now Rest4a_CountF (symbols.toml). dword
+// kCountC: now Tally_ZennyGained (symbols.toml). dword
+// kCountD: now Tally_PassagesTaken (symbols.toml). dword
+// kCountE: now Tally_ContentsTaken (symbols.toml). dword
+// kCountF: now Tally_FishingSessions (symbols.toml). dword
 
 }  // namespace rest_4a::at

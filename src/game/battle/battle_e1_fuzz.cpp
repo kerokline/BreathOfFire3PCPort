@@ -223,7 +223,7 @@ const bh::Region kRegions[] = {
     {bof3::addr::Text_Records, 0x40},
     {Gfx_ClutStrip_addr + 0x3400, 0x200},
     {Gfx_ClutStrip_addr + 0x1e00, 0x200},
-    {AreaW0b_PartySet_addr, 1},
+    {PartySet_Current_addr, 1},
     {at::kRandomIds24.v, 0x40},     // the random picks' id tables (.data): drawn, so every flags branch is reached
 };
 

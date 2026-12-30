@@ -330,7 +330,7 @@ void Seed(unsigned k) {
     unsigned char* const sc = Sprite_Current;
     unsigned char* const fs = Field_State;
     sc[8] = static_cast<unsigned char>(sh::Often() ? sh::Next() % 8 : sh::Next() % 12);
-    B(AreaW0b_PartySet_addr) = static_cast<unsigned char>(sh::Next() % 19 | (sh::Half() ? 0x80 : 0));
+    B(PartySet_Current_addr) = static_cast<unsigned char>(sh::Next() % 19 | (sh::Half() ? 0x80 : 0));
     fs[0x139] = static_cast<unsigned char>(sh::Next() % 30);
     switch (k) {
     case kTotal: break;
@@ -406,7 +406,7 @@ void Seed(unsigned k) {
     case kGateway: {
         Field_ScriptFlags = static_cast<unsigned short>(Field_ScriptFlags & (sh::Often() ? 0xBFFF : 0xFFFF));
         Field_ScriptFlags2 = static_cast<unsigned short>(Field_ScriptFlags2 & (sh::Often() ? 0xEFFF : 0xFFFF));
-        if (sh::Next() % 6 == 0) B(AreaW0b_PartySet_addr) = static_cast<unsigned char>(0xC | (sh::Half() ? 0x80 : 0));
+        if (sh::Next() % 6 == 0) B(PartySet_Current_addr) = static_cast<unsigned char>(0xC | (sh::Half() ? 0x80 : 0));
         const U pick = sh::Next() % 4;
         if (pick == 0) Game_AreaNumber = 0xBD;
         else if (pick != 3) Game_AreaNumber = Word(sh::Mem(at::kGatewayExits + 8 * (sh::Next() % 10)));

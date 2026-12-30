@@ -43,8 +43,8 @@ unsigned char* EffectAt(U slot) { return At(::bof3::Img(Effect_Objects_addr) + s
 unsigned char& B(U address) { return move_script::At(address)[0]; }
 
 void Disarm() {
-    AreaW0a_TailKind = 0;
-    AreaW0c_TailState = 0;
+    FieldTail_Kind = 0;
+    FieldTail_State = 0;
 }
 
 // The tails' u16 frame counter less one: true when it reached 0.
@@ -209,10 +209,10 @@ extern "C" void __cdecl Area149_ViewShiftBack(void) {
 //      timer - 1, at 0 state 0xC.
 //   0xC: as 2 to area 0x94 (0xA0000, 0x190000, 0x81).
 extern "C" void __cdecl Area149_Tail33(void) {
-    switch (AreaW0c_TailState) {
+    switch (FieldTail_State) {
     case 0:
         if (static_cast<std::uint32_t>(MapView_FocusX) == 0x77FF) ShiftMap(1, 0x63FF, false);
-        if (TimerDone()) AreaW0c_TailState = 2;
+        if (TimerDone()) FieldTail_State = 2;
         return;
     case 2:
         B(::bof3::Img(at::kScriptVar.v)) = 0x20;
@@ -221,7 +221,7 @@ extern "C" void __cdecl Area149_Tail33(void) {
         return;
     case 0xA:
         if (static_cast<std::uint32_t>(MapView_FocusX) == 0x63FF) ShiftMap(-1, 0x77FF, false);
-        if (TimerDone()) AreaW0c_TailState = 0xC;
+        if (TimerDone()) FieldTail_State = 0xC;
         return;
     case 0xC:
         B(::bof3::Img(at::kScriptVar.v)) = 0x20;
@@ -250,8 +250,8 @@ extern "C" void __cdecl Area149_Init(void) {
         rv::Store<unsigned>(rv::As<records::SpriteObject>(x0)->height_whole, static_cast<U>(h));
         Cond_ByteFE = 1;
         if (AH_CALL(Flags_Test)(Bank904000(), 0x11) != 0) {
-            AreaW0a_TailKind = 0x21;
-            AreaW0c_TailState = 0;
+            FieldTail_Kind = 0x21;
+            FieldTail_State = 0;
             SetWord(At(::bof3::Img(at::kTailTimer.v)), 0x5A);
         }
     }
@@ -259,8 +259,8 @@ extern "C" void __cdecl Area149_Init(void) {
         tX0->script_position = 0;
         x0[0x83] = 2;
         Cond_ByteFE = 2;
-        AreaW0a_TailKind = 0x21;
-        AreaW0c_TailState = 0xA;
+        FieldTail_Kind = 0x21;
+        FieldTail_State = 0xA;
         SetWord(At(::bof3::Img(at::kTailTimer.v)), 0x5A);
     }
 }

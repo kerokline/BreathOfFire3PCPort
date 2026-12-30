@@ -368,7 +368,7 @@ sprites), and nothing has logged it either.
 
 **There is no camera clamp.** `AreaMap_Frame` `0x56E6C0`
 (`map_layers.cpp:97..137`) steps `MapView_FocusX` / `_FocusZ` toward
-`Field_Kind2X` / `_Kind2Z` by `MoveScript_F3Divisor` a frame, with no test
+`Field_Kind2X` / `_Kind2Z` by `MapView_FollowStep` a frame, with no test
 against the map's width or height. The target is set by the leader's moves
 and by scenes (`event_leader.cpp:480`, the `Field_Kind2X` writers in
 `area_*`, `boss_sg.cpp`, `boss_si.cpp`). `MapView_CellToMap` leaves a ring

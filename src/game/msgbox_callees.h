@@ -68,7 +68,7 @@ constexpr ::bof3::image::Va kCharRecords{0x903A6F};   // CharacterRecords 0x903A
 constexpr ::bof3::image::Va kNameMap{0x66972C};       // u8[], that member's record index
 constexpr ::bof3::image::Va kSpeedTable{0x658E94};    // u8[]: +0 held-fast, +1 normal, by the text-speed byte
 constexpr ::bof3::image::Va kEffectTable{0x658E98};   // 4-byte records: kind, s8 offset, u16 frames
-// kTextSpeed: now ModeFlow_ConfigBytes (symbols.toml). s8, the player's message-speed option
+// kTextSpeed: now Config_MessageSpeed (symbols.toml). s8, the player's message-speed option
 constexpr ::bof3::image::Va kClipTable{0x658F00};     // u8[], by 0x7DEE58: the rows MsgBox_EffectDraw cuts off a glyph
 
 // --- Callees by address (ours since, named by symbol) ---------------------

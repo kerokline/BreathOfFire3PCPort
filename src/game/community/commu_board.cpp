@@ -100,7 +100,7 @@ U SlotToWrite(unsigned slot, const char* who) {
 }
 
 // The field tail's state byte, moved by one as the original's inc / dec do.
-void StateBy(int d) { AreaW0c_TailState = static_cast<unsigned char>(static_cast<unsigned char>(AreaW0c_TailState) + d); }
+void StateBy(int d) { FieldTail_State = static_cast<unsigned char>(static_cast<unsigned char>(FieldTail_State) + d); }
 
 // The flashing intensity three draws share: from Frame_Counter's bits 1..2,
 // counted up while bit 3 is set and down while it is clear, +0x3F.
@@ -145,7 +145,7 @@ void CursorAndCard(unsigned char slot, unsigned flash) {
     }
     R4EHand(x, y, flash);
     const unsigned char cursor = static_cast<unsigned char>(Rest4b_ListCursor);
-    const unsigned char arg = AreaW0c_TailSub;
+    const unsigned char arg = FieldTail_Arg;
     const unsigned idx = SH_CALL(Commu_NthInSlot)(arg, cursor);
     if (flash == 0)
         SH_CALL(CommuBoard_DrawRecordCard)(cx, cy, idx, 0);
@@ -157,7 +157,7 @@ void CursorAndCard(unsigned char slot, unsigned flash) {
 // list steps and the confirm step draw it first).
 void HandAtSlot() {
     short x = 0, y = 0;
-    const unsigned char arg = AreaW0c_TailSub;
+    const unsigned char arg = FieldTail_Arg;
     SH_CALL(CommuBoard_SlotRecordXY)(&x, &y, arg, 0);
     R4EHand(x, y, 1);
 }
@@ -286,7 +286,7 @@ void ClosePhase() {
     }
     if (SH_CALL(File_LoadDone)() == 0) return;
     SH_CALL(Music_Play)(L(::bof3::Img(at::kMusic.v)) & 0xFF, 8);
-    AreaW0c_TailState = static_cast<unsigned char>(static_cast<unsigned char>(AreaW0c_TailState) + 1);
+    FieldTail_State = static_cast<unsigned char>(static_cast<unsigned char>(FieldTail_State) + 1);
 }
 
 }  // namespace
@@ -357,10 +357,10 @@ extern "C" void __cdecl CommuBoard_Grid(void) {
         Rest4b_ListCursor = 0;
         int allowed = -1;
         if (mode == 0 || mode == 2) {
-            const unsigned char count = SH_CALL(Commu_CountInSlot)(AreaW0c_TailSub);
+            const unsigned char count = SH_CALL(Commu_CountInSlot)(FieldTail_Arg);
             allowed = count != 0;
         } else if (mode == 1) {
-            const unsigned char arg = AreaW0c_TailSub;
+            const unsigned char arg = FieldTail_Arg;
             allowed = arg <= B(::bof3::Img(at::kAreaLimits.v) + static_cast<std::uint32_t>(Game_AreaNumber));
         }
         if (allowed == 1) {
@@ -371,10 +371,10 @@ extern "C" void __cdecl CommuBoard_Grid(void) {
             SH_CALL(Sound_PlayEffect)(0x107);
         }
     } else {
-        SH_CALL(CommuBoard_MoveGridCursor)(At(::bof3::Img(AreaW0c_TailSub_addr)));
+        SH_CALL(CommuBoard_MoveGridCursor)(At(::bof3::Img(FieldTail_Arg_addr)));
     }
     SH_CALL(CommuBoard_DrawPanel)();
-    SH_CALL(CommuBoard_DrawSlotLines)(AreaW0c_TailSub, 0);
+    SH_CALL(CommuBoard_DrawSlotLines)(FieldTail_Arg, 0);
 }
 
 // original 0x457780: CommuBoard_States[2]: jmp [CommuBoard_ModeStates + 4 * the
@@ -403,11 +403,11 @@ extern "C" void __cdecl CommuBoard_PickRecord(void) {
         Rest4b_Help = 0xB5;
     } else if (static_cast<std::uint32_t>(Field_ConfirmButtons) & pressed) {
         SH_CALL(Sound_PlayEffect)(0x104);
-        Rest4b_Pick = AreaW0c_TailSub;
+        Rest4b_Pick = FieldTail_Arg;
         Rest4b_BoardStep = static_cast<unsigned char>(Rest4b_BoardStep + 1);
         Rest4b_Help = 0x44;
     } else {
-        const unsigned char count = SH_CALL(Commu_CountInSlot)(AreaW0c_TailSub);
+        const unsigned char count = SH_CALL(Commu_CountInSlot)(FieldTail_Arg);
         const unsigned keys = SH_CALL(Input_AutoRepeat)(static_cast<std::uint32_t>(Input_Pressed) & 0xA000);
         const unsigned char old = static_cast<unsigned char>(Rest4b_ListCursor);
         unsigned char c = old;
@@ -429,8 +429,8 @@ extern "C" void __cdecl CommuBoard_PickRecord(void) {
         if (static_cast<signed char>(c) != static_cast<int>(old)) SH_CALL(Sound_PlayEffect)(0x100);
     }
     SH_CALL(CommuBoard_DrawPanel)();
-    SH_CALL(CommuBoard_DrawSlotLines)(AreaW0c_TailSub, 1);
-    CursorAndCard(AreaW0c_TailSub, 0);
+    SH_CALL(CommuBoard_DrawSlotLines)(FieldTail_Arg, 1);
+    CursorAndCard(FieldTail_Arg, 0);
 }
 
 // original 0x457990: CommuBoard_Steps[1]: the slot the record moves to. Cancel:
@@ -453,10 +453,10 @@ extern "C" void __cdecl CommuBoard_MoveRecord(void) {
         SH_CALL(CommuBoard_PickHelp)(At(::bof3::Img(Rest4b_Pick_addr)));
     }
     SH_CALL(CommuBoard_DrawPanel)();
-    SH_CALL(CommuBoard_DrawSlotLines)(AreaW0c_TailSub, 1);
+    SH_CALL(CommuBoard_DrawSlotLines)(FieldTail_Arg, 1);
     SH_CALL(CommuBoard_DrawSlotLines)(B(::bof3::Img(at::kPick.v)), 0);
     if (placed) return;
-    CursorAndCard(AreaW0c_TailSub, 1);
+    CursorAndCard(FieldTail_Arg, 1);
 }
 
 // original 0x457AD0: CommuBoard_States[4] (ModeStates[1]): jmp
@@ -484,10 +484,10 @@ extern "C" void __cdecl CommuBoard_PickRecordB(void) {
         SH_CALL(Sound_PlayEffect)(0x103);
         if (static_cast<unsigned char>(Rest4b_ListCursor) != 0) {
             Rest4b_Help = 0x44;
-            Rest4b_Pick = AreaW0c_TailSub;
+            Rest4b_Pick = FieldTail_Arg;
             Rest4b_BoardStep = static_cast<unsigned char>(Rest4b_BoardStep + 1);
         } else {
-            const unsigned char kind = B(Slot(AreaW0c_TailSub));
+            const unsigned char kind = B(Slot(FieldTail_Arg));
             Rest4b_Pick = kind == 0 ? 0 : static_cast<unsigned char>(kind - 4);
             Rest4b_PickB = 0;
             Rest4b_PickC = 0;
@@ -498,7 +498,7 @@ extern "C" void __cdecl CommuBoard_PickRecordB(void) {
     } else {
         const unsigned keys = SH_CALL(Input_AutoRepeat)(pressed & 0xA000);
         const unsigned char old = static_cast<unsigned char>(Rest4b_ListCursor);
-        const unsigned char count = SH_CALL(Commu_CountInSlot)(AreaW0c_TailSub);
+        const unsigned char count = SH_CALL(Commu_CountInSlot)(FieldTail_Arg);
         if (keys & 0x8000) {
             const unsigned char c = static_cast<unsigned char>(static_cast<unsigned char>(Rest4b_ListCursor) - 1);
             Rest4b_ListCursor = c;
@@ -511,11 +511,11 @@ extern "C" void __cdecl CommuBoard_PickRecordB(void) {
         if (Rest4b_ListCursor != static_cast<int>(old)) SH_CALL(Sound_PlayEffect)(0x100);
     }
     SH_CALL(CommuBoard_DrawPanel)();
-    SH_CALL(CommuBoard_DrawSlotLines)(AreaW0c_TailSub, 1);
+    SH_CALL(CommuBoard_DrawSlotLines)(FieldTail_Arg, 1);
     short x = 0, y = 0;
     {
         const unsigned char cursor = static_cast<unsigned char>(Rest4b_ListCursor);
-        const unsigned char arg = AreaW0c_TailSub;
+        const unsigned char arg = FieldTail_Arg;
         SH_CALL(CommuBoard_SlotRecordXY)(&x, &y, arg, cursor);
     }
     if (static_cast<unsigned char>(Rest4b_ListCursor) == 0) {
@@ -524,7 +524,7 @@ extern "C" void __cdecl CommuBoard_PickRecordB(void) {
     }
     R4EHand(x + 4, y, 0);
     const unsigned char before = static_cast<unsigned char>(static_cast<unsigned char>(Rest4b_ListCursor) - 1);
-    const unsigned char arg = AreaW0c_TailSub;
+    const unsigned char arg = FieldTail_Arg;
     const unsigned idx = SH_CALL(Commu_NthInSlot)(arg, before);
     SH_CALL(CommuBoard_DrawRecordCard)(x + 0x10, y - 8, idx, 0);
 }
@@ -546,18 +546,18 @@ extern "C" void __cdecl CommuBoard_MoveRecordB(void) {
         SH_CALL(CommuBoard_PickHelp)(At(::bof3::Img(Rest4b_Pick_addr)));
     }
     SH_CALL(CommuBoard_DrawPanel)();
-    SH_CALL(CommuBoard_DrawSlotLines)(AreaW0c_TailSub, 1);
+    SH_CALL(CommuBoard_DrawSlotLines)(FieldTail_Arg, 1);
     SH_CALL(CommuBoard_DrawSlotLines)(B(::bof3::Img(at::kPick.v)), 0);
     if (placed) return;
     short x = 0, y = 0;
     {
         const unsigned char cursor = static_cast<unsigned char>(Rest4b_ListCursor);
-        const unsigned char arg = AreaW0c_TailSub;
+        const unsigned char arg = FieldTail_Arg;
         SH_CALL(CommuBoard_SlotRecordXY)(&x, &y, arg, cursor);
     }
     R4EHand(x + 4, y, 1);
     const unsigned char before = static_cast<unsigned char>(static_cast<unsigned char>(Rest4b_ListCursor) - 1);
-    const unsigned char arg = AreaW0c_TailSub;
+    const unsigned char arg = FieldTail_Arg;
     const unsigned idx = SH_CALL(Commu_NthInSlot)(arg, before);
     SH_CALL(CommuBoard_DrawRecordCard)(0xA0, 0x3E, idx, 1);
 }
@@ -583,7 +583,7 @@ extern "C" void __cdecl CommuBoard_PickList(void) {
         if (next == 0xFF) {
             SH_AT(void (__cdecl*)(), at::kR4CAsk.v)();
         } else {
-            const U slot = Slot(AreaW0c_TailSub);
+            const U slot = Slot(FieldTail_Arg);
             Rest4b_PickB = row == static_cast<int>(B(slot)) - 4 ? B(slot + 1) : 0;
             Rest4b_PickD = next;
             SH_CALL(Sound_PlayEffect)(0x103);
@@ -616,12 +616,12 @@ extern "C" void __cdecl CommuBoard_PickList(void) {
         Rest4b_Help = W(::bof3::Img(at::kPickHelpB.v) + 2 * static_cast<U>(static_cast<signed char>(c)));
     }
     SH_CALL(CommuBoard_DrawPanel)();
-    SH_CALL(CommuBoard_DrawSlotLines)(AreaW0c_TailSub, 1);
+    SH_CALL(CommuBoard_DrawSlotLines)(FieldTail_Arg, 1);
     HandAtSlot();
     const int y = static_cast<short>(SH_CALL(CommuBoard_ListY)());   // its callers read the low word only
-    SH_CALL(CommuBoard_DrawListBox)(Column(AreaW0c_TailSub) + 0x42, y, 0);
+    SH_CALL(CommuBoard_DrawListBox)(Column(FieldTail_Arg) + 0x42, y, 0);
     const int hy = Rest4b_Pick * 16 + y + 4;
-    SH_CALL(Menu_DrawHand)(Column(AreaW0c_TailSub) + 0x44, hy, 0);
+    SH_CALL(Menu_DrawHand)(Column(FieldTail_Arg) + 0x44, hy, 0);
 }
 
 // original 0x457FE0: CommuBoard_Steps[5], StepsB[3]: the second list
@@ -644,7 +644,7 @@ extern "C" void __cdecl CommuBoard_PickListB(void) {
         if (next == 0xFF) {
             SH_AT(void (__cdecl*)(), at::kR4CAsk.v)();
         } else {
-            const U slot = Slot(AreaW0c_TailSub);
+            const U slot = Slot(FieldTail_Arg);
             Rest4b_PickC = Rest4b_Pick == static_cast<int>(B(slot)) - 4 ? B(slot + 2) : 0;
             Rest4b_PickE = next;
             SH_CALL(Sound_PlayEffect)(0x103);
@@ -673,16 +673,16 @@ extern "C" void __cdecl CommuBoard_PickListB(void) {
         if (static_cast<signed char>(c) != static_cast<int>(old)) SH_CALL(Sound_PlayEffect)(0x100);
     }
     SH_CALL(CommuBoard_DrawPanel)();
-    SH_CALL(CommuBoard_DrawSlotLines)(AreaW0c_TailSub, 1);
+    SH_CALL(CommuBoard_DrawSlotLines)(FieldTail_Arg, 1);
     HandAtSlot();
     const int y = static_cast<short>(SH_CALL(CommuBoard_ListY)());   // its callers read the low word only
-    SH_CALL(CommuBoard_DrawListBox)(Column(AreaW0c_TailSub) + 0x42, y, 1);
+    SH_CALL(CommuBoard_DrawListBox)(Column(FieldTail_Arg) + 0x42, y, 1);
     const unsigned char list = Rest4b_PickD;
     if (list == 0xFF) return;
     const int y2 = y + Rest4b_Pick * 16 + 0xC;
-    const int yb = static_cast<short>(SH_CALL(CommuBoard_DrawListBoxB)(Column(AreaW0c_TailSub) + 0x4A, y2, list, 0));
+    const int yb = static_cast<short>(SH_CALL(CommuBoard_DrawListBoxB)(Column(FieldTail_Arg) + 0x4A, y2, list, 0));
     const int hy = Rest4b_PickB * 16 + yb + 4;
-    SH_CALL(Menu_DrawHand)(Column(AreaW0c_TailSub) + 0x4C, hy, 0);
+    SH_CALL(Menu_DrawHand)(Column(FieldTail_Arg) + 0x4C, hy, 0);
 }
 
 // original 0x458240: CommuBoard_Steps[6], StepsB[4]: the toggle 0x675F7D.
@@ -707,19 +707,19 @@ extern "C" void __cdecl CommuBoard_PickListC(void) {
         }
     }
     SH_CALL(CommuBoard_DrawPanel)();
-    SH_CALL(CommuBoard_DrawSlotLines)(AreaW0c_TailSub, 1);
+    SH_CALL(CommuBoard_DrawSlotLines)(FieldTail_Arg, 1);
     HandAtSlot();
     const int y = static_cast<short>(SH_CALL(CommuBoard_ListY)());   // its callers read the low word only
-    SH_CALL(CommuBoard_DrawListBox)(Column(AreaW0c_TailSub) + 0x42, y, 1);
+    SH_CALL(CommuBoard_DrawListBox)(Column(FieldTail_Arg) + 0x42, y, 1);
     const int y2 = y + Rest4b_Pick * 16 + 0xC;
     const unsigned char list = Rest4b_PickD;
-    const int yb = static_cast<short>(SH_CALL(CommuBoard_DrawListBoxB)(Column(AreaW0c_TailSub) + 0x4A, y2, list, 1));
+    const int yb = static_cast<short>(SH_CALL(CommuBoard_DrawListBoxB)(Column(FieldTail_Arg) + 0x4A, y2, list, 1));
     const unsigned char list2 = Rest4b_PickE;
     if (list2 == 0xFF) return;
     const int y3 = yb + Rest4b_PickB * 16 + 0xC;
-    const int yc = static_cast<short>(SH_CALL(CommuBoard_DrawListBoxB)(Column(AreaW0c_TailSub) + 0x52, y3, list2, 0));
+    const int yc = static_cast<short>(SH_CALL(CommuBoard_DrawListBoxB)(Column(FieldTail_Arg) + 0x52, y3, list2, 0));
     const int hy = Rest4b_PickC * 16 + yc + 4;
-    SH_CALL(Menu_DrawHand)(Column(AreaW0c_TailSub) + 0x54, hy, 0);
+    SH_CALL(Menu_DrawHand)(Column(FieldTail_Arg) + 0x54, hy, 0);
 }
 
 // original 0x458410: CommuBoard_Steps[7], StepsB[5]: the yes / no row
@@ -741,7 +741,7 @@ extern "C" void __cdecl CommuBoard_Confirm(void) {
             Rest4b_Help = static_cast<std::uint32_t>(Rest4b_KeptHelp);
             Rest4b_BoardStep = Rest4b_KeptStep;
         } else {
-            unsigned char arg = AreaW0c_TailSub;
+            unsigned char arg = FieldTail_Arg;
             const unsigned char first = static_cast<unsigned char>(Rest4b_PickB);
             const U slot = Slot(arg);
             const bool same = static_cast<int>(B(slot)) == Rest4b_Pick + 4 && static_cast<int>(B(slot + 1)) == Rest4b_PickB &&
@@ -752,17 +752,17 @@ extern "C" void __cdecl CommuBoard_Confirm(void) {
                     PutL(r + 4, Game_BattleCount);
                     B(r + 2) = 0;
                     B(r + 3) = 0;
-                    arg = AreaW0c_TailSub;
+                    arg = FieldTail_Arg;
                 }
                 B(SlotToWrite(arg, "CommuBoard_Confirm") + 3) = 0;
-                PutL(SlotToWrite(AreaW0c_TailSub, "CommuBoard_Confirm") + 4, Game_BattleCount);
-                arg = AreaW0c_TailSub;
+                PutL(SlotToWrite(FieldTail_Arg, "CommuBoard_Confirm") + 4, Game_BattleCount);
+                arg = FieldTail_Arg;
             }
             B(SlotToWrite(arg, "CommuBoard_Confirm")) = static_cast<unsigned char>(static_cast<unsigned char>(Rest4b_Pick) + 4);
-            B(SlotToWrite(AreaW0c_TailSub, "CommuBoard_Confirm") + 1) = first;
+            B(SlotToWrite(FieldTail_Arg, "CommuBoard_Confirm") + 1) = first;
             const unsigned char toggle = static_cast<unsigned char>(Rest4b_PickC);
             Rest4b_CursorB = Rest4b_SavedB;
-            B(SlotToWrite(AreaW0c_TailSub, "CommuBoard_Confirm") + 2) = toggle;
+            B(SlotToWrite(FieldTail_Arg, "CommuBoard_Confirm") + 2) = toggle;
             const unsigned char a = Rest4b_SavedA;
             const unsigned char mode = Rest4b_SavedMode;
             Rest4b_CursorA = a;
@@ -783,31 +783,31 @@ extern "C" void __cdecl CommuBoard_Confirm(void) {
         }
     }
     SH_CALL(CommuBoard_DrawPanel)();
-    SH_CALL(CommuBoard_DrawSlotLines)(AreaW0c_TailSub, 1);
+    SH_CALL(CommuBoard_DrawSlotLines)(FieldTail_Arg, 1);
     HandAtSlot();
     const int y = static_cast<short>(SH_CALL(CommuBoard_ListY)());   // its callers read the low word only
     if (Rest4b_PickD == 0xFF) {
-        SH_CALL(CommuBoard_DrawListBox)(Column(AreaW0c_TailSub) + 0x42, y, 0);
+        SH_CALL(CommuBoard_DrawListBox)(Column(FieldTail_Arg) + 0x42, y, 0);
         const int hy = Rest4b_Pick * 16 + y + 4;
-        SH_CALL(Menu_DrawHand)(Column(AreaW0c_TailSub) + 0x44, hy, 0);
+        SH_CALL(Menu_DrawHand)(Column(FieldTail_Arg) + 0x44, hy, 0);
         return;
     }
-    SH_CALL(CommuBoard_DrawListBox)(Column(AreaW0c_TailSub) + 0x42, y, 1);
+    SH_CALL(CommuBoard_DrawListBox)(Column(FieldTail_Arg) + 0x42, y, 1);
     const int y2 = y + Rest4b_Pick * 16 + 0xC;
     if (Rest4b_PickE == 0xFF) {
         const unsigned char list = Rest4b_PickD;
-        const int yb = static_cast<short>(SH_CALL(CommuBoard_DrawListBoxB)(Column(AreaW0c_TailSub) + 0x4A, y2, list, 0));
+        const int yb = static_cast<short>(SH_CALL(CommuBoard_DrawListBoxB)(Column(FieldTail_Arg) + 0x4A, y2, list, 0));
         const int hy = Rest4b_PickB * 16 + yb + 4;
-        SH_CALL(Menu_DrawHand)(Column(AreaW0c_TailSub) + 0x4C, hy, 0);
+        SH_CALL(Menu_DrawHand)(Column(FieldTail_Arg) + 0x4C, hy, 0);
         return;
     }
     const unsigned char list = Rest4b_PickD;
-    const int yb = static_cast<short>(SH_CALL(CommuBoard_DrawListBoxB)(Column(AreaW0c_TailSub) + 0x4A, y2, list, 1));
+    const int yb = static_cast<short>(SH_CALL(CommuBoard_DrawListBoxB)(Column(FieldTail_Arg) + 0x4A, y2, list, 1));
     const int y3 = yb + Rest4b_PickB * 16 + 0xC;
     const unsigned char list2 = Rest4b_PickE;
-    const int yc = static_cast<short>(SH_CALL(CommuBoard_DrawListBoxB)(Column(AreaW0c_TailSub) + 0x52, y3, list2, 0));
+    const int yc = static_cast<short>(SH_CALL(CommuBoard_DrawListBoxB)(Column(FieldTail_Arg) + 0x52, y3, list2, 0));
     const int hy = Rest4b_PickC * 16 + yc + 4;
-    SH_CALL(Menu_DrawHand)(Column(AreaW0c_TailSub) + 0x54, hy, 0);
+    SH_CALL(Menu_DrawHand)(Column(FieldTail_Arg) + 0x54, hy, 0);
 }
 
 // DIVERGENCE DIV-0200 (faerie_name.h): 1 through PatchBytes("FaerieNameEnd")
@@ -1452,7 +1452,7 @@ extern "C" unsigned char __cdecl CommuBoard_PlaceRecord(unsigned back) {
     } else {
         refused = true;
     }
-    const unsigned char arg = AreaW0c_TailSub;
+    const unsigned char arg = FieldTail_Arg;
     if (!refused && Rest4b_Pick == static_cast<int>(arg)) refused = true;
     if (refused) {
         SH_CALL(Sound_PlayEffect)(0x107);
@@ -1482,7 +1482,7 @@ extern "C" unsigned char __cdecl CommuBoard_PlaceRecord(unsigned back) {
 // it); ours aborts (section 5).
 extern "C" void __cdecl CommuBoard_SlotHelp(void) {
     static const unsigned short kHelps[9] = {0x47, 0x54, 0x95, 0x9A, 0x4E, 0x93, 0x58, 0x6C, 0x5D};
-    const unsigned char arg = AreaW0c_TailSub;
+    const unsigned char arg = FieldTail_Arg;
     if (arg == 0) {
         Rest4b_Help = 0x6A;
         return;
@@ -1515,7 +1515,7 @@ extern "C" void __cdecl CommuBoard_SlotHelp(void) {
 // (each read in place).
 extern "C" void __cdecl CommuBoard_PickHelp(unsigned char* cell) {
     const unsigned char v = *cell;
-    if (v == AreaW0c_TailSub) {
+    if (v == FieldTail_Arg) {
         Rest4b_Help = 0x44;
         return;
     }

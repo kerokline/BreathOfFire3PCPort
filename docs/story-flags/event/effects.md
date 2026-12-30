@@ -43,12 +43,12 @@ of [`observed-rows.md`](../observed-rows.md).
 | 42 | test | EffectKind18Sub20_WaitSet | effect_2g.cpp:294 | Sub-kind 0x20, state 1. Once set: sound 0x202, then it lowers (state 2) and `MoveCmd_TestFB(0x27, 0x2F)`. |
 | 42 | test | EffectKind18Sub20_WaitClear | effect_2g.cpp:317 | Sub-kind 0x20, state 3. Once clear: `MoveCmd_TestFB(0x27, 0x2F)`, sound 0x202, it rises. The flag holds the object down. |
 | 79 | toggle | EffectKind65_WaitInput | effect_3b.cpp:478 | Kind 0x65, state 2 (reached only when `Game_BattleCount` is a multiple of 5): a held button plays sound 0x202 and flips the flag (`Flags_Toggle`), then a screen shake and `Msg_OpenScript(1)`. Flag is `kKind65Flag` = 0x4F (`effect_3b_callees.h:44`). Op is a toggle, not a plain set or clear. |
-| 92 | test | EffectKind6F_Start | effect_3c.cpp:487 | Kind 0x6F, state 0. `Cond_ByteFD` 2 with the flag clear: state 1 (the line along z). |
-| 93 | test | EffectKind6F_Start | effect_3c.cpp:491 | Kind 0x6F, state 0. `Cond_ByteFD` 3 with the flag set: state 2 (the line along x). Else state 3. |
+| 92 | test | EffectKind6F_Start | effect_3c.cpp:487 | Kind 0x6F, state 0. `Area_ZoneId` 2 with the flag clear: state 1 (the line along z). |
+| 93 | test | EffectKind6F_Start | effect_3c.cpp:491 | Kind 0x6F, state 0. `Area_ZoneId` 3 with the flag set: state 2 (the line along x). Else state 3. |
 | 92 | test | EffectKind6F_AlongZ | effect_3c.cpp:544 | Kind 0x6F, state 1: draws the line at x 0x5C0000 and pushes the party. Once set: sound 0x206, state 3 (line gone). |
 | 93 | test | EffectKind6F_AlongX | effect_3c.cpp:576 | Kind 0x6F, state 2: draws the line at z 0x440000 and pushes the party. Once clear: sound 0x206, state 3. |
-| 92 | test | EffectKind6F_Watch | effect_3c.cpp:585 | Kind 0x6F, state 3. `Cond_ByteFD` 2 with the flag clear: sound 0x206, back to state 0. |
-| 93 | test | EffectKind6F_Watch | effect_3c.cpp:589 | Kind 0x6F, state 3. `Cond_ByteFD` 3 with the flag set: sound 0x206, back to state 0. |
+| 92 | test | EffectKind6F_Watch | effect_3c.cpp:585 | Kind 0x6F, state 3. `Area_ZoneId` 2 with the flag clear: sound 0x206, back to state 0. |
+| 93 | test | EffectKind6F_Watch | effect_3c.cpp:589 | Kind 0x6F, state 3. `Area_ZoneId` 3 with the flag set: sound 0x206, back to state 0. |
 | 126 | test | EffectKind7D_SetMap | effect_3d.cpp:686 | Kind 0x7D's map writer (also called by `Area170_Init`). Clear: each of the 7 x 9 cells is on or off by the three dial grids; set: every cell is off (height 0). Flag is `kDialsSolvedFlag` = 0x7E (`effect_3d_callees.h:58`). |
 | 145 | test | EffectKind8A_Lines | effect_4b.cpp:1076 | Kind 0x8A, state 1: draws three lines at x 0x100000. Once set: state 2, which zeroes six map cells and releases the effect. |
 | 4 | test | On | effect_5a.cpp:158 | Kind 0x18 sub-kind 5's test reads the bank's first dword: "on" when flags 4..7, masked by bits 4..7 of the word +0x3A, equal bits 0..3 of +0x3A. Callers: `EffectKind18Sub05_Start` (321), `_Idle` (343), `_Pulse` (392); on starts or keeps a palette pulse. Which of flags 4..7 count comes from +0x3A. |
@@ -68,7 +68,7 @@ of [`observed-rows.md`](../observed-rows.md).
 | var | test | EffectKind18Sub0C_Wait | effect_5b.cpp:592 | Sub-kind 0x0C, state 1. Same flag; once set: sound 0x201, opens. |
 | var | test | EffectKind18Sub0C_Idle | effect_5b.cpp:609 | Sub-kind 0x0C, state 3. Same flag; once clear: closes. |
 | 34 | test | Sub11Done | effect_5c.cpp:878 | Kind 0x18 sub-kind 0x11's end test (callers `EffectKind18Sub11_Start` 972, `_Wait` 974). Set: done. |
-| 33 | test | Sub11Done | effect_5c.cpp:879 | Same test: if flag 34 is clear, flag 33 set with `Cond_ByteFA` (signed) at most 7 is also done. Done: `Cond_ByteFE` = 1, the tiles at cells (0x45..0x46, 0x3C) open and sink; at start, done releases at once. |
+| 33 | test | Sub11Done | effect_5c.cpp:879 | Same test: if flag 34 is clear, flag 33 set with `Scenario_Chapter` (signed) at most 7 is also done. Done: `Cond_ByteFE` = 1, the tiles at cells (0x45..0x46, 0x3C) open and sink; at start, done releases at once. |
 | 32 | test | Sub12Done | effect_5c.cpp:882 | Kind 0x18 sub-kind 0x12's end test (callers `EffectKind18Sub12_Start` 988, `_Wait` 990). Set: the same tile opening as sub-kind 0x11. |
 | 28 | clear | EffectKind18Sub1B_Run | effect_5d.cpp:648 | Kind 0x18 sub-kind 0x1B: a 15-frame run with two `MoveCmd_TestFB` calls on its cell; at frame 0xF it clears the flag and releases. Reading, not checked: the flag is a request that this effect consumes. |
 | var | test | Sub22Flag | effect_5d.cpp:1372 | Kind 0x18 sub-kind 0x22. Flag is +0x34, written in state 0 from byte table 0x65E348 (`kSub22Flags`, 4 places) by place +0x36. Callers: `EffectKind18Sub22_Start` (1391: set starts 0x80 lower), `_WaitSet` (1408: once set, lowers), `_WaitClear` (1436: once clear, rises). |
@@ -103,7 +103,7 @@ of [`observed-rows.md`](../observed-rows.md).
 - **17**: when set, sub-kind 0x0B's tiles rise and the effect ends (effect_5b.cpp:494). Not set here. Not set in any observed save.
 - **28**: cleared by sub-kind 0x1B when its 15-frame run ends (effect_5d.cpp:648). Not set here; meaning unknown beyond that. Not set in any observed save.
 - **32**: set: sub-kind 0x12's tiles open (effect_5c.cpp:882). Not set here. Set in most saves from the later chapter 1 rows onward (not in one chapter 1 save, observed-rows.md line 85).
-- **33**: set, with `Cond_ByteFA` at most 7: sub-kind 0x11's tiles open (effect_5c.cpp:879). Not set here. Not set in any observed save.
+- **33**: set, with `Scenario_Chapter` at most 7: sub-kind 0x11's tiles open (effect_5c.cpp:879). Not set here. Not set in any observed save.
 - **34**: set: sub-kind 0x11's tiles open (effect_5c.cpp:878). Not set here. Not set in any observed save.
 - **40**: set: sub-kind 0x23 slides away and releases (effect_5e.cpp:191, 201). Not set here. Not set in any observed save.
 - **42**: set: sub-kind 0x20's object lowers; clear: it rises (effect_2g.cpp:280..317). Not set here. Set in the late saves.
@@ -111,8 +111,8 @@ of [`observed-rows.md`](../observed-rows.md).
 - **80**: set by sub-kind 0x41 at frame 0x17 of its hold state (effect_6b.cpp:812). Not tested here. Set in the late saves.
 - **84**: set: sub-kind 0x28's gate works; clear: it waits shut (effect_5f.cpp:357, 403). Not set here. Set in the late saves.
 - **90**: set: sub-kind 0x39 opens or starts open (effect_5e.cpp:1213, 1228). Not set here. Set in the late saves.
-- **92**: with `Cond_ByteFD` 2 and the flag clear, kind 0x6F draws a line along z and pushes the party; set removes it (effect_3c.cpp:487, 544, 585). Not set here. Not set in any observed save.
-- **93**: with `Cond_ByteFD` 3 and the flag set, kind 0x6F draws a line along x; clear removes it (effect_3c.cpp:491, 576, 589). Not set here. Set in the late saves.
+- **92**: with `Area_ZoneId` 2 and the flag clear, kind 0x6F draws a line along z and pushes the party; set removes it (effect_3c.cpp:487, 544, 585). Not set here. Not set in any observed save.
+- **93**: with `Area_ZoneId` 3 and the flag set, kind 0x6F draws a line along x; clear removes it (effect_3c.cpp:491, 576, 589). Not set here. Set in the late saves.
 - **103**: set: sub-kind 0x3C rises and releases (effect_5f.cpp:1022). Not set here. Set in the late saves.
 - **122, 123, 124**: set: sub-kind 0x51 variants 2, 3, 4 fade their cells (effect_6c.cpp:914). Not set here. 122 is set in the last late save only; 123 and 124 in none.
 - **126**: set: all 7 x 9 cells of kind 0x7D's dial map are off (effect_3d.cpp:686); the constant's name in the source calls it "dials solved". Not set here. Set in the late saves.

@@ -470,7 +470,7 @@ SC6_EXPORT void __cdecl Scena06_Start(void) {
 //   then areas 0x2D, 0x41, 0x57, 0x10 clear the counters.
 SC6_EXPORT void __cdecl Scena06_EnterArea(void) {
     if (Area() == 0x27 && !Flag(3)) {
-        const unsigned selector = AreaW0b_PartySet & 0x7F;
+        const unsigned selector = PartySet_Current & 0x7F;
         SetCounter(0, 0);
         SetCounter(1, 0);
         switch (selector) {
@@ -500,7 +500,7 @@ SC6_EXPORT void __cdecl Scena06_EnterArea(void) {
         SetStep(0);
         SetRun(0x11);
         SH_CALL(Flags_Set)(bits, 0x3C);
-        switch (AreaW0b_PartySet & 0x7F) {
+        switch (PartySet_Current & 0x7F) {
         case 1: CallB(6); CallA(7); break;
         case 2: CallB(4); CallA(7); break;
         case 3: CallB(6); CallA(8); break;
@@ -839,7 +839,7 @@ SC6_EXPORT void __cdecl Scena06_Run04(void) {
         if (Counter(0) != 1) return;
         Field_Kind2X = 0x350000;
         Field_Kind2Z = static_cast<std::uint32_t>(member0->z);
-        MoveScript_F3Divisor = 0x20;
+        MapView_FollowStep = 0x20;
         SetStep(3);
         return;
     case 3:
@@ -1043,7 +1043,7 @@ SC6_EXPORT void __cdecl Scena06_Run06(void) {
         if (Counter(0) != 4) return;
         Field_Kind2X = static_cast<std::uint32_t>(member0->x);
         Field_Kind2Z = static_cast<std::uint32_t>(member0->z);
-        MoveScript_F3Divisor = 0x20;
+        MapView_FollowStep = 0x20;
         SetStep(0x16);
         return;
     case 22:
@@ -1619,7 +1619,7 @@ SC6_EXPORT void __cdecl Scena06_Run12(void) {
         unsigned char* const bits = Bits();
         SetStep(0x12);
         SH_CALL(Flags_Set)(bits, 1);
-        switch (AreaW0b_PartySet & 0x7F) {
+        switch (PartySet_Current & 0x7F) {
         case 0:
             SetCounter(2, 0);
             ChangeArea(0x43, 0x1D0000, 0x1C0000, 0x82);
@@ -2039,7 +2039,7 @@ SC6_EXPORT void __cdecl Scena06_LeaderEffect(unsigned arg) {
 // +0x19C & 0x7F: 0 B3 A1, 2 B4 A1, 3 B3 A2, 4 B5 A3, 6 B4 A2; 1, 5 and any
 // other value none.
 SC6_EXPORT void __cdecl Scena06_PartyCalls(void) {
-    switch (AreaW0b_PartySet & 0x7F) {
+    switch (PartySet_Current & 0x7F) {
     case 0: CallB(3); CallA(1); return;
     case 2: CallB(4); CallA(1); return;
     case 3: CallB(3); CallA(2); return;

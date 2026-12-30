@@ -233,7 +233,7 @@ extern "C" void __cdecl Scena16_Area1F(void) {
 
 // original 0x56B400: area 4's set-up (PSX 0x801F6EB0): once, on flag 0, the
 // pass flags 0, the flag set, ScriptFlags_Set40 and run 2; then, while
-// Cond_ByteFD is 2, the pass flags 0x1F and Party_Members_SetBit40 (a tail jump).
+// Area_ZoneId is 2, the pass flags 0x1F and Party_Members_SetBit40 (a tail jump).
 extern "C" void __cdecl Scena16_Area04(void) {
     const unsigned char seen = g.flags_test(FlagBits(), 0);
     if (seen == 0) {
@@ -242,7 +242,7 @@ extern "C" void __cdecl Scena16_Area04(void) {
         g.script_flags();
         MoveScript_Var7 = 2;
     }
-    if (Cond_ByteFD != 2) return;
+    if (Area_ZoneId != 2) return;
     Draw_PassFlags = 0x1F;
     g.obj_trio();
 }
@@ -379,7 +379,7 @@ extern "C" void __cdecl Scena16_Scene2(void) {
         ++Step();
         return;
     case 9:
-        if (Cond_ByteFD != 2) return;
+        if (Area_ZoneId != 2) return;
         Draw_PassFlags = 0x1F;
         ++Step();
         return;

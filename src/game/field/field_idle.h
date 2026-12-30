@@ -91,7 +91,7 @@ void CampMastersSwapOut();
 
 }  // namespace field_idle
 
-// The field's idle frame: Field_ModeTailRun calls it when AreaW0a_TailKind is
+// The field's idle frame: Field_ModeTailRun calls it when FieldTail_Kind is
 // 0, before slot 0's entry. Each behaviour that needs the idle frame is a case
 // in it; off, none does anything.
 void FieldIdle_Tick();

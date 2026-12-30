@@ -382,7 +382,7 @@ mh::Region g_regions[] = {
     {0x8114C0, 0x40},                     // Gfx_ClutStrip the same
     {0x8CB59C, 4},                        // AreaMap_Word1E
     {0x92BEE0, 4},                        // MapView_ScrollX, MapView_ElevationOffset
-    {0x904EFC, 4},                        // MoveScript_FAWord
+    {0x904EFC, 4},                        // MapView_FollowRise
     {0x905BA0, 4},                        // DrawTable_Count
     {0x937FA0, 0x1880},                   // MapView_CellItems
     {0x7E09E0, 0x800},                    // DrawItemPool_Free

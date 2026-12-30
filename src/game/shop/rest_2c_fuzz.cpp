@@ -214,7 +214,7 @@ void Move(U h) {
     case 10: B(Party_Members_addr + 0x148 + (v % 3) * at::kObjStride) = static_cast<unsigned char>((v >> 2) % 8); break;
     case 11: B(Field_Request_addr) = static_cast<unsigned char>(v & 1 ? 2 : v >> 1); break;
     case 12: B(Shisu_ModelARgb_addr + v % 3) = static_cast<unsigned char>(h >> 16); break;
-    case 13: B(AreaW0c_TailSub_addr) = static_cast<unsigned char>(v % 18); break;
+    case 13: B(FieldTail_Arg_addr) = static_cast<unsigned char>(v % 18); break;
     case 14: B(Win(1, 0xD)) = static_cast<unsigned char>(v & 1 ? 0xFF : v); break;
     case 15: SetL(Shisu_ModelAY_addr, h); break;
     default: break;
@@ -373,11 +373,11 @@ void SeedWindows() {
 }
 
 void SeedMaster() {
-    B(AreaW0c_TailSub_addr) = static_cast<unsigned char>(PickOf(9, 9, 0, 1, 17, sh::Next() % 18, sh::Next() % 18));
+    B(FieldTail_Arg_addr) = static_cast<unsigned char>(PickOf(9, 9, 0, 1, 17, sh::Next() % 18, sh::Next() % 18));
     B(Field_Request_addr) = static_cast<unsigned char>(PickOf(2, 2, 0, 1, sh::Next()));
     B(Rest2c_TalkSlide_addr) = static_cast<unsigned char>(PickOf(0, 1, 1, 3, 4, 5, sh::Next()));
     B(Field_MemberCount_addr) = static_cast<unsigned char>(PickOf(0, 1, 2, 3, 3));
-    const unsigned char master = B(AreaW0c_TailSub_addr);
+    const unsigned char master = B(FieldTail_Arg_addr);
     const bool all = sh::Half();
     for (unsigned i = 0; i < 3; ++i) {
         const auto record = static_cast<unsigned char>(sh::Next() % 8);
@@ -432,7 +432,7 @@ void Seed(unsigned k) {
     SeedWindows();
     SeedMaster();
     SeedFigure();
-    B(AreaW0b_PartySet_addr) = static_cast<unsigned char>(PickOf(5, 0x85, 0xC, 0x8C, 0, sh::Next()));
+    B(PartySet_Current_addr) = static_cast<unsigned char>(PickOf(5, 0x85, 0xC, 0x8C, 0, sh::Next()));
     B(Cond_Flags_addr + 0xd2) = static_cast<unsigned char>(PickOf(4, 4, 0, 1, 2, sh::Next() % 24));
     B(Cond_Flags_addr + 0xd2 + 1) = static_cast<unsigned char>(PickOf(4, 0, sh::Next() % 24));
     B(Cond_Flags_addr + 0xd2 + 2) = static_cast<unsigned char>(PickOf(4, 3, sh::Next() % 24));

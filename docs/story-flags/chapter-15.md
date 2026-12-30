@@ -34,7 +34,7 @@ then. It clears flags 9..22 only (line 2685). See End.
 
 ## Flags
 
-"Zone" is `Cond_ByteFD`, the byte the area set-up switches on (the entrance used,
+"Zone" is `Area_ZoneId`, the byte the area set-up switches on (the entrance used,
 by the chapter 0 reading; not checked here). Event battle names come from
 [`boss-fights.md`](../boss-fights.md), which lists fights 39..48 for
 `Scena15_BattleSetup`'s battles 0..9 and fight 55 for event battle `0x37`.

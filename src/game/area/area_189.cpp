@@ -51,8 +51,8 @@ unsigned char* Row14() { return Mem(::bof3::Img(Cond_Flags_addr) + 0x70); }
 
 bool Test(const unsigned char* bits, unsigned index) { return AH_CALL(Flags_Test)(bits, index) != 0; }
 
-// The low word of Cond_AngleFB, the only part any store here writes.
-void SetAngleFB(unsigned v) { SetWord(reinterpret_cast<unsigned char*>(&Cond_AngleFB), v); }
+// The low word of Camera_Yaw, the only part any store here writes.
+void SetAngleFB(unsigned v) { SetWord(reinterpret_cast<unsigned char*>(&Camera_Yaw), v); }
 
 // A state handler read from an area's .data table in place, as the
 // originals' `jmp [index * 4 + table]`: the index is not checked there. Ours
@@ -66,8 +66,8 @@ Handler StateEntry(const char* who, U table, unsigned count, unsigned index) {
 // sub-kind left as it is).
 void ArmTail(unsigned char kind, unsigned char state) {
     AH_CALL(ScriptFlags_Set40)();
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = kind;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = state;
+    B(::bof3::Img(FieldTail_Kind_addr)) = kind;
+    B(::bof3::Img(FieldTail_State_addr)) = state;
 }
 
 // fld / fstp of a float (0x42AAFA, 0x42AB0C): the bits copied, but a
@@ -132,12 +132,12 @@ extern "C" void __cdecl Area189_Tail50(void) {
     if (Field_Request == 2) return;
     AH_CALL(ScriptFlags_Clear40)();
     const unsigned char bits = Field_StatusBits;
-    const unsigned char state = B(::bof3::Img(AreaW0c_TailState_addr));
+    const unsigned char state = B(::bof3::Img(FieldTail_State_addr));
     Field_StatusBits = static_cast<unsigned char>(bits & 0xFE);
     if (state != 0) AH_CALL(Field_ChangeArea)(0x96, 0x180000, 0x300000, 1);
     else AH_CALL(Field_ChangeArea)(0xC1, 0x1A8000, 0x1C0000, 1);
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 0;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 0;
+    B(::bof3::Img(FieldTail_State_addr)) = 0;
 }
 
 // original 0x42A8B0 (Field_LeaderStates[13], 0x66094C): Area189_LeaderStates
@@ -149,7 +149,7 @@ extern "C" void __cdecl Area189_LeaderRun(void) {
 // original 0x42A8D0 (Area189_LeaderStates 0): the Desert of Death walk set up.
 // Gte_SetGeomOffset(0xA0, 0xB9), Gte_SetGeomScreen(0x12C); Camera_Angles[0]
 // 0xFD12; the leader's facing +8 = the byte 0x904153; Camera_Distance 0xF280;
-// MapView_Redraw 4; Cond_AngleFB's low word ((2 - that byte, read again) &
+// MapView_Redraw 4; Camera_Yaw's low word ((2 - that byte, read again) &
 // 0xF) << 8; Field_Kind2X / Z the leader's x / z; +0x3C the height at (x, z)
 // (0x511C10) << 16; Area189_ZeroSpeeds; +0x24, +0x4B 0; Field_StepCount 0.
 // The pace: (Rand() & 0x1F) + 0x96, doubled when any of Party_Count(0)'s
@@ -236,7 +236,7 @@ extern "C" void __cdecl Area189_LeaderProject(void) {
 // Area189_StepArrive): nothing under Field_ScriptFlags bit 8,
 // Field_ScriptFlags2 bit 6 or Field_Request, or while Area189_ExitButton or
 // Area189_MenuButton answers. Area189_TurnInput: 0 - +9 = 0 and
-// Area189_LeaderHalt; 1 - Field_State +0x137 = 1, Cond_AngleFB's low word =
+// Area189_LeaderHalt; 1 - Field_State +0x137 = 1, Camera_Yaw's low word =
 // (it + the s8 +0xB) & 0xFFF, +2 = 4; 2 - Area189_StepBegin, then the point
 // +9 steps on (x + +0xC * +9, z + +0x10 * +9, 32-bit): its blocks (the high
 // words with the low byte cleared, signed) x 0x1000..0x1400 with z from
@@ -258,7 +258,7 @@ extern "C" void __cdecl Area189_LeaderControl(void) {
     case 1: {
         Field_State[0x137] = 1;
         unsigned char* const cur = Cur();
-        SetAngleFB((static_cast<U>(Cond_AngleFB) + static_cast<U>(static_cast<std::int32_t>(static_cast<signed char>(cur[0xB])))) & 0xFFF);
+        SetAngleFB((static_cast<U>(Camera_Yaw) + static_cast<U>(static_cast<std::int32_t>(static_cast<signed char>(cur[0xB])))) & 0xFFF);
         cur[2] = 4;
         return;
     }
@@ -303,12 +303,12 @@ extern "C" void __cdecl Area189_LeaderStep(void) {
     AH_CALL(Area189_StepMove)();
 }
 
-// original 0x42AD60 (Area189_LeaderStates 4): Cond_AngleFB's low word = (it +
+// original 0x42AD60 (Area189_LeaderStates 4): Camera_Yaw's low word = (it +
 // the s8 +0xB) & 0xFFF; equal to ((2 - +8) & 0xF) << 8: Field_State +0x137 =
 // 0, +2 = 2.
 extern "C" void __cdecl Area189_LeaderTurn(void) {
     unsigned char* const cur = Cur();
-    const U angle = (static_cast<U>(Cond_AngleFB) + static_cast<U>(static_cast<std::int32_t>(static_cast<signed char>(cur[0xB])))) & 0xFFF;
+    const U angle = (static_cast<U>(Camera_Yaw) + static_cast<U>(static_cast<std::int32_t>(static_cast<signed char>(cur[0xB])))) & 0xFFF;
     SetAngleFB(angle);
     const U target = ((2u - cur[8]) & 0xF) << 8;
     if (target != angle) return;

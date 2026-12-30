@@ -54,7 +54,7 @@ generic setters (for example the object-trigger handlers, below).
 
 - `event_script.cpp:706-708`:
   `Flags_Test(Cond_Flags + (EventScript_FlagBank & 0xFF) * 8, **at)`.
-- `EventScript_FlagBank` is set to `Cond_ByteFA` (the chapter, sign-extended) at
+- `EventScript_FlagBank` is set to `Scenario_Chapter` (the chapter, sign-extended) at
   the start of every run (`EventScript_Run`, `event_script.cpp:111`). Op `F9 b`
   sets it to `b` (`event_script.cpp:133-135`). Op `FA` sets it back to the
   chapter (`event_script.cpp:136-138`).
@@ -147,7 +147,7 @@ generic setters (for example the object-trigger handlers, below).
 
 | Flag | Op | Function | File:line | Context |
 |---|---|---|---|---|
-| 119 | test | `Area_ReturnGate` | `event_ops.cpp:1393` | A step onto a `0xA1` cell (input flags `0x40`, `Cond_ByteFD` 1, not area `0xBB`) does nothing unless the flag is set. |
+| 119 | test | `Area_ReturnGate` | `event_ops.cpp:1393` | A step onto a `0xA1` cell (input flags `0x40`, `Area_ZoneId` 1, not area `0xBB`) does nothing unless the flag is set. |
 | 119 | clear | `Area_ReturnGate` | `event_ops.cpp:1395` | Cleared, then `Field_ChangeArea` to the return point `ReturnPoint_X`. |
 | 28 | clear | `EffectKind04_HoldTick` | `field_c1.cpp:267` | Cleared when effect kind 4's countdown `+9` reaches 0. `Effect_HoldFlag1C` (`scena_sx2.cpp:97`) sets it and spawns this effect. |
 | 54 | set | `EffectKind30_Slide` | `field_c2.cpp:204` | In area `0x54`, set when the kind-`0x30` object stops at exactly (`0x118000`, `0x4A8000`). |

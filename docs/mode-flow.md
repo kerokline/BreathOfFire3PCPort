@@ -107,7 +107,7 @@ would call its own return address; ours aborts (CLAUDE.md rule 4).
 | 4 / 5 | `0x4951B0` / `0x4951D0` | `FadeSub(+-0x400, 1, 0)`, 32 frames |
 | 6 / 7 | `0x4951F0` / `0x495210` | `FadeSub(+-0x800, 1, 2)` - into OT slot 2 |
 | 8 / 9 | `0x495230` / `0x495250` | `FadeAdd(+-0x800, 1, 0)`: to / from white |
-| 10 / 17 | `0x495270` / `0x495450` | fade to black (step 0x400 / 0x200) while the camera swings away: each frame the tile is not done, pitch (`Camera_Angles[0]`) and the angle word (`Cond_AngleFB`'s low word) + 11, `Camera_Distance` - 50, `MapView_Redraw` 2 |
+| 10 / 17 | `0x495270` / `0x495450` | fade to black (step 0x400 / 0x200) while the camera swings away: each frame the tile is not done, pitch (`Camera_Angles[0]`) and the angle word (`Camera_Yaw`'s low word) + 11, `Camera_Distance` - 50, `MapView_Redraw` 2 |
 | 11 / 18 | `0x4952D0` / `0x4954B0` | the swing back (byte for byte the same body): pitch `0xFEAB`, angle `0x355`; five frames of fade-in whatever the tile says; then each frame pitch and angle - 11 and distance + 50 until it **equals** `0x5DC`, the tile drawn until done; then pitch `0xFD56`, angle `0x200` |
 | 12 | `0x4953A0` | distance `0x5DC` and a redraw, then `FadeSub(-0x800, 1, 0)` |
 | 13 / 14 | `0x4953D0` / `0x4953F0` | `FadeSub(+-0x200, 1, 0)`, 64 frames |
@@ -195,7 +195,7 @@ flags:
    absence clears it; the flag is kept for step 12 (the original writes it
    over its own argument slot).
 2. `Effect_ClearAll` (group M's), `MoveScript_TintReset`.
-3. The previous area number to `0x802290`, `Cond_ByteFD` to `0x905E68`,
+3. The previous area number to `0x802290`, `Area_ZoneId` to `0x905E68`,
    `Field_Kind2Z` / `X` to `0x7E0920` / `0x7E091C`.
 4. The area's music: `Music_Play(0x904CD0, 8)` unless it is `0xFF`, in which
    case the playing track byte is set `0xFF`.
@@ -204,12 +204,12 @@ flags:
    its wait, `Field_InputFlags` from descriptor `+0x32`,
    `Gfx_ClutStripRestore`, `Gfx_ClutStripDirty = 1`.
 6. `Field_PartySetUp(x, z, flags)` - the flags whole.
-7. `Cond_ByteFD = Area_ZoneIdAt(Kind2 x, Kind2 z)` (the integer words; the
+7. `Area_ZoneId = Area_ZoneIdAt(Kind2 x, Kind2 z)` (the integer words; the
    lookup keeps their low bytes), `Field_ViewReset`.
 8. The colour matrix: the descriptor's `+0x38` if not null - then
    `Light_Angles` from its `+0x20` / `+0x24`, **re-reading the descriptor
    after the call** - else `0x6BE090` and the light pair at `0x663B20`.
-9. With `Field_StatusBits` bit 7: the scenario chapter `Cond_ByteFA` + 1,
+9. With `Field_StatusBits` bit 7: the scenario chapter `Scenario_Chapter` + 1,
    `0x10` skipped to `0x11`, and `Scenario_Start(chapter)`.
 10. `Area_RunPlacement(descriptor +0)`; **`call` descriptor `+0x40`** when not
     null (the round's indirect call - the fuzz points `Area_Descriptors` 0..3
@@ -427,7 +427,7 @@ two kinds share):
 | K91 | Field_SlotRelease: freed whatever its bit 0 | Field_SlotRelease 495 |
 | K92 | Field_SlotsReleaseAll: seven slots | Field_SlotsReleaseAll 1000 |
 | K93 | Gfx_ClearRect: w and h swapped | Gfx_ClearRect 1000 |
-| K94 | Area_Enter: Cond_ByteFD from Area_ZoneIdAt at (z, x) | Area_Enter 939 |
+| K94 | Area_Enter: Area_ZoneId from Area_ZoneIdAt at (z, x) | Area_Enter 939 |
 | K95 | GameMode_Start: the music track not cleared | GameMode_Start 506 |
 | K85 | Boot_Task: the button map copied before the 0x10B0-byte clear | **not refused - and no input could tell** |
 

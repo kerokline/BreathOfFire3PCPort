@@ -523,7 +523,7 @@ void Seed(unsigned k) {
     if (sh::Often()) M(0x929F12)[0] = 0;
     if (sh::Often()) M(0x929EC0)[0] = static_cast<unsigned char>(SH_PICK(2, 3, 1));
     if (sh::Often()) M(Cond_Flags_addr + 0xd2)[0] = static_cast<unsigned char>(SH_PICK(0, 3, 4, 1));
-    if (sh::Often()) M(0x8034F1)[0] = static_cast<unsigned char>(SH_PICK(0, 1));   // Cond_ByteFD
+    if (sh::Often()) M(0x8034F1)[0] = static_cast<unsigned char>(SH_PICK(0, 1));   // Area_ZoneId
     if (sh::Half()) M(at::kChoiceBits)[0] ^= 2;
     if (sh::Half()) M(0x8034E1)[0] ^= 1;                                            // Field_StatusBits bit 0
     if (sh::Half()) SetWordAt(Area_Previous_addr, 0x5A);
@@ -574,7 +574,7 @@ void Seed(unsigned k) {
         M(at::kCounters + 3)[0] = static_cast<unsigned char>(SH_PICK(0, 1, 2, 0xFF));
     }
     if (Is(k, "Scena02_Run")) MoveScript_Var7 = static_cast<signed char>(sh::Next() % at::kRunCount);
-    if (Is(k, "Scena02_EnterArea")) {   // each area it tests equally, and area 0xD's Cond_ByteFD
+    if (Is(k, "Scena02_EnterArea")) {   // each area it tests equally, and area 0xD's Area_ZoneId
         SetWordAt(0x904EFC, SH_PICK(0, 3, 5, 0xB, 0xD, 0xF, 0x10, 0x12, 0x16, 0x17, 0x1A, 0x1B, 0x1C, 0x1D, 0x2D, 0x5A, 0x11));
         M(at::kCounters + 2)[0] = static_cast<unsigned char>(sh::Next() % 8);
         if (sh::Half()) M(0x8034F1)[0] = static_cast<unsigned char>(SH_PICK(1, 0, 2));

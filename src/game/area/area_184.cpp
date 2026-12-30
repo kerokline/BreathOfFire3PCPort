@@ -78,7 +78,7 @@ extern "C" void __cdecl Area184_ChoiceMessage5A(void) {
 extern "C" void __cdecl Area184_ChoiceTailState1(void) {
     if (Answer() == 1) {
         SetMessage(0x5F);
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 1;
+        B(::bof3::Img(FieldTail_State_addr)) = 1;
         return;
     }
     SetMessage(0xFFFF);

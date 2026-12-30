@@ -229,7 +229,7 @@ const bh::Region kOutsideRegions[] = {
     {BattleE1_Mode_addr, 0x10}, // BATE's mode bytes
     {BattleExtra_Request_addr, 1},
     {Game_Step_addr, 2},
-    {AreaW0b_MapMode_addr, 1},
+    {WorldMap_HudMode_addr, 1},
 };
 const bh::Region kEngineRegions[] = {
     {at::kChosen.v, 0x10},          // the six chosen bytes and what follows them
@@ -240,7 +240,7 @@ const bh::Region kEngineRegions[] = {
     {Draw_PassFlags_addr, 1},
     {Camera_Distance_addr, 0x14}, // Camera_Distance .. the tint's three bytes 0x903850
     {MapView_Redraw_addr, 1},
-    {AreaW0b_PartySet_addr, 1},
+    {PartySet_Current_addr, 1},
     {Char_WhelpSlot_addr, 1},
 };
 
@@ -278,14 +278,14 @@ void SeedOutside(unsigned k) {
     switch (g_base[k].base) {
     case 0x404180:   // around the bound 0x10 after the add, and the wrap at 0x8000
         SetWord(s + 0x2E, Word16({0xFFFF, 0, 1, 0xFFFE, 0x7FF0, 0x7FEF, 0xFFD0}));
-        B(AreaW0b_MapMode_addr) = Byte({2, 0, 1});
+        B(WorldMap_HudMode_addr) = Byte({2, 0, 1});
         break;
     case 0x4041B0:
-        B(AreaW0b_MapMode_addr) = Byte({2, 0, 1, 3});
+        B(WorldMap_HudMode_addr) = Byte({2, 0, 1, 3});
         break;
     case 0x4041E0:   // around -0x30 after the subtract
         SetWord(s + 0x2E, Word16({0xFFE0, 0xFFDF, 0xFFE1, 0xFFD0, 0x800F, 0x8010, 0x10}));
-        B(AreaW0b_MapMode_addr) = Byte({2, 0, 1});
+        B(WorldMap_HudMode_addr) = Byte({2, 0, 1});
         break;
     default:
         break;
@@ -294,7 +294,7 @@ void SeedOutside(unsigned k) {
 
 void SeedEngine(unsigned k) {
     // every round: the party set inside the 20 entries the file tables have
-    Mem(AreaW0b_PartySet_addr)[0] = static_cast<unsigned char>(bh::Often() ? BH_PICK(7, 0xD, 0xE, 0xF) : bh::Next() % at::kPartySetCount);
+    Mem(PartySet_Current_addr)[0] = static_cast<unsigned char>(bh::Often() ? BH_PICK(7, 0xD, 0xE, 0xF) : bh::Next() % at::kPartySetCount);
     switch (g_base[k].base) {
     case 0x42E0E0:   // the party list: 0, 7 or another member at each place
         for (U i = 0; i < 3; ++i) Mem(Cond_Flags_addr + 0xd2 + i)[0] = Byte({0, 7, 1, 2, 3, 6});
@@ -384,7 +384,7 @@ void DisturbOutside(U h) {
     const auto b = static_cast<unsigned char>(h >> 16);
     switch ((h >> 8) % 4) {
     case 0: B(FieldS_Step_addr) = b; break;
-    case 1: B(AreaW0b_MapMode_addr) = static_cast<unsigned char>(b & 3); break;
+    case 1: B(WorldMap_HudMode_addr) = static_cast<unsigned char>(b & 3); break;
     case 2: SetWord(Sprite_Current + 0x2E, static_cast<unsigned>(h >> 16)); break;
     default: Sprite_Current[2] = static_cast<unsigned char>(b & 3); break;
     }
@@ -396,7 +396,7 @@ void DisturbEngine(U h) {
     case 0: B(BattleE4_Step2_addr) = b; break;
     case 1: B(::bof3::Img(at::kChosen.v) + (h >> 24) % at::kChosenCount) = b; break;
     case 2: B(Rest3a_GuestEquip_addr + (h >> 24) % at::kChosenCount) = b; break;
-    case 3: B(AreaW0b_PartySet_addr) = static_cast<unsigned char>(b % at::kPartySetCount); break;
+    case 3: B(PartySet_Current_addr) = static_cast<unsigned char>(b % at::kPartySetCount); break;
     case 4: Slot()[9 + (h >> 24) % 2] = b; break;
     case 5: SetWord(Slot() + 0x10, h >> 16); break;
     case 6: Owner()[8] = b; break;

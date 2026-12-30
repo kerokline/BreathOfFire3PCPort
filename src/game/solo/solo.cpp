@@ -20,7 +20,7 @@
 // DIVERGENCE DIV-0228 SoloCharacter, DIV-0229 SoloChampionIfPresent). What
 // each address is:
 //
-//   Cond_ByteFA       0x8034E0  the live scenario chapter, s8 (symbols.toml;
+//   Scenario_Chapter       0x8034E0  the live scenario chapter, s8 (symbols.toml;
 //                               docs/save-block/range-a-head.md +0x00: the
 //                               block's +0x000 is its copy at save and load)
 //   CharacterRecords  0x903A70  the eight character records, 0xA4 each
@@ -111,7 +111,7 @@ Parse ParseChampion(const char* s, int* record) {
 struct Inputs {
     bool on;               // SoloCharacter
     bool if_present;       // SoloChampionIfPresent
-    int chapter;           // Cond_ByteFA, signed
+    int chapter;           // Scenario_Chapter, signed
     unsigned mark;         // Solo_ChampionMark (not read, and 0 here, when !on)
     int env_record;        // BOF3X_SOLO's record, -1 none
     bool joined[kRecordCount];  // CharacterRecords[r] +0xB bit 0
@@ -163,7 +163,7 @@ Inputs LiveInputs() {
     in.on = bof3::BehaviourOn(bof3::behaviours::Id::SoloCharacter);
     if (!in.on) return in;
     in.if_present = bof3::BehaviourOn(bof3::behaviours::Id::SoloChampionIfPresent);
-    in.chapter = Cond_ByteFA;
+    in.chapter = Scenario_Chapter;
     in.mark = Solo_ChampionMark;
     in.env_record = g_env_record;
     for (int r = 0; r < kRecordCount; ++r) in.joined[r] = (CharacterRecords[r].flags & 1) != 0;
@@ -254,7 +254,7 @@ void Solo_Stamp() {
     if (a.stamp != 0) {
         Solo_ChampionMark = static_cast<unsigned char>(a.stamp);
         bof3::Log("DIV-0228 SoloCharacter: the champion %s (record %u) is stamped into this game's save mark, chapter %d",
-                  ChampionName(static_cast<int>(a.stamp) - 1), a.stamp - 1, static_cast<int>(Cond_ByteFA));
+                  ChampionName(static_cast<int>(a.stamp) - 1), a.stamp - 1, static_cast<int>(Scenario_Chapter));
         return;
     }
     const unsigned mark = a.active ? static_cast<unsigned>(a.record) + 1 : 0;

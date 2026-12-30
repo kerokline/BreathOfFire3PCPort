@@ -42,8 +42,8 @@ void ScriptStep(int v) { AddWord(MoveScript_Object + 0xA, v); }
 // The tail armed: ScriptFlags_Set40, kind `kind`, state 0.
 void ArmTail(unsigned char kind) {
     AH_CALL(ScriptFlags_Set40)();
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = kind;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
+    B(::bof3::Img(FieldTail_Kind_addr)) = kind;
+    B(::bof3::Img(FieldTail_State_addr)) = 0;
 }
 
 }  // namespace
@@ -130,7 +130,7 @@ extern "C" void __cdecl Area103_SpawnEffect4D(void) {
 // 103's block): tail kind 44 (engine) armed with sub-kind 8. al 0.
 extern "C" unsigned char __cdecl Area103_Trigger35(unsigned char*, unsigned char*) {
     ArmTail(0x2C);
-    B(::bof3::Img(AreaW0c_TailSub_addr)) = 8;
+    B(::bof3::Img(FieldTail_Arg_addr)) = 8;
     return 0;
 }
 

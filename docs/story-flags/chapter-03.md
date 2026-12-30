@@ -13,14 +13,14 @@ Other files reach the row at its fixed address (`Cond_Flags + 0x18`): `area_w1d.
 Area 99 also toggles a flag of the current row.
 
 Areas below are decimal, hex in brackets as the code writes them. "Entrance" is
-`Cond_ByteFD`, as in chapter 0's section.
+`Area_ZoneId`, as in chapter 0's section.
 
 ## Start
 
 - **Who starts it.** `Scena02_Scene15` step 7 (`scena_sc2.cpp:1773-1777`) sets
   chapter 2's flag 32 (0x20) and calls `Field_SetStatus80` (`Field_StatusBits |= 0x80`).
   On the next area entry, `Area_Enter` (`mode_flow.cpp:549-556`) sees bit 7, steps
-  `Cond_ByteFA` from 2 to 3 and calls `Scenario_Start(3)`.
+  `Scenario_Chapter` from 2 to 3 and calls `Scenario_Start(3)`.
 - **`Scenario_Start`** (`title_states.cpp:404`) zeroes the scenario bytes
   `0x8034E1..0x8034E9`, writes 0 to the row's first dword (flags 0..31) and points
   `Chapter_FlagRow` at `Cond_Flags + 0x18`.
@@ -60,7 +60,7 @@ Areas below are decimal, hex in brackets as the code writes them. "Entrance" is
 | 25 (0x19) | `Scena03_Scene5` step 0xE (`:714`) | Run 5, counter 0 reaches 0x15. The change to area 50 (0x32) with flags 0x84 follows | `Scena03_Start` | `Scena03_EnterArea` (`:197`): area 45's second set-up runs once | progress |
 | 26 (0x1A) | `Scena03_Scene5` step 0xF (`:720`) | Run 5, counter 0 reaches 7. Run 5 goes back to step 0 | `Scena03_Start` | `Scena03_StepArea32` (`:1448`): area 50, the step at x cell 0x15, z cell 0x34..0x35, starts run 5 step 0x10 (message 0x1F, then the run ends) | progress |
 | 27 (0x1B) | `Scena03_EnterArea` (`:265`) | Entry to area 99 (0x63) by entrance 3. Drop-in 1, then run 6 step 6 with 0x1E frames | `Scena03_Start` | `Scena03_EnterArea` (`:250`): area 99's entrance 2 and 3 set-ups. `Scena03_StepArea63` (`:1460`): without it, entrance 2's step shows message 0xC. With it, entrance 3's step starts run 6 | progress |
-| 28 (0x1C) | `Scena03_Scene6` step 0x1C (`:926`) | Run 6, counter 0 reaches 0xD. `Cond_ByteFD` is set to 3 | `Scena03_Start` | `Scena03_StepArea63` (`:1470`): without it, run 6 step 0xF. With it, step 0xD and message 0x11. `Area99_InitCell` (`area_w2d.cpp:567-573`): cell (0x23, 0x4F) is 0x51 while 28 is set and 29 is clear | progress |
+| 28 (0x1C) | `Scena03_Scene6` step 0x1C (`:926`) | Run 6, counter 0 reaches 0xD. `Area_ZoneId` is set to 3 | `Scena03_Start` | `Scena03_StepArea63` (`:1470`): without it, run 6 step 0xF. With it, step 0xD and message 0x11. `Area99_InitCell` (`area_w2d.cpp:567-573`): cell (0x23, 0x4F) is 0x51 while 28 is set and 29 is clear | progress |
 | 29 (0x1D) | `Scena03_Scene7` step 0xD (`:1038`) | Run 7, counter 0 reaches 0x34. Run 7 starts from `Scena03_Object8` or from the cell hook `Scena03_Cell0` (message 0x19) | `Scena03_Start` | `Area99_InitCell` (as above) | progress |
 | 30 (0x1E) | `Scena03_Scene8` step 0x14 (`:1228`) | Run 8, counter 0 reaches 0x27: music 0x51, gene bit 6 (`:1229`), then `Field_SetStatus80`. This ends the chapter | `Scena03_Start` | `Scena03_EnterArea` (`:245`): area 71 (0x47) gets three map bytes until set. `Scena03_ArriveArea47` (`:1490`): arriving at z `0x490000`, x cell 0xE..0x11, starts run 8 step 2 | progress |
 | 31 (0x1F) | `Area99_ToggleRowFlag1F` (`area_w2d.cpp:560`), current row | Area 99's handler 5 toggles it (`0x57C160`) | the same toggle | Nothing found tests it | unknown |

@@ -157,7 +157,7 @@ extern "C" void __cdecl Scena00_Start(void) {
 // effect) 0x90384A and the step 0; with 0x90384A 3 the angle on 0x155 and
 // three sprite words; run 10 either way. Every area: Scena00_Area02. Area 4:
 // once (flag 0) the pass flags 0, the flag, script flag 0x40, run 2; with
-// Cond_ByteFD 2 the pass flags 0x1F and Party_Members_SetBit40. Every area:
+// Area_ZoneId 2 the pass flags 0x1F and Party_Members_SetBit40. Every area:
 // Scena00_Area18. Area 0x19: sprite words, sound 0x200, run 11, timer 0x14,
 // pass flags 0. Area 0x1F: the camera to (0x100, 0, 0) at 0x100; once (flag
 // 1) the pass flags 0, the flag, state 2 and run 3 and return; else
@@ -207,7 +207,7 @@ extern "C" void __cdecl Scena00_EnterArea(void) {
             SH_CALL(ScriptFlags_Set40)();
             Run(2);
         }
-        if (Cond_ByteFD == 2) {
+        if (Area_ZoneId == 2) {
             Draw_PassFlags = 0x1F;
             SH_CALL(Party_Members_SetBit40)();
         }
@@ -272,7 +272,7 @@ extern "C" void __cdecl Scena00_Area02(void) {
     Field_Kind2Z = 0x1B8000;
 }
 
-// original 0x538300 (PSX 0x801F9868): area 0x18's set-up by Cond_ByteFD (a five-entry jump
+// original 0x538300 (PSX 0x801F9868): area 0x18's set-up by Area_ZoneId (a five-entry jump
 // table, 0..4): 0 - the counter 0 and, unless flag 6, run 8 step 0; 1 -
 // unless flag 3 (then the CLUT rows copied, ClutStrip dirty, and Party_DropIn(1)
 // with the pass flags 0x1F and the counter 0 unless flag 5, else script flag
@@ -282,7 +282,7 @@ extern "C" void __cdecl Scena00_Area02(void) {
 // 2 - unless flag 8, run 6; 3 - nothing; 4 - unless flag 9, run 6.
 extern "C" void __cdecl Scena00_Area18(void) {
     if (Game_AreaNumber != 0x18) return;
-    switch (Cond_ByteFD) {
+    switch (Area_ZoneId) {
     case 0: {
         unsigned char* const row = Row();
         SetL(::bof3::Img(kCounter), 0);
@@ -386,7 +386,7 @@ extern "C" void __cdecl Scena00_Run2(void) {
         Step(5);
         return;
     case 5:
-        if (Cond_ByteFD != 2) return;
+        if (Area_ZoneId != 2) return;
         Draw_PassFlags = 0x1F;
         Step(6);
         return;
@@ -727,7 +727,7 @@ extern "C" void __cdecl Scena00_Run5(void) {
 
 // original 0x538F90: run 6, steps 0..0x32 through a byte table and an
 // 11-entry jump table: 0 takes its first step from Scena00_StartSteps by
-// Cond_ByteFD (unchecked); 0xA, 0x14 and 0x1E join a member (script flag
+// Area_ZoneId (unchecked); 0xA, 0x14 and 0x1E join a member (script flag
 // 0x40, Party_DropIn(3 / 4 / 5), flag 7 / 8 / 9; the last two only unless
 // Party_Members 0's +1 is 2); 0xB, 0x15 and 0x1F, on the counter 0xB / 5 / 4, place
 // the party at Party_Members 0's position and start event battle 4 / 5 / 6; 0xD,
@@ -740,7 +740,7 @@ extern "C" void __cdecl Scena00_Run6(void) {
     if (step > 0x32) return;
     switch (step) {
     case 0:
-        Step(B(::bof3::Img(Scena00_StartSteps_addr) + Cond_ByteFD));
+        Step(B(::bof3::Img(Scena00_StartSteps_addr) + Area_ZoneId));
         return;
     case 0xA:
         SH_CALL(ScriptFlags_Set40)();
@@ -1160,7 +1160,7 @@ extern "C" void __cdecl Scena00_ObjectHook(unsigned char* object) {
 // original 0x539A30: chapter 0's slot 2, the step hook (x, z), answering in al;
 // only x's cell (its high word) is read. Area 2, cell 0x2B, flag 6: run 7
 // step 0 (and on to the next test, which area 2 fails). Area 0x18 with
-// Cond_ByteFD 0, cell 0x14, not flag 7: script flag 0x40, run 6 step 0, al 1.
+// Area_ZoneId 0, cell 0x14, not flag 7: script flag 0x40, run 6 step 0, al 1.
 // Else al 0. Game_AreaNumber is read again after the flag test, as the
 // original reads it.
 extern "C" unsigned char __cdecl Scena00_StepHook(std::int32_t x, std::int32_t z) {
@@ -1174,7 +1174,7 @@ extern "C" unsigned char __cdecl Scena00_StepHook(std::int32_t x, std::int32_t z
         }
     }
     if (Game_AreaNumber != 0x18) return 0;
-    if (Cond_ByteFD != 0) return 0;
+    if (Area_ZoneId != 0) return 0;
     if (cell != 0x14) return 0;
     if (SH_CALL(Flags_Test)(Row(), 7) != 0) return 0;
     SH_CALL(ScriptFlags_Set40)();

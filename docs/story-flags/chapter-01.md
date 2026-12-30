@@ -30,7 +30,7 @@ battles 2 and 3.
 Chapter 0 ends at `Scena00_Run11` step 9 (`scena_sc0.cpp:1126..1134`):
 `Field_ChangeArea(9, 0x570000, 0x40000, 7)` and then `Field_SetStatus80`
 (`Field_StatusBits |= 0x80`). On the next area entry, `Area_Enter` sees bit 7,
-adds one to the chapter byte `Cond_ByteFA` and calls `Scenario_Start` with it
+adds one to the chapter byte `Scenario_Chapter` and calls `Scenario_Start` with it
 (`mode_flow.cpp:548..556`). So chapter 1 starts on entry to area 9.
 
 `Scena01_Start` (original `0x539AE0`, state 0, `scena_sc1.cpp:194..200`):
@@ -82,7 +82,7 @@ File names are short: `sc1` = `scena_sc1.cpp`, `ms` = `mode_states.cpp`.
 | 57 (0x39) | `EnterArea` area 23, counter 2 = 4, `ms:721` | Entry to area 23 from run 8 step 0xE (`sc1:732..734`, between flags 9 and 10): `AreaMap_SetupEntries`, `MoveCmd_TestFB(0x49, 0xC)`, `Field_StatusBits` bit 0 cleared | not cleared (above the dword `Scena01_Start` clears) | `EnterArea` area 23 counter 2 = 4 (`ms:715`): once only | progress |
 | 58 (0x3A) | `Scena01_Scene0D` step 5, `sc1:1407` | Run 0xD, area 0: the camera pulled in, music 0; then the change to area 0 at (0x150000, 0x130000) | not cleared | `EnterArea` area 0, counter 2 = 0 or 1 (`ms:522`, `ms:531`): run 0xD and the camera offset only while clear | progress |
 | 59 (0x3B) | `Scena01_Scene0D` step 6, `sc1:1418` | Run 0xD end of its first part | not cleared | Nothing in the code read tests it | progress |
-| 60 (0x3C) | `Scene0DEnd` (`sc1:1347`) from `Scena01_Scene0D` step 0xC (`sc1:1436`) or `Scene0DChoice` (`sc1:1355`, steps 0xF and 0x12) | Run 0xD from object handlers 6..9: counter 3 = 0x14 ends the run with 60. On steps 0xF / 0x12 (after message 0x36) also bit 1 of `0x7DEE44` | not cleared | `EnterArea` area 13 (0xD) (`ms:634`): with 60 set, 62 clear and `Cond_ByteFD` = 1, run 0xE (the chapter's end) starts | choice |
+| 60 (0x3C) | `Scene0DEnd` (`sc1:1347`) from `Scena01_Scene0D` step 0xC (`sc1:1436`) or `Scene0DChoice` (`sc1:1355`, steps 0xF and 0x12) | Run 0xD from object handlers 6..9: counter 3 = 0x14 ends the run with 60. On steps 0xF / 0x12 (after message 0x36) also bit 1 of `0x7DEE44` | not cleared | `EnterArea` area 13 (0xD) (`ms:634`): with 60 set, 62 clear and `Area_ZoneId` = 1, run 0xE (the chapter's end) starts | choice |
 | 61 (0x3D) | `Scene0DEnd` from step 0xC (`sc1:1440`) or `Scene0DChoice` (`sc1:1359`) | The same run, counter 3 = 0x19 | not cleared | Nothing in the code read tests it. It does not start the end | choice |
 | 62 (0x3E) | `Scena01_Scene0E` step 3, `sc1:1492` | Run 0xE: music 0x11, message 0x10; then the change to area 13 at (0x80000, 0x530000) | not cleared | `EnterArea` area 13 (`ms:634`): run 0xE only while clear | progress |
 | 63 (0x3F) | `EnterArea` area 23, counter 2 = 4, `ms:722` | With flag 57, the same entry | `Scena01_Scene09` step 0x25, `sc1:1035` (with flag 18, after event battle 3) | Nothing in the code read tests it | transient |
@@ -108,7 +108,7 @@ are reached.
 
 `Scena01_Scene0E` (original `0x53CA20`, run 0xE) ends the chapter. `EnterArea`
 starts it on entry to area 13 with flag 60 set, flag 62 clear and
-`Cond_ByteFD` = 1 (`ms:632..643`). Step 3 sets flag 62. Step 9
+`Area_ZoneId` = 1 (`ms:632..643`). Step 3 sets flag 62. Step 9
 (`sc1:1523..1530`) calls `Field_ChangeArea(0xF, 0x360000, 0x500000, 0)` and
 `Field_SetStatus80`. On the entry to area 15, `Area_Enter` steps the chapter
 byte to 2 and calls `Scenario_Start(2)` (`mode_flow.cpp:548..556`).

@@ -385,7 +385,7 @@ void SeedIdleAction() {
         rv::As<records::PartyMember>(s)->z = static_cast<std::int32_t>(az + (sh::Often() ? sh::Pick(kD, 13) : sh::Next()));
     }
     if (sh::Often()) Field_ScriptFlags2 = static_cast<unsigned short>(Field_ScriptFlags2 & ~0x1C00u);
-    sh::Mem(AreaW0b_PartySet_addr)[0] = static_cast<unsigned char>(sh::Next() % at::kIdleActionCount | (sh::Half() ? 0x80 : 0));
+    sh::Mem(PartySet_Current_addr)[0] = static_cast<unsigned char>(sh::Next() % at::kIdleActionCount | (sh::Half() ? 0x80 : 0));
     if (sh::Half()) Field_State[0x137] = 0;
 }
 

@@ -868,7 +868,7 @@ void TitleFlow_ToSaveHalf(const unsigned char* half) {
 extern "C" void __cdecl TitleFlow_Begin(void) {
     Field_ScriptFlags = 0;
     Field_ScriptFlags2 = 0;
-    AreaW0b_PartySet = 0;
+    PartySet_Current = 0;
     PutLongSaveMenu(::bof3::Img(save_menu::at::kFieldState.v), ::bof3::Img(Party_Members_addr));
     PutLongSaveMenu(::bof3::Img(save_menu::at::kSpriteCurrent.v), ::bof3::Img(Party_Members_addr));
     save_menu::g.member_sprite(0, 0);
@@ -883,7 +883,7 @@ extern "C" void __cdecl TitleFlow_Begin(void) {
     rv::Current<records::SpriteObject>()->type = 4;
     rv::Current<records::SpriteObject>()->step_frames = 0;
     save_menu::g.set_animation(static_cast<unsigned char>(static_cast<save_menu::U>(rv::Current<records::SpriteObject>()->type) + 8));
-    AreaW0b_PartySet = 0xFF;
+    PartySet_Current = 0xFF;
     const save_menu::U any = save_menu::g.list_files() != 0 ? 1 : 0;
     Game_Step = static_cast<std::uint32_t>(Game_Step) + 1;
     SaveMenu_Flow9039D6 = 0;
@@ -1277,9 +1277,9 @@ extern "C" void __cdecl LoadMenu_Apply(void) {
         // until sigma::Arm, after every module's self-test.
         bof3x::input::sigma::LoadApplied(reset);
         Field_MemberCount = static_cast<save_menu::U>(save_menu::g.party_count(0));
-        save_menu::g.party_select(static_cast<std::uint32_t>(AreaW0b_PartySet) & 0x7F, 3);
+        save_menu::g.party_select(static_cast<std::uint32_t>(PartySet_Current) & 0x7F, 3);
         WaitLoad();
-        save_menu::g.party_select(static_cast<std::uint32_t>(AreaW0b_PartySet) & 0x7F, 0);
+        save_menu::g.party_select(static_cast<std::uint32_t>(PartySet_Current) & 0x7F, 0);
         WaitLoad();
         save_menu::g.party_load(0);
         const save_menu::U d8 = LongSaveMenu(::bof3::Img(save_menu::at::kGameBlock.v) + 8), d0 = LongSaveMenu(::bof3::Img(save_menu::at::kGameBlock.v)), d4 = LongSaveMenu(::bof3::Img(save_menu::at::kGameBlock.v) + 4);

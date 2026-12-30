@@ -54,7 +54,7 @@ std::uint16_t W(const unsigned char* p) { return move_script::Word(p); }
 void SetW(unsigned char* p, unsigned v) { move_script::SetWord(p, v); }
 
 // The chapter bytes (docs/scenario-roots.md section 2).
-// kChapter: now Cond_ByteFA (symbols.toml). Cond_ByteFA
+// kChapter: now Scenario_Chapter (symbols.toml). Scenario_Chapter
 // kStatus: now Field_StatusBits (symbols.toml). Field_StatusBits
 // kState: now MoveScript_PartyRecords[0x62] (symbols.toml). s8, the frame's state
 // kPart: now MoveScript_PartyRecords[0x63] (symbols.toml). s8, chapter 17's part (Scena17_Parts)
@@ -62,7 +62,7 @@ void SetW(unsigned char* p, unsigned v) { move_script::SetWord(p, v); }
 // kStep: now MoveScript_PartyRecords[0x65] (symbols.toml). u8, the run's step
 constexpr uint32_t kTimer = 0x8034E6;       // u16
 
-// kByteFD: now Cond_ByteFD (symbols.toml). Cond_ByteFD
+// kByteFD: now Area_ZoneId (symbols.toml). Area_ZoneId
 // The script counters (MoveScript_CounterOps) and the chapters' other cells.
 constexpr uint32_t kCounter0 = 0x903848;
 
@@ -86,7 +86,7 @@ inline auto& kSlotWord = SharedScratch.w_00;  // u16: the event object's slot (S
 // kShiftY: now Camera_ShiftY (symbols.toml). Camera_ShiftY
 // kAngle0: now Camera_Angles (symbols.toml). Camera_Angles[0]
 // kAngle1: now Camera_Angles[1] (symbols.toml). Camera_Angles[1]
-constexpr uint32_t kAngle2 = 0x929ECC;      // Cond_AngleFB's word
+constexpr uint32_t kAngle2 = 0x929ECC;      // Camera_Yaw's word
 
 constexpr uint32_t kInputHeld = 0x7E1BE8;   // Input_Held (u16; read as a dword by run 5 step 0x18)
 
@@ -249,9 +249,9 @@ SC15_EXPORT void __cdecl Scena15_Frame(void) {
 }
 
 // original 0x567DD0: state 1: the set-up of the area entered, by
-// Game_AreaNumber (read afresh at every test), Cond_ByteFD and the chapter's
+// Game_AreaNumber (read afresh at every test), Area_ZoneId and the chapter's
 // flags, then state 2. Areas 0x9E..0xA6 start the event battles 0..9
-// (Scena15_BattleSetup) or set a flag; 0xA4 and 0xA6 with Cond_ByteFD not 0,
+// (Scena15_BattleSetup) or set a flag; 0xA4 and 0xA6 with Area_ZoneId not 0,
 // and 0xAD with it not 2, go straight to state 2.
 SC15_EXPORT void __cdecl Scena15_EnterArea(void) {
     auto* const xobj0 = Sprite_ObjectsExtra;
@@ -274,7 +274,7 @@ SC15_EXPORT void __cdecl Scena15_EnterArea(void) {
         Camera_Distance = 0x5DC;
         MapView_Redraw = 2;
     }
-    // 0x9E..0xA6: on Cond_ByteFD 0 and 1 (read afresh), a battle or a flag
+    // 0x9E..0xA6: on Area_ZoneId 0 and 1 (read afresh), a battle or a flag
     struct Pair { unsigned short area; unsigned char flag0, battle0, flag1, battle1; };
     // battle 0xFF: the flag set instead
     static const Pair kPairs[] = {
@@ -283,28 +283,28 @@ SC15_EXPORT void __cdecl Scena15_EnterArea(void) {
     };
     for (const Pair& p : kPairs) {
         if (Area() != p.area) continue;
-        if (Cond_ByteFD == 0 && !Test(p.flag0)) {
+        if (Area_ZoneId == 0 && !Test(p.flag0)) {
             if (p.battle0 == 0xFF) Set(p.flag0);
             else SH_CALL(Scena15_BattleSetup)(p.battle0);
         }
-        if (Cond_ByteFD == 1 && !Test(p.flag1)) {
+        if (Area_ZoneId == 1 && !Test(p.flag1)) {
             if (p.battle1 == 0xFF) Set(p.flag1);
             else SH_CALL(Scena15_BattleSetup)(p.battle1);
         }
     }
     if (Area() == 0xA4) {
-        if (Cond_ByteFD != 0) {
+        if (Area_ZoneId != 0) {
             MoveScript_PartyRecords[0x62] = 2;
             return;
         }
         if (!Test(0x2C)) SH_CALL(Scena15_BattleSetup)(7);
     }
     if (Area() == 0xA5) {
-        if (Cond_ByteFD == 0 && !Test(0x2D)) Set(0x2D);
-        if (Cond_ByteFD == 1 && !Test(0x2E)) SH_CALL(Scena15_BattleSetup)(8);
+        if (Area_ZoneId == 0 && !Test(0x2D)) Set(0x2D);
+        if (Area_ZoneId == 1 && !Test(0x2E)) SH_CALL(Scena15_BattleSetup)(8);
     }
     if (Area() == 0xA6) {
-        if (Cond_ByteFD != 0) {
+        if (Area_ZoneId != 0) {
             MoveScript_PartyRecords[0x62] = 2;
             return;
         }
@@ -312,7 +312,7 @@ SC15_EXPORT void __cdecl Scena15_EnterArea(void) {
     }
     if (Area() == 0xAC && Test(0x12)) Draw_PassFlags = 0;
     if (Area() == 0xAD) {
-        if (Cond_ByteFD != 2) {
+        if (Area_ZoneId != 2) {
             MoveScript_PartyRecords[0x62] = 2;
             return;
         }
@@ -807,11 +807,11 @@ SC15_EXPORT void __cdecl Scena15_Run4(void) {
         return;
     case 0xA:
         if (B(::bof3::Img(kCounter0)) != 0x16) return;
-        Scena15_Bytes[2] = AreaW0b_PartySet;
+        Scena15_Bytes[2] = PartySet_Current;
         SH_CALL(PartySet_LoadSecond)(7, 4, 2, 0);
-        if (Scena15_Bytes[2] != AreaW0b_PartySet) {
-            Scena15_Bytes[2] = AreaW0b_PartySet;
-            AreaW0b_PartySet = 0xFF;
+        if (Scena15_Bytes[2] != PartySet_Current) {
+            Scena15_Bytes[2] = PartySet_Current;
+            PartySet_Current = 0xFF;
         } else {
             Scena15_Bytes[2] = 0xFF;
         }
@@ -826,11 +826,11 @@ SC15_EXPORT void __cdecl Scena15_Run4(void) {
         if (!LoadDone()) return;
         const unsigned char kept = Scena15_Bytes[2];
         if (kept != 0xFF) {
-            AreaW0b_PartySet = kept;
+            PartySet_Current = kept;
             CallA(0);
-            AreaW0b_PartySet = 0xFF;
+            PartySet_Current = 0xFF;
             SH_CALL(PartySet_LoadFirst)(7, 4, 2);
-            AreaW0b_PartySet = Scena15_Bytes[2];
+            PartySet_Current = Scena15_Bytes[2];
         } else {
             CallA(0);
         }
@@ -1588,28 +1588,28 @@ SC15_EXPORT void __cdecl Scena15_Object11(unsigned char* object, unsigned char*)
 }
 
 // original 0x56B030: chapter 15's vtable slot 2, the step hook (PSX
-// 0x801FE024), (x, z) 16.16: in area 0xAD, with Cond_ByteFD 1 and flag 1
-// clear, z above 0x470000 starts run 3 at step 0xF; with Cond_ByteFD 2 (read
+// 0x801FE024), (x, z) 16.16: in area 0xAD, with Area_ZoneId 1 and flag 1
+// clear, z above 0x470000 starts run 3 at step 0xF; with Area_ZoneId 2 (read
 // again) and story flag 0x81 clear, x's cell above 0x2C and z's cell
-// 0x78..0x7F run 3 at step 0 - neither answers. In area 0xAE with Cond_ByteFD
+// 0x78..0x7F run 3 at step 0 - neither answers. In area 0xAE with Area_ZoneId
 // 0, x exactly 0x418000 and z's cell 0x22..0x24: run 4 at step 0, al 1. Else
 // al 0. The cells are the high words (x's signed, z's as a u16 compare).
 SC15_EXPORT unsigned char __cdecl Scena15_StepHook(std::int32_t x, std::int32_t z) {
     const unsigned zcell = static_cast<uint32_t>(z) >> 16;
     if (Area() == 0xAD) {
-        if (Cond_ByteFD == 1 && !Test(1) && z > 0x470000) {
+        if (Area_ZoneId == 1 && !Test(1) && z > 0x470000) {
             Set40();
             MoveScript_Var7 = 3;
             Step(0xF);
         }
-        if (Cond_ByteFD == 2 && !TestAt(::bof3::Img(Cond_Flags_addr) + 0xa0, 0x81) && static_cast<short>(static_cast<uint32_t>(x) >> 16) > 0x2C &&
+        if (Area_ZoneId == 2 && !TestAt(::bof3::Img(Cond_Flags_addr) + 0xa0, 0x81) && static_cast<short>(static_cast<uint32_t>(x) >> 16) > 0x2C &&
             static_cast<std::uint16_t>(zcell - 0x78) < 8) {
             Set40();
             MoveScript_Var7 = 3;
             Step(0);
         }
     }
-    if (Area() == 0xAE && Cond_ByteFD == 0 && x == 0x418000 && static_cast<std::uint16_t>(zcell - 0x22) < 3) {
+    if (Area() == 0xAE && Area_ZoneId == 0 && x == 0x418000 && static_cast<std::uint16_t>(zcell - 0x22) < 3) {
         Set40();
         MoveScript_Var7 = 4;
         Step(0);

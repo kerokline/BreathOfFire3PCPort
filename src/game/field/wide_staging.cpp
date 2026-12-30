@@ -202,7 +202,7 @@ struct HideException {
     std::uint8_t field;
     std::uint8_t index;
 };
-constexpr int kAttractChapter = 16;     // Cond_ByteFA of the attract demo (FieldScene below)
+constexpr int kAttractChapter = 16;     // Scenario_Chapter of the attract demo (FieldScene below)
 constexpr unsigned kNoWorldMap = 11;    // WorldMap_RecordIndex's "none of the eleven"
 const HideException kHideExceptions[] = {
     {0xFFFF, 0, 0},   // the end of the list
@@ -634,7 +634,7 @@ void PlacedSite(const unsigned char* op) {
 //     on - symbols.toml WorldMap_FieldHooks): areas 16, 33, 45, 65, 87, 88,
 //     104, 115, 121, 151 and 152 (WorldMap_Records' byte +0x18, read from
 //     the exe 2026-10-13);
-//   - the attract demo is scenario chapter 16 (Cond_ByteFA 16): the title
+//   - the attract demo is scenario chapter 16 (Scenario_Chapter 16): the title
 //     starts it with Scenario_Start(0x10) (Title_StateStartDemo 0x462300,
 //     docs/field-modes.md: "chapter 16 is the attract demo").
 bool FieldScene(unsigned game_mode, int chapter, unsigned world_map) {
@@ -749,7 +749,7 @@ bool Excepted(unsigned area, unsigned field, unsigned index) {
 bool Decide(const unsigned char* sprite, unsigned field, unsigned index) {
     const unsigned mask = band_census::SceneMask();
     if ((mask & band_census::kSceneMaskBits) == 0) return false;
-    if (!FieldScene(Game_Mode, Cond_ByteFA, WorldMap_RecordIndex() & 0xFFu)) return false;   // each caller takes the low byte
+    if (!FieldScene(Game_Mode, Scenario_Chapter, WorldMap_RecordIndex() & 0xFFu)) return false;   // each caller takes the low byte
     float left, right, top, bottom;
     if (!band_census::ScreenRect(sprite, left, right, top, bottom)) return false;
     return HideDecision(left, right, mask, true, true, Excepted(Game_AreaNumber, field, index));
@@ -758,7 +758,7 @@ bool Decide(const unsigned char* sprite, unsigned field, unsigned index) {
 // Free walking: the field's own modes with nothing holding the leader.
 bool FreeWalk() {
     return (band_census::SceneMask() & band_census::kSceneMaskBits) == 0 &&
-           FieldScene(Game_Mode, Cond_ByteFA, WorldMap_RecordIndex() & 0xFFu);
+           FieldScene(Game_Mode, Scenario_Chapter, WorldMap_RecordIndex() & 0xFFu);
 }
 
 }  // namespace

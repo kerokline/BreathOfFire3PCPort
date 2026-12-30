@@ -199,9 +199,9 @@ extern "C" void __cdecl Area67_ClearCell(void) { AH_CALL(AreaMap_SetByte)(0x25, 
 // 0x2C (the engine's 0x56DE50), state 0, argument 0x9039F5 = 1. al 0.
 extern "C" unsigned char __cdecl Area67_Trigger31(void) {
     AH_CALL(ScriptFlags_Set40)();
-    AreaW0a_TailKind = 0x2C;
-    AreaW0c_TailState = 0;
-    AreaW0c_TailSub = 1;
+    FieldTail_Kind = 0x2C;
+    FieldTail_State = 0;
+    FieldTail_Arg = 1;
     return 0;
 }
 

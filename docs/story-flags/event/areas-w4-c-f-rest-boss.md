@@ -35,7 +35,7 @@ row as `m.flag`; they are split below.
 
 | Flag | Op | Function | File:line | Context |
 |---|---|---|---|---|
-| 88 | set | Area173_Tail38 | area_w4c.cpp:259 | Area 173, tail kind 38, state 1, counter 3 at 0x18: `Field_ChangeArea(186, 0x48000, ..., 0x80)` (z by `Cond_ByteFD` zone 2), then flag 0x58 set, tail disarmed. Tail 38 is armed by `Area173_ArriveHook` on two exact (x, z) spots. |
+| 88 | set | Area173_Tail38 | area_w4c.cpp:259 | Area 173, tail kind 38, state 1, counter 3 at 0x18: `Field_ChangeArea(186, 0x48000, ..., 0x80)` (z by `Area_ZoneId` zone 2), then flag 0x58 set, tail disarmed. Tail 38 is armed by `Area173_ArriveHook` on two exact (x, z) spots. |
 | 88 | clear | Area173_Tail38 | area_w4c.cpp:279 | Same tail, state 12, counter 3 at 0: flag 0x58 cleared, tail disarmed. States 10..12 are the return leg the init starts. |
 | 88 | test | Area173_Init | area_w4c.cpp:313 | Area 173's init: flag 0x58 set arms tail kind 38 at state 10 (the return leg); clear, nothing. |
 | 149 | set | Area175_Trigger64 | area_w4d.cpp:594 | Area 175, object trigger id 64: the object's +1 = 4, +0x84 = 2, +0x83 = 0xD, flag 0x95 set, `Party_DropIn(4)`, counter 0 cleared. Unconditional. |

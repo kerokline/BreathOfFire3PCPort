@@ -142,14 +142,14 @@ extern "C" void __cdecl EffectKind6F_Run(void) {
     Dispatch("EffectKind6F_Run", AddressOf(EffectKind6F_States), EffectKind6F_States_count, 1);
 }
 
-// original 0x484610 (state 0): Cond_ByteFD 2 with story flag 0x5C clear: +1 =
-// 1; else Cond_ByteFD (read again) 3 with flag 0x5D set: +1 = 2; else +1 = 3.
+// original 0x484610 (state 0): Area_ZoneId 2 with story flag 0x5C clear: +1 =
+// 1; else Area_ZoneId (read again) 3 with flag 0x5D set: +1 = 2; else +1 = 3.
 extern "C" void __cdecl EffectKind6F_Start(void) {
-    if (Cond_ByteFD == 2 && SH_CALL(Flags_Test)(Story(), 0x5C) == 0) {
+    if (Area_ZoneId == 2 && SH_CALL(Flags_Test)(Story(), 0x5C) == 0) {
         S()[1] = 1;
         return;
     }
-    if (Cond_ByteFD == 3 && SH_CALL(Flags_Test)(Story(), 0x5D) != 0) {
+    if (Area_ZoneId == 3 && SH_CALL(Flags_Test)(Story(), 0x5D) != 0) {
         S()[1] = 2;
         return;
     }
@@ -223,14 +223,14 @@ extern "C" void __cdecl EffectKind6F_AlongX(void) {
     }
 }
 
-// original 0x484930 (state 3): Cond_ByteFD 2 with flag 0x5C clear, then
-// Cond_ByteFD 3 with flag 0x5D set (each tested): sound 0x206, +1 = 0.
+// original 0x484930 (state 3): Area_ZoneId 2 with flag 0x5C clear, then
+// Area_ZoneId 3 with flag 0x5D set (each tested): sound 0x206, +1 = 0.
 extern "C" void __cdecl EffectKind6F_Watch(void) {
-    if (Cond_ByteFD == 2 && SH_CALL(Flags_Test)(Story(), 0x5C) == 0) {
+    if (Area_ZoneId == 2 && SH_CALL(Flags_Test)(Story(), 0x5C) == 0) {
         SH_CALL(Sound_PlayEffect)(0x206);
         S()[1] = 0;
     }
-    if (Cond_ByteFD == 3 && SH_CALL(Flags_Test)(Story(), 0x5D) != 0) {
+    if (Area_ZoneId == 3 && SH_CALL(Flags_Test)(Story(), 0x5D) != 0) {
         SH_CALL(Sound_PlayEffect)(0x206);
         S()[1] = 0;
     }

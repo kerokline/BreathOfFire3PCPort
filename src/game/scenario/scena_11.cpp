@@ -47,7 +47,7 @@ inline auto& kSlot = SharedScratch.b_00;       // the effect slot just taken
 // kRuns: now Scena11_Runs (symbols.toml). Scena11_Runs, 10 entries (then Scena11_Triggers)
 // kTriggers: now Scena11_Triggers (symbols.toml). Scena11_Triggers, 15 entries
 // kRolls: now Scena11_EffectRolls (symbols.toml). Scena11_EffectRolls, 16 bytes
-// kPartyByte: now AreaW0b_PartySet (symbols.toml). & 0x7F: picks the call-table entries in area 0x65
+// kPartyByte: now PartySet_Current (symbols.toml). & 0x7F: picks the call-table entries in area 0x65
 // kLeadByte8: now Party_Members[0].direction (symbols.toml). Party_Members member 0's +8
 // kLead89: now Party_Members[0].char_id (symbols.toml). Party_Members member 0's +0x89
 // kLead124: now Party_Members_addr + 0x124 (symbols.toml). Party_Members member 0's +0x124, bit 0x40
@@ -123,7 +123,7 @@ bool EffectLive(unsigned slot) { return EffectRecord(slot)[0] != 0; }
 // the call-table entries (B, then A) by the party byte & 0x7F: 7..18.
 void Area65Start() {
     SH_CALL(ScriptFlags_Set40)();
-    const unsigned party = AreaW0b_PartySet & 0x7Fu;
+    const unsigned party = PartySet_Current & 0x7Fu;
     B(::bof3::Img(kCounter0)) = 0;
     B(::bof3::Img(kCounter1)) = 0;
     B(::bof3::Img(kCounter2)) = 0;
@@ -1005,7 +1005,7 @@ SC11_EXPORT void __cdecl Scena11_Scene8(void) {
     case 3: {
         Field_Kind2X = 0x220000;
         Field_Kind2Z = 0x230000;
-        MoveScript_F3Divisor = 4;
+        MapView_FollowStep = 4;
         if (!TakeSlot()) return;
         MoveScript_PartyRecords[0x65] = 4;
         unsigned char* const e = Place(0x31, -0x2AA, 0x200, 0xFF);

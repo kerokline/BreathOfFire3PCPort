@@ -71,7 +71,7 @@ and its code (area 65's init `0x40FC40`, shared) writes no cell.
 
 **When the way through is open:** area 195's placement script
 (`tools/event_scan.py --area 195`) is one switch on the chapter byte
-`Cond_ByteFA` (condition 0): chapters 6, 7 and 8 place a third object at
+`Scenario_Chapter` (condition 0): chapters 6, 7 and 8 place a third object at
 `(0x28, 0x3B)` that chapters 9 and later never place. That object is the
 road block the owner remembers as a child; chapter 9 is "adult". The
 volcano has no handlers and no init (`+0x3C` and `+0x40` both 0).

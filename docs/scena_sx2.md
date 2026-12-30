@@ -38,7 +38,7 @@ thirteen: none is in a table).
 | `0x57C160` | 0x1F | 19 | `bits[i >> 3] ^= 1 << (i & 7)` (PSX `Flag_Toggle`) | `Flags_Toggle` |
 | `0x57C5A0` | 0x5E | 1 | `Camera_Angles[0]` a step toward an angle, `Light_AnglesCopy[0]` at the end | `Camera_TurnStep` |
 | `0x57C600` | 0x47 | 2 | `0x57C650` with the angle and step in degrees | `Camera_TurnYawToDegrees` |
-| `0x57C650` | 0x5E | 1 | `Cond_AngleFB` a step toward an angle, `Light_AnglesCopy[2]` at the end (**not in the round's twelve**) | `Camera_TurnYawStep` |
+| `0x57C650` | 0x5E | 1 | `Camera_Yaw` a step toward an angle, `Light_AnglesCopy[2]` at the end (**not in the round's twelve**) | `Camera_TurnYawStep` |
 | `0x57C8A0` | 0x35 | 6 | a party member's state 2, sub-state 8, `+3` 0, `+0xB` a value | `Member_SetState2_8` |
 | `0x587860` | 0x28 | 4 | every `Sound_Channels` buffer stopped and forgotten | `Sound_StopChannels` |
 | `0x587890` | 0x63 | 2 | the volume of each voice of a cue | `Sound_SetCueVolume` |
@@ -58,10 +58,10 @@ pairings, not read.
 **`0x57C650` is taken though the round did not list it.** It is
 `0x57C600`'s one callee (its only `E8` site is `0x57C63E`), nobody's,
 and `0x57C5A0`'s twin instruction for instruction but for three
-constants (the angle word `Cond_AngleFB` for `Camera_Angles[0]`, the
+constants (the angle word `Camera_Yaw` for `Camera_Angles[0]`, the
 light word `0x90359C` / `0x7E0684` for `0x903598` / `0x7E0680`, the bias
 `-0x200` for `+0x2AA`) - the pair SX's section 1 named "with `0x57C600` /
-`0x57C650`, its twins for `Cond_AngleFB`". Leaving it raw would have left
+`0x57C650`, its twins for `Camera_Yaw`". Leaving it raw would have left
 `0x57C600` calling a nobody's function across its only call. It lies in
 no area band.
 
@@ -147,7 +147,7 @@ What each does (the `evidence` fields have the addresses):
   TurnToDegrees`' three SC1 sites, `Camera_TurnYawToDegrees`' two SC2 sites)
   tests `al`.
 - **`Camera_TurnYawToDegrees(a, s)`**: SX's `Camera_TurnToDegrees` shape
-  for `Cond_AngleFB`: both arguments x 4096 / 360 (truncated; the angle
+  for `Camera_Yaw`: both arguments x 4096 / 360 (truncated; the angle
   `& 0xFFF`), `Camera_TurnYawStep`. **`Camera_TurnYawStep`**: section 1.
 - **`Member_SetState2_8(m, v)`**: `Party_Members` record m: `+1` 2, `+2` 8, `+3`
   0, `+0xB` v - the state `Field_TileTurn` gives `Sprite_Current` on a

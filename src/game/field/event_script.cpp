@@ -147,7 +147,7 @@ void MountainPasses_AfterPlacement() {
             }
         }
     }
-    if (area == 87 && Cond_ByteFA >= 9) {
+    if (area == 87 && Scenario_Chapter >= 9) {
         unsigned char* const plane = const_cast<unsigned char*>(AreaMap_Bytes.Native());
         const unsigned width = AreaMap_Header[0];
         // 0x91, the passage kind: it walks (Field_CellKind class 0), has no
@@ -162,7 +162,7 @@ void MountainPasses_AfterPlacement() {
         // they lifted the drawn tiles with the leader (the owner's eye,
         // 2026-10-30 night), so the leader stands a step below the painted
         // block there - Capcom's art over Capcom's mesh, left as it is.
-        bof3::Log("DIV-0191    Mt. Zublo: four passage cells laid east of the hut (chapter %d)", Cond_ByteFA);
+        bof3::Log("DIV-0191    Mt. Zublo: four passage cells laid east of the hut (chapter %d)", Scenario_Chapter);
     }
 }
 
@@ -390,11 +390,11 @@ extern "C" void __cdecl Area_RunPlacement(const unsigned char* script) {
 }
 
 // original 0x5797C0: runs an event script to its FF (PSX FUN_801A4F44).
-// As the original has it: the flag bank starts as Cond_ByteFA sign-extended;
+// As the original has it: the flag bank starts as Scenario_Chapter sign-extended;
 // every byte below F0 is an op and every other byte but FF a control op - a
 // control op that does not advance (F2, F3, F5..F8, FB..FE) never ends.
 extern "C" void __cdecl EventScript_Run(const unsigned char* script) {
-    EventScript_FlagBank = static_cast<unsigned short>(static_cast<short>(Cond_ByteFA));
+    EventScript_FlagBank = static_cast<unsigned short>(static_cast<short>(Scenario_Chapter));
     const unsigned char* at = script;
     while (*at != 0xFF) at = *at < 0xF0 ? event_script::g.op(at) : event_script::g.control(at);
 }
@@ -410,7 +410,7 @@ extern "C" const unsigned char* __cdecl EventScript_Control(const unsigned char*
         EventScript_FlagBank = at[1];
         return at + 2;
     case 0xFA:
-        EventScript_FlagBank = static_cast<unsigned short>(static_cast<short>(Cond_ByteFA));
+        EventScript_FlagBank = static_cast<unsigned short>(static_cast<short>(Scenario_Chapter));
         return at + 1;
     default: return at;
     }

@@ -68,8 +68,8 @@ accessor	src/game/scenario_harness.cpp	AreaMap_Header_addr	1	SetPointer(AreaMap_
 accessor	src/game/scenario_harness.cpp	AreaMap_Header_addr	1	unsigned char* const header = Mem(AreaMap_Header_addr);
 accessor	src/game/scenario_harness.cpp	Battle_Enemies_addr	1	return Mem(Battle_Enemies_addr + static_cast<std::uint32_t>((static_cast<int>(target) - 3) * static_cast<int>(at::kEnemyStride)));
 accessor	src/game/scenario_harness.cpp	Chapter_FlagRow_addr	1	unsigned char* FlagRow() { return Pointer(Chapter_FlagRow_addr); }
-accessor	src/game/scenario_harness.cpp	Cond_ByteFA_addr	1	Byte(Cond_ByteFA_addr)[0] = static_cast<unsigned char>(chapter);
-accessor	src/game/scenario_harness.cpp	Cond_ByteFA_addr	1	static_cast<std::uint32_t>(Byte(MoveScript_PartyRecords_addr + 0x65)[0]) << 16 | static_cast<std::uint32_t>(Byte(Cond_ByteFA_addr)[0]) << 24;
+accessor	src/game/scenario_harness.cpp	Scenario_Chapter_addr	1	Byte(Scenario_Chapter_addr)[0] = static_cast<unsigned char>(chapter);
+accessor	src/game/scenario_harness.cpp	Scenario_Chapter_addr	1	static_cast<std::uint32_t>(Byte(MoveScript_PartyRecords_addr + 0x65)[0]) << 16 | static_cast<std::uint32_t>(Byte(Scenario_Chapter_addr)[0]) << 24;
 accessor	src/game/scenario_harness.cpp	Cond_Flags_addr	1	SetPointer(Chapter_FlagRow_addr, Mem(Cond_Flags_addr + 8u * static_cast<std::uint32_t>(static_cast<int>(static_cast<signed char>(chapter)))));
 accessor	src/game/scenario_harness.cpp	Cond_Flags_addr	2	return p >= Mem(Cond_Flags_addr) && p + 8 <= Mem(Cond_Flags_addr + at::kCondFlagsSize);
 accessor	src/game/scenario_harness.cpp	Draw_PassFlags_addr	1	if (!(Byte(Draw_PassFlags_addr)[0] & 4)) return answer;
@@ -89,7 +89,7 @@ accessor	src/game/scenario_harness.cpp	MoveScript_PartyRecords_addr	1	Log5(kPhas
 accessor	src/game/scenario_harness.cpp	MoveScript_PartyRecords_addr	1	case 0: Byte(MoveScript_PartyRecords_addr + 0x65)[0] = span ? static_cast<unsigned char>(b % span) : b; break;
 accessor	src/game/scenario_harness.cpp	MoveScript_PartyRecords_addr	1	case 8: move_script::SetWord(Mem(MoveScript_PartyRecords_addr + 0x66), h >> 16); break;
 accessor	src/game/scenario_harness.cpp	MoveScript_PartyRecords_addr	1	return Byte(MoveScript_PartyRecords_addr + 0x62)[0] | static_cast<std::uint32_t>(Byte(MoveScript_Var7_addr)[0]) << 8 |
-accessor	src/game/scenario_harness.cpp	MoveScript_PartyRecords_addr	1	static_cast<std::uint32_t>(Byte(MoveScript_PartyRecords_addr + 0x65)[0]) << 16 | static_cast<std::uint32_t>(Byte(Cond_ByteFA_addr)[0]) << 24;
+accessor	src/game/scenario_harness.cpp	MoveScript_PartyRecords_addr	1	static_cast<std::uint32_t>(Byte(MoveScript_PartyRecords_addr + 0x65)[0]) << 16 | static_cast<std::uint32_t>(Byte(Scenario_Chapter_addr)[0]) << 24;
 accessor	src/game/scenario_harness.cpp	MoveScript_Var7_addr	1	case 1: Byte(MoveScript_Var7_addr)[0] = span ? static_cast<unsigned char>(b % span) : b; break;
 accessor	src/game/scenario_harness.cpp	MoveScript_Var7_addr	1	return Byte(MoveScript_PartyRecords_addr + 0x62)[0] | static_cast<std::uint32_t>(Byte(MoveScript_Var7_addr)[0]) << 8 |
 accessor	src/game/scenario_harness.cpp	Party_Members_addr	1	unsigned char* ObjectOf(unsigned k) { return Mem(Party_Members_addr + (k % 3) * at::kObjStride); }
@@ -152,7 +152,7 @@ literal	src/game/area/area_170.cpp	0x930000	1	case 16: ChangeIfCounter3(0x44, 0x
 literal	src/game/area/area_170.cpp	0x930000	1	case 26: ChangeIfCounter3(0x64, 0x57, 0x110000, 0x930000, 0x8B); return;
 literal	src/game/area/area_173.cpp	0x460000	1	if (z != 0x460000) return 0;
 literal	src/game/area/area_173.cpp	0x600000	1	if (z != 0x600000) return 0;
-literal	src/game/area/area_173.cpp	0x640000	1	AH_CALL(Field_ChangeArea)(0xBA, 0x48000, Cond_ByteFD == 2 ? 0xA0000 : 0x640000, 0x80);
+literal	src/game/area/area_173.cpp	0x640000	1	AH_CALL(Field_ChangeArea)(0xBA, 0x48000, Area_ZoneId == 2 ? 0xA0000 : 0x640000, 0x80);
 literal	src/game/area/area_173.cpp	0x7A0000	1	rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->z, Field_State[0x89] == 2 ? 0x7A8000 : 0x7A0000);
 literal	src/game/area/area_173.cpp	0x7A8000	1	rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->z, Field_State[0x89] == 2 ? 0x7A8000 : 0x7A0000);
 literal	src/game/area/area_175.cpp	0x5C0000	1	rv::As<records::EffectObject>(EffectAt(cur[0xB]))->z = 0x5C0000;
@@ -160,7 +160,7 @@ literal	src/game/area/area_175.cpp	0x5C0000	1	rv::Current<records::SpriteObject>
 literal	src/game/area/area_186.cpp	0x460000	1	case 1: Area186Leave(0x120000, 0x460000, 0x81); break;
 literal	src/game/area/area_186.cpp	0x600000	1	case 0xB: Area186Leave(0x310000, 0x600000, 0x82); break;
 literal	src/game/area/area_186.cpp	0x640000	1	SetLong(Mem(::bof3::Img(Sprite_ObjectsExtra_addr) + 0x38), 0x640000);
-literal	src/game/area/area_188.cpp	0x470000	1	if (B(::bof3::Img(AreaW0c_TailSub_addr)) == 0) AH_CALL(Field_ChangeArea)(0xBC, 0x330000, 0x470000, 0x87);
+literal	src/game/area/area_188.cpp	0x470000	1	if (B(::bof3::Img(FieldTail_Arg_addr)) == 0) AH_CALL(Field_ChangeArea)(0xBC, 0x330000, 0x470000, 0x87);
 literal	src/game/area/area_197.cpp	0x708000	1	if ((uz == 0x708000 || uz == 0x738000) && static_cast<std::uint16_t>(xh - 3) < 3) a = true;
 literal	src/game/area/area_197.cpp	0x738000	1	if ((uz == 0x708000 || uz == 0x738000) && static_cast<std::uint16_t>(xh - 3) < 3) a = true;
 literal	src/game/area/area_27.cpp	0x4B0000	1	extern " " void __cdecl Area27_TailDropIn1(void) { RunDropInTail({1, 1, 0x20, 0x4B0000, 0x8F}); }
@@ -169,7 +169,7 @@ literal	src/game/area/area_34.cpp	0x420000	1	SpawnAtCell(slot, 0x360000, 0x42000
 literal	src/game/area/area_42.cpp	0x418000	1	tE->step_x = 0x418000;
 literal	src/game/area/area_42.cpp	0x4D8000	1	rv::Store<std::int32_t>(rv::As<records::EffectObject>(e)->work_18, 0x4D8000);
 literal	src/game/area/area_43.cpp	0x800000	1	tE->height = static_cast<std::int32_t>(static_cast<U>(tO->height) + 0x800000u);
-literal	src/game/area/area_49.cpp	0x4D8000	1	if (x == 0x4D8000 && Cond_ByteFD == 0) AH_CALL(Area49_SwapFlags2To3)();
+literal	src/game/area/area_49.cpp	0x4D8000	1	if (x == 0x4D8000 && Area_ZoneId == 0) AH_CALL(Area49_SwapFlags2To3)();
 literal	src/game/area/area_51.cpp	0x5FD001	1	const bool on = bof3::PatchBytes(" ", 0x5FD001, &was, &is, 1);
 literal	src/game/area/area_52.cpp	0x668000	1	extern " " void __cdecl Area52_MoveBlockB(void) { MoveBlock(0x668000); }
 literal	src/game/area/area_52.cpp	0x688000	1	extern " " void __cdecl Area52_MoveBlockA(void) { MoveBlock(0x688000); }
@@ -2175,12 +2175,12 @@ literal	src/game/scenario/scena_14_2.cpp	0x630000	1	ChangeArea(0xA7, 0x280000, 0
 literal	src/game/scenario/scena_14_2.cpp	0x728000	1	SH_AT(PlaceFn, scena_sc13::at::kPartyPlace.v)(0xB8000, 0x728000, 0x25);
 literal	src/game/scenario/scena_14_2.cpp	0x738000	1	if (!Flag(0x10) && xw == 0x738000 && In(z16, 0x36, 2)) return Hit(4, 0);
 literal	src/game/scenario/scena_14_2.cpp	0x748000	1	case 0x33: Visit(0x78, 0x1F8000, 0x748000, 0, 0x34); return;
-literal	src/game/scenario/scena_15_2.cpp	0x418000	1	if (Area() == 0xAE && Cond_ByteFD == 0 && x == 0x418000 && static_cast<std::uint16_t>(zcell - 0x22) < 3) {
+literal	src/game/scenario/scena_15_2.cpp	0x418000	1	if (Area() == 0xAE && Area_ZoneId == 0 && x == 0x418000 && static_cast<std::uint16_t>(zcell - 0x22) < 3) {
 literal	src/game/scenario/scena_15_2.cpp	0x440000	1	ChangeArea(0xAE, 0x440000, 0x38000, 0x82);
 literal	src/game/scenario/scena_15_2.cpp	0x440000	1	SH_CALL(Scena15_SpawnMarker)(0x440000, 0x20000, 4, 0xFF, 0);
 literal	src/game/scenario/scena_15_2.cpp	0x440000	1	if (Test(2) && !Test(3)) SH_CALL(Scena15_SpawnMarker)(0x440000, 0x20000, 0xC, 6, 1);
 literal	src/game/scenario/scena_15_2.cpp	0x440000	1	if (x < 0x440000) return 0;
-literal	src/game/scenario/scena_15_2.cpp	0x470000	1	if (Cond_ByteFD == 1 && !Test(1) && z > 0x470000) {
+literal	src/game/scenario/scena_15_2.cpp	0x470000	1	if (Area_ZoneId == 1 && !Test(1) && z > 0x470000) {
 literal	src/game/scenario/scena_15_2.cpp	0x520000	1	SH_CALL(Scena15_SpawnMarker)(0x520000, 0x2F0000, 5, 2, 0);
 literal	src/game/scenario/scena_15_2.cpp	0x530000	1	if (x > 0x530000) return 0;
 literal	src/game/scenario/scena_15_2.cpp	0x610000	1	ChangeArea(0xAD, 0x2E0000, 0x610000, 0);

@@ -236,8 +236,8 @@ constexpr U kAll = 0xFFFFFFFFu, kU8 = 0xFFu, kU16 = 0xFFFFu;
 // from Noise): the callers read or write cells again after these calls.
 void MoveCurrent(U n) { Sprite_Current = n & 0x100 ? ah::PartyOf(static_cast<unsigned char>(n >> 9)) : ah::Object((n >> 9) & 3); }
 void MoveTail(U n) {
-    if (n & 0x10) B(AreaW0c_TailState_addr) = static_cast<unsigned char>(n >> 20);
-    if (n & 0x20) B(AreaW0a_TailKind_addr) = static_cast<unsigned char>(n >> 12);
+    if (n & 0x10) B(FieldTail_State_addr) = static_cast<unsigned char>(n >> 20);
+    if (n & 0x20) B(FieldTail_Kind_addr) = static_cast<unsigned char>(n >> 12);
 }
 U MovesCurrent(const U*, U answer) {
     const U n = ah::Noise();
@@ -257,7 +257,7 @@ U Set40Effect(const U*, U answer) {
     static const unsigned char kAnswers[] = {0, 1, 2, 3, 3, 0x80, 0xFF, 0x7F};
     if (n & 1) B(AreaW0c_ChoiceAnswer_addr) = kAnswers[(n >> 8) % 8];
     if (n & 2) ah::SetPointer(AreaW1a_FocusObject_addr, FocusRecord(n >> 11));
-    if (n & 4) B(AreaW0c_TailSub_addr) = static_cast<unsigned char>(n >> 24);
+    if (n & 4) B(FieldTail_Arg_addr) = static_cast<unsigned char>(n >> 24);
     MoveTail(n);
     return answer;
 }
@@ -298,14 +298,14 @@ U FindFreeEffect(const U*, U answer) {
     return answer;
 }
 // Sound_PlayEffect and the engine's 0x486D60: area 170's init reads the
-// entry zone and Cond_ByteFD after them (and the tail kind before).
+// entry zone and Area_ZoneId after them (and the tail kind before).
 U ZoneEffect(const U*, U answer) {
     const U n = ah::Noise();
     static const unsigned char kZones[] = {2, 3, 2, 3, 1, 4, 0x82};
     if (n & 1) B(Area_PreviousZone_addr) = kZones[(n >> 8) % 7];
-    if (n & 2) Cond_ByteFD = static_cast<unsigned char>(1 + (n >> 12) % 3);
+    if (n & 2) Area_ZoneId = static_cast<unsigned char>(1 + (n >> 12) % 3);
     if (n & 4) MoveCurrent(n >> 3);
-    if (n & 8) B(AreaW0a_TailKind_addr) = static_cast<unsigned char>(n >> 20);
+    if (n & 8) B(FieldTail_Kind_addr) = static_cast<unsigned char>(n >> 20);
     return answer;
 }
 // AreaMap_SetByte: area 171's gate reads the leader's +0x89 and the active
@@ -491,7 +491,7 @@ void Disturb(U h) {
     static const unsigned char kCounts[] = {0, 0x14, 0x24, 0x44, 0x64};
     static const unsigned char k89[] = {5, 7, 4};
     switch ((h >> 8) % 14) {
-    case 0: B(AreaW0c_TailState_addr) = static_cast<unsigned char>(h & 0x100 ? v % 62 : v); break;
+    case 0: B(FieldTail_State_addr) = static_cast<unsigned char>(h & 0x100 ? v % 62 : v); break;
     case 1: B(::bof3::Img(at::kCounter0.v)) = static_cast<unsigned char>(h & 0x100 ? v % 3 : v); break;
     case 2: B(::bof3::Img(at::kCounter3.v)) = h & 0x100 ? kCounts[v % 5] : v; break;
     case 3: SetMember(h >> 12); break;
@@ -503,7 +503,7 @@ void Disturb(U h) {
     case 9: B(Area_PreviousZone_addr) = static_cast<unsigned char>(h & 0x100 ? 2 + v % 2 : v); break;
     case 10: B(::bof3::Img(at::kScratch.v)) = static_cast<unsigned char>(h & 0x100 ? v % 2 : v); break;
     case 11: B(Party_Members_addr + 0x89) = h & 0x100 ? k89[v % 3] : v; break;
-    case 12: B(AreaW0a_TailKind_addr) = static_cast<unsigned char>(h & 0x100 ? 0x33 : v); break;
+    case 12: B(FieldTail_Kind_addr) = static_cast<unsigned char>(h & 0x100 ? 0x33 : v); break;
     default: B(AreaW0c_ChoiceAnswer_addr) = static_cast<unsigned char>(v % 5); break;
     }
 }
@@ -515,8 +515,8 @@ void SeedAnswer() {
 }
 // A tail state from `states`, or anything; answered as a signed state.
 int SeedState(const std::uint32_t* states, unsigned n) {
-    B(AreaW0c_TailState_addr) = static_cast<unsigned char>(ah::Often() ? ah::Pick(states, n) : ah::Next());
-    return static_cast<signed char>(B(AreaW0c_TailState_addr));
+    B(FieldTail_State_addr) = static_cast<unsigned char>(ah::Often() ? ah::Pick(states, n) : ah::Next());
+    return static_cast<signed char>(B(FieldTail_State_addr));
 }
 // A byte a state waits on: its value two times in three (`on`), else one
 // either side of it or anything.
@@ -620,7 +620,7 @@ void Seed169(unsigned k) {
     Common(169, k);
     switch (k) {
     case k169Init: case k169Arrive:
-        if (ah::Often()) Cond_ByteFD = static_cast<unsigned char>(AH_PICK(1, 1, 0, 2, 3, 0x81));
+        if (ah::Often()) Area_ZoneId = static_cast<unsigned char>(AH_PICK(1, 1, 0, 2, 3, 0x81));
         break;
     case k169Frame: case k169Rect: SeedMembers(at::kRects169.rects); break;
     case k169Tail: {
@@ -643,9 +643,9 @@ void Seed170(unsigned k) {
     switch (k) {
     case k170Arm5: case k170Arm15: case k170Arm25: case k170State: SeedAnswer(); break;
     case k170Init:
-        if (ah::Often()) B(AreaW0a_TailKind_addr) = static_cast<unsigned char>(AH_PICK(0x33, 0x33, 0x25, 0x32, 0x34, 0xB3));
+        if (ah::Often()) B(FieldTail_Kind_addr) = static_cast<unsigned char>(AH_PICK(0x33, 0x33, 0x25, 0x32, 0x34, 0xB3));
         if (ah::Often()) B(Area_PreviousZone_addr) = static_cast<unsigned char>(AH_PICK(2, 3, 2, 3, 1, 4, 0x82));
-        if (ah::Often()) Cond_ByteFD = static_cast<unsigned char>(AH_PICK(1, 2, 1, 2, 0, 3, 0x81));
+        if (ah::Often()) Area_ZoneId = static_cast<unsigned char>(AH_PICK(1, 2, 1, 2, 0, 3, 0x81));
         break;
     case k170Tail: {
         static const std::uint32_t kStates[] = {0,  1,  5,  6,  10, 11, 15, 16, 20, 21, 25, 26, 29, 30, 40, 41, 42, 43, 44, 45,
@@ -670,7 +670,7 @@ void Seed170(unsigned k) {
         break;
     }
     case k170Step:
-        if (ah::Often()) Cond_ByteFD = static_cast<unsigned char>(AH_PICK(4, 5, 4, 5, 3, 6, 0x84));
+        if (ah::Often()) Area_ZoneId = static_cast<unsigned char>(AH_PICK(4, 5, 4, 5, 3, 6, 0x84));
         if (ah::Often()) B(Party_Members_addr + 0x8) = static_cast<unsigned char>(AH_PICK(7, 3, 7, 3, 2, 6, 0x87));
         break;
     default: break;
@@ -709,20 +709,20 @@ void Seed171(unsigned k) {
         if (ah::Often()) B(CharacterRecords_addr + 5 * 0xA4 + 0x12) = static_cast<unsigned char>(AH_PICK(0x4B, 0x4B, 0x4A, 0x4C, 0xCB));
         break;
     case k171Init: case k171Arrive:
-        if (ah::Often()) Cond_ByteFD = static_cast<unsigned char>(AH_PICK(3, 3, 2, 4, 0x83));
+        if (ah::Often()) Area_ZoneId = static_cast<unsigned char>(AH_PICK(3, 3, 2, 4, 0x83));
         break;
     case k171Frame: case k171Rect: SeedMembers(at::kRects171.rects); break;
     case k171Tail: {
         static const std::uint32_t kStates[] = {0, 1, 2, 3, 10, 20, 21, 0, 1, 2, 3, 10, 20, 21, 4, 9, 11, 19, 22, 0xFF, 0x80, 0x95};
         SeedState(kStates, sizeof kStates / sizeof kStates[0]);
-        Cond_ByteFD = Waited(3);
+        Area_ZoneId = Waited(3);
         SeedWait();
         SeedRequest();
         B(Party_Members_addr + 0x137) = Waited(0);
         break;
     }
     case k171Step:
-        if (ah::Often()) Cond_ByteFD = static_cast<unsigned char>(AH_PICK(2, 2, 1, 3, 0x82));
+        if (ah::Often()) Area_ZoneId = static_cast<unsigned char>(AH_PICK(2, 2, 1, 3, 0x82));
         break;
     default: break;
     }
@@ -775,7 +775,7 @@ void Seed172(unsigned k) {
         break;
     }
     case k172Step:
-        if (ah::Often()) Cond_ByteFD = static_cast<unsigned char>(AH_PICK(0, 0, 1, 0x80));
+        if (ah::Often()) Area_ZoneId = static_cast<unsigned char>(AH_PICK(0, 0, 1, 0x80));
         if (ah::Often()) B(Party_Members_addr + 0x8) = static_cast<unsigned char>(AH_PICK(6, 7, 0, 5, 8, 1, 0x86));
         break;
     case k172EffRun:

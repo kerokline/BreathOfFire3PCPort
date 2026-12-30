@@ -73,7 +73,7 @@ extern "C" void __cdecl Area131_CameraShiftYMore1E(void) {
 
 // original 0x41D380 (Field_ObjectTriggers id 15): tail kind 34 (0x22); al 0.
 extern "C" unsigned char __cdecl Area131_Trigger15(unsigned char*, unsigned char*) {
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 0x22;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 0x22;
     return 0;
 }
 
@@ -84,21 +84,21 @@ extern "C" unsigned char __cdecl Area131_Trigger15(unsigned char*, unsigned char
 // 0x16, the tail disarmed, the byte 0x904152 0, story flag 0x77 cleared,
 // Field_ChangeArea(0x79, 0x1A0000, 0x350000, 3).
 extern "C" void __cdecl Area131_TailLeave34(void) {
-    const auto state = static_cast<signed char>(B(::bof3::Img(AreaW0c_TailState_addr)));
+    const auto state = static_cast<signed char>(B(::bof3::Img(FieldTail_State_addr)));
     switch (static_cast<U>(static_cast<std::int32_t>(state))) {
     case 0: {
         AH_CALL(ScriptFlags_Set40)();
         AH_CALL(Msg_OpenScript)(2);
-        const auto next = static_cast<unsigned char>(B(::bof3::Img(AreaW0c_TailState_addr)) + 1);
+        const auto next = static_cast<unsigned char>(B(::bof3::Img(FieldTail_State_addr)) + 1);
         Field_Request = 2;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = next;
+        B(::bof3::Img(FieldTail_State_addr)) = next;
         break;
     }
     case 1:
         if (Field_Request != 2) AH_CALL(Area131_DisarmTail)();
         break;
     case 2:
-        if (Field_Request != 2) B(::bof3::Img(AreaW0c_TailState_addr)) = 3;
+        if (Field_Request != 2) B(::bof3::Img(FieldTail_State_addr)) = 3;
         break;
     case 3:
         Field_ScriptFlags = static_cast<unsigned short>(Field_ScriptFlags ^ 0x16);
@@ -116,9 +116,9 @@ extern "C" void __cdecl Area131_TailLeave34(void) {
 // kind, state and sub-kind 0.
 extern "C" void __cdecl Area131_DisarmTail(void) {
     AH_CALL(ScriptFlags_Clear40)();
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 0;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
-    B(::bof3::Img(AreaW0c_TailSub_addr)) = 0;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 0;
+    B(::bof3::Img(FieldTail_State_addr)) = 0;
+    B(::bof3::Img(FieldTail_Arg_addr)) = 0;
 }
 
 void Area131_Inject() {

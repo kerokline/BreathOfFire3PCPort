@@ -155,7 +155,7 @@ void Disturb() {
     case 10: At(0x904154 + (h >> 16) % 0x480)[0] = static_cast<unsigned char>(v); break;
     case 11: At(Party_Zenny_addr + (v & 3))[0] = static_cast<unsigned char>(h >> 24); break;
     case 12: At(Field_InputFlags_addr)[0] = static_cast<unsigned char>(v); break;
-    case 13: At(Cond_ByteFA_addr)[0] = static_cast<unsigned char>(v % 3 == 0 ? v : 6 + v % 4); break;
+    case 13: At(Scenario_Chapter_addr)[0] = static_cast<unsigned char>(v % 3 == 0 ? v : 6 + v % 4); break;
     default: break;
     }
 }
@@ -627,7 +627,7 @@ const Region kRegions[] = {
     {0x7E0670, 4},                                 // Gfx_PacketNext (into our pool)
     {0x7E1BE0, 0x10},                              // the pad words, Input_Pressed
     {0x802D70, 0x10},                              // the leader's x and z
-    {0x8034E0, 4},                                 // Cond_ByteFA
+    {0x8034E0, 4},                                 // Scenario_Chapter
     {0x903580, 0x14},                              // the menu, confirm and cancel buttons
     {0x903A50, 0x20},                              // the window colour 0x903A5A
     {CharacterRecords_addr, 10 * at::kCharStride}, // the records (and two past the eight)
@@ -749,7 +749,7 @@ Args Seed(unsigned k) {
         args.a[2] = Half() ? Garbage(0xFF, 4) : Garbage(0xFF, Next() % 0x18);
         args.a[3] = Often() ? Garbage(0xFF, kShades[Next() % 6]) : Next();
         static const unsigned char kFA[] = {7, 8, 9, 0x7F, 0x80, 0xFF, 0};
-        At(Cond_ByteFA_addr)[0] = kFA[Next() % 7];
+        At(Scenario_Chapter_addr)[0] = kFA[Next() % 7];
         break;
     }
     case kExpBar: {

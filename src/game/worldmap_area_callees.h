@@ -47,11 +47,11 @@ constexpr std::uint32_t kFieldObjectsEnd = 0x7DF3A0; // the eighth record's end
 // table's key; written by the world map's frame code, read here).
 // kPlace: now AreaEntry_PendingArea (symbols.toml).
 // The place-message machine's three bytes (0x9039F4 the state, s8).
-// kMsgState: now AreaW0c_TailState (symbols.toml).
-// kMsgByteBefore: now AreaW0a_TailKind (symbols.toml).
-// kMsgByteAfter: now AreaW0c_TailSub (symbols.toml).
+// kMsgState: now FieldTail_State (symbols.toml).
+// kMsgByteBefore: now FieldTail_Kind (symbols.toml).
+// kMsgByteAfter: now FieldTail_Arg (symbols.toml).
 // The world map's mode byte (docs/world-map-hud.md section 6).
-// kMapMode: now AreaW0b_MapMode (symbols.toml).
+// kMapMode: now WorldMap_HudMode (symbols.toml).
 // The leader's cells, the high words of Field_Kind2X / Field_Kind2Z.
 constexpr std::uint32_t kLeaderCellX = 0x905E66;
 constexpr std::uint32_t kLeaderCellZ = 0x905E62;

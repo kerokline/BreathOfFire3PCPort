@@ -33,7 +33,7 @@
 //                                GameMode5_Load (step 3)
 //   Field_MemberCount  0x929EC0  the members count both Field_PartyLoad
 //                                slots read
-//   AreaW0b_PartySet   0x90412C  the party set: its low seven bits a row of
+//   PartySet_Current   0x90412C  the party set: its low seven bits a row of
 //                                kPartySetRows, bit 7 set by a mode-0 select
 //   kPartySetRows      0x669750  19 rows of 3 ids (PartySet_Find's table;
 //                                symbols.toml 0x5368F0's evidence; read
@@ -284,7 +284,7 @@ Bytes ReadLive() {
     for (unsigned i = 0; i < 3; ++i) b.list2[i] = Cond_Flags[kSecondList + i];
     b.count = Field_MemberCount;
     b.formation = Cond_Flags[kFormation];
-    b.set = AreaW0b_PartySet;
+    b.set = PartySet_Current;
     return b;
 }
 
@@ -522,12 +522,12 @@ void SoloBattle_Arm(unsigned char event_flags) {
             // a mode-0 select loads it, and waited for.
             PartySet_Select(static_cast<unsigned>(row), 0);
             WaitLoad();
-            s.written.set = AreaW0b_PartySet;
+            s.written.set = PartySet_Current;
         } else {
             // The step's own PartySet_Select loads this row's battle file
             // (mode 1 / 2 by the facing's bit 1) and records the row; step 2
             // waits for it (File_LoadDone).
-            AreaW0b_PartySet = s.written.set;
+            PartySet_Current = s.written.set;
         }
     }
     g_save = s;
@@ -669,11 +669,11 @@ void SoloBattle_RestoreAtStep7() {
             PartySet_Select(g_set_back.set & 0x7Fu, 0);
             WaitLoad();
         }
-        AreaW0b_PartySet = g_set_back.set;
+        PartySet_Current = g_set_back.set;
     }
     bof3::Log("DIV-0228 SoloCharacter: at step 7, before the walkers are rebuilt: count %u%s, set %02X%s",
               static_cast<unsigned>(Field_MemberCount), g_set_back.count_back ? " (held at 1 since step 6)" : "",
-              static_cast<unsigned>(AreaW0b_PartySet),
+              static_cast<unsigned>(PartySet_Current),
               g_set_back.set_back ? (g_set_back.reload ? " (put back, its field file loaded)" : " (put back)") : "");
     g_set_back = StepSeven{};
 }

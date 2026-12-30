@@ -246,7 +246,7 @@ void Run(const char* who, U table, unsigned entries, unsigned index, const char*
 // The entry 0x9039F5 indexes the 60-entry table; past it the original writes
 // the save block's bytes after (docs/rest_4e.md section 7). For a write.
 unsigned char* EntryRecord(const char* who) {
-    const unsigned e = AreaW0c_TailSub;
+    const unsigned e = FieldTail_Arg;
     if (e >= kEntryCount)
         bof3::Fatal("%s: the entry 0x9039F5 is %u, past the 60 of 0x9046D0 (docs/rest_4e.md section 7)", who, e);
     return move_script::At(::bof3::Img(Community_Records_addr) + 8 * e);
@@ -453,11 +453,11 @@ U RowState(unsigned row) {
 void SetDefaults() {
     Config_WindowColour = 0;
     Config_Background = 0;
-    Rest4f_Setting3 = 0;
+    Config_SoundMono = 0;
     Rest4f_Setting5C = 0;
     BattleWinStates_LabelGate = 0;
     FieldE2_RunDefault = 0;
-    ModeFlow_ConfigBytes = 1;
+    Config_MessageSpeed = 1;
     SetWRest4f(::bof3::Img(rest_4f::at::kButtons.v), 0x23);
     SetWRest4f(::bof3::Img(rest_4f::at::kButtons.v) + 2, 0x80);
     SetWRest4f(::bof3::Img(rest_4f::at::kButtons.v) + 0xC, 0x40);
@@ -691,7 +691,7 @@ extern "C" void __cdecl CommuItem_Cancel(void) {
 extern "C" void __cdecl CommuItem_Confirm(void) {
     if (!ItemClosed()) return;
     SH_CALL(Window_ResetAll)();
-    const unsigned char* const entry = move_script::At(::bof3::Img(Community_Records_addr) + 8u * AreaW0c_TailSub);
+    const unsigned char* const entry = move_script::At(::bof3::Img(Community_Records_addr) + 8u * FieldTail_Arg);
     const unsigned char tab = entry[3];
     const unsigned item = entry[2];
     unsigned char kind;
@@ -832,7 +832,7 @@ extern "C" void __cdecl CommuRank_Show(void) {
 
 // original 0x460720: CommuRank_Modes[2] - 0x9039F4 + 1 (the facility table
 // 0x652AE4's next entry).
-extern "C" void __cdecl CommuRank_Close(void) { ++AreaW0c_TailState; }
+extern "C" void __cdecl CommuRank_Close(void) { ++FieldTail_State; }
 
 // DIVERGENCE DIV-0064 group 14 (amended 2026-11-01, issue #177): set by
 // Rest4E_Inject after the self-test, for a Latin language (DIV-0056).
@@ -1472,13 +1472,13 @@ extern "C" void __cdecl ConfigScreen_Rows(void) {
     if (row <= 5) {
         const U held = ConfigPressed();
         switch (row) {
-        case 0: StepSetting(::bof3::Img(ModeFlow_ConfigBytes_addr), 2, false); break;
+        case 0: StepSetting(::bof3::Img(Config_MessageSpeed_addr), 2, false); break;
         case 1: StepSetting(::bof3::Img(Config_WindowColour_addr), 3, false); break;
         case 2: StepSetting(::bof3::Img(Config_Background_addr), 3, true); break;
         case 3:
             if (held & 0xA000) {
                 Sound(0x101);
-                Rest4f_Setting3 = static_cast<unsigned char>(Rest4f_Setting3 ^ 1);
+                Config_SoundMono = static_cast<unsigned char>(Config_SoundMono ^ 1);
             }
             break;
         case 4:
@@ -1665,7 +1665,7 @@ extern "C" void __cdecl Config_DrawPanel(int x, int y) {
         PagesDrawPanel(x, y);
         return;
     }
-    const unsigned char settings[6] = {static_cast<unsigned char>(ModeFlow_ConfigBytes), static_cast<unsigned char>(Config_WindowColour), Config_Background, Rest4f_Setting3, FieldE2_RunDefault, 0};
+    const unsigned char settings[6] = {static_cast<unsigned char>(Config_MessageSpeed), static_cast<unsigned char>(Config_WindowColour), Config_Background, Config_SoundMono, FieldE2_RunDefault, 0};
     SH_WORD(Frame, MenuFrame_Draw())(x, y, 0x21, 0xD);
     const int x5 = x + 5;
     int row_y = y + 9;
@@ -2278,7 +2278,7 @@ extern "C" void __cdecl Title_StateDemo(void) {
 // until then the badge (a tail jump).
 extern "C" void __cdecl Title_StateDemoEnd(void) {
     if (TaskZeroState() == 0) {
-        AreaW0b_PartySet = 0xFF;
+        PartySet_Current = 0xFF;
         Title_State = 0;
         return;
     }

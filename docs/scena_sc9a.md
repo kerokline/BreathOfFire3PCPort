@@ -133,7 +133,7 @@ selector `Cond_Flags +0x19C & 0x7F`), 0x27 (the kind-2 sprite; run 0xF step
 (`Camera_Distance + 0xA80`, run 3, entries), 0x45 (run 1, entries), 0x31
 (the kind-2 sprite and entries, run 4, `Camera_Distance + 0xB80`, flag 0x11
 cleared), 0x64, 0x76 and 0x77 (each ends the function early unless counter
-2 is 2 / `Cond_ByteFD` 4 / 2; run 0xF step 0x78, run 7 with effects 0x96 /
+2 is 2 / `Area_ZoneId` 4 / 2; run 0xF step 0x78, run 7 with effects 0x96 /
 0x95 by Party_Members +0x3C, run 8 step 0x1E); then areas 0x2D, 0x41, 0x57, 0x10,
 0x73 zero the four counters.
 
@@ -209,7 +209,7 @@ decrement (a timer of 0 wraps).
 - **Seed**: the areas EnterArea tests (and counter 2 at 1 / 2 for it), the
   counters 1..3 (counter 3 one below each sweep's limit, at it, or an effect
   slot), the request byte 0 / 2 / 6, the wait word 0, the selector 7..18
-  (bit 7 half the time), `Cond_ByteFD` 0 / 1 / 2 / 4, the hold, the low bits of
+  (bit 7 half the time), `Area_ZoneId` 0 / 1 / 2 / 4, the hold, the low bits of
   `Field_ScriptFlags2`, the two members' +0x137 bytes, the input and menu
   words, the party list's kinds (7, 2, 4, 8, 5), Party_Members +0x3C at both of its
   bounds and one either side, the timer 0 / 1 / 2 / 0x5F, run 11's slot and
@@ -218,11 +218,11 @@ decrement (a timer of 0 wraps).
   one off) two times in three (`kWaits`); the state 0..2, the run 0..16, the
   object's +0x86 0..15.
 - **Disturbance** beyond the harness's: counters 1..3, the area, the
-  selector, an effect's in-use byte, the hold, `Cond_ByteFD`, a bit of the
+  selector, an effect's in-use byte, the hold, `Area_ZoneId`, a bit of the
   script flags' low byte (8, 0x80, 0x40, 2, 4), run 11's slot, the members'
   bytes, the party list, `Field_ScriptFlags2`'s low bits, the input and menu
   words, Party_Members +0x3C. A `settle` for EnterArea alone moves the area,
-  counter 2, `Cond_ByteFD` and Party_Members +0x3C half the time each after every
+  counter 2, `Area_ZoneId` and Party_Members +0x3C half the time each after every
   disturbance, drawing on `Noise()` - the cells it reads again after calls;
   for run 15 it moves counter 2 half the time (control R15g, section 5).
 
@@ -255,7 +255,7 @@ restored, and rebuilt at the end. Refused = exit 3 on a mismatch.
 | F4 | object trigger: index + 1 below 15 | refused (exit 3) |
 | A1 | enter: 0x25 selector 9 CallB 7 | refused (exit 3) |
 | A2 | enter: 0x25 row-6 flag 0x3D | refused (exit 3) |
-| A3 | enter: 0x27 Cond_ByteFD 1 | refused (exit 3) |
+| A3 | enter: 0x27 Area_ZoneId 1 | refused (exit 3) |
 | A4 | enter: 0x29 counter 2 at 2 | refused (exit 3) |
 | A5 | enter: 0x37 camera 0xA00 | refused (exit 3) |
 | A6 | enter: 0x37 selector 13 CallA 3 | refused (exit 3) |

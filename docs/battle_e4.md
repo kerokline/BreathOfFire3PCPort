@@ -286,8 +286,8 @@ same, and were transferred after reading each.
   0x38, else `0x64E524`'s; + 8 on the second attempt; + 8 once for a member
   not out with `+0x91` bit 0x20; at most 0x40.
 - **`Escape_Begin`**: banner of the text at `0x669E08`; window 4's `+3`;
-  `MoveScript_F3Divisor` 0x20; the field kind-2 x / z high words stepped by
-  `0x64E4F4`'s pair for `0x904AAC`; on path 2 `MoveScript_FAWord` = the
+  `MapView_FollowStep` 0x20; the field kind-2 x / z high words stepped by
+  `0x64E4F4`'s pair for `0x904AAC`; on path 2 `MapView_FollowRise` = the
   elevation there less `MapView_Elevation`, >> 5 (16-bit), else 0;
   `LoadDatFile(0xD1)`; the members with a queued item command (5) given
   their items back (`Battle_ReturnItem`); the members not out turned (`+8 ^
@@ -400,7 +400,7 @@ against the disassembly.
   (`kAll`) would compare that garbage.
 - **Regions beyond the engine frame**: the character records 1..7
   (`0x903B24..0x903F90`), `0x904060..` (the members' character bytes),
-  `0x66972C` (0x18), the preview bytes, the tint, `MoveScript_FAWord`,
+  `0x66972C` (0x18), the preview bytes, the tint, `MapView_FollowRise`,
   `Field_Kind2Z` / `X`, the auto-repeat latch, the inventory's id and count
   lists (`0x904154..0x9045FC`), and `0x93C320..0x93C6E0` (the message
   queue's tail, and what `Escape_Roll` reads past the eight enemy objects).

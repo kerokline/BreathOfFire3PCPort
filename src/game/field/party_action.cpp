@@ -2844,12 +2844,12 @@ extern "C" void __cdecl PartyAction9_Member1Start(void) {
 // The members: by the state byte +2.
 extern "C" void __cdecl PartyIdleAction9_Member2(void) { Jump(::bof3::Img(PartyIdleAction9_Member2States_addr), 3, Sprite_Current[2], "PartyIdleAction9_Member2 (0x520E70)"); }
 
-// original 0x520E90 (0x87 bytes), entry 0 of eleven state tables: Cond_ByteFA
+// original 0x520E90 (0x87 bytes), entry 0 of eleven state tables: Scenario_Chapter
 // 0xF - Field_State +0x137 = 0 and nothing else. Otherwise, d = +8: the target
 // side is 5 when |d - 3| > |d - 5| (signed, cdq), else 3; +0xB =
 // Sprite_TurnSense(target), +3 = target, +9 = 2, +2 one on.
 extern "C" void __cdecl PartyIdleAction_TurnToSide(void) {
-    if (static_cast<unsigned char>(Cond_ByteFA) == 0xF) {
+    if (static_cast<unsigned char>(Scenario_Chapter) == 0xF) {
         Field_State[0x137] = 0;
         return;
     }

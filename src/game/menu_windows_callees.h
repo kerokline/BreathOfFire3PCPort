@@ -41,7 +41,7 @@ constexpr ::bof3::image::Va kYesNo{0x929F0B};        // u8: Menu_YesNo's selecti
 // kConfirmButtons: now Field_ConfirmButtons (symbols.toml). Field_ConfirmButtons
 // kCancelButtons: now Field_CancelButtons (symbols.toml). Field_CancelButtons
 // kInputFlags: now Field_InputFlags (symbols.toml). Field_InputFlags
-// kCondFA: now Cond_ByteFA (symbols.toml). Cond_ByteFA
+// kCondFA: now Scenario_Chapter (symbols.toml). Scenario_Chapter
 // kButtonSets: now Menu_ButtonSets (symbols.toml). Menu_ButtonSets
 constexpr ::bof3::image::Va kVerbPointers{0x6637E4};   // Menu_VerbPointers
 

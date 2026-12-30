@@ -182,7 +182,7 @@ U SprintfEffect(const U*, U answer) {
 U ZoneEffect(const U*, U answer) {
     static const unsigned char kZones[] = {0, 4, 6, 7, 1, 5};
     const U n = ah::Noise();
-    if (n & 1) Cond_ByteFD = kZones[(n >> 8) % 6];
+    if (n & 1) Area_ZoneId = kZones[(n >> 8) % 6];
     return answer;
 }
 // Sound_StreamDone: Field_Request, which state 1 reads after it.
@@ -316,8 +316,8 @@ unsigned char g_routes[at::kArea135RouteCount * at::kArea135RouteStride];
 void Common() {
     ah::SetPointer(MoveScript_Object_addr, ScriptRecord(ah::Next()));
     B(AreaW3d_EffectSlot_addr) = static_cast<unsigned char>(ah::Next() % at::kEffectCount);
-    B(AreaW0c_TailSub_addr) = static_cast<unsigned char>(ah::Next() % at::kObjectCount);
-    if (ah::Often()) Cond_ByteFD = static_cast<unsigned char>(AH_PICK(0, 4, 6, 7, 4, 1, 5, 3, 0x84));
+    B(FieldTail_Arg_addr) = static_cast<unsigned char>(ah::Next() % at::kObjectCount);
+    if (ah::Often()) Area_ZoneId = static_cast<unsigned char>(AH_PICK(0, 4, 6, 7, 4, 1, 5, 3, 0x84));
     if (ah::Often()) std::memcpy(ah::Mem(Area135_Routes_addr), g_routes, sizeof g_routes);
     g_groundMode = 0;
 }
@@ -327,12 +327,12 @@ void Common() {
 void Disturb(U h) {
     const auto v = static_cast<unsigned char>(h >> 20);
     switch ((h >> 8) % 9) {
-    case 0: B(AreaW0c_TailState_addr) = static_cast<unsigned char>(h & 0x100 ? v % 0x20 : v); break;
+    case 0: B(FieldTail_State_addr) = static_cast<unsigned char>(h & 0x100 ? v % 0x20 : v); break;
     case 1: B(::bof3::Img(at::kCounter3.v)) = v; break;
     case 2: ah::SetPointer(MoveScript_Object_addr, h & 0x10000 ? ah::Object(h >> 17) : ah::PartyOf(static_cast<unsigned char>(h >> 17))); break;
-    case 3: B(AreaW0c_TailSub_addr) = static_cast<unsigned char>(v % at::kObjectCount); break;
+    case 3: B(FieldTail_Arg_addr) = static_cast<unsigned char>(v % at::kObjectCount); break;
     case 4: B(AreaW3d_EffectSlot_addr) = static_cast<unsigned char>(v % at::kEffectCount); break;
-    case 5: Cond_ByteFD = v; break;
+    case 5: Area_ZoneId = v; break;
     case 6: B(h & 0x100 ? Input_Held_addr : Input_Pressed_addr) = v; break;
     case 7: B(Field_Kind2Hold_addr) = h & 0x100 ? 0 : v; break;
     default: SetWord(ah::Mem(h & 0x100 ? (Sprite_ObjectsExtra_addr + 0x222) : (Sprite_ObjectsExtra_addr + 0x226)), v); break;
@@ -361,7 +361,7 @@ void SeedTail() {
                                 0, 1, 5, 6, 0xA, 0xB, 0x14, 0x15, 0x16, 0x17, 0x18, 0x19, 0x1A, 0x1B, 0x1C, 0x1D, 0x1E, 0x1F,
                                 2, 3, 4, 7, 8, 9, 0xC, 0x13, 0x20, 0x7F, 0x80, 0xFF, 0xE0};
     const auto state = static_cast<unsigned char>(ah::Pick(kStates, sizeof kStates / sizeof kStates[0]));
-    B(AreaW0c_TailState_addr) = state;
+    B(FieldTail_State_addr) = state;
     const bool on = ah::Often();
     switch (state) {
     case 0: case 1: case 0xB: case 0x14:
@@ -379,7 +379,7 @@ void SeedTail() {
     case 0x1A: B(::bof3::Img(at::kCounter3.v)) = static_cast<unsigned char>(on ? 0xD : AH_PICK(0xC, 0xE, 0x8D)); break;
     case 0x1B:
         B(::bof3::Img(at::kCounter3.v)) = static_cast<unsigned char>(on ? 0x10 : AH_PICK(0xF, 0x11, 0x90));
-        if (ah::Half()) B(AreaW0c_TailSub_addr) = 0xFF;
+        if (ah::Half()) B(FieldTail_Arg_addr) = 0xFF;
         break;
     case 0x1C: B(::bof3::Img(at::kCounter3.v)) = static_cast<unsigned char>(on ? 0x11 : AH_PICK(0x10, 0x12, 0x91)); break;
     case 0x1D: B(::bof3::Img(at::kCounter3.v)) = static_cast<unsigned char>(on ? 0x12 : AH_PICK(0x11, 0x13, 0x92)); break;
@@ -394,11 +394,11 @@ void Seed(unsigned k) {
     switch (k) {
     case kChoiceStart: case kChoiceCount: case kChoiceStart14: case kChoiceFlag37: SeedAnswer(); break;
     case kRiseZone4: case kRiseElse: case kStepHook:
-        Cond_ByteFD = static_cast<unsigned char>(AH_PICK(4, 4, 6, 7, 0, 5, 3, 0x84));
+        Area_ZoneId = static_cast<unsigned char>(AH_PICK(4, 4, 6, 7, 0, 5, 3, 0x84));
         break;
     case kLeave:
         if (ah::Often()) MoveScript_Object[3] = static_cast<unsigned char>(6 + ah::Next() % 4);
-        Cond_ByteFD = static_cast<unsigned char>(ah::Half() ? 4 : ah::Next());
+        Area_ZoneId = static_cast<unsigned char>(ah::Half() ? 4 : ah::Next());
         break;
     case kRoute:
         // the marker's cell at a route's (read from the image's table) two
@@ -465,7 +465,7 @@ void Seed(unsigned k) {
         if (ah::Often()) rv::Store<std::int32_t>(rv::As<records::SpriteHead>(cur)->x, static_cast<std::int32_t>(ah::Often() ? 0x168000 : AH_PICK(0x168001, 0x167FFF, 0x178000)));
         if (ah::Often()) rv::Store<std::int32_t>(rv::As<records::SpriteHead>(cur)->z, static_cast<std::int32_t>(ah::Often() ? 0x128000 : AH_PICK(0x128001, 0x127FFF, 0x138000)));
         break;
-    case kSpawnCopy: B(AreaW0c_TailSub_addr) = static_cast<unsigned char>(ah::Often() ? ah::Next() % 4 : ah::Next()); break;
+    case kSpawnCopy: B(FieldTail_Arg_addr) = static_cast<unsigned char>(ah::Often() ? ah::Next() % 4 : ah::Next()); break;
     case kSpawnCount: cur[0xA] = static_cast<unsigned char>(AH_PICK(0, 0, 1, 2, 0x80, 0xFF)); break;
     case kSpawnLeader: if (ah::Often()) B(Cond_Flags_addr + 0xd3) = static_cast<unsigned char>(ah::Next() % 9); break;
     case kCellHook: {
@@ -478,7 +478,7 @@ void Seed(unsigned k) {
     case kFallFloor: g_groundMode = AH_PICK(0, 1, 1, 2); break;
     case kTail: SeedTail(); break;
     case kInit:
-        Cond_ByteFD = static_cast<unsigned char>(AH_PICK(0, 4, 4, 6, 7, 1, 5, 0x84));
+        Area_ZoneId = static_cast<unsigned char>(AH_PICK(0, 4, 4, 6, 7, 1, 5, 0x84));
         B(Area_PreviousZone_addr) = static_cast<unsigned char>(ah::Half() ? 1 : AH_PICK(0, 2, 4, 0x81));
         break;
     case kObjectAt: {

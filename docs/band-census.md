@@ -82,7 +82,7 @@ no rectangle can be "21:9 only", at 0 none is logged.
 | Column | From |
 |---|---|
 | `area` | `Game_AreaNumber` `0x904EFC` |
-| `chapter` | `Cond_ByteFA` `0x8034E0` (s8), the index of the scenario tables `0x662C80` / `0x660B84` (`Field_ModeDispatch`, `Scenario_CallA`, symbols.toml) |
+| `chapter` | `Scenario_Chapter` `0x8034E0` (s8), the index of the scenario tables `0x662C80` / `0x660B84` (`Field_ModeDispatch`, `Scenario_CallA`, symbols.toml) |
 | `mode` | `Game_Mode` `0x66C7E8` |
 | `who`, `index` | the record's address: `obj` 0..29 in `Sprite_Objects`, `ext` 30..33 in `Sprite_ObjectsExtra` (`Sprite_ObjectByHandle`'s numbering), `party` 0..2 in `Party_Members` (stride `0x14C`), `kind2` (`Sprite_Kind2`), else `other` -1 |
 | `type` | `+6` |

@@ -39,7 +39,7 @@ void SnapshotSides();
 void ArmSideDup();
 
 // MapView_Build's inset (map_layers.cpp Inset()) from the globals it reads -
-// Cond_AngleFB, Camera_Distance, Field_InputFlags, Cond_ByteFE - and the
+// Camera_Yaw, Camera_Distance, Field_InputFlags, Cond_ByteFE - and the
 // columns DIV-0041 lowers it by (Widescreen_InsetColumns): `original` is the
 // value Capcom's code computes, `lowered` the one written to MapView_Inset.
 // Pure: no global is read or written. DIV-0041's random split (docs/ultrawide-rand.md) reads

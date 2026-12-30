@@ -540,13 +540,13 @@ void Move(U h) {
     switch (sh::DisturbCase(h, 9)) {
     case 0: Field_State = sh::ObjectOf(v); break;
     case 1: B(field_e2::at::kEffectSlot_addr) = static_cast<unsigned char>(v & 1 ? 0 : w); break;
-    case 2: B(AreaW0c_TailState_addr) = static_cast<unsigned char>(v % 24); break;
+    case 2: B(FieldTail_State_addr) = static_cast<unsigned char>(v % 24); break;
     case 3: B(Effect1g_TradePick_addr) = static_cast<unsigned char>(w); break;
     case 4: B(Effect1g_TradeQuantity_addr) = static_cast<unsigned char>(v % 100); break;
     case 5: B(Effect1g_TradeStep_addr) = static_cast<unsigned char>(v % 3); break;
     case 6: B(FieldEvent_Object905DA0_addr + 1) = static_cast<unsigned char>(v % 4); break;
     case 7: Sprite_Current[9] = static_cast<unsigned char>(v % 6); break;
-    case 8: B(AreaW0c_TailSub_addr) = static_cast<unsigned char>(v % 7); break;
+    case 8: B(FieldTail_Arg_addr) = static_cast<unsigned char>(v % 7); break;
     default: break;
     }
 }
@@ -658,15 +658,15 @@ void Seed(unsigned k) {
     B(at::kEffectSlot_addr) = static_cast<unsigned char>(sh::Often() ? 0 : 1 + sh::Next() % 0xFF);
     switch (k) {
     case kCallB:
-        Cond_ByteFA = static_cast<signed char>(PickOf(6, 9));
+        Scenario_Chapter = static_cast<signed char>(PickOf(6, 9));
         break;
     case kTally: {
-        Cond_ByteFA = static_cast<signed char>(PickOf(7, 8, 9, 12, sh::Next() % 20));
+        Scenario_Chapter = static_cast<signed char>(PickOf(7, 8, 9, 12, sh::Next() % 20));
         B(FieldE2_LevelA_addr) = static_cast<unsigned char>(PickOf(0, 1, 9, 0xA, 0xB, sh::Next() % 0x20));
         B(Rest4a_LevelLit_addr) = static_cast<unsigned char>(PickOf(3, 4, 6, 7, 8, sh::Next() % 0x10));
         B(FieldE2_BiasA_addr) = static_cast<unsigned char>(sh::Next() % 0x40);
         B(FieldE2_BiasB_addr) = static_cast<unsigned char>(sh::Next() % 0x40);
-        B(AreaW1c_Byte9045FB_addr) = static_cast<unsigned char>(PickOf(0x1D, 0x1E, 0x1F, 0, sh::Next() % 0x20));
+        B(Master4_BattleCount_addr) = static_cast<unsigned char>(PickOf(0x1D, 0x1E, 0x1F, 0, sh::Next() % 0x20));
         SetL(Commu_ClearBuildBattles_addr, PickOf(0, 4, 5, 0x13, 0x14, 0x27, 0x3B, sh::Next() % 0x40, sh::Next()));
         // story flags 0xF5..0xFF: set below a first clear one (or all set)
         const U first = 0xF6 + sh::Next() % 11;
@@ -750,7 +750,7 @@ void Seed(unsigned k) {
     case kTrigger:
     case kCellHook:
     case kTriggerByKind:
-        Cond_ByteFA = static_cast<signed char>(kChapters[sh::Next() % 4]);
+        Scenario_Chapter = static_cast<signed char>(kChapters[sh::Next() % 4]);
         for (unsigned i = 0; i < 4; ++i) sh::SpriteRecord(i)[0x86] = static_cast<unsigned char>(sh::Next() % 66);
         break;
     case kTailLoad:
@@ -762,8 +762,8 @@ void Seed(unsigned k) {
     case kTailWarp: {
         static const unsigned kStates[] = {6, 5, 24, 2, 1, 2, 3};
         const unsigned states = kStates[k - kTailLoad];
-        B(AreaW0c_TailState_addr) = static_cast<unsigned char>(sh::Next() % 8 == 0 ? sh::Next() : sh::Next() % states);
-        B(AreaW0c_TailSub_addr) = static_cast<unsigned char>(PickOf(0, 1, 2, 3, 4, 5, 6, 0xFF, sh::Next()));
+        B(FieldTail_State_addr) = static_cast<unsigned char>(sh::Next() % 8 == 0 ? sh::Next() : sh::Next() % states);
+        B(FieldTail_Arg_addr) = static_cast<unsigned char>(PickOf(0, 1, 2, 3, 4, 5, 6, 0xFF, sh::Next()));
         Field_Request = static_cast<unsigned char>(sh::Half() ? 2 : sh::Next() % 8);
         SetW(Transition_Busy_addr, sh::Half() ? 0 : sh::Next());
         B(at::kCounterB) = static_cast<unsigned char>(PickOf(0x20, 0x31, sh::Next()));
@@ -826,7 +826,7 @@ void Seed(unsigned k) {
 void Args(unsigned k, U* a) {
     const U hi = a[9] & 0xFFFFFF00u;
     switch (k) {
-    case kCallB: a[0] = hi | (Cond_ByteFA == 6 ? sh::Next() % 8 : sh::Next() % 10); break;
+    case kCallB: a[0] = hi | (Scenario_Chapter == 6 ? sh::Next() % 8 : sh::Next() % 10); break;
     case kUnpaired: a[0] = hi | Mem(Community_Buildings_addr + 1 + 8 * (sh::Next() % 8))[0]; break;
     case kUnpairedKind: a[0] = hi | PickOf(4, 5, 0xB, Mem(Community_Buildings_addr + 8 * (sh::Next() % 8))[0]); break;
     case kFloor: a[0] = hi | (sh::Next() % 9); break;

@@ -26,8 +26,8 @@ constexpr ::bof3::image::Va kCounter{0x929F04};
 // (0..2), row 1 the window style 0x903A5A (0..3), row 2 the backdrop 0x903A5B
 // (0..3), row 3 0x903A59 and row 4 0x903A5E (0 / 1); 0x903A5C, 0x903A5D are
 // cleared with them by the defaults.
-// kSetting0: now ModeFlow_ConfigBytes (symbols.toml).
-// kSetting3: now Rest4f_Setting3 (symbols.toml).
+// kSetting0: now Config_MessageSpeed (symbols.toml).
+// kSetting3: now Config_SoundMono (symbols.toml).
 // kStyle: now Config_WindowColour (symbols.toml).
 // kBackdrop: now Config_Background (symbols.toml).
 // kSetting5C: now Rest4f_Setting5C (symbols.toml).

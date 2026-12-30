@@ -155,7 +155,7 @@ void Disturb(std::uint32_t salt) {
     case 7: Field_InputHeld = static_cast<unsigned short>((h >> 8) & 1 ? 0 : h >> 16); break;
     case 8: Field_Request = static_cast<unsigned char>((h >> 8) % 3 == 0 ? 6 : h >> 16); break;
     case 9: At(Cond_Flags_addr + 0xd2)[(h >> 8) % 6] = MemberId(h >> 16); break;
-    case 10: *At(AreaW0b_PartySet_addr) = static_cast<unsigned char>(h >> 8); break;
+    case 10: *At(PartySet_Current_addr) = static_cast<unsigned char>(h >> 8); break;
     case 11: Character_IndexById[(h >> 8) % Character_IndexById_count] = static_cast<unsigned char>(h >> 16); break;
     case 12: At(CharacterRecords_addr)[(h >> 8) % (kActors * kActorBytes)] = static_cast<unsigned char>(h >> 24); break;
     case 13: Game_AreaNumber = AreaChoice(h >> 8); break;
@@ -280,7 +280,7 @@ void __cdecl StubSleep(int frames) { Record(42, static_cast<std::uint32_t>(frame
 // The current set, the current byte, or anything.
 unsigned char __cdecl StubFind(unsigned a, unsigned b, unsigned c) {
     Record(43, a & 0xFF, b & 0xFF, c & 0xFF);
-    const unsigned char current = *At(AreaW0b_PartySet_addr);
+    const unsigned char current = *At(PartySet_Current_addr);
     Disturb(43);
     const std::uint32_t h = Hash(430);
     switch (h % 4) {
@@ -512,7 +512,7 @@ const Region kRegions[] = {
     {Address(&Field_ScriptFlags), 2},
     {CharacterRecords_addr, kActors * kActorBytes},
     {Cond_Flags_addr + 0xd2, 6},
-    {AreaW0b_PartySet_addr, 1},
+    {PartySet_Current_addr, 1},
     {at::kJoinState, 9},
     {EventLeader_PendingFlag_addr, 0xE}, // the pending jump's two bytes .. Game_AreaNumber
     {EventOps_BlockByte_addr, 1},
@@ -689,8 +689,8 @@ Args Seed(unsigned k) {
         if (Half()) At(EventLeader_PendingFlag_addr)[0] = 0;
         break;
     case kMemberSprite: {
-        *At(AreaW0b_PartySet_addr) = static_cast<unsigned char>(Half() ? Next() % 19 | (Half() ? 0x80 : 0) : Next());
-        const unsigned char* const row = At(MoveScript_EffectArg_addr + 0xc) + (*At(AreaW0b_PartySet_addr) & 0x7Fu) * 3u;
+        *At(PartySet_Current_addr) = static_cast<unsigned char>(Half() ? Next() % 19 | (Half() ? 0x80 : 0) : Next());
+        const unsigned char* const row = At(MoveScript_EffectArg_addr + 0xc) + (*At(PartySet_Current_addr) & 0x7Fu) * 3u;
         x.a = Stale(Half() ? row[Next() % 3] : Next());
         x.b = Stale(OneIn(4) ? Next() : Next() % 3);
         break;
@@ -724,12 +724,12 @@ Args Seed(unsigned k) {
         if (k == kSetFind && Half()) {   // the current row, holding them or not
             const unsigned row = Next() % 19;
             const unsigned char* const r = At(MoveScript_EffectArg_addr + 0xc) + row * 3;
-            *At(AreaW0b_PartySet_addr) = static_cast<unsigned char>(row | (Half() ? 0x80 : 0));
+            *At(PartySet_Current_addr) = static_cast<unsigned char>(row | (Half() ? 0x80 : 0));
             x.a = Stale(r[0]);
             x.b = Stale(Half() ? r[1] : 0xFF);
             x.c = Stale(Half() ? r[2] : OneIn(3) ? TableId() : 0xFF);
         } else {
-            *At(AreaW0b_PartySet_addr) = static_cast<unsigned char>(OneIn(4) ? 0xFF : Next());
+            *At(PartySet_Current_addr) = static_cast<unsigned char>(OneIn(4) ? 0xFF : Next());
         }
         x.d = Stale(Half() ? 0 : Next() % 5);
         break;

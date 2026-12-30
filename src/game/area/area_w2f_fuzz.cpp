@@ -247,7 +247,7 @@ U MovesScriptObject(const U*, U answer) {
 }
 U MovesTail(const U*, U answer) {
     const U n = ah::Noise();
-    if (n & 1) B(AreaW0c_TailState_addr) = static_cast<unsigned char>(n >> 8);
+    if (n & 1) B(FieldTail_State_addr) = static_cast<unsigned char>(n >> 8);
     if (n & 2) B(::bof3::Img(at::kCounter3.v)) = static_cast<unsigned char>(n >> 16);
     return answer;
 }
@@ -330,7 +330,7 @@ ah::Region g_regions[] = {
     {0, kPointBytes},   // g_points (set at start-up)
     {0x66972C, 0x18},   // Character_IndexById
     {AreaW0c_AnswerMark_addr, 1},
-    {FieldE1_Rank_addr, 1},
+    {Fishing_Rank_addr, 1},
     {Area110_Cells_addr, 16},
     {Area110_Weights_addr, 8},
     {Area111_SlidingPlatforms_addr, 0x20},
@@ -357,7 +357,7 @@ void Common() {
 void Disturb(U h) {
     const auto v = static_cast<unsigned char>(h >> 20);
     switch ((h >> 8) % 8) {
-    case 0: B(AreaW0c_TailState_addr) = static_cast<unsigned char>(h & 0x100 ? v % 0x19 : v); break;
+    case 0: B(FieldTail_State_addr) = static_cast<unsigned char>(h & 0x100 ? v % 0x19 : v); break;
     case 1: B(::bof3::Img(at::kCounter3.v)) = static_cast<unsigned char>(h & 0x100 ? v % 5 : v); break;
     case 2: ah::SetPointer(Field_ActiveMember_addr, MemberRecord(h >> 16)); break;
     case 3: ah::SetPointer(MoveScript_Object_addr, ScriptRecord(h >> 16)); break;
@@ -446,7 +446,7 @@ void Seed108(unsigned k) {
         if (ah::Often()) B(Party_Members_addr + 0x8) = static_cast<unsigned char>(AH_PICK(7, 7, 7, 6, 0, 0x17, 0x87));
         break;
     case k108Tail: {
-        B(AreaW0c_TailState_addr) = static_cast<unsigned char>(AH_PICK(0, 1, 2, 3, 4, 5, 6, 9, 0, 1, 2, 3, 4, 5, 9, 0xA, 0xFF, 0x80, 7));
+        B(FieldTail_State_addr) = static_cast<unsigned char>(AH_PICK(0, 1, 2, 3, 4, 5, 6, 9, 0, 1, 2, 3, 4, 5, 9, 0xA, 0xFF, 0x80, 7));
         if (ah::Often()) SetWord(ah::Mem(::bof3::Img(at::kTailTimer.v)), AH_PICK(1, 1, 2, 0, 0x101));
         if (ah::Often()) B(Field_Kind2Hold_addr) = static_cast<unsigned char>(ah::Half() ? 0 : ah::Next());
         if (ah::Often()) B(::bof3::Img(at::kCounter3.v)) = static_cast<unsigned char>(AH_PICK(2, 4, 1, 3, 5, 0x82));
@@ -577,13 +577,13 @@ void Seed111(unsigned k) {
         if (ah::Often()) ah::Pointer(MoveScript_Object_addr)[4] = static_cast<unsigned char>(ah::Half() ? 0 : ah::Next());
         break;
     case k111Tail:
-        B(AreaW0c_TailState_addr) = static_cast<unsigned char>(
+        B(FieldTail_State_addr) = static_cast<unsigned char>(
             AH_PICK(1, 3, 5, 7, 0xA, 0x14, 0x15, 0x16, 0x17, 0x18, 0xA, 0x15, 0x16, 0x17, 0x18, 0x16, 0, 2, 0x19, 0xFF, 0x80));
         if (ah::Often()) SetWord(ah::Mem(::bof3::Img(at::kTailTimer.v)), AH_PICK(1, 1, 2, 0, 0x101));
         if (ah::Often()) B(Field_Kind2Hold_addr) = static_cast<unsigned char>(ah::Half() ? 0 : ah::Next());
         break;
     case k111Arrive:
-        if (ah::Often()) Cond_ByteFD = static_cast<unsigned char>(AH_PICK(1, 1, 1, 0, 2, 5, 0x81));
+        if (ah::Often()) Area_ZoneId = static_cast<unsigned char>(AH_PICK(1, 1, 1, 0, 2, 5, 0x81));
         if (ah::Often()) Sprite_Current[8] = static_cast<unsigned char>(ah::Next() % 8 | (ah::Half() ? 0 : ah::Next() & 0xF8));
         break;
     case k111ArmTail: {
@@ -594,7 +594,7 @@ void Seed111(unsigned k) {
         break;
     }
     case k111Init:
-        if (ah::Often()) Cond_ByteFD = static_cast<unsigned char>(AH_PICK(1, 1, 0, 5, 2, 0x81));
+        if (ah::Often()) Area_ZoneId = static_cast<unsigned char>(AH_PICK(1, 1, 0, 5, 2, 0x81));
         break;
     default: break;
     }
@@ -666,7 +666,7 @@ void Seed112(unsigned k) {
         break;
     case k112Flags34: case k112Message13: case k112ClearFlags: SeedAnswer(); break;
     case k112Step:
-        if (ah::Often()) Cond_ByteFD = static_cast<unsigned char>(AH_PICK(3, 3, 3, 2, 4, 0x83));
+        if (ah::Often()) Area_ZoneId = static_cast<unsigned char>(AH_PICK(3, 3, 3, 2, 4, 0x83));
         if (ah::Often()) B(Party_Members_addr + 0x8) = static_cast<unsigned char>(AH_PICK(0, 7, 6, 0, 7, 6, 1, 5, 8, 0x80, 3));
         break;
     case k112CellHook:
@@ -708,14 +708,14 @@ void Seed113(unsigned k) {
     switch (k) {
     case k113Ask:
         SeedAnswer();
-        if (ah::Often()) B(FieldE1_Rank_addr) = static_cast<unsigned char>(AH_PICK(5, 6, 7, 0, 0xFF, 0x86));
+        if (ah::Often()) B(Fishing_Rank_addr) = static_cast<unsigned char>(AH_PICK(5, 6, 7, 0, 0xFF, 0x86));
         break;
     case k113Tail:
-        B(AreaW0c_TailState_addr) = static_cast<unsigned char>(AH_PICK(0, 1, 5, 0xA, 0xB, 0, 1, 5, 0xA, 0xB, 2, 4, 6, 9, 0xC, 0xFF, 0x80));
+        B(FieldTail_State_addr) = static_cast<unsigned char>(AH_PICK(0, 1, 5, 0xA, 0xB, 0, 1, 5, 0xA, 0xB, 2, 4, 6, 9, 0xC, 0xFF, 0x80));
         if (ah::Often()) Field_Request = static_cast<unsigned char>(AH_PICK(2, 0, 3, 0x82, 1));
         break;
     case k113Reward:
-        if (ah::Often()) B(FieldE1_Rank_addr) = static_cast<unsigned char>(AH_PICK(0xA, 0xB, 0xC, 0xA, 0xB, 0xC, 9, 0xD, 0));
+        if (ah::Often()) B(Fishing_Rank_addr) = static_cast<unsigned char>(AH_PICK(0xA, 0xB, 0xC, 0xA, 0xB, 0xC, 9, 0xD, 0));
         break;
     default: break;
     }

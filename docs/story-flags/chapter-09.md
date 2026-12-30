@@ -15,7 +15,7 @@ are run 15's (`scena_sc9a.cpp:1400`), `StepHook9` is `Scena09_StepHook`'s body
 (`scena_sc9b.cpp:1027`), `CellLeader` and `CellRun8` are cells 1, 2 and 6..10
 (`scena_sc9b.cpp:1050-1101`).
 
-"Entrance" below is `Cond_ByteFD`, as in chapter 0's table. "Leader kind" is
+"Entrance" below is `Area_ZoneId`, as in chapter 0's table. "Leader kind" is
 `Party_Members[0].char_id`. Event battle names are those of
 [`../boss-fights.md`](../boss-fights.md).
 
@@ -24,7 +24,7 @@ are run 15's (`scena_sc9a.cpp:1400`), `StepHook9` is `Scena09_StepHook`'s body
 - **Who starts the chapter.** Chapter 8's `Scena08_Scene11` (the run that holds
   event battle 0x22, Mikba) ends at step 0x15 with `Field_SetStatus80`
   (`scena_sc7.cpp:2591`). That sets bit 7 of `Field_StatusBits`. The next
-  `Area_Enter` sees the bit, adds one to `Cond_ByteFA` and calls
+  `Area_Enter` sees the bit, adds one to `Scenario_Chapter` and calls
   `Scenario_Start(9)` (`mode_flow.cpp:548-556`). The run makes no area change
   of its own after the bit, so the chapter starts on the next area change after
   that step. Reading, not checked.

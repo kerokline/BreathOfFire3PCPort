@@ -14,7 +14,7 @@ Run numbers below are the `Scena05_RunN` names (decimal). The code that starts a
 writes it in hex: run `0x10` is `Scena05_Run16`. Areas are given in hex as the code
 has them, with decimal in brackets where it helps: 0x2D (45), 0x31 (49), 0x32 (50),
 0x34 (52), 0x41 (65), 0x43 (67), 0x44 (68), 0x45 (69), 0x4E (78), 0x4F (79), 0x50
-(80), 0x51 (81). "Sel" is `AreaW0b_PartySet & 0x7F` (`scena_sc5.cpp:60`), a party
+(80), 0x51 (81). "Sel" is `PartySet_Current & 0x7F` (`scena_sc5.cpp:60`), a party
 selector with the values 1, 2 and 6. Event-battle names are from
 [`../boss-fights.md`](../boss-fights.md).
 
@@ -26,7 +26,7 @@ calls `Field_SetStatus80` (`0x56D6F0`, `scena_sx.cpp:320`), which sets bit 7 of
 `Field_StatusBits`. Step `0x15` before it issued `ChangeArea(0x36, ...)`
 (`scena_sc3.cpp:2097`). The chapter number moves on in `Area_Enter`
 (`mode_flow.cpp:548-556`): on the next area entry with that bit set,
-`Cond_ByteFA` goes up by one and `Scenario_Start(5)` runs. Which area that entry is
+`Scenario_Chapter` goes up by one and `Scenario_Start(5)` runs. Which area that entry is
 depends on what changes the area next; reading, not checked.
 
 **What `Scenario_Start` does** (`title_states.cpp:404-424`). It stores the chapter

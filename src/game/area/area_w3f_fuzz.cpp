@@ -397,7 +397,7 @@ void Common(int area, unsigned k) {
 void Disturb(U h) {
     const auto v = static_cast<unsigned char>(h >> 20);
     switch ((h >> 8) % 10) {
-    case 0: B(AreaW0c_TailState_addr) = static_cast<unsigned char>(h & 0x100 ? v % 0x26 : v); break;
+    case 0: B(FieldTail_State_addr) = static_cast<unsigned char>(h & 0x100 ? v % 0x26 : v); break;
     case 1: B(::bof3::Img(at::kCounter3.v)) = static_cast<unsigned char>(h & 0x100 ? (v & 1 ? 0 : 0x40) : v); break;
     case 2: SetWord(ah::Mem(::bof3::Img(at::kTailTimer.v)), h & 0x100 ? v % 3 : v); break;
     case 3: ah::SetPointer(MoveScript_Object_addr, ScriptRecord(h >> 16)); break;
@@ -465,7 +465,7 @@ void Seed143(unsigned k) {
         if (ah::Often()) Field_State[0x89] = static_cast<unsigned char>(AH_PICK(7, 7, 6, 8, 0x87));
         break;
     case k143Step:
-        if (ah::Often()) Cond_ByteFD = static_cast<unsigned char>(AH_PICK(1, 1, 0, 2, 0x81));
+        if (ah::Often()) Area_ZoneId = static_cast<unsigned char>(AH_PICK(1, 1, 0, 2, 0x81));
         SeedPose();
         break;
     case k143Trig50:
@@ -538,7 +538,7 @@ void Seed145(unsigned k) {
     case k145ByMember5: SeedMemberKeys(Area145_MemberKeys5_addr); break;
     case k145ByMemberB: SeedMemberKeys(Area145_MemberKeysB_addr); break;
     case k145Step:
-        if (ah::Often()) Cond_ByteFD = static_cast<unsigned char>(AH_PICK(0, 0, 4, 4, 1, 3, 5, 0x80, 0x84));
+        if (ah::Often()) Area_ZoneId = static_cast<unsigned char>(AH_PICK(0, 0, 4, 4, 1, 3, 5, 0x80, 0x84));
         if (ah::Often()) SetWord(ah::Mem(Party_Members_addr + 0x36), Around(0x1B, 2));
         SeedPose();
         break;
@@ -550,7 +550,7 @@ void Seed145(unsigned k) {
                                                 2, 4, 6, 8, 0xA, 0xB, 0xC, 0x14, 0x15, 0x16, 0x19, 0x1A, 0x1E, 0x1F, 0x20, 0x21, 0x22, 0x23, 0x24,
                                                 0, 1, 3, 5, 7, 9, 0xD, 0x13, 0x17, 0x18, 0x1B, 0x1D, 0x25, 0x26, 0x7F, 0x80, 0xFE, 0xFF, 0x82, 0x84};
         const auto state = static_cast<unsigned char>(ah::Pick(kStates, sizeof kStates / sizeof kStates[0]));
-        B(AreaW0c_TailState_addr) = state;
+        B(FieldTail_State_addr) = state;
         const bool on = ah::Often();   // the cell the state waits on, at its value or beside it
         switch (state) {
         case 8: B(::bof3::Img(at::kCounter3.v)) = static_cast<unsigned char>(on ? 0 : AH_PICK(1, 0x40, 0x80)); break;
@@ -580,7 +580,7 @@ void Args145(unsigned k, std::uint32_t* a) {
     case k145Trig40: ArgsTrigger(a); break;
     case k145Step:
         if (!ah::Often()) return;
-        if (Cond_ByteFD == 0) {
+        if (Area_ZoneId == 0) {
             a[0] = At16(Around(0x1B, 2), a[0]);
             a[1] = ah::Often() ? 0x98000 : AH_PICK(0x98001, 0x97FFF, 0x198000, 0x8000);
         } else {
@@ -615,7 +615,7 @@ void Seed146(unsigned k) {
     Common(146, k);
     switch (k) {
     case k146Step:
-        if (ah::Often()) Cond_ByteFD = static_cast<unsigned char>(AH_PICK(1, 1, 0, 2, 0x81));
+        if (ah::Often()) Area_ZoneId = static_cast<unsigned char>(AH_PICK(1, 1, 0, 2, 0x81));
         SeedPose();
         break;
     case k146EffRun:

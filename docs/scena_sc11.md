@@ -134,7 +134,7 @@ of 6 on the roll, Scene5 `0x2A` through 43, Scene6 `0x30` through 49, Scene8
 ## 4. The fuzz
 
 `BOF3X_SHADOW=scena_sc11`, `scena_sc11_fuzz.cpp`, one `scenario_harness::Run`
-with `chapter = 11` (so `Cond_ByteFA` is 11 and the flag-row pointer
+with `chapter = 11` (so `Scenario_Chapter` is 11 and the flag-row pointer
 `0x929ED0` is chapter 11's row every round), 8,000 rounds a function:
 
 - **the clones**: the thirty, as `scenario_rows.py --unit SC11 --clones`
@@ -320,7 +320,7 @@ mutant stands.
 
 ## 8. What reaches it
 
-Nothing recorded: no route plays chapter 11 (`Cond_ByteFA` 11). The live
+Nothing recorded: no route plays chapter 11 (`Scenario_Chapter` 11). The live
 check is a recipe save at the chapter's start
 ([`takeover-queue-scenario.md`](takeover-queue-scenario.md) §5), played under
 original and ours with the frame hash compared. Chapter 11 is not on the

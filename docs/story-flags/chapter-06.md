@@ -24,7 +24,7 @@ the code's hex; `docs/boss-fights.md` numbers them in decimal (0x17 = 23).
    0x3E clear, sets chapter 5's flag 0x3E and calls `Field_SetStatus80`, which
    sets bit 7 of `Field_StatusBits` (`scena_sc5.cpp:364-366`,
    `scena_sx.cpp:320`).
-3. The next area change sees bit 7, adds one to the chapter byte `Cond_ByteFA`
+3. The next area change sees bit 7, adds one to the chapter byte `Scenario_Chapter`
    and calls `Scenario_Start(6)` (`mode_flow.cpp:548-555`), after the new area is
    loaded and before its placement.
 

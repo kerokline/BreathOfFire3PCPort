@@ -67,8 +67,8 @@ constexpr std::uint32_t kReturnPoint = 0x904148;     // x, z dwords, the area wo
 // kPendingZ: now EventLeader_PendingZ (symbols.toml).
 // The passage's content.
 constexpr std::uint32_t kPassageFlags = 0x90410C;    // bits by the entry's +4 (Flags_Test / Flags_Set)
-// kPassageCount: now Rest4a_CountD (symbols.toml). s32, one more per content taken
-// kPartySet: now AreaW0b_PartySet (symbols.toml). u8, & 0x7F the row (field-event.md)
+// kPassageCount: now Tally_PassagesTaken (symbols.toml). s32, one more per content taken
+// kPartySet: now PartySet_Current (symbols.toml). u8, & 0x7F the row (field-event.md)
 // kEventBattle: now EventBattle_Id (symbols.toml). u8 (battle_flow_callees.h)
 // Field_ScriptFlags' high byte and Field_ScriptFlags2's two, tested and set by
 // byte as the original does.

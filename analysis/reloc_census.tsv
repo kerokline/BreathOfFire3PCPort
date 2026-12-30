@@ -425,7 +425,7 @@ site	src/game/area/area_148.cpp	256	at_global	-	at::kTailTimer	0x9039f6	data	gam
 site	src/game/area/area_148.cpp	269	at_global	-	at::kScriptVar	0x90384b	data	game	area	base_helper	-	-	if (B(::bof3::Img(at::kScriptVar.v)) != 0) return;
 site	src/game/area/area_148.cpp	279	at_global	-	at::kTailTimer	0x9039f6	data	game	area	base_helper	-	-	SetWord(At(::bof3::Img(at::kTailTimer.v)), 0xF);
 site	src/game/area/area_148.cpp	322	at_global	-	at::kA148SwitchEnd	0x6353f4	data	game	area	base_helper	Area148_BeamStates	-	for (U rec = ::bof3::Img(Area148_Switch_addr); rec < ::bof3::Img(at::kA148SwitchEnd.v); rec += 4, ++found) {
-site	src/game/area/area_148.cpp	327	at_global	-	at::kA148Switch	0x6353f0	data	game	area	base_helper	Area148_Switch	-	AreaW0c_TailState = B(::bof3::Img(at::kA148Switch.v) + found * 4 + 3);
+site	src/game/area/area_148.cpp	327	at_global	-	at::kA148Switch	0x6353f0	data	game	area	base_helper	Area148_Switch	-	FieldTail_State = B(::bof3::Img(at::kA148Switch.v) + found * 4 + 3);
 site	src/game/area/area_148.cpp	432	at_global	-	at::kA148TurnCells	0x635414	data	game	area	base_helper	Area148_TurnCells	-	const std::int32_t dx = static_cast<signed char>(B(::bof3::Img(at::kA148TurnCells.v) + static_cast<U>(index)));
 site	src/game/area/area_148.cpp	433	at_global	-	at::kA148TurnCells	0x635414	data	game	area	base_helper	Area148_TurnCells	-	const std::int32_t dz = static_cast<signed char>(B(::bof3::Img(at::kA148TurnCells.v) + 1 + static_cast<U>(index)));
 site	src/game/area/area_148.cpp	466	abs_call	via=AH_AT	area_w3g::kSetMapCamera	0x494060	code	game	area	call	EffectGte_LoadMapCamera	include	AH_AT(void (__cdecl*)(), area_w3g::kSetMapCamera.v)();
@@ -562,7 +562,7 @@ site	src/game/area/area_170.cpp	198	at_global	-	at::kMessage	0x7dee48	data	game	
 site	src/game/area/area_170.cpp	207	at_global	-	at::kTailTimer	0x9039f6	data	game	area	base_helper	-	-	SetWord(Mem(::bof3::Img(at::kTailTimer.v)), 0);
 site	src/game/area/area_170.cpp	215	at_global	-	at::kTailTimer	0x9039f6	data	game	area	base_helper	-	-	if (Word(Mem(::bof3::Img(at::kTailTimer.v))) == 1) {
 site	src/game/area/area_170.cpp	218	raw_literal	-	0x910000	0x910000	data	game	area	accessor	DrawItems+0xa180	aligned_8000	SetLong(Mem(::bof3::Img(Field_Kind2Z_addr)), 0x910000);
-site	src/game/area/area_170.cpp	222	at_global	-	at::kTailTimer	0x9039f6	data	game	area	base_helper	-	-	if (Word(Mem(::bof3::Img(at::kTailTimer.v))) == 0xFF) B(::bof3::Img(AreaW0c_TailState_addr)) = 0x2D;
+site	src/game/area/area_170.cpp	222	at_global	-	at::kTailTimer	0x9039f6	data	game	area	base_helper	-	-	if (Word(Mem(::bof3::Img(at::kTailTimer.v))) == 0xFF) B(::bof3::Img(FieldTail_State_addr)) = 0x2D;
 site	src/game/area/area_170.cpp	226	at_global	-	at::kTailTimer	0x9039f6	data	game	area	base_helper	-	-	SetWord(Mem(::bof3::Img(at::kTailTimer.v)), 0x1E);
 site	src/game/area/area_170.cpp	230	at_global	-	at::kTailTimer	0x9039f6	data	game	area	base_helper	-	-	AddWord(Mem(::bof3::Img(at::kTailTimer.v)), -1);
 site	src/game/area/area_170.cpp	231	at_global	-	at::kTailTimer	0x9039f6	data	game	area	base_helper	-	-	if (Word(Mem(::bof3::Img(at::kTailTimer.v))) != 0) return;
@@ -592,7 +592,7 @@ site	src/game/area/area_172.cpp	347	at_global	-	at::kCounter3	0x90384b	data	game
 site	src/game/area/area_173.cpp	111	raw_literal	-	0x7A0000	0x7a0000	data	game	area	-	Gfx_VramShadow+0xd60bc	aligned_8000	rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->z, Field_State[0x89] == 2 ? 0x7A8000 : 0x7A0000);
 site	src/game/area/area_173.cpp	111	raw_literal	-	0x7A8000	0x7a8000	data	game	area	-	Gfx_VramShadow+0xde0bc	aligned_8000	rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->z, Field_State[0x89] == 2 ? 0x7A8000 : 0x7A0000);
 site	src/game/area/area_173.cpp	157	at_global	-	at::kCounter3	0x90384b	data	game	area	base_helper	-	-	if (B(::bof3::Img(at::kCounter3.v)) != 0x18) return;
-site	src/game/area/area_173.cpp	158	raw_literal	-	0x640000	0x640000	data	game	area	-	-	aligned_8000	AH_CALL(Field_ChangeArea)(0xBA, 0x48000, Cond_ByteFD == 2 ? 0xA0000 : 0x640000, 0x80);
+site	src/game/area/area_173.cpp	158	raw_literal	-	0x640000	0x640000	data	game	area	-	-	aligned_8000	AH_CALL(Field_ChangeArea)(0xBA, 0x48000, Area_ZoneId == 2 ? 0xA0000 : 0x640000, 0x80);
 site	src/game/area/area_173.cpp	164	at_global	-	at::kCounter3	0x90384b	data	game	area	base_helper	-	-	if (B(::bof3::Img(at::kCounter3.v)) != 0x20) return;
 site	src/game/area/area_173.cpp	166	at_global	-	at::kTailTimer	0x9039f6	data	game	area	base_helper	-	-	SetWord(Mem(::bof3::Img(at::kTailTimer.v)), 0x1E);
 site	src/game/area/area_173.cpp	170	at_global	-	at::kTailTimer	0x9039f6	data	game	area	base_helper	-	-	const unsigned timer = (Word(Mem(::bof3::Img(at::kTailTimer.v))) - 1u) & 0xFFFF;
@@ -616,7 +616,7 @@ site	src/game/area/area_176.cpp	32	at_global	-	at::kMessage	0x7dee48	data	game	a
 site	src/game/area/area_177.cpp	32	at_global	-	at::kMessage	0x7dee48	data	game	area	base_helper	-	-	void SetMessage(unsigned id) { SetWord(Mem(::bof3::Img(at::kMessage.v)), id); }
 site	src/game/area/area_178.cpp	32	at_global	-	at::kMessage	0x7dee48	data	game	area	base_helper	-	-	void SetMessage(unsigned id) { SetWord(Mem(::bof3::Img(at::kMessage.v)), id); }
 site	src/game/area/area_179.cpp	32	at_global	-	at::kMessage	0x7dee48	data	game	area	base_helper	-	-	void SetMessage(unsigned id) { SetWord(Mem(::bof3::Img(at::kMessage.v)), id); }
-site	src/game/area/area_179.cpp	55	abs_call	via=AH_AT	at::kFieldReset	0x455450	code	game	area	call	CommuSim_AreaEnter	-	if (Cond_ByteFA > 7) AH_AT(void (__cdecl*)(void), at::kFieldReset.v)();
+site	src/game/area/area_179.cpp	55	abs_call	via=AH_AT	at::kFieldReset	0x455450	code	game	area	call	CommuSim_AreaEnter	-	if (Scenario_Chapter > 7) AH_AT(void (__cdecl*)(void), at::kFieldReset.v)();
 site	src/game/area/area_18.cpp	41	at_global	-	at::kAreaRecords	0x668d80	data	game	area	base_helper	Area_StateRecords	-	Pointer(::bof3::Img(at::kAreaRecords.v) + Game_AreaNumber * 4u)[4] = static_cast<unsigned char>(value);
 site	src/game/area/area_180.cpp	32	at_global	-	at::kMessage	0x7dee48	data	game	area	base_helper	-	-	void SetMessage(unsigned id) { SetWord(Mem(::bof3::Img(at::kMessage.v)), id); }
 site	src/game/area/area_181.cpp	32	at_global	-	at::kMessage	0x7dee48	data	game	area	base_helper	-	-	void SetMessage(unsigned id) { SetWord(Mem(::bof3::Img(at::kMessage.v)), id); }
@@ -641,7 +641,7 @@ site	src/game/area/area_188.cpp	43	at_global	-	at::kMessage	0x7dee48	data	game	a
 site	src/game/area/area_188.cpp	130	at_global	-	at::kCounter0	0x903848	data	game	area	base_helper	-	-	B(::bof3::Img(at::kCounter0.v)) = 0xA;
 site	src/game/area/area_188.cpp	134	at_global	-	at::kCounter0	0x903848	data	game	area	base_helper	-	-	B(::bof3::Img(at::kCounter0.v)) = 5;
 site	src/game/area/area_188.cpp	266	at_global	-	at::kCounter3	0x90384b	data	game	area	base_helper	-	-	if (B(::bof3::Img(at::kCounter3.v)) != 0x28) return;
-site	src/game/area/area_188.cpp	267	code_literal	literal	0x470000	0x470000	code	game	area	-	-	aligned_8000	if (B(::bof3::Img(AreaW0c_TailSub_addr)) == 0) AH_CALL(Field_ChangeArea)(0xBC, 0x330000, 0x470000, 0x87);
+site	src/game/area/area_188.cpp	267	code_literal	literal	0x470000	0x470000	code	game	area	-	-	aligned_8000	if (B(::bof3::Img(FieldTail_Arg_addr)) == 0) AH_CALL(Field_ChangeArea)(0xBC, 0x330000, 0x470000, 0x87);
 site	src/game/area/area_188.cpp	272	at_global	-	at::kCounter3	0x90384b	data	game	area	base_helper	-	-	if (B(::bof3::Img(at::kCounter3.v)) != 0) return;
 site	src/game/area/area_189.cpp	44	at_global	-	at::kMessage	0x7dee48	data	game	area	base_helper	-	-	void SetMessage(unsigned id) { SetWord(Mem(::bof3::Img(at::kMessage.v)), id); }
 site	src/game/area/area_189.cpp	82	abs_call	via=AH_AT	at::kHeightAt	0x511c10	code	game	area	call	AreaMap_CornerHeight	-	short HeightAt(U x, U z) { return AH_AT(HeightFn, at::kHeightAt.v)(static_cast<std::int32_t>(x), static_cast<std::int32_t>(z)); }
@@ -779,7 +779,7 @@ site	src/game/area/area_42.cpp	266	at_global	-	at::kTailTimer	0x9039f6	data	game
 site	src/game/area/area_42.cpp	267	at_global	-	at::kTailTimer	0x9039f6	data	game	area	base_helper	-	-	if (Word(At(::bof3::Img(at::kTailTimer.v))) != 0) {
 site	src/game/area/area_42.cpp	268	at_global	-	at::kTailTimer	0x9039f6	data	game	area	base_helper	-	-	SetWord(At(::bof3::Img(at::kTailTimer.v)), Word(At(::bof3::Img(at::kTailTimer.v))) - 1u);
 site	src/game/area/area_42.cpp	268	at_global	-	at::kTailTimer	0x9039f6	data	game	area	base_helper	-	-	SetWord(At(::bof3::Img(at::kTailTimer.v)), Word(At(::bof3::Img(at::kTailTimer.v))) - 1u);
-site	src/game/area/area_42.cpp	304	const_def	derived	kind	0x9039f3	data	game	area	module	AreaW0a_TailKind	-	const unsigned char kind = static_cast<unsigned char>(AreaW0a_TailKind);
+site	src/game/area/area_42.cpp	304	const_def	derived	kind	0x9039f3	data	game	area	module	FieldTail_Kind	-	const unsigned char kind = static_cast<unsigned char>(FieldTail_Kind);
 site	src/game/area/area_42.cpp	325	at_global	-	at::kFlagsCC	0x9040cc	data	game	area	base_helper	-	-	if (AH_CALL(Flags_Test)(At(::bof3::Img(at::kFlagsCC.v)), static_cast<unsigned char>(i + 0x5C)) == 0) {
 site	src/game/area/area_42.cpp	332	abs_call	via=AH_AT	area_w1b::kFreeObject	0x57cd90	code	game	area	call	Sprite_FindFree	include	const auto found = static_cast<unsigned char>(AH_AT(unsigned (__cdecl*)(), area_w1b::kFreeObject.v)());
 site	src/game/area/area_42.cpp	333	at_global	-	at::kFoundSlot_addr	0x903850	data	game	area	base_helper	SharedScratch	-	SetWord(At(::bof3::Img(at::kFoundSlot_addr.v)), found);
@@ -869,7 +869,7 @@ site	src/game/area/area_48.cpp	90	at_global	-	at::kCounter0	0x903848	data	game	a
 site	src/game/area/area_48.cpp	94	at_global	-	at::kCounter0	0x903848	data	game	area	base_helper	-	-	B(::bof3::Img(at::kCounter0.v)) = 1;
 site	src/game/area/area_49.cpp	44	at_global	-	at::kMessage	0x7dee48	data	game	area	base_helper	-	-	void SetMessage(unsigned id) { SetWord(Mem(::bof3::Img(at::kMessage.v)), id); }
 site	src/game/area/area_49.cpp	48	abs_call	via=AH_AT	at::kFlagsToggle	0x57c160	code	game	area	call	Flags_Toggle	-	AH_AT(void (__cdecl*)(unsigned char*, unsigned), at::kFlagsToggle.v)(bits, index);
-site	src/game/area/area_49.cpp	116	addr_eq	==	0x4D8000	0x4d8000	code	game	area	-	Magic114_PushMatrix	symbol	if (x == 0x4D8000 && Cond_ByteFD == 0) AH_CALL(Area49_SwapFlags2To3)();
+site	src/game/area/area_49.cpp	116	addr_eq	==	0x4D8000	0x4d8000	code	game	area	-	Magic114_PushMatrix	symbol	if (x == 0x4D8000 && Area_ZoneId == 0) AH_CALL(Area49_SwapFlags2To3)();
 site	src/game/area/area_49.cpp	203	at_global	-	at::kScriptFlagsHigh	0x9039a3	data	game	area	base_helper	Field_ScriptFlags+0x1	-	B(::bof3::Img(at::kScriptFlagsHigh.v)) = static_cast<unsigned char>(B(::bof3::Img(at::kScriptFlagsHigh.v)) | 0x20);
 site	src/game/area/area_49.cpp	203	at_global	-	at::kScriptFlagsHigh	0x9039a3	data	game	area	base_helper	Field_ScriptFlags+0x1	-	B(::bof3::Img(at::kScriptFlagsHigh.v)) = static_cast<unsigned char>(B(::bof3::Img(at::kScriptFlagsHigh.v)) | 0x20);
 site	src/game/area/area_49.cpp	245	abs_call	via=AH_AT	at::kSpawnKind4	0x469fe0	code	game	area	call	Effect_HoldFlag1C	-	AH_AT(void (__cdecl*)(unsigned), at::kSpawnKind4.v)(0xF);
@@ -1247,7 +1247,7 @@ site	src/game/area_w1f_callees.h	41	const_def	literal	at::kVar7	0x8034e4	data	ga
 site	src/game/area_w1f_callees.h	57	const_def	literal	at::kMusicCurrent	0x904cd0	data	game	area	at	Area_MusicTrack	-	constexpr ::bof3::image::Va kMusicCurrent{0x904CD0};
 site	src/game/area_w1f_callees.h	66	const_def	literal	at::kLeaderZone	0x802e74	data	game	area	at	Party_Members+0x134	-	constexpr ::bof3::image::Va kLeaderZone{0x802E74};
 site	src/game/area_w1f_callees.h	82	const_def	literal	at::kKind2Z	0x905e60	data	game	area	at	Field_Kind2Z	-	constexpr ::bof3::image::Va kKind2Z{0x905E60};
-site	src/game/area_w1f_callees.h	85	const_def	literal	at::kCondByteFA	0x8034e0	data	game	area	at	Cond_ByteFA	-	constexpr ::bof3::image::Va kCondByteFA{0x8034E0};
+site	src/game/area_w1f_callees.h	85	const_def	literal	at::kCondByteFA	0x8034e0	data	game	area	at	Scenario_Chapter	-	constexpr ::bof3::image::Va kCondByteFA{0x8034E0};
 site	src/game/area_w1f_callees.h	88	const_def	literal	at::kTextBuffer	0x904ba0	data	game	area	at	-	-	constexpr ::bof3::image::Va kTextBuffer{0x904BA0};
 site	src/game/area_w1f_callees.h	151	const_def	literal	at::kPhase	0x93c340	data	game	area	at	AreaW1f_Phase	-	constexpr ::bof3::image::Va kPhase{0x93C340};
 site	src/game/area_w1f_callees.h	160	const_def	literal	at::kPartnerEffect	0x93c34e	data	game	area	at	-	-	constexpr ::bof3::image::Va kPartnerEffect{0x93C34E};
@@ -1269,7 +1269,7 @@ site	src/game/area_w2b_callees.h	56	const_def	literal	at::kA85Handlers	0x61177c	
 site	src/game/area_w2b_callees.h	57	const_def	literal	at::kA85SlotScript	0x611814	data	game	area	at	-	-	constexpr ::bof3::image::Va kA85SlotScript{0x611814};
 site	src/game/area_w2b_callees.h	61	const_def	literal	at::kA86SwitchesEnd	0x611c88	data	game	area	at	Area86_Rects	-	constexpr ::bof3::image::Va kA86SwitchesEnd{0x611C88};
 site	src/game/area_w2b_callees.h	63	const_def	literal	at::kA86RectsEnd	0x611c94	data	game	area	at	-	-	constexpr ::bof3::image::Va kA86RectsEnd{0x611C94};
-site	src/game/area_w2b_callees.h	72	const_def	literal	at::kMapMode	0x9045fa	data	game	area	at	AreaW0b_MapMode	-	constexpr ::bof3::image::Va kMapMode{0x9045FA};
+site	src/game/area_w2b_callees.h	72	const_def	literal	at::kMapMode	0x9045fa	data	game	area	at	WorldMap_HudMode	-	constexpr ::bof3::image::Va kMapMode{0x9045FA};
 site	src/game/area_w2b_callees.h	73	const_def	literal	at::kLeaderCellX	0x905e66	data	game	area	at	Field_Kind2X+0x2	-	constexpr ::bof3::image::Va kLeaderCellX{0x905E66};
 site	src/game/area_w2b_callees.h	74	const_def	literal	at::kLeaderCellZ	0x905e62	data	game	area	at	Field_Kind2Z+0x2	-	constexpr ::bof3::image::Va kLeaderCellZ{0x905E62};
 site	src/game/area_w2b_callees.h	76	const_def	literal	at::kButtonMap0	0x903580	data	game	area	at	Gfx_UnpackScratch+0x1f000	-	constexpr ::bof3::image::Va kButtonMap0{0x903580};
@@ -1418,7 +1418,7 @@ site	src/game/area_w2f_callees.h	147	const_def	literal	at::kDataEnd	0x93d6ec	dat
 site	src/game/area_w2f_callees.h	156	const_def	derived	at::kRingAt	0x4220d0	code	game	area	at	Area146_DrawGlowCylinder	-	constexpr ::bof3::image::CodeVa kRingAt{bof3::addr::Area146_DrawGlowCylinder};
 site	src/game/area_w3a_callees.h	41	const_def	literal	at::kMessage	0x7dee48	data	game	area	at	-	-	constexpr ::bof3::image::Va kMessage{0x7DEE48};
 site	src/game/area_w3a_callees.h	42	const_def	literal	at::kCounter0	0x903848	data	game	area	at	-	-	constexpr ::bof3::image::Va kCounter0{0x903848};
-site	src/game/area_w3a_callees.h	55	const_def	literal	at::kMapMode	0x9045fa	data	game	area	at	AreaW0b_MapMode	-	constexpr ::bof3::image::Va kMapMode{0x9045FA};
+site	src/game/area_w3a_callees.h	55	const_def	literal	at::kMapMode	0x9045fa	data	game	area	at	WorldMap_HudMode	-	constexpr ::bof3::image::Va kMapMode{0x9045FA};
 site	src/game/area_w3a_callees.h	56	const_def	literal	at::kLeaderCellX	0x905e66	data	game	area	at	Field_Kind2X+0x2	-	constexpr ::bof3::image::Va kLeaderCellX{0x905E66};
 site	src/game/area_w3a_callees.h	57	const_def	literal	at::kLeaderCellZ	0x905e62	data	game	area	at	Field_Kind2Z+0x2	-	constexpr ::bof3::image::Va kLeaderCellZ{0x905E62};
 site	src/game/area_w3a_callees.h	59	const_def	literal	at::kButtonMap0	0x903580	data	game	area	at	Gfx_UnpackScratch+0x1f000	-	constexpr ::bof3::image::Va kButtonMap0{0x903580};
@@ -5068,8 +5068,8 @@ site	src/game/community/commu_music.cpp	62	const_def	literal	kGlyphsC	0x65314c	d
 site	src/game/community/commu_music.cpp	64	raw_literal	-	0x5C41C8	0x5c41c8	data	game	engine	init	-	-	constexpr rdata::Const kFour{0x5C41C8}, kEight{0x5C41CC};
 site	src/game/community/commu_music.cpp	64	raw_literal	-	0x5C41CC	0x5c41cc	data	game	engine	init	-	-	constexpr rdata::Const kFour{0x5C41C8}, kEight{0x5C41CC};
 site	src/game/community/commu_music.cpp	132	module_const	-	kTextRecords	0x904ce0	data	game	engine	base_helper	Text_Records	file	unsigned char* const text = At(::bof3::Img(kTextRecords.v) + 0x20 * i);
-site	src/game/community/commu_music.cpp	176	module_const	-	kEntries	0x9046d0	data	game	engine	base_helper	Community_Records	file	const unsigned char count = BRest4e(::bof3::Img(kTrackCounts.v) + 8u * BRest4e(::bof3::Img(kEntries.v) + 1 + 8u * AreaW0c_TailSub));
-site	src/game/community/commu_music.cpp	176	module_const	-	kTrackCounts	0x9048ab	data	game	engine	base_helper	Community_Records+0x1db	file	const unsigned char count = BRest4e(::bof3::Img(kTrackCounts.v) + 8u * BRest4e(::bof3::Img(kEntries.v) + 1 + 8u * AreaW0c_TailSub));
+site	src/game/community/commu_music.cpp	176	module_const	-	kEntries	0x9046d0	data	game	engine	base_helper	Community_Records	file	const unsigned char count = BRest4e(::bof3::Img(kTrackCounts.v) + 8u * BRest4e(::bof3::Img(kEntries.v) + 1 + 8u * FieldTail_Arg));
+site	src/game/community/commu_music.cpp	176	module_const	-	kTrackCounts	0x9048ab	data	game	engine	base_helper	Community_Records+0x1db	file	const unsigned char count = BRest4e(::bof3::Img(kTrackCounts.v) + 8u * BRest4e(::bof3::Img(kEntries.v) + 1 + 8u * FieldTail_Arg));
 site	src/game/community/commu_music.cpp	200	module_const	-	kTracks	0x653098	data	game	engine	base_helper	-	file	const unsigned track = BRest4e(::bof3::Img(kTracks.v) + TrackIndex());
 site	src/game/community/commu_music.cpp	222	module_const	-	kTracks	0x653098	data	game	engine	base_helper	-	file	const unsigned track = BRest4e(::bof3::Img(kTracks.v) + TrackIndex());
 site	src/game/community/commu_music.cpp	287	module_const	-	kTracks	0x653098	data	game	engine	base_helper	-	file	const int colour = Music_Track == BRest4e(::bof3::Img(kTracks.v) + row) ? 2 : 0;
@@ -5227,7 +5227,7 @@ site	src/game/community/commu_tail.cpp	155	abs_call	via=SH_AT	at::kR4ASettle	0x4
 site	src/game/community/commu_tail.cpp	162	at_global	-	at::kSpriteCurrent	0x937f88	data	game	engine	base_helper	Sprite_Current	-	PutL(::bof3::Img(at::kSpriteCurrent.v), object);
 site	src/game/community/commu_tail.cpp	191	at_global	-	at::kMembers	0x9046d0	data	game	engine	base_helper	Community_Records	-	const U elapsed = Cheats_FaerieElapsed(Game_BattleCount, L(::bof3::Img(at::kMembers.v) + 4 + 8 * arg));
 site	src/game/community/commu_tail.cpp	253	at_global	-	at::kMembers	0x9046d0	data	game	engine	base_helper	Community_Records	-	const unsigned char mark = B(::bof3::Img(at::kMembers.v) + 2 + 8 * arg);
-site	src/game/community/commu_tail.cpp	263	at_global	-	at::kMembers	0x9046d0	data	game	engine	base_helper	Community_Records	-	const unsigned char slot = B(::bof3::Img(at::kMembers.v) + 1 + 8 * AreaW0c_TailSub);
+site	src/game/community/commu_tail.cpp	263	at_global	-	at::kMembers	0x9046d0	data	game	engine	base_helper	Community_Records	-	const unsigned char slot = B(::bof3::Img(at::kMembers.v) + 1 + 8 * FieldTail_Arg);
 site	src/game/community/commu_tail.cpp	278	at_global	-	at::kGiftItems	0x652a10	data	game	engine	base_helper	-	-	const U pair = ::bof3::Img(at::kGiftItems.v) + 2 * (pick + static_cast<U>(tier - 1) * 16);
 site	src/game/community/commu_tail.cpp	307	at_global	-	at::kScriptFlags2	0x905ba4	data	game	engine	base_helper	Field_ScriptFlags2	-	B(::bof3::Img(at::kScriptFlags2.v)) |= 7;
 site	src/game/community/commu_tail.cpp	337	at_global	-	at::kScriptFlags2	0x905ba4	data	game	engine	base_helper	Field_ScriptFlags2	-	B(::bof3::Img(at::kScriptFlags2.v)) |= 7;
@@ -5513,11 +5513,11 @@ site	src/game/core/sound.cpp	1272	at_global	-	save_menu::at::kButtons	0x903580	d
 site	src/game/core/sound.cpp	1285	at_global	-	save_menu::at::kGameBlock	0x9039e0	data	game	engine	base_helper	-	-	const save_menu::U d8 = LongSaveMenu(::bof3::Img(save_menu::at::kGameBlock.v) + 8), d0 = LongSaveMenu(::bof3::Img(save_menu::at::kGameBlock.v)), d4 = LongSaveMe
 site	src/game/core/sound.cpp	1285	at_global	-	save_menu::at::kGameBlock	0x9039e0	data	game	engine	base_helper	-	-	const save_menu::U d8 = LongSaveMenu(::bof3::Img(save_menu::at::kGameBlock.v) + 8), d0 = LongSaveMenu(::bof3::Img(save_menu::at::kGameBlock.v)), d4 = LongSaveMe
 site	src/game/core/sound.cpp	1285	at_global	-	save_menu::at::kGameBlock	0x9039e0	data	game	engine	base_helper	-	-	const save_menu::U d8 = LongSaveMenu(::bof3::Img(save_menu::at::kGameBlock.v) + 8), d0 = LongSaveMenu(::bof3::Img(save_menu::at::kGameBlock.v)), d4 = LongSaveMe
-site	src/game/core/sound.cpp	1286	at_global	-	save_menu::at::kPosition	0x8034e0	data	game	engine	base_helper	Cond_ByteFA	-	PutLongSaveMenu(::bof3::Img(save_menu::at::kPosition.v) + 8, d8);
-site	src/game/core/sound.cpp	1287	at_global	-	save_menu::at::kPosition	0x8034e0	data	game	engine	base_helper	Cond_ByteFA	-	PutLongSaveMenu(::bof3::Img(save_menu::at::kPosition.v) + 4, d4);
+site	src/game/core/sound.cpp	1286	at_global	-	save_menu::at::kPosition	0x8034e0	data	game	engine	base_helper	Scenario_Chapter	-	PutLongSaveMenu(::bof3::Img(save_menu::at::kPosition.v) + 8, d8);
+site	src/game/core/sound.cpp	1287	at_global	-	save_menu::at::kPosition	0x8034e0	data	game	engine	base_helper	Scenario_Chapter	-	PutLongSaveMenu(::bof3::Img(save_menu::at::kPosition.v) + 4, d4);
 site	src/game/core/sound.cpp	1288	at_global	-	save_menu::at::kGameBlock	0x9039e0	data	game	engine	base_helper	-	-	const save_menu::U dc = LongSaveMenu(::bof3::Img(save_menu::at::kGameBlock.v) + 0xC);
-site	src/game/core/sound.cpp	1289	at_global	-	save_menu::at::kPosition	0x8034e0	data	game	engine	base_helper	Cond_ByteFA	-	PutLongSaveMenu(::bof3::Img(save_menu::at::kPosition.v), d0);
-site	src/game/core/sound.cpp	1290	at_global	-	save_menu::at::kPosition	0x8034e0	data	game	engine	base_helper	Cond_ByteFA	-	PutLongSaveMenu(::bof3::Img(save_menu::at::kPosition.v) + 0xC, dc);
+site	src/game/core/sound.cpp	1289	at_global	-	save_menu::at::kPosition	0x8034e0	data	game	engine	base_helper	Scenario_Chapter	-	PutLongSaveMenu(::bof3::Img(save_menu::at::kPosition.v), d0);
+site	src/game/core/sound.cpp	1290	at_global	-	save_menu::at::kPosition	0x8034e0	data	game	engine	base_helper	Scenario_Chapter	-	PutLongSaveMenu(::bof3::Img(save_menu::at::kPosition.v) + 0xC, dc);
 site	src/game/core/sound.cpp	1291	at_global	-	save_menu::at::kGameBlock	0x9039e0	data	game	engine	base_helper	-	-	const save_menu::U c0 = Byte(::bof3::Img(save_menu::at::kGameBlock.v) + 0x20);
 site	src/game/core/sound.cpp	1293	at_global	-	save_menu::at::kGameBlock	0x9039e0	data	game	engine	base_helper	-	-	const save_menu::U c1 = Byte(::bof3::Img(save_menu::at::kGameBlock.v) + 0x21);
 site	src/game/core/sound.cpp	1295	at_global	-	save_menu::at::kGameBlock	0x9039e0	data	game	engine	base_helper	-	-	const save_menu::U c2 = Byte(::bof3::Img(save_menu::at::kGameBlock.v) + 0x22);
@@ -5682,7 +5682,7 @@ site	src/game/core/title_menu.cpp	37	code_literal	literal	0x5888E4	0x5888e4	code
 site	src/game/core/title_menu.cpp	37	code_literal	literal	0x5888E9	0x5888e9	code	game	ui	init	-	-	constexpr std::uint32_t kInsnAt[kRowCount] = {0x5888E4, 0x5888E9, 0x5888EE};
 site	src/game/core/title_menu.cpp	37	code_literal	literal	0x5888EE	0x5888ee	code	game	ui	init	-	-	constexpr std::uint32_t kInsnAt[kRowCount] = {0x5888E4, 0x5888E9, 0x5888EE};
 site	src/game/core/title_states.cpp	26	const_def	literal	kPlayClock	0x9040c8	data	game	ui	module	-	-	constexpr ::bof3::image::Va kPlayClock{0x9040C8};
-site	src/game/core/title_states.cpp	29	const_def	literal	kScenarioBytes	0x8034e0	data	game	ui	module	Cond_ByteFA	-	constexpr ::bof3::image::Va kScenarioBytes{0x8034E0};
+site	src/game/core/title_states.cpp	29	const_def	literal	kScenarioBytes	0x8034e0	data	game	ui	module	Scenario_Chapter	-	constexpr ::bof3::image::Va kScenarioBytes{0x8034E0};
 site	src/game/core/title_states.cpp	30	const_def	derived	kModeDispatch	0x56d690	code	game	ui	module	Field_ModeDispatch	-	constexpr ::bof3::image::CodeVa kModeDispatch{bof3::addr::Field_ModeDispatch};
 site	src/game/core/title_states.cpp	38	abs_call	fnptr	kModeDispatch	0x56d690	code	game	ui	base_helper	Field_ModeDispatch	file	Field_LoadingFrame, CodeFn(void (__cdecl*)(), ::bof3::Code(kModeDispatch.v)),
 site	src/game/core/title_states.cpp	91	base_offset	-	0x66C808	0x66c808	data	game	ui	base_helper	Title_State	-	{::bof3::Img(0x66C808), 0, 7},
@@ -5697,7 +5697,7 @@ site	src/game/core/title_states.cpp	100	base_offset	-	0x937F90	0x937f90	data	gam
 site	src/game/core/title_states.cpp	101	module_const	-	kPlayClock	0x9040c8	data	game	ui	base_helper	-	file	{::bof3::Img(kPlayClock.v), 1, 0},
 site	src/game/core/title_states.cpp	102	module_const	-	kPlayClock	0x9040c8	data	game	ui	base_helper	-	file	{::bof3::Img(kPlayClock.v + 3), 1, 0},
 site	src/game/core/title_states.cpp	103	base_offset	-	0x7E0918	0x7e0918	data	game	ui	base_helper	Draw_PassFlags	-	{::bof3::Img(0x7E0918), 1, 0},
-site	src/game/core/title_states.cpp	104	module_const	-	kScenarioBytes	0x8034e0	data	game	ui	base_helper	Cond_ByteFA	file	{::bof3::Img(kScenarioBytes.v + 4), 1, 0},
+site	src/game/core/title_states.cpp	104	module_const	-	kScenarioBytes	0x8034e0	data	game	ui	base_helper	Scenario_Chapter	file	{::bof3::Img(kScenarioBytes.v + 4), 1, 0},
 site	src/game/core/title_states.cpp	106	base_offset	-	0x66C7D8	0x66c7d8	data	game	ui	base_helper	Field_Request	-	{::bof3::Img(0x66C7D8), 4, 6},
 site	src/game/core/title_states.cpp	107	base_offset	-	0x904EFC	0x904efc	data	game	ui	base_helper	Game_AreaNumber	-	{::bof3::Img(0x904EFC), 0xFE, 0xFF},
 site	src/game/core/title_states.cpp	108	base_offset	-	0x904EFD	0x904efd	data	game	ui	base_helper	Game_AreaNumber+0x1	-	{::bof3::Img(0x904EFD), 0xFE, 0xFF},
@@ -5809,19 +5809,19 @@ site	src/game/core/title_states.cpp	274	code_literal	literal	0x56D8C0	0x56d8c0	c
 site	src/game/core/title_states.cpp	282	base_offset	-	0x7E1BEC	0x7e1bec	data	game	ui	base_helper	Input_Pressed	-	{::bof3::Img(0x7E1BEC), 4},
 site	src/game/core/title_states.cpp	283	base_offset	-	0x7E0918	0x7e0918	data	game	ui	base_helper	Draw_PassFlags	-	{::bof3::Img(0x7E0918), 1},
 site	src/game/core/title_states.cpp	284	base_offset	-	0x937F90	0x937f90	data	game	ui	base_helper	Gfx_ClutStripDirty	-	{::bof3::Img(0x937F90), 1},
-site	src/game/core/title_states.cpp	285	module_const	-	kScenarioBytes	0x8034e0	data	game	ui	base_helper	Cond_ByteFA	file	{::bof3::Img(kScenarioBytes.v), 0x10},
+site	src/game/core/title_states.cpp	285	module_const	-	kScenarioBytes	0x8034e0	data	game	ui	base_helper	Scenario_Chapter	file	{::bof3::Img(kScenarioBytes.v), 0x10},
 site	src/game/core/title_states.cpp	288	base_offset	-	0x903F90	0x903f90	data	game	ui	base_helper	Cond_Flags	-	{::bof3::Img(0x903F90) - 0x400, 0x808},
 site	src/game/core/title_states.cpp	290	base_offset	-	0x904EFC	0x904efc	data	game	ui	base_helper	Game_AreaNumber	-	{::bof3::Img(0x904EFC), 2},
 site	src/game/core/title_states.cpp	416	base_offset	-	0x66C7F8	0x66c7f8	data	game	ui	base_helper	Title_BadgeOn	-	const std::uint32_t aState = ::bof3::Img(0x66C808), aBadge = ::bof3::Img(0x66C7F8), aBlink = ::bof3::Img(0x66C806);
 site	src/game/core/title_states.cpp	416	base_offset	-	0x66C806	0x66c806	data	game	ui	base_helper	Title_BlinkCount	-	const std::uint32_t aState = ::bof3::Img(0x66C808), aBadge = ::bof3::Img(0x66C7F8), aBlink = ::bof3::Img(0x66C806);
 site	src/game/core/title_states.cpp	416	base_offset	-	0x66C808	0x66c808	data	game	ui	base_helper	Title_State	-	const std::uint32_t aState = ::bof3::Img(0x66C808), aBadge = ::bof3::Img(0x66C7F8), aBlink = ::bof3::Img(0x66C806);
 site	src/game/core/transition.cpp	83	const_def	literal	kCameraYaw	0x929ec8	data	game	engine	module	Camera_Angles	-	constexpr std::uint32_t kCameraYaw = 0x929EC8;
-site	src/game/core/transition.cpp	85	const_def	literal	kCameraAngle	0x929ecc	data	game	engine	module	Cond_AngleFB	-	constexpr std::uint32_t kCameraAngle = 0x929ECC;
+site	src/game/core/transition.cpp	85	const_def	literal	kCameraAngle	0x929ecc	data	game	engine	module	Camera_Yaw	-	constexpr std::uint32_t kCameraAngle = 0x929ECC;
 site	src/game/core/transition.cpp	104	module_const	-	kCameraYaw	0x929ec8	data	game	engine	base_helper	Camera_Angles	file	AddWord(::bof3::Img(kCameraYaw), 0xB);
-site	src/game/core/transition.cpp	105	module_const	-	kCameraAngle	0x929ecc	data	game	engine	base_helper	Cond_AngleFB	file	AddWord(::bof3::Img(kCameraAngle), 0xB);
+site	src/game/core/transition.cpp	105	module_const	-	kCameraAngle	0x929ecc	data	game	engine	base_helper	Camera_Yaw	file	AddWord(::bof3::Img(kCameraAngle), 0xB);
 site	src/game/core/transition.cpp	138	module_const	-	kCameraYaw	0x929ec8	data	game	engine	base_helper	Camera_Angles	file	AddWord(::bof3::Img(kCameraYaw), -0xB);
-site	src/game/core/transition.cpp	139	module_const	-	kCameraAngle	0x929ecc	data	game	engine	base_helper	Cond_AngleFB	file	AddWord(::bof3::Img(kCameraAngle), -0xB);
-site	src/game/core/transition.cpp	322	const_def	literal	kPitch	0x929ecc	data	game	engine	module	Cond_AngleFB	-	constexpr std::uint32_t kYaw = 0x929EC8, kPitch = 0x929ECC, kYawCopy = 0x7E0680, kPitchCopy = 0x7E0684;
+site	src/game/core/transition.cpp	139	module_const	-	kCameraAngle	0x929ecc	data	game	engine	base_helper	Camera_Yaw	file	AddWord(::bof3::Img(kCameraAngle), -0xB);
+site	src/game/core/transition.cpp	322	const_def	literal	kPitch	0x929ecc	data	game	engine	module	Camera_Yaw	-	constexpr std::uint32_t kYaw = 0x929EC8, kPitch = 0x929ECC, kYawCopy = 0x7E0680, kPitchCopy = 0x7E0684;
 site	src/game/core/transition.cpp	322	const_def	literal	kPitchCopy	0x7e0684	data	game	engine	module	Light_AnglesCopy+0x4	-	constexpr std::uint32_t kYaw = 0x929EC8, kPitch = 0x929ECC, kYawCopy = 0x7E0680, kPitchCopy = 0x7E0684;
 site	src/game/core/transition.cpp	322	const_def	literal	kYaw	0x929ec8	data	game	engine	module	Camera_Angles	-	constexpr std::uint32_t kYaw = 0x929EC8, kPitch = 0x929ECC, kYawCopy = 0x7E0680, kPitchCopy = 0x7E0684;
 site	src/game/core/transition.cpp	322	const_def	literal	kYawCopy	0x7e0680	data	game	engine	module	Light_AnglesCopy	-	constexpr std::uint32_t kYaw = 0x929EC8, kPitch = 0x929ECC, kYawCopy = 0x7E0680, kPitchCopy = 0x7E0684;
@@ -5872,20 +5872,20 @@ site	src/game/core/transition.cpp	1357	at_global	-	mode_rest::at::kMemberCount	0
 site	src/game/core/transition.cpp	1630	at_global	-	rest_3g::at::kReturnZ	0x7e0920	data	game	engine	base_helper	MoveScript_TintRecords+0x220	-	const U z = ULRest3g(::bof3::Img(rest_3g::at::kReturnZ.v));
 site	src/game/core/transition.cpp	1631	at_global	-	rest_3g::at::kReturnX	0x7e091c	data	game	engine	base_helper	MoveScript_TintRecords+0x21c	-	const U x = ULRest3g(::bof3::Img(rest_3g::at::kReturnX.v));
 site	src/game/core/transition.cpp	2030	at_global	-	mode_flow::at::kClock	0x9040c8	data	game	engine	base_helper	-	-	unsigned char* const c = mode_flow::At(::bof3::Img(mode_flow::at::kClock));
-site	src/game/core/transition.cpp	2073	module_const	-	kPitch	0x929ecc	data	game	engine	base_helper	Cond_AngleFB	file	const short pitch = Signed16(::bof3::Img(kPitch));
+site	src/game/core/transition.cpp	2073	module_const	-	kPitch	0x929ecc	data	game	engine	base_helper	Camera_Yaw	file	const short pitch = Signed16(::bof3::Img(kPitch));
 site	src/game/core/transition.cpp	2084	module_const	-	kYaw	0x929ec8	data	game	engine	base_helper	Camera_Angles	file	AddWordModeStates(::bof3::Img(kYaw), -0x16);
 site	src/game/core/transition.cpp	2085	module_const	-	kYawCopy	0x7e0680	data	game	engine	base_helper	Light_AnglesCopy	file	AddWordModeStates(::bof3::Img(kYawCopy), -0x16);
 site	src/game/core/transition.cpp	2088	module_const	-	kYaw	0x929ec8	data	game	engine	base_helper	Camera_Angles	file	AddWordModeStates(::bof3::Img(kYaw), 0x16);
 site	src/game/core/transition.cpp	2089	module_const	-	kYawCopy	0x7e0680	data	game	engine	base_helper	Light_AnglesCopy	file	AddWordModeStates(::bof3::Img(kYawCopy), 0x16);
-site	src/game/core/transition.cpp	2091	module_const	-	kPitch	0x929ecc	data	game	engine	base_helper	Cond_AngleFB	file	if ((buttons & 0x20) != 0 && Signed16(::bof3::Img(kPitch)) < 0x355) {
-site	src/game/core/transition.cpp	2092	module_const	-	kPitch	0x929ecc	data	game	engine	base_helper	Cond_AngleFB	file	AddWordModeStates(::bof3::Img(kPitch), 0x16);
+site	src/game/core/transition.cpp	2091	module_const	-	kPitch	0x929ecc	data	game	engine	base_helper	Camera_Yaw	file	if ((buttons & 0x20) != 0 && Signed16(::bof3::Img(kPitch)) < 0x355) {
+site	src/game/core/transition.cpp	2092	module_const	-	kPitch	0x929ecc	data	game	engine	base_helper	Camera_Yaw	file	AddWordModeStates(::bof3::Img(kPitch), 0x16);
 site	src/game/core/transition.cpp	2093	module_const	-	kPitchCopy	0x7e0684	data	game	engine	base_helper	Light_AnglesCopy+0x4	file	AddWordModeStates(::bof3::Img(kPitchCopy), 0x16);
-site	src/game/core/transition.cpp	2095	module_const	-	kPitch	0x929ecc	data	game	engine	base_helper	Cond_AngleFB	file	if ((buttons & 0x80) != 0 && Signed16(::bof3::Img(kPitch)) > 0xAA) {
-site	src/game/core/transition.cpp	2096	module_const	-	kPitch	0x929ecc	data	game	engine	base_helper	Cond_AngleFB	file	AddWordModeStates(::bof3::Img(kPitch), -0x16);
+site	src/game/core/transition.cpp	2095	module_const	-	kPitch	0x929ecc	data	game	engine	base_helper	Camera_Yaw	file	if ((buttons & 0x80) != 0 && Signed16(::bof3::Img(kPitch)) > 0xAA) {
+site	src/game/core/transition.cpp	2096	module_const	-	kPitch	0x929ecc	data	game	engine	base_helper	Camera_Yaw	file	AddWordModeStates(::bof3::Img(kPitch), -0x16);
 site	src/game/core/transition.cpp	2097	module_const	-	kPitchCopy	0x7e0684	data	game	engine	base_helper	Light_AnglesCopy+0x4	file	AddWordModeStates(::bof3::Img(kPitchCopy), -0x16);
 site	src/game/core/transition.cpp	2112	module_const	-	kYaw	0x929ec8	data	game	engine	base_helper	Camera_Angles	file	AddWordModeStates(::bof3::Img(kYaw), -0x16);
 site	src/game/core/transition.cpp	2113	module_const	-	kYawCopy	0x7e0680	data	game	engine	base_helper	Light_AnglesCopy	file	AddWordModeStates(::bof3::Img(kYawCopy), -0x16);
-site	src/game/core/transition.cpp	2118	module_const	-	kPitch	0x929ecc	data	game	engine	base_helper	Cond_AngleFB	file	const short pitch = Signed16(::bof3::Img(kPitch));
+site	src/game/core/transition.cpp	2118	module_const	-	kPitch	0x929ecc	data	game	engine	base_helper	Camera_Yaw	file	const short pitch = Signed16(::bof3::Img(kPitch));
 site	src/game/core/transition.cpp	2126	module_const	-	kPitchCopy	0x7e0684	data	game	engine	base_helper	Light_AnglesCopy+0x4	file	AddWordModeStates(::bof3::Img(kPitchCopy), -0x16);
 site	src/game/core/transition.cpp	2135	module_const	-	kPitchCopy	0x7e0684	data	game	engine	base_helper	Light_AnglesCopy+0x4	file	AddWordModeStates(::bof3::Img(kPitchCopy), 0x16);
 site	src/game/core/transition.cpp	2163	at_global	-	mode_flow::at::kBootClear	0x9039e0	data	game	engine	base_helper	-	-	std::memset(mode_flow::At(::bof3::Img(mode_flow::at::kBootClear)), 0, mode_flow::at::kBootClearBytes);
@@ -8611,21 +8611,21 @@ site	src/game/field/field_6.cpp	2222	at_global	-	field_event::at::kJoinState	0x9
 site	src/game/field/field_6.cpp	2223	at_global	-	field_event::at::kJoinState	0x9045fc	data	game	field	base_helper	-	-	move_script::SetLong(move_script::At(::bof3::Img(field_event::at::kJoinState) + 4), 0);
 site	src/game/field/field_6.cpp	2224	at_global	-	field_event::at::kJoinState	0x9045fc	data	game	field	base_helper	-	-	*move_script::At(::bof3::Img(field_event::at::kJoinState) + 8) = 0;
 site	src/game/field/field_6.cpp	2354	asm_operand	i	0x660B84	0x660b84	data	game	field	-	Scenario_CallATables	symbol	: " "(0x8034E0), " "(0x660B84));
-site	src/game/field/field_6.cpp	2354	asm_operand	i	0x8034E0	0x8034e0	data	game	field	-	Cond_ByteFA	symbol	: " "(0x8034E0), " "(0x660B84));
+site	src/game/field/field_6.cpp	2354	asm_operand	i	0x8034E0	0x8034e0	data	game	field	-	Scenario_Chapter	symbol	: " "(0x8034E0), " "(0x660B84));
 site	src/game/field/field_6.cpp	2373	asm_operand	i	0x660B84	0x660b84	data	game	field	-	Scenario_CallATables	symbol	: " "(0x8034E0), " "(0x660B84));
-site	src/game/field/field_6.cpp	2373	asm_operand	i	0x8034E0	0x8034e0	data	game	field	-	Cond_ByteFA	symbol	: " "(0x8034E0), " "(0x660B84));
+site	src/game/field/field_6.cpp	2373	asm_operand	i	0x8034E0	0x8034e0	data	game	field	-	Scenario_Chapter	symbol	: " "(0x8034E0), " "(0x660B84));
 site	src/game/field/field_6.cpp	2380	asm_operand	i	0x660B84	0x660b84	data	game	field	-	Scenario_CallATables	symbol	: " "(0x8034E0 & 0xFFFF), " "(0x8034E0 >> 16), " "(0x660B84 & 0xFFFF), " "(0x660B84 >> 16));
 site	src/game/field/field_6.cpp	2380	asm_operand	i	0x660B84	0x660b84	data	game	field	-	Scenario_CallATables	symbol	: " "(0x8034E0 & 0xFFFF), " "(0x8034E0 >> 16), " "(0x660B84 & 0xFFFF), " "(0x660B84 >> 16));
-site	src/game/field/field_6.cpp	2380	asm_operand	i	0x8034E0	0x8034e0	data	game	field	-	Cond_ByteFA	symbol	: " "(0x8034E0 & 0xFFFF), " "(0x8034E0 >> 16), " "(0x660B84 & 0xFFFF), " "(0x660B84 >> 16));
-site	src/game/field/field_6.cpp	2380	asm_operand	i	0x8034E0	0x8034e0	data	game	field	-	Cond_ByteFA	symbol	: " "(0x8034E0 & 0xFFFF), " "(0x8034E0 >> 16), " "(0x660B84 & 0xFFFF), " "(0x660B84 >> 16));
+site	src/game/field/field_6.cpp	2380	asm_operand	i	0x8034E0	0x8034e0	data	game	field	-	Scenario_Chapter	symbol	: " "(0x8034E0 & 0xFFFF), " "(0x8034E0 >> 16), " "(0x660B84 & 0xFFFF), " "(0x660B84 >> 16));
+site	src/game/field/field_6.cpp	2380	asm_operand	i	0x8034E0	0x8034e0	data	game	field	-	Scenario_Chapter	symbol	: " "(0x8034E0 & 0xFFFF), " "(0x8034E0 >> 16), " "(0x660B84 & 0xFFFF), " "(0x660B84 >> 16));
 site	src/game/field/field_6.cpp	2406	asm_operand	i	0x660BD4	0x660bd4	data	game	field	-	Scenario_CallBTables	symbol	: " "(0x8034E0), " "(0x660BD4));
-site	src/game/field/field_6.cpp	2406	asm_operand	i	0x8034E0	0x8034e0	data	game	field	-	Cond_ByteFA	symbol	: " "(0x8034E0), " "(0x660BD4));
+site	src/game/field/field_6.cpp	2406	asm_operand	i	0x8034E0	0x8034e0	data	game	field	-	Scenario_Chapter	symbol	: " "(0x8034E0), " "(0x660BD4));
 site	src/game/field/field_6.cpp	2425	asm_operand	i	0x660BD4	0x660bd4	data	game	field	-	Scenario_CallBTables	symbol	: " "(0x8034E0), " "(0x660BD4));
-site	src/game/field/field_6.cpp	2425	asm_operand	i	0x8034E0	0x8034e0	data	game	field	-	Cond_ByteFA	symbol	: " "(0x8034E0), " "(0x660BD4));
+site	src/game/field/field_6.cpp	2425	asm_operand	i	0x8034E0	0x8034e0	data	game	field	-	Scenario_Chapter	symbol	: " "(0x8034E0), " "(0x660BD4));
 site	src/game/field/field_6.cpp	2430	asm_operand	i	0x660BD4	0x660bd4	data	game	field	-	Scenario_CallBTables	symbol	: " "(0x8034E0 & 0xFFFF), " "(0x8034E0 >> 16), " "(0x660BD4 & 0xFFFF), " "(0x660BD4 >> 16));
 site	src/game/field/field_6.cpp	2430	asm_operand	i	0x660BD4	0x660bd4	data	game	field	-	Scenario_CallBTables	symbol	: " "(0x8034E0 & 0xFFFF), " "(0x8034E0 >> 16), " "(0x660BD4 & 0xFFFF), " "(0x660BD4 >> 16));
-site	src/game/field/field_6.cpp	2430	asm_operand	i	0x8034E0	0x8034e0	data	game	field	-	Cond_ByteFA	symbol	: " "(0x8034E0 & 0xFFFF), " "(0x8034E0 >> 16), " "(0x660BD4 & 0xFFFF), " "(0x660BD4 >> 16));
-site	src/game/field/field_6.cpp	2430	asm_operand	i	0x8034E0	0x8034e0	data	game	field	-	Cond_ByteFA	symbol	: " "(0x8034E0 & 0xFFFF), " "(0x8034E0 >> 16), " "(0x660BD4 & 0xFFFF), " "(0x660BD4 >> 16));
+site	src/game/field/field_6.cpp	2430	asm_operand	i	0x8034E0	0x8034e0	data	game	field	-	Scenario_Chapter	symbol	: " "(0x8034E0 & 0xFFFF), " "(0x8034E0 >> 16), " "(0x660BD4 & 0xFFFF), " "(0x660BD4 >> 16));
+site	src/game/field/field_6.cpp	2430	asm_operand	i	0x8034E0	0x8034e0	data	game	field	-	Scenario_Chapter	symbol	: " "(0x8034E0 & 0xFFFF), " "(0x8034E0 >> 16), " "(0x660BD4 & 0xFFFF), " "(0x660BD4 >> 16));
 site	src/game/field/field_6.cpp	2451	at_global	-	field_e2::at::kTallyBits	0x904654	data	game	field	base_helper	-	-	if (SH_CALL(Flags_Test)(move_script::At(::bof3::Img(field_e2::at::kTallyBits)), 4) != 0 && SH_CALL(Flags_Test)(move_script::At(::bof3::Img(field_e2::at::kTallyB
 site	src/game/field/field_6.cpp	2451	at_global	-	field_e2::at::kTallyBits	0x904654	data	game	field	base_helper	-	-	if (SH_CALL(Flags_Test)(move_script::At(::bof3::Img(field_e2::at::kTallyBits)), 4) != 0 && SH_CALL(Flags_Test)(move_script::At(::bof3::Img(field_e2::at::kTallyB
 site	src/game/field/field_6.cpp	2465	at_global	-	field_e2::at::kPairsEnd	0x9048b0	data	game	field	base_helper	Community_Buildings	-	for (U p = ::bof3::Img(Community_Records_addr) + 1u; p < ::bof3::Img(field_e2::at::kPairsEnd) + 1u; p += 8) {
@@ -8647,13 +8647,13 @@ site	src/game/field/field_6.cpp	3238	at_global	-	field_e2::at::kPaceRises	0x6697
 site	src/game/field/field_6.cpp	3292	at_global	-	field_e2::at::kPaceHeights	0x66978c	data	game	field	base_helper	-	-	const int floor = S16FieldE2(static_cast<U>(ground)) - S16FieldE2(WFieldE2(::bof3::Img(field_e2::at::kPaceHeights) + rv::As<records::PartyMember>(Field_State)->
 site	src/game/field/field_6.cpp	3457	code_const	gen_func	bof3::addr::Field_AfterBattleTally	0x5341e0	code	game	field	init	Field_AfterBattleTally	-	{bof3::addr::Field_AfterBattleTally, " "},
 site	src/game/field/field_7.cpp	171	const_def	literal	kTriggerCounter	0x903848	data	game	field	module	-	-	constexpr ::bof3::image::Va kTriggerCounter{0x903848};
-site	src/game/field/field_7.cpp	183	const_def	literal	kScenarioBytes	0x8034e0	data	game	field	module	Cond_ByteFA	-	constexpr ::bof3::image::Va kScenarioBytes{0x8034E0};
-site	src/game/field/field_7.cpp	206	module_const	-	kScenarioBytes	0x8034e0	data	game	field	base_helper	Cond_ByteFA	file	unsigned char* const s = move_script::At(::bof3::Img(kScenarioBytes.v));
+site	src/game/field/field_7.cpp	183	const_def	literal	kScenarioBytes	0x8034e0	data	game	field	module	Scenario_Chapter	-	constexpr ::bof3::image::Va kScenarioBytes{0x8034E0};
+site	src/game/field/field_7.cpp	206	module_const	-	kScenarioBytes	0x8034e0	data	game	field	base_helper	Scenario_Chapter	file	unsigned char* const s = move_script::At(::bof3::Img(kScenarioBytes.v));
 site	src/game/field/field_7.cpp	215	module_const	-	kCondFlags	0x903f90	data	game	field	-	Cond_Flags	include	const std::uint32_t flags = kCondFlags + static_cast<std::uint32_t>(8 * static_cast<int>(c));
-site	src/game/field/field_7.cpp	276	at_global	-	field_e2::at::kScenarioHooks	0x662c80	data	game	field	base_helper	Scenario_Hooks	-	const U hooks = LFieldE2(::bof3::Img(field_e2::at::kScenarioHooks) + 4u * static_cast<U>(static_cast<std::int32_t>(Cond_ByteFA)));
-site	src/game/field/field_7.cpp	324	at_global	-	field_e2::at::kScenarioHooks	0x662c80	data	game	field	base_helper	Scenario_Hooks	-	const U hooks = LFieldE2(::bof3::Img(field_e2::at::kScenarioHooks) + 4u * static_cast<U>(static_cast<std::int32_t>(Cond_ByteFA)));
+site	src/game/field/field_7.cpp	276	at_global	-	field_e2::at::kScenarioHooks	0x662c80	data	game	field	base_helper	Scenario_Hooks	-	const U hooks = LFieldE2(::bof3::Img(field_e2::at::kScenarioHooks) + 4u * static_cast<U>(static_cast<std::int32_t>(Scenario_Chapter)));
+site	src/game/field/field_7.cpp	324	at_global	-	field_e2::at::kScenarioHooks	0x662c80	data	game	field	base_helper	Scenario_Hooks	-	const U hooks = LFieldE2(::bof3::Img(field_e2::at::kScenarioHooks) + 4u * static_cast<U>(static_cast<std::int32_t>(Scenario_Chapter)));
 site	src/game/field/field_7.cpp	374	module_const	call_through	kTailTable	0x662cd0	data	game	field	base_helper	-	include	extern " " void __cdecl Field_ModeTail(void) { Entry(::bof3::Img(kTailTable), Field_TailPhase)(); }
-site	src/game/field/field_7.cpp	406	const_def	derived	kind	0x9039f3	data	game	field	module	AreaW0a_TailKind	-	const signed char kind = AreaW0a_TailKind;
+site	src/game/field/field_7.cpp	406	const_def	derived	kind	0x9039f3	data	game	field	module	FieldTail_Kind	-	const signed char kind = FieldTail_Kind;
 site	src/game/field/field_7.cpp	453	const_def	literal	kWarpMessageWord	0x7dee48	data	game	field	module	-	-	constexpr ::bof3::image::Va kWarpMessageWord{0x7DEE48};
 site	src/game/field/field_7.cpp	544	module_const	-	kWarpMessageWord	0x7dee48	data	game	field	base_helper	-	file	void SetMessageWord(unsigned v) { move_script::SetWord(move_script::At(::bof3::Img(kWarpMessageWord.v)), v); }
 site	src/game/field/field_7.cpp	691	const_def	derived	k	0x7dee67	data	game	field	module	AreaW0c_ChoiceAnswer	-	const auto k = static_cast<signed char>(AreaW0c_ChoiceAnswer);
@@ -8661,7 +8661,7 @@ site	src/game/field/field_7.cpp	1138	at_global	-	field_e2::at::kScriptFlags2	0x9
 site	src/game/field/field_7.cpp	1138	at_global	-	field_e2::at::kScriptFlags2	0x905ba4	data	game	field	base_helper	Field_ScriptFlags2	-	BFieldE2(::bof3::Img(field_e2::at::kScriptFlags2)) = static_cast<unsigned char>(BFieldE2(::bof3::Img(field_e2::at::kScriptFlags2)) | 7);
 site	src/game/field/field_7.cpp	1148	abs_call	via=SH_AT	field_e2::at::kLoadWait	0x585a00	code	game	field	call	MasterTalk_Reset	-	SH_AT(void (__cdecl*)(), field_e2::at::kLoadWait.v)();
 site	src/game/field/field_7.cpp	1152	abs_call	via=SH_AT	field_e2::at::kLoadStep	0x586670	code	game	field	call	MasterTalk_Dispatch	-	SH_AT(void (__cdecl*)(), field_e2::at::kLoadStep.v)();
-site	src/game/field/field_7.cpp	1193	at_global	-	field_e2::at::kDropInTable	0x662de8	data	game	field	base_helper	-	-	SH_CALL(Party_DropIn)(BFieldE2(::bof3::Img(field_e2::at::kDropInTable) + AreaW0c_TailSub));
+site	src/game/field/field_7.cpp	1193	at_global	-	field_e2::at::kDropInTable	0x662de8	data	game	field	base_helper	-	-	SH_CALL(Party_DropIn)(BFieldE2(::bof3::Img(field_e2::at::kDropInTable) + FieldTail_Arg));
 site	src/game/field/field_7.cpp	1197	at_global	-	field_e2::at::kCounterB	0x90384b	data	game	field	base_helper	-	-	if (BFieldE2(::bof3::Img(field_e2::at::kCounterB)) != 0x20) return;
 site	src/game/field/field_7.cpp	1198	at_global	-	field_e2::at::kTailTimer	0x9039f6	data	game	field	base_helper	-	-	SetW(::bof3::Img(field_e2::at::kTailTimer), 0x10);
 site	src/game/field/field_7.cpp	1202	at_global	-	field_e2::at::kTailTimer	0x9039f6	data	game	field	base_helper	-	-	const auto left = static_cast<std::uint16_t>(WFieldE2(::bof3::Img(field_e2::at::kTailTimer)) - 1u);
@@ -9852,10 +9852,10 @@ site	src/game/field/field_trigger_01.cpp	76	at_global	-	at::kCountA	0x9040c8	dat
 site	src/game/field/field_trigger_01.cpp	76	at_global	-	at::kTextRow0	0x904ce0	data	game	field	base_helper	Text_Records	-	SH_CALL(Crt_sprintf)(Row(::bof3::Img(at::kTextRow0.v)), Format(), static_cast<U>(At(::bof3::Img(at::kCountA.v))[0]));
 site	src/game/field/field_trigger_01.cpp	77	at_global	-	at::kTextRow1	0x904d00	data	game	field	base_helper	-	-	SH_CALL(Crt_sprintf)(Row(::bof3::Img(at::kTextRow1.v)), Format(), static_cast<std::uint32_t>(MapFieldObjects_ClockMinutes));
 site	src/game/field/field_trigger_01.cpp	78	at_global	-	at::kTextRow2	0x904d20	data	game	field	base_helper	-	-	SH_CALL(Crt_sprintf)(Row(::bof3::Img(at::kTextRow2.v)), Format(), Game_BattleCount);
-site	src/game/field/field_trigger_01.cpp	79	at_global	-	at::kTextRow3	0x904d40	data	game	field	base_helper	-	-	SH_CALL(Crt_sprintf)(Row(::bof3::Img(at::kTextRow3.v)), Format(), Rest4a_CountC);
-site	src/game/field/field_trigger_01.cpp	88	at_global	-	at::kTextRow0	0x904ce0	data	game	field	base_helper	Text_Records	-	SH_CALL(Crt_sprintf)(Row(::bof3::Img(at::kTextRow0.v)), Format(), Rest4a_CountD);
-site	src/game/field/field_trigger_01.cpp	89	at_global	-	at::kTextRow1	0x904d00	data	game	field	base_helper	-	-	SH_CALL(Crt_sprintf)(Row(::bof3::Img(at::kTextRow1.v)), Format(), FieldE1_ContentCount);
-site	src/game/field/field_trigger_01.cpp	90	at_global	-	at::kTextRow2	0x904d20	data	game	field	base_helper	-	-	SH_CALL(Crt_sprintf)(Row(::bof3::Img(at::kTextRow2.v)), Format(), Rest4a_CountF);
+site	src/game/field/field_trigger_01.cpp	79	at_global	-	at::kTextRow3	0x904d40	data	game	field	base_helper	-	-	SH_CALL(Crt_sprintf)(Row(::bof3::Img(at::kTextRow3.v)), Format(), Tally_ZennyGained);
+site	src/game/field/field_trigger_01.cpp	88	at_global	-	at::kTextRow0	0x904ce0	data	game	field	base_helper	Text_Records	-	SH_CALL(Crt_sprintf)(Row(::bof3::Img(at::kTextRow0.v)), Format(), Tally_PassagesTaken);
+site	src/game/field/field_trigger_01.cpp	89	at_global	-	at::kTextRow1	0x904d00	data	game	field	base_helper	-	-	SH_CALL(Crt_sprintf)(Row(::bof3::Img(at::kTextRow1.v)), Format(), Tally_ContentsTaken);
+site	src/game/field/field_trigger_01.cpp	90	at_global	-	at::kTextRow2	0x904d20	data	game	field	base_helper	-	-	SH_CALL(Crt_sprintf)(Row(::bof3::Img(at::kTextRow2.v)), Format(), Tally_FishingSessions);
 site	src/game/field/fishing_panel.cpp	101	at_global	-	effect_1e::at::kPools	0x803580	data	game	ui	base_helper	-	-	const unsigned char* Pool(U cell) { return At(::bof3::Img(effect_1e::at::kPools.v) + Word(At(cell))); }
 site	src/game/field/fishing_panel.cpp	158	abs_call	via=SH_AT	at::kBoxPrims	0x469750	code	game	ui	call	Panel_DrawWindow	-	void BoxPrims(U y) { SH_AT(void (__cdecl*)(int, int, int, int, int), at::kBoxPrims.v)(0x14, static_cast<int>(y), 0x118, 0x13, 0); }
 site	src/game/field/fishing_panel.cpp	165	abs_call	via=SH_AT	at::kEffect3Mode	0x52b2a0	code	game	ui	call	FishingPanel_Effect3Mode	-	void Effect3Mode(unsigned mode) { SH_AT(void (__cdecl*)(unsigned), at::kEffect3Mode.v)(mode); }
@@ -10343,7 +10343,7 @@ site	src/game/field/object_kinds.cpp	291	const_def	literal	kObjectsLow	0x7dec80	
 site	src/game/field/object_kinds.cpp	293	module_const	-	kObjectsLow	0x7dec80	data	game	field	base_helper	-	file	{::bof3::Img(kObjectsLow), 0x7E1300 - kObjectsLow},
 site	src/game/field/object_kinds.cpp	293	ptr_sub	two_constants	kObjectsLow	0x7dec80	data	game	field	init	-	file	{::bof3::Img(kObjectsLow), 0x7E1300 - kObjectsLow},
 site	src/game/field/object_kinds.cpp	293	raw_literal	-	0x7E1300	0x7e1300	data	game	field	init	Effect_Objects+0x120	-	{::bof3::Img(kObjectsLow), 0x7E1300 - kObjectsLow},
-site	src/game/field/object_kinds.cpp	297	base_offset	-	0x8034E0	0x8034e0	data	game	field	base_helper	Cond_ByteFA	-	{::bof3::Img(0x8034E0), 0x10},
+site	src/game/field/object_kinds.cpp	297	base_offset	-	0x8034E0	0x8034e0	data	game	field	base_helper	Scenario_Chapter	-	{::bof3::Img(0x8034E0), 0x10},
 site	src/game/field/object_kinds.cpp	390	module_const	-	kObjectsLow	0x7dec80	data	game	field	base_helper	-	file	if (k == kIdle && Often()) object = At(::bof3::Img(kObjectsLow) + Next() % (0x200 + 29 * 0xA4));
 site	src/game/field/object_kinds.cpp	533	module_const	-	kPaceTable	0x65f5dc	data	game	field	call	-	file	for (int i = 0; i < c.n_pace; ++i) Patch32(clones[k], c.pace[i], kPaceTable, Address(g_pace_stubs), c.name);
 site	src/game/field/object_kinds.cpp	536	ptr_sub	runtime_left	kFadeBase	0x5193b0	code	game	field	-	Field_ObjectFadeOut	file	const std::uint32_t moved = Address(clones[kFadeOut]) - kFadeBase.v;
@@ -14323,8 +14323,8 @@ site	src/game/menu/item_trade.cpp	926	module_const	-	kTradeNeeds	0x66ab5a	data	g
 site	src/game/menu/item_trade.cpp	929	module_const	-	kTradeNeeds	0x66ab5a	data	game	ui	base_helper	-	file	const U item = static_cast<unsigned char>(BRest2f(::bof3::Img(kTradeNeeds.v) + k + 8 * kind2) + 0x38);
 site	src/game/menu/item_trade.cpp	976	const_def	derived	kind2_x	0x905e64	data	game	ui	module	Field_Kind2X	-	const std::int32_t kind2_x = Field_Kind2X, kind2_z = Field_Kind2Z;
 site	src/game/menu/item_trade.cpp	976	const_def	derived	kind2_z	0x905e60	data	game	ui	module	Field_Kind2Z	-	const std::int32_t kind2_x = Field_Kind2X, kind2_z = Field_Kind2Z;
-site	src/game/menu/item_trade.cpp	994	at_global	-	mode_flow::at::kKind2XHigh	0x905e66	data	game	ui	base_helper	Field_Kind2X+0x2	-	Cond_ByteFD = mode_flow::g.zone_id(mode_flow::Word(mode_flow::At(::bof3::Img(mode_flow::at::kKind2XHigh))), mode_flow::Word(mode_flow::At(::bof3::Img(mode_flow:
-site	src/game/menu/item_trade.cpp	994	at_global	-	mode_flow::at::kKind2ZHigh	0x905e62	data	game	ui	base_helper	Field_Kind2Z+0x2	-	Cond_ByteFD = mode_flow::g.zone_id(mode_flow::Word(mode_flow::At(::bof3::Img(mode_flow::at::kKind2XHigh))), mode_flow::Word(mode_flow::At(::bof3::Img(mode_flow:
+site	src/game/menu/item_trade.cpp	994	at_global	-	mode_flow::at::kKind2XHigh	0x905e66	data	game	ui	base_helper	Field_Kind2X+0x2	-	Area_ZoneId = mode_flow::g.zone_id(mode_flow::Word(mode_flow::At(::bof3::Img(mode_flow::at::kKind2XHigh))), mode_flow::Word(mode_flow::At(::bof3::Img(mode_flow:
+site	src/game/menu/item_trade.cpp	994	at_global	-	mode_flow::at::kKind2ZHigh	0x905e62	data	game	ui	base_helper	Field_Kind2Z+0x2	-	Area_ZoneId = mode_flow::g.zone_id(mode_flow::Word(mode_flow::At(::bof3::Img(mode_flow::at::kKind2XHigh))), mode_flow::Word(mode_flow::At(::bof3::Img(mode_flow:
 site	src/game/menu/item_trade.cpp	1001	base_offset	-	0x903598	0x903598	data	game	ui	base_helper	Light_Angles	-	mode_flow::SetLong(mode_flow::At(::bof3::Img(0x903598)), mode_flow::Long(own + 0x20));
 site	src/game/menu/item_trade.cpp	1002	base_offset	-	0x90359C	0x90359c	data	game	ui	base_helper	Light_Angles+0x4	-	mode_flow::SetLong(mode_flow::At(::bof3::Img(0x90359C)), mode_flow::Long(own + 0x24));
 site	src/game/menu/item_trade.cpp	1004	at_global	-	mode_flow::at::kDefaultColour	0x6be090	data	game	ui	base_helper	-	-	mode_flow::g.colour_matrix(Fn<const std::uint32_t*>(::bof3::Img(mode_flow::at::kDefaultColour)));
@@ -14341,18 +14341,18 @@ site	src/game/menu/item_use.cpp	253	at_global	-	at::kItemFlags	0x656b38	data	gam
 site	src/game/menu/master_quit.cpp	68	abs_call	via=SH_AT	rest_2d::at::kMemberPanel	0x585dc0	code	game	engine	call	MasterPanel_DrawMember	-	SH_AT(void (__cdecl*)(U, U, U, U), rest_2d::at::kMemberPanel.v)(x, y, member, row);
 site	src/game/menu/master_quit.cpp	71	abs_call	via=SH_AT	rest_2d::at::kMemberLabel	0x585be0	code	game	engine	call	MasterPanel_DrawStats	-	void MemberLabel(U x, U y, U member) { SH_AT(void (__cdecl*)(U, U, U), rest_2d::at::kMemberLabel.v)(x, y, member); }
 site	src/game/menu/master_quit.cpp	73	abs_call	via=SH_AT	rest_2d::at::kPromptBox	0x586160	code	game	engine	call	Menu_DrawPanelBox	-	void PromptBox(U x, U y, U w, U h, U style) { SH_AT(void (__cdecl*)(U, U, U, U, U), rest_2d::at::kPromptBox.v)(x, y, w, h, style); }
-site	src/game/menu/master_quit.cpp	78	at_global	-	rest_2d::at::kMasterMessages	0x6644e8	data	game	engine	base_helper	-	-	return static_cast<unsigned short>(Word(move_script::At(::bof3::Img(rest_2d::at::kMasterMessages.v) + 2u * AreaW0c_TailSub)) + k);
+site	src/game/menu/master_quit.cpp	78	at_global	-	rest_2d::at::kMasterMessages	0x6644e8	data	game	engine	base_helper	-	-	return static_cast<unsigned short>(Word(move_script::At(::bof3::Img(rest_2d::at::kMasterMessages.v) + 2u * FieldTail_Arg)) + k);
 site	src/game/menu/master_quit.cpp	121	at_global	-	rest_2d::at::kMessagePools	0x803580	data	game	engine	base_helper	-	-	const unsigned word = Word(move_script::At(::bof3::Img(rest_2d::at::kMessagePools.v) + 2 * (message & 0xFFFF)));
 site	src/game/menu/master_quit.cpp	122	at_global	-	rest_2d::at::kMessagePools	0x803580	data	game	engine	base_helper	-	-	return move_script::At(::bof3::Img(rest_2d::at::kMessagePools.v) + word);
 site	src/game/menu/master_quit.cpp	132	addr_eq	==	bof3::addr::Text_DrawAt	0x516b30	code	game	engine	-	Text_DrawAt	-	if (target == bof3::addr::Text_DrawAt) return SH_CALL(Text_DrawAt)(0x1B, 0x13, 0, 0xFF, MessageText(message));
 site	src/game/menu/master_quit.cpp	139	addr_eq	==	bof3::addr::Menu_DrawHand	0x5905d0	code	game	engine	-	Menu_DrawHand	-	if (target == bof3::addr::Menu_DrawHand) {
-site	src/game/menu/master_quit.cpp	219	at_global	-	rest_2d::at::kMasterStats	0x664370	data	game	engine	base_helper	Master_GrowthBias	-	for (unsigned k = 0; k < 6; ++k) r[0x89 + k] = BRest2d(::bof3::Img(rest_2d::at::kMasterStats.v) + 6u * AreaW0c_TailSub + k);
+site	src/game/menu/master_quit.cpp	219	at_global	-	rest_2d::at::kMasterStats	0x664370	data	game	engine	base_helper	Master_GrowthBias	-	for (unsigned k = 0; k < 6; ++k) r[0x89 + k] = BRest2d(::bof3::Img(rest_2d::at::kMasterStats.v) + 6u * FieldTail_Arg + k);
 site	src/game/menu/master_quit.cpp	243	at_global	-	rest_2d::at::kMasterMessages	0x6644e8	data	game	engine	base_helper	-	-	SH_CALL(Msg_OpenScript)(static_cast<unsigned short>(Word(move_script::At(::bof3::Img(rest_2d::at::kMasterMessages.v) + 2u * master)) + 7));
 site	src/game/menu/master_quit.cpp	305	at_global	-	rest_2d::at::kMasterMessages	0x6644e8	data	game	engine	base_helper	-	-	SH_CALL(Msg_OpenScript)(static_cast<unsigned short>(Word(move_script::At(::bof3::Img(rest_2d::at::kMasterMessages.v) + 2u * master)) + 9));
-site	src/game/menu/master_quit.cpp	371	at_global	-	rest_2d::at::kMasterSkills	0x6642a4	data	game	engine	base_helper	Master_AbilityGrants	-	const U pair = ::bof3::Img(rest_2d::at::kMasterSkills.v) + 2 * (6u * AreaW0c_TailSub + i);
-site	src/game/menu/master_quit.cpp	378	at_global	-	rest_2d::at::kMasterSkills	0x6642a4	data	game	engine	base_helper	Master_AbilityGrants	-	const unsigned char taught = BRest2d(::bof3::Img(rest_2d::at::kMasterSkills.v) + 2 * (6u * AreaW0c_TailSub + i) + 1);
+site	src/game/menu/master_quit.cpp	371	at_global	-	rest_2d::at::kMasterSkills	0x6642a4	data	game	engine	base_helper	Master_AbilityGrants	-	const U pair = ::bof3::Img(rest_2d::at::kMasterSkills.v) + 2 * (6u * FieldTail_Arg + i);
+site	src/game/menu/master_quit.cpp	378	at_global	-	rest_2d::at::kMasterSkills	0x6642a4	data	game	engine	base_helper	Master_AbilityGrants	-	const unsigned char taught = BRest2d(::bof3::Img(rest_2d::at::kMasterSkills.v) + 2 * (6u * FieldTail_Arg + i) + 1);
 site	src/game/menu/master_quit.cpp	379	at_global	-	rest_2d::at::kAbilityRecords	0x65c4c8	data	game	engine	base_helper	Ability_Records	-	const U from = ::bof3::Img(rest_2d::at::kAbilityRecords.v) + 0x18u * taught;
-site	src/game/menu/master_quit.cpp	424	at_global	-	rest_2d::at::kMasterLeavePose	0x66459c	data	game	engine	base_helper	-	-	const unsigned char pose = BRest2d(::bof3::Img(rest_2d::at::kMasterLeavePose.v) + AreaW0c_TailSub);
+site	src/game/menu/master_quit.cpp	424	at_global	-	rest_2d::at::kMasterLeavePose	0x66459c	data	game	engine	base_helper	-	-	const unsigned char pose = BRest2d(::bof3::Img(rest_2d::at::kMasterLeavePose.v) + FieldTail_Arg);
 site	src/game/menu/master_quit.cpp	426	at_global	-	rest_2d::at::kScriptObject	0x90384b	data	game	engine	base_helper	-	-	const U sprite = RecordChecked(::bof3::Img(Sprite_Objects_addr), 0xA4, 30, BRest2d(::bof3::Img(rest_2d::at::kScriptObject.v)), " ",
 site	src/game/menu/master_quit.cpp	451	code_const	gen_func	bof3::addr::MasterGrant_Step1Member	0x5873c0	code	game	engine	call	MasterGrant_Step1Member	-	Cheats_Need(Cheats_MastersTeachNow(), bof3::addr::MasterGrant_Step1Member, " ", " ");
 site	src/game/menu/master_talk.cpp	117	at_global	-	rest_2c::at::kPacketNext	0x7e0670	data	game	engine	base_helper	Gfx_PacketNext	-	PutL(::bof3::Img(rest_2c::at::kPacketNext.v), Key(rect + 8));
@@ -14385,14 +14385,14 @@ site	src/game/menu/master_talk_2.cpp	110	at_global	-	rest_2c::at::kRecords	0x903
 site	src/game/menu/master_talk_2.cpp	127	abs_call	via=SH_AT	rest_2d::at::kMemberPanel	0x585dc0	code	game	engine	call	MasterPanel_DrawMember	-	SH_AT(void (__cdecl*)(U, U, U, U), rest_2d::at::kMemberPanel.v)(x, y, member, row);
 site	src/game/menu/master_talk_2.cpp	130	abs_call	via=SH_AT	rest_2d::at::kMemberLabel	0x585be0	code	game	engine	call	MasterPanel_DrawStats	-	void MemberLabel(U x, U y, U member) { SH_AT(void (__cdecl*)(U, U, U), rest_2d::at::kMemberLabel.v)(x, y, member); }
 site	src/game/menu/master_talk_2.cpp	132	abs_call	via=SH_AT	rest_2d::at::kPromptBox	0x586160	code	game	engine	call	Menu_DrawPanelBox	-	void PromptBox(U x, U y, U w, U h, U style) { SH_AT(void (__cdecl*)(U, U, U, U, U), rest_2d::at::kPromptBox.v)(x, y, w, h, style); }
-site	src/game/menu/master_talk_2.cpp	137	at_global	-	rest_2d::at::kMasterMessages	0x6644e8	data	game	engine	base_helper	-	-	return static_cast<unsigned short>(Word(move_script::At(::bof3::Img(rest_2d::at::kMasterMessages.v) + 2u * AreaW0c_TailSub)) + k);
+site	src/game/menu/master_talk_2.cpp	137	at_global	-	rest_2d::at::kMasterMessages	0x6644e8	data	game	engine	base_helper	-	-	return static_cast<unsigned short>(Word(move_script::At(::bof3::Img(rest_2d::at::kMasterMessages.v) + 2u * FieldTail_Arg)) + k);
 site	src/game/menu/master_talk_2.cpp	170	at_global	-	rest_2d::at::kMessagePools	0x803580	data	game	engine	base_helper	-	-	const unsigned word = Word(move_script::At(::bof3::Img(rest_2d::at::kMessagePools.v) + 2 * (message & 0xFFFF)));
 site	src/game/menu/master_talk_2.cpp	171	at_global	-	rest_2d::at::kMessagePools	0x803580	data	game	engine	base_helper	-	-	return move_script::At(::bof3::Img(rest_2d::at::kMessagePools.v) + word);
 site	src/game/menu/master_talk_2.cpp	188	at_global	-	rest_2c::at::kFaceTable	0x6644b8	data	game	engine	base_helper	-	-	const U entry = ::bof3::Img(rest_2c::at::kFaceTable.v) + 4u * form;
-site	src/game/menu/master_talk_2.cpp	226	at_global	-	rest_2c::at::kIntroFlags	0x904657	data	game	engine	base_helper	-	-	if (SH_CALL(Flags_Test)(AtRest2c(::bof3::Img(rest_2c::at::kIntroFlags.v)), AreaW0c_TailSub) != 0) {
-site	src/game/menu/master_talk_2.cpp	245	at_global	-	rest_2c::at::kMetFlags	0x904654	data	game	engine	base_helper	-	-	SH_CALL(Flags_Set)(AtRest2c(::bof3::Img(rest_2c::at::kMetFlags.v)), AreaW0c_TailSub);
-site	src/game/menu/master_talk_2.cpp	256	at_global	-	rest_2c::at::kIntroFlags	0x904657	data	game	engine	base_helper	-	-	SH_CALL(Flags_Set)(AtRest2c(::bof3::Img(rest_2c::at::kIntroFlags.v)), AreaW0c_TailSub);
-site	src/game/menu/master_talk_2.cpp	326	abs_call	via=SH_AT	rest_2c::at::kPickAsk	0x5869a0	code	game	engine	call	MasterScreen_PickMember	-	SH_AT(void (__cdecl*)(unsigned, unsigned), rest_2c::at::kPickAsk.v)(MasterMessage(AreaW0c_TailSub, 0xF), 0);
+site	src/game/menu/master_talk_2.cpp	226	at_global	-	rest_2c::at::kIntroFlags	0x904657	data	game	engine	base_helper	-	-	if (SH_CALL(Flags_Test)(AtRest2c(::bof3::Img(rest_2c::at::kIntroFlags.v)), FieldTail_Arg) != 0) {
+site	src/game/menu/master_talk_2.cpp	245	at_global	-	rest_2c::at::kMetFlags	0x904654	data	game	engine	base_helper	-	-	SH_CALL(Flags_Set)(AtRest2c(::bof3::Img(rest_2c::at::kMetFlags.v)), FieldTail_Arg);
+site	src/game/menu/master_talk_2.cpp	256	at_global	-	rest_2c::at::kIntroFlags	0x904657	data	game	engine	base_helper	-	-	SH_CALL(Flags_Set)(AtRest2c(::bof3::Img(rest_2c::at::kIntroFlags.v)), FieldTail_Arg);
+site	src/game/menu/master_talk_2.cpp	326	abs_call	via=SH_AT	rest_2c::at::kPickAsk	0x5869a0	code	game	engine	call	MasterScreen_PickMember	-	SH_AT(void (__cdecl*)(unsigned, unsigned), rest_2c::at::kPickAsk.v)(MasterMessage(FieldTail_Arg, 0xF), 0);
 site	src/game/menu/menu.cpp	64	at_global	-	field_o::at::kTextScratch	0x904ba0	data	game	ui	base_helper	-	-	unsigned char* Buf() { return AtFieldO(::bof3::Img(field_o::at::kTextScratch)); }
 site	src/game/menu/menu.cpp	66	at_global	-	field_o::at::kTextScratch	0x904ba0	data	game	ui	base_helper	-	-	char* CBuf() { return reinterpret_cast<char*>(AtFieldO(::bof3::Img(field_o::at::kTextScratch))); }
 site	src/game/menu/menu.cpp	180	at_global	-	menu_windows::at::kPrintBuf	0x904ba0	data	game	ui	base_helper	-	-	char* PrintBufMenuWindows() { return reinterpret_cast<char*>(menu_windows::At(::bof3::Img(menu_windows::at::kPrintBuf.v))); }
@@ -15961,7 +15961,7 @@ site	src/game/rest_4c_callees.h	28	const_def	derived	at::kSecret	0x45c850	code	g
 site	src/game/rest_4c_callees.h	35	const_def	derived	at::kSetPolyF3	0x5a7570	code	game	rest	at	Gpu_SetPolyF3	-	constexpr ::bof3::image::CodeVa kSetPolyF3{bof3::addr::Gpu_SetPolyF3};
 site	src/game/rest_4c_callees.h	42	const_def	literal	at::kStep	0x939a3f	data	game	rest	at	Rest4c_Step	-	constexpr ::bof3::image::Va kStep{0x939A3F};
 site	src/game/rest_4c_callees.h	43	const_def	literal	at::kState	0x939a40	data	game	rest	at	Rest4b_BoardStep	-	constexpr ::bof3::image::Va kState{0x939A40};
-site	src/game/rest_4c_callees.h	47	const_def	literal	at::kTailState	0x9039f4	data	game	rest	at	AreaW0c_TailState	-	constexpr ::bof3::image::Va kTailState{0x9039F4};
+site	src/game/rest_4c_callees.h	47	const_def	literal	at::kTailState	0x9039f4	data	game	rest	at	FieldTail_State	-	constexpr ::bof3::image::Va kTailState{0x9039F4};
 site	src/game/rest_4c_callees.h	53	const_def	literal	at::kBet	0x675f88	data	game	rest	at	-	-	constexpr ::bof3::image::Va kBet{0x675F88};
 site	src/game/rest_4c_callees.h	54	const_def	literal	at::kCount	0x675f8c	data	game	rest	at	Rest4c_Count	-	constexpr ::bof3::image::Va kCount{0x675F8C};
 site	src/game/rest_4c_callees.h	58	const_def	literal	at::kMusic	0x675f90	data	game	rest	at	Rest4d_KeptTrack	-	constexpr ::bof3::image::Va kMusic{0x675F90};
@@ -16075,7 +16075,7 @@ site	src/game/save_menu_callees.h	66	const_def	literal	at::kFieldState	0x905d98	
 site	src/game/save_menu_callees.h	67	const_def	literal	at::kSpriteCurrent	0x937f88	data	game	ui	at	Sprite_Current	-	constexpr ::bof3::image::Va kSpriteCurrent{0x937F88};
 site	src/game/save_menu_callees.h	74	const_def	literal	at::kCondFlagsEnd	0x904030	data	game	ui	at	Cond_Flags+0xa0	-	constexpr ::bof3::image::Va kCondFlagsEnd{0x904030};
 site	src/game/save_menu_callees.h	78	const_def	literal	at::kCounters	0x903848	data	game	ui	at	-	-	constexpr ::bof3::image::Va kCounters{0x903848};
-site	src/game/save_menu_callees.h	79	const_def	literal	at::kPosition	0x8034e0	data	game	ui	at	Cond_ByteFA	-	constexpr ::bof3::image::Va kPosition{0x8034E0};
+site	src/game/save_menu_callees.h	79	const_def	literal	at::kPosition	0x8034e0	data	game	ui	at	Scenario_Chapter	-	constexpr ::bof3::image::Va kPosition{0x8034E0};
 site	src/game/save_menu_callees.h	83	const_def	literal	at::kGrowthTable	0x667248	data	game	ui	at	NewGame_GrowthRolls	-	constexpr ::bof3::image::Va kGrowthTable{0x667248};
 site	src/game/save_menu_callees.h	84	const_def	literal	at::kGrowthValues	0x667260	data	game	ui	at	NewGame_GrowthValues	-	constexpr ::bof3::image::Va kGrowthValues{0x667260};
 site	src/game/save_menu_callees.h	85	const_def	literal	at::kGrowth	0x903640	data	game	ui	at	-	-	constexpr ::bof3::image::Va kGrowth{0x903640};
@@ -16146,7 +16146,7 @@ site	src/game/scena_sc11_callees.h	25	const_def	literal	kVtable	0x661658	data	ga
 site	src/game/scena_sc12_callees.h	36	const_def	literal	at::kRun	0x8034e4	data	game	scenario	at	MoveScript_Var7	-	constexpr std::uint32_t kRun = 0x8034E4;
 site	src/game/scena_sc12_callees.h	39	const_def	literal	at::kCounters	0x903848	data	game	scenario	at	-	-	constexpr std::uint32_t kCounters = 0x903848;
 site	src/game/scena_sc12_callees.h	41	const_def	derived	at::kEffectSlot_addr	0x903850	data	game	scenario	at	SharedScratch	-	constexpr std::uint32_t kEffectSlot_addr = SharedScratch_addr;
-site	src/game/scena_sc12_callees.h	44	const_def	literal	at::kSelector	0x90412c	data	game	scenario	at	AreaW0b_PartySet	-	constexpr std::uint32_t kSelector = 0x90412C;
+site	src/game/scena_sc12_callees.h	44	const_def	literal	at::kSelector	0x90412c	data	game	scenario	at	PartySet_Current	-	constexpr std::uint32_t kSelector = 0x90412C;
 site	src/game/scena_sc12_callees.h	47	const_def	literal	at::kScriptFlags	0x9039a2	data	game	scenario	at	Field_ScriptFlags	-	constexpr std::uint32_t kScriptFlags = 0x9039A2;
 site	src/game/scena_sc12_callees.h	53	const_def	literal	at::kEffects	0x7e11e0	data	game	scenario	at	Effect_Objects	-	constexpr std::uint32_t kEffects = 0x7E11E0;
 site	src/game/scena_sc12_callees.h	60	const_def	literal	at::kTile	0x939a00	data	game	scenario	at	-	-	constexpr std::uint32_t kTile = 0x939A00;
@@ -16163,12 +16163,12 @@ site	src/game/scena_sc13_callees.h	54	const_def	literal	at::kScriptFlags	0x9039a
 site	src/game/scena_sc13_callees.h	58	const_def	literal	at::kMusicTrack	0x904131	data	game	scenario	at	Music_Track	-	constexpr std::uint32_t kMusicTrack = 0x904131;
 site	src/game/scena_sc13_callees.h	60	const_def	literal	at::kEffects	0x7e11e0	data	game	scenario	at	Effect_Objects	-	constexpr std::uint32_t kEffects = 0x7E11E0;
 site	src/game/scena_sc13_callees.h	62	const_def	literal	at::kSprites	0x7dee80	data	game	scenario	at	Sprite_Objects	-	constexpr std::uint32_t kSprites = 0x7DEE80;
-site	src/game/scena_sc13_callees.h	66	const_def	literal	at::kAngleFB	0x929ecc	data	game	scenario	at	Cond_AngleFB	-	constexpr std::uint32_t kAngleFB = 0x929ECC;
+site	src/game/scena_sc13_callees.h	66	const_def	literal	at::kAngleFB	0x929ecc	data	game	scenario	at	Camera_Yaw	-	constexpr std::uint32_t kAngleFB = 0x929ECC;
 site	src/game/scena_sc13_callees.h	75	const_def	literal	at::kKind2X	0x905e64	data	game	scenario	at	Field_Kind2X	-	constexpr std::uint32_t kKind2X = 0x905E64;
 site	src/game/scena_sc13_callees.h	86	const_def	literal	at::kTrio	0x802d40	data	game	scenario	at	Party_Members	-	constexpr std::uint32_t kTrio = 0x802D40;
 site	src/game/scena_sc13_callees.h	89	const_def	literal	at::kLeaderName	0x802dc9	data	game	scenario	at	Party_Members+0x89	-	constexpr std::uint32_t kLeaderName = 0x802DC9;
 site	src/game/scena_sc13_callees.h	93	const_def	literal	at::kEffectArg	0x669744	data	game	scenario	at	MoveScript_EffectArg	-	constexpr std::uint32_t kEffectArg = 0x669744;
-site	src/game/scena_sc13_callees.h	94	const_def	literal	at::kPendingKind	0x9039f3	data	game	scenario	at	AreaW0a_TailKind	-	constexpr std::uint32_t kPendingKind = 0x9039F3;
+site	src/game/scena_sc13_callees.h	94	const_def	literal	at::kPendingKind	0x9039f3	data	game	scenario	at	FieldTail_Kind	-	constexpr std::uint32_t kPendingKind = 0x9039F3;
 site	src/game/scena_sc13_callees.h	95	const_def	literal	at::kInputHeld	0x7e1be8	data	game	scenario	at	Input_Held	-	constexpr std::uint32_t kInputHeld = 0x7E1BE8;
 site	src/game/scena_sc13_callees.h	96	const_def	literal	at::kInputPressed	0x7e1bec	data	game	scenario	at	Input_Pressed	-	constexpr std::uint32_t kInputPressed = 0x7E1BEC;
 site	src/game/scena_sc13_callees.h	97	const_def	literal	at::kCaptionText	0x803580	data	game	scenario	at	-	-	constexpr std::uint32_t kCaptionText = 0x803580;
@@ -16239,7 +16239,7 @@ site	src/game/scena_sc3_callees.h	41	const_def	literal	at::kScriptFlags	0x9039a2
 site	src/game/scena_sc3_callees.h	42	const_def	literal	at::kScriptFlagsHi	0x9039a3	data	game	scenario	at	Field_ScriptFlags+0x1	-	constexpr std::uint32_t kScriptFlagsHi = 0x9039A3;
 site	src/game/scena_sc3_callees.h	45	const_def	literal	at::kMessage	0x7dee48	data	game	scenario	at	-	-	constexpr std::uint32_t kMessage = 0x7DEE48;
 site	src/game/scena_sc3_callees.h	46	const_def	literal	at::kPendingKind	0x937f98	data	game	scenario	at	Area_EnterTransition	-	constexpr std::uint32_t kPendingKind = 0x937F98;
-site	src/game/scena_sc3_callees.h	57	const_def	literal	at::kPitch	0x929ecc	data	game	scenario	at	Cond_AngleFB	-	constexpr std::uint32_t kPitch = 0x929ECC;
+site	src/game/scena_sc3_callees.h	57	const_def	literal	at::kPitch	0x929ecc	data	game	scenario	at	Camera_Yaw	-	constexpr std::uint32_t kPitch = 0x929ECC;
 site	src/game/scena_sc3_callees.h	66	const_def	literal	at::kMemberCount2	0x929ec2	data	game	scenario	at	-	-	constexpr std::uint32_t kMemberCount2 = 0x929EC2;
 site	src/game/scena_sc3_callees.h	69	const_def	literal	at::kMembers	0x802d40	data	game	scenario	at	Party_Members	-	constexpr std::uint32_t kMembers = 0x802D40;
 site	src/game/scena_sc3_callees.h	90	const_def	literal	at::kQuake4	0x660ffc	data	game	scenario	at	Scena04_Quake	-	constexpr std::uint32_t kQuake4 = 0x660FFC;
@@ -16277,7 +16277,7 @@ site	src/game/scena_sc6_callees.h	60	const_def	literal	at::kPartyBytes	0x904062	
 site	src/game/scena_sc6_callees.h	61	const_def	literal	at::kPartyList2	0x904065	data	game	scenario	at	Cond_Flags+0xd5	-	constexpr std::uint32_t kPartyList2 = 0x904065;
 site	src/game/scena_sc6_callees.h	64	const_def	literal	at::kScriptFlags	0x9039a2	data	game	scenario	at	Field_ScriptFlags	-	constexpr std::uint32_t kScriptFlags = 0x9039A2;
 site	src/game/scena_sc6_callees.h	71	const_def	literal	at::kEffects	0x7e11e0	data	game	scenario	at	Effect_Objects	-	constexpr std::uint32_t kEffects = 0x7E11E0;
-site	src/game/scena_sc6_callees.h	75	const_def	literal	at::kAngle2	0x929ecc	data	game	scenario	at	Cond_AngleFB	-	constexpr std::uint32_t kAngle2 = 0x929ECC;
+site	src/game/scena_sc6_callees.h	75	const_def	literal	at::kAngle2	0x929ecc	data	game	scenario	at	Camera_Yaw	-	constexpr std::uint32_t kAngle2 = 0x929ECC;
 site	src/game/scena_sc6_callees.h	87	const_def	literal	at::kBank7DEE44	0x7dee44	data	game	scenario	at	-	-	constexpr std::uint32_t kBank7DEE44 = 0x7DEE44;
 site	src/game/scena_sc6_callees.h	88	const_def	literal	at::kCharRecords	0x903a70	data	game	scenario	at	CharacterRecords	-	constexpr std::uint32_t kCharRecords = 0x903A70;
 site	src/game/scena_sc6_callees.h	90	const_def	literal	at::kEffectState	0x66972c	data	game	scenario	at	Character_IndexById	-	constexpr std::uint32_t kEffectState = 0x66972C;
@@ -16308,7 +16308,7 @@ site	src/game/scena_sc7_callees.h	47	const_def	literal	at::kScriptFlags	0x9039a2
 site	src/game/scena_sc7_callees.h	48	const_def	literal	at::kScriptFlagsHi	0x9039a3	data	game	scenario	at	Field_ScriptFlags+0x1	-	constexpr std::uint32_t kScriptFlagsHi = 0x9039A3;
 site	src/game/scena_sc7_callees.h	51	const_def	literal	at::kMessage	0x7dee48	data	game	scenario	at	-	-	constexpr std::uint32_t kMessage = 0x7DEE48;
 site	src/game/scena_sc7_callees.h	63	const_def	literal	at::kFocusObject	0x903804	data	game	scenario	at	AreaW1a_FocusObject	-	constexpr std::uint32_t kFocusObject = 0x903804;
-site	src/game/scena_sc7_callees.h	66	const_def	literal	at::kPitch	0x929ecc	data	game	scenario	at	Cond_AngleFB	-	constexpr std::uint32_t kPitch = 0x929ECC;
+site	src/game/scena_sc7_callees.h	66	const_def	literal	at::kPitch	0x929ecc	data	game	scenario	at	Camera_Yaw	-	constexpr std::uint32_t kPitch = 0x929ECC;
 site	src/game/scena_sc7_callees.h	72	const_def	literal	at::kEffectArg	0x669744	data	game	scenario	at	MoveScript_EffectArg	-	constexpr std::uint32_t kEffectArg = 0x669744;
 site	src/game/scena_sc7_callees.h	73	const_def	literal	at::kDrawPool	0x9039f0	data	game	scenario	at	ScenaSc7_DrawPool	-	constexpr std::uint32_t kDrawPool = 0x9039F0;
 site	src/game/scena_sc7_callees.h	74	const_def	literal	at::kTextRecords	0x904ce0	data	game	scenario	at	Text_Records	-	constexpr std::uint32_t kTextRecords = 0x904CE0;
@@ -16328,11 +16328,11 @@ site	src/game/scena_sc9a_callees.h	34	const_def	literal	at::kRun	0x8034e4	data	g
 site	src/game/scena_sc9a_callees.h	36	const_def	literal	at::kTimer	0x8034e6	data	game	scenario	at	MoveScript_PartyRecords+0x66	-	constexpr std::uint32_t kTimer = 0x8034E6;
 site	src/game/scena_sc9a_callees.h	38	const_def	literal	at::kCounters	0x903848	data	game	scenario	at	-	-	constexpr std::uint32_t kCounters = 0x903848;
 site	src/game/scena_sc9a_callees.h	40	const_def	derived	at::kEffectSlot_addr	0x903850	data	game	scenario	at	SharedScratch	-	constexpr std::uint32_t kEffectSlot_addr = SharedScratch_addr;
-site	src/game/scena_sc9a_callees.h	44	const_def	literal	at::kSelector	0x90412c	data	game	scenario	at	AreaW0b_PartySet	-	constexpr std::uint32_t kSelector = 0x90412C;
+site	src/game/scena_sc9a_callees.h	44	const_def	literal	at::kSelector	0x90412c	data	game	scenario	at	PartySet_Current	-	constexpr std::uint32_t kSelector = 0x90412C;
 site	src/game/scena_sc9a_callees.h	47	const_def	literal	at::kScriptFlags	0x9039a2	data	game	scenario	at	Field_ScriptFlags	-	constexpr std::uint32_t kScriptFlags = 0x9039A2;
 site	src/game/scena_sc9a_callees.h	48	const_def	literal	at::kScriptFlags2	0x905ba4	data	game	scenario	at	Field_ScriptFlags2	-	constexpr std::uint32_t kScriptFlags2 = 0x905BA4;
 site	src/game/scena_sc9a_callees.h	55	const_def	literal	at::kEffects	0x7e11e0	data	game	scenario	at	Effect_Objects	-	constexpr std::uint32_t kEffects = 0x7E11E0;
-site	src/game/scena_sc9a_callees.h	59	const_def	literal	at::kAngleFB	0x929ecc	data	game	scenario	at	Cond_AngleFB	-	constexpr std::uint32_t kAngleFB = 0x929ECC;
+site	src/game/scena_sc9a_callees.h	59	const_def	literal	at::kAngleFB	0x929ecc	data	game	scenario	at	Camera_Yaw	-	constexpr std::uint32_t kAngleFB = 0x929ECC;
 site	src/game/scena_sc9a_callees.h	71	const_def	literal	at::kPartyList	0x904062	data	game	scenario	at	Cond_Flags+0xd2	-	constexpr std::uint32_t kPartyList = 0x904062;
 site	src/game/scena_sc9a_callees.h	85	const_def	derived	at::kPartyPass	0x533e50	code	game	scenario	at	Party_HealJoined	-	constexpr ::bof3::image::CodeVa kPartyPass{bof3::addr::Party_HealJoined};
 site	src/game/scena_sc9a_callees.h	86	const_def	derived	at::kPartyPlace	0x532ed0	code	game	scenario	at	Party_PlaceForBattle	-	constexpr ::bof3::image::CodeVa kPartyPlace{bof3::addr::Party_PlaceForBattle};
@@ -16344,7 +16344,7 @@ site	src/game/scena_sc9b_callees.h	39	const_def	derived	at::kEffectSlot_addr	0x9
 site	src/game/scena_sc9b_callees.h	42	const_def	literal	at::kRow657	0x904657	data	game	scenario	at	-	-	constexpr std::uint32_t kRow657 = 0x904657;
 site	src/game/scena_sc9b_callees.h	45	const_def	literal	at::kScriptFlags	0x9039a2	data	game	scenario	at	Field_ScriptFlags	-	constexpr std::uint32_t kScriptFlags = 0x9039A2;
 site	src/game/scena_sc9b_callees.h	53	const_def	literal	at::kEffects	0x7e11e0	data	game	scenario	at	Effect_Objects	-	constexpr std::uint32_t kEffects = 0x7E11E0;
-site	src/game/scena_sc9b_callees.h	57	const_def	literal	at::kAngleFB	0x929ecc	data	game	scenario	at	Cond_AngleFB	-	constexpr std::uint32_t kAngleFB = 0x929ECC;
+site	src/game/scena_sc9b_callees.h	57	const_def	literal	at::kAngleFB	0x929ecc	data	game	scenario	at	Camera_Yaw	-	constexpr std::uint32_t kAngleFB = 0x929ECC;
 site	src/game/scena_sc9b_callees.h	70	const_def	literal	at::kKind2ZHigh	0x905e62	data	game	scenario	at	Field_Kind2Z+0x2	-	constexpr std::uint32_t kKind2ZHigh = 0x905E62;
 site	src/game/scena_sc9b_callees.h	87	const_def	literal	at::kTally	0x903a10	data	game	scenario	at	-	-	constexpr std::uint32_t kTally = 0x903A10;
 site	src/game/scena_sc9b_callees.h	90	const_def	literal	at::kTextRecords	0x904ce0	data	game	scenario	at	Text_Records	-	constexpr std::uint32_t kTextRecords = 0x904CE0;
@@ -16684,9 +16684,9 @@ site	src/game/scenario/scena_03.cpp	115	abs_call	via=SH_AT	scena_sc3::kEventObjF
 site	src/game/scenario/scena_03.cpp	527	raw_literal	-	0x5E0000	0x5e0000	data	game	scenario	-	-	aligned_8000	Field_Kind2X = 0x5E0000;
 site	src/game/scenario/scena_03.cpp	719	raw_literal	-	0x610000	0x610000	data	game	scenario	call	-	aligned_8000	ChangeArea(0x32, 0xB0000, 0x610000, 5);
 site	src/game/scenario/scena_03.cpp	1003	code_literal	literal	0x510000	0x510000	code	game	scenario	call	-	aligned_8000	ChangeArea(0x63, 0x230000, 0x510000, 0x85);
-site	src/game/scenario/scena_03.cpp	1011	at_global	-	scena_sc3::at::kPitch	0x929ecc	data	game	scenario	base_helper	Cond_AngleFB	-	const std::int32_t y = Camera_Angles[1], z = S16(::bof3::Img(scena_sc3::at::kPitch));
+site	src/game/scenario/scena_03.cpp	1011	at_global	-	scena_sc3::at::kPitch	0x929ecc	data	game	scenario	base_helper	Camera_Yaw	-	const std::int32_t y = Camera_Angles[1], z = S16(::bof3::Img(scena_sc3::at::kPitch));
 site	src/game/scenario/scena_03.cpp	1024	code_literal	literal	0x4F0000	0x4f0000	code	game	scenario	-	-	aligned_8000	rv::As<records::EffectObject>(e)->z = 0x4F0000;
-site	src/game/scenario/scena_03.cpp	1034	at_global	-	scena_sc3::at::kPitch	0x929ecc	data	game	scenario	base_helper	Cond_AngleFB	-	const std::int32_t y = Camera_Angles[1], z = S16(::bof3::Img(scena_sc3::at::kPitch));
+site	src/game/scenario/scena_03.cpp	1034	at_global	-	scena_sc3::at::kPitch	0x929ecc	data	game	scenario	base_helper	Camera_Yaw	-	const std::int32_t y = Camera_Angles[1], z = S16(::bof3::Img(scena_sc3::at::kPitch));
 site	src/game/scenario/scena_03.cpp	1218	code_literal	literal	0x4A0000	0x4a0000	code	game	scenario	-	-	aligned_8000	Field_Kind2Z = 0x4A0000;
 site	src/game/scenario/scena_03.cpp	1438	addr_eq	!=	0x5C0000	0x5c0000	code	game	scenario	-	-	aligned_8000	if (!Near(Hi(z), 7, 2) || x != 0x5C0000) return 0;
 site	src/game/scenario/scena_03.cpp	1449	addr_eq	!=	0x418000	0x418000	code	game	scenario	-	-	aligned_8000	if (z != 0x418000 || !Near(Hi(x), 0x20, 4)) return 0;
@@ -16700,11 +16700,11 @@ site	src/game/scenario/scena_04_2.cpp	69	at_global	-	scena_sc3::at::kScriptFlags
 site	src/game/scenario/scena_04_2.cpp	88	abs_call	via=SH_AT	scena_sc3::kPartyRestore	0x533e50	code	game	scenario	call	Party_HealJoined	include	void PartyRestore() { SH_AT(void (__cdecl*)(), scena_sc3::kPartyRestore.v)(); }
 site	src/game/scenario/scena_04_2.cpp	90	abs_call	via=SH_AT	scena_sc3::kStatusBit80	0x56d6f0	code	game	scenario	call	Field_SetStatus80	include	void StatusBit80() { SH_AT(void (__cdecl*)(), scena_sc3::kStatusBit80.v)(); }
 site	src/game/scenario/scena_04_2.cpp	93	abs_call	via=SH_AT	scena_sc3::kCellFind	0x56d800	code	game	scenario	call	Field_CellTriggerAt	include	return static_cast<unsigned char>(SH_AT(std::uint32_t (__cdecl*)(unsigned char*, unsigned, int, int), scena_sc3::kCellFind.v)(At(records), n, x, z));
-site	src/game/scenario/scena_04_2.cpp	143	at_global	-	scena_sc3::at::kPitch	0x929ecc	data	game	scenario	base_helper	Cond_AngleFB	-	const std::int32_t third = pitch ? S16(::bof3::Img(scena_sc3::at::kPitch)) : c;
+site	src/game/scenario/scena_04_2.cpp	143	at_global	-	scena_sc3::at::kPitch	0x929ecc	data	game	scenario	base_helper	Camera_Yaw	-	const std::int32_t third = pitch ? S16(::bof3::Img(scena_sc3::at::kPitch)) : c;
 site	src/game/scenario/scena_04_2.cpp	185	code_literal	literal	0x4E0000	0x4e0000	code	game	scenario	-	-	aligned_8000	Field_Kind2X = 0x4E0000;
 site	src/game/scenario/scena_04_2.cpp	208	raw_literal	-	0x850000	0x850000	data	game	scenario	-	-	aligned_8000	Field_Kind2X = 0x850000;
 site	src/game/scenario/scena_04_2.cpp	457	at_global	-	scena_sc3::at::kMembers	0x802d40	data	game	scenario	base_helper	Party_Members	-	unsigned char& b = Byte(::bof3::Img(scena_sc3::at::kMembers) + i * scena_sc3::at::kMemberStride + 0x24);
-site	src/game/scenario/scena_04_2.cpp	461	at_global	-	scena_sc3::at::kPitch	0x929ecc	data	game	scenario	base_helper	Cond_AngleFB	-	const std::int32_t y = Camera_Angles[1], z = S16(::bof3::Img(scena_sc3::at::kPitch));
+site	src/game/scenario/scena_04_2.cpp	461	at_global	-	scena_sc3::at::kPitch	0x929ecc	data	game	scenario	base_helper	Camera_Yaw	-	const std::int32_t y = Camera_Angles[1], z = S16(::bof3::Img(scena_sc3::at::kPitch));
 site	src/game/scenario/scena_04_2.cpp	533	at_global	-	scena_sc3::at::kQuake4	0x660ffc	data	game	scenario	base_helper	Scena04_Quake	-	const std::int32_t d = static_cast<signed char>(Byte(::bof3::Img(scena_sc3::at::kQuake4) + (t & 3)));
 site	src/game/scenario/scena_04_2.cpp	671	raw_literal	-	0x6C0000	0x6c0000	data	game	scenario	call	-	aligned_8000	ChangeArea(0x28, 0x6C0000, 0x70000, 0);
 site	src/game/scenario/scena_04_2.cpp	678	code_literal	literal	0x420000	0x420000	code	game	scenario	call	-	aligned_8000	ChangeArea(0x28, 0x420000, 0x60000, 0);
@@ -16790,10 +16790,10 @@ site	src/game/scenario/scena_06_3.cpp	627	code_literal	literal	0x598000	0x598000
 site	src/game/scenario/scena_06_3.cpp	631	at_global	-	scena_sc6::at::kTimer	0x8034e6	data	game	scenario	base_helper	MoveScript_PartyRecords+0x66	-	const std::uint16_t t = W(::bof3::Img(scena_sc6::at::kTimer));
 site	src/game/scenario/scena_06_3.cpp	632	at_global	-	scena_sc6::at::kTimer	0x8034e6	data	game	scenario	base_helper	MoveScript_PartyRecords+0x66	-	W(::bof3::Img(scena_sc6::at::kTimer)) = static_cast<std::uint16_t>(t - 1);
 site	src/game/scenario/scena_06_3.cpp	732	raw_literal	-	0x718000	0x718000	data	game	scenario	call	Gfx_VramShadow+0x4e0bc	aligned_8000	ChangeArea(0x2F, 0x718000, 0x90000, 0x80);
-site	src/game/scenario/scena_06_3.cpp	759	at_global	-	scena_sc6::at::kAngle2	0x929ecc	data	game	scenario	base_helper	Cond_AngleFB	-	Place(0x13, -0x3B5, Camera_Angles[1], Angle(::bof3::Img(scena_sc6::at::kAngle2)), 0x1E);
-site	src/game/scenario/scena_06_3.cpp	777	at_global	-	scena_sc6::at::kAngle2	0x929ecc	data	game	scenario	base_helper	Cond_AngleFB	-	Place(0x13, -0x2AA, Camera_Angles[1], Angle(::bof3::Img(scena_sc6::at::kAngle2)), 0x1E);
-site	src/game/scenario/scena_06_3.cpp	792	at_global	-	scena_sc6::at::kAngle2	0x929ecc	data	game	scenario	base_helper	Cond_AngleFB	-	Place(0x13, 0, Camera_Angles[1], Angle(::bof3::Img(scena_sc6::at::kAngle2)), 2);
-site	src/game/scenario/scena_06_3.cpp	798	at_global	-	scena_sc6::at::kAngle2	0x929ecc	data	game	scenario	base_helper	Cond_AngleFB	-	Place(0x13, -0x2AA, Camera_Angles[1], Angle(::bof3::Img(scena_sc6::at::kAngle2)), 0x78);
+site	src/game/scenario/scena_06_3.cpp	759	at_global	-	scena_sc6::at::kAngle2	0x929ecc	data	game	scenario	base_helper	Camera_Yaw	-	Place(0x13, -0x3B5, Camera_Angles[1], Angle(::bof3::Img(scena_sc6::at::kAngle2)), 0x1E);
+site	src/game/scenario/scena_06_3.cpp	777	at_global	-	scena_sc6::at::kAngle2	0x929ecc	data	game	scenario	base_helper	Camera_Yaw	-	Place(0x13, -0x2AA, Camera_Angles[1], Angle(::bof3::Img(scena_sc6::at::kAngle2)), 0x1E);
+site	src/game/scenario/scena_06_3.cpp	792	at_global	-	scena_sc6::at::kAngle2	0x929ecc	data	game	scenario	base_helper	Camera_Yaw	-	Place(0x13, 0, Camera_Angles[1], Angle(::bof3::Img(scena_sc6::at::kAngle2)), 2);
+site	src/game/scenario/scena_06_3.cpp	798	at_global	-	scena_sc6::at::kAngle2	0x929ecc	data	game	scenario	base_helper	Camera_Yaw	-	Place(0x13, -0x2AA, Camera_Angles[1], Angle(::bof3::Img(scena_sc6::at::kAngle2)), 0x78);
 site	src/game/scenario/scena_06_3.cpp	805	abs_call	via=SH_AT	scena_sc6::at::kKeyItemPut	0x591900	code	game	scenario	call	KeyItem_Add	-	SH_AT(ByteFn, scena_sc6::at::kKeyItemPut.v)(4);
 site	src/game/scenario/scena_06_3.cpp	812	at_global	-	scena_sc6::at::kCharRecords	0x903a70	data	game	scenario	base_helper	CharacterRecords	-	B(::bof3::Img(scena_sc6::at::kCharRecords) + scena_sc6::at::kCharStride * member6 + 0xB) |= 1;
 site	src/game/scenario/scena_06_3.cpp	1067	code_literal	literal	0x520000	0x520000	code	game	scenario	call	PartyAction7_CellPickup	symbol	ChangeArea(0x5E, 0x520000, 0x330000, 0x8E);
@@ -16803,8 +16803,8 @@ site	src/game/scenario/scena_06_3.cpp	1445	abs_call	via=SH_AT	scena_sc6::at::kSo
 site	src/game/scenario/scena_06_3.cpp	1571	at_global	-	scena_sc6::at::kBank7DEE44	0x7dee44	data	game	scenario	base_helper	-	-	if ((B(::bof3::Img(scena_sc6::at::kBank7DEE44)) & 2) == 0) return;
 site	src/game/scenario/scena_06_3.cpp	1749	at_global	-	scena_sc6::at::kPartyBytes	0x904062	data	game	scenario	base_helper	Cond_Flags+0xd2	-	if (B(::bof3::Img(scena_sc6::at::kPartyBytes) + k) == 0) MemberEffect(::bof3::Img(Party_Members_addr) + scena_sc6::at::kObjStride * k, 3, ::bof3::Img(scena_sc6:
 site	src/game/scenario/scena_06_3.cpp	1749	at_global	-	scena_sc6::at::kPartyBytes	0x904062	data	game	scenario	base_helper	Cond_Flags+0xd2	-	if (B(::bof3::Img(scena_sc6::at::kPartyBytes) + k) == 0) MemberEffect(::bof3::Img(Party_Members_addr) + scena_sc6::at::kObjStride * k, 3, ::bof3::Img(scena_sc6:
-site	src/game/scenario/scena_06_3.cpp	1870	at_global	-	scena_sc6::at::kAngle2	0x929ecc	data	game	scenario	base_helper	Cond_AngleFB	-	Place(0x13, -0x32E, Camera_Angles[1], Angle(::bof3::Img(scena_sc6::at::kAngle2)), 0x50);
-site	src/game/scenario/scena_06_3.cpp	1877	at_global	-	scena_sc6::at::kAngle2	0x929ecc	data	game	scenario	base_helper	Cond_AngleFB	-	Place(0x13, -0x2AA, Camera_Angles[1], Angle(::bof3::Img(scena_sc6::at::kAngle2)), 0x28);
+site	src/game/scenario/scena_06_3.cpp	1870	at_global	-	scena_sc6::at::kAngle2	0x929ecc	data	game	scenario	base_helper	Camera_Yaw	-	Place(0x13, -0x32E, Camera_Angles[1], Angle(::bof3::Img(scena_sc6::at::kAngle2)), 0x50);
+site	src/game/scenario/scena_06_3.cpp	1877	at_global	-	scena_sc6::at::kAngle2	0x929ecc	data	game	scenario	base_helper	Camera_Yaw	-	Place(0x13, -0x2AA, Camera_Angles[1], Angle(::bof3::Img(scena_sc6::at::kAngle2)), 0x28);
 site	src/game/scenario/scena_06_3.cpp	1944	at_global	-	scena_sc6::at::kTextRecords	0x904ce0	data	game	scenario	base_helper	Text_Records	-	Gift(1, ::bof3::Img(CharacterRecords_addr) + 0x47c + 0x12, 0x20, ::bof3::Img(scena_sc6::at::kTextRecords), 0x94, 0x22);
 site	src/game/scenario/scena_06_3.cpp	1953	at_global	-	scena_sc6::at::kTextRecords	0x904ce0	data	game	scenario	base_helper	Text_Records	-	Gift(2, ::bof3::Img(CharacterRecords_addr) + 0x47c + 0x15, 0x25, ::bof3::Img(scena_sc6::at::kTextRecords) + 0x20, 0x95, 0x23);
 site	src/game/scenario/scena_06_3.cpp	2009	code_literal	literal	0x530000	0x530000	code	game	scenario	call	-	aligned_8000	ChangeArea(0x3C, 0x2F0000, 0x530000, 0x80);
@@ -16841,16 +16841,16 @@ site	src/game/scenario/scena_07_2.cpp	389	at_global	-	scena_sc7::at::kSlot_addr	
 site	src/game/scenario/scena_07_2.cpp	401	at_global	-	scena_sc7::at::kSlot_addr	0x903850	data	game	scenario	base_helper	SharedScratch	-	if (TakeInto(::bof3::Img(scena_sc7::at::kSlot_addr)) == 0xFF) return;
 site	src/game/scenario/scena_07_2.cpp	413	at_global	-	scena_sc7::at::kSlot_addr	0x903850	data	game	scenario	base_helper	SharedScratch	-	if (TakeInto(::bof3::Img(scena_sc7::at::kSlot_addr)) == 0xFF) return;
 site	src/game/scenario/scena_07_2.cpp	420	at_global	-	scena_sc7::at::kSlot_addr	0x903850	data	game	scenario	base_helper	SharedScratch	-	if (TakeInto(::bof3::Img(scena_sc7::at::kSlot_addr)) == 0xFF) return;
-site	src/game/scenario/scena_07_2.cpp	426	at_global	-	scena_sc7::at::kPitch	0x929ecc	data	game	scenario	base_helper	Cond_AngleFB	-	SetLong(e + 0x6C, S16(::bof3::Img(scena_sc7::at::kPitch)));
+site	src/game/scenario/scena_07_2.cpp	426	at_global	-	scena_sc7::at::kPitch	0x929ecc	data	game	scenario	base_helper	Camera_Yaw	-	SetLong(e + 0x6C, S16(::bof3::Img(scena_sc7::at::kPitch)));
 site	src/game/scenario/scena_07_2.cpp	460	at_global	-	scena_sc7::at::kSlot_addr	0x903850	data	game	scenario	base_helper	SharedScratch	-	if (TakeInto(::bof3::Img(scena_sc7::at::kSlot_addr)) == 0xFF) return;
 site	src/game/scenario/scena_07_2.cpp	532	raw_literal	-	0x5E0000	0x5e0000	data	game	scenario	call	-	aligned_8000	ChangeArea(0xAF, 0x2D8000, 0x5E0000, 0x83);
 site	src/game/scenario/scena_07_2.cpp	569	at_global	-	scena_sc7::at::kEffectArg	0x669744	data	game	scenario	base_helper	MoveScript_EffectArg	-	const unsigned arg = Byte(::bof3::Img(scena_sc7::at::kEffectArg) + Party_Members[0].char_id);
 site	src/game/scenario/scena_07_2.cpp	588	code_literal	literal	0x4A0000	0x4a0000	code	game	scenario	call	-	aligned_8000	PlaceParty(0x4A0000, 0x220000, 0x1E);
 site	src/game/scenario/scena_07_2.cpp	599	at_global	-	scena_sc7::at::kSlot_addr	0x903850	data	game	scenario	base_helper	SharedScratch	-	if (TakeInto(::bof3::Img(scena_sc7::at::kSlot_addr)) == 0xFF) return;
 site	src/game/scenario/scena_07_2.cpp	614	at_global	-	scena_sc7::at::kSlot_addr	0x903850	data	game	scenario	base_helper	SharedScratch	-	if (TakeInto(::bof3::Img(scena_sc7::at::kSlot_addr)) == 0xFF) return;
-site	src/game/scenario/scena_07_2.cpp	615	at_global	-	scena_sc7::at::kPitch	0x929ecc	data	game	scenario	base_helper	Cond_AngleFB	-	Effect13(Slot850(), -0x33E, Camera_Angles[1], S16(::bof3::Img(scena_sc7::at::kPitch)), 0xA0);
+site	src/game/scenario/scena_07_2.cpp	615	at_global	-	scena_sc7::at::kPitch	0x929ecc	data	game	scenario	base_helper	Camera_Yaw	-	Effect13(Slot850(), -0x33E, Camera_Angles[1], S16(::bof3::Img(scena_sc7::at::kPitch)), 0xA0);
 site	src/game/scenario/scena_07_2.cpp	630	at_global	-	scena_sc7::at::kSlot_addr	0x903850	data	game	scenario	base_helper	SharedScratch	-	if (C0() == 0xE && TakeInto(::bof3::Img(scena_sc7::at::kSlot_addr)) != 0xFF) {
-site	src/game/scenario/scena_07_2.cpp	632	at_global	-	scena_sc7::at::kPitch	0x929ecc	data	game	scenario	base_helper	Cond_AngleFB	-	Effect13(Slot850(), -0x2AA, Camera_Angles[1], S16(::bof3::Img(scena_sc7::at::kPitch)), 0x90);
+site	src/game/scenario/scena_07_2.cpp	632	at_global	-	scena_sc7::at::kPitch	0x929ecc	data	game	scenario	base_helper	Camera_Yaw	-	Effect13(Slot850(), -0x2AA, Camera_Angles[1], S16(::bof3::Img(scena_sc7::at::kPitch)), 0x90);
 site	src/game/scenario/scena_07_2.cpp	742	at_global	-	scena_sc7::at::kMessage	0x7dee48	data	game	scenario	base_helper	-	-	if (!Requested() || Word(At(::bof3::Img(scena_sc7::at::kMessage))) != 2) break;
 site	src/game/scenario/scena_07_2.cpp	789	code_literal	literal	0x410000	0x410000	code	game	scenario	-	-	aligned_8000	rv::As<records::EffectObject>(p)->z = 0x410000;
 site	src/game/scenario/scena_07_2.cpp	804	code_literal	literal	0x410000	0x410000	code	game	scenario	-	-	aligned_8000	rv::As<records::EffectObject>(p)->z = 0x410000;
@@ -16896,7 +16896,7 @@ site	src/game/scenario/scena_08_2.cpp	208	at_global	-	scena_sc7::at::kCounters	0
 site	src/game/scenario/scena_08_2.cpp	251	code_literal	literal	0x518000	0x518000	code	game	scenario	call	Field_ObjectInHome	symbol	Kind2At(0x518000, 0x1E8000);
 site	src/game/scenario/scena_08_2.cpp	252	code_literal	literal	0x518000	0x518000	code	game	scenario	call	Field_ObjectInHome	symbol	SetElevationAt(0x518000, 0x1E8000);
 site	src/game/scenario/scena_08_2.cpp	263	at_global	-	scena_sc7::at::kSlot_addr	0x903850	data	game	scenario	base_helper	SharedScratch	-	const unsigned char slot = TakeInto(::bof3::Img(scena_sc7::at::kSlot_addr));
-site	src/game/scenario/scena_08_2.cpp	265	at_global	-	scena_sc7::at::kPitch	0x929ecc	data	game	scenario	base_helper	Cond_AngleFB	-	if (slot != 0xFF) Effect13(Slot850(), -0x302, Camera_Angles[1], S16(::bof3::Img(scena_sc7::at::kPitch)), 0xFF);
+site	src/game/scenario/scena_08_2.cpp	265	at_global	-	scena_sc7::at::kPitch	0x929ecc	data	game	scenario	base_helper	Camera_Yaw	-	if (slot != 0xFF) Effect13(Slot850(), -0x302, Camera_Angles[1], S16(::bof3::Img(scena_sc7::at::kPitch)), 0xFF);
 site	src/game/scenario/scena_08_2.cpp	299	at_global	-	scena_sc7::at::kCounter3	0x90384b	data	game	scenario	base_helper	-	-	Byte(::bof3::Img(scena_sc7::at::kCounter3)) = 0;
 site	src/game/scenario/scena_08_2.cpp	386	at_global	-	scena_sc7::at::kSlot_addr	0x903850	data	game	scenario	base_helper	SharedScratch	-	if (TakeInto(::bof3::Img(scena_sc7::at::kSlot_addr)) != 0xFF) {
 site	src/game/scenario/scena_08_2.cpp	388	code_literal	literal	0x550000	0x550000	code	game	scenario	-	-	aligned_8000	rv::As<records::EffectObject>(e)->z = 0x550000;
@@ -16915,7 +16915,7 @@ site	src/game/scenario/scena_08_2.cpp	571	code_literal	literal	0x418000	0x418000
 site	src/game/scenario/scena_08_2.cpp	633	at_global	-	scena_sc7::at::kSlot_addr	0x903850	data	game	scenario	base_helper	SharedScratch	-	if (TakeInto(::bof3::Img(scena_sc7::at::kSlot_addr)) != 0xFF) Live(Slot850(), 0x63);
 site	src/game/scenario/scena_08_2.cpp	682	at_global	-	scena_sc7::at::kCounter3	0x90384b	data	game	scenario	base_helper	-	-	if ((Sprite(Byte(::bof3::Img(scena_sc7::at::kCounter3)))[0] & 0x80) == 0) return;
 site	src/game/scenario/scena_08_2.cpp	723	code_literal	literal	0x4E0000	0x4e0000	code	game	scenario	call	-	aligned_8000	ChangeArea(2, 0x4E0000, 0x340000, 0x85);
-site	src/game/scenario/scena_08_2.cpp	790	at_global	-	scena_sc7::at::kPitch	0x929ecc	data	game	scenario	base_helper	Cond_AngleFB	-	if (slot != 0xFF) Effect13(EffectAt(slot), -0x318, Camera_Angles[1], S16(::bof3::Img(scena_sc7::at::kPitch)), 0x1E);
+site	src/game/scenario/scena_08_2.cpp	790	at_global	-	scena_sc7::at::kPitch	0x929ecc	data	game	scenario	base_helper	Camera_Yaw	-	if (slot != 0xFF) Effect13(EffectAt(slot), -0x318, Camera_Angles[1], S16(::bof3::Img(scena_sc7::at::kPitch)), 0x1E);
 site	src/game/scenario/scena_08_2.cpp	796	at_global	-	scena_sc7::at::kSlot_addr	0x903850	data	game	scenario	base_helper	SharedScratch	-	if (TakeInto(::bof3::Img(scena_sc7::at::kSlot_addr)) != 0xFF) {
 site	src/game/scenario/scena_08_2.cpp	813	code_literal	literal	0x430000	0x430000	code	game	scenario	call	-	aligned_8000	PlaceParty(0x430000, 0x380000, 0x21);
 site	src/game/scenario/scena_08_2.cpp	861	code_literal	literal	0x498000	0x498000	code	game	scenario	call	-	aligned_8000	ChangeArea(0, 0x5C0000, 0x498000, 0x86);
@@ -16938,8 +16938,8 @@ site	src/game/scenario/scena_09_2.cpp	70	at_global	-	scena_sc9a::at::kScriptFlag
 site	src/game/scenario/scena_09_2.cpp	130	abs_call	via=SH_AT	scena_sc9a::at::kPartyPass	0x533e50	code	game	scenario	call	Party_HealJoined	-	void PartyPass() { SH_AT(VoidFn, scena_sc9a::at::kPartyPass.v)(); }
 site	src/game/scenario/scena_09_2.cpp	132	abs_call	via=SH_AT	scena_sc9a::at::kPartyPlace	0x532ed0	code	game	scenario	call	Party_PlaceForBattle	-	void PartyPlace(int x, int z, unsigned kind) { SH_AT(PlaceFn, scena_sc9a::at::kPartyPlace.v)(x, z, kind); }
 site	src/game/scenario/scena_09_2.cpp	155	at_global	-	scena_sc9a::at::kEffects	0x7e11e0	data	game	scenario	base_helper	Effect_Objects	-	unsigned char* Effect(unsigned char slot) { return &B(::bof3::Img(scena_sc9a::at::kEffects) + static_cast<std::uint32_t>(slot) * scena_sc9a::at::kEffectStride);
-site	src/game/scenario/scena_09_2.cpp	292	at_global	-	scena_sc9a::at::kSelector	0x90412c	data	game	scenario	base_helper	AreaW0b_PartySet	-	const unsigned v = D(::bof3::Img(scena_sc9a::at::kSelector)) & 0x7F;
-site	src/game/scenario/scena_09_2.cpp	309	at_global	-	scena_sc9a::at::kSelector	0x90412c	data	game	scenario	base_helper	AreaW0b_PartySet	-	const unsigned v = D(::bof3::Img(scena_sc9a::at::kSelector)) & 0x7F;
+site	src/game/scenario/scena_09_2.cpp	292	at_global	-	scena_sc9a::at::kSelector	0x90412c	data	game	scenario	base_helper	PartySet_Current	-	const unsigned v = D(::bof3::Img(scena_sc9a::at::kSelector)) & 0x7F;
+site	src/game/scenario/scena_09_2.cpp	309	at_global	-	scena_sc9a::at::kSelector	0x90412c	data	game	scenario	base_helper	PartySet_Current	-	const unsigned v = D(::bof3::Img(scena_sc9a::at::kSelector)) & 0x7F;
 site	src/game/scenario/scena_09_2.cpp	355	at_global	-	scena_sc9a::at::kEffectSlot_addr	0x903850	data	game	scenario	base_helper	SharedScratch	-	Spawn(::bof3::Img(scena_sc9a::at::kEffectSlot_addr), 0x96);
 site	src/game/scenario/scena_09_2.cpp	356	at_global	-	scena_sc9a::at::kEffectSlot_addr	0x903850	data	game	scenario	base_helper	SharedScratch	-	if (member0->height <= 0x2000000) Spawn(::bof3::Img(scena_sc9a::at::kEffectSlot_addr), 0x95);
 site	src/game/scenario/scena_09_2.cpp	358	at_global	-	scena_sc9a::at::kEffectSlot_addr	0x903850	data	game	scenario	base_helper	SharedScratch	-	Spawn(::bof3::Img(scena_sc9a::at::kEffectSlot_addr), 0x96);
@@ -16986,7 +16986,7 @@ site	src/game/scenario/scena_09_2.cpp	1668	code_literal	literal	0x480000	0x48000
 site	src/game/scenario/scena_09_2.cpp	1676	code_literal	literal	0x480000	0x480000	code	game	scenario	call	-	aligned_8000	ChangeArea(0x3B, 0x480000, 0x2A0000, 0x82);
 site	src/game/scenario/scena_09_2.cpp	1808	at_global	-	scena_sc9a::at::kTimer	0x8034e6	data	game	scenario	base_helper	MoveScript_PartyRecords+0x66	-	W(::bof3::Img(scena_sc9a::at::kTimer)) = 0x5F;
 site	src/game/scenario/scena_09_2.cpp	1824	at_global	-	scena_sc9a::at::kTimer	0x8034e6	data	game	scenario	base_helper	MoveScript_PartyRecords+0x66	-	W(::bof3::Img(scena_sc9a::at::kTimer)) = 0x78;
-site	src/game/scenario/scena_09_2.cpp	1839	at_global	-	scena_sc9a::at::kAngleFB	0x929ecc	data	game	scenario	base_helper	Cond_AngleFB	-	Place13(Scena09_Slot11, -0x2AA, AngleY(), static_cast<std::int16_t>(W(::bof3::Img(scena_sc9a::at::kAngleFB))), 0x7C);
+site	src/game/scenario/scena_09_2.cpp	1839	at_global	-	scena_sc9a::at::kAngleFB	0x929ecc	data	game	scenario	base_helper	Camera_Yaw	-	Place13(Scena09_Slot11, -0x2AA, AngleY(), static_cast<std::int16_t>(W(::bof3::Img(scena_sc9a::at::kAngleFB))), 0x7C);
 site	src/game/scenario/scena_09_2.cpp	1844	at_global	-	scena_sc9a::at::kTimer	0x8034e6	data	game	scenario	base_helper	MoveScript_PartyRecords+0x66	-	W(::bof3::Img(scena_sc9a::at::kTimer)) = 0x5A;
 site	src/game/scenario/scena_09_2.cpp	1854	at_global	-	scena_sc9a::at::kTimer	0x8034e6	data	game	scenario	base_helper	MoveScript_PartyRecords+0x66	-	W(::bof3::Img(scena_sc9a::at::kTimer)) = 0x1E;
 site	src/game/scenario/scena_09_2.cpp	1884	abs_call	via=SH_AT	scena_sc9a::at::kSetBit80	0x56d6f0	code	game	scenario	call	Field_SetStatus80	-	SH_AT(VoidFn, scena_sc9a::at::kSetBit80.v)();
@@ -17006,21 +17006,21 @@ site	src/game/scenario/scena_10_3.cpp	75	at_global	-	scena_sc9b::at::kScriptFlag
 site	src/game/scenario/scena_10_3.cpp	138	abs_call	via=SH_AT	scena_sc9b::at::kPartyPlace	0x532ed0	code	game	scenario	call	Party_PlaceForBattle	-	void PartyPlace(int x, int z, unsigned kind) { SH_AT(PlaceFn, scena_sc9b::at::kPartyPlace.v)(x, z, kind); }
 site	src/game/scenario/scena_10_3.cpp	140	abs_call	via=SH_AT	scena_sc9b::at::kSetBit80	0x56d6f0	code	game	scenario	call	Field_SetStatus80	-	void SetBit80() { SH_AT(VoidFn, scena_sc9b::at::kSetBit80.v)(); }
 site	src/game/scenario/scena_10_3.cpp	157	at_global	-	scena_sc9b::at::kEffects	0x7e11e0	data	game	scenario	base_helper	Effect_Objects	-	unsigned char* Effect(unsigned char slot) { return &B(::bof3::Img(scena_sc9b::at::kEffects) + static_cast<std::uint32_t>(slot) * scena_sc9b::at::kEffectStride);
-site	src/game/scenario/scena_10_3.cpp	181	at_global	-	scena_sc9b::at::kAngleFB	0x929ecc	data	game	scenario	base_helper	Cond_AngleFB	-	std::int32_t AngleFB() { return static_cast<std::int16_t>(W(::bof3::Img(scena_sc9b::at::kAngleFB))); }
+site	src/game/scenario/scena_10_3.cpp	181	at_global	-	scena_sc9b::at::kAngleFB	0x929ecc	data	game	scenario	base_helper	Camera_Yaw	-	std::int32_t AngleFB() { return static_cast<std::int16_t>(W(::bof3::Img(scena_sc9b::at::kAngleFB))); }
 site	src/game/scenario/scena_10_3.cpp	207	at_global	-	scena_sc9b::at::kEffectSlot_addr	0x903850	data	game	scenario	base_helper	SharedScratch	-	const unsigned char slot = Spawn(::bof3::Img(scena_sc9b::at::kEffectSlot_addr), 0x61);
-site	src/game/scenario/scena_10_3.cpp	327	at_global	-	scena_sc9b::at::kAngleFB	0x929ecc	data	game	scenario	base_helper	Cond_AngleFB	-	W(::bof3::Img(scena_sc9b::at::kAngleFB)) = 0x360;
-site	src/game/scenario/scena_10_3.cpp	349	at_global	-	scena_sc9b::at::kAngleFB	0x929ecc	data	game	scenario	base_helper	Cond_AngleFB	-	W(::bof3::Img(scena_sc9b::at::kAngleFB)) = 0x302;
+site	src/game/scenario/scena_10_3.cpp	327	at_global	-	scena_sc9b::at::kAngleFB	0x929ecc	data	game	scenario	base_helper	Camera_Yaw	-	W(::bof3::Img(scena_sc9b::at::kAngleFB)) = 0x360;
+site	src/game/scenario/scena_10_3.cpp	349	at_global	-	scena_sc9b::at::kAngleFB	0x929ecc	data	game	scenario	base_helper	Camera_Yaw	-	W(::bof3::Img(scena_sc9b::at::kAngleFB)) = 0x302;
 site	src/game/scenario/scena_10_3.cpp	384	code_literal	literal	0x580000	0x580000	code	game	scenario	call	-	aligned_8000	ChangeArea(0x80, 0x580000, 0x390000, 0x85);
 site	src/game/scenario/scena_10_3.cpp	444	code_literal	literal	0x510000	0x510000	code	game	scenario	call	-	aligned_8000	Kind2At(0x510000, 0x80000);
 site	src/game/scenario/scena_10_3.cpp	464	code_literal	literal	0x580000	0x580000	code	game	scenario	call	-	aligned_8000	Kind2At(0x580000, 0x390000);
 site	src/game/scenario/scena_10_3.cpp	502	code_literal	literal	0x460000	0x460000	code	game	scenario	call	-	aligned_8000	ChangeArea(0x84, 0x50000, 0x460000, 0x80);
 site	src/game/scenario/scena_10_3.cpp	520	code_literal	literal	0x460000	0x460000	code	game	scenario	call	-	aligned_8000	ChangeArea(0x84, 0x50000, 0x460000, 0x82);
 site	src/game/scenario/scena_10_3.cpp	558	code_literal	literal	0x460000	0x460000	code	game	scenario	call	-	aligned_8000	Kind2At(0x50000, 0x460000);
-site	src/game/scenario/scena_10_3.cpp	583	at_global	-	scena_sc9b::at::kAngleFB	0x929ecc	data	game	scenario	base_helper	Cond_AngleFB	-	W(::bof3::Img(scena_sc9b::at::kAngleFB)) = 0x74;
-site	src/game/scenario/scena_10_3.cpp	650	at_global	-	scena_sc9b::at::kAngleFB	0x929ecc	data	game	scenario	base_helper	Cond_AngleFB	-	W(::bof3::Img(scena_sc9b::at::kAngleFB)) = 0x74;
+site	src/game/scenario/scena_10_3.cpp	583	at_global	-	scena_sc9b::at::kAngleFB	0x929ecc	data	game	scenario	base_helper	Camera_Yaw	-	W(::bof3::Img(scena_sc9b::at::kAngleFB)) = 0x74;
+site	src/game/scenario/scena_10_3.cpp	650	at_global	-	scena_sc9b::at::kAngleFB	0x929ecc	data	game	scenario	base_helper	Camera_Yaw	-	W(::bof3::Img(scena_sc9b::at::kAngleFB)) = 0x74;
 site	src/game/scenario/scena_10_3.cpp	675	code_literal	literal	0x460000	0x460000	code	game	scenario	call	-	aligned_8000	Kind2At(0x50000, 0x460000);
 site	src/game/scenario/scena_10_3.cpp	747	at_global	-	scena_sc9b::at::kTally	0x903a10	data	game	scenario	base_helper	-	-	for (unsigned m = 0; m < n; ++m) B(::bof3::Img(scena_sc9b::at::kTally) + m) = MemberByte(m, scena_sc9b::at::kMemberKind);
-site	src/game/scenario/scena_10_3.cpp	771	at_global	-	scena_sc9b::at::kAngleFB	0x929ecc	data	game	scenario	base_helper	Cond_AngleFB	-	W(::bof3::Img(scena_sc9b::at::kAngleFB)) = 0x200;
+site	src/game/scenario/scena_10_3.cpp	771	at_global	-	scena_sc9b::at::kAngleFB	0x929ecc	data	game	scenario	base_helper	Camera_Yaw	-	W(::bof3::Img(scena_sc9b::at::kAngleFB)) = 0x200;
 site	src/game/scenario/scena_10_3.cpp	793	code_literal	literal	0x5C0000	0x5c0000	code	game	scenario	call	-	aligned_8000	ChangeArea(0x83, 0x70000, 0x5C0000, 0x81);
 site	src/game/scenario/scena_10_3.cpp	842	at_global	-	scena_sc9b::at::kRow657	0x904657	data	game	scenario	base_helper	-	-	if (Flag(0x1A)) SetAt(::bof3::Img(scena_sc9b::at::kRow657), 9);
 site	src/game/scenario/scena_10_3.cpp	889	code_literal	literal	0x490000	0x490000	code	game	scenario	-	-	aligned_8000	Field_Kind2X = 0x490000;
@@ -17255,7 +17255,7 @@ site	src/game/scenario/scena_12_2.cpp	691	code_literal	literal	0x5C0000	0x5c0000
 site	src/game/scenario/scena_12_2.cpp	692	code_literal	literal	0x5C0000	0x5c0000	code	game	scenario	call	-	aligned_8000	else if (v == 13) { SetCounter(1, 1); ChangeArea(0x85, 0x60000, 0x5C0000, 0x86); }
 site	src/game/scenario/scena_12_2.cpp	693	code_literal	literal	0x5C0000	0x5c0000	code	game	scenario	call	-	aligned_8000	else if (v == 16) { SetCounter(1, 2); ChangeArea(0x85, 0x60000, 0x5C0000, 0x86); }
 site	src/game/scenario/scena_12_2.cpp	694	code_literal	literal	0x5C0000	0x5c0000	code	game	scenario	call	-	aligned_8000	else if (v == 17) { SetCounter(1, 0); ChangeArea(0x85, 0x60000, 0x5C0000, 0x85); }
-site	src/game/scenario/scena_12_2.cpp	703	at_global	-	scena_sc12::at::kSelector	0x90412c	data	game	scenario	base_helper	AreaW0b_PartySet	-	const unsigned v = D(::bof3::Img(scena_sc12::at::kSelector)) & 0x7F;
+site	src/game/scenario/scena_12_2.cpp	703	at_global	-	scena_sc12::at::kSelector	0x90412c	data	game	scenario	base_helper	PartySet_Current	-	const unsigned v = D(::bof3::Img(scena_sc12::at::kSelector)) & 0x7F;
 site	src/game/scenario/scena_12_2.cpp	757	code_literal	literal	0x598000	0x598000	code	game	scenario	call	-	aligned_8000	ChangeArea(0xBC, 0x68000, 0x598000, 0x80);
 site	src/game/scenario/scena_12_2.cpp	797	code_literal	literal	0x598000	0x598000	code	game	scenario	call	-	aligned_8000	ChangeArea(0xBC, 0x68000, 0x598000, 0x81);
 site	src/game/scenario/scena_12_2.cpp	802	code_literal	literal	0x490000	0x490000	code	game	scenario	call	-	aligned_8000	Hop(0, 3, 2, 7, 0x100000, 0x490000, 0x82);
@@ -17297,9 +17297,9 @@ site	src/game/scenario/scena_13_2.cpp	117	abs_call	via=SH_AT	scena_sc13::at::kPa
 site	src/game/scenario/scena_13_2.cpp	119	abs_call	via=SH_AT	scena_sc13::at::kSetBit80	0x56d6f0	code	game	scenario	call	Field_SetStatus80	-	void SetBit80() { SH_AT(VoidFn, scena_sc13::at::kSetBit80.v)(); }
 site	src/game/scenario/scena_13_2.cpp	139	at_global	-	scena_sc13::at::kEffects	0x7e11e0	data	game	scenario	base_helper	Effect_Objects	-	unsigned char* Effect(unsigned slot) { return &B(::bof3::Img(scena_sc13::at::kEffects) + (slot & 0xFFu) * scena_sc13::at::kEffectStride); }
 site	src/game/scenario/scena_13_2.cpp	141	at_global	-	scena_sc13::at::kSprites	0x7dee80	data	game	scenario	base_helper	Sprite_Objects	-	unsigned char* Sprite(unsigned slot) { return &B(::bof3::Img(scena_sc13::at::kSprites) + (slot & 0xFFu) * scena_sc13::at::kSpriteStride); }
-site	src/game/scenario/scena_13_2.cpp	217	at_global	-	scena_sc13::at::kAngleFB	0x929ecc	data	game	scenario	base_helper	Cond_AngleFB	-	W(::bof3::Img(scena_sc13::at::kAngleFB)) = 0x2F2;
-site	src/game/scenario/scena_13_2.cpp	231	at_global	-	scena_sc13::at::kAngleFB	0x929ecc	data	game	scenario	base_helper	Cond_AngleFB	-	W(::bof3::Img(scena_sc13::at::kAngleFB)) = 0x150;
-site	src/game/scenario/scena_13_2.cpp	239	at_global	-	scena_sc13::at::kAngleFB	0x929ecc	data	game	scenario	base_helper	Cond_AngleFB	-	W(::bof3::Img(scena_sc13::at::kAngleFB)) = 0x10E;
+site	src/game/scenario/scena_13_2.cpp	217	at_global	-	scena_sc13::at::kAngleFB	0x929ecc	data	game	scenario	base_helper	Camera_Yaw	-	W(::bof3::Img(scena_sc13::at::kAngleFB)) = 0x2F2;
+site	src/game/scenario/scena_13_2.cpp	231	at_global	-	scena_sc13::at::kAngleFB	0x929ecc	data	game	scenario	base_helper	Camera_Yaw	-	W(::bof3::Img(scena_sc13::at::kAngleFB)) = 0x150;
+site	src/game/scenario/scena_13_2.cpp	239	at_global	-	scena_sc13::at::kAngleFB	0x929ecc	data	game	scenario	base_helper	Camera_Yaw	-	W(::bof3::Img(scena_sc13::at::kAngleFB)) = 0x10E;
 site	src/game/scenario/scena_13_2.cpp	243	abs_call	via=SH_AT	scena_sc13::at::kArea143	0x420a90	code	game	scenario	call	Area143_ClutShiftRight	-	SH_AT(ArgFn, scena_sc13::at::kArea143.v)(1);
 site	src/game/scenario/scena_13_2.cpp	257	abs_call	via=SH_AT	scena_sc13::at::kArea143	0x420a90	code	game	scenario	call	Area143_ClutShiftRight	-	SH_AT(ArgFn, scena_sc13::at::kArea143.v)(0);
 site	src/game/scenario/scena_13_2.cpp	310	abs_call	via=SH_AT	scena_sc13::at::kFreeSprite	0x57cd90	code	game	scenario	call	Sprite_FindFree	-	const unsigned char a = SH_AT(ByteFn, scena_sc13::at::kFreeSprite.v)();
@@ -17309,7 +17309,7 @@ site	src/game/scenario/scena_13_2.cpp	585	abs_call	via=SH_AT	scena_sc13::at::kFi
 site	src/game/scenario/scena_13_2.cpp	599	raw_literal	-	0x620000	0x620000	data	game	scenario	-	Area113_Choices+0x8	aligned_8000	Field_Kind2Z = 0x620000;
 site	src/game/scenario/scena_13_2.cpp	600	raw_literal	-	0x620000	0x620000	data	game	scenario	-	Area113_Choices+0x8	aligned_8000	kind2->z = 0x620000;
 site	src/game/scenario/scena_13_2.cpp	601	raw_literal	-	0x620000	0x620000	data	game	scenario	-	Area113_Choices+0x8	aligned_8000	kind2->height_whole = static_cast<std::uint16_t>(SH_CALL(AreaMap_Elevation)(0xA0000, 0x620000));
-site	src/game/scenario/scena_13_2.cpp	608	at_global	-	scena_sc13::at::kAngleFB	0x929ecc	data	game	scenario	base_helper	Cond_AngleFB	-	W(::bof3::Img(scena_sc13::at::kAngleFB)) = 0x3A2;
+site	src/game/scenario/scena_13_2.cpp	608	at_global	-	scena_sc13::at::kAngleFB	0x929ecc	data	game	scenario	base_helper	Camera_Yaw	-	W(::bof3::Img(scena_sc13::at::kAngleFB)) = 0x3A2;
 site	src/game/scenario/scena_13_2.cpp	619	raw_literal	-	0x5E0000	0x5e0000	data	game	scenario	call	-	aligned_8000	ChangeArea(0x91, 0x3F8000, 0x5E0000, 0x88);
 site	src/game/scenario/scena_13_2.cpp	651	code_literal	literal	0x580000	0x580000	code	game	scenario	call	-	aligned_8000	ChangeArea(0x70, 0xC8000, 0x580000, 0x81);
 site	src/game/scenario/scena_13_2.cpp	690	at_global	-	scena_sc13::at::kEffectArg	0x669744	data	game	scenario	base_helper	MoveScript_EffectArg	-	const unsigned char arg = B(::bof3::Img(scena_sc13::at::kEffectArg) + Party_Members[0].char_id);
@@ -17318,20 +17318,20 @@ site	src/game/scenario/scena_13_2.cpp	820	at_global	-	scena_sc13::at::kInputPres
 site	src/game/scenario/scena_13_2.cpp	900	abs_call	via=SH_AT	scena_sc13::at::kVoiceLevel	0x587890	code	game	scenario	call	Sound_SetCueVolume	-	SH_AT(LevelFn, scena_sc13::at::kVoiceLevel.v)(0x208, Level((a - 0x4C0) >> 1));
 site	src/game/scenario/scena_13_2.cpp	901	abs_call	via=SH_AT	scena_sc13::at::kVoiceLevel	0x587890	code	game	scenario	call	Sound_SetCueVolume	-	SH_AT(LevelFn, scena_sc13::at::kVoiceLevel.v)(0x207, Level((a - 0xCC0) >> 1));
 site	src/game/scenario/scena_13_2.cpp	927	code_literal	literal	0x518000	0x518000	code	game	scenario	call	Field_ObjectInHome	symbol	ChangeArea(0x8F, 0x98000, 0x518000, 0x28);
-site	src/game/scenario/scena_13_2.cpp	952	at_global	-	scena_sc13::at::kAngleFB	0x929ecc	data	game	scenario	base_helper	Cond_AngleFB	-	if (slot != 0xFF) FxCam0(slot, 0x31, -0x2AA, AngleY(), S16(::bof3::Img(scena_sc13::at::kAngleFB)), 0x3C);
+site	src/game/scenario/scena_13_2.cpp	952	at_global	-	scena_sc13::at::kAngleFB	0x929ecc	data	game	scenario	base_helper	Camera_Yaw	-	if (slot != 0xFF) FxCam0(slot, 0x31, -0x2AA, AngleY(), S16(::bof3::Img(scena_sc13::at::kAngleFB)), 0x3C);
 site	src/game/scenario/scena_13_2.cpp	989	code_literal	literal	0x4C0000	0x4c0000	code	game	scenario	call	-	aligned_8000	ChangeArea(0x8F, 0x90000, 0x4C0000, 0x85);
 site	src/game/scenario/scena_13_2.cpp	1009	at_global	-	scena_sc13::at::kScriptFlags	0x9039a2	data	game	scenario	base_helper	Field_ScriptFlags	-	B(::bof3::Img(scena_sc13::at::kScriptFlags)) = static_cast<unsigned char>(B(::bof3::Img(scena_sc13::at::kScriptFlags)) | 0x10);
 site	src/game/scenario/scena_13_2.cpp	1009	at_global	-	scena_sc13::at::kScriptFlags	0x9039a2	data	game	scenario	base_helper	Field_ScriptFlags	-	B(::bof3::Img(scena_sc13::at::kScriptFlags)) = static_cast<unsigned char>(B(::bof3::Img(scena_sc13::at::kScriptFlags)) | 0x10);
 site	src/game/scenario/scena_13_2.cpp	1039	code_literal	literal	0x508000	0x508000	code	game	scenario	call	EffectKind18Sub25_Open	symbol	ChangeArea(0x8F, 0x78000, 0x508000, 0x88);
-site	src/game/scenario/scena_13_2.cpp	1102	at_global	-	scena_sc13::at::kAngleFB	0x929ecc	data	game	scenario	base_helper	Cond_AngleFB	-	W(::bof3::Img(scena_sc13::at::kAngleFB)) = 0x3B8;
-site	src/game/scenario/scena_13_2.cpp	1105	at_global	-	scena_sc13::at::kAngleFB	0x929ecc	data	game	scenario	base_helper	Cond_AngleFB	-	if (slot != 0xFF) FxCam0(slot, 0x31, -0x2EC, AngleY(), S16(::bof3::Img(scena_sc13::at::kAngleFB)), 0x3C);
-site	src/game/scenario/scena_13_2.cpp	1143	at_global	-	scena_sc13::at::kAngleFB	0x929ecc	data	game	scenario	base_helper	Cond_AngleFB	-	W(::bof3::Img(scena_sc13::at::kAngleFB)) = 0x200;
+site	src/game/scenario/scena_13_2.cpp	1102	at_global	-	scena_sc13::at::kAngleFB	0x929ecc	data	game	scenario	base_helper	Camera_Yaw	-	W(::bof3::Img(scena_sc13::at::kAngleFB)) = 0x3B8;
+site	src/game/scenario/scena_13_2.cpp	1105	at_global	-	scena_sc13::at::kAngleFB	0x929ecc	data	game	scenario	base_helper	Camera_Yaw	-	if (slot != 0xFF) FxCam0(slot, 0x31, -0x2EC, AngleY(), S16(::bof3::Img(scena_sc13::at::kAngleFB)), 0x3C);
+site	src/game/scenario/scena_13_2.cpp	1143	at_global	-	scena_sc13::at::kAngleFB	0x929ecc	data	game	scenario	base_helper	Camera_Yaw	-	W(::bof3::Img(scena_sc13::at::kAngleFB)) = 0x200;
 site	src/game/scenario/scena_13_2.cpp	1194	abs_call	via=SH_AT	scena_sc13::at::kPartyPlace	0x532ed0	code	game	scenario	call	Party_PlaceForBattle	-	SH_AT(PlaceFn, scena_sc13::at::kPartyPlace.v)(0x288000, 0x1D8000, 0x25);
 site	src/game/scenario/scena_13_2.cpp	1231	at_global	-	scena_sc13::at::kCaptionIndex	0x7dee48	data	game	scenario	base_helper	-	-	W(::bof3::Img(scena_sc13::at::kCaptionIndex)) = static_cast<std::uint16_t>(index);
 site	src/game/scenario/scena_13_2.cpp	1239	at_global	-	scena_sc13::at::kCaptionText	0x803580	data	game	scenario	base_helper	-	-	const std::uint32_t text = ::bof3::Img(scena_sc13::at::kCaptionText) + 2 + W(::bof3::Img(scena_sc13::at::kCaptionText) + 2 * (index & 0xFFFF));
 site	src/game/scenario/scena_13_2.cpp	1239	at_global	-	scena_sc13::at::kCaptionText	0x803580	data	game	scenario	base_helper	-	-	const std::uint32_t text = ::bof3::Img(scena_sc13::at::kCaptionText) + 2 + W(::bof3::Img(scena_sc13::at::kCaptionText) + 2 * (index & 0xFFFF));
-site	src/game/scenario/scena_13_2.cpp	1334	at_global	-	scena_sc13::at::kPendingKind	0x9039f3	data	game	scenario	base_helper	AreaW0a_TailKind	-	B(::bof3::Img(scena_sc13::at::kPendingKind) + 1) = 0;
-site	src/game/scenario/scena_13_2.cpp	1335	at_global	-	scena_sc13::at::kPendingKind	0x9039f3	data	game	scenario	base_helper	AreaW0a_TailKind	-	B(::bof3::Img(scena_sc13::at::kPendingKind) + 2) = 0x11;
+site	src/game/scenario/scena_13_2.cpp	1334	at_global	-	scena_sc13::at::kPendingKind	0x9039f3	data	game	scenario	base_helper	FieldTail_Kind	-	B(::bof3::Img(scena_sc13::at::kPendingKind) + 1) = 0;
+site	src/game/scenario/scena_13_2.cpp	1335	at_global	-	scena_sc13::at::kPendingKind	0x9039f3	data	game	scenario	base_helper	FieldTail_Kind	-	B(::bof3::Img(scena_sc13::at::kPendingKind) + 2) = 0x11;
 site	src/game/scenario/scena_13_2.cpp	1350	addr_eq	==	0x428000	0x428000	code	game	scenario	-	-	aligned_8000	if (!Flag(0xE) && xw == 0x428000 && In(z16, 0x3A, 2)) return Hit(4, 0x14);
 site	src/game/scenario/scena_13_2.cpp	1376	addr_eq	==	0x428000	0x428000	code	game	scenario	-	-	aligned_8000	if (!Flag(0x11) && xw == 0x428000 && In(z16, 0x64, 3)) return Hit(6, 0);
 site	src/game/scenario/scena_14.cpp	31	abs_call	via=SH_AT	at::kLeave	0x534030	code	game	scenario	call	Party_Remove	-	void Leave(unsigned id) { SH_AT(void (__cdecl*)(unsigned), at::kLeave.v)(id); }
@@ -17351,12 +17351,12 @@ site	src/game/scenario/scena_14_2.cpp	72	at_global	-	scena_sc13::at::kTimer	0x80
 site	src/game/scenario/scena_14_2.cpp	105	abs_call	via=SH_AT	scena_sc13::at::kPartyPass	0x533e50	code	game	scenario	call	Party_HealJoined	-	void PartyPass() { SH_AT(VoidFn, scena_sc13::at::kPartyPass.v)(); }
 site	src/game/scenario/scena_14_2.cpp	107	abs_call	via=SH_AT	scena_sc13::at::kSetBit80	0x56d6f0	code	game	scenario	call	Field_SetStatus80	-	void SetBit80() { SH_AT(VoidFn, scena_sc13::at::kSetBit80.v)(); }
 site	src/game/scenario/scena_14_2.cpp	127	at_global	-	scena_sc13::at::kEffects	0x7e11e0	data	game	scenario	base_helper	Effect_Objects	-	unsigned char* Effect(unsigned slot) { return &B(::bof3::Img(scena_sc13::at::kEffects) + (slot & 0xFFu) * scena_sc13::at::kEffectStride); }
-site	src/game/scenario/scena_14_2.cpp	179	at_global	-	scena_sc13::at::kAngleFB	0x929ecc	data	game	scenario	base_helper	Cond_AngleFB	-	static unsigned AngleFBW() { return W(::bof3::Img(scena_sc13::at::kAngleFB)); }
+site	src/game/scenario/scena_14_2.cpp	179	at_global	-	scena_sc13::at::kAngleFB	0x929ecc	data	game	scenario	base_helper	Camera_Yaw	-	static unsigned AngleFBW() { return W(::bof3::Img(scena_sc13::at::kAngleFB)); }
 site	src/game/scenario/scena_14_2.cpp	201	abs_call	via=SH_AT	scena_sc13::at::kPartyPlace	0x532ed0	code	game	scenario	call	Party_PlaceForBattle	-	SH_AT(PlaceFn, scena_sc13::at::kPartyPlace.v)(x, z, kind);
-site	src/game/scenario/scena_14_2.cpp	214	at_global	-	scena_sc13::at::kAngleFB	0x929ecc	data	game	scenario	base_helper	Cond_AngleFB	-	W(::bof3::Img(scena_sc13::at::kAngleFB)) = 0x3B8;
+site	src/game/scenario/scena_14_2.cpp	214	at_global	-	scena_sc13::at::kAngleFB	0x929ecc	data	game	scenario	base_helper	Camera_Yaw	-	W(::bof3::Img(scena_sc13::at::kAngleFB)) = 0x3B8;
 site	src/game/scenario/scena_14_2.cpp	218	code_literal	literal	0x4A0000	0x4a0000	code	game	scenario	call	-	aligned_8000	if (Area() == 0x67 && Pending1314()) JoinAt(5, 1, 0x4A0000, 0x220000, 0x1E);
 site	src/game/scenario/scena_14_2.cpp	234	abs_call	via=SH_AT	scena_sc13::at::kArea141c	0x4205d0	code	game	scenario	call	Area141_PlacePair6x	-	SH_AT(VoidFn, scena_sc13::at::kArea141c.v)();
-site	src/game/scenario/scena_14_2.cpp	275	at_global	-	scena_sc13::at::kAngleFB	0x929ecc	data	game	scenario	base_helper	Cond_AngleFB	-	W(::bof3::Img(scena_sc13::at::kAngleFB)) = 6;
+site	src/game/scenario/scena_14_2.cpp	275	at_global	-	scena_sc13::at::kAngleFB	0x929ecc	data	game	scenario	base_helper	Camera_Yaw	-	W(::bof3::Img(scena_sc13::at::kAngleFB)) = 6;
 site	src/game/scenario/scena_14_2.cpp	311	code_literal	literal	0x468000	0x468000	code	game	scenario	-	-	aligned_8000	Field_Kind2X = 0x468000;
 site	src/game/scenario/scena_14_2.cpp	330	at_global	-	scena_sc13::at::kKind2X	0x905e64	data	game	scenario	base_helper	Field_Kind2X	-	if (B(::bof3::Img(scena_sc13::at::kKind2X) + 4) == 5 && !Flag(0xF)) {
 site	src/game/scenario/scena_14_2.cpp	412	at_global	-	scena_sc13::at::kTrio	0x802d40	data	game	scenario	base_helper	Party_Members	-	static void TrioOr40(unsigned k) { B(::bof3::Img(scena_sc13::at::kTrio) + k * scena_sc13::at::kTrioStride) = static_cast<unsigned char>(B(::bof3::Img(scena_sc13
@@ -17408,7 +17408,7 @@ site	src/game/scenario/scena_15_2.cpp	63	const_def	literal	kTimer	0x8034e6	data	
 site	src/game/scenario/scena_15_2.cpp	67	const_def	literal	kCounter0	0x903848	data	game	scenario	module	-	-	constexpr uint32_t kCounter0 = 0x903848;
 site	src/game/scenario/scena_15_2.cpp	69	const_def	literal	kCounter1	0x903849	data	game	scenario	module	-	-	constexpr uint32_t kCounter1 = 0x903849;
 site	src/game/scenario/scena_15_2.cpp	71	const_def	literal	kCounter3	0x90384b	data	game	scenario	module	-	-	constexpr uint32_t kCounter3 = 0x90384B;
-site	src/game/scenario/scena_15_2.cpp	89	const_def	literal	kAngle2	0x929ecc	data	game	scenario	module	Cond_AngleFB	-	constexpr uint32_t kAngle2 = 0x929ECC;
+site	src/game/scenario/scena_15_2.cpp	89	const_def	literal	kAngle2	0x929ecc	data	game	scenario	module	Camera_Yaw	-	constexpr uint32_t kAngle2 = 0x929ECC;
 site	src/game/scenario/scena_15_2.cpp	91	const_def	literal	kInputHeld	0x7e1be8	data	game	scenario	module	Input_Held	-	constexpr uint32_t kInputHeld = 0x7E1BE8;
 site	src/game/scenario/scena_15_2.cpp	96	const_def	literal	kKept	0x6bc742	data	game	scenario	module	Scena15_Bytes+0x2	-	constexpr uint32_t kKept = 0x6BC742;
 site	src/game/scenario/scena_15_2.cpp	101	const_def	literal	kBattles	0x6618c0	data	game	scenario	module	Scena15_Battles	-	constexpr uint32_t kBattles = 0x6618C0;
@@ -17421,7 +17421,7 @@ site	src/game/scenario/scena_15_2.cpp	163	module_const	-	kTimer	0x8034e6	data	ga
 site	src/game/scenario/scena_15_2.cpp	164	module_const	-	kTimer	0x8034e6	data	game	scenario	base_helper	MoveScript_PartyRecords+0x66	file	return W(::bof3::Img(kTimer)) == 0;
 site	src/game/scenario/scena_15_2.cpp	167	module_const	-	kCounter0	0x903848	data	game	scenario	base_helper	-	file	void CounterUp() { B(::bof3::Img(kCounter0)) = static_cast<unsigned char>(B(::bof3::Img(kCounter0)) + 1); }
 site	src/game/scenario/scena_15_2.cpp	167	module_const	-	kCounter0	0x903848	data	game	scenario	base_helper	-	file	void CounterUp() { B(::bof3::Img(kCounter0)) = static_cast<unsigned char>(B(::bof3::Img(kCounter0)) + 1); }
-site	src/game/scenario/scena_15_2.cpp	264	module_const	-	kAngle2	0x929ecc	data	game	scenario	base_helper	Cond_AngleFB	file	const unsigned a2 = W(::bof3::Img(kAngle2)), a1 = static_cast<std::uint16_t>(Camera_Angles[1]), a0 = static_cast<std::uint16_t>(Camera_Angles[0]);
+site	src/game/scenario/scena_15_2.cpp	264	module_const	-	kAngle2	0x929ecc	data	game	scenario	base_helper	Camera_Yaw	file	const unsigned a2 = W(::bof3::Img(kAngle2)), a1 = static_cast<std::uint16_t>(Camera_Angles[1]), a0 = static_cast<std::uint16_t>(Camera_Angles[0]);
 site	src/game/scenario/scena_15_2.cpp	325	raw_literal	-	0x6D0000	0x6d0000	data	game	scenario	-	Gfx_VramShadow+0x60bc	aligned_8000	SH_CALL(Scena15_SpawnMarker)(0x2E8000, 0x6D0000, 2, 3, 3);
 site	src/game/scenario/scena_15_2.cpp	332	code_literal	literal	0x440000	0x440000	code	game	scenario	-	-	aligned_8000	if (Test(2) && !Test(3)) SH_CALL(Scena15_SpawnMarker)(0x440000, 0x20000, 0xC, 6, 1);
 site	src/game/scenario/scena_15_2.cpp	372	module_const	-	kCounter0	0x903848	data	game	scenario	base_helper	-	file	B(::bof3::Img(kCounter0)) = 1;
@@ -17499,12 +17499,12 @@ site	src/game/scenario/scena_15_2.cpp	1198	module_const	-	kCounter0	0x903848	dat
 site	src/game/scenario/scena_15_2.cpp	1203	module_const	-	kCounter0	0x903848	data	game	scenario	base_helper	-	file	if (B(::bof3::Img(kCounter0)) != 8) break;
 site	src/game/scenario/scena_15_2.cpp	1208	module_const	-	kCounter0	0x903848	data	game	scenario	base_helper	-	file	if (B(::bof3::Img(kCounter0)) != 9) break;
 site	src/game/scenario/scena_15_2.cpp	1218	module_const	-	kCounter0	0x903848	data	game	scenario	base_helper	-	file	if (B(::bof3::Img(kCounter0)) != 0xB) break;
-site	src/game/scenario/scena_15_2.cpp	1220	module_const	-	kAngle2	0x929ecc	data	game	scenario	base_helper	Cond_AngleFB	file	if (SH_CALL(Scena15_PlaceEffect)(0x31, static_cast<std::uint16_t>(Camera_Angles[0]), static_cast<std::uint16_t>(Camera_Angles[1]), W(::bof3::Img(kAngle2)), 0x20
+site	src/game/scenario/scena_15_2.cpp	1220	module_const	-	kAngle2	0x929ecc	data	game	scenario	base_helper	Camera_Yaw	file	if (SH_CALL(Scena15_PlaceEffect)(0x31, static_cast<std::uint16_t>(Camera_Angles[0]), static_cast<std::uint16_t>(Camera_Angles[1]), W(::bof3::Img(kAngle2)), 0x20
 site	src/game/scenario/scena_15_2.cpp	1233	abs_call	via=SH_AT	kPartyPlace	0x532ed0	code	game	scenario	call	Party_PlaceForBattle	include	SH_AT(void (__cdecl*)(std::int32_t, std::int32_t, unsigned), kPartyPlace.v)(0x170000, 0x120000, 0x22);
 site	src/game/scenario/scena_15_2.cpp	1241	module_const	-	kCounter0	0x903848	data	game	scenario	base_helper	-	file	if (B(::bof3::Img(kCounter0)) != 0xD) break;
 site	src/game/scenario/scena_15_2.cpp	1245	module_const	-	kCounter0	0x903848	data	game	scenario	base_helper	-	file	if (B(::bof3::Img(kCounter0)) != 0xE) break;
 site	src/game/scenario/scena_15_2.cpp	1250	module_const	-	kCounter0	0x903848	data	game	scenario	base_helper	-	file	if (B(::bof3::Img(kCounter0)) != 0xF) break;
-site	src/game/scenario/scena_15_2.cpp	1258	module_const	-	kAngle2	0x929ecc	data	game	scenario	base_helper	Cond_AngleFB	file	if (SH_CALL(Scena15_PlaceEffect)(0x31, static_cast<std::uint16_t>(Camera_Angles[0]), static_cast<std::uint16_t>(Camera_Angles[1]), W(::bof3::Img(kAngle2)), 0x20
+site	src/game/scenario/scena_15_2.cpp	1258	module_const	-	kAngle2	0x929ecc	data	game	scenario	base_helper	Camera_Yaw	file	if (SH_CALL(Scena15_PlaceEffect)(0x31, static_cast<std::uint16_t>(Camera_Angles[0]), static_cast<std::uint16_t>(Camera_Angles[1]), W(::bof3::Img(kAngle2)), 0x20
 site	src/game/scenario/scena_15_2.cpp	1268	module_const	-	kCounter0	0x903848	data	game	scenario	base_helper	-	file	B(::bof3::Img(kCounter0)) = 0;
 site	src/game/scenario/scena_15_2.cpp	1275	module_const	-	kCounter0	0x903848	data	game	scenario	base_helper	-	file	if (B(::bof3::Img(kCounter0)) != 1) break;
 site	src/game/scenario/scena_15_2.cpp	1290	module_const	-	kCounter0	0x903848	data	game	scenario	base_helper	-	file	B(::bof3::Img(kCounter0)) = 2;
@@ -17524,7 +17524,7 @@ site	src/game/scenario/scena_15_2.cpp	1432	module_const	-	kCounter0	0x903848	dat
 site	src/game/scenario/scena_15_2.cpp	1433	module_const	-	kCounter0	0x903848	data	game	scenario	base_helper	-	file	B(::bof3::Img(kCounter0)) = 0;
 site	src/game/scenario/scena_15_2.cpp	1438	module_const	-	kCounter0	0x903848	data	game	scenario	base_helper	-	file	if (B(::bof3::Img(kCounter0)) != 2) break;
 site	src/game/scenario/scena_15_2.cpp	1443	module_const	-	kCounter0	0x903848	data	game	scenario	base_helper	-	file	if (B(::bof3::Img(kCounter0)) != 3) break;
-site	src/game/scenario/scena_15_2.cpp	1444	module_const	-	kAngle2	0x929ecc	data	game	scenario	base_helper	Cond_AngleFB	file	if (SH_CALL(Scena15_PlaceEffect)(0x31, static_cast<std::uint16_t>(Camera_Angles[0]), static_cast<std::uint16_t>(Camera_Angles[1]), W(::bof3::Img(kAngle2)), 0x80
+site	src/game/scenario/scena_15_2.cpp	1444	module_const	-	kAngle2	0x929ecc	data	game	scenario	base_helper	Camera_Yaw	file	if (SH_CALL(Scena15_PlaceEffect)(0x31, static_cast<std::uint16_t>(Camera_Angles[0]), static_cast<std::uint16_t>(Camera_Angles[1]), W(::bof3::Img(kAngle2)), 0x80
 site	src/game/scenario/scena_15_2.cpp	1461	module_const	-	kCounter0	0x903848	data	game	scenario	base_helper	-	file	if (B(::bof3::Img(kCounter0)) == 0x15) {
 site	src/game/scenario/scena_15_2.cpp	1467	abs_call	via=SH_AT	kViewShift	0x423380	code	game	scenario	call	Area149_ViewShiftBack	include	SH_AT(VoidFn, kViewShift.v)();
 site	src/game/scenario/scena_15_2.cpp	1487	abs_call	via=SH_AT	kStatusBit80	0x56d6f0	code	game	scenario	call	Field_SetStatus80	include	SH_AT(VoidFn, kStatusBit80.v)();
@@ -17534,8 +17534,8 @@ site	src/game/scenario/scena_15_2.cpp	1514	module_const	-	kShakeSteps	0x6619a8	d
 site	src/game/scenario/scena_15_2.cpp	1552	module_const	-	kTalkWho	0x6619dc	data	game	scenario	base_helper	Scena15_TalkWho	file	B(::bof3::Img(kTalkWho) + object[0x86]);
 site	src/game/scenario/scena_15_2.cpp	1555	abs_call	via=SH_AT	kTalkIdC0	0x42c0a0	code	game	scenario	call	Area192_TalkMessage	include	const unsigned id = area == 0xC0 ? SH_AT(unsigned (__cdecl*)(unsigned char), kTalkIdC0.v)(static_cast<unsigned char>(who))
 site	src/game/scenario/scena_15_2.cpp	1556	abs_call	via=SH_AT	kTalkId	0x42ba90	code	game	scenario	call	Area191_TalkMessage	include	: SH_AT(unsigned (__cdecl*)(uint32_t), kTalkId.v)(who);
-site	src/game/scenario/scena_15_2.cpp	1600	range_cmp	>	0x470000	0x470000	code	game	scenario	-	-	aligned_8000	if (Cond_ByteFD == 1 && !Test(1) && z > 0x470000) {
-site	src/game/scenario/scena_15_2.cpp	1612	addr_eq	==	0x418000	0x418000	code	game	scenario	-	-	aligned_8000	if (Area() == 0xAE && Cond_ByteFD == 0 && x == 0x418000 && static_cast<std::uint16_t>(zcell - 0x22) < 3) {
+site	src/game/scenario/scena_15_2.cpp	1600	range_cmp	>	0x470000	0x470000	code	game	scenario	-	-	aligned_8000	if (Area_ZoneId == 1 && !Test(1) && z > 0x470000) {
+site	src/game/scenario/scena_15_2.cpp	1612	addr_eq	==	0x418000	0x418000	code	game	scenario	-	-	aligned_8000	if (Area() == 0xAE && Area_ZoneId == 0 && x == 0x418000 && static_cast<std::uint16_t>(zcell - 0x22) < 3) {
 site	src/game/scenario/scena_15_2.cpp	1634	range_cmp	<	0x440000	0x440000	code	game	scenario	-	-	aligned_8000	if (x < 0x440000) return 0;
 site	src/game/scenario/scena_15_2.cpp	1642	range_cmp	>	0x530000	0x530000	code	game	scenario	-	-	aligned_8000	if (x > 0x530000) return 0;
 site	src/game/scenario/scena_16_2.cpp	101	const_def	derived	kind2_z	0x905e60	data	game	scenario	module	Field_Kind2Z	-	const std::int32_t kind2_z = Field_Kind2Z;
@@ -17562,7 +17562,7 @@ site	src/game/scenario/scena_17.cpp	64	const_def	literal	kCounter0	0x903848	data
 site	src/game/scenario/scena_17.cpp	66	const_def	literal	kCounter1	0x903849	data	game	scenario	module	-	-	constexpr uint32_t kCounter1 = 0x903849;
 site	src/game/scenario/scena_17.cpp	68	const_def	literal	kCounter2	0x90384a	data	game	scenario	module	-	-	constexpr uint32_t kCounter2 = 0x90384A;
 site	src/game/scenario/scena_17.cpp	70	const_def	literal	kCounter3	0x90384b	data	game	scenario	module	-	-	constexpr uint32_t kCounter3 = 0x90384B;
-site	src/game/scenario/scena_17.cpp	86	const_def	literal	kAngle2	0x929ecc	data	game	scenario	module	Cond_AngleFB	-	constexpr uint32_t kAngle2 = 0x929ECC;
+site	src/game/scenario/scena_17.cpp	86	const_def	literal	kAngle2	0x929ecc	data	game	scenario	module	Camera_Yaw	-	constexpr uint32_t kAngle2 = 0x929ECC;
 site	src/game/scenario/scena_17.cpp	97	const_def	literal	kFrame	0x937f94	data	game	scenario	module	Frame_Counter	-	constexpr uint32_t kFrame = 0x937F94;
 site	src/game/scenario/scena_17.cpp	99	const_def	literal	kInputPressed	0x7e1bec	data	game	scenario	module	Input_Pressed	-	constexpr uint32_t kInputPressed = 0x7E1BEC;
 site	src/game/scenario/scena_17.cpp	102	const_def	literal	kElevation	0x929f1c	data	game	scenario	module	MapView_Elevation	-	constexpr uint32_t kElevation = 0x929F1C;
@@ -17573,9 +17573,9 @@ site	src/game/scenario/scena_17.cpp	119	const_def	derived	kBootTask	0x496b60	cod
 site	src/game/scenario/scena_17.cpp	121	const_def	derived	kEndTask	0x56d3b0	code	game	scenario	module	Scena17_EndTask	-	constexpr ::bof3::image::CodeVa kEndTask{bof3::addr::Scena17_EndTask};
 site	src/game/scenario/scena_17.cpp	173	module_const	-	kRollLines	0x661a20	data	game	scenario	base_helper	Scena17_RollLines	file	if (scena_sc15::g_roll_lines.empty()) return L(::bof3::Img(kRollLines) + 4u * i);
 site	src/game/scenario/scena_17.cpp	251	module_const	-	kCounter0	0x903848	data	game	scenario	base_helper	-	file	SetL(::bof3::Img(kCounter0), 0);
-site	src/game/scenario/scena_17.cpp	266	module_const	-	kAngle2	0x929ecc	data	game	scenario	base_helper	Cond_AngleFB	file	SetW(::bof3::Img(kAngle2), 0x12C);
+site	src/game/scenario/scena_17.cpp	266	module_const	-	kAngle2	0x929ecc	data	game	scenario	base_helper	Camera_Yaw	file	SetW(::bof3::Img(kAngle2), 0x12C);
 site	src/game/scenario/scena_17.cpp	342	raw_literal	-	0x940000	0x940000	pool	game	scenario	-	-	aligned_8000	Field_Kind2X = 0x940000;
-site	src/game/scenario/scena_17.cpp	346	module_const	-	kAngle2	0x929ecc	data	game	scenario	base_helper	Cond_AngleFB	file	SetW(::bof3::Img(kAngle2), 0x200);
+site	src/game/scenario/scena_17.cpp	346	module_const	-	kAngle2	0x929ecc	data	game	scenario	base_helper	Camera_Yaw	file	SetW(::bof3::Img(kAngle2), 0x200);
 site	src/game/scenario/scena_17.cpp	367	raw_literal	-	0x8C0000	0x8c0000	data	game	scenario	-	-	aligned_8000	Field_Kind2X = 0x8C0000;
 site	src/game/scenario/scena_17.cpp	379	code_literal	literal	0x540000	0x540000	code	game	scenario	-	-	aligned_8000	Field_Kind2X = 0x540000;
 site	src/game/scenario/scena_17.cpp	380	module_const	-	kCounter3	0x90384b	data	game	scenario	base_helper	-	file	B(::bof3::Img(kCounter3)) = 0xA;
@@ -17701,7 +17701,7 @@ site	src/game/shop/field_save.cpp	883	at_global	-	rest_2c::at::kMsgFlags	0x7dee4
 site	src/game/shop/field_save.cpp	913	at_global	-	save_menu::at::kFlagsA	0x904654	data	game	field	base_helper	-	-	if (save_menu::g.flags_test(AtSaveMenu(::bof3::Img(save_menu::at::kFlagsA.v)), 4) == 0) return;
 site	src/game/shop/field_save.cpp	914	at_global	-	save_menu::at::kFlagsB	0x904657	data	game	field	base_helper	-	-	if (save_menu::g.flags_test(AtSaveMenu(::bof3::Img(save_menu::at::kFlagsB.v)), 4) != 0) return;
 site	src/game/shop/field_save.cpp	939	at_global	-	rest_2c::at::kBlock	0x9039e0	data	game	field	base_helper	-	-	PutL(::bof3::Img(rest_2c::at::kBlock.v), LRest2c(::bof3::Img(0x8034E0)));
-site	src/game/shop/field_save.cpp	939	base_offset	-	0x8034E0	0x8034e0	data	game	field	base_helper	Cond_ByteFA	-	PutL(::bof3::Img(rest_2c::at::kBlock.v), LRest2c(::bof3::Img(0x8034E0)));
+site	src/game/shop/field_save.cpp	939	base_offset	-	0x8034E0	0x8034e0	data	game	field	base_helper	Scenario_Chapter	-	PutL(::bof3::Img(rest_2c::at::kBlock.v), LRest2c(::bof3::Img(0x8034E0)));
 site	src/game/shop/field_save.cpp	940	at_global	-	rest_2c::at::kBlock	0x9039e0	data	game	field	base_helper	-	-	PutL(::bof3::Img(rest_2c::at::kBlock.v) + 4, LRest2c(::bof3::Img(0x8034E4)));
 site	src/game/shop/field_save.cpp	940	base_offset	-	0x8034E4	0x8034e4	data	game	field	base_helper	MoveScript_Var7	-	PutL(::bof3::Img(rest_2c::at::kBlock.v) + 4, LRest2c(::bof3::Img(0x8034E4)));
 site	src/game/shop/field_save.cpp	941	at_global	-	rest_2c::at::kBlock	0x9039e0	data	game	field	base_helper	-	-	PutL(::bof3::Img(rest_2c::at::kBlock.v) + 0xC, LRest2c(::bof3::Img(0x8034EC)));
@@ -18089,7 +18089,7 @@ site	src/game/sound_callees.h	37	const_def	literal	kMemoryName	0x66bc24	data	gam
 site	src/game/sound_rest_callees.h	23	const_def	literal	kDirectSoundCreate	0x5acbbc	code	game	engine	module	-	-	constexpr ::bof3::image::CodeVa kDirectSoundCreate{0x5ACBBC};
 site	src/game/sound_rest_callees.h	27	const_def	literal	kStreamKind	0x6bde40	data	game	engine	module	SaveMenu_StreamKind	-	constexpr ::bof3::image::Va kStreamKind{0x6BDE40};
 site	src/game/sound_rest_callees.h	29	const_def	literal	kChannelsEnd	0x6bc924	data	game	engine	module	-	-	constexpr std::uint32_t kChannelsEnd = 0x6BC924;
-site	src/game/sprite_pose.h	15	const_def	literal	at::kPartySetCurrent	0x90412c	data	game	field	at	AreaW0b_PartySet	-	constexpr std::uint32_t kPartySetCurrent = 0x90412C;
+site	src/game/sprite_pose.h	15	const_def	literal	at::kPartySetCurrent	0x90412c	data	game	field	at	PartySet_Current	-	constexpr std::uint32_t kPartySetCurrent = 0x90412C;
 site	src/game/sprite_pose.h	16	const_def	literal	at::kPartySetRows	0x669750	data	game	field	at	MoveScript_EffectArg+0xc	-	constexpr std::uint32_t kPartySetRows = 0x669750;
 site	src/game/sprite_pose.h	17	const_def	literal	at::kMemberAnimations	0x669884	data	game	field	at	-	-	constexpr std::uint32_t kMemberAnimations = 0x669884;
 site	src/game/sprite_pose.h	18	const_def	literal	at::kFrameOffsets	0x9039d8	data	game	field	at	BattleE2_AnimSet	-	constexpr std::uint32_t kFrameOffsets = 0x9039D8;
@@ -19694,7 +19694,7 @@ range	src/game/area/area_197.cpp	213	addr_eq	==	0x708000	0x708000	data	game	if (
 range	src/game/area/area_197.cpp	213	addr_eq	==	0x738000	0x738000	data	game	if ((uz == 0x708000 || uz == 0x738000) && static_cast<std::uint16_t>(xh - 3) < 3) a = true;
 range	src/game/area/area_29.cpp	102	range_cmp	<	Sprite_Objects_addr	0x7dee80	data	game	for (unsigned i = 0; Sprite_Objects_addr + i * at::kFieldObjectSize < at::kFieldObjectsEnd; ++i)
 range	src/game/area/area_29.cpp	102	range_cmp	<	at::kFieldObjectsEnd	0x7df3a0	data	game	for (unsigned i = 0; Sprite_Objects_addr + i * at::kFieldObjectSize < at::kFieldObjectsEnd; ++i)
-range	src/game/area/area_49.cpp	116	addr_eq	==	0x4D8000	0x4d8000	code	game	if (x == 0x4D8000 && Cond_ByteFD == 0) AH_CALL(Area49_SwapFlags2To3)();
+range	src/game/area/area_49.cpp	116	addr_eq	==	0x4D8000	0x4d8000	code	game	if (x == 0x4D8000 && Area_ZoneId == 0) AH_CALL(Area49_SwapFlags2To3)();
 range	src/game/area/area_52.cpp	112	addr_eq	!=	0x858000	0x858000	data	game	if (rv::Current<records::SpriteObject>()->x != 0x858000) return;
 range	src/game/area/area_w0a_fuzz.cpp	233	addr_eq	case	0x4010D0	0x4010d0	code	fuzz	case 0x4010D0: case 0x4015B0:
 range	src/game/area/area_w0a_fuzz.cpp	233	addr_eq	case	0x4015B0	0x4015b0	code	fuzz	case 0x4010D0: case 0x4015B0:
@@ -20367,7 +20367,7 @@ range	src/game/community/rest_4a_fuzz.cpp	553	addr_eq	case	kMood	0x9046ca	data	f
 range	src/game/community/rest_4b_fuzz.cpp	492	addr_eq	case	0x457120	0x457120	code	fuzz	case 0x457120: {
 range	src/game/community/rest_4b_fuzz.cpp	500	addr_eq	case	0x456E80	0x456e80	code	fuzz	case 0x456E80:
 range	src/game/community/rest_4b_fuzz.cpp	501	addr_eq	case	0x4573C0	0x4573c0	code	fuzz	case 0x4573C0:
-range	src/game/community/rest_4b_fuzz.cpp	503	addr_eq	==	0x4573C0	0x4573c0	code	fuzz	if (c.base == 0x4573C0) B(Rec(B(AreaW0c_TailSub_addr)) + 3) = static_cast<unsigned char>(PickOf(0, 0x10, 0x23, sh::Next()));
+range	src/game/community/rest_4b_fuzz.cpp	503	addr_eq	==	0x4573C0	0x4573c0	code	fuzz	if (c.base == 0x4573C0) B(Rec(B(FieldTail_Arg_addr)) + 3) = static_cast<unsigned char>(PickOf(0, 0x10, 0x23, sh::Next()));
 range	src/game/community/rest_4b_fuzz.cpp	505	addr_eq	case	0x458410	0x458410	code	fuzz	case 0x458410:
 range	src/game/community/rest_4b_fuzz.cpp	514	addr_eq	case	0x459D80	0x459d80	code	fuzz	case 0x459D80: {
 range	src/game/community/rest_4b_fuzz.cpp	520	addr_eq	case	0x459C80	0x459c80	code	fuzz	case 0x459C80:
@@ -20669,7 +20669,7 @@ range	src/game/effect/rest_3d_fuzz.cpp	349	addr_eq	case	0x44FC10	0x44fc10	code	f
 range	src/game/effect/rest_3d_fuzz.cpp	352	addr_eq	case	0x44FC60	0x44fc60	code	fuzz	case 0x44FC60:
 range	src/game/effect/rest_3d_fuzz.cpp	353	addr_eq	case	0x44FCA0	0x44fca0	code	fuzz	case 0x44FCA0:
 range	src/game/effect/rest_3d_fuzz.cpp	356	addr_eq	case	0x44FCE0	0x44fce0	code	fuzz	case 0x44FCE0: {
-range	src/game/effect/rest_4f_fuzz.cpp	441	range_cmp	<=	FieldE2_RunDefault_addr	0x903a5e	data	fuzz	for (U cell = ModeFlow_ConfigBytes_addr; cell <= FieldE2_RunDefault_addr; ++cell)
+range	src/game/effect/rest_4f_fuzz.cpp	441	range_cmp	<=	FieldE2_RunDefault_addr	0x903a5e	data	fuzz	for (U cell = Config_MessageSpeed_addr; cell <= FieldE2_RunDefault_addr; ++cell)
 range	src/game/effect/rest_4f_fuzz.cpp	509	addr_eq	case	kButtons	0x903580	data	fuzz	case kButtons:
 range	src/game/effect/rest_4f_fuzz.cpp	613	addr_eq	!=	bof3::addr::Port_DroppedCall	0x4df820	code	fuzz	if (frame != bof3::addr::Port_DroppedCall) {
 range	src/game/effect/rest_4f_fuzz.cpp	622	addr_eq	!=	bof3::addr::Text_DrawAt	0x516b30	code	fuzz	if (selected != bof3::addr::Text_DrawAt) {
@@ -21771,8 +21771,8 @@ range	src/game/scenario/scena_14_2.cpp	1648	addr_eq	==	0x738000	0x738000	data	ga
 range	src/game/scenario/scena_14_2.cpp	1679	range_cmp	<	0x4F8000	0x4f8000	code	game	if (x < 0x4F8000 && In(z16, 7, 8)) start(7, 0);
 range	src/game/scenario/scena_14_2.cpp	1681	range_cmp	<	0x498000	0x498000	code	game	if (x < 0x498000 && In(z16, 9, 4)) start(7, 1);
 range	src/game/scenario/scena_14_2.cpp	1683	range_cmp	<	0x408000	0x408000	code	game	if (x < 0x408000 && In(z16, 9, 4)) start(7, 2);
-range	src/game/scenario/scena_15_2.cpp	1600	range_cmp	>	0x470000	0x470000	code	game	if (Cond_ByteFD == 1 && !Test(1) && z > 0x470000) {
-range	src/game/scenario/scena_15_2.cpp	1612	addr_eq	==	0x418000	0x418000	code	game	if (Area() == 0xAE && Cond_ByteFD == 0 && x == 0x418000 && static_cast<std::uint16_t>(zcell - 0x22) < 3) {
+range	src/game/scenario/scena_15_2.cpp	1600	range_cmp	>	0x470000	0x470000	code	game	if (Area_ZoneId == 1 && !Test(1) && z > 0x470000) {
+range	src/game/scenario/scena_15_2.cpp	1612	addr_eq	==	0x418000	0x418000	code	game	if (Area() == 0xAE && Area_ZoneId == 0 && x == 0x418000 && static_cast<std::uint16_t>(zcell - 0x22) < 3) {
 range	src/game/scenario/scena_15_2.cpp	1634	range_cmp	<	0x440000	0x440000	code	game	if (x < 0x440000) return 0;
 range	src/game/scenario/scena_15_2.cpp	1642	range_cmp	>	0x530000	0x530000	code	game	if (x > 0x530000) return 0;
 range	src/game/scenario/scena_calls_fuzz.cpp	384	addr_eq	==	kLeaveAllParty7	0x51ab50	code	fuzz	if (base == kSaveAndLeave || base == kLeaveAllParty7) {

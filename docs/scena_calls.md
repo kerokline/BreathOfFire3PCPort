@@ -201,7 +201,7 @@ untouched.
 
 One `Run`, chapter 9, 3,000 rounds a function, every entry `Shape::kEntry`
 (ten random words: none is read). **Why one chapter suffices**: no entry reads
-`Cond_ByteFA`, the flag row or any chapter byte, and every callee is a
+`Scenario_Chapter`, the flag row or any chapter byte, and every callee is a
 recorder, so the chapter a table belongs to changes nothing an entry does -
 except `ecx`, the entry's index, which the seed sets directly (below). Chapter
 9's tables hold both entries that read it.

@@ -196,7 +196,7 @@ constexpr std::uint32_t kAll = 0xFFFFFFFFu, kU8 = 0xFFu, kU16 = 0xFFFFu, kHigh =
 // reaches a group cell about one call in 24.
 std::uint32_t MovesSub(const std::uint32_t*, std::uint32_t answer) {
     const std::uint32_t n = ah::Noise();
-    if (n & 1) B(AreaW0c_TailSub_addr) = static_cast<unsigned char>((n >> 8) % 4);
+    if (n & 1) B(FieldTail_Arg_addr) = static_cast<unsigned char>((n >> 8) % 4);
     return answer;
 }
 std::uint32_t MovesScriptObject(const std::uint32_t*, std::uint32_t answer) {
@@ -291,7 +291,7 @@ const ah::Region kRegions[] = {
     {AreaW0c_AnswerMark_addr, 1},
     {AreaW1c_Count48_addr, 1},
     {(MoveScript_PartyRecords_addr + 0x10), 1},
-    {AreaW1c_Byte9045FB_addr, 1},
+    {Master4_BattleCount_addr, 1},
     {Camera_ShiftY_addr, 2},
     {Character_IndexById_addr, 24},
     {Area52_ExtraObjects_addr, 16},
@@ -309,8 +309,8 @@ void Common() {
 void Disturb(std::uint32_t h) {
     const auto v = static_cast<unsigned char>(h >> 20);
     switch ((h >> 8) % 8) {
-    case 0: B(AreaW0c_TailState_addr) = static_cast<unsigned char>(h & 0x100 ? v % 0x31 : v); break;
-    case 1: B(AreaW0c_TailSub_addr) = static_cast<unsigned char>(v % 4); break;
+    case 0: B(FieldTail_State_addr) = static_cast<unsigned char>(h & 0x100 ? v % 0x31 : v); break;
+    case 1: B(FieldTail_Arg_addr) = static_cast<unsigned char>(v % 4); break;
     case 2: {
         static const unsigned char kCounters[] = {0xA, 0x14, 0x1E, 0x28, 0};
         B(::bof3::Img(at::kCounter3.v)) = h & 0x100 ? kCounters[v % 5] : v;
@@ -351,10 +351,10 @@ void Seed48(unsigned k) {
     case k48Move5: case k48Move1: case k48Pose: SeedCount(); break;
     case k48Tail:
         SeedCount();
-        if (ah::Often()) B(AreaW0c_TailSub_addr) = static_cast<unsigned char>(AH_PICK(0, 1, 2, 3, 0xFF, 0x81));
+        if (ah::Often()) B(FieldTail_Arg_addr) = static_cast<unsigned char>(AH_PICK(0, 1, 2, 3, 0xFF, 0x81));
         break;
     case k48Init:
-        if (ah::Often()) Cond_ByteFD = static_cast<unsigned char>(AH_PICK(5, 4, 6, 0x85));
+        if (ah::Often()) Area_ZoneId = static_cast<unsigned char>(AH_PICK(5, 4, 6, 0x85));
         break;
     default: break;
     }
@@ -439,7 +439,7 @@ void Seed49(unsigned k) {
     switch (k) {
     case k49Choice0: case k49Choice1: SeedAnswer(); break;
     case k49Step:
-        if (ah::Often()) Cond_ByteFD = static_cast<unsigned char>(AH_PICK(0, 0, 1, 0x80));
+        if (ah::Often()) Area_ZoneId = static_cast<unsigned char>(AH_PICK(0, 0, 1, 0x80));
         break;
     case k49Frame: {
         // the running object an effect record, its member mask any; the
@@ -487,7 +487,7 @@ void Seed50(unsigned k) {
     Common();
     if (k == k50Choice) {
         SeedAnswer();
-        if (ah::Often()) B(AreaW1c_Byte9045FB_addr) = static_cast<unsigned char>(AH_PICK(0x1E, 0x1D, 0x1F, 0, 0xFF, 0x80, 0x7F));
+        if (ah::Often()) B(Master4_BattleCount_addr) = static_cast<unsigned char>(AH_PICK(0x1E, 0x1D, 0x1F, 0, 0xFF, 0x80, 0x7F));
     }
 }
 // An object trigger is called (a field object, 0x904030).
@@ -581,8 +581,8 @@ void Seed52(unsigned k) {
         break;
     case k52InRect: {
         // the tail state 0 or not (the rectangle), each member on or beside an edge
-        if (ah::Half()) B(AreaW0c_TailState_addr) = 0;
-        const unsigned char* const rect = ah::Mem(Area52_Rects_addr + (B(AreaW0c_TailState_addr) != 0 ? 4u : 0u));
+        if (ah::Half()) B(FieldTail_State_addr) = 0;
+        const unsigned char* const rect = ah::Mem(Area52_Rects_addr + (B(FieldTail_State_addr) != 0 ? 4u : 0u));
         for (unsigned m = 0; m < 3; ++m) {
             if (!ah::Often()) continue;
             unsigned char* const record = ah::PartyOf(static_cast<unsigned char>(m));
@@ -601,7 +601,7 @@ void Seed52(unsigned k) {
                                                 0, 1, 2, 0xA, 0xB, 0x14, 0x15, 0x16, 0x28, 0x29, 0x2A, 0x2D, 0x2E, 0x2F,
                                                 3, 9, 0xC, 0x13, 0x17, 0x27, 0x2B, 0x2C, 0x30, 0x31, 0xFF, 0x80, 0x7F};
         const auto state = static_cast<unsigned char>(ah::Pick(kStates, sizeof kStates / sizeof kStates[0]));
-        B(AreaW0c_TailState_addr) = state;
+        B(FieldTail_State_addr) = state;
         const bool on = ah::Often();
         switch (state) {
         case 1: case 0x15: case 0x29:   // the timer less 1 below 4

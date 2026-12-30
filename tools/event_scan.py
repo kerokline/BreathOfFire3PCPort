@@ -15,7 +15,7 @@ EventScript_Run 0x5797C0 when an area is entered (0x594E60) or reloaded
     F0 c x            if condition c (x its operand) ... [FD ...] FE
     F1 c x            the same, negated
     F4 c              switch on condition c: { F6 x ... F8 | F7 ... F8 } F5
-    F9 b / FA         the flag bank: b, or back to Cond_ByteFA
+    F9 b / FA         the flag bank: b, or back to Scenario_Chapter
     FF                the end
 
 The table is read from the exe here, not copied. The walk is structural - it

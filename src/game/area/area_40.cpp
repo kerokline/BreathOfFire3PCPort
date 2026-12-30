@@ -68,8 +68,8 @@ void Lever(unsigned flag) {
 // &= 0xEFF9, the tail kind and state 0.
 void TailOff() {
     Field_ScriptFlags = static_cast<unsigned short>(Field_ScriptFlags & 0xEFF9);
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 0;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 0;
+    B(::bof3::Img(FieldTail_State_addr)) = 0;
 }
 
 // The 28 gate cells, x 0x41..0x44 by z 3..9 (Area40_SetGate, Area40_Init).
@@ -161,10 +161,10 @@ extern "C" void __cdecl Area40_ChoiceTail16(void) {
         SetMessage(0x3C);
         return;
     }
-    if (B(::bof3::Img(AreaW0a_TailKind_addr)) != 0) return;
+    if (B(::bof3::Img(FieldTail_Kind_addr)) != 0) return;
     AH_CALL(ScriptFlags_Set40)();
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 0x10;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 0x10;
+    B(::bof3::Img(FieldTail_State_addr)) = 0;
 }
 
 // original 0x405A10 (Field_ModeTailKinds[0x10]): the puzzle's frame, by the
@@ -173,24 +173,24 @@ extern "C" void __cdecl Area40_ChoiceTail16(void) {
 // Field_ScriptFlags |= 6, counter 0 = 0, state 2. 2: with Field_Request 0 the
 // held buttons to the scratch word and their top nibble remapped through
 // Area40_InputMap; the grid drawn. Then, every state: unless the area is 0x28,
-// the state not 0xA and Cond_ByteFD 6, the tail off.
+// the state not 0xA and Area_ZoneId 6, the tail off.
 extern "C" void __cdecl Area40_TailPuzzle(void) {
-    switch (static_cast<signed char>(B(::bof3::Img(AreaW0c_TailState_addr)))) {
+    switch (static_cast<signed char>(B(::bof3::Img(FieldTail_State_addr)))) {
     case 0:
         AH_CALL(ScriptFlags_Clear40)();
         if (AH_CALL(Flags_Test)(Mem(::bof3::Img(Cond_Flags_addr) + 0xa0), 0x27) != 0) {
-            B(::bof3::Img(AreaW0c_TailState_addr)) = 0xA;
+            B(::bof3::Img(FieldTail_State_addr)) = 0xA;
             break;
         }
         AH_CALL(Party_DropIn)(4);
         B(::bof3::Img(at::kScriptFlagsHigh.v)) = static_cast<unsigned char>(B(::bof3::Img(at::kScriptFlagsHigh.v)) | 0x10);
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 1;
+        B(::bof3::Img(FieldTail_State_addr)) = 1;
         break;
     case 1:
         if (B(::bof3::Img(at::kCounter0.v)) != 0x63) break;
         B(::bof3::Img(Field_ScriptFlags_addr)) = static_cast<unsigned char>(B(::bof3::Img(Field_ScriptFlags_addr)) | 6);
         B(::bof3::Img(at::kCounter0.v)) = 0;
-        B(::bof3::Img(AreaW0c_TailState_addr)) = 2;
+        B(::bof3::Img(FieldTail_State_addr)) = 2;
         break;
     case 2:
         if (Field_Request == 0) {
@@ -203,11 +203,11 @@ extern "C" void __cdecl Area40_TailPuzzle(void) {
         break;
     default: break;
     }
-    if (Game_AreaNumber == 0x28 && B(::bof3::Img(AreaW0c_TailState_addr)) != 0xA && Cond_ByteFD == 6) return;
+    if (Game_AreaNumber == 0x28 && B(::bof3::Img(FieldTail_State_addr)) != 0xA && Area_ZoneId == 6) return;
     TailOff();
 }
 
-// original 0x405B00 (Area_ArriveHook's case for area 40): with Cond_ByteFD 6,
+// original 0x405B00 (Area_ArriveHook's case for area 40): with Area_ZoneId 6,
 // the leader's +0x2B 0, story flag 0x27 clear and the puzzle's tail armed:
 // the grid's map bytes cleared; a cell (the high words) inside the grid is
 // toggled - lit (Area40_TileLit) switched off by MoveCmd_TestFC, else on by
@@ -216,10 +216,10 @@ extern "C" void __cdecl Area40_TailPuzzle(void) {
 // cell word goes out with its high half stale in the original (the callees
 // read 16 bits).
 extern "C" unsigned char __cdecl Area40_ArriveHook(std::uint32_t x, std::uint32_t z) {
-    if (Cond_ByteFD != 6) return 0;
+    if (Area_ZoneId != 6) return 0;
     if (Field_State[0x2B] != 0) return 0;
     if (AH_CALL(Flags_Test)(Mem(::bof3::Img(Cond_Flags_addr) + 0xa0), 0x27) != 0) return 0;
-    if (B(::bof3::Img(AreaW0a_TailKind_addr)) != 0x10) return 0;
+    if (B(::bof3::Img(FieldTail_Kind_addr)) != 0x10) return 0;
     AH_CALL(Area40_ClearGrid)();
     const auto cx = static_cast<std::uint16_t>(x >> 16), cz = static_cast<std::uint16_t>(z >> 16);
     if (InGrid(cx, cz)) {
@@ -289,7 +289,7 @@ extern "C" unsigned char __cdecl Area40_PuzzleSolved(void) {
     SetByte(0x93, 0x1C, 0xA1);
     SetByte(0x92, 0x1D, 0xC0);
     SetByte(0x93, 0x1D, 0xC0);
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0xA;
+    B(::bof3::Img(FieldTail_State_addr)) = 0xA;
     AH_CALL(MoveCmd_TestFB)(0x92, 0x1D);
     AH_CALL(Sound_PlayEffect)(0x103);
     return 1;
@@ -351,24 +351,24 @@ extern "C" void __cdecl Area40_DrawGrid(void) {
         }
 }
 
-// original 0x4060C0 (area 40 +0x40; PSX 0x801F3A00): on entry. Cond_ByteFD not
-// 1: the lever flags cleared and the gate closed. Cond_ByteFD 6 with story
+// original 0x4060C0 (area 40 +0x40; PSX 0x801F3A00): on entry. Area_ZoneId not
+// 1: the lever flags cleared and the gate closed. Area_ZoneId 6 with story
 // flag 0x27 clear: the cells beside the grid closed (row 0x1D 0, row 0x1C
-// 0x50). Entered from zone 6: only with Cond_ByteFD 2, Field_ScriptFlags bit
+// 0x50). Entered from zone 6: only with Area_ZoneId 2, Field_ScriptFlags bit
 // 12, flag 0x27 and counter 0 cleared. From zone 4: the pattern's cells lit.
 extern "C" void __cdecl Area40_Init(void) {
-    if (Cond_ByteFD != 1) {
+    if (Area_ZoneId != 1) {
         B(::bof3::Img(Cond_Flags_addr) + 0x21) = static_cast<unsigned char>(B(::bof3::Img(Cond_Flags_addr) + 0x21) & 0xF0);
         Gate(0xA4);
     }
-    if (Cond_ByteFD == 6 && AH_CALL(Flags_Test)(Mem(::bof3::Img(Cond_Flags_addr) + 0xa0), 0x27) == 0) {
+    if (Area_ZoneId == 6 && AH_CALL(Flags_Test)(Mem(::bof3::Img(Cond_Flags_addr) + 0xa0), 0x27) == 0) {
         SetByte(0x92, 0x1D, 0);
         SetByte(0x93, 0x1D, 0);
         SetByte(0x92, 0x1C, 0x50);
         SetByte(0x93, 0x1C, 0x50);
     }
     if (B(::bof3::Img(Area_PreviousZone_addr)) == 6) {
-        if (Cond_ByteFD != 2) return;
+        if (Area_ZoneId != 2) return;
         Field_ScriptFlags = static_cast<unsigned short>(Field_ScriptFlags & 0xEFFF);
         AH_CALL(Flags_Clear)(Mem(::bof3::Img(Cond_Flags_addr) + 0xa0), 0x27);
         B(::bof3::Img(at::kCounter0.v)) = 0;

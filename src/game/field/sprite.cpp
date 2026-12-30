@@ -429,7 +429,7 @@ extern "C" void __cdecl Sprite_SetAnimationAt(unsigned char animation, unsigned 
     if (animation & 0x80) {
         records::SpriteObject* sprite = rv::Current<records::SpriteObject>();
         if (!(sprite->draw_flags & 2)) {
-            const unsigned row = (AreaW0b_PartySet & 0x7Fu) * 3u;
+            const unsigned row = (PartySet_Current & 0x7Fu) * 3u;
             sprite->angle[0] = static_cast<unsigned char>(MoveScript_EffectArg[0xc + row + sprite->column]);
             sprite = rv::Current<records::SpriteObject>();
             sprite->angle[1] = sprite->tex_row;

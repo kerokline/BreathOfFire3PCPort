@@ -20,7 +20,7 @@ constexpr U kMenuTimer = 0x929F04;         // the menu block's byte +4: 3 on ent
 // kPartyChanged: now MenuLists_PartyChanged (symbols.toml). u8: the menu changed the party - its set reloaded on leaving
 // kPartyList: now Cond_Flags[0xd2] (symbols.toml). u8 x 3: the party list PartySet_Load is handed (Cond_Flags' row)
 // kMusicWord: now ModeRest_MusicWord (symbols.toml). u16: 0x6E asks the music fade on entry and leaving (PSX 0x80143F20)
-// kPartySet: now AreaW0b_PartySet (symbols.toml). u8: the party set (PartySet_Select's record); bit 7 set on leaving
+// kPartySet: now PartySet_Current (symbols.toml). u8: the party set (PartySet_Select's record); bit 7 set on leaving
 constexpr U kPartySetFiles = 0x2C2;        // + the set's low seven bits: its mode-0 file (Snd_LoadBankFile)
 constexpr U kCommuFile = 0x12A;            // the DAT loaded with Field_InputFlags bit 4 before CommuSim_RollOffers
 // kTripAsked: now MenuLists_CampChosen (symbols.toml). u8: the menu asked for the two-way trip (cleared on leaving)
@@ -57,7 +57,7 @@ constexpr U kMessageBits = 0x7DEE44;       // u8: bit 1 ends mode 4 (the message
 // kBattleFlags3: now BattleMisc_BannerKinds (symbols.toml). u8: zeroed at steps 3 and 4
 constexpr U kFormation = 0x904AAC;         // dword read, its low byte the formation (rest_3g_callees.h)
 constexpr U kApproach = 0x656AA4;          // s8 pairs by the formation byte: x (+0) and z (+1) steps (image .data, after GameMode5_Steps)
-// kElevationBase: now ModeRest_ElevationBase (symbols.toml). dword: less MapView_Elevation, sar 4, into MoveScript_FAWord
+// kElevationBase: now ModeRest_ElevationBase (symbols.toml). dword: less MapView_Elevation, sar 4, into MapView_FollowRise
 constexpr U kKind2ZHigh = 0x905E62;        // u16: Field_Kind2Z's upper half
 constexpr U kKind2XHigh = 0x905E66;        // u16: Field_Kind2X's upper half
 // kEventBattle: now EventBattle_Id (symbols.toml).
@@ -69,7 +69,7 @@ constexpr U kEventTrack = 0x64DECE;
 constexpr U kBattleWord = 0x904AA8;        // u16: zeroed at step 3
 constexpr U kBattleBytes = 0x904AA0;       // u8 x 5: the phase bytes, zeroed at steps 3 and 4
 constexpr U kMemberCount = 0x904AB0;       // u8: Party_Count(1) at step 4
-constexpr unsigned kChapterSplit = 8;      // Cond_ByteFA (s8) below it: the first battle file and track
+constexpr unsigned kChapterSplit = 8;      // Scenario_Chapter (s8) below it: the first battle file and track
 constexpr U kBattleFileA = 0xD2, kBattleTrackA = 0x97;
 constexpr U kBattleFileB = 0xD3, kBattleTrackB = 0x99;
 

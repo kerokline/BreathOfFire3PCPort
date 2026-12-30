@@ -200,7 +200,7 @@ void Event(const char* name) {
 // never Ranked), and in the attract demo the answers are taken with no
 // report, so the demo's own block unlocks nothing.
 
-constexpr int kDemoChapter = 16;               // Cond_ByteFA in the attract demo (solo.h; Area_Enter skips it in play)
+constexpr int kDemoChapter = 16;               // Scenario_Chapter in the attract demo (solo.h; Area_Enter skips it in play)
 constexpr unsigned kScanEvery = 60;            // passes of the loop between two scans: about a second
 
 enum class Test { BitSet, BitsAll, BitCount, ByteCount, ByteMin, Item, KeyItem, Building, Chapter, MastersDone };
@@ -325,7 +325,7 @@ enum class Report { Live, Earlier, None };
 void Scan(Report report) {
     const unsigned char* block = Block();
     unsigned earlier = 0;
-    // The chapter the block holds: Save_BuildBlock copies Cond_ByteFA's dword to
+    // The chapter the block holds: Save_BuildBlock copies Scenario_Chapter's dword to
     // +0, so a loaded block names its chapter there. 16 is the demo's.
     const unsigned chapter = block[0];
     for (Watch& w : g_watch) {
@@ -351,7 +351,7 @@ void Scan(Report report) {
 // ---- The "now playing" line (docs/achievements-recomp.md 3e; DIV-0262) --
 //
 // The line a player's profile shows while they play: the chapter
-// (Cond_ByteFA, the number the chapter_<n> events carry; 0, a New Game's
+// (Scenario_Chapter, the number the chapter_<n> events carry; 0, a New Game's
 // opening before chapter_1, is "Opening"), Ryu's level
 // (CharacterRecords[0], leaderboard 2's value) and, in a ranked run, the mark
 // (RankedNow). Our own words and numbers: no text of the game's. Looked at
@@ -368,7 +368,7 @@ std::string g_presence;        // the last line made, for the log
 
 void Presence() {
     if (!g_in_play) return;
-    const unsigned chapter = static_cast<unsigned char>(Cond_ByteFA);
+    const unsigned chapter = static_cast<unsigned char>(Scenario_Chapter);
     if (chapter == static_cast<unsigned>(kDemoChapter)) return;
     // Level 0 is no game in play: after the ending the records are cleared
     // (badEnding's run, 2026-12-14, made "Ryu level 0"). The last line stays.
@@ -800,7 +800,7 @@ void Achievements_Frame() {
     if (!g_on) return;
     if (++g_pass < kScanEvery) return;
     g_pass = 0;
-    Scan(Cond_ByteFA == kDemoChapter ? Report::None : Report::Live);
+    Scan(Scenario_Chapter == kDemoChapter ? Report::None : Report::Live);
     if (++g_presence_scans < kPresenceEvery) return;
     g_presence_scans = 0;
     Presence();

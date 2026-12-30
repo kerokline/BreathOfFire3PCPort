@@ -36,7 +36,7 @@ Saves: none.
 
 | Op | Function | File:line | Context |
 |---|---|---|---|
-| clear | Area49_SwapFlags2To3 | area_w1c.cpp:404 | Area 49: called by Area49_StepHook (a step at x 0x4D8000 with Cond_ByteFD 0, `area_w1c.cpp:397`) and by Area49_EffectFrame (Field_Request 5 and a pending area change, `area_w1c.cpp:432`). Clears flag 2. |
+| clear | Area49_SwapFlags2To3 | area_w1c.cpp:404 | Area 49: called by Area49_StepHook (a step at x 0x4D8000 with Area_ZoneId 0, `area_w1c.cpp:397`) and by Area49_EffectFrame (Field_Request 5 and a pending area change, `area_w1c.cpp:432`). Clears flag 2. |
 
 ## Flag 3 (0x03)
 
@@ -109,7 +109,7 @@ Saves: none.
 | set | Area135_Tail18 | area_w3d.cpp:622 | Area 135, tail kind 18, state 0xA: flag 0xC clear: message 0x83 and flag 0xC set. |
 | clear | Area135_ClearFlagC | area_w3d.cpp:206 | Area 135, handler 0 (`Area135_Handlers[0]`): flag 0xC cleared and the tail's sub byte (a count) set to 0. |
 | clear | PlaceMarker | area_w3d.cpp:769 | Area 135 init (`Area135_Init`, area_w3d.cpp:779): in zone 4 entered from zone 1, the marker placed by `EventOp_Bx`, flag 0xC cleared, sub byte 0. Also reached from area_w3d.cpp:785 under DIV-0180 when the marker was never placed. |
-| test | Area135_StepHook | area_w3d.cpp:566 | Area 135 step hook: in zones 4, 6, 7 (`Cond_ByteFD`) with flag 0xC set and the party near the marker object, `Party_DropIn(0)`. |
+| test | Area135_StepHook | area_w3d.cpp:566 | Area 135 step hook: in zones 4, 6, 7 (`Area_ZoneId`) with flag 0xC set and the party near the marker object, `Party_DropIn(0)`. |
 | test | Area135_Tail18 | area_w3d.cpp:615 | Area 135, tail kind 18, state 0xA: flag 0xC set: the count in the tail's sub byte printed into message 0x84. |
 
 ## Flag 13 (0x0D)
@@ -148,7 +148,7 @@ Saves: none.
 | clear | Area42_StepHook | area_w1b.cpp:348 | Area 42 step hook: a step at z 0x308000 with x 0x7B..0x7C, or z 0x368000 with x 0x1D..0x1F, clears 17, 11 and 18..21. |
 | test | Area42_StartTimer | area_w1b.cpp:124 | Area 42, handler 0: the timer starts only if flag 17 is clear. |
 | test | Area42_CheckAll | area_w1b.cpp:178 | Area 42: with 18..21 all set and flag 17 clear, the round ends: tail kind 7 state 0, a rank 0..2 from the seconds left (Area42_Rank). |
-| test | Area42_Init | area_w1b.cpp:372 | Area 42 init, Cond_ByteFD 0: with flag 17 clear, Area42_Rank is picked from bank 0x9040CC flags 0x5C..0x5E. |
+| test | Area42_Init | area_w1b.cpp:372 | Area 42 init, Area_ZoneId 0: with flag 17 clear, Area42_Rank is picked from bank 0x9040CC flags 0x5C..0x5E. |
 | test | EffectKind18Sub0B_Start | effect_5b.cpp:494 | Kind 0x18 sub-kind 0x0B, state 0. Waits until set; then sound 0x202, 18 tiles rise and fade, and the effect releases. |
 
 ## Flag 18 (0x12)
@@ -205,7 +205,7 @@ Saves: none.
 
 | Op | Function | File:line | Context |
 |---|---|---|---|
-| clear | Area44_Init | area_w1b.cpp:526 | Area 44 init, Cond_ByteFD 0 or 2: the gate bytes zeroed and flags 22 and 23 cleared. |
+| clear | Area44_Init | area_w1b.cpp:526 | Area 44 init, Area_ZoneId 0 or 2: the gate bytes zeroed and flags 22 and 23 cleared. |
 | test | Area44_GateTailA | area_w1b.cpp:656 | Area 44, tail kind 8, state 0: gate A at 0 and flag 22 set moves gate A to 1. |
 | test | Area44_GateTailA | area_w1b.cpp:664 | Area 44, tail kind 8, state 0: gate A at 1 and flag 22 clear moves gate A to 0. |
 | test | Area44_GateTailA | area_w1b.cpp:680 | Area 44, tail kind 8, state 0xA: gate B at 0 and flag 22 set moves gate B to 1. |
@@ -323,8 +323,8 @@ Saves: none.
 
 | Op | Function | File:line | Context |
 |---|---|---|---|
-| set | Area95_SpawnEffect37 | area_w2d.cpp:199 | Same handler outside area 96: sets 33 when the chapter byte `Cond_ByteFA` (signed) is below 7. |
-| test | Sub11Done | effect_5c.cpp:879 | Same test: if flag 34 is clear, flag 33 set with `Cond_ByteFA` (signed) at most 7 is also done. Done: `Cond_ByteFE` = 1, the tiles at cells (0x45..0x46, 0x3C) open and sink; at start, done releases at once. |
+| set | Area95_SpawnEffect37 | area_w2d.cpp:199 | Same handler outside area 96: sets 33 when the chapter byte `Scenario_Chapter` (signed) is below 7. |
+| test | Sub11Done | effect_5c.cpp:879 | Same test: if flag 34 is clear, flag 33 set with `Scenario_Chapter` (signed) at most 7 is also done. Done: `Cond_ByteFE` = 1, the tiles at cells (0x45..0x46, 0x3C) open and sink; at start, done releases at once. |
 
 ## Flag 34 (0x22)
 
@@ -332,7 +332,7 @@ Saves: none.
 
 | Op | Function | File:line | Context |
 |---|---|---|---|
-| set | Area95_SpawnEffect37 | area_w2d.cpp:199 | Same line: sets 34 when `Cond_ByteFA` is 7 or more. |
+| set | Area95_SpawnEffect37 | area_w2d.cpp:199 | Same line: sets 34 when `Scenario_Chapter` is 7 or more. |
 | test | Sub11Done | effect_5c.cpp:878 | Kind 0x18 sub-kind 0x11's end test (callers `EffectKind18Sub11_Start` 972, `_Wait` 974). Set: done. |
 
 ## Flag 35 (0x23)
@@ -378,10 +378,10 @@ Saves: none.
 | Op | Function | File:line | Context |
 |---|---|---|---|
 | set | Area40_PuzzleSolved | area_w1a.cpp:474 | Area 40: every grid cell matches Area40_Pattern. Sets the flag, opens cells (0x92..0x93, 0x1C..0x1D), sound 0x103. |
-| clear | Area40_Init | area_w1a.cpp:560 | Area 40 init: entered from zone 6 with Cond_ByteFD 2, the flag is cleared (and Field_ScriptFlags bit 12 and counter 0). |
+| clear | Area40_Init | area_w1a.cpp:560 | Area 40 init: entered from zone 6 with Area_ZoneId 2, the flag is cleared (and Field_ScriptFlags bit 12 and counter 0). |
 | test | Area40_TailPuzzle | area_w1a.cpp:368 | Area 40, tail kind 0x10, state 0: flag set goes to state 0xA (the puzzle is skipped); clear runs Party_DropIn(4) and starts the grid puzzle. |
 | test | Area40_ArriveHook | area_w1a.cpp:408 | Area 40 arrive hook: with the flag set, the grid cells are not toggled. |
-| test | Area40_Init | area_w1a.cpp:551 | Area 40 init: with Cond_ByteFD 6 and the flag clear, the cells beside the grid are closed. |
+| test | Area40_Init | area_w1a.cpp:551 | Area 40 init: with Area_ZoneId 6 and the flag clear, the cells beside the grid are closed. |
 
 ## Flag 40 (0x28)
 
@@ -390,10 +390,10 @@ Saves: none.
 | Op | Function | File:line | Context |
 |---|---|---|---|
 | set | Area111_TailGate | area_w2f.cpp:858 | Area 111 tail kind `0x11`, state `0x16`: `MoveCmd_TestFB(0x11, 0xAD)`, map bytes (`0x11..0x12`, `0xAD`) = `0xA1` and (`0x11..0x12`, `0xAE`) = `0xC0`, sound `0x205`, flag 40. |
-| clear | Area111_ArriveHook | area_w2f.cpp:901 | Area 111 arrive hook: flag 40 cleared whenever `Cond_ByteFD` is 0. |
-| clear | Area111_Init | area_w2f.cpp:988 | Area 111 init: flag 40 cleared when `Cond_ByteFD` is 0. |
-| test | Area111_ArriveHook | area_w2f.cpp:945 | With `Cond_ByteFD` 1, at cell x high word `0x11..0x12`, z `0xB7..0xB8`, and flag 40 clear: `ScriptFlags_Set40`, tail kind `0x11`, state `0x14` (the run that ends at `:858`). |
-| test | Area111_Init | area_w2f.cpp:994 | Init with `Cond_ByteFD` 1: flag 40 clear writes map bytes `0x50` / 0 at (`0x11..0x12`, `0xAD..0xAE`); set writes `0xA1` / `0xC0`, the same bytes as `:853-856`. |
+| clear | Area111_ArriveHook | area_w2f.cpp:901 | Area 111 arrive hook: flag 40 cleared whenever `Area_ZoneId` is 0. |
+| clear | Area111_Init | area_w2f.cpp:988 | Area 111 init: flag 40 cleared when `Area_ZoneId` is 0. |
+| test | Area111_ArriveHook | area_w2f.cpp:945 | With `Area_ZoneId` 1, at cell x high word `0x11..0x12`, z `0xB7..0xB8`, and flag 40 clear: `ScriptFlags_Set40`, tail kind `0x11`, state `0x14` (the run that ends at `:858`). |
+| test | Area111_Init | area_w2f.cpp:994 | Init with `Area_ZoneId` 1: flag 40 clear writes map bytes `0x50` / 0 at (`0x11..0x12`, `0xAD..0xAE`); set writes `0xA1` / `0xC0`, the same bytes as `:853-856`. |
 | test | EffectKind18Sub23_Start | effect_5e.cpp:191 | Kind 0x18 sub-kind 0x23, state 0. Set: releases at once; clear: waits. Flag is `kSub23Flag` = 0x28 (`effect_5e_callees.h:37`). |
 | test | EffectKind18Sub23_WaitFlag | effect_5e.cpp:201 | Sub-kind 0x23, state 1. Once set: slides (+0x30 up to 0x100) and releases. |
 
@@ -495,11 +495,11 @@ Saves: 20 22 34..37 39.
 | set | Scena09_Run15 | scena_sc9a.cpp:1729 | Chapter 9 run 15 step 0x96, after step 0x95 set chapter flag 0x23 and changed into area 0x2D: set, draw pass 0x1F, run ends. |
 | clear | Area100_ChoiceFlags93 | area_w2d.cpp:649 | Answer 3 without key item 6: message 9 and flag 51 cleared (147 and 148 unchanged). |
 | clear | Area112_ChoiceFlags34 | area_w2f.cpp:1080 | After the answer: if chapter row 13's flag 16 is clear (`:1078`), message 2 and flag 51 cleared again. Flags 52 and 53 keep their new values. |
-| test | Area36_StepHook | area_w0c.cpp:602 | Area 36 step hook: with Cond_ByteFD 2 and the flag set, a step in x 0x46..0x48, z 0x23..0x25 with the leader's pose 0, 6 or 7 runs Party_DropIn(0). Clear: no drop-in. |
-| test | Area59_StepHook | area_w1d.cpp:419 | Area 59 step hook: as area 36's, with z 0x29..0x2B. Cond_ByteFD 2 and the flag set allow Party_DropIn(0). |
-| test | Area100_StepHook | area_w2d.cpp:708 | Area 100 step hook. With `Cond_ByteFD` 3 and flag 51 set, a step on x 0x45..0x47, z 0x33..0x35 with leader pose 0, 7 or 6 sets counter 0 to 0 and calls `Party_DropIn(0)`. |
-| test | Area112_StepHook | area_w2f.cpp:1105 | Area 112 step hook: needs `Cond_ByteFD` 3, flag 51, chapter row 13's flag 16 (`:1106`), x high word `0xB..0xD`, z `0x57..0x59`, pose 0, 6 or 7. Then counter 0 = 0, `Party_DropIn(0)`, al 1. |
-| test | Area116_StepHook | area_w3a.cpp:749 | Area 116 step hook: needs `Cond_ByteFD` 2, flag 51, x high word `0x46..0x48`, z `0x33..0x35`, pose 0, 6 or 7. Then counter 0 = 0, `Party_DropIn(0)`, al 1. No chapter-row test here, unlike area 112's. |
+| test | Area36_StepHook | area_w0c.cpp:602 | Area 36 step hook: with Area_ZoneId 2 and the flag set, a step in x 0x46..0x48, z 0x23..0x25 with the leader's pose 0, 6 or 7 runs Party_DropIn(0). Clear: no drop-in. |
+| test | Area59_StepHook | area_w1d.cpp:419 | Area 59 step hook: as area 36's, with z 0x29..0x2B. Area_ZoneId 2 and the flag set allow Party_DropIn(0). |
+| test | Area100_StepHook | area_w2d.cpp:708 | Area 100 step hook. With `Area_ZoneId` 3 and flag 51 set, a step on x 0x45..0x47, z 0x33..0x35 with leader pose 0, 7 or 6 sets counter 0 to 0 and calls `Party_DropIn(0)`. |
+| test | Area112_StepHook | area_w2f.cpp:1105 | Area 112 step hook: needs `Area_ZoneId` 3, flag 51, chapter row 13's flag 16 (`:1106`), x high word `0xB..0xD`, z `0x57..0x59`, pose 0, 6 or 7. Then counter 0 = 0, `Party_DropIn(0)`, al 1. |
+| test | Area116_StepHook | area_w3a.cpp:749 | Area 116 step hook: needs `Area_ZoneId` 2, flag 51, x high word `0x46..0x48`, z `0x33..0x35`, pose 0, 6 or 7. Then counter 0 = 0, `Party_DropIn(0)`, al 1. No chapter-row test here, unlike area 112's. |
 | test | Area146_StepHook | area_w3f.cpp:1023 | Area 146 step hook, zone 1: with flag 0x33 set, at x high 0x44..0x46, z high 0x2A..0x2C and a standing pose, `Party_DropIn(0)`. |
 
 ## Flag 52 (0x34)
@@ -625,7 +625,7 @@ Saves: none.
 |---|---|---|---|
 | set | Area75_TailPresses | area_w1f.cpp:640 | Area 75, tail kind 30, state 2: sets the flag, then Field_ChangeArea(0x4B, 0x170000, 0x190000, 0x82) and music 0x58. |
 | clear | Area75_TailPresses | area_w1f.cpp:799 | Area 75, tail kind 30, state 0x22: clears the flag, then Field_ChangeArea(0x4B, 0x198000, 0x1B8000, 0x83). |
-| clear | Area75_PhaseReached | area_w1f.cpp:973 | Area 75, Area75_Phases[4]: clears the flag; with chapter byte Cond_ByteFA 0xA, sets chapter row 10's flag 0 and runs Party_DropIn(5). |
+| clear | Area75_PhaseReached | area_w1f.cpp:973 | Area 75, Area75_Phases[4]: clears the flag; with chapter byte Scenario_Chapter 0xA, sets chapter row 10's flag 0 and runs Party_DropIn(5). |
 
 ## Flag 66 (0x42)
 
@@ -648,7 +648,7 @@ Saves: 20 22 32..33 35..37 39.
 | set | Scena08_Start | scena_sc7.cpp:1384 | Chapter 8 start (state 0): row 8 zeroed, counters zeroed, record 0 party bits, key item 4 swapped for 0xE, then flag 67 set. |
 | set | Scena10_ArriveHook | scena_sc9b.cpp:2362 | Chapter 10 arrive hook, area 0x3A, chapter flag 8 set and 9 clear, z at or above 0x300000, x cell near 0x1C: sets chapter flag 9 and event flag 67, counter 0 = 0xA. |
 | clear | Area94_InitPatches | area_w2c.cpp:696 | Same entry from area 0x79: clears flag 67. |
-| test | Area128_InitPatches | area_w3c.cpp:288 | Area 128 init: with the chapter byte `Cond_ByteFA` above 10 and flag 0x43 set, map cells (0x1F..0x20, 0x39) become 0xC0 and (0x1F..0x20, 0x3A) become 0xA1. |
+| test | Area128_InitPatches | area_w3c.cpp:288 | Area 128 init: with the chapter byte `Scenario_Chapter` above 10 and flag 0x43 set, map cells (0x1F..0x20, 0x39) become 0xC0 and (0x1F..0x20, 0x3A) become 0xA1. |
 
 ## Flag 68 (0x44)
 
@@ -693,12 +693,12 @@ Saves: 36..37.
 | Op | Function | File:line | Context |
 |---|---|---|---|
 | set | Area167_Tail32 | area_w4a.cpp:1142 | Variable 5 = 1: `Field_ChangeArea(167, ..., 0x83)`, 0x48 set ... |
-| set | Area167_Flags48By49 | area_w4a.cpp:994 | Area 167 handler 6, unless height is 0x3C0: `Cond_ByteFD` 1 sets 0x48 ... |
-| clear | Area167_Flags48By49 | area_w4a.cpp:1000 | `Cond_ByteFD` 3 clears both 0x48 ... |
+| set | Area167_Flags48By49 | area_w4a.cpp:994 | Area 167 handler 6, unless height is 0x3C0: `Area_ZoneId` 1 sets 0x48 ... |
+| clear | Area167_Flags48By49 | area_w4a.cpp:1000 | `Area_ZoneId` 3 clears both 0x48 ... |
 | clear | Area167_Tail32 | area_w4a.cpp:1138 | Tail kind 32 state 0x18, variable 6 0x54, variable 5 = 0: `Field_ChangeArea(167, ..., 5)`, 0x48 cleared ... |
 | clear | Area167_Tail32 | area_w4a.cpp:1146 | Variable 5 = 2: `Field_ChangeArea(167, ..., 0x84)`, 0x48 cleared ... |
-| clear | Area167_Flags48By49 | area_w4a.cpp:997 | `Cond_ByteFD` 2 clears 0x48 ... |
-| test | Area167_HeightBy48To4A | area_w4a.cpp:958 | `Cond_ByteFD` 2, 0x4A clear: flag 0x48 clear chooses a height by flag 0x49. |
+| clear | Area167_Flags48By49 | area_w4a.cpp:997 | `Area_ZoneId` 2 clears 0x48 ... |
+| test | Area167_HeightBy48To4A | area_w4a.cpp:958 | `Area_ZoneId` 2, 0x4A clear: flag 0x48 clear chooses a height by flag 0x49. |
 
 ## Flag 73 (0x49)
 
@@ -713,7 +713,7 @@ Saves: 20 22 35.
 | clear | Area167_Tail32 | area_w4a.cpp:1143 | ... and 0x49 cleared. |
 | clear | Area167_Flags48By49 | area_w4a.cpp:995 | ... and clears 0x49. |
 | test | Area167_HeightBy48To4A | area_w4a.cpp:959 | Same branch: 0x49 set gives height 0xFDC0, clear gives 0x9C0. |
-| test | Area167_HeightBy48To4A | area_w4a.cpp:972 | `Cond_ByteFD` 1: flag 0x49 clear gives height 0x9C0; else 0x3C0. |
+| test | Area167_HeightBy48To4A | area_w4a.cpp:972 | `Area_ZoneId` 1: flag 0x49 clear gives height 0x9C0; else 0x3C0. |
 
 ## Flag 74 (0x4A)
 
@@ -724,8 +724,8 @@ Saves: none.
 | set | Area167_Tail32 | area_w4a.cpp:1150 | Same state, every way: flag 0x4A set (consumed by `Area167_HeightBy48To4A`). |
 | clear | Area167_HeightBy48To4A | area_w4a.cpp:952 | Same branch: 0x4A cleared once consumed (a one-shot set by `Area167_Tail32` case 9). |
 | clear | Area167_HeightBy48To4A | area_w4a.cpp:967 | Same branch: 0x4A cleared. |
-| test | Area167_HeightBy48To4A | area_w4a.cpp:951 | Area 167 handler 5, `Cond_ByteFD` 2: flag 0x4A set sends the script to +3 = 7 or 8 (by the entry zone), position 0xFFFE. |
-| test | Area167_HeightBy48To4A | area_w4a.cpp:966 | `Cond_ByteFD` 1: flag 0x4A set sends the script to +3 = 7, position 0xFFFE. |
+| test | Area167_HeightBy48To4A | area_w4a.cpp:951 | Area 167 handler 5, `Area_ZoneId` 2: flag 0x4A set sends the script to +3 = 7 or 8 (by the entry zone), position 0xFFFE. |
+| test | Area167_HeightBy48To4A | area_w4a.cpp:966 | `Area_ZoneId` 1: flag 0x4A set sends the script to +3 = 7, position 0xFFFE. |
 
 ## Flag 75 (0x4B)
 
@@ -733,10 +733,10 @@ Saves: 20 22 35.
 
 | Op | Function | File:line | Context |
 |---|---|---|---|
-| test | Area167_HeightBy4B4C | area_w4a.cpp:902 | `Cond_ByteFD` 2, 0x4C clear: flag 0x4B clear puts the object's height at 0xFDC0. |
-| test | Area167_HeightBy4B4C | area_w4a.cpp:915 | `Cond_ByteFD` 1: flag 0x4B set puts the height at 0x9C0; otherwise the height falls to 0x3C0. |
+| test | Area167_HeightBy4B4C | area_w4a.cpp:902 | `Area_ZoneId` 2, 0x4C clear: flag 0x4B clear puts the object's height at 0xFDC0. |
+| test | Area167_HeightBy4B4C | area_w4a.cpp:915 | `Area_ZoneId` 1: flag 0x4B set puts the height at 0x9C0; otherwise the height falls to 0x3C0. |
 | test | Area167_Skip3Unless4B | area_w4a.cpp:940 | Area 167 handler 4: flag 0x4B clear skips 3 bytes of the movement script. |
-| toggle | Area167_Tail32 | area_w4a.cpp:1112 | Tail kind 32 state 0xB, variable 6 0x74: `Field_ChangeArea(167, ...)` (entry by `Cond_ByteFD` 2 or not), then flag 0x4B inverted. |
+| toggle | Area167_Tail32 | area_w4a.cpp:1112 | Tail kind 32 state 0xB, variable 6 0x74: `Field_ChangeArea(167, ...)` (entry by `Area_ZoneId` 2 or not), then flag 0x4B inverted. |
 | toggle | Area167_Toggle4BUnlessLow | area_w4a.cpp:934 | Area 167 handler 3: unless the object's height is 0x3C0, flag 0x4B is inverted. |
 
 ## Flag 76 (0x4C)
@@ -748,8 +748,8 @@ Saves: none.
 | set | Area167_Tail32 | area_w4a.cpp:1113 | Same state: flag 0x4C set (consumed by `Area167_HeightBy4B4C`). |
 | clear | Area167_HeightBy4B4C | area_w4a.cpp:897 | Same branch: 0x4C cleared once consumed (a one-shot set by `Area167_Tail32` case 5). |
 | clear | Area167_HeightBy4B4C | area_w4a.cpp:910 | Same branch: 0x4C cleared. |
-| test | Area167_HeightBy4B4C | area_w4a.cpp:896 | Area 167 script handler 2, `Cond_ByteFD` 2: flag 0x4C set sends the movement script to +3 = 5, position 0xFFFE. |
-| test | Area167_HeightBy4B4C | area_w4a.cpp:909 | `Cond_ByteFD` 1: flag 0x4C set sends the script to +3 = 4, position 0xFFFE. |
+| test | Area167_HeightBy4B4C | area_w4a.cpp:896 | Area 167 script handler 2, `Area_ZoneId` 2: flag 0x4C set sends the movement script to +3 = 5, position 0xFFFE. |
+| test | Area167_HeightBy4B4C | area_w4a.cpp:909 | `Area_ZoneId` 1: flag 0x4C set sends the script to +3 = 4, position 0xFFFE. |
 
 ## Flag 77 (0x4D)
 
@@ -776,15 +776,15 @@ Saves: 20 22 32..37 39.
 
 | Op | Function | File:line | Context |
 |---|---|---|---|
-| set | Area105_Init | area_w2e.cpp:1358 | Area 105 init, only when the previous area is 0x57. Sets 79 when `Cond_ByteFD` is 0. |
+| set | Area105_Init | area_w2e.cpp:1358 | Area 105 init, only when the previous area is 0x57. Sets 79 when `Area_ZoneId` is 0. |
 | set | Scena07_EnterArea | scena_sc7.cpp:257 | Chapter 7 area entry: set on every entry to area 0x69, no other condition. |
-| set | EnterArea10Body | scena_sc9b.cpp:412 | Chapter 10 area entry, area 0x69, `Cond_ByteFD` 0, chapter flag 0x35 clear. |
-| clear | Area105_Init | area_w2e.cpp:1359 | Same entry: clears 79 when `Cond_ByteFD` is 1. |
-| clear | Scena10_Run12 | scena_sc9b.cpp:1866 | Chapter 10 run 12 step 2, after the shake timer. Run 12 is started by `Scena10_ArriveHook` in area 0x69 (`:2366-2372`, `Cond_ByteFD` 0, chapter flag 0x35 clear, z cell above 0x1C); its step 5 sets chapter flag 0x35, so the entry stops setting 79 afterwards. |
+| set | EnterArea10Body | scena_sc9b.cpp:412 | Chapter 10 area entry, area 0x69, `Area_ZoneId` 0, chapter flag 0x35 clear. |
+| clear | Area105_Init | area_w2e.cpp:1359 | Same entry: clears 79 when `Area_ZoneId` is 1. |
+| clear | Scena10_Run12 | scena_sc9b.cpp:1866 | Chapter 10 run 12 step 2, after the shake timer. Run 12 is started by `Scena10_ArriveHook` in area 0x69 (`:2366-2372`, `Area_ZoneId` 0, chapter flag 0x35 clear, z cell above 0x1C); its step 5 sets chapter flag 0x35, so the entry stops setting 79 afterwards. |
 | test | Area106_PlaceByFlags | area_w2e.cpp:1390 | With 81 set: 79 picks height 0x850 and script + 2, or height 0x600 and script + 4. |
 | test | Area106_PlaceByFlags | area_w2e.cpp:1399 | With 81 clear: 79 set places at (0x128000, 0x238000) height 0x850; clear at (0x118000, 0x1F8000) height 0x300, script + 4. |
 | test | Area106_PlaceByPair | area_w2e.cpp:1423 | Same function: 79 set gives height 0x850 and script + 8; clear gives 0x280 and script + 2k. |
-| test | Area106_StepHook | area_w2e.cpp:1478 | Area 106 step hook (only when `Cond_ByteFD` is 0). Flag 79 set: the hook looks at the two cells that arm tail 36 with state 0 or 2, by flag 81. |
+| test | Area106_StepHook | area_w2e.cpp:1478 | Area 106 step hook (only when `Area_ZoneId` is 0). Flag 79 set: the hook looks at the two cells that arm tail 36 with state 0 or 2, by flag 81. |
 | test | FlagSet | effect_6b.cpp:763 | Kind 0x18 sub-kind 0x41's helper, called with 0x4F only. `EffectKind18Sub41_Turn` (794): at the end of the turn, sound `kSoundOpen` when set, `kSoundShut` when clear. `EffectKind18Sub41_Hold` (816): while set, two extra Capcom calls (0x5100B0 / 0x5101C0) run each frame. |
 | toggle | EffectKind65_WaitInput | effect_3b.cpp:478 | Kind 0x65, state 2 (reached only when `Game_BattleCount` is a multiple of 5): a held button plays sound 0x202 and flips the flag (`Flags_Toggle`), then a screen shake and `Msg_OpenScript(1)`. Flag is `kKind65Flag` = 0x4F (`effect_3b_callees.h:44`). Op is a toggle, not a plain set or clear. |
 
@@ -882,7 +882,7 @@ Saves: none.
 
 | Op | Function | File:line | Context |
 |---|---|---|---|
-| set | Area173_Tail38 | area_w4c.cpp:259 | Area 173, tail kind 38, state 1, counter 3 at 0x18: `Field_ChangeArea(186, 0x48000, ..., 0x80)` (z by `Cond_ByteFD` zone 2), then flag 0x58 set, tail disarmed. Tail 38 is armed by `Area173_ArriveHook` on two exact (x, z) spots. |
+| set | Area173_Tail38 | area_w4c.cpp:259 | Area 173, tail kind 38, state 1, counter 3 at 0x18: `Field_ChangeArea(186, 0x48000, ..., 0x80)` (z by `Area_ZoneId` zone 2), then flag 0x58 set, tail disarmed. Tail 38 is armed by `Area173_ArriveHook` on two exact (x, z) spots. |
 | set | Scena15_Run6 | scena_sc15.cpp:1520 | Chapter 15 run 6 step 0x29: chapter flag 21 (0x15) set, then 88 set, then `ChangeArea(0xAD, ..., 0)`, music 0xA1. |
 | clear | Area173_Tail38 | area_w4c.cpp:279 | Same tail, state 12, counter 3 at 0: flag 0x58 cleared, tail disarmed. States 10..12 are the return leg the init starts. |
 | test | Area173_Init | area_w4c.cpp:313 | Area 173's init: flag 0x58 set arms tail kind 38 at state 10 (the return leg); clear, nothing. |
@@ -921,9 +921,9 @@ Saves: 35..37.
 
 | Op | Function | File:line | Context |
 |---|---|---|---|
-| test | EffectKind6F_Start | effect_3c.cpp:487 | Kind 0x6F, state 0. `Cond_ByteFD` 2 with the flag clear: state 1 (the line along z). |
+| test | EffectKind6F_Start | effect_3c.cpp:487 | Kind 0x6F, state 0. `Area_ZoneId` 2 with the flag clear: state 1 (the line along z). |
 | test | EffectKind6F_AlongZ | effect_3c.cpp:544 | Kind 0x6F, state 1: draws the line at x 0x5C0000 and pushes the party. Once set: sound 0x206, state 3 (line gone). |
-| test | EffectKind6F_Watch | effect_3c.cpp:585 | Kind 0x6F, state 3. `Cond_ByteFD` 2 with the flag clear: sound 0x206, back to state 0. |
+| test | EffectKind6F_Watch | effect_3c.cpp:585 | Kind 0x6F, state 3. `Area_ZoneId` 2 with the flag clear: sound 0x206, back to state 0. |
 
 ## Flag 93 (0x5D)
 
@@ -931,9 +931,9 @@ Saves: 20 22 35..37.
 
 | Op | Function | File:line | Context |
 |---|---|---|---|
-| test | EffectKind6F_Start | effect_3c.cpp:491 | Kind 0x6F, state 0. `Cond_ByteFD` 3 with the flag set: state 2 (the line along x). Else state 3. |
+| test | EffectKind6F_Start | effect_3c.cpp:491 | Kind 0x6F, state 0. `Area_ZoneId` 3 with the flag set: state 2 (the line along x). Else state 3. |
 | test | EffectKind6F_AlongX | effect_3c.cpp:576 | Kind 0x6F, state 2: draws the line at z 0x440000 and pushes the party. Once clear: sound 0x206, state 3. |
-| test | EffectKind6F_Watch | effect_3c.cpp:589 | Kind 0x6F, state 3. `Cond_ByteFD` 3 with the flag set: sound 0x206, back to state 0. |
+| test | EffectKind6F_Watch | effect_3c.cpp:589 | Kind 0x6F, state 3. `Area_ZoneId` 3 with the flag set: sound 0x206, back to state 0. |
 
 ## Flag 96 (0x60)
 
@@ -1105,7 +1105,7 @@ Saves: 20 22 36..37.
 | Op | Function | File:line | Context |
 |---|---|---|---|
 | set | Area171_Leader89Gate | area_w4b.cpp:715 | Area 171 handler 0: leader's +0x89 is 5 and Momo's weapon `CharacterRecords[5]` +0x12 (0x903DB6) is 0x4B: flag 0x73 set, map cells (2..3, 0x21..0x22) rewritten (0xC0 / 0). |
-| test | Area171_StepHook | area_w4b.cpp:793 | Area 171 step hook, `Cond_ByteFD` 2: flag 0x73 clear lets a step onto map byte 0x89 arm tail kind 48 at 20 (message 2); set disables it. |
+| test | Area171_StepHook | area_w4b.cpp:793 | Area 171 step hook, `Area_ZoneId` 2: flag 0x73 clear lets a step onto map byte 0x89 arm tail kind 48 at 20 (message 2); set disables it. |
 
 ## Flag 116 (0x74)
 
@@ -1114,10 +1114,10 @@ Saves: none.
 | Op | Function | File:line | Context |
 |---|---|---|---|
 | set | HealStates | area_w4b.cpp:240 | Shared tail states 1..3 of areas 169 (tail kind 47) and 171 (tail kind 48): after sound 0x202, `Party_HealJoined`, message 1 closed, flag 0x74 set and the tail ends. |
-| clear | Area169_InitClearFlag74 | area_w4b.cpp:399 | Area 169 init: `Cond_ByteFD` not 1 clears 0x74. |
-| clear | Area171_InitClearFlag74 | area_w4b.cpp:739 | Area 171 init: `Cond_ByteFD` not 3 clears 0x74. |
-| test | Area169_ArriveHook | area_w4b.cpp:427 | Area 169 arrive hook: `Cond_ByteFD` 1 and 0x74 clear arms the heal tail (kind 47); set means no heal. |
-| test | Area171_ArriveHook | area_w4b.cpp:813 | Area 171 arrive hook: `Cond_ByteFD` 3 and 0x74 clear arms the heal tail (kind 48). |
+| clear | Area169_InitClearFlag74 | area_w4b.cpp:399 | Area 169 init: `Area_ZoneId` not 1 clears 0x74. |
+| clear | Area171_InitClearFlag74 | area_w4b.cpp:739 | Area 171 init: `Area_ZoneId` not 3 clears 0x74. |
+| test | Area169_ArriveHook | area_w4b.cpp:427 | Area 169 arrive hook: `Area_ZoneId` 1 and 0x74 clear arms the heal tail (kind 47); set means no heal. |
+| test | Area171_ArriveHook | area_w4b.cpp:813 | Area 171 arrive hook: `Area_ZoneId` 3 and 0x74 clear arms the heal tail (kind 48). |
 
 ## Flag 117 (0x75)
 
@@ -1159,7 +1159,7 @@ Saves: 9 18..19 27 30.
 | clear | Area193_Tail57 | area_w4f.cpp:534 | Same tail, state 0xE: flag 0x77 cleared, `Field_ChangeArea(151, 0x160000, 0x150000, 3)`. |
 | clear | Scena14_Run1 | scena_sc13.cpp:1703 | Chapter 14 run 1 step 0x14 (not 0x19): cleared, byte 0x904152 zeroed, `ChangeArea(0xC1, ..., 0x83)`. |
 | clear | Scena15_Run1 | scena_sc15.cpp:571 | Chapter 15 run 1 step 0x14 (not 0x19): cleared, `ReturnPoint_Away` zeroed, `ChangeArea(0xC1, ..., 0x83)`. Same shape as chapter 14's run 1. |
-| test | `Area_ReturnGate` | `event_ops.cpp:1393` | A step onto a `0xA1` cell (input flags `0x40`, `Cond_ByteFD` 1, not area `0xBB`) does nothing unless the flag is set. |
+| test | `Area_ReturnGate` | `event_ops.cpp:1393` | A step onto a `0xA1` cell (input flags `0x40`, `Area_ZoneId` 1, not area `0xBB`) does nothing unless the flag is set. |
 | test | `Field_PartySetUp` | `field_event.cpp:555` | With input flag `0x40`, outside areas `0xBD` and `0xBB`, a set flag places the whole party, not the leader alone. |
 | test | `Rest_Begin` | `field_s.cpp:238` | When set: state 6 and script message `0xEF`, nothing more. |
 | test | `PartyForm_Reload` | `field_s.cpp:548` | With `ReturnPoint_Away` set: a clear flag, or area `0xBB`, outside area `0x85`, reloads the leader alone. |
@@ -1185,7 +1185,7 @@ Saves: 22 37.
 |---|---|---|---|
 | set | Area141_Tail52 | area_w3e.cpp:847 | Area 141, tail kind 52, state 0xE (after message 4 and `Kind2_Place(2)`, counter 0 at 1): flag 0x7A set, runs 2 and 3 off. |
 | test | Area141_InitCells | area_w3e.cpp:755 | Area 141 init, zone 1: runs 2 and 3 painted on while flag 0x7A is clear, off while set (test in `PaintPairByFlag`, area_w3e.cpp:740). |
-| test | Scena14_ArriveHook | scena_sc13.cpp:2889 | Chapter 14 arrive hook, area 0x8D, `Cond_ByteFD` 1: only with 122 set, run 7 starts at step 3 (chapter flag 25 clear) or step 4 (25 set, 26 clear), each in a position box. |
+| test | Scena14_ArriveHook | scena_sc13.cpp:2889 | Chapter 14 arrive hook, area 0x8D, `Area_ZoneId` 1: only with 122 set, run 7 starts at step 3 (chapter flag 25 clear) or step 4 (25 set, 26 clear), each in a position box. |
 
 ## Flag 123 (0x7B)
 
@@ -1221,7 +1221,7 @@ Saves: 20 22 36..37.
 
 | Op | Function | File:line | Context |
 |---|---|---|---|
-| set | Area170_StepHook | area_w4b.cpp:633 | Area 170 step hook, `Cond_ByteFD` 5, step on the second set of edges: tail kind 37 armed at 20 (0x14), flag 0x7E set, `Field_ScriptFlags` &= 0xEFEF. |
+| set | Area170_StepHook | area_w4b.cpp:633 | Area 170 step hook, `Area_ZoneId` 5, step on the second set of edges: tail kind 37 armed at 20 (0x14), flag 0x7E set, `Field_ScriptFlags` &= 0xEFEF. |
 | clear | Area170_Trigger19 | area_w4b.cpp:654 | Area 170 object trigger 19: tail kind 37 armed at 40, flag 0x7E cleared. |
 | test | Area170_StepHook | area_w4b.cpp:637 | Same hook: flag 0x7E set stops the two exact-position checks that arm state 50 (pose 7) or write state 60 (pose 3). |
 | test | EffectKind7D_SetMap | effect_3d.cpp:686 | Kind 0x7D's map writer (also called by `Area170_Init`). Clear: each of the 7 x 9 cells is on or off by the three dial grids; set: every cell is off (height 0). Flag is `kDialsSolvedFlag` = 0x7E (`effect_3d_callees.h:58`). |
@@ -1252,7 +1252,7 @@ Saves: none.
 | set | EffectKind18Sub5B_Lift | effect_6c.cpp:1652 | Sub-kind 0x5B, state 5: after the three parts slide and lift, sets the flag, `MoveCmd_TestFB(0x30, 0x71)`, releases. |
 | clear | EffectKind18Sub5B_Reopen | effect_6c.cpp:1661 | Sub-kind 0x5B, state 6: once `Cond_ByteFE` is 2, clears the flag, sound, parts drawn lifted. |
 | test | EffectKind18Sub5B_Start | effect_6c.cpp:1578 | Kind 0x18 sub-kind 0x5B, state 0. Set: state 6 ("opened already"); clear: `Cond_ByteFE` 3, waits. |
-| test | Scena15_StepHook | scena_sc15.cpp:1713 | Chapter 15 step hook, area 0xAD, `Cond_ByteFD` 2: only while 129 is clear, x cell above 0x2C and z cell 0x78..0x7F start run 3 at step 0. |
+| test | Scena15_StepHook | scena_sc15.cpp:1713 | Chapter 15 step hook, area 0xAD, `Area_ZoneId` 2: only while 129 is clear, x cell above 0x2C and z cell 0x78..0x7F start run 3 at step 0. |
 | test | Scena15_Run3 | scena_sc15.cpp:665 | Chapter 15 run 3 step 4: waits (returns each frame) until 129 is set, then places effect 0x13 and goes to step 5. |
 
 ## Flag 130 (0x82)
@@ -1370,7 +1370,7 @@ Saves: 20 22 36..37.
 | Op | Function | File:line | Context |
 |---|---|---|---|
 | set | Area168_ChoiceFlag8FArm59 | area_w4b.cpp:337 | Area 168 choice 5, answer 0: flag 0x8F set, tail kind 59 armed at state 0 (which then changes to area 167, entry 0x89). |
-| test | Area167_Init | area_w4a.cpp:1216 | Area 167 init, `Cond_ByteFD` 0: needs flag 0x8F set ... |
+| test | Area167_Init | area_w4a.cpp:1216 | Area 167 init, `Area_ZoneId` 0: needs flag 0x8F set ... |
 | test | EffectKind18Sub49_WaitCue | effect_5f.cpp:770 | Kind 0x18 sub-kind 0x49 (a gate), state 1. Set, with the leader near the gate: a step on (open). `Cond_ByteFE` 0x20 is the other trigger. |
 
 ## Flag 144 (0x90)
@@ -1442,7 +1442,7 @@ Saves: none.
 | set | Area113_Reward | area_w2f.cpp:1338 | Rank `0xA`, flag 150 clear: `Inventory_Add(3, 0x2D, 3)`, flag 150, message 2, answer 5. |
 | set | Area113_Reward | area_w2f.cpp:1353 | Rank `0xB`, flag 150 clear: `Inventory_Add(3, 0x2D, 3)`, flag 150, message 3. |
 | set | Area113_Reward | area_w2f.cpp:1370 | Rank `0xC`, flag 150 clear: `Inventory_Add(3, 0x2D, 3)`, flag 150, message 4. |
-| test | Area113_Reward | area_w2f.cpp:1333 | Area 113 tail kind `0x3E` reward, byte `0x9045F4` (`FieldE1_Rank`) = `0xA`: flag 150 set gives message 5, answer 1 (nothing given). |
+| test | Area113_Reward | area_w2f.cpp:1333 | Area 113 tail kind `0x3E` reward, byte `0x9045F4` (`Fishing_Rank`) = `0xA`: flag 150 set gives message 5, answer 1 (nothing given). |
 | test | Area113_Reward | area_w2f.cpp:1351 | Rank `0xB`: then flag 150 set ends there (message 6). |
 | test | Area113_Reward | area_w2f.cpp:1368 | Rank `0xC`: flag 150 set ends with message 7. |
 

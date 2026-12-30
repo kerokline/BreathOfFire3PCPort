@@ -4,7 +4,7 @@
 (`src/game/scena_sc7.cpp`, shadow name `scena_sc7`), fuzzed headless
 through the scenario harness ([`scenario_harness.md`](scenario_harness.md)):
 0 mismatches in 312,000 rounds (chapter 7's 27 functions with
-`Cond_ByteFA` 7, chapter 8's 25 with 8); 57 of 58 negative controls refused
+`Scenario_Chapter` 7, chapter 8's 25 with 8); 57 of 58 negative controls refused
 by a count (exit 3), the other an equivalent mutant with its near variant
 refused. Fuzz only: no recorded route plays chapters 7 or 8 (section 8).
 
@@ -135,7 +135,7 @@ effect slot).
 | `Scena08_Start` | `0x551030` | state 1, the row and the four counters cleared, `Scena08_PartyBitsToRecord0`, `Scena08_SwapKeyItem4`, story flag 0x43 |
 | `Scena08_PartyBitsToRecord0` | `0x551060` | bit 0 of `+0xB` set on `CharacterRecords` 0..7, `0x533E50`, cleared again on 1..7 |
 | `Scena08_SwapKeyItem4` | `0x553730` | every key-item byte 4 of the 32 at `0x904554` becomes 0xE |
-| `Scena08_EnterArea` | `0x5510A0` | per area entered (0, 1, 2, 3, 0xC, 0xF, 0x12, 0x15, 0x20), by `Cond_ByteFD`; state 2 |
+| `Scena08_EnterArea` | `0x5510A0` | per area entered (0, 1, 2, 3, 0xC, 0xF, 0x12, 0x15, 0x20), by `Area_ZoneId`; state 2 |
 | `Scena08_Run` | `0x551580` | state 2: through `Scena08_Runs` |
 | `Scena08_Scene1`..`Scene11` | `0x551590`, `0x5518E0`, `0x551980`, `0x551DE0`, `0x551F40`, `0x552120`, `0x5523E0`, `0x5525B0`, `0x552D50`, `0x552EF0`, `0x553050` | runs 1..11 |
 | `Scena08_SpawnPair` | `0x552CA0` | two free sprites set up through `EventOp_6x` (run 8) |
@@ -199,7 +199,7 @@ logged as `scena_sc7 (chapter 7)` / `(chapter 8)`.
   counter at its value or one either side; the timer at each constant a
   case compares, 0..2 for a scene, run 4 at a timed record's frame, run 6
   at 0x88; counter 0 at every value compared; counter 3 at 0..3 (a sprite
-  index) or 0x11..0x13; the area at each tested; `Cond_ByteFD` 0..5; the
+  index) or 0x11..0x13; the area at each tested; `Area_ZoneId` 0..5; the
   request, wait word, message id, `Kind2Hold`; the member count, members'
   `+0x89` and member 0's kind and kept slot; the pointers and indices the
   code writes through kept inside the regions (`0x903804` and
@@ -208,7 +208,7 @@ logged as `scena_sc7 (chapter 7)` / `(chapter 8)`.
   `+0x86` inside the table; for a hook, one of its hits (an exact point or
   a cell range, with the area it is tested in), the arguments following it;
 - **the disturbance** (the group's part; from the hash only): counter 0 at
-  compared values, the area, a byte of the effect records, `Cond_ByteFD`,
+  compared values, the area, a byte of the effect records, `Area_ZoneId`,
   the timer at 0 / 1 / 2 / 0x88 / 0xFFFF, the request, counter 3, the step
   below 0x28, `Kind2Hold`, the message id.
 

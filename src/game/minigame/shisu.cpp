@@ -311,7 +311,7 @@ extern "C" void __cdecl Shisu_Result(void) {
             else if (score < 0x96) rank = 2;
             else if (score < 0xAA) rank = 3;
             else rank = score >= 0xB4 ? 5 : 4;
-            AreaW3c_ItemPick = rank;
+            Shisu_Rank = rank;
         }
     }
     SH_CALL(Window_ResetAll)();

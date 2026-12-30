@@ -38,7 +38,7 @@ point above.
 
 **Master id = list entry.** The tail argument the hack writes is the list
 entry, and the release's own talks arm the same tail with the same number in
-the same areas: our home-area triggers set `AreaW0c_TailSub` 0 (area 3), 1 and
+the same areas: our home-area triggers set `FieldTail_Arg` 0 (area 3), 1 and
 2 (areas 61, 55, through their callers), 3 (68), 4 (50), 5 (59), 6 (113), 7
 (74), 8 (116), 9 (98), 10 (41), 11..14 (37, `Area37_Trigger45..48`), 15
 (143), 16 (91). That is the reading's home table, found independently.
@@ -92,7 +92,7 @@ handlers (our C++, `Area_Descriptors[home] +0x34`), and what they touch:
 | 3 | 68 | `Area68_ChoiceAskCount` (DIV-0219's), the two, `Area68_ChoiceAnswer84` | message, step bytes, the inventory's count | needs care: the leave pose; area 68 is a dialogue-button area |
 | 4 | 50 | `Area50_ChoiceAsk82`, the two, `Area68_ChoiceAnswer84` | message, step bytes, a story byte | works |
 | 5 | 59 | `Area59_ChoiceMessage2or4`, the two, `Area61_ChoiceMark4` | message, step bytes | needs care: the leave pose |
-| 6 | 113 | `Area113_ChoiceAsk`, the two, `Area61_ChoiceMark4` | message, step bytes, `FieldE1_Rank` | works |
+| 6 | 113 | `Area113_ChoiceAsk`, the two, `Area61_ChoiceMark4` | message, step bytes, `Fishing_Rank` | works |
 | 7 | 74 | `Area74_ChoiceAsk92`, the two, `Area74_ChoiceAnswer94` | message, step bytes, a learnt-ability bit | works |
 | 8 | 116 | `Area116_ChoicePay10000`, the two, `Area61_ChoiceMark4` | message, step bytes, `Party_Zenny` | works |
 | 9 | 98 | the two, `Area98_ChoiceAsk2F` | message, step bytes | needs care: the leave pose |

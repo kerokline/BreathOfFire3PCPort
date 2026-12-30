@@ -35,7 +35,7 @@ inline auto& kSlot = SharedScratch;         // u8 (read back as a dword's low by
 // The field's cells.
 // kPassFlags: now Draw_PassFlags (symbols.toml). Draw_PassFlags
 // kArea: now Game_AreaNumber (symbols.toml). Game_AreaNumber, u16
-// kByteFD: now Cond_ByteFD (symbols.toml). Cond_ByteFD
+// kByteFD: now Area_ZoneId (symbols.toml). Area_ZoneId
 // kByteFE: now Cond_ByteFE (symbols.toml). Cond_ByteFE
 // kStatusBits: now Field_StatusBits (symbols.toml). Field_StatusBits
 constexpr std::uint32_t kScriptFlags = 0x9039A2;  // Field_ScriptFlags, u16
@@ -50,11 +50,11 @@ constexpr std::uint32_t kPendingKind = 0x937F98;  // u8: the pending area change
 // kKind2Z: now Field_Kind2Z (symbols.toml). Field_Kind2Z, s32
 // kKind2Mode: now Area_PreviousZone (symbols.toml). u8 after Field_Kind2X: tested for 1 by chapter 3's area 0x45
 // kKind2Hold: now Field_Kind2Hold (symbols.toml). Field_Kind2Hold
-// kF3Divisor: now MoveScript_F3Divisor (symbols.toml). MoveScript_F3Divisor, u16
+// kF3Divisor: now MapView_FollowStep (symbols.toml). MapView_FollowStep, u16
 // kCamDistance: now Camera_Distance (symbols.toml). Camera_Distance, u16
 // kYaw: now Camera_Angles (symbols.toml). Camera_Angles[0], s16
 // kAngleY: now Camera_Angles[1] (symbols.toml). Camera_Angles[1], s16
-constexpr std::uint32_t kPitch = 0x929ECC;        // Camera_Angles[2] (Cond_AngleFB's low half), s16
+constexpr std::uint32_t kPitch = 0x929ECC;        // Camera_Angles[2] (Camera_Yaw's low half), s16
 // kElevation: now MapView_Elevation (symbols.toml). MapView_Elevation, s32
 // kRedraw: now MapView_Redraw (symbols.toml). MapView_Redraw
 // kMusicTrack: now Music_Track (symbols.toml). Music_Track

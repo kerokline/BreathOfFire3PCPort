@@ -38,7 +38,7 @@ void FlagsToggle(unsigned char* bits, unsigned index) {
 // Area 48's handlers 2 and 3 (0x4090C0, 0x409170): the running object's
 // direction +8 = `dir`; the script object's +7 = the count << 2 (a byte); if
 // that is not 0, by MoveScript_ObjectKind: 2 MoveCmd_MoveKind2(+8),
-// MoveScript_FAWord 0 and the script object's bit 0x40; else
+// MapView_FollowRise 0 and the script object's bit 0x40; else
 // MoveCmd_Move(the script object, +8) and its bit 0x80. Then the running
 // object's +0x14 = 0 and word +0x3E = 0x480. Sprite_Current and
 // MoveScript_Object read again after every call.
@@ -49,7 +49,7 @@ void MoveScriptObject(unsigned char dir) {
         if (AH_CALL(MoveScript_ObjectKind)() == 2) {
             AH_CALL(MoveCmd_MoveKind2)(Sprite_Current[8]);
             unsigned char* const object = MoveScript_Object;
-            MoveScript_FAWord = 0;
+            MapView_FollowRise = 0;
             object[0] = static_cast<unsigned char>(object[0] | 0x40);
         } else {
             const unsigned char* const cur = Sprite_Current;
@@ -73,8 +73,8 @@ unsigned char ByCount(unsigned char two, unsigned char six, unsigned char eight,
 
 // The tail kind 3 with sub-kind `sub` and ScriptFlags_Set40 (area 48's arrive hook).
 void ArmTail3(unsigned char sub) {
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 3;
-    B(::bof3::Img(AreaW0c_TailSub_addr)) = sub;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 3;
+    B(::bof3::Img(FieldTail_Arg_addr)) = sub;
     AH_CALL(ScriptFlags_Set40)();
 }
 
@@ -148,20 +148,20 @@ extern "C" void __cdecl Area48_ResetCount(void) {
 // Party_DropIn(2). Then ScriptFlags_Clear40 and the kind, state and sub-kind
 // 0.
 extern "C" void __cdecl Area48_TailDropIn(void) {
-    unsigned char sub = B(::bof3::Img(AreaW0c_TailSub_addr));
+    unsigned char sub = B(::bof3::Img(FieldTail_Arg_addr));
     if (sub == 1) {
         AH_CALL(Party_DropIn)(ByCount(6, 7, 1, 8));
     } else {
         if (sub == 0) {
             AH_CALL(Party_DropIn)(0);
-            sub = B(::bof3::Img(AreaW0c_TailSub_addr));
+            sub = B(::bof3::Img(FieldTail_Arg_addr));
         }
         if (sub == 2) AH_CALL(Party_DropIn)(2);
     }
     AH_CALL(ScriptFlags_Clear40)();
-    B(::bof3::Img(AreaW0a_TailKind_addr)) = 0;
-    B(::bof3::Img(AreaW0c_TailState_addr)) = 0;
-    B(::bof3::Img(AreaW0c_TailSub_addr)) = 0;
+    B(::bof3::Img(FieldTail_Kind_addr)) = 0;
+    B(::bof3::Img(FieldTail_State_addr)) = 0;
+    B(::bof3::Img(FieldTail_Arg_addr)) = 0;
 }
 
 // original 0x409340 (Area_ArriveHook's case for area 48, `(x, z)` answering
@@ -179,9 +179,9 @@ extern "C" int __cdecl Area48_ArriveHook(std::int32_t x, std::int32_t z) {
 }
 
 // original 0x4093D0 (area 48's init, the descriptor's +0x40; PSX
-// 0x801F4D2C): with Cond_ByteFD 5, Sound_PlayEffect(0x20C).
+// 0x801F4D2C): with Area_ZoneId 5, Sound_PlayEffect(0x20C).
 extern "C" void __cdecl Area48_InitSound(void) {
-    if (Cond_ByteFD == 5) AH_CALL(Sound_PlayEffect)(0x20C);
+    if (Area_ZoneId == 5) AH_CALL(Sound_PlayEffect)(0x20C);
 }
 
 void Area48_Inject() {

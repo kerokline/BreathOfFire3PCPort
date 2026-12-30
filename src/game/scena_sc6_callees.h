@@ -56,7 +56,7 @@ constexpr std::uint32_t kCounters = 0x903848;   // four script counters (MoveScr
 inline auto& kEffectSlot = SharedScratch.b_00;  // u8: the effect slot just taken
 // kFlagBits: now Chapter_FlagRow (symbols.toml). unsigned char *: the bits Flags_Test / Set / Clear take
 // kStoryFlags: now Cond_Flags[0xa0] (symbols.toml). Cond_Flags + 0xA0, handed to the flag calls as a literal
-// kSelector: now AreaW0b_PartySet (symbols.toml). Cond_Flags + 0x19C: & 0x7F picks the call-table entries
+// kSelector: now PartySet_Current (symbols.toml). Cond_Flags + 0x19C: & 0x7F picks the call-table entries
 constexpr std::uint32_t kPartyBytes = 0x904062; // Cond_Flags + 0xD2: the three members' ids
 constexpr std::uint32_t kPartyList2 = 0x904065; // Cond_Flags + 0xD5: the second list, three bytes
 // kArea: now Game_AreaNumber (symbols.toml). u16 Game_AreaNumber
@@ -72,14 +72,14 @@ constexpr std::uint32_t kEffects = 0x7E11E0;    // Effect_Objects: records of 0x
 constexpr std::uint32_t kEffectStride = 0x80;
 // kAngle0: now Camera_Angles (symbols.toml). s16 Camera_Angles +0
 // kAngle1: now Camera_Angles[1] (symbols.toml). s16 Camera_Angles +2
-constexpr std::uint32_t kAngle2 = 0x929ECC;     // s16 Cond_AngleFB
+constexpr std::uint32_t kAngle2 = 0x929ECC;     // s16 Camera_Yaw
 // kMemberCount: now Field_MemberCount (symbols.toml). Field_MemberCount
 // kHold: now Field_Kind2Hold (symbols.toml). Field_Kind2Hold
 // kLoad0F: now AreaW3c_Load0F (symbols.toml). u8: run 12 waits for it after Party_AddToLists
 // kLoad10: now FieldMenu_DirectTactics (symbols.toml). u8: run 12 sets 1 and waits for 0
 // kKind2Z: now Field_Kind2Z (symbols.toml). s32 Field_Kind2Z
 // kKind2X: now Field_Kind2X (symbols.toml). s32 Field_Kind2X
-// kF3Divisor: now MoveScript_F3Divisor (symbols.toml). u16 MoveScript_F3Divisor
+// kF3Divisor: now MapView_FollowStep (symbols.toml). u16 MapView_FollowStep
 // kObjTrio: now Party_Members (symbols.toml). the party's three field objects, 0x14C each
 constexpr std::uint32_t kObjStride = 0x14C;
 // kLead34: now Party_Members record 0 x (records::PartyMember).

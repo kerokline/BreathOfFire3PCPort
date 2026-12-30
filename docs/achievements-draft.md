@@ -186,7 +186,7 @@ normal run was not checked; one read of saves would settle it.
 |---|---|---|--:|---|
 | `fish_first` | Nibble Nibble | Catch a fish. | 5 | Count: any `+0x70C` byte above 0 |
 | `fish_all` | Full Creel | Catch one fish of each kind. | 10 | Count: every `+0x70C` kind above 0 |
-| `fish_rodmaster` | Rodmaster | Reach the Rodmaster rank. | 10 | The rank at `+0xC14` (`FieldE1_Rank`, 0..12) reaches 12, a points total of 9500 or more (`src/game/field/leader_panel.cpp:3313`). "Rodmaster = 12" is inferred: 12 is the top rank and the names are sprites, not text. The rank is written only when the fishing panel draws the total, so the hook goes in that writer |
+| `fish_rodmaster` | Rodmaster | Reach the Rodmaster rank. | 10 | The rank at `+0xC14` (`Fishing_Rank`, 0..12) reaches 12, a points total of 9500 or more (`src/game/field/leader_panel.cpp:3313`). "Rodmaster = 12" is inferred: 12 is the top rank and the names are sprites, not text. The rank is written only when the fishing panel draws the total, so the hook goes in that writer |
 | `fish_masters_rod` | Simply the Best | Get the Master's Rod. | 10 | Accessory id `0x33` (51) added to the inventory. The game gives it as the rank-11 reward (`Inventory_Add(3, 0x33, 1)`, `src/game/area/area_115.cpp:343`, `:361`), so the hook is that call; `+0x750` is only the rod in use |
 
 ## 6. The faerie village (8)
