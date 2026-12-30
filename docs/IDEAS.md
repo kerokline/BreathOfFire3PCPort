@@ -128,6 +128,7 @@ rule ([`README.md`](README.md)) here too.
 | I81 | The install made on the Android device from a PlayStation disc file, with the importer and a CPython in the APK | platform / player feature | MEDIUM | open 2026-12-14 (the owner); staged as [`android-install-round.md`](android-install-round.md), nothing built; first step its wave I0 |
 | I82 | The Jukebox's misc. effects and spells from the PSP disc too, where a PlayStation disc or the PC game is also a source | player feature | HIGH | open 2026-12-15 (the owner, "for later"); nothing built; 885 of the 901 banks are known to be the same bytes |
 | I83 | Recomp Achievements' unlocks as the game's own cards on Android, where RecompLauncher shows nothing over the game | player feature | MEDIUM (needs a RecompLauncher message) / HIGH (game-only, less exact) | open 2026-12-17 (the owner); nothing built |
+| I84 | The depth the PC game already computes, used for what stands in front: a checker first, then effects round a target, then scene by scene | engine / game behaviour | HIGH for the checker, MEDIUM for one effect, LOW for the whole picture | open 2026-12-30 (the owner, after D452); nothing built |
 
 ---
 
@@ -3219,3 +3220,33 @@ Ask RecompLauncher's author whether the Android app can send such a line (option
 
 ### Outcome
 _(2026-12-17) open; nothing built._
+
+## I84 — The depth the PC game already computes, used for what stands in front
+
+**Ask (2026-12-30, the owner, after D452):** "so in theory, we could eventually validate the depth guess and begin using it in scenes?" Logged for later: "just log it in ideas for now".
+**Kind:** engine, then game behaviour. **Feasibility:** HIGH for the checker, MEDIUM for one effect, LOW for the whole picture.   **Gated on:** nobody for the checker; the owner and a ledger entry (Intent) for anything that changes the picture.
+
+What is in front is decided by map row alone, and a row leaves out height ([`known-defects.md`](known-defects.md) D452: Iceblast's missing wedge on a Dodai, Capcom's on both platforms).
+
+### What already exists
+- **The PC's primitives carry depth.** Ground, walls and many effects store it at each corner (`Gte_PrimDepths*`, `Gte_StoreDepthF*`: 129 source files of ours name them). The renderer uses it for texture perspective (`rhw = 0.1 / z`). A sprite has one depth, at its map position (`+0x60`), used for its size and for the order of sprites that share a key.
+- **One check of the values:** at D452's two frames, the game's camera matrix put Dodai 1's and Claw's screen points within 0.2 pixels, and their depths agreed. One fight, not the game.
+- **One trial, offline:** the same ice faces under a depth test fill the wedge (D452's table).
+- `BOF3X_DRAWORDER` logs a frame's walk with each primitive's row and owner.
+
+### What is missing
+- A depth test in the renderer, on each of its backends ([`render-backend.md`](render-backend.md) lists it as not built).
+- A depth for the parts of a sprite. It is one flat picture with one depth, so a tall or wide one (a Dodai and his platform) has none for its top or front edge, and nearer ground could cut into feet.
+- An order for see-through faces among themselves, which a depth test does not give.
+- A list of the layering that is meant: menus, shadows, placed scene pieces, and primitives with a fixed depth (0.99 on some draws).
+
+### The stages
+1. **A checker, no change to the picture:** beside the walk, compare each effect face and ground quad with the sprites it overlaps, and log where row and depth disagree. Run it on the recorded routes and the spell sweep. It validates the depths and finds the other effects with D452's fault.
+2. **Effects round a target only,** Iceblast first, behind a switch that is off by default, with a ledger entry.
+3. **Scene by scene,** only where the checker and the owner's eye agree. Not the whole picture at once: much of the layering relies on the row order (D199, DIV-0071).
+
+### First concrete step
+Stage 1 on the crafted save of D452, where the answer is known: the checker must report the row-22 faces at frame 1258 (15 of 17 nearer than Dodai's sprite).
+
+### Outcome
+_(2026-12-30) open; nothing built._

@@ -214,3 +214,7 @@ CLAUDE.local.md
 
 # The ranked saves' key (docs/achievements-recomp.md 7): written by the release workflow from a secret
 src/game/achievements/ranked_key.inc
+
+# What was worth keeping of the old harness roots (bof3x-runs, b3g, b3p), copied
+# here before they were deleted: saves, scripts, notes, references. Holds game data.
+/archive/

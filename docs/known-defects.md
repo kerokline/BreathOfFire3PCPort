@@ -12607,3 +12607,69 @@ inside a restore; the refusals on Linux, macOS and Android (the catcher's own
 test passes on Linux). The movies, the notices' cards and sound, and the small
 texts and lists are not guarded: such an error ends the game, but the log now
 says where.
+
+## D452 — Iceblast on a Dodai: a wedge of the ice cone is missing at the platform's front edge (Capcom's, on the PC and the PlayStation; found 2026-12-29, not fixed)
+
+**Seen:** the owner, in a recording (about 18:35): in the Contest's fight 18, Nina's
+Iceblast on Dodai 1 builds "and skips a section around a platform's front edge".
+Reproduced by the Pi session with a crafted save (`ib18`, from `PreEmitai`).
+
+**Whose it is: Capcom's.** The same save and inputs on 2026-12-29 (Windows, `--wide 0`,
+`BOF3X_LAYERING=0`), and all three draw the same split:
+
+- Capcom's code in `BOF3.exe` (`--original "*,-Game_Clock"`, 10,087 functions off) and
+  ours, at the same recipe frames. The one frame examined closely (1258) differs only in
+  the ice's line width (as DIV-0079 makes it), text and sprite edges.
+- The PlayStation (the US disc in Mednafen, the save put on a memory card, Iceblast and AP
+  set in the save). Compared by eye.
+
+**Cause, measured: the draw order is by map row, and a row knows nothing of height.**
+
+1. `MapView_LinkPrimAt` `0x572FA0` puts each ice face in the list of row `cell x + cell z`
+   (less the view's origin, plus 2), taken from **one corner** of the face. Its height is
+   not an input. The PlayStation's twin (US `0x80155A08`, JP `0x801564C4`) computes the
+   same sum and appends to the same kind of list; read from a Mednafen save state.
+2. A sprite is one picture in one row (`Sprite_UpdateScreen` `0x588F20`, the same sum).
+   Dodai 1 with his platform is one sprite, Claw another. They stand on the same map cell
+   (193.5, 15.5), at heights 0 and 512, so both are in row 22.
+3. `Sprite_DrawPass` `0x593060` draws a row's linked primitives, then its sprites, then
+   the next row. So every face of rows 20 to 22 is painted over by the two sprites, and
+   every face of rows 23 and 24 is painted over them.
+4. Nothing corrects this per pixel. The PlayStation's GPU has no depth buffer. The PC
+   keeps a depth at each corner of a face, but no depth test is made with it (the render
+   layer has none, [`render-backend.md`](render-backend.md)).
+
+The cone narrows as it rises, so its upper rings close in on the target's own cell and
+fall into row 22. At frame 1240 row 22 holds 6 of the logged faces; at 1258 it holds 17,
+and **15 of those 17 are nearer the camera than Dodai's sprite**, yet are drawn before it
+(23 of the 33 faces in rows 20 to 22). That is the missing wedge, and why it moves as the
+ice grows.
+
+**Would real depth mend it? Yes, for the wedge.** The two frames were composed again
+offline from the logged faces, changing only which face is in front. With the row rule
+the composition gives the game's own picture (median error 0 over the two sprites; the
+ice's white lines are left out). Then:
+
+| Rule | Frame 1240 (low cone) | Frame 1258 (tall cone) |
+|---|---|---|
+| a depth test, one depth for each sprite | agrees with the game on 90% of the ice over the sprites | agrees on 70%; the wedge is filled |
+| a depth test, the platform as a solid | agrees on 96% | agrees on 78%; the wedge is filled but for a corner of the platform |
+
+So part of what looks wrong is right: **while the cone is low, the platform really is in
+front of it** and hides it under any rule. The fault is the wedge that stays hidden once
+the ice stands in front of and above the platform. The platform's shape is an estimate from its
+silhouette, tried two ways with the same agreement.
+
+**Class:** the painter's order of D199 and of
+[`sprite-draw-order.md`](sprite-draw-order.md) 18, here with an effect that stands round
+a tall sprite. Other effects linked by cell round a tall or raised target can be expected
+to do the same; not surveyed.
+
+**Status:** logged, not fixed (the owner, 2026-12-29: "for now we'll just log it"). A fix
+would be an Intent divergence with a ledger entry. A depth test for the whole picture is
+not a small one: every sprite is a flat picture with a single depth, and much of the
+game's layering relies on the row order. The staged idea is [`IDEAS.md`](IDEAS.md) I84.
+
+**Evidence:** `BOF3X_DRAWORDER=1240-1258:0,20,115,130` and `BOF3X_STATEHASH_DUMP` at those
+frames; the recordings, logs and the composing scripts are in `D:\bof3x-runs\dodai` on the
+owner's desktop (game data, not committed).

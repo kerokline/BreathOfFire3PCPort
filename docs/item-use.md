@@ -8,8 +8,9 @@ centrally after the merge (section 8). Nothing here is reached by the
 attract sequence.
 
 **Disc offsets (2026-12-18):** section 2's PSX addresses are the Japanese
-disc's; section 10 gives the US and European `START.EMI` offsets of every
-field item amount and of the field spells' tests.
+disc's; section 10 gives the US and European offsets of every field item
+amount, of the byte that picks an item's effect, and of the field spells' tests
+(10.3 and 10.4 added 2026-12-30).
 
 **Source layout (2026-11-09):** the 59 functions this group took live in the files of their translation units now: `src/game/menu/item_use.cpp`, `src/game/text/msg_box.cpp`, `src/game/menu/char.cpp` and 1 more ([`source-layout.md`](source-layout.md)). `src/game/item_use.cpp` itself is retired. A `src/game/item_use.cpp` path or line below is as it was written; `python tools/cite_lookup.py src/game/item_use.cpp:LINE` answers it.
 
@@ -453,6 +454,12 @@ leaves that sector's EDC/ECC stale.
 
 All offsets below are into `START.EMI` on the US or European disc.
 
+**There are two copies.** `STATUS.EMI` section 0 (file offset `0x800`) holds
+the same code and tables at the same RAM addresses, so an edit belongs in
+both files. An offset below less `0x57800` is the `STATUS.EMI` offset; in the
+raw image the second copy is `0x2CCA0` after the first, on both discs
+(2026-12-30, the item handlers' code and 10.3's table found at both places).
+
 ### 10.1 The item handlers' amounts
 
 Each amount is the 16-bit immediate of an `addiu $a1, $zero, N`, stored low
@@ -480,8 +487,7 @@ every item whose `ItemUse_HandlerIndex` entry names that handler.
 | `ItemUse_HealHp5` | 5 | `0x6FF80` |
 
 Four were read back from the US `.bin` through the formula above (20, 40,
-100, 240). Where the PSX keeps `ItemUse_HandlerIndex`, the byte per item
-that picks a handler, is not found yet.
+100, 240). The byte per item that picks a handler is in 10.3.
 
 ### 10.2 The field spells
 
@@ -518,7 +524,7 @@ The status masks are immediates like the items' amounts:
 (`0x6EE34`), as `ItemUse_HealHpFull` does.
 
 **The heal percentages are not immediates.** Each handler reads the
-caster's word at record `+0x26` (the PC's `+0x2A`; RAM `0x80144968` +
+caster's INT, the word at record `+0x26` (the PC's `+0x2A`; RAM `0x80144968` +
 `0xA4` x id), adds 100, and the compiler folded the percentage into shifts
 and a reciprocal multiply: 20 % is `* 0x66666667` and `mfhi >> 1` (/ 5);
 40 % is `x * 5 << 3` then `* 0x51EB851F` and `mfhi >> 5` (/ 100); 120 % is
@@ -534,3 +540,82 @@ one more halves the heal, one less doubles it.
 
 Any other percentage means rewriting the multiply sequence; mind the R3000
 rule of no `mult` / `div` within two instructions of an `mfhi` / `mflo`.
+
+### 10.3 Which item has which effect
+
+Added 2026-12-30, read from the US and European images; no patched disc was
+tried in game. `ItemUse_Dispatch` is US and European RAM `0x801E8C9C`. Its
+code reads two things by the item id:
+
+- **The handler index**, `ItemUse_HandlerIndex`: RAM `0x801ED2D4`, one byte
+  for each of the 92 consumable ids, right after the 34 handler pointers at
+  `0x801ED24C`. It is a table of its own, not part of the item's record. The
+  92 bytes are the same on both discs. An index is used unchecked: 0..33 only.
+- **The flags byte** of the item's record in `GAME.EMI` section 0 (stride 18,
+  byte `+0xC`): 0 refuses the item. Bit 0 lets the field menu offer it (the
+  PSX twin of `Item_CanUse`, US `0x801AF494`), and bit `0x10` makes the menu
+  use it at once with id 0, no member picked (US `0x801D3628`). So an item
+  moved between a one-member and a party handler needs bit `0x10` changed
+  too, and an item with no field use needs bit 0 set.
+
+| | File offset | US `.bin` | European Track 1 |
+|---|---|---|---|
+| Index, `START.EMI` | `0x746D4` + id | `0x8B6CB8C` + id | `0x8B770EC` + id |
+| Index, `STATUS.EMI` | `0x1CED4` + id | `0x8B9982C` + id | `0x8BA3D8C` + id |
+| Flags, US `GAME.EMI` | `0x33970` + 18 x id | `0x8A392D8` + 18 x id | - |
+| Flags, European `GAME.EMI` | `0x339F4` + 18 x id | - | `0x8A3935C` + 18 x id, `0x130` more from id `0x56` (the next sector) |
+
+Handler 13 (`ItemUse_Revive`) is not safe on an item with bit 0: it sets HP
+to 1 before its test (D21).
+
+### 10.4 A spell-to-effect table, as a patch
+
+Added 2026-12-30. The game has no spell table to edit: 10.2's id tests are
+code. They are Capcom's, not the port's. `BOF3.exe`'s `0x58A3C0` makes the
+same tests in the same order, the Japanese disc's 24 instructions differ from
+the US ones only in two jump targets, and the US and European ones are equal.
+The matching C of [bof3-decomp](https://github.com/raulcorreia7/bof3-decomp)
+(`Menu_Ability_Use`) reads the same. That project names the status bits:
+`0x80` poison, `0x20` confusion (so `0xA0` is both), 8 blindness, `0x100`
+petrification.
+
+The tests take 24 instructions, `0x6F1C0..0x6F21F`. The code below is ours; it
+fits a loop and a table of (spell id, handler) byte pairs in the same space.
+
+| Offset | Word | Instruction |
+|---|---|---|
+| `0x6F1C0` | `3C04801E` | `lui $a0, 0x801E` |
+| `0x6F1C4` | `24847DE8` | `addiu $a0, $a0, 0x7DE8` (the table) |
+| `0x6F1C8` | `90830000` | `lbu $v1, 0($a0)` (loop: the id) |
+| `0x6F1CC` | `90820001` | `lbu $v0, 1($a0)` (the handler) |
+| `0x6F1D0` | `10600013` | `beqz $v1, 0x801E7E20` (the end: handler 0) |
+| `0x6F1D4` | `24840002` | `addiu $a0, $a0, 2` |
+| `0x6F1D8` | `1470FFFB` | `bne $v1, $s0, 0x801E7DC8` |
+| `0x6F1DC` | `00000000` | `nop` |
+| `0x6F1E0` | `08079F88` | `j 0x801E7E20` |
+| `0x6F1E4` | `00000000` | `nop` |
+
+The table is the 56 bytes at `0x6F1E8`: 27 pairs at most, then a pair of
+zeros that must stay. The 16 pairs of 10.2's tests give the original's
+behavior and leave 11 free. A handler is 0..9, used unchecked. Words are
+stored low byte first.
+
+| | File offset | US `.bin` | European Track 1 |
+|---|---|---|---|
+| Patch, `START.EMI` | `0x6F1C0` | `0x8B66A98` | `0x8B70FF8` |
+| Patch, `STATUS.EMI` | `0x179C0` | `0x8B93738` | `0x8B9DC98` |
+
+Checked in a small simulation of these instructions with the R3000's branch
+and load delays: with the 16 pairs it picks the original's handler for all
+256 ids, and a full table of 27 works. **Not run in game.** The patch
+replaces 10.2's id tests, so it cannot be combined with an edit of those; the
+heal and status edits still apply.
+
+**The flags byte** is byte `+0xC` of the spell's record in `GAME.EMI` section
+0 (stride 20, name first): file offset `0x35718` + 20 x id on the US disc,
+`0x3579C` + 20 x id on the European one. Take the raw offset from the formula
+at the head of this section, with LBA 61520 on both discs; the records cross
+sectors. Bit 0 lets the field menu offer the spell (`Skill_CanUse`, US
+`0x801AF5B0`), and bit `0x10` uses it with no member picked (US
+`0x801D7C20`), as for items in 10.3. The item and spell flags bytes, and
+10.3's index table, are the same in `BOF3.exe` and on the US disc.

@@ -503,6 +503,8 @@ and DIV-0157 (mods); the round's findings are known-defects D326..D330.
   confirm press, as accepted.
 - **The agent pass ran (2026-10-22 afternoon,
   [`readings-audit.md`](readings-audit.md)); for the owner to decide:**
+  (its root `rr_audit` is gone and not in the archive, checked 2026-12-30:
+  run `tools/ruby_audit.py` again first)
   the sheet `C:\Users\kerok\bof3x-runs\rr_audit\proposals.md` and the
   fragment `candidate_readings.toml` beside it - 178 candidate rules, each
   with the proposing agent's reason and its measured reach. (a) Approve

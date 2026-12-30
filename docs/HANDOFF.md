@@ -471,7 +471,8 @@ without macOS, as the owner decided on 2026-12-07. The open issues are #109 (a r
    - **The reading-row round** (PR #106; [`reading-row-round.md`](reading-row-round.md)): the owner's calls (the
      next-page arrow at a timed stop; D332, English over Japanese); the owner's play of the sheets' scenes
      (owner-review 2026-10-22); **the owner's read of the readings sheet** ([`readings-audit.md`](readings-audit.md);
-     `C:\Users\kerok\bof3x-runs\rr_audit\proposals.md`), then a multi-token rule in the builder; the gap only if the
+     its root `rr_audit` is gone and not in the archive, checked 2026-12-30, so the sheet must be made again), then a
+     multi-token rule in the builder; the gap only if the
      owner reads it otherwise in play. **Release gate:** SudachiPy and its dictionary are not bundled
      (`tools/make_release.py` `NOT_BUNDLED`), so a player's `setup` with the furigana mod stops loudly until
      `data/furigana/lexicon.toml` lands or the owner decides to bundle (about 70 MB): do not release the mod zip as
@@ -674,6 +675,13 @@ _Verified 2026-09-24; the disc-only, A/B/C, state-hash, WAV and save lines 2026-
   `macos/m0-work`; `D:\bof3x-runs\lxcat` on `docs/linux-laptop-catalog`. The scratch roots under `D:\bof3x-runs\`
   and `C:\Users\kerok\bof3x-runs\` are game-derived and the owner's to delete; `D:\bof3x-runs\discs` (the seven
   discs extracted), `i130`, `orig6` and `frost` are kept.
+- **The run folders were cleaned up on 2026-12-28.** What was worth keeping of `C:\b3g`, `C:\b3p`, `C:\Users\kerok\bof3x-runs`
+  and `D:\bof3x-runs` (6,089 files: scripts and notes not in git, saves, memory cards, the sound references, crash and
+  device evidence, comparison sheets) is on the desktop only, in the main checkout's `archive\run-folders-2026-12-28\`,
+  gitignored because it holds game data. Old paths keep their shape there: `D:\bof3x-runs\x87\a.py` is
+  `D\bof3x-runs\x87\a.py` under that folder. `MANIFEST.tsv` lists every file with its old path: search it before you
+  call a run file a doc cites lost. Installs, caches, builds, frame captures and logs were not kept. Still in place on
+  `D:\bof3x-runs` (2026-12-30): `discs`, `dodai` (D452), `frost`, `i130`, `lxcat` and `orig6`.
 - **The save editor's next steps** (talked about 2026-11-10; [`save-editor.md`](save-editor.md),
   [`save-editor-spec.md`](save-editor-spec.md) 16): the knowledge map for the link lists (IDEAS I58); names still
   missing or doubtful (72 of 200 areas had no name on 2026-11-10, before PR #287 named 40 more; rows of
@@ -792,7 +800,8 @@ trap is already listed._
   a confirm press, so a route recorded without the layer desyncs at the first one (`dolphinBoss.txt` under
   `ruby-furigana-ja-JP` answers the Fairy Tear prompt "no"). Routes, the state hash and the self-tests run with no
   layer; a run with one wants its own recording or a press per split page
-  (`C:\Users\kerok\bof3x-runs\r_ruby\rr\recipes\dolphin_fix.txt`). Never change `tools/recipes/` for it.
+  (the round's `dolphin_fix.txt` was one; its root `r_ruby` is gone and not in the archive, checked 2026-12-30). Never
+  change `tools/recipes/` for it.
 - **`tools/mods.py`'s chunk walker and `tools/dat.py` must agree on header word 3** (2026-10-22, commit `5ad20bb2`):
   a kind-18 chunk carries the pool half (0 or 1) there, which `dat.py` refused before FB and `mods.py` walks on its
   own; a change to the container's header goes into both, or a layer reads in one and is refused by the other.
