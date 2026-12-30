@@ -15,8 +15,8 @@ namespace at {
 
 // --- the step tables (the window record's +3 indexes each, unchecked) --------
 // kGeneSteps: now MenuList_GeneWinSteps (symbols.toml). 3  MenuList_GeneWinRun
-// kSharedListSteps: now ShopWin_SharedListSteps (symbols.toml). 5  ShopWin_SharedListRun
-// kSharedMemberSteps: now ShopWin_SharedMemberSteps (symbols.toml). 5  ShopWin_SharedMemberRun
+// kSkillNotesSteps: now ShopWin_SkillNotesSteps (symbols.toml). 5  ShopWin_SkillNotesRun
+// kSkillNotesMemberSteps: now ShopWin_SkillNotesMemberSteps (symbols.toml). 5  ShopWin_SkillNotesMemberRun
 // kMemberStatusSteps: now ShopWin_MemberStatusSteps (symbols.toml). 3  ShopWin_MemberStatusRun
 // kMasterListSteps: now ShopWin_MasterListSteps (symbols.toml). 4  ShopWin_MasterListRun
 // kMasterCaptionSteps: now ShopWin_MasterCaptionSteps (symbols.toml). 3  ShopWin_MasterCaptionRun
@@ -39,7 +39,7 @@ constexpr ::bof3::image::Va kMemberMap{0x66972C};     // a member id's record (C
 // kPartyBits: now Cond_Flags[0xd1] (symbols.toml). the byte MasterWin_Available tests (bits 3..5)
 // kStoryFlags: now Cond_Flags[0xa0] (symbols.toml). Cond_Flags + 0xA0
 constexpr ::bof3::image::Va kBattleParty{0x904065};   // the second party list (three bytes)
-constexpr ::bof3::image::Va kSharedList{0x904574};    // the shared ability list, 128 bytes
+constexpr ::bof3::image::Va kSkillNotes{0x904574};    // the Skill Notes list, 128 bytes
 // kSkillSlots: now Field_ActorStates[0x6e] (symbols.toml). a record's ten ability slots (+0x7E)
 
 // --- the gene list (MenuList kind 20) -------------------------------------------------

@@ -11,29 +11,29 @@
 //   PartyForm_OpenStep     0x580A50 0xE     ShopResist_DrawBits     0x583EA0 0x166
 //   PartyForm_Setup        0x580A60 0x116   ShopResist_DrawMembers  0x584010 0x103
 //   PartyForm_FadeWait     0x580B80 0x21    ShopResist_Message      0x584120 0x5D
-//   PartyForm_OpenWait     0x580BB0 0x23    SharedList_Begin        0x584190 0x19
-//   PartyForm_SlideIn      0x580BE0 0x35    SharedList_Menu         0x5841B0 0x2A4
-//   PartyForm_Choose       0x580C20 0x257   SharedList_MoveStep     0x584460 0xE
-//   PartyForm_LeaveStep    0x580E80 0xE     SharedList_UseItem      0x584470 0x16D
+//   PartyForm_OpenWait     0x580BB0 0x23    SkillNotes_Begin        0x584190 0x19
+//   PartyForm_SlideIn      0x580BE0 0x35    SkillNotes_Menu         0x5841B0 0x2A4
+//   PartyForm_Choose       0x580C20 0x257   SkillNotes_MoveStep     0x584460 0xE
+//   PartyForm_LeaveStep    0x580E80 0xE     SkillNotes_UseItem      0x584470 0x16D
 //   PartyForm_LeaveFade    0x580E90 0x28    Menu_StepAfterTimer     0x5845E0 0x15
-//   PartyForm_LeaveBlack   0x580EC0 0x1A    SharedList_PickMember   0x584600 0x1E3
-//   PartyForm_Reload       0x580EE0 0x2CC   SharedList_PickSlot     0x5847F0 0x1B3
-//   PartyForm_End          0x5811B0 0x29    SharedList_PickShared   0x5849B0 0x1FD
-//   PartyForm_DrawSliding  0x5811E0 0x113   SharedList_SortStep     0x584BB0 0xE
-//   PartyForm_DrawReserve  0x581300 0x285   SharedList_SortOpen     0x584BC0 0x50
-//   PartyForm_Swap         0x581590 0x18F   SharedList_SortMenu     0x584C10 0x117
-//   PartyForm_Draw         0x581720 0x18F   SharedList_Arrange      0x584D30 0x23A
-//   MasterList_InitWindows 0x5836E0 0x90    SharedList_Setup        0x584F90 0xFC
-//   MasterList_OpenDetail  0x583770 0x65    SharedList_DrawList     0x585090 0x469
-//   ShopResist_Open        0x5837F0 0x82    SharedList_DrawMember   0x585500 0x2D3
-//   ShopResist_PickMember  0x583880 0x196   SharedList_Sort         0x5857E0 0x10
-//   ShopResist_PickBit     0x583A20 0x1BA   SharedList_Compact      0x5857F0 0x4E
-//   ShopResist_Confirm     0x583BE0 0xF0    SharedList_SortCostDown 0x585840 0x76
-//   ShopResist_Close       0x583CD0 0x5D    SharedList_SortCostUp   0x5858C0 0x76
-//   FieldEquip_PickSlot       0x58C7A0 0x338   SharedList_DrawItemCount 0x585940 0xB9
+//   PartyForm_LeaveBlack   0x580EC0 0x1A    SkillNotes_PickMember   0x584600 0x1E3
+//   PartyForm_Reload       0x580EE0 0x2CC   SkillNotes_PickSlot     0x5847F0 0x1B3
+//   PartyForm_End          0x5811B0 0x29    SkillNotes_PickShared   0x5849B0 0x1FD
+//   PartyForm_DrawSliding  0x5811E0 0x113   SkillNotes_SortStep     0x584BB0 0xE
+//   PartyForm_DrawReserve  0x581300 0x285   SkillNotes_SortOpen     0x584BC0 0x50
+//   PartyForm_Swap         0x581590 0x18F   SkillNotes_SortMenu     0x584C10 0x117
+//   PartyForm_Draw         0x581720 0x18F   SkillNotes_Arrange      0x584D30 0x23A
+//   MasterList_InitWindows 0x5836E0 0x90    SkillNotes_Setup        0x584F90 0xFC
+//   MasterList_OpenDetail  0x583770 0x65    SkillNotes_DrawList     0x585090 0x469
+//   ShopResist_Open        0x5837F0 0x82    SkillNotes_DrawMember   0x585500 0x2D3
+//   ShopResist_PickMember  0x583880 0x196   SkillNotes_Sort         0x5857E0 0x10
+//   ShopResist_PickBit     0x583A20 0x1BA   SkillNotes_Compact      0x5857F0 0x4E
+//   ShopResist_Confirm     0x583BE0 0xF0    SkillNotes_SortCostDown 0x585840 0x76
+//   ShopResist_Close       0x583CD0 0x5D    SkillNotes_SortCostUp   0x5858C0 0x76
+//   FieldEquip_PickSlot       0x58C7A0 0x338   SkillNotes_DrawItemCount 0x585940 0xB9
 //   FieldEquip_PickItem       0x58CAE0 0x251
 //
-// Faithful but for DIV-0027 in SharedList_UseItem under a Latin overlay
+// Faithful but for DIV-0027 in SkillNotes_UseItem under a Latin overlay
 // (amended 2026-10-03). Every call out goes through the harness (SH_CALL /
 // SH_AT), so the start-up fuzz can stand recorders in for the callees. Names
 // are from what the code does; the screens' meaning in the game is the
@@ -89,16 +89,16 @@ std::uint32_t field_s::FrameCallTarget() { return MenuFrame_Draw(); }
 // ===========================================================================
 
 // ===========================================================================
-// The shared ability list (SharedList_States 0x664254, ShopMode_States[7]'s,
+// The Skill Notes list (SkillNotes_States 0x664254, ShopMode_States[7]'s,
 // jumped through by 0x584180 on 0x929F01): the 128 ability ids at 0x904574
-// that AbilityList_Add fills when asked for the shared list, and the members'
+// that AbilityList_Add fills when asked for the Skill Notes list, and the members'
 // ten-byte lists at record +0x7E. State 1 chooses between moving abilities (1:
-// SharedList_MoveSteps) and arranging the list (0: SharedList_SortSteps); the
+// SkillNotes_MoveSteps) and arranging the list (0: SkillNotes_SortSteps); the
 // first wants key item 0xF or, without it, one of item 0x58 of category 0,
-// used up (SharedList_UseItem).
+// used up (SkillNotes_UseItem).
 // ===========================================================================
 
-// original 0x584470: SharedList_MoveSteps[0], "use the item?". The help word
+// original 0x584470: SkillNotes_MoveSteps[0], "use the item?". The help word
 // 0x36; the hand on (at window 0's x - 36 answer (s8) + 0xE8, its y + 5, as
 // words). The pressed dword's 0xA000 flips 0x929F0B with sound 0x101 (the
 // dword read again). Confirm on yes: sounds 0x104 and 0x102, the pick 0,
@@ -123,6 +123,6 @@ void FieldS_Inject() {
         static const std::uint8_t was = 0, is = 1;
         bof3::PatchBytes("ShopYesNoLayout",
                          &g_use_item_yes_no_hand, &was, &is, 1);
-        bof3::Log("DIV-0027    SharedList_UseItem's yes / no hand over the re-spaced line");
+        bof3::Log("DIV-0027    SkillNotes_UseItem's yes / no hand over the re-spaced line");
     }
 }

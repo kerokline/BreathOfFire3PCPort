@@ -724,7 +724,7 @@
 #include "game/shop/shop_trade.h"
 #include "game/shop/shop_resist.h"
 #include "game/shop/master_list.h"
-#include "game/shop/shared_list.h"
+#include "game/shop/skill_notes.h"
 #include "game/shop/field_save.h"
 #include "game/menu/master_talk_2.h"
 #include "game/menu/master_talk.h"
@@ -2593,7 +2593,7 @@ void InjectAll() {
                                 // steps, discard and use states and sorts, the Equipment and Ability screens): its
                                 // clones' calls re-aimed at the scenario harness's recorders, its five tables swapped
                                 // for the fuzz only; after every harness's inject; ours that call it (FS's
-                                // FieldEquip_PickItem, PartyForm_Swap, the SharedList sorts) call it by the address it
+                                // FieldEquip_PickItem, PartyForm_Swap, the SkillNotes sorts) call it by the address it
                                 // had; no module patches bytes inside its 49 (DIVERGENCE.md, cheats.cpp,
                                 // widescreen.cpp, labels.cpp)
     FieldAbility2FromRest2e_Inject();
@@ -2632,7 +2632,7 @@ void InjectAll() {
     ShopTrade_Inject();
     ShopResist_Inject();
     MasterList_Inject();
-    SharedList_Inject();
+    SkillNotes_Inject();
     FieldSave_Inject();
     Shisu_Inject();
     MasterTalk2_Inject();

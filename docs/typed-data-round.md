@@ -680,7 +680,7 @@ Left as they are (the hand-back lists each): the misleading non-union
 names on the right family (ea doubt 8, bm's Leech `anim_data`), `reach`
 on kind 9 (saved and restored only), `work_18` as a place id (neutral
 already), `ItemListWindow::marked` for the sell list's row, frs D2, D4,
-D5, D6, ea doubts 2, 3, 6, 7, the `Rest2b_Model*` / `Rest2c_Figure*`
+D5, D6, ea doubts 2, 3, 6, 7, the `Shisu_Model*` / `Rest2c_Figure*`
 family (a struct, C4), `ScriptContext +6 / +8` (one reader, a split of the
 view), the `.rdata` float and `Imp_*` names, `Menu_PlayTimePieces`' count
 (it reaches `0x6633E0`, the wheel's first list; unmeasured here), the

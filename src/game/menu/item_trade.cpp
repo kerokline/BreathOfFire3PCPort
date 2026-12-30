@@ -127,10 +127,10 @@ void LeavePrompt() {
     if (g_trade_leave_layout) {
         const YesNoTail t = YesNoLayout_Tail(Pool(::bof3::Img(effect_1g::at::kPoolWordAsk.v)), 0x18, "Manillo's prompt");
         SH_CALL(Text_DrawAt)(0x18, 0x14, 0, 0xFF, t.line);
-        SH_CALL(Menu_DrawHand)(t.stop[0] + Effect1g_TradeAnswer * (t.stop[1] - t.stop[0]), 0x16, 0);
+        SH_CALL(Menu_DrawHand)(t.stop[0] + ItemTrade_Answer * (t.stop[1] - t.stop[0]), 0x16, 0);
     } else {
         SH_CALL(Text_DrawAt)(0x18, 0x14, 0, 0xFF, Pool(::bof3::Img(effect_1g::at::kPoolWordAsk.v)));
-        SH_CALL(Menu_DrawHand)(static_cast<int>(36u * Effect1g_TradeAnswer + 0xE0u), 0x16, 0);
+        SH_CALL(Menu_DrawHand)(static_cast<int>(36u * ItemTrade_Answer + 0xE0u), 0x16, 0);
     }
     SH_CALL(ItemTrade_DrawList)(0);
     SH_CALL(ItemTrade_DrawNeeds)();
@@ -309,7 +309,7 @@ Callees g = kOriginals;
 // table's cell read in place - in the game Capcom's address or the jump Inject
 // put there to ours, a recorder while the fuzz runs ours.
 extern "C" void __cdecl ItemTrade_Dispatch(void) {
-    const unsigned state = Effect1g_TradeState;
+    const unsigned state = ItemTrade_State;
     if (state >= ItemTrade_States_count)
         bof3::Fatal("ItemTrade_Dispatch: the trade state 0x93985C is %u, past the %u entries of ItemTrade_States 0x66A470 - "
                     "the original jumps through the dword after (docs/game-last.md section 4)",
@@ -322,7 +322,7 @@ extern "C" void __cdecl ItemTrade_Dispatch(void) {
 // into what is not code), then the frame 0x469750(0x14, 0x12, 0x118, 0x13, 0),
 // the list 0x594410(0), 0x5947D0 and a tail jump to 0x5942C0.
 extern "C" void __cdecl ItemTrade_Open(void) {
-    CodeFn(Handler, CodeAtFieldE2(::bof3::Img(ItemTrade_OpenSteps_addr), Effect1g_TradeStep, "ItemTrade_Open"))();
+    CodeFn(Handler, CodeAtFieldE2(::bof3::Img(ItemTrade_OpenSteps_addr), ItemTrade_Step, "ItemTrade_Open"))();
     TradeBox();
     TradeList(0);
     SH_AT(void (__cdecl*)(), field_e2::at::kTradeCursor.v)();
@@ -334,18 +334,18 @@ extern "C" void __cdecl ItemTrade_Open(void) {
 // al, the step up.
 extern "C" void __cdecl ItemTrade_OpenStart(void) {
     SH_CALL(Transition_Start)(1);
-    Effect1g_TradePick = 0;
-    Effect1g_TradeQuantity = 1;
-    Effect1g_TradeRowCount = SH_AT(unsigned char (__cdecl*)(), field_e2::at::kTradeRows.v)();
-    Effect1g_TradeStep = static_cast<unsigned char>(Effect1g_TradeStep + 1);
+    ItemTrade_Pick = 0;
+    ItemTrade_Quantity = 1;
+    ItemTrade_RowTotal = SH_AT(unsigned char (__cdecl*)(), field_e2::at::kTradeRows.v)();
+    ItemTrade_Step = static_cast<unsigned char>(ItemTrade_Step + 1);
 }
 
 // original 0x5939D0 (ItemTrade_OpenSteps[1]; PSX 0x800F510C): once Transition_Busy is
 // 0, the state 0x93985C = 1 and the step 0.
 extern "C" void __cdecl ItemTrade_OpenWait(void) {
     if (Transition_Busy != 0) return;
-    Effect1g_TradeState = 1;
-    Effect1g_TradeStep = 0;
+    ItemTrade_State = 1;
+    ItemTrade_Step = 0;
 }
 
 // original 0x5939F0 (ItemTrade_States[1]; PSX 0x800F5138): the run step (ItemTrade_RunSteps
@@ -353,10 +353,10 @@ extern "C" void __cdecl ItemTrade_OpenWait(void) {
 // 0x5942C0, 0x5947D0 and, with the pick's bits 6 and 7 clear, the hand at
 // (0x1A, 0x51 + 13 * the s8 pick).
 extern "C" void __cdecl ItemTrade_Run(void) {
-    CodeFn(Handler, CodeAtFieldE2(::bof3::Img(ItemTrade_RunSteps_addr), Effect1g_TradeStep, "ItemTrade_Run"))();
+    CodeFn(Handler, CodeAtFieldE2(::bof3::Img(ItemTrade_RunSteps_addr), ItemTrade_Step, "ItemTrade_Run"))();
     SH_AT(void (__cdecl*)(), field_e2::at::kTradeFrame.v)();
     SH_AT(void (__cdecl*)(), field_e2::at::kTradeCursor.v)();
-    const unsigned char pick = static_cast<unsigned char>(Effect1g_TradePick);
+    const unsigned char pick = static_cast<unsigned char>(ItemTrade_Pick);
     if (pick & 0xC0) return;
     SH_CALL(Menu_DrawHand)(0x1A, static_cast<int>(13u * static_cast<U>(S8FieldE2(pick)) + 0x51u), 0);
 }
@@ -374,43 +374,43 @@ extern "C" void __cdecl ItemTrade_Run(void) {
 extern "C" void __cdecl ItemTrade_PickItem(void) {
     const U moved = SH_CALL(Input_AutoRepeat)(Input_Pressed & 0x5000u);
     if (moved & 0x1000u) {
-        const auto pick = static_cast<unsigned char>(static_cast<unsigned char>(Effect1g_TradePick) - 1);
-        Effect1g_TradePick = pick;
-        if (static_cast<signed char>(pick) < 0) Effect1g_TradePick = static_cast<unsigned char>(Effect1g_TradeRowCount - 1);
+        const auto pick = static_cast<unsigned char>(static_cast<unsigned char>(ItemTrade_Pick) - 1);
+        ItemTrade_Pick = pick;
+        if (static_cast<signed char>(pick) < 0) ItemTrade_Pick = static_cast<unsigned char>(ItemTrade_RowTotal - 1);
         SH_CALL(Sound_PlayEffect)(0x100);
     } else if (moved & 0x4000u) {
-        const auto pick = static_cast<unsigned char>(static_cast<unsigned char>(Effect1g_TradePick) + 1);
-        Effect1g_TradePick = pick;
-        if (static_cast<signed char>(pick) >= Effect1g_TradeRowCount) Effect1g_TradePick = 0;
+        const auto pick = static_cast<unsigned char>(static_cast<unsigned char>(ItemTrade_Pick) + 1);
+        ItemTrade_Pick = pick;
+        if (static_cast<signed char>(pick) >= ItemTrade_RowTotal) ItemTrade_Pick = 0;
         SH_CALL(Sound_PlayEffect)(0x100);
     }
     const std::uint16_t pressed = Input_Pressed;
     if (Field_ConfirmButtons & pressed) {
-        if (TradeLacks(static_cast<unsigned char>(Effect1g_TradePick), 1) != 0) {
+        if (TradeLacks(static_cast<unsigned char>(ItemTrade_Pick), 1) != 0) {
             SH_CALL(Sound_PlayEffect)(0x107);
         } else {
-            const U record = TradeRecord(Effect1g_TradePick);
+            const U record = TradeRecord(ItemTrade_Pick);
             const auto bag = static_cast<unsigned char>(SH_CALL(Inventory_Count)(BFieldE2(record + 1), BFieldE2(record), 1));
             const auto worn = static_cast<unsigned char>(SH_CALL(Inventory_Count)(BFieldE2(record + 1), BFieldE2(record), 0));
             if (static_cast<unsigned char>(bag + worn) >= 0x63) {
-                Effect1g_TradePick = static_cast<unsigned char>(static_cast<unsigned char>(Effect1g_TradePick) | 0x80);
+                ItemTrade_Pick = static_cast<unsigned char>(static_cast<unsigned char>(ItemTrade_Pick) | 0x80);
                 SH_CALL(Sound_PlayEffect)(0x104);
-                Effect1g_TradeQuantity = 0;
-                Effect1g_TradeStep = 3;
+                ItemTrade_Quantity = 0;
+                ItemTrade_Step = 3;
             } else {
-                Effect1g_TradePick = static_cast<unsigned char>(static_cast<unsigned char>(Effect1g_TradePick) | 0x40);
+                ItemTrade_Pick = static_cast<unsigned char>(static_cast<unsigned char>(ItemTrade_Pick) | 0x40);
                 SH_CALL(Sound_PlayEffect)(0x104);
-                BFieldE2(::bof3::Img(field_e2::at::kTradeStep)) = static_cast<unsigned char>(Effect1g_TradeStep + 1);
+                BFieldE2(::bof3::Img(field_e2::at::kTradeStep)) = static_cast<unsigned char>(ItemTrade_Step + 1);
             }
         }
     } else if (Field_CancelButtons & pressed) {
-        Effect1g_TradeAnswer = 1;
-        Effect1g_TradePick = static_cast<unsigned char>(static_cast<unsigned char>(Effect1g_TradePick) | 0x80);
+        ItemTrade_Answer = 1;
+        ItemTrade_Pick = static_cast<unsigned char>(static_cast<unsigned char>(ItemTrade_Pick) | 0x80);
         SH_CALL(Sound_PlayEffect)(0x106);
-        Effect1g_TradeState = static_cast<unsigned char>(Effect1g_TradeState + 1);
+        ItemTrade_State = static_cast<unsigned char>(ItemTrade_State + 1);
     }
     TradeBox();
-    const unsigned char pick = static_cast<unsigned char>(Effect1g_TradePick);
+    const unsigned char pick = static_cast<unsigned char>(ItemTrade_Pick);
     if ((pick & 0xC0) == 0) {
         const U record = TradeRecord(S8FieldE2(pick));
         const unsigned help = SH_CALL(Item_HelpMessage)(BFieldE2(record + 1), BFieldE2(record));
@@ -436,15 +436,15 @@ extern "C" void __cdecl ItemTrade_PickCount(void) {
     else if (moved == 0x4000u) step = 0xF6;
     else if (moved == 0x1000u) step = 0xA;
     else if (moved == 0x2000u) step = 1;
-    const unsigned char old = static_cast<unsigned char>(Effect1g_TradeQuantity);
+    const unsigned char old = static_cast<unsigned char>(ItemTrade_Quantity);
     auto quantity = static_cast<unsigned char>(old + step);
     if (static_cast<signed char>(quantity) < 1) quantity = 1;
     else if (static_cast<signed char>(quantity) > 0x63) quantity = 0x63;
-    const unsigned k = static_cast<unsigned char>(Effect1g_TradePick) & 0xFu;
-    Effect1g_TradeQuantity = quantity;
+    const unsigned k = static_cast<unsigned char>(ItemTrade_Pick) & 0xFu;
+    ItemTrade_Quantity = quantity;
     while (TradeLacks(k, quantity) != 0) {
-        quantity = static_cast<unsigned char>(static_cast<unsigned char>(Effect1g_TradeQuantity) - 1);
-        Effect1g_TradeQuantity = quantity;
+        quantity = static_cast<unsigned char>(static_cast<unsigned char>(ItemTrade_Quantity) - 1);
+        ItemTrade_Quantity = quantity;
     }
     const U record = TradeRecord(static_cast<int>(k));
     const auto bag = static_cast<unsigned char>(SH_CALL(Inventory_Count)(BFieldE2(record + 1), BFieldE2(record), 1));
@@ -453,20 +453,20 @@ extern "C" void __cdecl ItemTrade_PickCount(void) {
     // The s8 quantity comes down until it plus the held count is 99 or less:
     // with more than 227 held no s8 does, and the original loops for ever.
     if (held > 227) bof3::Fatal("ItemTrade_PickCount: %u held - no quantity brings the sum to 99 (the original never ends)", (unsigned)held);
-    unsigned char q = static_cast<unsigned char>(Effect1g_TradeQuantity);
+    unsigned char q = static_cast<unsigned char>(ItemTrade_Quantity);
     while (static_cast<int>(S8FieldE2(q)) + static_cast<int>(held) > 0x63) q = static_cast<unsigned char>(q - 1);
-    Effect1g_TradeQuantity = q;
+    ItemTrade_Quantity = q;
     if (q != old) SH_CALL(Sound_PlayEffect)(0x100);
     const std::uint16_t pressed = Input_Pressed;
     if (Field_ConfirmButtons & pressed) {
-        Effect1g_TradeAnswer = 0;
+        ItemTrade_Answer = 0;
         SH_CALL(Sound_PlayEffect)(0x104);
-        Effect1g_TradeStep = static_cast<unsigned char>(Effect1g_TradeStep + 1);
+        ItemTrade_Step = static_cast<unsigned char>(ItemTrade_Step + 1);
     } else if (Field_CancelButtons & pressed) {
-        Effect1g_TradeQuantity = 1;
-        Effect1g_TradePick = static_cast<unsigned char>(static_cast<unsigned char>(Effect1g_TradePick) & 0xBF);
+        ItemTrade_Quantity = 1;
+        ItemTrade_Pick = static_cast<unsigned char>(static_cast<unsigned char>(ItemTrade_Pick) & 0xBF);
         SH_CALL(Sound_PlayEffect)(0x106);
-        Effect1g_TradeStep = static_cast<unsigned char>(Effect1g_TradeStep - 1);
+        ItemTrade_Step = static_cast<unsigned char>(ItemTrade_Step - 1);
     }
     TradeBox();
     SH_CALL(Text_DrawAt)(0x18, 0x14, 0, 0xFF, PoolFieldE2(::bof3::Img(field_e2::at::kPoolWordPick)));
@@ -499,46 +499,46 @@ unsigned char g_trade_confirm_layout = 0;
 extern "C" void __cdecl ItemTrade_Confirm(void) {
     const U moved = SH_CALL(Input_AutoRepeat)(Input_Pressed & 0xA000u);
     if (moved & 0xA000u) {
-        Effect1g_TradeAnswer = static_cast<unsigned char>(Effect1g_TradeAnswer ^ 1);
+        ItemTrade_Answer = static_cast<unsigned char>(ItemTrade_Answer ^ 1);
         SH_CALL(Sound_PlayEffect)(0x100);
     } else {
         const std::uint16_t pressed = Input_Pressed;
         if (Field_CancelButtons & pressed) {
             SH_CALL(Sound_PlayEffect)(0x106);
-            Effect1g_TradeStep = static_cast<unsigned char>(Effect1g_TradeStep - 1);
+            ItemTrade_Step = static_cast<unsigned char>(ItemTrade_Step - 1);
         } else if (Field_ConfirmButtons & pressed) {
-            if (Effect1g_TradeAnswer != 0) {
+            if (ItemTrade_Answer != 0) {
                 SH_CALL(Sound_PlayEffect)(0x106);
-                Effect1g_TradeStep = static_cast<unsigned char>(Effect1g_TradeStep - 1);
+                ItemTrade_Step = static_cast<unsigned char>(ItemTrade_Step - 1);
             } else {
                 SH_CALL(Sound_PlayEffect)(0x105);
-                const auto pick = static_cast<unsigned char>(static_cast<unsigned char>(Effect1g_TradePick) & 0xBF);
-                Effect1g_TradePick = pick;
+                const auto pick = static_cast<unsigned char>(static_cast<unsigned char>(ItemTrade_Pick) & 0xBF);
+                ItemTrade_Pick = pick;
                 const U record = TradeRecord(S8FieldE2(pick));
-                SH_CALL(Inventory_Add)(BFieldE2(record + 1), BFieldE2(record), static_cast<unsigned char>(Effect1g_TradeQuantity));
+                SH_CALL(Inventory_Add)(BFieldE2(record + 1), BFieldE2(record), static_cast<unsigned char>(ItemTrade_Quantity));
                 SH_AT(void (__cdecl*)(), field_e2::at::kTradeTake.v)();
-                Effect1g_TradeQuantity = 1;
-                Effect1g_TradeStep = 0;
+                ItemTrade_Quantity = 1;
+                ItemTrade_Step = 0;
             }
         }
     }
     TradeBox();
-    if (Effect1g_TradeStep == 2) {
-        const U record = TradeRecord(static_cast<int>(static_cast<unsigned char>(Effect1g_TradePick) & 0xFu));
+    if (ItemTrade_Step == 2) {
+        const U record = TradeRecord(static_cast<int>(static_cast<unsigned char>(ItemTrade_Pick) & 0xFu));
         const unsigned char* const name = SH_CALL(Item_NamePtr)(BFieldE2(record + 1), BFieldE2(record));
         std::memcpy(move_script::At(::bof3::Img(field_e2::at::kTextRecords)), name, 0x10);
         SH_CALL(Text_DrawAt)(0x18, 0x14, 0, 0xFF, PoolFieldE2(::bof3::Img(field_e2::at::kPoolWordName)));
         if (g_trade_confirm_layout) {
             const ConfirmAnswers a = ConfirmLayout(PoolFieldE2(::bof3::Img(field_e2::at::kPoolWordAsk)));
             SH_CALL(Text_DrawAt)(a.x, 0x14, 0, 0xFF, a.line);
-            SH_CALL(Menu_DrawHand)(a.stop[Effect1g_TradeAnswer != 0 ? 1 : 0], 0x16, 0);
+            SH_CALL(Menu_DrawHand)(a.stop[ItemTrade_Answer != 0 ? 1 : 0], 0x16, 0);
         } else {
             SH_CALL(Text_DrawAt)(0xDE, 0x14, 0, 0xFF, PoolFieldE2(::bof3::Img(field_e2::at::kPoolWordAsk)));
-            SH_CALL(Menu_DrawHand)(static_cast<int>(Effect1g_TradeAnswer * 36u + 0xDCu), 0x16, 0);
+            SH_CALL(Menu_DrawHand)(static_cast<int>(ItemTrade_Answer * 36u + 0xDCu), 0x16, 0);
         }
     }
     TradeList(1);
-    if (Effect1g_TradeStep == 0) return;
+    if (ItemTrade_Step == 0) return;
     SH_AT(void (__cdecl*)(), field_e2::at::kTradeCount.v)();
 }
 
@@ -552,11 +552,11 @@ extern "C" void __cdecl ItemTrade_Confirm(void) {
 extern "C" void __cdecl ItemTrade_FullMessage(void) {
     TradeBoxEffect1g();
     if (static_cast<std::uint16_t>(Field_CancelButtons | Field_ConfirmButtons) & Input_Pressed) {
-        Effect1g_TradeQuantity = 1;
+        ItemTrade_Quantity = 1;
         SH_CALL(Sound_PlayEffect)(0x106);
-        const auto pick = static_cast<unsigned char>(static_cast<unsigned char>(Effect1g_TradePick) & 0x7F);
-        Effect1g_TradeStep = 0;
-        Effect1g_TradePick = pick;
+        const auto pick = static_cast<unsigned char>(static_cast<unsigned char>(ItemTrade_Pick) & 0x7F);
+        ItemTrade_Step = 0;
+        ItemTrade_Pick = pick;
         SH_CALL(ItemTrade_DrawList)(0);
         return;
     }
@@ -570,7 +570,7 @@ extern "C" void __cdecl ItemTrade_FullMessage(void) {
 // ItemTrade_LeaveSteps 0x66A494 by the step byte 0x93985E, unbounded, as the
 // original (past the two entries ours aborts where the table runs into bytes).
 extern "C" void __cdecl ItemTrade_Leave(void) {
-    CodeFn(Handler, CodeAt(::bof3::Img(ItemTrade_LeaveSteps_addr), Effect1g_TradeStep, "ItemTrade_Leave"))();
+    CodeFn(Handler, CodeAt(::bof3::Img(ItemTrade_LeaveSteps_addr), ItemTrade_Step, "ItemTrade_Leave"))();
 }
 
 // original 0x594100 (ItemTrade_LeaveSteps[0], hidden in Sprite_ClutWord's
@@ -585,27 +585,27 @@ extern "C" void __cdecl ItemTrade_Leave(void) {
 extern "C" void __cdecl ItemTrade_LeaveAsk(void) {
     const U moved = SH_CALL(Input_AutoRepeat)(Input_Pressed & 0xA000u);
     if ((moved >> 8) & 0xA0u) {
-        Effect1g_TradeAnswer = static_cast<unsigned char>(Effect1g_TradeAnswer ^ 1);
+        ItemTrade_Answer = static_cast<unsigned char>(ItemTrade_Answer ^ 1);
         SH_CALL(Sound_PlayEffect)(0x100);
     } else {
         if (Field_CancelButtons & Input_Pressed) {
-            Effect1g_TradeAnswer = 1;
+            ItemTrade_Answer = 1;
             SH_CALL(Sound_PlayEffect)(0x106);
-            const auto pick = static_cast<unsigned char>(static_cast<unsigned char>(Effect1g_TradePick) & 0x7F);
-            const auto state = static_cast<unsigned char>(Effect1g_TradeState - 1);
-            Effect1g_TradePick = pick;
-            Effect1g_TradeState = state;
+            const auto pick = static_cast<unsigned char>(static_cast<unsigned char>(ItemTrade_Pick) & 0x7F);
+            const auto state = static_cast<unsigned char>(ItemTrade_State - 1);
+            ItemTrade_Pick = pick;
+            ItemTrade_State = state;
         }
         if (Field_ConfirmButtons & Input_Pressed) {
-            if (Effect1g_TradeAnswer == 0) {
+            if (ItemTrade_Answer == 0) {
                 SH_CALL(Transition_Start)(0);
-                Effect1g_TradeStep = static_cast<unsigned char>(Effect1g_TradeStep + 1);
+                ItemTrade_Step = static_cast<unsigned char>(ItemTrade_Step + 1);
             } else {
                 SH_CALL(Sound_PlayEffect)(0x104);
-                const auto pick = static_cast<unsigned char>(static_cast<unsigned char>(Effect1g_TradePick) & 0x7F);
-                const auto state = static_cast<unsigned char>(Effect1g_TradeState - 1);
-                Effect1g_TradePick = pick;
-                Effect1g_TradeState = state;
+                const auto pick = static_cast<unsigned char>(static_cast<unsigned char>(ItemTrade_Pick) & 0x7F);
+                const auto state = static_cast<unsigned char>(ItemTrade_State - 1);
+                ItemTrade_Pick = pick;
+                ItemTrade_State = state;
             }
         }
     }
@@ -707,7 +707,7 @@ extern "C" void __cdecl ItemTrade_DrawList(unsigned flag) {
     SH_CALL(ItemTrade_DrawListFrame)(0x14, 0x38, flag);
     const auto on = static_cast<unsigned char>(flag);
     SH_CALL(Text_DrawAt)(0x36, 0x3E, static_cast<unsigned char>(on * 7u), 0xFF, Pool(::bof3::Img(effect_1g::at::kPoolWordList.v)));
-    for (U i = 0; i < Effect1g_TradeRowCount; ++i) {
+    for (U i = 0; i < ItemTrade_RowTotal; ++i) {
         U record = Record(i);
         const unsigned char* const name = SH_CALL(Item_NamePtr)(B(record + 1), B(record));
         const unsigned char lacks = SH_CALL(ItemTrade_Lacks)(i, 1);
@@ -718,7 +718,7 @@ extern "C" void __cdecl ItemTrade_DrawList(unsigned flag) {
             SH_CALL(Item_DrawIcon)(0x1C, static_cast<int>(y + 0x54), B(record), B(record + 1), 1);
             continue;
         }
-        if (static_cast<int>(i) == Effect1g_TradePick) {
+        if (static_cast<int>(i) == ItemTrade_Pick) {
             if (lacks == 0) {
                 SH_CALL(Text_DrawAt)(0x25, static_cast<int>(y + 0x51), 7, SH_CALL(Text_CharCount)(name), name);
                 record = Record(i);
@@ -801,19 +801,19 @@ extern "C" unsigned char __cdecl ItemTrade_RowCount(void) {
 // needed: below it, the name at (0xAD, y + 0xA4) and the held count at (0x110,
 // y + 0xA8) in colour 7; else in colour 0.
 extern "C" void __cdecl ItemTrade_DrawNeeds(void) {
-    const U k = static_cast<unsigned char>(Effect1g_TradePick) & 0xFu;
+    const U k = static_cast<unsigned char>(ItemTrade_Pick) & 0xFu;
     SH_CALL(ItemTrade_DrawNeedsFrame)(0xA8, 0x40);
     SH_CALL(Text_DrawAt)(0xDA, 0x47, 0, 0xFF, Pool(::bof3::Img(effect_1g::at::kPoolWordNeeds.v)));
     SH_CALL(ItemTrade_DrawNeedsFrame)(0xA8, 0x8C);
     SH_CALL(Text_DrawAt)(0xDA, 0x93, 0, 0xFF, Pool(::bof3::Img(effect_1g::at::kPoolWordHeld.v)));
-    if (static_cast<unsigned char>(Effect1g_TradePick) & 0x80) return;
+    if (static_cast<unsigned char>(ItemTrade_Pick) & 0x80) return;
     for (U i = 0; i < 3; ++i) {
         const unsigned char ingredient = B(Record(k) + 2 + i);
         if (ingredient == 0xFF) return;
         const unsigned char* const name = SH_CALL(Item_NamePtr)(0, static_cast<unsigned char>(ingredient + effect_1g::at::kIngredientBase));
         const U y = 13u * i;
         SH_CALL(Text_DrawAt)(0xAD, static_cast<int>(y + 0x58), 0, SH_CALL(Text_CharCount)(name), name);
-        const std::int32_t need = static_cast<std::int32_t>(B(Record(k) + 5 + i)) * Effect1g_TradeQuantity;
+        const std::int32_t need = static_cast<std::int32_t>(B(Record(k) + 5 + i)) * ItemTrade_Quantity;
         SH_CALL(Crt_sprintf)(NumberText(), NumberFormat(), need);
         SH_CALL(Text_DrawFont8)(0x110, static_cast<int>(y + 0x5C), 0, reinterpret_cast<const unsigned char*>(NumberText()));
         const auto held = static_cast<unsigned char>(
@@ -856,12 +856,12 @@ extern "C" void __cdecl ItemTrade_DrawNeedsFrame(int x, int y) {
 // (the word at 0x803618) at (0x21, 0x88) and Inventory_Count(category, item,
 // 1)'s at (0x84, 0x8C). Colour 0 throughout.
 extern "C" void __cdecl ItemTrade_DrawCount(void) {
-    const U k = static_cast<unsigned char>(Effect1g_TradePick) & 0xFu;
+    const U k = static_cast<unsigned char>(ItemTrade_Pick) & 0xFu;
     SH_CALL(ItemTrade_DrawCountFrame)(0x14, 0x64);
     U record = Record(k);
     const unsigned char* const name = SH_CALL(Item_NamePtr)(B(record + 1), B(record));
     SH_CALL(Text_DrawAt)(0x21, 0x68, 0, SH_CALL(Text_CharCount)(name), name);
-    SH_CALL(Crt_sprintf)(NumberText(), NumberFormat(), Effect1g_TradeQuantity);
+    SH_CALL(Crt_sprintf)(NumberText(), NumberFormat(), ItemTrade_Quantity);
     SH_CALL(Text_DrawFont8)(0x84, 0x6C, 0, reinterpret_cast<const unsigned char*>(NumberText()));
     record = Record(k);
     SH_CALL(Item_DrawIcon)(0x18, 0x6C, B(record), B(record + 1), 0);
@@ -919,12 +919,12 @@ extern "C" void __cdecl Item_DrawIcon(int x, int y, unsigned item, unsigned cate
 // up again with 0x6BE08C's low nibble.
 extern "C" void __cdecl ItemTrade_TakeNeeds(void) {
     for (U k = 0; k < 3; ++k) {
-        const int c = Effect1g_TradePick;
+        const int c = ItemTrade_Pick;
         const U row = 10u * AreaEntry_PendingFlags;
         const U kind = BRest2f(::bof3::Img(kTradeKinds.v) + static_cast<U>(c) + row);
         if (BRest2f(::bof3::Img(kTradeNeeds.v) + 8 * kind + k) == 0xFF) return;
         const auto q = static_cast<signed char>(BRest2f(::bof3::Img(kTradeNeeds.v) + 8 * kind + 3 + k));
-        const U count = static_cast<U>(static_cast<std::uint16_t>(q * Effect1g_TradeQuantity));
+        const U count = static_cast<U>(static_cast<std::uint16_t>(q * ItemTrade_Quantity));
         const U kind2 = BRest2f(::bof3::Img(kTradeKinds.v) + (static_cast<U>(c) & 0xF) + row);
         const U item = static_cast<unsigned char>(BRest2f(::bof3::Img(kTradeNeeds.v) + k + 8 * kind2) + 0x38);
         SH_CALL(Inventory_Remove)(0, item, count);

@@ -1625,7 +1625,7 @@ extern "C" void __cdecl FieldEquip_PickSlot(void) {
 // The backdrop; the hand on at (its x + 7, its y + 13 (cursor - top + 2)); the
 // chosen item's help word to 0x8032FC; the repeat of 0xF00C; the preview
 // 0x58D640; the scroll of a 128-entry list shown nine rows at a time (as
-// SharedList_PickShared's, but the page down's test is on the cursor), the
+// SkillNotes_PickShared's, but the page down's test is on the cursor), the
 // scroll word 0xF0 / 0x10 set when the cursor leaves the page; the top and
 // cursor kept in 0x939880 / 0x9398A0 [slot + 6 member] - slots 4 and 5 both
 // (an accessory's two); sound 0x100 when the cursor moved. While the list

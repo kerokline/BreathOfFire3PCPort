@@ -5,7 +5,7 @@
 //
 // Window kinds: record handler 7's kinds 11..18 (Window_Handler7KindTable),
 // handler 8's kinds 3..5 (Window_Handler8KindTable) and MenuList_Kinds[20],
-// with their slides and draws - the shared ability list, the row menu, the
+// with their slides and draws - the Skill Notes list, the row menu, the
 // masters' list, caption and pupils, the battle equipment window's item list;
 // and three strays: the battle equipment window's stat bar, DirectInput's
 // joystick enumeration callback and Cfg_Load's key-table copy.

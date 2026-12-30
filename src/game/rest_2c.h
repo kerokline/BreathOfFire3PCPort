@@ -55,7 +55,7 @@ void __cdecl MasterList_CloseStep(void);        // 0x5836A0: MasterList_States[2
 void __cdecl MasterList_CloseNext(void);        // 0x5836B0
 void __cdecl MasterList_End(void);              // 0x5836C0
 void __cdecl ShopResist_Dispatch(void);         // 0x5837E0: ShopMode_States[5]
-void __cdecl SharedList_Dispatch(void);         // 0x584180: ShopMode_States[7]
+void __cdecl SkillNotes_Dispatch(void);         // 0x584180: ShopMode_States[7]
 
 // --- the master's talk (MasterTalk_States, by 0x9398CF) ------------------------------
 void __cdecl MasterTalk_Reset(void);            // 0x585A00: FieldTail_LoadBank's step 1

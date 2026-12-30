@@ -118,13 +118,13 @@ extern "C" unsigned char __cdecl ItemUse_HealHp5Cure(unsigned id, unsigned battl
 
 // original 0x496EA0 (PSX 0x801E8120) [9], 0x496ED0 [10], 0x496EF0 [11], 0x496F20 [12]:
 // Char_ClearStatus by a constant mask.
-extern "C" unsigned char __cdecl ItemUse_Cure80(unsigned id, unsigned battle) { return UsedOr3(g.clear_status(id, 0x80, battle)); }
+extern "C" unsigned char __cdecl ItemUse_CurePoison(unsigned id, unsigned battle) { return UsedOr3(g.clear_status(id, 0x80, battle)); }
 
-extern "C" unsigned char __cdecl ItemUse_Cure08(unsigned id, unsigned battle) { return UsedOr3(g.clear_status(id, 8, battle)); }
+extern "C" unsigned char __cdecl ItemUse_CureBlind(unsigned id, unsigned battle) { return UsedOr3(g.clear_status(id, 8, battle)); }
 
 extern "C" unsigned char __cdecl ItemUse_Cure100(unsigned id, unsigned battle) { return UsedOr3(g.clear_status(id, 0x100, battle)); }
 
-extern "C" unsigned char __cdecl ItemUse_CureA0(unsigned id, unsigned battle) { return UsedOr3(g.clear_status(id, 0xA0, battle)); }
+extern "C" unsigned char __cdecl ItemUse_CurePoisonConfusion(unsigned id, unsigned battle) { return UsedOr3(g.clear_status(id, 0xA0, battle)); }
 
 // original 0x496F50 (PSX 0x801E81F0) [13]: HP 1, then Char_ClearStatus(0x4000). As the
 // original has it (and the PSX): the HP is set before the status is tested,
@@ -166,7 +166,7 @@ extern "C" unsigned char __cdecl ItemUse_AgiUp(unsigned id, unsigned battle) { r
 extern "C" unsigned char __cdecl ItemUse_IntUp(unsigned id, unsigned battle) { return ClampedUp(id, battle, 0x4A); }
 
 // original 0x4972E0 (PSX 0x801E86D4) [21]: Stat_AddCap99 on the byte +0x4E and its copy +0x2E.
-extern "C" unsigned char __cdecl ItemUse_Stat2EUp(unsigned id, unsigned battle) {
+extern "C" unsigned char __cdecl ItemUse_WillpowerUp(unsigned id, unsigned battle) {
     unsigned char* const r = CharRecord(id, battle);
     const unsigned char base = g.add_cap99(r + 0x4E, 1);
     return UsedOr4(base, g.add_cap99(r + 0x2E, 1));
@@ -206,7 +206,7 @@ extern "C" unsigned char __cdecl ItemUse_PartyHealHp240(unsigned id, unsigned ba
     return UsedOr3(PartyWalk(id, [battle](unsigned m) { return g.heal_hp(m, 0xF0, battle); }));
 }
 
-extern "C" unsigned char __cdecl ItemUse_PartyCure80(unsigned id, unsigned battle) {
+extern "C" unsigned char __cdecl ItemUse_PartyCurePoison(unsigned id, unsigned battle) {
     return UsedOr3(PartyWalk(id, [battle](unsigned m) { return g.clear_status(m, 0x80, battle); }));
 }
 
@@ -266,10 +266,10 @@ void MenuItemUse_Inject() {
     BOF3_INJECT(ItemUse_HealAp20);
     BOF3_INJECT(ItemUse_HealAp100);
     BOF3_INJECT(ItemUse_HealHp5Cure);
-    BOF3_INJECT(ItemUse_Cure80);
-    BOF3_INJECT(ItemUse_Cure08);
+    BOF3_INJECT(ItemUse_CurePoison);
+    BOF3_INJECT(ItemUse_CureBlind);
     BOF3_INJECT(ItemUse_Cure100);
-    BOF3_INJECT(ItemUse_CureA0);
+    BOF3_INJECT(ItemUse_CurePoisonConfusion);
     BOF3_INJECT(ItemUse_Revive);
     BOF3_INJECT(ItemUse_PartyRestore);
     BOF3_INJECT(ItemUse_MaxHpUp);
@@ -278,13 +278,13 @@ void MenuItemUse_Inject() {
     BOF3_INJECT(ItemUse_DefUp);
     BOF3_INJECT(ItemUse_AgiUp);
     BOF3_INJECT(ItemUse_IntUp);
-    BOF3_INJECT(ItemUse_Stat2EUp);
+    BOF3_INJECT(ItemUse_WillpowerUp);
     BOF3_INJECT(ItemUse_HpScaleUp);
     BOF3_INJECT(ItemUse_HealHp1);
     BOF3_INJECT(ItemUse_HealHp80);
     BOF3_INJECT(ItemUse_PartyHealHp80);
     BOF3_INJECT(ItemUse_PartyHealHp240);
-    BOF3_INJECT(ItemUse_PartyCure80);
+    BOF3_INJECT(ItemUse_PartyCurePoison);
     BOF3_INJECT(ItemUse_HealAp40);
     BOF3_INJECT(ItemUse_HealAp5);
     BOF3_INJECT(ItemUse_HealHp5);

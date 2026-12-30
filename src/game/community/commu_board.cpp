@@ -598,13 +598,13 @@ extern "C" void __cdecl CommuBoard_PickList(void) {
             --c;
             Rest4b_Pick = c;
             if (static_cast<signed char>(c) < 0) {
-                c = static_cast<unsigned char>(FieldE2_LevelA - 1);
+                c = static_cast<unsigned char>(Commu_JobsUnlocked - 1);
                 Rest4b_Pick = c;
             }
         } else if (keys & 0x4000) {
             ++c;
             Rest4b_Pick = c;
-            if (static_cast<signed char>(c) >= FieldE2_LevelA) {
+            if (static_cast<signed char>(c) >= Commu_JobsUnlocked) {
                 c = 0;
                 Rest4b_Pick = c;
             }
@@ -1057,7 +1057,7 @@ extern "C" void __cdecl CommuBoard_DrawPanel(void) {
     }
     SH_CALL(CommuBoard_DrawSprite)(0x30, 0x4C, 2);
     char* const out = reinterpret_cast<char*>(At(::bof3::Img(at::kTextBuffer.v)));
-    SH_CALL(Crt_sprintf)(out, reinterpret_cast<const char*>(At(::bof3::Img(Boss26Fx_CountFormat_addr))), Rest4b_CountA);
+    SH_CALL(Crt_sprintf)(out, reinterpret_cast<const char*>(At(::bof3::Img(Boss26Fx_CountFormat_addr))), Commu_Food);
     SH_CALL(Text_DrawFont12)(0x50, 0x4C, 0, At(::bof3::Img(at::kTextBuffer.v)));
     // DIV-0064 group 14: the label from the overlay's buffer, its count 2 the
     // Chinese word's (the overlay's is longer); the number after it then
@@ -1065,7 +1065,7 @@ extern "C" void __cdecl CommuBoard_DrawPanel(void) {
     // the US screen has it (the owner's web reference, 2026-10-10).
     const bool words = Labels_Written(14);
     SH_CALL(Text_DrawAt)(0x78, 0x4C, 0, words ? 0xFF : 2, words ? Labels_Slot(14, 0) : At(::bof3::Img(at::kPanelLabel.v)));
-    SH_CALL(Crt_sprintf)(out, reinterpret_cast<const char*>(At(::bof3::Img(at::kNumberFormat.v))), static_cast<std::uint32_t>(Rest4a_LevelLit));
+    SH_CALL(Crt_sprintf)(out, reinterpret_cast<const char*>(At(::bof3::Img(at::kNumberFormat.v))), static_cast<std::uint32_t>(Commu_Culture));
     SH_CALL(Text_DrawFont12)(words ? 0xBE : 0x98, 0x4C, 0, At(::bof3::Img(at::kTextBuffer.v)));
 }
 
@@ -1332,13 +1332,13 @@ extern "C" void __cdecl CommuBoard_DrawSprite(int x, int y, unsigned id) {
 // (the pointers at 0x669E68) at (x + 6, y + 2 + 16 * i), colour 7 * steady.
 extern "C" void __cdecl CommuBoard_DrawListBox(int x, int y, unsigned steady) {
     const unsigned char flag = static_cast<unsigned char>(steady);
-    const int h = FieldE2_LevelA * 16;
+    const int h = Commu_JobsUnlocked * 16;
     if (flag == 0) SH_CALL(Menu_DrawBox)(x + 4, y + 5, ListBoxWidth(), h, 0x81, static_cast<unsigned char>(Config_WindowColour));
     SH_CALL(Menu_DrawBox)(x, y, ListBoxWidth(), h + 1, 0x80, static_cast<unsigned char>(Config_WindowColour));
     SH_CALL(CommuBoard_DrawListFrame)(x, y - 1, static_cast<unsigned>(h));
-    if (FieldE2_LevelA == 0) return;
+    if (Commu_JobsUnlocked == 0) return;
     const unsigned char colour = static_cast<unsigned char>(flag * 7);
-    for (unsigned i = 0; i < FieldE2_LevelA; ++i) {
+    for (unsigned i = 0; i < Commu_JobsUnlocked; ++i) {
         const unsigned char* const line = At(L(::bof3::Img(at::kListTextA.v) + 4 * i));
         SH_CALL(Text_DrawAt)(x + 6, static_cast<int>(i * 16) + y + 2, colour, Labels_Written(13) ? 0xFF : 3, line);   // DIV-0064 group 13
     }
@@ -1371,10 +1371,10 @@ extern "C" void __cdecl CommuBoard_DrawListFrame(int x, int y, unsigned h) {
 // past four of 0x9046CB; else 0xAC - 12 * 0x9046CB.
 extern "C" int __cdecl CommuBoard_ListY(void) {
     if (Rest4b_CursorA == 0) {
-        const unsigned n = FieldE2_LevelA;
+        const unsigned n = Commu_JobsUnlocked;
         return n > 4 ? 0x6A - static_cast<int>((n - 4) * 9) : 0x6A;
     }
-    return 0xAC - FieldE2_LevelA * 12;
+    return 0xAC - Commu_JobsUnlocked * 12;
 }
 
 // original 0x459A80: list `list`'s box at (x, y): its 2-byte row 0x652C6C + 2 *

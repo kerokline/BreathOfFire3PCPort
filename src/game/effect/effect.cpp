@@ -948,7 +948,7 @@ extern "C" void __cdecl Effect_ApplyResult() {
                 if (hp > hp_delta) {
                     pr->hp = U32(hp - hp_delta);
                 } else {
-                    if (hp_delta - hp < pr->survive && (p[battle_damage::at::kPFlags2] & 3) == 0)
+                    if (hp_delta - hp < pr->cur_willpower && (p[battle_damage::at::kPFlags2] & 3) == 0)
                         pr->flags_130 = S32(U32(static_cast<std::int32_t>(pr->flags_130)) | 4);
                     pr->hp = 0;
                 }

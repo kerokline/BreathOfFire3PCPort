@@ -117,7 +117,7 @@ same kind of test (`0xA000`, `0x5000`). None of them changes.
 | | `0x45FE90` | `CommuItem_Choose` | `0xF00C`, `4`, `8` | `rest_4e.cpp:961`, `:983`, `:997` |
 | | `0x5827F0` | `ShopTrade_SellList` | `0xF00C`, `4`, `8` | `shop_states2.cpp:837`, `:868`, `:886` |
 | | `0x5833E0` | `MasterList_Choose` | `0xF00C`, `4`, `8` | `rest_2c.cpp:571`, `:586`, `:600` |
-| | `0x5849B0`, `0x584D30` | `SharedList_PickShared`, `SharedList_Arrange` | `0x500C` | `field_s.cpp:1494`, `:1603` |
+| | `0x5849B0`, `0x584D30` | `SkillNotes_PickShared`, `SkillNotes_Arrange` | `0x500C` | `field_s.cpp:1494`, `:1603` |
 | | (both) | `ScrollList` | `4`, `8` | `field_s.cpp:163`, `:178` |
 | | `0x58CAE0` | `FieldEquip_PickItem` | `0xF00C`, `4`, `8` | `field_s.cpp:1998`, `:2017`, `:2035` |
 | | `0x58AD30` | `FieldItems_List` | `0xF00C`, `4`, `8` | `rest_2d.cpp:1062`, `:1114`, `:1132` |
@@ -140,7 +140,7 @@ same kind of test (`0xA000`, `0x5000`). None of them changes.
 
   | Original | Function | Bits | File | What a raw test did |
   |---|---|---|---|---|
-  | `0x5847F0` (test `0x58491F`) | `SharedList_PickSlot` | `0x10` | `field_s.cpp` | triangle removed the ability before cancel was tested |
+  | `0x5847F0` (test `0x58491F`) | `SkillNotes_PickSlot` | `0x10` | `field_s.cpp` | triangle removed the ability before cancel was tested |
   | `0x58C7A0` (test `0x58C9DE`) | `FieldEquip_PickSlot` | `0x10` | `field_s.cpp` | triangle unequipped before cancel was tested |
   | `0x448DE0` (test `0x448EDB`) | `BattleItemCmd_EquipSlotPick` | `0x10` | `battle_e4.cpp` | triangle removed the slot whatever its line |
   | `0x451290` (`or cl, 0x10` at `0x4512EB`) | `DragonCmd_StoreSource` | `0x10` | `battle_e5.cpp` | the first of its two triangle tests left raw |

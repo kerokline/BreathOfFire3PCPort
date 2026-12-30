@@ -934,7 +934,7 @@ extern "C" unsigned char __cdecl Inventory_CountUsed(unsigned category) {
     return n;
 }
 
-// original 0x591AC0: called by SharedList_DrawList (field_s.cpp) - how many of
+// original 0x591AC0: called by SkillNotes_DrawList (field_s.cpp) - how many of
 // a member's ten ability bytes of list `which` (0..3: +0x60, +0x6A, +0x74,
 // +0x7E) are set, in the CharacterRecords record of member byte (current 0) or
 // the party's working record (Party_Members + 0x80, 0x14C a slot); any other `which`

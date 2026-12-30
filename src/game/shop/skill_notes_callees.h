@@ -6,7 +6,7 @@
 #include "game/field_s_callees.h"
 #include "game/rest_2c_callees.h"
 
-namespace shared_list::at {
+namespace skill_notes::at {
 using namespace ::field_s::at;
 using namespace ::rest_2c::at;
-}  // namespace shared_list::at
+}  // namespace skill_notes::at

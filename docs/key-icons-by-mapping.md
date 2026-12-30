@@ -146,7 +146,7 @@ tools, run from the worktree (copies in `analysis/shots/keyicons-1013/tools/`):
   arrows with `L1` under them), `0x18` (176..191: the corner with `R1`), `0x2E` and `0x33`
   (two more arrow pieces with `L1`) carry the labels (`pieces.py`, `pix.py`,
   `07_ui_page_pc_pspeu.png`). `callargs.py`: `0x18` and `0x33` are drawn with flag 1 by ten
-  list draws - `Menu_DrawItemList`, `Menu_DrawItemPanel`, `SharedList_DrawList`,
+  list draws - `Menu_DrawItemList`, `Menu_DrawItemPanel`, `SkillNotes_DrawList`,
   `Win2_DrawItemList`, `GeneWin_DrawListFrame`, `MenuList_GeneWinDraw`,
   `MasterWin_DrawList`, `BattleMenu_DrawItemList`, `BattleMenu_DrawAbilityList`,
   `BattleEquipWin_DrawItems`; `0x15` through the piece lists `0x663490`, `0x6641F0`,

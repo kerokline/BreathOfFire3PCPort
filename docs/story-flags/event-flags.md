@@ -1471,7 +1471,7 @@ Saves: 20 22 37.
 
 | Op | Function | File:line | Context |
 |---|---|---|---|
-| set | `Field_AfterBattleTally` | `field_e2.cpp:239` | Set when clear and `Rest4a_LevelLit` is 4 or more. |
+| set | `Field_AfterBattleTally` | `field_e2.cpp:239` | Set when clear and `Commu_Culture` is 4 or more. |
 | test | `Field_AfterBattleTally` | `field_e2.cpp:238` | Tested after each return from battle. |
 
 ## Flag 246 (0xF6)
@@ -1580,7 +1580,7 @@ No site in our source names this flag.
 | set | EffectKind18Sub5C_Place | effect_6d.cpp:271 | Kind 0x18 sub-kind 0x5C (a two-panel door), state 0. Flag is +8, from byte table 0x65F38C (`kSub5CFlags`) by the variant +0xB (0..1). Sets it when placed. |
 | clear | EffectKind18Sub5C_WaitNear | effect_6d.cpp:292 | Sub-kind 0x5C, state 1. Leader near (or `Cond_ByteFE` 1): clears flag +8, sound, opens. |
 | set | EffectKind18Sub5C_Close | effect_6d.cpp:324 | Sub-kind 0x5C, state 4. Closed again: sets flag +8. Reading, not checked: the flag says "this door is shut" while the effect lives. |
-| test | `Field_AfterBattleTally` | `field_e2.cpp:210` | Loop over 246..255 (`0xF6..0xFF`) for the first clear flag. Only from chapter 8 with `FieldE2_LevelA` not 0. |
+| test | `Field_AfterBattleTally` | `field_e2.cpp:210` | Loop over 246..255 (`0xF6..0xFF`) for the first clear flag. Only from chapter 8 with `Commu_JobsUnlocked` not 0. |
 | set | `Field_AfterBattleTally` | `field_e2.cpp:228` | That first clear flag (246..255) is set when the counter `Commu_ClearBuildBattles` reaches its threshold. The threshold depends on records counted at `Community_Records`. |
 | test | `FieldTail_StoryWarp` | `field_e2.cpp:1416` | Loop from 255 down to 246 for the highest set flag. It picks the area `0xB9 - (255 - n)`, or `0xAF` when none is set, for `Field_ChangeArea`. |
 | test | `ItemUse_FaerieTiara` | `item_use.cpp:270` | Loop from 255 down to 246. `ModeRest_AreaAsked` = `0xB9` less one for each clear flag above the first set one. Keeps the return point. |

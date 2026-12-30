@@ -175,7 +175,7 @@ constexpr U kRet = 0x437CC0;
 struct Table { U at; unsigned n; U had[19]; };
 const Table kTables[] = {
     {Window_Handler7KindTable_addr, 19, {0x59B240, 0x59B350, 0x59B310, 0x59CB20, 0x59B3C0, 0x59B3F0, 0x59B4F0, 0x59B560, 0x59B810,
-                                 0x59BB60, 0x59BBB0, bof3::addr::ShopWin_SharedListRun, bof3::addr::ShopWin_SharedMemberRun, bof3::addr::ShopWin_MemberStatusRun, bof3::addr::ShopWin_RowMenuRun, bof3::addr::ShopWin_MasterListRun, bof3::addr::ShopWin_MasterCaptionRun, bof3::addr::ShopWin_PupilsRun,
+                                 0x59BB60, 0x59BBB0, bof3::addr::ShopWin_SkillNotesRun, bof3::addr::ShopWin_SkillNotesMemberRun, bof3::addr::ShopWin_MemberStatusRun, bof3::addr::ShopWin_RowMenuRun, bof3::addr::ShopWin_MasterListRun, bof3::addr::ShopWin_MasterCaptionRun, bof3::addr::ShopWin_PupilsRun,
                                  bof3::addr::ShopWin_ItemCountRun}},
     {ShopWin_TitleSteps_addr, 3, {kRet, 0x59A3A0, 0x59A3D0}},
     {ShopWin_ButtonsSteps_addr, 3, {kRet, 0x59A3A0, 0x59A680}},

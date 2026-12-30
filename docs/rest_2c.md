@@ -89,7 +89,7 @@ fourth "given" count** (`0x9399E4 + 3`); the `+0x10B` "scale index" is
 |---|---|--:|---|
 | `ShopResist_Dispatch` | `0x5837E0` | 0xE | `ShopMode_States[5]`: `ShopResist_States` (8) by the state |
 | `PartyForm_Dispatch` | `0x580A40` | 0xE | `ShopMode_States[6]`: `PartyForm_States` (4) |
-| `SharedList_Dispatch` | `0x584180` | 0xE | `ShopMode_States[7]`: `SharedList_States` (5) |
+| `SkillNotes_Dispatch` | `0x584180` | 0xE | `ShopMode_States[7]`: `SkillNotes_States` (5) |
 | `ShopSell_Dispatch` | `0x582EB0` | 0xE | `ShopMode_States[8]`: `ShopSell_States` (4) |
 | `ShopSell_Open` | `0x582EC0` | 0xED | state 0: windows 0, 1 and 7 placed and on, the hand (21) set up off, `0x6BC8AA` = 1, `0x6BC8A4` = 0; state + 2 (to the sell steps) |
 | `ShopSell_Leave` | `0x582FB0` | 0x33 | state 1: windows 0, 1, 7 out, the hand off, timer 5; state + 2 |
@@ -195,7 +195,7 @@ whose own reader starts there):
 
 Already named and read by this group's dispatchers: `Rest_States` (7),
 `PartyForm_States` (4), `ShopSell_States` (4), `ShopSell_SellSteps` (5),
-`ShopResist_States` (8), `SharedList_States` (5). The tables this group's
+`ShopResist_States` (8), `SkillNotes_States` (5). The tables this group's
 states sit in and others read (`ShopMode_States`, `Inn_Steps`,
 `InnPrompt_States`, `FieldSave_States`) are named already. **Named by R2D**:
 `0x66456C` is `MasterQuit_Steps` (R2D's `0x587120` reads it; it holds three of

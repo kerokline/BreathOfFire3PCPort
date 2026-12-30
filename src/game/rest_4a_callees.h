@@ -49,17 +49,17 @@ constexpr ::bof3::image::Va kSlotSteps{0x6528EC};         // u8 by object +0x28:
 // --- the community's simulation (CommuSim_*) -------------------------------------
 // kClock: now Game_BattleCount (symbols.toml). dword: the clock the simulation compares (GameMode_Field counts it on Field_Request 3)
 // kClockA: now Commu_ClearBuildBattles (symbols.toml). dword: cleared at the first entry, not read here
-// kStampGrow: now Rest4a_StampGrow (symbols.toml). dword: the clock at the last growth
-// kStampShrink: now Rest4a_StampShrink (symbols.toml). dword: the clock at the last shrink
-// kStampMood: now Rest4a_StampMood (symbols.toml). dword: the clock at the last mood update
-// kStampLevelLit: now Rest4a_StampLevelLit (symbols.toml). dword: the clock at the last kind-4 level (lit buildings)
-// kStampLevelDark: now Rest4a_StampLevelDark (symbols.toml). dword: the clock at the last kind-4 level (dark buildings)
+// kStampGrow: now Commu_StampGrow (symbols.toml). dword: the clock at the last growth
+// kStampShrink: now Commu_StampShrink (symbols.toml). dword: the clock at the last shrink
+// kStampMood: now Commu_StampFood (symbols.toml). dword: the clock at the last food update
+// kStampLevelLit: now Commu_StampCulture (symbols.toml). dword: the clock at the last kind-4 level (lit buildings)
+// kStampLevelDark: now Commu_StampJobs (symbols.toml). dword: the clock at the last kind-4 level (dark buildings)
 constexpr ::bof3::image::Va kAreaSeen{0x9046C8};          // u16: the highest area the queue has seen
-constexpr ::bof3::image::Va kMood{0x9046CA};              // s8: 0..99
-constexpr ::bof3::image::Va kLevelDark{0x9046CB};         // u8: below 10
-constexpr ::bof3::image::Va kLevelLit{0x9046CC};          // u8: below 7
-// kSumA: now FieldE2_BiasA (symbols.toml). u8: kind 0xA's sum
-// kSumB: now FieldE2_BiasB (symbols.toml). u8: kind 0xB's sum
+constexpr ::bof3::image::Va kFood{0x9046CA};              // s8: 0..99
+constexpr ::bof3::image::Va kJobs{0x9046CB};         // u8: below 10
+constexpr ::bof3::image::Va kCulture{0x9046CC};          // u8: below 7
+// kSumA: now Commu_ClearPower (symbols.toml). u8: kind 0xA's sum
+// kSumB: now Commu_BuildPower (symbols.toml). u8: kind 0xB's sum
 // kRecords: now Community_Records (symbols.toml). 60 records of 8: +0 in use, +1 building (1-based) or a kind, +2, +3, +4 a clock stamp
 constexpr ::bof3::image::Va kRecordsEnd{0x9048B0};
 constexpr unsigned kRecordCount = 60;
@@ -74,11 +74,11 @@ constexpr ::bof3::image::Va kEventCount{0x937F80};        // u8: kEvents' count
 constexpr ::bof3::image::Va kEvents{0x904CA0};            // 2-byte events (kind, record)
 // kPrevArea: now Area_Previous (symbols.toml). u16: the area the field came from
 constexpr ::bof3::image::Va kAreaKinds{0x652850};         // u8 by area number (0x652900 - 0xB0): kinds 4 and 5 queue an event (image .data)
-constexpr ::bof3::image::Va kLevelLitCosts{0x65290C};     // u16 by kLevelLit (image .data)
-constexpr ::bof3::image::Va kLevelDarkNeeds{0x65291B};    // u8 by kLevelDark: the kLevelLit it needs (image .data)
+constexpr ::bof3::image::Va kCultureCosts{0x65290C};     // u16 by kCulture (image .data)
+constexpr ::bof3::image::Va kJobsNeeds{0x65291B};    // u8 by kJobs: the kCulture it needs (image .data)
 constexpr ::bof3::image::Va kPriceTiers{0x652928};        // 8 records of 6: u16 price bound, u16 clock span, u16 odds (image .data)
 constexpr ::bof3::image::Va kPriceTiersEnd{0x652958};
-constexpr ::bof3::image::Va kKindBCaps{0x652958};         // u8 by kLevelLit: kind 0xB's cap (image .data)
+constexpr ::bof3::image::Va kKindBCaps{0x652958};         // u8 by kCulture: kind 0xB's cap (image .data)
 constexpr ::bof3::image::Va kObjectPlaces{0x652960};      // 3 bytes by object: x, z, a flag (image .data)
 constexpr ::bof3::image::Va kResidentPlaces{0x65299C};    // 3 bytes by (count + building * 3): x, z, facing (image .data)
 constexpr ::bof3::image::Va kBanks{0x6528F4};             // u16 by (record % 6): the animation bank (image .data)

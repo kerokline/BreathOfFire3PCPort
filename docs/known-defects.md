@@ -4450,7 +4450,7 @@ and the jump and content states' bytes (on into the next tables' code to
 `Field_ObjectTriggerByKind` past kind 65 (into `Area_CellHook`'s pairs);
 FO's op 87 past 1, op E9 past 3 and **op 88's `+4`: 2 or 3 run op 87's
 states (visible - the colour ramps the other way), 4 and up data**; FS's
-four step dispatchers and `SharedList_Sort` by its argument's byte. In
+four step dispatchers and `SkillNotes_Sort` by its argument's byte. In
 every group the step bytes' own writers keep them inside their table; what
 else writes some of them (a kind-0x34 record's `+1` from a spawner outside
 the band, the gene command's input code for BE7's `+3`) was not traced.
@@ -4952,7 +4952,7 @@ in each; none is known to show.
   code pushes `ebx` at `0x5769C7` as a register save and the window
   argument is the `push 0` at `0x5769C8`; what cuts the glyph stays
   unexplained (FO).
-- `SharedList_Compact`'s passes and `SharedList_SortCost*`'s sorts are
+- `SkillNotes_Compact`'s passes and `SkillNotes_SortCost*`'s sorts are
   quadratic (127 x 127 steps, each swap a call): harmless, noted for the
   fuzz's call counts (FS).
 
@@ -10145,14 +10145,14 @@ both tables by address before each release (`sound_sp::Released`,
 `sound_st::Released`), and the remembered volume and pan die with the buffer.
 Re-run of the end batch after it.
 
-## D355 — The Skill Notes count prints its total from our stack: "0/144", or a large negative (ours, the takeover of `SharedList_DrawList`; fixed 2026-10-24, issue #118)
+## D355 — The Skill Notes count prints its total from our stack: "0/144", or a large negative (ours, the takeover of `SkillNotes_DrawList`; fixed 2026-10-24, issue #118)
 
 **Seen:** issue #118 (2026-10-24, ScrubOasis, the 10/22 build): scrolling the
 camp's Skill Notes, the count box under the list read `9/-` and ten more digits
 running past the box. Here, the `camping` save scrolled (an empty list): `0/144`.
 
 **Established:** the box's format is `0x6639C8`, `"%3d/%3d"` - two numbers.
-Capcom's `SharedList_DrawList` (`0x585090`) passes one: it pushes `0x80` at
+Capcom's `SkillNotes_DrawList` (`0x585090`) passes one: it pushes `0x80` at
 `0x5852D8`, then the three arguments of `0x591AC0` (the count), pops those three,
 and pushes the count, the format and the buffer for `Crt_sprintf` (`0x5852EE..
 0x5852FE`) - so the `0x80` left on the stack is the format's second number, and
@@ -10161,7 +10161,7 @@ the original prints `n/128`. Our takeover (`src/game/field_s.cpp`, round twelve,
 the second `%d` read whatever our compiled frame held there. The `field_s` fuzz
 could not see it: both sides make a three-argument call, and the stand-in
 compares the arguments the call passes. Hosted with
-`BOF3X_ORIGINAL=SharedList_DrawList`, the same scroll reads `0/128`.
+`BOF3X_ORIGINAL=SkillNotes_DrawList`, the same scroll reads `0/128`.
 
 **Status:** ours; fixed 2026-10-24: the call passes `0x80` as the second number,
 as the other two users of the format already do (`field_o.cpp`'s item panel,

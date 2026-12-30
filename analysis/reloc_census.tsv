@@ -4956,7 +4956,7 @@ site	src/game/community/commu_board.cpp	1047	at_global	-	at::kSlotIcons	0x652b6c
 site	src/game/community/commu_board.cpp	1059	at_global	-	at::kTextBuffer	0x904ba0	data	game	engine	base_helper	-	-	char* const out = reinterpret_cast<char*>(At(::bof3::Img(at::kTextBuffer.v)));
 site	src/game/community/commu_board.cpp	1061	at_global	-	at::kTextBuffer	0x904ba0	data	game	engine	base_helper	-	-	SH_CALL(Text_DrawFont12)(0x50, 0x4C, 0, At(::bof3::Img(at::kTextBuffer.v)));
 site	src/game/community/commu_board.cpp	1067	at_global	-	at::kPanelLabel	0x669e10	data	game	engine	base_helper	-	-	SH_CALL(Text_DrawAt)(0x78, 0x4C, 0, words ? 0xFF : 2, words ? Labels_Slot(14, 0) : At(::bof3::Img(at::kPanelLabel.v)));
-site	src/game/community/commu_board.cpp	1068	at_global	-	at::kNumberFormat	0x5e10c0	data	game	engine	base_helper	Area08_MessageFormat	-	SH_CALL(Crt_sprintf)(out, reinterpret_cast<const char*>(At(::bof3::Img(at::kNumberFormat.v))), static_cast<std::uint32_t>(Rest4a_LevelLit));
+site	src/game/community/commu_board.cpp	1068	at_global	-	at::kNumberFormat	0x5e10c0	data	game	engine	base_helper	Area08_MessageFormat	-	SH_CALL(Crt_sprintf)(out, reinterpret_cast<const char*>(At(::bof3::Img(at::kNumberFormat.v))), static_cast<std::uint32_t>(Commu_Culture));
 site	src/game/community/commu_board.cpp	1069	at_global	-	at::kTextBuffer	0x904ba0	data	game	engine	base_helper	-	-	SH_CALL(Text_DrawFont12)(words ? 0xBE : 0x98, 0x4C, 0, At(::bof3::Img(at::kTextBuffer.v)));
 site	src/game/community/commu_board.cpp	1104	at_global	-	at::kSlotLines	0x652b7c	data	game	engine	base_helper	-	-	const U row = ::bof3::Img(at::kSlotLines.v) + 12 * s;
 site	src/game/community/commu_board.cpp	1105	at_global	-	at::kAreaLimits	0x653601	data	game	engine	base_helper	-	-	const auto locked = [s] { return s != 0 && s < 9 && s > B(::bof3::Img(at::kAreaLimits.v) + static_cast<std::uint32_t>(Game_AreaNumber)); };
@@ -5157,9 +5157,9 @@ site	src/game/community/commu_sim.cpp	100	at_global	-	at::kBanks	0x6528f4	data	g
 site	src/game/community/commu_sim.cpp	167	at_global	-	at::kAreaSeen	0x9046c8	data	game	engine	base_helper	Rest4a_AreaSeen	-	int n = static_cast<int>((UL(::bof3::Img(at::kAreaSeen.v)) & 0xFFFF) + 1);
 site	src/game/community/commu_sim.cpp	176	at_global	-	at::kEvents	0x904ca0	data	game	engine	base_helper	-	-	At(::bof3::Img(at::kEvents.v) + 2u * count)[0] = 4;
 site	src/game/community/commu_sim.cpp	182	at_global	-	at::kEvents	0x904ca0	data	game	engine	base_helper	-	-	At(::bof3::Img(at::kEvents.v) + 2u * count)[0] = 5;
-site	src/game/community/commu_sim.cpp	268	at_global	-	at::kLevelLitCosts	0x65290c	data	game	engine	base_helper	-	-	auto v = static_cast<std::int16_t>(static_cast<unsigned short>(Word(At(::bof3::Img(at::kLevelLitCosts.v) + 2u * Rest4a_LevelLit)) - sum));
+site	src/game/community/commu_sim.cpp	268	at_global	-	at::kCultureCosts	0x65290c	data	game	engine	base_helper	-	-	auto v = static_cast<std::int16_t>(static_cast<unsigned short>(Word(At(::bof3::Img(at::kCultureCosts.v) + 2u * Commu_Culture)) - sum));
 site	src/game/community/commu_sim.cpp	276	at_global	-	at::kEvents	0x904ca0	data	game	engine	base_helper	-	-	At(::bof3::Img(at::kEvents.v) + 2u * n)[0] = 7;
-site	src/game/community/commu_sim.cpp	295	at_global	-	at::kLevelDarkNeeds	0x65291b	data	game	engine	base_helper	-	-	if (Rest4a_LevelLit < At(::bof3::Img(at::kLevelDarkNeeds.v) + level)[0]) return;
+site	src/game/community/commu_sim.cpp	295	at_global	-	at::kJobsNeeds	0x65291b	data	game	engine	base_helper	-	-	if (Commu_Culture < At(::bof3::Img(at::kJobsNeeds.v) + level)[0]) return;
 site	src/game/community/commu_sim.cpp	299	at_global	-	at::kEvents	0x904ca0	data	game	engine	base_helper	-	-	At(::bof3::Img(at::kEvents.v) + 2u * n)[0] = 6;
 site	src/game/community/commu_sim.cpp	339	at_global	-	at::kEvents	0x904ca0	data	game	engine	base_helper	-	-	At(::bof3::Img(at::kEvents.v) + 2u * n)[0] = 0;
 site	src/game/community/commu_sim.cpp	342	at_global	-	at::kEvents	0x904ca0	data	game	engine	base_helper	-	-	At(::bof3::Img(at::kEvents.v) + 2u * n + 1)[0] = first;
@@ -5177,9 +5177,9 @@ site	src/game/community/commu_sim.cpp	440	at_global	-	at::kPriceTiersEnd	0x65295
 site	src/game/community/commu_sim.cpp	443	at_global	-	at::kPriceTiers	0x652928	data	game	engine	base_helper	-	-	if (Cheats_FaerieElapsed(Game_BattleCount, stamp) < Word(At(::bof3::Img(at::kPriceTiers.v) + 6 * tier + 2))) continue;
 site	src/game/community/commu_sim.cpp	448	at_global	-	at::kPriceTiers	0x652928	data	game	engine	base_helper	-	-	const unsigned short odds = Word(At(::bof3::Img(at::kPriceTiers.v) + 6 * tier + 4));
 site	src/game/community/commu_sim.cpp	489	at_global	-	at::kKindBCaps	0x652958	data	game	engine	base_helper	-	-	if (level >= At(::bof3::Img(at::kKindBCaps.v) + (UL(::bof3::Img(at::kLevelLit.v)) & 0xFF))[0]) continue;
-site	src/game/community/commu_sim.cpp	489	at_global	-	at::kLevelLit	0x9046cc	data	game	engine	base_helper	Rest4a_LevelLit	-	if (level >= At(::bof3::Img(at::kKindBCaps.v) + (UL(::bof3::Img(at::kLevelLit.v)) & 0xFF))[0]) continue;
+site	src/game/community/commu_sim.cpp	489	at_global	-	at::kLevelLit	0x9046cc	data	game	engine	base_helper	Commu_Culture	-	if (level >= At(::bof3::Img(at::kKindBCaps.v) + (UL(::bof3::Img(at::kLevelLit.v)) & 0xFF))[0]) continue;
 site	src/game/community/commu_sim.cpp	501	at_global	-	at::kKindBCaps	0x652958	data	game	engine	base_helper	-	-	const unsigned char cap = At(::bof3::Img(at::kKindBCaps.v) + (UL(::bof3::Img(at::kLevelLit.v)) & 0xFF))[0];
-site	src/game/community/commu_sim.cpp	501	at_global	-	at::kLevelLit	0x9046cc	data	game	engine	base_helper	Rest4a_LevelLit	-	const unsigned char cap = At(::bof3::Img(at::kKindBCaps.v) + (UL(::bof3::Img(at::kLevelLit.v)) & 0xFF))[0];
+site	src/game/community/commu_sim.cpp	501	at_global	-	at::kLevelLit	0x9046cc	data	game	engine	base_helper	Commu_Culture	-	const unsigned char cap = At(::bof3::Img(at::kKindBCaps.v) + (UL(::bof3::Img(at::kLevelLit.v)) & 0xFF))[0];
 site	src/game/community/commu_sim.cpp	505	at_global	-	at::kEvents	0x904ca0	data	game	engine	base_helper	-	-	At(::bof3::Img(at::kEvents.v) + 2u * n)[0] = 1;
 site	src/game/community/commu_sim.cpp	508	at_global	-	at::kEvents	0x904ca0	data	game	engine	base_helper	-	-	At(::bof3::Img(at::kEvents.v) + 2u * n + 1)[0] = first;
 site	src/game/community/commu_sim.cpp	533	at_global	-	at::kRecordCopies	0x9048f0	data	game	engine	base_helper	-	-	unsigned char* const copy = At(::bof3::Img(at::kRecordCopies.v) + 5u * r);
@@ -5204,9 +5204,9 @@ site	src/game/community/commu_sim.cpp	717	at_global	-	at::kResidentPlaces	0x6529
 site	src/game/community/commu_sim.cpp	735	at_global	-	at::kResidentCounts	0x675f58	data	game	engine	base_helper	-	-	At(::bof3::Img(at::kResidentCounts.v) + building)[0] = static_cast<unsigned char>(Count(building) + 1);
 site	src/game/community/commu_sim.cpp	812	at_global	-	at::kOfferWords	0x675f60	data	game	engine	base_helper	-	-	SetWord(TalkWord(object & 0xFFu), Word(At(::bof3::Img(at::kOfferWords.v) + 2 * index)));
 site	src/game/community/commu_sim.cpp	914	code_const	gen_func	bof3::addr::CommuSim_Population	0x4555d0	code	game	engine	init	CommuSim_Population	-	{bof3::addr::CommuSim_Population, " "},
-site	src/game/community/commu_sim.cpp	915	code_const	gen_func	bof3::addr::CommuSim_Mood	0x455700	code	game	engine	init	CommuSim_Mood	-	{bof3::addr::CommuSim_Mood, " "},
-site	src/game/community/commu_sim.cpp	916	code_const	gen_func	bof3::addr::CommuSim_LevelLit	0x4557a0	code	game	engine	init	CommuSim_LevelLit	-	{bof3::addr::CommuSim_LevelLit, " "},
-site	src/game/community/commu_sim.cpp	917	code_const	gen_func	bof3::addr::CommuSim_LevelDark	0x455870	code	game	engine	init	CommuSim_LevelDark	-	{bof3::addr::CommuSim_LevelDark, " "},
+site	src/game/community/commu_sim.cpp	915	code_const	gen_func	bof3::addr::CommuSim_Food	0x455700	code	game	engine	init	CommuSim_Food	-	{bof3::addr::CommuSim_Food, " "},
+site	src/game/community/commu_sim.cpp	916	code_const	gen_func	bof3::addr::CommuSim_Culture	0x4557a0	code	game	engine	init	CommuSim_Culture	-	{bof3::addr::CommuSim_Culture, " "},
+site	src/game/community/commu_sim.cpp	917	code_const	gen_func	bof3::addr::CommuSim_Jobs	0x455870	code	game	engine	init	CommuSim_Jobs	-	{bof3::addr::CommuSim_Jobs, " "},
 site	src/game/community/commu_sim.cpp	918	code_const	gen_func	bof3::addr::CommuSim_TickKind5	0x455950	code	game	engine	init	CommuSim_TickKind5	-	{bof3::addr::CommuSim_TickKind5, " "},
 site	src/game/community/commu_sim.cpp	919	code_const	gen_func	bof3::addr::CommuSim_TickKind9	0x455aa0	code	game	engine	init	CommuSim_TickKind9	-	{bof3::addr::CommuSim_TickKind9, " "},
 site	src/game/community/commu_sim.cpp	920	code_const	gen_func	bof3::addr::CommuSim_TickKindD	0x455be0	code	game	engine	init	CommuSim_TickKindD	-	{bof3::addr::CommuSim_TickKindD, " "},
@@ -9880,7 +9880,7 @@ site	src/game/field/fishing_panel.cpp	398	const_def	literal	kPoolWordData	0x8036
 site	src/game/field/fishing_panel.cpp	400	const_def	literal	kPoolWordRule	0x803660	data	game	ui	module	-	-	constexpr ::bof3::image::Va kPoolWordRule{0x803660};
 site	src/game/field/fishing_panel.cpp	402	const_def	literal	kPoolWordStage1	0x803600	data	game	ui	module	-	-	constexpr ::bof3::image::Va kPoolWordStage1{0x803600};
 site	src/game/field/fishing_panel.cpp	404	const_def	literal	kPools	0x803580	data	game	ui	module	-	-	constexpr ::bof3::image::Va kPools{0x803580};
-site	src/game/field/fishing_panel.cpp	407	const_def	literal	kDrawMode	0x93985c	data	game	ui	module	Effect1g_TradeState	-	constexpr ::bof3::image::Va kDrawMode{0x93985C};
+site	src/game/field/fishing_panel.cpp	407	const_def	literal	kDrawMode	0x93985c	data	game	ui	module	ItemTrade_State	-	constexpr ::bof3::image::Va kDrawMode{0x93985C};
 site	src/game/field/fishing_panel.cpp	411	const_def	literal	kSpotCounts	0x66a9cc	data	game	ui	module	-	-	constexpr ::bof3::image::Va kSpotCounts{0x66A9CC};
 site	src/game/field/fishing_panel.cpp	413	const_def	literal	kComboTable	0x66a4c8	data	game	ui	module	-	-	constexpr ::bof3::image::Va kComboTable{0x66A4C8};
 site	src/game/field/fishing_panel.cpp	415	const_def	literal	kRecordsA	0x66a4e8	data	game	ui	module	-	-	constexpr ::bof3::image::Va kRecordsA{0x66A4E8};
@@ -9957,9 +9957,9 @@ site	src/game/field/fishing_panel.cpp	1952	module_const	-	kPoolWordData	0x803642
 site	src/game/field/fishing_panel.cpp	1952	module_const	-	kPools	0x803580	data	game	ui	base_helper	-	file	Text(0x1D, 0x14, At(::bof3::Img(kPools.v) + WRest1g(::bof3::Img(kPoolWordData.v))));
 site	src/game/field/fishing_panel.cpp	1984	module_const	-	kPoolWordRule	0x803660	data	game	ui	base_helper	-	file	Text(0x1D, 0x14, At(::bof3::Img(kPools.v) + (static_cast<U>(LRest1g(::bof3::Img(kPoolWordRule.v))) & 0xFFFF)));
 site	src/game/field/fishing_panel.cpp	1984	module_const	-	kPools	0x803580	data	game	ui	base_helper	-	file	Text(0x1D, 0x14, At(::bof3::Img(kPools.v) + (static_cast<U>(LRest1g(::bof3::Img(kPoolWordRule.v))) & 0xFFFF)));
-site	src/game/field/fishing_panel.cpp	2097	module_const	-	kDrawMode	0x93985c	data	game	ui	base_helper	Effect1g_TradeState	file	B(::bof3::Img(kDrawMode.v) + 2) = 0;
-site	src/game/field/fishing_panel.cpp	2098	module_const	-	kDrawMode	0x93985c	data	game	ui	base_helper	Effect1g_TradeState	file	B(::bof3::Img(kDrawMode.v) + 1) = 0;
-site	src/game/field/fishing_panel.cpp	2099	module_const	-	kDrawMode	0x93985c	data	game	ui	base_helper	Effect1g_TradeState	file	B(::bof3::Img(kDrawMode.v) + 3) = 0;
+site	src/game/field/fishing_panel.cpp	2097	module_const	-	kDrawMode	0x93985c	data	game	ui	base_helper	ItemTrade_State	file	B(::bof3::Img(kDrawMode.v) + 2) = 0;
+site	src/game/field/fishing_panel.cpp	2098	module_const	-	kDrawMode	0x93985c	data	game	ui	base_helper	ItemTrade_State	file	B(::bof3::Img(kDrawMode.v) + 1) = 0;
+site	src/game/field/fishing_panel.cpp	2099	module_const	-	kDrawMode	0x93985c	data	game	ui	base_helper	ItemTrade_State	file	B(::bof3::Img(kDrawMode.v) + 3) = 0;
 site	src/game/field/fishing_panel.cpp	2159	module_const	-	kRecordsB	0x66a528	data	game	ui	base_helper	-	file	if (b != 0) FishingPanel_Set = ::bof3::Img(kRecordsB.v) + 20u * (b - 0x1Cu);
 site	src/game/field/fishing_panel.cpp	2160	module_const	-	kItemA	0x904130	data	game	ui	base_helper	-	file	const unsigned a = B(::bof3::Img(kItemA.v));
 site	src/game/field/fishing_panel.cpp	2161	module_const	-	kRecordsA	0x66a4e8	data	game	ui	base_helper	-	file	if (a != 0) FishingPanel_Script = ::bof3::Img(kRecordsA.v) + 10u * (a - 0x2Eu);
@@ -10660,8 +10660,8 @@ site	src/game/field_e2_callees.h	104	const_def	literal	at::kTextRecords	0x904ce0
 site	src/game/field_e2_callees.h	108	const_def	literal	at::kMapCells	0x904f20	data	game	field	at	MapView_Cells	-	constexpr std::uint32_t kMapCells = 0x904F20;
 site	src/game/field_e2_callees.h	109	const_def	literal	at::kCellRecords	0x8cb580	data	game	field	at	AreaMap_Header	-	constexpr std::uint32_t kCellRecords = 0x8CB580;
 site	src/game/field_e2_callees.h	111	const_def	literal	at::kOtSlot	0x92bf19	data	game	field	at	Draw_OtSlot	-	constexpr std::uint32_t kOtSlot = 0x92BF19;
-site	src/game/field_e2_callees.h	116	const_def	literal	at::kTradeStep	0x93985e	data	game	field	at	Effect1g_TradeStep	-	constexpr std::uint32_t kTradeStep = 0x93985E;
-site	src/game/field_e2_callees.h	119	const_def	literal	at::kTradePick	0x6be08c	data	game	field	at	Effect1g_TradePick	-	constexpr std::uint32_t kTradePick = 0x6BE08C;
+site	src/game/field_e2_callees.h	116	const_def	literal	at::kTradeStep	0x93985e	data	game	field	at	ItemTrade_Step	-	constexpr std::uint32_t kTradeStep = 0x93985E;
+site	src/game/field_e2_callees.h	119	const_def	literal	at::kTradePick	0x6be08c	data	game	field	at	ItemTrade_Pick	-	constexpr std::uint32_t kTradePick = 0x6BE08C;
 site	src/game/field_e2_callees.h	124	const_def	literal	at::kTradeIndex	0x66ad10	data	game	field	at	ItemTrade_Rows	-	constexpr std::uint32_t kTradeIndex = 0x66AD10;
 site	src/game/field_e2_callees.h	125	const_def	literal	at::kTradeRecords	0x66ab58	data	game	field	at	ItemTrade_Records	-	constexpr std::uint32_t kTradeRecords = 0x66AB58;
 site	src/game/field_e2_callees.h	128	const_def	literal	at::kInputPressed	0x7e1bec	data	game	field	at	Input_Pressed	-	constexpr std::uint32_t kInputPressed = 0x7E1BEC;
@@ -10756,7 +10756,7 @@ site	src/game/field_s_callees.h	34	const_def	literal	at::kColumn	0x929f08	data	g
 site	src/game/field_s_callees.h	39	const_def	literal	at::kMessageEnd	0x929f0f	data	game	field	at	AreaW3c_Load0F	-	constexpr std::uint32_t kMessageEnd = 0x929F0F;
 site	src/game/field_s_callees.h	45	const_def	literal	at::kPartyList	0x904062	data	game	field	at	Cond_Flags+0xd2	-	constexpr std::uint32_t kPartyList = 0x904062;
 site	src/game/field_s_callees.h	46	const_def	literal	at::kPartyList2	0x904065	data	game	field	at	Cond_Flags+0xd5	-	constexpr std::uint32_t kPartyList2 = 0x904065;
-site	src/game/field_s_callees.h	48	const_def	literal	at::kSharedList	0x904574	data	game	field	at	-	-	constexpr std::uint32_t kSharedList = 0x904574;
+site	src/game/field_s_callees.h	48	const_def	literal	at::kSkillNotes	0x904574	data	game	field	at	-	-	constexpr std::uint32_t kSkillNotes = 0x904574;
 site	src/game/field_s_callees.h	52	const_def	literal	at::kAbilityRecords	0x65c4c8	data	game	field	at	Ability_Records	-	constexpr std::uint32_t kAbilityRecords = 0x65C4C8;
 site	src/game/field_s_callees.h	53	const_def	literal	at::kPlaceTable	0x663fd8	data	game	field	at	-	-	constexpr std::uint32_t kPlaceTable = 0x663FD8;
 site	src/game/field_s_callees.h	54	const_def	literal	at::kArea85Place	0x6640c8	data	game	field	at	-	-	constexpr std::uint32_t kArea85Place = 0x6640C8;
@@ -14299,10 +14299,10 @@ site	src/game/menu/item_trade.cpp	296	code_const	gen_func	bof3::addr::Window_Shr
 site	src/game/menu/item_trade.cpp	297	code_const	gen_func	bof3::addr::Window_FreeState	0x595b30	code	game	ui	base_helper	Window_FreeState	-	As<Handler>(::bof3::Code(bof3::addr::Window_FreeState))},
 site	src/game/menu/item_trade.cpp	328	abs_call	via=SH_AT	field_e2::at::kTradeCursor	0x5947d0	code	game	ui	call	ItemTrade_DrawNeeds	-	SH_AT(void (__cdecl*)(), field_e2::at::kTradeCursor.v)();
 site	src/game/menu/item_trade.cpp	329	abs_call	via=SH_AT	field_e2::at::kTradeFrame	0x5942c0	code	game	ui	call	ItemTrade_DrawBackground	-	SH_AT(void (__cdecl*)(), field_e2::at::kTradeFrame.v)();
-site	src/game/menu/item_trade.cpp	339	abs_call	via=SH_AT	field_e2::at::kTradeRows	0x594790	code	game	ui	call	ItemTrade_RowCount	-	Effect1g_TradeRowCount = SH_AT(unsigned char (__cdecl*)(), field_e2::at::kTradeRows.v)();
+site	src/game/menu/item_trade.cpp	339	abs_call	via=SH_AT	field_e2::at::kTradeRows	0x594790	code	game	ui	call	ItemTrade_RowCount	-	ItemTrade_RowTotal = SH_AT(unsigned char (__cdecl*)(), field_e2::at::kTradeRows.v)();
 site	src/game/menu/item_trade.cpp	357	abs_call	via=SH_AT	field_e2::at::kTradeFrame	0x5942c0	code	game	ui	call	ItemTrade_DrawBackground	-	SH_AT(void (__cdecl*)(), field_e2::at::kTradeFrame.v)();
 site	src/game/menu/item_trade.cpp	358	abs_call	via=SH_AT	field_e2::at::kTradeCursor	0x5947d0	code	game	ui	call	ItemTrade_DrawNeeds	-	SH_AT(void (__cdecl*)(), field_e2::at::kTradeCursor.v)();
-site	src/game/menu/item_trade.cpp	403	at_global	-	field_e2::at::kTradeStep	0x93985e	data	game	ui	base_helper	Effect1g_TradeStep	-	BFieldE2(::bof3::Img(field_e2::at::kTradeStep)) = static_cast<unsigned char>(Effect1g_TradeStep + 1);
+site	src/game/menu/item_trade.cpp	403	at_global	-	field_e2::at::kTradeStep	0x93985e	data	game	ui	base_helper	ItemTrade_Step	-	BFieldE2(::bof3::Img(field_e2::at::kTradeStep)) = static_cast<unsigned char>(ItemTrade_Step + 1);
 site	src/game/menu/item_trade.cpp	472	at_global	-	field_e2::at::kPoolWordPick	0x80361c	data	game	ui	base_helper	-	-	SH_CALL(Text_DrawAt)(0x18, 0x14, 0, 0xFF, PoolFieldE2(::bof3::Img(field_e2::at::kPoolWordPick)));
 site	src/game/menu/item_trade.cpp	474	abs_call	via=SH_AT	field_e2::at::kTradeCount	0x594ad0	code	game	ui	call	ItemTrade_DrawCount	-	SH_AT(void (__cdecl*)(), field_e2::at::kTradeCount.v)();
 site	src/game/menu/item_trade.cpp	519	abs_call	via=SH_AT	field_e2::at::kTradeTake	0x594d90	code	game	ui	call	ItemTrade_TakeNeeds	-	SH_AT(void (__cdecl*)(), field_e2::at::kTradeTake.v)();
@@ -14891,8 +14891,8 @@ site	src/game/menu_windows_callees.h	98	const_def	derived	kPriceScale	0x5830d0	c
 site	src/game/menu_windows_callees.h	99	const_def	derived	kSellPrice	0x583100	code	game	ui	module	Shop_SellPrice	-	constexpr ::bof3::image::CodeVa kSellPrice{bof3::addr::Shop_SellPrice};
 site	src/game/menu_windows_callees.h	100	const_def	derived	kSetLineF3	0x5a7670	code	game	ui	module	Gpu_SetLineF3	-	constexpr ::bof3::image::CodeVa kSetLineF3{bof3::addr::Gpu_SetLineF3};
 site	src/game/minigame/shisu.cpp	48	const_def	literal	kTimer	0x929f04	data	game	engine	module	-	-	constexpr ::bof3::image::Va kTimer{0x929F04};
-site	src/game/minigame/shisu.cpp	51	const_def	literal	kOwned	0x9399e0	data	game	engine	module	Rest2b_Owned	-	constexpr ::bof3::image::Va kOwned{0x9399E0};
-site	src/game/minigame/shisu.cpp	53	const_def	literal	kGiven	0x9399e4	data	game	engine	module	Rest2b_Given	-	constexpr ::bof3::image::Va kGiven{0x9399E4};
+site	src/game/minigame/shisu.cpp	51	const_def	literal	kOwned	0x9399e0	data	game	engine	module	Shisu_Owned	-	constexpr ::bof3::image::Va kOwned{0x9399E0};
+site	src/game/minigame/shisu.cpp	53	const_def	literal	kGiven	0x9399e4	data	game	engine	module	Shisu_Given	-	constexpr ::bof3::image::Va kGiven{0x9399E4};
 site	src/game/minigame/shisu.cpp	60	const_def	literal	kModelA	0x9398e0	data	game	engine	module	-	-	constexpr ::bof3::image::Va kModelA{0x9398E0};
 site	src/game/minigame/shisu.cpp	62	const_def	literal	kModelB	0x939960	data	game	engine	module	-	-	constexpr ::bof3::image::Va kModelB{0x939960};
 site	src/game/minigame/shisu.cpp	68	module_const	-	kModelA	0x9398e0	data	game	engine	-	-	file	constexpr ::bof3::image::Va kAColour = kModelA + 0x5D;
@@ -14904,17 +14904,17 @@ site	src/game/minigame/shisu.cpp	92	const_def	literal	kWin1	0x803184	data	game	e
 site	src/game/minigame/shisu.cpp	94	const_def	literal	kWin2	0x8031a8	data	game	engine	module	Window2	-	constexpr ::bof3::image::Va kWin2{0x8031A8};
 site	src/game/minigame/shisu.cpp	96	const_def	literal	kWin3	0x8031cc	data	game	engine	module	WindowRecords+0x6c	-	constexpr ::bof3::image::Va kWin3{0x8031CC};
 site	src/game/minigame/shisu.cpp	98	const_def	literal	kMessage	0x803194	data	game	engine	module	WindowRecords+0x34	-	constexpr ::bof3::image::Va kMessage{0x803194};
-site	src/game/minigame/shisu.cpp	102	const_def	literal	kOffsetX	0x5c4278	data	game	engine	module	Rest2b_ModelOffsetX	-	constexpr rdata::Const kOffsetX{0x5C4278};
-site	src/game/minigame/shisu.cpp	104	const_def	literal	kOffsetY	0x5c4274	data	game	engine	module	Rest2b_ModelOffsetY	-	constexpr rdata::Const kOffsetY{0x5C4274};
+site	src/game/minigame/shisu.cpp	102	const_def	literal	kOffsetX	0x5c4278	data	game	engine	module	Shisu_ModelOffsetX	-	constexpr rdata::Const kOffsetX{0x5C4278};
+site	src/game/minigame/shisu.cpp	104	const_def	literal	kOffsetY	0x5c4274	data	game	engine	module	Shisu_ModelOffsetY	-	constexpr rdata::Const kOffsetY{0x5C4274};
 site	src/game/minigame/shisu.cpp	173	module_const	-	kSavedA	0x6bc87c	data	game	engine	base_helper	-	file	const unsigned char a0 = BRest2b(::bof3::Img(kSavedA.v)), a1 = BRest2b(::bof3::Img(kSavedA.v) + 1);
 site	src/game/minigame/shisu.cpp	173	module_const	-	kSavedA	0x6bc87c	data	game	engine	base_helper	-	file	const unsigned char a0 = BRest2b(::bof3::Img(kSavedA.v)), a1 = BRest2b(::bof3::Img(kSavedA.v) + 1);
 site	src/game/minigame/shisu.cpp	176	module_const	-	kSavedA	0x6bc87c	data	game	engine	base_helper	-	file	BRest2b(::bof3::Img(kAColour.v) + 2) = Max(BRest2b(::bof3::Img(kSavedA.v) + 2), t);
 site	src/game/minigame/shisu.cpp	177	module_const	-	kSavedB	0x6bc878	data	game	engine	base_helper	-	file	const unsigned char b0 = BRest2b(::bof3::Img(kSavedB.v)), b1 = BRest2b(::bof3::Img(kSavedB.v) + 1);
 site	src/game/minigame/shisu.cpp	177	module_const	-	kSavedB	0x6bc878	data	game	engine	base_helper	-	file	const unsigned char b0 = BRest2b(::bof3::Img(kSavedB.v)), b1 = BRest2b(::bof3::Img(kSavedB.v) + 1);
-site	src/game/minigame/shisu.cpp	180	module_const	-	kSavedB	0x6bc878	data	game	engine	base_helper	-	file	Rest2b_ModelBRgb[2] = Max(BRest2b(::bof3::Img(kSavedB.v) + 2), t);
-site	src/game/minigame/shisu.cpp	218	module_const	-	kGiven	0x9399e4	data	game	engine	base_helper	Rest2b_Given	file	for (unsigned i = 0; i < 4; ++i) BRest2b(::bof3::Img(kGiven.v) + i) = 0;
+site	src/game/minigame/shisu.cpp	180	module_const	-	kSavedB	0x6bc878	data	game	engine	base_helper	-	file	Shisu_ModelBRgb[2] = Max(BRest2b(::bof3::Img(kSavedB.v) + 2), t);
+site	src/game/minigame/shisu.cpp	218	module_const	-	kGiven	0x9399e4	data	game	engine	base_helper	Shisu_Given	file	for (unsigned i = 0; i < 4; ++i) BRest2b(::bof3::Img(kGiven.v) + i) = 0;
 site	src/game/minigame/shisu.cpp	249	module_const	-	kMessage	0x803194	data	game	engine	base_helper	WindowRecords+0x34	file	SetW(::bof3::Img(kMessage.v), 0x2B);
-site	src/game/minigame/shisu.cpp	299	module_const	-	kGiven	0x9399e4	data	game	engine	base_helper	Rest2b_Given	file	for (unsigned i = 0; i < 4; ++i) SH_CALL(Inventory_Remove)(0, kItems[i], BRest2b(::bof3::Img(kGiven.v) + i));
+site	src/game/minigame/shisu.cpp	299	module_const	-	kGiven	0x9399e4	data	game	engine	base_helper	Shisu_Given	file	for (unsigned i = 0; i < 4; ++i) SH_CALL(Inventory_Remove)(0, kItems[i], BRest2b(::bof3::Img(kGiven.v) + i));
 site	src/game/minigame/shisu.cpp	305	module_const	-	kCounterB	0x90384b	data	game	engine	base_helper	-	file	BRest2b(::bof3::Img(kCounterB.v)) = 1;
 site	src/game/minigame/shisu.cpp	307	module_const	-	kCounterB	0x90384b	data	game	engine	base_helper	-	file	BRest2b(::bof3::Img(kCounterB.v)) = 2;
 site	src/game/minigame/shisu.cpp	345	module_const	-	kMessage	0x803194	data	game	engine	base_helper	WindowRecords+0x34	file	SetW(::bof3::Img(kMessage.v), side + 0x2Bu);
@@ -14924,13 +14924,13 @@ site	src/game/minigame/shisu.cpp	374	module_const	-	kMessage	0x803194	data	game	
 site	src/game/minigame/shisu.cpp	385	module_const	-	kWin2	0x8031a8	data	game	engine	base_helper	Window2	file	const U base = L(::bof3::Img(kWin2.v) + 4);
 site	src/game/minigame/shisu.cpp	387	module_const	-	kWin2	0x8031a8	data	game	engine	base_helper	Window2	file	WindowRecords[0].y = W(::bof3::Img(kWin2.v) + 6) + 4u;
 site	src/game/minigame/shisu.cpp	405	module_const	-	kMessage	0x803194	data	game	engine	base_helper	WindowRecords+0x34	file	if (pressed != 0) SetW(::bof3::Img(kMessage.v), 0x2A);
-site	src/game/minigame/shisu.cpp	408	module_const	-	kMessage	0x803194	data	game	engine	base_helper	WindowRecords+0x34	file	SetW(::bof3::Img(kMessage.v), Rest2b_Side + 0x2Bu);
+site	src/game/minigame/shisu.cpp	408	module_const	-	kMessage	0x803194	data	game	engine	base_helper	WindowRecords+0x34	file	SetW(::bof3::Img(kMessage.v), Shisu_Side + 0x2Bu);
 site	src/game/minigame/shisu.cpp	414	module_const	-	kMessage	0x803194	data	game	engine	base_helper	WindowRecords+0x34	file	SetW(::bof3::Img(kMessage.v), message);
 site	src/game/minigame/shisu.cpp	476	module_const	-	kWin3	0x8031cc	data	game	engine	base_helper	WindowRecords+0x6c	file	const U base = L(::bof3::Img(kWin3.v) + 4);
 site	src/game/minigame/shisu.cpp	480	module_const	-	kWin0	0x803160	data	game	engine	base_helper	WindowRecords	file	BRest2b(::bof3::Img(kWin0.v) + 0xA) = c;
 site	src/game/minigame/shisu.cpp	481	module_const	-	kWin3	0x8031cc	data	game	engine	base_helper	WindowRecords+0x6c	file	BRest2b(::bof3::Img(kWin3.v) + 0xA) = c;
 site	src/game/minigame/shisu.cpp	520	module_const	-	kSavedA	0x6bc87c	data	game	engine	base_helper	-	file	BRest2b(::bof3::Img(kSavedA.v)) = Shisu_ModelARgb;
-site	src/game/minigame/shisu.cpp	521	module_const	-	kSavedB	0x6bc878	data	game	engine	base_helper	-	file	BRest2b(::bof3::Img(kSavedB.v)) = Rest2b_ModelBRgb[0];
+site	src/game/minigame/shisu.cpp	521	module_const	-	kSavedB	0x6bc878	data	game	engine	base_helper	-	file	BRest2b(::bof3::Img(kSavedB.v)) = Shisu_ModelBRgb[0];
 site	src/game/minigame/shisu.cpp	523	module_const	-	kSavedA	0x6bc87c	data	game	engine	base_helper	-	file	BRest2b(::bof3::Img(kSavedA.v) + 1) = a1;
 site	src/game/minigame/shisu.cpp	525	module_const	-	kSavedA	0x6bc87c	data	game	engine	base_helper	-	file	BRest2b(::bof3::Img(kSavedA.v) + 2) = a2;
 site	src/game/minigame/shisu.cpp	527	module_const	-	kSavedB	0x6bc878	data	game	engine	base_helper	-	file	BRest2b(::bof3::Img(kSavedB.v) + 1) = b1;
@@ -14949,7 +14949,7 @@ site	src/game/minigame/shisu.cpp	561	module_const	-	kSavedB	0x6bc878	data	game	e
 site	src/game/minigame/shisu.cpp	564	module_const	-	kSavedB	0x6bc878	data	game	engine	base_helper	-	file	const unsigned char b2 = BRest2b(::bof3::Img(kSavedB.v) + 2);
 site	src/game/minigame/shisu.cpp	567	module_const	-	kTimer	0x929f04	data	game	engine	base_helper	-	file	BRest2b(::bof3::Img(kTimer.v)) = now;
 site	src/game/minigame/shisu.cpp	569	module_const	-	kSavedA	0x6bc87c	data	game	engine	base_helper	-	file	const unsigned char a2 = BRest2b(::bof3::Img(kSavedA.v) + 2);
-site	src/game/minigame/shisu.cpp	591	module_const	-	kOwned	0x9399e0	data	game	engine	base_helper	Rest2b_Owned	file	BRest2b(::bof3::Img(kOwned.v) + i) = static_cast<unsigned char>(n);
+site	src/game/minigame/shisu.cpp	591	module_const	-	kOwned	0x9399e0	data	game	engine	base_helper	Shisu_Owned	file	BRest2b(::bof3::Img(kOwned.v) + i) = static_cast<unsigned char>(n);
 site	src/game/minigame/shisu.cpp	602	module_const	-	kWin1	0x803184	data	game	engine	base_helper	Window1	file	SetW(::bof3::Img(kWin1.v) + 6, 0xFF9C);
 site	src/game/minigame/shisu.cpp	603	module_const	-	kWin2	0x8031a8	data	game	engine	base_helper	Window2	file	SetW(::bof3::Img(kWin2.v) + 6, 0xFF9C);
 site	src/game/minigame/shisu.cpp	607	module_const	-	kWin1	0x803184	data	game	engine	base_helper	Window1	file	BRest2b(::bof3::Img(kWin1.v) + 1) = 1;
@@ -14963,7 +14963,7 @@ site	src/game/minigame/shisu.cpp	615	module_const	-	kWin2	0x8031a8	data	game	eng
 site	src/game/minigame/shisu.cpp	616	module_const	-	kWin2	0x8031a8	data	game	engine	base_helper	Window2	file	BRest2b(::bof3::Img(kWin2.v) + 0xA) = 8;
 site	src/game/minigame/shisu.cpp	617	module_const	-	kWin2	0x8031a8	data	game	engine	base_helper	Window2	file	BRest2b(::bof3::Img(kWin2.v) + 0xB) = 0xFF;
 site	src/game/minigame/shisu.cpp	624	module_const	-	kWin3	0x8031cc	data	game	engine	base_helper	WindowRecords+0x6c	file	BRest2b(::bof3::Img(kWin3.v) + 0xA) = 0xFF;
-site	src/game/minigame/shisu.cpp	625	module_const	-	kWin3	0x8031cc	data	game	engine	base_helper	WindowRecords+0x6c	file	SetL(::bof3::Img(kWin3.v) + 0x20, ::bof3::Img(Rest2b_Owned_addr));
+site	src/game/minigame/shisu.cpp	625	module_const	-	kWin3	0x8031cc	data	game	engine	base_helper	WindowRecords+0x6c	file	SetL(::bof3::Img(kWin3.v) + 0x20, ::bof3::Img(Shisu_Owned_addr));
 site	src/game/minigame/shisu.cpp	631	module_const	-	kWin1	0x803184	data	game	engine	base_helper	Window1	file	BRest2b(::bof3::Img(kWin1.v) + 3) = 1;
 site	src/game/minigame/shisu.cpp	632	module_const	-	kWin2	0x8031a8	data	game	engine	base_helper	Window2	file	BRest2b(::bof3::Img(kWin2.v) + 3) = 1;
 site	src/game/minigame/shisu.cpp	687	const_def	derived	kz	0x905e60	data	game	engine	module	Field_Kind2Z	-	const std::int32_t kz = Field_Kind2Z;
@@ -14986,8 +14986,8 @@ site	src/game/minigame/shisu.cpp	713	module_const	-	kModelA	0x9398e0	data	game	e
 site	src/game/minigame/shisu.cpp	718	module_const	-	kModelA	0x9398e0	data	game	engine	base_helper	-	file	SetL(::bof3::Img(kModelA.v) + 0x34, static_cast<U>(kx2));
 site	src/game/minigame/shisu.cpp	719	module_const	-	kModelA	0x9398e0	data	game	engine	base_helper	-	file	SetL(::bof3::Img(kModelA.v) + 0x38, static_cast<U>(kz2));
 site	src/game/minigame/shisu.cpp	763	module_const	-	kModelB	0x939960	data	game	engine	base_helper	-	file	SH_CALL(Shisu_DrawModel)(At(::bof3::Img(kModelB.v)));
-site	src/game/minigame/shisu.cpp	827	module_const	-	kOffsetX	0x5c4278	data	game	engine	accessor	Rest2b_ModelOffsetX	file	PutRest2b<float>(p, 8 + 0x10 * k, Get<float>(p, 8 + 0x10 * k) + Get<float>(At(kOffsetX), 0));
-site	src/game/minigame/shisu.cpp	828	module_const	-	kOffsetY	0x5c4274	data	game	engine	accessor	Rest2b_ModelOffsetY	file	PutRest2b<float>(p, 0xC + 0x10 * k, Get<float>(p, 0xC + 0x10 * k) + Get<float>(At(kOffsetY), 0));
+site	src/game/minigame/shisu.cpp	827	module_const	-	kOffsetX	0x5c4278	data	game	engine	accessor	Shisu_ModelOffsetX	file	PutRest2b<float>(p, 8 + 0x10 * k, Get<float>(p, 8 + 0x10 * k) + Get<float>(At(kOffsetX), 0));
+site	src/game/minigame/shisu.cpp	828	module_const	-	kOffsetY	0x5c4274	data	game	engine	accessor	Shisu_ModelOffsetY	file	PutRest2b<float>(p, 0xC + 0x10 * k, Get<float>(p, 0xC + 0x10 * k) + Get<float>(At(kOffsetY), 0));
 site	src/game/minigame/shisu.cpp	845	abs_call	via=SH_AT	rest_2b::at::kWinding	0x4941b0	code	game	engine	call	Screen_TriangleWinding	-	const int wound = SH_AT(Winding, rest_2b::at::kWinding.v)(
 site	src/game/minigame/shisu.cpp	874	const_def	derived	kz	0x905e60	data	game	engine	module	Field_Kind2Z	-	const std::int32_t kz = Field_Kind2Z;
 site	src/game/minigame/shisu.cpp	875	const_def	derived	kx	0x905e64	data	game	engine	module	Field_Kind2X	-	const std::int32_t kx = Field_Kind2X;
@@ -15557,8 +15557,8 @@ site	src/game/rdata_consts.h	83	raw_literal	-	0x5C4248	0x5c4248	data	game	engine
 site	src/game/rdata_consts.h	84	raw_literal	-	0x5C424C	0x5c424c	data	game	engine	call	-	-	F(0x5C424C, 90.0f, " "),
 site	src/game/rdata_consts.h	85	raw_literal	-	0x5C4250	0x5c4250	data	game	engine	call	-	-	F(0x5C4250, 512.0f, " "),
 site	src/game/rdata_consts.h	86	raw_literal	-	0x5C4254	0x5c4254	data	game	engine	call	-	-	F(0x5C4254, 13.0f, " "),
-site	src/game/rdata_consts.h	87	raw_literal	-	0x5C4274	0x5c4274	data	game	engine	call	Rest2b_ModelOffsetY	symbol	F(0x5C4274, 40.0f, " "),
-site	src/game/rdata_consts.h	88	raw_literal	-	0x5C4278	0x5c4278	data	game	engine	call	Rest2b_ModelOffsetX	symbol	F(0x5C4278, 88.0f, " "),
+site	src/game/rdata_consts.h	87	raw_literal	-	0x5C4274	0x5c4274	data	game	engine	call	Shisu_ModelOffsetY	symbol	F(0x5C4274, 40.0f, " "),
+site	src/game/rdata_consts.h	88	raw_literal	-	0x5C4278	0x5c4278	data	game	engine	call	Shisu_ModelOffsetX	symbol	F(0x5C4278, 88.0f, " "),
 site	src/game/rdata_consts.h	89	raw_literal	-	0x5C427C	0x5c427c	data	game	engine	call	Sound_FullVolume	symbol	F(0x5C427C, 127.0f, " "),
 site	src/game/rdata_consts.h	90	raw_literal	-	0x5C4488	0x5c4488	data	game	engine	call	-	-	G(0x5C4488, 0x93281502, 0x8CF8, 0x11D0, 0x89AB00A0C9054129ull, " "),
 site	src/game/rdata_consts.h	91	raw_literal	-	0x5C45B8	0x5c45b8	data	game	engine	call	-	-	G(0x5C45B8, 0xB0210783, 0x89CD, 0x11D0, 0xAF0800A0C925CD16ull, " "),
@@ -15687,7 +15687,7 @@ site	src/game/rest_2g_callees.h	82	const_def	derived	kRosterIndex	0x4469d0	code	
 site	src/game/rest_2g_callees.h	83	const_def	derived	kReserveList	0x59aa80	code	game	rest	module	MenuList_ReserveWinDraw	-	constexpr ::bof3::image::CodeVa kReserveList{bof3::addr::MenuList_ReserveWinDraw};
 site	src/game/rest_2h_callees.h	38	const_def	literal	at::kMemberMap	0x66972c	data	game	rest	at	Character_IndexById	-	constexpr ::bof3::image::Va kMemberMap{0x66972C};
 site	src/game/rest_2h_callees.h	41	const_def	literal	at::kBattleParty	0x904065	data	game	rest	at	Cond_Flags+0xd5	-	constexpr ::bof3::image::Va kBattleParty{0x904065};
-site	src/game/rest_2h_callees.h	42	const_def	literal	at::kSharedList	0x904574	data	game	rest	at	-	-	constexpr ::bof3::image::Va kSharedList{0x904574};
+site	src/game/rest_2h_callees.h	42	const_def	literal	at::kSkillNotes	0x904574	data	game	rest	at	-	-	constexpr ::bof3::image::Va kSkillNotes{0x904574};
 site	src/game/rest_2h_callees.h	47	const_def	literal	at::kGeneList	0x6be0b0	data	game	rest	at	-	-	constexpr ::bof3::image::Va kGeneList{0x6BE0B0};
 site	src/game/rest_2h_callees.h	48	const_def	literal	at::kGeneTitle	0x66b1f0	data	game	rest	at	-	-	constexpr ::bof3::image::Va kGeneTitle{0x66B1F0};
 site	src/game/rest_2h_callees.h	49	const_def	literal	at::kGenePiecesA	0x66b1d8	data	game	rest	at	-	-	constexpr ::bof3::image::Va kGenePiecesA{0x66B1D8};
@@ -15879,9 +15879,9 @@ site	src/game/rest_4a_callees.h	42	const_def	literal	at::kAbilityFlags	0x65c4d8	
 site	src/game/rest_4a_callees.h	46	const_def	literal	at::kSlotDivisors	0x6528e4	data	game	rest	at	-	-	constexpr ::bof3::image::Va kSlotDivisors{0x6528E4};
 site	src/game/rest_4a_callees.h	47	const_def	literal	at::kSlotSteps	0x6528ec	data	game	rest	at	-	-	constexpr ::bof3::image::Va kSlotSteps{0x6528EC};
 site	src/game/rest_4a_callees.h	57	const_def	literal	at::kAreaSeen	0x9046c8	data	game	rest	at	Rest4a_AreaSeen	-	constexpr ::bof3::image::Va kAreaSeen{0x9046C8};
-site	src/game/rest_4a_callees.h	58	const_def	literal	at::kMood	0x9046ca	data	game	rest	at	Rest4b_CountA	-	constexpr ::bof3::image::Va kMood{0x9046CA};
-site	src/game/rest_4a_callees.h	59	const_def	literal	at::kLevelDark	0x9046cb	data	game	rest	at	FieldE2_LevelA	-	constexpr ::bof3::image::Va kLevelDark{0x9046CB};
-site	src/game/rest_4a_callees.h	60	const_def	literal	at::kLevelLit	0x9046cc	data	game	rest	at	Rest4a_LevelLit	-	constexpr ::bof3::image::Va kLevelLit{0x9046CC};
+site	src/game/rest_4a_callees.h	58	const_def	literal	at::kMood	0x9046ca	data	game	rest	at	Commu_Food	-	constexpr ::bof3::image::Va kMood{0x9046CA};
+site	src/game/rest_4a_callees.h	59	const_def	literal	at::kLevelDark	0x9046cb	data	game	rest	at	Commu_JobsUnlocked	-	constexpr ::bof3::image::Va kLevelDark{0x9046CB};
+site	src/game/rest_4a_callees.h	60	const_def	literal	at::kLevelLit	0x9046cc	data	game	rest	at	Commu_Culture	-	constexpr ::bof3::image::Va kLevelLit{0x9046CC};
 site	src/game/rest_4a_callees.h	64	const_def	literal	at::kRecordsEnd	0x9048b0	data	game	rest	at	Community_Buildings	-	constexpr ::bof3::image::Va kRecordsEnd{0x9048B0};
 site	src/game/rest_4a_callees.h	66	const_def	literal	at::kBuildings	0x9048b0	data	game	rest	at	Community_Buildings	-	constexpr ::bof3::image::Va kBuildings{0x9048B0};
 site	src/game/rest_4a_callees.h	68	const_def	literal	at::kRecordCopies	0x9048f0	data	game	rest	at	-	-	constexpr ::bof3::image::Va kRecordCopies{0x9048F0};
@@ -15891,8 +15891,8 @@ site	src/game/rest_4a_callees.h	72	const_def	literal	at::kRemoved	0x9039c0	data	
 site	src/game/rest_4a_callees.h	73	const_def	literal	at::kEventCount	0x937f80	data	game	rest	at	Commu_EventCount	-	constexpr ::bof3::image::Va kEventCount{0x937F80};
 site	src/game/rest_4a_callees.h	74	const_def	literal	at::kEvents	0x904ca0	data	game	rest	at	-	-	constexpr ::bof3::image::Va kEvents{0x904CA0};
 site	src/game/rest_4a_callees.h	76	const_def	literal	at::kAreaKinds	0x652850	data	game	rest	at	-	-	constexpr ::bof3::image::Va kAreaKinds{0x652850};
-site	src/game/rest_4a_callees.h	77	const_def	literal	at::kLevelLitCosts	0x65290c	data	game	rest	at	-	-	constexpr ::bof3::image::Va kLevelLitCosts{0x65290C};
-site	src/game/rest_4a_callees.h	78	const_def	literal	at::kLevelDarkNeeds	0x65291b	data	game	rest	at	-	-	constexpr ::bof3::image::Va kLevelDarkNeeds{0x65291B};
+site	src/game/rest_4a_callees.h	77	const_def	literal	at::kCultureCosts	0x65290c	data	game	rest	at	-	-	constexpr ::bof3::image::Va kCultureCosts{0x65290C};
+site	src/game/rest_4a_callees.h	78	const_def	literal	at::kJobsNeeds	0x65291b	data	game	rest	at	-	-	constexpr ::bof3::image::Va kJobsNeeds{0x65291B};
 site	src/game/rest_4a_callees.h	79	const_def	literal	at::kPriceTiers	0x652928	data	game	rest	at	-	-	constexpr ::bof3::image::Va kPriceTiers{0x652928};
 site	src/game/rest_4a_callees.h	80	const_def	literal	at::kPriceTiersEnd	0x652958	data	game	rest	at	-	-	constexpr ::bof3::image::Va kPriceTiersEnd{0x652958};
 site	src/game/rest_4a_callees.h	81	const_def	literal	at::kKindBCaps	0x652958	data	game	rest	at	-	-	constexpr ::bof3::image::Va kKindBCaps{0x652958};
@@ -15918,7 +15918,7 @@ site	src/game/rest_4a_callees.h	112	const_def	literal	at::kTextRow3	0x904d40	dat
 site	src/game/rest_4a_callees.h	113	const_def	literal	at::kCountA	0x9040c8	data	game	rest	at	-	-	constexpr ::bof3::image::Va kCountA{0x9040C8};
 site	src/game/rest_4b_callees.h	40	const_def	literal	at::kBoardTrack	0x939a3d	data	game	rest	at	Rest4d_Again	-	constexpr ::bof3::image::Va kBoardTrack{0x939A3D};
 site	src/game/rest_4b_callees.h	51	const_def	literal	at::kPick	0x675f7f	data	game	rest	at	Rest4b_Pick	-	constexpr ::bof3::image::Va kPick{0x675F7F};
-site	src/game/rest_4b_callees.h	62	const_def	literal	at::kListCount	0x9046cb	data	game	rest	at	FieldE2_LevelA	-	constexpr ::bof3::image::Va kListCount{0x9046CB};
+site	src/game/rest_4b_callees.h	62	const_def	literal	at::kListCount	0x9046cb	data	game	rest	at	Commu_JobsUnlocked	-	constexpr ::bof3::image::Va kListCount{0x9046CB};
 site	src/game/rest_4b_callees.h	64	const_def	literal	at::kMembers	0x9046d0	data	game	rest	at	Community_Records	-	constexpr ::bof3::image::Va kMembers{0x9046D0};
 site	src/game/rest_4b_callees.h	66	const_def	literal	at::kMembersEnd	0x9048b0	data	game	rest	at	Community_Buildings	-	constexpr std::uint32_t kMembersEnd = 0x9048B0;
 site	src/game/rest_4b_callees.h	67	const_def	literal	at::kSlots	0x9048a8	data	game	rest	at	Community_Records+0x1d8	-	constexpr ::bof3::image::Va kSlots{0x9048A8};
@@ -17772,151 +17772,151 @@ site	src/game/shop/master_list.cpp	316	base_offset	-	0x803191	0x803191	data	game
 site	src/game/shop/master_list.cpp	316	base_offset	-	0x8031B2	0x8031b2	data	game	engine	base_helper	WindowRecords+0x52	-	B(::bof3::Img(0x8031B2)) = B(::bof3::Img(0x803191));
 site	src/game/shop/menu_draw_helpers.cpp	76	code_const	at	at::kSlideLeftBound	0x59b446	code	game	ui	call	-	-	static_cast<int>(Widescreen_SlideBound(at::kSlideLeftBound)));
 site	src/game/shop/rest_2h.cpp	82	code_const	at	at::kMasterBound	0x59c136	code	game	rest	call	-	-	static_cast<int>(Widescreen_SlideBound(at::kMasterBound.v)));
-site	src/game/shop/shared_list.cpp	68	at_global	-	field_s::at::kPrintBuf	0x904ba0	data	game	engine	base_helper	-	-	char* PrintBuf() { return reinterpret_cast<char*>(At(::bof3::Img(field_s::at::kPrintBuf))); }
-site	src/game/shop/shared_list.cpp	95	abs_call	via=SH_AT	field_s::at::kSwapBytes	0x58bd50	code	game	engine	call	FieldMenu_SwapBytes	-	void SwapBytes(U a, U b) { SH_AT(void (__cdecl*)(unsigned char*, unsigned char*), field_s::at::kSwapBytes.v)(At(a), At(b)); }
-site	src/game/shop/shared_list.cpp	106	base_offset	-	0x8031B2	0x8031b2	data	game	engine	base_helper	WindowRecords+0x52	-	B(::bof3::Img(0x8031B2)) = rec;
-site	src/game/shop/shared_list.cpp	107	base_offset	-	0x8031D6	0x8031d6	data	game	engine	base_helper	WindowRecords+0x76	-	B(::bof3::Img(0x8031D6)) = rec;
-site	src/game/shop/shared_list.cpp	116	base_offset	-	0x8031D7	0x8031d7	data	game	engine	base_helper	WindowRecords+0x77	-	B(::bof3::Img(0x8031D7)) = 0;
-site	src/game/shop/shared_list.cpp	117	base_offset	-	0x8031D8	0x8031d8	data	game	engine	base_helper	WindowRecords+0x78	-	B(::bof3::Img(0x8031D8)) = 0xFF;
-site	src/game/shop/shared_list.cpp	118	base_offset	-	0x8031D9	0x8031d9	data	game	engine	base_helper	WindowRecords+0x79	-	B(::bof3::Img(0x8031D9)) = 0;
-site	src/game/shop/shared_list.cpp	185	at_global	-	field_s::at::kSharedList	0x904574	data	game	engine	base_helper	-	-	const U e = ::bof3::Img(field_s::at::kSharedList) + i;
-site	src/game/shop/shared_list.cpp	190	at_global	-	field_s::at::kAbilityRecords	0x65c4c8	data	game	engine	base_helper	Ability_Records	-	if (swap(B(::bof3::Img(field_s::at::kAbilityRecords) + 24u * a + 0x12), B(::bof3::Img(field_s::at::kAbilityRecords) + 24u * b + 0x12))) SwapBytes(e, e + 1);
-site	src/game/shop/shared_list.cpp	190	at_global	-	field_s::at::kAbilityRecords	0x65c4c8	data	game	engine	base_helper	Ability_Records	-	if (swap(B(::bof3::Img(field_s::at::kAbilityRecords) + 24u * a + 0x12), B(::bof3::Img(field_s::at::kAbilityRecords) + 24u * b + 0x12))) SwapBytes(e, e + 1);
-site	src/game/shop/shared_list.cpp	254	base_offset	-	0x80318F	0x80318f	data	game	engine	base_helper	WindowRecords+0x2f	-	B(::bof3::Img(0x80318F)) = 0xFF;
-site	src/game/shop/shared_list.cpp	255	base_offset	-	0x803170	0x803170	data	game	engine	base_helper	Window0_Arrows	-	SetW(::bof3::Img(0x803170), choice + 0x73);
-site	src/game/shop/shared_list.cpp	257	base_offset	-	0x803188	0x803188	data	game	engine	base_helper	WindowRecords+0x28	-	const U x = 48 * choice + L(::bof3::Img(0x803188));
-site	src/game/shop/shared_list.cpp	284	at_global	-	field_s::at::kJoined	0x6bc8bc	data	game	engine	base_helper	-	-	const unsigned char first = B(::bof3::Img(field_s::at::kJoined));
-site	src/game/shop/shared_list.cpp	292	base_offset	-	0x8031B2	0x8031b2	data	game	engine	base_helper	WindowRecords+0x52	-	B(::bof3::Img(0x8031B2)) = first;
-site	src/game/shop/shared_list.cpp	298	base_offset	-	0x8031D6	0x8031d6	data	game	engine	base_helper	WindowRecords+0x76	-	B(::bof3::Img(0x8031D6)) = first;
-site	src/game/shop/shared_list.cpp	299	base_offset	-	0x8031D7	0x8031d7	data	game	engine	base_helper	WindowRecords+0x77	-	B(::bof3::Img(0x8031D7)) = 0;
-site	src/game/shop/shared_list.cpp	300	base_offset	-	0x8031D8	0x8031d8	data	game	engine	base_helper	WindowRecords+0x78	-	B(::bof3::Img(0x8031D8)) = 0xFF;
-site	src/game/shop/shared_list.cpp	301	base_offset	-	0x8031D9	0x8031d9	data	game	engine	base_helper	WindowRecords+0x79	-	B(::bof3::Img(0x8031D9)) = 0;
-site	src/game/shop/shared_list.cpp	307	base_offset	-	0x80318F	0x80318f	data	game	engine	base_helper	WindowRecords+0x2f	-	B(::bof3::Img(0x80318F)) = static_cast<unsigned char>(FieldS_SharedChoice);
-site	src/game/shop/shared_list.cpp	308	at_global	-	field_s::at::kTimer	0x929f04	data	game	engine	base_helper	-	-	B(::bof3::Img(field_s::at::kTimer)) = 5;
-site	src/game/shop/shared_list.cpp	320	base_offset	-	0x8031FA	0x8031fa	data	game	engine	base_helper	Window4_Index	-	B(::bof3::Img(0x8031FA)) = 0;
-site	src/game/shop/shared_list.cpp	321	base_offset	-	0x8031FB	0x8031fb	data	game	engine	base_helper	WindowRecords+0x9b	-	B(::bof3::Img(0x8031FB)) = 0;
-site	src/game/shop/shared_list.cpp	322	base_offset	-	0x8031FC	0x8031fc	data	game	engine	base_helper	WindowRecords+0x9c	-	B(::bof3::Img(0x8031FC)) = 0xFF;
-site	src/game/shop/shared_list.cpp	323	base_offset	-	0x8031FD	0x8031fd	data	game	engine	base_helper	WindowRecords+0x9d	-	B(::bof3::Img(0x8031FD)) = 0;
-site	src/game/shop/shared_list.cpp	327	base_offset	-	0x80318F	0x80318f	data	game	engine	base_helper	WindowRecords+0x2f	-	B(::bof3::Img(0x80318F)) = static_cast<unsigned char>(FieldS_SharedChoice);
-site	src/game/shop/shared_list.cpp	329	at_global	-	field_s::at::kTimer	0x929f04	data	game	engine	base_helper	-	-	B(::bof3::Img(field_s::at::kTimer)) = 5;
-site	src/game/shop/shared_list.cpp	339	at_global	-	field_s::at::kTimer	0x929f04	data	game	engine	base_helper	-	-	B(::bof3::Img(field_s::at::kTimer)) = 5;
-site	src/game/shop/shared_list.cpp	356	at_global	-	field_s::at::kPressed	0x7e1bec	data	game	engine	base_helper	Input_Pressed	-	U pressed = L(::bof3::Img(field_s::at::kPressed));
-site	src/game/shop/shared_list.cpp	357	base_offset	-	0x803170	0x803170	data	game	engine	base_helper	Window0_Arrows	-	SetW(::bof3::Img(0x803170), 0x36);
-site	src/game/shop/shared_list.cpp	364	at_global	-	field_s::at::kPressed	0x7e1bec	data	game	engine	base_helper	Input_Pressed	-	pressed = L(::bof3::Img(field_s::at::kPressed));
-site	src/game/shop/shared_list.cpp	372	at_global	-	field_s::at::kJoined	0x6bc8bc	data	game	engine	base_helper	-	-	const unsigned char rec = B(::bof3::Img(field_s::at::kJoined) + FieldS_PickIndex);
-site	src/game/shop/shared_list.cpp	388	at_global	-	field_s::at::kTimer	0x929f04	data	game	engine	base_helper	-	-	const auto t = static_cast<unsigned char>(B(::bof3::Img(field_s::at::kTimer)) - 1);
-site	src/game/shop/shared_list.cpp	389	at_global	-	field_s::at::kTimer	0x929f04	data	game	engine	base_helper	-	-	B(::bof3::Img(field_s::at::kTimer)) = t;
-site	src/game/shop/shared_list.cpp	407	at_global	-	field_s::at::kJoined	0x6bc8bc	data	game	engine	base_helper	-	-	SH_CALL(TextRecord_Set)(0, 8, Rec(B(::bof3::Img(field_s::at::kJoined) + FieldS_PickIndex)));
-site	src/game/shop/shared_list.cpp	409	base_offset	-	0x803170	0x803170	data	game	engine	base_helper	Window0_Arrows	-	SetW(::bof3::Img(0x803170), 0x75);
-site	src/game/shop/shared_list.cpp	411	base_offset	-	0x8031D0	0x8031d0	data	game	engine	base_helper	WindowRecords+0x70	-	const U x = L(::bof3::Img(0x8031D0)) + 0x2A;
-site	src/game/shop/shared_list.cpp	423	base_offset	-	0x8031D9	0x8031d9	data	game	engine	base_helper	WindowRecords+0x79	-	B(::bof3::Img(0x8031D9)) = 0x32;
-site	src/game/shop/shared_list.cpp	431	base_offset	-	0x8031D9	0x8031d9	data	game	engine	base_helper	WindowRecords+0x79	-	B(::bof3::Img(0x8031D9)) = 0x31;
-site	src/game/shop/shared_list.cpp	434	at_global	-	field_s::at::kJoined	0x6bc8bc	data	game	engine	base_helper	-	-	const unsigned char rec = B(::bof3::Img(field_s::at::kJoined) + FieldS_PickIndex);
-site	src/game/shop/shared_list.cpp	435	base_offset	-	0x8031B2	0x8031b2	data	game	engine	base_helper	WindowRecords+0x52	-	B(::bof3::Img(0x8031B2)) = rec;
-site	src/game/shop/shared_list.cpp	436	base_offset	-	0x8031D6	0x8031d6	data	game	engine	base_helper	WindowRecords+0x76	-	B(::bof3::Img(0x8031D6)) = rec;
-site	src/game/shop/shared_list.cpp	442	base_offset	-	0x8031FA	0x8031fa	data	game	engine	base_helper	Window4_Index	-	B(::bof3::Img(0x8031FA)) = 0;
-site	src/game/shop/shared_list.cpp	443	base_offset	-	0x8031FB	0x8031fb	data	game	engine	base_helper	WindowRecords+0x9b	-	B(::bof3::Img(0x8031FB)) = 0;
-site	src/game/shop/shared_list.cpp	444	base_offset	-	0x8031FD	0x8031fd	data	game	engine	base_helper	WindowRecords+0x9d	-	B(::bof3::Img(0x8031FD)) = 0;
-site	src/game/shop/shared_list.cpp	446	base_offset	-	0x8031D8	0x8031d8	data	game	engine	base_helper	WindowRecords+0x78	-	B(::bof3::Img(0x8031D8)) = 0xFF;
-site	src/game/shop/shared_list.cpp	452	base_offset	-	0x8031FC	0x8031fc	data	game	engine	base_helper	WindowRecords+0x9c	-	B(::bof3::Img(0x8031FC)) = 0xFF;
-site	src/game/shop/shared_list.cpp	480	base_offset	-	0x8031D6	0x8031d6	data	game	engine	base_helper	WindowRecords+0x76	-	const U member_rec = B(::bof3::Img(0x8031D6));
-site	src/game/shop/shared_list.cpp	481	base_offset	-	0x8031D7	0x8031d7	data	game	engine	base_helper	WindowRecords+0x77	-	unsigned char slot = B(::bof3::Img(0x8031D7));
-site	src/game/shop/shared_list.cpp	483	at_global	-	field_s::at::kAbilityRecords	0x65c4c8	data	game	engine	base_helper	Ability_Records	-	SetW(::bof3::Img(0x803170), W(::bof3::Img(field_s::at::kAbilityRecords) + 0x16 + 24 * ability));
-site	src/game/shop/shared_list.cpp	483	base_offset	-	0x803170	0x803170	data	game	engine	base_helper	Window0_Arrows	-	SetW(::bof3::Img(0x803170), W(::bof3::Img(field_s::at::kAbilityRecords) + 0x16 + 24 * ability));
-site	src/game/shop/shared_list.cpp	485	base_offset	-	0x8031D0	0x8031d0	data	game	engine	base_helper	WindowRecords+0x70	-	const U x = L(::bof3::Img(0x8031D0)) + 7;
-site	src/game/shop/shared_list.cpp	493	base_offset	-	0x8031D7	0x8031d7	data	game	engine	base_helper	WindowRecords+0x77	-	unsigned char cl = B(::bof3::Img(0x8031D7));
-site	src/game/shop/shared_list.cpp	497	base_offset	-	0x8031D7	0x8031d7	data	game	engine	base_helper	WindowRecords+0x77	-	B(::bof3::Img(0x8031D7)) = cl;
-site	src/game/shop/shared_list.cpp	500	base_offset	-	0x8031D7	0x8031d7	data	game	engine	base_helper	WindowRecords+0x77	-	B(::bof3::Img(0x8031D7)) = 0;
-site	src/game/shop/shared_list.cpp	504	base_offset	-	0x8031D7	0x8031d7	data	game	engine	base_helper	WindowRecords+0x77	-	B(::bof3::Img(0x8031D7)) = cl;
-site	src/game/shop/shared_list.cpp	507	base_offset	-	0x8031D7	0x8031d7	data	game	engine	base_helper	WindowRecords+0x77	-	B(::bof3::Img(0x8031D7)) = 9;
-site	src/game/shop/shared_list.cpp	512	base_offset	-	0x8031D7	0x8031d7	data	game	engine	base_helper	WindowRecords+0x77	-	cl = B(::bof3::Img(0x8031D7));
-site	src/game/shop/shared_list.cpp	514	base_offset	-	0x8031D8	0x8031d8	data	game	engine	base_helper	WindowRecords+0x78	-	B(::bof3::Img(0x8031D8)) = 0xFF;
-site	src/game/shop/shared_list.cpp	515	base_offset	-	0x8031D6	0x8031d6	data	game	engine	base_helper	WindowRecords+0x76	-	const U cell = RecAddr(B(::bof3::Img(0x8031D6))) + 0x7E + cl;
-site	src/game/shop/shared_list.cpp	519	base_offset	-	0x8031D7	0x8031d7	data	game	engine	base_helper	WindowRecords+0x77	-	B(::bof3::Img(0x8031D8)) = B(::bof3::Img(0x8031D7));
-site	src/game/shop/shared_list.cpp	519	base_offset	-	0x8031D8	0x8031d8	data	game	engine	base_helper	WindowRecords+0x78	-	B(::bof3::Img(0x8031D8)) = B(::bof3::Img(0x8031D7));
-site	src/game/shop/shared_list.cpp	539	base_offset	-	0x8031D8	0x8031d8	data	game	engine	base_helper	WindowRecords+0x78	-	B(::bof3::Img(0x8031D8)) = 0xFF;
-site	src/game/shop/shared_list.cpp	555	base_offset	-	0x8031FB	0x8031fb	data	game	engine	base_helper	WindowRecords+0x9b	-	const unsigned char cur = B(::bof3::Img(0x8031FB));
-site	src/game/shop/shared_list.cpp	557	at_global	-	field_s::at::kAbilityRecords	0x65c4c8	data	game	engine	base_helper	Ability_Records	-	SetW(::bof3::Img(0x803170), W(::bof3::Img(field_s::at::kAbilityRecords) + 0x16 + 24u * B(::bof3::Img(field_s::at::kSharedList) + cur)));
-site	src/game/shop/shared_list.cpp	557	at_global	-	field_s::at::kSharedList	0x904574	data	game	engine	base_helper	-	-	SetW(::bof3::Img(0x803170), W(::bof3::Img(field_s::at::kAbilityRecords) + 0x16 + 24u * B(::bof3::Img(field_s::at::kSharedList) + cur)));
-site	src/game/shop/shared_list.cpp	557	base_offset	-	0x803170	0x803170	data	game	engine	base_helper	Window0_Arrows	-	SetW(::bof3::Img(0x803170), W(::bof3::Img(field_s::at::kAbilityRecords) + 0x16 + 24u * B(::bof3::Img(field_s::at::kSharedList) + cur)));
-site	src/game/shop/shared_list.cpp	558	base_offset	-	0x8031F4	0x8031f4	data	game	engine	base_helper	WindowRecords+0x94	-	win21->x = L(::bof3::Img(0x8031F4)) + 7;
-site	src/game/shop/shared_list.cpp	559	base_offset	-	0x8031FA	0x8031fa	data	game	engine	base_helper	Window4_Index	-	win21->y = 13 * (static_cast<U>(cur) - B(::bof3::Img(0x8031FA)) + 2) + static_cast<U>(win4->y);
-site	src/game/shop/shared_list.cpp	561	base_offset	-	0x8031FB	0x8031fb	data	game	engine	base_helper	WindowRecords+0x9b	-	const unsigned char before = B(::bof3::Img(0x8031FB));
-site	src/game/shop/shared_list.cpp	562	base_offset	-	0x8031FA	0x8031fa	data	game	engine	base_helper	Window4_Index	-	unsigned char cl = ScrollList(repeat, ::bof3::Img(0x8031FB), ::bof3::Img(0x8031FA), ::bof3::Img(0x8031FD));
-site	src/game/shop/shared_list.cpp	562	base_offset	-	0x8031FB	0x8031fb	data	game	engine	base_helper	WindowRecords+0x9b	-	unsigned char cl = ScrollList(repeat, ::bof3::Img(0x8031FB), ::bof3::Img(0x8031FA), ::bof3::Img(0x8031FD));
-site	src/game/shop/shared_list.cpp	562	base_offset	-	0x8031FD	0x8031fd	data	game	engine	base_helper	WindowRecords+0x9d	-	unsigned char cl = ScrollList(repeat, ::bof3::Img(0x8031FB), ::bof3::Img(0x8031FA), ::bof3::Img(0x8031FD));
-site	src/game/shop/shared_list.cpp	565	base_offset	-	0x8031FB	0x8031fb	data	game	engine	base_helper	WindowRecords+0x9b	-	cl = B(::bof3::Img(0x8031FB));
-site	src/game/shop/shared_list.cpp	567	base_offset	-	0x8031FD	0x8031fd	data	game	engine	base_helper	WindowRecords+0x9d	-	if (B(::bof3::Img(0x8031FD)) != 0) return;
-site	src/game/shop/shared_list.cpp	570	base_offset	-	0x8031D6	0x8031d6	data	game	engine	base_helper	WindowRecords+0x76	-	const U slot = RecAddr(B(::bof3::Img(0x8031D6))) + 0x7E + B(::bof3::Img(0x8031D7));
-site	src/game/shop/shared_list.cpp	570	base_offset	-	0x8031D7	0x8031d7	data	game	engine	base_helper	WindowRecords+0x77	-	const U slot = RecAddr(B(::bof3::Img(0x8031D6))) + 0x7E + B(::bof3::Img(0x8031D7));
-site	src/game/shop/shared_list.cpp	571	at_global	-	field_s::at::kSharedList	0x904574	data	game	engine	base_helper	-	-	const unsigned char entry = B(::bof3::Img(field_s::at::kSharedList) + cl);
-site	src/game/shop/shared_list.cpp	578	at_global	-	field_s::at::kSharedList	0x904574	data	game	engine	base_helper	-	-	B(::bof3::Img(field_s::at::kSharedList) + B(::bof3::Img(0x8031FB))) = had;
-site	src/game/shop/shared_list.cpp	578	base_offset	-	0x8031FB	0x8031fb	data	game	engine	base_helper	WindowRecords+0x9b	-	B(::bof3::Img(field_s::at::kSharedList) + B(::bof3::Img(0x8031FB))) = had;
-site	src/game/shop/shared_list.cpp	599	at_global	-	field_s::at::kTimer	0x929f04	data	game	engine	base_helper	-	-	const auto t = static_cast<unsigned char>(B(::bof3::Img(field_s::at::kTimer)) - 1);
-site	src/game/shop/shared_list.cpp	600	at_global	-	field_s::at::kTimer	0x929f04	data	game	engine	base_helper	-	-	B(::bof3::Img(field_s::at::kTimer)) = t;
-site	src/game/shop/shared_list.cpp	606	base_offset	-	0x80321E	0x80321e	data	game	engine	base_helper	WindowRecords+0xbe	-	B(::bof3::Img(0x80321E)) = 0;
-site	src/game/shop/shared_list.cpp	607	base_offset	-	0x80321F	0x80321f	data	game	engine	base_helper	WindowRecords+0xbf	-	B(::bof3::Img(0x80321F)) = 0xFF;
-site	src/game/shop/shared_list.cpp	623	base_offset	-	0x803170	0x803170	data	game	engine	base_helper	Window0_Arrows	-	SetW(::bof3::Img(0x803170), 0x18);
-site	src/game/shop/shared_list.cpp	625	base_offset	-	0x80321E	0x80321e	data	game	engine	base_helper	WindowRecords+0xbe	-	win21->y = 16u * B(::bof3::Img(0x80321E)) + static_cast<U>(win5->y) + 0x1A;
-site	src/game/shop/shared_list.cpp	629	base_offset	-	0x80321E	0x80321e	data	game	engine	base_helper	WindowRecords+0xbe	-	const auto r = static_cast<unsigned char>(B(::bof3::Img(0x80321E)) - 1);
-site	src/game/shop/shared_list.cpp	630	base_offset	-	0x80321E	0x80321e	data	game	engine	base_helper	WindowRecords+0xbe	-	B(::bof3::Img(0x80321E)) = r;
-site	src/game/shop/shared_list.cpp	631	base_offset	-	0x80321E	0x80321e	data	game	engine	base_helper	WindowRecords+0xbe	-	if (S8(r) < 0) B(::bof3::Img(0x80321E)) = 2;
-site	src/game/shop/shared_list.cpp	634	base_offset	-	0x80321E	0x80321e	data	game	engine	base_helper	WindowRecords+0xbe	-	const auto r = static_cast<unsigned char>(B(::bof3::Img(0x80321E)) + 1);
-site	src/game/shop/shared_list.cpp	635	base_offset	-	0x80321E	0x80321e	data	game	engine	base_helper	WindowRecords+0xbe	-	B(::bof3::Img(0x80321E)) = r;
-site	src/game/shop/shared_list.cpp	636	base_offset	-	0x80321E	0x80321e	data	game	engine	base_helper	WindowRecords+0xbe	-	if (r > 2) B(::bof3::Img(0x80321E)) = 0;
-site	src/game/shop/shared_list.cpp	641	base_offset	-	0x80321E	0x80321e	data	game	engine	base_helper	WindowRecords+0xbe	-	const unsigned char row = B(::bof3::Img(0x80321E));
-site	src/game/shop/shared_list.cpp	643	base_offset	-	0x80321F	0x80321f	data	game	engine	base_helper	WindowRecords+0xbf	-	B(::bof3::Img(0x80321F)) = 0;
-site	src/game/shop/shared_list.cpp	670	base_offset	-	0x8031FB	0x8031fb	data	game	engine	base_helper	WindowRecords+0x9b	-	const unsigned char cur = B(::bof3::Img(0x8031FB));
-site	src/game/shop/shared_list.cpp	672	at_global	-	field_s::at::kAbilityRecords	0x65c4c8	data	game	engine	base_helper	Ability_Records	-	SetW(::bof3::Img(0x803170), W(::bof3::Img(field_s::at::kAbilityRecords) + 0x16 + 24u * B(::bof3::Img(field_s::at::kSharedList) + cur)));
-site	src/game/shop/shared_list.cpp	672	at_global	-	field_s::at::kSharedList	0x904574	data	game	engine	base_helper	-	-	SetW(::bof3::Img(0x803170), W(::bof3::Img(field_s::at::kAbilityRecords) + 0x16 + 24u * B(::bof3::Img(field_s::at::kSharedList) + cur)));
-site	src/game/shop/shared_list.cpp	672	base_offset	-	0x803170	0x803170	data	game	engine	base_helper	Window0_Arrows	-	SetW(::bof3::Img(0x803170), W(::bof3::Img(field_s::at::kAbilityRecords) + 0x16 + 24u * B(::bof3::Img(field_s::at::kSharedList) + cur)));
-site	src/game/shop/shared_list.cpp	674	base_offset	-	0x8031FA	0x8031fa	data	game	engine	base_helper	Window4_Index	-	win21->y = 13 * (static_cast<U>(cur) - B(::bof3::Img(0x8031FA)) + 2) + static_cast<U>(win4->y);
-site	src/game/shop/shared_list.cpp	676	base_offset	-	0x8031FB	0x8031fb	data	game	engine	base_helper	WindowRecords+0x9b	-	const unsigned char before = B(::bof3::Img(0x8031FB));
-site	src/game/shop/shared_list.cpp	677	base_offset	-	0x8031FA	0x8031fa	data	game	engine	base_helper	Window4_Index	-	unsigned char cl = ScrollList(repeat, ::bof3::Img(0x8031FB), ::bof3::Img(0x8031FA), ::bof3::Img(0x8031FD));
-site	src/game/shop/shared_list.cpp	677	base_offset	-	0x8031FB	0x8031fb	data	game	engine	base_helper	WindowRecords+0x9b	-	unsigned char cl = ScrollList(repeat, ::bof3::Img(0x8031FB), ::bof3::Img(0x8031FA), ::bof3::Img(0x8031FD));
-site	src/game/shop/shared_list.cpp	677	base_offset	-	0x8031FD	0x8031fd	data	game	engine	base_helper	WindowRecords+0x9d	-	unsigned char cl = ScrollList(repeat, ::bof3::Img(0x8031FB), ::bof3::Img(0x8031FA), ::bof3::Img(0x8031FD));
-site	src/game/shop/shared_list.cpp	680	base_offset	-	0x8031FB	0x8031fb	data	game	engine	base_helper	WindowRecords+0x9b	-	cl = B(::bof3::Img(0x8031FB));
-site	src/game/shop/shared_list.cpp	682	base_offset	-	0x8031FD	0x8031fd	data	game	engine	base_helper	WindowRecords+0x9d	-	if (B(::bof3::Img(0x8031FD)) != 0) return;
-site	src/game/shop/shared_list.cpp	685	base_offset	-	0x8031FC	0x8031fc	data	game	engine	base_helper	WindowRecords+0x9c	-	if (B(::bof3::Img(0x8031FC)) == 0xFF) {
-site	src/game/shop/shared_list.cpp	686	at_global	-	field_s::at::kSharedList	0x904574	data	game	engine	base_helper	-	-	if (B(::bof3::Img(field_s::at::kSharedList) + cl) != 0) {
-site	src/game/shop/shared_list.cpp	688	base_offset	-	0x8031FB	0x8031fb	data	game	engine	base_helper	WindowRecords+0x9b	-	B(::bof3::Img(0x8031FC)) = B(::bof3::Img(0x8031FB));
-site	src/game/shop/shared_list.cpp	688	base_offset	-	0x8031FC	0x8031fc	data	game	engine	base_helper	WindowRecords+0x9c	-	B(::bof3::Img(0x8031FC)) = B(::bof3::Img(0x8031FB));
-site	src/game/shop/shared_list.cpp	695	base_offset	-	0x8031FC	0x8031fc	data	game	engine	base_helper	WindowRecords+0x9c	-	const U first = B(::bof3::Img(0x8031FC));
-site	src/game/shop/shared_list.cpp	696	base_offset	-	0x8031FC	0x8031fc	data	game	engine	base_helper	WindowRecords+0x9c	-	B(::bof3::Img(0x8031FC)) = 0xFF;
-site	src/game/shop/shared_list.cpp	697	at_global	-	field_s::at::kSharedList	0x904574	data	game	engine	base_helper	-	-	const unsigned char a = B(::bof3::Img(field_s::at::kSharedList) + first);
-site	src/game/shop/shared_list.cpp	698	base_offset	-	0x8031FB	0x8031fb	data	game	engine	base_helper	WindowRecords+0x9b	-	const U second = B(::bof3::Img(0x8031FB));
-site	src/game/shop/shared_list.cpp	699	at_global	-	field_s::at::kSharedList	0x904574	data	game	engine	base_helper	-	-	B(::bof3::Img(field_s::at::kSharedList) + first) = B(::bof3::Img(field_s::at::kSharedList) + second);
-site	src/game/shop/shared_list.cpp	699	at_global	-	field_s::at::kSharedList	0x904574	data	game	engine	base_helper	-	-	B(::bof3::Img(field_s::at::kSharedList) + first) = B(::bof3::Img(field_s::at::kSharedList) + second);
-site	src/game/shop/shared_list.cpp	700	at_global	-	field_s::at::kSharedList	0x904574	data	game	engine	base_helper	-	-	B(::bof3::Img(field_s::at::kSharedList) + second) = a;
-site	src/game/shop/shared_list.cpp	705	base_offset	-	0x8031FC	0x8031fc	data	game	engine	base_helper	WindowRecords+0x9c	-	if (B(::bof3::Img(0x8031FC)) != 0xFF) {
-site	src/game/shop/shared_list.cpp	706	base_offset	-	0x8031FC	0x8031fc	data	game	engine	base_helper	WindowRecords+0x9c	-	B(::bof3::Img(0x8031FC)) = 0xFF;
-site	src/game/shop/shared_list.cpp	709	base_offset	-	0x80321F	0x80321f	data	game	engine	base_helper	WindowRecords+0xbf	-	B(::bof3::Img(0x80321F)) = 0xFF;
-site	src/game/shop/shared_list.cpp	719	at_global	-	shop_states2::at::kCounter	0x929f04	data	game	engine	base_helper	-	-	const U c = (ByteShopStates2(::bof3::Img(shop_states2::at::kCounter.v)) - 1) & 0xFF;
-site	src/game/shop/shared_list.cpp	720	at_global	-	shop_states2::at::kCounter	0x929f04	data	game	engine	base_helper	-	-	PutByteShopStates2(::bof3::Img(shop_states2::at::kCounter.v), c);
-site	src/game/shop/shared_list.cpp	746	at_global	-	field_s::at::kJoined	0x6bc8bc	data	game	engine	base_helper	-	-	for (unsigned char i = 0; i < n; ++i) B(::bof3::Img(field_s::at::kJoined) + i) = joined[i];
-site	src/game/shop/shared_list.cpp	752	base_offset	-	0x80316A	0x80316a	data	game	engine	base_helper	Window0_ParamA	-	B(::bof3::Img(0x80316A)) = 0;
-site	src/game/shop/shared_list.cpp	759	base_offset	-	0x80318E	0x80318e	data	game	engine	base_helper	Window1_ParamA	-	B(::bof3::Img(0x80318E)) = 4;
-site	src/game/shop/shared_list.cpp	760	base_offset	-	0x80318F	0x80318f	data	game	engine	base_helper	WindowRecords+0x2f	-	B(::bof3::Img(0x80318F)) = 0xFF;
-site	src/game/shop/shared_list.cpp	765	base_offset	-	0x80345E	0x80345e	data	game	engine	base_helper	WindowRecords+0x2fe	-	B(::bof3::Img(0x80345E)) = 4;
-site	src/game/shop/shared_list.cpp	808	at_global	-	field_s::at::kSharedList	0x904574	data	game	engine	base_helper	-	-	const unsigned char* p = At(::bof3::Img(field_s::at::kSharedList) + top);
-site	src/game/shop/shared_list.cpp	814	at_global	-	field_s::at::kAbilityRecords	0x65c4c8	data	game	engine	base_helper	Ability_Records	-	const U record = ::bof3::Img(field_s::at::kAbilityRecords) + 24u * id;
-site	src/game/shop/shared_list.cpp	831	at_global	-	field_s::at::kListTitle	0x664288	data	game	engine	base_helper	-	-	const unsigned char length = SH_CALL(Text_CharCount)(Text(::bof3::Img(field_s::at::kListTitle)));
-site	src/game/shop/shared_list.cpp	832	at_global	-	field_s::at::kListTitle	0x664288	data	game	engine	base_helper	-	-	SH_CALL(Text_DrawAt)(6 * (0xD - static_cast<int>(length)) + w->x, title_y, 0, 0x10, Text(::bof3::Img(field_s::at::kListTitle)));
-site	src/game/shop/shared_list.cpp	833	abs_call	via=SH_AT	field_s::at::kAbilityListCount	0x591ac0	code	game	engine	call	AbilityList_CountSet	-	const U count = SH_AT(U (__cdecl*)(unsigned, unsigned, unsigned), field_s::at::kAbilityListCount.v)(0, 0xFF, 0) & 0xFF;
-site	src/game/shop/shared_list.cpp	834	at_global	-	field_s::at::kFmtCount	0x6639c8	data	game	engine	base_helper	-	-	SH_CALL(Crt_sprintf)(PrintBuf(), Format(::bof3::Img(field_s::at::kFmtCount)), count, 0x80u);
-site	src/game/shop/shared_list.cpp	836	at_global	-	field_s::at::kPiecesA	0x6641e4	data	game	engine	base_helper	-	-	SH_CALL(Menu_DrawPieces)(w->x, w->y, Text(::bof3::Img(field_s::at::kPiecesA)), 1);
-site	src/game/shop/shared_list.cpp	837	at_global	-	field_s::at::kPiecesB	0x6641f0	data	game	engine	base_helper	-	-	SH_CALL(Menu_DrawPieces)(w->x, w->y, Text(::bof3::Img(field_s::at::kPiecesB)), 1);
-site	src/game/shop/shared_list.cpp	848	at_global	-	field_s::at::kSharedList	0x904574	data	game	engine	base_helper	-	-	SH_CALL(Menu_DrawScrollBar)(At(::bof3::Img(field_s::at::kSharedList)), window[0xA], w->x + 0x90, w->y + 0x18, 9, 0x80, 0x74);
-site	src/game/shop/shared_list.cpp	873	at_global	-	field_s::at::kAbilityRecords	0x65c4c8	data	game	engine	base_helper	Ability_Records	-	const U record = ::bof3::Img(field_s::at::kAbilityRecords) + 24u * B(slot);
-site	src/game/shop/shared_list.cpp	887	at_global	-	field_s::at::kPiecesA	0x6641e4	data	game	engine	base_helper	-	-	SH_CALL(Menu_DrawPieces)(w->x, w->y, Text((window[0xD] & 2) ? ::bof3::Img(field_s::at::kPiecesC) : ::bof3::Img(field_s::at::kPiecesA)), 1);
-site	src/game/shop/shared_list.cpp	887	at_global	-	field_s::at::kPiecesC	0x6641fc	data	game	engine	base_helper	-	-	SH_CALL(Menu_DrawPieces)(w->x, w->y, Text((window[0xD] & 2) ? ::bof3::Img(field_s::at::kPiecesC) : ::bof3::Img(field_s::at::kPiecesA)), 1);
-site	src/game/shop/shared_list.cpp	888	at_global	-	field_s::at::kPiecesD	0x664214	data	game	engine	base_helper	-	-	SH_CALL(Menu_DrawPieces)(w->x - 8, w->y, Text((window[0xD] & 1) ? ::bof3::Img(field_s::at::kPiecesE) : ::bof3::Img(field_s::at::kPiecesD)), 1);
-site	src/game/shop/shared_list.cpp	888	at_global	-	field_s::at::kPiecesE	0x664220	data	game	engine	base_helper	-	-	SH_CALL(Menu_DrawPieces)(w->x - 8, w->y, Text((window[0xD] & 1) ? ::bof3::Img(field_s::at::kPiecesE) : ::bof3::Img(field_s::at::kPiecesD)), 1);
-site	src/game/shop/shared_list.cpp	915	at_global	-	field_s::at::kSharedList	0x904574	data	game	engine	base_helper	-	-	const U e = ::bof3::Img(field_s::at::kSharedList) + i;
-site	src/game/shop/shared_list.cpp	942	at_global	-	field_s::at::kItemLabel	0x66a118	data	game	engine	base_helper	-	-	SH_CALL(Text_DrawAt)(x + 4, y + 4, 0, 0xFF, Text(::bof3::Img(field_s::at::kItemLabel)));
-site	src/game/shop/shared_list.cpp	946	at_global	-	field_s::at::kPiecesF	0x66422c	data	game	engine	base_helper	-	-	SH_CALL(Menu_DrawPieces)(x, y, Text(::bof3::Img(field_s::at::kPiecesF)), 0);
-site	src/game/shop/shared_list.cpp	947	at_global	-	field_s::at::kPiecesG	0x664238	data	game	engine	base_helper	-	-	for (int i = 0; i < 9; ++i) SH_CALL(Menu_DrawPieces)(x + 8 * i, y, Text(::bof3::Img(field_s::at::kPiecesG)), 0);
-site	src/game/shop/shared_list.cpp	948	at_global	-	field_s::at::kPiecesH	0x664244	data	game	engine	base_helper	-	-	SH_CALL(Menu_DrawPieces)(x, y, Text(::bof3::Img(field_s::at::kPiecesH)), 0);
+site	src/game/shop/skill_notes.cpp	68	at_global	-	field_s::at::kPrintBuf	0x904ba0	data	game	engine	base_helper	-	-	char* PrintBuf() { return reinterpret_cast<char*>(At(::bof3::Img(field_s::at::kPrintBuf))); }
+site	src/game/shop/skill_notes.cpp	95	abs_call	via=SH_AT	field_s::at::kSwapBytes	0x58bd50	code	game	engine	call	FieldMenu_SwapBytes	-	void SwapBytes(U a, U b) { SH_AT(void (__cdecl*)(unsigned char*, unsigned char*), field_s::at::kSwapBytes.v)(At(a), At(b)); }
+site	src/game/shop/skill_notes.cpp	106	base_offset	-	0x8031B2	0x8031b2	data	game	engine	base_helper	WindowRecords+0x52	-	B(::bof3::Img(0x8031B2)) = rec;
+site	src/game/shop/skill_notes.cpp	107	base_offset	-	0x8031D6	0x8031d6	data	game	engine	base_helper	WindowRecords+0x76	-	B(::bof3::Img(0x8031D6)) = rec;
+site	src/game/shop/skill_notes.cpp	116	base_offset	-	0x8031D7	0x8031d7	data	game	engine	base_helper	WindowRecords+0x77	-	B(::bof3::Img(0x8031D7)) = 0;
+site	src/game/shop/skill_notes.cpp	117	base_offset	-	0x8031D8	0x8031d8	data	game	engine	base_helper	WindowRecords+0x78	-	B(::bof3::Img(0x8031D8)) = 0xFF;
+site	src/game/shop/skill_notes.cpp	118	base_offset	-	0x8031D9	0x8031d9	data	game	engine	base_helper	WindowRecords+0x79	-	B(::bof3::Img(0x8031D9)) = 0;
+site	src/game/shop/skill_notes.cpp	185	at_global	-	field_s::at::kSkillNotes	0x904574	data	game	engine	base_helper	-	-	const U e = ::bof3::Img(field_s::at::kSkillNotes) + i;
+site	src/game/shop/skill_notes.cpp	190	at_global	-	field_s::at::kAbilityRecords	0x65c4c8	data	game	engine	base_helper	Ability_Records	-	if (swap(B(::bof3::Img(field_s::at::kAbilityRecords) + 24u * a + 0x12), B(::bof3::Img(field_s::at::kAbilityRecords) + 24u * b + 0x12))) SwapBytes(e, e + 1);
+site	src/game/shop/skill_notes.cpp	190	at_global	-	field_s::at::kAbilityRecords	0x65c4c8	data	game	engine	base_helper	Ability_Records	-	if (swap(B(::bof3::Img(field_s::at::kAbilityRecords) + 24u * a + 0x12), B(::bof3::Img(field_s::at::kAbilityRecords) + 24u * b + 0x12))) SwapBytes(e, e + 1);
+site	src/game/shop/skill_notes.cpp	254	base_offset	-	0x80318F	0x80318f	data	game	engine	base_helper	WindowRecords+0x2f	-	B(::bof3::Img(0x80318F)) = 0xFF;
+site	src/game/shop/skill_notes.cpp	255	base_offset	-	0x803170	0x803170	data	game	engine	base_helper	Window0_Arrows	-	SetW(::bof3::Img(0x803170), choice + 0x73);
+site	src/game/shop/skill_notes.cpp	257	base_offset	-	0x803188	0x803188	data	game	engine	base_helper	WindowRecords+0x28	-	const U x = 48 * choice + L(::bof3::Img(0x803188));
+site	src/game/shop/skill_notes.cpp	284	at_global	-	field_s::at::kJoined	0x6bc8bc	data	game	engine	base_helper	-	-	const unsigned char first = B(::bof3::Img(field_s::at::kJoined));
+site	src/game/shop/skill_notes.cpp	292	base_offset	-	0x8031B2	0x8031b2	data	game	engine	base_helper	WindowRecords+0x52	-	B(::bof3::Img(0x8031B2)) = first;
+site	src/game/shop/skill_notes.cpp	298	base_offset	-	0x8031D6	0x8031d6	data	game	engine	base_helper	WindowRecords+0x76	-	B(::bof3::Img(0x8031D6)) = first;
+site	src/game/shop/skill_notes.cpp	299	base_offset	-	0x8031D7	0x8031d7	data	game	engine	base_helper	WindowRecords+0x77	-	B(::bof3::Img(0x8031D7)) = 0;
+site	src/game/shop/skill_notes.cpp	300	base_offset	-	0x8031D8	0x8031d8	data	game	engine	base_helper	WindowRecords+0x78	-	B(::bof3::Img(0x8031D8)) = 0xFF;
+site	src/game/shop/skill_notes.cpp	301	base_offset	-	0x8031D9	0x8031d9	data	game	engine	base_helper	WindowRecords+0x79	-	B(::bof3::Img(0x8031D9)) = 0;
+site	src/game/shop/skill_notes.cpp	307	base_offset	-	0x80318F	0x80318f	data	game	engine	base_helper	WindowRecords+0x2f	-	B(::bof3::Img(0x80318F)) = static_cast<unsigned char>(SkillNotes_Choice);
+site	src/game/shop/skill_notes.cpp	308	at_global	-	field_s::at::kTimer	0x929f04	data	game	engine	base_helper	-	-	B(::bof3::Img(field_s::at::kTimer)) = 5;
+site	src/game/shop/skill_notes.cpp	320	base_offset	-	0x8031FA	0x8031fa	data	game	engine	base_helper	Window4_Index	-	B(::bof3::Img(0x8031FA)) = 0;
+site	src/game/shop/skill_notes.cpp	321	base_offset	-	0x8031FB	0x8031fb	data	game	engine	base_helper	WindowRecords+0x9b	-	B(::bof3::Img(0x8031FB)) = 0;
+site	src/game/shop/skill_notes.cpp	322	base_offset	-	0x8031FC	0x8031fc	data	game	engine	base_helper	WindowRecords+0x9c	-	B(::bof3::Img(0x8031FC)) = 0xFF;
+site	src/game/shop/skill_notes.cpp	323	base_offset	-	0x8031FD	0x8031fd	data	game	engine	base_helper	WindowRecords+0x9d	-	B(::bof3::Img(0x8031FD)) = 0;
+site	src/game/shop/skill_notes.cpp	327	base_offset	-	0x80318F	0x80318f	data	game	engine	base_helper	WindowRecords+0x2f	-	B(::bof3::Img(0x80318F)) = static_cast<unsigned char>(SkillNotes_Choice);
+site	src/game/shop/skill_notes.cpp	329	at_global	-	field_s::at::kTimer	0x929f04	data	game	engine	base_helper	-	-	B(::bof3::Img(field_s::at::kTimer)) = 5;
+site	src/game/shop/skill_notes.cpp	339	at_global	-	field_s::at::kTimer	0x929f04	data	game	engine	base_helper	-	-	B(::bof3::Img(field_s::at::kTimer)) = 5;
+site	src/game/shop/skill_notes.cpp	356	at_global	-	field_s::at::kPressed	0x7e1bec	data	game	engine	base_helper	Input_Pressed	-	U pressed = L(::bof3::Img(field_s::at::kPressed));
+site	src/game/shop/skill_notes.cpp	357	base_offset	-	0x803170	0x803170	data	game	engine	base_helper	Window0_Arrows	-	SetW(::bof3::Img(0x803170), 0x36);
+site	src/game/shop/skill_notes.cpp	364	at_global	-	field_s::at::kPressed	0x7e1bec	data	game	engine	base_helper	Input_Pressed	-	pressed = L(::bof3::Img(field_s::at::kPressed));
+site	src/game/shop/skill_notes.cpp	372	at_global	-	field_s::at::kJoined	0x6bc8bc	data	game	engine	base_helper	-	-	const unsigned char rec = B(::bof3::Img(field_s::at::kJoined) + FieldS_PickIndex);
+site	src/game/shop/skill_notes.cpp	388	at_global	-	field_s::at::kTimer	0x929f04	data	game	engine	base_helper	-	-	const auto t = static_cast<unsigned char>(B(::bof3::Img(field_s::at::kTimer)) - 1);
+site	src/game/shop/skill_notes.cpp	389	at_global	-	field_s::at::kTimer	0x929f04	data	game	engine	base_helper	-	-	B(::bof3::Img(field_s::at::kTimer)) = t;
+site	src/game/shop/skill_notes.cpp	407	at_global	-	field_s::at::kJoined	0x6bc8bc	data	game	engine	base_helper	-	-	SH_CALL(TextRecord_Set)(0, 8, Rec(B(::bof3::Img(field_s::at::kJoined) + FieldS_PickIndex)));
+site	src/game/shop/skill_notes.cpp	409	base_offset	-	0x803170	0x803170	data	game	engine	base_helper	Window0_Arrows	-	SetW(::bof3::Img(0x803170), 0x75);
+site	src/game/shop/skill_notes.cpp	411	base_offset	-	0x8031D0	0x8031d0	data	game	engine	base_helper	WindowRecords+0x70	-	const U x = L(::bof3::Img(0x8031D0)) + 0x2A;
+site	src/game/shop/skill_notes.cpp	423	base_offset	-	0x8031D9	0x8031d9	data	game	engine	base_helper	WindowRecords+0x79	-	B(::bof3::Img(0x8031D9)) = 0x32;
+site	src/game/shop/skill_notes.cpp	431	base_offset	-	0x8031D9	0x8031d9	data	game	engine	base_helper	WindowRecords+0x79	-	B(::bof3::Img(0x8031D9)) = 0x31;
+site	src/game/shop/skill_notes.cpp	434	at_global	-	field_s::at::kJoined	0x6bc8bc	data	game	engine	base_helper	-	-	const unsigned char rec = B(::bof3::Img(field_s::at::kJoined) + FieldS_PickIndex);
+site	src/game/shop/skill_notes.cpp	435	base_offset	-	0x8031B2	0x8031b2	data	game	engine	base_helper	WindowRecords+0x52	-	B(::bof3::Img(0x8031B2)) = rec;
+site	src/game/shop/skill_notes.cpp	436	base_offset	-	0x8031D6	0x8031d6	data	game	engine	base_helper	WindowRecords+0x76	-	B(::bof3::Img(0x8031D6)) = rec;
+site	src/game/shop/skill_notes.cpp	442	base_offset	-	0x8031FA	0x8031fa	data	game	engine	base_helper	Window4_Index	-	B(::bof3::Img(0x8031FA)) = 0;
+site	src/game/shop/skill_notes.cpp	443	base_offset	-	0x8031FB	0x8031fb	data	game	engine	base_helper	WindowRecords+0x9b	-	B(::bof3::Img(0x8031FB)) = 0;
+site	src/game/shop/skill_notes.cpp	444	base_offset	-	0x8031FD	0x8031fd	data	game	engine	base_helper	WindowRecords+0x9d	-	B(::bof3::Img(0x8031FD)) = 0;
+site	src/game/shop/skill_notes.cpp	446	base_offset	-	0x8031D8	0x8031d8	data	game	engine	base_helper	WindowRecords+0x78	-	B(::bof3::Img(0x8031D8)) = 0xFF;
+site	src/game/shop/skill_notes.cpp	452	base_offset	-	0x8031FC	0x8031fc	data	game	engine	base_helper	WindowRecords+0x9c	-	B(::bof3::Img(0x8031FC)) = 0xFF;
+site	src/game/shop/skill_notes.cpp	480	base_offset	-	0x8031D6	0x8031d6	data	game	engine	base_helper	WindowRecords+0x76	-	const U member_rec = B(::bof3::Img(0x8031D6));
+site	src/game/shop/skill_notes.cpp	481	base_offset	-	0x8031D7	0x8031d7	data	game	engine	base_helper	WindowRecords+0x77	-	unsigned char slot = B(::bof3::Img(0x8031D7));
+site	src/game/shop/skill_notes.cpp	483	at_global	-	field_s::at::kAbilityRecords	0x65c4c8	data	game	engine	base_helper	Ability_Records	-	SetW(::bof3::Img(0x803170), W(::bof3::Img(field_s::at::kAbilityRecords) + 0x16 + 24 * ability));
+site	src/game/shop/skill_notes.cpp	483	base_offset	-	0x803170	0x803170	data	game	engine	base_helper	Window0_Arrows	-	SetW(::bof3::Img(0x803170), W(::bof3::Img(field_s::at::kAbilityRecords) + 0x16 + 24 * ability));
+site	src/game/shop/skill_notes.cpp	485	base_offset	-	0x8031D0	0x8031d0	data	game	engine	base_helper	WindowRecords+0x70	-	const U x = L(::bof3::Img(0x8031D0)) + 7;
+site	src/game/shop/skill_notes.cpp	493	base_offset	-	0x8031D7	0x8031d7	data	game	engine	base_helper	WindowRecords+0x77	-	unsigned char cl = B(::bof3::Img(0x8031D7));
+site	src/game/shop/skill_notes.cpp	497	base_offset	-	0x8031D7	0x8031d7	data	game	engine	base_helper	WindowRecords+0x77	-	B(::bof3::Img(0x8031D7)) = cl;
+site	src/game/shop/skill_notes.cpp	500	base_offset	-	0x8031D7	0x8031d7	data	game	engine	base_helper	WindowRecords+0x77	-	B(::bof3::Img(0x8031D7)) = 0;
+site	src/game/shop/skill_notes.cpp	504	base_offset	-	0x8031D7	0x8031d7	data	game	engine	base_helper	WindowRecords+0x77	-	B(::bof3::Img(0x8031D7)) = cl;
+site	src/game/shop/skill_notes.cpp	507	base_offset	-	0x8031D7	0x8031d7	data	game	engine	base_helper	WindowRecords+0x77	-	B(::bof3::Img(0x8031D7)) = 9;
+site	src/game/shop/skill_notes.cpp	512	base_offset	-	0x8031D7	0x8031d7	data	game	engine	base_helper	WindowRecords+0x77	-	cl = B(::bof3::Img(0x8031D7));
+site	src/game/shop/skill_notes.cpp	514	base_offset	-	0x8031D8	0x8031d8	data	game	engine	base_helper	WindowRecords+0x78	-	B(::bof3::Img(0x8031D8)) = 0xFF;
+site	src/game/shop/skill_notes.cpp	515	base_offset	-	0x8031D6	0x8031d6	data	game	engine	base_helper	WindowRecords+0x76	-	const U cell = RecAddr(B(::bof3::Img(0x8031D6))) + 0x7E + cl;
+site	src/game/shop/skill_notes.cpp	519	base_offset	-	0x8031D7	0x8031d7	data	game	engine	base_helper	WindowRecords+0x77	-	B(::bof3::Img(0x8031D8)) = B(::bof3::Img(0x8031D7));
+site	src/game/shop/skill_notes.cpp	519	base_offset	-	0x8031D8	0x8031d8	data	game	engine	base_helper	WindowRecords+0x78	-	B(::bof3::Img(0x8031D8)) = B(::bof3::Img(0x8031D7));
+site	src/game/shop/skill_notes.cpp	539	base_offset	-	0x8031D8	0x8031d8	data	game	engine	base_helper	WindowRecords+0x78	-	B(::bof3::Img(0x8031D8)) = 0xFF;
+site	src/game/shop/skill_notes.cpp	555	base_offset	-	0x8031FB	0x8031fb	data	game	engine	base_helper	WindowRecords+0x9b	-	const unsigned char cur = B(::bof3::Img(0x8031FB));
+site	src/game/shop/skill_notes.cpp	557	at_global	-	field_s::at::kAbilityRecords	0x65c4c8	data	game	engine	base_helper	Ability_Records	-	SetW(::bof3::Img(0x803170), W(::bof3::Img(field_s::at::kAbilityRecords) + 0x16 + 24u * B(::bof3::Img(field_s::at::kSkillNotes) + cur)));
+site	src/game/shop/skill_notes.cpp	557	at_global	-	field_s::at::kSkillNotes	0x904574	data	game	engine	base_helper	-	-	SetW(::bof3::Img(0x803170), W(::bof3::Img(field_s::at::kAbilityRecords) + 0x16 + 24u * B(::bof3::Img(field_s::at::kSkillNotes) + cur)));
+site	src/game/shop/skill_notes.cpp	557	base_offset	-	0x803170	0x803170	data	game	engine	base_helper	Window0_Arrows	-	SetW(::bof3::Img(0x803170), W(::bof3::Img(field_s::at::kAbilityRecords) + 0x16 + 24u * B(::bof3::Img(field_s::at::kSkillNotes) + cur)));
+site	src/game/shop/skill_notes.cpp	558	base_offset	-	0x8031F4	0x8031f4	data	game	engine	base_helper	WindowRecords+0x94	-	win21->x = L(::bof3::Img(0x8031F4)) + 7;
+site	src/game/shop/skill_notes.cpp	559	base_offset	-	0x8031FA	0x8031fa	data	game	engine	base_helper	Window4_Index	-	win21->y = 13 * (static_cast<U>(cur) - B(::bof3::Img(0x8031FA)) + 2) + static_cast<U>(win4->y);
+site	src/game/shop/skill_notes.cpp	561	base_offset	-	0x8031FB	0x8031fb	data	game	engine	base_helper	WindowRecords+0x9b	-	const unsigned char before = B(::bof3::Img(0x8031FB));
+site	src/game/shop/skill_notes.cpp	562	base_offset	-	0x8031FA	0x8031fa	data	game	engine	base_helper	Window4_Index	-	unsigned char cl = ScrollList(repeat, ::bof3::Img(0x8031FB), ::bof3::Img(0x8031FA), ::bof3::Img(0x8031FD));
+site	src/game/shop/skill_notes.cpp	562	base_offset	-	0x8031FB	0x8031fb	data	game	engine	base_helper	WindowRecords+0x9b	-	unsigned char cl = ScrollList(repeat, ::bof3::Img(0x8031FB), ::bof3::Img(0x8031FA), ::bof3::Img(0x8031FD));
+site	src/game/shop/skill_notes.cpp	562	base_offset	-	0x8031FD	0x8031fd	data	game	engine	base_helper	WindowRecords+0x9d	-	unsigned char cl = ScrollList(repeat, ::bof3::Img(0x8031FB), ::bof3::Img(0x8031FA), ::bof3::Img(0x8031FD));
+site	src/game/shop/skill_notes.cpp	565	base_offset	-	0x8031FB	0x8031fb	data	game	engine	base_helper	WindowRecords+0x9b	-	cl = B(::bof3::Img(0x8031FB));
+site	src/game/shop/skill_notes.cpp	567	base_offset	-	0x8031FD	0x8031fd	data	game	engine	base_helper	WindowRecords+0x9d	-	if (B(::bof3::Img(0x8031FD)) != 0) return;
+site	src/game/shop/skill_notes.cpp	570	base_offset	-	0x8031D6	0x8031d6	data	game	engine	base_helper	WindowRecords+0x76	-	const U slot = RecAddr(B(::bof3::Img(0x8031D6))) + 0x7E + B(::bof3::Img(0x8031D7));
+site	src/game/shop/skill_notes.cpp	570	base_offset	-	0x8031D7	0x8031d7	data	game	engine	base_helper	WindowRecords+0x77	-	const U slot = RecAddr(B(::bof3::Img(0x8031D6))) + 0x7E + B(::bof3::Img(0x8031D7));
+site	src/game/shop/skill_notes.cpp	571	at_global	-	field_s::at::kSkillNotes	0x904574	data	game	engine	base_helper	-	-	const unsigned char entry = B(::bof3::Img(field_s::at::kSkillNotes) + cl);
+site	src/game/shop/skill_notes.cpp	578	at_global	-	field_s::at::kSkillNotes	0x904574	data	game	engine	base_helper	-	-	B(::bof3::Img(field_s::at::kSkillNotes) + B(::bof3::Img(0x8031FB))) = had;
+site	src/game/shop/skill_notes.cpp	578	base_offset	-	0x8031FB	0x8031fb	data	game	engine	base_helper	WindowRecords+0x9b	-	B(::bof3::Img(field_s::at::kSkillNotes) + B(::bof3::Img(0x8031FB))) = had;
+site	src/game/shop/skill_notes.cpp	599	at_global	-	field_s::at::kTimer	0x929f04	data	game	engine	base_helper	-	-	const auto t = static_cast<unsigned char>(B(::bof3::Img(field_s::at::kTimer)) - 1);
+site	src/game/shop/skill_notes.cpp	600	at_global	-	field_s::at::kTimer	0x929f04	data	game	engine	base_helper	-	-	B(::bof3::Img(field_s::at::kTimer)) = t;
+site	src/game/shop/skill_notes.cpp	606	base_offset	-	0x80321E	0x80321e	data	game	engine	base_helper	WindowRecords+0xbe	-	B(::bof3::Img(0x80321E)) = 0;
+site	src/game/shop/skill_notes.cpp	607	base_offset	-	0x80321F	0x80321f	data	game	engine	base_helper	WindowRecords+0xbf	-	B(::bof3::Img(0x80321F)) = 0xFF;
+site	src/game/shop/skill_notes.cpp	623	base_offset	-	0x803170	0x803170	data	game	engine	base_helper	Window0_Arrows	-	SetW(::bof3::Img(0x803170), 0x18);
+site	src/game/shop/skill_notes.cpp	625	base_offset	-	0x80321E	0x80321e	data	game	engine	base_helper	WindowRecords+0xbe	-	win21->y = 16u * B(::bof3::Img(0x80321E)) + static_cast<U>(win5->y) + 0x1A;
+site	src/game/shop/skill_notes.cpp	629	base_offset	-	0x80321E	0x80321e	data	game	engine	base_helper	WindowRecords+0xbe	-	const auto r = static_cast<unsigned char>(B(::bof3::Img(0x80321E)) - 1);
+site	src/game/shop/skill_notes.cpp	630	base_offset	-	0x80321E	0x80321e	data	game	engine	base_helper	WindowRecords+0xbe	-	B(::bof3::Img(0x80321E)) = r;
+site	src/game/shop/skill_notes.cpp	631	base_offset	-	0x80321E	0x80321e	data	game	engine	base_helper	WindowRecords+0xbe	-	if (S8(r) < 0) B(::bof3::Img(0x80321E)) = 2;
+site	src/game/shop/skill_notes.cpp	634	base_offset	-	0x80321E	0x80321e	data	game	engine	base_helper	WindowRecords+0xbe	-	const auto r = static_cast<unsigned char>(B(::bof3::Img(0x80321E)) + 1);
+site	src/game/shop/skill_notes.cpp	635	base_offset	-	0x80321E	0x80321e	data	game	engine	base_helper	WindowRecords+0xbe	-	B(::bof3::Img(0x80321E)) = r;
+site	src/game/shop/skill_notes.cpp	636	base_offset	-	0x80321E	0x80321e	data	game	engine	base_helper	WindowRecords+0xbe	-	if (r > 2) B(::bof3::Img(0x80321E)) = 0;
+site	src/game/shop/skill_notes.cpp	641	base_offset	-	0x80321E	0x80321e	data	game	engine	base_helper	WindowRecords+0xbe	-	const unsigned char row = B(::bof3::Img(0x80321E));
+site	src/game/shop/skill_notes.cpp	643	base_offset	-	0x80321F	0x80321f	data	game	engine	base_helper	WindowRecords+0xbf	-	B(::bof3::Img(0x80321F)) = 0;
+site	src/game/shop/skill_notes.cpp	670	base_offset	-	0x8031FB	0x8031fb	data	game	engine	base_helper	WindowRecords+0x9b	-	const unsigned char cur = B(::bof3::Img(0x8031FB));
+site	src/game/shop/skill_notes.cpp	672	at_global	-	field_s::at::kAbilityRecords	0x65c4c8	data	game	engine	base_helper	Ability_Records	-	SetW(::bof3::Img(0x803170), W(::bof3::Img(field_s::at::kAbilityRecords) + 0x16 + 24u * B(::bof3::Img(field_s::at::kSkillNotes) + cur)));
+site	src/game/shop/skill_notes.cpp	672	at_global	-	field_s::at::kSkillNotes	0x904574	data	game	engine	base_helper	-	-	SetW(::bof3::Img(0x803170), W(::bof3::Img(field_s::at::kAbilityRecords) + 0x16 + 24u * B(::bof3::Img(field_s::at::kSkillNotes) + cur)));
+site	src/game/shop/skill_notes.cpp	672	base_offset	-	0x803170	0x803170	data	game	engine	base_helper	Window0_Arrows	-	SetW(::bof3::Img(0x803170), W(::bof3::Img(field_s::at::kAbilityRecords) + 0x16 + 24u * B(::bof3::Img(field_s::at::kSkillNotes) + cur)));
+site	src/game/shop/skill_notes.cpp	674	base_offset	-	0x8031FA	0x8031fa	data	game	engine	base_helper	Window4_Index	-	win21->y = 13 * (static_cast<U>(cur) - B(::bof3::Img(0x8031FA)) + 2) + static_cast<U>(win4->y);
+site	src/game/shop/skill_notes.cpp	676	base_offset	-	0x8031FB	0x8031fb	data	game	engine	base_helper	WindowRecords+0x9b	-	const unsigned char before = B(::bof3::Img(0x8031FB));
+site	src/game/shop/skill_notes.cpp	677	base_offset	-	0x8031FA	0x8031fa	data	game	engine	base_helper	Window4_Index	-	unsigned char cl = ScrollList(repeat, ::bof3::Img(0x8031FB), ::bof3::Img(0x8031FA), ::bof3::Img(0x8031FD));
+site	src/game/shop/skill_notes.cpp	677	base_offset	-	0x8031FB	0x8031fb	data	game	engine	base_helper	WindowRecords+0x9b	-	unsigned char cl = ScrollList(repeat, ::bof3::Img(0x8031FB), ::bof3::Img(0x8031FA), ::bof3::Img(0x8031FD));
+site	src/game/shop/skill_notes.cpp	677	base_offset	-	0x8031FD	0x8031fd	data	game	engine	base_helper	WindowRecords+0x9d	-	unsigned char cl = ScrollList(repeat, ::bof3::Img(0x8031FB), ::bof3::Img(0x8031FA), ::bof3::Img(0x8031FD));
+site	src/game/shop/skill_notes.cpp	680	base_offset	-	0x8031FB	0x8031fb	data	game	engine	base_helper	WindowRecords+0x9b	-	cl = B(::bof3::Img(0x8031FB));
+site	src/game/shop/skill_notes.cpp	682	base_offset	-	0x8031FD	0x8031fd	data	game	engine	base_helper	WindowRecords+0x9d	-	if (B(::bof3::Img(0x8031FD)) != 0) return;
+site	src/game/shop/skill_notes.cpp	685	base_offset	-	0x8031FC	0x8031fc	data	game	engine	base_helper	WindowRecords+0x9c	-	if (B(::bof3::Img(0x8031FC)) == 0xFF) {
+site	src/game/shop/skill_notes.cpp	686	at_global	-	field_s::at::kSkillNotes	0x904574	data	game	engine	base_helper	-	-	if (B(::bof3::Img(field_s::at::kSkillNotes) + cl) != 0) {
+site	src/game/shop/skill_notes.cpp	688	base_offset	-	0x8031FB	0x8031fb	data	game	engine	base_helper	WindowRecords+0x9b	-	B(::bof3::Img(0x8031FC)) = B(::bof3::Img(0x8031FB));
+site	src/game/shop/skill_notes.cpp	688	base_offset	-	0x8031FC	0x8031fc	data	game	engine	base_helper	WindowRecords+0x9c	-	B(::bof3::Img(0x8031FC)) = B(::bof3::Img(0x8031FB));
+site	src/game/shop/skill_notes.cpp	695	base_offset	-	0x8031FC	0x8031fc	data	game	engine	base_helper	WindowRecords+0x9c	-	const U first = B(::bof3::Img(0x8031FC));
+site	src/game/shop/skill_notes.cpp	696	base_offset	-	0x8031FC	0x8031fc	data	game	engine	base_helper	WindowRecords+0x9c	-	B(::bof3::Img(0x8031FC)) = 0xFF;
+site	src/game/shop/skill_notes.cpp	697	at_global	-	field_s::at::kSkillNotes	0x904574	data	game	engine	base_helper	-	-	const unsigned char a = B(::bof3::Img(field_s::at::kSkillNotes) + first);
+site	src/game/shop/skill_notes.cpp	698	base_offset	-	0x8031FB	0x8031fb	data	game	engine	base_helper	WindowRecords+0x9b	-	const U second = B(::bof3::Img(0x8031FB));
+site	src/game/shop/skill_notes.cpp	699	at_global	-	field_s::at::kSkillNotes	0x904574	data	game	engine	base_helper	-	-	B(::bof3::Img(field_s::at::kSkillNotes) + first) = B(::bof3::Img(field_s::at::kSkillNotes) + second);
+site	src/game/shop/skill_notes.cpp	699	at_global	-	field_s::at::kSkillNotes	0x904574	data	game	engine	base_helper	-	-	B(::bof3::Img(field_s::at::kSkillNotes) + first) = B(::bof3::Img(field_s::at::kSkillNotes) + second);
+site	src/game/shop/skill_notes.cpp	700	at_global	-	field_s::at::kSkillNotes	0x904574	data	game	engine	base_helper	-	-	B(::bof3::Img(field_s::at::kSkillNotes) + second) = a;
+site	src/game/shop/skill_notes.cpp	705	base_offset	-	0x8031FC	0x8031fc	data	game	engine	base_helper	WindowRecords+0x9c	-	if (B(::bof3::Img(0x8031FC)) != 0xFF) {
+site	src/game/shop/skill_notes.cpp	706	base_offset	-	0x8031FC	0x8031fc	data	game	engine	base_helper	WindowRecords+0x9c	-	B(::bof3::Img(0x8031FC)) = 0xFF;
+site	src/game/shop/skill_notes.cpp	709	base_offset	-	0x80321F	0x80321f	data	game	engine	base_helper	WindowRecords+0xbf	-	B(::bof3::Img(0x80321F)) = 0xFF;
+site	src/game/shop/skill_notes.cpp	719	at_global	-	shop_states2::at::kCounter	0x929f04	data	game	engine	base_helper	-	-	const U c = (ByteShopStates2(::bof3::Img(shop_states2::at::kCounter.v)) - 1) & 0xFF;
+site	src/game/shop/skill_notes.cpp	720	at_global	-	shop_states2::at::kCounter	0x929f04	data	game	engine	base_helper	-	-	PutByteShopStates2(::bof3::Img(shop_states2::at::kCounter.v), c);
+site	src/game/shop/skill_notes.cpp	746	at_global	-	field_s::at::kJoined	0x6bc8bc	data	game	engine	base_helper	-	-	for (unsigned char i = 0; i < n; ++i) B(::bof3::Img(field_s::at::kJoined) + i) = joined[i];
+site	src/game/shop/skill_notes.cpp	752	base_offset	-	0x80316A	0x80316a	data	game	engine	base_helper	Window0_ParamA	-	B(::bof3::Img(0x80316A)) = 0;
+site	src/game/shop/skill_notes.cpp	759	base_offset	-	0x80318E	0x80318e	data	game	engine	base_helper	Window1_ParamA	-	B(::bof3::Img(0x80318E)) = 4;
+site	src/game/shop/skill_notes.cpp	760	base_offset	-	0x80318F	0x80318f	data	game	engine	base_helper	WindowRecords+0x2f	-	B(::bof3::Img(0x80318F)) = 0xFF;
+site	src/game/shop/skill_notes.cpp	765	base_offset	-	0x80345E	0x80345e	data	game	engine	base_helper	WindowRecords+0x2fe	-	B(::bof3::Img(0x80345E)) = 4;
+site	src/game/shop/skill_notes.cpp	808	at_global	-	field_s::at::kSkillNotes	0x904574	data	game	engine	base_helper	-	-	const unsigned char* p = At(::bof3::Img(field_s::at::kSkillNotes) + top);
+site	src/game/shop/skill_notes.cpp	814	at_global	-	field_s::at::kAbilityRecords	0x65c4c8	data	game	engine	base_helper	Ability_Records	-	const U record = ::bof3::Img(field_s::at::kAbilityRecords) + 24u * id;
+site	src/game/shop/skill_notes.cpp	831	at_global	-	field_s::at::kListTitle	0x664288	data	game	engine	base_helper	-	-	const unsigned char length = SH_CALL(Text_CharCount)(Text(::bof3::Img(field_s::at::kListTitle)));
+site	src/game/shop/skill_notes.cpp	832	at_global	-	field_s::at::kListTitle	0x664288	data	game	engine	base_helper	-	-	SH_CALL(Text_DrawAt)(6 * (0xD - static_cast<int>(length)) + w->x, title_y, 0, 0x10, Text(::bof3::Img(field_s::at::kListTitle)));
+site	src/game/shop/skill_notes.cpp	833	abs_call	via=SH_AT	field_s::at::kAbilityListCount	0x591ac0	code	game	engine	call	AbilityList_CountSet	-	const U count = SH_AT(U (__cdecl*)(unsigned, unsigned, unsigned), field_s::at::kAbilityListCount.v)(0, 0xFF, 0) & 0xFF;
+site	src/game/shop/skill_notes.cpp	834	at_global	-	field_s::at::kFmtCount	0x6639c8	data	game	engine	base_helper	-	-	SH_CALL(Crt_sprintf)(PrintBuf(), Format(::bof3::Img(field_s::at::kFmtCount)), count, 0x80u);
+site	src/game/shop/skill_notes.cpp	836	at_global	-	field_s::at::kPiecesA	0x6641e4	data	game	engine	base_helper	-	-	SH_CALL(Menu_DrawPieces)(w->x, w->y, Text(::bof3::Img(field_s::at::kPiecesA)), 1);
+site	src/game/shop/skill_notes.cpp	837	at_global	-	field_s::at::kPiecesB	0x6641f0	data	game	engine	base_helper	-	-	SH_CALL(Menu_DrawPieces)(w->x, w->y, Text(::bof3::Img(field_s::at::kPiecesB)), 1);
+site	src/game/shop/skill_notes.cpp	848	at_global	-	field_s::at::kSkillNotes	0x904574	data	game	engine	base_helper	-	-	SH_CALL(Menu_DrawScrollBar)(At(::bof3::Img(field_s::at::kSkillNotes)), window[0xA], w->x + 0x90, w->y + 0x18, 9, 0x80, 0x74);
+site	src/game/shop/skill_notes.cpp	873	at_global	-	field_s::at::kAbilityRecords	0x65c4c8	data	game	engine	base_helper	Ability_Records	-	const U record = ::bof3::Img(field_s::at::kAbilityRecords) + 24u * B(slot);
+site	src/game/shop/skill_notes.cpp	887	at_global	-	field_s::at::kPiecesA	0x6641e4	data	game	engine	base_helper	-	-	SH_CALL(Menu_DrawPieces)(w->x, w->y, Text((window[0xD] & 2) ? ::bof3::Img(field_s::at::kPiecesC) : ::bof3::Img(field_s::at::kPiecesA)), 1);
+site	src/game/shop/skill_notes.cpp	887	at_global	-	field_s::at::kPiecesC	0x6641fc	data	game	engine	base_helper	-	-	SH_CALL(Menu_DrawPieces)(w->x, w->y, Text((window[0xD] & 2) ? ::bof3::Img(field_s::at::kPiecesC) : ::bof3::Img(field_s::at::kPiecesA)), 1);
+site	src/game/shop/skill_notes.cpp	888	at_global	-	field_s::at::kPiecesD	0x664214	data	game	engine	base_helper	-	-	SH_CALL(Menu_DrawPieces)(w->x - 8, w->y, Text((window[0xD] & 1) ? ::bof3::Img(field_s::at::kPiecesE) : ::bof3::Img(field_s::at::kPiecesD)), 1);
+site	src/game/shop/skill_notes.cpp	888	at_global	-	field_s::at::kPiecesE	0x664220	data	game	engine	base_helper	-	-	SH_CALL(Menu_DrawPieces)(w->x - 8, w->y, Text((window[0xD] & 1) ? ::bof3::Img(field_s::at::kPiecesE) : ::bof3::Img(field_s::at::kPiecesD)), 1);
+site	src/game/shop/skill_notes.cpp	915	at_global	-	field_s::at::kSkillNotes	0x904574	data	game	engine	base_helper	-	-	const U e = ::bof3::Img(field_s::at::kSkillNotes) + i;
+site	src/game/shop/skill_notes.cpp	942	at_global	-	field_s::at::kItemLabel	0x66a118	data	game	engine	base_helper	-	-	SH_CALL(Text_DrawAt)(x + 4, y + 4, 0, 0xFF, Text(::bof3::Img(field_s::at::kItemLabel)));
+site	src/game/shop/skill_notes.cpp	946	at_global	-	field_s::at::kPiecesF	0x66422c	data	game	engine	base_helper	-	-	SH_CALL(Menu_DrawPieces)(x, y, Text(::bof3::Img(field_s::at::kPiecesF)), 0);
+site	src/game/shop/skill_notes.cpp	947	at_global	-	field_s::at::kPiecesG	0x664238	data	game	engine	base_helper	-	-	for (int i = 0; i < 9; ++i) SH_CALL(Menu_DrawPieces)(x + 8 * i, y, Text(::bof3::Img(field_s::at::kPiecesG)), 0);
+site	src/game/shop/skill_notes.cpp	948	at_global	-	field_s::at::kPiecesH	0x664244	data	game	engine	base_helper	-	-	SH_CALL(Menu_DrawPieces)(x, y, Text(::bof3::Img(field_s::at::kPiecesH)), 0);
 site	src/game/shop/shop_mode.cpp	128	at_global	-	shop_states::at::kShopKind	0x929ec2	data	game	ui	base_helper	-	-	BattleE1_Mode = static_cast<unsigned char>(BShopStates(::bof3::Img(shop_states::at::kShopKind.v)) + 2);
 site	src/game/shop/shop_mode.cpp	131	at_global	-	shop_states::at::kSpriteCurrent	0x937f88	data	game	ui	base_helper	Sprite_Current	-	PutLong(::bof3::Img(shop_states::at::kSpriteCurrent.v), Addr(o));
 site	src/game/shop/shop_mode.cpp	145	at_global	-	shop_states::at::kCount	0x929f04	data	game	ui	base_helper	-	-	BShopStates(::bof3::Img(shop_states::at::kCount.v)) = 6;
@@ -18038,7 +18038,7 @@ site	src/game/shop/shop_win_2.cpp	634	at_global	-	rest_2h::at::kMasterTitle	0x66
 site	src/game/shop/shop_win_2.cpp	635	at_global	-	rest_2h::at::kMasterPiecesA	0x66b3b8	data	game	ui	base_helper	-	-	Pieces(XRest2h(w), YRest2h(w), ::bof3::Img(rest_2h::at::kMasterPiecesA.v));
 site	src/game/shop/shop_win_2.cpp	636	at_global	-	rest_2h::at::kMasterPiecesB	0x66b3c4	data	game	ui	base_helper	-	-	Pieces(XRest2h(w), YRest2h(w), ::bof3::Img(rest_2h::at::kMasterPiecesB.v));
 site	src/game/shop/shop_win_2.cpp	669	at_global	-	rest_2h::at::kRequirements	0x66b424	data	game	ui	base_helper	MasterWin_Requirements	-	const unsigned char* p = AtRest2h(LRest2h(::bof3::Img(rest_2h::at::kRequirements.v) + 4 * k));
-site	src/game/shop/shop_win_2.cpp	686	at_global	-	rest_2h::at::kSharedList	0x904574	data	game	ui	base_helper	-	-	if (BRest2h(::bof3::Img(rest_2h::at::kSharedList.v) + j) == s) return 1;
+site	src/game/shop/shop_win_2.cpp	686	at_global	-	rest_2h::at::kSkillNotes	0x904574	data	game	ui	base_helper	-	-	if (BRest2h(::bof3::Img(rest_2h::at::kSkillNotes.v) + j) == s) return 1;
 site	src/game/shop/shop_win_2.cpp	730	at_global	-	rest_2h::at::kPupilLabel	0x66a1f8	data	game	ui	base_helper	-	-	SH_CALL(Text_DrawAt)(XRest2h(w) - 0x20, YRest2h(w) + 4, 0, 0xFF, TextRest2h(::bof3::Img(rest_2h::at::kPupilLabel.v)));
 site	src/game/shop/shop_win_2.cpp	744	at_global	-	rest_2h::at::kPortraitCells	0x66b470	data	game	ui	base_helper	-	-	const unsigned char* const cell = AtRest2h(::bof3::Img(rest_2h::at::kPortraitCells.v) + 4 * k);
 site	src/game/shop_states2_callees.h	26	const_def	literal	at::kState	0x929f01	data	game	ui	at	FieldS_State	-	constexpr ::bof3::image::Va kState{0x929F01};
@@ -19600,8 +19600,8 @@ site	src/input/button_tests.cpp	84	code_literal	literal	0x451290	0x451290	code	p
 site	src/input/button_tests.cpp	85	code_literal	literal	0x45FE90	0x45fe90	code	platform	input	init	CommuItem_Choose	symbol	{" ", 0x45FE90, 0xF00C},
 site	src/input/button_tests.cpp	86	code_literal	literal	0x5827F0	0x5827f0	code	platform	input	init	ShopTrade_SellList	symbol	{" ", 0x5827F0, 0xF00C},
 site	src/input/button_tests.cpp	87	code_literal	literal	0x5833E0	0x5833e0	code	platform	input	init	MasterList_Choose	symbol	{" ", 0x5833E0, 0xF00C},
-site	src/input/button_tests.cpp	88	code_literal	literal	0x5849B0	0x5849b0	code	platform	input	init	SharedList_PickShared	symbol	{" ", 0x5849B0, 0x500C},
-site	src/input/button_tests.cpp	89	code_literal	literal	0x584D30	0x584d30	code	platform	input	init	SharedList_Arrange	symbol	{" ", 0x584D30, 0x500C},
+site	src/input/button_tests.cpp	88	code_literal	literal	0x5849B0	0x5849b0	code	platform	input	init	SkillNotes_PickShared	symbol	{" ", 0x5849B0, 0x500C},
+site	src/input/button_tests.cpp	89	code_literal	literal	0x584D30	0x584d30	code	platform	input	init	SkillNotes_Arrange	symbol	{" ", 0x584D30, 0x500C},
 site	src/input/button_tests.cpp	90	code_literal	literal	0x58AD30	0x58ad30	code	platform	input	init	FieldItems_List	symbol	{" ", 0x58AD30, 0xF00C},
 site	src/input/button_tests.cpp	91	code_literal	literal	0x58B1D0	0x58b1d0	code	platform	input	init	FieldItems_ArrangeCategory	symbol	{" ", 0x58B1D0, 0xF00C},
 site	src/input/button_tests.cpp	92	code_literal	literal	0x58B4B0	0x58b4b0	code	platform	input	init	FieldItems_ArrangeMove	symbol	{" ", 0x58B4B0, 0x500C},
@@ -20362,7 +20362,7 @@ range	src/game/boss_harness.cpp	1374	range_cmp	>=	Shape::kStep	0x904aa1	data	fuz
 range	src/game/boss_harness_eh.cpp	131	addr_eq	==	0x598DC0	0x598dc0	code	fuzz	const U aim = g_control == 5 && base == 0x598DC0 && had == 0x598E10 ? 0x598E50 : had;
 range	src/game/boss_harness_eh.cpp	131	addr_eq	==	0x598E10	0x598e10	code	fuzz	const U aim = g_control == 5 && base == 0x598DC0 && had == 0x598E10 ? 0x598E50 : had;
 range	src/game/boss_harness_eh.cpp	167	addr_eq	==	kTarget	0x904b44	data	fuzz	if (k == kTarget) {
-range	src/game/community/rest_4a_fuzz.cpp	324	range_cmp	<=	Rest4a_StampLevelDark_addr	0x9046c4	data	fuzz	for (U s = Rest4a_StampGrow_addr; s <= Rest4a_StampLevelDark_addr; s += 4) SetUL(Mem(s), nearClock());
+range	src/game/community/rest_4a_fuzz.cpp	324	range_cmp	<=	Commu_StampJobs_addr	0x9046c4	data	fuzz	for (U s = Commu_StampGrow_addr; s <= Commu_StampJobs_addr; s += 4) SetUL(Mem(s), nearClock());
 range	src/game/community/rest_4a_fuzz.cpp	553	addr_eq	case	kMood	0x9046ca	data	fuzz	case kMood: byte(0, PickOf(0, 1, 2, 3, 5, 0x13, 0x14, 0x15, sh::Next() % 0x19)); break;
 range	src/game/community/rest_4b_fuzz.cpp	492	addr_eq	case	0x457120	0x457120	code	fuzz	case 0x457120: {
 range	src/game/community/rest_4b_fuzz.cpp	500	addr_eq	case	0x456E80	0x456e80	code	fuzz	case 0x456E80:
@@ -27858,12 +27858,12 @@ file	src/game/shop/rest_2h_fuzz.cpp	fuzz	rest	module_const	1
 file	src/game/shop/rest_2h_fuzz.cpp	fuzz	rest	ptr_sub	1
 file	src/game/shop/rest_2h_fuzz.cpp	fuzz	rest	range_cmp	1
 file	src/game/shop/rest_2h_fuzz.cpp	fuzz	rest	raw_literal	7
-file	src/game/shop/shared_list.cpp	game	engine	abs_call	2
-file	src/game/shop/shared_list.cpp	game	engine	accessor	109
-file	src/game/shop/shared_list.cpp	game	engine	accessor_addr	7
-file	src/game/shop/shared_list.cpp	game	engine	at_global	50
-file	src/game/shop/shared_list.cpp	game	engine	base_offset	93
-file	src/game/shop/shared_list.cpp	game	engine	inject	22
+file	src/game/shop/skill_notes.cpp	game	engine	abs_call	2
+file	src/game/shop/skill_notes.cpp	game	engine	accessor	109
+file	src/game/shop/skill_notes.cpp	game	engine	accessor_addr	7
+file	src/game/shop/skill_notes.cpp	game	engine	at_global	50
+file	src/game/shop/skill_notes.cpp	game	engine	base_offset	93
+file	src/game/shop/skill_notes.cpp	game	engine	inject	22
 file	src/game/shop/shop_mode.cpp	game	ui	accessor	19
 file	src/game/shop/shop_mode.cpp	game	ui	accessor_addr	4
 file	src/game/shop/shop_mode.cpp	game	ui	at_global	5

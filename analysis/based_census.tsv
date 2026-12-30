@@ -2865,9 +2865,9 @@ site	src/game/menu/item_trade.cpp	223	widen_use	CodeFn	code	-	src/common/code_wo
 site	src/game/menu/item_trade.cpp	224	widen_use	Wide	word	-	src/common/image_base.h	-	else return Wide(T, address);
 site	src/game/menu/item_trade.cpp	256	widen_use	CodeFn	code	-	src/common/code_word.h	-	template <typename T> T As(std::uint32_t address) { return CodeFn(T, address); }
 site	src/game/menu/item_trade.cpp	317	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(Handler, ItemTrade_States[state])();
-site	src/game/menu/item_trade.cpp	325	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(Handler, CodeAtFieldE2(::bof3::Img(ItemTrade_OpenSteps_addr), Effect1g_TradeStep, " "))();
-site	src/game/menu/item_trade.cpp	356	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(Handler, CodeAtFieldE2(::bof3::Img(ItemTrade_RunSteps_addr), Effect1g_TradeStep, " "))();
-site	src/game/menu/item_trade.cpp	573	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(Handler, CodeAt(::bof3::Img(ItemTrade_LeaveSteps_addr), Effect1g_TradeStep, " "))();
+site	src/game/menu/item_trade.cpp	325	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(Handler, CodeAtFieldE2(::bof3::Img(ItemTrade_OpenSteps_addr), ItemTrade_Step, " "))();
+site	src/game/menu/item_trade.cpp	356	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(Handler, CodeAtFieldE2(::bof3::Img(ItemTrade_RunSteps_addr), ItemTrade_Step, " "))();
+site	src/game/menu/item_trade.cpp	573	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(Handler, CodeAt(::bof3::Img(ItemTrade_LeaveSteps_addr), ItemTrade_Step, " "))();
 site	src/game/menu/item_trade.cpp	646	slot_store	image	image	-	Gfx_PacketNext = rect + 8	-	Gfx_PacketNext = rect + 8;
 site	src/game/menu/item_trade.cpp	651	narrow_call	image_local	image	-	rect	Key	SH_CALL(Gpu_SetDrawMode)(Gfx_PacketNext, 0, 0, 0x95, static_cast<std::uint32_t>(Key(rect)));
 site	src/game/menu/item_trade.cpp	683	slot_store	image	image	-	Gfx_PacketNext = rect + 8	-	Gfx_PacketNext = rect + 8;
@@ -3570,11 +3570,11 @@ site	src/game/shop/field_save.cpp	796	widen_use	Wide	word	-	src/common/image_bas
 site	src/game/shop/field_save.cpp	817	slot_store	image	image	-	Sprite_Current = rv::Bytes(obj)	-	Sprite_Current = rv::Bytes(obj);
 site	src/game/shop/field_save.cpp	835	widen_use	Wide	word	-	src/common/image_base.h	-	SH_CALL(Area_RunPlacement)(Wide(const unsigned char*, L(descriptor)));
 site	src/game/shop/master_list.cpp	76	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(Handler, LRest2c(table + 4 * index))();
-site	src/game/shop/shared_list.cpp	206	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(Handler, LRest2c(table + 4 * index))();
-site	src/game/shop/shared_list.cpp	209	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* AtShopStates2(shop_states2::U address) { return Wide(unsigned char*, address); }
-site	src/game/shop/shared_list.cpp	346	widen_use	CodeFn	code	-	src/common/code_word.h	-	[[clang::musttail]] return CodeFn(Handler, CodeAt(::bof3::Img(SharedList_MoveSteps_addr), FieldS_Step, " "))();
-site	src/game/shop/shared_list.cpp	591	widen_use	CodeFn	code	-	src/common/code_word.h	-	[[clang::musttail]] return CodeFn(Handler, CodeAt(::bof3::Img(SharedList_SortSteps_addr), FieldS_Step, " "))();
-site	src/game/shop/shared_list.cpp	904	widen_use	CodeFn	code	-	src/common/code_word.h	-	[[clang::musttail]] return CodeFn(void (__cdecl*)(unsigned),
+site	src/game/shop/skill_notes.cpp	206	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(Handler, LRest2c(table + 4 * index))();
+site	src/game/shop/skill_notes.cpp	209	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* AtShopStates2(shop_states2::U address) { return Wide(unsigned char*, address); }
+site	src/game/shop/skill_notes.cpp	346	widen_use	CodeFn	code	-	src/common/code_word.h	-	[[clang::musttail]] return CodeFn(Handler, CodeAt(::bof3::Img(SkillNotes_MoveSteps_addr), FieldS_Step, " "))();
+site	src/game/shop/skill_notes.cpp	591	widen_use	CodeFn	code	-	src/common/code_word.h	-	[[clang::musttail]] return CodeFn(Handler, CodeAt(::bof3::Img(SkillNotes_SortSteps_addr), FieldS_Step, " "))();
+site	src/game/shop/skill_notes.cpp	904	widen_use	CodeFn	code	-	src/common/code_word.h	-	[[clang::musttail]] return CodeFn(void (__cdecl*)(unsigned),
 site	src/game/shop/shop_mode.cpp	21	widen_use	CodeFn	code	-	src/common/code_word.h	-	template <typename T> T Fn(U address) { return CodeFn(T, address); }
 site	src/game/shop/shop_mode.cpp	29	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* AtShopStates(shop_states::U address) { return Wide(unsigned char*, address); }
 site	src/game/shop/shop_mode.cpp	131	narrow_call	image_local	image	-	o	Addr	PutLong(::bof3::Img(shop_states::at::kSpriteCurrent.v), Addr(o));

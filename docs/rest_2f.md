@@ -71,7 +71,7 @@ where said.
 | `0x590340` | `ConfigMenu_Body` | 5 | `ConfigMenu_Steps[1]` | `jmp 0x460CB0` (R4F's Config machine) |
 | `0x590350` | `ConfigMenu_Close` | 0x95 | `ConfigMenu_Steps[2]` | the party records out; the menu to its top bar, the cursor restored |
 | `0x590E80` | `Stat_AddClampedTo` | 0x54 | E8 from `Effect_DrainHp`, `Effect_DrainAp` | a u16 stat plus a s16 delta clamped to [0, cap]; answers the change |
-| `0x591AC0` | `AbilityList_CountSet` | 0xA0 | E8 from `SharedList_DrawList` | the set bytes of one of a member's four ability lists; al |
+| `0x591AC0` | `AbilityList_CountSet` | 0xA0 | E8 from `SkillNotes_DrawList` | the set bytes of one of a member's four ability lists; al |
 | `0x594D90` | `ItemTrade_TakeNeeds` | 0x65 | E8 from `ItemTrade_Confirm` | up to three ingredients removed (`Inventory_Remove`) |
 | `0x596090` | `Window_Kind1List` | 0x34 | E8 from `Window_Kind1Frame` | the choices through `Text_DrawImmediate` |
 | `0x596120` | `Window_Kind1Cursor` | 0x2D | `Window_Kind1Frame`'s tail jump | the hand at the cursor's choice |
@@ -438,7 +438,7 @@ call is ours by name.
 **Inbound calls from outside the group:** R2E's `0x58D7D0` -> `0x58ED40`,
 `0x58E640` -> `0x58EE40`, `0x58E9D0` -> `0x58F050`, `0x58EA70` -> `0x58F000`
 (Capcom's code until R2E merges; nothing to rebind on our side);
-`Effect_DrainHp` / `Effect_DrainAp` -> `0x590E80`; `SharedList_DrawList` ->
+`Effect_DrainHp` / `Effect_DrainAp` -> `0x590E80`; `SkillNotes_DrawList` ->
 `0x591AC0`; `ItemTrade_Confirm` -> `0x594D90`; `Window_Kind1Open` ->
 `0x596330`; `Window_Kind1Frame` -> `0x596090`, `0x596120` (tail);
 `Field_RunTaskRecords` -> `0x596530`, `0x5968E0`; the `.data` tables

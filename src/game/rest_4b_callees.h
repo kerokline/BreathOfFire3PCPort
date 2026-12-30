@@ -58,9 +58,9 @@ constexpr ::bof3::image::Va kPick{0x675F7F};           // s8: the picked slot
 // kSavedMode: now Rest4b_SavedMode (symbols.toml).
 
 // --- the community records (the save block) ------------------------------------------
-// kCountA: now Rest4b_CountA (symbols.toml). s8, printed by the panel
+// kCountA: now Commu_Food (symbols.toml). s8, printed by the panel
 constexpr ::bof3::image::Va kListCount{0x9046CB};      // the lists' length
-// kCountC: now Rest4a_LevelLit (symbols.toml). printed by the panel
+// kCountC: now Commu_Culture (symbols.toml). printed by the panel
 constexpr ::bof3::image::Va kMembers{0x9046D0};        // 60 records of 8: +0 used, +1 slot, +2 item, +3 two nibbles, +4 a time
 constexpr std::uint32_t kMemberStride = 8;
 constexpr std::uint32_t kMembersEnd = 0x9048B0;

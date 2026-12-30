@@ -2093,7 +2093,7 @@ extern "C" void __cdecl FishingPanel_S11FadeOut(void) {
 // up (game mode 8's step 3).
 extern "C" void __cdecl FishingPanel_S11Switch(void) {
     if (Transition_Busy != 0) return;
-    Effect1g_TradeState = 0;
+    ItemTrade_State = 0;
     B(::bof3::Img(kDrawMode.v) + 2) = 0;
     B(::bof3::Img(kDrawMode.v) + 1) = 0;
     B(::bof3::Img(kDrawMode.v) + 3) = 0;

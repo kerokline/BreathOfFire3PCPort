@@ -1003,7 +1003,7 @@ extern "C" void __cdecl BattleObj_Revive(void) {
     rv::As<records::PartyMember>(F())->status = rv::As<records::PartyMember>(F())->status & 0xBFFF;
     SetULong(F() + 0x130, ULong(F() + 0x130) & 0xFFFFFFFBu);
     rv::As<records::PartyMember>(F())->hp = 1;
-    rv::As<records::PartyMember>(F())->survive >>= 1;
+    rv::As<records::PartyMember>(F())->cur_willpower >>= 1;
     unsigned char* const t = TaskSlot("BattleObj_Revive", BH_CALL(BattleTask_Create)(0, 1));
     auto* const task_rec = rv::As<records::BattleTask>(t);
     unsigned char* const s = S();
@@ -1058,7 +1058,7 @@ extern "C" void __cdecl BattleObj_ReviveByEquip(void) {
     if (s[3] == 6) rv::As<records::PartyMember>(F())->accessory[1] = 0;
     rv::As<records::PartyMember>(F())->status = rv::As<records::PartyMember>(F())->status & 0xBFFF;
     rv::As<records::PartyMember>(F())->hp = rv::As<records::PartyMember>(F())->max_hp;
-    rv::As<records::PartyMember>(F())->survive = rv::As<records::PartyMember>(F())->byte_ae;
+    rv::As<records::PartyMember>(F())->cur_willpower = rv::As<records::PartyMember>(F())->willpower;
     unsigned char* const t = TaskSlot("BattleObj_ReviveByEquip", BH_CALL(BattleTask_Create)(0, 1));
     auto* const task_rec = rv::As<records::BattleTask>(t);
     s = S();

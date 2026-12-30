@@ -74,10 +74,10 @@ game), found through `ItemUse_HandlerIndex` `0x658E38`.
 | `ItemUse_HealAp20` [6] | `0x496DD0` | 0x1E | `0x801E7FA0` | Wisdom Seed, Black Porgy |
 | `ItemUse_HealAp100` [7] | `0x496DF0` | 0x1E | `0x801E7FD4` | Wisdom Fruit |
 | `ItemUse_HealHp5Cure` [8] | `0x496E10` | 0x88 | `0x801E8008` | HP + 5, then 30 % to clear `0xA0`: Croc Tear, Vinegar |
-| `ItemUse_Cure80` [9] | `0x496EA0` | 0x21 | `0x801E8120` | clear `0x80`: Antidote |
-| `ItemUse_Cure08` [10] | `0x496ED0` | 0x1E | `0x801E8154` | clear `8`: Eye Drops |
+| `ItemUse_CurePoison` [9] | `0x496EA0` | 0x21 | `0x801E8120` | clear `0x80`: Antidote |
+| `ItemUse_CureBlind` [10] | `0x496ED0` | 0x1E | `0x801E8154` | clear `8`: Eye Drops |
 | `ItemUse_Cure100` [11] | `0x496EF0` | 0x21 | `0x801E8188` | clear `0x100`: THE MOCHI |
-| `ItemUse_CureA0` [12] | `0x496F20` | 0x21 | `0x801E81BC` | clear `0xA0`: Panacea |
+| `ItemUse_CurePoisonConfusion` [12] | `0x496F20` | 0x21 | `0x801E81BC` | clear `0xA0`: Panacea |
 | `ItemUse_Revive` [13] | `0x496F50` | 0x58 | `0x801E81F0` | HP 1, clear `0x4000`: Ammonia (D21) |
 | `ItemUse_PartyRestore` [14] | `0x496FB0` | 0x81 | `0x801E8278` | every member: clear `0xA0`, full HP: Moon Tears, Whale |
 | `ItemUse_MaxHpUp` [15] | `0x497040` | 0x62 | `0x801E832C` | base and effective max HP + 1, cap 999: Life Shard |
@@ -86,13 +86,13 @@ game), found through `ItemUse_HandlerIndex` `0x658E38`.
 | `ItemUse_DefUp` [18] | `0x497190` | 0x62 | `0x801E8500` | Protein |
 | `ItemUse_AgiUp` [19] | `0x497200` | 0x62 | `0x801E859C` | Swallow Eye |
 | `ItemUse_IntUp` [20] | `0x497270` | 0x62 | `0x801E8638` | Fish=head |
-| `ItemUse_Stat2EUp` [21] | `0x4972E0` | 0x62 | `0x801E86D4` | the byte `+0x4E` / `+0x2E` + 1, cap 99: Moxa |
+| `ItemUse_WillpowerUp` [21] | `0x4972E0` | 0x62 | `0x801E86D4` | the byte `+0x4E` / `+0x2E` + 1, cap 99: Moxa |
 | `ItemUse_HpScaleUp` [22] | `0x497350` | 0x75 | `0x801E8770` | the max-HP scale + 1 (to 9) and a full heal: Mandrake |
 | `ItemUse_HealHp1` [23] | `0x4973D0` | 0x1E | `0x801E882C` | Jellyfish, Man=o=War |
 | `ItemUse_HealHp80` [25] | `0x4973F0` | 0x1E | `0x801E8894` | Bass, Sea Bass |
 | `ItemUse_PartyHealHp80` [26] | `0x497410` | 0x7B | `0x801E88C8` | Black Bass |
 | `ItemUse_PartyHealHp240` [27] | `0x497490` | 0x7E | `0x801E895C` | Barandy, Spearfish |
-| `ItemUse_PartyCure80` [28] | `0x497510` | 0x7E | `0x801E89F0` | Blowfish |
+| `ItemUse_PartyCurePoison` [28] | `0x497510` | 0x7E | `0x801E89F0` | Blowfish |
 | `ItemUse_HealAp40` [29] | `0x497590` | 0x1E | `0x801E8A84` | no consumable names entry 29 |
 | `ItemUse_HealAp5` [24, 30] | `0x4975B0` | 0x1E | `0x801E8860`, `0x801E8AB8` | RainbowTrout, Sea Bream |
 | `ItemUse_HealHp5` [31] | `0x4975D0` | 0x1E | `0x801E8AEC` | Shaly Seed, Berries, Horseradish |
@@ -518,8 +518,8 @@ Rejuvenate, Restore, Vitalize, Vigor, Purify, range 2 their second copies,
 ids as they stand, the handlers pair with the wrong spells.
 
 The status masks are immediates like the items' amounts:
-`FieldAbility_Clear80` `0x6F044`, `FieldAbility_ClearA0` `0x6F084`,
-`FieldAbility_HealFullClearA0` `0x6F0E4` (to `Char_ClearStatus`, US
+`FieldAbility_CurePoison` `0x6F044`, `FieldAbility_CurePoisonConfusion` `0x6F084`,
+`FieldAbility_HealFullCurePoisonConfusion` `0x6F0E4` (to `Char_ClearStatus`, US
 `0x801656EC`). `FieldAbility_HealOneFull` passes 0 to `Char_HealHp`
 (`0x6EE34`), as `ItemUse_HealHpFull` does.
 

@@ -98,7 +98,7 @@ answer `+0xB`) and `WindowRecords` `0x803160` (22 of `0x24`) are the cells.
 ### 1.1 The list scroll
 
 `FieldItems_ArrangeMove`, `FieldItems_ViewList32` and `FieldAbility_ViewBrowse`
-share one shape (FS's `FieldEquip_PickItem` and `SharedList_PickShared` have its
+share one shape (FS's `FieldEquip_PickItem` and `SkillNotes_PickShared` have its
 siblings): 0x1000 up a row (cursor above 0; the scroll cell 0xF0 when it goes
 above the top), 0x4000 down below the last entry (0x10 at the top + 9), 4 a page
 up (top 0: cursor 0; top below 9: both less the top; else both less 9), 8 a page
@@ -422,7 +422,7 @@ names):
 | `0x58AAF0` | R2D | `FieldItems_InitWindows` | E8 |
 | `0x58B130` | R2D | `FieldItems_CloseWindows` | E8 |
 | `0x58EE50`, `0x58EEC0`, `0x58EF60`, `0x58F370`, `0x590020` (2) | R2F | `FieldMenu_SwapBytes` | E8 |
-| `PartyForm_Swap` (2), `SharedList_Compact`, `_SortCostDown`, `_SortCostUp` | FS (ours) | `FieldMenu_SwapBytes` | `SH_AT(at::kSwapBytes)`, rebound |
+| `PartyForm_Swap` (2), `SkillNotes_Compact`, `_SortCostDown`, `_SortCostUp` | FS (ours) | `FieldMenu_SwapBytes` | `SH_AT(at::kSwapBytes)`, rebound |
 | `FieldEquip_PickItem` | FS (ours) | `FieldEquip_PreviewItem`, `FieldEquip_ApplyPreview` | `SH_AT(at::kEquipPreview / kEquipApply)`, rebound |
 
 **Harness rows that list a function of this group**: `scenario_harness.cpp`'s

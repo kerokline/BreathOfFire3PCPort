@@ -268,7 +268,7 @@ Columns:
 | `CommuMusic_CloseSteps` | `0x653104..0x653150` | disc-unplaced | FR, DE | 1 / 52 | `CommuMusic_DrawList`, `CommuMusic_CloseDispatch` | FR/DE: the music list's glyphs and steps zero | **NEEDS FIX** - P2, `twin` by byte search (windows on the disc) (1 of 8) |
 | `EffectKind0F_PanelTitles` | `0x653EA0..0x653EB4` | game-value | FR, DE | 1 / 17 | `EffectKind0F_DrawEquipped` / `_DrawItemsA` / `_B` | the fishing equip screen's headings blank on FR / DE (D286) | **NEEDS FIX** - D286: the module's widths in ours (DIV-0069's way) |
 | `Equip_SlotIcons labels` | `0x663660..0x663678` | game-value | FR, DE | 1 / 17 | `menu_windows` `kEquipLabel` 0x663668, `field_o` `kExpLabel` 0x663670 | the field panel's EQUIP / EXP labels blank on FR (EXP) and DE (both) - not measured; whether a layer writes them not checked | **NEEDS FIX** - P3; the FR/DE discs re-lay the words (as D286); a layer entry or the module's widths |
-| `SharedList_SortSteps` | `0x664288..0x664298` | game-value | FR, DE | 1 / 9 | `SharedList_DrawList`, `_SortStep` (the `SKILL` slot 0x664290) | a sort label blank on FR / DE (not measured) | **NEEDS FIX** - P3; FR/DE re-lay; a layer entry |
+| `SkillNotes_SortSteps` | `0x664288..0x664298` | game-value | FR, DE | 1 / 9 | `SkillNotes_DrawList`, `_SortStep` (the `SKILL` slot 0x664290) | a sort label blank on FR / DE (not measured) | **NEEDS FIX** - P3; FR/DE re-lay; a layer entry |
 | `MenuList_GeneWinSteps` | `0x66B1F1..0x66B1F8` | game-value | FR, DE | 1 / 3 | `MenuList_GeneWinDraw` | gene window bytes on FR / DE (the AP label is D263, fixed) | **NEEDS FIX** - P3; P3, owning-function (the PSX twin's immediates, exe-import-engine.md 3.3) |
 | `EffectKind86_States` | `0x654D84..0x654D9C` | disc-unplaced | DE | 1 / 13 | `EffectKind86_Spawn` | DE: as the game-value row | **NEEDS FIX** - P2, `twin` by byte search (windows on the disc) (1 of 2) |
 | `EventScript_OpLengths+0x10 (0x663B20 light pair)` | `0x663B1C..0x663B28` | game-value | pJP, pEU | 1 / 2 | `Area_Enter` (`mode_flow` `kDefaultLight` 0x663B20, two dwords for `Light_Angles`) | PSP: the default light angles 0 at every area entry (not measured) | **NEEDS FIX** - **P2** (PSP); `BOOT.BIN` and `MAGIC095` hold the 12 bytes (exe-image-twins-1013.md 6): a `twin` from `BOOT.BIN` |
@@ -746,7 +746,7 @@ Added by the round:
 - **The FR / DE language rows** (LA, under the layer):
   - D286's headings (DIV-0069);
   - `Equip_SlotIcons` labels (group 21);
-  - `SharedList_SortSteps+0xC` (group 22);
+  - `SkillNotes_SortSteps+0xC` (group 22);
   - `MenuList_GeneWinSteps+0x25` / `+0x27` (group 23).
 - **D289**, the faerie names (group 16's slots; DIV-0064, the owner's
   confirmation pending).
@@ -756,7 +756,7 @@ Added by the round:
   (group 24, 2026-10-26, D393: `MAGIC003.EMI`'s records, `BOOT.BIN`'s on the
   PSPs; the JP builds' words are the same English, drawn by their own page).
 
-**HARMLESS (unread):** `SharedList_SortSteps+0xC`'s `SKILL` slot `0x664290`, which
+**HARMLESS (unread):** `SkillNotes_SortSteps+0xC`'s `SKILL` slot `0x664290`, which
 nothing in `BOF3.exe` reads (LA 2.3).
 
 **OWNER CALL:**

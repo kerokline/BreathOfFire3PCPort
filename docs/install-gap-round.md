@@ -172,7 +172,7 @@ The P3 rows that are a Latin disc's re-laid words, not game values:
 
 - D286's FR / DE headings (`EffectKind0F_PanelTitles`): the module's widths
   in ours, DIV-0069's way ([`fishing-rule-pages.md`](fishing-rule-pages.md));
-- `Equip_SlotIcons` labels, `SharedList_SortSteps`, `MenuList_GeneWinSteps`
+- `Equip_SlotIcons` labels, `SkillNotes_SortSteps`, `MenuList_GeneWinSteps`
   (FR, DE): a layer entry or the module's widths, decided row by row the
   same way;
 - D289 (`CommuRank_Modes+0x8C`, group 16's one-record name shift): a `src/`

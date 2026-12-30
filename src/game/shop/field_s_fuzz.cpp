@@ -172,26 +172,26 @@ const sh::Clone kAll[] = {
     {"ShopResist_DrawBits", 0x583EA0, 0x166, kCalls583EA0, SH_N(kCalls583EA0), nullptr, 0, nullptr, 0, FS_FN(ShopResist_DrawBits), 0, false, kC},
     {"ShopResist_DrawMembers", 0x584010, 0x103, kCalls584010, SH_N(kCalls584010), nullptr, 0, nullptr, 0, FS_FN(ShopResist_DrawMembers), 0, false, kC},
     {"ShopResist_Message", 0x584120, 0x5D, kCalls584120, SH_N(kCalls584120), nullptr, 0, nullptr, 0, FS_FN(ShopResist_Message), 0xFF, false, kC},
-    FS_ROW(SharedList_Begin, 0x584190, 0x19, kCalls584190),
-    FS_ROW(SharedList_Menu, 0x5841B0, 0x2A4, kCalls5841B0),
-    FS_BARE(SharedList_MoveStep, 0x584460, 0xE),
-    FS_ROW(SharedList_UseItem, 0x584470, 0x16D, kCalls584470),
+    FS_ROW(SkillNotes_Begin, 0x584190, 0x19, kCalls584190),
+    FS_ROW(SkillNotes_Menu, 0x5841B0, 0x2A4, kCalls5841B0),
+    FS_BARE(SkillNotes_MoveStep, 0x584460, 0xE),
+    FS_ROW(SkillNotes_UseItem, 0x584470, 0x16D, kCalls584470),
     FS_BARE(Menu_StepAfterTimer, 0x5845E0, 0x15),
-    FS_ROW(SharedList_PickMember, 0x584600, 0x1E3, kCalls584600),
-    FS_ROW(SharedList_PickSlot, 0x5847F0, 0x1B3, kCalls5847F0),
-    FS_ROW(SharedList_PickShared, 0x5849B0, 0x1FD, kCalls5849B0),
-    FS_BARE(SharedList_SortStep, 0x584BB0, 0xE),
-    FS_BARE(SharedList_SortOpen, 0x584BC0, 0x50),
-    FS_ROW(SharedList_SortMenu, 0x584C10, 0x117, kCalls584C10),
-    FS_ROW(SharedList_Arrange, 0x584D30, 0x23A, kCalls584D30),
-    {"SharedList_Setup", 0x584F90, 0xFC, kCalls584F90, SH_N(kCalls584F90), nullptr, 0, nullptr, 0, FS_FN(SharedList_Setup), 0, false, kC},
-    {"SharedList_DrawList", 0x585090, 0x469, kCalls585090, SH_N(kCalls585090), nullptr, 0, nullptr, 0, FS_FN(SharedList_DrawList), 0, false, kC},
-    {"SharedList_DrawMember", 0x585500, 0x2D3, kCalls585500, SH_N(kCalls585500), nullptr, 0, nullptr, 0, FS_FN(SharedList_DrawMember), 0, false, kC},
-    {"SharedList_Sort", 0x5857E0, 0x10, nullptr, 0, nullptr, 0, nullptr, 0, FS_FN(SharedList_Sort), 0, false, kC},
-    {"SharedList_Compact", 0x5857F0, 0x4E, kCalls5857F0, SH_N(kCalls5857F0), nullptr, 0, nullptr, 0, FS_FN(SharedList_Compact), 0, false, kC},
-    {"SharedList_SortCostDown", 0x585840, 0x76, kCalls585840, SH_N(kCalls585840), nullptr, 0, nullptr, 0, FS_FN(SharedList_SortCostDown), 0, false, kC},
-    {"SharedList_SortCostUp", 0x5858C0, 0x76, kCalls5858C0, SH_N(kCalls5858C0), nullptr, 0, nullptr, 0, FS_FN(SharedList_SortCostUp), 0, false, kC},
-    {"SharedList_DrawItemCount", 0x585940, 0xB9, kCalls585940, SH_N(kCalls585940), nullptr, 0, nullptr, 0, FS_FN(SharedList_DrawItemCount), 0, false, kC},
+    FS_ROW(SkillNotes_PickMember, 0x584600, 0x1E3, kCalls584600),
+    FS_ROW(SkillNotes_PickSlot, 0x5847F0, 0x1B3, kCalls5847F0),
+    FS_ROW(SkillNotes_PickShared, 0x5849B0, 0x1FD, kCalls5849B0),
+    FS_BARE(SkillNotes_SortStep, 0x584BB0, 0xE),
+    FS_BARE(SkillNotes_SortOpen, 0x584BC0, 0x50),
+    FS_ROW(SkillNotes_SortMenu, 0x584C10, 0x117, kCalls584C10),
+    FS_ROW(SkillNotes_Arrange, 0x584D30, 0x23A, kCalls584D30),
+    {"SkillNotes_Setup", 0x584F90, 0xFC, kCalls584F90, SH_N(kCalls584F90), nullptr, 0, nullptr, 0, FS_FN(SkillNotes_Setup), 0, false, kC},
+    {"SkillNotes_DrawList", 0x585090, 0x469, kCalls585090, SH_N(kCalls585090), nullptr, 0, nullptr, 0, FS_FN(SkillNotes_DrawList), 0, false, kC},
+    {"SkillNotes_DrawMember", 0x585500, 0x2D3, kCalls585500, SH_N(kCalls585500), nullptr, 0, nullptr, 0, FS_FN(SkillNotes_DrawMember), 0, false, kC},
+    {"SkillNotes_Sort", 0x5857E0, 0x10, nullptr, 0, nullptr, 0, nullptr, 0, FS_FN(SkillNotes_Sort), 0, false, kC},
+    {"SkillNotes_Compact", 0x5857F0, 0x4E, kCalls5857F0, SH_N(kCalls5857F0), nullptr, 0, nullptr, 0, FS_FN(SkillNotes_Compact), 0, false, kC},
+    {"SkillNotes_SortCostDown", 0x585840, 0x76, kCalls585840, SH_N(kCalls585840), nullptr, 0, nullptr, 0, FS_FN(SkillNotes_SortCostDown), 0, false, kC},
+    {"SkillNotes_SortCostUp", 0x5858C0, 0x76, kCalls5858C0, SH_N(kCalls5858C0), nullptr, 0, nullptr, 0, FS_FN(SkillNotes_SortCostUp), 0, false, kC},
+    {"SkillNotes_DrawItemCount", 0x585940, 0xB9, kCalls585940, SH_N(kCalls585940), nullptr, 0, nullptr, 0, FS_FN(SkillNotes_DrawItemCount), 0, false, kC},
     {"FieldEquip_PickSlot", 0x58C7A0, 0x338, kCalls58C7A0, SH_N(kCalls58C7A0), nullptr, 0, kTables58C7A0, SH_N(kTables58C7A0), FS_FN(FieldEquip_PickSlot), 0, false, kM},
     FS_ROW(FieldEquip_PickItem, 0x58CAE0, 0x251, kCalls58CAE0),
 };
@@ -205,8 +205,8 @@ static_assert(kAllN == 53, "the group's 53 functions");
 // The .data tables the group's dispatchers read in place (swapped for
 // recorders while the fuzz runs).
 const sh::DataTable kTables[] = {
-    {PartyForm_OpenSteps_addr, 3}, {PartyForm_LeaveSteps_addr, 4}, {SharedList_MoveSteps_addr, 5},
-    {SharedList_SortSteps_addr, 3}, {SharedList_Sorts_addr, 3},
+    {PartyForm_OpenSteps_addr, 3}, {PartyForm_LeaveSteps_addr, 4}, {SkillNotes_MoveSteps_addr, 5},
+    {SkillNotes_SortSteps_addr, 3}, {SkillNotes_Sorts_addr, 3},
 };
 
 unsigned char* Mem(U a) { return sh::Mem(a); }
@@ -239,7 +239,7 @@ void Move(std::uint32_t h) {
     case 6: B(FieldS_ReserveCount_addr) = static_cast<unsigned char>(v % 6); break;
     case 7: B(FieldS_PartyFormResult_addr) = static_cast<unsigned char>(v & 1 ? 0xFF : w % 8); break;
     case 8: B(FieldS_PickIndex_addr) = static_cast<unsigned char>(v % 8); break;
-    case 9: B(FieldS_SharedChoice_addr) = static_cast<unsigned char>(v); break;
+    case 9: B(SkillNotes_Choice_addr) = static_cast<unsigned char>(v); break;
     case 10: B(0x8031FB) = static_cast<unsigned char>(v); break;
     case 11: B(0x8031FA) = static_cast<unsigned char>(v % 0x78); break;
     case 12: B(0x8031FC) = static_cast<unsigned char>(v & 1 ? 0xFF : w & 0x7F); break;
@@ -298,7 +298,7 @@ std::uint32_t PartyLoad(const std::uint32_t* a, std::uint32_t answer) {
 std::uint32_t TextAnswer(const std::uint32_t*, std::uint32_t answer) { return Key(sh::Text() + (answer & 0xF0)); }
 // Menu_ListScroll writes both out-bytes on every path (menu_windows.cpp): the
 // offset any byte, moving 0 or 1; the top and the state as a step can leave
-// them. SharedList_DrawList reads all four after it.
+// them. SkillNotes_DrawList reads all four after it.
 std::uint32_t ListScroll(const std::uint32_t* a, std::uint32_t answer) {
     auto* const top = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a[0]));
     auto* const offset = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a[1]));
@@ -337,9 +337,9 @@ sh::Callee g_callees[] = {
     {FS_OURS(ShopResist_DrawBits), 5, {0xFF, 0xFFFF, 0xFFFF, 0xFF, 0xFF}, kG, 0, 0},
     {FS_OURS(ShopResist_DrawMembers), 1, {0xFF}, kG, 0, 0},
     {FS_OURS(ShopResist_Message), 2, {kAll32, 0xFF}, sh::Answer::kFlag, 0, 0, {}, &Stir},
-    {FS_OURS(SharedList_Setup), 0, {}, kG, 0, 0, {}, &Stir},
-    {FS_OURS(SharedList_Sort), 1, {0xFF}, kG, 0, 0},
-    {FS_OURS(SharedList_Compact), 0, {}, kG, 0, 0},
+    {FS_OURS(SkillNotes_Setup), 0, {}, kG, 0, 0, {}, &Stir},
+    {FS_OURS(SkillNotes_Sort), 1, {0xFF}, kG, 0, 0},
+    {FS_OURS(SkillNotes_Compact), 0, {}, kG, 0, 0},
     // nobody's, or another group's this wave (FO's 0x574400), by address
     {"0x574400", at::kDrawTag.v, at::kDrawTag.v, 4, {0xFFFF, 0xFFFF, 0xFF, 0xFF}, kG, 0, 0},
     {"0x58D640", at::kEquipPreview.v, at::kEquipPreview.v, 0, {}, kG, 0, 0},
@@ -472,7 +472,7 @@ void SeedMenu() {
     B(FieldS_JoinedCount_addr) = static_cast<unsigned char>(PickOf(0, 1, 3, 5, 8));
     B(FieldS_PickIndex_addr) = static_cast<unsigned char>(PickOf(0, 1, 2, 4, 7, 0xFF, sh::Next() % 8));
     for (unsigned i = 0; i < 8; ++i) B(at::kJoined + i) = static_cast<unsigned char>(sh::Next() % 8);
-    B(FieldS_SharedChoice_addr) = static_cast<unsigned char>(PickOf(0, 1, 0, 1, sh::Next()));
+    B(SkillNotes_Choice_addr) = static_cast<unsigned char>(PickOf(0, 1, 0, 1, sh::Next()));
 }
 
 void SeedWindows() {
@@ -492,7 +492,7 @@ void SeedWindows() {
     B(0x803365) = static_cast<unsigned char>(PickOf(0, sh::Next()));
     SetW(0x803368, PickOf(0, 0, 0, 0x10, sh::Next()));
     for (unsigned i = 0; i < 0x80; ++i)
-        if (sh::Next() % 5 == 0) B(at::kSharedList + i) = 0;
+        if (sh::Next() % 5 == 0) B(at::kSkillNotes + i) = 0;
 }
 
 // Game_AreaNumber among the areas whose descriptor is set, or the ones compared.
@@ -521,9 +521,9 @@ void Seed(unsigned k) {
     const U level = Mem(CharacterRecords_addr + Party_Members[B(BattleActorCopies_ItemActor_addr) % 3].char_index * at::kRecordStride)[0xA];
     SetL(Party_Zenny_addr, PickOf(10 * level, 10 * level - 1, 10 * level + 1, 0, sh::Next() % 100000));
     // the dispatchers' steps inside their tables
-    if (Is(k, "PartyForm_OpenStep") || Is(k, "SharedList_SortStep")) B(FieldS_Step_addr) = static_cast<unsigned char>(sh::Next() % 3);
+    if (Is(k, "PartyForm_OpenStep") || Is(k, "SkillNotes_SortStep")) B(FieldS_Step_addr) = static_cast<unsigned char>(sh::Next() % 3);
     if (Is(k, "PartyForm_LeaveStep")) B(FieldS_Step_addr) = static_cast<unsigned char>(sh::Next() % 4);
-    if (Is(k, "SharedList_MoveStep")) B(FieldS_Step_addr) = static_cast<unsigned char>(sh::Next() % 5);
+    if (Is(k, "SkillNotes_MoveStep")) B(FieldS_Step_addr) = static_cast<unsigned char>(sh::Next() % 5);
     // ShopResist_Grant writes the record of the cursor's member: kept to the three
     if (Is(k, "ShopResist_Grant")) B(BattleActorCopies_ItemActor_addr) = static_cast<unsigned char>(sh::Next() % 3);
     // FieldEquip_PickSlot writes the slot byte of the record its member names
@@ -544,9 +544,9 @@ void Args(unsigned k, std::uint32_t* a) {
         a[0] = FieldS_Answer_addr;
         const U index = B(FieldS_Answer_addr);
         a[1] = hi | (PickOf(index + 1, index + 2, index, sh::Next()) & 0xFF);
-    } else if (Is(k, "SharedList_DrawList") || Is(k, "SharedList_DrawMember")) {
+    } else if (Is(k, "SkillNotes_DrawList") || Is(k, "SkillNotes_DrawMember")) {
         a[0] = WindowRecords_addr + sh::at::kWindowStride * (sh::Next() % 21);
-    } else if (Is(k, "SharedList_Sort")) {
+    } else if (Is(k, "SkillNotes_Sort")) {
         a[0] = hi | (sh::Next() % 3);
     } else if (Is(k, "ShopResist_DrawBits")) {
         a[0] = hi | PickOf(0, 1, 2, sh::Next());

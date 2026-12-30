@@ -134,7 +134,7 @@ const sh::Clone kAll[] = {
     {R2C_LEAF(MasterList_CloseNext, 0x5836B0, 0x7), 0, false, kM},
     {R2C_LEAF(MasterList_End, 0x5836C0, 0x14), 0, false, kM},
     {R2C_LEAF(ShopResist_Dispatch, 0x5837E0, 0xE), 0, false, kM},
-    {R2C_LEAF(SharedList_Dispatch, 0x584180, 0xE), 0, false, kM},
+    {R2C_LEAF(SkillNotes_Dispatch, 0x584180, 0xE), 0, false, kM},
     {R2C_LEAF(MasterTalk_Reset, 0x585A00, 0x1C), 0, false, kS},
     {R2C_ROW(MasterTalk_PanelsOpen, 0x585A20, 0x21, kCalls585A20), 0, false, kS},
     {R2C_ROW(MasterTalk_PanelsIn, 0x585A50, 0xC9, kCalls585A50), 0, false, kS},
@@ -185,7 +185,7 @@ const Dispatch* DispatchOf(U base) {
 const sh::DataTable kTables[] = {
     {Rest_States_addr, 7},        {PartyForm_States_addr, 4},  {ShopSell_States_addr, 4},  {ShopSell_SellSteps_addr, 5},
     {MasterList_States_addr, 3},      {MasterList_OpenSteps_addr, 2},  {MasterList_ChooseSteps_addr, 3}, {MasterList_CloseSteps_addr, 3},
-    {ShopResist_States_addr, 8},      {SharedList_States_addr, 5}, {MasterTalk_States_addr, 7},      {MasterTalk_IntroSteps_addr, 2},
+    {ShopResist_States_addr, 8},      {SkillNotes_States_addr, 5}, {MasterTalk_States_addr, 7},      {MasterTalk_IntroSteps_addr, 2},
     {MasterTalk_AskSteps_addr, 6},      {MasterTalk_PickSteps_addr, 9},
 };
 
@@ -391,7 +391,7 @@ void SeedMaster() {
 
 void SeedFigure() {
     const unsigned char step = static_cast<unsigned char>(PickOf(0, 1, 2, 0x2A, 0x55, sh::Next()));
-    B(Rest2b_Given_addr + 3) = step;
+    B(Shisu_Given_addr + 3) = step;
     const U t = 3u * step;
     for (unsigned i = 0; i < 3; ++i)
         B(Shisu_ModelARgb_addr + i) = static_cast<unsigned char>(PickOf(t, t + 1, t - 1, 0xFF - t, 0xFE - t, 0, 0xFF, sh::Next()));

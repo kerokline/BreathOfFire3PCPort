@@ -109,9 +109,9 @@ void BankAndFace() {
 // In the same area as the word 0x802290: CommuSim_PlaceObjects only. Else the
 // records in use counted (R4D's 0x45E6B0), CommuSim_RollOffers, the removed,
 // spawned and event counts cleared; with none in use, three records spawned and
-// the clocks and levels set (the dword 0x9046B0 0, the stamps the clock, mood
-// 10, the dark level 1, the lit level and the sums 0, the area seen the area);
-// with some, the queue of new areas, mood, the two levels, population, the
+// the clocks and levels set (the dword 0x9046B0 0, the stamps the clock, food
+// 10, the jobs level 1, the culture level and the sums 0, the area seen the area);
+// with some, the queue of new areas, food, the two levels, population, the
 // ticks of kinds 9, 0xD, 5 and 0xB and the sums, each in that order. Both end
 // placing the objects. The count is handed on as the original's dword whose
 // low byte it is (the callees read the byte).
@@ -130,24 +130,24 @@ extern "C" void __cdecl CommuSim_AreaEnter(void) {
         const U clock = Game_BattleCount;
         const unsigned short area = Game_AreaNumber;
         Commu_ClearBuildBattles = 0;
-        Rest4a_StampGrow = clock;
-        Rest4a_StampShrink = clock;
-        Rest4a_StampMood = clock;
-        Rest4a_StampLevelLit = clock;
-        Rest4a_StampLevelDark = clock;
-        Rest4b_CountA = 0xA;
-        FieldE2_LevelA = 1;
-        Rest4a_LevelLit = 0;
-        FieldE2_BiasA = 0;
-        FieldE2_BiasB = 0;
+        Commu_StampGrow = clock;
+        Commu_StampShrink = clock;
+        Commu_StampFood = clock;
+        Commu_StampCulture = clock;
+        Commu_StampJobs = clock;
+        Commu_Food = 0xA;
+        Commu_JobsUnlocked = 1;
+        Commu_Culture = 0;
+        Commu_ClearPower = 0;
+        Commu_BuildPower = 0;
         Rest4a_AreaSeen = area;
         SH_CALL(CommuSim_PlaceObjects)();
         return;
     }
     SH_CALL(CommuSim_QueueAreas)();
-    SH_CALL(CommuSim_Mood)(n);
-    SH_CALL(CommuSim_LevelLit)();
-    SH_CALL(CommuSim_LevelDark)();
+    SH_CALL(CommuSim_Food)(n);
+    SH_CALL(CommuSim_Culture)();
+    SH_CALL(CommuSim_Jobs)();
     SH_CALL(CommuSim_Population)(n);
     SH_CALL(CommuSim_TickKind9)();
     SH_CALL(CommuSim_TickKindD)();
@@ -190,112 +190,112 @@ extern "C" void __cdecl CommuSim_QueueAreas(void) {
     Rest4a_AreaSeen = area;
 }
 
-// original 0x4555D0 (no PSX twin paired): population by mood. With mood
+// original 0x4555D0 (no PSX twin paired): population by food. With food
 // (s8 0x9046CA) above 4 x the count: the shrink stamp kept within 20 of the
 // clock; below 20 records, (clock - the grow stamp) / 10 spawns, at most
-// (mood - 4 x count) / 4 + 1 and up to 20 records, then the grow stamp is the
-// clock. Else: the grow stamp kept within 10; with mood not 0 the shrink stamp
-// within 20; with mood 0 and above one record, (clock - the shrink stamp) / 20
+// (food - 4 x count) / 4 + 1 and up to 20 records, then the grow stamp is the
+// clock. Else: the grow stamp kept within 10; with food not 0 the shrink stamp
+// within 20; with food 0 and above one record, (clock - the shrink stamp) / 20
 // removals down to one record, then the shrink stamp is the clock.
 extern "C" void __cdecl CommuSim_Population(unsigned count) {
-    const auto mood = Rest4b_CountA;
+    const auto food = Commu_Food;
     const auto n0 = static_cast<unsigned char>(count);
     U n = n0;
-    const int m = mood;
+    const int m = food;
     const int four = static_cast<int>(4 * n);
     if (m > four) {
         const U clock = Game_BattleCount;
-        if (Cheats_FaerieElapsed(clock, Rest4a_StampShrink) > 0x14) Rest4a_StampShrink = clock - Cheats_FaerieSpan(0x14);
+        if (Cheats_FaerieElapsed(clock, Commu_StampShrink) > 0x14) Commu_StampShrink = clock - Cheats_FaerieSpan(0x14);
         if (n0 >= 0x14) return;
-        const U grow = Rest4a_StampGrow;
+        const U grow = Commu_StampGrow;
         const int room = ((m - four) >> 2) + 1;
         int k = static_cast<int>(Cheats_FaerieElapsed(clock, grow) / 10u);
         if (k > room) k = room;
         if (k == 0) return;
         for (int j = 0; j < k && n != 0x14; ++j, ++n) SH_CALL(CommuSim_AddRecord)();
-        Rest4a_StampGrow = Game_BattleCount;
+        Commu_StampGrow = Game_BattleCount;
         return;
     }
     const U clock = Game_BattleCount;
-    const U grow = Rest4a_StampGrow;
-    if (mood != 0) {
-        if (Cheats_FaerieElapsed(clock, grow) > 0xA) Rest4a_StampGrow = clock - Cheats_FaerieSpan(0xA);
-        if (Cheats_FaerieElapsed(clock, Rest4a_StampShrink) > 0x14) Rest4a_StampShrink = clock - Cheats_FaerieSpan(0x14);
+    const U grow = Commu_StampGrow;
+    if (food != 0) {
+        if (Cheats_FaerieElapsed(clock, grow) > 0xA) Commu_StampGrow = clock - Cheats_FaerieSpan(0xA);
+        if (Cheats_FaerieElapsed(clock, Commu_StampShrink) > 0x14) Commu_StampShrink = clock - Cheats_FaerieSpan(0x14);
         return;
     }
-    if (Cheats_FaerieElapsed(clock, grow) > 0xA) Rest4a_StampGrow = clock - Cheats_FaerieSpan(0xA);
+    if (Cheats_FaerieElapsed(clock, grow) > 0xA) Commu_StampGrow = clock - Cheats_FaerieSpan(0xA);
     if (n0 <= 1) return;
-    const int k = static_cast<int>(Cheats_FaerieElapsed(clock, Rest4a_StampShrink) / 20u);
+    const int k = static_cast<int>(Cheats_FaerieElapsed(clock, Commu_StampShrink) / 20u);
     if (k == 0) return;
     for (int j = 0; j < k && n != 1; ++j, --n) SH_CALL(CommuSim_RemoveRecord)();
-    Rest4a_StampShrink = Game_BattleCount;
+    Commu_StampShrink = Game_BattleCount;
 }
 
-// original 0x455700 (no PSX twin paired): mood. When (clock - the mood stamp)
+// original 0x455700 (no PSX twin paired): food. When (clock - the food stamp)
 // / 5 (its low 16 bits) is not 0: the records in use of kind 9 each add their
 // trait +0x10 and 3 (a 16-bit sum), less twice the count; times that, plus the
-// mood; below 0 the mood is 0, above 99 it is 99; the stamp is the clock.
-extern "C" void __cdecl CommuSim_Mood(unsigned count) {
+// food; below 0 the food is 0, above 99 it is 99; the stamp is the clock.
+extern "C" void __cdecl CommuSim_Food(unsigned count) {
     const U clock = Game_BattleCount;
-    const U steps = (Cheats_FaerieElapsed(clock, Rest4a_StampMood) / 5u) & 0xFFFF;
+    const U steps = (Cheats_FaerieElapsed(clock, Commu_StampFood) / 5u) & 0xFFFF;
     if (steps == 0) return;
     U sum = 0;
     for (U i = 0; i < at::kRecordCount; ++i)
         if (Rec(i)[0] != 0 && Rec(i)[1] == 9) sum += Trait(i, 0x10) + 3u;
     const auto twice = static_cast<std::int16_t>(static_cast<unsigned short>((count & 0xFFu) * 2));
     const U v = static_cast<U>(static_cast<int>(static_cast<std::int16_t>(sum)) - twice) * steps +
-                static_cast<std::uint32_t>(Rest4b_CountA);
+                static_cast<std::uint32_t>(Commu_Food);
     if (static_cast<std::int32_t>(v) < 0) {
-        Rest4a_StampMood = clock;
-        Rest4b_CountA = 0;
+        Commu_StampFood = clock;
+        Commu_Food = 0;
         return;
     }
-    Rest4b_CountA = static_cast<unsigned char>(static_cast<std::int32_t>(v) > 0x63 ? 0x63 : v);
-    Rest4a_StampMood = clock;
+    Commu_Food = static_cast<unsigned char>(static_cast<std::int32_t>(v) > 0x63 ? 0x63 : v);
+    Commu_StampFood = clock;
 }
 
-// original 0x4557A0 (no PSX twin paired): the lit level (0x9046CC, below 7).
+// original 0x4557A0 (no PSX twin paired): the culture level (0x9046CC, below 7).
 // The residents of kind-4 buildings whose +1 is set: with any, the cost
 // 0x65290C[level] less their trait +0x13 sum (at least 1); when the clock is
-// that far past the lit stamp, the stamp moves by it, the level goes up and
+// that far past the culture stamp, the stamp moves by it, the level goes up and
 // an event 7 is queued (+0 only).
-extern "C" void __cdecl CommuSim_LevelLit(void) {
-    if (Rest4a_LevelLit >= 7) return;
+extern "C" void __cdecl CommuSim_Culture(void) {
+    if (Commu_Culture >= 7) return;
     unsigned short sum;
     unsigned char count;
     LevelSums(true, sum, count);
     if (count == 0) return;
-    auto v = static_cast<std::int16_t>(static_cast<unsigned short>(Word(At(::bof3::Img(at::kLevelLitCosts.v) + 2u * Rest4a_LevelLit)) - sum));
+    auto v = static_cast<std::int16_t>(static_cast<unsigned short>(Word(At(::bof3::Img(at::kCultureCosts.v) + 2u * Commu_Culture)) - sum));
     if (v <= 0) v = 1;
-    const U last = Rest4a_StampLevelLit;
+    const U last = Commu_StampCulture;
     if (Cheats_FaerieElapsed(Game_BattleCount, last) < static_cast<U>(static_cast<int>(v))) return;
-    const unsigned char level = Rest4a_LevelLit;
-    Rest4a_StampLevelLit = last + Cheats_FaerieSpan(static_cast<U>(static_cast<int>(v)));
+    const unsigned char level = Commu_Culture;
+    Commu_StampCulture = last + Cheats_FaerieSpan(static_cast<U>(static_cast<int>(v)));
     const unsigned char n = Commu_EventCount;
-    Rest4a_LevelLit = static_cast<unsigned char>(level + 1);
+    Commu_Culture = static_cast<unsigned char>(level + 1);
     At(::bof3::Img(at::kEvents.v) + 2u * n)[0] = 7;
     Commu_EventCount = static_cast<unsigned char>(n + 1);
 }
 
-// original 0x455870 (no PSX twin paired): the dark level (0x9046CB, below 10):
-// as CommuSim_LevelLit over kind-4 buildings whose +1 is clear, the cost 20
-// less the sum (at least 1) from the dark stamp, and only when the lit level
-// is at least 0x65291B[dark level]; event 6.
-extern "C" void __cdecl CommuSim_LevelDark(void) {
-    if (FieldE2_LevelA >= 0xA) return;
+// original 0x455870 (no PSX twin paired): the jobs level (0x9046CB, below 10):
+// as CommuSim_Culture over kind-4 buildings whose +1 is clear, the cost 20
+// less the sum (at least 1) from the jobs stamp, and only when the culture level
+// is at least 0x65291B[jobs level]; event 6.
+extern "C" void __cdecl CommuSim_Jobs(void) {
+    if (Commu_JobsUnlocked >= 0xA) return;
     unsigned short sum;
     unsigned char count;
     LevelSums(false, sum, count);
     if (count == 0) return;
     auto v = static_cast<std::int16_t>(static_cast<unsigned short>(0x14 - sum));
     if (v <= 0) v = 1;
-    const U last = Rest4a_StampLevelDark;
+    const U last = Commu_StampJobs;
     if (Cheats_FaerieElapsed(Game_BattleCount, last) < static_cast<U>(static_cast<int>(v))) return;
-    const unsigned char level = FieldE2_LevelA;
-    if (Rest4a_LevelLit < At(::bof3::Img(at::kLevelDarkNeeds.v) + level)[0]) return;
-    Rest4a_StampLevelDark = last + Cheats_FaerieSpan(static_cast<U>(static_cast<int>(v)));
+    const unsigned char level = Commu_JobsUnlocked;
+    if (Commu_Culture < At(::bof3::Img(at::kJobsNeeds.v) + level)[0]) return;
+    Commu_StampJobs = last + Cheats_FaerieSpan(static_cast<U>(static_cast<int>(v)));
     const unsigned char n = Commu_EventCount;
-    FieldE2_LevelA = static_cast<unsigned char>(level + 1);
+    Commu_JobsUnlocked = static_cast<unsigned char>(level + 1);
     At(::bof3::Img(at::kEvents.v) + 2u * n)[0] = 6;
     Commu_EventCount = static_cast<unsigned char>(n + 1);
 }
@@ -303,7 +303,7 @@ extern "C" void __cdecl CommuSim_LevelDark(void) {
 // original 0x455950 (no PSX twin paired; R4B's 0x456E20 jumps here): the
 // buildings of kind 5. A level +3 of 0 becomes 1 with the stamp +4 the clock;
 // one below 11, with residents: (clock - stamp) / max(5, (+2 + 2) x 6 - their
-// trait +0x12 sum) (16-bit, signed) is added, capped at the lit level + 4 (and
+// trait +0x12 sum) (16-bit, signed) is added, capped at the culture level + 4 (and
 // only from below it); the stamp is the clock and an event 0 is queued with
 // the building's first resident.
 extern "C" void __cdecl CommuSim_TickKind5(void) {
@@ -327,7 +327,7 @@ extern "C" void __cdecl CommuSim_TickKind5(void) {
         auto d = static_cast<std::int16_t>(static_cast<unsigned short>((bl[2] + 2u) * 6u - sum));
         if (d < 5) d = 5;
         const U q = Cheats_FaerieSteps(Cheats_FaerieElapsed(Game_BattleCount, UL(bl + 4)) / static_cast<U>(static_cast<int>(d)), bl[3]);
-        const auto cap = static_cast<std::int16_t>(Rest4a_LevelLit + 4);
+        const auto cap = static_cast<std::int16_t>(Commu_Culture + 4);
         if (q == 0) continue;
         const unsigned char level = bl[3];
         if (static_cast<std::int16_t>(level) >= cap) continue;
@@ -471,7 +471,7 @@ extern "C" void __cdecl CommuSim_TickKindD(void) {
 }
 
 // original 0x455DF0 (no PSX twin paired): the buildings of kind 0xB. A level +3 of 0
-// becomes 5 with the stamp the clock; one below the cap 0x652958[lit level],
+// becomes 5 with the stamp the clock; one below the cap 0x652958[culture level],
 // with residents: (clock - stamp) / (6 - their count) (unsigned; 6 residents
 // divide by zero: ours aborts) is added when its low 16 bits are not 0,
 // capped; the stamp is the clock and an event 1 is queued with the first
@@ -486,7 +486,7 @@ extern "C" void __cdecl CommuSim_TickKindB(void) {
             SetUL(bl + 4, Game_BattleCount);
             continue;
         }
-        if (level >= At(::bof3::Img(at::kKindBCaps.v) + (UL(::bof3::Img(at::kLevelLit.v)) & 0xFF))[0]) continue;
+        if (level >= At(::bof3::Img(at::kKindBCaps.v) + (UL(::bof3::Img(at::kCulture.v)) & 0xFF))[0]) continue;
         unsigned char count = 0;
         for (U i = 0; i < at::kRecordCount; ++i)
             if (Rec(i)[0] != 0 && Rec(i)[1] == b + 1) ++count;
@@ -498,7 +498,7 @@ extern "C" void __cdecl CommuSim_TickKindB(void) {
         if ((q & 0xFFFF) == 0) continue;
         const auto raised = static_cast<unsigned char>(bl[3] + q);
         bl[3] = raised;
-        const unsigned char cap = At(::bof3::Img(at::kKindBCaps.v) + (UL(::bof3::Img(at::kLevelLit.v)) & 0xFF))[0];
+        const unsigned char cap = At(::bof3::Img(at::kKindBCaps.v) + (UL(::bof3::Img(at::kCulture.v)) & 0xFF))[0];
         if (raised > cap) bl[3] = cap;
         SetUL(bl + 4, Game_BattleCount);
         const unsigned char n = Commu_EventCount;
@@ -567,17 +567,17 @@ extern "C" void __cdecl CommuSim_RemoveRecord(void) {
 // 0x9046CD / 0x9046CE the sums of trait +0x11 over the records in use of kinds
 // 0xA and 0xB.
 extern "C" void __cdecl CommuSim_SumKindsAB(void) {
-    FieldE2_BiasA = 0;
+    Commu_ClearPower = 0;
     unsigned char sumB = 0;
-    FieldE2_BiasB = sumB;
+    Commu_BuildPower = sumB;
     for (U i = 0; i < at::kRecordCount; ++i) {
         if (Rec(i)[0] == 0) continue;
         const unsigned char kind = Rec(i)[1];
         if (kind == 0xA) {
-            FieldE2_BiasA = static_cast<unsigned char>(FieldE2_BiasA + Trait(i, 0x11));
+            Commu_ClearPower = static_cast<unsigned char>(Commu_ClearPower + Trait(i, 0x11));
         } else if (kind == 0xB) {
             sumB = static_cast<unsigned char>(sumB + Trait(i, 0x11));
-            FieldE2_BiasB = sumB;
+            Commu_BuildPower = sumB;
         }
     }
 }
@@ -745,14 +745,14 @@ extern "C" void __cdecl CommuTalk_Kind0(unsigned object) {
     SetWord(TalkWord(o), roll + 0xC2u);
 }
 
-// original 0x4566C0 (no PSX twin paired): +6 = 1; 0xCC when the lit level is 7
-// and the building's +1 set, or the dark level 10 and it clear; else 0xC8 +
+// original 0x4566C0 (no PSX twin paired): +6 = 1; 0xCC when the culture level is 7
+// and the building's +1 set, or the jobs level 10 and it clear; else 0xC8 +
 // the building's +1.
 extern "C" void __cdecl CommuTalk_Kind4(unsigned object, unsigned building) {
     Sprite_Current[6] = 1;
     const unsigned char flag = Bld(building & 0xFFu)[1];
     const U o = object & 0xFFu;
-    if ((Rest4a_LevelLit == 7 && flag != 0) || (FieldE2_LevelA == 0xA && Bld(building & 0xFFu)[1] == 0))
+    if ((Commu_Culture == 7 && flag != 0) || (Commu_JobsUnlocked == 0xA && Bld(building & 0xFFu)[1] == 0))
         SetWord(TalkWord(o), 0xCC);
     else
         SetWord(TalkWord(o), Bld(building & 0xFFu)[1] + 0xC8u);
@@ -882,9 +882,9 @@ void CommuSim_Inject() {
     BOF3_INJECT(CommuSim_AreaEnter);
     BOF3_INJECT(CommuSim_QueueAreas);
     BOF3_INJECT(CommuSim_Population);
-    BOF3_INJECT(CommuSim_Mood);
-    BOF3_INJECT(CommuSim_LevelLit);
-    BOF3_INJECT(CommuSim_LevelDark);
+    BOF3_INJECT(CommuSim_Food);
+    BOF3_INJECT(CommuSim_Culture);
+    BOF3_INJECT(CommuSim_Jobs);
     BOF3_INJECT(CommuSim_TickKind5);
     BOF3_INJECT(CommuSim_TickKind9);
     BOF3_INJECT(CommuSim_TickKindD);
@@ -912,9 +912,9 @@ void CommuSim_Inject() {
     {
         static constexpr struct { std::uint32_t at; const char* name; } kNeeds[] = {
             {bof3::addr::CommuSim_Population, "CommuSim_Population"},
-            {bof3::addr::CommuSim_Mood, "CommuSim_Mood"},
-            {bof3::addr::CommuSim_LevelLit, "CommuSim_LevelLit"},
-            {bof3::addr::CommuSim_LevelDark, "CommuSim_LevelDark"},
+            {bof3::addr::CommuSim_Food, "CommuSim_Food"},
+            {bof3::addr::CommuSim_Culture, "CommuSim_Culture"},
+            {bof3::addr::CommuSim_Jobs, "CommuSim_Jobs"},
             {bof3::addr::CommuSim_TickKind5, "CommuSim_TickKind5"},
             {bof3::addr::CommuSim_TickKind9, "CommuSim_TickKind9"},
             {bof3::addr::CommuSim_TickKindD, "CommuSim_TickKindD"},

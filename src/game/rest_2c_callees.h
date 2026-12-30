@@ -25,7 +25,7 @@ namespace at {
 // kBrowseChooseSteps: now MasterList_ChooseSteps (symbols.toml). MasterList_ChooseSteps: 3, by 0x929F02
 // kBrowseCloseSteps: now MasterList_CloseSteps (symbols.toml). MasterList_CloseSteps: 3, by 0x929F02
 // kResistStates: now ShopResist_States (symbols.toml). ShopResist_States: 8, by 0x929F01 (ShopResist_Dispatch)
-// kSharedListStates: now SharedList_States (symbols.toml). SharedList_States: 5, by 0x929F01 (SharedList_Dispatch)
+// kSkillNotesStates: now SkillNotes_States (symbols.toml). SkillNotes_States: 5, by 0x929F01 (SkillNotes_Dispatch)
 // kTalkStates: now MasterTalk_States (symbols.toml). MasterTalk_States: 7, by 0x9398CF (MasterTalk_Dispatch)
 // kTalkIntroSteps: now MasterTalk_IntroSteps (symbols.toml). MasterTalk_IntroSteps: 2, by 0x9398D1
 // kTalkAskSteps: now MasterTalk_AskSteps (symbols.toml). MasterTalk_AskSteps: 6, by 0x9398D1
@@ -119,7 +119,7 @@ constexpr ::bof3::image::Va kFigure{0x9398E0};
 constexpr ::bof3::image::Va kFigureRgb{0x93993D};   // +0x5D..+0x5F: the colour
 // kFigureAngle: now Shisu_ModelAAngle (symbols.toml). +0x6C
 // kFigureLift: now Shisu_ModelBScale (symbols.toml). model B's scale (+0x40): A stands on B, in 0xA00ths
-// kFigureFade: now Rest2b_Given[3] (symbols.toml). the fourth "given" count (R2B's 0x9399E4 + 3): the fade's step
+// kFigureFade: now Shisu_Given[3] (symbols.toml). the fourth "given" count (R2B's 0x9399E4 + 3): the fade's step
 // kFigureScaleIndex: now Shisu_ModelAScaleIndex (symbols.toml). R2B's level (Shisu_ScaleIndex's answer)
 constexpr ::bof3::image::Va kScaleTable{0x663D7C};  // the scales the index reads (in place)
 // kKind2X: now Field_Kind2X (symbols.toml). Field_Kind2X

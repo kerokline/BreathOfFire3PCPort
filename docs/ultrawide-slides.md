@@ -84,7 +84,7 @@ dword scan `refs.py`): `Window_Handler2KindTable` `0x66AEC8` (four
 sub-tables), `MenuList_Kinds` `0x66AF94` (eight), `Window_Handler1KindTable`
 `0x66AE40`, `MenuList_IconWheelStates` `0x66B0A0`,
 `MenuList_EquipCompareStates` `0x66B184`, `ShopWin_MemberStatsSteps`
-`0x66B26C`, `ShopWin_ItemListSteps` `0x66B2BC`, `ShopWin_SharedListSteps`
+`0x66B26C`, `ShopWin_ItemListSteps` `0x66B2BC`, `ShopWin_SkillNotesSteps`
 `0x66B2D8`, `ShopWin_MasterListSteps` `0x66B384` and
 `Window_Handler8KindTable` `0x66B534`. **Entry 0 of every sub-table is
 `BareRet` `0x437CC0`** - state 0, which a hold sets, runs nothing. The five
@@ -112,7 +112,7 @@ during the slide?
    `Menu_DrawPiece(s)`, `Text_DrawAt`, the list and panel draws. The draws
    that take the record (`Win2_DrawItemList`, `Menu_DrawItemList`,
    `BattleMenu_DrawItemList` / `_DrawSkillList`, `Shop_DrawBuyList`,
-   `SharedList_DrawList` / `_DrawMember`, `MasterWin_DrawList`,
+   `SkillNotes_DrawList` / `_DrawMember`, `MasterWin_DrawList`,
    `BattleEquipWin_Draw` / `_DrawItems`, `Win1_DrawShisuPanel`,
    `Menu_DrawEquipCompare`, the gene lists' and grid's draws) use +4 only to
    place what they draw; the record fields they write (`+0x10`, `+0x12`, the

@@ -30,7 +30,7 @@
 //   8  the camp's Skill Notes sort: its title 0x66A1DC and first choice
 //      0x66A1E4 behind 0x66B36C (SHOP.EMI);
 //   9  the Skill Ink count's label, 8 bytes at 0x66A118, an immediate in
-//      SharedList_DrawItemCount (SHOP.EMI's "Ink");
+//      SkillNotes_DrawItemCount (SHOP.EMI's "Ink");
 //  10  the formation names: the first 16 bytes of each of the ten 28-byte
 //      records at 0x6636B0 that Menu_DrawIconWheel reads through the base
 //      at 0x573FC6, drawn by the 8 px draw as the status words are;
@@ -134,7 +134,7 @@
 //      three slots after the label tail (the French SUIV., the German AUSR);
 //      in place;
 //  22  the shared list's title, 8 bytes at 0x664288 (NOTE; `push` at 0x5852A4
-//      and 0x5852AE, SharedList_DrawList, which centres it by its length) -
+//      and 0x5852AE, SkillNotes_DrawList, which centres it by its length) -
 //      SHOP.EMI's slot before group 9's SKILL slot (the French and German
 //      LISTE); in place;
 //  23  the gene list's title, 8 bytes at 0x66B1F0 (GENE; `push` at 0x59B046

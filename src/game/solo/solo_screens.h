@@ -34,7 +34,7 @@ unsigned SoloScreens_Count(unsigned game_count);
 unsigned SoloScreens_Record(unsigned slot, unsigned game_record, const char* who);
 
 // The camp's Skill Notes hold every joined record, in record order, in a list
-// of eight bytes (SharedList_Setup, 0x6BC8BC), and open on the first. While
+// of eight bytes (SkillNotes_Setup, 0x6BC8BC), and open on the first. While
 // the champion fights alone the list is the champion first, joined or not,
 // then the other joined records in their order: the screen opens on the
 // champion, and the others stay reachable so their skills can still go to the

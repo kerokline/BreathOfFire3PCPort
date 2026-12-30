@@ -40,9 +40,9 @@ bits of `0x904650` other docs already call so ([`field_o.md`](field_o.md)'s
 | `MenuList_ReserveWinDraw` | `0x59AA80` | 0x35D | E8 from `0x59AA30` (`MenuList_Kinds[19]`, R2G's) | the reserve list for an object: DIV-0011's frame call, then per id of the list `+0x20` points at (count `+0xA`) a member's panel - `PartyForm_DrawReserve`'s twin (`field_s.cpp`) with a dimmed form for a record with `+0xB` bit 1 |
 | `MenuList_GeneWinRun` | `0x59ADE0` | 0x20 | `MenuList_Kinds[20]` | step (`MenuList_GeneWinSteps`, 3), then the draw |
 | `MenuList_GeneWinDraw` | `0x59AE00` | 0x415 | E8 (the run) | the list `0x6BE0B0` from the 18 gene bits; a scrolling list of system messages `0x4171 + entry` with an 8 x 8 icon, the `+0xB` row lit; `+0xC` = the picked entry; title, frame, scroll bar |
-| `ShopWin_SharedListRun` | `0x59BE50` | 0x20 | handler 7 kind 11 | step (`ShopWin_SharedListSteps`, 5), `SharedList_DrawList` (FS's) |
-| `ShopWin_SharedListSlideTo28` | `0x59BE70` | 0x28 | SharedListSteps[3] | x + 0x20 to 0x28 |
-| `ShopWin_SharedMemberRun` | `0x59BEA0` | 0x20 | kind 12 | step (5), `SharedList_DrawMember` (FS's) |
+| `ShopWin_SkillNotesRun` | `0x59BE50` | 0x20 | handler 7 kind 11 | step (`ShopWin_SkillNotesSteps`, 5), `SkillNotes_DrawList` (FS's) |
+| `ShopWin_SkillNotesSlideTo28` | `0x59BE70` | 0x28 | SkillNotesSteps[3] | x + 0x20 to 0x28 |
+| `ShopWin_SkillNotesMemberRun` | `0x59BEA0` | 0x20 | kind 12 | step (5), `SkillNotes_DrawMember` (FS's) |
 | `ShopWin_MemberStatusRun` | `0x59BEC0` | 0x32 | kind 13 | step (3), `Menu_DrawMemberStatus(+4, +6, +0xA, 0)` |
 | `ShopWin_RowMenuRun` | `0x59BF00` | 0xD | kind 14 | `ShopWin_DrawRowMenu(record)`, no step |
 | `ShopWin_DrawRowMenu` | `0x59BF10` | 0x1FE | E8 (the run) | a box of `0x66B37C` rows: title `0x66B36C[0]`, row i the text `0x66B36C[0x66B37D[i]]`, `+0xB` lit (7 / 2), `+0xA` lit (7 / 0) |
@@ -54,7 +54,7 @@ bits of `0x904650` other docs already call so ([`field_o.md`](field_o.md)'s
 | `ShopWin_PupilsRun` | `0x59C1E0` | 0x20 | kind 17 | step (3), `MasterWin_DrawPupils` |
 | `MasterWin_PupilsSlideDown` | `0x59C200` | 0x28 | PupilsSteps[1] | y + 0x10 to 0xF0 |
 | `MasterWin_PupilsSlideUp` | `0x59C230` | 0x28 | PupilsSteps[2] | y - 0x10 to 0x80 |
-| `ShopWin_ItemCountRun` | `0x59C260` | 0x2A | kind 18 | step (3), `SharedList_DrawItemCount(+4, +6)` |
+| `ShopWin_ItemCountRun` | `0x59C260` | 0x2A | kind 18 | step (3), `SkillNotes_DrawItemCount(+4, +6)` |
 | `ShopWin_ItemCountSlideToD2` | `0x59C290` | 0x28 | ItemCountSteps[2] | x - 0x20 to 0xD2 |
 | `MasterWin_DrawList` | `0x59C2C0` | 0x4BE | E8 (the run) | a 17-byte stack list from the bits of `0x904657..`; `+0xD` = the bit of the `+0xB` entry (0xFF none); rows: `MasterWin_Available(entry - 1)`, system message `0x110 + entry`, beside it the mark `0x66A2D8` (available; the byte `t`, a star in the shipped font - DIV-0064's sixth group since 2026-10-07) or the dot icon; `+0xB` lit, `+0xC` in colour 2; title, frame, scroll bar over the stack list |
 | `MasterWin_Available` | `0x59C780` | 0x8C | E8 (DrawList) | al: entries 0xB..0xE by a jump table (bits 3, 4, 5 of `0x904061`, story flag 0x6C); others: every skill of `MasterWin_Requirements[index]` known |
@@ -192,8 +192,8 @@ into the following tables):
 | Address | Name | Count | Read by (by `+3`, unchecked) |
 |---|---|--:|---|
 | `0x66B1CC` | `MenuList_GeneWinSteps` | 3 | `MenuList_GeneWinRun` (`0x66B1D8` after it is a piece list) |
-| `0x66B2D8` | `ShopWin_SharedListSteps` | 5 | `ShopWin_SharedListRun` |
-| `0x66B2EC` | `ShopWin_SharedMemberSteps` | 5 | `ShopWin_SharedMemberRun` |
+| `0x66B2D8` | `ShopWin_SkillNotesSteps` | 5 | `ShopWin_SkillNotesRun` |
+| `0x66B2EC` | `ShopWin_SkillNotesMemberSteps` | 5 | `ShopWin_SkillNotesMemberRun` |
 | `0x66B300` | `ShopWin_MemberStatusSteps` | 3 | `ShopWin_MemberStatusRun` |
 | `0x66B384` | `ShopWin_MasterListSteps` | 4 | `ShopWin_MasterListRun` |
 | `0x66B394` | `ShopWin_MasterCaptionSteps` | 3 | `ShopWin_MasterCaptionRun` |
@@ -231,7 +231,7 @@ trampoline into `sh::StandIn` of its callee's address (or the site's target),
 so the copies log exactly as the harness's.
 
 **The callees**: the ten of the group called by `E8`, FS's three
-`SharedList_*`, BE7's `BattleEquipWin_Draw` (member byte, x / y words, set,
+`SkillNotes_*`, BE7's `BattleEquipWin_Draw` (member byte, x / y words, set,
 flags byte, record), `Menu_DrawMemberStatus` with its fifth word,
 `Menu_DrawTile16`, `Gpu_SetSprt8`, `Crt_sprintf` (three words, the format a
 string; its stand-in writes up to seven digits and a NUL, so the
@@ -344,9 +344,9 @@ moved during the step), C74 (43). The table is the last run of each.
 | C15 | `MenuList_GeneWinDraw` | rows to top + moving + 8 | 938 |
 | C16 | `MenuList_GeneWinDraw` | the icon three below | 3,520 |
 | C17 | `MenuList_GeneWinRun` | the caption's steps | 1,375 |
-| C18 | `ShopWin_SharedListSlideTo28` | the bound 0x29 | 217 |
-| C19 | `ShopWin_SharedListRun` | the record read before the step | 10 |
-| C20 | `ShopWin_SharedMemberRun` | draws the list | 4,000 |
+| C18 | `ShopWin_SkillNotesSlideTo28` | the bound 0x29 | 217 |
+| C19 | `ShopWin_SkillNotesRun` | the record read before the step | 10 |
+| C20 | `ShopWin_SkillNotesMemberRun` | draws the list | 4,000 |
 | C21 | `ShopWin_MemberStatusRun` | highlight 1 | 4,000 |
 | C22 | `ShopWin_DrawRowMenu` | the box 16 n + 0x18 high | 4,000 |
 | C23 | `ShopWin_DrawRowMenu` | the +0xA row's second draw in colour 1 | 1,225 |

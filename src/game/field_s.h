@@ -1,6 +1,6 @@
 // Round twelve group FS: the shop overlay's remainder (the field save's
 // confirm, the rest sequence's first two states, the party formation screen,
-// the resistance shop, the shared ability list's screens, two window setups)
+// the resistance shop, the Skill Notes list's screens, two window setups)
 // and the equip screen's two choosers. docs/field_s.md.
 #pragma once
 

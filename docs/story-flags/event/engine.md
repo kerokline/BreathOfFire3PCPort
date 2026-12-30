@@ -153,10 +153,10 @@ generic setters (for example the object-trigger handlers, below).
 | 54 | set | `EffectKind30_Slide` | `field_c2.cpp:204` | In area `0x54`, set when the kind-`0x30` object stops at exactly (`0x118000`, `0x4A8000`). |
 | 54 | clear | `EffectKind30_Slide` | `field_c2.cpp:206` | In area `0x54`, cleared when it stops anywhere else. |
 | 68 | set | `EffectKind30_Shatter` | `field_c2.cpp:228` | In area `0x92`, set when the kind-`0x30` object's shatter count reaches 0. |
-| var | test | `Field_AfterBattleTally` | `field_e2.cpp:210` | Loop over 246..255 (`0xF6..0xFF`) for the first clear flag. Only from chapter 8 with `FieldE2_LevelA` not 0. |
+| var | test | `Field_AfterBattleTally` | `field_e2.cpp:210` | Loop over 246..255 (`0xF6..0xFF`) for the first clear flag. Only from chapter 8 with `Commu_JobsUnlocked` not 0. |
 | var | set | `Field_AfterBattleTally` | `field_e2.cpp:228` | That first clear flag (246..255) is set when the counter `Commu_ClearBuildBattles` reaches its threshold. The threshold depends on records counted at `Community_Records`. |
 | 245 | test | `Field_AfterBattleTally` | `field_e2.cpp:238` | Tested after each return from battle. |
-| 245 | set | `Field_AfterBattleTally` | `field_e2.cpp:239` | Set when clear and `Rest4a_LevelLit` is 4 or more. |
+| 245 | set | `Field_AfterBattleTally` | `field_e2.cpp:239` | Set when clear and `Commu_Culture` is 4 or more. |
 | 30 | clear | `FieldTail_DropInMove` | `field_e2.cpp:1212` | State 4, when counter byte `0x90384B` is `0x31`, after the area change. |
 | 31 | clear | `FieldTail_DropInMove` | `field_e2.cpp:1213` | The same step as flag 30. |
 | var | test | `FieldTail_StoryWarp` | `field_e2.cpp:1416` | Loop from 255 down to 246 for the highest set flag. It picks the area `0xB9 - (255 - n)`, or `0xAF` when none is set, for `Field_ChangeArea`. |
@@ -198,7 +198,7 @@ In code terms. "Saves" refers to [`../observed-rows.md`](../observed-rows.md)
   `Area_ReturnGate`, `Rest_PlaceParty` (area `0x85`) and `GameMode3_Leave` clear
   it. `Field_PartySetUp` and `PartyForm_Reload` test it to choose the whole party
   or the leader alone. Set in saves 9, 18 and 19.
-- **245** (`0xF5`): set after a battle once `Rest4a_LevelLit` is 4 or more. Set in
+- **245** (`0xF5`): set after a battle once `Commu_Culture` is 4 or more. Set in
   saves 20..22.
 - **246..255** (`0xF6..0xFF`): a sequence, set one at a time in order by
   `Field_AfterBattleTally` from chapter 8. The highest one set picks the

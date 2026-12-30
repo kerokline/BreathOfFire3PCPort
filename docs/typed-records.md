@@ -693,7 +693,7 @@ Padding:
 | `+0x96` | u8[2] | `accessory` | record +0x16 / +0x17 (battle_setup kPAccessory) |
 | `+0x98` | u16 | `hp` | record +0x18 (battle_setup kPHp; battle_damage kPHp) |
 | `+0x9A` | u16 | `ap` | record +0x1A |
-| `+0x9C` | u8 | `survive` | record +0x1C, set from +0xAE (battle_setup kPByte9C); the overkill a kill leaves the flag below (battle_damage kPSurvive) |
+| `+0x9C` | u8 | `cur_willpower` | record +0x1C, set from +0xAE (battle_setup kPByte9C); the overkill a kill leaves the flag below (battle_damage kPSurvive) |
 | `+0x9E` | u8 | `hp_scale` | record +0x1E, CharRecord::hp_scale: BattleForm_ApplyStats sets the HP to w0 - (scale * w0 + 5) / 10 of the form's word w0 (battle_e5.cpp:409-410; char-stats.md 2) |
 | `+0xA0` | u16 | `max_hp` | record +0x20 (battle_setup kPMaxHp) |
 | `+0xA2` | u16 | `max_ap` | record +0x22 |
@@ -701,7 +701,7 @@ Padding:
 | `+0xA6` | u16 | `def` | record +0x26 (battle_damage kPDef) |
 | `+0xA8` | u16 | `agi` | record +0x28 (battle_setup kPAgi; battle_damage kPAgi) |
 | `+0xAA` | u16 | `intel` | record +0x2A (char-stats.md 2; the stat copy's +0xA, battle_damage kAttackerInt / kTargetInt) |
-| `+0xAE` | u8 | `byte_ae` | record +0x2E, copied to +0x9C (battle_setup kPByteAE) |
+| `+0xAE` | u8 | `willpower` | record +0x2E, copied to +0x9C (battle_setup kPByteAE) |
 | `+0xAF` | u8[5] | `elements` | affinity classes, fire .. wind (battle_damage kPElements) |
 | `+0xB4` | u8 | `holy` | holy affinity class (battle_damage kPHoly) |
 | `+0xBA` | u8 | `crit_chance` | record +0x3A, a percentage: Rand() % 100 below it gives the swing cue 3 and sets 0x904AA8 bit 7 (BattleObj_SwingCue, BattleObj_SpecialCue: battle_obj_states.cpp:290, battle_e3.cpp:1075), the bit by which Battle_CalcDamage makes the damage 2v + plain / 4, never 0 (battle_damage.cpp:546-554), and which EnemyOp_RollBit80Task 0x4376F0 sets for an enemy; raised by 0x1E and capped at 100 with +0xBB (battle_e6.cpp:877) |
@@ -1058,7 +1058,7 @@ Padding:
 | `+0x06` | u16 | `def` |  |
 | `+0x08` | u16 | `agi` |  |
 | `+0x0A` | u16 | `intel` |  |
-| `+0x0E` | u8 | `byte_0e` | Stat_AddCap99's byte (char-stats.md 2; ItemUse_Stat2EUp, item-use.md 2); PartyMember::byte_ae is the working copy's |
+| `+0x0E` | u8 | `willpower` | Stat_AddCap99's byte (char-stats.md 2; ItemUse_WillpowerUp, item-use.md 2); PartyMember::willpower is the working copy's |
 | `+0x0F` | u8[9] | `resist` | nine resistance bytes, Stat_AddResist's (char-stats.md 2); PartyMember::elements / holy are the first six of the working copy's |
 | `+0x18` | u8[5] | `percent` | five percentage bytes, Stat_AddCap100's (char-stats.md 2) |
 
@@ -1082,7 +1082,7 @@ Padding:
 | `+0x16` | u8[2] | `accessory` | (char-stats.md 2; PartyMember +0x96) |
 | `+0x18` | u16 | `hp` | (item-use.md 2; char-stats.md 2) |
 | `+0x1A` | u16 | `ap` | (item-use.md 2) |
-| `+0x1C` | u8 | `survive` | the working copy's +0x9C (battle_setup kPByte9C; battle_damage kPSurvive) |
+| `+0x1C` | u8 | `cur_willpower` | the working copy's +0x9C (battle_setup kPByte9C; battle_damage kPSurvive) |
 | `+0x1D` | u8 | `halving` | the halving bits, a Stat_AddResist pass per bit (char-stats.md 2 Char_RecalcStats step 4) |
 | `+0x1E` | u8 | `hp_scale` | the max-HP scale (char-stats.md 2; item-use.md 2 ItemUse_HpScaleUp, to 9) |
 | `+0x1F` | u8 | `master` | the master the character is apprenticed to, 0xFF none: set by MasterJoin_Step5Apply, cleared by MasterQuit_Step5Apply (rest_2d.md); its list applied by Char_ApplyTraits (char-stats.md 2) |

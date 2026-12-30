@@ -106,7 +106,7 @@ in-array operands only.
 
 | Array | Address, size | Shape | After it (`pe_xref.py`, `symbols.toml`) |
 |---|---|---|---|
-| `MapView_CellItems` | `0x937FA0`, `0x1880` (6,272) | 56 rows x 28 cells of 4 bytes: map x, map y, a word (draw item in bits 0..11, bits 12..15 from `MapView_CellTextures`); row stride `0x70` = 112 | `0x939820` read by `BattleResultWin_ExpToNext` `0x598810` (`mov eax, 0x939820`); `Effect1g_TradeState` `0x93985C`. The PSP's needs 7,656 |
+| `MapView_CellItems` | `0x937FA0`, `0x1880` (6,272) | 56 rows x 28 cells of 4 bytes: map x, map y, a word (draw item in bits 0..11, bits 12..15 from `MapView_CellTextures`); row stride `0x70` = 112 | `0x939820` read by `BattleResultWin_ExpToNext` `0x598810` (`mov eax, 0x939820`); `ItemTrade_State` `0x93985C`. The PSP's needs 7,656 |
 | `MapView_Cells` | `0x904F20`, `0xC40` (3,136) | 56 x 28 u16: a run's dword offset + 1, or 0 | `0x905B60` is `MenuLists_CampChosen` (3 references) |
 | `DrawLayers` | `0x8022A0`, `0xA80` | 56 records of `0x30`: three list pairs (first, last) per display buffer, interleaved; `+0x20` is `Gfx_FrameNodes` | `0x802D20` is the window records' pass byte (19 references) |
 | `MapView_Row`, `MapView_Column` | `0x929F24`, `0x929F20` | the heads: the slot before view row / column 0 | - |

@@ -213,7 +213,7 @@ address	header	constant	data
 0x6BDF86	src/game/save_menu_callees.h	kFlowState	SaveMenu_FlowState
 0x6BE070	src/game/field_hidden_callees.h	kFacing	FieldHidden_Facing
 0x6BE070	src/game/inventory_ops_callees.h	kFacing	FieldHidden_Facing
-0x6BE08C	src/game/field_e2_callees.h	kTradePick	Effect1g_TradePick
+0x6BE08C	src/game/field_e2_callees.h	kTradePick	ItemTrade_Pick
 0x6BEA00	src/game/tex_cells_callees.h	kBackdrop	Dd_CellBackdrop
 0x6C2A40	src/game/tex_cells_callees.h	kClutRows	Gfx_ClutRows
 0x6C2A40	src/game/tex_page_callees.h	kClutRows	Gfx_ClutRows
@@ -403,10 +403,10 @@ address	header	constant	data
 0x904650	src/game/battle_e5_callees.h	kGeneBits	Gene_Bits
 0x90469C	src/game/save_menu_callees.h	kSavedButtons	SaveMenu_SavedButtons
 0x9046C8	src/game/rest_4a_callees.h	kAreaSeen	Rest4a_AreaSeen
-0x9046CA	src/game/rest_4a_callees.h	kMood	Rest4b_CountA
-0x9046CB	src/game/rest_4a_callees.h	kLevelDark	FieldE2_LevelA
-0x9046CB	src/game/rest_4b_callees.h	kListCount	FieldE2_LevelA
-0x9046CC	src/game/rest_4a_callees.h	kLevelLit	Rest4a_LevelLit
+0x9046CA	src/game/rest_4a_callees.h	kMood	Commu_Food
+0x9046CB	src/game/rest_4a_callees.h	kLevelDark	Commu_JobsUnlocked
+0x9046CB	src/game/rest_4b_callees.h	kListCount	Commu_JobsUnlocked
+0x9046CC	src/game/rest_4a_callees.h	kLevelLit	Commu_Culture
 0x9046D0	src/game/field_e2_callees.h	kPairs	Community_Records
 0x9046D0	src/game/rest_4a_callees.h	kRecords	Community_Records
 0x9046D0	src/game/rest_4b_callees.h	kMembers	Community_Records
@@ -581,7 +581,7 @@ address	header	constant	data
 0x937F94	src/game/rest_4b_callees.h	kFrame	Frame_Counter
 0x937F98	src/game/area_w4f_callees.h	kPendingKind	Area_EnterTransition
 0x937F98	src/game/scena_sc3_callees.h	kPendingKind	Area_EnterTransition
-0x93985E	src/game/field_e2_callees.h	kTradeStep	Effect1g_TradeStep
+0x93985E	src/game/field_e2_callees.h	kTradeStep	ItemTrade_Step
 0x9398CF	src/game/rest_2d_callees.h	kState	AreaW0c_AnswerMark
 0x93993D	src/game/rest_2c_callees.h	kFigureRgb	Shisu_ModelARgb
 0x939A1C	src/game/effect_1e_callees.h	kSpriteIndex	FishingPanel_Object

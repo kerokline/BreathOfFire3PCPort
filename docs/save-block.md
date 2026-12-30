@@ -67,7 +67,7 @@ is live without a known use. The meaning of a few read bytes is still thin
 | `+0x768` | 12 | The return trip: x, z, area, an "away" byte, the facing on arrival | C |
 | `+0x774` | 1,024 | Item ids then counts: 4 categories of 128, counts to 99 | [D](save-block/range-d-skills.md) |
 | `+0xB74` | 32 | Key items, ids only | D |
-| `+0xB94` | 128 | The shared ability list: ability ids | D |
+| `+0xB94` | 128 | The Skill Notes (the shared ability list): ability ids | D |
 | `+0xC14` | 1 | A rank 0..12 that area 113 reads for its reward | D |
 | `+0xC15` | 5 | UNTOUCHED | D |
 | `+0xC1A` | 1 | World-map display mode 0..2 | D |
@@ -83,7 +83,7 @@ is live without a known use. The meaning of a few read bytes is still thin
 | `+0xCA0` | 28 | Slot summary: name bytes 0..4, portraits, level, copies of the window colour and background, clock, EXP, cleared byte, `+0xCB5` (0 in the block; the slot's present flag after a save), name bytes 5..8 at `+0xCB6` | [E](save-block/range-e-tail.md) |
 | `+0xCBC` | 18 | Nine button words, a copy of the live mapping at save, copied back at load | E |
 | `+0xCCE` | 2 | UNTOUCHED | E |
-| `+0xCD0` | 32 | Faerie village values: a flag tally, five battle-count stamps, an area-seen word, mood, two levels, two biases rebuilt from the records, a transient byte | E |
+| `+0xCD0` | 32 | Faerie village values: a flag tally, five battle-count stamps, an area-seen word, food, culture, jobs unlocked, clear and build power rebuilt from the records, a transient byte | E |
 | `+0xCF0` | 480 | Faerie records, 60 of 8 bytes | E |
 | `+0xED0` | 64 | Faerie buildings, 8 of 8 bytes | E |
 | `+0xF10` | 300 | Faerie names, 60 of 5 bytes | E |

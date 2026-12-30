@@ -464,9 +464,9 @@ void SeedBoard() {
     B(Rest4b_SavedB_addr) = static_cast<unsigned char>(sh::Next());
     B(Rest4b_SavedA_addr) = static_cast<unsigned char>(sh::Next());
     B(Rest4b_SavedMode_addr) = static_cast<unsigned char>(sh::Next() % 11);
-    B(Rest4b_CountA_addr) = static_cast<unsigned char>(sh::Next());
+    B(Commu_Food_addr) = static_cast<unsigned char>(sh::Next());
     B(::bof3::Img(at::kListCount.v)) = static_cast<unsigned char>(PickOf(0, 1, 4, 5, 6, sh::Next() % 9));
-    B(Rest4a_LevelLit_addr) = static_cast<unsigned char>(sh::Next());
+    B(Commu_Culture_addr) = static_cast<unsigned char>(sh::Next());
     SetW(Game_AreaNumber_addr, PickOf(0xAF, 0xB0, 0xB4, 0xB9, sh::Next() % 0x100, sh::Next()));
     B(Field_Request_addr) = static_cast<unsigned char>(PickOf(0, 2, 2, 1, sh::Next()));
     SetW(::bof3::Img(at::kMessageIndex.v), PickOf(0xF9, 0xF8, sh::Next()));

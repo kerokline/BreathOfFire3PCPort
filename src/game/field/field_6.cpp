@@ -2452,7 +2452,7 @@ extern "C" void __cdecl Field_AfterBattleTally(void) {
         const unsigned char v = Master4_BattleCount;
         if (v < 0x1E) Master4_BattleCount = static_cast<unsigned char>(v + 1);
     }
-    if (Scenario_Chapter >= 8 && FieldE2_LevelA != 0) {
+    if (Scenario_Chapter >= 8 && Commu_JobsUnlocked != 0) {
         U flag = 0xF6;
         bool found = false;
         for (; flag <= 0xFF; ++flag)
@@ -2471,7 +2471,7 @@ extern "C" void __cdecl Field_AfterBattleTally(void) {
             if (first) b = a;
             if (b != 0) {
                 Commu_ClearBuildBattles = Commu_ClearBuildBattles + Cheats_FaerieSpeed();   // DIV-0243: 1 unless the cheat is set
-                int need = kThresholds[flag - 0xF6] - static_cast<int>(BFieldE2(first ? ::bof3::Img(FieldE2_BiasA_addr) : ::bof3::Img(FieldE2_BiasB_addr)));
+                int need = kThresholds[flag - 0xF6] - static_cast<int>(BFieldE2(first ? ::bof3::Img(Commu_ClearPower_addr) : ::bof3::Img(Commu_BuildPower_addr)));
                 if (need < 5) need = 5;
                 if (Commu_ClearBuildBattles >= static_cast<U>(need)) {
                     SH_CALL(Flags_Set)(move_script::At(::bof3::Img(Cond_Flags_addr) + 0xa0), flag);
@@ -2479,12 +2479,12 @@ extern "C" void __cdecl Field_AfterBattleTally(void) {
                 }
             }
         }
-        if (Rest4a_LevelLit < 7) SH_CALL(Records_CountUnpaired)(1, reinterpret_cast<U*>(move_script::At(::bof3::Img(Rest4a_StampLevelLit_addr))));
-        if (FieldE2_LevelA < 0xA) SH_CALL(Records_CountUnpaired)(0, reinterpret_cast<U*>(move_script::At(::bof3::Img(Rest4a_StampLevelDark_addr))));
+        if (Commu_Culture < 7) SH_CALL(Records_CountUnpaired)(1, reinterpret_cast<U*>(move_script::At(::bof3::Img(Commu_StampCulture_addr))));
+        if (Commu_JobsUnlocked < 0xA) SH_CALL(Records_CountUnpaired)(0, reinterpret_cast<U*>(move_script::At(::bof3::Img(Commu_StampJobs_addr))));
         SH_CALL(Records_CountUnpairedOfKind)(5);
         SH_CALL(Records_CountUnpairedOfKind)(0xB);
     }
-    if (SH_CALL(Flags_Test)(move_script::At(::bof3::Img(Cond_Flags_addr) + 0xa0), 0xF5) == 0 && Rest4a_LevelLit >= 4)
+    if (SH_CALL(Flags_Test)(move_script::At(::bof3::Img(Cond_Flags_addr) + 0xa0), 0xF5) == 0 && Commu_Culture >= 4)
         SH_CALL(Flags_Set)(move_script::At(::bof3::Img(Cond_Flags_addr) + 0xa0), 0xF5);
 }
 

@@ -1732,7 +1732,7 @@ extern "C" unsigned __cdecl BattleStep_EggHatch() {
         member_rec->count_800 = 0;
         member_rec->hp = member_rec->max_hp;
         member_rec->ap = member_rec->max_ap;
-        member_rec->survive = member_rec->byte_ae;
+        member_rec->cur_willpower = member_rec->willpower;
         who = i;
         battle_setup::g.clear_status(i, 0x8FF);
     }
@@ -2036,7 +2036,7 @@ extern "C" __attribute__((disable_tail_calls)) void __cdecl BattleEnd_AwaitMembe
                 if (m[battle_turn_steps::at::kStatus + 1] & 8) {
                     member_rec->hp = member_rec->max_hp;
                     member_rec->ap = member_rec->max_ap;
-                    member_rec->survive = member_rec->byte_ae;
+                    member_rec->cur_willpower = member_rec->willpower;
                     battle_turn_steps::g.clear_status(i, member_rec->status & 0xBFFF);
                 }
                 battle_turn_steps::g.clear_status(i, member_rec->status & 0xBF5F);

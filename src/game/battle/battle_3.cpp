@@ -1640,7 +1640,7 @@ extern "C" short __cdecl Battle_ApplyDamage(unsigned attacker, unsigned target) 
             if (hp > v) {
                 pr->hp = U32(hp - v);
             } else {
-                if (v - hp < pr->survive && (p[battle_damage::at::kPFlags2] & 3) == 0)
+                if (v - hp < pr->cur_willpower && (p[battle_damage::at::kPFlags2] & 3) == 0)
                     pr->flags_130 = S32(U32(static_cast<std::int32_t>(pr->flags_130)) | 4);
                 pr->hp = 0;
             }
@@ -2149,7 +2149,7 @@ extern "C" void __cdecl Battle_WriteBackMember(unsigned member) {
     static_assert(battle_e4::at::kCharStride == sizeof(records::CharRecord));
     rv::Store<unsigned>(char_rec->hp, member_rec->hp);
     rv::Store<unsigned>(char_rec->ap, member_rec->ap);
-    const unsigned char c = member_rec->survive;
+    const unsigned char c = member_rec->cur_willpower;
     member_rec->status = member_rec->status & 0x60A0;
     const unsigned s = member_rec->status;
     r[0x1C] = c;

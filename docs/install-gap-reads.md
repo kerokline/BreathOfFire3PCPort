@@ -385,7 +385,7 @@ last column says whether an `AreaNNN_` row's area is one the routes reach.
 | `0x662A1C..0x662A24` | `Scena17_EndSteps+0x950` | game-value | psx-us, psx-eu-en, psx-fr, psx-de | 44 | 0 | 0 / 224640 | - |
 | `0x662A5C..0x662A7E` | `Scena17_EndSteps+0x990` | game-value | psx-eu-en, psx-fr, psx-de | 33 | 0 | 0 / 168480 | - |
 | `0x662AC5..0x662AEA` | `Scena17_EndSteps+0x9F9` | disc-unplaced | psx-eu-en, psx-fr, psx-de | 33 | 0 | 0 / 168480 | - |
-| `0x664288..0x664298` | `SharedList_SortSteps+0xC` | game-value | psx-fr, psx-de | 22 | 2 | 95 / 112320 | - |
+| `0x664288..0x664298` | `SkillNotes_SortSteps+0xC` | game-value | psx-fr, psx-de | 22 | 2 | 95 / 112320 | - |
 | `0x66B1F3..0x66B1F8` | `MenuList_GeneWinSteps+0x27` | game-value | psx-de | 11 | 11 | 1158 / 56160 | - |
 | `0x66B468..0x66B46E` | `MasterWin_Requirements+0x44` | game-value | psx-us, psx-eu-en, psx-fr, psx-de | 44 | 44 | 6146 / 224640 | - |
 | `0x653142..0x653150` | `CommuMusic_CloseSteps+0x66` | game-value | psx-eu-en | 11 | 11 | 3142 / 56160 | - |

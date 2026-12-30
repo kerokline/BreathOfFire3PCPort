@@ -65,10 +65,10 @@ unsigned __cdecl FieldAbility_HealOne40(unsigned caster, unsigned target, unsign
 unsigned __cdecl FieldAbility_HealOneFull(unsigned caster, unsigned target, unsigned battle);         // 0x58A190
 unsigned __cdecl FieldAbility_HealAll40(unsigned caster, unsigned target, unsigned battle);           // 0x58A1B0
 unsigned __cdecl FieldAbility_HealAll120(unsigned caster, unsigned target, unsigned battle);          // 0x58A260
-unsigned __cdecl FieldAbility_Clear80(unsigned caster, unsigned target, unsigned battle);             // 0x58A310
+unsigned __cdecl FieldAbility_CurePoison(unsigned caster, unsigned target, unsigned battle);             // 0x58A310
 unsigned char __cdecl FieldAbility_NoEffect(unsigned caster, unsigned target, unsigned battle);       // 0x58A340
-unsigned __cdecl FieldAbility_ClearA0(unsigned caster, unsigned target, unsigned battle);             // 0x58A350
-unsigned __cdecl FieldAbility_HealFullClearA0(unsigned caster, unsigned target, unsigned battle);     // 0x58A380
+unsigned __cdecl FieldAbility_CurePoisonConfusion(unsigned caster, unsigned target, unsigned battle);             // 0x58A350
+unsigned __cdecl FieldAbility_HealFullCurePoisonConfusion(unsigned caster, unsigned target, unsigned battle);     // 0x58A380
 
 // The Status screen: FieldMenu_States[6].
 void __cdecl FieldMenuStatus_ByState(void);          // 0x58A4C0

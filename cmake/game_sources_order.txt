@@ -1008,7 +1008,7 @@ src/game/shop/rest_2c.cpp
 src/game/field/party_form.cpp
 src/game/shop/master_list.cpp
 src/game/shop/shop_resist.cpp
-src/game/shop/shared_list.cpp
+src/game/shop/skill_notes.cpp
 src/game/menu/master_talk.cpp
 src/game/menu/master_talk_2.cpp
 src/game/shop/rest_2c_fuzz.cpp

@@ -46,7 +46,7 @@ YesNoTail YesNoLayout_Tail(const unsigned char* s, int x, const char* who);
 // DIV-0027 (amended 2026-10-03): the shop's yes / no - the help window's
 // prompt with system message 0xF drawn over it (ShopWin_TitleRun, help ids
 // 0x36, 0x49, 0x4A, 0x52) and the hand the shop's steps place
-// (shop_states2.cpp's YesNoFrame, field_s.cpp's SharedList_UseItem). The
+// (shop_states2.cpp's YesNoFrame, field_s.cpp's SkillNotes_UseItem). The
 // line as Menu_YesNo's DIV-0027 re-spaces it.
 const unsigned char* YesNoLayout_SystemLine(const unsigned char* line);
 

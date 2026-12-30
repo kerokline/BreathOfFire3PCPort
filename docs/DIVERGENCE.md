@@ -1949,9 +1949,9 @@ designed in rather than bolted on.
     224 / 260 -> 214 / 270 (`BOF3X_ORIGINAL=TradeLeaveLayout`);
   - **the shop's yes / no** - "Buy ...?" (help `0x49`), "Equip it?"
     (`0x4A`), "Sell ...?" (`0x52`) and "use the item?" (`0x36`,
-    `SharedList_UseItem`): `ShopWin_TitleRun` draws system message `0xF`,
+    `SkillNotes_UseItem`): `ShopWin_TitleRun` draws system message `0xF`,
     Menu_YesNo's own line, over the help line, and `YesNoFrame`
-    (`shop_states2.cpp`) / `SharedList_UseItem` (`field_s.cpp`) put the
+    (`shop_states2.cpp`) / `SkillNotes_UseItem` (`field_s.cpp`) put the
     hand at window x `+ 0xE8 - 36 * answer` (1 Yes) - the original stops
     over the unmoved line. Now the line is `Respace`d as Menu_YesNo's and
     the hand stops over it (`BOF3X_ORIGINAL=ShopYesNoLayout`, all three
@@ -5217,7 +5217,7 @@ designed in rather than bolted on.
      group 7's AP pair again): `SHOP.EMI`'s `SORT` and `LOOK` after the
      same 28 bytes.
   9. **the Skill Ink count's label** 墨水 `0x66A118` (`push` at `0x585964`,
-     `SharedList_DrawItemCount`), which section 8 of
+     `SkillNotes_DrawItemCount`), which section 8 of
      [`dialogue-localisation.md`](dialogue-localisation.md) had down as
      "not found on the US disc as text": `SHOP.EMI`'s `Ink` (`Encre`,
      `Tinte`) after the `SKILL` slot the PC has at `0x664290` and its
@@ -11437,7 +11437,7 @@ designed in rather than bolted on.
   placed saves; HT-2's battle, held text and music room.
 - **Amended 2026-10-21: five more sites through `σ`.** The review of PR #85
   found tests the census missed (each at a jump target just past a `ret`):
-  the field's ability and equipment slot lists (`SharedList_PickSlot`,
+  the field's ability and equipment slot lists (`SkillNotes_PickSlot`,
   `FieldEquip_PickSlot`) and the battle's equipment slot list
   (`BattleItemCmd_EquipSlotPick`) tested a raw triangle `0x10` before or
   after cancel, so on a West install, where cancel is triangle, the cancel
@@ -14919,7 +14919,7 @@ designed in rather than bolted on.
   best prize always. `Shisu_Score` `0x57EB20` scores three of the four counts given
   (`0x9399E5..7`; the first, the mackerel's at `0x9399E4`, is used up but
   not scored, as on the PlayStation; corrected 2026-11-06), the kneads
-  (`Rest2b_Rounds`) and the scale index (`Shisu_ScaleIndex`, from the byte
+  (`Shisu_Rounds`) and the scale index (`Shisu_ScaleIndex`, from the byte
   `0x904101`, the mackerel's entry of `Fish_RecordSizes`: the player's
   record mackerel) into `0x9399FC`;
   `Shisu_Result` `0x57E160` ranks it: 0x32 or less the counter `0x90384B` 1,
@@ -14933,7 +14933,7 @@ designed in rather than bolted on.
   (stored at `0x9399FC`) before ranking it - the counter 2 and the rank 5
   whatever was put in. The four terms at `0x9399EC..` stay as scored; the
   items given are taken as before; a screen left with no round run
-  (`Rest2b_Rounds` 0, the step byte 5) is unchanged. `Rest2B_Inject` is
+  (`Shisu_Rounds` 0, the step byte 5) is unchanged. `Rest2B_Inject` is
   the `Fatal` when the function is left as Capcom's under the switch.
   *Verification:* headless (a clean launcher copy under
   `D:\bof3x-runs\vin1103\T2`, the hosted build), `BOF3X_NO_FAIL=1
@@ -17872,7 +17872,7 @@ designed in rather than bolted on.
   resistance shop `ShopResist_*`, and every other menu but the one below.
   **The camp's Skill Notes (the same day, the owner's call, round doc 6m).**
   The original's member list is the joined records in record order
-  (`SharedList_Setup` `0x584F90`: `+0xB` bit 0 of the eight, to `0x6BC8BC`,
+  (`SkillNotes_Setup` `0x584F90`: `+0xB` bit 0 of the eight, to `0x6BC8BC`,
   the count to `0x6BC8C5`), and the screen opens on the first. While the
   champion fights the list is the champion first, joined or not, then the
   other joined records in their order: a champion the story has taken away
@@ -19274,8 +19274,8 @@ designed in rather than bolted on.
 - **ID:** DIV-0243
 - **Date:** 2026-11-21
 - **Subsystem:** the faerie village (areas 175..185): its simulation
-  `CommuSim_Population` `0x4555D0`, `_Mood` `0x455700`, `_LevelLit`
-  `0x4557A0`, `_LevelDark` `0x455870`, `_TickKind5` `0x455950`, `_TickKind9`
+  `CommuSim_Population` `0x4555D0`, `_Food` `0x455700`, `_Culture`
+  `0x4557A0`, `_Jobs` `0x455870`, `_TickKind5` `0x455950`, `_TickKind9`
   `0x455AA0`, `_TickKindD` `0x455BE0`, `_TickKindB` `0x455DF0` and
   `CommuTalk_Kind8` `0x4568A0` (`src/game/community/commu_sim.cpp`),
   `CommuTail_TimedGift` `0x456E80` (`commu_tail.cpp`), and
@@ -19334,7 +19334,7 @@ designed in rather than bolted on.
   this is a switch of our own, for any install, and needs no mod.
 - **Also in the PSX version?** No. The simulation's twin is COMMU00 section
   0 (not edited by the hack; `romhack-mods.md` 9).
-- **Verification:** 2026-11-21, headless (`BOF3X_SELFTEST_ONLY=1`, a clean copy of the four launcher files under `C:\Users\kerok\bof3x-runs\fs1121`, the 32-bit build of the branch `cheats/faerie-speed` off `main` `03c1b330`). Unset, `BOF3X_SHADOW='*'` exits 0 with every fuzz group at 0 mismatches (`rest_4a` 188,000 rounds, `rest_4b` 360,000, `field_e2` 306,000 among them): at 1 every read is the original's. `BOF3X_FAERIE=10 BOF3X_SHADOW=rest_4a` logs `DIV-0243 the faerie village counts each battle 10 times` and differs in 14,507 rounds; `BOF3X_FAERIE=0` in 16,305; the log names the first twelve of a run, all village steps of the catalog (`CommuSim_Population`, `_Mood`, `_LevelLit`, `_TickKind9`, `_TickKindD`, `CommuTalk_Kind8`), and no count by function was taken. `rest_4b` at 10 differs in 4,081 rounds, the twelve named all `CommuTail_TimedGift`; `field_e2` at 10 in 329 and at 0 in 478, the twelve named all `Field_AfterBattleTally`. `BOF3X_FAERIE=11` logs the cap and runs as 10; `BOF3X_FAERIE=x` is `FATAL: BOF3X_FAERIE must be 0..10`; `BOF3X_FAERIE=3 BOF3X_ORIGINAL=CommuSim_Mood` is `FATAL: BOF3X_FAERIE needs CommuSim_Mood ours, and it is disabled`. The launcher's host suite: 4,419 checks, 0 failures (`cheat.faerie` set, saved and read back). Page 3 captured with no screen (`--capture`, `--page game --sub 2 --sheet 2`): the group, the slider at 1 and its sentence draw. `ledger_check.py`, `ledger_registry.py --check`, `ledger_switches.py --check`, `reloc_census.py --check` and `data_census.py --strict` pass. **Not played:** nobody has visited the village with the slider off 1; the fuzz shows that the reads differ, not that the village grows as meant.
+- **Verification:** 2026-11-21, headless (`BOF3X_SELFTEST_ONLY=1`, a clean copy of the four launcher files under `C:\Users\kerok\bof3x-runs\fs1121`, the 32-bit build of the branch `cheats/faerie-speed` off `main` `03c1b330`). Unset, `BOF3X_SHADOW='*'` exits 0 with every fuzz group at 0 mismatches (`rest_4a` 188,000 rounds, `rest_4b` 360,000, `field_e2` 306,000 among them): at 1 every read is the original's. `BOF3X_FAERIE=10 BOF3X_SHADOW=rest_4a` logs `DIV-0243 the faerie village counts each battle 10 times` and differs in 14,507 rounds; `BOF3X_FAERIE=0` in 16,305; the log names the first twelve of a run, all village steps of the catalog (`CommuSim_Population`, `_Mood`, `_LevelLit`, `_TickKind9`, `_TickKindD`, `CommuTalk_Kind8`), and no count by function was taken. `rest_4b` at 10 differs in 4,081 rounds, the twelve named all `CommuTail_TimedGift`; `field_e2` at 10 in 329 and at 0 in 478, the twelve named all `Field_AfterBattleTally`. `BOF3X_FAERIE=11` logs the cap and runs as 10; `BOF3X_FAERIE=x` is `FATAL: BOF3X_FAERIE must be 0..10`; `BOF3X_FAERIE=3 BOF3X_ORIGINAL=CommuSim_Food` is `FATAL: BOF3X_FAERIE needs CommuSim_Food ours, and it is disabled`. The launcher's host suite: 4,419 checks, 0 failures (`cheat.faerie` set, saved and read back). Page 3 captured with no screen (`--capture`, `--page game --sub 2 --sheet 2`): the group, the slider at 1 and its sentence draw. `ledger_check.py`, `ledger_registry.py --check`, `ledger_switches.py --check`, `reloc_census.py --check` and `data_census.py --strict` pass. **Not played:** nobody has visited the village with the slider off 1; the fuzz shows that the reads differ, not that the village grows as meant.
 - **Reversible?** Yes: the slider at 1, `BOF3X_FAERIE` unset. What the
   village gained with it above 1 stays in the save; the stamps are real
   battle counts, so a save made with the slider at any value loads in the

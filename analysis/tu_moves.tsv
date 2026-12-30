@@ -27239,3 +27239,4 @@ pc	name	kind	unit	old_path	old_first	old_def	old_last	new_path	base
 		file		src/game/magic/steal.cpp	1	1	297	src/game/magic/pilfer.cpp	291413dd
 		file		src/game/magic/skill_steal.cpp	1	1	154	src/game/magic/steal.cpp	291413dd
 		file		src/game/shop/shop_browse.cpp	1	1	345	src/game/shop/master_list.cpp	68c37334
+		file		src/game/shop/shared_list.cpp	1	1	974	src/game/shop/skill_notes.cpp	8afbf952	

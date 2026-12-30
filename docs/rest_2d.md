@@ -90,9 +90,9 @@ The states R2C holds of the same machine: `0x586670` (the state dispatcher,
 | `0x58A0F0` / `0x58A140` | `FieldAbility_HealOne20` / `_HealOne40` | `[1]` / `[2]`: `Char_HealHp(target, (word CharacterRecords[caster] +0x2A + 100) * 20 (40) / 100, battle)`; eax 1 when it took, else 4. |
 | `0x58A190` | `FieldAbility_HealOneFull` | `[3]`: `Char_HealHp(target, 0, battle)` (0 heals to the maximum). |
 | `0x58A1B0` / `0x58A260` | `FieldAbility_HealAll40` / `_HealAll120` | `[4]` / `[5]`: for each u8 i below `Party_Count(0)` (asked each pass), `Char_HealHp(Field_Members[i], (stat + 100) * 40 (120) / 100, battle)`, the stat re-read each pass; 1 when any took. |
-| `0x58A310` / `0x58A350` | `FieldAbility_Clear80` / `_ClearA0` | `[6]` / `[8]`: `Char_ClearStatus(target, 0x80 / 0xA0, battle)`; 1 / 4. |
+| `0x58A310` / `0x58A350` | `FieldAbility_CurePoison` / `_ClearA0` | `[6]` / `[8]`: `Char_ClearStatus(target, 0x80 / 0xA0, battle)`; 1 / 4. |
 | `0x58A340` | `FieldAbility_NoEffect` | `[7]`: al 4. |
-| `0x58A380` | `FieldAbility_HealFullClearA0` | `[9]`: `Char_HealHp(target, 0, battle)` then `Char_ClearStatus(target, 0xA0, battle)`; 1 when either took. |
+| `0x58A380` | `FieldAbility_HealFullCurePoisonConfusion` | `[9]`: `Char_HealHp(target, 0, battle)` then `Char_ClearStatus(target, 0xA0, battle)`; 1 when either took. |
 | `0x58A4C0` | `FieldMenuStatus_ByState` | `FieldMenu_States[6]`: `jmp [FieldMenuStatus_States + 4 * 0x929F01]`, unchecked. |
 | `0x58A4D0` | `FieldMenuStatus_Open` | `Menu_DrawBackdrop`, `FieldMenuStatus_PlaceWindows`; the cursor `0x929F06` 0, the timer 8, state + 1; `0x102`. |
 | `0x58A510` | `FieldMenuStatus_SlideIn` | `TextRecord_Set(0, 8, CharacterRecords + 0xA4 * Character_IndexById[0x904062[s8 cursor]])`, window 11 `+0x10` = `0x12`, `Menu_DrawBackdrop`; the timer - 1, state + 1 when it was 0. |
@@ -333,10 +333,10 @@ counts depend on the build directory).
 | C58 | FieldAbility_HealAll40 | * 39 | 4,503 |
 | C59 | FieldAbility_HealAll120 | * 119 | 4,503 |
 | C60 | FieldAbility_HealAll40 | the answers not OR'ed | 541 |
-| C61 | FieldAbility_Clear80 | mask 0x40 | 6,000 |
+| C61 | FieldAbility_CurePoison | mask 0x40 | 6,000 |
 | C62 | FieldAbility_NoEffect | al 5 | 6,000 |
-| C63 | FieldAbility_ClearA0 | mask 0xA1 | 6,000 |
-| C64 | FieldAbility_HealFullClearA0 | both must take | 2,621 |
+| C63 | FieldAbility_CurePoisonConfusion | mask 0xA1 | 6,000 |
+| C64 | FieldAbility_HealFullCurePoisonConfusion | both must take | 2,621 |
 | C65 | FieldAbility_HealOne20 | the stat from +0x28 | 5,998 |
 | C66 | FieldAbility_Use | AP equal to the cost refused | 117 |
 | C67 |  | 0x4B to handler 0 | 56 |

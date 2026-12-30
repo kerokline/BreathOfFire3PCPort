@@ -103,9 +103,9 @@ const sh::Clone kAll47[] = {
     {"CommuSim_AreaEnter", 0x455450, 0xEC, R4A_CALLS(kCalls455450), nullptr, 0, nullptr, 0, R4A_FN(CommuSim_AreaEnter), 0, false, kCa},
     {"CommuSim_QueueAreas", 0x455540, 0x8D, nullptr, 0, nullptr, 0, nullptr, 0, R4A_FN(CommuSim_QueueAreas), 0, false, kCa},
     {"CommuSim_Population", 0x4555D0, 0x129, R4A_CALLS(kCalls4555D0), nullptr, 0, nullptr, 0, R4A_FN(CommuSim_Population), 0, false, kCa},
-    {"CommuSim_Mood", 0x455700, 0x9C, nullptr, 0, nullptr, 0, nullptr, 0, R4A_FN(CommuSim_Mood), 0, false, kCa},
-    {"CommuSim_LevelLit", 0x4557A0, 0xD0, nullptr, 0, nullptr, 0, nullptr, 0, R4A_FN(CommuSim_LevelLit), 0, false, kCa},
-    {"CommuSim_LevelDark", 0x455870, 0xD4, nullptr, 0, nullptr, 0, nullptr, 0, R4A_FN(CommuSim_LevelDark), 0, false, kCa},
+    {"CommuSim_Food", 0x455700, 0x9C, nullptr, 0, nullptr, 0, nullptr, 0, R4A_FN(CommuSim_Food), 0, false, kCa},
+    {"CommuSim_Culture", 0x4557A0, 0xD0, nullptr, 0, nullptr, 0, nullptr, 0, R4A_FN(CommuSim_Culture), 0, false, kCa},
+    {"CommuSim_Jobs", 0x455870, 0xD4, nullptr, 0, nullptr, 0, nullptr, 0, R4A_FN(CommuSim_Jobs), 0, false, kCa},
     {"CommuSim_TickKind5", 0x455950, 0x14B, nullptr, 0, nullptr, 0, nullptr, 0, R4A_FN(CommuSim_TickKind5), 0, false, kCa},
     {"CommuSim_TickKind9", 0x455AA0, 0x13B, R4A_CALLS(kCalls455AA0), nullptr, 0, nullptr, 0, R4A_FN(CommuSim_TickKind9), 0, false, kCa},
     {"CommuSim_TickKindD", 0x455BE0, 0x204, R4A_CALLS(kCalls455BE0), nullptr, 0, nullptr, 0, R4A_FN(CommuSim_TickKindD), 0, false, kCa},
@@ -150,7 +150,7 @@ const sh::Clone kEnemy[] = {
 
 enum : unsigned {
     kAutoCheck, kLiveMember, kActionIs0E, kAutoFixed, kOtherMember, kRunSlot, kClutCopy, kAreaEnter, kQueueAreas,
-    kPopulation, kMood, kSimLevelLit, kSimLevelDark, kTick5, kTick9, kTickD, kTickB, kAddRecord, kRemoveRecord, kSumsAB,
+    kPopulation, kFood, kSimCulture, kSimJobs, kTick5, kTick9, kTickD, kTickB, kAddRecord, kRemoveRecord, kSumsAB,
     kRollOffers, kPlaceObjects, kPlaceLoose, kPlaceResident, kPose0, kPose4, kPose5, kPose6, kPose7, kPose8, kPose9,
     kPoseA, kPoseB, kPoseC, kPoseD, kTrig01, kTrig09, kTrig02, kTrig03, kTrig04, kTrig05, kTrig06, kTrig07, kTrig08,
     kTrig10, kTrig61, kTrig11, kCount
@@ -252,9 +252,9 @@ const sh::Callee kCallees[] = {
     {R4A_OURS(Field_SlotClutCopy), 1, {kAll}, kG, 0, 0, {}, &SlotCopyEffect},
     {R4A_OURS(CommuSim_QueueAreas), 0, {}, kG, 0, 0},
     {R4A_OURS(CommuSim_Population), 1, {0xFF}, kG, 0, 0},
-    {R4A_OURS(CommuSim_Mood), 1, {0xFF}, kG, 0, 0},
-    {R4A_OURS(CommuSim_LevelLit), 0, {}, kG, 0, 0},
-    {R4A_OURS(CommuSim_LevelDark), 0, {}, kG, 0, 0},
+    {R4A_OURS(CommuSim_Food), 1, {0xFF}, kG, 0, 0},
+    {R4A_OURS(CommuSim_Culture), 0, {}, kG, 0, 0},
+    {R4A_OURS(CommuSim_Jobs), 0, {}, kG, 0, 0},
     {R4A_OURS(CommuSim_TickKind5), 0, {}, kG, 0, 0},
     {R4A_OURS(CommuSim_TickKind9), 0, {}, kG, 0, 0},
     {R4A_OURS(CommuSim_TickKindD), 0, {}, kG, 0, 0},
@@ -321,7 +321,7 @@ void SeedCommunity() {
     const U clock = sh::Next() % 3 == 0 ? sh::Next() : sh::Next() % 0x400;
     SetUL(Mem(Game_BattleCount_addr), clock);
     const auto nearClock = [clock]() { return clock - PickOf(0, 1, 4, 5, 9, 10, 11, 19, 20, 21, 39, 40, 60, 120, sh::Next() % 0x80, sh::Next()); };
-    for (U s = Rest4a_StampGrow_addr; s <= Rest4a_StampLevelDark_addr; s += 4) SetUL(Mem(s), nearClock());
+    for (U s = Commu_StampGrow_addr; s <= Commu_StampJobs_addr; s += 4) SetUL(Mem(s), nearClock());
     unsigned used = 0;
     for (U i = 0; i < at::kRecordCount; ++i) {
         unsigned char* const r = Rec(i);
@@ -352,9 +352,9 @@ void SeedCommunity() {
                 --n;
             }
     }
-    Mem(Rest4b_CountA_addr)[0] = static_cast<unsigned char>(PickOf(0, 0, 1, 10, 0x30, 0x63, 0x64, 0x80, 0xFF, sh::Next()));
-    Mem(::bof3::Img(at::kLevelLit.v))[0] = static_cast<unsigned char>(PickOf(0, 1, 6, 7, sh::Next() % 8));
-    Mem(::bof3::Img(at::kLevelDark.v))[0] = static_cast<unsigned char>(PickOf(0, 1, 9, 0xA, sh::Next() % 0xB));
+    Mem(Commu_Food_addr)[0] = static_cast<unsigned char>(PickOf(0, 0, 1, 10, 0x30, 0x63, 0x64, 0x80, 0xFF, sh::Next()));
+    Mem(::bof3::Img(at::kCulture.v))[0] = static_cast<unsigned char>(PickOf(0, 1, 6, 7, sh::Next() % 8));
+    Mem(::bof3::Img(at::kJobs.v))[0] = static_cast<unsigned char>(PickOf(0, 1, 9, 0xA, sh::Next() % 0xB));
     Mem(::bof3::Img(at::kEventCount.v))[0] = static_cast<unsigned char>(sh::Next() % 0x20);
     Mem(Commu_LostCount_addr)[0] = static_cast<unsigned char>(sh::Next() % 0x10);
     Mem(::bof3::Img(at::kSpawnCount.v))[0] = static_cast<unsigned char>(sh::Next() % 0x10);
@@ -550,7 +550,7 @@ void Args(unsigned k, U* a) {
     case kRunSlot: byte(0, g_slot); break;
     case kClutCopy: a[0] = Key(Field_Slots + 16 * g_slot); break;
     case kPopulation:
-    case kMood: byte(0, PickOf(0, 1, 2, 3, 5, 0x13, 0x14, 0x15, sh::Next() % 0x19)); break;
+    case kFood: byte(0, PickOf(0, 1, 2, 3, 5, 0x13, 0x14, 0x15, sh::Next() % 0x19)); break;
     case kPlaceLoose: byte(0, sh::Next() % at::kRecordCount); byte(1, sh::Next() % 30); break;
     case kPlaceResident: byte(0, g_resident); byte(1, sh::Next() % 30); break;
     case kPose0:

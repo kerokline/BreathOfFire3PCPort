@@ -430,7 +430,7 @@ static void RestoreRecords() {
         const std::uint32_t p = ::bof3::Img(CharacterRecords_addr) + r * scena_sc13::at::kRecordStride;
         auto* const c = rv::As<records::CharRecord>(&B(p));   // CharacterRecords 0x903A70, stride 0xA4
         if ((c->flags & 1) == 0) continue;
-        c->survive = c->stats.byte_0e;
+        c->cur_willpower = c->stats.willpower;
         c->hp = c->stats.max_hp;
         c->ap = c->stats.max_ap;
         c->status = 0;

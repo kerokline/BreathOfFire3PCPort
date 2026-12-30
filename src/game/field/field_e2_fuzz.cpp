@@ -365,8 +365,8 @@ U FxGround(const U*, U answer) {
 // call, which the group's case 3 alone reached once in 6,000 rounds (DS8)
 U FxLacks(const U*, U answer) {
     const U n = sh::Noise();
-    unsigned char* const pick = Mem(Effect1g_TradePick_addr);
-    const unsigned rows = Mem(Effect1g_TradeRowCount_addr)[0];
+    unsigned char* const pick = Mem(ItemTrade_Pick_addr);
+    const unsigned rows = Mem(ItemTrade_RowTotal_addr)[0];
     if (n % 4 == 0) pick[0] = static_cast<unsigned char>((n >> 8) % (rows != 0 ? rows : 1u));
     return answer;
 }
@@ -379,8 +379,8 @@ U FxCount(const U* a, U answer) {
     static U s_bag;
     const U n = sh::Noise();
     if (n % 4 == 0) {
-        const unsigned rows = Mem(Effect1g_TradeRowCount_addr)[0];
-        Mem(Effect1g_TradePick_addr)[0] = static_cast<unsigned char>((n >> 8) % (rows != 0 ? rows : 1u));
+        const unsigned rows = Mem(ItemTrade_RowTotal_addr)[0];
+        Mem(ItemTrade_Pick_addr)[0] = static_cast<unsigned char>((n >> 8) % (rows != 0 ? rows : 1u));
     }
     if ((a[2] & 0xFF) != 0) {
         s_bag = answer & 0xFF;
@@ -541,9 +541,9 @@ void Move(U h) {
     case 0: Field_State = sh::ObjectOf(v); break;
     case 1: B(field_e2::at::kEffectSlot_addr) = static_cast<unsigned char>(v & 1 ? 0 : w); break;
     case 2: B(FieldTail_State_addr) = static_cast<unsigned char>(v % 24); break;
-    case 3: B(Effect1g_TradePick_addr) = static_cast<unsigned char>(w); break;
-    case 4: B(Effect1g_TradeQuantity_addr) = static_cast<unsigned char>(v % 100); break;
-    case 5: B(Effect1g_TradeStep_addr) = static_cast<unsigned char>(v % 3); break;
+    case 3: B(ItemTrade_Pick_addr) = static_cast<unsigned char>(w); break;
+    case 4: B(ItemTrade_Quantity_addr) = static_cast<unsigned char>(v % 100); break;
+    case 5: B(ItemTrade_Step_addr) = static_cast<unsigned char>(v % 3); break;
     case 6: B(FieldEvent_Object905DA0_addr + 1) = static_cast<unsigned char>(v % 4); break;
     case 7: Sprite_Current[9] = static_cast<unsigned char>(v % 6); break;
     case 8: B(FieldTail_Arg_addr) = static_cast<unsigned char>(v % 7); break;
@@ -662,10 +662,10 @@ void Seed(unsigned k) {
         break;
     case kTally: {
         Scenario_Chapter = static_cast<signed char>(PickOf(7, 8, 9, 12, sh::Next() % 20));
-        B(FieldE2_LevelA_addr) = static_cast<unsigned char>(PickOf(0, 1, 9, 0xA, 0xB, sh::Next() % 0x20));
-        B(Rest4a_LevelLit_addr) = static_cast<unsigned char>(PickOf(3, 4, 6, 7, 8, sh::Next() % 0x10));
-        B(FieldE2_BiasA_addr) = static_cast<unsigned char>(sh::Next() % 0x40);
-        B(FieldE2_BiasB_addr) = static_cast<unsigned char>(sh::Next() % 0x40);
+        B(Commu_JobsUnlocked_addr) = static_cast<unsigned char>(PickOf(0, 1, 9, 0xA, 0xB, sh::Next() % 0x20));
+        B(Commu_Culture_addr) = static_cast<unsigned char>(PickOf(3, 4, 6, 7, 8, sh::Next() % 0x10));
+        B(Commu_ClearPower_addr) = static_cast<unsigned char>(sh::Next() % 0x40);
+        B(Commu_BuildPower_addr) = static_cast<unsigned char>(sh::Next() % 0x40);
         B(Master4_BattleCount_addr) = static_cast<unsigned char>(PickOf(0x1D, 0x1E, 0x1F, 0, sh::Next() % 0x20));
         SetL(Commu_ClearBuildBattles_addr, PickOf(0, 4, 5, 0x13, 0x14, 0x27, 0x3B, sh::Next() % 0x40, sh::Next()));
         // story flags 0xF5..0xFF: set below a first clear one (or all set)
@@ -804,13 +804,13 @@ void Seed(unsigned k) {
     case kTradePick:
     case kTradeCount:
     case kTradeConfirm: {
-        B(Effect1g_TradeStep_addr) = static_cast<unsigned char>(k == kTradeOpen ? sh::Next() % 2 : k == kTradeRun ? sh::Next() % 4 : sh::Next() % 4);
+        B(ItemTrade_Step_addr) = static_cast<unsigned char>(k == kTradeOpen ? sh::Next() % 2 : k == kTradeRun ? sh::Next() % 4 : sh::Next() % 4);
         const unsigned rows = 1 + sh::Next() % 10;
-        B(Effect1g_TradeRowCount_addr) = static_cast<unsigned char>(rows);
+        B(ItemTrade_RowTotal_addr) = static_cast<unsigned char>(rows);
         B(AreaEntry_PendingFlags_addr) = static_cast<unsigned char>(sh::Next() % 4);
-        B(Effect1g_TradePick_addr) = static_cast<unsigned char>((sh::Often() ? 0 : PickOf(0x40, 0x80, 0xC0)) | (sh::Next() % rows));
-        B(Effect1g_TradeQuantity_addr) = static_cast<unsigned char>(PickOf(0, 1, 2, 0x62, 0x63, 0x64, sh::Next() % 100));
-        B(Effect1g_TradeAnswer_addr) = static_cast<unsigned char>(sh::Next() % 2);
+        B(ItemTrade_Pick_addr) = static_cast<unsigned char>((sh::Often() ? 0 : PickOf(0x40, 0x80, 0xC0)) | (sh::Next() % rows));
+        B(ItemTrade_Quantity_addr) = static_cast<unsigned char>(PickOf(0, 1, 2, 0x62, 0x63, 0x64, sh::Next() % 100));
+        B(ItemTrade_Answer_addr) = static_cast<unsigned char>(sh::Next() % 2);
         const U pressed = sh::Next() & 0xFFFF;
         SetW(0x7E1BEC, pressed);
         SetW(Field_ConfirmButtons_addr, sh::Half() ? pressed & (1u << (sh::Next() % 16)) : 0);

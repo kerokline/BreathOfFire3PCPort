@@ -62,7 +62,7 @@ the question, 16 spaces, `Yes No`; Manillo's 10 spaces; system message `0xF`
    window record of its own (record 21, `0x803454`, drawn by `MenuWin_Hand`
    at its `+4` / `+6`) placed by the step: `YesNoFrame` in
    `shop_states2.cpp` (help `0x49` "buy?", `0x4A` "equip it?", `0x52`
-   "sell?") and `SharedList_UseItem` `0x584470` in `field_s.cpp` (help
+   "sell?") and `SkillNotes_UseItem` `0x584470` in `field_s.cpp` (help
    `0x36`, the shared list's "use the item?"), both at window x `+ 0xE8 - 36
    * byte 0x929F0B` (1 Yes): relative to the line, `Yes` at + 216 and the
    hand at + 189 / + 225 - Menu_YesNo's original stops less one unit (218 /

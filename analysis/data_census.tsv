@@ -8569,9 +8569,9 @@ site	src/game/community/commu_sim.cpp	167	global	UL	at::kAreaSeen	0x9046c8	-	exa
 site	src/game/community/commu_sim.cpp	173	global	At	at::kAreaKinds	0x652850	-	none	-	-	0
 site	src/game/community/commu_sim.cpp	176	global	At	at::kEvents	0x904ca0	-	none	-	-	0
 site	src/game/community/commu_sim.cpp	182	global	At	at::kEvents	0x904ca0	-	none	-	-	0
-site	src/game/community/commu_sim.cpp	268	global	At	at::kLevelLitCosts	0x65290c	-	none	-	-	0
+site	src/game/community/commu_sim.cpp	268	global	At	at::kCultureCosts	0x65290c	-	none	-	-	0
 site	src/game/community/commu_sim.cpp	276	global	At	at::kEvents	0x904ca0	-	none	-	-	0
-site	src/game/community/commu_sim.cpp	295	global	At	at::kLevelDarkNeeds	0x65291b	-	none	-	-	0
+site	src/game/community/commu_sim.cpp	295	global	At	at::kJobsNeeds	0x65291b	-	none	-	-	0
 site	src/game/community/commu_sim.cpp	299	global	At	at::kEvents	0x904ca0	-	none	-	-	0
 site	src/game/community/commu_sim.cpp	315	record	SetUL	bl + 4	-	via=Bld	-	-	-	0
 site	src/game/community/commu_sim.cpp	329	record	UL	bl + 4	-	via=Bld	-	-	-	0
@@ -8593,10 +8593,10 @@ site	src/game/community/commu_sim.cpp	443	global	At	at::kPriceTiers	0x652928	-	n
 site	src/game/community/commu_sim.cpp	448	global	At	at::kPriceTiers	0x652928	-	none	-	-	0
 site	src/game/community/commu_sim.cpp	486	record	SetUL	bl + 4	-	via=Bld	-	-	-	0
 site	src/game/community/commu_sim.cpp	489	global	At	at::kKindBCaps	0x652958	-	none	-	-	0
-site	src/game/community/commu_sim.cpp	489	global	UL	at::kLevelLit	0x9046cc	-	exact	Rest4a_LevelLit	unsigned char	0
+site	src/game/community/commu_sim.cpp	489	global	UL	at::kLevelLit	0x9046cc	-	exact	Commu_Culture	unsigned char	0
 site	src/game/community/commu_sim.cpp	497	record	UL	bl + 4	-	via=Bld	-	-	-	0
 site	src/game/community/commu_sim.cpp	501	global	At	at::kKindBCaps	0x652958	-	none	-	-	0
-site	src/game/community/commu_sim.cpp	501	global	UL	at::kLevelLit	0x9046cc	-	exact	Rest4a_LevelLit	unsigned char	0
+site	src/game/community/commu_sim.cpp	501	global	UL	at::kLevelLit	0x9046cc	-	exact	Commu_Culture	unsigned char	0
 site	src/game/community/commu_sim.cpp	503	record	SetUL	bl + 4	-	via=Bld	-	-	-	0
 site	src/game/community/commu_sim.cpp	505	global	At	at::kEvents	0x904ca0	-	none	-	-	0
 site	src/game/community/commu_sim.cpp	508	global	At	at::kEvents	0x904ca0	-	none	-	-	0
@@ -8679,9 +8679,9 @@ site	src/game/community/rest_4a_fuzz.cpp	313	global	Mem	Community_Buildings_addr
 site	src/game/community/rest_4a_fuzz.cpp	322	global	Mem	Game_BattleCount_addr	0x904134	-	exact	Game_BattleCount	unsigned long	1
 site	src/game/community/rest_4a_fuzz.cpp	334	record	SetUL	r + 4	-	via=Rec	-	-	-	1
 site	src/game/community/rest_4a_fuzz.cpp	342	record	SetUL	bl + 4	-	via=Bld	-	-	-	1
-site	src/game/community/rest_4a_fuzz.cpp	355	global	Mem	Rest4b_CountA_addr	0x9046ca	-	exact	Rest4b_CountA	signed char	1
-site	src/game/community/rest_4a_fuzz.cpp	356	global	Mem	at::kLevelLit	0x9046cc	-	exact	Rest4a_LevelLit	unsigned char	1
-site	src/game/community/rest_4a_fuzz.cpp	357	global	Mem	at::kLevelDark	0x9046cb	-	exact	FieldE2_LevelA	unsigned char	1
+site	src/game/community/rest_4a_fuzz.cpp	355	global	Mem	Commu_Food_addr	0x9046ca	-	exact	Commu_Food	signed char	1
+site	src/game/community/rest_4a_fuzz.cpp	356	global	Mem	at::kLevelLit	0x9046cc	-	exact	Commu_Culture	unsigned char	1
+site	src/game/community/rest_4a_fuzz.cpp	357	global	Mem	at::kLevelDark	0x9046cb	-	exact	Commu_JobsUnlocked	unsigned char	1
 site	src/game/community/rest_4a_fuzz.cpp	358	global	Mem	at::kEventCount	0x937f80	-	exact	Commu_EventCount	unsigned char	1
 site	src/game/community/rest_4a_fuzz.cpp	359	global	Mem	Commu_LostCount_addr	0x9039a0	-	exact	Commu_LostCount	unsigned char	1
 site	src/game/community/rest_4a_fuzz.cpp	360	global	Mem	at::kSpawnCount	0x904a90	-	exact	Commu_BornCount	unsigned char	1
@@ -8733,7 +8733,7 @@ site	src/game/community/rest_4b_fuzz.cpp	247	global	B	w & 1 ? Rest4b_PickD_addr 
 site	src/game/community/rest_4b_fuzz.cpp	248	global	SetW	Rest4b_Help_addr	0x675f7a	-	exact	Rest4b_Help	unsigned short	1
 site	src/game/community/rest_4b_fuzz.cpp	249	record	B	SlotAt(w % 8 + 1) + (v % 3)	-	via=SlotAt	-	-	-	1
 site	src/game/community/rest_4b_fuzz.cpp	250	record	B	Rec(w % 60) + 1 + v % 3	-	via=Rec	-	-	-	1
-site	src/game/community/rest_4b_fuzz.cpp	251	global	B	at::kListCount	0x9046cb	-	exact	FieldE2_LevelA	unsigned char	1
+site	src/game/community/rest_4b_fuzz.cpp	251	global	B	at::kListCount	0x9046cb	-	exact	Commu_JobsUnlocked	unsigned char	1
 site	src/game/community/rest_4b_fuzz.cpp	252	global	SetL	Game_BattleCount_addr	0x904134	-	exact	Game_BattleCount	unsigned long	1
 site	src/game/community/rest_4b_fuzz.cpp	253	global	B	Rest4b_Toggle_addr + (w % 2 ? 1 : 0)	0x675f7c	-	exact	Rest4b_Toggle	unsigned char	1
 site	src/game/community/rest_4b_fuzz.cpp	254	global	B	Rest4b_CursorMode_addr + w % 3	0x675f74	-	exact	Rest4b_CursorMode	unsigned char	1
@@ -8775,9 +8775,9 @@ site	src/game/community/rest_4b_fuzz.cpp	463	global	B	Rest4b_PickD_addr	0x675f83
 site	src/game/community/rest_4b_fuzz.cpp	464	global	B	Rest4b_SavedB_addr	0x675f84	-	exact	Rest4b_SavedB	unsigned char	1
 site	src/game/community/rest_4b_fuzz.cpp	465	global	B	Rest4b_SavedA_addr	0x675f85	-	exact	Rest4b_SavedA	unsigned char	1
 site	src/game/community/rest_4b_fuzz.cpp	466	global	B	Rest4b_SavedMode_addr	0x675f86	-	exact	Rest4b_SavedMode	unsigned char	1
-site	src/game/community/rest_4b_fuzz.cpp	467	global	B	Rest4b_CountA_addr	0x9046ca	-	exact	Rest4b_CountA	signed char	1
-site	src/game/community/rest_4b_fuzz.cpp	468	global	B	at::kListCount	0x9046cb	-	exact	FieldE2_LevelA	unsigned char	1
-site	src/game/community/rest_4b_fuzz.cpp	469	global	B	Rest4a_LevelLit_addr	0x9046cc	-	exact	Rest4a_LevelLit	unsigned char	1
+site	src/game/community/rest_4b_fuzz.cpp	467	global	B	Commu_Food_addr	0x9046ca	-	exact	Commu_Food	signed char	1
+site	src/game/community/rest_4b_fuzz.cpp	468	global	B	at::kListCount	0x9046cb	-	exact	Commu_JobsUnlocked	unsigned char	1
+site	src/game/community/rest_4b_fuzz.cpp	469	global	B	Commu_Culture_addr	0x9046cc	-	exact	Commu_Culture	unsigned char	1
 site	src/game/community/rest_4b_fuzz.cpp	470	global	SetW	Game_AreaNumber_addr	0x904efc	-	exact	Game_AreaNumber	unsigned short	1
 site	src/game/community/rest_4b_fuzz.cpp	471	global	B	Field_Request_addr	0x66c7d8	-	exact	Field_Request	unsigned char	1
 site	src/game/community/rest_4b_fuzz.cpp	472	global	SetW	at::kMessageIndex	0x7dee48	-	none	-	-	1
@@ -15334,8 +15334,8 @@ site	src/game/field/field_6.cpp	2451	global	At	field_e2::at::kTallyBits	0x904654
 site	src/game/field/field_6.cpp	2459	global	At	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
 site	src/game/field/field_6.cpp	2465	global	-	field_e2::at::kPairsEnd	0x9048b0	-	exact	Community_Buildings	records::CommunityBuilding	0
 site	src/game/field/field_6.cpp	2477	global	At	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
-site	src/game/field/field_6.cpp	2482	global	At	Rest4a_StampLevelLit_addr	0x9046c0	-	exact	Rest4a_StampLevelLit	unsigned long	0
-site	src/game/field/field_6.cpp	2483	global	At	Rest4a_StampLevelDark_addr	0x9046c4	-	exact	Rest4a_StampLevelDark	unsigned long	0
+site	src/game/field/field_6.cpp	2482	global	At	Commu_StampCulture_addr	0x9046c0	-	exact	Commu_StampCulture	unsigned long	0
+site	src/game/field/field_6.cpp	2483	global	At	Commu_StampJobs_addr	0x9046c4	-	exact	Commu_StampJobs	unsigned long	0
 site	src/game/field/field_6.cpp	2487	global	At	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
 site	src/game/field/field_6.cpp	2488	global	At	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
 site	src/game/field/field_6.cpp	2498	global	BFieldE2	field_e2::at::kRecords	0x9048b0	-	exact	Community_Buildings	records::CommunityBuilding	0
@@ -15659,16 +15659,16 @@ site	src/game/field/field_e1_fuzz.cpp	462	global	Mem	Party_Members_addr + 0x34	0
 site	src/game/field/field_e1_fuzz.cpp	462	global	Mem	Party_Members_addr + 0x38	0x802d78	-	inside	Party_Members+0x38	records::PartyMember	1
 site	src/game/field/field_e2_fuzz.cpp	332	global	Pointer	Gfx_PacketNext_addr	0x7e0670	-	exact	Gfx_PacketNext	unsigned char *	1
 site	src/game/field/field_e2_fuzz.cpp	335	global	SetPointer	Gfx_PacketNext_addr	0x7e0670	-	exact	Gfx_PacketNext	unsigned char *	1
-site	src/game/field/field_e2_fuzz.cpp	368	global	Mem	Effect1g_TradePick_addr	0x6be08c	-	exact	Effect1g_TradePick	signed char	1
-site	src/game/field/field_e2_fuzz.cpp	369	global	Mem	Effect1g_TradeRowCount_addr	0x6be08d	-	exact	Effect1g_TradeRowCount	unsigned char	1
-site	src/game/field/field_e2_fuzz.cpp	382	global	Mem	Effect1g_TradeRowCount_addr	0x6be08d	-	exact	Effect1g_TradeRowCount	unsigned char	1
-site	src/game/field/field_e2_fuzz.cpp	383	global	Mem	Effect1g_TradePick_addr	0x6be08c	-	exact	Effect1g_TradePick	signed char	1
+site	src/game/field/field_e2_fuzz.cpp	368	global	Mem	ItemTrade_Pick_addr	0x6be08c	-	exact	ItemTrade_Pick	signed char	1
+site	src/game/field/field_e2_fuzz.cpp	369	global	Mem	ItemTrade_RowTotal_addr	0x6be08d	-	exact	ItemTrade_RowTotal	unsigned char	1
+site	src/game/field/field_e2_fuzz.cpp	382	global	Mem	ItemTrade_RowTotal_addr	0x6be08d	-	exact	ItemTrade_RowTotal	unsigned char	1
+site	src/game/field/field_e2_fuzz.cpp	383	global	Mem	ItemTrade_Pick_addr	0x6be08c	-	exact	ItemTrade_Pick	signed char	1
 site	src/game/field/field_e2_fuzz.cpp	519	global	-	field_e2::at::kTextRecords	0x904ce0	-	exact	Text_Records	-	1
 site	src/game/field/field_e2_fuzz.cpp	542	global	B	field_e2::at::kEffectSlot_addr	0x903850	-	exact	SharedScratch	records::SharedScratch	1
 site	src/game/field/field_e2_fuzz.cpp	543	global	B	FieldTail_State_addr	0x9039f4	-	exact	FieldTail_State	signed char	1
-site	src/game/field/field_e2_fuzz.cpp	544	global	B	Effect1g_TradePick_addr	0x6be08c	-	exact	Effect1g_TradePick	signed char	1
-site	src/game/field/field_e2_fuzz.cpp	545	global	B	Effect1g_TradeQuantity_addr	0x6be08e	-	exact	Effect1g_TradeQuantity	signed char	1
-site	src/game/field/field_e2_fuzz.cpp	546	global	B	Effect1g_TradeStep_addr	0x93985e	-	exact	Effect1g_TradeStep	unsigned char	1
+site	src/game/field/field_e2_fuzz.cpp	544	global	B	ItemTrade_Pick_addr	0x6be08c	-	exact	ItemTrade_Pick	signed char	1
+site	src/game/field/field_e2_fuzz.cpp	545	global	B	ItemTrade_Quantity_addr	0x6be08e	-	exact	ItemTrade_Quantity	signed char	1
+site	src/game/field/field_e2_fuzz.cpp	546	global	B	ItemTrade_Step_addr	0x93985e	-	exact	ItemTrade_Step	unsigned char	1
 site	src/game/field/field_e2_fuzz.cpp	547	global	B	FieldEvent_Object905DA0_addr + 1	0x905da1	-	none	-	-	1
 site	src/game/field/field_e2_fuzz.cpp	549	global	B	FieldTail_Arg_addr	0x9039f5	-	exact	FieldTail_Arg	unsigned char	1
 site	src/game/field/field_e2_fuzz.cpp	562	global	Mem	Community_Buildings_addr + 8 * r	0x9048b0	-	exact	Community_Buildings	records::CommunityBuilding	1
@@ -15684,10 +15684,10 @@ site	src/game/field/field_e2_fuzz.cpp	649	global	SetPointer	AreaW1a_FocusObject_
 site	src/game/field/field_e2_fuzz.cpp	654	global	W	field_e2::at::kPaceHeights	0x66978c	-	none	-	-	1
 site	src/game/field/field_e2_fuzz.cpp	655	record	Word	s + 0x3E	-	base=Sprite_Current	-	-	-	1
 site	src/game/field/field_e2_fuzz.cpp	658	global	B	at::kEffectSlot_addr	0x903850	-	exact	SharedScratch	records::SharedScratch	1
-site	src/game/field/field_e2_fuzz.cpp	665	global	B	FieldE2_LevelA_addr	0x9046cb	-	exact	FieldE2_LevelA	unsigned char	1
-site	src/game/field/field_e2_fuzz.cpp	666	global	B	Rest4a_LevelLit_addr	0x9046cc	-	exact	Rest4a_LevelLit	unsigned char	1
-site	src/game/field/field_e2_fuzz.cpp	667	global	B	FieldE2_BiasA_addr	0x9046cd	-	exact	FieldE2_BiasA	unsigned char	1
-site	src/game/field/field_e2_fuzz.cpp	668	global	B	FieldE2_BiasB_addr	0x9046ce	-	exact	FieldE2_BiasB	unsigned char	1
+site	src/game/field/field_e2_fuzz.cpp	665	global	B	Commu_JobsUnlocked_addr	0x9046cb	-	exact	Commu_JobsUnlocked	unsigned char	1
+site	src/game/field/field_e2_fuzz.cpp	666	global	B	Commu_Culture_addr	0x9046cc	-	exact	Commu_Culture	unsigned char	1
+site	src/game/field/field_e2_fuzz.cpp	667	global	B	Commu_ClearPower_addr	0x9046cd	-	exact	Commu_ClearPower	unsigned char	1
+site	src/game/field/field_e2_fuzz.cpp	668	global	B	Commu_BuildPower_addr	0x9046ce	-	exact	Commu_BuildPower	unsigned char	1
 site	src/game/field/field_e2_fuzz.cpp	669	global	B	Master4_BattleCount_addr	0x9045fb	-	exact	Master4_BattleCount	unsigned char	1
 site	src/game/field/field_e2_fuzz.cpp	670	global	SetL	Commu_ClearBuildBattles_addr	0x9046b0	-	exact	Commu_ClearBuildBattles	unsigned long	1
 site	src/game/field/field_e2_fuzz.cpp	674	global	B	Cond_Flags_addr + 0xa0 + (f >> 3)	0x903f90	-	exact	Cond_Flags	unsigned char	1
@@ -15737,12 +15737,12 @@ site	src/game/field/field_e2_fuzz.cpp	788	global	SetW	MapView_Origin_addr	0x7e06
 site	src/game/field/field_e2_fuzz.cpp	789	global	SetW	MapView_Origin_addr + 2	0x7e068a	-	inside	MapView_Origin+0x2	short	1
 site	src/game/field/field_e2_fuzz.cpp	791	global	W	MapView_Row_addr	0x929f24	-	exact	MapView_Row	short	1
 site	src/game/field/field_e2_fuzz.cpp	793	global	W	MapView_Column_addr	0x929f20	-	exact	MapView_Column	short	1
-site	src/game/field/field_e2_fuzz.cpp	807	global	B	Effect1g_TradeStep_addr	0x93985e	-	exact	Effect1g_TradeStep	unsigned char	1
-site	src/game/field/field_e2_fuzz.cpp	809	global	B	Effect1g_TradeRowCount_addr	0x6be08d	-	exact	Effect1g_TradeRowCount	unsigned char	1
+site	src/game/field/field_e2_fuzz.cpp	807	global	B	ItemTrade_Step_addr	0x93985e	-	exact	ItemTrade_Step	unsigned char	1
+site	src/game/field/field_e2_fuzz.cpp	809	global	B	ItemTrade_RowTotal_addr	0x6be08d	-	exact	ItemTrade_RowTotal	unsigned char	1
 site	src/game/field/field_e2_fuzz.cpp	810	global	B	AreaEntry_PendingFlags_addr	0x905b88	-	exact	AreaEntry_PendingFlags	unsigned char	1
-site	src/game/field/field_e2_fuzz.cpp	811	global	B	Effect1g_TradePick_addr	0x6be08c	-	exact	Effect1g_TradePick	signed char	1
-site	src/game/field/field_e2_fuzz.cpp	812	global	B	Effect1g_TradeQuantity_addr	0x6be08e	-	exact	Effect1g_TradeQuantity	signed char	1
-site	src/game/field/field_e2_fuzz.cpp	813	global	B	Effect1g_TradeAnswer_addr	0x6be08f	-	exact	Effect1g_TradeAnswer	unsigned char	1
+site	src/game/field/field_e2_fuzz.cpp	811	global	B	ItemTrade_Pick_addr	0x6be08c	-	exact	ItemTrade_Pick	signed char	1
+site	src/game/field/field_e2_fuzz.cpp	812	global	B	ItemTrade_Quantity_addr	0x6be08e	-	exact	ItemTrade_Quantity	signed char	1
+site	src/game/field/field_e2_fuzz.cpp	813	global	B	ItemTrade_Answer_addr	0x6be08f	-	exact	ItemTrade_Answer	unsigned char	1
 site	src/game/field/field_e2_fuzz.cpp	815	raw	SetW	0x7E1BEC	0x7e1bec	-	exact	Input_Pressed	unsigned short	1
 site	src/game/field/field_e2_fuzz.cpp	816	global	SetW	Field_ConfirmButtons_addr	0x90358e	-	exact	Field_ConfirmButtons	unsigned short	1
 site	src/game/field/field_e2_fuzz.cpp	817	global	SetW	Field_CancelButtons_addr	0x903590	-	exact	Field_CancelButtons	unsigned short	1
@@ -16097,9 +16097,9 @@ site	src/game/field/fishing_panel.cpp	1996	record	Bytes	rv::Bytes(&Effect_Object
 site	src/game/field/fishing_panel.cpp	2001	global	WRest1g	kEff6Page	0x7e151c	-	inside	Effect_Objects+0x33c	records::EffectObject	0
 site	src/game/field/fishing_panel.cpp	2002	global	SetW	kEff6Page	0x7e151c	-	inside	Effect_Objects+0x33c	records::EffectObject	0
 site	src/game/field/fishing_panel.cpp	2003	record	Bytes	rv::Bytes(&Effect_Objects[6])	-	base=Effect_Objects	-	-	-	0
-site	src/game/field/fishing_panel.cpp	2097	global	B	kDrawMode	0x93985c	-	exact	Effect1g_TradeState	unsigned char	0
-site	src/game/field/fishing_panel.cpp	2098	global	B	kDrawMode	0x93985c	-	exact	Effect1g_TradeState	unsigned char	0
-site	src/game/field/fishing_panel.cpp	2099	global	B	kDrawMode	0x93985c	-	exact	Effect1g_TradeState	unsigned char	0
+site	src/game/field/fishing_panel.cpp	2097	global	B	kDrawMode	0x93985c	-	exact	ItemTrade_State	unsigned char	0
+site	src/game/field/fishing_panel.cpp	2098	global	B	kDrawMode	0x93985c	-	exact	ItemTrade_State	unsigned char	0
+site	src/game/field/fishing_panel.cpp	2099	global	B	kDrawMode	0x93985c	-	exact	ItemTrade_State	unsigned char	0
 site	src/game/field/fishing_panel.cpp	2160	global	B	kItemA	0x904130	-	none	-	-	0
 site	src/game/field/fishing_panel.cpp	2169	record	Bytes	rv::Bytes(&Effect_Objects[3])	-	base=Effect_Objects	-	-	-	0
 site	src/game/field/fishing_panel.cpp	2218	record	Bytes	rv::Bytes(Effect_Objects)	-	base=Effect_Objects	-	-	-	0
@@ -17064,8 +17064,8 @@ site	src/game/field/rest_2f_fuzz.cpp	453	global	Mem	Field_ConfirmButtons_addr	0x
 site	src/game/field/rest_2f_fuzz.cpp	454	global	Mem	Field_CancelButtons_addr	0x903590	-	exact	Field_CancelButtons	unsigned short	1
 site	src/game/field/rest_2f_fuzz.cpp	455	global	Mem	Input_Pressed_addr	0x7e1bec	-	exact	Input_Pressed	unsigned short	1
 site	src/game/field/rest_2f_fuzz.cpp	457	global	B	Cond_Flags_addr + 0xd1	0x904061	-	inside	Cond_Flags+0xd1	unsigned char	1
-site	src/game/field/rest_2f_fuzz.cpp	459	global	B	Effect1g_TradePick_addr	0x6be08c	-	exact	Effect1g_TradePick	signed char	1
-site	src/game/field/rest_2f_fuzz.cpp	460	global	B	Effect1g_TradeQuantity_addr	0x6be08e	-	exact	Effect1g_TradeQuantity	signed char	1
+site	src/game/field/rest_2f_fuzz.cpp	459	global	B	ItemTrade_Pick_addr	0x6be08c	-	exact	ItemTrade_Pick	signed char	1
+site	src/game/field/rest_2f_fuzz.cpp	460	global	B	ItemTrade_Quantity_addr	0x6be08e	-	exact	ItemTrade_Quantity	signed char	1
 site	src/game/field/rest_2f_fuzz.cpp	496	global	Pointer	BattleWinStates_Current_addr	0x905b84	-	exact	BattleWinStates_Current	unsigned long	1
 site	src/game/field/rest_2f_fuzz.cpp	499	global	B	FieldS_State_addr	0x929f01	-	exact	FieldS_State	unsigned char	1
 site	src/game/field/rest_2f_fuzz.cpp	500	global	B	FieldS_Step_addr	0x929f02	-	exact	FieldS_Step	unsigned char	1
@@ -22538,24 +22538,24 @@ site	src/game/menu/char_stats_fuzz.cpp	512	global	At	at::kInvIds	0x656b00	-	exac
 site	src/game/menu/char_stats_fuzz.cpp	537	global	At	SharedScratch_addr	0x903850	-	exact	SharedScratch	records::SharedScratch	1
 site	src/game/menu/char_stats_fuzz.cpp	581	global	At	at::kTraitLists	0x667548	-	exact	Char_TraitLists	-	1
 site	src/game/menu/char_stats_fuzz.cpp	632	global	At	at::kTraitLists	0x667548	-	exact	Char_TraitLists	-	1
-site	src/game/menu/effect_1g_fuzz.cpp	116	global	B	Effect1g_TradePick_addr	0x6be08c	-	exact	Effect1g_TradePick	signed char	1
-site	src/game/menu/effect_1g_fuzz.cpp	116	global	B	Effect1g_TradeState_addr	0x93985c	-	exact	Effect1g_TradeState	unsigned char	1
-site	src/game/menu/effect_1g_fuzz.cpp	116	global	B	Effect1g_TradeStep_addr	0x93985e	-	exact	Effect1g_TradeStep	unsigned char	1
-site	src/game/menu/effect_1g_fuzz.cpp	117	global	B	Effect1g_TradeQuantity_addr	0x6be08e	-	exact	Effect1g_TradeQuantity	signed char	1
-site	src/game/menu/effect_1g_fuzz.cpp	118	global	B	Effect1g_TradeAnswer_addr	0x6be08f	-	exact	Effect1g_TradeAnswer	unsigned char	1
-site	src/game/menu/effect_1g_fuzz.cpp	198	global	B	Effect1g_TradePick_addr	0x6be08c	-	exact	Effect1g_TradePick	signed char	1
-site	src/game/menu/effect_1g_fuzz.cpp	199	global	B	Effect1g_TradeQuantity_addr	0x6be08e	-	exact	Effect1g_TradeQuantity	signed char	1
-site	src/game/menu/effect_1g_fuzz.cpp	200	global	B	Effect1g_TradeAnswer_addr	0x6be08f	-	exact	Effect1g_TradeAnswer	unsigned char	1
-site	src/game/menu/effect_1g_fuzz.cpp	201	global	B	Effect1g_TradeStep_addr	0x93985e	-	exact	Effect1g_TradeStep	unsigned char	1
-site	src/game/menu/effect_1g_fuzz.cpp	202	global	B	Effect1g_TradeState_addr	0x93985c	-	exact	Effect1g_TradeState	unsigned char	1
+site	src/game/menu/effect_1g_fuzz.cpp	116	global	B	ItemTrade_Pick_addr	0x6be08c	-	exact	ItemTrade_Pick	signed char	1
+site	src/game/menu/effect_1g_fuzz.cpp	116	global	B	ItemTrade_State_addr	0x93985c	-	exact	ItemTrade_State	unsigned char	1
+site	src/game/menu/effect_1g_fuzz.cpp	116	global	B	ItemTrade_Step_addr	0x93985e	-	exact	ItemTrade_Step	unsigned char	1
+site	src/game/menu/effect_1g_fuzz.cpp	117	global	B	ItemTrade_Quantity_addr	0x6be08e	-	exact	ItemTrade_Quantity	signed char	1
+site	src/game/menu/effect_1g_fuzz.cpp	118	global	B	ItemTrade_Answer_addr	0x6be08f	-	exact	ItemTrade_Answer	unsigned char	1
+site	src/game/menu/effect_1g_fuzz.cpp	198	global	B	ItemTrade_Pick_addr	0x6be08c	-	exact	ItemTrade_Pick	signed char	1
+site	src/game/menu/effect_1g_fuzz.cpp	199	global	B	ItemTrade_Quantity_addr	0x6be08e	-	exact	ItemTrade_Quantity	signed char	1
+site	src/game/menu/effect_1g_fuzz.cpp	200	global	B	ItemTrade_Answer_addr	0x6be08f	-	exact	ItemTrade_Answer	unsigned char	1
+site	src/game/menu/effect_1g_fuzz.cpp	201	global	B	ItemTrade_Step_addr	0x93985e	-	exact	ItemTrade_Step	unsigned char	1
+site	src/game/menu/effect_1g_fuzz.cpp	202	global	B	ItemTrade_State_addr	0x93985c	-	exact	ItemTrade_State	unsigned char	1
 site	src/game/menu/effect_1g_fuzz.cpp	203	global	B	AreaEntry_PendingFlags_addr	0x905b88	-	exact	AreaEntry_PendingFlags	unsigned char	1
-site	src/game/menu/effect_1g_fuzz.cpp	204	global	B	Effect1g_TradeRowCount_addr	0x6be08d	-	exact	Effect1g_TradeRowCount	unsigned char	1
+site	src/game/menu/effect_1g_fuzz.cpp	204	global	B	ItemTrade_RowTotal_addr	0x6be08d	-	exact	ItemTrade_RowTotal	unsigned char	1
 site	src/game/menu/effect_1g_fuzz.cpp	216	global	B	AreaEntry_PendingFlags_addr	0x905b88	-	exact	AreaEntry_PendingFlags	unsigned char	1
-site	src/game/menu/effect_1g_fuzz.cpp	218	global	B	Effect1g_TradeRowCount_addr	0x6be08d	-	exact	Effect1g_TradeRowCount	unsigned char	1
-site	src/game/menu/effect_1g_fuzz.cpp	219	global	B	Effect1g_TradePick_addr	0x6be08c	-	exact	Effect1g_TradePick	signed char	1
-site	src/game/menu/effect_1g_fuzz.cpp	220	global	B	Effect1g_TradeQuantity_addr	0x6be08e	-	exact	Effect1g_TradeQuantity	signed char	1
-site	src/game/menu/effect_1g_fuzz.cpp	221	global	B	Effect1g_TradeAnswer_addr	0x6be08f	-	exact	Effect1g_TradeAnswer	unsigned char	1
-site	src/game/menu/effect_1g_fuzz.cpp	222	global	B	Effect1g_TradeStep_addr	0x93985e	-	exact	Effect1g_TradeStep	unsigned char	1
+site	src/game/menu/effect_1g_fuzz.cpp	218	global	B	ItemTrade_RowTotal_addr	0x6be08d	-	exact	ItemTrade_RowTotal	unsigned char	1
+site	src/game/menu/effect_1g_fuzz.cpp	219	global	B	ItemTrade_Pick_addr	0x6be08c	-	exact	ItemTrade_Pick	signed char	1
+site	src/game/menu/effect_1g_fuzz.cpp	220	global	B	ItemTrade_Quantity_addr	0x6be08e	-	exact	ItemTrade_Quantity	signed char	1
+site	src/game/menu/effect_1g_fuzz.cpp	221	global	B	ItemTrade_Answer_addr	0x6be08f	-	exact	ItemTrade_Answer	unsigned char	1
+site	src/game/menu/effect_1g_fuzz.cpp	222	global	B	ItemTrade_Step_addr	0x93985e	-	exact	ItemTrade_Step	unsigned char	1
 site	src/game/menu/effect_1g_fuzz.cpp	224	raw	SetW	0x7E1BEC	0x7e1bec	-	exact	Input_Pressed	unsigned short	1
 site	src/game/menu/effect_1g_fuzz.cpp	225	global	SetW	Field_ConfirmButtons_addr	0x90358e	-	exact	Field_ConfirmButtons	unsigned short	1
 site	src/game/menu/effect_1g_fuzz.cpp	226	global	SetW	Field_CancelButtons_addr	0x903590	-	exact	Field_CancelButtons	unsigned short	1
@@ -22563,7 +22563,7 @@ site	src/game/menu/effect_1g_fuzz.cpp	227	global	SetW	Transition_Busy_addr	0x66c
 site	src/game/menu/game_last_fuzz.cpp	57	global	-	at::kConsumableFlags	0x656b38	-	none	-	-	1
 site	src/game/menu/game_last_fuzz.cpp	57	global	-	at::kConsumableFlags	0x656b38	-	none	-	-	1
 site	src/game/menu/game_last_fuzz.cpp	57	global	-	at::kFlagsReachEnd	0x659c4a	-	none	-	-	1
-site	src/game/menu/game_last_fuzz.cpp	66	global	Mem	Effect1g_TradeState_addr	0x93985c	-	exact	Effect1g_TradeState	unsigned char	1
+site	src/game/menu/game_last_fuzz.cpp	66	global	Mem	ItemTrade_State_addr	0x93985c	-	exact	ItemTrade_State	unsigned char	1
 site	src/game/menu/item_trade.cpp	105	global	B	effect_1g::at::kTradeIndex	0x66ad10	-	exact	ItemTrade_Rows	-	0
 site	src/game/menu/item_trade.cpp	105	global	-	effect_1g::at::kTradeRecords	0x66ab58	-	exact	ItemTrade_Records	-	0
 site	src/game/menu/item_trade.cpp	108	record	At	bof3::addr::MessagePools + W(word)	-	base=MessagePools	-	-	-	0
@@ -22574,7 +22574,7 @@ site	src/game/menu/item_trade.cpp	132	global	Pool	effect_1g::at::kPoolWordAsk	0x
 site	src/game/menu/item_trade.cpp	162	global	BFieldE2	field_e2::at::kTradeIndex	0x66ad10	-	exact	ItemTrade_Rows	-	0
 site	src/game/menu/item_trade.cpp	162	global	-	field_e2::at::kTradeRecords	0x66ab58	-	exact	ItemTrade_Records	-	0
 site	src/game/menu/item_trade.cpp	173	record	At	bof3::addr::MessagePools + (LFieldE2(word_cell) & 0xFFFF)	-	base=MessagePools	-	-	-	0
-site	src/game/menu/item_trade.cpp	403	global	BFieldE2	field_e2::at::kTradeStep	0x93985e	-	exact	Effect1g_TradeStep	unsigned char	0
+site	src/game/menu/item_trade.cpp	403	global	BFieldE2	field_e2::at::kTradeStep	0x93985e	-	exact	ItemTrade_Step	unsigned char	0
 site	src/game/menu/item_trade.cpp	472	global	PoolFieldE2	field_e2::at::kPoolWordPick	0x80361c	-	none	-	-	0
 site	src/game/menu/item_trade.cpp	529	global	At	field_e2::at::kTextRecords	0x904ce0	-	exact	Text_Records	-	0
 site	src/game/menu/item_trade.cpp	530	global	PoolFieldE2	field_e2::at::kPoolWordName	0x80360c	-	none	-	-	0
@@ -23313,8 +23313,8 @@ site	src/game/menu/window_task_fuzz.cpp	715	global	At	Area_StateRecords_addr + a
 site	src/game/menu/window_task_fuzz.cpp	717	global	At	window_task::at::kMusicSets	0x669a48	-	none	-	-	1
 site	src/game/menu/window_task_fuzz.cpp	767	global	At	Area_StateRecords_addr + a * 4u	0x668d80	-	exact	Area_StateRecords	unsigned long	1
 site	src/game/menu/window_task_fuzz.cpp	769	global	At	window_task::at::kMusicSets	0x669a48	-	none	-	-	1
-site	src/game/minigame/rest_2b_fuzz.cpp	194	global	Mem	Rest2b_Score_addr	0x9399fc	-	exact	Rest2b_Score	unsigned long	1
-site	src/game/minigame/rest_2b_fuzz.cpp	202	global	Mem	Rest2b_ModelBY_addr	0x93999c	-	exact	Rest2b_ModelBY	unsigned long	1
+site	src/game/minigame/rest_2b_fuzz.cpp	194	global	Mem	Shisu_ScoreTotal_addr	0x9399fc	-	exact	Shisu_ScoreTotal	unsigned long	1
+site	src/game/minigame/rest_2b_fuzz.cpp	202	global	Mem	Shisu_ModelBY_addr	0x93999c	-	exact	Shisu_ModelBY	unsigned long	1
 site	src/game/minigame/rest_2b_fuzz.cpp	214	global	Pointer	Gfx_PacketNext_addr	0x7e0670	-	exact	Gfx_PacketNext	unsigned char *	1
 site	src/game/minigame/rest_2b_fuzz.cpp	216	global	SetPointer	Gfx_PacketNext_addr	0x7e0670	-	exact	Gfx_PacketNext	unsigned char *	1
 site	src/game/minigame/rest_2b_fuzz.cpp	361	global	B	Config_WindowColour_addr	0x903a5a	-	exact	Config_WindowColour	signed char	1
@@ -23327,39 +23327,39 @@ site	src/game/minigame/rest_2b_fuzz.cpp	370	global	B	FieldS_State_addr	0x929f01	
 site	src/game/minigame/rest_2b_fuzz.cpp	371	global	B	FieldS_State_addr	0x929f01	-	exact	FieldS_State	unsigned char	1
 site	src/game/minigame/rest_2b_fuzz.cpp	372	global	B	FieldS_State_addr	0x929f01	-	exact	FieldS_State	unsigned char	1
 site	src/game/minigame/rest_2b_fuzz.cpp	373	global	B	FieldS_Step_addr	0x929f02	-	exact	FieldS_Step	unsigned char	1
-site	src/game/minigame/rest_2b_fuzz.cpp	376	global	B	Rest2b_ModelBState_addr	0x939961	-	exact	Rest2b_ModelBState	unsigned char	1
-site	src/game/minigame/rest_2b_fuzz.cpp	377	global	B	Rest2b_ModelAState_addr	0x9398e1	-	exact	Rest2b_ModelAState	unsigned char	1
+site	src/game/minigame/rest_2b_fuzz.cpp	376	global	B	Shisu_ModelBState_addr	0x939961	-	exact	Shisu_ModelBState	unsigned char	1
+site	src/game/minigame/rest_2b_fuzz.cpp	377	global	B	Shisu_ModelAState_addr	0x9398e1	-	exact	Shisu_ModelAState	unsigned char	1
 site	src/game/minigame/rest_2b_fuzz.cpp	378	global	B	Shisu_ModelADone_addr	0x9398e6	-	exact	Shisu_ModelADone	unsigned char	1
-site	src/game/minigame/rest_2b_fuzz.cpp	379	global	B	Rest2b_ModelBDone_addr	0x939966	-	exact	Rest2b_ModelBDone	unsigned char	1
-site	src/game/minigame/rest_2b_fuzz.cpp	381	global	B	Rest2b_Owned_addr + i	0x9399e0	-	exact	Rest2b_Owned	unsigned char	1
-site	src/game/minigame/rest_2b_fuzz.cpp	382	global	B	Rest2b_Given_addr	0x9399e4	-	exact	Rest2b_Given	unsigned char	1
-site	src/game/minigame/rest_2b_fuzz.cpp	384	global	B	Rest2b_Given_addr + i	0x9399e4	-	exact	Rest2b_Given	unsigned char	1
-site	src/game/minigame/rest_2b_fuzz.cpp	385	global	B	Rest2b_Rounds_addr	0x9399e8	-	exact	Rest2b_Rounds	unsigned char	1
-site	src/game/minigame/rest_2b_fuzz.cpp	386	global	B	Rest2b_Side_addr	0x9399e9	-	exact	Rest2b_Side	unsigned char	1
-site	src/game/minigame/rest_2b_fuzz.cpp	387	global	B	Rest2b_Cursor_addr	0x9399ea	-	exact	Rest2b_Cursor	unsigned char	1
+site	src/game/minigame/rest_2b_fuzz.cpp	379	global	B	Shisu_ModelBDone_addr	0x939966	-	exact	Shisu_ModelBDone	unsigned char	1
+site	src/game/minigame/rest_2b_fuzz.cpp	381	global	B	Shisu_Owned_addr + i	0x9399e0	-	exact	Shisu_Owned	unsigned char	1
+site	src/game/minigame/rest_2b_fuzz.cpp	382	global	B	Shisu_Given_addr	0x9399e4	-	exact	Shisu_Given	unsigned char	1
+site	src/game/minigame/rest_2b_fuzz.cpp	384	global	B	Shisu_Given_addr + i	0x9399e4	-	exact	Shisu_Given	unsigned char	1
+site	src/game/minigame/rest_2b_fuzz.cpp	385	global	B	Shisu_Rounds_addr	0x9399e8	-	exact	Shisu_Rounds	unsigned char	1
+site	src/game/minigame/rest_2b_fuzz.cpp	386	global	B	Shisu_Side_addr	0x9399e9	-	exact	Shisu_Side	unsigned char	1
+site	src/game/minigame/rest_2b_fuzz.cpp	387	global	B	Shisu_Cursor_addr	0x9399ea	-	exact	Shisu_Cursor	unsigned char	1
 site	src/game/minigame/rest_2b_fuzz.cpp	388	global	B	Shisu_ModelAScaleIndex_addr	0x9399eb	-	exact	Shisu_ModelAScaleIndex	unsigned char	1
-site	src/game/minigame/rest_2b_fuzz.cpp	389	global	B	Rest2b_SavedScaleIndex_addr	0x904101	-	exact	Rest2b_SavedScaleIndex	unsigned char	1
-site	src/game/minigame/rest_2b_fuzz.cpp	392	global	B	Rest2b_Given_addr + 2	0x9399e6	-	inside	Rest2b_Given+0x2	unsigned char	1
-site	src/game/minigame/rest_2b_fuzz.cpp	393	global	B	Rest2b_ModelBRgb_addr	0x9399bd	-	exact	Rest2b_ModelBRgb	unsigned char	1
-site	src/game/minigame/rest_2b_fuzz.cpp	394	global	B	Rest2b_ModelBRgb_addr + 1	0x9399be	-	inside	Rest2b_ModelBRgb+0x1	unsigned char	1
-site	src/game/minigame/rest_2b_fuzz.cpp	395	global	B	Rest2b_ModelBRgb_addr + 2	0x9399bf	-	inside	Rest2b_ModelBRgb+0x2	unsigned char	1
-site	src/game/minigame/rest_2b_fuzz.cpp	396	global	Mem	Rest2b_ModelBAngle_addr	0x9399cc	-	exact	Rest2b_ModelBAngle	unsigned long	1
-site	src/game/minigame/rest_2b_fuzz.cpp	399	global	Mem	Rest2b_ModelBY_addr	0x93999c	-	exact	Rest2b_ModelBY	unsigned long	1
+site	src/game/minigame/rest_2b_fuzz.cpp	389	global	B	Shisu_SavedScaleIndex_addr	0x904101	-	exact	Shisu_SavedScaleIndex	unsigned char	1
+site	src/game/minigame/rest_2b_fuzz.cpp	392	global	B	Shisu_Given_addr + 2	0x9399e6	-	inside	Shisu_Given+0x2	unsigned char	1
+site	src/game/minigame/rest_2b_fuzz.cpp	393	global	B	Shisu_ModelBRgb_addr	0x9399bd	-	exact	Shisu_ModelBRgb	unsigned char	1
+site	src/game/minigame/rest_2b_fuzz.cpp	394	global	B	Shisu_ModelBRgb_addr + 1	0x9399be	-	inside	Shisu_ModelBRgb+0x1	unsigned char	1
+site	src/game/minigame/rest_2b_fuzz.cpp	395	global	B	Shisu_ModelBRgb_addr + 2	0x9399bf	-	inside	Shisu_ModelBRgb+0x2	unsigned char	1
+site	src/game/minigame/rest_2b_fuzz.cpp	396	global	Mem	Shisu_ModelBAngle_addr	0x9399cc	-	exact	Shisu_ModelBAngle	unsigned long	1
+site	src/game/minigame/rest_2b_fuzz.cpp	399	global	Mem	Shisu_ModelBY_addr	0x93999c	-	exact	Shisu_ModelBY	unsigned long	1
 site	src/game/minigame/rest_2b_fuzz.cpp	402	global	Mem	kModelA	0x9398e0	-	none	-	-	1
 site	src/game/minigame/rest_2b_fuzz.cpp	403	global	Mem	kModelB	0x939960	-	none	-	-	1
-site	src/game/minigame/rest_2b_fuzz.cpp	405	global	SetPointer	Rest2b_ModelFile_addr	0x628c88	-	exact	Rest2b_ModelFile	unsigned long	1
+site	src/game/minigame/rest_2b_fuzz.cpp	405	global	SetPointer	Shisu_ModelFile_addr	0x628c88	-	exact	Shisu_ModelFile	unsigned long	1
 site	src/game/minigame/rest_2b_fuzz.cpp	413	global	Mem	kModelA	0x9398e0	-	none	-	-	1
 site	src/game/minigame/rest_2b_fuzz.cpp	431	global	B	BattleE1_Mode_addr	0x929f00	-	exact	BattleE1_Mode	unsigned char	1
 site	src/game/minigame/rest_2b_fuzz.cpp	432	global	B	FieldS_State_addr	0x929f01	-	exact	FieldS_State	unsigned char	1
 site	src/game/minigame/rest_2b_fuzz.cpp	433	global	B	FieldS_Step_addr	0x929f02	-	exact	FieldS_Step	unsigned char	1
 site	src/game/minigame/rest_2b_fuzz.cpp	434	global	B	kTimer	0x929f04	-	none	-	-	1
-site	src/game/minigame/rest_2b_fuzz.cpp	435	global	B	Rest2b_Rounds_addr	0x9399e8	-	exact	Rest2b_Rounds	unsigned char	1
-site	src/game/minigame/rest_2b_fuzz.cpp	436	global	B	Rest2b_Side_addr	0x9399e9	-	exact	Rest2b_Side	unsigned char	1
-site	src/game/minigame/rest_2b_fuzz.cpp	437	global	B	Rest2b_Cursor_addr	0x9399ea	-	exact	Rest2b_Cursor	unsigned char	1
-site	src/game/minigame/rest_2b_fuzz.cpp	438	global	B	Rest2b_Given_addr + (b & 3)	0x9399e4	-	exact	Rest2b_Given	unsigned char	1
-site	src/game/minigame/rest_2b_fuzz.cpp	439	global	Mem	Rest2b_ModelBY_addr	0x93999c	-	exact	Rest2b_ModelBY	unsigned long	1
-site	src/game/minigame/rest_2b_fuzz.cpp	441	global	SetPointer	Rest2b_ModelFile_addr	0x628c88	-	exact	Rest2b_ModelFile	unsigned long	1
-site	src/game/minigame/rest_2b_fuzz.cpp	443	global	Mem	Rest2b_ModelBAngle_addr	0x9399cc	-	exact	Rest2b_ModelBAngle	unsigned long	1
+site	src/game/minigame/rest_2b_fuzz.cpp	435	global	B	Shisu_Rounds_addr	0x9399e8	-	exact	Shisu_Rounds	unsigned char	1
+site	src/game/minigame/rest_2b_fuzz.cpp	436	global	B	Shisu_Side_addr	0x9399e9	-	exact	Shisu_Side	unsigned char	1
+site	src/game/minigame/rest_2b_fuzz.cpp	437	global	B	Shisu_Cursor_addr	0x9399ea	-	exact	Shisu_Cursor	unsigned char	1
+site	src/game/minigame/rest_2b_fuzz.cpp	438	global	B	Shisu_Given_addr + (b & 3)	0x9399e4	-	exact	Shisu_Given	unsigned char	1
+site	src/game/minigame/rest_2b_fuzz.cpp	439	global	Mem	Shisu_ModelBY_addr	0x93999c	-	exact	Shisu_ModelBY	unsigned long	1
+site	src/game/minigame/rest_2b_fuzz.cpp	441	global	SetPointer	Shisu_ModelFile_addr	0x628c88	-	exact	Shisu_ModelFile	unsigned long	1
+site	src/game/minigame/rest_2b_fuzz.cpp	443	global	Mem	Shisu_ModelBAngle_addr	0x9399cc	-	exact	Shisu_ModelBAngle	unsigned long	1
 site	src/game/minigame/shisu.cpp	249	global	SetW	kMessage	0x803194	-	inside	WindowRecords+0x34	records::WindowRecord	0
 site	src/game/minigame/shisu.cpp	345	global	SetW	kMessage	0x803194	-	inside	WindowRecords+0x34	records::WindowRecord	0
 site	src/game/minigame/shisu.cpp	349	global	SetW	kMessage	0x803194	-	inside	WindowRecords+0x34	records::WindowRecord	0
@@ -23378,22 +23378,22 @@ site	src/game/minigame/shisu.cpp	615	global	SetW	kWin2	0x8031a8	-	exact	Window2	
 site	src/game/minigame/shisu.cpp	625	global	SetL	kWin3	0x8031cc	-	inside	WindowRecords+0x6c	records::WindowRecord	0
 site	src/game/minigame/shisu.cpp	688	global	SetL	kModelB	0x939960	-	none	-	-	0
 site	src/game/minigame/shisu.cpp	689	global	SetL	kModelB	0x939960	-	none	-	-	0
-site	src/game/minigame/shisu.cpp	689	record	L	file + 4	-	base=Rest2b_ModelFile	-	-	-	0
+site	src/game/minigame/shisu.cpp	689	record	L	file + 4	-	base=Shisu_ModelFile	-	-	-	0
 site	src/game/minigame/shisu.cpp	694	global	SetL	kModelB	0x939960	-	none	-	-	0
 site	src/game/minigame/shisu.cpp	695	global	SetL	kModelB	0x939960	-	none	-	-	0
 site	src/game/minigame/shisu.cpp	700	global	SetL	kModelB	0x939960	-	none	-	-	0
 site	src/game/minigame/shisu.cpp	701	global	SetL	kModelB	0x939960	-	none	-	-	0
 site	src/game/minigame/shisu.cpp	706	global	SetL	kModelA	0x9398e0	-	none	-	-	0
 site	src/game/minigame/shisu.cpp	707	global	SetL	kModelA	0x9398e0	-	none	-	-	0
-site	src/game/minigame/shisu.cpp	707	record	L	file2 + 8 + 4	-	base=Rest2b_ModelFile	-	-	-	0
+site	src/game/minigame/shisu.cpp	707	record	L	file2 + 8 + 4	-	base=Shisu_ModelFile	-	-	-	0
 site	src/game/minigame/shisu.cpp	711	global	SetL	kModelA	0x9398e0	-	none	-	-	0
 site	src/game/minigame/shisu.cpp	712	global	SetL	kModelA	0x9398e0	-	none	-	-	0
 site	src/game/minigame/shisu.cpp	713	global	SetL	kModelA	0x9398e0	-	none	-	-	0
 site	src/game/minigame/shisu.cpp	718	global	SetL	kModelA	0x9398e0	-	none	-	-	0
 site	src/game/minigame/shisu.cpp	719	global	SetL	kModelA	0x9398e0	-	none	-	-	0
 site	src/game/minigame/shisu.cpp	763	global	At	kModelB	0x939960	-	none	-	-	0
-site	src/game/minigame/shisu.cpp	827	global	At	kOffsetX	0x5c4278	-	exact	Rest2b_ModelOffsetX	float	0
-site	src/game/minigame/shisu.cpp	828	global	At	kOffsetY	0x5c4274	-	exact	Rest2b_ModelOffsetY	float	0
+site	src/game/minigame/shisu.cpp	827	global	At	kOffsetX	0x5c4278	-	exact	Shisu_ModelOffsetX	float	0
+site	src/game/minigame/shisu.cpp	828	global	At	kOffsetY	0x5c4274	-	exact	Shisu_ModelOffsetY	float	0
 site	src/game/minigame/shisu.cpp	918	global	BRest2c	rest_2c::at::kFigureRgb	0x93993d	-	exact	Shisu_ModelARgb	unsigned char	0
 site	src/game/minigame/shisu.cpp	918	global	BRest2c	rest_2c::at::kFigureRgb	0x93993d	-	exact	Shisu_ModelARgb	unsigned char	0
 site	src/game/minigame/shisu.cpp	919	global	LRest2c	rest_2c::at::kScaleTable	0x663d7c	-	exact	Shisu_ModelScales	unsigned long	0
@@ -26096,7 +26096,7 @@ site	src/game/shop/field_s_fuzz.cpp	238	global	B	FieldS_PickRow_addr	0x929f0d	-	
 site	src/game/shop/field_s_fuzz.cpp	239	global	B	FieldS_ReserveCount_addr	0x6bc897	-	exact	FieldS_ReserveCount	unsigned char	1
 site	src/game/shop/field_s_fuzz.cpp	240	global	B	FieldS_PartyFormResult_addr	0x6bc898	-	exact	FieldS_PartyFormResult	unsigned char	1
 site	src/game/shop/field_s_fuzz.cpp	241	global	B	FieldS_PickIndex_addr	0x6bc8b8	-	exact	FieldS_PickIndex	unsigned char	1
-site	src/game/shop/field_s_fuzz.cpp	242	global	B	FieldS_SharedChoice_addr	0x6bc8c4	-	exact	FieldS_SharedChoice	signed char	1
+site	src/game/shop/field_s_fuzz.cpp	242	global	B	SkillNotes_Choice_addr	0x6bc8c4	-	exact	SkillNotes_Choice	signed char	1
 site	src/game/shop/field_s_fuzz.cpp	243	raw	B	0x8031FB	0x8031fb	-	inside	WindowRecords+0x9b	records::WindowRecord	1
 site	src/game/shop/field_s_fuzz.cpp	244	raw	B	0x8031FA	0x8031fa	-	exact	Window4_Index	unsigned char	1
 site	src/game/shop/field_s_fuzz.cpp	245	raw	B	0x8031FC	0x8031fc	-	inside	WindowRecords+0x9c	records::WindowRecord	1
@@ -26135,7 +26135,7 @@ site	src/game/shop/field_s_fuzz.cpp	471	global	B	FieldS_PartyFormResult_addr	0x6
 site	src/game/shop/field_s_fuzz.cpp	472	global	B	FieldS_JoinedCount_addr	0x6bc8c5	-	exact	FieldS_JoinedCount	unsigned char	1
 site	src/game/shop/field_s_fuzz.cpp	473	global	B	FieldS_PickIndex_addr	0x6bc8b8	-	exact	FieldS_PickIndex	unsigned char	1
 site	src/game/shop/field_s_fuzz.cpp	474	global	B	at::kJoined	0x6bc8bc	-	none	-	-	1
-site	src/game/shop/field_s_fuzz.cpp	475	global	B	FieldS_SharedChoice_addr	0x6bc8c4	-	exact	FieldS_SharedChoice	signed char	1
+site	src/game/shop/field_s_fuzz.cpp	475	global	B	SkillNotes_Choice_addr	0x6bc8c4	-	exact	SkillNotes_Choice	signed char	1
 site	src/game/shop/field_s_fuzz.cpp	479	raw	B	0x803187	0x803187	-	exact	Window1_State	unsigned char	1
 site	src/game/shop/field_s_fuzz.cpp	480	raw	B	0x8031CF	0x8031cf	-	inside	WindowRecords+0x6f	records::WindowRecord	1
 site	src/game/shop/field_s_fuzz.cpp	481	raw	B	0x8031D6	0x8031d6	-	inside	WindowRecords+0x76	records::WindowRecord	1
@@ -26156,7 +26156,7 @@ site	src/game/shop/field_s_fuzz.cpp	491	raw	B	0x803362	0x803362	-	inside	WindowR
 site	src/game/shop/field_s_fuzz.cpp	491	raw	B	0x803363	0x803363	-	inside	WindowRecords+0x203	records::WindowRecord	1
 site	src/game/shop/field_s_fuzz.cpp	492	raw	B	0x803365	0x803365	-	inside	WindowRecords+0x205	records::WindowRecord	1
 site	src/game/shop/field_s_fuzz.cpp	493	raw	SetW	0x803368	0x803368	-	inside	WindowRecords+0x208	records::WindowRecord	1
-site	src/game/shop/field_s_fuzz.cpp	495	global	B	at::kSharedList	0x904574	-	none	-	-	1
+site	src/game/shop/field_s_fuzz.cpp	495	global	B	at::kSkillNotes	0x904574	-	none	-	-	1
 site	src/game/shop/field_s_fuzz.cpp	501	global	L	Area_Descriptors_addr + 4 * area	0x667590	-	exact	Area_Descriptors	unsigned char *	1
 site	src/game/shop/field_s_fuzz.cpp	502	global	L	Area_Descriptors_addr + 4 * area	0x667590	-	exact	Area_Descriptors	unsigned char *	1
 site	src/game/shop/field_s_fuzz.cpp	512	global	B	ReturnPoint_Away_addr	0x904152	-	exact	ReturnPoint_Away	unsigned char	1
@@ -26339,7 +26339,7 @@ site	src/game/shop/rest_2c_fuzz.cpp	380	global	B	FieldTail_Arg_addr	0x9039f5	-	e
 site	src/game/shop/rest_2c_fuzz.cpp	384	global	B	Party_Members_addr + 0x148 + i * at::kObjStride	0x802d40	-	exact	Party_Members	records::PartyMember	1
 site	src/game/shop/rest_2c_fuzz.cpp	385	global	B	CharacterRecords_addr + 0x1F + record * at::kRecordStride	0x903a70	-	exact	CharacterRecords	records::CharRecord	1
 site	src/game/shop/rest_2c_fuzz.cpp	389	global	B	at::kIntroFlags	0x904657	-	none	-	-	1
-site	src/game/shop/rest_2c_fuzz.cpp	394	global	B	Rest2b_Given_addr + 3	0x9399e7	-	inside	Rest2b_Given+0x3	unsigned char	1
+site	src/game/shop/rest_2c_fuzz.cpp	394	global	B	Shisu_Given_addr + 3	0x9399e7	-	inside	Shisu_Given+0x3	unsigned char	1
 site	src/game/shop/rest_2c_fuzz.cpp	397	global	B	Shisu_ModelARgb_addr + i	0x93993d	-	exact	Shisu_ModelARgb	unsigned char	1
 site	src/game/shop/rest_2c_fuzz.cpp	398	global	B	Shisu_ModelAScaleIndex_addr	0x9399eb	-	exact	Shisu_ModelAScaleIndex	unsigned char	1
 site	src/game/shop/rest_2c_fuzz.cpp	399	global	SetL	Shisu_ModelAAngle_addr	0x93994c	-	exact	Shisu_ModelAAngle	unsigned long	1
@@ -26364,7 +26364,7 @@ site	src/game/shop/rest_2h_fuzz.cpp	380	global	Mem	Window1_Master_addr	0x803191	
 site	src/game/shop/rest_2h_fuzz.cpp	381	global	Mem	Cond_Flags_addr + 0xd2 + i	0x903f90	-	exact	Cond_Flags	unsigned char	1
 site	src/game/shop/rest_2h_fuzz.cpp	387	global	Mem	MasterWin_Requirements_addr + 4 * master	0x66b424	-	exact	MasterWin_Requirements	unsigned long	1
 site	src/game/shop/rest_2h_fuzz.cpp	390	global	Mem	Field_ActorStates_addr + 0x6e + (sh::Next() % 7) * at::kReco	0x903a80	-	exact	Field_ActorStates	unsigned char	1
-site	src/game/shop/rest_2h_fuzz.cpp	391	global	Mem	at::kSharedList	0x904574	-	none	-	-	1
+site	src/game/shop/rest_2h_fuzz.cpp	391	global	Mem	at::kSkillNotes	0x904574	-	none	-	-	1
 site	src/game/shop/rest_2h_fuzz.cpp	400	global	SetPointer	BattleWinStates_Current_addr	0x905b84	-	exact	BattleWinStates_Current	unsigned long	1
 site	src/game/shop/rest_2h_fuzz.cpp	406	global	Mem	Config_WindowColour_addr	0x903a5a	-	exact	Config_WindowColour	signed char	1
 site	src/game/shop/rest_2h_fuzz.cpp	409	global	Mem	Gene_Bits_addr	0x904650	-	exact	Gene_Bits	unsigned long	1
@@ -26374,7 +26374,7 @@ site	src/game/shop/rest_2h_fuzz.cpp	448	global	Mem	Window1_Master_addr	0x803191	
 site	src/game/shop/rest_2h_fuzz.cpp	465	global	Mem	Gene_Bits_addr	0x904650	-	exact	Gene_Bits	unsigned long	1
 site	src/game/shop/rest_2h_fuzz.cpp	466	global	Mem	at::kGeneList	0x6be0b0	-	none	-	-	1
 site	src/game/shop/rest_2h_fuzz.cpp	492	global	Mem	Field_ActorStates_addr + 0x6e + (a[1] % 7) * at::kRecordStri	0x903a80	-	exact	Field_ActorStates	unsigned char	1
-site	src/game/shop/rest_2h_fuzz.cpp	493	global	Mem	at::kSharedList	0x904574	-	none	-	-	1
+site	src/game/shop/rest_2h_fuzz.cpp	493	global	Mem	at::kSkillNotes	0x904574	-	none	-	-	1
 site	src/game/shop/rest_2h_fuzz.cpp	516	global	-	at::kUseCounts	0x6be144	-	none	-	-	1
 site	src/game/shop/rest_2h_fuzz.cpp	516	global	-	at::kUseIds	0x6be0c4	-	none	-	-	1
 site	src/game/shop/rest_2h_fuzz.cpp	520	global	SetPointer	BattleWinStates_Current_addr	0x905b84	-	exact	BattleWinStates_Current	unsigned long	1
@@ -26387,153 +26387,153 @@ site	src/game/shop/rest_2h_fuzz.cpp	530	global	Mem	Cond_Flags_addr + 0xd5 + b % 
 site	src/game/shop/rest_2h_fuzz.cpp	581	record	SetLong	g_com + 0x10	-	-	-	-	-	1
 site	src/game/shop/rest_2h_fuzz.cpp	582	record	SetLong	g_com + 0x18	-	-	-	-	-	1
 site	src/game/shop/rest_2h_fuzz.cpp	588	global	Mem	Character_IndexById_addr + id	0x66972c	-	exact	Character_IndexById	unsigned char	1
-site	src/game/shop/shared_list.cpp	56	global	At	CharacterRecords_addr + n * field_s::at::kRecordStride	0x903a70	-	exact	CharacterRecords	records::CharRecord	0
-site	src/game/shop/shared_list.cpp	68	global	At	field_s::at::kPrintBuf	0x904ba0	-	none	-	-	0
-site	src/game/shop/shared_list.cpp	106	raw	B	0x8031B2	0x8031b2	-	inside	WindowRecords+0x52	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	107	raw	B	0x8031D6	0x8031d6	-	inside	WindowRecords+0x76	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	116	raw	B	0x8031D7	0x8031d7	-	inside	WindowRecords+0x77	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	117	raw	B	0x8031D8	0x8031d8	-	inside	WindowRecords+0x78	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	118	raw	B	0x8031D9	0x8031d9	-	inside	WindowRecords+0x79	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	185	global	-	field_s::at::kSharedList	0x904574	-	none	-	-	0
-site	src/game/shop/shared_list.cpp	188	record	B	e + 1	-	table=0x904574	-	-	-	0
-site	src/game/shop/shared_list.cpp	190	global	B	field_s::at::kAbilityRecords	0x65c4c8	-	exact	Ability_Records	-	0
-site	src/game/shop/shared_list.cpp	190	global	B	field_s::at::kAbilityRecords	0x65c4c8	-	exact	Ability_Records	-	0
-site	src/game/shop/shared_list.cpp	254	raw	B	0x80318F	0x80318f	-	inside	WindowRecords+0x2f	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	255	raw	SetW	0x803170	0x803170	-	exact	Window0_Arrows	unsigned short	0
-site	src/game/shop/shared_list.cpp	257	raw	L	0x803188	0x803188	-	inside	WindowRecords+0x28	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	284	global	B	field_s::at::kJoined	0x6bc8bc	-	none	-	-	0
-site	src/game/shop/shared_list.cpp	292	raw	B	0x8031B2	0x8031b2	-	inside	WindowRecords+0x52	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	298	raw	B	0x8031D6	0x8031d6	-	inside	WindowRecords+0x76	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	299	raw	B	0x8031D7	0x8031d7	-	inside	WindowRecords+0x77	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	300	raw	B	0x8031D8	0x8031d8	-	inside	WindowRecords+0x78	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	301	raw	B	0x8031D9	0x8031d9	-	inside	WindowRecords+0x79	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	307	raw	B	0x80318F	0x80318f	-	inside	WindowRecords+0x2f	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	308	global	B	field_s::at::kTimer	0x929f04	-	none	-	-	0
-site	src/game/shop/shared_list.cpp	320	raw	B	0x8031FA	0x8031fa	-	exact	Window4_Index	unsigned char	0
-site	src/game/shop/shared_list.cpp	321	raw	B	0x8031FB	0x8031fb	-	inside	WindowRecords+0x9b	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	322	raw	B	0x8031FC	0x8031fc	-	inside	WindowRecords+0x9c	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	323	raw	B	0x8031FD	0x8031fd	-	inside	WindowRecords+0x9d	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	327	raw	B	0x80318F	0x80318f	-	inside	WindowRecords+0x2f	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	329	global	B	field_s::at::kTimer	0x929f04	-	none	-	-	0
-site	src/game/shop/shared_list.cpp	339	global	B	field_s::at::kTimer	0x929f04	-	none	-	-	0
-site	src/game/shop/shared_list.cpp	356	global	L	field_s::at::kPressed	0x7e1bec	-	exact	Input_Pressed	unsigned short	0
-site	src/game/shop/shared_list.cpp	357	raw	SetW	0x803170	0x803170	-	exact	Window0_Arrows	unsigned short	0
-site	src/game/shop/shared_list.cpp	364	global	L	field_s::at::kPressed	0x7e1bec	-	exact	Input_Pressed	unsigned short	0
-site	src/game/shop/shared_list.cpp	372	global	B	field_s::at::kJoined	0x6bc8bc	-	none	-	-	0
-site	src/game/shop/shared_list.cpp	388	global	B	field_s::at::kTimer	0x929f04	-	none	-	-	0
-site	src/game/shop/shared_list.cpp	389	global	B	field_s::at::kTimer	0x929f04	-	none	-	-	0
-site	src/game/shop/shared_list.cpp	407	global	B	field_s::at::kJoined	0x6bc8bc	-	none	-	-	0
-site	src/game/shop/shared_list.cpp	409	raw	SetW	0x803170	0x803170	-	exact	Window0_Arrows	unsigned short	0
-site	src/game/shop/shared_list.cpp	411	raw	L	0x8031D0	0x8031d0	-	inside	WindowRecords+0x70	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	423	raw	B	0x8031D9	0x8031d9	-	inside	WindowRecords+0x79	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	431	raw	B	0x8031D9	0x8031d9	-	inside	WindowRecords+0x79	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	434	global	B	field_s::at::kJoined	0x6bc8bc	-	none	-	-	0
-site	src/game/shop/shared_list.cpp	435	raw	B	0x8031B2	0x8031b2	-	inside	WindowRecords+0x52	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	436	raw	B	0x8031D6	0x8031d6	-	inside	WindowRecords+0x76	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	442	raw	B	0x8031FA	0x8031fa	-	exact	Window4_Index	unsigned char	0
-site	src/game/shop/shared_list.cpp	443	raw	B	0x8031FB	0x8031fb	-	inside	WindowRecords+0x9b	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	444	raw	B	0x8031FD	0x8031fd	-	inside	WindowRecords+0x9d	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	446	raw	B	0x8031D8	0x8031d8	-	inside	WindowRecords+0x78	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	452	raw	B	0x8031FC	0x8031fc	-	inside	WindowRecords+0x9c	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	480	raw	B	0x8031D6	0x8031d6	-	inside	WindowRecords+0x76	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	481	raw	B	0x8031D7	0x8031d7	-	inside	WindowRecords+0x77	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	482	record	B	RecAddr(member_rec) + 0x7E + slot	-	via=RecAddr	-	-	-	0
-site	src/game/shop/shared_list.cpp	483	global	W	field_s::at::kAbilityRecords	0x65c4c8	-	exact	Ability_Records	-	0
-site	src/game/shop/shared_list.cpp	483	raw	SetW	0x803170	0x803170	-	exact	Window0_Arrows	unsigned short	0
-site	src/game/shop/shared_list.cpp	485	raw	L	0x8031D0	0x8031d0	-	inside	WindowRecords+0x70	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	493	raw	B	0x8031D7	0x8031d7	-	inside	WindowRecords+0x77	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	497	raw	B	0x8031D7	0x8031d7	-	inside	WindowRecords+0x77	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	500	raw	B	0x8031D7	0x8031d7	-	inside	WindowRecords+0x77	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	504	raw	B	0x8031D7	0x8031d7	-	inside	WindowRecords+0x77	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	507	raw	B	0x8031D7	0x8031d7	-	inside	WindowRecords+0x77	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	512	raw	B	0x8031D7	0x8031d7	-	inside	WindowRecords+0x77	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	514	raw	B	0x8031D8	0x8031d8	-	inside	WindowRecords+0x78	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	515	raw	B	0x8031D6	0x8031d6	-	inside	WindowRecords+0x76	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	519	raw	B	0x8031D7	0x8031d7	-	inside	WindowRecords+0x77	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	519	raw	B	0x8031D8	0x8031d8	-	inside	WindowRecords+0x78	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	539	raw	B	0x8031D8	0x8031d8	-	inside	WindowRecords+0x78	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	555	raw	B	0x8031FB	0x8031fb	-	inside	WindowRecords+0x9b	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	557	global	W	field_s::at::kAbilityRecords	0x65c4c8	-	exact	Ability_Records	-	0
-site	src/game/shop/shared_list.cpp	557	global	B	field_s::at::kSharedList	0x904574	-	none	-	-	0
-site	src/game/shop/shared_list.cpp	557	raw	SetW	0x803170	0x803170	-	exact	Window0_Arrows	unsigned short	0
-site	src/game/shop/shared_list.cpp	558	raw	L	0x8031F4	0x8031f4	-	inside	WindowRecords+0x94	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	559	raw	B	0x8031FA	0x8031fa	-	exact	Window4_Index	unsigned char	0
-site	src/game/shop/shared_list.cpp	561	raw	B	0x8031FB	0x8031fb	-	inside	WindowRecords+0x9b	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	565	raw	B	0x8031FB	0x8031fb	-	inside	WindowRecords+0x9b	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	567	raw	B	0x8031FD	0x8031fd	-	inside	WindowRecords+0x9d	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	570	raw	B	0x8031D6	0x8031d6	-	inside	WindowRecords+0x76	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	570	raw	B	0x8031D7	0x8031d7	-	inside	WindowRecords+0x77	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	571	global	B	field_s::at::kSharedList	0x904574	-	none	-	-	0
-site	src/game/shop/shared_list.cpp	578	global	B	field_s::at::kSharedList	0x904574	-	none	-	-	0
-site	src/game/shop/shared_list.cpp	578	raw	B	0x8031FB	0x8031fb	-	inside	WindowRecords+0x9b	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	599	global	B	field_s::at::kTimer	0x929f04	-	none	-	-	0
-site	src/game/shop/shared_list.cpp	600	global	B	field_s::at::kTimer	0x929f04	-	none	-	-	0
-site	src/game/shop/shared_list.cpp	606	raw	B	0x80321E	0x80321e	-	inside	WindowRecords+0xbe	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	607	raw	B	0x80321F	0x80321f	-	inside	WindowRecords+0xbf	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	623	raw	SetW	0x803170	0x803170	-	exact	Window0_Arrows	unsigned short	0
-site	src/game/shop/shared_list.cpp	625	raw	B	0x80321E	0x80321e	-	inside	WindowRecords+0xbe	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	629	raw	B	0x80321E	0x80321e	-	inside	WindowRecords+0xbe	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	630	raw	B	0x80321E	0x80321e	-	inside	WindowRecords+0xbe	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	631	raw	B	0x80321E	0x80321e	-	inside	WindowRecords+0xbe	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	634	raw	B	0x80321E	0x80321e	-	inside	WindowRecords+0xbe	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	635	raw	B	0x80321E	0x80321e	-	inside	WindowRecords+0xbe	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	636	raw	B	0x80321E	0x80321e	-	inside	WindowRecords+0xbe	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	641	raw	B	0x80321E	0x80321e	-	inside	WindowRecords+0xbe	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	643	raw	B	0x80321F	0x80321f	-	inside	WindowRecords+0xbf	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	670	raw	B	0x8031FB	0x8031fb	-	inside	WindowRecords+0x9b	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	672	global	W	field_s::at::kAbilityRecords	0x65c4c8	-	exact	Ability_Records	-	0
-site	src/game/shop/shared_list.cpp	672	global	B	field_s::at::kSharedList	0x904574	-	none	-	-	0
-site	src/game/shop/shared_list.cpp	672	raw	SetW	0x803170	0x803170	-	exact	Window0_Arrows	unsigned short	0
-site	src/game/shop/shared_list.cpp	674	raw	B	0x8031FA	0x8031fa	-	exact	Window4_Index	unsigned char	0
-site	src/game/shop/shared_list.cpp	676	raw	B	0x8031FB	0x8031fb	-	inside	WindowRecords+0x9b	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	680	raw	B	0x8031FB	0x8031fb	-	inside	WindowRecords+0x9b	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	682	raw	B	0x8031FD	0x8031fd	-	inside	WindowRecords+0x9d	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	685	raw	B	0x8031FC	0x8031fc	-	inside	WindowRecords+0x9c	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	686	global	B	field_s::at::kSharedList	0x904574	-	none	-	-	0
-site	src/game/shop/shared_list.cpp	688	raw	B	0x8031FB	0x8031fb	-	inside	WindowRecords+0x9b	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	688	raw	B	0x8031FC	0x8031fc	-	inside	WindowRecords+0x9c	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	695	raw	B	0x8031FC	0x8031fc	-	inside	WindowRecords+0x9c	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	696	raw	B	0x8031FC	0x8031fc	-	inside	WindowRecords+0x9c	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	697	global	B	field_s::at::kSharedList	0x904574	-	none	-	-	0
-site	src/game/shop/shared_list.cpp	698	raw	B	0x8031FB	0x8031fb	-	inside	WindowRecords+0x9b	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	699	global	B	field_s::at::kSharedList	0x904574	-	none	-	-	0
-site	src/game/shop/shared_list.cpp	699	global	B	field_s::at::kSharedList	0x904574	-	none	-	-	0
-site	src/game/shop/shared_list.cpp	700	global	B	field_s::at::kSharedList	0x904574	-	none	-	-	0
-site	src/game/shop/shared_list.cpp	705	raw	B	0x8031FC	0x8031fc	-	inside	WindowRecords+0x9c	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	706	raw	B	0x8031FC	0x8031fc	-	inside	WindowRecords+0x9c	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	709	raw	B	0x80321F	0x80321f	-	inside	WindowRecords+0xbf	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	719	global	ByteShopStates2	shop_states2::at::kCounter	0x929f04	-	none	-	-	0
-site	src/game/shop/shared_list.cpp	720	global	PutByteShopStates2	shop_states2::at::kCounter	0x929f04	-	none	-	-	0
-site	src/game/shop/shared_list.cpp	746	global	B	field_s::at::kJoined	0x6bc8bc	-	none	-	-	0
-site	src/game/shop/shared_list.cpp	752	raw	B	0x80316A	0x80316a	-	exact	Window0_ParamA	unsigned char	0
-site	src/game/shop/shared_list.cpp	759	raw	B	0x80318E	0x80318e	-	exact	Window1_ParamA	unsigned char	0
-site	src/game/shop/shared_list.cpp	760	raw	B	0x80318F	0x80318f	-	inside	WindowRecords+0x2f	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	765	raw	B	0x80345E	0x80345e	-	inside	WindowRecords+0x2fe	records::WindowRecord	0
-site	src/game/shop/shared_list.cpp	808	global	At	field_s::at::kSharedList	0x904574	-	none	-	-	0
-site	src/game/shop/shared_list.cpp	814	global	-	field_s::at::kAbilityRecords	0x65c4c8	-	exact	Ability_Records	-	0
-site	src/game/shop/shared_list.cpp	822	record	B	record + 0x12	-	table=0x65c4c8	-	-	-	0
-site	src/game/shop/shared_list.cpp	823	record	B	record + 0x12	-	table=0x65c4c8	-	-	-	0
-site	src/game/shop/shared_list.cpp	825	record	B	record + 0x12	-	table=0x65c4c8	-	-	-	0
-site	src/game/shop/shared_list.cpp	831	global	Text	field_s::at::kListTitle	0x664288	-	none	-	-	0
-site	src/game/shop/shared_list.cpp	832	global	Text	field_s::at::kListTitle	0x664288	-	none	-	-	0
-site	src/game/shop/shared_list.cpp	834	global	Format	field_s::at::kFmtCount	0x6639c8	-	none	-	-	0
-site	src/game/shop/shared_list.cpp	836	global	Text	field_s::at::kPiecesA	0x6641e4	-	none	-	-	0
-site	src/game/shop/shared_list.cpp	837	global	Text	field_s::at::kPiecesB	0x6641f0	-	none	-	-	0
-site	src/game/shop/shared_list.cpp	848	global	At	field_s::at::kSharedList	0x904574	-	none	-	-	0
-site	src/game/shop/shared_list.cpp	873	global	-	field_s::at::kAbilityRecords	0x65c4c8	-	exact	Ability_Records	-	0
-site	src/game/shop/shared_list.cpp	877	record	B	record + 0x12	-	table=0x65c4c8	-	-	-	0
-site	src/game/shop/shared_list.cpp	878	record	B	record + 0x12	-	table=0x65c4c8	-	-	-	0
-site	src/game/shop/shared_list.cpp	880	record	B	record + 0x12	-	table=0x65c4c8	-	-	-	0
-site	src/game/shop/shared_list.cpp	887	global	-	field_s::at::kPiecesA	0x6641e4	-	none	-	-	0
-site	src/game/shop/shared_list.cpp	887	global	-	field_s::at::kPiecesC	0x6641fc	-	none	-	-	0
-site	src/game/shop/shared_list.cpp	888	global	-	field_s::at::kPiecesD	0x664214	-	none	-	-	0
-site	src/game/shop/shared_list.cpp	888	global	-	field_s::at::kPiecesE	0x664220	-	none	-	-	0
-site	src/game/shop/shared_list.cpp	915	global	-	field_s::at::kSharedList	0x904574	-	none	-	-	0
-site	src/game/shop/shared_list.cpp	916	record	B	e + 1	-	table=0x904574	-	-	-	0
-site	src/game/shop/shared_list.cpp	942	global	Text	field_s::at::kItemLabel	0x66a118	-	none	-	-	0
-site	src/game/shop/shared_list.cpp	946	global	Text	field_s::at::kPiecesF	0x66422c	-	none	-	-	0
-site	src/game/shop/shared_list.cpp	947	global	Text	field_s::at::kPiecesG	0x664238	-	none	-	-	0
-site	src/game/shop/shared_list.cpp	948	global	Text	field_s::at::kPiecesH	0x664244	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	56	global	At	CharacterRecords_addr + n * field_s::at::kRecordStride	0x903a70	-	exact	CharacterRecords	records::CharRecord	0
+site	src/game/shop/skill_notes.cpp	68	global	At	field_s::at::kPrintBuf	0x904ba0	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	106	raw	B	0x8031B2	0x8031b2	-	inside	WindowRecords+0x52	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	107	raw	B	0x8031D6	0x8031d6	-	inside	WindowRecords+0x76	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	116	raw	B	0x8031D7	0x8031d7	-	inside	WindowRecords+0x77	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	117	raw	B	0x8031D8	0x8031d8	-	inside	WindowRecords+0x78	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	118	raw	B	0x8031D9	0x8031d9	-	inside	WindowRecords+0x79	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	185	global	-	field_s::at::kSkillNotes	0x904574	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	188	record	B	e + 1	-	table=0x904574	-	-	-	0
+site	src/game/shop/skill_notes.cpp	190	global	B	field_s::at::kAbilityRecords	0x65c4c8	-	exact	Ability_Records	-	0
+site	src/game/shop/skill_notes.cpp	190	global	B	field_s::at::kAbilityRecords	0x65c4c8	-	exact	Ability_Records	-	0
+site	src/game/shop/skill_notes.cpp	254	raw	B	0x80318F	0x80318f	-	inside	WindowRecords+0x2f	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	255	raw	SetW	0x803170	0x803170	-	exact	Window0_Arrows	unsigned short	0
+site	src/game/shop/skill_notes.cpp	257	raw	L	0x803188	0x803188	-	inside	WindowRecords+0x28	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	284	global	B	field_s::at::kJoined	0x6bc8bc	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	292	raw	B	0x8031B2	0x8031b2	-	inside	WindowRecords+0x52	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	298	raw	B	0x8031D6	0x8031d6	-	inside	WindowRecords+0x76	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	299	raw	B	0x8031D7	0x8031d7	-	inside	WindowRecords+0x77	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	300	raw	B	0x8031D8	0x8031d8	-	inside	WindowRecords+0x78	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	301	raw	B	0x8031D9	0x8031d9	-	inside	WindowRecords+0x79	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	307	raw	B	0x80318F	0x80318f	-	inside	WindowRecords+0x2f	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	308	global	B	field_s::at::kTimer	0x929f04	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	320	raw	B	0x8031FA	0x8031fa	-	exact	Window4_Index	unsigned char	0
+site	src/game/shop/skill_notes.cpp	321	raw	B	0x8031FB	0x8031fb	-	inside	WindowRecords+0x9b	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	322	raw	B	0x8031FC	0x8031fc	-	inside	WindowRecords+0x9c	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	323	raw	B	0x8031FD	0x8031fd	-	inside	WindowRecords+0x9d	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	327	raw	B	0x80318F	0x80318f	-	inside	WindowRecords+0x2f	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	329	global	B	field_s::at::kTimer	0x929f04	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	339	global	B	field_s::at::kTimer	0x929f04	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	356	global	L	field_s::at::kPressed	0x7e1bec	-	exact	Input_Pressed	unsigned short	0
+site	src/game/shop/skill_notes.cpp	357	raw	SetW	0x803170	0x803170	-	exact	Window0_Arrows	unsigned short	0
+site	src/game/shop/skill_notes.cpp	364	global	L	field_s::at::kPressed	0x7e1bec	-	exact	Input_Pressed	unsigned short	0
+site	src/game/shop/skill_notes.cpp	372	global	B	field_s::at::kJoined	0x6bc8bc	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	388	global	B	field_s::at::kTimer	0x929f04	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	389	global	B	field_s::at::kTimer	0x929f04	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	407	global	B	field_s::at::kJoined	0x6bc8bc	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	409	raw	SetW	0x803170	0x803170	-	exact	Window0_Arrows	unsigned short	0
+site	src/game/shop/skill_notes.cpp	411	raw	L	0x8031D0	0x8031d0	-	inside	WindowRecords+0x70	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	423	raw	B	0x8031D9	0x8031d9	-	inside	WindowRecords+0x79	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	431	raw	B	0x8031D9	0x8031d9	-	inside	WindowRecords+0x79	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	434	global	B	field_s::at::kJoined	0x6bc8bc	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	435	raw	B	0x8031B2	0x8031b2	-	inside	WindowRecords+0x52	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	436	raw	B	0x8031D6	0x8031d6	-	inside	WindowRecords+0x76	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	442	raw	B	0x8031FA	0x8031fa	-	exact	Window4_Index	unsigned char	0
+site	src/game/shop/skill_notes.cpp	443	raw	B	0x8031FB	0x8031fb	-	inside	WindowRecords+0x9b	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	444	raw	B	0x8031FD	0x8031fd	-	inside	WindowRecords+0x9d	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	446	raw	B	0x8031D8	0x8031d8	-	inside	WindowRecords+0x78	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	452	raw	B	0x8031FC	0x8031fc	-	inside	WindowRecords+0x9c	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	480	raw	B	0x8031D6	0x8031d6	-	inside	WindowRecords+0x76	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	481	raw	B	0x8031D7	0x8031d7	-	inside	WindowRecords+0x77	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	482	record	B	RecAddr(member_rec) + 0x7E + slot	-	via=RecAddr	-	-	-	0
+site	src/game/shop/skill_notes.cpp	483	global	W	field_s::at::kAbilityRecords	0x65c4c8	-	exact	Ability_Records	-	0
+site	src/game/shop/skill_notes.cpp	483	raw	SetW	0x803170	0x803170	-	exact	Window0_Arrows	unsigned short	0
+site	src/game/shop/skill_notes.cpp	485	raw	L	0x8031D0	0x8031d0	-	inside	WindowRecords+0x70	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	493	raw	B	0x8031D7	0x8031d7	-	inside	WindowRecords+0x77	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	497	raw	B	0x8031D7	0x8031d7	-	inside	WindowRecords+0x77	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	500	raw	B	0x8031D7	0x8031d7	-	inside	WindowRecords+0x77	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	504	raw	B	0x8031D7	0x8031d7	-	inside	WindowRecords+0x77	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	507	raw	B	0x8031D7	0x8031d7	-	inside	WindowRecords+0x77	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	512	raw	B	0x8031D7	0x8031d7	-	inside	WindowRecords+0x77	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	514	raw	B	0x8031D8	0x8031d8	-	inside	WindowRecords+0x78	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	515	raw	B	0x8031D6	0x8031d6	-	inside	WindowRecords+0x76	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	519	raw	B	0x8031D7	0x8031d7	-	inside	WindowRecords+0x77	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	519	raw	B	0x8031D8	0x8031d8	-	inside	WindowRecords+0x78	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	539	raw	B	0x8031D8	0x8031d8	-	inside	WindowRecords+0x78	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	555	raw	B	0x8031FB	0x8031fb	-	inside	WindowRecords+0x9b	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	557	global	W	field_s::at::kAbilityRecords	0x65c4c8	-	exact	Ability_Records	-	0
+site	src/game/shop/skill_notes.cpp	557	global	B	field_s::at::kSkillNotes	0x904574	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	557	raw	SetW	0x803170	0x803170	-	exact	Window0_Arrows	unsigned short	0
+site	src/game/shop/skill_notes.cpp	558	raw	L	0x8031F4	0x8031f4	-	inside	WindowRecords+0x94	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	559	raw	B	0x8031FA	0x8031fa	-	exact	Window4_Index	unsigned char	0
+site	src/game/shop/skill_notes.cpp	561	raw	B	0x8031FB	0x8031fb	-	inside	WindowRecords+0x9b	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	565	raw	B	0x8031FB	0x8031fb	-	inside	WindowRecords+0x9b	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	567	raw	B	0x8031FD	0x8031fd	-	inside	WindowRecords+0x9d	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	570	raw	B	0x8031D6	0x8031d6	-	inside	WindowRecords+0x76	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	570	raw	B	0x8031D7	0x8031d7	-	inside	WindowRecords+0x77	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	571	global	B	field_s::at::kSkillNotes	0x904574	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	578	global	B	field_s::at::kSkillNotes	0x904574	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	578	raw	B	0x8031FB	0x8031fb	-	inside	WindowRecords+0x9b	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	599	global	B	field_s::at::kTimer	0x929f04	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	600	global	B	field_s::at::kTimer	0x929f04	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	606	raw	B	0x80321E	0x80321e	-	inside	WindowRecords+0xbe	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	607	raw	B	0x80321F	0x80321f	-	inside	WindowRecords+0xbf	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	623	raw	SetW	0x803170	0x803170	-	exact	Window0_Arrows	unsigned short	0
+site	src/game/shop/skill_notes.cpp	625	raw	B	0x80321E	0x80321e	-	inside	WindowRecords+0xbe	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	629	raw	B	0x80321E	0x80321e	-	inside	WindowRecords+0xbe	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	630	raw	B	0x80321E	0x80321e	-	inside	WindowRecords+0xbe	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	631	raw	B	0x80321E	0x80321e	-	inside	WindowRecords+0xbe	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	634	raw	B	0x80321E	0x80321e	-	inside	WindowRecords+0xbe	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	635	raw	B	0x80321E	0x80321e	-	inside	WindowRecords+0xbe	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	636	raw	B	0x80321E	0x80321e	-	inside	WindowRecords+0xbe	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	641	raw	B	0x80321E	0x80321e	-	inside	WindowRecords+0xbe	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	643	raw	B	0x80321F	0x80321f	-	inside	WindowRecords+0xbf	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	670	raw	B	0x8031FB	0x8031fb	-	inside	WindowRecords+0x9b	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	672	global	W	field_s::at::kAbilityRecords	0x65c4c8	-	exact	Ability_Records	-	0
+site	src/game/shop/skill_notes.cpp	672	global	B	field_s::at::kSkillNotes	0x904574	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	672	raw	SetW	0x803170	0x803170	-	exact	Window0_Arrows	unsigned short	0
+site	src/game/shop/skill_notes.cpp	674	raw	B	0x8031FA	0x8031fa	-	exact	Window4_Index	unsigned char	0
+site	src/game/shop/skill_notes.cpp	676	raw	B	0x8031FB	0x8031fb	-	inside	WindowRecords+0x9b	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	680	raw	B	0x8031FB	0x8031fb	-	inside	WindowRecords+0x9b	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	682	raw	B	0x8031FD	0x8031fd	-	inside	WindowRecords+0x9d	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	685	raw	B	0x8031FC	0x8031fc	-	inside	WindowRecords+0x9c	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	686	global	B	field_s::at::kSkillNotes	0x904574	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	688	raw	B	0x8031FB	0x8031fb	-	inside	WindowRecords+0x9b	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	688	raw	B	0x8031FC	0x8031fc	-	inside	WindowRecords+0x9c	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	695	raw	B	0x8031FC	0x8031fc	-	inside	WindowRecords+0x9c	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	696	raw	B	0x8031FC	0x8031fc	-	inside	WindowRecords+0x9c	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	697	global	B	field_s::at::kSkillNotes	0x904574	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	698	raw	B	0x8031FB	0x8031fb	-	inside	WindowRecords+0x9b	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	699	global	B	field_s::at::kSkillNotes	0x904574	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	699	global	B	field_s::at::kSkillNotes	0x904574	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	700	global	B	field_s::at::kSkillNotes	0x904574	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	705	raw	B	0x8031FC	0x8031fc	-	inside	WindowRecords+0x9c	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	706	raw	B	0x8031FC	0x8031fc	-	inside	WindowRecords+0x9c	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	709	raw	B	0x80321F	0x80321f	-	inside	WindowRecords+0xbf	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	719	global	ByteShopStates2	shop_states2::at::kCounter	0x929f04	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	720	global	PutByteShopStates2	shop_states2::at::kCounter	0x929f04	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	746	global	B	field_s::at::kJoined	0x6bc8bc	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	752	raw	B	0x80316A	0x80316a	-	exact	Window0_ParamA	unsigned char	0
+site	src/game/shop/skill_notes.cpp	759	raw	B	0x80318E	0x80318e	-	exact	Window1_ParamA	unsigned char	0
+site	src/game/shop/skill_notes.cpp	760	raw	B	0x80318F	0x80318f	-	inside	WindowRecords+0x2f	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	765	raw	B	0x80345E	0x80345e	-	inside	WindowRecords+0x2fe	records::WindowRecord	0
+site	src/game/shop/skill_notes.cpp	808	global	At	field_s::at::kSkillNotes	0x904574	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	814	global	-	field_s::at::kAbilityRecords	0x65c4c8	-	exact	Ability_Records	-	0
+site	src/game/shop/skill_notes.cpp	822	record	B	record + 0x12	-	table=0x65c4c8	-	-	-	0
+site	src/game/shop/skill_notes.cpp	823	record	B	record + 0x12	-	table=0x65c4c8	-	-	-	0
+site	src/game/shop/skill_notes.cpp	825	record	B	record + 0x12	-	table=0x65c4c8	-	-	-	0
+site	src/game/shop/skill_notes.cpp	831	global	Text	field_s::at::kListTitle	0x664288	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	832	global	Text	field_s::at::kListTitle	0x664288	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	834	global	Format	field_s::at::kFmtCount	0x6639c8	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	836	global	Text	field_s::at::kPiecesA	0x6641e4	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	837	global	Text	field_s::at::kPiecesB	0x6641f0	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	848	global	At	field_s::at::kSkillNotes	0x904574	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	873	global	-	field_s::at::kAbilityRecords	0x65c4c8	-	exact	Ability_Records	-	0
+site	src/game/shop/skill_notes.cpp	877	record	B	record + 0x12	-	table=0x65c4c8	-	-	-	0
+site	src/game/shop/skill_notes.cpp	878	record	B	record + 0x12	-	table=0x65c4c8	-	-	-	0
+site	src/game/shop/skill_notes.cpp	880	record	B	record + 0x12	-	table=0x65c4c8	-	-	-	0
+site	src/game/shop/skill_notes.cpp	887	global	-	field_s::at::kPiecesA	0x6641e4	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	887	global	-	field_s::at::kPiecesC	0x6641fc	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	888	global	-	field_s::at::kPiecesD	0x664214	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	888	global	-	field_s::at::kPiecesE	0x664220	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	915	global	-	field_s::at::kSkillNotes	0x904574	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	916	record	B	e + 1	-	table=0x904574	-	-	-	0
+site	src/game/shop/skill_notes.cpp	942	global	Text	field_s::at::kItemLabel	0x66a118	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	946	global	Text	field_s::at::kPiecesF	0x66422c	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	947	global	Text	field_s::at::kPiecesG	0x664238	-	none	-	-	0
+site	src/game/shop/skill_notes.cpp	948	global	Text	field_s::at::kPiecesH	0x664244	-	none	-	-	0
 site	src/game/shop/shop_mode.cpp	128	global	BShopStates	shop_states::at::kShopKind	0x929ec2	-	none	-	-	0
 site	src/game/shop/shop_mode.cpp	131	global	PutLong	shop_states::at::kSpriteCurrent	0x937f88	-	exact	Sprite_Current	unsigned char *	0
 site	src/game/shop/shop_mode.cpp	145	global	BShopStates	shop_states::at::kCount	0x929f04	-	none	-	-	0
@@ -26783,7 +26783,7 @@ site	src/game/shop/shop_win_2.cpp	634	global	TextRest2h	rest_2h::at::kMasterTitl
 site	src/game/shop/shop_win_2.cpp	635	global	-	rest_2h::at::kMasterPiecesA	0x66b3b8	-	none	-	-	0
 site	src/game/shop/shop_win_2.cpp	636	global	-	rest_2h::at::kMasterPiecesB	0x66b3c4	-	none	-	-	0
 site	src/game/shop/shop_win_2.cpp	669	global	LRest2h	rest_2h::at::kRequirements	0x66b424	-	exact	MasterWin_Requirements	unsigned long	0
-site	src/game/shop/shop_win_2.cpp	686	global	BRest2h	rest_2h::at::kSharedList	0x904574	-	none	-	-	0
+site	src/game/shop/shop_win_2.cpp	686	global	BRest2h	rest_2h::at::kSkillNotes	0x904574	-	none	-	-	0
 site	src/game/shop/shop_win_2.cpp	730	global	TextRest2h	rest_2h::at::kPupilLabel	0x66a1f8	-	none	-	-	0
 site	src/game/shop/shop_win_2.cpp	744	global	AtRest2h	rest_2h::at::kPortraitCells	0x66b470	-	none	-	-	0
 site	src/game/shop/shop_win_2.cpp	762	record	SetWord	p + 0x18	-	base=Gfx_PacketNext	-	-	-	0
@@ -28336,8 +28336,8 @@ const	kEightyNine	0x5c4248	data	1	src/game/effect_6c_callees.h:76(effect_6c::at)
 const	kNinety	0x5c424c	data	1	src/game/effect_6c_callees.h:77(effect_6c::at)	-	-	none	-	at
 const	kPieceScale	0x5c4250	data	1	src/game/effect_6c_callees.h:74(effect_6c::at)	-	-	none	-	at
 const	kQuadLift	0x5c4254	data	1	src/game/field_e2_callees.h:72(field_e2::at)	-	-	none	-	at
-const	kOffsetY	0x5c4274	data	1	src/game/minigame/shisu.cpp:104((anon))	Rest2b_ModelOffsetY	data	exact	float	module
-const	kOffsetX	0x5c4278	data	1	src/game/minigame/shisu.cpp:102((anon))	Rest2b_ModelOffsetX	data	exact	float	module
+const	kOffsetY	0x5c4274	data	1	src/game/minigame/shisu.cpp:104((anon))	Shisu_ModelOffsetY	data	exact	float	module
+const	kOffsetX	0x5c4278	data	1	src/game/minigame/shisu.cpp:102((anon))	Shisu_ModelOffsetX	data	exact	float	module
 const	k127At	0x5c427c	data	1	src/game/sound_callees.h:32(sound)	Sound_FullVolume	data	exact	float	module
 const	kTexture2Iid	0x5c4488	data	1	src/game/tex_page_callees.h:28(tex_page)	-	-	none	-	module
 const	kIidNotify	0x5c45b8	data	1	src/game/sound_callees.h:27(sound)	-	-	none	-	module
@@ -28547,8 +28547,8 @@ const	kClutStep	0x6528d4	data	1	src/game/battle_sprites_callees.h:63(battle_spri
 const	kSlotDivisors	0x6528e4	data	1	src/game/rest_4a_callees.h:46(rest_4a::at)	-	-	none	-	at
 const	kSlotSteps	0x6528ec	data	1	src/game/rest_4a_callees.h:47(rest_4a::at)	-	-	none	-	at
 const	kBanks	0x6528f4	data	1	src/game/rest_4a_callees.h:84(rest_4a::at)	-	-	none	-	at
-const	kLevelLitCosts	0x65290c	data	1	src/game/rest_4a_callees.h:77(rest_4a::at)	-	-	none	-	at
-const	kLevelDarkNeeds	0x65291b	data	1	src/game/rest_4a_callees.h:78(rest_4a::at)	-	-	none	-	at
+const	kCultureCosts	0x65290c	data	1	src/game/rest_4a_callees.h:77(rest_4a::at)	-	-	none	-	at
+const	kJobsNeeds	0x65291b	data	1	src/game/rest_4a_callees.h:78(rest_4a::at)	-	-	none	-	at
 const	kPriceTiers	0x652928	data	1	src/game/rest_4a_callees.h:79(rest_4a::at)	-	-	none	-	at
 const	kKindBCaps	0x652958	data	1	src/game/rest_4a_callees.h:81(rest_4a::at)	-	-	none	-	at
 const	kPriceTiersEnd	0x652958	data	1	src/game/rest_4a_callees.h:80(rest_4a::at)	-	-	none	-	at
@@ -29450,7 +29450,7 @@ const	kScratchSprite	0x6bdff0	data	2	src/game/field_hidden_callees.h:62(field_hi
 const	kFacing	0x6be070	data	2	src/game/field_hidden_callees.h:63(field_hidden::at);src/game/inventory_ops_callees.h:21(inventory_ops::at)	FieldHidden_Facing	data	exact	unsigned char	at
 const	kOrder	0x6be074	data	1	src/game/inventory_ops_callees.h:23(inventory_ops::at)	-	-	none	-	at
 const	kMembers	0x6be078	data	1	src/game/inventory_ops_callees.h:24(inventory_ops::at)	-	-	none	-	at
-const	kTradePick	0x6be08c	data	1	src/game/field_e2_callees.h:119(field_e2::at)	Effect1g_TradePick	data	exact	signed char	at
+const	kTradePick	0x6be08c	data	1	src/game/field_e2_callees.h:119(field_e2::at)	ItemTrade_Pick	data	exact	signed char	at
 const	kDefaultColour	0x6be090	data	1	src/game/mode_flow_callees.h:64(mode_flow::at)	-	-	none	-	at
 const	kGeneList	0x6be0b0	data	1	src/game/rest_2h_callees.h:47(rest_2h::at)	-	-	none	-	at
 const	kUseIds	0x6be0c4	data	1	src/game/rest_2h_callees.h:78(rest_2h::at)	-	-	none	-	at
@@ -30091,7 +30091,7 @@ const	kItemCounts	0x9044d4	data	1	src/game/effect_1b_callees.h:83(effect_1b::at)
 const	kKeyItems	0x904554	data	5	src/game/area_w1a_callees.h:57(area_w1a::at);src/game/char_stats_callees.h:43(char_stats::at);src/game/scena_sc7_callees.h:41(scena_sc7::at);src/game/scena_sx2_callees.h:19(scena_sx2::at);src/game/scena_sx_callees.h:45(scena_sx::at)	-	-	none	-	at
 const	kSaveBytes	0x904560	data	1	src/game/scenario_harness.h:96(scenario_harness::at)	-	-	none	-	at
 const	kAbilityShared	0x904574	data	1	src/game/scena_sx_callees.h:46(scena_sx::at)	-	-	none	-	at
-const	kSharedList	0x904574	data	2	src/game/field_s_callees.h:48(field_s::at);src/game/rest_2h_callees.h:42(rest_2h::at)	-	-	none	-	at
+const	kSkillNotes	0x904574	data	2	src/game/field_s_callees.h:48(field_s::at);src/game/rest_2h_callees.h:42(rest_2h::at)	-	-	none	-	at
 const	kMapMode	0x9045fa	data	2	src/game/area_w2b_callees.h:72(area_w2b::at);src/game/area_w3a_callees.h:55(area_w3a::at)	WorldMap_HudMode	data	exact	unsigned char	at
 const	kActorPages	0x9045fc	data	1	src/game/battle_actor_copies_callees.h:67(battle_actor_copies::at)	-	-	none	-	at
 const	kActorPages	0x9045fc	data	1	src/game/battle_misc_callees.h:57(battle_misc)	-	-	none	-	module
@@ -30121,10 +30121,10 @@ const	kRow657	0x904657	data	1	src/game/scena_sc9b_callees.h:42(scena_sc9b::at)	-
 const	kSummary	0x904680	data	1	src/game/rest_2c_callees.h:65(rest_2c::at)	-	-	none	-	at
 const	kSavedButtons	0x90469c	data	1	src/game/save_menu_callees.h:47(save_menu::at)	SaveMenu_SavedButtons	data	exact	unsigned long	at
 const	kAreaSeen	0x9046c8	data	1	src/game/rest_4a_callees.h:57(rest_4a::at)	Rest4a_AreaSeen	data	exact	unsigned short	at
-const	kMood	0x9046ca	data	1	src/game/rest_4a_callees.h:58(rest_4a::at)	Rest4b_CountA	data	exact	signed char	at
-const	kLevelDark	0x9046cb	data	1	src/game/rest_4a_callees.h:59(rest_4a::at)	FieldE2_LevelA	data	exact	unsigned char	at
-const	kListCount	0x9046cb	data	1	src/game/rest_4b_callees.h:62(rest_4b::at)	FieldE2_LevelA	data	exact	unsigned char	at
-const	kLevelLit	0x9046cc	data	1	src/game/rest_4a_callees.h:60(rest_4a::at)	Rest4a_LevelLit	data	exact	unsigned char	at
+const	kMood	0x9046ca	data	1	src/game/rest_4a_callees.h:58(rest_4a::at)	Commu_Food	data	exact	signed char	at
+const	kLevelDark	0x9046cb	data	1	src/game/rest_4a_callees.h:59(rest_4a::at)	Commu_JobsUnlocked	data	exact	unsigned char	at
+const	kListCount	0x9046cb	data	1	src/game/rest_4b_callees.h:62(rest_4b::at)	Commu_JobsUnlocked	data	exact	unsigned char	at
+const	kLevelLit	0x9046cc	data	1	src/game/rest_4a_callees.h:60(rest_4a::at)	Commu_Culture	data	exact	unsigned char	at
 const	kEntries	0x9046d0	data	1	src/game/community/commu_music.cpp:39((anon))	Community_Records	data	exact	records::CommunityRecord	module
 const	kMembers	0x9046d0	data	1	src/game/rest_4b_callees.h:64(rest_4b::at)	Community_Records	data	exact	records::CommunityRecord	at
 const	kSlots	0x9048a8	data	1	src/game/rest_4b_callees.h:67(rest_4b::at)	-	-	inside	records::CommunityRecord	at
@@ -30498,8 +30498,8 @@ const	kPendingKind	0x937f98	data	2	src/game/area_w4f_callees.h:95(area_w4f::at);
 const	kGridWords	0x939820	data	1	src/game/rest_2g_callees.h:37(rest_2g::at)	-	-	none	-	at
 const	kScrollMarks	0x939848	data	1	src/game/battle_e7_callees.h:56(battle_e7::at)	-	-	none	-	at
 const	kScrollMarks2	0x939850	data	1	src/game/battle_e7_callees.h:57(battle_e7::at)	-	-	none	-	at
-const	kDrawMode	0x93985c	data	1	src/game/field/fishing_panel.cpp:407((anon))	Effect1g_TradeState	data	exact	unsigned char	module
-const	kTradeStep	0x93985e	data	1	src/game/field_e2_callees.h:116(field_e2::at)	Effect1g_TradeStep	data	exact	unsigned char	at
+const	kDrawMode	0x93985c	data	1	src/game/field/fishing_panel.cpp:407((anon))	ItemTrade_State	data	exact	unsigned char	module
+const	kTradeStep	0x93985e	data	1	src/game/field_e2_callees.h:116(field_e2::at)	ItemTrade_Step	data	exact	unsigned char	at
 const	kEquipBytes	0x939880	data	1	src/game/field_s_callees.h:65(field_s::at)	-	-	none	-	at
 const	kEquipTops	0x939880	data	1	src/game/field/field_ability_2.cpp:183((anon))	-	-	none	-	module
 const	kPortraitA	0x939880	data	1	src/game/field/field_ability_2.cpp:507((anon))	-	-	none	-	module
@@ -30516,8 +30516,8 @@ const	kFigure	0x9398e0	data	1	src/game/rest_2c_callees.h:115(rest_2c::at)	-	-	no
 const	kModelA	0x9398e0	data	2	src/game/minigame/rest_2b_fuzz.cpp:154(rest_2b::(anon));src/game/minigame/shisu.cpp:60((anon))	-	-	none	-	module
 const	kFigureRgb	0x93993d	data	1	src/game/rest_2c_callees.h:119(rest_2c::at)	Shisu_ModelARgb	data	exact	unsigned char	at
 const	kModelB	0x939960	data	2	src/game/minigame/rest_2b_fuzz.cpp:154(rest_2b::(anon));src/game/minigame/shisu.cpp:62((anon))	-	-	none	-	module
-const	kOwned	0x9399e0	data	1	src/game/minigame/shisu.cpp:51((anon))	Rest2b_Owned	data	exact	unsigned char	module
-const	kGiven	0x9399e4	data	1	src/game/minigame/shisu.cpp:53((anon))	Rest2b_Given	data	exact	unsigned char	module
+const	kOwned	0x9399e0	data	1	src/game/minigame/shisu.cpp:51((anon))	Shisu_Owned	data	exact	unsigned char	module
+const	kGiven	0x9399e4	data	1	src/game/minigame/shisu.cpp:53((anon))	Shisu_Given	data	exact	unsigned char	module
 const	kPanelCells	0x939a00	data	1	src/game/scenario_harness.h:132(scenario_harness::at)	-	-	none	-	at
 const	kTally	0x939a00	data	1	src/game/effect_3d_callees.h:29(effect_3d::at)	-	-	none	-	at
 const	kTile	0x939a00	data	2	src/game/area_w3e_callees.h:66(area_w3e::at);src/game/scena_sc12_callees.h:60(scena_sc12::at)	-	-	none	-	at

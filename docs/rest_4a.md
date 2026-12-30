@@ -31,7 +31,7 @@ these rows is in its table). By the code it is three things:
 |--:|---|---|
 | 6 | the battle's targeting helpers: the auto-target check, a random standing member / enemy / other member, a member's action test, a member's fixed auto-target | `Battle_AutoTargetCheck`, `Battle_RandomLiveMember`, `Battle_RandomLiveEnemy`, `Battle_RandomOtherMember`, `Battle_MemberActionIs0E`, `Battle_MemberAutoFixed` |
 | 2 | a `Field_Slots` record's step and the CLUT-row copy it makes | `Field_RunSlot` (named before, now ours), `Field_SlotClutCopy` |
-| 28 | the community's simulation (areas 175..185, Area179_Init's callee): the entry, the queue of new areas, population, mood, the two building levels, the ticks of building kinds 5 / 9 / 0xB / 0xD, a record's spawn and removal, two sums, the offer words, and the village's objects placed and posed by building kind | `CommuSim_*` (17), `CommuTalk_Kind0`, `_Kind4` .. `_KindD` (11) |
+| 28 | the community's simulation (areas 175..185, Area179_Init's callee): the entry, the queue of new areas, population, food, the two building levels, the ticks of building kinds 5 / 9 / 0xB / 0xD, a record's spawn and removal, two sums, the offer words, and the village's objects placed and posed by building kind | `CommuSim_*` (17), `CommuTalk_Kind0`, `_Kind4` .. `_KindD` (11) |
 | 12 | entries 1..11 and 61 of `Field_ObjectTriggers` (`0x662E20`) | `FieldTrigger01` .. `FieldTrigger11`, `FieldTrigger61` |
 
 What any of it is in play (what a building kind is, what the records are, what
@@ -58,7 +58,7 @@ name):
   and +0x10..+0x13;
 - 8 buildings of 8 bytes at `0x9048B0`: +0 the kind, +1, +2, +3 a level, +4 a
   stamp;
-- the mood `0x9046CA` (s8, 0..99), the lit level `0x9046CC` (below 7), the dark
+- the food `0x9046CA` (s8, 0..99), the culture level `0x9046CC` (below 7), the dark
   level `0x9046CB` (below 10), the area seen `0x9046C8` (u16);
 - an event queue of 2-byte entries at `0x904CA0` counted by `0x937F80`, a
   spawned list at `0x904F00` counted by `0x904A90`, a removed list at
@@ -76,11 +76,11 @@ name):
 | `Battle_RandomOtherMember` | `0x454310` | (member) -> al: of members 0..2 not out and not the argument, the one at `Rand() % count` |
 | `Field_RunSlot` | `0x455300` | (index): the record's object talk word against +2 picks a script from the table +4; at +1 0 the script steps (an 0xFF step leads back); `Field_SlotClutCopy`; +1 down |
 | `Field_SlotClutCopy` | `0x455380` | (slot): the frame +3 split by the object kind's divisor into a CLUT row and an offset; script byte 2 colours copied along the row; `Gfx_ClutStripDirty` |
-| `CommuSim_AreaEnter` | `0x455450` | same area as `0x802290`: place the objects only; else count the records (R4D's `0x45E6B0`), roll the offers, clear three counts; no records: three spawns and the stamps, mood 10, levels set; some: queue areas, mood, levels, population, ticks 9 / 0xD / 5 / 0xB, the sums; then place the objects |
+| `CommuSim_AreaEnter` | `0x455450` | same area as `0x802290`: place the objects only; else count the records (R4D's `0x45E6B0`), roll the offers, clear three counts; no records: three spawns and the stamps, food 10, levels set; some: queue areas, food, levels, population, ticks 9 / 0xD / 5 / 0xB, the sums; then place the objects |
 | `CommuSim_QueueAreas` | `0x455540` | area numbers past the area seen whose byte `0x652850[n]` is 4 or 5 queue that kind once |
-| `CommuSim_Population` | `0x4555D0` | (count): by mood against 4 x count, spawns (up to 20 records) or removals (down to 1) by the battles since / 10 or / 20 |
-| `CommuSim_Mood` | `0x455700` | (count): the kind-9 records' trait sum less 2 x count, times the elapsed fifths, added to the mood, clamped 0..99 |
-| `CommuSim_LevelLit` / `_LevelDark` | `0x4557A0` / `0x455870` | a level up when the battles since reaches a cost less the residents' trait sum (events 7 / 6) |
+| `CommuSim_Population` | `0x4555D0` | (count): by food against 4 x count, spawns (up to 20 records) or removals (down to 1) by the battles since / 10 or / 20 |
+| `CommuSim_Food` | `0x455700` | (count): the kind-9 records' trait sum less 2 x count, times the elapsed fifths, added to the food, clamped 0..99 |
+| `CommuSim_Culture` / `_Jobs` | `0x4557A0` / `0x455870` | a level up when the battles since reaches a cost less the residents' trait sum (events 7 / 6) |
 | `CommuSim_TickKind5` / `_TickKindB` | `0x455950` / `0x455DF0` | a building's level +3 raised by the battles since over a divisor (events 0 / 1 with the first resident) |
 | `CommuSim_TickKind9` | `0x455AA0` | each resident of a kind-9 building: two rolls set its +2 to 1, 2 or 3 or remove it (event 2) |
 | `CommuSim_TickKindD` | `0x455BE0` | each resident of a kind-0xD building with +3 0x1n: its item's price tier and two rolls set +3 / +2 (event 3) |
@@ -217,17 +217,17 @@ near variant refused).**
 | C12 | the 0xFF step back one entry short | same | 118 |
 | C13 | +0x24 bit 2 -> 3 | `Field_SlotClutCopy` | 1,630 |
 | C14 | the destination column + 1 | same | 3,331 |
-| C15 | the mood stamp + 1 | `CommuSim_AreaEnter` | 619 |
+| C15 | the food stamp + 1 | `CommuSim_AreaEnter` | 619 |
 | C16 | the area read before the spawns (case 2) | same | 9 |
 | C17 | the battle count read before the spawns (case 1) | same | 7 |
 | C18 | area kind 5 -> 6 | `CommuSim_QueueAreas` | 1,740 |
 | C19 | the spawn cap + 1 | `CommuSim_Population` | 95 |
 | C20 | the grow stamp the battle count before the calls (case 1) | same | 13 |
 | C21 | the shrink stamp likewise | same | 4 (thin); 125 with the battle count moved under the calls (2026-10-05) |
-| C22 | the mood cap 99 -> 100 | `CommuSim_Mood` | 497 |
+| C22 | the food cap 99 -> 100 | `CommuSim_Food` | 497 |
 | C23 | trait + 3 -> + 2 | same | 878 |
-| C24 | event 7 -> 8 | `CommuSim_LevelLit` | 763 |
-| C25 | `<` -> `<=` on the lit level needed | `CommuSim_LevelDark` | 95 |
+| C24 | event 7 -> 8 | `CommuSim_Culture` | 763 |
+| C25 | `<` -> `<=` on the culture level needed | `CommuSim_Jobs` | 95 |
 | C26 | the divisor floor 5 -> 4 | `CommuSim_TickKind5` | 12 |
 | C27 | event 0 -> 1 | same | 554 |
 | C28 | the age x 6 -> x 5 | `CommuSim_TickKind9` | 390 |

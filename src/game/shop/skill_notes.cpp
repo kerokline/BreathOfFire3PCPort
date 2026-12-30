@@ -1,5 +1,5 @@
 // Moved here by tools/move_funcs.py from field_s.cpp, rest_2c.cpp, shop_states2.cpp (docs/source-layout-round.md).
-#include "game/shop/shared_list.h"
+#include "game/shop/skill_notes.h"
 
 #include <cstdint>
 #include <cstring>
@@ -15,7 +15,7 @@
 #include "game/rest_2c.h"
 #include "game/rest_2c_callees.h"
 #include "game/scenario_harness.h"
-#include "game/shop/shared_list_callees.h"
+#include "game/shop/skill_notes_callees.h"
 #include "game/shop_states2.h"
 #include "game/shop_states2_callees.h"
 #include "game/solo/solo_screens.h"
@@ -26,7 +26,7 @@
 
 namespace {
 
-namespace at = shared_list::at;
+namespace at = skill_notes::at;
 
 }  // namespace
 
@@ -94,8 +94,8 @@ using Handler = void (__cdecl*)();
 // The swap helper 0x58BD50 (nobody's): the two bytes exchanged.
 void SwapBytes(U a, U b) { SH_AT(void (__cdecl*)(unsigned char*, unsigned char*), field_s::at::kSwapBytes.v)(At(a), At(b)); }
 
-// The five-byte stretch of window stores two SharedList states and
-// SharedList_UseItem make (windows 2 and 3 of WindowRecords, 0x8031A8 and
+// The five-byte stretch of window stores two SkillNotes states and
+// SkillNotes_UseItem make (windows 2 and 3 of WindowRecords, 0x8031A8 and
 // 0x8031CC): the member list and the member's slots, the joined record `rec`
 // shown in both.
 void OpenMemberWindows(unsigned char rec) {
@@ -120,8 +120,8 @@ void OpenMemberWindows(unsigned char rec) {
     win3->y = 0x3E;
 }
 
-// The scroll of a 128-entry list shown nine rows at a time (SharedList_PickShared
-// and SharedList_Arrange, whose code is the same to the byte here): the cursor
+// The scroll of a 128-entry list shown nine rows at a time (SkillNotes_PickShared
+// and SkillNotes_Arrange, whose code is the same to the byte here): the cursor
 // `cur` and the top `top` bytes, the scroll state `moving` set to 0xF0 / 0x10
 // when the cursor leaves the page up / down. Bits of the repeat: 0x1000 up,
 // 0x4000 down, 4 a page up, 8 a page down. Answers the cursor as the
@@ -182,7 +182,7 @@ unsigned char ScrollList(U repeat, U cur, U top, U moving) {
 template <typename Swap> void SortShared(Swap swap) {
     for (U limit = 0x7F; limit != 0; --limit)
         for (U i = 0; i < limit; ++i) {
-            const U e = ::bof3::Img(field_s::at::kSharedList) + i;
+            const U e = ::bof3::Img(field_s::at::kSkillNotes) + i;
             const unsigned char a = B(e);
             if (a == 0) continue;
             const unsigned char b = B(e + 1);
@@ -216,21 +216,21 @@ void PutByteShopStates2(shop_states2::U address, shop_states2::U v) { AtShopStat
 
 #pragma clang attribute push(__attribute__((disable_tail_calls)), apply_to = function)
 
-// original 0x584180, ShopMode_States[7]: `jmp [SharedList_States + 4 * 0x929F01]`.
-extern "C" void __cdecl SharedList_Dispatch(void) { Jump(::bof3::Img(SharedList_States_addr), 5, FieldS_State, "SharedList_Dispatch"); }
+// original 0x584180, ShopMode_States[7]: `jmp [SkillNotes_States + 4 * 0x929F01]`.
+extern "C" void __cdecl SkillNotes_Dispatch(void) { Jump(::bof3::Img(SkillNotes_States_addr), 5, FieldS_State, "SkillNotes_Dispatch"); }
 
 #pragma clang attribute pop
 
-// original 0x584190 (PSX 0x801DF8A8): SharedList_States[0]. The set-up, the choice 0, the
+// original 0x584190 (PSX 0x801DF8A8): SkillNotes_States[0]. The set-up, the choice 0, the
 // state up one.
-extern "C" void __cdecl SharedList_Begin(void) {
-    SH_CALL(SharedList_Setup)();
+extern "C" void __cdecl SkillNotes_Begin(void) {
+    SH_CALL(SkillNotes_Setup)();
     const auto state = FieldS_State;
-    FieldS_SharedChoice = 0;
+    SkillNotes_Choice = 0;
     FieldS_State = static_cast<unsigned char>(state + 1);
 }
 
-// original 0x5841B0: SharedList_States[1], the choice (0x6BC8C4). Window 1's
+// original 0x5841B0: SkillNotes_States[1], the choice (0x6BC8C4). Window 1's
 // cursor 0xFF, the help word 0x73 + choice (s8); with window 1 open (+3 0) the
 // hand at (window 1's x + 48 choice, its y + 4) on, else off. The repeat of
 // 0xA000 flips the choice with sound 0x101. Confirm on 1: without key item 0xF
@@ -242,7 +242,7 @@ extern "C" void __cdecl SharedList_Begin(void) {
 // then window 1's cursor the choice, sound 0x103, counter 5, step 0. Cancel:
 // sound 0x106, windows 0 and 1 closing (+3 1), the hand off, window 5's +3 1
 // without the key item, counter 5, state 4 (the close).
-extern "C" void __cdecl SharedList_Menu(void) {
+extern "C" void __cdecl SkillNotes_Menu(void) {
     records::WindowRecord* const win0 = &WindowRecords[0];
     records::WindowRecord* const win1 = &WindowRecords[1];
     records::WindowRecord* const win2 = &WindowRecords[2];
@@ -250,7 +250,7 @@ extern "C" void __cdecl SharedList_Menu(void) {
     records::WindowRecord* const win4 = &WindowRecords[4];
     records::WindowRecord* const win6 = &WindowRecords[6];
     records::WindowRecord* const win21 = &WindowRecords[0x15];
-    const U choice = FieldS_SharedChoice;
+    const U choice = SkillNotes_Choice;
     B(::bof3::Img(0x80318F)) = 0xFF;
     SetW(::bof3::Img(0x803170), choice + 0x73);
     if (win1->state == 0) {
@@ -265,11 +265,11 @@ extern "C" void __cdecl SharedList_Menu(void) {
     const U repeat = SH_CALL(Input_AutoRepeat)(Pressed() & 0xA000);
     if (repeat & 0xA000) {
         Sound(0x101);
-        FieldS_SharedChoice = static_cast<unsigned char>(static_cast<unsigned char>(FieldS_SharedChoice) ^ 1);
+        SkillNotes_Choice = static_cast<unsigned char>(static_cast<unsigned char>(SkillNotes_Choice) ^ 1);
     }
     const U pressed = Pressed();
     if (Confirmed(pressed)) {
-        if (static_cast<unsigned char>(FieldS_SharedChoice) != 0) {
+        if (static_cast<unsigned char>(SkillNotes_Choice) != 0) {
             if ((SH_CALL(KeyItem_Has)(field_s::at::kKeyItemInk) & 0xFF) == 0 &&
                 (SH_CALL(Inventory_Count)(0, field_s::at::kInkItem, 0) & 0xFFFF) == 0) {
                 Sound(0x107);
@@ -304,7 +304,7 @@ extern "C" void __cdecl SharedList_Menu(void) {
                 FieldS_State = state;
                 FieldS_Step = 1;
                 Sound(0x103);
-                B(::bof3::Img(0x80318F)) = static_cast<unsigned char>(FieldS_SharedChoice);
+                B(::bof3::Img(0x80318F)) = static_cast<unsigned char>(SkillNotes_Choice);
                 B(::bof3::Img(field_s::at::kTimer)) = 5;
                 return;
             }
@@ -324,7 +324,7 @@ extern "C" void __cdecl SharedList_Menu(void) {
             win4->x = 0xFF56;
             win4->y = 0x3E;
         }
-        B(::bof3::Img(0x80318F)) = static_cast<unsigned char>(FieldS_SharedChoice);
+        B(::bof3::Img(0x80318F)) = static_cast<unsigned char>(SkillNotes_Choice);
         Sound(0x103);
         B(::bof3::Img(field_s::at::kTimer)) = 5;
         FieldS_Step = 0;
@@ -340,13 +340,13 @@ extern "C" void __cdecl SharedList_Menu(void) {
     FieldS_State = 4;
 }
 
-// original 0x584460 (PSX 0x801DFCAC): SharedList_States[2], a tail jump through
-// SharedList_MoveSteps 0x664268 by the step byte, unchecked.
-extern "C" void __cdecl SharedList_MoveStep(void) {
-    [[clang::musttail]] return CodeFn(Handler, CodeAt(::bof3::Img(SharedList_MoveSteps_addr), FieldS_Step, "SharedList_MoveStep"))();
+// original 0x584460 (PSX 0x801DFCAC): SkillNotes_States[2], a tail jump through
+// SkillNotes_MoveSteps 0x664268 by the step byte, unchecked.
+extern "C" void __cdecl SkillNotes_MoveStep(void) {
+    [[clang::musttail]] return CodeFn(Handler, CodeAt(::bof3::Img(SkillNotes_MoveSteps_addr), FieldS_Step, "SkillNotes_MoveStep"))();
 }
 
-extern "C" void __cdecl SharedList_UseItem(void) {
+extern "C" void __cdecl SkillNotes_UseItem(void) {
     records::WindowRecord* const win0 = &WindowRecords[0];
     records::WindowRecord* const win21 = &WindowRecords[0x15];
     const U hand_x = g_use_item_yes_no_hand
@@ -382,7 +382,7 @@ extern "C" void __cdecl SharedList_UseItem(void) {
     FieldS_State = static_cast<unsigned char>(FieldS_State - 1);
 }
 
-// original 0x5845E0 (PSX 0x801DFF24): SharedList_MoveSteps[1], and ShopMode_States[9]'s step
+// original 0x5845E0 (PSX 0x801DFF24): SkillNotes_MoveSteps[1], and ShopMode_States[9]'s step
 // table 0x6641B0 [0]: the counter down one; at 0 the step up one.
 extern "C" void __cdecl Menu_StepAfterTimer(void) {
     const auto t = static_cast<unsigned char>(B(::bof3::Img(field_s::at::kTimer)) - 1);
@@ -390,7 +390,7 @@ extern "C" void __cdecl Menu_StepAfterTimer(void) {
     if (t == 0) FieldS_Step = static_cast<unsigned char>(FieldS_Step + 1);
 }
 
-// original 0x584600: SharedList_MoveSteps[2], the member. Its record's name
+// original 0x584600: SkillNotes_MoveSteps[2], the member. Its record's name
 // to text record 0 (TextRecord_Set(0, 8, record)); the help word 0x75; with
 // window 3 open (+3 0) the hand at its (x + 0x2A, y + 7), else off. The repeat
 // of 0xF000: 0x8000 back (sound 0x101, window 3's +9 0x32; below 0, s8, to the
@@ -399,7 +399,7 @@ extern "C" void __cdecl Menu_StepAfterTimer(void) {
 // 0x102, window 4 open on the list (its top and cursor 0), window 2 +3 1,
 // window 3 +3 3, the step up one. Cancel: sound 0x106, windows 2 and 3 +3 1,
 // the state down one.
-extern "C" void __cdecl SharedList_PickMember(void) {
+extern "C" void __cdecl SkillNotes_PickMember(void) {
     records::WindowRecord* const win2 = &WindowRecords[2];
     records::WindowRecord* const win3 = &WindowRecords[3];
     records::WindowRecord* const win4 = &WindowRecords[4];
@@ -463,16 +463,16 @@ extern "C" void __cdecl SharedList_PickMember(void) {
     FieldS_State = state;
 }
 
-// original 0x5847F0: SharedList_MoveSteps[3], the member's slot (window 3's
+// original 0x5847F0: SkillNotes_MoveSteps[3], the member's slot (window 3's
 // +0xB of ten). The help word of the ability in the slot (Ability_Records
 // +0x16); with window 3 open the hand at its (x + 7, y + 13 (slot + 2)). The
 // repeat of 0xF000: 0x1000 up (below 0, s8, to 0), 0x4000 down (above 9 to
 // 9); sound 0x100 when it moved. Window 3's +0xC 0xFF. Confirm: sound 0x103,
 // +0xC the slot, the step up one. Pressed bit 4: an ability in the slot goes
-// to the shared list (sound 0x103, AbilityList_Add(id, 0, 1, 0), the slot 0),
+// to the Skill Notes list (sound 0x103, AbilityList_Add(id, 0, 1, 0), the slot 0),
 // an empty slot buzzes (0x107). Cancel: sounds 0x102 and 0x106, windows 2 +3 2,
 // 3 +3 4 and +0xC 0xFF, 4 +3 1, the step down one.
-extern "C" void __cdecl SharedList_PickSlot(void) {
+extern "C" void __cdecl SkillNotes_PickSlot(void) {
     records::WindowRecord* const win2 = &WindowRecords[2];
     records::WindowRecord* const win3 = &WindowRecords[3];
     records::WindowRecord* const win4 = &WindowRecords[4];
@@ -541,7 +541,7 @@ extern "C" void __cdecl SharedList_PickSlot(void) {
     FieldS_Step = step;
 }
 
-// original 0x5849B0: SharedList_MoveSteps[4], the shared list's entry
+// original 0x5849B0: SkillNotes_MoveSteps[4], the Skill Notes list's entry
 // (window 4: +0xA the top, +0xB the cursor, +0xD the scroll). The hand on at
 // (its x + 7, its y + 13 (cursor - top + 2)); the help word of the entry's
 // ability. The repeat of 0x500C scrolls (ScrollList); sound 0x100 when the
@@ -549,12 +549,12 @@ extern "C" void __cdecl SharedList_PickSlot(void) {
 // over an empty slot buzzes (0x107); else the slot's byte and the entry's
 // swapped, sound 0x103 and the step down one. Cancel: sound 0x106 and the
 // step down one.
-extern "C" void __cdecl SharedList_PickShared(void) {
+extern "C" void __cdecl SkillNotes_PickShared(void) {
     records::WindowRecord* const win4 = &WindowRecords[4];
     records::WindowRecord* const win21 = &WindowRecords[0x15];
     const unsigned char cur = B(::bof3::Img(0x8031FB));
     win21->in_use = 1;
-    SetW(::bof3::Img(0x803170), W(::bof3::Img(field_s::at::kAbilityRecords) + 0x16 + 24u * B(::bof3::Img(field_s::at::kSharedList) + cur)));
+    SetW(::bof3::Img(0x803170), W(::bof3::Img(field_s::at::kAbilityRecords) + 0x16 + 24u * B(::bof3::Img(field_s::at::kSkillNotes) + cur)));
     win21->x = L(::bof3::Img(0x8031F4)) + 7;
     win21->y = 13 * (static_cast<U>(cur) - B(::bof3::Img(0x8031FA)) + 2) + static_cast<U>(win4->y);
     const U repeat = SH_CALL(Input_AutoRepeat)(Pressed() & Sigma(0x500C));
@@ -568,14 +568,14 @@ extern "C" void __cdecl SharedList_PickShared(void) {
     const U pressed = Pressed();
     if (Confirmed(pressed)) {
         const U slot = RecAddr(B(::bof3::Img(0x8031D6))) + 0x7E + B(::bof3::Img(0x8031D7));
-        const unsigned char entry = B(::bof3::Img(field_s::at::kSharedList) + cl);
+        const unsigned char entry = B(::bof3::Img(field_s::at::kSkillNotes) + cl);
         if (entry == 0 && B(slot) == 0) {
             Sound(0x107);
             return;
         }
         const unsigned char had = B(slot);
         B(slot) = entry;
-        B(::bof3::Img(field_s::at::kSharedList) + B(::bof3::Img(0x8031FB))) = had;
+        B(::bof3::Img(field_s::at::kSkillNotes) + B(::bof3::Img(0x8031FB))) = had;
         Sound(0x103);
         FieldS_Step = static_cast<unsigned char>(FieldS_Step - 1);
         return;
@@ -585,16 +585,16 @@ extern "C" void __cdecl SharedList_PickShared(void) {
     FieldS_Step = static_cast<unsigned char>(FieldS_Step - 1);
 }
 
-// original 0x584BB0 (PSX 0x801E0814): SharedList_States[3], a tail jump through
-// SharedList_SortSteps 0x66427C by the step byte, unchecked.
-extern "C" void __cdecl SharedList_SortStep(void) {
-    [[clang::musttail]] return CodeFn(Handler, CodeAt(::bof3::Img(SharedList_SortSteps_addr), FieldS_Step, "SharedList_SortStep"))();
+// original 0x584BB0 (PSX 0x801E0814): SkillNotes_States[3], a tail jump through
+// SkillNotes_SortSteps 0x66427C by the step byte, unchecked.
+extern "C" void __cdecl SkillNotes_SortStep(void) {
+    [[clang::musttail]] return CodeFn(Handler, CodeAt(::bof3::Img(SkillNotes_SortSteps_addr), FieldS_Step, "SkillNotes_SortStep"))();
 }
 
-// original 0x584BC0 (PSX 0x801E0850): SharedList_SortSteps[0]: the counter down one; at 0
+// original 0x584BC0 (PSX 0x801E0850): SkillNotes_SortSteps[0]: the counter down one; at 0
 // window 6 (0x803214) open - kind 7, +2 0xE, +0xA 0, +0xB 0xFF, at (0xC8,
 // 0x3F) - and the step up one.
-extern "C" void __cdecl SharedList_SortOpen(void) {
+extern "C" void __cdecl SkillNotes_SortOpen(void) {
     records::WindowRecord* const win5 = &WindowRecords[5];
     const auto t = static_cast<unsigned char>(B(::bof3::Img(field_s::at::kTimer)) - 1);
     B(::bof3::Img(field_s::at::kTimer)) = t;
@@ -610,13 +610,13 @@ extern "C" void __cdecl SharedList_SortOpen(void) {
     FieldS_Step = static_cast<unsigned char>(step + 1);
 }
 
-// original 0x584C10 (PSX 0x801E08DC): SharedList_SortSteps[1], window 6's three rows (+0xA).
+// original 0x584C10 (PSX 0x801E08DC): SkillNotes_SortSteps[1], window 6's three rows (+0xA).
 // The help word 0x18, the hand at (its x + 5, its y + 16 row + 0x1A). The
 // repeat of 0x5000: 0x1000 up (sound 0x101; below 0, s8, to 2), 0x4000 down
 // (past 2 to 0). Confirm: sound 0x103; row 0 - +0xB 0 and the step up one
-// (the arranging); else SharedList_Sort(row). Cancel: sounds 0x102 and 0x106,
+// (the arranging); else SkillNotes_Sort(row). Cancel: sounds 0x102 and 0x106,
 // window 6 off, window 4's +3 4, the state down two.
-extern "C" void __cdecl SharedList_SortMenu(void) {
+extern "C" void __cdecl SkillNotes_SortMenu(void) {
     records::WindowRecord* const win4 = &WindowRecords[4];
     records::WindowRecord* const win5 = &WindowRecords[5];
     records::WindowRecord* const win21 = &WindowRecords[0x15];
@@ -644,7 +644,7 @@ extern "C" void __cdecl SharedList_SortMenu(void) {
             FieldS_Step = static_cast<unsigned char>(FieldS_Step + 1);
             return;
         }
-        SH_CALL(SharedList_Sort)(row);
+        SH_CALL(SkillNotes_Sort)(row);
         return;
     }
     if (!Cancelled(pressed)) return;
@@ -656,20 +656,20 @@ extern "C" void __cdecl SharedList_SortMenu(void) {
     FieldS_State = state;
 }
 
-// original 0x584D30: SharedList_SortSteps[2], two entries of the shared list
+// original 0x584D30: SkillNotes_SortSteps[2], two entries of the Skill Notes list
 // exchanged by hand (window 4, its +0xC the first pick). The hand on at (its
 // x, its y + 13 (cursor - top + 2)), the help word of the entry; the scroll as
-// SharedList_PickShared's. While the list scrolls nothing more. Confirm with
+// SkillNotes_PickShared's. While the list scrolls nothing more. Confirm with
 // no pick: an entry not 0 is picked (sound 0x103), an empty one buzzes (0x107);
 // with a pick: sound 0x103, the pick dropped and the two entries swapped.
 // Cancel: sound 0x106; a pick is dropped, or window 6's +0xB 0xFF and the
 // step down one.
-extern "C" void __cdecl SharedList_Arrange(void) {
+extern "C" void __cdecl SkillNotes_Arrange(void) {
     records::WindowRecord* const win4 = &WindowRecords[4];
     records::WindowRecord* const win21 = &WindowRecords[0x15];
     const unsigned char cur = B(::bof3::Img(0x8031FB));
     win21->in_use = 1;
-    SetW(::bof3::Img(0x803170), W(::bof3::Img(field_s::at::kAbilityRecords) + 0x16 + 24u * B(::bof3::Img(field_s::at::kSharedList) + cur)));
+    SetW(::bof3::Img(0x803170), W(::bof3::Img(field_s::at::kAbilityRecords) + 0x16 + 24u * B(::bof3::Img(field_s::at::kSkillNotes) + cur)));
     win21->x = static_cast<U>(win4->x);
     win21->y = 13 * (static_cast<U>(cur) - B(::bof3::Img(0x8031FA)) + 2) + static_cast<U>(win4->y);
     const U repeat = SH_CALL(Input_AutoRepeat)(Pressed() & Sigma(0x500C));
@@ -683,7 +683,7 @@ extern "C" void __cdecl SharedList_Arrange(void) {
     const U pressed = Pressed();
     if (Confirmed(pressed)) {
         if (B(::bof3::Img(0x8031FC)) == 0xFF) {
-            if (B(::bof3::Img(field_s::at::kSharedList) + cl) != 0) {
+            if (B(::bof3::Img(field_s::at::kSkillNotes) + cl) != 0) {
                 Sound(0x103);
                 B(::bof3::Img(0x8031FC)) = B(::bof3::Img(0x8031FB));
                 return;
@@ -694,10 +694,10 @@ extern "C" void __cdecl SharedList_Arrange(void) {
         Sound(0x103);
         const U first = B(::bof3::Img(0x8031FC));
         B(::bof3::Img(0x8031FC)) = 0xFF;
-        const unsigned char a = B(::bof3::Img(field_s::at::kSharedList) + first);
+        const unsigned char a = B(::bof3::Img(field_s::at::kSkillNotes) + first);
         const U second = B(::bof3::Img(0x8031FB));
-        B(::bof3::Img(field_s::at::kSharedList) + first) = B(::bof3::Img(field_s::at::kSharedList) + second);
-        B(::bof3::Img(field_s::at::kSharedList) + second) = a;
+        B(::bof3::Img(field_s::at::kSkillNotes) + first) = B(::bof3::Img(field_s::at::kSkillNotes) + second);
+        B(::bof3::Img(field_s::at::kSkillNotes) + second) = a;
         return;
     }
     if (!Cancelled(pressed)) return;
@@ -725,13 +725,13 @@ extern "C" void __cdecl ShopTrade_Close(void) {
 
 #pragma clang attribute pop
 
-// original 0x584F90: the shared list's set-up. The joined records (+0xB bit
+// original 0x584F90: the Skill Notes list's set-up. The joined records (+0xB bit
 // 0) of the eight in order to 0x6BC8BC, their count to 0x6BC8C5 (cleared
 // first); window 0 (kind 7, +2 0, +3 2, on, +0xA 0, at (0x14, -0x14)), window 1
 // (kind 7, +2 2, +3 2, on, +0xE 4, +0xF 0xFF, at (0x70, -0x14)) and window 21
 // (kind 7, +2 3, +0xA 4, off); without key item 0xF, window 5 (0x803238: kind
 // 7, +2 0x12, +3 2, on, at (0x140, 0x26)) - the item count's.
-extern "C" void __cdecl SharedList_Setup(void) {
+extern "C" void __cdecl SkillNotes_Setup(void) {
     records::WindowRecord* const win0 = &WindowRecords[0];
     records::WindowRecord* const win1 = &WindowRecords[1];
     records::WindowRecord* const win6 = &WindowRecords[6];
@@ -774,7 +774,7 @@ extern "C" void __cdecl SharedList_Setup(void) {
 }
 
 // original 0x585090: window kind handler (called by 0x59BE50 with the window
-// record): the shared list. The box (x + 3, y + 3, 0x99, 0x9A, 0, style); the
+// record): the Skill Notes list. The box (x + 3, y + 3, 0x99, 0x9A, 0, style); the
 // scroll step Menu_ListScroll(+0xA, &offset, &moving, +0xD); from the entry at
 // the answered top, rows while row < moving + 9 at y + offset + 0x1A + 13 row:
 // a non-empty entry's row (its Ability_Records record as name, cost +0x12,
@@ -796,7 +796,7 @@ extern "C" void __cdecl SharedList_Setup(void) {
 // "%3d/%3d", and its second number reads it - "n/128". Ours passes it
 // (known-defects.md D355: until 2026-10-24 ours passed the count alone and
 // the second number was whatever our stack held, "0/144" or a negative).
-extern "C" void __cdecl SharedList_DrawList(unsigned char* window) {
+extern "C" void __cdecl SkillNotes_DrawList(unsigned char* window) {
     auto* const w = rv::As<records::WindowRecord>(window);
     const int wx = static_cast<int>(w->x);
     const int wy = static_cast<int>(w->y);
@@ -805,7 +805,7 @@ extern "C" void __cdecl SharedList_DrawList(unsigned char* window) {
     unsigned char moving = 0;
     const unsigned char top = SH_CALL(Menu_ListScroll)(window + 0xA, &offset, &moving, window + 0xD);
     const int y0 = S8(offset) + w->y;
-    const unsigned char* p = At(::bof3::Img(field_s::at::kSharedList) + top);
+    const unsigned char* p = At(::bof3::Img(field_s::at::kSkillNotes) + top);
     int y = y0 + 0x1A;
     for (U row = 0; static_cast<int>(row) < static_cast<int>(moving) + 9; ++row, ++p, y += 0xD) {
         const unsigned char id = *p;
@@ -845,13 +845,13 @@ extern "C" void __cdecl SharedList_DrawList(unsigned char* window) {
     SH_CALL(Menu_DrawPiece)(w->x + 0x50, w->y + 0x90, 0x1B, 1);
     for (int i = 0; i < 6; ++i) SH_CALL(Menu_DrawPiece)(w->x + 8 * i + 0x58, w->y + 0x90, 0x1C, 1);
     SH_CALL(Menu_DrawPiece)(w->x + 0x88, w->y + 0x90, 0x1D, 1);
-    SH_CALL(Menu_DrawScrollBar)(At(::bof3::Img(field_s::at::kSharedList)), window[0xA], w->x + 0x90, w->y + 0x18, 9, 0x80, 0x74);
+    SH_CALL(Menu_DrawScrollBar)(At(::bof3::Img(field_s::at::kSkillNotes)), window[0xA], w->x + 0x90, w->y + 0x18, 9, 0x80, 0x74);
 }
 
 // original 0x585500: window kind handler (called by 0x59BEA0 with the window
 // record): a member's ten slots. The box (x + 3, y + 3, 0x92, 0xA0, 0, style);
 // for each slot k of record +0xA's +0x7E (read afresh) holding an ability, at
-// y + 0x1A + 13 k, its row as SharedList_DrawList draws one - the rows +0xB and
+// y + 0x1A + 13 k, its row as SkillNotes_DrawList draws one - the rows +0xB and
 // +0xC lit twice (the second in colour 2 for +0xC's, else 0), the rest plain;
 // the record's name (at most five characters) centred at (x + 6 (12 - n),
 // y + 7); the piece lists 0x6641FC / 0x6641E4 by +0xD bit 1 and 0x664220 /
@@ -862,7 +862,7 @@ extern "C" void __cdecl SharedList_DrawList(unsigned char* window) {
 // slot with its low byte the flag index (the record pointer's upper bytes
 // above it); the lit row's colour over the stack's; Menu_DrawAbilityRow reads
 // the kind's byte and six bits of the colour.
-extern "C" void __cdecl SharedList_DrawMember(unsigned char* window) {
+extern "C" void __cdecl SkillNotes_DrawMember(unsigned char* window) {
     auto* const w = rv::As<records::WindowRecord>(window);
     SH_CALL(Menu_DrawBox)(w->x + 3, w->y + 3, 0x92, 0xA0, 0, static_cast<unsigned char>(Config_WindowColour));
     int y = w->y + 0x1A;
@@ -897,38 +897,38 @@ extern "C" void __cdecl SharedList_DrawMember(unsigned char* window) {
     for (int i = 0; i < 16; ++i) SH_CALL(Menu_DrawPiece)(w->x + 8 * i + 8, w->y + 0xA0, 6, 1);
 }
 
-// original 0x5857E0 (PSX 0x801E1A58): a tail jump through SharedList_Sorts 0x664298 by the
+// original 0x5857E0 (PSX 0x801E1A58): a tail jump through SkillNotes_Sorts 0x664298 by the
 // argument's byte, unchecked (the argument stays on the stack for the entry,
 // which reads none): 0 compacts, 1 sorts up, 2 down.
-extern "C" void __cdecl SharedList_Sort(unsigned how) {
+extern "C" void __cdecl SkillNotes_Sort(unsigned how) {
     [[clang::musttail]] return CodeFn(void (__cdecl*)(unsigned), 
-        CodeAt(::bof3::Img(SharedList_Sorts_addr), how & 0xFF, "SharedList_Sort"))(how);
+        CodeAt(::bof3::Img(SkillNotes_Sorts_addr), how & 0xFF, "SkillNotes_Sort"))(how);
 }
 
-// original 0x5857F0: SharedList_Sorts[0]: the empty entries of the shared
+// original 0x5857F0: SkillNotes_Sorts[0]: the empty entries of the shared
 // list moved to its end - 127 passes, pass p over entries i below 128 - p
 // (the p-th from 0x7F down), swapping (0x58BD50) an empty entry with a
 // non-empty next one.
-extern "C" void __cdecl SharedList_Compact(void) {
+extern "C" void __cdecl SkillNotes_Compact(void) {
     for (U limit = 0x7F; limit != 0; --limit)
         for (U i = 0; i < limit; ++i) {
-            const U e = ::bof3::Img(field_s::at::kSharedList) + i;
+            const U e = ::bof3::Img(field_s::at::kSkillNotes) + i;
             if (B(e) == 0 && B(e + 1) != 0) SwapBytes(e, e + 1);
         }
 }
 
-// original 0x585840: SharedList_Sorts[1]: compacted, then bubble-sorted by
+// original 0x585840: SkillNotes_Sorts[1]: compacted, then bubble-sorted by
 // the abilities' byte +0x12 (the cost Menu_DrawAbilityRow shows), the largest
 // first: a swap when the first's is below the next's (the original's jae).
-extern "C" void __cdecl SharedList_SortCostDown(void) {
-    SH_CALL(SharedList_Compact)();
+extern "C" void __cdecl SkillNotes_SortCostDown(void) {
+    SH_CALL(SkillNotes_Compact)();
     SortShared([](unsigned char a, unsigned char b) { return a < b; });
 }
 
-// original 0x5858C0: SharedList_Sorts[2]: compacted, then sorted the other
+// original 0x5858C0: SkillNotes_Sorts[2]: compacted, then sorted the other
 // way, the smallest first (a swap when the first's is above the next's).
-extern "C" void __cdecl SharedList_SortCostUp(void) {
-    SH_CALL(SharedList_Compact)();
+extern "C" void __cdecl SkillNotes_SortCostUp(void) {
+    SH_CALL(SkillNotes_Compact)();
     SortShared([](unsigned char a, unsigned char b) { return a > b; });
 }
 
@@ -937,7 +937,7 @@ extern "C" void __cdecl SharedList_SortCostUp(void) {
 // style), the label 0x66A118 at (x + 4, y + 4), the count (Inventory_Count(0,
 // 0x58, 0), a word) in the 12 px font at (x + 0x34, y + 4); the piece lists
 // 0x66422C, 0x664238 nine times 8 apart, 0x664244.
-extern "C" void __cdecl SharedList_DrawItemCount(int x, int y) {
+extern "C" void __cdecl SkillNotes_DrawItemCount(int x, int y) {
     SH_CALL(Menu_DrawBox)(x + 3, y + 3, 0x55, 0x10, 0, static_cast<unsigned char>(Config_WindowColour));
     SH_CALL(Text_DrawAt)(x + 4, y + 4, 0, 0xFF, Text(::bof3::Img(field_s::at::kItemLabel)));
     const U count = SH_CALL(Inventory_Count)(0, field_s::at::kInkItem, 0) & 0xFFFF;
@@ -948,27 +948,27 @@ extern "C" void __cdecl SharedList_DrawItemCount(int x, int y) {
     SH_CALL(Menu_DrawPieces)(x, y, Text(::bof3::Img(field_s::at::kPiecesH)), 0);
 }
 
-void SharedList_Inject() {
-    BOF3_INJECT(SharedList_Dispatch);
-    BOF3_INJECT(SharedList_Begin);
-    BOF3_INJECT(SharedList_Menu);
-    BOF3_INJECT(SharedList_MoveStep);
-    BOF3_INJECT(SharedList_UseItem);
+void SkillNotes_Inject() {
+    BOF3_INJECT(SkillNotes_Dispatch);
+    BOF3_INJECT(SkillNotes_Begin);
+    BOF3_INJECT(SkillNotes_Menu);
+    BOF3_INJECT(SkillNotes_MoveStep);
+    BOF3_INJECT(SkillNotes_UseItem);
     BOF3_INJECT(Menu_StepAfterTimer);
-    BOF3_INJECT(SharedList_PickMember);
-    BOF3_INJECT(SharedList_PickSlot);
-    BOF3_INJECT(SharedList_PickShared);
-    BOF3_INJECT(SharedList_SortStep);
-    BOF3_INJECT(SharedList_SortOpen);
-    BOF3_INJECT(SharedList_SortMenu);
-    BOF3_INJECT(SharedList_Arrange);
+    BOF3_INJECT(SkillNotes_PickMember);
+    BOF3_INJECT(SkillNotes_PickSlot);
+    BOF3_INJECT(SkillNotes_PickShared);
+    BOF3_INJECT(SkillNotes_SortStep);
+    BOF3_INJECT(SkillNotes_SortOpen);
+    BOF3_INJECT(SkillNotes_SortMenu);
+    BOF3_INJECT(SkillNotes_Arrange);
     BOF3_INJECT(ShopTrade_Close);
-    BOF3_INJECT(SharedList_Setup);
-    BOF3_INJECT(SharedList_DrawList);
-    BOF3_INJECT(SharedList_DrawMember);
-    BOF3_INJECT(SharedList_Sort);
-    BOF3_INJECT(SharedList_Compact);
-    BOF3_INJECT(SharedList_SortCostDown);
-    BOF3_INJECT(SharedList_SortCostUp);
-    BOF3_INJECT(SharedList_DrawItemCount);
+    BOF3_INJECT(SkillNotes_Setup);
+    BOF3_INJECT(SkillNotes_DrawList);
+    BOF3_INJECT(SkillNotes_DrawMember);
+    BOF3_INJECT(SkillNotes_Sort);
+    BOF3_INJECT(SkillNotes_Compact);
+    BOF3_INJECT(SkillNotes_SortCostDown);
+    BOF3_INJECT(SkillNotes_SortCostUp);
+    BOF3_INJECT(SkillNotes_DrawItemCount);
 }

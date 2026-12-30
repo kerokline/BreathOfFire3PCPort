@@ -207,7 +207,7 @@ can pass the count**, each the original's unchecked index kept as a read:
 | Table (count) | The index and its width | Sites (`src/game/`) |
 |---|---|---|
 | `consumables` (92), `key_items` (16), `weapons` (83), `armour` (68), `accessories` (52) | the item id's low byte, 0..255 | `menu/char.cpp:771` (`Item_UseFlags`; with id 255 the accessory row reaches `0x659C49`, inside `exp_table`: `game_last_callees.h:25`), `menu/char.cpp:720`..`724`, `core/title.cpp:676`, `magic/identify.cpp:469`, `magic/pilfer.cpp:279`, `community/commu_sim.cpp:419`, `menu/menu.cpp:766`; one site bounded: `effect/effect_kind_0f.cpp:383` (a Fatal past 52) |
-| `abilities` (228) | the ability id, a u16 or its low byte | `effect/effect.cpp:240`, `effect/effect.cpp:2305`, `battle/battle_obj.cpp:70`, `menu/char.cpp:788`, `1044`, `1090`, `shop/shared_list.cpp:809`; `battle/battle_fx.cpp:797` "unchecked (kept: a read)" |
+| `abilities` (228) | the ability id, a u16 or its low byte | `effect/effect.cpp:240`, `effect/effect.cpp:2305`, `battle/battle_obj.cpp:70`, `menu/char.cpp:788`, `1044`, `1090`, `shop/skill_notes.cpp:809`; `battle/battle_fx.cpp:797` "unchecked (kept: a read)" |
 | `ability_effect_index` (228) | `ability & 0xFFFF` | `effect/effect.cpp:913` |
 | `exp_table` (693 = 7 x 99) | the roster index's low byte x 99 (the level loop stops at 99) | `field/char.cpp:64`, `menu/menu.cpp:780`, `menu/master_talk.cpp:301` |
 | `shop_records` (50) | a shop byte; and **a write**: `FieldTrigger09` stores into the record an object's dword `+0x1C` names, unchecked - record 50's byte is the 2 bytes after the table, and from 51 it lands in `ItemUse_Handlers` (`0x658DB0`, a pointer table) | `shop/shop_mode.cpp:112`; the write `field/field_trigger_01.cpp:69` |
@@ -255,7 +255,7 @@ is equal to JP (5a's Western differences are not the JP disc's);
 | Class | Count | Names |
 |---|---|---|
 | import-address-table slots | 14 | `Imp_DirectDrawEnumerateA`, `Imp_DirectSoundCreate`, `Imp_GetTickCount`, `Imp_ExitProcess`, `Imp_TerminateProcess`, `Imp_PostQuitMessage`, the `PsxRest_Import*` four, `Sound_ImportCreateEvent`, `Sound_ImportCloseHandle`, `Sound_ImportMsgWait`, `Shell_ImportGetDriveType` |
-| float literals | 12 | `AreaMapBD_NarrowYBound`, `AreaMapBD_WideYBound`, `Rest2b_ModelOffsetY`, `Rest2b_ModelOffsetX`, `Sound_FullVolume`, the `D3d_*` four, `DisplayEnv_Inverse255`, `Sound_VolumeScale`, `Sound_InverseFullVolume` |
+| float literals | 12 | `AreaMapBD_NarrowYBound`, `AreaMapBD_WideYBound`, `Shisu_ModelOffsetY`, `Shisu_ModelOffsetX`, `Sound_FullVolume`, the `D3d_*` four, `DisplayEnv_Inverse255`, `Sound_VolumeScale`, `Sound_InverseFullVolume` |
 | double literals | 3 | `Glyph_InverseTexels`, `MoveCmds_InversePi`, `MoveCmds_Scale` |
 | an SDK GUID | 1 | `DInput_KeyboardGuid` |
 | the SDK's keyboard format | 1 | `DInput_KeyboardFormat` |

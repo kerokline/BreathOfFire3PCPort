@@ -11,7 +11,7 @@ mode ([`scenario_harness.md`](scenario_harness.md) section 7) without edits
 to it: one `Run`, 212,000 rounds, 0 mismatches; 188 controls planted one at a time, 183 refused by a count, 5 equivalent mutants each with a near variant refused (section 6). Fuzz only: neither
 recorded route enters any of the 53 (section 9).
 
-**Source layout (2026-11-09):** the 53 functions this group took live in the files of their translation units now: `src/game/shop/shared_list.cpp`, `src/game/field/party_form.cpp`, `src/game/shop/shop_resist.cpp` and 3 more ([`source-layout.md`](source-layout.md)). What `src/game/field_s.cpp` still held of ours is `src/game/shop/field_s.cpp` now. A `src/game/field_s.cpp` path or line below is as it was written; `python tools/cite_lookup.py src/game/field_s.cpp:LINE` answers it.
+**Source layout (2026-11-09):** the 53 functions this group took live in the files of their translation units now: `src/game/shop/skill_notes.cpp`, `src/game/field/party_form.cpp`, `src/game/shop/shop_resist.cpp` and 3 more ([`source-layout.md`](source-layout.md)). What `src/game/field_s.cpp` still held of ours is `src/game/shop/field_s.cpp` now. A `src/game/field_s.cpp` path or line below is as it was written; `python tools/cite_lookup.py src/game/field_s.cpp:LINE` answers it.
 
 | Part | Functions | Reached through |
 |---|--:|---|
@@ -20,8 +20,8 @@ recorded route enters any of the 53 (section 9).
 | The party formation screen | 15 | `PartyForm_States` `0x66409C` and its two step tables (named here), jumped through by `0x580A40` = `ShopMode_States[6]`; its draws and the swap by direct calls |
 | ShopMode 9's two window set-ups | 2 | direct calls from `0x583370` and `0x5833E0` (nobody's) |
 | The resistance shop | 11 | `ShopResist_States` `0x6641BC` (named here), jumped through by `0x5837E0` = `ShopMode_States[5]`; its draws and message run by direct calls |
-| The shared ability list's screens | 20 | `SharedList_States` `0x664254` and three step / sort tables (named here), jumped through by `0x584180` = `ShopMode_States[7]`; three window-kind handlers called from `0x59BE50`, `0x59BEA0`, `0x59C260` (nobody's) |
-| A menu timer step shared by two machines | 1 | `SharedList_MoveSteps[1]` and `0x6641B0[0]` (ShopMode 9's third step table) |
+| The Skill Notes list's screens | 20 | `SkillNotes_States` `0x664254` and three step / sort tables (named here), jumped through by `0x584180` = `ShopMode_States[7]`; three window-kind handlers called from `0x59BE50`, `0x59BEA0`, `0x59C260` (nobody's) |
+| A menu timer step shared by two machines | 1 | `SkillNotes_MoveSteps[1]` and `0x6641B0[0]` (ShopMode 9's third step table) |
 | The equip screen's slot and item choosers | 2 | entries 12 and 13 of `0x667380` (the field menu's Equipment states 5 and 6 through `0x66739C`, [`menu-screens.md`](menu-screens.md) section 1) |
 
 **Every name is a hypothesis** (`symbols.toml` status `hypothesis`) from what
@@ -85,7 +85,7 @@ id `0x6BC898`.
 |---|---|--:|---|
 | `MasterList_InitWindows` | `0x5836E0` | 0x90 | `WindowRecords` 0, 21 and 1 set up (called by `0x583370`) |
 | `MasterList_OpenDetail` | `0x583770` | 0x65 | records 2 and 3 opened, 2's `+0xA` the chosen entry `0x803191` (called by `0x5833E0` on a confirm) |
-| `Menu_StepAfterTimer` | `0x5845E0` | 0x15 | the counter down; at 0 the step up (`SharedList_MoveSteps[1]` and `0x6641B0[0]`) |
+| `Menu_StepAfterTimer` | `0x5845E0` | 0x15 | the counter down; at 0 the step up (`SkillNotes_MoveSteps[1]` and `0x6641B0[0]`) |
 
 ShopMode 9 (`0x583350` and its states, `0x664190`..) is nobody's: its states
 call these two, and nothing else of it is in the cut.
@@ -110,37 +110,37 @@ call these two, and nothing else of it is in the cut.
 | `ShopResist_DrawMembers` | `0x584010` | 0x103 | the title box, the members' panels (lit when `+0x1D` is not 0), the money box; offset by the counter when sliding |
 | `ShopResist_Message` | `0x584120` | 0x5D | message `0x63 + *index` until the counter runs out or a pad bit is pressed; answers 1 when `*index` reached the end |
 
-### 1.5 The shared ability list (`SharedList_States` `0x664254`)
+### 1.5 The Skill Notes list (`SkillNotes_States` `0x664254`)
 
 State 0 sets up, 1 chooses (`0x6BC8C4`: 1 move abilities, 0 arrange the
-list), 2 moves through `SharedList_MoveSteps` (`0x664268`), 3 arranges
-through `SharedList_SortSteps` (`0x66427C`), 4 is `ShopTrade_Close` (group
+list), 2 moves through `SkillNotes_MoveSteps` (`0x664268`), 3 arranges
+through `SkillNotes_SortSteps` (`0x66427C`), 4 is `ShopTrade_Close` (group
 DG's). The windows are `WindowRecords` 2 (the joined records), 3 (a member's
-ten slots, record `+0x7E`), 4 (the shared list, 128 entries shown nine at a
+ten slots, record `+0x7E`), 4 (the Skill Notes list, 128 entries shown nine at a
 time: `+0xA` the top, `+0xB` the cursor, `+0xC` a pick, `+0xD` the scroll), 5
 (the item count), 6 (three sort rows).
 
 | Function | Entry | Bytes | What |
 |---|---|--:|---|
-| `SharedList_Begin` | `0x584190` | 0x19 | the set-up, choice 0 |
-| `SharedList_Menu` | `0x5841B0` | 0x2A4 | the choice; 1 wants key item `0xF`, or one of item `0x58` (category 0) and then the use step; 0 opens window 4 |
-| `SharedList_MoveStep` | `0x584460` | 0xE | `jmp [SharedList_MoveSteps + 4 * step]`, unchecked |
-| `SharedList_UseItem` | `0x584470` | 0x16D | a yes / no; yes removes one of item `0x58` and opens windows 2 and 3 |
-| `SharedList_PickMember` | `0x584600` | 0x1E3 | the joined record (`0x6BC8B8` over `0x6BC8BC`), its name to text record 0 |
-| `SharedList_PickSlot` | `0x5847F0` | 0x1B3 | the member's slot; pad bit 4 puts the slot's ability into the shared list (`AbilityList_Add(id, 0, 1, 0)`) and empties the slot |
-| `SharedList_PickShared` | `0x5849B0` | 0x1FD | an entry of the shared list; confirm swaps it with the slot (both empty buzzes) |
-| `SharedList_SortStep` | `0x584BB0` | 0xE | `jmp [SharedList_SortSteps + 4 * step]`, unchecked |
-| `SharedList_SortOpen` | `0x584BC0` | 0x50 | window 6 opened after the counter |
-| `SharedList_SortMenu` | `0x584C10` | 0x117 | three rows: 0 arrange by hand, 1 and 2 `SharedList_Sort(row)` |
-| `SharedList_Arrange` | `0x584D30` | 0x23A | two entries picked and swapped |
-| `SharedList_Setup` | `0x584F90` | 0xFC | the joined records' list, windows 0, 1, 21 (and 5 without key item `0xF`) |
-| `SharedList_DrawList` | `0x585090` | 0x469 | window kind handler: the shared list's rows (`Menu_ListScroll`, `Menu_DrawAbilityRow`), the title, the count (`0x591AC0`), the frame, the scroll bar |
-| `SharedList_DrawMember` | `0x585500` | 0x2D3 | window kind handler: a record's ten slots, its name, the frame |
-| `SharedList_Sort` | `0x5857E0` | 0x10 | `jmp [SharedList_Sorts + 4 * (arg & 0xFF)]`, unchecked |
-| `SharedList_Compact` | `0x5857F0` | 0x4E | the empty entries bubbled to the end (127 passes of `0x58BD50` swaps) |
-| `SharedList_SortCostDown` | `0x585840` | 0x76 | compacted, then sorted by the abilities' byte `+0x12` (the cost `Menu_DrawAbilityRow` shows), largest first |
-| `SharedList_SortCostUp` | `0x5858C0` | 0x76 | the same, smallest first |
-| `SharedList_DrawItemCount` | `0x585940` | 0xB9 | window kind handler: the count of item `0x58` |
+| `SkillNotes_Begin` | `0x584190` | 0x19 | the set-up, choice 0 |
+| `SkillNotes_Menu` | `0x5841B0` | 0x2A4 | the choice; 1 wants key item `0xF`, or one of item `0x58` (category 0) and then the use step; 0 opens window 4 |
+| `SkillNotes_MoveStep` | `0x584460` | 0xE | `jmp [SkillNotes_MoveSteps + 4 * step]`, unchecked |
+| `SkillNotes_UseItem` | `0x584470` | 0x16D | a yes / no; yes removes one of item `0x58` and opens windows 2 and 3 |
+| `SkillNotes_PickMember` | `0x584600` | 0x1E3 | the joined record (`0x6BC8B8` over `0x6BC8BC`), its name to text record 0 |
+| `SkillNotes_PickSlot` | `0x5847F0` | 0x1B3 | the member's slot; pad bit 4 puts the slot's ability into the Skill Notes list (`AbilityList_Add(id, 0, 1, 0)`) and empties the slot |
+| `SkillNotes_PickShared` | `0x5849B0` | 0x1FD | an entry of the Skill Notes list; confirm swaps it with the slot (both empty buzzes) |
+| `SkillNotes_SortStep` | `0x584BB0` | 0xE | `jmp [SkillNotes_SortSteps + 4 * step]`, unchecked |
+| `SkillNotes_SortOpen` | `0x584BC0` | 0x50 | window 6 opened after the counter |
+| `SkillNotes_SortMenu` | `0x584C10` | 0x117 | three rows: 0 arrange by hand, 1 and 2 `SkillNotes_Sort(row)` |
+| `SkillNotes_Arrange` | `0x584D30` | 0x23A | two entries picked and swapped |
+| `SkillNotes_Setup` | `0x584F90` | 0xFC | the joined records' list, windows 0, 1, 21 (and 5 without key item `0xF`) |
+| `SkillNotes_DrawList` | `0x585090` | 0x469 | window kind handler: the Skill Notes list's rows (`Menu_ListScroll`, `Menu_DrawAbilityRow`), the title, the count (`0x591AC0`), the frame, the scroll bar |
+| `SkillNotes_DrawMember` | `0x585500` | 0x2D3 | window kind handler: a record's ten slots, its name, the frame |
+| `SkillNotes_Sort` | `0x5857E0` | 0x10 | `jmp [SkillNotes_Sorts + 4 * (arg & 0xFF)]`, unchecked |
+| `SkillNotes_Compact` | `0x5857F0` | 0x4E | the empty entries bubbled to the end (127 passes of `0x58BD50` swaps) |
+| `SkillNotes_SortCostDown` | `0x585840` | 0x76 | compacted, then sorted by the abilities' byte `+0x12` (the cost `Menu_DrawAbilityRow` shows), largest first |
+| `SkillNotes_SortCostUp` | `0x5858C0` | 0x76 | the same, smallest first |
+| `SkillNotes_DrawItemCount` | `0x585940` | 0xB9 | window kind handler: the count of item `0x58` |
 
 ### 1.6 The equip screen's choosers
 
@@ -217,13 +217,13 @@ every state handler `kMenu`; the helpers `kCall`; `PartyForm_Swap` and
   any standard region, so confirm and cancel were never pressed until
   listed), and the field menu's per-member bytes `0x939880..0x9398CF`.
 - **The five `.data` tables** the dispatchers read are `DataTable`s
-  (`PartyForm_OpenSteps` 3, `PartyForm_LeaveSteps` 4, `SharedList_MoveSteps`
-  5, `SharedList_SortSteps` 3, `SharedList_Sorts` 3); each dispatcher's
+  (`PartyForm_OpenSteps` 3, `PartyForm_LeaveSteps` 4, `SkillNotes_MoveSteps`
+  5, `SkillNotes_SortSteps` 3, `SkillNotes_Sorts` 3); each dispatcher's
   step is seeded inside its table (`menu_span` 3 for the rest).
 - **The group's own callees** are listed with their arguments' masks (not
   `kPhase`, which logs no arguments): `PartyForm_Draw`, `_DrawSliding`,
   `_DrawReserve`, `_Swap` (answering `0xFE..0x07`), `ShopResist_DrawBits`,
-  `_DrawMembers`, `_Message`, `SharedList_Setup`, `_Sort`, `_Compact`.
+  `_DrawMembers`, `_Message`, `SkillNotes_Setup`, `_Sort`, `_Compact`.
 - **`PartyForm_DrawReserve`'s copy is the fuzz file's**: its first site is
   DIV-0011's, re-aimed before this module's inject, which the harness's
   `CloneOriginal` refuses ("the site is re-aimed already"). The file copies
@@ -234,7 +234,7 @@ every state handler `kMenu`; the helpers `kCall`; `PartyForm_Swap` and
   (address `0x581313`, key `Menu_DrawFrame`) stands for it: 4,000 calls.
 - **`Menu_ListScroll`** writes both out-bytes on every path; its stand-in
   here does (the offset any byte, the scroll flag 0 or 1, now and then the
-  top and the state), since `SharedList_DrawList` reads all four after it -
+  top and the state), since `SkillNotes_DrawList` reads all four after it -
   one of them is the low byte of the window argument's own stack slot.
 - **The seeds**: the buttons one bit each and the pad hitting either, both
   or none; the party list ids inside `Character_IndexById`'s 24 (so a
@@ -248,11 +248,11 @@ every state handler `kMenu`; the helpers `kCall`; `PartyForm_Swap` and
   among those compared (`0xBB`, `0xC1`, `0xBF`, `0x85`, `0x5C`) and ones
   whose descriptor is set; chapter `0xE` with its flag row half the time.
 - **The disturbance** (`Move`, from the hash only): the cursors and picks,
-  the reserve count and answer, the shared list's cells, the item and slot
+  the reserve count and answer, the Skill Notes list's cells, the item and slot
   windows' cells, a party list id, the zenny, a record's `+0xA` / `+0xB` /
   `+0x1D`, `0x904152`, `Field_StatusBits` bit 6, the member count; also after
   `Sound_PlayEffect`, `Field_MemberSprite`, `Field_PartyLoad`, `PartyForm_Swap`,
-  `ShopResist_Message`, `SharedList_Setup` and `0x58D570` (their `Stir`); the
+  `ShopResist_Message`, `SkillNotes_Setup` and `0x58D570` (their `Stir`); the
   area among the moves, and `Flags_Clear` moving it (Rest_PlaceParty reads it
   again after).
 
@@ -327,9 +327,9 @@ step: `Field_PartyLoad`'s stand-in now sets each member's `+0x89` and
 | P7 | `Rest_PlaceParty` | area not read again after Flags_Clear | 50 |
 | D1 | `PartyForm_OpenStep` | step ^ 1 | 4000 |
 | D2 | `PartyForm_LeaveStep` | step & 2 | 2049 |
-| D3 | `SharedList_MoveStep` | step % 4 | 798 |
-| D4 | `SharedList_SortStep` | step & 1 | 1311 |
-| D5 | `SharedList_Sort` | the next sort | 2631 |
+| D3 | `SkillNotes_MoveStep` | step % 4 | 798 |
+| D4 | `SkillNotes_SortStep` | step & 1 | 1311 |
+| D5 | `SkillNotes_Sort` | the next sort | 2631 |
 | F1 | `PartyForm_Setup` | joined bit 1 | 3930 |
 | F2 | `PartyForm_Setup` | the second list | 171 |
 | F3 | `PartyForm_Setup` | one reserve flag fewer | 3970 |
@@ -423,62 +423,62 @@ step: `Field_PartyLoad`'s stand-in now sets each member's `+0x89` and
 | T31 | `ShopResist_Message` | the pad low byte | 548 |
 | T32 | `ShopResist_Message` | end + 1 | 1806 |
 | T33 | `ShopResist_Message` | counter 0x3B | 3604 |
-| M1 | `SharedList_Begin` | choice 1 | 4000 |
-| M2 | `SharedList_Menu` | help 0x74 | 4000 |
-| M3 | `SharedList_Menu` | hand 40 apart | 1171 |
-| M4 | `SharedList_Menu` | count a byte | 2 |
-| M5 | `SharedList_Menu` | step 0 with the key item | 860 |
-| M6 | `SharedList_Menu` | window 4 +3 2 | 755 |
-| M7 | `SharedList_Menu` | window 5 with the key item | 966 |
-| M8 | `SharedList_Menu` | cancel to state 3 | 972 |
-| M9 | `SharedList_UseItem` | the answer unsigned | 297 |
-| M10 | `SharedList_UseItem` | the pad not read again | 24 |
-| M11 | `SharedList_UseItem` | two used | 1772 |
-| M12 | `SharedList_UseItem` | the pick not read again | 4 |
+| M1 | `SkillNotes_Begin` | choice 1 | 4000 |
+| M2 | `SkillNotes_Menu` | help 0x74 | 4000 |
+| M3 | `SkillNotes_Menu` | hand 40 apart | 1171 |
+| M4 | `SkillNotes_Menu` | count a byte | 2 |
+| M5 | `SkillNotes_Menu` | step 0 with the key item | 860 |
+| M6 | `SkillNotes_Menu` | window 4 +3 2 | 755 |
+| M7 | `SkillNotes_Menu` | window 5 with the key item | 966 |
+| M8 | `SkillNotes_Menu` | cancel to state 3 | 972 |
+| M9 | `SkillNotes_UseItem` | the answer unsigned | 297 |
+| M10 | `SkillNotes_UseItem` | the pad not read again | 24 |
+| M11 | `SkillNotes_UseItem` | two used | 1772 |
+| M12 | `SkillNotes_UseItem` | the pick not read again | 4 |
 | M13 | `Menu_StepAfterTimer` | step up two | 958 |
-| M14 | `SharedList_PickMember` | wraps to the count | 574 |
-| M15 | `SharedList_PickMember` | +9 0x32 going on | 1029 |
-| M16 | `SharedList_PickMember` | hand x + 0x2B | 1610 |
-| M17 | `SharedList_PickMember` | window 3 +3 2 | 2072 |
-| M18 | `SharedList_PickSlot` | slots to 8 | **not refused** (equivalent, below) |
-| M19 | `SharedList_PickSlot` | pad bit 5 | 527 |
-| M20 | `SharedList_PickSlot` | not the shared list | 415 |
-| M21 | `SharedList_PickSlot` | hand one row up | 1610 |
-| M22 | `SharedList_PickSlot` | window 4 +3 0 | 728 |
-| M23 | `SharedList_PickShared` | either empty buzzes | 140 |
-| M24 | `SharedList_PickShared` | the cursor not read again | **not refused** (equivalent, below) |
-| M25 | `SharedList_PickShared` | hand x + 8 | 4000 |
-| M26 | `SharedList_PickShared` | scroll at 8 (ScrollList) | 48 |
-| M27 | `SharedList_PickShared` | page down past 0x6F (ScrollList) | 23 |
-| M28 | `SharedList_PickShared` | page up below 8 (ScrollList) | 67 |
-| M29 | `SharedList_SortOpen` | x 0xC9 | 958 |
-| M30 | `SharedList_SortMenu` | four rows | 186 |
-| M31 | `SharedList_SortMenu` | sort row - 1 | 1462 |
-| M32 | `SharedList_SortMenu` | window 4 +3 3 | 972 |
-| M33 | `SharedList_SortMenu` | hand y + 1 | 4000 |
-| M34 | `SharedList_Arrange` | the pick kept | 251 |
-| M35 | `SharedList_Arrange` | +0xB 0xFE | 236 |
-| M36 | `SharedList_Arrange` | hand x + 7 | 4000 |
-| M37 | `SharedList_Setup` | joined by bit 1 | 3982 |
-| M38 | `SharedList_Setup` | window 1 +0xE 3 | 4000 |
-| M39 | `SharedList_Setup` | window 5 y 0x25 | 1336 |
-| M40 | `SharedList_DrawList` | no adjust when scrolling down | 30 |
-| M41 | `SharedList_DrawList` | colour 3 | 162 |
-| M42 | `SharedList_DrawList` | eight rows | 3525 |
-| M43 | `SharedList_DrawList` | title centred on 12 | 4000 |
-| M44 | `SharedList_DrawList` | count of the current | 4000 |
-| M45 | `SharedList_DrawList` | eleven pieces | 4000 |
-| M46 | `SharedList_DrawMember` | colour by +0xB | 434 |
-| M47 | `SharedList_DrawMember` | name six | 2724 |
-| M48 | `SharedList_DrawMember` | +0xD kept at 0 | 206 |
-| M49 | `SharedList_DrawMember` | second list by bit 1 | 1896 |
-| M50 | `SharedList_Compact` | swapped with an empty next | 4000 |
-| M51 | `SharedList_Compact` | 126 passes | 3185 |
-| M52 | `SharedList_SortCostDown` | equal swapped | 4000 |
-| M53 | `SharedList_SortCostUp` | equal swapped | 4000 |
-| M54 | `SharedList_SortCostUp` | stops at an empty next | 4000 |
-| M55 | `SharedList_DrawItemCount` | count x + 0x35 | 4000 |
-| M56 | `SharedList_DrawItemCount` | eight lists | 4000 |
+| M14 | `SkillNotes_PickMember` | wraps to the count | 574 |
+| M15 | `SkillNotes_PickMember` | +9 0x32 going on | 1029 |
+| M16 | `SkillNotes_PickMember` | hand x + 0x2B | 1610 |
+| M17 | `SkillNotes_PickMember` | window 3 +3 2 | 2072 |
+| M18 | `SkillNotes_PickSlot` | slots to 8 | **not refused** (equivalent, below) |
+| M19 | `SkillNotes_PickSlot` | pad bit 5 | 527 |
+| M20 | `SkillNotes_PickSlot` | not the Skill Notes list | 415 |
+| M21 | `SkillNotes_PickSlot` | hand one row up | 1610 |
+| M22 | `SkillNotes_PickSlot` | window 4 +3 0 | 728 |
+| M23 | `SkillNotes_PickShared` | either empty buzzes | 140 |
+| M24 | `SkillNotes_PickShared` | the cursor not read again | **not refused** (equivalent, below) |
+| M25 | `SkillNotes_PickShared` | hand x + 8 | 4000 |
+| M26 | `SkillNotes_PickShared` | scroll at 8 (ScrollList) | 48 |
+| M27 | `SkillNotes_PickShared` | page down past 0x6F (ScrollList) | 23 |
+| M28 | `SkillNotes_PickShared` | page up below 8 (ScrollList) | 67 |
+| M29 | `SkillNotes_SortOpen` | x 0xC9 | 958 |
+| M30 | `SkillNotes_SortMenu` | four rows | 186 |
+| M31 | `SkillNotes_SortMenu` | sort row - 1 | 1462 |
+| M32 | `SkillNotes_SortMenu` | window 4 +3 3 | 972 |
+| M33 | `SkillNotes_SortMenu` | hand y + 1 | 4000 |
+| M34 | `SkillNotes_Arrange` | the pick kept | 251 |
+| M35 | `SkillNotes_Arrange` | +0xB 0xFE | 236 |
+| M36 | `SkillNotes_Arrange` | hand x + 7 | 4000 |
+| M37 | `SkillNotes_Setup` | joined by bit 1 | 3982 |
+| M38 | `SkillNotes_Setup` | window 1 +0xE 3 | 4000 |
+| M39 | `SkillNotes_Setup` | window 5 y 0x25 | 1336 |
+| M40 | `SkillNotes_DrawList` | no adjust when scrolling down | 30 |
+| M41 | `SkillNotes_DrawList` | colour 3 | 162 |
+| M42 | `SkillNotes_DrawList` | eight rows | 3525 |
+| M43 | `SkillNotes_DrawList` | title centred on 12 | 4000 |
+| M44 | `SkillNotes_DrawList` | count of the current | 4000 |
+| M45 | `SkillNotes_DrawList` | eleven pieces | 4000 |
+| M46 | `SkillNotes_DrawMember` | colour by +0xB | 434 |
+| M47 | `SkillNotes_DrawMember` | name six | 2724 |
+| M48 | `SkillNotes_DrawMember` | +0xD kept at 0 | 206 |
+| M49 | `SkillNotes_DrawMember` | second list by bit 1 | 1896 |
+| M50 | `SkillNotes_Compact` | swapped with an empty next | 4000 |
+| M51 | `SkillNotes_Compact` | 126 passes | 3185 |
+| M52 | `SkillNotes_SortCostDown` | equal swapped | 4000 |
+| M53 | `SkillNotes_SortCostUp` | equal swapped | 4000 |
+| M54 | `SkillNotes_SortCostUp` | stops at an empty next | 4000 |
+| M55 | `SkillNotes_DrawItemCount` | count x + 0x35 | 4000 |
+| M56 | `SkillNotes_DrawItemCount` | eight lists | 4000 |
 | E1 | `FieldEquip_PickSlot` | five slots | 217 |
 | E2 | `FieldEquip_PickSlot` | slot 4 armour | 509 |
 | E3 | `FieldEquip_PickSlot` | weapon +0x13 | 1279 |
@@ -498,8 +498,8 @@ step: `Field_PartyLoad`'s stand-in now sets each member's `+0x89` and
 | C5b | `PartyForm_Choose` | the column before the flip | 418 |
 | Q7b | `PartyForm_Reload` | elevation << 15 | 489 |
 | T25b | `ShopResist_DrawBits` | colour 6 when refused | 2868 |
-| M18b | `SharedList_PickSlot` | slots clamped to 8 | 144 |
-| M24b | `SharedList_PickShared` | the cursor before the move | 688 |
+| M18b | `SkillNotes_PickSlot` | slots clamped to 8 | 144 |
+| M24b | `SkillNotes_PickShared` | the cursor before the move | 688 |
 
 ## 7. Calls across groups
 
@@ -512,15 +512,15 @@ step: `Field_PartyLoad`'s stand-in now sets each member's `+0x89` and
   listed here), `0x4DF820` / `Menu_DrawFrame` (section 2).
 - **In, from outside the group** (for the rebinding pass): the dispatchers
   `0x580300` (`Rest_States`), `0x580A40` (`PartyForm_States`), `0x5837E0`
-  (`ShopResist_States`), `0x584180` (`SharedList_States`), `0x58C2C0`
+  (`ShopResist_States`), `0x584180` (`SkillNotes_States`), `0x58C2C0`
   (`0x66739C`, the Equipment states) read the tables in place - no raw
   address to rebind; `ShopMode_States[5..7, 10]` hold those dispatchers;
   `FieldSave_Dispatch` (DF's, ours) reaches `FieldSave_Confirm` through
   `FieldSave_States[3]`; `0x6641B0[0]` (ShopMode 9's) holds
   `Menu_StepAfterTimer`; direct calls: `0x583370` -> `MasterList_InitWindows`,
-  `0x5833E0` -> `MasterList_OpenDetail`, `0x59BE50` -> `SharedList_DrawList`,
-  `0x59BEA0` -> `SharedList_DrawMember`, `0x59C260` ->
-  `SharedList_DrawItemCount` - all Capcom's code, nobody's.
+  `0x5833E0` -> `MasterList_OpenDetail`, `0x59BE50` -> `SkillNotes_DrawList`,
+  `0x59BEA0` -> `SkillNotes_DrawMember`, `0x59C260` ->
+  `SkillNotes_DrawItemCount` - all Capcom's code, nobody's.
 
 ## 8. The rebinding
 
@@ -540,7 +540,7 @@ none a call or table value in a file this group may edit:
 (`analysis/calltrace/reach_whelp`, `reach_dragon`, 2026-09-29 at `979a567`):
 **none is entered.** The coordinator's frame-hash A/B covers none of them;
 all 53 are fuzz-only. A route through a save point's party change, the
-resistance shop, the shared list and the equip screen would reach them
+resistance shop, the Skill Notes list and the equip screen would reach them
 (`tools/recipes/menu_screens.txt` walks the Equipment screen - its states 5
 and 6 are these two - but no reach trace of it at this tip was read).
 
@@ -560,14 +560,14 @@ and 6 are these two - but no reach trace of it at this tip was read).
   outside the party is the owner's to say; if it does, the formation screen
   shows the wrong reserve.
 - **L3 The dispatchers are unchecked**: `PartyForm_OpenStep`,
-  `_LeaveStep`, `SharedList_MoveStep`, `_SortStep` jump through their step
-  byte and `SharedList_Sort` through its argument's byte with no bound (the
+  `_LeaveStep`, `SkillNotes_MoveStep`, `_SortStep` jump through their step
+  byte and `SkillNotes_Sort` through its argument's byte with no bound (the
   round's common class). Ours reads the word in place and aborts on one that
   is not code.
 - **L4 `ShopResist_Grant` replaces the bits**: `+0x1D` = 1 << bit, not OR-ed.
   The member picker refuses a record with any bit set, so the shop itself
   never replaces one; another writer of `+0x1D` was not looked for.
-- **L5 `SharedList_Compact`'s passes and `SharedList_SortCost*`'s sorts are
+- **L5 `SkillNotes_Compact`'s passes and `SkillNotes_SortCost*`'s sorts are
   quadratic** (127 x 127 steps, each swap a call): harmless, noted for the
   fuzz's call counts.
 

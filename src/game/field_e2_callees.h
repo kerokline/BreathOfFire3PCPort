@@ -31,12 +31,12 @@ constexpr std::uint32_t kRecords = 0x9048B0;         // 8 x 8 bytes: +0 kind, +1
 constexpr std::uint32_t kTallyBits = 0x904654;       // a bit array (bit 4 at +0 and at +3 tested)
 // kTallyByte: now Master4_BattleCount (symbols.toml). u8: counted up to 0x1E
 // kTallyDword: now Commu_ClearBuildBattles (symbols.toml). u32: the count toward the next story flag
-// kTallyA: now Rest4a_StampLevelLit (symbols.toml). u32: Records_CountUnpaired's counter for key 1
-// kTallyB: now Rest4a_StampLevelDark (symbols.toml). u32: its counter for key 0
-// kLevelA: now FieldE2_LevelA (symbols.toml). u8: 0 - no story tally; below 10 - key 0 counted
-// kLevelB: now Rest4a_LevelLit (symbols.toml). u8: below 7 - key 1 counted; 4 or more - story flag 0xF5
-// kBiasA: now FieldE2_BiasA (symbols.toml). u8: subtracted from the thresholds of flags 0xF6, 0xF9, 0xFC
-// kBiasB: now FieldE2_BiasB (symbols.toml). u8: from the others'
+// kTallyA: now Commu_StampCulture (symbols.toml). u32: Records_CountUnpaired's counter for key 1
+// kTallyB: now Commu_StampJobs (symbols.toml). u32: its counter for key 0
+// kLevelA: now Commu_JobsUnlocked (symbols.toml). u8: 0 - no story tally; below 10 - key 0 counted
+// kLevelB: now Commu_Culture (symbols.toml). u8: below 7 - key 1 counted; 4 or more - story flag 0xF5
+// kBiasA: now Commu_ClearPower (symbols.toml). u8: subtracted from the thresholds of flags 0xF6, 0xF9, 0xFC
+// kBiasB: now Commu_BuildPower (symbols.toml). u8: from the others'
 
 // --- the floor, the leader ---------------------------------------------------------
 // kCharRecords: now CharacterRecords (symbols.toml). CharacterRecords (0xA4 each)
@@ -112,14 +112,14 @@ constexpr std::uint32_t kOtSlot = 0x92BF19;          // Draw_OtSlot
 constexpr unsigned kPrimBytes = 0x48;                // a POLY_FT4 as the port lays it out
 
 // --- the trade screen ---------------------------------------------------------------------------
-// kTradeState: now Effect1g_TradeState (symbols.toml). u8: ItemTrade_States' index (0x593950 dispatches)
+// kTradeState: now ItemTrade_State (symbols.toml). u8: ItemTrade_States' index (0x593950 dispatches)
 constexpr std::uint32_t kTradeStep = 0x93985E;       // u8: the open and run steps' index
 // kTradeOpenSteps: now ItemTrade_OpenSteps (symbols.toml). ItemTrade_OpenSteps, 2
 // kTradeRunSteps: now ItemTrade_RunSteps (symbols.toml). ItemTrade_RunSteps, 4 (the fourth, 0x594060, nobody's)
 constexpr std::uint32_t kTradePick = 0x6BE08C;       // u8: the row picked (bit 7, bit 6 marks)
-// kTradeRowCount: now Effect1g_TradeRowCount (symbols.toml). u8
-// kTradeQuantity: now Effect1g_TradeQuantity (symbols.toml). u8: 1..99
-// kTradeAnswer: now Effect1g_TradeAnswer (symbols.toml). u8: the yes / no hand
+// kTradeRowCount: now ItemTrade_RowTotal (symbols.toml). u8
+// kTradeQuantity: now ItemTrade_Quantity (symbols.toml). u8: 1..99
+// kTradeAnswer: now ItemTrade_Answer (symbols.toml). u8: the yes / no hand
 // kTradeRow: now AreaEntry_PendingFlags (symbols.toml). u8: which ten-entry row of 0x66AD10 the screen shows
 constexpr std::uint32_t kTradeIndex = 0x66AD10;      // 10 bytes a row: the entries' record numbers
 constexpr std::uint32_t kTradeRecords = 0x66AB58;    // 8 bytes a record: +0 item, +1 category, ... (ItemTrade_Records, symbols.toml)

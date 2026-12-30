@@ -456,7 +456,7 @@ run the dynamic check over their scenes, before trusting them clean.
 | `0x6637C7..0x663970` | 425 | `ETC/BATE.EMI#0` | bate | `Menu_DrawBackdrop`, `Menu_DrawButtonRow`, `Menu_DrawEquipCompare`, `Menu_DrawPlayTime` |
 | `0x663B5A..0x663D7C` | 546 | `ETC/GAME.EMI#0` | game | `Menu_PieceRect` |
 | `0x663FD8..0x664118` | 320 | `ETC/SHOP.EMI#0` | shop | `FieldSave_Write`, `LoadMenu_Read`, `PartyForm_Draw`, `PartyForm_Reload` +1 |
-| `0x6641E4..0x664298` | 180 | `ETC/SHOP.EMI#0` | shop | `SharedList_DrawItemCount`, `SharedList_DrawList`, `SharedList_DrawMember` |
+| `0x6641E4..0x664298` | 180 | `ETC/SHOP.EMI#0` | shop | `SkillNotes_DrawItemCount`, `SkillNotes_DrawList`, `SkillNotes_DrawMember` |
 | `0x6642A4..0x6644B8` | 532 | `ETC/SISYOU.EMI#0` | sisyou | `MasterPanel_DrawMember`, `MasterPanel_DrawStats` |
 | `0x6644B8..0x6644E8` | 48 | `ETC/BATE.EMI#0` | bate | `MasterPanel_DrawFace` |
 | `0x669AC0..0x669CCC` | 524 | `ETC/GAME.EMI#0` | game | `Encounter_FillSlots` |

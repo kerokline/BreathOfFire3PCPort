@@ -24,7 +24,7 @@
 //   max AP), base (+0x40, the six base words), abilities +0x60..+0x87,
 //   master_level +0x88, bias +0x89..+0x8E. Willpower is one byte
 //   NewGame_InitCharacters derives into three places: +0x1C (CharRecord's
-//   `survive`), +0x2E (stats.byte_0e) and +0x4E (base.byte_0e) (char.cpp;
+//   `cur_willpower`), +0x2E (stats.willpower) and +0x4E (base.willpower) (char.cpp;
 //   range-b 1 of docs/save-block/range-b-characters.md; M10 section 1).
 
 namespace solo {
@@ -46,9 +46,9 @@ constexpr unsigned kStatCap = 999;  // Char_LevelUp's Grow caps a word at 999
 // Byte offsets the whole-record loops compare by (CheckIsDefault, the
 // self-test's byte compare): the three willpower bytes, current HP and AP,
 // and the effective block's span.
-constexpr unsigned kWillCurrent = offsetof(CharRecord, survive);
-constexpr unsigned kWillEffective = offsetof(CharRecord, stats) + offsetof(CharStatBlock, byte_0e);
-constexpr unsigned kWillBase = offsetof(CharRecord, base) + offsetof(CharStatBlock, byte_0e);
+constexpr unsigned kWillCurrent = offsetof(CharRecord, cur_willpower);
+constexpr unsigned kWillEffective = offsetof(CharRecord, stats) + offsetof(CharStatBlock, willpower);
+constexpr unsigned kWillBase = offsetof(CharRecord, base) + offsetof(CharStatBlock, willpower);
 constexpr unsigned kHpOffset = offsetof(CharRecord, hp);
 constexpr unsigned kStatsFrom = offsetof(CharRecord, stats);
 constexpr unsigned kStatsTo = offsetof(CharRecord, base);
@@ -179,8 +179,8 @@ void LogRecord(const char* when, int record) {
     bof3::Log("DIV-0228 SoloCharacter level-1 start, record %d %s: level %u, EXP %d, base HP %u AP %u power %u defence %u "
               "agility %u intelligence %u, HP %u/%u, AP %u/%u, willpower +0x4E %u +0x1C %u +0x2E %u",
               record, when, r.level, static_cast<int>(r.exp), r.base.max_hp, r.base.max_ap, r.base.atk, r.base.def,
-              r.base.agi, r.base.intel, r.hp, r.stats.max_hp, r.ap, r.stats.max_ap, r.base.byte_0e, r.survive,
-              r.stats.byte_0e);
+              r.base.agi, r.base.intel, r.hp, r.stats.max_hp, r.ap, r.stats.max_ap, r.base.willpower, r.cur_willpower,
+              r.stats.willpower);
 }
 
 }  // namespace
@@ -264,9 +264,9 @@ int Solo_LevelSelfTest() {
                 bof3::Fatal("solo level self-test: record %d's base %s after the reset", record, kStatNames[s]);
         if (r.hp != r.stats.max_hp || r.ap != r.stats.max_ap)
             bof3::Fatal("solo level self-test: record %d's HP / AP are not at their maxima after the reset", record);
-        if (r.base.byte_0e != d.base.byte_0e || r.survive != d.survive || r.stats.byte_0e != d.stats.byte_0e)
+        if (r.base.willpower != d.base.willpower || r.cur_willpower != d.cur_willpower || r.stats.willpower != d.stats.willpower)
             bof3::Fatal("solo level self-test: record %d's willpower %u/%u/%u after the reset, %u/%u/%u before", record,
-                        r.base.byte_0e, r.survive, r.stats.byte_0e, d.base.byte_0e, d.survive, d.stats.byte_0e);
+                        r.base.willpower, r.cur_willpower, r.stats.willpower, d.base.willpower, d.cur_willpower, d.stats.willpower);
         checks += 4;
 
         // Back up with the game's own level-up, the default's EXP at once.

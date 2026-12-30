@@ -111,7 +111,7 @@ extern "C" unsigned __cdecl FieldAbility_HealAll120(unsigned caster, unsigned, u
 }
 
 // original 0x58A310 (0x21 bytes), [6]: Char_ClearStatus(target, 0x80, battle).
-extern "C" unsigned __cdecl FieldAbility_Clear80(unsigned, unsigned target, unsigned battle) {
+extern "C" unsigned __cdecl FieldAbility_CurePoison(unsigned, unsigned target, unsigned battle) {
     return Done(SH_CALL(Char_ClearStatus)(target, 0x80, battle));
 }
 
@@ -132,13 +132,13 @@ extern "C" unsigned char __cdecl FieldAbility_NoEffect(unsigned, unsigned, unsig
 }
 
 // original 0x58A350 (0x21 bytes), [8]: Char_ClearStatus(target, 0xA0, battle).
-extern "C" unsigned __cdecl FieldAbility_ClearA0(unsigned, unsigned target, unsigned battle) {
+extern "C" unsigned __cdecl FieldAbility_CurePoisonConfusion(unsigned, unsigned target, unsigned battle) {
     return Done(SH_CALL(Char_ClearStatus)(target, 0xA0, battle));
 }
 
 // original 0x58A380 (0x34 bytes), [9]: Char_HealHp(target, 0, battle), then
 // Char_ClearStatus(target, 0xA0, battle); 1 when either took.
-extern "C" unsigned __cdecl FieldAbility_HealFullClearA0(unsigned, unsigned target, unsigned battle) {
+extern "C" unsigned __cdecl FieldAbility_HealFullCurePoisonConfusion(unsigned, unsigned target, unsigned battle) {
     const unsigned char healed = SH_CALL(Char_HealHp)(target, 0, battle);
     const unsigned char cleared = SH_CALL(Char_ClearStatus)(target, 0xA0, battle);
     return Done(static_cast<unsigned char>(healed | cleared));
@@ -194,10 +194,10 @@ void FieldAbility_Inject() {
     BOF3_INJECT(FieldAbility_HealOneFull);
     BOF3_INJECT(FieldAbility_HealAll40);
     BOF3_INJECT(FieldAbility_HealAll120);
-    BOF3_INJECT(FieldAbility_Clear80);
+    BOF3_INJECT(FieldAbility_CurePoison);
     BOF3_INJECT(FieldAbility_NoEffect);
-    BOF3_INJECT(FieldAbility_ClearA0);
-    BOF3_INJECT(FieldAbility_HealFullClearA0);
+    BOF3_INJECT(FieldAbility_CurePoisonConfusion);
+    BOF3_INJECT(FieldAbility_HealFullCurePoisonConfusion);
     BOF3_INJECT(FieldAbility_Use);
     {
         // DIV-0208: after the self-test, which compared Capcom's walk.

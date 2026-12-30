@@ -199,7 +199,7 @@ struct PartyMember : SpriteHead {
     std::uint8_t accessory[2];  // +0x96 record +0x16 / +0x17 (battle_setup kPAccessory)
     std::uint16_t hp;  // +0x98 record +0x18 (battle_setup kPHp; battle_damage kPHp)
     std::uint16_t ap;  // +0x9A record +0x1A
-    std::uint8_t survive;  // +0x9C record +0x1C, set from +0xAE (battle_setup kPByte9C); the overkill a kill leaves the flag below (battle_damage kPSurvive)
+    std::uint8_t cur_willpower;  // +0x9C record +0x1C, set from +0xAE (battle_setup kPByte9C); the overkill a kill leaves the flag below (battle_damage kPSurvive)
     unsigned char pad_9D[0x1];  // +0x9D: record +0x1D (CharRecord::halving); no member reader names it
     std::uint8_t hp_scale;  // +0x9E record +0x1E, CharRecord::hp_scale: BattleForm_ApplyStats sets the HP to w0 - (scale * w0 + 5) / 10 of the form's word w0 (battle_e5.cpp:409-410; char-stats.md 2)
     unsigned char pad_9F[0x1];  // +0x9F: record +0x1F (CharRecord::master); no member reader names it
@@ -210,7 +210,7 @@ struct PartyMember : SpriteHead {
     std::uint16_t agi;  // +0xA8 record +0x28 (battle_setup kPAgi; battle_damage kPAgi)
     std::uint16_t intel;  // +0xAA record +0x2A (char-stats.md 2; the stat copy's +0xA, battle_damage kAttackerInt / kTargetInt)
     unsigned char pad_AC[0x2];  // +0xAC, +0xAD: record +0x2C, +0x2D; not named
-    std::uint8_t byte_ae;  // +0xAE record +0x2E, copied to +0x9C (battle_setup kPByteAE)
+    std::uint8_t willpower;  // +0xAE record +0x2E, copied to +0x9C (battle_setup kPByteAE)
     std::uint8_t elements[5];  // +0xAF affinity classes, fire .. wind (battle_damage kPElements)
     std::uint8_t holy;  // +0xB4 holy affinity class (battle_damage kPHoly)
     unsigned char pad_B5[0x5];  // +0xB5..+0xB9: the rest of the character record's effective block: +0xB5..+0xB7 the rest of the nine resistance bytes, +0xB8 / +0xB9 the first two of the five percentage bytes +0xB8..+0xBC (char-stats.md 2); not named here
@@ -597,7 +597,7 @@ struct CharStatBlock {
     std::uint16_t agi;  // +0x08
     std::uint16_t intel;  // +0x0A
     unsigned char pad_0C[0x2];  // +0xC, +0xD: "a word" (char-stats.md 2; armour 0x28 adds 1); meaning not named
-    std::uint8_t byte_0e;  // +0x0E Stat_AddCap99's byte (char-stats.md 2; ItemUse_Stat2EUp, item-use.md 2); PartyMember::byte_ae is the working copy's
+    std::uint8_t willpower;  // +0x0E Stat_AddCap99's byte (char-stats.md 2; ItemUse_WillpowerUp, item-use.md 2); PartyMember::willpower is the working copy's
     std::uint8_t resist[9];  // +0x0F nine resistance bytes, Stat_AddResist's (char-stats.md 2); PartyMember::elements / holy are the first six of the working copy's
     std::uint8_t percent[5];  // +0x18 five percentage bytes, Stat_AddCap100's (char-stats.md 2)
     unsigned char pad_1D[0x3];  // +0x1D..+0x1F: copied with the block (Char_RecalcStats copies 32 bytes), unread
@@ -615,7 +615,7 @@ struct CharRecord {
     std::uint8_t accessory[2];  // +0x16 (char-stats.md 2; PartyMember +0x96)
     std::uint16_t hp;  // +0x18 (item-use.md 2; char-stats.md 2)
     std::uint16_t ap;  // +0x1A (item-use.md 2)
-    std::uint8_t survive;  // +0x1C the working copy's +0x9C (battle_setup kPByte9C; battle_damage kPSurvive)
+    std::uint8_t cur_willpower;  // +0x1C the working copy's +0x9C (battle_setup kPByte9C; battle_damage kPSurvive)
     std::uint8_t halving;  // +0x1D the halving bits, a Stat_AddResist pass per bit (char-stats.md 2 Char_RecalcStats step 4)
     std::uint8_t hp_scale;  // +0x1E the max-HP scale (char-stats.md 2; item-use.md 2 ItemUse_HpScaleUp, to 9)
     std::uint8_t master;  // +0x1F the master, 0xFF none (rest_2d.md MasterJoin_Step5Apply / MasterQuit_Step5Apply; Char_ApplyTraits applies its list)
@@ -792,7 +792,7 @@ static_assert(offsetof(PartyMember, armour) == 0x93, "PartyMember::armour");
 static_assert(offsetof(PartyMember, accessory) == 0x96, "PartyMember::accessory");
 static_assert(offsetof(PartyMember, hp) == 0x98, "PartyMember::hp");
 static_assert(offsetof(PartyMember, ap) == 0x9A, "PartyMember::ap");
-static_assert(offsetof(PartyMember, survive) == 0x9C, "PartyMember::survive");
+static_assert(offsetof(PartyMember, cur_willpower) == 0x9C, "PartyMember::cur_willpower");
 static_assert(offsetof(PartyMember, hp_scale) == 0x9E, "PartyMember::hp_scale");
 static_assert(offsetof(PartyMember, max_hp) == 0xA0, "PartyMember::max_hp");
 static_assert(offsetof(PartyMember, max_ap) == 0xA2, "PartyMember::max_ap");
@@ -800,7 +800,7 @@ static_assert(offsetof(PartyMember, atk) == 0xA4, "PartyMember::atk");
 static_assert(offsetof(PartyMember, def) == 0xA6, "PartyMember::def");
 static_assert(offsetof(PartyMember, agi) == 0xA8, "PartyMember::agi");
 static_assert(offsetof(PartyMember, intel) == 0xAA, "PartyMember::intel");
-static_assert(offsetof(PartyMember, byte_ae) == 0xAE, "PartyMember::byte_ae");
+static_assert(offsetof(PartyMember, willpower) == 0xAE, "PartyMember::willpower");
 static_assert(offsetof(PartyMember, elements) == 0xAF, "PartyMember::elements");
 static_assert(offsetof(PartyMember, holy) == 0xB4, "PartyMember::holy");
 static_assert(offsetof(PartyMember, crit_chance) == 0xBA, "PartyMember::crit_chance");
@@ -1044,7 +1044,7 @@ static_assert(offsetof(CharStatBlock, atk) == 0x4, "CharStatBlock::atk");
 static_assert(offsetof(CharStatBlock, def) == 0x6, "CharStatBlock::def");
 static_assert(offsetof(CharStatBlock, agi) == 0x8, "CharStatBlock::agi");
 static_assert(offsetof(CharStatBlock, intel) == 0xA, "CharStatBlock::intel");
-static_assert(offsetof(CharStatBlock, byte_0e) == 0xE, "CharStatBlock::byte_0e");
+static_assert(offsetof(CharStatBlock, willpower) == 0xE, "CharStatBlock::willpower");
 static_assert(offsetof(CharStatBlock, resist) == 0xF, "CharStatBlock::resist");
 static_assert(offsetof(CharStatBlock, percent) == 0x18, "CharStatBlock::percent");
 static_assert(sizeof(CharStatBlock) == 0x20, "CharStatBlock stride");
@@ -1060,7 +1060,7 @@ static_assert(offsetof(CharRecord, armour) == 0x13, "CharRecord::armour");
 static_assert(offsetof(CharRecord, accessory) == 0x16, "CharRecord::accessory");
 static_assert(offsetof(CharRecord, hp) == 0x18, "CharRecord::hp");
 static_assert(offsetof(CharRecord, ap) == 0x1A, "CharRecord::ap");
-static_assert(offsetof(CharRecord, survive) == 0x1C, "CharRecord::survive");
+static_assert(offsetof(CharRecord, cur_willpower) == 0x1C, "CharRecord::cur_willpower");
 static_assert(offsetof(CharRecord, halving) == 0x1D, "CharRecord::halving");
 static_assert(offsetof(CharRecord, hp_scale) == 0x1E, "CharRecord::hp_scale");
 static_assert(offsetof(CharRecord, master) == 0x1F, "CharRecord::master");
